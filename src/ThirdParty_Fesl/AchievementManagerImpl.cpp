@@ -198,14 +198,22 @@ bool __cdecl FUN_004395E0(AchievementAward a, AchievementAward b);
 
 AchievementGrantList::Compare PTR_FUN_00BF1E00 = ::FUN_004372D0;
 
+} // namespace Fesl
+
+int FUN_004373A0(const Fesl::AchievementAward *left, const Fesl::AchievementAward *right);
+
+Fesl::AchievementGroupList::Compare DAT_00BF1E04 = reinterpret_cast<Fesl::AchievementGroupList::Compare>(FUN_004373A0);
+
+// The record list's sort comparator (installed by Sort, reset to FUN_004373A0 after).
+Fesl::AchievementAwardList::Compare DAT_00BF1E08 = FUN_004373A0;
+
+namespace Fesl
+{
 int(__cdecl *PTR_FUN_00BF1E0C)(const AchievementHistoryEntry *, const AchievementHistoryEntry *) = ::FUN_00437500;
 
 AwardHistoryList::Compare DAT_00BF1E10 = reinterpret_cast<AwardHistoryList::Compare>(::FUN_00437500);
 
 } // namespace Fesl
-extern int(__cdecl *DAT_00BF1E08)(const Fesl::AchievementAward *, const Fesl::AchievementAward *);
-
-Fesl::AchievementGroupList::Compare DAT_00BF1E04 = reinterpret_cast<Fesl::AchievementGroupList::Compare>(FUN_004373A0);
 
 bool FUN_0043CD40(Fesl::AchievementGroup, Fesl::AchievementGroup) throw();
 
@@ -423,11 +431,6 @@ static __forceinline void AssignText(char (&text)[32], const char *source)
 #include "Fesl/Collection.h"
 #include "Fesl/FeslUnknown_00438300.h"
 #include "Fesl/FeslUnknown_004384C0.h"
-
-int FUN_004373A0(const Fesl::AchievementAward *left, const Fesl::AchievementAward *right);
-
-// The record list's sort comparator (installed by Sort, reset to FUN_004373A0 after).
-Fesl::AchievementAwardList::Compare DAT_00BF1E08 = FUN_004373A0;
 
 #include "Fesl/ContainerAllocator.h"
 #include <EASTL/allocator.h>

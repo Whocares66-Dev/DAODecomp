@@ -53,7 +53,7 @@
 
 extern unsigned char DAT_00BF1DE8;
 
-Fesl::Debug *DAT_00C1D9E8 = 0;
+extern Fesl::Debug *DAT_00C1D9E8;
 
 void __cdecl FUN_0041DF70(int context, const char *text);
 
@@ -81,11 +81,11 @@ void *__cdecl FUN_0041CDD0(unsigned, const char *, int);
 
 void __cdecl FUN_0041CDE0(void *, int);
 
-bool DAT_00C1D9FC = false;
+extern bool DAT_00C1D9FC;
 
-bool DAT_00C1D9FD = false;
+extern bool DAT_00C1D9FD;
 
-Fesl::AllocatorImpl *DAT_00C1D9E0 = 0;
+extern Fesl::AllocatorImpl *DAT_00C1D9E0;
 
 #include "Fesl/AchievementManagerParametersImpl.h"
 #include "Fesl/AssociationManagerParametersImpl.h"
@@ -98,7 +98,7 @@ Fesl::AllocatorImpl *DAT_00C1D9E0 = 0;
 
 extern const char DAT_00AE4158[] = "\n%s\n";
 
-Fesl::TitleParametersImpl *DAT_00C1DA08 = 0;
+extern Fesl::TitleParametersImpl *DAT_00C1DA08;
 
 #include "DirtySDK/TelemApi.h"
 #include "Fesl/TelemetryManagerImpl.h"
@@ -167,22 +167,66 @@ extern const char *DAT_00BF1490;
 
 namespace Fesl
 {
-unsigned char g_theaterCommandsInitialized;
+extern unsigned char g_theaterCommandsInitialized;
 
-const char *g_theaterDomain = "thtr";
+extern const char *g_theaterDomain;
 
-const char *g_errorCodeKey = "errorCode";
+extern const char *g_errorCodeKey;
+
+extern LegacyCommand g_thtrCmdUSER;
+extern LegacyCommand g_thtrCmdRLST;
+extern LegacyCommand g_thtrCmdRDAT;
+extern LegacyCommand g_thtrCmdLLST;
+extern LegacyCommand g_thtrCmdLDAT;
+extern LegacyCommand g_thtrCmdGLST;
+extern LegacyCommand g_thtrCmdGDAT;
+extern LegacyCommand g_thtrCmdGDET;
+extern LegacyCommand g_thtrCmdPDAT;
+extern LegacyCommand g_thtrCmdCGAM;
+extern LegacyCommand g_thtrCmdUGAM;
+extern LegacyCommand g_thtrCmdUGDE;
+extern LegacyCommand g_thtrCmdUPLA;
+extern LegacyCommand g_thtrCmdUBRA;
+extern LegacyCommand g_thtrCmdEGAM;
+extern LegacyCommand g_thtrCmdEGEG;
+extern LegacyCommand g_thtrCmdECNL;
+extern LegacyCommand g_thtrCmdEGRQ;
+extern LegacyCommand g_thtrCmdEGRS;
+extern LegacyCommand g_thtrCmdQLEN;
+extern LegacyCommand g_thtrCmdPENT;
+extern LegacyCommand g_thtrCmdPLVT;
+extern LegacyCommand g_thtrCmdRGAM;
+extern LegacyCommand g_thtrCmdPING;
+extern LegacyCommand g_thtrCmdHOMG;
+extern LegacyCommand g_thtrCmdHMRQ;
+extern LegacyCommand g_thtrCmdKICK;
+extern LegacyCommand g_thtrCmdGREM;
+extern LegacyCommand g_thtrCmdKGAM;
+extern LegacyCommand g_thtrCmdABUS;
+extern LegacyCommand g_thtrCmdDISC;
+extern LegacyCommand g_thtrCmdRESV;
+extern LegacyCommand g_thtrCmdKEEP;
+extern LegacyCommand g_thtrCmdHGAM;
+extern LegacyCommand g_thtrCmdGRST;
+extern LegacyCommand g_thtrCmdRCLM;
+extern LegacyCommand g_thtrCmdPCNT;
+extern LegacyCommand g_thtrCmdHLST;
+extern LegacyCommand g_thtrCmdHACK;
+extern LegacyCommand g_thtrCmdHXFR;
+extern LegacyCommand g_thtrCmdHTSN;
+extern LegacyCommand g_thtrCmdHTRS;
+extern LegacyCommand g_thtrCmdHTFN;
+extern LegacyCommand g_thtrCmdRSRQ;
+extern LegacyCommand g_thtrCmdRSCL;
+extern LegacyCommand g_thtrCmdQENT;
+extern LegacyCommand g_thtrCmdQLVT;
+extern LegacyCommand g_thtrCmdDQEG;
+extern LegacyCommand g_thtrCmdQKCK;
+extern LegacyCommand g_thtrCmdUQUE;
 
 } // namespace Fesl
 
-Fesl::LegacyCommand DAT_00bf1b70[51] = {
-    {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0},
-    {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0},
-    {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0},
-    {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0},
-    {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0},
-    {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0},
-};
+extern Fesl::LegacyCommand DAT_00bf1b70;
 
 extern const char *DAT_00BF1494;
 
@@ -204,7 +248,7 @@ extern const char *DAT_00BF148C;
 
 #include "Fesl/CriticalSection.h"
 
-DirtySDK::NetCrit g_plasmaGlobalCrit;
+extern DirtySDK::NetCrit g_plasmaGlobalCrit;
 
 extern Fesl::GlobalCriticalSection DAT_00BF1DD4;
 
@@ -290,7 +334,7 @@ extern const unsigned char DAT_00ae1108[256] = {
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
 };
 
-char DAT_00bf1482 = 10;
+extern char DAT_00bf1482;
 
 int FUN_0041E160(unsigned value);
 
@@ -353,13 +397,13 @@ namespace Fesl
 
 #include "Fesl/FeslUnknown_00420960.h"
 
-Fesl::HandlerKey DAT_00BF17C8 = {"", 0, 0};
+extern Fesl::HandlerKey DAT_00BF17C8;
 
-Fesl::HandlerKey DAT_00BF172C = {"", 0, 0};
+extern Fesl::HandlerKey DAT_00BF172C;
 
-Fesl::HandlerKey DAT_00BF1738 = {"", 0, 0};
+extern Fesl::HandlerKey DAT_00BF1738;
 
-Fesl::HandlerKey DAT_00BF1744 = {"", 0, 0};
+extern Fesl::HandlerKey DAT_00BF1744;
 
 #include <stddef.h>
 #include "ErrorQueue.h"
@@ -408,15 +452,11 @@ extern HandlerKey g_chunkCmdGetNextChunk;
 
 extern LegacyCommand g_chunkCmdExpireAllChunks;
 
-const char *g_chunkDomain = "chunk";
+extern const char *g_chunkDomain;
 
-unsigned char g_chunkCommandsInitialized;
+extern unsigned char g_chunkCommandsInitialized;
 
-LegacyCommand *g_chunkCommandTable[] = {
-    reinterpret_cast<LegacyCommand *>(&g_chunkCmdGetNextChunk),
-    &g_chunkCmdExpireAllChunks,
-    0,
-};
+extern LegacyCommand *g_chunkCommandTable[];
 
 extern const char *g_fplaDomain;
 
@@ -426,100 +466,69 @@ extern LegacyCommand g_fplaCmdLeaveLocation;
 
 extern LegacyCommand g_fplaCmdKickFromLocation;
 
-char g_acctCommandsInitialized;
+extern char g_acctCommandsInitialized;
 
-const char *g_acctDomain = "acct";
+extern const char *g_acctDomain;
 
-LegacyCommand g_acctCmdNuLogin = {"", 0, 0};
+extern LegacyCommand g_acctCmdNuLogin;
 
-LegacyCommand g_acctCmdNuAddAccount = {"", 0, 0};
+extern LegacyCommand g_acctCmdNuAddAccount;
 
-LegacyCommand g_acctCmdNuAddPersona = {"", 0, 0};
+extern LegacyCommand g_acctCmdNuAddPersona;
 
-LegacyCommand g_acctCmdNuDisablePersona = {"", 0, 0};
+extern LegacyCommand g_acctCmdNuDisablePersona;
 
-LegacyCommand g_acctCmdGetCountryList = {"", 0, 0};
+extern LegacyCommand g_acctCmdGetCountryList;
 
-LegacyCommand g_acctCmdNuGetTos = {"", 0, 0};
+extern LegacyCommand g_acctCmdNuGetTos;
 
-LegacyCommand g_acctCmdNuCreateEncryptedToken = {"", 0, 0};
+extern LegacyCommand g_acctCmdNuCreateEncryptedToken;
 
-LegacyCommand g_acctCmdNuSuggestPersonas = {"", 0, 0};
+extern LegacyCommand g_acctCmdNuSuggestPersonas;
 
-LegacyCommand g_acctCmdNuLoginPersona = {"", 0, 0};
+extern LegacyCommand g_acctCmdNuLoginPersona;
 
-LegacyCommand g_acctCmdNuUpdatePassword = {"", 0, 0};
+extern LegacyCommand g_acctCmdNuUpdatePassword;
 
-LegacyCommand g_acctCmdNuGetAccount = {"", 0, 0};
+extern LegacyCommand g_acctCmdNuGetAccount;
 
-LegacyCommand g_acctCmdNuGetAccountByNuid = {"", 0, 0};
+extern LegacyCommand g_acctCmdNuGetAccountByNuid;
 
-LegacyCommand g_acctCmdNuGetAccountByPS3Ticket = {"", 0, 0};
+extern LegacyCommand g_acctCmdNuGetAccountByPS3Ticket;
 
-LegacyCommand g_acctCmdNuGetPersonas = {"", 0, 0};
+extern LegacyCommand g_acctCmdNuGetPersonas;
 
-LegacyCommand g_acctCmdNuUpdateAccount = {"", 0, 0};
+extern LegacyCommand g_acctCmdNuUpdateAccount;
 
-LegacyCommand g_acctCmdGameSpyPreAuth = {"", 0, 0};
+extern LegacyCommand g_acctCmdGameSpyPreAuth;
 
-LegacyCommand g_acctCmdNuXBL360Login = {"", 0, 0};
+extern LegacyCommand g_acctCmdNuXBL360Login;
 
-LegacyCommand g_acctCmdNuXBL360AddAccount = {"", 0, 0};
+extern LegacyCommand g_acctCmdNuXBL360AddAccount;
 
-LegacyCommand g_acctCmdNuPS3Login = {"", 0, 0};
+extern LegacyCommand g_acctCmdNuPS3Login;
 
-LegacyCommand g_acctCmdNuPS3AddAccount = {"", 0, 0};
+extern LegacyCommand g_acctCmdNuPS3AddAccount;
 
-LegacyCommand g_acctCmdTransactionException = {"", 0, 0};
+extern LegacyCommand g_acctCmdTransactionException;
 
-LegacyCommand g_acctCmdNuLookupUserInfo = {"", 0, 0};
+extern LegacyCommand g_acctCmdNuLookupUserInfo;
 
-LegacyCommand g_acctCmdNuSearchOwners = {"", 0, 0};
+extern LegacyCommand g_acctCmdNuSearchOwners;
 
-LegacyCommand g_acctCmdGetTelemetryToken = {"", 0, 0};
+extern LegacyCommand g_acctCmdGetTelemetryToken;
 
-LegacyCommand g_acctCmdNuGetEntitlements = {"", 0, 0};
+extern LegacyCommand g_acctCmdNuGetEntitlements;
 
-LegacyCommand g_acctCmdNuGetEntitlementCount = {"", 0, 0};
+extern LegacyCommand g_acctCmdNuGetEntitlementCount;
 
-LegacyCommand g_acctCmdNuEntitleGame = {"", 0, 0};
+extern LegacyCommand g_acctCmdNuEntitleGame;
 
-LegacyCommand g_acctCmdNuEntitleUser = {"", 0, 0};
+extern LegacyCommand g_acctCmdNuEntitleUser;
 
-LegacyCommand g_acctCmdGetLockerURL = {"", 0, 0};
+extern LegacyCommand g_acctCmdGetLockerURL;
 
-LegacyCommand *g_acctCommandTable[] = {
-    &g_acctCmdNuLogin,
-    &g_acctCmdNuAddAccount,
-    &g_acctCmdNuAddPersona,
-    &g_acctCmdNuDisablePersona,
-    &g_acctCmdGetCountryList,
-    &g_acctCmdNuGetTos,
-    &g_acctCmdNuCreateEncryptedToken,
-    &g_acctCmdNuSuggestPersonas,
-    &g_acctCmdNuLoginPersona,
-    &g_acctCmdNuUpdatePassword,
-    &g_acctCmdNuGetAccount,
-    &g_acctCmdNuGetAccountByNuid,
-    &g_acctCmdNuGetAccountByPS3Ticket,
-    &g_acctCmdNuGetPersonas,
-    &g_acctCmdNuUpdateAccount,
-    &g_acctCmdGameSpyPreAuth,
-    &g_acctCmdNuXBL360Login,
-    &g_acctCmdNuXBL360AddAccount,
-    &g_acctCmdNuPS3Login,
-    &g_acctCmdNuPS3AddAccount,
-    &g_acctCmdTransactionException,
-    &g_acctCmdNuLookupUserInfo,
-    &g_acctCmdNuSearchOwners,
-    &g_acctCmdGetTelemetryToken,
-    &g_acctCmdNuGetEntitlements,
-    &g_acctCmdNuGetEntitlementCount,
-    &g_acctCmdNuEntitleGame,
-    &g_acctCmdNuEntitleUser,
-    &g_acctCmdGetLockerURL,
-    0,
-};
+extern LegacyCommand *g_acctCommandTable[];
 
 } // namespace Fesl
 
@@ -746,43 +755,31 @@ SocketLookupRec *__cdecl ProtoNameAsync(const char *name, int timeout);
 
 namespace Fesl
 {
-char g_rankCommandsInitialized;
+extern char g_rankCommandsInitialized;
 
-const char *g_rankDomain = "rank";
+extern const char *g_rankDomain;
 
-LegacyCommand g_rankCmdUpdateStats = {"", 0, 0};
+extern LegacyCommand g_rankCmdUpdateStats;
 
-LegacyCommand g_rankCmdGetStats = {"", 0, 0};
+extern LegacyCommand g_rankCmdGetStats;
 
-LegacyCommand g_rankCmdGetRankedStats = {"", 0, 0};
+extern LegacyCommand g_rankCmdGetRankedStats;
 
-LegacyCommand g_rankCmdGetStatsForOwners = {"", 0, 0};
+extern LegacyCommand g_rankCmdGetStatsForOwners;
 
-LegacyCommand g_rankCmdGetRankedStatsForOwners = {"", 0, 0};
+extern LegacyCommand g_rankCmdGetRankedStatsForOwners;
 
-LegacyCommand g_rankCmdGetTopN = {"", 0, 0};
+extern LegacyCommand g_rankCmdGetTopN;
 
-LegacyCommand g_rankCmdGetTopNAndMe = {"", 0, 0};
+extern LegacyCommand g_rankCmdGetTopNAndMe;
 
-LegacyCommand g_rankCmdGetTopNAndStats = {"", 0, 0};
+extern LegacyCommand g_rankCmdGetTopNAndStats;
 
-LegacyCommand g_rankCmdGetDateRange = {"", 0, 0};
+extern LegacyCommand g_rankCmdGetDateRange;
 
-LegacyCommand g_rankCmdTransactionException = {"", 0, 0};
+extern LegacyCommand g_rankCmdTransactionException;
 
-LegacyCommand *g_rankCommandTable[] = {
-    &g_rankCmdUpdateStats,
-    &g_rankCmdGetStats,
-    &g_rankCmdGetStatsForOwners,
-    &g_rankCmdGetRankedStats,
-    &g_rankCmdGetRankedStatsForOwners,
-    &g_rankCmdGetTopN,
-    &g_rankCmdGetTopNAndMe,
-    &g_rankCmdGetTopNAndStats,
-    &g_rankCmdGetDateRange,
-    &g_rankCmdTransactionException,
-    0,
-};
+extern LegacyCommand *g_rankCommandTable[];
 
 } // namespace Fesl
 
@@ -820,31 +817,23 @@ static __forceinline int ConnectAries(unsigned short port, unsigned ip, DirtySDK
 
 namespace Fesl
 {
-const char *g_fsysDomain = "fsys";
+extern const char *g_fsysDomain;
 
-LegacyCommand g_fsysCmdHello = {"", 0, 0};
+extern LegacyCommand g_fsysCmdHello;
 
-LegacyCommand g_fsysCmdPing = {"", 0, 0};
+extern LegacyCommand g_fsysCmdPing;
 
-LegacyCommand g_fsysCmdGoodbye = {"", 0, 0};
+extern LegacyCommand g_fsysCmdGoodbye;
 
-LegacyCommand g_fsysCmdSuicide = {"", 0, 0};
+extern LegacyCommand g_fsysCmdSuicide;
 
-LegacyCommand g_fsysCmdMemCheck = {"", 0, 0};
+extern LegacyCommand g_fsysCmdMemCheck;
 
-LegacyCommand g_fsysCmdGetPingSites = {"", 0, 0};
+extern LegacyCommand g_fsysCmdGetPingSites;
 
-bool g_fsysCommandsInitialized;
+extern bool g_fsysCommandsInitialized;
 
-LegacyCommand *g_fsysCommandTable[] = {
-    &g_fsysCmdHello,
-    &g_fsysCmdPing,
-    &g_fsysCmdGoodbye,
-    &g_fsysCmdSuicide,
-    &g_fsysCmdMemCheck,
-    &g_fsysCmdGetPingSites,
-    0,
-};
+extern LegacyCommand *g_fsysCommandTable[];
 
 } // namespace Fesl
 
@@ -869,70 +858,51 @@ namespace Fesl
 // FUNCTION: 0x0041CB10 Fesl::NullLogger::vf10
 // FUNCTION: 0x0041CB20 Fesl::NullLogger::vf18
 
-unsigned char g_gsumCommandsInitialized;
+extern unsigned char g_gsumCommandsInitialized;
 
-const char *g_gsumDomain = "gsum";
+extern const char *g_gsumDomain;
 
-const char *g_gsumFinishTimeKey = "finishTime";
+extern const char *g_gsumFinishTimeKey;
 
-LegacyCommand g_gsumCmdGetSessionId = {"", 0, 0};
+extern LegacyCommand g_gsumCmdGetSessionId;
 
-LegacyCommand g_gsumCmdStartReport = {"", 0, 0};
+extern LegacyCommand g_gsumCmdStartReport;
 
-LegacyCommand g_gsumCmdAddGameSummary = {"", 0, 0};
+extern LegacyCommand g_gsumCmdAddGameSummary;
 
-LegacyCommand g_gsumCmdAddTeamInfo = {"", 0, 0};
+extern LegacyCommand g_gsumCmdAddTeamInfo;
 
-LegacyCommand g_gsumCmdAddPlayerInfo = {"", 0, 0};
+extern LegacyCommand g_gsumCmdAddPlayerInfo;
 
-LegacyCommand g_gsumCmdAddGameEvents = {"", 0, 0};
+extern LegacyCommand g_gsumCmdAddGameEvents;
 
-LegacyCommand g_gsumCmdAddGameData = {"", 0, 0};
+extern LegacyCommand g_gsumCmdAddGameData;
 
-LegacyCommand g_gsumCmdAddStats = {"", 0, 0};
+extern LegacyCommand g_gsumCmdAddStats;
 
-LegacyCommand g_gsumCmdAddAchievements = {"", 0, 0};
+extern LegacyCommand g_gsumCmdAddAchievements;
 
-LegacyCommand g_gsumCmdEndReport = {"", 0, 0};
+extern LegacyCommand g_gsumCmdEndReport;
 
-LegacyCommand g_gsumCmdGetGameHistory = {"", 0, 0};
+extern LegacyCommand g_gsumCmdGetGameHistory;
 
-LegacyCommand g_gsumCmdGetGameSummary = {"", 0, 0};
+extern LegacyCommand g_gsumCmdGetGameSummary;
 
-LegacyCommand g_gsumCmdGetPlayerInfo = {"", 0, 0};
+extern LegacyCommand g_gsumCmdGetPlayerInfo;
 
-LegacyCommand g_gsumCmdGetTeamInfo = {"", 0, 0};
+extern LegacyCommand g_gsumCmdGetTeamInfo;
 
-LegacyCommand g_gsumCmdGetGameData = {"", 0, 0};
+extern LegacyCommand g_gsumCmdGetGameData;
 
-LegacyCommand g_gsumCmdGetGameEvents = {"", 0, 0};
+extern LegacyCommand g_gsumCmdGetGameEvents;
 
 } // namespace Fesl
 
-Fesl::LegacyCommand DAT_00BF19E4 = {"", 0, 0};
+extern Fesl::LegacyCommand DAT_00BF19E4;
 
 namespace Fesl
 {
-LegacyCommand *g_gsumCommandTable[] = {
-    &g_gsumCmdGetSessionId,
-    &g_gsumCmdStartReport,
-    &g_gsumCmdAddGameSummary,
-    &g_gsumCmdAddTeamInfo,
-    &g_gsumCmdAddPlayerInfo,
-    &g_gsumCmdAddGameEvents,
-    &g_gsumCmdAddGameData,
-    &g_gsumCmdAddStats,
-    &g_gsumCmdAddAchievements,
-    &g_gsumCmdEndReport,
-    &g_gsumCmdGetGameHistory,
-    &g_gsumCmdGetGameSummary,
-    &g_gsumCmdGetPlayerInfo,
-    &g_gsumCmdGetTeamInfo,
-    &g_gsumCmdGetGameData,
-    &g_gsumCmdGetGameEvents,
-    &DAT_00BF19E4,
-    0,
-};
+extern LegacyCommand *g_gsumCommandTable[];
 
 }
 
@@ -1108,74 +1078,43 @@ __forceinline const char *Environment(int mode)
 
 void FUN_00420C20(const __int64 *, unsigned, char *, unsigned, char);
 
-extern Fesl::LegacyCommand DAT_00bf1b70[51];
-
-Fesl::LegacyCommand *PTR_PTR_00bf13b0[] = {
-    &DAT_00bf1b70[0],  &DAT_00bf1b70[1],  &DAT_00bf1b70[2],  &DAT_00bf1b70[3],
-    &DAT_00bf1b70[4],  &DAT_00bf1b70[5],  &DAT_00bf1b70[6],  &DAT_00bf1b70[7],
-    &DAT_00bf1b70[8],  &DAT_00bf1b70[9],  &DAT_00bf1b70[10], &DAT_00bf1b70[11],
-    &DAT_00bf1b70[12], &DAT_00bf1b70[13], &DAT_00bf1b70[14], &DAT_00bf1b70[15],
-    &DAT_00bf1b70[16], &DAT_00bf1b70[17], &DAT_00bf1b70[18], &DAT_00bf1b70[19],
-    &DAT_00bf1b70[20], &DAT_00bf1b70[21], &DAT_00bf1b70[22], &DAT_00bf1b70[23],
-    &DAT_00bf1b70[24], &DAT_00bf1b70[25], &DAT_00bf1b70[26], &DAT_00bf1b70[27],
-    &DAT_00bf1b70[28], &DAT_00bf1b70[29], &DAT_00bf1b70[30], &DAT_00bf1b70[31],
-    &DAT_00bf1b70[32], &DAT_00bf1b70[33], &DAT_00bf1b70[34], &DAT_00bf1b70[35],
-    &DAT_00bf1b70[36], &DAT_00bf1b70[37], &DAT_00bf1b70[38], &DAT_00bf1b70[39],
-    &DAT_00bf1b70[40], &DAT_00bf1b70[41], &DAT_00bf1b70[42], &DAT_00bf1b70[43],
-    &DAT_00bf1b70[44], &DAT_00bf1b70[45], &DAT_00bf1b70[46], &DAT_00bf1b70[47],
-    &DAT_00bf1b70[48], &DAT_00bf1b70[49], &DAT_00bf1b70[50], 0,
-};
+extern Fesl::LegacyCommand *PTR_PTR_00bf13b0[];
 
 extern const char *PTR_DAT_00bf13ac;
 
 namespace Fesl
 {
-char g_achiCommandsInitialized;
+extern char g_achiCommandsInitialized;
 
-const char *g_achiDomain = "achi";
+extern const char *g_achiDomain;
 
-LegacyCommand g_achiCmdGetOwnerAchievements = {"", 0, 0};
+extern LegacyCommand g_achiCmdGetOwnerAchievements;
 
-LegacyCommand g_achiCmdGetOwnerAchievementsByGroup = {"", 0, 0};
+extern LegacyCommand g_achiCmdGetOwnerAchievementsByGroup;
 
-LegacyCommand g_achiCmdGetAchievementDefinitions = {"", 0, 0};
+extern LegacyCommand g_achiCmdGetAchievementDefinitions;
 
-LegacyCommand g_achiCmdGetAchievementDefinitionsByGroup = {"", 0, 0};
+extern LegacyCommand g_achiCmdGetAchievementDefinitionsByGroup;
 
-LegacyCommand g_achiCmdGetAchievementGroupDefinitions = {"", 0, 0};
+extern LegacyCommand g_achiCmdGetAchievementGroupDefinitions;
 
-LegacyCommand g_achiCmdGetAchievementHistories = {"", 0, 0};
+extern LegacyCommand g_achiCmdGetAchievementHistories;
 
-LegacyCommand g_achiCmdGetAchievementHistoriesByGroup = {"", 0, 0};
+extern LegacyCommand g_achiCmdGetAchievementHistoriesByGroup;
 
-LegacyCommand g_achiCmdSetAchievements = {"", 0, 0};
+extern LegacyCommand g_achiCmdSetAchievements;
 
-LegacyCommand g_achiCmdUnsetAchievements = {"", 0, 0};
+extern LegacyCommand g_achiCmdUnsetAchievements;
 
-LegacyCommand g_achiCmdSynchAchievements = {"", 0, 0};
+extern LegacyCommand g_achiCmdSynchAchievements;
 
-LegacyCommand g_achiCmdEvalAchievements = {"", 0, 0};
+extern LegacyCommand g_achiCmdEvalAchievements;
 
-LegacyCommand g_achiCmdEvalAchievementsByGroup = {"", 0, 0};
+extern LegacyCommand g_achiCmdEvalAchievementsByGroup;
 
-LegacyCommand g_achiCmdAchievementStatusChange = {"", 0, 0};
+extern LegacyCommand g_achiCmdAchievementStatusChange;
 
-LegacyCommand *g_achiCommandTable[] = {
-    &g_achiCmdGetOwnerAchievements,
-    &g_achiCmdGetOwnerAchievementsByGroup,
-    &g_achiCmdGetAchievementDefinitions,
-    &g_achiCmdGetAchievementDefinitionsByGroup,
-    &g_achiCmdGetAchievementGroupDefinitions,
-    &g_achiCmdGetAchievementHistories,
-    &g_achiCmdGetAchievementHistoriesByGroup,
-    &g_achiCmdSetAchievements,
-    &g_achiCmdUnsetAchievements,
-    &g_achiCmdSynchAchievements,
-    &g_achiCmdEvalAchievements,
-    &g_achiCmdEvalAchievementsByGroup,
-    &g_achiCmdAchievementStatusChange,
-    0,
-};
+extern LegacyCommand *g_achiCommandTable[];
 
 } // namespace Fesl
 
@@ -3077,8 +3016,6 @@ void Fesl::GameManagerParametersImpl::Dump()
                 playerKeyLength, playerValueLength);
 }
 
-unsigned short DAT_00BF1480 = 9999;
-
 namespace Fesl
 {
 // FUNCTION: 0x0041F450
@@ -4765,8 +4702,6 @@ void *__stdcall FUN_004214A0(unsigned n)
     return p;
 }
 
-eastl::uint32_t_may_alias eastl::gEmptyString = 0;
-
 // FUNCTION: 0x00421500 eastl::fixed_node_pool<28,32,4,0,1,Fesl::ContainerAllocator>::fixed_node_pool
 
 // FUNCTION: 0x00421550
@@ -5950,159 +5885,159 @@ inline void Fesl::TheaterService::FUN_004238B0()
     {
         const char *v = g_theaterDomain;
         const char *p = "";
-        DAT_00bf1b70[0].context = v;
-        DAT_00bf1b70[0].code = 0x434f4e4e;
-        DAT_00bf1b70[0].name = p;
-        DAT_00bf1b70[1].context = v;
-        DAT_00bf1b70[1].code = 0x55534552;
-        DAT_00bf1b70[1].name = p;
-        DAT_00bf1b70[2].context = v;
-        DAT_00bf1b70[2].code = 0x524c5354;
-        DAT_00bf1b70[2].name = p;
-        DAT_00bf1b70[3].context = v;
-        DAT_00bf1b70[3].code = 0x52444154;
-        DAT_00bf1b70[3].name = p;
-        DAT_00bf1b70[4].context = v;
-        DAT_00bf1b70[4].code = 0x4c4c5354;
-        DAT_00bf1b70[4].name = p;
-        DAT_00bf1b70[5].context = v;
-        DAT_00bf1b70[5].code = 0x4c444154;
-        DAT_00bf1b70[5].name = p;
-        DAT_00bf1b70[6].context = v;
-        DAT_00bf1b70[6].code = 0x474c5354;
-        DAT_00bf1b70[6].name = p;
-        DAT_00bf1b70[7].context = v;
-        DAT_00bf1b70[7].code = 0x47444154;
-        DAT_00bf1b70[7].name = p;
-        DAT_00bf1b70[8].context = v;
-        DAT_00bf1b70[8].code = 0x47444554;
-        DAT_00bf1b70[8].name = p;
-        DAT_00bf1b70[9].context = v;
-        DAT_00bf1b70[9].code = 0x50444154;
-        DAT_00bf1b70[9].name = p;
-        DAT_00bf1b70[10].context = v;
-        DAT_00bf1b70[10].code = 0x4347414d;
-        DAT_00bf1b70[10].name = p;
-        DAT_00bf1b70[11].context = v;
-        DAT_00bf1b70[11].code = 0x5547414d;
-        DAT_00bf1b70[11].name = p;
-        DAT_00bf1b70[12].context = v;
-        DAT_00bf1b70[12].code = 0x55474445;
-        DAT_00bf1b70[12].name = p;
-        DAT_00bf1b70[13].context = v;
-        DAT_00bf1b70[13].code = 0x55504c41;
-        DAT_00bf1b70[13].name = p;
-        DAT_00bf1b70[14].context = v;
-        DAT_00bf1b70[14].code = 0x55425241;
-        DAT_00bf1b70[14].name = p;
-        DAT_00bf1b70[15].context = v;
-        DAT_00bf1b70[15].code = 0x4547414d;
-        DAT_00bf1b70[15].name = p;
-        DAT_00bf1b70[16].context = v;
-        DAT_00bf1b70[16].code = 0x45474547;
-        DAT_00bf1b70[16].name = p;
-        DAT_00bf1b70[17].context = v;
-        DAT_00bf1b70[17].code = 0x45434e4c;
-        DAT_00bf1b70[17].name = p;
-        DAT_00bf1b70[18].context = v;
-        DAT_00bf1b70[18].code = 0x45475251;
-        DAT_00bf1b70[18].name = p;
-        DAT_00bf1b70[19].context = v;
-        DAT_00bf1b70[19].code = 0x45475253;
-        DAT_00bf1b70[19].name = p;
-        DAT_00bf1b70[20].context = v;
-        DAT_00bf1b70[20].code = 0x514c454e;
-        DAT_00bf1b70[20].name = p;
-        DAT_00bf1b70[21].context = v;
-        DAT_00bf1b70[21].code = 0x50454e54;
-        DAT_00bf1b70[21].name = p;
-        DAT_00bf1b70[22].context = v;
-        DAT_00bf1b70[22].code = 0x504c5654;
-        DAT_00bf1b70[22].name = p;
-        DAT_00bf1b70[23].context = v;
-        DAT_00bf1b70[23].code = 0x5247414d;
-        DAT_00bf1b70[23].name = p;
-        DAT_00bf1b70[24].context = v;
-        DAT_00bf1b70[24].code = 0x50494e47;
-        DAT_00bf1b70[24].name = p;
-        DAT_00bf1b70[25].context = v;
-        DAT_00bf1b70[25].code = 0x484f4d47;
-        DAT_00bf1b70[25].name = p;
-        DAT_00bf1b70[26].context = v;
-        DAT_00bf1b70[26].code = 0x484d5251;
-        DAT_00bf1b70[26].name = p;
-        DAT_00bf1b70[27].context = v;
-        DAT_00bf1b70[27].code = 0x4b49434b;
-        DAT_00bf1b70[27].name = p;
-        DAT_00bf1b70[28].context = v;
-        DAT_00bf1b70[28].code = 0x4752454d;
-        DAT_00bf1b70[28].name = p;
-        DAT_00bf1b70[29].context = v;
-        DAT_00bf1b70[29].code = 0x4b47414d;
-        DAT_00bf1b70[29].name = p;
-        DAT_00bf1b70[30].context = v;
-        DAT_00bf1b70[30].code = 0x41425553;
-        DAT_00bf1b70[30].name = p;
-        DAT_00bf1b70[31].context = v;
-        DAT_00bf1b70[31].code = 0x44495343;
-        DAT_00bf1b70[31].name = p;
-        DAT_00bf1b70[32].context = v;
-        DAT_00bf1b70[32].code = 0x52455356;
-        DAT_00bf1b70[32].name = p;
-        DAT_00bf1b70[33].context = v;
-        DAT_00bf1b70[33].code = 0x4b454550;
-        DAT_00bf1b70[33].name = p;
-        DAT_00bf1b70[34].context = v;
-        DAT_00bf1b70[34].code = 0x4847414d;
-        DAT_00bf1b70[34].name = p;
-        DAT_00bf1b70[35].context = v;
-        DAT_00bf1b70[35].code = 0x47525354;
-        DAT_00bf1b70[35].name = p;
-        DAT_00bf1b70[36].context = v;
-        DAT_00bf1b70[36].code = 0x52434c4d;
-        DAT_00bf1b70[36].name = p;
-        DAT_00bf1b70[37].context = v;
-        DAT_00bf1b70[37].code = 0x50434e54;
-        DAT_00bf1b70[37].name = p;
-        DAT_00bf1b70[38].context = v;
-        DAT_00bf1b70[38].code = 0x484c5354;
-        DAT_00bf1b70[38].name = p;
-        DAT_00bf1b70[39].context = v;
-        DAT_00bf1b70[39].code = 0x4841434b;
-        DAT_00bf1b70[39].name = p;
-        DAT_00bf1b70[40].context = v;
-        DAT_00bf1b70[40].code = 0x48584652;
-        DAT_00bf1b70[40].name = p;
-        DAT_00bf1b70[41].context = v;
-        DAT_00bf1b70[41].code = 0x4854534e;
-        DAT_00bf1b70[41].name = p;
-        DAT_00bf1b70[42].context = v;
-        DAT_00bf1b70[42].code = 0x48545253;
-        DAT_00bf1b70[42].name = p;
-        DAT_00bf1b70[43].context = v;
-        DAT_00bf1b70[43].code = 0x4854464e;
-        DAT_00bf1b70[43].name = p;
-        DAT_00bf1b70[44].context = v;
-        DAT_00bf1b70[44].code = 0x52535251;
-        DAT_00bf1b70[44].name = p;
-        DAT_00bf1b70[45].context = v;
-        DAT_00bf1b70[45].code = 0x5253434c;
-        DAT_00bf1b70[45].name = p;
-        DAT_00bf1b70[46].context = v;
-        DAT_00bf1b70[46].code = 0x51454e54;
-        DAT_00bf1b70[46].name = p;
-        DAT_00bf1b70[47].context = v;
-        DAT_00bf1b70[47].code = 0x514c5654;
-        DAT_00bf1b70[47].name = p;
-        DAT_00bf1b70[48].context = v;
-        DAT_00bf1b70[48].code = 0x44514547;
-        DAT_00bf1b70[48].name = p;
-        DAT_00bf1b70[49].context = v;
-        DAT_00bf1b70[49].code = 0x514b434b;
-        DAT_00bf1b70[49].name = p;
-        DAT_00bf1b70[50].context = v;
-        DAT_00bf1b70[50].code = 0x55515545;
-        DAT_00bf1b70[50].name = p;
+        DAT_00bf1b70.context = v;
+        DAT_00bf1b70.code = 0x434f4e4e;
+        DAT_00bf1b70.name = p;
+        g_thtrCmdUSER.context = v;
+        g_thtrCmdUSER.code = 0x55534552;
+        g_thtrCmdUSER.name = p;
+        g_thtrCmdRLST.context = v;
+        g_thtrCmdRLST.code = 0x524c5354;
+        g_thtrCmdRLST.name = p;
+        g_thtrCmdRDAT.context = v;
+        g_thtrCmdRDAT.code = 0x52444154;
+        g_thtrCmdRDAT.name = p;
+        g_thtrCmdLLST.context = v;
+        g_thtrCmdLLST.code = 0x4c4c5354;
+        g_thtrCmdLLST.name = p;
+        g_thtrCmdLDAT.context = v;
+        g_thtrCmdLDAT.code = 0x4c444154;
+        g_thtrCmdLDAT.name = p;
+        g_thtrCmdGLST.context = v;
+        g_thtrCmdGLST.code = 0x474c5354;
+        g_thtrCmdGLST.name = p;
+        g_thtrCmdGDAT.context = v;
+        g_thtrCmdGDAT.code = 0x47444154;
+        g_thtrCmdGDAT.name = p;
+        g_thtrCmdGDET.context = v;
+        g_thtrCmdGDET.code = 0x47444554;
+        g_thtrCmdGDET.name = p;
+        g_thtrCmdPDAT.context = v;
+        g_thtrCmdPDAT.code = 0x50444154;
+        g_thtrCmdPDAT.name = p;
+        g_thtrCmdCGAM.context = v;
+        g_thtrCmdCGAM.code = 0x4347414d;
+        g_thtrCmdCGAM.name = p;
+        g_thtrCmdUGAM.context = v;
+        g_thtrCmdUGAM.code = 0x5547414d;
+        g_thtrCmdUGAM.name = p;
+        g_thtrCmdUGDE.context = v;
+        g_thtrCmdUGDE.code = 0x55474445;
+        g_thtrCmdUGDE.name = p;
+        g_thtrCmdUPLA.context = v;
+        g_thtrCmdUPLA.code = 0x55504c41;
+        g_thtrCmdUPLA.name = p;
+        g_thtrCmdUBRA.context = v;
+        g_thtrCmdUBRA.code = 0x55425241;
+        g_thtrCmdUBRA.name = p;
+        g_thtrCmdEGAM.context = v;
+        g_thtrCmdEGAM.code = 0x4547414d;
+        g_thtrCmdEGAM.name = p;
+        g_thtrCmdEGEG.context = v;
+        g_thtrCmdEGEG.code = 0x45474547;
+        g_thtrCmdEGEG.name = p;
+        g_thtrCmdECNL.context = v;
+        g_thtrCmdECNL.code = 0x45434e4c;
+        g_thtrCmdECNL.name = p;
+        g_thtrCmdEGRQ.context = v;
+        g_thtrCmdEGRQ.code = 0x45475251;
+        g_thtrCmdEGRQ.name = p;
+        g_thtrCmdEGRS.context = v;
+        g_thtrCmdEGRS.code = 0x45475253;
+        g_thtrCmdEGRS.name = p;
+        g_thtrCmdQLEN.context = v;
+        g_thtrCmdQLEN.code = 0x514c454e;
+        g_thtrCmdQLEN.name = p;
+        g_thtrCmdPENT.context = v;
+        g_thtrCmdPENT.code = 0x50454e54;
+        g_thtrCmdPENT.name = p;
+        g_thtrCmdPLVT.context = v;
+        g_thtrCmdPLVT.code = 0x504c5654;
+        g_thtrCmdPLVT.name = p;
+        g_thtrCmdRGAM.context = v;
+        g_thtrCmdRGAM.code = 0x5247414d;
+        g_thtrCmdRGAM.name = p;
+        g_thtrCmdPING.context = v;
+        g_thtrCmdPING.code = 0x50494e47;
+        g_thtrCmdPING.name = p;
+        g_thtrCmdHOMG.context = v;
+        g_thtrCmdHOMG.code = 0x484f4d47;
+        g_thtrCmdHOMG.name = p;
+        g_thtrCmdHMRQ.context = v;
+        g_thtrCmdHMRQ.code = 0x484d5251;
+        g_thtrCmdHMRQ.name = p;
+        g_thtrCmdKICK.context = v;
+        g_thtrCmdKICK.code = 0x4b49434b;
+        g_thtrCmdKICK.name = p;
+        g_thtrCmdGREM.context = v;
+        g_thtrCmdGREM.code = 0x4752454d;
+        g_thtrCmdGREM.name = p;
+        g_thtrCmdKGAM.context = v;
+        g_thtrCmdKGAM.code = 0x4b47414d;
+        g_thtrCmdKGAM.name = p;
+        g_thtrCmdABUS.context = v;
+        g_thtrCmdABUS.code = 0x41425553;
+        g_thtrCmdABUS.name = p;
+        g_thtrCmdDISC.context = v;
+        g_thtrCmdDISC.code = 0x44495343;
+        g_thtrCmdDISC.name = p;
+        g_thtrCmdRESV.context = v;
+        g_thtrCmdRESV.code = 0x52455356;
+        g_thtrCmdRESV.name = p;
+        g_thtrCmdKEEP.context = v;
+        g_thtrCmdKEEP.code = 0x4b454550;
+        g_thtrCmdKEEP.name = p;
+        g_thtrCmdHGAM.context = v;
+        g_thtrCmdHGAM.code = 0x4847414d;
+        g_thtrCmdHGAM.name = p;
+        g_thtrCmdGRST.context = v;
+        g_thtrCmdGRST.code = 0x47525354;
+        g_thtrCmdGRST.name = p;
+        g_thtrCmdRCLM.context = v;
+        g_thtrCmdRCLM.code = 0x52434c4d;
+        g_thtrCmdRCLM.name = p;
+        g_thtrCmdPCNT.context = v;
+        g_thtrCmdPCNT.code = 0x50434e54;
+        g_thtrCmdPCNT.name = p;
+        g_thtrCmdHLST.context = v;
+        g_thtrCmdHLST.code = 0x484c5354;
+        g_thtrCmdHLST.name = p;
+        g_thtrCmdHACK.context = v;
+        g_thtrCmdHACK.code = 0x4841434b;
+        g_thtrCmdHACK.name = p;
+        g_thtrCmdHXFR.context = v;
+        g_thtrCmdHXFR.code = 0x48584652;
+        g_thtrCmdHXFR.name = p;
+        g_thtrCmdHTSN.context = v;
+        g_thtrCmdHTSN.code = 0x4854534e;
+        g_thtrCmdHTSN.name = p;
+        g_thtrCmdHTRS.context = v;
+        g_thtrCmdHTRS.code = 0x48545253;
+        g_thtrCmdHTRS.name = p;
+        g_thtrCmdHTFN.context = v;
+        g_thtrCmdHTFN.code = 0x4854464e;
+        g_thtrCmdHTFN.name = p;
+        g_thtrCmdRSRQ.context = v;
+        g_thtrCmdRSRQ.code = 0x52535251;
+        g_thtrCmdRSRQ.name = p;
+        g_thtrCmdRSCL.context = v;
+        g_thtrCmdRSCL.code = 0x5253434c;
+        g_thtrCmdRSCL.name = p;
+        g_thtrCmdQENT.context = v;
+        g_thtrCmdQENT.code = 0x51454e54;
+        g_thtrCmdQENT.name = p;
+        g_thtrCmdQLVT.context = v;
+        g_thtrCmdQLVT.code = 0x514c5654;
+        g_thtrCmdQLVT.name = p;
+        g_thtrCmdDQEG.context = v;
+        g_thtrCmdDQEG.code = 0x44514547;
+        g_thtrCmdDQEG.name = p;
+        g_thtrCmdQKCK.context = v;
+        g_thtrCmdQKCK.code = 0x514b434b;
+        g_thtrCmdQKCK.name = p;
+        g_thtrCmdUQUE.context = v;
+        g_thtrCmdUQUE.code = 0x55515545;
+        g_thtrCmdUQUE.name = p;
         g_theaterCommandsInitialized = 1;
     }
 }
@@ -6275,8 +6210,7 @@ void Fesl::FrameworkParametersImpl::SetNpIdLookupLimits(int maxLookups, int thre
     npIdLookupThreadPriority = threadPriority;
 }
 
-const char *DAT_00BF1084 = "NULL";
-const char *DAT_00BF1088 = "gclient";
+extern const char *DAT_00BF1088;
 
 namespace Fesl
 {
@@ -7080,187 +7014,6 @@ bool Fesl::FeslTransactionTransport::vf28(const Fesl::TxnPacket *fields)
     return parameters->GetPacketFragmentationSize() < length;
 }
 
-const char *PTR_s_localizedMessage_00bf1488 = "localizedMessage";
-
-namespace
-{
-// Unreferenced EA FESL service-domain, messaging ("xmsg"), club-field, and legacy-command
-// static tables emitted by the original fesl.lib core object
-// (GOG .data 0x00BF108C..0x00BF1B6F, .rdata 0x00AE0C9C..0x00AE0ECC).
-static const char *s_unusedFeslServiceDomains[] = {
-    "csr", "gsum", "asso", "blob", "club", "fdbk", "httpget", "pnow", "pres", "fltr", "recp",
-};
-
-static unsigned int s_xmsgMaxSize = 0x02000000;
-
-static const char *s_feslMessagingStrings[] = {
-    "inbox",
-    "outbox",
-    "application/octet-stream",
-    "text/plain",
-    "TYPE/C",
-    "TYPE/A",
-    "invite/friend",
-    "inviteResp/friend",
-    "invite/game",
-    "inviteResp/game",
-    "invite/club",
-    "inviteResp/club",
-    "invite/playgroup",
-    "inviteResp/playgroup",
-    "xmsg",
-    "standard",
-    "direct",
-    "all",
-    "all-recipients",
-    "on-logoff",
-};
-
-struct FeslClubFieldDesc
-{
-    const char *name;
-    int id;
-};
-
-static FeslClubFieldDesc s_feslClubFields[] = {
-    {"Club.ClubName", 0},
-    {"Club.ClubDesc", 1},
-    {"Club.ClubAttrib", 2},
-};
-
-} // namespace
-
-// EA FESL locale codes table (GOG .data 0x00BF1238..0x00BF1293, .rdata 0x00AE0CE0..0x00AE0D58).
-const char *g_localeCodes[23] = {"en_US", "en_UK", "zh_CN", "zh_TW", "cs", "da", "nl", "fi",
-                                 "fr_FR", "de",    "el",    "hu",    "it", "ja", "ko", "no",
-                                 "pl",    "pt_PT", "pt_BR", "ru",    "es", "sv", "th"};
-
-namespace
-{
-
-// Unreferenced service legacy-command records ({"", 0, 0}), NULL-terminated pointer tables,
-// and matching per-service command-table init guards (GOG .bss 0x00C1D9EE..0x00C1DA03):
-// asso (5), blob (11; slots 7..9 are DAT_00BF172C/1738/1744), club (17; slot 7 is DAT_00BF17C8),
-// xmsg (8), fdbk (2), fpla table (3), httpget (4), pnow (5), pres (4), fltr (2), recp (7).
-bool s_assoCommandsInitialized;
-bool s_blobCommandsInitialized;
-bool s_clubCommandsInitialized;
-bool s_xmsgCommandsInitialized;
-bool s_fdbkCommandsInitialized;
-bool s_fplaCommandsInitialized;
-bool s_httpgetCommandsInitialized;
-bool s_pnowCommandsInitialized;
-bool s_presCommandsInitialized;
-bool s_fltrCommandsInitialized;
-bool s_recpCommandsInitialized;
-
-static Fesl::LegacyCommand s_assoCommands[5] = {
-    {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0},
-};
-static Fesl::LegacyCommand *s_assoCommandTable[6] = {
-    &s_assoCommands[0], &s_assoCommands[1], &s_assoCommands[2], &s_assoCommands[3], &s_assoCommands[4], 0,
-};
-
-static Fesl::LegacyCommand s_blobCommandsHead[7] = {
-    {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0},
-};
-static Fesl::LegacyCommand s_blobCommandTail = {"", 0, 0};
-static void *s_blobCommandTable[12] = {
-    &s_blobCommandsHead[0], &s_blobCommandsHead[1], &s_blobCommandsHead[2], &s_blobCommandsHead[3],
-    &s_blobCommandsHead[4], &s_blobCommandsHead[5], &s_blobCommandsHead[6], &DAT_00BF172C,
-    &DAT_00BF1738,          &DAT_00BF1744,          &s_blobCommandTail,     0,
-};
-
-static Fesl::LegacyCommand s_clubCommandsHead[7] = {
-    {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0},
-};
-static Fesl::LegacyCommand s_clubCommandsTail[9] = {
-    {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0},
-};
-static void *s_clubCommandTable[18] = {
-    &s_clubCommandsHead[0], &s_clubCommandsHead[1], &s_clubCommandsHead[2],
-    &s_clubCommandsHead[3], &s_clubCommandsHead[4], &s_clubCommandsHead[5],
-    &s_clubCommandsHead[6], &DAT_00BF17C8,          &s_clubCommandsTail[0],
-    &s_clubCommandsTail[1], &s_clubCommandsTail[2], &s_clubCommandsTail[3],
-    &s_clubCommandsTail[4], &s_clubCommandsTail[5], &s_clubCommandsTail[6],
-    &s_clubCommandsTail[7], &s_clubCommandsTail[8], 0,
-};
-
-static Fesl::LegacyCommand s_xmsgCommands[8] = {
-    {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0},
-};
-static Fesl::LegacyCommand *s_xmsgCommandTable[9] = {
-    &s_xmsgCommands[0], &s_xmsgCommands[1], &s_xmsgCommands[2],
-    &s_xmsgCommands[3], &s_xmsgCommands[4], &s_xmsgCommands[5],
-    &s_xmsgCommands[6], &s_xmsgCommands[7], 0,
-};
-
-static Fesl::LegacyCommand s_fdbkCommands[2] = {
-    {"", 0, 0},
-    {"", 0, 0},
-};
-static Fesl::LegacyCommand *s_fdbkCommandTable[3] = {
-    &s_fdbkCommands[0],
-    &s_fdbkCommands[1],
-    0,
-};
-
-static void *s_fplaCommandTable[4] = {
-    &Fesl::g_fplaCmdEnterLocation,
-    &Fesl::g_fplaCmdLeaveLocation,
-    &Fesl::g_fplaCmdKickFromLocation,
-    0,
-};
-
-static Fesl::LegacyCommand s_httpgetCommands[4] = {
-    {"", 0, 0},
-    {"", 0, 0},
-    {"", 0, 0},
-    {"", 0, 0},
-};
-static Fesl::LegacyCommand *s_httpgetCommandTable[5] = {
-    &s_httpgetCommands[0], &s_httpgetCommands[1], &s_httpgetCommands[2], &s_httpgetCommands[3], 0,
-};
-
-static Fesl::LegacyCommand s_pnowCommands[5] = {
-    {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0},
-};
-static Fesl::LegacyCommand *s_pnowCommandTable[6] = {
-    &s_pnowCommands[0], &s_pnowCommands[1], &s_pnowCommands[2], &s_pnowCommands[3], &s_pnowCommands[4], 0,
-};
-
-static Fesl::LegacyCommand s_presCommands[4] = {
-    {"", 0, 0},
-    {"", 0, 0},
-    {"", 0, 0},
-    {"", 0, 0},
-};
-static Fesl::LegacyCommand *s_presCommandTable[5] = {
-    &s_presCommands[0], &s_presCommands[1], &s_presCommands[2], &s_presCommands[3], 0,
-};
-
-static Fesl::LegacyCommand s_fltrCommands[2] = {
-    {"", 0, 0},
-    {"", 0, 0},
-};
-static Fesl::LegacyCommand *s_fltrCommandTable[3] = {
-    &s_fltrCommands[0],
-    &s_fltrCommands[1],
-    0,
-};
-
-static Fesl::LegacyCommand s_recpCommands[7] = {
-    {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0},
-};
-static Fesl::LegacyCommand *s_recpCommandTable[8] = {
-    &s_recpCommands[0], &s_recpCommands[1], &s_recpCommands[2], &s_recpCommands[3],
-    &s_recpCommands[4], &s_recpCommands[5], &s_recpCommands[6], 0,
-};
-
-static void (*s_feslAssertHandler)(const char *) = FUN_00421060;
-
-} // namespace
-
 // FUNCTION: 0x004254C0
 void Fesl::TheaterTransactionTransport::vf04(Fesl::TxnPacket *packet, int value)
 {
@@ -7273,30 +7026,731 @@ void Fesl::TheaterTransactionTransportV2::vf04(Fesl::TxnPacket *packet, int valu
     packet->SetNumber(DAT_00BF1494, value);
 }
 
+// ============================================================================
+// FESL Core .bss (0x00C1D9BC..0x00C1DA18) in exact GOG ascending order
+// ============================================================================
+DirtySDK::NetCrit g_plasmaGlobalCrit = {0};
+Fesl::AllocatorImpl *DAT_00C1D9E0 = 0;
+ServiceHubImpl *DAT_00C1D9E4 = 0;
+Fesl::Debug *DAT_00C1D9E8 = 0;
+namespace Fesl
+{
+char g_acctCommandsInitialized = 0;
+char g_achiCommandsInitialized = 0;
+} // namespace Fesl
+namespace
+{
+bool s_assoCommandsInitialized = false;
+bool s_blobCommandsInitialized = false;
+} // namespace
+namespace Fesl
+{
+unsigned char g_chunkCommandsInitialized = 0;
+} // namespace Fesl
+namespace
+{
+bool s_clubCommandsInitialized = false;
+} // namespace
+namespace Fesl
+{
+bool g_fsysCommandsInitialized = false;
+} // namespace Fesl
+namespace
+{
+bool s_xmsgCommandsInitialized = false;
+bool s_fdbkCommandsInitialized = false;
+bool s_fplaCommandsInitialized = false;
+} // namespace
+namespace Fesl
+{
+unsigned char g_gsumCommandsInitialized = 0;
+} // namespace Fesl
+namespace
+{
+bool s_httpgetCommandsInitialized = false;
+} // namespace
+bool DAT_00C1D9FC = false;
+bool DAT_00C1D9FD = false;
+bool DAT_00C1D9FE = false;
+namespace
+{
+bool s_pnowCommandsInitialized = false;
+bool s_presCommandsInitialized = false;
+bool s_fltrCommandsInitialized = false;
+} // namespace
+namespace Fesl
+{
+char g_rankCommandsInitialized = 0;
+} // namespace Fesl
+namespace
+{
+bool s_recpCommandsInitialized = false;
+} // namespace
+namespace Fesl
+{
+unsigned char g_theaterCommandsInitialized = 0;
+} // namespace Fesl
+Fesl::TitleParametersImpl *DAT_00C1DA08 = 0;
+int DAT_00C1DA0C = 0;
+eastl::uint32_t_may_alias eastl::gEmptyString = 0;
+
+// ============================================================================
+// FESL Core .data (0x00BF1004..0x00BF1DEC) in exact GOG ascending order
+// ============================================================================
+namespace
+{
+struct FeslClubFieldDesc
+{
+    const char *name;
+    int id;
+};
+
+// Forward declarations of internal unreferenced service legacy commands
+extern Fesl::LegacyCommand s_assoCmd0;
+extern Fesl::LegacyCommand s_assoCmd1;
+extern Fesl::LegacyCommand s_assoCmd2;
+extern Fesl::LegacyCommand s_assoCmd3;
+extern Fesl::LegacyCommand s_assoCmd4;
+
+extern Fesl::LegacyCommand s_blobCmd0;
+extern Fesl::LegacyCommand s_blobCmd1;
+extern Fesl::LegacyCommand s_blobCmd2;
+extern Fesl::LegacyCommand s_blobCmd3;
+extern Fesl::LegacyCommand s_blobCmd4;
+extern Fesl::LegacyCommand s_blobCmd5;
+extern Fesl::LegacyCommand s_blobCmd6;
+extern Fesl::LegacyCommand s_blobCmd10;
+
+extern Fesl::LegacyCommand s_clubCmd0;
+extern Fesl::LegacyCommand s_clubCmd1;
+extern Fesl::LegacyCommand s_clubCmd2;
+extern Fesl::LegacyCommand s_clubCmd3;
+extern Fesl::LegacyCommand s_clubCmd4;
+extern Fesl::LegacyCommand s_clubCmd5;
+extern Fesl::LegacyCommand s_clubCmd6;
+extern Fesl::LegacyCommand s_clubCmd8;
+extern Fesl::LegacyCommand s_clubCmd9;
+extern Fesl::LegacyCommand s_clubCmd10;
+extern Fesl::LegacyCommand s_clubCmd11;
+extern Fesl::LegacyCommand s_clubCmd12;
+extern Fesl::LegacyCommand s_clubCmd13;
+extern Fesl::LegacyCommand s_clubCmd14;
+extern Fesl::LegacyCommand s_clubCmd15;
+extern Fesl::LegacyCommand s_clubCmd16;
+
+extern Fesl::LegacyCommand s_xmsgCmd0;
+extern Fesl::LegacyCommand s_xmsgCmd1;
+extern Fesl::LegacyCommand s_xmsgCmd2;
+extern Fesl::LegacyCommand s_xmsgCmd3;
+extern Fesl::LegacyCommand s_xmsgCmd4;
+extern Fesl::LegacyCommand s_xmsgCmd5;
+extern Fesl::LegacyCommand s_xmsgCmd6;
+extern Fesl::LegacyCommand s_xmsgCmd7;
+
+extern Fesl::LegacyCommand s_fdbkCmd0;
+extern Fesl::LegacyCommand s_fdbkCmd1;
+
+extern Fesl::LegacyCommand s_httpgetCmd0;
+extern Fesl::LegacyCommand s_httpgetCmd1;
+extern Fesl::LegacyCommand s_httpgetCmd2;
+extern Fesl::LegacyCommand s_httpgetCmd3;
+
+extern Fesl::LegacyCommand s_pnowCmd0;
+extern Fesl::LegacyCommand s_pnowCmd1;
+extern Fesl::LegacyCommand s_pnowCmd2;
+extern Fesl::LegacyCommand s_pnowCmd3;
+extern Fesl::LegacyCommand s_pnowCmd4;
+
+extern Fesl::LegacyCommand s_presCmd0;
+extern Fesl::LegacyCommand s_presCmd1;
+extern Fesl::LegacyCommand s_presCmd2;
+extern Fesl::LegacyCommand s_presCmd3;
+
+extern Fesl::LegacyCommand s_fltrCmd0;
+extern Fesl::LegacyCommand s_fltrCmd1;
+
+extern Fesl::LegacyCommand s_recpCmd0;
+extern Fesl::LegacyCommand s_recpCmd1;
+extern Fesl::LegacyCommand s_recpCmd2;
+extern Fesl::LegacyCommand s_recpCmd3;
+extern Fesl::LegacyCommand s_recpCmd4;
+extern Fesl::LegacyCommand s_recpCmd5;
+extern Fesl::LegacyCommand s_recpCmd6;
+} // namespace
+
+// --- Pass 1: Service domains, command pointer tables, and scalar constants (0x00BF1004..0x00BF14A3) ---
+
+namespace Fesl
+{
+const char *g_acctDomain = "acct";
+
+LegacyCommand *g_acctCommandTable[] = {
+    &g_acctCmdNuLogin,
+    &g_acctCmdNuAddAccount,
+    &g_acctCmdNuAddPersona,
+    &g_acctCmdNuDisablePersona,
+    &g_acctCmdGetCountryList,
+    &g_acctCmdNuGetTos,
+    &g_acctCmdNuCreateEncryptedToken,
+    &g_acctCmdNuSuggestPersonas,
+    &g_acctCmdNuLoginPersona,
+    &g_acctCmdNuUpdatePassword,
+    &g_acctCmdNuGetAccount,
+    &g_acctCmdNuGetAccountByNuid,
+    &g_acctCmdNuGetAccountByPS3Ticket,
+    &g_acctCmdNuGetPersonas,
+    &g_acctCmdNuUpdateAccount,
+    &g_acctCmdGameSpyPreAuth,
+    &g_acctCmdNuXBL360Login,
+    &g_acctCmdNuXBL360AddAccount,
+    &g_acctCmdNuPS3Login,
+    &g_acctCmdNuPS3AddAccount,
+    &g_acctCmdTransactionException,
+    &g_acctCmdNuLookupUserInfo,
+    &g_acctCmdNuSearchOwners,
+    &g_acctCmdGetTelemetryToken,
+    &g_acctCmdNuGetEntitlements,
+    &g_acctCmdNuGetEntitlementCount,
+    &g_acctCmdNuEntitleGame,
+    &g_acctCmdNuEntitleUser,
+    &g_acctCmdGetLockerURL,
+    0,
+};
+
+const char *g_achiDomain = "achi";
+} // namespace Fesl
+
+const char *DAT_00BF1084 = "NULL";
+const char *DAT_00BF1088 = "gclient";
+
+namespace
+{
+const char *s_csrDomain = "csr";
+const char *s_achiGsumDomain = "gsum";
+} // namespace
+
+namespace Fesl
+{
+LegacyCommand *g_achiCommandTable[] = {
+    &g_achiCmdGetOwnerAchievements,
+    &g_achiCmdGetOwnerAchievementsByGroup,
+    &g_achiCmdGetAchievementDefinitions,
+    &g_achiCmdGetAchievementDefinitionsByGroup,
+    &g_achiCmdGetAchievementGroupDefinitions,
+    &g_achiCmdGetAchievementHistories,
+    &g_achiCmdGetAchievementHistoriesByGroup,
+    &g_achiCmdSetAchievements,
+    &g_achiCmdUnsetAchievements,
+    &g_achiCmdSynchAchievements,
+    &g_achiCmdEvalAchievements,
+    &g_achiCmdEvalAchievementsByGroup,
+    &g_achiCmdAchievementStatusChange,
+    0,
+};
+} // namespace Fesl
+
+namespace
+{
+const char *s_assoDomain = "asso";
+Fesl::LegacyCommand *s_assoCommandTable[6] = {
+    &s_assoCmd0, &s_assoCmd1, &s_assoCmd2, &s_assoCmd3, &s_assoCmd4, 0,
+};
+
+const char *s_blobDomain = "blob";
+void *s_blobCommandTable[12] = {
+    &s_blobCmd0, &s_blobCmd1,   &s_blobCmd2,   &s_blobCmd3,   &s_blobCmd4,  &s_blobCmd5,
+    &s_blobCmd6, &DAT_00BF172C, &DAT_00BF1738, &DAT_00BF1744, &s_blobCmd10, 0,
+};
+} // namespace
+
+namespace Fesl
+{
+const char *g_chunkDomain = "chunk";
+
+LegacyCommand *g_chunkCommandTable[] = {
+    reinterpret_cast<LegacyCommand *>(&g_chunkCmdGetNextChunk),
+    &g_chunkCmdExpireAllChunks,
+    0,
+};
+} // namespace Fesl
+
+namespace
+{
+const char *s_clubDomain = "club";
+void *s_clubCommandTable[18] = {
+    &s_clubCmd0,  &s_clubCmd1,   &s_clubCmd2,  &s_clubCmd3,  &s_clubCmd4,  &s_clubCmd5,
+    &s_clubCmd6,  &DAT_00BF17C8, &s_clubCmd8,  &s_clubCmd9,  &s_clubCmd10, &s_clubCmd11,
+    &s_clubCmd12, &s_clubCmd13,  &s_clubCmd14, &s_clubCmd15, &s_clubCmd16, 0,
+};
+} // namespace
+
+namespace Fesl
+{
+const char *g_fsysDomain = "fsys";
+
+LegacyCommand *g_fsysCommandTable[] = {
+    &g_fsysCmdHello,
+    &g_fsysCmdPing,
+    &g_fsysCmdGoodbye,
+    &g_fsysCmdSuicide,
+    &g_fsysCmdMemCheck,
+    &g_fsysCmdGetPingSites,
+    0,
+};
+} // namespace Fesl
+
+namespace
+{
+unsigned int s_xmsgMaxSize = 0x02000000;
+const char *s_xmsgStrInbox = "inbox";
+const char *s_xmsgStrOutbox = "outbox";
+const char *s_xmsgStrMimeBinary = "application/octet-stream";
+const char *s_xmsgStrMimeText = "text/plain";
+const char *s_xmsgStrTypeC = "TYPE/C";
+const char *s_xmsgStrTypeA = "TYPE/A";
+const char *s_xmsgStrInviteFriend = "invite/friend";
+const char *s_xmsgStrInviteRespFriend = "inviteResp/friend";
+const char *s_xmsgStrInviteGame = "invite/game";
+const char *s_xmsgStrInviteRespGame = "inviteResp/game";
+const char *s_xmsgStrInviteClub = "invite/club";
+const char *s_xmsgStrInviteRespClub = "inviteResp/club";
+const char *s_xmsgStrInvitePlaygroup = "invite/playgroup";
+const char *s_xmsgStrInviteRespPlaygroup = "inviteResp/playgroup";
+const char *s_xmsgDomain = "xmsg";
+const char *s_xmsgStrStandard = "standard";
+const char *s_xmsgStrDirect = "direct";
+const char *s_xmsgStrAll = "all";
+const char *s_xmsgStrAllRecipients = "all-recipients";
+const char *s_xmsgStrOnLogoff = "on-logoff";
+
+Fesl::LegacyCommand *s_xmsgCommandTable[9] = {
+    &s_xmsgCmd0, &s_xmsgCmd1, &s_xmsgCmd2, &s_xmsgCmd3, &s_xmsgCmd4, &s_xmsgCmd5, &s_xmsgCmd6, &s_xmsgCmd7, 0,
+};
+
+const char *s_fdbkDomain = "fdbk";
+Fesl::LegacyCommand *s_fdbkCommandTable[3] = {
+    &s_fdbkCmd0,
+    &s_fdbkCmd1,
+    0,
+};
+
+FeslClubFieldDesc s_feslClubFields[] = {
+    {"Club.ClubName", 0},
+    {"Club.ClubDesc", 1},
+    {"Club.ClubAttrib", 2},
+};
+} // namespace
+
+// EA FESL locale codes table (GOG .data 0x00BF1238..0x00BF1293, .rdata 0x00AE0CE0..0x00AE0D58).
+const char *g_localeCodes[23] = {"en_US", "en_UK", "zh_CN", "zh_TW", "cs", "da", "nl", "fi",
+                                 "fr_FR", "de",    "el",    "hu",    "it", "ja", "ko", "no",
+                                 "pl",    "pt_PT", "pt_BR", "ru",    "es", "sv", "th"};
+
+namespace Fesl
+{
+const char *g_fplaDomain = "fpla";
+} // namespace Fesl
+
+namespace
+{
+void *s_fplaCommandTable[4] = {
+    &Fesl::g_fplaCmdEnterLocation,
+    &Fesl::g_fplaCmdLeaveLocation,
+    &Fesl::g_fplaCmdKickFromLocation,
+    0,
+};
+} // namespace
+
+namespace Fesl
+{
+const char *g_gsumDomain = "gsum";
+
+const char *g_gsumFinishTimeKey = "finishTime";
+
+LegacyCommand *g_gsumCommandTable[] = {
+    &g_gsumCmdGetSessionId,
+    &g_gsumCmdStartReport,
+    &g_gsumCmdAddGameSummary,
+    &g_gsumCmdAddTeamInfo,
+    &g_gsumCmdAddPlayerInfo,
+    &g_gsumCmdAddGameEvents,
+    &g_gsumCmdAddGameData,
+    &g_gsumCmdAddStats,
+    &g_gsumCmdAddAchievements,
+    &g_gsumCmdEndReport,
+    &g_gsumCmdGetGameHistory,
+    &g_gsumCmdGetGameSummary,
+    &g_gsumCmdGetPlayerInfo,
+    &g_gsumCmdGetTeamInfo,
+    &g_gsumCmdGetGameData,
+    &g_gsumCmdGetGameEvents,
+    &DAT_00BF19E4,
+    0,
+};
+} // namespace Fesl
+
+namespace
+{
+const char *s_httpgetDomain = "httpget";
+Fesl::LegacyCommand *s_httpgetCommandTable[5] = {
+    &s_httpgetCmd0, &s_httpgetCmd1, &s_httpgetCmd2, &s_httpgetCmd3, 0,
+};
+
+const char *s_pnowDomain = "pnow";
+Fesl::LegacyCommand *s_pnowCommandTable[6] = {
+    &s_pnowCmd0, &s_pnowCmd1, &s_pnowCmd2, &s_pnowCmd3, &s_pnowCmd4, 0,
+};
+
+const char *s_presDomain = "pres";
+Fesl::LegacyCommand *s_presCommandTable[5] = {
+    &s_presCmd0, &s_presCmd1, &s_presCmd2, &s_presCmd3, 0,
+};
+
+const char *s_fltrDomain = "fltr";
+Fesl::LegacyCommand *s_fltrCommandTable[3] = {
+    &s_fltrCmd0,
+    &s_fltrCmd1,
+    0,
+};
+} // namespace
+
+namespace Fesl
+{
+const char *g_rankDomain = "rank";
+
+LegacyCommand *g_rankCommandTable[] = {
+    &g_rankCmdUpdateStats,
+    &g_rankCmdGetStats,
+    &g_rankCmdGetStatsForOwners,
+    &g_rankCmdGetRankedStats,
+    &g_rankCmdGetRankedStatsForOwners,
+    &g_rankCmdGetTopN,
+    &g_rankCmdGetTopNAndMe,
+    &g_rankCmdGetTopNAndStats,
+    &g_rankCmdGetDateRange,
+    &g_rankCmdTransactionException,
+    0,
+};
+} // namespace Fesl
+
+namespace
+{
+const char *s_recpDomain = "recp";
+Fesl::LegacyCommand *s_recpCommandTable[8] = {
+    &s_recpCmd0, &s_recpCmd1, &s_recpCmd2, &s_recpCmd3, &s_recpCmd4, &s_recpCmd5, &s_recpCmd6, 0,
+};
+} // namespace
+
+namespace Fesl
+{
+const char *g_theaterDomain = "thtr";
+} // namespace Fesl
+
+const char *PTR_DAT_00bf13ac = "2";
+
+Fesl::LegacyCommand *PTR_PTR_00bf13b0[] = {
+    &DAT_00bf1b70,        &Fesl::g_thtrCmdUSER, &Fesl::g_thtrCmdRLST, &Fesl::g_thtrCmdRDAT,
+    &Fesl::g_thtrCmdLLST, &Fesl::g_thtrCmdLDAT, &Fesl::g_thtrCmdGLST, &Fesl::g_thtrCmdGDAT,
+    &Fesl::g_thtrCmdGDET, &Fesl::g_thtrCmdPDAT, &Fesl::g_thtrCmdCGAM, &Fesl::g_thtrCmdUGAM,
+    &Fesl::g_thtrCmdUGDE, &Fesl::g_thtrCmdUPLA, &Fesl::g_thtrCmdUBRA, &Fesl::g_thtrCmdEGAM,
+    &Fesl::g_thtrCmdEGEG, &Fesl::g_thtrCmdECNL, &Fesl::g_thtrCmdEGRQ, &Fesl::g_thtrCmdEGRS,
+    &Fesl::g_thtrCmdQLEN, &Fesl::g_thtrCmdPENT, &Fesl::g_thtrCmdPLVT, &Fesl::g_thtrCmdRGAM,
+    &Fesl::g_thtrCmdPING, &Fesl::g_thtrCmdHOMG, &Fesl::g_thtrCmdHMRQ, &Fesl::g_thtrCmdKICK,
+    &Fesl::g_thtrCmdGREM, &Fesl::g_thtrCmdKGAM, &Fesl::g_thtrCmdABUS, &Fesl::g_thtrCmdDISC,
+    &Fesl::g_thtrCmdRESV, &Fesl::g_thtrCmdKEEP, &Fesl::g_thtrCmdHGAM, &Fesl::g_thtrCmdGRST,
+    &Fesl::g_thtrCmdRCLM, &Fesl::g_thtrCmdPCNT, &Fesl::g_thtrCmdHLST, &Fesl::g_thtrCmdHACK,
+    &Fesl::g_thtrCmdHXFR, &Fesl::g_thtrCmdHTSN, &Fesl::g_thtrCmdHTRS, &Fesl::g_thtrCmdHTFN,
+    &Fesl::g_thtrCmdRSRQ, &Fesl::g_thtrCmdRSCL, &Fesl::g_thtrCmdQENT, &Fesl::g_thtrCmdQLVT,
+    &Fesl::g_thtrCmdDQEG, &Fesl::g_thtrCmdQKCK, &Fesl::g_thtrCmdUQUE, 0,
+};
+
+unsigned short DAT_00BF1480 = 9999;
+char DAT_00bf1482 = 10;
+
+namespace Fesl
+{
+const char *g_errorCodeKey = "errorCode";
+} // namespace Fesl
+
+const char *PTR_s_localizedMessage_00bf1488 = "localizedMessage";
 const char *DAT_00BF148C = "decodedSize";
-
 const char *DAT_00BF1490 = "TID";
-
 const char *DAT_00BF1494 = "TID";
+
+namespace
+{
+void (*s_feslAssertHandler)(const char *) = FUN_00421060;
+} // namespace
+
+Fesl::FeslHandlerNode *DAT_00BF149C[2] = {0, (Fesl::FeslHandlerNode *)(uintptr_t)-1};
+
+// --- Pass 2: Constructed command records and global singletons (0x00BF14A4..0x00BF1DEB) ---
+
+namespace Fesl
+{
+LegacyCommand g_acctCmdNuLogin;
+LegacyCommand g_acctCmdNuAddAccount;
+LegacyCommand g_acctCmdNuAddPersona;
+LegacyCommand g_acctCmdNuDisablePersona;
+LegacyCommand g_acctCmdGetCountryList;
+LegacyCommand g_acctCmdNuGetTos;
+LegacyCommand g_acctCmdNuCreateEncryptedToken;
+LegacyCommand g_acctCmdNuSuggestPersonas;
+LegacyCommand g_acctCmdNuLoginPersona;
+LegacyCommand g_acctCmdNuUpdatePassword;
+LegacyCommand g_acctCmdNuGetAccount;
+LegacyCommand g_acctCmdNuGetAccountByNuid;
+LegacyCommand g_acctCmdNuGetAccountByPS3Ticket;
+LegacyCommand g_acctCmdNuGetPersonas;
+LegacyCommand g_acctCmdNuUpdateAccount;
+LegacyCommand g_acctCmdGameSpyPreAuth;
+LegacyCommand g_acctCmdNuXBL360Login;
+LegacyCommand g_acctCmdNuXBL360AddAccount;
+LegacyCommand g_acctCmdNuPS3Login;
+LegacyCommand g_acctCmdNuPS3AddAccount;
+LegacyCommand g_acctCmdTransactionException;
+LegacyCommand g_acctCmdNuLookupUserInfo;
+LegacyCommand g_acctCmdNuSearchOwners;
+LegacyCommand g_acctCmdGetTelemetryToken;
+LegacyCommand g_acctCmdNuGetEntitlements;
+LegacyCommand g_acctCmdNuGetEntitlementCount;
+LegacyCommand g_acctCmdNuEntitleGame;
+LegacyCommand g_acctCmdNuEntitleUser;
+LegacyCommand g_acctCmdGetLockerURL;
+
+LegacyCommand g_achiCmdGetOwnerAchievements;
+LegacyCommand g_achiCmdGetOwnerAchievementsByGroup;
+LegacyCommand g_achiCmdGetAchievementDefinitions;
+LegacyCommand g_achiCmdGetAchievementDefinitionsByGroup;
+LegacyCommand g_achiCmdGetAchievementGroupDefinitions;
+LegacyCommand g_achiCmdGetAchievementHistories;
+LegacyCommand g_achiCmdGetAchievementHistoriesByGroup;
+LegacyCommand g_achiCmdSetAchievements;
+LegacyCommand g_achiCmdUnsetAchievements;
+LegacyCommand g_achiCmdSynchAchievements;
+LegacyCommand g_achiCmdEvalAchievements;
+LegacyCommand g_achiCmdEvalAchievementsByGroup;
+LegacyCommand g_achiCmdAchievementStatusChange;
+} // namespace Fesl
+
+namespace
+{
+Fesl::LegacyCommand s_assoCmd0;
+Fesl::LegacyCommand s_assoCmd1;
+Fesl::LegacyCommand s_assoCmd2;
+Fesl::LegacyCommand s_assoCmd3;
+Fesl::LegacyCommand s_assoCmd4;
+
+Fesl::LegacyCommand s_blobCmd0;
+Fesl::LegacyCommand s_blobCmd1;
+Fesl::LegacyCommand s_blobCmd2;
+Fesl::LegacyCommand s_blobCmd3;
+Fesl::LegacyCommand s_blobCmd4;
+Fesl::LegacyCommand s_blobCmd5;
+Fesl::LegacyCommand s_blobCmd6;
+} // namespace
+
+Fesl::HandlerKey DAT_00BF172C("");
+Fesl::HandlerKey DAT_00BF1738("");
+Fesl::HandlerKey DAT_00BF1744("");
+
+namespace
+{
+Fesl::LegacyCommand s_blobCmd10;
+} // namespace
 
 namespace Fesl
 {
 // FUNCTION: 0x00ACE420 Fesl::`dynamic initializer for 'g_chunkCmdGetNextChunk''
-HandlerKey g_chunkCmdGetNextChunk = {g_chunkDomain, "GetNextChunk", 0};
+HandlerKey g_chunkCmdGetNextChunk(g_chunkDomain, "GetNextChunk");
 
 // FUNCTION: 0x00ACE430 Fesl::`dynamic initializer for 'g_chunkCmdExpireAllChunks''
-LegacyCommand g_chunkCmdExpireAllChunks = {g_chunkDomain, "ExpireAllChunks", 0};
+LegacyCommand g_chunkCmdExpireAllChunks(g_chunkDomain, "ExpireAllChunks");
+} // namespace Fesl
 
-const char *g_fplaDomain = "fpla";
+namespace
+{
+Fesl::LegacyCommand s_clubCmd0;
+Fesl::LegacyCommand s_clubCmd1;
+Fesl::LegacyCommand s_clubCmd2;
+Fesl::LegacyCommand s_clubCmd3;
+Fesl::LegacyCommand s_clubCmd4;
+Fesl::LegacyCommand s_clubCmd5;
+Fesl::LegacyCommand s_clubCmd6;
+} // namespace
 
+Fesl::HandlerKey DAT_00BF17C8("");
+
+namespace
+{
+Fesl::LegacyCommand s_clubCmd8;
+Fesl::LegacyCommand s_clubCmd9;
+Fesl::LegacyCommand s_clubCmd10;
+Fesl::LegacyCommand s_clubCmd11;
+Fesl::LegacyCommand s_clubCmd12;
+Fesl::LegacyCommand s_clubCmd13;
+Fesl::LegacyCommand s_clubCmd14;
+Fesl::LegacyCommand s_clubCmd15;
+Fesl::LegacyCommand s_clubCmd16;
+} // namespace
+
+namespace Fesl
+{
+LegacyCommand g_fsysCmdHello;
+LegacyCommand g_fsysCmdPing;
+LegacyCommand g_fsysCmdGoodbye;
+LegacyCommand g_fsysCmdSuicide;
+LegacyCommand g_fsysCmdMemCheck;
+LegacyCommand g_fsysCmdGetPingSites;
+} // namespace Fesl
+
+namespace
+{
+Fesl::LegacyCommand s_xmsgCmd0;
+Fesl::LegacyCommand s_xmsgCmd1;
+Fesl::LegacyCommand s_xmsgCmd2;
+Fesl::LegacyCommand s_xmsgCmd3;
+Fesl::LegacyCommand s_xmsgCmd4;
+Fesl::LegacyCommand s_xmsgCmd5;
+Fesl::LegacyCommand s_xmsgCmd6;
+Fesl::LegacyCommand s_xmsgCmd7;
+
+Fesl::LegacyCommand s_fdbkCmd0;
+Fesl::LegacyCommand s_fdbkCmd1;
+} // namespace
+
+namespace Fesl
+{
 // FUNCTION: 0x00ACE440 Fesl::`dynamic initializer for 'g_fplaCmdEnterLocation''
-HandlerKey g_fplaCmdEnterLocation = {g_fplaDomain, "EnterLocation", 0};
+HandlerKey g_fplaCmdEnterLocation(g_fplaDomain, "EnterLocation");
 
 // FUNCTION: 0x00ACE450 Fesl::`dynamic initializer for 'g_fplaCmdLeaveLocation''
-LegacyCommand g_fplaCmdLeaveLocation = {g_fplaDomain, "LeaveLocation", 0};
+LegacyCommand g_fplaCmdLeaveLocation(g_fplaDomain, "LeaveLocation");
 
 // FUNCTION: 0x00ACE460 Fesl::`dynamic initializer for 'g_fplaCmdKickFromLocation''
-LegacyCommand g_fplaCmdKickFromLocation = {g_fplaDomain, "KickFromLocation", 0};
+LegacyCommand g_fplaCmdKickFromLocation(g_fplaDomain, "KickFromLocation");
+
+LegacyCommand g_gsumCmdGetSessionId;
+LegacyCommand g_gsumCmdStartReport;
+LegacyCommand g_gsumCmdAddGameSummary;
+LegacyCommand g_gsumCmdAddTeamInfo;
+LegacyCommand g_gsumCmdAddPlayerInfo;
+LegacyCommand g_gsumCmdAddGameEvents;
+LegacyCommand g_gsumCmdAddGameData;
+LegacyCommand g_gsumCmdAddStats;
+LegacyCommand g_gsumCmdAddAchievements;
+LegacyCommand g_gsumCmdEndReport;
+LegacyCommand g_gsumCmdGetGameHistory;
+LegacyCommand g_gsumCmdGetGameSummary;
+LegacyCommand g_gsumCmdGetPlayerInfo;
+LegacyCommand g_gsumCmdGetTeamInfo;
+LegacyCommand g_gsumCmdGetGameData;
+LegacyCommand g_gsumCmdGetGameEvents;
+} // namespace Fesl
+
+Fesl::LegacyCommand DAT_00BF19E4;
+
+namespace
+{
+Fesl::LegacyCommand s_httpgetCmd0;
+Fesl::LegacyCommand s_httpgetCmd1;
+Fesl::LegacyCommand s_httpgetCmd2;
+Fesl::LegacyCommand s_httpgetCmd3;
+
+Fesl::LegacyCommand s_pnowCmd0;
+Fesl::LegacyCommand s_pnowCmd1;
+Fesl::LegacyCommand s_pnowCmd2;
+Fesl::LegacyCommand s_pnowCmd3;
+Fesl::LegacyCommand s_pnowCmd4;
+
+Fesl::LegacyCommand s_presCmd0;
+Fesl::LegacyCommand s_presCmd1;
+Fesl::LegacyCommand s_presCmd2;
+Fesl::LegacyCommand s_presCmd3;
+
+Fesl::LegacyCommand s_fltrCmd0;
+Fesl::LegacyCommand s_fltrCmd1;
+} // namespace
+
+namespace Fesl
+{
+LegacyCommand g_rankCmdUpdateStats;
+LegacyCommand g_rankCmdGetStats;
+LegacyCommand g_rankCmdGetRankedStats;
+LegacyCommand g_rankCmdGetStatsForOwners;
+LegacyCommand g_rankCmdGetRankedStatsForOwners;
+LegacyCommand g_rankCmdGetTopN;
+LegacyCommand g_rankCmdGetTopNAndMe;
+LegacyCommand g_rankCmdGetTopNAndStats;
+LegacyCommand g_rankCmdGetDateRange;
+LegacyCommand g_rankCmdTransactionException;
+} // namespace Fesl
+
+namespace
+{
+Fesl::LegacyCommand s_recpCmd0;
+Fesl::LegacyCommand s_recpCmd1;
+Fesl::LegacyCommand s_recpCmd2;
+Fesl::LegacyCommand s_recpCmd3;
+Fesl::LegacyCommand s_recpCmd4;
+Fesl::LegacyCommand s_recpCmd5;
+Fesl::LegacyCommand s_recpCmd6;
+} // namespace
+
+Fesl::LegacyCommand DAT_00bf1b70;
+
+namespace Fesl
+{
+LegacyCommand g_thtrCmdUSER;
+LegacyCommand g_thtrCmdRLST;
+LegacyCommand g_thtrCmdRDAT;
+LegacyCommand g_thtrCmdLLST;
+LegacyCommand g_thtrCmdLDAT;
+LegacyCommand g_thtrCmdGLST;
+LegacyCommand g_thtrCmdGDAT;
+LegacyCommand g_thtrCmdGDET;
+LegacyCommand g_thtrCmdPDAT;
+LegacyCommand g_thtrCmdCGAM;
+LegacyCommand g_thtrCmdUGAM;
+LegacyCommand g_thtrCmdUGDE;
+LegacyCommand g_thtrCmdUPLA;
+LegacyCommand g_thtrCmdUBRA;
+LegacyCommand g_thtrCmdEGAM;
+LegacyCommand g_thtrCmdEGEG;
+LegacyCommand g_thtrCmdECNL;
+LegacyCommand g_thtrCmdEGRQ;
+LegacyCommand g_thtrCmdEGRS;
+LegacyCommand g_thtrCmdQLEN;
+LegacyCommand g_thtrCmdPENT;
+LegacyCommand g_thtrCmdPLVT;
+LegacyCommand g_thtrCmdRGAM;
+LegacyCommand g_thtrCmdPING;
+LegacyCommand g_thtrCmdHOMG;
+LegacyCommand g_thtrCmdHMRQ;
+LegacyCommand g_thtrCmdKICK;
+LegacyCommand g_thtrCmdGREM;
+LegacyCommand g_thtrCmdKGAM;
+LegacyCommand g_thtrCmdABUS;
+LegacyCommand g_thtrCmdDISC;
+LegacyCommand g_thtrCmdRESV;
+LegacyCommand g_thtrCmdKEEP;
+LegacyCommand g_thtrCmdHGAM;
+LegacyCommand g_thtrCmdGRST;
+LegacyCommand g_thtrCmdRCLM;
+LegacyCommand g_thtrCmdPCNT;
+LegacyCommand g_thtrCmdHLST;
+LegacyCommand g_thtrCmdHACK;
+LegacyCommand g_thtrCmdHXFR;
+LegacyCommand g_thtrCmdHTSN;
+LegacyCommand g_thtrCmdHTRS;
+LegacyCommand g_thtrCmdHTFN;
+LegacyCommand g_thtrCmdRSRQ;
+LegacyCommand g_thtrCmdRSCL;
+LegacyCommand g_thtrCmdQENT;
+LegacyCommand g_thtrCmdQLVT;
+LegacyCommand g_thtrCmdDQEG;
+LegacyCommand g_thtrCmdQKCK;
+LegacyCommand g_thtrCmdUQUE;
 } // namespace Fesl
 
 // FUNCTION: 0x00ACE470 `dynamic initializer for 'DAT_00BF1DD4''
@@ -7314,6 +7768,13 @@ Fesl::TheaterTransactionTransport DAT_00BF1DE0;
 // FUNCTION: 0x00ACE4C0 `dynamic initializer for 'DAT_00BF1DE4''
 // FUNCTION: 0x00AD5380 `dynamic atexit destructor for 'DAT_00BF1DE4''
 Fesl::TheaterTransactionTransportV2 DAT_00BF1DE4;
+
+static inline unsigned char MakeLogNewlineDefault()
+{
+    return 1;
+}
+
+unsigned char DAT_00BF1DE8 = MakeLogNewlineDefault();
 
 namespace Fesl
 {
@@ -9872,8 +10333,6 @@ unsigned UserInfoImpl::GetUnkAC() const
 
 } // namespace Fesl
 
-int DAT_00C1DA0C;
-
 // Clears the ten error cases and marks the queue empty.
 // FUNCTION: 0x0042A0F0
 ErrorQueue::ErrorQueue()
@@ -11041,8 +11500,6 @@ bool Fesl::DebugImpl::HasOutputCallback() const
     return outputCallback ? true : false;
 }
 
-unsigned char DAT_00BF1DE8 = 1;
-
 // The service interface's first slot is shared with the account service's (0x00428460).
 TransactorImpl *Fesl::RankingService::vf00()
 {
@@ -11858,8 +12315,6 @@ void Fesl::TheaterService::FUN_0042E070(TxnPacket *object, int lid, int gid, int
     }
 }
 
-const char *PTR_DAT_00bf13ac = "2";
-
 // FUNCTION: 0x0042E130
 void FUN_0042E130()
 {
@@ -12353,8 +12808,6 @@ void Fesl::StateMachine::RegisterHandler(unsigned key, StateHandler *handler)
 }
 
 extern const float DAT_00AE1998 = 2.0f;
-
-Fesl::FeslHandlerNode *DAT_00BF149C[2] = {0, (Fesl::FeslHandlerNode *)(uintptr_t)-1};
 
 // Deletes the notifier, clears the list, and destroys the transaction array.
 // From src/ThirdParty_Fesl/0x0042EFF0_FUN_0042EFF0.cpp
@@ -13330,10 +13783,6 @@ namespace Fesl
 {
 // FUNCTION: 0x00AD5350 `Fesl::NullLogger::GetInstance'::`2'::`dynamic atexit destructor for 'fallback''
 }
-
-ServiceHubImpl *DAT_00C1D9E4 = 0;
-
-bool DAT_00C1D9FE;
 
 // FUNCTION: 0x005CF910
 Fesl::SystemService *ServiceHubImpl::GetService6()

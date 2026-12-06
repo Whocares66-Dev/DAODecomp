@@ -10,6 +10,16 @@ struct HandlerKey
     const char *qualifier;
     int id;
 
+    HandlerKey()
+    {
+    }
+    explicit HandlerKey(const char *nm) : name(nm), qualifier(0), id(0)
+    {
+    }
+    HandlerKey(const char *nm, const char *qual) : name(nm), qualifier(qual), id(0)
+    {
+    }
+
     bool Matches(const HandlerKey &other); // 0x00420780
 };
 
