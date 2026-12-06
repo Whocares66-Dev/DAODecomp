@@ -46,7 +46,6 @@
 #include "ScriptVariableNames.h"
 #include "ClampedUnitFloat.h"
 #include "Rect.h"
-#pragma intrinsic(wcslen)
 
 EngineServices *g_services;
 

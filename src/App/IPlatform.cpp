@@ -25,7 +25,6 @@
 #include <stdio.h>
 #include <sstream>
 #include <vector>
-#pragma intrinsic(wcslen)
 
 extern ECPrivate::MemoryManager *g_memoryManager;
 

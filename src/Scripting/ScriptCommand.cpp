@@ -1153,7 +1153,6 @@ __forceinline ECBase::ECString LookupText(int id)
 extern "C" unsigned long __stdcall GetTickCount();
 
 #pragma intrinsic(_ReadWriteBarrier)
-#pragma inline_depth(1)
 #undef GetObject
 #undef FindResource
 #define Refresh()                                                                                                      \
@@ -1164,7 +1163,6 @@ extern "C" unsigned long __stdcall GetTickCount();
     LoadEnvironmentTables();                                                                                           \
     void *FindTableByName(void *name)
 #undef LoadEnvironmentTables
-#pragma inline_depth(8)
 
 namespace ScriptType = Scripting::ScriptType;
 
