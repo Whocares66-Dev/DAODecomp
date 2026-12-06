@@ -2666,7 +2666,7 @@ Journal::Journal()
 }
 
 // FUNCTION: 0x006F6B30
-Messages::ClassInfo *Journal::GetClassInfo()
+inline Messages::ClassInfo *Journal::GetClassInfo()
 {
     return StaticClassInfo();
 }

@@ -12147,33 +12147,33 @@ CCCreature::CCCreature(int id, int a, int b)
 }
 
 // FUNCTION: 0x006BA780
-Messages::ClassInfo *CCCreature::GetClassInfo()
+inline Messages::ClassInfo *CCCreature::GetClassInfo()
 {
     return StaticClassInfo();
 }
 
 // SEffectsHolder's slot 14 (this is the SEffectsHolder at +0x70).
 // FUNCTION: 0x006BA790
-void CCCreature::SEffectsHolder_SetControllerInteractionCount(unsigned char count)
+inline void CCCreature::SEffectsHolder_SetControllerInteractionCount(unsigned char count)
 {
     SetControllerInteractionCount(count);
 }
 
 // FUNCTION: 0x006BA800
-ItemLocation *CCCreature::GetItemLocation()
+inline ItemLocation *CCCreature::GetItemLocation()
 {
     return *inventory.GetValueAddress();
 }
 
 // FUNCTION: 0x006BA810
-bool CCCreature::IsPickable()
+inline bool CCCreature::IsPickable()
 {
     return (interactive != 0 && stealthMode == 0) || isInParty.Get() != 0;
 }
 
 // From src/Game/0x006BA840_CCCreature_ShouldShowInteractiveEffect.cpp
 // FUNCTION: 0x006BA840
-bool CCCreature::ShouldShowInteractiveEffect()
+inline bool CCCreature::ShouldShowInteractiveEffect()
 {
     return HasLootableItems() && IsDead() == 1 && interactive != 0;
 }
