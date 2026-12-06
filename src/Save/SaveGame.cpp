@@ -1,79 +1,38 @@
 // The original translation unit of the object 0x00642BA0..0x00648B10 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
-#include "PCH/GamePCH.h"
-#include "ECBase/ECDynArray.h"
+#include "PCH/DataPCH.h"
 #include "SaveGame.h"
-#include "Gff4/BlockRef.h"
-#include "Gff4/Block.h"
-#include "Gff4/Field.h"
-#include "Gff4/File.h"
-#include "Gff4/TemplateView.h"
 #include "Gff4/FieldIds.h"
 #include "CClientExoApp.h"
 #include "CCParty.h"
 #include "CCPlayer.h"
-#include "CCCreature.h"
-#include "CCCreatureStats.h"
 #include "CCModule.h"
 #include "CCArea.h"
-#include "CreatureProperty.h"
-#include "Money.h"
-#include "Equipment.h"
 #include "CCItem.h"
 #include "ItemIteratorHandle.h"
 #include "BuildVersion.h"
-#include <time.h>
-#include <string.h>
-#include "Gff4/RootedFile.h"
-#include "ECBase/ECString.h"
 #include "SaveLoadProxy.h"
-#include "Gff4/StructReader.h"
-#include "Gff4/ImageView.h"
-#include "Gff4/ListReader.h"
-#include <new>
-#include <vector>
-#include "Gff4/Template.h"
-#include "ECBase/ECList.h"
 #include "ECFileAccess/DirectoryEntry.h"
-#include "ECFileAccess/Aliases.h"
 #include "ECFileAccess/FileAccess.h"
-#include "CCObject.h"
 #include "WorldDatabase.h"
 #include "AIMaster.h"
 #include "CAppearance.h"
-#include "CClientOptions.h"
 #include "CreatureAbilities.h"
 #include "EC/WorldTimer.h"
 #include "EngineServices.h"
 #include "Journal.h"
-#include "CreaturePropertySimple.h"
-#include "CreaturePropertyAttribute.h"
 #include "CreaturePropertyDepletable.h"
 #include "CAIEvent.h"
-#include "CCTrigger.h"
 #include "CCTriggerTrap.h"
 #include "CCTriggerAreaTransition.h"
-#include "CCTriggerAudioReverb.h"
 #include "CCTriggerAudioVolume.h"
 #include "CCTriggerAudioMusicVolume.h"
-#include <stdio.h>
 #include <tinyxml.h>
 #include "CRules.h"
 #include "EclipseGame.h"
 #include "OnlineFeatures.h"
 #include "LockerUploadRequest.h"
-#include "CreatureProperties.h"
-#include <intrin.h>
-#include "Gff4/TypeWord.h"
-#include "LocString.h"
-#include <xmmintrin.h>
-#include "CBWCBlowFish/Block.h"
-#include "Map.h"
-#include <stdlib.h>
-#include <wchar.h>
-#include <windows.h>
-#include "AcquireItemMessage.h"
 #include "CCPlaceable.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #ifdef CreateFile
@@ -1064,6 +1023,39 @@ missing:
     return out;
 }
 
+// VC8 uses both bodies to determine that the final property ID can share a stack slot.
+// SAMEUNIT: 0x00474E10
+inline __declspec(noinline) void Gff4::Block::WriteUint32(unsigned int offset, const unsigned int *value)
+{
+    const unsigned int word = *value;
+    memcpy(static_cast<unsigned char *>(data) + offset, &word, sizeof(word));
+}
+
+// SAMEUNIT: 0x00478420
+inline __declspec(noinline) void Gff4::BlockRef::SetUInt32(unsigned int fieldId, void *value)
+{
+    Gff4::TemplateView view;
+    block->file->GetTemplateViewRef(&view, offset);
+    Gff4::Field *field = static_cast<Gff4::Field *>(view.FindFieldById(fieldId));
+    if (field != 0)
+    {
+        unsigned int flags = field->typeWord;
+        unsigned char a = (unsigned char)(flags >> 31) & 1;
+        if (a)
+            return;
+        unsigned char b = (unsigned char)(flags >> 29) & 1;
+        if (b)
+            return;
+        unsigned char c = (unsigned char)(flags >> 30) & 1;
+        if (c)
+            return;
+        if ((flags & 0xffff) == 4)
+        {
+            block->WriteUint32(field->offset + blockOffset, static_cast<const unsigned int *>(value));
+        }
+    }
+}
+
 // From src/Scripting/0x00643BF0_SaveGame_ForScript_LogStoryEvent.cpp
 // FUNCTION: 0x00643BF0
 void SaveGame::ForScript_LogStoryEvent(unsigned int a, void *b)
@@ -1746,39 +1738,6 @@ void SaveGame::Write(int slot, int kind, ECBase::ECString *saveName, ECBase::ECS
     {
         delete metadata;
         metaFile = 0;
-    }
-}
-
-// VC8 uses both bodies to determine that the final property ID can share a stack slot.
-// SAMEUNIT: 0x00474E10
-inline __declspec(noinline) void Gff4::Block::WriteUint32(unsigned int offset, const unsigned int *value)
-{
-    const unsigned int word = *value;
-    memcpy(static_cast<unsigned char *>(data) + offset, &word, sizeof(word));
-}
-
-// SAMEUNIT: 0x00478420
-inline __declspec(noinline) void Gff4::BlockRef::SetUInt32(unsigned int fieldId, void *value)
-{
-    Gff4::TemplateView view;
-    block->file->GetTemplateViewRef(&view, offset);
-    Gff4::Field *field = static_cast<Gff4::Field *>(view.FindFieldById(fieldId));
-    if (field != 0)
-    {
-        unsigned int flags = field->typeWord;
-        unsigned char a = (unsigned char)(flags >> 31) & 1;
-        if (a)
-            return;
-        unsigned char b = (unsigned char)(flags >> 29) & 1;
-        if (b)
-            return;
-        unsigned char c = (unsigned char)(flags >> 30) & 1;
-        if (c)
-            return;
-        if ((flags & 0xffff) == 4)
-        {
-            block->WriteUint32(field->offset + blockOffset, static_cast<const unsigned int *>(value));
-        }
     }
 }
 

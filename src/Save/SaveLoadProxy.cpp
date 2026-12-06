@@ -2,9 +2,8 @@
 // (tools/tu_restore.py).
 
 #define LOCSTRING_ASSIGN
-#include "PCH/GamePCH.h"
+#include "PCH/CorePCH.h"
 #include "CRules.h"
-#include "CCCreature.h"
 #include "CClientExoApp.h"
 
 extern CRules *g_rules;
@@ -12,41 +11,20 @@ extern CRules *g_rules;
 #include "SaveLoadProxy.h"
 #include "SaveKeyFrameMessage.h"
 #include "Gff4/ImageView.h"
-#include "Gff4/StructReader.h"
-#include "Messages/Observer.h"
-#include "Messages/Private/MessageHandler.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#include "ECBase/ECString.h"
-#include "ECBase/ECDynArray.h"
-#include "ECBase/ECList.h"
-#include "SmartData/SmartObject.h"
-#include "SmartData/Attribute.h"
-#include "SmartData/IndexedPointerMemberLookup.h"
-#include "SmartData/NoMemberLookup.h"
-#include "SmartData/ObserverNotification.h"
-#include "SmartData/InternalStorage.h"
 #include "SetSaveLoadModeMessage.h"
 #include "MessageRegistry.h"
 #include "GameModeController.h"
 #include "GameMode.h"
-#include "CClientOptions.h"
 #include "CCModule.h"
 #include "TutorialControl.h"
 #include "CCParty.h"
 #include "SaveGame.h"
-#include "SaveFileInfo.h"
-#include "HeroInfo.h"
 #include "DateTimeLocalization.h"
-#include "C2DASource.h"
-#include "GdaStore.h"
-#include "DefaultSet.h"
-#include "LocString.h"
 #include "GUI/GUIManager.h"
 #include "GUI/GUICharGen.h"
 #include "IGUISystem.h"
-#include "CCCreatureStats.h"
 #include "CCPlayer.h"
-#include <intrin.h>
 #pragma intrinsic(_ReadWriteBarrier)
 #include "LoadExternalSaveMessage.h"
 #include "RefreshHeroesMessage.h"
@@ -57,10 +35,8 @@ extern CRules *g_rules;
 #include "SelectHeroMessage.h"
 #include "SaveGameMessage.h"
 #include "LoadGameMessage.h"
-#include "ECFileAccess/Aliases.h"
 #include "ECFileAccess/DirectoryEntry.h"
 #include "ECFileAccess/FileAccess.h"
-#include <string.h>
 #include "Gff4/FieldIds.h"
 #include "Game/ScriptConstants.h"
 
@@ -913,6 +889,19 @@ template <> inline __declspec(noinline) void DefaultSet<int>::Insert(const int *
     set.insert(*value);
 }
 
+// FUNCTION: 0x006CE860
+template <> void ECBase::ECDynArray<void *>::InsertAt(void *const &value, unsigned int index)
+{
+    if (index < InlineSize())
+    {
+        this->insert(this->begin() + index, value);
+    }
+    else
+    {
+        this->push_back(value);
+    }
+}
+
 // FUNCTION: 0x006CE8E0 SmartData::Attribute<ECBase::ECDynArray<HeroInfo*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
 // FUNCTION: 0x006CE9D0
@@ -1005,6 +994,17 @@ void SaveLoadProxy::GatherCharacterFolders(ECBase::ECDynArray<SaveEntry> &out)
 }
 
 // FUNCTION: 0x006CF390 SmartData::Attribute<ECBase::ECDynArray<SaveFileInfo*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+
+// FUNCTION: 0x006CF410
+template <> DefaultSet<int>::DefaultSet(int defaultValue) : defaultValue(new int(defaultValue))
+{
+}
+
+// FUNCTION: 0x006CF4A0
+template <> DefaultSet<int>::~DefaultSet()
+{
+    delete defaultValue;
+}
 
 // From src/Save/0x006CF4E0_SaveLoadProxy_ClearSaves.cpp
 // FUNCTION: 0x006CF4E0
@@ -2146,27 +2146,3 @@ template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<SaveFileInfo 
     return index >= 0 && index < (int)view->size();
 }
 } // namespace SmartData
-
-// FUNCTION: 0x006CE860
-template <> void ECBase::ECDynArray<void *>::InsertAt(void *const &value, unsigned int index)
-{
-    if (index < InlineSize())
-    {
-        this->insert(this->begin() + index, value);
-    }
-    else
-    {
-        this->push_back(value);
-    }
-}
-
-// FUNCTION: 0x006CF410
-template <> DefaultSet<int>::DefaultSet(int defaultValue) : defaultValue(new int(defaultValue))
-{
-}
-
-// FUNCTION: 0x006CF4A0
-template <> DefaultSet<int>::~DefaultSet()
-{
-    delete defaultValue;
-}
