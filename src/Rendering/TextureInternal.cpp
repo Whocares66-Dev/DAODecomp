@@ -1,9 +1,6 @@
 // The original translation unit of the object 0x00554430..0x00554D70 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
-// The original translation unit of the object 0x00554430..0x00554D70 (tools/tu_map.py), functions in exe order
-// (tools/tu_restore.py).
-
 #include "PCH/GraphicsPCH.h"
 #include "Graphics/LockedRect.h"
 #include "Graphics/GraphicsDriver.h"
