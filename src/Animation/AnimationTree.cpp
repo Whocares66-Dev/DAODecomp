@@ -5,26 +5,12 @@
 #include "Animation/ModelAnimationTree.h"
 #include "Animation/ModelAnimation.h"
 #include "GraphicsStructures/Object.h"
-#include <math.h>
 
 using namespace Animation;
 
 #include "Animation/AnimationManager.h"
 #include "Animation/AnimationTree.h"
 #include "Animation/BlendNode.h"
-#include "Animation/ClipContribution.h"
-#include "Animation/WeightTween.h"
-#include "ECBase/ECDynArray.h"
-#include "ECBase/ECString.h"
-#include "Graphics/IBaseObject.h"
-#include "Graphics/IMemoryFootprint.h"
-#include "Math/Vector4f.h"
-#include "Multithreading/SynchSafePointer.h"
-#include "VC8VectorAccess.h"
-#include <new>
-#include <string.h>
-#include <vector>
-#include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadBarrier)
 #pragma intrinsic(_ReadWriteBarrier)
 
@@ -49,8 +35,6 @@ static __forceinline ModelAnimation *AsModelAnimation(int *p)
     return reinterpret_cast<ModelAnimation *>(p);
 }
 
-#include "Gff4/TemplateView.h"
-#include "Gff4/ListReader.h"
 #include "Gff4/StructReader.h"
 #include "Gff4/Field.h"
 #include "Gff4/ImageView.h"
@@ -467,35 +451,6 @@ Animation::AnimationTree::NodeIndex::Cursor Animation::AnimationTree::NodeIndex:
         result.first = entry;
     }
     return result;
-}
-
-// FUNCTION: 0x00813630
-float ModelAnimationTree::GetWeightByName(const void *name)
-{
-    int index = FindNode(name);
-    return GetWeight(index);
-}
-
-// FUNCTION: 0x00813650
-bool ModelAnimationTree::HasNode(const void *nameKey)
-{
-    return FindNode(nameKey) != -1;
-}
-
-// FUNCTION: 0x00813670
-void ModelAnimationTree::Entry::SetTime(float *seconds)
-{
-    double t = (double)*seconds * 65535.0;
-    double r = t / (double)GetClipLength();
-    playhead = (unsigned short)(int)r;
-}
-
-// FUNCTION: 0x008136C0
-void ModelAnimationTree::Entry::SetPreviousTime(float *seconds)
-{
-    double t = (double)*seconds * 65535.0;
-    double r = t / (double)GetClipLength();
-    previousTime = (unsigned short)(int)r;
 }
 
 // FUNCTION: 0x004572A0 ECBase::ECDynArray<unsigned int>::ReserveIfAboveSize

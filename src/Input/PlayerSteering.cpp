@@ -3,16 +3,11 @@
 #include "MapWithDescriptor.h"
 typedef unsigned long DWORD;
 #include "Angle.h"
-#include "CCArea.h"
-#include "CCCreature.h"
 #include "CCModule.h"
-#include "CCParty.h"
 #include "CClientExoApp.h"
 #include "CameraRig.h"
 #include "GameModeExplore.h"
 #include "Input.h"
-#include "Math/Vector3.h"
-#include "MovementController.h"
 #include "MovementPath.h"
 extern "C" unsigned long __stdcall GetTickCount(); // called through the import thunk, not dllimport
 __forceinline bool KeyDown(const int &key)

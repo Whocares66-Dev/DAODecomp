@@ -4,20 +4,13 @@
 #include "PCH/AnimationPCH.h"
 #include <limits>
 #include "FacialAnimation/FacialAnimationManager.h"
-#include "ECBase/ECStringHashParams.h"
-#include <intrin.h>
-#include <vector>
 #include "FacialAnimation/FacialAnimationPlayer.h"
 #include "Multithreading/ScopedLock.h"
-#include "ECBase/ECDynArray.h"
-#include "Multithreading/Mutex.h"
-#include "Graphics/IMemoryFootprint.h"
 #include "FacialAnimation/FacialAnimationBlueprint.h"
 #include "Resources.h"
 #include "OC3Ent/Face/FxActor.h"
 #include "OC3Ent/Face/FxAnimSet.h"
 #include "OC3Ent/Face/FxMemoryAllocationPolicy.h"
-#include "ECBase/ECDynArrayOps.h"
 
 extern const unsigned int DAT_00AF046C;
 
@@ -98,13 +91,6 @@ static __forceinline const K &MapKey(StringMap<T, K> &m, typename StringMap<T, K
 {
     return c.second ? c.first->first : m.name;
 }
-
-#include "OC3Ent/Face/FxActorInstance.h"
-#include "OC3Ent/Face/FxString.h"
-#include "OC3Ent/Face/FxArrayBaseCopy.h"
-#include "OC3Ent/Face/FxWString.h"
-#include <string.h>
-#include <wchar.h>
 
 typedef StringMap<unsigned int, ECBase::ECString>::Map BoneHashMap;
 
@@ -188,23 +174,6 @@ wchar_t *__cdecl OC3Ent::Face::FxWString::WidenChars(wchar_t *dst, const char *s
     } while (i < n);
 done:
     return dst;
-}
-
-// FUNCTION: 0x0084CA90
-OC3Ent::Face::FxWString OC3Ent::Face::FxString::ToWide()
-{
-    if (buf.data == 0)
-    {
-        void *p = OC3Ent::Face::FxAlloc(0x10);
-        void *old = buf.data;
-        buf.data = (char *)p;
-        unsigned int oldSize = buf.size;
-        buf.size = 0x10;
-        *(volatile int *)&buf.length = 0;
-        OC3Ent::Face::FxFree(old, oldSize);
-    }
-    ((char *)buf.data)[buf.length] = 0;
-    return FxWString((const char *)buf.data);
 }
 
 namespace FacialAnimation
@@ -326,6 +295,23 @@ OC3Ent::Face::FxString OC3Ent::Face::FxString::Substring(unsigned int pos, unsig
     {
         return FxString(0);
     }
+}
+
+// FUNCTION: 0x0084CA90
+OC3Ent::Face::FxWString OC3Ent::Face::FxString::ToWide()
+{
+    if (buf.data == 0)
+    {
+        void *p = OC3Ent::Face::FxAlloc(0x10);
+        void *old = buf.data;
+        buf.data = (char *)p;
+        unsigned int oldSize = buf.size;
+        buf.size = 0x10;
+        *(volatile int *)&buf.length = 0;
+        OC3Ent::Face::FxFree(old, oldSize);
+    }
+    ((char *)buf.data)[buf.length] = 0;
+    return FxWString((const char *)buf.data);
 }
 
 // FUNCTION: 0x0084CB60
@@ -499,7 +485,7 @@ FacialAnimation::FacialAnimationManager::~FacialAnimationManager()
 // From
 // src/Animation/0x0084D370_FacialAnimation_FacialAnimationManager_SetIgnoreVoicePosition.cpp
 // FUNCTION: 0x0084D370
-void FacialAnimation::FacialAnimationManager::SetIgnoreVoicePosition(unsigned char flag)
+inline void FacialAnimation::FacialAnimationManager::SetIgnoreVoicePosition(unsigned char flag)
 {
     ignoreVoicePosition = flag;
 }

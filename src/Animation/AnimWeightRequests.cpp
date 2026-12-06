@@ -1,7 +1,5 @@
 #include "PCH/AnimationPCH.h"
-#include "AnimWeightRequests.h"
 #include "AnimBase.h"
-#include <stddef.h>
 
 // the exe calls resize(n) out of line (0x007F4CC0)
 template __declspec(noinline) void std::vector<AnimWeightRequests::Request>::resize(size_type);

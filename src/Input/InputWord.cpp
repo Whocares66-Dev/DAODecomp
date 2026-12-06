@@ -2,21 +2,11 @@
 // (tools/tu_restore.py).
 
 #include "PCH/CorePCH.h"
-#include "InputWordLegacyTypes.h"
 #include "InputWord.h"
-#include "InputCode.h"
 #include "InputMapper.h"
-#include "InputMapper/KeyWord.h"
 #include "InputNames.h"
 #include "CClientOptions.h"
 #include "CRules.h"
-#include "GdaStore.h"
-#include "C2DASource.h"
-#include "LocString.h"
-#include "WStringMap.h"
-#include "ECBase/ECString.h"
-#include <stddef.h>
-#include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
 
 namespace InputCode
@@ -560,19 +550,19 @@ unsigned int *InputWord::Parse(ECBase::ECString *text)
         unsigned int flags = 0;
         for (unsigned int i = 0; i < parts.size() - 1; ++i)
         {
-            if (parts.GetOrDefault(i)->Trim(L" \t").EqualsNoCase(L"shift"))
+            if (parts[i].Trim(L" \t").EqualsNoCase(L"shift"))
             {
                 flags |= 0x100000;
             }
             else
             {
-                if (parts.GetOrDefault(i)->Trim(L" \t").EqualsNoCase(L"control"))
+                if (parts[i].Trim(L" \t").EqualsNoCase(L"control"))
                 {
                     flags |= 0x200000;
                 }
                 else
                 {
-                    if (parts.GetOrDefault(i)->Trim(L" \t").EqualsNoCase(L"alt"))
+                    if (parts[i].Trim(L" \t").EqualsNoCase(L"alt"))
                         flags |= 0x400000;
                 }
             }

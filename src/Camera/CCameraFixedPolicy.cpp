@@ -1,7 +1,6 @@
 #include "PCH/GamePCH.h"
 #include "CCameraFixedPolicy.h"
 #include "EC/ChunkViewer.h"
-#include "EC/IndoorStreamPolicy.h"
 #include <math.h>
 
 // From src/Camera/0x005CB860_CCameraFixedPolicy_Decide.cpp

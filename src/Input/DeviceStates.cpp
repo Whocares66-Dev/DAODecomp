@@ -2,9 +2,7 @@
 // (DeviceStates.h).
 #include "PCH/CorePCH.h"
 #include <limits>
-#include <string.h>
 #include "MapWithDescriptor.h"
-#include "LocString.h"
 #include "Input/DeviceStates.h"
 #include "ECInput/RawInputWin32.h"
 

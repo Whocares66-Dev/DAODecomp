@@ -10,20 +10,8 @@
 #include "Animation/ModelAnimation.h"
 #include "Gff4/ImageView.h"
 #include "Gff4/Field.h"
-#include "Gff4/StructReader.h"
 #include "Multithreading/ScopedLock.h"
-#include "Resources.h"
-#include "XMLParser2/IXMLParser.h"
-#include <new>
-#include "Gff4/ListReader.h"
-#include <string.h>
 #include "Clip.h"
-#include "Gff4/TemplateView.h"
-#include "Graphics/ISceneSubManager.h"
-#include "Animation/AnimSceneManagerDefault.h"
-#include "Graphics/ISceneInstance.h"
-#include "Renderer/LightManagerDefault.h"
-#include "Renderer/EmitterManager.h"
 #include "Math/Matrix4x4fArray.h"
 
 // Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
@@ -681,19 +669,19 @@ Animation::AnimationManager::AnimationManager()
 }
 
 // FUNCTION: 0x00810300
-void Animation::AnimationManager::SetPaused(unsigned char paused)
+inline void Animation::AnimationManager::SetPaused(unsigned char paused)
 {
     this->paused = paused;
 }
 
 // FUNCTION: 0x00810310
-void Animation::AnimationManager::SetTimeScale(double scale)
+inline void Animation::AnimationManager::SetTimeScale(double scale)
 {
     timeScale = scale;
 }
 
 // FUNCTION: 0x00810320
-double Animation::AnimationManager::GetTime(bool game)
+inline double Animation::AnimationManager::GetTime(bool game)
 {
     if (game)
     {
@@ -703,7 +691,7 @@ double Animation::AnimationManager::GetTime(bool game)
 }
 
 // FUNCTION: 0x00810340
-double Animation::AnimationManager::GetFrameDelta(bool game)
+inline double Animation::AnimationManager::GetFrameDelta(bool game)
 {
     if (game)
         return gameFrameDelta;
@@ -750,21 +738,6 @@ void Animation::AnimationManager::RegisterTree(HandleArgument<AnimationTree> tre
     tree.AssignTo(slot);
     this->trees.map[s].MakeWeak();
     lock.Unlock();
-}
-
-// From src/Rendering/0x00810D30_Graphics_ISceneSubManager_OnObjectEvent.cpp
-// FUNCTION: 0x00810D30
-void Graphics::ISceneSubManager::OnObjectEvent(void *object, int kind)
-{
-    switch (kind)
-    {
-    case 1:
-        RemoveObject(object);
-        break;
-    case 2:
-        AddObject(object);
-        break;
-    }
 }
 
 float DAT_00c39594 = std::numeric_limits<float>::infinity();

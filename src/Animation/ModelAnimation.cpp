@@ -3,25 +3,14 @@
 
 #include "PCH/AnimationPCH.h"
 #include "Animation/AnimationManager.h"
-#include "Animation/AnimationTask.h"
-#include "GraphicsStructures/Object.h"
 #include "Animation/ModelAnimation.h"
 #include "Animation/ModelAnimationNode.h"
 #include "Clip.h"
-#include "ECBase/ECDynArray.h"
 #include "Gff4/Field.h"
 #include "Gff4/FieldIds.h"
 #include "Gff4/GenericRef.h"
-#include "Gff4/ImageView.h"
-#include "Gff4/StructReader.h"
-#include "Gff4/TemplateView.h"
 #include "GraphicsStructures/ExportValue.h"
 #include "MovementAnimController.h"
-#include <wchar.h>
-#include <stdlib.h>
-#include <xmmintrin.h>
-#include "Animation/KeyTrack.h"
-#include "Quaternion.h"
 
 namespace Animation
 {
@@ -36,8 +25,6 @@ void __cdecl DecodeRotation64(unsigned int low, unsigned int high, float *out);
 typedef Animation::KeyTrack KeyTrack;
 
 } // namespace Animation
-
-#include "AnimEvent.h"
 
 namespace Animation
 {
@@ -60,16 +47,8 @@ static __forceinline unsigned GetListCount(Gff4::ListReader *reader)
 }
 
 #include "MapWithDescriptor.h"
-#include "LocString.h"
-#include "AnimationEvent.h"
-#include "Animation/AnimationTree.h"
 #include "Animation/AnimationTreeBuilder.h"
 #include "Multithreading/ScopedLock.h"
-#include "Resources.h"
-#include "XMLParser2/IXMLParser.h"
-#include <new>
-#include "Gff4/ListReader.h"
-#include <string.h>
 #include "Multithreading/SynchSafePointerList.h"
 
 namespace XMLParser2
@@ -588,7 +567,7 @@ Animation::ModelAnimation::ModelAnimation(Resources *res1, Resources *res2)
 }
 
 // FUNCTION: 0x00816870
-Animation::ModelAnimation::~ModelAnimation()
+inline Animation::ModelAnimation::~ModelAnimation()
 {
     delete[] tracks.data;
 }

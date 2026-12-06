@@ -1,22 +1,11 @@
 #include "PCH/GamePCH.h"
 #include "MapWithDescriptor.h"
-#include "GameMode.h"
 #include "CameraRig.h"
 #include "Input.h"
-#include "Quaternion.h"
-#include "InputModes.h"
 #include "EclipseGame.h"
-#include "Eclipse/IPlatform.h"
 #include "Eclipse/IGraphicsInternal.h"
 #include "Graphics/ISceneInstance.h"
-#include "Graphics/ICamera.h"
-#include "Math/Vector3.h"
-#include "Math/Vector4f.h"
-#include <math.h>
-#include <xmmintrin.h>
-#include <intrin.h>
 #pragma intrinsic(_ReadWriteBarrier)
-#include "NoWinClassMacros.h"
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
@@ -54,40 +43,20 @@ struct __declspec(align(16)) AlignedVector
 };
 
 #include "CCArea.h"
-#include "CCCreature.h"
 #include "CCModule.h"
 #include "CClientExoApp.h"
-#include "ECBase/ECString.h"
-#include "IGUISystem.h"
 #include "OnlineFeatures.h"
 
 extern CClientExoApp *g_clientExoApp;
 
 #include "CameraControllerExplore.h"
 #include "GameModeController.h"
-#include <windows.h>
-#include "GUI/DragonAgeGUISystem.h"
-#include <new>
-#include "ECMemory/ECMemory.h"
-#include "InputMapper.h"
-#include "CCPlaceable.h"
-#include "ECBase/ECDynArray.h"
-#include "LocString.h"
-#include "CCParty.h"
 #include "Camera.h"
-#include <Math/Vector3f.h>
 #include "CCCombatData.h"
-#include "CCObject.h"
-#include "CClientOptions.h"
 #include "EC/ChunkManager.h"
 #include "GroupHostility.h"
 #include "World.h"
 #include <Math/Plane.h>
-#include <ostream>
-#include "Math/VectorUA4f.h"
-#include <dao_x87.h>
-#include "Camera/VectorEase.h"
-#include <Math/SineEase.h>
 
 extern CClientOptions *g_ClientOptions;
 

@@ -1,7 +1,5 @@
 #include "PCH/CorePCH.h"
 #include "MapWithDescriptor.h"
-#include "LocString.h"
-#include "Input.h"
 #include "Input/InputNameTable.h"
 
 // FUNCTION: 0x00895EB0

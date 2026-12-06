@@ -5,10 +5,6 @@
 #include "AnimClip.h"
 #include "Gff4/ListReader.h"
 #include "Gff4/StructReader.h"
-#include "Math/VectorUA4f.h"
-#include <intrin.h>
-#include <wchar.h>
-#include "Quaternion.h"
 
 namespace
 {
@@ -36,10 +32,6 @@ __forceinline Vector3 *AsVector3(float *p)
 }
 
 } // namespace
-
-#include "Math/Vector3f.h"
-#include <xmmintrin.h>
-#include <math.h>
 
 __forceinline void *operator new(unsigned int, Math::Vector4f *storage)
 {

@@ -8,15 +8,10 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GraphicsPCH.h"
-#include "BINK.h"
 #include "BinkVideo.h"
 #include "Multithreading/ScopedLock.h"
-#include "ECBase/ECString.h"
 #include "ECFileAccess/Aliases.h"
 #include "Renderer/MoviePlayerInternal.h"
-#include <string.h>
-#include "Graphics/GraphicsDriver.h"
-#include <windows.h>
 
 extern "C" __declspec(dllimport) BINK *__stdcall BinkOpen(const char *name, unsigned flags);
 
@@ -371,7 +366,7 @@ Renderer::MoviePlayerInternal::MoviePlayerInternal(void *renderer)
 }
 
 // FUNCTION: 0x00468E10
-void Renderer::MoviePlayerInternal::SetSoundEnabled(bool enabled)
+inline void Renderer::MoviePlayerInternal::SetSoundEnabled(bool enabled)
 {
     hasVolume = enabled;
 }

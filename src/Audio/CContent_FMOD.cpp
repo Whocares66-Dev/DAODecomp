@@ -6,39 +6,18 @@
 #define WIN32
 #endif
 #include <limits>
-#include "dao_vc8_intrin.h"
-#include <windows.h>
-#include <fmod.hpp>
-#include <fmod_event.hpp>
-#include <fmod_memoryinfo.h>
-#include <xmmintrin.h>
-#include <math.h>
-#include <stddef.h>
-#include <stdlib.h>
-#include <string.h>
-#include <new>
-#include <vector>
 
 #pragma intrinsic(_ReadWriteBarrier)
 
-#include "EclipsePrivate/CContentRenderer.h"
 #include "EclipsePrivate/CContentRenderer_FMOD.h"
 #include "EclipsePrivate/CContentBank_FMOD.h"
 #include "EclipsePrivate/CContent_FMOD.h"
 #include "EclipsePrivate/CMusicThemeContent_FMOD.h"
 #include "EclipsePrivate/CategoryData.h"
 #include "EclipsePrivate/ReverbChannelGroup.h"
-#include "ECBase/ECDynArray.h"
-#include "ECBase/ECString.h"
-#include "Math/Vector3.h"
 #include "FMODFileHandle.h"
 #include "ECMemory/Pools.h"
-#include "ECResMan/ResMan.h"
-#include "ECFileAccess/Aliases.h"
 #include "ECFileAccess/FileAccess.h"
-#include "Resources.h"
-#include "SoundManager.h"
-#include "SoundEventInstance.h"
 #include "ECLog.h"
 #include "EngineServices.h"
 #include "Settings.h"

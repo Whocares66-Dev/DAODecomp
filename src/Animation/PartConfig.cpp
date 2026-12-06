@@ -6,9 +6,6 @@
 #include "PCH/GamePCH.h"
 #include "CClientExoApp.h"
 #include "LookAt.h"
-#include <math.h>
-#include "LookAt/PartConfig.h"
-#include "CRules.h"
 
 extern CRules *g_rules;
 
