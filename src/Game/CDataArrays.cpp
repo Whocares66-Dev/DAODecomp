@@ -756,7 +756,6 @@ inline __declspec(noinline) void GraphicsStructures::Array<Math::PointUA4f>::Pus
     dest->w = value.w;
 }
 
-// Folded with GraphicsStructures::Array<Vector3f>::PushBack (0x00572830).
 template <>
 inline __declspec(noinline) void GraphicsStructures::Array<Math::Vector4f>::PushBack(const Math::Vector4f &value)
 {
@@ -764,7 +763,7 @@ inline __declspec(noinline) void GraphicsStructures::Array<Math::Vector4f>::Push
     {
         unsigned int cap = capacity;
         double next = cap != 0 ? (float)cap * 1.414f : 16.0;
-        reinterpret_cast<GraphicsStructures::Array<Vector3f> *>(this)->SetCapacity((unsigned int)next);
+        SetCapacity((unsigned int)next);
     }
     Math::Vector4f *slot = data + size;
     ++size;

@@ -72,6 +72,3 @@ template ECDynArray<EC::Cutscene::Actor::BlendGadRecord>::ECDynArray(unsigned in
 
 // FUNCTION: 0x00872870 ECBase::ECDynArray<D3DDriver::ShaderMember>::ECDynArray
 template __declspec(noinline) void std::vector<D3DDriver::ShaderMember>::resize(size_type);
-
-// FUNCTION: 0x00A48130 ECBase::ECDynArray<Vector3>::Clear
-template void ECDynArray<Vector3>::Clear(bool);

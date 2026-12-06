@@ -188,7 +188,7 @@ template <class T> class ECDynArray : public std::vector<T>
     void Resize(unsigned int count, T value);
     void RemoveAt(unsigned int index);      // 0x00A478E0 (<Waypoint>), 0x00807AE0 (<GUI::HeadPreset::ModelWeight>)
     void VectorEraseAt(unsigned int index); // 0x00847E80
-    // 0x00A479A0 (<Vector3>; 0x00617B30 for <std::pair<unsigned int,float>>): out
+    // 0x00A479A0 (<Waypoint>; 0x00617B30 for <std::pair<unsigned int,float>>): out
     // of line, erases `count` elements from index (clamped to the end) when the
     // start is set and the index is below the size
     void RemoveRange(unsigned int index, unsigned int count);
