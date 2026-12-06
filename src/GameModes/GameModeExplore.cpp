@@ -132,18 +132,12 @@
 #include <xmmintrin.h>
 #include "AutoLevelUpMessage.h"
 #include "GameModeData.h"
-#include "GameModeFlyCam.h"
-#include "NextPageMessage.h"
 #include "Messages/Private/MessageHandler.h"
-#include "PrevPageMessage.h"
 #include "LodManager.h"
-#include "GameModeDialog.h"
 #include <windows.h>
 #include "SmartData/ObserverNotification.h"
 #include "ECBase/ECHashParams.h"
 #include "ECBase/ECHashMap.h"
-#include "SaveLoadProxy.h"
-#include "CAmbientDialogManager.h"
 #include "Eclipse/IPlatform.h"
 #include "Geometry.h"
 #include "IRoomLayout.h"
@@ -405,15 +399,6 @@ struct DragPoint
 // Handler_0x0070D9A0 specialization (FocusCameraOnObject)
 inline Messages::Private::MessageHandler::MessageHandler()
 {
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, FocusCameraOnObject,
-                                                        &GameModeExplore::HandleMessage>
-    Handler;
-
-template <> inline Handler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GameModeExplore::HandleMessage_FocusCameraOnObject);
 }
 
 #undef GameModeData
@@ -2419,6 +2404,15 @@ void CursorTarget::DeliverTargetEvent(int targetId, void *point)
 
 // From
 // src/GameModes/0x0070D9A0_GameModeExplore_RegisterHandler_FocusCameraOnObject.cpp
+typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, FocusCameraOnObject,
+                                                        &GameModeExplore::HandleMessage>
+    Handler;
+
+template <> inline Handler::MemberFunctionMessageHandler()
+{
+    SetHandlerFn(&GameModeExplore::HandleMessage_FocusCameraOnObject);
+}
+
 // FUNCTION: 0x0070D9A0
 void GameModeExplore::RegisterHandler_FocusCameraOnObject()
 {
@@ -2714,6 +2708,11 @@ void GameModeExplore::RegisterHandler_ToggleRunWalkMessage()
         ToggleRunWalkMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
     ((MessageRegistry *)this)->Register(StaticClassInfo(), &ToggleRunWalkMessage::s_classInfo, h);
+}
+
+bool GameModeExplore::HandleMessage_ToggleTacticalCameraMessage(void *)
+{
+    return true;
 }
 
 // From
@@ -5612,11 +5611,6 @@ bool GameModeExplore::s_steeringReset;
 int GameModeExplore::vf7C(int)
 {
     return 1;
-}
-
-bool GameModeExplore::HandleMessage_ToggleTacticalCameraMessage(void *)
-{
-    return true;
 }
 
 // the exe folds these trivial bodies with Stub::ReturnTrue (0x004137C0)

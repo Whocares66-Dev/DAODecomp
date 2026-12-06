@@ -476,6 +476,9 @@ static __forceinline void AddNamedSource(const ECBase::ECString &name, unsigned 
 // functions (0x00401DB0..0x00401ED0). IGUISystem::Clone (0x00402B90) and the NullGUISystem of InitializeGUI
 // construct the interface inline and so emit its vftable, whose slots and deleting destructor bring the rest;
 // the GUI units' copies (GUISystem's constructors unwind through ~IGUISystem) come later in the link.
+// EclipseGame::RequestExit inline COMDAT emitted immediately before DirectoryEntry::DirectoryEntry (0x00401C50).
+// FUNCTION: 0x00401BD0 EclipseGame::RequestExit
+
 // DirectoryEntry's inline constructor, out of line (DirectorySource::Empty calls this copy).
 // FUNCTION: 0x00401C50 ECFileAccess::DirectoryEntry::DirectoryEntry
 

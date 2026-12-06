@@ -395,15 +395,6 @@ inline Messages::Private::MessageHandler::MessageHandler()
 {
 }
 
-typedef Messages::Private::MemberFunctionMessageHandler<GameModePartyPicker, ExitPartyPickerMessage,
-                                                        &GameModePartyPicker::HandleMessage>
-    Handler;
-
-template <> inline Handler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GameModePartyPicker::HandleMessage_ExitPartyPickerMessage);
-}
-
 // FUNCTION: 0x00765950
 void GameModePartyPicker::StageEntry::Refresh()
 {
@@ -623,6 +614,15 @@ CCCreature *GameModePartyPicker::CreateStageClone(CCCreature *sourceCreature)
     }
 
     return creature;
+}
+
+typedef Messages::Private::MemberFunctionMessageHandler<GameModePartyPicker, ExitPartyPickerMessage,
+                                                        &GameModePartyPicker::HandleMessage>
+    Handler;
+
+template <> inline Handler::MemberFunctionMessageHandler()
+{
+    SetHandlerFn(&GameModePartyPicker::HandleMessage_ExitPartyPickerMessage);
 }
 
 // FUNCTION: 0x00766570
@@ -1210,17 +1210,6 @@ void GameModePartyPicker::RegisterHandler_ClearPartyPickerMessage()
     ((MessageRegistry *)this)->Register(StaticClassInfo(), &ClearPartyPickerMessage::s_classInfo, h);
 }
 
-// From
-// src/GameModes/0x00768C10_GameModePartyPicker_RegisterHandler_SelectPartyMemberUnderCursorMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GameModePartyPicker, SelectPartyMemberUnderCursorMessage,
-                                                        &GameModePartyPicker::HandleMessage>
-    Handler_0x00768C10;
-
-template <> inline Handler_0x00768C10::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GameModePartyPicker::HandleMessage_SelectPartyMemberUnderCursorMessage);
-}
-
 // FUNCTION: 0x00768AE0
 bool GameModePartyPicker::HandleMessage_SelectPartyMemberUnderCursorMessage(void *msg)
 {
@@ -1247,6 +1236,17 @@ bool GameModePartyPicker::HandleMessage_SelectPartyMemberUnderCursorMessage(void
 }
 
 // FUNCTION: 0x00768B80 ECBase::ECDynArray<SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>>::IndexOf
+
+// From
+// src/GameModes/0x00768C10_GameModePartyPicker_RegisterHandler_SelectPartyMemberUnderCursorMessage.cpp
+typedef Messages::Private::MemberFunctionMessageHandler<GameModePartyPicker, SelectPartyMemberUnderCursorMessage,
+                                                        &GameModePartyPicker::HandleMessage>
+    Handler_0x00768C10;
+
+template <> inline Handler_0x00768C10::MemberFunctionMessageHandler()
+{
+    SetHandlerFn(&GameModePartyPicker::HandleMessage_SelectPartyMemberUnderCursorMessage);
+}
 
 // FUNCTION: 0x00768C10
 void GameModePartyPicker::RegisterHandler_SelectPartyMemberUnderCursorMessage()

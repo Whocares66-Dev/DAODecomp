@@ -48,15 +48,6 @@ inline Messages::Private::MessageHandler::MessageHandler()
 {
 }
 
-typedef Messages::Private::MemberFunctionMessageHandler<GameModeGUI, FindAbilityChainsMessage,
-                                                        &GameModeGUI::HandleMessage>
-    GuiFindAbilityChainsHandler;
-
-template <> inline GuiFindAbilityChainsHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GameModeGUI::HandleMessage_FindAbilityChainsMessage);
-}
-
 extern LodManager g_lodManager;
 
 static __forceinline void ActivateInputMode(int slotIndex, const ECBase::ECString &name)
@@ -83,19 +74,8 @@ template <class T> static __forceinline void RegisterMessageText(const ECBase::E
 }
 
 #include "GameMode.h"
-#include "GameModeData.h"
-#include "GameModeFlyCam.h"
-#include "Eclipse/IGraphicsInternal.h"
-#include "Graphics/ISceneInstance.h"
-#include "Graphics/ICamera.h"
-#include "NextPageMessage.h"
-#include "Messages/Private/MessageHandler.h"
-#include "PrevPageMessage.h"
 #include "CameraRig.h"
-#include "GameModeDialog.h"
-#include "GameModeExplore.h"
-#include "PlayerSteering.h"
-#include <windows.h>
+#include "IGUISystem.h"
 #include "Messages/MessageReceiver.h"
 #include "Messages/Observer.h"
 #include "Messages/MessageObserver.h"
@@ -106,124 +86,21 @@ template <class T> static __forceinline void RegisterMessageText(const ECBase::E
 #include "SmartData/SmartObject.h"
 #include "ECBase/ECHashParams.h"
 #include "ECBase/ECHashMap.h"
-#include "EclipseGame.h"
-#include "OnlineFeatures.h"
-#include "Input.h"
-#include "SaveLoadProxy.h"
-#include "CAmbientDialogManager.h"
-#include "Eclipse/IPlatform.h"
-#undef GameModeData
+#include "ECBase/ECDynArray.h"
+#include "LocString.h"
+#include "Animation/AnimationManager.h"
+#include "CharGenGoBackMessage.h"
+#include "GUI/GUIPaperdoll.h"
+#include "GUI/ScaleformManager.h"
+#include "GuiMovie.h"
+#include "gfx/GFxPlayer.h"
+#include "CRules.h"
 
 void *GetControlledCreature();
 
-extern Eclipse::IGraphicsInternal *g_graphics;
-
-extern const float g_cameraFarClipDistance;
-
-class GameModeController;
-
-class CameraRig;
-
 extern CClientExoApp *g_clientExoApp;
 
-static __forceinline void SetCursorText(IGUISystem *gui, const ECBase::ECString &text)
-{
-    gui->SetCursor(const_cast<ECBase::ECString *>(&text));
-}
-
-static __forceinline int GetLastAxisX(const GameMode *mode)
-{
-    return mode->lastAxis.x;
-}
-
-static __forceinline int GetLastAxisY(const GameMode *mode)
-{
-    return mode->lastAxis.y;
-}
-
-// the exe calls the import thunk 0x0041E870 directly (no dllimport)
-extern "C" DWORD __stdcall GetTickCount();
-
-static __forceinline Eclipse::IPlatform *GetPlatform(EclipseGame *game)
-{
-    return game->platform;
-}
-
-static __forceinline void SetPlatformCursor(const ECBase::ECString &name)
-{
-    GetPlatform(EclipseGame::Get())->SetCursorByName(const_cast<ECBase::ECString *>(&name));
-}
-
-#undef CreateDirectory
-#include <time.h>
-#include <new>
-#include "ECMemory/ECMemory.h"
-#include "Console/Console.h"
-#include "InputMapper.h"
-#include "SpellRimSlots.h"
-#include "GameModeCombat.h"
-#include "GameModeDead.h"
-#include "GameModeCutscene.h"
-#include "GameModeFixed.h"
-#include "GameModePregame.h"
-#include "GameModeLoading.h"
-#include "GameModeMovie.h"
-#include "GameModePartyPicker.h"
-#include "IGUISystem.h"
-#include "ClientAIMaster.h"
-#include "Math/SineFade.h"
-#include "ShutDownToStartMenuMessage.h"
-#include "GUI/GUIMessage.h"
-#include "OpenConsoleMessage.h"
-#include "PauseMessage.h"
-#include "UnpauseMessage.h"
-#include "UserTogglePauseMessage.h"
-#include "SaveGameMessage.h"
-#include "LoadGameMessage.h"
-#include "SelectNextCharacterMessage.h"
-#include "SelectPreviousCharacterMessage.h"
-#include "RawInputMessage.h"
-#include "SetGameModeMessage.h"
-#include "TakeScreenshotMessage.h"
-#include "CameraControllerExplore.h"
-#include "CCArea.h"
-#include "CCPlaceable.h"
-#include "ECBase/ECDynArray.h"
-#include "Eclipse/GroupedInputMappings.h"
-#include "ECFileAccess/Aliases.h"
-#include "ECFileAccess/ImageTextInfo.h"
-#include "LocString.h"
-#include "SaveGame.h"
-#include "DateTimeLocalization.h"
-#include "Renderer/ShaderParameter.h"
-
-bool IsLogSuppressed();
-
-// The request queue as the engine array it is used as (the header declares the
-// std::vector it derives from).
-typedef ECBase::ECDynArray<GameModeRequest> RequestArray;
-
-// Out of line in the exe: the queue's sized constructor (the constructor) and
-// its release (the destructor).
-template __declspec(noinline) std::vector<GameModeRequest>::vector(size_type count);
-
-template __declspec(noinline) std::vector<GameModeRequest>::~vector();
-
-static __forceinline void PushInputMode(const ECBase::ECString &name)
-{
-    InputModes::Get()->Push(&name);
-}
-
-extern const unsigned short DAT_00AF02C0;
-
-typedef Messages::Private::MemberFunctionMessageHandler<GameModeController, Messages::GameMessage,
-                                                        &GameModeController::HandleMessage>
-    Handler;
-
-template <> inline Handler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GameModeController::HandleMessage_GameMessage);
-}
+extern CRules *g_rules;
 
 static __forceinline void ClearToken(const ECBase::ECString &name)
 {
@@ -232,29 +109,7 @@ static __forceinline void ClearToken(const ECBase::ECString &name)
     manager->ClearObject(tokens->GetMemberId(const_cast<ECBase::ECString *>(&name)));
 }
 
-#include "Animation/AnimationManager.h"
-#include "CharGenGoBackMessage.h"
-#include "GUI/GUIPaperdoll.h"
-#include "GUI/ScaleformManager.h"
-#include "GuiMovie.h"
-#include "gfx/GFxPlayer.h"
-
 Messages::ClassInfo GameModeCharGen::s_classInfo = {-1, 0};
-
-typedef Messages::Private::MemberFunctionMessageHandler<GameModeCharGen, FindAbilityChainsMessage,
-                                                        &GameModeCharGen::HandleMessage>
-    CharGenFindAbilityChainsHandler;
-
-template <> inline CharGenFindAbilityChainsHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GameModeCharGen::HandleMessage_FindAbilityChainsMessage);
-}
-
-#include "CRules.h"
-
-extern CRules *g_rules;
-
-#include "PCH/GUIPCH.h"
 
 // FUNCTION: 0x00717BA0
 void GameModeGUI::SetFinished()
@@ -686,6 +541,15 @@ void GameModeGUI::Leave(int arg)
     }
 }
 
+typedef Messages::Private::MemberFunctionMessageHandler<GameModeGUI, FindAbilityChainsMessage,
+                                                        &GameModeGUI::HandleMessage>
+    GuiFindAbilityChainsHandler;
+
+template <> inline GuiFindAbilityChainsHandler::MemberFunctionMessageHandler()
+{
+    SetHandlerFn(&GameModeGUI::HandleMessage_FindAbilityChainsMessage);
+}
+
 // FUNCTION: 0x007189D0
 void GameModeGUI::RegisterHandler_FindAbilityChainsMessage()
 {
@@ -1085,6 +949,15 @@ void GameModeCharGen::Leave(int arg)
         app->SetPaused(false, false);
     }
     GUI::GUIPaperdoll::Shutdown();
+}
+
+typedef Messages::Private::MemberFunctionMessageHandler<GameModeCharGen, FindAbilityChainsMessage,
+                                                        &GameModeCharGen::HandleMessage>
+    CharGenFindAbilityChainsHandler;
+
+template <> inline CharGenFindAbilityChainsHandler::MemberFunctionMessageHandler()
+{
+    SetHandlerFn(&GameModeCharGen::HandleMessage_FindAbilityChainsMessage);
 }
 
 // FUNCTION: 0x00719760

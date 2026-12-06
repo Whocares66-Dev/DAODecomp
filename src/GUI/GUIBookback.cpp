@@ -2,8 +2,6 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GUIPCH.h"
-#include "WStringMap.h"
-#include "gfx/GFxPlayer.h"
 #include "GUI/DragonAgeGUISystem.h"
 #include "GUI/GUIBookback.h"
 #include "MessageRegistry.h"
@@ -19,11 +17,7 @@
 #include "Messages/MessageFactoryRegistry.h"
 #include "SmartData/TokenManager.h"
 
-template WStringMap<GPtr<GFxMovieDef> >::WStringMap(GPtr<GFxMovieDef>);
-
 Messages::ClassInfo GUI::GUIBookback::s_classInfo = {-1, 0};
-
-#include "ECBase/ECString.h"
 
 Messages::ClassInfo ShowBookContentsMessage::s_classInfo = {-1, 0};
 
@@ -255,46 +249,6 @@ inline Messages::Private::MessageHandler::MessageHandler()
 {
 }
 
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIBookback, HideBookBackMessage,
-                                                        &GUI::GUIBookback::HandleMessage>
-    BookBackHandler;
-
-template <> inline BookBackHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUIBookback::HandleMessage_HideBookBackMessage);
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIBookback, ShowBookContentsMessage,
-                                                        &GUI::GUIBookback::HandleMessage>
-    ShowBookContentsMessageHandler;
-
-template <> inline ShowBookContentsMessageHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUIBookback::HandleMessage_ShowBookContentsMessage);
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIBookback, ShowBookFrontMessage,
-                                                        &GUI::GUIBookback::HandleMessage>
-    ShowBookFrontMessageHandler;
-
-template <> inline ShowBookFrontMessageHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUIBookback::HandleMessage_ShowBookFrontMessage);
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIBookback, HideBookFrontMessage,
-                                                        &GUI::GUIBookback::HandleMessage>
-    HideBookFrontMessageHandler;
-
-template <> inline HideBookFrontMessageHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUIBookback::HandleMessage_HideBookFrontMessage);
-}
-
-#pragma warning(push)
-#pragma warning(disable : 4716)
-#pragma warning(pop)
-
 // FUNCTION: 0x00717090
 void GUI::GUIBookback::Close()
 {
@@ -345,6 +299,42 @@ Messages::ClassInfo *GUI::GUIBookback::GetClassInfo()
 GUI::GUIBookback::GUIBookback(const GUIBookback &other)
     : GUI::GUIScene(other), attr0C0(other.attr0C0), attr0D0(other.attr0D0)
 {
+}
+
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIBookback, ShowBookContentsMessage,
+                                                        &GUI::GUIBookback::HandleMessage>
+    ShowBookContentsMessageHandler;
+
+template <> inline ShowBookContentsMessageHandler::MemberFunctionMessageHandler()
+{
+    SetHandlerFn(&GUI::GUIBookback::HandleMessage_ShowBookContentsMessage);
+}
+
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIBookback, ShowBookFrontMessage,
+                                                        &GUI::GUIBookback::HandleMessage>
+    ShowBookFrontMessageHandler;
+
+template <> inline ShowBookFrontMessageHandler::MemberFunctionMessageHandler()
+{
+    SetHandlerFn(&GUI::GUIBookback::HandleMessage_ShowBookFrontMessage);
+}
+
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIBookback, HideBookFrontMessage,
+                                                        &GUI::GUIBookback::HandleMessage>
+    HideBookFrontMessageHandler;
+
+template <> inline HideBookFrontMessageHandler::MemberFunctionMessageHandler()
+{
+    SetHandlerFn(&GUI::GUIBookback::HandleMessage_HideBookFrontMessage);
+}
+
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIBookback, HideBookBackMessage,
+                                                        &GUI::GUIBookback::HandleMessage>
+    BookBackHandler;
+
+template <> inline BookBackHandler::MemberFunctionMessageHandler()
+{
+    SetHandlerFn(&GUI::GUIBookback::HandleMessage_HideBookBackMessage);
 }
 
 // FUNCTION: 0x007172A0

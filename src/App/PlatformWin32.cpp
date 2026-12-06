@@ -79,6 +79,10 @@ Messages::ClassInfo CommitOptionsMessage::s_classInfo = {-1, 0};
 
 unsigned int CommitOptionsMessage::GetType::s_guard;
 
+// Inline RawInputWin32::SetPendingEvent COMDAT emitted ahead of SplashScreen::Destroy (0x00413870) from
+// OnWindowMessage's calls.
+// FUNCTION: 0x00413840 ECInput::RawInputWin32::SetPendingEvent
+
 // From src/App/0x00413870_Eclipse_SplashScreen_Destroy.cpp
 // FUNCTION: 0x00413870
 void Eclipse::SplashScreen::Destroy()

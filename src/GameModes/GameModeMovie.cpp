@@ -19,29 +19,11 @@
 #include "NoWinClassMacros.h"
 #include "ECBase/ECString.h"
 #include <new>
-#include "SetClientOptionMessage.h"
 #include "SmartData/Attribute.h"
 #include "SmartData/SmartObject.h"
 #include "SmartData/IAttribute.h"
 #include "Messages/MessageObserver.h"
-#include "SmartData/MemberIterator.h"
-#include "Input.h"
-#include "Graphics/GraphicsDriver.h"
-#include "D3DDriver/D3DGraphicsDriverManager.h"
-#include "RestoreDefaultsMessage.h"
 #include "ECBase/ECDynArray.h"
-#include "SmartData/TokenManager.h"
-#include "CommitOptionsMessage.h"
-#include "OnlineFeatures.h"
-#include "IniFile.h"
-#include "AIMaster.h"
-#include "CCModule.h"
-#include "CScriptEvent.h"
-#include "CCCreature.h"
-#include "Journal.h"
-#include "WorldDatabase.h"
-#include "Renderer/ShadowMaps.h"
-#include "Renderer/FrameBufferEffects.h"
 #include "ECLog.h"
 #include "EngineServices.h"
 
@@ -75,14 +57,6 @@ static __forceinline void StopSoundPath(ECBase::ECString path)
 
 inline Messages::Private::MessageHandler::MessageHandler()
 {
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<GameModeMovie, SkipMovieMessage, &GameModeMovie::HandleMessage>
-    Handler;
-
-template <> inline Handler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GameModeMovie::HandleMessage_SkipMovieMessage);
 }
 
 // FUNCTION: 0x006DBDA0
@@ -133,13 +107,6 @@ bool GameModeMovie::StartMovie(ECBase::ECString *name)
     return false;
 }
 
-inline IniFile::~IniFile()
-{
-    Clear();
-}
-
-// This override leaves the return register as set by its last call.
-
 // FUNCTION: 0x006DBFE0
 ECBase::ECString &CClientOptions::GetStartupMovie(unsigned int index)
 {
@@ -173,6 +140,14 @@ bool GameModeMovie::HandleMessage_SkipMovieMessage(const ::SkipMovieMessage &)
         Finish();
     }
     return true;
+}
+
+typedef Messages::Private::MemberFunctionMessageHandler<GameModeMovie, SkipMovieMessage, &GameModeMovie::HandleMessage>
+    Handler;
+
+template <> inline Handler::MemberFunctionMessageHandler()
+{
+    SetHandlerFn(&GameModeMovie::HandleMessage_SkipMovieMessage);
 }
 
 // FUNCTION: 0x006DC160
