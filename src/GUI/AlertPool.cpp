@@ -132,11 +132,6 @@ static __forceinline Alert *&SecondAt(ECBase::ECDynArray<Alert *> *v, unsigned i
     return ECBase::ECDynArray<Alert *>::s_default;
 }
 
-static __forceinline void ReleaseAlertSlot(AlertPool &pool, Alert **slot)
-{
-    pool.Release(reinterpret_cast<void **>(slot));
-}
-
 static __forceinline const ECBase::ECString &AsStringRef(unsigned int address)
 {
     return *reinterpret_cast<const ECBase::ECString *>(address);
@@ -238,6 +233,11 @@ void AlertPool::ReleaseAll()
         } while (i < count);
     }
     count = 0;
+}
+
+static __forceinline void ReleaseAlertSlot(AlertPool &pool, Alert **slot)
+{
+    pool.Release(reinterpret_cast<void **>(slot));
 }
 
 // FUNCTION: 0x00628970

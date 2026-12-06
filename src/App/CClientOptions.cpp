@@ -67,15 +67,6 @@ inline Messages::Private::MessageHandler::MessageHandler()
 {
 }
 
-template <>
-inline Messages::Private::MemberFunctionMessageHandler<CClientOptions, SetClientOptionMessage,
-                                                       &CClientOptions::HandleMessage>::MemberFunctionMessageHandler()
-{
-    // The handler stores the function word and receiver adjustment together.
-    typedef bool (CClientOptions::*Handler)(const SetClientOptionMessage &);
-    *reinterpret_cast<Handler *>(&handlerFn) = &CClientOptions::HandleMessage_SetClientOptionMessage;
-}
-
 namespace Renderer
 {
 void __cdecl SetMultisampleRequest(int level);
@@ -558,13 +549,6 @@ typedef Messages::Private::MemberFunctionMessageHandler<CClientOptions, RestoreD
                                                         &CClientOptions::HandleMessage>
     RestoreDefaultsHandler;
 
-template <> inline RestoreDefaultsHandler::MemberFunctionMessageHandler()
-{
-    // The receiver method occupies handlerFn and its adjacent this adjustment.
-    RestoreDefaultsMethod method = &CClientOptions::HandleMessage_RestoreDefaultsMessage;
-    *reinterpret_cast<RestoreDefaultsMethod *>(&handlerFn) = method;
-}
-
 // FUNCTION: 0x005DDB00
 float CClientOptions::GetGamma()
 {
@@ -682,6 +666,15 @@ void CClientOptions::SaveGroupToIni(unsigned int group, IniFile *ini)
     }
     if (group == 2)
         Input::SaveKeyBindings();
+}
+
+template <>
+inline Messages::Private::MemberFunctionMessageHandler<CClientOptions, SetClientOptionMessage,
+                                                       &CClientOptions::HandleMessage>::MemberFunctionMessageHandler()
+{
+    // The handler stores the function word and receiver adjustment together.
+    typedef bool (CClientOptions::*Handler)(const SetClientOptionMessage &);
+    *reinterpret_cast<Handler *>(&handlerFn) = &CClientOptions::HandleMessage_SetClientOptionMessage;
 }
 
 // FUNCTION: 0x005DE8A0
@@ -1293,6 +1286,13 @@ bool CClientOptions::HandleMessage_RestoreDefaultsMessage(const RestoreDefaultsM
     return true;
 }
 
+template <> inline RestoreDefaultsHandler::MemberFunctionMessageHandler()
+{
+    // The receiver method occupies handlerFn and its adjacent this adjustment.
+    RestoreDefaultsMethod method = &CClientOptions::HandleMessage_RestoreDefaultsMessage;
+    *reinterpret_cast<RestoreDefaultsMethod *>(&handlerFn) = method;
+}
+
 // FUNCTION: 0x005E6200
 void CClientOptions::RegisterHandler_RestoreDefaultsMessage()
 {
@@ -1315,13 +1315,6 @@ typedef Messages::Private::MemberFunctionMessageHandler<CClientOptions, CommitOp
     CommitHandler;
 
 typedef bool (CClientOptions::*CommitMethod)(const CommitOptionsMessage &);
-
-template <> inline CommitHandler::MemberFunctionMessageHandler()
-{
-    CommitMethod fn = &CClientOptions::HandleMessage_CommitOptionsMessage;
-    // The VC8 member pointer fills handlerFn and the adjacent this adjustment.
-    *reinterpret_cast<CommitMethod *>(&handlerFn) = fn;
-}
 
 // FUNCTION: 0x005E6280
 void CClientOptions::SaveToDragonAgeIni()
@@ -1515,6 +1508,13 @@ CClientOptions::CClientOptions(const CClientOptions &other)
       anisotropicIndex(other.anisotropicIndex)
 {
     videoSettingsLoaded = other.videoSettingsLoaded;
+}
+
+template <> inline CommitHandler::MemberFunctionMessageHandler()
+{
+    CommitMethod fn = &CClientOptions::HandleMessage_CommitOptionsMessage;
+    // The VC8 member pointer fills handlerFn and the adjacent this adjustment.
+    *reinterpret_cast<CommitMethod *>(&handlerFn) = fn;
 }
 
 // FUNCTION: 0x005E7BF0

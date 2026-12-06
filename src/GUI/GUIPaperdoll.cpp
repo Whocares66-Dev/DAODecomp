@@ -227,14 +227,6 @@ static __forceinline void ClearToken(const ECBase::ECString &name)
     tm->ClearObject(tm->tokens.GetMemberId((void *)&name));
 }
 
-// The morph material's part and parameter names are the caller's temporaries
-// (the parameter is built first).
-static __forceinline void SetEyebrowWeight(GUI::GUIPaperdoll *doll, const ECBase::ECString &part,
-                                           const ECBase::ECString &parameter, float value)
-{
-    doll->SetMorphMaterialFloat(part, parameter, (unsigned)doll->eyebrows, value);
-}
-
 static __forceinline void CopyQuat(Quaternion *d, const Quaternion *s)
 {
     d->x = s->x;
@@ -2923,6 +2915,14 @@ void GUI::GUIPaperdoll::SetTattooIntensity(float value)
             QueueMorphUpdate();
         }
     }
+}
+
+// The morph material's part and parameter names are the caller's temporaries
+// (the parameter is built first).
+static __forceinline void SetEyebrowWeight(GUI::GUIPaperdoll *doll, const ECBase::ECString &part,
+                                           const ECBase::ECString &parameter, float value)
+{
+    doll->SetMorphMaterialFloat(part, parameter, (unsigned)doll->eyebrows, value);
 }
 
 // FUNCTION: 0x00803DC0

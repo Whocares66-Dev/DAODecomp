@@ -153,48 +153,6 @@ typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIInventory, SetBa
                                                         &GUI::GUIInventory::HandleMessage>
     SetBackpackSortHandler;
 
-// The backpack handler calls the forced-refresh body: both refresh the backpack
-// view (one function in the exe).
-template <> inline PartyBackpackChangedHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUIInventory::HandleMessage_ForceInventoryRefreshMessage);
-}
-
-template <> inline PartyPlotItemsChangedHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUIInventory::HandleMessage_PartyPlotItemsChangedMessage);
-}
-
-template <> inline ContainerChangedHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUIInventory::HandleMessage_ContainerChangedMessage);
-}
-
-template <> inline SelectedGUICharacterChangedHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUIInventory::HandleMessage_SelectedGUICharacterChangedMessage);
-}
-
-template <> inline SetItemListFilterHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUIInventory::HandleMessage_SetItemListFilterMessage);
-}
-
-template <> inline ForceInventoryRefreshHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUIInventory::HandleMessage_ForceInventoryRefreshMessage);
-}
-
-template <> inline ClearNewlyAcquiredFlagHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUIInventory::HandleMessage_ClearNewlyAcquiredFlagMessage);
-}
-
-template <> inline SetBackpackSortHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUIInventory::HandleMessage_SetBackpackSortMessage);
-}
-
 inline void *GUI::ForceInventoryRefreshMessage::GetType()
 {
     if ((GUI::ForceInventoryRefreshMessage::GetType::s_guard & 1) == 0)
@@ -519,6 +477,48 @@ bool GUI::GUIInventory::HandleMessage_SetBackpackSortMessage(const SetBackpackSo
         }
     }
     return true;
+}
+
+// The backpack handler calls the forced-refresh body: both refresh the backpack
+// view (one function in the exe).
+template <> inline PartyBackpackChangedHandler::MemberFunctionMessageHandler()
+{
+    SetHandlerFn(&GUI::GUIInventory::HandleMessage_ForceInventoryRefreshMessage);
+}
+
+template <> inline PartyPlotItemsChangedHandler::MemberFunctionMessageHandler()
+{
+    SetHandlerFn(&GUI::GUIInventory::HandleMessage_PartyPlotItemsChangedMessage);
+}
+
+template <> inline ContainerChangedHandler::MemberFunctionMessageHandler()
+{
+    SetHandlerFn(&GUI::GUIInventory::HandleMessage_ContainerChangedMessage);
+}
+
+template <> inline SelectedGUICharacterChangedHandler::MemberFunctionMessageHandler()
+{
+    SetHandlerFn(&GUI::GUIInventory::HandleMessage_SelectedGUICharacterChangedMessage);
+}
+
+template <> inline SetItemListFilterHandler::MemberFunctionMessageHandler()
+{
+    SetHandlerFn(&GUI::GUIInventory::HandleMessage_SetItemListFilterMessage);
+}
+
+template <> inline ForceInventoryRefreshHandler::MemberFunctionMessageHandler()
+{
+    SetHandlerFn(&GUI::GUIInventory::HandleMessage_ForceInventoryRefreshMessage);
+}
+
+template <> inline ClearNewlyAcquiredFlagHandler::MemberFunctionMessageHandler()
+{
+    SetHandlerFn(&GUI::GUIInventory::HandleMessage_ClearNewlyAcquiredFlagMessage);
+}
+
+template <> inline SetBackpackSortHandler::MemberFunctionMessageHandler()
+{
+    SetHandlerFn(&GUI::GUIInventory::HandleMessage_SetBackpackSortMessage);
 }
 
 // FUNCTION: 0x00731DB0
