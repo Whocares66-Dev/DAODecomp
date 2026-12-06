@@ -20,6 +20,44 @@ typedef AttributeVector::value_type AttributePair;
 
 typedef eastl::generic_iterator<AttributePair *, void> AttributeCursor;
 
+namespace Fesl
+{
+// The group entry's copy as the library's container code expands it.
+__forceinline AchievementGroupEntry::AchievementGroupEntry(const AchievementGroupEntry &other) : AttributedRecord(other)
+{
+    indexed = other.indexed;
+    entries = other.entries;
+}
+
+} // namespace Fesl
+
+// The group pairs' copy (pair<string, AchievementGroupEntry>), both members built in place.
+struct GroupEntry
+{
+    __forceinline GroupEntry(const GroupEntry &other) : first(other.first), second(other.second)
+    {
+    }
+    eastl::string first;
+    Fesl::AchievementGroupEntry second;
+};
+
+typedef eastl::generic_iterator<Records::value_type *, void> GroupCursor;
+
+// FUNCTION: 0x004409A0 eastl::uninitialized_copy_impl<eastl::generic_iterator<eastl::pair<eastl::basic_string<char,eastl::allocator>,Fesl::AchievementGroupEntry> *,void>,eastl::generic_iterator<eastl::pair<eastl::basic_string<char,eastl::allocator>,Fesl::AchievementGroupEntry> *,void> >
+template <>
+inline __declspec(noinline) GroupCursor eastl::uninitialized_copy_impl(GroupCursor first, GroupCursor last,
+                                                                       GroupCursor dest, eastl::false_type)
+{
+    GroupCursor current(dest);
+    for (; first != last; ++first, ++current)
+    {
+        void *p = &*current;
+        if (p)
+            new (p) GroupEntry(*reinterpret_cast<const GroupEntry *>(&*first));
+    }
+    return current;
+}
+
 template <>
 template <>
 Def *eastl::copy_backward_impl<false, std::random_access_iterator_tag>::do_copy(Def *, Def *, Def *);
