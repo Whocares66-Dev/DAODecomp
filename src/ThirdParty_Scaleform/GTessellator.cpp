@@ -51,14 +51,6 @@ struct GFxByteBufferCopy
     GFxByteBufferCopy &operator=(const GFxByteBufferCopy &other);
 };
 
-// FUNCTION: 0x009D7930 GPodBVector<GTessellator::PendingEndType,6>::allocateBlock
-
-// FUNCTION: 0x009D79A0 GPodBVector<unsigned int,10>::allocateBlock
-
-// FUNCTION: 0x009DD370 GPodVector<unsigned int>::allocate
-
-// FUNCTION: 0x009E1890 GPodBVector<GTessellator::EdgeType,10>::allocateBlock
-
 // FUNCTION: 0x009E37A0 GTessellator::pendingMonotoneStyle
 
 // FUNCTION: 0x009E37C0 GTessellator::startingMonotoneStyle

@@ -6,10 +6,6 @@
 #include <string.h>
 #include "gfx/GStd.h"
 
-// FUNCTION: 0x009104C0 std::garray_base<char,std::garray<char> >::reserve
-
-// FUNCTION: 0x00911590 std::garray<char>::resize_impl
-
 // FUNCTION: 0x00915AD0
 int GFxStream::GetTagEndPosition()
 {

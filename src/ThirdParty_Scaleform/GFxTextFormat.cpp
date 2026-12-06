@@ -16,24 +16,6 @@ static __forceinline UInt HashFormatWords(const UInt (&words)[4], UInt size)
     return hash;
 }
 
-// FUNCTION: 0x00984E60 GFxTextFormat::SetAlpha
-
-// FUNCTION: 0x00985A50 GFxTextFormat::SetLetterSpacing
-void (GFxTextFormat::*EmitTextLetterSpacing())(Float)
-{
-    return &GFxTextFormat::SetLetterSpacing;
-}
-
-// FUNCTION: 0x00985A80 GFxTextFormat::SetFontSize
-
-// FUNCTION: 0x00985B10 GFxTextFormat::SetImageDesc
-
-// FUNCTION: 0x00985B50 GFxTextFormat::GetImageDesc
-
-// FUNCTION: 0x00989810 GFxTextFormat::GFxTextFormat
-
-// FUNCTION: 0x00991E40 GFxTextFormat::GetFontHandle
-
 // FUNCTION: 0x009A01D0
 void GFxTextFormat::SetUrl(const char *url, UPInt length)
 {

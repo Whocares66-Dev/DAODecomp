@@ -31,10 +31,18 @@ extern void GSTDCALL GFx_NullLoader(GFxLoadProcess *, const GFxTagInfo &);
 
 // FUNCTION: 0x00910130 GFxSpriteDef::SetScale9Grid
 
+// FUNCTION: 0x009101C0 GFxLoadProcess::ReadU32
+
 // Both executable tags share this inline virtual dispatcher.
 // FUNCTION: 0x009102C0 GFxRemoveObject2::ExecuteState
 
 // FUNCTION: 0x009102D0 GASExecuteTag::`scalar deleting destructor'
+
+// FUNCTION: 0x009104C0 std::garray_base<unsigned char,std::garray<unsigned char> >::reserve
+
+// FUNCTION: 0x00911590 std::garray<unsigned char>::resize_impl
+
+// FUNCTION: 0x00911BC0 GFxTextureGlyphData::GFxTextureGlyphData
 
 // FUNCTION: 0x009102F0
 void GSTDCALL GFx_FrameLabelLoader(GFxLoadProcess *load, const GFxTagInfo &)

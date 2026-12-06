@@ -5,12 +5,6 @@
 
 extern const GASNameFunction g_gasMovieClipLoaderFunctionTable[];
 
-// FUNCTION: 0x009AEAE0 std::ghash_set<>::clear
-
-// FUNCTION: 0x009AEB50 GASMovieClipLoader::~GASMovieClipLoader
-
-// FUNCTION: 0x009AEBB0 GASMovieClipLoader::GetObjectType
-
 // FUNCTION: 0x009BAD10 GASMovieClipLoaderCtorFunction::GlobalCtor
 void GASMovieClipLoaderCtorFunction::GlobalCtor(const GASFnCall &call)
 {
