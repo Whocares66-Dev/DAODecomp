@@ -68,27 +68,10 @@ __forceinline bool AdvanceShaderInstance(MaterialObjectInstance *&p)
 
 template __declspec(noinline) bool std::vector<Graphics::MaterialTextureDeclaration>::empty() const;
 
-// The declarations' out-of-range element (destroyed by 0x00491460, the folded ~MaterialTextureDeclaration, which no
-// unit defines under its name): instantiated where that destructor is defined.
-extern template Graphics::MaterialTextureDeclaration
-    ECBase::ECDynArray<Graphics::MaterialTextureDeclaration>::s_default;
-
 // Built at startup (0x00ACEEA0..0x00ACEF00; atexit destructors 0x00AD58E0..0x00AD5910).
-#pragma bss_seg(push, ".bss$mo0")
-
 static ECBase::ECString s_transparentMaterialTag(L"Transparent");
-
-#pragma bss_seg(pop)
-#pragma bss_seg(push, ".bss$mo1")
-
 static ECBase::ECString s_staticMaterialTag(L"Static");
-
-#pragma bss_seg(push, ".bss$mo2")
-
 static ECBase::ECString s_dynamicMaterialTag(L"Dynamic");
-
-#pragma bss_seg(push, ".bss$mo3")
-
 static ECBase::ECString s_emitterMaterialTag(L"Emitter");
 
 // FUNCTION: 0x00ACEEA0 `dynamic initializer for 's_transparentMaterialTag''
@@ -162,12 +145,12 @@ template <> __declspec(noalias) void *&Map<unsigned int, void *>::FindValue(cons
 ECBase::ECString Graphics::MaterialObjectInstance::s_fallbackMaterialObjectName(L"Default_Miss02");
 
 // Built at startup (0x00ACEF80; atexit destructor 0x00AD5990).
-#pragma bss_seg(push, ".bss$mo4")
-
 static Multithreading::SynchSafePointer<Graphics::MaterialObject> s_defaultMaterialObjectHandle(0);
 
 // FUNCTION: 0x00ACEF80 `dynamic initializer for 's_defaultMaterialObjectHandle''
 // FUNCTION: 0x00AD5990 `dynamic atexit destructor for 's_defaultMaterialObjectHandle''
+// FUNCTION: 0x00ACEFA0 `dynamic initializer for 'ECBase::ECDynArray<Graphics::MaterialTextureDeclaration>::s_default''
+// FUNCTION: 0x00AD5970 `dynamic atexit destructor for 'ECBase::ECDynArray<Graphics::MaterialTextureDeclaration>::s_default''
 
 // From
 // src/Rendering/0x004F5080_Graphics_MaterialObjectInstance_MaterialObjectInstance.cpp

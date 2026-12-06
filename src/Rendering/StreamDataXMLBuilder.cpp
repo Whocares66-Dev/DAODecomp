@@ -373,37 +373,38 @@ int GraphicsStructures::StreamDataXMLBuilder::ParseIndexFormat(const wchar_t *na
     return (_wcsicmp(name, L"Index16") != 0) ? -1 : 0;
 }
 
-// Built at startup (0x00ACFD40..0x00ACFE60).
-#pragma bss_seg(push, ".bss$nt0")
+// Built at startup (0x00ACFD40..0x00ACFE60; atexit destructors 0x00AD6140..0x00AD61D0).
 static ECBase::ECString s_nameTagUhm(L"uhm_");
-#pragma bss_seg(pop)
-#pragma bss_seg(push, ".bss$nt1")
 static ECBase::ECString s_nameTagUem(L"uem_");
-#pragma bss_seg(pop)
-#pragma bss_seg(push, ".bss$nt2")
 static ECBase::ECString s_nameTagUlm(L"ulm_");
-#pragma bss_seg(pop)
-#pragma bss_seg(push, ".bss$nt3")
 static ECBase::ECString s_nameTagUhmBas(L"_uhm_bas");
-#pragma bss_seg(pop)
-#pragma bss_seg(push, ".bss$nt4")
 static ECBase::ECString s_nameTagUemBas(L"_uem_bas");
-#pragma bss_seg(pop)
-#pragma bss_seg(push, ".bss$nt5")
 static ECBase::ECString s_nameTagUlmBas(L"_ulm_bas");
-#pragma bss_seg(pop)
-#pragma bss_seg(push, ".bss$nt6")
 static ECBase::ECString s_nameTagHar(L"_har_");
-#pragma bss_seg(pop)
-#pragma bss_seg(push, ".bss$nt7")
 static ECBase::ECString s_nameTagUh(L"uh_");
-#pragma bss_seg(pop)
-#pragma bss_seg(push, ".bss$nt8")
 static ECBase::ECString s_nameTagUl(L"ul_");
-#pragma bss_seg(pop)
-#pragma bss_seg(push, ".bss$nt9")
 static ECBase::ECString s_nameTagUe(L"ue_");
-#pragma bss_seg(pop)
+
+// FUNCTION: 0x00ACFD40 `dynamic initializer for 's_nameTagUhm''
+// FUNCTION: 0x00AD6140 `dynamic atexit destructor for 's_nameTagUhm''
+// FUNCTION: 0x00ACFD60 `dynamic initializer for 's_nameTagUem''
+// FUNCTION: 0x00AD6150 `dynamic atexit destructor for 's_nameTagUem''
+// FUNCTION: 0x00ACFD80 `dynamic initializer for 's_nameTagUlm''
+// FUNCTION: 0x00AD6160 `dynamic atexit destructor for 's_nameTagUlm''
+// FUNCTION: 0x00ACFDA0 `dynamic initializer for 's_nameTagUhmBas''
+// FUNCTION: 0x00AD6170 `dynamic atexit destructor for 's_nameTagUhmBas''
+// FUNCTION: 0x00ACFDC0 `dynamic initializer for 's_nameTagUemBas''
+// FUNCTION: 0x00AD6180 `dynamic atexit destructor for 's_nameTagUemBas''
+// FUNCTION: 0x00ACFDE0 `dynamic initializer for 's_nameTagUlmBas''
+// FUNCTION: 0x00AD6190 `dynamic atexit destructor for 's_nameTagUlmBas''
+// FUNCTION: 0x00ACFE00 `dynamic initializer for 's_nameTagHar''
+// FUNCTION: 0x00AD61A0 `dynamic atexit destructor for 's_nameTagHar''
+// FUNCTION: 0x00ACFE20 `dynamic initializer for 's_nameTagUh''
+// FUNCTION: 0x00AD61B0 `dynamic atexit destructor for 's_nameTagUh''
+// FUNCTION: 0x00ACFE40 `dynamic initializer for 's_nameTagUl''
+// FUNCTION: 0x00AD61C0 `dynamic atexit destructor for 's_nameTagUl''
+// FUNCTION: 0x00ACFE60 `dynamic initializer for 's_nameTagUe''
+// FUNCTION: 0x00AD61D0 `dynamic atexit destructor for 's_nameTagUe''
 
 // From
 // src/Rendering/0x005870B0_GraphicsStructures_StreamDataXMLBuilder_SetFullPrecisionFromMeshName.cpp

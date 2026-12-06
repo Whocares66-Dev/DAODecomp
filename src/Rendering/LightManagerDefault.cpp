@@ -201,15 +201,12 @@ __forceinline int LightDomain(GraphicsStructures::ILight *p)
 #include "GraphicsStructures/Font.h"
 #include "Renderer/MoviePlayerInternal.h"
 #include "TexManager/TextureManager.h"
-#include "EclipseGame.h"
 #include "Renderer/ICameraInternal.h"
 #include "Renderer/RenderContext.h"
 #include "SpeedTree.h"
-#include "Renderer/ShaderParameter.h"
 #include "Graphics/MaterialManager.h"
 #include "Physics/DebugLineBatch.h"
 #include "Physics/PhysicsManager.h"
-#include "CClientOptions.h"
 #include "Graphics/GraphicsCapabilitiesDriver.h"
 #include "Gff4/StructReader.h"
 #include "Gff4/ListReader.h"
@@ -341,8 +338,6 @@ static __forceinline void InitializeClearColor(Renderer::ClearColor &color)
     color.b = 0.0f;
     color.a = 1.0f;
 }
-
-extern CClientOptions *g_ClientOptions;
 
 extern bool g_lowEndHardwareMode;
 
@@ -616,20 +611,6 @@ namespace Renderer
 void __cdecl ApplyFBEffectRequestToLoaded(FBEffectRequest *request);
 
 void __cdecl MergeLoadedFBEffects(FBEffectRequest *request, ECBase::ECDynArray<FrameBufferEffect *> *effects);
-
-static __forceinline const ShaderParameter &ScreenshotAt(const ShaderParameterList &queue, unsigned index)
-{
-    if (index < queue.size())
-        return queue[index];
-    return VectorAtOrEmpty<ShaderParameter>::s_default;
-}
-
-static __forceinline void SaveRenderTarget(Renderer *renderer, Graphics::GraphicsDriver *driver, unsigned i,
-                                           const ECBase::ECString &name)
-{
-    driver->SaveToFileOther(renderer->GetRenderTarget(), name, ScreenshotAt(renderer->vec2C, i).imageFormat,
-                            ScreenshotAt(renderer->vec2C, i).crop, ScreenshotAt(renderer->vec2C, i).imageInfo);
-}
 
 } // namespace Renderer
 

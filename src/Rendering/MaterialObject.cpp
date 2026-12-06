@@ -34,11 +34,7 @@ typedef std::map<unsigned int, Math::Float4> VectorDefaultTree;
 int Graphics::MaterialObject::s_instanceCount;
 
 // Built at startup (0x00ACF1B0; atexit destructor 0x00AD5AB0).
-#pragma bss_seg(push, ".bss$mis")
-
 static ECBase::ECString s_missingMaterialTag(L"Missing");
-
-#pragma bss_seg(pop)
 
 template __declspec(noinline) std::vector<Graphics::MaterialTextureDeclaration>::~vector();
 
@@ -113,8 +109,6 @@ __forceinline bool validateMaterial(Graphics::Material *m)
     return *(volatile bool *)&m->isValid;
 }
 
-int Graphics::Material::s_nextSerial;
-
 // From src/Rendering/0x004FE900_Graphics_MaterialObject_GetResourceContext.cpp
 // FUNCTION: 0x004FE900
 int Graphics::MaterialObject::GetResourceContext()
@@ -130,6 +124,8 @@ ECBase::ECDynArray<Graphics::MaterialTextureDeclaration> *Graphics::MaterialObje
 }
 
 unsigned int Graphics::MaterialObject::s_nextId;
+
+int Graphics::Material::s_nextSerial;
 
 // FUNCTION: 0x004FE920
 bool Graphics::MaterialObject::IsValid()
@@ -155,9 +151,6 @@ void Graphics::MaterialObject::SetSemantic(void *sem)
 // From
 // src/Rendering/0x004FEA00_Graphics_MaterialTextureDeclaration_MaterialTextureDeclaration.cpp
 // FUNCTION: 0x004FEA00 Graphics::MaterialTextureDeclaration::MaterialTextureDeclaration
-
-// The declarations' out-of-range element (MaterialObjectInstance's lookups).
-template Graphics::MaterialTextureDeclaration ECBase::ECDynArray<Graphics::MaterialTextureDeclaration>::s_default;
 
 // FUNCTION: 0x004FEFD0
 void Graphics::MaterialObject::CollectResourceFootprint(void *collector)
