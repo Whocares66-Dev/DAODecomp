@@ -4945,7 +4945,7 @@ int ScriptCommand::GETM2DACOLUMNS(int, int)
 // FUNCTION: 0x00654B50
 int ScriptCommand::GETTLKTABLESTRING(int, int)
 {
-    ECBase::ECString s1;
+    CScriptEvent::ResourceName s1;
     ECBase::ECString s2;
     int flag;
     int id;
@@ -5546,7 +5546,7 @@ void *DisplayFloatyMessage::GetName()
 // FUNCTION: 0x00655E90
 int ScriptCommand::RESOURCETOSTRING(int, int)
 {
-    ECBase::ECString res;
+    CScriptEvent::ResourceName res;
     ECBase::ECString str;
     if (g_pVirtualMachine->StackPopResource(&res) == 0)
         return VMError::StackUnderflow;
@@ -6431,7 +6431,7 @@ int ScriptCommand::SETLOCALRESOURCE(int, int)
 {
     int id;
     ECBase::ECString name;
-    ECBase::ECString res;
+    CScriptEvent::ResourceName res;
     unsigned int keyStorage[sizeof(ScriptVariableKey) / sizeof(unsigned int)];
     ScriptVariableKey &key = *(ScriptVariableKey *)keyStorage;
     if (g_pVirtualMachine->StackPopObject(&id) == 0)
@@ -10147,7 +10147,7 @@ int ScriptCommand::SETFOLLOWPARTYLEADER(int, int)
 // FUNCTION: 0x0065ECB0
 int ScriptCommand::PLAYMOVIE(int, int)
 {
-    ECBase::ECString name;
+    CScriptEvent::ResourceName name;
     if (g_pVirtualMachine->StackPopResource(&name) == 0)
         return Scripting::VMError::StackUnderflow;
     GameModeController *ctl = g_clientExoApp->gameModeController;
