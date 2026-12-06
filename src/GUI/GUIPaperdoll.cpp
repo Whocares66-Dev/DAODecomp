@@ -30,6 +30,11 @@
 #include "Gff4/FlatListRef.h"
 #include "GraphicsStructures/ObjectBlueprint.h"
 
+template <> float SmartData::Attribute<float>::Get() const throw();
+template <> CCCreature *SmartData::Attribute<CCCreature *, SmartData::PointerMemberLookup>::Get() const throw();
+template <>
+PortraitProperties *SmartData::Attribute<PortraitProperties *, SmartData::PointerMemberLookup>::Get() const throw();
+
 const float GUI::GUIPaperdoll::s_initialCameraPitch = -10.0f;
 
 Messages::ClassInfo GUI::GUIPaperdoll::s_classInfo = {-1, 0};
@@ -1118,6 +1123,73 @@ float GUI::GUIPaperdoll::GetPortraitExpression()
     return paperCreature.Get()->portraitProperties.Get()->expressionTime;
 }
 
+// FUNCTION: 0x007FE9E0
+float GUI::GUIPaperdoll::SliderValueFromWeight(int id, float weight, bool invert, bool isSigned)
+{
+    float hi;
+    GetMorphSliderScales(id, (float *)&id, &hi);
+    float lo = *(float *)&id;
+    if (isSigned)
+    {
+        if (weight < -0.001f)
+        {
+            if (invert)
+                weight = lo - weight;
+            return (float)(weight / lo < -1.0 ? -1.0 : weight / lo);
+        }
+        if (weight > s_morphWeightThreshold)
+        {
+            if (invert)
+                weight = hi - weight;
+            return (float)(weight / hi > 1.0 ? 1.0 : weight / hi);
+        }
+        return invert ? 1.0f : 0.0f;
+    }
+    if (lo + hi < 0.0010000000474974513)
+    {
+        return invert ? 1.0f : 0.0f;
+    }
+    double q = (weight + lo) / (lo + hi);
+    float v = invert ? (float)(1.0 - (q + q)) : (float)((q + q) - 1.0);
+    float c = -1.0 > v ? -1.0f : v;
+    float r;
+    if (1.0 < c)
+        r = 1.0f;
+    else
+        r = -1.0 > v ? -1.0f : v;
+    return r;
+}
+
+// FUNCTION: 0x007FEBB0
+void GUI::GUIPaperdoll::SliderWeightFromValue(int id, float *value, bool invert, bool isSigned)
+{
+    float hi;
+    GetMorphSliderScales(id, (float *)&id, &hi);
+    float lo = *(float *)&id;
+    if (isSigned)
+    {
+        if (*value < 0.0f)
+        {
+            *value = lo * *value;
+            if (invert)
+                *value = lo - *value;
+        }
+        else
+        {
+            *value = hi * *value;
+            if (invert)
+                *value = hi - *value;
+        }
+        return;
+    }
+    if (invert)
+    {
+        *value = (float)(hi - (*value + 1.0) * 0.5 * (lo + hi));
+        return;
+    }
+    *value = (float)((*value + 1.0) * 0.5 * (lo + hi) - lo);
+}
+
 // FUNCTION: 0x007FEC70
 __declspec(noinline) GUI::GUIPaperdoll::TattooEntry __cdecl FUN_007FEC70(ECBase::ECString name, int component)
 {
@@ -1181,6 +1253,39 @@ void GUI::GUIPaperdoll::SavePortraitSettingsToPlayerChar()
         local.SetFloat(Gff4::FieldId::SavegamePlayerPortraitExpression, &q->expressionTime);
     }
 }
+
+// FUNCTION: 0x007FEED0
+void GUI::GUIPaperdoll::ClearPlayerCharMorph()
+{
+    Gff4::BlockRef local_18 = g_clientExoApp->saveGame->GetPlayerCharCharStruct();
+    Gff4::BlockRef local_c;
+    if (local_18.block != 0)
+    {
+        local_18.GetStructFieldRef(&local_c, 0x4236);
+        if (local_c.block != 0)
+        {
+            local_c.ResizeList(0);
+        }
+    }
+}
+
+namespace GUI
+{
+// FUNCTION: 0x007FEF20
+bool __fastcall HasSavedPlayerMorph(GUIPaperdoll *)
+{
+    Gff4::BlockRef player = g_clientExoApp->saveGame->GetPlayerCharCharStruct();
+    if (!player.block)
+        return false;
+    Gff4::BlockRef morph;
+    player.GetStructFieldRef(&morph, Gff4::FieldId::SavegamePlayerMorph);
+    if (!morph.block)
+        return false;
+    unsigned int count = morph.GetListCount();
+    return count ? true : false;
+}
+
+} // namespace GUI
 
 // FUNCTION: 0x007FEF70
 float GUI::GUIPaperdoll::GetMouthHeight()
@@ -1355,106 +1460,6 @@ float GUI::GUIPaperdoll::GetNeckThickness()
 {
     return SliderValueFromWeight(0x21, neckThickness, false, true);
 }
-
-// FUNCTION: 0x007FE9E0
-float GUI::GUIPaperdoll::SliderValueFromWeight(int id, float weight, bool invert, bool isSigned)
-{
-    float hi;
-    GetMorphSliderScales(id, (float *)&id, &hi);
-    float lo = *(float *)&id;
-    if (isSigned)
-    {
-        if (weight < -0.001f)
-        {
-            if (invert)
-                weight = lo - weight;
-            return (float)(weight / lo < -1.0 ? -1.0 : weight / lo);
-        }
-        if (weight > s_morphWeightThreshold)
-        {
-            if (invert)
-                weight = hi - weight;
-            return (float)(weight / hi > 1.0 ? 1.0 : weight / hi);
-        }
-        return invert ? 1.0f : 0.0f;
-    }
-    if (lo + hi < 0.0010000000474974513)
-    {
-        return invert ? 1.0f : 0.0f;
-    }
-    double q = (weight + lo) / (lo + hi);
-    float v = invert ? (float)(1.0 - (q + q)) : (float)((q + q) - 1.0);
-    float c = -1.0 > v ? -1.0f : v;
-    float r;
-    if (1.0 < c)
-        r = 1.0f;
-    else
-        r = -1.0 > v ? -1.0f : v;
-    return r;
-}
-
-// FUNCTION: 0x007FEBB0
-void GUI::GUIPaperdoll::SliderWeightFromValue(int id, float *value, bool invert, bool isSigned)
-{
-    float hi;
-    GetMorphSliderScales(id, (float *)&id, &hi);
-    float lo = *(float *)&id;
-    if (isSigned)
-    {
-        if (*value < 0.0f)
-        {
-            *value = lo * *value;
-            if (invert)
-                *value = lo - *value;
-        }
-        else
-        {
-            *value = hi * *value;
-            if (invert)
-                *value = hi - *value;
-        }
-        return;
-    }
-    if (invert)
-    {
-        *value = (float)(hi - (*value + 1.0) * 0.5 * (lo + hi));
-        return;
-    }
-    *value = (float)((*value + 1.0) * 0.5 * (lo + hi) - lo);
-}
-
-// FUNCTION: 0x007FEED0
-void GUI::GUIPaperdoll::ClearPlayerCharMorph()
-{
-    Gff4::BlockRef local_18 = g_clientExoApp->saveGame->GetPlayerCharCharStruct();
-    Gff4::BlockRef local_c;
-    if (local_18.block != 0)
-    {
-        local_18.GetStructFieldRef(&local_c, 0x4236);
-        if (local_c.block != 0)
-        {
-            local_c.ResizeList(0);
-        }
-    }
-}
-
-namespace GUI
-{
-// FUNCTION: 0x007FEF20
-bool __fastcall HasSavedPlayerMorph(GUIPaperdoll *)
-{
-    Gff4::BlockRef player = g_clientExoApp->saveGame->GetPlayerCharCharStruct();
-    if (!player.block)
-        return false;
-    Gff4::BlockRef morph;
-    player.GetStructFieldRef(&morph, Gff4::FieldId::SavegamePlayerMorph);
-    if (!morph.block)
-        return false;
-    unsigned int count = morph.GetListCount();
-    return count ? true : false;
-}
-
-} // namespace GUI
 
 // From src/GUI/0x00A27970_SoftwareResample.cpp
 // Candidate for 0x00A27970 SoftwareResample.
@@ -3259,6 +3264,8 @@ static __forceinline unsigned int ReadDwordField(Gff4::StructReader &reader, uns
     return reader.ReadDword(field, &defaultValue);
 }
 
+// FUNCTION: 0x00807AE0 ECBase::ECDynArray<GUI::HeadPreset::ModelWeight>::RemoveAt
+
 // FUNCTION: 0x00807D10
 void GUI::GUIPaperdoll::SetMorphTargetWeight(const ECBase::ECString &name, float weight, bool add)
 {
@@ -3809,7 +3816,7 @@ void GUI::GUIPaperdoll::LoadHeadPresetByName(const ECBase::ECString *key)
 }
 
 // Matches 0x00456990 (86B) for external callers (e.g. MapTrail.cpp) of the by-value overload.
-inline __declspec(noinline) Gff4::ListReader Gff4::StructReader::ReadList(void *valueRef)
+Gff4::ListReader Gff4::StructReader::ReadList(void *valueRef)
 {
     Gff4::ListReader out;
     if (valueRef != 0)
@@ -3835,9 +3842,6 @@ inline __declspec(noinline) Gff4::ListReader Gff4::StructReader::ReadList(void *
     out.elementType = -1;
     return out;
 }
-
-extern __declspec(selectany) Gff4::ListReader (Gff4::StructReader::*const g_emit_StructReader_ReadListByVal)(void *) =
-    &Gff4::StructReader::ReadList;
 
 // FUNCTION: 0x0080AC50
 void GUI::GUIPaperdoll::LoadHeadPreset(float preset, bool refresh, bool queue)
@@ -4102,5 +4106,3 @@ void ProfileLoadTag(int)
 void OnlineDebugOutput(int, const char *)
 {
 }
-
-// FUNCTION: 0x00807AE0 ECBase::ECDynArray<GUI::HeadPreset::ModelWeight>::RemoveAt

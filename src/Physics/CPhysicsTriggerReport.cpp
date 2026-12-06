@@ -7,6 +7,8 @@
 #include "VisualEffectParams.h"
 #include "CClientExoApp.h"
 
+template <> unsigned int SmartData::Attribute<unsigned int>::Get() const throw();
+
 struct PhysicsCtrlUser
 {
     virtual void vf00();

@@ -364,8 +364,8 @@ void CameraControllerBase::OnZoomChanged(float param_1)
 // FUNCTION: 0x007EE750
 __declspec(noinline) float CameraControllerBase::GetZoomRange()
 {
-    float a = fabsf(zoomLeast);
-    return a + fabsf(zoomMost);
+    float a = (float)fabs((double)zoomLeast);
+    return a + (float)fabs((double)zoomMost);
 }
 
 // FUNCTION: 0x007EE770
@@ -375,7 +375,7 @@ float CameraControllerBase::NormalizeZoom(float zoom)
     float range = GetZoomRange();
     if (range > 0.0f)
     {
-        float a = fabsf(zoomLeast);
+        float a = (float)fabs((double)zoomLeast);
         zoom = a + zoom;
         result = zoom / range;
     }

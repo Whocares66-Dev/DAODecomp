@@ -627,6 +627,14 @@ bool Store::SellItem(CCCreature *creature, CCItem *item, int count)
 }
 
 // From src/Save/0x007EC600_SaveSchema_MakeSTO1Template.cpp
+// FUNCTION: 0x007EC4F0
+Store::Store(const Store &source)
+    : CCObject(source), ItemPossessor(source), inventory(source.inventory), markUp(source.markUp),
+      markDown(source.markDown), money(source.money), maxBuyPrice(source.maxBuyPrice), willNotBuy(source.willNotBuy),
+      willOnlyBuy(source.willOnlyBuy)
+{
+}
+
 // FUNCTION: 0x007EC600
 unsigned int __cdecl SaveSchema::MakeSTO1Template(void *schema)
 {
@@ -857,14 +865,6 @@ Store *Store::Clone()
     return new Store(*this);
 }
 
-// FUNCTION: 0x007EC4F0
-Store::Store(const Store &source)
-    : CCObject(source), ItemPossessor(source), inventory(source.inventory), markUp(source.markUp),
-      markDown(source.markDown), money(source.money), maxBuyPrice(source.maxBuyPrice), willNotBuy(source.willNotBuy),
-      willOnlyBuy(source.willOnlyBuy)
-{
-}
-
 // FUNCTION: 0x007ED340
 bool Store::HandleMessage_BuyItemMessage(const ::BuyItemMessage &message)
 {
@@ -920,6 +920,12 @@ bool Store::HandleMessage_BuyItemMessage(const ::BuyItemMessage &message)
     inventory.NotifyObservers();
     return result;
 }
+
+// FUNCTION: 0x007ED530 MessageFactoryRegistry::RegisterText<BuyItemMessage>
+
+// FUNCTION: 0x007ED5F0 MessageFactoryRegistry::RegisterText<SellItemMessage>
+
+// FUNCTION: 0x007ED6B0 MessageFactoryRegistry::RegisterText<CloseStoreMessage>
 
 template <> inline BuyItemHandler::MemberFunctionMessageHandler()
 {
@@ -1021,9 +1027,3 @@ MapWithDescriptor DAT_00c3901c((LocString()));
 // FUNCTION: 0x00AD8840 `dynamic atexit destructor for 'DAT_00c38fac''
 // FUNCTION: 0x00AD8850 `dynamic atexit destructor for 'DAT_00c38fe4''
 // FUNCTION: 0x00AD8860 `dynamic atexit destructor for 'DAT_00c3901c''
-
-// FUNCTION: 0x007ED530 MessageFactoryRegistry::RegisterText<BuyItemMessage>
-
-// FUNCTION: 0x007ED5F0 MessageFactoryRegistry::RegisterText<SellItemMessage>
-
-// FUNCTION: 0x007ED6B0 MessageFactoryRegistry::RegisterText<CloseStoreMessage>
