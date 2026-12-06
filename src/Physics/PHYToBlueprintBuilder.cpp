@@ -72,8 +72,6 @@ __declspec(noinline) void __fastcall CopyJointSpringDesc(void *, void *, float *
 #include "ECBase/ECString.h"
 #pragma intrinsic(_ReadWriteBarrier)
 
-extern const float DAT_00B2740C;
-
 namespace Physics
 {
 NxVec3 ToNxVec3(const float *value);

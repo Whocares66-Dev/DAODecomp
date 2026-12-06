@@ -1993,12 +1993,6 @@ void D3DDriver::D3DGraphicsDriver::DestroyRenderTarget(Graphics::RenderTarget *t
     delete target;
 }
 
-// folded in the exe with Stub::GetDword_0x168 (0x0086B4D0)
-HWND__ *D3DDriver::D3DGraphicsDriver::GetWindowHandle()
-{
-    return hwnd;
-}
-
 // From
 // src/Rendering/0x0086B330_D3DDriver_D3DGraphicsDriver_UnregisterResetable.cpp
 // FUNCTION: 0x0086B330
@@ -2065,12 +2059,21 @@ D3DDriver::D3DGraphicsDriver::~D3DGraphicsDriver()
 }
 
 // FUNCTION: 0x0086B4B0
-void D3DDriver::D3DGraphicsDriver::SetResetFailed(bool param_1)
+inline void D3DDriver::D3DGraphicsDriver::SetResetFailed(bool param_1)
 {
     resetFailed = param_1;
 }
 
-// FUNCTION: 0x0086B4C0
+// FUNCTION: 0x0086B4C0 D3DDriver::D3DGraphicsDriver::GetResetFailed
+
+// folded in the exe with Stub::GetDword_0x168 (0x0086B4D0)
+// FUNCTION: 0x0086B4D0
+inline HWND__ *D3DDriver::D3DGraphicsDriver::GetWindowHandle()
+{
+    return hwnd;
+}
+
+// Folded with D3DDriver::D3DGraphicsDriver::GetResetFailed (0x0086B4C0).
 bool Eclipse::IGraphicsInternal::GetByte_0x16C()
 {
     return loadingScreenOn;
@@ -2081,7 +2084,7 @@ template <class T> __forceinline T *RangeEnd(ECBase::ECDynArray<T> &v)
     return v.size() != 0 ? &*(v.end() - 1) + 1 : 0;
 }
 
-// FUNCTION: 0x0086B4D0
+// Folded with D3DDriver::D3DGraphicsDriver::GetWindowHandle (0x0086B4D0).
 int GraphicsStructures::ObjectNode::GetAssignedRoomId()
 {
     return roomId;
@@ -2094,32 +2097,32 @@ int GraphicsStructures::ObjectNodeLight::Get()
 }
 
 // FUNCTION: 0x0086B4E0
-void D3DDriver::D3DGraphicsDriver::SetTextureLoadSize(int width, int height)
+inline void D3DDriver::D3DGraphicsDriver::SetTextureLoadSize(int width, int height)
 {
     textureLoadWidth = width;
     textureLoadHeight = height;
 }
 
 // FUNCTION: 0x0086B500
-void *D3DDriver::D3DGraphicsDriver::GetDevice()
+inline void *D3DDriver::D3DGraphicsDriver::GetDevice()
 {
     return device;
 }
 
 // FUNCTION: 0x0086B510
-void D3DDriver::D3DGraphicsDriver::SetMaxAnisotropy(int value)
+inline void D3DDriver::D3DGraphicsDriver::SetMaxAnisotropy(int value)
 {
     maxAnisotropy = value;
 }
 
 // FUNCTION: 0x0086B520
-int D3DDriver::D3DGraphicsDriver::GetMaxAnisotropy()
+inline int D3DDriver::D3DGraphicsDriver::GetMaxAnisotropy()
 {
     return maxAnisotropy;
 }
 
 // FUNCTION: 0x0086B530
-float D3DDriver::D3DGraphicsDriver::GetAspectCorrection()
+inline float D3DDriver::D3DGraphicsDriver::GetAspectCorrection()
 {
     return aspectCorrection;
 }

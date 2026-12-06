@@ -115,7 +115,7 @@ D3DDriver::D3DVertexDeclaration::D3DVertexDeclaration(int *param_1, IDirect3DDev
 
 // From src/Rendering/0x00879FB0_D3DDriver_D3DVertexDeclaration_OnDeviceLost.cpp
 // FUNCTION: 0x00879FB0
-void D3DDriver::D3DVertexDeclaration::OnDeviceLost(int unused)
+inline void D3DDriver::D3DVertexDeclaration::OnDeviceLost(int unused)
 {
     d3dDeclaration->Release();
     d3dDeclaration = 0;
