@@ -189,8 +189,6 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     // ecx
     virtual void RegisterMessageHandlers();    // 0x0067F9E0
     virtual CCArea *Clone();                   // covariant, see the SmartObject table above
-    static PooledVfx s_emptyPooledVfx;         // 0x00C34D50: StopVfxByKey 0x0067D110's
-                                               // out-of-range element of pooledVfx
     void DestroyAllMobileObjects();            // 0x0067FB90
     void DestroyContents();                    // 0x00684760
     void DestroyMobileObject(unsigned int id); // 0x0067FB20
