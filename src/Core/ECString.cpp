@@ -9,13 +9,10 @@
 #include <stdlib.h>
 #include <sstream>
 #include <vector>
-#pragma intrinsic(wcslen)
 
-#pragma inline_depth(8)
 // The CRT's inline wide-character comparison (wchar.h), emitted out of line by the string comparisons above.
 // FUNCTION: 0x00413800 wmemcmp
 
-#pragma inline_depth()
 __declspec(noinline) inline ECBase::ECString::~ECString()
 {
 }
