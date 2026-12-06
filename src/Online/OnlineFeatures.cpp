@@ -8,8 +8,6 @@
 float DAT_00c2398c = std::numeric_limits<float>::infinity();
 double DAT_00c23990 = std::numeric_limits<double>::infinity();
 
-#include "ECBase/ECDynArray.h"
-
 namespace ECResMan
 {
 class ErfSource;
@@ -19,7 +17,6 @@ class ErfSource;
 #include "OfferManager.h"
 #include "ContentManager.h"
 #include "LockerManager.h"
-#include "LockerUploadRequest.h"
 #include "HttpManager.h"
 #include "Online/HttpRequest.h"
 #include "GUI/GUICommunityFeatures.h"
@@ -86,22 +83,6 @@ void OnlineDebugOutput(int, const char *);
 template <> inline ListDefault::pair() : first(), second(ECBase::ECString())
 {
 }
-
-template <> __declspec(noinline) inline bool SmartData::Attribute<bool, SmartData::NoMemberLookup>::Get() const throw()
-{
-    return value;
-}
-
-template <> inline short SmartData::Attribute<short, SmartData::NoMemberLookup>::Get() const throw()
-{
-    return value;
-}
-
-template <> ECBase::ECString SmartData::Attribute<short, SmartData::NoMemberLookup>::GetText();
-
-class AbilityInstance;
-
-template <> ECBase::ECString SmartData::Attribute<AbilityInstance *, SmartData::PointerMemberLookup>::GetText();
 
 extern CClientExoApp *g_clientExoApp;
 
@@ -176,46 +157,9 @@ template <> inline ECBase::ECDynArray<OnlineFeatures::Achievement>::~ECDynArray(
 
 OnlineFeatures::Achievement ECBase::ECDynArray<OnlineFeatures::Achievement>::s_default;
 
-#include "DADM.h"
-#include "DADM/PacketBuffer.h"
-#include "StartDADMServiceTask.h"
-#include "Multithreading/ThreadManager.h"
-#include "VC8VectorAccess.h"
-#include "Offer.h"
-#include "PRCDownloadingContent.h"
-#include "ECResMan/ResMan.h"
-#include <windows.h>
-#include <shlobj.h>
-#include <string>
-#include <vector>
-#include "ECBase/ECString.h"
-#include <tinyxml.h>
 #pragma intrinsic(_ReadWriteBarrier)
 
-namespace ECResMan
-{
-void __cdecl ReloadChangedResources(bool flag);
-
-} // namespace ECResMan
-#define LOG(line, ...)                                                                                                 \
-    if (!IsLogSuppressed() && EngineServices::Get())                                                                   \
-    ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\DADM.cpp", line, 14, __VA_ARGS__)
-
-inline StartDADMServiceTask::StartDADMServiceTask(DADM *service) : Multithreading::Task(4)
-{
-    dadm = service;
-    started = 0;
-}
-
-__forceinline DWORD ClampPort(DWORD x, DWORD lo, DWORD hi)
-{
-    return (((x) > (lo) ? (x) : (lo)) < (hi) ? ((x) > (lo) ? (x) : (lo)) : (hi));
-}
-
 #include "MessageRegistryRows.h"
-#include "Messages/MessageReceiver.h"
-#include "Messages/PostedMessage.h"
-#include "PartyBackpackChangedMessage.h"
 
 extern MessageRegistry *g_messageRegistry;
 
@@ -227,8 +171,6 @@ Messages::ClassInfo ReConnectMessage::s_classInfo = {-1, 0};
 unsigned int ReConnectMessage::GetType::s_guard;
 
 int __cdecl atexit(void(__cdecl *func)(void));
-
-#include "PRCInstalledContent.h"
 
 // 0x00474710 OnlineFeatures::MapTelemetryCategory moved to src/Online/OnlineFeatures.cpp (SAMEUNIT with
 // SendOnlineTelemetry 0x0047D4D0).
@@ -252,13 +194,8 @@ void __stdcall _CxxThrowException(void *pExceptionObject, void *pThrowInfo);
 extern char DAT_00B96CD4;
 
 #include "Gff4/Block.h"
-#include "CBWCBlowFish/Block.h"
-#include "Data/StructAccessor.h"
 #include "Gff4/File.h"
-#include "Quaternion.h"
 #include "Map.h"
-#include "ECMemory/Pools.h"
-#include <wchar.h>
 
 // GFF4 primitive field type codes (low 16 bits of a type word).
 
@@ -306,9 +243,6 @@ unsigned int __cdecl ReadUint32(void *block, unsigned int offset);
 } // namespace Gff4
 template __declspec(noinline) Map<unsigned int, Gff4::Block *>::Map(Gff4::Block *); // 0x004DC000
 
-#include "Math/PointUA4f.h"
-#include "SmartData/Attribute.h"
-#include "Endian.h"
 #include "Gff4/Field.h"
 #include "Gff4/TypeWord.h"
 #include "Gff4/TemplateView.h"
@@ -355,8 +289,6 @@ static __forceinline void AddFieldInline(Gff4::Template &t, unsigned int id, uns
     t.AddField(id, Gff4::FieldType(value));
 }
 
-#include <xmmintrin.h>
-
 static __forceinline unsigned int GetFieldOffset(const Gff4::Field *field)
 {
     return field->offset;
@@ -394,26 +326,12 @@ static __forceinline void SetStructListRef(Gff4::BlockRef *result, Gff4::Block *
     result->offset = type;
 }
 
-#include "Core/ListQueue.h"
-#include "NameSlot.h"
-#include "Multithreading/Mutex.h"
-#include "RandomGenerator.h"
-#include <utility>
-#include <intrin.h>
-
 extern const int DAT_00B5940C;
-
-#include "AddInItem.h"
-#include "DateTimeLocalization.h"
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 // Defined out of line in src/Core/ECDynArrayInstantiations.cpp (0x00478140).
 template <> void *ECBase::ECDynArray<AddInItem>::At(unsigned int);
-
-#include <stddef.h>
-#include "AddInRecord.h"
-#include "XMLParser2/XMLAttributes.h"
 
 namespace Online
 {
@@ -459,8 +377,6 @@ void __cdecl FormatDate(unsigned long long time, ECBase::ECString &outString);
 
 } // namespace DateTimeLocalization
 #include "ECFileAccess/ImageTextInfo.h"
-#include "Online/DatedRecord.h"
-#include "AddInItemPriorityLess.h"
 
 template <class T> struct VectorLayout
 {
@@ -470,14 +386,7 @@ template <class T> struct VectorLayout
     T *end;
 };
 
-#include "Online/TextTable.h"
-#include <map>
-#include "Online/NameValueMap.h"
 #include <sstream>
-#include "Messages/ClassInfo.h"
-#include "Messages/Message.h"
-#include "Messages/GameMessage.h"
-#include <hash_map>
 
 extern const unsigned int DAT_00AF0458;
 
@@ -668,31 +577,8 @@ class FeslOptionTarget
     virtual void vf08(unsigned char v);
 };
 
-static __forceinline void ReportLoginError(int error, OnlineFeatures *self)
-{
-    if (g_clientExoApp != 0)
-    {
-        IGUISystem *gs = g_clientExoApp->guiSystem;
-        if (gs != 0)
-        {
-            GUI::GUILogin *login = static_cast<GUI::GUILogin *>(gs->Scene(ScriptConst::GUI_LOGIN));
-            if (login != 0)
-            {
-                login->ShowErrorResult(error, 0, 0);
-            }
-        }
-    }
-    ECBase::ECString text = self->GetFeslErrorText(error, 0, 0);
-}
-
-static __forceinline OnlineFeatures::Achievement *AchievementAtInline(
-    ECBase::ECDynArray<OnlineFeatures::Achievement> &arr, unsigned int i)
-{
-    if (!arr.RawFirst() || !(i < arr.InlineSize()))
-        return &ECBase::ECDynArray<OnlineFeatures::Achievement>::s_default;
-    OnlineFeatures::Achievement *volatile *p = &arr.RawFirstRef();
-    return &(*p)[i];
-}
+static inline OnlineFeatures::Achievement *AchievementAtInline(ECBase::ECDynArray<OnlineFeatures::Achievement> &arr,
+                                                               unsigned int i);
 
 static __forceinline OnlineFeatures::Achievement &AchievementAtBarrier(
     ECBase::ECDynArray<OnlineFeatures::Achievement> &arr, const unsigned int &i)
@@ -710,53 +596,6 @@ static __forceinline AddInRecord &UncheckedRecord(ECBase::ECDynArray<AddInRecord
     AddInRecord *volatile *p = &arr.RawFirstRef();
     return (*p)[i];
 }
-
-class ProfileFieldText
-{
-  public:
-    __forceinline ProfileFieldText(const wchar_t *value)
-    {
-        get().ECString::ECString(value);
-    }
-    __forceinline ~ProfileFieldText() throw()
-    {
-        get().~ECString();
-    }
-    __forceinline ECBase::ECString &get()
-    {
-        return *reinterpret_cast<ECBase::ECString *>(storage);
-    }
-
-  private:
-    unsigned storage[sizeof(ECBase::ECString) / sizeof(unsigned)];
-};
-
-class WriteStringField
-{
-  public:
-    ProfileFieldText text;
-    __forceinline WriteStringField(Gff4::BlockRef &block, unsigned int id) : text(L"")
-    {
-        block.SetStringById(id, &text.get());
-    }
-};
-
-class WriteEmptyFields
-{
-  public:
-    __forceinline WriteEmptyFields(Gff4::BlockRef &rec) : field(WriteFirst(rec), Gff4::FieldId::SaveprofileContentUser)
-    {
-    }
-
-  private:
-    WriteStringField field;
-    __forceinline Gff4::BlockRef &WriteFirst(Gff4::BlockRef &rec)
-    {
-        field.WriteStringField::WriteStringField(rec, Gff4::FieldId::SaveprofileContentToken);
-        field.~WriteStringField();
-        return rec;
-    }
-};
 
 } // namespace
 inline Messages::Private::MessageHandler::MessageHandler()
@@ -834,18 +673,6 @@ void ReConnectMessage::InitType()
     }
 }
 
-// folded in the exe with Core::ListQueue<?>::PopFront (0x005671E0)
-template <> inline __declspec(noinline) void *Core::ListQueue<void *>::PopFront() throw()
-{
-    if (!this->empty())
-    {
-        void *value = this->std::list<void *>::front();
-        this->erase(this->begin());
-        return value;
-    }
-    return defaultValue;
-}
-
 // The getter (0x00478290, one folded body) is out of line; defined after Update,
 // so Update calls it with the standard convention but knows it only reads.
 template <> inline __declspec(noinline) float SmartData::Attribute<float>::Get() const throw()
@@ -855,43 +682,11 @@ template <> inline __declspec(noinline) float SmartData::Attribute<float>::Get()
 
 template <> ECBase::ECDynArray<OnlineRec84>::ECDynArray(unsigned int count);
 
-template <> inline std::basic_string<wchar_t>::~basic_string()
-{
-    _Tidy(true);
-}
-
-namespace SmartData
-{
-template <class T> inline __declspec(noinline) void ValueToString(T *value, ECBase::ECString *outString)
-{
-    std::wstringstream stream;
-    stream << *value;
-    outString->Assign(stream.str().c_str());
-}
-
-} // namespace SmartData
-template <>
-inline __declspec(noinline) ECBase::ECString SmartData::Attribute<short, SmartData::NoMemberLookup>::GetText()
-{
-    ECBase::ECString result;
-    short value = Get();
-    SmartData::ValueToString<short>(&value, &result);
-    return result;
-}
-
 template <> ECBase::ECString SmartData::Attribute<bool, SmartData::NoMemberLookup>::GetText();
 
 // Out of line in the exe for these elements (0x005B74E0, 0x00478240,
 // 0x004782A0).
 template <> void *ECBase::ECDynArray<int>::At(unsigned int n);
-
-// FUNCTION: 0x00474500
-// Inline linkage keeps VC8 from propagating the callee's register usage into
-// RegisterClass 0x0048D4B0.
-inline __declspec(noinline) Messages::ClassInfo *OnlineFeatures::StaticClassInfo()
-{
-    DAO_CLASS_INFO_BODY(SmartData::SmartObject::StaticClassInfo())
-}
 
 namespace ATL
 {
@@ -1124,7 +919,7 @@ OnlineFeatures::Achievement::Achievement(const OnlineFeatures::Achievement &src)
 // FUNCTION: 0x00474C10
 ECBase::ECDynArray<unsigned int> *OnlineFeatures::GetAchievementList()
 {
-    return &vec6F00;
+    return reinterpret_cast<ECBase::ECDynArray<unsigned int> *>(&vec6F00);
 }
 
 // FUNCTION: 0x00474C20
@@ -1457,10 +1252,7 @@ struct FeslErrorEntry
 {
     const char *name;
     int reason;
-    const char *GetName() const
-    {
-        return name;
-    }
+    inline const char *GetName() const;
     int GetReason() const
     {
         return reason;
@@ -1468,6 +1260,350 @@ struct FeslErrorEntry
 };
 
 } // namespace
+// FUNCTION: 0x00478190 SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+
+// FUNCTION: 0x004781D0 SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
+
+// FUNCTION: 0x00478230 SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetNumber
+
+// FUNCTION: 0x00478240 ECBase::ECDynArray<OnlineFeatures::Achievement>::At
+
+// FUNCTION: 0x004782A0 ECBase::ECDynArray<?>::At
+
+// From src/Resources/BlockRef.cpp
+// FUNCTION: 0x004782F0
+void Gff4::BlockRef::SetListUInt8(unsigned int index, unsigned char *value)
+{
+    Gff4::Block *child = 0;
+    if (block->FindChild(blockOffset, &child))
+    {
+        unsigned int size = block->file->GetTypeSizeFwd(TypeWord(offset));
+        child->WriteByte(size * index + 4, value);
+    }
+}
+
+// From src/Resources/0x00478340_Gff4_BlockRef_SetUInt8.cpp
+// FUNCTION: 0x00478340
+void Gff4::BlockRef::SetUInt8(unsigned int fieldId, void *value)
+{
+    Gff4::TemplateView view;
+    block->file->GetTemplateViewRef(&view, offset);
+    Gff4::Field *field = (Gff4::Field *)view.FindFieldById(fieldId);
+    if (field != 0)
+    {
+        unsigned int t = field->typeWord;
+        bool neg = ((t >> 31) & 1) != 0;
+        if (neg)
+            return;
+        bool f29 = ((t >> 29) & 1) != 0;
+        if (f29)
+            return;
+        bool f30 = ((t >> 30) & 1) != 0;
+        if (f30)
+            return;
+        if ((t & 0xffff) != 0)
+            return;
+        block->WriteByte(GetFieldOffset(field) + blockOffset, (unsigned char *)value);
+    }
+}
+
+// From src/Resources/0x004783B0_Gff4_BlockRef_SetInt32.cpp
+// FUNCTION: 0x004783B0
+inline __declspec(noinline) void Gff4::BlockRef::SetInt32(unsigned int fieldId, void *value)
+{
+    Gff4::TemplateView view;
+    block->file->GetTemplateViewRef(&view, offset);
+    Gff4::Field *field = static_cast<Gff4::Field *>(view.FindFieldById(fieldId));
+    if (field != 0)
+    {
+        unsigned int w = field->typeWord;
+        bool neg = ((w >> 0x1f) & 1) != 0;
+        bool b29 = ((w >> 0x1d) & 1) != 0;
+        bool b30 = ((w >> 0x1e) & 1) != 0;
+        if (!neg && !b29 && !b30 && (w & 0xffff) == 5)
+        {
+            block->WriteUint32(GetFieldOffset(field) + blockOffset, (unsigned int *)value);
+        }
+    }
+}
+
+// From src/Resources/0x00478420_Gff4_BlockRef_SetUInt32.cpp
+// FUNCTION: 0x00478420
+inline __declspec(noinline) void Gff4::BlockRef::SetUInt32(unsigned int fieldId, void *value)
+{
+    Gff4::TemplateView view;
+    block->file->GetTemplateViewRef(&view, offset);
+    Gff4::Field *field = static_cast<Gff4::Field *>(view.FindFieldById(fieldId));
+    if (field != 0)
+    {
+        unsigned int flags = field->typeWord;
+        unsigned char a = (unsigned char)(flags >> 31) & 1;
+        if (a)
+            return;
+        unsigned char b = (unsigned char)(flags >> 29) & 1;
+        if (b)
+            return;
+        unsigned char c = (unsigned char)(flags >> 30) & 1;
+        if (c)
+            return;
+        if ((flags & 0xffff) == 4)
+        {
+            block->WriteUint32(GetFieldOffset(field) + blockOffset, (unsigned int *)value);
+        }
+    }
+}
+
+// FUNCTION: 0x004785A0 Messages::Private::MemberFunctionMessageHandler<OnlineFeatures,ReConnectMessage>::Handle
+
+namespace Gff4
+{
+// FUNCTION: 0x004785E0
+unsigned int ReadUint32(void *block, unsigned int offset)
+{
+    return *(unsigned int *)(offset + (int)((Block *)block)->data);
+}
+} // namespace Gff4
+
+// FUNCTION: 0x004785F0 std::_Copy_opt<OnlineRec84*,OnlineRec84*>
+
+// FUNCTION: 0x00478650 std::_Copy_opt<OnlineFeatures::Achievement*,OnlineFeatures::Achievement*>
+
+// FUNCTION: 0x004787D0 std::_Uninit_copy<OnlineRec84*,OnlineRec84*>
+
+// FUNCTION: 0x00478A40
+void Gff4::Block::SetString(unsigned int field, std::wstring *text)
+{
+    const wchar_t *data = text->c_str();
+    Gff4::File *file = this->file;
+    unsigned int count = wcslen(data) + 1;
+    Block *block = file->NewBlockFwd(Gff4::TypeWord(kFieldTypeString), count, (void *)data);
+    this->SetChild(field, block);
+}
+
+// FUNCTION: 0x00478AA0
+void OnlineFeatures::Disconnect()
+{
+    if (isConnected != 0)
+    {
+        FeslConnectTarget *target = (FeslConnectTarget *)FUN_0041E260();
+        if (target != 0)
+        {
+            target->Log(5, "Disconnect");
+        }
+        SetCurrentAccountName(g_emptyString);
+    }
+}
+
+// FUNCTION: 0x00478AE0
+void OnlineFeatures::OnTermsOfServiceDownloaded(void *response, int a)
+{
+    char local_24[32];
+    if (response != 0)
+    {
+        if (((Fesl::TxnPacket *)response)->GetStatus() == FeslSuccess)
+        {
+            Fesl::TxnPacket *volatile local_28;
+            unsigned char cVar2 = static_cast<unsigned char>(static_cast<Fesl::TxnPacket *>(response)->GetString(
+                "version", local_24, (local_28 = static_cast<Fesl::TxnPacket *>(response), 0x20)));
+            if (cVar2 == 0)
+            {
+                local_24[0] = 0;
+            }
+            char *pcVar4 = local_28->data;
+            char *pcVar1 = pcVar4 + 1;
+            char c;
+            do
+            {
+                c = *pcVar4;
+                pcVar4 = pcVar4 + 1;
+            } while (c != 0);
+            int len = (int)pcVar4 - (int)pcVar1;
+            char *text = (char *)::operator new(len + 1);
+            local_28->GetString("tos", text, len);
+            text[len] = 0;
+            GUI::GUILogin *login =
+                static_cast<GUI::GUILogin *>(g_clientExoApp->guiSystem->Scene(ScriptConst::GUI_LOGIN));
+            if (login != 0)
+            {
+                login->SetTOSText(text);
+                SaveTermsOfService(text);
+            }
+            if (text != 0)
+            {
+                ::operator delete(text);
+            }
+        }
+    }
+}
+
+// FUNCTION: 0x00478C70
+void OnlineFeatures::LoadSavedLogin()
+{
+    if (g_ClientOptions != 0)
+    {
+        ECBase::ECString name(*g_ClientOptions->attr208.GetValueAddress());
+        SetCurrentAccountName(name);
+    }
+}
+
+// FUNCTION: 0x00478D00
+void OnlineFeatures::OnTermsOfServiceError(int code)
+{
+    ECBase::ECString errorText = GetFeslErrorText(code, 0, 0);
+    ECBase::ECString copy(*LocString(0x5b691).GetText());
+    if (g_clientExoApp != 0)
+    {
+        IGUISystem *gui = g_clientExoApp->guiSystem;
+        if (gui != 0)
+        {
+            GUI::GUILogin *login = static_cast<GUI::GUILogin *>(gui->Scene(ScriptConst::GUI_LOGIN));
+            if (login != 0)
+            {
+                login->ShowErrorResult(code, 0, 0);
+            }
+        }
+    }
+}
+
+static __forceinline void ReportLoginError(int error, OnlineFeatures *self)
+{
+    if (g_clientExoApp != 0)
+    {
+        IGUISystem *gs = g_clientExoApp->guiSystem;
+        if (gs != 0)
+        {
+            GUI::GUILogin *login = static_cast<GUI::GUILogin *>(gs->Scene(ScriptConst::GUI_LOGIN));
+            if (login != 0)
+            {
+                login->ShowErrorResult(error, 0, 0);
+            }
+        }
+    }
+    ECBase::ECString text = self->GetFeslErrorText(error, 0, 0);
+}
+
+// FUNCTION: 0x00478DF0
+void OnlineFeatures::OnLoginError(int code)
+{
+    ReportLoginError(code, this);
+}
+
+// FUNCTION: 0x00478E60
+void OnlineFeatures::OnAwardGranted(void *award, int errorCode)
+{
+    char buf[256];
+    if (errorCode == FeslSuccess)
+    {
+        const char *name = static_cast<FeslAwardObject *>(award)->GetName();
+        sprintf(buf, "Award %s Granted.", name);
+        ECBase::ECString msg(buf);
+    }
+    else
+    {
+        const char *name = static_cast<FeslAwardObject *>(award)->GetName();
+        sprintf(buf, "Error %d trying to grant award %s", errorCode, name);
+        ECBase::ECString msg(buf);
+        GetFeslErrorText(errorCode, 0, 0);
+    }
+}
+
+// FUNCTION: 0x00478F70
+void OnlineFeatures::OnAwardRemoved(void *award, int errorCode)
+{
+    char buf[256];
+    if (errorCode == FeslSuccess)
+    {
+        const char *name = static_cast<FeslAwardObject *>(award)->GetName();
+        sprintf(buf, "Award %s Removed.", name);
+    }
+    else
+    {
+        const char *name = static_cast<FeslAwardObject *>(award)->GetName();
+        sprintf(buf, "Error %d trying to remove award %s", errorCode, name);
+        ECBase::ECString text = GetFeslErrorText(errorCode, 0, 0);
+    }
+}
+
+// FUNCTION: 0x00479010
+void OnlineFeatures::LogError(int code, int arg1, int arg2)
+{
+    ECBase::ECString text = GetFeslErrorText(code, arg1, (void *)arg2);
+    if (!IsLogSuppressed())
+    {
+        if (EngineServices::Get() != 0)
+        {
+            ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\OnlineFeatures.cpp", 0xeb1, 0x2e,
+                       L"Plasma: %s", text.c_str());
+        }
+    }
+}
+
+// FUNCTION: 0x004790D0
+void OnlineFeatures::HandleContentInstallerComplete(void *uid, int error)
+{
+    if (error != 0)
+    {
+        ECBase::ECString msg;
+        ECBase::ECString *u = static_cast<ECBase::ECString *>(uid);
+        ECBase::ECString::Format(&msg,
+                                 L"OnlineFeatures::HandleContentInstallerComplete()"
+                                 L" Error! UID:[%ls] Error:[%d]",
+                                 u->c_str(), error);
+        bool bVar1 = IsLogSuppressed();
+        if (!bVar1)
+        {
+            void *eng = EngineServices::Get();
+            if (eng != 0)
+            {
+                ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\OnlineFeatures.cpp", 0x1c5f, 0x2e,
+                           msg.c_str());
+            }
+        }
+    }
+}
+
+// FUNCTION: 0x004791B0
+const char *OnlineFeatures::GetLocaleLanguageCode()
+{
+    ECBase::ECString s(*g_ClientOptions->attr118.GetValueAddress());
+    s = s.ToUpperAscii();
+    if (s == "EN-US")
+        return g_localeCodes[0];
+    if (s == "FR-FR")
+        return g_localeCodes[8];
+    if (s == "DE-DE")
+        return g_localeCodes[9];
+    if (s == "PL-PL")
+        return g_localeCodes[16];
+    if (s == "RU-RU")
+        return g_localeCodes[19];
+    if (s == "IT-IT")
+        return g_localeCodes[12];
+    if (s == "ES-ES")
+        return g_localeCodes[20];
+    if (s == "HU-HU")
+        return g_localeCodes[11];
+    if (s == "CS-CZ")
+        return g_localeCodes[4];
+    return g_localeCodes[0];
+}
+
+// FUNCTION: 0x00479530
+void OnlineFeatures::ClearSavedLogin()
+{
+    if (connectAttempts == 0 && connectPending == 0)
+    {
+        {
+            ECBase::ECString name(L"");
+            g_ClientOptions->attr208.Set(name);
+        }
+        {
+            ECBase::ECString empty(g_emptyString);
+            SetCurrentAccountName(empty);
+        }
+    }
+}
+
 // FUNCTION: 0x00475A60
 void OnlineFeatures::SaveTermsOfService(void *text)
 {
@@ -1884,6 +2020,11 @@ ECBase::ECString OnlineFeatures::GetFeslErrorText(int code, int count, void *ent
     return result;
 }
 
+inline const char *FeslErrorEntry::GetName() const
+{
+    return name;
+}
+
 // FUNCTION: 0x00477E60
 void OnlineFeatures::OnClientError(int code, int a, int b)
 {
@@ -1910,333 +2051,6 @@ void OnlineFeatures::SetCurrentAccountName(const ECBase::ECString &name)
     if (name.size() != 0)
     {
         accountName2 = name;
-    }
-}
-
-// FUNCTION: 0x00478190 SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
-
-// FUNCTION: 0x004781D0 SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
-
-// FUNCTION: 0x00478230 SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetNumber
-
-// FUNCTION: 0x00478240 ECBase::ECDynArray<OnlineFeatures::Achievement>::At
-
-// FUNCTION: 0x004782A0 ECBase::ECDynArray<?>::At
-
-// From src/Resources/BlockRef.cpp
-// FUNCTION: 0x004782F0
-void Gff4::BlockRef::SetListUInt8(unsigned int index, unsigned char *value)
-{
-    Gff4::Block *child = 0;
-    if (block->FindChild(blockOffset, &child))
-    {
-        unsigned int size = block->file->GetTypeSizeFwd(TypeWord(offset));
-        child->WriteByte(size * index + 4, value);
-    }
-}
-
-// From src/Resources/0x00478340_Gff4_BlockRef_SetUInt8.cpp
-// FUNCTION: 0x00478340
-void Gff4::BlockRef::SetUInt8(unsigned int fieldId, void *value)
-{
-    Gff4::TemplateView view;
-    block->file->GetTemplateViewRef(&view, offset);
-    Gff4::Field *field = (Gff4::Field *)view.FindFieldById(fieldId);
-    if (field != 0)
-    {
-        unsigned int t = field->typeWord;
-        bool neg = ((t >> 31) & 1) != 0;
-        if (neg)
-            return;
-        bool f29 = ((t >> 29) & 1) != 0;
-        if (f29)
-            return;
-        bool f30 = ((t >> 30) & 1) != 0;
-        if (f30)
-            return;
-        if ((t & 0xffff) != 0)
-            return;
-        block->WriteByte(GetFieldOffset(field) + blockOffset, (unsigned char *)value);
-    }
-}
-
-// From src/Resources/0x004783B0_Gff4_BlockRef_SetInt32.cpp
-// FUNCTION: 0x004783B0
-inline __declspec(noinline) void Gff4::BlockRef::SetInt32(unsigned int fieldId, void *value)
-{
-    Gff4::TemplateView view;
-    block->file->GetTemplateViewRef(&view, offset);
-    Gff4::Field *field = static_cast<Gff4::Field *>(view.FindFieldById(fieldId));
-    if (field != 0)
-    {
-        unsigned int w = field->typeWord;
-        bool neg = ((w >> 0x1f) & 1) != 0;
-        bool b29 = ((w >> 0x1d) & 1) != 0;
-        bool b30 = ((w >> 0x1e) & 1) != 0;
-        if (!neg && !b29 && !b30 && (w & 0xffff) == 5)
-        {
-            block->WriteUint32(GetFieldOffset(field) + blockOffset, (unsigned int *)value);
-        }
-    }
-}
-
-// From src/Resources/0x00478420_Gff4_BlockRef_SetUInt32.cpp
-// FUNCTION: 0x00478420
-inline __declspec(noinline) void Gff4::BlockRef::SetUInt32(unsigned int fieldId, void *value)
-{
-    Gff4::TemplateView view;
-    block->file->GetTemplateViewRef(&view, offset);
-    Gff4::Field *field = static_cast<Gff4::Field *>(view.FindFieldById(fieldId));
-    if (field != 0)
-    {
-        unsigned int flags = field->typeWord;
-        unsigned char a = (unsigned char)(flags >> 31) & 1;
-        if (a)
-            return;
-        unsigned char b = (unsigned char)(flags >> 29) & 1;
-        if (b)
-            return;
-        unsigned char c = (unsigned char)(flags >> 30) & 1;
-        if (c)
-            return;
-        if ((flags & 0xffff) == 4)
-        {
-            block->WriteUint32(GetFieldOffset(field) + blockOffset, (unsigned int *)value);
-        }
-    }
-}
-
-// FUNCTION: 0x004785A0 Messages::Private::MemberFunctionMessageHandler<OnlineFeatures,ReConnectMessage>::Handle
-
-namespace Gff4
-{
-// FUNCTION: 0x004785E0
-unsigned int ReadUint32(void *block, unsigned int offset)
-{
-    return *(unsigned int *)(offset + (int)((Block *)block)->data);
-}
-} // namespace Gff4
-
-// FUNCTION: 0x004785F0 std::_Copy_opt<OnlineRec84*,OnlineRec84*>
-
-// FUNCTION: 0x00478650 std::_Copy_opt<OnlineFeatures::Achievement*,OnlineFeatures::Achievement*>
-
-// FUNCTION: 0x004787D0 std::_Uninit_copy<OnlineRec84*,OnlineRec84*>
-
-// FUNCTION: 0x00478A40
-void Gff4::Block::SetString(unsigned int field, std::wstring *text)
-{
-    const wchar_t *data = text->c_str();
-    Gff4::File *file = this->file;
-    unsigned int count = wcslen(data) + 1;
-    Block *block = file->NewBlockFwd(Gff4::TypeWord(kFieldTypeString), count, (void *)data);
-    this->SetChild(field, block);
-}
-
-// FUNCTION: 0x00478AA0
-void OnlineFeatures::Disconnect()
-{
-    if (isConnected != 0)
-    {
-        FeslConnectTarget *target = (FeslConnectTarget *)FUN_0041E260();
-        if (target != 0)
-        {
-            target->Log(5, "Disconnect");
-        }
-        SetCurrentAccountName(g_emptyString);
-    }
-}
-
-// FUNCTION: 0x00478AE0
-void OnlineFeatures::OnTermsOfServiceDownloaded(void *response, int a)
-{
-    char local_24[32];
-    if (response != 0)
-    {
-        if (((Fesl::TxnPacket *)response)->GetStatus() == FeslSuccess)
-        {
-            Fesl::TxnPacket *volatile local_28;
-            unsigned char cVar2 = static_cast<unsigned char>(static_cast<Fesl::TxnPacket *>(response)->GetString(
-                "version", local_24, (local_28 = static_cast<Fesl::TxnPacket *>(response), 0x20)));
-            if (cVar2 == 0)
-            {
-                local_24[0] = 0;
-            }
-            char *pcVar4 = local_28->data;
-            char *pcVar1 = pcVar4 + 1;
-            char c;
-            do
-            {
-                c = *pcVar4;
-                pcVar4 = pcVar4 + 1;
-            } while (c != 0);
-            int len = (int)pcVar4 - (int)pcVar1;
-            char *text = (char *)::operator new(len + 1);
-            local_28->GetString("tos", text, len);
-            text[len] = 0;
-            GUI::GUILogin *login =
-                static_cast<GUI::GUILogin *>(g_clientExoApp->guiSystem->Scene(ScriptConst::GUI_LOGIN));
-            if (login != 0)
-            {
-                login->SetTOSText(text);
-                SaveTermsOfService(text);
-            }
-            if (text != 0)
-            {
-                ::operator delete(text);
-            }
-        }
-    }
-}
-
-// FUNCTION: 0x00478C70
-void OnlineFeatures::LoadSavedLogin()
-{
-    if (g_ClientOptions != 0)
-    {
-        ECBase::ECString name(*g_ClientOptions->attr208.GetValueAddress());
-        SetCurrentAccountName(name);
-    }
-}
-
-// FUNCTION: 0x00478D00
-void OnlineFeatures::OnTermsOfServiceError(int code)
-{
-    ECBase::ECString errorText = GetFeslErrorText(code, 0, 0);
-    ECBase::ECString copy(*LocString(0x5b691).GetText());
-    if (g_clientExoApp != 0)
-    {
-        IGUISystem *gui = g_clientExoApp->guiSystem;
-        if (gui != 0)
-        {
-            GUI::GUILogin *login = static_cast<GUI::GUILogin *>(gui->Scene(ScriptConst::GUI_LOGIN));
-            if (login != 0)
-            {
-                login->ShowErrorResult(code, 0, 0);
-            }
-        }
-    }
-}
-
-// FUNCTION: 0x00478DF0
-void OnlineFeatures::OnLoginError(int code)
-{
-    ReportLoginError(code, this);
-}
-
-// FUNCTION: 0x00478E60
-void OnlineFeatures::OnAwardGranted(void *award, int errorCode)
-{
-    char buf[256];
-    if (errorCode == FeslSuccess)
-    {
-        const char *name = static_cast<FeslAwardObject *>(award)->GetName();
-        sprintf(buf, "Award %s Granted.", name);
-        ECBase::ECString msg(buf);
-    }
-    else
-    {
-        const char *name = static_cast<FeslAwardObject *>(award)->GetName();
-        sprintf(buf, "Error %d trying to grant award %s", errorCode, name);
-        ECBase::ECString msg(buf);
-        GetFeslErrorText(errorCode, 0, 0);
-    }
-}
-
-// FUNCTION: 0x00478F70
-void OnlineFeatures::OnAwardRemoved(void *award, int errorCode)
-{
-    char buf[256];
-    if (errorCode == FeslSuccess)
-    {
-        const char *name = static_cast<FeslAwardObject *>(award)->GetName();
-        sprintf(buf, "Award %s Removed.", name);
-    }
-    else
-    {
-        const char *name = static_cast<FeslAwardObject *>(award)->GetName();
-        sprintf(buf, "Error %d trying to remove award %s", errorCode, name);
-        ECBase::ECString text = GetFeslErrorText(errorCode, 0, 0);
-    }
-}
-
-// FUNCTION: 0x00479010
-void OnlineFeatures::LogError(int code, int arg1, int arg2)
-{
-    ECBase::ECString text = GetFeslErrorText(code, arg1, (void *)arg2);
-    if (!IsLogSuppressed())
-    {
-        if (EngineServices::Get() != 0)
-        {
-            ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\OnlineFeatures.cpp", 0xeb1, 0x2e,
-                       L"Plasma: %s", text.c_str());
-        }
-    }
-}
-
-// FUNCTION: 0x004790D0
-void OnlineFeatures::HandleContentInstallerComplete(void *uid, int error)
-{
-    if (error != 0)
-    {
-        ECBase::ECString msg;
-        ECBase::ECString *u = static_cast<ECBase::ECString *>(uid);
-        ECBase::ECString::Format(&msg,
-                                 L"OnlineFeatures::HandleContentInstallerComplete()"
-                                 L" Error! UID:[%ls] Error:[%d]",
-                                 u->c_str(), error);
-        bool bVar1 = IsLogSuppressed();
-        if (!bVar1)
-        {
-            void *eng = EngineServices::Get();
-            if (eng != 0)
-            {
-                ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\OnlineFeatures.cpp", 0x1c5f, 0x2e,
-                           msg.c_str());
-            }
-        }
-    }
-}
-
-// FUNCTION: 0x004791B0
-const char *OnlineFeatures::GetLocaleLanguageCode()
-{
-    ECBase::ECString s(*g_ClientOptions->attr118.GetValueAddress());
-    s = s.ToUpperAscii();
-    if (s == "EN-US")
-        return g_localeCodes[0];
-    if (s == "FR-FR")
-        return g_localeCodes[8];
-    if (s == "DE-DE")
-        return g_localeCodes[9];
-    if (s == "PL-PL")
-        return g_localeCodes[16];
-    if (s == "RU-RU")
-        return g_localeCodes[19];
-    if (s == "IT-IT")
-        return g_localeCodes[12];
-    if (s == "ES-ES")
-        return g_localeCodes[20];
-    if (s == "HU-HU")
-        return g_localeCodes[11];
-    if (s == "CS-CZ")
-        return g_localeCodes[4];
-    return g_localeCodes[0];
-}
-
-// FUNCTION: 0x00479530
-void OnlineFeatures::ClearSavedLogin()
-{
-    if (connectAttempts == 0 && connectPending == 0)
-    {
-        {
-            ECBase::ECString name(L"");
-            g_ClientOptions->attr208.Set(name);
-        }
-        {
-            ECBase::ECString empty(g_emptyString);
-            SetCurrentAccountName(empty);
-        }
     }
 }
 
@@ -2373,6 +2187,14 @@ void OnlineFeatures::RegisterHandler_ReConnectMessage()
     ((MessageRegistry *)this)->Register(StaticClassInfo(), &ReConnectMessage::s_classInfo, handler);
 }
 
+// FUNCTION: 0x00474500
+// Inline linkage keeps VC8 from propagating the callee's register usage into
+// RegisterClass 0x0048D4B0.
+inline __declspec(noinline) Messages::ClassInfo *OnlineFeatures::StaticClassInfo()
+{
+    DAO_CLASS_INFO_BODY(SmartData::SmartObject::StaticClassInfo())
+}
+
 // FUNCTION: 0x00479B90 stdext::unchecked_copy<OnlineRec84*,OnlineRec84*>
 
 // FUNCTION: 0x00479BC0 stdext::unchecked_copy<OnlineFeatures::Achievement*,OnlineFeatures::Achievement*>
@@ -2427,6 +2249,18 @@ void OnlineFeatures::ResetAchievements()
         e->strD4.Assign(L"");
     }
 }
+
+namespace
+{
+static inline OnlineFeatures::Achievement *AchievementAtInline(ECBase::ECDynArray<OnlineFeatures::Achievement> &arr,
+                                                               unsigned int i)
+{
+    if (!arr.RawFirst() || !(i < arr.InlineSize()))
+        return &ECBase::ECDynArray<OnlineFeatures::Achievement>::s_default;
+    OnlineFeatures::Achievement *volatile *p = &arr.RawFirstRef();
+    return &(*p)[i];
+}
+} // namespace
 
 // FUNCTION: 0x0047A480
 void OnlineFeatures::SetSaveLoginOptionAndSave()
@@ -2886,6 +2720,59 @@ ECBase::ECString Gff4::Block::ReadStringChecked(unsigned int offset, TypeWord ty
     }
     return ECBase::ECString();
 }
+
+namespace
+{
+class ProfileFieldText
+{
+  public:
+    __forceinline ProfileFieldText(const wchar_t *value)
+    {
+        get().ECString::ECString(value);
+    }
+    __forceinline ~ProfileFieldText() throw()
+    {
+        get().~ECString();
+    }
+    __forceinline ECBase::ECString &get()
+    {
+        return *reinterpret_cast<ECBase::ECString *>(storage);
+    }
+
+  private:
+    unsigned storage[sizeof(ECBase::ECString) / sizeof(unsigned)];
+};
+
+class WriteStringField
+{
+  public:
+    ProfileFieldText text;
+    __forceinline WriteStringField(Gff4::BlockRef &block, unsigned int id) : text(L"")
+    {
+        block.SetStringById(id, &text.get());
+    }
+    __forceinline ~WriteStringField() throw()
+    {
+    }
+};
+
+class WriteEmptyFields
+{
+  private:
+    WriteStringField field;
+    __forceinline Gff4::BlockRef &WriteFirst(Gff4::BlockRef &rec)
+    {
+        field.WriteStringField::WriteStringField(rec, Gff4::FieldId::SaveprofileContentToken);
+        field.~WriteStringField();
+        return rec;
+    }
+
+  public:
+    __forceinline WriteEmptyFields(Gff4::BlockRef &rec) : field(WriteFirst(rec), Gff4::FieldId::SaveprofileContentUser)
+    {
+    }
+};
+} // namespace
 
 // FUNCTION: 0x0047BF60
 void OnlineFeatures::SaveProfileAddinList(Gff4::BlockRef *root)
@@ -5063,8 +4950,257 @@ __declspec(noinline) void OnlineFeatures::InitializeOfflineAchievements()
     offlineAchievementsInitialized = 1;
 }
 
+// FUNCTION: 0x00488930
+Online::TextTable::TextTable(ECBase::ECString s)
+{
+    text = s;
+}
+
+// FUNCTION: 0x00489200
+Online::NameValueMap::NameValueMap(ECBase::ECString name) : ECHashMap(WithDefaultValue, name)
+{
+}
+
+// FUNCTION: 0x00489290 MessageFactoryRegistry::RegisterText<ReConnectMessage>
+
+// FUNCTION: 0x004893B0
+void __cdecl ParseBoolFromWString(void *text, bool *out)
+{
+    std::wstringstream stream(std::ios_base::in | std::ios_base::out);
+    static_cast<ECBase::ECString *>(text)->WriteTo(stream);
+    stream >> *out;
+}
+
+// From src/Data/0x00489CB0_SmartData_Attribute_GetText.cpp
+// FUNCTION: 0x00489460
+void __cdecl FormatBoolToWString(bool *value, void *out)
+{
+    std::wstringstream stream;
+    stream << *value;
+    static_cast<ECBase::ECString *>(out)->Assign(stream.str().c_str());
+}
+
+// FUNCTION: 0x004895E0 stdext::unchecked_copy<Online::DatedRecord*,Online::DatedRecord*>
+
+// From src/Online/0x004B1CB0_Online_HttpRequest_BuildHeaders.cpp
+// FUNCTION: 0x00489640
+Online::HttpRequest::HttpRequest(unsigned type, bool withDefaults)
+    : enabled(1), type(type), parameters(ECBase::ECString()), headers(ECBase::ECString())
+{
+    if (withDefaults)
+        AddDefaultParameters();
+}
+
+// FUNCTION: 0x004896D0
+void OnlineFeatures::Update()
+{
+    FUN_0042EBD0();
+    if (contentManager)
+        contentManager->ClearDirtyFlags();
+    if (storeAvailable && lockerManager)
+        lockerManager->Update();
+    if (offerMgr)
+        offerMgr->Update();
+    if (contentManager)
+        contentManager->ShowPendingPopup();
+    DADM *d = &dadm;
+    if (d->state != 0 && d->state != 1)
+        d->Update();
+    if (httpManager)
+    {
+        httpManager->Update();
+        if ((int)httpManager->records.size() > 0)
+            ProcessHttpResponses();
+    }
+    if (vec11C.size() && CanShowOnlineScreen(static_cast<const ECBase::ECDynArray<int> &>(vec11C)[0]) && g_clientExoApp)
+    {
+        GUI::DragonAgeGUISystem *gui = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
+        if (gui)
+        {
+            gui->ShowAndPushScene(*(int *)vec11C.At(0));
+            vec11C.RemoveAt(0);
+        }
+    }
+    if (vec6B80.size() && CanShowOnlineScreen(0x37) && g_clientExoApp && g_clientExoApp->guiSystem &&
+        *(int *)vec6B80.At(0) >= 0 && *(int *)vec6B80.At(0) < (int)vec6EF0.GetCount())
+    {
+        ECBase::ECString title(*LocString(0x5b89b).GetText());
+        ECBase::ECString name(((Achievement *)vec6EF0.At(*(int *)vec6B80.At(0)))->str48);
+        ECBase::ECString desc(((Achievement *)vec6EF0.At(*(int *)vec6B80.At(0)))->strF0);
+        if (g_clientExoApp->guiSystem->ShowAchievementUnlocked(&title, &name, &desc, g_ClientOptions->attr190.Get()))
+            vec6B80.RemoveAt(0);
+    }
+    if (!isConnected && connectPending == 1)
+        BeginConnect();
+    if (g_clientExoApp)
+    {
+        GameModeController *mode = g_clientExoApp->gameModeController;
+        if (mode && addInChangesPending && mode->currentMode == 8 && EclipseGame::Get())
+        {
+            AddInsManager *mgr = EclipseGame::Get()->GetAddInManager();
+            for (unsigned int i = 0; i < mgr->GetCount(); ++i)
+                if (((AddInRecord *)mgr->At(i))->b15e)
+                    ((AddInRecord *)mgr->At(i))->b16c = true;
+            vec6C90.Clear(false);
+            ModuleResourceManager *resources = g_clientExoApp->moduleResourceManager;
+            if (resources)
+                resources->UnloadModuleResources();
+            EclipseGame::Get()->GetAddInManager()->ApplyChanges();
+            addInChangesPending = false;
+            if (prcRebootFlag)
+            {
+                SetPrcRebootFlag(0);
+                g_clientExoApp->SendResumeGame();
+            }
+        }
+    }
+}
+
 namespace Gff4
 {
+int __fastcall DefineSaveprofileAddinTokenStruct(void *context, SaveprofileFileArg arg);
+int __fastcall DefineSaveprofileAchievementStruct(void *context, SaveprofileFileArg arg);
+int __fastcall DefineSaveprofileProfileStructFields(void *context, SaveprofileTemplateArg builder,
+                                                    SaveprofileFileArg file);
+} // namespace Gff4
+
+// FUNCTION: 0x00489AE0
+int __fastcall Gff4::DefineSaveprofileProfileStruct(void *context, SaveprofileFileArg arg)
+{
+    unsigned int token = DefineSaveprofileAddinTokenStruct(context, arg);
+    unsigned int achievement = DefineSaveprofileAchievementStruct(context, arg);
+    Template t(0x464f5250);
+    SaveprofileTemplateArg builderArg = {&t};
+    DefineSaveprofileProfileStructFields(context, builderArg, arg);
+    AddFieldInline(t, Gff4::FieldId::SaveprofileAchievementList, achievement | 0xc0000000);
+    AddFieldInline(t, Gff4::FieldId::SaveprofileAddinTokenList, token | 0xc0000000);
+    return arg.file->AddTemplate(&t);
+}
+
+// FUNCTION: 0x00488CF0
+void OnlineFeatures::ProcessHttpResponses()
+{
+    HttpManager *manager = httpManager;
+    if (manager != 0)
+    {
+        ECBase::ECDynArray<OnlineRec24> *responses = &manager->records;
+        if (responses == 0)
+            return;
+        int n = responses->InlineSize();
+        int idx = n - 1;
+        if (idx >= 0)
+        {
+            do
+            {
+                OnlineRec24 *response = responses->GetOrDefault(idx);
+                if (response->id == HttpRequestServerStatus)
+                {
+                    if (response->status == HTTP_STATUS_OK)
+                    {
+                        ECBase::ECString *sb = &response->payload;
+                        long result = sb->WideToLongSigned();
+                        if (result == 0)
+                        {
+                            unsigned char connected = isConnected;
+                            serverClosed = connected ? 0 : (result == 0);
+                            SmartData::Attribute<bool> *opt = &g_ClientOptions->shownServerClosed;
+                            bool shownBefore = opt->Get();
+                            if (!shownBefore)
+                            {
+                                opt->Set(true);
+                                g_ClientOptions->SaveToDragonAgeIni();
+                                GUI::DragonAgeGUISystem *gui =
+                                    static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
+                                if (gui != 0)
+                                {
+                                    PopupData pop;
+                                    pop.first.SetStringId(0x71df0);
+                                    *(unsigned char *)&pop.showInputBox = false;
+                                    pop.locs28[0].SetStringId(0x4f76b);
+                                    ((ECBase::ECString *)&pop.slots[0])->Assign(L"GUI.DialogBoxClosed");
+                                    gui->ShowPopup(&pop);
+                                }
+                            }
+                        }
+                    }
+                    else
+                    {
+                        serverClosed = isConnected ? false : response->status != HTTP_STATUS_OK;
+                    }
+                    responses->RemoveAt(idx);
+                }
+                idx = idx - 1;
+            } while (idx >= 0);
+        }
+        dadm.HandleOfferResponses(responses);
+        int countBefore = responses->InlineSize();
+        offerMgr->ProcessResponses(responses);
+        int countAfter = responses->InlineSize();
+        if (countBefore != countAfter && g_clientExoApp->GetModule() == 0)
+        {
+            UnlockPendingErfSources();
+        }
+        unsigned int responseIndex = 0;
+        unsigned int responseCount = responses->GetCount();
+        if (responseCount > 0)
+        {
+            do
+            {
+                responseIndex = responseIndex + 1;
+                responseCount = responses->GetCount();
+            } while (responseIndex < responseCount);
+        }
+        responses->Clear(false);
+    }
+}
+
+namespace Gff4
+{
+void __fastcall DefineSaveprofileAddinStructFields(void *context, SaveprofileTemplateArg builder,
+                                                   SaveprofileFileArg file);
+void __fastcall DefineSaveprofileAddinTokenStructFields(void *context, SaveprofileTemplateArg builder,
+                                                        SaveprofileFileArg file);
+void __fastcall DefineSaveprofileOfferStructFields(void *context, SaveprofileTemplateArg builder,
+                                                   SaveprofileFileArg file);
+void __fastcall DefineSaveprofileAchievementStructFields(void *context, SaveprofileTemplateArg builder,
+                                                         SaveprofileFileArg file);
+
+// FUNCTION: 0x00488F80
+int __fastcall DefineSaveprofileAddinStruct(void *context, SaveprofileFileArg arg)
+{
+    Template t(0x4e494441);
+    SaveprofileTemplateArg builderArg = {&t};
+    DefineSaveprofileAddinStructFields(context, builderArg, arg);
+    return arg.file->AddTemplate(&t);
+}
+
+// FUNCTION: 0x00489020
+int __fastcall DefineSaveprofileAddinTokenStruct(void *context, SaveprofileFileArg arg)
+{
+    Template t(0x54444441);
+    SaveprofileTemplateArg builderArg = {&t};
+    DefineSaveprofileAddinTokenStructFields(context, builderArg, arg);
+    return arg.file->AddTemplate(&t);
+}
+
+// FUNCTION: 0x004890C0
+int __fastcall DefineSaveprofileOfferStruct(void *context, SaveprofileFileArg arg)
+{
+    Template t(0x5246464f);
+    SaveprofileTemplateArg builderArg = {&t};
+    DefineSaveprofileOfferStructFields(context, builderArg, arg);
+    return arg.file->AddTemplate(&t);
+}
+
+// FUNCTION: 0x00489160
+int __fastcall DefineSaveprofileAchievementStruct(void *context, SaveprofileFileArg arg)
+{
+    Template t(0x56484341);
+    SaveprofileTemplateArg builderArg = {&t};
+    DefineSaveprofileAchievementStructFields(context, builderArg, arg);
+    return arg.file->AddTemplate(&t);
+}
+
 // Retain the original nontrivial value-copy calling convention.
 
 // FUNCTION: 0x00487570
@@ -5505,12 +5641,6 @@ template __declspec(noinline) MessageFactoryEntries::iterator MessageFactoryEntr
 template __declspec(noinline) std::pair<MessageFactoryEntries::iterator, bool> MessageFactoryEntries::_Mybase::insert(
     const MessageFactoryEntries::value_type &);
 
-// FUNCTION: 0x00488930
-Online::TextTable::TextTable(ECBase::ECString s)
-{
-    text = s;
-}
-
 // FUNCTION: 0x00488AC0 stdext::hash_map<unsigned int, Messages::MessageFactoryEntry>::operator[]
 template __declspec(noinline) Messages::MessageFactoryEntry &MessageFactoryEntries::operator[](const unsigned int &);
 
@@ -5519,210 +5649,6 @@ namespace Gff4
 unsigned int GetPrimitiveSize(unsigned int type);
 
 } // namespace Gff4
-// FUNCTION: 0x00488F80
-int __fastcall Gff4::DefineSaveprofileAddinStruct(void *context, SaveprofileFileArg arg)
-{
-    Template t(0x4e494441);
-    SaveprofileTemplateArg builderArg = {&t};
-    DefineSaveprofileAddinStructFields(context, builderArg, arg);
-    return arg.file->AddTemplate(&t);
-}
-
-// FUNCTION: 0x00489020
-int __fastcall Gff4::DefineSaveprofileAddinTokenStruct(void *context, SaveprofileFileArg arg)
-{
-    Template t(0x54444441);
-    SaveprofileTemplateArg builderArg = {&t};
-    DefineSaveprofileAddinTokenStructFields(context, builderArg, arg);
-    return arg.file->AddTemplate(&t);
-}
-
-// FUNCTION: 0x004890C0
-int __fastcall Gff4::DefineSaveprofileOfferStruct(void *context, SaveprofileFileArg arg)
-{
-    Template t(0x5246464f);
-    SaveprofileTemplateArg builderArg = {&t};
-    DefineSaveprofileOfferStructFields(context, builderArg, arg);
-    return arg.file->AddTemplate(&t);
-}
-
-// FUNCTION: 0x00489200
-Online::NameValueMap::NameValueMap(ECBase::ECString name) : ECHashMap(WithDefaultValue, name)
-{
-}
-
-// FUNCTION: 0x00489290 MessageFactoryRegistry::RegisterText<ReConnectMessage>
-
-// FUNCTION: 0x004893B0
-void __cdecl ParseBoolFromWString(void *text, bool *out)
-{
-    std::wstringstream stream(std::ios_base::in | std::ios_base::out);
-    static_cast<ECBase::ECString *>(text)->WriteTo(stream);
-    stream >> *out;
-}
-
-// From src/Data/0x00489CB0_SmartData_Attribute_GetText.cpp
-// FUNCTION: 0x00489460
-void __cdecl FormatBoolToWString(bool *value, void *out)
-{
-    std::wstringstream stream;
-    stream << *value;
-    static_cast<ECBase::ECString *>(out)->Assign(stream.str().c_str());
-}
-
-// FUNCTION: 0x004895E0 stdext::unchecked_copy<Online::DatedRecord*,Online::DatedRecord*>
-
-// From src/Online/0x004B1CB0_Online_HttpRequest_BuildHeaders.cpp
-// FUNCTION: 0x00489640
-Online::HttpRequest::HttpRequest(unsigned type, bool withDefaults)
-    : enabled(1), type(type), parameters(ECBase::ECString()), headers(ECBase::ECString())
-{
-    if (withDefaults)
-        AddDefaultParameters();
-}
-
-// FUNCTION: 0x004896D0
-void OnlineFeatures::Update()
-{
-    FUN_0042EBD0();
-    if (contentManager)
-        contentManager->ClearDirtyFlags();
-    if (storeAvailable && lockerManager)
-        lockerManager->Update();
-    if (offerMgr)
-        offerMgr->Update();
-    if (contentManager)
-        contentManager->ShowPendingPopup();
-    DADM *d = &dadm;
-    if (d->state != 0 && d->state != 1)
-        d->Update();
-    if (httpManager)
-    {
-        httpManager->Update();
-        if ((int)httpManager->records.size() > 0)
-            ProcessHttpResponses();
-    }
-    if (vec11C.size() && CanShowOnlineScreen(static_cast<const ECBase::ECDynArray<int> &>(vec11C)[0]) && g_clientExoApp)
-    {
-        GUI::DragonAgeGUISystem *gui = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
-        if (gui)
-        {
-            gui->ShowAndPushScene(*(int *)vec11C.At(0));
-            ((ECBase::ECDynArray<unsigned int> *)&vec11C)->RemoveAt(0);
-        }
-    }
-    if (vec6B80.size() && CanShowOnlineScreen(0x37) && g_clientExoApp && g_clientExoApp->guiSystem &&
-        *(int *)vec6B80.At(0) >= 0 && *(int *)vec6B80.At(0) < (int)vec6EF0.GetCount())
-    {
-        ECBase::ECString title(*LocString(0x5b89b).GetText());
-        ECBase::ECString name(((Achievement *)vec6EF0.At(*(int *)vec6B80.At(0)))->str48);
-        ECBase::ECString desc(((Achievement *)vec6EF0.At(*(int *)vec6B80.At(0)))->strF0);
-        if (g_clientExoApp->guiSystem->ShowAchievementUnlocked(&title, &name, &desc, g_ClientOptions->attr190.Get()))
-            ((ECBase::ECDynArray<unsigned int> *)&vec6B80)->RemoveAt(0);
-    }
-    if (!isConnected && connectPending == 1)
-        BeginConnect();
-    if (g_clientExoApp)
-    {
-        GameModeController *mode = g_clientExoApp->gameModeController;
-        if (mode && addInChangesPending && mode->currentMode == 8 && EclipseGame::Get())
-        {
-            AddInsManager *mgr = EclipseGame::Get()->GetAddInManager();
-            for (unsigned int i = 0; i < mgr->GetCount(); ++i)
-                if (((AddInRecord *)mgr->At(i))->b15e)
-                    ((AddInRecord *)mgr->At(i))->b16c = true;
-            vec6C90.Clear(false);
-            ModuleResourceManager *resources = g_clientExoApp->moduleResourceManager;
-            if (resources)
-                resources->UnloadModuleResources();
-            EclipseGame::Get()->GetAddInManager()->ApplyChanges();
-            addInChangesPending = false;
-            if (prcRebootFlag)
-            {
-                SetPrcRebootFlag(0);
-                g_clientExoApp->SendResumeGame();
-            }
-        }
-    }
-}
-
-// FUNCTION: 0x00488CF0
-void OnlineFeatures::ProcessHttpResponses()
-{
-    HttpManager *manager = httpManager;
-    if (manager != 0)
-    {
-        ECBase::ECDynArray<OnlineRec24> *responses = &manager->records;
-        if (responses == 0)
-            return;
-        int n = responses->InlineSize();
-        int idx = n - 1;
-        if (idx >= 0)
-        {
-            do
-            {
-                OnlineRec24 *response = responses->GetOrDefault(idx);
-                if (response->id == HttpRequestServerStatus)
-                {
-                    if (response->status == HTTP_STATUS_OK)
-                    {
-                        ECBase::ECString *sb = &response->payload;
-                        long result = sb->WideToLongSigned();
-                        if (result == 0)
-                        {
-                            unsigned char connected = isConnected;
-                            serverClosed = connected ? 0 : (result == 0);
-                            SmartData::Attribute<bool> *opt = &g_ClientOptions->shownServerClosed;
-                            bool shownBefore = opt->Get();
-                            if (!shownBefore)
-                            {
-                                opt->Set(true);
-                                g_ClientOptions->SaveToDragonAgeIni();
-                                GUI::DragonAgeGUISystem *gui =
-                                    static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
-                                if (gui != 0)
-                                {
-                                    PopupData pop;
-                                    pop.first.SetStringId(0x71df0);
-                                    *(unsigned char *)&pop.showInputBox = false;
-                                    pop.locs28[0].SetStringId(0x4f76b);
-                                    ((ECBase::ECString *)&pop.slots[0])->Assign(L"GUI.DialogBoxClosed");
-                                    gui->ShowPopup(&pop);
-                                }
-                            }
-                        }
-                    }
-                    else
-                    {
-                        serverClosed = isConnected ? false : response->status != HTTP_STATUS_OK;
-                    }
-                    responses->RemoveAt(idx);
-                }
-                idx = idx - 1;
-            } while (idx >= 0);
-        }
-        dadm.HandleOfferResponses(responses);
-        int countBefore = responses->InlineSize();
-        offerMgr->ProcessResponses(responses);
-        int countAfter = responses->InlineSize();
-        if (countBefore != countAfter && g_clientExoApp->GetModule() == 0)
-        {
-            UnlockPendingErfSources();
-        }
-        unsigned int responseIndex = 0;
-        unsigned int responseCount = responses->GetCount();
-        if (responseCount > 0)
-        {
-            do
-            {
-                responseIndex = responseIndex + 1;
-                responseCount = responses->GetCount();
-            } while (responseIndex < responseCount);
-        }
-        responses->Clear(false);
-    }
-}
-
 // FUNCTION: 0x00489BC0
 MessageFactoryRegistry *MessageFactoryRegistry::Get()
 {
@@ -6528,28 +6454,6 @@ bool OnlineFeatures::DefineProfileFields(Gff4::RootedFile *file)
     Gff4::AddProfileTemplateField(t, Gff4::FieldId::SaveprofileOfferList, offer | 0xc0000000);
     file->DefineRootTemplate(&t);
     return file->CommitRootBlock();
-}
-
-// FUNCTION: 0x00489AE0
-int __fastcall Gff4::DefineSaveprofileProfileStruct(void *context, SaveprofileFileArg arg)
-{
-    unsigned int token = DefineSaveprofileAddinTokenStruct(context, arg);
-    unsigned int achievement = DefineSaveprofileAchievementStruct(context, arg);
-    Template t(0x464f5250);
-    SaveprofileTemplateArg builderArg = {&t};
-    DefineSaveprofileProfileStructFields(context, builderArg, arg);
-    AddFieldInline(t, Gff4::FieldId::SaveprofileAchievementList, achievement | 0xc0000000);
-    AddFieldInline(t, Gff4::FieldId::SaveprofileAddinTokenList, token | 0xc0000000);
-    return arg.file->AddTemplate(&t);
-}
-
-// FUNCTION: 0x00489160
-int __fastcall Gff4::DefineSaveprofileAchievementStruct(void *context, SaveprofileFileArg arg)
-{
-    Template t(0x56484341);
-    SaveprofileTemplateArg builderArg = {&t};
-    DefineSaveprofileAchievementStructFields(context, builderArg, arg);
-    return arg.file->AddTemplate(&t);
 }
 
 // FUNCTION: 0x0048CE60
