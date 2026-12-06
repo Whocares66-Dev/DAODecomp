@@ -34,6 +34,17 @@
 
 extern const float DAT_00B23A50;
 
+// CProjectile tuning constants in .rdata (0x00B23A40..0x00B23A60; 0x00B23A50 = 0.75f is DAT_00B23A50 in
+// GameConstants.cpp). External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
+extern const float kProjectileGravityZ = -9.81f;            // 0x00B23A40
+extern const float DAT_00B23A44 = 0.2f;                     // 0x00B23A44 (ScatterMissAim::s_minScatterScale)
+extern const float kProjectileScatterDistance = 10.0f;      // 0x00B23A48
+extern const float DAT_00B23A4C = 0.01f;                    // 0x00B23A4C (UpdateFlying::s_arrivalDistance)
+extern const float kProjectileMinModelWidth = 0.1f;         // 0x00B23A54
+extern const float kProjectileHalfExtentScale = 0.5f;       // 0x00B23A58
+extern const unsigned int kProjectileStaticMask = 0x1024;   // 0x00B23A5C
+extern const unsigned int kProjectileDynamicMask = 0x20002; // 0x00B23A60
+
 template __declspec(noinline) void std::vector<Graphics::IRenderableNode *>::resize(size_type newSize);
 
 namespace
@@ -140,7 +151,7 @@ float __cdecl HomogeneousLength(float *v);
 
 extern const double DAT_00AE7118;
 
-Vector3f CProjectile::s_gravity(0.0f, 0.0f, -9.81f); // 0x00C11840
+Vector3f CProjectile::s_gravity(0.0f, 0.0f, kProjectileGravityZ); // 0x00C11840
 
 ProjectileCache g_projectileCache;
 
@@ -686,10 +697,11 @@ void CProjectile::ScatterMissAim()
     Quaternion::RotateVector(&radialDirection, &axisRotation, &perpendicular);
 
     delta.v = Difference(targetPosition, position);
-    scale = (float)(1.0 < Length(delta, scratch.value) / 10.0 ? 1.0 : Length(delta, scratch.value) / 10.0);
+    scale = (float)(1.0 < Length(delta, scratch.value) / kProjectileScatterDistance
+                        ? 1.0
+                        : Length(delta, scratch.value) / kProjectileScatterDistance);
     scale = (float)((double)rand() / 32767.0) * scale;
-    static const float s_minScatterScale = 0.2f;
-    float scatterScale = scale < 0.20000000298023224 ? s_minScatterScale : scale;
+    float scatterScale = scale < 0.20000000298023224 ? DAT_00B23A44 : scale;
 
     __m128 origin = position.v;
     Vector4f &offset = scratch.value;
@@ -1150,7 +1162,7 @@ bool CProjectile::SweepCollision(Math::Vector4f *outHitPoint, unsigned int *outH
     {
         World::HitResult hit;
         World *staticWorld = g_clientExoApp->world;
-        if (staticWorld->RaycastClosest(&hit, &from->x, &to->x, 0x1024) == true)
+        if (staticWorld->RaycastClosest(&hit, &from->x, &to->x, kProjectileStaticMask) == true)
         {
             outHitPoint->v = _mm_load_ps(&hit.positionX);
             if (hit.type == 1)
@@ -1176,8 +1188,8 @@ bool CProjectile::SweepCollision(Math::Vector4f *outHitPoint, unsigned int *outH
         } query;
         ECBase::ECDynArray<unsigned int> &ids = query.ids;
         World *centerWorld = g_clientExoApp->world;
-        centerWorld->RaycastObjectIds(&ids, &from->x, &to->x, 0x20002);
-        if (modelWidth > 0.1f)
+        centerWorld->RaycastObjectIds(&ids, &from->x, &to->x, kProjectileDynamicMask);
+        if (modelWidth > kProjectileMinModelWidth)
         {
             const Vector3f dir = Vector3::Normalized(Vector3f(to->v) - Vector3f(from->v));
             const Vector3f &(*const unitZ)() = &Vector3f::UnitZ;
@@ -1186,10 +1198,10 @@ bool CProjectile::SweepCollision(Math::Vector4f *outHitPoint, unsigned int *outH
                 Vector3f(up.z * dir.y - up.y * dir.z, up.x * dir.z - up.z * dir.x, up.y * dir.x - up.x * dir.y));
             g_clientExoApp->world->RaycastObjectIds(
                 &ids, Coordinates(Vector3f(from->v) + ScaleDirection(side, modelWidth)),
-                RayEnd(query.end, Math::Vector4f(ScaleDirection(side, modelWidth).simd), *to), 0x20002);
+                RayEnd(query.end, Math::Vector4f(ScaleDirection(side, modelWidth).simd), *to), kProjectileDynamicMask);
             g_clientExoApp->world->RaycastObjectIds(
                 &ids, Coordinates(Vector3f(from->v) + ScaleDirection(-side, modelWidth)),
-                RayEnd(query.end, Math::Vector4f(ScaleDirection(-side, modelWidth).simd), *to), 0x20002);
+                RayEnd(query.end, Math::Vector4f(ScaleDirection(-side, modelWidth).simd), *to), kProjectileDynamicMask);
         }
 
         for (unsigned int i = 0; i < reportedObjects.InlineSize(); ++i)
@@ -1403,7 +1415,7 @@ void CProjectile::UpdateFlying(float step)
     bool stopped = travelled < 1.0e-6f;
     key = projectileRow;
     Row *row = Lookup(key);
-    bool arrived = !row->simulation && RemainingW(destV, *pos) < 0.01f;
+    bool arrived = !row->simulation && RemainingW(destV, *pos) < DAT_00B23A4C;
     if (!stopped && !hit && !arrived)
     {
         Vector dirW;
