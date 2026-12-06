@@ -757,3 +757,29 @@ removed helpers move a few stubs (the band was already scrambled, see above). Me
 16 equivalent / 9 differs (the base's 9 x87 functions); name_splits 5: the base's 3 plus `std::list<void *>::insert`
 (0x00649AD0) and `_Incsize` (0x007D4F60), undefined since `ClientAIMaster.cpp` stopped instantiating them (not this
 change).
+
+## 17. Progress: Animation / Physics / Resources units (w22-tu-anim, 2026-12-05)
+
+Measured with `no_order_audit.py --strategies smart_non_stray`, both links on one library placement (the lib
+placement moves between runs when `pure-exe/libobjs` is re-placed; pin it with `--libobjs`) and the pre-AIPCH
+`ClientAIMaster.cpp` object (HEAD fails LNK2019 on `list<void*>`). ICF survivors move with the object list
+(`_Allocate<DisplayModeEntry>` jumped from 0x00401120 to 0x00691720 when four Physics objects went away), so the global
+counts carry noise; the local lockstep count is the cleaner signal.
+
+| | before | after |
+|---|---:|---:|
+| exact / in_order / runs / runs>=16 / comb runs>=16 | 12 / 17,315 / 11,108 / 4,049 / 5,516 | 34 / 17,329 / 11,105 / 4,082 / 5,607 |
+| lockstep pairs: PhysicsScene 0x00820E20..0x0082FF70 | 63 / 162 | 70 / 162 |
+| lockstep pairs: LookAt 0x006C9E40.., PartLookAtController..MapLocation 0x007F53C0.. | 14, 18 | 15, 20 |
+
+- LookAt's part settings (0x007F5C40..0x007F6370) are their own object (`PartConfig.cpp`): own `.bss` block before
+  MapLocation's, own `.CRT$XCU` block. Both units have 6 template statics in GOG (1 live + 6 zeros each); ours 2 and 0:
+  `LookAt.h`'s include closure is short of the original's (header work).
+- PhysicsScene's object absorbs UserDataEncoder, RaycastReportRay, PhysicsActorPairFiltering and Physics_Funcs (their
+  functions interleave). VariableSetPool's members stay apart: with their bodies in the unit (explicit or implicit
+  instantiation) five SetActor*/SetCloth* callers lose 4 bytes of frame; likewise the `hash_map::operator[]`
+  instantiation (CreateMaterial +8 bytes).
+- SpellRimSlots + KeyedEntryList + RimRefCount are one object (one `.CRT$XCU` block with `g_rimRefCounts`,
+  `KeyedEntryList::s_entries`, `FormPackage::s_slots`); FormPackage.cpp (Game) belongs to it too.
+- Emitters replaced by natural definers: 0x00827140 (`_Hash::insert` of PhysicsScene's material table), 0x00830ED0,
+  0x00820EA0, 0x00820F10, 0x00819920; verification factories and `g_triggerReportForVtable` removed.

@@ -12,14 +12,6 @@ struct FlatRefLocal
 
 void _invalid_parameter_noinfo();
 
-void dao_emit_FlatRef_setters(Gff4::FlatRef *r, void *f, const unsigned int *dw, const float *fl,
-                              const unsigned char *by)
-{
-    r->SetDwordField(f, dw);
-    r->SetFloatField(f, fl);
-    r->SetByteField(f, by);
-}
-
 // From src/Resources/0x00597A20_Gff4_FlatRef_SetStructRefFieldById.cpp
 // FUNCTION: 0x00597A20
 void Gff4::FlatRef::SetStructRefFieldById(unsigned int fieldId, void *structRef)
