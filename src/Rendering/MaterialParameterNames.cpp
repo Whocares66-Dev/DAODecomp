@@ -1,5 +1,6 @@
-// The original translation unit of the object 0x005067A0..0x00506E40 (tools/tu_map.py), functions in exe order
-// (tools/tu_restore.py).
+// The original translation unit of the object 0x00506730..0x00506E40, functions in exe order (tools/tu_restore.py).
+// tu_map starts it at 0x005067A0: 0x00506730 (IdMap::Find, hash_map<unsigned int, wstring>::find) is its first COMDAT;
+// GetName 0x00506870 only matches with that body in the same unit (moving it to MaterialPass.cpp loses GetName).
 
 #include "PCH/GraphicsPCH.h"
 #include "Graphics/MaterialParameterNames.h"

@@ -130,9 +130,6 @@ inline __declspec(noinline) Graphics::IAnimatableNode **ECBase::ECDynArray<Graph
     return 0;
 }
 
-// FUNCTION: 0x00451C70 Math::Sphere::~Sphere
-// FUNCTION: 0x00451C80 Math::Sphere::`scalar deleting destructor'
-
 // FUNCTION: 0x00559D60
 void GraphicsStructures::ObjectNodeMesh::OverrideTextures(void *name)
 {
@@ -1290,11 +1287,3 @@ Renderer::LightState *GraphicsStructures::ObjectNodeMesh::GetLightState()
 {
     return static_cast<Renderer::LightState *>(lightState1BC);
 }
-
-#pragma inline_depth(0)
-void EmitSphereVoidPtrCtor(const void *center, const void *radius)
-{
-    Math::Sphere s(center, radius);
-}
-
-#pragma inline_depth()

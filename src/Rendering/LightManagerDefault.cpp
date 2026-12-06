@@ -453,18 +453,9 @@ void Renderer::LightManagerDefault::NextFrame()
     frameStamp = s;
 }
 
-// Emit the header's inline assignment COMDAT without retaining the pointer at
-// link time.
 // FUNCTION: 0x00461FA0 Math::Vector4f::operator=
-extern __declspec(selectany) Math::Vector4f &(Math::Vector4f::*const g_vector4fAssignment)(const Math::Vector4f &) =
-    &Math::Vector4f::operator=;
 
-extern __declspec(selectany) float(__cdecl *const g_emit_Vector4f_Distance)(
-    const Math::Vector4f &, const Math::Vector4f &) = &Math::Vector4f::Distance;
-
-// The header's inline UnitW, emitted here out of line.
 // FUNCTION: 0x00461FD0 Math::Vector4f::UnitW
-extern __declspec(selectany) const Math::Vector4f *(__cdecl *const g_vector4fUnitW)() = &Math::Vector4f::UnitW;
 
 // From src/Core/0x00462010_Math_Vector4f_ScaledXYZ.cpp
 // FUNCTION: 0x00462010

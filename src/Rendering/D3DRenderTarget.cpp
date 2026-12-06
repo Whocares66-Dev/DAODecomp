@@ -16,8 +16,37 @@
 #include <d3d9.h>
 #include <d3dx9tex.h>
 
-__forceinline Graphics::RenderTarget::~RenderTarget()
+// FUNCTION: 0x00876630
+inline Graphics::RenderTarget::~RenderTarget()
 {
+}
+
+// From src/Rendering/0x00876680_D3DDriver_ToD3DXImageFileFormat.cpp
+// Candidate for 0x00876680 D3DDriver::ToD3DXImageFileFormat.
+
+namespace D3DDriver
+{
+unsigned ToD3DXImageFileFormat(unsigned format);
+
+} // namespace D3DDriver
+// FUNCTION: 0x00876680
+unsigned D3DDriver::ToD3DXImageFileFormat(unsigned format)
+{
+    switch (format)
+    {
+    case 0:
+        return 0;
+    case 1:
+        return 2;
+    case 2:
+        return 4;
+    case 3:
+        return 3;
+    case 4:
+        return 1;
+    default:
+        return 0;
+    }
 }
 
 // FUNCTION: 0x008766C0
@@ -324,6 +353,12 @@ void D3DDriver::D3DRenderTarget::OnDeviceReset(IDirect3DDevice9 *device)
     }
 }
 
+// folded in the exe with Stub::GetDword_0x18 (0x0096BDF0)
+int Graphics::RenderTarget::GetWidth()
+{
+    return width;
+}
+
 int Graphics::RenderTarget::GetHeight()
 {
     return height;
@@ -401,16 +436,3 @@ void D3DDriver::D3DRenderTarget::SaveToFile(const wchar_t *path, int format, Gra
     }
     delete info;
 }
-
-// From src/World/0x00877270_Renderer_IUmbraRenderer_IUmbraRenderer.cpp
-// FUNCTION: 0x00877270
-inline Renderer::IUmbraRenderer::~IUmbraRenderer()
-{
-}
-
-#pragma inline_depth(0)
-void dao_emit_IUmbraRenderer_dtor(Renderer::IUmbraRenderer *p)
-{
-    p->Renderer::IUmbraRenderer::~IUmbraRenderer();
-}
-#pragma inline_depth()

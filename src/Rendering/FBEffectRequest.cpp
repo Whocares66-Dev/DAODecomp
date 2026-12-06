@@ -305,12 +305,6 @@ SmartData::TokenManager *SmartData::TokenManager::Get()
 }
 
 // The header's inline RegisterToken, emitted out of line as the exe has it.
-#pragma inline_depth(0)
-
-void dao_emit_RegisterToken(SmartData::TokenManager *manager, const ECBase::ECString &name,
-                            SmartData::SmartObject *object);
-
-#pragma inline_depth()
 
 // From src/Rendering/0x00455C70_Renderer_FBEffectRequest_FBEffectRequest.cpp
 // FUNCTION: 0x00455C70

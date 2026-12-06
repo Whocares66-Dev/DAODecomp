@@ -82,8 +82,3 @@ float D3DDriver::D3DViewport::GetMax()
 
 // Force emission of the inline destructor for the per-file byte verifier.
 // Disabling inlining here also emits the scalar deleting destructor/vftable.
-#pragma inline_depth(0)
-
-void dao_emit_Token_destructor(General::Token *token);
-
-#pragma inline_depth()

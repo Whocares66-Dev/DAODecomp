@@ -80,10 +80,6 @@ void GraphicsStructures::Font::SetLeftOffset(int offset)
 
 #pragma inline_depth(0)
 // FUNCTION: 0x0053C420 Graphics::IFont::~IFont
-void dao_emit_IFont_dtor(Graphics::IFont *p)
-{
-    p->Graphics::IFont::~IFont();
-}
 
 #pragma inline_depth()
 // From src/Rendering/0x0053C450_GraphicsStructures_Font_Font.cpp

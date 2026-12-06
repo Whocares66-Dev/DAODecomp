@@ -612,8 +612,3 @@ template <class Unit> class StackMaterialString
 } // namespace
 
 int GraphicsStructures::SpeedTreeModel::s_instanceCount;
-
-bool EmitMapIntIntInsert(Map<int, int> *m, const int &key, const int &value)
-{
-    return m->Insert(key, value);
-}

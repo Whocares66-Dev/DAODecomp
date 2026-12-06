@@ -29,18 +29,3 @@ template <> Gff4::FlatRef &FlatRefMap::operator[](const ECBase::ECString &key)
     }
     return where->second;
 }
-
-// WStringMap<Gff4::FlatRef>::WStringMap on the real WStringMap.h (std::map's
-// head node comes from the real <map>).
-
-// FUNCTION: 0x0059D3B0
-template <> inline __declspec(noinline) WStringMap<Gff4::FlatRef>::WStringMap(Gff4::FlatRef v)
-{
-    defaultValue.file = 0;
-    defaultValue = v;
-}
-
-void dao_emit_WStringMap_FlatRef_ctor(WStringMap<Gff4::FlatRef> *p, Gff4::FlatRef v)
-{
-    new (p) WStringMap<Gff4::FlatRef>(v);
-}

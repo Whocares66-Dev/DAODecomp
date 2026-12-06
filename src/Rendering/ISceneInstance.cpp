@@ -673,8 +673,6 @@ void *EC::ModelPlacementArray::GetAt(int index)
 
 #pragma inline_depth(0)
 
-void dao_emit_CollisionOutputParameter_dtor(Math::CollisionOutputParameter *p);
-
 // FUNCTION: 0x00538140 Math::CollisionOutputParameter::operator=
 Math::CollisionOutputParameter &dao_emit_CollisionOutputParameter_assign(Math::CollisionOutputParameter *dst,
                                                                          const Math::CollisionOutputParameter *src)
@@ -863,8 +861,6 @@ Math::CollisionOutputParameter::CollisionOutputParameter(void *src)
     soundMaterial = s->soundMaterial;
     physicsActor = s->physicsActor;
 }
-
-Math::CollisionOutputParameter *dao_emit_CollisionOutputParameter_ctor(void *mem, void *src);
 
 // From src/Rendering/0x005389B0_Graphics_SetFogOverride.cpp
 // FUNCTION: 0x005389B0

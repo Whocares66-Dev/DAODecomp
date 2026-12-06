@@ -650,9 +650,7 @@ bool Renderer::IsFBEffectFileLoaded(ECBase::ECString *name)
     return found;
 }
 
-// Emit the out-of-line copy of the inline origin accessor.
 // FUNCTION: 0x00456320 Math::PointUA4f::GetOrigin
-extern __declspec(selectany) Math::PointUA4f &(*const g_pointUA4fOrigin)() = &Math::PointUA4f::GetOrigin;
 
 // From src/Resources/0x00456370_Gff4_StructReader_ReadStringPtr.cpp
 // FUNCTION: 0x00456370
@@ -667,9 +665,6 @@ inline __declspec(noinline) void *Gff4::StructReader::ReadStringPtr(void *field,
     }
     return *(void **)defaultValue;
 }
-
-extern __declspec(selectany) void *(Gff4::StructReader::*const g_emit_StructReader_ReadStringPtr)(void *, void *) =
-    &Gff4::StructReader::ReadStringPtr;
 
 // VC8 emits this copy routine out of line for the named-member map.
 typedef AttributeMembers::Base::_Mybase AttributeMemberHash;
@@ -690,14 +685,6 @@ typedef SmartData::Attribute<AttributeMembers, SmartData::NamedMemberLookup> Att
 
 // From src/Data/0x00456540_SmartData_TokenManager_RegisterToken.cpp
 // FUNCTION: 0x00456540 SmartData::TokenManager::RegisterToken
-
-// The header's inline RegisterToken, emitted out of line as the exe has it.
-#pragma inline_depth(0)
-
-void dao_emit_RegisterToken(SmartData::TokenManager *manager, const ECBase::ECString &name,
-                            SmartData::SmartObject *object);
-
-#pragma inline_depth()
 
 // From src/Rendering/0x00456590_Renderer_FrameBufferEffects_OnResize.cpp
 // FUNCTION: 0x00456590
@@ -778,9 +765,6 @@ inline __declspec(noinline) void *Gff4::StructReader::ReadList(void *field, void
     lr->elementType = -1;
     return field;
 }
-
-extern __declspec(selectany) void *(Gff4::StructReader::*const g_emit_StructReader_ReadList)(void *, void *) =
-    &Gff4::StructReader::ReadList;
 
 // FUNCTION: 0x004569F0
 void __cdecl Renderer::Renderer::CreateMainRenderTarget(unsigned int size)
@@ -1601,8 +1585,6 @@ template <> inline std::basic_string<wchar_t>::~basic_string()
 // FUNCTION: 0x00458520 String::FromFloat
 extern __declspec(selectany) void(__cdecl *const g_emit_String_FromFloat)(float *,
                                                                           ECBase::ECString *) = &String::FromFloat;
-
-void EmitAttributeFloatGetText(SmartData::Attribute<float, SmartData::NoMemberLookup> *a);
 
 // From
 // src/Rendering/0x00458620_Renderer_FBRenderTargetResource_FBRenderTargetResource.cpp

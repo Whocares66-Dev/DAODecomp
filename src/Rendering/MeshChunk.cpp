@@ -127,9 +127,6 @@ void *Gff4::StructReader::ReadFloatVector4(void *out, void *field, float *defaul
     return out;
 }
 
-extern __declspec(selectany) unsigned (Gff4::StructReader::*const g_emit_StructReader_ReadDword)(void *, unsigned *) =
-    &Gff4::StructReader::ReadDword;
-
 namespace
 {
 using namespace Gff4;
@@ -176,6 +173,8 @@ inline __declspec(noinline) void *Gff4::StructReader::GetListReaderById(void *ou
     return out;
 }
 
+// Kept: the exe's shape is a plain definition, but src/AI/AreaGridMap.cpp and src/World/CRoom.cpp still define
+// inline COMDAT copies of the same signature, so a strong definition would be a duplicate symbol.
 extern __declspec(selectany) void *(Gff4::StructReader::*const g_emit_StructReader_GetListReaderById)(
     void *, unsigned int) = &Gff4::StructReader::GetListReaderById;
 

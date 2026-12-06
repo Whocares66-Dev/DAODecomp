@@ -164,7 +164,6 @@ float Renderer::ICameraInternal::GetFar()
 
 // Take the address of the inline accessor to emit its COMDAT.
 // FUNCTION: 0x00465770 Vector3f::Zero
-extern __declspec(selectany) const Vector3f &(*const g_vector3fZeroEntry)() = &Vector3f::Zero;
 
 // From src/Rendering/0x004655A0_Renderer_ICameraInternal_GetName.cpp
 // The inline destructor of the camera base: its out-of-line copy is emitted

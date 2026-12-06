@@ -881,11 +881,6 @@ int FinalizeVFXTask::Execute(float unused)
     return 3;
 }
 
-FinalizeVFXTask *CreateFinalizeVFXTaskForVtable()
-{
-    return new FinalizeVFXTask;
-}
-
 // FUNCTION: 0x0079EDC0
 int VfxManager::Place(VisualEffectParams *params, int id, int mode, const Math::Vector4f *pos,
                       const Math::Vector4f *dir, int arg)

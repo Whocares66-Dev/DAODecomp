@@ -1,5 +1,8 @@
-// The original translation unit of the object 0x008477B0..0x0084A840 (tools/tu_map.py), functions in exe order
-// (tools/tu_restore.py).
+// The original translation unit of 0x008477B0..0x0084AC60, functions in exe order (tools/tu_restore.py). tu_map cuts it
+// into TexturePool, TextureLoadTask and PendingLoads objects, but ChunkPool<TextureLoadTask>'s member templates
+// (0x00849C50.. 0x0084A740) sit between TexturePool's functions and TextureLoadTask's, the way VC8 emits a unit's
+// template wave before the functions that wait on it (dev/no-order-roadmap.md section 18), so they are one object.
+// 0x0084AC60 starts the next one.
 
 #include "PCH/GraphicsPCH.h"
 #include "TexManager/TexturePool.h"
@@ -690,6 +693,15 @@ template <> ChunkPool<TexManager::TextureLoadTask>::ChunkPool(unsigned int initi
     {
         Grow(initialCount);
     }
+}
+
+// PendingLoads' base constructor, folded with the other pointer-sized maps' constructors.
+// FUNCTION: 0x0084A7D0
+template <>
+inline __declspec(noinline) StringMap<TexManager::TextureLoadTask *, ECBase::ECString>::StringMap(
+    TexManager::TextureLoadTask *value)
+    : defaultValue(value)
+{
 }
 
 // FUNCTION: 0x0084A840

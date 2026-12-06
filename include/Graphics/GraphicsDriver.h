@@ -136,7 +136,10 @@ class GraphicsDriver
     virtual void GetClearColor(float *r, float *g, float *b,
                                float *a); // 0xF0 (0x0041D430)
     virtual bool LoadMeshFromXFile(int a1, int a2, int a3, int a4, int a5, int a6,
-                                   int a7);      // 0x00868150 (slot 0xF4)
+                                   int a7) // 0x00868150 (slot 0xF4)
+    {
+        return false;
+    }
     virtual void *GetDevice();                   // 0xF8 (base: ReturnZero)
     virtual GraphicsDriver *GetWrappedDriver();  // 0xFC
     virtual void BindSwapSurface(void *surface); // 0x100 (0x0053A7A0)
@@ -207,13 +210,9 @@ class GraphicsDriver
                                       float gamma); // 0x0053AB10 (ret 0xC)
 };
 
-// Derived drivers inline the empty base destructor. GraphicsDriver.cpp emits
-// its standalone body.
-#ifndef GRAPHICS_DRIVER_OUT_OF_LINE_DESTRUCTOR
 inline GraphicsDriver::~GraphicsDriver()
 {
 }
-#endif
 
 GraphicsDriver *GetDirectDriver();  // 0x005278B0
 GraphicsDriver *GetCurrentDriver(); // 0x005278C0

@@ -1818,7 +1818,7 @@ read:
     stack.Back()->ReadAttributes((const wchar_t **)attrs);
 }
 
-// FUNCTION: 0x0054F890
+// folded in the exe with Stub::GetAddress_0x5C (0x0054F890, annotated on Object::GetRenderableNodes)
 const ECBase::ECString *Graphics::MaterialPassTemp::GetState()
 {
     return &state;

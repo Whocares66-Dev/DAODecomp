@@ -155,13 +155,6 @@ void Graphics::MaterialObject::SetSemantic(void *sem)
 // From
 // src/Rendering/0x004FEA00_Graphics_MaterialTextureDeclaration_MaterialTextureDeclaration.cpp
 // FUNCTION: 0x004FEA00 Graphics::MaterialTextureDeclaration::MaterialTextureDeclaration
-#pragma inline_depth(0)
-void dao_emit_MaterialTextureDeclaration_copy(Graphics::MaterialTextureDeclaration *dst,
-                                              const Graphics::MaterialTextureDeclaration *src)
-{
-    new (dst) Graphics::MaterialTextureDeclaration(*src);
-}
-#pragma inline_depth()
 
 // The declarations' out-of-range element (MaterialObjectInstance's lookups).
 template Graphics::MaterialTextureDeclaration ECBase::ECDynArray<Graphics::MaterialTextureDeclaration>::s_default;

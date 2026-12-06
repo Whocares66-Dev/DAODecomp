@@ -100,8 +100,6 @@ template __declspec(noinline) PointerKeyMap::size_type PointerKeyMap::_Mybase::e
 // FUNCTION: 0x0056A2A0 StringMap<GraphicsStructures::Morph::NodeInfo,ECBase::ECString>::~StringMap
 template GraphicsStructures::Morph::NodeMap::~StringMap();
 
-template <> UIntStringMap::StringMap(unsigned int value);
-
 template <>
 bool StringMap<MorphParameterMap, ECBase::ECString>::Insert(const ECBase::ECString &key,
                                                             const MorphParameterMap &value);
@@ -150,16 +148,10 @@ inline __declspec(noinline) bool StringMap<MorphParameterMap, ECBase::ECString>:
     return map.insert(Map::value_type(key, value)).second;
 }
 
-// FUNCTION: 0x0084A7D0
-template <> inline __declspec(noinline) UIntStringMap::StringMap(unsigned int value) : defaultValue(value)
-{
-}
-
 void dao_emit_StringMap_B_specs(MorphParameterMap *mp, StringMap<MorphParameterMap, ECBase::ECString> *mpm,
-                                UIntStringMap *usm, const ECBase::ECString &key, const MorphParameterArray &arr,
-                                const MorphParameterMap &mpVal, unsigned int u)
+                                const ECBase::ECString &key, const MorphParameterArray &arr,
+                                const MorphParameterMap &mpVal)
 {
     mp->Insert(key, arr);
     mpm->Insert(key, mpVal);
-    new (usm) UIntStringMap(u);
 }

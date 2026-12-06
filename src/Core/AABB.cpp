@@ -371,3 +371,7 @@ bool Math::AABB::vf0C(void *, void *, void *)
 {
     return 0;
 }
+
+#include <limits>
+
+float Math::AABB::s_infinity = std::numeric_limits<float>::infinity();

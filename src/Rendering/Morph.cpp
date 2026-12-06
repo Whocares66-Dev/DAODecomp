@@ -1191,8 +1191,6 @@ void Gff4::FlatRef::SetStringField(unsigned int fieldId, void *text)
     }
 }
 
-int dao_emit_FlatFile_AddString(Gff4::FlatFile *f, void *name);
-
 // From src/Resources/0x0056CE50_Gff4_FlatFile_FlatFile.cpp
 // FUNCTION: 0x0056CE50
 Gff4::FlatFile::~FlatFile()
@@ -1400,11 +1398,6 @@ __declspec(noinline) TargetMap::StringMap(TargetEntry value)
 // FUNCTION: 0x0056E9D0
 template <> inline __declspec(noinline) TargetMap::~StringMap()
 {
-}
-
-void dao_emit_GraphicsStructures_Morph_TargetMap_dtor(TargetMap *p)
-{
-    p->~TargetMap();
 }
 
 // From src/Rendering/0x0056EB00_GraphicsStructures_Morph_Morph.cpp

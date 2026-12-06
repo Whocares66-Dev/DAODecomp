@@ -2,10 +2,8 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GraphicsPCH.h"
-#define ECLIPSE_GUI_MOVIE_SET_NOINLINE_DESTRUCTOR
 #include "IntLimits.h"
 #include "Eclipse/IGraphicsInternal.h"
-#undef ECLIPSE_GUI_MOVIE_SET_NOINLINE_DESTRUCTOR
 #include "CClientExoApp.h"
 #include "Console/Console.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
@@ -2014,11 +2012,6 @@ void Eclipse::IGraphicsInternal::UpdateFrame(bool stepWorld)
     TickScene(scene58, true, stepWorld, firstScene);
 }
 
-void EmitEclipseGuiMovieSetDestructor(Eclipse::GuiMovieSet *p)
-{
-    p->~GuiMovieSet();
-}
-
 // FUNCTION: 0x0052A600
 void Eclipse::IGraphicsInternal::RenderFrame(bool present)
 {
@@ -2062,9 +2055,18 @@ void Eclipse::IGraphicsInternal::RenderFrame(bool present)
     Graphics::SelectRenderThreadDriver(false);
 }
 
-// FUNCTION: 0x0052A7B0
-inline __declspec(noinline) Eclipse::GuiMovieSet::~GuiMovieSet()
+// FUNCTION: 0x0052A7B0 Eclipse::GuiMovieSet::~GuiMovieSet
+
+// FUNCTION: 0x0052A8D0
+DefaultSet<GuiMovieEntry>::DefaultSet(GuiMovieEntry defaultEntry)
 {
+    defaultValue = new GuiMovieEntry(defaultEntry);
+}
+
+// FUNCTION: 0x0052A980
+DefaultSet<GuiMovieEntry>::~DefaultSet()
+{
+    delete defaultValue;
 }
 
 // FUNCTION: 0x0052AC20

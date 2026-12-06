@@ -216,6 +216,25 @@ void __cdecl DestroyXMLParser(IXMLParser *parser);
 // ProvideVector4Parameter, its caller.
 template <> void *ECBase::ECDynArray<Graphics::IAnimatableNode *>::At(unsigned int n);
 
+// The accessors below survive ICF in other objects' ranges (0x00423DF0, 0x00844A80, 0x00424060).
+// FUNCTION: 0x00423DF0
+ECBase::ECDynArray<Graphics::MaterialSamplerState> &Graphics::MaterialState::GetSamplerStates()
+{
+    return samplerStates;
+}
+
+// folded in the exe with Console::ConsoleString::GetColor (0x00844A80)
+ECBase::ECDynArray<Graphics::DeviceStatePair> &Graphics::MaterialState::GetDeviceStates()
+{
+    return deviceStates;
+}
+
+// folded in the exe with Stub::GetDword_0x4C (0x00424060)
+unsigned int Graphics::MaterialState::GetSerial()
+{
+    return serial;
+}
+
 // FUNCTION: 0x004F93A0
 bool Graphics::MaterialState::IsValid()
 {
@@ -835,11 +854,6 @@ void Graphics::MaterialState::CreateDeviceStates(void *material)
 
 // FUNCTION: 0x004FA650 Graphics::MaterialStateEntry::MaterialStateEntry
 // FUNCTION: 0x004FA860 Graphics::MaterialStateEntry::~MaterialStateEntry
-void dao_emit_MaterialStateEntry_specials(Graphics::MaterialStateEntry *dst, const Graphics::MaterialStateEntry *src)
-{
-    new (dst) Graphics::MaterialStateEntry(*src);
-    dst->~MaterialStateEntry();
-}
 
 // From src/Rendering/0x004FA8C0_Graphics_MaterialState_SetMaterialObject.cpp
 // FUNCTION: 0x004FA8C0

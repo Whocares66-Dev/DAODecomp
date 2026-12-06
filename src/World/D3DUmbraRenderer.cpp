@@ -10,9 +10,12 @@ extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 void __cdecl _invalid_parameter_noinfo();
 
+// The unit's first COMDAT: its constructor and destructor unwind into it.
+// FUNCTION: 0x00877270
 inline Renderer::IUmbraRenderer::~IUmbraRenderer()
 {
 }
+
 extern "C" void *__stdcall D3DXMatrixLookAtLH(void *, const void *, const void *, const void *);
 IDirect3DVertexShader9 *g_umbraSavedVertexShader;
 IDirect3DPixelShader9 *g_umbraSavedPixelShader;
