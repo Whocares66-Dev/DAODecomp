@@ -10,18 +10,24 @@ struct NetConnIdleHook
     void *ref;
 };
 
-NetConnIdleHook g_netConnIdleHooks[32];
+NetConnIdleHook g_netConnIdleHooks[32] = {0};
 } // namespace DirtySDK
 
-unsigned char g_netConnMacAddr[16];
-
-char g_netConnVersionStr[14];
+unsigned char g_netConnMacAddr[16] = {0};
 
 namespace DirtySDK
 {
-unsigned g_netConnStatusFlags;
+unsigned g_netConnStatusFlags = 0;
 
-unsigned char g_netConnStateByte;
+unsigned char g_netConnStateByte = 0;
+} // namespace DirtySDK
+
+char g_netConnVersionStr[14] = {0};
+
+namespace DirtySDK
+{
+static const char s_netConnHexDigits[16] = {'0', '1', '2', '3', '4', '5', '6', '7',
+                                            '8', '9', 'a', 'b', 'c', 'd', 'e', 'f'};
 
 // FUNCTION: 0x00447F60
 char *NetConnGetMacAddressString()
@@ -31,8 +37,8 @@ char *NetConnGetMacAddressString()
         g_netConnVersionStr[0] = '$';
         for (int i = 0; i < 6; ++i)
         {
-            g_netConnVersionStr[2 * i + 1] = "0123456789abcdefrecvthread"[g_netConnMacAddr[i] >> 4];
-            g_netConnVersionStr[2 * i + 2] = "0123456789abcdefrecvthread"[g_netConnMacAddr[i] & 15];
+            g_netConnVersionStr[2 * i + 1] = s_netConnHexDigits[g_netConnMacAddr[i] >> 4];
+            g_netConnVersionStr[2 * i + 2] = s_netConnHexDigits[g_netConnMacAddr[i] & 15];
         }
 
         g_netConnVersionStr[13] = 0;

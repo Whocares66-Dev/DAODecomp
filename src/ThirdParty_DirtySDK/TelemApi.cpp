@@ -7,7 +7,6 @@
 #include "DirtySDK/Util.h"
 #include <string.h>
 #include <stddef.h>
-#pragma hdrstop
 
 namespace DirtySDK
 {
@@ -216,7 +215,7 @@ int TelemApiAuthorize(TelemApiRef *ref, const char *grant)
     if (!p)
         return 0x6d697373;
     TagFieldGetString(p + 3, ref->locale, 4, "");
-    char *end = strchr(ref->locale, ',');
+    char *end = (char *)strchr((const char *)ref->locale, ',');
     if (end)
         *end = 0;
     TelemApiCheckCountryList(ref);

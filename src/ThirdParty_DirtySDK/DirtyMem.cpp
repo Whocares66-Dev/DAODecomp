@@ -4,28 +4,6 @@
 
 namespace DirtySDK
 {
-extern int g_netIdleThreadRun;
-
-extern int g_netIdleThreadBusy;
-
-void NetIdleCall();
-
-extern __int64 g_netTickQpcPerMs;
-
-extern NetCrit g_netCrit;
-
-extern int g_netIdleProcCount;
-
-extern int g_netIdleProcs[];
-
-struct NetCritT;
-
-extern NetCritT *g_netIdleCritPtr;
-
-void NetCritEnter(NetCritT *crit);
-
-void NetCritLeave(NetCritT *crit);
-
 int g_memGroupDepth;
 
 int g_memGroupStack[16] = {'dflt'};

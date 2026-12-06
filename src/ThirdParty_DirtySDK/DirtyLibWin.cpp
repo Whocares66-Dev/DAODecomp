@@ -5,36 +5,24 @@
 
 namespace DirtySDK
 {
-
-extern int g_netIdleThreadBusy;
-
 void NetIdleCall();
+void NetIdleReset();
 
-extern __int64 g_netTickQpcPerMs;
-
-extern NetCrit g_netCrit;
-
-extern int g_netIdleProcCount;
-
-extern int g_netIdleProcs[];
-
-extern int g_memGroupDepth;
-
-extern int g_memGroupStack[16];
-
-extern int g_memGroupStack[];
-
-NetCrit g_netIdleCrit;
-
-HANDLE g_netIdleThreadRun;
-
-int g_netTickUseQpc;
+NetCrit g_netCrit = {0};
+NetCrit g_netIdleCrit = {0};
+__int64 g_netTickQpcPerMs = 0;
+HANDLE g_netIdleThreadRun = 0;
+int g_netTickUseQpc = 0;
 
 typedef unsigned int(__cdecl *NetTickClockFn)();
+NetTickClockFn g_netTickClock = 0;
 
-NetTickClockFn g_netTickClock;
+// Real DirtySDK dirtylibwin.c debug hook statics (0x00C1DAAC..0x00C1DAB4)
+void *g_netLibDebugParm = 0;
+int(__cdecl *g_netLibDebugHook)(void *parm, const char *text) = 0;
 
-void NetIdleReset();
+NetCrit *g_netIdleCritPtr = &g_netIdleCrit;
+int g_netIdleThreadBusy = -1;
 
 extern "C" DWORD __stdcall GetTickCount(); // the exe calls the import thunk directly (no dllimport)
 
@@ -89,7 +77,7 @@ struct NetCritTryResult
     int value;
 };
 
-static __forceinline NetCritTryResult NetCritTryImpl(NetCrit *crit)
+static inline NetCritTryResult NetCritTryImpl(NetCrit *crit)
 {
     if (!crit)
         crit = &g_netCrit;
