@@ -926,7 +926,7 @@ GraphicsStructures::ObjectNodeEmitter::~ObjectNodeEmitter()
 }
 
 // FUNCTION: 0x00541610
-Graphics::IBaseObject *GraphicsStructures::ObjectNodeEmitter::GetOwnerObject()
+inline Graphics::IBaseObject *GraphicsStructures::ObjectNodeEmitter::GetOwnerObject()
 {
     return owner;
 }

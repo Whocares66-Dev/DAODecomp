@@ -27,6 +27,31 @@
 #include "Physics/MemoryStream.h"
 #include "Physics/ClothMeshPrototype.h"
 #include "Physics/PhysicsManager.h"
+#include "Gff4/FlatFile.h"
+
+inline __declspec(noinline) int Gff4::FlatFile::AddString(void *name)
+{
+    wchar_t *s = *(wchar_t **)name;
+    if (s == 0 || *s == L'\0')
+    {
+        return -1;
+    }
+    ECBase::ECString key(s);
+    unsigned int result;
+    if (strings.Contains(key))
+    {
+        unsigned int *v = &strings.GetOrDefault(key);
+        return *v;
+    }
+    short *data = *(short **)name;
+    unsigned int r = AppendData(2, 2, data, true, wcslen((wchar_t *)data) + 1);
+    unsigned int value = r;
+    refs.insert(RefMap::value_type(r, 0xE));
+    strings.Insert(key, value);
+    result = r;
+    return result;
+}
+
 #include "GraphicsStructures/XMLToGff4Converter.h"
 #include "GraphicsStructures/StreamData.h"
 #include "ECBase/ECDynArrayOps.h"
@@ -39,7 +64,6 @@
 #include "Gff4/Template.h"
 #include "Gff4/TemplateView.h"
 #include "Gff4/FlatRef.h"
-#include "Gff4/FlatFile.h"
 #include "Math/Vector4f.h"
 #include "Math/Vector3f.h"
 #include "WideStringStream.h"
@@ -67,7 +91,6 @@ namespace GraphicsStructures
 template <class T> T *__fastcall VectorFrontOrNull(ECBase::ECDynArray<T> *v);
 
 } // namespace GraphicsStructures
-
 template __declspec(noinline) std::vector<long>::~vector();
 
 __declspec(noinline) inline void Gff4::FlatRef::SetFloatField(void *field, const float *v)
@@ -182,8 +205,7 @@ namespace GraphicsStructures
 {
 unsigned int __cdecl GetVertexStride(VertexElement *elements); // 0x0053AFF0
 
-}
-
+} // namespace GraphicsStructures
 // ---- from g5.cpp
 
 struct AgeMapColor_598010
@@ -206,7 +228,6 @@ template <> __forceinline void ECDynArrayResizeDefault(std::vector<unsigned shor
 }
 
 } // namespace ECBase
-
 // The XML drive tuple stores the drive type followed by spring, damping, and force limit.
 typedef std::pair<unsigned int, Vector3> JointDrive;
 
@@ -256,7 +277,6 @@ static __forceinline void InitializeField(Field &field, unsigned int id, unsigne
 }
 
 } // namespace Gff4
-
 static __forceinline void InitializeField(Gff4::Field &field, unsigned int id, unsigned int type, unsigned int offset)
 {
     memset(&field, 0, sizeof(field));
@@ -279,7 +299,6 @@ static __forceinline int AddUniqueTemplate(ECBase::ECDynArray<Template> &templat
 }
 
 } // namespace Gff4
-
 #include "GraphicsStructures/MeshChunkXMLBuilder.h"
 #include "GraphicsStructures/StreamDataXMLBuilder.h"
 #include "Gff4/FlatListRef.h"
@@ -313,7 +332,6 @@ static __forceinline void StoreVector(Gff4::FlatRef &ref, unsigned int id, const
 }
 
 } // namespace GraphicsStructures
-
 #pragma intrinsic(_ReadBarrier, _WriteBarrier, _ReadWriteBarrier)
 
 static __forceinline unsigned char *ModelDataBegin(std::vector<unsigned char> &data)
@@ -1101,13 +1119,14 @@ template <class T> T *__fastcall VectorFrontOrNull(ECBase::ECDynArray<T> *v)
         return &v->front();
     return 0;
 }
-} // namespace GraphicsStructures
 
+} // namespace GraphicsStructures
 // FUNCTION: 0x00599C40 VectorFrontOrNull
 template ECBase::ECString *__fastcall GraphicsStructures::VectorFrontOrNull<ECBase::ECString>(
     ECBase::ECDynArray<ECBase::ECString> *);
 
 typedef WStringMap<Gff4::FlatRef> FlatRefMap;
+
 typedef FlatRefMap::Map::_Mybase FlatRefTree;
 
 namespace
@@ -1116,24 +1135,13 @@ struct FlatRefMapKeyAccess : FlatRefTree
 {
     using FlatRefTree::_Key;
 };
-} // namespace
 
+} // namespace
 // The checked lower_bound iterator is built inline from the tree's node search.
 // FUNCTION: 0x00599C90 std::_Tree::_Lbound
 template __declspec(noinline) FlatRefTree::_Nodeptr FlatRefTree::_Lbound(const FlatRefTree::key_type &) const;
 
-// FUNCTION: 0x0059D180
-template <> Gff4::FlatRef &FlatRefMap::operator[](const ECBase::ECString &key)
-{
-    Map::iterator where = map.lower_bound(key);
-    if (where == map.end() || map.key_comp()(key, FlatRefMapKeyAccess::_Key(where._Mynode())))
-    {
-        Gff4::FlatRef value;
-        value.file = 0;
-        where = map.insert(where, Map::value_type(key, value));
-    }
-    return where->second;
-}
+template <> Gff4::FlatRef &FlatRefMap::operator[](const ECBase::ECString &key);
 
 // FUNCTION: 0x00599DB0 ECBase::ECDynArray<enum GraphicsStructures::XMLNodeType>::Back
 // FUNCTION: 0x00599E80
@@ -1369,45 +1377,6 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLJointD6(XML_Document_Node *x
     SetDwordRefById(ref, 0x1816, static_cast<unsigned int>(d6Flags));
 }
 
-static __forceinline void SetDwordVal(Gff4::FlatRef *out, unsigned int id, const unsigned int *v)
-{
-    out->SetDwordField(out->GetTemplateView().FindFieldById(id), v);
-}
-
-static __forceinline void SetByteVal(Gff4::FlatRef *out, unsigned int id, const unsigned char *v)
-{
-    out->SetByteField(out->GetTemplateView().FindFieldById(id), v);
-}
-
-static __forceinline void SetDwordById(Gff4::FlatRef *out, unsigned int id, unsigned int value)
-{
-    out->SetDwordField(out->GetTemplateView().FindFieldById(id), &value);
-}
-
-static __forceinline void SetFloatVal(Gff4::FlatRef *out, unsigned int id, const float *v)
-{
-    out->SetFloatField(out->GetTemplateView().FindFieldById(id), v);
-}
-
-static __forceinline void SetVector4Val(Gff4::FlatRef *out, unsigned int id, const float *v)
-{
-    out->SetVector4Field(out->GetTemplateView().FindFieldById(id), v);
-}
-
-// x, y and z only, as Vector3f's copy constructor.
-static __forceinline void CopyXYZ(Math::Vector4f &out, const Vector3f &in)
-{
-    out.x = in.x;
-    out.y = in.y;
-    out.z = in.z;
-}
-
-static __forceinline void SetBoolById(Gff4::FlatRef *out, unsigned int id, bool value)
-{
-    unsigned char byte = value;
-    out->SetByteField(out->GetTemplateView().FindFieldById(id), &byte);
-}
-
 // FUNCTION: 0x0059BB60
 void GraphicsStructures::XMLToGff4Converter::ReadXMLJointPulley(XML_Document_Node *node, Gff4::FlatRef *ref)
 {
@@ -1462,6 +1431,34 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLJointPulley(XML_Document_Nod
         ref->SetByteField(ref->GetTemplateView().FindFieldById(0x17e9), &motorOn);
         ref->SetDwordField(ref->GetTemplateView().FindFieldById(0x17ea), &flags);
     }
+}
+
+static __forceinline void SetDwordVal(Gff4::FlatRef *out, unsigned int id, const unsigned int *v)
+{
+    out->SetDwordField(out->GetTemplateView().FindFieldById(id), v);
+}
+
+static __forceinline void SetByteVal(Gff4::FlatRef *out, unsigned int id, const unsigned char *v)
+{
+    out->SetByteField(out->GetTemplateView().FindFieldById(id), v);
+}
+
+static __forceinline void SetFloatVal(Gff4::FlatRef *out, unsigned int id, const float *v)
+{
+    out->SetFloatField(out->GetTemplateView().FindFieldById(id), v);
+}
+
+static __forceinline void SetVector4Val(Gff4::FlatRef *out, unsigned int id, const float *v)
+{
+    out->SetVector4Field(out->GetTemplateView().FindFieldById(id), v);
+}
+
+// x, y and z only, as Vector3f's copy constructor.
+static __forceinline void CopyXYZ(Math::Vector4f &out, const Vector3f &in)
+{
+    out.x = in.x;
+    out.y = in.y;
+    out.z = in.z;
 }
 
 // FUNCTION: 0x0059C110
@@ -1650,6 +1647,30 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLJointSpherical(XML_Document_
     modeValue = mode;
     SetDwordVal(ref, 0x17d2, &modeValue);
     SetDwordVal(ref, 0x17d3, &flags);
+}
+
+// FUNCTION: 0x0059D180
+template <> Gff4::FlatRef &FlatRefMap::operator[](const ECBase::ECString &key)
+{
+    Map::iterator where = map.lower_bound(key);
+    if (where == map.end() || map.key_comp()(key, FlatRefMapKeyAccess::_Key(where._Mynode())))
+    {
+        Gff4::FlatRef value;
+        value.file = 0;
+        where = map.insert(where, Map::value_type(key, value));
+    }
+    return where->second;
+}
+
+static __forceinline void SetBoolById(Gff4::FlatRef *out, unsigned int id, bool value)
+{
+    unsigned char byte = value;
+    out->SetByteField(out->GetTemplateView().FindFieldById(id), &byte);
+}
+
+static __forceinline void SetDwordById(Gff4::FlatRef *out, unsigned int id, unsigned int value)
+{
+    out->SetDwordField(out->GetTemplateView().FindFieldById(id), &value);
 }
 
 // FUNCTION: 0x0059D260 ECBase::ECDynArray<GraphicsStructures::StreamData *>::DeleteAll
@@ -1853,7 +1874,6 @@ typedef char StringListRegistrationStorageCheck[sizeof(StringListRegistration) >
                                                     : -1];
 
 } // namespace
-
 // FUNCTION: 0x0059DBB0
 void GraphicsStructures::XMLToGff4Converter::StorePHYMeshShapeCookedData(XML_Document_Node *xmlNode,
                                                                          Gff4::FlatRef *flatRef)
@@ -2726,7 +2746,6 @@ void XMLToGff4Converter::WriteMeshChunk(XML_Document_Node *xmlNode, Gff4::FlatRe
 }
 
 } // namespace GraphicsStructures
-
 // FUNCTION: 0x005A4770
 void GraphicsStructures::XMLToGff4Converter::ReadXMLClothAttachment(XML_Document_Node *node, Gff4::FlatRef *out)
 {

@@ -39,6 +39,23 @@ template __declspec(noinline) void std::list<GraphicsStructures::ObjectNodeBluep
 #include "Eclipse/IGraphicsInternal.h"
 #include "ECBase/ECDynArrayOps.h"
 
+ECBase::ECString g_headBaseNodeName(L"headBase");   // 0x00C31C24
+ECBase::ECString g_neckNodeName(L"Neck");           // 0x00C31C40
+ECBase::ECString g_mouthBaseNodeName(L"mouthBase"); // 0x00C31C5C
+
+// FUNCTION: 0x00ACF890 `dynamic initializer for 'g_headBaseNodeName''
+// FUNCTION: 0x00ACF8B0 `dynamic initializer for 'g_neckNodeName''
+// FUNCTION: 0x00ACF8D0 `dynamic initializer for 'g_mouthBaseNodeName''
+// FUNCTION: 0x00AD5E80 `dynamic atexit destructor for 'g_headBaseNodeName''
+// FUNCTION: 0x00AD5E90 `dynamic atexit destructor for 'g_neckNodeName''
+// FUNCTION: 0x00AD5EA0 `dynamic atexit destructor for 'g_mouthBaseNodeName''
+// FUNCTION: 0x00ACF8F0 `dynamic initializer for 'ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructures::Mesh> >::s_default''
+// FUNCTION: 0x00ACF910 `dynamic initializer for 'ECBase::ECDynArray<GraphicsStructures::ModelExport>::s_default''
+// FUNCTION: 0x00ACF930 `dynamic initializer for 'ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> >::s_default''
+// FUNCTION: 0x00AD5EB0 `dynamic atexit destructor for 'ECBase::ECDynArray<GraphicsStructures::ModelExport>::s_default''
+// FUNCTION: 0x00AD5EC0 `dynamic atexit destructor for 'ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructures::Mesh> >::s_default''
+// FUNCTION: 0x00AD5ED0 `dynamic atexit destructor for 'ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> >::s_default''
+
 // FUNCTION: 0x00565F10
 Multithreading::SynchSafePointer<GraphicsStructures::Mesh> *GraphicsStructures::ObjectBlueprint::GetMesh(unsigned index)
 {
