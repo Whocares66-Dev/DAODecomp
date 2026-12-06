@@ -2,19 +2,11 @@
 // (tools/tu_restore.py).
 
 #include "GraphicsStructures/ObjectBlueprint.h"
-#include "GraphicsStructures/ObjectNodeBlueprint.h"
-#include "GraphicsStructures/ObjectNode.h"
-#include "GraphicsStructures/Object.h"
 #include "GraphicsStructures/ExportValue.h"
 #include "GraphicsStructures/RemoteMaterial.h"
 #include "GraphicsStructures/GraphicsStructuresManager.h"
 #include "FacialAnimation/FacialAnimationManager.h"
 #include "FacialAnimation/FacialAnimationPlayer.h"
-#include "ChunkPool.h"
-#include "Renderer/LightState.h"
-#include "Math/Matrix4x4f.h"
-#include <algorithm>
-#include <functional>
 
 extern "C" void _ReadWriteBarrier();
 
@@ -24,19 +16,9 @@ extern "C" void _ReadWriteBarrier();
 template __declspec(noinline) void std::list<GraphicsStructures::ObjectNodeBlueprint *>::push_back(
     GraphicsStructures::ObjectNodeBlueprint *const &value);
 
-#include "Graphics/GraphicsDriver.h"
-#include "Graphics/IRenderableNode.h"
-#include "Graphics/MaterialObjectInstance.h"
-#include "GraphicsStructures/Mesh.h"
-#include "GraphicsStructures/ObjectNodeEmitter.h"
-#include "GraphicsStructures/Dependency.h"
 #include "GraphicsStructures/CrustHookMap.h"
-#include "GraphicsStructures/Morph.h"
-#include "GraphicsStructures/ObjectNodeCloth.h"
 #include "GraphicsStructures/ObjectNodeMesh.h"
 #include "Physics/PhysicsObject.h"
-#include "Eclipse/IGraphicsInternal.h"
-#include "ECBase/ECDynArrayOps.h"
 
 ECBase::ECString g_headBaseNodeName(L"headBase");   // 0x00C31C24
 ECBase::ECString g_neckNodeName(L"Neck");           // 0x00C31C40
@@ -59,7 +41,7 @@ ECBase::ECString g_mouthBaseNodeName(L"mouthBase"); // 0x00C31C5C
 Multithreading::SynchSafePointer<GraphicsStructures::Mesh> *GraphicsStructures::ObjectBlueprint::GetMesh(unsigned index)
 {
     if (index < meshes.Count())
-        return meshes.GetOrDefault(index);
+        return &meshes[index];
     const unsigned count = meshes.Count();
     if (count != 0)
     {
@@ -70,20 +52,7 @@ Multithreading::SynchSafePointer<GraphicsStructures::Mesh> *GraphicsStructures::
     return &ECBase::ECDynArray<Multithreading::SynchSafePointer<Mesh> >::s_default;
 }
 
-static __forceinline const ECBase::ECString &GetMeshName(ECBase::ECDynArray<ECBase::ECString> &names, unsigned index)
-{
-    ECBase::ECString *const volatile &first = names.RawFirstRef();
-    const ECBase::ECString *start = first;
-    unsigned count = start ? names.RawLast() - start : 0;
-    if (index < count)
-    {
-        const ECBase::ECString *name = first + index;
-        _ReadWriteBarrier();
-        return *name;
-    }
-    _ReadWriteBarrier();
-    return ECBase::ECDynArray<ECBase::ECString>::s_default;
-}
+static __forceinline const ECBase::ECString &GetMeshName(ECBase::ECDynArray<ECBase::ECString> &names, unsigned index);
 
 // FUNCTION: 0x00565F70
 void GraphicsStructures::ObjectBlueprint::GetMemoryFootprint(int *total, int *other)
@@ -108,6 +77,21 @@ void GraphicsStructures::ObjectBlueprint::GetMemoryFootprint(int *total, int *ot
     rootNodeBlueprint->GetMemoryFootprint(&rootBytes, &rootOther);
     *bytes += rootBytes;
     *other += rootOther;
+}
+
+static __forceinline const ECBase::ECString &GetMeshName(ECBase::ECDynArray<ECBase::ECString> &names, unsigned index)
+{
+    ECBase::ECString *const volatile &first = names.RawFirstRef();
+    const ECBase::ECString *start = first;
+    unsigned count = start ? names.RawLast() - start : 0;
+    if (index < count)
+    {
+        const ECBase::ECString *name = first + index;
+        _ReadWriteBarrier();
+        return *name;
+    }
+    _ReadWriteBarrier();
+    return ECBase::ECDynArray<ECBase::ECString>::s_default;
 }
 
 // FUNCTION: 0x00566410

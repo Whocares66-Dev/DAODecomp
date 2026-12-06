@@ -3,11 +3,9 @@
 
 #include "PCH/GraphicsPCH.h"
 #include "GraphicsStructures/Mesh.h"
-#include "Graphics/GraphicsDriver.h"
 #include "GraphicsStructures/MeshChunk.h"
 #include "D3DDriver/D3DIndexStreamDriver.h"
 #include "D3DDriver/D3DVertexStreamDriver.h"
-#include "ECBase/ECDynArrayOps.h"
 
 // FUNCTION: 0x00555280
 void GraphicsStructures::Mesh::CollectResourceFootprint(Graphics::MemoryFootprintTally *tally)

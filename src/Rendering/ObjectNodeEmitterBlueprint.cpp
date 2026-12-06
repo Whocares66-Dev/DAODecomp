@@ -5,24 +5,13 @@
 #define FADE_MAX(x) ((x) > 0.0f ? (x) : 0.0f)
 #define FADE_MIN(x) ((x) < 1.0f ? (x) : 1.0f)
 #include "GraphicsStructures/ObjectNodeEmitterBlueprint.h"
-#include "Math/Vector3f.h"
-#include "GraphicsStructures/ObjectNodeEmitter.h"
 #include "GraphicsStructures/ObjectNodeEmitterSpriteLinked.h"
 #include "GraphicsStructures/ObjectNodeEmitterMesh.h"
-#include "GraphicsStructures/Object.h"
 #include "GraphicsStructures/SplatObject.h"
 #include "Graphics/MaterialObjectManager.h"
 #include "Graphics/MemoryFootprintTally.h"
-#include "Math/VectorUA4f.h"
-#include <new>
-#include <string.h>
-#include "dao_vc8_intrin.h"
 #include "CCObject.h"
-#include "GraphicsStructures/AgeMapKey.h"
-#include "Math/Float4.h"
 #include "GraphicsStructures/SpawnVolumeMesh.h"
-#include <vector>
-#include "GraphicsStructures/EmitterSplatParameters.h"
 
 extern const int DAT_00AF7EA0;
 
@@ -320,7 +309,7 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterBlueprint::
     unsigned int count = children.size();
     for (unsigned int i = 0; i < count; ++i)
     {
-        ObjectNodeBlueprint *bp = *children.GetOrDefault(i);
+        ObjectNodeBlueprint *bp = children[i];
         _ReadWriteBarrier();
         GraphicsStructures::ObjectNode *child =
             bp->Instantiate(cursor, a2, owner, (Object *)a4, (ObjectBlueprint *)a5, (int *)a6);

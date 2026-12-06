@@ -3,8 +3,6 @@
 
 #include "PCH/GraphicsPCH.h"
 #include "Graphics/MaterialManager.h"
-#include "Graphics/GraphicsDriver.h"
-#include "ECBase/ECString.h"
 #include "Graphics/MaterialShaderManager.h"
 #include "Graphics/MaterialStateManager.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"

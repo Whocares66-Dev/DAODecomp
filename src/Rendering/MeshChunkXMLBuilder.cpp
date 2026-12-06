@@ -4,10 +4,6 @@
 #define XMLBUILDER_OUT_OF_LINE
 #include "GraphicsStructures/MeshChunkXMLBuilder.h"
 #include "GraphicsStructures/MeshXMLBuilder.h"
-#include "Gff4/FlatFile.h"
-#include "Gff4/TemplateView.h"
-#include <stdlib.h>
-#include <wchar.h>
 #include "GraphicsStructures/Mesh.h"
 #include "GraphicsStructures/MeshChunk.h"
 #include "Graphics/GraphicsDriver.h"
@@ -24,7 +20,6 @@ static __forceinline void SetByteById(Gff4::FlatRef &r, Gff4::TemplateView &tv, 
 
 #include "Gff4/FlatListRef.h"
 #include "GraphicsStructures/StreamDataXMLBuilder.h"
-#include "ECBase/ECString.h"
 #include "ECBase/ECStringHashParams.h"
 
 extern "C" int __cdecl _wcsicmp(const wchar_t *string1, const wchar_t *string2);
@@ -152,39 +147,20 @@ namespace
 
 }
 
-#include <intrin.h>
 #pragma intrinsic(_ReadWriteBarrier)
-#include <xmmintrin.h>
-#include "Multithreading/SynchSafePointer.h"
-#include "ECBase/ECDynArray.h"
-#include "Math/Vector3f.h"
-#include "Math/Vector4f.h"
-#include "Math/VectorUA4f.h"
-#include <malloc.h>
 #include <dao_x87.h>
-#include <new>
 #include <math.h>
-#include "XMLParser3000/ExpatParser.h"
 #include "D3DDriver/D3DIndexStreamDriver.h"
 #include "Resources.h"
-#include "ECResMan.h"
 
 template __declspec(noinline) void std::vector<unsigned>::resize(unsigned);
-
-#include "Gff4/FlatRef.h"
-#include "Gff4/Field.h"
 
 struct FlatRefLocal
 {
     int v[4];
 };
 
-#include "GraphicsStructures/XMLBuilder.h"
-#include <string.h>
-
 #include "GraphicsStructures/MeshBuilderXML2.h"
-#include "Gff4/Template.h"
-#include "ECBase/ECDynArrayOps.h"
 
 template __declspec(noinline) std::vector<void *>::~vector();
 
@@ -200,9 +176,6 @@ static __forceinline void AddMeshField(Gff4::Template &definition, unsigned int 
 {
     definition.AddField(id, Gff4::FieldType(type));
 }
-
-#include "Gff4/TypeWord.h"
-#include <algorithm>
 
 namespace Gff4
 {
@@ -239,10 +212,7 @@ static __forceinline int AddUniqueTemplate(ECBase::ECDynArray<Template> &templat
 
 } // namespace Gff4
 
-#include <ctype.h>
-#include <stdio.h>
 #include "WideStringStream.h"
-#include <hash_map>
 
 template <> std::wistream &std::wistream::get(wchar_t &ch);
 
@@ -310,10 +280,6 @@ __forceinline const XMLBuilder &InitializeXMLBuilder(XMLBuilder *builder)
 }
 
 } // namespace GraphicsStructures
-
-#include "GraphicsStructures/VertexElement.h"
-#include "Math/Sphere.h"
-#include "Math/AABB.h"
 
 namespace GraphicsStructures
 {
@@ -1694,6 +1660,14 @@ void GraphicsStructures::MeshChunkXMLBuilder::Finish()
     s3.c += indexCount;
 }
 
+// FUNCTION: 0x005831F0
+GraphicsStructures::MeshBuilderXML2::MeshBuilderXML2(XMLParser2::IXMLParser *parser, void *device)
+    : XMLParser2::XMLBuilderBase(parser), field8(0), device(device), field14(false), field1C(0), field2C(false),
+      field30(0), field34(0), field38(0), field3C(0), field40(0), mesh(0x4853454d, 0x312e3056), field_F0(0)
+{
+    DefineMeshTemplates();
+}
+
 // FUNCTION: 0x00582CD0
 void GraphicsStructures::MeshBuilderXML2::DefineMeshTemplates()
 {
@@ -1747,14 +1721,6 @@ void GraphicsStructures::MeshBuilderXML2::DefineMeshTemplates()
     AddMeshField(root, 0x1f61, 0);
     AddMeshField(root, 0x1f57, 0x80000000);
     mesh.SetRootTemplate(&root);
-}
-
-// FUNCTION: 0x005831F0
-GraphicsStructures::MeshBuilderXML2::MeshBuilderXML2(XMLParser2::IXMLParser *parser, void *device)
-    : XMLParser2::XMLBuilderBase(parser), field8(0), device(device), field14(false), field1C(0), field2C(false),
-      field30(0), field34(0), field38(0), field3C(0), field40(0), mesh(0x4853454d, 0x312e3056), field_F0(0)
-{
-    DefineMeshTemplates();
 }
 
 // Built at startup (0x00ACFB40..0x00ACFD20; atexit destructors 0x00AD6040..0x00AD6130).

@@ -3,18 +3,11 @@
 
 #include "PCH/GraphicsPCH.h"
 #include "Graphics/MaterialPass.h"
-#include "Graphics/GraphicsDriver.h"
-#include "Graphics/MaterialArtParameter.h"
-#include "Graphics/MaterialArtTexture.h"
-#include "Graphics/MaterialParam.h"
 #include "Graphics/MaterialParameterBlock.h"
 #include "Graphics/MaterialPixelShader.h"
-#include "Graphics/MaterialState.h"
 #include "Graphics/MaterialShaderManager.h"
-#include "Renderer/FrameBufferResource.h"
 #include "Graphics/MaterialStateManager.h"
 #include "Graphics/MaterialVertexShader.h"
-#include "D3DDriver/ShaderConstantTable.h"
 #include "Graphics/MaterialArtEffectTexture.h"
 #include "D3DDriver/D3DVertexShader.h"
 #include "D3DDriver/D3DPixelShader.h"
@@ -23,17 +16,11 @@
 #include "Graphics/TemplateShaderParam.h"
 #include "Graphics/MaterialPassParameterLess.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
-#include "Renderer/FrameBufferEffect.h"
-#include "Math/Vector4f.h"
-#include "Math/Matrix4x4f.h"
 #include "Renderer/FBBackbufferResource.h"
 #include "Renderer/FBRenderTargetResource.h"
-#include <algorithm>
-#include <string.h>
 #include "Graphics/MaterialEffectPass.h"
 #include "Renderer/FrameBufferEffects.h"
 #include "Renderer/FrameBufferStage.h"
-#include "ECBase/ECDynArrayOps.h"
 
 int Graphics::MaterialPass::s_frameStat;
 
@@ -399,7 +386,7 @@ void Graphics::MaterialPass::GetMemoryFootprint(int *size, int *shared)
         {
             do
             {
-                (*artParameters.GetOrDefault(i))->GetMemoryFootprint(&subSize, &subShared);
+                artParameters[i]->GetMemoryFootprint(&subSize, &subShared);
                 *total += subSize;
                 *common += subShared;
                 ++i;
@@ -413,7 +400,7 @@ void Graphics::MaterialPass::GetMemoryFootprint(int *size, int *shared)
         {
             do
             {
-                (*field78.GetOrDefault(i))->GetMemoryFootprint(&subSize, &subShared);
+                field78[i]->GetMemoryFootprint(&subSize, &subShared);
                 *total += subSize;
                 *common += subShared;
                 ++i;
@@ -427,7 +414,7 @@ void Graphics::MaterialPass::GetMemoryFootprint(int *size, int *shared)
         {
             do
             {
-                (*field88.GetOrDefault(i))->GetMemoryFootprint(&subSize, &subShared);
+                field88[i]->GetMemoryFootprint(&subSize, &subShared);
                 *total += subSize;
                 *common += subShared;
                 ++i;
@@ -535,7 +522,7 @@ void Graphics::MaterialParameterBlock::UploadConstantRanges(GraphicsDriver *devi
     {
         do
         {
-            Range *range = ranges.GetOrDefault(i);
+            Range *range = &ranges[i];
             device->SetShaderConstants(range->startRegister,
                                        static_cast<char *>(MaterialPass::s_parameterPoolBlock) +
                                            range->slotOffset * 16 + parameterOffset,
@@ -834,6 +821,43 @@ void Graphics::MaterialPass::BuildConstantRanges(ECBase::ECDynArray<MaterialPara
             }
         }
     }
+}
+
+// FUNCTION: 0x005063B0
+void Graphics::MaterialPass::InitParameterBlock(MaterialParameterBlock *block)
+{
+    block->Reset();
+    block->Allocate(registers);
+    block->owner = this;
+
+    unsigned n = fieldF4.InlineSize();
+    for (unsigned i = 0; i < n; ++i)
+    {
+        ParamRange *r = fieldF4.GetOrDefault(i);
+        block->AddRange(r->slotOffset, r->startRegister, r->count, r->floatFlag, 1);
+    }
+    n = field104.InlineSize();
+    for (unsigned i = 0; i < n; ++i)
+    {
+        ParamRange *r = field104.GetOrDefault(i);
+        block->AddRange(r->slotOffset, r->startRegister, r->count, r->floatFlag, 0);
+    }
+}
+
+// FUNCTION: 0x005064B0
+Graphics::MaterialEffectPass::MaterialEffectPass() : effect(0)
+{
+    valid = false;
+}
+
+// FUNCTION: 0x00506520
+bool Graphics::MaterialPass::Load()
+{
+    bool vertexLoaded = LoadVertexShader();
+    bool pixelLoaded = LoadPixelShader();
+    if (vertexLoaded && pixelLoaded)
+        ResolveParameters();
+    return vertexLoaded && pixelLoaded;
 }
 
 // FUNCTION: 0x00505150
@@ -1320,43 +1344,6 @@ void Graphics::MaterialPass::LoadStateBlock(const std::wstring &name)
         }
         state = local;
     }
-}
-
-// FUNCTION: 0x005063B0
-void Graphics::MaterialPass::InitParameterBlock(MaterialParameterBlock *block)
-{
-    block->Reset();
-    block->Allocate(registers);
-    block->owner = this;
-
-    unsigned n = fieldF4.InlineSize();
-    for (unsigned i = 0; i < n; ++i)
-    {
-        ParamRange *r = fieldF4.GetOrDefault(i);
-        block->AddRange(r->slotOffset, r->startRegister, r->count, r->floatFlag, 1);
-    }
-    n = field104.InlineSize();
-    for (unsigned i = 0; i < n; ++i)
-    {
-        ParamRange *r = field104.GetOrDefault(i);
-        block->AddRange(r->slotOffset, r->startRegister, r->count, r->floatFlag, 0);
-    }
-}
-
-// FUNCTION: 0x005064B0
-Graphics::MaterialEffectPass::MaterialEffectPass() : effect(0)
-{
-    valid = false;
-}
-
-// FUNCTION: 0x00506520
-bool Graphics::MaterialPass::Load()
-{
-    bool vertexLoaded = LoadVertexShader();
-    bool pixelLoaded = LoadPixelShader();
-    if (vertexLoaded && pixelLoaded)
-        ResolveParameters();
-    return vertexLoaded && pixelLoaded;
 }
 
 // FUNCTION: 0x00506550
