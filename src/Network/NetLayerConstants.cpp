@@ -1,11 +1,47 @@
 // Constants the exe keeps in .rdata and loads from memory (defined here, away from their users, so the compiler does
 // not fold them).
+// CNetLayer message flags, target IDs, update masks, state codes, and timeout/buffer constants
+// (GOG .rdata 0x00B5889C..0x00B5890B, 112 B).
+extern const int DAT_00B5889C = 1;
+extern const int DAT_00B588A0 = 2;
+extern const int DAT_00B588A4 = 4;
+extern const int DAT_00B588A8 = 16;
+extern const int DAT_00B588AC = 32;
+extern const int DAT_00B588B0 = -1;
 extern const int DAT_00B588B4 = -2;
+extern const int DAT_00B588B8 = -3;
+extern const int DAT_00B588BC = -9;
 extern const int DAT_00B588C0 = 4194304;
 extern const int DAT_00B588C4 = 8388608;
+extern const unsigned char DAT_00B588C8 = 1;
+extern const unsigned char DAT_00B588C9 = 2;
+extern const unsigned char DAT_00B588CA = 3;
+extern const unsigned char DAT_00B588CB = 4;
+extern const unsigned char DAT_00B588CC = 5;
+extern const unsigned char DAT_00B588CD = 6;
+extern const unsigned char DAT_00B588CE = 7;
+extern const unsigned char DAT_00B588CF = 8;
+extern const unsigned char DAT_00B588D0 = 9;
+extern const unsigned char DAT_00B588D1 = 10;
+extern const unsigned char DAT_00B588D2 = 11;
+extern const unsigned char DAT_00B588D3 = 12;
+extern const unsigned char DAT_00B588D4 = 13;
+extern const unsigned char DAT_00B588D5 = 15;
 extern const unsigned char DAT_00B588D6 = 16;
+extern const unsigned char DAT_00B588D7 = 32;
+extern const int DAT_00B588D8 = 384;
+extern const int DAT_00B588DC = 2;
+extern const int DAT_00B588E0 = 7285;
+extern const int DAT_00B588E4 = 2;
+extern const int DAT_00B588E8 = 131072;
+extern const int DAT_00B588EC = 128;
 extern const int DAT_00B588F0 = 7;
+extern const int DAT_00B588F4 = 3000;
+extern const int DAT_00B588F8 = 10000;
+extern const int DAT_00B588FC = 30000;
+extern const int DAT_00B58900 = 2;
 extern const int DAT_00B58904 = -1;
+extern const int DAT_00B58908 = 30;
 extern const int DAT_00B58DE0 = 8;
 extern const int DAT_00B58DE4 = 1;
 extern const int DAT_00B58DE8 = 3;

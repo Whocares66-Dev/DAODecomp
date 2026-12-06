@@ -160,132 +160,6 @@ static __forceinline void RegisterLinkFunction(FxLinkFn *p)
     }
 }
 
-// FUNCTION: 0x00A10120
-FxClass *CreateFxLinkFnClass()
-{
-    return new FxClass("FxLinkFn", 0,
-                       g_fxNamedObjectClass ? g_fxNamedObjectClass
-                                            : (g_fxNamedObjectClass = FxNamedObject::ConstructClassDesc()),
-                       sizeof(FxLinkFn), ReturnNullObject);
-}
-
-// FUNCTION: 0x00A101B0
-void __fastcall DestroyLinkFunctionName(FxName *name)
-{
-    name->~FxName();
-}
-
-// FUNCTION: 0x00A101C0
-FxLinkFn *FindLinkFunction(const FxName &name)
-{
-    if (g_fxLinkFnRegistry)
-    {
-        unsigned int count = g_fxLinkFnRegistry->count;
-        for (unsigned int i = 0; i < count; ++i)
-        {
-            FxName &current = g_fxLinkFnRegistry->data[i]->name;
-            if (current == name)
-                return g_fxLinkFnRegistry->data[i];
-        }
-    }
-    return 0;
-}
-
-// FUNCTION: 0x00A10230
-int GetLinkFunctionType(const FxName &name)
-{
-    FxLinkFn *function = FindLinkFunction(name);
-    if (function)
-        return function->vf20();
-    return -1;
-}
-
-// FUNCTION: 0x00A10250
-FxClass *CreateFxNullLinkFnClass()
-{
-    return new FxClass("FxNullLinkFn", 0, g_fxLinkFnClass ? g_fxLinkFnClass : (g_fxLinkFnClass = CreateFxLinkFnClass()),
-                       sizeof(FxNullLinkFn), ReturnNullObject);
-}
-
-// FUNCTION: 0x00A102E0
-FxClass *CreateFxLinearLinkFnClass()
-{
-    return new FxClass("FxLinearLinkFn", 0,
-                       g_fxLinkFnClass ? g_fxLinkFnClass : (g_fxLinkFnClass = CreateFxLinkFnClass()),
-                       sizeof(FxLinearLinkFn), ReturnNullObject);
-}
-
-// FUNCTION: 0x00A10370
-FxClass *CreateFxQuadraticLinkFnClass()
-{
-    return new FxClass("FxQuadraticLinkFn", 0,
-                       g_fxLinkFnClass ? g_fxLinkFnClass : (g_fxLinkFnClass = CreateFxLinkFnClass()),
-                       sizeof(FxQuadraticLinkFn), ReturnNullObject);
-}
-
-// FUNCTION: 0x00A10400
-FxClass *CreateFxCubicLinkFnClass()
-{
-    return new FxClass("FxCubicLinkFn", 0,
-                       g_fxLinkFnClass ? g_fxLinkFnClass : (g_fxLinkFnClass = CreateFxLinkFnClass()),
-                       sizeof(FxCubicLinkFn), ReturnNullObject);
-}
-
-// FUNCTION: 0x00A10490
-FxClass *CreateFxSqrtLinkFnClass()
-{
-    return new FxClass("FxSqrtLinkFn", 0, g_fxLinkFnClass ? g_fxLinkFnClass : (g_fxLinkFnClass = CreateFxLinkFnClass()),
-                       sizeof(FxSqrtLinkFn), ReturnNullObject);
-}
-
-// FUNCTION: 0x00A10520
-FxClass *CreateFxNegateLinkFnClass()
-{
-    return new FxClass("FxNegateLinkFn", 0,
-                       g_fxLinkFnClass ? g_fxLinkFnClass : (g_fxLinkFnClass = CreateFxLinkFnClass()),
-                       sizeof(FxNegateLinkFn), ReturnNullObject);
-}
-
-// FUNCTION: 0x00A105B0
-FxClass *CreateFxInverseLinkFnClass()
-{
-    return new FxClass("FxInverseLinkFn", 0,
-                       g_fxLinkFnClass ? g_fxLinkFnClass : (g_fxLinkFnClass = CreateFxLinkFnClass()),
-                       sizeof(FxInverseLinkFn), ReturnNullObject);
-}
-
-// FUNCTION: 0x00A10640
-FxClass *CreateFxOneClampLinkFnClass()
-{
-    return new FxClass("FxOneClampLinkFn", 0,
-                       g_fxLinkFnClass ? g_fxLinkFnClass : (g_fxLinkFnClass = CreateFxLinkFnClass()),
-                       sizeof(FxOneClampLinkFn), ReturnNullObject);
-}
-
-// FUNCTION: 0x00A106D0
-FxClass *CreateFxConstantLinkFnClass()
-{
-    return new FxClass("FxConstantLinkFn", 0,
-                       g_fxLinkFnClass ? g_fxLinkFnClass : (g_fxLinkFnClass = CreateFxLinkFnClass()),
-                       sizeof(FxConstantLinkFn), ReturnNullObject);
-}
-
-// FUNCTION: 0x00A10760
-FxClass *CreateFxCorrectiveLinkFnClass()
-{
-    return new FxClass("FxCorrectiveLinkFn", 0,
-                       g_fxLinkFnClass ? g_fxLinkFnClass : (g_fxLinkFnClass = CreateFxLinkFnClass()),
-                       sizeof(FxCorrectiveLinkFn), ReturnNullObject);
-}
-
-// FUNCTION: 0x00A107F0
-FxClass *CreateFxClampedLinearLinkFnClass()
-{
-    return new FxClass("FxClampedLinearLinkFn", 0,
-                       g_fxLinkFnClass ? g_fxLinkFnClass : (g_fxLinkFnClass = CreateFxLinkFnClass()),
-                       sizeof(FxClampedLinearLinkFn), ReturnNullObject);
-}
-
 // FUNCTION: 0x00A10880
 void CopyConstructNamedValue(FxAnim::NamedValue *destination, const FxAnim::NamedValue &source)
 {
@@ -498,6 +372,275 @@ template <> void FxArray<FxLinkFn::Param>::PushBack(const FxLinkFn::Param &value
         ++count;
     }
 }
+
+FxClass *FUN_00A0DBC0(const FxName &name);
+
+// Serializes a node pointer using its archive index and type name.
+// FUNCTION: 0x00A11620
+FxArchive &FUN_00A11620(FxArchive &archive, FxFaceGraphNode *&node)
+{
+    FxArchive *ar = &archive;
+    if (ar->IsLoading())
+    {
+        unsigned index = -1;
+        ar->operator<<(index);
+        if (index != -1)
+        {
+            FxFaceGraphNode *found = static_cast<FxFaceGraphNode *>(ar->GetObject(index));
+            if (found)
+            {
+                node = found;
+                return *ar;
+            }
+
+            FxClass *item;
+            if (ar->GetArchiveVersion() >= 0x640)
+            {
+                FxName name;
+                archive << name;
+                item = FUN_00A0DBC0(name);
+            }
+            else
+            {
+                FxArray<char> text;
+                reinterpret_cast<FxString &>(text).Serialize(&archive);
+                char *str = text.data;
+                if (!str)
+                {
+                    str = static_cast<char *>(FxAlloc(16));
+                    unsigned oldCapacity = text.capacity;
+                    text.data = str;
+                    text.capacity = 16;
+                    text.count = 0;
+                    FxFree(0, oldCapacity);
+                }
+                str[text.count] = '\0';
+                FxName name(str);
+                item = FUN_00A0DBC0(name);
+            }
+
+            unsigned version;
+            ar->operator<<(version);
+            if (item)
+            {
+                FxFaceGraphNode *obj = static_cast<FxFaceGraphNode *>(item->ConstructObject());
+                if (obj)
+                {
+                    obj->Serialize(archive);
+                    node = obj;
+                    ar->AddObject(obj, index);
+                }
+            }
+        }
+        else
+        {
+            node = 0;
+        }
+    }
+    else
+    {
+        if (node)
+        {
+            bool missing = ar->FindObject(node) == -1;
+            unsigned index = ar->AddObject(node, -1);
+            ar->operator<<(index);
+            if (missing)
+            {
+                FxName name(node->vf00()->GetName());
+                unsigned version = node->vf00()->GetSize();
+                (archive << name).operator<<(version);
+                node->Serialize(archive);
+            }
+        }
+        else
+        {
+            unsigned index = -1;
+            ar->operator<<(index);
+        }
+    }
+    return *ar;
+}
+
+// FUNCTION: 0x00A118E0
+FxArchive &FxLinkFnParameters::Serialize(FxArchive &archive, FxArray<float> &parameters)
+{
+    unsigned short version = archive.SerializeClassVersion("FxLinkFnParameters", 1, 1);
+    parameters.Serialize(archive);
+    if (archive.IsLoading() && version < 1)
+    {
+        FxFaceGraphNode *node = 0;
+        FUN_00A11620(archive, node);
+        if (node)
+            delete node;
+    }
+    return archive;
+}
+
+// FUNCTION: 0x00A11950
+FxLinkFn::FxLinkFn() : params(0u), unk20(0)
+{
+}
+
+// FUNCTION: 0x00A119B0 OC3Ent::Face::FxLinkFn::`scalar deleting destructor'
+
+// FUNCTION: 0x00A119D0
+FxNullLinkFn::FxNullLinkFn(const char *name) : description(" This link function type has been deprecated. ", -1)
+{
+    SetName(name);
+}
+
+// FUNCTION: 0x00A11A70 OC3Ent::Face::FxNullLinkFn::`scalar deleting destructor'
+
+// FUNCTION: 0x00A11A90
+FxLinearLinkFn::FxLinearLinkFn() : description(" y = m * x + b ", -1)
+{
+    {
+        FxName linkName("linear");
+        SetName(linkName);
+    }
+    extraParams.Reserve(2);
+    {
+        Param param = {"m", 1.0f};
+        extraParams.PushBack(param);
+    }
+    {
+        Param param = {"b", 0.0f};
+        extraParams.PushBack(param);
+    }
+}
+
+// FUNCTION: 0x00A11BA0 OC3Ent::Face::FxLinearLinkFn::`scalar deleting destructor'
+
+// FUNCTION: 0x00A11BC0
+FxQuadraticLinkFn::FxQuadraticLinkFn() : description(" y = a * x ^2 ", -1)
+{
+    {
+        FxName linkName("quadratic");
+        SetName(linkName);
+    }
+    {
+        Param param = {"a", 1.0f};
+        extraParams.PushBack(param);
+    }
+}
+
+// FUNCTION: 0x00A11C90 OC3Ent::Face::FxQuadraticLinkFn::`scalar deleting destructor'
+
+// FUNCTION: 0x00A11CB0
+FxCubicLinkFn::FxCubicLinkFn() : description(" y = a * x ^3 ", -1)
+{
+    {
+        FxName linkName("cubic");
+        SetName(linkName);
+    }
+    {
+        Param param = {"a", 1.0f};
+        extraParams.PushBack(param);
+    }
+}
+
+// FUNCTION: 0x00A11D80 OC3Ent::Face::FxCubicLinkFn::`scalar deleting destructor'
+
+// FUNCTION: 0x00A11DA0
+FxSqrtLinkFn::FxSqrtLinkFn() : description(" y = a * sqrt( x ) ", -1)
+{
+    {
+        FxName linkName("square root");
+        SetName(linkName);
+    }
+    {
+        Param param = {"a", 1.0f};
+        extraParams.PushBack(param);
+    }
+}
+
+// FUNCTION: 0x00A11E70 OC3Ent::Face::FxSqrtLinkFn::`scalar deleting destructor'
+
+// FUNCTION: 0x00A11E90
+FxNegateLinkFn::FxNegateLinkFn() : description(" y = - x ", -1)
+{
+    FxName linkName("negate");
+    SetName(linkName);
+}
+
+// FUNCTION: 0x00A11F30 OC3Ent::Face::FxNegateLinkFn::`scalar deleting destructor'
+
+// FUNCTION: 0x00A11F50
+FxInverseLinkFn::FxInverseLinkFn() : description(" y = 1 / x ", -1)
+{
+    FxName linkName("inverse");
+    SetName(linkName);
+}
+
+// FUNCTION: 0x00A11FF0 OC3Ent::Face::FxInverseLinkFn::`scalar deleting destructor'
+
+// FUNCTION: 0x00A12010
+FxOneClampLinkFn::FxOneClampLinkFn() : description(" y = [1 if x <= 1] or [1 / x if x > 1) ", -1)
+{
+    FxName linkName("oneclamp");
+    SetName(linkName);
+}
+
+// FUNCTION: 0x00A120B0 OC3Ent::Face::FxOneClampLinkFn::`scalar deleting destructor'
+
+// FUNCTION: 0x00A120D0
+FxConstantLinkFn::FxConstantLinkFn() : description(" y = c ", -1)
+{
+    {
+        FxName linkName("constant");
+        SetName(linkName);
+    }
+    {
+        Param param = {"c", 1.0f};
+        extraParams.PushBack(param);
+    }
+}
+
+// FUNCTION: 0x00A121A0 OC3Ent::Face::FxConstantLinkFn::`scalar deleting destructor'
+
+// FUNCTION: 0x00A121C0
+FxCorrectiveLinkFn::FxCorrectiveLinkFn() : description(" x corrects for y ", -1)
+{
+    {
+        FxName linkName("corrective");
+        SetName(linkName);
+    }
+    {
+        Param param = {"Correction Factor", 1.0f};
+        extraParams.PushBack(param);
+    }
+    unk20 = 1;
+}
+
+// FUNCTION: 0x00A122A0 OC3Ent::Face::FxCorrectiveLinkFn::`scalar deleting destructor'
+
+// FUNCTION: 0x00A122C0
+FxClampedLinearLinkFn::FxClampedLinearLinkFn() : description(" y = m * x ", -1)
+{
+    {
+        FxName linkName("clamped linear");
+        SetName(linkName);
+    }
+    extraParams.Reserve(4);
+    {
+        Param param = {"m", 1.0f};
+        extraParams.PushBack(param);
+    }
+    {
+        Param param = {"clampx", 0.0f};
+        extraParams.PushBack(param);
+    }
+    {
+        Param param = {"clampy", 0.0f};
+        extraParams.PushBack(param);
+    }
+    {
+        Param param = {"clampdir", 1.0f};
+        extraParams.PushBack(param);
+    }
+}
+
+// FUNCTION: 0x00A12430 OC3Ent::Face::FxClampedLinearLinkFn::`scalar deleting destructor'
 
 // FUNCTION: 0x00A10CA0
 FxLinkFn::~FxLinkFn()
@@ -807,274 +950,131 @@ void FxClampedLinearLinkFn::vf04()
     type->GetCurrentVersion();
 }
 
-FxClass *FUN_00A0DBC0(const FxName &name);
-
-// Serializes a node pointer using its archive index and type name.
-// FUNCTION: 0x00A11620
-FxArchive &FUN_00A11620(FxArchive &archive, FxFaceGraphNode *&node)
+// FUNCTION: 0x00A10120
+FxClass *CreateFxLinkFnClass()
 {
-    FxArchive *ar = &archive;
-    if (ar->IsLoading())
+    return new FxClass("FxLinkFn", 0,
+                       g_fxNamedObjectClass ? g_fxNamedObjectClass
+                                            : (g_fxNamedObjectClass = FxNamedObject::ConstructClassDesc()),
+                       sizeof(FxLinkFn), ReturnNullObject);
+}
+
+// FUNCTION: 0x00A101B0
+void __fastcall DestroyLinkFunctionName(FxName *name)
+{
+    name->~FxName();
+}
+
+// FUNCTION: 0x00A101C0
+FxLinkFn *FindLinkFunction(const FxName &name)
+{
+    if (g_fxLinkFnRegistry)
     {
-        unsigned index = -1;
-        ar->operator<<(index);
-        if (index != -1)
+        unsigned int count = g_fxLinkFnRegistry->count;
+        for (unsigned int i = 0; i < count; ++i)
         {
-            FxFaceGraphNode *found = static_cast<FxFaceGraphNode *>(ar->GetObject(index));
-            if (found)
-            {
-                node = found;
-                return *ar;
-            }
-
-            FxClass *item;
-            if (ar->GetArchiveVersion() >= 0x640)
-            {
-                FxName name;
-                archive << name;
-                item = FUN_00A0DBC0(name);
-            }
-            else
-            {
-                FxArray<char> text;
-                reinterpret_cast<FxString &>(text).Serialize(&archive);
-                char *str = text.data;
-                if (!str)
-                {
-                    str = static_cast<char *>(FxAlloc(16));
-                    unsigned oldCapacity = text.capacity;
-                    text.data = str;
-                    text.capacity = 16;
-                    text.count = 0;
-                    FxFree(0, oldCapacity);
-                }
-                str[text.count] = '\0';
-                FxName name(str);
-                item = FUN_00A0DBC0(name);
-            }
-
-            unsigned version;
-            ar->operator<<(version);
-            if (item)
-            {
-                FxFaceGraphNode *obj = static_cast<FxFaceGraphNode *>(item->ConstructObject());
-                if (obj)
-                {
-                    obj->Serialize(archive);
-                    node = obj;
-                    ar->AddObject(obj, index);
-                }
-            }
-        }
-        else
-        {
-            node = 0;
+            FxName &current = g_fxLinkFnRegistry->data[i]->name;
+            if (current == name)
+                return g_fxLinkFnRegistry->data[i];
         }
     }
-    else
-    {
-        if (node)
-        {
-            bool missing = ar->FindObject(node) == -1;
-            unsigned index = ar->AddObject(node, -1);
-            ar->operator<<(index);
-            if (missing)
-            {
-                FxName name(node->vf00()->GetName());
-                unsigned version = node->vf00()->GetSize();
-                (archive << name).operator<<(version);
-                node->Serialize(archive);
-            }
-        }
-        else
-        {
-            unsigned index = -1;
-            ar->operator<<(index);
-        }
-    }
-    return *ar;
+    return 0;
 }
 
-// FUNCTION: 0x00A118E0
-FxArchive &FxLinkFnParameters::Serialize(FxArchive &archive, FxArray<float> &parameters)
+// FUNCTION: 0x00A10230
+int GetLinkFunctionType(const FxName &name)
 {
-    unsigned short version = archive.SerializeClassVersion("FxLinkFnParameters", 1, 1);
-    parameters.Serialize(archive);
-    if (archive.IsLoading() && version < 1)
-    {
-        FxFaceGraphNode *node = 0;
-        FUN_00A11620(archive, node);
-        if (node)
-            delete node;
-    }
-    return archive;
+    FxLinkFn *function = FindLinkFunction(name);
+    if (function)
+        return function->vf20();
+    return -1;
 }
 
-// FUNCTION: 0x00A11950
-FxLinkFn::FxLinkFn() : params(0u), unk20(0)
+// FUNCTION: 0x00A10250
+FxClass *CreateFxNullLinkFnClass()
 {
+    return new FxClass("FxNullLinkFn", 0, g_fxLinkFnClass ? g_fxLinkFnClass : (g_fxLinkFnClass = CreateFxLinkFnClass()),
+                       sizeof(FxNullLinkFn), ReturnNullObject);
 }
 
-// FUNCTION: 0x00A119B0 OC3Ent::Face::FxLinkFn::`scalar deleting destructor'
-
-// FUNCTION: 0x00A119D0
-FxNullLinkFn::FxNullLinkFn(const char *name) : description(" This link function type has been deprecated. ", -1)
+// FUNCTION: 0x00A102E0
+FxClass *CreateFxLinearLinkFnClass()
 {
-    SetName(name);
+    return new FxClass("FxLinearLinkFn", 0,
+                       g_fxLinkFnClass ? g_fxLinkFnClass : (g_fxLinkFnClass = CreateFxLinkFnClass()),
+                       sizeof(FxLinearLinkFn), ReturnNullObject);
 }
 
-// FUNCTION: 0x00A11A70 OC3Ent::Face::FxNullLinkFn::`scalar deleting destructor'
-
-// FUNCTION: 0x00A11A90
-FxLinearLinkFn::FxLinearLinkFn() : description(" y = m * x + b ", -1)
+// FUNCTION: 0x00A10370
+FxClass *CreateFxQuadraticLinkFnClass()
 {
-    {
-        FxName linkName("linear");
-        SetName(linkName);
-    }
-    extraParams.Reserve(2);
-    {
-        Param param = {"m", 1.0f};
-        extraParams.PushBack(param);
-    }
-    {
-        Param param = {"b", 0.0f};
-        extraParams.PushBack(param);
-    }
+    return new FxClass("FxQuadraticLinkFn", 0,
+                       g_fxLinkFnClass ? g_fxLinkFnClass : (g_fxLinkFnClass = CreateFxLinkFnClass()),
+                       sizeof(FxQuadraticLinkFn), ReturnNullObject);
 }
 
-// FUNCTION: 0x00A11BA0 OC3Ent::Face::FxLinearLinkFn::`scalar deleting destructor'
-
-// FUNCTION: 0x00A11BC0
-FxQuadraticLinkFn::FxQuadraticLinkFn() : description(" y = a * x ^2 ", -1)
+// FUNCTION: 0x00A10400
+FxClass *CreateFxCubicLinkFnClass()
 {
-    {
-        FxName linkName("quadratic");
-        SetName(linkName);
-    }
-    {
-        Param param = {"a", 1.0f};
-        extraParams.PushBack(param);
-    }
+    return new FxClass("FxCubicLinkFn", 0,
+                       g_fxLinkFnClass ? g_fxLinkFnClass : (g_fxLinkFnClass = CreateFxLinkFnClass()),
+                       sizeof(FxCubicLinkFn), ReturnNullObject);
 }
 
-// FUNCTION: 0x00A11C90 OC3Ent::Face::FxQuadraticLinkFn::`scalar deleting destructor'
-
-// FUNCTION: 0x00A11CB0
-FxCubicLinkFn::FxCubicLinkFn() : description(" y = a * x ^3 ", -1)
+// FUNCTION: 0x00A10490
+FxClass *CreateFxSqrtLinkFnClass()
 {
-    {
-        FxName linkName("cubic");
-        SetName(linkName);
-    }
-    {
-        Param param = {"a", 1.0f};
-        extraParams.PushBack(param);
-    }
+    return new FxClass("FxSqrtLinkFn", 0, g_fxLinkFnClass ? g_fxLinkFnClass : (g_fxLinkFnClass = CreateFxLinkFnClass()),
+                       sizeof(FxSqrtLinkFn), ReturnNullObject);
 }
 
-// FUNCTION: 0x00A11D80 OC3Ent::Face::FxCubicLinkFn::`scalar deleting destructor'
-
-// FUNCTION: 0x00A11DA0
-FxSqrtLinkFn::FxSqrtLinkFn() : description(" y = a * sqrt( x ) ", -1)
+// FUNCTION: 0x00A10520
+FxClass *CreateFxNegateLinkFnClass()
 {
-    {
-        FxName linkName("square root");
-        SetName(linkName);
-    }
-    {
-        Param param = {"a", 1.0f};
-        extraParams.PushBack(param);
-    }
+    return new FxClass("FxNegateLinkFn", 0,
+                       g_fxLinkFnClass ? g_fxLinkFnClass : (g_fxLinkFnClass = CreateFxLinkFnClass()),
+                       sizeof(FxNegateLinkFn), ReturnNullObject);
 }
 
-// FUNCTION: 0x00A11E70 OC3Ent::Face::FxSqrtLinkFn::`scalar deleting destructor'
-
-// FUNCTION: 0x00A11E90
-FxNegateLinkFn::FxNegateLinkFn() : description(" y = - x ", -1)
+// FUNCTION: 0x00A105B0
+FxClass *CreateFxInverseLinkFnClass()
 {
-    FxName linkName("negate");
-    SetName(linkName);
+    return new FxClass("FxInverseLinkFn", 0,
+                       g_fxLinkFnClass ? g_fxLinkFnClass : (g_fxLinkFnClass = CreateFxLinkFnClass()),
+                       sizeof(FxInverseLinkFn), ReturnNullObject);
 }
 
-// FUNCTION: 0x00A11F30 OC3Ent::Face::FxNegateLinkFn::`scalar deleting destructor'
-
-// FUNCTION: 0x00A11F50
-FxInverseLinkFn::FxInverseLinkFn() : description(" y = 1 / x ", -1)
+// FUNCTION: 0x00A10640
+FxClass *CreateFxOneClampLinkFnClass()
 {
-    FxName linkName("inverse");
-    SetName(linkName);
+    return new FxClass("FxOneClampLinkFn", 0,
+                       g_fxLinkFnClass ? g_fxLinkFnClass : (g_fxLinkFnClass = CreateFxLinkFnClass()),
+                       sizeof(FxOneClampLinkFn), ReturnNullObject);
 }
 
-// FUNCTION: 0x00A11FF0 OC3Ent::Face::FxInverseLinkFn::`scalar deleting destructor'
-
-// FUNCTION: 0x00A12010
-FxOneClampLinkFn::FxOneClampLinkFn() : description(" y = [1 if x <= 1] or [1 / x if x > 1) ", -1)
+// FUNCTION: 0x00A106D0
+FxClass *CreateFxConstantLinkFnClass()
 {
-    FxName linkName("oneclamp");
-    SetName(linkName);
+    return new FxClass("FxConstantLinkFn", 0,
+                       g_fxLinkFnClass ? g_fxLinkFnClass : (g_fxLinkFnClass = CreateFxLinkFnClass()),
+                       sizeof(FxConstantLinkFn), ReturnNullObject);
 }
 
-// FUNCTION: 0x00A120B0 OC3Ent::Face::FxOneClampLinkFn::`scalar deleting destructor'
-
-// FUNCTION: 0x00A120D0
-FxConstantLinkFn::FxConstantLinkFn() : description(" y = c ", -1)
+// FUNCTION: 0x00A10760
+FxClass *CreateFxCorrectiveLinkFnClass()
 {
-    {
-        FxName linkName("constant");
-        SetName(linkName);
-    }
-    {
-        Param param = {"c", 1.0f};
-        extraParams.PushBack(param);
-    }
+    return new FxClass("FxCorrectiveLinkFn", 0,
+                       g_fxLinkFnClass ? g_fxLinkFnClass : (g_fxLinkFnClass = CreateFxLinkFnClass()),
+                       sizeof(FxCorrectiveLinkFn), ReturnNullObject);
 }
 
-// FUNCTION: 0x00A121A0 OC3Ent::Face::FxConstantLinkFn::`scalar deleting destructor'
-
-// FUNCTION: 0x00A121C0
-FxCorrectiveLinkFn::FxCorrectiveLinkFn() : description(" x corrects for y ", -1)
+// FUNCTION: 0x00A107F0
+FxClass *CreateFxClampedLinearLinkFnClass()
 {
-    {
-        FxName linkName("corrective");
-        SetName(linkName);
-    }
-    {
-        Param param = {"Correction Factor", 1.0f};
-        extraParams.PushBack(param);
-    }
-    unk20 = 1;
+    return new FxClass("FxClampedLinearLinkFn", 0,
+                       g_fxLinkFnClass ? g_fxLinkFnClass : (g_fxLinkFnClass = CreateFxLinkFnClass()),
+                       sizeof(FxClampedLinearLinkFn), ReturnNullObject);
 }
-
-// FUNCTION: 0x00A122A0 OC3Ent::Face::FxCorrectiveLinkFn::`scalar deleting destructor'
-
-// FUNCTION: 0x00A122C0
-FxClampedLinearLinkFn::FxClampedLinearLinkFn() : description(" y = m * x ", -1)
-{
-    {
-        FxName linkName("clamped linear");
-        SetName(linkName);
-    }
-    extraParams.Reserve(4);
-    {
-        Param param = {"m", 1.0f};
-        extraParams.PushBack(param);
-    }
-    {
-        Param param = {"clampx", 0.0f};
-        extraParams.PushBack(param);
-    }
-    {
-        Param param = {"clampy", 0.0f};
-        extraParams.PushBack(param);
-    }
-    {
-        Param param = {"clampdir", 1.0f};
-        extraParams.PushBack(param);
-    }
-}
-
-// FUNCTION: 0x00A12430 OC3Ent::Face::FxClampedLinearLinkFn::`scalar deleting destructor'
 
 // FUNCTION: 0x00A12450
 void FUN_00A12450()

@@ -63,6 +63,14 @@ template <> FxArray<float> *FxArray<float>::InitializeCopy(const FxArray &other)
     return this;
 }
 
+// FUNCTION: 0x00A13100
+FxFaceGraphNodeLink::FxFaceGraphNodeLink()
+    : nameA(FxName::NullName), node(0), nameB(FxName::NullName), linkFnType(-1), list(0u)
+{
+}
+
+// FUNCTION: 0x00A13190 OC3Ent::Face::FxFaceGraphNodeLink::`scalar deleting destructor'
+
 // Placed here so the only TU emitting FxObject::vftable and FxObject's scalar deleting
 // destructor COMDAT (0x00A12AF0) sees inline FxObject::~FxObject().
 // FUNCTION: 0x00A12F50
@@ -95,14 +103,6 @@ void FxFaceGraphNodeLink::Serialize(FxArchive &arc)
         FxFree(data, capacity * sizeof(float));
     }
 }
-
-// FUNCTION: 0x00A13100
-FxFaceGraphNodeLink::FxFaceGraphNodeLink()
-    : nameA(FxName::NullName), node(0), nameB(FxName::NullName), linkFnType(-1), list(0u)
-{
-}
-
-// FUNCTION: 0x00A13190 OC3Ent::Face::FxFaceGraphNodeLink::`scalar deleting destructor'
 
 // FUNCTION: 0x00A131B0
 FxObject *FUN_00A131B0()

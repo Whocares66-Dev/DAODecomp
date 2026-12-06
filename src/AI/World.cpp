@@ -91,13 +91,8 @@ bool Pathfinding::MapSearchEnvironment::IsDoorCell(unsigned int node)
     return cVar1 == 7;
 }
 
-#pragma bss_seg(push, ".bss$inf1")
-static float DAT_00c4c0b4 = std::numeric_limits<float>::infinity();
-#pragma bss_seg(pop)
-
-#pragma bss_seg(push, ".bss$inf2")
-static double DAT_00c4c0b8 = std::numeric_limits<double>::infinity();
-#pragma bss_seg(pop)
+float DAT_00c4c0b4 = std::numeric_limits<float>::infinity();
+double DAT_00c4c0b8 = std::numeric_limits<double>::infinity();
 
 // FUNCTION: 0x00AD4880 `dynamic initializer for 'DAT_00c4c0b4''
 // FUNCTION: 0x00AD4890 `dynamic initializer for 'DAT_00c4c0b8''

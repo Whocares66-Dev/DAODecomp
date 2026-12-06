@@ -12,7 +12,6 @@
 #include "Multithreading/Task.h"
 #include "EngineServices.h"
 #include "RandomGenerator.h"
-#include "CClientExoApp.h"
 #include "CNetLayer.h"
 #include "dao_x87.h"
 #include "INetLayer.h"

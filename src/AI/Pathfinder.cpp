@@ -119,6 +119,17 @@ __forceinline int RecountWaypoints(const ECBase::ECDynArray<Pathfinding::Waypoin
 
 } // namespace
 
+// FUNCTION: 0x00A4BA70
+int Pathfinding::Pathfinder::ShouldCollapseTail(Path *s, Path **)
+{
+    int d = s->cornersCutThroughIndex - s->smoothingStartIndex;
+    if (d > 5 || s->cornersCutThroughIndex == s->smoothedThroughIndex)
+    {
+        return true;
+    }
+    return false;
+}
+
 // FUNCTION: 0x00A4BAA0
 bool Pathfinding::Pathfinder::IsObtuseTurn(int x1, int y1, int x2, int y2, int x3, int y3)
 {

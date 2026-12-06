@@ -402,6 +402,25 @@ void *CNetLayerBufferPool::GetBuffer(unsigned short id, int noLock)
     return result;
 }
 
+// From src/Network/0x00A43720_CNetLayerBufferPool_CNetLayerBufferPool.cpp
+// FUNCTION: 0x00A43720
+CNetLayerBufferPool::~CNetLayerBufferPool() throw()
+{
+    CNetLayerBufferPage **cur = pages;
+    int n = 0x100;
+    do
+    {
+        CNetLayerBufferPage *page = *cur;
+        if (page != 0)
+        {
+            page->~CNetLayerBufferPage();
+            ::operator delete(page);
+        }
+        ++cur;
+        --n;
+    } while (n != 0);
+}
+
 // From src/Network/0x00A43500_CNetLayerBufferPool_ChangeRefCount.cpp
 // FUNCTION: 0x00A43500
 unsigned int CNetLayerBufferPool::ChangeRefCount(unsigned short id, int delta, int noLock)
@@ -547,25 +566,6 @@ unsigned int CNetLayerBufferPool::ChangeRefCount(unsigned short id, int delta, i
         Unlock();
     }
     return delta;
-}
-
-// From src/Network/0x00A43720_CNetLayerBufferPool_CNetLayerBufferPool.cpp
-// FUNCTION: 0x00A43720
-CNetLayerBufferPool::~CNetLayerBufferPool() throw()
-{
-    CNetLayerBufferPage **cur = pages;
-    int n = 0x100;
-    do
-    {
-        CNetLayerBufferPage *page = *cur;
-        if (page != 0)
-        {
-            page->~CNetLayerBufferPage();
-            ::operator delete(page);
-        }
-        ++cur;
-        --n;
-    } while (n != 0);
 }
 
 // From src/Network/0x00A43760_CNetLayerInternal_CNetLayerInternal.cpp

@@ -12,16 +12,6 @@ namespace Face
 FxClass *g_fxAnimSetClass;
 extern FxClass *g_fxNamedObjectClass;
 
-// FUNCTION: 0x00A0B560
-FxAnimSet::FxAnimSet()
-{
-}
-
-// FUNCTION: 0x00A0B5D0
-FxAnimSet::~FxAnimSet()
-{
-}
-
 // FUNCTION: 0x00A0B640
 void FxAnimSet::Serialize(FxArchive &arc)
 {
@@ -43,6 +33,16 @@ FxClass *FUN_00A0B6F0()
                        g_fxNamedObjectClass ? g_fxNamedObjectClass
                                             : (g_fxNamedObjectClass = FxNamedObject::ConstructClassDesc()),
                        sizeof(FxAnimSet), FUN_00A0B680);
+}
+
+// FUNCTION: 0x00A0B560
+FxAnimSet::FxAnimSet()
+{
+}
+
+// FUNCTION: 0x00A0B5D0
+FxAnimSet::~FxAnimSet()
+{
 }
 
 // FUNCTION: 0x00A0B780 OC3Ent::Face::FxAnimSet::`scalar deleting destructor'

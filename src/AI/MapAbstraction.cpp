@@ -223,6 +223,31 @@ __forceinline int RecountWaypoints(const ECBase::ECDynArray<Vector3> &points)
 
 } // namespace
 
+// From src/AI/0x00A49BF0_Pathfinding_Grid_CanStepCoarse.cpp
+// FUNCTION: 0x00A49BF0
+int Pathfinding::Grid::CanStepCoarse(int row1, int column1, int row2, int column2)
+{
+    if (CellKind(row1, column1) < 9)
+    {
+        if (CellKind(row2, column2) < 9)
+        {
+            if (CellHeightDifference(row1, column1, row2, column2) <= 0.5f)
+            {
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+
+// From src/AI/0x00A49C50_Pathfinding_Grid_IsWalkableCell.cpp
+// FUNCTION: 0x00A49C50
+bool Pathfinding::Grid::IsWalkableCell(int row, int column)
+{
+    unsigned char kind = CellKind(row, column);
+    return kind < 9;
+}
+
 // From src/AI/0x00A49C70_Pathfinding_MapAbstraction_BlockOfCell.cpp
 // FUNCTION: 0x00A49C70
 int Pathfinding::MapAbstraction::BlockOfCell(int column, int row)
@@ -868,15 +893,4 @@ int MapAbstraction::RegionOfCell(int column, int row)
         }
     }
     return FloodFindRegion(column, row, block);
-}
-
-// FUNCTION: 0x00A4BA70
-int Pathfinding::Pathfinder::ShouldCollapseTail(Path *s, Path **)
-{
-    int d = s->cornersCutThroughIndex - s->smoothingStartIndex;
-    if (d > 5 || s->cornersCutThroughIndex == s->smoothedThroughIndex)
-    {
-        return true;
-    }
-    return false;
 }

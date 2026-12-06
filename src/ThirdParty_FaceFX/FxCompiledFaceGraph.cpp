@@ -11,7 +11,6 @@
 #include <new>
 #include <math.h>
 #include <string.h>
-#pragma hdrstop
 
 namespace OC3Ent
 {

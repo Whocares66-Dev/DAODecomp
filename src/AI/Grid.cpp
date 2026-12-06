@@ -29,39 +29,6 @@ template <> __forceinline void ECDynArrayResizeDefault(std::vector<Math::Collisi
 }
 } // namespace ECBase
 
-typedef std::map<int, Pathfinding::AreaGridEntry *>::_Mybase ClipTree;
-
-template <> __declspec(noinline) ClipTree::_Nodeptr ClipTree::_Buynode()
-{
-    _Nodeptr node = this->_Alnod.allocate(1);
-    this->_Alptr.construct(&_Left(node), 0);
-    this->_Alptr.construct(&_Parent(node), 0);
-    this->_Alptr.construct(&_Right(node), 0);
-    _Color(node) = _Black;
-    _Isnil(node) = false;
-    return node;
-}
-
-template <> __declspec(noinline) void ClipTree::const_iterator::_Inc()
-{
-    _SCL_SECURE_VALIDATE(this->_Mycont != NULL);
-    if (_Isnil(_Ptr))
-    {
-        _SCL_SECURE_OUT_OF_RANGE;
-    }
-    else if (!_Isnil(_Right(_Ptr)))
-    {
-        _Ptr = _Min(_Right(_Ptr));
-    }
-    else
-    {
-        _Nodeptr parent;
-        while (!_Isnil(parent = _Parent(_Ptr)) && _Ptr == _Right(parent))
-            _Ptr = parent;
-        _Ptr = parent;
-    }
-}
-
 #pragma intrinsic(_ReadWriteBarrier)
 
 void __cdecl _invalid_parameter_noinfo();
@@ -81,23 +48,6 @@ __forceinline int checkedCount(Pathfinding::Block *first, Pathfinding::Block *la
 __forceinline short addBlock(int block, int delta)
 {
     return (short)(block + delta);
-}
-
-// 0x00842950 is the compiler-emitted COMDAT for entries.insert(...) instantiated in this TU.
-// FUNCTION: 0x00842950 std::_Tree<std::_Tmap_traits<int,Pathfinding::AreaGridEntry *,std::less<int>,std::allocator<std::pair<int const ,Pathfinding::AreaGridEntry *> >,0> >::insert
-// FUNCTION: 0x00A48E30
-bool Pathfinding::AreaGridMap::AddAreaGrid(int areaId, unsigned int s0, AreaGridBounds bounds, void *extra)
-{
-    if (Find(areaId) == 0)
-    {
-        AreaGridEntry *node = new AreaGridEntry(bounds, true, extra);
-        node->areaId = areaId;
-        node->gridFlags = s0;
-        bounds.v1 = (unsigned int)node;
-        bounds.v0 = areaId;
-        entries.insert(*reinterpret_cast<std::pair<const int, AreaGridEntry *> *>(&bounds.v0));
-    }
-    return true;
 }
 
 // FUNCTION: 0x00A48F00
@@ -511,19 +461,6 @@ Pathfinding::MapAbstraction::~MapAbstraction() throw()
 #define SuperBlockCells() (blockSize + blockSize)
 #undef SuperBlockCells
 
-// From src/AI/0x00A497C0_Pathfinding_Grid_SetAbstraction.cpp
-// FUNCTION: 0x00A497C0
-void Pathfinding::Grid::SetAbstraction(void *mapAbstraction)
-{
-    MapAbstraction *old = this->abstraction;
-    if (old != 0)
-    {
-        delete old;
-        this->abstraction = 0;
-    }
-    this->abstraction = (MapAbstraction *)mapAbstraction;
-}
-
 // From src/AI/0x00A49800_Pathfinding_Grid_Grid.cpp
 // FUNCTION: 0x00A49800
 Pathfinding::Grid::~Grid()
@@ -562,6 +499,19 @@ Pathfinding::Grid::~Grid()
         delete p;
         abstraction = 0;
     }
+}
+
+// From src/AI/0x00A497C0_Pathfinding_Grid_SetAbstraction.cpp
+// FUNCTION: 0x00A497C0
+void Pathfinding::Grid::SetAbstraction(void *mapAbstraction)
+{
+    MapAbstraction *old = this->abstraction;
+    if (old != 0)
+    {
+        delete old;
+        this->abstraction = 0;
+    }
+    this->abstraction = (MapAbstraction *)mapAbstraction;
 }
 
 extern Eclipse::IGraphicsInternal *g_graphics;
@@ -661,29 +611,4 @@ float *Pathfinding::Grid::CellPosition(float *out, int row, int column, bool use
         TraceGround(out, area, 0);
     }
     return out;
-}
-
-// From src/AI/0x00A49BF0_Pathfinding_Grid_CanStepCoarse.cpp
-// FUNCTION: 0x00A49BF0
-int Pathfinding::Grid::CanStepCoarse(int row1, int column1, int row2, int column2)
-{
-    if (CellKind(row1, column1) < 9)
-    {
-        if (CellKind(row2, column2) < 9)
-        {
-            if (CellHeightDifference(row1, column1, row2, column2) <= 0.5f)
-            {
-                return 1;
-            }
-        }
-    }
-    return 0;
-}
-
-// From src/AI/0x00A49C50_Pathfinding_Grid_IsWalkableCell.cpp
-// FUNCTION: 0x00A49C50
-bool Pathfinding::Grid::IsWalkableCell(int row, int column)
-{
-    unsigned char kind = CellKind(row, column);
-    return kind < 9;
 }
