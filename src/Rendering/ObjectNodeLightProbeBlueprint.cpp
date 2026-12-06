@@ -11,6 +11,8 @@
 #include <new>
 #include "GraphicsStructures/ZeroVector4.h"
 
+template <> Graphics::Texture *Multithreading::SynchSafePointer<Graphics::Texture>::Get();
+
 extern const unsigned int DAT_00AF046C;
 
 #include "GraphicsStructures/ObjectNodeAmbientLight.h"

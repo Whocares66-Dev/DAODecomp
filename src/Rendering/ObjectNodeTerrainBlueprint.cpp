@@ -36,6 +36,8 @@
 #include "ResourceHandle.h"
 #include <new>
 
+template <> GraphicsStructures::Mesh *Multithreading::SynchSafePointer<GraphicsStructures::Mesh>::Get();
+
 int g_terrainMaskTextureCounter;
 
 template <> __forceinline ECBase::ECDynArray<Renderer::VertexStreamEntry>::~ECDynArray()

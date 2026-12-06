@@ -14,6 +14,8 @@ void __cdecl PushPoolId(unsigned int id);
 
 void __cdecl PopPoolId(unsigned int id) throw();
 
+// FUNCTION: 0x00572A50 Multithreading::Task::~Task
+
 // From
 // src/Rendering/0x00572A60_GraphicsStructures_ConstructMergeObjectTask_ConstructMergeObjectTask.cpp
 // FUNCTION: 0x00572A60
@@ -44,5 +46,3 @@ class __declspec(novtable) ConstructCrustObjectTask;
 GraphicsStructures::ConstructCrustObjectTask::~ConstructCrustObjectTask()
 {
 }
-
-// FUNCTION: 0x00572A50 Multithreading::Task::~Task

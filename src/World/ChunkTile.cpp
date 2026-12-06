@@ -115,10 +115,6 @@ __forceinline float LenSq(V4 &d)
 
 } // namespace EC
 
-__declspec(noinline) EC::TileFade::TileFade() : active(0)
-{
-}
-
 template __declspec(noinline) bool std::vector<EC::ChunkTile *>::empty() const;
 
 template __declspec(noinline) void std::vector<int>::resize(unsigned int);
@@ -156,11 +152,6 @@ struct RoomModelUseCompare : stdext::hash_compare<RoomModelUse>
 };
 
 typedef stdext::hash_map<RoomModelUse, int, RoomModelUseCompare> RoomModelCounts;
-
-__declspec(noinline) bool EC::CExteriorChunk::EnsurePoolId(int)
-{
-    return true;
-}
 
 // From src/Core/0x004CB490_Math_ReciprocalNR.cpp
 
@@ -220,6 +211,15 @@ float EC::TileFade::Begin()
         }
     }
     return result;
+}
+
+__declspec(noinline) EC::TileFade::TileFade() : active(0)
+{
+}
+
+__declspec(noinline) bool EC::CExteriorChunk::EnsurePoolId(int)
+{
+    return true;
 }
 
 // FUNCTION: 0x005CBC60

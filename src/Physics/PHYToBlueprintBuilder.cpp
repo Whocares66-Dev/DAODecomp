@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x005AED20..0x005B0580 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/PhysicsPCH.h"
 #include <new>
 #include <xmmintrin.h>
 #include <intrin.h>
@@ -26,7 +27,6 @@
 #include "ECBase/ECDynArray.h"
 #include "Quaternion.h"
 #include "Math/Vector3.h"
-#include "Math/Vector3f.h"
 #include "Math/Matrix4x4f.h"
 #include "Math/VectorUA4f.h"
 #pragma intrinsic(_ReadWriteBarrier)
@@ -62,54 +62,11 @@ struct D6DriveData
 
 namespace Physics
 {
-__declspec(noinline) void __fastcall CopyJointLimitSoftDesc(void *, void *, float *d, float *s)
-{
-    d[0] = s[0];
-    d[1] = s[1];
-    d[2] = s[2];
-    d[3] = s[3];
-}
-
-__declspec(noinline) void __fastcall CopyJointSpringDesc(void *, void *, float *d, float *s)
-{
-    d[0] = s[0];
-    d[1] = s[1];
-    d[2] = s[2];
-}
-
 void __stdcall CopyJointLimitSoftDesc(float *dest, float *src);
 
 void __stdcall CopyJointSpringDesc(float *dest, float *src);
 
 } // namespace Physics
-
-// The executable folds this override into JointPrototype::GetMemoryFootprint.
-void Physics::FixedJointPrototype::GetMemoryFootprint(int *size, int *other)
-{
-    *size = sizeof(*this);
-    *other = 0;
-}
-
-// The executable folds this override into JointPrototype::GetMemoryFootprint.
-void Physics::PointInPlaneJointPrototype::GetMemoryFootprint(int *size, int *other)
-{
-    *size = sizeof(*this);
-    *other = 0;
-}
-
-// The executable folds this override into JointPrototype::GetMemoryFootprint.
-void Physics::PointOnLineJointPrototype::GetMemoryFootprint(int *size, int *other)
-{
-    *size = sizeof(*this);
-    *other = 0;
-}
-
-// The executable folds this override into JointPrototype::GetMemoryFootprint.
-void Physics::PrismaticJointPrototype::GetMemoryFootprint(int *size, int *other)
-{
-    *size = sizeof(*this);
-    *other = 0;
-}
 
 class Axis3
 {
@@ -502,6 +459,31 @@ void JointPrototype::GetMemoryFootprint(int *size, int *second)
 {
     *size = sizeof(*this);
     *second = 0;
+}
+
+// The executable folds these overrides into JointPrototype::GetMemoryFootprint.
+void FixedJointPrototype::GetMemoryFootprint(int *size, int *other)
+{
+    *size = sizeof(*this);
+    *other = 0;
+}
+
+void PointInPlaneJointPrototype::GetMemoryFootprint(int *size, int *other)
+{
+    *size = sizeof(*this);
+    *other = 0;
+}
+
+void PointOnLineJointPrototype::GetMemoryFootprint(int *size, int *other)
+{
+    *size = sizeof(*this);
+    *other = 0;
+}
+
+void PrismaticJointPrototype::GetMemoryFootprint(int *size, int *other)
+{
+    *size = sizeof(*this);
+    *other = 0;
 }
 
 // The compiler's scalar deleting destructor, emitted with the vftable in this
@@ -1005,6 +987,24 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetSphericalSwingAxis(const Math
         *(__m128 *)(jointData + 0xa0) = v;
     }
 }
+
+namespace Physics
+{
+__declspec(noinline) void __fastcall CopyJointLimitSoftDesc(void *, void *, float *d, float *s)
+{
+    d[0] = s[0];
+    d[1] = s[1];
+    d[2] = s[2];
+    d[3] = s[3];
+}
+
+__declspec(noinline) void __fastcall CopyJointSpringDesc(void *, void *, float *d, float *s)
+{
+    d[0] = s[0];
+    d[1] = s[1];
+    d[2] = s[2];
+}
+} // namespace Physics
 
 // FUNCTION: 0x005AFE40
 void __stdcall Physics::CopyJointLimitSoftDesc(float *dest, float *src)
