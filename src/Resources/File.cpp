@@ -1147,8 +1147,6 @@ bool RootedFile::Write(ECBase::ECDynArray<unsigned char> &output)
     return true;
 }
 
-// FUNCTION: 0x004DC000 Map<unsigned int,Gff4::Block *>::Map<unsigned int,Gff4::Block *>
-
 // From src/Resources/0x004DC150_Gff4_Template_AddField_int_int_int.cpp
 // FUNCTION: 0x004DC000 Map<unsigned int,Gff4::Block *>::Map<unsigned int,Gff4::Block *>
 
