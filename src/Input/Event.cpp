@@ -2,6 +2,8 @@
 // (tools/tu_restore.py).
 
 #include "PCH/CorePCH.h"
+#include "MapWithDescriptor.h"
+#include "LocString.h"
 #include "ECInput/Event.h"
 #include "InputMapper.h"
 #include "Messages/Message.h"
@@ -38,3 +40,16 @@ bool Renderer::GTextureD3D9Impl::IsDataValid() const
 {
     return d3dTexture ? true : false;
 }
+
+// FUNCTION: 0x00AD3F50 `dynamic initializer for 'DAT_00c3b514''
+// FUNCTION: 0x00AD8DB0 `dynamic atexit destructor for 'DAT_00c3b514''
+MapWithDescriptor DAT_00c3b514((LocString()));
+// FUNCTION: 0x00AD3F80 `dynamic initializer for 'DAT_00c3b54c''
+// FUNCTION: 0x00AD8DC0 `dynamic atexit destructor for 'DAT_00c3b54c''
+MapWithDescriptor DAT_00c3b54c((LocString()));
+// FUNCTION: 0x00AD3FB0 `dynamic initializer for 'DAT_00c3b584''
+// FUNCTION: 0x00AD8DD0 `dynamic atexit destructor for 'DAT_00c3b584''
+MapWithDescriptor DAT_00c3b584((LocString()));
+// FUNCTION: 0x00AD3FE0 `dynamic initializer for 'DAT_00c3b5bc''
+// FUNCTION: 0x00AD8DE0 `dynamic atexit destructor for 'DAT_00c3b5bc''
+MapWithDescriptor DAT_00c3b5bc((LocString()));

@@ -1,41 +1,14 @@
-// The original translation unit of the object 0x00891090..0x00895EB0 (tools/tu_map.py), functions in exe order
-// (tools/tu_restore.py).
+// The original translation unit of the object 0x00892790..0x00895EB0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py). InputBinding/Input (0x00891090..0x00892670) lives in src/Input/InputBinding.cpp.
 
 #include "PCH/CorePCH.h"
 #include "Input.h"
-#include "InputModeGroup.h"
-#include "Input/DeviceStates.h"
-#include "Input/StateAnswer.h"
 #include <windows.h>
-#include "InputModes.h"
 #include "Eclipse/GroupedInputMappings.h"
 #include "InputWord.h"
 #include "InputMapper.h"
-#include "CClientOptions.h"
-#include "CRules.h"
 
 extern Input *g_input;
-
-extern CClientOptions *g_ClientOptions;
-
-extern CRules *g_rules;
-
-// The executable calls this instantiation out of line.
-template __declspec(noinline) void std::list<unsigned int>::push_back(const unsigned int &);
-
-template __declspec(noinline) __declspec(noalias) std::pair<std::list<unsigned int>::iterator, bool>::pair();
-
-template <> __declspec(noalias) unsigned int *ECBase::ECList<unsigned int>::GetFirst(Cursor *cursor);
-
-template <> __declspec(noalias) unsigned int *ECBase::ECList<unsigned int>::GetNext_0xC(Cursor *cursor);
-
-static __forceinline unsigned int &CurrentBindingIndex(Input::BindingList *list,
-                                                       const Input::BindingList::Cursor *__restrict cursor)
-{
-    if (cursor->second)
-        return *cursor->first;
-    return list->defaultValue;
-}
 
 #include "DisableKeyRemappingMessage.h"
 #include "EclipseGame.h"
@@ -64,265 +37,13 @@ inline Messages::Private::MessageHandler::MessageHandler()
 }
 
 #include <string.h>
+#include "MapWithDescriptor.h"
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
-#include "Graphics/DeviceStatePair.h"
-#include "TexManager/TexturePool.h"
-#include "GFxMovieView.h"
-#include "GuiMovieEntry.h"
-#include "GraphicsStructures/ClothAttachment.h"
-#include "SmartData/TokenPath.h"
-#include "Gff4/ListReader.h"
-#include "CCArea.h"
-#include "MapTrail.h"
-#include "EC/Cutscene/Actor.h"
 #include "D3DDriver/ShaderMember.h"
-#include "Math/Vector3.h"
-#include "Multithreading/SynchSafePointer.h"
-#include "Graphics/Material.h"
-#include "EC/Cutscene/Actor/ActionFrameBufferEffect.h"
-#include "Resource.h"
 #include "ECBase/ECDynArrayOps.h"
 
-// The array members the units that call them declare out of line (body-less `template<>` declarations) and the exe
-// emits as one COMDAT per element type. Explicit instantiations of the template's own bodies; where the exe's
-// default element differs from what the compiler builds for T() the body is written out.
-
 using namespace ECBase;
-
-// FUNCTION: 0x00891090
-InputBinding::InputBinding()
-{
-    firstKey = 0;
-    secondKey = 0;
-    hasFirstKey = 0;
-    hasSecondKey = 0;
-}
-
-// FUNCTION: 0x008910A0
-InputBinding::InputBinding(int key)
-{
-    firstKey = key;
-    secondKey = 0;
-    hasFirstKey = 1;
-    hasSecondKey = 0;
-}
-
-// FUNCTION: 0x008910C0
-InputBinding::InputBinding(int key1, int key2)
-{
-    firstKey = key1;
-    secondKey = key2;
-    hasFirstKey = 1;
-    hasSecondKey = 1;
-}
-
-// FUNCTION: 0x008910E0
-inline __declspec(noinline) int *InputBinding::FirstKey(int *out)
-{
-    *out = firstKey;
-    return out;
-}
-
-// FUNCTION: 0x008910F0
-inline __declspec(noinline) int *InputBinding::SecondKey(int *out)
-{
-    *out = secondKey;
-    return out;
-}
-
-// FUNCTION: 0x00891100
-int Input::IsKeyValidForBinding(int *index, unsigned int *word)
-{
-    unsigned int idx = *index;
-    InputBinding *b;
-    if (idx < bindings.InlineSize())
-        b = &bindings.CheckedAt(idx);
-    else
-        b = (InputBinding *)&ECBase::ECDynArray<Input::Binding>::s_default;
-    if (*word != 0)
-    {
-        // Validated's unused integer argument carries FirstKey's pointer in the
-        // executable.
-        if (InputWord::Validated(reinterpret_cast<InputWord *>(&word),
-                                 reinterpret_cast<int>(b->FirstKey(reinterpret_cast<int *>(&index))),
-                                 reinterpret_cast<InputWord *>(word))
-                ->value == 0)
-            return 0;
-    }
-    return 1;
-}
-
-// FUNCTION: 0x00891170
-void Input::Bind(int *key, int input)
-{
-    unsigned idx = (unsigned)*key;
-    Binding *p;
-    if (idx < bindings.size())
-        p = &bindings[idx];
-    else
-        p = &ECBase::ECDynArray<Binding>::s_default;
-    unsigned int *value = reinterpret_cast<unsigned int *>(
-        reinterpret_cast<InputWord *>(&key)->CopyDword(reinterpret_cast<const unsigned int *>(input)));
-    *p = *(Binding *)&InputBinding(*value);
-}
-
-// FUNCTION: 0x008918E0 ECBase::ECDynArray<InputBinding>::ECDynArray
-template ECBase::ECDynArray<InputBinding>::ECDynArray(unsigned int);
-
-typedef ECBase::ECHashMap<int, Input::BindingList>::Base InputBindingMap;
-
-typedef stdext::_Hmap_traits<int, Input::BindingList, InputBindingMap::key_compare, InputBindingMap::allocator_type,
-                             false>
-    InputBindingMapTraits;
-
-// FUNCTION: 0x008919E0 stdext::_Hash<ListQueue>::_Hash
-template __declspec(noinline) stdext::_Hash<InputBindingMapTraits>::_Hash(const InputBindingMap::key_compare &,
-                                                                          const InputBindingMap::allocator_type &);
-
-// FUNCTION: 0x00891B40
-template <>
-ECBase::ECHashMap<int, Input::BindingList>::ECHashMap(Input::BindingList value)
-    : Base(Base::key_compare(), Base::allocator_type()), defaultKey(0), defaultValue(value)
-{
-}
-
-// FUNCTION: 0x00891BC0
-Input::Input() : bindings(0), map(BindingList(0))
-{
-}
-
-// FUNCTION: 0x00891C30
-Input *Input::Get()
-{
-    if (g_input == 0)
-    {
-        g_input = new Input();
-    }
-    return g_input;
-}
-
-// FUNCTION: 0x00892210
-int Input::AppendBinding(const InputWord *key, const int *input)
-{
-    bindings.push_back((const Binding &)InputBinding(key->value));
-    int count = bindings.InlineSize();
-    key = (const InputWord *)(count + -1);
-    map[*input].push_back(*(unsigned int *)&key);
-    return bindings.InlineSize() + -1;
-}
-
-// FUNCTION: 0x008922A0
-int Input::AppendBindingPair(const InputWord *key1, const InputWord *key2, const int *input)
-{
-    bindings.push_back((const Binding &)InputBinding(key1->value, key2->value));
-    key2 = (const InputWord *)(bindings.InlineSize() - 1);
-    map[*input].push_back(*(unsigned int *)&key2);
-    return bindings.InlineSize() - 1;
-}
-
-// True when any binding of the input is down (a pair binding needs both keys);
-// false when the input modes block it.
-// FUNCTION: 0x00892340
-bool Input::IsDown(int *key)
-{
-    if (!InputModes::Get()->AllowsInput((unsigned int *)key))
-        return false;
-    BindingList *list = &map[*key];
-    BindingList::Cursor it;
-    bool result = false;
-    list->GetFirst(&it);
-    while (it.second)
-    {
-        InputBinding *b = &bindings[CurrentBindingIndex(list, &it)];
-        if (b->hasSecondKey)
-        {
-            StateAnswer a, c;
-            int k1, k2;
-            ((DeviceStates *)DeviceStates::Get())->GetInputState((unsigned *)b->FirstKey(&k1), &a);
-            ((DeviceStates *)DeviceStates::Get())->GetInputState((unsigned *)b->SecondKey(&k2), &c);
-            result = result || (a.AsBool() && c.AsBool());
-        }
-        else
-        {
-            StateAnswer a;
-            int k1, k2;
-            if (*b->FirstKey(&k1))
-            {
-                ((DeviceStates *)DeviceStates::Get())->GetInputState((unsigned *)b->FirstKey(&k2), &a);
-                result = result || a.AsBool();
-            }
-        }
-        list->GetNext_0xC(&it);
-    }
-    return result;
-}
-
-// FUNCTION: 0x008924F0
-int Input::IntValue(int *param_1)
-{
-    int *key = param_1;
-    if (!((InputModes *)InputModes::Get())->AllowsInput((unsigned int *)key))
-        return 0;
-    BindingList *lst = &map[*key];
-    unsigned int idx = static_cast<volatile unsigned int &>(lst->front());
-    InputBinding *b;
-    b = (InputBinding *)&bindings[idx];
-    int *p = b->FirstKey((int *)&param_1);
-    if (*p == 0)
-        return 0;
-    StateAnswer ans;
-    ((DeviceStates *)DeviceStates::Get())->GetInputState((unsigned *)b->FirstKey((int *)&param_1), &ans);
-    return ans.AsInt();
-}
-
-// FUNCTION: 0x008925B0
-float Input::FloatValue(int *param_1)
-{
-    int *key = param_1;
-    if (!((InputModes *)InputModes::Get())->AllowsInput((unsigned int *)key))
-        return 0.0f;
-    BindingList *lst = &map[*key];
-    unsigned int idx = static_cast<volatile unsigned int &>(lst->front());
-    InputBinding *b;
-    b = (InputBinding *)&bindings[idx];
-    int *p = b->FirstKey((int *)&param_1);
-    if (*p == 0)
-        return 0.0f;
-    StateAnswer ans;
-    ((DeviceStates *)DeviceStates::Get())->GetInputState((unsigned int *)b->FirstKey((int *)&param_1), &ans);
-    return ans.AsFloat();
-}
-
-// FUNCTION: 0x00892670
-int *Input::AxisPair(int *out, int *key)
-{
-    int *k = key;
-    if (((InputModes *)InputModes::Get())->AllowsInput((unsigned int *)k))
-    {
-        BindingList *lst = &map[*k];
-        unsigned int idx = static_cast<volatile unsigned int &>(lst->front());
-        InputBinding *b;
-        b = (InputBinding *)&bindings[idx];
-        if (*b->FirstKey((int *)&key) != 0)
-        {
-            if (*b->SecondKey((int *)&key) != 0)
-            {
-                StateAnswer a;
-                StateAnswer c;
-                ((DeviceStates *)DeviceStates::Get())->GetInputState((unsigned *)b->FirstKey((int *)&key), &a);
-                ((DeviceStates *)DeviceStates::Get())->GetInputState((unsigned *)b->SecondKey((int *)&key), &c);
-                int hi = c.AsInt();
-                out[0] = a.AsInt();
-                out[1] = hi;
-                return out;
-            }
-        }
-    }
-    out[1] = 0;
-    out[0] = 0;
-    return out;
-}
 
 // FUNCTION: 0x00892790
 // Inline linkage keeps VC8 from propagating the callee's register usage into
@@ -1472,3 +1193,16 @@ Eclipse::GroupedInputMappings *Eclipse::GroupedInputMappings::Get()
     }
     return g_groupedInputMappings;
 }
+
+// FUNCTION: 0x00AD4300 `dynamic initializer for 'DAT_00c3b9dc''
+// FUNCTION: 0x00AD8F20 `dynamic atexit destructor for 'DAT_00c3b9dc''
+MapWithDescriptor DAT_00c3b9dc((LocString()));
+// FUNCTION: 0x00AD4330 `dynamic initializer for 'DAT_00c3ba14''
+// FUNCTION: 0x00AD8F30 `dynamic atexit destructor for 'DAT_00c3ba14''
+MapWithDescriptor DAT_00c3ba14((LocString()));
+// FUNCTION: 0x00AD4360 `dynamic initializer for 'DAT_00c3ba4c''
+// FUNCTION: 0x00AD8F40 `dynamic atexit destructor for 'DAT_00c3ba4c''
+MapWithDescriptor DAT_00c3ba4c((LocString()));
+// FUNCTION: 0x00AD4390 `dynamic initializer for 'DAT_00c3ba84''
+// FUNCTION: 0x00AD8F50 `dynamic atexit destructor for 'DAT_00c3ba84''
+MapWithDescriptor DAT_00c3ba84((LocString()));

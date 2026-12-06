@@ -3,8 +3,6 @@
 
 #include "PCH/AnimationPCH.h"
 #include <limits>
-#include "MapWithDescriptor.h"
-#include "LocString.h"
 #include "FacialAnimation/FacialAnimationManager.h"
 #include "ECBase/ECStringHashParams.h"
 #include <intrin.h>
@@ -944,71 +942,7 @@ ECBase::ECString FacialAnimation::FacialAnimationManager::s_fxaExtension(L".fxa"
 
 ECBase::ECString FacialAnimation::FacialAnimationManager::s_fxeExtension(L".fxe");
 
-// Globals the exe builds at start-up: named by address, no code of ours reads them yet. Where a line says so, the unit
-// is not proven. reads them yet.
-MapWithDescriptor DAT_00c3b218((LocString())); // unit not proven: placed by tu_map object range
-
-MapWithDescriptor DAT_00c3b250((LocString())); // unit not proven: placed by tu_map object range
-
-MapWithDescriptor DAT_00c3b288((LocString())); // unit not proven: placed by tu_map object range
-
-MapWithDescriptor DAT_00c3b2c0((LocString())); // unit not proven: placed by tu_map object range
-
-MapWithDescriptor DAT_00c3b350((LocString())); // unit not proven: placed by tu_map object range
-
-MapWithDescriptor DAT_00c3b3c0((LocString())); // unit not proven: placed by tu_map object range
-
-MapWithDescriptor DAT_00c3b3f8((LocString())); // unit not proven: placed by tu_map object range
-
-MapWithDescriptor DAT_00c3b388((LocString())); // unit not proven: placed by tu_map object range
-
-MapWithDescriptor DAT_00c3b434((LocString())); // unit not proven: placed by tu_map object range
-
-MapWithDescriptor DAT_00c3b46c((LocString())); // unit not proven: placed by tu_map object range
-
-MapWithDescriptor DAT_00c3b4a4((LocString())); // unit not proven: placed by tu_map object range
-
-MapWithDescriptor DAT_00c3b514((LocString())); // unit not proven: placed by tu_map object range
-
-MapWithDescriptor DAT_00c3b54c((LocString())); // unit not proven: placed by tu_map object range
-
-MapWithDescriptor DAT_00c3b584((LocString())); // unit not proven: placed by tu_map object range
-
-MapWithDescriptor DAT_00c3b5bc((LocString())); // unit not proven: placed by tu_map object range
-
-MapWithDescriptor DAT_00c3b804((LocString())); // unit not proven: placed by tu_map object range
-
-MapWithDescriptor DAT_00c3b83c((LocString())); // unit not proven: placed by tu_map object range
-
-MapWithDescriptor DAT_00c3b874((LocString())); // unit not proven: placed by tu_map object range
-
-MapWithDescriptor DAT_00c3b8ac((LocString())); // unit not proven: placed by tu_map object range
-
-MapWithDescriptor DAT_00c3b8e8((LocString())); // unit not proven: placed by tu_map object range
-
-MapWithDescriptor DAT_00c3b920((LocString())); // unit not proven: placed by tu_map object range
-
-MapWithDescriptor DAT_00c3b958((LocString())); // unit not proven: placed by tu_map object range
-
-MapWithDescriptor DAT_00c3b990((LocString())); // unit not proven: placed by tu_map object range
-
-MapWithDescriptor DAT_00c3b9dc((LocString())); // unit not proven: placed by tu_map object range
-
-MapWithDescriptor DAT_00c3ba14((LocString())); // unit not proven: placed by tu_map object range
-
-MapWithDescriptor DAT_00c3ba4c((LocString())); // unit not proven: placed by tu_map object range
-
-MapWithDescriptor DAT_00c3ba84((LocString())); // unit not proven: placed by tu_map object range
-
-MapWithDescriptor DAT_00c3baec((LocString())); // unit not proven: placed by tu_map object range
-
-MapWithDescriptor DAT_00c3bb24((LocString())); // unit not proven: placed by tu_map object range
-
-MapWithDescriptor DAT_00c3bb5c((LocString())); // unit not proven: placed by tu_map object range
-
 // FUNCTION: 0x00AD8BE0 `FacialAnimation::FacialAnimationManager::Get'::`2'::`dynamic atexit destructor for 's_instance''
-
-MapWithDescriptor DAT_00c3bb94((LocString())); // unit not proven: placed by tu_map object range
 
 #pragma bss_seg(push, ".bss$inf1")
 static float DAT_00c39ee4 = std::numeric_limits<float>::infinity();

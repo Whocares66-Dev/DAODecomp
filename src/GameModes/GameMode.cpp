@@ -6,9 +6,11 @@
 #include "MapWithDescriptor.h"
 #include "TutorialControl.h"
 #include "GameModeData.h"
+#include "GameModeFlyCam.h"
 #include "Eclipse/IGraphicsInternal.h"
 #include "Graphics/ISceneInstance.h"
 #include "Graphics/ICamera.h"
+#include "CCCreature.h"
 #include "CCModule.h"
 #include "CClientExoApp.h"
 #include "NextPageMessage.h"
@@ -46,7 +48,7 @@ Messages::ClassInfo GameMode::s_classInfo = {-1, 0};
 
 #undef GameModeData
 
-LodManager g_lodManager;
+extern LodManager g_lodManager;
 
 void *GetControlledCreature();
 
@@ -160,6 +162,8 @@ static __forceinline void ClearTokenObject(const ECBase::ECString &name)
 #include "ECFileAccess/ImageTextInfo.h"
 #include "LocString.h"
 #include "SaveGame.h"
+#include "CCParty.h"
+#include "CCCreatureStats.h"
 #include "DateTimeLocalization.h"
 #include "Renderer/ShaderParameter.h"
 
@@ -593,3 +597,12 @@ AnimationRequest::AnimationRequest()
 // FUNCTION: 0x00AD1170 `dynamic initializer for 'DAT_00c35174''
 // FUNCTION: 0x00AD6FF0 `dynamic atexit destructor for 'DAT_00c35174''
 MapWithDescriptor DAT_00c35174((LocString()));
+// FUNCTION: 0x00AD11A0 `dynamic initializer for 'DAT_00c351ac''
+// FUNCTION: 0x00AD7000 `dynamic atexit destructor for 'DAT_00c351ac''
+MapWithDescriptor DAT_00c351ac((LocString()));
+// FUNCTION: 0x00AD11D0 `dynamic initializer for 'DAT_00c351e4''
+// FUNCTION: 0x00AD7010 `dynamic atexit destructor for 'DAT_00c351e4''
+MapWithDescriptor DAT_00c351e4((LocString()));
+// FUNCTION: 0x00AD1200 `dynamic initializer for 'DAT_00c3521c''
+// FUNCTION: 0x00AD7020 `dynamic atexit destructor for 'DAT_00c3521c''
+MapWithDescriptor DAT_00c3521c((LocString()));

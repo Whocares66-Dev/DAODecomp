@@ -1846,7 +1846,7 @@ void CCModule::LoadCampaignCif()
         g_clientExoApp->RunScriptOnControlledCreature(&unk278[k]);
 }
 
-ECBase::ECString s_defaultCharStageName(L"char_stage");
+extern ECBase::ECString s_defaultCharStageName;
 
 extern ECBase::ECString g_partyPickerName;
 

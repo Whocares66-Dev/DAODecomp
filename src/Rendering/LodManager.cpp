@@ -41,6 +41,10 @@ extern float g_creatureShowDistance;
 // FUNCTION: 0x00AD0720 `dynamic initializer for 'LodManager::s_defaultEntry''
 LodManager::DistanceEntry LodManager::s_defaultEntry;
 
+// FUNCTION: 0x00AD0700 `dynamic initializer for 'g_lodManager''
+// FUNCTION: 0x00AD68A0 `dynamic atexit destructor for 'g_lodManager''
+LodManager g_lodManager;
+
 extern "C" unsigned long __stdcall GetTickCount();
 
 // FUNCTION: 0x00616F50
