@@ -1004,7 +1004,7 @@ void WorldMap::MergeLoadedMaps()
 }
 
 // FUNCTION: 0x00701620
-inline void WorldMap::RegisterClass()
+void WorldMap::RegisterClass()
 {
     if (StaticClassInfo()->id == -1)
     {

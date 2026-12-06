@@ -28,14 +28,6 @@ inline Messages::Private::MessageHandler::MessageHandler()
 {
 }
 
-typedef Messages::Private::MemberFunctionMessageHandler<ArmyControl, UsePlotActionMessage, &ArmyControl::HandleMessage>
-    UsePlotActionHandler;
-
-template <> inline UsePlotActionHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&ArmyControl::HandleMessage_UsePlotActionMessage);
-}
-
 static __forceinline void RegisterNamedMember(ArmyControl *self, const ECBase::ECString &name,
                                               SmartData::IAttribute *attr)
 {
@@ -165,6 +157,14 @@ void ArmyInfo::WriteToSave(void *saveStruct)
             blk->SetInt8(0x41cf, (char *)&saveStruct);
         }
     }
+}
+
+typedef Messages::Private::MemberFunctionMessageHandler<ArmyControl, UsePlotActionMessage, &ArmyControl::HandleMessage>
+    UsePlotActionHandler;
+
+template <> inline UsePlotActionHandler::MemberFunctionMessageHandler()
+{
+    SetHandlerFn(&ArmyControl::HandleMessage_UsePlotActionMessage);
 }
 
 // FUNCTION: 0x006FC730
@@ -462,24 +462,23 @@ void ArmyControl::ForScript_SetPlotActionState(unsigned int id, int value)
     self->NotifyObservers();
 }
 
-// FUNCTION: 0x006FD350 SmartData::Attribute<ECBase::ECDynArray<ArmyInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
-
-// FUNCTION: 0x006FD3D0
-template <>
-void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<ArmyInfo *> >::GetMemberName(
-    ECBase::ECDynArray<ArmyInfo *> *array, unsigned int index)
+template <class A> void *SmartData::IndexedPointerMemberLookup<A>::GetMemberName(A *array, unsigned int index)
 {
+    (void)array;
     static ECBase::ECString s_name;
     s_name.IntToWide(index);
     return &s_name;
 }
+
+// FUNCTION: 0x006FD350 SmartData::Attribute<ECBase::ECDynArray<ArmyInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
+// FUNCTION: 0x006FD3D0 SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<ArmyInfo *> >::GetMemberName
 
 // FUNCTION: 0x006FD450
 template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ArmyInfo *> >::GetValue()
 {
     ArmyInfo *p = (*view)[index];
     if (p != 0)
-        return (void *)((char *)p + 0x1c);
+        return static_cast<SmartData::IAttribute *>(p);
     return (void *)0;
 }
 

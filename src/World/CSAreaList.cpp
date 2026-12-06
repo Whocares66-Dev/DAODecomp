@@ -46,6 +46,8 @@ template <class T> struct VectorAccess : std::vector<T>
         return v.*first && (v.*last - v.*first);
     }
 };
+// FUNCTION: 0x005FE590 ECBase::ECDynArray<CSAreaList::Entry>::At
+
 // From src/World/0x006FA480_CSAreaList_RunPRCScripts.cpp
 // FUNCTION: 0x006FA480
 void CSAreaList::RunPRCScripts()
@@ -560,5 +562,3 @@ int CSAreaList::ReadAreas(void *)
     buildCursor = 0;
     return 1;
 }
-
-// FUNCTION: 0x005FE590 ECBase::ECDynArray<CSAreaList::Entry>::At
