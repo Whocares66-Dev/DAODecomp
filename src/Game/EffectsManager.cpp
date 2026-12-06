@@ -361,15 +361,7 @@ extern unsigned char g_objectGlowEnabled;
 
 #include "WideStringStream.h"
 
-// FUNCTION: 0x00759FE0
-template <> inline void *SmartData::Attribute<AbilityInstance *, SmartData::PointerMemberLookup>::CreateMemberIterator()
-{
-    if (value != 0)
-    {
-        return static_cast<SmartData::IAttribute *>(value)->CreateMemberIterator();
-    }
-    return 0;
-}
+// FUNCTION: 0x00759FE0 SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
 
 template __declspec(noinline)
 WideStringStream &WideStringStream::operator<< <unsigned long>(unsigned long); // 0x00705A30

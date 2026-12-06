@@ -12,6 +12,7 @@ unsigned int ErrorResultMessage::GetType::s_guard;
 #include "GUI/GUILogin.h"
 #include "GUI/DialogBoxClosedMessage.h"
 #include "CClientExoApp.h"
+#include "CCParty.h"
 #include "GUTF8Util.h"
 #include "MessageRegistry.h"
 #include "DoLoginMessage.h"

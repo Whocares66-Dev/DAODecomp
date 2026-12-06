@@ -4,6 +4,7 @@
 #include "ECBase/ECString.h"
 #include "GUI/GUIScreenshotInfo.h"
 #include "HashMapUIntToString.h"
+#include "TlkString.h"
 
 typedef ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int> > AttributeMembers;
 typedef SmartData::Attribute<AttributeMembers, SmartData::NamedMemberLookup> AttributeTable;

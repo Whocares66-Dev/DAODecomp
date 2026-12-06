@@ -12,6 +12,8 @@ unsigned int AddInDetailsMessage::GetType::s_guard;
 #include "GUI/DialogBoxClosedMessage.h"
 #include "SmartData/TokenManager.h"
 #include "CClientExoApp.h"
+#include "AddInsManager.h"
+#include "ListItemLocation.h"
 #include "EclipseGame.h"
 #include "OnlineFeatures.h"
 #include "ContentManager.h"

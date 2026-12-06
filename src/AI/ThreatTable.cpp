@@ -1,7 +1,10 @@
 #include "PCH/AIPCH.h"
 #include "ThreatTable.h"
+#include "CCCreature.h"
 #include "CClientExoApp.h"
+#include "Math/Vector4f.h"
 #include "ThreatEntry.h"
+#include <math.h>
 
 extern const double DAT_00ADE210;
 

@@ -6,6 +6,7 @@
 #include "GUI/DragonAgeGUISystem.h"
 #include "GUI/DialogBoxClosedMessage.h"
 #include "ECBase/ECListDirectoryEntry.h"
+#include "ECFileAccess/Aliases.h"
 #include "ECFileAccess/JPGFileAccess.h"
 #include "SmartData/TokenManager.h"
 #include "CClientExoApp.h"

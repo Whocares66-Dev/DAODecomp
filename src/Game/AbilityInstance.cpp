@@ -64,10 +64,3 @@ void AbilityInstance::SetCooldownEntry(CooldownEntry *entry)
 
 // FUNCTION: 0x0075A010 SmartData::Attribute<Ability *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 // FUNCTION: 0x0075A040 SmartData::Attribute<Ability *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
-
-template <> ECBase::ECString SmartData::Attribute<Ability *, SmartData::PointerMemberLookup>::GetText()
-{
-    ECBase::ECString result;
-    ECBase::ECString::AssignInt(reinterpret_cast<int>(Get()), &result);
-    return result;
-}

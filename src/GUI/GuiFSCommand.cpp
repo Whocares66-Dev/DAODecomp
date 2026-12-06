@@ -13,6 +13,7 @@ unsigned int PushGUIScreenMessage::GetType::s_guard;
 
 #include "CCModule.h"
 #include "CClientExoApp.h"
+#include "Messages/DataStream.h"
 #include "CRules.h"
 #include "EclipseGame.h"
 #include "OnlineFeatures.h"

@@ -5,6 +5,7 @@
 #include "CAIEvent.h"
 #include "EC/WorldTimer.h"
 #include "CClientExoApp.h"
+#include "CCCreature.h"
 #include "CCPlaceable.h"
 #include "CProjectileManager.h"
 #include "VfxManager.h"
