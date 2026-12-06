@@ -137,7 +137,9 @@ def read_disk(f):
     return (REPO / f).read_text(encoding="utf-8").replace("\r\n", "\n")
 
 
-HEAD_LINE = re.compile(r"// The original translation unit of the object 0x[0-9A-Fa-f]+\.\.0x[0-9A-Fa-f]+ ")
+HEAD_LINE = re.compile(
+    r"// The original translation unit of the object 0x[0-9A-Fa-f]+\.\.0x[0-9A-Fa-f]+ "
+)
 
 
 def code_lines(text):
@@ -522,9 +524,7 @@ def as_declaration(unit):
 
 def no_pragmas(text):
     """text without its `#pragma` lines (a function block carries the pragmas that wrap its definition)."""
-    return "".join(
-        ln for ln in text.splitlines(True) if not PRAGMA_LINE.match(ln)
-    )
+    return "".join(ln for ln in text.splitlines(True) if not PRAGMA_LINE.match(ln))
 
 
 def moved_declaration(piece, remaining):
@@ -651,10 +651,20 @@ def pragma_state(lines):
             keep = [
                 a.strip()
                 for a in args.split(",")
-                if a.strip() and a.strip() not in ("_ReadBarrier", "_WriteBarrier", "_ReadWriteBarrier")
+                if a.strip()
+                and a.strip()
+                not in ("_ReadBarrier", "_WriteBarrier", "_ReadWriteBarrier")
             ]
             state.setdefault("intrinsic", set()).update(keep)
-        elif name in ("push_macro", "pop_macro", "bss_seg", "data_seg", "const_seg", "code_seg", "pack"):
+        elif name in (
+            "push_macro",
+            "pop_macro",
+            "bss_seg",
+            "data_seg",
+            "const_seg",
+            "code_seg",
+            "pack",
+        ):
             a0 = args.split(",")[0].strip()
             fam = name.replace("pop_macro", "push_macro")
             if a0 == "push" or name == "push_macro":
@@ -664,11 +674,20 @@ def pragma_state(lines):
                     stacks[fam].pop()
             else:
                 state[name] = args
-        elif (name, args) in (("auto_inline", "on"), ("inline_depth", ""), ("inline_depth", "255"), ("inline_recursion", "off")):
+        elif (name, args) in (
+            ("auto_inline", "on"),
+            ("inline_depth", ""),
+            ("inline_depth", "255"),
+            ("inline_recursion", "off"),
+        ):
             state.pop(name, None)  # back at the compiler's default
         else:
             state[name] = args
-    state = {k: (frozenset(v) if isinstance(v, set) else v) for k, v in state.items() if v != frozenset()}
+    state = {
+        k: (frozenset(v) if isinstance(v, set) else v)
+        for k, v in state.items()
+        if v != frozenset()
+    }
     state.update({k + " (stack)": tuple(v) for k, v in stacks.items() if v})
     return tuple(sorted(state.items(), key=lambda kv: kv[0]))
 
@@ -1418,7 +1437,11 @@ def home_of(ob, idx, exclude, folder, why=None):
         # single function (or a medium/low guess) interleaves with its neighbours' template helpers and is likely
         # part of another object
         n = obj.get("functions")
-        n = n if isinstance(n, int) else sum(1 for x in n or [] if x.get("kind") != "neutral")
+        n = (
+            n
+            if isinstance(n, int)
+            else sum(1 for x in n or [] if x.get("kind") != "neutral")
+        )
         if obj.get("confidence") != "high" or n <= 1:
             why.append(
                 "new file %s for the functions of object 0x%08X refused: %s, %d function(s)"
@@ -1606,9 +1629,7 @@ def restore(args, objects, idx):
             sys.exit("no file %s" % args.file)
         if args.name or args.end:
             sys.exit("--file names every unit itself (no --name, no --end)")
-        found = [
-            object_at(objects, a) for a, g in idx.items() if g == f and a < TEXT_X
-        ]
+        found = [object_at(objects, a) for a, g in idx.items() if g == f and a < TEXT_X]
         if not found:
             sys.exit("%s has no annotated function" % f)
         if None in found:
@@ -1647,7 +1668,9 @@ def restore(args, objects, idx):
     problems = [p for r in reps for p in r["problems"]]
     if not problems:
         # a file the merge only reflowed (blank lines, the unit's head comment) is not rewritten
-        for f in [f for f, t in PENDING.items() if t is not None and (REPO / f).is_file()]:
+        for f in [
+            f for f, t in PENDING.items() if t is not None and (REPO / f).is_file()
+        ]:
             if code_lines(PENDING[f]) == code_lines(read_disk(f)):
                 del PENDING[f]
     files = {

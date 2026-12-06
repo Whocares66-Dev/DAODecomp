@@ -63,11 +63,17 @@ class Pragmas(unittest.TestCase):
 
     def test_annotation_then_pragma_is_one_function(self):
         seed({"src/Test/A.cpp": A})
-        kinds = [(k, a) for k, _s, _t, a in R.parse(R.REPO / "src/Test/A.cpp") if k == "func"]
+        kinds = [
+            (k, a) for k, _s, _t, a in R.parse(R.REPO / "src/Test/A.cpp") if k == "func"
+        ]
         self.assertEqual([a for _k, a in kinds], [[0x401000], [0x401200]])
-        func = [t for k, _s, t, a in R.parse(R.REPO / "src/Test/A.cpp") if k == "func"][0]
+        func = [t for k, _s, t, a in R.parse(R.REPO / "src/Test/A.cpp") if k == "func"][
+            0
+        ]
         self.assertIn("#pragma inline_depth(0)", func)
-        self.assertIn("#pragma inline_depth()", func)  # the closing pragma travels with it
+        self.assertIn(
+            "#pragma inline_depth()", func
+        )  # the closing pragma travels with it
 
     def test_merge_keeps_every_pragma_in_place(self):
         idx = seed({"src/Test/A.cpp": A, "src/Test/B.cpp": B})
@@ -81,14 +87,16 @@ class Pragmas(unittest.TestCase):
         # each function sits between its own pragma pair
         for name in ("a1", "b1"):
             i = text.index("void %s" % name)
-            self.assertEqual(text.rfind("#pragma inline_depth(0)", 0, i), text.rfind("#pragma", 0, i))
+            self.assertEqual(
+                text.rfind("#pragma inline_depth(0)", 0, i), text.rfind("#pragma", 0, i)
+            )
             self.assertTrue(text[i:].lstrip().find("#pragma inline_depth()") > 0)
 
     def test_pragma_glue_between_functions_is_not_deduplicated(self):
         a = (
-            "// FUNCTION: 0x00401000\nvoid a1()\n{\n}\n\n#pragma optimize(\"\", off)\n"
-            "// FUNCTION: 0x00401200\nvoid a2()\n{\n}\n\n#pragma optimize(\"\", on)\n"
-            "#pragma optimize(\"\", off)\n// FUNCTION: 0x00401400\nvoid a3()\n{\n}\n"
+            '// FUNCTION: 0x00401000\nvoid a1()\n{\n}\n\n#pragma optimize("", off)\n'
+            '// FUNCTION: 0x00401200\nvoid a2()\n{\n}\n\n#pragma optimize("", on)\n'
+            '#pragma optimize("", off)\n// FUNCTION: 0x00401400\nvoid a3()\n{\n}\n'
         )
         idx = seed({"src/Test/A.cpp": a, "src/Test/B.cpp": B})
         pl = plan_for(idx, 0x401000, 0x402000, "src/Test/A.cpp")
@@ -130,7 +138,9 @@ class Initializers(unittest.TestCase):
         idx = seed({"src/Test/C.cpp": INIT})
         pl = plan_for(idx, 0x401000, 0x402000, "src/Test/C.cpp")
         moved = sorted(int(m["address"], 16) for m in pl["move"])
-        self.assertEqual(moved, [0x401000, 0xAD5D60])  # one piece holds both annotations
+        self.assertEqual(
+            moved, [0x401000, 0xAD5D60]
+        )  # one piece holds both annotations
 
     def test_no_object_in_the_initializer_region(self):
         idx = seed({"src/Test/C.cpp": INIT})
@@ -144,7 +154,11 @@ class Initializers(unittest.TestCase):
         d = "// FUNCTION: 0x00402000\nvoid d()\n{\n}\n"
         c = INIT + "\n// FUNCTION: 0x00402100\nvoid d2()\n{\n}\n"
         idx = seed({"src/Test/C.cpp": c, "src/Test/D.cpp": d})
-        objects = [(0x401000, 0x402000, {"keys": ["C"]}), (0x402000, 0x403000, {"keys": ["D"], "confidence": "high", "functions": 5}), (0xAD5D50, 0xAD89C0, {})]
+        objects = [
+            (0x401000, 0x402000, {"keys": ["C"]}),
+            (0x402000, 0x403000, {"keys": ["D"], "confidence": "high", "functions": 5}),
+            (0xAD5D50, 0xAD89C0, {}),
+        ]
         rep = R.restore_object(objects[0], idx, objects, name="src/Test/C.cpp")
         self.assertEqual(rep["problems"], [])
         text = R.PENDING["src/Test/C.cpp"]
@@ -159,22 +173,36 @@ class NewFile(unittest.TestCase):
     def test_single_function_object_gets_no_new_file(self):
         idx = seed({"src/Test/C.cpp": INIT})
         why = []
-        ob = (0x402000, 0x402020, {"keys": ["PartyTactics"], "confidence": "high", "functions": 1})
+        ob = (
+            0x402000,
+            0x402020,
+            {"keys": ["PartyTactics"], "confidence": "high", "functions": 1},
+        )
         self.assertIsNone(R.home_of(ob, idx, set(), "src/Test", why))
         self.assertTrue(why and "refused" in why[0])
 
     def test_low_confidence_object_gets_no_new_file(self):
         idx = seed({"src/Test/C.cpp": INIT})
         why = []
-        ob = (0x402000, 0x402400, {"keys": ["PartyTactics"], "confidence": "medium", "functions": 6})
+        ob = (
+            0x402000,
+            0x402400,
+            {"keys": ["PartyTactics"], "confidence": "medium", "functions": 6},
+        )
         self.assertIsNone(R.home_of(ob, idx, set(), "src/Test", why))
         self.assertTrue(why)
 
     def test_confident_object_still_gets_its_file(self):
         idx = seed({"src/Test/C.cpp": INIT})
         why = []
-        ob = (0x402000, 0x402400, {"keys": ["PartyTactics"], "confidence": "high", "functions": 6})
-        self.assertEqual(R.home_of(ob, idx, set(), "src/Test", why), "src/Test/PartyTactics.cpp")
+        ob = (
+            0x402000,
+            0x402400,
+            {"keys": ["PartyTactics"], "confidence": "high", "functions": 6},
+        )
+        self.assertEqual(
+            R.home_of(ob, idx, set(), "src/Test", why), "src/Test/PartyTactics.cpp"
+        )
         self.assertEqual(why, [])
 
 
@@ -183,7 +211,10 @@ class NoOp(unittest.TestCase):
         R.PENDING.clear()
 
     def test_one_file_in_address_order_writes_nothing(self):
-        text = A.replace("#pragma inline_depth()\n\n// FUNCTION: 0x00401200", "#pragma inline_depth()\n\n\n// FUNCTION: 0x00401200")
+        text = A.replace(
+            "#pragma inline_depth()\n\n// FUNCTION: 0x00401200",
+            "#pragma inline_depth()\n\n\n// FUNCTION: 0x00401200",
+        )
         idx = seed({"src/Test/A.cpp": text})
         ob = (0x401000, 0x402000, {"keys": ["A"]})
         rep = R.restore_object(ob, idx, [ob])
@@ -194,7 +225,9 @@ class NoOp(unittest.TestCase):
     def test_blank_line_only_changes_are_dropped(self):
         self.assertEqual(R.code_lines("a\n\n\nb  \n"), R.code_lines("a\nb\n"))
         self.assertEqual(
-            R.code_lines("// The original translation unit of the object 0x1..0x2 (tools/tu_map.py), x\na\n"),
+            R.code_lines(
+                "// The original translation unit of the object 0x1..0x2 (tools/tu_map.py), x\na\n"
+            ),
             ["a"],
         )
 
