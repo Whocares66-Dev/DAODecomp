@@ -76,13 +76,6 @@ template __declspec(noinline) __declspec(noalias) StringMap<ECResMan::RimEntry, 
 template __declspec(noinline) IntECStringMap::Cursor IntECStringMap::Map::_Mybase::insert(
     const IntECStringMap::Map::value_type &);
 
-template <> bool IntECStringMap::Insert(const ECBase::ECString &key, const int &value);
-
-template <> ResourceSourceMap::StringMap(ResourceSourceQueue *value);
-
-extern __declspec(selectany) bool (IntECStringMap::*const g_emit_IntECStringMap_Insert)(
-    const ECBase::ECString &, const int &) = &IntECStringMap::Insert;
-
 // The out-of-line destructors used by the resource, area and movie maps.
 template ResourceSourceMap::~StringMap();
 
@@ -91,29 +84,3 @@ template UIntStringMap::~StringMap();
 template StringMap<ECBase::ECDynArray<unsigned int> *, ECBase::ECString>::~StringMap();
 
 template StringMap<ECResMan::RimEntry, ECBase::ECString>::~StringMap();
-
-// From src/Core/0x00680000_StringMap_FindOrDefault.cpp
-typedef StringMap<int> IntStringMap;
-
-// FUNCTION: 0x005CB3F0
-template <> inline __declspec(noinline) ResourceSourceMap::StringMap(ResourceSourceQueue *value) : defaultValue(value)
-{
-}
-
-// FUNCTION: 0x005CB460
-template <> inline __declspec(noinline) bool IntECStringMap::Insert(const ECBase::ECString &key, const int &value)
-{
-    return map.insert(Map::value_type(key, value)).second;
-}
-
-// FUNCTION: 0x00680000 StringMap<?>::FindOrDefault
-template int *IntStringMap::FindOrDefault(const std::wstring &);
-
-template unsigned int *StringMap<unsigned int, ECBase::ECString>::FindOrDefault(const ECBase::ECString &);
-
-void dao_emit_StringMap_specs(ResourceSourceMap *rsm, IntECStringMap *ism, const ECBase::ECString &key,
-                              ResourceSourceQueue *q, int value)
-{
-    ism->Insert(key, value);
-    new (rsm) ResourceSourceMap(q);
-}
