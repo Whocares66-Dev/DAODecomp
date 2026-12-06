@@ -36,6 +36,26 @@ class ShaderParameter
     ShaderParameter(ECBase::ECString name, int a7, int a8, Vec4I value, int a13, bool a14,
                     int a15); // 0x005279D0, ret 0x40
 
+    static inline void CopyCrop(Graphics::Rect &dst, const Graphics::Rect &src)
+    {
+        dst.x = src.x;
+        dst.y = src.y;
+        dst.width = src.width;
+        dst.height = src.height;
+    }
+    ShaderParameter &operator=(const ShaderParameter &other)
+    {
+        int ShaderParameter::*const deviceFormatField = &ShaderParameter::unk3C;
+        name = other.name;
+        CopyCrop(crop, other.crop);
+        imageFormat = other.imageFormat;
+        captureMode = other.captureMode;
+        imageInfo = other.imageInfo;
+        saveAsynchronously = other.saveAsynchronously;
+        this->*deviceFormatField = other.*deviceFormatField;
+        return *this;
+    }
+
     ECBase::ECString name;                  // +0x00
     Graphics::Rect crop;                    // +0x1C: a9..a12 (x, y, width, height)
     int imageFormat;                        // +0x2C: a7
