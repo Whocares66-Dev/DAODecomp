@@ -1,10 +1,6 @@
 #include "Renderer/LightSlot.h"
 #include "Renderer/LightState.h"
 #include "Math/Float4.h"
-#include "ECBase/ECDynArray.h"
-#include "Renderer/LightGroup.h"
-#include <stddef.h>
-#include <vector>
 
 extern unsigned int g_materialApplyGeneration;
 

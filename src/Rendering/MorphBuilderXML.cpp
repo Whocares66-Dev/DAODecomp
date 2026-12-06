@@ -3,22 +3,15 @@
 
 #include "PCH/GraphicsPCH.h"
 #include "GraphicsStructures/MorphBuilderXML.h"
-#include "GraphicsStructures/Morph.h"
 #include "GraphicsStructures/MorphPartXMLBuilder.h"
 #include "GraphicsStructures/MorphNodeXMLBuilder.h"
-#include "ECBase/ECString.h"
-#include "ECBase/ECDynArray.h"
-#include "ECBase/ECStringHashParams.h"
 #include "Resources.h"
 #include "Gff4/Field.h"
 #include "Gff4/ImageView.h"
 #include "Gff4/ListReader.h"
 #include "Gff4/StructReader.h"
-#include "GraphicsStructures/TransformBuilder.h"
 #include "GraphicsStructures/StreamDataXMLBuilder.h"
-#include <ctype.h>
 #include "WideStringStream.h"
-#include <stddef.h>
 
 extern "C" int __cdecl _wcsicmp(const wchar_t *string1, const wchar_t *string2);
 

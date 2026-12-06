@@ -2,9 +2,6 @@
 
 #include "PCH/GraphicsPCH.h"
 #include "GraphicsStructures/MeshParticle.h"
-#include "Math/Vector3f.h"
-#include <xmmintrin.h>
-#include "Quaternion.h"
 #include "GraphicsStructures/EmitterParameters.h"
 #include "GraphicsStructures/EmitterUpdateTask.h"
 

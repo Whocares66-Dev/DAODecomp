@@ -1,13 +1,6 @@
 #include "PCH/GraphicsPCH.h"
-#include <windows.h>
-#include <string.h>
 #include "TexManager.h"
 #include "TexManager/FillTGADataOp.h"
-#include "Graphics/GraphicsDriver.h"
-#include "Graphics/LockedRect.h"
-#include "Graphics/Texture2D.h"
-
-extern const int DAT_00B2B4C0;
 
 namespace TexManager
 {
@@ -191,12 +184,12 @@ bool __cdecl TGA::Is32BitTrueColor(void *header)
 const void *__cdecl TGA::GetFormatInfo(void *header)
 {
     static const int s_formatInfo[5] = {3, 4, 4, 0, 0};
+    static const int s_formatInfo32[4] = {4, 4, 3, 0};
     if (Is24BitTrueColor(header))
     {
         return s_formatInfo;
     }
-    unsigned mask = Is32BitTrueColor(header) ? 0xffffffffu : 0u;
-    return (const void *)(mask & (unsigned)&DAT_00B2B4C0);
+    return Is32BitTrueColor(header) ? s_formatInfo32 : 0;
 }
 } // namespace TexManager
 

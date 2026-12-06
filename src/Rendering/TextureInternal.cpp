@@ -2,15 +2,11 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GraphicsPCH.h"
-#include "Graphics/LockedRect.h"
-#include "Graphics/GraphicsDriver.h"
 #include "Graphics/TextureInternal.h"
 #include "Graphics/Texture2D.h"
 #include "Graphics/TextureCubeMap.h"
 #include "Graphics/TextureVolume.h"
-#include "ECBase/ECString.h"
 #include "Multithreading/Mutex.h"
-#include <new>
 
 int Graphics::TextureInternal::s_totalTextureBytes;
 

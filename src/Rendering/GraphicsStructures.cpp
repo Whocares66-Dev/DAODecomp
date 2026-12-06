@@ -1,45 +1,23 @@
 #include "PCH/GraphicsPCH.h"
-#include "Multithreading/SynchSafePointerListBase.h"
 #include <limits>
-#include <intrin.h>
 #pragma intrinsic(_ReadWriteBarrier)
-#include <xmmintrin.h>
-#include "Multithreading/SynchSafePointer.h"
-#include "ECBase/ECDynArray.h"
-#include "ECBase/ECString.h"
-#include "Math/Vector3f.h"
-#include "Math/Vector4f.h"
-#include "Math/VectorUA4f.h"
-#include "Physics/ShapePrototype.h"
 #include "Physics/RigidBodyPrototype.h"
 #include "Physics/PhysicsManager.h"
 #include "Physics/MeshShapePrototype.h"
 #include "Physics/MemoryStream.h"
 #include "GraphicsStructures/GraphicsStructuresManager.h"
 #include "Graphics/IRenderableNode.h"
-#include "GraphicsStructures/VertexElement.h"
-#include "Math/Vector3.h"
 #include "GraphicsStructures/ObjectBlueprint.h"
-#include "GraphicsStructures/ObjectNodeBlueprint.h"
 #include "GraphicsStructures/ObjectNode.h"
-#include "GraphicsStructures/Object.h"
 #include "D3DDriver/D3DBatch.h"
-#include "Renderer/FrameBufferEffects.h"
-#include <malloc.h>
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "GraphicsStructures/PrimitiveMesh.h"
-#include <dao_x87.h>
 #include "Graphics/MaterialObjectManager.h"
-#include <new>
-#include <math.h>
 #include "GraphicsStructures/Mesh.h"
 #include "GraphicsStructures/MeshChunk.h"
 #include "GraphicsStructures/ObjectNodeMeshBlueprint.h"
-#include "Graphics/GraphicsDriver.h"
-#include "D3DDriver/D3DVertexStreamDriver.h"
 #include "D3DDriver/D3DIndexStreamDriver.h"
 #include "GraphicsStructures/LoadMorph.h"
-#include "Graphics/IBaseObject.h"
 
 namespace
 {

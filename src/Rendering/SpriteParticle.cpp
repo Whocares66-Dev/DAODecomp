@@ -5,7 +5,6 @@
 #include "GraphicsStructures/EmitterParameters.h"
 #include "GraphicsStructures/EmitterUpdateTask.h"
 #include "Math/Vector3f.h"
-#include "Quaternion.h"
 #include <intrin.h>
 
 namespace Math
@@ -34,10 +33,7 @@ static __forceinline const Vector3 &Negate(Math::Vector4f &out, const Vector3 &v
     return reinterpret_cast<const Vector3 &>(out);
 }
 
-static __forceinline Vector3 &AsVector3(__m128 &v)
-{
-    return reinterpret_cast<Vector3 &>(v);
-}
+static __forceinline Vector3 &AsVector3(__m128 &v);
 
 static __forceinline const Vector3 &AsVector3(const __m128 &v)
 {
@@ -69,14 +65,6 @@ static __forceinline float FastRcp(const float &x)
     _mm_store_ss(&r, _mm_rcp_ss(_mm_load_ss(&x)));
     return r;
 }
-
-#include "Math/Vector3.h"
-#include <math.h>
-#include <ostream>
-#include "Math/Vector4f.h"
-#include "Math/VectorUA4f.h"
-#include <dao_x87.h>
-#include <xmmintrin.h>
 
 static __forceinline float Len2(Vector3 v)
 {
@@ -467,40 +455,7 @@ static __forceinline bool AlignParticleAxes(GraphicsStructures::SpriteParticle &
                                             __m128 *axis, float dt, Math::Vector4f &basis,
                                             Math::Vector4f &spinAxesRight, Math::Vector4f &spinAxesUp,
                                             Math::Vector4f &inner, Math::Vector4f &rotatedA, Math::Vector4f &rotatedB,
-                                            Math::Vector4f &side)
-{
-    float angle = dt * p.rotationSpeed * p.s_twoPi;
-    if (angle != 0.0f)
-    {
-        p.axisA = AsSimd(
-            Vector3::RotateAboutAxis(VectorOutput(spinAxesRight), &AsVector3(p.axisA), &AsVector3(*axis), angle));
-        p.axisB =
-            AsSimd(Vector3::RotateAboutAxis(VectorOutput(spinAxesUp), &AsVector3(p.axisB), &AsVector3(*axis), angle));
-        Vector3::Cross(VectorOutput(basis), &direction,
-                       Vector3::Cross(VectorOutput(inner), &direction, &AsVector3(context.vectors[1].v)));
-        Quaternion rotation = Quaternion::FromTo(&AsVector3(*axis), &AsVector3(basis.v));
-        *axis = basis.v;
-        p.axisA = Quaternion::RotateVector(&rotatedA, &rotation, &AsVector3(p.axisA))->v;
-        p.axisB = Quaternion::RotateVector(&rotatedB, &rotation, &AsVector3(p.axisB))->v;
-    }
-    else
-    {
-        basis.x = -direction.x;
-        basis.y = -direction.y;
-        basis.z = -direction.z;
-        direction.x = -direction.x;
-        direction.y = -direction.y;
-        direction.z = -direction.z;
-        __m128 origin = context.vectors[0].v;
-        __m128 pos = p.position;
-        Vector3f difference(_mm_sub_ps(pos, origin));
-        Vector3::NormalizedPair(direction,
-                                *Vector3::Cross(VectorOutput(side), &AsVector3(basis.v), &AsVector3(difference.simd)),
-                                p.axisA.m128_f32, p.axisB.m128_f32);
-        return false;
-    }
-    return true;
-}
+                                            Math::Vector4f &side);
 
 // FUNCTION: 0x0057C7B0
 void GraphicsStructures::SpriteParticle::UpdateOrientation(void *updateContext, void *params, float dt)
@@ -572,6 +527,51 @@ void GraphicsStructures::SpriteParticle::UpdateOrientation(void *updateContext, 
         return;
     }
     Vector3::NormalizedPair(AsVector3(axisA), AsVector3(axisB), axisA.m128_f32, axisB.m128_f32);
+}
+
+static __forceinline Vector3 &AsVector3(__m128 &v)
+{
+    return reinterpret_cast<Vector3 &>(v);
+}
+
+static __forceinline bool AlignParticleAxes(GraphicsStructures::SpriteParticle &p,
+                                            const GraphicsStructures::EmitterUpdateContext &context, Vector3 &direction,
+                                            __m128 *axis, float dt, Math::Vector4f &basis,
+                                            Math::Vector4f &spinAxesRight, Math::Vector4f &spinAxesUp,
+                                            Math::Vector4f &inner, Math::Vector4f &rotatedA, Math::Vector4f &rotatedB,
+                                            Math::Vector4f &side)
+{
+    float angle = dt * p.rotationSpeed * p.s_twoPi;
+    if (angle != 0.0f)
+    {
+        p.axisA = AsSimd(
+            Vector3::RotateAboutAxis(VectorOutput(spinAxesRight), &AsVector3(p.axisA), &AsVector3(*axis), angle));
+        p.axisB =
+            AsSimd(Vector3::RotateAboutAxis(VectorOutput(spinAxesUp), &AsVector3(p.axisB), &AsVector3(*axis), angle));
+        Vector3::Cross(VectorOutput(basis), &direction,
+                       Vector3::Cross(VectorOutput(inner), &direction, &AsVector3(context.vectors[1].v)));
+        Quaternion rotation = Quaternion::FromTo(&AsVector3(*axis), &AsVector3(basis.v));
+        *axis = basis.v;
+        p.axisA = Quaternion::RotateVector(&rotatedA, &rotation, &AsVector3(p.axisA))->v;
+        p.axisB = Quaternion::RotateVector(&rotatedB, &rotation, &AsVector3(p.axisB))->v;
+    }
+    else
+    {
+        basis.x = -direction.x;
+        basis.y = -direction.y;
+        basis.z = -direction.z;
+        direction.x = -direction.x;
+        direction.y = -direction.y;
+        direction.z = -direction.z;
+        __m128 origin = context.vectors[0].v;
+        __m128 pos = p.position;
+        Vector3f difference(_mm_sub_ps(pos, origin));
+        Vector3::NormalizedPair(direction,
+                                *Vector3::Cross(VectorOutput(side), &AsVector3(basis.v), &AsVector3(difference.simd)),
+                                p.axisA.m128_f32, p.axisB.m128_f32);
+        return false;
+    }
+    return true;
 }
 
 // folded in the exe with Stub::NoOp (0x005BDCF0)
