@@ -757,3 +757,73 @@ removed helpers move a few stubs (the band was already scrambled, see above). Me
 16 equivalent / 9 differs (the base's 9 x87 functions); name_splits 5: the base's 3 plus `std::list<void *>::insert`
 (0x00649AD0) and `_Incsize` (0x007D4F60), undefined since `ClientAIMaster.cpp` stopped instantiating them (not this
 change).
+
+## 17. Progress: Scaleform movie root, sprite and action objects (w23, 2026-12-05)
+
+Restored (each moved function daochecked, 0 bytes differ; 25,253 annotations before and after, none dropped or
+duplicated). The object boundaries come from the function interleaving and the exe's callers (tu_map does not cut
+middleware); `tools/tu_restore.py` ran on a local copy of the map with the three objects added, plus a local change
+that keeps an annotation inside a definition (a local struct's members) with its enclosing function.
+
+- **Text field object**: `GFx_StringToIMEStyleCategory` (0x0091FF20) and its two callers joined the unit;
+  `GFxTextField.cpp` is gone. The lost `ebx` convention came from `__declspec(align(64))` on the zero origin in
+  `getCharBoundaries`/`getExactCharBoundaries` (bisected by dropping functions from the unit: the helper matches
+  with everything but those two). Any function with an aligned local (`align(16)` or `align(64)`, scalar or struct)
+  makes VC8 drop the custom register conventions of every static helper of the unit, wherever it sits; a plain local
+  does not. Without the declspec both functions keep the exe's `and esp,-64` frame (it comes from their other
+  locals). Same family as the `__m128` rule in `dev/compiler_tips.md`.
+- **Movie root object 0x0094D0E0..0x0095BA50** (`GFxMovieRoot.cpp`, 249 functions): the load queue entry and its
+  preload/vars/XML/CSS tasks, the input-events queue, the mouse state, the IME DLL loader, the place/remove-object,
+  background-color and swf-event tags, and the COMDATs the object emits first (shape-with-styles destructors, the
+  font manager states' thunks, `GetTabIndex`, the `CreateCharacterInstance` fold). 12 files gone; the mouse state's
+  `__forceinline` `GWeakPtr` conversion specialization and `intrin.h` are not needed.
+- **Sprite object 0x00964D90..0x0096EB80** (`GFxSprite.cpp`, 206): sprite, sprite definition, movie clip object and
+  prototype, the environment constructor pieces; 5 files gone with a `__forceinline GWeakPtr<GFxSprite>`
+  specialization; 12 template COMDATs are name-only annotations the unit emits.
+- **Action object 0x0092F920..0x009431C0** (`GFxAction.cpp`, 225): 13 files merged, 9 gone, 18 template COMDATs (four
+  of them forced instantiations in `GHashTemplateInstantiations.cpp`) and about 20 emitters gone. Not merged yet:
+  `GASEnvironment.cpp` and `GASActionBuffer.cpp`. In one unit `GAS_InvokeParsed` 0x009376C0 needs the body-less
+  `Push<bool/double/GASString>` specializations (the exe calls them out of line there) that `GetMember` 0x009382C0
+  must not see (the exe inlines `Push<GASString>` there): VC8's per-caller inline budget, which our source shapes do
+  not reproduce yet. Also `CheckExceptions` swaps two `TryData` loads (4 bytes) and `FindLocal` binds
+  `find_index_core` to the `GASFunctionRef` instance. The merge also needs `ParsePath` and the two
+  `GAS_Invoke(const char *)` wrappers as ordinary definitions (they are copies in `GASEnvironment.cpp` now).
+  The wide `GASEnvironment::CreateString` (0x0092FD10) stays checked in `GASEnvironmentTextComdats.cpp`: in a unit
+  that also emits the `const char *` overload both compile to the same bytes and daocheck cannot tell them apart.
+- **Template COMDATs by natural use**: 23 more annotations left the holding files for the unit that surrounds them in
+  the exe and emits them (checked per target; the rest stay). `GHashTemplateInstantiations.cpp` keeps 4
+  (0x00919500, 0x00936910, 0x009388A0, 0x00961140).
+- **Emitters**: 27 more deleted (each file daochecked without it); 18 files keep theirs.
+- **0x0092B7C0** is `GFxMouseState::GetTopmostEntity`, not `GWeakPtr<GFxASCharacter>::operator GPtr`: its body is
+  0x0096EF20's (`GetActiveEntity`, the entity at +0x10) at +0, both callers pass a mouse state (0x0092D8F4:
+  `MovieRoot+0x8F8+idx*0x30`; 0x0096EFAC: the state just passed to `GetActiveEntity`), and the conversion is
+  expanded inline in both accessors. The name-only annotation now sits in the text field unit, where the exe places
+  it; the reference problem (the address library's name) shows on `GFx_GenerateMouseEvents` until the library
+  renames it.
+
+Measured on the full plain build of this branch's base (`7f1f47e1d6`, Scaleform files checked out) and after:
+measuring link 25,235 identical / 17 equivalent / 0 differs and name_splits 2 in both (the two are not Scaleform:
+0x004409A0 Fesl EASTL, 0x00C4C0C4 `ECDynArray<Waypoint>::s_default`), LNK4006 0.
+
+| Metric (smart_non_stray) | base | after |
+|---|---:|---:|
+| global exact / in_order / runs>=16 | 11 / 17,712 / 4,223 | 14 / 17,824 / 4,182 |
+| Scaleform + libjpeg: in order / runs>=16 / comb runs>=16 / net | 3,147 / 560 / 629 / -5,677 B | 3,234 / 558 / 624 / -6,029 B |
+| Scaleform band 0x00909000..0x00A1D000: steps / Σ|step| / LIS (4,091 placed) | 1,703 / 111.5 MB / 2,786 | 1,663 / 149.5 MB / 2,870 |
+| misplaced_rank / multi_tu objs (non-primary fns) | 1,233 / 232 (1,285) | 1,223 / 226 (1,260) |
+
+The merged units order their functions as the exe does but VC8 emits a unit's header-inline COMDATs and template
+instances in later passes, so the three units' wave OOB is 74/249, 61/208, 51/227 functions; Σ|step| grows because
+those blocks now move as whole objects. The early band did not change in source (its Σ|step| moves with ICF keepers).
+
+Found on the way, not Scaleform: the shared object cache served a `World/CCAreaPathing.cpp` object that defines
+`RandomSymmetric`, `CCObject::RequestPath` and their globals (the source does not; LNK4006 x4 and a failed
+no-/ORDER link until rebuilt with `build_objs --only ... --force`), so some cache entry does not match its key.
+
+Left: `GASEnvironment.cpp` + `GASActionBuffer.cpp` into `GFxAction.cpp` (above); the fonts object
+0x0095DD70..0x00964D00 (`GFxFontResource`, `GFxCompactedFont`, `GFxFontDataCompactedSwf/Gfx`,
+`GFxPathDataDecoder`), the morph shape 0x0095BA50..0x0095DD50, the button 0x0096EB80.., and the rest of the band and
+0x00416D60..0x0041CAD0 by the same method; 4 hash instantiations; 18 files' emitters; `ExeConstants.cpp` (its arrays
+0x00B4..0x00B5 sit in the users' objects' `.rdata`: GASDate, the path decoder, the text field, the scale-9 grid,
+the display context; the scalars at 0x00AE752C/0x00AE7540/0x00AF0E48 are pooled literals) and the glyph packer's
+553 B table.
