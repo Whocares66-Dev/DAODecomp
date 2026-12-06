@@ -1,6 +1,5 @@
-// Physics::PhysicsScene's source file: the object at 0x00819900 /
-// 0x00820FC0..0x0082FF70 in the exe, its functions in ascending exe address
-// order.
+// Physics::PhysicsScene's source file: the object at 0x00820EA0..0x0082FF70 in
+// the exe, its functions in ascending exe address order.
 #ifndef WIN32
 #define WIN32
 #endif
@@ -62,7 +61,6 @@
 #include "Gff4/StructReader.h"
 #include <Multithreading/ScopedLock.h>
 #include "ECBase/ECDynArrayOps.h"
-#pragma hdrstop
 
 extern "C" void _ReadWriteBarrier();
 
@@ -473,13 +471,6 @@ DefaultSet<Physics::PhysicsActor *>::Iterator DefaultSet<Physics::PhysicsActor *
     Physics::PhysicsActor *const &key);
 
 // FUNCTION: 0x00539F50 std::vector<Math::CollisionOutputParameter>::push_back
-
-// FUNCTION: 0x00819900
-bool Physics::PhysicsScene::Lock(bool wait)
-{
-    mutex.Lock(-1);
-    return PhysicsManager::Get()->Lock(wait);
-}
 
 // The SDK classes' inline virtuals, emitted with the vftables CreateController
 // and the raycasts store.
@@ -3524,16 +3515,14 @@ __declspec(noinline) void Physics::PhysicsScene::PostFetchResults()
 {
 }
 
-#pragma bss_seg(push, ".bss$inf1")
-static float DAT_00c398dc = std::numeric_limits<float>::infinity();
-#pragma bss_seg(pop)
+namespace
+{
+float DAT_00c398dc = std::numeric_limits<float>::infinity();
+double DAT_00c398e0 = std::numeric_limits<double>::infinity();
+} // namespace
 
-#pragma bss_seg(push, ".bss$inf2")
-static double DAT_00c398e0 = std::numeric_limits<double>::infinity();
-#pragma bss_seg(pop)
-
-// FUNCTION: 0x00AD36F0 `dynamic initializer for 'DAT_00c398dc''
-// FUNCTION: 0x00AD3700 `dynamic initializer for 'DAT_00c398e0''
+// FUNCTION: 0x00AD36F0 `anonymous namespace'::`dynamic initializer for 'DAT_00c398dc''
+// FUNCTION: 0x00AD3700 `anonymous namespace'::`dynamic initializer for 'DAT_00c398e0''
 
 // Folded with Core::VectorReserveIfLarger<unsigned int> (0x004572A0).
 template void ECBase::ECDynArray<const char *>::ReserveIfAboveSize(unsigned int);

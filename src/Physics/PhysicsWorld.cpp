@@ -1,123 +1,17 @@
-// The original translation unit of the object 0x008362B0..0x00837640 (tools/tu_map.py), functions in exe order
-// (tools/tu_restore.py).
+// The original translation unit of the object 0x00837090..0x00837640 (tools/tu_map.py), functions in exe order.
 
-#include "VC8StringOperations.h"
-#include "Physics/JointPrototype.h"
-#include "Physics/D6JointPrototype.h"
-#include "Physics/D6Joint.h"
-#include "Physics/PhysicsActor.h"
-#include "Physics/PhysicsScene.h"
-#include <xmmintrin.h>
-#include <intrin.h>
-#include "Graphics/IMemoryFootprint.h"
-#include "ECBase/ECString.h"
-#include <limits>
-#pragma hdrstop
-#pragma intrinsic(_ReadWriteBarrier)
-
-extern const float DAT_00B2740C;
-
-namespace Physics
-{
-NxVec3 ToNxVec3(const float *value);
-
-void *__cdecl ToNxQuat(void *out, void *in);
-
-NxJointLimitSoftDesc ToNxJointLimitSoftDesc(const void *value);
-
-NxJointDriveDesc ToNxJointDriveDesc(const void *value);
-
-int ToNxD6JointMotion(int *motion);
-
-int ToNxJointProjectionMode(int *mode);
-
-} // namespace Physics
-
-#include "Physics/CylindricalJoint.h"
-#include "Physics/CylindricalJointPrototype.h"
-
-namespace Physics
-{
-NxVec3 __cdecl ToNxVec3(const float *v);
-
-}
-
-#include "Physics/SphericalJointPrototype.h"
-#include "Physics/SphericalJoint.h"
-
-namespace Physics
-{
-NxJointLimitDesc ToNxJointLimitDesc(const float *value);
-
-__forceinline SphericalJointPrototype::Limit::Limit()
-{
-}
-
-__forceinline SphericalJointPrototype::Limit::Limit(float value, float restitution, float hardness)
-    : value(value), restitution(restitution), hardness(hardness)
-{
-}
-
-__forceinline SphericalJointPrototype::TwistSettings::TwistSettings() : projectionDistance(0.01f)
-{
-    low.value = 0.0f;
-    low.restitution = 0.0f;
-    high.value = 0.0f;
-    high.restitution = 0.0f;
-    low.hardness = 1.0f;
-    high.hardness = 1.0f;
-}
-
-__forceinline SphericalJointPrototype::TwistSettings::TwistSettings(float distance) : projectionDistance(distance)
-{
-    low.hardness = 1.0f;
-    high.hardness = 1.0f;
-    low.value = 0.0f;
-    low.restitution = 0.0f;
-    high.value = 0.0f;
-    high.restitution = 0.0f;
-}
-
-__forceinline SphericalJointPrototype::Springs::Springs()
-{
-    twist.spring = 0.0f;
-    twist.damper = 0.0f;
-    twist.targetValue = 0.0f;
-    swing.spring = 0.0f;
-    swing.damper = 0.0f;
-    swing.targetValue = 0.0f;
-    joint.spring = 0.0f;
-    joint.damper = 0.0f;
-    joint.targetValue = 0.0f;
-}
-
-} // namespace Physics
-
-#include "Physics/PulleyJointPrototype.h"
-#include "Physics/PulleyJoint.h"
-
-namespace Physics
-{
-NxMotorDesc ToNxMotorDesc(const float *value);
-
-}
-
-#include "Physics/FixedJoint.h"
-#include "Physics/FixedJointPrototype.h"
-
-namespace Physics
-{
-// From
-// src/Physics/0x005AF270_Physics_FixedJointPrototype_FixedJointPrototype.cpp
-
-}
-
+#include "PCH/PhysicsPCH.h"
+#include "Physics/IPhysicsWorld.h"
 #include "Physics/PhysicsWorld.h"
-#include "EC/ITimer.h"
+#include "Physics/PhysicsScene.h"
 #include "Physics/PhysicsManager.h"
 #include "Physics/PhysicsObject.h"
 #include "Physics/DebugLineBatch.h"
+#include "EC/ITimer.h"
 #include "ECBase/ECDynArrayOps.h"
+#include <limits>
+
+void operator delete(void *) throw();
 
 extern const float g_physicsGravityZ = -9.8f;
 
@@ -128,124 +22,8 @@ __forceinline void AddScene(std::vector<unsigned int> &v, const unsigned int &va
     v.push_back(value);
 }
 
-// From src/Physics/0x008370C0_Physics_PhysicsWorld_BeginUpdate.cpp
-
-#include "Physics/PointInPlaneJoint.h"
-#include "Physics/PointInPlaneJointPrototype.h"
-#include "Physics/PointOnLineJoint.h"
-#include "Physics/PointOnLineJointPrototype.h"
-#include "Physics/PrismaticJoint.h"
-#include "Physics/PrismaticJointPrototype.h"
-
-inline Physics::PrismaticJointPrototype::PrismaticJointPrototype(const ECBase::ECString &name) : JointPrototype(name)
-{
-}
-
-inline Physics::PrismaticJointPrototype::~PrismaticJointPrototype()
-{
-}
-
-#include "Physics/IPhysicsWorld.h"
-
-void operator delete(void *) throw();
-
-namespace Physics
-{
-// FUNCTION: 0x008362B0
-void *D6JointPrototype::CreateJoint(ActorRef *a, ActorRef *b)
-{
-    NxD6JointDesc desc;
-    PhysicsActor *actorA = reinterpret_cast<PhysicsActor *>(a);
-    PhysicsActor *actorB = reinterpret_cast<PhysicsActor *>(b);
-    NxActor *actor0 = actorA->GetNxActor(0);
-    NxActor *actor1 = actorB->GetNxActor(0);
-    PhysicsScene *owner = actorA->scene;
-    NxScene *scene = owner->nxScene;
-    desc.actor[0] = actor0;
-    desc.actor[1] = actor1;
-    desc.localNormal[0] = ToNxVec3(&localAxisA.x);
-    desc.localNormal[1] = ToNxVec3(&localAxisB.x);
-    desc.localAxis[0] = ToNxVec3(&localNormalA.x);
-    desc.localAxis[1] = ToNxVec3(&localNormalB.x);
-    desc.localAnchor[0] = ToNxVec3(&localAnchorA.x);
-    desc.localAnchor[1] = ToNxVec3(&localAnchorB.x);
-    desc.maxForce = maxForce;
-    desc.maxTorque = maxTorque;
-    desc.jointFlags |= (collisionEnabled == 1);
-    desc.xMotion = static_cast<NxD6JointMotion>(ToNxD6JointMotion(&xMotion));
-    desc.yMotion = static_cast<NxD6JointMotion>(ToNxD6JointMotion(&yMotion));
-    desc.zMotion = static_cast<NxD6JointMotion>(ToNxD6JointMotion(&zMotion));
-    desc.swing1Motion = static_cast<NxD6JointMotion>(ToNxD6JointMotion(&swing1Motion));
-    desc.swing2Motion = static_cast<NxD6JointMotion>(ToNxD6JointMotion(&swing2Motion));
-    desc.twistMotion = static_cast<NxD6JointMotion>(ToNxD6JointMotion(&twistMotion));
-    desc.linearLimit = ToNxJointLimitSoftDesc(&linearLimit);
-    desc.swing1Limit = ToNxJointLimitSoftDesc(&swing1Limit);
-    desc.swing2Limit = ToNxJointLimitSoftDesc(&swing2Limit);
-    desc.twistLimit.low = ToNxJointLimitSoftDesc(&twistLow);
-    desc.twistLimit.high = ToNxJointLimitSoftDesc(&twistHigh);
-    desc.xDrive = ToNxJointDriveDesc(&xDrive);
-    desc.yDrive = ToNxJointDriveDesc(&yDrive);
-    desc.zDrive = ToNxJointDriveDesc(&zDrive);
-    desc.swingDrive = ToNxJointDriveDesc(&swingDrive);
-    desc.twistDrive = ToNxJointDriveDesc(&twistDrive);
-    desc.slerpDrive = ToNxJointDriveDesc(&slerpDrive);
-    desc.drivePosition = ToNxVec3(&drivePosition.x);
-    {
-        NxQuat q;
-        desc.driveOrientation = *static_cast<NxQuat *>(ToNxQuat(&q, &driveOrientation.x));
-    }
-    desc.driveLinearVelocity = ToNxVec3(&driveLinearVelocity.x);
-    desc.driveAngularVelocity = ToNxVec3(&driveAngularVelocity.x);
-    desc.projectionMode = static_cast<NxJointProjectionMode>(ToNxJointProjectionMode(&projectionMode));
-    desc.projectionDistance = projectionDistance;
-    desc.projectionAngle = projectionAngle;
-    desc.gearRatio = gearRatio;
-    desc.flags = GetFlags();
-    if (!desc.isValid())
-        return 0;
-    NxJoint *joint = scene->createJoint(desc);
-    return new D6Joint(joint);
-}
-
-} // namespace Physics
-
-// FUNCTION: 0x00836DD0
-Physics::JointPrototype *Physics::FixedJointPrototype::Clone()
-{
-    JointPrototype *result = new FixedJointPrototype(L"");
-    CopyCommonFieldsTo(result);
-    return result;
-}
-
-// FUNCTION: 0x00836E80
-Physics::JointPrototype *Physics::PointInPlaneJointPrototype::Clone()
-{
-    JointPrototype *n = new PointInPlaneJointPrototype(L"");
-    CopyCommonFieldsTo(n);
-    return n;
-}
-
-// FUNCTION: 0x00836F30
-Physics::JointPrototype *Physics::PointOnLineJointPrototype::Clone()
-{
-    JointPrototype *r = new PointOnLineJointPrototype(L"");
-    this->CopyCommonFieldsTo(r);
-    return r;
-}
-
-// FUNCTION: 0x00836FE0
-Physics::JointPrototype *Physics::PrismaticJointPrototype::Clone()
-{
-    JointPrototype *result = new PrismaticJointPrototype(L"");
-    CopyCommonFieldsTo(result);
-    return result;
-}
-
-// From src/Physics/0x00837090_Physics_IPhysicsWorld_IPhysicsWorld.cpp
 // FUNCTION: 0x00837090 Physics::IPhysicsWorld::~IPhysicsWorld
 
-// From
-// src/Physics/0x008370A0_Physics_IPhysicsWorld_scalardeletingdestructor.cpp
 // FUNCTION: 0x008370A0
 Physics::IPhysicsWorld *Physics::IPhysicsWorld::DeletingDestructor(unsigned char flags)
 {
@@ -266,7 +44,6 @@ void Physics::PhysicsWorld::BeginUpdate()
     PhysicsManager::Get()->GetTimer()->Update(0.0f);
 }
 
-// From src/Physics/0x008370F0_Physics_PhysicsWorld_StepScene.cpp
 // FUNCTION: 0x008370F0
 void Physics::PhysicsWorld::StepScene(Physics::PhysicsScene *scene)
 {
@@ -280,7 +57,6 @@ void Physics::PhysicsWorld::StepScene(Physics::PhysicsScene *scene)
     }
 }
 
-// From src/Physics/0x00837130_Physics_PhysicsWorld_UpdateScene.cpp
 // FUNCTION: 0x00837130
 void Physics::PhysicsWorld::UpdateScene(void *scene)
 {
@@ -289,21 +65,18 @@ void Physics::PhysicsWorld::UpdateScene(void *scene)
     this->updatePending = false;
 }
 
-// From src/Physics/0x00837160_Physics_PhysicsWorld_vfunction5.cpp
 // FUNCTION: 0x00837160
 void Physics::PhysicsWorld::vfunction5(void *a, void *obj)
 {
     ((PhysicsObject *)obj)->FindActorByLooseName(*(const ECBase::ECString *)a);
 }
 
-// From src/Physics/0x00837180_Physics_PhysicsWorld_vfunction6.cpp
 // FUNCTION: 0x00837180
 void Physics::PhysicsWorld::vfunction6(void *a, void *obj)
 {
     ((Physics::PhysicsObject *)obj)->ReleaseActor(a);
 }
 
-// From src/Physics/0x008371A0_Physics_PhysicsWorld_UpdateDebugLines.cpp
 // FUNCTION: 0x008371A0
 void Physics::PhysicsWorld::UpdateDebugLines(void *scene)
 {
@@ -330,21 +103,18 @@ void Physics::PhysicsWorld::UpdateDebugLines(void *scene)
     }
 }
 
-// From src/Physics/0x00837250_Physics_PhysicsWorld_AddImpulseToAllActors.cpp
 // FUNCTION: 0x00837250
 void Physics::PhysicsWorld::AddImpulseToAllActors(unsigned int index, float *a, float *b)
 {
     scenes[index]->AddImpulseToAllActors(a, b);
 }
 
-// From src/Physics/0x008372B0_Physics_PhysicsWorld_AddRadialImpulse.cpp
 // FUNCTION: 0x008372B0
 void Physics::PhysicsWorld::AddRadialImpulse(unsigned int index, const float *position, float magnitude, float radius)
 {
     scenes[index]->AddRadialImpulse(position, magnitude, radius);
 }
 
-// From src/Physics/0x00837300_Physics_PhysicsWorld_ReleaseScene.cpp
 // FUNCTION: 0x00837300
 void Physics::PhysicsWorld::ReleaseScene(IPhysicsScene *scene)
 {
@@ -356,7 +126,6 @@ void Physics::PhysicsWorld::ReleaseScene(IPhysicsScene *scene)
     scenes.RemoveValue((PhysicsScene *)p);
 }
 
-// From src/Physics/0x00837330_Physics_PhysicsWorld_PhysicsWorld.cpp
 // FUNCTION: 0x00837330
 Physics::PhysicsWorld::PhysicsWorld(void *arg) : scenes(0)
 {
@@ -366,14 +135,12 @@ Physics::PhysicsWorld::PhysicsWorld(void *arg) : scenes(0)
     updatePending = false;
 }
 
-// From src/Physics/0x008373A0_Physics_PhysicsWorld_PhysicsWorld.cpp
 // FUNCTION: 0x008373A0
 Physics::PhysicsWorld::~PhysicsWorld()
 {
     scenes.DeleteAll(false);
 }
 
-// From src/Physics/0x00837410_Physics_PhysicsWorld_CreateScene.cpp
 // FUNCTION: 0x00837410
 Physics::PhysicsScene *Physics::PhysicsWorld::CreateScene(int flag)
 {
@@ -407,8 +174,9 @@ Physics::PhysicsScene *Physics::PhysicsWorld::CreateScene(int flag)
 // Folded with ECBase::ECDynArray<Physics::PhysicsActor *>::DeleteAll (0x0081EEB0).
 template void ECBase::ECDynArray<Physics::PhysicsScene *>::DeleteAll(bool);
 
-#pragma bss_seg(push, ".bss$inf1")
-static float DAT_00c39aec = std::numeric_limits<float>::infinity();
-#pragma bss_seg(pop)
+namespace
+{
+float DAT_00c39aec = std::numeric_limits<float>::infinity();
+} // namespace
 
-// FUNCTION: 0x00AD3840 `dynamic initializer for 'DAT_00c39aec''
+// FUNCTION: 0x00AD3840 `anonymous namespace'::`dynamic initializer for 'DAT_00c39aec''

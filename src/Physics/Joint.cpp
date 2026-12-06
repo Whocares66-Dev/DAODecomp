@@ -70,12 +70,6 @@ void __cdecl operator delete(void *) throw();
 
 namespace Physics
 {
-// NxJointDesc's inline virtuals, emitted with its vftable (SetProperty's joint
-// descriptors).
-// FUNCTION: 0x008316D0 NxJointDesc::setToDefault
-
-// FUNCTION: 0x00833670 NxJointDesc::`scalar deleting destructor'
-
 // FUNCTION: 0x0083A620
 void Joint::GetActors(void **out1, void **out2)
 {
