@@ -6574,3 +6574,17 @@ MapWithDescriptor DAT_00c338f0((LocString()));
 // FUNCTION: 0x00AD67F0 `dynamic atexit destructor for 'DAT_00c338b8''
 
 // FUNCTION: 0x00AD6800 `dynamic atexit destructor for 'DAT_00c338f0''
+
+// FUNCTION: 0x00611A20 Messages::BindingTextRegistry::RegisterBindingText<GUI::InvokeCallbackMessage>
+
+Messages::Message *Messages::BindingTextRegistry::CreateByHash(unsigned int hash)
+{
+    BindingTextEntries::iterator it = entries.find(hash);
+    if (it != entries.end())
+    {
+        return it->second.create();
+    }
+    return 0;
+}
+
+// FUNCTION: 0x00606F30 Messages::BindingTextEntry::~BindingTextEntry

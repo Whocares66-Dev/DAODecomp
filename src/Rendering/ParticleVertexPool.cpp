@@ -2,6 +2,9 @@
 #define NOMINMAX
 
 #include "GraphicsStructures/ParticleVertexPool.h"
+#include "GraphicsStructures/Array.h"
+#include "GraphicsStructures/SpriteParticle.h"
+#include "GraphicsStructures/PhysicsSpriteParticle.h"
 #include "Multithreading/ScopedLock.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "Graphics/GraphicsDriver.h"
@@ -520,3 +523,18 @@ typedef Multithreading::SynchSafePointer<Animation::AnimationTree> AnimationTree
 
 // attachedObjects' first element as DetachFromPhysicsScene and
 // ReleaseNodePhysicsActor read it: the second default slot when empty
+
+namespace GraphicsStructures
+{
+// FUNCTION: 0x005502B0
+template <> SpriteParticle &Array<SpriteParticle>::operator[](unsigned int index)
+{
+    return data[index];
+}
+
+// FUNCTION: 0x005502C0
+template <> PhysicsSpriteParticle &Array<PhysicsSpriteParticle>::operator[](unsigned int index)
+{
+    return data[index];
+}
+} // namespace GraphicsStructures

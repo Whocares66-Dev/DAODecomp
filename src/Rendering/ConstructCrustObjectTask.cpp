@@ -44,3 +44,5 @@ class __declspec(novtable) ConstructCrustObjectTask;
 GraphicsStructures::ConstructCrustObjectTask::~ConstructCrustObjectTask()
 {
 }
+
+// FUNCTION: 0x00572A50 Multithreading::Task::~Task

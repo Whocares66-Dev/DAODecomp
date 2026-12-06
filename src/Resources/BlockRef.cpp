@@ -55,62 +55,6 @@ static __forceinline Gff4::TypeWord SelectListCountType(Gff4::Block *&selected, 
     return Gff4::TypeWord(4);
 }
 
-// From src/Resources/0x0062A090_Gff4_BlockRef_SetInt8.cpp
-// FUNCTION: 0x0062A090
-void Gff4::BlockRef::SetInt8(unsigned int fieldId, char *value)
-{
-    Gff4::TemplateView view;
-    block->file->GetTemplateViewRef(&view, offset);
-    Gff4::Field *field = static_cast<Gff4::Field *>(view.FindFieldById(fieldId));
-    if (field != 0)
-    {
-        unsigned int t = field->typeWord;
-        bool neg = ((t >> 31) & 1) != 0;
-        if (neg)
-            return;
-        bool f29 = ((t >> 29) & 1) != 0;
-        if (f29)
-            return;
-        bool f30 = ((t >> 30) & 1) != 0;
-        if (f30)
-            return;
-        if ((t & 0xffff) == 1)
-        {
-            block->WriteByte(GetFieldOffset(field) + blockOffset, (unsigned char *)value);
-        }
-    }
-}
-
-// From src/Resources/0x0062A260_Gff4_BlockRef_GetWideStringPointer.cpp
-// FUNCTION: 0x0062A260
-const wchar_t *Gff4::BlockRef::GetWideStringPointer(unsigned int fieldId, const wchar_t *const &defaultValue)
-{
-    Gff4::TemplateView view;
-    block->file->GetTemplateViewRef(&view, offset);
-    Gff4::Field *field = static_cast<Gff4::Field *>(view.FindFieldById(fieldId));
-    if (field != 0)
-    {
-        return static_cast<const wchar_t *>(block->GetBlockDataChecked(
-            blockOffset + GetFieldOffset(field), reinterpret_cast<const TypeWord &>(field->typeWord)));
-    }
-    return defaultValue;
-}
-
-// From src/Resources/0x0062AB60_Gff4_BlockRef_GetUInt8.cpp
-// FUNCTION: 0x0062AB60
-unsigned char Gff4::BlockRef::GetUInt8(unsigned int fieldId, unsigned char *defaultValue)
-{
-    Gff4::TemplateView view;
-    block->file->GetTemplateViewRef(&view, offset);
-    Gff4::Field *field = static_cast<Gff4::Field *>(view.FindFieldById(fieldId));
-    if (field != 0)
-    {
-        return block->ReadByteChecked(blockOffset + GetFieldOffset(field),
-                                      reinterpret_cast<const TypeWord &>(field->typeWord));
-    }
-    return *defaultValue;
-}
-
 // From src/Resources/0x0062F610_Gff4_BlockRef_SetFloat.cpp
 // FUNCTION: 0x0062F610
 void Gff4::BlockRef::SetFloat(unsigned int fieldId, float *value)

@@ -1909,3 +1909,7 @@ ECBase::ECString DAT_00c2b08c(L"player");
 // FUNCTION: 0x004780F0 ECBase::ECDynArray<OnlineRec24>::At
 
 // FUNCTION: 0x00478140 ECBase::ECDynArray<AddInItem>::At
+
+// FUNCTION: 0x004984E0 SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>
+
+// FUNCTION: 0x00498650 SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>

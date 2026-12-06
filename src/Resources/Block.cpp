@@ -54,41 +54,6 @@ template __declspec(noinline) Map<unsigned int, Gff4::Block *>::Map(Gff4::Block 
 
 extern const unsigned int DAT_00B0577C = 0U;
 
-// FUNCTION: 0x0062A040
-void Gff4::Block::WriteByte(unsigned int offset, unsigned char *value)
-{
-    ((unsigned char *)data)[offset] = *value;
-}
-
-// FUNCTION: 0x0062A060
-void *__cdecl Gff4::Block::GetBlockData(void *file, unsigned int offset)
-{
-    const Block *block = static_cast<const Block *>(file);
-    const Block *child = 0;
-    if (block->FindChild(offset, &child))
-    {
-        return (char *)child->data + 4;
-    }
-    return 0;
-}
-
-// FUNCTION: 0x0062A180
-void *Gff4::Block::GetBlockDataChecked(unsigned int offset, TypeWord typeWord)
-{
-    if (offset + 4 <= this->size)
-    {
-        return GetBlockData(this, offset);
-    }
-    return 0;
-}
-
-// FUNCTION: 0x0062A1A0
-unsigned char Gff4::Block::ReadByte(void *file, unsigned int offset)
-{
-    Gff4::Block *block = (Gff4::Block *)file;
-    return ((unsigned char *)block->data)[offset];
-}
-
 // FUNCTION: 0x0062F700
 LocString Gff4::Block::ReadTlkStringAt(unsigned int offset, TypeWord typeWord)
 {

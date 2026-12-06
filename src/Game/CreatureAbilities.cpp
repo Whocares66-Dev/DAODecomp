@@ -11,6 +11,11 @@
 #include "CRules.h"
 #include "GdaStore.h"
 #include "Gff4/BlockRef.h"
+#include "Gff4/Block.h"
+#include "Gff4/Field.h"
+#include "Gff4/File.h"
+#include "Gff4/TemplateView.h"
+#include "Gff4/TypeWord.h"
 #include "Gff4/RootedFile.h"
 #include "Gff4/Template.h"
 #include "ItemTemplate.h"
@@ -1415,6 +1420,99 @@ void AbilityChains::Find(CCCreatureStats *stats, int kind, int mask)
 }
 
 unsigned char AbilityChains::s_built;
+
+static __forceinline unsigned int GetGff4FieldOffset(const Gff4::Field *field)
+{
+    return field->offset;
+}
+
+// FUNCTION: 0x0062A040
+void Gff4::Block::WriteByte(unsigned int offset, unsigned char *value)
+{
+    ((unsigned char *)data)[offset] = *value;
+}
+
+// FUNCTION: 0x0062A060
+void *__cdecl Gff4::Block::GetBlockData(void *file, unsigned int offset)
+{
+    const Block *block = static_cast<const Block *>(file);
+    const Block *child = 0;
+    if (block->FindChild(offset, &child))
+    {
+        return (char *)child->data + 4;
+    }
+    return 0;
+}
+
+// FUNCTION: 0x0062A090
+void Gff4::BlockRef::SetInt8(unsigned int fieldId, char *value)
+{
+    Gff4::TemplateView view;
+    block->file->GetTemplateViewRef(&view, offset);
+    Gff4::Field *field = static_cast<Gff4::Field *>(view.FindFieldById(fieldId));
+    if (field != 0)
+    {
+        unsigned int t = field->typeWord;
+        bool neg = ((t >> 31) & 1) != 0;
+        if (neg)
+            return;
+        bool f29 = ((t >> 29) & 1) != 0;
+        if (f29)
+            return;
+        bool f30 = ((t >> 30) & 1) != 0;
+        if (f30)
+            return;
+        if ((t & 0xffff) == 1)
+        {
+            block->WriteByte(GetGff4FieldOffset(field) + blockOffset, (unsigned char *)value);
+        }
+    }
+}
+
+// FUNCTION: 0x0062A180
+void *Gff4::Block::GetBlockDataChecked(unsigned int offset, TypeWord typeWord)
+{
+    if (offset + 4 <= this->size)
+    {
+        return GetBlockData(this, offset);
+    }
+    return 0;
+}
+
+// FUNCTION: 0x0062A1A0
+unsigned char Gff4::Block::ReadByte(void *file, unsigned int offset)
+{
+    Gff4::Block *block = (Gff4::Block *)file;
+    return ((unsigned char *)block->data)[offset];
+}
+
+// FUNCTION: 0x0062A260
+const wchar_t *Gff4::BlockRef::GetWideStringPointer(unsigned int fieldId, const wchar_t *const &defaultValue)
+{
+    Gff4::TemplateView view;
+    block->file->GetTemplateViewRef(&view, offset);
+    Gff4::Field *field = static_cast<Gff4::Field *>(view.FindFieldById(fieldId));
+    if (field != 0)
+    {
+        return static_cast<const wchar_t *>(block->GetBlockDataChecked(
+            blockOffset + GetGff4FieldOffset(field), reinterpret_cast<const TypeWord &>(field->typeWord)));
+    }
+    return defaultValue;
+}
+
+// FUNCTION: 0x0062AB60
+unsigned char Gff4::BlockRef::GetUInt8(unsigned int fieldId, unsigned char *defaultValue)
+{
+    Gff4::TemplateView view;
+    block->file->GetTemplateViewRef(&view, offset);
+    Gff4::Field *field = static_cast<Gff4::Field *>(view.FindFieldById(fieldId));
+    if (field != 0)
+    {
+        return block->ReadByteChecked(blockOffset + GetGff4FieldOffset(field),
+                                      reinterpret_cast<const TypeWord &>(field->typeWord));
+    }
+    return *defaultValue;
+}
 
 // FUNCTION: 0x0062E250 SmartData::ArrayFromText<ECBase::ECDynArray<SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> > >
 

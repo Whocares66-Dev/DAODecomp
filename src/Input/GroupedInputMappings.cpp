@@ -1216,3 +1216,11 @@ MapWithDescriptor DAT_00c3ba4c((LocString()));
 // FUNCTION: 0x00AD4390 `dynamic initializer for 'DAT_00c3ba84''
 // FUNCTION: 0x00AD8F50 `dynamic atexit destructor for 'DAT_00c3ba84''
 MapWithDescriptor DAT_00c3ba84((LocString()));
+
+// FUNCTION: 0x00895130
+SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int> >,
+                     SmartData::NamedMemberLookup>::Attribute(const Attribute &other)
+    : InternalStorage<ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int> > >(
+          other.value)
+{
+}

@@ -18,8 +18,6 @@ GFxFontResourceCreator g_gfxFontResourceCreator; // the font resources' creator
 
 // FUNCTION: 0x00AD9060 `dynamic atexit destructor for 'g_gfxFontResourceCreator''
 
-// FUNCTION: 0x0090C4A0 GFxLogBase<GFxLog>::LogError
-
 // FUNCTION: 0x0091DA40
 void GFxLoadProcess::ReadRgbaTag(GColor *color, GFxTagType tagType)
 {

@@ -6,18 +6,6 @@
 
 #include "XMLParser2/ExpatApi.h"
 
-// FUNCTION: 0x00472490
-void __cdecl XMLParser2::XMLBuilderBase::CharacterDataCallback(void *userData, const wchar_t *text, int count)
-{
-    static_cast<XMLBuilderBase *>(userData)->CharacterData(text, count);
-}
-
-// FUNCTION: 0x005076E0
-void __cdecl XMLParser2::XMLBuilderBase::EndElementCallback(void *userData, unsigned short *name)
-{
-    static_cast<XMLBuilderBase *>(userData)->EndElement(name);
-}
-
 // FUNCTION: 0x008523F0
 void __cdecl XMLParser2::XMLBuilderBase::StartElementCallback(void *userData, unsigned short *name,
                                                               unsigned short **attrs)

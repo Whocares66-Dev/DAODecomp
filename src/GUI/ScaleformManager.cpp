@@ -2202,3 +2202,5 @@ ScaleformDebugMemoryAllocator g_scaleformDebugAllocator;
 // FUNCTION: 0x00AD5BC0 `dynamic atexit destructor for 'DAT_00c312dc''
 
 // FUNCTION: 0x00AD5BD0 `dynamic atexit destructor for 'DAT_00c31314''
+
+// FUNCTION: 0x00511010 GFxLogBase<GFxLog>::`scalar deleting destructor'

@@ -339,3 +339,9 @@ void Graphics::MaterialObjectBuilderXML2::ReadAttributes(const wchar_t **attribu
 void Graphics::MaterialObjectBuilderXML2::CharacterData(wchar_t const *, int)
 {
 }
+
+// FUNCTION: 0x005076E0
+void __cdecl XMLParser2::XMLBuilderBase::EndElementCallback(void *userData, unsigned short *name)
+{
+    static_cast<XMLBuilderBase *>(userData)->EndElement(name);
+}

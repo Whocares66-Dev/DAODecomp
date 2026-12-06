@@ -1,19 +1,9 @@
 #include "PCH/DataPCH.h"
 #include <sstream>
 #include "ECBase/ECString.h"
-#include "ECBase/ECDynArray.h"
-#include "ECBase/ECHashMap.h"
-#include "ECBase/ECHashParams.h"
 #include "SmartData/Attribute.h"
 #include "SmartData/AttributeFormatters.h"
-#include "SmartData/IndexedPointerMemberLookup.h"
 #include "AbilityInstance.h"
-
-class PRCInstalledContent;
-class PRCDownloadingContent;
-class PRCOffer;
-
-typedef ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int> > AttributeMembers;
 
 namespace SmartData
 {
@@ -86,69 +76,6 @@ inline __declspec(noinline) ECBase::ECString SmartData::Attribute<short, SmartDa
     short value = Get();
     SmartData::ValueToString<short>(&value, &result);
     return result;
-}
-
-// FUNCTION: 0x004AB920
-template <>
-void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<PRCInstalledContent *> >::GetMemberName(
-    ECBase::ECDynArray<PRCInstalledContent *> *array, unsigned int index)
-{
-    static ECBase::ECString s_name;
-    s_name.IntToWide(index);
-    return &s_name;
-}
-
-// FUNCTION: 0x004AB9F0
-template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PRCInstalledContent *> >::GetValue()
-{
-    PRCInstalledContent *obj = *(PRCInstalledContent **)view->GetOrDefault(index);
-    if (obj != 0)
-        return (char *)obj + 0x1c;
-    return 0;
-}
-
-// FUNCTION: 0x004ABAB0
-template <>
-void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<PRCDownloadingContent *> >::GetMemberName(
-    ECBase::ECDynArray<PRCDownloadingContent *> *array, unsigned int index)
-{
-    static ECBase::ECString s_name;
-    s_name.IntToWide(index);
-    return &s_name;
-}
-
-// FUNCTION: 0x004ABB80
-template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PRCDownloadingContent *> >::GetValue()
-{
-    PRCDownloadingContent **p = view->GetOrDefault(index);
-    if (*p != 0)
-        return (void *)((char *)*p + 0x1c);
-    return (void *)0;
-}
-
-// FUNCTION: 0x004ABC40
-template <>
-void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<PRCOffer *> >::GetMemberName(
-    ECBase::ECDynArray<PRCOffer *> *array, unsigned int index)
-{
-    static ECBase::ECString s_name;
-    s_name.IntToWide(index);
-    return &s_name;
-}
-
-// FUNCTION: 0x004ABD10
-template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PRCOffer *> >::GetValue()
-{
-    PRCOffer **p = view->GetOrDefault(index);
-    if (*p != 0)
-        return (void *)((char *)*p + 0x1c);
-    return (void *)0;
-}
-
-// FUNCTION: 0x00895130
-SmartData::Attribute<AttributeMembers, SmartData::NamedMemberLookup>::Attribute(const Attribute &other)
-    : InternalStorage<AttributeMembers>(other.value)
-{
 }
 
 void EmitFreeFunctionAttrGetTexts(void *p)

@@ -1651,3 +1651,60 @@ template <> bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PR
 {
     return index >= 0 && index < (int)view->size();
 }
+
+// FUNCTION: 0x004AB920
+template <>
+void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<PRCInstalledContent *> >::GetMemberName(
+    ECBase::ECDynArray<PRCInstalledContent *> *array, unsigned int index)
+{
+    static ECBase::ECString s_name;
+    s_name.IntToWide(index);
+    return &s_name;
+}
+
+// FUNCTION: 0x004AB9F0
+template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PRCInstalledContent *> >::GetValue()
+{
+    PRCInstalledContent *obj = *(PRCInstalledContent **)view->GetOrDefault(index);
+    if (obj != 0)
+        return (char *)obj + 0x1c;
+    return 0;
+}
+
+// FUNCTION: 0x004ABAB0
+template <>
+void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<PRCDownloadingContent *> >::GetMemberName(
+    ECBase::ECDynArray<PRCDownloadingContent *> *array, unsigned int index)
+{
+    static ECBase::ECString s_name;
+    s_name.IntToWide(index);
+    return &s_name;
+}
+
+// FUNCTION: 0x004ABB80
+template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PRCDownloadingContent *> >::GetValue()
+{
+    PRCDownloadingContent **p = view->GetOrDefault(index);
+    if (*p != 0)
+        return (void *)((char *)*p + 0x1c);
+    return (void *)0;
+}
+
+// FUNCTION: 0x004ABC40
+template <>
+void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<PRCOffer *> >::GetMemberName(
+    ECBase::ECDynArray<PRCOffer *> *array, unsigned int index)
+{
+    static ECBase::ECString s_name;
+    s_name.IntToWide(index);
+    return &s_name;
+}
+
+// FUNCTION: 0x004ABD10
+template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PRCOffer *> >::GetValue()
+{
+    PRCOffer **p = view->GetOrDefault(index);
+    if (*p != 0)
+        return (void *)((char *)*p + 0x1c);
+    return (void *)0;
+}
