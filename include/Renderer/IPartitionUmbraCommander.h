@@ -46,10 +46,17 @@ class IPartitionUmbraCommander : public Umbra::Commander
     {
     } // slot 0, 0x00451CD0
     virtual void command(unsigned int command); // new slot 1, matched, 0x004552A0
+    struct PartitionMaskStorage
+    {
+        unsigned value;
+        __declspec(noinline) PartitionMaskStorage() throw() : value(0)
+        {
+        }
+    };
     __forceinline IPartitionUmbraCommander() : Umbra::Commander()
     {
         partition = 0;
-        reinterpret_cast<Graphics::IRenderableNode::Head *>(&partitionMask)->Graphics::IRenderableNode::Head::Head();
+        reinterpret_cast<PartitionMaskStorage *>(&partitionMask)->PartitionMaskStorage::PartitionMaskStorage();
     }
     static void EnsureInstance();
     void MarkObjectInPartition(Graphics::IBaseObject *object);

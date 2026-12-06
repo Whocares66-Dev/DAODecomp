@@ -352,7 +352,9 @@ def _scan_coff_data_info(obj_path):
                 m = DAT_VA_RX.search(nm)
                 if m:
                     dat_syms.append(int(m.group(1), 16))
-                elif nm.startswith(("??_7", "?s_")):
+                elif nm.startswith(("??_7", "?s_")) and not (
+                    c.sections[sc]["flags"] & SCN_COMDAT
+                ):
                     named_data_defs.append(nm)
             elif sc == 0:
                 undefs.add(nm)
@@ -849,6 +851,23 @@ def build_object_order(
     data_only_anchors = data_ctx["data_only_anchors"]
     data_lib_items = data_ctx["data_lib_items"]
 
+    # Build strictly monotonic GOG .CRT$XCU dynamic-initializer backbone along code_order
+    # (GOG dynamic initializers in .text$yc [ex["text_x"]..0x00AD5400) are strictly monotonic
+    # in .obj link order, giving exact placement for data-only TUs with static initializers).
+    xcu_by_src = {}
+    for src, addr, _sym, _r in funcs:
+        if ex["text_x"] <= addr < 0x00AD5400:
+            if src not in xcu_by_src or addr < xcu_by_src[src]:
+                xcu_by_src[src] = addr
+    x_pts = []
+    for idx, tok in enumerate(code_order):
+        x_va = xcu_by_src.get(tok)
+        if x_va is not None:
+            x_pts.append((idx, x_va, tok))
+    x_lis = lis_indices([x[1] for x in x_pts])
+    x_backbone = [(x_pts[j][1], x_pts[j][0], x_pts[j][2]) for j in x_lis]
+    x_b_vas = [x[0] for x in x_backbone]
+
     # Build strictly monotonic GOG .rdata and .data backbones along code_order
     r_pts = []
     d_pts = []
@@ -882,9 +901,13 @@ def build_object_order(
     for tok in rest_objs + none_objs:
         p = obj_by_src[tok]
         r_va, d_va = data_only_anchors.get(p, (None, None))
+        x_va = xcu_by_src.get(tok)
         slot = None
         sort_va = None
-        if r_va is not None and r_backbone:
+        if x_va is not None and x_backbone:
+            slot = _insert_pos_on_backbone(x_va, x_b_vas, x_backbone)
+            sort_va = x_va
+        elif r_va is not None and r_backbone:
             slot = _insert_pos_on_backbone(r_va, r_b_vas, r_backbone)
             sort_va = r_va
         elif d_va is not None and d_backbone:

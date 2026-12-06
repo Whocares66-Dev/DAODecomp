@@ -289,7 +289,8 @@ void GraphicsStructures::ObjectNodeEmitter::FadeIn()
 
 // FUNCTION: 0x0053DD10
 template <>
-GraphicsStructures::Splat &GraphicsStructures::Array<GraphicsStructures::Splat>::operator[](unsigned int index)
+inline __declspec(noinline) GraphicsStructures::Splat &GraphicsStructures::Array<GraphicsStructures::Splat>::operator[](
+    unsigned int index)
 {
     return data[index];
 }
