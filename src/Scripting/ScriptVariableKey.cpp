@@ -129,11 +129,14 @@ ScriptVariableNames::~ScriptVariableNames()
 {
 }
 
+// FUNCTION: 0x00ACED90 `dynamic initializer for 'ScriptVariableNames::s_instance''
+// FUNCTION: 0x00AD58B0 `dynamic atexit destructor for 'ScriptVariableNames::s_instance''
 ScriptVariableNames ScriptVariableNames::s_instance;
 
 // Startup-constructed entry list immediately following s_instance (0x00C3015C; init 0x00ACEDB0, atexit 0x00AD5880).
-#pragma bss_seg(push, ".bss$sv0")
-
+// FUNCTION: 0x00ACEDB0 `dynamic initializer for 's_scriptVarEntriesUnused''
+// FUNCTION: 0x00AD5880 `dynamic atexit destructor for 's_scriptVarEntriesUnused''
 static ECBase::ECDynArray<void *> s_scriptVarEntriesUnused(0);
 
-#pragma bss_seg(pop)
+// FUNCTION: 0x00ACEDF0 `dynamic initializer for 'ECBase::ECDynArray<ScriptVariableNames::Slot>::s_default''
+// FUNCTION: 0x00AD5890 `dynamic atexit destructor for 'ECBase::ECDynArray<ScriptVariableNames::Slot>::s_default''

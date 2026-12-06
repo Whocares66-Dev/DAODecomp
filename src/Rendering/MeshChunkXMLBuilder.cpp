@@ -11,7 +11,6 @@
 #include "GraphicsStructures/Mesh.h"
 #include "GraphicsStructures/MeshChunk.h"
 #include "Graphics/GraphicsDriver.h"
-#pragma hdrstop
 
 static __forceinline void SetOffsetById(Gff4::FlatRef &r, Gff4::TemplateView &tv, unsigned int id, unsigned int val)
 {
@@ -359,15 +358,15 @@ namespace Animation
 #include "Gff4/Template.h"
 #include "ECBase/ECDynArrayOps.h"
 
-static int s_additionalStreamTemplate;
-
-int g_meshChunkTemplate;
-
 template __declspec(noinline) std::vector<void *>::~vector();
 
-int g_meshChunkBoundsTemplate;
+int g_meshVertexDeclaratorTemplate = 0;
 
-int g_meshVertexDeclaratorTemplate;
+int g_meshChunkBoundsTemplate = 0;
+
+int g_meshChunkTemplate = 0;
+
+static int s_additionalStreamTemplate = 0;
 
 static __forceinline void AddMeshField(Gff4::Template &definition, unsigned int id, unsigned int type)
 {
@@ -1877,22 +1876,22 @@ GraphicsStructures::MeshBuilderXML2::MeshBuilderXML2(XMLParser2::IXMLParser *par
 }
 
 // Built at startup (0x00ACFB40..0x00ACFD20; atexit destructors 0x00AD6040..0x00AD6130).
-static ECBase::ECString s_meshGffExtension(L".gff");
-static ECBase::ECString s_vertexDataTag(L"VertexData");
-static ECBase::ECString s_indexDataTag(L"IndexData");
-static ECBase::ECString s_indexFormatTag(L"IndexFormat");
-static ECBase::ECString s_nameTag(L"Name");
-static ECBase::ECString s_versionTag(L"Version");
-static ECBase::ECString s_mmdInternalsTag(L"MMDInternals");
-static ECBase::ECString s_meshGroupsTag(L"MeshGroups");
-static ECBase::ECString s_meshGroupTag(L"MeshGroup");
-static ECBase::ECString s_addlStreamsTag(L"AddlStreams");
-static ECBase::ECString s_addlVertexSizesTag(L"AddlVertexSizes");
-static ECBase::ECString s_addlElemCountsTag(L"AddlElemCounts");
-static ECBase::ECString s_addlFreqsTag(L"AddlFreqs");
-static ECBase::ECString s_addlLoopsTag(L"AddlLoops");
-static ECBase::ECString s_addlInstancedTag(L"AddlInstanced");
-static ECBase::ECString s_vertexDeclsTag(L"VertexDecls");
+ECBase::ECString s_meshGffExtension(L".gff");
+ECBase::ECString s_vertexDataTag(L"VertexData");
+ECBase::ECString s_indexDataTag(L"IndexData");
+ECBase::ECString s_indexFormatTag(L"IndexFormat");
+ECBase::ECString s_nameTag(L"Name");
+ECBase::ECString s_versionTag(L"Version");
+ECBase::ECString s_mmdInternalsTag(L"MMDInternals");
+ECBase::ECString s_meshGroupsTag(L"MeshGroups");
+ECBase::ECString s_meshGroupTag(L"MeshGroup");
+ECBase::ECString s_addlStreamsTag(L"AddlStreams");
+ECBase::ECString s_addlVertexSizesTag(L"AddlVertexSizes");
+ECBase::ECString s_addlElemCountsTag(L"AddlElemCounts");
+ECBase::ECString s_addlFreqsTag(L"AddlFreqs");
+ECBase::ECString s_addlLoopsTag(L"AddlLoops");
+ECBase::ECString s_addlInstancedTag(L"AddlInstanced");
+ECBase::ECString s_vertexDeclsTag(L"VertexDecls");
 
 // FUNCTION: 0x00ACFB40 `dynamic initializer for 's_meshGffExtension''
 // FUNCTION: 0x00AD6040 `dynamic atexit destructor for 's_meshGffExtension''

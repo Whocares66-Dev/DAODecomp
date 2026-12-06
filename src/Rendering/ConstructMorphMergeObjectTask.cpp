@@ -137,25 +137,17 @@ Graphics::IBaseObject *__cdecl CreatePolygonPrimitive(const Vector3f *lines, uns
 
 ECBase::ECString g_mmhExtension(L".mmh");
 
-// Built at startup (0x00ACFA20).
-#pragma bss_seg(push, ".bss$msh")
-
+// Built at startup (0x00ACFA20; atexit destructor 0x00AD5F50).
 static ECBase::ECString s_mshExtension(L".msh");
-
-#pragma bss_seg(pop)
 
 ECBase::ECString g_xmlExtension(L".xml");
 
-// Built at startup (0x00ACFA60).
-#pragma bss_seg(push, ".bss$phy")
-
+// Built at startup (0x00ACFA60; atexit destructor 0x00AD5F70).
 static ECBase::ECString s_phyExtension(L".phy");
 
-#pragma bss_seg(pop)
-
-GraphicsStructures::GraphicsStructuresManager *GraphicsStructures::GraphicsStructuresManager::s_instance;
-
 float g_triangulateInfinity = std::numeric_limits<float>::infinity();
+
+GraphicsStructures::GraphicsStructuresManager *GraphicsStructures::GraphicsStructuresManager::s_instance = 0;
 
 namespace GraphicsStructures
 {
@@ -546,6 +538,11 @@ extern float g_triangulateInfinity;
 
 // From
 // src/Rendering/0x00576FA0_GraphicsStructures_ConstructMergeObjectTask_ConstructMergeObjectTask.cpp
+// FUNCTION: 0x00ACFA20 `dynamic initializer for 's_mshExtension''
+// FUNCTION: 0x00AD5F50 `dynamic atexit destructor for 's_mshExtension''
+// FUNCTION: 0x00ACFA60 `dynamic initializer for 's_phyExtension''
+// FUNCTION: 0x00AD5F70 `dynamic atexit destructor for 's_phyExtension''
+
 // FUNCTION: 0x00576FA0
 GraphicsStructures::ConstructMergeObjectTask::ConstructMergeObjectTask(
     void *event, const ECBase::ECDynArray<ECBase::ECString> &partNames, const ECBase::ECString &nameArg, int limit,
