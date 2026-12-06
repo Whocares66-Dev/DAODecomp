@@ -3,7 +3,30 @@
 // it, and their first callers in the exe are IntToText 0x00413220 and TextToInt 0x00413170 (the next ones are at
 // 0x004EAC33 and 0x0073B0A0): COMDATs are emitted with the first object that uses them.
 
-#include "PCH/AppPCH.h"
+#include <new>
+#include <cstddef>
+#include <cstring>
+#include <algorithm>
+#include <functional>
+#include <utility>
+#include <vector>
+#include <map>
+#include <list>
+#include <hash_map>
+#include "Multithreading/Task.h"
+#include "Messages/IObservable.h"
+#include "gfx/GThreads.h"
+#include "gfx/GImage.h"
+#include "SmartData/IAttribute.h"
+#include <string>
+#include "ECBase/ECString.h"
+#include "ECBase/ECDynArray.h"
+#include "ECBase/ECList.h"
+#include "Core/ListQueue.h"
+#include "Math/VectorUA4f.h"
+#include "ECLog.h"
+#include "EngineServices.h"
+#include "ECFileAccess/Aliases.h"
 #include <limits>
 #include "EclipseGame.h"
 #include "Multithreading/ScopedLock.h"
@@ -11,11 +34,7 @@
 __forceinline ECFileAccess::DirectoryEntry::DirectoryEntry() : lastWriteTime(0), fileSize(0), isDirectory(0)
 {
 }
-#include "Multithreading/Task.h"
 #include "LocString.h"
-#include "Messages/IObservable.h"
-#include "gfx/GThreads.h"
-#include "gfx/GImage.h"
 #include "Input/DeviceStates.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "TexManager/TextureManager.h"
@@ -37,11 +56,8 @@ __forceinline ECFileAccess::DirectoryEntry::DirectoryEntry() : lastWriteTime(0),
 #include "CNetLayer.h"
 #include "Console/Console.h"
 #include "EC/ChunkManager.h"
-#include "ECFileAccess/Aliases.h"
 #include "Eclipse/IGraphicsInternal.h"
-#include "ECLog.h"
 #include "ECResMan/ResMan.h"
-#include "EngineServices.h"
 #include "FacialAnimation/FacialAnimationManager.h"
 #include "Graphics.h"
 #include "GraphicsStructures/SceneCamera.h"
@@ -54,9 +70,6 @@ __forceinline ECFileAccess::DirectoryEntry::DirectoryEntry() : lastWriteTime(0),
 #include "Physics/PhysicsManager.h"
 #include "SoundManager.h"
 #include "IGUISystem.h"
-#include <string>
-#include <sstream>
-#include <list>
 #include "Messages/Observer.h"
 #include "Messages/MessageReceiver.h"
 #include "GUI/GUIScene.h"
@@ -69,12 +82,18 @@ bool IsLogSuppressed();
 #include "Resources.h"
 #include "CTlkTable.h"
 #include "MapWithDescriptor.h"
-#include "ECBase/ECDynArray.h"
 #include "HashMapUIntToString.h"
 #include <math.h>
 #include "ECResMan.h"
+#include <sstream>
 
 bool g_splashScreenActive = true;
+
+unsigned char g_removeQueuedSceneObjectsEnabled = 1;
+
+float g_framesPerSecond = 100.0f;
+
+float g_soundCpuUsage = 100.0f;
 
 #include <direct.h>
 #include <shlobj.h>
@@ -89,13 +108,13 @@ double DAT_00c1d0a8 = std::numeric_limits<double>::infinity();
 
 MapWithDescriptor DAT_00c1d0b0((LocString()));
 
-MapWithDescriptor DAT_00c1d0e8((LocString()));
-
 MapWithDescriptor DAT_00c1d120((LocString()));
 
 MapWithDescriptor DAT_00c1d158((LocString()));
 
-static ECBase::ECDynArray<unsigned int> s_eclipseGameUnusedIds(0);
+MapWithDescriptor DAT_00c1d0e8((LocString()));
+
+ECBase::ECDynArray<unsigned int> DAT_00c1d1a4(0);
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
@@ -112,10 +131,6 @@ extern std::vector<ECBase::ECString> g_resourceSourceSkipNames;
 extern const double DAT_00ADE210;
 
 extern const float g_cameraFarClipDistance = 4000.0f;
-
-float g_framesPerSecond = 100.0f;
-
-float g_soundCpuUsage = 100.0f;
 
 extern unsigned char g_areaChunkQueueEmpty;
 
@@ -241,8 +256,6 @@ static __forceinline void SetGameLogFile(const ECBase::ECString &name)
 
 unsigned char g_eclipseStartupFlag;
 
-unsigned char g_removeQueuedSceneObjectsEnabled = 1;
-
 int EclipseGame::s_exitCode;
 
 template __declspec(noinline) std::pair<std::list<void *>::iterator, bool>::pair();
@@ -279,7 +292,6 @@ static __forceinline bool GetGraphicsOption(SmartData::Attribute<bool> &option)
 }
 
 #include <windows.h>
-#include <new>
 #include <string.h>
 #include "NameSlot.h"
 #include "Multithreading/Mutex.h"
@@ -316,7 +328,6 @@ using ECBase::ECString;
 #include "CommandPool.h"
 #include "CSCommandHandler.h"
 #include "AIMaster.h"
-#include "ECBase/ECString.h"
 #include "CGameObject.h"
 #include "CCObject.h"
 
@@ -401,7 +412,6 @@ extern NullAttribute g_nullAttribute;
 
 } // namespace SmartData
 
-#include "ECBase/ECList.h"
 #include <wchar.h>
 #undef RemoveDirectory
 #undef DeleteFile
@@ -439,7 +449,6 @@ static __forceinline const wchar_t &LastPathCharacter(const ECBase::ECString &pa
     return path.c_str()[length];
 }
 
-#include <vector>
 #include "ECResMan/DirectorySource.h"
 #include "ECResMan/ErfSource.h"
 #include "ECResMan/RIMSource.h"
@@ -2596,3 +2605,13 @@ void SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute 
 
 // FUNCTION: 0x00ACE0E0 `dynamic initializer for 'EclipseGame::s_infinity''
 // FUNCTION: 0x00ACE0F0 `dynamic initializer for 'DAT_00c1d0a8''
+// FUNCTION: 0x00ACE100 `dynamic initializer for 'DAT_00c1d0b0''
+// FUNCTION: 0x00AD5220 `dynamic atexit destructor for 'DAT_00c1d0b0''
+// FUNCTION: 0x00ACE130 `dynamic initializer for 'DAT_00c1d120''
+// FUNCTION: 0x00AD5230 `dynamic atexit destructor for 'DAT_00c1d120''
+// FUNCTION: 0x00ACE160 `dynamic initializer for 'DAT_00c1d158''
+// FUNCTION: 0x00AD5240 `dynamic atexit destructor for 'DAT_00c1d158''
+// FUNCTION: 0x00ACE190 `dynamic initializer for 'DAT_00c1d0e8''
+// FUNCTION: 0x00AD5250 `dynamic atexit destructor for 'DAT_00c1d0e8''
+// FUNCTION: 0x00ACE1E0 `dynamic initializer for 'DAT_00c1d1a4''
+// FUNCTION: 0x00AD5200 `dynamic atexit destructor for 'DAT_00c1d1a4''
