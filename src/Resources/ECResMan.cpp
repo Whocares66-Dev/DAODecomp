@@ -5,7 +5,6 @@
 
 extern ECBase::ECString g_emptyString;
 
-// FUNCTION: 0x00AD5210 `dynamic atexit destructor for 'g_resourceSourceSkipNames''
 std::vector<ECBase::ECString> g_resourceSourceSkipNames;
 
 // From src/Resources/0x004E6EE0_ECResMan_GetFileExtension.cpp

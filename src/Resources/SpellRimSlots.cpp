@@ -344,7 +344,6 @@ void __cdecl SpellRimSlots::OnScriptEvent(void *event)
 // FUNCTION: 0x00AD7430 `dynamic atexit destructor for 'KeyedEntryList::s_entries''
 KeyedEntryList KeyedEntryList::s_entries;
 
-// FUNCTION: 0x00AD18E0 FormPackage::`dynamic initializer for 's_slots''
 FormSlot FormPackage::s_slots[9] = {
     {0x186F0, L"GolemForm.rim", L"", false},
     {0x186F1, L"MouseForm.rim", L"", false},
