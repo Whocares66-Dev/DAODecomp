@@ -266,247 +266,7 @@ template <> SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup>::A
 
 // FUNCTION: 0x00401D80 SmartData::IAttribute::~IAttribute
 
-// FUNCTION: 0x00403260 SmartData::Attribute<ECBase::ECHashMap<unsigned int,SmartData::IAttribute*,ECBase::ECHashParams<unsigned int>>,SmartData::NamedMemberLookup>::GetText
-
-// FUNCTION: 0x00403280
-template <>
-inline __declspec(noinline) SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup>::Attribute(
-    ECBase::ECString const &value)
-    : InternalStorage<ECBase::ECString>(value)
-{
-}
-
-// FUNCTION: 0x00403310
-template <> inline __declspec(noinline) SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup>::~Attribute()
-{
-}
-
-// FUNCTION: 0x00403380
-template <>
-inline __declspec(noinline) SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup> *SmartData::Attribute<
-    ECBase::ECString, SmartData::NoMemberLookup>::Set(const ECBase::ECString &text)
-{
-    if (this->value != const_cast<ECBase::ECString *>(&text))
-    {
-        this->value = text;
-        // the observers through Observable's slot 3 (NotifyObservers), called by
-        // member pointer: the vcall thunk 0x00868040
-        this->TailCallNotifyObservers(this);
-    }
-    return this;
-}
-
-// FUNCTION: 0x004033C0
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup>::SetFromText(
-    void *text)
-{
-    ECBase::ECString local(*GetValueAddress());
-    local = *(const ECBase::ECString *)text;
-    Set(local);
-}
-
-// FUNCTION: 0x00403460
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup>::GetTextInto(
-    void *out)
-{
-    ECBase::ECString *p = (ECBase::ECString *)this->GetValueAddress();
-    ECBase::ECString &(ECBase::ECString::*copy)(const ECBase::ECString &) = &ECBase::ECString::operator=;
-    (((ECBase::ECString *)out)->*copy)(*p);
-    return out;
-}
-
-// FUNCTION: 0x00403480
-template <> inline __declspec(noinline) ECBase::ECString SmartData::Attribute<ECBase::ECString>::GetText()
-{
-    ECBase::ECString result;
-    result = *GetValueAddress();
-    return result;
-}
-
-// FUNCTION: 0x004039F0
-template <> inline __declspec(noinline) SmartData::Attribute<int, SmartData::NoMemberLookup>::~Attribute()
-{
-}
-
-// FUNCTION: 0x00403A50
-template <> inline __declspec(noinline) double SmartData::Attribute<int, SmartData::NoMemberLookup>::GetNumber()
-{
-    return (double)Get();
-}
-
-// FUNCTION: 0x00406000 SmartData::Attribute<ECBase::ECHashMap<unsigned int,SmartData::IAttribute *,ECBase::ECHashParams<unsigned int> >,SmartData::NamedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SmartData[::IAttribute]::GetMemberId
-
-// FUNCTION: 0x00407230 SmartData::Attribute<ECBase::ECHashMap<unsigned int,SmartData::IAttribute *,ECBase::ECHashParams<unsigned int> >,SmartData::NamedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SmartData[::IAttribute]::HasMember
-
-// FUNCTION: 0x00407290
-void *SmartData::Attribute<
-    ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int> >,
-    SmartData::NamedMemberLookup>::CreateMemberIterator()
-{
-    typedef ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashParams<unsigned int> > Map;
-    typedef MapMemberIteratorImpl<Map> Iter;
-    Iter *it = (Iter *)::operator new(0x14);
-    if (it != 0)
-    {
-        it->MapMemberIteratorImpl<Map>::MapMemberIteratorImpl();
-        _ReadWriteBarrier();
-        it->map = (Map *)((char *)this + 0xc);
-        it->it.owner = 0;
-        it->it.node = 0;
-        it->valid = false;
-        _ReadWriteBarrier();
-        char *m = *(char *volatile *)&it->map;
-        if (*(int *)(m + 0xc) == 0)
-        {
-            it->valid = false;
-            return it;
-        }
-        MapMemberNode *first = **(MapMemberNode ***)(m + 8);
-        it->it.owner = (MapMemberTable *)(m + 4);
-        it->it.node = first;
-        it->valid = true;
-        return it;
-    }
-    return 0;
-}
-
-// FUNCTION: 0x00408240
-void *SmartData::Attribute<
-    ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int> >,
-    SmartData::NamedMemberLookup>::FindMember(unsigned int id)
-{
-    return NamedMemberLookup<ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashParams<unsigned int> > >::
-        FindMember(GetValueAddress(), id);
-}
-
-// FUNCTION: 0x00408260
-void *SmartData::Attribute<
-    ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int> >,
-    SmartData::NamedMemberLookup>::GetMemberName(unsigned int key)
-{
-    return NamedMemberLookup<ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashParams<unsigned int> > >::
-        GetMemberName(GetValueAddress(), key);
-}
-
 template <> void SmartData::Attribute<int, SmartData::NoMemberLookup>::SetFromText(void *text);
-
-// VC8 emits this copy routine out of line for the named-member map.
-typedef AttributeMembers::Base::_Mybase AttributeMemberHash;
-
-// FUNCTION: 0x0040ABF0 stdext::_Hash::_Copy
-template void AttributeMemberHash::_Copy(const AttributeMemberHash &);
-
-// FUNCTION: 0x00413370
-void SmartData::Attribute<AttributeMembers, SmartData::NamedMemberLookup>::AddMember(unsigned int key, void *member)
-{
-    GetValueAddress()->Insert(key, static_cast<IAttribute *>(member));
-    NotifyObservers();
-}
-
-// FUNCTION: 0x004133C0
-template <>
-inline __declspec(noinline) void SmartData::Attribute<int, SmartData::NoMemberLookup>::SetFromText(void *text)
-{
-    int value = Get();
-    String::TextToInt(*static_cast<const ECBase::ECString *>(text), &value);
-    Set(value);
-}
-
-// FUNCTION: 0x004134C0
-void SmartData::Attribute<AttributeMembers, SmartData::NamedMemberLookup>::MembersFromString(void *,
-                                                                                             AttributeMembers *out)
-{
-    AttributeMembers members;
-    // Copy the table contents and preserve the destination map's defaults.
-    out->Base::operator=(members);
-}
-
-// FUNCTION: 0x00413550
-void *SmartData::Attribute<AttributeMembers, SmartData::NamedMemberLookup>::Set(void *input)
-{
-    const AttributeMembers &members = *static_cast<const AttributeMembers *>(input);
-    if (value != members)
-    {
-        value.Base::operator=(members);
-        this->TailCallNotifyObservers(this);
-    }
-    return this;
-}
-
-// FUNCTION: 0x00413590
-void SmartData::Attribute<AttributeMembers, SmartData::NamedMemberLookup>::SetFromText(void *text)
-{
-    AttributeMembers members(*GetValueAddress());
-    MembersFromString(text, &members);
-    Set(&members);
-}
-
-// FUNCTION: 0x00413630
-void SmartData::Attribute<AttributeMembers, SmartData::NamedMemberLookup>::RemoveMember(unsigned int key)
-{
-    unsigned int memberId = key;
-    GetValueAddress()->erase(memberId);
-    NotifyObservers();
-}
-
-// FUNCTION: 0x00478190
-template <>
-inline __declspec(noinline) SmartData::Attribute<bool, SmartData::NoMemberLookup>::Attribute(bool const &value) throw()
-    : InternalStorage<bool>(value)
-{
-}
-
-// FUNCTION: 0x004781D0
-template <> inline __declspec(noinline) SmartData::Attribute<bool, SmartData::NoMemberLookup>::~Attribute()
-{
-}
-
-// FUNCTION: 0x00478230
-template <> inline __declspec(noinline) double SmartData::Attribute<bool, SmartData::NoMemberLookup>::GetNumber()
-{
-    char v = Get();
-    if (v != 0)
-    {
-        return 1.0;
-    }
-    return 0.0;
-}
-
-// FUNCTION: 0x00489C40
-template <>
-inline __declspec(noinline) void SmartData::Attribute<bool, SmartData::NoMemberLookup>::SetFromText(void *text)
-{
-    bool value = Get();
-    ParseBoolFromWString(text, &value);
-    Set(value);
-}
-
-// FUNCTION: 0x00489C80
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<bool, SmartData::NoMemberLookup>::GetTextInto(void *out)
-{
-    unsigned char b = Get();
-    FormatBoolToWString((bool *)&b, out);
-    return out;
-}
-
-// FUNCTION: 0x0048D160
-template <>
-inline __declspec(noinline) SmartData::Attribute<bool, SmartData::NoMemberLookup>::Attribute(
-    const Attribute &other) throw()
-    : InternalStorage<bool>(other.value)
-{
-}
-
-// FUNCTION: 0x0048D190
-template <>
-inline __declspec(noinline) SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup>::Attribute(
-    const Attribute &other)
-    : InternalStorage<ECBase::ECString>(other.value)
-{
-}
 
 // FUNCTION: 0x004984E0
 template <>
@@ -514,260 +274,11 @@ inline __declspec(noinline) SmartData::Attribute<AbilityInstance *, SmartData::P
 {
 }
 
-// FUNCTION: 0x00498550
-template <> inline __declspec(noinline) SmartData::Attribute<short, SmartData::NoMemberLookup>::~Attribute()
-{
-}
-
-// FUNCTION: 0x004985C0
-template <>
-inline __declspec(noinline) SmartData::Attribute<short, SmartData::NoMemberLookup> *SmartData::Attribute<
-    short, SmartData::NoMemberLookup>::Set(short value)
-{
-    if (this->value != value)
-    {
-        this->value = value;
-        // the observers through Observable's slot 3 (NotifyObservers), called by
-        // member pointer: the vcall thunk 0x00868040
-        this->TailCallNotifyObservers(this);
-    }
-    return this;
-}
-
-// FUNCTION: 0x004985F0
-template <> inline __declspec(noinline) double SmartData::Attribute<short, SmartData::NoMemberLookup>::GetNumber()
-{
-    return (double)(int)Get();
-}
-
 // FUNCTION: 0x00498650
 template <>
 inline __declspec(noinline) SmartData::Attribute<AbilityInstance *, SmartData::PointerMemberLookup>::Attribute(
     AbilityInstance *const &value) throw()
     : InternalStorage<AbilityInstance *>(value)
-{
-}
-
-// FUNCTION: 0x00498680
-template <>
-inline __declspec(noinline) SmartData::Attribute<short, SmartData::NoMemberLookup>::Attribute(
-    short const &value) throw()
-    : InternalStorage<short>(value)
-{
-}
-
-// FUNCTION: 0x004A1D20
-template <>
-inline __declspec(noinline) void SmartData::Attribute<short, SmartData::NoMemberLookup>::SetFromText(void *text)
-{
-    short value = Get();
-    StringToValue<short>(*(const ECBase::ECString *)text, &value);
-    Set(value);
-}
-
-// FUNCTION: 0x004A1D60
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<short, SmartData::NoMemberLookup>::GetTextInto(void *out)
-{
-    short value = Get();
-    ValueToString<short>(&value, (ECBase::ECString *)out);
-    return out;
-}
-
-// FUNCTION: 0x004A9730
-template <>
-inline __declspec(noinline) SmartData::Attribute<unsigned int, SmartData::NoMemberLookup>::Attribute(
-    unsigned int const &value) throw()
-    : InternalStorage<unsigned int>(value)
-{
-}
-
-// FUNCTION: 0x004A9770
-template <> inline __declspec(noinline) SmartData::Attribute<unsigned int, SmartData::NoMemberLookup>::~Attribute()
-{
-}
-
-// FUNCTION: 0x004A97D0
-template <>
-inline __declspec(noinline) SmartData::Attribute<int, SmartData::NoMemberLookup> *SmartData::Attribute<
-    int, SmartData::NoMemberLookup>::Set(int value)
-{
-    if (this->value != value)
-    {
-        this->value = value;
-        // the observers through Observable's slot 3 (NotifyObservers), called by
-        // member pointer: the vcall thunk 0x00868040
-        this->TailCallNotifyObservers(this);
-    }
-    return this;
-}
-
-// FUNCTION: 0x004A97F0
-template <>
-inline __declspec(noinline) double SmartData::Attribute<unsigned int, SmartData::NoMemberLookup>::GetNumber()
-{
-    unsigned int v = (unsigned int)Get();
-    return (double)v;
-}
-
-// FUNCTION: 0x004AB810
-template <>
-inline __declspec(noinline) SmartData::Attribute<ECBase::ECDynArray<int>, SmartData::NoMemberLookup>::~Attribute()
-{
-}
-
-// FUNCTION: 0x004AB8A0
-template <>
-inline __declspec(noinline) SmartData::Attribute<ECBase::ECDynArray<PRCInstalledContent *>,
-                                                 SmartData::IndexedPointerMemberLookup>::~Attribute()
-{
-}
-
-// FUNCTION: 0x004AB9A0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<
-    ECBase::ECDynArray<PRCInstalledContent *>, SmartData::IndexedPointerMemberLookup>::GetMemberName(unsigned int key)
-{
-    return IndexedPointerMemberLookup<ECBase::ECDynArray<PRCInstalledContent *> >::GetMemberName(GetValueAddress(),
-                                                                                                 key);
-}
-
-// FUNCTION: 0x004AB9C0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<ECBase::ECDynArray<PRCInstalledContent *>,
-                                                       SmartData::IndexedPointerMemberLookup>::CreateMemberIterator()
-{
-    typedef SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PRCInstalledContent *> > Impl;
-    Impl *p = (Impl *)::operator new(sizeof(Impl));
-    if (p != 0)
-    {
-        new (p) Impl;
-        p->view = (ECBase::ECDynArray<PRCInstalledContent *> *)((char *)this + 0xc);
-        p->index = 0;
-        return p;
-    }
-    return 0;
-}
-
-// FUNCTION: 0x004ABA30
-template <>
-inline __declspec(noinline) SmartData::Attribute<ECBase::ECDynArray<PRCDownloadingContent *>,
-                                                 SmartData::IndexedPointerMemberLookup>::~Attribute()
-{
-}
-
-// FUNCTION: 0x004ABB30
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<
-    ECBase::ECDynArray<PRCDownloadingContent *>, SmartData::IndexedPointerMemberLookup>::GetMemberName(unsigned int key)
-{
-    return IndexedPointerMemberLookup<ECBase::ECDynArray<PRCDownloadingContent *> >::GetMemberName(GetValueAddress(),
-                                                                                                   key);
-}
-
-// FUNCTION: 0x004ABB50
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<ECBase::ECDynArray<PRCDownloadingContent *>,
-                                                       SmartData::IndexedPointerMemberLookup>::CreateMemberIterator()
-{
-    typedef SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PRCDownloadingContent *> > Impl;
-    Impl *p = (Impl *)::operator new(0xc);
-    if (p != 0)
-    {
-        new (p) Impl;
-        p->view = (ECBase::ECDynArray<PRCDownloadingContent *> *)((char *)this + 0xc);
-        p->index = 0;
-        return p;
-    }
-    return 0;
-}
-
-// FUNCTION: 0x004ABBC0
-template <>
-inline __declspec(noinline) SmartData::Attribute<ECBase::ECDynArray<PRCOffer *>,
-                                                 SmartData::IndexedPointerMemberLookup>::~Attribute()
-{
-}
-
-// FUNCTION: 0x004ABCC0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<
-    ECBase::ECDynArray<PRCOffer *>, SmartData::IndexedPointerMemberLookup>::GetMemberName(unsigned int key)
-{
-    return IndexedPointerMemberLookup<ECBase::ECDynArray<PRCOffer *> >::GetMemberName(GetValueAddress(), key);
-}
-
-// FUNCTION: 0x004ABCE0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<ECBase::ECDynArray<PRCOffer *>,
-                                                       SmartData::IndexedPointerMemberLookup>::CreateMemberIterator()
-{
-    typedef SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PRCOffer *> > Impl;
-    Impl *p = (Impl *)::operator new(0xc);
-    if (p != 0)
-    {
-        new (p) Impl;
-        p->view = (ECBase::ECDynArray<PRCOffer *> *)((char *)this + 0xc);
-        p->index = 0;
-        return p;
-    }
-    return 0;
-}
-
-// FUNCTION: 0x004ABDE0
-template <>
-inline __declspec(noinline) SmartData::Attribute<ECBase::ECDynArray<ECBase::ECString>,
-                                                 SmartData::NoMemberLookup>::~Attribute()
-{
-}
-
-// FUNCTION: 0x004AC6B0
-template <>
-inline __declspec(noinline) SmartData::Attribute<ECBase::ECDynArray<int>, SmartData::NoMemberLookup>::Attribute(
-    ECBase::ECDynArray<int> const &value)
-    : InternalStorage<ECBase::ECDynArray<int> >(value)
-{
-}
-
-// FUNCTION: 0x004AC730
-template <>
-inline __declspec(noinline) SmartData::Attribute<ECBase::ECDynArray<ECBase::ECString>, SmartData::NoMemberLookup>::
-    Attribute(ECBase::ECDynArray<ECBase::ECString> const &value)
-    : InternalStorage<ECBase::ECDynArray<ECBase::ECString> >(value)
-{
-}
-
-// FUNCTION: 0x004AC7B0
-template <>
-inline __declspec(noinline) SmartData::Attribute<ECBase::ECDynArray<ECBase::ECString>, SmartData::NoMemberLookup> *
-SmartData::Attribute<ECBase::ECDynArray<ECBase::ECString>, SmartData::NoMemberLookup>::Set(
-    const ECBase::ECDynArray<ECBase::ECString> &value)
-{
-    if (this->value != value)
-    {
-        this->value = value;
-        // the observers through Observable's slot 3 (NotifyObservers), called by
-        // member pointer: the vcall thunk 0x00868040
-        this->TailCallNotifyObservers(this);
-    }
-    return this;
-}
-
-// FUNCTION: 0x004AC900
-template <>
-inline __declspec(noinline) SmartData::Attribute<
-    ECBase::ECDynArray<PRCInstalledContent *>,
-    SmartData::IndexedPointerMemberLookup>::Attribute(ECBase::ECDynArray<PRCInstalledContent *> const &value)
-    : InternalStorage<ECBase::ECDynArray<PRCInstalledContent *> >(value)
-{
-}
-
-// FUNCTION: 0x004AC980
-template <>
-inline __declspec(noinline) SmartData::Attribute<
-    ECBase::ECDynArray<PRCDownloadingContent *>,
-    SmartData::IndexedPointerMemberLookup>::Attribute(ECBase::ECDynArray<PRCDownloadingContent *> const &value)
-    : InternalStorage<ECBase::ECDynArray<PRCDownloadingContent *> >(value)
 {
 }
 
@@ -2089,46 +1600,6 @@ SmartData::Attribute<ItemRepository *, SmartData::IndexedPointerMemberLookup>::A
 
 template <> ECBase::ECString TlkAttribute::GetText();
 
-// From src/Data/0x004ACA00_SmartData_Attribute_Set.cpp
-// FUNCTION: 0x004ACA00
-template <>
-inline __declspec(noinline) SmartData::Attribute<ECBase::ECDynArray<int>, SmartData::NoMemberLookup> *SmartData::
-    Attribute<ECBase::ECDynArray<int>, SmartData::NoMemberLookup>::Set(const ECBase::ECDynArray<int> &value)
-{
-    if (this->value != value)
-    {
-        this->value = value;
-        this->TailCallNotifyObservers(this);
-    }
-    return this;
-}
-
-// FUNCTION: 0x004ACA40
-template <>
-inline __declspec(noinline) SmartData::Attribute<
-    ECBase::ECDynArray<PRCOffer *>,
-    SmartData::IndexedPointerMemberLookup>::Attribute(ECBase::ECDynArray<PRCOffer *> const &value)
-    : InternalStorage<ECBase::ECDynArray<PRCOffer *> >(value)
-{
-}
-
-// FUNCTION: 0x004AF620
-template <>
-inline __declspec(noinline) SmartData::Attribute<ECBase::ECDynArray<PRCDownloadingContent *>,
-                                                 SmartData::IndexedPointerMemberLookup>::Attribute(const Attribute
-                                                                                                       &other)
-    : InternalStorage<ECBase::ECDynArray<PRCDownloadingContent *> >(other.value)
-{
-}
-
-// FUNCTION: 0x004AF6A0
-template <>
-inline __declspec(noinline) SmartData::Attribute<
-    ECBase::ECDynArray<PRCOffer *>, SmartData::IndexedPointerMemberLookup>::Attribute(const Attribute &other)
-    : InternalStorage<ECBase::ECDynArray<PRCOffer *> >(other.value)
-{
-}
-
 // FUNCTION: 0x0053CC40
 template <>
 inline __declspec(noinline) ECBase::ECString *SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup,
@@ -2946,46 +2417,9 @@ inline __declspec(noinline) void *SmartData::Attribute<
     return 0;
 }
 
-// FUNCTION: 0x005C5FA0 std::vector<SmartData::TokenPath>::size
-template std::vector<SmartData::TokenPath>::size_type std::vector<SmartData::TokenPath>::size() const;
-
-// FUNCTION: 0x005C6250
-template <>
-inline __declspec(noinline) SmartData::Attribute<SmartData::SmartObject *, SmartData::PointerMemberLookup>::Attribute(
-    SmartData::SmartObject *const &value) throw()
-    : InternalStorage<SmartData::SmartObject *>(value)
-{
-}
-
 // FUNCTION: 0x005C6280 SmartData::Attribute<ECBase::ECHashMap<unsigned int,SmartData::IAttribute *,ECBase::ECHashParams<unsigned int> >,SmartData::NamedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SmartData[::IAttribute]::GetTypeTag
 
-// FUNCTION: 0x005C62A0
-template <>
-inline __declspec(noinline) SmartData::Attribute<SmartData::SmartObject *, SmartData::PointerMemberLookup>::~Attribute()
-{
-}
-
-// FUNCTION: 0x005D62F0
-template <>
-inline __declspec(noinline) SmartData::Attribute<unsigned int, ExplicitObjectIDMemberLookup>::Attribute(
-    unsigned int const &value) throw()
-    : InternalStorage<unsigned int>(value)
-{
-}
-
-// FUNCTION: 0x005D6330
-template <> inline __declspec(noinline) SmartData::Attribute<unsigned int, ExplicitObjectIDMemberLookup>::~Attribute()
-{
-}
-
-// FUNCTION: 0x005D83A0
-template <>
-inline __declspec(noinline) SmartData::Attribute<ECBase::ECDynArray<ModuleInfo *>,
-                                                 SmartData::IndexedPointerMemberLookup>::~Attribute()
-{
-}
-
-// FUNCTION: 0x005D8530
+// The folded body at 0x005D8530 (annotated in src/App/CClientExoApp.cpp); this unit calls it for <void *>.
 template <>
 inline __declspec(noinline) void *SmartData::Attribute<
     ECBase::ECDynArray<void *>, SmartData::IndexedPointerMemberLookup>::FindMember(unsigned int index)
@@ -3003,85 +2437,6 @@ inline __declspec(noinline) void *SmartData::Attribute<
     return (void *)&SmartData::g_nullAttribute;
 }
 
-// FUNCTION: 0x005D8E80
-template <>
-inline __declspec(noinline) SmartData::Attribute<
-    ECBase::ECDynArray<ModuleInfo *>,
-    SmartData::IndexedPointerMemberLookup>::Attribute(ECBase::ECDynArray<ModuleInfo *> const &value)
-    : InternalStorage<ECBase::ECDynArray<ModuleInfo *> >(value)
-{
-}
-
-// FUNCTION: 0x005D9540
-template <>
-inline __declspec(noinline) SmartData::Attribute<
-    ECBase::ECDynArray<ModuleInfo *>, SmartData::IndexedPointerMemberLookup>::Attribute(const Attribute &other)
-    : InternalStorage<ECBase::ECDynArray<ModuleInfo *> >(other.value)
-{
-}
-
-// FUNCTION: 0x005DDB90
-template <>
-inline __declspec(noinline) SmartData::Attribute<float, SmartData::NoMemberLookup>::Attribute(
-    float const &value) throw()
-    : InternalStorage<float>(value)
-{
-}
-
-// FUNCTION: 0x005DDBC0
-template <>
-inline __declspec(noinline) SmartData::Attribute<float, SmartData::NoMemberLookup> *SmartData::Attribute<
-    float, SmartData::NoMemberLookup>::Set(float value)
-{
-    if (this->value != value)
-    {
-        this->value = value;
-        this->TailCallNotifyObservers(this);
-    }
-    return this;
-}
-
-// FUNCTION: 0x005DDC00
-template <> inline __declspec(noinline) double SmartData::Attribute<float, SmartData::NoMemberLookup>::GetNumber()
-{
-    return Get();
-}
-
-// FUNCTION: 0x005DDC10
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<float, SmartData::NoMemberLookup>::SetFromAttribute(void *other)
-{
-    Attribute *source = (Attribute *)other;
-    int *tag = source->GetTypeTag();
-    if (GetTypeTag() == tag)
-    {
-        Set(source->Get());
-        return true;
-    }
-    return false;
-}
-
-// FUNCTION: 0x005DDC70
-template <> inline __declspec(noinline) SmartData::Attribute<float, SmartData::NoMemberLookup>::~Attribute()
-{
-}
-
-// FUNCTION: 0x005DDCD0
-template <>
-inline __declspec(noinline) TlkAttribute::Attribute(const LocString &value)
-    : InternalStorage<TlkString>(static_cast<const TlkString &>(value))
-{
-}
-
-// FUNCTION: 0x005DDD70
-template <>
-inline __declspec(noinline) void SmartData::Attribute<TlkString, SmartData::NoMemberLookup>::SetFromText(void *text)
-{
-    LocString local(*GetValueAddress());
-    local.SetText(*static_cast<const ECBase::ECString *>(text));
-    Set(local);
-}
-
 // FUNCTION: 0x005DDE30
 template <>
 inline __declspec(noinline) void *SmartData::Attribute<TlkString, SmartData::NoMemberLookup>::GetTextInto(void *out)
@@ -3089,253 +2444,6 @@ inline __declspec(noinline) void *SmartData::Attribute<TlkString, SmartData::NoM
     LocString *loc = (LocString *)this->GetValueAddress();
     void *text = loc->GetText();
     ((ECBase::ECString *)out)->operator=(*(ECBase::ECString *)text);
-    return out;
-}
-
-// FUNCTION: 0x005DDE50
-template <> inline __declspec(noinline) ECBase::ECString TlkAttribute::GetText()
-{
-    ECBase::ECString result;
-    result = *GetValueAddress()->GetText();
-    return result;
-}
-
-// FUNCTION: 0x005DDEF0
-template <> inline __declspec(noinline) SmartData::Attribute<TlkString, SmartData::NoMemberLookup>::~Attribute()
-{
-}
-
-// FUNCTION: 0x005DDF60
-template <>
-inline __declspec(noinline) SmartData::Attribute<TlkString, SmartData::NoMemberLookup> *SmartData::Attribute<
-    TlkString, SmartData::NoMemberLookup>::Set(const LocString &value)
-{
-    if (this->value != value)
-    {
-        value.CopyTo(&this->value);
-        this->TailCallNotifyObservers(this);
-    }
-    return this;
-}
-
-// FUNCTION: 0x005DFDC0
-template <>
-inline __declspec(noinline) SmartData::Attribute<
-    ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup> >,
-    SmartData::IndexedMemberLookup>::~Attribute()
-{
-}
-
-// FUNCTION: 0x005DFEC0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<
-    ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup> >,
-    SmartData::IndexedMemberLookup>::GetMemberName(unsigned int index)
-{
-    return IndexedMemberLookup<ECBase::ECDynArray<
-        SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup> > >::GetMemberName(GetValueAddress(), index);
-}
-
-// FUNCTION: 0x005DFFB0
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<
-    ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup> >,
-    SmartData::IndexedMemberLookup>::HasMember(unsigned int index)
-{
-    T *array = GetValueAddress();
-    const T::value_type *first = array->RawFirst();
-    unsigned int count;
-    if (first == 0)
-    {
-        count = 0;
-    }
-    else
-    {
-        count = static_cast<unsigned int>(array->RawLast() - first);
-    }
-    return index < count;
-}
-
-// FUNCTION: 0x005DFFF0
-template <>
-inline __declspec(noinline) int SmartData::Attribute<
-    ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup> >,
-    SmartData::IndexedMemberLookup>::GetMemberCount()
-{
-    return this->value.InlineSize();
-}
-
-// FUNCTION: 0x005E0010
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<SmartData::StringArray,
-                                                       SmartData::IndexedMemberLookup>::CreateMemberIterator()
-{
-    typedef SmartData::ArrayMemberIteratorImpl<SmartData::StringArray> Impl;
-    Impl *p = (Impl *)::operator new(0xc);
-    if (p != 0)
-    {
-        p->Impl::ArrayMemberIteratorImpl();
-        p->container = (SmartData::StringArray *)((char *)this + 0xc);
-        p->index = 0;
-        return p;
-    }
-    return 0;
-}
-
-// FUNCTION: 0x005E06E0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<
-    ECBase::ECDynArray<SmartData::Attribute<int, SmartData::NoMemberLookup> >,
-    SmartData::IndexedMemberLookup>::GetMemberName(unsigned int index)
-{
-    return IndexedMemberLookup<
-        ECBase::ECDynArray<SmartData::Attribute<int, SmartData::NoMemberLookup> > >::GetMemberName(GetValueAddress(),
-                                                                                                   index);
-}
-
-// FUNCTION: 0x005E0730
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<
-    ECBase::ECDynArray<SmartData::Attribute<int, SmartData::NoMemberLookup> >,
-    SmartData::IndexedMemberLookup>::CreateMemberIterator()
-{
-    typedef SmartData::ArrayMemberIteratorImpl<SmartData::IntArray> Impl;
-    Impl *p = (Impl *)::operator new(12);
-    if (p != 0)
-    {
-        new (p) Impl;
-        p->container = (SmartData::IntArray *)((char *)this + 0xc);
-        p->index = 0;
-        return p;
-    }
-    return 0;
-}
-
-// FUNCTION: 0x005E0760
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<
-    ECBase::ECDynArray<SmartData::Attribute<int, SmartData::NoMemberLookup> >,
-    SmartData::IndexedMemberLookup>::HasMember(unsigned int index)
-{
-    int *p = (int *)this->GetValueAddress();
-    return index < (p[1] == 0 ? 0u : (unsigned int)((p[2] - p[1]) >> 4));
-}
-
-// FUNCTION: 0x005E3800
-template <>
-inline __declspec(noinline) SmartData::Attribute<
-    ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup> >,
-    SmartData::IndexedMemberLookup>::
-    Attribute(ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup> > const &value)
-    : InternalStorage<ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup> > >(value)
-{
-}
-
-// FUNCTION: 0x005E3940
-template <>
-inline __declspec(noinline) SmartData::Attribute<
-    ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup> >,
-    SmartData::IndexedMemberLookup> *
-SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup> >,
-                     SmartData::IndexedMemberLookup>::Set(const T &value)
-{
-    if (this->value != value)
-    {
-        this->value = value;
-        this->TailCallNotifyObservers(this);
-    }
-    return this;
-}
-
-// FUNCTION: 0x005E3E60
-template <>
-inline __declspec(noinline) SmartData::Attribute<
-    ECBase::ECDynArray<SmartData::Attribute<int, SmartData::NoMemberLookup> >, SmartData::IndexedMemberLookup>::
-    Attribute(ECBase::ECDynArray<SmartData::Attribute<int, SmartData::NoMemberLookup> > const &value)
-    : InternalStorage<ECBase::ECDynArray<SmartData::Attribute<int, SmartData::NoMemberLookup> > >(value)
-{
-}
-
-// FUNCTION: 0x005E4020
-template <>
-inline
-    __declspec(noinline) SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<int, SmartData::NoMemberLookup> >,
-                                              SmartData::IndexedMemberLookup> *
-    SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<int, SmartData::NoMemberLookup> >,
-                         SmartData::IndexedMemberLookup>::Set(const T &value)
-{
-    if (this->value != value)
-    {
-        this->value = value;
-        this->TailCallNotifyObservers(this);
-    }
-    return this;
-}
-
-// FUNCTION: 0x005E4060
-template <>
-inline __declspec(noinline) void SmartData::Attribute<
-    ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup> >,
-    SmartData::IndexedMemberLookup>::SetFromText(void *text)
-{
-    T values(*GetValueAddress());
-    ArrayFromText(text, &values);
-    Set(values);
-}
-
-// FUNCTION: 0x005E4C10
-template <>
-inline __declspec(noinline) void SmartData::Attribute<
-    ECBase::ECDynArray<SmartData::Attribute<int, SmartData::NoMemberLookup> >,
-    SmartData::IndexedMemberLookup>::SetFromText(void *text)
-{
-    T values(*GetValueAddress());
-    ArrayFromText(text, &values);
-    Set(values);
-}
-
-// FUNCTION: 0x005E5350
-template <>
-inline __declspec(noinline) SmartData::Attribute<float, SmartData::NoMemberLookup>::Attribute(
-    const Attribute &other) throw()
-    : InternalStorage<float>(other.value)
-{
-}
-
-// FUNCTION: 0x005E5A20
-template <>
-inline __declspec(noinline) SmartData::Attribute<
-    ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup> >,
-    SmartData::IndexedMemberLookup>::Attribute(const Attribute &other)
-    : InternalStorage<ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup> > >(
-          other.value)
-{
-}
-
-// FUNCTION: 0x005E5BA0
-template <>
-inline __declspec(noinline) SmartData::Attribute<
-    ECBase::ECDynArray<SmartData::Attribute<int, SmartData::NoMemberLookup> >,
-    SmartData::IndexedMemberLookup>::Attribute(const Attribute &other)
-    : InternalStorage<ECBase::ECDynArray<SmartData::Attribute<int, SmartData::NoMemberLookup> > >(other.value)
-{
-}
-
-// FUNCTION: 0x005E60A0
-template <>
-inline __declspec(noinline) void SmartData::Attribute<float, SmartData::NoMemberLookup>::SetFromText(void *text)
-{
-    float value = Get();
-    String::ToFloat(*static_cast<const ECBase::ECString *>(text), &value);
-    Set(value);
-}
-
-// FUNCTION: 0x005E60E0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<float, SmartData::NoMemberLookup>::GetTextInto(void *out)
-{
-    float f = Get();
-    String::FromFloat(&f, static_cast<ECBase::ECString *>(out));
     return out;
 }
 
@@ -4232,39 +3340,6 @@ inline __declspec(noinline) SmartData::Attribute<unsigned int, SmartData::NoMemb
 {
 }
 
-// FUNCTION: 0x0068ECC0
-template <>
-inline __declspec(noinline) SmartData::Attribute<ECBase::ECDynArray<Response *>,
-                                                 SmartData::IndexedPointerMemberLookup>::~Attribute()
-{
-}
-
-// FUNCTION: 0x0068EDC0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<
-    ECBase::ECDynArray<Response *>, SmartData::IndexedPointerMemberLookup>::GetMemberName(unsigned int key)
-{
-    return SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<Response *> >::GetMemberName(GetValueAddress(),
-                                                                                                 key);
-}
-
-// FUNCTION: 0x0068F950
-template <>
-inline __declspec(noinline) SmartData::Attribute<
-    ECBase::ECDynArray<Response *>, SmartData::IndexedPointerMemberLookup>::Attribute(const Attribute &other)
-    : InternalStorage<ECBase::ECDynArray<Response *> >(other.value)
-{
-}
-
-// FUNCTION: 0x0068F9D0
-template <>
-inline __declspec(noinline) SmartData::Attribute<
-    ECBase::ECDynArray<Response *>,
-    SmartData::IndexedPointerMemberLookup>::Attribute(ECBase::ECDynArray<Response *> const &value)
-    : InternalStorage<ECBase::ECDynArray<Response *> >(value)
-{
-}
-
 // FUNCTION: 0x00693720
 template <>
 inline __declspec(noinline) SmartData::Attribute<ECBase::ECDynArray<Tutorial *>,
@@ -4784,106 +3859,7 @@ inline __declspec(noinline) void *SmartData::Attribute<GUI::DragData *, SmartDat
     return out;
 }
 
-// FUNCTION: 0x006CD7A0
-template <>
-inline __declspec(noinline) SmartData::Attribute<ECBase::ECDynArray<SaveFileInfo *>,
-                                                 SmartData::IndexedPointerMemberLookup>::~Attribute()
-{
-}
-
 // FUNCTION: 0x006CD820 SmartData::Attribute<ECBase::ECHashMap<unsigned int,SmartData::IAttribute *,ECBase::ECHashParams<unsigned int> >,SmartData::NamedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SmartData[::IAttribute]::SetFromAttribute
-
-// FUNCTION: 0x006CD8F0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<
-    ECBase::ECDynArray<SaveFileInfo *>, SmartData::IndexedPointerMemberLookup>::GetMemberName(unsigned int key)
-{
-    return IndexedPointerMemberLookup<ECBase::ECDynArray<SaveFileInfo *> >::GetMemberName(GetValueAddress(), key);
-}
-
-// FUNCTION: 0x006CD910
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<ECBase::ECDynArray<SaveFileInfo *>,
-                                                       SmartData::IndexedPointerMemberLookup>::CreateMemberIterator()
-{
-    typedef SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<SaveFileInfo *> > Impl;
-    Impl *p = (Impl *)::operator new(sizeof(Impl));
-    if (p != 0)
-    {
-        new (p) Impl;
-        p->view = (ECBase::ECDynArray<SaveFileInfo *> *)((char *)this + 0xc);
-        p->index = 0;
-        return p;
-    }
-    return 0;
-}
-
-// FUNCTION: 0x006CDA00
-template <>
-inline __declspec(noinline) SmartData::Attribute<ECBase::ECDynArray<HeroInfo *>,
-                                                 SmartData::IndexedPointerMemberLookup>::~Attribute()
-{
-}
-
-// FUNCTION: 0x006CDB40
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<
-    ECBase::ECDynArray<HeroInfo *>, SmartData::IndexedPointerMemberLookup>::GetMemberName(unsigned int key)
-{
-    return IndexedPointerMemberLookup<ECBase::ECDynArray<HeroInfo *> >::GetMemberName(GetValueAddress(), key);
-}
-
-// FUNCTION: 0x006CDB60
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<ECBase::ECDynArray<HeroInfo *>,
-                                                       SmartData::IndexedPointerMemberLookup>::CreateMemberIterator()
-{
-    void *p = ::operator new(0xc);
-    if (p != 0)
-    {
-        SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<HeroInfo *> > *iterator =
-            (SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<HeroInfo *> > *)p;
-        iterator->view = (ECBase::ECDynArray<HeroInfo *> *)((char *)this + 0xc);
-        new (iterator) SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<HeroInfo *> >;
-        iterator->index = 0;
-        return iterator;
-    }
-    return 0;
-}
-
-// FUNCTION: 0x006CE8E0
-template <>
-inline __declspec(noinline) SmartData::Attribute<
-    ECBase::ECDynArray<HeroInfo *>,
-    SmartData::IndexedPointerMemberLookup>::Attribute(ECBase::ECDynArray<HeroInfo *> const &value)
-    : InternalStorage<ECBase::ECDynArray<HeroInfo *> >(value)
-{
-}
-
-// FUNCTION: 0x006CF390
-template <>
-inline __declspec(noinline) SmartData::Attribute<
-    ECBase::ECDynArray<SaveFileInfo *>,
-    SmartData::IndexedPointerMemberLookup>::Attribute(ECBase::ECDynArray<SaveFileInfo *> const &value)
-    : InternalStorage<ECBase::ECDynArray<SaveFileInfo *> >(value)
-{
-}
-
-// FUNCTION: 0x006D0430
-template <>
-inline __declspec(noinline) SmartData::Attribute<
-    ECBase::ECDynArray<HeroInfo *>, SmartData::IndexedPointerMemberLookup>::Attribute(const Attribute &other)
-    : InternalStorage<ECBase::ECDynArray<HeroInfo *> >(other.value)
-{
-}
-
-// FUNCTION: 0x006D04B0
-template <>
-inline __declspec(noinline) SmartData::Attribute<
-    ECBase::ECDynArray<SaveFileInfo *>, SmartData::IndexedPointerMemberLookup>::Attribute(const Attribute &other)
-    : InternalStorage<ECBase::ECDynArray<SaveFileInfo *> >(other.value)
-{
-}
 
 // FUNCTION: 0x006EAFE0
 template <>
@@ -5591,13 +4567,6 @@ template <> inline __declspec(noinline) void *CreatureAttribute::GetOwner()
     return 0;
 }
 
-// FUNCTION: 0x00709640
-template <>
-inline __declspec(noinline) ObjectIDAttribute::Attribute(const Attribute &other) throw()
-    : InternalStorage<unsigned int>(other.value)
-{
-}
-
 // FUNCTION: 0x007218C0
 template <>
 inline __declspec(noinline) SmartData::Attribute<
@@ -5750,43 +4719,6 @@ inline __declspec(noinline) void *SmartData::Attribute<
     FilteredGroupedItemView *, SmartData::IndexedPointerMemberLookup>::GetMemberName(unsigned int id)
 {
     return SmartData::IndexedPointerMemberLookup<FilteredGroupedItemView *>::GetMemberName(Get(), id);
-}
-
-// FUNCTION: 0x0072A530
-template <> inline __declspec(noinline) SmartData::Attribute<CCCreature *, SmartData::NoMemberLookup>::~Attribute()
-{
-}
-
-// FUNCTION: 0x0072AB80
-template <>
-inline __declspec(noinline) SmartData::Attribute<CCCreature *, SmartData::PointerMemberLookup>::Attribute(
-    const Attribute &other) throw()
-    : InternalStorage<CCCreature *>(other.value)
-{
-}
-
-// FUNCTION: 0x0072ABB0
-template <>
-inline __declspec(noinline) SmartData::Attribute<CCCreature *, SmartData::NoMemberLookup>::Attribute(
-    const Attribute &other) throw()
-    : InternalStorage<CCCreature *>(other.value)
-{
-}
-
-// FUNCTION: 0x0072AC50
-template <>
-inline __declspec(noinline) SmartData::Attribute<ECBase::ECDynArray<unsigned int>,
-                                                 ObjectIDArrayMemberLookup>::Attribute(const Attribute &other)
-    : InternalStorage<ECBase::ECDynArray<unsigned int> >(other.value)
-{
-}
-
-// FUNCTION: 0x0072ACD0
-template <>
-inline __declspec(noinline) SmartData::Attribute<
-    ECBase::ECDynArray<CCCreature *>, SmartData::IndexedPointerMemberLookup>::Attribute(const Attribute &other)
-    : InternalStorage<ECBase::ECDynArray<CCCreature *> >(other.value)
-{
 }
 
 // FUNCTION: 0x0072B930
@@ -6412,24 +5344,6 @@ inline __declspec(noinline) void *SmartData::Attribute<
     return &g_emptyString;
 }
 
-// FUNCTION: 0x0076A100
-template <>
-inline __declspec(noinline) SmartData::Attribute<
-    ECBase::ECDynArray<SmartData::Attribute<unsigned int, SmartData::NoMemberLookup> >,
-    SmartData::IndexedMemberLookup>::~Attribute()
-{
-}
-
-// FUNCTION: 0x0076A200
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<
-    ECBase::ECDynArray<SmartData::Attribute<unsigned int, SmartData::NoMemberLookup> >,
-    SmartData::IndexedMemberLookup>::GetMemberName(unsigned int key)
-{
-    return IndexedMemberLookup<ECBase::ECDynArray<SmartData::Attribute<unsigned int, SmartData::NoMemberLookup> > >::
-        GetMemberName(GetValueAddress(), key);
-}
-
 // FUNCTION: 0x0076A250
 template <>
 inline __declspec(noinline) int SmartData::Attribute<
@@ -6461,60 +5375,12 @@ template <> inline __declspec(noinline) UnsignedAttributeArray::Attribute(const 
 {
 }
 
-// FUNCTION: 0x0076B7F0
-template <>
-inline __declspec(noinline) SmartData::Attribute<
-    ECBase::ECDynArray<SmartData::Attribute<unsigned int, SmartData::NoMemberLookup> >,
-    SmartData::IndexedMemberLookup> *
-SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<unsigned int, SmartData::NoMemberLookup> >,
-                     SmartData::IndexedMemberLookup>::Set(const T &value)
-{
-    if (this->value != value)
-    {
-        this->value = value;
-        this->TailCallNotifyObservers(this);
-    }
-    return this;
-}
-
 // FUNCTION: 0x0076C620
 template <> inline __declspec(noinline) void UnsignedAttributeArray::SetFromText(void *text)
 {
     T values(*GetValueAddress());
     ArrayFromText(text, &values);
     Set(values);
-}
-
-// FUNCTION: 0x007AE950
-template <>
-inline __declspec(noinline) SmartData::Attribute<ECBase::ECDynArray<PartyTacticEntry *>,
-                                                 SmartData::IndexedPointerMemberLookup>::~Attribute()
-{
-}
-
-// FUNCTION: 0x007AEA50
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<
-    ECBase::ECDynArray<PartyTacticEntry *>, SmartData::IndexedPointerMemberLookup>::GetMemberName(unsigned int key)
-{
-    return IndexedPointerMemberLookup<ECBase::ECDynArray<PartyTacticEntry *> >::GetMemberName(GetValueAddress(), key);
-}
-
-// FUNCTION: 0x007AF0E0
-template <>
-inline __declspec(noinline) SmartData::Attribute<
-    ECBase::ECDynArray<PartyTacticEntry *>,
-    SmartData::IndexedPointerMemberLookup>::Attribute(ECBase::ECDynArray<PartyTacticEntry *> const &value)
-    : InternalStorage<ECBase::ECDynArray<PartyTacticEntry *> >(value)
-{
-}
-
-// FUNCTION: 0x007B0A00
-template <>
-inline __declspec(noinline) SmartData::Attribute<
-    ECBase::ECDynArray<PartyTacticEntry *>, SmartData::IndexedPointerMemberLookup>::Attribute(const Attribute &other)
-    : InternalStorage<ECBase::ECDynArray<PartyTacticEntry *> >(other.value)
-{
 }
 
 // FUNCTION: 0x007B5170
@@ -9215,211 +8081,37 @@ SmartData::Attribute<AttributeMembers, SmartData::NamedMemberLookup>::Attribute(
 void EmitDataAttributeSpecializations(void *p)
 {
     {
+        typedef SmartData::Attribute<unsigned int, ObjectIDMemberLookup> EmitAttrT_90;
+        new (p) EmitAttrT_90(*static_cast<const unsigned int *>(0));
+    }
+    {
+        typedef SmartData::Attribute<CCCreature *, SmartData::PointerMemberLookup> EmitAttrT_133;
+        new (p) EmitAttrT_133(*static_cast<CCCreature *const *>(0));
+    }
+    {
+        typedef SmartData::Attribute<ECBase::ECDynArray<unsigned int>, ObjectIDArrayMemberLookup> EmitAttrT_150;
+        new (p) EmitAttrT_150(*static_cast<ECBase::ECDynArray<unsigned int> const *>(0));
+    }
+    {
+        typedef SmartData::Attribute<ECBase::ECDynArray<CCCreature *>, SmartData::IndexedPointerMemberLookup>
+            EmitAttrT_155;
+        new (p) EmitAttrT_155(*static_cast<ECBase::ECDynArray<CCCreature *> const *>(0));
+    }
+    {
         typedef SmartData::Attribute<float> EmitAttrT_1;
         static_cast<EmitAttrT_1 *>(p)->EmitAttrT_1::Get();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup> EmitAttrT_2;
-        new (p) EmitAttrT_2(*static_cast<ECBase::ECString const *>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup> EmitAttrT_3;
-        static_cast<EmitAttrT_3 *>(p)->EmitAttrT_3::~Attribute();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup> EmitAttrT_4;
-        static_cast<EmitAttrT_4 *>(p)->EmitAttrT_4::Set(*static_cast<const ECBase::ECString *>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup> EmitAttrT_5;
-        static_cast<EmitAttrT_5 *>(p)->EmitAttrT_5::SetFromText(static_cast<void *>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup> EmitAttrT_6;
-        static_cast<EmitAttrT_6 *>(p)->EmitAttrT_6::GetTextInto(static_cast<void *>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECString> EmitAttrT_7;
-        static_cast<EmitAttrT_7 *>(p)->EmitAttrT_7::GetText();
-    }
-    {
-        typedef SmartData::Attribute<int, SmartData::NoMemberLookup> EmitAttrT_8;
-        static_cast<EmitAttrT_8 *>(p)->EmitAttrT_8::~Attribute();
-    }
-    {
-        typedef SmartData::Attribute<int, SmartData::NoMemberLookup> EmitAttrT_9;
-        static_cast<EmitAttrT_9 *>(p)->EmitAttrT_9::GetNumber();
     }
     {
         typedef SmartData::Attribute<int, SmartData::NoMemberLookup> EmitAttrT_10;
         static_cast<EmitAttrT_10 *>(p)->EmitAttrT_10::SetFromText(static_cast<void *>(0));
     }
     {
-        typedef SmartData::Attribute<bool, SmartData::NoMemberLookup> EmitAttrT_11;
-        new (p) EmitAttrT_11(*static_cast<bool const *>(0));
-    }
-    {
-        typedef SmartData::Attribute<bool, SmartData::NoMemberLookup> EmitAttrT_12;
-        static_cast<EmitAttrT_12 *>(p)->EmitAttrT_12::~Attribute();
-    }
-    {
-        typedef SmartData::Attribute<bool, SmartData::NoMemberLookup> EmitAttrT_13;
-        static_cast<EmitAttrT_13 *>(p)->EmitAttrT_13::GetNumber();
-    }
-    {
-        typedef SmartData::Attribute<bool, SmartData::NoMemberLookup> EmitAttrT_14;
-        static_cast<EmitAttrT_14 *>(p)->EmitAttrT_14::SetFromText(static_cast<void *>(0));
-    }
-    {
-        typedef SmartData::Attribute<bool, SmartData::NoMemberLookup> EmitAttrT_15;
-        static_cast<EmitAttrT_15 *>(p)->EmitAttrT_15::GetTextInto(static_cast<void *>(0));
-    }
-    {
-        typedef SmartData::Attribute<bool, SmartData::NoMemberLookup> EmitAttrT_16;
-        new (p) EmitAttrT_16(*static_cast<const EmitAttrT_16 *>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup> EmitAttrT_17;
-        new (p) EmitAttrT_17(*static_cast<const EmitAttrT_17 *>(0));
-    }
-    {
         typedef SmartData::Attribute<AbilityInstance *, SmartData::PointerMemberLookup> EmitAttrT_18;
         static_cast<EmitAttrT_18 *>(p)->EmitAttrT_18::~Attribute();
     }
     {
-        typedef SmartData::Attribute<short, SmartData::NoMemberLookup> EmitAttrT_19;
-        static_cast<EmitAttrT_19 *>(p)->EmitAttrT_19::~Attribute();
-    }
-    {
-        typedef SmartData::Attribute<short, SmartData::NoMemberLookup> EmitAttrT_20;
-        static_cast<EmitAttrT_20 *>(p)->EmitAttrT_20::Set(static_cast<short>(0));
-    }
-    {
-        typedef SmartData::Attribute<short, SmartData::NoMemberLookup> EmitAttrT_21;
-        static_cast<EmitAttrT_21 *>(p)->EmitAttrT_21::GetNumber();
-    }
-    {
         typedef SmartData::Attribute<AbilityInstance *, SmartData::PointerMemberLookup> EmitAttrT_22;
         new (p) EmitAttrT_22(*static_cast<AbilityInstance *const *>(0));
-    }
-    {
-        typedef SmartData::Attribute<short, SmartData::NoMemberLookup> EmitAttrT_23;
-        new (p) EmitAttrT_23(*static_cast<short const *>(0));
-    }
-    {
-        typedef SmartData::Attribute<short, SmartData::NoMemberLookup> EmitAttrT_24;
-        static_cast<EmitAttrT_24 *>(p)->EmitAttrT_24::SetFromText(static_cast<void *>(0));
-    }
-    {
-        typedef SmartData::Attribute<short, SmartData::NoMemberLookup> EmitAttrT_25;
-        static_cast<EmitAttrT_25 *>(p)->EmitAttrT_25::GetTextInto(static_cast<void *>(0));
-    }
-    {
-        typedef SmartData::Attribute<unsigned int, SmartData::NoMemberLookup> EmitAttrT_26;
-        new (p) EmitAttrT_26(*static_cast<unsigned int const *>(0));
-    }
-    {
-        typedef SmartData::Attribute<unsigned int, SmartData::NoMemberLookup> EmitAttrT_27;
-        static_cast<EmitAttrT_27 *>(p)->EmitAttrT_27::~Attribute();
-    }
-    {
-        typedef SmartData::Attribute<int, SmartData::NoMemberLookup> EmitAttrT_28;
-        static_cast<EmitAttrT_28 *>(p)->EmitAttrT_28::Set(static_cast<int>(0));
-    }
-    {
-        typedef SmartData::Attribute<unsigned int, SmartData::NoMemberLookup> EmitAttrT_29;
-        static_cast<EmitAttrT_29 *>(p)->EmitAttrT_29::GetNumber();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<int>, SmartData::NoMemberLookup> EmitAttrT_30;
-        static_cast<EmitAttrT_30 *>(p)->EmitAttrT_30::~Attribute();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<PRCInstalledContent *>, SmartData::IndexedPointerMemberLookup>
-            EmitAttrT_31;
-        static_cast<EmitAttrT_31 *>(p)->EmitAttrT_31::~Attribute();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<PRCInstalledContent *>, SmartData::IndexedPointerMemberLookup>
-            EmitAttrT_32;
-        static_cast<EmitAttrT_32 *>(p)->EmitAttrT_32::GetMemberName(static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<PRCInstalledContent *>, SmartData::IndexedPointerMemberLookup>
-            EmitAttrT_33;
-        static_cast<EmitAttrT_33 *>(p)->EmitAttrT_33::CreateMemberIterator();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<PRCDownloadingContent *>, SmartData::IndexedPointerMemberLookup>
-            EmitAttrT_34;
-        static_cast<EmitAttrT_34 *>(p)->EmitAttrT_34::~Attribute();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<PRCDownloadingContent *>, SmartData::IndexedPointerMemberLookup>
-            EmitAttrT_35;
-        static_cast<EmitAttrT_35 *>(p)->EmitAttrT_35::GetMemberName(static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<PRCDownloadingContent *>, SmartData::IndexedPointerMemberLookup>
-            EmitAttrT_36;
-        static_cast<EmitAttrT_36 *>(p)->EmitAttrT_36::CreateMemberIterator();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<PRCOffer *>, SmartData::IndexedPointerMemberLookup>
-            EmitAttrT_37;
-        static_cast<EmitAttrT_37 *>(p)->EmitAttrT_37::~Attribute();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<PRCOffer *>, SmartData::IndexedPointerMemberLookup>
-            EmitAttrT_38;
-        static_cast<EmitAttrT_38 *>(p)->EmitAttrT_38::GetMemberName(static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<PRCOffer *>, SmartData::IndexedPointerMemberLookup>
-            EmitAttrT_39;
-        static_cast<EmitAttrT_39 *>(p)->EmitAttrT_39::CreateMemberIterator();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<ECBase::ECString>, SmartData::NoMemberLookup> EmitAttrT_40;
-        static_cast<EmitAttrT_40 *>(p)->EmitAttrT_40::~Attribute();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<int>, SmartData::NoMemberLookup> EmitAttrT_41;
-        new (p) EmitAttrT_41(*static_cast<ECBase::ECDynArray<int> const *>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<ECBase::ECString>, SmartData::NoMemberLookup> EmitAttrT_42;
-        new (p) EmitAttrT_42(*static_cast<ECBase::ECDynArray<ECBase::ECString> const *>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<ECBase::ECString>, SmartData::NoMemberLookup> EmitAttrT_43;
-        static_cast<EmitAttrT_43 *>(p)->EmitAttrT_43::Set(
-            *static_cast<const ECBase::ECDynArray<ECBase::ECString> *>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<PRCInstalledContent *>, SmartData::IndexedPointerMemberLookup>
-            EmitAttrT_44;
-        new (p) EmitAttrT_44(*static_cast<ECBase::ECDynArray<PRCInstalledContent *> const *>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<PRCDownloadingContent *>, SmartData::IndexedPointerMemberLookup>
-            EmitAttrT_45;
-        new (p) EmitAttrT_45(*static_cast<ECBase::ECDynArray<PRCDownloadingContent *> const *>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<PRCOffer *>, SmartData::IndexedPointerMemberLookup>
-            EmitAttrT_46;
-        new (p) EmitAttrT_46(*static_cast<ECBase::ECDynArray<PRCOffer *> const *>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<PRCDownloadingContent *>, SmartData::IndexedPointerMemberLookup>
-            EmitAttrT_47;
-        new (p) EmitAttrT_47(*static_cast<const EmitAttrT_47 *>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<PRCOffer *>, SmartData::IndexedPointerMemberLookup>
-            EmitAttrT_48;
-        new (p) EmitAttrT_48(*static_cast<const EmitAttrT_48 *>(0));
     }
     {
         typedef SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::ExternalStorage>
@@ -9427,196 +8119,20 @@ void EmitDataAttributeSpecializations(void *p)
         static_cast<EmitAttrT_49 *>(p)->EmitAttrT_49::Get();
     }
     {
-        typedef SmartData::Attribute<SmartData::SmartObject *, SmartData::PointerMemberLookup> EmitAttrT_50;
-        new (p) EmitAttrT_50(*static_cast<SmartData::SmartObject *const *>(0));
-    }
-    {
-        typedef SmartData::Attribute<SmartData::SmartObject *, SmartData::PointerMemberLookup> EmitAttrT_51;
-        static_cast<EmitAttrT_51 *>(p)->EmitAttrT_51::~Attribute();
-    }
-    {
-        typedef SmartData::Attribute<unsigned int, ExplicitObjectIDMemberLookup> EmitAttrT_52;
-        new (p) EmitAttrT_52(*static_cast<unsigned int const *>(0));
-    }
-    {
-        typedef SmartData::Attribute<unsigned int, ExplicitObjectIDMemberLookup> EmitAttrT_53;
-        static_cast<EmitAttrT_53 *>(p)->EmitAttrT_53::~Attribute();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<ModuleInfo *>, SmartData::IndexedPointerMemberLookup>
-            EmitAttrT_54;
-        static_cast<EmitAttrT_54 *>(p)->EmitAttrT_54::~Attribute();
-    }
-    {
         typedef SmartData::Attribute<ECBase::ECDynArray<void *>, SmartData::IndexedPointerMemberLookup> EmitAttrT_55;
         static_cast<EmitAttrT_55 *>(p)->EmitAttrT_55::FindMember(static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<ModuleInfo *>, SmartData::IndexedPointerMemberLookup>
-            EmitAttrT_56;
-        new (p) EmitAttrT_56(*static_cast<ECBase::ECDynArray<ModuleInfo *> const *>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<ModuleInfo *>, SmartData::IndexedPointerMemberLookup>
-            EmitAttrT_57;
-        new (p) EmitAttrT_57(*static_cast<const EmitAttrT_57 *>(0));
-    }
-    {
-        typedef SmartData::Attribute<float, SmartData::NoMemberLookup> EmitAttrT_58;
-        new (p) EmitAttrT_58(*static_cast<float const *>(0));
-    }
-    {
-        typedef SmartData::Attribute<float, SmartData::NoMemberLookup> EmitAttrT_59;
-        static_cast<EmitAttrT_59 *>(p)->EmitAttrT_59::Set(static_cast<float>(0));
-    }
-    {
-        typedef SmartData::Attribute<float, SmartData::NoMemberLookup> EmitAttrT_60;
-        static_cast<EmitAttrT_60 *>(p)->EmitAttrT_60::GetNumber();
-    }
-    {
-        typedef SmartData::Attribute<float, SmartData::NoMemberLookup> EmitAttrT_61;
-        static_cast<EmitAttrT_61 *>(p)->EmitAttrT_61::SetFromAttribute(static_cast<void *>(0));
-    }
-    {
-        typedef SmartData::Attribute<float, SmartData::NoMemberLookup> EmitAttrT_62;
-        static_cast<EmitAttrT_62 *>(p)->EmitAttrT_62::~Attribute();
     }
     {
         typedef TlkAttribute EmitAttrT_63;
         new (p) EmitAttrT_63(*static_cast<const LocString *>(0));
     }
     {
-        typedef SmartData::Attribute<TlkString, SmartData::NoMemberLookup> EmitAttrT_64;
-        static_cast<EmitAttrT_64 *>(p)->EmitAttrT_64::SetFromText(static_cast<void *>(0));
-    }
-    {
         typedef SmartData::Attribute<TlkString, SmartData::NoMemberLookup> EmitAttrT_65;
         static_cast<EmitAttrT_65 *>(p)->EmitAttrT_65::GetTextInto(static_cast<void *>(0));
     }
     {
-        typedef SmartData::Attribute<TlkString, SmartData::NoMemberLookup> EmitAttrT_66;
-        static_cast<EmitAttrT_66 *>(p)->EmitAttrT_66::~Attribute();
-    }
-    {
-        typedef SmartData::Attribute<TlkString, SmartData::NoMemberLookup> EmitAttrT_67;
-        static_cast<EmitAttrT_67 *>(p)->EmitAttrT_67::Set(*static_cast<const LocString *>(0));
-    }
-    {
-        typedef SmartData::Attribute<
-            ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup> >,
-            SmartData::IndexedMemberLookup>
-            EmitAttrT_68;
-        static_cast<EmitAttrT_68 *>(p)->EmitAttrT_68::~Attribute();
-    }
-    {
-        typedef SmartData::Attribute<
-            ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup> >,
-            SmartData::IndexedMemberLookup>
-            EmitAttrT_69;
-        static_cast<EmitAttrT_69 *>(p)->EmitAttrT_69::GetMemberName(static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<
-            ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup> >,
-            SmartData::IndexedMemberLookup>
-            EmitAttrT_70;
-        static_cast<EmitAttrT_70 *>(p)->EmitAttrT_70::HasMember(static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<
-            ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup> >,
-            SmartData::IndexedMemberLookup>
-            EmitAttrT_71;
-        static_cast<EmitAttrT_71 *>(p)->EmitAttrT_71::GetMemberCount();
-    }
-    {
         typedef SmartData::Attribute<SmartData::StringArray, SmartData::IndexedMemberLookup> EmitAttrT_72;
         static_cast<EmitAttrT_72 *>(p)->EmitAttrT_72::CreateMemberIterator();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<int, SmartData::NoMemberLookup> >,
-                                     SmartData::IndexedMemberLookup>
-            EmitAttrT_73;
-        static_cast<EmitAttrT_73 *>(p)->EmitAttrT_73::GetMemberName(static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<int, SmartData::NoMemberLookup> >,
-                                     SmartData::IndexedMemberLookup>
-            EmitAttrT_74;
-        static_cast<EmitAttrT_74 *>(p)->EmitAttrT_74::CreateMemberIterator();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<int, SmartData::NoMemberLookup> >,
-                                     SmartData::IndexedMemberLookup>
-            EmitAttrT_75;
-        static_cast<EmitAttrT_75 *>(p)->EmitAttrT_75::HasMember(static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<
-            ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup> >,
-            SmartData::IndexedMemberLookup>
-            EmitAttrT_76;
-        new (p) EmitAttrT_76(
-            *static_cast<
-                ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup> > const *>(0));
-    }
-    {
-        typedef SmartData::Attribute<
-            ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup> >,
-            SmartData::IndexedMemberLookup>
-            EmitAttrT_77;
-        static_cast<EmitAttrT_77 *>(p)->EmitAttrT_77::Set(*static_cast<const EmitAttrT_77::T *>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<int, SmartData::NoMemberLookup> >,
-                                     SmartData::IndexedMemberLookup>
-            EmitAttrT_78;
-        new (p) EmitAttrT_78(
-            *static_cast<ECBase::ECDynArray<SmartData::Attribute<int, SmartData::NoMemberLookup> > const *>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<int, SmartData::NoMemberLookup> >,
-                                     SmartData::IndexedMemberLookup>
-            EmitAttrT_79;
-        static_cast<EmitAttrT_79 *>(p)->EmitAttrT_79::Set(*static_cast<const EmitAttrT_79::T *>(0));
-    }
-    {
-        typedef SmartData::Attribute<
-            ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup> >,
-            SmartData::IndexedMemberLookup>
-            EmitAttrT_80;
-        static_cast<EmitAttrT_80 *>(p)->EmitAttrT_80::SetFromText(static_cast<void *>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<int, SmartData::NoMemberLookup> >,
-                                     SmartData::IndexedMemberLookup>
-            EmitAttrT_81;
-        static_cast<EmitAttrT_81 *>(p)->EmitAttrT_81::SetFromText(static_cast<void *>(0));
-    }
-    {
-        typedef SmartData::Attribute<float, SmartData::NoMemberLookup> EmitAttrT_82;
-        new (p) EmitAttrT_82(*static_cast<const EmitAttrT_82 *>(0));
-    }
-    {
-        typedef SmartData::Attribute<
-            ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup> >,
-            SmartData::IndexedMemberLookup>
-            EmitAttrT_83;
-        new (p) EmitAttrT_83(*static_cast<const EmitAttrT_83 *>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<int, SmartData::NoMemberLookup> >,
-                                     SmartData::IndexedMemberLookup>
-            EmitAttrT_84;
-        new (p) EmitAttrT_84(*static_cast<const EmitAttrT_84 *>(0));
-    }
-    {
-        typedef SmartData::Attribute<float, SmartData::NoMemberLookup> EmitAttrT_85;
-        static_cast<EmitAttrT_85 *>(p)->EmitAttrT_85::SetFromText(static_cast<void *>(0));
-    }
-    {
-        typedef SmartData::Attribute<float, SmartData::NoMemberLookup> EmitAttrT_86;
-        static_cast<EmitAttrT_86 *>(p)->EmitAttrT_86::GetTextInto(static_cast<void *>(0));
     }
     {
         typedef SmartData::Attribute<GUI::DragData *, SmartData::PointerMemberLookup> EmitAttrT_87;
@@ -9629,10 +8145,6 @@ void EmitDataAttributeSpecializations(void *p)
     {
         typedef SmartData::Attribute<AbilityInstance *, SmartData::PointerMemberLookup> EmitAttrT_89;
         static_cast<EmitAttrT_89 *>(p)->EmitAttrT_89::GetMemberId(static_cast<void *>(0));
-    }
-    {
-        typedef SmartData::Attribute<unsigned int, ObjectIDMemberLookup> EmitAttrT_90;
-        new (p) EmitAttrT_90(*static_cast<const unsigned int *>(0));
     }
     {
         typedef SmartData::Attribute<ECBase::ECDynArray<GUI::HighlightInfo *>, SmartData::IndexedPointerMemberLookup>
@@ -9857,10 +8369,6 @@ void EmitDataAttributeSpecializations(void *p)
         static_cast<EmitAttrT_132 *>(p)->EmitAttrT_132::SetFromText(static_cast<void *>(0));
     }
     {
-        typedef SmartData::Attribute<CCCreature *, SmartData::PointerMemberLookup> EmitAttrT_133;
-        new (p) EmitAttrT_133(*static_cast<CCCreature *const *>(0));
-    }
-    {
         typedef SmartData::Attribute<CCCreature *, SmartData::PointerMemberLookup> EmitAttrT_134;
         static_cast<EmitAttrT_134 *>(p)->EmitAttrT_134::CreateMemberIterator();
     }
@@ -9938,10 +8446,6 @@ void EmitDataAttributeSpecializations(void *p)
         static_cast<EmitAttrT_149 *>(p)->EmitAttrT_149::CreateMemberIterator();
     }
     {
-        typedef SmartData::Attribute<ECBase::ECDynArray<unsigned int>, ObjectIDArrayMemberLookup> EmitAttrT_150;
-        new (p) EmitAttrT_150(*static_cast<ECBase::ECDynArray<unsigned int> const *>(0));
-    }
-    {
         typedef SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<bool, SmartData::NoMemberLookup> >,
                                      SmartData::IndexedMemberLookup>
             EmitAttrT_151;
@@ -9963,39 +8467,10 @@ void EmitDataAttributeSpecializations(void *p)
         static_cast<EmitAttrT_154 *>(p)->EmitAttrT_154::Set(*static_cast<const ECBase::ECDynArray<BoolAttribute> *>(0));
     }
     {
-        typedef SmartData::Attribute<ECBase::ECDynArray<CCCreature *>, SmartData::IndexedPointerMemberLookup>
-            EmitAttrT_155;
-        new (p) EmitAttrT_155(*static_cast<ECBase::ECDynArray<CCCreature *> const *>(0));
-    }
-    {
         typedef SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<bool, SmartData::NoMemberLookup> >,
                                      SmartData::IndexedMemberLookup>
             EmitAttrT_156;
         static_cast<EmitAttrT_156 *>(p)->EmitAttrT_156::SetFromText(static_cast<void *>(0));
-    }
-    {
-        typedef SmartData::Attribute<unsigned int, SmartData::NoMemberLookup> EmitAttrT_157;
-        new (p) EmitAttrT_157(*static_cast<const EmitAttrT_157 *>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<Response *>, SmartData::IndexedPointerMemberLookup>
-            EmitAttrT_158;
-        static_cast<EmitAttrT_158 *>(p)->EmitAttrT_158::~Attribute();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<Response *>, SmartData::IndexedPointerMemberLookup>
-            EmitAttrT_159;
-        static_cast<EmitAttrT_159 *>(p)->EmitAttrT_159::GetMemberName(static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<Response *>, SmartData::IndexedPointerMemberLookup>
-            EmitAttrT_160;
-        new (p) EmitAttrT_160(*static_cast<const EmitAttrT_160 *>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<Response *>, SmartData::IndexedPointerMemberLookup>
-            EmitAttrT_161;
-        new (p) EmitAttrT_161(*static_cast<ECBase::ECDynArray<Response *> const *>(0));
     }
     {
         typedef SmartData::Attribute<ECBase::ECDynArray<Tutorial *>, SmartData::IndexedPointerMemberLookup>
@@ -10034,10 +8509,6 @@ void EmitDataAttributeSpecializations(void *p)
                                      SmartData::ObserverNotification>
             EmitAttrT_169;
         static_cast<EmitAttrT_169 *>(p)->EmitAttrT_169::~Attribute();
-    }
-    {
-        typedef SmartData::Attribute<short, SmartData::NoMemberLookup> EmitAttrT_170;
-        new (p) EmitAttrT_170(*static_cast<const EmitAttrT_170 *>(0));
     }
     {
         typedef SmartData::Attribute<PortraitProperties *, SmartData::PointerMemberLookup> EmitAttrT_171;
@@ -10230,56 +8701,6 @@ void EmitDataAttributeSpecializations(void *p)
     {
         typedef SmartData::Attribute<GUI::DragData *, SmartData::PointerMemberLookup> EmitAttrT_213;
         static_cast<EmitAttrT_213 *>(p)->EmitAttrT_213::GetTextInto(static_cast<void *>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<SaveFileInfo *>, SmartData::IndexedPointerMemberLookup>
-            EmitAttrT_214;
-        static_cast<EmitAttrT_214 *>(p)->EmitAttrT_214::~Attribute();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<SaveFileInfo *>, SmartData::IndexedPointerMemberLookup>
-            EmitAttrT_215;
-        static_cast<EmitAttrT_215 *>(p)->EmitAttrT_215::GetMemberName(static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<SaveFileInfo *>, SmartData::IndexedPointerMemberLookup>
-            EmitAttrT_216;
-        static_cast<EmitAttrT_216 *>(p)->EmitAttrT_216::CreateMemberIterator();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<HeroInfo *>, SmartData::IndexedPointerMemberLookup>
-            EmitAttrT_217;
-        static_cast<EmitAttrT_217 *>(p)->EmitAttrT_217::~Attribute();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<HeroInfo *>, SmartData::IndexedPointerMemberLookup>
-            EmitAttrT_218;
-        static_cast<EmitAttrT_218 *>(p)->EmitAttrT_218::GetMemberName(static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<HeroInfo *>, SmartData::IndexedPointerMemberLookup>
-            EmitAttrT_219;
-        static_cast<EmitAttrT_219 *>(p)->EmitAttrT_219::CreateMemberIterator();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<HeroInfo *>, SmartData::IndexedPointerMemberLookup>
-            EmitAttrT_220;
-        new (p) EmitAttrT_220(*static_cast<ECBase::ECDynArray<HeroInfo *> const *>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<SaveFileInfo *>, SmartData::IndexedPointerMemberLookup>
-            EmitAttrT_221;
-        new (p) EmitAttrT_221(*static_cast<ECBase::ECDynArray<SaveFileInfo *> const *>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<HeroInfo *>, SmartData::IndexedPointerMemberLookup>
-            EmitAttrT_222;
-        new (p) EmitAttrT_222(*static_cast<const EmitAttrT_222 *>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<SaveFileInfo *>, SmartData::IndexedPointerMemberLookup>
-            EmitAttrT_223;
-        new (p) EmitAttrT_223(*static_cast<const EmitAttrT_223 *>(0));
     }
     {
         typedef SmartData::Attribute<unsigned short, SmartData::NoMemberLookup> EmitAttrT_224;
@@ -10699,27 +9120,6 @@ void EmitDataAttributeSpecializations(void *p)
         static_cast<EmitAttrT_309 *>(p)->EmitAttrT_309::GetMemberName(static_cast<unsigned int>(0));
     }
     {
-        typedef SmartData::Attribute<CCCreature *, SmartData::NoMemberLookup> EmitAttrT_310;
-        static_cast<EmitAttrT_310 *>(p)->EmitAttrT_310::~Attribute();
-    }
-    {
-        typedef SmartData::Attribute<CCCreature *, SmartData::PointerMemberLookup> EmitAttrT_311;
-        new (p) EmitAttrT_311(*static_cast<const EmitAttrT_311 *>(0));
-    }
-    {
-        typedef SmartData::Attribute<CCCreature *, SmartData::NoMemberLookup> EmitAttrT_312;
-        new (p) EmitAttrT_312(*static_cast<const EmitAttrT_312 *>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<unsigned int>, ObjectIDArrayMemberLookup> EmitAttrT_313;
-        new (p) EmitAttrT_313(*static_cast<const EmitAttrT_313 *>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<CCCreature *>, SmartData::IndexedPointerMemberLookup>
-            EmitAttrT_314;
-        new (p) EmitAttrT_314(*static_cast<const EmitAttrT_314 *>(0));
-    }
-    {
         typedef SmartData::Attribute<ECBase::ECDynArray<GUI::TournamentScoreboardEntry *>,
                                      SmartData::IndexedPointerMemberLookup>
             EmitAttrT_315;
@@ -11003,18 +9403,6 @@ void EmitDataAttributeSpecializations(void *p)
     {
         typedef SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<unsigned int, SmartData::NoMemberLookup> >,
                                      SmartData::IndexedMemberLookup>
-            EmitAttrT_370;
-        static_cast<EmitAttrT_370 *>(p)->EmitAttrT_370::~Attribute();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<unsigned int, SmartData::NoMemberLookup> >,
-                                     SmartData::IndexedMemberLookup>
-            EmitAttrT_371;
-        static_cast<EmitAttrT_371 *>(p)->EmitAttrT_371::GetMemberName(static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<unsigned int, SmartData::NoMemberLookup> >,
-                                     SmartData::IndexedMemberLookup>
             EmitAttrT_372;
         static_cast<EmitAttrT_372 *>(p)->EmitAttrT_372::GetMemberCount();
     }
@@ -11027,34 +9415,8 @@ void EmitDataAttributeSpecializations(void *p)
         new (p) EmitAttrT_374(*static_cast<const EmitAttrT_374::T *>(0));
     }
     {
-        typedef SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<unsigned int, SmartData::NoMemberLookup> >,
-                                     SmartData::IndexedMemberLookup>
-            EmitAttrT_375;
-        static_cast<EmitAttrT_375 *>(p)->EmitAttrT_375::Set(*static_cast<const EmitAttrT_375::T *>(0));
-    }
-    {
         typedef UnsignedAttributeArray EmitAttrT_376;
         static_cast<EmitAttrT_376 *>(p)->EmitAttrT_376::SetFromText(static_cast<void *>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<PartyTacticEntry *>, SmartData::IndexedPointerMemberLookup>
-            EmitAttrT_377;
-        static_cast<EmitAttrT_377 *>(p)->EmitAttrT_377::~Attribute();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<PartyTacticEntry *>, SmartData::IndexedPointerMemberLookup>
-            EmitAttrT_378;
-        static_cast<EmitAttrT_378 *>(p)->EmitAttrT_378::GetMemberName(static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<PartyTacticEntry *>, SmartData::IndexedPointerMemberLookup>
-            EmitAttrT_379;
-        new (p) EmitAttrT_379(*static_cast<ECBase::ECDynArray<PartyTacticEntry *> const *>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<PartyTacticEntry *>, SmartData::IndexedPointerMemberLookup>
-            EmitAttrT_380;
-        new (p) EmitAttrT_380(*static_cast<const EmitAttrT_380 *>(0));
     }
     {
         typedef SmartData::Attribute<ECBase::ECDynArray<GUI::GUIPaperdoll::CharData *>,
@@ -11175,10 +9537,6 @@ void EmitDataAttributeSpecializations(void *p)
     {
         typedef TlkAttribute EmitAttrT_404;
         static_cast<EmitAttrT_404 *>(p)->EmitAttrT_404::GetText();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<int>, SmartData::NoMemberLookup> EmitAttrT_405;
-        static_cast<EmitAttrT_405 *>(p)->EmitAttrT_405::Set(*static_cast<const ECBase::ECDynArray<int> *>(0));
     }
     {
         typedef SmartData::Attribute<ECBase::ECDynArray<GUI::HighlightInfo *>, SmartData::IndexedPointerMemberLookup>

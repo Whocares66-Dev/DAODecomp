@@ -258,46 +258,6 @@
 #include "DoCreateAccountMessage.h"
 #include <hash_map>
 
-// From src/Messaging/0x00489290_MessageFactoryRegistry_RegisterText.cpp
-// FUNCTION: 0x00489290 MessageFactoryRegistry::RegisterText<ReConnectMessage>
-template void MessageFactoryRegistry::RegisterText<ReConnectMessage>(const ECBase::ECString &name);
-
-// From src/Messaging/0x004B4700_MessageFactoryRegistry_RegisterText.cpp
-// FUNCTION: 0x004B4700 MessageFactoryRegistry::RegisterText<RefreshBalanceAndEntitlementsMessage>
-template void MessageFactoryRegistry::RegisterText<RefreshBalanceAndEntitlementsMessage>(const ECBase::ECString &name);
-
-// From src/Messaging/0x004B47C0_MessageFactoryRegistry_RegisterText.cpp
-// FUNCTION: 0x004B47C0 MessageFactoryRegistry::RegisterText<BuyDownloadMessage>
-template void MessageFactoryRegistry::RegisterText<BuyDownloadMessage>(const ECBase::ECString &name);
-
-// From src/Messaging/0x004B4880_MessageFactoryRegistry_RegisterText.cpp
-// FUNCTION: 0x004B4880 MessageFactoryRegistry::RegisterText<InstallContentMessage>
-template void MessageFactoryRegistry::RegisterText<InstallContentMessage>(const ECBase::ECString &name);
-
-// From src/Messaging/0x004B4940_MessageFactoryRegistry_RegisterText.cpp
-// FUNCTION: 0x004B4940 MessageFactoryRegistry::RegisterText<DisplayInformationDialogMessage>
-template void MessageFactoryRegistry::RegisterText<DisplayInformationDialogMessage>(const ECBase::ECString &name);
-
-// From src/Messaging/0x004B4A00_MessageFactoryRegistry_RegisterText.cpp
-// FUNCTION: 0x004B4A00 MessageFactoryRegistry::RegisterText<RetryDownloadOrInstallMessage>
-template void MessageFactoryRegistry::RegisterText<RetryDownloadOrInstallMessage>(const ECBase::ECString &name);
-
-// From src/Messaging/0x004B4AC0_MessageFactoryRegistry_RegisterText.cpp
-// FUNCTION: 0x004B4AC0 MessageFactoryRegistry::RegisterText<OpenTechnicalHelpMessage>
-template void MessageFactoryRegistry::RegisterText<OpenTechnicalHelpMessage>(const ECBase::ECString &name);
-
-// From src/Messaging/0x004B4B80_MessageFactoryRegistry_RegisterText.cpp
-// FUNCTION: 0x004B4B80 MessageFactoryRegistry::RegisterText<SetOfferSeenMessage>
-template void MessageFactoryRegistry::RegisterText<SetOfferSeenMessage>(const ECBase::ECString &name);
-
-// From src/Messaging/0x004B4C40_MessageFactoryRegistry_RegisterText.cpp
-// FUNCTION: 0x004B4C40 MessageFactoryRegistry::RegisterText<SetAddInSeenMessage>
-template void MessageFactoryRegistry::RegisterText<SetAddInSeenMessage>(const ECBase::ECString &name);
-
-// From src/Messaging/0x004B4D00_MessageFactoryRegistry_RegisterText.cpp
-// FUNCTION: 0x004B4D00 MessageFactoryRegistry::RegisterText<UpdateGameMessage>
-template void MessageFactoryRegistry::RegisterText<UpdateGameMessage>(const ECBase::ECString &name);
-
 // From src/Messaging/0x00525EF0_MessageFactoryRegistry_RegisterText.cpp
 // FUNCTION: 0x00525EF0 MessageFactoryRegistry::RegisterText<GUI::PrintToConsoleMessage>
 template void MessageFactoryRegistry::RegisterText<GUI::PrintToConsoleMessage>(const ECBase::ECString &name);
@@ -325,14 +285,6 @@ template void MessageFactoryRegistry::RegisterText<GUI::RunScriptMessage>(const 
 // From src/Messaging/0x00526370_MessageFactoryRegistry_RegisterText.cpp
 // FUNCTION: 0x00526370 MessageFactoryRegistry::RegisterText<GUI::SetCursorMessage>
 template void MessageFactoryRegistry::RegisterText<GUI::SetCursorMessage>(const ECBase::ECString &name);
-
-// From src/Messaging/0x005DC200_MessageFactoryRegistry_RegisterText.cpp
-// FUNCTION: 0x005DC200 MessageFactoryRegistry::RegisterText<GUIDialogResultMessage>
-template void MessageFactoryRegistry::RegisterText<GUIDialogResultMessage>(const ECBase::ECString &name);
-
-// From src/Messaging/0x005DC2C0_MessageFactoryRegistry_RegisterText.cpp
-// FUNCTION: 0x005DC2C0 MessageFactoryRegistry::RegisterText<LoadModuleSkipUnauthorizedMessage>
-template void MessageFactoryRegistry::RegisterText<LoadModuleSkipUnauthorizedMessage>(const ECBase::ECString &name);
 
 // From src/Messaging/0x0061D970_MessageFactoryRegistry_RegisterText.cpp
 // FUNCTION: 0x0061D970 MessageFactoryRegistry::RegisterText<DoLoginMessage>
@@ -453,14 +405,6 @@ template void MessageFactoryRegistry::RegisterText<OnMinimapScaleChangedMessage>
 // FUNCTION: 0x006F4CD0 MessageFactoryRegistry::RegisterText<SetActiveQuestMessage>
 template void MessageFactoryRegistry::RegisterText<SetActiveQuestMessage>(const ECBase::ECString &name);
 
-// From src/Messaging/0x00709B70_MessageFactoryRegistry_RegisterText.cpp
-// FUNCTION: 0x00709B70 MessageFactoryRegistry::RegisterText<ScriptDialogResultMessage>
-template void MessageFactoryRegistry::RegisterText<ScriptDialogResultMessage>(const ECBase::ECString &name);
-
-// From src/Messaging/0x007133D0_MessageFactoryRegistry_RegisterText.cpp
-// FUNCTION: 0x007133D0 MessageFactoryRegistry::RegisterText<SetQuickslotMessage>
-template void MessageFactoryRegistry::RegisterText<SetQuickslotMessage>(const ECBase::ECString &name);
-
 // From src/Messaging/0x007175B0_MessageFactoryRegistry_RegisterText.cpp
 // FUNCTION: 0x007175B0 MessageFactoryRegistry::RegisterText<ShowBookContentsMessage>
 template void MessageFactoryRegistry::RegisterText<ShowBookContentsMessage>(const ECBase::ECString &name);
@@ -476,14 +420,6 @@ template void MessageFactoryRegistry::RegisterText<HideBookFrontMessage>(const E
 // From src/Messaging/0x007177F0_MessageFactoryRegistry_RegisterText.cpp
 // FUNCTION: 0x007177F0 MessageFactoryRegistry::RegisterText<HideBookBackMessage>
 template void MessageFactoryRegistry::RegisterText<HideBookBackMessage>(const ECBase::ECString &name);
-
-// From src/Messaging/0x00718F00_MessageFactoryRegistry_RegisterText.cpp
-// FUNCTION: 0x00718F00 MessageFactoryRegistry::RegisterText<FindAbilityChainsMessage>
-template void MessageFactoryRegistry::RegisterText<FindAbilityChainsMessage>(const ECBase::ECString &name);
-
-// From src/Messaging/0x00718FC0_MessageFactoryRegistry_RegisterText.cpp
-// FUNCTION: 0x00718FC0 MessageFactoryRegistry::RegisterText<AreaTransitionMessage>
-template void MessageFactoryRegistry::RegisterText<AreaTransitionMessage>(const ECBase::ECString &name);
 
 // From src/Messaging/0x007203A0_MessageFactoryRegistry_RegisterText.cpp
 // FUNCTION: 0x007203A0 MessageFactoryRegistry::RegisterText<ShowItemExamineMessage>
@@ -544,10 +480,6 @@ template void MessageFactoryRegistry::RegisterText<CraftItemMessage>(const ECBas
 // From src/Messaging/0x00728E10_MessageFactoryRegistry_RegisterText.cpp
 // FUNCTION: 0x00728E10 MessageFactoryRegistry::RegisterText<FadeCompleteMessage>
 template void MessageFactoryRegistry::RegisterText<FadeCompleteMessage>(const ECBase::ECString &name);
-
-// From src/Messaging/0x0072AF00_MessageFactoryRegistry_RegisterText.cpp
-// FUNCTION: 0x0072AF00 MessageFactoryRegistry::RegisterText<TestMessage>
-template void MessageFactoryRegistry::RegisterText<TestMessage>(const ECBase::ECString &name);
 
 // From src/Messaging/0x00732280_MessageFactoryRegistry_RegisterText.cpp
 // FUNCTION: 0x00732280 MessageFactoryRegistry::RegisterText<PartyBackpackChangedMessage>
@@ -680,30 +612,6 @@ template <class T> static __forceinline Messages::ClassInfo *InlineGetType()
 
 #undef REG_CALL
 #undef REG_INLINE
-
-// From src/Messaging/0x007B0390_MessageFactoryRegistry_RegisterText.cpp
-// FUNCTION: 0x007B0390 MessageFactoryRegistry::RegisterText<DirtyPresetMessage>
-template void MessageFactoryRegistry::RegisterText<DirtyPresetMessage>(const ECBase::ECString &name);
-
-// From src/Messaging/0x007B0450_MessageFactoryRegistry_RegisterText.cpp
-// FUNCTION: 0x007B0450 MessageFactoryRegistry::RegisterText<LoadPresetMessage>
-template void MessageFactoryRegistry::RegisterText<LoadPresetMessage>(const ECBase::ECString &name);
-
-// From src/Messaging/0x007B0510_MessageFactoryRegistry_RegisterText.cpp
-// FUNCTION: 0x007B0510 MessageFactoryRegistry::RegisterText<SavePresetMessage>
-template void MessageFactoryRegistry::RegisterText<SavePresetMessage>(const ECBase::ECString &name);
-
-// From src/Messaging/0x007B05D0_MessageFactoryRegistry_RegisterText.cpp
-// FUNCTION: 0x007B05D0 MessageFactoryRegistry::RegisterText<SetBehaviourMessage>
-template void MessageFactoryRegistry::RegisterText<SetBehaviourMessage>(const ECBase::ECString &name);
-
-// From src/Messaging/0x007B0690_MessageFactoryRegistry_RegisterText.cpp
-// FUNCTION: 0x007B0690 MessageFactoryRegistry::RegisterText<RefreshTacticsDataMessage>
-template void MessageFactoryRegistry::RegisterText<RefreshTacticsDataMessage>(const ECBase::ECString &name);
-
-// From src/Messaging/0x007B0750_MessageFactoryRegistry_RegisterText.cpp
-// FUNCTION: 0x007B0750 MessageFactoryRegistry::RegisterText<ValidateActionMessage>
-template void MessageFactoryRegistry::RegisterText<ValidateActionMessage>(const ECBase::ECString &name);
 
 // FUNCTION: 0x007BBD40 MessageFactoryRegistry::RegisterText<SetCameraPresetMessage>
 template void MessageFactoryRegistry::RegisterText<SetCameraPresetMessage>(const ECBase::ECString &name);

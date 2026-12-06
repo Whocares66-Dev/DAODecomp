@@ -130,13 +130,6 @@ template DefaultSet<unsigned long> &DefaultSet<unsigned long>::operator=(const D
 
 template bool DefaultSet<unsigned long>::Contains(const unsigned long *);
 
-// FUNCTION: 0x00A5E9F0 WStringMap<EclipsePrivate::CategoryData *>::Find
-template WStringMap<EclipsePrivate::CategoryData *>::FindResult WStringMap<EclipsePrivate::CategoryData *>::Find(
-    const ECBase::ECString &);
-
-// FUNCTION: 0x00A5FEE0 WStringMap<int>::Insert
-template bool WStringMap<int>::Insert(const ECBase::ECString &, const int &);
-
 // The engine's global string maps of pointer and 4-byte values (Resource::s_processors, InputMapper::s_keyCodesByName,
 // AnimBase::s_treesByName, AnimTbi::s_cache, g_audioCategoryTable): the exe folds their constructors into
 // 0x005B8710 and their destructors into one body per value size.

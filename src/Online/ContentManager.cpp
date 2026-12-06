@@ -372,6 +372,14 @@ bool GUI::GUIContentManager::OpenRedeemCodePage()
     return true;
 }
 
+// FUNCTION: 0x004A9730 SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+
+// FUNCTION: 0x004A9770 SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
+
+// FUNCTION: 0x004A97D0 SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Set
+
+// FUNCTION: 0x004A97F0 SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetNumber
+
 // FUNCTION: 0x004A98A0
 template <>
 inline __declspec(noinline) bool SmartData::operator==
@@ -783,12 +791,38 @@ void ContentManager::RemoveDownloadingContent(void *contentId)
     MarkProgressDirty();
 }
 
+// FUNCTION: 0x004AB810 SmartData::Attribute<ECBase::ECDynArray<int>,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
+
 // From src/Data/0x004AB890_SmartData_IAttribute_AddMember.cpp
 // FUNCTION: 0x004AB890
 void SmartData::IAttribute::AddMember(unsigned int key, void *value)
 {
     this->NotifyObservers();
 }
+
+// FUNCTION: 0x004AB8A0 SmartData::Attribute<ECBase::ECDynArray<PRCInstalledContent*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
+
+// FUNCTION: 0x004AB9A0 SmartData::Attribute<ECBase::ECDynArray<PRCInstalledContent*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
+
+// FUNCTION: 0x004AB9C0 SmartData::Attribute<ECBase::ECDynArray<PRCInstalledContent*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
+
+// FUNCTION: 0x004ABA30 SmartData::Attribute<ECBase::ECDynArray<PRCDownloadingContent*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
+
+// FUNCTION: 0x004ABB30 SmartData::Attribute<ECBase::ECDynArray<PRCDownloadingContent*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
+
+// FUNCTION: 0x004ABB50 SmartData::Attribute<ECBase::ECDynArray<PRCDownloadingContent*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
+
+// FUNCTION: 0x004ABBC0 SmartData::Attribute<ECBase::ECDynArray<PRCOffer*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
+
+// FUNCTION: 0x004ABCC0 SmartData::Attribute<ECBase::ECDynArray<PRCOffer*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
+
+// FUNCTION: 0x004ABCE0 SmartData::Attribute<ECBase::ECDynArray<PRCOffer*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
+
+// FUNCTION: 0x004ABDE0 SmartData::Attribute<ECBase::ECDynArray<ECBase::ECString>,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
+
+// FUNCTION: 0x004ABFB0 ECBase::ECDynArray<ECBase::ECString>::operator==
+
+// FUNCTION: 0x004ABFD0 ECBase::ECDynArray<ECBase::ECString>::operator!=
 
 // FUNCTION: 0x004AC0A0
 PRCInstalledContent::~PRCInstalledContent()
@@ -800,6 +834,8 @@ PRCInstalledContent::~PRCInstalledContent()
 PRCOffer::~PRCOffer()
 {
 }
+
+// FUNCTION: 0x004AC490 ECBase::ECDynArray<ECBase::ECString>::operator=
 
 // From src/Online/0x004AC4F0_ContentManager_ClearDirtyFlags.cpp
 // FUNCTION: 0x004AC4F0
@@ -832,6 +868,22 @@ void ContentManager::ClearDirtyFlags()
     }
     field_0x88.NotifyObservers();
 }
+
+// FUNCTION: 0x004AC6B0 SmartData::Attribute<ECBase::ECDynArray<int>,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+
+// FUNCTION: 0x004AC730 SmartData::Attribute<ECBase::ECDynArray<ECBase::ECString>,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+
+// FUNCTION: 0x004AC7B0 SmartData::Attribute<ECBase::ECDynArray<ECBase::ECString>,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Set
+
+// FUNCTION: 0x004AC7F0 ECBase::ECDynArray<?*>::DeleteAll
+
+// FUNCTION: 0x004AC900 SmartData::Attribute<ECBase::ECDynArray<PRCInstalledContent*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+
+// FUNCTION: 0x004AC980 SmartData::Attribute<ECBase::ECDynArray<PRCDownloadingContent*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+
+// FUNCTION: 0x004ACA00 SmartData::Attribute<ECBase::ECDynArray<int>,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Set
+
+// FUNCTION: 0x004ACA40 SmartData::Attribute<ECBase::ECDynArray<PRCOffer*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
 // FUNCTION: 0x004ACB90
 PRCInstalledContent::PRCInstalledContent(AddInRecord &record)
@@ -1069,6 +1121,14 @@ void ContentManager::RegisterClass()
         SmartObject::RegisterClass();
     }
 }
+
+// FUNCTION: 0x004AF570 SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+
+// FUNCTION: 0x004AF5A0 SmartData::Attribute<ECBase::ECDynArray<PRCInstalledContent*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+
+// FUNCTION: 0x004AF620 SmartData::Attribute<ECBase::ECDynArray<PRCDownloadingContent*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+
+// FUNCTION: 0x004AF6A0 SmartData::Attribute<ECBase::ECDynArray<PRCOffer*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
 // From
 // src/Online/0x004AF720_ContentManager_ContentManager_constContentManager.cpp
@@ -1432,6 +1492,10 @@ void ContentManager::AddDownloadingContentForSelectedOffer()
     AddDownloadingContentForOffer(*offerId);
 }
 
+// FUNCTION: 0x004B0F00 SmartData::Attribute<ECBase::ECDynArray<int>,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetFromText
+
+// FUNCTION: 0x004B0F80 SmartData::Attribute<ECBase::ECDynArray<ECBase::ECString>,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetFromText
+
 // From src/Online/0x004B1010_ContentManager_Clone.cpp
 // FUNCTION: 0x004B1010
 SmartData::SmartObject *ContentManager::Clone()
@@ -1584,6 +1648,10 @@ extern __declspec(selectany) void(__cdecl *const g_emit_FormatUIntToWString)(uns
                                                                              ECBase::ECString *) = &FormatUIntToWString;
 
 void EmitFreeFunctionAttrGetTexts(void *p);
+
+// FUNCTION: 0x004B1B80 SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetFromText
+
+// FUNCTION: 0x004B1BC0 SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetTextInto
 
 // FUNCTION: 0x004B1C80
 ECBase::ECString OnlineFeatures::GetSku()

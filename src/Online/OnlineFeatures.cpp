@@ -1512,6 +1512,12 @@ inline __declspec(noinline) void Gff4::Block::WriteUint32(unsigned int offset, c
     *(unsigned int *)((unsigned char *)this->data + offset) = *value;
 }
 
+// FUNCTION: 0x00474F50 std::vector<Online::DatedRecord>::size
+
+// FUNCTION: 0x00474F80 ECBase::ECDynArray<Achievement>::GetCount
+
+// FUNCTION: 0x00474FB0 ECBase::ECDynArray<AddInRecord>::GetCount
+
 // From src/Messaging/0x00475040_ReConnectMessage_Create.cpp
 // FUNCTION: 0x00475040
 void *__cdecl ReConnectMessage::Create()
@@ -2239,8 +2245,16 @@ void OnlineFeatures::SetCurrentAccountName(const ECBase::ECString &name)
     }
 }
 
+// FUNCTION: 0x00478190 SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+
+// FUNCTION: 0x004781D0 SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
+
+// FUNCTION: 0x00478230 SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetNumber
+
 // FUNCTION: 0x00478240 ECBase::ECDynArray<OnlineFeatures::Achievement>::At
 template void *ECBase::ECDynArray<OnlineFeatures::Achievement>::At(unsigned int n);
+
+// FUNCTION: 0x004782A0 ECBase::ECDynArray<?>::At
 
 // From src/Resources/BlockRef.cpp
 // FUNCTION: 0x004782F0
@@ -2662,6 +2676,10 @@ bool __fastcall OpenWebPage(OnlineFeatures *, ECBase::ECString url)
     }
     return false;
 }
+
+// FUNCTION: 0x00479910 ECBase::ECDynArray<OnlineRec24>::GetCount
+
+// FUNCTION: 0x00479930 ECBase::ECDynArray<AddInItem>::GetCount
 
 // From src/Resources/0x00479960_Gff4_BlockRef_GetStringById.cpp
 // FUNCTION: 0x00479960
@@ -4832,6 +4850,8 @@ bool OnlineFeatures::LoadProfile()
     return false;
 }
 
+// FUNCTION: 0x00482290 ECBase::ECDynArray<OnlineRec24>::RemoveAt
+
 // FUNCTION: 0x004824E0 std::vector<OnlineRec84>::_Buy
 template bool std::vector<OnlineRec84>::_Buy(unsigned int);
 
@@ -4894,6 +4914,8 @@ ECFileAccess::ImageTextInfo::~ImageTextInfo()
 // FUNCTION: 0x00484C80 stdext::_Hash<stdext::_Hmap_traits<ECBase::ECString,ECBase::ECString,ECBase::ECHashParams<ECBase::ECString>,std::allocator<std::pair<ECBase::ECString const ,ECBase::ECString> >,0> >::_Hash
 template __declspec(noinline) NameValueHash::_Hash(const Online::StringMap::key_compare &,
                                                    const Online::StringMap::allocator_type &);
+
+// FUNCTION: 0x00485450 ECBase::ECDynArray<OnlineRec24>::Clear
 
 // FUNCTION: 0x00485690 ECBase::ECDynArray<OnlineRec84>::ECDynArray
 template <> inline __declspec(noinline) ECBase::ECDynArray<OnlineRec84>::ECDynArray(unsigned int count)
@@ -6000,6 +6022,8 @@ Online::NameValueMap::NameValueMap(ECBase::ECString name) : ECHashMap(WithDefaul
 {
 }
 
+// FUNCTION: 0x00489290 MessageFactoryRegistry::RegisterText<ReConnectMessage>
+
 // FUNCTION: 0x004893B0
 void __cdecl ParseBoolFromWString(void *text, bool *out)
 {
@@ -6115,6 +6139,10 @@ MessageFactoryRegistry *MessageFactoryRegistry::Get()
     static MessageFactoryRegistry s_instance;
     return &s_instance;
 }
+
+// FUNCTION: 0x00489C40 SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetFromText
+
+// FUNCTION: 0x00489C80 SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetTextInto
 
 // FUNCTION: 0x00489CB0
 template <>
@@ -6937,6 +6965,10 @@ Messages::ClassInfo *OnlineFeatures::GetClassInfo()
 {
     return StaticClassInfo();
 }
+
+// FUNCTION: 0x0048D160 SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+
+// FUNCTION: 0x0048D190 SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
 // FUNCTION: 0x0048D4B0
 __declspec(noinline) void OnlineFeatures::RegisterClass()

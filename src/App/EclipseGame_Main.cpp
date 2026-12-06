@@ -407,6 +407,7 @@ extern CClientOptions *g_ClientOptions;
 extern const float g_cameraFarClipDistance;
 
 #include "SmartData/Attribute.h"
+#include "SmartData/MapMemberIteratorImpl.h"
 
 unsigned int __cdecl Crc32Wide(const void *data, int length);
 
@@ -1018,12 +1019,32 @@ bool EclipseGame::InitializeOnlineFeatures()
     return GetOnlineFeatures()->Initialize(const_cast<char *>(OnlineFeatures::GetLocaleLanguageCode()));
 }
 
+// FUNCTION: 0x00403260 SmartData::Attribute<ECBase::ECHashMap<unsigned int,SmartData::IAttribute*,ECBase::ECHashParams<unsigned int>>,SmartData::NamedMemberLookup>::GetText
+
+// FUNCTION: 0x00403280 SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+
+// FUNCTION: 0x00403310 SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
+
+// FUNCTION: 0x00403380 SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Set
+
+// FUNCTION: 0x004033C0 SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetFromText
+
+// FUNCTION: 0x00403460 SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetTextInto
+
+// FUNCTION: 0x00403480 SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetText
+
 // From src/Data/0x00403500_SmartData_IAttribute_GetMemberName.cpp
 // FUNCTION: 0x00403500
 void *SmartData::IAttribute::GetMemberName(unsigned int key)
 {
     return &g_emptyString;
 }
+
+// FUNCTION: 0x00403510 SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+
+// FUNCTION: 0x004039F0 SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
+
+// FUNCTION: 0x00403A50 SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetNumber
 
 // FUNCTION: 0x00403DD0
 wchar_t ECBase::ECString::GetAt(unsigned index) const
@@ -1433,6 +1454,29 @@ void EclipseGame::ProcessCommandIni()
     }
 }
 
+// FUNCTION: 0x00406000 SmartData::Attribute<ECBase::ECHashMap<unsigned int,SmartData::IAttribute *,ECBase::ECHashParams<unsigned int> >,SmartData::NamedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SmartData[::IAttribute]::GetMemberId
+
+// The directory listing's cursor step (FindLanguageEntry 0x00409EA0 below).
+// FUNCTION: 0x00406030
+template <>
+inline __declspec(noinline) ECFileAccess::DirectoryEntry *ECBase::ECList<ECFileAccess::DirectoryEntry>::GetNext(
+    Cursor *cursor)
+{
+    if (cursor->second)
+    {
+        ++cursor->first;
+        if (cursor->first == end())
+        {
+            cursor->second = false;
+        }
+        else
+        {
+            return &*cursor->first;
+        }
+    }
+    return &defaultValue;
+}
+
 // FUNCTION: 0x004063B0
 bool EclipseGame::CreateGUISystem()
 {
@@ -1450,6 +1494,11 @@ bool EclipseGame::CreateGUISystem()
     GUI::NullGUISystem *n = new GUI::NullGUISystem();
     return g_clientExoApp->SetGUISystem(n);
 }
+
+// The table's member iterator (CreateMemberIterator 0x00407290 below constructs it).
+// FUNCTION: 0x004067F0 SmartData::MapMemberIteratorImpl<ECBase::ECHashMap<unsigned int,SmartData::IAttribute*,ECBase::ECHashParams<unsigned int>>>::MoveNext
+// FUNCTION: 0x00406800 SmartData::MapMemberIteratorImpl<ECBase::ECHashMap<unsigned int,SmartData::IAttribute*,ECBase::ECHashParams<unsigned int>>>::GetKey
+// FUNCTION: 0x00406840 SmartData::MapMemberIteratorImpl<ECBase::ECHashMap<unsigned int,SmartData::IAttribute*,ECBase::ECHashParams<unsigned int>>>::GetValue
 
 // FUNCTION: 0x004068C0
 void EclipseGame::DestroyScene(Graphics::ISceneInstance *scene)
@@ -1509,6 +1558,69 @@ bool EclipseGame::ShutdownInput()
     return 1;
 }
 
+// FUNCTION: 0x00407230 SmartData::Attribute<ECBase::ECHashMap<unsigned int,SmartData::IAttribute *,ECBase::ECHashParams<unsigned int> >,SmartData::NamedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SmartData[::IAttribute]::HasMember
+
+// FUNCTION: 0x00407290
+void *SmartData::Attribute<
+    ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int> >,
+    SmartData::NamedMemberLookup>::CreateMemberIterator()
+{
+    typedef ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashParams<unsigned int> > Map;
+    typedef MapMemberIteratorImpl<Map> Iter;
+    Iter *it = (Iter *)::operator new(0x14);
+    if (it != 0)
+    {
+        it->MapMemberIteratorImpl<Map>::MapMemberIteratorImpl();
+        _ReadWriteBarrier();
+        it->map = (Map *)((char *)this + 0xc);
+        it->it.owner = 0;
+        it->it.node = 0;
+        it->valid = false;
+        _ReadWriteBarrier();
+        char *m = *(char *volatile *)&it->map;
+        if (*(int *)(m + 0xc) == 0)
+        {
+            it->valid = false;
+            return it;
+        }
+        MapMemberNode *first = **(MapMemberNode ***)(m + 8);
+        it->it.owner = (MapMemberTable *)(m + 4);
+        it->it.node = first;
+        it->valid = true;
+        return it;
+    }
+    return 0;
+}
+
+// FUNCTION: 0x004072F0
+template <>
+void *__cdecl SmartData::NamedMemberLookup<
+    ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int> > >::
+    FindMember(ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int> > *members,
+               unsigned int id)
+{
+    if (members->size() != 0 && members->find(id) != members->end())
+    {
+        return *members->Find(id);
+    }
+    return &g_nullAttribute;
+}
+
+// FUNCTION: 0x00407350
+template <>
+void *SmartData::NamedMemberLookup<
+    ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int> > >::
+    GetMemberName(
+        ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int> > *members,
+        unsigned int id)
+{
+    if (s_memberNames.size() != 0 && s_memberNames.find(id) != s_memberNames.end())
+    {
+        return s_memberNames.Find(id);
+    }
+    return &g_emptyString;
+}
+
 // From src/App/0x00407E00_EclipseGame_Destroy.cpp
 // FUNCTION: 0x00407E00
 void __cdecl EclipseGame::Destroy(void)
@@ -1558,6 +1670,24 @@ void EclipseGame::ProcessCommandLine(ECBase::ECString *commandLine, bool applyDi
     } while (p != 0xffffffff && p != end);
 }
 
+// FUNCTION: 0x00408240
+void *SmartData::Attribute<
+    ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int> >,
+    SmartData::NamedMemberLookup>::FindMember(unsigned int id)
+{
+    return NamedMemberLookup<ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashParams<unsigned int> > >::
+        FindMember(GetValueAddress(), id);
+}
+
+// FUNCTION: 0x00408260
+void *SmartData::Attribute<
+    ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int> >,
+    SmartData::NamedMemberLookup>::GetMemberName(unsigned int key)
+{
+    return NamedMemberLookup<ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashParams<unsigned int> > >::
+        GetMemberName(GetValueAddress(), key);
+}
+
 // FUNCTION: 0x00409EA0
 bool __stdcall ECFileAccess::FindLanguageEntry(const ECBase::ECString *path, void *unused, ECBase::ECString *wanted,
                                                ECBase::ECDynArray<ECBase::ECString> *fallbacks, ECBase::ECString *out)
@@ -1600,6 +1730,9 @@ bool __stdcall ECFileAccess::FindLanguageEntry(const ECBase::ECString *path, voi
     *out = g_emptyString;
     return false;
 }
+
+// The table's copy routine, out of line under the _Hash copy constructor (SetFromText 0x00413590 below).
+// FUNCTION: 0x0040ABF0 stdext::_Hash<stdext::_Hmap_traits<unsigned int,SmartData::IAttribute*>>::_Copy
 
 // FUNCTION: 0x0040AE60
 Graphics::ISceneInstance *EclipseGame::CreateScene(bool createGuiScene, bool arg2)
@@ -2298,6 +2431,18 @@ quit:
     return false;
 }
 
+// The member table's insert: its one caller is AddMember 0x00413370 below.
+// FUNCTION: 0x00413100 ECBase::ECHashMap<unsigned int,SmartData::IAttribute*,ECBase::ECHashParams<unsigned int>>::Insert
+template <class K, class V, class P> void __cdecl ECBase::ECHashMap<K, V, P>::Insert(K key, V value)
+{
+    if (!this->empty())
+    {
+        if (this->find(key) != this->end())
+            return;
+    }
+    this->insert(std::pair<K, V>(key, value));
+}
+
 // String::TextToInt, String::IntToText and Attribute<int>'s text sit in this object after
 // EclipseGame::Update (the wstringstream members they call, 0x00405E10..0x00412D80, are
 // emitted with this object's code). GetText's register allocation needs IntToText's body
@@ -2343,6 +2488,43 @@ int Eclipse::UpdateTask::Execute(float step)
     return result;
 }
 
+// The member table attribute's out-of-line members and Attribute<int>'s text, in the order the exe has them at the end
+// of this object (the vftables of NullGUISystem 0x00ADDF3C and Attribute<int> 0x00ADE4D0 are emitted here).
+// FUNCTION: 0x00413370
+void SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int> >,
+                          SmartData::NamedMemberLookup>::AddMember(unsigned int key, void *member)
+{
+    GetValueAddress()->Insert(key, static_cast<IAttribute *>(member));
+    NotifyObservers();
+}
+
+// FUNCTION: 0x004133A0
+void SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int> >,
+                          SmartData::NamedMemberLookup>::SetMemberName(void *name, unsigned int key)
+{
+    unsigned int k = key;
+    static_cast<HashMapUIntToString &>(NamedMemberLookup::s_memberNames)
+        .TryInsert(&k, *static_cast<ECBase::ECString *>(name));
+}
+
+// FUNCTION: 0x004133C0
+template <>
+inline __declspec(noinline) void SmartData::Attribute<int, SmartData::NoMemberLookup>::SetFromText(void *text)
+{
+    int value = Get();
+    String::TextToInt(*static_cast<const ECBase::ECString *>(text), &value);
+    Set(value);
+}
+
+// FUNCTION: 0x00413400
+template <>
+inline __declspec(noinline) void *SmartData::Attribute<int, SmartData::NoMemberLookup>::GetTextInto(void *out)
+{
+    int value = Get();
+    String::IntToText(&value, (ECBase::ECString *)out);
+    return out;
+}
+
 // FUNCTION: 0x00413430
 template <> ECBase::ECString SmartData::Attribute<int, SmartData::NoMemberLookup>::GetText()
 {
@@ -2350,6 +2532,49 @@ template <> ECBase::ECString SmartData::Attribute<int, SmartData::NoMemberLookup
     int value = Get();
     String::IntToText(&value, &text);
     return text;
+}
+
+// FUNCTION: 0x004134C0
+void SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int> >,
+                          SmartData::NamedMemberLookup>::
+    MembersFromString(void *, ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashParams<unsigned int> > *out)
+{
+    ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashParams<unsigned int> > members;
+    // Copy the table contents and preserve the destination map's defaults.
+    out->Base::operator=(members);
+}
+
+// FUNCTION: 0x00413550
+void *SmartData::Attribute<
+    ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int> >,
+    SmartData::NamedMemberLookup>::Set(void *input)
+{
+    const ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashParams<unsigned int> > &members =
+        *static_cast<const ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashParams<unsigned int> > *>(input);
+    if (value != members)
+    {
+        value.Base::operator=(members);
+        this->TailCallNotifyObservers(this);
+    }
+    return this;
+}
+
+// FUNCTION: 0x00413590
+void SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int> >,
+                          SmartData::NamedMemberLookup>::SetFromText(void *text)
+{
+    ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashParams<unsigned int> > members(*GetValueAddress());
+    MembersFromString(text, &members);
+    Set(&members);
+}
+
+// FUNCTION: 0x00413630
+void SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int> >,
+                          SmartData::NamedMemberLookup>::RemoveMember(unsigned int key)
+{
+    unsigned int memberId = key;
+    GetValueAddress()->erase(memberId);
+    NotifyObservers();
 }
 
 // FUNCTION: 0x00ACE0E0 `dynamic initializer for 'EclipseGame::s_infinity''

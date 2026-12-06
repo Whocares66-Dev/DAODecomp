@@ -81,14 +81,8 @@ inline __declspec(noinline) short SmartData::Attribute<short, SmartData::NoMembe
     return this->value;
 }
 
-// FUNCTION: 0x005B74E0 ECBase::ECDynArray<int >::At
-template void *ECBase::ECDynArray<int>::At(unsigned int);
-
 // FUNCTION: 0x005B81E0 ECBase::ECDynArray<std::pair<ECBase::ECString,ECBase::ECString> >::RemoveAt
 template void ECBase::ECDynArray<StringPair>::RemoveAt(unsigned int);
-
-// FUNCTION: 0x005C1770 ECBase::ECDynArray<unsigned int >::At
-template void *ECBase::ECDynArray<unsigned int>::At(unsigned int);
 
 // FUNCTION: 0x005C8CB0 ECBase::ECDynArray<EC::ChunkViewer* >::At
 template void *ECBase::ECDynArray<EC::ChunkViewer *>::At(unsigned int);
@@ -102,18 +96,6 @@ template void *ECBase::ECDynArray<SaveGame::AddInNames>::At(unsigned int);
 // FUNCTION: 0x005DD830 ECBase::ECDynArray<Attribute<int> >::GetAt
 template void *ECBase::ECDynArray<Attribute<int> >::GetAt(unsigned int);
 
-// FUNCTION: 0x005DD870 ECBase::ECDynArray<Attribute<ECString> >::GetAt
-template void *ECBase::ECDynArray<Attribute<ECString> >::GetAt(unsigned int);
-
-// FUNCTION: 0x005DDB60 ECBase::ECDynArray<SmartData::SmartObject* >::At
-template void *ECBase::ECDynArray<SmartData::SmartObject *>::At(unsigned int);
-
-// FUNCTION: 0x005E01B0 ECBase::ECDynArray<Attribute<ECString> >::operator==
-template bool ECBase::ECDynArray<Attribute<ECString> >::operator==(const ECBase::ECDynArray<Attribute<ECString> > &);
-
-// FUNCTION: 0x005E0230 ECBase::ECDynArray<Attribute<ECString> >::operator!=
-template bool ECBase::ECDynArray<Attribute<ECString> >::operator!=(const ECBase::ECDynArray<Attribute<ECString> > &);
-
 // FUNCTION: 0x005E06A0
 template <> inline __declspec(noinline) void *ECBase::ECDynArray<Attribute<int> >::At(unsigned int index)
 {
@@ -121,14 +103,6 @@ template <> inline __declspec(noinline) void *ECBase::ECDynArray<Attribute<int> 
 }
 extern __declspec(selectany) void *(ECBase::ECDynArray<Attribute<int> >::*const g_emit_AttrInt_At)(unsigned int) =
     &ECBase::ECDynArray<Attribute<int> >::At;
-
-// FUNCTION: 0x005E0800 std::operator==<SmartData::Attribute<int>>
-// FUNCTION: 0x005E0890 ECBase::ECDynArray<Attribute<int> >::operator==
-template bool ECBase::ECDynArray<Attribute<int> >::operator==(const ECBase::ECDynArray<Attribute<int> > &);
-
-// FUNCTION: 0x005E0F00 ECBase::ECDynArray<Attribute<ECString> >::operator=
-template ECBase::ECDynArray<Attribute<ECString> > &ECBase::ECDynArray<Attribute<ECString> >::operator=(
-    const ECBase::ECDynArray<Attribute<ECString> > &);
 
 // FUNCTION: 0x005E1070 std::vector<Attribute<ECString> >::resize
 template __declspec(noinline) void std::vector<Attribute<ECString> >::resize(size_type);
@@ -138,10 +112,6 @@ template ECBase::ECDynArray<Attribute<ECString> >::ECDynArray(const ECBase::ECDy
 
 // FUNCTION: 0x005E34E0 ECBase::ECDynArray<Attribute<int> >::ECDynArray
 template ECBase::ECDynArray<Attribute<int> >::ECDynArray(const ECBase::ECDynArray<Attribute<int> > &);
-
-// FUNCTION: 0x005E3540 ECBase::ECDynArray<Attribute<int> >::operator=
-template ECBase::ECDynArray<Attribute<int> > &ECBase::ECDynArray<Attribute<int> >::operator=(
-    const ECBase::ECDynArray<Attribute<int> > &);
 
 namespace ECBase
 {
@@ -174,9 +144,6 @@ template ECBase::ECDynArray<Resolution>::ECDynArray(unsigned int);
 
 // FUNCTION: 0x005E3D00 ECBase::ECDynArray<Attribute<int> >::ECDynArray
 template ECBase::ECDynArray<Attribute<int> >::ECDynArray(unsigned int);
-
-// FUNCTION: 0x005E3D80 ECBase::ECDynArray<Attribute<int> >::Clear
-template void ECBase::ECDynArray<Attribute<int> >::Clear(bool);
 
 // FUNCTION: 0x005FE590 ECBase::ECDynArray<CSAreaList::Entry>::At
 template void *ECBase::ECDynArray<CSAreaList::Entry>::At(unsigned int);
@@ -313,9 +280,6 @@ template int ECBase::ECDynArray<unsigned int>::IndexOf(const unsigned int &);
 // FUNCTION: 0x00640330 ECBase::ECDynArray<GameModeRequest>::IsEmpty
 template bool ECBase::ECDynArray<GameModeRequest>::IsEmpty();
 
-// FUNCTION: 0x00641220 ECBase::ECDynArray<GameModeRequest >::InsertAt
-template void ECBase::ECDynArray<GameModeRequest>::InsertAt(GameModeRequest const &, unsigned int);
-
 // FUNCTION: 0x00648F90 ECBase::ECDynArray<Math::CollisionOutputParameter>::Reserve
 template void ECBase::ECDynArray<Math::CollisionOutputParameter>::Reserve(unsigned int);
 
@@ -379,9 +343,6 @@ template ECBase::ECDynArray<Attribute<short> >::ECDynArray(unsigned int);
 // FUNCTION: 0x006B3F00 ECBase::ECDynArray<TintBlock>::ECDynArray
 template ECBase::ECDynArray<TintBlock>::ECDynArray(unsigned int);
 
-// FUNCTION: 0x006CB950 ECBase::ECDynArray<SaveFileInfo* >::At
-template void *ECBase::ECDynArray<SaveFileInfo *>::At(unsigned int);
-
 // FUNCTION: 0x006CE860
 template <>
 inline __declspec(noinline) void ECBase::ECDynArray<void *>::InsertAt(void *const &value, unsigned int index)
@@ -442,9 +403,6 @@ extern __declspec(selectany) void (ECBase::ECDynArray<Attribute<TlkString> >::*c
 // FUNCTION: 0x006FC420 ECBase::ECDynArray<ArmyInfo* >::operator[]
 template __declspec(noinline) ArmyInfo *&ECBase::ECDynArray<ArmyInfo *>::operator[](unsigned int);
 
-// FUNCTION: 0x00703410 ECBase::ECDynArray<ScriptVariable >::Back
-template ScriptVariable &ECBase::ECDynArray<ScriptVariable>::Back();
-
 // FUNCTION: 0x0071D580
 template <> inline __declspec(noinline) void ECBase::ECDynArray<void *>::SwapRemoveAt(unsigned int index)
 {
@@ -463,11 +421,6 @@ template void ECBase::ECDynArray<Attribute<bool> >::Clear(bool);
 
 // The assignment at 0x0072BB00 copies four-byte object IDs.
 typedef std::vector<unsigned int> ObjectIdVector;
-// FUNCTION: 0x0072BB00 std::vector<unsigned int>::operator=
-template __declspec(noinline) ObjectIdVector &ObjectIdVector::operator=(const ObjectIdVector &);
-
-// FUNCTION: 0x0072BC30 ECBase::ECDynArray<void *>::operator=
-template ECBase::ECDynArray<void *> &ECBase::ECDynArray<void *>::operator=(const ECBase::ECDynArray<void *> &);
 
 // FUNCTION: 0x0073C620 ECBase::ECDynArray<SubAction* >::GetAt
 template void *ECBase::ECDynArray<SubAction *>::GetAt(unsigned int);
@@ -475,40 +428,14 @@ template void *ECBase::ECDynArray<SubAction *>::GetAt(unsigned int);
 // FUNCTION: 0x0075D700 ECBase::ECDynArray<Resources >::Clear
 template void ECBase::ECDynArray<Resources>::Clear(bool);
 
-// FUNCTION: 0x00765BF0 ECBase::ECDynArray<GameModePartyPicker::StageEntry >::operator[]
-template __declspec(noinline) GameModePartyPicker::StageEntry &ECBase::ECDynArray<
-    GameModePartyPicker::StageEntry>::operator[](unsigned int);
-
 // FUNCTION: 0x0076A2A0 ECBase::ECDynArray<Attribute<int> >::operator!=
 template bool ECBase::ECDynArray<Attribute<int> >::operator!=(const ECBase::ECDynArray<Attribute<int> > &);
 
-// FUNCTION: 0x0076A8D0 ECBase::ECDynArray<Attribute<unsigned int> >::operator=
-template ECBase::ECDynArray<Attribute<unsigned int> > &ECBase::ECDynArray<Attribute<unsigned int> >::operator=(
-    const ECBase::ECDynArray<Attribute<unsigned int> > &);
-
-// FUNCTION: 0x0076B450 ECBase::ECDynArray<GameModePartyPicker::StageEntry >::Clear
-template void ECBase::ECDynArray<GameModePartyPicker::StageEntry>::Clear(bool);
-
-// FUNCTION: 0x0076B540
-template <> inline __declspec(noinline) int ECBase::ECDynArray<unsigned int>::FindOrAppend(const unsigned int &value)
-{
-    int index = IndexOf(value);
-    if (index != -1)
-    {
-        return index;
-    }
-    int result = this->RawFirst() == 0 ? 0 : (int)(this->RawLast() - this->RawFirst());
-    this->push_back(value);
-    return result;
-}
 extern __declspec(selectany) int (ECBase::ECDynArray<unsigned int>::*const g_emit_UInt_FindOrAppend)(
     const unsigned int &) = &ECBase::ECDynArray<unsigned int>::FindOrAppend;
 
 // FUNCTION: 0x0076B590 ECBase::ECDynArray<Attribute<unsigned int> >::ECDynArray
 template ECBase::ECDynArray<Attribute<unsigned int> >::ECDynArray(unsigned int);
-
-// FUNCTION: 0x0076B610 ECBase::ECDynArray<Attribute<unsigned int> >::Clear
-template void ECBase::ECDynArray<Attribute<unsigned int> >::Clear(bool);
 
 // FUNCTION: 0x00795B40 ECBase::ECDynArray<unsigned short>::IsEmpty
 template bool ECBase::ECDynArray<unsigned short>::IsEmpty();
@@ -530,9 +457,6 @@ template void ECBase::ECDynArray<VisualEffectEntry>::Clear(bool);
 
 // FUNCTION: 0x007AC440 ECBase::ECDynArray<ECBase::ECDynArray<PartyTacticEntry*> >::At
 template void *ECBase::ECDynArray<ECBase::ECDynArray<PartyTacticEntry *> >::At(unsigned int);
-
-// FUNCTION: 0x007AF0A0 ECBase::ECDynArray<Attribute<int> >::Resize
-template void ECBase::ECDynArray<Attribute<int> >::Resize(unsigned int);
 
 // FUNCTION: 0x007B2780 ECBase::ECDynArray<GUI::HeadPreset::ModelWeight >::At
 template void *ECBase::ECDynArray<GUI::HeadPreset::ModelWeight>::At(unsigned int);
@@ -556,15 +480,6 @@ template ECBase::ECDynArray<Attribute<float> > &ECBase::ECDynArray<Attribute<flo
 
 // FUNCTION: 0x007B7440 ECBase::ECDynArray<Multithreading::Thread *>::DeleteAllVirtual
 template void ECDynArray<Multithreading::Thread *>::DeleteAllVirtual(unsigned char);
-
-// FUNCTION: 0x007CEE30 ECBase::ECDynArray<EC::Cutscene::Actor::Action* >::At
-template void *ECBase::ECDynArray<EC::Cutscene::Actor::Action *>::At(unsigned int);
-
-// FUNCTION: 0x007D55F0 ECBase::ECDynArray<EC::Cutscene::Actor::ClipRecord >::RemoveAt
-template void ECBase::ECDynArray<EC::Cutscene::Actor::ClipRecord>::RemoveAt(unsigned int);
-
-// FUNCTION: 0x007D7AC0 ECBase::ECDynArray<Resources>::SwapRemoveAt
-template void ECBase::ECDynArray<Resources>::SwapRemoveAt(unsigned int);
 
 // FUNCTION: 0x007F6950 ECBase::ECDynArray<MapLocationConnection >::operator[]
 template __declspec(noinline) MapLocationConnection &ECBase::ECDynArray<MapLocationConnection>::operator[](

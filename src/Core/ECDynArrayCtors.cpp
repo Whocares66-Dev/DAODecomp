@@ -70,9 +70,6 @@ template ECDynArray<EC::Cutscene::Actor::ClipRecord>::ECDynArray(unsigned int);
 // FUNCTION: 0x007D7940 ECBase::ECDynArray<EC::Cutscene::Actor::BlendGadRecord>::ECDynArray
 template ECDynArray<EC::Cutscene::Actor::BlendGadRecord>::ECDynArray(unsigned int);
 
-// FUNCTION: 0x007D79C0 ECBase::ECDynArray<EC::Cutscene::Actor::BlendGadRecord>::Clear
-template void ECDynArray<EC::Cutscene::Actor::BlendGadRecord>::Clear(bool);
-
 // FUNCTION: 0x00872870 ECBase::ECDynArray<D3DDriver::ShaderMember>::ECDynArray
 template __declspec(noinline) void std::vector<D3DDriver::ShaderMember>::resize(size_type);
 

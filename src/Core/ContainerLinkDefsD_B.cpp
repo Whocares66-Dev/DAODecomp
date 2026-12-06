@@ -89,10 +89,6 @@ inline __declspec(noinline) std::pair<std::multiset<GuiMovie *>::const_iterator,
 {
 }
 
-// FUNCTION: 0x008100C0 WStringMap<Multithreading::SynchSafePointer<Animation::AnimationTree> >::WStringMap
-template WStringMap<Multithreading::SynchSafePointer<Animation::AnimationTree> >::WStringMap(
-    Multithreading::SynchSafePointer<Animation::AnimationTree>);
-
 // FUNCTION: 0x00827A30 DefaultSet<GuiMovie *>::~DefaultSet
 template DefaultSet<GuiMovie *>::~DefaultSet();
 

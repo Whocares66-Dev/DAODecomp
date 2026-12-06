@@ -105,6 +105,8 @@ void *SmartData::TokenManager::FindRoot(unsigned int key)
     return static_cast<IAttribute &>(tokens).CallVirtualSlot0(key);
 }
 
+// FUNCTION: 0x005C5FA0 std::vector<SmartData::TokenPath>::size
+
 // From src/Data/0x005C6030_SmartData_TokenPath_operator.cpp
 // FUNCTION: 0x005C6030
 SmartData::TokenPath &SmartData::TokenPath::operator=(const TokenPath &other)
@@ -129,6 +131,10 @@ SmartData::SmartObject *SmartData::TokenManager::GetObject(unsigned int key)
 {
     return ((Attribute<SmartObject *, PointerMemberLookup> *)FindRoot(key))->Get();
 }
+
+// FUNCTION: 0x005C6250 SmartData::Attribute<SmartData::SmartObject*,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+
+// FUNCTION: 0x005C62A0 SmartData::Attribute<SmartData::SmartObject*,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 
 // From src/Data/0x005C63F0_SmartData_TokenPath_GetSegment.cpp
 // FUNCTION: 0x005C63F0
@@ -347,10 +353,8 @@ ECBase::ECString SmartData::TokenManager::ReplaceTokens(const ECBase::ECString &
     return s;
 }
 
-// From src/Data/0x005C7350_IntegerToECString.cpp
+// The attribute text helper, emitted with its user GetTextInto 0x005C7450 below.
 // FUNCTION: 0x005C7350 IntegerToECString
-extern
-    __declspec(selectany) void(__cdecl *const g_emit_IntegerToECString)(int, ECBase::ECString *) = &IntegerToECString;
 
 void EmitFreeFunctionAttrGetTexts(void *p);
 
@@ -359,6 +363,15 @@ void EmitFreeFunctionAttrGetTexts(void *p);
 const ECBase::ECString *SmartData::TokenManager::GetName()
 {
     return &s_name;
+}
+
+// FUNCTION: 0x005C7450
+template <>
+void *SmartData::Attribute<AbilityInstance *, SmartData::PointerMemberLookup, SmartData::InternalStorage,
+                           SmartData::ObserverNotification>::GetTextInto(void *out)
+{
+    IntegerToECString((int)Get(), (ECBase::ECString *)out);
+    return out;
 }
 
 // From src/Data/0x005C7470_SmartData_TokenManager_TokenManager.cpp

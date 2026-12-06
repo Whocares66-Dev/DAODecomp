@@ -33,21 +33,6 @@ inline __declspec(noinline) std::basic_string<wchar_t, std::char_traits<wchar_t>
 #include <set>
 #include "Math/Vector4f.h"
 
-namespace SmartData
-{
-class IAttribute;
-}
-
-template <class K, class V, class P> void __cdecl ECBase::ECHashMap<K, V, P>::Insert(K key, V value)
-{
-    if (!this->empty())
-    {
-        if (this->find(key) != this->end())
-            return;
-    }
-    this->insert(std::pair<K, V>(key, value));
-}
-
 // best attempt, score 4 (0 = match), GPT-6.1 Terra (Codex): Score 4; 0 bytes
 // differ across all 201 bytes, including the out-of-line block. NAME:
 // 0x005011F0 Map<unsigned
@@ -69,10 +54,6 @@ template void General::SafePointer<Renderer::ObjectNodeLightReference>::Reset();
 // From src/Core/0x0046A5E0_General_SafePointer_MakeWeak.cpp
 // FUNCTION: 0x0046A5E0 General::SafePointer<Renderer::ObjectNodeLightReference>::MakeWeak
 template void General::SafePointer<Renderer::ObjectNodeLightReference>::MakeWeak();
-
-// From src/Core/0x00485450_ECBase_ECDynArray_Clear.cpp
-// FUNCTION: 0x00485450 ECBase::ECDynArray<OnlineRec24>::Clear
-template void ECBase::ECDynArray<OnlineRec24>::Clear(bool);
 
 // From src/Core/0x004F71A0_Multithreading_SynchSafePointer_SynchSafePointer.cpp
 // FUNCTION: 0x004F71A0 Multithreading::SynchSafePointer<GraphicsStructures::Morph>::CopyFrom
@@ -122,12 +103,6 @@ template <> void Multithreading::SynchSafePointer<GraphicsStructures::Morph>::Re
 template ECBase::ECDynArray<unsigned int> &ECBase::ECDynArray<unsigned int>::operator=(
     const ECBase::ECDynArray<unsigned int> &);
 
-// From src/Core/0x00413100_ECBase_ECHashMap_Insert.cpp
-// FUNCTION: 0x00413100 ECBase::ECHashMap<unsigned int,SmartData::IAttribute*,ECBase::ECHashParams<unsigned int>>::Insert
-template void __cdecl ECBase::ECHashMap<unsigned int, SmartData::IAttribute *,
-                                        ECBase::ECHashParams<unsigned int> >::Insert(unsigned int,
-                                                                                     SmartData::IAttribute *);
-
 // From src/Core/0x004572A0_Core_VectorReserveIfLarger.cpp
 // FUNCTION: 0x004572A0 ECBase::ECDynArray<unsigned int>::ReserveIfAboveSize
 template void ECBase::ECDynArray<unsigned int>::ReserveIfAboveSize(unsigned int);
@@ -139,10 +114,6 @@ template void ECBase::ECDynArray<void *>::ReserveIfAboveSize(unsigned int);
 // FUNCTION: 0x00474F30 ECBase::ECDynArray<OnlineRec84>::GetCount
 template unsigned int ECBase::ECDynArray<OnlineRec84>::GetCount();
 
-// From src/Core/0x00482290_ECBase_ECDynArray_RemoveAt.cpp
-// FUNCTION: 0x00482290 ECBase::ECDynArray<OnlineRec24>::RemoveAt
-template void ECBase::ECDynArray<OnlineRec24>::RemoveAt(unsigned int);
-
 // From src/Core/0x00501610_Map_erase_first_last.cpp
 // FUNCTION: 0x00501610 std::_Tree<std::_Tmap_traits<unsigned int,ECBase::ECDynArray<Math::VectorUA4f>>>::erase
 template class std::map<unsigned int, ECBase::ECDynArray<Math::VectorUA4f> >;
@@ -153,8 +124,6 @@ template bool ECBase::ECList<CooldownEntry *>::Contains(void *);
 
 // From src/Core/0x005E3720_ECBase_ECDynArray_Clear.cpp
 // The display resolutions (CClientOptions::resolutions; BuildResolutionChoices 0x005E40F0 calls it).
-// FUNCTION: 0x005E3720 ECBase::ECDynArray<std::pair<int,int>>::Clear
-template void ECBase::ECDynArray<std::pair<int, int> >::Clear(bool release);
 
 // From src/Core/0x006AD480_DefaultSet_Begin.cpp
 // FUNCTION: 0x006AD480 DefaultSet::Begin

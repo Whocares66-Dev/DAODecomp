@@ -202,6 +202,8 @@ Multithreading::Task *Multithreading::ThreadManager::GetNextTask(unsigned int th
     return task;
 }
 
+// FUNCTION: 0x004BC4E0 ECBase::ECDynArray<?>::Back
+
 // FUNCTION: 0x004BC540
 Multithreading::Task *Multithreading::TaskPriorityMap::PopFront()
 {

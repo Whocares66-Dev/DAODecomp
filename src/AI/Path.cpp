@@ -69,6 +69,8 @@ void PathFollower::Reset()
 
 } // namespace Pathfinding
 
+// FUNCTION: 0x00A47520 ECBase::ECDynArray<?>::At
+
 // From src/AI/0x00A47620_Pathfinding_Path_GetWaypoint.cpp
 // FUNCTION: 0x00A47620
 
@@ -123,6 +125,8 @@ Pathfinding::PathFollower::~PathFollower()
 {
 }
 
+// FUNCTION: 0x00A479A0 ECBase::ECDynArray<?>::RemoveRange
+
 // From src/AI/0x00A47AC0_Pathfinding_Path_RemoveWaypoint.cpp
 // FUNCTION: 0x00A47AC0
 void Pathfinding::Path::RemoveWaypoint(int index)
@@ -143,6 +147,8 @@ Pathfinding::PathFollower::PathFollower()
     : currentNode(-1), targetNode(-1), moverRadius(0.0f), elapsedTime(0.0f), list14(0), list24(0)
 {
 }
+
+// FUNCTION: 0x00A480A0 ECBase::ECDynArray<?>::InsertAt
 
 // From src/AI/0x00A48220_Pathfinding_PathBase_PathBase.cpp
 // FUNCTION: 0x00A48220

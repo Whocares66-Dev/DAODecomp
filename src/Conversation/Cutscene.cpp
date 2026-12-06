@@ -2209,6 +2209,8 @@ void WStringArray::Resize(unsigned int count)
     }
 }
 
+// FUNCTION: 0x007CEE30 ECBase::ECDynArray<EC::Cutscene::Actor::Action*>::At
+
 // From src/Conversation/0x007CEE60_DoubleArray_Resize.cpp
 // FUNCTION: 0x007CEE60
 template <> void FixedArray<double>::Resize(unsigned int n)
@@ -4131,6 +4133,8 @@ void *EC::Cutscene::Actor::GetStagePlacePosition(void *out, void *placeTag)
 // FUNCTION: 0x007D3830 ECBase::ECDynArray<float>::VectorContains
 template bool ECBase::ECDynArray<float>::VectorContains(const float &);
 
+// FUNCTION: 0x007D38B0 ECBase::ECDynArray<float>::Back
+
 // From src/Conversation/0x007D3910_EC_Cutscene_VectorIndexOf.cpp
 // FUNCTION: 0x007D3910
 template <>
@@ -4553,6 +4557,8 @@ void EC::Cutscene::Actor::ActionFrameBufferEffect::Reset()
     addedToScreenList = 0;
 }
 
+// FUNCTION: 0x007D55F0 ECBase::ECDynArray<EC::Cutscene::Actor::ClipRecord>::RemoveAt
+
 // FUNCTION: 0x007D6080
 void EC::Cutscene::Actor::RemoveAnimationsNotCovering(volatile float time)
 {
@@ -4742,6 +4748,10 @@ static __forceinline void ScaleConversationTurn(float factor, const Math::Vector
     offset.y = factor * turn.y;
     offset.z = factor * turn.z;
 }
+
+// FUNCTION: 0x007D79C0 ECBase::ECDynArray<EC::Cutscene::Actor::BlendGadRecord>::Clear
+
+// FUNCTION: 0x007D7AC0 ECBase::ECDynArray<Resources>::SwapRemoveAt
 
 // From src/Core/0x007D7B80_Elem16_Elem16.cpp
 // FUNCTION: 0x007D7B80

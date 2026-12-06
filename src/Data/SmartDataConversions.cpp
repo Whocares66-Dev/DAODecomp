@@ -419,27 +419,8 @@ void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<ModuleInfo *> >::
     return &s_name;
 }
 
-// FUNCTION: 0x005DAE50 SmartData::ArrayFromText<ECBase::ECDynArray<ModuleInfo *>>
-template void SmartData::ArrayFromText<ECBase::ECDynArray<ModuleInfo *> >(void *text,
-                                                                          ECBase::ECDynArray<ModuleInfo *> *array);
-
-// From src/Data/0x005E3C10_SmartData_ArrayFromText.cpp
-// FUNCTION: 0x005E3C10 SmartData::ArrayFromText<ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString>>>
-template void SmartData::ArrayFromText<ECBase::ECDynArray<SmartData::Attribute<
-    ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> > >(
-    void *text,
-    ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                            SmartData::ObserverNotification> > *values);
-
 // From
 // src/Data/0x0060FCD0_SmartData_IndexedPointerMemberLookup_GetMemberName.cpp
-
-// From src/Data/0x005E4B20_SmartData_ArrayFromText.cpp
-// FUNCTION: 0x005E4B20 SmartData::ArrayFromText<ECBase::ECDynArray<SmartData::Attribute<int>>>
-template void SmartData::ArrayFromText<ECBase::ECDynArray<SmartData::Attribute<
-    int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> > >(
-    void *text, ECBase::ECDynArray<SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                                        SmartData::ObserverNotification> > *values);
 
 // FUNCTION: 0x0060FCD0
 template <>

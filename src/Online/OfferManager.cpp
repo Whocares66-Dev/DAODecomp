@@ -318,6 +318,14 @@ bool Offer::ParseDate(SYSTEMTIME *systemTime)
     return result;
 }
 
+// FUNCTION: 0x00498550 SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
+
+// FUNCTION: 0x004985C0 SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Set
+
+// FUNCTION: 0x004985F0 SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetNumber
+
+// FUNCTION: 0x00498680 SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+
 // FUNCTION: 0x00498830
 void Offer::MarkStaleIfOlderThanADay()
 {
@@ -846,6 +854,12 @@ void OfferManager::ClearContentLists()
 
 // FUNCTION: 0x0049B9F0 std::vector<OfferTag>::_Tidy
 
+// FUNCTION: 0x0049BC70 ECBase::ECDynArray<OfferTag>::RemoveAt
+
+// FUNCTION: 0x0049C7E0 ECBase::ECDynArray<PrereqItem>::operator=
+
+// FUNCTION: 0x0049C800 ECBase::ECDynArray<PRCItem>::operator=
+
 // FUNCTION: 0x0049CDA0
 AddInItem &AddInItem::operator=(const AddInItem &other)
 {
@@ -901,6 +915,8 @@ AddInItem::AddInItem(const AddInItem &other)
       v1c0(other.v1c0)
 {
 }
+
+// FUNCTION: 0x0049DA50 ECBase::ECDynArray<Offer>::Clear
 
 // FUNCTION: 0x0049DB50 ECBase::ECDynArray<OfferTag>::ECDynArray
 template ECBase::ECDynArray<OfferTag>::ECDynArray(unsigned int);
@@ -1591,6 +1607,10 @@ void OfferManager::HandlePurchaseResponse(ECBase::ECString *response)
     }
 }
 
+// FUNCTION: 0x004A1D20 SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetFromText
+
+// FUNCTION: 0x004A1D60 SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetTextInto
+
 // FUNCTION: 0x004A1EB0
 void OfferManager::ProcessResponses(ECBase::ECDynArray<OnlineRec24> *r)
 {
@@ -1619,6 +1639,8 @@ void OfferManager::ProcessResponses(ECBase::ECDynArray<OnlineRec24> *r)
     }
 }
 
+// FUNCTION: 0x004A25B0 ECBase::ECDynArray<AddInItem>::RemoveAt
+
 // From src/Online/0x004A2850_OfferManager_ClearAddInItems.cpp
 // FUNCTION: 0x004A2850
 void OfferManager::ClearAddInItems()
@@ -1639,6 +1661,8 @@ void OfferManager::ClearAddInItems()
 }
 
 // FUNCTION: 0x004A28B0 std::vector<AddInItem>::push_back
+
+// FUNCTION: 0x004A29E0 ECBase::ECDynArray<AddInItem>::Clear
 
 // FUNCTION: 0x004A2AE0
 OfferManager::~OfferManager()

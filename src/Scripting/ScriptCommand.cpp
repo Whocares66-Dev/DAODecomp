@@ -13050,6 +13050,8 @@ int ScriptCommand::SETWORLDMAPLOCATIONSTATUS(int argc, int argCount)
     return 0;
 }
 
+// FUNCTION: 0x0066DD20 ECBase::ECDynArray<CreatureTreeEntry>::DataOrNull
+
 // FUNCTION: 0x0066DD60
 bool CCCreatureStats::HasActiveModalAbility(unsigned int ability)
 {
@@ -13099,6 +13101,8 @@ template <> void ChunkPool<Command>::Release(Command **param_1)
     *records.GetOrDefault(usedCount) = *param_1;
     *param_1 = 0;
 }
+
+// FUNCTION: 0x0066DF50 ECBase::ECDynArray<CCItem*>::Back
 
 // From
 // src/Scripting/0x0066DFB0_CVirtualMachineCommands_DestroyGameDefinedStructure.cpp

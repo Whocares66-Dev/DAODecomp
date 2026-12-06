@@ -2056,6 +2056,8 @@ void EclipsePrivate::CMusicThemeContent_FMOD::GetDebugText(ECBase::ECString *out
     out->append(s);
 }
 
+// FUNCTION: 0x005C1770 ECBase::ECDynArray<unsigned int>::At
+
 // FUNCTION: 0x005C17A0
 bool EclipsePrivate::CContentRenderer_FMOD::GetReverbDebugText(void *out)
 {

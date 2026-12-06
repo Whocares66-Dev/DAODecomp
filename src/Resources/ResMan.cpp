@@ -320,6 +320,8 @@ void ECResMan::ResMan::LoadRimTextures()
     }
 }
 
+// FUNCTION: 0x004C5B30 ECBase::ECDynArray<ECBase::ECString>::Contains
+
 // From src/Resources/0x004C5BA0_ECResMan_ResMan_MakeSource.cpp
 // FUNCTION: 0x004C5BA0
 ECResMan::ResourceSource *ECResMan::ResMan::MakeSource(ECBase::ECString *path, unsigned int kind, int priority, int d,
