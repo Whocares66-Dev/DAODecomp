@@ -1,28 +1,158 @@
-// The original translation unit of the object 0x00525830..0x00525E30 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x00525170..0x00525E30 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
 #include "PCH/GUIPCH.h"
+#include "ECBase/ECString.h"
 #include "Messages/DataStream.h"
 #include "GUI/PrintToConsoleMessage.h"
-#include "ECBase/ECString.h"
 #include "GUI/PrintToLogMessage.h"
+#include "GUI/PrintToLogWindowMessage.h"
 #include "GUI/RunConsoleCommandMessage.h"
 #include "GUI/RunClientScriptMessage.h"
 #include "GUI/RunScriptMessage.h"
-
-Messages::ClassInfo GUI::PrintToConsoleMessage::s_classInfo = {-1, 0};
-
-unsigned int GUI::PrintToConsoleMessage::GetType::s_guard;
+#include "GUI/SetCursorMessage.h"
 
 extern ECBase::ECString g_emptyString;
 
+Messages::ClassInfo GUI::SetCursorMessage::s_classInfo = {-1, 0};
+Messages::ClassInfo GUI::PrintToConsoleMessage::s_classInfo = {-1, 0};
+Messages::ClassInfo GUI::RunConsoleCommandMessage::s_classInfo = {-1, 0};
 Messages::ClassInfo GUI::RunClientScriptMessage::s_classInfo = {-1, 0};
-
-unsigned int GUI::RunClientScriptMessage::GetType::s_guard;
-
 Messages::ClassInfo GUI::RunScriptMessage::s_classInfo = {-1, 0};
 
+unsigned int GUI::SetCursorMessage::GetType::s_guard;
+unsigned int GUI::PrintToConsoleMessage::GetType::s_guard;
+unsigned int GUI::RunConsoleCommandMessage::GetType::s_guard;
+unsigned int GUI::RunClientScriptMessage::GetType::s_guard;
 unsigned int GUI::RunScriptMessage::GetType::s_guard;
+
+// From
+// src/GUI/0x00525170_GUI_RunConsoleCommandMessage_RunConsoleCommandMessage.cpp
+// FUNCTION: 0x00525170
+GUI::RunConsoleCommandMessage::RunConsoleCommandMessage()
+{
+}
+
+// From
+// src/GUI/0x005251D0_GUI_RunConsoleCommandMessage_RunConsoleCommandMessage_constRunConsoleCommandMess.cpp
+// FUNCTION: 0x005251D0
+GUI::RunConsoleCommandMessage::RunConsoleCommandMessage(const RunConsoleCommandMessage &other)
+    : GUI::GUIMessage(other), text(other.text)
+{
+}
+
+// From
+// src/GUI/0x00525240_GUI_RunConsoleCommandMessage_RunConsoleCommandMessage.cpp
+// The original destructor omits the derived vftable store.
+namespace GUI
+{
+class __declspec(novtable) RunConsoleCommandMessage;
+}
+
+// FUNCTION: 0x00525240
+GUI::RunConsoleCommandMessage::~RunConsoleCommandMessage()
+{
+}
+
+// From src/GUI/0x005252A0_GUI_RunClientScriptMessage_RunClientScriptMessage.cpp
+// FUNCTION: 0x005252A0
+GUI::RunClientScriptMessage::RunClientScriptMessage()
+{
+}
+
+// From
+// src/GUI/0x00525300_GUI_RunClientScriptMessage_RunClientScriptMessage_constRunClientScriptMessage.cpp
+// FUNCTION: 0x00525300
+GUI::RunClientScriptMessage::RunClientScriptMessage(const RunClientScriptMessage &other)
+    : GUI::GUIMessage(other), name(other.name)
+{
+}
+
+// From src/GUI/0x00525370_GUI_RunScriptMessage_RunScriptMessage.cpp
+// FUNCTION: 0x00525370
+GUI::RunScriptMessage::RunScriptMessage()
+{
+}
+
+// From
+// src/GUI/0x005253D0_GUI_RunScriptMessage_RunScriptMessage_constRunScriptMessage.cpp
+// FUNCTION: 0x005253D0
+GUI::RunScriptMessage::RunScriptMessage(const RunScriptMessage &other) : GUIMessage(other), scriptText(other.scriptText)
+{
+}
+
+// From src/GUI/0x00525440_GUI_SetCursorMessage_SetCursorMessage.cpp
+// FUNCTION: 0x00525440
+GUI::SetCursorMessage::SetCursorMessage()
+{
+}
+
+// From
+// src/GUI/0x005254A0_GUI_SetCursorMessage_SetCursorMessage_constSetCursorMessage.cpp
+// FUNCTION: 0x005254A0
+GUI::SetCursorMessage::SetCursorMessage(const SetCursorMessage &other) : Messages::Message(other), text(other.text)
+{
+}
+
+// From src/GUI/0x00525510_GUI_PrintToConsoleMessage_Create.cpp
+// FUNCTION: 0x00525510
+void *GUI::PrintToConsoleMessage::Create()
+{
+    return new GUI::PrintToConsoleMessage(g_emptyString, 2, 5.0f);
+}
+
+// Read: the exe folds this body with GUI::GoToCodexMessage::Read (0x006092D0)
+void GUI::RunClientScriptMessage::Read(void *stream)
+{
+    static_cast<Messages::DataStream *>(stream)->ReadString(&name);
+}
+
+void GUI::RunScriptMessage::Read(void *stream)
+{
+    static_cast<Messages::DataStream *>(stream)->ReadString(&scriptText);
+}
+
+// From src/GUI/0x00525590_GUI_PrintToLogMessage_CreateDefault.cpp
+// FUNCTION: 0x00525590
+void *GUI::PrintToLogMessage::Create()
+{
+    return new PrintToLogMessage(g_emptyString, 13);
+}
+
+// From src/GUI/0x00525600_GUI_PrintToLogWindowMessage_CreateDefault.cpp
+// FUNCTION: 0x00525600
+void *GUI::PrintToLogWindowMessage::Create()
+{
+    return new PrintToLogWindowMessage(g_emptyString, g_emptyString, true);
+}
+
+// From src/GUI/0x00525670_GUI_RunConsoleCommandMessage_CreateDefault.cpp
+// FUNCTION: 0x00525670
+void *GUI::RunConsoleCommandMessage::Create()
+{
+    return new RunConsoleCommandMessage();
+}
+
+// From src/GUI/0x005256E0_GUI_RunClientScriptMessage_CreateDefault.cpp
+// FUNCTION: 0x005256E0
+void *GUI::RunClientScriptMessage::Create()
+{
+    return new RunClientScriptMessage();
+}
+
+// From src/GUI/0x00525750_GUI_RunScriptMessage_CreateDefault.cpp
+// FUNCTION: 0x00525750
+void *GUI::RunScriptMessage::Create()
+{
+    return new RunScriptMessage();
+}
+
+// From src/GUI/0x005257C0_GUI_SetCursorMessage_CreateDefault.cpp
+// FUNCTION: 0x005257C0
+void *GUI::SetCursorMessage::Create()
+{
+    return new SetCursorMessage();
+}
 
 // From src/GUI/0x00525830_GUI_PrintToConsoleMessage_GetType.cpp
 // FUNCTION: 0x00525830
@@ -129,16 +259,6 @@ void GUI::PrintToLogMessage::Read(void *ar)
 {
     ((Messages::DataStream *)ar)->ReadString(&this->PrintToLogMessage_data);
     ((Messages::DataStream *)ar)->ReadInt16(&this->level);
-}
-
-// From
-// src/GUI/0x00525240_GUI_RunConsoleCommandMessage_RunConsoleCommandMessage.cpp
-// The original destructor omits the derived vftable store.
-
-namespace GUI
-{
-class __declspec(novtable) RunConsoleCommandMessage;
-
 }
 
 // From src/GUI/0x00525AC0_GUI_RunConsoleCommandMessage_GetType.cpp

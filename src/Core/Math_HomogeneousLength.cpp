@@ -2,33 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "PCH/CorePCH.h"
-#include "Math/Vector3.h"
-#include "Math/Vector3f.h"
 #include <math.h>
-#include <ostream>
-#include "Math/Vector4f.h"
-#include "Math/VectorUA4f.h"
-#include <dao_x87.h>
-#include <xmmintrin.h>
-#include "Angle.h"
-#include "Quaternion.h"
-#include "Math/SineFade.h"
-#include "Math/Math.h"
-
-__forceinline void Multiply(volatile float &out, const volatile float &a, float b)
-{
-    out = a * b;
-}
-
-__forceinline void *operator new(unsigned int, Math::Vector4f *storage)
-{
-    return storage;
-}
-
-struct __declspec(align(16)) QuatCrossVec
-{
-    float x, y, z, w;
-};
 
 namespace Math
 {
@@ -44,6 +18,6 @@ float __cdecl HomogeneousLength(float *v)
     float y = t[1];
     float x = t[0];
     float s = (x * x + y * y) + t[2] * t[2];
-    return sqrtf(s);
+    return (float)sqrt((double)s);
 }
 } // namespace Math

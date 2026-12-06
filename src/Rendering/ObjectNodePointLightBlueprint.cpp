@@ -2,22 +2,11 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GraphicsPCH.h"
-#include "GraphicsStructures/ObjectNodePointLight.h"
-#include "Animation/RandomWaveController.h"
 #include <new>
+#include "GraphicsStructures/ObjectNodePointLight.h"
 #include "GraphicsStructures/ObjectNodeAmbientLight.h"
 #include "GraphicsStructures/ObjectNodeLightProbe.h"
-#include "Graphics/Texture.h"
-#include "Resources.h"
-#include "TexManager/TextureManager.h"
-#include "WideStringStream.h"
-#include <intrin.h>
 #include "GraphicsStructures/ZeroVector4.h"
-
-extern const unsigned int DAT_00AF046C;
-
-#include "ECBase/ECString.h"
-#include "Math/Vector4f.h"
 
 // FUNCTION: 0x0055F1E0
 void GraphicsStructures::ObjectNodePointLightBlueprint::GetMemoryFootprint(int *outBytes, int *outSecondBytes)

@@ -2,8 +2,6 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GraphicsPCH.h"
-#define FADE_MAX(x) ((x) > 0.0f ? (x) : 0.0f)
-#define FADE_MIN(x) ((x) < 1.0f ? (x) : 1.0f)
 #include "GraphicsStructures/ObjectNodeEmitterBlueprint.h"
 #include "GraphicsStructures/ObjectNodeEmitterSpriteLinked.h"
 #include "GraphicsStructures/ObjectNodeEmitterMesh.h"
@@ -498,12 +496,6 @@ GraphicsStructures::ObjectNodeEmitterBlueprint::ObjectNodeEmitterBlueprint()
     *(Math::Matrix4x4f *)bindMatrix = *(const Math::Matrix4x4f *)Math::Matrix4x4f::GetIdentity();
     *(Math::Matrix4x4f *)bindInverseMatrix = *(const Math::Matrix4x4f *)Math::Matrix4x4f::GetIdentity();
     memset(&flags130, 0, 3);
-}
-
-namespace GraphicsStructures
-{
-bool __stdcall ReadAgeMapElement(Gff4::StructReader *volatile reader, AgeMapKey *element);
-
 }
 
 template <> inline __declspec(noinline) int ECBase::ECDynArray<unsigned int>::IndexOf(const unsigned int &value)

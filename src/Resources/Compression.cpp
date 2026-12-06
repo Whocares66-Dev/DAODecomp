@@ -1,4 +1,4 @@
-#include "PCH/ResourcesPCH.h"
+#include "PCH/CorePCH.h"
 #include "Compression.h"
 
 extern "C" int __cdecl uncompress(unsigned char *dest, unsigned long *destLength, const unsigned char *source,
