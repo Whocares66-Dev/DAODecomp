@@ -2419,6 +2419,24 @@ inline __declspec(noinline) void *SmartData::Attribute<
 
 // FUNCTION: 0x005C6280 SmartData::Attribute<ECBase::ECHashMap<unsigned int,SmartData::IAttribute *,ECBase::ECHashParams<unsigned int> >,SmartData::NamedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SmartData[::IAttribute]::GetTypeTag
 
+// The folded body at 0x005D8530 (annotated in src/App/CClientExoApp.cpp); this unit calls it for <void *>.
+template <>
+inline __declspec(noinline) void *SmartData::Attribute<
+    ECBase::ECDynArray<void *>, SmartData::IndexedPointerMemberLookup>::FindMember(unsigned int index)
+{
+    ECBase::ECDynArray<void *> *arr = GetValueAddress();
+    if (index < arr->InlineSize())
+    {
+        void *&element = (*arr)[index];
+        if (element != 0)
+        {
+            return (void *)((char *)element + 0x1c);
+        }
+        return (void *)0;
+    }
+    return (void *)&SmartData::g_nullAttribute;
+}
+
 // FUNCTION: 0x005DDE30
 template <>
 inline __declspec(noinline) void *SmartData::Attribute<TlkString, SmartData::NoMemberLookup>::GetTextInto(void *out)

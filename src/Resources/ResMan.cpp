@@ -346,8 +346,6 @@ ECResMan::ResourceSource *ECResMan::ResMan::MakeSource(ECBase::ECString *path, u
     return 0;
 }
 
-// FUNCTION: 0x004C5BF0 StringMap<?>::Find
-
 // FUNCTION: 0x004C5C80
 Resource *ECResMan::ResMan::FindResource(const ECBase::ECString &name, int type, void *arg3, bool wait)
 {
