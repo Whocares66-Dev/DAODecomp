@@ -10,7 +10,6 @@
 #include <string.h>
 #include "DirtySDK/Socket.h"
 #include "DirtySDK/Xml.h"
-#pragma hdrstop
 
 namespace DirtySDK
 {
