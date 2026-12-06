@@ -1,14 +1,10 @@
 // The original translation unit of the object 0x00A57F70..0x00A58300 (tools/tu_map.py), functions in exe order.
 
 #include "PCH/GamePCH.h"
-#include "SmartData/Attribute.h"
-#include "Gff4/BlockRef.h"
 #include "CGameObject.h"
 #include "EC/GameObjectProxy.h"
 #include "CGameObjectArray.h"
 #include "WorldDatabase.h"
-#include "ECBase/ECString.h"
-#include "Gff4/Template.h"
 
 // From src/Game/0x00A57F70_CGameObject_GetDebugString.cpp
 // FUNCTION: 0x00A57F70

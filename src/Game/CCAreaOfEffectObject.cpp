@@ -7,29 +7,16 @@
 #include "CCAreaOfEffectObject.h"
 #include "AIMaster.h"
 #include "CCArea.h"
-#include "CCCreature.h"
 #include "CCModule.h"
 #include "CClientExoApp.h"
 #include "CGameObjectArray.h"
-#include "CRules.h"
-#include "CResGFF.h"
 #include "CScriptEvent.h"
 #include "Clock.h"
 #include "EC/WorldTimer.h"
-#include "ECBase/ECString.h"
 #include "ECMemory/ECMemory.h"
-#include "Gff4/BlockRef.h"
-#include "Math/Vector3f.h"
-#include "Pathfinding/AreaGridMap.h"
-#include "Pathfinding/Grid.h"
 #include "Pathfinding/World.h"
 #include "ObjectTimer.h"
-#include "Quaternion.h"
 #include "Geometry.h"
-#include "Math/Vector3.h"
-#include "Math/Vector4f.h"
-#include <intrin.h>
-#include <math.h>
 
 template <> inline __declspec(noinline) unsigned int SmartData::Attribute<unsigned int>::Get() const throw()
 {
@@ -83,72 +70,11 @@ static __forceinline Math::Vector4f Difference(const Math::Vector4f &a, const Ma
     return result;
 }
 
-#include "CCObject.h"
-#include "CResRef.h"
-#include "CCCombatData.h"
-#include "AnimationEvent.h"
-#include "CCPlaceable.h"
-#include "ItemMove.h"
-#include "SmartData/Attribute.h"
-#include <xmmintrin.h>
-#include "CGameObject.h"
-#include "AnimBase.h"
-#include "EffectsHolder.h"
-#include "AnimModelLods.h"
-#include "Graphics/IBaseObject.h"
-#include "CRoom.h"
-#include "CGameEffect.h"
-#include "EffectList.h"
-#include "Gff4/StructReader.h"
-#include "ECBase/ECDynArray.h"
-#include <dao_x87.h>
-#include "Gff4/TypeWord.h"
-#include "Gff4/Template.h"
-#include "EffectMatcherVector.h"
-#include "CurrentActionQueue.h"
-#include "CSCommandHandler.h"
-#include "CDataArrays.h"
-#include "CSSubActionHandler.h"
-#include "SubAction.h"
-#include "EclipseGame.h"
-#include "ClientAIMaster.h"
-#include "VisualEffectParams.h"
-#include "SEffectsHolder.h"
-#include "ResRef.h"
-#include "GameModeDialogData.h"
 #include "LodManager.h"
-#include "AnimationRequest.h"
-#include "Command.h"
 #include "CVirtualMachine.h"
-#include "LocString.h"
-#include "Animation/AnimationManager.h"
 #include "VfxManager.h"
-#include "GraphicsStructures/Object.h"
-#include "GdaTables.h"
-#include "CAmbientDialogManager.h"
-#include "FloatyLayer.h"
-#include "ObjectMap.h"
-#include "EventListener.h"
-#include "CCCreatureStats.h"
 #include "SubActionPool.h"
-#include "CClientOptions.h"
-#include "CCParty.h"
-#include "AnimationPlacement.h"
-#include "GameModeController.h"
-#include "CProjectile.h"
-#include "ItemRepository.h"
-#include "Journal.h"
-#include "SpellRimSlots.h"
-#include "Input.h"
-#include "LookAt.h"
-#include "Graphics/IAnimatable.h"
-#include <stdlib.h>
-#include "CameraControllerExplore.h"
 #include "Eclipse/IGraphicsInternal.h"
-#include "Graphics/ISceneInstance.h"
-#include "Graphics/ICamera.h"
-#include "Math/Plane.h"
-#include <float.h>
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
@@ -158,14 +84,8 @@ extern const unsigned char DAT_00B59407;
 
 extern unsigned char g_objectGlowEnabled;
 
-#include "World.h"
 #include "WideStringStream.h"
-#include "GameModeLoadingState.h"
-#include "Gff4/Field.h"
-#include "Game/ScriptConstants.h"
 #include "Gff4/FieldIds.h"
-#include "AnimEvent.h"
-#include "CommandParameterBlock.h"
 
 template __declspec(noinline)
 WideStringStream &WideStringStream::operator<< <unsigned long>(unsigned long); // 0x00705A30

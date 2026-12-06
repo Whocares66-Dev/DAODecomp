@@ -2,9 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GamePCH.h"
-#include "ItemIteratorHandle.h"
 #include "Equipment.h"
-#include "CRules.h"
 #include "CCCreature.h"
 #include "CreatureAbilities.h"
 #include "CClientOptions.h"
@@ -12,20 +10,8 @@
 #include "Gff4/BlockRef.h"
 #include "Gff4/Template.h"
 #include "CCItem.h"
-#include <vector>
-#include "ItemLocationKey.h"
 #include "ItemMove.h"
-#include "ItemLocation.h"
-#include "SlotItemLocation.h"
-#include "EquipmentSet.h"
-#include "SmartData/Attribute.h"
-#include "ECBase/ECDynArray.h"
-#include "DirtyFlaggable.h"
-#include "SmartData/InternalStorage.h"
-#include "SmartData/NoMemberLookup.h"
-#include "SmartData/ObserverNotification.h"
 #include "EquipmentItemIteratorImpl.h"
-#include "Inventory.h"
 #include "DirtyFlaggableInline.h"
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
@@ -104,10 +90,6 @@ struct InventoryFlagGuard
 };
 
 } // namespace
-
-#include "Math/Vector3.h"
-#include "SlotItemIteratorImpl.h"
-#include "dao_vc8_intrin.h"
 
 typedef Map<unsigned int, CCItem *> SlotMap;
 
@@ -619,7 +601,7 @@ void Equipment::OnItemAdded(void *event)
 }
 
 // FUNCTION: 0x00797E20
-void Equipment::OnItemRemoved(void *event)
+inline void Equipment::OnItemRemoved(void *event)
 {
     CCCreature *creature = owner;
     if (creature != 0)
@@ -640,7 +622,7 @@ void Equipment::OnItemRemoved(void *event)
 }
 
 // FUNCTION: 0x00797EC0
-ItemLocationKey Equipment::FindLocationFor(CCItem *volatile item)
+inline ItemLocationKey Equipment::FindLocationFor(CCItem *volatile item)
 {
     ItemLocationKey key((UninitializedItemLocationKey()));
     unsigned weaponSet;
@@ -691,7 +673,7 @@ done:
 }
 
 // FUNCTION: 0x00797F70
-void Equipment::Load(Gff4::BlockRef *saveStruct)
+inline void Equipment::Load(Gff4::BlockRef *saveStruct)
 {
     if (saveStruct->block != 0)
     {
@@ -716,7 +698,7 @@ Equipment::~Equipment()
 
 // From src/Game/0x00798150_Equipment_GetItemByIndex.cpp
 // FUNCTION: 0x00798150
-CCItem *Equipment::GetItemByIndex(unsigned int index)
+inline CCItem *Equipment::GetItemByIndex(unsigned int index)
 {
     return (CCItem *)(slots.GetItemByIndex(index));
 }

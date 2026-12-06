@@ -4,10 +4,7 @@
 #include "PCH/GamePCH.h"
 #include "TutorialControl.h"
 #include "MapWithDescriptor.h"
-#include "CClientOptions.h"
 #include "CClientExoApp.h"
-#include "CCCreature.h"
-#include "CCParty.h"
 #include "CScriptEvent.h"
 #include "SaveLoadProxy.h"
 #include "GameModeCharGen.h"
@@ -16,15 +13,11 @@
 #include "GUI/DragonAgeGUISystem.h"
 #include "GUI/GUIPartyPicker.h"
 #include "InputModes.h"
-#include "LocString.h"
 #include "MessageRegistry.h"
 #include "ConsumeTutorialMessage.h"
-#include "Messages/Private/MessageHandler.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #include "PlotManager.h"
 #include "SmartData/TokenManager.h"
-#include "Tutorial.h"
-#include "SmartData/IAttribute.h"
 
 Messages::ClassInfo TutorialControl::s_classInfo = {-1, 0};
 
@@ -328,13 +321,13 @@ TutorialControl::TutorialControl()
 }
 
 // FUNCTION: 0x00693C60
-Messages::ClassInfo *TutorialControl::GetClassInfo()
+inline Messages::ClassInfo *TutorialControl::GetClassInfo()
 {
     return StaticClassInfo();
 }
 
 // FUNCTION: 0x00693C70
-void TutorialControl::RegisterClass()
+inline void TutorialControl::RegisterClass()
 {
     if (StaticClassInfo()->id == -1)
     {
@@ -352,7 +345,7 @@ TutorialControl::TutorialControl(const TutorialControl &other)
 }
 
 // FUNCTION: 0x00693DE0
-TutorialControl::~TutorialControl()
+inline TutorialControl::~TutorialControl()
 {
     pendingList.GetValueAddress()->DestroyAll(0);
     pendingList.NotifyObservers();

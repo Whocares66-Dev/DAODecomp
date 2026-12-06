@@ -2,54 +2,23 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GamePCH.h"
-#include "ECBase/ECDynArray.h"
 #include "CCPlayer.h"
 #include "AIMaster.h"
 #include "CCArea.h"
 #include "CCAreaOfEffectObject.h"
-#include "CCCreature.h"
 #include "CCModule.h"
-#include "CCParty.h"
 #include "CClientExoApp.h"
 #include "CExoGFF.h"
 #include "CScriptEvent.h"
-#include "ECBase/ECString.h"
 #include "EclipseGame.h"
 #include "GameModeLoadingState.h"
-#include "Gff4/BlockRef.h"
-#include "CResRef.h"
-#include "ResRef.h"
 #include "SaveGame.h"
 
 // Defined in src/Data/Attribute.cpp; keeps VC8 from CSE-ing the two
 // nameAttribute.GetValueAddress() calls in LoadFromSavegame.
 template <> TlkString *SmartData::Attribute<TlkString>::GetValueAddress();
 
-#include "CAppearance.h"
-#include "CCCombatData.h"
-#include "CCCreatureStats.h"
-#include "CGameEffect.h"
-#include "CItem.h"
-#include "CCItem.h"
-#include "CommandParameterBlock.h"
-#include "CRules.h"
-#include "CScriptLocation.h"
 #include "Command.h"
-#include "CooldownEntry.h"
-#include "CooldownManager.h"
-#include "CreatureAbilities.h"
-#include "Equipment.h"
-#include "GUI/GUILoading.h"
-#include "MessageRegistry.h"
-#include "OnlineFeatures.h"
-#include "QuickslotEntry.h"
-#include "ScriptVariableTable.h"
-#include "SetFullScreenGUIMessage.h"
-#include "SlotItemLocation.h"
-#include "WorldMap.h"
-#include <intrin.h>
-#include <xmmintrin.h>
-#include "SmartData/Attribute.h"
 
 // Out of line in the exe (the folded getter 0x0053CC40); its body is visible to
 // the unit, so the ability id stays in edi across the calls.
@@ -60,8 +29,6 @@ inline __declspec(noinline) CCCreatureStats *SmartData::Attribute<CCCreatureStat
     return this->value;
 }
 
-#include "CVirtualMachine.h"
-#include "ClientScriptCommand.h"
 #pragma intrinsic(_ReadWriteBarrier)
 
 extern const int DAT_00B5940C;
@@ -70,29 +37,8 @@ extern ECBase::ECString g_emptyString;
 
 extern CRules *g_rules;
 
-template __declspec(noinline) CScriptEvent::ResourceName *ECBase::ECDynArray<CScriptEvent::ResourceName>::GetOrDefault(
-    unsigned int);
-
-template __declspec(noinline) void std::vector<CScriptEvent::ResourceName>::resize(size_type);
-
-#include <string.h>
-#include "Math/PointUA4f.h"
-#include "GroupHostility.h"
-#include "Journal.h"
-#include "ArmyControl.h"
-#include "CAmbientDialogManager.h"
-#include "CGameObject.h"
-#include "MapObject.h"
 #include "SaveSchema.h"
-#include "Endian.h"
-#include "Gff4/Field.h"
-#include "Gff4/Template.h"
-#include "Gff4/TypeWord.h"
-#include "Gff4/Block.h"
-#include "Gff4/TemplateView.h"
-#include "Gff4/File.h"
 #include "Gff4/RootedFile.h"
-#include "StringTable.h"
 #include "Gff4/FieldIds.h"
 
 // GFF4 primitive field type codes (low 16 bits of a type word).

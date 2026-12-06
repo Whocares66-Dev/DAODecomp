@@ -2,29 +2,16 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GamePCH.h"
-#include "ECBase/ECStringHashParams.h"
 #include "PlotManager.h"
 #include <Plots.h>
-#include "Gff4/StructReader.h"
-#include "Gff4/TemplateView.h"
-#include <string.h>
 #include "Gff4/RootedFile.h"
-#include "Gff4/Template.h"
 #include "Journal.h"
-#include "CCParty.h"
 #include "CCModule.h"
 #include "TutorialControl.h"
 #include "CClientExoApp.h"
-#include "CClientOptions.h"
-#include "CRules.h"
-#include "GdaStore.h"
-#include "C2DASource.h"
 #include "Gff4/BlockRef.h"
-#include "TlkString.h"
 #include "ECResMan/NameList.h"
-#include "Gff4/Field.h"
 #include "Gff4/FieldIds.h"
-#include "Gff4/ImageView.h"
 
 extern CClientOptions *g_ClientOptions;
 

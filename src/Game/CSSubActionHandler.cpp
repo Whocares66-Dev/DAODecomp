@@ -6,15 +6,6 @@
 #define FADE_MIN(x) ((x) < 1.0f ? (x) : 1.0f)
 
 #include "PCH/GamePCH.h"
-#include "dao_vc8_intrin.h"
-#include <windows.h>
-#include <math.h>
-#include <xmmintrin.h>
-#include <intrin.h>
-#include <dao_x87.h>
-#include <new>
-#include <vector>
-#include <xutility>
 #ifdef GetObject
 #undef GetObject
 #endif
@@ -25,65 +16,31 @@
 #include "EffectMatcherVector.h"
 #include "EffectList.h"
 #include "CSSubActionHandler.h"
-#include "CSubActionController.h"
-#include "SubAction.h"
-#include "SubActionPool.h"
 #include "SubActionProgress.h"
 #include "SubActions.h"
 #include "Abilities.h"
 #include "ClampedUnitFloat.h"
 #include "FormPackage.h"
-#include "CDataArrays.h"
-#include "CCObject.h"
-#include "CCCreature.h"
-#include "CCCreatureStats.h"
 #include "CCCombatData.h"
-#include "StringPairEntry.h"
-#include "WeaponSetRecord.h"
 #include "CCPlaceable.h"
 #include "CCArea.h"
 #include "CCItem.h"
-#include "CCParty.h"
 #include "CCPlayer.h"
 #include "CClientExoApp.h"
 #include "CSAreaList.h"
-#include "CGameEffect.h"
 #include "CScriptEvent.h"
-#include "CRules.h"
-#include "AIMaster.h"
 #include "Combat.h"
-#include "CombatAnimPicker.h"
-#include "CombatAnimTable.h"
-#include "Command.h"
-#include "EffectsHolder.h"
-#include "SEffectsHolder.h"
 #include "MovementPath.h"
-#include "MovementParameters.h"
-#include "MovementController.h"
 #include "MoveUpdateFrame.h"
 #include "ObjectTimer.h"
-#include "ArrivalPoint.h"
 #include "GameModeLoadingData.h"
-#include "GameMode.h"
 #include "GameModeController.h"
 #include "GameModeDialog.h"
 #include "ItemMove.h"
-#include "ItemPossessor.h"
 #include "AnimationPlacement.h"
 #include "DeathblowParams.h"
 #include "GdaTables.h"
-#include "Angle.h"
-#include "NameRegistry.h"
-#include "AnimBase.h"
-#include "AnimBase/ClipEventsEntry.h"
 #undef DAO_ANIMBASE_CLASS_DECLARED
-#include "Pathfinding/World.h"
-#include "Math/Vector3.h"
-#include "Math/Vector4f.h"
-#include "Math/Vector3f.h"
-#include "ECBase/ECString.h"
-#include "ECBase/ECDynArray.h"
-#include "SmartData/Attribute.h"
 #include "Game/ScriptConstants.h"
 #include "AppearanceCache.h"
 #include "Geometry.h"
@@ -376,11 +333,6 @@ static __forceinline float AngleBetweenSwingVec4(const Vector3 *a, const SwingVe
     return Vector3::AngleBetween(a, (const Vector3 *)&b);
 }
 
-#include <cmath>
-#include "MovementAnimController.h"
-#include "Quaternion.h"
-#include "Math/Float4.h"
-
 namespace Angle
 {
 float Wrap(float angle, float lo, float hi);
@@ -420,62 +372,15 @@ static inline double MaxD(double a, double b)
     return a < b ? b : a;
 }
 
-#include "Graphics/IRenderableNode.h"
-#include "Graphics/IBaseObject.h"
-#include "Graphics/MaterialObjectInstance.h"
-#include "Math/VectorUA4f.h"
-#include "AnimBaseWield.h"
-#include "EffectGUIInfo.h"
-#include "Ability.h"
-#include "EC/ChunkManager.h"
 #include "AnimModelLods.h"
-#include "TintBlock.h"
 
 class CCParty;
 
-#include "CResGFF.h"
-#include "CResRef.h"
-#include "AnimationEvent.h"
-#include "CCAreaOfEffectObject.h"
-#include "Gff4/BlockRef.h"
-#include "CGameObject.h"
-#include "CRoom.h"
-#include "Gff4/StructReader.h"
-#include "Gff4/TypeWord.h"
-#include "Gff4/Template.h"
-#include "CurrentActionQueue.h"
 #include "CSCommandHandler.h"
-#include "ClientAIMaster.h"
-#include "VisualEffectParams.h"
-#include "ResRef.h"
-#include "GameModeDialogData.h"
 #include "LodManager.h"
-#include "AnimationRequest.h"
 #include "CVirtualMachine.h"
-#include "LocString.h"
-#include "Animation/AnimationManager.h"
 #include "VfxManager.h"
-#include "GraphicsStructures/Object.h"
-#include "CAmbientDialogManager.h"
-#include "FloatyLayer.h"
-#include "ObjectMap.h"
-#include "CGameObjectArray.h"
-#include "EventListener.h"
-#include "CClientOptions.h"
-#include "CProjectile.h"
-#include "ItemRepository.h"
-#include "Journal.h"
-#include "SpellRimSlots.h"
-#include "Input.h"
-#include "LookAt.h"
-#include "Graphics/IAnimatable.h"
-#include <stdlib.h>
-#include "CameraControllerExplore.h"
 #include "Eclipse/IGraphicsInternal.h"
-#include "Graphics/ISceneInstance.h"
-#include "Graphics/ICamera.h"
-#include "Math/Plane.h"
-#include <float.h>
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
@@ -485,13 +390,7 @@ extern const unsigned char DAT_00B59407;
 
 extern unsigned char g_objectGlowEnabled;
 
-#include "World.h"
 #include "WideStringStream.h"
-#include "GameModeLoadingState.h"
-#include "Gff4/Field.h"
-#include "Gff4/FieldIds.h"
-#include "AnimEvent.h"
-#include "CommandParameterBlock.h"
 
 template __declspec(noinline)
 WideStringStream &WideStringStream::operator<< <unsigned long>(unsigned long); // 0x00705A30
@@ -593,12 +492,6 @@ typedef std::map<unsigned int, std::pair<unsigned int, unsigned int> > CombatPic
 // out of line in the exe: the tree's erase(first, last) 0x007A7EC0
 template __declspec(noinline) CombatPickMap::_Mybase::iterator CombatPickMap::_Mybase::erase(
     CombatPickMap::_Mybase::iterator first, CombatPickMap::_Mybase::iterator last);
-
-#include "StatsFloaty.h"
-#include "GUI/FloatyPool.h"
-
-#include "Multithreading/ScopedLock.h"
-#include "ECBase/ECDynArrayOps.h"
 
 // Same original TU (0x007A1AE0):
 // InteractWithObject and ExecuteEffect rely on VC8 seeing that RemainingMs preserves EDX,

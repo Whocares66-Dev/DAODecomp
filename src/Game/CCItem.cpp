@@ -2,74 +2,33 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GamePCH.h"
-#include "dao_vc8_intrin.h"
-#include <windows.h>
-#include <new>
 #include <limits>
 #include "CCItem.h"
-#include "CCObject.h"
-#include "CGameObject.h"
-#include "CItem.h"
-#include "CCArea.h"
-#include "CCCreature.h"
-#include "CCCreatureStats.h"
 #include "CCModule.h"
-#include "CCParty.h"
-#include "Inventory.h"
 #include "CClientExoApp.h"
 #include "AIMaster.h"
-#include "CRules.h"
 #include "Clock.h"
 #include "ObjectTimer.h"
-#include "AnimBase.h"
 #include "AnimBaseWield.h"
 #include "AnimModelLods.h"
-#include "Graphics/IBaseObject.h"
-#include "GraphicsStructures/Object.h"
-#include "Equipment.h"
-#include "SlotItemLocation.h"
-#include "ItemLocation.h"
-#include "ItemPossessor.h"
 #include "ItemMove.h"
 #include "ItemTemplate.h"
 #include "CreatureProperty.h"
-#include "CreatureProperties.h"
-#include "CGameEffect.h"
 #include "EffectList.h"
 #include "EffectMatcherVector.h"
-#include "EffectsHolder.h"
-#include "SEffectsHolder.h"
 #include "CScriptEvent.h"
-#include "ScriptVariableTable.h"
-#include "ScriptVariableKey.h"
-#include "CResGFF.h"
-#include "CResRef.h"
-#include "ResRef.h"
-#include "LocString.h"
-#include "TlkString.h"
-#include "ECBase/ECString.h"
-#include "ECBase/ECDynArray.h"
-#include "SmartData/Attribute.h"
 #include "Gff4/BlockRef.h"
-#include "Gff4/Field.h"
 #include "Gff4/Template.h"
-#include "Gff4/TypeWord.h"
 #include "GUI/GUIManager.h"
 #include "MessageRegistry.h"
 #include "RepairItemMessage.h"
 #include "AttachRuneToItemMessage.h"
 #include "DetachRuneFromItemMessage.h"
-#include "Messages/Private/MessageHandler.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #include "CAppearance.h"
-#include "Resources.h"
 #include "CExoGFF.h"
-#include "ECFileAccess/Aliases.h"
-#include "Gff4/ImageView.h"
-#include "Gff4/StructReader.h"
 #include "Gff4/FieldIds.h"
 #include "Game/ScriptConstants.h"
-#include "ECBase/ECDynArrayOps.h"
 
 #define NOMINMAX
 #ifdef GetClassInfo
@@ -539,6 +498,29 @@ unsigned int CCItem::GetRuneSlotMask()
     return runeSlotMask.Get();
 }
 
+namespace
+{
+// the empty char array gives the frame its /GS cookie
+struct IconString : ECString
+{
+    char gsBuffer[0];
+    IconString()
+    {
+    }
+    ~IconString()
+    {
+    }
+};
+
+struct LoadItemLists
+{
+    Gff4::BlockRef properties, runes, powers, vfx, effects;
+    LoadItemLists()
+    {
+    }
+};
+} // namespace
+
 // From src/Game/0x007532E0_ItemTemplate_ReadDisplay.cpp
 // FUNCTION: 0x007532E0
 void __cdecl ItemTemplate::ReadDisplay(const CResRef &resourceName, ECString *name, ECString *icon,
@@ -554,11 +536,7 @@ void __cdecl ItemTemplate::ReadDisplay(const CResRef &resourceName, ECString *na
         unsigned int root;
         self->GetRootStruct(&root);
         int success = 0;
-        // the empty char array gives the frame its /GS cookie
-        struct IconString : ECString
-        {
-            char gsBuffer[0];
-        } iconText;
+        IconString iconText;
         iconText.ECString::operator=(self->ReadFieldCExoString(&root, "Icon", &success, iconText));
         if (success == 0 || iconText.size() == 0)
         {
@@ -1433,7 +1411,7 @@ CCItem::~CCItem()
 }
 
 // FUNCTION: 0x00756270
-Messages::ClassInfo *CCItem::GetClassInfo()
+inline Messages::ClassInfo *CCItem::GetClassInfo()
 {
     return StaticClassInfo();
 }
@@ -1978,10 +1956,7 @@ int CCItem::LoadFromStruct(void *sourceArg)
         unsigned char pad6;
         unsigned char byte;
     } defaults;
-    struct
-    {
-        Gff4::BlockRef properties, runes, powers, vfx, effects;
-    } lists;
+    LoadItemLists lists;
 
     if (source->block)
     {
@@ -2406,6 +2381,74 @@ void CCItem::ApplyProperty(CCObject *target, CCObject *item, int index)
     vf64();
 }
 
+// FUNCTION: 0x007595A0
+bool __cdecl CCItem::CreateItemsFromTemplate(void *resref, void *tag, int stackSize, std::vector<CCItem *> *outItems)
+{
+    CCItem *item = CreateFromTemplate(resref, tag);
+    {
+        CCItem *local = item;
+        if (item == 0)
+            return false;
+        outItems->push_back(local);
+    }
+    if (stackSize > 1)
+    {
+        if (item->IsStackable())
+        {
+            CCItem *cur = item;
+            while (0 < stackSize)
+            {
+                if (stackSize <= item->GetMaxStackSize())
+                {
+                    cur->SetStackSize(stackSize);
+                    break;
+                }
+                cur->SetStackSize(item->GetMaxStackSize());
+                stackSize -= item->GetMaxStackSize();
+                cur = new CCItem(*item);
+                cur->CopyFrom(item, 0);
+                outItems->push_back(cur);
+            }
+        }
+        else
+        {
+            for (int i = 1; i < stackSize; ++i)
+            {
+                CCItem *const &copy = new CCItem(*item);
+                copy->CopyFrom(item, 0);
+                outItems->push_back(copy);
+            }
+        }
+    }
+    return true;
+}
+
+// FUNCTION: 0x00759740
+CCItem *CCItem::SplitOff(int count)
+{
+    if (infiniteStock.Get())
+    {
+        CCItem *split = new CCItem(*this);
+        split->CopyFrom(this, 0);
+        split->SetStackSize(count);
+        this->vf64();
+        return split;
+    }
+    if (count > 0)
+    {
+        if (count < stackSize.Get())
+        {
+            CCItem *split = new CCItem(*this);
+            split->CopyFrom(this, 0);
+            SetStackSize(stackSize.Get() - count);
+            split->SetStackSize(count);
+            this->vf64();
+            return split;
+        }
+    }
+    return 0;
+}
+
 // FUNCTION: 0x00759880
 bool CCItem::ApplyLastOnHitPropertyVfx(CCItem *outer_item)
 {
@@ -2519,74 +2562,6 @@ void CCItem::ApplyPropertyVfx(void *itemArg, int index, unsigned int propertyId,
             }
         }
     }
-}
-
-// FUNCTION: 0x007595A0
-bool __cdecl CCItem::CreateItemsFromTemplate(void *resref, void *tag, int stackSize, std::vector<CCItem *> *outItems)
-{
-    CCItem *item = CreateFromTemplate(resref, tag);
-    {
-        CCItem *local = item;
-        if (item == 0)
-            return false;
-        outItems->push_back(local);
-    }
-    if (stackSize > 1)
-    {
-        if (item->IsStackable())
-        {
-            CCItem *cur = item;
-            while (0 < stackSize)
-            {
-                if (stackSize <= item->GetMaxStackSize())
-                {
-                    cur->SetStackSize(stackSize);
-                    break;
-                }
-                cur->SetStackSize(item->GetMaxStackSize());
-                stackSize -= item->GetMaxStackSize();
-                cur = new CCItem(*item);
-                cur->CopyFrom(item, 0);
-                outItems->push_back(cur);
-            }
-        }
-        else
-        {
-            for (int i = 1; i < stackSize; ++i)
-            {
-                CCItem *const &copy = new CCItem(*item);
-                copy->CopyFrom(item, 0);
-                outItems->push_back(copy);
-            }
-        }
-    }
-    return true;
-}
-
-// FUNCTION: 0x00759740
-CCItem *CCItem::SplitOff(int count)
-{
-    if (infiniteStock.Get())
-    {
-        CCItem *split = new CCItem(*this);
-        split->CopyFrom(this, 0);
-        split->SetStackSize(count);
-        this->vf64();
-        return split;
-    }
-    if (count > 0)
-    {
-        if (count < stackSize.Get())
-        {
-            CCItem *split = new CCItem(*this);
-            split->CopyFrom(this, 0);
-            SetStackSize(stackSize.Get() - count);
-            split->SetStackSize(count);
-            this->vf64();
-            return split;
-        }
-    }
-    return 0;
 }
 
 // FUNCTION: 0x00759E50
