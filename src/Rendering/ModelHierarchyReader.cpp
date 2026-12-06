@@ -858,6 +858,15 @@ void __fastcall AssignUIntVectorFromArray(std::vector<unsigned int> *vec, void *
 }
 } // namespace GraphicsStructures
 
+// FUNCTION: 0x0058E2D0 ECBase::ECDynArray<GraphicsStructures::ClothAttachment>::ECDynArray
+template <> ECBase::ECDynArray<GraphicsStructures::ClothAttachment>::ECDynArray(unsigned int count)
+{
+    if (count > 0)
+    {
+        ECDynArrayResizeDefault(*this, count);
+    }
+}
+
 // FUNCTION: 0x0058E3A0
 GraphicsStructures::SpawnVolumeMesh::SpawnVolumeMesh() : verts(0), normals(0), tris(0)
 {

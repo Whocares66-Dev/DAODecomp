@@ -5,7 +5,6 @@
 #include "ScriptVariableNames.h"
 #include "NameEntryPool.h"
 #include "ECBase/ECString.h"
-#include "Gff4/FlatFile.h"
 #include "Math/VectorUA4f.h"
 #include "Multithreading/ScopedLock.h"
 #include "ECBase/ECDynArrayOps.h"
@@ -44,6 +43,8 @@ __forceinline unsigned StringCRC(ECBase::ECString *str, int n)
 {
     return Crc32Wide(const_cast<wchar_t *>(str->c_str()), n);
 }
+
+// FUNCTION: 0x004E7E80 ECBase::ECDynArray<ScriptVariableNames::Member>::ECDynArray
 
 // FUNCTION: 0x004E7EF0
 void ScriptVariableNames::RegisterEntry(Entry *entry)

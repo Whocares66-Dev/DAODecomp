@@ -1,7 +1,7 @@
 // The original translation unit of the object 0x004DF4F0..0x004E1140 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
-#include "PCH/ResourcesPCH.h"
+#include "PCH/CorePCH.h"
 #include <windows.h>
 #include "GdaStore.h"
 #include "ECBase/ECString.h"

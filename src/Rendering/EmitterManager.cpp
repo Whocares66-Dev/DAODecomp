@@ -30,6 +30,12 @@ void LockParticleVertexPools();
 
 } // namespace GraphicsStructures
 
+// FUNCTION: 0x0046D270 std::_Copy_opt<Physics::Contact *,Physics::Contact *,std::forward_iterator_tag>
+// FUNCTION: 0x0046D2D0 std::_Copy_backward_opt<Physics::Contact *,Physics::Contact *,std::forward_iterator_tag>
+// FUNCTION: 0x0046D340 std::_Fill<Physics::Contact *,Physics::Contact>
+// FUNCTION: 0x0046D390 stdext::unchecked_copy<Physics::Contact *,Physics::Contact *>
+// FUNCTION: 0x0046D3E0 std::_Uninit_copy<Physics::Contact const *,Physics::Contact *,std::allocator<Physics::Contact> >
+
 // FUNCTION: 0x0046D450
 void Renderer::EmitterManager::WaitForUpdate()
 {

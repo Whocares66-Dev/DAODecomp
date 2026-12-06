@@ -427,6 +427,7 @@ static __forceinline typename M::Map::mapped_type *FindParameter(M &parameters, 
 #include "Renderer/FrameBufferEffect.h"
 #include "Graphics/TemplateShaderParamRef.h"
 #include "Math/Vector4f.h"
+#include "Animation/KeyTrack.h"
 #include "XMLParser2/IXMLParser.h"
 #include "XMLParser2/XMLBuilderBase.h"
 #include "XMLParser2/ExpatApi.h"
@@ -663,6 +664,17 @@ void *Gff4::FlatRef::GetStructListElement(void *out, unsigned int index)
     return out;
 }
 
+// FUNCTION: 0x00569410 ECBase::ECDynArray<Math::VectorUA4f>::GetAt
+template <> inline __declspec(noinline) void *ECBase::ECDynArray<Math::VectorUA4f>::GetAt(unsigned int index)
+{
+    return index < size() ? &(*this)[index] : &s_default;
+}
+
+void *EmitVectorUA4fGetAt(ECBase::ECDynArray<Math::VectorUA4f> *arr, unsigned int index)
+{
+    return arr->GetAt(index);
+}
+
 // From src/Resources/0x00569450_Gff4_FlatRef_SetVector4FieldById.cpp
 // FUNCTION: 0x00569450
 void Gff4::FlatRef::SetVector4FieldById(unsigned int fieldId, const float *v)
@@ -789,6 +801,10 @@ void Morph::NodeInfo::ApplyMaterialParams(void *materialInstance, bool remove)
 
 } // namespace GraphicsStructures
 
+// FUNCTION: 0x00569BA0 StringMap<GraphicsStructures::Morph::NodeInfo,ECBase::ECString>::GetValueOrDefault
+template const GraphicsStructures::Morph::NodeInfo &GraphicsStructures::Morph::NodeMap::GetValueOrDefault(
+    const GraphicsStructures::Morph::NodeMap::ConstCursor &) const;
+
 // FUNCTION: 0x00569CD0
 void GraphicsStructures::Morph::GetMemoryFootprint(int *main, int *other)
 {
@@ -819,9 +835,21 @@ template <> bool WStringMap<unsigned int>::Contains(const ECBase::ECString &key)
     return map.find(key) != map.end();
 }
 
+// FUNCTION: 0x0056A2A0 StringMap<GraphicsStructures::Morph::NodeInfo,ECBase::ECString>::~StringMap
+template GraphicsStructures::Morph::NodeMap::~StringMap();
+
 // FUNCTION: 0x0056A3F0 stdext::_Hash<GraphicsStructures::Morph::NodeInfo>::_Hash
 
 // From src/Resources/0x0056AE80_Gff4_FlatFile_SetRootTemplate.cpp
+typedef ECBase::ECHashMap<ECBase::ECString, unsigned int> MorphIndexedStringMap;
+typedef MorphIndexedStringMap::Base::_Mybase MorphIndexedStringHash;
+
+// FUNCTION: 0x0056A470 stdext::_Hash<stdext::_Hmap_traits<ECBase::ECString,unsigned int,ECBase::ECHashParams<ECBase::ECString>,std::allocator<std::pair<ECBase::ECString const ,unsigned int> >,0> >::_Copy
+template void MorphIndexedStringHash::_Copy(const MorphIndexedStringHash &);
+
+// FUNCTION: 0x0056ACE0 stdext::_Hash<stdext::_Hmap_traits<ECBase::ECString,unsigned int,ECBase::ECHashParams<ECBase::ECString>,std::allocator<std::pair<ECBase::ECString const ,unsigned int> >,0> >::_Hash
+template MorphIndexedStringHash::_Hash(const MorphIndexedStringHash &);
+
 // FUNCTION: 0x0056AE80
 unsigned int Gff4::FlatFile::SetRootTemplate(void *tmpl)
 {
@@ -1130,6 +1158,11 @@ void Morph::NodeInfo::WriteXML(WideStringStream *stream, const ECBase::ECString 
 } // namespace GraphicsStructures
 
 // From src/Resources/0x0056C5F0_Gff4_FlatRef_SetStringElement.cpp
+// FUNCTION: 0x0056C470 ECBase::ECHashMap<ECBase::ECString,unsigned int,ECBase::ECHashParams<ECBase::ECString> >::ECHashMap
+template MorphIndexedStringMap::ECHashMap(const MorphIndexedStringMap &);
+
+// FUNCTION: 0x0056C4D0 stdext::_Hash<stdext::_Hmap_traits<ECBase::ECString,ECBase::ECDynArray<Math::VectorUA4f>,stdext::hash_compare<ECBase::ECString,std::less<ECBase::ECString> >,std::allocator<std::pair<ECBase::ECString const ,ECBase::ECDynArray<Math::VectorUA4f> > >,0> >::_Hash<stdext::_Hmap_traits<ECBase::ECString,ECBase::ECDynArray<Math::VectorUA4f>,stdext::hash_compare<ECBase::ECString,std::less<ECBase::ECString> >,std::allocator<std::pair<ECBase::ECString const ,ECBase::ECDynArray<Math::VectorUA4f> > >,0> >
+
 // FUNCTION: 0x0056C5F0
 void Gff4::FlatRef::SetStringElement(unsigned int index, void *text)
 {
@@ -1452,7 +1485,13 @@ template <> __forceinline TargetTraits::_Hmap_traits(const key_compare &) : comp
 {
 }
 
+// FUNCTION: 0x0056DE00 StringMap<ECBase::ECDynArray<Math::VectorUA4f>,ECBase::ECString>::StringMap<ECBase::ECDynArray<Math::VectorUA4f>,ECBase::ECString>
+
+// FUNCTION: 0x0056DE80 StringMap<ECBase::ECDynArray<Math::VectorUA4f>,ECBase::ECString>::~StringMap<ECBase::ECDynArray<Math::VectorUA4f>,ECBase::ECString>
+
 // FUNCTION: 0x0056DFF0 stdext::_Hash<ObjectBlueprint,TargetNode>::_Hash
+// FUNCTION: 0x0056E2F0 stdext::_Hash<stdext::_Hmap_traits<ECBase::ECString,ECBase::ECDynArray<Math::VectorUA4f>,stdext::hash_compare<ECBase::ECString,std::less<ECBase::ECString> >,std::allocator<std::pair<ECBase::ECString const ,ECBase::ECDynArray<Math::VectorUA4f> > >,0> >::insert
+
 // FUNCTION: 0x0056E940
 template <>
 __declspec(noinline) TargetMap::StringMap(TargetEntry value)
@@ -1466,6 +1505,8 @@ template <> inline __declspec(noinline) TargetMap::~StringMap()
 }
 
 // From src/Rendering/0x0056EB00_GraphicsStructures_Morph_Morph.cpp
+// FUNCTION: 0x0056EA70 StringMap<ECBase::ECDynArray<Math::VectorUA4f>,ECBase::ECString>::Insert
+
 // FUNCTION: 0x0056EB00
 GraphicsStructures::Morph::Morph(void *manager)
     : name(), nodes(NodeInfo()), manager(manager), partNames(0), tintFileNames(0), targets(TargetEntry())
@@ -1494,6 +1535,8 @@ Morph::~Morph()
 } // namespace GraphicsStructures
 
 // From src/Resources/0x0056F010_Gff4_FlatFile_AddSortedTemplate.cpp
+// FUNCTION: 0x0056EDF0 StringMap<ECBase::ECDynArray<Math::VectorUA4f>,ECBase::ECString>::StringMap<ECBase::ECDynArray<Math::VectorUA4f>,ECBase::ECString>
+
 // FUNCTION: 0x0056F010
 int Gff4::FlatFile::AddSortedTemplate(const Template *def)
 {
@@ -1696,6 +1739,8 @@ template <> NodeParameters::~StringMap()
 {
 }
 
+// FUNCTION: 0x00570AA0 StringMap<StringMap<ECBase::ECDynArray<Math::VectorUA4f>,ECBase::ECString>,ECBase::ECString>::Insert
+
 // FUNCTION: 0x00570B30
 void GraphicsStructures::Morph::ApplyMaterialParameters(const void *source)
 {
@@ -1820,35 +1865,11 @@ float *GraphicsStructures::SpeedTreeForest::GetModelWorldMatrix()
     return (float *)&matB;
 }
 
-// FUNCTION: 0x0056C4D0 stdext::_Hash<stdext::_Hmap_traits<ECBase::ECString,ECBase::ECDynArray<Math::VectorUA4f>,stdext::hash_compare<ECBase::ECString,std::less<ECBase::ECString> >,std::allocator<std::pair<ECBase::ECString const ,ECBase::ECDynArray<Math::VectorUA4f> > >,0> >::_Hash<stdext::_Hmap_traits<ECBase::ECString,ECBase::ECDynArray<Math::VectorUA4f>,stdext::hash_compare<ECBase::ECString,std::less<ECBase::ECString> >,std::allocator<std::pair<ECBase::ECString const ,ECBase::ECDynArray<Math::VectorUA4f> > >,0> >
-
-// FUNCTION: 0x0056DE00 StringMap<ECBase::ECDynArray<Math::VectorUA4f>,ECBase::ECString>::StringMap<ECBase::ECDynArray<Math::VectorUA4f>,ECBase::ECString>
-
-// FUNCTION: 0x0056EDF0 StringMap<ECBase::ECDynArray<Math::VectorUA4f>,ECBase::ECString>::StringMap<ECBase::ECDynArray<Math::VectorUA4f>,ECBase::ECString>
-
-// FUNCTION: 0x0056DE80 StringMap<ECBase::ECDynArray<Math::VectorUA4f>,ECBase::ECString>::~StringMap<ECBase::ECDynArray<Math::VectorUA4f>,ECBase::ECString>
-
-// FUNCTION: 0x0056E2F0 stdext::_Hash<stdext::_Hmap_traits<ECBase::ECString,ECBase::ECDynArray<Math::VectorUA4f>,stdext::hash_compare<ECBase::ECString,std::less<ECBase::ECString> >,std::allocator<std::pair<ECBase::ECString const ,ECBase::ECDynArray<Math::VectorUA4f> > >,0> >::insert
-
-// FUNCTION: 0x0056EA70 StringMap<ECBase::ECDynArray<Math::VectorUA4f>,ECBase::ECString>::Insert
-
-// FUNCTION: 0x00570AA0 StringMap<StringMap<ECBase::ECDynArray<Math::VectorUA4f>,ECBase::ECString>,ECBase::ECString>::Insert
-
-// FUNCTION: 0x00569BA0 StringMap<GraphicsStructures::Morph::NodeInfo,ECBase::ECString>::GetValueOrDefault
-template const GraphicsStructures::Morph::NodeInfo &GraphicsStructures::Morph::NodeMap::GetValueOrDefault(
-    const GraphicsStructures::Morph::NodeMap::ConstCursor &) const;
-
-// FUNCTION: 0x0056A2A0 StringMap<GraphicsStructures::Morph::NodeInfo,ECBase::ECString>::~StringMap
-template GraphicsStructures::Morph::NodeMap::~StringMap();
-
-typedef ECBase::ECHashMap<ECBase::ECString, unsigned int> MorphIndexedStringMap;
-typedef MorphIndexedStringMap::Base::_Mybase MorphIndexedStringHash;
-
-// FUNCTION: 0x0056A470 stdext::_Hash<stdext::_Hmap_traits<ECBase::ECString,unsigned int,ECBase::ECHashParams<ECBase::ECString>,std::allocator<std::pair<ECBase::ECString const ,unsigned int> >,0> >::_Copy
-template void MorphIndexedStringHash::_Copy(const MorphIndexedStringHash &);
-
-// FUNCTION: 0x0056ACE0 stdext::_Hash<stdext::_Hmap_traits<ECBase::ECString,unsigned int,ECBase::ECHashParams<ECBase::ECString>,std::allocator<std::pair<ECBase::ECString const ,unsigned int> >,0> >::_Hash
-template MorphIndexedStringHash::_Hash(const MorphIndexedStringHash &);
-
-// FUNCTION: 0x0056C470 ECBase::ECHashMap<ECBase::ECString,unsigned int,ECBase::ECHashParams<ECBase::ECString> >::ECHashMap
-template MorphIndexedStringMap::ECHashMap(const MorphIndexedStringMap &);
+// Identical 60B body to ::Animation::AddScaledVector3 (0x008110F0) so /OPT:ICF folds them together.
+void Animation::Animation::AddScaledVector3(void *dest, void *vec, float scale)
+{
+    const Math::Vector4f &source = *static_cast<const Math::Vector4f *>(vec);
+    Math::Vector4f scaled(source.x * scale, source.y * scale, source.z * scale);
+    Math::Vector4f *destination = static_cast<Math::Vector4f *>(dest);
+    destination->v = _mm_add_ps(destination->v, scaled.v);
+}
