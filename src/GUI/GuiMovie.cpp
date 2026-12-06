@@ -52,7 +52,7 @@ static __forceinline GFxValue &BatchValueAt(ECBase::ECDynArray<GFxValue> &values
     return fallback;
 }
 
-Multithreading::Mutex g_observerMutex(1, 0);
+extern Multithreading::Mutex g_observerMutex;
 extern Eclipse::IGraphicsInternal *g_graphics;
 
 // FUNCTION: 0x005184D0
@@ -248,11 +248,27 @@ bool GuiMovie::HasTokenObserverWithID(unsigned int id)
     return observersById.entries.find(id) != observersById.entries.end();
 }
 
+// FUNCTION: 0x00519230
+template <> void Map<unsigned int, GUI::ScaleformTokenObserver *>::DeleteValues()
+{
+    for (Tree::iterator it = entries.begin(); it != entries.end(); ++it)
+        delete it->second;
+    entries.clear();
+}
+
+typedef Map<unsigned int, GUI::ScaleformTokenObserver *>::Tree ObserverMap;
+template __declspec(noinline) void ObserverMap::_Mybase::_Erase(_Nodeptr);
+
 // FUNCTION: 0x00519340
 bool GuiMovie::HasTokenObserver(ECBase::ECString *label)
 {
     return observersByLabel.HasKey(*label);
 }
+
+// FUNCTION: 0x005198D0 ECBase::ECDynArray<unsigned long>::Clear
+template void ECBase::ECDynArray<unsigned long>::Clear(bool);
+
+// FUNCTION: 0x00519A20 std::vector<GFxValue>::resize
 
 // FUNCTION: 0x00519AA0
 void GuiMovie::QueueTokenValue(unsigned int id, ECBase::ECString *value)
@@ -305,6 +321,50 @@ void GuiMovie::DeliverTokens(bool force)
 GuiMovie::~GuiMovie()
 {
     renderTarget = (int *)0;
+}
+
+static inline int ScreenWidth(const GUI::ScreenRect &rect)
+{
+    return rect.right;
+}
+
+static inline int ScreenHeight(const GUI::ScreenRect &rect)
+{
+    return rect.bottom;
+}
+
+// FUNCTION: 0x0051A040
+GuiMovie::GuiMovie(const ECBase::ECString &movieName, GPtr<GFxMovieView> view, int scene, int stageWidth,
+                   int stageHeight, unsigned int movieFlags)
+    : name(movieName), movieView(view), sceneId(scene), flags(movieFlags), active(true), outroFlag(false), layer(-1),
+      timeScale(1.0f), flags34(0), state(0), observersByLabel(0), observersById(), nextObserverId(0x7fffffff),
+      renderTarget(0), pendingTokenIds(0), pendingTokenValues(0), tokenObserverAddBatch(0), tokenObserverRemoveIds(0),
+      cursorName(L"standard"), sceneFlagBF(0), outroStarted(false), manualFrameAdvanceCount(0)
+{
+    if (flags & 1)
+    {
+        int width = ScreenWidth(GUI::GUIManager::Get()->GetScreenRect());
+        int height = ScreenHeight(GUI::GUIManager::Get()->GetScreenRect());
+        reinterpret_cast<TexManager::TextureManager::TexturePtr &>(renderTarget) =
+            TexManager::TextureManager::Get()->CreateRenderTarget(&name, width, height, 1, 3, 1, 0, 0);
+    }
+    movieView->SetUserData(this);
+    movieView->Restart();
+    movieView->SetVariable("_root.Filename", movieName.ToNarrow().c_str());
+    movieView->SetVariable("_root.OriginalStageWidth", GFxValue(double(stageWidth)));
+    movieView->SetVariable("_root.OriginalStageHeight", GFxValue(double(stageHeight)));
+}
+
+// FUNCTION: 0x0051A2F0
+void GuiMovie::Reset()
+{
+    RemoveFromRenderer();
+    Multithreading::ScopedLock lock(&g_observerMutex, false);
+    if (g_graphics && g_graphics->GetByte_0x16C())
+        lock.Lock(-1);
+    observersByLabel.map.clear();
+    observersById.DeleteValues();
+    state = 0;
 }
 
 // FUNCTION: 0x0051A3C0
@@ -505,50 +565,6 @@ void GuiMovie::Step(float dt, float dt2, bool gated)
     }
 }
 
-// FUNCTION: 0x0051A2F0
-void GuiMovie::Reset()
-{
-    RemoveFromRenderer();
-    Multithreading::ScopedLock lock(&g_observerMutex, false);
-    if (g_graphics && g_graphics->GetByte_0x16C())
-        lock.Lock(-1);
-    observersByLabel.map.clear();
-    observersById.DeleteValues();
-    state = 0;
-}
-
-static inline int ScreenWidth(const GUI::ScreenRect &rect)
-{
-    return rect.right;
-}
-
-static inline int ScreenHeight(const GUI::ScreenRect &rect)
-{
-    return rect.bottom;
-}
-
-// FUNCTION: 0x0051A040
-GuiMovie::GuiMovie(const ECBase::ECString &movieName, GPtr<GFxMovieView> view, int scene, int stageWidth,
-                   int stageHeight, unsigned int movieFlags)
-    : name(movieName), movieView(view), sceneId(scene), flags(movieFlags), active(true), outroFlag(false), layer(-1),
-      timeScale(1.0f), flags34(0), state(0), observersByLabel(0), observersById(), nextObserverId(0x7fffffff),
-      renderTarget(0), pendingTokenIds(0), pendingTokenValues(0), tokenObserverAddBatch(0), tokenObserverRemoveIds(0),
-      cursorName(L"standard"), sceneFlagBF(0), outroStarted(false), manualFrameAdvanceCount(0)
-{
-    if (flags & 1)
-    {
-        int width = ScreenWidth(GUI::GUIManager::Get()->GetScreenRect());
-        int height = ScreenHeight(GUI::GUIManager::Get()->GetScreenRect());
-        reinterpret_cast<TexManager::TextureManager::TexturePtr &>(renderTarget) =
-            TexManager::TextureManager::Get()->CreateRenderTarget(&name, width, height, 1, 3, 1, 0, 0);
-    }
-    movieView->SetUserData(this);
-    movieView->Restart();
-    movieView->SetVariable("_root.Filename", movieName.ToNarrow().c_str());
-    movieView->SetVariable("_root.OriginalStageWidth", GFxValue(double(stageWidth)));
-    movieView->SetVariable("_root.OriginalStageHeight", GFxValue(double(stageHeight)));
-}
-
 const char GuiMovie::s_fscRetvalPath[] = "_root.fsc_retval";
 
 template <>
@@ -560,5 +576,3 @@ inline __declspec(noinline) void *&stdext::hash_map<ECBase::ECString, void *>::o
         _Where = this->insert(value_type(_Keyval, mapped_type())).first;
     return (*_Where).second;
 }
-
-// FUNCTION: 0x00519A20 std::vector<GFxValue>::resize

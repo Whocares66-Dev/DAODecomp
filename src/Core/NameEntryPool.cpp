@@ -47,6 +47,16 @@ bool ScriptVariableKey::NameEquals_wstring(ECBase::ECString *other)
     return (table ? table : &ScriptVariableNames::s_instance)->GetEntry(mode)->NameEquals_wstring(other);
 }
 
+// FUNCTION: 0x004E7850
+template <> inline __declspec(noinline) void *ECBase::ECDynArray<void *>::At(unsigned int index)
+{
+    if (index < InlineSize())
+        return &CheckedAt(index);
+    return &s_default;
+}
+extern __declspec(selectany) void *(ECBase::ECDynArray<void *>::*const g_emit_VoidPtr_At)(unsigned int) =
+    &ECBase::ECDynArray<void *>::At;
+
 // FUNCTION: 0x004E78B0
 void NameEntryPool::ReleaseEntry(ScriptVariableNames::Entry **p)
 {

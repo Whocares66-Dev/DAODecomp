@@ -49,6 +49,3 @@ template <> GraphicsStructures::Array<GraphicsStructures::Array<Math::Vector4f> 
 
 // FUNCTION: 0x00573280 ECBase::ECDynArray<Renderer::LightState* >::At
 template void *ECBase::ECDynArray<Renderer::LightState *>::At(unsigned int);
-
-// FUNCTION: 0x00574CB0 ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructures::Mesh>>::Back
-template MeshPointer &ECBase::ECDynArray<MeshPointer>::Back();

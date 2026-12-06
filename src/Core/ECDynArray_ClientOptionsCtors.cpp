@@ -9,11 +9,10 @@ using SmartData::Attribute;
 
 typedef std::pair<int, int> Resolution;
 
-// FUNCTION: 0x005E1070 std::vector<Attribute<ECString> >::resize
-template __declspec(noinline) void std::vector<Attribute<ECString> >::resize(size_type);
-
-// FUNCTION: 0x005E1310 ECBase::ECDynArray<Attribute<ECString> >::ECDynArray
-template ECBase::ECDynArray<Attribute<ECString> >::ECDynArray(const ECBase::ECDynArray<Attribute<ECString> > &);
+template <> inline __declspec(noinline) void ECBase::ECDynArray<Attribute<ECString> >::Resize(unsigned int count)
+{
+    this->resize(count, Attribute<ECString>());
+}
 
 // FUNCTION: 0x005E34E0 ECBase::ECDynArray<Attribute<int> >::ECDynArray
 template ECBase::ECDynArray<Attribute<int> >::ECDynArray(const ECBase::ECDynArray<Attribute<int> > &);
@@ -22,7 +21,7 @@ namespace ECBase
 {
 template <> __forceinline void ECDynArrayResizeDefault(std::vector<Attribute<ECString> > &v, unsigned int n)
 {
-    v.resize(n);
+    static_cast<ECDynArray<Attribute<ECString> > &>(v).Resize(n);
 }
 } // namespace ECBase
 
@@ -39,7 +38,7 @@ template <> inline __declspec(noinline) void ECBase::ECDynArray<Attribute<ECStri
     }
     else if (!empty())
     {
-        resize(0);
+        Resize(0);
     }
 }
 extern __declspec(selectany) void (ECBase::ECDynArray<Attribute<ECString> >::*const g_emit_AttrECString_Clear)(bool) =

@@ -18,6 +18,8 @@
 #include "GraphicsStructures/SelectionBox.h"
 
 Messages::ClassInfo GUI::GUISystem::s_classInfo = {-1, 0};
+// FUNCTION: 0x00ACF520 `dynamic initializer for 'GUI::GUISystem::s_name''
+// FUNCTION: 0x00AD5CD0 `dynamic atexit destructor for 'GUI::GUISystem::s_name''
 ECBase::ECString GUI::GUISystem::s_name(L"GUI");
 
 extern Eclipse::IGraphicsInternal *g_graphics;
