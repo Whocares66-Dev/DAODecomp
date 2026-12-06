@@ -1,6 +1,35 @@
 // The original translation unit of the object 0x0062EA50..0x0063BF60 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/CorePCH.h"
+#include "SmartData/Attribute.h"
+#include "TlkString.h"
+
+class CCCreature;
+
+namespace ECBase
+{
+// External COMDAT owned by GUIPaperdollScene.cpp.
+template <> ECDynArray<CCCreature *>::ECDynArray(unsigned int);
+} // namespace ECBase
+
+// External std::vector / Attribute COMDATs owned by GUIScreenshots.cpp, PartyTacticEntry.cpp,
+// GroupHostility.cpp, AbilityGUIInfo.cpp, ClientAIMaster.cpp, GUIPaperdollScene.cpp.
+typedef SmartData::Attribute<bool, SmartData::NoMemberLookup> CCPartyBoolAttr;
+template <>
+void std::vector<CCPartyBoolAttr>::_Insert_n(std::vector<CCPartyBoolAttr>::iterator, size_type,
+                                             const CCPartyBoolAttr &);
+template <> std::vector<CCPartyBoolAttr> &std::vector<CCPartyBoolAttr>::operator=(const std::vector<CCPartyBoolAttr> &);
+template <>
+SmartData::Attribute<bool, SmartData::NoMemberLookup>::Attribute(
+    const SmartData::Attribute<bool, SmartData::NoMemberLookup> &);
+template <> SmartData::Attribute<bool, SmartData::NoMemberLookup>::~Attribute();
+template <> SmartData::Attribute<TlkString, SmartData::NoMemberLookup>::~Attribute();
+template <> SmartData::Attribute<unsigned int, SmartData::NoMemberLookup>::~Attribute();
+template <> SmartData::Attribute<int, SmartData::NoMemberLookup>::~Attribute();
+template <> SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup>::~Attribute();
+template <> SmartData::Attribute<CCCreature *, SmartData::PointerMemberLookup>::~Attribute();
+
 #include "CCParty.h"
 #include "CreatureAbilities.h"
 #include "CodexEntry.h"

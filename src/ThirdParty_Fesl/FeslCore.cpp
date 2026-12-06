@@ -855,10 +855,14 @@ static __forceinline void NotifyConnected(TransactorImpl *transactor)
 
 #include "Fesl/FeslStatService.h"
 
+// FUNCTION: 0x0041CAD0 Fesl::Debug::`scalar deleting destructor'
+
 // FUNCTION: 0x0041CAF0
 Fesl::IntrusiveList::IntrusiveList() : count(0), head(0), tail(0)
 {
 }
+
+// FUNCTION: 0x0041CB00 Fesl::FeslDate::~FeslDate
 
 namespace Fesl
 {
@@ -1277,31 +1281,11 @@ Fesl::AriesConnection *FUN_00426D60(int size);
 
 typedef bool (ErrorQueue::*QueueCallback)(int code, Fesl::MemberCallback callback, void *context);
 
-// FUNCTION: 0x0041CAD0 Fesl::Debug::`scalar deleting destructor'
-
-// FUNCTION: 0x0041CB00 Fesl::FeslDate::~FeslDate
-
 namespace Fesl
 {
-// FUNCTION: 0x00421500 eastl::fixed_node_pool<28,32,4,0,1,Fesl::ContainerAllocator>::fixed_node_pool
-
-// FUNCTION: 0x004258F0 eastl::fixed_node_pool<28,32,4,0,1,Fesl::ContainerAllocator>::fixed_node_pool
-
-// FUNCTION: 0x00425BC0 eastl::uninitialized_copy_impl<eastl::generic_iterator<Fesl::PendingTransaction *>>
-
 // FUNCTION: 0x0041CB30 Fesl::NullLogger::`scalar deleting destructor'
 
 } // namespace Fesl
-
-// FUNCTION: 0x0042A2D0 eastl::VectorBase<Fesl::PendingTransaction,eastl::fixed_vector_allocator<92,128,4,0,1,Fesl::ContainerAllocator> >::DoAllocate
-
-// FUNCTION: 0x0042ED10 eastl::vector<Fesl::PendingTransaction, eastl::fixed_vector_allocator<92,128,4,0,1,Fesl::ContainerAllocator> >::~vector
-
-// FUNCTION: 0x0042ED70 eastl::vector<Fesl::PendingTransaction,eastl::fixed_vector_allocator<92,128,4,0,1,Fesl::ContainerAllocator> >::reserve
-
-// FUNCTION: 0x0042EE30 eastl::vector<Fesl::PendingTransaction, eastl::fixed_vector_allocator<92,128,4,0,1,Fesl::ContainerAllocator> >::DoInsertValue
-
-// FUNCTION: 0x0042F740 eastl::vector<Fesl::PendingTransaction, eastl::fixed_vector_allocator<92,128,4,0,1,Fesl::ContainerAllocator> >::push_back
 
 // FUNCTION: 0x0041CB50 Fesl::ServiceHub::`scalar deleting destructor'
 
@@ -1322,7 +1306,6 @@ namespace Fesl
 }
 
 // FUNCTION: 0x0041CC30 Fesl::ManagerBase::`scalar deleting destructor'
-// FUNCTION: 0x0041E4A0 Fesl::ManagerBase::~ManagerBase
 
 #pragma inline_depth()
 
@@ -2436,6 +2419,8 @@ void ServiceHubImpl::DisconnectFesl()
         theaterConnection->Close();
     }
 }
+
+// FUNCTION: 0x0041E4A0 Fesl::ManagerBase::~ManagerBase
 
 namespace Fesl
 {
@@ -4782,6 +4767,8 @@ void *__stdcall FUN_004214A0(unsigned n)
 
 eastl::uint32_t_may_alias eastl::gEmptyString = 0;
 
+// FUNCTION: 0x00421500 eastl::fixed_node_pool<28,32,4,0,1,Fesl::ContainerAllocator>::fixed_node_pool
+
 // FUNCTION: 0x00421550
 void *Fesl::CharBuffer::Allocate(size_t size)
 {
@@ -5865,6 +5852,8 @@ void ConnectionStateNotifier::operator delete(void *memory)
         free(memory);
 }
 
+// FUNCTION: 0x004235B0 Fesl::ConnectionStateNotifier::`scalar deleting destructor'
+
 // FUNCTION: 0x00423600 Fesl::ConnectionStateSource::`scalar deleting destructor'
 ConnectionStateSource::~ConnectionStateSource()
 {
@@ -5877,8 +5866,6 @@ ConnectionStateNotifier::ConnectionStateNotifier()
 {
     currentValue = 0;
 }
-
-// FUNCTION: 0x004235B0 Fesl::ConnectionStateNotifier::`scalar deleting destructor'
 
 // FUNCTION: 0x00423620
 ConnectionStateNotifier *FUN_00423620()
@@ -7604,6 +7591,8 @@ void eastl::RBTreeErase(FeslTreeNode *node, FeslTreeNode *tree)
     }
 }
 
+// FUNCTION: 0x004258F0 eastl::fixed_node_pool<28,32,4,0,1,Fesl::ContainerAllocator>::fixed_node_pool
+
 // FUNCTION: 0x00425940 eastl::basic_string<char,eastl::allocator>::DeallocateSelf
 
 static __forceinline const size_t &MaxCapacity(const size_t &first, const size_t &second)
@@ -7697,8 +7686,10 @@ template <> eastl::string &eastl::string::append(const char *begin, const char *
 
 namespace Fesl
 {
+// FUNCTION: 0x00425BC0 eastl::uninitialized_copy_impl<eastl::generic_iterator<Fesl::PendingTransaction *>>
+
 // FUNCTION: 0x00425C00
-inline NullLogger *FUN_00425C00()
+NullLogger *FUN_00425C00()
 {
     return NullLogger::GetInstance();
 }
@@ -9985,6 +9976,8 @@ template <> eastl::string &eastl::string::assign(const char *begin, const char *
     }
     return *this;
 }
+
+// FUNCTION: 0x0042A2D0 eastl::VectorBase<Fesl::PendingTransaction,eastl::fixed_vector_allocator<92,128,4,0,1,Fesl::ContainerAllocator> >::DoAllocate
 
 // FUNCTION: 0x0042A320
 int *Fesl::IntVector::FUN_0042A320(int count)
@@ -12328,6 +12321,12 @@ void Wrapper::Append(const char *s)
     AppendRange(s, s + strlen(s));
 }
 
+// FUNCTION: 0x0042ED10 eastl::vector<Fesl::PendingTransaction, eastl::fixed_vector_allocator<92,128,4,0,1,Fesl::ContainerAllocator> >::~vector
+
+// FUNCTION: 0x0042ED70 eastl::vector<Fesl::PendingTransaction,eastl::fixed_vector_allocator<92,128,4,0,1,Fesl::ContainerAllocator> >::reserve
+
+// FUNCTION: 0x0042EE30 eastl::vector<Fesl::PendingTransaction, eastl::fixed_vector_allocator<92,128,4,0,1,Fesl::ContainerAllocator> >::DoInsertValue
+
 // FUNCTION: 0x0042EF70 Fesl::StateMachine::StateMachine
 Fesl::StateMachine::StateMachine()
 {
@@ -12530,6 +12529,8 @@ void TransactorImpl::Idle(int now)
         DAT_00C1D9E8->Write("Queued packet missed from congestion, will try next idle.\n");
     }
 }
+
+// FUNCTION: 0x0042F740 eastl::vector<Fesl::PendingTransaction, eastl::fixed_vector_allocator<92,128,4,0,1,Fesl::ContainerAllocator> >::push_back
 
 // Reports services and managers that were not cleaned up; the members' destructors free the registration tree and
 // the vector's overflow storage.

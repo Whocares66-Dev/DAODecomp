@@ -1,11 +1,43 @@
 // The original translation unit of the object 0x005DD600..0x005ECA90 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/AppPCH.h"
+
+namespace ECBase
+{
+// External COMDATs owned by other TUs (AnimModelLods.cpp, CClientExoApp.cpp).
+template <> ECDynArray<ECString>::ECDynArray(unsigned int);
+template <> ECDynArray<ECString>::ECDynArray(const ECDynArray<ECString> &);
+template <> ECDynArray<ECString>::~ECDynArray();
+} // namespace ECBase
+
+// External std::vector COMDATs owned by AIMaster.cpp / AnimModelLods.cpp / AnimBase.cpp.
+template <> std::vector<unsigned int>::vector();
+template <> void std::vector<unsigned int>::_Xlen();
+template <> unsigned int *std::vector<unsigned int>::_Ufill(unsigned int *, size_type, const unsigned int &);
+template <> std::vector<ECBase::ECString>::vector(const std::vector<ECBase::ECString> &);
+template <> std::vector<ECBase::ECString>::~vector();
+template <>
+std::vector<ECBase::ECString> &std::vector<ECBase::ECString>::operator=(const std::vector<ECBase::ECString> &);
+template <> void std::vector<ECBase::ECString>::push_back(const ECBase::ECString &);
+
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
 #pragma intrinsic(_ReadWriteBarrier)
 #include "CClientOptions.h"
+
+// External Attribute COMDATs owned by ClientAIMaster.cpp / GroupHostility.cpp / PartyTacticEntry.cpp /
+// CClientExoApp.cpp.
+template <> SmartData::Attribute<int, SmartData::NoMemberLookup>::~Attribute();
+template <> SmartData::Attribute<bool, SmartData::NoMemberLookup>::~Attribute();
+template <> SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup>::~Attribute();
+template <>
+SmartData::Attribute<bool, SmartData::NoMemberLookup>::Attribute(
+    const SmartData::Attribute<bool, SmartData::NoMemberLookup> &);
+template <>
+SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup>::Attribute(
+    const SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup> &);
 
 bool IsLogSuppressed();
 
