@@ -5,6 +5,7 @@
 #include "PCH/CorePCH.h"
 #include "CRules.h"
 #include "CClientExoApp.h"
+#include "CClientOptions.h"
 
 extern CRules *g_rules;
 

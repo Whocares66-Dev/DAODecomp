@@ -5,6 +5,7 @@
 #include "SaveGame.h"
 #include "Gff4/FieldIds.h"
 #include "CClientExoApp.h"
+#include "CClientOptions.h"
 #include "CCParty.h"
 #include "CCPlayer.h"
 #include "CCModule.h"
