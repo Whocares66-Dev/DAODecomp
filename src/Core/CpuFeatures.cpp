@@ -11,7 +11,6 @@
 #include "PCH/CorePCH.h"
 #include <excpt.h>
 #include "CpuFeatures.h"
-#include "WideStringStream.h"
 
 // FUNCTION: 0x004D2480
 bool CpuFeatures::DetectSSE()
@@ -77,9 +76,4 @@ void *CpuFeatures::Get()
 {
     static CpuFeatures s_instance;
     return &s_instance;
-}
-
-// FUNCTION: 0x004D2640
-WideStringStream::~WideStringStream()
-{
 }

@@ -88,14 +88,7 @@ __declspec(align(16)) struct DistanceVec4
     }
 };
 
-__forceinline DistanceVec4 TranslationOf(float *t)
-{
-    DistanceVec4 r;
-    r.x = t[3];
-    r.y = t[7];
-    r.z = t[11];
-    return r;
-}
+__forceinline DistanceVec4 TranslationOf(float *t);
 
 namespace Renderer
 {
@@ -182,6 +175,8 @@ extern __declspec(selectany) float(__cdecl *const g_emit_Vector4f_DistanceSquare
 
 namespace Renderer
 {
+void __cdecl ResolveUmbraDepthPassIds(bool flag);
+
 // FUNCTION: 0x0045B0F0
 bool NodePositionDistanceLess::operator()(Graphics::IRenderableNode *a, Graphics::IRenderableNode *b)
 {
@@ -205,21 +200,6 @@ bool NodePositionDistanceLess::operator()(Graphics::IRenderableNode *a, Graphics
     float dA = (ref.y * ref.y + ref.x * ref.x) + ref.z * ref.z;
     float dB = (pb.y * pb.y + pb.x * pb.x) + pb.z * pb.z;
     return dA > dB;
-}
-
-// FUNCTION: 0x0045B1E0
-void __cdecl ResolveUmbraDepthPassIds(bool flag)
-{
-    g_umbraDrawDisabled = flag;
-    ECBase::ECString depthWrite(L"DepthWrite");
-    ECBase::ECString opaque(L"OpaqueDepthWrite");
-    ECBase::ECString lowLod(L"DepthWriteLowLOD");
-    int a = Graphics::MaterialSemantic::NameToId(depthWrite);
-    int b = Graphics::MaterialSemantic::NameToId(opaque);
-    int c = Graphics::MaterialSemantic::NameToId(lowLod);
-    static_cast<SubmissionQueueNULL *>(g_umbraSubmissionQueue)->f8 = a;
-    static_cast<SubmissionQueueNULL *>(g_umbraSubmissionQueue)->fC = b;
-    static_cast<SubmissionQueueNULL *>(g_umbraSubmissionQueue)->f10 = c;
 }
 
 } // namespace Renderer
@@ -250,6 +230,15 @@ bool Renderer::TransformDistanceLess::operator()(Graphics::IRenderableNode *a, G
     return la < lb;
 }
 
+__forceinline DistanceVec4 TranslationOf(float *t)
+{
+    DistanceVec4 r;
+    r.x = t[3];
+    r.y = t[7];
+    r.z = t[11];
+    return r;
+}
+
 // FUNCTION: 0x0045B4D0
 void Renderer::InitUmbra(bool toolset)
 {
@@ -270,6 +259,21 @@ void Renderer::InitUmbra(bool toolset)
         g_umbraSkippedForMultiGpu = caps->gpuCount > 1;
     }
     static_cast<Console::Console *>(Console::Console::Get())->SetField_0x7C(reinterpret_cast<int>(&g_viewState));
+}
+
+// FUNCTION: 0x0045B1E0
+void __cdecl Renderer::ResolveUmbraDepthPassIds(bool flag)
+{
+    g_umbraDrawDisabled = flag;
+    ECBase::ECString depthWrite(L"DepthWrite");
+    ECBase::ECString opaque(L"OpaqueDepthWrite");
+    ECBase::ECString lowLod(L"DepthWriteLowLOD");
+    int a = Graphics::MaterialSemantic::NameToId(depthWrite);
+    int b = Graphics::MaterialSemantic::NameToId(opaque);
+    int c = Graphics::MaterialSemantic::NameToId(lowLod);
+    static_cast<SubmissionQueueNULL *>(g_umbraSubmissionQueue)->f8 = a;
+    static_cast<SubmissionQueueNULL *>(g_umbraSubmissionQueue)->fC = b;
+    static_cast<SubmissionQueueNULL *>(g_umbraSubmissionQueue)->f10 = c;
 }
 
 // FUNCTION: 0x0045BDB0

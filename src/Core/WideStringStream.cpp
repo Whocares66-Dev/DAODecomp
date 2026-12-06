@@ -1,17 +1,13 @@
-// The original translation unit of the object 0x004D2660..0x004D2A60 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x004D2640..0x004D2A60 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
 #include "PCH/CorePCH.h"
 #include "WideStringStream.h"
-// The original CpuFeatures translation unit, restored from the exe's layout:
-// its object runs from 0x004D2480 to 0x004D2640, after the Messages object
-// (Messages::FromText 0x004D2320) and before the WideStringStream object
-// (0x004D2640), with the functions in this order (the two __except
-// filter/handler funclets of each detector, 0x004D24DC/0x004D24EC and
-// 0x004D258D/0x004D259D, come with their functions). tools/tu_extent.py
-// 0x004D2600.
-#include <excpt.h>
-#include "CpuFeatures.h"
+
+// FUNCTION: 0x004D2640
+WideStringStream::~WideStringStream()
+{
+}
 
 // FUNCTION: 0x004D2660
 ECBase::ECString WideStringStream::str() const
