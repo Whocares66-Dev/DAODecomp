@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x0064B570..0x0064C3F0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GamePCH.h"
 #define _interlockedbittestandset _intrin_bittestandset
 #define _interlockedbittestandreset _intrin_bittestandreset
 #include "Gff4/BlockRef.h"

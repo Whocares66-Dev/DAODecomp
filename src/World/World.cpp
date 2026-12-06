@@ -89,6 +89,8 @@ static __forceinline Math::CollisionOutputParameter &HitAt(ECBase::ECDynArray<Ma
     return g_collisionOutputParameter;
 }
 
+// FUNCTION: 0x0063C4B0 ECBase::ECDynArray<unsigned int>::IndexOf
+
 // FUNCTION: 0x00648B10
 World::HitResult::HitResult()
 {
@@ -212,6 +214,8 @@ bool World::IsRayClear(const void *from, const void *to, unsigned int mask, floa
                                             mask, false);
     return !hit;
 }
+
+// FUNCTION: 0x00648F90 ECBase::ECDynArray<Math::CollisionOutputParameter>::Reserve
 
 // FUNCTION: 0x00648FC0
 void World::RaycastObjectIds(void *ids, const float *from, const float *to, unsigned int mask)
@@ -455,7 +459,3 @@ MapWithDescriptor DAT_00c3486c((LocString()));
 // FUNCTION: 0x00AD6D10 `dynamic atexit destructor for 'DAT_00c347fc''
 // FUNCTION: 0x00AD6D20 `dynamic atexit destructor for 'DAT_00c34834''
 // FUNCTION: 0x00AD6D30 `dynamic atexit destructor for 'DAT_00c3486c''
-
-// FUNCTION: 0x00648F90 ECBase::ECDynArray<Math::CollisionOutputParameter>::Reserve
-
-// FUNCTION: 0x0063C4B0 ECBase::ECDynArray<unsigned int>::IndexOf

@@ -385,6 +385,8 @@ inline unsigned int &ObjIdAt(ECBase::ECDynArray<unsigned int> &a, unsigned int n
     return a.s_default;
 }
 
+// FUNCTION: 0x00640330 ECBase::ECDynArray<GameModeRequest>::IsEmpty
+
 // From src/GameModes/0x00640360_GameModeController_HasLoadingRequest.cpp
 // FUNCTION: 0x00640360
 bool GameModeController::HasLoadingRequest()
@@ -1531,5 +1533,3 @@ MapWithDescriptor DAT_00c34700((LocString()));
 // FUNCTION: 0x00AD0AE0 `dynamic initializer for 'DAT_00c34738''
 // FUNCTION: 0x00AD6CE0 `dynamic atexit destructor for 'DAT_00c34738''
 MapWithDescriptor DAT_00c34738((LocString()));
-
-// FUNCTION: 0x00640330 ECBase::ECDynArray<GameModeRequest>::IsEmpty

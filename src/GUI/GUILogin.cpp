@@ -1364,6 +1364,16 @@ void GUI::GUILogin::RegisterHandler_DoCreateAccountMessage()
     ((MessageRegistry *)this)->Register(StaticClassInfo(), &DoCreateAccountMessage::s_classInfo, h);
 }
 
+// FUNCTION: 0x0061C110 SmartData::Attribute<ECBase::ECDynArray<GUIISOEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
+
+// FUNCTION: 0x0061C190 SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<GUIISOEntry *> >::GetMemberName
+
+// FUNCTION: 0x0061C210 SmartData::Attribute<ECBase::ECDynArray<GUIISOEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
+
+// FUNCTION: 0x0061C230 SmartData::Attribute<ECBase::ECDynArray<GUIISOEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
+
+// FUNCTION: 0x0061C260 SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUIISOEntry *> >::GetValue
+
 // FUNCTION: 0x0061C2C0
 void GUI::GUILogin::SelectDefaultCountry()
 {
@@ -1381,6 +1391,8 @@ void GUI::GUILogin::SelectDefaultCountry()
         }
     }
 }
+
+// FUNCTION: 0x0061C440 SmartData::Attribute<ECBase::ECDynArray<GUIISOEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
 // FUNCTION: 0x0061C4C0
 void GUI::GUILogin::ClearCountryList()
@@ -1512,18 +1524,6 @@ template <class T> bool SmartData::PointerArrayMemberIteratorImpl<T>::IsValid()
 {
     return index >= 0 && index < PointerArrayAccess<T>::Size(view);
 }
-
-// FUNCTION: 0x0061C110 SmartData::Attribute<ECBase::ECDynArray<GUIISOEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
-
-// FUNCTION: 0x0061C190 SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<GUIISOEntry *> >::GetMemberName
-
-// FUNCTION: 0x0061C210 SmartData::Attribute<ECBase::ECDynArray<GUIISOEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
-
-// FUNCTION: 0x0061C230 SmartData::Attribute<ECBase::ECDynArray<GUIISOEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
-
-// FUNCTION: 0x0061C260 SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUIISOEntry *> >::GetValue
-
-// FUNCTION: 0x0061C440 SmartData::Attribute<ECBase::ECDynArray<GUIISOEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
 // FUNCTION: 0x0061CB60 SmartData::Attribute<ECBase::ECDynArray<GUIISOEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 

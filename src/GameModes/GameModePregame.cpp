@@ -326,7 +326,7 @@ void GameModePregame::RegisterHandler_ShowCreditsMessage()
 
 // From src/GameModes/0x0064D180_GameModePregameData_FreeContents.cpp
 // FUNCTION: 0x0064D180
-inline void GameModePregameData::FreeContents()
+void GameModePregameData::FreeContents()
 {
     PopupData *p = popup;
     if (p != 0)
@@ -335,11 +335,6 @@ inline void GameModePregameData::FreeContents()
         ::operator delete(p);
         popup = 0;
     }
-}
-
-GameModePregameData *CreateGameModePregameDataForVtable()
-{
-    return new GameModePregameData;
 }
 
 // Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.

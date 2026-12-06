@@ -39,6 +39,14 @@
 #include "ItemMove.h"
 #include "Gff4/BlockRef.h"
 #include "Gff4/RootedFile.h"
+#include "SaveGame.h"
+#include "PartyMemberApproval.h"
+#include "Gff4/Block.h"
+#include "Gff4/Field.h"
+#include "Gff4/FieldIds.h"
+#include "Gff4/File.h"
+#include "Gff4/TemplateView.h"
+#include <string.h>
 #include "FocusCameraOnObject.h"
 #include "GUI/ForceInventoryRefreshMessage.h"
 #include "GUI/DragonAgeGUISystem.h"
@@ -54,6 +62,7 @@
 #include "SelectNextCharacterMessage.h"
 #include "SelectPreviousCharacterMessage.h"
 #include "SelectPartyMemberIndexMessage.h"
+#include "Messages/DataStream.h"
 #include "MessageRegistry.h"
 #include "Messages/MessageFactoryRegistry.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
@@ -61,6 +70,12 @@
 // Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
 template __declspec(noinline) void std::vector<unsigned int>::resize(size_type);
 
+Messages::ClassInfo FocusCameraOnObject::s_classInfo = {-1, 0};
+unsigned int FocusCameraOnObject::GetType::s_guard;
+Messages::ClassInfo HideAlertMessage::s_classInfo = {-1, 0};
+unsigned int HideAlertMessage::GetType::s_guard;
+Messages::ClassInfo HideUberAlertMessage::s_classInfo = {-1, 0};
+unsigned int HideUberAlertMessage::GetType::s_guard;
 Messages::ClassInfo CCParty::s_classInfo = {-1, 0};
 
 #pragma intrinsic(_ReadWriteBarrier)
@@ -68,6 +83,20 @@ Messages::ClassInfo CCParty::s_classInfo = {-1, 0};
 // Emitted by src/Data/Attribute.cpp, AttributeLinkDefs.cpp, Inventory.cpp, CCPlaceable.cpp;
 // keep bodies unseen here so VC8 preserves original register allocation and call scheduling.
 template <> unsigned int SmartData::Attribute<unsigned int>::Get() const throw();
+
+template <>
+__declspec(noalias) SmartData::Attribute<CCCreature *, SmartData::PointerMemberLookup>::Attribute(
+    CCCreature *const &) throw();
+
+template <>
+inline __declspec(noinline) CCCreature *SmartData::Attribute<CCCreature *, SmartData::PointerMemberLookup>::Get() const
+    throw()
+{
+    return this->value;
+}
+
+// Defined in src/Game/CCCreatureTextHelpers.cpp (folds with 0x006BFB00).
+template <> ECBase::ECString SmartData::Attribute<CCCreature *, SmartData::PointerMemberLookup>::GetText();
 
 template <> Backpack **SmartData::Attribute<Backpack *, SmartData::IndexedPointerMemberLookup>::GetValueAddress();
 
@@ -91,9 +120,6 @@ template <class T> static __forceinline typename std::vector<T>::size_type CallV
 template __declspec(noinline) bool std::vector<unsigned int>::empty() const;
 
 template __declspec(noinline) bool std::vector<CCCreature *>::empty() const;
-
-// Keep the call out of line and let VC8 see that push_back does not modify the ID.
-template __declspec(noinline) void std::vector<unsigned int>::push_back(const unsigned int &);
 
 template __declspec(noinline) void std::vector<CCCreature *>::push_back(CCCreature *const &);
 
@@ -385,9 +411,6 @@ template <> inline __declspec(noinline) bool SmartData::Attribute<bool>::Get() c
     return this->value;
 }
 
-#include "SaveGame.h"
-#include "Gff4/FieldIds.h"
-
 struct InventoryFlagsLoadGuard
 {
     unsigned int saved;
@@ -419,6 +442,70 @@ inline __declspec(noinline) PartyMemberRecord::PartyMemberRecord(unsigned int ow
     unk14 = 0;
     unk18 = 0;
     unk1C = 0;
+}
+
+// From src/Messaging/0x0062EAB0_FocusCameraOnObject_GetType.cpp
+// FUNCTION: 0x0062EAB0
+void *FocusCameraOnObject::GetType()
+{
+    if ((FocusCameraOnObject::GetType::s_guard & 1) == 0)
+    {
+        FocusCameraOnObject::GetType::s_guard = FocusCameraOnObject::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// From src/Messaging/0x0062EAF0_FocusCameraOnObject_InitType.cpp
+// FUNCTION: 0x0062EAF0
+void FocusCameraOnObject::InitType()
+{
+    if ((GetType::s_guard & 1) == 0)
+    {
+        GetType::s_guard = GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    if (s_classInfo.id == -1 && (Messages::GameMessage::GetType::s_guard & 1) == 0)
+    {
+        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void FocusCameraOnObject::vf28(int)
+{
+}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void FocusCameraOnObject::vf1C(int, int)
+{
+}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void FocusCameraOnObject::vf24(int, int)
+{
+}
+
+// the exe folds this trivial body with bytes c21000cccccc (0x0041D430)
+void FocusCameraOnObject::vf20(int, int, int, int)
+{
+}
+
+// Read: the exe folds this body with Messages::Message::Read_* (0x007749C0)
+void FocusCameraOnObject::Read(void *stream)
+{
+    static_cast<Messages::DataStream *>(stream)->ReadUInt32(&targetObjectId);
 }
 
 // FUNCTION: 0x0062EB50
@@ -534,12 +621,93 @@ ItemLocationKey *ItemIteratorHandle::CurrentLocation(ItemLocationKey *out) const
     return dst;
 }
 
+// From src/Messaging/0x0062EEE0_HideAlertMessage_GetType.cpp
+// FUNCTION: 0x0062EEE0
+void *HideAlertMessage::GetType()
+{
+    if ((GetType::s_guard & 1) == 0)
+    {
+        GetType::s_guard = GetType::s_guard | 1;
+        s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// From src/Messaging/0x0062EF10_HideAlertMessage_InitType.cpp
+// FUNCTION: 0x0062EF10
+void HideAlertMessage::InitType()
+{
+    if ((GetType::s_guard & 1) == 0)
+    {
+        GetType::s_guard = GetType::s_guard | 1;
+        s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+}
+
+// Read: the exe folds this body with Messages::Message::Read_* (0x00775B90)
+void HideAlertMessage::Read(void *stream)
+{
+    static_cast<Messages::DataStream *>(stream)->ReadInt32(&alertType);
+}
+
+// From src/Messaging/0x0062EF30_HideUberAlertMessage_GetType.cpp
+// FUNCTION: 0x0062EF30
+void *HideUberAlertMessage::GetType()
+{
+    if ((GetType::s_guard & 1) == 0)
+    {
+        GetType::s_guard = GetType::s_guard | 1;
+        s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// From src/Messaging/0x0062EF60_HideUberAlertMessage_InitType.cpp
+// FUNCTION: 0x0062EF60
+void HideUberAlertMessage::InitType()
+{
+    if ((GetType::s_guard & 1) == 0)
+    {
+        GetType::s_guard = GetType::s_guard | 1;
+        s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+}
+
 // Inline linkage keeps VC8 from propagating the callee's register usage into
 // RegisterClass.
 // FUNCTION: 0x0062EF80
 inline __declspec(noinline) Messages::ClassInfo *CCParty::StaticClassInfo()
 {
     DAO_CLASS_INFO_BODY(SmartData::SmartObject::StaticClassInfo())
+}
+
+// From src/Messaging/0x0062EFE0_HideAlertMessage_Create.cpp
+// FUNCTION: 0x0062EFE0
+void *HideAlertMessage::Create()
+{
+    return new HideAlertMessage();
+}
+
+// From src/Messaging/0x0062F060_HideUberAlertMessage_Create.cpp
+// FUNCTION: 0x0062F060
+void *HideUberAlertMessage::Create()
+{
+    return new HideUberAlertMessage();
+}
+
+// From src/Messaging/0x0062F110_FocusCameraOnObject_Clone.cpp
+// FUNCTION: 0x0062F110
+void *FocusCameraOnObject::Clone()
+{
+    return new FocusCameraOnObject(*this);
+}
+
+// From src/Messaging/0x0062F180_FocusCameraOnObject_GetName.cpp
+// FUNCTION: 0x0062F180
+void *FocusCameraOnObject::GetName()
+{
+    static ECBase::ECString s_name(L"FocusCameraOnObject");
+    return &s_name;
 }
 
 // From src/Game/0x0062F1F0_CCParty_HandleMessage_ToggleHoldPartyMessage.cpp
@@ -617,6 +785,39 @@ unsigned int CCParty::GetHero()
 {
     return this->hero.Get();
 }
+
+// From src/Messaging/0x0062F3A0_HideAlertMessage_Clone.cpp
+// FUNCTION: 0x0062F3A0
+void *HideAlertMessage::Clone()
+{
+    HideAlertMessage *p = new HideAlertMessage(*this);
+    return p;
+}
+
+// From src/Messaging/0x0062F410_HideAlertMessage_GetName.cpp
+// FUNCTION: 0x0062F410
+void *HideAlertMessage::GetName()
+{
+    static ECBase::ECString s_name(L"HideAlertMessage");
+    return &s_name;
+}
+
+// From src/Messaging/0x0062F480_HideUberAlertMessage_Clone.cpp
+// FUNCTION: 0x0062F480
+void *HideUberAlertMessage::Clone()
+{
+    return new HideUberAlertMessage(*this);
+}
+
+// From src/Messaging/0x0062F4F0_HideUberAlertMessage_GetName.cpp
+// FUNCTION: 0x0062F4F0
+void *HideUberAlertMessage::GetName()
+{
+    static ECBase::ECString s_name(L"HideUberAlertMessage");
+    return (void *)&s_name;
+}
+
+// FUNCTION: 0x0062F560 ECBase::ECDynArray<CCCreature *>::operator[]
 
 // FUNCTION: 0x0062F820
 void CCParty::SendInventoryFullTelemetry(bool *added)
@@ -1148,6 +1349,22 @@ void CCParty::RegisterHandler_ToggleRunWalkMessage()
     ((MessageRegistry *)this)->Register(StaticClassInfo(), &ToggleRunWalkMessage::s_classInfo, h);
 }
 
+// PartyPickerEntry declares no destructor: the compiler-generated one (no
+// vftable stores, as in the exe) is emitted here.
+// From src/GUI/0x00630B80_PartyPickerEntry_PartyPickerEntry.cpp
+// FUNCTION: 0x00630B80
+PartyPickerEntry::PartyPickerEntry()
+    : id(0), tag(ECBase::ECString()), wantState(0), name(LocString()), creature((CCCreature *)0)
+{
+    AddNamedMember(L"ObjectID", &id);
+    AddNamedMember(L"Tag", &tag);
+    AddNamedMember(L"State", &wantState);
+    AddNamedMember(L"Name", &name);
+    AddNamedMember(L"Creature", &creature);
+}
+
+// FUNCTION: 0x00630EA0 PartyPickerEntry::~PartyPickerEntry
+
 // FUNCTION: 0x00630F60
 void CCParty::Update(float dt)
 {
@@ -1315,6 +1532,17 @@ void CCParty::OnItemRemoved(void *item)
     }
 }
 
+// From src/Scripting/0x006316D0_CCParty_IsSelected.cpp
+// FUNCTION: 0x006316D0
+bool CCParty::IsSelected(unsigned int id)
+{
+    if (id != 0xffffffff)
+    {
+        return selectedIds.VectorContains(id);
+    }
+    return false;
+}
+
 // FUNCTION: 0x006316F0
 int CCParty::IsInPartyPool(unsigned int value)
 {
@@ -1391,6 +1619,118 @@ int CCParty::IsNonPartyFollower(unsigned int id)
 {
     return this->nonPartyFollowerIds.VectorContains(id);
 }
+
+// FUNCTION: 0x00631910 SmartData::Attribute<ECBase::ECDynArray<unsigned int>,ObjectIDArrayMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
+
+// FUNCTION: 0x00631990
+template <>
+inline void *ObjectIDArrayMemberLookup<ECBase::ECDynArray<unsigned int> >::GetMemberName(
+    ECBase::ECDynArray<unsigned int> *, unsigned int index)
+{
+    static ECBase::ECString s_name;
+    s_name.IntToWide(index);
+    return &s_name;
+}
+
+// FUNCTION: 0x00631A10
+template <>
+inline void *SmartData::Attribute<ECBase::ECDynArray<unsigned int>, ObjectIDArrayMemberLookup>::GetMemberName(
+    unsigned int key)
+{
+    return this->ObjectIDArrayMemberLookup<ECBase::ECDynArray<unsigned int> >::GetMemberName(GetValueAddress(), key);
+}
+
+// FUNCTION: 0x00631A30
+template <>
+inline void *SmartData::Attribute<ECBase::ECDynArray<unsigned int>, ObjectIDArrayMemberLookup>::CreateMemberIterator()
+{
+    void *mem = ::operator new(12);
+    if (mem != 0)
+    {
+        return new (mem) ObjectIDArrayIteratorImpl((ECBase::ECDynArray<unsigned int> *)((char *)this + 0xc));
+    }
+    return 0;
+}
+
+// FUNCTION: 0x00631A60
+inline void *ObjectIDArrayIteratorImpl::GetValue()
+{
+    CCObject *o = g_clientExoApp->GetObjectById((*arr)[index]);
+    if (o != 0)
+    {
+        return (char *)o + 0x34;
+    }
+    return &SmartData::g_nullAttribute;
+}
+
+inline ObjectIDArrayIteratorImpl::ObjectIDArrayIteratorImpl()
+{
+}
+
+// The exe's slots 1-3 are the shared stubs (0x007268B0, 0x007267D0, 0x007B51E0): the linker folds these.
+inline void ObjectIDArrayIteratorImpl::MoveNext()
+{
+    ++index;
+}
+
+inline bool ObjectIDArrayIteratorImpl::IsValid()
+{
+    return index >= 0 && index < (int)arr->size();
+}
+
+inline unsigned int ObjectIDArrayIteratorImpl::GetKey()
+{
+    return index;
+}
+
+// FUNCTION: 0x00631AB0
+template <>
+inline void *SmartData::Attribute<ECBase::ECDynArray<unsigned int>, ObjectIDArrayMemberLookup>::FindMember(
+    unsigned int token)
+{
+    ECBase::ECDynArray<unsigned int> *array = GetValueAddress();
+    if (token < array->InlineSize())
+    {
+        CCObject *obj = g_clientExoApp->GetObjectById((*array)[token]);
+        if (obj)
+        {
+            return (char *)obj + 0x34;
+        }
+    }
+    return &SmartData::g_nullAttribute;
+}
+
+// FUNCTION: 0x00631B30 SmartData::Attribute<ECBase::ECDynArray<CCCreature *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
+
+// FUNCTION: 0x00631BB0
+template <>
+inline void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<CCCreature *> >::GetMemberName(
+    ECBase::ECDynArray<CCCreature *> *array, unsigned int index)
+{
+    static ECBase::ECString s_name;
+    s_name.IntToWide(index);
+    return &s_name;
+}
+
+// FUNCTION: 0x00631C30 SmartData::Attribute<ECBase::ECDynArray<CCCreature *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
+
+// FUNCTION: 0x00631C50 SmartData::Attribute<ECBase::ECDynArray<CCCreature *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
+
+// FUNCTION: 0x00631C80
+template <> inline void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<CCCreature *> >::GetValue()
+{
+    CCCreature **p = view->GetOrDefault(index);
+    if (*p != 0)
+        return (void *)((char *)*p + 0x34);
+    return (void *)0;
+}
+
+template <> bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<CCCreature *> >::IsValid()
+{
+    return index >= 0 && index < (int)view->size();
+}
+
+// FUNCTION: 0x00631CC0 SmartData::Attribute<ECBase::ECDynArray<CCCreature *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::FindMember
 
 // FUNCTION: 0x00631D90
 int CCParty::GetFollowerSlot(unsigned int a, unsigned int b)
@@ -1552,6 +1892,67 @@ void CCParty::UpdateSurvival()
         survival.survivalFlags.low5 = ((e & 1) << 4) | ((d & 1) << 3) | ((c & 1) << 2) | ((b & 1) << 1) | (a & 1);
     }
     survival.survivalRangeScaled = (float)(range / 100.0);
+}
+
+// FUNCTION: 0x006322E0 SmartData::Attribute<ECBase::ECDynArray<PartyPickerEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
+
+// FUNCTION: 0x00632360
+template <>
+inline void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<PartyPickerEntry *> >::GetMemberName(
+    ECBase::ECDynArray<PartyPickerEntry *> *array, unsigned int index)
+{
+    static ECBase::ECString s_name;
+    ((ECBase::ECString *)&s_name)->IntToWide(index);
+    return &s_name;
+}
+
+// FUNCTION: 0x006323E0 SmartData::Attribute<ECBase::ECDynArray<PartyPickerEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
+
+// FUNCTION: 0x00632400 SmartData::Attribute<ECBase::ECDynArray<PartyPickerEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
+
+// FUNCTION: 0x00632430
+template <> inline void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PartyPickerEntry *> >::GetValue()
+{
+    PartyPickerEntry **p = view->GetOrDefault(index);
+    if (*p != 0)
+        return (void *)((char *)*p + 0x1c);
+    return (void *)0;
+}
+
+template <> bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PartyPickerEntry *> >::IsValid()
+{
+    return index >= 0 && index < (int)view->size();
+}
+
+// FUNCTION: 0x00632470 SmartData::Attribute<ECBase::ECDynArray<PartyMemberApproval *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
+
+// FUNCTION: 0x006324F0
+template <>
+inline void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<PartyMemberApproval *> >::GetMemberName(
+    ECBase::ECDynArray<PartyMemberApproval *> *array, unsigned int index)
+{
+    static ECBase::ECString s_name;
+    s_name.IntToWide(index);
+    return &s_name;
+}
+
+// FUNCTION: 0x00632570 SmartData::Attribute<ECBase::ECDynArray<PartyMemberApproval *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
+
+// FUNCTION: 0x00632590 SmartData::Attribute<ECBase::ECDynArray<PartyMemberApproval *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
+
+// FUNCTION: 0x006325C0
+template <>
+inline void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PartyMemberApproval *> >::GetValue()
+{
+    PartyMemberApproval **p = view->GetOrDefault(index);
+    if (*p != 0)
+        return (void *)((char *)*p + 0x1c);
+    return (void *)0;
+}
+
+template <> bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PartyMemberApproval *> >::IsValid()
+{
+    return index >= 0 && index < (int)view->size();
 }
 
 // FUNCTION: 0x00632640
@@ -1745,6 +2146,8 @@ unsigned char CCParty::ForScript_GetFollowPartyLeader(unsigned int key)
     return result;
 }
 
+// FUNCTION: 0x00632AF0 std::vector<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>,std::allocator<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> > >::erase
+
 // FUNCTION: 0x00632BB0
 bool CCParty::GetFollowerFormationPositionForControlled(unsigned int followerId, float *outPosition)
 {
@@ -1759,6 +2162,39 @@ bool CCParty::GetFollowerFormationPositionForControlled(unsigned int followerId,
     }
     return this->GetFollowerWouldBeLocation(followerId, (unsigned int)id, outPosition);
 }
+
+// FUNCTION: 0x00633450 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
+
+// FUNCTION: 0x006334D0 SmartData::operator==<bool>
+
+// FUNCTION: 0x00633570 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
+
+// FUNCTION: 0x00633590 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
+
+// FUNCTION: 0x00633600
+template <>
+inline void *SmartData::ArrayMemberIteratorImpl<
+    ECBase::ECDynArray<SmartData::Attribute<bool, SmartData::NoMemberLookup> > >::GetValue()
+{
+    return (void *)&(*container)[index];
+}
+
+template <>
+bool SmartData::ArrayMemberIteratorImpl<
+    ECBase::ECDynArray<SmartData::Attribute<bool, SmartData::NoMemberLookup> > >::IsValid()
+{
+    return index >= 0 && index < (int)container->size();
+}
+
+// FUNCTION: 0x006336A0 std::operator==<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>,std::allocator<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> > >
+
+// FUNCTION: 0x00633730 ECBase::ECDynArray<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::operator==
+
+// FUNCTION: 0x00633750 ECBase::ECDynArray<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::operator!=
+
+// FUNCTION: 0x00633D90 ECBase::ECDynArray<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::ECDynArray<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >
+
+// FUNCTION: 0x00633DF0 ECBase::ECDynArray<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::operator=
 
 // FUNCTION: 0x00633E10
 void CCParty::UpdateHostileIndicators(float dt)
@@ -1920,6 +2356,277 @@ int CCParty::ForScript_AddNonPartyFollower(unsigned int id)
     return 0;
 }
 
+// Keep the integer writers visible to VC8 so it can reuse both approval field temporaries.
+inline __declspec(noinline) void Gff4::Block::WriteUint32(unsigned int offset, const unsigned int *value)
+{
+    memcpy(static_cast<unsigned char *>(data) + offset, value, sizeof(*value));
+}
+inline __declspec(noinline) void Gff4::BlockRef::SetInt32(unsigned int fieldId, void *value)
+{
+    Gff4::TemplateView view;
+    block->file->GetTemplateViewRef(&view, offset);
+    Gff4::Field *field = static_cast<Gff4::Field *>(view.FindFieldById(fieldId));
+    if (field != 0)
+    {
+        unsigned int w = field->typeWord;
+        bool neg = ((w >> 0x1f) & 1) != 0;
+        bool b29 = ((w >> 0x1d) & 1) != 0;
+        bool b30 = ((w >> 0x1e) & 1) != 0;
+        if (!neg && !b29 && !b30 && (w & 0xffff) == 5)
+        {
+            block->WriteUint32(field->offset + blockOffset, static_cast<const unsigned int *>(value));
+        }
+    }
+}
+inline __declspec(noinline) void Gff4::BlockRef::SetUInt32(unsigned int fieldId, void *value)
+{
+    Gff4::TemplateView view;
+    block->file->GetTemplateViewRef(&view, offset);
+    Gff4::Field *field = static_cast<Gff4::Field *>(view.FindFieldById(fieldId));
+    if (field != 0)
+    {
+        unsigned int flags = field->typeWord;
+        unsigned char a = (unsigned char)(flags >> 31) & 1;
+        if (a)
+            return;
+        unsigned char b = (unsigned char)(flags >> 29) & 1;
+        if (b)
+            return;
+        unsigned char c = (unsigned char)(flags >> 30) & 1;
+        if (c)
+            return;
+        if ((flags & 0xffff) == 4)
+        {
+            block->WriteUint32(field->offset + blockOffset, static_cast<const unsigned int *>(value));
+        }
+    }
+}
+
+// FUNCTION: 0x006343A0
+void CCParty::WriteToSave()
+{
+    Gff4::BlockRef root;
+    SaveGame *save = g_clientExoApp->saveGame;
+    save->GetPartyListStruct(&root);
+    if (!root.block)
+        return;
+    CGameObject::SaveToStruct(&root);
+    Gff4::BlockRef memberList;
+    root.GetStructListField(&memberList, Gff4::FieldId::SavegamePartyPoolMembers);
+    memberList.ResizeList(0);
+    {
+        unsigned hero = g_clientExoApp->GetParty()->GetHero();
+        ECBase::ECDynArray<unsigned> *pool = poolMembers.GetValueAddress();
+        ECBase::ECDynArray<unsigned> *active = &activePartyIds;
+        memberList.ResizeList(pool->InlineSize() - 1);
+        unsigned writtenMembers = 0;
+        for (unsigned i = 0; i < active->size(); ++i)
+        {
+            if ((*active)[i] != hero)
+            {
+                CCObject *object = g_clientExoApp->GetObjectById((*active)[i]);
+                if (object)
+                {
+                    Gff4::BlockRef entry;
+                    memberList.GetStructListElement(&entry, writtenMembers);
+                    if (entry.block)
+                    {
+                        object->GetCreature()->SaveToStruct(&entry);
+                        ++writtenMembers;
+                    }
+                }
+            }
+        }
+        for (unsigned i = 0; i < pool->size(); ++i)
+        {
+            if ((*pool)[i] != hero && !active->VectorContains((*pool)[i]))
+            {
+                CCObject *object = g_clientExoApp->GetObjectById((*pool)[i]);
+                if (object)
+                {
+                    Gff4::BlockRef entry;
+                    memberList.GetStructListElement(&entry, writtenMembers);
+                    if (entry.block)
+                    {
+                        object->GetCreature()->SaveToStruct(&entry);
+                        ++writtenMembers;
+                    }
+                }
+            }
+        }
+    }
+    {
+        unsigned leaderId = leader.Get();
+        root.SetUInt32(Gff4::FieldId::SavegamePartyLeader, &leaderId);
+    }
+    {
+        unsigned controlledId;
+        if (!g_clientExoApp)
+            controlledId = -1;
+        else
+            controlledId = g_clientExoApp->GetControlledCreatureId();
+        root.SetUInt32(Gff4::FieldId::SavegameSelectedCharacter, &controlledId);
+    }
+    Gff4::BlockRef plot = root.GetStructField(Gff4::FieldId::SavegamePlotManager);
+    if (plot.block && plotManager)
+        plotManager->WriteToSave(&plot);
+    if (inventory)
+        inventory->Save(&root);
+    Gff4::BlockRef seen;
+    root.GetStructFieldRef(&seen, Gff4::FieldId::SavegamePartySeenLines);
+    if (seen.block)
+    {
+        unsigned n = seenLines.InlineSize();
+        seen.ResizeList(n);
+        for (unsigned i = 0; i < n; ++i)
+        {
+            seen.SetListElementDword(i, reinterpret_cast<int *>(&seenLines[i]));
+        }
+    }
+    if (root.HasField(Gff4::FieldId::SavegamePartyAutoLevelDefault))
+    {
+        unsigned char value = autoLevelDefault.Get();
+        root.SetUInt8(Gff4::FieldId::SavegamePartyAutoLevelDefault, &value);
+    }
+    if (root.HasField(Gff4::FieldId::SavegamePartyQuickbarLocked))
+    {
+        unsigned char value = quickbarLocked.Get();
+        root.SetUInt8(Gff4::FieldId::SavegamePartyQuickbarLocked, &value);
+    }
+    if (root.HasField(Gff4::FieldId::SavegamePartyHoldPositions))
+    {
+        unsigned char value = holdPositions.Get();
+        root.SetUInt8(Gff4::FieldId::SavegamePartyHoldPositions, &value);
+    }
+    if (root.HasField(Gff4::FieldId::SavegamePartyRunInDriveMode))
+    {
+        unsigned char value = runWalk;
+        root.SetUInt8(Gff4::FieldId::SavegamePartyRunInDriveMode, &value);
+    }
+    if (root.HasField(Gff4::FieldId::SavegameQbarExpansionValue))
+    {
+        float value = quickbarExpandValue.Get();
+        root.SetFloat(Gff4::FieldId::SavegameQbarExpansionValue, &value);
+    }
+    {
+        unsigned value = partyPickerGuiStatus.Get();
+        root.SetUInt32(Gff4::FieldId::SavegamePartyPickerGUIStatus, &value);
+    }
+    {
+        unsigned char value = inventory->backpack.Get()->GetSortMode();
+        root.SetUInt8(Gff4::FieldId::SavegamePartyBackpackSort, &value);
+    }
+
+    if (root.HasField(Gff4::FieldId::SavegamePartyApprovalList))
+    {
+        Gff4::BlockRef approvals;
+        root.GetStructListField(&approvals, Gff4::FieldId::SavegamePartyApprovalList);
+        ECBase::ECDynArray<PartyMemberApproval *> entries(*approval.GetValueAddress());
+        unsigned n = entries.InlineSize();
+        approvals.ResizeList(n);
+        Gff4::BlockRef entry(0, 0, 0);
+        for (unsigned i = 0; i < n; i++)
+        {
+            Gff4::BlockRef result;
+            entry = *static_cast<Gff4::BlockRef *>(approvals.GetStructListElement(&result, i));
+            unsigned objectId = entries[i]->objectId.Get();
+            entry.SetUInt32(Gff4::FieldId::SavegamePartyApprovalID, &objectId);
+            int value = entries[i]->approval.Get();
+            entry.SetInt32(Gff4::FieldId::SavegamePartyApprovalLevel, &value);
+            if (entry.HasField(Gff4::FieldId::SavegamePartyApprovalDesc))
+                entry.SetTlkString(Gff4::FieldId::SavegamePartyApprovalDesc, entries[i]->desc.GetValueAddress());
+        }
+    }
+
+    if (root.HasField(Gff4::FieldId::SavegamePartyItemStorageList))
+    {
+        Gff4::BlockRef items;
+        root.GetStructListField(&items, Gff4::FieldId::SavegamePartyItemStorageList);
+        Map<unsigned, PartyStoredItem> *stored = &storedItems;
+        items.ResizeList(stored->entries.size());
+        Map<unsigned, PartyStoredItem>::Iterator cursor;
+        if (stored->entries.size() == 0)
+            cursor.valid = false;
+        else
+        {
+            cursor.it = stored->entries.begin();
+            cursor.valid = true;
+        }
+        unsigned index = 0;
+        while (cursor.valid)
+        {
+            Gff4::BlockRef entry;
+            items.GetStructListElement(&entry, index);
+            const PartyStoredItem &item = storedItems.Value(cursor);
+            const unsigned &key = storedItems.Key(cursor);
+            entry.SetUInt32(Gff4::FieldId::SavegamePartyItemStorageItem, const_cast<unsigned *>(&key));
+            entry.SetUInt32(Gff4::FieldId::SavegamePartyItemStorageOwner, const_cast<unsigned *>(&item.ownerId));
+            entry.SetUInt32(Gff4::FieldId::SavegamePartyItemStorageSlot, const_cast<unsigned *>(&item.slot));
+            entry.SetUInt32(Gff4::FieldId::SavegamePartyItemStorageWeaponset, const_cast<int *>(&item.weaponSet));
+            stored->Next(cursor);
+            ++index;
+        }
+    }
+
+    if (root.HasField(Gff4::FieldId::SavegamePartyNewItemList))
+    {
+        ECBase::ECDynArray<unsigned int> ids(0);
+        {
+            unsigned n = inventory->backpack.Get()->CountItems();
+            for (unsigned i = 0; i < n; ++i)
+            {
+                CCItem *item = inventory->backpack.Get()->GetItemByIndex(i);
+                if (item && item->newlyAcquired.Get())
+                {
+                    unsigned int id = item->CGameObject_data.Get();
+                    ids.push_back(id);
+                }
+            }
+        }
+        {
+            unsigned n = inventory->plotItems.Get()->CountItems();
+            for (unsigned i = 0; i < n; ++i)
+            {
+                CCItem *item = inventory->plotItems.Get()->GetItemByIndex(i);
+                if (item && item->newlyAcquired.Get())
+                {
+                    unsigned int id = item->CGameObject_data.Get();
+                    ids.push_back(id);
+                }
+            }
+        }
+        Gff4::BlockRef acquiredItems;
+        root.GetStructListField(&acquiredItems, Gff4::FieldId::SavegamePartyNewItemList);
+        unsigned acquiredCount = ids.InlineSize();
+        acquiredItems.ResizeList(acquiredCount);
+        for (unsigned i = 0; i < acquiredCount; ++i)
+        {
+            Gff4::BlockRef element;
+            acquiredItems.GetStructListElement(&element, i);
+            element.SetUInt32(Gff4::FieldId::SavegamePartyNewItemID, &ids[i]);
+        }
+    }
+}
+
+// FUNCTION: 0x00634DB0 SmartData::ArrayFromText<ECBase::ECDynArray<unsigned int> >
+
+// FUNCTION: 0x00634F20 ECBase::ECDynArray<CCCreature *>::Clear
+
+// FUNCTION: 0x00635000 SmartData::Attribute<ECBase::ECDynArray<unsigned int>,ObjectIDArrayMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+
+// FUNCTION: 0x00635080 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+
+// FUNCTION: 0x00635100 ECBase::ECDynArray<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::ECDynArray
+
+// FUNCTION: 0x00635180 ECBase::ECDynArray<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::Resize
+
+// FUNCTION: 0x006351C0 SmartData::Attribute<ECBase::ECDynArray<PartyPickerEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+
+// FUNCTION: 0x00635240 SmartData::Attribute<ECBase::ECDynArray<PartyMemberApproval *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+
+// FUNCTION: 0x006352C0 ECBase::ECDynArray<PartyMemberRecord *>::DeleteAll
+template void ECBase::ECDynArray<void *>::DeleteAll(bool);
+
 // FUNCTION: 0x006353D0
 template <>
 ECBase::ECDynArray<unsigned int> CCParty::VectorUniqueDifference<unsigned int>(
@@ -1945,6 +2652,17 @@ ECBase::ECDynArray<unsigned int> CCParty::VectorUniqueDifference<unsigned int>(
     }
     return o;
 }
+
+// FUNCTION: 0x006354E0
+template <>
+void SmartData::Attribute<ECBase::ECDynArray<unsigned int>, ObjectIDArrayMemberLookup>::SetFromText(void *text)
+{
+    ECBase::ECDynArray<unsigned int> local(*GetValueAddress());
+    SmartData::ArrayFromText(text, &local);
+    Set(local);
+}
+
+// FUNCTION: 0x00635560 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Set
 
 // FUNCTION: 0x006355A0
 bool CCParty::AppendToSelection(unsigned int id, int unused)
@@ -2238,6 +2956,12 @@ void CCParty::ForgetStoredItem(unsigned int itemId)
         m.erase(itemId);
     }
 }
+
+// FUNCTION: 0x006362E0 SmartData::ArrayFromText<ECBase::ECDynArray<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> > >
+
+// FUNCTION: 0x006367D0 SmartData::Attribute<ECBase::ECDynArray<CCCreature *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+
+// FUNCTION: 0x00636850 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetFromText
 
 // FUNCTION: 0x006368F0
 unsigned char CCParty::SetSelection(unsigned int id, unsigned char click, int arg)
@@ -3285,6 +4009,10 @@ template <> inline ApplyPartyPickerChangesHandler::MemberFunctionMessageHandler(
     SetHandlerFn(&CCParty::HandleMessage_ApplyPartyPickerChangesMessage);
 }
 
+// FUNCTION: 0x00639530 MessageFactoryRegistry::RegisterText<HideAlertMessage>
+
+// FUNCTION: 0x006395F0 MessageFactoryRegistry::RegisterText<HideUberAlertMessage>
+
 // FUNCTION: 0x006396B0
 void CCParty::RegisterHandler_SelectNextCharacterMessage()
 {
@@ -3490,6 +4218,23 @@ void CCParty::OnNotify(void *message)
 template __declspec(noinline) void std::_Tree<
     std::_Tset_traits<unsigned long, std::less<unsigned long>, std::allocator<unsigned long>, true> >::clear();
 
+// FUNCTION: 0x00639F90
+bool CCParty::HandleMessage_SelectCharacterMessage(SelectCharacterMessage *message)
+{
+    this->Select(message->characterId, false);
+    return true;
+}
+
+// FUNCTION: 0x00639FB0
+bool CCParty::HandleMessage_SelectPartyMemberIndexMessage(SelectPartyMemberIndexMessage *msg)
+{
+    unsigned short index = msg->partyMemberIndex;
+    ECBase::ECDynArray<unsigned int> *array = members.GetValueAddress();
+    if (index < array->InlineSize())
+        Select((*array)[index], msg->toggleSelection);
+    return true;
+}
+
 // FUNCTION: 0x0063A020
 int CCParty::AddToPool(unsigned int id, int state)
 {
@@ -3587,6 +4332,42 @@ void CCParty::RegisterHandler_SelectCharacterMessage()
 }
 
 // The compiler emits this covariant return adjuster for MessageReceiver::Clone.
+// FUNCTION: 0x0063A330
+void CCParty::RegisterHandler_SelectPartyMemberIndexMessage()
+{
+    SelectPartyMemberIndexHandler *h;
+    void *mem = ::operator new(sizeof(SelectPartyMemberIndexHandler));
+    if (mem != 0)
+    {
+        h = new (mem) SelectPartyMemberIndexHandler();
+    }
+    else
+    {
+        h = 0;
+    }
+    if (!(SelectPartyMemberIndexMessage::GetType::s_guard & 1))
+    {
+        SelectPartyMemberIndexMessage::GetType::s_guard |= 1;
+        if (!(Messages::GameMessage::GetType::s_guard & 1))
+        {
+            Messages::GameMessage::GetType::s_guard |= 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        SelectPartyMemberIndexMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &SelectPartyMemberIndexMessage::s_classInfo, h);
+}
+
+template <> inline SelectCharacterHandler::MemberFunctionMessageHandler()
+{
+    SetHandlerFn(&CCParty::HandleMessage_SelectCharacterMessage);
+}
+
+template <> inline SelectPartyMemberIndexHandler::MemberFunctionMessageHandler()
+{
+    SetHandlerFn(&CCParty::HandleMessage_SelectPartyMemberIndexMessage);
+}
+
 // FUNCTION: 0x0063A3B0 CCParty::Clone
 
 static __forceinline void RegisterRootToken(const ECBase::ECString &name, SmartData::IAttribute *attr)
@@ -3843,59 +4624,6 @@ CCParty::~CCParty()
     ClearPartyPickerList();
 }
 
-// FUNCTION: 0x0063A330
-void CCParty::RegisterHandler_SelectPartyMemberIndexMessage()
-{
-    SelectPartyMemberIndexHandler *h;
-    void *mem = ::operator new(sizeof(SelectPartyMemberIndexHandler));
-    if (mem != 0)
-    {
-        h = new (mem) SelectPartyMemberIndexHandler();
-    }
-    else
-    {
-        h = 0;
-    }
-    if (!(SelectPartyMemberIndexMessage::GetType::s_guard & 1))
-    {
-        SelectPartyMemberIndexMessage::GetType::s_guard |= 1;
-        if (!(Messages::GameMessage::GetType::s_guard & 1))
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        SelectPartyMemberIndexMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &SelectPartyMemberIndexMessage::s_classInfo, h);
-}
-
-template <> inline SelectCharacterHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&CCParty::HandleMessage_SelectCharacterMessage);
-}
-
-template <> inline SelectPartyMemberIndexHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&CCParty::HandleMessage_SelectPartyMemberIndexMessage);
-}
-
-// FUNCTION: 0x00639F90
-bool CCParty::HandleMessage_SelectCharacterMessage(SelectCharacterMessage *message)
-{
-    this->Select(message->characterId, false);
-    return true;
-}
-
-// FUNCTION: 0x00639FB0
-bool CCParty::HandleMessage_SelectPartyMemberIndexMessage(SelectPartyMemberIndexMessage *msg)
-{
-    unsigned short index = msg->partyMemberIndex;
-    ECBase::ECDynArray<unsigned int> *array = members.GetValueAddress();
-    if (index < array->InlineSize())
-        Select((*array)[index], msg->toggleSelection);
-    return true;
-}
-
 MapWithDescriptor DAT_00c342dc((LocString()));
 
 MapWithDescriptor DAT_00c34314((LocString()));
@@ -3912,256 +4640,5 @@ MapWithDescriptor DAT_00c34384((LocString()));
 // FUNCTION: 0x00AD6BC0 `dynamic atexit destructor for 'DAT_00c34314''
 // FUNCTION: 0x00AD6BD0 `dynamic atexit destructor for 'DAT_00c3434c''
 // FUNCTION: 0x00AD6BE0 `dynamic atexit destructor for 'DAT_00c34384''
-
-// FUNCTION: 0x006336A0 std::operator==<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>,std::allocator<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> > >
-
-// FUNCTION: 0x00633730 ECBase::ECDynArray<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::operator==
-
-// FUNCTION: 0x00633750 ECBase::ECDynArray<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::operator!=
-
-// FUNCTION: 0x00639530 MessageFactoryRegistry::RegisterText<HideAlertMessage>
-
-// FUNCTION: 0x006395F0 MessageFactoryRegistry::RegisterText<HideUberAlertMessage>
-
-// FUNCTION: 0x0062F560 ECBase::ECDynArray<CCCreature *>::operator[]
-
-// FUNCTION: 0x00631910 SmartData::Attribute<ECBase::ECDynArray<unsigned int>,ObjectIDArrayMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
-
-// FUNCTION: 0x00631990
-template <>
-inline void *ObjectIDArrayMemberLookup<ECBase::ECDynArray<unsigned int> >::GetMemberName(
-    ECBase::ECDynArray<unsigned int> *, unsigned int index)
-{
-    static ECBase::ECString s_name;
-    s_name.IntToWide(index);
-    return &s_name;
-}
-
-// FUNCTION: 0x00631A10
-template <>
-inline void *SmartData::Attribute<ECBase::ECDynArray<unsigned int>, ObjectIDArrayMemberLookup>::GetMemberName(
-    unsigned int key)
-{
-    return this->ObjectIDArrayMemberLookup<ECBase::ECDynArray<unsigned int> >::GetMemberName(GetValueAddress(), key);
-}
-
-// FUNCTION: 0x00631A30
-template <>
-inline void *SmartData::Attribute<ECBase::ECDynArray<unsigned int>, ObjectIDArrayMemberLookup>::CreateMemberIterator()
-{
-    void *mem = ::operator new(12);
-    if (mem != 0)
-    {
-        return new (mem) ObjectIDArrayIteratorImpl((ECBase::ECDynArray<unsigned int> *)((char *)this + 0xc));
-    }
-    return 0;
-}
-
-// FUNCTION: 0x00631A60
-inline void *ObjectIDArrayIteratorImpl::GetValue()
-{
-    CCObject *o = g_clientExoApp->GetObjectById((*arr)[index]);
-    if (o != 0)
-    {
-        return (char *)o + 0x34;
-    }
-    return &SmartData::g_nullAttribute;
-}
-
-inline ObjectIDArrayIteratorImpl::ObjectIDArrayIteratorImpl()
-{
-}
-
-// The exe's slots 1-3 are the shared stubs (0x007268B0, 0x007267D0, 0x007B51E0): the linker folds these.
-inline void ObjectIDArrayIteratorImpl::MoveNext()
-{
-    ++index;
-}
-
-inline bool ObjectIDArrayIteratorImpl::IsValid()
-{
-    return index >= 0 && index < (int)arr->size();
-}
-
-inline unsigned int ObjectIDArrayIteratorImpl::GetKey()
-{
-    return index;
-}
-
-// FUNCTION: 0x00631AB0
-template <>
-inline void *SmartData::Attribute<ECBase::ECDynArray<unsigned int>, ObjectIDArrayMemberLookup>::FindMember(
-    unsigned int token)
-{
-    ECBase::ECDynArray<unsigned int> *array = GetValueAddress();
-    if (token < array->InlineSize())
-    {
-        CCObject *obj = g_clientExoApp->GetObjectById((*array)[token]);
-        if (obj)
-        {
-            return (char *)obj + 0x34;
-        }
-    }
-    return &SmartData::g_nullAttribute;
-}
-
-// FUNCTION: 0x00631B30 SmartData::Attribute<ECBase::ECDynArray<CCCreature *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
-
-// FUNCTION: 0x00631BB0
-template <>
-inline void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<CCCreature *> >::GetMemberName(
-    ECBase::ECDynArray<CCCreature *> *array, unsigned int index)
-{
-    static ECBase::ECString s_name;
-    s_name.IntToWide(index);
-    return &s_name;
-}
-
-// FUNCTION: 0x00631C30 SmartData::Attribute<ECBase::ECDynArray<CCCreature *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
-
-// FUNCTION: 0x00631C50 SmartData::Attribute<ECBase::ECDynArray<CCCreature *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
-
-// FUNCTION: 0x00631C80
-template <> inline void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<CCCreature *> >::GetValue()
-{
-    CCCreature **p = view->GetOrDefault(index);
-    if (*p != 0)
-        return (void *)((char *)*p + 0x34);
-    return (void *)0;
-}
-
-// FUNCTION: 0x00631CC0 SmartData::Attribute<ECBase::ECDynArray<CCCreature *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::FindMember
-
-// FUNCTION: 0x006322E0 SmartData::Attribute<ECBase::ECDynArray<PartyPickerEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
-
-// FUNCTION: 0x00632360
-template <>
-inline void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<PartyPickerEntry *> >::GetMemberName(
-    ECBase::ECDynArray<PartyPickerEntry *> *array, unsigned int index)
-{
-    static ECBase::ECString s_name;
-    ((ECBase::ECString *)&s_name)->IntToWide(index);
-    return &s_name;
-}
-
-// FUNCTION: 0x006323E0 SmartData::Attribute<ECBase::ECDynArray<PartyPickerEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
-
-// FUNCTION: 0x00632400 SmartData::Attribute<ECBase::ECDynArray<PartyPickerEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
-
-// FUNCTION: 0x00632430
-template <> inline void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PartyPickerEntry *> >::GetValue()
-{
-    PartyPickerEntry **p = view->GetOrDefault(index);
-    if (*p != 0)
-        return (void *)((char *)*p + 0x1c);
-    return (void *)0;
-}
-
-// FUNCTION: 0x00632470 SmartData::Attribute<ECBase::ECDynArray<PartyMemberApproval *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
-
-// FUNCTION: 0x006324F0
-template <>
-inline void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<PartyMemberApproval *> >::GetMemberName(
-    ECBase::ECDynArray<PartyMemberApproval *> *array, unsigned int index)
-{
-    static ECBase::ECString s_name;
-    s_name.IntToWide(index);
-    return &s_name;
-}
-
-// FUNCTION: 0x00632570 SmartData::Attribute<ECBase::ECDynArray<PartyMemberApproval *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
-
-// FUNCTION: 0x00632590 SmartData::Attribute<ECBase::ECDynArray<PartyMemberApproval *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
-
-// FUNCTION: 0x006325C0
-template <>
-inline void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PartyMemberApproval *> >::GetValue()
-{
-    PartyMemberApproval **p = view->GetOrDefault(index);
-    if (*p != 0)
-        return (void *)((char *)*p + 0x1c);
-    return (void *)0;
-}
-
-// FUNCTION: 0x00632AF0 std::vector<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>,std::allocator<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> > >::erase
-
-// FUNCTION: 0x00633450 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
-
-// FUNCTION: 0x006334D0 SmartData::operator==<bool>
-
-// FUNCTION: 0x00633570 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
-
-// FUNCTION: 0x00633590 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
-
-// FUNCTION: 0x00633600
-template <>
-inline void *SmartData::ArrayMemberIteratorImpl<
-    ECBase::ECDynArray<SmartData::Attribute<bool, SmartData::NoMemberLookup> > >::GetValue()
-{
-    return (void *)&(*container)[index];
-}
-
-// FUNCTION: 0x00633D90 ECBase::ECDynArray<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::ECDynArray<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >
-
-// FUNCTION: 0x00633DF0 ECBase::ECDynArray<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::operator=
-
-// FUNCTION: 0x00634DB0 SmartData::ArrayFromText<ECBase::ECDynArray<unsigned int> >
-
-// FUNCTION: 0x00634F20 ECBase::ECDynArray<CCCreature *>::Clear
-
-// FUNCTION: 0x00635000 SmartData::Attribute<ECBase::ECDynArray<unsigned int>,ObjectIDArrayMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
-
-// FUNCTION: 0x00635080 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
-
-// FUNCTION: 0x00635100 ECBase::ECDynArray<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::ECDynArray
-
-// FUNCTION: 0x00635180 ECBase::ECDynArray<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::Resize
-
-// FUNCTION: 0x006351C0 SmartData::Attribute<ECBase::ECDynArray<PartyPickerEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
-
-// FUNCTION: 0x00635240 SmartData::Attribute<ECBase::ECDynArray<PartyMemberApproval *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
-
-// FUNCTION: 0x006352C0 ECBase::ECDynArray<PartyMemberRecord *>::DeleteAll
-template void ECBase::ECDynArray<void *>::DeleteAll(bool);
-
-// FUNCTION: 0x006354E0
-template <>
-void SmartData::Attribute<ECBase::ECDynArray<unsigned int>, ObjectIDArrayMemberLookup>::SetFromText(void *text)
-{
-    ECBase::ECDynArray<unsigned int> local(*GetValueAddress());
-    SmartData::ArrayFromText(text, &local);
-    Set(local);
-}
-
-// FUNCTION: 0x00635560 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Set
-
-// FUNCTION: 0x006362E0 SmartData::ArrayFromText<ECBase::ECDynArray<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> > >
-
-// FUNCTION: 0x006367D0 SmartData::Attribute<ECBase::ECDynArray<CCCreature *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
-
-// FUNCTION: 0x00636850 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetFromText
-
-namespace SmartData
-{
-template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<CCCreature *> >::IsValid()
-{
-    return index >= 0 && index < (int)view->size();
-}
-template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PartyMemberApproval *> >::IsValid()
-{
-    return index >= 0 && index < (int)view->size();
-}
-template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PartyPickerEntry *> >::IsValid()
-{
-    return index >= 0 && index < (int)view->size();
-}
-} // namespace SmartData
-
-template <>
-bool SmartData::ArrayMemberIteratorImpl<
-    ECBase::ECDynArray<SmartData::Attribute<bool, SmartData::NoMemberLookup> > >::IsValid()
-{
-    return index >= 0 && index < (int)container->size();
-}
 
 const float CCParty::s_replanSeconds = 0.5f;
