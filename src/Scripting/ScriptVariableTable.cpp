@@ -162,13 +162,6 @@ extern "C" void __cdecl _invalid_parameter_noinfo();
 
 class CGameEffect;
 
-template __declspec(noinline) CScriptEvent::ResourceName *ECBase::ECDynArray<CScriptEvent::ResourceName>::GetOrDefault(
-    unsigned int index);
-
-template __declspec(noinline) void std::vector<CScriptEvent::ResourceName>::resize(size_type count);
-
-template __declspec(noinline) void std::vector<void *>::resize(size_type count);
-
 extern ECBase::ECString g_emptyString;
 
 void *FUN_004C08D0(void *table, int key);

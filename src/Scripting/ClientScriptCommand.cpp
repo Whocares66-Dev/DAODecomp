@@ -182,7 +182,6 @@ static __forceinline ResRef CopyResRef(const void *p)
 #include "ECResMan/ResMan.h"
 #include "GraphicsStructures/Font.h"
 #include "Multithreading/ScopedLock.h"
-#include "WideStringStream.h"
 #include "Resources.h"
 #include "Console/TemplateConsoleFunc.h"
 #include "ECBase/ECDynArrayOps.h"
@@ -291,8 +290,6 @@ extern ECBase::ECString g_emptyString;
 
 template __declspec(noinline) CScriptEvent::ResourceName *ECBase::ECDynArray<CScriptEvent::ResourceName>::GetOrDefault(
     unsigned int);
-
-template __declspec(noinline) void std::vector<CScriptEvent::ResourceName>::resize(size_type);
 
 // FUNCTION: 0x006D3C30
 int ClientScriptCommand::SHUTDOWN(int id, int nArgs)
@@ -813,7 +810,7 @@ int ClientScriptCommand::GETSTRINGLENGTH(int commandId, int argumentCount)
 int ClientScriptCommand::GET2DARESOURCE(int commandId, int argumentCount)
 {
     ECBase::ECString name;
-    CScriptEvent::ResourceName result;
+    ECBase::ECString result;
     int tableId = -1;
     int rowId;
     if (!g_VirtualMachine->StackPopInteger(&tableId))
@@ -2279,6 +2276,13 @@ end:
     return g_VirtualMachine->StackPushObject(result) ? 0 : VMError::StackOverflow;
 }
 
+inline unsigned int &ObjIdAt(ECBase::ECDynArray<unsigned int> &a, unsigned int n)
+{
+    if (n < a.InlineSize())
+        return a.CheckedAt(n);
+    return a.s_default;
+}
+
 // FUNCTION: 0x006D86F0
 int ClientScriptCommand::GETSELECTEDCHARACTER(int commandId, int argumentCount)
 {
@@ -2289,7 +2293,7 @@ int ClientScriptCommand::GETSELECTEDCHARACTER(int commandId, int argumentCount)
     if (g_clientExoApp->GetParty() != 0)
     {
         CCParty *party = g_clientExoApp->GetParty();
-        value = party->selectedIds[index];
+        value = ObjIdAt(party->selectedIds, index);
     }
     int r = g_VirtualMachine->StackPushObject(value);
     return r != 0 ? 0 : VMError::StackOverflow;
@@ -2305,7 +2309,7 @@ int ClientScriptCommand::GETCONTROLLEDCHARACER(int commandId, int argumentCount)
     if (g_clientExoApp->GetParty() != 0)
     {
         CCParty *party = g_clientExoApp->GetParty();
-        value = party->activePartyIds[index];
+        value = ObjIdAt(party->activePartyIds, index);
     }
     int r = g_VirtualMachine->StackPushObject(value);
     return r != 0 ? 0 : VMError::StackOverflow;

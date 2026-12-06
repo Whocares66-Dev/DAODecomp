@@ -189,8 +189,6 @@
 #include "Gff4/TypeWord.h"
 #include "Gff4/Template.h"
 #include "CurrentActionQueue.h"
-#include "CSSubActionHandler.h"
-#include "SubAction.h"
 #include "ClientAIMaster.h"
 #include "VisualEffectParams.h"
 #include "ObjectTimer.h"
@@ -201,7 +199,6 @@
 #include "GraphicsStructures/Object.h"
 #include "ObjectMap.h"
 #include "EventListener.h"
-#include "SubActionPool.h"
 #include "AnimationPlacement.h"
 #include "ItemRepository.h"
 #include "SpellRimSlots.h"
@@ -215,7 +212,6 @@
 #include "Math/Vector3f.h"
 #include <float.h>
 #include "World.h"
-#include "WideStringStream.h"
 #include "GameModeLoadingState.h"
 #include "AnimEvent.h"
 #include "CommandParameterBlock.h"
@@ -1474,9 +1470,6 @@ extern const unsigned char DAT_00B59407;
 
 extern unsigned char g_objectGlowEnabled;
 
-template __declspec(noinline)
-WideStringStream &WideStringStream::operator<< <unsigned long>(unsigned long); // 0x00705A30
-
 namespace
 {
 class ScopedVisualEffectParams : public VisualEffectParams
@@ -1509,21 +1502,7 @@ extern LodManager g_lodManager;
 
 typedef ECBase::ECList<Command *>::Cursor CommandCursor;
 
-namespace std
-{
-template __declspec(noinline) void list<unsigned int>::pop_front();
-
-} // namespace std
-
 bool IsLogSuppressed();
-
-namespace std
-{
-template __declspec(noinline) void list<SubAction *>::push_front(SubAction *const &);
-
-template __declspec(noinline) void list<SubAction *>::push_back(SubAction *const &);
-
-} // namespace std
 
 void *operator new(unsigned int size);
 
@@ -1571,18 +1550,6 @@ inline __declspec(noinline) std::vector<int>::iterator std::vector<int>::insert(
 __forceinline int MaxInt(int a, int b)
 {
     return a < b ? b : a;
-}
-
-template __declspec(noinline) std::pair<std::list<SubAction *>::iterator, bool>::pair();
-
-template <>
-inline __declspec(noinline) void ECBase::ECDynArray<EventListenerEntry *>::InsertAt(EventListenerEntry *const &value,
-                                                                                    unsigned int index)
-{
-    if (index < this->size())
-        this->insert(this->begin() + index, value);
-    else
-        this->push_back(value);
 }
 
 // The exe inlines the release (PreloadCifResources 0x00602780).
@@ -1805,26 +1772,6 @@ template <class T> void ECBase::ECDynArray<T>::append(const ECDynArray *other)
 
 // The array has no destructor work beyond the vector's out-of-line cleanup.
 
-template __declspec(noinline) void std::vector<QueuedAbility>::push_back(const QueuedAbility &value);
-
-template __declspec(noinline) int &stdext::hash_map<ECBase::ECString, int>::operator[](const ECBase::ECString &key);
-
-template __declspec(noinline) StringMap<int, ECBase::ECString>::Map::iterator StringMap<
-    int, ECBase::ECString>::Map::_Mybase::lower_bound(const ECBase::ECString &key);
-
-// The exe's 0x005066E0 (the string maps' key test, one body for every value type): `!empty() && find != end`.
-template <>
-__declspec(noinline) StringMap<int, ECBase::ECString>::Map::size_type StringMap<
-    int, ECBase::ECString>::Map::_Mybase::count(const ECBase::ECString &key) const
-{
-    return !empty() && const_cast<_Hash *>(this)->find(key) != end();
-}
-
-template <>
-stdext::hash_map<ECBase::ECString, int>::size_type stdext::_Hash<stdext::_Hmap_traits<
-    ECBase::ECString, int, stdext::hash_compare<ECBase::ECString, std::less<ECBase::ECString> >,
-    std::allocator<std::pair<const ECBase::ECString, int> >, false> >::erase(const ECBase::ECString &key);
-
 template <>
 inline __declspec(noinline) Equipment *SmartData::Attribute<Equipment *, SmartData::IndexedPointerMemberLookup>::Get()
     const throw()
@@ -2002,9 +1949,9 @@ static __forceinline ThreatEntry MakeDefaultThreatEntry()
     return entry;
 }
 
-template __declspec(noinline) void std::vector<Command *>::resize(size_type n); // 0x0063D330
-
 unsigned int GUI::InvokeCallbackMessage::GetType::s_guard;
+
+template __declspec(noinline) void std::vector<Command *>::resize(size_type n); // 0x0063D330
 
 // Temporarily co-located with its sole caller (0x006502B0) until DAOAddressLibrary
 // renames 0x004C25D0 from std::basic_string::insert to ECBase::ECString::Insert.
@@ -4507,7 +4454,7 @@ int CVirtualMachineCommands::ReceiveFromDebugger(void *buffer, void *length)
 // FUNCTION: 0x00653650
 int ScriptCommand::PRINTRESOURCE(int, int)
 {
-    CScriptEvent::ResourceName name;
+    ECBase::ECString name;
     int value;
     if (g_pVirtualMachine->StackPopResource(&name) == 0)
         return VMError::StackUnderflow;
@@ -4703,7 +4650,7 @@ int ScriptCommand::GETM2DASTRING(int, int argc)
 int ScriptCommand::GETM2DARESOURCE(int, int argc)
 {
     ECBase::ECString column;
-    CScriptEvent::ResourceName result;
+    ECBase::ECString result;
     int tableId = -1;
     ECBase::ECString name;
     int row;
@@ -4925,7 +4872,7 @@ int ScriptCommand::GETM2DACOLUMNS(int, int)
 // FUNCTION: 0x00654B50
 int ScriptCommand::GETTLKTABLESTRING(int, int)
 {
-    CScriptEvent::ResourceName s1;
+    ECBase::ECString s1;
     ECBase::ECString s2;
     int flag;
     int id;
@@ -5535,7 +5482,7 @@ void *DisplayFloatyMessage::GetName()
 // FUNCTION: 0x00655E90
 int ScriptCommand::RESOURCETOSTRING(int, int)
 {
-    CScriptEvent::ResourceName res;
+    ECBase::ECString res;
     ECBase::ECString str;
     if (g_pVirtualMachine->StackPopResource(&res) == 0)
         return VMError::StackUnderflow;
@@ -6375,7 +6322,7 @@ int ScriptCommand::GETLOCALRESOURCE(int, int)
     unsigned int keyStorage[2];
     ScriptVariableKey &key = *(ScriptVariableKey *)keyStorage;
     ECBase::ECString name;
-    CScriptEvent::ResourceName result;
+    ECBase::ECString result;
     if (g_pVirtualMachine->StackPopObject(&id) == 0)
         return Scripting::VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopString(&name) == 0)
@@ -6420,7 +6367,7 @@ int ScriptCommand::SETLOCALRESOURCE(int, int)
 {
     int id;
     ECBase::ECString name;
-    CScriptEvent::ResourceName res;
+    ECBase::ECString res;
     unsigned int keyStorage[sizeof(ScriptVariableKey) / sizeof(unsigned int)];
     ScriptVariableKey &key = *(ScriptVariableKey *)keyStorage;
     if (g_pVirtualMachine->StackPopObject(&id) == 0)
@@ -7070,7 +7017,7 @@ int ScriptCommand::GETEVENTRESOURCE(int, int)
 {
     CScriptEvent *ev;
     int idx;
-    CScriptEvent::ResourceName s;
+    ECBase::ECString s;
     if (g_pVirtualMachine->StackPopEngineStructure(0, (void **)&ev) == 0)
         return Scripting::VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopInteger(&idx) == 0)
@@ -7097,7 +7044,7 @@ int ScriptCommand::SETEVENTRESOURCE(int, int)
 {
     CScriptEvent *backend;
     int idx;
-    CScriptEvent::ResourceName s;
+    ECBase::ECString s;
     if (g_pVirtualMachine->StackPopEngineStructure(0, (void **)&backend) == 0)
         return Scripting::VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopInteger(&idx) == 0)
@@ -10116,7 +10063,7 @@ int ScriptCommand::SETFOLLOWPARTYLEADER(int, int)
 // FUNCTION: 0x0065ECB0
 int ScriptCommand::PLAYMOVIE(int, int)
 {
-    CScriptEvent::ResourceName name;
+    ECBase::ECString name;
     if (g_pVirtualMachine->StackPopResource(&name) == 0)
         return Scripting::VMError::StackUnderflow;
     GameModeController *ctl = g_clientExoApp->gameModeController;

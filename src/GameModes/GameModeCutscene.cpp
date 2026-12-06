@@ -332,7 +332,7 @@ void GameModeCutscene::Leave(int arg)
     g_clientExoApp->gameModeController->ShowRoofsForScene(true);
     GameMode::Leave(arg);
     const EclipseGame &game = *EclipseGame::Get();
-    if (game.str144.GetLength() > 0)
+    if (game.str144.size() > 0)
     {
         EclipseGame::Get()->Shutdown();
     }
@@ -433,18 +433,18 @@ void GameModeCutscene::Enter()
     ActivateCutsceneInputMode(L"GameModeCutscene");
 }
 
-template <class T> __forceinline T &ArrayAt(ECBase::ECDynArray<T> &a, unsigned int i)
+inline unsigned int &ArrayAt(ECBase::ECDynArray<unsigned int> &a, unsigned int i)
 {
     if (i < a.size())
     {
         if (!(i < a.size()))
             _invalid_parameter_noinfo();
-        T *result = a.RawFirst();
+        unsigned int *result = a.RawFirst();
         _ReadWriteBarrier();
         result += i;
         return *result;
     }
-    return ECBase::ECDynArray<T>::s_default;
+    return ECBase::ECDynArray<unsigned int>::s_default;
 }
 
 // FUNCTION: 0x00692C60

@@ -434,13 +434,6 @@ __forceinline void *operator new(size_t, Gff4::TemplateView *storage)
     return storage;
 }
 
-static __forceinline float DistanceSquared(const Math::Vector4f &point, const Math::Vector4f &camera)
-{
-    Math::Vector4f delta;
-    delta.v = _mm_sub_ps(point.v, camera.v);
-    return delta.y * delta.y + delta.x * delta.x + delta.z * delta.z;
-}
-
 template <> __forceinline ECBase::ECDynArray<Math::CollisionOutputParameter>::~ECDynArray()
 {
 }
@@ -882,8 +875,12 @@ int __cdecl World::CompareHitsByCameraDistance(const void *a, const void *b)
     {
         Math::Vector4f position(0.0f, 0.0f, 0.0f);
         camera->GetPosition(&position.x);
-        float d1 = DistanceSquared(*static_cast<const Math::Vector4f *>(a), position);
-        float d2 = DistanceSquared(*static_cast<const Math::Vector4f *>(b), position);
+        Math::Vector4f delta1;
+        delta1.v = _mm_sub_ps(static_cast<const Math::Vector4f *>(a)->v, position.v);
+        float d1 = delta1.y * delta1.y + delta1.x * delta1.x + delta1.z * delta1.z;
+        Math::Vector4f delta2;
+        delta2.v = _mm_sub_ps(static_cast<const Math::Vector4f *>(b)->v, position.v);
+        float d2 = delta2.y * delta2.y + delta2.x * delta2.x + delta2.z * delta2.z;
         if (d1 < d2)
         {
             return -1;
@@ -1534,12 +1531,19 @@ bool GameModeExplore::CanMoveTo(void *param)
     return false;
 }
 
+inline unsigned int &ObjIdAt(ECBase::ECDynArray<unsigned int> &a, unsigned int n)
+{
+    if (n < a.InlineSize())
+        return a.CheckedAt(n);
+    return a.s_default;
+}
+
 // FUNCTION: 0x0070C900
 void GameModeExplore::SetDragSelectHighlight(ECBase::ECDynArray<unsigned int> *param_1, unsigned char param_2)
 {
     for (unsigned int i = 0; i < param_1->size(); ++i)
     {
-        CCCreature *obj = g_clientExoApp->GetCreatureById((*param_1)[i]);
+        CCCreature *obj = g_clientExoApp->GetCreatureById(ObjIdAt(*param_1, i));
         if (obj != 0)
         {
             obj->dragSelectHighlight = param_2;
@@ -1940,7 +1944,7 @@ void GameModeExplore::RefreshObjectGlow()
     {
         for (unsigned int i = 0; i < CallVectorSize(&area->objectIds); ++i)
         {
-            CCObject *obj = g_clientExoApp->GetObjectById(area->objectIds[i]);
+            CCObject *obj = g_clientExoApp->GetObjectById(ObjIdAt(area->objectIds, i));
             if (obj != 0 && obj->CanGlow())
                 obj->UpdateGlow();
         }
@@ -1961,7 +1965,7 @@ void GameModeExplore::UpdateInteractionMarkers()
             InteractionFlag d2 = INPUT_IS_DOWN(Input::Get(), 0x2d);
             for (unsigned int i = 0; i < ids->size(); ++i)
             {
-                CCObject *o = g_clientExoApp->GetObjectById((*ids)[i]);
+                CCObject *o = g_clientExoApp->GetObjectById(ObjIdAt(*ids, i));
                 if (o != 0)
                     o->UpdateInteractionMarker(d1, d2);
             }
@@ -2172,7 +2176,7 @@ void GameModeExplore::AutoLevelUpParty()
     int count = party->GetActiveCount();
     for (int i = 0; i < count; ++i)
     {
-        unsigned int id = party->activePartyIds[i];
+        unsigned int id = ObjIdAt(party->activePartyIds, i);
         CCCreature *creature = g_clientExoApp->GetCreatureById(id);
         if (creature && creature->canLevelUp.Get() && creature->stats.Get() && creature->stats.Get()->GetAutoLevelUp())
         {
