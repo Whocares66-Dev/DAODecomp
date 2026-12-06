@@ -129,61 +129,6 @@ void *SmartData::IndexedPointerMemberLookup<FilteredGroupedItemView *>::GetMembe
     return &s_buffer;
 }
 
-// FUNCTION: 0x00729680
-template <>
-inline __declspec(noinline) SmartData::Attribute<
-    FilteredGroupedItemView *, SmartData::IndexedPointerMemberLookup>::Attribute(const Attribute &other) throw()
-    : InternalStorage<FilteredGroupedItemView *>(other.value)
-{
-}
-
-// FUNCTION: 0x00729AC0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<
-    FilteredGroupedItemView *, SmartData::IndexedPointerMemberLookup>::FindMember(unsigned int key)
-{
-    FilteredGroupedItemView *view = *GetValueAddress();
-    if (view != 0)
-    {
-        if (key < (unsigned int)view->GetEntryCount())
-        {
-            return view->GetEntry(key);
-        }
-    }
-    return &SmartData::g_nullAttribute;
-}
-
-// FUNCTION: 0x00729AF0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<
-    FilteredGroupedItemView *, SmartData::IndexedPointerMemberLookup>::GetMemberName(unsigned int id)
-{
-    return SmartData::IndexedPointerMemberLookup<FilteredGroupedItemView *>::GetMemberName(Get(), id);
-}
-
-// FUNCTION: 0x00729B10
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<FilteredGroupedItemView *, SmartData::IndexedPointerMemberLookup,
-                                                       SmartData::InternalStorage,
-                                                       SmartData::ObserverNotification>::CreateMemberIterator()
-{
-    FilteredGroupedItemView *v = value;
-    if (v != 0)
-    {
-        void *p = ::operator new(12);
-        if (p != 0)
-        {
-            SmartData::PointerArrayMemberIteratorImpl<FilteredGroupedItemView> *iterator =
-                (SmartData::PointerArrayMemberIteratorImpl<FilteredGroupedItemView> *)p;
-            iterator->view = v;
-            new (p) SmartData::PointerArrayMemberIteratorImpl<FilteredGroupedItemView>;
-            iterator->index = 0;
-            return iterator;
-        }
-    }
-    return 0;
-}
-
 static __forceinline Backpack *GetBackpack(Inventory *inventory)
 {
     return inventory->backpack.Get();
@@ -219,6 +164,14 @@ GUI::GUIStore::~GUIStore()
 }
 
 // FUNCTION: 0x00729650 GUI::GUIStore::GetClassInfo
+
+// FUNCTION: 0x00729680
+template <>
+inline __declspec(noinline) SmartData::Attribute<
+    FilteredGroupedItemView *, SmartData::IndexedPointerMemberLookup>::Attribute(const Attribute &other) throw()
+    : InternalStorage<FilteredGroupedItemView *>(other.value)
+{
+}
 
 // FUNCTION: 0x007296B0
 void GUI::GUIStore::OnShow()
@@ -309,6 +262,53 @@ bool GUI::GUIStore::HandleMessage_SetBackpackSortMessage(const ::SetBackpackSort
         }
     }
     return true;
+}
+
+// FUNCTION: 0x00729AC0
+template <>
+inline __declspec(noinline) void *SmartData::Attribute<
+    FilteredGroupedItemView *, SmartData::IndexedPointerMemberLookup>::FindMember(unsigned int key)
+{
+    FilteredGroupedItemView *view = *GetValueAddress();
+    if (view != 0)
+    {
+        if (key < (unsigned int)view->GetEntryCount())
+        {
+            return view->GetEntry(key);
+        }
+    }
+    return &SmartData::g_nullAttribute;
+}
+
+// FUNCTION: 0x00729AF0
+template <>
+inline __declspec(noinline) void *SmartData::Attribute<
+    FilteredGroupedItemView *, SmartData::IndexedPointerMemberLookup>::GetMemberName(unsigned int id)
+{
+    return SmartData::IndexedPointerMemberLookup<FilteredGroupedItemView *>::GetMemberName(Get(), id);
+}
+
+// FUNCTION: 0x00729B10
+template <>
+inline __declspec(noinline) void *SmartData::Attribute<FilteredGroupedItemView *, SmartData::IndexedPointerMemberLookup,
+                                                       SmartData::InternalStorage,
+                                                       SmartData::ObserverNotification>::CreateMemberIterator()
+{
+    FilteredGroupedItemView *v = value;
+    if (v != 0)
+    {
+        void *p = ::operator new(12);
+        if (p != 0)
+        {
+            SmartData::PointerArrayMemberIteratorImpl<FilteredGroupedItemView> *iterator =
+                (SmartData::PointerArrayMemberIteratorImpl<FilteredGroupedItemView> *)p;
+            iterator->view = v;
+            new (p) SmartData::PointerArrayMemberIteratorImpl<FilteredGroupedItemView>;
+            iterator->index = 0;
+            return iterator;
+        }
+    }
+    return 0;
 }
 
 // FUNCTION: 0x00729B40

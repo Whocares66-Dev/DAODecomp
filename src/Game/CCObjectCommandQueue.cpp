@@ -35,7 +35,7 @@ extern CRules *g_rules;
 
 typedef ECBase::ECList<Command *>::Cursor CommandCursor;
 
-template __declspec(noinline) std::pair<std::list<Command *>::iterator, bool>::pair();
+template <> std::pair<std::list<Command *>::iterator, bool>::pair();
 
 template __declspec(noinline) std::pair<std::list<SubAction *>::iterator, bool>::pair();
 
@@ -47,7 +47,11 @@ template __declspec(noinline) void list<SubAction *>::push_back(SubAction *const
 
 } // namespace std
 
-template __declspec(noinline) WideStringStream &WideStringStream::operator<< <unsigned long>(unsigned long);
+template <> WideStringStream &WideStringStream::operator<< <const char *>(const char *);
+template <> WideStringStream &WideStringStream::operator<< <unsigned long>(unsigned long);
+template <> int ECBase::ECDynArray<SubAction *>::IndexOf(SubAction *const &);
+template <> void std::vector<void *>::push_back(void *const &);
+template <> void Core::ListQueue<Command *>::ListRemoveValue(Command *const *);
 
 template __declspec(noinline) void std::vector<SubAction *>::resize(size_type n);
 
@@ -62,6 +66,8 @@ template __declspec(noinline) void std::vector<SubAction *>::resize(size_type n)
 template __declspec(noinline) void std::list<Command *>::push_front(Command *const &);
 
 template __declspec(noinline) void std::list<Command *>::push_back(Command *const &);
+
+// FUNCTION: 0x0071C190 ECBase::ECList<Command *>::GetNext_0xC
 
 // From src/Game/0x0073C5E0_CCObject_GetPreviousCommand.cpp
 // FUNCTION: 0x0073C5E0
@@ -88,6 +94,8 @@ int CCObject::GetCurrentCommandType()
     }
     return ScriptConst::COMMAND_TYPE_INVALID;
 }
+
+// FUNCTION: 0x0073C620 ECBase::ECDynArray<SubAction *>::GetAt
 
 // From src/Game/0x0073C650_CCObject_HasCommandOfType.cpp
 // FUNCTION: 0x0073C650
@@ -589,7 +597,3 @@ void CCObject::AddSubAction(int a, CDataArrays *b, int front, unsigned char c, i
     subAction->durationMs = d;
     LinkSubAction(subAction, front);
 }
-
-// FUNCTION: 0x0073C620 ECBase::ECDynArray<SubAction *>::GetAt
-
-// FUNCTION: 0x0071C190 ECBase::ECList<Command *>::GetNext_0xC

@@ -17,6 +17,10 @@ inline Messages::Private::MessageHandler::MessageHandler()
 {
 }
 
+template <>
+int SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
+                         SmartData::ObserverNotification>::Get() const;
+
 Messages::ClassInfo GUI::GUIPurchaseConfirm::s_classInfo = {-1, 0};
 
 Messages::ClassInfo ConfirmPurchaseMessage::s_classInfo = {-1, 0};
@@ -263,6 +267,9 @@ static __forceinline void RegisterPurchaseConfirmToken(const ECBase::ECString &n
     SmartData::TokenManager::Get()->RegisterToken(name, scene);
 }
 
+// FUNCTION: 0x00724CE0 MessageFactoryRegistry::RegisterText<ConfirmPurchaseMessage>
+// FUNCTION: 0x00724DA0 MessageFactoryRegistry::RegisterText<CancelPurchaseMessage>
+
 // FUNCTION: 0x00724E60
 GUI::GUIPurchaseConfirm::GUIPurchaseConfirm() : GUIScene(L"PurchaseConfirm", L"PurchaseConfirm", 6, 0, 0x20)
 {
@@ -270,7 +277,3 @@ GUI::GUIPurchaseConfirm::GUIPurchaseConfirm() : GUIScene(L"PurchaseConfirm", L"P
     MessageFactoryRegistry::Get()->RegisterText<ConfirmPurchaseMessage>(L"ConfirmPurchaseMessage");
     MessageFactoryRegistry::Get()->RegisterText<CancelPurchaseMessage>(L"CancelPurchaseMessage");
 }
-
-// FUNCTION: 0x00724CE0 MessageFactoryRegistry::RegisterText<ConfirmPurchaseMessage>
-
-// FUNCTION: 0x00724DA0 MessageFactoryRegistry::RegisterText<CancelPurchaseMessage>

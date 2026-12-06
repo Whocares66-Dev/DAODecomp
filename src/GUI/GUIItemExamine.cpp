@@ -13,6 +13,22 @@
 
 Messages::ClassInfo GUI::GUIItemExamine::s_classInfo = {-1, 0};
 
+template <>
+SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
+                     SmartData::ObserverNotification>::~Attribute();
+template <>
+SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
+                     SmartData::ObserverNotification>::
+    Attribute(const SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
+                                         SmartData::ObserverNotification> &);
+template <>
+SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
+                     SmartData::ObserverNotification>::~Attribute();
+template <>
+SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::
+    Attribute(const SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
+                                         SmartData::ObserverNotification> &);
+
 inline Messages::Private::MessageHandler::MessageHandler()
 {
 }
@@ -20,6 +36,25 @@ inline Messages::Private::MessageHandler::MessageHandler()
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIItemExamine, ShowItemExamineMessage,
                                                         &GUI::GUIItemExamine::HandleMessage>
     ExamineHandler;
+
+namespace GUI
+{
+// FUNCTION: 0x00720010
+bool GUIItemExamine::HandleMessage_ShowItemExamineMessage(const ShowItemExamineMessage &message)
+{
+    // The message's string uses the engine allocator in the executable.
+    attr0xC0.Set(reinterpret_cast<const ECBase::ECString &>(message.name));
+    attr0xE8.Set(message.flag20);
+    attr0xF8.Set(message.flag21);
+    DragonAgeGUISystem *guiSystem = static_cast<DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
+    if (guiSystem)
+    {
+        guiSystem->ShowAndPushScene(0x3a);
+    }
+    return true;
+}
+
+} // namespace GUI
 
 template <> inline ExamineHandler::MemberFunctionMessageHandler()
 {
@@ -38,20 +73,6 @@ template <> inline ExamineHandler::MemberFunctionMessageHandler()
 
 namespace GUI
 {
-// FUNCTION: 0x00720010
-bool GUIItemExamine::HandleMessage_ShowItemExamineMessage(const ShowItemExamineMessage &message)
-{
-    // The message's string uses the engine allocator in the executable.
-    attr0xC0.Set(reinterpret_cast<const ECBase::ECString &>(message.name));
-    attr0xE8.Set(message.flag20);
-    attr0xF8.Set(message.flag21);
-    DragonAgeGUISystem *guiSystem = static_cast<DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
-    if (guiSystem)
-    {
-        guiSystem->ShowAndPushScene(0x3a);
-    }
-    return true;
-}
 
 // FUNCTION: 0x00720080
 GUIItemExamine::~GUIItemExamine()
@@ -113,6 +134,8 @@ void GUIItemExamine::RegisterClass()
     }
 }
 
+// FUNCTION: 0x007203A0 MessageFactoryRegistry::RegisterText<ShowItemExamineMessage>
+
 // FUNCTION: 0x00720460
 GUIItemExamine::GUIItemExamine()
     : GUIScene(L"ItemExamine", L"ItemExamine", 4, 0, 0x20), attr0xC0(L""), attr0xE8(false), attr0xF8(false)
@@ -124,5 +147,3 @@ GUIItemExamine::GUIItemExamine()
     MessageFactoryRegistry::Get()->RegisterText<ShowItemExamineMessage>(L"ShowItemExamineMessage");
 }
 } // namespace GUI
-
-// FUNCTION: 0x007203A0 MessageFactoryRegistry::RegisterText<ShowItemExamineMessage>

@@ -27,6 +27,8 @@
 
 Messages::ClassInfo GUI::GUIMap::s_classInfo = {-1, 0};
 
+template <> Graphics::Texture *Multithreading::SynchSafePointer<Graphics::Texture>::Get();
+
 namespace Renderer
 {
 void __cdecl SetRenderTarget(void *view, unsigned int slot); // 0x00455DA0
