@@ -9,9 +9,9 @@ namespace Fesl
 class ConnectionState18 : public ConnectionStateHandler
 {
   public:
-    explicit __forceinline ConnectionState18(StateMachine *owner) : ConnectionStateHandler(owner)
+    explicit ConnectionState18(StateMachine *owner);
+    virtual ~ConnectionState18()
     {
-        active = false;
     }
     virtual void OnDeactivate(unsigned nextKey) // folded one-argument no-op
     {

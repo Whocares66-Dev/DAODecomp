@@ -11,7 +11,8 @@ class TxnPacket;
 class ConnectionState7 : public ConnectionStateHandler
 {
   public:
-    explicit __forceinline ConnectionState7(StateMachine *owner) : ConnectionStateHandler(owner), pendingRequestId(0)
+    explicit ConnectionState7(StateMachine *owner);
+    virtual ~ConnectionState7()
     {
     }
     virtual void OnActivate(const void *value); // 0x00435DE0

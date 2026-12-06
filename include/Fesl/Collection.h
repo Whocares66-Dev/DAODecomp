@@ -12,6 +12,9 @@ template <class Element> class Collection
   public:
     typedef int(__cdecl *Compare)(const Element *, const Element *);
 
+    Collection()
+    {
+    }
     virtual ~Collection()
     {
     }
@@ -26,6 +29,9 @@ template <class Element> class NamedCollection
   public:
     typedef int(__cdecl *Compare)(const Element *, const Element *);
 
+    NamedCollection()
+    {
+    }
     virtual ~NamedCollection()
     {
     }

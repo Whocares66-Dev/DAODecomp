@@ -8,6 +8,9 @@ namespace Fesl
 class ConnectionLifecycleListener
 {
   public:
+    ConnectionLifecycleListener()
+    {
+    }
     // Inline: the exe has no standalone body, only the scalar deleting destructor 0x0041CC70.
     virtual ~ConnectionLifecycleListener()
     {

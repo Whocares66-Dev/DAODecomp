@@ -13,6 +13,9 @@ class TxnPacket;
 struct HelloResponse
 {
     explicit HelloResponse(TxnPacket *fields); // 0x004227E0
+    ~HelloResponse()
+    {
+    }
 
     TxnPacket *owner;            // +0x000
     char theaterIp[64];          // +0x004

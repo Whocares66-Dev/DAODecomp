@@ -227,25 +227,6 @@ void ConnectionStateHandler::vf54()
 
 namespace Fesl
 {
-// The states holding a record release it.
-__forceinline ConnectionState12::~ConnectionState12()
-{
-    if (record)
-    {
-        record->SetStrings(0, 0);
-        Allocator::GetInstance()->vf08_Free(record, 0);
-    }
-}
-
-__forceinline ConnectionState13::~ConnectionState13()
-{
-    if (record)
-    {
-        record->SetStrings(0, 0);
-        Allocator::GetInstance()->vf08_Free(record, 0);
-    }
-}
-
 typedef void (ConnectionListener::*ListenerStatus3)(int, int, int);
 
 // The header declares the DirtySDK entry point without the (unused) parameter its callers push.
@@ -523,6 +504,39 @@ void NameRequest::SetStrings(const char **source, int count)
             self->strings[i] = p;
         }
         self->stringCount = count;
+    }
+}
+
+__forceinline void NameRequest::CopyFrom(const NameRequest *source)
+{
+    if (!source)
+        name[0] = 0;
+    else
+        strncpy(name, source->name, sizeof(name));
+    flag = source->flag;
+    SetStrings(const_cast<const char **>(source->strings), source->stringCount);
+}
+
+__forceinline NameRequest::NameRequest(const NameRequest *source) : strings(0), stringCount(0), flag(0)
+{
+    CopyFrom(source);
+}
+
+__forceinline ConnectionState12::~ConnectionState12()
+{
+    if (record)
+    {
+        record->SetStrings(0, 0);
+        Allocator::GetInstance()->vf08_Free(record, 0);
+    }
+}
+
+__forceinline ConnectionState13::~ConnectionState13()
+{
+    if (record)
+    {
+        record->SetStrings(0, 0);
+        Allocator::GetInstance()->vf08_Free(record, 0);
     }
 }
 
@@ -1032,6 +1046,9 @@ void ConnectionStateHandler::vf50()
 // Constructing the states emits their scalar deleting destructors here (the 0x10-byte states share 0x004322C0,
 // the 0x14-byte ones 0x00432DF0).
 // FUNCTION: 0x004322C0 Fesl::ConnectionState0::`scalar deleting destructor'
+__forceinline ConnectionState0::ConnectionState0(StateMachine *owner) : ConnectionStateHandler(owner)
+{
+}
 
 } // namespace Fesl
 
@@ -1353,8 +1370,15 @@ void ConnectionStateMachine::NotifyOperationError(int op, int error)
 namespace Fesl
 {
 // FUNCTION: 0x00432860 Fesl::ConnectionState7::`scalar deleting destructor'
+__forceinline ConnectionState7::ConnectionState7(StateMachine *owner)
+    : ConnectionStateHandler(owner), pendingRequestId(0)
+{
+}
 
 // FUNCTION: 0x00432890 Fesl::ConnectionState8::`scalar deleting destructor'
+__forceinline ConnectionState8::ConnectionState8(StateMachine *owner) : ConnectionStateHandler(owner), type(3)
+{
+}
 
 // FUNCTION: 0x004328C0
 void ConnectionState9::vf28(const char *countryCode)
@@ -1454,6 +1478,15 @@ void Fesl::ConnectionState10::vf50()
 namespace Fesl
 {
 // FUNCTION: 0x00432B50 Fesl::ConnectionState11::`scalar deleting destructor'
+__forceinline ConnectionState11::ConnectionState11(StateMachine *owner) : ConnectionStateHandler(owner)
+{
+    pendingRequestId = 0;
+    createFlags = 0;
+    clearText = false;
+    reportError = false;
+    error = 0;
+    flag1A = 0;
+}
 
 // From src/ThirdParty_Fesl/0x00432B80_FUN_00432B80.cpp
 // Clears the pending account text, enters the error state, or enters state 7.
@@ -1536,6 +1569,11 @@ namespace Fesl
 // FUNCTION: 0x00432CA0 Fesl::ConnectionState14::`scalar deleting destructor'
 
 // FUNCTION: 0x00432CE0 Fesl::ConnectionState16::`scalar deleting destructor'
+__forceinline ConnectionState16::ConnectionState16(StateMachine *owner) : ConnectionStateHandler(owner)
+{
+    reason = 0;
+    pending = false;
+}
 
 // FUNCTION: 0x00432D10
 void ConnectionState16::OnActivate(const void *value)
@@ -1551,6 +1589,10 @@ void ConnectionState16::OnActivate(const void *value)
 }
 
 // FUNCTION: 0x00432D50 Fesl::ConnectionState18::`scalar deleting destructor'
+__forceinline ConnectionState18::ConnectionState18(StateMachine *owner) : ConnectionStateHandler(owner)
+{
+    active = false;
+}
 
 // From src/ThirdParty_Fesl/0x00432D80_FUN_00432D80.cpp
 // Copies a type-0 activation or clears the record.
@@ -1572,6 +1614,10 @@ inline void ConnectionState18::OnActivate(const void *value)
 }
 
 // FUNCTION: 0x00432DF0 Fesl::ConnectionState3::`scalar deleting destructor'
+__forceinline ConnectionState3::ConnectionState3(StateMachine *owner) : ConnectionStateHandler(owner)
+{
+    connected = false;
+}
 
 // Creates the connection states and registers each with the dispatcher under its key.
 // FUNCTION: 0x00432E20

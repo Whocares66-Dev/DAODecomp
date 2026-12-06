@@ -13,6 +13,9 @@ namespace Fesl
 class ManagerBase
 {
   public:
+    ManagerBase()
+    {
+    }
     virtual ~ManagerBase()
     {
     } // 0x0041E4A0 (slot 0: 0x0041CC30 scalar deleting destructor)

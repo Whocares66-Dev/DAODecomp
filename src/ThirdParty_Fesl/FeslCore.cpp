@@ -1934,6 +1934,19 @@ int Fesl::FeslDate::Parse(const char *text)
     return FUN_0041D510(static_cast<signed char>(parsedDay));
 }
 
+__forceinline void Fesl::FeslDate::SetLocalDate(int newMonth, signed char newDay, short newYear)
+{
+    if (newMonth - 1U <= 11)
+    {
+        month = static_cast<signed char>(newMonth);
+        if (newYear >= 1900)
+        {
+            year = newYear;
+            FUN_0041D510(newDay);
+        }
+    }
+}
+
 // FUNCTION: 0x0041D8C0
 void Fesl::FeslDate::SetToNow()
 {
@@ -5253,6 +5266,7 @@ bool ExceptionListReader::ReadNext(char *name, int size, int *error)
 
 } // namespace Fesl
 
+// FUNCTION: 0x00422490 Fesl::AriesTransport::`scalar deleting destructor'
 // FUNCTION: 0x004224B0 Fesl::TagFieldReader::`scalar deleting destructor'
 
 namespace Fesl
@@ -5427,6 +5441,16 @@ void Fesl::FeslDateTime::SetToNow()
     __int64 now;
     _time64(&now);
     SetFromTime64(now);
+}
+
+__forceinline void Fesl::DebugImpl::operator delete(void *p)
+{
+    if (!DAT_00C1D9E0)
+        printf("no FESL allocator defined\n");
+    if (DAT_00C1D9E0)
+        DAT_00C1D9E0->vf08_Free(p, 0);
+    else
+        free(p);
 }
 
 // FUNCTION: 0x00422BF0
@@ -8346,6 +8370,13 @@ void Fesl::SystemService::vf18(Fesl::TxnPacket *fields)
 
 // FUNCTION: 0x00427390 Fesl::SystemService::`scalar deleting destructor'
 
+__forceinline Fesl::SystemService::SystemService(::ServiceHubImpl *owner) : HubService(owner)
+{
+    unk11 = false;
+    unk10 = false;
+    FUN_00422740();
+}
+
 // Constructs the hub's handler for FESL system transactions and initializes its message names.
 // FUNCTION: 0x00427400
 Fesl::SystemService *FUN_00427400(::ServiceHubImpl *owner)
@@ -8385,16 +8416,6 @@ void Fesl::SystemService::HandleMemCheck(TxnPacket *response)
             NotifyConnected(vf00());
         unk11 = 1;
     }
-}
-
-__forceinline void Fesl::DebugImpl::operator delete(void *p)
-{
-    if (!DAT_00C1D9E0)
-        printf("no FESL allocator defined\n");
-    if (DAT_00C1D9E0)
-        DAT_00C1D9E0->vf08_Free(p, 0);
-    else
-        free(p);
 }
 
 // FUNCTION: 0x00427580
@@ -8656,6 +8677,11 @@ void Fesl::GameSummaryService::WriteAttributes(TxnPacket *fields, const char *na
 TransactorImpl *Fesl::GameSummaryService::vf00()
 {
     return GetHub()->feslTransactor;
+}
+
+__forceinline Fesl::GameSummaryService::GameSummaryService(::ServiceHubImpl *hub) : HubService(hub)
+{
+    FUN_00422F20();
 }
 
 // Creates a 12-byte object through the FESL allocator.
@@ -8983,6 +9009,11 @@ void Fesl::RankingService::GetDateRange(TxnPacket *fields, const char *key, unsi
     fields->SetString("TXN", txn);
     fields->SetString("key", key);
     fields->SetNumber("periodId", FUN_0041E160(periodId));
+}
+
+__forceinline Fesl::RankingService::RankingService(::ServiceHubImpl *hub) : HubService(hub)
+{
+    FUN_004231C0();
 }
 
 // Creates the stats service for the shared hub.
@@ -9468,6 +9499,11 @@ void Fesl::TheaterService::FUN_004296C0(TxnPacket *obj, unsigned lid, unsigned g
         obj->SetString("QUEUE", queue);
 }
 
+__forceinline Fesl::TheaterService::TheaterService(::ServiceHubImpl *hub) : HubService(hub)
+{
+    FUN_004238B0();
+}
+
 // Creates the lobby service for the shared hub.
 // FUNCTION: 0x004297C0
 Fesl::TheaterService *FUN_004297C0(ServiceHubImpl *hub)
@@ -9793,6 +9829,11 @@ void Fesl::HandlerMap::FUN_0042A150()
         else
             free(buffer);
     }
+}
+
+__forceinline Fesl::HandlerMap::~HandlerMap()
+{
+    FUN_0042A150();
 }
 
 // FUNCTION: 0x0042A1B0

@@ -8,9 +8,9 @@ namespace Fesl
 class ConnectionState3 : public ConnectionStateHandler
 {
   public:
-    explicit __forceinline ConnectionState3(StateMachine *owner) : ConnectionStateHandler(owner)
+    explicit ConnectionState3(StateMachine *owner);
+    virtual ~ConnectionState3()
     {
-        connected = false;
     }
     virtual void OnActivate(const void *value); // 0x00434D90: starts the network connection (DirtySDK::NetConnConnect)
     virtual void OnDeactivate(unsigned nextKey) // folded one-argument no-op

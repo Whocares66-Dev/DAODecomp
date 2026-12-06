@@ -11,7 +11,8 @@ class TxnPacket;
 class ConnectionState8 : public ConnectionStateHandler
 {
   public:
-    explicit __forceinline ConnectionState8(StateMachine *owner) : ConnectionStateHandler(owner), type(3)
+    explicit ConnectionState8(StateMachine *owner);
+    virtual ~ConnectionState8()
     {
     }
     virtual void OnActivate(const void *value); // 0x00433420

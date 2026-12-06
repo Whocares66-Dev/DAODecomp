@@ -75,10 +75,7 @@ struct HandlerMap
         unsigned threshold;
     };
 
-    __forceinline ~HandlerMap()
-    {
-        FUN_0042A150();
-    }
+    __forceinline ~HandlerMap();
     void FUN_00421420(FeslHandlerNode **table, unsigned count); // 0x00421420
     void FUN_0042A150();                                        // 0x0042A150
     Iterator Find(const unsigned &key);                         // 0x0042A1B0

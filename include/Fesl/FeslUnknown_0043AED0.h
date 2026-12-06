@@ -7,6 +7,9 @@ namespace Fesl
 class AchievementGrantList : public NamedCollection<AchievementGrant>
 {
   public:
+    AchievementGrantList()
+    {
+    }
     virtual ~AchievementGrantList() // scalar deleting 0x0043C0A0
     {
     }

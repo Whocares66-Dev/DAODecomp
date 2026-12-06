@@ -84,10 +84,7 @@ class GameSummaryService : public TxnService, public HubService
         const GameSummaryField *fields;
     };
 
-    explicit __forceinline GameSummaryService(::ServiceHubImpl *hub) : HubService(hub)
-    {
-        FUN_00422F20();
-    }
+    explicit __forceinline GameSummaryService(::ServiceHubImpl *hub);
     void FUN_00422F20(); // 0x00422F20, fills the game summary command table
 
     virtual ::TransactorImpl *vf00();               // slot 0, 0x00428460 (folded)

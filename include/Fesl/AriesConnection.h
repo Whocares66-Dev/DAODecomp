@@ -33,6 +33,9 @@ struct FeslAriesPacket
         : type(type), subtype(subtype), payload(0), size(0), encrypted(0)
     {
     }
+    ~FeslAriesPacket()
+    {
+    }
 
     unsigned type;
     unsigned subtype;
