@@ -8,26 +8,6 @@
 #include "ECBase/ECString.h"
 #include "SmartData/Attribute.h"
 #include "GUI/DragData.h"
-#include "GUI/GUICommunityFeatures.h"
-#include "CCCreature.h"
-#include "Ability.h"
-#include "Backpack.h"
-#include "CCCreatureStats.h"
-#include "ChanterBoard.h"
-#include "Equipment.h"
-#include "FilteredGroupedItemView.h"
-#include "Inventory.h"
-#include "ItemRepository.h"
-#include "JournalEntry.h"
-#include "MapLocation.h"
-#include "MapObject.h"
-#include "Money.h"
-#include "PartyTactics.h"
-#include "PlotItems.h"
-#include "PortraitProperties.h"
-
-// Defined in src/Data/SmartDataConversions.cpp.
-template <> ECBase::ECString SmartData::Attribute<short, SmartData::NoMemberLookup>::GetText();
 
 // From src/Core/0x006BF9F0_ECBase_ECString_AssignInt.cpp (moved from
 // src/Core/ECString.cpp: GetText below needs its body in the same unit)
