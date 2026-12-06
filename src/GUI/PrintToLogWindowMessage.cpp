@@ -14,7 +14,8 @@ extern ECBase::ECString g_emptyString;
 // From
 // src/GUI/0x00518360_GUI_PrintToLogWindowMessage_PrintToLogWindowMessage.cpp
 // FUNCTION: 0x00518360
-GUI::PrintToLogWindowMessage::PrintToLogWindowMessage(const std::wstring &text, const std::wstring &logType, bool flag)
+GUI::PrintToLogWindowMessage::PrintToLogWindowMessage(const ECBase::ECString &text, const ECBase::ECString &logType,
+                                                      bool flag)
     : text4(text), text20(logType)
 {
     this->flag = flag;

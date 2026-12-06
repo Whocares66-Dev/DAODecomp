@@ -1,4 +1,5 @@
 #pragma once
+#include "ECBase/ECString.h"
 #include <string>
 #include "ECBase/ECDynArray.h"
 #include <stddef.h>
@@ -43,7 +44,7 @@ class SubmissionStage
     ECBase::ECDynArray<ISubmissionOperation *> items20;      // +0x20
     ECBase::ECDynArray<ISubmissionOperation *> items30;      // +0x30
     ECBase::ECDynArray<ISubmissionOperation *> items40;      // +0x40
-    std::wstring name50;                                     // +0x50
+    ECBase::ECString name50;                                 // +0x50
     int stageFlags;                                          // +0x6C
     int renderMode;                                          // +0x70
     ISubmissionSwitch *submissionSwitch;                     // +0x74

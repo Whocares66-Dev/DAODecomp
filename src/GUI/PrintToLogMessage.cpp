@@ -34,7 +34,7 @@ GUI::PrintToConsoleMessage::PrintToConsoleMessage(const PrintToConsoleMessage &o
 
 // From src/GUI/0x00525090_GUI_PrintToLogMessage_PrintToLogMessage.cpp
 // FUNCTION: 0x00525090
-GUI::PrintToLogMessage::PrintToLogMessage(const std::wstring &text, short level)
+GUI::PrintToLogMessage::PrintToLogMessage(const ECBase::ECString &text, short level)
     : GUI::GUIMessage(), PrintToLogMessage_data(text), level(level)
 {
 }

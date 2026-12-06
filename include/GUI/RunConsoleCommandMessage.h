@@ -1,4 +1,5 @@
 #pragma once
+#include "ECBase/ECString.h"
 #include "GUI/GUIMessage.h"
 #include "VC8StringOperations.h"
 namespace GUI
@@ -14,7 +15,7 @@ class RunConsoleCommandMessage : public GUIMessage
     virtual ~RunConsoleCommandMessage();
     virtual void Read(void *ar);
     static void *Create();
-    std::wstring text;
+    ECBase::ECString text;
     static Messages::ClassInfo s_classInfo;
     struct GetType
     {

@@ -13,7 +13,7 @@
 
 extern "C" wchar_t *__cdecl wcsncpy(wchar_t *, const wchar_t *, size_t);
 
-__forceinline void PushProperty(std::vector<CreatureProperty *> *list, CreatureProperty *obj, std::wstring *a2)
+__forceinline void PushProperty(std::vector<CreatureProperty *> *list, CreatureProperty *obj, ECBase::ECString *a2)
 {
     wcsncpy(obj->name, a2->c_str(), 20);
     list->push_back(obj);
@@ -418,8 +418,8 @@ void CreatureProperties::CloneDefaultProperties()
 
 // From src/Game/0x00796230_CreatureProperty_Create.cpp
 // FUNCTION: 0x00796230
-CreatureProperty *CreatureProperty::Create(ECBase::ECString *a1, std::wstring *a2, std::vector<CreatureProperty *> *a3,
-                                           void *container, int engineLink)
+CreatureProperty *CreatureProperty::Create(ECBase::ECString *a1, ECBase::ECString *a2,
+                                           std::vector<CreatureProperty *> *a3, void *container, int engineLink)
 {
     CreatureProperty *obj;
     ECBase::ECString upper = a1->ToUpperAscii();
@@ -489,7 +489,7 @@ void __cdecl CreatureProperties::LoadDefinitions()
     s_defaultProperties.ReserveIfAboveSize(count);
     for (row = 0; row < count; ++row)
     {
-        std::wstring name;
+        ECBase::ECString name;
         table->GetStringByRowIndex(row, 0x1f872a59, &name);
         ECBase::ECString type;
         table->GetStringByRowIndex(row, 0x12a02374, &type);
@@ -529,7 +529,7 @@ void CreatureProperties::LoadHeroicDefinitions(bool isHero)
         heroicProperties.ReserveIfAboveSize(n);
         for (int i = 0; i < n; ++i)
         {
-            std::wstring name;
+            ECBase::ECString name;
             table->GetStringByRowIndex(i, 0x1f872a59, &name);
             ECBase::ECString label;
             table->GetStringByRowIndex(i, 0x12a02374, &label);
@@ -551,7 +551,7 @@ void CreatureProperties::LoadHeroicDefinitions(bool isHero)
             s_partyProperties.ReserveIfAboveSize(n);
             for (int i = 0; i < n; ++i)
             {
-                std::wstring name;
+                ECBase::ECString name;
                 table->GetStringByRowIndex(i, 0x1f872a59, &name);
                 ECBase::ECString label;
                 table->GetStringByRowIndex(i, 0x12a02374, &label);

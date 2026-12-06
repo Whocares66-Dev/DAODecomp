@@ -63,15 +63,14 @@ void GUI::RunScriptMessage::Read(void *stream)
 // FUNCTION: 0x00525590
 void *GUI::PrintToLogMessage::Create()
 {
-    return new PrintToLogMessage(reinterpret_cast<const std::wstring &>(g_emptyString), 13);
+    return new PrintToLogMessage(g_emptyString, 13);
 }
 
 // From src/GUI/0x00525600_GUI_PrintToLogWindowMessage_CreateDefault.cpp
 // FUNCTION: 0x00525600
 void *GUI::PrintToLogWindowMessage::Create()
 {
-    return new PrintToLogWindowMessage(reinterpret_cast<const std::wstring &>(g_emptyString),
-                                       reinterpret_cast<const std::wstring &>(g_emptyString), true);
+    return new PrintToLogWindowMessage(g_emptyString, g_emptyString, true);
 }
 
 // From src/GUI/0x00525670_GUI_RunConsoleCommandMessage_CreateDefault.cpp

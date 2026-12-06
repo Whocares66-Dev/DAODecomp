@@ -1,4 +1,5 @@
 #pragma once
+#include "ECBase/ECString.h"
 #include "Messages/Message.h"
 #include "VC8StringOperations.h"
 class AddInStatusMessage : public Messages::Message
@@ -15,7 +16,7 @@ class AddInStatusMessage : public Messages::Message
     virtual void InitType();
     virtual void Read(void *stream);
     virtual void *GetName();
-    std::wstring name;
+    ECBase::ECString name;
     static void *Create();
     static Messages::ClassInfo s_classInfo;
 };

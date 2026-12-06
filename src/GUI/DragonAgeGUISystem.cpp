@@ -978,7 +978,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::SetSoundSetMessage &message)
         CCCreature *c = g->paperdoll110->paperCreature.Get();
         if (c != 0)
         {
-            c->ForScript_SetSoundSet(const_cast<std::wstring *>(&message.name), 0);
+            c->ForScript_SetSoundSet(const_cast<ECBase::ECString *>(&message.name), 0);
             return true;
         }
     }

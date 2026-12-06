@@ -1,4 +1,5 @@
 #pragma once
+#include "ECBase/ECString.h"
 #include <vector>
 #include "Renderer/SubmissionClass.h"
 #include "ECBase/ECDynArray.h"
@@ -34,7 +35,7 @@ class SubmissionGroup : public ECBase::ECDynArray<void *>
     SubmissionStage *AddClass();
     void AddExclusion(ExclusionDirective *);
     ECBase::ECDynArray<ExclusionDirective *> unk10;
-    std::wstring name;
+    ECBase::ECString name;
     bool unk3c;
     __forceinline int SizeOf() const;
 };

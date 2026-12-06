@@ -4475,8 +4475,8 @@ static __forceinline AppearanceCache::AppearanceEntry *AppearanceRow(CAppearance
 // FUNCTION: 0x006A56B0
 void CCCreature::UpdateWeaponTrees(unsigned char isEquip, int eventId)
 {
-    std::wstring *p1 = &AppearanceRow(appearance)->s28;
-    std::wstring *p2 = &AppearanceRow(appearance)->s44;
+    ECBase::ECString *p1 = &AppearanceRow(appearance)->s28;
+    ECBase::ECString *p2 = &AppearanceRow(appearance)->s44;
     CCCombatData *data1 = combatData;
     ECBase::ECString name1(data1->GetCombatTreeSetRecord().name);
     if (name1.size() == 0)
@@ -5560,9 +5560,9 @@ void CCCreature::SetCombatTrees(int on)
         look->followEyes = 0;
         look->followHead = 0;
     }
-    ECString normal(reinterpret_cast<const ECString &>(AppearanceRow(appearance)->s0C));
-    ECString combat(reinterpret_cast<const ECString &>(AppearanceRow(appearance)->s28));
-    std::wstring &overlay = AppearanceRow(appearance)->s7C;
+    ECString normal(AppearanceRow(appearance)->s0C);
+    ECString combat(AppearanceRow(appearance)->s28);
+    ECString &overlay = AppearanceRow(appearance)->s7C;
     if (!normal.empty() && !combat.empty())
     {
         if (normal.EndsWithNoCase(L".anb", 4))
@@ -13190,8 +13190,8 @@ bool CCCreature::HandleMessage_EquipItemMessage(const EquipItemMessage &msg)
 // FUNCTION: 0x006BE480
 bool CCCreature::HandleMessage_SetSoundSetMessage(const SetSoundSetMessage &msg)
 {
-    ForScript_SetSoundSet(&reinterpret_cast<ECBase::ECString &>(const_cast<std::wstring &>(msg.name)), 0);
-    soundSetName_988 = reinterpret_cast<ECBase::ECString &>(const_cast<std::wstring &>(msg.name));
+    ForScript_SetSoundSet(&const_cast<ECBase::ECString &>(msg.name), 0);
+    soundSetName_988 = msg.name;
     return true;
 }
 

@@ -6410,7 +6410,7 @@ void EC::Cutscene::Actor::AddAnimationTree(void *animName)
 // FUNCTION: 0x007DDA00
 void EC::Cutscene::Actor::AddOverlayTree()
 {
-    std::wstring name;
+    ECBase::ECString name;
     if (g_rules->GetString(2, appearanceType, 0x4375dac6, &name))
         AddAnimationTree(&name);
 }

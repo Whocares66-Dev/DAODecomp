@@ -5,9 +5,11 @@
 #include <string>
 #include <vector>
 
-// Spell the SDK type directly: legacy callers also declare their own
-// std::wstring.
-typedef std::basic_string<wchar_t> NameRegistryString;
+#include "ECBase/ECString.h"
+
+// The registry's strings are ECStrings: their constructor and destructor are ECString's out-of-line ones
+// (0x004C0D90, 0x004C0DB0), which ~Entry44 and the other destructors call under an unwind frame.
+typedef ECBase::ECString NameRegistryString;
 struct Item
 {
     int pad[47];

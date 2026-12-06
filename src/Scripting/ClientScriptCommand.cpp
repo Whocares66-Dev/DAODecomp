@@ -501,13 +501,13 @@ int ClientScriptCommand::PERFORMUSEOBJECT(int id, int nArgs)
 // FUNCTION: 0x006D4230
 int ClientScriptCommand::PRINTTOLOGWINDOW(int id, int nArgs)
 {
-    std::wstring text;
-    if (g_VirtualMachine->StackPopString((ECBase::ECString *)&text) == 0)
+    ECBase::ECString text;
+    if (g_VirtualMachine->StackPopString(&text) == 0)
         return VMError::StackUnderflow;
-    std::wstring logType;
+    ECBase::ECString logType;
     if (nArgs >= 2)
     {
-        if (g_VirtualMachine->StackPopString((ECBase::ECString *)&logType) == 0)
+        if (g_VirtualMachine->StackPopString(&logType) == 0)
             return VMError::StackUnderflow;
     }
     Messages::Send(&GUI::PrintToLogWindowMessage(text, logType, true), g_clientExoApp->GetGUISystem());

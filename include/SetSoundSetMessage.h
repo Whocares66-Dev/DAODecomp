@@ -1,10 +1,11 @@
 #pragma once
+#include "ECBase/ECString.h"
 #include "Messages/GameMessage.h"
 #include "VC8StringOperations.h"
 class SetSoundSetMessage : public Messages::GameMessage
 {
   public:
-    std::wstring name;
+    ECBase::ECString name;
     SetSoundSetMessage();
     SetSoundSetMessage(const SetSoundSetMessage &other);
     virtual void *GetName();

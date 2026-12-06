@@ -1,4 +1,5 @@
 #pragma once
+#include "ECBase/ECString.h"
 #include "Messages/GameMessage.h"
 #include <windows.h>
 
@@ -19,7 +20,7 @@ class CharGenSelectAppearanceAndSoundSetMessage : public Messages::GameMessage
     virtual void Read(void *stream);
     unsigned int creatureId;
     int appearanceId;
-    std::wstring name;
+    ECBase::ECString name;
     static Messages::ClassInfo s_classInfo;
     static void *Create();
     struct GetType

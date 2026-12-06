@@ -1,4 +1,5 @@
 #pragma once
+#include "ECBase/ECString.h"
 #include <windows.h>
 
 #include "TwoDimArrayCache/Entry.h"
@@ -17,7 +18,7 @@ class ProjectileCache : public TwoDimArrayCache
         ProjectileEntry();
         virtual ~ProjectileEntry();
         virtual void Load();
-        std::wstring modelName;
+        ECBase::ECString modelName;
         float acceleration;
         float minSpeed;
         float topSpeed;
