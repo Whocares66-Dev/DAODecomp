@@ -173,10 +173,6 @@ Alert::Alert()
 
 // From src/GUI/0x00628400_Alert_Alert.cpp
 // FUNCTION: 0x00628400 Alert::~Alert
-void EmitAlertDestructor(Alert *object)
-{
-    object->Alert::~Alert();
-}
 
 // FUNCTION: 0x00628500
 int Notifications::FindByType(int type)

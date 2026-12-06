@@ -4,32 +4,22 @@
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
-#include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
-#include <new>
 #include "CClientOptions.h"
 
 bool IsLogSuppressed();
 
 #include "SetClientOptionMessage.h"
-#include "SmartData/Attribute.h"
-#include "SmartData/SmartObject.h"
-#include "SmartData/IAttribute.h"
-#include "Messages/MessageObserver.h"
 #include "SmartData/MemberIterator.h"
 #include "Input.h"
-#include "Graphics/GraphicsDriver.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "RestoreDefaultsMessage.h"
 #include "MessageRegistry.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#include "ECBase/ECDynArray.h"
 #include "SmartData/TokenManager.h"
-#include "ECBase/ECString.h"
 #include "EclipseGame.h"
 #include "SoundManager.h"
 #include "Graphics/IMoviePlayer.h"
-#include "Eclipse/IGraphicsInternal.h"
 #include "CommitOptionsMessage.h"
 #include "OnlineFeatures.h"
 #include "IniFile.h"
@@ -37,18 +27,14 @@ bool IsLogSuppressed();
 #include "CClientExoApp.h"
 #include "CCParty.h"
 #include "CreatureAbilities.h"
-#include "CodexEntry.h"
 #include "CCModule.h"
 #include "CScriptEvent.h"
-#include "CCCreature.h"
 #include "Journal.h"
 #include "WorldDatabase.h"
 #include "Renderer/ShadowMaps.h"
 #include "Renderer/FrameBufferEffects.h"
 #include "ECLog.h"
 #include "EngineServices.h"
-#include "Graphics/ExternalDeviceCaps.h"
-#include <algorithm>
 
 inline IniFile::~IniFile()
 {
@@ -94,11 +80,8 @@ static __forceinline SmartData::IAttribute *TabAttribute(SmartData::SmartObject 
     return reinterpret_cast<SmartData::IAttribute *>(reinterpret_cast<char *>(tab) + 0x1c);
 }
 
-#include "ECFileAccess/FileAccess.h"
-#include "LocString.h"
 #include "MapWithDescriptor.h"
 #include <shlobj.h>
-#include <wctype.h>
 #undef CreateDirectory
 
 namespace ECFileAccess
@@ -110,11 +93,6 @@ void SetGraphicsDetailLevel(int level);
 
 void __cdecl SetTextureQuality(int level);
 
-#include "DebugOptions.h"
-#include "WStringMap.h"
-
-#include <windows.h>
-#include <sstream>
 #include "SmartData/AttributeFormatters.h"
 #include "String/String.h"
 #ifdef CreateDirectory
@@ -607,24 +585,12 @@ void SetTextureQuality(int level); // 0x00459060
 
 // A tab's option by name: the tab from the array's inline bounds check or
 // from its out-of-line At.
-static __forceinline SmartData::IAttribute *FindTabOption(ECBase::ECDynArray<SmartData::SmartObject *> *tabs,
-                                                          unsigned int tab, const ECBase::ECString &name)
-{
-    return (*tabs->GetOrDefault(tab))->FindMemberByName(name);
-}
-
-static __forceinline SmartData::IAttribute *FindTabOptionAt(ECBase::ECDynArray<SmartData::SmartObject *> *tabs,
-                                                            unsigned int tab, const ECBase::ECString &name)
-{
-    return (*static_cast<SmartData::SmartObject **>(tabs->At(tab)))->FindMemberByName(name);
-}
-
 static __forceinline void FindOptionPair(ECBase::ECDynArray<SmartData::SmartObject *> *tabs, unsigned int tab,
                                          const ECBase::ECString &name, const ECBase::ECString &savedName,
                                          SmartData::IAttribute *&saved, SmartData::IAttribute *&current)
 {
-    saved = FindTabOption(&g_ClientOptionsSaved->tabs, tab, savedName);
-    current = FindTabOption(tabs, tab, name);
+    saved = (*g_ClientOptionsSaved->tabs.GetOrDefault(tab))->FindMemberByName(savedName);
+    current = (*tabs->GetOrDefault(tab))->FindMemberByName(name);
 }
 
 static __forceinline void FindOptionPairInit(ECBase::ECDynArray<SmartData::SmartObject *> *own, unsigned int tab,
@@ -632,9 +598,9 @@ static __forceinline void FindOptionPairInit(ECBase::ECDynArray<SmartData::Smart
                                              SmartData::IAttribute *&saved, SmartData::IAttribute *&current,
                                              ECBase::ECDynArray<SmartData::SmartObject *> *&tabs)
 {
-    saved = FindTabOption(&g_ClientOptionsSaved->tabs, tab, savedName);
+    saved = (*g_ClientOptionsSaved->tabs.GetOrDefault(tab))->FindMemberByName(savedName);
     tabs = own;
-    current = FindTabOption(tabs, tab, name);
+    current = (*tabs->GetOrDefault(tab))->FindMemberByName(name);
 }
 
 static __forceinline void FindOptionPairAt(ECBase::ECDynArray<SmartData::SmartObject *> *tabs, unsigned int tab,
@@ -642,7 +608,7 @@ static __forceinline void FindOptionPairAt(ECBase::ECDynArray<SmartData::SmartOb
                                            SmartData::IAttribute *&saved, SmartData::IAttribute *&current)
 {
     saved = (*static_cast<SmartData::SmartObject **>(g_ClientOptionsSaved->tabs.At(tab)))->FindMemberByName(savedName);
-    current = FindTabOptionAt(tabs, tab, name);
+    current = (*static_cast<SmartData::SmartObject **>(tabs->At(tab)))->FindMemberByName(name);
 }
 
 // Keep both option texts alive until the end of the condition.
@@ -658,6 +624,14 @@ static __forceinline void FindOptionPairAt(ECBase::ECDynArray<SmartData::SmartOb
 
 // FUNCTION: 0x005DFEC0 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>>,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
 
+// FUNCTION: 0x005DFF20
+template <>
+bool SmartData::ArrayMemberIteratorImpl<
+    ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup> > >::IsValid()
+{
+    return index >= 0 && index < (int)container->size();
+}
+
 // FUNCTION: 0x005DFF60 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>>,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::FindMember
 
 // FUNCTION: 0x005DFFB0 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>>,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::HasMember
@@ -666,13 +640,35 @@ static __forceinline void FindOptionPairAt(ECBase::ECDynArray<SmartData::SmartOb
 
 // FUNCTION: 0x005E0010 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>>,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
 
+// FUNCTION: 0x005E0040
+template <>
+void *SmartData::ArrayMemberIteratorImpl<
+    ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup> > >::GetValue()
+{
+    return (void *)&(*container)[index];
+}
+
 // FUNCTION: 0x005E01B0 ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>>::operator==
 
 // FUNCTION: 0x005E0230 ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>>::operator!=
 
 // FUNCTION: 0x005E05A0 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>>,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 
+// FUNCTION: 0x005E06A0
+template <> void *ECBase::ECDynArray<SmartData::Attribute<int, SmartData::NoMemberLookup> >::At(unsigned int index)
+{
+    return index < size() ? &(*this)[index] : &s_default;
+}
+
 // FUNCTION: 0x005E06E0 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>>,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
+
+// FUNCTION: 0x005E0700
+template <>
+void *SmartData::ArrayMemberIteratorImpl<
+    ECBase::ECDynArray<SmartData::Attribute<int, SmartData::NoMemberLookup> > >::GetValue()
+{
+    return (void *)&(*container)[index];
+}
 
 // FUNCTION: 0x005E0730 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>>,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
 
@@ -1575,37 +1571,7 @@ Graphics::DisplayModeEntry ECBase::ECDynArray<Graphics::DisplayModeEntry>::s_def
 
 // FUNCTION: 0x005E7D10 ECBase::ECDynArray<ECBase::ECDynArray<ECBase::ECString> >::ECDynArray<ECBase::ECDynArray<ECBase::ECString> >
 
-// FUNCTION: 0x005DFF20
-template <>
-bool SmartData::ArrayMemberIteratorImpl<
-    ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup> > >::IsValid()
-{
-    return index >= 0 && index < (int)container->size();
-}
-
-// FUNCTION: 0x005E0040
-template <>
-void *SmartData::ArrayMemberIteratorImpl<
-    ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup> > >::GetValue()
-{
-    return (void *)&(*container)[index];
-}
-
-// FUNCTION: 0x005E0700
-template <>
-void *SmartData::ArrayMemberIteratorImpl<
-    ECBase::ECDynArray<SmartData::Attribute<int, SmartData::NoMemberLookup> > >::GetValue()
-{
-    return (void *)&(*container)[index];
-}
-
 // FUNCTION: 0x0062BBC0 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::FindMember
-
-// FUNCTION: 0x005E06A0
-template <> void *ECBase::ECDynArray<SmartData::Attribute<int, SmartData::NoMemberLookup> >::At(unsigned int index)
-{
-    return index < size() ? &(*this)[index] : &s_default;
-}
 
 // FUNCTION: 0x005E6110
 template <> ECBase::ECString SmartData::Attribute<float, SmartData::NoMemberLookup>::GetText()

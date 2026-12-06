@@ -4980,10 +4980,6 @@ GUI::DragData::DragData()
 
 // From src/GUI/0x0060E6C0_GUI_DragData_DragData.cpp
 // FUNCTION: 0x0060E6C0 GUI::DragData::~DragData
-void EmitDragDataDestructor(GUI::DragData *object)
-{
-    object->GUI::DragData::~DragData();
-}
 
 // FUNCTION: 0x0060E840
 GUI::HighlightInfo::HighlightInfo() : attrBool58(false), attrInt68(0)

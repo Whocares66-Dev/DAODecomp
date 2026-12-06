@@ -101,10 +101,6 @@ GUI::GUIAchievementUnlocked::GUIAchievementUnlocked(const GUIAchievementUnlocked
 
 // From src/GUI/0x00707B80_GUI_GUIAchievementUnlocked_GUIAchievementUnlocked.cpp
 // FUNCTION: 0x00707B80 GUI::GUIAchievementUnlocked::~GUIAchievementUnlocked
-void EmitGUIAchievementUnlockedDestructor(GUI::GUIAchievementUnlocked *object)
-{
-    object->GUI::GUIAchievementUnlocked::~GUIAchievementUnlocked();
-}
 
 // From src/GUI/0x00707C20_GUI_GUIAchievementUnlocked_Clone.cpp
 // FUNCTION: 0x00707C20

@@ -3,19 +3,11 @@
 
 #include "PCH/GamePCH.h"
 #include "GUI/GUIPaperdoll.h"
-#include "CCCreature.h"
-#include "AnimBase.h"
 #include "AnimModelLods.h"
-#include "CAppearance.h"
 #include "CClientExoApp.h"
 #include "GameModeController.h"
-#include "Graphics/IBaseObject.h"
 #include "LodManager.h"
 #include "PortraitSettings.h"
-#include "ScriptVariableTable.h"
-#include "ECBase/ECString.h"
-#include "Multithreading/SynchSafePointer.h"
-#include <windows.h>
 
 extern LodManager g_lodManager;
 
@@ -51,60 +43,31 @@ __forceinline void SetPlaceXYZVal(Graphics::IBaseObject *m, const Math::Vector4f
 }
 
 // Asks Math/VectorUA4f.h and GUI/HeadPreset.h for the constructors that leave a vector unwritten.
-#include "GraphicsStructures/GraphicsStructuresManager.h"
-#include "Graphics/GraphicsDriver.h"
 #include "AnimBaseWield.h"
 #include "CameraRig.h"
-#include "CCArea.h"
-#include "CCCreatureStats.h"
 #include "CCModule.h"
-#include "CCParty.h"
 #include "CCWayPoint.h"
-#include "CRules.h"
 #include "CharGenAssignAbilityMessage.h"
 #include "CharGenAssignAttributeMessage.h"
 #include "CharGenSelectBackgroundMessage.h"
 #include "CharGenSelectClassMessage.h"
 #include "CharGenSelectGenderMessage.h"
 #include "CharGenSelectRaceMessage.h"
-#include "ECFileAccess/Aliases.h"
-#include "ECResMan/ResMan.h"
-#include "Eclipse/IGraphicsInternal.h"
 #include "EclipseGame.h"
 #include "EquipmentChangedMessage.h"
-#include "Gff4/BlockRef.h"
-#include "Gff4/ImageView.h"
-#include "Gff4/StructReader.h"
 #include "Gff4/FieldIds.h"
-#include "Game/ScriptConstants.h"
-#include "Graphics/ISceneInstance.h"
-#include "Graphics/RenderTarget.h"
-#include "GraphicsStructures/Morph.h"
-#include "GraphicsStructures/Object.h"
 #include "GraphicsStructures/SceneCamera.h"
 #include "GUI/CharGenMorphConfig.h"
 #include "GUI/ComposeMorphTask.h"
 #include "GUI/DragonAgeGUISystem.h"
 #include "GUI/GUICharGen.h"
-#include "GUI/GUIScene.h"
-#include "GUI/IPaperdollLister.h"
-#include "GUI/MorphMatParamList.h"
-#include "GUI/MorphMatVecParamList.h"
-#include "GUI/MorphTextureParamList.h"
 #include "GuiMovie.h"
-#include "IGUISystem.h"
 #include "LoadSeededCharactersMessage.h"
 #include "MessageRegistry.h"
 #include "Messages/MessageFactoryRegistry.h"
-#include "Messages/MessageReceiver.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#include "Messages/Private/MessageHandler.h"
-#include "PortraitProperties.h"
 #include "PortraitRenderer.h"
-#include "Renderer/ClearColor.h"
-#include "Renderer/ShaderParameter.h"
 #include "Renderer/Renderer.h"
-#include "Resources.h"
 #include "RotatePaperdollCameraMessage.h"
 #include "RotatePaperdollLeftMessage.h"
 #include "RotatePaperdollRightMessage.h"
@@ -117,23 +80,9 @@ __forceinline void SetPlaceXYZVal(Graphics::IBaseObject *m, const Math::Vector4f
 #include "UpdatePortraitMessage.h"
 #include "VfxManager.h"
 #include "WideStringStream.h"
-#include <math.h>
-#include <stdlib.h>
-#include <string.h>
-#include <xmmintrin.h>
-#include "ECBase/ECList.h"
 #include "ECFileAccess/DirectoryEntry.h"
-#include "Gff4/Field.h"
-#include "Gff4/ListReader.h"
-#include "Gff4/TemplateView.h"
-#include "Math/Vector4f.h"
-#include "Math/VectorUA4f.h"
-#include "Gff4/FlatFile.h"
-#include "Gff4/FlatRef.h"
 #include "Gff4/FlatListRef.h"
 #include "GraphicsStructures/ObjectBlueprint.h"
-#include <stdio.h>
-#include "ECBase/ECDynArrayOps.h"
 
 extern "C" void _ReadBarrier();
 
@@ -170,8 +119,6 @@ static __forceinline void SetPaperCreature(PaperCreatureAttribute &attribute, CC
     attribute.Set(creature);
 }
 
-__declspec(noinline) GUI::GUIPaperdoll::TattooEntry __cdecl FUN_007FEC70(ECBase::ECString name, int component);
-
 namespace CharGen
 {
 void __cdecl ReleaseRims();
@@ -185,25 +132,6 @@ void __cdecl WaitForRims();
 inline Messages::Private::MessageHandler::MessageHandler()
 {
 }
-
-template __declspec(noinline) void std::vector<GUI::HeadPreset::ModelWeight>::push_back(
-    const GUI::HeadPreset::ModelWeight &value);
-
-template __declspec(noinline) void std::vector<GUI::HeadPreset::MaterialValue>::push_back(
-    const GUI::HeadPreset::MaterialValue &value);
-
-template __declspec(noinline) void std::vector<GUI::HeadPreset::MaterialVector>::push_back(
-    const GUI::HeadPreset::MaterialVector &value);
-
-template __declspec(noinline) void std::vector<GUI::HeadPreset::Texture>::push_back(
-    const GUI::HeadPreset::Texture &value);
-
-template __declspec(noinline) void std::vector<GUI::GUIPaperdoll::TattooEntry>::push_back(
-    const GUI::GUIPaperdoll::TattooEntry &value);
-
-template __declspec(noinline) void std::vector<GUI::GUIPaperdoll::TattooEntry>::resize(unsigned int n);
-
-template __declspec(noinline) void std::vector<ECBase::ECString>::resize(unsigned int n);
 
 template <>
 ECBase::ECDynArray<GUI::HeadPreset::ModelWeight>::ECDynArray(const ECBase::ECDynArray<GUI::HeadPreset::ModelWeight> &);
@@ -421,19 +349,6 @@ static __forceinline void AppendCharacter(ECBase::ECDynArray<SeededCharacter *> 
 
 #include "ECResMan/ReadRequest.h"
 #include "Multithreading/ThreadManager.h"
-#include "LocString.h"
-#include "CClientOptions.h"
-#include "Eclipse/GroupedInputMappings.h"
-#include "C2DASource.h"
-#include <wchar.h>
-#include <stdarg.h>
-#include <xstring>
-#include "GUI/GUISystem.h"
-#include "GUI/ScaleformManager.h"
-#include "gfx/GFxPlayer.h"
-#include "ECBase/ECDynArray.h"
-#include "GUI/HighlightInfo.h"
-#include "GUI/TournamentScoreboardEntry.h"
 #include "LockerUploadRequest.h"
 #include "OnlineFeatures.h"
 #include "PopupData.h"
@@ -459,18 +374,9 @@ void ReleaseRims();
 
 ECBase::ECString ExpandDesignerTag(const ECBase::ECString &tag);
 
-__forceinline unsigned FindTagEnd(const ECBase::ECString *s, unsigned i)
-{
-    return s->find(L'>', i);
-}
-
 ECBase::ECString __cdecl ExpandDesignerTag(const ECBase::ECString &tag);
 
-#include "GUI/GUIPaperdollEntries.h"
-#include "Graphics/IRenderableNode.h"
-#include "GMemory.h"
 #include "GraphicsStructures/ObjectNodeEmitter.h"
-#include "CCVisualEffect.h"
 
 // From src/GUI/0x005108E0_GUI_InstallScaleformAllocators.cpp
 // Candidate for 0x005108E0 GUI::InstallScaleformAllocators. Check: python
@@ -510,15 +416,9 @@ static __forceinline GraphicsStructures::Object *GetEffectObject(CCVisualEffect 
 
 template __declspec(noinline) void std::vector<CCVisualEffect *>::resize(unsigned int);
 
-#include <vector>
 #include "CCItem.h"
-#include "CreatureProperties.h"
 #include "CreatureProperty.h"
-#include "Equipment.h"
-#include "Inventory.h"
 #include "ItemIteratorHandle.h"
-#include "ItemLocationKey.h"
-#include "Money.h"
 #include <tinyxml.h>
 
 static __forceinline CCCreature *GetHeroCreature(CClientExoApp *app)
@@ -803,10 +703,6 @@ static __forceinline void WriteHeroStats(ECBase::ECString &filePath)
     doc.SaveFile(filePath.ToNarrow().c_str());
 }
 
-#include "Gff4/TypeWord.h"
-#include <algorithm>
-#include <new>
-
 namespace Gff4
 {
 static __forceinline void InitializeField(Field &field, unsigned int id, unsigned int type, unsigned int offset)
@@ -841,8 +737,6 @@ static __forceinline int AddUniqueTemplate(ECBase::ECDynArray<Template> &templat
 }
 
 } // namespace Gff4
-
-#include "GUI/HeadPreset.h"
 
 template __declspec(noinline) std::vector<GUI::HeadPreset::Texture>::~vector();
 
@@ -1685,10 +1579,6 @@ void GUI::GUIPaperdoll::Update(float dt)
 // CharData declares no destructor: the compiler-generated one (no vftable
 // stores, as in the exe) is emitted here.
 // FUNCTION: 0x007B6FD0 GUI::GUIPaperdoll::CharData::~CharData
-void EmitGUIPaperdollCharDataDestructor(GUI::GUIPaperdoll::CharData *object)
-{
-    object->GUI::GUIPaperdoll::CharData::~CharData();
-}
 
 // FUNCTION: 0x007B70C0
 bool GUI::GUIPaperdoll::HandleMessage_CharGenAssignAttributeMessage(const CharGenAssignAttributeMessage *msg)

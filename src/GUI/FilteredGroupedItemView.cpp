@@ -13,15 +13,8 @@
 #include "ItemFilterPlot.h"
 #include "ItemFilterBuybackSellback.h"
 #include "ItemFilterCrafting.h"
-#include <new>
-#include "CClientOptions.h"
-#include "CCCreature.h"
-#include "CCCreatureStats.h"
 #include "CCParty.h"
-#include "Inventory.h"
 #include "ItemIteratorHandle.h"
-#include <algorithm>
-#include "ECBase/ECDynArrayOps.h"
 
 template <> bool ECBase::ECDynArray<SmartData::Attribute<int> >::Contains(const SmartData::Attribute<int> &);
 
@@ -36,9 +29,6 @@ typedef FilterEntries::_Mybase FilterTree;
 template __declspec(noinline) void FilterTree::_Erase(FilterTree::_Nodeptr);
 
 template __declspec(noinline) FilterTree::iterator FilterTree::erase(FilterTree::iterator, FilterTree::iterator);
-
-#include "IGUISystem.h"
-#include "GUI/GUIScene.h"
 
 Messages::ClassInfo FilteredGroupedItemView::s_classInfo = {-1, 0};
 
@@ -100,10 +90,6 @@ FilteredGroupedItemView::Entry::Entry() : item(0xffffffff), groupSize(0), abilit
 }
 
 // FUNCTION: 0x007F8540 FilteredGroupedItemView::Entry::~Entry
-void EmitFilteredGroupedItemViewEntryDestructor(ItemViewEntry *entry)
-{
-    entry->FilteredGroupedItemView::Entry::~Entry();
-}
 
 // FUNCTION: 0x007F85C0
 FilteredGroupedItemView::MemberTable *FilteredGroupedItemView::GetEntry(unsigned int index)

@@ -5,28 +5,15 @@
 #include "StatsFloaty.h"
 #include "MessageFloaty.h"
 #include "IconFloaty.h"
-#include "ActionBarFloaty.h"
 #include "OffscreenIndicatorFloaty.h"
 #include "DebugWorldSpaceTextFloaty.h"
-#include "CCObject.h"
 #include "Eclipse/IGraphicsInternal.h"
-#include "Graphics/ICamera.h"
 #include "Graphics/ISceneInstance.h"
 #include "GUI/GUIManager.h"
 #include "GUI/ScaleformManager.h"
 #include "GuiMovie.h"
-#include "dao_vc8_intrin.h"
-#include "gfx/GFxPlayer.h"
-#include "GFxMovieView.h"
 #include "CClientExoApp.h"
-#include "CGameObject.h"
 #include "EC/WorldTimer.h"
-#include "GUI/GUIFloatyLayer.h"
-#include "CCArea.h"
-#include "ECBase/ECDynArray.h"
-#include <new>
-#include <vector>
-#include "ECBase/ECDynArrayOps.h"
 
 #pragma intrinsic(_ReadWriteBarrier)
 

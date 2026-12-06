@@ -2,32 +2,19 @@
 #include "FloatyLayer.h"
 #include "CClientExoApp.h"
 #include "Eclipse/IGraphicsInternal.h"
-#include "Graphics/ICamera.h"
 #include "Graphics/ISceneInstance.h"
 #include "GUI/ScaleformManager.h"
 #include "GuiMovie.h"
-#include "gfx/GFxPlayer.h"
 #include "Floaty.h"
 #include "StatsFloaty.h"
 #include "MessageFloaty.h"
 #include "IconFloaty.h"
-#include "ActionBarFloaty.h"
 #include "DebugWorldSpaceTextFloaty.h"
-#include "CCObject.h"
 #include "CRoom.h"
 #include "CameraControllerExplore.h"
 #include "GameModeController.h"
-#include "CCCreature.h"
-#include "CCCreatureStats.h"
-#include "CreatureProperties.h"
 #include "CreatureProperty.h"
-#include "TlkString.h"
-#include "ECBase/ECString.h"
-#include "ECBase/ECDynArray.h"
-#include <string.h>
 #include "World.h"
-
-#include <vector>
 
 #include "OffscreenIndicatorFloaty.h"
 

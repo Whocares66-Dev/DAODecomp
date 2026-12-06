@@ -3,27 +3,16 @@
 
 #include "PCH/GUIPCH.h"
 #include "CClientExoApp.h"
-#include "ECBase/ECString.h"
 #include "GUI/GUIStore.h"
 #include "SmartData/TokenManager.h"
-#include "Backpack.h"
 #include "CCParty.h"
 #include "CloseStoreMessage.h"
-#include "FilteredGroupedItemView.h"
-#include "Inventory.h"
-#include "ItemRepository.h"
 #include "MessageRegistry.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#include "PartyBackpackChangedMessage.h"
 #include "SetBackpackSortMessage.h"
 #include "SetItemListFilterMessage.h"
 #include "Store.h"
 #include "StoreChangedMessage.h"
-#include "SmartData/TokenStringObserver.h"
-#include "Messages/Observer.h"
-#include "SmartData/NullAttribute.h"
-#include "SmartData/TokenStringReplacer.h"
-#include "ECBase/ECDynArray.h"
 
 // Defined in src/Game/CCCreatureTextHelpers.cpp (folds with 0x006BFB00).
 template <>

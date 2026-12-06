@@ -30,10 +30,6 @@ GUI::GeneralScoreboardEntry::GeneralScoreboardEntry()
 
 // From src/GUI/0x0072D140_GUI_GeneralScoreboardEntry_GeneralScoreboardEntry.cpp
 // FUNCTION: 0x0072D140 GUI::GeneralScoreboardEntry::~GeneralScoreboardEntry
-void EmitGeneralScoreboardEntryDestructor(GUI::GeneralScoreboardEntry *object)
-{
-    object->GUI::GeneralScoreboardEntry::~GeneralScoreboardEntry();
-}
 
 // FUNCTION: 0x0072D440
 GUI::GUIGeneralScoreboard::GUIGeneralScoreboard()
