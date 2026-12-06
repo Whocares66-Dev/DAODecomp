@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x0072A470..0x0072C210 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "PCH/GamePCH.h"
 #include "GUI/GUIDebugOptions.h"
 #include "CommitOptionsMessage.h"
@@ -38,6 +41,28 @@ bool GUI::GUIDebugOptions::HandleMessage(const TestMessage &)
 {
     return true;
 }
+
+#include "GUI/GUIArmyControl.h"
+
+Messages::ClassInfo GUI::GUIArmyControl::s_classInfo = {-1, 0};
+
+#include "GUI/GUIPartyPicker.h"
+#include "CCParty.h"
+#include "CClientExoApp.h"
+
+namespace GUI
+{
+Messages::ClassInfo GUIPartyPicker::s_classInfo = {-1, 0};
+
+}
+
+#include "GUI/GUITournamentScoreboard.h"
+#include "GUI/TournamentScoreboardEntry.h"
+#include "ECBase/ECDynArray.h"
+#include "ECBase/ECDynArrayOps.h"
+#include "SmartData/TokenManager.h"
+
+Messages::ClassInfo GUI::GUITournamentScoreboard::s_classInfo = {-1, 0};
 
 // FUNCTION: 0x0072A470
 void GUI::GUIDebugOptions::Close()
@@ -210,6 +235,175 @@ GUI::GUIDebugOptions::GUIDebugOptions()
     MessageFactoryRegistry::Get()->RegisterText<TestMessage>(L"TestMessage");
 }
 
+// FUNCTION: 0x0072B1C0
+GUI::GUIArmyControl::GUIArmyControl() : GUIScene(L"ArmyControl", L"ArmyControl", 1, 0, 0)
+{
+}
+
+// FUNCTION: 0x0072B280
+GUI::GUIArmyControl::~GUIArmyControl()
+{
+}
+
+// FUNCTION: 0x0072B2A0
+void GUI::GUIArmyControl::OnShow()
+{
+    GUIScene::OnShow();
+}
+
+// FUNCTION: 0x0072B2E0
+Messages::ClassInfo *GUI::GUIArmyControl::GetClassInfo()
+{
+    return StaticClassInfo();
+}
+
+// The executable leaves the return value unspecified when the class is already
+// registered.
+// FUNCTION: 0x0072B330
+void GUI::GUIArmyControl::RegisterClass()
+{
+    if (StaticClassInfo()->id == -1)
+    {
+        if (static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)()->id == -1)
+        {
+            SmartData::SmartObject::RegisterClass();
+        }
+    }
+}
+
+// FUNCTION: 0x0072B370
+SmartData::SmartObject *GUI::GUIArmyControl::Clone()
+{
+    return new GUIArmyControl(*this);
+}
+
+namespace GUI
+{
+// FUNCTION: 0x0072B3F0
+GUIPartyPicker::GUIPartyPicker() : GUIScene(L"PartyPicker", L"PartyPicker", 3, 0, 0)
+{
+}
+
+// FUNCTION: 0x0072B4B0
+GUIPartyPicker::~GUIPartyPicker()
+{
+}
+
+// FUNCTION: 0x0072B500
+Messages::ClassInfo *GUIPartyPicker::GetClassInfo()
+{
+    return StaticClassInfo();
+}
+
+// FUNCTION: 0x0072B550
+void GUIPartyPicker::Close()
+{
+    GUIScene::Close();
+    g_clientExoApp->SetPaused(wasPaused, false);
+}
+
+// FUNCTION: 0x0072B570
+void GUIPartyPicker::RegisterClass()
+{
+    if (StaticClassInfo()->id == -1 && static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)()->id == -1)
+    {
+        SmartData::SmartObject::RegisterClass();
+    }
+}
+
+// FUNCTION: 0x0072B5B0
+void GUIPartyPicker::OnShow()
+{
+    g_clientExoApp->GetParty()->BuildPartyPickerList();
+    wasPaused = g_clientExoApp->pausedFlag.Get();
+    g_clientExoApp->SetPaused(false, false);
+    GUIScene::OnShow();
+}
+
+// FUNCTION: 0x0072B600
+SmartData::SmartObject *GUIPartyPicker::Clone()
+{
+    return new GUIPartyPicker(*this);
+}
+
+} // namespace GUI
+
+// From src/Scripting/0x0072B690_GUI_GUITournamentScoreboard_ForScript_SetTournamentScoreboardEntry.cpp
+// FUNCTION: 0x0072B690
+void GUI::GUITournamentScoreboard::ForScript_SetTournamentScoreboardEntry(unsigned int index,
+                                                                          const ECBase::ECString &name, bool defeated,
+                                                                          bool isPlayer)
+{
+    if (index < 0xf)
+    {
+        ECBase::ECDynArray<TournamentScoreboardEntry *> *entries = GUITournamentScoreboard_data.GetValueAddress();
+        (*entries->GetOrDefault(index))->name.Set(name);
+        (*entries->GetOrDefault(index))->defeated.Set(defeated);
+        (*entries->GetOrDefault(index))->isPlayer.Set(isPlayer);
+    }
+}
+
+// FUNCTION: 0x0072B750
+GUI::TournamentScoreboardEntry::TournamentScoreboardEntry() : name(ECBase::ECString()), defeated(false), isPlayer(false)
+{
+    AddNamedMember(L"Name", &name);
+    AddNamedMember(L"Defeated", &defeated);
+    AddNamedMember(L"IsPlayer", &isPlayer);
+}
+
 // FUNCTION: 0x0072BB00 std::vector<?>::operator=
 
 // FUNCTION: 0x0072BC30 ECBase::ECDynArray<?>::operator=
+
+// FUNCTION: 0x0072BCD0
+GUI::GUITournamentScoreboard::GUITournamentScoreboard()
+    : GUIScene(L"TournamentScoreboard", L"TournamentScoreboard", 5, 0, 0),
+      GUITournamentScoreboard_data(ECBase::ECDynArray<TournamentScoreboardEntry *>(0))
+{
+    ECBase::ECDynArray<TournamentScoreboardEntry *> *entries = GUITournamentScoreboard_data.GetValueAddress();
+    entries->ReserveIfAboveSize(15);
+    for (int remaining = 15; remaining != 0; --remaining)
+    {
+        entries->push_back(new TournamentScoreboardEntry);
+    }
+    SmartData::TokenManager::Get()->RegisterToken(L"TournamentScoreboard", this);
+    AddNamedMember(L"Entries", &GUITournamentScoreboard_data);
+}
+
+// FUNCTION: 0x0072BF80
+Messages::ClassInfo *GUI::GUITournamentScoreboard::GetClassInfo()
+{
+    return StaticClassInfo();
+}
+
+// The executable leaves the return value unspecified when the class is already
+// registered.
+// FUNCTION: 0x0072BFB0
+void GUI::GUITournamentScoreboard::RegisterClass()
+{
+    if (StaticClassInfo()->id == -1)
+    {
+        if (static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)()->id == -1)
+        {
+            SmartData::SmartObject::RegisterClass();
+        }
+    }
+}
+
+// FUNCTION: 0x0072C070
+GUI::GUITournamentScoreboard::GUITournamentScoreboard(const GUITournamentScoreboard &other)
+    : GUIScene(other), GUITournamentScoreboard_data(other.GUITournamentScoreboard_data)
+{
+}
+
+// FUNCTION: 0x0072C0F0
+GUI::GUITournamentScoreboard::~GUITournamentScoreboard()
+{
+    GUITournamentScoreboard_data.GetValueAddress()->DestroyAll(0);
+}
+
+// FUNCTION: 0x0072C180
+SmartData::SmartObject *GUI::GUITournamentScoreboard::Clone()
+{
+    return new GUITournamentScoreboard(*this);
+}
