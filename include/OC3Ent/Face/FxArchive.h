@@ -19,6 +19,13 @@ namespace Face
 class FxName;
 class FxRefString;
 class FxArchiveStore;
+
+// A legacy version word serialized from a zeroed dword (the array and key serializers).
+union VersionSlot {
+    unsigned int raw;
+    unsigned short value;
+};
+
 class FxArchive
 {
   public:

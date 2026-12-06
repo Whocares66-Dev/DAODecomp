@@ -82,6 +82,58 @@ FxBone::FxBone(const FxBone &other)
 {
 }
 
+void ConstructAtFxBone(FxBone *);
+
+// FUNCTION: 0x00A14C00
+template <> FxArray<FxBone>::~FxArray()
+{
+}
+
+// FUNCTION: 0x00A14C60
+template <> FxArchive &FxArray<FxBone>::Serialize(FxArchive &arc)
+{
+    if (arc.GetArchiveVersion() < 1700 && arc.IsLoading())
+    {
+        VersionSlot version;
+        version.raw = 0;
+        arc.operator<<(version.value);
+    }
+    unsigned int length = count;
+    arc.operator<<(length);
+    bool saving = arc.mode == 4 || arc.mode == 2 || arc.mode == 3;
+    if (saving)
+    {
+        for (unsigned int i = 0; i < length; ++i)
+            SerializeArrayElement(data + i, arc);
+    }
+    if (!saving)
+    {
+        FxArray pending(length);
+        if (length > 0)
+        {
+            FxBone *item = pending.data;
+            unsigned int i = 0;
+            do
+            {
+                ConstructAtFxBone(item);
+                item->Serialize(arc);
+                ++i;
+                ++item;
+            } while (i < length);
+        }
+        FxBone *oldData = data;
+        _WriteBarrier();
+        data = pending.data;
+        _WriteBarrier();
+        pending.data = oldData;
+        FxSwap(capacity, pending.capacity);
+        unsigned int oldCount = count;
+        count = length;
+        pending.count = oldCount;
+    }
+    return arc;
+}
+
 // Placed here so the only TU emitting FxBone::vftable and FxBone's scalar deleting
 // destructor COMDAT (0x00A14AE0) sees inline FxBone::~FxBone().
 // FUNCTION: 0x00A14DC0
@@ -99,101 +151,7 @@ template <> FxArray<FxBone>::FxArray(const FxArray &other) : FxArrayStorage<FxBo
 #pragma inline_depth(0)
 template <> void FxArray<FxMasterBonePose>::Reserve(unsigned n);
 
-// FUNCTION: 0x00A187A0
-FxArrayStorage<FxMasterBonePose>::~FxArrayStorage()
-{
-    FxMasterBonePose *end = data + count;
-    for (FxMasterBonePose *pose = data; pose != end; ++pose)
-        if (pose)
-            pose->bone.FxBone::~FxBone();
-    FxFree(data, capacity * sizeof(FxMasterBonePose));
-    data = 0;
-    count = 0;
-    capacity = 0;
-}
-
 #pragma inline_depth()
-// FUNCTION: 0x00A187F0
-template <> void FxArray<FxMasterBonePose>::Reserve(unsigned n)
-{
-    if (n > capacity)
-    {
-        FxArrayStorage<FxMasterBonePose> temp(n, FxArrayStorage<FxMasterBonePose>::storeImmediately);
-        unsigned i = temp.count;
-        while (i < count)
-        {
-            const FxMasterBonePose *source = data + i;
-            FxMasterBonePose *dest = temp.data + i;
-            new (dest) FxMasterBonePose(source);
-            temp.count = i + 1;
-            i = temp.count;
-        }
-
-        FxMasterBonePose *oldData = data;
-        data = temp.data;
-        temp.data = oldData;
-        _ReadWriteBarrier();
-        unsigned oldCapacity = capacity;
-        static_cast<volatile unsigned &>(capacity) = n;
-        static_cast<volatile unsigned &>(temp.capacity) = oldCapacity;
-        unsigned oldSize = count;
-        count = i;
-        temp.count = oldSize;
-    }
-}
-
-// Appends a bone pose, growing and copying the backing storage when full.
-// FUNCTION: 0x00A18930
-template <> void FxArray<FxMasterBonePose>::PushBack(const FxMasterBonePose &value)
-{
-    if (count >= capacity)
-    {
-        unsigned newCapacity = capacity == 0 ? 1 : capacity * 2;
-        FxArrayStorage<FxMasterBonePose> replacement(newCapacity);
-        while (replacement.count < count)
-        {
-            const FxMasterBonePose *source = data + replacement.count;
-            FxMasterBonePose *destination = replacement.data + replacement.count;
-            new (destination) FxMasterBonePose(source);
-            ++replacement.count;
-        }
-        ConstructMasterBonePose(replacement.data + replacement.count, &value);
-        ++replacement.count;
-        FxSwap(data, replacement.data);
-        FxSwap(capacity, replacement.capacity);
-        FxSwap(count, replacement.count);
-    }
-    else
-    {
-        ConstructMasterBonePose(data + count, &value);
-        ++count;
-    }
-}
-
-// Copies an array of bone poses.
-// FUNCTION: 0x00A18C50
-template <> FxArray<FxMasterBonePose>::FxArray(const FxArray &other) : FxArrayStorage<FxMasterBonePose>(&other)
-{
-    while (count < other.count)
-    {
-        const FxMasterBonePose *source = other.data + count;
-        FxMasterBonePose *destination = data + count;
-        new (destination) FxMasterBonePose(source);
-        ++count;
-    }
-}
-
-// FUNCTION: 0x00A1C510
-FxArchive &operator<<(FxArchive &arc, FxQuat &quat)
-{
-    return arc.operator<<(quat.w).operator<<(quat.x).operator<<(quat.y).operator<<(quat.z);
-}
-
-// FUNCTION: 0x00A1C540
-FxArchive &operator<<(FxArchive &arc, FxVec3 &vector)
-{
-    return arc.operator<<(vector.x).operator<<(vector.y).operator<<(vector.z);
-}
 
 } // namespace Face
 } // namespace OC3Ent

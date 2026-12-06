@@ -50,6 +50,21 @@ void FxFaceGraphNodeUserProperty::SetIntegerProperty(unsigned int value)
         integerProperty = value;
 }
 
+} // namespace Face
+} // namespace OC3Ent
+
+// FUNCTION: 0x00A13300
+void ConstructAtFxString(OC3Ent::Face::FxString *storage, const OC3Ent::Face::FxString &source)
+{
+    using OC3Ent::Face::FxString;
+    new (storage) FxString(source, FxString::CopyBuffer());
+}
+
+namespace OC3Ent
+{
+namespace Face
+{
+
 // FUNCTION: 0x00A13350
 void FxFaceGraphNodeUserProperty::SetStringProperty(const FxString &value)
 {
@@ -69,6 +84,18 @@ void FxFaceGraphNodeUserProperty::SetStringProperty(const FxString &value)
         destination->buf.size = capacity;
         destination->buf.length = static_cast<volatile unsigned &>(replacement->length);
         FxFree(oldData, oldCapacity);
+    }
+}
+
+// FUNCTION: 0x00A133A0
+template <> void FxArray<FxString>::DestroyRange(FxString *first, FxString *last)
+{
+    for (; first != last; first++)
+    {
+        if (first != 0)
+        {
+            first->~FxString();
+        }
     }
 }
 
@@ -274,12 +301,6 @@ void FxFaceGraphNodeUserProperty::vf04()
     if (!type)
         g_fxFaceGraphNodeUserPropertyClass = type = FxFaceGraphNodeUserProperty::ConstructClassDesc();
     type->GetCurrentVersion();
-}
-
-// FUNCTION: 0x00A13F50
-void ConstructDefaultUserProperty(FxFaceGraphNodeUserProperty *property)
-{
-    new (property) FxFaceGraphNodeUserProperty(0);
 }
 
 } // namespace Face

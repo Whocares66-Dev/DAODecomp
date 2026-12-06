@@ -21,6 +21,16 @@ FxBonePoseNode::~FxBonePoseNode()
 {
 }
 
+// FUNCTION: 0x00A14F20
+template <> FxArray<FxBone> &FxArray<FxBone>::operator=(const FxArray &other)
+{
+    FxArray temporary(other);
+    FxSwap(data, temporary.data);
+    FxSwap(capacity, temporary.capacity);
+    FxSwap(count, temporary.count);
+    return *this;
+}
+
 // FUNCTION: 0x00A14F70
 FxBonePoseNode::FxBonePoseNode() : bones(0)
 {

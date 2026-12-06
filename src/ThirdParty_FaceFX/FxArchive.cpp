@@ -7,6 +7,8 @@
 #include "OC3Ent/Face/FxArrayBaseCopy.h"
 #pragma hdrstop
 
+bool FUN_00A08D30(OC3Ent::Face::FxString &lhs, OC3Ent::Face::FxString &rhs);
+
 namespace OC3Ent
 {
 namespace Face
@@ -74,18 +76,6 @@ static __forceinline bool ArchiveIsSaving(const FxArchive &archive)
     return archive.mode == 4 || archive.mode == 2 || archive.mode == 3;
 }
 
-// FUNCTION: 0x00A08C00
-void FxArchive::SerializeBytes(void *buffer, unsigned int count)
-{
-    if (!active)
-        return;
-    bool saving = mode == 4 || mode == 2 || mode == 3;
-    if (saving)
-        store->vf14(buffer, count);
-    else
-        store->vfunction5(buffer, count);
-}
-
 template <> void FxArray<FxObject *>::PushBack(FxObject *const &value)
 {
     FxPushBackPointer(*this, value);
@@ -94,6 +84,22 @@ template <> void FxArray<FxObject *>::PushBack(FxObject *const &value)
 template <> inline FxArray<FxArchive::NameEntry>::~FxArray()
 {
     Clear();
+}
+
+template <> __forceinline FxArray<FxObject *>::~FxArray()
+{
+    FxFree(data, capacity * sizeof(*data));
+    data = 0;
+    count = 0;
+    capacity = 0;
+}
+
+template <> __forceinline FxArray<FxArchive::Directory::ObjectReference *>::~FxArray()
+{
+    FxFree(data, capacity * sizeof(*data));
+    data = 0;
+    count = 0;
+    capacity = 0;
 }
 
 template <> FxArchive &FxArray<FxArchive::NameEntry>::Serialize(FxArchive &stream);
@@ -122,51 +128,6 @@ template <> __forceinline FxArray<FxArchive::ClassVersion>::~FxArray()
     data = 0;
     count = 0;
     capacity = 0;
-}
-
-// FUNCTION: 0x00A0C790
-void FxArchive::ByteSwap32Array(void *buffer, unsigned int count)
-{
-    typedef unsigned char WordBytes[4];
-    WordBytes *words = static_cast<WordBytes *>(buffer);
-    for (unsigned int i = 0; i < count; ++i)
-    {
-        unsigned int left = 0;
-        unsigned int right = 3;
-        do
-        {
-            words[i][left] ^= words[i][right];
-            words[i][right] ^= words[i][left];
-            words[i][left] ^= words[i][right];
-            ++left;
-            --right;
-        } while (left < right);
-    }
-}
-
-// FUNCTION: 0x00A0C900
-void FxArchive::SerializePODArray(void *buf, unsigned int count)
-{
-    if (active)
-    {
-        bool writing = (mode == 4 || mode == 2 || mode == 3);
-        if (writing)
-        {
-            if (byteOrder == 1)
-            {
-                ByteSwap32Array(buf, count);
-            }
-            store->vf14(buf, count * 4);
-        }
-        else
-        {
-            store->vfunction5(buf, count * 4);
-        }
-        if (byteOrder == 1)
-        {
-            ByteSwap32Array(buf, count);
-        }
-    }
 }
 
 // FUNCTION: 0x00A0DE30
@@ -499,6 +460,55 @@ FxArchive &FxArchive::operator<<(float &value)
     return *this;
 }
 
+// FUNCTION: 0x00A0E430
+template <> void FxArray<FxClass *>::PushBack(FxClass *const &value)
+{
+    if (count >= capacity)
+    {
+        struct Growth
+        {
+            FxClass **data;
+            unsigned int capacity, count;
+        } temp;
+        if (capacity == 0)
+            temp.capacity = 1;
+        else
+        {
+            temp.capacity = capacity * 2;
+            if (!temp.capacity)
+            {
+                temp.data = 0;
+                goto copyElements;
+            }
+        }
+        temp.data = (FxClass **)FxAlloc(temp.capacity * 4);
+    copyElements:
+        temp.count = 0;
+        for (; temp.count < count; ++temp.count)
+        {
+            FxClass **dest = temp.data + temp.count;
+            if (dest)
+                *dest = data[temp.count];
+        }
+        FxClass **dest = temp.data + temp.count;
+        if (dest)
+            *dest = value;
+        FxClass **old = data;
+        data = temp.data;
+        unsigned oldCapacity = capacity;
+        (volatile unsigned &)capacity = temp.capacity;
+        (volatile unsigned &)count = temp.count + 1;
+        FxFree(old, oldCapacity * 4);
+    }
+    else
+    {
+        FxClass **p = data + count;
+        if (p)
+            *p = value;
+        ++count;
+    }
+}
+
 // FUNCTION: 0x00A0E4D0
 FxArchive::NameEntry::NameEntry()
 {
@@ -612,16 +622,17 @@ void FxArchive::DiscardObjects(bool destroy)
     FxFree(data, capacity * sizeof(*data));
 }
 
+// FUNCTION: 0x00A0E920
+void ConstructArchiveNameEntry(FxArchive::NameEntry *destination, const FxArchive::NameEntry &source)
+{
+    new (destination) FxArchive::NameEntry(source);
+}
+
 // FUNCTION: 0x00A0E970
 void ConstructClassVersion(FxArchive::ClassVersion *destination, const FxArchive::ClassVersion *source)
 {
     new (destination) FxArchive::ClassVersion(*source);
 }
-
-union VersionSlot {
-    unsigned int raw;
-    unsigned short value;
-};
 
 static __forceinline void ReadNameVersion(FxArchive &archive, VersionSlot &slot)
 {
@@ -630,6 +641,24 @@ static __forceinline void ReadNameVersion(FxArchive &archive, VersionSlot &slot)
         slot.raw = 0;
         archive.operator<<(slot.value);
     }
+}
+
+// FUNCTION: 0x00A0E9D0
+template <> int FxArray<FxArchive::NameEntry>::FindText(FxString &value)
+{
+    unsigned int length = count;
+    unsigned int index = 0;
+    if (length > 0)
+    {
+        do
+        {
+            FxArchive::NameEntry &entry = data[index];
+            if (FUN_00A08D30(entry.text, value))
+                return index;
+            ++index;
+        } while (index < length);
+    }
+    return -1;
 }
 
 // FUNCTION: 0x00A0EA20
@@ -750,6 +779,8 @@ template <> void FxArray<FxArchive::ClassVersion>::PushBack(const FxArchive::Cla
         ++count;
     }
 }
+
+// FUNCTION: 0x00A0F000 OC3Ent::Face::FxArray<OC3Ent::Face::FxArchive::NameEntry>::~FxArray
 
 // FUNCTION: 0x00A0F010
 int FxArchive::AddName(const FxString *text)
@@ -970,8 +1001,15 @@ FxArchive::NameDirectory::NameDirectory()
 {
 }
 
+// FUNCTION: 0x00A0F790 OC3Ent::Face::FxArchive::NameDirectory::~NameDirectory
+
 // FUNCTION: 0x00A0F7F0
 FxArchive::Directory::Directory()
+{
+}
+
+// FUNCTION: 0x00A0F850
+FxArchive::Directory::~Directory()
 {
 }
 
@@ -1178,61 +1216,6 @@ void FUN_00A0FE40()
     DestroyArchiveRegistry(g_fxArchiveRegistry);
     FxFree(g_fxArchiveRegistry, sizeof(*g_fxArchiveRegistry));
     g_fxArchiveRegistry = 0;
-}
-
-// FUNCTION: 0x00A19920
-FxArchive &operator<<(FxArchive &archive, FxMasterBoneList &list)
-{
-    unsigned short version = archive.SerializeClassVersion("FxMasterBoneList", 1, 2);
-    if (version < 2)
-    {
-        if (archive.IsLoading())
-        {
-            FxArray<FxMasterBoneListEntry> &bones = list.bones;
-            FxMasterBoneListEntry *data = static_cast<FxMasterBoneListEntry *volatile &>(bones.data);
-            static_cast<FxMasterBoneListEntry *volatile &>(bones.data) = 0;
-            unsigned int capacity = static_cast<volatile unsigned int &>(bones.capacity);
-            static_cast<volatile unsigned int &>(bones.capacity) = 0;
-            unsigned int count = static_cast<volatile unsigned int &>(bones.count);
-            static_cast<volatile unsigned int &>(bones.count) = 0;
-            DestroyMasterBoneEntries(data, data + count);
-            FxFree(data, capacity * sizeof(*data));
-            unsigned int length = 0;
-            archive.operator<<(length);
-            bones.Reserve(length);
-            for (unsigned int i = 0; i < length; ++i)
-            {
-                FxBone bone;
-                static_cast<FxNamedObject &>(bone).Serialize(archive);
-                FxMasterBoneListEntry entry(bone);
-                unsigned int index;
-                archive.operator<<(index);
-                entry.index = index;
-                if (version >= 1)
-                {
-                    float weight;
-                    archive.operator<<(weight);
-                    entry.defaultWeight = weight;
-                }
-                bones.PushBack(entry);
-            }
-        }
-    }
-    else
-    {
-        list.bones.Serialize(archive);
-    }
-    return archive;
-}
-
-// FUNCTION: 0x00A1C620
-FxArchive &FUN_00A1C620(FxArchive &arc, float *values)
-{
-    VersionSlot version;
-    version.raw = 0;
-    arc.operator<<(version.value);
-    arc.operator<<(values[0]).operator<<(values[1]).operator<<(values[2]).operator<<(values[3]);
-    return arc;
 }
 
 // Folded with Stub::GetDword_0x10 at 0x0041F050.

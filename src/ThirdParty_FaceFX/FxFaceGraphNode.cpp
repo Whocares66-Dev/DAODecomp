@@ -46,92 +46,6 @@ extern FxClass *g_fxNamedObjectClass;
 
 FxClass *g_fxFaceGraphNodeClass;
 
-// Serializes a node pointer using its archive index and type name.
-// FUNCTION: 0x00A11620
-FxArchive &FUN_00A11620(FxArchive &archive, FxFaceGraphNode *&node)
-{
-    FxArchive *ar = &archive;
-    if (ar->IsLoading())
-    {
-        unsigned index = -1;
-        ar->operator<<(index);
-        if (index != -1)
-        {
-            FxFaceGraphNode *found = static_cast<FxFaceGraphNode *>(ar->GetObject(index));
-            if (found)
-            {
-                node = found;
-                return *ar;
-            }
-
-            FxClass *item;
-            if (ar->GetArchiveVersion() >= 0x640)
-            {
-                FxName name;
-                archive << name;
-                item = FUN_00A0DBC0(name);
-            }
-            else
-            {
-                FxArray<char> text;
-                reinterpret_cast<FxString &>(text).Serialize(&archive);
-                char *str = text.data;
-                if (!str)
-                {
-                    str = static_cast<char *>(FxAlloc(16));
-                    unsigned oldCapacity = text.capacity;
-                    text.data = str;
-                    text.capacity = 16;
-                    text.count = 0;
-                    FxFree(0, oldCapacity);
-                }
-                str[text.count] = '\0';
-                FxName name(str);
-                item = FUN_00A0DBC0(name);
-            }
-
-            unsigned version;
-            ar->operator<<(version);
-            if (item)
-            {
-                FxFaceGraphNode *obj = static_cast<FxFaceGraphNode *>(item->ConstructObject());
-                if (obj)
-                {
-                    obj->Serialize(archive);
-                    node = obj;
-                    ar->AddObject(obj, index);
-                }
-            }
-        }
-        else
-        {
-            node = 0;
-        }
-    }
-    else
-    {
-        if (node)
-        {
-            bool missing = ar->FindObject(node) == -1;
-            unsigned index = ar->AddObject(node, -1);
-            ar->operator<<(index);
-            if (missing)
-            {
-                FxName name(node->vf00()->GetName());
-                unsigned version = node->vf00()->GetSize();
-                (archive << name).operator<<(version);
-                node->Serialize(archive);
-            }
-        }
-        else
-        {
-            unsigned index = -1;
-            ar->operator<<(index);
-        }
-    }
-    return *ar;
-}
-
 // FUNCTION: 0x00A13DB0
 FxClass *FxFaceGraphNode::ConstructClassDesc()
 {
@@ -169,6 +83,12 @@ void CopyGraphNodeProperty(FxFaceGraphNodeUserProperty *destination, const FxFac
 void ConstructGraphNodeLink(FxFaceGraphNodeLink *link)
 {
     new (link) FxFaceGraphNodeLink;
+}
+
+// FUNCTION: 0x00A13F50
+void ConstructDefaultUserProperty(FxFaceGraphNodeUserProperty *property)
+{
+    new (property) FxFaceGraphNodeUserProperty(0);
 }
 
 // FUNCTION: 0x00A13FA0
@@ -245,11 +165,6 @@ static __forceinline void ClearUserProperties(FxArrayFields<FxFaceGraphNodeUserP
     storage.data = 0;
     storage.count = 0;
     storage.capacity = 0;
-}
-
-FxArrayStorage<FxFaceGraphNodeUserProperty>::~FxArrayStorage()
-{
-    ClearUserProperties(*this);
 }
 
 // FUNCTION: 0x00A140E0
@@ -485,24 +400,6 @@ void FxFaceGraphNode::Serialize(FxArchive &arc)
         arc.operator<<(outputCount);
         if (arc.IsLoading())
             nodes.Reserve(outputCount);
-    }
-}
-// FUNCTION: 0x00A1A6E0
-template <> void FxArray<FxFaceGraphNodeUserProperty>::Reserve(unsigned int n)
-{
-    if (n > capacity)
-    {
-        FxArray pending(n);
-        while (pending.count < count)
-        {
-            const FxFaceGraphNodeUserProperty *source = data + pending.count;
-            FxFaceGraphNodeUserProperty *destination = pending.data + pending.count;
-            new (destination) FxFaceGraphNodeUserProperty(*source);
-            ++pending.count;
-        }
-        FxSwap(data, pending.data);
-        FxSwap(capacity, pending.capacity);
-        FxSwap(count, pending.count);
     }
 }
 

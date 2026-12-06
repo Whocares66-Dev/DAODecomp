@@ -176,6 +176,51 @@ template <> __forceinline FxArray<float>::FxArray(const FxArray &other)
     InitializeCopy(other);
 }
 
+// Storage for length elements (none for zero).
+template <class T> __forceinline T *AllocateArrayStorage(unsigned int length)
+{
+    return length == 0 ? 0 : static_cast<T *>(FxAlloc(length * sizeof(T)));
+}
+
+// Grows an array of words (pointers, dwords) by copying them into new storage.
+template <class T> __forceinline void ReserveWordArray(FxArray<T> &array, unsigned length)
+{
+    if (length > array.capacity)
+    {
+        struct
+        {
+            T *storage;
+            unsigned copied;
+        } copy;
+        T *&storage = copy.storage;
+        if (!length)
+            storage = 0;
+        else
+            storage = static_cast<T *>(FxAlloc(length * sizeof(*storage)));
+        unsigned &i = copy.copied;
+        i = 0;
+        for (; i < array.count; ++i)
+        {
+            T *destination = storage + i;
+            if (destination)
+                *destination = array.data[i];
+        }
+        T *oldData = array.data;
+        array.data = storage;
+        unsigned oldCapacity = array.capacity;
+        array.capacity = length;
+        _ReadWriteBarrier();
+        array.count = i;
+        FxFree(oldData, oldCapacity * sizeof(*storage));
+    }
+}
+
+// An array element's own serializer (the arrays of serializable objects).
+template <class T> __forceinline void SerializeArrayElement(T *element, FxArchive &archive)
+{
+    element->Serialize(archive);
+}
+
 template <class T> __forceinline void FxPushBackPointer(FxArray<T *> &arrayRef, T *const &value)
 {
     FxArray<T *> *__restrict array = &arrayRef;

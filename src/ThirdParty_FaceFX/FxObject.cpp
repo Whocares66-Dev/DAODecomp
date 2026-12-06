@@ -77,14 +77,5 @@ FxAnimCurve::Key::~Key()
 {
 }
 
-// Placed here so the only TU emitting FxObject::vftable and FxObject's scalar deleting
-// destructor COMDAT (0x00A12AF0) sees inline FxObject::~FxObject().
-// FUNCTION: 0x00A12F50
-FxFaceGraphNodeLink::FxFaceGraphNodeLink(const FxFaceGraphNodeLink &other)
-    : FxObject(other), FxDataContainer(other), nameA(other.nameA), node(other.node), nameB(other.nameB),
-      linkFnType(other.linkFnType), list(other.list)
-{
-}
-
 } // namespace Face
 } // namespace OC3Ent

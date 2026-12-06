@@ -1046,3 +1046,62 @@ specialization or the natural instance, with or without `Attribute.h`'s body-les
 `AttributeLinkDefs.cpp` and `TokenManager.cpp` define under other template arguments and `EclipseGame_Main.cpp` only
 calls. Branch state then: exact 150 (146 accidental), in_order 17,805, runs>=16 4,351, misplaced_rank 1,408; measuring
 link 25,236 identical / 17 equivalent / 0 differ, name_splits 1 (baseline), no duplicates or unresolved symbols.
+
+## 23. Progress: the FaceFX objects (w23, 2026-12-05)
+
+Measured with `no_order_audit.py --objs build/link/plain --strategies smart_non_stray` on this branch's base
+(`3864f0b594`) and after, with the libobjs and tu map of `claude/addr-parity`. FaceFX band: the annotated functions
+placed in 0x00A08000..0x00A1C700.
+
+**The objects.** FaceFX.lib's objects follow each other in pull order, each a contiguous .text run, and the library's
+.rdata (class-name strings, vftables) and .bss (each class's `FxClass *` at 0x00C4BD40..0x00C4BDE0) come in the same
+order, so every run is pinned by its data. Interleaved non-inline functions mean one object (FxAnimGroup's
+`ConstructClassDesc` and vftable sit inside FxAnim's run and its rdata: one `FxAnim.cpp`), and a merge that changes
+a caller's code means two (`FUN_00A0B7E0` stays its own unit: moved into FxActorInstance, two callers lose their
+match). 35 objects: FxMemoryAllocationPolicy, FxName (with the FxString members: `FxName::GetAsString` is called
+by the engine at 0x0084D4F0, so it is not a COMDAT, and the FxString code sits between FxName's), FxSDK, OC3Ent
+(`FxLoadFromMemory`), FxActor (+ the actor list, the anim group list and node), FxAnimSet, FxChannelNodeState,
+FxActorInstance, FxAnim (+ FxAnimGroup), FxClass, FxArchive (+ the directory), FxRefString, FxLinkFn (+ the node
+pointer serializer and `FxLinkFnParameters::Serialize`), FxObject, FxNamedObject, FxFaceGraphNodeLink,
+FxFaceGraphNodeUserProperty, FxFaceGraphNode, FxBone, FxBonePoseNode, FxCombinerNode, FxGenericTargetNode,
+FxFaceGraph, FxAnimCurve, FxPhonemeMap, FxDeltaNode, FxRefObject, FxMorphTargetNode, FxEmotionsWeightNode,
+FxCurrentTimeNode, FxMasterBoneList (+ `operator<<` 0x00A19920, which loads its `"FxMasterBoneList"` string),
+FxCompiledFaceGraph (+ `Update` 0x00A19B60, from the node-type table at 0x00B57BAC on), FxArchiveStoreMemoryNoCopy,
+and two objects with no data after it: `FxQuat.cpp` (the FxQuat/FxVec3 serializers; one or two objects, unknown)
+and `FxAnimCurveKeys.cpp` (the key constructors, `operator=` and the key serializer 0x00A1C620).
+
+**Restored** (by hand): FxString, FxList, FxAnimGroup, FxAnimGroupList, FxArchiveDirectory and
+FxStringCopyConstruct merged and deleted, FxLinkDefs' annotated member moved, FxQuat.cpp new; FxArray.cpp's 53 functions went to the units of the objects
+that place them, all but 3. 0x00A16010 is now annotated on `FxFaceGraphNodeHash::Insert` (FxFaceGraph's object);
+`FxCompiledFaceGraphHash::Insert` is its fold, and still has to fold: with the hash-bucket appends defined in
+`FxCompiledFaceGraph.cpp` its code changes and the measuring link split the address again (name_splits 2 -> 3),
+so those appends stay in `FxArray.cpp`.
+
+**How the template members merge.** Each FxArray member is an explicit specialization in our source; the original
+emitted them from FaceFX's header templates. Same-unit knowledge decides where they can go: a member whose users
+need the callee's body (the bone-weight and property storage destructors 0x00A0CCF0/0x00A140E0, called out of line
+from two objects) gets the body as `inline __declspec(noinline)` in its class header, which every user sees, as in
+the original. `FxArray.cpp` keeps what still compiles differently in its object's unit: the name-entry `Clear` and
+`PushBack` (0x00A0EAB0/0x00A0EB00: with `Clear` defined in FxArchive.cpp, `Serialize` 0x00A0ECA0 swaps edx/edi;
+not a declaration-count tie, `declcount_probe` finds none; inline/noinline do not help) and `ConstructAtFxBone`
+0x00A14BB0 (FxBone.cpp's inline default constructor is inlined into it; non-inline it is not inlined into
+`FUN_00A149D0`). `~FxArray<ClassVersion>` 0x00A09450 (in FxName's run, called only from FxArchive's unwind funclet)
+stays a `__forceinline` in FxArchive.cpp: FxName.cpp does not use it.
+
+| Metric (smart_non_stray) | base | after |
+|---|---:|---:|
+| FaceFX band: steps / Σ\|step\| / LIS of 586 | 343 / 26.1 MB / 348 | 286 / 12.5 MB / 445 |
+| FaceFX band: in runs >= 4 / >= 16; exit shift | 187 / 0; -55,488 B | 251 / 32; -7,440 B |
+| global in order / runs / runs>=16 / exact | 17,726 / 11,058 / 4,204 / 7 | 17,819 / 11,012 / 4,254 / 9 |
+| Scaleform + libjpeg region: in order / exact | 3,150 / 0 | 3,253 / 4 |
+
+Measuring link: 25,236 identical / 17 equivalent / 0 differs, name_splits 2 (the base's), no LNK4006; 592/592
+FaceFX functions match; reach_compare over every includer of the changed headers (`FxArchive.h` `VersionSlot`,
+`FxArray.h` helpers, `FxAnim.h`, `FxFaceGraphNodeUserProperty.h`): nothing lost by address.
+
+Left: inside the units, VC8's emission passes: `FxLinkFn` (57 shift runs) emits each link class's small virtuals in
+the first pass and its constructor/destructor later, the exe per class; likewise FxCompiledFaceGraph, FxArchive,
+FxActor, FxAnim (17-23 runs each). The three `FxArray.cpp` members and 0x00A09450 need the original header-template
+form. `FxLinkDefs.cpp` holds unannotated link definitions (`Reserve` of the archive, float, anim and bone arrays).
+The engine-side FaceFX COMDATs (`FxWString.cpp`, `FxStringConstruct.cpp`, `FxAnimGroupNode::Construct` at
+0x0084C660..0x0084E900) belong to the FacialAnim objects.
