@@ -43,13 +43,13 @@ class CookedStream
     virtual void Process(int);
 };
 
-template __declspec(noinline) void ECBase::PoolString::resize(ECBase::PoolString::size_type);
+template <> void ECBase::PoolString::resize(ECBase::PoolString::size_type);
 
 template __declspec(noinline) void std::vector<unsigned int>::resize(size_type);
 
-template __declspec(noinline) void std::vector<unsigned int>::push_back(const unsigned int &);
+template <> void std::vector<Physics::RigidBodyPrototype *>::push_back(Physics::RigidBodyPrototype *const &);
 
-template __declspec(noinline) void std::vector<Physics::RigidBodyPrototype *>::resize(unsigned);
+template <> ECBase::ECDynArray<unsigned int>::~ECDynArray() throw();
 
 template <>
 GraphicsStructures::ObjectBlueprint *Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint>::Get();
@@ -126,6 +126,13 @@ class Axis3
 
 class __declspec(align(16)) AlignedQuaternion : public Quaternion
 {
+  public:
+    AlignedQuaternion()
+    {
+    }
+    ~AlignedQuaternion()
+    {
+    }
 };
 
 // From
