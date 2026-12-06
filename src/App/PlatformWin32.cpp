@@ -727,12 +727,6 @@ static __forceinline void PushMode(const ECBase::ECString &name)
     InputModes::Get()->Push(&name);
 }
 
-// FUNCTION: 0x00415260
-LRESULT CALLBACK Eclipse::PlatformWin32::WindowProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
-{
-    return OnWindowMessage(static_cast<Eclipse::PlatformWin32 *>(g_platform), hwnd, msg, wParam, lParam);
-}
-
 // FUNCTION: 0x00414970
 int __stdcall Eclipse::PlatformWin32::OnWindowMessage(PlatformWin32 *self, HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
 {
@@ -952,6 +946,12 @@ int __stdcall Eclipse::PlatformWin32::OnWindowMessage(PlatformWin32 *self, HWND 
     result = 0;
 done:
     return result;
+}
+
+// FUNCTION: 0x00415260
+LRESULT CALLBACK Eclipse::PlatformWin32::WindowProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
+{
+    return OnWindowMessage(static_cast<Eclipse::PlatformWin32 *>(g_platform), hwnd, msg, wParam, lParam);
 }
 
 // FUNCTION: 0x00415490

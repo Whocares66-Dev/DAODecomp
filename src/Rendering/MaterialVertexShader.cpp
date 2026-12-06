@@ -91,7 +91,6 @@ class Driver
 };
 
 } // namespace Graphics
-
 // From src/Rendering/0x004FD030_Graphics_MaterialVertexShader_Create.cpp
 // FUNCTION: 0x004FD030
 bool Graphics::MaterialVertexShader::Create(Resources resource)
@@ -140,6 +139,22 @@ void Graphics::MaterialPixelShader::GetMemoryFootprint(int *total, int *video)
     *video += byteSize;
 }
 
+template <> bool std::vector<Multithreading::SynchSafePointer<void> *>::empty() const;
+
+// FUNCTION: 0x004FD160
+template <> Multithreading::SynchSafePointerList<Graphics::MaterialVertexShader>::~SynchSafePointerList()
+{
+    Multithreading::SynchSafePointerList<Graphics::MaterialVertexShader> *self = this;
+    Multithreading::ScopedLock lock(&self->mutex, false);
+    lock.Lock(-1);
+    ECBase::ECDynArray<Multithreading::SynchSafePointer<void> *> *v = &self->holders;
+    while (!v->empty())
+    {
+        ((Multithreading::SynchSafePointer<Graphics::MaterialVertexShader> *)v->Back())->operator=(0);
+        v = &self->holders;
+    }
+}
+
 // From
 // src/Rendering/0x004FD220_Graphics_MaterialVertexShader_MaterialVertexShader.cpp
 // FUNCTION: 0x004FD220
@@ -150,14 +165,6 @@ Graphics::MaterialVertexShader::~MaterialVertexShader()
     {
         GetSubmitDriver()->DestroyShader(deviceShader);
     }
-}
-
-// From
-// src/Rendering/0x004FD340_Graphics_MaterialVertexShader_MaterialVertexShader.cpp
-// FUNCTION: 0x004FD340
-Graphics::MaterialVertexShader::MaterialVertexShader(const ECBase::ECString *n) : MaterialShader(n, 1)
-{
-    deviceShader = 0;
 }
 
 // folded in the exe with Stub::GetDword_0x34 (0x00A53690)
@@ -186,24 +193,16 @@ void Graphics::MaterialVertexShader::GetMemoryFootprint(int *total, int *video)
     *video += byteSize;
 }
 
-template <> bool std::vector<Multithreading::SynchSafePointer<void> *>::empty() const;
-
-// FUNCTION: 0x004FD160
-template <> Multithreading::SynchSafePointerList<Graphics::MaterialVertexShader>::~SynchSafePointerList()
-{
-    Multithreading::SynchSafePointerList<Graphics::MaterialVertexShader> *self = this;
-    Multithreading::ScopedLock lock(&self->mutex, false);
-    lock.Lock(-1);
-    ECBase::ECDynArray<Multithreading::SynchSafePointer<void> *> *v = &self->holders;
-    while (!v->empty())
-    {
-        ((Multithreading::SynchSafePointer<Graphics::MaterialVertexShader> *)v->Back())->operator=(0);
-        v = &self->holders;
-    }
-}
-
 // FUNCTION: 0x004FD2C0
 template <> Multithreading::SynchSafePointerList<Graphics::MaterialVertexShader>::SynchSafePointerList()
 {
     strongCount = 0;
+}
+
+// From
+// src/Rendering/0x004FD340_Graphics_MaterialVertexShader_MaterialVertexShader.cpp
+// FUNCTION: 0x004FD340
+Graphics::MaterialVertexShader::MaterialVertexShader(const ECBase::ECString *n) : MaterialShader(n, 1)
+{
+    deviceShader = 0;
 }

@@ -92,31 +92,6 @@ struct FeslU04Entry
     __int64 pair;
 };
 
-// Placement construction emits the node interface's deleting destructors.
-// FUNCTION: 0x00442930 Fesl::PointerPoolNode::ReleaseValue
-// FUNCTION: 0x00442940 Fesl::ValuePoolNode<Fesl::UserCallbackEntry>::ReleaseValue
-// FUNCTION: 0x00442950 Fesl::PointerPoolNode::`scalar deleting destructor'
-// FUNCTION: 0x00442A50 Fesl::PoolNodeList::`scalar deleting destructor'
-// FUNCTION: 0x00442A80 Fesl::PoolList<Fesl::ValuePoolNode<Fesl::UserRecordEntry> >::CreateNodes
-// FUNCTION: 0x00442B40 Fesl::PoolList<Fesl::ValuePoolNode<Fesl::UserCallbackEntry> >::CreateNodes
-// FUNCTION: 0x00442BF0 Fesl::PoolList<Fesl::ValuePoolNode<Fesl::UserCallbackEntry> >::`scalar deleting destructor'
-// FUNCTION: 0x00442C20 Fesl::PoolList<Fesl::ValuePoolNode<Fesl::UserRecordEntry> >::SetAt
-// FUNCTION: 0x00442CE0 Fesl::PoolList<Fesl::ValuePoolNode<Fesl::UserCallbackEntry> >::SetAt
-// FUNCTION: 0x00442DA0 Fesl::ValuePoolNode<Fesl::UserCallbackEntry>::SetValue
-// FUNCTION: 0x00442E20 eastl::rbtree<Fesl::UserKey,Fesl::UserKey,eastl::less<Fesl::UserKey>,eastl::allocator,eastl::use_self<Fesl::UserKey>,0,1>::DoCreateNode
-// FUNCTION: 0x00442E80 eastl::set<Fesl::UserKey,eastl::less<Fesl::UserKey>,eastl::allocator>::erase
-// FUNCTION: 0x00442EE0 eastl::rbtree<Fesl::UserKey,Fesl::UserKey,eastl::less<Fesl::UserKey>,eastl::allocator,eastl::use_self<Fesl::UserKey>,0,1>::DoCopySubtree
-// FUNCTION: 0x00442F90 eastl::rbtree<Fesl::UserInfo *,Fesl::UserInfo *,eastl::less<Fesl::UserInfo *>,eastl::allocator,eastl::use_self<Fesl::UserInfo *>,0,1>::DoInsertValue
-// FUNCTION: 0x004431A0 Fesl::UserManagerImpl::GetCurrentUser
-// FUNCTION: 0x004431B0 Fesl::UserManagerImpl::vf38
-// FUNCTION: 0x004431D0 Fesl::UserManagerImpl::vf40
-// FUNCTION: 0x004431F0 Fesl::UserManagerImpl::FUN_004431F0
-// FUNCTION: 0x00443200 Fesl::UserManagerImpl::vf30
-// FUNCTION: 0x004433C0 eastl::rbtree<Fesl::UserKey,Fesl::UserKey,eastl::less<Fesl::UserKey>,eastl::allocator,eastl::use_self<Fesl::UserKey>,0,1>::operator=
-// FUNCTION: 0x004434C0 eastl::rbtree<Fesl::UserKey,Fesl::UserKey,eastl::less<Fesl::UserKey>,eastl::allocator,eastl::use_self<Fesl::UserKey>,0,1>::rbtree
-// FUNCTION: 0x00443A90 Fesl::ValuePoolNode<Fesl::UserRecordEntry>::ReleaseValue
-// FUNCTION: 0x00443C30 Fesl::ValuePoolNode<Fesl::UserRecordEntry>::SetValue
-
 namespace Fesl
 {
 
@@ -142,6 +117,7 @@ bool UserKey::operator<(const UserKey &other) const
 
 } // namespace Fesl
 
+// Defined before UserManagerImpl::UserManagerImpl so VC8 emits it after rbtree copy-ctor (0x004434C0).
 // FUNCTION: 0x00443550
 Fesl::UserManagerImpl *FUN_00443550(ServiceHubImpl *hub)
 {
@@ -155,6 +131,7 @@ namespace Fesl
 {
 
 // Initializes the entry and callback pools with their respective growth counts.
+// Defined before SetCurrentUser so UserManager::`scalar deleting destructor' emits at 0x00442550.
 // FUNCTION: 0x004430B0
 UserManagerImpl::UserManagerImpl(ServiceHubImpl *)
 {
@@ -250,6 +227,7 @@ UserInfo *UserManagerImpl::FUN_00442890(int value)
     return result;
 }
 
+// Defined before Append so VC8 emits Clear in pass 2 right after FUN_00442890 (0x004428E0).
 // FUNCTION: 0x004428E0
 void PoolNodeList::Clear()
 {
@@ -299,9 +277,28 @@ void PoolNodeList::Append(void *value, bool release)
     }
 }
 
+// Placement construction emits the node interface's deleting destructors.
+// FUNCTION: 0x00442930 Fesl::PointerPoolNode::ReleaseValue
+// FUNCTION: 0x00442940 Fesl::ValuePoolNode<Fesl::UserCallbackEntry>::ReleaseValue
+// FUNCTION: 0x00442950 Fesl::PointerPoolNode::`scalar deleting destructor'
 // FUNCTION: 0x00442970 Fesl::UserInfoImpl::operator=
-
+// FUNCTION: 0x00442A50 Fesl::PoolNodeList::`scalar deleting destructor'
+// FUNCTION: 0x00442A80 Fesl::PoolList<Fesl::ValuePoolNode<Fesl::UserRecordEntry> >::CreateNodes
+// FUNCTION: 0x00442B40 Fesl::PoolList<Fesl::ValuePoolNode<Fesl::UserCallbackEntry> >::CreateNodes
+// FUNCTION: 0x00442BF0 Fesl::PoolList<Fesl::ValuePoolNode<Fesl::UserCallbackEntry> >::`scalar deleting destructor'
+// FUNCTION: 0x00442C20 Fesl::PoolList<Fesl::ValuePoolNode<Fesl::UserRecordEntry> >::SetAt
+// FUNCTION: 0x00442CE0 Fesl::PoolList<Fesl::ValuePoolNode<Fesl::UserCallbackEntry> >::SetAt
+// FUNCTION: 0x00442DA0 Fesl::ValuePoolNode<Fesl::UserCallbackEntry>::SetValue
 // FUNCTION: 0x00442DD0 eastl::fixed_vector<void *,8,1,eastl::allocator>::fixed_vector<void *,8,1,eastl::allocator>
+// FUNCTION: 0x00442E20 eastl::rbtree<Fesl::UserKey,Fesl::UserKey,eastl::less<Fesl::UserKey>,eastl::allocator,eastl::use_self<Fesl::UserKey>,0,1>::DoCreateNode
+// FUNCTION: 0x00442E80 eastl::set<Fesl::UserKey,eastl::less<Fesl::UserKey>,eastl::allocator>::erase
+// FUNCTION: 0x00442EE0 eastl::rbtree<Fesl::UserKey,Fesl::UserKey,eastl::less<Fesl::UserKey>,eastl::allocator,eastl::use_self<Fesl::UserKey>,0,1>::DoCopySubtree
+// FUNCTION: 0x00442F90 eastl::rbtree<Fesl::UserInfo *,Fesl::UserInfo *,eastl::less<Fesl::UserInfo *>,eastl::allocator,eastl::use_self<Fesl::UserInfo *>,0,1>::DoInsertValue
+// FUNCTION: 0x004431A0 Fesl::UserManagerImpl::GetCurrentUser
+// FUNCTION: 0x004431B0 Fesl::UserManagerImpl::vf38
+// FUNCTION: 0x004431D0 Fesl::UserManagerImpl::vf40
+// FUNCTION: 0x004431F0 Fesl::UserManagerImpl::FUN_004431F0
+// FUNCTION: 0x00443200 Fesl::UserManagerImpl::vf30
 
 // Clears both pools before their destructors run.
 // FUNCTION: 0x00443210
@@ -314,11 +311,54 @@ UserManagerImpl::~UserManagerImpl()
     unk30 = 0;
 }
 
+// Searches the list for an object and updates its tree and registration.
+// FUNCTION: 0x004432C0
+void UserManagerImpl::FUN_004432C0(UserKey *value, UserInfo *entry)
+{
+    if (entry && value)
+    {
+        PoolNodeList *list = &entries;
+        if (list->head)
+        {
+            PoolNode *node = list->head;
+            do
+            {
+                UserRecordEntry *found = static_cast<UserRecordEntry *>(entries.GetNext(node));
+                if (static_cast<void *>(entry) == found)
+                {
+                    found->keys.erase(*value);
+                    listeners.Notify3(&UserManagerListener::vf08, static_cast<void *>(value),
+                                      static_cast<void *>(&entry), 1);
+                    if (found->keys.size() == 0)
+                        list->Append(found, true);
+                    return;
+                }
+            } while (node);
+        }
+    }
+}
+
+// FUNCTION: 0x00443350
+void UserManagerImpl::FUN_00443350(const unsigned char **packets, unsigned count)
+{
+    if (packets)
+    {
+        for (unsigned i = 0; i < count; ++i)
+        {
+            UserKey local(7, 0);
+            FUN_004432C0(&local, reinterpret_cast<UserInfo *>(const_cast<unsigned char *>(packets[i])));
+        }
+    }
+}
+
+// FUNCTION: 0x004433C0 eastl::rbtree<Fesl::UserKey,Fesl::UserKey,eastl::less<Fesl::UserKey>,eastl::allocator,eastl::use_self<Fesl::UserKey>,0,1>::operator=
+
 // FUNCTION: 0x00443450
 UserRecordEntry::UserRecordEntry()
 {
 }
 
+// FUNCTION: 0x004434C0 eastl::rbtree<Fesl::UserKey,Fesl::UserKey,eastl::less<Fesl::UserKey>,eastl::allocator,eastl::use_self<Fesl::UserKey>,0,1>::rbtree
 // FUNCTION: 0x00443580 Fesl::UserManagerImpl::`scalar deleting destructor'
 
 // Adds every listed owner whose tree holds the value to the given set.
@@ -489,6 +529,8 @@ void UserManagerImpl::FUN_004438B0(TxnPacket *response, int)
         Allocator::GetInstance()->vf08_Free(users, 2);
 }
 
+// FUNCTION: 0x00443A90 Fesl::ValuePoolNode<Fesl::UserRecordEntry>::ReleaseValue
+
 // FUNCTION: 0x00443AC0
 UserInfo *UserManagerImpl::vf0C(UserKey *value, __int64 id, const char *name)
 {
@@ -512,6 +554,33 @@ UserInfo *UserManagerImpl::vf04(UserKey *value, __int64 id, const char *name, fl
         return FUN_00443630(value, id, name);
     return 0;
 }
+
+} // namespace Fesl
+
+#pragma pointers_to_members(full_generality, multiple_inheritance)
+
+// FUNCTION: 0x00443B80
+void Fesl::UserManagerImpl::FUN_00443B80(TxnPacket *request, const int *values)
+{
+    int *out = static_cast<int *>(callbacks.Add());
+    void (UserManagerImpl::*method)(TxnPacket *, int) = &UserManagerImpl::FUN_004438B0;
+    AccountService *service = static_cast<AccountService *>(FUN_0041E250()->GetService0());
+    TransactorImpl *transactor = service->vf00();
+    transactor->SendWithCallback(request, MemberCallback(this, method), 0, 10000);
+    out[6] = request->GetUnk24();
+    const int *p = values;
+    out[0] = p[0];
+    out[1] = p[1];
+    out[2] = p[2];
+    out[3] = p[3];
+    out[4] = p[4];
+    out[5] = p[5];
+}
+
+namespace Fesl
+{
+
+// FUNCTION: 0x00443C30 Fesl::ValuePoolNode<Fesl::UserRecordEntry>::SetValue
 
 // FUNCTION: 0x00443C70
 void UserManagerImpl::vf44(__int64 *a, unsigned count, const int *values)
@@ -601,71 +670,6 @@ void UserManagerImpl::vf3C(const char **a, unsigned count, int *b, const int *va
     }
     Fesl::Allocator::GetInstance()->vf08_Free(mem, 2);
     fields->~TxnPacket();
-}
-
-} // namespace Fesl
-
-#pragma pointers_to_members(full_generality, multiple_inheritance)
-
-// FUNCTION: 0x00443B80
-void Fesl::UserManagerImpl::FUN_00443B80(TxnPacket *request, const int *values)
-{
-    int *out = static_cast<int *>(callbacks.Add());
-    void (UserManagerImpl::*method)(TxnPacket *, int) = &UserManagerImpl::FUN_004438B0;
-    AccountService *service = static_cast<AccountService *>(FUN_0041E250()->GetService0());
-    TransactorImpl *transactor = service->vf00();
-    transactor->SendWithCallback(request, MemberCallback(this, method), 0, 10000);
-    out[6] = request->GetUnk24();
-    const int *p = values;
-    out[0] = p[0];
-    out[1] = p[1];
-    out[2] = p[2];
-    out[3] = p[3];
-    out[4] = p[4];
-    out[5] = p[5];
-}
-
-namespace Fesl
-{
-
-// Searches the list for an object and updates its tree and registration.
-// FUNCTION: 0x004432C0
-void UserManagerImpl::FUN_004432C0(UserKey *value, UserInfo *entry)
-{
-    if (entry && value)
-    {
-        PoolNodeList *list = &entries;
-        if (list->head)
-        {
-            PoolNode *node = list->head;
-            do
-            {
-                UserRecordEntry *found = static_cast<UserRecordEntry *>(entries.GetNext(node));
-                if (static_cast<void *>(entry) == found)
-                {
-                    found->keys.erase(*value);
-                    listeners.Notify3(&UserManagerListener::vf08, static_cast<void *>(value),
-                                      static_cast<void *>(&entry), 1);
-                    if (found->keys.size() == 0)
-                        list->Append(found, true);
-                    return;
-                }
-            } while (node);
-        }
-    }
-}
-
-// FUNCTION: 0x00443350
-void UserManagerImpl::FUN_00443350(const unsigned char **packets, unsigned count)
-{
-    if (packets)
-    {
-        for (unsigned i = 0; i < count; ++i)
-        {
-            UserKey local(7, 0);
-            FUN_004432C0(&local, reinterpret_cast<UserInfo *>(const_cast<unsigned char *>(packets[i])));
-        }
-    }
 }
 
 } // namespace Fesl

@@ -73,14 +73,11 @@ bool IsEnabled();
 #include "SmartData/Attribute.h"
 #pragma intrinsic(_ReadWriteBarrier)
 
-template __declspec(noinline) bool std::vector<void *>::empty() const;
-
-template <class T> static __forceinline T *VecBegin(ECBase::ECDynArray<T> &v)
-{
-    if (!v.empty())
-        return &v.front();
-    return 0;
-}
+// Externally defined specializations (owned by CCObject.cpp / IGraphicsInternal.cpp).
+template <> bool std::vector<void *>::empty() const;
+template <>
+void *SmartData::Attribute<void *, SmartData::NoMemberLookup, SmartData::InternalStorage,
+                           SmartData::ObserverNotification>::Get() const;
 
 template <class T> static __forceinline T *CheckedData(ECBase::ECDynArray<T> &items)
 {
@@ -106,7 +103,7 @@ static __forceinline Graphics::MaterialTechnique *GetTechnique(Graphics::Materia
 static __forceinline void GetPassesData(ECBase::ECDynArray<Graphics::MaterialPass *> *passes,
                                         Graphics::MaterialPass **&data)
 {
-    data = VecBegin(*passes);
+    data = CheckedData(*passes);
 }
 
 static __forceinline void CopyMatrix(__m128 (&dst)[4], const float *src)
@@ -585,7 +582,7 @@ bool Renderer::SubmissionStage::AcceptsNode(void *item)
 {
     if (static_cast<Graphics::IRenderableNode *>(item)->GetMaterialInstance())
     {
-        IAffinityDirective **first = VecBegin(items0);
+        IAffinityDirective **first = CheckedData(items0);
         unsigned count = items0.size();
         for (unsigned i = 0; i < count; ++i)
         {
@@ -603,10 +600,10 @@ void Renderer::SubmissionStage::SubmitDefault(RenderContext *ctx)
     unsigned int n40 = items40.size();
     unsigned int n10 = items10.size();
 
-    ISubmissionOperation **p20 = VecBegin(items20);
-    ISubmissionOperation **p40 = VecBegin(items40);
-    ISubmissionOperation **p30 = VecBegin(items30);
-    Graphics::IRenderableNode **p10 = VecBegin(items10);
+    ISubmissionOperation **p20 = CheckedData(items20);
+    ISubmissionOperation **p40 = CheckedData(items40);
+    ISubmissionOperation **p30 = CheckedData(items30);
+    Graphics::IRenderableNode **p10 = CheckedData(items10);
 
     for (unsigned int i = 0; i < n20; ++i)
     {
@@ -639,9 +636,9 @@ void Renderer::SubmissionStage::SubmitMultipass(RenderContext *ctx)
     unsigned int preCount = items20.size();
     ECBase::ECDynArray<Graphics::IRenderableNode *> *list = &items10;
     unsigned int objCount = list->size();
-    ISubmissionOperation **preOps = VecBegin(items20);
-    ISubmissionOperation **postOps = VecBegin(items30);
-    Graphics::IRenderableNode **objects = VecBegin(*list);
+    ISubmissionOperation **preOps = CheckedData(items20);
+    ISubmissionOperation **postOps = CheckedData(items30);
+    Graphics::IRenderableNode **objects = CheckedData(*list);
 
     for (unsigned int i = 0; i < preCount; ++i)
         preOps[i]->Execute(list);
@@ -659,7 +656,7 @@ void Renderer::SubmissionStage::SubmitMultipass(RenderContext *ctx)
             {
                 Graphics::MaterialTechnique *tech = static_cast<Graphics::MaterialSemantic *>(material)->GetTechnique();
                 ECBase::ECDynArray<Graphics::MaterialPass *> *passList = tech->GetPasses();
-                Graphics::MaterialPass **p = VecBegin(*passList);
+                Graphics::MaterialPass **p = CheckedData(*passList);
                 passes = p;
                 passCount = passList->size();
             }
@@ -696,9 +693,9 @@ void Renderer::SubmissionStage::SubmitBatched(RenderContext *ctx)
 
     unsigned preDirectiveCount = items20.size();
     __declspec(align(8)) ECBase::ECDynArray<Graphics::IRenderableNode *> *list = &items10;
-    ISubmissionOperation **preDirectives = VecBegin(items20);
-    ISubmissionOperation **postDirectives = VecBegin(items30);
-    Graphics::IRenderableNode **nodes = VecBegin(*list);
+    ISubmissionOperation **preDirectives = CheckedData(items20);
+    ISubmissionOperation **postDirectives = CheckedData(items30);
+    Graphics::IRenderableNode **nodes = CheckedData(*list);
     unsigned nodeIndex;
     for (nodeIndex = 0; nodeIndex < preDirectiveCount; ++nodeIndex)
         preDirectives[nodeIndex]->Execute(list);
@@ -804,10 +801,10 @@ void Renderer::SubmissionStage::SubmitDisabled()
     unsigned n24 = items20.size();
     unsigned n44 = items40.size();
     unsigned n14 = items10.size();
-    ISubmissionOperation **b24 = VecBegin(items20);
-    ISubmissionOperation **b44 = VecBegin(items40);
-    ISubmissionOperation **b34 = VecBegin(items30);
-    Graphics::IRenderableNode **b14 = VecBegin(items10);
+    ISubmissionOperation **b24 = CheckedData(items20);
+    ISubmissionOperation **b44 = CheckedData(items40);
+    ISubmissionOperation **b34 = CheckedData(items30);
+    Graphics::IRenderableNode **b14 = CheckedData(items10);
     for (unsigned i = 0; i < n24; ++i)
         b24[i]->Execute(&items10);
     for (unsigned i = 0; i < n14; ++i)

@@ -599,13 +599,6 @@ void GAcquireInterface_OneOfMultipleWaitHandler(void *pdata)
     }
 }
 
-// FUNCTION: 0x00418100
-bool GWaitable::Acquire(UInt delay)
-{
-    GWaitable *waitable = this;
-    return GAcquireInterface::AcquireOneOfMultipleObjects(&waitable, 1, delay) == 0;
-}
-
 // FUNCTION: 0x00417F10
 SInt GAcquireInterface::AcquireOneOfMultipleObjects(GWaitable **pwaitList, UInt waitCount, UInt delay)
 {
@@ -672,8 +665,6 @@ void GEvent::SetEvent()
         held->Release();
     }
 }
-
-// FUNCTION: 0x004180C0 GSemaphoreWaitableIncrement::`scalar deleting destructor'
 
 // FUNCTION: 0x004176B0
 void GWaitable::HandlerArray::Release()
@@ -865,6 +856,15 @@ GWaitable *GSemaphore::CreateWaitableIncrement(SInt count)
 // FUNCTION: 0x00417B20 GSemaphore::`vector deleting destructor'
 
 // FUNCTION: 0x00417B80 GWaitable::`scalar deleting destructor'
+
+// FUNCTION: 0x004180C0 GSemaphoreWaitableIncrement::`scalar deleting destructor'
+
+// FUNCTION: 0x00418100
+bool GWaitable::Acquire(UInt delay)
+{
+    GWaitable *waitable = this;
+    return GAcquireInterface::AcquireOneOfMultipleObjects(&waitable, 1, delay) == 0;
+}
 
 // FUNCTION: 0x00507270
 bool GEvent::IsSignaled() const
