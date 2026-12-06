@@ -1,33 +1,33 @@
 start	end	grade	functions	ordinary	free_positions	tu_map_cuts_inside	library	first_function	start_evidence
-0x00401000	0x00416D60	UNPROVEN	452	158	269	20	Core	Eclipse::DAThreadManager::DAThreadManager	debug bucket B starts (/Z7): Main/Engine (EclipseGame, DAThreadManager, PlatformWin32; ex; start of .text
-0x00416D60	0x0041CAD0	UNPROVEN	299	276	282	0	ThirdParty:Scaleform	GLock::Locker::~Locker	library change engine -> ThirdParty:Scaleform; debug bucket B ends (/Z7)
-0x0041CAD0	0x00443FC0	UNPROVEN	1216	1159	982	24	ThirdParty:Fesl		library change ThirdParty:Scaleform -> ThirdParty:Fesl
+0x00401000	0x00416D60	UNPROVEN	452	158	269	14	Core	Eclipse::DAThreadManager::DAThreadManager	debug bucket B starts (/Z7): Main/Engine (EclipseGame, DAThreadManager, PlatformWin32; ex; start of .text
+0x00416D60	0x0041CAD0	UNPROVEN	299	276	282	1	ThirdParty:Scaleform	GLock::Locker::~Locker	library change engine -> ThirdParty:Scaleform; debug bucket B ends (/Z7)
+0x0041CAD0	0x00443FC0	UNPROVEN	1216	1159	982	14	ThirdParty:Fesl		library change ThirdParty:Scaleform -> ThirdParty:Fesl
 0x00443FC0	0x00451768	UNPROVEN	230	230	99	0	ThirdParty:DirtySDK	DirtySDK::TagFieldReserve	library change ThirdParty:Fesl -> ThirdParty:DirtySDK
 0x00451768	0x00451780	UNPROVEN	4	4	3	0	Linker:ImportThunk	Netbios	library change ThirdParty:DirtySDK -> Linker:ImportThunk
-0x00451780	0x004B24A0	UNPROVEN	1869	1027	1223	113	Rendering	Stub::ClearDword_0x0	library change Linker:ImportThunk -> engine; debug bucket B starts (/Z7): Renderer1/Online/Messages/PRCGUIShared (28 vec::_Xlen B, ~Me
-0x004B24A0	0x004B50F0	UNPROVEN	92	79	91	23	GUI	GUI::DialogBoxClosedMessage::GetType	bad_alloc marker 0x00BF3DF0 starts a .data run (0 empty marker runs before it); pinned: the only free position in 0x004B1E30..0x004B24A0
+0x00451780	0x004B24A0	UNPROVEN	1869	1027	1223	51	Rendering	Stub::ClearDword_0x0	library change Linker:ImportThunk -> engine; debug bucket B starts (/Z7): Renderer1/Online/Messages/PRCGUIShared (28 vec::_Xlen B, ~Me
+0x004B24A0	0x004B50F0	UNPROVEN	92	79	91	14	GUI	GUI::DialogBoxClosedMessage::GetType	bad_alloc marker 0x00BF3DF0 starts a .data run (0 empty marker runs before it); pinned: the only free position in 0x004B1E30..0x004B24A0
 0x004B50F0	0x004B8AE0	UNPROVEN	101	97	43	0	ThirdParty:TinyXML	TiXmlString::init	library change engine -> ThirdParty:TinyXML; debug bucket B ends (/Z7)
-0x004B8AE0	0x004F2510	UNPROVEN	1422	965	1420	93	Core	ECPrivate::Pool::~Pool	library change ThirdParty:TinyXML -> engine
-0x004F2510	0x005B5E70	UNPROVEN	4024	2598	3655	217	Rendering	Graphics::MaterialObjectInstance::GetCategories	debug bucket B starts (/Z7): Graphics/Renderer/Models/GUI-Engine (33 vec::_Xlen B, map::e
+0x004B8AE0	0x004F2510	UNPROVEN	1422	965	1420	81	Core	ECPrivate::Pool::~Pool	library change ThirdParty:TinyXML -> engine
+0x004F2510	0x005B5E70	UNPROVEN	4024	2598	3655	162	Rendering	Graphics::MaterialObjectInstance::GetCategories	debug bucket B starts (/Z7): Graphics/Renderer/Models/GUI-Engine (33 vec::_Xlen B, map::e
 0x005B5E70	0x005C5F70	UNPROVEN	349	297	224	8	Audio	SoundManager::GetListenerPosition	debug bucket B ends (/Z7)
-0x005C5F70	0x005C81D0	UNPROVEN	81	45	64	0	Data	SmartData::TokenManager::SetRoot	debug bucket B starts (/Z7): TokenManager (vec::_Xlen B 0x005C67A0, IntegerToECString 0x0
-0x005C81D0	0x0080E280	UNPROVEN	11605	8003	10568	781	World	IAreaLayout::UnloadRooms	debug bucket B ends (/Z7)
-0x0080E280	0x00830D50	UNPROVEN	721	464	562	53	Animation	Animation::AnimationManager::Update	debug bucket B starts (/Z7): Animation/Physics/FacialAnim/D3DDriver/Input (22 vec::_Xlen 
+0x005C5F70	0x005C81D0	UNPROVEN	81	45	64	1	Data	SmartData::TokenManager::SetRoot	debug bucket B starts (/Z7): TokenManager (vec::_Xlen B 0x005C67A0, IntegerToECString 0x0
+0x005C81D0	0x0080E280	UNPROVEN	11605	8003	10568	366	World	IAreaLayout::UnloadRooms	debug bucket B ends (/Z7)
+0x0080E280	0x00830D50	UNPROVEN	721	464	562	52	Animation	Animation::AnimationManager::Update	debug bucket B starts (/Z7): Animation/Physics/FacialAnim/D3DDriver/Input (22 vec::_Xlen 
 0x00830D50	0x00831F90	UNPROVEN	12	12	11	0	ThirdParty:PhysX	NxJointDesc::isValid	library change engine -> ThirdParty:PhysX
-0x00831F90	0x0083AEC0	UNPROVEN	213	168	212	24	Physics	Physics::CylindricalJoint::`scalar deleting destructor'	library change ThirdParty:PhysX -> engine
+0x00831F90	0x0083AEC0	UNPROVEN	213	168	212	16	Physics	Physics::CylindricalJoint::`scalar deleting destructor'	library change ThirdParty:PhysX -> engine
 0x0083AEC0	0x00840B00	UNPROVEN	48	44	14	0	ThirdParty:zlib	compress2	library change engine -> ThirdParty:zlib
-0x00840B00	0x00852850	UNPROVEN	344	243	302	30	App	Console::IConsole::~IConsole	library change ThirdParty:zlib -> engine
+0x00840B00	0x00852850	UNPROVEN	344	243	302	31	App	Console::IConsole::~IConsole	library change ThirdParty:zlib -> engine
 0x00852850	0x00865210	UNPROVEN	257	257	27	0	ThirdParty:expat	moveToFreeBindingList	library change engine -> ThirdParty:expat
-0x00865210	0x008973E0	UNPROVEN	912	499	844	43	Rendering	Graphics::GraphicsCapabilitiesDriverManager::`scalar deleting destructor'	library change ThirdParty:expat -> engine
+0x00865210	0x008973E0	UNPROVEN	912	499	844	32	Rendering	Graphics::GraphicsCapabilitiesDriverManager::`scalar deleting destructor'	library change ThirdParty:expat -> engine
 0x008973E0	0x00897440	UNPROVEN	6	6	5	0	ThirdParty:LogitechLCD	Input::StateAnswer::StateAnswer	library change engine -> ThirdParty:LogitechLCD
-0x00897440	0x0089B990	UNPROVEN	157	149	156	6	ThirdParty:LogitechLCD	CEzLcd::SetText	debug bucket B ends (/Z7)
-0x0089B990	0x00908EB5	UNPROVEN	2044	1020	666	17	ThirdParty:PhysX	NxForceFieldShapeDesc::setToDefault	library change ThirdParty:LogitechLCD -> ThirdParty:PhysX
+0x00897440	0x0089B990	UNPROVEN	157	149	156	9	ThirdParty:LogitechLCD	CEzLcd::SetText	debug bucket B ends (/Z7)
+0x0089B990	0x00908EB5	UNPROVEN	2044	1020	666	14	ThirdParty:PhysX	NxForceFieldShapeDesc::setToDefault	library change ThirdParty:LogitechLCD -> ThirdParty:PhysX
 0x00908EB5	0x009090A6	UNPROVEN	12	12	11	0	ThirdParty:LogitechLCD		library change ThirdParty:PhysX -> ThirdParty:LogitechLCD
 0x009090A6	0x0090A570	UNPROVEN	171	171	170	0	Linker:ImportThunk	FMOD_EventSystem_Create	library change ThirdParty:LogitechLCD -> Linker:ImportThunk
-0x0090A570	0x009F4800	UNPROVEN	4286	3999	3169	42	ThirdParty:Scaleform		library change Linker:ImportThunk -> ThirdParty:Scaleform
+0x0090A570	0x009F4800	UNPROVEN	4286	3999	3169	28	ThirdParty:Scaleform		library change Linker:ImportThunk -> ThirdParty:Scaleform
 0x009F4800	0x00A08470	UNPROVEN	293	293	152	0	ThirdParty:libjpeg	jpeg_CreateDecompress	library change ThirdParty:Scaleform -> ThirdParty:libjpeg
-0x00A08470	0x00A1C3C0	UNPROVEN	581	546	580	2	ThirdParty:FaceFX	OC3Ent::Face::FxMemoryAllocationPolicy::FxMemoryAllocationPolicy	library change ThirdParty:libjpeg -> ThirdParty:FaceFX
-0x00A1C3C0	0x00A1C66C	UNPROVEN	15	13	14	2	ThirdParty:FaceFX	OC3Ent::Face::FxArchiveStore::`scalar deleting destructor'	bad_alloc marker 0x00C1C094 starts a .data run (0 empty marker runs before it); pinned: the only free position in 0x00A1C310..0x00A1C3C0
+0x00A08470	0x00A1C3C0	UNPROVEN	581	546	580	22	ThirdParty:FaceFX	OC3Ent::Face::FxMemoryAllocationPolicy::FxMemoryAllocationPolicy	library change ThirdParty:libjpeg -> ThirdParty:FaceFX
+0x00A1C3C0	0x00A1C66C	UNPROVEN	15	13	14	3	ThirdParty:FaceFX	OC3Ent::Face::FxArchiveStore::`scalar deleting destructor'	bad_alloc marker 0x00C1C094 starts a .data run (0 empty marker runs before it); pinned: the only free position in 0x00A1C310..0x00A1C3C0
 0x00A1C66C	0x00A1C780	UNPROVEN	44	44	43	0	Linker:ImportThunk	Umbra::Camera::setParameters	library change ThirdParty:FaceFX -> Linker:ImportThunk
 0x00A1C780	0x00A1E260	UNPROVEN	37	37	9	0	ThirdParty:DirtySDK	DirtySDK::LockerApi::CompareNames	library change Linker:ImportThunk -> ThirdParty:DirtySDK
 0x00A1E260	0x00A1E704	UNPROVEN	5	5	2	0	ThirdParty:AMDMultiGPU	AMDMultiGPU::IsWindowsVistaOrLater	library change ThirdParty:DirtySDK -> ThirdParty:AMDMultiGPU
@@ -35,8 +35,8 @@ start	end	grade	functions	ordinary	free_positions	tu_map_cuts_inside	library	fir
 0x00A1ECA2	0x00A1ECB0	PROVEN	1	1	0	0	Linker:ImportThunk	RtlUnwind	library change ThirdParty:NVAPI -> Linker:ImportThunk
 0x00A1ECB0	0x00A275F0	UNPROVEN	213	202	212	8	Rendering	Renderer::GraphicsCommandRing::SkipBytes	library change Linker:ImportThunk -> engine
 0x00A275F0	0x00A27950	UNPROVEN	9	7	8	0	ThirdParty:Scaleform		library change engine -> ThirdParty:Scaleform
-0x00A27950	0x00A454D0	UNPROVEN	622	562	621	35	GUI	Renderer::GTextureD3D9Impl::GetFormat	library change ThirdParty:Scaleform -> engine
-0x00A454D0	0x00A55C80	UNPROVEN	312	218	311	16	AI	Pathfinding::World::CreateInstance	debug bucket B starts (/Z7): Pathfinding (7 vec::_Xlen B in Path/MapAbstractionBuilder/Fi
+0x00A27950	0x00A454D0	UNPROVEN	622	562	621	33	GUI	Renderer::GTextureD3D9Impl::GetFormat	library change ThirdParty:Scaleform -> engine
+0x00A454D0	0x00A55C80	UNPROVEN	312	218	311	10	AI	Pathfinding::World::CreateInstance	debug bucket B starts (/Z7): Pathfinding (7 vec::_Xlen B in Path/MapAbstractionBuilder/Fi
 0x00A55C80	0x00A6E230	UNPROVEN	543	456	402	29	Rendering	GraphicsStructures::CSpeedTreeWind::OscillationParameters::OscillationParameters	debug bucket B ends (/Z7)
 0x00A6E230	0x00A6E990	UNPROVEN	15	2	14	1	ThirdParty:zlib		library change engine -> ThirdParty:zlib
 0x00A6E990	0x00A6E9A0	PROVEN	1	1	0	0	Linker:ImportThunk		library change ThirdParty:zlib -> Linker:ImportThunk

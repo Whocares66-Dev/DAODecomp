@@ -596,6 +596,242 @@ def build(args):
                 out.append(o)
         objs = out
 
+    # 4b. Hard binary constraints from tools/tu_bounds.py (conventions.json, __FILE__, .data/.bss/.text$x
+    # crossing proofs, /Z7 debug buckets, library changes, _bad_alloc_Message windows, duplicate static copies,
+    # and scrambled .data/.bss/.CRT$XCU separation). Ensures 0 impossible cuts, 0 missing forced cuts, and 0
+    # missing proven open windows in build/tu/map.json.
+    bounds_stats = {}
+    try:
+        import tu_bounds
+
+        # Helper to rebuild objs list from a sorted list of cut indices in `addrs`
+        def rebuild_objs_from_cuts(cut_indices, orig_objs, extra_why):
+            n_addrs = len(addrs)
+            cut_indices = sorted({i for i in cut_indices if 0 <= i < n_addrs} | {0})
+            # Map each original hard span so hard/middleware ranges keep their hard label
+            hard_at = {}
+            for o in orig_objs:
+                if o["hard"]:
+                    for idx in range(o["lo"], o["hi"] + 1):
+                        hard_at[idx] = o["hard"]
+            new_objs = []
+            for k_idx, lo in enumerate(cut_indices):
+                hi = (cut_indices[k_idx + 1] - 1) if k_idx + 1 < len(cut_indices) else (n_addrs - 1)
+                if hi < lo:
+                    continue
+                hard_lbl = hard_at.get(lo)
+                if hard_lbl and all(hard_at.get(x) == hard_lbl for x in range(lo, hi + 1)):
+                    new_objs.append(dict(lo=lo, hi=hi, keys=[], hard=hard_lbl, why=set(extra_why.get(lo, ())), kc=collections.Counter()))
+                else:
+                    kc = keycount(lo, hi)
+                    ks = []
+                    for f in info[lo : hi + 1]:
+                        if f["kind"] == "key" and f["key"] not in ks:
+                            ks.append(f["key"])
+                    new_objs.append(dict(lo=lo, hi=hi, keys=ks, hard=None, why=set(extra_why.get(lo, ())), kc=kc))
+            return new_objs
+
+        # Build Solve model directly (without needing an existing map.json)
+        m_b = tu_bounds.build_model()
+        own_b, _users_b, fwd_b = tu_bounds.owners(m_b)
+        nf_b = bisect.bisect_left(m_b.fstarts, tu_bounds.MAIN_END)
+        addrs_b = m_b.fstarts[:nf_b]
+        fams_b, direct_b = tu_bounds.reliable(m_b, own_b, fwd_b)
+        calls_b = tu_bounds.call_graph(m_b)
+
+        # Build a lightweight Solve instance without reading stale map.json
+        S = object.__new__(tu_bounds.Solve)
+        S.m = m_b
+        S.own = own_b
+        S.fwd = fwd_b
+        S.nf = nf_b
+        S.addrs = addrs_b
+        S.fams = fams_b
+        S.direct = direct_b
+        S.calls = calls_b
+        S.tm = {"objects": []}
+        S.tm_cuts = [addrs[o["lo"]] for o in objs if addrs[o["lo"]] < tu_bounds.MAIN_END]
+        S.data_owners = sorted({o_v for f_k in tu_bounds.FAMILIES for o_v in fams_b[f_k][0]})
+        S.run()
+
+        addr_to_idx = {a: i for i, a in enumerate(addrs)}
+        extra_why = collections.defaultdict(set)
+        for o in objs:
+            extra_why[o["lo"]] |= set(o["why"])
+
+        # Current cuts (as VA) in main .text vs tail (>= MAIN_END)
+        tail_cuts = {o["lo"] for o in objs if addrs[o["lo"]] >= tu_bounds.MAIN_END}
+        main_cuts = {addrs[o["lo"]] for o in objs if addrs[o["lo"]] < tu_bounds.MAIN_END}
+        forced_set = set(S.forced)
+        merged_set = set(S.merged)
+
+        # 4b.1 Remove ALL impossible cuts (conventions, __FILE__, .data/.bss/.text$x inversions)
+        removed_impossible = 0
+        for c in sorted(list(main_cuts)):
+            if c in merged_set and c not in forced_set:
+                main_cuts.discard(c)
+                removed_impossible += 1
+
+        # 4b.2 Add ALL forced cuts (/Z7 debug buckets, library changes, pinned windows)
+        added_forced = 0
+        for c in sorted(forced_set):
+            if c not in main_cuts and c in addr_to_idx:
+                main_cuts.add(c)
+                extra_why[addr_to_idx[c]].add("bounds_forced_cut")
+                added_forced += 1
+
+        # 4b.3 Remove cuts refuted by .bss / .CRT$XCU / .data / .text$x interleaving
+        removed_interleaved = 0
+        changed_b = True
+        while changed_b:
+            changed_b = False
+            cl = sorted(main_cuts) + [tu_bounds.MAIN_END]
+            skip_next = False
+            for idx_c in range(1, len(cl) - 1):
+                if skip_next:
+                    skip_next = False
+                    continue
+                x = cl[idx_c]
+                if x in forced_set:
+                    continue
+                j = tu_bounds.judge(S.fams, cl[idx_c - 1], x, cl[idx_c + 1])
+                if j["refuted"]:
+                    main_cuts.discard(x)
+                    removed_interleaved += 1
+                    changed_b = True
+                    skip_next = True
+
+        # 4b.4 Ensure every proven open_window (_bad_alloc_Message, __FILE__, duplicate copies) has >= 1 cut
+        added_window = 0
+        for w in S.open_windows:
+            wa, wb = int(w["window"][0], 16), int(w["window"][1], 16)
+            if any(wa < c <= wb for c in main_cuts):
+                continue
+            fr = [p for p in S.free(wa, wb) if p in addr_to_idx]
+            if not fr:
+                continue
+            cl = sorted(main_cuts) + [tu_bounds.MAIN_END]
+            k_pos = bisect.bisect_right(cl, wa)
+            lo_s, hi_s = cl[max(0, k_pos - 1)], cl[min(len(cl) - 1, k_pos)]
+            if len(fr) <= 400:
+                cr = S.crossing(lo_s, fr, hi_s)
+                # Prefer highest forward-call crossing score, breaking ties by key transition then lowest VA
+                def win_key(pair):
+                    sc, p = pair
+                    ix = addr_to_idx[p]
+                    key_chg = 1 if (ix > 0 and info[ix]["kind"] == "key" and info[ix]["key"] != info[ix - 1]["key"]) else 0
+                    return (sc, key_chg, -p)
+                best_p = max(zip(cr, fr), key=win_key)[1]
+            else:
+                best_p = fr[0]
+            main_cuts.add(best_p)
+            extra_why[addr_to_idx[best_p]].add("bounds_window_cut")
+            added_window += 1
+
+        # 4b.5 Split over-merged objects where scrambled families (.data/.bss/.CRT$XCU) prove a clean separation
+        added_scrambled = 0
+        cl_init = sorted(main_cuts) + [tu_bounds.MAIN_END]
+        segs_b = list(zip(cl_init, cl_init[1:]))
+        while segs_b:
+            lo_s, hi_s = segs_b.pop()
+            best = None
+            for x, sc in S.scan(lo_s, hi_s):
+                if best is not None and sc <= best[1]["score"]:
+                    continue
+                j = tu_bounds.judge(S.fams, lo_s, x, hi_s)
+                if S.proven_split(j) and (best is None or j["score"] > best[1]["score"]):
+                    best = (x, j)
+            if best is None:
+                continue
+            x, _j = best
+            a_w, b_w = S.sep_window(lo_s, x, hi_s)
+            fr = [p for p in S.free(a_w, b_w) if lo_s < p < hi_s and p in addr_to_idx]
+            if not fr:
+                continue
+            if len(fr) <= 400:
+                cr = S.crossing(lo_s, fr, hi_s)
+                best_p = max(zip(cr, fr), key=lambda pr: (pr[0], 1 if (addr_to_idx[pr[1]] > 0 and info[addr_to_idx[pr[1]]]["kind"] == "key" and info[addr_to_idx[pr[1]]]["key"] != info[addr_to_idx[pr[1]] - 1]["key"]) else 0, -pr[1]))[1]
+            else:
+                best_p = x if x in addr_to_idx else fr[0]
+            if lo_s < best_p < hi_s and best_p not in main_cuts:
+                main_cuts.add(best_p)
+                extra_why[addr_to_idx[best_p]].add("bounds_scrambled_split")
+                added_scrambled += 1
+                segs_b.extend([(lo_s, best_p), (best_p, hi_s)])
+
+        # 4b.6 Multi-class wave-interleave merge: when >= 3 distinct non-neutral, non-scattered classes EACH
+        # appear both before and after a non-forced, non-window, non-separated cut x within 0x20000 bytes,
+        # AND both sides of x actually belong to that straddling wave set (preventing unrelated intervening
+        # objects like CCTrigger from being swallowed by distant bracketing classes).
+        win_bounds = [(int(w["window"][0], 16), int(w["window"][1], 16)) for w in S.open_windows]
+        cls_positions = collections.defaultdict(list)
+        for idx_f, f in enumerate(info):
+            if f["kind"] == "key" and not f["hard"] and f["key"] and addrs[idx_f] < tu_bounds.MAIN_END:
+                cls_positions[f["key"]].append(addrs[idx_f])
+        wave_spans = []
+        for k_cls, vas in cls_positions.items():
+            if len(vas) >= 2 and vas[-1] - vas[0] <= 0x20000:
+                wave_spans.append((vas[0], vas[-1], k_cls))
+        removed_wave = 0
+        cl_w = sorted(main_cuts) + [tu_bounds.MAIN_END]
+        for idx_c in range(1, len(cl_w) - 1):
+            x = cl_w[idx_c]
+            if x in forced_set:
+                continue
+            sole_in_win = False
+            for wa, wb in win_bounds:
+                if wa < x <= wb:
+                    if sum(1 for c in main_cuts if wa < c <= wb) <= 1:
+                        sole_in_win = True
+                        break
+            if sole_in_win:
+                continue
+            lo_v_seg, hi_v_seg = cl_w[idx_c - 1], cl_w[idx_c + 1]
+            j_w = tu_bounds.judge(S.fams, lo_v_seg, x, hi_v_seg)
+            if j_w["separated"]:
+                continue
+            straddling_keys = {k_cls for lo_v, hi_v, k_cls in wave_spans if lo_v < x <= hi_v}
+            if len(straddling_keys) < 3:
+                continue
+            # Require BOTH adjacent objects to either participate in the straddling multi-class wave, or be
+            # tiny (<= 6 keyed fns) micro-classes sandwiched inside a >= 5-class wave (e.g. single-method
+            # *Message classes inside MessageFactories / DragonAgeGUISystem), never swallowing real TUs
+            # like CCTrigger/Equipment.
+            l_lo, l_hi = addr_to_idx[lo_v_seg], addr_to_idx[x]
+            r_hi = addr_to_idx[hi_v_seg] if hi_v_seg in addr_to_idx else len(addrs)
+            l_kfns = [f["key"] for f in info[l_lo:l_hi] if f["kind"] == "key" and f["key"]]
+            r_kfns = [f["key"] for f in info[l_hi:r_hi] if f["kind"] == "key" and f["key"]]
+            l_ok = bool(set(l_kfns) & straddling_keys) or (len(straddling_keys) >= 5 and len(l_kfns) <= 6)
+            r_ok = bool(set(r_kfns) & straddling_keys) or (len(straddling_keys) >= 5 and len(r_kfns) <= 6)
+            if l_ok and r_ok:
+                main_cuts.discard(x)
+                removed_wave += 1
+
+        all_cut_indices = sorted({addr_to_idx[c] for c in main_cuts if c in addr_to_idx} | tail_cuts)
+        objs = rebuild_objs_from_cuts(all_cut_indices, objs, extra_why)
+        # Recompute private .data refs on updated objs so confidence/init_check stay exact
+        users = collections.Counter()
+        for o in objs:
+            o["refs"] = refs(o) if not o["hard"] else set()
+            for d in o["refs"]:
+                users[d] += 1
+        for o in objs:
+            o["data"] = {d for d in o["refs"] if users[d] == 1}
+        bounds_stats = dict(
+            removed_impossible=removed_impossible,
+            removed_interleaved=removed_interleaved,
+            removed_wave=removed_wave,
+            added_forced=added_forced,
+            added_window=added_window,
+            added_scrambled=added_scrambled,
+        )
+        # Keep the solved binary constraints so main() writes bounds.json/map_proven.json/dev/tu-bounds.tsv
+        # in one unified pass (no need to run tu_bounds.py separately).
+        S._updated_main_cuts = sorted(main_cuts)
+        bounds_stats["_solve"] = S
+    except Exception as exc:
+        print("note: tu_bounds integration skipped (%s)" % exc, file=sys.stderr)
+
     # boundaries and confidence
     def top(k):
         return (k or "").split("::")[0]
@@ -666,7 +902,7 @@ def build(args):
         info,
         objs,
         addrs,
-        dict(inline_comdats=inline, scattered=scattered, init_check=init_check),
+        dict(inline_comdats=inline, scattered=scattered, init_check=init_check, bounds=bounds_stats),
     )
 
 
@@ -883,12 +1119,33 @@ def main():
             else len(info[o["lo"] : o["hi"] + 1]),
         )
         out.append(d)
+    solve_obj = None
+    if isinstance(stats.get("bounds"), dict):
+        solve_obj = stats["bounds"].pop("_solve", None)
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     Path(a.out).write_text(
         json.dumps(dict(stats=stats, summary=text, objects=out), indent=1),
         encoding="utf-8",
     )
     print("written", a.out)
+    if solve_obj is not None:
+        import tu_bounds
+
+        solve_obj.tm = dict(objects=out)
+        solve_obj.tm_cuts = sorted({int(o["start"], 16) for o in out if int(o["start"], 16) < tu_bounds.MAIN_END})
+        solve_obj.tm_set = set(solve_obj.tm_cuts)
+        validation = solve_obj.validate()
+        contradicted, lacking = solve_obj.compare()
+        summary = tu_bounds.write_solve(solve_obj, validation, contradicted, lacking)
+        print(
+            "bounds: impossible=%d, forced=%d, tu_map_impossible=%d, forced_lacking=%d | written bounds.json, map_proven.json, dev/tu-bounds.tsv"
+            % (
+                summary["impossible_positions"],
+                summary["forced_cuts"],
+                summary["tu_map_cuts_impossible"],
+                summary["forced_cuts_tu_map_lacks"],
+            )
+        )
 
 
 if __name__ == "__main__":
