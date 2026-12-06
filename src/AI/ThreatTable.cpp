@@ -2,13 +2,9 @@
 #include "ThreatTable.h"
 #include "CCCreature.h"
 #include "CClientExoApp.h"
-#include "Math/Vector4f.h"
 #include "ThreatEntry.h"
-#include <math.h>
 
 extern const double DAT_00ADE210;
-
-template __declspec(noinline) void std::vector<ThreatEntry>::resize(size_type, ThreatEntry);
 
 ThreatEntry ThreatTable::s_outOfRangeEntry = {-1, 0.0f, 0.0f};
 
@@ -51,7 +47,7 @@ unsigned int ThreatTable::ForScript_GetThreatEnemy(unsigned int index)
     if (index < entries.size())
     {
         // volatile prevents VC8 from folding the entry load into a different register order
-        const volatile ThreatEntry *entry = &entries[index];
+        const volatile ThreatEntry *entry = GetThreatEntryInline(entries, index);
         result = entry->id;
     }
     return result;
@@ -63,7 +59,7 @@ float ThreatTable::ForScript_GetThreatValueByIndex(unsigned int index)
     float result = 0.0f;
     if (index < entries.size())
     {
-        ThreatEntry *entry = &entries[index];
+        ThreatEntry *entry = GetThreatEntryInline(entries, index);
         result = entry->proximity + entry->threat;
     }
     return result;

@@ -8,11 +8,7 @@
 #include "Pathfinding/SearchEnvironment.h"
 #include "Pathfinding/Grid.h"
 #include "EC/ITimer.h"
-#include <vector>
-#include <memory>
-#include <string.h>
 #include <stddef.h>
-#include <xmmintrin.h>
 
 namespace
 {
@@ -65,27 +61,6 @@ __forceinline void appendPath(std::vector<unsigned> *path, unsigned &node)
     }
     else
         path->insert(path->end(), node);
-}
-
-__forceinline void tracePath(FineSearch *self, unsigned &endNode, std::vector<unsigned> *outPath)
-{
-    unsigned node = endNode;
-    unsigned *w = &self->NodeWordRef(node);
-    unsigned dc = (*w >> 26) & 15;
-    unsigned q = dc / 3;
-    endNode = (((q * 3 - dc) + 1 + node) & 0xffff) + (1 - q) * 0x10000 + (node & 0xffff0000);
-    for (;;)
-    {
-        if (endNode == outPath->back())
-            break;
-        outPath->push_back(endNode);
-        if (self->NodeState(endNode) != 1)
-            break;
-        w = &self->NodeWordRef(endNode);
-        dc = (*w >> 26) & 15;
-        q = dc / 3;
-        endNode = (endNode & 0xffff0000) + ((((q * 3 - dc) + 1 + endNode) & 0xffff) + (1 - q) * 0x10000);
-    }
 }
 
 struct NodeRef
@@ -268,7 +243,7 @@ Pathfinding::NodeWordTable::~NodeWordTable()
 void Pathfinding::NodeWordTable::Clear()
 {
     words.clear();
-    blocks.resize(blocks.size() < 10 ? blocks.size() : 10, std::vector<NodeWord>());
+    blocks.resize(blocks.size() < 10 ? blocks.size() : 10);
     unsigned int n = blocks.size();
     while (n > 0)
     {
@@ -476,7 +451,25 @@ Pathfinding::FineSearch::FineSearch() : Pathfinding::FineSearchBase()
 void FineSearch::BuildPath(SearchEnvironment *environment, unsigned endNode, std::vector<unsigned> *outPath)
 {
     outPath->push_back(endNode);
-    tracePath(this, endNode, outPath);
+    {
+        unsigned node = endNode;
+        unsigned *w = &NodeWordRef(node);
+        unsigned dc = (*w >> 26) & 15;
+        unsigned q = dc / 3;
+        endNode = (((q * 3 - dc) + 1 + node) & 0xffff) + (1 - q) * 0x10000 + (node & 0xffff0000);
+        for (;;)
+        {
+            if (endNode == outPath->back())
+                break;
+            outPath->push_back(endNode);
+            if (NodeState(endNode) != 1)
+                break;
+            w = &NodeWordRef(endNode);
+            dc = (*w >> 26) & 15;
+            q = dc / 3;
+            endNode = (endNode & 0xffff0000) + ((((q * 3 - dc) + 1 + endNode) & 0xffff) + (1 - q) * 0x10000);
+        }
+    }
     unsigned idx = 0;
     for (; idx < outPath->size(); ++idx)
     {

@@ -13,34 +13,23 @@ template <> inline ECBase::ECDynArray<int>::~ECDynArray()
 class CCItem;
 
 #include "PartyTactics.h"
+#include "PartyTacticEntry.h"
 #include "CCParty.h"
 #include "CCItem.h"
 #include "ItemTemplate.h"
-#include "PartyTacticEntry.h"
 #include "AIMaster.h"
 #include "CClientExoApp.h"
 #include "CScriptEvent.h"
-#include "SmartData/Attribute.h"
-#include "SmartData/IAttribute.h"
-#include <vector>
 #include "SavePresetMessage.h"
 #include "MessageRegistry.h"
-#include "Messages/Private/MessageHandler.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#include "CCCreatureStats.h"
-#include "CCCreature.h"
 #include "CRules.h"
-#include "C2DASource.h"
 #include "SaveEntry.h"
 #include "Gff4/BlockRef.h"
-#include <string.h>
 #include "Gff4/RootedFile.h"
-#include "Gff4/Template.h"
-#include "SmartData/SmartObject.h"
 
 Messages::ClassInfo PartyTactics::s_classInfo = {-1, 0};
 
-#include "Messages/Observer.h"
 #include "DirtyPresetMessage.h"
 #include "RefreshTacticsDataMessage.h"
 #include "ValidateActionMessage.h"
@@ -116,6 +105,36 @@ template <> inline __declspec(noinline) ECBase::ECDynArray<TacticArray>::ECDynAr
         ECDynArrayResizeDefault(*this, count);
     }
 }
+
+// FUNCTION: 0x005DD830 ECBase::ECDynArray<Attribute<int> >::GetAt
+
+// FUNCTION: 0x0062F680 ECBase::ECDynArray<CCItem *>::At
+
+extern template ECBase::ECString *SmartData::Attribute<ECBase::ECString>::GetValueAddress();
+extern template SmartData::Attribute<ECBase::ECString>::Attribute(const ECBase::ECString &);
+extern template SmartData::Attribute<bool>::Attribute(const bool &);
+extern template SmartData::Attribute<unsigned int>::Attribute(const unsigned int &);
+extern template SmartData::Attribute<int>::Attribute(const int &);
+extern template SmartData::Attribute<ECBase::ECString>::~Attribute();
+extern template SmartData::Attribute<bool>::~Attribute();
+extern template SmartData::Attribute<unsigned int>::~Attribute();
+extern template SmartData::Attribute<int>::~Attribute();
+typedef std::list<std::pair<const unsigned int, Messages::MessageFactoryEntry> > FactoryHashList;
+extern template void FactoryHashList::_Insert(FactoryHashList::iterator, const FactoryHashList::value_type &);
+extern template void std::vector<unsigned int>::_Insert_n(std::vector<unsigned int>::iterator,
+                                                          std::vector<unsigned int>::size_type, const unsigned int &);
+extern template void std::vector<int>::_Insert_n(std::vector<int>::iterator, std::vector<int>::size_type, const int &);
+typedef stdext::hash_map<unsigned int, Messages::MessageFactoryEntry>::_Mybase FactoryHashBase;
+extern template FactoryHashBase::iterator FactoryHashBase::lower_bound(const unsigned int &);
+typedef std::vector<SmartData::Attribute<int> > IntAttrVec;
+extern template void IntAttrVec::_Insert_n(IntAttrVec::iterator, IntAttrVec::size_type,
+                                           const SmartData::Attribute<int> &);
+extern template void std::vector<Gff4::Field>::_Insert_n(std::vector<Gff4::Field>::iterator,
+                                                         std::vector<Gff4::Field>::size_type, const Gff4::Field &);
+extern template FactoryHashList::iterator FactoryHashList::erase(FactoryHashList::iterator, FactoryHashList::iterator);
+typedef stdext::hash_map<unsigned int, Messages::MessageFactoryEntry>::_Mybase::_Myvec FactoryHashVec;
+extern template void FactoryHashVec::_Insert_n(FactoryHashVec::iterator, FactoryHashVec::size_type,
+                                               const FactoryHashVec::value_type &);
 
 typedef Messages::Private::MemberFunctionMessageHandler<PartyTactics, DirtyPresetMessage, &PartyTactics::HandleMessage>
     DirtyPresetMessageHandler;
@@ -199,6 +218,12 @@ __forceinline void AddSaveField(Gff4::Template &local, unsigned int id, unsigned
     local.AddField(id, Gff4::FieldType(value));
 }
 
+// FUNCTION: 0x007AC3E0
+inline Messages::ClassInfo *PartyTactics::StaticClassInfo(){
+    DAO_CLASS_INFO_BODY(SmartData::SmartObject::StaticClassInfo())}
+
+// FUNCTION: 0x007AC440 ECBase::ECDynArray<ECBase::ECDynArray<PartyTacticEntry *> >::At
+
 // From src/AI/0x007ACCA0_PartyTacticEntry_PartyTacticEntry.cpp
 // FUNCTION: 0x007ACCA0
 PartyTacticEntry::~PartyTacticEntry()
@@ -252,7 +277,9 @@ void PartyTactics::RefreshAllItems(bool flag)
     ECBase::ECDynArray<PartyTacticEntry *> *list = tacticsList.GetValueAddress();
     for (unsigned int i = 0; i < list->size(); ++i)
     {
-        (*list)[i]->RefreshItem(flag);
+        PartyTacticEntry *&entry =
+            (i < list->InlineSize()) ? list->CheckedAt(i) : ECBase::ECDynArray<PartyTacticEntry *>::s_default;
+        entry->RefreshItem(flag);
     }
 }
 
@@ -1586,15 +1613,3 @@ PartyTactics::PartyTactics(unsigned int ownerId)
     customPresets.resize(numCustomSlots.Get());
     SetNumTactics(4);
 }
-
-// FUNCTION: 0x007AC3E0
-inline Messages::ClassInfo *PartyTactics::StaticClassInfo()
-{
-    DAO_CLASS_INFO_BODY(SmartData::SmartObject::StaticClassInfo())
-}
-
-// FUNCTION: 0x005DD830 ECBase::ECDynArray<Attribute<int> >::GetAt
-
-// FUNCTION: 0x0062F680 ECBase::ECDynArray<CCItem *>::At
-
-// FUNCTION: 0x007AC440 ECBase::ECDynArray<ECBase::ECDynArray<PartyTacticEntry *> >::At

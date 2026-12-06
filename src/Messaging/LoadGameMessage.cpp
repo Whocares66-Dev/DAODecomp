@@ -1,265 +1,30 @@
 // The original translation unit of the object 0x006169F0..0x00616F50 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
-#include "PCH/GamePCH.h"
-#define FADE_MAX(x) ((x) > 0.0f ? (x) : 0.0f)
-#define FADE_MIN(x) ((x) < 1.0f ? (x) : 1.0f)
 #include "LoadGameMessage.h"
 #include "ECBase/ECString.h"
-#include "Messages/DataStream.h"
-#include "Console/Console.h"
-#include "CVirtualMachine.h"
-#include "CCPlayer.h"
-#include "CCModule.h"
-#include "ECResMan/ResMan.h"
-#include "Inventory.h"
-#include "CCParty.h"
-#include "CClientExoApp.h"
-#include "GraphicsStructures/Font.h"
-#include "Multithreading/ScopedLock.h"
-#include "WideStringStream.h"
-#include "Resources.h"
-#include "Console/TemplateConsoleFunc.h"
-#include <vector>
-#include <string>
-#include "ECBase/ECDynArrayOps.h"
-#include "CCObject.h"
-#include "CResGFF.h"
-#include "CResRef.h"
-#include "ECResMan/NameList.h"
-#include "CCCreature.h"
-#include "CCCombatData.h"
-#include "AnimationEvent.h"
-#include "CCPlaceable.h"
-#include "ItemMove.h"
-#include "CCAreaOfEffectObject.h"
-#include "SmartData/Attribute.h"
-#include "Gff4/BlockRef.h"
-#include <xmmintrin.h>
-#include "CGameObject.h"
-#include "AnimBase.h"
-#include "EffectsHolder.h"
-#include "Math/Vector3.h"
-#include "AnimModelLods.h"
-#include "Graphics/IBaseObject.h"
-#include "CRoom.h"
-#include "CGameEffect.h"
-#include "AIMaster.h"
-#include "EffectList.h"
-#include "Gff4/StructReader.h"
-#include "Quaternion.h"
 #include "ECBase/ECDynArray.h"
-#include "CScriptEvent.h"
-#include "CRules.h"
-#include <dao_x87.h>
-#include "Math/Vector4f.h"
-#include "Gff4/TypeWord.h"
-#include "Gff4/Template.h"
-#include "EffectMatcherVector.h"
-#include "CurrentActionQueue.h"
-#include "CSCommandHandler.h"
-#include "CDataArrays.h"
-#include "CSSubActionHandler.h"
-#include "SubAction.h"
-#include "EclipseGame.h"
-#include "ClientAIMaster.h"
-#include "VisualEffectParams.h"
-#include "SEffectsHolder.h"
-#include "ResRef.h"
-#include "GameModeDialogData.h"
-#include "CutscenePlayer.h"
-#include "ObjectTimer.h"
-#include "LodManager.h"
-#include "AnimationRequest.h"
-#include "Command.h"
-#include "LocString.h"
-#include "Animation/AnimationManager.h"
-#include "Math/Matrix4x4fArray.h"
-#include "VfxManager.h"
-#include "GraphicsStructures/Object.h"
-#include "GdaTables.h"
-#include "CAmbientDialogManager.h"
-#include "FloatyLayer.h"
-#include "ObjectMap.h"
-#include "CGameObjectArray.h"
-#include "EventListener.h"
-#include "CCCreatureStats.h"
-#include "SubActionPool.h"
-#include "CClientOptions.h"
-#include "AnimationPlacement.h"
-#include "GameModeController.h"
-#include "CCArea.h"
-#include "CProjectile.h"
-#include "ItemRepository.h"
-#include "Journal.h"
-#include "SpellRimSlots.h"
-#include "Input.h"
-#include "LookAt.h"
-#include "Graphics/IAnimatable.h"
-#include <math.h>
-#include <stdlib.h>
-#include "CameraControllerExplore.h"
-#include "Eclipse/IGraphicsInternal.h"
-#include "Graphics/ISceneInstance.h"
-#include "Graphics/ICamera.h"
-#include "Math/Plane.h"
-#include "Math/Vector3f.h"
-#include <float.h>
-#include "World.h"
-#include "GameModeLoadingState.h"
-#include "Gff4/Field.h"
-#include "Game/ScriptConstants.h"
-#include "Gff4/FieldIds.h"
-#include "AnimEvent.h"
-#include "CommandParameterBlock.h"
-#include "WeaponSetRecord.h"
-#include "CombatTreeSetRecord.h"
-#include "CCItem.h"
-#include "Equipment.h"
-#include "StringPairEntry.h"
-#include "ThreatEntry.h"
-#include "GUI/GUIPaperdoll.h"
+#include "Messages/DataStream.h"
+#include "Console/TemplateConsoleFunc.h"
+#include "CClientExoApp.h"
+#include "CCParty.h"
+#include "Inventory.h"
+#include "CCObject.h"
+#include "CCCombatData.h"
+#include "ECResMan/NameList.h"
 
 Messages::ClassInfo LoadGameMessage::s_classInfo = {-1, 0};
-
-// The console name map erases its tree nodes out of line.
-typedef WStringMap<Console::ConsoleFunc *>::Map ConsoleNameMap;
-
-typedef ConsoleNameMap::_Mybase ConsoleNameTree;
-
-extern "C" void _ReadWriteBarrier();
-
-#pragma intrinsic(_ReadWriteBarrier)
-
-static __forceinline wchar_t ConsoleCharAt(const ECBase::ECString &text, unsigned int i)
-{
-    unsigned int n = text.size();
-    _ReadWriteBarrier();
-    if (i > n)
-        return 0;
-    return text.c_str()[i];
-}
-
-static __forceinline const wchar_t *ConsoleText(const ECBase::ECString &text)
-{
-    const wchar_t *value = text.c_str();
-    _ReadWriteBarrier();
-    return value;
-}
-
-static __forceinline const wchar_t &CharAtSafe(const ECBase::ECString &s, unsigned int pos)
-{
-    if (pos <= s.length())
-        return s[pos];
-    return s[s.length()];
-}
-
-extern const int DAT_00B190A4;
-
-extern const wchar_t g_consoleLineBreak[]; // "["
-
-extern const wchar_t g_consolePromptDelim[]; // "]"
-
-extern CVirtualMachine *g_pVirtualMachine;
-
-static __forceinline void CallPrintAt(Console::Console *self, const ECBase::ECString &text, int row, int fromBottom,
-                                      float seconds)
-{
-    self->PrintAt(const_cast<ECBase::ECString *>(&text), row, fromBottom, seconds);
-}
 
 namespace ECResMan
 {
 void __cdecl ReloadChangedResources(bool flag);
-
 }
 
-extern Eclipse::IGraphicsInternal *g_graphics;
-
-extern CClientOptions *g_ClientOptions;
-
-extern const unsigned char DAT_00B59407;
-
-extern unsigned char g_objectGlowEnabled;
-
-extern CRules *g_rules;
-
-template __declspec(noinline)
-WideStringStream &WideStringStream::operator<< <unsigned long>(unsigned long); // 0x00705A30
-
-namespace
-{
-class ScopedVisualEffectParams : public VisualEffectParams
-{
-  public:
-    ScopedVisualEffectParams()
-    {
-        f0 = 0;
-        owner = -1;
-        scale = 1.0f;
-        tint = 0;
-    }
-    ~ScopedVisualEffectParams()
-    {
-        ReleaseTint();
-    }
-};
-
-} // namespace
-
-extern "C" void __cdecl _invalid_parameter_noinfo();
-
-namespace Lod
-{
-unsigned char __cdecl IsModelLevelAtMost2(void *object);
-
-}
-
-extern LodManager g_lodManager;
-
-typedef ECBase::ECList<Command *>::Cursor CommandCursor;
-
-namespace std
-{
-template __declspec(noinline) void list<unsigned int>::pop_front();
-
-} // namespace std
-
-bool IsLogSuppressed();
-
-namespace std
-{
-template __declspec(noinline) void list<SubAction *>::push_front(SubAction *const &);
-
-template __declspec(noinline) void list<SubAction *>::push_back(SubAction *const &);
-
-} // namespace std
-
-void *operator new(unsigned int size);
-
-void operator delete(void *p);
-
+extern template ECBase::ECDynArray<void *>::ECDynArray(unsigned int);
+extern template ECBase::ECDynArray<ECBase::ECString>::ECDynArray(unsigned int);
+extern template __declspec(nothrow) ECBase::ECDynArray<void *>::~ECDynArray();
+extern template __declspec(nothrow) ECBase::ECDynArray<ECBase::ECString>::~ECDynArray();
 extern CClientExoApp *g_clientExoApp;
-
-extern "C" __declspec(noalias) void __cdecl _invalid_parameter_noinfo();
-
-extern ECBase::ECString g_emptyString;
-
-template __declspec(noinline) __declspec(noalias) std::pair<std::list<Command *>::iterator, bool>::pair();
-
-template <> __declspec(noalias) Command **ECBase::ECList<Command *>::GetFirst(Cursor *cursor);
-
-template <> __declspec(noalias) Command **ECBase::ECList<Command *>::GetNext_0xC(Cursor *cursor);
-
-static __forceinline Command *&ReadCurrentCommand(Core::ListQueue<Command *> &queue,
-                                                  const ECBase::ECList<Command *>::Cursor *__restrict position)
-{
-    if (position->second)
-    {
-        return *position->first;
-    }
-    return queue.defaultValue;
-}
 
 // From src/Messaging/0x006169F0_LoadGameMessage_GetType.cpp
 // FUNCTION: 0x006169F0
