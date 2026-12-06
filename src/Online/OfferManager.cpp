@@ -3,22 +3,19 @@
 
 #include "PCH/OnlinePCH.h"
 #include <limits>
+#include <sstream>
+#include "SmartData/AttributeFormatters.h"
 #include "Offer.h"
-#include "ATL/CW2AEX.h"
-#include <string>
-#include "ECBase/ECString.h"
 #include <windows.h>
-#include <stdio.h>
-#include <time.h>
 #include "AddInItem.h"
 #include <tinyxml.h>
 #include "AddInItemPriorityLess.h"
 #include "DateTimeLocalization.h"
 #include "EclipseGame.h"
 #include "CreatureAbilities.h"
+#include "CodexEntry.h"
+#include "CutscenePlayer.h"
 #include "OfferManager.h"
-#include "dao_vc8_intrin.h"
-#include <stddef.h>
 #pragma intrinsic(_ReadWriteBarrier)
 
 namespace Online
@@ -26,38 +23,6 @@ namespace Online
 void __cdecl ParseReleaseDate(ECBase::ECString &);
 
 }
-
-namespace
-{
-typedef AddInItem StdLayoutClass0;
-
-typedef char StdOffset0_w00[offsetof(StdLayoutClass0, w00) == 0x0 ? 1 : -1];
-
-typedef char StdOffset0_w1c[offsetof(StdLayoutClass0, w1c) == 0x1C ? 1 : -1];
-
-typedef char StdOffset0_w118[offsetof(StdLayoutClass0, w118) == 0x118 ? 1 : -1];
-
-typedef char StdOffset0_presentationFlags[offsetof(StdLayoutClass0, presentationFlags) == 0x134 ? 1 : -1];
-
-typedef char StdOffset0_value148[offsetof(StdLayoutClass0, value148) == 0x148 ? 1 : -1];
-
-typedef char StdOffset0_w14c[offsetof(StdLayoutClass0, w14c) == 0x14C ? 1 : -1];
-
-typedef char StdOffset0_itemFlags[offsetof(StdLayoutClass0, itemFlags) == 0x1A0 ? 1 : -1];
-
-typedef char StdOffset0_textureQuality[offsetof(StdLayoutClass0, textureQuality) == 0x1AC ? 1 : -1];
-
-typedef char StdOffset0_v1b0[offsetof(StdLayoutClass0, v1b0) == 0x1B0 ? 1 : -1];
-
-typedef char StdOffset0_v1c0[offsetof(StdLayoutClass0, v1c0) == 0x1C0 ? 1 : -1];
-
-typedef char StdSize0[sizeof(StdLayoutClass0) == 0x1D0 ? 1 : -1];
-
-typedef char StdSizePrereq[sizeof(PrereqItem) == 0x40 ? 1 : -1];
-
-typedef char StdSizePRC[sizeof(PRCItem) == 0x20 ? 1 : -1];
-
-} // namespace
 
 #include "IGUISystem.h"
 #include "CClientExoApp.h"
@@ -997,6 +962,26 @@ bool AddInItem::ParseOfferFields(void *element)
     return result;
 }
 
+namespace SmartData
+{
+template <class T> void __cdecl StringToValue(const ECBase::ECString &text, T *value)
+{
+    std::wstringstream stream;
+    text.WriteTo(stream);
+    stream >> *value;
+}
+
+template <class T> void ValueToString(T *value, ECBase::ECString *outString)
+{
+    std::wstringstream ss;
+    ss << *value;
+    outString->Assign(ss.str().c_str());
+}
+} // namespace SmartData
+
+// FUNCTION: 0x004A06C0 SmartData::StringToValue<short>
+// FUNCTION: 0x004A0770 SmartData::ValueToString<short>
+
 // FUNCTION: 0x004A1080
 bool AddInItem::ParseXml(TiXmlElement *element)
 {
@@ -1602,9 +1587,33 @@ void OfferManager::HandlePurchaseResponse(ECBase::ECString *response)
     }
 }
 
+// Declared in include/SmartData/Attribute.h (required out-of-line definition).
+template <> short SmartData::Attribute<short, SmartData::NoMemberLookup>::Get() const throw()
+{
+    return value;
+}
+
+// FUNCTION: 0x004A1CA0
+template <> inline ECBase::ECString SmartData::Attribute<AbilityInstance *, SmartData::PointerMemberLookup>::GetText()
+{
+    ECBase::ECString result;
+    IntegerToECString(reinterpret_cast<int>(Get()), &result);
+    return result;
+}
+
+// Folded with 0x004A1CA0 in DAOrigins.exe (125B); forward-declared in TokenManager.cpp.
+template <> ECBase::ECString SmartData::Attribute<SmartData::SmartObject *, SmartData::PointerMemberLookup>::GetText()
+{
+    ECBase::ECString result;
+    IntegerToECString(reinterpret_cast<int>(Get()), &result);
+    return result;
+}
+
 // FUNCTION: 0x004A1D20 SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetFromText
 
 // FUNCTION: 0x004A1D60 SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetTextInto
+
+// FUNCTION: 0x004A1D90 SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetText
 
 // FUNCTION: 0x004A1EB0
 void OfferManager::ProcessResponses(ECBase::ECDynArray<OnlineRec24> *r)

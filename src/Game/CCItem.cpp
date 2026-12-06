@@ -1460,6 +1460,8 @@ void PropertyArrayReserve::ReserveIfLarger(unsigned int count)
     }
 }
 
+// FUNCTION: 0x00610060 ECBase::ECDynArray<unsigned int>::Resize
+
 // FUNCTION: 0x00756540
 void CCItem::SetMaterialType(int type)
 {

@@ -1,7 +1,36 @@
 // The original translation unit of the object 0x0069E480..0x006C21C0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
-#include "PCH/GamePCH.h"
+#include <new>
+#include <cstddef>
+#include <cstring>
+#include <algorithm>
+#include <functional>
+#include <utility>
+#include <string>
+#include <vector>
+#include <map>
+#include <list>
+#include <hash_map>
+#include "ECBase/ECString.h"
+#include "ECBase/ECDynArray.h"
+#include "ECBase/ECHashParams.h"
+#include "ECBase/ECHashMap.h"
+#include "Map.h"
+#include "Messages/ClassInfo.h"
+#include "Messages/IObservable.h"
+#include "Messages/Observable.h"
+#include "SmartData/IAttribute.h"
+#include "Gff4/Field.h"
+#include "Gff4/TypeWord.h"
+#include "Gff4/ImageView.h"
+#include "Gff4/StructReader.h"
+#include "Gff4/TemplateView.h"
+#include "CRules.h"
+#include "CCParty.h"
+#include "CreatureAbilities.h"
+#include "CodexEntry.h"
+#include "NoWinClassMacros.h"
 #define NOMINMAX
 #define FADE_MAX(x) ((x) > 0.0f ? (x) : 0.0f)
 #define FADE_MIN(x) ((x) < 1.0f ? (x) : 1.0f)
@@ -146,7 +175,6 @@
 #include "CameraControllerExplore.h"
 #include "Math/Plane.h"
 #include "World.h"
-#include "WideStringStream.h"
 #include "GameModeLoadingState.h"
 #include "RepairItemMessage.h"
 #include "AttachRuneToItemMessage.h"
@@ -185,13 +213,6 @@ typedef unsigned long DWORD;
 extern "C" unsigned long __stdcall GetTickCount();
 
 template __declspec(noinline) void std::vector<int>::push_back(const int &);
-
-// FUNCTION: 0x0062F5E0 SmartData::Attribute<CCCreature *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
-// FUNCTION: 0x006A4570 SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberCount
-// FUNCTION: 0x006A4590 SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetOwner
-// FUNCTION: 0x006A4680 SmartData::Attribute<Equipment *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberCount
-// FUNCTION: 0x006A4AE0 SmartData::Attribute<Equipment *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
-// FUNCTION: 0x006A4B90 SmartData::Attribute<Inventory *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
 
 // The exe's 0x00631890 (followerStates key test): `!empty() && find != end`.
 template <>
@@ -493,9 +514,6 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 extern const unsigned char DAT_00B59407;
 
 extern unsigned char g_objectGlowEnabled;
-
-template __declspec(noinline)
-WideStringStream &WideStringStream::operator<< <unsigned long>(unsigned long); // 0x00705A30
 
 namespace
 {
@@ -869,21 +887,6 @@ static __forceinline float CreatureProperties_GetCurrent(CreatureProperties *pro
     return 0.0f;
 }
 
-static __forceinline void PushCreatureAttribute(ECBase::ECDynArray<CCreatureAttribute *> *a, CCreatureAttribute *value)
-{
-    unsigned int n = a->InlineSize();
-    if (n < a->capacity())
-    {
-        CCreatureAttribute **p = a->RawLast();
-        *p = value;
-        a->RawLastRef() = p + 1;
-    }
-    else
-    {
-        a->insert(a->end(), value);
-    }
-}
-
 static __forceinline void InitMovementWorld(MovementController &mc, Pathfinding::World *world)
 {
     MovementPath *&current = mc.path;
@@ -942,6 +945,12 @@ void SwitchWeaponSetMessage::vf28(int)
 // From src/Game/0x0069F930_CCCreature_StaticClassInfo.cpp
 
 // FUNCTION: 0x0054B380 ECBase::ECDynArray<ECString>::FindOrAppend
+// FUNCTION: 0x0062F590 SmartData::Attribute<CCCreature *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+// FUNCTION: 0x0062F5C0 SmartData::Attribute<CCCreature *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::HasMember
+// FUNCTION: 0x0062F5E0 SmartData::Attribute<CCCreature *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
+// FUNCTION: 0x0062F740 SmartData::Attribute<CCCreature *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::FindMember
+// FUNCTION: 0x0062F760 SmartData::Attribute<CCCreature *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
+// FUNCTION: 0x0062F7C0 SmartData::Attribute<CCCreature *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::AddMember
 
 // FUNCTION: 0x0069E480
 void CCCreature::SetIsPlayerCharacter(unsigned char isPlayerCharacter)
@@ -1786,6 +1795,28 @@ StringHandlePair::StringHandlePair(const StringHandlePair &source) : text(source
 
 // Compiler-emitted COMDAT: the copy GOG keeps is this object's (its EH unwind code calls it).
 // FUNCTION: 0x0069FB10 std::vector<TintBlock,std::allocator<TintBlock> >::size
+
+// FUNCTION: 0x0069FB40 SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+
+#pragma inline_depth(0)
+// FUNCTION: 0x0069FC20
+template <>
+bool SmartData::operator==
+    <short, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>(
+        const SmartData::Attribute<short, SmartData::NoMemberLookup> &a,
+        const SmartData::Attribute<short, SmartData::NoMemberLookup> &b)
+{
+    return a.Get() == b.Get();
+}
+#pragma inline_depth()
+
+namespace SmartData
+{
+bool operator==(const Attribute<short, NoMemberLookup> &a, const Attribute<short, NoMemberLookup> &b)
+{
+    return a.value == b.value;
+}
+} // namespace SmartData
 
 // FUNCTION: 0x0069FC90 PartLookAtController::~PartLookAtController
 
@@ -3511,6 +3542,50 @@ __forceinline void *operator new(unsigned int, Math::Vector4f *p)
     return p;
 }
 
+namespace
+{
+struct ApplyRootMotionModel
+{
+    Quaternion rotation;
+    __declspec(align(16)) Math::Vector4f position;
+    __declspec(align(16)) Quaternion scratch;
+    ApplyRootMotionModel()
+    {
+    }
+    ~ApplyRootMotionModel()
+    {
+    }
+};
+
+struct ApplyRootMotionState
+{
+    Quaternion rotation;
+    volatile float absRate;
+    struct
+    {
+        float x, y, z, w;
+    } adjusted, source;
+    ApplyRootMotionState()
+    {
+    }
+    ~ApplyRootMotionState()
+    {
+    }
+};
+
+struct ApplyRootMotionGoal
+{
+    Math::Vector4f pos;
+    Quaternion rot;
+    ApplyRootMotionGoal()
+    {
+    }
+    ~ApplyRootMotionGoal()
+    {
+    }
+};
+} // namespace
+
 // FUNCTION: 0x006A3150
 void CCCreature::ApplyRootMotion(float dt)
 {
@@ -3519,12 +3594,7 @@ void CCCreature::ApplyRootMotion(float dt)
     {
         return;
     }
-    struct
-    {
-        Quaternion rotation;
-        __declspec(align(16)) Math::Vector4f position;
-        __declspec(align(16)) Quaternion scratch;
-    } model;
+    ApplyRootMotionModel model;
     Math::Vector4f &modelA = model.position;
     Quaternion &modelB = model.rotation;
     Quaternion &angles = model.scratch;
@@ -3533,15 +3603,7 @@ void CCCreature::ApplyRootMotion(float dt)
     mo = static_cast<Graphics::IBaseObject *>(CCObject::GetCurrentModel());
     new (&modelB) Quaternion(mo->GetOrientation());
     RootMotion *rm = &anim->rootMotion;
-    struct
-    {
-        Quaternion rotation;
-        volatile float absRate;
-        struct
-        {
-            float x, y, z, w;
-        } adjusted, source;
-    } motion;
+    ApplyRootMotionState motion;
     Math::Vector4f &rot = *(Math::Vector4f *)&motion.adjusted;
     rot.x = 0.0f;
     rot.y = 0.0f;
@@ -3593,11 +3655,7 @@ void CCCreature::ApplyRootMotion(float dt)
     {
         if (sa->IsRateNegative())
         {
-            struct
-            {
-                Math::Vector4f pos;
-                Quaternion rot;
-            } goal;
+            ApplyRootMotionGoal goal;
             Quaternion &goalRot = goal.rot;
             Math::Vector4f &goalPos = goal.pos;
             goalRot.x = 0.0f;
@@ -3765,6 +3823,17 @@ int CCCreature::IsImmortal()
     return 0;
 }
 
+namespace
+{
+struct DeathblowSyncVectors
+{
+    Math::Vector4f off, scaled;
+    DeathblowSyncVectors()
+    {
+    }
+};
+} // namespace
+
 // From src/Game/0x006A3780_CCCreature_FindDeathblowSyncPlacement.cpp
 // FUNCTION: 0x006A3780
 int CCCreature::FindDeathblowSyncPlacement(CCCreature *target)
@@ -3791,10 +3860,7 @@ int CCCreature::FindDeathblowSyncPlacement(CCCreature *target)
         if (!GdaTables::GetSyncPlacement(i + 0x75, state.row, &placement.pct, &placement.pct, &placement.angTgt,
                                          &placement.dist))
             return state.chosen;
-        struct
-        {
-            Math::Vector4f off, scaled;
-        } vectors;
+        DeathblowSyncVectors vectors;
         __declspec(align(16)) Vector3 rot;
         Quaternion q = Quaternion::FromYawPitchRoll(-placement.angTgt, 0.0f, 0.0f);
         Quaternion::RotateVector(&rot, &q, (Vector3 *)&target->orientation);
@@ -4265,6 +4331,43 @@ bool CCPlaceable::IsInventoryEmpty()
     return loc->ItemLocation::GetItemCount() == 0;
 }
 
+// FUNCTION: 0x006A4520 SmartData::Attribute<PortraitProperties *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+// FUNCTION: 0x006A4550 SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::HasMember
+// FUNCTION: 0x006A4570 SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberCount
+// FUNCTION: 0x006A4590 SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetOwner
+// FUNCTION: 0x006A45C0 SmartData::Attribute<CCCreatureStats *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+// FUNCTION: 0x006A45F0 SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetFromAttribute
+// FUNCTION: 0x006A4650 SmartData::Attribute<Equipment *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+// FUNCTION: 0x006A4680 SmartData::Attribute<Equipment *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberCount
+
+// FUNCTION: 0x006A46A0
+template <>
+void *SmartData::IndexedPointerMemberLookup<Equipment *>::GetMemberName(Equipment *array, unsigned int index)
+{
+    static ECBase::ECString s_name;
+    s_name.IntToWide(index);
+    return &s_name;
+}
+
+// FUNCTION: 0x006A4720 SmartData::Attribute<Inventory *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+
+// FUNCTION: 0x006A4750
+template <> void *SmartData::PointerArrayMemberIteratorImpl<Equipment>::GetValue()
+{
+    return location->GetItemAttributeByIndex(index);
+}
+
+// FUNCTION: 0x006A4770
+template <>
+void *SmartData::IndexedPointerMemberLookup<Inventory *>::GetMemberName(Inventory *array, unsigned int index)
+{
+    static ECBase::ECString s_name;
+    s_name.IntToWide(index);
+    return &s_name;
+}
+
+// FUNCTION: 0x006A47F0 SmartData::Attribute<PartyTactics *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+
 // FUNCTION: 0x006A4860
 void Gff4::BlockRef::SetSint16(unsigned int fieldId, void *value)
 {
@@ -4288,6 +4391,20 @@ void Gff4::BlockRef::SetSint16(unsigned int fieldId, void *value)
         block->WriteUInt16(GetFieldOffset(field) + blockOffset, (unsigned short *)value);
     }
 }
+
+// FUNCTION: 0x006A48D0 SmartData::Attribute<PortraitProperties *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
+// FUNCTION: 0x006A4990 SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::FindMember
+// FUNCTION: 0x006A49B0 SmartData::Attribute<CCCreatureStats *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
+// FUNCTION: 0x006A4A10 SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::RemoveMember
+// FUNCTION: 0x006A4A40 SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName
+// FUNCTION: 0x006A4A60 SmartData::Attribute<Equipment *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
+// FUNCTION: 0x006A4AC0 SmartData::Attribute<Equipment *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
+// FUNCTION: 0x006A4AE0 SmartData::Attribute<Equipment *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
+// FUNCTION: 0x006A4B10 SmartData::Attribute<Inventory *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
+// FUNCTION: 0x006A4B70 SmartData::Attribute<Inventory *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
+// FUNCTION: 0x006A4B90 SmartData::Attribute<Inventory *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
+// FUNCTION: 0x006A4BC0 SmartData::Attribute<PartyTactics *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
+// FUNCTION: 0x006A4C20 SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::AddMember
 
 namespace Messages
 {
@@ -5410,7 +5527,7 @@ static __forceinline float DegreesToRadians(float degrees)
 }
 
 // By reference: the rates are reloaded at each use, not kept across the stores
-static __forceinline float TiltLerp(const float &from, const float &to, float t)
+template <class T> static __forceinline T TiltLerp(const T &from, const T &to, float t)
 {
     return (1.0f - t) * from + t * to;
 }
@@ -8039,6 +8156,12 @@ EffectGUIInfo *__cdecl FindInListByAttribute0x58(int id, ECBase::ECDynArray<Effe
 // From src/Resources/0x006AD530_Gff4_BlockRef_GetUInt16.cpp
 // FUNCTION: 0x006AD400 ECBase::ECList<Command *>::GetPrev
 
+// FUNCTION: 0x006AD480 DefaultSet<int>::Begin
+template const int &DefaultSet<int>::Begin(Iterator &);
+
+// FUNCTION: 0x006AD4D0 DefaultSet<unsigned int>::Next
+template const unsigned int &DefaultSet<unsigned int>::Next(Iterator &);
+
 // FUNCTION: 0x006AD530
 unsigned short Gff4::BlockRef::GetUInt16(int fieldId, short *defaultValue)
 {
@@ -8528,7 +8651,7 @@ void CCCreature::RefreshCommandDisplayStrings()
         currentActionIcon.Set(ECBase::ECString());
     }
     Core::ListQueue<Command *> *queue = &commandQueue;
-    if (queue->size() && queue->front())
+    if (!queue->empty() && queue->front())
     {
         cmd = queue->front();
         if (cmd)
@@ -8667,6 +8790,132 @@ bool CCCreature::ForScript_CanUseItem(CCItem *item)
 void CCItem::ReleaseReservation(unsigned int creatureId)
 {
     reservations.RemoveValue(creatureId);
+}
+
+static inline ChunkRecord8 **ChunkPoolRecordAt(ECBase::ECDynArray<ChunkRecord8 *> &records, unsigned int i)
+{
+    if (i < records.InlineSize())
+        return &records.CheckedAt(i);
+    return &ECBase::ECDynArray<ChunkRecord8 *>::s_default;
+}
+
+// FUNCTION: 0x006AEC30
+template <> void ChunkPool<ChunkRecord8>::Release(ChunkRecord8 **value)
+{
+    Multithreading::ScopedLock lock(&mutex, false);
+    lock.Lock(-1);
+    unsigned int idx = records.IndexOf(*value);
+    if (idx == (unsigned int)-1)
+        return;
+    if (idx >= usedCount)
+        return;
+    --usedCount;
+    *ChunkPoolRecordAt(records, idx) = *ChunkPoolRecordAt(records, usedCount);
+    *ChunkPoolRecordAt(records, usedCount) = *value;
+    *value = 0;
+}
+
+// FUNCTION: 0x006AED50 SmartData::Attribute<ECBase::ECDynArray<CCreatureAttribute *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
+
+// FUNCTION: 0x006AEDD0
+template <>
+void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<CCreatureAttribute *> >::GetMemberName(
+    ECBase::ECDynArray<CCreatureAttribute *> *array, unsigned int index)
+{
+    static ECBase::ECString s_name;
+    s_name.IntToWide(index);
+    return &s_name;
+}
+
+// FUNCTION: 0x006AEE50 SmartData::Attribute<ECBase::ECDynArray<CCreatureAttribute *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
+// FUNCTION: 0x006AEE70 SmartData::Attribute<ECBase::ECDynArray<CCreatureAttribute *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
+
+// FUNCTION: 0x006AEEA0
+template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<CCreatureAttribute *> >::GetValue()
+{
+    CCreatureAttribute **p = view->GetOrDefault(index);
+    if (*p != 0)
+        return (void *)((char *)*p + 0x1c);
+    return (void *)0;
+}
+
+// FUNCTION: 0x006AEEE0 SmartData::Attribute<ECBase::ECDynArray<ClassRank *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
+
+// FUNCTION: 0x006AEF60
+template <>
+void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<ClassRank *> >::GetMemberName(
+    ECBase::ECDynArray<ClassRank *> *array, unsigned int index)
+{
+    static ECBase::ECString s_name;
+    s_name.IntToWide(index);
+    return &s_name;
+}
+
+// FUNCTION: 0x006AEFE0 SmartData::Attribute<ECBase::ECDynArray<ClassRank *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
+// FUNCTION: 0x006AF000 SmartData::Attribute<ECBase::ECDynArray<ClassRank *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
+
+// FUNCTION: 0x006AF030
+template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ClassRank *> >::GetValue()
+{
+    ClassRank **p = view->GetOrDefault(index);
+    if (*p != 0)
+        return (void *)((char *)*p + 0x1c);
+    return (void *)0;
+}
+
+// FUNCTION: 0x006AF0A0 SmartData::Attribute<ECBase::ECDynArray<EffectGUIInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
+
+// FUNCTION: 0x006AF120
+template <>
+void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<EffectGUIInfo *> >::GetMemberName(
+    ECBase::ECDynArray<EffectGUIInfo *> *array, unsigned int index)
+{
+    static ECBase::ECString s_name;
+    s_name.IntToWide(index);
+    return &s_name;
+}
+
+// FUNCTION: 0x006AF1A0 SmartData::Attribute<ECBase::ECDynArray<EffectGUIInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
+// FUNCTION: 0x006AF1C0 SmartData::Attribute<ECBase::ECDynArray<EffectGUIInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
+
+// FUNCTION: 0x006AF1F0
+template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<EffectGUIInfo *> >::GetValue()
+{
+    EffectGUIInfo **p = view->GetOrDefault(index);
+    if (*p != 0)
+        return (void *)((char *)*p + 0x1c);
+    return (void *)0;
+}
+
+namespace SmartData
+{
+template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<CCreatureAttribute *> >::IsValid()
+{
+    return index >= 0 && index < (int)view->size();
+}
+template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ClassRank *> >::IsValid()
+{
+    return index >= 0 && index < (int)view->size();
+}
+template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<EffectGUIInfo *> >::IsValid()
+{
+    return index >= 0 && index < (int)view->size();
+}
+} // namespace SmartData
+
+// FUNCTION: 0x006AF390
+template <> void ChunkPool<ChunkRecord8>::ReleaseAll()
+{
+    unsigned int i = 0;
+    if (usedCount > 0)
+    {
+        do
+        {
+            Release(ChunkPoolRecordAt(records, i));
+            ++i;
+        } while (i < usedCount);
+    }
+    usedCount = 0;
 }
 
 // 0x007572D0 CCItem::ReadFields left standalone: address library misnames
@@ -8902,11 +9151,41 @@ void MinimizedAbilityHeaderList::Remove(const AbilityHeader &value)
     erase(std::remove(begin(), end(), value), end());
 }
 
+// FUNCTION: 0x006AFFE0 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
+// FUNCTION: 0x006B00E0 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
+// FUNCTION: 0x006B0100 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
+
+// FUNCTION: 0x006B0170
+template <>
+void *SmartData::ArrayMemberIteratorImpl<
+    ECBase::ECDynArray<SmartData::Attribute<short, SmartData::NoMemberLookup> > >::GetValue()
+{
+    return (void *)&(*container)[index];
+}
+
+// FUNCTION: 0x006B01A0
+template <>
+bool SmartData::ArrayMemberIteratorImpl<
+    ECBase::ECDynArray<SmartData::Attribute<int, SmartData::NoMemberLookup> > >::IsValid()
+{
+    return index >= 0 && index < (int)container->size();
+}
+
+namespace SmartData
+{
+template <> bool ArrayMemberIteratorImpl<ECBase::ECDynArray<Attribute<short, NoMemberLookup> > >::IsValid()
+{
+    return index >= 0 && index < (int)container->size();
+}
+} // namespace SmartData
+
 // From
 // src/Game/0x006B0980_CCCreature_HandleMessage_ShowAbilityHeaderMessage.cpp
 // FUNCTION: 0x006B0240 std::operator==<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>,std::allocator<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> > >
 
 // FUNCTION: 0x006B02D0 ECBase::ECDynArray<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::operator==
+
+// FUNCTION: 0x006B02F0 ECBase::ECDynArray<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::operator!=
 
 // FUNCTION: 0x006B0980
 bool CCCreature::HandleMessage_ShowAbilityHeaderMessage(AbilityMessage *msg)
@@ -8973,7 +9252,20 @@ CCCreature::SoundSetData::~SoundSetData()
 {
 }
 
+// Keep these VC8 calls out of line, as in the sound set's hash table constructor.
+typedef CCCreature::SoundSetMap SoundSetMap;
+
+typedef std::list<SoundSetMap::value_type> SoundSetList;
+
+typedef SoundSetMap::_Mybase::_Myvec SoundSetBucketVector;
+
+template __declspec(noinline) void SoundSetBucketVector::_Construct_n(SoundSetBucketVector::size_type count,
+                                                                      const SoundSetBucketVector::value_type &value);
+
 // FUNCTION: 0x006B0FB0 stdext::_Hash::_Hash
+template __declspec(noinline) stdext::_Hash<
+    stdext::_Hmap_traits<ECBase::ECString, Resources, CCCreature::SoundSetCompare, SoundSetMap::allocator_type,
+                         false> >::_Hash(const SoundSetMap::key_compare &, const SoundSetMap::allocator_type &);
 
 // From src/Game/0x006B11D0_CCCreature_UpdateControllerExtents.cpp
 // FUNCTION: 0x006B1030 ECBase::ECDynArray<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::ECDynArray<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >
@@ -9906,11 +10198,39 @@ void CCCreature::SEffectsHolder_OnRevive()
 }
 
 // FUNCTION: 0x006B36D0 stdext::_Hash<ECString,Resources>::insert
+template __declspec(noinline) std::pair<CCCreature::SoundSetMap::iterator, bool> CCCreature::SoundSetMap::_Mybase::
+    insert(const CCCreature::SoundSetMap::value_type &);
+
+// FUNCTION: 0x006B3C80 SmartData::Attribute<ECBase::ECDynArray<CCreatureAttribute *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+// FUNCTION: 0x006B3D00 SmartData::Attribute<ECBase::ECDynArray<ClassRank *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+// FUNCTION: 0x006B3D80 SmartData::Attribute<ECBase::ECDynArray<EffectGUIInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+// FUNCTION: 0x006B3E00 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
 // From src/Game/0x006B4070_CCCreature_InitMembers.cpp
 // FUNCTION: 0x006B3E80 ECBase::ECDynArray<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::ECDynArray<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >
 
 // FUNCTION: 0x006B3F00 ECBase::ECDynArray<TintBlock>::ECDynArray<TintBlock>
+
+// FUNCTION: 0x006B3F80 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Set
+
+// FUNCTION: 0x006B3FC0
+template <> bool ChunkPool<ChunkRecord8>::Grow(unsigned int count)
+{
+    unsigned int n = count > 1 ? count : 1;
+    char *chunk = (char *)::operator new(n * sizeof(ChunkRecord8));
+    if (chunk == 0)
+    {
+        return false;
+    }
+    chunks.push_back((void *)chunk);
+    unsigned int used = records.size();
+    records.Resize(used + n);
+    for (unsigned int i = 0; i < n; ++i, chunk = (char *)chunk + sizeof(ChunkRecord8))
+    {
+        records[used + i] = (ChunkRecord8 *)chunk;
+    }
+    return true;
+}
 
 // FUNCTION: 0x006B4070
 void CCCreature::InitMembers()
@@ -9956,7 +10276,7 @@ void CCCreature::InitMembers()
         ECBase::ECDynArray<CCreatureAttribute *> *a = attributes.GetValueAddress();
         do
         {
-            PushCreatureAttribute(a, new CCreatureAttribute);
+            a->push_back(new CCreatureAttribute);
             ++i;
         } while (i < CreatureProperties::s_defaultPropertyCount);
     }
@@ -12022,6 +12342,8 @@ void CCCreature::RegisterHandler_HideAbilityHeaderMessage()
     reinterpret_cast<MessageRegistry *>(this)->Register(StaticClassInfo(), &HideAbilityHeaderMessage::s_classInfo,
                                                         handler);
 }
+
+// FUNCTION: 0x006B9D40 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetFromText
 
 // FUNCTION: 0x006B9ED0
 CCCreature::CCCreature(int id, int a, int b)
@@ -14825,23 +15147,6 @@ void CCCreature::SetPlotGiver(bool flag)
     }
 }
 
-// Keep these VC8 calls out of line, as in the sound set's hash table constructor.
-typedef CCCreature::SoundSetMap SoundSetMap;
-
-typedef std::list<SoundSetMap::value_type> SoundSetList;
-
-typedef SoundSetMap::_Mybase::_Myvec SoundSetBucketVector;
-
-template __declspec(noinline) void SoundSetBucketVector::_Construct_n(SoundSetBucketVector::size_type count,
-                                                                      const SoundSetBucketVector::value_type &value);
-
-template __declspec(noinline) stdext::_Hash<
-    stdext::_Hmap_traits<ECBase::ECString, Resources, CCCreature::SoundSetCompare, SoundSetMap::allocator_type,
-                         false> >::_Hash(const SoundSetMap::key_compare &, const SoundSetMap::allocator_type &);
-
-template __declspec(noinline) std::pair<CCCreature::SoundSetMap::iterator, bool> CCCreature::SoundSetMap::_Mybase::
-    insert(const CCCreature::SoundSetMap::value_type &);
-
 Messages::ClassInfo CCCreature::s_classInfo = {-1, 0};
 
 // ItemPossessor's slot 5: the body the exe shares at 0x007EBCF0 (Store's).
@@ -14854,6 +15159,8 @@ int CCCreature::s_corpseFadeMs = 2000;
 
 int CCCreature::s_corpseDecayStepMs = 1500;
 
+// FUNCTION: 0x0073F840 SmartData::Attribute<Equipment *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::HasMember
+// FUNCTION: 0x0073FA20 SmartData::Attribute<Equipment *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::FindMember
 // FUNCTION: 0x00AD1390 `dynamic initializer for 'DAT_00c353bc''
 // FUNCTION: 0x00AD7180 `dynamic atexit destructor for 'DAT_00c353bc''
 MapWithDescriptor DAT_00c353bc((LocString()));
@@ -14883,261 +15190,3 @@ extern const float DAT_00B0F268 = 1.0f;
 const float CCCreature::s_wieldBodyOverlayWeight = 0.05f;
 extern const float g_defaultCreatureHeight = 1.75f;
 const float CCCreature::s_partyRangeSquared = 2500.0f;
-
-// FUNCTION: 0x0062F590 SmartData::Attribute<CCCreature *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
-// FUNCTION: 0x0062F5C0 SmartData::Attribute<CCCreature *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::HasMember
-// FUNCTION: 0x0062F740 SmartData::Attribute<CCCreature *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::FindMember
-// FUNCTION: 0x0062F760 SmartData::Attribute<CCCreature *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
-// FUNCTION: 0x0062F7C0 SmartData::Attribute<CCCreature *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::AddMember
-
-// FUNCTION: 0x0069FB40 SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
-
-#pragma inline_depth(0)
-// FUNCTION: 0x0069FC20
-template <>
-bool SmartData::operator==
-    <short, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>(
-        const SmartData::Attribute<short, SmartData::NoMemberLookup> &a,
-        const SmartData::Attribute<short, SmartData::NoMemberLookup> &b)
-{
-    return a.Get() == b.Get();
-}
-#pragma inline_depth()
-
-namespace SmartData
-{
-bool operator==(const Attribute<short, NoMemberLookup> &a, const Attribute<short, NoMemberLookup> &b)
-{
-    return a.value == b.value;
-}
-} // namespace SmartData
-
-// FUNCTION: 0x006A4520 SmartData::Attribute<PortraitProperties *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
-// FUNCTION: 0x006A4550 SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::HasMember
-// FUNCTION: 0x006A45C0 SmartData::Attribute<CCCreatureStats *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
-// FUNCTION: 0x006A45F0 SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetFromAttribute
-// FUNCTION: 0x006A4650 SmartData::Attribute<Equipment *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
-
-// FUNCTION: 0x006A46A0
-template <>
-void *SmartData::IndexedPointerMemberLookup<Equipment *>::GetMemberName(Equipment *array, unsigned int index)
-{
-    static ECBase::ECString s_name;
-    s_name.IntToWide(index);
-    return &s_name;
-}
-
-// FUNCTION: 0x006A4720 SmartData::Attribute<Inventory *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
-
-// FUNCTION: 0x006A4750
-template <> void *SmartData::PointerArrayMemberIteratorImpl<Equipment>::GetValue()
-{
-    return location->GetItemAttributeByIndex(index);
-}
-
-// FUNCTION: 0x006A4770
-template <>
-void *SmartData::IndexedPointerMemberLookup<Inventory *>::GetMemberName(Inventory *array, unsigned int index)
-{
-    static ECBase::ECString s_name;
-    s_name.IntToWide(index);
-    return &s_name;
-}
-
-// FUNCTION: 0x006A47F0 SmartData::Attribute<PartyTactics *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
-// FUNCTION: 0x006A48D0 SmartData::Attribute<PortraitProperties *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
-// FUNCTION: 0x006A4990 SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::FindMember
-// FUNCTION: 0x006A49B0 SmartData::Attribute<CCCreatureStats *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
-// FUNCTION: 0x006A4A10 SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::RemoveMember
-// FUNCTION: 0x006A4A40 SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName
-// FUNCTION: 0x006A4A60 SmartData::Attribute<Equipment *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
-// FUNCTION: 0x006A4AC0 SmartData::Attribute<Equipment *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
-// FUNCTION: 0x006A4B10 SmartData::Attribute<Inventory *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
-// FUNCTION: 0x006A4B70 SmartData::Attribute<Inventory *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
-// FUNCTION: 0x006A4BC0 SmartData::Attribute<PartyTactics *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
-// FUNCTION: 0x006A4C20 SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::AddMember
-// FUNCTION: 0x0073F840 SmartData::Attribute<Equipment *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::HasMember
-// FUNCTION: 0x0073FA20 SmartData::Attribute<Equipment *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::FindMember
-
-// FUNCTION: 0x006AED50 SmartData::Attribute<ECBase::ECDynArray<CCreatureAttribute *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
-
-// FUNCTION: 0x006AEDD0
-template <>
-void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<CCreatureAttribute *> >::GetMemberName(
-    ECBase::ECDynArray<CCreatureAttribute *> *array, unsigned int index)
-{
-    static ECBase::ECString s_name;
-    s_name.IntToWide(index);
-    return &s_name;
-}
-
-// FUNCTION: 0x006AEE50 SmartData::Attribute<ECBase::ECDynArray<CCreatureAttribute *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
-// FUNCTION: 0x006AEE70 SmartData::Attribute<ECBase::ECDynArray<CCreatureAttribute *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
-
-// FUNCTION: 0x006AEEA0
-template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<CCreatureAttribute *> >::GetValue()
-{
-    CCreatureAttribute **p = view->GetOrDefault(index);
-    if (*p != 0)
-        return (void *)((char *)*p + 0x1c);
-    return (void *)0;
-}
-
-// FUNCTION: 0x006AEEE0 SmartData::Attribute<ECBase::ECDynArray<ClassRank *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
-
-// FUNCTION: 0x006AEF60
-template <>
-void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<ClassRank *> >::GetMemberName(
-    ECBase::ECDynArray<ClassRank *> *array, unsigned int index)
-{
-    static ECBase::ECString s_name;
-    s_name.IntToWide(index);
-    return &s_name;
-}
-
-// FUNCTION: 0x006AEFE0 SmartData::Attribute<ECBase::ECDynArray<ClassRank *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
-// FUNCTION: 0x006AF000 SmartData::Attribute<ECBase::ECDynArray<ClassRank *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
-
-// FUNCTION: 0x006AF030
-template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ClassRank *> >::GetValue()
-{
-    ClassRank **p = view->GetOrDefault(index);
-    if (*p != 0)
-        return (void *)((char *)*p + 0x1c);
-    return (void *)0;
-}
-
-// FUNCTION: 0x006AF0A0 SmartData::Attribute<ECBase::ECDynArray<EffectGUIInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
-
-// FUNCTION: 0x006AF120
-template <>
-void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<EffectGUIInfo *> >::GetMemberName(
-    ECBase::ECDynArray<EffectGUIInfo *> *array, unsigned int index)
-{
-    static ECBase::ECString s_name;
-    s_name.IntToWide(index);
-    return &s_name;
-}
-
-// FUNCTION: 0x006AF1A0 SmartData::Attribute<ECBase::ECDynArray<EffectGUIInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
-// FUNCTION: 0x006AF1C0 SmartData::Attribute<ECBase::ECDynArray<EffectGUIInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
-
-// FUNCTION: 0x006AF1F0
-template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<EffectGUIInfo *> >::GetValue()
-{
-    EffectGUIInfo **p = view->GetOrDefault(index);
-    if (*p != 0)
-        return (void *)((char *)*p + 0x1c);
-    return (void *)0;
-}
-
-// FUNCTION: 0x006AFFE0 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
-// FUNCTION: 0x006B00E0 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
-// FUNCTION: 0x006B0100 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
-
-// FUNCTION: 0x006B0170
-template <>
-void *SmartData::ArrayMemberIteratorImpl<
-    ECBase::ECDynArray<SmartData::Attribute<short, SmartData::NoMemberLookup> > >::GetValue()
-{
-    return (void *)&(*container)[index];
-}
-
-// FUNCTION: 0x006B01A0
-template <>
-bool SmartData::ArrayMemberIteratorImpl<
-    ECBase::ECDynArray<SmartData::Attribute<int, SmartData::NoMemberLookup> > >::IsValid()
-{
-    return index >= 0 && index < (int)container->size();
-}
-
-// FUNCTION: 0x006B02F0 ECBase::ECDynArray<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::operator!=
-// FUNCTION: 0x006B3C80 SmartData::Attribute<ECBase::ECDynArray<CCreatureAttribute *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
-// FUNCTION: 0x006B3D00 SmartData::Attribute<ECBase::ECDynArray<ClassRank *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
-// FUNCTION: 0x006B3D80 SmartData::Attribute<ECBase::ECDynArray<EffectGUIInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
-// FUNCTION: 0x006B3E00 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
-// FUNCTION: 0x006B3F80 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Set
-// FUNCTION: 0x006B9D40 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetFromText
-
-namespace SmartData
-{
-template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<CCreatureAttribute *> >::IsValid()
-{
-    return index >= 0 && index < (int)view->size();
-}
-template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ClassRank *> >::IsValid()
-{
-    return index >= 0 && index < (int)view->size();
-}
-template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<EffectGUIInfo *> >::IsValid()
-{
-    return index >= 0 && index < (int)view->size();
-}
-template <> bool ArrayMemberIteratorImpl<ECBase::ECDynArray<Attribute<short, NoMemberLookup> > >::IsValid()
-{
-    return index >= 0 && index < (int)container->size();
-}
-} // namespace SmartData
-
-// FUNCTION: 0x006AD480 DefaultSet<int>::Begin
-template const int &DefaultSet<int>::Begin(Iterator &);
-
-// FUNCTION: 0x006AD4D0 DefaultSet<unsigned int>::Next
-template const unsigned int &DefaultSet<unsigned int>::Next(Iterator &);
-
-static inline ChunkRecord8 **ChunkPoolRecordAt(ECBase::ECDynArray<ChunkRecord8 *> &records, unsigned int i)
-{
-    if (i < records.InlineSize())
-        return &records.CheckedAt(i);
-    return &ECBase::ECDynArray<ChunkRecord8 *>::s_default;
-}
-
-// FUNCTION: 0x006AEC30
-template <> void ChunkPool<ChunkRecord8>::Release(ChunkRecord8 **value)
-{
-    Multithreading::ScopedLock lock(&mutex, false);
-    lock.Lock(-1);
-    unsigned int idx = records.IndexOf(*value);
-    if (idx == (unsigned int)-1)
-        return;
-    if (idx >= usedCount)
-        return;
-    --usedCount;
-    *ChunkPoolRecordAt(records, idx) = *ChunkPoolRecordAt(records, usedCount);
-    *ChunkPoolRecordAt(records, usedCount) = *value;
-    *value = 0;
-}
-
-// FUNCTION: 0x006AF390
-template <> void ChunkPool<ChunkRecord8>::ReleaseAll()
-{
-    unsigned int i = 0;
-    if (usedCount > 0)
-    {
-        do
-        {
-            Release(ChunkPoolRecordAt(records, i));
-            ++i;
-        } while (i < usedCount);
-    }
-    usedCount = 0;
-}
-
-// FUNCTION: 0x006B3FC0
-template <> bool ChunkPool<ChunkRecord8>::Grow(unsigned int count)
-{
-    unsigned int n = count > 1 ? count : 1;
-    char *chunk = (char *)::operator new(n * sizeof(ChunkRecord8));
-    if (chunk == 0)
-    {
-        return false;
-    }
-    chunks.push_back((void *)chunk);
-    unsigned int used = records.size();
-    records.Resize(used + n);
-    for (unsigned int i = 0; i < n; ++i, chunk = (char *)chunk + sizeof(ChunkRecord8))
-    {
-        records[used + i] = (ChunkRecord8 *)chunk;
-    }
-    return true;
-}

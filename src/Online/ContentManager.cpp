@@ -15,6 +15,7 @@
 #include "ECResMan/ResMan.h"
 #include "CClientExoApp.h"
 #include "CCParty.h"
+#include "CreatureAbilities.h"
 #include "SaveLoadProxy.h"
 #include "PopupData.h"
 #include "GUI/DragonAgeGUISystem.h"

@@ -8,6 +8,7 @@
 #include "OnlineFeatures.h"
 #include "AddInsManager.h"
 #include "CClientOptions.h"
+#include "CreatureAbilities.h"
 #include "EclipseGame.h"
 
 extern ECBase::ECString g_emptyString;

@@ -1,27 +1,50 @@
 // The original translation unit of the object 0x006EACE0..0x006F87A0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
-#include "PCH/GamePCH.h"
+#include <new>
+#include <cstddef>
+#include <cstring>
+#include <algorithm>
+#include <functional>
+#include <utility>
+#include <string>
+#include <vector>
+#include <map>
+#include <list>
+#include <hash_map>
+#include "ECBase/ECString.h"
+#include "ECBase/ECDynArray.h"
+#include "ECBase/ECHashParams.h"
+#include "ECBase/ECHashMap.h"
+#include "Map.h"
+#include "Messages/ClassInfo.h"
+#include "Messages/IObservable.h"
+#include "Messages/Observable.h"
+#include "SmartData/IAttribute.h"
+#include "Gff4/Field.h"
+#include "Gff4/TypeWord.h"
+#include "Gff4/ImageView.h"
+#include "Gff4/StructReader.h"
+#include "Gff4/TemplateView.h"
+#include "CRules.h"
+#include "CCParty.h"
+#include "CreatureAbilities.h"
+#include "CodexEntry.h"
+#include "NoWinClassMacros.h"
 #include "SetActiveQuestMessage.h"
 #include "Messages/DataStream.h"
-#include "ECBase/ECString.h"
 
 Messages::ClassInfo SetActiveQuestMessage::s_classInfo = {-1, 0};
 
 unsigned int SetActiveQuestMessage::GetType::s_guard;
 
 #include "Journal.h"
-#include <algorithm>
-#include <new>
 #include <string.h>
-#include <vector>
-#include "ECBase/ECDynArray.h"
 #include "LocString.h"
 #include "TlkString.h"
 #include "JournalEntry.h"
 #include "PlotGroup.h"
 #include "CodexGroup.h"
-#include "CodexEntry.h"
 #include "ChanterBoard.h"
 #include "ChanterEntry.h"
 #include "PlotTip.h"
@@ -31,12 +54,10 @@ unsigned int SetActiveQuestMessage::GetType::s_guard;
 #include "PlotManager.h"
 #include "CCObject.h"
 #include "CCCreature.h"
-#include "CCParty.h"
 #include "CCPlayer.h"
 #include "CCModule.h"
 #include "CClientExoApp.h"
 #include "CClientOptions.h"
-#include "CRules.h"
 #include "C2DASource.h"
 #include "AIMaster.h"
 #include "CScriptEvent.h"
@@ -54,7 +75,6 @@ unsigned int SetActiveQuestMessage::GetType::s_guard;
 #include "ClearChanterBoardMessage.h"
 #include "MarkAllCodexAsReadMessage.h"
 #include "MarkCodexAsReadMessage.h"
-#include "Map.h"
 #include "Gff4/BlockRef.h"
 
 // Defined out of line in src/Data/Attribute.cpp (0x006EB390, 152 bytes).
@@ -299,10 +319,7 @@ static __forceinline unsigned ObjectIdOf(CCObject *object)
 
 #include "TintBlock.h"
 #include "Gff4/Block.h"
-#include "Gff4/Field.h"
 #include "Gff4/File.h"
-#include "Gff4/TemplateView.h"
-#include "Gff4/TypeWord.h"
 #include "Quaternion.h"
 #include <xmmintrin.h>
 
@@ -352,12 +369,8 @@ static __forceinline Gff4::TypeWord SelectListCountType(Gff4::Block *&selected, 
 #include "Messages/Observer.h"
 #undef GetClassInfo
 #undef RegisterClass
-#include "SmartData/IAttribute.h"
 #include "Messages/MessageObserver.h"
 #include "Messages/MessageReceiver.h"
-#include "Messages/Observable.h"
-#include "ECBase/ECHashMap.h"
-#include "ECBase/ECHashParams.h"
 #include "SmartData/Attribute.h"
 #include "SmartData/InternalStorage.h"
 #include "SmartData/NamedMemberLookup.h"
@@ -388,7 +401,6 @@ class PlotMemberName
     }
 };
 
-#include "Gff4/StructReader.h"
 #include "CBWCBlowFish/Block.h"
 #include "Data/StructAccessor.h"
 #include "ECMemory/Pools.h"
@@ -1505,6 +1517,10 @@ template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<J
         return (void *)((char *)*p + 0x1c);
     return (void *)0;
 }
+template <> bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<JournalEntry *> >::IsValid()
+{
+    return index >= 0 && index < (int)view->size();
+}
 
 // FUNCTION: 0x006EED90
 template <>
@@ -1523,6 +1539,10 @@ template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<P
     if (*p != 0)
         return (void *)((char *)*p + 0x1c);
     return (void *)0;
+}
+template <> bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PlotGroup *> >::IsValid()
+{
+    return index >= 0 && index < (int)view->size();
 }
 
 // FUNCTION: 0x006EEF20
@@ -1543,6 +1563,10 @@ template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<C
         return (void *)((char *)*p + 0x1c);
     return (void *)0;
 }
+template <> bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<CodexGroup *> >::IsValid()
+{
+    return index >= 0 && index < (int)view->size();
+}
 
 // FUNCTION: 0x006EF120
 template <>
@@ -1562,100 +1586,9 @@ template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<C
         return (void *)((char *)*p + 0x1c);
     return (void *)0;
 }
-
-// FUNCTION: 0x006EF770
-template <>
-void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<ChanterEntry *> >::GetMemberName(
-    ECBase::ECDynArray<ChanterEntry *> *array, unsigned int index)
+template <> bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ConversationRecord *> >::IsValid()
 {
-    static ECBase::ECString s_name;
-    s_name.IntToWide(index);
-    return &s_name;
-}
-
-// FUNCTION: 0x006EF840
-template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ChanterEntry *> >::GetValue()
-{
-    ChanterEntry **p = view->GetOrDefault(index);
-    if (*p != 0)
-        return (void *)((char *)*p + 0x1c);
-    return (void *)0;
-}
-
-// FUNCTION: 0x006EF900
-template <>
-void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<CodexEntry *> >::GetMemberName(
-    ECBase::ECDynArray<CodexEntry *> *array, unsigned int index)
-{
-    static ECBase::ECString s_name;
-    s_name.IntToWide(index);
-    return &s_name;
-}
-
-// FUNCTION: 0x006EF9D0
-template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<CodexEntry *> >::GetValue()
-{
-    CodexEntry **p = view->GetOrDefault(index);
-    if (*p != 0)
-        return (void *)((char *)*p + 0x1c);
-    return (void *)0;
-}
-
-// FUNCTION: 0x006EFA90
-template <>
-void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<ConversationLine *> >::GetMemberName(
-    ECBase::ECDynArray<ConversationLine *> *array, unsigned int index)
-{
-    static ECBase::ECString s_name;
-    s_name.IntToWide(index);
-    return &s_name;
-}
-
-// FUNCTION: 0x006EFB60
-template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ConversationLine *> >::GetValue()
-{
-    ConversationLine **p = view->GetOrDefault(index);
-    if (*p != 0)
-        return (void *)((char *)*p + 0x1c);
-    return (void *)0;
-}
-
-// FUNCTION: 0x006EFC20
-template <>
-void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<CCObject *> >::GetMemberName(
-    ECBase::ECDynArray<CCObject *> *array, unsigned int index)
-{
-    static ECBase::ECString s_name;
-    s_name.IntToWide(index);
-    return &s_name;
-}
-
-// FUNCTION: 0x006EFCF0
-template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<CCObject *> >::GetValue()
-{
-    CCObject **p = view->GetOrDefault(index);
-    if (*p != 0)
-        return (void *)((char *)*p + 0x34);
-    return (void *)0;
-}
-
-// FUNCTION: 0x006EFDB0
-template <>
-void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<PlotTip *> >::GetMemberName(
-    ECBase::ECDynArray<PlotTip *> *array, unsigned int index)
-{
-    static ECBase::ECString s_name;
-    s_name.IntToWide(index);
-    return &s_name;
-}
-
-// FUNCTION: 0x006EFE80
-template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PlotTip *> >::GetValue()
-{
-    PlotTip **p = view->GetOrDefault(index);
-    if (*p != 0)
-        return (void *)((char *)*p + 0x1c);
-    return (void *)0;
+    return index >= 0 && index < (int)view->size();
 }
 
 // FUNCTION: 0x006EF340
@@ -1695,6 +1628,121 @@ unsigned char Journal::RemovePlot(const ECBase::ECString &plotResRef)
         }
     }
     return removed;
+}
+
+// FUNCTION: 0x006EF770
+template <>
+void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<ChanterEntry *> >::GetMemberName(
+    ECBase::ECDynArray<ChanterEntry *> *array, unsigned int index)
+{
+    static ECBase::ECString s_name;
+    s_name.IntToWide(index);
+    return &s_name;
+}
+
+// FUNCTION: 0x006EF840
+template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ChanterEntry *> >::GetValue()
+{
+    ChanterEntry **p = view->GetOrDefault(index);
+    if (*p != 0)
+        return (void *)((char *)*p + 0x1c);
+    return (void *)0;
+}
+template <> bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ChanterEntry *> >::IsValid()
+{
+    return index >= 0 && index < (int)view->size();
+}
+
+// FUNCTION: 0x006EF900
+template <>
+void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<CodexEntry *> >::GetMemberName(
+    ECBase::ECDynArray<CodexEntry *> *array, unsigned int index)
+{
+    static ECBase::ECString s_name;
+    s_name.IntToWide(index);
+    return &s_name;
+}
+
+// FUNCTION: 0x006EF9D0
+template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<CodexEntry *> >::GetValue()
+{
+    CodexEntry **p = view->GetOrDefault(index);
+    if (*p != 0)
+        return (void *)((char *)*p + 0x1c);
+    return (void *)0;
+}
+template <> bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<CodexEntry *> >::IsValid()
+{
+    return index >= 0 && index < (int)view->size();
+}
+
+// FUNCTION: 0x006EFA90
+template <>
+void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<ConversationLine *> >::GetMemberName(
+    ECBase::ECDynArray<ConversationLine *> *array, unsigned int index)
+{
+    static ECBase::ECString s_name;
+    s_name.IntToWide(index);
+    return &s_name;
+}
+
+// FUNCTION: 0x006EFB60
+template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ConversationLine *> >::GetValue()
+{
+    ConversationLine **p = view->GetOrDefault(index);
+    if (*p != 0)
+        return (void *)((char *)*p + 0x1c);
+    return (void *)0;
+}
+template <> bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ConversationLine *> >::IsValid()
+{
+    return index >= 0 && index < (int)view->size();
+}
+
+// FUNCTION: 0x006EFC20
+template <>
+void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<CCObject *> >::GetMemberName(
+    ECBase::ECDynArray<CCObject *> *array, unsigned int index)
+{
+    static ECBase::ECString s_name;
+    s_name.IntToWide(index);
+    return &s_name;
+}
+
+// FUNCTION: 0x006EFCF0
+template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<CCObject *> >::GetValue()
+{
+    CCObject **p = view->GetOrDefault(index);
+    if (*p != 0)
+        return (void *)((char *)*p + 0x34);
+    return (void *)0;
+}
+template <> bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<CCObject *> >::IsValid()
+{
+    return index >= 0 && index < (int)view->size();
+}
+
+// FUNCTION: 0x006EFDB0
+template <>
+void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<PlotTip *> >::GetMemberName(
+    ECBase::ECDynArray<PlotTip *> *array, unsigned int index)
+{
+    static ECBase::ECString s_name;
+    s_name.IntToWide(index);
+    return &s_name;
+}
+
+// FUNCTION: 0x006EFE80
+template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PlotTip *> >::GetValue()
+{
+    PlotTip **p = view->GetOrDefault(index);
+    if (*p != 0)
+        return (void *)((char *)*p + 0x1c);
+    return (void *)0;
+}
+template <> bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PlotTip *> >::IsValid()
+{
+    return index >= 0 && index < (int)view->size();
 }
 
 // FUNCTION: 0x006F0680
@@ -3273,46 +3321,6 @@ SmartData::SmartObject *Journal::Clone()
 // FUNCTION: 0x006F6D20 SmartData::Attribute<ECBase::ECDynArray<CCObject *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 // FUNCTION: 0x006F6DA0 SmartData::Attribute<ECBase::ECDynArray<PlotTip *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 // FUNCTION: 0x006F6E20 SmartData::Attribute<ECBase::ECDynArray<ConversationRecord *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
-
-namespace SmartData
-{
-template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<CodexGroup *> >::IsValid()
-{
-    return index >= 0 && index < (int)view->size();
-}
-template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ConversationRecord *> >::IsValid()
-{
-    return index >= 0 && index < (int)view->size();
-}
-template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<JournalEntry *> >::IsValid()
-{
-    return index >= 0 && index < (int)view->size();
-}
-template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PlotGroup *> >::IsValid()
-{
-    return index >= 0 && index < (int)view->size();
-}
-template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<CCObject *> >::IsValid()
-{
-    return index >= 0 && index < (int)view->size();
-}
-template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ChanterEntry *> >::IsValid()
-{
-    return index >= 0 && index < (int)view->size();
-}
-template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<CodexEntry *> >::IsValid()
-{
-    return index >= 0 && index < (int)view->size();
-}
-template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ConversationLine *> >::IsValid()
-{
-    return index >= 0 && index < (int)view->size();
-}
-template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PlotTip *> >::IsValid()
-{
-    return index >= 0 && index < (int)view->size();
-}
-} // namespace SmartData
 
 template <> ECBase::ECString SmartData::Attribute<ChanterBoard *, SmartData::PointerMemberLookup>::GetText()
 {
