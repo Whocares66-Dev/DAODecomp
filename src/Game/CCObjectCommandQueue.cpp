@@ -35,7 +35,7 @@ extern CRules *g_rules;
 
 typedef ECBase::ECList<Command *>::Cursor CommandCursor;
 
-template <> std::pair<std::list<Command *>::iterator, bool>::pair();
+template __declspec(noinline) std::pair<std::list<Command *>::iterator, bool>::pair();
 
 template __declspec(noinline) std::pair<std::list<SubAction *>::iterator, bool>::pair();
 
@@ -48,10 +48,8 @@ template __declspec(noinline) void list<SubAction *>::push_back(SubAction *const
 } // namespace std
 
 template <> WideStringStream &WideStringStream::operator<< <const char *>(const char *);
-template <> WideStringStream &WideStringStream::operator<< <unsigned long>(unsigned long);
-template <> int ECBase::ECDynArray<SubAction *>::IndexOf(SubAction *const &);
+template __declspec(noinline) WideStringStream &WideStringStream::operator<< <unsigned long>(unsigned long);
 template <> void std::vector<void *>::push_back(void *const &);
-template <> void Core::ListQueue<Command *>::ListRemoveValue(Command *const *);
 
 template __declspec(noinline) void std::vector<SubAction *>::resize(size_type n);
 

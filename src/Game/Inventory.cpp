@@ -42,7 +42,6 @@ extern CRules *g_rules;
 
 // out of line in the exe
 template <> __declspec(noalias) RecipeAttr::Attribute(const int &value) throw();
-template <> void RecipeArray::Clear(bool);
 template <>
 SmartData::Attribute<RecipeArray, SmartData::IndexedMemberLookup, SmartData::InternalStorage,
                      SmartData::ObserverNotification>::Attribute(const RecipeArray &);
