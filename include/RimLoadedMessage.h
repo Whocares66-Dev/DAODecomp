@@ -5,7 +5,6 @@ class RimLoadedMessage : public Messages::GameMessage
 {
   public:
     RimLoadedMessage();
-    RimLoadedMessage(const RimLoadedMessage &other);
     RimLoadedMessage(const ECBase::ECString &name);
     virtual void *GetType();
     virtual void *Clone();

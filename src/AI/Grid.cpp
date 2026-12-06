@@ -512,14 +512,12 @@ void Pathfinding::Grid::SetAbstraction(void *mapAbstraction)
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
-extern Math::CollisionOutputParameter g_collisionOutputParameter;
-
 __forceinline Math::CollisionOutputParameter &HitAt(ECBase::ECDynArray<Math::CollisionOutputParameter> &hits,
                                                     unsigned int i)
 {
     if (i < hits.InlineSize())
         return hits.CheckedAt(i);
-    return g_collisionOutputParameter;
+    return ECBase::ECDynArray<Math::CollisionOutputParameter>::s_default;
 }
 
 __forceinline bool HitBit(const Math::CollisionOutputParameter &h, int bit)

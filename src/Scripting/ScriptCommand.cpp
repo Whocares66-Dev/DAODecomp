@@ -16967,8 +16967,6 @@ extern const unsigned int DAT_00AF0444;
 
 extern const unsigned int DAT_00AF0458;
 
-extern Math::CollisionOutputParameter g_collisionOutputParameter;
-
 // Inline helper keeping GetOrDefault inline even when std::vector<unsigned
 // int>::size is specialized out-of-line.
 template <class T> static __forceinline T *InlineGetOrDefault(ECBase::ECDynArray<T> &arr, unsigned int n)
@@ -17129,7 +17127,8 @@ struct HitInfo
 __forceinline Math::CollisionOutputParameter *GetHit(ECBase::ECDynArray<Math::CollisionOutputParameter> &hits,
                                                      unsigned i)
 {
-    return hits.RawFirst() && i < hits.Count() ? hits.RawFirst() + i : &g_collisionOutputParameter;
+    return hits.RawFirst() && i < hits.Count() ? hits.RawFirst() + i
+                                               : &ECBase::ECDynArray<Math::CollisionOutputParameter>::s_default;
 }
 
 struct Frame

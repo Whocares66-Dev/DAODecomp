@@ -163,6 +163,13 @@ Messages::ClassInfo SetGameModeMessage::s_classInfo = {-1, 0};
 
 unsigned int SetGameModeMessage::GetType::s_guard;
 
+// From src/Messaging/0x00779A10_OpenConsoleMessage_Create.cpp
+// FUNCTION: 0x00779A10
+void *OpenConsoleMessage::Create()
+{
+    return new OpenConsoleMessage();
+}
+
 // From src/Messaging/0x00771540_SetGameModeMessage_GetType.cpp
 // FUNCTION: 0x00771540
 void *SetGameModeMessage::GetType()
@@ -199,6 +206,21 @@ void SetGameModeMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
+}
+
+// From src/Messaging/0x00779A70_SetGameModeMessage_Clone.cpp
+// FUNCTION: 0x00779A70
+void *SetGameModeMessage::Clone()
+{
+    return new SetGameModeMessage(*this);
+}
+
+// From src/Messaging/0x00779AE0_SetGameModeMessage_GetName.cpp
+// FUNCTION: 0x00779AE0
+void *SetGameModeMessage::GetName()
+{
+    static ECBase::ECString s_name(L"SetGameModeMessage");
+    return &s_name;
 }
 
 Messages::ClassInfo PerformDefaultActionOnTargetMessage::s_classInfo = {-1, 0};
@@ -243,6 +265,21 @@ void PerformDefaultActionOnTargetMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
+}
+
+// From src/Messaging/0x00779B50_PerformDefaultActionOnTargetMessage_Clone.cpp
+// FUNCTION: 0x00779B50
+void *PerformDefaultActionOnTargetMessage::Clone()
+{
+    return new PerformDefaultActionOnTargetMessage(*this);
+}
+
+// From src/Messaging/0x00779BC0_PerformDefaultActionOnTargetMessage_GetName.cpp
+// FUNCTION: 0x00779BC0
+void *PerformDefaultActionOnTargetMessage::GetName()
+{
+    static ECBase::ECString s_name(L"PerformDefaultActionOnTargetMessage");
+    return &s_name;
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
@@ -321,6 +358,23 @@ void PerformSecondaryActionOnTargetMessage::InitType()
     }
 }
 
+// From src/Messaging/0x00779C30_PerformSecondaryActionOnTargetMessage_Clone.cpp
+// FUNCTION: 0x00779C30
+void *PerformSecondaryActionOnTargetMessage::Clone()
+{
+    return new PerformSecondaryActionOnTargetMessage(*this);
+}
+
+// From
+// src/Messaging/0x00779CA0_PerformSecondaryActionOnTargetMessage_GetName.cpp
+// FUNCTION: 0x00779CA0
+void *PerformSecondaryActionOnTargetMessage::GetName()
+{
+    static unsigned int s_guard;
+    static ECBase::ECString s_name(L"PerformSecondaryActionOnTargetMessage");
+    return &s_name;
+}
+
 Messages::ClassInfo PreMoveCharacterToLocationMessage::s_classInfo = {-1, 0};
 
 unsigned int PreMoveCharacterToLocationMessage::GetType::s_guard;
@@ -361,6 +415,21 @@ void PreMoveCharacterToLocationMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
+}
+
+// From src/Messaging/0x00779D10_PreMoveCharacterToLocationMessage_Clone.cpp
+// FUNCTION: 0x00779D10
+void *PreMoveCharacterToLocationMessage::Clone()
+{
+    return new PreMoveCharacterToLocationMessage(*this);
+}
+
+// From src/Messaging/0x00779D80_PreMoveCharacterToLocationMessage_GetName.cpp
+// FUNCTION: 0x00779D80
+void *PreMoveCharacterToLocationMessage::GetName()
+{
+    static ECBase::ECString s_name(L"PreMoveCharacterToLocationMessage");
+    return &s_name;
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
@@ -425,6 +494,21 @@ void MoveCharacterToLocationMessage::InitType()
     }
 }
 
+// From src/Messaging/0x00779DF0_MoveCharacterToLocationMessage_Clone.cpp
+// FUNCTION: 0x00779DF0
+void *MoveCharacterToLocationMessage::Clone()
+{
+    return new MoveCharacterToLocationMessage(*this);
+}
+
+// From src/Messaging/0x00779E60_MoveCharacterToLocationMessage_GetName.cpp
+// FUNCTION: 0x00779E60
+void *MoveCharacterToLocationMessage::GetName()
+{
+    static ECBase::ECString s_name(L"MoveCharacterToLocationMessage");
+    return &s_name;
+}
+
 Messages::ClassInfo ToggleRunWalkMessage::s_classInfo = {-1, 0};
 
 unsigned int ToggleRunWalkMessage::GetType::s_guard;
@@ -465,6 +549,21 @@ void ToggleRunWalkMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
+}
+
+// From src/Messaging/0x00779ED0_ToggleRunWalkMessage_Clone.cpp
+// FUNCTION: 0x00779ED0
+void *ToggleRunWalkMessage::Clone()
+{
+    return new ToggleRunWalkMessage(*this);
+}
+
+// From src/Messaging/0x00779F40_ToggleRunWalkMessage_GetName.cpp
+// FUNCTION: 0x00779F40
+void *ToggleRunWalkMessage::GetName()
+{
+    static ECBase::ECString s_name(L"ToggleRunWalkMessage");
+    return &s_name;
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
@@ -534,6 +633,21 @@ void ToggleTacticalCameraMessage::InitType()
     }
 }
 
+// From src/Messaging/0x00779FB0_ToggleTacticalCameraMessage_Clone.cpp
+// FUNCTION: 0x00779FB0
+void *ToggleTacticalCameraMessage::Clone()
+{
+    return new ToggleTacticalCameraMessage(*this);
+}
+
+// From src/Messaging/0x0077A020_ToggleTacticalCameraMessage_GetName.cpp
+// FUNCTION: 0x0077A020
+void *ToggleTacticalCameraMessage::GetName()
+{
+    static ECBase::ECString s_name(L"ToggleTacticalCameraMessage");
+    return (void *)&s_name;
+}
+
 Messages::ClassInfo CursorMovedMessage::s_classInfo = {-1, 0};
 
 unsigned int CursorMovedMessage::GetType::s_guard;
@@ -574,6 +688,21 @@ void CursorMovedMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
+}
+
+// From src/Messaging/0x0077A090_CursorMovedMessage_Clone.cpp
+// FUNCTION: 0x0077A090
+void *CursorMovedMessage::Clone()
+{
+    return new CursorMovedMessage(*this);
+}
+
+// From src/Messaging/0x0077A100_CursorMovedMessage_GetName.cpp
+// FUNCTION: 0x0077A100
+void *CursorMovedMessage::GetName()
+{
+    static ECBase::ECString s_name(L"CursorMovedMessage");
+    return &s_name;
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
@@ -638,6 +767,21 @@ void NextPageMessage::InitType()
     }
 }
 
+// From src/Messaging/0x0077A170_NextPageMessage_Clone.cpp
+// FUNCTION: 0x0077A170
+void *NextPageMessage::Clone()
+{
+    return new NextPageMessage(*this);
+}
+
+// From src/Messaging/0x0077A1E0_NextPageMessage_GetName.cpp
+// FUNCTION: 0x0077A1E0
+void *NextPageMessage::GetName()
+{
+    static ECBase::ECString s_name(L"NextPageMessage");
+    return &s_name;
+}
+
 Messages::ClassInfo PrevPageMessage::s_classInfo = {-1, 0};
 
 unsigned int PrevPageMessage::GetType::s_guard;
@@ -678,6 +822,21 @@ void PrevPageMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
+}
+
+// From src/Messaging/0x0077A250_PrevPageMessage_Clone.cpp
+// FUNCTION: 0x0077A250
+void *PrevPageMessage::Clone()
+{
+    return new PrevPageMessage(*this);
+}
+
+// From src/Messaging/0x0077A2C0_PrevPageMessage_GetName.cpp
+// FUNCTION: 0x0077A2C0
+void *PrevPageMessage::GetName()
+{
+    static ECBase::ECString s_name(L"PrevPageMessage");
+    return &s_name;
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
@@ -742,6 +901,21 @@ void GUICursorLeftButtonDownMessage::InitType()
     }
 }
 
+// From src/Messaging/0x0077A330_GUICursorLeftButtonDownMessage_Clone.cpp
+// FUNCTION: 0x0077A330
+void *GUICursorLeftButtonDownMessage::Clone()
+{
+    return new GUICursorLeftButtonDownMessage(*this);
+}
+
+// From src/Messaging/0x0077A3A0_GUICursorLeftButtonDownMessage_GetName.cpp
+// FUNCTION: 0x0077A3A0
+void *GUICursorLeftButtonDownMessage::GetName()
+{
+    static ECBase::ECString s_name(L"GUICursorLeftButtonDownMessage");
+    return &s_name;
+}
+
 Messages::ClassInfo GUICursorLeftButtonUpMessage::s_classInfo = {-1, 0};
 
 unsigned int GUICursorLeftButtonUpMessage::GetType::s_guard;
@@ -782,6 +956,21 @@ void GUICursorLeftButtonUpMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
+}
+
+// From src/Messaging/0x0077A410_GUICursorLeftButtonUpMessage_Clone.cpp
+// FUNCTION: 0x0077A410
+void *GUICursorLeftButtonUpMessage::Clone()
+{
+    return new GUICursorLeftButtonUpMessage(*this);
+}
+
+// From src/Messaging/0x0077A480_GUICursorLeftButtonUpMessage_GetName.cpp
+// FUNCTION: 0x0077A480
+void *GUICursorLeftButtonUpMessage::GetName()
+{
+    static ECBase::ECString s_name(L"GUICursorLeftButtonUpMessage");
+    return &s_name;
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
@@ -846,6 +1035,21 @@ void GUICursorLeftButtonDblClickMessage::InitType()
     }
 }
 
+// From src/Messaging/0x0077A4F0_GUICursorLeftButtonDblClickMessage_Clone.cpp
+// FUNCTION: 0x0077A4F0
+void *GUICursorLeftButtonDblClickMessage::Clone()
+{
+    return new GUICursorLeftButtonDblClickMessage(*this);
+}
+
+// From src/Messaging/0x0077A560_GUICursorLeftButtonDblClickMessage_GetName.cpp
+// FUNCTION: 0x0077A560
+void *GUICursorLeftButtonDblClickMessage::GetName()
+{
+    static ECBase::ECString s_name(L"GUICursorLeftButtonDblClickMessage");
+    return &s_name;
+}
+
 Messages::ClassInfo GUICursorMiddleButtonDownMessage::s_classInfo = {-1, 0};
 
 unsigned int GUICursorMiddleButtonDownMessage::GetType::s_guard;
@@ -886,6 +1090,21 @@ void GUICursorMiddleButtonDownMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
+}
+
+// From src/Messaging/0x0077A5D0_GUICursorMiddleButtonDownMessage_Clone.cpp
+// FUNCTION: 0x0077A5D0
+void *GUICursorMiddleButtonDownMessage::Clone()
+{
+    return new GUICursorMiddleButtonDownMessage(*this);
+}
+
+// From src/Messaging/0x0077A640_GUICursorMiddleButtonDownMessage_GetName.cpp
+// FUNCTION: 0x0077A640
+void *GUICursorMiddleButtonDownMessage::GetName()
+{
+    static ECBase::ECString s_name(L"GUICursorMiddleButtonDownMessage");
+    return &s_name;
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
@@ -955,6 +1174,23 @@ void GUICursorMiddleButtonUpMessage::InitType()
     }
 }
 
+// From src/Messaging/0x0077A6B0_GUICursorMiddleButtonUpMessage_Clone.cpp
+// FUNCTION: 0x0077A6B0
+void *GUICursorMiddleButtonUpMessage::Clone()
+{
+    return new GUICursorMiddleButtonUpMessage(*this);
+}
+
+// From
+// src/Messaging/0x00775850_SetClientOptionMessage_SetClientOptionMessage.cpp
+// From src/Messaging/0x0077A720_GUICursorMiddleButtonUpMessage_GetName.cpp
+// FUNCTION: 0x0077A720
+void *GUICursorMiddleButtonUpMessage::GetName()
+{
+    static ECBase::ECString s_name(L"GUICursorMiddleButtonUpMessage");
+    return &s_name;
+}
+
 Messages::ClassInfo GUICursorMiddleButtonDblClickMessage::s_classInfo = {-1, 0};
 
 unsigned int GUICursorMiddleButtonDblClickMessage::GetType::s_guard;
@@ -998,6 +1234,22 @@ void GUICursorMiddleButtonDblClickMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
+}
+
+// From src/Messaging/0x0077A790_GUICursorMiddleButtonDblClickMessage_Clone.cpp
+// FUNCTION: 0x0077A790
+void *GUICursorMiddleButtonDblClickMessage::Clone()
+{
+    return new GUICursorMiddleButtonDblClickMessage(*this);
+}
+
+// From
+// src/Messaging/0x0077A800_GUICursorMiddleButtonDblClickMessage_GetName.cpp
+// FUNCTION: 0x0077A800
+void *GUICursorMiddleButtonDblClickMessage::GetName()
+{
+    static ECBase::ECString s_name(L"GUICursorMiddleButtonDblClickMessage");
+    return &s_name;
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
@@ -1062,6 +1314,21 @@ void GUICursorRightButtonDownMessage::InitType()
     }
 }
 
+// From src/Messaging/0x0077A870_GUICursorRightButtonDownMessage_Clone.cpp
+// FUNCTION: 0x0077A870
+void *GUICursorRightButtonDownMessage::Clone()
+{
+    return new GUICursorRightButtonDownMessage(*this);
+}
+
+// From src/Messaging/0x0077A8E0_GUICursorRightButtonDownMessage_GetName.cpp
+// FUNCTION: 0x0077A8E0
+void *GUICursorRightButtonDownMessage::GetName()
+{
+    static ECBase::ECString s_name(L"GUICursorRightButtonDownMessage");
+    return &s_name;
+}
+
 Messages::ClassInfo GUICursorRightButtonUpMessage::s_classInfo = {-1, 0};
 
 unsigned int GUICursorRightButtonUpMessage::GetType::s_guard;
@@ -1102,6 +1369,21 @@ void GUICursorRightButtonUpMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
+}
+
+// From src/Messaging/0x0077A950_GUICursorRightButtonUpMessage_Clone.cpp
+// FUNCTION: 0x0077A950
+void *GUICursorRightButtonUpMessage::Clone()
+{
+    return new GUICursorRightButtonUpMessage(*this);
+}
+
+// From src/Messaging/0x0077A9C0_GUICursorRightButtonUpMessage_GetName.cpp
+// FUNCTION: 0x0077A9C0
+void *GUICursorRightButtonUpMessage::GetName()
+{
+    static ECBase::ECString s_name(L"GUICursorRightButtonUpMessage");
+    return &s_name;
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
@@ -1168,6 +1450,21 @@ void GUICursorRightButtonDblClickMessage::InitType()
     }
 }
 
+// From src/Messaging/0x0077AA30_GUICursorRightButtonDblClickMessage_Clone.cpp
+// FUNCTION: 0x0077AA30
+void *GUICursorRightButtonDblClickMessage::Clone()
+{
+    return new GUICursorRightButtonDblClickMessage(*this);
+}
+
+// From src/Messaging/0x0077AAA0_GUICursorRightButtonDblClickMessage_GetName.cpp
+// FUNCTION: 0x0077AAA0
+void *GUICursorRightButtonDblClickMessage::GetName()
+{
+    static ECBase::ECString s_name(L"GUICursorRightButtonDblClickMessage");
+    return &s_name;
+}
+
 Messages::ClassInfo GUICursorMovedMessage::s_classInfo = {-1, 0};
 
 unsigned int GUICursorMovedMessage::GetType::s_guard;
@@ -1208,6 +1505,21 @@ void GUICursorMovedMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
+}
+
+// From src/Messaging/0x0077AB10_GUICursorMovedMessage_Clone.cpp
+// FUNCTION: 0x0077AB10
+void *GUICursorMovedMessage::Clone()
+{
+    return new GUICursorMovedMessage(*this);
+}
+
+// From src/Messaging/0x0077AB80_GUICursorMovedMessage_GetName.cpp
+// FUNCTION: 0x0077AB80
+void *GUICursorMovedMessage::GetName()
+{
+    static ECBase::ECString s_name(L"GUICursorMovedMessage");
+    return &s_name;
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
@@ -1272,6 +1584,21 @@ void GUICursorScrollUpMessage::InitType()
     }
 }
 
+// From src/Messaging/0x0077ABF0_GUICursorScrollUpMessage_Clone.cpp
+// FUNCTION: 0x0077ABF0
+void *GUICursorScrollUpMessage::Clone()
+{
+    return new GUICursorScrollUpMessage(*this);
+}
+
+// From src/Messaging/0x0077AC60_GUICursorScrollUpMessage_GetName.cpp
+// FUNCTION: 0x0077AC60
+void *GUICursorScrollUpMessage::GetName()
+{
+    static ECBase::ECString s_name(L"GUICursorScrollUpMessage");
+    return &s_name;
+}
+
 Messages::ClassInfo GUICursorScrollDownMessage::s_classInfo = {-1, 0};
 
 unsigned int GUICursorScrollDownMessage::GetType::s_guard;
@@ -1312,6 +1639,21 @@ void GUICursorScrollDownMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
+}
+
+// From src/Messaging/0x0077ACD0_GUICursorScrollDownMessage_Clone.cpp
+// FUNCTION: 0x0077ACD0
+void *GUICursorScrollDownMessage::Clone()
+{
+    return new GUICursorScrollDownMessage(*this);
+}
+
+// From src/Messaging/0x0077AD40_GUICursorScrollDownMessage_GetName.cpp
+// FUNCTION: 0x0077AD40
+void *GUICursorScrollDownMessage::GetName()
+{
+    static ECBase::ECString s_name(L"GUICursorScrollDownMessage");
+    return &s_name;
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
@@ -1376,6 +1718,21 @@ void ActivateLinearTargetModeMessage::InitType()
     }
 }
 
+// From src/Messaging/0x0077ADB0_ActivateLinearTargetModeMessage_Clone.cpp
+// FUNCTION: 0x0077ADB0
+void *ActivateLinearTargetModeMessage::Clone()
+{
+    return new ActivateLinearTargetModeMessage(*this);
+}
+
+// From src/Messaging/0x0077AE20_ActivateLinearTargetModeMessage_GetName.cpp
+// FUNCTION: 0x0077AE20
+void *ActivateLinearTargetModeMessage::GetName()
+{
+    static ECBase::ECString s_name(L"ActivateLinearTargetModeMessage");
+    return &s_name;
+}
+
 Messages::ClassInfo ActivateAnalogTargetModeMessage::s_classInfo = {-1, 0};
 
 unsigned int ActivateAnalogTargetModeMessage::GetType::s_guard;
@@ -1416,6 +1773,21 @@ void ActivateAnalogTargetModeMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
+}
+
+// From src/Messaging/0x0077AE90_ActivateAnalogTargetModeMessage_Clone.cpp
+// FUNCTION: 0x0077AE90
+void *ActivateAnalogTargetModeMessage::Clone()
+{
+    return new ActivateAnalogTargetModeMessage(*this);
+}
+
+// From src/Messaging/0x0077AF00_ActivateAnalogTargetModeMessage_GetName.cpp
+// FUNCTION: 0x0077AF00
+void *ActivateAnalogTargetModeMessage::GetName()
+{
+    static ECBase::ECString s_name(L"ActivateAnalogTargetModeMessage");
+    return &s_name;
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
@@ -1483,6 +1855,21 @@ void SkipDialogMessage::InitType()
     }
 }
 
+// From src/Messaging/0x0077AF70_SkipDialogMessage_Clone.cpp
+// FUNCTION: 0x0077AF70
+void *SkipDialogMessage::Clone()
+{
+    return new SkipDialogMessage(*this);
+}
+
+// From src/Messaging/0x0077AFE0_SkipDialogMessage_GetName.cpp
+// FUNCTION: 0x0077AFE0
+void *SkipDialogMessage::GetName()
+{
+    static ECBase::ECString s_name(L"SkipDialogMessage");
+    return &s_name;
+}
+
 // From src/Messaging/0x007724E0_SelectResponseMessage_GetType.cpp
 // FUNCTION: 0x007724E0
 void *SelectResponseMessage::GetType()
@@ -1519,6 +1906,22 @@ void SelectResponseMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
+}
+
+// From src/Messaging/0x0077B050_SelectResponseMessage_Clone.cpp
+// FUNCTION: 0x0077B050
+void *SelectResponseMessage::Clone()
+{
+    SelectResponseMessage *p = new SelectResponseMessage(*this);
+    return p;
+}
+
+// From src/Messaging/0x0077B0C0_SelectResponseMessage_GetName.cpp
+// FUNCTION: 0x0077B0C0
+void *SelectResponseMessage::GetName()
+{
+    static ECBase::ECString s_name(L"SelectResponseMessage");
+    return &s_name;
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
@@ -1579,6 +1982,21 @@ void RequestTargetMessage::InitType()
     }
 }
 
+// From src/Messaging/0x0077B130_RequestTargetMessage_Clone.cpp
+// FUNCTION: 0x0077B130
+void *RequestTargetMessage::Clone()
+{
+    return new RequestTargetMessage(*this);
+}
+
+// From src/Messaging/0x0077B1A0_RequestTargetMessage_GetName.cpp
+// FUNCTION: 0x0077B1A0
+void *RequestTargetMessage::GetName()
+{
+    static ECBase::ECString s_name(L"RequestTargetMessage");
+    return &s_name;
+}
+
 // From src/Messaging/0x00772620_PerformAbilityMessage_GetType.cpp
 // FUNCTION: 0x00772620
 void *PerformAbilityMessage::GetType()
@@ -1615,6 +2033,21 @@ void PerformAbilityMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
+}
+
+// From src/Messaging/0x0077B210_PerformAbilityMessage_Clone.cpp
+// FUNCTION: 0x0077B210
+void *PerformAbilityMessage::Clone()
+{
+    return new PerformAbilityMessage(*this);
+}
+
+// From src/Messaging/0x0077B290_PerformAbilityMessage_GetName.cpp
+// FUNCTION: 0x0077B290
+void *PerformAbilityMessage::GetName()
+{
+    static ECBase::ECString s_name(L"PerformAbilityMessage");
+    return &s_name;
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
@@ -1680,6 +2113,21 @@ void GiftItemMessage::InitType()
     }
 }
 
+// From src/Messaging/0x0077B300_GiftItemMessage_Clone.cpp
+// FUNCTION: 0x0077B300
+void *GiftItemMessage::Clone()
+{
+    return new GiftItemMessage(*this);
+}
+
+// From src/Messaging/0x0077B370_GiftItemMessage_GetName.cpp
+// FUNCTION: 0x0077B370
+void *GiftItemMessage::GetName()
+{
+    static ECBase::ECString s_name(L"GiftItemMessage");
+    return &s_name;
+}
+
 // From src/Messaging/0x00772760_IsValidTargetMessage_GetType.cpp
 // FUNCTION: 0x00772760
 void *IsValidTargetMessage::GetType()
@@ -1716,6 +2164,21 @@ void IsValidTargetMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
+}
+
+// From src/Messaging/0x0077B3E0_IsValidTargetMessage_Clone.cpp
+// FUNCTION: 0x0077B3E0
+void *IsValidTargetMessage::Clone()
+{
+    return new IsValidTargetMessage(*this);
+}
+
+// From src/Messaging/0x0077B450_IsValidTargetMessage_GetName.cpp
+// FUNCTION: 0x0077B450
+void *IsValidTargetMessage::GetName()
+{
+    static ECBase::ECString s_name(L"IsValidTargetMessage");
+    return &s_name;
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
@@ -1776,6 +2239,21 @@ void SelectNextHostileTargetMessage::InitType()
     }
 }
 
+// From src/Messaging/0x0077B4C0_SelectNextHostileTargetMessage_Clone.cpp
+// FUNCTION: 0x0077B4C0
+void *SelectNextHostileTargetMessage::Clone()
+{
+    return new SelectNextHostileTargetMessage(*this);
+}
+
+// From src/Messaging/0x0077B530_SelectNextHostileTargetMessage_GetName.cpp
+// FUNCTION: 0x0077B530
+void *SelectNextHostileTargetMessage::GetName()
+{
+    static ECBase::ECString s_name(L"SelectNextHostileTargetMessage");
+    return &s_name;
+}
+
 // From src/Messaging/0x007728A0_SelectPreviousHostileTargetMessage_GetType.cpp
 // FUNCTION: 0x007728A0
 void *SelectPreviousHostileTargetMessage::GetType()
@@ -1812,6 +2290,21 @@ void SelectPreviousHostileTargetMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
+}
+
+// From src/Messaging/0x0077B5A0_SelectPreviousHostileTargetMessage_Clone.cpp
+// FUNCTION: 0x0077B5A0
+void *SelectPreviousHostileTargetMessage::Clone()
+{
+    return new SelectPreviousHostileTargetMessage(*this);
+}
+
+// From src/Messaging/0x0077B610_SelectPreviousHostileTargetMessage_GetName.cpp
+// FUNCTION: 0x0077B610
+void *SelectPreviousHostileTargetMessage::GetName()
+{
+    static ECBase::ECString s_name(L"SelectPreviousHostileTargetMessage");
+    return &s_name;
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
@@ -1872,6 +2365,21 @@ void SelectNextUsableObjectMessage::InitType()
     }
 }
 
+// From src/Messaging/0x0077B680_SelectNextUsableObjectMessage_Clone.cpp
+// FUNCTION: 0x0077B680
+void *SelectNextUsableObjectMessage::Clone()
+{
+    return new SelectNextUsableObjectMessage(*this);
+}
+
+// From src/Messaging/0x0077B6F0_SelectNextUsableObjectMessage_GetName.cpp
+// FUNCTION: 0x0077B6F0
+void *SelectNextUsableObjectMessage::GetName()
+{
+    static ECBase::ECString s_name(L"SelectNextUsableObjectMessage");
+    return &s_name;
+}
+
 // From src/Messaging/0x007729E0_SelectPreviousUsableObjectMessage_GetType.cpp
 // FUNCTION: 0x007729E0
 void *SelectPreviousUsableObjectMessage::GetType()
@@ -1908,6 +2416,21 @@ void SelectPreviousUsableObjectMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
+}
+
+// From src/Messaging/0x0077B760_SelectPreviousUsableObjectMessage_Clone.cpp
+// FUNCTION: 0x0077B760
+void *SelectPreviousUsableObjectMessage::Clone()
+{
+    return new SelectPreviousUsableObjectMessage(*this);
+}
+
+// From src/Messaging/0x0077B7D0_SelectPreviousUsableObjectMessage_GetName.cpp
+// FUNCTION: 0x0077B7D0
+void *SelectPreviousUsableObjectMessage::GetName()
+{
+    static ECBase::ECString s_name(L"SelectPreviousUsableObjectMessage");
+    return &s_name;
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
@@ -1968,6 +2491,21 @@ void SelectNextCreatureTargetMessage::InitType()
     }
 }
 
+// From src/Messaging/0x0077B840_SelectNextCreatureTargetMessage_Clone.cpp
+// FUNCTION: 0x0077B840
+void *SelectNextCreatureTargetMessage::Clone()
+{
+    return new SelectNextCreatureTargetMessage(*this);
+}
+
+// From src/Messaging/0x0077B8B0_SelectNextCreatureTargetMessage_GetName.cpp
+// FUNCTION: 0x0077B8B0
+void *SelectNextCreatureTargetMessage::GetName()
+{
+    static ECBase::ECString s_name(L"SelectNextCreatureTargetMessage");
+    return &s_name;
+}
+
 // From src/Messaging/0x00772B20_SelectPreviousCreatureTargetMessage_GetType.cpp
 // FUNCTION: 0x00772B20
 void *SelectPreviousCreatureTargetMessage::GetType()
@@ -2006,6 +2544,21 @@ void SelectPreviousCreatureTargetMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
+}
+
+// From src/Messaging/0x0077B920_SelectPreviousCreatureTargetMessage_Clone.cpp
+// FUNCTION: 0x0077B920
+void *SelectPreviousCreatureTargetMessage::Clone()
+{
+    return new SelectPreviousCreatureTargetMessage(*this);
+}
+
+// From src/Messaging/0x0077B990_SelectPreviousCreatureTargetMessage_GetName.cpp
+// FUNCTION: 0x0077B990
+void *SelectPreviousCreatureTargetMessage::GetName()
+{
+    static ECBase::ECString s_name(L"SelectPreviousCreatureTargetMessage");
+    return &s_name;
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
@@ -2063,13 +2616,22 @@ void ToggleFullScreenGUIMessage::InitType()
     }
 }
 
-// From
-// src/Messaging/0x00772CE0_ToggleFullScreenGUIMessage_ToggleFullScreenGUIMessage_constToggleFullScreenGUIMe.cpp
-// FUNCTION: 0x00772CE0
-ToggleFullScreenGUIMessage::ToggleFullScreenGUIMessage(const ToggleFullScreenGUIMessage &other)
-    : Messages::GameMessage(other), name(other.name)
+// From src/Messaging/0x0077BA00_ToggleFullScreenGUIMessage_Clone.cpp
+// FUNCTION: 0x0077BA00
+void *ToggleFullScreenGUIMessage::Clone()
 {
+    return new ToggleFullScreenGUIMessage(*this);
 }
+
+// From src/Messaging/0x0077BA70_ToggleFullScreenGUIMessage_GetName.cpp
+// FUNCTION: 0x0077BA70
+void *ToggleFullScreenGUIMessage::GetName()
+{
+    static ECBase::ECString s_name(L"ToggleFullScreenGUIMessage");
+    return &s_name;
+}
+
+// FUNCTION: 0x00772CE0 ToggleFullScreenGUIMessage::ToggleFullScreenGUIMessage
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void GUICursorRightButtonDblClickMessage::vf28(int)
@@ -2129,6 +2691,21 @@ void DisplayLastFullScreenGUIMessage::InitType()
     }
 }
 
+// From src/Messaging/0x0077BAE0_DisplayLastFullScreenGUIMessage_Clone.cpp
+// FUNCTION: 0x0077BAE0
+void *DisplayLastFullScreenGUIMessage::Clone()
+{
+    return new DisplayLastFullScreenGUIMessage(*this);
+}
+
+// From src/Messaging/0x0077BB50_DisplayLastFullScreenGUIMessage_GetName.cpp
+// FUNCTION: 0x0077BB50
+void *DisplayLastFullScreenGUIMessage::GetName()
+{
+    static ECBase::ECString s_name(L"DisplayLastFullScreenGUIMessage");
+    return &s_name;
+}
+
 // From src/Messaging/0x00772DF0_ToggleMainInterfaceMessage_GetType.cpp
 // FUNCTION: 0x00772DF0
 void *ToggleMainInterfaceMessage::GetType()
@@ -2165,6 +2742,21 @@ void ToggleMainInterfaceMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
+}
+
+// From src/Messaging/0x0077BBC0_ToggleMainInterfaceMessage_Clone.cpp
+// FUNCTION: 0x0077BBC0
+void *ToggleMainInterfaceMessage::Clone()
+{
+    return new ToggleMainInterfaceMessage(*this);
+}
+
+// From src/Messaging/0x0077BC30_ToggleMainInterfaceMessage_GetName.cpp
+// FUNCTION: 0x0077BC30
+void *ToggleMainInterfaceMessage::GetName()
+{
+    static ECBase::ECString s_name(L"ToggleMainInterfaceMessage");
+    return &s_name;
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
@@ -2229,6 +2821,21 @@ void PopGUIScreenMessage::InitType()
     }
 }
 
+// From src/Messaging/0x0077BCA0_PopGUIScreenMessage_Clone.cpp
+// FUNCTION: 0x0077BCA0
+void *PopGUIScreenMessage::Clone()
+{
+    return new PopGUIScreenMessage(*this);
+}
+
+// From src/Messaging/0x0077BD10_PopGUIScreenMessage_GetName.cpp
+// FUNCTION: 0x0077BD10
+void *PopGUIScreenMessage::GetName()
+{
+    static ECBase::ECString s_name(L"PopGUIScreenMessage");
+    return &s_name;
+}
+
 // From src/Messaging/0x00772FB0_ConsumeTutorialMessage_GetType.cpp
 // FUNCTION: 0x00772FB0
 void *ConsumeTutorialMessage::GetType()
@@ -2287,6 +2894,21 @@ void ConsumeTutorialMessage::InitType()
     }
 }
 
+// From src/Messaging/0x0077BD80_ConsumeTutorialMessage_Clone.cpp
+// FUNCTION: 0x0077BD80
+void *ConsumeTutorialMessage::Clone()
+{
+    return new ConsumeTutorialMessage(*this);
+}
+
+// From src/Messaging/0x0077BDF0_ConsumeTutorialMessage_GetName.cpp
+// FUNCTION: 0x0077BDF0
+void *ConsumeTutorialMessage::GetName()
+{
+    static ECBase::ECString s_name(L"ConsumeTutorialMessage");
+    return &s_name;
+}
+
 // From src/Messaging/0x00773050_CycleFullScreenGUILeftMessage_InitType.cpp
 // FUNCTION: 0x00773050
 void CycleFullScreenGUILeftMessage::InitType()
@@ -2306,6 +2928,21 @@ void CycleFullScreenGUILeftMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
+}
+
+// From src/Messaging/0x0077BE60_CycleFullScreenGUILeftMessage_Clone.cpp
+// FUNCTION: 0x0077BE60
+void *CycleFullScreenGUILeftMessage::Clone()
+{
+    return new CycleFullScreenGUILeftMessage(*this);
+}
+
+// From src/Messaging/0x0077BED0_CycleFullScreenGUILeftMessage_GetName.cpp
+// FUNCTION: 0x0077BED0
+void *CycleFullScreenGUILeftMessage::GetName()
+{
+    static ECBase::ECString s_name(L"CycleFullScreenGUILeftMessage");
+    return &s_name;
 }
 
 // From src/Messaging/0x007730B0_CycleFullScreenGUIRightMessage_GetType.cpp
@@ -2344,6 +2981,21 @@ void CycleFullScreenGUIRightMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
+}
+
+// From src/Messaging/0x0077BF40_CycleFullScreenGUIRightMessage_Clone.cpp
+// FUNCTION: 0x0077BF40
+void *CycleFullScreenGUIRightMessage::Clone()
+{
+    return new CycleFullScreenGUIRightMessage(*this);
+}
+
+// From src/Messaging/0x0077BFB0_CycleFullScreenGUIRightMessage_GetName.cpp
+// FUNCTION: 0x0077BFB0
+void *CycleFullScreenGUIRightMessage::GetName()
+{
+    static ECBase::ECString s_name(L"CycleFullScreenGUIRightMessage");
+    return &s_name;
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
@@ -2404,6 +3056,21 @@ void SetSaveLoadModeMessage::InitType()
     }
 }
 
+// From src/Messaging/0x0077C020_SetSaveLoadModeMessage_Clone.cpp
+// FUNCTION: 0x0077C020
+void *SetSaveLoadModeMessage::Clone()
+{
+    return new SetSaveLoadModeMessage(*this);
+}
+
+// From src/Messaging/0x0077C090_SetSaveLoadModeMessage_GetName.cpp
+// FUNCTION: 0x0077C090
+void *SetSaveLoadModeMessage::GetName()
+{
+    static ECBase::ECString s_name(L"SetSaveLoadModeMessage");
+    return &s_name;
+}
+
 // From src/Messaging/0x007731F0_DeleteSaveGameMessage_GetType.cpp
 // FUNCTION: 0x007731F0
 void *DeleteSaveGameMessage::GetType()
@@ -2440,6 +3107,21 @@ void DeleteSaveGameMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
+}
+
+// From src/Messaging/0x0077C100_DeleteSaveGameMessage_Clone.cpp
+// FUNCTION: 0x0077C100
+void *DeleteSaveGameMessage::Clone()
+{
+    return new DeleteSaveGameMessage(*this);
+}
+
+// From src/Messaging/0x0077C170_DeleteSaveGameMessage_GetName.cpp
+// FUNCTION: 0x0077C170
+void *DeleteSaveGameMessage::GetName()
+{
+    static ECBase::ECString s_name(L"DeleteSaveGameMessage");
+    return &s_name;
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
@@ -2500,6 +3182,21 @@ void SaveKeyFrameMessage::InitType()
     }
 }
 
+// From src/Messaging/0x0077C1E0_SaveKeyFrameMessage_Clone.cpp
+// FUNCTION: 0x0077C1E0
+void *SaveKeyFrameMessage::Clone()
+{
+    return new SaveKeyFrameMessage(*this);
+}
+
+// From src/Messaging/0x0077C250_SaveKeyFrameMessage_GetName.cpp
+// FUNCTION: 0x0077C250
+void *SaveKeyFrameMessage::GetName()
+{
+    static ECBase::ECString s_name(L"SaveKeyFrameMessage");
+    return &s_name;
+}
+
 // From src/Messaging/0x00773330_RefreshHeroesMessage_InitType.cpp
 // FUNCTION: 0x00773330
 void RefreshHeroesMessage::InitType()
@@ -2521,6 +3218,19 @@ void RefreshHeroesMessage::InitType()
     }
 }
 
+// FUNCTION: 0x0077C2C0
+void *RefreshHeroesMessage::Clone()
+{
+    return new RefreshHeroesMessage(*this);
+}
+
+// FUNCTION: 0x0077C330
+void *RefreshHeroesMessage::GetName()
+{
+    static ECBase::ECString s_name(L"RefreshHeroesMessage");
+    return &s_name;
+}
+
 // From src/Messaging/0x00773390_RefreshHeroesForImportMessage_InitType.cpp
 // FUNCTION: 0x00773390
 void RefreshHeroesForImportMessage::InitType()
@@ -2540,6 +3250,21 @@ void RefreshHeroesForImportMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
+}
+
+// From src/Messaging/0x0077C3A0_RefreshHeroesForImportMessage_Clone.cpp
+// FUNCTION: 0x0077C3A0
+void *RefreshHeroesForImportMessage::Clone()
+{
+    return new RefreshHeroesForImportMessage(*this);
+}
+
+// From src/Messaging/0x0077C410_RefreshHeroesForImportMessage_GetName.cpp
+// FUNCTION: 0x0077C410
+void *RefreshHeroesForImportMessage::GetName()
+{
+    static ECBase::ECString s_name(L"RefreshHeroesForImportMessage");
+    return &s_name;
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
@@ -2583,6 +3308,21 @@ void SelectHeroMessage::InitType()
     }
 }
 
+// From src/Messaging/0x0077C480_SelectHeroMessage_Clone.cpp
+// FUNCTION: 0x0077C480
+void *SelectHeroMessage::Clone()
+{
+    return new SelectHeroMessage(*this);
+}
+
+// From src/Messaging/0x0077C4F0_SelectHeroMessage_GetName.cpp
+// FUNCTION: 0x0077C4F0
+void *SelectHeroMessage::GetName()
+{
+    static ECBase::ECString s_name(L"SelectHeroMessage");
+    return &s_name;
+}
+
 // From src/Messaging/0x00773450_DeleteHeroMessage_GetType.cpp
 // FUNCTION: 0x00773450
 void *DeleteHeroMessage::GetType()
@@ -2621,6 +3361,21 @@ void DeleteHeroMessage::InitType()
     }
 }
 
+// From src/Messaging/0x0077C560_DeleteHeroMessage_Clone.cpp
+// FUNCTION: 0x0077C560
+void *DeleteHeroMessage::Clone()
+{
+    return new DeleteHeroMessage(*this);
+}
+
+// From src/Messaging/0x0077C5D0_DeleteHeroMessage_GetName.cpp
+// FUNCTION: 0x0077C5D0
+void *DeleteHeroMessage::GetName()
+{
+    static ECBase::ECString s_name(L"DeleteHeroMessage");
+    return &s_name;
+}
+
 // From src/Messaging/0x007734F0_UpdateHeroAppearanceMessage_InitType.cpp
 // FUNCTION: 0x007734F0
 void UpdateHeroAppearanceMessage::InitType()
@@ -2640,6 +3395,21 @@ void UpdateHeroAppearanceMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
+}
+
+// From src/Messaging/0x0077C640_UpdateHeroAppearanceMessage_Clone.cpp
+// FUNCTION: 0x0077C640
+void *UpdateHeroAppearanceMessage::Clone()
+{
+    return new UpdateHeroAppearanceMessage(*this);
+}
+
+// From src/Messaging/0x0077C6C0_UpdateHeroAppearanceMessage_GetName.cpp
+// FUNCTION: 0x0077C6C0
+void *UpdateHeroAppearanceMessage::GetName()
+{
+    static ECBase::ECString s_name(L"UpdateHeroAppearanceMessage");
+    return &s_name;
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
@@ -2694,6 +3464,21 @@ void ImportHeroMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
+}
+
+// From src/Messaging/0x0077C730_ImportHeroMessage_Clone.cpp
+// FUNCTION: 0x0077C730
+void *ImportHeroMessage::Clone()
+{
+    return new ImportHeroMessage(*this);
+}
+
+// From src/Messaging/0x0077C7A0_ImportHeroMessage_GetName.cpp
+// FUNCTION: 0x0077C7A0
+void *ImportHeroMessage::GetName()
+{
+    static ECBase::ECString s_name(L"ImportHeroMessage");
+    return &s_name;
 }
 
 // FUNCTION: 0x007735F0
@@ -2777,6 +3562,21 @@ void UsePlotActionMessage::InitType()
     }
 }
 
+// From src/Messaging/0x0077C810_UsePlotActionMessage_Clone.cpp
+// FUNCTION: 0x0077C810
+void *UsePlotActionMessage::Clone()
+{
+    return new UsePlotActionMessage(*this);
+}
+
+// From src/Messaging/0x0077C880_UsePlotActionMessage_GetName.cpp
+// FUNCTION: 0x0077C880
+void *UsePlotActionMessage::GetName()
+{
+    static ECBase::ECString s_name(L"UsePlotActionMessage");
+    return &s_name;
+}
+
 // From src/Messaging/0x007736C0_AcquireItemMessage_InitType.cpp
 // FUNCTION: 0x007736C0
 void AcquireItemMessage::InitType()
@@ -2796,6 +3596,21 @@ void AcquireItemMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
+}
+
+// From src/Messaging/0x0077C8F0_AcquireItemMessage_Clone.cpp
+// FUNCTION: 0x0077C8F0
+void *AcquireItemMessage::Clone()
+{
+    return new AcquireItemMessage(*this);
+}
+
+// From src/Messaging/0x0077C960_AcquireItemMessage_GetName.cpp
+// FUNCTION: 0x0077C960
+void *AcquireItemMessage::GetName()
+{
+    static ECBase::ECString s_name(L"AcquireItemMessage");
+    return &s_name;
 }
 
 // From src/Messaging/0x00773720_AcquireAllItemsMessage_GetType.cpp
@@ -2834,6 +3649,22 @@ void AcquireAllItemsMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
+}
+
+// From src/Messaging/0x0077C9D0_AcquireAllItemsMessage_Clone.cpp
+// FUNCTION: 0x0077C9D0
+void *AcquireAllItemsMessage::Clone()
+{
+    AcquireAllItemsMessage *p = new AcquireAllItemsMessage(*this);
+    return p;
+}
+
+// From src/Messaging/0x0077CA40_AcquireAllItemsMessage_GetName.cpp
+// FUNCTION: 0x0077CA40
+void *AcquireAllItemsMessage::GetName()
+{
+    static ECBase::ECString s_name(L"AcquireAllItemsMessage");
+    return &s_name;
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
@@ -2889,6 +3720,22 @@ void DropItemMessage::InitType()
     }
 }
 
+// From src/Messaging/0x0077CAB0_DropItemMessage_Clone.cpp
+// FUNCTION: 0x0077CAB0
+void *DropItemMessage::Clone()
+{
+    DropItemMessage *p = new DropItemMessage(*this);
+    return p;
+}
+
+// From src/Messaging/0x0077CB20_DropItemMessage_GetName.cpp
+// FUNCTION: 0x0077CB20
+void *DropItemMessage::GetName()
+{
+    static ECBase::ECString s_name(L"DropItemMessage");
+    return &s_name;
+}
+
 // From src/Messaging/0x00773820_EquipItemMessage_GetType.cpp
 // FUNCTION: 0x00773820
 void *EquipItemMessage::GetType()
@@ -2925,6 +3772,21 @@ void EquipItemMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
+}
+
+// From src/Messaging/0x0077CB90_EquipItemMessage_Clone.cpp
+// FUNCTION: 0x0077CB90
+void *EquipItemMessage::Clone()
+{
+    return new EquipItemMessage(*this);
+}
+
+// From src/Messaging/0x0077CC00_EquipItemMessage_GetName.cpp
+// FUNCTION: 0x0077CC00
+void *EquipItemMessage::GetName()
+{
+    static ECBase::ECString s_name(L"EquipItemMessage");
+    return &s_name;
 }
 
 // FUNCTION: 0x007738C0
@@ -2980,6 +3842,21 @@ void UnequipItemMessage::InitType()
     }
 }
 
+// From src/Messaging/0x0077CC70_UnequipItemMessage_Clone.cpp
+// FUNCTION: 0x0077CC70
+void *UnequipItemMessage::Clone()
+{
+    return new UnequipItemMessage(*this);
+}
+
+// From src/Messaging/0x0077CCE0_UnequipItemMessage_GetName.cpp
+// FUNCTION: 0x0077CCE0
+void *UnequipItemMessage::GetName()
+{
+    static ECBase::ECString s_name(L"UnequipItemMessage");
+    return &s_name;
+}
+
 // From src/Messaging/0x00773950_SwitchWeaponSetNowMessage_GetType.cpp
 // FUNCTION: 0x00773950
 void *SwitchWeaponSetNowMessage::GetType()
@@ -3018,6 +3895,21 @@ void SwitchWeaponSetNowMessage::InitType()
     }
 }
 
+// From src/Messaging/0x0077CD50_SwitchWeaponSetNowMessage_Clone.cpp
+// FUNCTION: 0x0077CD50
+void *SwitchWeaponSetNowMessage::Clone()
+{
+    return new SwitchWeaponSetNowMessage(*this);
+}
+
+// From src/Messaging/0x0077CDC0_SwitchWeaponSetNowMessage_GetName.cpp
+// FUNCTION: 0x0077CDC0
+void *SwitchWeaponSetNowMessage::GetName()
+{
+    static ECBase::ECString s_name(L"SwitchWeaponSetNowMessage");
+    return &s_name;
+}
+
 // From src/Messaging/0x007739F0_DisplayContextMenuMessage_GetType.cpp
 // FUNCTION: 0x007739F0
 void *DisplayContextMenuMessage::GetType()
@@ -3054,6 +3946,21 @@ void DisplayContextMenuMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
+}
+
+// From src/Messaging/0x0077CE30_DisplayContextMenuMessage_Clone.cpp
+// FUNCTION: 0x0077CE30
+void *DisplayContextMenuMessage::Clone()
+{
+    return new DisplayContextMenuMessage(*this);
+}
+
+// From src/Messaging/0x0077CEA0_DisplayContextMenuMessage_GetName.cpp
+// FUNCTION: 0x0077CEA0
+void *DisplayContextMenuMessage::GetName()
+{
+    static ECBase::ECString s_name(L"DisplayContextMenuMessage");
+    return &s_name;
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
@@ -3118,6 +4025,21 @@ void HideContextMenuMessage::InitType()
     }
 }
 
+// From src/Messaging/0x0077CF10_HideContextMenuMessage_Clone.cpp
+// FUNCTION: 0x0077CF10
+void *HideContextMenuMessage::Clone()
+{
+    return new HideContextMenuMessage(*this);
+}
+
+// From src/Messaging/0x0077CF80_HideContextMenuMessage_GetName.cpp
+// FUNCTION: 0x0077CF80
+void *HideContextMenuMessage::GetName()
+{
+    static ECBase::ECString s_name(L"HideContextMenuMessage");
+    return &s_name;
+}
+
 // From src/Messaging/0x00773B30_PerformUseObjectMessage_GetType.cpp
 // FUNCTION: 0x00773B30
 void *PerformUseObjectMessage::GetType()
@@ -3154,6 +4076,21 @@ void PerformUseObjectMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
+}
+
+// From src/Messaging/0x0077CFF0_PerformUseObjectMessage_Clone.cpp
+// FUNCTION: 0x0077CFF0
+void *PerformUseObjectMessage::Clone()
+{
+    return new PerformUseObjectMessage(*this);
+}
+
+// From src/Messaging/0x0077D070_PerformUseObjectMessage_GetName.cpp
+// FUNCTION: 0x0077D070
+void *PerformUseObjectMessage::GetName()
+{
+    static ECBase::ECString s_name(L"PerformUseObjectMessage");
+    return &s_name;
 }
 
 // FUNCTION: 0x00773BD0
@@ -3210,6 +4147,21 @@ void InventoryClosedMessage::InitType()
     }
 }
 
+// From src/Messaging/0x0077D0E0_InventoryClosedMessage_Clone.cpp
+// FUNCTION: 0x0077D0E0
+void *InventoryClosedMessage::Clone()
+{
+    return new InventoryClosedMessage(*this);
+}
+
+// From src/Messaging/0x0077D150_InventoryClosedMessage_GetName.cpp
+// FUNCTION: 0x0077D150
+void *InventoryClosedMessage::GetName()
+{
+    static ECBase::ECString s_name(L"InventoryClosedMessage");
+    return &s_name;
+}
+
 // From src/Messaging/0x00773C70_SelectCharacterMessage_GetType.cpp
 // FUNCTION: 0x00773C70
 void *SelectCharacterMessage::GetType()
@@ -3246,6 +4198,21 @@ void SelectCharacterMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
+}
+
+// From src/Messaging/0x0077D1C0_SelectCharacterMessage_Clone.cpp
+// FUNCTION: 0x0077D1C0
+void *SelectCharacterMessage::Clone()
+{
+    return new SelectCharacterMessage(*this);
+}
+
+// From src/Messaging/0x0077D230_SelectCharacterMessage_GetName.cpp
+// FUNCTION: 0x0077D230
+void *SelectCharacterMessage::GetName()
+{
+    static ECBase::ECString s_name(L"SelectCharacterMessage");
+    return &s_name;
 }
 
 // From src/Messaging/0x00773D10_SelectNextCharacterMessage_GetType.cpp
@@ -3310,6 +4277,21 @@ void SelectNextCharacterMessage::InitType()
     }
 }
 
+// From src/Messaging/0x0077D2A0_SelectNextCharacterMessage_Clone.cpp
+// FUNCTION: 0x0077D2A0
+void *SelectNextCharacterMessage::Clone()
+{
+    return new SelectNextCharacterMessage(*this);
+}
+
+// From src/Messaging/0x0077D310_SelectNextCharacterMessage_GetName.cpp
+// FUNCTION: 0x0077D310
+void *SelectNextCharacterMessage::GetName()
+{
+    static ECBase::ECString s_name(L"SelectNextCharacterMessage");
+    return &s_name;
+}
+
 // From src/Messaging/0x00773DB0_SelectPreviousCharacterMessage_GetType.cpp
 // FUNCTION: 0x00773DB0
 void *SelectPreviousCharacterMessage::GetType()
@@ -3346,6 +4328,22 @@ void SelectPreviousCharacterMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
+}
+
+// From src/Messaging/0x0077D380_SelectPreviousCharacterMessage_Clone.cpp
+// FUNCTION: 0x0077D380
+void *SelectPreviousCharacterMessage::Clone()
+{
+    Messages::Message *p = new SelectPreviousCharacterMessage(*this);
+    return p;
+}
+
+// From src/Messaging/0x0077D3F0_SelectPreviousCharacterMessage_GetName.cpp
+// FUNCTION: 0x0077D3F0
+void *SelectPreviousCharacterMessage::GetName()
+{
+    static ECBase::ECString s_name(L"SelectPreviousCharacterMessage");
+    return &s_name;
 }
 
 // From src/Messaging/0x00773E50_ToggleFullPartySelectMessage_GetType.cpp
@@ -3410,6 +4408,21 @@ void ToggleFullPartySelectMessage::InitType()
     }
 }
 
+// From src/Messaging/0x0077D460_ToggleFullPartySelectMessage_Clone.cpp
+// FUNCTION: 0x0077D460
+void *ToggleFullPartySelectMessage::Clone()
+{
+    return new ToggleFullPartySelectMessage(*this);
+}
+
+// From src/Messaging/0x0077D4D0_ToggleFullPartySelectMessage_GetName.cpp
+// FUNCTION: 0x0077D4D0
+void *ToggleFullPartySelectMessage::GetName()
+{
+    static ECBase::ECString s_name(L"ToggleFullPartySelectMessage");
+    return &s_name;
+}
+
 // From src/Messaging/0x00773EF0_ToggleHoldPartyMessage_GetType.cpp
 // FUNCTION: 0x00773EF0
 void *ToggleHoldPartyMessage::GetType()
@@ -3446,6 +4459,21 @@ void ToggleHoldPartyMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
+}
+
+// From src/Messaging/0x0077D540_ToggleHoldPartyMessage_Clone.cpp
+// FUNCTION: 0x0077D540
+void *ToggleHoldPartyMessage::Clone()
+{
+    return new ToggleHoldPartyMessage(*this);
+}
+
+// From src/Messaging/0x0077D5B0_ToggleHoldPartyMessage_GetName.cpp
+// FUNCTION: 0x0077D5B0
+void *ToggleHoldPartyMessage::GetName()
+{
+    static ECBase::ECString s_name(L"ToggleHoldPartyMessage");
+    return &s_name;
 }
 
 // From src/Messaging/0x00773F90_SelectPartyMemberUnderCursorMessage_GetType.cpp
@@ -3512,6 +4540,21 @@ void SelectPartyMemberUnderCursorMessage::InitType()
     }
 }
 
+// From src/Messaging/0x0077D620_SelectPartyMemberUnderCursorMessage_Clone.cpp
+// FUNCTION: 0x0077D620
+void *SelectPartyMemberUnderCursorMessage::Clone()
+{
+    return new SelectPartyMemberUnderCursorMessage(*this);
+}
+
+// From src/Messaging/0x0077D690_SelectPartyMemberUnderCursorMessage_GetName.cpp
+// FUNCTION: 0x0077D690
+void *SelectPartyMemberUnderCursorMessage::GetName()
+{
+    static ECBase::ECString s_name(L"SelectPartyMemberUnderCursorMessage");
+    return &s_name;
+}
+
 // FUNCTION: 0x00774030
 void IsValidTargetMessage::Read(void *stream)
 {
@@ -3554,6 +4597,21 @@ void SelectHostileUnderCursorMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
+}
+
+// From src/Messaging/0x0077D700_SelectHostileUnderCursorMessage_Clone.cpp
+// FUNCTION: 0x0077D700
+void *SelectHostileUnderCursorMessage::Clone()
+{
+    return new SelectHostileUnderCursorMessage(*this);
+}
+
+// From src/Messaging/0x0077D770_SelectHostileUnderCursorMessage_GetName.cpp
+// FUNCTION: 0x0077D770
+void *SelectHostileUnderCursorMessage::GetName()
+{
+    static ECBase::ECString s_name(L"SelectHostileUnderCursorMessage");
+    return &s_name;
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
@@ -3623,6 +4681,21 @@ void CenterOnObjectUnderCursorMessage::InitType()
     }
 }
 
+// From src/Messaging/0x0077D7E0_CenterOnObjectUnderCursorMessage_Clone.cpp
+// FUNCTION: 0x0077D7E0
+void *CenterOnObjectUnderCursorMessage::Clone()
+{
+    return new CenterOnObjectUnderCursorMessage(*this);
+}
+
+// From src/Messaging/0x0077D850_CenterOnObjectUnderCursorMessage_GetName.cpp
+// FUNCTION: 0x0077D850
+void *CenterOnObjectUnderCursorMessage::GetName()
+{
+    static ECBase::ECString s_name(L"CenterOnObjectUnderCursorMessage");
+    return &s_name;
+}
+
 // From src/Messaging/0x00774190_CenterOnMainPartyMemberMessage_GetType.cpp
 // FUNCTION: 0x00774190
 void *CenterOnMainPartyMemberMessage::GetType()
@@ -3659,6 +4732,21 @@ void CenterOnMainPartyMemberMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
+}
+
+// From src/Messaging/0x0077D8C0_CenterOnMainPartyMemberMessage_Clone.cpp
+// FUNCTION: 0x0077D8C0
+void *CenterOnMainPartyMemberMessage::Clone()
+{
+    return new CenterOnMainPartyMemberMessage(*this);
+}
+
+// From src/Messaging/0x0077D930_CenterOnMainPartyMemberMessage_GetName.cpp
+// FUNCTION: 0x0077D930
+void *CenterOnMainPartyMemberMessage::GetName()
+{
+    static ECBase::ECString s_name(L"CenterOnMainPartyMemberMessage");
+    return &s_name;
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
@@ -3723,6 +4811,21 @@ void CenterOnObjectMessage::InitType()
     }
 }
 
+// From src/Messaging/0x0077D9A0_CenterOnObjectMessage_Clone.cpp
+// FUNCTION: 0x0077D9A0
+void *CenterOnObjectMessage::Clone()
+{
+    return new CenterOnObjectMessage(*this);
+}
+
+// From src/Messaging/0x0077DA10_CenterOnObjectMessage_GetName.cpp
+// FUNCTION: 0x0077DA10
+void *CenterOnObjectMessage::GetName()
+{
+    static ECBase::ECString s_name(L"CenterOnObjectMessage");
+    return &s_name;
+}
+
 // From src/Messaging/0x007742D0_AcceptChantersQuestMessage_GetType.cpp
 // FUNCTION: 0x007742D0
 void *AcceptChantersQuestMessage::GetType()
@@ -3759,6 +4862,21 @@ void AcceptChantersQuestMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
+}
+
+// From src/Messaging/0x0077DA80_AcceptChantersQuestMessage_Clone.cpp
+// FUNCTION: 0x0077DA80
+void *AcceptChantersQuestMessage::Clone()
+{
+    return new AcceptChantersQuestMessage(*this);
+}
+
+// From src/Messaging/0x0077DAF0_AcceptChantersQuestMessage_GetName.cpp
+// FUNCTION: 0x0077DAF0
+void *AcceptChantersQuestMessage::GetName()
+{
+    static ECBase::ECString s_name(L"AcceptChantersQuestMessage");
+    return &s_name;
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
@@ -3819,6 +4937,21 @@ void ClearChanterBoardMessage::InitType()
     }
 }
 
+// From src/Messaging/0x0077DB60_ClearChanterBoardMessage_Clone.cpp
+// FUNCTION: 0x0077DB60
+void *ClearChanterBoardMessage::Clone()
+{
+    return new ClearChanterBoardMessage(*this);
+}
+
+// From src/Messaging/0x0077DBD0_ClearChanterBoardMessage_GetName.cpp
+// FUNCTION: 0x0077DBD0
+void *ClearChanterBoardMessage::GetName()
+{
+    static ECBase::ECString s_name(L"ClearChanterBoardMessage");
+    return (void *)&s_name;
+}
+
 // From src/Messaging/0x00774410_ApplyPartyPickerChangesMessage_GetType.cpp
 // FUNCTION: 0x00774410
 void *ApplyPartyPickerChangesMessage::GetType()
@@ -3861,6 +4994,21 @@ void ApplyPartyPickerChangesMessage::InitType()
     }
 }
 
+// From src/Messaging/0x0077DC40_ApplyPartyPickerChangesMessage_Clone.cpp
+// FUNCTION: 0x0077DC40
+void *ApplyPartyPickerChangesMessage::Clone()
+{
+    return new ApplyPartyPickerChangesMessage(*this);
+}
+
+// From src/Messaging/0x0077DCB0_ApplyPartyPickerChangesMessage_GetName.cpp
+// FUNCTION: 0x0077DCB0
+void *ApplyPartyPickerChangesMessage::GetName()
+{
+    static ECBase::ECString s_name(L"ApplyPartyPickerChangesMessage");
+    return &s_name;
+}
+
 // From src/Messaging/0x007744B0_MakeDonationMessage_GetType.cpp
 // FUNCTION: 0x007744B0
 void *MakeDonationMessage::GetType()
@@ -3897,6 +5045,21 @@ void MakeDonationMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
+}
+
+// From src/Messaging/0x0077DD20_MakeDonationMessage_Clone.cpp
+// FUNCTION: 0x0077DD20
+void *MakeDonationMessage::Clone()
+{
+    return new MakeDonationMessage(*this);
+}
+
+// From src/Messaging/0x0077DD90_MakeDonationMessage_GetName.cpp
+// FUNCTION: 0x0077DD90
+void *MakeDonationMessage::GetName()
+{
+    static ECBase::ECString s_name(L"MakeDonationMessage");
+    return &s_name;
 }
 
 // From
@@ -3979,13 +5142,22 @@ void MarkCodexAsReadMessage::InitType()
     }
 }
 
-// From
-// src/Messaging/0x00774650_MarkCodexAsReadMessage_MarkCodexAsReadMessage_constMarkCodexAsReadMessage.cpp
-// FUNCTION: 0x00774650
-MarkCodexAsReadMessage::MarkCodexAsReadMessage(const MarkCodexAsReadMessage &other)
-    : Messages::GameMessage(other), name(other.name)
+// From src/Messaging/0x0077DE00_MarkCodexAsReadMessage_Clone.cpp
+// FUNCTION: 0x0077DE00
+void *MarkCodexAsReadMessage::Clone()
 {
+    return new MarkCodexAsReadMessage(*this);
 }
+
+// From src/Messaging/0x0077DE70_MarkCodexAsReadMessage_GetName.cpp
+// FUNCTION: 0x0077DE70
+void *MarkCodexAsReadMessage::GetName()
+{
+    static ECBase::ECString s_name(L"MarkCodexAsReadMessage");
+    return &s_name;
+}
+
+// FUNCTION: 0x00774650 MarkCodexAsReadMessage::MarkCodexAsReadMessage
 
 // From src/Messaging/0x007746C0_MarkAllCodexAsReadMessage_GetType.cpp
 // FUNCTION: 0x007746C0
@@ -4023,6 +5195,21 @@ void MarkAllCodexAsReadMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
+}
+
+// From src/Messaging/0x0077DEE0_MarkAllCodexAsReadMessage_Clone.cpp
+// FUNCTION: 0x0077DEE0
+void *MarkAllCodexAsReadMessage::Clone()
+{
+    return new MarkAllCodexAsReadMessage(*this);
+}
+
+// From src/Messaging/0x0077DF50_MarkAllCodexAsReadMessage_GetName.cpp
+// FUNCTION: 0x0077DF50
+void *MarkAllCodexAsReadMessage::GetName()
+{
+    static ECBase::ECString s_name(L"MarkAllCodexAsReadMessage");
+    return &s_name;
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
@@ -4092,6 +5279,21 @@ void PauseMessage::InitType()
     }
 }
 
+// From src/Messaging/0x0077DFC0_PauseMessage_Clone.cpp
+// FUNCTION: 0x0077DFC0
+void *PauseMessage::Clone()
+{
+    return new PauseMessage(*this);
+}
+
+// From src/Messaging/0x0077E030_PauseMessage_GetName.cpp
+// FUNCTION: 0x0077E030
+void *PauseMessage::GetName()
+{
+    static ECBase::ECString s_name(L"PauseMessage");
+    return &s_name;
+}
+
 // From src/Messaging/0x00774800_UnpauseMessage_GetType.cpp
 // FUNCTION: 0x00774800
 void *UnpauseMessage::GetType()
@@ -4128,6 +5330,21 @@ void UnpauseMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
+}
+
+// From src/Messaging/0x0077E0A0_UnpauseMessage_Clone.cpp
+// FUNCTION: 0x0077E0A0
+void *UnpauseMessage::Clone()
+{
+    return new UnpauseMessage(*this);
+}
+
+// From src/Messaging/0x0077E110_UnpauseMessage_GetName.cpp
+// FUNCTION: 0x0077E110
+void *UnpauseMessage::GetName()
+{
+    static ECBase::ECString s_name(L"UnpauseMessage");
+    return &s_name;
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
@@ -4180,6 +5397,21 @@ void UserTogglePauseMessage::InitType()
     }
 }
 
+// From src/Messaging/0x0077E180_UserTogglePauseMessage_Clone.cpp
+// FUNCTION: 0x0077E180
+void *UserTogglePauseMessage::Clone()
+{
+    return new UserTogglePauseMessage(*this);
+}
+
+// From src/Messaging/0x0077E1F0_UserTogglePauseMessage_GetName.cpp
+// FUNCTION: 0x0077E1F0
+void *UserTogglePauseMessage::GetName()
+{
+    static ECBase::ECString s_name(L"UserTogglePauseMessage");
+    return &s_name;
+}
+
 // Read: the exe has one body for every message that reads a single string; the linker folds this with
 // GUI::GoToCodexMessage::Read (0x006092D0), the only copy the address library names.
 void HideGUIScreenMessage::Read(void *stream)
@@ -4206,6 +5438,21 @@ void RefreshCreditEntriesMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
+}
+
+// From src/Messaging/0x0077E260_RefreshCreditEntriesMessage_Clone.cpp
+// FUNCTION: 0x0077E260
+void *RefreshCreditEntriesMessage::Clone()
+{
+    return new RefreshCreditEntriesMessage(*this);
+}
+
+// From src/Messaging/0x0077E2D0_RefreshCreditEntriesMessage_GetName.cpp
+// FUNCTION: 0x0077E2D0
+void *RefreshCreditEntriesMessage::GetName()
+{
+    static ECBase::ECString s_name(L"RefreshCreditEntriesMessage");
+    return &s_name;
 }
 
 // Read: the exe has one body for every message that reads a single string; the linker folds this with
@@ -4238,6 +5485,21 @@ void ShowCreditsMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
+}
+
+// From src/Messaging/0x0077E340_ShowCreditsMessage_Clone.cpp
+// FUNCTION: 0x0077E340
+void *ShowCreditsMessage::Clone()
+{
+    return new ShowCreditsMessage(*this);
+}
+
+// From src/Messaging/0x0077E3B0_ShowCreditsMessage_GetName.cpp
+// FUNCTION: 0x0077E3B0
+void *ShowCreditsMessage::GetName()
+{
+    static ECBase::ECString s_name(L"ShowCreditsMessage");
+    return &s_name;
 }
 
 // FUNCTION: 0x007749C0
@@ -4297,12 +5559,22 @@ void RimLoadedMessage::InitType()
     }
 }
 
-// From
-// src/Messaging/0x00774AA0_RimLoadedMessage_RimLoadedMessage_constRimLoadedMessage.cpp
-// FUNCTION: 0x00774AA0
-RimLoadedMessage::RimLoadedMessage(const RimLoadedMessage &other) : Messages::GameMessage(other), rimName(other.rimName)
+// From src/Messaging/0x0077E420_RimLoadedMessage_Clone.cpp
+// FUNCTION: 0x0077E420
+void *RimLoadedMessage::Clone()
 {
+    return new RimLoadedMessage(*this);
 }
+
+// From src/Messaging/0x0077E490_RimLoadedMessage_GetName.cpp
+// FUNCTION: 0x0077E490
+void *RimLoadedMessage::GetName()
+{
+    static ECBase::ECString s_name(L"RimLoadedMessage");
+    return &s_name;
+}
+
+// FUNCTION: 0x00774AA0 RimLoadedMessage::RimLoadedMessage
 
 // From src/Messaging/0x00774B10_RimUnloadedMessage_RimUnloadedMessage.cpp
 // FUNCTION: 0x00774B10
@@ -4361,12 +5633,22 @@ Messages::ClassInfo CycleFullScreenGUILeftMessage::s_classInfo = {-1, 0};
 
 unsigned int CycleFullScreenGUILeftMessage::GetType::s_guard;
 
-// From
-// src/Messaging/0x00774BD0_RimUnloadedMessage_RimUnloadedMessage_constRimUnloadedMessage.cpp
-// FUNCTION: 0x00774BD0
-RimUnloadedMessage::RimUnloadedMessage(const RimUnloadedMessage &other) : Messages::GameMessage(other), name(other.name)
+// From src/Messaging/0x0077E500_RimUnloadedMessage_Clone.cpp
+// FUNCTION: 0x0077E500
+void *RimUnloadedMessage::Clone()
 {
+    return new RimUnloadedMessage(*this);
 }
+
+// From src/Messaging/0x0077E570_RimUnloadedMessage_GetName.cpp
+// FUNCTION: 0x0077E570
+void *RimUnloadedMessage::GetName()
+{
+    static ECBase::ECString s_name(L"RimUnloadedMessage");
+    return &s_name;
+}
+
+// FUNCTION: 0x00774BD0 RimUnloadedMessage::RimUnloadedMessage
 
 // From src/Messaging/0x00774C40_CameraZoomInMessage_InitType.cpp
 // FUNCTION: 0x00774C40
@@ -4389,6 +5671,22 @@ void CameraZoomInMessage::InitType()
     }
 }
 
+// From src/Messaging/0x0077E5E0_CameraZoomInMessage_Clone.cpp
+// FUNCTION: 0x0077E5E0
+void *CameraZoomInMessage::Clone()
+{
+    return new CameraZoomInMessage(*this);
+}
+
+// From src/Messaging/0x0077E650_CameraZoomInMessage_GetName.cpp
+// FUNCTION: 0x0077E650
+void *CameraZoomInMessage::GetName()
+{
+    static unsigned int s_guard;
+    static ECBase::ECString s_name(L"CameraZoomInMessage");
+    return &s_name;
+}
+
 // From src/Messaging/0x00774CA0_CameraZoomOutMessage_InitType.cpp
 // FUNCTION: 0x00774CA0
 void CameraZoomOutMessage::InitType()
@@ -4408,6 +5706,21 @@ void CameraZoomOutMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
+}
+
+// From src/Messaging/0x0077E6C0_CameraZoomOutMessage_Clone.cpp
+// FUNCTION: 0x0077E6C0
+void *CameraZoomOutMessage::Clone()
+{
+    return new CameraZoomOutMessage(*this);
+}
+
+// From src/Messaging/0x0077E730_CameraZoomOutMessage_GetName.cpp
+// FUNCTION: 0x0077E730
+void *CameraZoomOutMessage::GetName()
+{
+    static ECBase::ECString s_name(L"CameraZoomOutMessage");
+    return &s_name;
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
@@ -4461,6 +5774,23 @@ void PerformAbilityOnTargetUnderCursorMessage::InitType()
     }
 }
 
+// From
+// src/Messaging/0x0077E7A0_PerformAbilityOnTargetUnderCursorMessage_Clone.cpp
+// FUNCTION: 0x0077E7A0
+void *PerformAbilityOnTargetUnderCursorMessage::Clone()
+{
+    return new PerformAbilityOnTargetUnderCursorMessage(*this);
+}
+
+// From
+// src/Messaging/0x0077E810_PerformAbilityOnTargetUnderCursorMessage_GetName.cpp
+// FUNCTION: 0x0077E810
+void *PerformAbilityOnTargetUnderCursorMessage::GetName()
+{
+    static ECBase::ECString s_name(L"PerformAbilityOnTargetUnderCursorMessage");
+    return &s_name;
+}
+
 // From src/Messaging/0x00774D60_CancelAbilityTargetingMessage_GetType.cpp
 // FUNCTION: 0x00774D60
 void *CancelAbilityTargetingMessage::GetType()
@@ -4497,6 +5827,21 @@ void CancelAbilityTargetingMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
+}
+
+// From src/Messaging/0x0077E880_CancelAbilityTargetingMessage_Clone.cpp
+// FUNCTION: 0x0077E880
+void *CancelAbilityTargetingMessage::Clone()
+{
+    return new CancelAbilityTargetingMessage(*this);
+}
+
+// From src/Messaging/0x0077E8F0_CancelAbilityTargetingMessage_GetName.cpp
+// FUNCTION: 0x0077E8F0
+void *CancelAbilityTargetingMessage::GetName()
+{
+    static ECBase::ECString s_name(L"CancelAbilityTargetingMessage");
+    return &s_name;
 }
 
 // From
@@ -4565,6 +5910,23 @@ void PerformSecondaryActionOnTargetUnderCursorMessage::InitType()
 }
 
 // From
+// src/Messaging/0x0077E960_PerformSecondaryActionOnTargetUnderCursorMessage_Clone.cpp
+// FUNCTION: 0x0077E960
+void *PerformSecondaryActionOnTargetUnderCursorMessage::Clone()
+{
+    return new PerformSecondaryActionOnTargetUnderCursorMessage(*this);
+}
+
+// From
+// src/Messaging/0x0077E9D0_PerformSecondaryActionOnTargetUnderCursorMessage_GetName.cpp
+// FUNCTION: 0x0077E9D0
+void *PerformSecondaryActionOnTargetUnderCursorMessage::GetName()
+{
+    static ECBase::ECString s_name(L"PerformSecondaryActionOnTargetUnderCursorMessage");
+    return &s_name;
+}
+
+// From
 // src/Messaging/0x00774EA0_PerformAbilityOnSelectedTargetMessage_GetType.cpp
 // FUNCTION: 0x00774EA0
 void *PerformAbilityOnSelectedTargetMessage::GetType()
@@ -4604,6 +5966,22 @@ void PerformAbilityOnSelectedTargetMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
+}
+
+// From src/Messaging/0x0077EA40_PerformAbilityOnSelectedTargetMessage_Clone.cpp
+// FUNCTION: 0x0077EA40
+void *PerformAbilityOnSelectedTargetMessage::Clone()
+{
+    return new PerformAbilityOnSelectedTargetMessage(*this);
+}
+
+// From
+// src/Messaging/0x0077EAB0_PerformAbilityOnSelectedTargetMessage_GetName.cpp
+// FUNCTION: 0x0077EAB0
+void *PerformAbilityOnSelectedTargetMessage::GetName()
+{
+    static ECBase::ECString s_name(L"PerformAbilityOnSelectedTargetMessage");
+    return &s_name;
 }
 
 // From src/Messaging/0x00774F40_PerformAbilityOnPlayerMessage_GetType.cpp
@@ -4674,6 +6052,21 @@ void PerformAbilityOnPlayerMessage::InitType()
     }
 }
 
+// From src/Messaging/0x0077EB20_PerformAbilityOnPlayerMessage_Clone.cpp
+// FUNCTION: 0x0077EB20
+void *PerformAbilityOnPlayerMessage::Clone()
+{
+    return new PerformAbilityOnPlayerMessage(*this);
+}
+
+// From src/Messaging/0x0077EB90_PerformAbilityOnPlayerMessage_GetName.cpp
+// FUNCTION: 0x0077EB90
+void *PerformAbilityOnPlayerMessage::GetName()
+{
+    static ECBase::ECString s_name(L"PerformAbilityOnPlayerMessage");
+    return &s_name;
+}
+
 // From src/Messaging/0x00774FE0_DisplayFloatyMessage_DisplayFloatyMessage.cpp
 // FUNCTION: 0x00774FE0
 DisplayFloatyMessage::DisplayFloatyMessage() : objectId(0)
@@ -4719,6 +6112,22 @@ void ShowFloatyMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
+}
+
+// From src/Messaging/0x0077EC00_ShowFloatyMessage_Clone.cpp
+// FUNCTION: 0x0077EC00
+void *ShowFloatyMessage::Clone()
+{
+    ShowFloatyMessage *p = new ShowFloatyMessage(*this);
+    return p;
+}
+
+// From src/Messaging/0x0077EC70_ShowFloatyMessage_GetName.cpp
+// FUNCTION: 0x0077EC70
+void *ShowFloatyMessage::GetName()
+{
+    static ECBase::ECString s_name(L"ShowFloatyMessage");
+    return &s_name;
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
@@ -4791,6 +6200,21 @@ void HideFloatyMessage::InitType()
     }
 }
 
+// From src/Messaging/0x0077ECE0_HideFloatyMessage_Clone.cpp
+// FUNCTION: 0x0077ECE0
+void *HideFloatyMessage::Clone()
+{
+    return new HideFloatyMessage(*this);
+}
+
+// From src/Messaging/0x0077ED50_HideFloatyMessage_GetName.cpp
+// FUNCTION: 0x0077ED50
+void *HideFloatyMessage::GetName()
+{
+    static ECBase::ECString s_name(L"HideFloatyMessage");
+    return &s_name;
+}
+
 // From src/Messaging/0x00775190_ShowAllFloatiesMessage_GetType.cpp
 // FUNCTION: 0x00775190
 void *ShowAllFloatiesMessage::GetType()
@@ -4827,6 +6251,21 @@ void ShowAllFloatiesMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
+}
+
+// From src/Messaging/0x0077EDC0_ShowAllFloatiesMessage_Clone.cpp
+// FUNCTION: 0x0077EDC0
+void *ShowAllFloatiesMessage::Clone()
+{
+    return new ShowAllFloatiesMessage(*this);
+}
+
+// From src/Messaging/0x0077EE30_ShowAllFloatiesMessage_GetName.cpp
+// FUNCTION: 0x0077EE30
+void *ShowAllFloatiesMessage::GetName()
+{
+    static ECBase::ECString s_name(L"ShowAllFloatiesMessage");
+    return &s_name;
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
@@ -4870,6 +6309,21 @@ void HideAllFloatiesMessage::InitType()
     }
 }
 
+// From src/Messaging/0x0077EEA0_HideAllFloatiesMessage_Clone.cpp
+// FUNCTION: 0x0077EEA0
+void *HideAllFloatiesMessage::Clone()
+{
+    return new HideAllFloatiesMessage(*this);
+}
+
+// From src/Messaging/0x0077EF10_HideAllFloatiesMessage_GetName.cpp
+// FUNCTION: 0x0077EF10
+void *HideAllFloatiesMessage::GetName()
+{
+    static ECBase::ECString s_name(L"HideAllFloatiesMessage");
+    return &s_name;
+}
+
 // From src/Messaging/0x00775290_SkipCutsceneMessage_GetType.cpp
 // FUNCTION: 0x00775290
 void *SkipCutsceneMessage::GetType()
@@ -4906,6 +6360,21 @@ void SkipCutsceneMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
+}
+
+// From src/Messaging/0x0077EF80_SkipCutsceneMessage_Clone.cpp
+// FUNCTION: 0x0077EF80
+void *SkipCutsceneMessage::Clone()
+{
+    return new SkipCutsceneMessage(*this);
+}
+
+// From src/Messaging/0x0077EFF0_SkipCutsceneMessage_GetName.cpp
+// FUNCTION: 0x0077EFF0
+void *SkipCutsceneMessage::GetName()
+{
+    static ECBase::ECString s_name(L"SkipCutsceneMessage");
+    return &s_name;
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
@@ -4954,6 +6423,21 @@ void SkipMovieMessage::InitType()
     }
 }
 
+// From src/Messaging/0x0077F060_SkipMovieMessage_Clone.cpp
+// FUNCTION: 0x0077F060
+void *SkipMovieMessage::Clone()
+{
+    return new SkipMovieMessage(*this);
+}
+
+// From src/Messaging/0x0077F0D0_SkipMovieMessage_GetName.cpp
+// FUNCTION: 0x0077F0D0
+void *SkipMovieMessage::GetName()
+{
+    static ECBase::ECString s_name(L"SkipMovieMessage");
+    return &s_name;
+}
+
 // From src/Messaging/0x00775390_ShutDownToStartMenuMessage_InitType.cpp
 // FUNCTION: 0x00775390
 void ShutDownToStartMenuMessage::InitType()
@@ -4973,6 +6457,21 @@ void ShutDownToStartMenuMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
+}
+
+// From src/Messaging/0x0077F140_ShutDownToStartMenuMessage_Clone.cpp
+// FUNCTION: 0x0077F140
+void *ShutDownToStartMenuMessage::Clone()
+{
+    return new ShutDownToStartMenuMessage(*this);
+}
+
+// From src/Messaging/0x0077F1B0_ShutDownToStartMenuMessage_GetName.cpp
+// FUNCTION: 0x0077F1B0
+void *ShutDownToStartMenuMessage::GetName()
+{
+    static ECBase::ECString s_name(L"ShutDownToStartMenuMessage");
+    return &s_name;
 }
 
 Messages::ClassInfo DeleteHeroMessage::s_classInfo = {-1, 0};
@@ -5017,6 +6516,21 @@ void LeftThumbstickMessage::InitType()
     }
 }
 
+// From src/Messaging/0x0077F220_LeftThumbstickMessage_Clone.cpp
+// FUNCTION: 0x0077F220
+void *LeftThumbstickMessage::Clone()
+{
+    return new LeftThumbstickMessage(*this);
+}
+
+// From src/Messaging/0x0077F290_LeftThumbstickMessage_GetName.cpp
+// FUNCTION: 0x0077F290
+void *LeftThumbstickMessage::GetName()
+{
+    static ECBase::ECString s_name(L"LeftThumbstickMessage");
+    return &s_name;
+}
+
 // From src/Messaging/0x00775490_RightThumbstickMessage_GetType.cpp
 // FUNCTION: 0x00775490
 void *RightThumbstickMessage::GetType()
@@ -5053,6 +6567,21 @@ void RightThumbstickMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
+}
+
+// From src/Messaging/0x0077F300_RightThumbstickMessage_Clone.cpp
+// FUNCTION: 0x0077F300
+void *RightThumbstickMessage::Clone()
+{
+    return new RightThumbstickMessage(*this);
+}
+
+// From src/Messaging/0x0077F370_RightThumbstickMessage_GetName.cpp
+// FUNCTION: 0x0077F370
+void *RightThumbstickMessage::GetName()
+{
+    static ECBase::ECString s_name(L"RightThumbstickMessage");
+    return &s_name;
 }
 
 // From src/Messaging/0x00775530_TeleportPlayerMessage_GetType.cpp
@@ -5120,6 +6649,21 @@ void TeleportPlayerMessage::InitType()
     }
 }
 
+// From src/Messaging/0x0077F3E0_TeleportPlayerMessage_Clone.cpp
+// FUNCTION: 0x0077F3E0
+void *TeleportPlayerMessage::Clone()
+{
+    return new TeleportPlayerMessage(*this);
+}
+
+// From src/Messaging/0x0077F450_TeleportPlayerMessage_GetName.cpp
+// FUNCTION: 0x0077F450
+void *TeleportPlayerMessage::GetName()
+{
+    static ECBase::ECString s_name(L"TeleportPlayerMessage");
+    return &s_name;
+}
+
 // From src/Messaging/0x007755D0_DeathResurrectPartyMessage_GetType.cpp
 // FUNCTION: 0x007755D0
 void *DeathResurrectPartyMessage::GetType()
@@ -5158,6 +6702,21 @@ void DeathResurrectPartyMessage::InitType()
     }
 }
 
+// From src/Messaging/0x0077F4C0_DeathResurrectPartyMessage_Clone.cpp
+// FUNCTION: 0x0077F4C0
+void *DeathResurrectPartyMessage::Clone()
+{
+    return new DeathResurrectPartyMessage(*this);
+}
+
+// From src/Messaging/0x0077F530_DeathResurrectPartyMessage_GetName.cpp
+// FUNCTION: 0x0077F530
+void *DeathResurrectPartyMessage::GetName()
+{
+    static ECBase::ECString s_name(L"DeathResurrectPartyMessage");
+    return &s_name;
+}
+
 // From src/Messaging/0x00775670_ExitToStartMenuMessage_InitType.cpp
 // FUNCTION: 0x00775670
 void ExitToStartMenuMessage::InitType()
@@ -5177,6 +6736,21 @@ void ExitToStartMenuMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
+}
+
+// From src/Messaging/0x0077F5A0_ExitToStartMenuMessage_Clone.cpp
+// FUNCTION: 0x0077F5A0
+void *ExitToStartMenuMessage::Clone()
+{
+    return new ExitToStartMenuMessage(*this);
+}
+
+// From src/Messaging/0x0077F610_ExitToStartMenuMessage_GetName.cpp
+// FUNCTION: 0x0077F610
+void *ExitToStartMenuMessage::GetName()
+{
+    static ECBase::ECString s_name(L"ExitToStartMenuMessage");
+    return &s_name;
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
@@ -5271,13 +6845,22 @@ Messages::ClassInfo UsePlotActionMessage::s_classInfo = {-1, 0};
 
 unsigned int UsePlotActionMessage::GetType::s_guard;
 
-// From
-// src/Messaging/0x007757D0_SetClientOptionMessage_SetClientOptionMessage_constSetClientOptionMessage.cpp
-// FUNCTION: 0x007757D0
-SetClientOptionMessage::SetClientOptionMessage(const SetClientOptionMessage &other)
-    : Messages::GameMessage(other), name(other.name), value(other.value)
+// From src/Messaging/0x0077F680_SetClientOptionMessage_Clone.cpp
+// FUNCTION: 0x0077F680
+void *SetClientOptionMessage::Clone()
 {
+    return new SetClientOptionMessage(*this);
 }
+
+// From src/Messaging/0x0077F6F0_SetClientOptionMessage_GetName.cpp
+// FUNCTION: 0x0077F6F0
+void *SetClientOptionMessage::GetName()
+{
+    static ECBase::ECString s_name(L"SetClientOptionMessage");
+    return &s_name;
+}
+
+// FUNCTION: 0x007757D0 SetClientOptionMessage::SetClientOptionMessage
 
 // The constructors store the vftable; the original destructor omits that store.
 class __declspec(novtable) SetClientOptionMessage;
@@ -5306,6 +6889,21 @@ void RestoreDefaultsMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
+}
+
+// From src/Messaging/0x0077F780_RestoreDefaultsMessage_Clone.cpp
+// FUNCTION: 0x0077F780
+void *RestoreDefaultsMessage::Clone()
+{
+    return new RestoreDefaultsMessage(*this);
+}
+
+// From src/Messaging/0x0077F7F0_RestoreDefaultsMessage_GetName.cpp
+// FUNCTION: 0x0077F7F0
+void *RestoreDefaultsMessage::GetName()
+{
+    static ECBase::ECString s_name(L"RestoreDefaultsMessage");
+    return &s_name;
 }
 
 // From src/Messaging/0x00775920_CharGenGoBackMessage_GetType.cpp
@@ -5376,6 +6974,23 @@ void CharGenGoBackMessage::InitType()
     }
 }
 
+// From src/Messaging/0x0077F860_CharGenGoBackMessage_Clone.cpp
+// FUNCTION: 0x0077F860
+void *CharGenGoBackMessage::Clone()
+{
+    return new CharGenGoBackMessage(*this);
+}
+
+// From
+// src/Messaging/0x00775850_SetClientOptionMessage_SetClientOptionMessage.cpp
+// From src/Messaging/0x0077F8D0_CharGenGoBackMessage_GetName.cpp
+// FUNCTION: 0x0077F8D0
+void *CharGenGoBackMessage::GetName()
+{
+    static ECBase::ECString s_name(L"CharGenGoBackMessage");
+    return &s_name;
+}
+
 // From src/Messaging/0x007759C0_HideAbilityHeaderMessage_InitType.cpp
 // FUNCTION: 0x007759C0
 void HideAbilityHeaderMessage::InitType()
@@ -5395,6 +7010,21 @@ void HideAbilityHeaderMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
+}
+
+// From src/Messaging/0x0077F940_HideAbilityHeaderMessage_Clone.cpp
+// FUNCTION: 0x0077F940
+void *HideAbilityHeaderMessage::Clone()
+{
+    return new HideAbilityHeaderMessage(*this);
+}
+
+// From src/Messaging/0x0077F9B0_HideAbilityHeaderMessage_GetName.cpp
+// FUNCTION: 0x0077F9B0
+void *HideAbilityHeaderMessage::GetName()
+{
+    static ECBase::ECString s_name(L"HideAbilityHeaderMessage");
+    return &s_name;
 }
 
 // FUNCTION: 0x00775A20
@@ -5467,6 +7097,21 @@ void ShowAbilityHeaderMessage::InitType()
     }
 }
 
+// From src/Messaging/0x0077FA20_ShowAbilityHeaderMessage_Clone.cpp
+// FUNCTION: 0x0077FA20
+void *ShowAbilityHeaderMessage::Clone()
+{
+    return new ShowAbilityHeaderMessage(*this);
+}
+
+// From src/Messaging/0x0077FA90_ShowAbilityHeaderMessage_GetName.cpp
+// FUNCTION: 0x0077FA90
+void *ShowAbilityHeaderMessage::GetName()
+{
+    static ECBase::ECString s_name(L"ShowAbilityHeaderMessage");
+    return &s_name;
+}
+
 // From src/Messaging/0x00775AF0_ShowAllGuiLabelsMessage_GetType.cpp
 // FUNCTION: 0x00775AF0
 void *ShowAllGuiLabelsMessage::GetType()
@@ -5503,6 +7148,21 @@ void ShowAllGuiLabelsMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
+}
+
+// From src/Messaging/0x0077FB00_ShowAllGuiLabelsMessage_Clone.cpp
+// FUNCTION: 0x0077FB00
+void *ShowAllGuiLabelsMessage::Clone()
+{
+    return new ShowAllGuiLabelsMessage(*this);
+}
+
+// From src/Messaging/0x0077FB70_ShowAllGuiLabelsMessage_GetName.cpp
+// FUNCTION: 0x0077FB70
+void *ShowAllGuiLabelsMessage::GetName()
+{
+    static ECBase::ECString s_name(L"ShowAllGuiLabelsMessage");
+    return &s_name;
 }
 
 // FUNCTION: 0x00775B90
@@ -5579,6 +7239,21 @@ void RawInputMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
+}
+
+// From src/Messaging/0x0077FBE0_RawInputMessage_Clone.cpp
+// FUNCTION: 0x0077FBE0
+void *RawInputMessage::Clone()
+{
+    return new RawInputMessage(*this);
+}
+
+// From src/Messaging/0x0077FC50_RawInputMessage_GetName.cpp
+// FUNCTION: 0x0077FC50
+void *RawInputMessage::GetName()
+{
+    static ECBase::ECString s_name(L"RawInputMessage");
+    return &s_name;
 }
 
 // From
@@ -5665,14 +7340,22 @@ void AreaTransitionMessage::Read(void *stream)
     input->ReadUInt32(&toPinIndex);
 }
 
-// From
-// src/Messaging/0x00775D80_EnableKeyRemappingMessage_EnableKeyRemappingMessage_constEnableKeyRemappingMessa.cpp
-// FUNCTION: 0x00775D80
-EnableKeyRemappingMessage::EnableKeyRemappingMessage(const EnableKeyRemappingMessage &other)
-    : Messages::GameMessage(other), name(other.name)
+// From src/Messaging/0x0077FCC0_EnableKeyRemappingMessage_Clone.cpp
+// FUNCTION: 0x0077FCC0
+void *EnableKeyRemappingMessage::Clone()
 {
-    bindingSlot = other.bindingSlot;
+    return new EnableKeyRemappingMessage(*this);
 }
+
+// From src/Messaging/0x0077FD30_EnableKeyRemappingMessage_GetName.cpp
+// FUNCTION: 0x0077FD30
+void *EnableKeyRemappingMessage::GetName()
+{
+    static ECBase::ECString s_name(L"EnableKeyRemappingMessage");
+    return &s_name;
+}
+
+// FUNCTION: 0x00775D80 EnableKeyRemappingMessage::EnableKeyRemappingMessage
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void EquipItemMessage::vf28(int)
@@ -5749,6 +7432,21 @@ void DisableKeyRemappingMessage::InitType()
     }
 }
 
+// From src/Messaging/0x0077FDA0_DisableKeyRemappingMessage_Clone.cpp
+// FUNCTION: 0x0077FDA0
+void *DisableKeyRemappingMessage::Clone()
+{
+    return new DisableKeyRemappingMessage(*this);
+}
+
+// From src/Messaging/0x0077FE10_DisableKeyRemappingMessage_GetName.cpp
+// FUNCTION: 0x0077FE10
+void *DisableKeyRemappingMessage::GetName()
+{
+    static ECBase::ECString s_name(L"DisableKeyRemappingMessage");
+    return &s_name;
+}
+
 // From src/Messaging/0x00775E90_SubmitPartyChangesMessage_InitType.cpp
 // FUNCTION: 0x00775E90
 void SubmitPartyChangesMessage::InitType()
@@ -5771,6 +7469,21 @@ void SubmitPartyChangesMessage::InitType()
             Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
     }
+}
+
+// From src/Messaging/0x0077FE80_SubmitPartyChangesMessage_Clone.cpp
+// FUNCTION: 0x0077FE80
+void *SubmitPartyChangesMessage::Clone()
+{
+    return new SubmitPartyChangesMessage(*this);
+}
+
+// From src/Messaging/0x0077FEF0_SubmitPartyChangesMessage_GetName.cpp
+// FUNCTION: 0x0077FEF0
+void *SubmitPartyChangesMessage::GetName()
+{
+    static ECBase::ECString s_name(L"SubmitPartyChangesMessage");
+    return &s_name;
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
@@ -5829,6 +7542,21 @@ void ClearPartyPickerMessage::InitType()
     }
 }
 
+// From src/Messaging/0x0077FF60_ClearPartyPickerMessage_Clone.cpp
+// FUNCTION: 0x0077FF60
+void *ClearPartyPickerMessage::Clone()
+{
+    return new ClearPartyPickerMessage(*this);
+}
+
+// From src/Messaging/0x0077FFD0_ClearPartyPickerMessage_GetName.cpp
+// FUNCTION: 0x0077FFD0
+void *ClearPartyPickerMessage::GetName()
+{
+    static ECBase::ECString s_name(L"ClearPartyPickerMessage");
+    return &s_name;
+}
+
 // From src/Messaging/0x00775F50_OpenConsoleMessage_GetType.cpp
 // FUNCTION: 0x00775F50
 void *OpenConsoleMessage::GetType()
@@ -5865,6 +7593,21 @@ void OpenConsoleMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
+}
+
+// From src/Messaging/0x00780040_OpenConsoleMessage_Clone.cpp
+// FUNCTION: 0x00780040
+void *OpenConsoleMessage::Clone()
+{
+    return new OpenConsoleMessage(*this);
+}
+
+// From src/Messaging/0x007800B0_OpenConsoleMessage_GetName.cpp
+// FUNCTION: 0x007800B0
+void *OpenConsoleMessage::GetName()
+{
+    static ECBase::ECString s_name(L"OpenConsoleMessage");
+    return &s_name;
 }
 
 // From src/Messaging/0x00775FF0_PerformAbilityMessage_Create.cpp
@@ -7764,13 +9507,6 @@ void *ShowAbilityHeaderMessage::Create()
     return new ShowAbilityHeaderMessage();
 }
 
-// From src/Messaging/0x00779A10_OpenConsoleMessage_Create.cpp
-// FUNCTION: 0x00779A10
-void *OpenConsoleMessage::Create()
-{
-    return new OpenConsoleMessage();
-}
-
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void HideAllFloatiesMessage::vf28(int)
 {
@@ -7794,36 +9530,6 @@ void HideAllFloatiesMessage::vf20(int, int, int, int)
 Messages::ClassInfo SkipCutsceneMessage::s_classInfo = {-1, 0};
 
 unsigned int SkipCutsceneMessage::GetType::s_guard;
-
-// From src/Messaging/0x00779A70_SetGameModeMessage_Clone.cpp
-// FUNCTION: 0x00779A70
-void *SetGameModeMessage::Clone()
-{
-    return new SetGameModeMessage(*this);
-}
-
-// From src/Messaging/0x00779AE0_SetGameModeMessage_GetName.cpp
-// FUNCTION: 0x00779AE0
-void *SetGameModeMessage::GetName()
-{
-    static ECBase::ECString s_name(L"SetGameModeMessage");
-    return &s_name;
-}
-
-// From src/Messaging/0x00779B50_PerformDefaultActionOnTargetMessage_Clone.cpp
-// FUNCTION: 0x00779B50
-void *PerformDefaultActionOnTargetMessage::Clone()
-{
-    return new PerformDefaultActionOnTargetMessage(*this);
-}
-
-// From src/Messaging/0x00779BC0_PerformDefaultActionOnTargetMessage_GetName.cpp
-// FUNCTION: 0x00779BC0
-void *PerformDefaultActionOnTargetMessage::GetName()
-{
-    static ECBase::ECString s_name(L"PerformDefaultActionOnTargetMessage");
-    return &s_name;
-}
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void SkipCutsceneMessage::Read(void *)
@@ -7854,38 +9560,6 @@ Messages::ClassInfo SkipMovieMessage::s_classInfo = {-1, 0};
 
 unsigned int SkipMovieMessage::GetType::s_guard;
 
-// From src/Messaging/0x00779C30_PerformSecondaryActionOnTargetMessage_Clone.cpp
-// FUNCTION: 0x00779C30
-void *PerformSecondaryActionOnTargetMessage::Clone()
-{
-    return new PerformSecondaryActionOnTargetMessage(*this);
-}
-
-// From
-// src/Messaging/0x00779CA0_PerformSecondaryActionOnTargetMessage_GetName.cpp
-// FUNCTION: 0x00779CA0
-void *PerformSecondaryActionOnTargetMessage::GetName()
-{
-    static unsigned int s_guard;
-    static ECBase::ECString s_name(L"PerformSecondaryActionOnTargetMessage");
-    return &s_name;
-}
-
-// From src/Messaging/0x00779D10_PreMoveCharacterToLocationMessage_Clone.cpp
-// FUNCTION: 0x00779D10
-void *PreMoveCharacterToLocationMessage::Clone()
-{
-    return new PreMoveCharacterToLocationMessage(*this);
-}
-
-// From src/Messaging/0x00779D80_PreMoveCharacterToLocationMessage_GetName.cpp
-// FUNCTION: 0x00779D80
-void *PreMoveCharacterToLocationMessage::GetName()
-{
-    static ECBase::ECString s_name(L"PreMoveCharacterToLocationMessage");
-    return &s_name;
-}
-
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void SkipMovieMessage::Read(void *)
 {
@@ -7915,51 +9589,6 @@ Messages::ClassInfo LeftThumbstickMessage::s_classInfo = {-1, 0};
 
 unsigned int LeftThumbstickMessage::GetType::s_guard;
 
-// From src/Messaging/0x00779DF0_MoveCharacterToLocationMessage_Clone.cpp
-// FUNCTION: 0x00779DF0
-void *MoveCharacterToLocationMessage::Clone()
-{
-    return new MoveCharacterToLocationMessage(*this);
-}
-
-// From src/Messaging/0x00779E60_MoveCharacterToLocationMessage_GetName.cpp
-// FUNCTION: 0x00779E60
-void *MoveCharacterToLocationMessage::GetName()
-{
-    static ECBase::ECString s_name(L"MoveCharacterToLocationMessage");
-    return &s_name;
-}
-
-// From src/Messaging/0x00779ED0_ToggleRunWalkMessage_Clone.cpp
-// FUNCTION: 0x00779ED0
-void *ToggleRunWalkMessage::Clone()
-{
-    return new ToggleRunWalkMessage(*this);
-}
-
-// From src/Messaging/0x00779F40_ToggleRunWalkMessage_GetName.cpp
-// FUNCTION: 0x00779F40
-void *ToggleRunWalkMessage::GetName()
-{
-    static ECBase::ECString s_name(L"ToggleRunWalkMessage");
-    return &s_name;
-}
-
-// From src/Messaging/0x00779FB0_ToggleTacticalCameraMessage_Clone.cpp
-// FUNCTION: 0x00779FB0
-void *ToggleTacticalCameraMessage::Clone()
-{
-    return new ToggleTacticalCameraMessage(*this);
-}
-
-// From src/Messaging/0x0077A020_ToggleTacticalCameraMessage_GetName.cpp
-// FUNCTION: 0x0077A020
-void *ToggleTacticalCameraMessage::GetName()
-{
-    static ECBase::ECString s_name(L"ToggleTacticalCameraMessage");
-    return (void *)&s_name;
-}
-
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void LeftThumbstickMessage::vf28(int)
 {
@@ -7983,36 +9612,6 @@ void LeftThumbstickMessage::vf20(int, int, int, int)
 Messages::ClassInfo TeleportPlayerMessage::s_classInfo = {-1, 0};
 
 unsigned int TeleportPlayerMessage::GetType::s_guard;
-
-// From src/Messaging/0x0077A090_CursorMovedMessage_Clone.cpp
-// FUNCTION: 0x0077A090
-void *CursorMovedMessage::Clone()
-{
-    return new CursorMovedMessage(*this);
-}
-
-// From src/Messaging/0x0077A100_CursorMovedMessage_GetName.cpp
-// FUNCTION: 0x0077A100
-void *CursorMovedMessage::GetName()
-{
-    static ECBase::ECString s_name(L"CursorMovedMessage");
-    return &s_name;
-}
-
-// From src/Messaging/0x0077A170_NextPageMessage_Clone.cpp
-// FUNCTION: 0x0077A170
-void *NextPageMessage::Clone()
-{
-    return new NextPageMessage(*this);
-}
-
-// From src/Messaging/0x0077A1E0_NextPageMessage_GetName.cpp
-// FUNCTION: 0x0077A1E0
-void *NextPageMessage::GetName()
-{
-    static ECBase::ECString s_name(L"NextPageMessage");
-    return &s_name;
-}
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void TeleportPlayerMessage::Read(void *)
@@ -8043,36 +9642,6 @@ Messages::ClassInfo DeathResurrectPartyMessage::s_classInfo = {-1, 0};
 
 unsigned int DeathResurrectPartyMessage::GetType::s_guard;
 
-// From src/Messaging/0x0077A250_PrevPageMessage_Clone.cpp
-// FUNCTION: 0x0077A250
-void *PrevPageMessage::Clone()
-{
-    return new PrevPageMessage(*this);
-}
-
-// From src/Messaging/0x0077A2C0_PrevPageMessage_GetName.cpp
-// FUNCTION: 0x0077A2C0
-void *PrevPageMessage::GetName()
-{
-    static ECBase::ECString s_name(L"PrevPageMessage");
-    return &s_name;
-}
-
-// From src/Messaging/0x0077A330_GUICursorLeftButtonDownMessage_Clone.cpp
-// FUNCTION: 0x0077A330
-void *GUICursorLeftButtonDownMessage::Clone()
-{
-    return new GUICursorLeftButtonDownMessage(*this);
-}
-
-// From src/Messaging/0x0077A3A0_GUICursorLeftButtonDownMessage_GetName.cpp
-// FUNCTION: 0x0077A3A0
-void *GUICursorLeftButtonDownMessage::GetName()
-{
-    static ECBase::ECString s_name(L"GUICursorLeftButtonDownMessage");
-    return &s_name;
-}
-
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void DeathResurrectPartyMessage::Read(void *)
 {
@@ -8101,28 +9670,6 @@ void DeathResurrectPartyMessage::vf20(int, int, int, int)
 Messages::ClassInfo ExitToStartMenuMessage::s_classInfo = {-1, 0};
 
 unsigned int ExitToStartMenuMessage::GetType::s_guard;
-
-// From src/Messaging/0x0077A410_GUICursorLeftButtonUpMessage_Clone.cpp
-// FUNCTION: 0x0077A410
-void *GUICursorLeftButtonUpMessage::Clone()
-{
-    return new GUICursorLeftButtonUpMessage(*this);
-}
-
-// From src/Messaging/0x0077A480_GUICursorLeftButtonUpMessage_GetName.cpp
-// FUNCTION: 0x0077A480
-void *GUICursorLeftButtonUpMessage::GetName()
-{
-    static ECBase::ECString s_name(L"GUICursorLeftButtonUpMessage");
-    return &s_name;
-}
-
-// From src/Messaging/0x0077A4F0_GUICursorLeftButtonDblClickMessage_Clone.cpp
-// FUNCTION: 0x0077A4F0
-void *GUICursorLeftButtonDblClickMessage::Clone()
-{
-    return new GUICursorLeftButtonDblClickMessage(*this);
-}
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void ExitToStartMenuMessage::Read(void *)
@@ -8153,62 +9700,6 @@ Messages::ClassInfo SetClientOptionMessage::s_classInfo = {-1, 0};
 
 unsigned int SetClientOptionMessage::GetType::s_guard;
 
-// From src/Messaging/0x0077A560_GUICursorLeftButtonDblClickMessage_GetName.cpp
-// FUNCTION: 0x0077A560
-void *GUICursorLeftButtonDblClickMessage::GetName()
-{
-    static ECBase::ECString s_name(L"GUICursorLeftButtonDblClickMessage");
-    return &s_name;
-}
-
-// From src/Messaging/0x0077A5D0_GUICursorMiddleButtonDownMessage_Clone.cpp
-// FUNCTION: 0x0077A5D0
-void *GUICursorMiddleButtonDownMessage::Clone()
-{
-    return new GUICursorMiddleButtonDownMessage(*this);
-}
-
-// From src/Messaging/0x0077A640_GUICursorMiddleButtonDownMessage_GetName.cpp
-// FUNCTION: 0x0077A640
-void *GUICursorMiddleButtonDownMessage::GetName()
-{
-    static ECBase::ECString s_name(L"GUICursorMiddleButtonDownMessage");
-    return &s_name;
-}
-
-// From src/Messaging/0x0077A6B0_GUICursorMiddleButtonUpMessage_Clone.cpp
-// FUNCTION: 0x0077A6B0
-void *GUICursorMiddleButtonUpMessage::Clone()
-{
-    return new GUICursorMiddleButtonUpMessage(*this);
-}
-
-// From
-// src/Messaging/0x00775850_SetClientOptionMessage_SetClientOptionMessage.cpp
-// From src/Messaging/0x0077A720_GUICursorMiddleButtonUpMessage_GetName.cpp
-// FUNCTION: 0x0077A720
-void *GUICursorMiddleButtonUpMessage::GetName()
-{
-    static ECBase::ECString s_name(L"GUICursorMiddleButtonUpMessage");
-    return &s_name;
-}
-
-// From src/Messaging/0x0077A790_GUICursorMiddleButtonDblClickMessage_Clone.cpp
-// FUNCTION: 0x0077A790
-void *GUICursorMiddleButtonDblClickMessage::Clone()
-{
-    return new GUICursorMiddleButtonDblClickMessage(*this);
-}
-
-// From
-// src/Messaging/0x0077A800_GUICursorMiddleButtonDblClickMessage_GetName.cpp
-// FUNCTION: 0x0077A800
-void *GUICursorMiddleButtonDblClickMessage::GetName()
-{
-    static ECBase::ECString s_name(L"GUICursorMiddleButtonDblClickMessage");
-    return &s_name;
-}
-
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void SetClientOptionMessage::vf28(int)
 {
@@ -8232,28 +9723,6 @@ void SetClientOptionMessage::vf20(int, int, int, int)
 Messages::ClassInfo RestoreDefaultsMessage::s_classInfo = {-1, 0};
 
 unsigned int RestoreDefaultsMessage::GetType::s_guard;
-
-// From src/Messaging/0x0077A870_GUICursorRightButtonDownMessage_Clone.cpp
-// FUNCTION: 0x0077A870
-void *GUICursorRightButtonDownMessage::Clone()
-{
-    return new GUICursorRightButtonDownMessage(*this);
-}
-
-// From src/Messaging/0x0077A8E0_GUICursorRightButtonDownMessage_GetName.cpp
-// FUNCTION: 0x0077A8E0
-void *GUICursorRightButtonDownMessage::GetName()
-{
-    static ECBase::ECString s_name(L"GUICursorRightButtonDownMessage");
-    return &s_name;
-}
-
-// From src/Messaging/0x0077A950_GUICursorRightButtonUpMessage_Clone.cpp
-// FUNCTION: 0x0077A950
-void *GUICursorRightButtonUpMessage::Clone()
-{
-    return new GUICursorRightButtonUpMessage(*this);
-}
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void RestoreDefaultsMessage::vf28(int)
@@ -8290,36 +9759,6 @@ Messages::ClassInfo CharGenGoBackMessage::s_classInfo = {-1, 0};
 
 unsigned int CharGenGoBackMessage::GetType::s_guard;
 
-// From src/Messaging/0x0077A9C0_GUICursorRightButtonUpMessage_GetName.cpp
-// FUNCTION: 0x0077A9C0
-void *GUICursorRightButtonUpMessage::GetName()
-{
-    static ECBase::ECString s_name(L"GUICursorRightButtonUpMessage");
-    return &s_name;
-}
-
-// From src/Messaging/0x0077AA30_GUICursorRightButtonDblClickMessage_Clone.cpp
-// FUNCTION: 0x0077AA30
-void *GUICursorRightButtonDblClickMessage::Clone()
-{
-    return new GUICursorRightButtonDblClickMessage(*this);
-}
-
-// From src/Messaging/0x0077AAA0_GUICursorRightButtonDblClickMessage_GetName.cpp
-// FUNCTION: 0x0077AAA0
-void *GUICursorRightButtonDblClickMessage::GetName()
-{
-    static ECBase::ECString s_name(L"GUICursorRightButtonDblClickMessage");
-    return &s_name;
-}
-
-// From src/Messaging/0x0077AB10_GUICursorMovedMessage_Clone.cpp
-// FUNCTION: 0x0077AB10
-void *GUICursorMovedMessage::Clone()
-{
-    return new GUICursorMovedMessage(*this);
-}
-
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void CharGenGoBackMessage::vf28(int)
 {
@@ -8344,36 +9783,6 @@ Messages::ClassInfo HideAbilityHeaderMessage::s_classInfo = {-1, 0};
 
 unsigned int HideAbilityHeaderMessage::GetType::s_guard;
 
-// From src/Messaging/0x0077AB80_GUICursorMovedMessage_GetName.cpp
-// FUNCTION: 0x0077AB80
-void *GUICursorMovedMessage::GetName()
-{
-    static ECBase::ECString s_name(L"GUICursorMovedMessage");
-    return &s_name;
-}
-
-// From src/Messaging/0x0077ABF0_GUICursorScrollUpMessage_Clone.cpp
-// FUNCTION: 0x0077ABF0
-void *GUICursorScrollUpMessage::Clone()
-{
-    return new GUICursorScrollUpMessage(*this);
-}
-
-// From src/Messaging/0x0077AC60_GUICursorScrollUpMessage_GetName.cpp
-// FUNCTION: 0x0077AC60
-void *GUICursorScrollUpMessage::GetName()
-{
-    static ECBase::ECString s_name(L"GUICursorScrollUpMessage");
-    return &s_name;
-}
-
-// From src/Messaging/0x0077ACD0_GUICursorScrollDownMessage_Clone.cpp
-// FUNCTION: 0x0077ACD0
-void *GUICursorScrollDownMessage::Clone()
-{
-    return new GUICursorScrollDownMessage(*this);
-}
-
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void HideAbilityHeaderMessage::vf28(int)
 {
@@ -8397,36 +9806,6 @@ void HideAbilityHeaderMessage::vf20(int, int, int, int)
 Messages::ClassInfo ShowAbilityHeaderMessage::s_classInfo = {-1, 0};
 
 unsigned int ShowAbilityHeaderMessage::GetType::s_guard;
-
-// From src/Messaging/0x0077AD40_GUICursorScrollDownMessage_GetName.cpp
-// FUNCTION: 0x0077AD40
-void *GUICursorScrollDownMessage::GetName()
-{
-    static ECBase::ECString s_name(L"GUICursorScrollDownMessage");
-    return &s_name;
-}
-
-// From src/Messaging/0x0077ADB0_ActivateLinearTargetModeMessage_Clone.cpp
-// FUNCTION: 0x0077ADB0
-void *ActivateLinearTargetModeMessage::Clone()
-{
-    return new ActivateLinearTargetModeMessage(*this);
-}
-
-// From src/Messaging/0x0077AE20_ActivateLinearTargetModeMessage_GetName.cpp
-// FUNCTION: 0x0077AE20
-void *ActivateLinearTargetModeMessage::GetName()
-{
-    static ECBase::ECString s_name(L"ActivateLinearTargetModeMessage");
-    return &s_name;
-}
-
-// From src/Messaging/0x0077AE90_ActivateAnalogTargetModeMessage_Clone.cpp
-// FUNCTION: 0x0077AE90
-void *ActivateAnalogTargetModeMessage::Clone()
-{
-    return new ActivateAnalogTargetModeMessage(*this);
-}
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void ShowAbilityHeaderMessage::vf28(int)
@@ -8460,37 +9839,6 @@ Messages::ClassInfo ShowAllGuiLabelsMessage::s_classInfo = {-1, 0};
 
 unsigned int ShowAllGuiLabelsMessage::GetType::s_guard;
 
-// From src/Messaging/0x0077AF00_ActivateAnalogTargetModeMessage_GetName.cpp
-// FUNCTION: 0x0077AF00
-void *ActivateAnalogTargetModeMessage::GetName()
-{
-    static ECBase::ECString s_name(L"ActivateAnalogTargetModeMessage");
-    return &s_name;
-}
-
-// From src/Messaging/0x0077AF70_SkipDialogMessage_Clone.cpp
-// FUNCTION: 0x0077AF70
-void *SkipDialogMessage::Clone()
-{
-    return new SkipDialogMessage(*this);
-}
-
-// From src/Messaging/0x0077AFE0_SkipDialogMessage_GetName.cpp
-// FUNCTION: 0x0077AFE0
-void *SkipDialogMessage::GetName()
-{
-    static ECBase::ECString s_name(L"SkipDialogMessage");
-    return &s_name;
-}
-
-// From src/Messaging/0x0077B050_SelectResponseMessage_Clone.cpp
-// FUNCTION: 0x0077B050
-void *SelectResponseMessage::Clone()
-{
-    SelectResponseMessage *p = new SelectResponseMessage(*this);
-    return p;
-}
-
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void ShowAllGuiLabelsMessage::vf28(int)
 {
@@ -8523,36 +9871,6 @@ unsigned int RawInputMessage::GetType::s_guard;
 
 void *operator new(unsigned int size);
 
-// From src/Messaging/0x0077B0C0_SelectResponseMessage_GetName.cpp
-// FUNCTION: 0x0077B0C0
-void *SelectResponseMessage::GetName()
-{
-    static ECBase::ECString s_name(L"SelectResponseMessage");
-    return &s_name;
-}
-
-// From src/Messaging/0x0077B130_RequestTargetMessage_Clone.cpp
-// FUNCTION: 0x0077B130
-void *RequestTargetMessage::Clone()
-{
-    return new RequestTargetMessage(*this);
-}
-
-// From src/Messaging/0x0077B1A0_RequestTargetMessage_GetName.cpp
-// FUNCTION: 0x0077B1A0
-void *RequestTargetMessage::GetName()
-{
-    static ECBase::ECString s_name(L"RequestTargetMessage");
-    return &s_name;
-}
-
-// From src/Messaging/0x0077B210_PerformAbilityMessage_Clone.cpp
-// FUNCTION: 0x0077B210
-void *PerformAbilityMessage::Clone()
-{
-    return new PerformAbilityMessage(*this);
-}
-
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void RawInputMessage::vf28(int)
 {
@@ -8582,51 +9900,6 @@ void RawInputMessage::Read(void *stream)
 Messages::ClassInfo EnableKeyRemappingMessage::s_classInfo = {-1, 0};
 
 unsigned int EnableKeyRemappingMessage::GetType::s_guard;
-
-// From src/Messaging/0x0077B290_PerformAbilityMessage_GetName.cpp
-// FUNCTION: 0x0077B290
-void *PerformAbilityMessage::GetName()
-{
-    static ECBase::ECString s_name(L"PerformAbilityMessage");
-    return &s_name;
-}
-
-// From src/Messaging/0x0077B300_GiftItemMessage_Clone.cpp
-// FUNCTION: 0x0077B300
-void *GiftItemMessage::Clone()
-{
-    return new GiftItemMessage(*this);
-}
-
-// From src/Messaging/0x0077B370_GiftItemMessage_GetName.cpp
-// FUNCTION: 0x0077B370
-void *GiftItemMessage::GetName()
-{
-    static ECBase::ECString s_name(L"GiftItemMessage");
-    return &s_name;
-}
-
-// From src/Messaging/0x0077B3E0_IsValidTargetMessage_Clone.cpp
-// FUNCTION: 0x0077B3E0
-void *IsValidTargetMessage::Clone()
-{
-    return new IsValidTargetMessage(*this);
-}
-
-// From src/Messaging/0x0077B450_IsValidTargetMessage_GetName.cpp
-// FUNCTION: 0x0077B450
-void *IsValidTargetMessage::GetName()
-{
-    static ECBase::ECString s_name(L"IsValidTargetMessage");
-    return &s_name;
-}
-
-// From src/Messaging/0x0077B4C0_SelectNextHostileTargetMessage_Clone.cpp
-// FUNCTION: 0x0077B4C0
-void *SelectNextHostileTargetMessage::Clone()
-{
-    return new SelectNextHostileTargetMessage(*this);
-}
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void EnableKeyRemappingMessage::vf28(int)
@@ -8660,47 +9933,9 @@ Messages::ClassInfo AreaTransitionMessage::s_classInfo = {-1, 0};
 
 unsigned int AreaTransitionMessage::GetType::s_guard;
 
-// From src/Messaging/0x0077B530_SelectNextHostileTargetMessage_GetName.cpp
-// FUNCTION: 0x0077B530
-void *SelectNextHostileTargetMessage::GetName()
-{
-    static ECBase::ECString s_name(L"SelectNextHostileTargetMessage");
-    return &s_name;
-}
-
 Messages::ClassInfo DisableKeyRemappingMessage::s_classInfo = {-1, 0};
 
 unsigned int DisableKeyRemappingMessage::GetType::s_guard;
-
-// From src/Messaging/0x0077B5A0_SelectPreviousHostileTargetMessage_Clone.cpp
-// FUNCTION: 0x0077B5A0
-void *SelectPreviousHostileTargetMessage::Clone()
-{
-    return new SelectPreviousHostileTargetMessage(*this);
-}
-
-// From src/Messaging/0x0077B610_SelectPreviousHostileTargetMessage_GetName.cpp
-// FUNCTION: 0x0077B610
-void *SelectPreviousHostileTargetMessage::GetName()
-{
-    static ECBase::ECString s_name(L"SelectPreviousHostileTargetMessage");
-    return &s_name;
-}
-
-// From src/Messaging/0x0077B680_SelectNextUsableObjectMessage_Clone.cpp
-// FUNCTION: 0x0077B680
-void *SelectNextUsableObjectMessage::Clone()
-{
-    return new SelectNextUsableObjectMessage(*this);
-}
-
-// From src/Messaging/0x0077B6F0_SelectNextUsableObjectMessage_GetName.cpp
-// FUNCTION: 0x0077B6F0
-void *SelectNextUsableObjectMessage::GetName()
-{
-    static ECBase::ECString s_name(L"SelectNextUsableObjectMessage");
-    return &s_name;
-}
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void DisableKeyRemappingMessage::vf28(int)
@@ -8726,36 +9961,6 @@ Messages::ClassInfo SubmitPartyChangesMessage::s_classInfo = {-1, 0};
 
 unsigned int SubmitPartyChangesMessage::GetType::s_guard;
 
-// From src/Messaging/0x0077B760_SelectPreviousUsableObjectMessage_Clone.cpp
-// FUNCTION: 0x0077B760
-void *SelectPreviousUsableObjectMessage::Clone()
-{
-    return new SelectPreviousUsableObjectMessage(*this);
-}
-
-// From src/Messaging/0x0077B7D0_SelectPreviousUsableObjectMessage_GetName.cpp
-// FUNCTION: 0x0077B7D0
-void *SelectPreviousUsableObjectMessage::GetName()
-{
-    static ECBase::ECString s_name(L"SelectPreviousUsableObjectMessage");
-    return &s_name;
-}
-
-// From src/Messaging/0x0077B840_SelectNextCreatureTargetMessage_Clone.cpp
-// FUNCTION: 0x0077B840
-void *SelectNextCreatureTargetMessage::Clone()
-{
-    return new SelectNextCreatureTargetMessage(*this);
-}
-
-// From src/Messaging/0x0077B8B0_SelectNextCreatureTargetMessage_GetName.cpp
-// FUNCTION: 0x0077B8B0
-void *SelectNextCreatureTargetMessage::GetName()
-{
-    static ECBase::ECString s_name(L"SelectNextCreatureTargetMessage");
-    return &s_name;
-}
-
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void SubmitPartyChangesMessage::vf28(int)
 {
@@ -8779,36 +9984,6 @@ void SubmitPartyChangesMessage::vf20(int, int, int, int)
 Messages::ClassInfo OpenConsoleMessage::s_classInfo = {-1, 0};
 
 unsigned int OpenConsoleMessage::GetType::s_guard;
-
-// From src/Messaging/0x0077B920_SelectPreviousCreatureTargetMessage_Clone.cpp
-// FUNCTION: 0x0077B920
-void *SelectPreviousCreatureTargetMessage::Clone()
-{
-    return new SelectPreviousCreatureTargetMessage(*this);
-}
-
-// From src/Messaging/0x0077B990_SelectPreviousCreatureTargetMessage_GetName.cpp
-// FUNCTION: 0x0077B990
-void *SelectPreviousCreatureTargetMessage::GetName()
-{
-    static ECBase::ECString s_name(L"SelectPreviousCreatureTargetMessage");
-    return &s_name;
-}
-
-// From src/Messaging/0x0077BA00_ToggleFullScreenGUIMessage_Clone.cpp
-// FUNCTION: 0x0077BA00
-void *ToggleFullScreenGUIMessage::Clone()
-{
-    return new ToggleFullScreenGUIMessage(*this);
-}
-
-// From src/Messaging/0x0077BA70_ToggleFullScreenGUIMessage_GetName.cpp
-// FUNCTION: 0x0077BA70
-void *ToggleFullScreenGUIMessage::GetName()
-{
-    static ECBase::ECString s_name(L"ToggleFullScreenGUIMessage");
-    return &s_name;
-}
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void OpenConsoleMessage::Read(void *)
@@ -8835,21 +10010,6 @@ void OpenConsoleMessage::vf20(int, int, int, int)
 {
 }
 
-// From src/Messaging/0x0077BAE0_DisplayLastFullScreenGUIMessage_Clone.cpp
-// FUNCTION: 0x0077BAE0
-void *DisplayLastFullScreenGUIMessage::Clone()
-{
-    return new DisplayLastFullScreenGUIMessage(*this);
-}
-
-// From src/Messaging/0x0077BB50_DisplayLastFullScreenGUIMessage_GetName.cpp
-// FUNCTION: 0x0077BB50
-void *DisplayLastFullScreenGUIMessage::GetName()
-{
-    static ECBase::ECString s_name(L"DisplayLastFullScreenGUIMessage");
-    return &s_name;
-}
-
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void RefreshHeroesForImportMessage::vf28(int)
 {
@@ -8868,21 +10028,6 @@ void RefreshHeroesForImportMessage::vf24(int, int)
 // the exe folds this trivial body with bytes c21000cccccc (0x0041D430)
 void RefreshHeroesForImportMessage::vf20(int, int, int, int)
 {
-}
-
-// From src/Messaging/0x0077BBC0_ToggleMainInterfaceMessage_Clone.cpp
-// FUNCTION: 0x0077BBC0
-void *ToggleMainInterfaceMessage::Clone()
-{
-    return new ToggleMainInterfaceMessage(*this);
-}
-
-// From src/Messaging/0x0077BC30_ToggleMainInterfaceMessage_GetName.cpp
-// FUNCTION: 0x0077BC30
-void *ToggleMainInterfaceMessage::GetName()
-{
-    static ECBase::ECString s_name(L"ToggleMainInterfaceMessage");
-    return &s_name;
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
@@ -8915,21 +10060,6 @@ Messages::ClassInfo RefreshCreditEntriesMessage::s_classInfo = {-1, 0};
 
 unsigned int RefreshCreditEntriesMessage::GetType::s_guard;
 
-// From src/Messaging/0x0077BCA0_PopGUIScreenMessage_Clone.cpp
-// FUNCTION: 0x0077BCA0
-void *PopGUIScreenMessage::Clone()
-{
-    return new PopGUIScreenMessage(*this);
-}
-
-// From src/Messaging/0x0077BD10_PopGUIScreenMessage_GetName.cpp
-// FUNCTION: 0x0077BD10
-void *PopGUIScreenMessage::GetName()
-{
-    static ECBase::ECString s_name(L"PopGUIScreenMessage");
-    return &s_name;
-}
-
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void RefreshCreditEntriesMessage::vf28(int)
 {
@@ -8953,21 +10083,6 @@ void RefreshCreditEntriesMessage::vf20(int, int, int, int)
 Messages::ClassInfo ShowCreditsMessage::s_classInfo = {-1, 0};
 
 unsigned int ShowCreditsMessage::GetType::s_guard;
-
-// From src/Messaging/0x0077BD80_ConsumeTutorialMessage_Clone.cpp
-// FUNCTION: 0x0077BD80
-void *ConsumeTutorialMessage::Clone()
-{
-    return new ConsumeTutorialMessage(*this);
-}
-
-// From src/Messaging/0x0077BDF0_ConsumeTutorialMessage_GetName.cpp
-// FUNCTION: 0x0077BDF0
-void *ConsumeTutorialMessage::GetName()
-{
-    static ECBase::ECString s_name(L"ConsumeTutorialMessage");
-    return &s_name;
-}
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void ShowCreditsMessage::vf28(int)
@@ -8999,21 +10114,6 @@ Messages::ClassInfo CameraZoomOutMessage::s_classInfo = {-1, 0};
 
 unsigned int CameraZoomOutMessage::GetType::s_guard;
 
-// From src/Messaging/0x0077BE60_CycleFullScreenGUILeftMessage_Clone.cpp
-// FUNCTION: 0x0077BE60
-void *CycleFullScreenGUILeftMessage::Clone()
-{
-    return new CycleFullScreenGUILeftMessage(*this);
-}
-
-// From src/Messaging/0x0077BED0_CycleFullScreenGUILeftMessage_GetName.cpp
-// FUNCTION: 0x0077BED0
-void *CycleFullScreenGUILeftMessage::GetName()
-{
-    static ECBase::ECString s_name(L"CycleFullScreenGUILeftMessage");
-    return &s_name;
-}
-
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void CameraZoomOutMessage::vf28(int)
 {
@@ -9038,21 +10138,6 @@ Messages::ClassInfo PerformAbilityOnTargetUnderCursorMessage::s_classInfo = {-1,
 
 unsigned int PerformAbilityOnTargetUnderCursorMessage::GetType::s_guard;
 
-// From src/Messaging/0x0077BF40_CycleFullScreenGUIRightMessage_Clone.cpp
-// FUNCTION: 0x0077BF40
-void *CycleFullScreenGUIRightMessage::Clone()
-{
-    return new CycleFullScreenGUIRightMessage(*this);
-}
-
-// From src/Messaging/0x0077BFB0_CycleFullScreenGUIRightMessage_GetName.cpp
-// FUNCTION: 0x0077BFB0
-void *CycleFullScreenGUIRightMessage::GetName()
-{
-    static ECBase::ECString s_name(L"CycleFullScreenGUIRightMessage");
-    return &s_name;
-}
-
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void PerformAbilityOnTargetUnderCursorMessage::vf28(int)
 {
@@ -9076,21 +10161,6 @@ void PerformAbilityOnTargetUnderCursorMessage::vf20(int, int, int, int)
 Messages::ClassInfo HideFloatyMessage::s_classInfo = {-1, 0};
 
 unsigned int HideFloatyMessage::GetType::s_guard;
-
-// From src/Messaging/0x0077C020_SetSaveLoadModeMessage_Clone.cpp
-// FUNCTION: 0x0077C020
-void *SetSaveLoadModeMessage::Clone()
-{
-    return new SetSaveLoadModeMessage(*this);
-}
-
-// From src/Messaging/0x0077C090_SetSaveLoadModeMessage_GetName.cpp
-// FUNCTION: 0x0077C090
-void *SetSaveLoadModeMessage::GetName()
-{
-    static ECBase::ECString s_name(L"SetSaveLoadModeMessage");
-    return &s_name;
-}
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void HideFloatyMessage::Read(void *)
@@ -9121,21 +10191,6 @@ Messages::ClassInfo ShutDownToStartMenuMessage::s_classInfo = {-1, 0};
 
 unsigned int ShutDownToStartMenuMessage::GetType::s_guard;
 
-// From src/Messaging/0x0077C100_DeleteSaveGameMessage_Clone.cpp
-// FUNCTION: 0x0077C100
-void *DeleteSaveGameMessage::Clone()
-{
-    return new DeleteSaveGameMessage(*this);
-}
-
-// From src/Messaging/0x0077C170_DeleteSaveGameMessage_GetName.cpp
-// FUNCTION: 0x0077C170
-void *DeleteSaveGameMessage::GetName()
-{
-    static ECBase::ECString s_name(L"DeleteSaveGameMessage");
-    return &s_name;
-}
-
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void ShutDownToStartMenuMessage::vf28(int)
 {
@@ -9159,21 +10214,6 @@ void ShutDownToStartMenuMessage::vf20(int, int, int, int)
 Messages::ClassInfo RightThumbstickMessage::s_classInfo = {-1, 0};
 
 unsigned int RightThumbstickMessage::GetType::s_guard;
-
-// From src/Messaging/0x0077C1E0_SaveKeyFrameMessage_Clone.cpp
-// FUNCTION: 0x0077C1E0
-void *SaveKeyFrameMessage::Clone()
-{
-    return new SaveKeyFrameMessage(*this);
-}
-
-// From src/Messaging/0x0077C250_SaveKeyFrameMessage_GetName.cpp
-// FUNCTION: 0x0077C250
-void *SaveKeyFrameMessage::GetName()
-{
-    static ECBase::ECString s_name(L"SaveKeyFrameMessage");
-    return &s_name;
-}
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void RightThumbstickMessage::Read(void *)
@@ -9203,19 +10243,6 @@ void RightThumbstickMessage::vf20(int, int, int, int)
 Messages::ClassInfo ClearPartyPickerMessage::s_classInfo = {-1, 0};
 
 unsigned int ClearPartyPickerMessage::GetType::s_guard;
-
-// FUNCTION: 0x0077C2C0
-void *RefreshHeroesMessage::Clone()
-{
-    return new RefreshHeroesMessage(*this);
-}
-
-// FUNCTION: 0x0077C330
-void *RefreshHeroesMessage::GetName()
-{
-    static ECBase::ECString s_name(L"RefreshHeroesMessage");
-    return &s_name;
-}
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void ClearPartyPickerMessage::Read(void *)
@@ -9307,674 +10334,6 @@ class MessageStream
     virtual void ReadField(void *field);
 };
 
-// From src/Messaging/0x0077C3A0_RefreshHeroesForImportMessage_Clone.cpp
-// FUNCTION: 0x0077C3A0
-void *RefreshHeroesForImportMessage::Clone()
-{
-    return new RefreshHeroesForImportMessage(*this);
-}
-
-// From src/Messaging/0x0077C410_RefreshHeroesForImportMessage_GetName.cpp
-// FUNCTION: 0x0077C410
-void *RefreshHeroesForImportMessage::GetName()
-{
-    static ECBase::ECString s_name(L"RefreshHeroesForImportMessage");
-    return &s_name;
-}
-
-// From src/Messaging/0x0077C480_SelectHeroMessage_Clone.cpp
-// FUNCTION: 0x0077C480
-void *SelectHeroMessage::Clone()
-{
-    return new SelectHeroMessage(*this);
-}
-
-// From src/Messaging/0x0077C4F0_SelectHeroMessage_GetName.cpp
-// FUNCTION: 0x0077C4F0
-void *SelectHeroMessage::GetName()
-{
-    static ECBase::ECString s_name(L"SelectHeroMessage");
-    return &s_name;
-}
-
-// From src/Messaging/0x0077C560_DeleteHeroMessage_Clone.cpp
-// FUNCTION: 0x0077C560
-void *DeleteHeroMessage::Clone()
-{
-    return new DeleteHeroMessage(*this);
-}
-
-// From src/Messaging/0x0077C5D0_DeleteHeroMessage_GetName.cpp
-// FUNCTION: 0x0077C5D0
-void *DeleteHeroMessage::GetName()
-{
-    static ECBase::ECString s_name(L"DeleteHeroMessage");
-    return &s_name;
-}
-
-// From src/Messaging/0x0077C640_UpdateHeroAppearanceMessage_Clone.cpp
-// FUNCTION: 0x0077C640
-void *UpdateHeroAppearanceMessage::Clone()
-{
-    return new UpdateHeroAppearanceMessage(*this);
-}
-
-// From src/Messaging/0x0077C6C0_UpdateHeroAppearanceMessage_GetName.cpp
-// FUNCTION: 0x0077C6C0
-void *UpdateHeroAppearanceMessage::GetName()
-{
-    static ECBase::ECString s_name(L"UpdateHeroAppearanceMessage");
-    return &s_name;
-}
-
-// From src/Messaging/0x0077C730_ImportHeroMessage_Clone.cpp
-// FUNCTION: 0x0077C730
-void *ImportHeroMessage::Clone()
-{
-    return new ImportHeroMessage(*this);
-}
-
-// From src/Messaging/0x0077C7A0_ImportHeroMessage_GetName.cpp
-// FUNCTION: 0x0077C7A0
-void *ImportHeroMessage::GetName()
-{
-    static ECBase::ECString s_name(L"ImportHeroMessage");
-    return &s_name;
-}
-
-// From src/Messaging/0x0077C810_UsePlotActionMessage_Clone.cpp
-// FUNCTION: 0x0077C810
-void *UsePlotActionMessage::Clone()
-{
-    return new UsePlotActionMessage(*this);
-}
-
-// From src/Messaging/0x0077C880_UsePlotActionMessage_GetName.cpp
-// FUNCTION: 0x0077C880
-void *UsePlotActionMessage::GetName()
-{
-    static ECBase::ECString s_name(L"UsePlotActionMessage");
-    return &s_name;
-}
-
-// From src/Messaging/0x0077C8F0_AcquireItemMessage_Clone.cpp
-// FUNCTION: 0x0077C8F0
-void *AcquireItemMessage::Clone()
-{
-    return new AcquireItemMessage(*this);
-}
-
-// From src/Messaging/0x0077C960_AcquireItemMessage_GetName.cpp
-// FUNCTION: 0x0077C960
-void *AcquireItemMessage::GetName()
-{
-    static ECBase::ECString s_name(L"AcquireItemMessage");
-    return &s_name;
-}
-
-// From src/Messaging/0x0077C9D0_AcquireAllItemsMessage_Clone.cpp
-// FUNCTION: 0x0077C9D0
-void *AcquireAllItemsMessage::Clone()
-{
-    AcquireAllItemsMessage *p = new AcquireAllItemsMessage(*this);
-    return p;
-}
-
-// From src/Messaging/0x0077CA40_AcquireAllItemsMessage_GetName.cpp
-// FUNCTION: 0x0077CA40
-void *AcquireAllItemsMessage::GetName()
-{
-    static ECBase::ECString s_name(L"AcquireAllItemsMessage");
-    return &s_name;
-}
-
-// From src/Messaging/0x0077CAB0_DropItemMessage_Clone.cpp
-// FUNCTION: 0x0077CAB0
-void *DropItemMessage::Clone()
-{
-    DropItemMessage *p = new DropItemMessage(*this);
-    return p;
-}
-
-// From src/Messaging/0x0077CB20_DropItemMessage_GetName.cpp
-// FUNCTION: 0x0077CB20
-void *DropItemMessage::GetName()
-{
-    static ECBase::ECString s_name(L"DropItemMessage");
-    return &s_name;
-}
-
-// From src/Messaging/0x0077CB90_EquipItemMessage_Clone.cpp
-// FUNCTION: 0x0077CB90
-void *EquipItemMessage::Clone()
-{
-    return new EquipItemMessage(*this);
-}
-
-// From src/Messaging/0x0077CC00_EquipItemMessage_GetName.cpp
-// FUNCTION: 0x0077CC00
-void *EquipItemMessage::GetName()
-{
-    static ECBase::ECString s_name(L"EquipItemMessage");
-    return &s_name;
-}
-
-// From src/Messaging/0x0077CC70_UnequipItemMessage_Clone.cpp
-// FUNCTION: 0x0077CC70
-void *UnequipItemMessage::Clone()
-{
-    return new UnequipItemMessage(*this);
-}
-
-// From src/Messaging/0x0077CCE0_UnequipItemMessage_GetName.cpp
-// FUNCTION: 0x0077CCE0
-void *UnequipItemMessage::GetName()
-{
-    static ECBase::ECString s_name(L"UnequipItemMessage");
-    return &s_name;
-}
-
-// From src/Messaging/0x0077CD50_SwitchWeaponSetNowMessage_Clone.cpp
-// FUNCTION: 0x0077CD50
-void *SwitchWeaponSetNowMessage::Clone()
-{
-    return new SwitchWeaponSetNowMessage(*this);
-}
-
-// From src/Messaging/0x0077CDC0_SwitchWeaponSetNowMessage_GetName.cpp
-// FUNCTION: 0x0077CDC0
-void *SwitchWeaponSetNowMessage::GetName()
-{
-    static ECBase::ECString s_name(L"SwitchWeaponSetNowMessage");
-    return &s_name;
-}
-
-// From src/Messaging/0x0077CE30_DisplayContextMenuMessage_Clone.cpp
-// FUNCTION: 0x0077CE30
-void *DisplayContextMenuMessage::Clone()
-{
-    return new DisplayContextMenuMessage(*this);
-}
-
-// From src/Messaging/0x0077CEA0_DisplayContextMenuMessage_GetName.cpp
-// FUNCTION: 0x0077CEA0
-void *DisplayContextMenuMessage::GetName()
-{
-    static ECBase::ECString s_name(L"DisplayContextMenuMessage");
-    return &s_name;
-}
-
-// From src/Messaging/0x0077CF10_HideContextMenuMessage_Clone.cpp
-// FUNCTION: 0x0077CF10
-void *HideContextMenuMessage::Clone()
-{
-    return new HideContextMenuMessage(*this);
-}
-
-// From src/Messaging/0x0077CF80_HideContextMenuMessage_GetName.cpp
-// FUNCTION: 0x0077CF80
-void *HideContextMenuMessage::GetName()
-{
-    static ECBase::ECString s_name(L"HideContextMenuMessage");
-    return &s_name;
-}
-
-// From src/Messaging/0x0077CFF0_PerformUseObjectMessage_Clone.cpp
-// FUNCTION: 0x0077CFF0
-void *PerformUseObjectMessage::Clone()
-{
-    return new PerformUseObjectMessage(*this);
-}
-
-// From src/Messaging/0x0077D070_PerformUseObjectMessage_GetName.cpp
-// FUNCTION: 0x0077D070
-void *PerformUseObjectMessage::GetName()
-{
-    static ECBase::ECString s_name(L"PerformUseObjectMessage");
-    return &s_name;
-}
-
-// From src/Messaging/0x0077D0E0_InventoryClosedMessage_Clone.cpp
-// FUNCTION: 0x0077D0E0
-void *InventoryClosedMessage::Clone()
-{
-    return new InventoryClosedMessage(*this);
-}
-
-// From src/Messaging/0x0077D150_InventoryClosedMessage_GetName.cpp
-// FUNCTION: 0x0077D150
-void *InventoryClosedMessage::GetName()
-{
-    static ECBase::ECString s_name(L"InventoryClosedMessage");
-    return &s_name;
-}
-
-// From src/Messaging/0x0077D1C0_SelectCharacterMessage_Clone.cpp
-// FUNCTION: 0x0077D1C0
-void *SelectCharacterMessage::Clone()
-{
-    return new SelectCharacterMessage(*this);
-}
-
-// From src/Messaging/0x0077D230_SelectCharacterMessage_GetName.cpp
-// FUNCTION: 0x0077D230
-void *SelectCharacterMessage::GetName()
-{
-    static ECBase::ECString s_name(L"SelectCharacterMessage");
-    return &s_name;
-}
-
-// From src/Messaging/0x0077D2A0_SelectNextCharacterMessage_Clone.cpp
-// FUNCTION: 0x0077D2A0
-void *SelectNextCharacterMessage::Clone()
-{
-    return new SelectNextCharacterMessage(*this);
-}
-
-// From src/Messaging/0x0077D310_SelectNextCharacterMessage_GetName.cpp
-// FUNCTION: 0x0077D310
-void *SelectNextCharacterMessage::GetName()
-{
-    static ECBase::ECString s_name(L"SelectNextCharacterMessage");
-    return &s_name;
-}
-
-// From src/Messaging/0x0077D380_SelectPreviousCharacterMessage_Clone.cpp
-// FUNCTION: 0x0077D380
-void *SelectPreviousCharacterMessage::Clone()
-{
-    Messages::Message *p = new SelectPreviousCharacterMessage(*this);
-    return p;
-}
-
-// From src/Messaging/0x0077D3F0_SelectPreviousCharacterMessage_GetName.cpp
-// FUNCTION: 0x0077D3F0
-void *SelectPreviousCharacterMessage::GetName()
-{
-    static ECBase::ECString s_name(L"SelectPreviousCharacterMessage");
-    return &s_name;
-}
-
-// From src/Messaging/0x0077D460_ToggleFullPartySelectMessage_Clone.cpp
-// FUNCTION: 0x0077D460
-void *ToggleFullPartySelectMessage::Clone()
-{
-    return new ToggleFullPartySelectMessage(*this);
-}
-
-// From src/Messaging/0x0077D4D0_ToggleFullPartySelectMessage_GetName.cpp
-// FUNCTION: 0x0077D4D0
-void *ToggleFullPartySelectMessage::GetName()
-{
-    static ECBase::ECString s_name(L"ToggleFullPartySelectMessage");
-    return &s_name;
-}
-
-// From src/Messaging/0x0077D540_ToggleHoldPartyMessage_Clone.cpp
-// FUNCTION: 0x0077D540
-void *ToggleHoldPartyMessage::Clone()
-{
-    return new ToggleHoldPartyMessage(*this);
-}
-
-// From src/Messaging/0x0077D5B0_ToggleHoldPartyMessage_GetName.cpp
-// FUNCTION: 0x0077D5B0
-void *ToggleHoldPartyMessage::GetName()
-{
-    static ECBase::ECString s_name(L"ToggleHoldPartyMessage");
-    return &s_name;
-}
-
-// From src/Messaging/0x0077D620_SelectPartyMemberUnderCursorMessage_Clone.cpp
-// FUNCTION: 0x0077D620
-void *SelectPartyMemberUnderCursorMessage::Clone()
-{
-    return new SelectPartyMemberUnderCursorMessage(*this);
-}
-
-// From src/Messaging/0x0077D690_SelectPartyMemberUnderCursorMessage_GetName.cpp
-// FUNCTION: 0x0077D690
-void *SelectPartyMemberUnderCursorMessage::GetName()
-{
-    static ECBase::ECString s_name(L"SelectPartyMemberUnderCursorMessage");
-    return &s_name;
-}
-
-// From src/Messaging/0x0077D700_SelectHostileUnderCursorMessage_Clone.cpp
-// FUNCTION: 0x0077D700
-void *SelectHostileUnderCursorMessage::Clone()
-{
-    return new SelectHostileUnderCursorMessage(*this);
-}
-
-// From src/Messaging/0x0077D770_SelectHostileUnderCursorMessage_GetName.cpp
-// FUNCTION: 0x0077D770
-void *SelectHostileUnderCursorMessage::GetName()
-{
-    static ECBase::ECString s_name(L"SelectHostileUnderCursorMessage");
-    return &s_name;
-}
-
-// From src/Messaging/0x0077D7E0_CenterOnObjectUnderCursorMessage_Clone.cpp
-// FUNCTION: 0x0077D7E0
-void *CenterOnObjectUnderCursorMessage::Clone()
-{
-    return new CenterOnObjectUnderCursorMessage(*this);
-}
-
-// From src/Messaging/0x0077D850_CenterOnObjectUnderCursorMessage_GetName.cpp
-// FUNCTION: 0x0077D850
-void *CenterOnObjectUnderCursorMessage::GetName()
-{
-    static ECBase::ECString s_name(L"CenterOnObjectUnderCursorMessage");
-    return &s_name;
-}
-
-// From src/Messaging/0x0077D8C0_CenterOnMainPartyMemberMessage_Clone.cpp
-// FUNCTION: 0x0077D8C0
-void *CenterOnMainPartyMemberMessage::Clone()
-{
-    return new CenterOnMainPartyMemberMessage(*this);
-}
-
-// From src/Messaging/0x0077D930_CenterOnMainPartyMemberMessage_GetName.cpp
-// FUNCTION: 0x0077D930
-void *CenterOnMainPartyMemberMessage::GetName()
-{
-    static ECBase::ECString s_name(L"CenterOnMainPartyMemberMessage");
-    return &s_name;
-}
-
-// From src/Messaging/0x0077D9A0_CenterOnObjectMessage_Clone.cpp
-// FUNCTION: 0x0077D9A0
-void *CenterOnObjectMessage::Clone()
-{
-    return new CenterOnObjectMessage(*this);
-}
-
-// From src/Messaging/0x0077DA10_CenterOnObjectMessage_GetName.cpp
-// FUNCTION: 0x0077DA10
-void *CenterOnObjectMessage::GetName()
-{
-    static ECBase::ECString s_name(L"CenterOnObjectMessage");
-    return &s_name;
-}
-
-// From src/Messaging/0x0077DA80_AcceptChantersQuestMessage_Clone.cpp
-// FUNCTION: 0x0077DA80
-void *AcceptChantersQuestMessage::Clone()
-{
-    return new AcceptChantersQuestMessage(*this);
-}
-
-// From src/Messaging/0x0077DAF0_AcceptChantersQuestMessage_GetName.cpp
-// FUNCTION: 0x0077DAF0
-void *AcceptChantersQuestMessage::GetName()
-{
-    static ECBase::ECString s_name(L"AcceptChantersQuestMessage");
-    return &s_name;
-}
-
-// From src/Messaging/0x0077DB60_ClearChanterBoardMessage_Clone.cpp
-// FUNCTION: 0x0077DB60
-void *ClearChanterBoardMessage::Clone()
-{
-    return new ClearChanterBoardMessage(*this);
-}
-
-// From src/Messaging/0x0077DBD0_ClearChanterBoardMessage_GetName.cpp
-// FUNCTION: 0x0077DBD0
-void *ClearChanterBoardMessage::GetName()
-{
-    static ECBase::ECString s_name(L"ClearChanterBoardMessage");
-    return (void *)&s_name;
-}
-
-// From src/Messaging/0x0077DC40_ApplyPartyPickerChangesMessage_Clone.cpp
-// FUNCTION: 0x0077DC40
-void *ApplyPartyPickerChangesMessage::Clone()
-{
-    return new ApplyPartyPickerChangesMessage(*this);
-}
-
-// From src/Messaging/0x0077DCB0_ApplyPartyPickerChangesMessage_GetName.cpp
-// FUNCTION: 0x0077DCB0
-void *ApplyPartyPickerChangesMessage::GetName()
-{
-    static ECBase::ECString s_name(L"ApplyPartyPickerChangesMessage");
-    return &s_name;
-}
-
-// From src/Messaging/0x0077DD20_MakeDonationMessage_Clone.cpp
-// FUNCTION: 0x0077DD20
-void *MakeDonationMessage::Clone()
-{
-    return new MakeDonationMessage(*this);
-}
-
-// From src/Messaging/0x0077DD90_MakeDonationMessage_GetName.cpp
-// FUNCTION: 0x0077DD90
-void *MakeDonationMessage::GetName()
-{
-    static ECBase::ECString s_name(L"MakeDonationMessage");
-    return &s_name;
-}
-
-// From src/Messaging/0x0077DE00_MarkCodexAsReadMessage_Clone.cpp
-// FUNCTION: 0x0077DE00
-void *MarkCodexAsReadMessage::Clone()
-{
-    return new MarkCodexAsReadMessage(*this);
-}
-
-// From src/Messaging/0x0077DE70_MarkCodexAsReadMessage_GetName.cpp
-// FUNCTION: 0x0077DE70
-void *MarkCodexAsReadMessage::GetName()
-{
-    static ECBase::ECString s_name(L"MarkCodexAsReadMessage");
-    return &s_name;
-}
-
-// From src/Messaging/0x0077DEE0_MarkAllCodexAsReadMessage_Clone.cpp
-// FUNCTION: 0x0077DEE0
-void *MarkAllCodexAsReadMessage::Clone()
-{
-    return new MarkAllCodexAsReadMessage(*this);
-}
-
-// From src/Messaging/0x0077DF50_MarkAllCodexAsReadMessage_GetName.cpp
-// FUNCTION: 0x0077DF50
-void *MarkAllCodexAsReadMessage::GetName()
-{
-    static ECBase::ECString s_name(L"MarkAllCodexAsReadMessage");
-    return &s_name;
-}
-
-// From src/Messaging/0x0077DFC0_PauseMessage_Clone.cpp
-// FUNCTION: 0x0077DFC0
-void *PauseMessage::Clone()
-{
-    return new PauseMessage(*this);
-}
-
-// From src/Messaging/0x0077E030_PauseMessage_GetName.cpp
-// FUNCTION: 0x0077E030
-void *PauseMessage::GetName()
-{
-    static ECBase::ECString s_name(L"PauseMessage");
-    return &s_name;
-}
-
-// From src/Messaging/0x0077E0A0_UnpauseMessage_Clone.cpp
-// FUNCTION: 0x0077E0A0
-void *UnpauseMessage::Clone()
-{
-    return new UnpauseMessage(*this);
-}
-
-// From src/Messaging/0x0077E110_UnpauseMessage_GetName.cpp
-// FUNCTION: 0x0077E110
-void *UnpauseMessage::GetName()
-{
-    static ECBase::ECString s_name(L"UnpauseMessage");
-    return &s_name;
-}
-
-// From src/Messaging/0x0077E180_UserTogglePauseMessage_Clone.cpp
-// FUNCTION: 0x0077E180
-void *UserTogglePauseMessage::Clone()
-{
-    return new UserTogglePauseMessage(*this);
-}
-
-// From src/Messaging/0x0077E1F0_UserTogglePauseMessage_GetName.cpp
-// FUNCTION: 0x0077E1F0
-void *UserTogglePauseMessage::GetName()
-{
-    static ECBase::ECString s_name(L"UserTogglePauseMessage");
-    return &s_name;
-}
-
-// From src/Messaging/0x0077E260_RefreshCreditEntriesMessage_Clone.cpp
-// FUNCTION: 0x0077E260
-void *RefreshCreditEntriesMessage::Clone()
-{
-    return new RefreshCreditEntriesMessage(*this);
-}
-
-// From src/Messaging/0x0077E2D0_RefreshCreditEntriesMessage_GetName.cpp
-// FUNCTION: 0x0077E2D0
-void *RefreshCreditEntriesMessage::GetName()
-{
-    static ECBase::ECString s_name(L"RefreshCreditEntriesMessage");
-    return &s_name;
-}
-
-// From src/Messaging/0x0077E340_ShowCreditsMessage_Clone.cpp
-// FUNCTION: 0x0077E340
-void *ShowCreditsMessage::Clone()
-{
-    return new ShowCreditsMessage(*this);
-}
-
-// From src/Messaging/0x0077E3B0_ShowCreditsMessage_GetName.cpp
-// FUNCTION: 0x0077E3B0
-void *ShowCreditsMessage::GetName()
-{
-    static ECBase::ECString s_name(L"ShowCreditsMessage");
-    return &s_name;
-}
-
-// From src/Messaging/0x0077E420_RimLoadedMessage_Clone.cpp
-// FUNCTION: 0x0077E420
-void *RimLoadedMessage::Clone()
-{
-    return new RimLoadedMessage(*this);
-}
-
-// From src/Messaging/0x0077E490_RimLoadedMessage_GetName.cpp
-// FUNCTION: 0x0077E490
-void *RimLoadedMessage::GetName()
-{
-    static ECBase::ECString s_name(L"RimLoadedMessage");
-    return &s_name;
-}
-
-// From src/Messaging/0x0077E500_RimUnloadedMessage_Clone.cpp
-// FUNCTION: 0x0077E500
-void *RimUnloadedMessage::Clone()
-{
-    return new RimUnloadedMessage(*this);
-}
-
-// From src/Messaging/0x0077E570_RimUnloadedMessage_GetName.cpp
-// FUNCTION: 0x0077E570
-void *RimUnloadedMessage::GetName()
-{
-    static ECBase::ECString s_name(L"RimUnloadedMessage");
-    return &s_name;
-}
-
-// From src/Messaging/0x0077E5E0_CameraZoomInMessage_Clone.cpp
-// FUNCTION: 0x0077E5E0
-void *CameraZoomInMessage::Clone()
-{
-    return new CameraZoomInMessage(*this);
-}
-
-// From src/Messaging/0x0077E650_CameraZoomInMessage_GetName.cpp
-// FUNCTION: 0x0077E650
-void *CameraZoomInMessage::GetName()
-{
-    static unsigned int s_guard;
-    static ECBase::ECString s_name(L"CameraZoomInMessage");
-    return &s_name;
-}
-
-// From src/Messaging/0x0077E6C0_CameraZoomOutMessage_Clone.cpp
-// FUNCTION: 0x0077E6C0
-void *CameraZoomOutMessage::Clone()
-{
-    return new CameraZoomOutMessage(*this);
-}
-
-// From src/Messaging/0x0077E730_CameraZoomOutMessage_GetName.cpp
-// FUNCTION: 0x0077E730
-void *CameraZoomOutMessage::GetName()
-{
-    static ECBase::ECString s_name(L"CameraZoomOutMessage");
-    return &s_name;
-}
-
-// From
-// src/Messaging/0x0077E7A0_PerformAbilityOnTargetUnderCursorMessage_Clone.cpp
-// FUNCTION: 0x0077E7A0
-void *PerformAbilityOnTargetUnderCursorMessage::Clone()
-{
-    return new PerformAbilityOnTargetUnderCursorMessage(*this);
-}
-
-// From
-// src/Messaging/0x0077E810_PerformAbilityOnTargetUnderCursorMessage_GetName.cpp
-// FUNCTION: 0x0077E810
-void *PerformAbilityOnTargetUnderCursorMessage::GetName()
-{
-    static ECBase::ECString s_name(L"PerformAbilityOnTargetUnderCursorMessage");
-    return &s_name;
-}
-
-// From src/Messaging/0x0077E880_CancelAbilityTargetingMessage_Clone.cpp
-// FUNCTION: 0x0077E880
-void *CancelAbilityTargetingMessage::Clone()
-{
-    return new CancelAbilityTargetingMessage(*this);
-}
-
-// From src/Messaging/0x0077E8F0_CancelAbilityTargetingMessage_GetName.cpp
-// FUNCTION: 0x0077E8F0
-void *CancelAbilityTargetingMessage::GetName()
-{
-    static ECBase::ECString s_name(L"CancelAbilityTargetingMessage");
-    return &s_name;
-}
-
-// From
-// src/Messaging/0x0077E960_PerformSecondaryActionOnTargetUnderCursorMessage_Clone.cpp
-// FUNCTION: 0x0077E960
-void *PerformSecondaryActionOnTargetUnderCursorMessage::Clone()
-{
-    return new PerformSecondaryActionOnTargetUnderCursorMessage(*this);
-}
-
-// From
-// src/Messaging/0x0077E9D0_PerformSecondaryActionOnTargetUnderCursorMessage_GetName.cpp
-// FUNCTION: 0x0077E9D0
-void *PerformSecondaryActionOnTargetUnderCursorMessage::GetName()
-{
-    static ECBase::ECString s_name(L"PerformSecondaryActionOnTargetUnderCursorMessage");
-    return &s_name;
-}
-
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void PerformPrimaryActionOnTargetUnderCursorMessage::vf28(int)
 {
@@ -9995,314 +10354,10 @@ void PerformPrimaryActionOnTargetUnderCursorMessage::vf20(int, int, int, int)
 {
 }
 
-// From src/Messaging/0x0077EA40_PerformAbilityOnSelectedTargetMessage_Clone.cpp
-// FUNCTION: 0x0077EA40
-void *PerformAbilityOnSelectedTargetMessage::Clone()
-{
-    return new PerformAbilityOnSelectedTargetMessage(*this);
-}
-
-// From
-// src/Messaging/0x0077EAB0_PerformAbilityOnSelectedTargetMessage_GetName.cpp
-// FUNCTION: 0x0077EAB0
-void *PerformAbilityOnSelectedTargetMessage::GetName()
-{
-    static ECBase::ECString s_name(L"PerformAbilityOnSelectedTargetMessage");
-    return &s_name;
-}
-
-// From src/Messaging/0x0077EB20_PerformAbilityOnPlayerMessage_Clone.cpp
-// FUNCTION: 0x0077EB20
-void *PerformAbilityOnPlayerMessage::Clone()
-{
-    return new PerformAbilityOnPlayerMessage(*this);
-}
-
-// From src/Messaging/0x0077EB90_PerformAbilityOnPlayerMessage_GetName.cpp
-// FUNCTION: 0x0077EB90
-void *PerformAbilityOnPlayerMessage::GetName()
-{
-    static ECBase::ECString s_name(L"PerformAbilityOnPlayerMessage");
-    return &s_name;
-}
-
-// From src/Messaging/0x0077EC00_ShowFloatyMessage_Clone.cpp
-// FUNCTION: 0x0077EC00
-void *ShowFloatyMessage::Clone()
-{
-    ShowFloatyMessage *p = new ShowFloatyMessage(*this);
-    return p;
-}
-
-// From src/Messaging/0x0077EC70_ShowFloatyMessage_GetName.cpp
-// FUNCTION: 0x0077EC70
-void *ShowFloatyMessage::GetName()
-{
-    static ECBase::ECString s_name(L"ShowFloatyMessage");
-    return &s_name;
-}
-
-// From src/Messaging/0x0077ECE0_HideFloatyMessage_Clone.cpp
-// FUNCTION: 0x0077ECE0
-void *HideFloatyMessage::Clone()
-{
-    return new HideFloatyMessage(*this);
-}
-
-// From src/Messaging/0x0077ED50_HideFloatyMessage_GetName.cpp
-// FUNCTION: 0x0077ED50
-void *HideFloatyMessage::GetName()
-{
-    static ECBase::ECString s_name(L"HideFloatyMessage");
-    return &s_name;
-}
-
-// From src/Messaging/0x0077EDC0_ShowAllFloatiesMessage_Clone.cpp
-// FUNCTION: 0x0077EDC0
-void *ShowAllFloatiesMessage::Clone()
-{
-    return new ShowAllFloatiesMessage(*this);
-}
-
-// From src/Messaging/0x0077EE30_ShowAllFloatiesMessage_GetName.cpp
-// FUNCTION: 0x0077EE30
-void *ShowAllFloatiesMessage::GetName()
-{
-    static ECBase::ECString s_name(L"ShowAllFloatiesMessage");
-    return &s_name;
-}
-
-// From src/Messaging/0x0077EEA0_HideAllFloatiesMessage_Clone.cpp
-// FUNCTION: 0x0077EEA0
-void *HideAllFloatiesMessage::Clone()
-{
-    return new HideAllFloatiesMessage(*this);
-}
-
-// From src/Messaging/0x0077EF10_HideAllFloatiesMessage_GetName.cpp
-// FUNCTION: 0x0077EF10
-void *HideAllFloatiesMessage::GetName()
-{
-    static ECBase::ECString s_name(L"HideAllFloatiesMessage");
-    return &s_name;
-}
-
-// From src/Messaging/0x0077EF80_SkipCutsceneMessage_Clone.cpp
-// FUNCTION: 0x0077EF80
-void *SkipCutsceneMessage::Clone()
-{
-    return new SkipCutsceneMessage(*this);
-}
-
-// From src/Messaging/0x0077EFF0_SkipCutsceneMessage_GetName.cpp
-// FUNCTION: 0x0077EFF0
-void *SkipCutsceneMessage::GetName()
-{
-    static ECBase::ECString s_name(L"SkipCutsceneMessage");
-    return &s_name;
-}
-
-// From src/Messaging/0x0077F060_SkipMovieMessage_Clone.cpp
-// FUNCTION: 0x0077F060
-void *SkipMovieMessage::Clone()
-{
-    return new SkipMovieMessage(*this);
-}
-
-// From src/Messaging/0x0077F0D0_SkipMovieMessage_GetName.cpp
-// FUNCTION: 0x0077F0D0
-void *SkipMovieMessage::GetName()
-{
-    static ECBase::ECString s_name(L"SkipMovieMessage");
-    return &s_name;
-}
-
-// From src/Messaging/0x0077F140_ShutDownToStartMenuMessage_Clone.cpp
-// FUNCTION: 0x0077F140
-void *ShutDownToStartMenuMessage::Clone()
-{
-    return new ShutDownToStartMenuMessage(*this);
-}
-
-// From src/Messaging/0x0077F1B0_ShutDownToStartMenuMessage_GetName.cpp
-// FUNCTION: 0x0077F1B0
-void *ShutDownToStartMenuMessage::GetName()
-{
-    static ECBase::ECString s_name(L"ShutDownToStartMenuMessage");
-    return &s_name;
-}
-
 class __declspec(novtable) DisplayFloatyMessage;
-
-// From src/Messaging/0x0077F220_LeftThumbstickMessage_Clone.cpp
-// FUNCTION: 0x0077F220
-void *LeftThumbstickMessage::Clone()
-{
-    return new LeftThumbstickMessage(*this);
-}
-
-// From src/Messaging/0x0077F290_LeftThumbstickMessage_GetName.cpp
-// FUNCTION: 0x0077F290
-void *LeftThumbstickMessage::GetName()
-{
-    static ECBase::ECString s_name(L"LeftThumbstickMessage");
-    return &s_name;
-}
-
-// From src/Messaging/0x0077F300_RightThumbstickMessage_Clone.cpp
-// FUNCTION: 0x0077F300
-void *RightThumbstickMessage::Clone()
-{
-    return new RightThumbstickMessage(*this);
-}
-
-// From src/Messaging/0x0077F370_RightThumbstickMessage_GetName.cpp
-// FUNCTION: 0x0077F370
-void *RightThumbstickMessage::GetName()
-{
-    static ECBase::ECString s_name(L"RightThumbstickMessage");
-    return &s_name;
-}
-
-// From src/Messaging/0x0077F3E0_TeleportPlayerMessage_Clone.cpp
-// FUNCTION: 0x0077F3E0
-void *TeleportPlayerMessage::Clone()
-{
-    return new TeleportPlayerMessage(*this);
-}
-
-// From src/Messaging/0x0077F450_TeleportPlayerMessage_GetName.cpp
-// FUNCTION: 0x0077F450
-void *TeleportPlayerMessage::GetName()
-{
-    static ECBase::ECString s_name(L"TeleportPlayerMessage");
-    return &s_name;
-}
-
-// From src/Messaging/0x0077F4C0_DeathResurrectPartyMessage_Clone.cpp
-// FUNCTION: 0x0077F4C0
-void *DeathResurrectPartyMessage::Clone()
-{
-    return new DeathResurrectPartyMessage(*this);
-}
-
-// From src/Messaging/0x0077F530_DeathResurrectPartyMessage_GetName.cpp
-// FUNCTION: 0x0077F530
-void *DeathResurrectPartyMessage::GetName()
-{
-    static ECBase::ECString s_name(L"DeathResurrectPartyMessage");
-    return &s_name;
-}
-
-// From src/Messaging/0x0077F5A0_ExitToStartMenuMessage_Clone.cpp
-// FUNCTION: 0x0077F5A0
-void *ExitToStartMenuMessage::Clone()
-{
-    return new ExitToStartMenuMessage(*this);
-}
-
-// From src/Messaging/0x0077F610_ExitToStartMenuMessage_GetName.cpp
-// FUNCTION: 0x0077F610
-void *ExitToStartMenuMessage::GetName()
-{
-    static ECBase::ECString s_name(L"ExitToStartMenuMessage");
-    return &s_name;
-}
-
-// From src/Messaging/0x0077F680_SetClientOptionMessage_Clone.cpp
-// FUNCTION: 0x0077F680
-void *SetClientOptionMessage::Clone()
-{
-    return new SetClientOptionMessage(*this);
-}
-
-// From src/Messaging/0x0077F6F0_SetClientOptionMessage_GetName.cpp
-// FUNCTION: 0x0077F6F0
-void *SetClientOptionMessage::GetName()
-{
-    static ECBase::ECString s_name(L"SetClientOptionMessage");
-    return &s_name;
-}
-
-// From src/Messaging/0x0077F780_RestoreDefaultsMessage_Clone.cpp
-// FUNCTION: 0x0077F780
-void *RestoreDefaultsMessage::Clone()
-{
-    return new RestoreDefaultsMessage(*this);
-}
-
-// From src/Messaging/0x0077F7F0_RestoreDefaultsMessage_GetName.cpp
-// FUNCTION: 0x0077F7F0
-void *RestoreDefaultsMessage::GetName()
-{
-    static ECBase::ECString s_name(L"RestoreDefaultsMessage");
-    return &s_name;
-}
-
-// From src/Messaging/0x0077F860_CharGenGoBackMessage_Clone.cpp
-// FUNCTION: 0x0077F860
-void *CharGenGoBackMessage::Clone()
-{
-    return new CharGenGoBackMessage(*this);
-}
-
-// From
-// src/Messaging/0x00775850_SetClientOptionMessage_SetClientOptionMessage.cpp
-// From src/Messaging/0x0077F8D0_CharGenGoBackMessage_GetName.cpp
-// FUNCTION: 0x0077F8D0
-void *CharGenGoBackMessage::GetName()
-{
-    static ECBase::ECString s_name(L"CharGenGoBackMessage");
-    return &s_name;
-}
-
-// From src/Messaging/0x0077F940_HideAbilityHeaderMessage_Clone.cpp
-// FUNCTION: 0x0077F940
-void *HideAbilityHeaderMessage::Clone()
-{
-    return new HideAbilityHeaderMessage(*this);
-}
-
-// From src/Messaging/0x0077F9B0_HideAbilityHeaderMessage_GetName.cpp
-// FUNCTION: 0x0077F9B0
-void *HideAbilityHeaderMessage::GetName()
-{
-    static ECBase::ECString s_name(L"HideAbilityHeaderMessage");
-    return &s_name;
-}
-
-// From src/Messaging/0x0077FA20_ShowAbilityHeaderMessage_Clone.cpp
-// FUNCTION: 0x0077FA20
-void *ShowAbilityHeaderMessage::Clone()
-{
-    return new ShowAbilityHeaderMessage(*this);
-}
-
-// From src/Messaging/0x0077FA90_ShowAbilityHeaderMessage_GetName.cpp
-// FUNCTION: 0x0077FA90
-void *ShowAbilityHeaderMessage::GetName()
-{
-    static ECBase::ECString s_name(L"ShowAbilityHeaderMessage");
-    return &s_name;
-}
 
 // The original destructor omits the derived vftable store.
 class __declspec(novtable) TakeScreenshotMessage;
-
-// From src/Messaging/0x0077FB00_ShowAllGuiLabelsMessage_Clone.cpp
-// FUNCTION: 0x0077FB00
-void *ShowAllGuiLabelsMessage::Clone()
-{
-    return new ShowAllGuiLabelsMessage(*this);
-}
-
-// From src/Messaging/0x0077FB70_ShowAllGuiLabelsMessage_GetName.cpp
-// FUNCTION: 0x0077FB70
-void *ShowAllGuiLabelsMessage::GetName()
-{
-    static ECBase::ECString s_name(L"ShowAllGuiLabelsMessage");
-    return &s_name;
-}
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void EnableObjectGlowMessage::Read(void *)
@@ -10327,13 +10382,6 @@ void EnableObjectGlowMessage::vf24(int, int)
 // the exe folds this trivial body with bytes c21000cccccc (0x0041D430)
 void EnableObjectGlowMessage::vf20(int, int, int, int)
 {
-}
-
-// From src/Messaging/0x0077FBE0_RawInputMessage_Clone.cpp
-// FUNCTION: 0x0077FBE0
-void *RawInputMessage::Clone()
-{
-    return new RawInputMessage(*this);
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
@@ -10361,51 +10409,6 @@ void DisableObjectGlowMessage::vf20(int, int, int, int)
 {
 }
 
-// From src/Messaging/0x0077FC50_RawInputMessage_GetName.cpp
-// FUNCTION: 0x0077FC50
-void *RawInputMessage::GetName()
-{
-    static ECBase::ECString s_name(L"RawInputMessage");
-    return &s_name;
-}
-
-// From src/Messaging/0x0077FCC0_EnableKeyRemappingMessage_Clone.cpp
-// FUNCTION: 0x0077FCC0
-void *EnableKeyRemappingMessage::Clone()
-{
-    return new EnableKeyRemappingMessage(*this);
-}
-
-// From src/Messaging/0x0077FD30_EnableKeyRemappingMessage_GetName.cpp
-// FUNCTION: 0x0077FD30
-void *EnableKeyRemappingMessage::GetName()
-{
-    static ECBase::ECString s_name(L"EnableKeyRemappingMessage");
-    return &s_name;
-}
-
-// From src/Messaging/0x0077FDA0_DisableKeyRemappingMessage_Clone.cpp
-// FUNCTION: 0x0077FDA0
-void *DisableKeyRemappingMessage::Clone()
-{
-    return new DisableKeyRemappingMessage(*this);
-}
-
-// From src/Messaging/0x0077FE10_DisableKeyRemappingMessage_GetName.cpp
-// FUNCTION: 0x0077FE10
-void *DisableKeyRemappingMessage::GetName()
-{
-    static ECBase::ECString s_name(L"DisableKeyRemappingMessage");
-    return &s_name;
-}
-
-// From src/Messaging/0x0077FE80_SubmitPartyChangesMessage_Clone.cpp
-// FUNCTION: 0x0077FE80
-void *SubmitPartyChangesMessage::Clone()
-{
-    return new SubmitPartyChangesMessage(*this);
-}
-
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void ExitPartyPickerMessage::vf28(int)
 {
@@ -10426,14 +10429,6 @@ void ExitPartyPickerMessage::vf20(int, int, int, int)
 {
 }
 
-// From src/Messaging/0x0077FEF0_SubmitPartyChangesMessage_GetName.cpp
-// FUNCTION: 0x0077FEF0
-void *SubmitPartyChangesMessage::GetName()
-{
-    static ECBase::ECString s_name(L"SubmitPartyChangesMessage");
-    return &s_name;
-}
-
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void UnselectPartyMemberMessage::vf28(int)
 {
@@ -10452,36 +10447,6 @@ void UnselectPartyMemberMessage::vf24(int, int)
 // the exe folds this trivial body with bytes c21000cccccc (0x0041D430)
 void UnselectPartyMemberMessage::vf20(int, int, int, int)
 {
-}
-
-// From src/Messaging/0x0077FF60_ClearPartyPickerMessage_Clone.cpp
-// FUNCTION: 0x0077FF60
-void *ClearPartyPickerMessage::Clone()
-{
-    return new ClearPartyPickerMessage(*this);
-}
-
-// From src/Messaging/0x0077FFD0_ClearPartyPickerMessage_GetName.cpp
-// FUNCTION: 0x0077FFD0
-void *ClearPartyPickerMessage::GetName()
-{
-    static ECBase::ECString s_name(L"ClearPartyPickerMessage");
-    return &s_name;
-}
-
-// From src/Messaging/0x00780040_OpenConsoleMessage_Clone.cpp
-// FUNCTION: 0x00780040
-void *OpenConsoleMessage::Clone()
-{
-    return new OpenConsoleMessage(*this);
-}
-
-// From src/Messaging/0x007800B0_OpenConsoleMessage_GetName.cpp
-// FUNCTION: 0x007800B0
-void *OpenConsoleMessage::GetName()
-{
-    static ECBase::ECString s_name(L"OpenConsoleMessage");
-    return &s_name;
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
@@ -11118,38 +11083,39 @@ void __cdecl Messages::RegisterFactories()
     REG_INLINE(GiftItemMessage)
     REG_INLINE(RequestTargetMessage)
     REG_INLINE(SkipDialogMessage)
-    REG_INLINE(SelectResponseMessage) REG_INLINE(SelectCharacterMessage) REG_INLINE(SelectNextCharacterMessage) REG_INLINE(
-        SelectPreviousCharacterMessage) REG_INLINE(SelectPartyMemberIndexMessage) REG_INLINE(ToggleFullPartySelectMessage)
-        REG_INLINE(ToggleHoldPartyMessage) REG_INLINE(SelectPartyMemberUnderCursorMessage) REG_INLINE(SelectHostileUnderCursorMessage) REG_INLINE(
-            ShowPartyPickerMessage) REG_INLINE(CenterOnMainPartyMemberMessage) REG_INLINE(CenterOnObjectUnderCursorMessage)
-            REG_INLINE(CenterOnObjectMessage) REG_INLINE(SetGameModeMessage) REG_INLINE(AcceptChantersQuestMessage) REG_INLINE(
-                ClearChanterBoardMessage) REG_INLINE(ApplyPartyPickerChangesMessage) REG_INLINE(WorldMapClosedMessage) REG_INLINE(WorldMapPreTransitionMessage)
-                REG_INLINE(WorldMapSwapMapsMessage) REG_INLINE(MakeDonationMessage) REG_INLINE(MarkCodexAsReadMessage) REG_INLINE(
-                    MarkAllCodexAsReadMessage) REG_INLINE(PerformDefaultActionOnTargetMessage) REG_INLINE(PerformSecondaryActionOnTargetMessage)
-                    REG_INLINE(PreMoveCharacterToLocationMessage) REG_INLINE(MoveCharacterToLocationMessage) REG_INLINE(
-                        ToggleRunWalkMessage) REG_INLINE(ToggleTacticalCameraMessage) REG_INLINE(FocusCameraOnObject) REG_INLINE(CursorMovedMessage)
-                        REG_INLINE(GUICursorLeftButtonDownMessage) REG_INLINE(GUICursorLeftButtonUpMessage) REG_INLINE(
-                            GUICursorLeftButtonDblClickMessage) REG_INLINE(GUICursorMiddleButtonDownMessage) REG_INLINE(GUICursorMiddleButtonUpMessage)
-                            REG_INLINE(GUICursorMiddleButtonDblClickMessage) REG_INLINE(GUICursorRightButtonDownMessage) REG_INLINE(
-                                GUICursorRightButtonUpMessage) REG_INLINE(GUICursorRightButtonDblClickMessage) REG_INLINE(GUICursorMovedMessage) REG_INLINE(GUICursorScrollUpMessage)
-                                REG_INLINE(GUICursorScrollDownMessage) REG_INLINE(ActivateLinearTargetModeMessage) REG_INLINE(ActivateAnalogTargetModeMessage) REG_INLINE(
-                                    SelectNextHostileTargetMessage) REG_INLINE(SelectPreviousHostileTargetMessage)
-                                    REG_INLINE(SelectNextUsableObjectMessage) REG_CALL(SelectPreviousUsableObjectMessage) REG_CALL(
-                                        SelectNextCreatureTargetMessage) REG_CALL(SelectPreviousCreatureTargetMessage) REG_CALL(IsValidTargetMessage)
-                                        REG_CALL(SetFullScreenGUIMessage) REG_CALL(ToggleFullScreenGUIMessage) REG_CALL(
-                                            DisplayLastFullScreenGUIMessage) REG_CALL(HideFullScreenGUIMessage) REG_CALL(ToggleMainInterfaceMessage)
-                                            REG_CALL(HideGUIScreenMessage) REG_CALL(PushGUIScreenMessage) REG_CALL(
-                                                PopGUIScreenMessage) REG_CALL(ConsumeTutorialMessage) REG_CALL(CycleFullScreenGUILeftMessage)
-                                                REG_CALL(CycleFullScreenGUIRightMessage) REG_CALL(SetSaveLoadModeMessage) REG_CALL(
-                                                    SaveGameMessage) REG_CALL(LoadGameMessage) REG_CALL(ResumeGameMessage)
-                                                    REG_CALL(LoadExternalSaveMessage) REG_CALL(DeleteSaveGameMessage) REG_CALL(
-                                                        SaveKeyFrameMessage) REG_CALL(RefreshHeroesMessage) REG_CALL(RefreshHeroesForImportMessage) REG_CALL(SelectHeroMessage) REG_CALL(DeleteHeroMessage) REG_CALL(UpdateHeroAppearanceMessage) REG_CALL(ImportHeroMessage) REG_CALL(CharGenUpdateBeardMessage) REG_CALL(UsePlotActionMessage) REG_CALL(CameraZoomInMessage) REG_CALL(CameraZoomOutMessage) REG_CALL(PerformAbilityOnTargetUnderCursorMessage) REG_CALL(CancelAbilityTargetingMessage) REG_CALL(PerformAbilityOnSelectedTargetMessage) REG_CALL(PerformAbilityOnPlayerMessage) REG_CALL(PerformPrimaryActionOnTargetUnderCursorMessage) REG_CALL(PerformSecondaryActionOnTargetUnderCursorMessage) REG_CALL(DisplayContextMenuMessage) REG_CALL(HideContextMenuMessage) REG_CALL(PerformUseObjectMessage) REG_CALL(InventoryClosedMessage) REG_CALL(PauseMessage) REG_CALL(UnpauseMessage) REG_CALL(UserTogglePauseMessage) REG_CALL(RefreshCreditEntriesMessage) REG_CALL(ShowCreditsMessage) REG_CALL(AcquireItemMessage) REG_CALL(AcquireAllItemsMessage)
+    REG_INLINE(SelectResponseMessage)
+    REG_INLINE(SelectCharacterMessage) REG_INLINE(SelectNextCharacterMessage) REG_INLINE(SelectPreviousCharacterMessage) REG_INLINE(SelectPartyMemberIndexMessage) REG_INLINE(
+        ToggleFullPartySelectMessage) REG_INLINE(ToggleHoldPartyMessage) REG_INLINE(SelectPartyMemberUnderCursorMessage) REG_INLINE(SelectHostileUnderCursorMessage)
+        REG_INLINE(ShowPartyPickerMessage) REG_INLINE(CenterOnMainPartyMemberMessage) REG_INLINE(CenterOnObjectUnderCursorMessage) REG_INLINE(
+            CenterOnObjectMessage) REG_INLINE(SetGameModeMessage) REG_INLINE(AcceptChantersQuestMessage) REG_INLINE(ClearChanterBoardMessage) REG_INLINE(ApplyPartyPickerChangesMessage) REG_INLINE(WorldMapClosedMessage) REG_INLINE(WorldMapPreTransitionMessage) REG_INLINE(WorldMapSwapMapsMessage) REG_INLINE(MakeDonationMessage) REG_INLINE(MarkCodexAsReadMessage) REG_INLINE(MarkAllCodexAsReadMessage) REG_INLINE(PerformDefaultActionOnTargetMessage) REG_INLINE(PerformSecondaryActionOnTargetMessage) REG_INLINE(PreMoveCharacterToLocationMessage) REG_INLINE(MoveCharacterToLocationMessage) REG_INLINE(ToggleRunWalkMessage) REG_INLINE(ToggleTacticalCameraMessage) REG_INLINE(FocusCameraOnObject)
+            REG_INLINE(CursorMovedMessage) REG_INLINE(GUICursorLeftButtonDownMessage) REG_INLINE(GUICursorLeftButtonUpMessage) REG_INLINE(GUICursorLeftButtonDblClickMessage) REG_INLINE(GUICursorMiddleButtonDownMessage) REG_INLINE(
+                GUICursorMiddleButtonUpMessage) REG_INLINE(GUICursorMiddleButtonDblClickMessage) REG_INLINE(GUICursorRightButtonDownMessage)
+                REG_INLINE(GUICursorRightButtonUpMessage) REG_INLINE(GUICursorRightButtonDblClickMessage) REG_INLINE(GUICursorMovedMessage) REG_INLINE(GUICursorScrollUpMessage) REG_INLINE(
+                    GUICursorScrollDownMessage) REG_INLINE(ActivateLinearTargetModeMessage) REG_INLINE(ActivateAnalogTargetModeMessage) REG_INLINE(SelectNextHostileTargetMessage)
+                    REG_INLINE(SelectPreviousHostileTargetMessage) REG_INLINE(SelectNextUsableObjectMessage) REG_CALL(SelectPreviousUsableObjectMessage) REG_CALL(SelectNextCreatureTargetMessage) REG_CALL(
+                        SelectPreviousCreatureTargetMessage) REG_CALL(IsValidTargetMessage) REG_CALL(SetFullScreenGUIMessage) REG_CALL(ToggleFullScreenGUIMessage)
+                        REG_CALL(DisplayLastFullScreenGUIMessage) REG_CALL(HideFullScreenGUIMessage) REG_CALL(ToggleMainInterfaceMessage) REG_CALL(HideGUIScreenMessage) REG_CALL(
+                            PushGUIScreenMessage) REG_CALL(PopGUIScreenMessage) REG_CALL(ConsumeTutorialMessage) REG_CALL(CycleFullScreenGUILeftMessage) REG_CALL(CycleFullScreenGUIRightMessage)
+                            REG_CALL(SetSaveLoadModeMessage) REG_CALL(SaveGameMessage) REG_CALL(LoadGameMessage) REG_CALL(ResumeGameMessage) REG_CALL(
+                                LoadExternalSaveMessage) REG_CALL(DeleteSaveGameMessage) REG_CALL(SaveKeyFrameMessage)
+                                REG_CALL(RefreshHeroesMessage) REG_CALL(RefreshHeroesForImportMessage) REG_CALL(SelectHeroMessage) REG_CALL(DeleteHeroMessage) REG_CALL(
+                                    UpdateHeroAppearanceMessage) REG_CALL(ImportHeroMessage) REG_CALL(CharGenUpdateBeardMessage) REG_CALL(UsePlotActionMessage)
+                                    REG_CALL(CameraZoomInMessage) REG_CALL(CameraZoomOutMessage) REG_CALL(
+                                        PerformAbilityOnTargetUnderCursorMessage) REG_CALL(CancelAbilityTargetingMessage) REG_CALL(PerformAbilityOnSelectedTargetMessage)
+                                        REG_CALL(
+                                            PerformAbilityOnPlayerMessage) REG_CALL(PerformPrimaryActionOnTargetUnderCursorMessage)
+                                            REG_CALL(PerformSecondaryActionOnTargetUnderCursorMessage) REG_CALL(
+                                                DisplayContextMenuMessage) REG_CALL(HideContextMenuMessage)
+                                                REG_CALL(PerformUseObjectMessage) REG_CALL(InventoryClosedMessage) REG_CALL(
+                                                    PauseMessage) REG_CALL(UnpauseMessage) REG_CALL(UserTogglePauseMessage)
+                                                    REG_CALL(RefreshCreditEntriesMessage) REG_CALL(ShowCreditsMessage) REG_CALL(
+                                                        AcquireItemMessage) REG_CALL(AcquireAllItemsMessage)
                                                         REG_CALL(DropItemMessage) REG_CALL(EquipItemMessage) REG_CALL(
                                                             UnequipItemMessage) REG_CALL(SwitchWeaponSetMessage) REG_CALL(SwitchWeaponSetNowMessage)
-                                                            REG_CALL(DisplayFloatyMessage) REG_CALL(ShowFloatyMessage) REG_CALL(HideFloatyMessage) REG_CALL(
-                                                                ShowAllFloatiesMessage) REG_CALL(HideAllFloatiesMessage)
-                                                                REG_CALL(SkipCutsceneMessage) REG_CALL(SkipMovieMessage) REG_CALL(
-                                                                    RimLoadedMessage) REG_CALL(RimUnloadedMessage)
+                                                            REG_CALL(DisplayFloatyMessage) REG_CALL(ShowFloatyMessage) REG_CALL(
+                                                                HideFloatyMessage) REG_CALL(ShowAllFloatiesMessage)
+                                                                REG_CALL(HideAllFloatiesMessage) REG_CALL(SkipCutsceneMessage) REG_CALL(
+                                                                    SkipMovieMessage) REG_CALL(RimLoadedMessage) REG_CALL(RimUnloadedMessage)
                                                                     REG_CALL(ShutDownToStartMenuMessage) REG_CALL(LeftThumbstickMessage) REG_CALL(
                                                                         RightThumbstickMessage) REG_CALL(TeleportPlayerMessage)
                                                                         REG_CALL(DeathResurrectPartyMessage) REG_CALL(

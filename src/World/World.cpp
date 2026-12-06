@@ -79,14 +79,12 @@ inline Math::CollisionOutputParameter::CollisionOutputParameter(void *)
     f30 = 0.0f;
 }
 
-extern Math::CollisionOutputParameter g_collisionOutputParameter;
-
 static __forceinline Math::CollisionOutputParameter &HitAt(ECBase::ECDynArray<Math::CollisionOutputParameter> &hits,
                                                            unsigned int index)
 {
     if (index < hits.InlineSize())
         return hits.CheckedAt(index);
-    return g_collisionOutputParameter;
+    return ECBase::ECDynArray<Math::CollisionOutputParameter>::s_default;
 }
 
 // FUNCTION: 0x0063C4B0 ECBase::ECDynArray<unsigned int>::IndexOf

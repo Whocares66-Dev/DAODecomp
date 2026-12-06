@@ -901,14 +901,12 @@ inline Math::CollisionOutputParameter *__cdecl std::_Copy_backward_opt<
 
 // The out-of-range hit of a raycast's result array (0x00BF9CB0; read inline,
 // like ECDynArray's default)
-Math::CollisionOutputParameter g_collisionOutputParameter;
-
 __forceinline Math::CollisionOutputParameter &HitAt(ECBase::ECDynArray<Math::CollisionOutputParameter> &hits,
                                                     unsigned int i)
 {
     if (i < hits.InlineSize())
         return hits.CheckedAt(i);
-    return g_collisionOutputParameter;
+    return ECBase::ECDynArray<Math::CollisionOutputParameter>::s_default;
 }
 
 // From src/World/0x005D1E00_IAreaLayout_RoomAt.cpp
@@ -954,5 +952,5 @@ void *IAreaLayout::RoomAt(Graphics::ISceneInstance *scene, const Math::Vector4f 
     return GetLayoutChunk();
 }
 
-// FUNCTION: 0x00AD0170 `dynamic initializer for 'g_collisionOutputParameter''
-// FUNCTION: 0x00AD6340 `dynamic atexit destructor for 'g_collisionOutputParameter''
+// FUNCTION: 0x00AD0170 `dynamic initializer for 'ECBase::ECDynArray<Math::CollisionOutputParameter>::s_default''
+// FUNCTION: 0x00AD6340 `dynamic atexit destructor for 'ECBase::ECDynArray<Math::CollisionOutputParameter>::s_default''

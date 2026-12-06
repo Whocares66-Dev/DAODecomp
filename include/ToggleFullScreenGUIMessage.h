@@ -6,7 +6,6 @@ class ToggleFullScreenGUIMessage : public Messages::GameMessage
 {
   public:
     ToggleFullScreenGUIMessage();
-    ToggleFullScreenGUIMessage(const ToggleFullScreenGUIMessage &other);
     virtual void *GetType();
     virtual void *Clone();
     virtual void InitType();
