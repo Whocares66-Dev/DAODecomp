@@ -2846,13 +2846,13 @@ void SpeedTreeModel::CreateLeafCardLodMeshes(void *buffer, unsigned int baseOffs
             }
             running += lodCounts[i] * 3;
             void **p;
-            if (i >= leafCardGeometry.indices.count)
+            if (i >= leafCardGeometry.indices.Size())
             {
                 p = &LodMeshArray::s_default;
             }
             else
             {
-                p = (void **)leafCardGeometry.indices.data + i;
+                p = static_cast<void **>(leafCardGeometry.indices.data) + i;
             }
             i = i + 1;
             *p = r;
@@ -2993,7 +2993,7 @@ void GraphicsStructures::SpeedTreeModel::DrawInstance(void *instance, void *draw
     int level = 0;
     ((SpeedTreeInstance *)pvVar4)->GetKindLod(kind, &level, &alpha, 0);
     SpeedTreeModel::KindGeometry *geom = currentGeometry;
-    int count = geom->indices.count;
+    int count = geom->indices.Size();
     if (level >= count)
     {
         level = count - 1;
