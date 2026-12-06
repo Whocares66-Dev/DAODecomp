@@ -1,34 +1,162 @@
+// The original translation unit of the object 0x00734360..0x0073BF30 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "PCH/GUIPCH.h"
+#include "GUI/GUICharGenBase.h"
+#include "AIMaster.h"
+#include "AutoLevelUpMessage.h"
+#include "CCModule.h"
+#include "CClientExoApp.h"
+#include "CScriptEvent.h"
+#include "CharGenAssignAbilityMessage.h"
+#include "CharGenAssignAttributeMessage.h"
+#include "CharGenEndMessage.h"
+#include "CharGenStartMessage.h"
+#include "LoadSeededCharactersMessage.h"
+#include "MessageRegistry.h"
+#include "Messages/MessageFactoryRegistry.h"
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#include "ResetMessage.h"
+#include "UpdatePaperDollFromSeededCharacterMessage.h"
+#include "GUI/GUILevelUp.h"
+#include "CharGenSelectLevelupClassMessage.h"
+#include "SmartData/TokenManager.h"
 #include "GUI/GUICharGen.h"
 #include "GUI/GUIPaperdoll.h"
+#include "GUI/DragonAgeGUISystem.h"
+#include "GameModeLoading.h"
+#include "GameModeLoadingData.h"
+#include "GameModeController.h"
+#include "CCParty.h"
+#include "CCCreature.h"
+#include "SaveGame.h"
+#include "EclipseGame.h"
+#include "OnlineFeatures.h"
+
+inline Messages::Private::MessageHandler::MessageHandler()
+{
+}
+
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICharGenBase, ResetMessage,
+                                                        &GUI::GUICharGenBase::HandleMessage>
+    ResetHandler;
+
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICharGenBase, CharGenEndMessage,
+                                                        &GUI::GUICharGenBase::HandleMessage>
+    CharGenEndHandler;
+
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICharGenBase, CharGenAssignAbilityMessage,
+                                                        &GUI::GUICharGenBase::HandleMessage>
+    AbilityHandler;
+
+template <> inline ResetHandler::MemberFunctionMessageHandler()
+{
+    SetHandlerFn(static_cast<bool (GUI::GUICharGenBase::*)(const ResetMessage &)>(&GUI::GUICharGenBase::HandleMessage));
+}
+
+template <> inline CharGenEndHandler::MemberFunctionMessageHandler()
+{
+    SetHandlerFn(
+        static_cast<bool (GUI::GUICharGenBase::*)(const CharGenEndMessage &)>(&GUI::GUICharGenBase::HandleMessage));
+}
+
+template <> inline AbilityHandler::MemberFunctionMessageHandler()
+{
+    SetHandlerFn(static_cast<bool (GUI::GUICharGenBase::*)(const CharGenAssignAbilityMessage &)>(
+        &GUI::GUICharGenBase::HandleMessage));
+}
+
+namespace GUI
+{
+// The inherited declaration returns int, but this override leaves EAX
+// unspecified.
+
+}
+
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILevelUp, CharGenStartMessage,
+                                                        &GUI::GUILevelUp::HandleMessage>
+    StartHandler;
+
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILevelUp, CharGenSelectLevelupClassMessage,
+                                                        &GUI::GUILevelUp::HandleMessage>
+    SelectClassHandler;
+
+template <> inline StartHandler::MemberFunctionMessageHandler()
+{
+    SetHandlerFn(&GUI::GUILevelUp::HandleMessage_CharGenStartMessage);
+}
+
+template <> inline SelectClassHandler::MemberFunctionMessageHandler()
+{
+    SetHandlerFn(&GUI::GUILevelUp::HandleMessage_CharGenSelectLevelupClassMessage);
+}
+
+static __forceinline void LinkGameMessage(unsigned int &guard, Messages::ClassInfo &info)
+{
+    if ((guard & 1) == 0)
+    {
+        guard |= 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard |= 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        info.parent = &Messages::GameMessage::s_classInfo;
+    }
+}
+
+#include "GUI/IPaperdollLister.h"
+
+namespace Online
+{
+void __cdecl UploadCharacterInfo(bool silent);
+
+}
+
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICharGen, ImportHeroMessage,
+                                                        &GUI::GUICharGen::HandleMessage>
+    ImportHeroHandler;
+
+template <> inline ImportHeroHandler::MemberFunctionMessageHandler()
+{
+    SetHandlerFn(&GUI::GUICharGen::HandleMessage_ImportHeroMessage);
+}
+
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICharGen, CharGenStartAppearanceSceneMessage,
+                                                        &GUI::GUICharGen::HandleMessage>
+    CharGenStartAppearanceHandler;
+
+template <> inline CharGenStartAppearanceHandler::MemberFunctionMessageHandler()
+{
+    SetHandlerFn(&GUI::GUICharGen::HandleMessage_CharGenStartAppearanceSceneMessage);
+}
+
+#include "UpdateHeroAppearanceMessage.h"
+#include "ImportHeroMessage.h"
+#include "CharGenUpdateBeardMessage.h"
+#include "ECBase/ECString.h"
+#include "Messages/DataStream.h"
+#include <new>
+
+Messages::ClassInfo CharGenUpdateBeardMessage::s_classInfo = {-1, 0};
+
+unsigned int CharGenUpdateBeardMessage::GetType::s_guard;
+
 #include "GUI/AppearanceSlider.h"
 #include "GUI/AppearanceSliderGroup.h"
-#include "CClientExoApp.h"
-#include "CCCreature.h"
-#include "CCModule.h"
-#include "CCParty.h"
-#include "CScriptEvent.h"
-#include "AIMaster.h"
 #include "C2DASource.h"
 #include "CAppearance.h"
 #include "CRules.h"
 #include "GdaStore.h"
 #include "Graphics/IBaseObject.h"
-#include "Messages/MessageFactoryRegistry.h"
 #include "PortraitProperties.h"
 #include "SmartData/TokenStringNotifier.h"
-#include "GameModeController.h"
 #include "GameModeCharGen.h"
 #include "IGUISystem.h"
-#include "SaveGame.h"
 #include "ECFileAccess/Aliases.h"
-#include "SmartData/TokenManager.h"
 #include "SmartData/TokenStringObserver.h"
-#include "MessageRegistry.h"
 #include "Messages/Private/MessageHandler.h"
-#include "Messages/Private/MemberFunctionMessageHandler.h"
 #include "Messages/GameMessage.h"
-#include "CharGenStartMessage.h"
 #include "CharGenStartAppearanceSceneMessage.h"
 #include "CharGenSelectAppearanceAndSoundSetMessage.h"
 #include "CharGenSelectGenderMessage.h"
@@ -37,32 +165,25 @@
 #include "CharGenSelectSpecializationMessage.h"
 #include "CharGenSelectBackgroundMessage.h"
 #include "CharGenSelectNameMessage.h"
-#include "CharGenUpdateBeardMessage.h"
 #include "CharGenUploadInfoMessage.h"
 #include "CharGenSaveInfoMessage.h"
 #include "CharGenResetCreatureMessage.h"
-#include "UpdateHeroAppearanceMessage.h"
-#include "ImportHeroMessage.h"
 #include "CCPlayer.h"
 #include "SaveLoadProxy.h"
-#include "EclipseGame.h"
-#include "OnlineFeatures.h"
-
 #include "SmartData/CustomPolicyHelpers/MemberGetterFunctor.h"
 #include "SmartData/CustomPolicyHelpers/MemberSetterFunctor.h"
 #include "TlkString.h"
 #include <intrin.h>
-extern "C" void _ReadWriteBarrier();
-#pragma intrinsic(_ReadWriteBarrier)
 
-inline GUI::IPaperdollLister::~IPaperdollLister()
-{
-}
+extern "C" void _ReadWriteBarrier();
+
+#pragma intrinsic(_ReadWriteBarrier)
 
 extern CRules *g_rules;
 
 // Defined in src/Data/Attribute.cpp; keep body unseen here so VC8 does not CSE GetValueAddress calls.
 template <> ECBase::ECString *SmartData::Attribute<ECBase::ECString>::GetValueAddress();
+
 // Defined in src/Data/SmartData_Funcs.cpp (0x0073B270).
 template <>
 ECBase::ECString SmartData::Attribute<unsigned char, SmartData::NoMemberLookup, SmartData::InternalStorage,
@@ -70,40 +191,46 @@ ECBase::ECString SmartData::Attribute<unsigned char, SmartData::NoMemberLookup, 
 
 Messages::ClassInfo GUI::GUICharGen::s_classInfo = {-1, 0};
 
-inline Messages::Private::MessageHandler::MessageHandler()
-{
-}
-
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICharGen, CharGenStartMessage,
                                                         &GUI::GUICharGen::HandleMessage>
     CharGenStartHandler;
+
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICharGen, CharGenSelectGenderMessage,
                                                         &GUI::GUICharGen::HandleMessage>
     CharGenGenderHandler;
+
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICharGen, CharGenSelectRaceMessage,
                                                         &GUI::GUICharGen::HandleMessage>
     CharGenRaceHandler;
+
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICharGen, CharGenSelectClassMessage,
                                                         &GUI::GUICharGen::HandleMessage>
     CharGenClassHandler;
+
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICharGen, CharGenSelectSpecializationMessage,
                                                         &GUI::GUICharGen::HandleMessage>
     CharGenSpecHandler;
+
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICharGen, CharGenSelectBackgroundMessage,
                                                         &GUI::GUICharGen::HandleMessage>
     CharGenBgHandler;
+
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICharGen, CharGenSelectNameMessage,
                                                         &GUI::GUICharGen::HandleMessage>
     CharGenNameHandler;
+
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICharGen, CharGenUpdateBeardMessage,
                                                         &GUI::GUICharGen::HandleMessage>
     CharGenBeardHandler;
+
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICharGen, CharGenUploadInfoMessage,
                                                         &GUI::GUICharGen::HandleMessage>
     CharGenUploadHandler;
+
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICharGen, CharGenSaveInfoMessage,
                                                         &GUI::GUICharGen::HandleMessage>
     CharGenSaveHandler;
+
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICharGen, CharGenResetCreatureMessage,
                                                         &GUI::GUICharGen::HandleMessage>
     CharGenResetHandler;
@@ -112,42 +239,52 @@ template <> inline CharGenStartHandler::MemberFunctionMessageHandler()
 {
     SetHandlerFn(&GUI::GUICharGen::HandleMessage_CharGenStartMessage);
 }
+
 template <> inline CharGenGenderHandler::MemberFunctionMessageHandler()
 {
     SetHandlerFn(&GUI::GUICharGen::HandleMessage_CharGenSelectGenderMessage);
 }
+
 template <> inline CharGenRaceHandler::MemberFunctionMessageHandler()
 {
     SetHandlerFn(&GUI::GUICharGen::HandleMessage_CharGenSelectRaceMessage);
 }
+
 template <> inline CharGenClassHandler::MemberFunctionMessageHandler()
 {
     SetHandlerFn(&GUI::GUICharGen::HandleMessage_CharGenSelectClassMessage);
 }
+
 template <> inline CharGenSpecHandler::MemberFunctionMessageHandler()
 {
     SetHandlerFn(&GUI::GUICharGen::HandleMessage_CharGenSelectSpecializationMessage);
 }
+
 template <> inline CharGenBgHandler::MemberFunctionMessageHandler()
 {
     SetHandlerFn(&GUI::GUICharGen::HandleMessage_CharGenSelectBackgroundMessage);
 }
+
 template <> inline CharGenNameHandler::MemberFunctionMessageHandler()
 {
     SetHandlerFn(&GUI::GUICharGen::HandleMessage_CharGenSelectNameMessage);
 }
+
 template <> inline CharGenBeardHandler::MemberFunctionMessageHandler()
 {
     SetHandlerFn(&GUI::GUICharGen::HandleMessage_CharGenUpdateBeardMessage);
 }
+
 template <> inline CharGenUploadHandler::MemberFunctionMessageHandler()
 {
     SetHandlerFn(&GUI::GUICharGen::HandleMessage_CharGenUploadInfoMessage);
 }
+
 template <> inline CharGenSaveHandler::MemberFunctionMessageHandler()
 {
     SetHandlerFn(&GUI::GUICharGen::HandleMessage_CharGenSaveInfoMessage);
 }
+
 template <> inline CharGenResetHandler::MemberFunctionMessageHandler()
 {
     SetHandlerFn(&GUI::GUICharGen::HandleMessage_CharGenResetCreatureMessage);
@@ -156,6 +293,7 @@ template <> inline CharGenResetHandler::MemberFunctionMessageHandler()
 namespace GUI
 {
 bool __fastcall HasSavedPlayerMorph(GUIPaperdoll *paperdoll);
+
 }
 
 static __forceinline void ClearToken(const ECBase::ECString &name)
@@ -190,11 +328,6 @@ __forceinline void CharGenBeardCall(GUI::AppearanceSliderGroup **g, int arg)
     sub->NotifyObservers();
 }
 
-namespace Online
-{
-void __cdecl UploadCharacterInfo(bool silent);
-}
-
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICharGen, CharGenSelectAppearanceAndSoundSetMessage,
                                                         &GUI::GUICharGen::HandleMessage>
     CharGenAppearanceAndSoundHandler;
@@ -213,22 +346,185 @@ template <> inline UpdateHeroAppearanceHandler::MemberFunctionMessageHandler()
     SetHandlerFn(&GUI::GUICharGen::HandleMessage_UpdateHeroAppearanceMessage);
 }
 
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICharGen, ImportHeroMessage,
-                                                        &GUI::GUICharGen::HandleMessage>
-    ImportHeroHandler;
+Messages::ClassInfo CharGenResetCreatureMessage::s_classInfo = {-1, 0};
 
-template <> inline ImportHeroHandler::MemberFunctionMessageHandler()
+unsigned int CharGenResetCreatureMessage::GetType::s_guard;
+
+class Archive
 {
-    SetHandlerFn(&GUI::GUICharGen::HandleMessage_ImportHeroMessage);
+  public:
+    virtual void Slot0();
+    virtual void Slot1();
+    virtual void Slot2();
+    virtual void Slot3();
+    virtual void Slot4();
+    virtual void Slot5(void *p);
+    virtual void Slot6();
+    virtual void Slot7();
+    virtual void Slot8(void *p);
+    virtual void Slot9();
+    virtual void Slot10();
+    virtual void Slot11(void *p);
+};
+
+int __cdecl atexit(void(__cdecl *func)(void));
+
+Messages::ClassInfo CharGenSelectGenderMessage::s_classInfo = {-1, 0};
+
+unsigned int CharGenSelectGenderMessage::GetType::s_guard;
+
+Messages::ClassInfo CharGenSelectRaceMessage::s_classInfo = {-1, 0};
+
+unsigned int CharGenSelectRaceMessage::GetType::s_guard;
+
+Messages::ClassInfo CharGenSelectClassMessage::s_classInfo = {-1, 0};
+
+unsigned int CharGenSelectClassMessage::GetType::s_guard;
+
+Messages::ClassInfo CharGenSelectSpecializationMessage::s_classInfo = {-1, 0};
+
+unsigned int CharGenSelectSpecializationMessage::GetType::s_guard;
+
+Messages::ClassInfo CharGenSelectBackgroundMessage::s_classInfo = {-1, 0};
+
+unsigned int CharGenSelectBackgroundMessage::GetType::s_guard;
+
+Messages::ClassInfo CharGenStartAppearanceSceneMessage::s_classInfo = {-1, 0};
+
+int CharGenStartAppearanceSceneMessage::GetType::s_guard;
+
+Messages::ClassInfo CharGenSelectAppearanceAndSoundSetMessage::s_classInfo = {-1, 0};
+
+unsigned int CharGenSelectAppearanceAndSoundSetMessage::GetType::s_guard;
+
+Messages::ClassInfo CharGenSelectNameMessage::s_classInfo = {-1, 0};
+
+unsigned int CharGenSelectNameMessage::GetType::s_guard;
+
+Messages::ClassInfo CharGenUploadInfoMessage::s_classInfo = {-1, 0};
+
+unsigned int CharGenUploadInfoMessage::GetType::s_guard;
+
+Messages::ClassInfo CharGenSaveInfoMessage::s_classInfo = {-1, 0};
+
+unsigned int CharGenSaveInfoMessage::GetType::s_guard;
+
+// From src/GUI/0x00734360_GUI_IPaperdollLister_IPaperdollLister.cpp
+// FUNCTION: 0x00734360
+inline GUI::IPaperdollLister::~IPaperdollLister()
+{
 }
 
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICharGen, CharGenStartAppearanceSceneMessage,
-                                                        &GUI::GUICharGen::HandleMessage>
-    CharGenStartAppearanceHandler;
 
-template <> inline CharGenStartAppearanceHandler::MemberFunctionMessageHandler()
+// From
+// src/GUI/0x00734390_GUI_GUICharGen_HandleMessage_CharGenUploadInfoMessage.cpp
+// FUNCTION: 0x00734390
+bool GUI::GUICharGen::HandleMessage_CharGenUploadInfoMessage(void *msg)
 {
-    SetHandlerFn(&GUI::GUICharGen::HandleMessage_CharGenStartAppearanceSceneMessage);
+    if (paperdoll110 != 0)
+    {
+        paperdoll110->UpdateCharacterPortrait();
+        Online::UploadCharacterInfo(false);
+        return true;
+    }
+    return false;
+}
+
+// From src/GUI/0x007343C0_GUI_GUICharGen_UpdatePaperdoll.cpp
+// FUNCTION: 0x007343C0
+void GUI::GUICharGen::UpdatePaperdoll(float dt)
+{
+    if (paperdoll110 != 0)
+    {
+        paperdoll110->Update(dt);
+    }
+}
+
+// From src/Messaging/0x007343E0_UpdateHeroAppearanceMessage_GetType.cpp
+// FUNCTION: 0x007343E0
+void *UpdateHeroAppearanceMessage::GetType()
+{
+    if ((UpdateHeroAppearanceMessage::GetType::s_guard & 1) == 0)
+    {
+        UpdateHeroAppearanceMessage::GetType::s_guard = UpdateHeroAppearanceMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// From src/Messaging/0x00734420_ImportHeroMessage_GetType.cpp
+// FUNCTION: 0x00734420
+void *ImportHeroMessage::GetType()
+{
+    if ((ImportHeroMessage::GetType::s_guard & 1) == 0)
+    {
+        ImportHeroMessage::GetType::s_guard = ImportHeroMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// From src/Messaging/0x00734460_CharGenUpdateBeardMessage_GetType.cpp
+// FUNCTION: 0x00734460
+void *CharGenUpdateBeardMessage::GetType()
+{
+    if ((CharGenUpdateBeardMessage::GetType::s_guard & 1) == 0)
+    {
+        CharGenUpdateBeardMessage::GetType::s_guard = CharGenUpdateBeardMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// FUNCTION: 0x007344A0
+inline CharGenUpdateBeardMessage::CharGenUpdateBeardMessage()
+{
+    beardValue = 0;
+}
+
+// From src/Messaging/0x007344C0_CharGenUpdateBeardMessage_InitType.cpp
+// FUNCTION: 0x007344C0
+void CharGenUpdateBeardMessage::InitType()
+{
+    if ((GetType::s_guard & 1) == 0)
+    {
+        GetType::s_guard = GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    if (s_classInfo.id == -1)
+    {
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+    }
+}
+
+// FUNCTION: 0x00734520
+void CharGenUpdateBeardMessage::Read(void *stream)
+{
+    static_cast<Messages::DataStream *>(stream)->ReadFloat(&beardValue);
 }
 
 // FUNCTION: 0x00734560
@@ -249,6 +545,860 @@ GUI::GUICharGen::SliderEntry &GUI::GUICharGen::SliderEntry::operator=(const Slid
     rangeMin = src.rangeMin;
     rangeMax = src.rangeMax;
     return *this;
+}
+
+// From src/Messaging/0x007346E0_CharGenResetCreatureMessage_GetType.cpp
+// FUNCTION: 0x007346E0
+void *CharGenResetCreatureMessage::GetType()
+{
+    if ((CharGenResetCreatureMessage::GetType::s_guard & 1) == 0)
+    {
+        CharGenResetCreatureMessage::GetType::s_guard = CharGenResetCreatureMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// From src/Messaging/0x00734720_CharGenResetCreatureMessage_InitType.cpp
+// FUNCTION: 0x00734720
+void CharGenResetCreatureMessage::InitType()
+{
+    if ((CharGenResetCreatureMessage::GetType::s_guard & 1) == 0)
+    {
+        CharGenResetCreatureMessage::GetType::s_guard = CharGenResetCreatureMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    if ((s_classInfo.id == -1) && ((Messages::GameMessage::GetType::s_guard & 1) == 0))
+    {
+        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+}
+
+// From src/Messaging/0x00734780_CharGenResetCreatureMessage_GetName.cpp
+// FUNCTION: 0x00734780
+void *CharGenResetCreatureMessage::GetName()
+{
+    static ECBase::ECString s_name(L"CharGenResetCreatureMessage");
+    return &s_name;
+}
+
+// From
+// src/Messaging/0x007347F0_CharGenSelectGenderMessage_CharGenSelectGenderMessage.cpp
+// FUNCTION: 0x007347F0
+inline CharGenSelectGenderMessage::CharGenSelectGenderMessage()
+{
+    creatureId = 0;
+    previousGenderId = 0;
+    genderId = 0;
+    rebuildPaperdoll = 0;
+}
+
+// From src/Messaging/0x00734810_CharGenSelectGenderMessage_GetType.cpp
+// FUNCTION: 0x00734810
+void *CharGenSelectGenderMessage::GetType()
+{
+    if ((CharGenSelectGenderMessage::GetType::s_guard & 1) == 0)
+    {
+        CharGenSelectGenderMessage::GetType::s_guard = CharGenSelectGenderMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// From src/Messaging/0x00734850_CharGenSelectGenderMessage_InitType.cpp
+// FUNCTION: 0x00734850
+void CharGenSelectGenderMessage::InitType()
+{
+    if ((GetType::s_guard & 1) == 0)
+    {
+        GetType::s_guard = GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    if (s_classInfo.id == -1 && (Messages::GameMessage::GetType::s_guard & 1) == 0)
+    {
+        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+}
+
+// From src/Messaging/0x007348B0_CharGenSelectGenderMessage_GetName.cpp
+// FUNCTION: 0x007348B0
+void *CharGenSelectGenderMessage::GetName()
+{
+    static ECBase::ECString s_name(L"CharGenSelectGenderMessage");
+    return &s_name;
+}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void CharGenSelectGenderMessage::vf28(int)
+{
+}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void CharGenSelectGenderMessage::vf1C(int, int)
+{
+}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void CharGenSelectGenderMessage::vf24(int, int)
+{
+}
+
+// the exe folds this trivial body with bytes c21000cccccc (0x0041D430)
+void CharGenSelectGenderMessage::vf20(int, int, int, int)
+{
+}
+
+// the exe folds this body with 0x00734D50
+void CharGenSelectGenderMessage::Read(void *stream)
+{
+    Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
+    input->ReadUInt32(&creatureId);
+    input->ReadUInt32(&previousGenderId);
+    input->ReadUInt32(&genderId);
+    input->ReadUInt32(&rebuildPaperdoll);
+}
+
+// From
+// src/Messaging/0x00734920_CharGenSelectRaceMessage_CharGenSelectRaceMessage.cpp
+// FUNCTION: 0x00734920
+inline CharGenSelectRaceMessage::CharGenSelectRaceMessage()
+{
+    creatureId = 0;
+    previousRaceId = 0;
+    raceId = 0;
+    rebuildPaperdoll = 0;
+}
+
+// From src/Messaging/0x00734940_CharGenSelectRaceMessage_GetType.cpp
+// FUNCTION: 0x00734940
+void *CharGenSelectRaceMessage::GetType()
+{
+    if ((CharGenSelectRaceMessage::GetType::s_guard & 1) == 0)
+    {
+        CharGenSelectRaceMessage::GetType::s_guard = CharGenSelectRaceMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// From src/Messaging/0x00734980_CharGenSelectRaceMessage_InitType.cpp
+// FUNCTION: 0x00734980
+void CharGenSelectRaceMessage::InitType()
+{
+    if ((GetType::s_guard & 1) == 0)
+    {
+        GetType::s_guard = GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    if (s_classInfo.id == -1 && (Messages::GameMessage::GetType::s_guard & 1) == 0)
+    {
+        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+}
+
+// From src/Messaging/0x007349E0_CharGenSelectRaceMessage_GetName.cpp
+// FUNCTION: 0x007349E0
+void *CharGenSelectRaceMessage::GetName()
+{
+    static ECBase::ECString s_name(L"CharGenSelectRaceMessage");
+    return &s_name;
+}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void CharGenSelectRaceMessage::vf28(int)
+{
+}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void CharGenSelectRaceMessage::vf1C(int, int)
+{
+}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void CharGenSelectRaceMessage::vf24(int, int)
+{
+}
+
+// the exe folds this trivial body with bytes c21000cccccc (0x0041D430)
+void CharGenSelectRaceMessage::vf20(int, int, int, int)
+{
+}
+
+// the exe folds this body with 0x00734D50
+void CharGenSelectRaceMessage::Read(void *stream)
+{
+    Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
+    input->ReadUInt32(&creatureId);
+    input->ReadUInt32(&previousRaceId);
+    input->ReadUInt32(&raceId);
+    input->ReadUInt32(&rebuildPaperdoll);
+}
+
+// From
+// src/Messaging/0x00734A50_CharGenSelectClassMessage_CharGenSelectClassMessage.cpp
+// FUNCTION: 0x00734A50
+inline CharGenSelectClassMessage::CharGenSelectClassMessage()
+    : creatureId(0), previousClassId(0), classId(0), rebuildPaperdoll(0)
+{
+}
+
+// From src/Messaging/0x00734A70_CharGenSelectClassMessage_GetType.cpp
+// FUNCTION: 0x00734A70
+void *CharGenSelectClassMessage::GetType()
+{
+    if ((CharGenSelectClassMessage::GetType::s_guard & 1) == 0)
+    {
+        CharGenSelectClassMessage::GetType::s_guard = CharGenSelectClassMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// From src/Messaging/0x00734AB0_CharGenSelectClassMessage_InitType.cpp
+// FUNCTION: 0x00734AB0
+void CharGenSelectClassMessage::InitType()
+{
+    if ((CharGenSelectClassMessage::GetType::s_guard & 1) == 0)
+    {
+        CharGenSelectClassMessage::GetType::s_guard = CharGenSelectClassMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    if ((s_classInfo.id == -1) && ((Messages::GameMessage::GetType::s_guard & 1) == 0))
+    {
+        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+}
+
+// From src/Messaging/0x00734B10_CharGenSelectClassMessage_GetName.cpp
+// FUNCTION: 0x00734B10
+void *CharGenSelectClassMessage::GetName()
+{
+    static ECBase::ECString s_name(L"CharGenSelectClassMessage");
+    return &s_name;
+}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void CharGenSelectClassMessage::vf28(int)
+{
+}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void CharGenSelectClassMessage::vf1C(int, int)
+{
+}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void CharGenSelectClassMessage::vf24(int, int)
+{
+}
+
+// the exe folds this trivial body with bytes c21000cccccc (0x0041D430)
+void CharGenSelectClassMessage::vf20(int, int, int, int)
+{
+}
+
+// the exe folds this body with 0x00734D50
+void CharGenSelectClassMessage::Read(void *stream)
+{
+    Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
+    input->ReadUInt32(&creatureId);
+    input->ReadUInt32(&previousClassId);
+    input->ReadUInt32(&classId);
+    input->ReadUInt32(&rebuildPaperdoll);
+}
+
+// From src/Messaging/0x00734B80_CharGenSelectSpecializationMessage_GetType.cpp
+// FUNCTION: 0x00734B80
+void *CharGenSelectSpecializationMessage::GetType()
+{
+    if ((CharGenSelectSpecializationMessage::GetType::s_guard & 1) == 0)
+    {
+        CharGenSelectSpecializationMessage::GetType::s_guard = CharGenSelectSpecializationMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// From src/Messaging/0x00734BC0_CharGenSelectSpecializationMessage_InitType.cpp
+// FUNCTION: 0x00734BC0
+void CharGenSelectSpecializationMessage::InitType()
+{
+    if ((CharGenSelectSpecializationMessage::GetType::s_guard & 1) == 0)
+    {
+        CharGenSelectSpecializationMessage::GetType::s_guard = CharGenSelectSpecializationMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    if (s_classInfo.id == -1 && (Messages::GameMessage::GetType::s_guard & 1) == 0)
+    {
+        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+}
+
+// From src/Messaging/0x00734C20_CharGenSelectSpecializationMessage_GetName.cpp
+// FUNCTION: 0x00734C20
+void *CharGenSelectSpecializationMessage::GetName()
+{
+    static ECBase::ECString s_name(L"CharGenSelectSpecializationMessage");
+    return &s_name;
+}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void CharGenSelectSpecializationMessage::vf28(int)
+{
+}
+
+// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
+void CharGenSelectSpecializationMessage::vf0C()
+{
+}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void CharGenSelectSpecializationMessage::vf1C(int, int)
+{
+}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void CharGenSelectSpecializationMessage::vf24(int, int)
+{
+}
+
+// the exe folds this trivial body with bytes c21000cccccc (0x0041D430)
+void CharGenSelectSpecializationMessage::vf20(int, int, int, int)
+{
+}
+
+// the exe folds this body with 0x007FC120
+void CharGenSelectSpecializationMessage::Read(void *stream)
+{
+    Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
+    input->ReadUInt32(&creatureId);
+    input->ReadUInt32(&specializationId);
+    input->ReadUInt32(&rebuildPaperdoll);
+}
+
+// From
+// src/Messaging/0x00734C90_CharGenSelectBackgroundMessage_CharGenSelectBackgroundMessage.cpp
+// FUNCTION: 0x00734C90
+inline CharGenSelectBackgroundMessage::CharGenSelectBackgroundMessage()
+{
+    creatureId = 0;
+    previousBackgroundId = 0;
+    backgroundId = 0;
+    rebuildPaperdoll = 0;
+}
+
+// From src/Messaging/0x00734CB0_CharGenSelectBackgroundMessage_GetType.cpp
+// FUNCTION: 0x00734CB0
+void *CharGenSelectBackgroundMessage::GetType()
+{
+    if ((CharGenSelectBackgroundMessage::GetType::s_guard & 1) == 0)
+    {
+        CharGenSelectBackgroundMessage::GetType::s_guard = CharGenSelectBackgroundMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// From src/Messaging/0x00734CF0_CharGenSelectBackgroundMessage_InitType.cpp
+// FUNCTION: 0x00734CF0
+void CharGenSelectBackgroundMessage::InitType()
+{
+    if ((GetType::s_guard & 1) == 0)
+    {
+        GetType::s_guard = GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    if (s_classInfo.id == -1 && (Messages::GameMessage::GetType::s_guard & 1) == 0)
+    {
+        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+}
+
+// FUNCTION: 0x00734D50
+void CharGenSelectBackgroundMessage::Read(void *stream)
+{
+    Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
+    input->ReadUInt32(&creatureId);
+    input->ReadUInt32(&previousBackgroundId);
+    input->ReadUInt32(&backgroundId);
+    input->ReadUInt32(&rebuildPaperdoll);
+}
+
+// From src/Messaging/0x00734DA0_CharGenSelectBackgroundMessage_GetName.cpp
+// FUNCTION: 0x00734DA0
+void *CharGenSelectBackgroundMessage::GetName()
+{
+    static ECBase::ECString s_name(L"CharGenSelectBackgroundMessage");
+    return &s_name;
+}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void CharGenSelectBackgroundMessage::vf28(int)
+{
+}
+
+// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
+void CharGenSelectBackgroundMessage::vf0C()
+{
+}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void CharGenSelectBackgroundMessage::vf1C(int, int)
+{
+}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void CharGenSelectBackgroundMessage::vf24(int, int)
+{
+}
+
+// the exe folds this trivial body with bytes c21000cccccc (0x0041D430)
+void CharGenSelectBackgroundMessage::vf20(int, int, int, int)
+{
+}
+
+// From src/Messaging/0x00734E10_CharGenStartAppearanceSceneMessage_GetType.cpp
+// FUNCTION: 0x00734E10
+void *CharGenStartAppearanceSceneMessage::GetType()
+{
+    if ((CharGenStartAppearanceSceneMessage::GetType::s_guard & 1) == 0)
+    {
+        CharGenStartAppearanceSceneMessage::GetType::s_guard = CharGenStartAppearanceSceneMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// From src/Messaging/0x00734E50_CharGenStartAppearanceSceneMessage_InitType.cpp
+// FUNCTION: 0x00734E50
+void CharGenStartAppearanceSceneMessage::InitType()
+{
+    if ((CharGenStartAppearanceSceneMessage::GetType::s_guard & 1) == 0)
+    {
+        CharGenStartAppearanceSceneMessage::GetType::s_guard = CharGenStartAppearanceSceneMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    if (s_classInfo.id == -1)
+    {
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+    }
+}
+
+// From src/Messaging/0x00734EB0_CharGenStartAppearanceSceneMessage_GetName.cpp
+// FUNCTION: 0x00734EB0
+void *CharGenStartAppearanceSceneMessage::GetName()
+{
+    static ECBase::ECString s_name(L"CharGenStartAppearanceSceneMessage");
+    return &s_name;
+}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void CharGenStartAppearanceSceneMessage::vf28(int)
+{
+}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void CharGenStartAppearanceSceneMessage::vf1C(int, int)
+{
+}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void CharGenStartAppearanceSceneMessage::vf24(int, int)
+{
+}
+
+// the exe folds this trivial body with bytes c21000cccccc (0x0041D430)
+void CharGenStartAppearanceSceneMessage::vf20(int, int, int, int)
+{
+}
+
+// the exe folds this body with 0x007738C0
+void CharGenStartAppearanceSceneMessage::Read(void *stream)
+{
+    Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
+    input->ReadUInt32(&initializeDefaultAppearance);
+    input->ReadUInt32(&skipDefaultAppearance);
+}
+
+// From
+// src/Messaging/0x00734F20_CharGenSelectAppearanceAndSoundSetMessage_CharGenSelectAppearanceAndSoundSetMess.cpp
+// FUNCTION: 0x00734F20
+CharGenSelectAppearanceAndSoundSetMessage::CharGenSelectAppearanceAndSoundSetMessage()
+    : Messages::GameMessage(), creatureId(0), appearanceId(0)
+{
+}
+
+// From
+// src/Messaging/0x00734F80_CharGenSelectAppearanceAndSoundSetMessage_GetType.cpp
+// FUNCTION: 0x00734F80
+void *CharGenSelectAppearanceAndSoundSetMessage::GetType()
+{
+    if ((CharGenSelectAppearanceAndSoundSetMessage::GetType::s_guard & 1) == 0)
+    {
+        CharGenSelectAppearanceAndSoundSetMessage::GetType::s_guard =
+            CharGenSelectAppearanceAndSoundSetMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// From
+// src/Messaging/0x00734FC0_CharGenSelectAppearanceAndSoundSetMessage_InitType.cpp
+// FUNCTION: 0x00734FC0
+void CharGenSelectAppearanceAndSoundSetMessage::InitType()
+{
+    if ((GetType::s_guard & 1) == 0)
+    {
+        GetType::s_guard = GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    if (s_classInfo.id == -1 && (Messages::GameMessage::GetType::s_guard & 1) == 0)
+    {
+        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+}
+
+// From
+// src/Messaging/0x00735020_CharGenSelectAppearanceAndSoundSetMessage_Read.cpp
+// FUNCTION: 0x00735020
+void CharGenSelectAppearanceAndSoundSetMessage::Read(void *stream)
+{
+    ((Messages::DataStream *)stream)->ReadUInt32(&this->creatureId);
+    ((Messages::DataStream *)stream)->ReadUInt32(&this->appearanceId);
+    ((Messages::DataStream *)stream)->ReadString(&this->name);
+}
+
+// From
+// src/Messaging/0x00735060_CharGenSelectAppearanceAndSoundSetMessage_GetName.cpp
+// FUNCTION: 0x00735060
+void *CharGenSelectAppearanceAndSoundSetMessage::GetName()
+{
+    static ECBase::ECString s_name(L"CharGenSelectAppearanceAndSoundSetMessage");
+    return &s_name;
+}
+
+// From
+// src/Messaging/0x007350D0_CharGenSelectAppearanceAndSoundSetMessage_CharGenSelectAppearanceAndSoundSetMess.cpp
+// FUNCTION: 0x007350D0
+CharGenSelectAppearanceAndSoundSetMessage::CharGenSelectAppearanceAndSoundSetMessage(
+    const CharGenSelectAppearanceAndSoundSetMessage &other)
+    : Messages::GameMessage(other), creatureId(other.creatureId), appearanceId(other.appearanceId), name(other.name)
+{
+}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void CharGenSelectAppearanceAndSoundSetMessage::vf28(int)
+{
+}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void CharGenSelectAppearanceAndSoundSetMessage::vf1C(int, int)
+{
+}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void CharGenSelectAppearanceAndSoundSetMessage::vf24(int, int)
+{
+}
+
+// the exe folds this trivial body with bytes c21000cccccc (0x0041D430)
+void CharGenSelectAppearanceAndSoundSetMessage::vf20(int, int, int, int)
+{
+}
+
+// From src/Messaging/0x007351A0_CharGenSelectNameMessage_GetType.cpp
+// FUNCTION: 0x007351A0
+void *CharGenSelectNameMessage::GetType()
+{
+    if ((CharGenSelectNameMessage::GetType::s_guard & 1) == 0)
+    {
+        CharGenSelectNameMessage::GetType::s_guard = CharGenSelectNameMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// From src/Messaging/0x007351E0_CharGenSelectNameMessage_InitType.cpp
+// FUNCTION: 0x007351E0
+void CharGenSelectNameMessage::InitType()
+{
+    if ((CharGenSelectNameMessage::GetType::s_guard & 1) == 0)
+    {
+        CharGenSelectNameMessage::GetType::s_guard = CharGenSelectNameMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    if (s_classInfo.id == -1 && (Messages::GameMessage::GetType::s_guard & 1) == 0)
+    {
+        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+}
+
+// From src/Messaging/0x00735240_CharGenSelectNameMessage_GetName.cpp
+// FUNCTION: 0x00735240
+void *CharGenSelectNameMessage::GetName()
+{
+    static ECBase::ECString s_name(L"CharGenSelectNameMessage");
+    return &s_name;
+}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void CharGenSelectNameMessage::vf28(int)
+{
+}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void CharGenSelectNameMessage::vf1C(int, int)
+{
+}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void CharGenSelectNameMessage::vf24(int, int)
+{
+}
+
+// the exe folds this trivial body with bytes c21000cccccc (0x0041D430)
+void CharGenSelectNameMessage::vf20(int, int, int, int)
+{
+}
+
+// Read: the exe folds this body with Messages::Message::Read_* (0x007749C0)
+void CharGenSelectNameMessage::Read(void *stream)
+{
+    static_cast<Messages::DataStream *>(stream)->ReadUInt32(&creatureId);
+}
+
+// From src/Messaging/0x007352B0_CharGenUploadInfoMessage_GetType.cpp
+// FUNCTION: 0x007352B0
+void *CharGenUploadInfoMessage::GetType()
+{
+    if ((CharGenUploadInfoMessage::GetType::s_guard & 1) == 0)
+    {
+        CharGenUploadInfoMessage::GetType::s_guard = CharGenUploadInfoMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// From src/Messaging/0x007352F0_CharGenUploadInfoMessage_InitType.cpp
+// FUNCTION: 0x007352F0
+void CharGenUploadInfoMessage::InitType()
+{
+    if ((GetType::s_guard & 1) == 0)
+    {
+        GetType::s_guard = GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    if (s_classInfo.id == -1 && (Messages::GameMessage::GetType::s_guard & 1) == 0)
+    {
+        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+}
+
+// From src/Messaging/0x00735350_CharGenUploadInfoMessage_GetName.cpp
+// FUNCTION: 0x00735350
+void *CharGenUploadInfoMessage::GetName()
+{
+    static ECBase::ECString s_name(L"CharGenUploadInfoMessage");
+    return &s_name;
+}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void CharGenUploadInfoMessage::vf28(int)
+{
+}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void CharGenUploadInfoMessage::vf1C(int, int)
+{
+}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void CharGenUploadInfoMessage::vf24(int, int)
+{
+}
+
+// the exe folds this trivial body with bytes c21000cccccc (0x0041D430)
+void CharGenUploadInfoMessage::vf20(int, int, int, int)
+{
+}
+
+// From src/Messaging/0x007353C0_CharGenSaveInfoMessage_GetType.cpp
+// FUNCTION: 0x007353C0
+void *CharGenSaveInfoMessage::GetType()
+{
+    if ((CharGenSaveInfoMessage::GetType::s_guard & 1) == 0)
+    {
+        CharGenSaveInfoMessage::GetType::s_guard = CharGenSaveInfoMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// From src/Messaging/0x00735400_CharGenSaveInfoMessage_InitType.cpp
+// FUNCTION: 0x00735400
+void CharGenSaveInfoMessage::InitType()
+{
+    if ((CharGenSaveInfoMessage::GetType::s_guard & 1) == 0)
+    {
+        CharGenSaveInfoMessage::GetType::s_guard = CharGenSaveInfoMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    if (s_classInfo.id == -1 && (Messages::GameMessage::GetType::s_guard & 1) == 0)
+    {
+        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+}
+
+// From src/Messaging/0x00735460_CharGenSaveInfoMessage_GetName.cpp
+// FUNCTION: 0x00735460
+void *CharGenSaveInfoMessage::GetName()
+{
+    static ECBase::ECString s_name(L"CharGenSaveInfoMessage");
+    return &s_name;
+}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void CharGenSaveInfoMessage::vf28(int)
+{
+}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void CharGenSaveInfoMessage::vf1C(int, int)
+{
+}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void CharGenSaveInfoMessage::vf24(int, int)
+{
+}
+
+// the exe folds this trivial body with bytes c21000cccccc (0x0041D430)
+void CharGenSaveInfoMessage::vf20(int, int, int, int)
+{
 }
 
 // From src/GUI/0x007354D0_GUI_GUICharGen_OnShow.cpp
@@ -321,6 +1471,223 @@ void GUI::GUICharGen::RebuildPaperCreature(int arg)
             paperdoll110->SetCreature(creature, true, true, arg);
         }
     }
+}
+
+// From src/Messaging/0x00735740_CharGenUpdateBeardMessage_Clone.cpp
+// FUNCTION: 0x00735740
+void *CharGenUpdateBeardMessage::Clone()
+{
+    return new CharGenUpdateBeardMessage(*this);
+}
+
+// From src/Messaging/0x007357B0_CharGenUpdateBeardMessage_GetName.cpp
+// FUNCTION: 0x007357B0
+void *CharGenUpdateBeardMessage::GetName()
+{
+    static ECBase::ECString s_name(L"CharGenUpdateBeardMessage");
+    return &s_name;
+}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void CharGenUpdateBeardMessage::vf28(int)
+{
+}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void CharGenUpdateBeardMessage::vf1C(int, int)
+{
+}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void CharGenUpdateBeardMessage::vf24(int, int)
+{
+}
+
+// the exe folds this trivial body with bytes c21000cccccc (0x0041D430)
+void CharGenUpdateBeardMessage::vf20(int, int, int, int)
+{
+}
+
+// From src/Messaging/0x00735B30_CharGenResetCreatureMessage_Create.cpp
+// FUNCTION: 0x00735B30
+void *CharGenResetCreatureMessage::Create()
+{
+    return new CharGenResetCreatureMessage();
+}
+
+// From src/Messaging/0x00735B90_CharGenSelectGenderMessage_Create.cpp
+// FUNCTION: 0x00735B90
+void *CharGenSelectGenderMessage::Create()
+{
+    return new CharGenSelectGenderMessage();
+}
+
+// From src/Messaging/0x00735C10_CharGenSelectRaceMessage_Create.cpp
+// FUNCTION: 0x00735C10
+void *CharGenSelectRaceMessage::Create()
+{
+    return new CharGenSelectRaceMessage();
+}
+
+// From src/Messaging/0x00735C90_CharGenSelectClassMessage_Create.cpp
+// FUNCTION: 0x00735C90
+void *CharGenSelectClassMessage::Create()
+{
+    return new CharGenSelectClassMessage();
+}
+
+// From src/Messaging/0x00735D10_CharGenSelectSpecializationMessage_Create.cpp
+// FUNCTION: 0x00735D10
+void *CharGenSelectSpecializationMessage::Create()
+{
+    return new CharGenSelectSpecializationMessage();
+}
+
+// From src/Messaging/0x00735D90_CharGenSelectBackgroundMessage_Create.cpp
+// FUNCTION: 0x00735D90
+void *CharGenSelectBackgroundMessage::Create()
+{
+    CharGenSelectBackgroundMessage *p = new CharGenSelectBackgroundMessage();
+    return p;
+}
+
+// From src/Messaging/0x00735E10_CharGenStartAppearanceSceneMessage_Create.cpp
+// FUNCTION: 0x00735E10
+void *CharGenStartAppearanceSceneMessage::Create(void)
+{
+    return new CharGenStartAppearanceSceneMessage();
+}
+
+// From
+// src/Messaging/0x00735E90_CharGenSelectAppearanceAndSoundSetMessage_Create.cpp
+// FUNCTION: 0x00735E90
+void *CharGenSelectAppearanceAndSoundSetMessage::Create()
+{
+    return new CharGenSelectAppearanceAndSoundSetMessage();
+}
+
+// From src/Messaging/0x00735F00_CharGenSelectNameMessage_Create.cpp
+// FUNCTION: 0x00735F00
+void *CharGenSelectNameMessage::Create()
+{
+    return new CharGenSelectNameMessage();
+}
+
+// From src/Messaging/0x00735F80_CharGenUploadInfoMessage_Create.cpp
+// FUNCTION: 0x00735F80
+Messages::Message *CharGenUploadInfoMessage::Create()
+{
+    return new CharGenUploadInfoMessage();
+}
+
+// From src/Messaging/0x00735FE0_CharGenSaveInfoMessage_Create.cpp
+// FUNCTION: 0x00735FE0
+Messages::Message *CharGenSaveInfoMessage::Create()
+{
+    return new CharGenSaveInfoMessage();
+}
+
+// From src/Messaging/0x00736140_CharGenResetCreatureMessage_Clone.cpp
+// FUNCTION: 0x00736140
+void *CharGenResetCreatureMessage::Clone()
+{
+    return new CharGenResetCreatureMessage(*this);
+}
+
+// From src/Messaging/0x007361B0_CharGenSelectGenderMessage_Clone.cpp
+// FUNCTION: 0x007361B0
+void *CharGenSelectGenderMessage::Clone()
+{
+    return new CharGenSelectGenderMessage(*this);
+}
+
+// From src/Messaging/0x00736230_CharGenSelectRaceMessage_Clone.cpp
+// FUNCTION: 0x00736230
+void *CharGenSelectRaceMessage::Clone()
+{
+    return new CharGenSelectRaceMessage(*this);
+}
+
+// From src/Messaging/0x007362B0_CharGenSelectClassMessage_Clone.cpp
+// FUNCTION: 0x007362B0
+void *CharGenSelectClassMessage::Clone()
+{
+    return new CharGenSelectClassMessage(*this);
+}
+
+// From src/Messaging/0x00736330_CharGenSelectSpecializationMessage_Clone.cpp
+// FUNCTION: 0x00736330
+void *CharGenSelectSpecializationMessage::Clone()
+{
+    return new CharGenSelectSpecializationMessage(*this);
+}
+
+// From src/Messaging/0x007363B0_CharGenSelectBackgroundMessage_Clone.cpp
+// FUNCTION: 0x007363B0
+void *CharGenSelectBackgroundMessage::Clone()
+{
+    return new CharGenSelectBackgroundMessage(*this);
+}
+
+// From src/Messaging/0x00736430_CharGenStartAppearanceSceneMessage_Clone.cpp
+// FUNCTION: 0x00736430
+void *CharGenStartAppearanceSceneMessage::Clone()
+{
+    return new CharGenStartAppearanceSceneMessage(*this);
+}
+
+// From
+// src/Messaging/0x007364A0_CharGenSelectAppearanceAndSoundSetMessage_Clone.cpp
+// FUNCTION: 0x007364A0
+void *CharGenSelectAppearanceAndSoundSetMessage::Clone()
+{
+    return new CharGenSelectAppearanceAndSoundSetMessage(*this);
+}
+
+// From src/Messaging/0x00736530_CharGenSelectNameMessage_Clone.cpp
+// FUNCTION: 0x00736530
+void *CharGenSelectNameMessage::Clone()
+{
+    return new CharGenSelectNameMessage(*this);
+}
+
+// From src/Messaging/0x007365A0_CharGenUploadInfoMessage_Clone.cpp
+// FUNCTION: 0x007365A0
+void *CharGenUploadInfoMessage::Clone()
+{
+    return new CharGenUploadInfoMessage(*this);
+}
+
+// From src/Messaging/0x00736610_CharGenSaveInfoMessage_Clone.cpp
+// FUNCTION: 0x00736610
+void *CharGenSaveInfoMessage::Clone()
+{
+    return new CharGenSaveInfoMessage(*this);
+}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void CharGenResetCreatureMessage::Read(void *)
+{
+}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void CharGenResetCreatureMessage::vf28(int)
+{
+}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void CharGenResetCreatureMessage::vf1C(int, int)
+{
+}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void CharGenResetCreatureMessage::vf24(int, int)
+{
+}
+
+// the exe folds this trivial body with bytes c21000cccccc (0x0041D430)
+void CharGenResetCreatureMessage::vf20(int, int, int, int)
+{
 }
 
 // From src/GUI/0x00736680_GUI_GUICharGen_HandleMessage_CharGenStartMessage.cpp
@@ -679,6 +2046,7 @@ __forceinline void RegisterMember(SmartData::IAttribute *attributes, const ECBas
     attributes->AddMember(key, member);
     attributes->SetMemberName(const_cast<ECBase::ECString *>(&name), key);
 }
+
 } // namespace
 
 // FUNCTION: 0x00737460
@@ -1168,6 +2536,7 @@ GUI::GUICharGen::GUICharGen(const GUICharGen &other)
 }
 
 typedef GUI::GUIPaperdoll::SliderEntry AppearanceSliderEntry;
+
 template __declspec(noinline) std::vector<GUI::AppearanceSlider<float> *>::iterator std::vector<
     GUI::AppearanceSlider<float> *>::insert(iterator, GUI::AppearanceSlider<float> *const &);
 
@@ -1177,7 +2546,9 @@ namespace AddAppearanceSlider
 {
 // The fallback row's LocString is initialized at startup.
 GUIPaperdoll::SliderEntry s_defaultSliderEntry;
+
 } // namespace AddAppearanceSlider
+
 } // namespace GUI
 
 typedef ECBase::ECDynArray<GUI::AppearanceSlider<float> *> AppearanceSliders;
@@ -1522,6 +2893,7 @@ void GUI::GUICharGen::RegisterClass()
 template <> inline __declspec(noinline) ECBase::ECDynArray<GUI::AppearanceSliderGroup *>::~ECDynArray()
 {
 }
+
 template <> inline __declspec(noinline) ECBase::ECDynArray<GUI::AppearanceSlider<float> *>::~ECDynArray()
 {
 }

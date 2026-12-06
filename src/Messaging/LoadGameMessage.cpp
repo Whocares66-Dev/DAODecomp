@@ -26,6 +26,7 @@
 #include "CCObject.h"
 #include "CResGFF.h"
 #include "CResRef.h"
+#include "ECResMan/NameList.h"
 #include "CCCreature.h"
 #include "CCCombatData.h"
 #include "AnimationEvent.h"
@@ -394,6 +395,18 @@ const wchar_t *__cdecl AddRecipe(const wchar_t *args)
 }
 
 } // namespace Console
+
+// FUNCTION: 0x00616E50
+ECBase::ECString Core::ListQueue<ECBase::ECString>::PopFront()
+{
+    if (!empty())
+    {
+        ECBase::ECString value = front();
+        erase(begin());
+        return value;
+    }
+    return defaultValue;
+}
 
 // Startup-constructed arrays preceding RefreshModuleResources/AddRecipe (0x00C33A9C, 0x00C33AAC;
 // inits 0x00AD05C0, 0x00AD05E0, atexit 0x00AD6880, 0x00AD6890).

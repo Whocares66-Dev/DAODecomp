@@ -5078,10 +5078,10 @@ void OnlineFeatures::Shutdown()
                 delete contentManager;
                 contentManager = 0;
             }
-            if (contentManager2 != 0)
+            if (prcGuiShared != 0)
             {
-                delete contentManager2;
-                contentManager2 = 0;
+                delete prcGuiShared;
+                prcGuiShared = 0;
             }
             HttpManager *hm = httpManager;
             if (hm != 0)
@@ -6453,7 +6453,7 @@ bool OnlineFeatures::Initialize(void *locale)
     contentManager = new ContentManager;
     if (contentManager)
         contentManager->Refresh(1, 1);
-    contentManager2 = new PRCGUIShared;
+    prcGuiShared = new PRCGUIShared;
 
     ECString value;
     IniFile ini;
@@ -7010,7 +7010,7 @@ OnlineFeatures::OnlineFeatures(const OnlineFeatures &other)
       gameRecordBuffer(other.gameRecordBuffer), p6CE0(other.p6CE0), p6CE4(other.p6CE4), vec6CE8(other.vec6CE8),
       vec6CF8(other.vec6CF8), statsEnabled(other.statsEnabled), p6D0C(other.p6D0C), p6D10(other.p6D10),
       p6D14(other.p6D14), lockerManager(other.lockerManager), offerMgr(other.offerMgr),
-      contentManager(other.contentManager), contentManager2(other.contentManager2), httpManager(other.httpManager),
+      contentManager(other.contentManager), prcGuiShared(other.prcGuiShared), httpManager(other.httpManager),
       dadm(other.dadm), p6EE8(other.p6EE8), offlineAchievementsInitialized(other.offlineAchievementsInitialized),
       vec6EF0(other.vec6EF0), vec6F00(other.vec6F00), file6F10(other.file6F10)
 {
@@ -7043,7 +7043,7 @@ OnlineFeatures::OnlineFeatures()
     lockerManager = new LockerManager();
     offerMgr = 0;
     contentManager = 0;
-    contentManager2 = 0;
+    prcGuiShared = 0;
     loggedIn.Set(false);
     loggingIn.Set(false);
     connected.Set(false);
