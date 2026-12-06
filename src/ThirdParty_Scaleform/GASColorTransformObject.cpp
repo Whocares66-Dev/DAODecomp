@@ -227,6 +227,12 @@ void GASColorTransformProto::GlobalCtor(const GASFnCall &fn)
 
 // FUNCTION: 0x009C89F0 GASColorTransformObject::GetObjectType
 
+// FUNCTION: 0x009C8FC0 GASColorTransformCtorFunction::CreateNewObject
+GASObject *GASColorTransformCtorFunction::CreateNewObject(GASEnvironment *env) const
+{
+    return new GASColorTransformObject(env);
+}
+
 // FUNCTION: 0x009C8A00 GASColorTransformObject::GASColorTransformObject
 GASColorTransformObject::GASColorTransformObject(GASEnvironment *env)
 {
@@ -243,17 +249,11 @@ template GASPrototype<GASColorTransformObject, GASEnvironment>::GASPrototype(GAS
 
 // FUNCTION: 0x009C8E00 GASPrototype<GASColorTransformObject,GASEnvironment>::AddInterface
 
-// FUNCTION: 0x009C8F10 GASPrototype<GASColorTransformObject,GASEnvironment>::~GASPrototype
-template GASPrototype<GASColorTransformObject, GASEnvironment>::~GASPrototype();
-
 const GASNameFunction GASColorTransformProto::FunctionTable[] = {
     {"concat", &GASColorTransformProto::Concat}, {"toString", &GASColorTransformProto::ToString}, {0, 0}};
 
-// FUNCTION: 0x009C8FC0 GASColorTransformCtorFunction::CreateNewObject
-GASObject *GASColorTransformCtorFunction::CreateNewObject(GASEnvironment *env) const
-{
-    return new GASColorTransformObject(env);
-}
+// FUNCTION: 0x009C8F10 GASPrototype<GASColorTransformObject,GASEnvironment>::~GASPrototype
+template GASPrototype<GASColorTransformObject, GASEnvironment>::~GASPrototype();
 
 // FUNCTION: 0x009C8FF0
 GASColorTransformProto::GASColorTransformProto(GASStringContext *psc, GASObject *prototype,

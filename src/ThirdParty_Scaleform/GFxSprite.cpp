@@ -902,6 +902,224 @@ void GFx_InitializeClassInstance(const GASFnCall &fnArg)
 
 // FUNCTION: 0x00966170 GFxCharPosInfo::GFxCharPosInfo
 
+void GFx_FindClassAndInitializeClassInstance(const GASFnCall &fnArg);
+
+void GFx_InitObjectMembers(const GASFnCall &fnArg);
+
+// FUNCTION: 0x0096D730
+GFxCharacter *GFxSprite::AddDisplayObject(const GFxCharPosInfo &osArg, const GASString &nameArg,
+                                          const GTL::garray<GFxSwfEvent *> &eventHandlersArg,
+                                          const GASObjectInterface *initSourceArg, bool replaceIfDepthIsOccupiedArg,
+                                          UInt createFrameArg, bool laceObjectArg,
+                                          GFxCharacterCreateInfo *charCreateOverrideArg, GFxASCharacter *origCharArg)
+{
+    GFxCharacterCreateInfo ccinfoVar =
+        charCreateOverrideArg ? *charCreateOverrideArg : pDefImpl->GetCharacterCreateInfo(osArg.CharacterId);
+    if (!ccinfoVar.pCharDef)
+    {
+        LogError("GFxSprite::AddDisplayObject(): unknown cid = %d\n", osArg.CharacterId.GetIdIndex());
+        return NULL;
+    }
+
+    GFxCharacter *existingCharVar = DisplayList.GetCharacterAtDepth(osArg.Depth);
+
+    if (laceObjectArg)
+    {
+        if (existingCharVar && !existingCharVar->GetAcceptAnimMoves())
+            return NULL;
+
+        if (existingCharVar && (existingCharVar->GetId() == osArg.CharacterId) &&
+            ((nameArg.IsEmpty() && existingCharVar->GetName().IsEmpty()) ||
+             (nameArg.IsEmpty() && existingCharVar->IsASCharacter() &&
+              ((GFxASCharacter *)existingCharVar)->HasInstanceBasedName()) ||
+             (!nameArg.IsEmpty() && existingCharVar->GetName() == nameArg)))
+        {
+            if (existingCharVar->GetCreateFrame() == CurrentFrame)
+            {
+                if (!osArg.HasCxform && !existingCharVar->GetCxform().IsIdentity())
+                {
+                    GFxCharPosInfo newPosVar = osArg;
+                    newPosVar.HasCxform = true;
+                    newPosVar.ColorTransform.SetIdentity();
+                    MoveDisplayObject(newPosVar);
+                }
+                else
+                    MoveDisplayObject(osArg);
+                return NULL;
+            }
+
+            replaceIfDepthIsOccupiedArg = 1;
+        }
+    }
+    else
+    {
+        replaceIfDepthIsOccupiedArg = 1;
+    }
+    SetDirtyFlag();
+
+    GPtr<GFxCharacter> chVar =
+        *ccinfoVar.pCharDef->CreateCharacterInstance(this, osArg.CharacterId, ccinfoVar.pBindDefImpl);
+    GFxASCharacter *scriptChVar = chVar->ToASCharacter();
+    GFxSprite *spriteChVar = scriptChVar ? scriptChVar->ToSprite() : 0;
+    bool nameSetVar = 0;
+
+    chVar->SetScale9GridExists(false);
+
+    const GFxASCharacter *arentVar = chVar->GetParent();
+    while (arentVar)
+    {
+        if (arentVar->GetScale9Grid())
+        {
+            chVar->SetScale9GridExists(true);
+            chVar->PropagateScale9GridExists();
+            break;
+        }
+        arentVar = arentVar->GetParent();
+    }
+
+    if (scriptChVar)
+    {
+        if (!nameArg.IsEmpty())
+        {
+            chVar->SetName(nameArg);
+            nameSetVar = 1;
+        }
+
+        if (origCharArg)
+        {
+            scriptChVar->CloneInternalData(origCharArg);
+        }
+    }
+
+    chVar->SetCreateFrame((createFrameArg == GFC_MAX_UINT) ? CurrentFrame : createFrameArg);
+
+    bool needConstructVar = true;
+    GFxMovieRoot *rootVar = GetMovieRoot();
+    if (scriptChVar)
+    {
+        for (UPInt iVar = 0, nVar = eventHandlersArg.size(); iVar < nVar; iVar++)
+        {
+            eventHandlersArg[iVar]->AttachTo(scriptChVar);
+
+            if (spriteChVar && eventHandlersArg[iVar]->Event.IsButtonEvent())
+                spriteChVar->SetHasButtonHandlers(true);
+
+            if (laceObjectArg)
+            {
+                if (eventHandlersArg[iVar]->Event.Id == GFxEventId::Event_Initialize)
+                {
+                    GASActionBufferData *actionOpDataVar = eventHandlersArg[iVar]->pActionOpData;
+                    if (actionOpDataVar && !actionOpDataVar->IsNull())
+                    {
+                        GFxMovieRoot::ActionEntry *peVar = rootVar->InsertEmptyAction(GFxMovieRoot::AP_Initialize);
+                        if (peVar)
+                        {
+                            GPtr<GASActionBuffer> buffVar =
+                                *new GASActionBuffer(scriptChVar->GetASEnvironment()->GetSC(), actionOpDataVar);
+                            peVar->SetAction(scriptChVar, buffVar);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    UInt sessionIdVar = 0;
+    if (scriptChVar)
+    {
+        GASGlobalContext *gctxtVar = this->GetGC();
+
+        GASFunctionRef ctorFuncVar;
+        const GFxString *symbolNameVar =
+            chVar->GetResourceMovieDef()->GetNameOfExportedResource(ccinfoVar.pCharDef->GetId());
+
+        UInt oldSessionIdVar;
+        sessionIdVar = rootVar->ActionQueue.StartNewSession(&oldSessionIdVar);
+
+        if (symbolNameVar)
+        {
+            GASString symbolNamePtrVar = GetASEnvironment()->CreateString(*symbolNameVar);
+
+            if (gctxtVar->FindRegisteredClass(GetASEnvironment()->GetSC(), symbolNamePtrVar, &ctorFuncVar))
+            {
+                GFxMovieRoot::ActionEntry *peVar = rootVar->InsertEmptyAction(GFxMovieRoot::AP_Initialize);
+                GASValueArray aramsVar;
+                aramsVar.push_back(ctorFuncVar);
+                if (peVar)
+                    peVar->SetAction(scriptChVar, GFx_InitializeClassInstance, &aramsVar);
+
+                {
+                    GFxMovieRoot::ActionEntry *peVar = rootVar->InsertEmptyAction(GFxMovieRoot::AP_Construct);
+                    if (peVar)
+                        peVar->SetAction(scriptChVar, GFxEventId::Event_Construct);
+                    needConstructVar = false;
+                }
+
+                if (GetVersion() >= 6 && initSourceArg && scriptChVar)
+                {
+                    aramsVar.resize(0);
+                    GASValue vVar;
+                    vVar.SetAsObjectInterface(const_cast<GASObjectInterface *>(initSourceArg));
+                    aramsVar.push_back(vVar);
+                    GFxMovieRoot::ActionEntry *peVar = rootVar->InsertEmptyAction(GFxMovieRoot::AP_Construct);
+                    if (peVar)
+                        peVar->SetAction(scriptChVar, GFx_InitObjectMembers, &aramsVar);
+                }
+
+                peVar = rootVar->InsertEmptyAction(GFxMovieRoot::AP_Construct);
+                if (peVar)
+                    peVar->SetAction(scriptChVar, ctorFuncVar);
+            }
+            else if (laceObjectArg)
+            {
+                GASValueArray aramsVar;
+                aramsVar.push_back(GASValue(symbolNamePtrVar));
+
+                GFxMovieRoot::ActionEntry *peVar = rootVar->InsertEmptyAction(GFxMovieRoot::AP_Construct);
+                if (peVar)
+                    peVar->SetAction(scriptChVar, GFx_FindClassAndInitializeClassInstance, &aramsVar);
+                needConstructVar = false;
+            }
+            else
+            {
+                if (GetVersion() >= 6 && initSourceArg && scriptChVar)
+                {
+                    GASValueArray aramsVar;
+                    GASValue vVar;
+                    vVar.SetAsObjectInterface(const_cast<GASObjectInterface *>(initSourceArg));
+                    aramsVar.push_back(vVar);
+                    GFxMovieRoot::ActionEntry *peVar = rootVar->InsertEmptyAction(GFxMovieRoot::AP_Construct);
+                    if (peVar)
+                        peVar->SetAction(scriptChVar, GFx_InitObjectMembers, &aramsVar);
+                }
+            }
+        }
+        if (laceObjectArg && needConstructVar)
+        {
+            GFxMovieRoot::ActionEntry *peVar = rootVar->InsertEmptyAction(GFxMovieRoot::AP_Construct);
+            if (peVar)
+                peVar->SetAction(scriptChVar, GFxEventId::Event_Construct);
+        }
+        rootVar->ActionQueue.RestoreSession(oldSessionIdVar);
+    }
+
+    DisplayList.AddDisplayObject(osArg, chVar.GetPtr(), replaceIfDepthIsOccupiedArg);
+
+    if (nameSetVar)
+        rootVar->ResolveStickyVariables(scriptChVar);
+
+    if (scriptChVar)
+    {
+        if (!laceObjectArg)
+            rootVar->DoActionsForSession(sessionIdVar);
+
+        if (nameSetVar && nameArg == ASEnvironment.GetBuiltin(GASBuiltin_hitArea))
+            SetHitArea(scriptChVar);
+    }
+
+    return chVar.GetPtr();
+}
+
 // FUNCTION: 0x00966200
 GFxCharacter *GFxSprite::GetCharacterAtDepth(int depthArg)
 {
@@ -2219,6 +2437,7 @@ void GFxSprite::MoveTo(Float xArg, Float yArg)
     pDrawingAPI->MoveTo(PixelsToTwips(xArg), PixelsToTwips(yArg));
     InvalidatePointTestCache();
 }
+
 // FUNCTION: 0x00966B30
 bool GFxSprite::AcquirePath(bool newShapeFlagArg)
 {
@@ -2227,23 +2446,6 @@ bool GFxSprite::AcquirePath(bool newShapeFlagArg)
     SetDirtyFlag();
     InvalidatePointTestCache();
     return pDrawingAPI->AcquirePath(newShapeFlagArg);
-}
-
-// FUNCTION: 0x00966E00
-bool GASMovieClipObject::ActsAsButton() const
-{
-    if ((DynButtonHandlerCount != 0) || HasButtonHandlers)
-        return true;
-    for (GASObject *protoVar = pProto; protoVar != 0; protoVar = protoVar->Get__proto__())
-    {
-        if (pProto->GetObjectType() == Object_MovieClipObject)
-        {
-
-            GASMovieClipProto *rotoVar = static_cast<GASMovieClipProto *>(protoVar);
-            return rotoVar->ActsAsButton();
-        }
-    }
-    return false;
 }
 
 // FUNCTION: 0x009692A0
@@ -2652,6 +2854,25 @@ void GASMovieClipObject::Set__proto__(GASStringContext *scArg, GASObject *rotoOb
     }
 }
 
+// FUNCTION: 0x00966E00
+bool GASMovieClipObject::ActsAsButton() const
+{
+    if ((DynButtonHandlerCount != 0) || HasButtonHandlers)
+        return true;
+    for (GASObject *protoVar = pProto; protoVar != 0; protoVar = protoVar->Get__proto__())
+    {
+        if (pProto->GetObjectType() == Object_MovieClipObject)
+        {
+
+            GASMovieClipProto *rotoVar = static_cast<GASMovieClipProto *>(protoVar);
+            return rotoVar->ActsAsButton();
+        }
+    }
+    return false;
+}
+
+// Initializes settings and retains three optional references.
+
 // rendererString / rendererFloat go to the sprite before the member is stored.
 // FUNCTION: 0x0096A240
 bool GASMovieClipObject::SetMemberRaw(GASStringContext *psc, const GASString &name, const GASValue &val,
@@ -2669,8 +2890,6 @@ bool GASMovieClipObject::SetMemberRaw(GASStringContext *psc, const GASString &na
     }
     return GASObject::SetMemberRaw(psc, name, val, flags);
 }
-
-// Initializes settings and retains three optional references.
 
 // FUNCTION: 0x0096A330 GASPrototype<GASMovieClipObject,GASEnvironment>::InitFunctionMembers
 
@@ -2840,6 +3059,7 @@ void GFxSprite::AdvanceFrame(bool nextFrameArg, Float framePosArg)
     if (saveActionPosVar != childActionPosVar)
         pRoot->ActionQueue.SetInsertEntry(GFxMovieRoot::AP_Frame, saveActionPosVar);
 }
+
 // FUNCTION: 0x00966FD0
 void GFxSprite::ExecuteFrameTags(UInt frame, bool stateOnly, bool keepRemoveTags, GFxActionPriority::Priority prio)
 {
@@ -3015,6 +3235,13 @@ void GFxSprite::CalcDisplayListHitTestMaskArray(GTL::garray<UByte> *hitTestArg, 
     }
 }
 
+// FUNCTION: 0x0096B200
+void GFxSprite::ForceShutdown()
+{
+    if (ASMovieClipObj)
+        ASMovieClipObj->ForceShutdown();
+}
+
 // FUNCTION: 0x0096B120
 void GASMovieClipObject::ForceShutdown()
 {
@@ -3030,13 +3257,6 @@ void GASMovieClipObject::ForceShutdown()
 }
 
 // FUNCTION: 0x0096B1B0 std::garray_base<GPtr<GFxASCharacter>,std::garray<GPtr<GFxASCharacter> > >::push_back
-
-// FUNCTION: 0x0096B200
-void GFxSprite::ForceShutdown()
-{
-    if (ASMovieClipObj)
-        ASMovieClipObj->ForceShutdown();
-}
 
 // FUNCTION: 0x0096B210
 void GFxSprite::FillTabableArray(GTL::garray<GPtr<GFxASCharacter> > &arrayArg, bool *tabIndexedArg,
@@ -3475,6 +3695,30 @@ void GFxSpriteDef::AddFrameName(const char *nameArg, GFxLog *logArg)
     NamedFrames.set(nVar, LoadingFrame);
 }
 
+// FUNCTION: 0x0096D530
+GFxCharacter *GFxSpriteDef::CreateCharacterInstance(GFxASCharacter *arentArg, GFxResourceId idArg,
+                                                    GFxMovieDefImpl *bindingImplArg)
+{
+
+    GFxSprite *siVar = new GFxSprite(this, bindingImplArg, arentArg->GetMovieRoot(), arentArg, idArg);
+    return siVar;
+}
+
+// FUNCTION: 0x0096D5B0
+bool GFxSprite::SetMemberRaw(GASStringContext *psc, const GASString &name, const GASValue &val,
+                             const GASPropFlags &flags)
+{
+    if (IsStandardMember(name))
+    {
+        StandardMember member = GetStandardMemberConstant(name);
+        if (SetStandardMember(member, val, false))
+            return true;
+    }
+    if (!ASMovieClipObj && !CreateASObject())
+        return false;
+    return ASMovieClipObj->SetMemberRaw(psc, name, val, flags);
+}
+
 // FUNCTION: 0x0096CA80
 GFxSprite::GFxSprite(GFxTimelineDef *defArg, GFxMovieDefImpl *defImplArg, GFxMovieRoot *prArg,
                      GFxASCharacter *parentArg, GFxResourceId idArg, bool loadedSeparatelyArg)
@@ -3542,12 +3786,6 @@ GFxSprite::GFxSprite(GFxTimelineDef *defArg, GFxMovieDefImpl *defImplArg, GFxMov
 
 // FUNCTION: 0x0096CDC0 GFxSprite::HasLooped
 
-// FUNCTION: 0x0096CDF0 [thunk]:GFxSprite::GetObjectType`adjustor{108}'
-
-// FUNCTION: 0x0096CE00 GFxSprite::GetLabeledFrame
-
-// FUNCTION: 0x0096CE10 GFxSprite::GetMember
-
 void GFx_SpriteCreateTextField(const GASFnCall &fnArg);
 
 void GFx_SpriteCreateEmptyMovieClip(const GASFnCall &fnArg);
@@ -3607,6 +3845,12 @@ static const GASNameFunction MovieClipFunctionTable[] = {{"play", &GFx_SpritePla
 
                                                          {0, 0}};
 
+// FUNCTION: 0x0096CDF0 [thunk]:GFxSprite::GetObjectType`adjustor{108}'
+
+// FUNCTION: 0x0096CE00 GFxSprite::GetLabeledFrame
+
+// FUNCTION: 0x0096CE10 GFxSprite::GetMember
+
 // FUNCTION: 0x0096CE30 GFxSprite::GetMemberRaw
 
 // FUNCTION: 0x0096CE50
@@ -3636,6 +3880,14 @@ GFxSprite::~GFxSprite()
         pHitArea->Release();
 }
 
+// FUNCTION: 0x0096D640
+void GFxSprite::SetHasButtonHandlers(bool has)
+{
+    GASMovieClipObject *movieClip = static_cast<GASMovieClipObject *>(CreateASObject());
+    if (movieClip)
+        movieClip->SetHasButtonHandlers(has);
+}
+
 // FUNCTION: 0x0096CFA0
 GASObject *GFxSprite::CreateASObject()
 {
@@ -3654,47 +3906,15 @@ GASObject *GFxSprite::GetASObject() const
 
 // FUNCTION: 0x0096D130 GASPrototype<GASMovieClipObject,GASEnvironment>::GetMemberRaw
 
-// FUNCTION: 0x0096D2F0 GASPrototype<GASMovieClipObject,GASEnvironment>::DoesImplement
-
-// FUNCTION: 0x0096D3C0 GASPrototype<GASMovieClipObject,GASEnvironment>::AddInterface
-
-// FUNCTION: 0x0096D530
-GFxCharacter *GFxSpriteDef::CreateCharacterInstance(GFxASCharacter *arentArg, GFxResourceId idArg,
-                                                    GFxMovieDefImpl *bindingImplArg)
-{
-
-    GFxSprite *siVar = new GFxSprite(this, bindingImplArg, arentArg->GetMovieRoot(), arentArg, idArg);
-    return siVar;
-}
-
-// FUNCTION: 0x0096D5B0
-bool GFxSprite::SetMemberRaw(GASStringContext *psc, const GASString &name, const GASValue &val,
-                             const GASPropFlags &flags)
-{
-    if (IsStandardMember(name))
-    {
-        StandardMember member = GetStandardMemberConstant(name);
-        if (SetStandardMember(member, val, false))
-            return true;
-    }
-    if (!ASMovieClipObj && !CreateASObject())
-        return false;
-    return ASMovieClipObj->SetMemberRaw(psc, name, val, flags);
-}
-
 // The exe's slot 54 holds the const slot's body (0x0096D010): the same code.
 GASObject *GFxSprite::GetASObject()
 {
     return CreateASObject();
 }
 
-// FUNCTION: 0x0096D640
-void GFxSprite::SetHasButtonHandlers(bool has)
-{
-    GASMovieClipObject *movieClip = static_cast<GASMovieClipObject *>(CreateASObject());
-    if (movieClip)
-        movieClip->SetHasButtonHandlers(has);
-}
+// FUNCTION: 0x0096D2F0 GASPrototype<GASMovieClipObject,GASEnvironment>::DoesImplement
+
+// FUNCTION: 0x0096D3C0 GASPrototype<GASMovieClipObject,GASEnvironment>::AddInterface
 
 // FUNCTION: 0x0096D660
 GASMovieClipProto::GASMovieClipProto(GASStringContext *scArg, GASObject *rototypeArg,
@@ -3718,220 +3938,6 @@ void GFxSprite::CloneInternalData(const GFxASCharacter *srcArg)
             SetHasButtonHandlers(true);
     }
     SetDirtyFlag();
-}
-
-// FUNCTION: 0x0096D730
-GFxCharacter *GFxSprite::AddDisplayObject(const GFxCharPosInfo &osArg, const GASString &nameArg,
-                                          const GTL::garray<GFxSwfEvent *> &eventHandlersArg,
-                                          const GASObjectInterface *initSourceArg, bool replaceIfDepthIsOccupiedArg,
-                                          UInt createFrameArg, bool laceObjectArg,
-                                          GFxCharacterCreateInfo *charCreateOverrideArg, GFxASCharacter *origCharArg)
-{
-    GFxCharacterCreateInfo ccinfoVar =
-        charCreateOverrideArg ? *charCreateOverrideArg : pDefImpl->GetCharacterCreateInfo(osArg.CharacterId);
-    if (!ccinfoVar.pCharDef)
-    {
-        LogError("GFxSprite::AddDisplayObject(): unknown cid = %d\n", osArg.CharacterId.GetIdIndex());
-        return NULL;
-    }
-
-    GFxCharacter *existingCharVar = DisplayList.GetCharacterAtDepth(osArg.Depth);
-
-    if (laceObjectArg)
-    {
-        if (existingCharVar && !existingCharVar->GetAcceptAnimMoves())
-            return NULL;
-
-        if (existingCharVar && (existingCharVar->GetId() == osArg.CharacterId) &&
-            ((nameArg.IsEmpty() && existingCharVar->GetName().IsEmpty()) ||
-             (nameArg.IsEmpty() && existingCharVar->IsASCharacter() &&
-              ((GFxASCharacter *)existingCharVar)->HasInstanceBasedName()) ||
-             (!nameArg.IsEmpty() && existingCharVar->GetName() == nameArg)))
-        {
-            if (existingCharVar->GetCreateFrame() == CurrentFrame)
-            {
-                if (!osArg.HasCxform && !existingCharVar->GetCxform().IsIdentity())
-                {
-                    GFxCharPosInfo newPosVar = osArg;
-                    newPosVar.HasCxform = true;
-                    newPosVar.ColorTransform.SetIdentity();
-                    MoveDisplayObject(newPosVar);
-                }
-                else
-                    MoveDisplayObject(osArg);
-                return NULL;
-            }
-
-            replaceIfDepthIsOccupiedArg = 1;
-        }
-    }
-    else
-    {
-        replaceIfDepthIsOccupiedArg = 1;
-    }
-    SetDirtyFlag();
-
-    GPtr<GFxCharacter> chVar =
-        *ccinfoVar.pCharDef->CreateCharacterInstance(this, osArg.CharacterId, ccinfoVar.pBindDefImpl);
-    GFxASCharacter *scriptChVar = chVar->ToASCharacter();
-    GFxSprite *spriteChVar = scriptChVar ? scriptChVar->ToSprite() : 0;
-    bool nameSetVar = 0;
-
-    chVar->SetScale9GridExists(false);
-
-    const GFxASCharacter *arentVar = chVar->GetParent();
-    while (arentVar)
-    {
-        if (arentVar->GetScale9Grid())
-        {
-            chVar->SetScale9GridExists(true);
-            chVar->PropagateScale9GridExists();
-            break;
-        }
-        arentVar = arentVar->GetParent();
-    }
-
-    if (scriptChVar)
-    {
-        if (!nameArg.IsEmpty())
-        {
-            chVar->SetName(nameArg);
-            nameSetVar = 1;
-        }
-
-        if (origCharArg)
-        {
-            scriptChVar->CloneInternalData(origCharArg);
-        }
-    }
-
-    chVar->SetCreateFrame((createFrameArg == GFC_MAX_UINT) ? CurrentFrame : createFrameArg);
-
-    bool needConstructVar = true;
-    GFxMovieRoot *rootVar = GetMovieRoot();
-    if (scriptChVar)
-    {
-        for (UPInt iVar = 0, nVar = eventHandlersArg.size(); iVar < nVar; iVar++)
-        {
-            eventHandlersArg[iVar]->AttachTo(scriptChVar);
-
-            if (spriteChVar && eventHandlersArg[iVar]->Event.IsButtonEvent())
-                spriteChVar->SetHasButtonHandlers(true);
-
-            if (laceObjectArg)
-            {
-                if (eventHandlersArg[iVar]->Event.Id == GFxEventId::Event_Initialize)
-                {
-                    GASActionBufferData *actionOpDataVar = eventHandlersArg[iVar]->pActionOpData;
-                    if (actionOpDataVar && !actionOpDataVar->IsNull())
-                    {
-                        GFxMovieRoot::ActionEntry *peVar = rootVar->InsertEmptyAction(GFxMovieRoot::AP_Initialize);
-                        if (peVar)
-                        {
-                            GPtr<GASActionBuffer> buffVar =
-                                *new GASActionBuffer(scriptChVar->GetASEnvironment()->GetSC(), actionOpDataVar);
-                            peVar->SetAction(scriptChVar, buffVar);
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    UInt sessionIdVar = 0;
-    if (scriptChVar)
-    {
-        GASGlobalContext *gctxtVar = this->GetGC();
-
-        GASFunctionRef ctorFuncVar;
-        const GFxString *symbolNameVar =
-            chVar->GetResourceMovieDef()->GetNameOfExportedResource(ccinfoVar.pCharDef->GetId());
-
-        UInt oldSessionIdVar;
-        sessionIdVar = rootVar->ActionQueue.StartNewSession(&oldSessionIdVar);
-
-        if (symbolNameVar)
-        {
-            GASString symbolNamePtrVar = GetASEnvironment()->CreateString(*symbolNameVar);
-
-            if (gctxtVar->FindRegisteredClass(GetASEnvironment()->GetSC(), symbolNamePtrVar, &ctorFuncVar))
-            {
-                GFxMovieRoot::ActionEntry *peVar = rootVar->InsertEmptyAction(GFxMovieRoot::AP_Initialize);
-                GASValueArray aramsVar;
-                aramsVar.push_back(ctorFuncVar);
-                if (peVar)
-                    peVar->SetAction(scriptChVar, GFx_InitializeClassInstance, &aramsVar);
-
-                {
-                    GFxMovieRoot::ActionEntry *peVar = rootVar->InsertEmptyAction(GFxMovieRoot::AP_Construct);
-                    if (peVar)
-                        peVar->SetAction(scriptChVar, GFxEventId::Event_Construct);
-                    needConstructVar = false;
-                }
-
-                if (GetVersion() >= 6 && initSourceArg && scriptChVar)
-                {
-                    aramsVar.resize(0);
-                    GASValue vVar;
-                    vVar.SetAsObjectInterface(const_cast<GASObjectInterface *>(initSourceArg));
-                    aramsVar.push_back(vVar);
-                    GFxMovieRoot::ActionEntry *peVar = rootVar->InsertEmptyAction(GFxMovieRoot::AP_Construct);
-                    if (peVar)
-                        peVar->SetAction(scriptChVar, GFx_InitObjectMembers, &aramsVar);
-                }
-
-                peVar = rootVar->InsertEmptyAction(GFxMovieRoot::AP_Construct);
-                if (peVar)
-                    peVar->SetAction(scriptChVar, ctorFuncVar);
-            }
-            else if (laceObjectArg)
-            {
-                GASValueArray aramsVar;
-                aramsVar.push_back(GASValue(symbolNamePtrVar));
-
-                GFxMovieRoot::ActionEntry *peVar = rootVar->InsertEmptyAction(GFxMovieRoot::AP_Construct);
-                if (peVar)
-                    peVar->SetAction(scriptChVar, GFx_FindClassAndInitializeClassInstance, &aramsVar);
-                needConstructVar = false;
-            }
-            else
-            {
-                if (GetVersion() >= 6 && initSourceArg && scriptChVar)
-                {
-                    GASValueArray aramsVar;
-                    GASValue vVar;
-                    vVar.SetAsObjectInterface(const_cast<GASObjectInterface *>(initSourceArg));
-                    aramsVar.push_back(vVar);
-                    GFxMovieRoot::ActionEntry *peVar = rootVar->InsertEmptyAction(GFxMovieRoot::AP_Construct);
-                    if (peVar)
-                        peVar->SetAction(scriptChVar, GFx_InitObjectMembers, &aramsVar);
-                }
-            }
-        }
-        if (laceObjectArg && needConstructVar)
-        {
-            GFxMovieRoot::ActionEntry *peVar = rootVar->InsertEmptyAction(GFxMovieRoot::AP_Construct);
-            if (peVar)
-                peVar->SetAction(scriptChVar, GFxEventId::Event_Construct);
-        }
-        rootVar->ActionQueue.RestoreSession(oldSessionIdVar);
-    }
-
-    DisplayList.AddDisplayObject(osArg, chVar.GetPtr(), replaceIfDepthIsOccupiedArg);
-
-    if (nameSetVar)
-        rootVar->ResolveStickyVariables(scriptChVar);
-
-    if (scriptChVar)
-    {
-        if (!laceObjectArg)
-            rootVar->DoActionsForSession(sessionIdVar);
-
-        if (nameSetVar && nameArg == ASEnvironment.GetBuiltin(GASBuiltin_hitArea))
-            SetHitArea(scriptChVar);
-    }
-
-    return chVar.GetPtr();
 }
 
 // FUNCTION: 0x0096E210

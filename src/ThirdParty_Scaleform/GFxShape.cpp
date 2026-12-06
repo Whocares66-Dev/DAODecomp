@@ -732,6 +732,26 @@ void GFxSwfPathData::EdgesIterator::GetEdge(Edge *out, bool midpoint)
     pPathIter->ReadNext();
 }
 
+// === FROM GFxSwfPathData.cpp ===
+
+static __forceinline int HasShapeEdge(UByte record, UByte endOfShape, UByte edgeMask)
+{
+    if (record == endOfShape)
+        return 0;
+    if (record & edgeMask)
+        return 1;
+    return 0;
+}
+
+// FUNCTION: 0x00946A80
+UInt GFxSwfPathData::EdgesIterator::CalcEdgesCount()
+{
+    PlainEdge edge;
+    while (HasShapeEdge(pPathIter->Record, PathsIterator::Rec_EndOfShape, PathsIterator::Rec_EdgeMask))
+        GetPlainEdge(&edge);
+    return EdgeIndex;
+}
+
 // FUNCTION: 0x009459B0
 void GFxSwfPathData::EdgesIterator::GetPlainEdge(PlainEdge *edge)
 {
@@ -971,6 +991,10 @@ void *GFxConstShapeCharacterDef::vf17_00945EB0() const
     return shape.GetPathsIterator();
 }
 
+// === FROM GFxConstShapeNoStyles.cpp ===
+
+static const float g_gfxDefaultCurveError = 100.0f;
+
 // Splits a quadratic Bezier into two three-point curves.
 // FUNCTION: 0x00945EC0
 void FUN_00945EC0(float x0, float y0, float x1, float y1, float x2, float y2, float t, float *first, float *second)
@@ -996,10 +1020,6 @@ void FUN_00945EC0(float x0, float y0, float x1, float y1, float x2, float y2, fl
     second[5] = y2;
 }
 
-// === FROM GFxConstShapeNoStyles.cpp ===
-
-static const float g_gfxDefaultCurveError = 100.0f;
-
 // FUNCTION: 0x00945FA0
 void GFxShapeCharacterDef::ApplyScale9Grid(GCompoundShape *shapeArg, const GFxScale9GridInfo &sgArg)
 {
@@ -1008,6 +1028,35 @@ void GFxShapeCharacterDef::ApplyScale9Grid(GCompoundShape *shapeArg, const GFxSc
     {
         GPointType &vVar = shapeArg->GetVertex(iVar);
         sgArg.Transform(&vVar.x, &vVar.y);
+    }
+}
+
+// The body is 0x00948940 (called by the deleting destructor 0x00949710): the
+// cached meshes are deleted, then their array is freed.
+GFxShapeBase::~GFxShapeBase()
+{
+    ResetCache();
+}
+
+int __fastcall FUN_00944420(const char *value);
+
+static __forceinline void SelectFill(const GFxShapeBase *self, const GCompoundShape *&cs, int &result)
+{
+    const GCompoundShape::SPath &path = cs->GetPath(0);
+    int b = path.GetRightStyle();
+    int a = path.GetLeftStyle();
+    if ((a < 0) != (b < 0) && path.GetLineStyle() < 0)
+    {
+        if (a < 0)
+            a = b;
+        cs = 0;
+        const GFxFillStyle *pfillStyles = self->vf10_00944580((UInt *)&cs);
+        if (a < (int)cs && !(char)FUN_00944420((const char *)&pfillStyles[a]))
+        {
+            result = -1;
+            return;
+        }
+        result = a;
     }
 }
 
@@ -1044,35 +1093,6 @@ bool FUN_00945FE0(float x0, float y0, float x1, float y1, float x2, float y2, fl
     bool crossSecond = FUN_00944630(second[0], second[1], second[2], second[3], second[4], second[5], x, y);
     bool crossFirst = FUN_00944630(first[0], first[1], first[2], first[3], first[4], first[5], x, y);
     return crossFirst != crossSecond;
-}
-
-// The body is 0x00948940 (called by the deleting destructor 0x00949710): the
-// cached meshes are deleted, then their array is freed.
-GFxShapeBase::~GFxShapeBase()
-{
-    ResetCache();
-}
-
-int __fastcall FUN_00944420(const char *value);
-
-static __forceinline void SelectFill(const GFxShapeBase *self, const GCompoundShape *&cs, int &result)
-{
-    const GCompoundShape::SPath &path = cs->GetPath(0);
-    int b = path.GetRightStyle();
-    int a = path.GetLeftStyle();
-    if ((a < 0) != (b < 0) && path.GetLineStyle() < 0)
-    {
-        if (a < 0)
-            a = b;
-        cs = 0;
-        const GFxFillStyle *pfillStyles = self->vf10_00944580((UInt *)&cs);
-        if (a < (int)cs && !(char)FUN_00944420((const char *)&pfillStyles[a]))
-        {
-            result = -1;
-            return;
-        }
-        result = a;
-    }
 }
 
 // Selects a nonnegative fill index when a shape has a single textured fill path.
@@ -1127,6 +1147,16 @@ UByte *GFxPathAllocator::AllocPath(UInt edgesDataSizeArg, UInt athSizeArg, UInt 
 UByte *GFxPathAllocator::AllocRawPath(UInt32 sizeInBytesArg)
 {
     return AllocMemoryBlock(sizeInBytesArg, sizeInBytesArg);
+}
+
+static __forceinline UInt SignedCoordinateBits(SInt value)
+{
+    return value == 0 ? 0 : (UInt(GTL::gabs(value)) << 1);
+}
+
+static __forceinline UByte GFx_BitCountSInt(SInt x, SInt y)
+{
+    return GBitsUtil::BitCount32(SignedCoordinateBits(x) | SignedCoordinateBits(y));
 }
 
 // FUNCTION: 0x00946330
@@ -1316,16 +1346,6 @@ void GFxPathPacker::Pack(GFxPathAllocator *allocatorArg, GFxPathData::PathsInfo 
     ResetEdges();
 }
 
-static __forceinline UInt SignedCoordinateBits(SInt value)
-{
-    return value == 0 ? 0 : (UInt(GTL::gabs(value)) << 1);
-}
-
-static __forceinline UByte GFx_BitCountSInt(SInt x, SInt y)
-{
-    return GBitsUtil::BitCount32(SignedCoordinateBits(x) | SignedCoordinateBits(y));
-}
-
 // FUNCTION: 0x00946840
 void GFxPathPacker::SetMoveTo(SInt xArg, SInt yArg, UInt numBitsArg)
 {
@@ -1345,12 +1365,6 @@ UInt32 GFxConstShapeNoStyles::vf07() const
     return GFx_ComputeBernsteinHash(paths, memszVar, 0);
 }
 
-// FUNCTION: 0x00946A10
-void GFxConstShapeNoStyles::vf18(UInt *shapes, UInt *paths) const
-{
-    GFxSwfPathData::GetShapeAndPathCounts(pPaths, shapes, paths);
-}
-
 // The exe shares these two with other identical functions (0x004431A0, 0x004137B0).
 const UByte *GFxConstShapeNoStyles::vf16() const
 {
@@ -1362,24 +1376,10 @@ UInt GFxConstShapeNoStyles::vf17() const
     return 0;
 }
 
-// === FROM GFxSwfPathData.cpp ===
-
-static __forceinline int HasShapeEdge(UByte record, UByte endOfShape, UByte edgeMask)
+// FUNCTION: 0x00946A10
+void GFxConstShapeNoStyles::vf18(UInt *shapes, UInt *paths) const
 {
-    if (record == endOfShape)
-        return 0;
-    if (record & edgeMask)
-        return 1;
-    return 0;
-}
-
-// FUNCTION: 0x00946A80
-UInt GFxSwfPathData::EdgesIterator::CalcEdgesCount()
-{
-    PlainEdge edge;
-    while (HasShapeEdge(pPathIter->Record, PathsIterator::Rec_EndOfShape, PathsIterator::Rec_EdgeMask))
-        GetPlainEdge(&edge);
-    return EdgeIndex;
+    GFxSwfPathData::GetShapeAndPathCounts(pPaths, shapes, paths);
 }
 
 // FUNCTION: 0x00946AB0

@@ -210,6 +210,12 @@ void GASLoadVarsProto::DefaultOnData(const GASFnCall &fn)
     object->NotifyOnLoad(fn.Env, LoadVariables(fn.Env, object, fn.Arg(0).ToString(fn.Env).ToCStr()));
 }
 
+// FUNCTION: 0x009BD0A0
+GASObject *GASLoadVarsLoaderCtorFunction::CreateNewObject(GASEnvironment *penv) const
+{
+    return new GASLoadVarsObject(penv);
+}
+
 // FUNCTION: 0x009BCD60
 GASLoadVarsObject::GASLoadVarsObject(GASEnvironment *penv)
 {
@@ -229,12 +235,6 @@ GASLoadVarsObject::GASLoadVarsObject(GASEnvironment *penv)
 
 // FUNCTION: 0x009BCFF0 GASPrototype<GASLoadVarsObject,GASEnvironment>::~GASPrototype
 template GASPrototype<GASLoadVarsObject, GASEnvironment>::~GASPrototype();
-
-// FUNCTION: 0x009BD0A0
-GASObject *GASLoadVarsLoaderCtorFunction::CreateNewObject(GASEnvironment *penv) const
-{
-    return new GASLoadVarsObject(penv);
-}
 
 // FUNCTION: 0x009BD0D0
 GASLoadVarsProto::GASLoadVarsProto(GASStringContext *context, GASObject *prototype, const GASFunctionRef &constructor)

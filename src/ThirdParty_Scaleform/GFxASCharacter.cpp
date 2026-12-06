@@ -1107,6 +1107,13 @@ void GFxASCharacter::SetName(const GASString &name)
     pNameHandle = *new GFxCharacterHandle(name, pParent, this);
 }
 
+// FUNCTION: 0x0097DF50
+const GASString &GFxASCharacter::GetName() const
+{
+    const GFxCharacterHandle *handle = const_cast<GFxASCharacter *>(this)->GetCharacterHandle();
+    return handle ? handle->GetName() : GFxCharacter::GetName();
+}
+
 // The handle by which scripts refer to this character, made on first use
 // with the instance name the movie root generates. An unloaded sprite gets an
 // empty, unbound handle.
@@ -1126,6 +1133,8 @@ GFxCharacterHandle *GFxASCharacter::GetCharacterHandle() const
     }
     return pNameHandle;
 }
+
+// === FROM GFxCharacter.cpp ===
 
 // FUNCTION: 0x0097DD20
 void GFxASCharacter::DoMouseDrag()
@@ -1163,16 +1172,7 @@ void GFxASCharacter::DoMouseDrag()
     }
 }
 
-// === FROM GFxCharacter.cpp ===
-
 // FUNCTION: 0x0097DF10 std::ghash_set<std::ghash_node<GFxEventId,std::garray<GASValue>,GFxEventIdHashFunctor>,std::ghash_node<GFxEventId,std::garray<GASValue>,GFxEventIdHashFunctor>::node_hashf,std::ghash_node<GFxEventId,std::garray<GASValue>,GFxEventIdHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GFxEventId,std::garray<GASValue>,GFxEventIdHashFunctor>,std::ghash_node<GFxEventId,std::garray<GASValue>,GFxEventIdHashFunctor>::node_hashf> >::begin
-
-// FUNCTION: 0x0097DF50
-const GASString &GFxASCharacter::GetName() const
-{
-    const GFxCharacterHandle *handle = const_cast<GFxASCharacter *>(this)->GetCharacterHandle();
-    return handle ? handle->GetName() : GFxCharacter::GetName();
-}
 
 // FUNCTION: 0x0097DF70
 bool GFxASCharacter::HasEventHandler(const GFxEventId &id) const

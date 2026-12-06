@@ -69,6 +69,16 @@ extern "C" void _ReadWriteBarrier(void);
 #include "gfx/GFxStream.h"
 #include "gfx/GFxShapeCharacterDef.h"
 
+// FUNCTION: 0x00952420
+void GFxLoadXMLTask::Execute()
+{
+    GFxURLBuilder::LocationInfo loc(GFxURLBuilder::File_LoadXML, Url, Level0Path);
+    GFxString fileName;
+    pLoadStates->BuildURL(&fileName, loc);
+    static_cast<GFxXMLFileLoader *>(pXMLLoader.GetPtr())->Load(fileName.ToCStr(), pLoadStates->GetFileOpener());
+    InterlockedExchange((volatile LONG *)&Done, 1);
+}
+
 // FUNCTION: 0x0094D2A0 GFxASCharacter::SetNoAdvanceLocalFlag
 
 // FUNCTION: 0x0094D2C0 GFxIMEImm32Dll::GFxIMEImm32Dll
@@ -437,6 +447,32 @@ void GFxInputEventsQueue::PushMouseWheel(SInt index, const GPointF &pos, SInt wh
     entry->Mouse.Flags = 0x20;
 }
 
+// FUNCTION: 0x0094DE70
+void GFxInputEventsQueue::PushKeyDown(UInt16 key, UInt8 ascii, GFxSpecialKeysState flags)
+{
+    PushKey(key, ascii, 0, 1, flags);
+}
+
+// FUNCTION: 0x0094DE90
+void GFxInputEventsQueue::PushKeyUp(UInt16 key, UInt8 ascii, GFxSpecialKeysState flags)
+{
+    PushKey(key, ascii, 0, 0, flags);
+}
+
+struct GFxState1B : public GFxState
+{
+    virtual void v1();
+    virtual void v2();
+    virtual void Init(GASGlobalContext *pglobalContext, GASStringContext *psc);
+};
+
+// From src/ThirdParty_Scaleform/0x0094DEB0_FUN_0094DEB0.cpp
+// FUNCTION: 0x0094DEB0
+void GFxInputEventsQueue::PushCharacter(UInt character)
+{
+    PushKey(0, 0, character, 1, 0);
+}
+
 // FUNCTION: 0x0094DCF0
 void GFxInputEventsQueue::PushKey(UInt16 key, UInt8 ascii, UInt character, UInt8 down, GFxSpecialKeysState flags)
 {
@@ -486,44 +522,18 @@ GFxInputEventsQueue::Entry *GFxInputEventsQueue::Pop()
 
 // FUNCTION: 0x0094DDD0 GFxCharacter::GetLevelMatrix
 
-struct GFxState1B : public GFxState
-{
-    virtual void v1();
-    virtual void v2();
-    virtual void Init(GASGlobalContext *pglobalContext, GASStringContext *psc);
-};
-
 // FUNCTION: 0x0094DDF0 [thunk]:GFxFontManagerStates::`vector deleting destructor'
 
 GFxFontManagerStates::GFxFontManagerStates()
 {
 }
 
+#pragma intrinsic(_ReadWriteBarrier)
+
 // The compiler-generated destructor is 0x0094DE00 (called by the deleting
 // destructors 0x0094F260 and 0x0094DDF0): four of the states, last first, then
 // the bases.
 // FUNCTION: 0x0094DE00 GFxFontManagerStates::~GFxFontManagerStates
-
-// FUNCTION: 0x0094DE70
-void GFxInputEventsQueue::PushKeyDown(UInt16 key, UInt8 ascii, GFxSpecialKeysState flags)
-{
-    PushKey(key, ascii, 0, 1, flags);
-}
-
-// FUNCTION: 0x0094DE90
-void GFxInputEventsQueue::PushKeyUp(UInt16 key, UInt8 ascii, GFxSpecialKeysState flags)
-{
-    PushKey(key, ascii, 0, 0, flags);
-}
-
-// From src/ThirdParty_Scaleform/0x0094DEB0_FUN_0094DEB0.cpp
-// FUNCTION: 0x0094DEB0
-void GFxInputEventsQueue::PushCharacter(UInt character)
-{
-    PushKey(0, 0, character, 1, 0);
-}
-
-#pragma intrinsic(_ReadWriteBarrier)
 
 // FUNCTION: 0x0094DED0
 static GFxString GFx_MakeGfxUrl(const GFxString &url)
@@ -545,13 +555,13 @@ GFxLoadVarsTask::GFxLoadVarsTask(GFxLoadStates *pls, const GFxString &level0Path
 {
 }
 
-// FUNCTION: 0x0094DFB0 GFxLoadVarsTask::~GFxLoadVarsTask
-
 struct GFxSharedStateBagView
 {
     char pad0[0x10];
     GFxSharedState bag;
 };
+
+// FUNCTION: 0x0094DFB0 GFxLoadVarsTask::~GFxLoadVarsTask
 
 // From src/ThirdParty_Scaleform/0x0094E020_FUN_0094E020.cpp
 // FUNCTION: 0x0094E020
@@ -825,6 +835,13 @@ GFxSprite *GFxMovieRoot::GetModalClip()
     return 0;
 }
 
+struct GFxTestStreamState : public GFxState
+{
+    int TestStatus;
+    virtual void GetParameter(const char *name, GFxString *val);
+    virtual void SetParameter(const char *name, const char *val);
+};
+
 // FUNCTION: 0x0094EB40
 void GFxMovieRoot::DisplayTopmostLevelCharacters(GFxDisplayContext &context) const
 {
@@ -832,13 +849,6 @@ void GFxMovieRoot::DisplayTopmostLevelCharacters(GFxDisplayContext &context) con
     for (UPInt i = 0; i < count; ++i)
         TopmostLevelCharacters[i]->Display(context);
 }
-
-struct GFxTestStreamState : public GFxState
-{
-    int TestStatus;
-    virtual void GetParameter(const char *name, GFxString *val);
-    virtual void SetParameter(const char *name, const char *val);
-};
 
 // Reads or records an elapsed timer value.
 // From src/ThirdParty_Scaleform/0x0094EB80_FUN_0094EB80.cpp
@@ -1000,8 +1010,6 @@ GFxInputEventsQueue::GFxInputEventsQueue()
 
 // FUNCTION: 0x0094F160 std::ghashset_entry<std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>::node_hashf>::ghashset_entry<std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>::node_hashf>
 
-// FUNCTION: 0x0094F1F0 GFxMovieRoot::InvokeAliasInfo::operator=
-
 // The two orders FillTabableArray sorts the tab stops in (a static instance of
 // each is passed to GAlg::QuickSort).
 struct GFxTabIndexSortFunctor
@@ -1011,6 +1019,8 @@ struct GFxTabIndexSortFunctor
         return p1->GetTabIndex() < p2->GetTabIndex();
     }
 };
+
+// FUNCTION: 0x0094F1F0 GFxMovieRoot::InvokeAliasInfo::operator=
 
 // The entity under the mouse changed, or it is gone without having been cleared.
 // FUNCTION: 0x0094F280
@@ -1122,6 +1132,8 @@ GFxLoadXMLTask::GFxLoadXMLTask(GFxLoadStates *pls, const GFxString &level0Path, 
 {
 }
 
+#pragma intrinsic(_ReadWriteBarrier)
+
 // FUNCTION: 0x0094F8B0
 bool GFxLoadQueueEntryMT_LoadXML::LoadFinished()
 {
@@ -1136,8 +1148,6 @@ bool GFxLoadQueueEntryMT_LoadXML::LoadFinished()
     return true;
 }
 
-#pragma intrinsic(_ReadWriteBarrier)
-
 // FUNCTION: 0x0094F900
 GFxLoadCSSTask::GFxLoadCSSTask(GFxLoadStates *pls, const GFxString &level0Path, const GFxString &url,
                                GFxLoadQueueEntry::LoadHolder cssHolder)
@@ -1146,9 +1156,9 @@ GFxLoadCSSTask::GFxLoadCSSTask(GFxLoadStates *pls, const GFxString &level0Path, 
 {
 }
 
-// FUNCTION: 0x0094F9B0 GFxLoadXMLTask::~GFxLoadXMLTask
-
 #pragma intrinsic(_ReadWriteBarrier)
+
+// FUNCTION: 0x0094F9B0 GFxLoadXMLTask::~GFxLoadXMLTask
 
 // FUNCTION: 0x0094FA20 GFxLoadXMLTask::`scalar deleting destructor'
 
@@ -1555,6 +1565,11 @@ bool GFxMovieRoot::GotoLabeledFrame(const char *label, SInt offset)
     return false;
 }
 
+struct GFxAutoTabSortFunctor
+{
+    bool operator()(const GFxASCharacter *p1, const GFxASCharacter *p2) const;
+};
+
 // FUNCTION: 0x00950A90
 bool GFxMovieRoot::InvokeAlias(const char *pmethodName, const InvokeAliasInfo &alias, GASValue *presult, UInt numArgs)
 {
@@ -1572,11 +1587,6 @@ bool GFxMovieRoot::InvokeAlias(const char *pmethodName, const InvokeAliasInfo &a
     }
     return false;
 }
-
-struct GFxAutoTabSortFunctor
-{
-    bool operator()(const GFxASCharacter *p1, const GFxASCharacter *p2) const;
-};
 
 // Rows that are within 20 twips of each other are ordered left to right, others top to bottom.
 // FUNCTION: 0x00950B90
@@ -1785,6 +1795,12 @@ static GFxTabIndexSortFunctor TabIndexOrder;
 
 // FUNCTION: 0x009520E0 std::ghash_set::find_index_core
 
+// Shared ICF stub (0x004ECF70).
+GFxMovieDefImpl *GFxMoviePreloadTask::GetMoiveDefImpl()
+{
+    return pDefImpl;
+}
+
 // FUNCTION: 0x00952150
 void GFxMouseState::SetActiveEntity(GFxASCharacter *pent)
 {
@@ -1792,12 +1808,6 @@ void GFxMouseState::SetActiveEntity(GFxASCharacter *pent)
     PrevTopmostEntityIsNull = TopmostEntityIsNull;
     TopmostEntity = pent;
     TopmostEntityIsNull = (pent == 0);
-}
-
-// Shared ICF stub (0x004ECF70).
-GFxMovieDefImpl *GFxMoviePreloadTask::GetMoiveDefImpl()
-{
-    return pDefImpl;
 }
 
 // FUNCTION: 0x009521F0
@@ -1827,16 +1837,6 @@ void GFxLoadVarsTask::Execute()
         Succeeded = GFx_ReadLoadVariables(pfile, &Data, &FileLen);
     else
         Succeeded = true;
-    InterlockedExchange((volatile LONG *)&Done, 1);
-}
-
-// FUNCTION: 0x00952420
-void GFxLoadXMLTask::Execute()
-{
-    GFxURLBuilder::LocationInfo loc(GFxURLBuilder::File_LoadXML, Url, Level0Path);
-    GFxString fileName;
-    pLoadStates->BuildURL(&fileName, loc);
-    static_cast<GFxXMLFileLoader *>(pXMLLoader.GetPtr())->Load(fileName.ToCStr(), pLoadStates->GetFileOpener());
     InterlockedExchange((volatile LONG *)&Done, 1);
 }
 
@@ -3514,175 +3514,6 @@ void GFxSwfEvent::AttachTo(GFxASCharacter *ch) const
 
 // FUNCTION: 0x009575C0 GFxPlaceObject2::`scalar deleting destructor'
 
-// Reads a placement tag and its optional transform, filters, and event actions.
-// FUNCTION: 0x009575E0
-void GFxPlaceObject2::Read(GFxStream *pin, GFxTagType tagType, UInt movieVersion)
-{
-    TagType = tagType;
-    bool verboseParse = pin->IsVerboseParse();
-
-    if (TagType == GFxTag_PlaceObject)
-    {
-        Pos.CharacterId = GFxResourceId(pin->ReadU16());
-        Pos.Depth = pin->ReadU16();
-        pin->ReadMatrix(&Pos.Matrix_1);
-        if (verboseParse)
-        {
-            pin->LogParse("  CharId = %d\n  depth = %d\n  mat = \n", Pos.CharacterId.GetIdIndex(), Pos.Depth);
-            pin->LogParseClass(Pos.Matrix_1);
-        }
-        if (pin->Tell() < pin->GetTagEndPosition())
-        {
-            pin->ReadCxformRgb(&Pos.ColorTransform);
-            if (verboseParse)
-            {
-                pin->LogParse("  cxform:\n");
-                pin->LogParseClass(Pos.ColorTransform);
-            }
-        }
-    }
-    else if (TagType == GFxTag_PlaceObject2 || TagType == GFxTag_PlaceObject3)
-    {
-        UByte hasMatrix, hasCxform, hasRatio, hasName, hasClipDepth;
-        UByte placeFlags = pin->ReadU8();
-        UByte placeFlags2 = 0;
-        UByte hasChar = (placeFlags >> 1) & 1;
-        UByte flagMove = placeFlags & 1;
-        if (TagType == GFxTag_PlaceObject3)
-            placeFlags2 = pin->ReadU8();
-
-        Pos.Depth = pin->ReadU16();
-        if (hasChar)
-            Pos.CharacterId = GFxResourceId(pin->ReadU16());
-
-        hasMatrix = placeFlags & 4;
-        if (hasMatrix)
-        {
-            Pos.HasMatrix = true;
-            pin->ReadMatrix(&Pos.Matrix_1);
-        }
-        hasCxform = placeFlags & 8;
-        if (hasCxform)
-        {
-            Pos.HasCxform = true;
-            pin->ReadCxformRgba(&Pos.ColorTransform);
-        }
-        hasRatio = placeFlags & 16;
-        if (hasRatio)
-            Pos.Ratio = (Float)(pin->ReadU16() / 65535.0);
-        hasName = placeFlags & 32;
-        if (hasName)
-            Name = pin->ReadString();
-        hasClipDepth = placeFlags & 64;
-        if (hasClipDepth)
-            Pos.ClipDepth = pin->ReadU16();
-
-        if (verboseParse)
-        {
-            pin->LogParse("  depth = %d\n", Pos.Depth);
-            if (placeFlags & 2)
-                pin->LogParse("  char id = %d\n", Pos.CharacterId.GetIdIndex());
-            if (hasMatrix)
-            {
-                pin->LogParse("  mat:\n");
-                pin->LogParseClass(Pos.Matrix_1);
-            }
-            if (hasCxform)
-            {
-                pin->LogParse("  cxform:\n");
-                pin->LogParseClass(Pos.ColorTransform);
-            }
-            if (hasRatio)
-                pin->LogParse("  ratio: %f\n", Pos.Ratio);
-            if (hasName)
-                pin->LogParse("  name = %s\n", Name ? Name : "<null>");
-            if (hasClipDepth)
-                pin->LogParse("  ClipDepth = %d\n", Pos.ClipDepth);
-        }
-
-        if (placeFlags2 & 1)
-        {
-            GFxFilterDesc filters[GFxFilterDesc::MaxFilters];
-            UInt numFilters = GFx_LoadFilters(pin, filters);
-            if (numFilters)
-            {
-                if (!Pos.TextFilter)
-                    Pos.TextFilter = *new GFxTextFilter;
-                for (UInt i = 0; i < numFilters; i++)
-                {
-                    const GFxFilterDesc &filter = filters[i];
-                    if ((filter.Flags & 0xF) == GFxFilterDesc::Filter_Blur)
-                    {
-                        Pos.TextFilter->BlurX = filter.BlurX;
-                        Pos.TextFilter->BlurY = filter.BlurY;
-                        Pos.TextFilter->BlurStrength = filter.Strength;
-                    }
-                    else if ((filter.Flags & 0xF) == GFxFilterDesc::Filter_DropShadow ||
-                             (filter.Flags & 0xF) == GFxFilterDesc::Filter_Glow)
-                    {
-                        Pos.TextFilter->ShadowFlags = UInt8(filter.Flags & 0xF0);
-                        Pos.TextFilter->ShadowBlurX = filter.BlurX;
-                        Pos.TextFilter->ShadowBlurY = filter.BlurY;
-                        Pos.TextFilter->ShadowStrength = filter.Strength;
-                        Pos.TextFilter->ShadowAlpha = filter.Color.GetAlpha();
-                        Pos.TextFilter->ShadowAngle = filter.Angle;
-                        Pos.TextFilter->ShadowDistance = filter.Distance;
-                        Pos.TextFilter->ShadowOffsetX = 0;
-                        Pos.TextFilter->ShadowOffsetY = 0;
-                        Pos.TextFilter->ShadowColor = filter.Color;
-                        Pos.TextFilter->UpdateShadowOffset();
-                    }
-                }
-            }
-        }
-        if (placeFlags2 & 2)
-        {
-            UByte blendMode = pin->ReadU8();
-            if (verboseParse)
-                pin->LogParse("  blend mode = %d\n", blendMode);
-            if (blendMode < 1 || blendMode > 14)
-                blendMode = 1;
-            Pos.BlendMode = (GRenderer::BlendType)blendMode;
-        }
-        if (placeFlags2 & 4)
-            pin->ReadU8();
-
-        if (placeFlags & 128)
-        {
-            pin->ReadU16();
-            bool u32Flags = movieVersion >= 6 || TagType == GFxTag_PlaceObject3;
-            UInt32 allFlags = u32Flags ? pin->ReadU32() : pin->ReadU16();
-            if (verboseParse)
-                pin->LogParse("  actions: flags = 0x%X\n", allFlags);
-            for (;;)
-            {
-                pin->Align();
-                UInt32 thisFlags = u32Flags ? pin->ReadU32() : pin->ReadU16();
-                if (!thisFlags)
-                    break;
-                GFxSwfEvent *ev = new GFxSwfEvent;
-                ev->Read(pin, thisFlags);
-                EventHandlers.push_back(ev);
-            }
-        }
-
-        if (hasChar && flagMove)
-        {
-            PlaceType = Place_Replace;
-            if (verboseParse)
-                pin->LogParse("    * (replace)\n");
-        }
-        else if (flagMove)
-        {
-            PlaceType = Place_Move;
-            if (verboseParse)
-                pin->LogParse("    * (move)\n");
-        }
-        else if (hasChar)
-            PlaceType = Place_Add;
-    }
-}
-
 // FUNCTION: 0x00957D40 std::ghash_set<std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>::node_hashf,std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>::node_hashf> >::add<std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor> >
 
 // Removes one or all entries and stops their associated objects.
@@ -3869,6 +3700,175 @@ void GFxPlaceObject2::Read(GFxLoadProcess *p, GFxTagType tagType)
 {
     GFxStream *pin = p->GetStream();
     Read(pin, tagType, p->GetVersion());
+}
+
+// Reads a placement tag and its optional transform, filters, and event actions.
+// FUNCTION: 0x009575E0
+void GFxPlaceObject2::Read(GFxStream *pin, GFxTagType tagType, UInt movieVersion)
+{
+    TagType = tagType;
+    bool verboseParse = pin->IsVerboseParse();
+
+    if (TagType == GFxTag_PlaceObject)
+    {
+        Pos.CharacterId = GFxResourceId(pin->ReadU16());
+        Pos.Depth = pin->ReadU16();
+        pin->ReadMatrix(&Pos.Matrix_1);
+        if (verboseParse)
+        {
+            pin->LogParse("  CharId = %d\n  depth = %d\n  mat = \n", Pos.CharacterId.GetIdIndex(), Pos.Depth);
+            pin->LogParseClass(Pos.Matrix_1);
+        }
+        if (pin->Tell() < pin->GetTagEndPosition())
+        {
+            pin->ReadCxformRgb(&Pos.ColorTransform);
+            if (verboseParse)
+            {
+                pin->LogParse("  cxform:\n");
+                pin->LogParseClass(Pos.ColorTransform);
+            }
+        }
+    }
+    else if (TagType == GFxTag_PlaceObject2 || TagType == GFxTag_PlaceObject3)
+    {
+        UByte hasMatrix, hasCxform, hasRatio, hasName, hasClipDepth;
+        UByte placeFlags = pin->ReadU8();
+        UByte placeFlags2 = 0;
+        UByte hasChar = (placeFlags >> 1) & 1;
+        UByte flagMove = placeFlags & 1;
+        if (TagType == GFxTag_PlaceObject3)
+            placeFlags2 = pin->ReadU8();
+
+        Pos.Depth = pin->ReadU16();
+        if (hasChar)
+            Pos.CharacterId = GFxResourceId(pin->ReadU16());
+
+        hasMatrix = placeFlags & 4;
+        if (hasMatrix)
+        {
+            Pos.HasMatrix = true;
+            pin->ReadMatrix(&Pos.Matrix_1);
+        }
+        hasCxform = placeFlags & 8;
+        if (hasCxform)
+        {
+            Pos.HasCxform = true;
+            pin->ReadCxformRgba(&Pos.ColorTransform);
+        }
+        hasRatio = placeFlags & 16;
+        if (hasRatio)
+            Pos.Ratio = (Float)(pin->ReadU16() / 65535.0);
+        hasName = placeFlags & 32;
+        if (hasName)
+            Name = pin->ReadString();
+        hasClipDepth = placeFlags & 64;
+        if (hasClipDepth)
+            Pos.ClipDepth = pin->ReadU16();
+
+        if (verboseParse)
+        {
+            pin->LogParse("  depth = %d\n", Pos.Depth);
+            if (placeFlags & 2)
+                pin->LogParse("  char id = %d\n", Pos.CharacterId.GetIdIndex());
+            if (hasMatrix)
+            {
+                pin->LogParse("  mat:\n");
+                pin->LogParseClass(Pos.Matrix_1);
+            }
+            if (hasCxform)
+            {
+                pin->LogParse("  cxform:\n");
+                pin->LogParseClass(Pos.ColorTransform);
+            }
+            if (hasRatio)
+                pin->LogParse("  ratio: %f\n", Pos.Ratio);
+            if (hasName)
+                pin->LogParse("  name = %s\n", Name ? Name : "<null>");
+            if (hasClipDepth)
+                pin->LogParse("  ClipDepth = %d\n", Pos.ClipDepth);
+        }
+
+        if (placeFlags2 & 1)
+        {
+            GFxFilterDesc filters[GFxFilterDesc::MaxFilters];
+            UInt numFilters = GFx_LoadFilters(pin, filters);
+            if (numFilters)
+            {
+                if (!Pos.TextFilter)
+                    Pos.TextFilter = *new GFxTextFilter;
+                for (UInt i = 0; i < numFilters; i++)
+                {
+                    const GFxFilterDesc &filter = filters[i];
+                    if ((filter.Flags & 0xF) == GFxFilterDesc::Filter_Blur)
+                    {
+                        Pos.TextFilter->BlurX = filter.BlurX;
+                        Pos.TextFilter->BlurY = filter.BlurY;
+                        Pos.TextFilter->BlurStrength = filter.Strength;
+                    }
+                    else if ((filter.Flags & 0xF) == GFxFilterDesc::Filter_DropShadow ||
+                             (filter.Flags & 0xF) == GFxFilterDesc::Filter_Glow)
+                    {
+                        Pos.TextFilter->ShadowFlags = UInt8(filter.Flags & 0xF0);
+                        Pos.TextFilter->ShadowBlurX = filter.BlurX;
+                        Pos.TextFilter->ShadowBlurY = filter.BlurY;
+                        Pos.TextFilter->ShadowStrength = filter.Strength;
+                        Pos.TextFilter->ShadowAlpha = filter.Color.GetAlpha();
+                        Pos.TextFilter->ShadowAngle = filter.Angle;
+                        Pos.TextFilter->ShadowDistance = filter.Distance;
+                        Pos.TextFilter->ShadowOffsetX = 0;
+                        Pos.TextFilter->ShadowOffsetY = 0;
+                        Pos.TextFilter->ShadowColor = filter.Color;
+                        Pos.TextFilter->UpdateShadowOffset();
+                    }
+                }
+            }
+        }
+        if (placeFlags2 & 2)
+        {
+            UByte blendMode = pin->ReadU8();
+            if (verboseParse)
+                pin->LogParse("  blend mode = %d\n", blendMode);
+            if (blendMode < 1 || blendMode > 14)
+                blendMode = 1;
+            Pos.BlendMode = (GRenderer::BlendType)blendMode;
+        }
+        if (placeFlags2 & 4)
+            pin->ReadU8();
+
+        if (placeFlags & 128)
+        {
+            pin->ReadU16();
+            bool u32Flags = movieVersion >= 6 || TagType == GFxTag_PlaceObject3;
+            UInt32 allFlags = u32Flags ? pin->ReadU32() : pin->ReadU16();
+            if (verboseParse)
+                pin->LogParse("  actions: flags = 0x%X\n", allFlags);
+            for (;;)
+            {
+                pin->Align();
+                UInt32 thisFlags = u32Flags ? pin->ReadU32() : pin->ReadU16();
+                if (!thisFlags)
+                    break;
+                GFxSwfEvent *ev = new GFxSwfEvent;
+                ev->Read(pin, thisFlags);
+                EventHandlers.push_back(ev);
+            }
+        }
+
+        if (hasChar && flagMove)
+        {
+            PlaceType = Place_Replace;
+            if (verboseParse)
+                pin->LogParse("    * (replace)\n");
+        }
+        else if (flagMove)
+        {
+            PlaceType = Place_Move;
+            if (verboseParse)
+                pin->LogParse("    * (move)\n");
+        }
+        else if (hasChar)
+            PlaceType = Place_Add;
+    }
 }
 
 // FUNCTION: 0x00958600 std::ghash_set::add

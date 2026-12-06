@@ -692,9 +692,28 @@ GFxFontResource::~GFxFontResource()
 
 // FUNCTION: 0x0095EA00 GFxFontResource::GetKey
 
-// FUNCTION: 0x0095EA30 GFxSystemFontResourceKey::GFxSystemFontResourceKey
+// FUNCTION: 0x0095EA30
+GFxSystemFontResourceKey::GFxSystemFontResourceKey(const char *nameArg, UInt fontFlagsArg,
+                                                   GFxFontProvider *fontProviderArg)
+{
+    SetRefCountMode(GFC_REFCOUNT_THREADSAFE);
+    FontName = GFxString(nameArg).ToLower();
+    CreateFontFlags = fontFlagsArg & GFxFont::FF_Style_Mask;
+    pFontProvider = fontProviderArg;
+}
 
-// FUNCTION: 0x0095EAF0 GFxSystemFontResourceKey::operator==
+// FUNCTION: 0x0095EAF0
+bool GFxSystemFontResourceKey::operator==(GFxSystemFontResourceKey &otherArg) const
+{
+    return (FontName == otherArg.FontName && pFontProvider == otherArg.pFontProvider &&
+            CreateFontFlags == otherArg.CreateFontFlags);
+}
+
+// FUNCTION: 0x0095EB50
+void GFxSystemFontResourceKeyInterface::Release(KeyHandle hdataArg)
+{
+    ((GFxSystemFontResourceKey *)hdataArg)->Release();
+}
 
 // From src/ThirdParty_Scaleform/0x0095EB70_FUN_0095EB70.cpp
 // FUNCTION: 0x0095EB70
@@ -1277,6 +1296,50 @@ template <> Float GFxCompactedFont<GPodVector<UByte> >::GetGlyphHeight(UInt glyp
 
 // FUNCTION: 0x00960910 GFxResourceBinding::operator[]<GFxImageResource>
 
+// FUNCTION: 0x00961570
+static GRectF *ScaleGlyphBounds(const GFxFontDataCompactedSwf *font, UInt glyphIndex, GRectF *prect)
+{
+    if (glyphIndex != (UInt)-1 && glyphIndex < font->CompactedFont.NumGlyphs)
+    {
+        font->CompactedFont.GetGlyphBounds(glyphIndex, prect);
+    }
+    else
+    {
+        prect->Left = 0.0f;
+        prect->Top = 0.0f;
+        prect->Right = 512.0f;
+        prect->Bottom = 1024.0f;
+    }
+    Float nominal = (Float)font->CompactedFont.NominalSize;
+    prect->Left = (Float)(prect->Left * 1024.0 / nominal);
+    prect->Top = (Float)(prect->Top * 1024.0 / nominal);
+    prect->Right = (Float)(prect->Right * 1024.0 / nominal);
+    prect->Bottom = (Float)(prect->Bottom * 1024.0 / nominal);
+    return prect;
+}
+
+// FUNCTION: 0x009615F0
+static GRectF *ScaleGlyphBounds(const GFxFontDataCompactedGfx *font, UInt glyphIndex, GRectF *prect)
+{
+    if (glyphIndex != (UInt)-1 && glyphIndex < font->CompactedFont.NumGlyphs)
+    {
+        font->CompactedFont.GetGlyphBounds(glyphIndex, prect);
+    }
+    else
+    {
+        prect->Left = 0.0f;
+        prect->Top = 0.0f;
+        prect->Right = 512.0f;
+        prect->Bottom = 1024.0f;
+    }
+    Float nominal = (Float)font->CompactedFont.NominalSize;
+    prect->Left = (Float)(prect->Left * 1024.0 / nominal);
+    prect->Top = (Float)(prect->Top * 1024.0 / nominal);
+    prect->Right = (Float)(prect->Right * 1024.0 / nominal);
+    prect->Bottom = (Float)(prect->Bottom * 1024.0 / nominal);
+    return prect;
+}
+
 // FUNCTION: 0x00960960
 template <> void GFxCompactedFont<GPodBVector<UByte, 12> >::GetGlyphBounds(UInt glyphIndex, GRectF *prect) const
 {
@@ -1520,50 +1583,6 @@ template <> UInt GFxCompactedFont<GPodBVector<UByte, 12> >::AcquireFont(UInt sta
     pos += Decoder.ReadUInt30(pos, &NumKerningPairs);
     KerningTablePos = pos;
     return pos + NumKerningPairs * 6 - startPos;
-}
-
-// FUNCTION: 0x00961570
-static GRectF *ScaleGlyphBounds(const GFxFontDataCompactedSwf *font, UInt glyphIndex, GRectF *prect)
-{
-    if (glyphIndex != (UInt)-1 && glyphIndex < font->CompactedFont.NumGlyphs)
-    {
-        font->CompactedFont.GetGlyphBounds(glyphIndex, prect);
-    }
-    else
-    {
-        prect->Left = 0.0f;
-        prect->Top = 0.0f;
-        prect->Right = 512.0f;
-        prect->Bottom = 1024.0f;
-    }
-    Float nominal = (Float)font->CompactedFont.NominalSize;
-    prect->Left = (Float)(prect->Left * 1024.0 / nominal);
-    prect->Top = (Float)(prect->Top * 1024.0 / nominal);
-    prect->Right = (Float)(prect->Right * 1024.0 / nominal);
-    prect->Bottom = (Float)(prect->Bottom * 1024.0 / nominal);
-    return prect;
-}
-
-// FUNCTION: 0x009615F0
-static GRectF *ScaleGlyphBounds(const GFxFontDataCompactedGfx *font, UInt glyphIndex, GRectF *prect)
-{
-    if (glyphIndex != (UInt)-1 && glyphIndex < font->CompactedFont.NumGlyphs)
-    {
-        font->CompactedFont.GetGlyphBounds(glyphIndex, prect);
-    }
-    else
-    {
-        prect->Left = 0.0f;
-        prect->Top = 0.0f;
-        prect->Right = 512.0f;
-        prect->Bottom = 1024.0f;
-    }
-    Float nominal = (Float)font->CompactedFont.NominalSize;
-    prect->Left = (Float)(prect->Left * 1024.0 / nominal);
-    prect->Top = (Float)(prect->Top * 1024.0 / nominal);
-    prect->Right = (Float)(prect->Right * 1024.0 / nominal);
-    prect->Bottom = (Float)(prect->Bottom * 1024.0 / nominal);
-    return prect;
 }
 
 // FUNCTION: 0x00961670 std::ghashset_entry<std::ghash_node<GFxResourceId,GFxResourcePtr<GFxImageResource>,std::gfixed_size_hash<GFxResourceId> >,std::ghash_node<GFxResourceId,GFxResourcePtr<GFxImageResource>,std::gfixed_size_hash<GFxResourceId> >::node_hashf>::get_cached_hash
@@ -2606,5 +2625,3 @@ void GFxTextureGlyphData::AddTexture(GFxResourceId textureIdArg, const GFxResour
 }
 
 // FUNCTION: 0x00AD9090 `GFxTextureGlyphData::GetTextureGlyph'::`5'::`dynamic atexit destructor for 'dummyTextureGlyph''
-
-// FUNCTION: 0x0095EB50 GFxSystemFontResourceKeyInterface::Release

@@ -121,6 +121,12 @@ bool GASMouseCtorFunction::SetCursorType(GFxMovieRoot *proot, UInt mouseIndex, U
     return false;
 }
 
+// FUNCTION: 0x009BFD20
+bool GASMouseCtorFunction::HasOverriddenSetCursorType() const
+{
+    return SetCursorTypeFunc != GASValue(SetCursorType).ToFunction(0);
+}
+
 // FUNCTION: 0x009BF730 GASMouseCtorFunction::SetCursorType
 void GASMouseCtorFunction::SetCursorType(const GASFnCall &call)
 {
@@ -259,12 +265,6 @@ bool GASMouseCtorFunction::GetMember(GASEnvironment *penv, const GASString &name
         }
     }
     return GASObject::GetMember(penv, name, pval);
-}
-
-// FUNCTION: 0x009BFD20
-bool GASMouseCtorFunction::HasOverriddenSetCursorType() const
-{
-    return SetCursorTypeFunc != GASValue(SetCursorType).ToFunction(0);
 }
 
 // FUNCTION: 0x009BFD70

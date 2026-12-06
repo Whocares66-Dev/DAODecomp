@@ -123,39 +123,7 @@ class GFxLineCursor
     {
         (*this) += 1;
     }
-    void operator+=(UInt nArg)
-    {
-#ifndef GFC_NO_IME_SUPPORT
-        if (pComposStr && pComposStr->GetLength() > 0)
-        {
-            UPInt newNVar = nArg;
-            UPInt curTextPosVar = CharIter.GetCurTextIndex() + pParagraph->GetStartIndex();
-            if (curTextPosVar <= pComposStr->GetPosition() && curTextPosVar + nArg >= pComposStr->GetPosition())
-            {
-
-                newNVar = GTL::gpmin(pComposStr->GetPosition() - curTextPosVar, (UPInt)nArg);
-
-                if (ComposStrCurPos + (nArg - newNVar) > pComposStr->GetLength())
-                {
-                    newNVar += ComposStrCurPos + (nArg - newNVar) - pComposStr->GetLength();
-                    ComposStrCurPos = pComposStr->GetLength();
-                    NumChars += ComposStrCurPos;
-                }
-                else
-                {
-                    ComposStrCurPos += (nArg - newNVar);
-                    NumChars += (nArg - newNVar);
-                }
-                nArg = (UInt)newNVar;
-            }
-        }
-#endif
-        if (nArg > 0)
-        {
-            CharIter += nArg;
-            NumChars += nArg;
-        }
-    }
+    void operator+=(UInt nArg);
     bool IsInsideComposStr() const
     {
 #ifndef GFC_NO_IME_SUPPORT
@@ -216,32 +184,8 @@ class GFxLineCursor
         }
         return 0;
     }
-    void Reset()
-    {
-        pPrevGrec = NULL;
-        MaxFontAscent = MaxFontDescent = MaxFontLeading = 0;
-        LastAdvance = 0;
-        LastKerning = LineHasNewLine = false;
-        LineWidthWithoutTrailingSpaces = 0;
-        LineLength = 0;
-        NumOfSpaces = NumOfTrailingSpaces = 0;
-        NumChars = 0;
-        LastCharCode = 0;
-    }
-
-    void TrackFontParams(GFxFontResource *fontArg, Float scaleArg)
-    {
-        Float ascentVar = fontArg->GetAscent();
-        Float descentVar = fontArg->GetDescent();
-
-        if (ascentVar == 0)
-            ascentVar = 960.f;
-        if (descentVar == 0)
-            descentVar = 1024.f - 960.f;
-        MaxFontAscent = GTL::gmax(MaxFontAscent, ascentVar * scaleArg);
-        MaxFontDescent = GTL::gmax(MaxFontDescent, descentVar * scaleArg);
-        MaxFontLeading = GTL::gmax(MaxFontLeading, fontArg->GetLeading() * scaleArg);
-    }
+    void Reset();
+    void TrackFontParams(GFxFontResource *fontArg, Float scaleArg);
 };
 
 class GFxParagraphFormatter

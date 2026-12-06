@@ -17,20 +17,10 @@ class GFxSystemFontResourceKey : public GRefCountBase<GFxSystemFontResourceKey>
     UInt CreateFontFlags;
 
   public:
-    GFxSystemFontResourceKey(const char *nameArg, UInt fontFlagsArg, GFxFontProvider *fontProviderArg)
-    {
-        SetRefCountMode(GFC_REFCOUNT_THREADSAFE);
-        FontName = GFxString(nameArg).ToLower();
-        CreateFontFlags = fontFlagsArg & GFxFont::FF_Style_Mask;
-        pFontProvider = fontProviderArg;
-    }
+    GFxSystemFontResourceKey(const char *nameArg, UInt fontFlagsArg, GFxFontProvider *fontProviderArg);
 
     // 0x0095EAF0
-    bool operator==(GFxSystemFontResourceKey &otherArg) const
-    {
-        return (FontName == otherArg.FontName && pFontProvider == otherArg.pFontProvider &&
-                CreateFontFlags == otherArg.CreateFontFlags);
-    }
+    bool operator==(GFxSystemFontResourceKey &otherArg) const;
 
     size_t GetHashCode() const
     {
@@ -49,10 +39,7 @@ class GFxSystemFontResourceKeyInterface : public GFxResourceKey::KeyInterface
     {
         ((GFxSystemFontResourceKey *)hdataArg)->AddRef();
     }
-    virtual void Release(KeyHandle hdataArg)
-    {
-        ((GFxSystemFontResourceKey *)hdataArg)->Release();
-    }
+    virtual void Release(KeyHandle hdataArg);
 
     virtual GFxResourceKey::KeyType GetKeyType(KeyHandle hdataArg) const
     {

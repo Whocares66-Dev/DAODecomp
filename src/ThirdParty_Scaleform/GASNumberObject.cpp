@@ -232,6 +232,12 @@ const char *GASNumberObject::GetTextValue(GASEnvironment *) const
 
 // FUNCTION: 0x009B3230 GASNumberObject::~GASNumberObject
 
+// FUNCTION: 0x009B3810
+GASObject *GASNumberCtorFunction::CreateNewObject(GASEnvironment *penv) const
+{
+    return new GASNumberObject(penv);
+}
+
 // FUNCTION: 0x009B32A0
 GASNumberObject::GASNumberObject(GASEnvironment *env) : GASObject(), Value(0)
 {
@@ -255,12 +261,6 @@ const NumberConstant g_gasNumberConstants[] = {{"MAX_VALUE", &GASNumberUtil::MAX
                                                {"NEGATIVE_INFINITY", &GASNumberUtil::NEGATIVE_INFINITY},
                                                {"POSITIVE_INFINITY", &GASNumberUtil::POSITIVE_INFINITY},
                                                {0, 0}};
-
-// FUNCTION: 0x009B3810
-GASObject *GASNumberCtorFunction::CreateNewObject(GASEnvironment *penv) const
-{
-    return new GASNumberObject(penv);
-}
 
 // FUNCTION: 0x009B3840
 GASNumberProto::GASNumberProto(GASStringContext *psc, GASObject *prototype, const GASFunctionRef &constructor)

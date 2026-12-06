@@ -2,7 +2,6 @@
 #include "gfx/GEdgeAA.h"
 
 #ifndef GFC_NO_FXPLAYER_EDGEAA
-
 const unsigned GEdgeAA::VertexIdx[6] = {0, 1, 2, 0, 1, 2};
 
 static __forceinline float EdgeDistance(float x1, float y1, float x2, float y2)
@@ -120,6 +119,25 @@ template void GPodBVector<GEdgeAA::MeshTriType>::allocateBlock(unsigned);
 
 // FUNCTION: 0x009F23C0 GAlg::QuickSort<GPodVector<unsigned int>,GEdgeAA::EdgeIdxLess>
 
+// FUNCTION: 0x009F3530
+void GEdgeAA::buildAdjacencyTable()
+{
+    EdgeIdx.allocate(Edges.size());
+    for (unsigned e = 0; e < Edges.size(); e++)
+        EdgeIdx[e] = e;
+    EdgeIdxLess ordering(Vertices, Edges);
+    GAlg::QuickSort(EdgeIdx, ordering);
+
+    for (unsigned t = 0; t < MeshTriangles.size(); t++)
+    {
+        MeshTriType &tri = MeshTriangles[t];
+        unsigned first = tri.startEdge;
+        tri.adjTri[0] = findAdjacentTriangle(first);
+        tri.adjTri[1] = findAdjacentTriangle(first + 1);
+        tri.adjTri[2] = findAdjacentTriangle(first + 2);
+    }
+}
+
 // FUNCTION: 0x009F2750 GAlg::ReverseContainer
 template void GAlg::ReverseContainer<GPodBVector<int> >(GPodBVector<int> &);
 
@@ -166,25 +184,6 @@ void GEdgeAA::SortTrianglesByStyle()
     }
     TriangleLess ordering(Vertices);
     GAlg::QuickSort(Triangles, ordering);
-}
-
-// FUNCTION: 0x009F3530
-void GEdgeAA::buildAdjacencyTable()
-{
-    EdgeIdx.allocate(Edges.size());
-    for (unsigned e = 0; e < Edges.size(); e++)
-        EdgeIdx[e] = e;
-    EdgeIdxLess ordering(Vertices, Edges);
-    GAlg::QuickSort(EdgeIdx, ordering);
-
-    for (unsigned t = 0; t < MeshTriangles.size(); t++)
-    {
-        MeshTriType &tri = MeshTriangles[t];
-        unsigned first = tri.startEdge;
-        tri.adjTri[0] = findAdjacentTriangle(first);
-        tri.adjTri[1] = findAdjacentTriangle(first + 1);
-        tri.adjTri[2] = findAdjacentTriangle(first + 2);
-    }
 }
 
 // FUNCTION: 0x009F3600

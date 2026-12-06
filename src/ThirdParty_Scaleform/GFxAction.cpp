@@ -69,11 +69,9 @@
 #include "gfx/GASKeyAsObject.h"
 #include "gfx/GASMovieClipCtorFunction.h"
 #include "gfx/GASDoAction.h"
-
 #include "gfx/GFxValue.h"
 #include "gfx/GFxObject.h"
 #include <float.h>
-
 #include "gfx/GRefCount.h"
 
 // The Button and Sound constructor objects both use the same empty native callback.
@@ -3273,6 +3271,24 @@ GASLocalFrame::~GASLocalFrame()
 
 // FUNCTION: 0x00938FE0 GASKeyAsObject::KeyListener::OnKeyUp
 
+// From src/ThirdParty_Scaleform/0x00939590_FUN_00939590.cpp
+// FUNCTION: 0x00939590
+GASObject *GASGlobalContext::ResolveFunctionName(const GASString &className) const
+{
+    GASLazyClassFactory *pfactory = FindLazyClassFactory(className);
+    if (pfactory)
+    {
+        if (!pfactory->pOwner)
+        {
+            GASFunctionRef ctor = pfactory->pCreateFunc(const_cast<GASGlobalContext *>(this));
+            pfactory = FindLazyClassFactory(className);
+            pfactory->pOwner = ctor.GetObjectPtr();
+        }
+        return pfactory->pOwner;
+    }
+    return 0;
+}
+
 // From src/ThirdParty_Scaleform/0x00939010_FUN_00939010.cpp
 // FUNCTION: 0x00939010
 GASLazyClassFactory *GASGlobalContext::FindLazyClassFactory(GASString name) const
@@ -3378,22 +3394,75 @@ GASGlobalContext::~GASGlobalContext()
 {
 }
 
-// From src/ThirdParty_Scaleform/0x00939590_FUN_00939590.cpp
-// FUNCTION: 0x00939590
-GASObject *GASGlobalContext::ResolveFunctionName(const GASString &className) const
+// FUNCTION: 0x0093A8F0
+GASObject *GASEnvironment::OperatorNew(const GASFunctionRef &constructorArg, int nargsArg, int argsTopOffArg)
 {
-    GASLazyClassFactory *pfactory = FindLazyClassFactory(className);
-    if (pfactory)
+    GASValue newObjValVar;
+
+    if (argsTopOffArg < 0)
+        argsTopOffArg = GetTopIndex();
+
+    if (nargsArg == 1 && constructorArg == GetConstructor(GASBuiltin_Object))
     {
-        if (!pfactory->pOwner)
+        const GASValue &valVar = Top();
+        GASValue objValVar;
+        if (valVar.IsNumber() || valVar.IsBoolean() || valVar.IsString())
         {
-            GASFunctionRef ctor = pfactory->pCreateFunc(const_cast<GASGlobalContext *>(this));
-            pfactory = FindLazyClassFactory(className);
-            pfactory->pOwner = ctor.GetObjectPtr();
+            objValVar = PrimitiveToTempObject(0);
         }
-        return pfactory->pOwner;
+        else if (valVar.IsObject() || valVar.IsCharacter())
+        {
+            objValVar = valVar;
+        }
+        if (!objValVar.IsUndefined())
+        {
+            GASObject *pobjVar = objValVar.ToObject(this);
+            if (pobjVar)
+                pobjVar->AddRef();
+            return pobjVar;
+        }
     }
-    return 0;
+
+    GPtr<GASObject> newObjVar;
+
+    GASValue prototypeValVar;
+    if (!constructorArg->GetMemberRaw(GetSC(), GetBuiltin(GASBuiltin_prototype), &prototypeValVar))
+    {
+        GPtr<GASObject> obj = GetGC()->GetPrototype(GASBuiltin_Object);
+        prototypeValVar.SetAsObject(obj);
+    }
+
+    GASObject *pprotoVar = prototypeValVar.ToObject(this);
+    GASFunctionRef ctorVar = constructorArg;
+    GASValue ctorValVar;
+    if (pprotoVar && pprotoVar->GetMemberRaw(GetSC(), GetBuiltin(GASBuiltin___constructor__), &ctorValVar))
+    {
+        if (ctorValVar.IsFunction() && !ctorValVar.ToFunction(this).IsNull())
+        {
+            ctorVar = ctorValVar.ToFunction(this);
+        }
+    }
+
+    newObjVar = *ctorVar->CreateNewObject(this);
+    if (newObjVar)
+    {
+        newObjVar->Set__proto__(GetSC(), prototypeValVar.ToObject(this));
+        newObjVar->Set__constructor__(GetSC(), constructorArg);
+    }
+    else
+    {
+        GASString className = GetGC()->FindClassName(this, constructorArg.GetObjectPtr());
+        GASString realClassName = GetGC()->FindClassName(this, ctorVar.GetObjectPtr());
+        LogScriptError("Error: %s::CreateNewObject returned NULL during creation "
+                       "of %s class instance.\n",
+                       realClassName.ToCStr(), className.ToCStr());
+        return NULL;
+    }
+
+    GASValue resultVar;
+    GAS_Invoke(constructorArg, &resultVar, newObjVar.GetPtr(), this, nargsArg, argsTopOffArg, 0);
+    newObjVar->AddRef();
+    return newObjVar.GetPtr();
 }
 
 // FUNCTION: 0x00939640
@@ -3718,77 +3787,6 @@ inline bool GASGlobalObject::SetMember(GASEnvironment *envArg, const GASString &
     return GASObject::SetMember(envArg, nameArg, valArg, flagsArg);
 }
 
-// FUNCTION: 0x0093A8F0
-GASObject *GASEnvironment::OperatorNew(const GASFunctionRef &constructorArg, int nargsArg, int argsTopOffArg)
-{
-    GASValue newObjValVar;
-
-    if (argsTopOffArg < 0)
-        argsTopOffArg = GetTopIndex();
-
-    if (nargsArg == 1 && constructorArg == GetConstructor(GASBuiltin_Object))
-    {
-        const GASValue &valVar = Top();
-        GASValue objValVar;
-        if (valVar.IsNumber() || valVar.IsBoolean() || valVar.IsString())
-        {
-            objValVar = PrimitiveToTempObject(0);
-        }
-        else if (valVar.IsObject() || valVar.IsCharacter())
-        {
-            objValVar = valVar;
-        }
-        if (!objValVar.IsUndefined())
-        {
-            GASObject *pobjVar = objValVar.ToObject(this);
-            if (pobjVar)
-                pobjVar->AddRef();
-            return pobjVar;
-        }
-    }
-
-    GPtr<GASObject> newObjVar;
-
-    GASValue prototypeValVar;
-    if (!constructorArg->GetMemberRaw(GetSC(), GetBuiltin(GASBuiltin_prototype), &prototypeValVar))
-    {
-        GPtr<GASObject> obj = GetGC()->GetPrototype(GASBuiltin_Object);
-        prototypeValVar.SetAsObject(obj);
-    }
-
-    GASObject *pprotoVar = prototypeValVar.ToObject(this);
-    GASFunctionRef ctorVar = constructorArg;
-    GASValue ctorValVar;
-    if (pprotoVar && pprotoVar->GetMemberRaw(GetSC(), GetBuiltin(GASBuiltin___constructor__), &ctorValVar))
-    {
-        if (ctorValVar.IsFunction() && !ctorValVar.ToFunction(this).IsNull())
-        {
-            ctorVar = ctorValVar.ToFunction(this);
-        }
-    }
-
-    newObjVar = *ctorVar->CreateNewObject(this);
-    if (newObjVar)
-    {
-        newObjVar->Set__proto__(GetSC(), prototypeValVar.ToObject(this));
-        newObjVar->Set__constructor__(GetSC(), constructorArg);
-    }
-    else
-    {
-        GASString className = GetGC()->FindClassName(this, constructorArg.GetObjectPtr());
-        GASString realClassName = GetGC()->FindClassName(this, ctorVar.GetObjectPtr());
-        LogScriptError("Error: %s::CreateNewObject returned NULL during creation "
-                       "of %s class instance.\n",
-                       realClassName.ToCStr(), className.ToCStr());
-        return NULL;
-    }
-
-    GASValue resultVar;
-    GAS_Invoke(constructorArg, &resultVar, newObjVar.GetPtr(), this, nargsArg, argsTopOffArg, 0);
-    newObjVar->AddRef();
-    return newObjVar.GetPtr();
-}
-
 // FUNCTION: 0x00933A40
 GASFunctionRef GASEnvironment::GetConstructor(GASBuiltinType classNameArg)
 {
@@ -3797,15 +3795,6 @@ GASFunctionRef GASEnvironment::GetConstructor(GASBuiltinType classNameArg)
     {
         return ctorVar.ToFunction(this);
     }
-    return 0;
-}
-
-// FUNCTION: 0x0093ACF0
-GASObject *GASEnvironment::OperatorNew(GASObject *package, const GASString &className, int nargs, int argsTopOff)
-{
-    GASValue value;
-    if (package->GetMember(this, className, &value) && value.IsFunction())
-        return OperatorNew(value.ToFunction(this), nargs, argsTopOff);
     return 0;
 }
 
@@ -4044,42 +4033,6 @@ void GASEnvironment::SetLocal(const GASString &name, const GASValue &value)
         else
             *local = value;
     }
-}
-
-// Looks up a stack value and constructs the corresponding object value.
-// From src/ThirdParty_Scaleform/0x0093CC80_FUN_0093CC80.cpp
-// FUNCTION: 0x0093CC80
-GASValue GASEnvironment::PrimitiveToTempObject(int index)
-{
-    GASValue &v = Top(index);
-    GASBuiltinType type;
-    UInt8 vt = v.GetType();
-    switch (vt)
-    {
-    case GASValue::BOOLEAN:
-        type = GASBuiltin_Boolean;
-        break;
-    case GASValue::STRING:
-        type = GASBuiltin_String;
-        break;
-    default:
-        switch (vt)
-        {
-        case GASValue::NUMBER:
-            type = GASBuiltin_Number;
-            break;
-        default:
-            if (vt == GASValue::INTEGER)
-            {
-                type = GASBuiltin_Number;
-                break;
-            }
-            return GASValue();
-        }
-        break;
-    }
-    GPtr<GASObject> obj = *OperatorNew(GetGC()->pGlobal, GetBuiltin(type), 1, GetTopIndex() - index);
-    return GASValue(obj);
 }
 
 // FUNCTION: 0x0093CD50
@@ -4630,6 +4583,13 @@ bool GAS_Invoke(const char *methodName, GASValue *result, GASObjectInterface *pt
         pthis = static_cast<GASObjectInterface *>(newTarget);
 
     return GAS_Invoke(method, result, pthis, penv, numArgs, firstArgBottomIndex, methodName);
+}
+
+// FUNCTION: 0x00943160
+void GASActionBuffer::Execute(GASEnvironment *penv)
+{
+    GTL::garray<GASWithStackEntry> withStack;
+    Execute(penv, 0, (int)pBufferData->GetLength(), 0, withStack, ExecuteType(0));
 }
 
 // FUNCTION: 0x0093DF70
@@ -6676,14 +6636,8 @@ void GASActionBuffer::Execute(GASEnvironment *env, int StartPc, int ExecBytes, G
         log.LogAction("\n");
 }
 
-// FUNCTION: 0x00943160
-void GASActionBuffer::Execute(GASEnvironment *penv)
-{
-    GTL::garray<GASWithStackEntry> withStack;
-    Execute(penv, 0, (int)pBufferData->GetLength(), 0, withStack, ExecuteType(0));
-}
-
 extern "C" void _ReadWriteBarrier();
+
 #pragma intrinsic(_ReadWriteBarrier)
 
 namespace
@@ -6817,6 +6771,51 @@ int GASEnvironment::CheckExceptions(GASActionBuffer *pactionBuffer, int pc, int 
         }
     } while (caught);
     return (int)pactionBuffer->GetLength();
+}
+
+// FUNCTION: 0x0093ACF0
+GASObject *GASEnvironment::OperatorNew(GASObject *package, const GASString &className, int nargs, int argsTopOff)
+{
+    GASValue value;
+    if (package->GetMember(this, className, &value) && value.IsFunction())
+        return OperatorNew(value.ToFunction(this), nargs, argsTopOff);
+    return 0;
+}
+
+// Looks up a stack value and constructs the corresponding object value.
+// From src/ThirdParty_Scaleform/0x0093CC80_FUN_0093CC80.cpp
+// FUNCTION: 0x0093CC80
+GASValue GASEnvironment::PrimitiveToTempObject(int index)
+{
+    GASValue &v = Top(index);
+    GASBuiltinType type;
+    UInt8 vt = v.GetType();
+    switch (vt)
+    {
+    case GASValue::BOOLEAN:
+        type = GASBuiltin_Boolean;
+        break;
+    case GASValue::STRING:
+        type = GASBuiltin_String;
+        break;
+    default:
+        switch (vt)
+        {
+        case GASValue::NUMBER:
+            type = GASBuiltin_Number;
+            break;
+        default:
+            if (vt == GASValue::INTEGER)
+            {
+                type = GASBuiltin_Number;
+                break;
+            }
+            return GASValue();
+        }
+        break;
+    }
+    GPtr<GASObject> obj = *OperatorNew(GetGC()->pGlobal, GetBuiltin(type), 1, GetTopIndex() - index);
+    return GASValue(obj);
 }
 
 // FUNCTION: 0x0090B0D0 gfc_sprintf

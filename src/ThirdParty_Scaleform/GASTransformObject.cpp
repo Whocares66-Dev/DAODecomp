@@ -204,6 +204,12 @@ bool GASTransformObject::GetMember(GASEnvironment *penv, const GASString &name, 
     return GASObject::GetMember(penv, name, val);
 }
 
+// FUNCTION: 0x009C4780 GASTransformCtorFunction::CreateNewObject
+GASObject *GASTransformCtorFunction::CreateNewObject(GASEnvironment *env) const
+{
+    return new GASTransformObject(env, 0);
+}
+
 // FUNCTION: 0x009C41A0 GASTransformObject::~GASTransformObject
 // FUNCTION: 0x009C4250
 GASTransformObject::GASTransformObject(GASEnvironment *penv, GFxASCharacter *pcharacter) : GASObject()
@@ -242,12 +248,6 @@ void GASTransformProto::GlobalCtor(const GASFnCall &fn)
 }
 
 // FUNCTION: 0x009C4540 GASPrototype<GASTransformObject,GASEnvironment>::GetMemberRaw
-
-// FUNCTION: 0x009C4780 GASTransformCtorFunction::CreateNewObject
-GASObject *GASTransformCtorFunction::CreateNewObject(GASEnvironment *env) const
-{
-    return new GASTransformObject(env, 0);
-}
 
 // Defines the enumerable transform properties on the prototype.
 // FUNCTION: 0x009C47B0

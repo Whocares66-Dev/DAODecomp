@@ -158,6 +158,12 @@ const GASNameFunction g_gasMovieClipLoaderFunctionTable[] = {{"getProgress", &GA
                                                              {"unloadClip", &GASMovieClipLoaderProto::UnloadClip},
                                                              {0, 0}};
 
+// FUNCTION: 0x009BBFD0 GASMovieClipLoaderCtorFunction::CreateNewObject
+GASObject *GASMovieClipLoaderCtorFunction::CreateNewObject(GASEnvironment *env) const
+{
+    return new GASMovieClipLoader(env);
+}
+
 // FUNCTION: 0x009BBCD0
 GASMovieClipLoader::GASMovieClipLoader(GASEnvironment *penv)
 {
@@ -191,12 +197,6 @@ void GASMovieClipLoader::NotifyOnLoadProgress(GASEnvironment *penv, GFxASCharact
 // FUNCTION: 0x009BBEB0 GASPrototype<GASMovieClipLoader,GASEnvironment>::GASPrototype
 template GASPrototype<GASMovieClipLoader, GASEnvironment>::GASPrototype(GASStringContext *, GASObject *,
                                                                         const GASFunctionRef &);
-
-// FUNCTION: 0x009BBFD0 GASMovieClipLoaderCtorFunction::CreateNewObject
-GASObject *GASMovieClipLoaderCtorFunction::CreateNewObject(GASEnvironment *env) const
-{
-    return new GASMovieClipLoader(env);
-}
 
 // FUNCTION: 0x009BC000
 GASMovieClipLoaderProto::GASMovieClipLoaderProto(GASStringContext *context, GASObject *prototype,

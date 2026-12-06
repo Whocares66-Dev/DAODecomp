@@ -9,10 +9,12 @@
 #include "gfx/GFunctions.h"
 #include "GFxString.h"
 #include "GStd.h"
+#include "gfx/GFxValue.h"
+#include "gfx/GFxFilterDesc.h"
+#include "gfx/GFxCharacter.h"
 #include "gfx/GFxAction.h"
 #include "gfx/GFxObject.h"
 #include "gfx/GFxASString.h"
-#include "gfx/GFxValue.h"
 #include "gfx/Text/GFxStyledText.h"
 #include "gfx/GRange.h"
 #include "gfx/GUTF8Util.h"
@@ -29,7 +31,6 @@
 #include "gfx/GFxMovieDef.h"
 #include "gfx/Text/GFxTextEditorKit.h"
 #include "gfx/GRenderer.h"
-#include "gfx/GFxCharacter.h"
 #include "gfx/GFxShape.h"
 #include "gfx/GFxShapeCharacterDef.h"
 #include "gfx/GFxStream.h"
@@ -128,7 +129,11 @@ int FUN_0092A970(double number)
 
 // FUNCTION: 0x0092AA90 GFxEditTextCharacter::SetIMEDisabledFlag
 
-// FUNCTION: 0x0092AAB0 GFxEditTextCharacter::GetTextValue
+// FUNCTION: 0x0092AAB0
+const char *GFxEditTextCharacter::GetTextValue(GASEnvironment *) const
+{
+    return "";
+}
 
 // FUNCTION: 0x0092AAC0
 UInt32 GFxEditTextCharacter::GetStandardMemberBitMask() const
@@ -171,7 +176,21 @@ GASObject *GFxEditTextCharacter::GetASObject() const
     return ASTextFieldObj;
 }
 
-// FUNCTION: 0x0092AC80 GFxEditTextCharacter::UpdateAutosizeSettings
+// FUNCTION: 0x0092AC80
+void GFxEditTextCharacter::UpdateAutosizeSettings()
+{
+    const bool autoSizeByX = (IsAutoSize() && !(pDocument->IsWordWrap() && pDocument->IsMultiline()));
+    const bool autoSizeByY = IsAutoSize();
+    if (autoSizeByX)
+        pDocument->SetAutoSizeX();
+    else
+        pDocument->ClearAutoSizeX();
+    if (autoSizeByY)
+        pDocument->SetAutoSizeY();
+    else
+        pDocument->ClearAutoSizeY();
+    SetNeedUpdateGeomData();
+}
 
 // FUNCTION: 0x0092AD00
 GFxASCharacter *GFxEditTextCharacter::GetTopMostMouseEntity(const GPointF &pt, bool testAll,
@@ -249,7 +268,15 @@ bool GFxEditTextCharacter::PointTestLocal(const GPointF &pt, UInt8 hitTestMask) 
     return r.Contains(pt);
 }
 
-// FUNCTION: 0x0092B0B0 GFxEditTextCharacter::ResetBlink
+// FUNCTION: 0x0092B0B0
+inline void GFxEditTextCharacter::ResetBlink(bool state, bool blocked)
+{
+    if (pDocument->HasEditorKit())
+    {
+        pDocument->GetEditorKit()->ResetBlink(state, blocked);
+        SetDirtyFlag();
+    }
+}
 
 // FUNCTION: 0x0092B0F0
 void GFxEditTextCharacter::SetSelection(SPInt beginIndex, SPInt endIndex)
@@ -412,7 +439,18 @@ bool GFxEditTextCharacter::IsIMEEnabled() const
 
 // FUNCTION: 0x0092B830 GFxMovieRoot::IsFocused
 
-// FUNCTION: 0x0092B8C0 GFxEditTextCharacter::SetSelectable
+// FUNCTION: 0x0092B8C0
+void GFxEditTextCharacter::SetSelectable(bool v)
+{
+    GFxTextEditorKit *peditor = pDocument->GetEditorKit();
+    if (v)
+    {
+        peditor = CreateEditorKit();
+        peditor->SetSelectable();
+    }
+    else if (peditor)
+        peditor->ClearSelectable();
+}
 
 // FUNCTION: 0x0092B8F0
 void GFxEditTextCharacter::SetFilters(const GFxTextFilter &filters)

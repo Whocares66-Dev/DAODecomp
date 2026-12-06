@@ -18,15 +18,7 @@ class GFxMovieDataDefFileKeyData : public GRefCountBase<GFxMovieDataDefFileKeyDa
 
   public:
     GFxMovieDataDefFileKeyData(const char *filenameArg, SInt64 modifyTimeArg, GFxFileOpener *fileOpenerArg,
-                               GFxImageCreator *imageCreatorArg, GFxPreprocessParams *preprocessParamsArg)
-    {
-        SetRefCountMode(GFC_REFCOUNT_THREADSAFE);
-        FileName = filenameArg;
-        ModifyTime = modifyTimeArg;
-        pFileOpener = fileOpenerArg;
-        pImageCreator = imageCreatorArg;
-        pPreprocessParams = preprocessParamsArg;
-    }
+                               GFxImageCreator *imageCreatorArg, GFxPreprocessParams *preprocessParamsArg);
 
     bool operator==(GFxMovieDataDefFileKeyData &otherArg) const
     {
@@ -104,14 +96,8 @@ class GFxMovieDefImplKey : public GRefCountBase<GFxMovieDefImplKey>
         SetRefCountMode(GFC_REFCOUNT_THREADSAFE);
     }
 
-    size_t GetHashCode() const
-    {
-        return ((size_t)pDataDef.GetPtr()) ^ (((size_t)pDataDef.GetPtr()) >> 7) ^ pBindStates->GetHashCode();
-    }
-    bool operator==(GFxMovieDefImplKey &otherArg) const
-    {
-        return pDataDef == otherArg.pDataDef && *pBindStates == *otherArg.pBindStates;
-    }
+    size_t GetHashCode() const;
+    bool operator==(GFxMovieDefImplKey &otherArg) const;
     bool operator!=(GFxMovieDefImplKey &otherArg) const
     {
         return !operator==(otherArg);
@@ -139,17 +125,8 @@ class GFxMovieDefImplKeyInterface : public GFxResourceKey::KeyInterface
         return GFxResourceKey::Key_Unique;
     }
 
-    virtual size_t GetHashCode(KeyHandle hdataArg) const
-    {
-        GASSERT(hdataArg);
-        return ((GFxMovieDefImplKey *)hdataArg)->GetHashCode();
-    }
-    virtual bool KeyEquals(KeyHandle hdataArg, const GFxResourceKey &otherArg)
-    {
-        if (this != otherArg.GetKeyInterface())
-            return 0;
-        return *((GFxMovieDefImplKey *)hdataArg) == *((GFxMovieDefImplKey *)otherArg.GetKeyData());
-    }
+    virtual size_t GetHashCode(KeyHandle hdataArg) const;
+    virtual bool KeyEquals(KeyHandle hdataArg, const GFxResourceKey &otherArg);
 };
 
 #endif

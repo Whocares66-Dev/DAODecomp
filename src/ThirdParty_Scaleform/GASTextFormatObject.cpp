@@ -6,10 +6,38 @@
 #include "gfx/Text/GFxTextDocView.h"
 #include "gfx/GFxPlayerImpl.h"
 
+// FUNCTION: 0x009A2710
+void GASTextFormatObject::SetTextFormat(GASStringContext *psc, const GFxTextFormat &textFmt)
+{
+    TextFormat = textFmt;
+    GASValue nullValue(GASValue::NULLTYPE);
+
+    SetConstMemberRaw(psc, "bold", textFmt.IsBoldSet() ? GASValue(textFmt.IsBold()) : nullValue);
+    SetConstMemberRaw(psc, "italic", textFmt.IsItalicSet() ? GASValue(textFmt.IsItalic()) : nullValue);
+    SetConstMemberRaw(psc, "underline", textFmt.IsUnderlineSet() ? GASValue(textFmt.IsUnderline()) : nullValue);
+    SetConstMemberRaw(psc, "size", textFmt.IsFontSizeSet() ? GASValue(textFmt.GetFontSize()) : nullValue);
+    SetConstMemberRaw(psc, "font",
+                      textFmt.IsFontListSet() ? GASValue(psc->CreateString(textFmt.GetFontList())) : nullValue);
+    SetConstMemberRaw(psc, "color",
+                      textFmt.IsColorSet() ? GASValue(GASNumber(textFmt.GetColor32() & 0xFFFFFFu)) : nullValue);
+    SetConstMemberRaw(psc, "letterSpacing",
+                      textFmt.IsLetterSpacingSet() ? GASValue(textFmt.GetLetterSpacing()) : nullValue);
+    SetConstMemberRaw(psc, "kerning", textFmt.IsKerningSet() ? GASValue(textFmt.IsKerning()) : nullValue);
+    SetConstMemberRaw(psc, "url", textFmt.IsUrlSet() ? GASValue(psc->CreateString(textFmt.GetUrl())) : nullValue);
+    if (psc->pContext->CheckExtensions())
+    {
+        SetConstMemberRaw(psc, "alpha",
+                          textFmt.IsColorSet() ? GASValue(GASNumber(textFmt.GetAlpha()) * 100.0 / 255.0) : nullValue);
+    }
+}
+
 // FUNCTION: 0x009A1440 GASStringContext::CreateString
 
 // FUNCTION: 0x009A1480 GASPrototype<GASTextFormatObject,GASEnvironment>::SetConstructor
 template bool GASPrototype<GASTextFormatObject, GASEnvironment>::SetConstructor(GASStringContext *, const GASValue &);
+
+// Emits GASTextFormatObject::GetObjectType (returns Object_TextFormat = 0x1E,
+// GASObjectInterface slot 2).
 
 // FUNCTION: 0x009A14F0
 bool GASTextFormatObject::SetMember(GASEnvironment *penv, const GASString &name, const GASValue &val,
@@ -184,9 +212,6 @@ bool GASTextFormatObject::SetMember(GASEnvironment *penv, const GASString &name,
     return false;
 }
 
-// Emits GASTextFormatObject::GetObjectType (returns Object_TextFormat = 0x1E,
-// GASObjectInterface slot 2).
-
 // FUNCTION: 0x009A1CB0
 void GASTextFormatObject::SetParagraphFormat(GASStringContext *psc, const GFxTextParagraphFormat &paraFmt)
 {
@@ -326,31 +351,6 @@ void GASTextFormatProto::GetTextExtent(const GASFnCall &fn)
     if (result)
         result->Release();
     target->Release();
-}
-
-// FUNCTION: 0x009A2710
-void GASTextFormatObject::SetTextFormat(GASStringContext *psc, const GFxTextFormat &textFmt)
-{
-    TextFormat = textFmt;
-    GASValue nullValue(GASValue::NULLTYPE);
-
-    SetConstMemberRaw(psc, "bold", textFmt.IsBoldSet() ? GASValue(textFmt.IsBold()) : nullValue);
-    SetConstMemberRaw(psc, "italic", textFmt.IsItalicSet() ? GASValue(textFmt.IsItalic()) : nullValue);
-    SetConstMemberRaw(psc, "underline", textFmt.IsUnderlineSet() ? GASValue(textFmt.IsUnderline()) : nullValue);
-    SetConstMemberRaw(psc, "size", textFmt.IsFontSizeSet() ? GASValue(textFmt.GetFontSize()) : nullValue);
-    SetConstMemberRaw(psc, "font",
-                      textFmt.IsFontListSet() ? GASValue(psc->CreateString(textFmt.GetFontList())) : nullValue);
-    SetConstMemberRaw(psc, "color",
-                      textFmt.IsColorSet() ? GASValue(GASNumber(textFmt.GetColor32() & 0xFFFFFFu)) : nullValue);
-    SetConstMemberRaw(psc, "letterSpacing",
-                      textFmt.IsLetterSpacingSet() ? GASValue(textFmt.GetLetterSpacing()) : nullValue);
-    SetConstMemberRaw(psc, "kerning", textFmt.IsKerningSet() ? GASValue(textFmt.IsKerning()) : nullValue);
-    SetConstMemberRaw(psc, "url", textFmt.IsUrlSet() ? GASValue(psc->CreateString(textFmt.GetUrl())) : nullValue);
-    if (psc->pContext->CheckExtensions())
-    {
-        SetConstMemberRaw(psc, "alpha",
-                          textFmt.IsColorSet() ? GASValue(GASNumber(textFmt.GetAlpha()) * 100.0 / 255.0) : nullValue);
-    }
 }
 
 // FUNCTION: 0x009A2B70
