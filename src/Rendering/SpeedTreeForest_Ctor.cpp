@@ -1,5 +1,6 @@
 #include "PCH/GraphicsPCH.h"
 #include "GraphicsStructures/SpeedTreeForest.h"
+#include "GraphicsStructures/SpeedTreeWorld.h"
 #include "Math/Matrix4x4f.h"
 
 static __forceinline void SetMin(Math::AABB &box, float v)
@@ -34,4 +35,10 @@ GraphicsStructures::SpeedTreeForest::SpeedTreeForest(const ECBase::ECString &n, 
     Math::Vector4f zero(0, 0, 0);
     cameraPos.v = zero.v;
     culler = static_cast<Renderer::ICuller *>(Renderer::ICuller::Create(0));
+}
+
+// folded in the exe with Stub::GetDword_0x8 (0x007B51E0)
+Graphics::IWindInstance *GraphicsStructures::SpeedTreeWorld::WindProxy::GetWindInstance()
+{
+    return static_cast<Graphics::IWindInstance *>(wind);
 }
