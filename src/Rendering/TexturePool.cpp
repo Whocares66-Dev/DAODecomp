@@ -40,6 +40,22 @@ namespace TexManager
 extern bool g_texturePoolEnabled;
 }
 
+static inline TexManager::TexturePool::Spec DefaultTexturePoolSpec()
+{
+    TexManager::TexturePool::Spec s;
+    s.a = 0;
+    s.b = 0;
+    s.c = 0;
+    s.d = 0;
+    s.e = 0;
+    s.count = 0;
+    return s;
+}
+
+// FUNCTION: 0x00AD3AC0 `dynamic initializer for 'ECBase::ECDynArray<TexManager::TexturePool::Spec>::s_default''
+template <>
+TexManager::TexturePool::Spec ECBase::ECDynArray<TexManager::TexturePool::Spec>::s_default = DefaultTexturePoolSpec();
+
 // FUNCTION: 0x00AD3AF0 `dynamic initializer for 'ECBase::ECDynArray<TexManager::PoolEntry>::s_default''
 template <> TexManager::PoolEntry ECBase::ECDynArray<TexManager::PoolEntry>::s_default = TexManager::PoolEntry();
 
@@ -132,6 +148,8 @@ void TexManager::TexturePool::RecreateTextures()
         }
     }
 }
+
+// FUNCTION: 0x00847E80 ECBase::ECDynArray<TexManager::PoolEntry>::VectorEraseAt
 
 // FUNCTION: 0x008481F0
 void TexManager::TexturePool::DestroyFreeTextures(int limit)
@@ -415,5 +433,3 @@ TexManager::TexturePool::TexturePool() : specs(0), unk10(0), shapes(PoolEntries(
     specs.Reserve(0x20);
     Initialize(L"");
 }
-
-// FUNCTION: 0x00847E80 ECBase::ECDynArray<TexManager::PoolEntry>::VectorEraseAt

@@ -440,6 +440,38 @@ typedef std::map<ScratchTextureKey, IDirect3DTexture9 *> ScratchTextureMap;
 template __declspec(noinline) D3DDriver::ScratchTextureMap::iterator D3DDriver::ScratchTextureMap::_Mybase::find(
     const D3DDriver::ScratchTextureKey &key);
 
+namespace D3DDriver
+{
+extern ScratchTextureMap g_scratchTextureCache; // 0x00C3A1A0
+
+IDirect3DTexture9 *GetScratchTexture(int width, int height, int format, IDirect3DDevice9 *device);
+
+} // namespace D3DDriver
+
+// FUNCTION: 0x00875700
+void __cdecl D3DDriver::ClearScratchTextureCache(void)
+{
+    static IDirect3DTexture9 *s_defaultValue;
+    ForEachState<ScratchMap::const_iterator> s;
+    if (!g_scratchTextureCache.empty())
+    {
+        s.it = g_scratchTextureCache.begin();
+        s.more = true;
+        for (;;)
+        {
+            IDirect3DTexture9 *const &tex = s.more ? s.it->second : s_defaultValue;
+            bool cur = s.more;
+            tex->Release();
+            if (!cur)
+                break;
+            ++s.it;
+            if (s.it == g_scratchTextureCache.end() || !s.more)
+                break;
+        }
+    }
+    g_scratchTextureCache.clear();
+}
+
 // From
 // src/Rendering/0x008760E0_D3DDriver_D3DTexture2D_CollectResourceFootprint.cpp
 // FUNCTION: 0x008760E0
@@ -502,37 +534,6 @@ IDirect3DBaseTexture9 *D3DDriver::D3DTextureCubeMap::GetBaseTexture()
 }
 
 // From src/Rendering/0x008761A0_D3DDriver_GetScratchTexture.cpp
-
-namespace D3DDriver
-{
-extern ScratchTextureMap g_scratchTextureCache; // 0x00C3A1A0
-
-IDirect3DTexture9 *GetScratchTexture(int width, int height, int format, IDirect3DDevice9 *device);
-
-} // namespace D3DDriver
-// FUNCTION: 0x00875700
-void __cdecl D3DDriver::ClearScratchTextureCache(void)
-{
-    static IDirect3DTexture9 *s_defaultValue;
-    ForEachState<ScratchMap::const_iterator> s;
-    if (!g_scratchTextureCache.empty())
-    {
-        s.it = g_scratchTextureCache.begin();
-        s.more = true;
-        for (;;)
-        {
-            IDirect3DTexture9 *const &tex = s.more ? s.it->second : s_defaultValue;
-            bool cur = s.more;
-            tex->Release();
-            if (!cur)
-                break;
-            ++s.it;
-            if (s.it == g_scratchTextureCache.end() || !s.more)
-                break;
-        }
-    }
-    g_scratchTextureCache.clear();
-}
 
 template __declspec(noinline) IDirect3DTexture9 *&D3DDriver::ScratchTextureMap::operator[](
     const D3DDriver::ScratchTextureKey &key);

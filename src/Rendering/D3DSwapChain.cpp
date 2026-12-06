@@ -181,6 +181,13 @@ D3DDriver::D3DSaveSurfaceTask::~D3DSaveSurfaceTask()
 {
 }
 
+template <>
+inline const wchar_t *std::basic_string<wchar_t, std::char_traits<wchar_t>,
+                                        ECMemory::StringAllocator<wchar_t> >::c_str() const
+{
+    return (_BUF_SIZE <= _Myres ? _Bx._Ptr : _Bx._Buf);
+}
+
 // FUNCTION: 0x00879580
 int D3DDriver::D3DSaveSurfaceTask::Execute(float unused)
 {

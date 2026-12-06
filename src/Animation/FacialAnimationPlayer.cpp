@@ -94,6 +94,8 @@ OC3Ent::Face::FxActorInstance *__cdecl FacialAnimation::CreateFxActorInstance(OC
     return new OC3Ent::Face::FxActorInstance(actor);
 }
 
+// FUNCTION: 0x00AD3B60 `dynamic initializer for 'FacialAnimation::FacialAnimationPlayer::BoneArray::s_default''
+// FUNCTION: 0x00AD8BF0 `dynamic atexit destructor for 'FacialAnimation::FacialAnimationPlayer::BoneArray::s_default''
 FacialAnimation::FacialAnimationPlayer::PoseEntry FacialAnimation::FacialAnimationPlayer::BoneArray::s_default;
 
 // FUNCTION: 0x0084E810 std::vector<FacialAnimation::FacialAnimationPlayer::PoseEntry>::size

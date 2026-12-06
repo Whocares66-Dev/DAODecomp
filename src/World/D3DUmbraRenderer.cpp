@@ -288,6 +288,9 @@ void D3DDriver::D3DUmbraRenderer::RecreateQueries(int unused)
     CreatePositionVertexDeclaration();
 }
 
+// FUNCTION: 0x00AD3C90 `dynamic initializer for 'ECBase::ECDynArray<D3DDriver::D3DUmbraRenderer::DebugLine>::s_default''
+// FUNCTION: 0x00AD8C70 `dynamic atexit destructor for 'ECBase::ECDynArray<D3DDriver::D3DUmbraRenderer::DebugLine>::s_default''
+
 // From src/World/0x00878F90_D3DDriver_D3DUmbraRenderer_D3DUmbraRenderer.cpp
 // FUNCTION: 0x00878F90
 D3DDriver::D3DUmbraRenderer::D3DUmbraRenderer(void *device, void *driver)

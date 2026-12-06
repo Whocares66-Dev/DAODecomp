@@ -60,11 +60,6 @@ class DeviceCaps
 void __stdcall ChooseBehaviorFlags(BehaviorOut *, DeviceCaps *);
 
 } // namespace D3DDriver
-// FUNCTION: 0x00866BC0 Graphics::GraphicsDriverManager::~GraphicsDriverManager
-// FUNCTION: 0x00865850 IExternalDeviceCaps::~IExternalDeviceCaps
-inline Graphics::GraphicsDriverManager::~GraphicsDriverManager()
-{
-}
 
 static __forceinline IDirect3D9 *AsD3D9(int raw)
 {
@@ -360,6 +355,8 @@ void D3DGraphicsDriverManager::DestroyDriver()
     delete driver;
     driver = 0;
 }
+
+// FUNCTION: 0x00865850 IExternalDeviceCaps::~IExternalDeviceCaps
 
 // FUNCTION: 0x00865860
 D3DGraphicsDriver *D3DGraphicsDriverManager::AcquireGraphicsDriver(HWND hwnd, unsigned int *width, unsigned int *height,
@@ -918,6 +915,15 @@ samplesFound:
     return true;
 }
 
+} // namespace D3DDriver
+
+// FUNCTION: 0x00866BC0 Graphics::GraphicsDriverManager::~GraphicsDriverManager
+inline Graphics::GraphicsDriverManager::~GraphicsDriverManager()
+{
+}
+
+namespace D3DDriver
+{
 // FUNCTION: 0x00866C30
 D3DGraphicsDriverManager::~D3DGraphicsDriverManager()
 {

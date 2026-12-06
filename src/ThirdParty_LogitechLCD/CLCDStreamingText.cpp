@@ -5,7 +5,6 @@
 #include <stdlib.h>
 #include <string.h>
 #include <wchar.h>
-#pragma hdrstop
 
 // From src/ThirdParty_LogitechLCD/0x00899E10_CLCDStreamingText_Show.cpp
 // FUNCTION: 0x00899E10

@@ -1,6 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /EHa /Gy /GF /MT /GR
 #include "CLCDManager.h"
-#pragma hdrstop
 #pragma inline_depth(0)
 
 // From src/ThirdParty_LogitechLCD/0x00899470_FUN_00899470.cpp

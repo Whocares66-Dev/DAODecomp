@@ -262,6 +262,18 @@ D3DDriver::D3DVertexStreamDriver::D3DVertexStreamDriver(IDirect3DVertexBuffer9 *
     unk4 = 9;
 }
 
+// FUNCTION: 0x008704D0
+template <> bool DefaultSet<unsigned int>::Contains(const unsigned int *key)
+{
+    return set.find(*key) != set.end();
+}
+
+// FUNCTION: 0x00870780
+template <> void DefaultSet<unsigned int>::Insert(const unsigned int *value)
+{
+    set.insert(*value);
+}
+
 // From src/Rendering/0x008707A0_Graphics_MemoryFootprintTally_Add.cpp
 // FUNCTION: 0x008707A0
 void Graphics::MemoryFootprintTally::Add(unsigned int key, int bytes)
@@ -324,16 +336,4 @@ void D3DDriver::D3DVertexStreamDriver::OnDeviceLost(int)
         vb->Release();
     }
     vertexBuffer = 0;
-}
-
-// FUNCTION: 0x008704D0
-template <> bool DefaultSet<unsigned int>::Contains(const unsigned int *key)
-{
-    return set.find(*key) != set.end();
-}
-
-// FUNCTION: 0x00870780
-template <> void DefaultSet<unsigned int>::Insert(const unsigned int *value)
-{
-    set.insert(*value);
 }
