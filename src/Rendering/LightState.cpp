@@ -34,6 +34,13 @@ extern unsigned char g_gameRenderingEnabled;
 
 unsigned int g_materialApplyGeneration;
 
+static const int s_staticPositionRegisters[] = {0, 5, 7};
+static const int s_staticColourRegisters[] = {1, 6, 8};
+static const int s_dynamicPositionRegisters[] = {9, 10, 0};
+static const int s_dynamicColourRegisters[] = {11, 12, 0};
+static const float s_fadeOutSeconds = 0.25f;
+static const float s_jitterScale = 0.01f;
+
 // whether a slot holds a light (an inline test of the pointer's target)
 static __forceinline bool IsSet(const General::SafePointer<Renderer::ObjectNodeLightReference> &light)
 {
@@ -107,7 +114,7 @@ void LightSlot::SetFadeState(int state)
     if ((fadeState == 3 && state == 1) || (fadeState == 1 && state == 3))
     {
         fadeState = state;
-        fadeSeconds = 0.25 - fadeSeconds;
+        fadeSeconds = (double)s_fadeOutSeconds - fadeSeconds;
         return;
     }
     fadeState = state;
@@ -229,7 +236,6 @@ void Renderer::LightGroup::RemoveSlot(unsigned int index)
 // FUNCTION: 0x0046AD90
 int Renderer::LightGroup::AdvanceFades(unsigned char force)
 {
-    static const float s_fadeOutSeconds = 0.25f;
     if (size() == 0)
         return 0;
     int removed = 0;
@@ -360,11 +366,6 @@ void Renderer::LightState::SetDefaultProbeCube()
 // FUNCTION: 0x0046B260
 void Renderer::LightState::Fill(void *ambient)
 {
-    static const int s_staticPositionRegisters[] = {0, 5, 7};
-    static const int s_staticColourRegisters[] = {1, 6, 8};
-    static const int s_dynamicPositionRegisters[] = {9, 10, 0};
-    static const int s_dynamicColourRegisters[] = {11, 12, 0};
-
     filledGeneration = g_materialApplyGeneration;
     SetVector(lightParams[4], 0.0, 0.0, 0.0, 1.0);
     float *ambientColour = (float *)ambient;
@@ -527,7 +528,7 @@ Renderer::LightState::LightState()
     flag1f1 = 0;
     filledGeneration = -1;
     int r = rand() / 0x7fff;
-    unk204 = (float)r * 0.009999999776482582;
+    unk204 = (float)r * (double)s_jitterScale;
     void *p = irradianceRed;
     blocks.push_back(p);
     p = irradianceGreen;

@@ -342,6 +342,25 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpri
     }
 }
 
+// FUNCTION: 0x00550650
+void GraphicsStructures::ParticleVertexStandard::SetParticleVertexStandard(const Vector3 &p, const Math::Float4 &uv,
+                                                                           unsigned int color)
+{
+    float z = p.z;
+    float y = p.y;
+    position.x = p.x;
+    position.y = y;
+    position.z = z;
+    float w = uv.w;
+    float v = uv.z;
+    float t = uv.y;
+    texcoord.x = uv.x;
+    colour = color;
+    texcoord.y = t;
+    texcoord.z = v;
+    texcoord.w = w;
+}
+
 // FUNCTION: 0x005506B0 GraphicsStructures::ParticleVertexTangent::SetParticleVertexTangent
 
 // FUNCTION: 0x00550780
@@ -461,22 +480,6 @@ template <class T> bool GraphicsStructures::ObjectNodeEmitterSprite<T>::CreateDr
     Graphics::GraphicsDriver *device = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
     drawBatch = device->CreateIndexedBatch(ib, &batch, 0x600, 0, 0, 0, 0, vertexDeclaration, 0x400, 0, 1);
     return true;
-}
-
-template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::RenderPasses(void *a, void *b, void *c)
-{
-    float zero = 0.0f;
-    if (!(opacity <= zero))
-    {
-        if ((owner->GetFlags() & 0x20) != 0)
-        {
-            if (GetParticleCount() > 0)
-            {
-                materialInstance->RenderPasses(GetDrawBatch(), a, 1, static_cast<Graphics::MaterialPass *>(b),
-                                               reinterpret_cast<unsigned>(c));
-            }
-        }
-    }
 }
 
 static __forceinline Graphics::MaterialObjectInstance *CreateSpriteMaterial(Graphics::MaterialObjectManager *manager,
@@ -1490,8 +1493,6 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpri
 // FUNCTION: 0x00553C90 GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::InitializeDrawBatch
 
 // FUNCTION: 0x00553E50 GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::CreateDrawBatch
-
-// FUNCTION: 0x005847F0 GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::RenderPasses
 
 // FUNCTION: 0x008CC510
 template <> int GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpriteParticle>::GetKind()

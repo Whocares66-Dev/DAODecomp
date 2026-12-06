@@ -576,6 +576,16 @@ void D3DDriver::D3DGraphicsDriver::SetShaderConstants(int startRegister, void *d
     device->SetPixelShaderConstantI(startRegister, (const int *)data, count);
 }
 
+const unsigned int D3DDriver::D3DGraphicsDriver::s_primitiveTypeToD3D[6] = {4, 5, 6, 2, 3, 1};
+static const unsigned int s_indexFormatToD3D[2] = {0x65, 0x66};
+const unsigned int D3DDriver::D3DGraphicsDriver::s_poolToD3D[4] = {0, 1, 2, 3};
+static const unsigned int s_renderStateToD3D[67] = {
+    7,    8,    9,    0xE,  0xF,  0x13, 0x14, 0x16, 0x17, 0x18, 0x19, 0x1B, 0x1C, 0x22, 0x23, 0x24, 0x25,
+    0x26, 0x30, 0x34, 0x35, 0x36, 0x37, 0x38, 0x39, 0x3A, 0x3B, 0x88, 0x8C, 0x98, 0xA1, 0xA2, 0xA8, 0xAB,
+    0xAE, 0xAF, 0xB9, 0xBA, 0xBB, 0xBC, 0xBD, 0xBE, 0xBF, 0xC0, 0xC1, 0xC2, 0xC3, 0xCE, 0xCF, 0xD0, 0xD1,
+    0x80, 0x81, 0x82, 0x83, 0x84, 0x85, 0x86, 0x87, 0xC6, 0xC7, 0xC8, 0xC9, 0xCA, 0xCB, 0xCC, 0xCD};
+const int D3DDriver::D3DGraphicsDriver::s_samplerStateToD3D[12] = {1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 4};
+
 // FUNCTION: 0x00868E90
 void D3DDriver::D3DGraphicsDriver::SetRenderState(int state, unsigned int value)
 {
@@ -594,11 +604,6 @@ void D3DDriver::D3DGraphicsDriver::SetRenderState(int state, unsigned int value)
     default:
         v = renderStateValueTable[value];
     }
-    static const unsigned int s_renderStateToD3D[67] = {
-        7,    8,    9,    0xE,  0xF,  0x13, 0x14, 0x16, 0x17, 0x18, 0x19, 0x1B, 0x1C, 0x22, 0x23, 0x24, 0x25,
-        0x26, 0x30, 0x34, 0x35, 0x36, 0x37, 0x38, 0x39, 0x3A, 0x3B, 0x88, 0x8C, 0x98, 0xA1, 0xA2, 0xA8, 0xAB,
-        0xAE, 0xAF, 0xB9, 0xBA, 0xBB, 0xBC, 0xBD, 0xBE, 0xBF, 0xC0, 0xC1, 0xC2, 0xC3, 0xCE, 0xCF, 0xD0, 0xD1,
-        0x80, 0x81, 0x82, 0x83, 0x84, 0x85, 0x86, 0x87, 0xC6, 0xC7, 0xC8, 0xC9, 0xCA, 0xCB, 0xCC, 0xCD};
     stateCache.SetRenderState(s_renderStateToD3D[state], v, false);
 }
 
@@ -891,12 +896,6 @@ void D3DDriver::D3DGraphicsDriver::CopyBackBufferToSurface(void *target, int ind
     }
 }
 
-const unsigned int D3DDriver::D3DGraphicsDriver::s_primitiveTypeToD3D[6] = {4, 5, 6, 2, 3, 1};
-
-const unsigned int D3DDriver::D3DGraphicsDriver::s_poolToD3D[4] = {0, 1, 2, 3};
-
-const int D3DDriver::D3DGraphicsDriver::s_samplerStateToD3D[12] = {1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 4};
-
 const D3DFORMAT D3DDriver::D3DGraphicsDriver::s_formatToD3D[42] = {
     D3DFMT_INDEX16,
     D3DFMT_INDEX32,
@@ -973,7 +972,7 @@ unsigned int D3DDriver::GetVertexElementTypeSize(int type)
 }
 
 // FUNCTION: 0x008699F0
-inline unsigned int D3DDriver::D3DGraphicsDriver::PackColor(const float *color)
+unsigned int D3DDriver::D3DGraphicsDriver::PackColor(const float *color)
 {
     int a = DAO_FloatToInt(color[3]);
     int r = DAO_FloatToInt(color[0]);
@@ -1294,7 +1293,6 @@ void D3DDriver::D3DIndexStreamDriver::OnDeviceLost(int)
 Graphics::IndexRenderStream *D3DDriver::D3DGraphicsDriver::CreateIndexStream(const void *initial, unsigned int size,
                                                                              unsigned int flags, unsigned int fmtIndex)
 {
-    static const unsigned int s_indexFormatToD3D[2] = {0x65, 0x66};
     D3DFORMAT fmt = (D3DFORMAT)s_indexFormatToD3D[fmtIndex];
     unsigned int usage = ToUsage(flags);
     IDirect3DIndexBuffer9 *ib;
@@ -1445,7 +1443,7 @@ Graphics::Batch *D3DDriver::D3DGraphicsDriver::CreateIndexedBatch(void *indexBuf
 }
 
 // FUNCTION: 0x0086ADF0
-inline bool D3DDriver::D3DGraphicsDriver::SetDisplayMode(int *width, int *height, bool windowed)
+bool D3DDriver::D3DGraphicsDriver::SetDisplayMode(int *width, int *height, bool windowed)
 {
     this->windowed = windowed;
     CreationParameters copy = *reinterpret_cast<CreationParameters *>(parameterCopy);

@@ -292,5 +292,3 @@ void Graphics::MaterialManager::LoadStandardMaterials()
 ECBase::ECString Graphics::MaterialManager::s_defaultMaterialName(L"Default_Missing.mat");
 
 // FUNCTION: 0x004F7F00 ECBase::ECDynArray<Multithreading::SynchSafePointer<Graphics::Material> >::Clear
-
-// FUNCTION: 0x0057AB20 ECBase::ECDynArray<Multithreading::SynchSafePointer<Graphics::Material> >::RemoveAt

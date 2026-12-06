@@ -22,6 +22,7 @@ template __declspec(noinline) void std::list<GraphicsStructures::ObjectNodeBluep
 #include "Physics/PhysicsObject.h"
 #include "Multithreading/ScopedLock.h"
 #include "Multithreading/SynchSafePointerList.h"
+#include "Gff4/FlatFile.h"
 
 ECBase::ECString g_headBaseNodeName(L"headBase");   // 0x00C31C24
 ECBase::ECString g_neckNodeName(L"Neck");           // 0x00C31C40

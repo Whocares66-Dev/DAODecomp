@@ -975,8 +975,6 @@ __declspec(noinline) bool VfxManager::OnAnimationEvent8(void *)
 
 // FUNCTION: 0x006968B0 ECBase::ECDynArray<CCVisualEffect* >::At
 
-// FUNCTION: 0x00548C40 ECBase::ECDynArray::GetRange
-
 // FUNCTION: 0x0079D530 ECBase::ECDynArray<VfxManager::KeptEffect>::At
 
 // FUNCTION: 0x0079DE70 ECBase::ECDynArray<VfxManager::KeptEffect>::Reserve

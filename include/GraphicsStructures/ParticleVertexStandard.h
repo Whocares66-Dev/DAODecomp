@@ -12,23 +12,8 @@ struct ParticleVertexStandard
     Math::Float4 texcoord;
     unsigned int colour;
 
-    inline __declspec(noinline) void SetParticleVertexStandard(const Vector3 &p, const Math::Float4 &uv,
-                                                               unsigned int color) // 0x00550650
-    {
-        float z = p.z;
-        float y = p.y;
-        position.x = p.x;
-        position.y = y;
-        position.z = z;
-        float w = uv.w;
-        float v = uv.z;
-        float t = uv.y;
-        texcoord.x = uv.x;
-        colour = color;
-        texcoord.y = t;
-        texcoord.z = v;
-        texcoord.w = w;
-    }
+    void SetParticleVertexStandard(const Vector3 &p, const Math::Float4 &uv,
+                                   unsigned int color); // 0x00550650
 };
 typedef char ParticleVertexStandard_size[sizeof(ParticleVertexStandard) == 0x20 ? 1 : -1];
 } // namespace GraphicsStructures

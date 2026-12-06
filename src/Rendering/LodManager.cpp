@@ -26,6 +26,14 @@ static __forceinline float StoreCost(volatile float *out, float value)
     return value;
 }
 
+static const float s_updateRate = 3.0f;
+static const float s_bandHysteresis = 0.5f;
+static const float s_humanRadius = 0.7f;
+static const float s_humanHeight = 1.75f;
+static const float s_defaultShowDistance = 60.0f;
+
+#include "Math/Vector3f.h"
+
 const int g_modelLodOrder[4][4] = {
     {0, 1, 2, 3},
     {1, 0, 2, 3},
@@ -33,12 +41,12 @@ const int g_modelLodOrder[4][4] = {
     {3, 2, 1, 0},
 };
 
-float g_objectShowDistance = 60.0f;
+float g_objectShowDistance = s_defaultShowDistance;
 
 extern float g_creatureShowDistance;
 
 // FUNCTION: 0x00AD06E0 `dynamic initializer for 's_sizeDivisor''
-static float s_sizeDivisor = sqrtf(3.5525f);
+static float s_sizeDivisor = sqrtf(s_humanRadius * s_humanRadius + s_humanHeight * s_humanHeight);
 
 // FUNCTION: 0x00AD0700 `dynamic initializer for 'g_lodManager''
 // FUNCTION: 0x00AD68A0 `dynamic atexit destructor for 'g_lodManager''
@@ -84,7 +92,7 @@ void LodManager::SetBandEdge(unsigned int band, float edge, float farEdge)
     if (band <= 2)
     {
         bands[band].f0 = edge;
-        bands[band].f4 = edge + 0.5;
+        bands[band].f4 = edge + (double)s_bandHysteresis;
         bands[band].f8 = farEdge;
     }
 }
@@ -144,7 +152,7 @@ float LodManager::BandDistance(CCObject *obj, bool flag)
                 {
                     size = appearance->sizeExtent;
                 }
-                if (appearance != 0 && size > 1e-6f)
+                if (appearance != 0 && size > Math::EPSILON)
                 {
                     size = size / s_sizeDivisor;
                     if (size < 0.7f)
@@ -331,8 +339,8 @@ placed:
             else
             {
                 visible = false;
-                if (entry->second < 60.0 && (creature = obj->GetCreature(), creature->combatData != 0) &&
-                    g_clientExoApp->GetParty() != 0)
+                if (entry->second < (double)s_defaultShowDistance &&
+                    (creature = obj->GetCreature(), creature->combatData != 0) && g_clientExoApp->GetParty() != 0)
                 {
                     creature = obj->GetCreature();
                     objectId = creature->combatData->attackTargetId;
@@ -607,7 +615,7 @@ void LodManager::Update(float deltaTime)
     bandPassTimer = deltaTime;
     if (deltaTime < 0.0f)
     {
-        bandPassTimer = 0.3333333432674408f;
+        bandPassTimer = 1.0f / s_updateRate;
         if (enabled && UpdateOrigin())
         {
             RebuildBands();

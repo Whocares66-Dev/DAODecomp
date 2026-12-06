@@ -56,8 +56,6 @@ template <> void ObjectNodeEmitterSpriteLinked<SpriteParticle>::Clear();
 
 template <> void ObjectNodeEmitterSpriteLinked<SpriteParticle>::UnregisterPhysics(void *physicsWorld);
 
-// FUNCTION: 0x0053F380 GraphicsStructures::SpriteParticle::GetPercentLifeElapsed
-
 template <class T> unsigned int ObjectNodeEmitterSpriteLinked<T>::GetParticleCount()
 {
     unsigned int tail = unk524;
@@ -87,6 +85,22 @@ template <class T> void ObjectNodeEmitterSpriteLinked<T>::Render(void *context)
     }
 }
 
+template <class T> void ObjectNodeEmitterSprite<T>::RenderPasses(void *a, void *b, void *c)
+{
+    float zero = 0.0f;
+    if (!(opacity <= zero))
+    {
+        if ((owner->GetFlags() & 0x20) != 0)
+        {
+            if (GetParticleCount() > 0)
+            {
+                materialInstance->RenderPasses(GetDrawBatch(), a, 1, static_cast<Graphics::MaterialPass *>(b),
+                                               reinterpret_cast<unsigned>(c));
+            }
+        }
+    }
+}
+
 template <class T> void ObjectNodeEmitterSpriteLinked<T>::GetMemoryFootprint(int *a, int *b)
 {
     int *otherBytes = b;
@@ -100,8 +114,6 @@ template <class T> void ObjectNodeEmitterSpriteLinked<T>::GetMemoryFootprint(int
     *otherBytes += other;
 }
 
-// FUNCTION: 0x00550650 GraphicsStructures::ParticleVertexStandard::SetParticleVertexStandard
-
 // FUNCTION: 0x005846E0 GraphicsStructures::ObjectNodeEmitterSpriteLinked<GraphicsStructures::SpriteParticle>::~ObjectNodeEmitterSpriteLinked
 // FUNCTION: 0x005848A0 GraphicsStructures::ObjectNodeEmitterSpriteLinked<GraphicsStructures::PhysicsSpriteParticle>::~ObjectNodeEmitterSpriteLinked
 template <class T> ObjectNodeEmitterSpriteLinked<T>::~ObjectNodeEmitterSpriteLinked()
@@ -113,6 +125,8 @@ template <class T> ObjectNodeEmitterSpriteLinked<T>::~ObjectNodeEmitterSpriteLin
 // FUNCTION: 0x00584760 GraphicsStructures::ObjectNodeEmitterSpriteLinked<GraphicsStructures::SpriteParticle>::GetParticleCount
 
 // FUNCTION: 0x00584790 GraphicsStructures::ObjectNodeEmitterSpriteLinked<GraphicsStructures::SpriteParticle>::Render
+
+// FUNCTION: 0x005847F0 GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::RenderPasses
 
 // FUNCTION: 0x00584860 GraphicsStructures::ObjectNodeEmitterSpriteLinked<GraphicsStructures::SpriteParticle>::GetMemoryFootprint
 

@@ -8,6 +8,7 @@
 #include <hash_map>
 #include "ECBase/ECString.h"
 #include "ECBase/ECStringHashParams.h"
+#include "Gff4/FlatFile.h"
 #include "GraphicsStructures/StreamDataXMLBuilder.h"
 
 typedef stdext::hash_map<ECBase::ECString, ECBase::ECString, ECBase::ECHashParams<ECBase::ECString> > StreamAttrMap;

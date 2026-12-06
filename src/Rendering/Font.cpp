@@ -12,6 +12,7 @@
 #include <new>
 #include "VC8StringOperations.h"
 #include "XMLParser2/IXMLParser.h"
+#include "Gff4/FlatFile.h"
 #include "MaterialObjectRef.h"
 #undef DrawText
 
