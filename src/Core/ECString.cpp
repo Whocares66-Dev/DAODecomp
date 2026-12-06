@@ -10,12 +10,12 @@
 #include <sstream>
 #include <vector>
 
-// The CRT's inline wide-character comparison (wchar.h), emitted out of line by the string comparisons above.
-// FUNCTION: 0x00413800 wmemcmp
-
 __declspec(noinline) inline ECBase::ECString::~ECString()
 {
 }
+
+// The CRT's inline wide-character comparison (wchar.h), emitted out of line by the string comparisons above.
+// FUNCTION: 0x00413800 wmemcmp
 
 // The CRT's counted swprintf (<swprintf.inl>), a static copy in each unit: the ECBase::ECString number
 // constructors call it; the exe keeps this unit's copy.
