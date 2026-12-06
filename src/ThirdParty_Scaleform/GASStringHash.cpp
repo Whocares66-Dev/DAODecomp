@@ -11,10 +11,6 @@ template void GASStringHash<GASFunctionRef>::container::add<
     const GTL::ghash_node<GASString, GASFunctionRef, GASStringHashFunctor> &, size_t);
 
 // From src/ThirdParty_Scaleform/0x009350E0_FUN_009350E0.cpp
-// FUNCTION: 0x009350E0 std::ghash_set::find_index_core
-template ptrdiff_t GASStringHash<GASFunctionRef>::container::find_index_core<GASString>(const GASString &,
-                                                                                        size_t) const;
-
 // FUNCTION: 0x009374A0 std::ghash_set<GASValue>::add
 template void GASStringHash<GASValue>::container::add<GTL::ghash_node<GASString, GASValue, GASStringHashFunctor> >(
     const GTL::ghash_node<GASString, GASValue, GASStringHashFunctor> &, size_t);
