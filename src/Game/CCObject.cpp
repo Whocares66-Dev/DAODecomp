@@ -3447,38 +3447,6 @@ void CCObject::QueueOnceAnimationRequest(unsigned int animId, int durationMs, fl
 }
 
 // From src/Game/0x0069A7A0_CCObject_ApplyShownInRoomFlag.cpp
-template <> inline __declspec(noinline) void std::vector<GraphicsStructures::Object *>::_Tidy()
-{
-    if (_Myfirst != 0)
-    {
-        _Destroy(_Myfirst, _Mylast);
-        this->_Alval.deallocate(_Myfirst, _Myend - _Myfirst);
-    }
-    _Myfirst = 0;
-    _Mylast = 0;
-    _Myend = 0;
-}
-
-template <> inline __declspec(noinline) void std::vector<CCVisualEffect *>::_Tidy()
-{
-    if (_Myfirst != 0)
-    {
-        _Destroy(_Myfirst, _Mylast);
-        this->_Alval.deallocate(_Myfirst, _Myend - _Myfirst);
-    }
-    _Myfirst = 0;
-    _Mylast = 0;
-    _Myend = 0;
-}
-
-template <> inline ECBase::ECDynArray<GraphicsStructures::Object *>::~ECDynArray()
-{
-}
-
-template <> inline ECBase::ECDynArray<CCVisualEffect *>::~ECDynArray()
-{
-}
-
 static __forceinline Graphics::IBaseObject *AsBaseObject(GraphicsStructures::Object *obj)
 {
     return reinterpret_cast<Graphics::IBaseObject *>(obj);

@@ -286,7 +286,6 @@
 
 // Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
 template __declspec(noinline) std::vector<void *>::size_type std::vector<void *>::size() const;
-template __declspec(noinline) void std::vector<void *>::_Tidy();
 typedef unsigned long DWORD;
 extern "C" unsigned long __stdcall GetTickCount();
 
@@ -321,6 +320,13 @@ extern const float DAT_00B0F280; // 1.426f: min party-member controller height s
 
 extern const double DAT_00B0FEE0; // 1.426 (double): min party-member controller height comparison threshold
 
+// CCCreature tuning constants in .rdata (0x00B0F270..0x00B0F27C; 0x00B0F264/68/6C/80/84 are in
+// ScriptingConstants.cpp and GameConstants.cpp). External linkage keeps the non-COMDAT .rdata block intact.
+extern const float kCreatureExtentStep = 0.1f; // 0x00B0F270
+extern const float DAT_00B0F274 = -9.81f;      // 0x00B0F274 (CCCreature::UpdateController::s_gravity)
+extern const float DAT_00B0F278 = 0.001f;      // 0x00B0F278 (CCCreature::UpdateController::s_minMoveDistance)
+extern const float DAT_00B0F27C = 0.6f;        // 0x00B0F27C (PortraitProperties::PortraitProperties::s_defaultDistance)
+
 int __cdecl rand();
 
 __forceinline void UpdateSurfaceRow(CClientExoApp *app, CCArea *area, Math::Vector4f &local, unsigned char &surfaceRow)
@@ -343,7 +349,7 @@ inline Messages::Private::MessageHandler::MessageHandler()
 {
 }
 
-static const volatile float roomVisibilityThreshold = 0.7f;
+extern const float DAT_00B58750;
 
 EffectGUIInfo *FindInListByAttribute0x58(int id, ECBase::ECDynArray<EffectGUIInfo *> *list);
 
@@ -6621,7 +6627,7 @@ PortraitProperties::PortraitProperties() : portraitTint(0.0f)
     AddNamedMember(L"PortraitTint", &portraitTint);
     f58 = 0.0f;
     f5c = 0.0f;
-    f60 = 0.6f;
+    f60 = DAT_00B0F27C;
     f64 = 0.0f;
     f68 = 0.0f;
     portraitTint.Set(0.0f);
@@ -9126,8 +9132,8 @@ void CCCreature::UpdateControllerExtents()
                 acceptedRadius = radius;
                 height = initialHeight;
                 acceptedHeight = height;
-                std::vector<void *> filter;
-                void *attrPtr = (void *)CGameObject_data.Get();
+                std::vector<unsigned int> filter;
+                unsigned int attrPtr = CGameObject_data.Get();
                 filter.push_back(attrPtr);
                 do
                 {
@@ -9244,9 +9250,9 @@ bool CCCreature::ControllerOverlaps(void *position)
                 a.z = 0.0f;
                 b.x = 0.0f;
                 b.y = 0.0f;
-                std::vector<void *> hits;
+                std::vector<unsigned int> hits;
                 b.z = 0.0f;
-                void *attr = (void *)CGameObject_data.Get();
+                unsigned int attr = CGameObject_data.Get();
                 hits.push_back(attr);
 
                 if (position != 0)
@@ -9265,7 +9271,8 @@ bool CCCreature::ControllerOverlaps(void *position)
                 a.z = a.z + half;
                 b.z = b.z - half;
 
-                return scene->OverlapCapsule(&b.x, &a.x, radius, 0x2011134, 0, &hits);
+                __pragma(inline_depth(0)) return scene->OverlapCapsule(&b.x, &a.x, radius, 0x2011134, 0, &hits);
+                __pragma(inline_depth())
             }
         }
     }
@@ -10741,15 +10748,16 @@ void CCCreature::UpdateController(float dt, const Math::Vector4f *pos)
                     work.e = 0.1f;
                 slopeSlideSpeed = slopeSlideSpeed * work.e;
             }
-            work.diff.z = -9.81f;
+            work.diff.z = DAT_00B0F274;
             work.flags = 0x2011134;
             physicsController->GetDebugPosition(&work.tmpO.x);
-            physicsController->Move(&work.diff.x, 0x2011134, 0.001f, (unsigned char *)&work.out1c, 1.0f, &work.flags);
+            physicsController->Move(&work.diff.x, 0x2011134, DAT_00B0F278, (unsigned char *)&work.out1c, 1.0f,
+                                    &work.flags);
             if (physicsController->IsCollidingUp())
             {
                 physicsController->SetPosition(&work.tmpO.x);
                 physicsController->SetStepOffset(0.0f);
-                physicsController->Move(&work.diff.x, 0x2011134, 0.001f, (unsigned char *)&work.out1c, 1.0f,
+                physicsController->Move(&work.diff.x, 0x2011134, DAT_00B0F278, (unsigned char *)&work.out1c, 1.0f,
                                         &work.flags);
                 physicsController->SetStepOffset(0.5f);
             }
@@ -13131,7 +13139,7 @@ void CCCreature::AIUpdate(float arg)
     UpdateCorpseDecay((int)(arg * 1000.0));
     if (notHeldByCutscene)
     {
-        SetShownInRoom(room != 0 && static_cast<CRoom *volatile &>(room)->GetDarknessLevel() < roomVisibilityThreshold);
+        SetShownInRoom(room != 0 && static_cast<CRoom *volatile &>(room)->GetDarknessLevel() < DAT_00B58750);
     }
     unsigned count = meleeRings.rings.InlineSize();
     for (unsigned int i = 0; i < (unsigned int)count; ++i)

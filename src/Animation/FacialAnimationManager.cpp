@@ -101,20 +101,6 @@ static __forceinline const K &MapKey(StringMap<T, K> &m, typename StringMap<T, K
     return c.second ? c.first->first : m.name;
 }
 
-template <> inline ECBase::ECDynArray<void *>::~ECDynArray()
-{
-}
-
-template <> inline __declspec(noinline) void std::vector<void *>::_Tidy()
-{
-    if (_Myfirst != 0)
-    {
-        _Destroy(_Myfirst, _Mylast);
-        this->_Alval.deallocate(_Myfirst, _Myend - _Myfirst);
-    }
-    _Myfirst = 0, _Mylast = 0, _Myend = 0;
-}
-
 #include "OC3Ent/Face/FxActorInstance.h"
 #include "OC3Ent/Face/FxString.h"
 #include "OC3Ent/Face/FxArrayBaseCopy.h"
