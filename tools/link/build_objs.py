@@ -295,6 +295,30 @@ def pch_obj_id(pch_info):
     return "%s:%s" % (pch_info.get("obj_path", ""), pch_info.get("obj_sha1", ""))
 
 
+# rel -> content signature (source + project-header closure bytes) that plan() hashed; compile checks it
+# again after compiling (a unit edited meanwhile is never published under the hash of its old content).
+PLAN_SIG = {}
+
+
+def content_sig(src):
+    """Digest of the bytes a compile of src reads: the source and its project-header closure, read now."""
+    return Deps(ROOT).digest(src, "")
+
+
+def guarded_compile(fn, f, rel, out_obj, work):
+    """fn(f, rel, out_obj, work), but a unit whose source or header changed while compiling is a failed
+    build (no object kept, nothing published to the cache, the next run builds it again)."""
+    row = fn(f, rel, out_obj, work)
+    want = PLAN_SIG.get(rel)
+    if want is not None and content_sig(f) != want:
+        out_obj.unlink(missing_ok=True)
+        return dict(
+            ok=False,
+            error="source or header changed while compiling; not recorded (rebuild)",
+        )
+    return row
+
+
 def plan(kind, manifest, only=None, force=False):
     """(files, {file: rel}, [(file, rel, hash)] to build): the units whose object is missing, failed, or older than
     their content hash (the flags, the source, every project header it includes, the checker). The one rule
@@ -344,6 +368,7 @@ def plan(kind, manifest, only=None, force=False):
                 )
                 extra += "|pch:" + pplan["hash"]
         h = deps.digest(f, extra)
+        PLAN_SIG[rel] = deps.digest(f, "")
         row = manifest.get(rel)
         if (
             force
@@ -456,9 +481,11 @@ def build(kind, jobs, only, force, use_cache=True):
             else None
         )
         if cdir:
-            row, reused = cached_compile(cdir, key, out, lambda: fn(f, rel, out, work))
+            row, reused = cached_compile(
+                cdir, key, out, lambda: guarded_compile(fn, f, rel, out, work)
+            )
         else:
-            row, reused = fn(f, rel, out, work), False
+            row, reused = guarded_compile(fn, f, rel, out, work), False
         row["hash"] = h
         row["cached"] = reused
         if cache_extra:

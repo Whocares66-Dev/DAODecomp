@@ -1,6 +1,3 @@
-// The original translation unit of the object 0x005CBCF0..0x005CF910 (tools/tu_map.py), functions in exe order
-// (tools/tu_restore.py).
-
 // Keep this expression at x87 precision until the result is passed to SetLod.
 #include "PCH/WorldPCH.h"
 #define SPEEDTREE_LOD_MAX(value, low) ((value) > (low) ? (value) : (low))

@@ -1,6 +1,3 @@
-// The original translation unit of the object 0x007753F0..0x0077F300 (tools/tu_map.py), functions in exe order
-// (tools/tu_restore.py).
-
 #include "PCH/GUIPCH.h"
 #include "LeftThumbstickMessage.h"
 #include "ECBase/ECString.h"
