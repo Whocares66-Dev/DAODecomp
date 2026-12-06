@@ -2067,7 +2067,7 @@ GUI::ShowContainerGUIMessage::ShowContainerGUIMessage(unsigned int container, un
 
 // From src/Messaging/0x0064DC30_AutoLevelUpMessage_AutoLevelUpMessage.cpp
 // FUNCTION: 0x0064DC30
-AutoLevelUpMessage::AutoLevelUpMessage(int value)
+inline __declspec(noinline) AutoLevelUpMessage::AutoLevelUpMessage(int value)
 {
     this->value = value;
 }
