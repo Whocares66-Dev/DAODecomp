@@ -116,6 +116,7 @@
 #include "Equipment.h"
 #include "StringPairEntry.h"
 #include "ThreatEntry.h"
+#include "GUI/GUIPaperdoll.h"
 
 Messages::ClassInfo LoadGameMessage::s_classInfo = {-1, 0};
 

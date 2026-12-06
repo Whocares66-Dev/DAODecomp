@@ -65,6 +65,55 @@ void Eclipse::GroupedInputMappings::AddMapperEntry(const unsigned int &key, cons
                                  const_cast<ECBase::ECString *>(&text), const_cast<bool *>(&flag));
 }
 
+struct BindModifierLocals
+{
+    BindModifierLocals()
+    {
+    }
+    unsigned int local_100;
+    InputWord local_fc;
+    unsigned int local_f8[4];
+    InputWord local_e8;
+    InputWord local_e4;
+    unsigned int local_e0[4];
+    InputWord local_d0;
+    InputWord local_cc;
+    unsigned int local_c8[4];
+    InputWord local_b8;
+    InputWord local_b4;
+    unsigned int local_b0[4];
+    InputWord local_a0;
+    InputWord local_9c;
+    unsigned int local_98[4];
+    InputWord local_88;
+    InputWord local_84;
+    unsigned int local_80[3];
+    InputWord local_74;
+    InputWord local_70;
+    unsigned int local_6c[4];
+    InputWord local_5c;
+    unsigned int local_58;
+    unsigned int local_54[3];
+    InputWord local_48;
+    InputWord local_44;
+    InputWord local_40;
+    InputWord local_3c;
+    InputWord local_38;
+    InputWord local_34;
+    InputWord local_30;
+    InputWord local_2c;
+    InputWord local_28;
+    InputWord local_24;
+    InputWord local_20;
+    InputWord local_1c;
+    InputWord local_18;
+    InputWord local_14;
+    InputWord local_10;
+    InputWord local_c;
+    InputWord local_8;
+    InputWord local_4;
+};
+
 // FUNCTION: 0x00892850
 void Eclipse::GroupedInputMappings::BindWithModifierVariants(const InputWord &keyRef, const int &inputRef,
                                                              bool withModifiers)
@@ -72,51 +121,7 @@ void Eclipse::GroupedInputMappings::BindWithModifierVariants(const InputWord &ke
     InputWord *key = const_cast<InputWord *>(&keyRef);
     int *input = const_cast<int *>(&inputRef);
     // Keep the compiler-assigned slots for the modifier temporaries.
-    struct
-    {
-        unsigned int local_100;
-        InputWord local_fc;
-        unsigned int local_f8[4];
-        InputWord local_e8;
-        InputWord local_e4;
-        unsigned int local_e0[4];
-        InputWord local_d0;
-        InputWord local_cc;
-        unsigned int local_c8[4];
-        InputWord local_b8;
-        InputWord local_b4;
-        unsigned int local_b0[4];
-        InputWord local_a0;
-        InputWord local_9c;
-        unsigned int local_98[4];
-        InputWord local_88;
-        InputWord local_84;
-        unsigned int local_80[3];
-        InputWord local_74;
-        InputWord local_70;
-        unsigned int local_6c[4];
-        InputWord local_5c;
-        unsigned int local_58;
-        unsigned int local_54[3];
-        InputWord local_48;
-        InputWord local_44;
-        InputWord local_40;
-        InputWord local_3c;
-        InputWord local_38;
-        InputWord local_34;
-        InputWord local_30;
-        InputWord local_2c;
-        InputWord local_28;
-        InputWord local_24;
-        InputWord local_20;
-        InputWord local_1c;
-        InputWord local_18;
-        InputWord local_14;
-        InputWord local_10;
-        InputWord local_c;
-        InputWord local_8;
-        InputWord local_4;
-    } locals;
+    BindModifierLocals locals;
     unsigned int deviceBits;
     unsigned int *word;
 
@@ -224,6 +229,110 @@ void Eclipse::GroupedInputMappings::BindWithModifierVariants(const InputWord &ke
     Input::Get()->AppendBinding(key, input);
 }
 
+struct BindPairModifierLocals
+{
+    BindPairModifierLocals()
+    {
+    }
+    unsigned int local_200;
+    InputWord local_1fc;
+    unsigned int local_1f8;
+    InputWord local_1f4;
+    unsigned int local_1f0[2];
+    InputWord local_1e8;
+    unsigned int local_1e4;
+    unsigned int local_1e0[3];
+    unsigned int local_1d4;
+    InputWord local_1d0;
+    InputWord local_1cc;
+    unsigned int local_1c8;
+    InputWord local_1c4;
+    unsigned int local_1c0[2];
+    InputWord local_1b8;
+    unsigned int local_1b4;
+    unsigned int local_1b0[3];
+    unsigned int local_1a4;
+    InputWord local_1a0;
+    InputWord local_19c;
+    unsigned int local_198;
+    InputWord local_194;
+    unsigned int local_190[2];
+    InputWord local_188;
+    unsigned int local_184;
+    unsigned int local_180[3];
+    unsigned int local_174;
+    InputWord local_170;
+    InputWord local_16c;
+    unsigned int local_168;
+    InputWord local_164;
+    unsigned int local_160[2];
+    InputWord local_158;
+    unsigned int local_154;
+    unsigned int local_150[3];
+    unsigned int local_144;
+    InputWord local_140;
+    InputWord local_13c;
+    unsigned int local_138;
+    InputWord local_134;
+    unsigned int local_130[2];
+    InputWord local_128;
+    unsigned int local_124;
+    unsigned int local_120[3];
+    unsigned int local_114;
+    InputWord local_110;
+    InputWord local_10c;
+    unsigned int local_108;
+    InputWord local_104;
+    unsigned int local_100;
+    InputWord local_fc;
+    InputWord local_f8;
+    unsigned int local_f4[4];
+    InputWord local_e4;
+    InputWord local_e0;
+    unsigned int local_dc[4];
+    InputWord local_cc;
+    InputWord local_c8;
+    unsigned int local_c4[3];
+    InputWord local_b8;
+    InputWord local_b4;
+    unsigned int local_b0[5];
+    InputWord local_9c;
+    InputWord local_98;
+    unsigned int local_94[5];
+    InputWord local_80;
+    InputWord local_7c;
+    InputWord local_78;
+    InputWord local_74;
+    InputWord local_70;
+    InputWord local_6c;
+    InputWord local_68;
+    InputWord local_64;
+    InputWord local_60;
+    InputWord local_5c;
+    InputWord local_58;
+    InputWord local_54;
+    InputWord local_50;
+    InputWord local_4c;
+    InputWord local_48;
+    InputWord local_44;
+    InputWord local_40;
+    InputWord local_3c;
+    InputWord local_38;
+    InputWord local_34;
+    InputWord local_30;
+    InputWord local_2c;
+    InputWord local_28;
+    InputWord local_24;
+    InputWord local_20;
+    InputWord local_1c;
+    InputWord local_18;
+    InputWord local_14;
+    InputWord local_10;
+    InputWord local_c;
+    InputWord local_8;
+    InputWord local_4;
+};
+
 // FUNCTION: 0x00892DC0
 void Eclipse::GroupedInputMappings::BindPairWithModifierVariants(const InputWord &firstKeyRef,
                                                                  const InputWord &secondKeyRef, const int &inputRef,
@@ -233,106 +342,7 @@ void Eclipse::GroupedInputMappings::BindPairWithModifierVariants(const InputWord
     InputWord *secondKey = const_cast<InputWord *>(&secondKeyRef);
     int *input = const_cast<int *>(&inputRef);
     // Keep the compiler-assigned slots for the modifier temporaries.
-    struct
-    {
-        unsigned int local_200;
-        InputWord local_1fc;
-        unsigned int local_1f8;
-        InputWord local_1f4;
-        unsigned int local_1f0[2];
-        InputWord local_1e8;
-        unsigned int local_1e4;
-        unsigned int local_1e0[3];
-        unsigned int local_1d4;
-        InputWord local_1d0;
-        InputWord local_1cc;
-        unsigned int local_1c8;
-        InputWord local_1c4;
-        unsigned int local_1c0[2];
-        InputWord local_1b8;
-        unsigned int local_1b4;
-        unsigned int local_1b0[3];
-        unsigned int local_1a4;
-        InputWord local_1a0;
-        InputWord local_19c;
-        unsigned int local_198;
-        InputWord local_194;
-        unsigned int local_190[2];
-        InputWord local_188;
-        unsigned int local_184;
-        unsigned int local_180[3];
-        unsigned int local_174;
-        InputWord local_170;
-        InputWord local_16c;
-        unsigned int local_168;
-        InputWord local_164;
-        unsigned int local_160[2];
-        InputWord local_158;
-        unsigned int local_154;
-        unsigned int local_150[3];
-        unsigned int local_144;
-        InputWord local_140;
-        InputWord local_13c;
-        unsigned int local_138;
-        InputWord local_134;
-        unsigned int local_130[2];
-        InputWord local_128;
-        unsigned int local_124;
-        unsigned int local_120[3];
-        unsigned int local_114;
-        InputWord local_110;
-        InputWord local_10c;
-        unsigned int local_108;
-        InputWord local_104;
-        unsigned int local_100;
-        InputWord local_fc;
-        InputWord local_f8;
-        unsigned int local_f4[4];
-        InputWord local_e4;
-        InputWord local_e0;
-        unsigned int local_dc[4];
-        InputWord local_cc;
-        InputWord local_c8;
-        unsigned int local_c4[3];
-        InputWord local_b8;
-        InputWord local_b4;
-        unsigned int local_b0[5];
-        InputWord local_9c;
-        InputWord local_98;
-        unsigned int local_94[5];
-        InputWord local_80;
-        InputWord local_7c;
-        InputWord local_78;
-        InputWord local_74;
-        InputWord local_70;
-        InputWord local_6c;
-        InputWord local_68;
-        InputWord local_64;
-        InputWord local_60;
-        InputWord local_5c;
-        InputWord local_58;
-        InputWord local_54;
-        InputWord local_50;
-        InputWord local_4c;
-        InputWord local_48;
-        InputWord local_44;
-        InputWord local_40;
-        InputWord local_3c;
-        InputWord local_38;
-        InputWord local_34;
-        InputWord local_30;
-        InputWord local_2c;
-        InputWord local_28;
-        InputWord local_24;
-        InputWord local_20;
-        InputWord local_1c;
-        InputWord local_18;
-        InputWord local_14;
-        InputWord local_10;
-        InputWord local_c;
-        InputWord local_8;
-        InputWord local_4;
-    } locals;
+    BindPairModifierLocals locals;
     unsigned int deviceBits;
     unsigned int *word;
     if (withModifiers != 0)

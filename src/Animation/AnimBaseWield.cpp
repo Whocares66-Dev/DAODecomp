@@ -195,6 +195,29 @@ Graphics::IBaseObject *AnimBaseWield::GetWeapon(int slot)
     return 0;
 }
 
+struct WeaponAttachVectors
+{
+    WeaponAttachVectors()
+    {
+    }
+    ~WeaponAttachVectors()
+    {
+    }
+    Quaternion rotation;
+    Quaternion inverse;
+    __declspec(align(16)) Vector3 rotated;
+    __declspec(align(16)) Quaternion orientation;
+    __declspec(align(16)) Vector3 scaled;
+    __declspec(align(16)) Vector3 axis;
+};
+
+struct WeaponAttachment
+{
+    float baseOffset;
+    GraphicsStructures::Object *object;
+    float weaponOffset;
+};
+
 // FUNCTION: 0x00A66B70
 bool AnimBaseWield::AttachWeaponToNode(unsigned int slot, unsigned int attachmentRow, unsigned short appearance,
                                        char gender, unsigned int baseItem, unsigned int weaponItem)
@@ -206,12 +229,7 @@ bool AnimBaseWield::AttachWeaponToNode(unsigned int slot, unsigned int attachmen
         Graphics::IBaseObject *weapon = GetWeapon(slot);
         if (weapon != 0)
         {
-            struct
-            {
-                float baseOffset;
-                GraphicsStructures::Object *object;
-                float weaponOffset;
-            } attachment;
+            WeaponAttachment attachment;
             attachment.object = static_cast<GraphicsStructures::Object *>(weapon);
             if (attachment.object != 0)
             {
@@ -250,15 +268,7 @@ bool AnimBaseWield::AttachWeaponToNode(unsigned int slot, unsigned int attachmen
                             translation.w = 1.0f;
                             if (!(unsigned char)Math::IsWithinTolerance(offset, 0.0f, 1e-06f))
                             {
-                                struct
-                                {
-                                    Quaternion rotation;
-                                    Quaternion inverse;
-                                    __declspec(align(16)) Vector3 rotated;
-                                    __declspec(align(16)) Quaternion orientation;
-                                    __declspec(align(16)) Vector3 scaled;
-                                    __declspec(align(16)) Vector3 axis;
-                                } vectors;
+                                WeaponAttachVectors vectors;
                                 vectors.rotation.x = 0.0f;
                                 vectors.rotation.y = 0.0f;
                                 vectors.rotation.z = 0.0f;

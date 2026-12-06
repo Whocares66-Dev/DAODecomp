@@ -24,6 +24,9 @@ extern CClientOptions *g_ClientOptions;
 
 struct AxisTemps
 {
+    AxisTemps()
+    {
+    }
     InputWord w;
     InputWord s;
 };
@@ -989,20 +992,6 @@ void ECInput::RawInputWin32::Poll(void *arg)
     PollKeyboard((ECBase::ECDynArray<Event> *)arg);
     ReadMouse((ECBase::ECDynArray<Event> *)arg);
     RefreshDeviceStates();
-}
-
-// FUNCTION: 0x00880520
-ECInput::Event::Event(unsigned int *word, unsigned int *state, unsigned int timestamp, unsigned int sequence)
-    : key(word, state)
-{
-    this->timestamp = timestamp;
-    this->sequence = sequence;
-}
-
-// FUNCTION: 0x00880550
-InputMapper::KeyWord ECInput::Event::GetKeyWord() const
-{
-    return key;
 }
 
 // Defined here (away from InputMapper.cpp's noinline std::vector<Messages::Message *>::_Tidy)
