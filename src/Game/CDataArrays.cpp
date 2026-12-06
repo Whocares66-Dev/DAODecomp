@@ -127,6 +127,21 @@ int CDataArrays::NotEquals(const CDataArrays *other)
     return !result;
 }
 
+// Folded with GraphicsStructures::Array<Vector3f>::operator= (0x00A59E50).
+template <>
+GraphicsStructures::Array<Math::Vector4f> &GraphicsStructures::Array<Math::Vector4f>::operator=(const Array &other)
+{
+    size = other.size;
+    capacity = other.capacity;
+    if (data != 0)
+    {
+        delete[] data;
+    }
+    memcpy((void *)(data = reinterpret_cast<Math::Vector4f *>(new Vector3f[other.capacity])), other.data,
+           size * sizeof(*data));
+    return *this;
+}
+
 // FUNCTION: 0x00A59F10
 Math::Vector4f *CDataArrays::GetVector(unsigned int index)
 {
@@ -323,21 +338,6 @@ template <> GraphicsStructures::Array<Math::PointUA4f>::Array(const Array &other
 {
     data = 0;
     *this = other;
-}
-
-// Folded with GraphicsStructures::Array<Vector3f>::operator= (0x00A59E50).
-template <>
-GraphicsStructures::Array<Math::Vector4f> &GraphicsStructures::Array<Math::Vector4f>::operator=(const Array &other)
-{
-    size = other.size;
-    capacity = other.capacity;
-    if (data != 0)
-    {
-        delete[] data;
-    }
-    memcpy((void *)(data = reinterpret_cast<Math::Vector4f *>(new Vector3f[other.capacity])), other.data,
-           size * sizeof(*data));
-    return *this;
 }
 
 // From src/Resources/0x00A5A890_Gff4_BlockRef_SetListElementFloat.cpp

@@ -64,16 +64,3 @@ template <> General::SafePointerList<Renderer::ObjectNodeLightReference>::~SafeP
         list.Back();
     }
 }
-
-// From src/Core/0x0046A5C0_General_SafePointerList_ReleaseStrongReference.cpp
-// FUNCTION: 0x0046A5C0
-template <> int General::SafePointerList<Renderer::ObjectNodeLightReference>::ReleaseStrongReference()
-{
-    int count = --strongCount;
-    if (count == 0)
-    {
-        delete this;
-        return 0;
-    }
-    return count;
-}

@@ -80,6 +80,22 @@ template __declspec(noinline) void vector<MeleeRing *>::resize(size_type); // 0x
 
 }
 
+struct __declspec(align(16)) PlaceFacesAwayPair
+{
+    Math::Vector4f dir;
+    Math::Vector4f norm;
+    PlaceFacesAwayPair()
+    {
+    }
+};
+
+__declspec(noinline) inline void Core::PointerArray::Free() throw()
+{
+    ::operator delete(data);
+    data = 0;
+    count = 0;
+}
+
 // From src/Game/0x007CACE0_MeleeRing_ClampRadius.cpp
 // FUNCTION: 0x007CACE0
 void MeleeRing::ClampRadius()
@@ -577,11 +593,7 @@ Vector3 *MeleeRing::PlaceDirection(Vector3 *out, unsigned int *index)
 bool MeleeRing::PlaceFacesAway(unsigned int *index, const Math::Vector4f *point)
 {
     float dot;
-    __declspec(align(16)) struct
-    {
-        Math::Vector4f dir;
-        Math::Vector4f norm;
-    } t;
+    PlaceFacesAwayPair t;
     PlaceDirection((Vector3 *)&t.dir, index);
     __declspec(align(16)) Math::Vector4f diff;
     *(__m128 *)&diff = _mm_sub_ps(*(const __m128 *)point, *(const __m128 *)&centre);
@@ -826,13 +838,6 @@ struct LodLess
         return a.second < b.second;
     }
 };
-
-__declspec(noinline) inline void Core::PointerArray::Free() throw()
-{
-    ::operator delete(data);
-    data = 0;
-    count = 0;
-}
 
 // From src/Game/0x007CBCA0_MeleeRings_BuildEdgeDistanceKeys.cpp
 // FUNCTION: 0x007CBCA0
