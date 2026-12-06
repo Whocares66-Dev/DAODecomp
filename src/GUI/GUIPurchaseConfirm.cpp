@@ -46,11 +46,6 @@ Messages::ClassInfo CancelPurchaseMessage::s_classInfo = {-1, 0};
 
 unsigned int CancelPurchaseMessage::GetType::s_guard;
 
-// FUNCTION: 0x00724610
-GUI::GUIPurchaseConfirm::~GUIPurchaseConfirm()
-{
-}
-
 // From src/Messaging/0x00724630_ConfirmPurchaseMessage_Create.cpp
 // FUNCTION: 0x00724630
 ConfirmPurchaseMessage *ConfirmPurchaseMessage::Create()
