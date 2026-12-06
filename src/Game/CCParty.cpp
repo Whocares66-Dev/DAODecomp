@@ -13,20 +13,26 @@ namespace ECBase
 template <> ECDynArray<CCCreature *>::ECDynArray(unsigned int);
 } // namespace ECBase
 
-// External std::vector / Attribute COMDATs owned by GUIScreenshots.cpp, PartyTacticEntry.cpp,
-// GroupHostility.cpp, AbilityGUIInfo.cpp, ClientAIMaster.cpp, GUIPaperdollScene.cpp.
+// External std::vector / Attribute / ECDynArray COMDATs owned by GUIScreenshots.cpp,
+// PartyTacticEntry.cpp, GroupHostility.cpp, AbilityGUIInfo.cpp, ClientAIMaster.cpp,
+// GUIPaperdollScene.cpp, and AIMaster.cpp.
 typedef SmartData::Attribute<bool, SmartData::NoMemberLookup> CCPartyBoolAttr;
 template <>
 void std::vector<CCPartyBoolAttr>::_Insert_n(std::vector<CCPartyBoolAttr>::iterator, size_type,
                                              const CCPartyBoolAttr &);
 template <> std::vector<CCPartyBoolAttr> &std::vector<CCPartyBoolAttr>::operator=(const std::vector<CCPartyBoolAttr> &);
+template <> ECBase::ECDynArray<unsigned int>::ECDynArray(unsigned int);
 template <>
 SmartData::Attribute<bool, SmartData::NoMemberLookup>::Attribute(
     const SmartData::Attribute<bool, SmartData::NoMemberLookup> &);
 template <> SmartData::Attribute<bool, SmartData::NoMemberLookup>::~Attribute();
+template <> SmartData::Attribute<TlkString, SmartData::NoMemberLookup>::Attribute(const LocString &);
 template <> SmartData::Attribute<TlkString, SmartData::NoMemberLookup>::~Attribute();
+template <> SmartData::Attribute<unsigned int, SmartData::NoMemberLookup>::Attribute(const unsigned int &);
 template <> SmartData::Attribute<unsigned int, SmartData::NoMemberLookup>::~Attribute();
+template <> SmartData::Attribute<int, SmartData::NoMemberLookup>::Attribute(const int &);
 template <> SmartData::Attribute<int, SmartData::NoMemberLookup>::~Attribute();
+template <> SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup>::Attribute(const ECBase::ECString &);
 template <> SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup>::~Attribute();
 template <> SmartData::Attribute<CCCreature *, SmartData::PointerMemberLookup>::~Attribute();
 
@@ -846,7 +852,17 @@ void *HideUberAlertMessage::GetName()
     return (void *)&s_name;
 }
 
-// FUNCTION: 0x0062F560 ECBase::ECDynArray<CCCreature *>::operator[]
+// FUNCTION: 0x0062F560
+template <> inline CCCreature *&ECBase::ECDynArray<CCCreature *>::operator[](unsigned int n)
+{
+    if (n < InlineSize())
+    {
+        if (!(n < InlineSize()))
+            _invalid_parameter_noinfo();
+        return *(this->_Myfirst + n);
+    }
+    return s_default;
+}
 
 // FUNCTION: 0x0062F820
 void CCParty::SendInventoryFullTelemetry(bool *added)
@@ -917,7 +933,9 @@ bool CCParty::IsPerceivingHostiles()
     bool found = false;
     for (unsigned i = 0; i < activePartyIds.InlineSize(); ++i)
     {
-        CCCreature *creature = g_clientExoApp->GetCreatureById(activePartyIds[i]);
+        unsigned int *elem = (i < activePartyIds.InlineSize()) ? activePartyIds.RawFirst() + i
+                                                               : &ECBase::ECDynArray<unsigned int>::s_default;
+        CCCreature *creature = g_clientExoApp->GetCreatureById(*elem);
         if (creature && creature->IsPerceivingHostiles())
         {
             found = true;
@@ -1147,7 +1165,9 @@ void CCParty::RefreshMembers()
     unsigned int count = activePartyIds.InlineSize();
     for (unsigned int i = 0; i < count; ++i)
     {
-        CCCreature *c = g_clientExoApp->GetCreatureById(activePartyIds[i]);
+        unsigned int *elem = (i < activePartyIds.InlineSize()) ? activePartyIds.RawFirst() + i
+                                                               : &ECBase::ECDynArray<unsigned int>::s_default;
+        CCCreature *c = g_clientExoApp->GetCreatureById(*elem);
         if (c != 0)
         {
             c->UpdatePartyAreaSlot();
@@ -1161,7 +1181,9 @@ void CCParty::RemoveMembersAreaEntries()
     unsigned int count = activePartyIds.InlineSize();
     for (unsigned int i = 0; i < count; ++i)
     {
-        CCCreature *c = g_clientExoApp->GetCreatureById(activePartyIds[i]);
+        unsigned int *elem = (i < activePartyIds.InlineSize()) ? activePartyIds.RawFirst() + i
+                                                               : &ECBase::ECDynArray<unsigned int>::s_default;
+        CCCreature *c = g_clientExoApp->GetCreatureById(*elem);
         if (c != 0)
         {
             c->ReleaseAreaSlot();

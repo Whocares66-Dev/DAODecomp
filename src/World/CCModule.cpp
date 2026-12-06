@@ -5,7 +5,6 @@
 #include "SmartData/Attribute.h"
 
 template <> unsigned int SmartData::Attribute<unsigned int>::Get() const throw();
-template <> void std::vector<unsigned int>::push_back(const unsigned int &);
 
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
@@ -247,6 +246,22 @@ static __forceinline void AddNamedSource(const ECBase::ECString &name, unsigned 
     ECResMan::Manager()->AddSource(&name, flag, priority, skip, 0, p6, 0);
 }
 
+// FUNCTION: 0x005FE060
+inline ArrivalPoint::~ArrivalPoint()
+{
+}
+
+// FUNCTION: 0x005FE0C0
+ArrivalPoint::ArrivalPoint()
+{
+    position.x = 0.0f;
+    position.y = 0.0f;
+    position.z = 0.0f;
+    facing.x = 0.0f;
+    facing.y = 0.0f;
+    facing.z = 0.0f;
+}
+
 // From src/World/0x005FE140_CCModule_DropAreaList.cpp
 // FUNCTION: 0x005FE140
 void CCModule::DropAreaList()
@@ -338,7 +353,17 @@ CCArea *CCModule::CurrentArea()
     return area;
 }
 
-// FUNCTION: 0x005FE5E0 ECBase::ECDynArray<TagIndexEntry >::At
+// FUNCTION: 0x005FE5E0
+template <> inline void *ECBase::ECDynArray<TagIndexEntry>::At(unsigned int n)
+{
+    if (n < (this->_Myfirst == 0 ? 0u : (unsigned int)(this->_Mylast - this->_Myfirst)))
+    {
+        if (!(n < (this->_Myfirst == 0 ? 0u : (unsigned int)(this->_Mylast - this->_Myfirst))))
+            _invalid_parameter_noinfo();
+        return this->_Myfirst + n;
+    }
+    return &s_default;
+}
 
 // From src/Resources/0x005FE630_Gff4_BlockRef_SetVector3.cpp
 // FUNCTION: 0x005FE630
@@ -1461,10 +1486,6 @@ void ReleaseAll();
 
 // The game calls the GetTickCount import thunk directly.
 extern "C" unsigned long __stdcall GetTickCount();
-
-__forceinline ArrivalPoint::~ArrivalPoint()
-{
-}
 
 // FUNCTION: 0x00603E70
 CCModule::~CCModule()
