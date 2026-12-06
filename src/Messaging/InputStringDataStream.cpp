@@ -23,6 +23,8 @@ extern unsigned int __security_cookie;
 
 void __fastcall __security_check_cookie(unsigned int cookie);
 
+namespace Messages
+{
 // Messages::DataStream's virtual destructor is the header's inline empty body;
 // this unit emits its out-of-line copy for DataStream's vftable, which the
 // constructor below needs.
@@ -31,48 +33,34 @@ void __fastcall __security_check_cookie(unsigned int cookie);
 // From
 // src/Messaging/0x004EA3C0_Messages_InputStringDataStream_InputStringDataStream.cpp
 
-namespace Messages
-{
 // FUNCTION: 0x004EA3C0
 InputStringDataStream::~InputStringDataStream()
 {
 }
 
-} // namespace Messages
 // From src/Messaging/0x004EA430_Messages_InputStringDataStream_ReadUInt8.cpp
 // FUNCTION: 0x004EA430
-namespace Messages
-{
 void InputStringDataStream::ReadUInt8(void *out)
 {
     FUN_004D29F0(InputStringDataStream_data, *(unsigned char *)out);
 }
-} // namespace Messages
 
 // From src/Messaging/0x004EA450_Messages_InputStringDataStream_ReadInt2.cpp
 // FUNCTION: 0x004EA450
-namespace Messages
-{
 void InputStringDataStream::ReadInt2(void *out)
 {
     StreamReadInt2(&InputStringDataStream_data, static_cast<int *>(out));
 }
-} // namespace Messages
 
 // From src/Messaging/0x004EA470_Messages_InputStringDataStream_ReadInt4.cpp
 // FUNCTION: 0x004EA470
-namespace Messages
-{
 void InputStringDataStream::ReadInt4(void *out)
 {
     StreamReadInt4(&InputStringDataStream_data, static_cast<int *>(out));
 }
-} // namespace Messages
 
 // From src/Messaging/0x004EA490_Messages_InputStringDataStream_ReadFloat4.cpp
 // FUNCTION: 0x004EA490
-namespace Messages
-{
 void InputStringDataStream::ReadFloat4(void *out)
 {
     StreamReadFloat4(&InputStringDataStream_data, static_cast<float *>(out));
@@ -89,23 +77,17 @@ void InputStringDataStream::SetText(const ECBase::ECString &text)
     InputStringDataStream_data.str(std::wstring(text.c_str()));
 }
 
-} // namespace Messages
 // FUNCTION: 0x004EA5A0 std::operator>><wchar_t,std::char_traits<wchar_t> >
 
 // From src/Messaging/0x004EA9E0_Messages_InputStringDataStream_ReadWChar.cpp
 // FUNCTION: 0x004EA9E0
-namespace Messages
-{
 void InputStringDataStream::ReadWChar(void *out)
 {
     std::operator>>(InputStringDataStream_data, *(wchar_t *)out);
 }
-} // namespace Messages
 
 // From src/Messaging/0x004EAB70_Messages_InputStringDataStream_ReadString.cpp
 // FUNCTION: 0x004EAB70
-namespace Messages
-{
 void InputStringDataStream::ReadString(void *out)
 {
     wchar_t c = 0;
@@ -122,12 +104,9 @@ void InputStringDataStream::ReadString(void *out)
         static_cast<ECBase::ECString *>(out)->ReadFrom(InputStringDataStream_data);
     }
 }
-} // namespace Messages
 
 // From src/Messaging/0x004EAC00_Messages_InputStringDataStream_ReadBool.cpp
 // FUNCTION: 0x004EAC00
-namespace Messages
-{
 void InputStringDataStream::ReadBool(void *out)
 {
     InputStringDataStream_data.operator>>(*(bool *)out);
@@ -148,50 +127,38 @@ void Messages::InputStringDataStream::ReadUInt16(void *out)
     InputStringDataStream_data >> *(unsigned short *)out;
 }
 
-// From src/Messaging/0x004EAC30_Messages_InputStringDataStream_ReadInt32.cpp
-// FUNCTION: 0x004EAC30
 namespace Messages
 {
+// From src/Messaging/0x004EAC30_Messages_InputStringDataStream_ReadInt32.cpp
+// FUNCTION: 0x004EAC30
 void InputStringDataStream::ReadInt32(void *out)
 {
     InputStringDataStream_data.operator>>(*(int *)out);
 }
-} // namespace Messages
 
 // From src/Messaging/0x004EAC40_Messages_InputStringDataStream_ReadUInt32.cpp
 // FUNCTION: 0x004EAC40
-namespace Messages
-{
 void InputStringDataStream::ReadUInt32(void *out)
 {
     InputStringDataStream_data.operator>>(*(unsigned int *)out);
 }
-} // namespace Messages
 
 // From src/Messaging/0x004EAC50_Messages_InputStringDataStream_ReadFloat.cpp
 // FUNCTION: 0x004EAC50
-namespace Messages
-{
 void InputStringDataStream::ReadFloat(void *out)
 {
     InputStringDataStream_data.operator>>(*(float *)out);
 }
-} // namespace Messages
 
 // From
 // src/Messaging/0x004EAC60_Messages_InputStringDataStream_InputStringDataStream.cpp
 // FUNCTION: 0x004EAC60
-namespace Messages
-{
 InputStringDataStream::InputStringDataStream() : InputStringDataStream_data(3)
 {
 }
-} // namespace Messages
 
 // From src/Messaging/0x004EACC0_Messages_InputStringDataStream_ReadLine.cpp
 // FUNCTION: 0x004EACC0
-namespace Messages
-{
 void InputStringDataStream::ReadLine(void *out)
 {
     wchar_t buf[256];

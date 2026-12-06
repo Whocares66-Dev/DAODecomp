@@ -21,7 +21,6 @@
 #include "ECBase/ECString.h"
 #include <sstream>
 #include <vector>
-#pragma intrinsic(wcslen)
 
 bool IsLogSuppressed();
 

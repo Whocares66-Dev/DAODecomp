@@ -630,6 +630,8 @@ bool Physics::PhysicsScene::GroupsMaskEquals(const NxGroupsMask &a, const NxGrou
     return false;
 }
 
+namespace Physics
+{
 // The base's inline virtual, emitted with its vftable.
 // FUNCTION: 0x00821570 NXU_userNotify::NXU_preNotifySceneInstance
 
@@ -637,8 +639,6 @@ bool Physics::PhysicsScene::GroupsMaskEquals(const NxGroupsMask &a, const NxGrou
 
 // FUNCTION: 0x008219F0 NxBoxControllerDesc::isValid
 
-namespace Physics
-{
 // FUNCTION: 0x00821A40
 void PhysicsActorPairFiltering::onActorPairs(NxActorPairFilter *pairs, NxU32 count)
 {
@@ -1013,14 +1013,14 @@ template <> inline Physics::PhysicsScene::PhysicsEntityReport<unsigned int>::~Ph
 {
 }
 
+namespace Physics
+{
 // FUNCTION: 0x00823460 Physics::VariableSetPool<PhysicsNxActorVariableSet<NxMat34>>::Release
 
 // FUNCTION: 0x00823580 Physics::VariableSetPool<PhysicsNxActorVariableSet<NxQuat>>::Release
 
 // FUNCTION: 0x008236A0 Physics::VariableSetPool<PhysicsNxActorVariableSet<NxVec3>>::Release
 
-namespace Physics
-{
 // FUNCTION: 0x008237C0
 template <>
 void VariableSetPool<Physics::PhysicsNxActorVariableSet_Unknown16>::Release(PhysicsNxActorVariableSet_Unknown16 **item)
@@ -1041,7 +1041,6 @@ void VariableSetPool<Physics::PhysicsNxActorVariableSet_Unknown16>::Release(Phys
     items[count] = *item;
     *item = 0;
 }
-} // namespace Physics
 
 // FUNCTION: 0x008238E0 Physics::VariableSetPool<PhysicsNxClothVariableSet<float>>::Release
 
@@ -1049,8 +1048,6 @@ void VariableSetPool<Physics::PhysicsNxActorVariableSet_Unknown16>::Release(Phys
 
 // FUNCTION: 0x00823BE0 Physics::VariableSetPool<PhysicsNxActorVariableSet<NxQuat>>::ReleaseAll
 
-namespace Physics
-{
 // FUNCTION: 0x00823C30
 template <> void VariableSetPool<PhysicsNxActorVariableSet<NxVec3> >::ReleaseAll()
 {
@@ -1066,12 +1063,9 @@ template <> void VariableSetPool<PhysicsNxActorVariableSet<NxVec3> >::ReleaseAll
     }
     count = 0;
 }
-} // namespace Physics
 
 // FUNCTION: 0x00823C80 Physics::VariableSetPool<PhysicsNxActorVariableSet_Unknown16>::ReleaseAll
 
-namespace Physics
-{
 // FUNCTION: 0x00823CD0
 template <> void VariableSetPool<PhysicsNxClothVariableSet<float> >::ReleaseAll()
 {
@@ -1478,6 +1472,8 @@ template <> inline __declspec(noinline) ECBase::ECDynArray<Physics::ShapeUserRec
     }
 }
 
+namespace Physics
+{
 // FUNCTION: 0x00827C50 Physics::VariableSetPool<PhysicsNxActorVariableSet<NxMat34>>::Grow
 
 // FUNCTION: 0x00827D10 Physics::VariableSetPool<PhysicsNxActorVariableSet<NxMat34>>::Allocate
@@ -1490,8 +1486,6 @@ template <> inline __declspec(noinline) ECBase::ECDynArray<Physics::ShapeUserRec
 
 // FUNCTION: 0x00828060 Physics::VariableSetPool<PhysicsNxActorVariableSet<NxVec3>>::Allocate
 
-namespace Physics
-{
 // FUNCTION: 0x00828150
 template <> bool VariableSetPool<PhysicsNxActorVariableSet_Unknown16>::Grow(unsigned int count)
 {
@@ -2373,6 +2367,8 @@ bool Physics::PhysicsScene::LoadStaticPhysics(void *data, bool flag)
     return result;
 }
 
+namespace Physics
+{
 // The material table's operator[], out of line (CreateMaterial).
 // FUNCTION: 0x0082BC80 stdext::hash_map<unsigned int,Physics::MaterialPrototype *>::operator[]
 
@@ -2388,8 +2384,6 @@ bool Physics::PhysicsScene::LoadStaticPhysics(void *data, bool flag)
 
 // FUNCTION: 0x0082C070 Physics::VariableSetPool<PhysicsNxActorVariableSet<NxVec3>>::Acquire
 
-namespace Physics
-{
 // FUNCTION: 0x0082C090
 template <>
 VariableSetPool<PhysicsNxActorVariableSet_Unknown16>::VariableSetPool(unsigned int capacity)

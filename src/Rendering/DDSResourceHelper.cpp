@@ -270,9 +270,9 @@ __declspec(noinline) bool __cdecl TexManager::DDS::IsVolume(const unsigned char 
     return false;
 }
 
-// FUNCTION: 0x0084B0E0
 namespace TexManager
 {
+// FUNCTION: 0x0084B0E0
 unsigned int *__cdecl DDS::GetFormatInfo(const void *pixelFormat)
 {
     static const unsigned int s_formatInfo[50] = {

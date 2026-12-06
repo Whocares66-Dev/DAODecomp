@@ -2331,9 +2331,9 @@ ECBase::ECString Gff4::Block::ReadStringChecked(unsigned int offset, TypeWord ty
     return ECBase::ECString();
 }
 
-// FUNCTION: 0x004785E0
 namespace Gff4
 {
+// FUNCTION: 0x004785E0
 unsigned int ReadUint32(void *block, unsigned int offset)
 {
     return *(unsigned int *)(offset + (int)((Block *)block)->data);
@@ -4917,10 +4917,10 @@ Online::DatedRecord::DatedRecord(const DatedRecord &other)
 {
 }
 
-// From src/Online/0x00485DE0_Online_DatedRecord_operator.cpp
-// FUNCTION: 0x00485DE0
 namespace Online
 {
+// From src/Online/0x00485DE0_Online_DatedRecord_operator.cpp
+// FUNCTION: 0x00485DE0
 DatedRecord &DatedRecord::operator=(const DatedRecord &other)
 {
     date = other.date;
@@ -5283,10 +5283,10 @@ static __forceinline void DiscardNarrow(const ECBase::ECString &msg)
     msg.ToNarrow();
 }
 
-// From src/Online/0x00486A90_Online_DatedRecord_DatedRecord.cpp
-// FUNCTION: 0x00486A90
 namespace Online
 {
+// From src/Online/0x00486A90_Online_DatedRecord_DatedRecord.cpp
+// FUNCTION: 0x00486A90
 DatedRecord::DatedRecord() : imageTextInfo(ECBase::ECString())
 {
 }

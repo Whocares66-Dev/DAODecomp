@@ -658,22 +658,19 @@ ScriptVariable *ScriptVariableTable::FindVariable(ScriptVariableKey *key, unsign
     return 0;
 }
 
-// From src/Resources/0x00702E20_Gff4_ValueRef_ReadDword.cpp
-// FUNCTION: 0x00702E20
 namespace Gff4
 {
+// From src/Resources/0x00702E20_Gff4_ValueRef_ReadDword.cpp
+// FUNCTION: 0x00702E20
 unsigned int ValueRef::ReadDword()
 {
     unsigned int value;
     memcpy(&value, block->bytes + block->base + offset, sizeof(value));
     return value;
 }
-} // namespace Gff4
 
 // From src/Resources/0x00702E30_Gff4_ValueRef_ReadString.cpp
 // FUNCTION: 0x00702E30
-namespace Gff4
-{
 ECBase::ECString ValueRef::ReadString()
 {
     return ReadStringAt(block->bytes + block->base, offset);

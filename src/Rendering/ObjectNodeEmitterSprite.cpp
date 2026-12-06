@@ -360,10 +360,10 @@ GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpritePar
     ReleaseDrawBatch();
 }
 
-// FUNCTION: 0x00551450 GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpriteParticle>::FillQuadsStandardVertex
-
 namespace Physics
 {
+// FUNCTION: 0x00551450 GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpriteParticle>::FillQuadsStandardVertex
+
 float __cdecl GetShapeVolume(NxShape *shape);
 
 } // namespace Physics

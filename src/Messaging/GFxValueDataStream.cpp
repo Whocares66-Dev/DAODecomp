@@ -39,10 +39,10 @@ Messages::GFxValueDataStream::GFxValueDataStream()
     index = 0;
 }
 
-// From src/Messaging/0x005270F0_Messages_GFxValueDataStream_ReadBool.cpp
-// FUNCTION: 0x005270F0
 namespace Messages
 {
+// From src/Messaging/0x005270F0_Messages_GFxValueDataStream_ReadBool.cpp
+// FUNCTION: 0x005270F0
 void GFxValueDataStream::ReadBool(void *out)
 {
     if (index < count)
@@ -112,10 +112,10 @@ void Messages::GFxValueDataStream::ReadUInt32(void *out)
     }
 }
 
-// From src/Messaging/0x00527260_Messages_GFxValueDataStream_ReadFloat.cpp
-// FUNCTION: 0x00527260
 namespace Messages
 {
+// From src/Messaging/0x00527260_Messages_GFxValueDataStream_ReadFloat.cpp
+// FUNCTION: 0x00527260
 void GFxValueDataStream::ReadFloat(void *out)
 {
     unsigned int i = index;

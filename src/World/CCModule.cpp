@@ -1037,10 +1037,11 @@ void CCModule::GetObjectsInAreaByTag(ECBase::ECString *tag, CCArea *area, std::v
     }
 }
 
-// FUNCTION: 0x00601BA0 ECBase::ECDynArray<Gff4::ListReader>::ECDynArray
-// the default element is all zero words
 namespace ECBase
 {
+// FUNCTION: 0x00601BA0 ECBase::ECDynArray<Gff4::ListReader>::ECDynArray
+// the default element is all zero words
+
 template <> __forceinline void ECDynArrayResizeDefault(std::vector<WStringMap<int> > &v, unsigned int n)
 {
     v.resize(n, WStringMap<int>(0));

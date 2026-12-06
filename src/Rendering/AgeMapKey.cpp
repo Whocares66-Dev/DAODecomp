@@ -1117,9 +1117,10 @@ Graphics::IBaseObject *GraphicsStructures::ObjectNodeEmitter::GetOwnerObject()
     return owner;
 }
 
-// FUNCTION: 0x00541A10 ECBase::ECDynArray<GraphicsStructures::EmitterAttachmentShape>::ECDynArray
 namespace ECBase
 {
+// FUNCTION: 0x00541A10 ECBase::ECDynArray<GraphicsStructures::EmitterAttachmentShape>::ECDynArray
+
 template <> __forceinline void ECDynArrayResizeDefault(std::vector<AttachmentShape> &v, unsigned int n)
 {
     v.resize(n);

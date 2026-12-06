@@ -54,6 +54,13 @@ class JointBody
     virtual void SetOwner(void *owner);
 };
 
+#pragma inline_depth(0)
+void DestroyIPhysicsJointInPlace(IPhysicsJoint *joint)
+{
+    joint->IPhysicsJoint::~IPhysicsJoint();
+}
+#pragma inline_depth()
+
 } // namespace Physics
 void *__cdecl operator new(unsigned int);
 
@@ -61,24 +68,14 @@ void __cdecl operator delete(void *) throw();
 
 // From src/Physics/0x0083A620_Physics_Joint_GetActors.cpp
 
+namespace Physics
+{
 // NxJointDesc's inline virtuals, emitted with its vftable (SetProperty's joint
 // descriptors).
 // FUNCTION: 0x008316D0 NxJointDesc::setToDefault
 
-namespace Physics
-{
-#pragma inline_depth(0)
-void DestroyIPhysicsJointInPlace(IPhysicsJoint *joint)
-{
-    joint->IPhysicsJoint::~IPhysicsJoint();
-}
-
-} // namespace Physics
-#pragma inline_depth()
 // FUNCTION: 0x00833670 NxJointDesc::`scalar deleting destructor'
 
-namespace Physics
-{
 // FUNCTION: 0x0083A620
 void Joint::GetActors(void **out1, void **out2)
 {

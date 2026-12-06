@@ -568,10 +568,10 @@ SetActiveQuestMessage::SetActiveQuestMessage(const SetActiveQuestMessage &other)
 }
 
 // FUNCTION: 0x006EAEE0
-inline DAO_IMPLEMENT_CLASS_INFO(Journal, SmartData::SmartObject::StaticClassInfo())
+inline DAO_IMPLEMENT_CLASS_INFO(Journal, SmartData::SmartObject::StaticClassInfo());
 
-    // FUNCTION: 0x006EAF40
-    void Journal::SetStoryText(LocString *tlkString)
+// FUNCTION: 0x006EAF40
+void Journal::SetStoryText(LocString *tlkString)
 {
     storyText.resolved = tlkString->resolved;
     storyText.stringId = tlkString->stringId;
@@ -1547,10 +1547,10 @@ PlotGroup *Journal::FindGroup(const ECBase::ECString &name)
     return 0;
 }
 
-// FUNCTION: 0x006F1660 ECBase::ECDynArray<Attribute<TlkString> >::ECDynArray
-
 namespace ECBase
 {
+// FUNCTION: 0x006F1660 ECBase::ECDynArray<Attribute<TlkString> >::ECDynArray
+
 template <> __forceinline void ECDynArrayResizeDefault(std::vector<Attribute<TlkString> > &v, unsigned int n)
 {
     static_cast<ECDynArray<Attribute<TlkString> > &>(v).Resize(n);

@@ -255,10 +255,10 @@ FilteredGroupedItemView::FilteredGroupedItemView(void *itemSource)
 }
 
 // FUNCTION: 0x007FB140
-inline DAO_IMPLEMENT_CLASS_INFO(FilteredGroupedItemView, SmartData::SmartObject::StaticClassInfo())
+inline DAO_IMPLEMENT_CLASS_INFO(FilteredGroupedItemView, SmartData::SmartObject::StaticClassInfo());
 
-    // FUNCTION: 0x007FB1A0
-    Messages::ClassInfo *FilteredGroupedItemView::GetClassInfo()
+// FUNCTION: 0x007FB1A0
+Messages::ClassInfo *FilteredGroupedItemView::GetClassInfo()
 {
     return StaticClassInfo();
 }
