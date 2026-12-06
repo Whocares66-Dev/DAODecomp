@@ -1,6 +1,9 @@
 #include "PCH/GUIPCH.h"
 #include "GUI/ScaleformTokenObserver.h"
 #include "GUI/GUISystem.h"
+#include "GUI/PrintToLogWindowMessage.h"
+#include "Messages/DataStream.h"
+#include "VC8StringOperations.h"
 #include "Eclipse/IGraphicsInternal.h"
 #include "Renderer/ScaleformRenderer.h"
 #include "Renderer/GTextureD3D9Impl.h"
@@ -8,6 +11,7 @@
 #include "gfx/GFxImageResource.h"
 #include "GFxMovieView.h"
 #include "Multithreading/ScopedLock.h"
+#include "ECBase/ECStringHashParams.h"
 
 typedef StringMap<void *, ECBase::ECString>::Map::_Mybase VoidPtrStringHash;
 typedef stdext::_Hmap_traits<ECBase::ECString, void *, VoidPtrStringHash::key_compare,
@@ -43,9 +47,38 @@ static __forceinline GFxValue &BatchValueAt(ECBase::ECDynArray<GFxValue> &values
 extern Multithreading::Mutex g_observerMutex;
 extern Eclipse::IGraphicsInternal *g_graphics;
 
+Messages::ClassInfo GUI::PrintToLogWindowMessage::s_classInfo = {-1, 0};
+unsigned int GUI::PrintToLogWindowMessage::GetType::s_guard;
+Messages::ClassInfo GUI::GUIMessage::s_classInfo = {-1, 0};
+unsigned int GUI::GUIMessage::GetType::s_guard;
+
 // Non-GUI COMDAT strays (GOG copies live in src/Rendering/FrameBufferEffects.cpp and src/Online/DADM.cpp):
 // FUNCTION: 0x004560F0 ECBase::ECDynArray<ECBase::ECString>::At
 // FUNCTION: 0x004A68B0 ECBase::ECDynArray<ECBase::ECString>::Clear
+
+// FUNCTION: 0x00518360
+GUI::PrintToLogWindowMessage::PrintToLogWindowMessage(const ECBase::ECString &text, const ECBase::ECString &logType,
+                                                      bool flag)
+    : text4(text), text20(logType)
+{
+    this->flag = flag;
+}
+
+// FUNCTION: 0x005183E0
+GUI::PrintToLogWindowMessage::PrintToLogWindowMessage(const PrintToLogWindowMessage &other)
+    : GUI::GUIMessage(other), text4(other.text4), text20(other.text20), flag(other.flag)
+{
+}
+
+namespace GUI
+{
+class __declspec(novtable) PrintToLogWindowMessage;
+}
+
+// FUNCTION: 0x00518460
+GUI::PrintToLogWindowMessage::~PrintToLogWindowMessage()
+{
+}
 
 // FUNCTION: 0x005184D0
 bool GuiMovie::IsShown() const
@@ -67,6 +100,56 @@ void GuiMovie::SetTimeScale(float scale)
 bool GuiMovie::IsHoldingButton() const
 {
     return flags34 != 0;
+}
+
+// FUNCTION: 0x005185F0
+void *GUI::PrintToLogWindowMessage::GetType()
+{
+    if ((GUI::PrintToLogWindowMessage::GetType::s_guard & 1) == 0)
+    {
+        GUI::PrintToLogWindowMessage::GetType::s_guard = GUI::PrintToLogWindowMessage::GetType::s_guard | 1;
+        if ((GUI::GUIMessage::GetType::s_guard & 1) == 0)
+        {
+            GUI::GUIMessage::GetType::s_guard = GUI::GUIMessage::GetType::s_guard | 1;
+            GUI::GUIMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &GUI::GUIMessage::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// FUNCTION: 0x00518630
+void *GUI::PrintToLogWindowMessage::Clone()
+{
+    return new PrintToLogWindowMessage(*this);
+}
+
+// FUNCTION: 0x005186A0
+void GUI::PrintToLogWindowMessage::InitType()
+{
+    if ((GetType::s_guard & 1) == 0)
+    {
+        GetType::s_guard = GetType::s_guard | 1;
+        if ((GUIMessage::GetType::s_guard & 1) == 0)
+        {
+            GUIMessage::GetType::s_guard = GUIMessage::GetType::s_guard | 1;
+            GUIMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &GUIMessage::s_classInfo;
+    }
+    if (s_classInfo.id == -1 && (GUIMessage::GetType::s_guard & 1) == 0)
+    {
+        GUIMessage::GetType::s_guard = GUIMessage::GetType::s_guard | 1;
+        GUIMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+}
+
+// FUNCTION: 0x00518700
+void GUI::PrintToLogWindowMessage::Read(void *archive)
+{
+    ((Messages::DataStream *)archive)->ReadString(&text4);
+    ((Messages::DataStream *)archive)->ReadString(&text20);
+    ((Messages::DataStream *)archive)->ReadBool(&flag);
 }
 
 // FUNCTION: 0x00518760 GFxImageResource::GetWidth
@@ -319,6 +402,8 @@ GuiMovie::~GuiMovie()
     renderTarget = (int *)0;
 }
 
+// FUNCTION: 0x00519FD0 stdext::_Hash<>::erase
+
 static inline int ScreenWidth(const GUI::ScreenRect &rect)
 {
     return rect.right;
@@ -445,13 +530,15 @@ Multithreading::SynchSafePointer<int> GuiMovie::BindRenderTargetImage(const ECBa
     return handle;
 }
 
-// Zero-initialized fallback referenced by the original batch reader.
-static GFxValue s_defaultValue;
+namespace ProcessAddTokenObserverBatch
+{
+GFxValue s_defaultValue;
+}
 
 // FUNCTION: 0x0051A8B0
 void GuiMovie::ProcessAddTokenObserverBatch()
 {
-    GFxValue &fallback = s_defaultValue;
+    GFxValue &fallback = ProcessAddTokenObserverBatch::s_defaultValue;
     unsigned count = GetMovieView()->GetVariableArraySize("TokenManager.AddTokenObserverBatchData") / 3;
     if (count > 0)
     {
@@ -572,3 +659,15 @@ inline __declspec(noinline) void *&stdext::hash_map<ECBase::ECString, void *>::o
         _Where = this->insert(value_type(_Keyval, mapped_type())).first;
     return (*_Where).second;
 }
+
+namespace OC3Ent
+{
+namespace Face
+{
+class FxAnimSet;
+} // namespace Face
+} // namespace OC3Ent
+
+typedef StringMap<OC3Ent::Face::FxAnimSet *, ECBase::ECString>::Map AnimSetKeyMap;
+
+template __declspec(noinline) AnimSetKeyMap::size_type AnimSetKeyMap::_Mybase::erase(const ECBase::ECString &);

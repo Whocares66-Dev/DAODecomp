@@ -1,4 +1,4 @@
-// The original translation unit of the object 0x0052BE60..0x0052C070 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x0052BE40..0x0052C070 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
 #include "PCH/GamePCH.h"
@@ -40,20 +40,7 @@ float s_lodNearDistanceSq = 400.0f; // 0x00BF73F0
 float s_lodFarDistanceSq = 3600.0f; // 0x00BF73F4
 } // namespace SpeedTree
 
-static Math::PointUA4f s_defaultLightAmbient(0.5f, 0.5f, 0.5f, 1.0f);  // 0x00BF7430
-static Math::PointUA4f s_defaultLightDiffuse(0.5f, 0.5f, 0.5f, 1.0f);  // 0x00BF7440
-static Math::PointUA4f s_defaultLightSpecular(0.5f, 0.5f, 0.5f, 1.0f); // 0x00BF7450
-
-ECSpeedTreeAllocator g_speedTreeAllocator; // 0x00BF7460
-
-// FUNCTION: 0x00ACF630 `dynamic initializer for 's_defaultLightAmbient''
-// FUNCTION: 0x00ACF640 `dynamic initializer for 's_defaultLightDiffuse''
-// FUNCTION: 0x00ACF650 `dynamic initializer for 's_defaultLightSpecular''
-// FUNCTION: 0x00ACF660 `dynamic initializer for 'g_speedTreeAllocator''
-// FUNCTION: 0x00AD5D10 `dynamic atexit destructor for 's_defaultLightAmbient''
-// FUNCTION: 0x00AD5D20 `dynamic atexit destructor for 's_defaultLightDiffuse''
-// FUNCTION: 0x00AD5D30 `dynamic atexit destructor for 's_defaultLightSpecular''
-// FUNCTION: 0x00AD5D40 `dynamic atexit destructor for 'g_speedTreeAllocator''
+extern ECSpeedTreeAllocator g_speedTreeAllocator; // 0x00BF7460
 
 extern Math::Vector4f g_speedTreeCameraPosition;
 
@@ -81,6 +68,17 @@ template <> __forceinline ECBase::ECDynArray<GraphicsStructures::SpeedTreeModel 
 
 template <> __forceinline ECBase::ECDynArray<Renderer::VertexStreamEntry>::~ECDynArray()
 {
+}
+
+// FUNCTION: 0x0052BE40
+CSpeedTreeAllocator *CSpeedTreeAllocator::DeletingDestructor(unsigned char flags)
+{
+    this->CSpeedTreeAllocator::~CSpeedTreeAllocator();
+    if (flags & 1)
+    {
+        operator delete(this);
+    }
+    return this;
 }
 
 // FUNCTION: 0x0052BE60
@@ -171,3 +169,18 @@ namespace SpeedTree
 using Math::VectorUA4f;
 
 }
+
+static Math::PointUA4f s_defaultLightAmbient(0.5f, 0.5f, 0.5f, 1.0f);  // 0x00BF7430
+static Math::PointUA4f s_defaultLightDiffuse(0.5f, 0.5f, 0.5f, 1.0f);  // 0x00BF7440
+static Math::PointUA4f s_defaultLightSpecular(0.5f, 0.5f, 0.5f, 1.0f); // 0x00BF7450
+
+ECSpeedTreeAllocator g_speedTreeAllocator; // 0x00BF7460
+
+// FUNCTION: 0x00ACF630 `dynamic initializer for 's_defaultLightAmbient''
+// FUNCTION: 0x00ACF640 `dynamic initializer for 's_defaultLightDiffuse''
+// FUNCTION: 0x00ACF650 `dynamic initializer for 's_defaultLightSpecular''
+// FUNCTION: 0x00ACF660 `dynamic initializer for 'g_speedTreeAllocator''
+// FUNCTION: 0x00AD5D10 `dynamic atexit destructor for 's_defaultLightAmbient''
+// FUNCTION: 0x00AD5D20 `dynamic atexit destructor for 's_defaultLightDiffuse''
+// FUNCTION: 0x00AD5D30 `dynamic atexit destructor for 's_defaultLightSpecular''
+// FUNCTION: 0x00AD5D40 `dynamic atexit destructor for 'g_speedTreeAllocator''
