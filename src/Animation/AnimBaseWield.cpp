@@ -8,6 +8,7 @@ template __declspec(noinline) void std::vector<unsigned int>::resize(size_type);
 
 #include "AnimBaseWield.h"
 #include "AnimModelLods.h"
+#include "Math/Matrix4x4fArray.h"
 #include "Graphics/ISceneInstance.h"
 #include "GraphicsStructures/ObjectNodeWeapontrail.h"
 #include "Physics/PhysicsObject.h"
