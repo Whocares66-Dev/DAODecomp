@@ -124,7 +124,6 @@ template <> std::vector<Graphics::MaterialTextureDeclaration>::~vector();
 #include <xmmintrin.h>
 #include "GraphicsStructures/LeafLod.h"
 #include "GraphicsStructures/VertexElement.h"
-#include "SmartData/Attribute.h"
 #include "Graphics/MaterialSemantic.h"
 #include "Graphics/MaterialObjectInstance.h"
 #include "Graphics/MaterialObjectManager.h"
@@ -192,7 +191,7 @@ unsigned short *__cdecl FloatsToHalfFloats(unsigned short *dest, const float *so
 
 namespace SpeedTree
 {
-Math::VectorUA4f CameraAngles(0.0f, 0.0f, 0.0f, 1.0f); // 0x00C31708
+extern Math::VectorUA4f CameraAngles; // 0x00C31708
 
 } // namespace SpeedTree
 
@@ -995,10 +994,16 @@ ECBase::ECString DAT_00c316c0(L"paperdoll");
 // FUNCTION: 0x00AD5D00 `dynamic atexit destructor for 'DAT_00c316dc''
 ECBase::ECString DAT_00c316dc(L"player");
 
-// FUNCTION: 0x00ACF600 SpeedTree::`dynamic initializer for 'CameraAngles''
 // FUNCTION: 0x00ACF5E0 `dynamic initializer for 'g_fadedTreeInstances''
 // FUNCTION: 0x00AD5D50 `dynamic atexit destructor for 'g_fadedTreeInstances''
 ECBase::ECDynArray<GraphicsStructures::SpeedTreeInstance *> g_fadedTreeInstances(0);
+
+// FUNCTION: 0x00ACF600 SpeedTree::`dynamic initializer for 'CameraAngles''
+namespace SpeedTree
+{
+Math::VectorUA4f CameraAngles(0.0f, 0.0f, 0.0f, 1.0f); // 0x00C31708
+
+} // namespace SpeedTree
 
 using GraphicsStructures::SpeedTreeInstance;
 

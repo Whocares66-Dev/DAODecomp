@@ -687,7 +687,7 @@ GraphicsStructures::ConstructMorphMergeObjectTask::ConstructMorphMergeObjectTask
 // From
 // src/Rendering/0x005795F0_GraphicsStructures_ConstructMorphMergeObjectTask_ConstructMorphMergeObjectTask.cpp
 // FUNCTION: 0x005795F0
-GraphicsStructures::ConstructMorphMergeObjectTask::~ConstructMorphMergeObjectTask()
+inline GraphicsStructures::ConstructMorphMergeObjectTask::~ConstructMorphMergeObjectTask()
 {
     std::vector<ECBase::ECString> *v = field20;
     if (v)

@@ -67,16 +67,6 @@
 #include "GraphicsStructures/ObjectNodeCrust.h"
 #include "GraphicsStructures/CrustHookMap.h"
 #include "Math/PointUA4f.h"
-#include "SmartData/Attribute.h"
-#include "GroupHostility.h"
-#include "Journal.h"
-#include "ArmyControl.h"
-#include "CAmbientDialogManager.h"
-#include "ScriptVariableTable.h"
-#include "CGameObject.h"
-#include "MapObject.h"
-#include "SaveSchema.h"
-#include "Endian.h"
 #include "ECBase/ECDynArray.h"
 #include "Gff4/ValueRef.h"
 #include <math.h>
@@ -90,17 +80,6 @@
 #include "Gff4/Block.h"
 #include "Gff4/File.h"
 #include "Gff4/RootedFile.h"
-#include "StringTable.h"
-#include "Renderer/FrameBufferInstruction.h"
-#include "Renderer/FBIBindTarget.h"
-#include "Renderer/FBIRunSemantic.h"
-#include "Renderer/FBRenderTargetResource.h"
-#include "Renderer/FBIAssignFloat32.h"
-#include "Renderer/FrameBufferEffect.h"
-#include "Renderer/FrameBufferFilter.h"
-#include "Renderer/FrameBufferStage.h"
-#include "Renderer/ShadowMaps.h"
-#include "Renderer/ShadowMaps/Partition.h"
 #pragma intrinsic(_ReadWriteBarrier)
 
 namespace GraphicsStructures
@@ -906,31 +885,9 @@ void __fastcall AssignUIntVectorFromArray(std::vector<unsigned int> *vec, void *
 }
 } // namespace GraphicsStructures
 
-namespace Renderer
+// FUNCTION: 0x0058E3A0
+GraphicsStructures::SpawnVolumeMesh::SpawnVolumeMesh() : verts(0), normals(0), tris(0)
 {
-void *__cdecl CreateFrameBufferResource(const wchar_t *, int);
-
-namespace ShadowMaps
-{
-extern Partition *s_partitions;
-
-extern int s_partitionCount;
-
-extern FrameBufferEffect *s_effect;
-
-extern FBRenderTargetResource *s_temporaryTarget;
-
-extern int s_mapSize;
-
-extern int s_mapFormat;
-
-extern PartitionDescription *s_partitionDescriptions;
-
-} // namespace ShadowMaps
-} // namespace Renderer
-static __forceinline ECBase::ECString *EffectName(const ECBase::ECString &name)
-{
-    return const_cast<ECBase::ECString *>(&name);
 }
 
 // FUNCTION: 0x0058E460

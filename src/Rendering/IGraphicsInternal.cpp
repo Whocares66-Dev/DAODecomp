@@ -2100,49 +2100,49 @@ Eclipse::IGraphicsInternal::IGraphicsInternal()
 }
 
 // FUNCTION: 0x0052AE10
-void Eclipse::IGraphicsInternal::SetApplicationTimePaused(bool paused)
+inline void Eclipse::IGraphicsInternal::SetApplicationTimePaused(bool paused)
 {
     applicationTimePaused = paused;
 }
 
 // FUNCTION: 0x0052AE20
-Renderer::ScaleformRenderer *Eclipse::IGraphicsInternal::GetScaleformRenderer()
+inline Renderer::ScaleformRenderer *Eclipse::IGraphicsInternal::GetScaleformRenderer()
 {
     return fieldF0;
 }
 
 // FUNCTION: 0x0052AE30
-bool Eclipse::IGraphicsInternal::GetFlag_0xCB()
+inline bool Eclipse::IGraphicsInternal::GetFlag_0xCB()
 {
     return f_cb;
 }
 
 // FUNCTION: 0x0052AE40
-void Eclipse::IGraphicsInternal::SetFlag_0xCB(bool value)
+inline void Eclipse::IGraphicsInternal::SetFlag_0xCB(bool value)
 {
     f_cb = value;
 }
 
 // FUNCTION: 0x0052AE50
-bool Eclipse::IGraphicsInternal::IsGameRenderingEnabled()
+inline bool Eclipse::IGraphicsInternal::IsGameRenderingEnabled()
 {
     return gameRenderingFlag;
 }
 
 // FUNCTION: 0x0052AE60
-Graphics::ISceneInstance *Eclipse::IGraphicsInternal::GetCurrentScene()
+inline Graphics::ISceneInstance *Eclipse::IGraphicsInternal::GetCurrentScene()
 {
     return scene58;
 }
 
 // FUNCTION: 0x0052AE70
-bool Eclipse::IGraphicsInternal::IsFullScreen()
+inline bool Eclipse::IGraphicsInternal::IsFullScreen()
 {
     return f_c4;
 }
 
 // FUNCTION: 0x0052AE80
-void Eclipse::IGraphicsInternal::AdvanceApplicationTime(float dt)
+inline void Eclipse::IGraphicsInternal::AdvanceApplicationTime(float dt)
 {
     frameSeconds = dt;
     if (applicationTimePaused == 0)
@@ -2150,52 +2150,58 @@ void Eclipse::IGraphicsInternal::AdvanceApplicationTime(float dt)
 }
 
 // FUNCTION: 0x0052AEA0
-void Eclipse::IGraphicsInternal::SetSceneTime(double time)
+inline void Eclipse::IGraphicsInternal::SetSceneTime(double time)
 {
     sceneTime = time;
 }
 
 // FUNCTION: 0x0052AEB0
-void Eclipse::IGraphicsInternal::RemoveEndFrameTask(IGameRenderOperation *task)
+inline void Eclipse::IGraphicsInternal::RemoveEndFrameTask(IGameRenderOperation *task)
 {
     vecRange.RemoveValue(task);
 }
 
 bool Eclipse::IGraphicsInternal::s_worldVisible = true;
 
-int Eclipse::IGraphicsInternal::vf40()
+inline int Eclipse::IGraphicsInternal::vf40()
 {
     return field50;
 }
 
 // folded in the exe with Stub::GetDword_0x5C (0x00874E40)
-Renderer::Renderer *Eclipse::IGraphicsInternal::GetRenderer()
+inline Renderer::Renderer *Eclipse::IGraphicsInternal::GetRenderer()
 {
     return renderer;
 }
 
 // folded in the exe with GraphicsStructures::StreamDataXMLBuilder::GetFrequency (0x00587390)
-int Eclipse::IGraphicsInternal::GetFrequency()
+inline int Eclipse::IGraphicsInternal::GetFrequency()
 {
     return field54;
 }
 
 // folded in the exe with FacialAnimation::FacialAnimationManager::SetIgnoreVoicePosition (0x0084D370)
-void Eclipse::IGraphicsInternal::SetIgnoreVoicePosition(unsigned char flag)
+inline void Eclipse::IGraphicsInternal::SetIgnoreVoicePosition(unsigned char flag)
 {
     f_c8 = flag;
 }
 
 // folded in the exe with Stub::DeleteObject (0x00869960)
-void Eclipse::IGraphicsInternal::vf30(void *object)
+inline void Eclipse::IGraphicsInternal::vf30(void *object)
 {
     delete static_cast<Graphics::ICamera *>(object);
 }
 
 // FUNCTION: 0x0052AED0
-void Eclipse::IGraphicsInternal::AddEndFrameTask(IGameRenderOperation *task)
+inline void Eclipse::IGraphicsInternal::AddEndFrameTask(IGameRenderOperation *task)
 {
     vecRange.push_back(task);
+}
+
+// folded in the exe with D3DDriver::D3DGraphicsDriver::GetResetFailed (0x0086B4C0)
+inline bool Eclipse::IGraphicsInternal::GetByte_0x16C()
+{
+    return loadingScreenOn;
 }
 
 // FUNCTION: 0x0052AEF0

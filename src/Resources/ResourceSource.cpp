@@ -234,7 +234,7 @@ ECResMan::ResourceSource::ResourceSource(const ECBase::ECString &n, int prio, un
 
 // From src/Resources/0x004E6D10_ECResMan_ResourceSource_ResourceSource.cpp
 // FUNCTION: 0x004E6D10
-ECResMan::ResourceSource::~ResourceSource()
+inline ECResMan::ResourceSource::~ResourceSource()
 {
     ResMan *mgr = Manager();
     ResourceMap::Cursor pos = map.First();

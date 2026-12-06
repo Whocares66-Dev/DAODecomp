@@ -14,7 +14,6 @@
 #include "ECBase/ECDynArray.h"
 #include "WStringMap.h"
 #include "Graphics/IBaseObject.h"
-#include "CClientExoApp.h"
 #include "RimRefCount.h"
 #include "CCObject.h"
 #include "FormPackage.h"

@@ -699,3 +699,15 @@ unsigned int GraphicsStructures::StreamDataXMLBuilder::GetColumnCount()
 {
     return reinterpret_cast<unsigned int>(vertexData);
 }
+
+// folded in the exe with D3DDriver::D3DIndexStream::GetSizeInBytes (0x0086A210)
+inline int GraphicsStructures::StreamDataXMLBuilder::GetUsage()
+{
+    return usage;
+}
+
+// folded in the exe with Stub::GetDword_0x5C (0x00874E40)
+inline int GraphicsStructures::StreamDataXMLBuilder::GetVertexCount()
+{
+    return vertexCount;
+}

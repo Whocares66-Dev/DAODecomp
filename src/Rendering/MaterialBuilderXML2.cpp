@@ -1381,7 +1381,7 @@ Graphics::MaterialTemp::~MaterialTemp()
 }
 
 // FUNCTION: 0x0050C280
-void Graphics::MaterialTemp::SetName(const ECBase::ECString &n)
+inline void Graphics::MaterialTemp::SetName(const ECBase::ECString &n)
 {
     name = n;
 }
@@ -1428,7 +1428,7 @@ Graphics::MaterialPassTemp::MaterialPassTemp()
 // the address library's MaterialBuilderTemp::SetName: one folded body for every
 // builder whose name is at +8
 // FUNCTION: 0x0050C500
-void Graphics::MaterialPassTemp::SetName(const ECBase::ECString &name)
+inline void Graphics::MaterialPassTemp::SetName(const ECBase::ECString &name)
 {
     this->name = name;
 }
@@ -1658,7 +1658,7 @@ finish:
 }
 
 // FUNCTION: 0x0050CF00
-Multithreading::SynchSafePointer<Graphics::Material> Graphics::MaterialBuilderXML2::TakeResult()
+inline Multithreading::SynchSafePointer<Graphics::Material> Graphics::MaterialBuilderXML2::TakeResult()
 {
     if (!built)
         return Multithreading::SynchSafePointer<Material>(0);
@@ -1678,7 +1678,7 @@ Graphics::MaterialTemp::MaterialTemp(Multithreading::SynchSafePointer<Material> 
 }
 
 // FUNCTION: 0x0050D070
-Multithreading::SynchSafePointer<Graphics::Material> Graphics::MaterialTemp::GetMaterial()
+inline Multithreading::SynchSafePointer<Graphics::Material> Graphics::MaterialTemp::GetMaterial()
 {
     return handle;
 }

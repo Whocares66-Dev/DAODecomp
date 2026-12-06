@@ -366,6 +366,104 @@ void GraphicsStructures::ObjectNodeEmitter::UpdateDistanceFade(float dt)
 #pragma inline_depth(0)
 #pragma inline_depth(255)
 
+static __forceinline Vector3f ScaleSpawnVector(const Math::Vector4f *v, const float &s)
+{
+    Vector3f r;
+    r.x = s * v->x;
+    r.y = v->y * s;
+    r.z = s * v->z;
+    return r;
+}
+
+static __forceinline unsigned Rand15Spawn(unsigned &s)
+{
+    s = s * 0x343fd + 0x269ec3;
+    return (s >> 16) & 0x7fff;
+}
+
+// FUNCTION: 0x0053F440
+void GraphicsStructures::SpawnVolumeMesh::Sample(Vector3 *position, Vector3 *normal, bool within, bool invertNormals,
+                                                 bool normalsAsDirection)
+{
+    Vector3f *outPosition = (Vector3f *)position;
+    Vector3f *outNormal = (Vector3f *)normal;
+    if (!(within && verts.size > 0))
+    {
+        if (tris.RawFirst() == 0 || tris.RawLast() - tris.RawFirst() == 0)
+        {
+            *outPosition = Vector3f();
+            *outNormal = Vector3f::UnitZ();
+            return;
+        }
+        float w1 = 0.0f, w2 = 0.0f, w3 = 0.0f;
+        Vector3f sc, sb, sa;
+        unsigned count = tris.size();
+        unsigned idx = Rand15Spawn(g_randomState) % count;
+        unsigned ia = tris.GetOrDefault(idx)->i0;
+        unsigned ib = tris.GetOrDefault(idx)->i1;
+        unsigned ic = tris.GetOrDefault(idx)->i2;
+        Math::Vector4f *a = &verts[ia];
+        Math::Vector4f *b = &verts[ib];
+        Math::Vector4f *c = &verts[ic];
+        unsigned st = g_randomState;
+        w1 = (float)(int)Rand15Spawn(st) * 3.0518509447574615e-05;
+        unsigned r2 = Rand15Spawn(st);
+        w2 = (float)(int)r2 * 3.0518509447574615e-05;
+        st = st * 0x343fd + 0x269ec3;
+        g_randomState = st;
+        w3 = (float)(int)((st >> 16) & 0x7fff) * 3.0518509447574615e-05;
+        float inv = 1.0f / (w1 + w2 + w3);
+        w1 = inv * w1;
+        w2 = inv * w2;
+        w3 = w3 * inv;
+        sc = ScaleSpawnVector(c, w3);
+        sb = ScaleSpawnVector(b, w2);
+        sa = ScaleSpawnVector(a, w1);
+        *outPosition = sb + sa + sc;
+        if (normalsAsDirection)
+        {
+            Math::Vector4f *na = &normals[ia];
+            Math::Vector4f *nb = &normals[ib];
+            Math::Vector4f *nc = &normals[ic];
+            sc = ScaleSpawnVector(nc, w3);
+            sb = ScaleSpawnVector(nb, w2);
+            sa = ScaleSpawnVector(na, w1);
+            *outNormal = sb + sa + sc;
+            if (invertNormals)
+                *outNormal = -*outNormal;
+        }
+        else
+            *outNormal = Vector3f::UnitZ();
+    }
+    else
+    {
+        unsigned cnt = verts.size;
+        unsigned st = g_randomState;
+        float k = 0.0f;
+        Math::Vector4f *a, *b = 0;
+        Vector3f sb, sa;
+        a = &verts[Rand15Spawn(st) % (cnt - 1)];
+        b = &verts[Rand15Spawn(st) % (cnt - 1)];
+        st = st * 0x343fd + 0x269ec3;
+        g_randomState = st;
+        k = (float)(int)((st >> 16) & 0x7fff) * 3.0518509447574615e-05;
+        float ik = 1.0f - k;
+        sb = ScaleSpawnVector(b, ik);
+        sa = ScaleSpawnVector(a, k);
+        *outPosition = sb + sa;
+        if (normalsAsDirection)
+        {
+            Math::Vector4f d(_mm_sub_ps(b->v, a->v));
+            Math::Vector4f t;
+            *outNormal = Vector3f(Vector3::Normalized(&t, &d)->v);
+            if (invertNormals)
+                *outNormal = -*outNormal;
+        }
+        else
+            *outNormal = Vector3f::UnitZ();
+    }
+}
+
 // Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.
 bool GraphicsStructures::SpawnVolumeMesh::vf04()
 {
