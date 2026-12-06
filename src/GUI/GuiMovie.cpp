@@ -19,9 +19,6 @@ template <> __forceinline VoidPtrStringHashTraits::_Hmap_traits(const key_compar
 
 template __declspec(noinline) StringMap<void *, ECBase::ECString>::Map::iterator StringMap<
     void *, ECBase::ECString>::Map::_Mybase::lower_bound(const ECBase::ECString &);
-template <>
-StringMap<void *, ECBase::ECString>::Map::size_type StringMap<void *, ECBase::ECString>::Map::_Mybase::erase(
-    const ECBase::ECString &);
 
 #pragma intrinsic(_ReadWriteBarrier)
 
@@ -45,6 +42,10 @@ static __forceinline GFxValue &BatchValueAt(ECBase::ECDynArray<GFxValue> &values
 
 extern Multithreading::Mutex g_observerMutex;
 extern Eclipse::IGraphicsInternal *g_graphics;
+
+// Non-GUI COMDAT strays (GOG copies live in src/Rendering/FrameBufferEffects.cpp and src/Online/DADM.cpp):
+// FUNCTION: 0x004560F0 ECBase::ECDynArray<ECBase::ECString>::At
+// FUNCTION: 0x004A68B0 ECBase::ECDynArray<ECBase::ECString>::Clear
 
 // FUNCTION: 0x005184D0
 bool GuiMovie::IsShown() const
@@ -571,7 +572,3 @@ inline __declspec(noinline) void *&stdext::hash_map<ECBase::ECString, void *>::o
         _Where = this->insert(value_type(_Keyval, mapped_type())).first;
     return (*_Where).second;
 }
-
-// FUNCTION: 0x004560F0 ECBase::ECDynArray<ECBase::ECString>::At
-
-// FUNCTION: 0x004A68B0 ECBase::ECDynArray<ECBase::ECString>::Clear

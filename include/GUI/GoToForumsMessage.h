@@ -1,5 +1,6 @@
 #pragma once
 #include "Messages/Message.h"
+#include "ECBase/ECString.h"
 
 namespace GUI
 {
@@ -9,14 +10,34 @@ class GoToForumsMessage : public Messages::Message
     GoToForumsMessage() : Messages::Message()
     {
     }
-    GoToForumsMessage(const GoToForumsMessage &other) : Messages::Message(other)
-    {
-    }
     static void *Create();
-    virtual void *GetName();
-    virtual void *GetType();
-    virtual void *Clone();
-    virtual void InitType();
+    virtual void *GetType()
+    {
+        if ((GetType::s_guard & 1) == 0)
+        {
+            GetType::s_guard = GetType::s_guard | 1;
+            Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
+        }
+        return &s_classInfo;
+    }
+    virtual void *Clone()
+    {
+        GoToForumsMessage *p = new GoToForumsMessage(*this);
+        return p;
+    }
+    virtual void InitType()
+    {
+        if ((GetType::s_guard & 1) == 0)
+        {
+            GetType::s_guard = GetType::s_guard | 1;
+            Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
+        }
+    }
+    virtual void *GetName()
+    {
+        static ECBase::ECString s_name(L"GoToForumsMessage");
+        return &s_name;
+    }
     static Messages::ClassInfo s_classInfo;
     struct GetType
     {

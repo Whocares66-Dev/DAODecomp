@@ -3,18 +3,10 @@
 
 #include "PCH/GUIPCH.h"
 #include "Messages/DataStream.h"
-#include "GUI/GoToQuestMessage.h"
 #include "ECBase/ECString.h"
-#include "GUI/GoToCodexMessage.h"
-#include "GUI/GoToJournalPRCTabMessage.h"
-#include "GUI/GoToGuiWithFollowerMessage.h"
 #include "VC8StringOperations.h"
 #include "CreatureAbilities.h"
 #include "CodexEntry.h"
-
-Messages::ClassInfo GUI::GoToQuestMessage::s_classInfo = {-1, 0};
-
-unsigned int GUI::GoToQuestMessage::GetType::s_guard;
 
 #include "RotatePaperdollLeftMessage.h"
 #include "RotatePaperdollRightMessage.h"
@@ -42,8 +34,6 @@ Messages::ClassInfo RotatePaperdollCameraMessage::s_classInfo = {-1, 0};
 
 int RotatePaperdollCameraMessage::GetType::s_guard;
 
-#include "GUI/StartDraggingMessage.h"
-#include "GUI/StopDraggingMessage.h"
 #include "GUI/DialogBoxClosedMessage.h"
 
 Messages::ClassInfo UpdatePortraitMessage::s_classInfo = {-1, 0};
@@ -95,6 +85,34 @@ Messages::ClassInfo PlaySoundSetEntryMessage::s_classInfo = {-1, 0};
 
 unsigned int PlaySoundSetEntryMessage::GetType::s_guard;
 
+#include "GUI/ShowInventoryGUIMessage.h"
+#include "GUI/HideInventoryGUIMessage.h"
+#include "GUI/ShowJournalGUIMessage.h"
+#include "GUI/HideJournalGUIMessage.h"
+#include "GUI/ShowConversationGUIMessage.h"
+#include "GUI/HideConversationGUIMessage.h"
+#include "GUI/ShowCharGenGUIMessage.h"
+#include "GUI/HideCharGenGUIMessage.h"
+#include "GUI/ShowContainerGUIMessage.h"
+#include "GUI/HideContainerGUIMessage.h"
+#include "GUI/UpdateFloatyLayerStageSizeMessage.h"
+#include "GUI/GoToQuestMessage.h"
+#include "GUI/GoToCodexMessage.h"
+#include "GUI/GoToJournalPRCTabMessage.h"
+#include "GUI/GoToItemMessage.h"
+#include "GUI/GoToLevelUpMessage.h"
+#include "GUI/GoToGuiWithFollowerMessage.h"
+#include "GUI/GoToStoreMessage.h"
+#include "GUI/GoToForumsMessage.h"
+#include "GUI/GoToOnlineProfileMessage.h"
+#include "GUI/GoToForgotPasswordMessage.h"
+#include "GUI/ShowDialogBoxMessage.h"
+#include "GUI/ShowItemSplitDialogMessage.h"
+#include "GUI/TestSoundSetMessage.h"
+#include "GUI/StartDraggingMessage.h"
+#include "GUI/StopDraggingMessage.h"
+Messages::ClassInfo GUI::GoToQuestMessage::s_classInfo = {-1, 0};
+unsigned int GUI::GoToQuestMessage::GetType::s_guard;
 #include "GUI/DragonAgeGUISystem.h"
 #include "MapWithDescriptor.h"
 #include "GUI/GUISystem.h"
@@ -156,33 +174,13 @@ unsigned int PlaySoundSetEntryMessage::GetType::s_guard;
 #include "SelectPreviousCharacterMessage.h"
 #include "ToggleMainInterfaceMessage.h"
 #include "GUI/ForceInventoryRefreshMessage.h"
-#include "GUI/GoToForgotPasswordMessage.h"
-#include "GUI/GoToForumsMessage.h"
-#include "GUI/GoToItemMessage.h"
-#include "GUI/GoToLevelUpMessage.h"
-#include "GUI/GoToOnlineProfileMessage.h"
-#include "GUI/GoToStoreMessage.h"
-#include "GUI/HideCharGenGUIMessage.h"
-#include "GUI/HideContainerGUIMessage.h"
-#include "GUI/HideInventoryGUIMessage.h"
-#include "GUI/HideJournalGUIMessage.h"
 #include "GUI/InvokeCallbackMessage.h"
-#include "GUI/ShowCharGenGUIMessage.h"
-#include "GUI/ShowContainerGUIMessage.h"
-#include "GUI/ShowDialogBoxMessage.h"
-#include "GUI/ShowInventoryGUIMessage.h"
-#include "GUI/ShowItemSplitDialogMessage.h"
-#include "GUI/ShowJournalGUIMessage.h"
-#include "GUI/TestSoundSetMessage.h"
-#include "GUI/UpdateFloatyLayerStageSizeMessage.h"
 #include <math.h>
 #include <string.h>
 #include <xmmintrin.h>
 #include <vector>
 #include "Game/ScriptConstants.h"
 #include "Messages/MessageFactoryRegistry.h"
-#include "GUI/ShowConversationGUIMessage.h"
-#include "GUI/HideConversationGUIMessage.h"
 #include "GUI/GUIArmyControl.h"
 #include "GUI/GUIChampionshipScoreboard.h"
 #include "GUI/GUIChanters.h"
@@ -352,17 +350,7 @@ __forceinline void RegisterMember(SmartData::IAttribute *attributes, const ECBas
 }
 
 } // namespace
-#include "WStringMap.h"
-#include "gfx/GFxPlayer.h"
-#include "Messages/GFxValueDataStream.h"
-#include <istream>
-#include "IdMap.h"
-#include "Messages/InputStringDataStream.h"
-#include "Messages/Message.h"
-#include "StringMap.h"
 #include "Messages/PostedMessage.h"
-#include "SmartData/IAttribute.h"
-#include <deque>
 
 // Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
 template __declspec(noinline) void std::vector<unsigned int>::resize(size_type);
@@ -380,22 +368,10 @@ Messages::ClassInfo GUI::ForceInventoryRefreshMessage::s_classInfo = {-1, 0};
 
 unsigned int GUI::ForceInventoryRefreshMessage::GetType::s_guard;
 
-#include "Graphics/IRenderableNode.h"
-#include "Graphics/IBaseObject.h"
-#include "Graphics/MaterialObjectInstance.h"
-#include "Math/VectorUA4f.h"
 #include <windows.h>
 #include "SmartData/Attribute.h"
-#include "AnimBaseWield.h"
-#include "EffectGUIInfo.h"
 #include "Ability.h"
 #include "CCObject.h"
-#include "EC/ChunkManager.h"
-#include "SubActions.h"
-#include "CAppearance.h"
-#include "AnimBase.h"
-#include "AnimModelLods.h"
-#include "TintBlock.h"
 
 class CCParty;
 
@@ -1493,6 +1469,8 @@ int __fastcall ControlledCreatureId(CCParty *)
     return g_clientExoApp->GetControlledCreatureId();
 }
 
+// FUNCTION: 0x00606F30 Messages::BindingTextEntry::~BindingTextEntry
+
 // From src/GUI/0x00606FA0_GUI_ShowInventoryGUIMessage_Create.cpp
 // FUNCTION: 0x00606FA0
 void *GUI::ShowInventoryGUIMessage::Create()
@@ -1788,9 +1766,9 @@ void *GUI::InvokeCallbackMessage::GetType()
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
             Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+            Messages::ClassInfoLink link(&Messages::GameMessage::s_classInfo, &Messages::Message::s_classInfo);
         }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+        Messages::ClassInfoLink link(&s_classInfo, &Messages::GameMessage::s_classInfo);
     }
     return &s_classInfo;
 }
@@ -1805,14 +1783,14 @@ void GUI::InvokeCallbackMessage::InitType()
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
             Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+            Messages::ClassInfoLink link(&Messages::GameMessage::s_classInfo, &Messages::Message::s_classInfo);
         }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+        Messages::ClassInfoLink link(&s_classInfo, &Messages::GameMessage::s_classInfo);
     }
     if ((s_classInfo.id == -1) && ((Messages::GameMessage::GetType::s_guard & 1) == 0))
     {
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        Messages::ClassInfoLink link(&Messages::GameMessage::s_classInfo, &Messages::Message::s_classInfo);
     }
 }
 
@@ -1878,34 +1856,13 @@ void GUI::InvokeCallbackMessage::vf20(int, int, int, int)
 }
 
 // From src/GUI/0x00608320_GUI_ShowInventoryGUIMessage_GetType.cpp
-// FUNCTION: 0x00608320
-void *GUI::ShowInventoryGUIMessage::GetType()
-{
-    if ((GUI::ShowInventoryGUIMessage::GetType::s_guard & 1) == 0)
-    {
-        GUI::ShowInventoryGUIMessage::GetType::s_guard = GUI::ShowInventoryGUIMessage::GetType::s_guard | 1;
-        GUI::ShowInventoryGUIMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &GUI::ShowInventoryGUIMessage::s_classInfo;
-}
+// FUNCTION: 0x00608320 GUI::ShowInventoryGUIMessage::GetType
 
 // From src/GUI/0x00608350_GUI_ShowInventoryGUIMessage_Clone.cpp
-// FUNCTION: 0x00608350
-void *GUI::ShowInventoryGUIMessage::Clone()
-{
-    return new GUI::ShowInventoryGUIMessage(*this);
-}
+// FUNCTION: 0x00608350 GUI::ShowInventoryGUIMessage::Clone
 
 // From src/GUI/0x006083D0_GUI_ShowInventoryGUIMessage_InitType.cpp
-// FUNCTION: 0x006083D0
-void GUI::ShowInventoryGUIMessage::InitType()
-{
-    if ((GUI::ShowInventoryGUIMessage::GetType::s_guard & 1) == 0)
-    {
-        GUI::ShowInventoryGUIMessage::GetType::s_guard = GUI::ShowInventoryGUIMessage::GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-}
+// FUNCTION: 0x006083D0 GUI::ShowInventoryGUIMessage::InitType
 
 // From src/GUI/0x006083F0_GUI_ShowInventoryGUIMessage_Read.cpp
 // FUNCTION: 0x006083F0
@@ -1917,88 +1874,31 @@ void GUI::ShowInventoryGUIMessage::Read(void *ar)
 }
 
 // From src/GUI/0x00608430_GUI_ShowInventoryGUIMessage_GetName.cpp
-// FUNCTION: 0x00608430
-void *GUI::ShowInventoryGUIMessage::GetName()
-{
-    static ECBase::ECString s_name(L"ShowInventoryGUIMessage");
-    return &s_name;
-}
+// FUNCTION: 0x00608430 GUI::ShowInventoryGUIMessage::GetName
 
 // From src/GUI/0x006084A0_GUI_HideInventoryGUIMessage_GetType.cpp
-// FUNCTION: 0x006084A0
-void *GUI::HideInventoryGUIMessage::GetType()
-{
-    if ((GUI::HideInventoryGUIMessage::GetType::s_guard & 1) == 0)
-    {
-        GUI::HideInventoryGUIMessage::GetType::s_guard = GUI::HideInventoryGUIMessage::GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &s_classInfo;
-}
+// FUNCTION: 0x006084A0 GUI::HideInventoryGUIMessage::GetType
 
 // From src/GUI/0x006084D0_GUI_HideInventoryGUIMessage_Clone.cpp
-// FUNCTION: 0x006084D0
-void *GUI::HideInventoryGUIMessage::Clone()
-{
-    return new HideInventoryGUIMessage(*this);
-}
+// FUNCTION: 0x006084D0 GUI::HideInventoryGUIMessage::Clone
 
 // From src/GUI/0x00608540_GUI_HideInventoryGUIMessage_InitType.cpp
-// FUNCTION: 0x00608540
-void GUI::HideInventoryGUIMessage::InitType()
-{
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-}
+// FUNCTION: 0x00608540 GUI::HideInventoryGUIMessage::InitType
 
 // From src/GUI/0x00608560_GUI_HideInventoryGUIMessage_GetName.cpp
-// FUNCTION: 0x00608560
-void *GUI::HideInventoryGUIMessage::GetName()
-{
-    static ECBase::ECString s_name(L"HideInventoryGUIMessage");
-    return &s_name;
-}
+// FUNCTION: 0x00608560 GUI::HideInventoryGUIMessage::GetName
 
 // From src/GUI/0x006085D0_GUI_ShowJournalGUIMessage_GetType.cpp
-// FUNCTION: 0x006085D0
-inline void *GUI::ShowJournalGUIMessage::GetType()
-{
-    if ((GUI::ShowJournalGUIMessage::GetType::s_guard & 1) == 0)
-    {
-        GUI::ShowJournalGUIMessage::GetType::s_guard = GUI::ShowJournalGUIMessage::GetType::s_guard | 1;
-        GUI::ShowJournalGUIMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &GUI::ShowJournalGUIMessage::s_classInfo;
-}
+// FUNCTION: 0x006085D0 GUI::ShowJournalGUIMessage::GetType
 
 // From src/GUI/0x00608600_GUI_ShowJournalGUIMessage_Clone.cpp
-// FUNCTION: 0x00608600
-void *GUI::ShowJournalGUIMessage::Clone()
-{
-    return new GUI::ShowJournalGUIMessage(*this);
-}
+// FUNCTION: 0x00608600 GUI::ShowJournalGUIMessage::Clone
 
 // From src/GUI/0x00608670_GUI_ShowJournalGUIMessage_InitType.cpp
-// FUNCTION: 0x00608670
-void GUI::ShowJournalGUIMessage::InitType()
-{
-    if ((GUI::ShowJournalGUIMessage::GetType::s_guard & 1) == 0)
-    {
-        GUI::ShowJournalGUIMessage::GetType::s_guard = GUI::ShowJournalGUIMessage::GetType::s_guard | 1;
-        GUI::ShowJournalGUIMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-}
+// FUNCTION: 0x00608670 GUI::ShowJournalGUIMessage::InitType
 
 // From src/GUI/0x00608690_GUI_ShowJournalGUIMessage_GetName.cpp
-// FUNCTION: 0x00608690
-void *GUI::ShowJournalGUIMessage::GetName()
-{
-    static ECBase::ECString s_name(L"ShowJournalGUIMessage");
-    return &s_name;
-}
+// FUNCTION: 0x00608690 GUI::ShowJournalGUIMessage::GetName
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void GUI::ShowJournalGUIMessage::Read(void *)
@@ -2006,157 +1906,52 @@ void GUI::ShowJournalGUIMessage::Read(void *)
 }
 
 // From src/GUI/0x00608700_GUI_HideJournalGUIMessage_GetType.cpp
-// FUNCTION: 0x00608700
-inline void *GUI::HideJournalGUIMessage::GetType()
-{
-    if ((GUI::HideJournalGUIMessage::GetType::s_guard & 1) == 0)
-    {
-        GUI::HideJournalGUIMessage::GetType::s_guard = GUI::HideJournalGUIMessage::GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &s_classInfo;
-}
+// FUNCTION: 0x00608700 GUI::HideJournalGUIMessage::GetType
 
 // From src/GUI/0x00608730_GUI_HideJournalGUIMessage_Clone.cpp
-// FUNCTION: 0x00608730
-void *GUI::HideJournalGUIMessage::Clone()
-{
-    return new HideJournalGUIMessage(*this);
-}
+// FUNCTION: 0x00608730 GUI::HideJournalGUIMessage::Clone
 
 // From src/GUI/0x006087A0_GUI_HideJournalGUIMessage_InitType.cpp
-// FUNCTION: 0x006087A0
-void GUI::HideJournalGUIMessage::InitType()
-{
-    if ((GUI::HideJournalGUIMessage::GetType::s_guard & 1) == 0)
-    {
-        GUI::HideJournalGUIMessage::GetType::s_guard = GUI::HideJournalGUIMessage::GetType::s_guard | 1;
-        GUI::HideJournalGUIMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-}
+// FUNCTION: 0x006087A0 GUI::HideJournalGUIMessage::InitType
 
 // From src/GUI/0x006087C0_GUI_HideJournalGUIMessage_GetName.cpp
-// FUNCTION: 0x006087C0
-void *GUI::HideJournalGUIMessage::GetName()
-{
-    static ECBase::ECString s_name(L"HideJournalGUIMessage");
-    return &s_name;
-}
+// FUNCTION: 0x006087C0 GUI::HideJournalGUIMessage::GetName
 
 // From src/GUI/0x00608830_GUI_ShowConversationGUIMessage_GetType.cpp
-// FUNCTION: 0x00608830
-void *GUI::ShowConversationGUIMessage::GetType()
-{
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &s_classInfo;
-}
+// FUNCTION: 0x00608830 GUI::ShowConversationGUIMessage::GetType
 
 // From src/GUI/0x00608860_GUI_ShowConversationGUIMessage_Clone.cpp
-// FUNCTION: 0x00608860
-void *GUI::ShowConversationGUIMessage::Clone()
-{
-    return new ShowConversationGUIMessage(*this);
-}
+// FUNCTION: 0x00608860 GUI::ShowConversationGUIMessage::Clone
 
 // From src/GUI/0x006088D0_GUI_ShowConversationGUIMessage_InitType.cpp
-// FUNCTION: 0x006088D0
-void GUI::ShowConversationGUIMessage::InitType()
-{
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-}
+// FUNCTION: 0x006088D0 GUI::ShowConversationGUIMessage::InitType
 
 // From src/GUI/0x006088F0_GUI_ShowConversationGUIMessage_GetName.cpp
-// FUNCTION: 0x006088F0
-void *GUI::ShowConversationGUIMessage::GetName()
-{
-    static ECBase::ECString s_name(L"ShowConversationGUIMessage");
-    return &s_name;
-}
+// FUNCTION: 0x006088F0 GUI::ShowConversationGUIMessage::GetName
 
 // From src/GUI/0x00608960_GUI_HideConversationGUIMessage_GetType.cpp
-// FUNCTION: 0x00608960
-void *GUI::HideConversationGUIMessage::GetType()
-{
-    if ((GUI::HideConversationGUIMessage::GetType::s_guard & 1) == 0)
-    {
-        GUI::HideConversationGUIMessage::GetType::s_guard = GUI::HideConversationGUIMessage::GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &s_classInfo;
-}
+// FUNCTION: 0x00608960 GUI::HideConversationGUIMessage::GetType
 
 // From src/GUI/0x00608990_GUI_HideConversationGUIMessage_Clone.cpp
-// FUNCTION: 0x00608990
-void *GUI::HideConversationGUIMessage::Clone()
-{
-    return new GUI::HideConversationGUIMessage(*this);
-}
+// FUNCTION: 0x00608990 GUI::HideConversationGUIMessage::Clone
 
 // From src/GUI/0x00608A00_GUI_HideConversationGUIMessage_InitType.cpp
-// FUNCTION: 0x00608A00
-void GUI::HideConversationGUIMessage::InitType()
-{
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-}
+// FUNCTION: 0x00608A00 GUI::HideConversationGUIMessage::InitType
 
 // From src/GUI/0x00608A20_GUI_HideConversationGUIMessage_GetName.cpp
-// FUNCTION: 0x00608A20
-void *GUI::HideConversationGUIMessage::GetName()
-{
-    static ECBase::ECString s_name(L"HideConversationGUIMessage");
-    return &s_name;
-}
+// FUNCTION: 0x00608A20 GUI::HideConversationGUIMessage::GetName
 
 // From src/GUI/0x00608A90_GUI_ShowCharGenGUIMessage_GetType.cpp
-// FUNCTION: 0x00608A90
-void *GUI::ShowCharGenGUIMessage::GetType()
-{
-    if ((GUI::ShowCharGenGUIMessage::GetType::s_guard & 1) == 0)
-    {
-        GUI::ShowCharGenGUIMessage::GetType::s_guard = GUI::ShowCharGenGUIMessage::GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &s_classInfo;
-}
+// FUNCTION: 0x00608A90 GUI::ShowCharGenGUIMessage::GetType
 
 // From src/GUI/0x00608AC0_GUI_ShowCharGenGUIMessage_Clone.cpp
-// FUNCTION: 0x00608AC0
-void *GUI::ShowCharGenGUIMessage::Clone()
-{
-    return new ShowCharGenGUIMessage(*this);
-}
+// FUNCTION: 0x00608AC0 GUI::ShowCharGenGUIMessage::Clone
 
 // From src/GUI/0x00608B30_GUI_ShowCharGenGUIMessage_InitType.cpp
-// FUNCTION: 0x00608B30
-void GUI::ShowCharGenGUIMessage::InitType()
-{
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-}
+// FUNCTION: 0x00608B30 GUI::ShowCharGenGUIMessage::InitType
 
 // From src/GUI/0x00608B50_GUI_ShowCharGenGUIMessage_GetName.cpp
-// FUNCTION: 0x00608B50
-void *GUI::ShowCharGenGUIMessage::GetName()
-{
-    static unsigned int s_guard;
-    static ECBase::ECString s_name(L"ShowCharGenGUIMessage");
-    return &s_name;
-}
+// FUNCTION: 0x00608B50 GUI::ShowCharGenGUIMessage::GetName
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x00775B90)
 void GUI::ShowCharGenGUIMessage::Read(void *stream)
@@ -2165,42 +1960,16 @@ void GUI::ShowCharGenGUIMessage::Read(void *stream)
 }
 
 // From src/GUI/0x00608BC0_GUI_HideCharGenGUIMessage_GetType.cpp
-// FUNCTION: 0x00608BC0
-void *GUI::HideCharGenGUIMessage::GetType()
-{
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &s_classInfo;
-}
+// FUNCTION: 0x00608BC0 GUI::HideCharGenGUIMessage::GetType
 
 // From src/GUI/0x00608BF0_GUI_HideCharGenGUIMessage_Clone.cpp
-// FUNCTION: 0x00608BF0
-void *GUI::HideCharGenGUIMessage::Clone()
-{
-    return new HideCharGenGUIMessage(*this);
-}
+// FUNCTION: 0x00608BF0 GUI::HideCharGenGUIMessage::Clone
 
 // From src/GUI/0x00608C60_GUI_HideCharGenGUIMessage_InitType.cpp
-// FUNCTION: 0x00608C60
-void GUI::HideCharGenGUIMessage::InitType()
-{
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-}
+// FUNCTION: 0x00608C60 GUI::HideCharGenGUIMessage::InitType
 
 // From src/GUI/0x00608C80_GUI_HideCharGenGUIMessage_GetName.cpp
-// FUNCTION: 0x00608C80
-void *GUI::HideCharGenGUIMessage::GetName()
-{
-    static ECBase::ECString s_name(L"HideCharGenGUIMessage");
-    return &s_name;
-}
+// FUNCTION: 0x00608C80 GUI::HideCharGenGUIMessage::GetName
 
 // the exe folds this body with GUI::GoToLevelUpMessage::Read (0x00609680)
 void GUI::ShowContainerGUIMessage::Read(void *stream)
@@ -2211,12 +1980,12 @@ void GUI::ShowContainerGUIMessage::Read(void *stream)
 
 // From src/GUI/0x00608CF0_GUI_ShowContainerGUIMessage_GetType.cpp
 // FUNCTION: 0x00608CF0
-__forceinline void *GUI::ShowContainerGUIMessage::GetType()
+void *GUI::ShowContainerGUIMessage::GetType()
 {
-    if ((GUI::ShowContainerGUIMessage::GetType::s_guard & 1) == 0)
+    if ((GetType::s_guard & 1) == 0)
     {
-        GUI::ShowContainerGUIMessage::GetType::s_guard = GUI::ShowContainerGUIMessage::GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
+        GetType::s_guard = GetType::s_guard | 1;
+        Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
     }
     return &s_classInfo;
 }
@@ -2232,7 +2001,11 @@ void *GUI::ShowContainerGUIMessage::Clone()
 // FUNCTION: 0x00608D90
 void GUI::ShowContainerGUIMessage::InitType()
 {
-    GUI::ShowContainerGUIMessage::GetType();
+    if ((GetType::s_guard & 1) == 0)
+    {
+        GetType::s_guard = GetType::s_guard | 1;
+        Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
+    }
 }
 
 // From src/GUI/0x00608DB0_GUI_ShowContainerGUIMessage_GetName.cpp
@@ -2244,73 +2017,25 @@ void *GUI::ShowContainerGUIMessage::GetName()
 }
 
 // From src/GUI/0x00608E20_GUI_HideContainerGUIMessage_GetType.cpp
-// FUNCTION: 0x00608E20
-void *GUI::HideContainerGUIMessage::GetType()
-{
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &s_classInfo;
-}
+// FUNCTION: 0x00608E20 GUI::HideContainerGUIMessage::GetType
 
 // From src/GUI/0x00608E50_GUI_HideContainerGUIMessage_Clone.cpp
-// FUNCTION: 0x00608E50
-void *GUI::HideContainerGUIMessage::Clone()
-{
-    return new HideContainerGUIMessage(*this);
-}
+// FUNCTION: 0x00608E50 GUI::HideContainerGUIMessage::Clone
 
 // From src/GUI/0x00608EC0_GUI_HideContainerGUIMessage_InitType.cpp
-// FUNCTION: 0x00608EC0
-void GUI::HideContainerGUIMessage::InitType()
-{
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-}
+// FUNCTION: 0x00608EC0 GUI::HideContainerGUIMessage::InitType
 
 // From src/GUI/0x00608EE0_GUI_HideContainerGUIMessage_GetName.cpp
-// FUNCTION: 0x00608EE0
-void *GUI::HideContainerGUIMessage::GetName()
-{
-    static ECBase::ECString s_name(L"HideContainerGUIMessage");
-    return &s_name;
-}
+// FUNCTION: 0x00608EE0 GUI::HideContainerGUIMessage::GetName
 
 // From src/GUI/0x00608F50_GUI_UpdateFloatyLayerStageSizeMessage_GetType.cpp
-// FUNCTION: 0x00608F50
-void *GUI::UpdateFloatyLayerStageSizeMessage::GetType()
-{
-    if ((GUI::UpdateFloatyLayerStageSizeMessage::GetType::s_guard & 1) == 0)
-    {
-        GUI::UpdateFloatyLayerStageSizeMessage::GetType::s_guard =
-            GUI::UpdateFloatyLayerStageSizeMessage::GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &s_classInfo;
-}
+// FUNCTION: 0x00608F50 GUI::UpdateFloatyLayerStageSizeMessage::GetType
 
 // From src/GUI/0x00608F80_GUI_UpdateFloatyLayerStageSizeMessage_Clone.cpp
-// FUNCTION: 0x00608F80
-void *GUI::UpdateFloatyLayerStageSizeMessage::Clone()
-{
-    return new UpdateFloatyLayerStageSizeMessage(*this);
-}
+// FUNCTION: 0x00608F80 GUI::UpdateFloatyLayerStageSizeMessage::Clone
 
 // From src/GUI/0x00608FF0_GUI_UpdateFloatyLayerStageSizeMessage_InitType.cpp
-// FUNCTION: 0x00608FF0
-void GUI::UpdateFloatyLayerStageSizeMessage::InitType()
-{
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-}
+// FUNCTION: 0x00608FF0 GUI::UpdateFloatyLayerStageSizeMessage::InitType
 
 // From src/GUI/0x00609010_GUI_UpdateFloatyLayerStageSizeMessage_Read.cpp
 // FUNCTION: 0x00609010
@@ -2321,12 +2046,7 @@ void GUI::UpdateFloatyLayerStageSizeMessage::Read(void *ar)
 }
 
 // From src/GUI/0x00609040_GUI_UpdateFloatyLayerStageSizeMessage_GetName.cpp
-// FUNCTION: 0x00609040
-void *GUI::UpdateFloatyLayerStageSizeMessage::GetName()
-{
-    static ECBase::ECString s_name(L"UpdateFloatyLayerStageSizeMessage");
-    return &s_name;
-}
+// FUNCTION: 0x00609040 GUI::UpdateFloatyLayerStageSizeMessage::GetName
 
 // the exe folds this body with Messages::Message::Read_WString_UInt (0x00775D50)
 
@@ -2338,34 +2058,13 @@ void GUI::GoToGuiWithFollowerMessage::Read(void *stream)
 }
 
 // From src/GUI/0x006090B0_GUI_GoToQuestMessage_GetType.cpp
-// FUNCTION: 0x006090B0
-void *GUI::GoToQuestMessage::GetType()
-{
-    if ((GUI::GoToQuestMessage::GetType::s_guard & 1) == 0)
-    {
-        GUI::GoToQuestMessage::GetType::s_guard = GUI::GoToQuestMessage::GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &s_classInfo;
-}
+// FUNCTION: 0x006090B0 GUI::GoToQuestMessage::GetType
 
 // From src/GUI/0x006090E0_GUI_GoToQuestMessage_Clone.cpp
-// FUNCTION: 0x006090E0
-void *GUI::GoToQuestMessage::Clone()
-{
-    return new GoToQuestMessage(*this);
-}
+// FUNCTION: 0x006090E0 GUI::GoToQuestMessage::Clone
 
 // From src/GUI/0x00609150_GUI_GoToQuestMessage_InitType.cpp
-// FUNCTION: 0x00609150
-void GUI::GoToQuestMessage::InitType()
-{
-    if ((GetTypeGuard::s_guard & 1) == 0)
-    {
-        GetTypeGuard::s_guard = GetTypeGuard::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-}
+// FUNCTION: 0x00609150 GUI::GoToQuestMessage::InitType
 
 // From src/GUI/0x00609170_GUI_GoToQuestMessage_Read.cpp
 // FUNCTION: 0x00609170
@@ -2376,42 +2075,16 @@ void GUI::GoToQuestMessage::Read(void *ar)
 }
 
 // From src/GUI/0x006091A0_GUI_GoToQuestMessage_GetName.cpp
-// FUNCTION: 0x006091A0
-void *GUI::GoToQuestMessage::GetName()
-{
-    static ECBase::ECString s_name(L"GoToQuestMessage");
-    return &s_name;
-}
+// FUNCTION: 0x006091A0 GUI::GoToQuestMessage::GetName
 
 // From src/GUI/0x00609210_GUI_GoToCodexMessage_GetType.cpp
-// FUNCTION: 0x00609210
-void *GUI::GoToCodexMessage::GetType()
-{
-    if ((GUI::GoToCodexMessage::GetType::s_guard & 1) == 0)
-    {
-        GUI::GoToCodexMessage::GetType::s_guard = GUI::GoToCodexMessage::GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &s_classInfo;
-}
+// FUNCTION: 0x00609210 GUI::GoToCodexMessage::GetType
 
 // From src/GUI/0x00609240_GUI_GoToCodexMessage_Clone.cpp
-// FUNCTION: 0x00609240
-void *GUI::GoToCodexMessage::Clone()
-{
-    return new GoToCodexMessage(*this);
-}
+// FUNCTION: 0x00609240 GUI::GoToCodexMessage::Clone
 
 // From src/GUI/0x006092B0_GUI_GoToCodexMessage_InitType.cpp
-// FUNCTION: 0x006092B0
-void GUI::GoToCodexMessage::InitType()
-{
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-}
+// FUNCTION: 0x006092B0 GUI::GoToCodexMessage::InitType
 
 // From src/GUI/0x006092D0_GUI_GoToCodexMessage_Read.cpp
 // FUNCTION: 0x006092D0
@@ -2421,21 +2094,16 @@ void GUI::GoToCodexMessage::Read(void *ar)
 }
 
 // From src/GUI/0x006092F0_GUI_GoToCodexMessage_GetName.cpp
-// FUNCTION: 0x006092F0
-void *GUI::GoToCodexMessage::GetName()
-{
-    static ECBase::ECString s_name(L"GoToCodexMessage");
-    return &s_name;
-}
+// FUNCTION: 0x006092F0 GUI::GoToCodexMessage::GetName
 
 // From src/GUI/0x00609360_GUI_GoToJournalPRCTabMessage_GetType.cpp
 // FUNCTION: 0x00609360
 void *GUI::GoToJournalPRCTabMessage::GetType()
 {
-    if ((GUI::GoToJournalPRCTabMessage::GetType::s_guard & 1) == 0)
+    if ((GetType::s_guard & 1) == 0)
     {
-        GUI::GoToJournalPRCTabMessage::GetType::s_guard = GUI::GoToJournalPRCTabMessage::GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
+        GetType::s_guard = GetType::s_guard | 1;
+        Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
     }
     return &s_classInfo;
 }
@@ -2454,7 +2122,7 @@ void GUI::GoToJournalPRCTabMessage::InitType()
     if ((GetType::s_guard & 1) == 0)
     {
         GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
+        Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
     }
 }
 
@@ -2473,44 +2141,16 @@ void GUI::GoToJournalPRCTabMessage::Read(void *stream)
 }
 
 // From src/GUI/0x00609490_GUI_GoToItemMessage_GetType.cpp
-// FUNCTION: 0x00609490
-void *GUI::GoToItemMessage::GetType()
-{
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &s_classInfo;
-}
+// FUNCTION: 0x00609490 GUI::GoToItemMessage::GetType
 
 // From src/GUI/0x006094C0_GUI_GoToItemMessage_Clone.cpp
-// FUNCTION: 0x006094C0
-void *GUI::GoToItemMessage::Clone()
-{
-    GoToItemMessage *result = 0;
-    result = new GoToItemMessage(*this);
-    return result;
-}
+// FUNCTION: 0x006094C0 GUI::GoToItemMessage::Clone
 
 // From src/GUI/0x00609530_GUI_GoToItemMessage_InitType.cpp
-// FUNCTION: 0x00609530
-void GUI::GoToItemMessage::InitType()
-{
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-}
+// FUNCTION: 0x00609530 GUI::GoToItemMessage::InitType
 
 // From src/GUI/0x00609550_GUI_GoToItemMessage_GetName.cpp
-// FUNCTION: 0x00609550
-void *GUI::GoToItemMessage::GetName()
-{
-    static ECBase::ECString s_name(L"GoToItemMessage");
-    return &s_name;
-}
+// FUNCTION: 0x00609550 GUI::GoToItemMessage::GetName
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x007749C0)
 void GUI::GoToItemMessage::Read(void *stream)
@@ -2519,34 +2159,13 @@ void GUI::GoToItemMessage::Read(void *stream)
 }
 
 // From src/GUI/0x006095C0_GUI_GoToLevelUpMessage_GetType.cpp
-// FUNCTION: 0x006095C0
-void *GUI::GoToLevelUpMessage::GetType()
-{
-    if ((GUI::GoToLevelUpMessage::GetType::s_guard & 1) == 0)
-    {
-        GUI::GoToLevelUpMessage::GetType::s_guard = GUI::GoToLevelUpMessage::GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &s_classInfo;
-}
+// FUNCTION: 0x006095C0 GUI::GoToLevelUpMessage::GetType
 
 // From src/GUI/0x006095F0_GUI_GoToLevelUpMessage_Clone.cpp
-// FUNCTION: 0x006095F0
-void *GUI::GoToLevelUpMessage::Clone()
-{
-    return new GoToLevelUpMessage(*this);
-}
+// FUNCTION: 0x006095F0 GUI::GoToLevelUpMessage::Clone
 
 // From src/GUI/0x00609660_GUI_GoToLevelUpMessage_InitType.cpp
-// FUNCTION: 0x00609660
-void GUI::GoToLevelUpMessage::InitType()
-{
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-}
+// FUNCTION: 0x00609660 GUI::GoToLevelUpMessage::InitType
 
 // From src/GUI/0x00609680_GUI_GoToLevelUpMessage_Read.cpp
 // FUNCTION: 0x00609680
@@ -2557,46 +2176,15 @@ void GUI::GoToLevelUpMessage::Read(void *ar)
 }
 
 // From src/GUI/0x006096B0_GUI_GoToLevelUpMessage_GetName.cpp
-// FUNCTION: 0x006096B0
-void *GUI::GoToLevelUpMessage::GetName()
-{
-    static ECBase::ECString s_name(L"GoToLevelUpMessage");
-    return &s_name;
-}
+// FUNCTION: 0x006096B0 GUI::GoToLevelUpMessage::GetName
 
-// FUNCTION: 0x00609720
-void *GUI::GoToGuiWithFollowerMessage::GetType()
-{
-    if ((GUI::GoToGuiWithFollowerMessage::GetType::s_guard & 1) == 0)
-    {
-        GUI::GoToGuiWithFollowerMessage::GetType::s_guard = GUI::GoToGuiWithFollowerMessage::GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &s_classInfo;
-}
+// FUNCTION: 0x00609720 GUI::GoToGuiWithFollowerMessage::GetType
 
-// FUNCTION: 0x00609750
-void *GUI::GoToGuiWithFollowerMessage::Clone()
-{
-    return new GoToGuiWithFollowerMessage(*this);
-}
+// FUNCTION: 0x00609750 GUI::GoToGuiWithFollowerMessage::Clone
 
-// FUNCTION: 0x006097C0
-void GUI::GoToGuiWithFollowerMessage::InitType()
-{
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-}
+// FUNCTION: 0x006097C0 GUI::GoToGuiWithFollowerMessage::InitType
 
-// FUNCTION: 0x006097E0
-void *GUI::GoToGuiWithFollowerMessage::GetName()
-{
-    static ECBase::ECString s_name(L"GoToGuiWithFollowerMessage");
-    return &s_name;
-}
+// FUNCTION: 0x006097E0 GUI::GoToGuiWithFollowerMessage::GetName
 
 // the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
 void GUI::GoToGuiWithFollowerMessage::vf0C()
@@ -2604,271 +2192,88 @@ void GUI::GoToGuiWithFollowerMessage::vf0C()
 }
 
 // From src/GUI/0x00609850_GUI_GoToStoreMessage_GetType.cpp
-// FUNCTION: 0x00609850
-void *GUI::GoToStoreMessage::GetType()
-{
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &s_classInfo;
-}
+// FUNCTION: 0x00609850 GUI::GoToStoreMessage::GetType
 
 // From src/GUI/0x00609880_GUI_GoToStoreMessage_Clone.cpp
-// FUNCTION: 0x00609880
-void *GUI::GoToStoreMessage::Clone()
-{
-    return new GoToStoreMessage(*this);
-}
+// FUNCTION: 0x00609880 GUI::GoToStoreMessage::Clone
 
 // From src/GUI/0x006098F0_GUI_GoToStoreMessage_InitType.cpp
-// FUNCTION: 0x006098F0
-void GUI::GoToStoreMessage::InitType()
-{
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-}
+// FUNCTION: 0x006098F0 GUI::GoToStoreMessage::InitType
 
 // From src/GUI/0x00609910_GUI_GoToStoreMessage_GetName.cpp
-// FUNCTION: 0x00609910
-void *GUI::GoToStoreMessage::GetName()
-{
-    static ECBase::ECString s_name(L"GoToStoreMessage");
-    return &s_name;
-}
+// FUNCTION: 0x00609910 GUI::GoToStoreMessage::GetName
 
 // From src/GUI/0x00609980_GUI_GoToForumsMessage_GetType.cpp
-// FUNCTION: 0x00609980
-void *GUI::GoToForumsMessage::GetType()
-{
-    if ((GUI::GoToForumsMessage::GetType::s_guard & 1) == 0)
-    {
-        GUI::GoToForumsMessage::GetType::s_guard = GUI::GoToForumsMessage::GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &s_classInfo;
-}
+// FUNCTION: 0x00609980 GUI::GoToForumsMessage::GetType
 
 // From src/GUI/0x006099B0_GUI_GoToForumsMessage_Clone.cpp
-// FUNCTION: 0x006099B0
-void *GUI::GoToForumsMessage::Clone()
-{
-    GoToForumsMessage *p = new GoToForumsMessage(*this);
-    return p;
-}
+// FUNCTION: 0x006099B0 GUI::GoToForumsMessage::Clone
 
 // From src/GUI/0x00609A20_GUI_GoToForumsMessage_InitType.cpp
-// FUNCTION: 0x00609A20
-void GUI::GoToForumsMessage::InitType()
-{
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-}
+// FUNCTION: 0x00609A20 GUI::GoToForumsMessage::InitType
 
 // From src/GUI/0x00609A40_GUI_GoToForumsMessage_GetName.cpp
-// FUNCTION: 0x00609A40
-void *GUI::GoToForumsMessage::GetName()
-{
-    static ECBase::ECString s_name(L"GoToForumsMessage");
-    return &s_name;
-}
+// FUNCTION: 0x00609A40 GUI::GoToForumsMessage::GetName
 
 // From src/GUI/0x00609AB0_GUI_GoToOnlineProfileMessage_GetType.cpp
-// FUNCTION: 0x00609AB0
-void *GUI::GoToOnlineProfileMessage::GetType()
-{
-    if ((GUI::GoToOnlineProfileMessage::GetType::s_guard & 1) == 0)
-    {
-        GUI::GoToOnlineProfileMessage::GetType::s_guard = GUI::GoToOnlineProfileMessage::GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &s_classInfo;
-}
+// FUNCTION: 0x00609AB0 GUI::GoToOnlineProfileMessage::GetType
 
 // From src/GUI/0x00609AE0_GUI_GoToOnlineProfileMessage_Clone.cpp
-// FUNCTION: 0x00609AE0
-void *GUI::GoToOnlineProfileMessage::Clone()
-{
-    return new GoToOnlineProfileMessage(*this);
-}
+// FUNCTION: 0x00609AE0 GUI::GoToOnlineProfileMessage::Clone
 
 // From src/GUI/0x00609B50_GUI_GoToOnlineProfileMessage_InitType.cpp
-// FUNCTION: 0x00609B50
-void GUI::GoToOnlineProfileMessage::InitType()
-{
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-}
+// FUNCTION: 0x00609B50 GUI::GoToOnlineProfileMessage::InitType
 
 // From src/GUI/0x00609B70_GUI_GoToOnlineProfileMessage_GetName.cpp
-// FUNCTION: 0x00609B70
-void *GUI::GoToOnlineProfileMessage::GetName()
-{
-    static ECBase::ECString s_name(L"GoToOnlineProfileMessage");
-    return &s_name;
-}
+// FUNCTION: 0x00609B70 GUI::GoToOnlineProfileMessage::GetName
 
 // From src/GUI/0x00609BE0_GUI_GoToForgotPasswordMessage_GetType.cpp
-// FUNCTION: 0x00609BE0
-void *GUI::GoToForgotPasswordMessage::GetType()
-{
-    if ((GUI::GoToForgotPasswordMessage::GetType::s_guard & 1) == 0)
-    {
-        GUI::GoToForgotPasswordMessage::GetType::s_guard = GUI::GoToForgotPasswordMessage::GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &s_classInfo;
-}
+// FUNCTION: 0x00609BE0 GUI::GoToForgotPasswordMessage::GetType
 
 // From src/GUI/0x00609C10_GUI_GoToForgotPasswordMessage_Clone.cpp
-// FUNCTION: 0x00609C10
-void *GUI::GoToForgotPasswordMessage::Clone()
-{
-    return new GoToForgotPasswordMessage(*this);
-}
+// FUNCTION: 0x00609C10 GUI::GoToForgotPasswordMessage::Clone
 
 // From src/GUI/0x00609C80_GUI_GoToForgotPasswordMessage_InitType.cpp
-// FUNCTION: 0x00609C80
-void GUI::GoToForgotPasswordMessage::InitType()
-{
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-}
+// FUNCTION: 0x00609C80 GUI::GoToForgotPasswordMessage::InitType
 
 // From src/GUI/0x00609CA0_GUI_GoToForgotPasswordMessage_GetName.cpp
-// FUNCTION: 0x00609CA0
-void *GUI::GoToForgotPasswordMessage::GetName()
-{
-    static ECBase::ECString s_name(L"GoToForgotPasswordMessage");
-    return &s_name;
-}
+// FUNCTION: 0x00609CA0 GUI::GoToForgotPasswordMessage::GetName
 
 // From src/GUI/0x00609D10_GUI_ShowDialogBoxMessage_GetType.cpp
-// FUNCTION: 0x00609D10
-void *GUI::ShowDialogBoxMessage::GetType()
-{
-    if ((GUI::ShowDialogBoxMessage::GetType::s_guard & 1) == 0)
-    {
-        GUI::ShowDialogBoxMessage::GetType::s_guard = GUI::ShowDialogBoxMessage::GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &s_classInfo;
-}
+// FUNCTION: 0x00609D10 GUI::ShowDialogBoxMessage::GetType
 
 // From src/GUI/0x00609D40_GUI_ShowDialogBoxMessage_Clone.cpp
-// FUNCTION: 0x00609D40
-void *GUI::ShowDialogBoxMessage::Clone()
-{
-    return new ShowDialogBoxMessage(*this);
-}
+// FUNCTION: 0x00609D40 GUI::ShowDialogBoxMessage::Clone
 
 // From src/GUI/0x00609DB0_GUI_ShowDialogBoxMessage_InitType.cpp
-// FUNCTION: 0x00609DB0
-void GUI::ShowDialogBoxMessage::InitType()
-{
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-}
+// FUNCTION: 0x00609DB0 GUI::ShowDialogBoxMessage::InitType
 
 // From src/GUI/0x00609DD0_GUI_ShowDialogBoxMessage_GetName.cpp
-// FUNCTION: 0x00609DD0
-void *GUI::ShowDialogBoxMessage::GetName()
-{
-    static ECBase::ECString s_name(L"ShowDialogBoxMessage");
-    return &s_name;
-}
+// FUNCTION: 0x00609DD0 GUI::ShowDialogBoxMessage::GetName
 
 // From src/GUI/0x00609E40_GUI_ShowItemSplitDialogMessage_GetType.cpp
-// FUNCTION: 0x00609E40
-void *GUI::ShowItemSplitDialogMessage::GetType()
-{
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &s_classInfo;
-}
+// FUNCTION: 0x00609E40 GUI::ShowItemSplitDialogMessage::GetType
 
 // From src/GUI/0x00609E70_GUI_ShowItemSplitDialogMessage_Clone.cpp
-// FUNCTION: 0x00609E70
-void *GUI::ShowItemSplitDialogMessage::Clone()
-{
-    return new GUI::ShowItemSplitDialogMessage(*this);
-}
+// FUNCTION: 0x00609E70 GUI::ShowItemSplitDialogMessage::Clone
 
 // From src/GUI/0x00609EE0_GUI_ShowItemSplitDialogMessage_InitType.cpp
-// FUNCTION: 0x00609EE0
-void GUI::ShowItemSplitDialogMessage::InitType()
-{
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-}
+// FUNCTION: 0x00609EE0 GUI::ShowItemSplitDialogMessage::InitType
 
 // From src/GUI/0x00609F00_GUI_ShowItemSplitDialogMessage_GetName.cpp
-// FUNCTION: 0x00609F00
-void *GUI::ShowItemSplitDialogMessage::GetName()
-{
-    static ECBase::ECString s_name(L"ShowItemSplitDialogMessage");
-    return &s_name;
-}
+// FUNCTION: 0x00609F00 GUI::ShowItemSplitDialogMessage::GetName
 
 // From src/GUI/0x00609F70_GUI_TestSoundSetMessage_GetType.cpp
-// FUNCTION: 0x00609F70
-void *GUI::TestSoundSetMessage::GetType()
-{
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &s_classInfo;
-}
+// FUNCTION: 0x00609F70 GUI::TestSoundSetMessage::GetType
 
 // From src/GUI/0x00609FA0_GUI_TestSoundSetMessage_Clone.cpp
-// FUNCTION: 0x00609FA0
-void *GUI::TestSoundSetMessage::Clone()
-{
-    return new TestSoundSetMessage(*this);
-}
+// FUNCTION: 0x00609FA0 GUI::TestSoundSetMessage::Clone
 
 // From src/GUI/0x0060A010_GUI_TestSoundSetMessage_InitType.cpp
-// FUNCTION: 0x0060A010
-void GUI::TestSoundSetMessage::InitType()
-{
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-}
+// FUNCTION: 0x0060A010 GUI::TestSoundSetMessage::InitType
 
 // From src/GUI/0x0060A030_GUI_TestSoundSetMessage_GetName.cpp
-// FUNCTION: 0x0060A030
-void *GUI::TestSoundSetMessage::GetName()
-{
-    static ECBase::ECString s_name(L"TestSoundSetMessage");
-    return &s_name;
-}
+// FUNCTION: 0x0060A030 GUI::TestSoundSetMessage::GetName
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x007749C0)
 void GUI::TestSoundSetMessage::Read(void *stream)
@@ -2877,77 +2282,28 @@ void GUI::TestSoundSetMessage::Read(void *stream)
 }
 
 // From src/GUI/0x0060A0A0_GUI_StartDraggingMessage_GetType.cpp
-// FUNCTION: 0x0060A0A0
-__forceinline void *GUI::StartDraggingMessage::GetType()
-{
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0)
-    {
-        s_guard = s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &s_classInfo;
-}
+// FUNCTION: 0x0060A0A0 GUI::StartDraggingMessage::GetType
 
 // From src/GUI/0x0060A0D0_GUI_StartDraggingMessage_Clone.cpp
-// FUNCTION: 0x0060A0D0
-void *GUI::StartDraggingMessage::Clone()
-{
-    return new StartDraggingMessage(*this);
-}
+// FUNCTION: 0x0060A0D0 GUI::StartDraggingMessage::Clone
 
 // From src/GUI/0x0060A140_GUI_StartDraggingMessage_InitType.cpp
-// FUNCTION: 0x0060A140
-void GUI::StartDraggingMessage::InitType()
-{
-    StartDraggingMessage::GetType();
-}
+// FUNCTION: 0x0060A140 GUI::StartDraggingMessage::InitType
 
 // From src/GUI/0x0060A160_GUI_StartDraggingMessage_GetName.cpp
-// FUNCTION: 0x0060A160
-void *GUI::StartDraggingMessage::GetName()
-{
-    static ECBase::ECString s_name(L"StartDraggingMessage");
-    return &s_name;
-}
+// FUNCTION: 0x0060A160 GUI::StartDraggingMessage::GetName
 
 // From src/GUI/0x0060A1D0_GUI_StopDraggingMessage_GetType.cpp
-// FUNCTION: 0x0060A1D0
-void *GUI::StopDraggingMessage::GetType()
-{
-    if ((GUI::StopDraggingMessage::GetType::s_guard & 1) == 0)
-    {
-        GUI::StopDraggingMessage::GetType::s_guard = GUI::StopDraggingMessage::GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &s_classInfo;
-}
+// FUNCTION: 0x0060A1D0 GUI::StopDraggingMessage::GetType
 
 // From src/GUI/0x0060A200_GUI_StopDraggingMessage_Clone.cpp
-// FUNCTION: 0x0060A200
-void *GUI::StopDraggingMessage::Clone()
-{
-    return new StopDraggingMessage(*this);
-}
+// FUNCTION: 0x0060A200 GUI::StopDraggingMessage::Clone
 
 // From src/GUI/0x0060A270_GUI_StopDraggingMessage_InitType.cpp
-// FUNCTION: 0x0060A270
-void GUI::StopDraggingMessage::InitType()
-{
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-}
+// FUNCTION: 0x0060A270 GUI::StopDraggingMessage::InitType
 
 // From src/GUI/0x0060A290_GUI_StopDraggingMessage_GetName.cpp
-// FUNCTION: 0x0060A290
-void *GUI::StopDraggingMessage::GetName()
-{
-    static ECBase::ECString s_name(L"StopDraggingMessage");
-    return &s_name;
-}
+// FUNCTION: 0x0060A290 GUI::StopDraggingMessage::GetName
 
 // the exe folds this body with Messages::Message::Read_Bool (0x00774030)
 
@@ -3904,6 +3260,136 @@ void *GUI::ForceInventoryRefreshMessage::GetName()
 {
     static ECBase::ECString s_name(L"ForceInventoryRefreshMessage");
     return &s_name;
+}
+
+// FUNCTION: 0x0060C020 SmartData::Attribute<GUI::DragData *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+// FUNCTION: 0x0060C060 SmartData::Attribute<GUI::DragData *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
+// FUNCTION: 0x0060C110 SmartData::Attribute<unsigned int,ObjectIDMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+
+// FUNCTION: 0x0060C150
+template <> void *SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::FindMember(unsigned int token)
+{
+    CCObject *object = g_clientExoApp->GetObjectById(*GetValueAddress());
+    if (object != 0)
+    {
+        return static_cast<SmartData::IAttribute &>(*object).CallVirtualSlot0(token);
+    }
+    return &SmartData::g_nullAttribute;
+}
+
+// FUNCTION: 0x0060C180 SmartData::Attribute<unsigned int,ObjectIDMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
+
+// FUNCTION: 0x0060C1E0
+template <> bool SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::HasMember(unsigned int key)
+{
+    unsigned int id = Get();
+    CCObject *object = g_clientExoApp->GetObjectById(id);
+    if (object != 0)
+        return static_cast<IAttribute *>(object)->HasMember(key);
+    return false;
+}
+
+// FUNCTION: 0x0060C210
+template <> void SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::AddMember(unsigned int id, void *member)
+{
+    CCObject *object = g_clientExoApp->GetObjectById(*GetValueAddress());
+    if (object != 0)
+    {
+        static_cast<SmartObject *>(object)->AddMember(id, static_cast<void *const volatile &>(member));
+    }
+    NotifyObservers();
+}
+
+// FUNCTION: 0x0060C250
+template <> void SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::RemoveMember(unsigned int key)
+{
+    CCObject *object = g_clientExoApp->GetObjectById(*GetValueAddress());
+    if (object != 0)
+    {
+        static_cast<SmartData::SmartObject *>(object)->RemoveMember(static_cast<const volatile unsigned int &>(key));
+    }
+    NotifyObservers();
+}
+
+// FUNCTION: 0x0060C290
+template <> void SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::SetMemberName(void *name, unsigned int key)
+{
+    unsigned int id = *GetValueAddress();
+    CCObject *object = g_clientExoApp->GetObjectById(id);
+    if (object)
+    {
+        SmartData::SmartObject *members = object;
+        members->SetMemberName(name, key);
+    }
+}
+
+// FUNCTION: 0x0060C2C0
+template <> unsigned int SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::GetMemberId(void *name)
+{
+    CCObject *object = g_clientExoApp->GetObjectById(Get());
+    if (object != 0)
+    {
+        SmartData::SmartObject *members = object;
+        return members->GetMemberId(name);
+    }
+    return 0;
+}
+
+// FUNCTION: 0x0060C2F0
+template <> void *SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::GetMemberName(unsigned int key)
+{
+    CCObject *object = g_clientExoApp->GetObjectById(Get());
+    if (object != 0)
+    {
+        SmartData::SmartObject *members = object;
+        return members->GetMemberName(key);
+    }
+    return &g_emptyString;
+}
+
+// FUNCTION: 0x0060C320
+template <> int SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::GetMemberCount()
+{
+    unsigned int id = *StoragePtr();
+    CCObject *object = g_clientExoApp->GetObjectById(id);
+    if (object != 0)
+    {
+        SmartData::SmartObject *members = object;
+        return members->GetMemberCount();
+    }
+    return 0;
+}
+
+// FUNCTION: 0x0060C340
+template <> void *SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::CreateMemberIterator()
+{
+    unsigned int id = *StoragePtr();
+    CCObject *object = g_clientExoApp->GetObjectById(id);
+    if (object != 0)
+    {
+        return object->CreateMemberIterator();
+    }
+    return 0;
+}
+
+// FUNCTION: 0x0060C360
+template <> void *SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::GetOwner()
+{
+    unsigned int id = *StoragePtr();
+    CCObject *object = g_clientExoApp->GetObjectById(id);
+    if (object != 0)
+    {
+        return static_cast<IAttribute *>(object)->GetOwner();
+    }
+    return 0;
+}
+
+template <> ECBase::ECString SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::GetText()
+{
+    ECBase::ECString result;
+    unsigned int value = Get();
+    ::FormatUIntToWString(&value, &result);
+    return result;
 }
 
 // From src/GUI/0x0060C380_GUI_InvokeCallbackMessage_Create.cpp
@@ -5142,6 +4628,8 @@ void GUI::DragonAgeGUISystem::SelectAdjacentCharacter(int direction)
 
 // From
 // src/GUI/0x0060F130_GUI_DragonAgeGUISystem_RegisterHandler_InvokeCallbackMessage.cpp
+// FUNCTION: 0x0060F0D0 ECBase::ECDynArray<int >::Back
+
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem, GUI::InvokeCallbackMessage,
                                                         &GUI::DragonAgeGUISystem::HandleMessage>
     Handler_0x0060F130;
@@ -5557,6 +5045,63 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::DialogBoxClosedMessage 
 
 // From
 // src/GUI/0x0060FEA0_GUI_DragonAgeGUISystem_RegisterHandler_HideGUIScreenMessage.cpp
+// FUNCTION: 0x0060FC50 SmartData::Attribute<ECBase::ECDynArray<GUI::HighlightInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
+
+namespace
+{
+template <class T> struct PointerArrayAccess
+{
+    static __forceinline bool IsValid(T *v, int i)
+    {
+        return i >= 0 && i < SmartData::IndexedPointerObjectTraits<T>::Count(v);
+    }
+    static __forceinline void *Get(T *v, unsigned int i)
+    {
+        return SmartData::IndexedPointerObjectTraits<T>::GetAt(v, i);
+    }
+};
+
+template <class E> struct PointerArrayAccess<ECBase::ECDynArray<E> >
+{
+    static __forceinline bool IsValid(ECBase::ECDynArray<E> *v, int i)
+    {
+        return i >= 0 && i < (int)v->size();
+    }
+    static __forceinline void *Get(ECBase::ECDynArray<E> *v, unsigned int i)
+    {
+        E *p = v->GetOrDefault(i);
+        if (*p != 0)
+            return static_cast<SmartData::IAttribute *>(*p);
+        return (void *)0;
+    }
+};
+} // namespace
+
+template <class A> void *SmartData::IndexedPointerMemberLookup<A>::GetMemberName(A *array, unsigned int index)
+{
+    static ECBase::ECString s_name;
+    s_name.IntToWide(index);
+    return &s_name;
+}
+
+template <class T> void *SmartData::PointerArrayMemberIteratorImpl<T>::GetValue()
+{
+    return PointerArrayAccess<T>::Get(view, index);
+}
+
+namespace SmartData
+{
+template <class T> bool PointerArrayMemberIteratorImpl<T>::IsValid()
+{
+    return PointerArrayAccess<T>::IsValid(view, index);
+}
+} // namespace SmartData
+
+// FUNCTION: 0x0060FCD0 SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<GUI::HighlightInfo *> >::GetMemberName
+// FUNCTION: 0x0060FD50 SmartData::Attribute<ECBase::ECDynArray<GUI::HighlightInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
+// FUNCTION: 0x0060FD70 SmartData::Attribute<ECBase::ECDynArray<GUI::HighlightInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
+// FUNCTION: 0x0060FDA0 SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::HighlightInfo *> >::GetValue
+
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem, HideGUIScreenMessage,
                                                         &GUI::DragonAgeGUISystem::HandleMessage>
     Handler_0x0060FEA0;
@@ -5610,6 +5155,8 @@ void GUI::DragonAgeGUISystem::RegisterHandler_DialogBoxClosedMessage()
 
 // From
 // src/GUI/0x00610660_GUI_DragonAgeGUISystem_DragonAgeGUISystem_constGUI_DragonAgeGUISystem.cpp
+// FUNCTION: 0x00610100 SmartData::Attribute<ECBase::ECDynArray<GUI::HighlightInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+
 // FUNCTION: 0x00610660
 GUI::DragonAgeGUISystem::DragonAgeGUISystem(const DragonAgeGUISystem &other)
     : GUISystem(), attr138(0), attr148(false), selectedChar(0u), attr16c(ECBase::ECString()), attr194(false),
@@ -6202,6 +5749,48 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::CycleFullScreenGUIRightMessa
     return true;
 }
 
+// FUNCTION: 0x00611960 MessageFactoryRegistry::RegisterText<GUI::InvokeCallbackMessage>
+// FUNCTION: 0x00611A20 Messages::BindingTextRegistry::RegisterBindingText<GUI::InvokeCallbackMessage>
+// FUNCTION: 0x00611AE0 MessageFactoryRegistry::RegisterText<GUI::ShowInventoryGUIMessage>
+// FUNCTION: 0x00611BA0 MessageFactoryRegistry::RegisterText<GUI::HideInventoryGUIMessage>
+// FUNCTION: 0x00611C60 MessageFactoryRegistry::RegisterText<GUI::ShowJournalGUIMessage>
+// FUNCTION: 0x00611D20 MessageFactoryRegistry::RegisterText<GUI::HideJournalGUIMessage>
+// FUNCTION: 0x00611DE0 MessageFactoryRegistry::RegisterText<GUI::ShowConversationGUIMessage>
+// FUNCTION: 0x00611EA0 MessageFactoryRegistry::RegisterText<GUI::HideConversationGUIMessage>
+// FUNCTION: 0x00611F60 MessageFactoryRegistry::RegisterText<GUI::ShowCharGenGUIMessage>
+// FUNCTION: 0x00612020 MessageFactoryRegistry::RegisterText<GUI::HideCharGenGUIMessage>
+// FUNCTION: 0x006120E0 MessageFactoryRegistry::RegisterText<ShowCraftingGUIMessage>
+// FUNCTION: 0x006121A0 MessageFactoryRegistry::RegisterText<HideCraftingGUIMessage>
+// FUNCTION: 0x00612260 MessageFactoryRegistry::RegisterText<GUI::ShowContainerGUIMessage>
+// FUNCTION: 0x00612320 MessageFactoryRegistry::RegisterText<GUI::HideContainerGUIMessage>
+// FUNCTION: 0x006123E0 MessageFactoryRegistry::RegisterText<GUI::UpdateFloatyLayerStageSizeMessage>
+// FUNCTION: 0x006124A0 MessageFactoryRegistry::RegisterText<GUI::GoToQuestMessage>
+// FUNCTION: 0x00612560 MessageFactoryRegistry::RegisterText<GUI::GoToCodexMessage>
+// FUNCTION: 0x00612620 MessageFactoryRegistry::RegisterText<GUI::GoToJournalPRCTabMessage>
+// FUNCTION: 0x006126E0 MessageFactoryRegistry::RegisterText<GUI::GoToItemMessage>
+// FUNCTION: 0x006127A0 MessageFactoryRegistry::RegisterText<GUI::GoToLevelUpMessage>
+// FUNCTION: 0x00612860 MessageFactoryRegistry::RegisterText<GUI::GoToGuiWithFollowerMessage>
+// FUNCTION: 0x00612920 MessageFactoryRegistry::RegisterText<GUI::GoToStoreMessage>
+// FUNCTION: 0x006129E0 MessageFactoryRegistry::RegisterText<GUI::GoToForumsMessage>
+// FUNCTION: 0x00612AA0 MessageFactoryRegistry::RegisterText<GUI::GoToOnlineProfileMessage>
+// FUNCTION: 0x00612B60 MessageFactoryRegistry::RegisterText<GUI::GoToForgotPasswordMessage>
+// FUNCTION: 0x00612C20 MessageFactoryRegistry::RegisterText<GUI::ShowDialogBoxMessage>
+// FUNCTION: 0x00612CE0 MessageFactoryRegistry::RegisterText<GUI::ShowItemSplitDialogMessage>
+// FUNCTION: 0x00612DA0 MessageFactoryRegistry::RegisterText<RotatePaperdollLeftMessage>
+// FUNCTION: 0x00612E60 MessageFactoryRegistry::RegisterText<RotatePaperdollRightMessage>
+// FUNCTION: 0x00612F20 MessageFactoryRegistry::RegisterText<RotatePaperdollCameraMessage>
+// FUNCTION: 0x00612FE0 MessageFactoryRegistry::RegisterText<UpdatePortraitMessage>
+// FUNCTION: 0x006130A0 MessageFactoryRegistry::RegisterText<RepairItemMessage>
+// FUNCTION: 0x00613160 MessageFactoryRegistry::RegisterText<AttachRuneToItemMessage>
+// FUNCTION: 0x00613220 MessageFactoryRegistry::RegisterText<DetachRuneFromItemMessage>
+// FUNCTION: 0x006132E0 MessageFactoryRegistry::RegisterText<SetSoundSetMessage>
+// FUNCTION: 0x006133A0 MessageFactoryRegistry::RegisterText<GUI::TestSoundSetMessage>
+// FUNCTION: 0x00613460 MessageFactoryRegistry::RegisterText<PlaySoundSetEntryMessage>
+// FUNCTION: 0x00613520 MessageFactoryRegistry::RegisterText<GUI::StartDraggingMessage>
+// FUNCTION: 0x006135E0 MessageFactoryRegistry::RegisterText<GUI::StopDraggingMessage>
+// FUNCTION: 0x006136A0 MessageFactoryRegistry::RegisterText<GUI::DialogBoxClosedMessage>
+// FUNCTION: 0x00613760 MessageFactoryRegistry::RegisterText<GUI::ForceInventoryRefreshMessage>
+
 // FUNCTION: 0x00613820
 void GUI::DragonAgeGUISystem::RegisterHandler_DisplayLastFullScreenGUIMessage()
 {
@@ -6573,217 +6162,6 @@ MapWithDescriptor DAT_00c338f0((LocString()));
 
 // FUNCTION: 0x00AD6800 `dynamic atexit destructor for 'DAT_00c338f0''
 
-// FUNCTION: 0x0060C020 SmartData::Attribute<GUI::DragData *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
-// FUNCTION: 0x0060C060 SmartData::Attribute<GUI::DragData *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
-// FUNCTION: 0x0060C110 SmartData::Attribute<unsigned int,ObjectIDMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
-
-// FUNCTION: 0x0060C150
-template <> void *SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::FindMember(unsigned int token)
-{
-    CCObject *object = g_clientExoApp->GetObjectById(*GetValueAddress());
-    if (object != 0)
-    {
-        return static_cast<SmartData::IAttribute &>(*object).CallVirtualSlot0(token);
-    }
-    return &SmartData::g_nullAttribute;
-}
-
-// FUNCTION: 0x0060C180 SmartData::Attribute<unsigned int,ObjectIDMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
-
-// FUNCTION: 0x0060C1E0
-template <> bool SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::HasMember(unsigned int key)
-{
-    unsigned int id = Get();
-    CCObject *object = g_clientExoApp->GetObjectById(id);
-    if (object != 0)
-        return static_cast<IAttribute *>(object)->HasMember(key);
-    return false;
-}
-
-// FUNCTION: 0x0060C210
-template <> void SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::AddMember(unsigned int id, void *member)
-{
-    CCObject *object = g_clientExoApp->GetObjectById(*GetValueAddress());
-    if (object != 0)
-    {
-        static_cast<SmartObject *>(object)->AddMember(id, static_cast<void *const volatile &>(member));
-    }
-    NotifyObservers();
-}
-
-// FUNCTION: 0x0060C250
-template <> void SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::RemoveMember(unsigned int key)
-{
-    CCObject *object = g_clientExoApp->GetObjectById(*GetValueAddress());
-    if (object != 0)
-    {
-        static_cast<SmartData::SmartObject *>(object)->RemoveMember(static_cast<const volatile unsigned int &>(key));
-    }
-    NotifyObservers();
-}
-
-// FUNCTION: 0x0060C290
-template <> void SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::SetMemberName(void *name, unsigned int key)
-{
-    unsigned int id = *GetValueAddress();
-    CCObject *object = g_clientExoApp->GetObjectById(id);
-    if (object)
-    {
-        SmartData::SmartObject *members = object;
-        members->SetMemberName(name, key);
-    }
-}
-
-// FUNCTION: 0x0060C2C0
-template <> unsigned int SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::GetMemberId(void *name)
-{
-    CCObject *object = g_clientExoApp->GetObjectById(Get());
-    if (object != 0)
-    {
-        SmartData::SmartObject *members = object;
-        return members->GetMemberId(name);
-    }
-    return 0;
-}
-
-// FUNCTION: 0x0060C2F0
-template <> void *SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::GetMemberName(unsigned int key)
-{
-    CCObject *object = g_clientExoApp->GetObjectById(Get());
-    if (object != 0)
-    {
-        SmartData::SmartObject *members = object;
-        return members->GetMemberName(key);
-    }
-    return &g_emptyString;
-}
-
-// FUNCTION: 0x0060C320
-template <> int SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::GetMemberCount()
-{
-    unsigned int id = this->value;
-    CCObject *object = g_clientExoApp->GetObjectById(id);
-    if (object != 0)
-    {
-        SmartData::SmartObject *members = object;
-        return members->GetMemberCount();
-    }
-    return 0;
-}
-
-// FUNCTION: 0x0060C340
-template <> void *SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::CreateMemberIterator()
-{
-    unsigned int id = this->value;
-    CCObject *object = g_clientExoApp->GetObjectById(id);
-    if (object != 0)
-    {
-        return object->CreateMemberIterator();
-    }
-    return 0;
-}
-
-// FUNCTION: 0x0060C360
-template <> void *SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::GetOwner()
-{
-    unsigned int id = value;
-    CCObject *object = g_clientExoApp->GetObjectById(id);
-    if (object != 0)
-    {
-        return static_cast<IAttribute *>(object)->GetOwner();
-    }
-    return 0;
-}
-
-// FUNCTION: 0x0060FC50 SmartData::Attribute<ECBase::ECDynArray<GUI::HighlightInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
-
-// FUNCTION: 0x0060FCD0
-template <>
-void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<GUI::HighlightInfo *> >::GetMemberName(
-    ECBase::ECDynArray<GUI::HighlightInfo *> *array, unsigned int index)
-{
-    static ECBase::ECString s_name;
-    s_name.IntToWide(index);
-    return &s_name;
-}
-
-// FUNCTION: 0x0060FD50 SmartData::Attribute<ECBase::ECDynArray<GUI::HighlightInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
-// FUNCTION: 0x0060FD70 SmartData::Attribute<ECBase::ECDynArray<GUI::HighlightInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
-
-// FUNCTION: 0x0060FDA0
-template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::HighlightInfo *> >::GetValue()
-{
-    unsigned int i = (unsigned int)index;
-    ECBase::ECDynArray<GUI::HighlightInfo *> *a = view;
-    GUI::HighlightInfo **p;
-    p = a->GetOrDefault(i);
-    GUI::HighlightInfo *v = *p;
-    if (v != 0)
-        return (char *)v + 0x1c;
-    return 0;
-}
-
-// FUNCTION: 0x00610100 SmartData::Attribute<ECBase::ECDynArray<GUI::HighlightInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+// Non-GUI COMDAT strays (GOG copies live in src/Game/CCCreatureTextHelpers.cpp and src/Game/ArmyControl.cpp):
 // FUNCTION: 0x006BFAE0 SmartData::Attribute<GUI::DragData *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetTextInto
 // FUNCTION: 0x006FDEE0 SmartData::Attribute<ECBase::ECDynArray<GUI::HighlightInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetFromText
-// FUNCTION: 0x00726AC0 SmartData::Attribute<ECBase::ECDynArray<GUI::HighlightInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Set
-
-namespace SmartData
-{
-template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::HighlightInfo *> >::IsValid()
-{
-    return index >= 0 && index < (int)view->size();
-}
-} // namespace SmartData
-
-template <> ECBase::ECString SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::GetText()
-{
-    ECBase::ECString result;
-    unsigned int value = Get();
-    ::FormatUIntToWString(&value, &result);
-    return result;
-}
-
-// FUNCTION: 0x00606F30 Messages::BindingTextEntry::~BindingTextEntry
-// FUNCTION: 0x0060F0D0 ECBase::ECDynArray<int >::Back
-// FUNCTION: 0x00611960 MessageFactoryRegistry::RegisterText<GUI::InvokeCallbackMessage>
-// FUNCTION: 0x00611A20 Messages::BindingTextRegistry::RegisterBindingText<GUI::InvokeCallbackMessage>
-// FUNCTION: 0x00611AE0 MessageFactoryRegistry::RegisterText<GUI::ShowInventoryGUIMessage>
-// FUNCTION: 0x00611BA0 MessageFactoryRegistry::RegisterText<GUI::HideInventoryGUIMessage>
-// FUNCTION: 0x00611C60 MessageFactoryRegistry::RegisterText<GUI::ShowJournalGUIMessage>
-// FUNCTION: 0x00611D20 MessageFactoryRegistry::RegisterText<GUI::HideJournalGUIMessage>
-// FUNCTION: 0x00611DE0 MessageFactoryRegistry::RegisterText<GUI::ShowConversationGUIMessage>
-// FUNCTION: 0x00611EA0 MessageFactoryRegistry::RegisterText<GUI::HideConversationGUIMessage>
-// FUNCTION: 0x00611F60 MessageFactoryRegistry::RegisterText<GUI::ShowCharGenGUIMessage>
-// FUNCTION: 0x00612020 MessageFactoryRegistry::RegisterText<GUI::HideCharGenGUIMessage>
-// FUNCTION: 0x006120E0 MessageFactoryRegistry::RegisterText<ShowCraftingGUIMessage>
-// FUNCTION: 0x006121A0 MessageFactoryRegistry::RegisterText<HideCraftingGUIMessage>
-// FUNCTION: 0x00612260 MessageFactoryRegistry::RegisterText<GUI::ShowContainerGUIMessage>
-// FUNCTION: 0x00612320 MessageFactoryRegistry::RegisterText<GUI::HideContainerGUIMessage>
-// FUNCTION: 0x006123E0 MessageFactoryRegistry::RegisterText<GUI::UpdateFloatyLayerStageSizeMessage>
-// FUNCTION: 0x006124A0 MessageFactoryRegistry::RegisterText<GUI::GoToQuestMessage>
-// FUNCTION: 0x00612560 MessageFactoryRegistry::RegisterText<GUI::GoToCodexMessage>
-// FUNCTION: 0x00612620 MessageFactoryRegistry::RegisterText<GUI::GoToJournalPRCTabMessage>
-// FUNCTION: 0x006126E0 MessageFactoryRegistry::RegisterText<GUI::GoToItemMessage>
-// FUNCTION: 0x006127A0 MessageFactoryRegistry::RegisterText<GUI::GoToLevelUpMessage>
-// FUNCTION: 0x00612860 MessageFactoryRegistry::RegisterText<GUI::GoToGuiWithFollowerMessage>
-// FUNCTION: 0x00612920 MessageFactoryRegistry::RegisterText<GUI::GoToStoreMessage>
-// FUNCTION: 0x006129E0 MessageFactoryRegistry::RegisterText<GUI::GoToForumsMessage>
-// FUNCTION: 0x00612AA0 MessageFactoryRegistry::RegisterText<GUI::GoToOnlineProfileMessage>
-// FUNCTION: 0x00612B60 MessageFactoryRegistry::RegisterText<GUI::GoToForgotPasswordMessage>
-// FUNCTION: 0x00612C20 MessageFactoryRegistry::RegisterText<GUI::ShowDialogBoxMessage>
-// FUNCTION: 0x00612CE0 MessageFactoryRegistry::RegisterText<GUI::ShowItemSplitDialogMessage>
-// FUNCTION: 0x00612DA0 MessageFactoryRegistry::RegisterText<RotatePaperdollLeftMessage>
-// FUNCTION: 0x00612E60 MessageFactoryRegistry::RegisterText<RotatePaperdollRightMessage>
-// FUNCTION: 0x00612F20 MessageFactoryRegistry::RegisterText<RotatePaperdollCameraMessage>
-// FUNCTION: 0x00612FE0 MessageFactoryRegistry::RegisterText<UpdatePortraitMessage>
-// FUNCTION: 0x006130A0 MessageFactoryRegistry::RegisterText<RepairItemMessage>
-// FUNCTION: 0x00613160 MessageFactoryRegistry::RegisterText<AttachRuneToItemMessage>
-// FUNCTION: 0x00613220 MessageFactoryRegistry::RegisterText<DetachRuneFromItemMessage>
-// FUNCTION: 0x006132E0 MessageFactoryRegistry::RegisterText<SetSoundSetMessage>
-// FUNCTION: 0x006133A0 MessageFactoryRegistry::RegisterText<GUI::TestSoundSetMessage>
-// FUNCTION: 0x00613460 MessageFactoryRegistry::RegisterText<PlaySoundSetEntryMessage>
-// FUNCTION: 0x00613520 MessageFactoryRegistry::RegisterText<GUI::StartDraggingMessage>
-// FUNCTION: 0x006135E0 MessageFactoryRegistry::RegisterText<GUI::StopDraggingMessage>
-// FUNCTION: 0x006136A0 MessageFactoryRegistry::RegisterText<GUI::DialogBoxClosedMessage>
-// FUNCTION: 0x00613760 MessageFactoryRegistry::RegisterText<GUI::ForceInventoryRefreshMessage>

@@ -102,22 +102,7 @@ static __forceinline void EraseGuiStrings(GuiStringVector &strings, GuiStringVec
 #include "Eclipse/GroupedInputMappings.h"
 #include "GUI/DragonAgeGUISystem.h"
 
-// From src/GUI/0x004CA960_Crc32.cpp
-// Candidate for 0x004CA960 Crc32.
-
-extern const unsigned int g_crc32Table[256];
-
 extern CClientOptions *g_ClientOptions;
-
-namespace CharGen
-{
-extern wchar_t *s_rimNames[2];
-
-extern unsigned s_rimCount;
-
-void ReleaseRims();
-
-} // namespace CharGen
 
 #include "GuiExternal.h"
 #include "Endian.h"
@@ -152,6 +137,9 @@ static __forceinline unsigned int HashName(const ECBase::PoolCharString &narrow,
 static void __cdecl GetGameStateValue_NoOp(GuiMovie *, const char *)
 {
 }
+
+// Non-GUI COMDAT stray (GOG copy lives between src/Rendering/MaterialSemantic.cpp and MaterialObjectManager.cpp):
+// FUNCTION: 0x004F6EB0 WStringMap<void *>::WStringMap<void *>
 
 // From src/Messaging/0x0051B000_PlayMovieMessage_PlayMovieMessage.cpp
 // FUNCTION: 0x0051B000
@@ -1111,6 +1099,8 @@ void GuiFSCommand::ReplaceDesignerTags(GuiMovie *movie, const char *text)
 // The command table's lookup, emitted for DispatchFSCommand (DispatchExternalInterface's copy folds into it).
 // FUNCTION: 0x0051F4F0 Map<unsigned int,void (__cdecl*)(void *,int)>::FindValue
 
+// FUNCTION: 0x0051F550 ECBase::ECDynArray<ECBase::ECString>::IndexOf
+
 // From src/GUI/0x0051F5F0_GuiCommands_DispatchFSCommand.cpp
 // FUNCTION: 0x0051F5F0
 void GuiCommands::DispatchFSCommand(void *id, char *name, int arg)
@@ -1734,7 +1724,3 @@ ECBase::ECString DAT_00c315cc;
 // FUNCTION: 0x00AD5C60 `dynamic atexit destructor for 'DAT_00c314dc''
 // FUNCTION: 0x00AD5C70 `dynamic atexit destructor for 'DAT_00c31514''
 // FUNCTION: 0x00AD5C80 `dynamic atexit destructor for 'DAT_00c3154c''
-
-// FUNCTION: 0x0051F550 ECBase::ECDynArray<ECBase::ECString>::IndexOf
-
-// FUNCTION: 0x004F6EB0 WStringMap<void *>::WStringMap<void *>

@@ -85,6 +85,9 @@ ECBase::ECDynArray<long> g_floatyBatchUpdateOffscreenXs(0);
 
 ECBase::ECDynArray<long> g_floatyBatchUpdateOffscreenYs(0);
 
+// Non-GUI COMDAT stray (GOG copy lives in src/Rendering/ObjectNodeLight.cpp):
+// FUNCTION: 0x0053CC40 SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::ExternalStorage,SmartData::ObserverNotification>::Get
+
 // From src/GUI/0x00764550_Floaty_Floaty.cpp
 // FUNCTION: 0x00764550
 Floaty::Floaty() : poolKind(0)
@@ -708,5 +711,3 @@ void Floaty::SetIcon(const std::wstring *)
 void Floaty::OnSignalDamage(void *)
 {
 }
-
-// FUNCTION: 0x0053CC40 SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::ExternalStorage,SmartData::ObserverNotification>::Get

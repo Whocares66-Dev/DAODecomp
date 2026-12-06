@@ -1,5 +1,6 @@
 #pragma once
 #include "Messages/Message.h"
+#include "ECBase/ECString.h"
 namespace GUI
 {
 class StopDraggingMessage : public Messages::Message
@@ -9,13 +10,32 @@ class StopDraggingMessage : public Messages::Message
     {
         cancelled = 0;
     }
-    StopDraggingMessage(const StopDraggingMessage &other) : Messages::Message(other), cancelled(other.cancelled)
+    virtual void *GetType()
     {
+        if ((GetType::s_guard & 1) == 0)
+        {
+            GetType::s_guard = GetType::s_guard | 1;
+            Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
+        }
+        return &s_classInfo;
     }
-    virtual void *GetName();
-    virtual void *GetType();
-    virtual void *Clone();
-    virtual void InitType();
+    virtual void *Clone()
+    {
+        return new StopDraggingMessage(*this);
+    }
+    virtual void InitType()
+    {
+        if ((GetType::s_guard & 1) == 0)
+        {
+            GetType::s_guard = GetType::s_guard | 1;
+            Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
+        }
+    }
+    virtual void *GetName()
+    {
+        static ECBase::ECString s_name(L"StopDraggingMessage");
+        return &s_name;
+    }
     virtual void Read(void *stream);
     unsigned char cancelled;
     static void *Create();

@@ -19,14 +19,13 @@ namespace GraphicsStructures
 {
 class Object;
 
-}
+} // namespace GraphicsStructures
 
 namespace GUI
 {
 void CopyEquipmentToPaperCreature(GraphicsStructures::Object *, GraphicsStructures::Object *, CCCreature *);
 
-}
-
+} // namespace GUI
 using GUI::GUIPaperdoll;
 
 typedef GUI::GUIPaperdoll::CommandCreateCreature CommandCreateCreature;
@@ -66,6 +65,7 @@ __forceinline void SetPlaceXYZVal(Graphics::IBaseObject *m, const Math::Vector4f
 #include "MessageRegistry.h"
 #include "Messages/MessageFactoryRegistry.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
+#include "Multithreading/ThreadManager.h"
 #include "PortraitRenderer.h"
 #include "Renderer/Renderer.h"
 #include "RotatePaperdollCameraMessage.h"
@@ -128,7 +128,6 @@ void __cdecl PreloadRims();
 void __cdecl WaitForRims();
 
 } // namespace CharGen
-
 inline Messages::Private::MessageHandler::MessageHandler()
 {
 }
@@ -333,8 +332,7 @@ namespace ECFileAccess
 {
 bool FindFiles(const ECBase::ECString &directory, const ECBase::ECString &pattern, DirectoryList &files, bool sort);
 
-}
-
+} // namespace ECFileAccess
 static __forceinline void AddSeededSource(const ECBase::ECString &name)
 {
     ECResMan::Manager()->AddSource(&name, false, 40000, 0, 0, 1, 0);
@@ -348,15 +346,9 @@ static __forceinline void AppendCharacter(ECBase::ECDynArray<SeededCharacter *> 
 }
 
 #include "ECResMan/ReadRequest.h"
-#include "Multithreading/ThreadManager.h"
 #include "LockerUploadRequest.h"
 #include "OnlineFeatures.h"
 #include "PopupData.h"
-
-// From src/GUI/0x004CA960_Crc32.cpp
-// Candidate for 0x004CA960 Crc32.
-
-extern const unsigned int g_crc32Table[256];
 
 extern CClientOptions *g_ClientOptions;
 
@@ -372,42 +364,7 @@ void ReleaseRims();
 
 } // namespace CharGen
 
-ECBase::ECString ExpandDesignerTag(const ECBase::ECString &tag);
-
-ECBase::ECString __cdecl ExpandDesignerTag(const ECBase::ECString &tag);
-
 #include "GraphicsStructures/ObjectNodeEmitter.h"
-
-// From src/GUI/0x005108E0_GUI_InstallScaleformAllocators.cpp
-// Candidate for 0x005108E0 GUI::InstallScaleformAllocators. Check: python
-// tools/daocheck.py <this file>
-
-namespace GUI
-{
-class ScaleformMemoryAllocator;
-
-extern ScaleformMemoryAllocator g_scaleformAllocator;
-
-class ScaleformDebugMemoryAllocator;
-
-extern ScaleformDebugMemoryAllocator g_scaleformDebugAllocator;
-
-class PrintToConsoleMessage;
-
-class PrintToLogMessage;
-
-class PrintToLogWindowMessage;
-
-class RunConsoleCommandMessage;
-
-class RunClientScriptMessage;
-
-class RunScriptMessage;
-
-class SetCursorMessage;
-
-} // namespace GUI
-
 static __forceinline GraphicsStructures::Object *GetEffectObject(CCVisualEffect *effect)
 {
     return static_cast<GraphicsStructures::Object *>(
@@ -463,7 +420,6 @@ class GUIPaperdoll;
 void __fastcall WriteHeroStatsXml(GUIPaperdoll *paperdoll);
 
 } // namespace GUI
-
 static __forceinline void WriteAbilityList(TiXmlElement *root, CCCreatureStats *stats, int abilityType,
                                            const char *listName, const char *entryName)
 {
@@ -714,7 +670,6 @@ static __forceinline void InitializeField(Field &field, unsigned int id, unsigne
 }
 
 } // namespace Gff4
-
 static __forceinline void InitializeField(Gff4::Field &field, unsigned int id, unsigned int type, unsigned int offset)
 {
     memset(&field, 0, sizeof(field));
@@ -737,7 +692,6 @@ static __forceinline int AddUniqueTemplate(ECBase::ECDynArray<Template> &templat
 }
 
 } // namespace Gff4
-
 template __declspec(noinline) std::vector<GUI::HeadPreset::Texture>::~vector();
 
 template __declspec(noinline) std::vector<GUI::HeadPreset::MaterialVector>::~vector();
@@ -757,6 +711,113 @@ template <> inline ECBase::ECDynArray<GUI::HeadPreset::MaterialValue>::~ECDynArr
 }
 
 using namespace GUI;
+
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIPaperdoll, RotatePaperdollLeftMessage,
+                                                        &GUI::GUIPaperdoll::HandleMessage>
+    RotatePaperdollLeftHandler;
+
+template <> inline RotatePaperdollLeftHandler::MemberFunctionMessageHandler()
+{
+    SetHandlerFn(&GUI::GUIPaperdoll::HandleMessage_RotatePaperdollLeftMessage);
+}
+
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIPaperdoll, RotatePaperdollRightMessage,
+                                                        &GUI::GUIPaperdoll::HandleMessage>
+    RotatePaperdollRightHandler;
+
+template <> inline RotatePaperdollRightHandler::MemberFunctionMessageHandler()
+{
+    SetHandlerFn(&GUI::GUIPaperdoll::HandleMessage_RotatePaperdollRightMessage);
+}
+
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIPaperdoll, RotatePaperdollCameraMessage,
+                                                        &GUI::GUIPaperdoll::HandleMessage>
+    RotatePaperdollCameraHandler;
+
+template <> inline RotatePaperdollCameraHandler::MemberFunctionMessageHandler()
+{
+    SetHandlerFn(&GUI::GUIPaperdoll::HandleMessage_RotatePaperdollCameraMessage);
+}
+
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIPaperdoll, SetCameraPresetMessage,
+                                                        &GUI::GUIPaperdoll::HandleMessage>
+    SetCameraPresetHandler;
+
+template <> inline SetCameraPresetHandler::MemberFunctionMessageHandler()
+{
+    SetHandlerFn(&GUI::GUIPaperdoll::HandleMessage_SetCameraPresetMessage);
+}
+
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIPaperdoll, CharGenAssignAttributeMessage,
+                                                        &GUI::GUIPaperdoll::HandleMessage>
+    CharGenAssignAttributeHandler;
+
+template <> inline CharGenAssignAttributeHandler::MemberFunctionMessageHandler()
+{
+    SetHandlerFn(&GUI::GUIPaperdoll::HandleMessage_CharGenAssignAttributeMessage);
+}
+
+namespace
+{
+template <class T> T ReadValueAt(void *data, unsigned int offset);
+
+template <> __forceinline int ReadValueAt<int>(void *data, unsigned int offset)
+{
+    return static_cast<int>(Gff4::ReadDwordAt(data, offset));
+}
+
+template <> __forceinline float ReadValueAt<float>(void *data, unsigned int offset)
+{
+    return Gff4::ReadFloat(data, offset);
+}
+
+} // namespace
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIPaperdoll, EquipmentChangedMessage,
+                                                        &GUI::GUIPaperdoll::HandleMessage>
+    EquipmentChangedHandler;
+
+template <> inline EquipmentChangedHandler::MemberFunctionMessageHandler()
+{
+    SetHandlerFn(&GUI::GUIPaperdoll::HandleMessage_EquipmentChangedMessage);
+}
+
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIPaperdoll, CharGenAssignAbilityMessage,
+                                                        &GUI::GUIPaperdoll::HandleMessage>
+    CharGenAssignAbilityHandler;
+
+template <> inline CharGenAssignAbilityHandler::MemberFunctionMessageHandler()
+{
+    SetHandlerFn(&GUI::GUIPaperdoll::HandleMessage_CharGenAssignAbilityMessage);
+}
+
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIPaperdoll, LoadSeededCharactersMessage,
+                                                        &GUI::GUIPaperdoll::HandleMessage>
+    LoadSeededCharactersHandler;
+
+template <> inline LoadSeededCharactersHandler::MemberFunctionMessageHandler()
+{
+    SetHandlerFn(&GUI::GUIPaperdoll::HandleMessage_LoadSeededCharactersMessage);
+}
+
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIPaperdoll, UpdatePaperDollFromSeededCharacterMessage,
+                                                        &GUI::GUIPaperdoll::HandleMessage>
+    UpdatePaperDollFromSeededCharacterHandler;
+
+template <> inline UpdatePaperDollFromSeededCharacterHandler::MemberFunctionMessageHandler()
+{
+    SetHandlerFn(&GUI::GUIPaperdoll::HandleMessage_UpdatePaperDollFromSeededCharacterMessage);
+}
+
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIPaperdoll, UpdatePortraitMessage,
+                                                        &GUI::GUIPaperdoll::HandleMessage>
+    UpdatePortraitHandler;
+
+template <> inline UpdatePortraitHandler::MemberFunctionMessageHandler()
+{
+    SetHandlerFn(&GUI::GUIPaperdoll::HandleMessage_UpdatePortraitMessage);
+}
+
+// FUNCTION: 0x007B1CA0 SmartData::operator==<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>
 
 // From
 // src/GUI/0x007B2070_GUI_GUIPaperdoll_CommandCreateCreature_CommandCreateCreature.cpp
@@ -936,6 +997,27 @@ void PortraitSettings::CopyFrom(void *source)
     expressionTime = src->expressionTime;
 }
 
+// FUNCTION: 0x007B2780 ECBase::ECDynArray<GUI::HeadPreset::ModelWeight>::At
+
+// FUNCTION: 0x007B27C0 SmartData::Attribute<unsigned char,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute<unsigned char,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>
+
+// From src/GUI/0x00A27970_SoftwareResample.cpp
+// Candidate for 0x00A27970 SoftwareResample.
+
+void __stdcall ResampleImage(unsigned char *dst, int dstWidth, int dstHeight, int dstPitch, const unsigned char *src,
+                             int srcWidth, int srcHeight, int srcPitch, int mode);
+
+static __forceinline const ECBase::ECString &FindFileAlias(const ECBase::ECString &name)
+{
+    return ECFileAccess::Aliases::Get()->Find(name);
+}
+
+// FUNCTION: 0x007B27F0 ECBase::ECDynArray<SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::At
+
+// FUNCTION: 0x007B2830 ECBase::ECDynArray<GUI::GUIPaperdoll::CharData *>::At
+
+// FUNCTION: 0x007B2930 std::_Find<SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> *,SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >
+
 // FUNCTION: 0x007B2A30
 GUI::GUIPaperdoll::CommandCreateMorph::~CommandCreateMorph()
 {
@@ -956,6 +1038,49 @@ GUI::GUIPaperdoll::CommandCreateMorph::~CommandCreateMorph()
             ::operator delete(w);
         }
     }
+}
+
+static __forceinline Math::Vector4f &CopyCameraVector(Math::Vector4f &to, const Math::Vector4f &from)
+{
+    to.v = from.v;
+    return to;
+}
+
+static __forceinline bool HasCreatureTag(ECBase::ECString &tag, const wchar_t *name)
+{
+    return tag == name;
+}
+
+static __forceinline float BoundsExtent(const Math::Vector4f &from, const Math::Vector4f &to,
+                                        Math::Vector4f &difference, Vector3 &xyz)
+{
+    return Vector3::Magnitude(
+        *static_cast<Vector3 *>(xyz.FromHomogeneous(Math::Vector4f::SubHomogeneous(&difference, &from, &to))));
+}
+
+static __forceinline void ScaleCameraAxis(Math::Vector4f *__restrict out, const Vector3 *__restrict axis,
+                                          const float scale)
+{
+    out->x = scale * axis->x;
+    out->y = scale * axis->y;
+    out->z = scale * axis->z;
+}
+
+// inline, not forced: the original stores the height to the stack and reloads it
+// before the multiply, and the SubHomogeneous argument registers follow from that
+static inline float AppearanceHeight(const CAppearance *appearance)
+{
+    return appearance->height;
+}
+
+static __forceinline void *__cdecl operator new(size_t, Quaternion *p) throw()
+{
+    return p;
+}
+
+static __forceinline void *__cdecl operator new(size_t, Vector3 *p) throw()
+{
+    return p;
 }
 
 // FUNCTION: 0x007B2AF0
@@ -1023,17 +1148,6 @@ void GUI::GUIPaperdoll::SetModelParts3And4Flag(bool flag)
     }
 }
 
-// From src/GUI/0x00A27970_SoftwareResample.cpp
-// Candidate for 0x00A27970 SoftwareResample.
-
-void __stdcall ResampleImage(unsigned char *dst, int dstWidth, int dstHeight, int dstPitch, const unsigned char *src,
-                             int srcWidth, int srcHeight, int srcPitch, int mode);
-
-static __forceinline const ECBase::ECString &FindFileAlias(const ECBase::ECString &name)
-{
-    return ECFileAccess::Aliases::Get()->Find(name);
-}
-
 namespace Online
 {
 // FUNCTION: 0x007B2DF0
@@ -1093,15 +1207,6 @@ void UploadCharacterInfo(bool silent)
 }
 
 } // namespace Online
-
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIPaperdoll, RotatePaperdollLeftMessage,
-                                                        &GUI::GUIPaperdoll::HandleMessage>
-    RotatePaperdollLeftHandler;
-template <> inline RotatePaperdollLeftHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUIPaperdoll::HandleMessage_RotatePaperdollLeftMessage);
-}
-
 // FUNCTION: 0x007B3310
 void GUI::GUIPaperdoll::RegisterHandler_RotatePaperdollLeftMessage()
 {
@@ -1113,14 +1218,6 @@ void GUI::GUIPaperdoll::RegisterHandler_RotatePaperdollLeftMessage()
     }
     StaticClassInfo();
     reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &RotatePaperdollLeftMessage::s_classInfo, h);
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIPaperdoll, RotatePaperdollRightMessage,
-                                                        &GUI::GUIPaperdoll::HandleMessage>
-    RotatePaperdollRightHandler;
-template <> inline RotatePaperdollRightHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUIPaperdoll::HandleMessage_RotatePaperdollRightMessage);
 }
 
 // FUNCTION: 0x007B3390
@@ -1136,14 +1233,6 @@ void GUI::GUIPaperdoll::RegisterHandler_RotatePaperdollRightMessage()
     reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &RotatePaperdollRightMessage::s_classInfo, h);
 }
 
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIPaperdoll, RotatePaperdollCameraMessage,
-                                                        &GUI::GUIPaperdoll::HandleMessage>
-    RotatePaperdollCameraHandler;
-template <> inline RotatePaperdollCameraHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUIPaperdoll::HandleMessage_RotatePaperdollCameraMessage);
-}
-
 // FUNCTION: 0x007B3410
 void GUI::GUIPaperdoll::RegisterHandler_RotatePaperdollCameraMessage()
 {
@@ -1155,126 +1244,6 @@ void GUI::GUIPaperdoll::RegisterHandler_RotatePaperdollCameraMessage()
     }
     StaticClassInfo();
     reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &RotatePaperdollCameraMessage::s_classInfo, h);
-}
-
-static __forceinline Math::Vector4f &CopyCameraVector(Math::Vector4f &to, const Math::Vector4f &from)
-{
-    to.v = from.v;
-    return to;
-}
-
-static __forceinline bool HasCreatureTag(ECBase::ECString &tag, const wchar_t *name)
-{
-    return tag == name;
-}
-
-static __forceinline float BoundsExtent(const Math::Vector4f &from, const Math::Vector4f &to,
-                                        Math::Vector4f &difference, Vector3 &xyz)
-{
-    return Vector3::Magnitude(
-        *static_cast<Vector3 *>(xyz.FromHomogeneous(Math::Vector4f::SubHomogeneous(&difference, &from, &to))));
-}
-
-static __forceinline void ScaleCameraAxis(Math::Vector4f *__restrict out, const Vector3 *__restrict axis,
-                                          const float scale)
-{
-    out->x = scale * axis->x;
-    out->y = scale * axis->y;
-    out->z = scale * axis->z;
-}
-
-// inline, not forced: the original stores the height to the stack and reloads it
-// before the multiply, and the SubHomogeneous argument registers follow from that
-static inline float AppearanceHeight(const CAppearance *appearance)
-{
-    return appearance->height;
-}
-
-static __forceinline void *__cdecl operator new(size_t, Quaternion *p) throw()
-{
-    return p;
-}
-
-static __forceinline void *__cdecl operator new(size_t, Vector3 *p) throw()
-{
-    return p;
-}
-
-// FUNCTION: 0x007B4210
-void GUI::GUIPaperdoll::LoadHeadFromCharFile(void *fileName)
-{
-    if (paperCreature.Get())
-    {
-        if (paperCreature.Get() && paperCreature.Get())
-        {
-            CCObject *o = paperCreature.Get();
-            Graphics::IBaseObject *model = (Graphics::IBaseObject *)o->CCObject::GetCurrentModel();
-            model->ClearMorph();
-        }
-        ResetMorphEditor();
-        Resources res = Resources::Find(*(ECBase::ECString *)fileName, DAT_00AF046C);
-        if (!res.resource)
-            return;
-        {
-            unsigned sz = res.Size();
-            Gff4::ImageView iv;
-            iv.data = res.Data();
-            iv.size = sz;
-            if (iv.data && sz > 0x1c && *(int *)iv.data == 0x20464647 && ((int *)iv.data)[1] == 0x302e3456)
-            {
-                Gff4::StructReader root;
-                iv.GetRootStructReader(&root);
-                Gff4::StructReader head = root.ReadStructById(Gff4::FieldId::CharMOP);
-                LoadHeadPresetFile(&head, false);
-                ECBase::ECString text = root.ReadWStringById(Gff4::FieldId::CharHeadName, ECBase::ECString());
-                int idx = GetHeroRaceGenderIndex();
-                void *cfg = CharGenMorphConfig::Get();
-                ECBase::ECDynArray<ECBase::ECString> *vec =
-                    (ECBase::ECDynArray<ECBase::ECString> *)((char *)cfg + (idx + 1) * 16);
-                for (unsigned i = 0; i < vec->size(); ++i)
-                {
-                    if ((*vec)[i] == text)
-                    {
-                        headPreset = (float)i;
-                        break;
-                    }
-                }
-                ReadSlidersFromRecipe();
-                KeepNonSliderTargets();
-                BuildAndApplyHeadMorph(0);
-                if (lister2d0)
-                    lister2d0->_purecall();
-            }
-        }
-    }
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIPaperdoll, SetCameraPresetMessage,
-                                                        &GUI::GUIPaperdoll::HandleMessage>
-    SetCameraPresetHandler;
-template <> inline SetCameraPresetHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUIPaperdoll::HandleMessage_SetCameraPresetMessage);
-}
-
-// FUNCTION: 0x007B4AF0
-void GUI::GUIPaperdoll::RegisterHandler_SetCameraPresetMessage()
-{
-    SetCameraPresetHandler *h = new SetCameraPresetHandler;
-    if ((SetCameraPresetMessage::GetType::s_guard & 1) == 0)
-    {
-        SetCameraPresetMessage::GetType::s_guard |= 1;
-        SetCameraPresetMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &SetCameraPresetMessage::s_classInfo, h);
-}
-
-// FUNCTION: 0x007B49B0
-bool GUI::GUIPaperdoll::HandleMessage_SetCameraPresetMessage(const ::SetCameraPresetMessage *msg)
-{
-    UpdateCamera(msg->cameraPreset);
-    return true;
 }
 
 // The head-morph map's members, emitted for g_paperdollHeadMorphByCreature.
@@ -1491,8 +1460,177 @@ void GUI::GUIPaperdoll::UpdateCamera(int preset)
     }
 }
 
+// FUNCTION: 0x007B4210
+void GUI::GUIPaperdoll::LoadHeadFromCharFile(void *fileName)
+{
+    if (paperCreature.Get())
+    {
+        if (paperCreature.Get() && paperCreature.Get())
+        {
+            CCObject *o = paperCreature.Get();
+            Graphics::IBaseObject *model = (Graphics::IBaseObject *)o->CCObject::GetCurrentModel();
+            model->ClearMorph();
+        }
+        ResetMorphEditor();
+        Resources res = Resources::Find(*(ECBase::ECString *)fileName, DAT_00AF046C);
+        if (!res.resource)
+            return;
+        {
+            unsigned sz = res.Size();
+            Gff4::ImageView iv;
+            iv.data = res.Data();
+            iv.size = sz;
+            if (iv.data && sz > 0x1c && *(int *)iv.data == 0x20464647 && ((int *)iv.data)[1] == 0x302e3456)
+            {
+                Gff4::StructReader root;
+                iv.GetRootStructReader(&root);
+                Gff4::StructReader head = root.ReadStructById(Gff4::FieldId::CharMOP);
+                LoadHeadPresetFile(&head, false);
+                ECBase::ECString text = root.ReadWStringById(Gff4::FieldId::CharHeadName, ECBase::ECString());
+                int idx = GetHeroRaceGenderIndex();
+                void *cfg = CharGenMorphConfig::Get();
+                ECBase::ECDynArray<ECBase::ECString> *vec =
+                    (ECBase::ECDynArray<ECBase::ECString> *)((char *)cfg + (idx + 1) * 16);
+                for (unsigned i = 0; i < vec->size(); ++i)
+                {
+                    if ((*vec)[i] == text)
+                    {
+                        headPreset = (float)i;
+                        break;
+                    }
+                }
+                ReadSlidersFromRecipe();
+                KeepNonSliderTargets();
+                BuildAndApplyHeadMorph(0);
+                if (lister2d0)
+                    lister2d0->_purecall();
+            }
+        }
+    }
+}
+
+// FUNCTION: 0x007B49B0
+bool GUI::GUIPaperdoll::HandleMessage_SetCameraPresetMessage(const ::SetCameraPresetMessage *msg)
+{
+    UpdateCamera(msg->cameraPreset);
+    return true;
+}
+
 // FUNCTION: 0x007B49D0 Map<unsigned int,Multithreading::SynchSafePointer<GraphicsStructures::Morph> >::GetOrDefault
 
+// FUNCTION: 0x007B4A60 ECBase::ECDynArray<SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::IndexOf
+
+// FUNCTION: 0x007B4AF0
+void GUI::GUIPaperdoll::RegisterHandler_SetCameraPresetMessage()
+{
+    SetCameraPresetHandler *h = new SetCameraPresetHandler;
+    if ((SetCameraPresetMessage::GetType::s_guard & 1) == 0)
+    {
+        SetCameraPresetMessage::GetType::s_guard |= 1;
+        SetCameraPresetMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+    StaticClassInfo();
+    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &SetCameraPresetMessage::s_classInfo, h);
+}
+
+inline Resources::~Resources()
+{
+    Release();
+}
+
+static __forceinline Gff4::Field *FindField(Gff4::FlatRef &ref, unsigned id)
+{
+    return ref.GetTemplateView().FindFieldById(id);
+}
+
+namespace
+{
+__forceinline Gff4::Field *FindField(Gff4::StructReader &reader, unsigned int id)
+{
+    Gff4::TemplateView view;
+    return reader.GetTemplateView(&view)->FindFieldById(id);
+}
+
+__forceinline unsigned int ReadDwordById(Gff4::StructReader &reader, unsigned int id, const unsigned int &fallback)
+{
+    Gff4::Field *field = FindField(reader, id);
+    return reader.ReadDword(field, const_cast<unsigned int *>(&fallback));
+}
+
+__forceinline unsigned char ReadByteById(Gff4::StructReader &reader, unsigned int id, const unsigned char &fallback)
+{
+    Gff4::Field *field = FindField(reader, id);
+    return reader.ReadByte(field, const_cast<unsigned char *>(&fallback));
+}
+
+__forceinline Gff4::ListReader ReadListById(Gff4::StructReader &reader, unsigned id)
+{
+    Gff4::Field *field = FindField(reader, id);
+    if (field)
+    {
+        int fieldOffset = field->offset;
+        int offset = *reinterpret_cast<const int *>(reader.dataPtr + fieldOffset);
+        if (offset != -1)
+        {
+            unsigned type = static_cast<unsigned short>(field->typeWord);
+            Gff4::ImageHeader *image = reader.image;
+            unsigned size = reader.imageSize;
+            unsigned base = reinterpret_cast<unsigned>(image);
+            unsigned address = base + image->dataBase + offset;
+            return Gff4::ListReader(address, base, size, type);
+        }
+    }
+    return Gff4::ListReader(0, 0, 0, ~0u);
+}
+
+// Adds each value of a list of scalars to the attribute's array, once.
+static __forceinline void ReadUniqueInts(
+    Gff4::StructReader &reader, unsigned int id,
+    SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<int> >, SmartData::IndexedMemberLookup> &attr)
+{
+    Gff4::StructReader::ListPointer list;
+    reader.MakeListReader(&list, FindField(reader, id));
+    if (reader.dataPtr != 0)
+    {
+        const char *data = list.data;
+        unsigned int offset = list.offset;
+        unsigned int count = data && offset != ~0u ? *reinterpret_cast<const unsigned int *>(data + offset) : 0;
+        ECBase::ECDynArray<SmartData::Attribute<int> > *values = attr.GetValueAddress();
+        for (unsigned i = 0; i < count; ++i)
+        {
+            SmartData::Attribute<int> value(ReadValueAt<int>(list.data, offset + (i + 1) * sizeof(int)));
+            if (values->IndexOf(value) != -1)
+                continue;
+            values->push_back(value);
+        }
+        attr.NotifyObservers();
+    }
+}
+
+static __forceinline void ReadUniqueFloats(
+    Gff4::StructReader &reader, unsigned int id,
+    SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<float> >, SmartData::IndexedMemberLookup> &attr)
+{
+    Gff4::StructReader::ListPointer list;
+    reader.MakeListReader(&list, FindField(reader, id));
+    if (reader.dataPtr != 0)
+    {
+        const char *data = list.data;
+        unsigned int offset = list.offset;
+        unsigned int count = data && offset != ~0u ? *reinterpret_cast<const unsigned int *>(data + offset) : 0;
+        ECBase::ECDynArray<SmartData::Attribute<float> > *values = attr.GetValueAddress();
+        for (unsigned i = 0; i < count; ++i)
+        {
+            SmartData::Attribute<float> value(ReadValueAt<float>(list.data, offset + (i + 1) * sizeof(float)));
+            if (values->IndexOf(value) != -1)
+                continue;
+            values->push_back(value);
+        }
+        attr.NotifyObservers();
+    }
+}
+
+} // namespace
 // FUNCTION: 0x007B4BB0
 void GUI::GUIPaperdoll::Update(float dt)
 {
@@ -1576,6 +1714,91 @@ void GUI::GUIPaperdoll::Update(float dt)
     }
 }
 
+// FUNCTION: 0x007B5170 SmartData::Attribute<ECBase::ECDynArray<GUI::GUIPaperdoll::CharData *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
+
+namespace
+{
+template <class T> struct PointerArrayAccess
+{
+    static __forceinline bool IsValid(T *v, int i)
+    {
+        return i >= 0 && i < SmartData::IndexedPointerObjectTraits<T>::Count(v);
+    }
+    static __forceinline void *Get(T *v, unsigned int i)
+    {
+        return SmartData::IndexedPointerObjectTraits<T>::GetAt(v, i);
+    }
+};
+
+template <class E> struct PointerArrayAccess<ECBase::ECDynArray<E> >
+{
+    static __forceinline bool IsValid(ECBase::ECDynArray<E> *v, int i)
+    {
+        return i >= 0 && i < (int)v->size();
+    }
+    static __forceinline void *Get(ECBase::ECDynArray<E> *v, unsigned int i)
+    {
+        E *p = v->GetOrDefault(i);
+        if (*p != 0)
+            return static_cast<SmartData::IAttribute *>(*p);
+        return (void *)0;
+    }
+};
+} // namespace
+
+template <class A> void *SmartData::IndexedPointerMemberLookup<A>::GetMemberName(A *, unsigned int index)
+{
+    static ECBase::ECString s_name;
+    s_name.IntToWide(index);
+    return &s_name;
+}
+
+template <class T> void *SmartData::PointerArrayMemberIteratorImpl<T>::GetValue()
+{
+    return PointerArrayAccess<T>::Get(view, index);
+}
+
+template <class T> bool SmartData::PointerArrayMemberIteratorImpl<T>::IsValid()
+{
+    return PointerArrayAccess<T>::IsValid(view, index);
+}
+
+template <class T> void *SmartData::ArrayMemberIteratorImpl<T>::GetValue()
+{
+    return (void *)&(*container)[index];
+}
+
+template <class T> bool SmartData::ArrayMemberIteratorImpl<T>::IsValid()
+{
+    return index >= 0 && index < (int)container->size();
+}
+
+// FUNCTION: 0x007B5200 SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<GUI::GUIPaperdoll::CharData *> >::GetMemberName
+
+// FUNCTION: 0x007B5280 SmartData::Attribute<ECBase::ECDynArray<GUI::GUIPaperdoll::CharData *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
+
+// FUNCTION: 0x007B52A0 SmartData::Attribute<ECBase::ECDynArray<GUI::GUIPaperdoll::CharData *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
+
+// FUNCTION: 0x007B52D0 SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::GUIPaperdoll::CharData *> >::GetValue
+
+// FUNCTION: 0x007B6690 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
+
+// FUNCTION: 0x007B67D0 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
+
+// FUNCTION: 0x007B67F0 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
+
+// FUNCTION: 0x007B6820 SmartData::ArrayMemberIteratorImpl<ECBase::ECDynArray<SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> > >::GetValue
+
+// FUNCTION: 0x007B68C0 std::operator==<SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>,std::allocator<SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> > >
+
+// FUNCTION: 0x007B6950 ECBase::ECDynArray<SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::operator==
+
+// FUNCTION: 0x007B6970 ECBase::ECDynArray<SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::operator!=
+
+// FUNCTION: 0x007B6EC0 ECBase::ECDynArray<SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::ECDynArray
+
+// FUNCTION: 0x007B6F20 ECBase::ECDynArray<SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::operator=
+
 // CharData declares no destructor: the compiler-generated one (no vftable
 // stores, as in the exe) is emitted here.
 // FUNCTION: 0x007B6FD0 GUI::GUIPaperdoll::CharData::~CharData
@@ -1603,13 +1826,15 @@ bool GUI::GUIPaperdoll::HandleMessage_CharGenAssignAttributeMessage(const CharGe
     return true;
 }
 
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIPaperdoll, CharGenAssignAttributeMessage,
-                                                        &GUI::GUIPaperdoll::HandleMessage>
-    CharGenAssignAttributeHandler;
-template <> inline CharGenAssignAttributeHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUIPaperdoll::HandleMessage_CharGenAssignAttributeMessage);
-}
+// FUNCTION: 0x007B7720 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+
+// FUNCTION: 0x007B77A0 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+
+// FUNCTION: 0x007B7820 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Set
+
+// FUNCTION: 0x007B7860 SmartData::Attribute<ECBase::ECDynArray<GUI::GUIPaperdoll::CharData *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+
+// FUNCTION: 0x007B7960 SmartData::ArrayFromText<ECBase::ECDynArray<SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> > >
 
 // FUNCTION: 0x007B79D0
 void GUI::GUIPaperdoll::RegisterHandler_CharGenAssignAttributeMessage()
@@ -1698,398 +1923,6 @@ void GUI::GUIPaperdoll::Refresh(void *hero, bool loadPreset, bool noPoseSync)
         hero = new CommandCreateCreature(creatureRequestId, source, this, loadPreset, noPoseSync);
         commands.push_back((Command *)hero);
     }
-}
-
-inline Resources::~Resources()
-{
-    Release();
-}
-
-static __forceinline Gff4::Field *FindField(Gff4::FlatRef &ref, unsigned id)
-{
-    return ref.GetTemplateView().FindFieldById(id);
-}
-
-namespace
-{
-__forceinline Gff4::Field *FindField(Gff4::StructReader &reader, unsigned int id)
-{
-    Gff4::TemplateView view;
-    return reader.GetTemplateView(&view)->FindFieldById(id);
-}
-
-__forceinline unsigned int ReadDwordById(Gff4::StructReader &reader, unsigned int id, const unsigned int &fallback)
-{
-    Gff4::Field *field = FindField(reader, id);
-    return reader.ReadDword(field, const_cast<unsigned int *>(&fallback));
-}
-
-__forceinline unsigned char ReadByteById(Gff4::StructReader &reader, unsigned int id, const unsigned char &fallback)
-{
-    Gff4::Field *field = FindField(reader, id);
-    return reader.ReadByte(field, const_cast<unsigned char *>(&fallback));
-}
-
-__forceinline Gff4::ListReader ReadListById(Gff4::StructReader &reader, unsigned id)
-{
-    Gff4::Field *field = FindField(reader, id);
-    if (field)
-    {
-        int fieldOffset = field->offset;
-        int offset = *reinterpret_cast<const int *>(reader.dataPtr + fieldOffset);
-        if (offset != -1)
-        {
-            unsigned type = static_cast<unsigned short>(field->typeWord);
-            Gff4::ImageHeader *image = reader.image;
-            unsigned size = reader.imageSize;
-            unsigned base = reinterpret_cast<unsigned>(image);
-            unsigned address = base + image->dataBase + offset;
-            return Gff4::ListReader(address, base, size, type);
-        }
-    }
-    return Gff4::ListReader(0, 0, 0, ~0u);
-}
-
-template <class T> T ReadValueAt(void *data, unsigned int offset);
-
-template <> __forceinline int ReadValueAt<int>(void *data, unsigned int offset)
-{
-    return static_cast<int>(Gff4::ReadDwordAt(data, offset));
-}
-
-template <> __forceinline float ReadValueAt<float>(void *data, unsigned int offset)
-{
-    return Gff4::ReadFloat(data, offset);
-}
-
-// Adds each value of a list of scalars to the attribute's array, once.
-static __forceinline void ReadUniqueInts(
-    Gff4::StructReader &reader, unsigned int id,
-    SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<int> >, SmartData::IndexedMemberLookup> &attr)
-{
-    Gff4::StructReader::ListPointer list;
-    reader.MakeListReader(&list, FindField(reader, id));
-    if (reader.dataPtr != 0)
-    {
-        const char *data = list.data;
-        unsigned int offset = list.offset;
-        unsigned int count = data && offset != ~0u ? *reinterpret_cast<const unsigned int *>(data + offset) : 0;
-        ECBase::ECDynArray<SmartData::Attribute<int> > *values = attr.GetValueAddress();
-        for (unsigned i = 0; i < count; ++i)
-        {
-            SmartData::Attribute<int> value(ReadValueAt<int>(list.data, offset + (i + 1) * sizeof(int)));
-            if (values->IndexOf(value) != -1)
-                continue;
-            values->push_back(value);
-        }
-        attr.NotifyObservers();
-    }
-}
-
-static __forceinline void ReadUniqueFloats(
-    Gff4::StructReader &reader, unsigned int id,
-    SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<float> >, SmartData::IndexedMemberLookup> &attr)
-{
-    Gff4::StructReader::ListPointer list;
-    reader.MakeListReader(&list, FindField(reader, id));
-    if (reader.dataPtr != 0)
-    {
-        const char *data = list.data;
-        unsigned int offset = list.offset;
-        unsigned int count = data && offset != ~0u ? *reinterpret_cast<const unsigned int *>(data + offset) : 0;
-        ECBase::ECDynArray<SmartData::Attribute<float> > *values = attr.GetValueAddress();
-        for (unsigned i = 0; i < count; ++i)
-        {
-            SmartData::Attribute<float> value(ReadValueAt<float>(list.data, offset + (i + 1) * sizeof(float)));
-            if (values->IndexOf(value) != -1)
-                continue;
-            values->push_back(value);
-        }
-        attr.NotifyObservers();
-    }
-}
-
-} // namespace
-
-// FUNCTION: 0x007BA7F0
-void GUI::GUIPaperdoll::ReadCharFile(void *fileName, CharData *out)
-{
-    const ECBase::ECString &name = *static_cast<const ECBase::ECString *>(fileName);
-    Resources resource = Resources::Find(name, DAT_00AF046C);
-    if (!resource.resource)
-        return;
-    unsigned int size = resource.Size();
-    Gff4::ImageView image(resource.Data(), size);
-    if (!image.IsValid())
-        return;
-    Gff4::StructReader root;
-    image.GetRootStructReader(&root);
-    Gff4::StructReader character = root.GetStructField(FindField(root, Gff4::FieldId::CharApp));
-
-    out->a58.Set(ReadByteById(character, Gff4::FieldId::CharGender, 0));
-    out->a68.Set(ReadDwordById(character, Gff4::FieldId::CharRace, 0));
-    out->a78.Set(ReadDwordById(character, Gff4::FieldId::CharClass, 0));
-    out->a88.Set(ReadDwordById(character, Gff4::FieldId::CharBack, 0));
-    out->a98.Set(character.ReadWStringById(Gff4::FieldId::CharName, ECBase::ECString()));
-
-    Gff4::ListReader attributes = ReadListById(character, Gff4::FieldId::CharAttributes);
-    if (attributes.first)
-    {
-        const unsigned int *count = attributes.first;
-        ECBase::ECDynArray<SmartData::Attribute<unsigned int> > *ids = out->aC0.GetValueAddress();
-        ECBase::ECDynArray<SmartData::Attribute<int> > *points = out->aDC.GetValueAddress();
-        for (unsigned int i = 0; i < (count ? *count : 0); ++i, count = attributes.first)
-        {
-            Gff4::StructReader element = attributes.GetStructElement(i);
-            if (element.dataPtr)
-            {
-                unsigned int id = 0;
-                int point = 0;
-                id = ReadDwordById(element, Gff4::FieldId::CharAttributeID, id);
-                point =
-                    ReadDwordById(element, Gff4::FieldId::CharAttributePoints, reinterpret_cast<unsigned int &>(point));
-                ids->push_back(id);
-                points->push_back(point);
-            }
-        }
-        out->aC0.NotifyObservers();
-        out->aDC.NotifyObservers();
-    }
-    ReadUniqueInts(character, Gff4::FieldId::CharAbilities, out->aF8);
-    ReadUniqueFloats(character, Gff4::FieldId::CharPortrait, out->a114);
-    out->a130.Set(name);
-}
-
-// From src/Resources/0x007BAE90_Gff4_FlatFile_WriteUIntList.cpp
-// FUNCTION: 0x007BAE90
-unsigned int Gff4::FlatFile::WriteUIntList(unsigned int count, void *data)
-{
-    if (count == 0)
-    {
-        return (unsigned int)-1;
-    }
-    unsigned int r = AppendData(4, 4, data, true, count);
-    refs.insert(RefMap::value_type(r, 0x80000005));
-    return r;
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIPaperdoll, EquipmentChangedMessage,
-                                                        &GUI::GUIPaperdoll::HandleMessage>
-    EquipmentChangedHandler;
-template <> inline EquipmentChangedHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUIPaperdoll::HandleMessage_EquipmentChangedMessage);
-}
-
-// FUNCTION: 0x007BAF70
-void GUI::GUIPaperdoll::RegisterHandler_EquipmentChangedMessage()
-{
-    EquipmentChangedHandler *h = new EquipmentChangedHandler;
-    if ((EquipmentChangedMessage::GetType::s_guard & 1) == 0)
-    {
-        EquipmentChangedMessage::GetType::s_guard |= 1;
-        EquipmentChangedMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &EquipmentChangedMessage::s_classInfo, h);
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIPaperdoll, CharGenAssignAbilityMessage,
-                                                        &GUI::GUIPaperdoll::HandleMessage>
-    CharGenAssignAbilityHandler;
-template <> inline CharGenAssignAbilityHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUIPaperdoll::HandleMessage_CharGenAssignAbilityMessage);
-}
-
-// FUNCTION: 0x007BAFF0
-void GUI::GUIPaperdoll::RegisterHandler_CharGenAssignAbilityMessage()
-{
-    CharGenAssignAbilityHandler *h = new CharGenAssignAbilityHandler;
-    if ((CharGenAssignAbilityMessage::GetType::s_guard & 1) == 0)
-    {
-        CharGenAssignAbilityMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        CharGenAssignAbilityMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &CharGenAssignAbilityMessage::s_classInfo, h);
-}
-
-// FUNCTION: 0x007BB080
-void GUI::GUIPaperdoll::ShutdownInstance()
-{
-    Teardown();
-}
-
-// FUNCTION: 0x007BB890
-void GUI::GUIPaperdoll::Setup()
-{
-    unsigned index = 0;
-    Teardown();
-    if (paperdollMode == 1)
-    {
-        CCModule *module = g_clientExoApp->GetModule();
-        p84 = module->overrideArea->scene;
-        g_clientExoApp->gameModeController->cameraRig->SetCollisionMode(0, true);
-        module = g_clientExoApp->GetModule();
-        module->overrideArea->ActivateSavingPrevious();
-        while (true)
-        {
-            module = g_clientExoApp->GetModule();
-            unsigned count = static_cast<SharedCharacterStage *>(module->overrideArea)->GetObjectList().size();
-            if (index >= count)
-                break;
-            module = g_clientExoApp->GetModule();
-            CCWayPoint *waypoint = static_cast<SharedCharacterStage *>(module->overrideArea)->GetObjectList()[index];
-            if (waypoint && waypoint->tagText == L"char_chargen")
-            {
-                float *angles = (float *)((char *)&waypoint->position + 0x10);
-                creatureOrientation = Quaternion::FromYawPitchRoll(angles[0], angles[1], angles[2]);
-                creaturePosition.v = waypoint->position.v;
-                UpdateCamera(0);
-                return;
-            }
-            ++index;
-        }
-        UpdateCamera(0);
-        return;
-    }
-    if (renderTargetHandle.target == 0)
-        return;
-    Eclipse::IGraphicsInternal *graphics = g_graphics;
-    p80 = Renderer::Renderer::CreateForTexture(Graphics::GetDirectDriver(),
-                                               *(const Multithreading::SynchSafePointer<void> *)&renderTargetHandle);
-    p80->SetClearColor(ClearColorInit(0.0f, 0.0f, 0.0f, 1.0f));
-    SetRendererFlag7C(p80, false);
-    p84 = g_graphics->CreateScene();
-    sceneCamera = new GraphicsStructures::SceneCamera(CameraNamePtr(L"SceneCamera"), false, 0);
-    SetSceneRenderer(p84, p80);
-    p84->SetCamera(sceneCamera, true, true);
-    obj70 = g_graphics->CreateModelNode(L"el_lr_new_day2", L"paperdoll_lightrig", 0, 0, 0);
-    obj74 = g_graphics->CreateModelNode(L"el_lp_outside_day", L"paperdoll_lightprobe", 0, 0, 0);
-    p84->AddObject(obj70, 1);
-    p84->AddObject(obj74, 1);
-    graphics->AddOffscreenScene(p84);
-    UpdateCamera(0);
-}
-
-// FUNCTION: 0x007BBFF0
-void GUI::GUIPaperdoll::SetMode(int mode)
-{
-    paperdollMode = mode;
-    Setup();
-}
-
-// FUNCTION: 0x007BC110
-void GUI::GUIPaperdoll::SetCreature(CCCreature *const source, bool loadHeadPreset, bool useCachedCreature, int arg)
-{
-    ResetMorphEditor();
-    sourceCreature = source;
-    if (source && p84)
-    {
-        if (useCachedCreature)
-        {
-            flag6C = false;
-            bool alreadySelected = false;
-            if (arg == 0 && creatureSelectionMode == 3)
-                (volatile int &)arg = 3;
-            creatureSelectionMode = arg;
-            for (unsigned int i = 0; i < g_paperdollCreatures.size(); ++i)
-            {
-                if (PaperdollCreatureAt(i)->appearance->gender != source->appearance->gender)
-                    continue;
-                if (PaperdollCreatureAt(i)->appearance->dw54 != source->appearance->dw54)
-                    continue;
-                if (arg >= 3)
-                {
-                    CCCreatureStats *cachedStats = GetCreatureStats(g_paperdollCreatures[i])->Get();
-                    CCCreatureStats *sourceStats = source->stats.Get();
-                    if (cachedStats->GetClass() != sourceStats->GetClass())
-                        continue;
-                    cachedStats = GetCreatureStats(g_paperdollCreatures[i])->Get();
-                    sourceStats = source->stats.Get();
-                    if (cachedStats->GetBackground() != sourceStats->GetBackground())
-                        continue;
-                }
-                if (paperCreature.Get() == g_paperdollCreatures[i])
-                    alreadySelected = true;
-                else
-                {
-                    RemovePaperCreature();
-                    paperCreature.Set(g_paperdollCreatures[i]);
-                }
-                void *obj = paperCreature.Get()->CCObject::GetCurrentModel();
-                GraphicsStructures::Object *model = obj ? (GraphicsStructures::Object *)((char *)obj - 8) : 0;
-                arg = (int)paperCreature.Get();
-                if (!(g_paperdollHeadMorphByCreature.GetOrDefault(*(unsigned int *)&arg) ==
-                      *model->GetMorphSafePointer()))
-                {
-                    paperCreature.Get()->ResetVisualState();
-                    model->ClearMorph();
-                    arg = (int)paperCreature.Get();
-                    CAppearance *appearance = paperCreature.Get()->appearance;
-                    appearance->morphRef =
-                        *(const Multithreading::SynchSafePointer<void> *)&g_paperdollHeadMorphByCreature.GetOrDefault(
-                            *(unsigned int *)&arg);
-                    paperCreature.Get()->SetAppearance(paperCreature.Get()->appearance, false, false, false);
-                }
-                else if (alreadySelected)
-                    return;
-                obj = paperCreature.Get()->CCObject::GetCurrentModel();
-                model = obj ? (GraphicsStructures::Object *)((char *)obj - 8) : 0;
-                ((Physics::ISimulatable *)((char *)model + 0xC))->DetachFromPhysicsScene(p84->GetPhysicsScene(0));
-                paperCreature.Get()->ResetFade();
-                paperCreature.Get()->AddToScene(p84);
-                goto finish;
-            }
-            goto remove;
-        }
-        else
-        {
-            flag6C = true;
-            creatureSelectionMode = arg;
-            RemovePaperCreature();
-            paperCreature.Set(new CCCreature(-1, 0, 1));
-            CCCreature *src = sourceCreature;
-            arg = src->appearance->appearanceType;
-            CCCreature *target = paperCreature.Get();
-            MovementController *movement = &target->movementController;
-            movement->SetAppearanceType((unsigned short)arg, src->GetGender());
-            unsigned int kind = sourceCreature->appearance->GetModelKind(0);
-            paperCreature.Get()->CreateAnimBase(kind);
-            struct
-            {
-                int a;
-                int b;
-            } key = {0, 11};
-            paperCreature.Get()->scriptVariables.ForScript_SetLocalInt((const ScriptVariableKey *)&key, 1, 1, true);
-            RefreshPaperCreature(0);
-        }
-    finish:
-        paperCreature.Get()->SetTag(&g_paperCreatureTag);
-        void *name = paperCreature.Get()->GetAnimation()->GetClipRootTreeName(1);
-        if (name)
-            paperCreature.Get()->GetAnimation()->SetBlendTreePriority(name, 0);
-        paperCreature.Get()->Play(1, 1.0f, -1.0f, 1);
-        if (paperdollMode == 1)
-        {
-            void *o = paperCreature.Get()->CCObject::GetCurrentModel();
-            GraphicsStructures::Object *m = o ? (GraphicsStructures::Object *)((char *)o - 8) : 0;
-            ((Graphics::IBaseObject *)((char *)m + 8))->SetPlaceXYZ(&creaturePosition.x);
-            ((Graphics::IBaseObject *)((char *)m + 8))->SetOrientation(&creatureOrientation);
-        }
-        UpdateCamera(0);
-        if (!useCachedCreature && loadHeadPreset)
-            LoadHeadPreset(0.0f, true, false);
-        return;
-    }
-remove:
-    RemovePaperCreature();
 }
 
 // FUNCTION: 0x007B8600
@@ -2370,6 +2203,252 @@ void __fastcall GUI::WriteHeroStatsXml(GUIPaperdoll *paperdoll)
     WriteHeroStats(filePath);
 }
 
+static __forceinline void CopyXYZ(Math::Vector4f &dest, const Math::Vector4f &src)
+{
+    dest.x = src.x;
+    dest.y = src.y;
+    dest.z = src.z;
+}
+
+static __forceinline void CopyMorphSettings(GUI::GUIPaperdoll &dest, const GUI::GUIPaperdoll &source)
+{
+    // The executable copies all 50 morph settings in one block.
+    const size_t begin = offsetof(GUI::GUIPaperdoll, mouthHeight);
+    const size_t end = offsetof(GUI::GUIPaperdoll, tattoos);
+    memcpy(&dest.mouthHeight, &source.mouthHeight, end - begin);
+}
+
+// FUNCTION: 0x007BA7F0
+void GUI::GUIPaperdoll::ReadCharFile(void *fileName, CharData *out)
+{
+    const ECBase::ECString &name = *static_cast<const ECBase::ECString *>(fileName);
+    Resources resource = Resources::Find(name, DAT_00AF046C);
+    if (!resource.resource)
+        return;
+    unsigned int size = resource.Size();
+    Gff4::ImageView image(resource.Data(), size);
+    if (!image.IsValid())
+        return;
+    Gff4::StructReader root;
+    image.GetRootStructReader(&root);
+    Gff4::StructReader character = root.GetStructField(FindField(root, Gff4::FieldId::CharApp));
+
+    out->a58.Set(ReadByteById(character, Gff4::FieldId::CharGender, 0));
+    out->a68.Set(ReadDwordById(character, Gff4::FieldId::CharRace, 0));
+    out->a78.Set(ReadDwordById(character, Gff4::FieldId::CharClass, 0));
+    out->a88.Set(ReadDwordById(character, Gff4::FieldId::CharBack, 0));
+    out->a98.Set(character.ReadWStringById(Gff4::FieldId::CharName, ECBase::ECString()));
+
+    Gff4::ListReader attributes = ReadListById(character, Gff4::FieldId::CharAttributes);
+    if (attributes.first)
+    {
+        const unsigned int *count = attributes.first;
+        ECBase::ECDynArray<SmartData::Attribute<unsigned int> > *ids = out->aC0.GetValueAddress();
+        ECBase::ECDynArray<SmartData::Attribute<int> > *points = out->aDC.GetValueAddress();
+        for (unsigned int i = 0; i < (count ? *count : 0); ++i, count = attributes.first)
+        {
+            Gff4::StructReader element = attributes.GetStructElement(i);
+            if (element.dataPtr)
+            {
+                unsigned int id = 0;
+                int point = 0;
+                id = ReadDwordById(element, Gff4::FieldId::CharAttributeID, id);
+                point =
+                    ReadDwordById(element, Gff4::FieldId::CharAttributePoints, reinterpret_cast<unsigned int &>(point));
+                ids->push_back(id);
+                points->push_back(point);
+            }
+        }
+        out->aC0.NotifyObservers();
+        out->aDC.NotifyObservers();
+    }
+    ReadUniqueInts(character, Gff4::FieldId::CharAbilities, out->aF8);
+    ReadUniqueFloats(character, Gff4::FieldId::CharPortrait, out->a114);
+    out->a130.Set(name);
+}
+
+// FUNCTION: 0x007BAE00 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetFromText
+
+// From src/Resources/0x007BAE90_Gff4_FlatFile_WriteUIntList.cpp
+// FUNCTION: 0x007BAE90
+unsigned int Gff4::FlatFile::WriteUIntList(unsigned int count, void *data)
+{
+    if (count == 0)
+    {
+        return (unsigned int)-1;
+    }
+    unsigned int r = AppendData(4, 4, data, true, count);
+    refs.insert(RefMap::value_type(r, 0x80000005));
+    return r;
+}
+
+// Keeping the matched FlatFile/FlatRef inline-header bodies visible lets VC8
+// prove stack-local string/scalar pointers passed by address do not escape.
+inline __declspec(noinline) int Gff4::FlatFile::AddString(void *name)
+{
+    wchar_t *s = *static_cast<wchar_t **>(name);
+    if (s == 0 || *s == L'\0')
+    {
+        return -1;
+    }
+    ECBase::ECString key(s);
+    unsigned int result;
+    if (strings.Contains(key))
+    {
+        unsigned int *v = &strings.GetOrDefault(key);
+        return *v;
+    }
+    wchar_t *data = *static_cast<wchar_t **>(name);
+    unsigned int r = AppendData(2, 2, data, true, wcslen(data) + 1);
+    unsigned int value = r;
+    refs.insert(RefMap::value_type(r, 0xE));
+    strings.Insert(key, value);
+    result = r;
+    return result;
+}
+
+inline __declspec(noinline) void Gff4::FlatRef::SetDwordField(void *field, const unsigned int *v)
+{
+    if (field)
+    {
+        unsigned int *p = static_cast<unsigned int *>(GetFieldPtr(field));
+        *p = *v;
+    }
+}
+
+inline __declspec(noinline) void Gff4::FlatRef::SetByteField(void *fieldRef, const unsigned char *value)
+{
+    if (fieldRef != 0)
+    {
+        unsigned char *p = static_cast<unsigned char *>(GetFieldPtr(fieldRef));
+        *p = *value;
+    }
+}
+
+static __forceinline void Add(Gff4::Template &record, unsigned id, const unsigned &type)
+{
+    record.AddField(id, Gff4::FieldType(type));
+}
+
+static __forceinline void SetString(Gff4::FlatRef &ref, unsigned id, const ECBase::ECString &text)
+{
+    ref.SetStringField(id, const_cast<ECBase::ECString *>(&text));
+}
+
+static __forceinline void WriteString(Gff4::FlatRef &ref, unsigned id, const ECBase::ECString &text)
+{
+    Gff4::Field *field = FindField(ref, id);
+    const wchar_t *chars = text.c_str();
+    if (field)
+        ref.SetOffsetField(field, ref.file->AddString(&chars));
+}
+
+static __forceinline void SetOffset(Gff4::FlatRef &ref, unsigned id, unsigned offset)
+{
+    ref.SetOffsetField(FindField(ref, id), offset);
+}
+
+static __forceinline void SetDword(Gff4::FlatRef &ref, unsigned id, const unsigned &value)
+{
+    ref.SetDwordField(FindField(ref, id), &value);
+}
+
+static __forceinline void SetFloat(Gff4::FlatRef &ref, unsigned id, const float &value)
+{
+    ref.SetFloatField(FindField(ref, id), &value);
+}
+
+static __forceinline void ListElement(Gff4::FlatFile &file, unsigned offset, unsigned index, Gff4::FlatRef &storage,
+                                      Gff4::FlatRef &out)
+{
+    Gff4::FlatListRef *list = static_cast<Gff4::FlatListRef *>(file.GetOffsetFirstRefAt(&storage, offset));
+    Gff4::TemplateView view;
+    unsigned stride = list->file->GetTemplateView(&view, list->index)->GetStructSize();
+    out.Set(list->file, list->index, list->offset + 4 + stride * index);
+}
+
+static __forceinline void SetVector(Gff4::FlatRef &ref, unsigned id, const Math::VectorUA4f *source)
+{
+    Math::Vector4f value;
+    if (!source)
+        memset(&value, 0, sizeof(value));
+    else
+        memcpy(&value, source, sizeof(value));
+    ref.SetVector4Field(reinterpret_cast<Gff4::FieldRef *>(FindField(ref, id)), &value.x);
+}
+
+typedef Map<unsigned, int> AbilityMap;
+
+static __forceinline AbilityMap::Iterator BeginAttributes(const AbilityMap &map)
+{
+    AbilityMap::Iterator first((AbilityMap::Iterator::UninitTag()));
+    if (map.entries.size() == 0)
+        first.valid = false;
+    else
+    {
+        first.it = const_cast<AbilityMap::Tree &>(map.entries).begin();
+        first.valid = true;
+    }
+    return first;
+}
+
+static __forceinline bool TryGetAttributeElement(Gff4::FlatFile &file, unsigned offset,
+                                                 const std::map<unsigned, int> &entries, unsigned index,
+                                                 Gff4::FlatRef &element)
+{
+    if (index >= entries.size())
+        return false;
+    Gff4::FlatListRef listStorage;
+    Gff4::TemplateView strideView;
+    static_cast<Gff4::FlatListRef *>(file.GetOffsetFirstRefAt(&listStorage, offset))
+        ->GetElement(element, index, strideView);
+    return true;
+}
+
+// FUNCTION: 0x007BAF70
+void GUI::GUIPaperdoll::RegisterHandler_EquipmentChangedMessage()
+{
+    EquipmentChangedHandler *h = new EquipmentChangedHandler;
+    if ((EquipmentChangedMessage::GetType::s_guard & 1) == 0)
+    {
+        EquipmentChangedMessage::GetType::s_guard |= 1;
+        EquipmentChangedMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+    StaticClassInfo();
+    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &EquipmentChangedMessage::s_classInfo, h);
+}
+
+// The exe shares these with other identical folded functions (0x005C5E80, 0x005BDCF0).
+bool IsLogSuppressed();
+
+void ProfileLoadTag(int);
+
+void OnlineDebugOutput(int, const char *);
+
+// FUNCTION: 0x007BAFF0
+void GUI::GUIPaperdoll::RegisterHandler_CharGenAssignAbilityMessage()
+{
+    CharGenAssignAbilityHandler *h = new CharGenAssignAbilityHandler;
+    if ((CharGenAssignAbilityMessage::GetType::s_guard & 1) == 0)
+    {
+        CharGenAssignAbilityMessage::GetType::s_guard |= 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard |= 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        CharGenAssignAbilityMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    StaticClassInfo();
+    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &CharGenAssignAbilityMessage::s_classInfo, h);
+}
+
+// FUNCTION: 0x007BB080
+void GUI::GUIPaperdoll::ShutdownInstance()
+{
+    Teardown();
+}
+
 // FUNCTION: 0x007BB090
 bool GUI::GUIPaperdoll::HandleMessage_LoadSeededCharactersMessage(void *)
 {
@@ -2508,15 +2587,61 @@ bool GUI::GUIPaperdoll::HandleMessage_UpdatePaperDollFromSeededCharacterMessage(
     return false;
 }
 
+// FUNCTION: 0x007BB890
+void GUI::GUIPaperdoll::Setup()
+{
+    unsigned index = 0;
+    Teardown();
+    if (paperdollMode == 1)
+    {
+        CCModule *module = g_clientExoApp->GetModule();
+        p84 = module->overrideArea->scene;
+        g_clientExoApp->gameModeController->cameraRig->SetCollisionMode(0, true);
+        module = g_clientExoApp->GetModule();
+        module->overrideArea->ActivateSavingPrevious();
+        while (true)
+        {
+            module = g_clientExoApp->GetModule();
+            unsigned count = static_cast<SharedCharacterStage *>(module->overrideArea)->GetObjectList().size();
+            if (index >= count)
+                break;
+            module = g_clientExoApp->GetModule();
+            CCWayPoint *waypoint = static_cast<SharedCharacterStage *>(module->overrideArea)->GetObjectList()[index];
+            if (waypoint && waypoint->tagText == L"char_chargen")
+            {
+                float *angles = (float *)((char *)&waypoint->position + 0x10);
+                creatureOrientation = Quaternion::FromYawPitchRoll(angles[0], angles[1], angles[2]);
+                creaturePosition.v = waypoint->position.v;
+                UpdateCamera(0);
+                return;
+            }
+            ++index;
+        }
+        UpdateCamera(0);
+        return;
+    }
+    if (renderTargetHandle.target == 0)
+        return;
+    Eclipse::IGraphicsInternal *graphics = g_graphics;
+    p80 = Renderer::Renderer::CreateForTexture(Graphics::GetDirectDriver(),
+                                               *(const Multithreading::SynchSafePointer<void> *)&renderTargetHandle);
+    p80->SetClearColor(ClearColorInit(0.0f, 0.0f, 0.0f, 1.0f));
+    SetRendererFlag7C(p80, false);
+    p84 = g_graphics->CreateScene();
+    sceneCamera = new GraphicsStructures::SceneCamera(CameraNamePtr(L"SceneCamera"), false, 0);
+    SetSceneRenderer(p84, p80);
+    p84->SetCamera(sceneCamera, true, true);
+    obj70 = g_graphics->CreateModelNode(L"el_lr_new_day2", L"paperdoll_lightrig", 0, 0, 0);
+    obj74 = g_graphics->CreateModelNode(L"el_lp_outside_day", L"paperdoll_lightprobe", 0, 0, 0);
+    p84->AddObject(obj70, 1);
+    p84->AddObject(obj74, 1);
+    graphics->AddOffscreenScene(p84);
+    UpdateCamera(0);
+}
+
 // FUNCTION: 0x007BBC70 std::_Tree<std::_Tmap_traits<unsigned int,Multithreading::SynchSafePointer<GraphicsStructures::Morph> > >::erase
 
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIPaperdoll, LoadSeededCharactersMessage,
-                                                        &GUI::GUIPaperdoll::HandleMessage>
-    LoadSeededCharactersHandler;
-template <> inline LoadSeededCharactersHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUIPaperdoll::HandleMessage_LoadSeededCharactersMessage);
-}
+// FUNCTION: 0x007BBD40 MessageFactoryRegistry::RegisterText<SetCameraPresetMessage>
 
 // FUNCTION: 0x007BBE00
 void GUI::GUIPaperdoll::RegisterHandler_LoadSeededCharactersMessage()
@@ -2529,14 +2654,6 @@ void GUI::GUIPaperdoll::RegisterHandler_LoadSeededCharactersMessage()
     }
     StaticClassInfo();
     reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &LoadSeededCharactersMessage::s_classInfo, h);
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIPaperdoll, UpdatePaperDollFromSeededCharacterMessage,
-                                                        &GUI::GUIPaperdoll::HandleMessage>
-    UpdatePaperDollFromSeededCharacterHandler;
-template <> inline UpdatePaperDollFromSeededCharacterHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUIPaperdoll::HandleMessage_UpdatePaperDollFromSeededCharacterMessage);
 }
 
 // FUNCTION: 0x007BBE80
@@ -2553,17 +2670,6 @@ void GUI::GUIPaperdoll::RegisterHandler_UpdatePaperDollFromSeededCharacterMessag
                                                         &UpdatePaperDollFromSeededCharacterMessage::s_classInfo, h);
 }
 
-// FUNCTION: 0x007BC600
-void GUI::GUIPaperdoll::BindToMovie(void *movie)
-{
-    if (movie == 0)
-    {
-        SetTextureHandle(Multithreading::SynchSafePointer<int>(movie));
-        return;
-    }
-    SetTextureHandle(((GuiMovie *)movie)->BindRenderTargetImage(L"paperdoll", renderTargetWidth, renderTargetHeight));
-}
-
 // FUNCTION: 0x007BBF80
 void GUI::GUIPaperdoll::SetTextureHandle(Multithreading::SynchSafePointer<int> handlePtr)
 {
@@ -2574,9 +2680,134 @@ void GUI::GUIPaperdoll::SetTextureHandle(Multithreading::SynchSafePointer<int> h
     renderTargetHandle = handlePtr;
 }
 
+// FUNCTION: 0x007BBFF0
+void GUI::GUIPaperdoll::SetMode(int mode)
+{
+    paperdollMode = mode;
+    Setup();
+}
+
 // FUNCTION: 0x007BC080
 inline GUI::HeadPreset::~HeadPreset()
 {
+}
+
+// FUNCTION: 0x007BC110
+void GUI::GUIPaperdoll::SetCreature(CCCreature *const source, bool loadHeadPreset, bool useCachedCreature, int arg)
+{
+    ResetMorphEditor();
+    sourceCreature = source;
+    if (source && p84)
+    {
+        if (useCachedCreature)
+        {
+            flag6C = false;
+            bool alreadySelected = false;
+            if (arg == 0 && creatureSelectionMode == 3)
+                (volatile int &)arg = 3;
+            creatureSelectionMode = arg;
+            for (unsigned int i = 0; i < g_paperdollCreatures.size(); ++i)
+            {
+                if (PaperdollCreatureAt(i)->appearance->gender != source->appearance->gender)
+                    continue;
+                if (PaperdollCreatureAt(i)->appearance->dw54 != source->appearance->dw54)
+                    continue;
+                if (arg >= 3)
+                {
+                    CCCreatureStats *cachedStats = GetCreatureStats(g_paperdollCreatures[i])->Get();
+                    CCCreatureStats *sourceStats = source->stats.Get();
+                    if (cachedStats->GetClass() != sourceStats->GetClass())
+                        continue;
+                    cachedStats = GetCreatureStats(g_paperdollCreatures[i])->Get();
+                    sourceStats = source->stats.Get();
+                    if (cachedStats->GetBackground() != sourceStats->GetBackground())
+                        continue;
+                }
+                if (paperCreature.Get() == g_paperdollCreatures[i])
+                    alreadySelected = true;
+                else
+                {
+                    RemovePaperCreature();
+                    paperCreature.Set(g_paperdollCreatures[i]);
+                }
+                void *obj = paperCreature.Get()->CCObject::GetCurrentModel();
+                GraphicsStructures::Object *model = obj ? (GraphicsStructures::Object *)((char *)obj - 8) : 0;
+                arg = (int)paperCreature.Get();
+                if (!(g_paperdollHeadMorphByCreature.GetOrDefault(*(unsigned int *)&arg) ==
+                      *model->GetMorphSafePointer()))
+                {
+                    paperCreature.Get()->ResetVisualState();
+                    model->ClearMorph();
+                    arg = (int)paperCreature.Get();
+                    CAppearance *appearance = paperCreature.Get()->appearance;
+                    appearance->morphRef =
+                        *(const Multithreading::SynchSafePointer<void> *)&g_paperdollHeadMorphByCreature.GetOrDefault(
+                            *(unsigned int *)&arg);
+                    paperCreature.Get()->SetAppearance(paperCreature.Get()->appearance, false, false, false);
+                }
+                else if (alreadySelected)
+                    return;
+                obj = paperCreature.Get()->CCObject::GetCurrentModel();
+                model = obj ? (GraphicsStructures::Object *)((char *)obj - 8) : 0;
+                ((Physics::ISimulatable *)((char *)model + 0xC))->DetachFromPhysicsScene(p84->GetPhysicsScene(0));
+                paperCreature.Get()->ResetFade();
+                paperCreature.Get()->AddToScene(p84);
+                goto finish;
+            }
+            goto remove;
+        }
+        else
+        {
+            flag6C = true;
+            creatureSelectionMode = arg;
+            RemovePaperCreature();
+            paperCreature.Set(new CCCreature(-1, 0, 1));
+            CCCreature *src = sourceCreature;
+            arg = src->appearance->appearanceType;
+            CCCreature *target = paperCreature.Get();
+            MovementController *movement = &target->movementController;
+            movement->SetAppearanceType((unsigned short)arg, src->GetGender());
+            unsigned int kind = sourceCreature->appearance->GetModelKind(0);
+            paperCreature.Get()->CreateAnimBase(kind);
+            struct
+            {
+                int a;
+                int b;
+            } key = {0, 11};
+            paperCreature.Get()->scriptVariables.ForScript_SetLocalInt((const ScriptVariableKey *)&key, 1, 1, true);
+            RefreshPaperCreature(0);
+        }
+    finish:
+        paperCreature.Get()->SetTag(&g_paperCreatureTag);
+        void *name = paperCreature.Get()->GetAnimation()->GetClipRootTreeName(1);
+        if (name)
+            paperCreature.Get()->GetAnimation()->SetBlendTreePriority(name, 0);
+        paperCreature.Get()->Play(1, 1.0f, -1.0f, 1);
+        if (paperdollMode == 1)
+        {
+            void *o = paperCreature.Get()->CCObject::GetCurrentModel();
+            GraphicsStructures::Object *m = o ? (GraphicsStructures::Object *)((char *)o - 8) : 0;
+            ((Graphics::IBaseObject *)((char *)m + 8))->SetPlaceXYZ(&creaturePosition.x);
+            ((Graphics::IBaseObject *)((char *)m + 8))->SetOrientation(&creatureOrientation);
+        }
+        UpdateCamera(0);
+        if (!useCachedCreature && loadHeadPreset)
+            LoadHeadPreset(0.0f, true, false);
+        return;
+    }
+remove:
+    RemovePaperCreature();
+}
+
+// FUNCTION: 0x007BC600
+void GUI::GUIPaperdoll::BindToMovie(void *movie)
+{
+    if (movie == 0)
+    {
+        SetTextureHandle(Multithreading::SynchSafePointer<int>(movie));
+        return;
+    }
+    SetTextureHandle(((GuiMovie *)movie)->BindRenderTargetImage(L"paperdoll", renderTargetWidth, renderTargetHeight));
 }
 
 // FUNCTION: 0x007BC6C0
@@ -2620,14 +2851,6 @@ void GUI::GUIPaperdoll::Shutdown()
     CharGen::ReleaseRims();
 }
 
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIPaperdoll, UpdatePortraitMessage,
-                                                        &GUI::GUIPaperdoll::HandleMessage>
-    UpdatePortraitHandler;
-template <> inline UpdatePortraitHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUIPaperdoll::HandleMessage_UpdatePortraitMessage);
-}
-
 // FUNCTION: 0x007BC8E0
 void GUI::GUIPaperdoll::RegisterHandler_UpdatePortraitMessage()
 {
@@ -2662,6 +2885,8 @@ Messages::ClassInfo *GUI::GUIPaperdoll::GetClassInfo()
 {
     return StaticClassInfo();
 }
+
+// FUNCTION: 0x007BCFB0 SmartData::Attribute<ECBase::ECDynArray<GUI::GUIPaperdoll::CharData *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute<ECBase::ECDynArray<GUI::GUIPaperdoll::CharData *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>
 
 // FUNCTION: 0x007BD030
 void GUI::GUIPaperdoll::RegisterTokens()
@@ -2700,6 +2925,7 @@ void GUI::GUIPaperdoll::RegisterMessageHandlers()
 }
 
 // FUNCTION: 0x007BD6C0 Map<unsigned int,Multithreading::SynchSafePointer<GraphicsStructures::Morph> >::Map
+
 // FUNCTION: 0x007BD760 Map<unsigned int,Multithreading::SynchSafePointer<GraphicsStructures::Morph> >::~Map
 
 // FUNCTION: 0x007BD8F0
@@ -2711,27 +2937,14 @@ void GUI::GUIPaperdoll::RegisterClass()
     }
 }
 
-static __forceinline void CopyXYZ(Math::Vector4f &dest, const Math::Vector4f &src)
-{
-    dest.x = src.x;
-    dest.y = src.y;
-    dest.z = src.z;
-}
-
-static __forceinline void CopyMorphSettings(GUI::GUIPaperdoll &dest, const GUI::GUIPaperdoll &source)
-{
-    // The executable copies all 50 morph settings in one block.
-    const size_t begin = offsetof(GUI::GUIPaperdoll, mouthHeight);
-    const size_t end = offsetof(GUI::GUIPaperdoll, tattoos);
-    memcpy(&dest.mouthHeight, &source.mouthHeight, end - begin);
-}
-
 // FUNCTION: 0x007BD920 Map<unsigned int,Multithreading::SynchSafePointer<GraphicsStructures::Morph> >::Insert
 
-// FUNCTION: 0x007BE420
-SmartData::SmartObject *GUI::GUIPaperdoll::Clone()
+// FUNCTION: 0x007BDB90 ECBase::ECDynArray<GUI::HeadPreset::ModelWeight>::ECDynArray
+template <>
+ECBase::ECDynArray<GUI::HeadPreset::ModelWeight>::ECDynArray(
+    const ECBase::ECDynArray<GUI::HeadPreset::ModelWeight> &other)
 {
-    return new GUIPaperdoll(*this);
+    ECDynArrayCopyAssign(*this, other);
 }
 
 // FUNCTION: 0x007BDEE0
@@ -2758,127 +2971,10 @@ GUI::GUIPaperdoll::GUIPaperdoll(const GUIPaperdoll &other)
 {
 }
 
-// Keeping the matched FlatFile/FlatRef inline-header bodies visible lets VC8
-// prove stack-local string/scalar pointers passed by address do not escape.
-inline __declspec(noinline) int Gff4::FlatFile::AddString(void *name)
+// FUNCTION: 0x007BE420
+SmartData::SmartObject *GUI::GUIPaperdoll::Clone()
 {
-    wchar_t *s = *static_cast<wchar_t **>(name);
-    if (s == 0 || *s == L'\0')
-    {
-        return -1;
-    }
-    ECBase::ECString key(s);
-    unsigned int result;
-    if (strings.Contains(key))
-    {
-        unsigned int *v = &strings.GetOrDefault(key);
-        return *v;
-    }
-    wchar_t *data = *static_cast<wchar_t **>(name);
-    unsigned int r = AppendData(2, 2, data, true, wcslen(data) + 1);
-    unsigned int value = r;
-    refs.insert(RefMap::value_type(r, 0xE));
-    strings.Insert(key, value);
-    result = r;
-    return result;
-}
-
-inline __declspec(noinline) void Gff4::FlatRef::SetDwordField(void *field, const unsigned int *v)
-{
-    if (field)
-    {
-        unsigned int *p = static_cast<unsigned int *>(GetFieldPtr(field));
-        *p = *v;
-    }
-}
-
-inline __declspec(noinline) void Gff4::FlatRef::SetByteField(void *fieldRef, const unsigned char *value)
-{
-    if (fieldRef != 0)
-    {
-        unsigned char *p = static_cast<unsigned char *>(GetFieldPtr(fieldRef));
-        *p = *value;
-    }
-}
-
-static __forceinline void Add(Gff4::Template &record, unsigned id, const unsigned &type)
-{
-    record.AddField(id, Gff4::FieldType(type));
-}
-
-static __forceinline void SetString(Gff4::FlatRef &ref, unsigned id, const ECBase::ECString &text)
-{
-    ref.SetStringField(id, const_cast<ECBase::ECString *>(&text));
-}
-
-static __forceinline void WriteString(Gff4::FlatRef &ref, unsigned id, const ECBase::ECString &text)
-{
-    Gff4::Field *field = FindField(ref, id);
-    const wchar_t *chars = text.c_str();
-    if (field)
-        ref.SetOffsetField(field, ref.file->AddString(&chars));
-}
-
-static __forceinline void SetOffset(Gff4::FlatRef &ref, unsigned id, unsigned offset)
-{
-    ref.SetOffsetField(FindField(ref, id), offset);
-}
-
-static __forceinline void SetDword(Gff4::FlatRef &ref, unsigned id, const unsigned &value)
-{
-    ref.SetDwordField(FindField(ref, id), &value);
-}
-
-static __forceinline void SetFloat(Gff4::FlatRef &ref, unsigned id, const float &value)
-{
-    ref.SetFloatField(FindField(ref, id), &value);
-}
-
-static __forceinline void ListElement(Gff4::FlatFile &file, unsigned offset, unsigned index, Gff4::FlatRef &storage,
-                                      Gff4::FlatRef &out)
-{
-    Gff4::FlatListRef *list = static_cast<Gff4::FlatListRef *>(file.GetOffsetFirstRefAt(&storage, offset));
-    Gff4::TemplateView view;
-    unsigned stride = list->file->GetTemplateView(&view, list->index)->GetStructSize();
-    out.Set(list->file, list->index, list->offset + 4 + stride * index);
-}
-
-static __forceinline void SetVector(Gff4::FlatRef &ref, unsigned id, const Math::VectorUA4f *source)
-{
-    Math::Vector4f value;
-    if (!source)
-        memset(&value, 0, sizeof(value));
-    else
-        memcpy(&value, source, sizeof(value));
-    ref.SetVector4Field(reinterpret_cast<Gff4::FieldRef *>(FindField(ref, id)), &value.x);
-}
-
-typedef Map<unsigned, int> AbilityMap;
-
-static __forceinline AbilityMap::Iterator BeginAttributes(const AbilityMap &map)
-{
-    AbilityMap::Iterator first((AbilityMap::Iterator::UninitTag()));
-    if (map.entries.size() == 0)
-        first.valid = false;
-    else
-    {
-        first.it = const_cast<AbilityMap::Tree &>(map.entries).begin();
-        first.valid = true;
-    }
-    return first;
-}
-
-static __forceinline bool TryGetAttributeElement(Gff4::FlatFile &file, unsigned offset,
-                                                 const std::map<unsigned, int> &entries, unsigned index,
-                                                 Gff4::FlatRef &element)
-{
-    if (index >= entries.size())
-        return false;
-    Gff4::FlatListRef listStorage;
-    Gff4::TemplateView strideView;
-    static_cast<Gff4::FlatListRef *>(file.GetOffsetFirstRefAt(&listStorage, offset))
-        ->GetElement(element, index, strideView);
-    return true;
+    return new GUIPaperdoll(*this);
 }
 
 // FUNCTION: 0x007BE490
@@ -3102,169 +3198,28 @@ void GUI::GUIPaperdoll::WriteCharFile(const ECBase::ECString &path)
     WriteHeroStatsXml(this);
 }
 
-// The exe shares these with other identical folded functions (0x005C5E80, 0x005BDCF0).
-bool IsLogSuppressed();
-
-void ProfileLoadTag(int);
-
-void OnlineDebugOutput(int, const char *);
-
-// From src/GUI/0x007C0BF0_GUI_GUIPaperdoll_CommandCreateCreature_Execute.cpp
-// FUNCTION: 0x007C0BF0
-void GUI::GUIPaperdoll::CommandCreateCreature::Execute()
+// FUNCTION: 0x007BFD80
+GUI::HeadPreset::HeadPreset()
 {
-    CCCreature *currentSource = paperdoll->sourceCreature;
-    if (source != currentSource || request != paperdoll->creatureRequestId)
-    {
-        if (busy)
-        {
-            if (!pendingCreature->GetAnimation()->HasAnyLodSlot())
-                busy = false;
-        }
-        if (!busy)
-        {
-            if (pendingCreature)
-                delete pendingCreature;
-            pendingCreature = 0;
-        }
-        return;
-    }
-    if (busy)
-    {
-        if (pendingCreature->GetAnimation()->HasAnyLodSlot())
-            return;
-        Graphics::IBaseObject *m = PaperdollModel(pendingCreature);
-        m->SetFlagBits(0x2000);
-        SetPlaceXYZVal(m, Math::Vector4f(0.0f, 0.0f, 0.0f));
-        m->SetOrientation(&paperdoll->creatureOrientation);
-        pendingCreature->ForScript_SetSoundSet(&source->soundSetName, 0);
-        pendingCreature->GetAnimation()->voiceAtListener = true;
-        void *tree = pendingCreature->GetAnimation()->GetClipRootTreeName(1);
-        if (tree)
-            pendingCreature->GetAnimation()->SetBlendTreePriority(tree, 0);
-        pendingCreature->Play(1, 1.0f, -1.0f, 1);
-        GUIPaperdoll *oldPaperdoll = paperdoll;
-        if (oldPaperdoll->paperCreature.Get())
-        {
-            if (!flagB && oldPaperdoll->paperCreature.Get()->GetAnimation())
-            {
-                int id = paperdoll->paperCreature.Get()->GetAnimation()->currentAnimId;
-                int t = paperdoll->paperCreature.Get()->GetAnimation()->GetAnimationTimeById(id);
-                pendingCreature->Play(id, 1.0f, -1.0f, 1);
-                pendingCreature->GetAnimation()->SetAnimationTimeById(id, (float)(t * 0.0010000000474974513));
-            }
-            GUIPaperdoll *portraitPaperdoll = paperdoll;
-            if (portraitPaperdoll->paperCreature.Get()->portraitRenderer)
-            {
-                void *src = (void *)portraitPaperdoll->paperCreature.Get()->portraitProperties.Get();
-                ((PortraitSettings *)pendingCreature->portraitProperties.Get())->CopyFrom(src);
-                pendingCreature->UpdatePortrait();
-            }
-            paperdoll->RemovePaperCreature();
-        }
-        paperdoll->paperCreature.Set(pendingCreature);
-        paperdoll->flag6C = 1;
-        paperdoll->paperCreature.Get()->ResetFade();
-        GUIPaperdoll *pd = paperdoll;
-        pd->paperCreature.Get()->AddToScene(pd->p84);
-        paperdoll->paperCreature.Get()->SetShownInRoom(1);
-        if (paperdoll->paperdollMode == 1)
-        {
-            Graphics::IBaseObject *m2 = PaperdollModel(paperdoll->paperCreature.Get());
-            m2->SetPlaceXYZ(&paperdoll->creaturePosition.x);
-            m2->SetOrientation(&paperdoll->creatureOrientation);
-        }
-        if (g_clientExoApp->gameModeController->GetGameMode() != 11)
-        {
-            paperdoll->UpdateCamera(0);
-        }
-        else
-        {
-            GUIPaperdoll *cameraPaperdoll = paperdoll;
-            if (cameraPaperdoll->attr144.Get() == 1)
-                cameraPaperdoll->UpdateCamera(1);
-        }
-        pendingCreature = 0;
-        busy = false;
-        paperdoll->UpdateCharGenScreenshot();
-        AnimBase *a = paperdoll->sourceCreature->GetAnimation();
-        AnimBase *b = paperdoll->paperCreature.Get()->GetAnimation();
-        if (a && b)
-        {
-            Graphics::IBaseObject *px = a->modelLods->currentModel;
-            GraphicsStructures::Object *x = (GraphicsStructures::Object *)(px ? (char *)px - 8 : 0);
-            Graphics::IBaseObject *py = b->modelLods->currentModel;
-            GraphicsStructures::Object *y = (GraphicsStructures::Object *)(py ? (char *)py - 8 : 0);
-            GUI::CopyEquipmentToPaperCreature(x, y, paperdoll->paperCreature.Get());
-        }
-        else
-        {
-            ECBase::ECString name;
-            if (pendingCreature)
-                name = *(ECBase::ECString *)pendingCreature->GetNameText();
-        }
-    }
-    else
-    {
-        pendingCreature = new CCCreature(-1, 0, 1);
-        pendingCreature->movementController.SetAppearanceType(appearance.appearanceType, appearance.gender);
-        pendingCreature->CreateAnimBase(appearance.GetModelKind(0));
-        pendingCreature->SetTag(&g_paperCreatureTag);
-        int key[2] = {0, 11};
-        pendingCreature->scriptVariables.ForScript_SetLocalInt((const ScriptVariableKey *)key, 1, 1, true);
-        pendingCreature->SetUnavailableLevels(14);
-        pendingCreature->SetModelLodLevel(0);
-        if (flagA)
-        {
-            appearance.morphRef = *(const Multithreading::SynchSafePointer<void> *)&s_pendingHeadMorph;
-            s_pendingHeadMorph = 0;
-        }
-        pendingCreature->LoadAppearance((int)&appearance, 1, 0, 1);
-        busy = true;
-    }
 }
 
-// From src/GUI/0x007C1390_GUI_GUIPaperdoll_CommandApplyMorph_Execute.cpp
-// FUNCTION: 0x007C1390
-void GUIPaperdoll::CommandApplyMorph::Execute()
+// FUNCTION: 0x007BFE10
+GUI::GUIPaperdoll::GUIPaperdoll(int arg1, int arg2)
+    : sourceCreature(0), paperCreature((CCCreature *)0), flag6C(0), obj70(0), obj74(0), renderTargetHandle(0), p80(0),
+      p84(0), sceneCamera(0), tokenObserver((void *)&ScopedPathString(L"GUI.SelectedChar.Equipment").get(),
+                                            new EquipmentChangedMessage(), this),
+      flagD9(1), vecF0(0), attr100(ECBase::ECDynArray<CharData *>(0)), rotationSpeed(25.0f),
+      creatureOrientation(Quaternion::FromYawPitchRoll(30.0f, 0.0f, 0.0f)), creaturePosition(0.0f, 0.0f, 0.0f),
+      paperdollMode(0), attr144((int)0), attr154(false), cameraPitch(GUI::GUIPaperdoll::s_initialCameraPitch),
+      cameraPosition(0.0f, 0.0f, 0.0f), cameraTargetPosition(0.0f, 0.0f, 0.0f), cameraPivot(0.0f, 0.0f, 0.0f),
+      cameraOrientation(0.0f, 0.0f, 0.0f, 1.0f), cameraTargetOrientation(0.0f, 0.0f, 0.0f, 1.0f), cameraBlendActive(0),
+      snapNextCameraPreset(1), cameraBlendElapsed(0.0f), idleAnimationTimer((float)((unsigned int)rand() % 40u) + 10.0),
+      headMorphModel(0), vec1D4(0), morphRecipe(0), vec1E8(0), tattoos(0), lister2d0(0), renderTargetWidth(arg1),
+      renderTargetHeight(arg2), commands(0), lastMorph(0), creatureRequestId(0), morphApplyRequestId(0), morphSub2f8(0),
+      morphSub2fc(0), screenshotPaperdoll(0), sync310(0), creatureSelectionMode(0)
 {
-    ECBase::ECString name(this->paperdoll->paperCreature.Get()->soundSetName);
-    {
-        CCCreature *a = this->paperdoll->paperCreature.Get();
-        CAppearance *ap = a->appearance;
-        ap->morphRef.operator=(*(const Multithreading::SynchSafePointer<void> *)&GUIPaperdoll::s_pendingHeadMorph);
-    }
-    GUIPaperdoll *pd = this->paperdoll;
-    {
-        CCCreature *a = pd->paperCreature.Get();
-        pd->RefreshPaperCreature(a->appearance);
-    }
-    {
-        Multithreading::SynchSafePointer<void> tmp(0);
-        CCCreature *a = this->paperdoll->paperCreature.Get();
-        CAppearance *ap = a->appearance;
-        ap->morphRef.operator=(tmp);
-    }
-    this->paperdoll->paperCreature.Get()->ForScript_SetSoundSet(&name, 0);
-    this->paperdoll->paperCreature.Get()->GetAnimation()->voiceAtListener = true;
-    GUIPaperdoll::s_pendingHeadMorph = 0;
-    GUIPaperdoll *pd2 = this->paperdoll;
-    if (pd2->attr144.Get() == 1)
-    {
-        pd2->SetModelParts3And4Flag(false);
-    }
-    if (this->paperdoll->paperdollMode == 1)
-    {
-        void *obj = this->paperdoll->paperCreature.Get()->CCObject::GetCurrentModel();
-        char *base = obj ? (char *)obj - 8 : 0;
-        Graphics::IBaseObject *ip = (Graphics::IBaseObject *)(base + 8);
-        ip->SetPlaceXYZ(&this->paperdoll->creaturePosition.x);
-        ip->SetOrientation(&this->paperdoll->creatureOrientation);
-    }
-    if (this->paperdoll->morphApplyRequestId == this->request)
-    {
-        this->paperdoll->UpdateCharGenScreenshot();
-    }
+    memset(&mouthHeight, 0, 200);
+    ResetMorphEditor();
 }
 
 // FUNCTION: 0x007C0190
@@ -3417,6 +3372,138 @@ void ForScript_PreloadCharGen()
     }
 }
 
+namespace GUI
+{
+// FUNCTION: 0x007C0AC0
+ComposeMorphTask::ComposeMorphTask(GraphicsStructures::Object **model,
+                                   ECBase::ECDynArray<ECBase::ECString> *storedPartNames)
+    : Multithreading::Task(1), morph(0), model(model), storedPartNames(storedPartNames), done(0, 0)
+{
+}
+
+class __declspec(novtable) ComposeMorphTask;
+
+// FUNCTION: 0x007C0B60
+ComposeMorphTask::~ComposeMorphTask()
+{
+}
+
+} // namespace GUI
+// From src/GUI/0x007C0BF0_GUI_GUIPaperdoll_CommandCreateCreature_Execute.cpp
+// FUNCTION: 0x007C0BF0
+void GUI::GUIPaperdoll::CommandCreateCreature::Execute()
+{
+    CCCreature *currentSource = paperdoll->sourceCreature;
+    if (source != currentSource || request != paperdoll->creatureRequestId)
+    {
+        if (busy)
+        {
+            if (!pendingCreature->GetAnimation()->HasAnyLodSlot())
+                busy = false;
+        }
+        if (!busy)
+        {
+            if (pendingCreature)
+                delete pendingCreature;
+            pendingCreature = 0;
+        }
+        return;
+    }
+    if (busy)
+    {
+        if (pendingCreature->GetAnimation()->HasAnyLodSlot())
+            return;
+        Graphics::IBaseObject *m = PaperdollModel(pendingCreature);
+        m->SetFlagBits(0x2000);
+        SetPlaceXYZVal(m, Math::Vector4f(0.0f, 0.0f, 0.0f));
+        m->SetOrientation(&paperdoll->creatureOrientation);
+        pendingCreature->ForScript_SetSoundSet(&source->soundSetName, 0);
+        pendingCreature->GetAnimation()->voiceAtListener = true;
+        void *tree = pendingCreature->GetAnimation()->GetClipRootTreeName(1);
+        if (tree)
+            pendingCreature->GetAnimation()->SetBlendTreePriority(tree, 0);
+        pendingCreature->Play(1, 1.0f, -1.0f, 1);
+        GUIPaperdoll *oldPaperdoll = paperdoll;
+        if (oldPaperdoll->paperCreature.Get())
+        {
+            if (!flagB && oldPaperdoll->paperCreature.Get()->GetAnimation())
+            {
+                int id = paperdoll->paperCreature.Get()->GetAnimation()->currentAnimId;
+                int t = paperdoll->paperCreature.Get()->GetAnimation()->GetAnimationTimeById(id);
+                pendingCreature->Play(id, 1.0f, -1.0f, 1);
+                pendingCreature->GetAnimation()->SetAnimationTimeById(id, (float)(t * 0.0010000000474974513));
+            }
+            GUIPaperdoll *portraitPaperdoll = paperdoll;
+            if (portraitPaperdoll->paperCreature.Get()->portraitRenderer)
+            {
+                void *src = (void *)portraitPaperdoll->paperCreature.Get()->portraitProperties.Get();
+                ((PortraitSettings *)pendingCreature->portraitProperties.Get())->CopyFrom(src);
+                pendingCreature->UpdatePortrait();
+            }
+            paperdoll->RemovePaperCreature();
+        }
+        paperdoll->paperCreature.Set(pendingCreature);
+        paperdoll->flag6C = 1;
+        paperdoll->paperCreature.Get()->ResetFade();
+        GUIPaperdoll *pd = paperdoll;
+        pd->paperCreature.Get()->AddToScene(pd->p84);
+        paperdoll->paperCreature.Get()->SetShownInRoom(1);
+        if (paperdoll->paperdollMode == 1)
+        {
+            Graphics::IBaseObject *m2 = PaperdollModel(paperdoll->paperCreature.Get());
+            m2->SetPlaceXYZ(&paperdoll->creaturePosition.x);
+            m2->SetOrientation(&paperdoll->creatureOrientation);
+        }
+        if (g_clientExoApp->gameModeController->GetGameMode() != 11)
+        {
+            paperdoll->UpdateCamera(0);
+        }
+        else
+        {
+            GUIPaperdoll *cameraPaperdoll = paperdoll;
+            if (cameraPaperdoll->attr144.Get() == 1)
+                cameraPaperdoll->UpdateCamera(1);
+        }
+        pendingCreature = 0;
+        busy = false;
+        paperdoll->UpdateCharGenScreenshot();
+        AnimBase *a = paperdoll->sourceCreature->GetAnimation();
+        AnimBase *b = paperdoll->paperCreature.Get()->GetAnimation();
+        if (a && b)
+        {
+            Graphics::IBaseObject *px = a->modelLods->currentModel;
+            GraphicsStructures::Object *x = (GraphicsStructures::Object *)(px ? (char *)px - 8 : 0);
+            Graphics::IBaseObject *py = b->modelLods->currentModel;
+            GraphicsStructures::Object *y = (GraphicsStructures::Object *)(py ? (char *)py - 8 : 0);
+            GUI::CopyEquipmentToPaperCreature(x, y, paperdoll->paperCreature.Get());
+        }
+        else
+        {
+            ECBase::ECString name;
+            if (pendingCreature)
+                name = *(ECBase::ECString *)pendingCreature->GetNameText();
+        }
+    }
+    else
+    {
+        pendingCreature = new CCCreature(-1, 0, 1);
+        pendingCreature->movementController.SetAppearanceType(appearance.appearanceType, appearance.gender);
+        pendingCreature->CreateAnimBase(appearance.GetModelKind(0));
+        pendingCreature->SetTag(&g_paperCreatureTag);
+        int key[2] = {0, 11};
+        pendingCreature->scriptVariables.ForScript_SetLocalInt((const ScriptVariableKey *)key, 1, 1, true);
+        pendingCreature->SetUnavailableLevels(14);
+        pendingCreature->SetModelLodLevel(0);
+        if (flagA)
+        {
+            appearance.morphRef = *(const Multithreading::SynchSafePointer<void> *)&s_pendingHeadMorph;
+            s_pendingHeadMorph = 0;
+        }
+        pendingCreature->LoadAppearance((int)&appearance, 1, 0, 1);
+        busy = true;
+    }
+}
+
 // FUNCTION: 0x007C11D0
 void GUI::GUIPaperdoll::CommandCreateMorph::Execute()
 {
@@ -3463,136 +3550,51 @@ void GUI::GUIPaperdoll::CommandCreateMorph::Execute()
     }
 }
 
-// FUNCTION: 0x007BFE10
-GUI::GUIPaperdoll::GUIPaperdoll(int arg1, int arg2)
-    : sourceCreature(0), paperCreature((CCCreature *)0), flag6C(0), obj70(0), obj74(0), renderTargetHandle(0), p80(0),
-      p84(0), sceneCamera(0), tokenObserver((void *)&ScopedPathString(L"GUI.SelectedChar.Equipment").get(),
-                                            new EquipmentChangedMessage(), this),
-      flagD9(1), vecF0(0), attr100(ECBase::ECDynArray<CharData *>(0)), rotationSpeed(25.0f),
-      creatureOrientation(Quaternion::FromYawPitchRoll(30.0f, 0.0f, 0.0f)), creaturePosition(0.0f, 0.0f, 0.0f),
-      paperdollMode(0), attr144((int)0), attr154(false), cameraPitch(GUI::GUIPaperdoll::s_initialCameraPitch),
-      cameraPosition(0.0f, 0.0f, 0.0f), cameraTargetPosition(0.0f, 0.0f, 0.0f), cameraPivot(0.0f, 0.0f, 0.0f),
-      cameraOrientation(0.0f, 0.0f, 0.0f, 1.0f), cameraTargetOrientation(0.0f, 0.0f, 0.0f, 1.0f), cameraBlendActive(0),
-      snapNextCameraPreset(1), cameraBlendElapsed(0.0f), idleAnimationTimer((float)((unsigned int)rand() % 40u) + 10.0),
-      headMorphModel(0), vec1D4(0), morphRecipe(0), vec1E8(0), tattoos(0), lister2d0(0), renderTargetWidth(arg1),
-      renderTargetHeight(arg2), commands(0), lastMorph(0), creatureRequestId(0), morphApplyRequestId(0), morphSub2f8(0),
-      morphSub2fc(0), screenshotPaperdoll(0), sync310(0), creatureSelectionMode(0)
+// From src/GUI/0x007C1390_GUI_GUIPaperdoll_CommandApplyMorph_Execute.cpp
+// FUNCTION: 0x007C1390
+void GUIPaperdoll::CommandApplyMorph::Execute()
 {
-    memset(&mouthHeight, 0, 200);
-    ResetMorphEditor();
+    ECBase::ECString name(this->paperdoll->paperCreature.Get()->soundSetName);
+    {
+        CCCreature *a = this->paperdoll->paperCreature.Get();
+        CAppearance *ap = a->appearance;
+        ap->morphRef.operator=(*(const Multithreading::SynchSafePointer<void> *)&GUIPaperdoll::s_pendingHeadMorph);
+    }
+    GUIPaperdoll *pd = this->paperdoll;
+    {
+        CCCreature *a = pd->paperCreature.Get();
+        pd->RefreshPaperCreature(a->appearance);
+    }
+    {
+        Multithreading::SynchSafePointer<void> tmp(0);
+        CCCreature *a = this->paperdoll->paperCreature.Get();
+        CAppearance *ap = a->appearance;
+        ap->morphRef.operator=(tmp);
+    }
+    this->paperdoll->paperCreature.Get()->ForScript_SetSoundSet(&name, 0);
+    this->paperdoll->paperCreature.Get()->GetAnimation()->voiceAtListener = true;
+    GUIPaperdoll::s_pendingHeadMorph = 0;
+    GUIPaperdoll *pd2 = this->paperdoll;
+    if (pd2->attr144.Get() == 1)
+    {
+        pd2->SetModelParts3And4Flag(false);
+    }
+    if (this->paperdoll->paperdollMode == 1)
+    {
+        void *obj = this->paperdoll->paperCreature.Get()->CCObject::GetCurrentModel();
+        char *base = obj ? (char *)obj - 8 : 0;
+        Graphics::IBaseObject *ip = (Graphics::IBaseObject *)(base + 8);
+        ip->SetPlaceXYZ(&this->paperdoll->creaturePosition.x);
+        ip->SetOrientation(&this->paperdoll->creatureOrientation);
+    }
+    if (this->paperdoll->morphApplyRequestId == this->request)
+    {
+        this->paperdoll->UpdateCharGenScreenshot();
+    }
 }
-
-namespace GUI
-{
-// FUNCTION: 0x007C0AC0
-ComposeMorphTask::ComposeMorphTask(GraphicsStructures::Object **model,
-                                   ECBase::ECDynArray<ECBase::ECString> *storedPartNames)
-    : Multithreading::Task(1), morph(0), model(model), storedPartNames(storedPartNames), done(0, 0)
-{
-}
-
-class __declspec(novtable) ComposeMorphTask;
-
-// FUNCTION: 0x007C0B60
-ComposeMorphTask::~ComposeMorphTask()
-{
-}
-
-} // namespace GUI
-
-// FUNCTION: 0x007BFD80
-GUI::HeadPreset::HeadPreset()
-{
-}
-
-// FUNCTION: 0x007B2780 ECBase::ECDynArray<GUI::HeadPreset::ModelWeight>::At
-
-// FUNCTION: 0x007B27C0 SmartData::Attribute<unsigned char,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute<unsigned char,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>
-
-// FUNCTION: 0x007B27F0 ECBase::ECDynArray<SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::At
-
-// FUNCTION: 0x007B2830 ECBase::ECDynArray<GUI::GUIPaperdoll::CharData *>::At
-
-// FUNCTION: 0x007B68C0 std::operator==<SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>,std::allocator<SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> > >
-
-// FUNCTION: 0x007B6950 ECBase::ECDynArray<SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::operator==
-
-// FUNCTION: 0x007B6970 ECBase::ECDynArray<SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::operator!=
-
-// FUNCTION: 0x007B6F20 ECBase::ECDynArray<SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::operator=
-
-// FUNCTION: 0x007BBD40 MessageFactoryRegistry::RegisterText<SetCameraPresetMessage>
-
-// FUNCTION: 0x007BCFB0 SmartData::Attribute<ECBase::ECDynArray<GUI::GUIPaperdoll::CharData *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute<ECBase::ECDynArray<GUI::GUIPaperdoll::CharData *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>
 
 // FUNCTION: 0x007C55F0 SmartData::Attribute<CCCreature *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
 
 // FUNCTION: 0x007C5930 SmartData::Attribute<CCCreature *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::RemoveMember
 
 // FUNCTION: 0x007C5960 SmartData::Attribute<CCCreature *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName
-
-// FUNCTION: 0x007B1CA0 SmartData::operator==<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>
-// FUNCTION: 0x007B2930 std::_Find<SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> *,SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >
-// FUNCTION: 0x007B4A60 ECBase::ECDynArray<SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::IndexOf
-// FUNCTION: 0x007B5170 SmartData::Attribute<ECBase::ECDynArray<GUI::GUIPaperdoll::CharData *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
-// FUNCTION: 0x007B5280 SmartData::Attribute<ECBase::ECDynArray<GUI::GUIPaperdoll::CharData *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
-// FUNCTION: 0x007B52A0 SmartData::Attribute<ECBase::ECDynArray<GUI::GUIPaperdoll::CharData *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
-// FUNCTION: 0x007B6690 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
-// FUNCTION: 0x007B67D0 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
-// FUNCTION: 0x007B67F0 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
-// FUNCTION: 0x007B6EC0 ECBase::ECDynArray<SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::ECDynArray
-// FUNCTION: 0x007B7720 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
-// FUNCTION: 0x007B77A0 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
-// FUNCTION: 0x007B7820 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Set
-// FUNCTION: 0x007B7860 SmartData::Attribute<ECBase::ECDynArray<GUI::GUIPaperdoll::CharData *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
-// FUNCTION: 0x007B7960 SmartData::ArrayFromText<ECBase::ECDynArray<SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> > >
-// FUNCTION: 0x007BAE00 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetFromText
-
-// FUNCTION: 0x007B5200
-template <>
-void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<GUI::GUIPaperdoll::CharData *> >::GetMemberName(
-    ECBase::ECDynArray<GUI::GUIPaperdoll::CharData *> *, unsigned int index)
-{
-    static ECBase::ECString s_name;
-    s_name.IntToWide(index);
-    return &s_name;
-}
-
-// FUNCTION: 0x007B52D0
-template <>
-void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::GUIPaperdoll::CharData *> >::GetValue()
-{
-    GUI::GUIPaperdoll::CharData **p = view->GetOrDefault(index);
-    if (*p != 0)
-        return (void *)((char *)*p + 0x1c);
-    return (void *)0;
-}
-
-template <>
-bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::GUIPaperdoll::CharData *> >::IsValid()
-{
-    return index >= 0 && index < (int)view->size();
-}
-
-// FUNCTION: 0x007B6820
-template <>
-void *SmartData::ArrayMemberIteratorImpl<
-    ECBase::ECDynArray<SmartData::Attribute<float, SmartData::NoMemberLookup> > >::GetValue()
-{
-    return (void *)&(*container)[index];
-}
-
-template <>
-bool SmartData::ArrayMemberIteratorImpl<
-    ECBase::ECDynArray<SmartData::Attribute<float, SmartData::NoMemberLookup> > >::IsValid()
-{
-    return index >= 0 && index < (int)container->size();
-}
-
-// FUNCTION: 0x007BDB90 ECBase::ECDynArray<GUI::HeadPreset::ModelWeight>::ECDynArray
-template <>
-ECBase::ECDynArray<GUI::HeadPreset::ModelWeight>::ECDynArray(
-    const ECBase::ECDynArray<GUI::HeadPreset::ModelWeight> &other)
-{
-    ECDynArrayCopyAssign(*this, other);
-}
