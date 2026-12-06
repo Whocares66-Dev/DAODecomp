@@ -14,8 +14,13 @@
 #include "Clip.h"
 #include "Math/Matrix4x4fArray.h"
 
-// Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
-template __declspec(noinline) void std::list<void *>::push_back(void *const &);
+// Externally defined STL specializations (prevents redundant COMDAT bloat and preserves VC8 COFF wave order).
+template <> void std::list<void *>::push_back(void *const &);
+template <> void std::vector<ECBase::ECString>::push_back(const ECBase::ECString &);
+
+// Non-AnimationManager COMDAT strays:
+// FUNCTION: 0x00458A20 WStringMap<Multithreading::SynchSafePointer<Animation::AnimationTree> >::~WStringMap<Multithreading::SynchSafePointer<Animation::AnimationTree> >
+// FUNCTION: 0x0062ABC0 ECBase::ECList<void *>::erase
 
 namespace XMLParser2
 {
@@ -715,7 +720,8 @@ Animation::AnimationManager *Animation::AnimationManager::Get()
 // FUNCTION: 0x00810A60 std::map<ECBase::ECString,Multithreading::SynchSafePointer<Animation::AnimationTree>>::operator[]
 
 // FUNCTION: 0x00810B50
-void Animation::AnimationManager::RegisterAnimation(HandleArgument<ModelAnimation> clip, const ECBase::ECString &name)
+inline void Animation::AnimationManager::RegisterAnimation(HandleArgument<ModelAnimation> clip,
+                                                           const ECBase::ECString &name)
 {
     Multithreading::ScopedLock lock(&this->mutexC0, false);
     lock.Lock(-1);
@@ -728,7 +734,7 @@ void Animation::AnimationManager::RegisterAnimation(HandleArgument<ModelAnimatio
 }
 
 // FUNCTION: 0x00810C40
-void Animation::AnimationManager::RegisterTree(HandleArgument<AnimationTree> tree, const ECBase::ECString &name)
+inline void Animation::AnimationManager::RegisterTree(HandleArgument<AnimationTree> tree, const ECBase::ECString &name)
 {
     Multithreading::ScopedLock lock(&this->mutexC0, false);
     lock.Lock(-1);
@@ -748,7 +754,3 @@ double DAT_00c39598 = std::numeric_limits<double>::infinity();
 
 // FUNCTION: 0x00AD8950 `Animation::AnimationManager::FindTree'::`2'::`dynamic atexit destructor for 's_keyString''
 // FUNCTION: 0x00AD8960 `Animation::AnimationManager::FindAnimation'::`2'::`dynamic atexit destructor for 's_keyString''
-
-// FUNCTION: 0x00458A20 WStringMap<Multithreading::SynchSafePointer<Animation::AnimationTree> >::~WStringMap<Multithreading::SynchSafePointer<Animation::AnimationTree> >
-
-// FUNCTION: 0x0062ABC0 ECBase::ECList<void *>::erase

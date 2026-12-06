@@ -32,7 +32,7 @@ static __forceinline unsigned int DumpEntriesSize(ModelAnimationTree *t)
 
 static __forceinline ModelAnimation *AsModelAnimation(int *p)
 {
-    return reinterpret_cast<ModelAnimation *>(p);
+    return static_cast<ModelAnimation *>(static_cast<void *>(p));
 }
 
 #include "Gff4/StructReader.h"
@@ -90,6 +90,9 @@ namespace Animation
 #pragma vtordisp(off)
 
 }
+
+// Non-AnimationTree COMDAT stray:
+// FUNCTION: 0x004572A0 ECBase::ECDynArray<unsigned int>::ReserveIfAboveSize
 
 // FUNCTION: 0x00811BD0
 unsigned short Animation::ModelAnimationTree::Entry::GetPlayhead()
@@ -173,10 +176,10 @@ void Animation::ModelAnimationTree::Entry::FireEvents(void *sink, void *nodeName
         position -= cycleTicks;
     }
 
-    eventIndex = reinterpret_cast<ModelAnimation *>(Get())->SweepEvents(
-        reinterpret_cast<unsigned int>(sink), static_cast<const wchar_t *>(nodeName), dt,
-        (GetClipLength() / 65535.0f) * position, (GetClipLength() / 65535.0f) * previousTime, notifyTime, eventIndex,
-        (flags & 1) == 0, tween.currentWeight > 0.0f);
+    eventIndex = static_cast<ModelAnimation *>(static_cast<void *>(Get()))
+                     ->SweepEvents((unsigned int)sink, static_cast<const wchar_t *>(nodeName), dt,
+                                   (GetClipLength() / 65535.0f) * position, (GetClipLength() / 65535.0f) * previousTime,
+                                   notifyTime, eventIndex, (flags & 1) == 0, tween.currentWeight > 0.0f);
 }
 
 // From src/Animation/0x00811E30_Animation_ModelAnimationTree_Entry_Entry.cpp
@@ -413,21 +416,21 @@ Animation::AnimationTree::AnimationTree(void *gff, void *buffer)
 // FUNCTION: 0x008134B0
 void ModelAnimationTree::ResizeEntries(unsigned int count)
 {
-    reinterpret_cast<std::vector<Entry> *>(this)->resize(count, Entry(false, 1.0f));
+    static_cast<std::vector<Entry> *>(static_cast<void *>(this))->resize(count, Entry(false, 1.0f));
 }
 
 // From src/Animation/0x00813510_Animation_AnimationTree_CreateInstance.cpp
 // FUNCTION: 0x00813510
-void *Animation::AnimationTree::CreateInstance()
+inline void *Animation::AnimationTree::CreateInstance()
 {
     Animation::ModelAnimationTree *tree = new Animation::ModelAnimationTree();
     ECBase::ECDynArray<Animation::ModelAnimationTree::Entry> *entries =
-        reinterpret_cast<ECBase::ECDynArray<Animation::ModelAnimationTree::Entry> *>(&tree->entries);
+        static_cast<ECBase::ECDynArray<Animation::ModelAnimationTree::Entry> *>(static_cast<void *>(&tree->entries));
     ((Animation::ModelAnimationTree *)entries)->ResizeEntries(nodeCount);
     for (unsigned int i = 0; i < nodeCount; i++)
     {
         Animation::ModelAnimationTree::Entry &e = (*entries)[i];
-        reinterpret_cast<Multithreading::SynchSafePointer<ModelAnimation> &>(e) = clips[i];
+        *static_cast<Multithreading::SynchSafePointer<ModelAnimation> *>(static_cast<void *>(&e)) = clips[i];
         bool active = nodes[i].childCount > 0;
         e.alive = active;
         if (active)
@@ -452,5 +455,3 @@ Animation::AnimationTree::NodeIndex::Cursor Animation::AnimationTree::NodeIndex:
     }
     return result;
 }
-
-// FUNCTION: 0x004572A0 ECBase::ECDynArray<unsigned int>::ReserveIfAboveSize

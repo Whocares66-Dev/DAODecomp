@@ -10,6 +10,19 @@
 #include "Pathfinding/MapSearchEnvironment.h"
 #include "Pathfinding/MapSuperAbstractionSearchEnvironment.h"
 
+// Pathfinding search environment constants in .rdata (0x00B59288..0x00B592B0).
+// External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
+extern const float kSearchEnvEpsilon = 1e-6f;           // 0x00B59288
+extern const float kSearchEnvPi = 3.1415927f;           // 0x00B5928C
+extern const float kSearchEnvMinCellSize = 0.01f;       // 0x00B59290
+extern const float kSearchEnvHalfCell = 0.5f;           // 0x00B59294
+extern const float kSearchEnvSuperBlockScale = 2.0f;    // 0x00B59298
+extern const float kSearchEnvCellFlagCostWeight = 3.0f; // 0x00B5929C
+extern const float kSearchEnvDoorCellCostWeight = 7.0f; // 0x00B592A0
+extern const float kSearchEnvBlockedCellCost = 8.0f;    // 0x00B592A4
+extern const float kSearchEnvUnitStepCost = 1.0f;       // 0x00B592A8
+extern const float kSearchEnvDefaultCostScale = 1.0f;   // 0x00B592AC
+
 const float Pathfinding::Grid::s_defaultCellSize = 0.75f;
 
 // FUNCTION: 0x00AD48A0 `dynamic initializer for 'Pathfinding::Grid::s_infinityClear''
@@ -33,8 +46,9 @@ bool Pathfinding::Grid::CanStepOnto(unsigned row, unsigned column)
 // FUNCTION: 0x00A455C0
 bool Pathfinding::Grid::CanStep(unsigned fromRow, unsigned fromColumn, unsigned toRow, unsigned toColumn)
 {
+    static const float s_maxStepHeight = 0.5f; // 0x00B592B0
     return CellKind(fromRow, fromColumn) < 9 && CellKind(toRow, toColumn) < 8 &&
-           CellHeightDifference(fromRow, fromColumn, toRow, toColumn) <= 0.5f;
+           CellHeightDifference(fromRow, fromColumn, toRow, toColumn) <= s_maxStepHeight;
 }
 
 // From src/AI/0x00A45620_Pathfinding_SearchEnvironment_SearchEnvironment.cpp

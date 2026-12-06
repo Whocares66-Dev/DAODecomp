@@ -14,6 +14,17 @@
 
 extern CRules *g_rules;
 
+// MovementController tuning constants in .rdata (0x00B5969C..0x00B596B8; 0x00B59698 is EPSILON from
+// Vector3f.h and 0x00B596AC is DAT_00B596AC in GameConstants.cpp). External linkage keeps the
+// non-COMDAT .rdata block intact as in DAOrigins.exe.
+extern const float kMovementMinTolerance = 0.01f;       // 0x00B5969C
+extern const float kMovementWaypointAdvanceDist = 0.5f; // 0x00B596A0
+extern const float kMovementMinTurnSeconds = 0.12f;     // 0x00B596A4
+extern const float kMovementMaxTurnSeconds = 0.4f;      // 0x00B596A8
+extern const float kMovementSpeedAccelRate = 8.0f;      // 0x00B596B0
+extern const float kMovementSlopePenalty = 0.65f;       // 0x00B596B4
+extern const float kMovementFacingEpsilon = 1e-6f;      // 0x00B596B8
+
 namespace Angle
 {
 float Wrap(float angle, float lo, float hi);
@@ -238,7 +249,7 @@ float MovementController::SlopeFactor(float speed, float *dir)
     if (state == 2 && !combatSpeed)
     {
         float d = groundNormal.y * dir[1] + groundNormal.x * dir[0] + groundNormal.z * dir[2];
-        float fVar1 = -d * 0.6499999761581421;
+        float fVar1 = -d * (double)kMovementSlopePenalty;
         if (fVar1 > 0.0)
         {
             double t = 1.0f - fVar1;
@@ -285,7 +296,7 @@ void MovementController::UpdateSpeed(int dt, float unused)
     }
     else if (target > speed)
     {
-        double tmp4827 = speed + 8.0 * step;
+        double tmp4827 = speed + (double)kMovementSpeedAccelRate * step;
         speed = (float)MinD(tmp4827, (double)target);
     }
     else
@@ -297,7 +308,7 @@ void MovementController::UpdateSpeed(int dt, float unused)
         }
         else
         {
-            double tmp4804 = speed - 8.0 * step;
+            double tmp4804 = speed - (double)kMovementSpeedAccelRate * step;
             double tmp4734 = (double)target;
             speed = (float)MaxD(tmp4804, tmp4734);
         }
@@ -411,7 +422,7 @@ void MovementController::SetState(int state)
 void MovementController::SetDesiredFacing(float *dir)
 {
     float len2 = dir[0] * dir[0] + dir[1] * dir[1] + dir[2] * dir[2];
-    if (len2 > 1e-6f)
+    if (len2 > kMovementFacingEpsilon)
     {
         __declspec(align(16)) Math::Vector4f n;
         Math::Vector4f v;
@@ -420,7 +431,7 @@ void MovementController::SetDesiredFacing(float *dir)
         v.z = 0.0f;
         *(__m128 *)&desiredFacing = *(__m128 *)Vector3::Normalized((Vector3 *)&n, (const Vector3 *)&v);
         float dot = DotPairFacing(&facing, &facing);
-        if (dot <= 1e-6f ||
+        if (dot <= kMovementFacingEpsilon ||
             Vector3::AngleBetween((const Vector3 *)&desiredFacing, (const Vector3 *)&facing) > (double)0.999999f)
         {
             if (state == 0 && (!visible || animationController->data.animBase->rootMotion.clip == 0))
@@ -511,10 +522,11 @@ void MovementController::TurnTowardMovement(MovementUpdate *param_1)
     float d = Angle::Wrap(b - a, -180.0f, 180.0f);
     float absoluteDelta = fabsf(d);
     float magnitude = absoluteDelta;
-    if (magnitude > 1e-06f)
+    if (magnitude > kMovementFacingEpsilon)
     {
         float elapsedSeconds = (float)param_1->milliseconds * 0.001f;
-        float turnSeconds = (float)(0.4f - (magnitude / 180.0) * 0.2800000086426735);
+        float turnSeconds = (float)(kMovementMaxTurnSeconds -
+                                    (magnitude / 180.0) * (double)(kMovementMaxTurnSeconds - kMovementMinTurnSeconds));
         float yaw;
         if (d > 0.0f)
         {
