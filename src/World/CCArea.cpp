@@ -474,7 +474,7 @@ class __declspec(align(16)) SegPoint : public Vector3
     }
 };
 
-static __forceinline unsigned int GetDword(Gff4::BlockRef *b, unsigned int id, unsigned int def)
+template <class T> static __forceinline unsigned int GetDword(T *b, unsigned int id, unsigned int def)
 {
     return b->GetRawDword(id, &def);
 }
@@ -2387,13 +2387,18 @@ void CCArea::SetSceneActive(bool active)
     sceneActive = active;
 }
 
+template <class T> static __forceinline Physics::IPhysicsScene *GetLevelPhysicsScene(T *scene)
+{
+    return static_cast<Physics::IPhysicsScene *>(scene->GetPhysicsScene(0));
+}
+
 // FUNCTION: 0x0067C3F0
 unsigned char CCArea::LineOfSight(void *from, void *to, Math::Vector4f *out, int ignoreId, int flags)
 {
     int result = 0;
     if (scene != 0)
     {
-        Physics::IPhysicsScene *ps = static_cast<Physics::IPhysicsScene *>(scene->GetPhysicsScene(0));
+        Physics::IPhysicsScene *ps = GetLevelPhysicsScene(scene);
         if (ps != 0)
         {
             Math::CollisionOutputParameter co;
@@ -2439,7 +2444,7 @@ bool CCArea::IsSegmentClear(void *from, void *to)
 {
     if (scene != 0)
     {
-        Physics::IPhysicsScene *ps = static_cast<Physics::IPhysicsScene *>(scene->GetPhysicsScene(0));
+        Physics::IPhysicsScene *ps = GetLevelPhysicsScene(scene);
         if (ps != 0)
         {
             Math::CollisionOutputParameter out;
@@ -2892,11 +2897,6 @@ unsigned char CCArea::LoadPathfindExport(Resources *resource)
         }
     }
     return result;
-}
-
-static __forceinline Physics::IPhysicsScene *GetLevelPhysicsScene(Graphics::ISceneInstance *scene)
-{
-    return static_cast<Physics::IPhysicsScene *>(scene->GetPhysicsScene(0));
 }
 
 // FUNCTION: 0x0067D850
@@ -3634,10 +3634,6 @@ int CCArea::IsEventTypeEnabled(int eventType)
 {
     return disabledEvents.count(eventType) == 0;
 }
-
-template <> std::pair<std::set<int>::iterator, bool> std::set<int>::insert(const int &);
-
-template <> std::set<int>::size_type std::set<int>::erase(const int &);
 
 // FUNCTION: 0x00681750
 void CCArea::SetEventEnabled(int event, int enable)
@@ -6807,39 +6803,6 @@ void CCArea::RemoveVfx(int handle, int immediate)
     } v;
     v.i = immediate;
     VfxManager::Get()->Remove(handle, v.flag);
-}
-
-// FUNCTION: 0x0068CAE0
-ECBase::ECString Conversation::GetResRef()
-{
-    return name;
-}
-
-// From src/Core/0x0068CB00_Quaternion_Normalize.cpp
-// FUNCTION: 0x0068CB00
-void Quaternion::Normalize()
-{
-    float *p = &x;
-    float fVar1 = 0.0f;
-    for (int i = 0; i < 4; ++i)
-    {
-        fVar1 += p[i] * p[i];
-    }
-    if (fVar1 < 1e-06f)
-    {
-        x = 0.0f;
-        y = 0.0f;
-        z = 0.0f;
-        w = 1.0f;
-        return;
-    }
-    float inv;
-    _mm_store_ss(&inv, _mm_rsqrt_ss(_mm_load_ss(&fVar1)));
-    float scale = (float)((3.0 - inv * inv * fVar1) * 0.5 * inv);
-    x *= scale;
-    y = y * scale;
-    z = z * scale;
-    w = scale * w;
 }
 
 PooledVfx CCArea::s_emptyPooledVfx = PooledVfx();

@@ -295,6 +295,39 @@ Messages::ClassInfo ConversationData::s_classInfo = {-1, 0};
 
 extern LodManager g_lodManager;
 
+// FUNCTION: 0x0068CAE0
+ECBase::ECString Conversation::GetResRef()
+{
+    return name;
+}
+
+// From src/Core/0x0068CB00_Quaternion_Normalize.cpp
+// FUNCTION: 0x0068CB00
+void Quaternion::Normalize()
+{
+    float *p = &x;
+    float fVar1 = 0.0f;
+    for (int i = 0; i < 4; ++i)
+    {
+        fVar1 += p[i] * p[i];
+    }
+    if (fVar1 < 1e-06f)
+    {
+        x = 0.0f;
+        y = 0.0f;
+        z = 0.0f;
+        w = 1.0f;
+        return;
+    }
+    float inv;
+    _mm_store_ss(&inv, _mm_rsqrt_ss(_mm_load_ss(&fVar1)));
+    float scale = (float)((3.0 - inv * inv * fVar1) * 0.5 * inv);
+    x *= scale;
+    y = y * scale;
+    z = z * scale;
+    w = scale * w;
+}
+
 // FUNCTION: 0x0068CBD0
 void ConversationData::SetTextAndHasVO(const ECBase::ECString &text, bool value)
 {
@@ -1160,7 +1193,7 @@ void GameModeDialog::ShowLine(unsigned int speaker, int line)
 
 // FUNCTION: 0x0068ED40
 template <>
-void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<Response *> >::GetMemberName(
+inline void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<Response *> >::GetMemberName(
     ECBase::ECDynArray<Response *> *array, unsigned int index)
 {
     static ECBase::ECString s_name;
@@ -1173,7 +1206,7 @@ void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<Response *> >::Ge
 // FUNCTION: 0x0068EDE0 SmartData::Attribute<ECBase::ECDynArray<Response*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
 
 // FUNCTION: 0x0068EE10
-template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<Response *> >::GetValue()
+template <> inline void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<Response *> >::GetValue()
 {
     Response **p = view->GetOrDefault(index);
     if (*p != 0)
@@ -1204,13 +1237,13 @@ GameModeDialog::~GameModeDialog()
 }
 
 // FUNCTION: 0x0068F0C0
-Messages::ClassInfo *GameModeDialog::GetClassInfo()
+inline Messages::ClassInfo *GameModeDialog::GetClassInfo()
 {
     return StaticClassInfo();
 }
 
 // FUNCTION: 0x0068F0F0
-void GameModeDialog::RegisterHandler_SelectResponseMessage()
+inline void GameModeDialog::RegisterHandler_SelectResponseMessage()
 {
     SelectResponseHandler *h = new SelectResponseHandler();
     if ((SelectResponseMessage::GetType::s_guard & 1) == 0)
@@ -1227,7 +1260,7 @@ void GameModeDialog::RegisterHandler_SelectResponseMessage()
 }
 
 // FUNCTION: 0x0068F1F0
-void GameModeDialog::RegisterHandler_SkipDialogMessage()
+inline void GameModeDialog::RegisterHandler_SkipDialogMessage()
 {
     Handler_0x0068F1F0 *h = new Handler_0x0068F1F0();
     if ((SkipDialogMessage::GetType::s_guard & 1) == 0)
@@ -1244,7 +1277,7 @@ void GameModeDialog::RegisterHandler_SkipDialogMessage()
 }
 
 // FUNCTION: 0x0068F280
-void GameModeDialog::RegisterMessageHandlers()
+inline void GameModeDialog::RegisterMessageHandlers()
 {
     GameModeDialog *self = (GameModeDialog *)MessageRegistry::Get();
     self->RegisterHandler_SelectResponseMessage();
@@ -1253,7 +1286,7 @@ void GameModeDialog::RegisterMessageHandlers()
 }
 
 // FUNCTION: 0x0068F2A0
-void GameModeDialog::RegisterClass()
+inline void GameModeDialog::RegisterClass()
 {
     StaticClassInfo();
     if (s_classInfo.id == -1)
@@ -1528,17 +1561,19 @@ ConversationData::ConversationData(GameModeDialog *ownerDialog)
 }
 
 // FUNCTION: 0x006902A0
-inline __declspec(noinline) Messages::ClassInfo *ConversationData::StaticClassInfo(){
-    DAO_CLASS_INFO_BODY(SmartData::SmartObject::StaticClassInfo())}
+inline __declspec(noinline) Messages::ClassInfo *ConversationData::StaticClassInfo()
+{
+    DAO_CLASS_INFO_BODY(SmartData::SmartObject::StaticClassInfo())
+}
 
 // FUNCTION: 0x00690300
-Messages::ClassInfo *ConversationData::GetClassInfo()
+inline Messages::ClassInfo *ConversationData::GetClassInfo()
 {
     return StaticClassInfo();
 }
 
 // FUNCTION: 0x00690310
-void ConversationData::RegisterHandler_SelectResponseMessage()
+inline void ConversationData::RegisterHandler_SelectResponseMessage()
 {
     ConversationSelectResponseHandler *handler =
         (ConversationSelectResponseHandler *)::operator new(sizeof(ConversationSelectResponseHandler));
@@ -1566,7 +1601,7 @@ void ConversationData::RegisterHandler_SelectResponseMessage()
 }
 
 // FUNCTION: 0x00690390
-void ConversationData::RegisterMessageHandlers()
+inline void ConversationData::RegisterMessageHandlers()
 {
     ConversationData *self = (ConversationData *)MessageRegistry::Get();
     self->RegisterHandler_SelectResponseMessage();
@@ -1575,7 +1610,7 @@ void ConversationData::RegisterMessageHandlers()
 // From src/Conversation/0x006903A0_ConversationData_RegisterClass.cpp
 
 // FUNCTION: 0x006903A0
-void ConversationData::RegisterClass()
+inline void ConversationData::RegisterClass()
 {
     if (StaticClassInfo()->id == -1)
     {

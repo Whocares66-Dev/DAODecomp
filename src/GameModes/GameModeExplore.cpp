@@ -1,6 +1,10 @@
 // The original translation unit of the object 0x0070A9B0..0x00713F00 (tools/tu_map.py), functions in exe order.
 
 #include "PCH/GamePCH.h"
+
+template <> void *ECBase::ECDynArray<unsigned int>::At(unsigned int);
+template <> void ECBase::ECDynArray<unsigned int>::Clear(bool);
+template <> void std::vector<unsigned int>::push_back(const unsigned int &);
 #include "ECBase/ECStringHashParams.h"
 #include "MapWithDescriptor.h"
 #include "AIMaster.h"
@@ -874,12 +878,25 @@ int __cdecl World::CompareHitsByCameraDistance(const void *a, const void *b)
     Graphics::ICamera *camera = static_cast<Graphics::ICamera *>(scene->GetCamera());
     if (camera != 0)
     {
-        Math::Vector4f position(0.0f, 0.0f, 0.0f);
+        struct Vec4Pod
+        {
+            union {
+                struct
+                {
+                    float x, y, z, w;
+                };
+                __m128 v;
+            };
+        };
+        Vec4Pod position;
+        position.x = 0.0f;
+        position.y = 0.0f;
+        position.z = 0.0f;
         camera->GetPosition(&position.x);
-        Math::Vector4f delta1;
+        Vec4Pod delta1;
         delta1.v = _mm_sub_ps(static_cast<const Math::Vector4f *>(a)->v, position.v);
         float d1 = delta1.y * delta1.y + delta1.x * delta1.x + delta1.z * delta1.z;
-        Math::Vector4f delta2;
+        Vec4Pod delta2;
         delta2.v = _mm_sub_ps(static_cast<const Math::Vector4f *>(b)->v, position.v);
         float d2 = delta2.y * delta2.y + delta2.x * delta2.x + delta2.z * delta2.z;
         if (d1 < d2)
@@ -980,20 +997,33 @@ void GameModeExplore::CastCursorRay()
     Graphics::ICamera *p = static_cast<Graphics::ICamera *>(s->GetCamera());
     if (p != 0)
     {
-        __declspec(align(16)) Vector3 dir;
-        Math::Vector4f from;
+        struct Vec4Pod
+        {
+            union {
+                struct
+                {
+                    float x, y, z, w;
+                };
+                __m128 v;
+            };
+        };
+        __declspec(align(16)) float dirBuf[4];
+        Vec4Pod from;
         from.x = 0;
         from.y = 0;
         from.z = 0;
-        Math::Vector4f to;
+        Vec4Pod to;
         to.x = 0;
         to.y = 0;
         to.z = 0;
-        p->UnprojectScreenPoint(pos.x, pos.y, &from, &to);
-        *(__m128 *)&dir = _mm_sub_ps(to.v, from.v);
-        __declspec(align(16)) Vector3 norm;
-        *(__m128 *)&dir = *(__m128 *)Vector3::Normalized(&norm, &dir);
-        int n = world->Raycast(hits, 0x20, &from, (Math::Vector4f *)&dir, 0x2607, true, 0);
+        p->UnprojectScreenPoint(pos.x, pos.y, reinterpret_cast<Math::Vector4f *>(&from),
+                                reinterpret_cast<Math::Vector4f *>(&to));
+        *(__m128 *)dirBuf = _mm_sub_ps(to.v, from.v);
+        __declspec(align(16)) float normBuf[4];
+        *(__m128 *)dirBuf =
+            *(__m128 *)Vector3::Normalized(reinterpret_cast<Vector3 *>(normBuf), reinterpret_cast<Vector3 *>(dirBuf));
+        int n = world->Raycast(hits, 0x20, reinterpret_cast<Math::Vector4f *>(&from),
+                               reinterpret_cast<Math::Vector4f *>(dirBuf), 0x2607, true, 0);
         hitCount = n;
         qsort(hits, n, 0x30, World::CompareHitsByCameraDistance);
     }
@@ -1039,7 +1069,8 @@ void GameModeExplore::UpdateLookAtOffset()
         Input *input = Input::Get();
         if (!InputIsDown(input, 0x19) && this->cameraRig != 0)
         {
-            __declspec(align(16)) Vector3 v;
+            __declspec(align(16)) float vf[4];
+            Vector3 &v = *reinterpret_cast<Vector3 *>(vf);
             v.x = creature->orientation.x;
             v.y = creature->orientation.y;
             v.z = creature->orientation.z;
@@ -1048,7 +1079,7 @@ void GameModeExplore::UpdateLookAtOffset()
             CameraRig *rig = this->cameraRig;
             float yaw = Quaternion::Yaw(&rig->orientation);
             b = Angle::Wrap(yaw - Vector3::ToAngle(v), -180.0f, 180.0f);
-            float absB = fabsf(b);
+            float absB = (float)fabs((double)b);
             if (120.0 < absB)
             {
                 a = 0.0f;

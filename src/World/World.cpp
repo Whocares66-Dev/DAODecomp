@@ -169,15 +169,24 @@ bool World::RaycastClosest(HitResult *out, const float *from, const float *to, u
     if (scene != 0)
     {
         Math::CollisionOutputParameter hit((Math::CollisionOutputParameter::ZeroInitTag()));
-        Math::Vector4f point;
-        Vector3 tmp;
+        struct
+        {
+            union {
+                struct
+                {
+                    float x, y, z, w;
+                };
+                __m128 v;
+            };
+        } point;
+        float tmp[3];
         char hitOk = scene->RaycastClosestSegment(&hit, from, to, mask, false);
         if (hitOk != 0)
         {
-            tmp.x = hit.pointX;
-            tmp.y = hit.pointY;
-            tmp.z = hit.pointZ;
-            reinterpret_cast<Vector3 *>(&point)->CopyXYZ(&tmp);
+            tmp[0] = hit.pointX;
+            tmp[1] = hit.pointY;
+            tmp[2] = hit.pointZ;
+            reinterpret_cast<Vector3 *>(&point)->CopyXYZ(reinterpret_cast<Vector3 *>(tmp));
             *(__m128 *)out = point.v;
             ClassifyHit(out, &hit);
             out->isWalkable = (char)(~((unsigned int)hit.collisionMask >> 0x18) & 1);

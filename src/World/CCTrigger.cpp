@@ -90,13 +90,6 @@ static __forceinline void AssignTemplateName(ECBase::ECString &destination, ECBa
 
 #pragma intrinsic(_WriteBarrier)
 
-static __forceinline unsigned int &SoundAt(FixedArray<unsigned int> &list, unsigned int i)
-{
-    if (i >= list.Size())
-        return FixedArray<unsigned int>::s_default;
-    return list.Data()[i];
-}
-
 #include "PCH/AudioPCH.h"
 
 static __forceinline float LengthXYZ(const Math::Vector4f &v)
@@ -645,6 +638,13 @@ void CCTriggerAudioMusicVolume::SaveToStruct(void *blockRef)
     ((Gff4::BlockRef *)blockRef)->SetInt32(0x3ef2, &this->exitState);
     ((Gff4::BlockRef *)blockRef)->SetFloat(0x3ef3, &this->enterStateDelaySeconds);
     ((Gff4::BlockRef *)blockRef)->SetFloat(0x3ef4, &this->exitStateDelaySeconds);
+}
+
+static __forceinline unsigned int &SoundAt(FixedArray<unsigned int> &list, unsigned int i)
+{
+    if (i >= list.count)
+        return FixedArray<unsigned int>::s_default;
+    return static_cast<unsigned int *>(list.data)[i];
 }
 
 // FUNCTION: 0x0079A000

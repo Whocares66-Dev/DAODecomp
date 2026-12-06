@@ -747,7 +747,6 @@ void MapObject::LoadFromSave(Gff4::BlockRef *save)
 }
 
 // FUNCTION: 0x007C88F0 ECBase::ECDynArray<MapTrail>::Clear
-template void ECBase::ECDynArray<MapTrail>::Clear(bool);
 
 static __forceinline void RegisterLocationMember(MapObject *map, const ECBase::ECString &name, void *member,
                                                  unsigned int &key)
@@ -883,7 +882,7 @@ void MapObject::CopyPinsFrom(MapObject *other)
 
 // FUNCTION: 0x007C69C0
 template <>
-void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<MapTravelPoint *> >::GetMemberName(
+inline void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<MapTravelPoint *> >::GetMemberName(
     ECBase::ECDynArray<MapTravelPoint *> *, unsigned int index)
 {
     static ECBase::ECString s_name;
@@ -896,7 +895,7 @@ void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<MapTravelPoint *>
 // FUNCTION: 0x007C6A60 SmartData::Attribute<ECBase::ECDynArray<MapTravelPoint *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
 
 // FUNCTION: 0x007C6A90
-template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<MapTravelPoint *> >::GetValue()
+template <> inline void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<MapTravelPoint *> >::GetValue()
 {
     MapTravelPoint **p = view->GetOrDefault(index);
     if (*p != 0)
@@ -908,7 +907,7 @@ template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<M
 
 // FUNCTION: 0x007C6C30
 template <>
-void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<MapLocation *> >::GetMemberName(
+inline void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<MapLocation *> >::GetMemberName(
     ECBase::ECDynArray<MapLocation *> *, unsigned int index)
 {
     static ECBase::ECString s_name;
@@ -921,7 +920,7 @@ void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<MapLocation *> >:
 // FUNCTION: 0x007C6CD0 SmartData::Attribute<ECBase::ECDynArray<MapLocation *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
 
 // FUNCTION: 0x007C6D00
-template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<MapLocation *> >::GetValue()
+template <> inline void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<MapLocation *> >::GetValue()
 {
     MapLocation **p = view->GetOrDefault(index);
     if (*p != 0)
@@ -933,17 +932,17 @@ template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<M
 
 // FUNCTION: 0x007C72B0 SmartData::Attribute<ECBase::ECDynArray<MapTravelPoint *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
-template <> bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<MapLocation *> >::IsValid()
+template <> inline bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<MapTravelPoint *> >::IsValid()
 {
     return index >= 0 && index < (int)view->size();
 }
 
-template <> bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<MapTravelPoint *> >::IsValid()
+template <> inline bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<MapLocation *> >::IsValid()
 {
     return index >= 0 && index < (int)view->size();
 }
 
-template <> ECBase::ECString SmartData::Attribute<MapLocation *, SmartData::PointerMemberLookup>::GetText()
+template <> inline ECBase::ECString SmartData::Attribute<MapLocation *, SmartData::PointerMemberLookup>::GetText()
 {
     ECBase::ECString result;
     ECBase::ECString::AssignInt(reinterpret_cast<int>(Get()), &result);

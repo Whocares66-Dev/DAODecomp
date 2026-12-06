@@ -2,12 +2,16 @@
 // (tools/tu_restore.py).
 
 #include "PCH/WorldPCH.h"
+#include "SmartData/Attribute.h"
+
+template <> unsigned int SmartData::Attribute<unsigned int>::Get() const throw();
+template <> void std::vector<unsigned int>::push_back(const unsigned int &);
+
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
 #include "CCModule.h"
 #include "CSAreaList.h"
 #include "ObjectTimer.h"
-#include "SmartData/Attribute.h"
 #include "EventListener.h"
 #include <string>
 #include <new>

@@ -341,8 +341,8 @@ ArrivalPoint &ArrivalPoint::operator=(const ArrivalPoint &src)
     areaTag = src.areaTag;
     waypointTag = src.waypointTag;
     flags7C = src.flags7C;
-    position = src.position;
-    facing = src.facing;
+    position.v = src.position.v;
+    facing.v = src.facing.v;
     return *this;
 }
 
