@@ -650,3 +650,62 @@ these 2 undefined) miss them. Still open in the object: `LocString::operator=` l
 `Task::RunInline`, `~LocString`, `~IObservable`, the Scaleform closures (`TaskRunInline.cpp`) and `~IAttribute`
 (`Attribute.cpp`) at `0x00401BD0..0x00401DA0` look like the same object's leading COMDATs (the `-48 B` at `0x00401C50` is
 `TaskRunInline.cpp` putting `~IObservable` and the Scaleform COMDATs ahead of `RunInline`).
+
+## 15. Progress: Core / Data / App units and emit helpers (w23, 2026-12-05)
+
+Script restores: `tu_restore.py plan --all` has one in-scope object it can merge (`Console` 0x00840B00, `Console.cpp` +
+`ConsoleString.cpp`); rejected: `ConsoleString.cpp` was split out of `Console.cpp` by `e9ec27d3b1` to fix the data
+order (`data_compare`), so tu_map's grouping is the wrong one there. Every other multi-file object with Core/Data/App
+files moves functions into or out of other folders' files (listed below).
+
+Moved by hand (each file daochecked, every function still matches):
+
+- `CClientExoApp::StaticClassInfo` 0x005D4A50 and `~GameModeData` 0x005D4AB0 (`src/GameModes/GameModeData.cpp`, deleted)
+  into `CClientExoApp.cpp`. StaticClassInfo must stay `inline __declspec(noinline)`: a plain same-unit body drops
+  `RegisterClass`'s `mov ecx, esi` (as for `IGUISystem::StaticClassIdPtr`, §14). `~GameModeData` is emitted by the unit
+  that defines GameModeData's out-of-line virtuals (`FreeContents`, `vf18`); `CreateGameModeDataForVtable` is gone.
+  In the exe its only references are `GameModeLoadingData`'s unwind funclets (0x00AA3840..).
+- `swprintf` 0x004C0330 (the counted inline of `<swprintf.inl>`, static in every unit; other units' copies fold into it)
+  and `WideEqualNoCase` 0x004C0350 (only callers: ECString's no-case compares) lead the ECString object, not
+  EngineServices' (`LaunchProcess` 0x004C0260 is EngineServices' last function): moved into `ECString.cpp`, the
+  `dao_emit_swprintf_counted` wrapper is gone.
+- `ECDynArray<pair<int,int>>::IndexOf` 0x005DF7E0 and `vector<ECDynArray<ECString>>::resize` 0x005E7D80: their callers
+  (`BuildResolutionChoices`, the constructor 0x005E7DD0) are in `CClientOptions.cpp`, which already emitted both. The
+  annotations moved there; the copy in `App/FreeFunctions.cpp` (+ `EmitAppFreeFunctionsIndexOf`) and
+  `CClientOptionsCtor.cpp` are gone.
+- `ECMemory::AllocateInPool` 0x00413700 now uses the real `PoolScope` (the local `PoolIdGuard` class was a copy): its
+  unwind funclet 0x00A701D0 is what makes the object emit `~PoolScope` 0x004136F0, so `dao_emit_PoolScope_dtor` is gone.
+- Helpers that emitted nothing the unit is annotated for, dropped: `dao_emit_RegisterToken` (TokenManager; RegisterToken
+  is ValueRef's), `g_vector3MagnitudeEntry` (Vector3.cpp), `g_emit_Vector4f_Distance`, `g_emit_AABB_assign`,
+  `g_emit_CollisionObject_assign` (targets annotated in Vector3f.cpp / ShadowMaps.cpp), and AttributeLinkDefs' copy of
+  `Attribute<ECHashMap, NamedMemberLookup>::GetValueAddress` (TokenManager.cpp emits it from its own calls).
+
+Where the remaining Core/Data/App emit helpers' code really comes from (the real user is in another folder or an owned
+template file; a funclet parent is found through the unwind map -> FuncInfo -> handler stub -> `push` in the prologue):
+
+| helper (file) | exe function | its object / real user |
+|---|---|---|
+| `g_matrix4x4fCopyAssignmentEntry`, `ConstructAABB` (AABB_Matrix4x4f), `DestroyCollisionObject`, `dao_emit_Plane_dtor` (CollisionObject), `dao_emit_Vector3f_default`, `g_vector3MagnitudeEntry`, `g_vector4fDistanceEntry` (Vector3f) | 0x00451950..0x00451CD0 | ShadowMaps' object (0x00451790..0x004523B0+): the COMDATs sit between `ShadowMaps::ReleaseCommander` and `Partition::Reset`; `~CollisionObject`/`~Plane` are called from `Partition`'s ctor/dtor funclets. The three Core files are fragments of `src/Rendering/ShadowMaps.cpp`, which already defines most of them |
+| Sphere ctor/`Set`/`operator=` (Sphere.cpp) | 0x004D4F40.. | out-of-line functions of the Sphere object (21 callers call them): plain definitions once `SpeedTreeForest.cpp`'s unannotated inline copies are gone (a plain definition next to them is LNK2005) |
+| `g_emit_ECString_At` (Core.cpp) | 0x004560F0 | FrameBufferEffects' object |
+| `g_emit_ECStringPair_At` (CoreStringPairArray) | 0x005B7170 | SoundManager's object |
+| `dao_emit_DeletingMap_SceneMap_DeleteAll` | 0x0062B530 | CreatureAbilities/CCParty object (`AbilityChains::Clear`) |
+| ECListTraversal: `dao_emit_DirectoryEntry_GetNext`, GetPrev, GetNext_0xC | 0x00406030, 0x006AD400, 0x0071C190 | EclipseGame (`FindLanguageEntry`), CCCreature, CCCreatureStats objects |
+| `g_emit_ArrayVector3_Index` / `g_emit_ArrayPointUA4f_PushBack` | 0x0053DD20 / 0x00A5A0B0 | ObjectNodeEmitter (`SpawnSplat`) / CDataArrays (`ReadFromSave`; the whole of `GraphicsVectorArray.cpp` is that object's) |
+| `g_emit_UIntPtrMap_FindValue` (Map.cpp) | 0x0051F4F0 | GuiFSCommand's object |
+| `dao_emit_INetLayer_dtor` (NameRegistry) | 0x00A32B20 | `CNetLayer` ctor/dtor funclets (0x00ACAED0, 0x00ACAF60) |
+| StringMap / StringMap_B / StringMapMorphParameters / WStringMap specs | 0x005CB3F0.., 0x0056DE00.., 0x0084A7D0, 0x004601F0, 0x004F6EB0 | GdaTables, Morph, TexturePool, FrameBufferEffect, MaterialSemantic objects |
+| `EmitAttributeFloatGetText` | 0x005E6110 | CClientOptions (its `Attribute<float>` ctor emits the vftable): GetText alone in CClientOptions.cpp differs by 2 swapped movs; needs SetFromText/GetTextInto 0x005E60A0/0x005E60E0 (Attribute.cpp) with it and Attribute.h's body-less specialisations gone |
+| `g_emit_IntegerToECString` (TokenManager) | 0x005C7350 | its user in the object is `Attribute<AbilityInstance*>::GetTextInto` 0x005C7450 (Data/TemplateInstantiations.cpp) |
+| `g_emitAttrUIntArrayGetValueAddressForChange` | 0x00403C70 | EclipseGame object |
+| `EmitFreeFunctionAttrGetTexts` (Data/FreeFunctions) | 0x004A1CA0, 0x004B1BF0, 0x00613AB0 | OfferManager, ContentManager, DragonAgeGUISystem objects |
+| `EmitAttributeUCharGetText` (SmartData_Funcs) | 0x0073B270 | GUICharGen's object (with `ConvertBoolFromString`/`ToString` 0x0073AFA0/0x0073B050) |
+
+Measured (`no_order_audit.py --strategies smart_non_stray`, libobjs of `claude/w21-noorder-libs`; the base
+`43b51eae5a` link has LNK2005s between `World/CCAreaPathing.cpp` and `Game/CCObjectPath.cpp`/`Game/FreeFunctions.cpp`
+and an unresolved `CreaturePoolRef::Ensure` from the World merge, so both links ran with `/FORCE` added to a local copy
+of the tool): exact 60 -> 22 (56 / 18 accidental crossings), in_order 17,356 -> 17,354, runs>=16 4,186 -> 4,214,
+combined runs>=16 5,607 -> 5,680, prefix unchanged (7 fns / 192 B). measure_link: 25,234 identical, 17 equivalent,
+0 differ; name_splits 1 (baseline 1); its 4 LNK4006 are the base's CCAreaPathing duplicates. The moved functions'
+shifts follow the upstream drift; `~PoolScope`'s kept ICF copy moved out of IPlatform's object (identical forceinline
+copies in other units: a link-wide tie-break).
