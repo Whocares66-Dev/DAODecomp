@@ -130,9 +130,6 @@ inline __declspec(noinline) Graphics::IAnimatableNode **ECBase::ECDynArray<Graph
     return 0;
 }
 
-// FUNCTION: 0x00451C70 Math::Sphere::~Sphere
-// FUNCTION: 0x00451C80 Math::Sphere::`scalar deleting destructor'
-
 // FUNCTION: 0x00559D60
 void GraphicsStructures::ObjectNodeMesh::OverrideTextures(void *name)
 {

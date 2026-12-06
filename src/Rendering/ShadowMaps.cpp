@@ -1,4 +1,4 @@
-// The original translation unit of the object 0x00451790..0x004557D0 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x00451780..0x004557D0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
 #include "PCH/GraphicsPCH.h"
@@ -470,6 +470,103 @@ void ReleaseCommander()
 } // namespace ShadowMaps
 
 } // namespace Renderer
+
+// FUNCTION: 0x00451950 Vector3f::Vector3f
+
+// FUNCTION: 0x00451960 Vector3f::UnitX
+
+// From src/Core/0x00451990_Vector3_Magnitude.cpp
+// FUNCTION: 0x00451990
+inline __declspec(noinline) float Vector3::Magnitude(const Vector3 &v)
+{
+    return sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
+}
+
+// From src/Core/0x004519D0_Math_Vector4f_Distance.cpp
+// FUNCTION: 0x004519D0
+inline __declspec(noinline) float __cdecl Math::Vector4f::Distance(const Vector4f &a, const Vector4f &b)
+{
+    __m128 d = _mm_sub_ps(a.v, b.v);
+    float s = (d.m128_f32[1] * d.m128_f32[1] + d.m128_f32[0] * d.m128_f32[0]) + d.m128_f32[2] * d.m128_f32[2];
+    return sqrtf(s);
+}
+
+// Every exe caller of these two is in another object and calls them out of line; this unit has no user, yet the
+// linker kept its copies (header-inline bodies its callers see: GrowBoundsByInstance differs without one).
+extern __declspec(selectany) float (*const g_vector3MagnitudeEntry)(const Vector3 &) = &Vector3::Magnitude;
+extern __declspec(selectany) float(__cdecl *const g_vector4fDistanceEntry)(
+    const Math::Vector4f &, const Math::Vector4f &) = &Math::Vector4f::Distance;
+
+// FUNCTION: 0x00451A30
+Vector3 Vector3::Normalized(const Vector3 &v)
+{
+    Vector3 out;
+    float lenSq = v.x * v.x + v.y * v.y + v.z * v.z;
+    if (lenSq <= 0.000001f)
+    {
+        const Vector3f *u = &Vector3f::UnitX();
+        out.x = u->x;
+        out.y = u->y;
+        out.z = u->z;
+        return out;
+    }
+    float len = (float)sqrt((double)lenSq);
+    float r = 1.0f / len;
+    out.x = v.x * r;
+    out.y = v.y * r;
+    out.z = v.z * r;
+    return out;
+}
+
+// FUNCTION: 0x00451AF0
+Vector3 *Vector3::Cross(Vector3 *out, const Vector3 *a, const Vector3 *b)
+{
+    out->x = a->y * b->z - a->z * b->y;
+    out->y = a->z * b->x - a->x * b->z;
+    out->z = b->y * a->x - b->x * a->y;
+    return out;
+}
+
+// FUNCTION: 0x00451B30 Math::Matrix4x4f::operator=
+
+// From src/Core/0x00451B60_Math_Matrix4x4f_Multiply.cpp
+// FUNCTION: 0x00451B60
+Math::Matrix4x4f *__cdecl Math::Matrix4x4f::Multiply(Matrix4x4f *out, Matrix4x4f *a, Matrix4x4f *b)
+{
+    int d = (int)out - (int)a;
+    const __m128 *pa = (const __m128 *)a;
+    const __m128 *pb = (const __m128 *)b;
+    for (int i = 0; i < 4; ++i)
+    {
+        __m128 *po = (__m128 *)((char *)out + ((char *)pa - (char *)a));
+        *po = _mm_mul_ps(_mm_shuffle_ps(*pa, *pa, 0x00), pb[0]);
+        *po = _mm_add_ps(_mm_mul_ps(_mm_shuffle_ps(*pa, *pa, 0x55), pb[1]), *po);
+        *po = _mm_add_ps(_mm_mul_ps(_mm_shuffle_ps(*pa, *pa, 0xaa), pb[2]), *po);
+        *po = _mm_add_ps(_mm_mul_ps(_mm_shuffle_ps(*pa, *pa, 0xff), pb[3]), *po);
+        pa = pa + 1;
+    }
+    return out;
+}
+
+// FUNCTION: 0x00451C10 Math::AABB::AABB
+
+// FUNCTION: 0x00451C60 Math::CollisionObject::~CollisionObject
+
+// FUNCTION: 0x00451C70 Math::Sphere::~Sphere
+// FUNCTION: 0x00451C80 Math::Sphere::`scalar deleting destructor'
+
+// the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
+int Math::CollisionObject::vf08()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void Math::CollisionObject::vf04(void *)
+{
+}
+
+// FUNCTION: 0x00451CA0 Math::Plane::~Plane
 
 // FUNCTION: 0x00451D00
 void Renderer::ShadowMaps::Partition::Reset()
