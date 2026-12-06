@@ -154,6 +154,8 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 
 extern ECBase::ECString g_paperCreatureTag;
 
+Multithreading::SynchSafePointer<GraphicsStructures::Morph> GUI::GUIPaperdoll::s_pendingHeadMorph(0);
+
 ECBase::ECDynArray<CCCreature *> g_paperdollCreatures(0);
 
 Map<unsigned int, Multithreading::SynchSafePointer<GraphicsStructures::Morph> > g_paperdollHeadMorphByCreature(

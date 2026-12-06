@@ -433,18 +433,31 @@ bool GUI::ScaleformManager::HandleMessage_StopMovieMessage(const ::StopMovieMess
 void *GUI::ScaleformManager::CreateAtlasImage(ImageCreateInfo &info)
 {
     ECBase::ECString name(reinterpret_cast<GFxImageFileInfo *>(info.data)->FileName);
-    AtlasInfo found = atlas.Find(name);
-    if (!found.texture.empty())
     {
-        unsigned int width = info.data->width;
-        unsigned int height = info.data->height;
+        AtlasInfo found = atlas.Find(name);
+        if (!found.texture.empty())
+        {
+            unsigned int width = info.data->width;
+            unsigned int height = info.data->height;
+            GPtr<GTexture> texture = *info.render->renderer->CreateTexture();
+            texture->SetUserData(&found);
+            if (!(texture && texture->InitTextureFromFile(found.texture.ToNarrow().c_str(), width, height)))
+            {
+                return 0;
+            }
+            return new GImageInfo(texture, width, height);
+        }
+    }
+    // Release builds strip the non-atlas fallback branch, leaving three dead
+    // unwind states (5: prev=0, 6: prev=5, 7: prev=5, action=0) in 0x00BA398C.
+    if (0)
+    {
         GPtr<GTexture> texture = *info.render->renderer->CreateTexture();
-        texture->SetUserData(&found);
-        if (!(texture && texture->InitTextureFromFile(found.texture.ToNarrow().c_str(), width, height)))
+        if (!(texture && texture->InitTextureFromFile(name.ToNarrow().c_str(), 0, 0)))
         {
             return 0;
         }
-        return new GImageInfo(texture, width, height);
+        return new GImageInfo(texture, 0, 0);
     }
     return 0;
 }
