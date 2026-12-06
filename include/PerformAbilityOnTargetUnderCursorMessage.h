@@ -6,10 +6,6 @@ class PerformAbilityOnTargetUnderCursorMessage : public Messages::GameMessage
     PerformAbilityOnTargetUnderCursorMessage()
     {
     }
-    PerformAbilityOnTargetUnderCursorMessage(const PerformAbilityOnTargetUnderCursorMessage &other)
-        : Messages::GameMessage(other)
-    {
-    }
     virtual void Read(void *stream)
     {
     }

@@ -7,9 +7,6 @@ class ToggleRunWalkMessage : public Messages::GameMessage
     ToggleRunWalkMessage()
     {
     }
-    ToggleRunWalkMessage(const ToggleRunWalkMessage &other) : Messages::GameMessage(other)
-    {
-    }
     virtual void *GetName();
     virtual void vf1C(int, int);
     virtual void vf20(int, int, int, int);

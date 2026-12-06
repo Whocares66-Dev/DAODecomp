@@ -6,10 +6,6 @@ class GiftItemMessage : public Messages::GameMessage
     GiftItemMessage() : Messages::GameMessage(), recipientId(0), itemId(0)
     {
     }
-    GiftItemMessage(const GiftItemMessage &other)
-        : Messages::GameMessage(other), recipientId(other.recipientId), itemId(other.itemId)
-    {
-    }
     virtual void *GetType();
     virtual void *Clone();
     virtual void InitType();

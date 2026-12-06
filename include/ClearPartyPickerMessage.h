@@ -6,9 +6,6 @@ class ClearPartyPickerMessage : public Messages::GameMessage
     ClearPartyPickerMessage()
     {
     }
-    ClearPartyPickerMessage(const ClearPartyPickerMessage &other) : Messages::GameMessage(other)
-    {
-    }
     virtual void *GetType();
     virtual void *Clone();
     virtual void InitType();

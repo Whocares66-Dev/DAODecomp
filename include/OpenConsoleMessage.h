@@ -6,9 +6,6 @@ class OpenConsoleMessage : public Messages::GameMessage
     OpenConsoleMessage()
     {
     }
-    OpenConsoleMessage(const OpenConsoleMessage &other) : Messages::GameMessage(other)
-    {
-    }
     virtual void *GetType();
     virtual void *Clone();
     virtual void InitType();

@@ -8,10 +8,6 @@ class SelectHeroMessage : public Messages::GameMessage
     {
         heroIndex = 0;
     }
-    SelectHeroMessage(const SelectHeroMessage &other) : Messages::GameMessage(other)
-    {
-        heroIndex = other.heroIndex;
-    }
     virtual void *GetName();
     virtual void vf1C(int, int);
     virtual void vf20(int, int, int, int);

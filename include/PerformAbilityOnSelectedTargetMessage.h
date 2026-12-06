@@ -7,10 +7,6 @@ class PerformAbilityOnSelectedTargetMessage : public Messages::GameMessage
     PerformAbilityOnSelectedTargetMessage()
     {
     }
-    PerformAbilityOnSelectedTargetMessage(const PerformAbilityOnSelectedTargetMessage &other)
-        : Messages::GameMessage(other)
-    {
-    }
     virtual void *GetType();
     virtual void *Clone();
     virtual void InitType();

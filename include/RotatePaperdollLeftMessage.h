@@ -11,9 +11,6 @@ class RotatePaperdollLeftMessage : public Messages::Message
     RotatePaperdollLeftMessage() : angle(0)
     {
     }
-    RotatePaperdollLeftMessage(const RotatePaperdollLeftMessage &other) : Messages::Message(other), angle(other.angle)
-    {
-    }
     virtual void *GetName();
     virtual void *GetType();
     virtual void *Clone();

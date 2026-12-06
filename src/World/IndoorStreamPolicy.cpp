@@ -92,3 +92,11 @@ LocString *dao_emit_LocString_copy(void *mem, const LocString &other)
 {
     return ::new (mem) LocString(other);
 }
+
+// FUNCTION: 0x00AD0180 `dynamic initializer for 'DAT_00c327b0''
+// FUNCTION: 0x00AD6350 `dynamic atexit destructor for 'DAT_00c327b0''
+ECBase::ECString DAT_00c327b0(L"paperdoll");
+
+// FUNCTION: 0x00AD01A0 `dynamic initializer for 'DAT_00c327cc''
+// FUNCTION: 0x00AD6360 `dynamic atexit destructor for 'DAT_00c327cc''
+ECBase::ECString DAT_00c327cc(L"player");

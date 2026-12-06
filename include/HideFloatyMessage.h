@@ -4,6 +4,9 @@
 class HideFloatyMessage : public Messages::GameMessage
 {
   public:
+    HideFloatyMessage() : Messages::GameMessage()
+    {
+    }
     virtual void *GetType();
     virtual void *Clone();
     virtual void InitType();

@@ -10,8 +10,8 @@
 #include "Graphics/ISceneSubManager.h"
 #include "Graphics/MaterialStateManager.h"
 #include "Renderer/ICameraInternal.h"
-#include "Physics/PhysicsScene.h"
-#include "Physics/PhysicsWorld.h"
+#include "Physics/IPhysicsScene.h"
+#include "Physics/IPhysicsWorld.h"
 #include "Physics/PhysicsManager.h"
 
 // out of line, as the exe calls them (std::list<?>::push_back 0x0054B3E0, the
@@ -480,7 +480,7 @@ void Graphics::ISceneInstance::CreatePhysicsScene()
     Physics::PhysicsManager *mgr = Physics::PhysicsManager::Get();
     Physics::PhysicsWorld *world = mgr->CreateWorld();
     this->physicsManager = world;
-    this->physicsScene = world->CreateScene(0);
+    this->physicsScene = reinterpret_cast<Physics::IPhysicsWorld *>(world)->CreateScene(0);
 }
 
 // FUNCTION: 0x00537DB0
@@ -492,12 +492,12 @@ void Graphics::ISceneInstance::SetPhysicsSimulationEnabled(bool enable)
         {
             CreatePhysicsScene();
         }
-        ((Physics::PhysicsScene *)physicsScene)->EnableSimulation();
+        reinterpret_cast<Physics::IPhysicsScene *>(physicsScene)->EnableSimulation();
         return;
     }
     if (physicsScene != 0)
     {
-        ((Physics::PhysicsScene *)physicsScene)->DisableSimulation();
+        reinterpret_cast<Physics::IPhysicsScene *>(physicsScene)->DisableSimulation();
     }
 }
 
@@ -508,7 +508,7 @@ bool Graphics::ISceneInstance::IsPhysicsSimulationEnabled()
     {
         return false;
     }
-    return ((Physics::PhysicsScene *)physicsScene)->IsSimulationEnabled();
+    return reinterpret_cast<Physics::IPhysicsScene *>(physicsScene)->IsSimulationEnabled();
 }
 
 // FUNCTION: 0x00537E20
@@ -629,7 +629,8 @@ void Graphics::ISceneInstance::SetObjectDetached(IBaseObject *objectInterface, i
                 {
                     IRenderable *host = (IRenderable *)((char *)objectInterface - 4);
                     host->UpdateTransforms(0);
-                    physicsManager->vfunction5(physicsScene, (Physics::ISimulatable *)((char *)objectInterface + 4));
+                    reinterpret_cast<Physics::IPhysicsWorld *>(physicsManager)
+                        ->vfunction5(physicsScene, (Physics::ISimulatable *)((char *)objectInterface + 4));
                 }
             }
             break;
@@ -834,8 +835,8 @@ void Graphics::ISceneInstance::UpdatePhysics()
 {
     if (physicsManager != 0)
     {
-        physicsManager->BeginUpdate();
-        physicsManager->UpdateScene(physicsScene);
+        reinterpret_cast<Physics::IPhysicsWorld *>(physicsManager)->BeginUpdate();
+        reinterpret_cast<Physics::IPhysicsWorld *>(physicsManager)->UpdateScene(physicsScene);
     }
 }
 
@@ -1175,9 +1176,10 @@ void Graphics::ISceneInstance::RemoveObject(void *param_1, bool flag)
         objects.ListRemoveValue(reinterpret_cast<GraphicsStructures::Object *const *>(&local));
         this->OnObjectRemoved(iface);
         if (physicsManager != 0 && physicsScene != 0 &&
-            (physicsScene->IsStaticPhysicsLoaded() == 0 || (iface->GetFlags() & 0x40) == 0 || iface->HasNodeOfKind(10)))
+            (reinterpret_cast<Physics::IPhysicsScene *>(physicsScene)->IsStaticPhysicsLoaded() == 0 ||
+             (iface->GetFlags() & 0x40) == 0 || iface->HasNodeOfKind(10)))
         {
-            physicsManager->vfunction6(physicsScene, (char *)obj + 0xc);
+            reinterpret_cast<Physics::IPhysicsWorld *>(physicsManager)->vfunction6(physicsScene, (char *)obj + 0xc);
         }
         obj->SetScene(0);
         if (flag)
@@ -1256,8 +1258,9 @@ Graphics::ISceneInstance::~ISceneInstance()
     delete speedTreeWorld;
     if (physicsManager != 0)
     {
-        physicsManager->ReleaseScene(physicsScene);
-        delete physicsManager;
+        reinterpret_cast<Physics::IPhysicsWorld *>(physicsManager)
+            ->ReleaseScene(reinterpret_cast<Physics::IPhysicsScene *>(physicsScene));
+        delete reinterpret_cast<Physics::IPhysicsWorld *>(physicsManager);
     }
     if (ownsCamera == 1)
     {
@@ -1384,10 +1387,12 @@ void Graphics::ISceneInstance::AddObject(IBaseObject *obj, bool flag)
             p->SetScene(this);
             if (flag && physicsManager != 0)
             {
-                if (!physicsScene->IsStaticPhysicsLoaded() || (orig->GetFlags() & 0x40) == 0 || orig->HasNodeOfKind(10))
+                if (!reinterpret_cast<Physics::IPhysicsScene *>(physicsScene)->IsStaticPhysicsLoaded() ||
+                    (orig->GetFlags() & 0x40) == 0 || orig->HasNodeOfKind(10))
                 {
                     static_cast<IRenderable &>(*p).UpdateTransforms(0);
-                    physicsManager->vfunction5(physicsScene, &static_cast<Physics::ISimulatable &>(*p));
+                    reinterpret_cast<Physics::IPhysicsWorld *>(physicsManager)
+                        ->vfunction5(physicsScene, &static_cast<Physics::ISimulatable &>(*p));
                 }
             }
             if ((orig->GetFlags() & 0x40) == 0)

@@ -44,7 +44,7 @@
 #include <vector>
 #include "GraphicsStructures/ObjectNodeBlueprint.h"
 #include "Physics/ShapePrototype.h"
-#include "Physics/PhysicsScene.h"
+#include "Physics/IPhysicsScene.h"
 #include "Core/ListQueue.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "dao_vc8_intrin.h"
@@ -4718,7 +4718,7 @@ bool GraphicsStructures::Object::AttachToPhysicsScene(void *physicsScene)
     pos.y = place.y * inv;
     pos.z = inv * place.z;
 
-    Physics::PhysicsScene *scene = (Physics::PhysicsScene *)physicsScene;
+    Physics::IPhysicsScene *scene = (Physics::IPhysicsScene *)physicsScene;
     Physics::PhysicsObject *newObj = scene->CreatePhysicsObject(&pos.x, node);
     Physics::PhysicsObject *old = physicsObject;
     if (old != 0)

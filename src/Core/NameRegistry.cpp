@@ -84,7 +84,6 @@ void __stdcall __ehvec_dtor(void *ptr, unsigned int size, int count, void(__this
 #include "AnimationEvent.h"
 #include "ShowAbilityHeaderMessage.h"
 #include "MinimizedAbilityHeaderList.h"
-#include "Physics/PhysicsScene.h"
 #include "Graphics/ISceneInstance.h"
 #include "Graphics/MaterialObjectInstance.h"
 #include "ECResMan/TypeList.h"

@@ -6,9 +6,6 @@ class SkipDialogMessage : public Messages::GameMessage
     SkipDialogMessage()
     {
     }
-    SkipDialogMessage(const SkipDialogMessage &other) : Messages::GameMessage(other)
-    {
-    }
     virtual void *GetType();
     virtual void *Clone();
     virtual void InitType();

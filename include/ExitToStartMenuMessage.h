@@ -8,9 +8,6 @@ class ExitToStartMenuMessage : public Messages::GameMessage
     ExitToStartMenuMessage()
     {
     }
-    ExitToStartMenuMessage(const ExitToStartMenuMessage &other) : Messages::GameMessage(other)
-    {
-    }
     virtual void Read(void *stream);
     virtual void *GetName();
     virtual void vf1C(int, int);

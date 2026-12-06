@@ -7,9 +7,6 @@ class PreMoveCharacterToLocationMessage : public Messages::GameMessage
     PreMoveCharacterToLocationMessage()
     {
     }
-    PreMoveCharacterToLocationMessage(const PreMoveCharacterToLocationMessage &other) : Messages::GameMessage(other)
-    {
-    }
     virtual void *GetName();
     virtual void vf1C(int, int);
     virtual void vf20(int, int, int, int);

@@ -8,10 +8,6 @@ class SelectCharacterMessage : public Messages::GameMessage
     {
         characterId = 0;
     }
-    SelectCharacterMessage(const SelectCharacterMessage &other) : Messages::GameMessage(other)
-    {
-        characterId = other.characterId;
-    }
     static void *Create();
     virtual void *GetType();
     virtual void *Clone();

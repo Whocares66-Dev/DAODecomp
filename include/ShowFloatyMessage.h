@@ -7,10 +7,6 @@ class ShowFloatyMessage : public Messages::GameMessage
     {
         floatyId = 0;
     }
-    ShowFloatyMessage(const ShowFloatyMessage &other) : Messages::GameMessage(other)
-    {
-        floatyId = other.floatyId;
-    }
     virtual void *GetName();
     virtual void vf1C(int, int);
     virtual void vf20(int, int, int, int);

@@ -7,9 +7,6 @@ class SelectPreviousCreatureTargetMessage : public Messages::GameMessage
     SelectPreviousCreatureTargetMessage()
     {
     }
-    SelectPreviousCreatureTargetMessage(const SelectPreviousCreatureTargetMessage &other) : Messages::GameMessage(other)
-    {
-    }
     virtual void *GetType();
     virtual void *Clone();
     virtual void InitType();

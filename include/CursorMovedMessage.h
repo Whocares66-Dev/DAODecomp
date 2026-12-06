@@ -7,9 +7,6 @@ class CursorMovedMessage : public Messages::GameMessage
     CursorMovedMessage()
     {
     }
-    CursorMovedMessage(const CursorMovedMessage &other) : Messages::GameMessage(other)
-    {
-    }
     static Messages::Message *Create();
     virtual void *GetType();
     virtual void *Clone();

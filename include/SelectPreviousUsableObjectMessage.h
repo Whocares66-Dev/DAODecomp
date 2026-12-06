@@ -6,9 +6,6 @@ class SelectPreviousUsableObjectMessage : public Messages::GameMessage
     SelectPreviousUsableObjectMessage()
     {
     }
-    SelectPreviousUsableObjectMessage(const SelectPreviousUsableObjectMessage &other) : Messages::GameMessage(other)
-    {
-    }
     virtual void Read(void *stream);
     virtual void *GetName();
     virtual void vf1C(int, int);

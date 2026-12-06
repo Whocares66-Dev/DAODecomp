@@ -6,9 +6,6 @@ class SelectPreviousHostileTargetMessage : public Messages::GameMessage
     SelectPreviousHostileTargetMessage()
     {
     }
-    SelectPreviousHostileTargetMessage(const SelectPreviousHostileTargetMessage &other) : Messages::GameMessage(other)
-    {
-    }
     virtual void *GetName();
     virtual void vf1C(int, int);
     virtual void vf20(int, int, int, int);

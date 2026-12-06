@@ -7,10 +7,6 @@ class RawInputMessage : public Messages::GameMessage
     {
         inputWord = 0;
     }
-    RawInputMessage(const RawInputMessage &other) : Messages::GameMessage(other)
-    {
-        inputWord = other.inputWord;
-    }
     virtual void *GetType();
     virtual void *Clone();
     virtual void InitType();

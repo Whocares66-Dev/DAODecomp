@@ -7,9 +7,6 @@ class HideContextMenuMessage : public Messages::GameMessage
     HideContextMenuMessage()
     {
     }
-    HideContextMenuMessage(const HideContextMenuMessage &other) : Messages::GameMessage(other)
-    {
-    }
     virtual void *GetName();
     virtual void vf1C(int, int);
     virtual void vf20(int, int, int, int);

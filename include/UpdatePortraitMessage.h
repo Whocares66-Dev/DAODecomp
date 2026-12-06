@@ -7,9 +7,6 @@ class UpdatePortraitMessage : public Messages::Message
     UpdatePortraitMessage()
     {
     }
-    UpdatePortraitMessage(const UpdatePortraitMessage &other) : Messages::Message(other)
-    {
-    }
     static void *Create();
     virtual void Read(void *stream)
     {

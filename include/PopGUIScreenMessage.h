@@ -7,9 +7,6 @@ class PopGUIScreenMessage : public Messages::GameMessage
     PopGUIScreenMessage()
     {
     }
-    PopGUIScreenMessage(const PopGUIScreenMessage &other) : Messages::GameMessage(other)
-    {
-    }
     virtual void *GetName();
     virtual void vf1C(int, int);
     virtual void vf20(int, int, int, int);

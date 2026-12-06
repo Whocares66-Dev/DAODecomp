@@ -6,9 +6,6 @@ class DisplayLastFullScreenGUIMessage : public Messages::GameMessage
     DisplayLastFullScreenGUIMessage()
     {
     }
-    DisplayLastFullScreenGUIMessage(const DisplayLastFullScreenGUIMessage &other) : Messages::GameMessage(other)
-    {
-    }
     virtual void *GetType();
     virtual void *Clone();
     virtual void InitType();
