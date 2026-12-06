@@ -38,10 +38,8 @@ template <class T> static __forceinline T *VectorData(std::vector<T> &values)
 
 // FUNCTION: 0x004E2710 std::basic_stringstream<char,std::char_traits<char>,std::allocator<char>>::basic_stringstream
 
-namespace GraphicsStructures
-{
 // FUNCTION: 0x0052C400
-unsigned int SpeedTreeModel::GetVertexStride(int kind)
+unsigned int GraphicsStructures::SpeedTreeModel::GetVertexStride(int kind)
 {
     switch (kind)
     {
@@ -60,7 +58,7 @@ unsigned int SpeedTreeModel::GetVertexStride(int kind)
 }
 
 // FUNCTION: 0x0052C460
-unsigned int SpeedTreeModel::GetVertexCount(int kind)
+unsigned int GraphicsStructures::SpeedTreeModel::GetVertexCount(int kind)
 {
     switch (kind)
     {
@@ -78,7 +76,6 @@ unsigned int SpeedTreeModel::GetVertexCount(int kind)
     return 0;
 }
 
-} // namespace GraphicsStructures
 __forceinline bool GraphicsStructures::SpeedTreeLibrary::AddModel(SpeedTreeModel *model, SpeedTreeModel *handle,
                                                                   ECBase::ECString &sptName, float size,
                                                                   float sizeVariance)
