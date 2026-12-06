@@ -1018,12 +1018,6 @@ __forceinline void AddClassRank(ECBase::ECDynArray<ClassRank *> *arr, ClassRank 
     arr->push_back(added);
 }
 
-// FUNCTION: 0x00630460
-int CCCreature::GetLevel()
-{
-    return static_cast<int>((*attributes.GetValueAddress())[15]->total.Get());
-}
-
 static __forceinline int GetLocalIntByMode(ScriptVariableTable *table, unsigned mode)
 {
     ScriptVariableKey key;
