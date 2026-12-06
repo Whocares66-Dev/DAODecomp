@@ -61,7 +61,6 @@ typedef char StdSizePRC[sizeof(PRCItem) == 0x20 ? 1 : -1];
 #include "IGUISystem.h"
 #include "CClientExoApp.h"
 #include "CCParty.h"
-#include "Notifications.h"
 #include <intrin.h>
 #include "ECResMan/ResMan.h"
 #include "OnlineFeatures.h"
@@ -141,6 +140,11 @@ static __forceinline wchar_t *ClampedCharAt(ECBase::ECString *s, unsigned int i)
 }
 
 // From src/Online/0x00497360_Offer_Offer.cpp
+static __forceinline ECBase::ECString *TelemetryText(const ECBase::ECString &text)
+{
+    return const_cast<ECBase::ECString *>(&text);
+}
+
 // FUNCTION: 0x00497360
 Offer::Offer()
 {
@@ -272,6 +276,50 @@ Offer &Offer::operator=(const Offer &other)
     return *this;
 }
 
+// FUNCTION: 0x00498830
+void Offer::MarkStaleIfOlderThanADay()
+{
+    SYSTEMTIME now;
+    SYSTEMTIME date;
+    double nowVariant;
+    double dateVariant;
+    int r;
+
+    isOlderThanADay = 0;
+    GetSystemTime(&now);
+    if (ParseDate(&date))
+    {
+        SystemTimeToVariantTime(&now, &nowVariant);
+        SystemTimeToVariantTime(&date, &dateVariant);
+        if (nowVariant - dateVariant > 1.0)
+        {
+            r = 1;
+        }
+        else
+        {
+            r = 0;
+        }
+        isOlderThanADay = r;
+    }
+}
+
+// FUNCTION: 0x00498C10
+Offer::Offer(const ECBase::ECString &p1, const ECBase::ECString &p2, const ECBase::ECString &p3, ECBase::ECString *p4,
+             const ECBase::ECString &p5, const ECBase::ECString &p6, const ECBase::ECString &p7,
+             const ECBase::ECString &p8, const ECBase::ECString &p9, const ECBase::ECString &p10,
+             const ECBase::ECString &p11, const ECBase::ECString &p12, const ECBase::ECString &p13,
+             const ECBase::ECString &p14, unsigned char p15, unsigned char p16, unsigned char p17)
+    : contentId(p1), version(p2), downloadUrl(p3), key(p5), image(p6), title(p7), rating(p8), publisher(p9),
+      releaseDate(p10), description(p11), grantDate(p12), size(p13), gameVersion(p14)
+{
+    isBioWare = p15;
+    emailUsedForRequest = p16;
+    flag172 = p17;
+    isOlderThanADay = 0;
+    moduleId = p4->WideToLong();
+    MarkStaleIfOlderThanADay();
+}
+
 // FUNCTION: 0x00498130
 bool Offer::ParseDate(SYSTEMTIME *systemTime)
 {
@@ -326,33 +374,6 @@ bool Offer::ParseDate(SYSTEMTIME *systemTime)
 
 // FUNCTION: 0x00498680 SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
-// FUNCTION: 0x00498830
-void Offer::MarkStaleIfOlderThanADay()
-{
-    SYSTEMTIME now;
-    SYSTEMTIME date;
-    double nowVariant;
-    double dateVariant;
-    int r;
-
-    isOlderThanADay = 0;
-    GetSystemTime(&now);
-    if (ParseDate(&date))
-    {
-        SystemTimeToVariantTime(&now, &nowVariant);
-        SystemTimeToVariantTime(&date, &dateVariant);
-        if (nowVariant - dateVariant > 1.0)
-        {
-            r = 1;
-        }
-        else
-        {
-            r = 0;
-        }
-        isOlderThanADay = r;
-    }
-}
-
 // FUNCTION: 0x004988B0
 void OfferManager::DecodeObfuscatedString(ECBase::ECString *key, ECBase::ECString *s)
 {
@@ -379,23 +400,6 @@ void OfferManager::DecodeObfuscatedString(ECBase::ECString *key, ECBase::ECStrin
             s->resize((unsigned)s->size() >> 1);
         }
     }
-}
-
-// FUNCTION: 0x00498C10
-Offer::Offer(const ECBase::ECString &p1, const ECBase::ECString &p2, const ECBase::ECString &p3, ECBase::ECString *p4,
-             const ECBase::ECString &p5, const ECBase::ECString &p6, const ECBase::ECString &p7,
-             const ECBase::ECString &p8, const ECBase::ECString &p9, const ECBase::ECString &p10,
-             const ECBase::ECString &p11, const ECBase::ECString &p12, const ECBase::ECString &p13,
-             const ECBase::ECString &p14, unsigned char p15, unsigned char p16, unsigned char p17)
-    : contentId(p1), version(p2), downloadUrl(p3), key(p5), image(p6), title(p7), rating(p8), publisher(p9),
-      releaseDate(p10), description(p11), grantDate(p12), size(p13), gameVersion(p14)
-{
-    isBioWare = p15;
-    emailUsedForRequest = p16;
-    flag172 = p17;
-    isOlderThanADay = 0;
-    moduleId = p4->WideToLong();
-    MarkStaleIfOlderThanADay();
 }
 
 // FUNCTION: 0x00498D90
@@ -480,43 +484,6 @@ static __forceinline AddInItem &UncheckedGet(ECBase::ECDynArray<AddInItem> &arr,
     if (i < sz)
         return ((AddInItem *volatile &)arr.RawFirstRef())[i];
     return ECBase::ECDynArray<AddInItem>::s_default;
-}
-
-// FUNCTION: 0x00499880
-void OfferManager::SendAddInTelemetry()
-{
-    bool changed = false;
-    unsigned int i = 0;
-    if (addIns0.GetCount() > 0)
-    {
-        ECBase::ECDynArray<AddInItem> &prev = addIns;
-        do
-        {
-            bool missing = true;
-            for (unsigned int j = 0; j < prev.Count(); ++j)
-            {
-                if (UncheckedGet(addIns0, i).w38 == UncheckedGet(prev, j).w38)
-                {
-                    missing = false;
-                    break;
-                }
-            }
-            changed |= missing;
-            if (missing && EclipseGame::Get())
-            {
-                ECBase::ECString *name = &UncheckedGet(addIns0, i).w38;
-                EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x504f4152, name, 0);
-            }
-            ++i;
-        } while (i < addIns0.GetCount());
-        if (changed && EclipseGame::Get())
-        {
-            offerAlertPending = 1;
-            OnlineFeatures *online = EclipseGame::Get()->GetOnlineFeatures();
-            if (online->contentManager)
-                online->contentManager->Refresh(1, 1);
-        }
-    }
 }
 
 static __forceinline AddInItem &AtIndex(ECBase::ECDynArray<AddInItem> &arr, unsigned int n)
@@ -656,10 +623,6 @@ void OfferManager::ResolveAddInImage(unsigned int index)
 
 // the text argument as the telemetry call takes it (a pointer to the caller's
 // temporary)
-static __forceinline ECBase::ECString *TelemetryText(const ECBase::ECString &text)
-{
-    return const_cast<ECBase::ECString *>(&text);
-}
 
 // FUNCTION: 0x0049AA90
 bool OfferManager::RegisterAddInSources()
@@ -740,6 +703,43 @@ void OfferManager::Update()
                                                                                  TelemetryText("offer"), 0);
                 }
             }
+        }
+    }
+}
+
+// FUNCTION: 0x00499880
+void OfferManager::SendAddInTelemetry()
+{
+    bool changed = false;
+    unsigned int i = 0;
+    if (addIns0.GetCount() > 0)
+    {
+        ECBase::ECDynArray<AddInItem> &prev = addIns;
+        do
+        {
+            bool missing = true;
+            for (unsigned int j = 0; j < prev.Count(); ++j)
+            {
+                if (UncheckedGet(addIns0, i).w38 == UncheckedGet(prev, j).w38)
+                {
+                    missing = false;
+                    break;
+                }
+            }
+            changed |= missing;
+            if (missing && EclipseGame::Get())
+            {
+                ECBase::ECString *name = &UncheckedGet(addIns0, i).w38;
+                EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x504f4152, name, 0);
+            }
+            ++i;
+        } while (i < addIns0.GetCount());
+        if (changed && EclipseGame::Get())
+        {
+            offerAlertPending = 1;
+            OnlineFeatures *online = EclipseGame::Get()->GetOnlineFeatures();
+            if (online->contentManager)
+                online->contentManager->Refresh(1, 1);
         }
     }
 }
@@ -920,6 +920,124 @@ AddInItem::AddInItem(const AddInItem &other)
 
 // FUNCTION: 0x0049DB50 ECBase::ECDynArray<OfferTag>::ECDynArray
 template ECBase::ECDynArray<OfferTag>::ECDynArray(unsigned int);
+
+// FUNCTION: 0x0049FAB0
+void OfferManager::ClearSecondOffers()
+{
+    offers80.Clear(false);
+}
+
+// FUNCTION: 0x0049FAC0
+void OfferManager::ClearOffers()
+{
+    offers.Clear(false);
+}
+
+// FUNCTION: 0x004A0010
+bool AddInItem::ParseOfferFields(void *element)
+{
+    bool result = false;
+    if (element)
+    {
+        TiXmlElement *root = (TiXmlElement *)element;
+        w00 = OfferManager::GetOfferXmlText(root->FirstChildElement("Title")).Trim(s_trimChars);
+        w1c = OfferManager::GetOfferXmlText(root->FirstChildElement("Description")).Trim(s_trimChars);
+        wc4 = OfferManager::GetOfferXmlText(root->FirstChildElement("Rating")).Trim(s_trimChars);
+        we0 = OfferManager::GetOfferXmlText(root->FirstChildElement("RatingDescription")).Trim(s_trimChars);
+        wfc = OfferManager::GetOfferXmlText(root->FirstChildElement("URL")).Trim(s_trimChars);
+        w168 = OfferManager::GetOfferXmlText(root->FirstChildElement("Publisher")).Trim(s_trimChars);
+        w184 = OfferManager::GetOfferXmlText(root->FirstChildElement("Size")).Trim(s_trimChars);
+        DateTimeLocalization::FormatNumber(&w184, &w184, 2);
+        const TiXmlNode *node = root->FirstChild("Image");
+        if (node && node->ToElement())
+            w118 = ECBase::ECString(node->ToElement()->GetText()).Trim(s_trimChars);
+        if (!w118.size())
+            w118.Assign(L"DefaultAddIn");
+        node = root->FirstChild("ReleaseDate");
+        if (node && node->ToElement())
+        {
+            wa8 = ECBase::ECString(node->ToElement()->GetText()).Trim(s_trimChars);
+            Online::ParseReleaseDate(wa8);
+        }
+        node = root->FirstChild("Version");
+        if (node && node->ToElement())
+            w70 = ECBase::ECString(node->ToElement()->GetText()).Trim(s_trimChars);
+        node = root->FirstChild("GameVersion");
+        if (node && node->ToElement())
+            w8c = ECBase::ECString(node->ToElement()->GetText()).Trim(s_trimChars);
+        node = root->FirstChild("Price");
+        if (node && node->ToElement())
+            price = ECBase::ECString(node->ToElement()->GetText()).WideToLongSigned();
+        node = root->FirstChild("Type");
+        if (node && node->ToElement())
+            offerType = ECBase::ECString(node->ToElement()->GetText()).WideToLongSigned();
+        TiXmlElement *list = root->FirstChildElement("PRCList");
+        if (list)
+            for (TiXmlElement *item = list->FirstChildElement("PRCItem"); item;
+                 item = item->NextSiblingElement("PRCItem"))
+            {
+                TiXmlAttribute *attr = item->FirstAttribute();
+                const char *value = item->Value();
+                if (value && !strcmp(value, "PRCItem"))
+                    ParsePRCItem(attr);
+            }
+        list = root->FirstChildElement("PrereqList");
+        if (list)
+            for (TiXmlElement *item = list->FirstChildElement("PrereqItem"); item;
+                 item = item->NextSiblingElement("PrereqItem"))
+            {
+                TiXmlAttribute *attr = item->FirstAttribute();
+                const char *value = item->Value();
+                if (value && !strcmp(value, "PrereqItem"))
+                    ParsePrereqItem(attr, item);
+            }
+        result = true;
+    }
+    return result;
+}
+
+// FUNCTION: 0x004A1080
+bool AddInItem::ParseXml(TiXmlElement *element)
+{
+    // Keep the null path explicit to reproduce VC8's register allocation.
+    if (element == 0)
+    {
+        element = 0;
+    }
+    else
+    {
+        w38 = ECBase::ECString(element->Attribute("UID")).Trim(s_trimChars);
+        w54 = ECBase::ECString(element->Attribute("ExtendedModuleUID")).Trim(s_trimChars);
+
+        if (w54.size() == 0)
+        {
+            w54 = ECBase::ECString(element->Attribute("ExtendedModuleName")).Trim(s_trimChars);
+            if (w54.size() == 0)
+            {
+                w54 = "single player";
+            }
+        }
+
+        ECBase::ECString pr(element->Attribute("Priority"));
+        if (pr.size() != 0)
+        {
+            priority = pr.WideToLongSigned();
+        }
+        pr = element->Attribute("Presentation");
+        if (pr.size() != 0)
+        {
+            presentationFlags = pr.WideToLongSigned();
+        }
+        pr = element->Attribute("BioWare");
+        if (pr.size() != 0)
+        {
+            isBioWare = pr.WideToLongSigned() != 0;
+        }
+    }
+    ParseOfferFields(element);
+    bool complete = IsComplete();
+    return complete;
+}
 
 // FUNCTION: 0x0049E130
 void AddInItem::ParsePRCItem(TiXmlAttribute *element)
@@ -1283,124 +1401,6 @@ void OfferManager::GetAddInUidsForModule(ECBase::ECString *moduleName, bool stri
     }
 }
 
-// FUNCTION: 0x0049FAB0
-void OfferManager::ClearSecondOffers()
-{
-    offers80.Clear(false);
-}
-
-// FUNCTION: 0x0049FAC0
-void OfferManager::ClearOffers()
-{
-    offers.Clear(false);
-}
-
-// FUNCTION: 0x004A0010
-bool AddInItem::ParseOfferFields(void *element)
-{
-    bool result = false;
-    if (element)
-    {
-        TiXmlElement *root = (TiXmlElement *)element;
-        w00 = OfferManager::GetOfferXmlText(root->FirstChildElement("Title")).Trim(s_trimChars);
-        w1c = OfferManager::GetOfferXmlText(root->FirstChildElement("Description")).Trim(s_trimChars);
-        wc4 = OfferManager::GetOfferXmlText(root->FirstChildElement("Rating")).Trim(s_trimChars);
-        we0 = OfferManager::GetOfferXmlText(root->FirstChildElement("RatingDescription")).Trim(s_trimChars);
-        wfc = OfferManager::GetOfferXmlText(root->FirstChildElement("URL")).Trim(s_trimChars);
-        w168 = OfferManager::GetOfferXmlText(root->FirstChildElement("Publisher")).Trim(s_trimChars);
-        w184 = OfferManager::GetOfferXmlText(root->FirstChildElement("Size")).Trim(s_trimChars);
-        DateTimeLocalization::FormatNumber(&w184, &w184, 2);
-        const TiXmlNode *node = root->FirstChild("Image");
-        if (node && node->ToElement())
-            w118 = ECBase::ECString(node->ToElement()->GetText()).Trim(s_trimChars);
-        if (!w118.size())
-            w118.Assign(L"DefaultAddIn");
-        node = root->FirstChild("ReleaseDate");
-        if (node && node->ToElement())
-        {
-            wa8 = ECBase::ECString(node->ToElement()->GetText()).Trim(s_trimChars);
-            Online::ParseReleaseDate(wa8);
-        }
-        node = root->FirstChild("Version");
-        if (node && node->ToElement())
-            w70 = ECBase::ECString(node->ToElement()->GetText()).Trim(s_trimChars);
-        node = root->FirstChild("GameVersion");
-        if (node && node->ToElement())
-            w8c = ECBase::ECString(node->ToElement()->GetText()).Trim(s_trimChars);
-        node = root->FirstChild("Price");
-        if (node && node->ToElement())
-            price = ECBase::ECString(node->ToElement()->GetText()).WideToLongSigned();
-        node = root->FirstChild("Type");
-        if (node && node->ToElement())
-            offerType = ECBase::ECString(node->ToElement()->GetText()).WideToLongSigned();
-        TiXmlElement *list = root->FirstChildElement("PRCList");
-        if (list)
-            for (TiXmlElement *item = list->FirstChildElement("PRCItem"); item;
-                 item = item->NextSiblingElement("PRCItem"))
-            {
-                TiXmlAttribute *attr = item->FirstAttribute();
-                const char *value = item->Value();
-                if (value && !strcmp(value, "PRCItem"))
-                    ParsePRCItem(attr);
-            }
-        list = root->FirstChildElement("PrereqList");
-        if (list)
-            for (TiXmlElement *item = list->FirstChildElement("PrereqItem"); item;
-                 item = item->NextSiblingElement("PrereqItem"))
-            {
-                TiXmlAttribute *attr = item->FirstAttribute();
-                const char *value = item->Value();
-                if (value && !strcmp(value, "PrereqItem"))
-                    ParsePrereqItem(attr, item);
-            }
-        result = true;
-    }
-    return result;
-}
-
-// FUNCTION: 0x004A1080
-bool AddInItem::ParseXml(TiXmlElement *element)
-{
-    // Keep the null path explicit to reproduce VC8's register allocation.
-    if (element == 0)
-    {
-        element = 0;
-    }
-    else
-    {
-        w38 = ECBase::ECString(element->Attribute("UID")).Trim(s_trimChars);
-        w54 = ECBase::ECString(element->Attribute("ExtendedModuleUID")).Trim(s_trimChars);
-
-        if (w54.size() == 0)
-        {
-            w54 = ECBase::ECString(element->Attribute("ExtendedModuleName")).Trim(s_trimChars);
-            if (w54.size() == 0)
-            {
-                w54 = "single player";
-            }
-        }
-
-        ECBase::ECString pr(element->Attribute("Priority"));
-        if (pr.size() != 0)
-        {
-            priority = pr.WideToLongSigned();
-        }
-        pr = element->Attribute("Presentation");
-        if (pr.size() != 0)
-        {
-            presentationFlags = pr.WideToLongSigned();
-        }
-        pr = element->Attribute("BioWare");
-        if (pr.size() != 0)
-        {
-            isBioWare = pr.WideToLongSigned() != 0;
-        }
-    }
-    ParseOfferFields(element);
-    bool complete = IsComplete();
-    return complete;
-}
-
 // FUNCTION: 0x004A1380
 bool OfferManager::RequestWalletBalance()
 {
@@ -1760,6 +1760,15 @@ void OfferManager::SnapshotAddInItems()
     }
 }
 
+// From src/Online/0x004A48A0_OfferManager_ReloadOffers.cpp
+// FUNCTION: 0x004A48A0
+void OfferManager::ReloadOffers()
+{
+    ClearContentLists();
+    ClearAddInItems();
+    LoadOffers();
+}
+
 // FUNCTION: 0x004A3D40
 bool OfferManager::LoadOffers()
 {
@@ -1864,15 +1873,6 @@ bool OfferManager::LoadOffers()
     RegisterAddInSources();
     offersLoaded = 1;
     return loaded;
-}
-
-// From src/Online/0x004A48A0_OfferManager_ReloadOffers.cpp
-// FUNCTION: 0x004A48A0
-void OfferManager::ReloadOffers()
-{
-    ClearContentLists();
-    ClearAddInItems();
-    LoadOffers();
 }
 
 // FUNCTION: 0x004A48C0

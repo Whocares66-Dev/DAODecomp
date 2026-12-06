@@ -130,11 +130,9 @@ typedef char StdOffset0_silent[offsetof(StdLayoutClass0, silent) == 0x66 ? 1 : -
 
 #include <windows.h>
 #include "ECBase/ECDynArray.h"
-#include "CClientOptions.h"
 
 extern const unsigned char DAT_00AF0460;
 
-#include "Offer.h"
 #include "ATL/CW2AEX.h"
 #include "Fesl/ConnectionManagerImpl.h"
 #include "Fesl/DomainPartition.h"

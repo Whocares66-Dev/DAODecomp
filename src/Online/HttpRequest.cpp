@@ -2,25 +2,15 @@
 // (tools/tu_restore.py).
 
 #include "PCH/OnlinePCH.h"
+#include <limits>
 #define DAO_FORCEINLINE_NAMEVALUEMAP_DTOR
 #include "Online/HttpRequest.h"
-#include "XMLParser2/XMLAttributes.h"
 #include <windows.h>
 #include "OnlineFeatures.h"
 #include "AddInsManager.h"
 #include "AddInRecord.h"
-#include "CClientExoApp.h"
 #include "CClientOptions.h"
-#include "ContentManager.h"
-#include "DADM.h"
 #include "EclipseGame.h"
-#include "GameModeController.h"
-#include "GUI/DragonAgeGUISystem.h"
-#include "HttpManager.h"
-#include "LockerManager.h"
-#include "ModuleResourceManager.h"
-#include "OfferManager.h"
-#include "LocString.h"
 #include "ECBase/ECDynArrayOps.h"
 
 extern ECBase::ECString g_emptyString;
@@ -44,6 +34,12 @@ __forceinline bool HasToken(OnlineFeatures *online)
 }
 
 } // namespace
+
+// FUNCTION: 0x004B1C80
+ECBase::ECString OnlineFeatures::GetSku()
+{
+    return str6C74;
+}
 
 // FUNCTION: 0x004B1CB0
 void Online::HttpRequest::BuildHeaders(ECBase::ECString &out)
@@ -87,8 +83,6 @@ void Online::HttpRequest::BuildQueryString(ECBase::ECString &out)
 // From src/Online/0x004896D0_OnlineFeatures_Update.cpp
 
 void FUN_0042EBD0();
-
-extern CClientExoApp *g_clientExoApp;
 
 // Out of line in the exe for these elements (0x005B74E0, 0x00478240,
 // 0x004782A0).
@@ -139,3 +133,9 @@ void Online::HttpRequest::AddDefaultParameters()
             }
     }
 }
+
+float DAT_00c2b3f0 = std::numeric_limits<float>::infinity();
+double DAT_00c2b3e8 = std::numeric_limits<double>::infinity();
+
+// FUNCTION: 0x00ACEB90 `dynamic initializer for 'DAT_00c2b3f0''
+// FUNCTION: 0x00ACEBA0 `dynamic initializer for 'DAT_00c2b3e8''

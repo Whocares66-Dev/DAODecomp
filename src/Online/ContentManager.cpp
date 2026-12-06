@@ -23,6 +23,7 @@
 Messages::ClassInfo ContentManager::s_classInfo = {-1, 0};
 
 template <> void std::vector<unsigned int>::_Tidy() throw();
+
 // Defined out of line in src/Core/ECDynArray.cpp (0x004AA9A0).
 template <> const void *ECBase::ECDynArray<AddInItem>::At(unsigned int) const;
 
@@ -74,161 +75,40 @@ namespace Online
 {
 void __cdecl ParseReleaseDate(ECBase::ECString &dateText);
 
-}
-
+} // namespace Online
 #include "ECBase/ECDynArray.h"
-
-namespace ECResMan
-{
-class ErfSource;
-
-}
-
-#include "LockerManager.h"
-#include "LockerUploadRequest.h"
-#include "HttpManager.h"
-#include "Online/HttpRequest.h"
-#include "GUI/GUICommunityFeatures.h"
-#include "Gff4/BlockRef.h"
-#include "Gff4/RootedFile.h"
-#include "Gff4/Template.h"
-#include "CClientOptions.h"
-#include "GUI/GUILogin.h"
-#include "GUI/GUIScene.h"
-#include "GameModeController.h"
-#include "ModuleResourceManager.h"
-#include "C2DASource.h"
-#include "CRules.h"
-#include "D3DDriver/D3DGraphicsDriverManager.h"
-#include "SoundManager.h"
-#include "Fesl/FeslUnknown_0043AED0.h"
-#include "Fesl/TxnPacket.h"
-#include "Fesl/AllocatorImpl.h"
-#include "Fesl/FeslDate.h"
-#include "Fesl/AccountInfo.h"
-#include "Fesl/NameRequest.h"
-#include "Fesl/IntrusiveList.h"
-#include "Fesl/AchievementDefinition.h"
-#include "Fesl/GameRecord.h"
-#include "Fesl/StatsReader.h"
-#include "Fesl/TelemetryManagerImpl.h"
-#include "ServiceHubImpl.h"
-#include "TransactorImpl.h"
-#include "BuildVersion.h"
-#include "ECFileAccess/FileAccess.h"
-#include "ECFileAccess/Aliases.h"
-#include "ECResMan/ErfSource.h"
-#include "EngineServices.h"
-#include "ECLog.h"
+#include "ECBase/ECDynArrayOps.h"
+#include "DADM.h"
+#include "DateTimeLocalization.h"
 #include "LocString.h"
-
-bool IsLogSuppressed();
-
-void OnlineDebugOutput(int, const char *);
-
-#include "ReConnectMessage.h"
-#include "MessageRegistry.h"
+#include "SmartData/Attribute.h"
+#include "SmartData/AttributeFormatters.h"
+#include "GUI/GUIContentManager.h"
+#include "GUI/DialogBoxClosedMessage.h"
 #include "Messages/Private/MessageHandler.h"
-#include "Messages/Private/MemberFunctionMessageHandler.h"
-#include <algorithm>
-#include "dao_vc8_intrin.h"
-#include <new>
-#include <psapi.h>
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
+#include "SmartData/IAttribute.h"
+#include "Messages/MessageObserver.h"
+#include "Messages/MessageReceiver.h"
+#include "ECBase/ECHashMap.h"
+#include "ECBase/ECHashParams.h"
+#include "PRCContent.h"
+#include "SmartData/InternalStorage.h"
+#include "SmartData/NamedMemberLookup.h"
+#include "SmartData/NoMemberLookup.h"
+#include "SmartData/ObserverNotification.h"
+#include "SmartData/SmartObject.h"
+#include <stddef.h>
 #include <time.h>
-#include <wininet.h>
-#include "Game/ScriptConstants.h"
-#include "Gff4/FieldIds.h"
-#include "IniFile.h"
-
-// The section owns a list whose fallback is passed to its constructor by value.
-template <> inline ListDefault::pair() : first(), second(ECBase::ECString())
-{
-}
+#include <sstream>
+#include "AbilityInstance.h"
 
 extern CClientExoApp *g_clientExoApp;
-
-extern CClientOptions *g_ClientOptions;
-
-extern CRules *g_rules;
-
-extern AddInsManager g_addInsManager;
-
-extern const char *g_localeCodes[24];
-
-extern const unsigned int DAT_00AF0440;
-
-extern const int DAT_00AF0454;
-
-ServiceHubImpl *FUN_0041E250();
-
-#include "Fesl/ConnectionManagerImpl.h"
-#include "Fesl/TextList.h"
-#include "Fesl/FeslStatService.h"
-#include "ATL/CW2AEX.h"
-#include "Fesl/ServiceRegistrar.h"
-#include "Fesl/SessionSettings.h"
-#include "Fesl/FrameworkParametersImpl.h"
-#include "Fesl/AchievementManager.h"
-#include "Fesl/TxnService.h"
-#include "Fesl/LegacyCommand.h"
-#include "PRCGUIShared.h"
-#include "Messages/MessageFactoryRegistry.h"
-#include "Fesl/DebugImpl.h"
-#include "Fesl/TitleParametersImpl.h"
-#include "ECBase/ECDynArrayOps.h"
-
-void FUN_00427E20();
-
-void FUN_0042EBD0();
-
-namespace DirtySDK
-{
-struct LockerApiRef;
-
-void LockerApiAbort(LockerApiRef *p);
-
-} // namespace DirtySDK
-
-namespace DateTimeLocalization
-{
-void __cdecl FormatDate(unsigned __int64 time, void *outString);
-
-}
-
-template <> inline ECBase::ECDynArray<Online::DatedRecord>::~ECDynArray()
-{
-}
-
-template <> inline ECBase::ECDynArray<OnlineFeatures::Achievement>::~ECDynArray()
-{
-}
-
-#include "DADM.h"
-#include "DADM/PacketBuffer.h"
-#include "Multithreading/ThreadManager.h"
-#include "VC8VectorAccess.h"
-#include <windows.h>
-#include <shlobj.h>
-#include <string>
-#include <vector>
-#include "ECBase/ECString.h"
-#include <tinyxml.h>
-#pragma intrinsic(_ReadWriteBarrier)
 
 namespace ECResMan
 {
 void __cdecl ReloadChangedResources(bool flag);
 
-}
-
-#include "DateTimeLocalization.h"
-#include <stddef.h>
-#include "SmartData/Attribute.h"
-#include "SmartData/AttributeFormatters.h"
-
+} // namespace ECResMan
 unsigned int __cdecl Crc32Wide(const void *data, int length);
 
 typedef ECBase::ECHashMap<unsigned int, SmartData::IAttribute *> AttrMap;
@@ -243,15 +123,11 @@ extern NullAttribute g_nullAttribute;
 
 } // namespace SmartData
 
-#include "GUI/GUIContentManager.h"
-#include "GUI/DialogBoxClosedMessage.h"
-
 namespace Messages
 {
 bool Send(void *message, void *receiver);
 
-}
-
+} // namespace Messages
 inline Messages::Private::MessageHandler::MessageHandler()
 {
 }
@@ -259,6 +135,8 @@ inline Messages::Private::MessageHandler::MessageHandler()
 bool __fastcall OpenWebPage(OnlineFeatures *self, ECBase::ECString url); // 0x004796B0
 
 extern "C" void _ReadWriteBarrier();
+
+#pragma intrinsic(_ReadWriteBarrier)
 
 class PRCInstalledContent;
 
@@ -285,18 +163,6 @@ static __forceinline PRCInstalledContent *&ContentIndex(ContentArray *a, unsigne
 void __stdcall _CxxThrowException(void *pExceptionObject, void *pThrowInfo);
 
 extern char DAT_00B96CD4;
-
-#include "SmartData/IAttribute.h"
-#include "Messages/MessageObserver.h"
-#include "Messages/MessageReceiver.h"
-#include "ECBase/ECHashMap.h"
-#include "ECBase/ECHashParams.h"
-#include "PRCContent.h"
-#include "SmartData/InternalStorage.h"
-#include "SmartData/NamedMemberLookup.h"
-#include "SmartData/NoMemberLookup.h"
-#include "SmartData/ObserverNotification.h"
-#include "SmartData/SmartObject.h"
 
 static __forceinline void RegisterOfferMember(PRCOffer &offer, ECBase::ECString name, SmartData::IAttribute &field)
 {
@@ -337,18 +203,16 @@ __forceinline std::pair<const ECBase::ECString *, const ECBase::ECString *> __cd
     return (std::pair<const ECBase::ECString *, const ECBase::ECString *>(_First1, _First2));
 }
 
-#include <sstream>
-#include "AbilityInstance.h"
-
 namespace SmartData
 {
 typedef Attribute<ECBase::ECString> ECStringAttribute;
+
 template <>
 inline __declspec(noinline) bool operator==
     <ECBase::ECString, NoMemberLookup, InternalStorage, ObserverNotification>(const ECStringAttribute &a,
                                                                               const ECStringAttribute &b);
-} // namespace SmartData
 
+} // namespace SmartData
 // FUNCTION: 0x004A9550
 void ContentManager::SetWalletBalance(int value)
 {
@@ -394,6 +258,97 @@ extern __declspec(selectany) bool (*const g_emit_ECStringAttr_eq)(const SmartDat
                                                                   const SmartData::ECStringAttribute &) =
     &SmartData::operator==
     <ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>;
+
+// Next unique content identifier (PRCContent::s_nextId in the executable).
+int PRCContent::s_nextId;
+
+// FUNCTION: 0x004A98E0
+PRCContent::PRCContent() : a58(0), a68(0), a78(false), a88(false), a98(false), aA8(ECBase::ECString())
+{
+    AddNamedMember(L"UniqueId", &a58);
+    AddNamedMember(L"DirtyFlags", &a68);
+    AddNamedMember(L"DetailsViewed", &a78);
+    AddNamedMember(L"BioWareContent", &a88);
+    AddNamedMember(L"MeetsRequirements", &a98);
+    AddNamedMember(L"GameVersion", &aA8);
+    a58.Set(s_nextId++);
+    a68.Set(3);
+    a78.Set(false);
+}
+
+// From src/Data/0x004A9C40_SmartData_SmartObject_GetClassInfo.cpp
+// FUNCTION: 0x004A9C40
+Messages::ClassInfo *SmartData::SmartObject::GetClassInfo()
+{
+    return StaticClassInfo();
+}
+
+// From src/Data/0x004A9C80_SmartData_SmartObject_Clone.cpp
+// FUNCTION: 0x004A9C80
+SmartData::SmartObject *SmartData::SmartObject::Clone()
+{
+    return new SmartObject(*this);
+}
+
+// FUNCTION: 0x004A9D20
+PRCContent::~PRCContent()
+{
+}
+
+static __forceinline void RegisterDownloadMember(PRCDownloadingContent *content, ECBase::ECString name,
+                                                 SmartData::IAttribute *field)
+{
+    content->AddNamedMember(name, field);
+}
+
+// FUNCTION: 0x004A9DE0
+PRCDownloadingContent::PRCDownloadingContent(ECBase::ECString *contentId, int status, int percent, int requestId)
+    : a0d0(0), a0e0(ECBase::ECString()), a108(0), a118(0), a128(ECBase::ECString()), a150(ECBase::ECString()),
+      a178(ECBase::ECString()), a1a0(ECBase::ECString()), a1c8(ECBase::ECString()), a1f0(ECBase::ECString()),
+      a218(ECBase::ECString()), a240(0), a250(0)
+{
+    RegisterDownloadMember(this, L"Name", &a0e0);
+    RegisterDownloadMember(this, L"Status", &a108);
+    RegisterDownloadMember(this, L"DownloadPercent", &a118);
+    RegisterDownloadMember(this, L"DADMRequestId", &a0d0);
+    RegisterDownloadMember(this, L"Image", &a128);
+    RegisterDownloadMember(this, L"Title", &a150);
+    RegisterDownloadMember(this, L"Rating", &a178);
+    RegisterDownloadMember(this, L"Publisher", &a1a0);
+    RegisterDownloadMember(this, L"ReleaseDate", &a1c8);
+    RegisterDownloadMember(this, L"Description", &a1f0);
+    RegisterDownloadMember(this, L"FileSize", &a218);
+    RegisterDownloadMember(this, L"DownloadFailCount", &a240);
+    RegisterDownloadMember(this, L"InstallFailCount", &a250);
+    a240.Set(0);
+    a250.Set(0);
+    *a0e0.GetValueAddress() = *contentId;
+    a0e0.NotifyObservers();
+    *a108.GetValueAddress() = status;
+    a108.NotifyObservers();
+    *a118.GetValueAddress() = percent;
+    a118.NotifyObservers();
+    a0d0.Set(requestId);
+    a128.GetValueAddress()->Assign(L"Default_Missing");
+    a128.NotifyObservers();
+    a150.Set(*contentId);
+    a178.GetValueAddress()->Assign(L"Rating Here");
+    a178.NotifyObservers();
+    a1a0.GetValueAddress()->Assign(L"Publisher Here");
+    a1a0.NotifyObservers();
+    a1c8.GetValueAddress()->Assign(L"ReleaseDate Here");
+    a1c8.NotifyObservers();
+    a1f0.GetValueAddress()->Assign(L"Description Here");
+    a1f0.NotifyObservers();
+    a218.GetValueAddress()->Assign(L"File Size Here");
+    a218.NotifyObservers();
+    offerInfoLoaded = 0;
+}
+
+// FUNCTION: 0x004AA6E0
+PRCDownloadingContent::~PRCDownloadingContent()
+{
+}
 
 // From src/Online/0x004AA820_ContentManager_ShowPendingPopup.cpp
 // FUNCTION: 0x004AA820
@@ -488,6 +443,127 @@ unsigned GUI::GUIContentManager::ContentIdAt(unsigned index)
 }
 
 #pragma warning(disable : 4716)
+
+// From src/Online/0x004AB290_ContentManager_IncrementDownloadFailCount.cpp
+// FUNCTION: 0x004AB290
+int ContentManager::IncrementDownloadFailCount(void *contentId)
+{
+    int result = 0;
+    ECBase::ECDynArray<PRCDownloadingContent *> *arr = field_0xA4.GetValueAddress();
+    int idx = FindDownloadingContent(static_cast<ECBase::ECString *>(contentId));
+    if (idx != -1)
+    {
+        int *counter = (*arr->GetOrDefault(idx))->a240.GetValueAddress();
+        *counter += 1;
+        (*arr->GetOrDefault(idx))->a240.NotifyObservers();
+        result = (*arr->GetOrDefault(idx))->a240.Get();
+    }
+    field_0xA4.NotifyObservers();
+    return result;
+}
+
+// From src/Online/0x004AB360_ContentManager_IncrementInstallFailCount.cpp
+// FUNCTION: 0x004AB360
+int ContentManager::IncrementInstallFailCount(void *contentId)
+{
+    int result = 0;
+    ECBase::ECDynArray<PRCDownloadingContent *> *arr = field_0xA4.GetValueAddress();
+    int idx = FindDownloadingContent(static_cast<ECBase::ECString *>(contentId));
+    if (idx != -1)
+    {
+        int *counter = (*arr->GetOrDefault(idx))->a250.GetValueAddress();
+        *counter += 1;
+        (*arr->GetOrDefault(idx))->a250.NotifyObservers();
+        result = (*arr->GetOrDefault(idx))->a250.Get();
+    }
+    field_0xA4.NotifyObservers();
+    return result;
+}
+
+// From src/Online/0x004AB430_ContentManager_SelectPurchaseOffer.cpp
+// FUNCTION: 0x004AB430
+void ContentManager::SelectPurchaseOffer(void *offerId)
+{
+    field_0x17C.Set(false);
+    field_0xDC.Set(*static_cast<const ECBase::ECString *>(offerId));
+    RefreshPurchaseOffer();
+}
+
+// From src/Online/0x004AB470_ContentManager_RefreshPurchaseState.cpp
+// FUNCTION: 0x004AB470
+void ContentManager::RefreshPurchaseState()
+{
+    field_0x17C.Set(false);
+    ECBase::ECDynArray<PRCDownloadingContent *> *downloads = field_0xA4.GetValueAddress();
+    int dlCount;
+    if (downloads->RawFirst() == 0)
+        dlCount = 0;
+    else
+        dlCount = (int)(downloads->RawLast() - downloads->RawFirst());
+    if (EclipseGame::Get() == 0)
+        return;
+    OfferManager *om = EclipseGame::Get()->GetOnlineFeatures()->offerMgr;
+    if (om == 0)
+        goto refresh_downloads;
+    if (!(g_emptyString == (const wchar_t *)0))
+        goto refresh_downloads;
+    {
+        ECBase::ECDynArray<Offer> *offers = (ECBase::ECDynArray<Offer> *)om->GetOfferList();
+        ECBase::ECDynArray<AddInItem> *addins = om->GetAddInItems();
+        if (offers != 0 && addins != 0)
+        {
+            int n = addins->GetCount();
+            int osz = offers->size();
+            int i = 0;
+            if (n > 0)
+            {
+                ECBase::ECString *target = field_0xDC.GetValueAddress();
+                do
+                {
+                    if (((AddInItem *)addins->At(i))->w38 == *target)
+                    {
+                        bool all = true;
+                        unsigned int j = 0;
+                        while (j < ElemAt(addins, i, &ECBase::ECDynArray<AddInItem>::s_default)->v1c0.InlineSize())
+                        {
+                            bool found = false;
+                            for (int k = 0; k < osz; k++)
+                            {
+                                Offer *o = ElemAt(offers, k, &ECBase::ECDynArray<Offer>::s_default);
+                                AddInItem *a2 = ElemAt(addins, i, &ECBase::ECDynArray<AddInItem>::s_default);
+                                PRCItem *s = ElemAt(&a2->v1c0, j, &ECBase::ECDynArray<PRCItem>::s_default);
+                                if (s->name == o->contentId)
+                                {
+                                    found = true;
+                                    break;
+                                }
+                            }
+                            all = (all && found);
+                            j++;
+                        }
+                        field_0x17C.Set(all);
+                        break;
+                    }
+                    i++;
+                } while (i < n);
+            }
+        }
+    }
+refresh_downloads:
+    for (int d = 0; d < dlCount; d++)
+    {
+        PRCDownloadingContent **p1 = ElemAt(downloads, d, &ECBase::ECDynArray<PRCDownloadingContent *>::s_default);
+        if ((char)(*p1)->offerInfoLoaded == 0)
+        {
+            PRCDownloadingContent **p2 = ElemAt(downloads, d, &ECBase::ECDynArray<PRCDownloadingContent *>::s_default);
+            FillDownloadingContentFromOffer(
+                (*ElemAt(downloads, d, &ECBase::ECDynArray<PRCDownloadingContent *>::s_default))
+                    ->a0e0.GetValueAddress(),
+                *p2);
+        }
+    }
+    MarkProgressDirty();
+}
 
 // FUNCTION: 0x004AAAB0
 void ContentManager::RefreshPurchaseOffer()
@@ -655,127 +731,6 @@ bool ContentManager::FillDownloadingContentFromOffer(void *contentIdArg, void *c
         }
     }
     return result;
-}
-
-// From src/Online/0x004AB290_ContentManager_IncrementDownloadFailCount.cpp
-// FUNCTION: 0x004AB290
-int ContentManager::IncrementDownloadFailCount(void *contentId)
-{
-    int result = 0;
-    ECBase::ECDynArray<PRCDownloadingContent *> *arr = field_0xA4.GetValueAddress();
-    int idx = FindDownloadingContent(static_cast<ECBase::ECString *>(contentId));
-    if (idx != -1)
-    {
-        int *counter = (*arr->GetOrDefault(idx))->a240.GetValueAddress();
-        *counter += 1;
-        (*arr->GetOrDefault(idx))->a240.NotifyObservers();
-        result = (*arr->GetOrDefault(idx))->a240.Get();
-    }
-    field_0xA4.NotifyObservers();
-    return result;
-}
-
-// From src/Online/0x004AB360_ContentManager_IncrementInstallFailCount.cpp
-// FUNCTION: 0x004AB360
-int ContentManager::IncrementInstallFailCount(void *contentId)
-{
-    int result = 0;
-    ECBase::ECDynArray<PRCDownloadingContent *> *arr = field_0xA4.GetValueAddress();
-    int idx = FindDownloadingContent(static_cast<ECBase::ECString *>(contentId));
-    if (idx != -1)
-    {
-        int *counter = (*arr->GetOrDefault(idx))->a250.GetValueAddress();
-        *counter += 1;
-        (*arr->GetOrDefault(idx))->a250.NotifyObservers();
-        result = (*arr->GetOrDefault(idx))->a250.Get();
-    }
-    field_0xA4.NotifyObservers();
-    return result;
-}
-
-// From src/Online/0x004AB430_ContentManager_SelectPurchaseOffer.cpp
-// FUNCTION: 0x004AB430
-void ContentManager::SelectPurchaseOffer(void *offerId)
-{
-    field_0x17C.Set(false);
-    field_0xDC.Set(*static_cast<const ECBase::ECString *>(offerId));
-    RefreshPurchaseOffer();
-}
-
-// From src/Online/0x004AB470_ContentManager_RefreshPurchaseState.cpp
-// FUNCTION: 0x004AB470
-void ContentManager::RefreshPurchaseState()
-{
-    field_0x17C.Set(false);
-    ECBase::ECDynArray<PRCDownloadingContent *> *downloads = field_0xA4.GetValueAddress();
-    int dlCount;
-    if (downloads->RawFirst() == 0)
-        dlCount = 0;
-    else
-        dlCount = (int)(downloads->RawLast() - downloads->RawFirst());
-    if (EclipseGame::Get() == 0)
-        return;
-    OfferManager *om = EclipseGame::Get()->GetOnlineFeatures()->offerMgr;
-    if (om == 0)
-        goto refresh_downloads;
-    if (!(g_emptyString == (const wchar_t *)0))
-        goto refresh_downloads;
-    {
-        ECBase::ECDynArray<Offer> *offers = (ECBase::ECDynArray<Offer> *)om->GetOfferList();
-        ECBase::ECDynArray<AddInItem> *addins = om->GetAddInItems();
-        if (offers != 0 && addins != 0)
-        {
-            int n = addins->GetCount();
-            int osz = offers->size();
-            int i = 0;
-            if (n > 0)
-            {
-                ECBase::ECString *target = field_0xDC.GetValueAddress();
-                do
-                {
-                    if (((AddInItem *)addins->At(i))->w38 == *target)
-                    {
-                        bool all = true;
-                        unsigned int j = 0;
-                        while (j < ElemAt(addins, i, &ECBase::ECDynArray<AddInItem>::s_default)->v1c0.InlineSize())
-                        {
-                            bool found = false;
-                            for (int k = 0; k < osz; k++)
-                            {
-                                Offer *o = ElemAt(offers, k, &ECBase::ECDynArray<Offer>::s_default);
-                                AddInItem *a2 = ElemAt(addins, i, &ECBase::ECDynArray<AddInItem>::s_default);
-                                PRCItem *s = ElemAt(&a2->v1c0, j, &ECBase::ECDynArray<PRCItem>::s_default);
-                                if (s->name == o->contentId)
-                                {
-                                    found = true;
-                                    break;
-                                }
-                            }
-                            all = (all && found);
-                            j++;
-                        }
-                        field_0x17C.Set(all);
-                        break;
-                    }
-                    i++;
-                } while (i < n);
-            }
-        }
-    }
-refresh_downloads:
-    for (int d = 0; d < dlCount; d++)
-    {
-        PRCDownloadingContent **p1 = ElemAt(downloads, d, &ECBase::ECDynArray<PRCDownloadingContent *>::s_default);
-        if ((char)(*p1)->offerInfoLoaded == 0)
-        {
-            PRCDownloadingContent **p2 = ElemAt(downloads, d, &ECBase::ECDynArray<PRCDownloadingContent *>::s_default);
-            FillDownloadingContentFromOffer(
-                (*ElemAt(downloads, d, &ECBase::ECDynArray<PRCDownloadingContent *>::s_default))
-                    ->a0e0.GetValueAddress(),
-                *p2);
-        }
-    }
-    MarkProgressDirty();
 }
 
 // From src/Online/0x004AB7C0_ContentManager_RemoveDownloadingContent.cpp
@@ -1132,30 +1087,6 @@ void ContentManager::RegisterClass()
 
 // From
 // src/Online/0x004AF720_ContentManager_ContentManager_constContentManager.cpp
-// FUNCTION: 0x004AF720
-ContentManager::ContentManager(const ContentManager &other)
-    : SmartData::SmartObject(other), field_0x58(other.field_0x58), field_0x68(other.field_0x68),
-      field_0x78(other.field_0x78), field_0x88(other.field_0x88), field_0xA4(other.field_0xA4),
-      field_0xC0(other.field_0xC0), field_0xDC(other.field_0xDC), field_0x104(other.field_0x104),
-      field_0x12C(other.field_0x12C), field_0x154(other.field_0x154), field_0x17C(other.field_0x17C),
-      field_0x18C(other.field_0x18C), field_0x19C(other.field_0x19C), field_0x1AC(other.field_0x1AC),
-      field_0x1BC(other.field_0x1BC), field_0x1CC(other.field_0x1CC), field_0x1DC(other.field_0x1DC),
-      field_0x1EC(other.field_0x1EC), field_0x1F0(other.field_0x1F0)
-{
-}
-
-// From src/Online/0x004AF900_ContentManager_ContentManager.cpp
-// FUNCTION: 0x004AF900
-ContentManager::~ContentManager()
-{
-    field_0x88.GetValueAddress()->DeleteAll(false);
-    field_0x88.NotifyObservers();
-    field_0xA4.GetValueAddress()->DeleteAll(false);
-    field_0xA4.NotifyObservers();
-    field_0xC0.GetValueAddress()->DeleteAll(false);
-    field_0xC0.NotifyObservers();
-}
-
 // From src/Online/0x004AFAE0_ContentManager_UpdateOfferList.cpp
 // FUNCTION: 0x004AFAE0
 void ContentManager::UpdateOfferList()
@@ -1336,47 +1267,6 @@ void ContentManager::Refresh(char refresh_wallet, char refresh_content)
 static __forceinline OfferManager *PurchaseOfferManager(OnlineFeatures *features)
 {
     return features->offerMgr;
-}
-
-// FUNCTION: 0x004B0690
-bool ContentManager::ConfirmPurchase()
-{
-    if (EclipseGame::Get() != 0)
-    {
-        OfferManager *manager = EclipseGame::Get()->GetOnlineFeatures()->offerMgr;
-        if (manager != 0 && EclipseGame::Get()->GetOnlineFeatures()->storeAvailable != 0)
-        {
-            ECBase::ECDynArray<int> &ids = field_0x1F0;
-            if (ids.InlineSize() != 0)
-            {
-                PurchaseOfferManager(EclipseGame::Get()->GetOnlineFeatures())->RequestPurchase(ids);
-                ids.Clear(false);
-                if (g_clientExoApp != 0)
-                {
-                    IGUISystem *guiSystem = g_clientExoApp->guiSystem;
-                    if (guiSystem != 0)
-                    {
-                        guiSystem->ShowScene(0x3d);
-                    }
-                    CCParty *party = g_clientExoApp->GetParty();
-                    if (party != 0)
-                    {
-                        party = g_clientExoApp->GetParty();
-                        party->notifications.RemoveByType(9);
-                    }
-                }
-            }
-        }
-    }
-    return true;
-}
-
-// From src/Online/0x004B07B0_ContentManager_ClearPurchaseList.cpp
-// FUNCTION: 0x004B07B0
-bool ContentManager::ClearPurchaseList()
-{
-    field_0x1F0.Clear(false);
-    return true;
 }
 
 // From src/Online/0x004B07C0_ContentManager_UpdateDownloadProgress.cpp
@@ -1633,6 +1523,71 @@ int ContentManager::ValidatePurchase()
     return 7;
 }
 
+// FUNCTION: 0x004AF720
+ContentManager::ContentManager(const ContentManager &other)
+    : SmartData::SmartObject(other), field_0x58(other.field_0x58), field_0x68(other.field_0x68),
+      field_0x78(other.field_0x78), field_0x88(other.field_0x88), field_0xA4(other.field_0xA4),
+      field_0xC0(other.field_0xC0), field_0xDC(other.field_0xDC), field_0x104(other.field_0x104),
+      field_0x12C(other.field_0x12C), field_0x154(other.field_0x154), field_0x17C(other.field_0x17C),
+      field_0x18C(other.field_0x18C), field_0x19C(other.field_0x19C), field_0x1AC(other.field_0x1AC),
+      field_0x1BC(other.field_0x1BC), field_0x1CC(other.field_0x1CC), field_0x1DC(other.field_0x1DC),
+      field_0x1EC(other.field_0x1EC), field_0x1F0(other.field_0x1F0)
+{
+}
+
+// From src/Online/0x004AF900_ContentManager_ContentManager.cpp
+// FUNCTION: 0x004AF900
+ContentManager::~ContentManager()
+{
+    field_0x88.GetValueAddress()->DeleteAll(false);
+    field_0x88.NotifyObservers();
+    field_0xA4.GetValueAddress()->DeleteAll(false);
+    field_0xA4.NotifyObservers();
+    field_0xC0.GetValueAddress()->DeleteAll(false);
+    field_0xC0.NotifyObservers();
+}
+
+// FUNCTION: 0x004B0690
+bool ContentManager::ConfirmPurchase()
+{
+    if (EclipseGame::Get() != 0)
+    {
+        OfferManager *manager = EclipseGame::Get()->GetOnlineFeatures()->offerMgr;
+        if (manager != 0 && EclipseGame::Get()->GetOnlineFeatures()->storeAvailable != 0)
+        {
+            ECBase::ECDynArray<int> &ids = field_0x1F0;
+            if (ids.InlineSize() != 0)
+            {
+                PurchaseOfferManager(EclipseGame::Get()->GetOnlineFeatures())->RequestPurchase(ids);
+                ids.Clear(false);
+                if (g_clientExoApp != 0)
+                {
+                    IGUISystem *guiSystem = g_clientExoApp->guiSystem;
+                    if (guiSystem != 0)
+                    {
+                        guiSystem->ShowScene(0x3d);
+                    }
+                    CCParty *party = g_clientExoApp->GetParty();
+                    if (party != 0)
+                    {
+                        party = g_clientExoApp->GetParty();
+                        party->notifications.RemoveByType(9);
+                    }
+                }
+            }
+        }
+    }
+    return true;
+}
+
+// From src/Online/0x004B07B0_ContentManager_ClearPurchaseList.cpp
+// FUNCTION: 0x004B07B0
+bool ContentManager::ClearPurchaseList()
+{
+    field_0x1F0.Clear(false);
+    return true;
+}
+
 // From src/Data/0x004B19E0_ParseUIntFromWString.cpp
 // FUNCTION: 0x004B19E0
 void ParseUIntFromWString(const ECBase::ECString &text, unsigned int *value)
@@ -1652,6 +1607,12 @@ __declspec(noinline) inline unsigned int SmartData::Attribute<unsigned int, Smar
     return value;
 }
 
+template <> ECBase::ECString SmartData::Attribute<unsigned int, SmartData::NoMemberLookup>::GetText();
+
+// FUNCTION: 0x004B1B80 SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetFromText
+
+// FUNCTION: 0x004B1BC0 SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetTextInto
+
 // FUNCTION: 0x004B1BF0
 template <>
 inline __declspec(noinline) ECBase::ECString SmartData::Attribute<unsigned int, SmartData::NoMemberLookup>::GetText()
@@ -1662,15 +1623,13 @@ inline __declspec(noinline) ECBase::ECString SmartData::Attribute<unsigned int, 
     return text;
 }
 
-// FUNCTION: 0x004B1B80 SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetFromText
+float DAT_00c2b2ec = std::numeric_limits<float>::infinity();
 
-// FUNCTION: 0x004B1BC0 SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetTextInto
+double DAT_00c2b2f0 = std::numeric_limits<double>::infinity();
 
-// FUNCTION: 0x004B1C80
-ECBase::ECString OnlineFeatures::GetSku()
-{
-    return str6C74;
-}
+// FUNCTION: 0x00ACEB10 `dynamic initializer for 'DAT_00c2b2ec''
+
+// FUNCTION: 0x00ACEB20 `dynamic initializer for 'DAT_00c2b2f0''
 
 // FUNCTION: 0x00ACEB30 `dynamic initializer for 'DAT_00c2b314''
 // FUNCTION: 0x00AD5680 `dynamic atexit destructor for 'DAT_00c2b314''
@@ -1681,10 +1640,5 @@ ECBase::ECString DAT_00c2b314(L"paperdoll");
 ECBase::ECString DAT_00c2b2f8(L"player");
 
 // FUNCTION: 0x00ACEB70 `dynamic initializer for 'ECBase::ECDynArray<PrereqItem>::s_default''
+
 // FUNCTION: 0x00AD56D0 `dynamic atexit destructor for 'ECBase::ECDynArray<PrereqItem>::s_default''
-
-float DAT_00c2b3f0 = std::numeric_limits<float>::infinity();
-double DAT_00c2b3e8 = std::numeric_limits<double>::infinity();
-
-// FUNCTION: 0x00ACEB90 `dynamic initializer for 'DAT_00c2b3f0''
-// FUNCTION: 0x00ACEBA0 `dynamic initializer for 'DAT_00c2b3e8''
