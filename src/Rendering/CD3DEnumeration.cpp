@@ -1,7 +1,6 @@
 // The original translation unit of the object 0x0086CCA0..0x0086DFD0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
-#include "PCH/GraphicsPCH.h"
 #include "CD3DEnumeration.h"
 #include "D3DAdapterInfo.h"
 #include "D3DDeviceCombo.h"

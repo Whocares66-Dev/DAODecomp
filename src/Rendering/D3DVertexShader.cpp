@@ -24,6 +24,34 @@ template __declspec(noinline) void std::_Destroy_range<D3DDriver::ShaderParamete
 template __declspec(noinline) void std::vector<D3DDriver::ShaderParameter>::_Tidy();
 
 #include "D3DDriver/D3DTextureMixIn.h"
+#include "D3DDriver/D3DPixelShader.h"
+#include "Graphics/Shader.h"
+
+static __forceinline D3DDriver::ShaderConstantTable *ParameterTable(
+    ECBase::ECDynArray<D3DDriver::ShaderParameter> &params)
+{
+    return reinterpret_cast<D3DDriver::ShaderConstantTable *>(&params);
+}
+
+// From src/Rendering/0x008740A0_Graphics_Shader_GetParameterByName.cpp
+// FUNCTION: 0x008740A0
+void *Graphics::Shader::GetParameterByName(const std::string &name)
+{
+    D3DDriver::D3DPixelShader *self = static_cast<D3DDriver::D3DPixelShader *>(this);
+    return ParameterTable(self->parameters)->FindParameterByName(name);
+}
+
+// From src/Rendering/0x008740B0_Graphics_Shader_IsValid.cpp
+// FUNCTION: 0x008740B0
+bool Graphics::Shader::IsValid() const
+{
+    const D3DDriver::D3DPixelShader *self = static_cast<const D3DDriver::D3DPixelShader *>(this);
+    if (*reinterpret_cast<const bool *>((const char *)this + 0x10) != 0)
+    {
+        return false;
+    }
+    return self->d3dResource != 0 ? true : false;
+}
 
 // From src/Rendering/0x008740D0_D3DDriver_D3DVertexShader_OnDeviceReset.cpp
 // FUNCTION: 0x008740D0

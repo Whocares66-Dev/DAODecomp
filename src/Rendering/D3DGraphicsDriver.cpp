@@ -185,6 +185,27 @@ __forceinline unsigned ConvertUsage(unsigned f)
 
 // The base driver's destructor and LoadMeshFromXFile are inline in GraphicsDriver.h: the constructor's inlined base
 // setup references its vftable, which emits them here.
+// FUNCTION: 0x008680E0
+unsigned int D3DDriver::GetPrimitiveCount(unsigned int count, unsigned int primitiveType)
+{
+    switch (primitiveType)
+    {
+    case 4:
+        return count / 3;
+    case 5:
+    case 6:
+        return count - 2;
+    case 2:
+        return count >> 1;
+    case 3:
+        return count - 1;
+    case 1:
+        return count;
+    default:
+        return 0;
+    }
+}
+
 // FUNCTION: 0x00868140 Graphics::GraphicsDriver::~GraphicsDriver
 // FUNCTION: 0x00868150 Graphics::GraphicsDriver::LoadMeshFromXFile
 // FUNCTION: 0x00868180
@@ -1895,7 +1916,7 @@ void D3DDriver::D3DGraphicsDriver::ReleaseResetables(bool unused)
     unsigned int count = resetables.size();
     for (unsigned int i = 0; i < count; ++i)
     {
-        ((D3DResetable *)*resetables.GetOrDefault(i))->OnDeviceLost(reinterpret_cast<int>(device));
+        resetables[i]->OnDeviceLost(reinterpret_cast<int>(device));
     }
     ApplyWindowStyle();
 }
@@ -1927,7 +1948,7 @@ bool D3DDriver::D3DGraphicsDriver::ResetDevice()
     unsigned n = resetables.InlineSize();
     for (unsigned i = 0; i < n; ++i)
     {
-        D3DResetable *r = *resetables.GetOrDefault(i);
+        D3DResetable *r = resetables[i];
         r->ReleaseForReset(reinterpret_cast<int>(device));
     }
     if (umbraRenderer != 0)
@@ -1944,7 +1965,7 @@ bool D3DDriver::D3DGraphicsDriver::ResetDevice()
     unsigned m = resetables.InlineSize();
     for (unsigned j = 0; j < m; ++j)
     {
-        D3DResetable *r = *resetables.GetOrDefault(j);
+        D3DResetable *r = resetables[j];
         r->OnDeviceReset(device);
     }
     lock.Unlock();

@@ -59,7 +59,7 @@ Graphics::Batch::~Batch()
 // FUNCTION: 0x008709B0
 IDirect3DVertexBuffer9 *D3DDriver::D3DBatch::GetVertexStreamBuffer(unsigned index)
 {
-    return (*vertexStreams.GetOrDefault(index))->GetVertexBuffer();
+    return vertexStreams[index]->GetVertexBuffer();
 }
 
 // From src/Rendering/0x00870A00_D3DDriver_D3DBatch_GetVertexStreamStride.cpp
@@ -79,16 +79,16 @@ void D3DDriver::D3DBatch::GetMemoryFootprint(int *bytes, int *other)
     }
     *bytes = *bytes + 0x6c;
     int total = *bytes;
-    int n = vertexStreams.InlineSize();
+    int n = vertexStreams.size();
     total = total + n * 4;
     *bytes = total;
-    n = streamNumbers.InlineSize();
+    n = streamNumbers.size();
     total = total + n * 4;
     *bytes = total;
-    n = streamOffsets.InlineSize();
+    n = streamOffsets.size();
     total = total + n * 4;
     *bytes = total;
-    n = streamStrides.InlineSize();
+    n = streamStrides.size();
     *bytes = total + n * 4 - 0x6c;
 }
 
@@ -98,7 +98,7 @@ void D3DDriver::D3DBatch::CollectResourceFootprint(Graphics::MemoryFootprintTall
 {
     for (unsigned i = 0; i < vertexStreams.size(); ++i)
     {
-        D3DVertexStreamDriver *const &stream = (*vertexStreams.GetOrDefault(i));
+        D3DVertexStreamDriver *const &stream = vertexStreams[i];
         stream->CollectResourceFootprint(tally);
     }
 }
@@ -142,7 +142,7 @@ void D3DDriver::D3DBatchIndex::UnbindStreams(D3DStateCache *volatile cache, cons
         unsigned count = vertexStreams.size();
         for (unsigned i = 0; i < count; ++i)
         {
-            (*vertexStreams.GetOrDefault(i))->ResetFrequency(cache, *streamNumbers.GetOrDefault(i));
+            vertexStreams[i]->ResetFrequency(cache, streamNumbers[i]);
         }
     }
     cache->SetIndices(0, false);

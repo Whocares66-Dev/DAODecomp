@@ -24,11 +24,7 @@ static __forceinline void CopyColumn(unsigned *dst, unsigned **source, unsigned 
 #include "D3DDriver/D3DPixelShader.h"
 #include "D3DDriver/D3DStateCache.h"
 #include "Graphics/Shader.h"
-#include "Graphics/RenderFX.h"
-// FLAGS: /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR /IC:/toolchains/dxsdk-nov2007/x/Include
-#include "D3DDriver/D3DRenderFX.h"
 #include <d3d9.h>
-#include <d3dx9effect.h>
 
 // FUNCTION: 0x008711C0
 unsigned D3DDriver::ShaderParameter::PackMember(unsigned *dst, unsigned **source, unsigned rows, unsigned columns,
@@ -109,7 +105,7 @@ static __forceinline D3DDriver::ShaderConstantTable *ParameterTable(
     return reinterpret_cast<D3DDriver::ShaderConstantTable *>(&params);
 }
 
-template <class T> static __forceinline unsigned int PtrToUInt(T *p)
+static __forceinline unsigned int PtrToUInt(const void *p)
 {
     return reinterpret_cast<unsigned int>(p);
 }
@@ -484,43 +480,6 @@ void D3DDriver::D3DPixelShader::GetMemoryFootprint(int *tally)
         d3dResource->GetFunction(0, &local);
         reinterpret_cast<Graphics::MemoryFootprintTally *>(tally)->Add(PtrToUInt(d3dResource), local);
     }
-}
-
-// From src/Rendering/0x00873FB0_Graphics_RenderFX_RenderFX.cpp
-// FUNCTION: 0x00873FB0 Graphics::RenderFX::~RenderFX
-
-// From src/Rendering/0x00873FE0_D3DDriver_D3DRenderFX_D3DRenderFX.cpp
-// FUNCTION: 0x00873FE0
-D3DDriver::D3DRenderFX::D3DRenderFX(const void *data, IDirect3DDevice9 *device, unsigned int size)
-{
-    D3DXCreateEffect(device, data, size, 0, 0, 0, 0, &this->D3DRenderFX_data, 0);
-}
-
-// From src/Rendering/0x00874020_D3DDriver_D3DRenderFX_D3DRenderFX.cpp
-// FUNCTION: 0x00874020
-D3DDriver::D3DRenderFX::~D3DRenderFX()
-{
-    this->D3DRenderFX_data->Release();
-}
-
-// From src/Rendering/0x008740A0_Graphics_Shader_GetParameterByName.cpp
-// FUNCTION: 0x008740A0
-void *Graphics::Shader::GetParameterByName(const std::string &name)
-{
-    D3DDriver::D3DPixelShader *self = static_cast<D3DDriver::D3DPixelShader *>(this);
-    return ParameterTable(self->parameters)->FindParameterByName(name);
-}
-
-// From src/Rendering/0x008740B0_Graphics_Shader_IsValid.cpp
-// FUNCTION: 0x008740B0
-bool Graphics::Shader::IsValid() const
-{
-    const D3DDriver::D3DPixelShader *self = static_cast<const D3DDriver::D3DPixelShader *>(this);
-    if (*reinterpret_cast<const bool *>((const char *)this + 0x10) != 0)
-    {
-        return false;
-    }
-    return self->d3dResource != 0 ? true : false;
 }
 
 // FUNCTION: 0x00AD3BB0 `dynamic initializer for 'ECBase::ECDynArray<D3DDriver::ShaderMember>::s_default''
