@@ -1,4 +1,4 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 #include "gfx/GFxShapeCharacterDef.h"
 #include "gfx/GFxCharacter.h"
 
@@ -6,12 +6,6 @@
 GRectF GFxShapeCharacterDef::GetBoundsLocal() const
 {
     return shape.Bound;
-}
-
-// Shared with every constant-zero virtual (0x004137B0).
-UInt GFxShapeCharacterDef::GetVersion() const
-{
-    return 0;
 }
 
 // FUNCTION: 0x00948CD0
@@ -83,16 +77,4 @@ bool GFxShapeCharacterDef::DefPointTestLocal(const GPointF &pt, bool testShape, 
 void GFxShapeCharacterDef::Display(GFxDisplayContext &context, GFxCharacter *inst)
 {
     shape.Display(context, inst);
-}
-
-// FUNCTION: 0x0095B9C0
-GFxCharacter *GFxShapeCharacterDef::CreateCharacterInstance(GFxASCharacter *parent, GFxResourceId id, GFxMovieDefImpl *)
-{
-    return new GFxGenericCharacter(this, parent, id);
-}
-
-// Shared ICF stub (0x0095B9C0).
-GFxCharacter *GFxCharacterDef::CreateCharacterInstance(GFxASCharacter *parent, GFxResourceId id, GFxMovieDefImpl *)
-{
-    return new GFxGenericCharacter(this, parent, id);
 }

@@ -3,17 +3,6 @@
 #include "GFxFontManagerStates.h"
 #include "gfx/GFxMovieDef.h"
 
-// FUNCTION: 0x0094DDF0 [thunk]:GFxFontManagerStates::`vector deleting destructor'
-
-GFxFontManagerStates::GFxFontManagerStates()
-{
-}
-
-// The compiler-generated destructor is 0x0094DE00 (called by the deleting
-// destructors 0x0094F260 and 0x0094DDF0): four of the states, last first, then
-// the bases.
-// FUNCTION: 0x0094DE00 GFxFontManagerStates::~GFxFontManagerStates
-
 // From src/ThirdParty_Scaleform/0x00990800_FUN_00990800.cpp
 // FUNCTION: 0x00990800 GFxFontManager::CreateFontHandle
 GFxFontHandle *GFxFontManager::CreateFontHandle(const char *fontNameArg, bool boldArg, bool italicArg, bool deviceArg,

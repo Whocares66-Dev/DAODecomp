@@ -52,8 +52,6 @@ bool GFxSpriteDef::DefPointTestLocal(const GPointF &ptArg, bool testShapeArg, co
     return false;
 }
 
-// FUNCTION: 0x0095AFF0 GFxASCharacter::GetTabIndex
-
 // FUNCTION: 0x00964D90 GFxASCharacter::SetFocusRectFlag
 
 // FUNCTION: 0x00964DC0
@@ -1298,6 +1296,8 @@ void GFx_SpriteCurveTo(const GASFnCall &fnArg)
 
 // Runs the tags of one frame: state-only (no actions) when seeking, skipping
 // the remove tags when asked.
+// FUNCTION: 0x00966FA0 GFxMovieRoot::IsKeyboardFocused
+
 // FUNCTION: 0x00966FD0
 void GFxSprite::ExecuteFrameTags(UInt frame, bool stateOnly, bool keepRemoveTags, GFxActionPriority::Priority prio)
 {

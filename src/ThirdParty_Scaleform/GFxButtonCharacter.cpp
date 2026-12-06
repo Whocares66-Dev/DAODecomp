@@ -29,8 +29,6 @@ GASObject *GFxButtonCharacter::GetASObject() const
     return pASButtonObj;
 }
 
-// FUNCTION: 0x0092B7C0 GFxMouseState::GetTopmostEntity
-
 // FUNCTION: 0x0096EB80 GFxCharacter::SetMatrix
 
 // FUNCTION: 0x0096EBB0 GFxCharacter::SetCxform
@@ -60,6 +58,7 @@ void GFxButtonCharacter::SetScale9Grid(const GFxScale9Grid *grid)
         PropagateScale9GridExists();
 }
 
+// FUNCTION: 0x0096EF20
 inline __declspec(noinline) GPtr<GFxASCharacter> GFxMouseState::GetActiveEntity()
 {
     return ActiveEntity;

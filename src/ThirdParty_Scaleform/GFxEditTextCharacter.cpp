@@ -3560,6 +3560,8 @@ bool GFxEditTextCharacter::IsIMEEnabled() const
 
 // FUNCTION: 0x0092B740 GFxTextDocView::SetShadowAlpha
 
+// FUNCTION: 0x0092B7C0 GFxMouseState::GetTopmostEntity
+
 // FUNCTION: 0x0092B830 GFxMovieRoot::IsFocused
 
 // FUNCTION: 0x0092B8C0 GFxEditTextCharacter::SetSelectable
