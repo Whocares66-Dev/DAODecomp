@@ -69,7 +69,7 @@ ECBase::ECString RIMTree::MakeRimFileName(const ECBase::ECString &name)
 ECBase::ECString RIMTree::GetRimPath(const ECBase::ECString &name)
 {
     ECBase::ECString result;
-    if (addinFolder.size() == 0)
+    if (addinFolder.empty())
     {
         ECBase::ECString path = name + L".arl";
         if (ECResMan::Manager()->ResolveFilePath(&path))

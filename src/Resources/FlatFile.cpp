@@ -56,38 +56,9 @@ static __forceinline void InitializeField(Field &field, unsigned int id, unsigne
 }
 
 } // namespace Gff4
-static __forceinline void InitializeField(Gff4::Field &field, unsigned int id, unsigned int type, unsigned int offset)
-{
-    memset(&field, 0, sizeof(field));
-    field.label = id;
-    field.typeWord = type;
-    field.offset = offset;
-}
-
-namespace Gff4
-{
-static __forceinline int AddUniqueTemplate(ECBase::ECDynArray<Template> &templates, const Template &sorted)
-{
-    int idx = templates.IndexOf(sorted);
-    if (idx == -1)
-    {
-        idx = templates.size();
-        templates.push_back(sorted);
-    }
-    return idx;
-}
-
-} // namespace Gff4
 
 #include <vector>
-#include <list>
-#include <map>
-#include <set>
-#include <deque>
-#include <string>
-#include <memory>
 #include <utility>
-#include <hash_map>
 #include "Gff4/ImageView.h"
 #include "Gff4/StructReader.h"
 #include "Gff4/TemplateView.h"

@@ -1,58 +1,15 @@
 #include "PCH/ResourcesPCH.h"
-#include "TintBlock.h"
 #include "Gff4/BlockRef.h"
 #include "Gff4/Block.h"
 #include "Gff4/Field.h"
 #include "Gff4/File.h"
 #include "Gff4/TemplateView.h"
 #include "Gff4/TypeWord.h"
-#include "ECBase/ECString.h"
 #include "LocString.h"
-#include "Quaternion.h"
-#include <string.h>
-#include <xmmintrin.h>
 
 static __forceinline unsigned int GetFieldOffset(const Gff4::Field *field)
 {
     return field->offset;
-}
-
-static __forceinline unsigned int GetFieldOffset(const volatile Gff4::Field *field)
-{
-    return field->offset;
-}
-
-static __forceinline Gff4::Field *Find(Gff4::BlockRef *ref, Gff4::TemplateView *out, unsigned int id)
-{
-    Gff4::File *file = ref->block->file;
-    return file->GetTemplateViewRef(out, ref->offset)->FindFieldById(id);
-}
-
-static __forceinline unsigned int AddOffset(unsigned int a, unsigned int b)
-{
-    return a + b;
-}
-
-static __forceinline Gff4::File *PrepareListLayout(Gff4::Block *block, unsigned int &size, unsigned int &padding,
-                                                   unsigned int &alignment)
-{
-    Gff4::File *file = block->file;
-    alignment = padding = size = 0;
-    return file;
-}
-
-static __forceinline void SetStructListRef(Gff4::BlockRef *result, Gff4::Block *block, unsigned int offset,
-                                           unsigned int type)
-{
-    result->blockOffset = offset;
-    result->block = block;
-    result->offset = type;
-}
-
-static __forceinline Gff4::TypeWord SelectListCountType(Gff4::Block *&selected, Gff4::Block *child)
-{
-    selected = child;
-    return Gff4::TypeWord(4);
 }
 
 // From src/Resources/0x0062F610_Gff4_BlockRef_SetFloat.cpp

@@ -22,10 +22,6 @@ template __declspec(noinline) void list<EntryPtr>::push_back(const EntryPtr &val
 
 } // namespace std
 
-#include "IniFile.h"
-#include <new>
-#include <windows.h>
-
 void TwoDimArrayCache::Entry::Reset()
 {
     key = 0;

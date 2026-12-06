@@ -252,7 +252,7 @@ DirectorySource::~DirectorySource()
 }
 
 // FUNCTION: 0x004CF1B0
-int DirectorySource::GetSortRank()
+inline int DirectorySource::GetSortRank()
 {
     return field0xC0 != 0;
 }
@@ -487,7 +487,7 @@ bool DirectorySource::Empty(bool a, bool b)
 } // namespace ECResMan
 
 // FUNCTION: 0x004D0030
-inline __declspec(noinline) bool ECResMan::ResourceMap::Add(ECBase::ECString *const &key, Resource *const &value)
+bool ECResMan::ResourceMap::Add(ECBase::ECString *const &key, Resource *const &value)
 {
     Base::value_type entry(key, value);
     return insert(entry).second;

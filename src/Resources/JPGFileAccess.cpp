@@ -14,8 +14,6 @@
 #include "LockerUploadRequest.h"
 #include "LockerManager.h"
 #include "OnlineFeatures.h"
-#include <stdio.h>
-#include <stdlib.h>
 
 extern CClientOptions *g_ClientOptions;
 

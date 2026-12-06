@@ -3,39 +3,11 @@
 
 #include "PCH/ResourcesPCH.h"
 #include "Gff4/StructReader.h"
-#include "LocString.h"
 #include "Gff4/Field.h"
 #include "Gff4/ImageView.h"
 #include "Gff4/ListReader.h"
-#include "Gff4/ValueRef.h"
-#include <string>
-#include <intrin.h>
-#include <xmmintrin.h>
-
-typedef std::wstring WideString;
-
 #include "Gff4/TemplateView.h"
-
-namespace Gff4
-{
-struct StructBuf
-{
-    int a, b, c, d;
-};
-
-ECBase::ECString __cdecl ReadWString(void *base, int fieldOffset);
-
-} // namespace Gff4
-
 #include "Gff4/Template.h"
-
-template <class T> struct VectorLayout
-{
-    void *unk0;
-    T *first;
-    T *last;
-    T *end;
-};
 
 // FUNCTION: 0x004D50E0
 Gff4::StructReader::StructReader(void *base, unsigned int size, unsigned int type, void *data)

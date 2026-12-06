@@ -3,25 +3,13 @@
 
 #include "PCH/ResourcesPCH.h"
 #include "Gff4/StructReader.h"
-#include "LocString.h"
 #include "Gff4/Field.h"
 #include "Gff4/ImageView.h"
 #include "Gff4/ListReader.h"
-#include "Gff4/ValueRef.h"
-#include <string>
 #include <intrin.h>
-#include <xmmintrin.h>
-
-typedef std::wstring WideString;
-
 #include "Gff4/TemplateView.h"
-#include "ECBase/ECString.h"
-#include "Gff4/Block.h"
 #include "Gff4/File.h"
 #include "Gff4/GenericRef.h"
-#include "StringTable.h"
-#include <wchar.h>
-#include "VC8StringOperations.h"
 
 namespace Gff4
 {
@@ -29,8 +17,6 @@ struct StructBuf
 {
     int a, b, c, d;
 };
-
-ECBase::ECString __cdecl ReadWString(void *base, int fieldOffset);
 
 } // namespace Gff4
 
@@ -162,15 +148,6 @@ unsigned int *Gff4::GenericRef::GetStructReader(unsigned int *out)
     }
     return out;
 }
-
-namespace Gff4
-{
-static __forceinline Block *NewWideStringBlock(File *file, unsigned int count, const wchar_t *text)
-{
-    return file->NewBlockFwd(14, count, const_cast<wchar_t *>(text));
-}
-
-} // namespace Gff4
 
 // From src/Resources/0x004D5440_Gff4_ListReader_GetElementTemplateView.cpp
 // FUNCTION: 0x004D5440

@@ -220,7 +220,6 @@ bool __cdecl GdaTables::ComputeSyncPlacement(int table, int row, float *partnerP
 }
 
 // FUNCTION: 0x005CAA60 IdMap<ECBase::ECString, int>::Contains
-template bool IdMap<ECBase::ECString, int>::Contains(const int &id);
 
 static __forceinline int HasAnimNameKey(int key)
 {
