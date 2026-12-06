@@ -55,12 +55,6 @@ template __declspec(noinline) Map<unsigned int, Gff4::Block *>::Map(Gff4::Block 
 extern const unsigned int DAT_00AF0F9C;
 extern const unsigned int DAT_00B0577C;
 
-bool dao_emit_Block_comdats(Gff4::Block *b, unsigned int offset, const unsigned int *v, Gff4::Block **child)
-{
-    b->WriteUint32(offset, v);
-    return b->FindChild(offset, child);
-}
-
 // FUNCTION: 0x0062A040
 void Gff4::Block::WriteByte(unsigned int offset, unsigned char *value)
 {

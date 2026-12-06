@@ -212,6 +212,3 @@ bool Gff4::StructReader::HasField(unsigned int fieldId)
     Field *field = GetTemplateView(&buf)->FindFieldById(fieldId);
     return field != 0;
 }
-
-void dao_emit_StructReader_comdats(Gff4::StructReader *r, void *out, unsigned int id, const void *vref,
-                                   const float *def);

@@ -422,9 +422,3 @@ void *Resource::GetBuffer()
     }
     return 0;
 }
-
-// FUNCTION: 0x004BF090 swprintf
-int dao_emit_swprintf(wchar_t *buffer, const wchar_t *format)
-{
-    return swprintf(buffer, format);
-}

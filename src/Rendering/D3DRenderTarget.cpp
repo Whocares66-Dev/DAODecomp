@@ -339,10 +339,6 @@ extern const unsigned int DAT_00AF0448;
 
 extern const unsigned int DAT_00AF0458;
 
-inline ECFileAccess::PNGFileAccess::~PNGFileAccess()
-{
-}
-
 // FUNCTION: 0x00877030
 void D3DDriver::D3DRenderTarget::SaveToFile(const wchar_t *path, int format, Graphics::Rect rect,
                                             ECFileAccess::ImageTextInfo *info)

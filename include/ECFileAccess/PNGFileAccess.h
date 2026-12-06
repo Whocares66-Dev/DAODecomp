@@ -27,6 +27,11 @@ class PNGFileAccess : public FileAccess
     unsigned int crcTable[256];       // +0x48
     unsigned char descriptionWritten; // +0x448
 };
+
+// Inline: out of line only as the COMDATs its users emit (GUIScreenshots' copy, 0x00720750, is kept).
+inline PNGFileAccess::~PNGFileAccess()
+{
+}
 } // namespace ECFileAccess
 typedef char PNGFileAccess_size[sizeof(ECFileAccess::PNGFileAccess) == 0x44C ? 1 : -1];
 typedef char PNGFileAccess_crc[offsetof(ECFileAccess::PNGFileAccess, crcTable) == 0x48 ? 1 : -1];

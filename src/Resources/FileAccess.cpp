@@ -313,8 +313,6 @@ ECFileAccess::FileAccess::~FileAccess()
     }
 }
 
-ECFileAccess::DirectoryEntry *dao_emit_DirectoryEntry_ctor(void *mem);
-
 // FUNCTION: 0x004C8E30
 bool ECFileAccess::DirectoryEntry::operator<(const DirectoryEntry &other) const
 {

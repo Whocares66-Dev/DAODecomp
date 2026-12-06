@@ -49,13 +49,6 @@ static __forceinline void SetStructListRef(Gff4::BlockRef *result, Gff4::Block *
     result->offset = type;
 }
 
-void dao_emit_BlockRef_comdats(Gff4::BlockRef *r, unsigned int id, void *v)
-{
-    r->SetInt32(id, v);
-    r->SetUInt32(id, v);
-    r->SetStringById(id, v);
-}
-
 static __forceinline Gff4::TypeWord SelectListCountType(Gff4::Block *&selected, Gff4::Block *child)
 {
     selected = child;

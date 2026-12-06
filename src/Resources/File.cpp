@@ -297,11 +297,6 @@ inline __declspec(noinline) int Gff4::TypeWord::IsGenericReference() const
     return 0;
 }
 
-int dao_emit_TypeWord_IsGenericReference(const Gff4::TypeWord *tw)
-{
-    return tw->IsGenericReference();
-}
-
 // From src/Resources/0x004D9680_Gff4_Field_LabelLess.cpp
 // FUNCTION: 0x004D9680
 bool __cdecl Gff4::Field::LabelLess(const Field &a, const Field &b)
@@ -403,8 +398,6 @@ inline __declspec(noinline) bool Gff4::Block::FindChild(unsigned int offset, Blo
     *child = result;
     return result != 0;
 }
-
-bool dao_emit_Block_comdats(Gff4::Block *b, unsigned int offset, const unsigned int *v, Gff4::Block **child);
 
 // FUNCTION: 0x004D9E10
 bool Gff4::Block::FindChild(unsigned int offset, const Block **child) const
@@ -1019,12 +1012,6 @@ inline __declspec(noinline) bool Gff4::File::GetTypeLayoutFwd(TypeWord typeWord,
                                                               unsigned int *outPadded, unsigned int *outAlign)
 {
     return GetTypeLayout(this, typeWord, count, offset, outSize, outPadded, outAlign);
-}
-
-bool dao_emit_File_GetTypeLayoutFwd(Gff4::File *f, Gff4::TypeWord tw, unsigned int c, unsigned int o, unsigned int *a,
-                                    unsigned int *b, unsigned int *d)
-{
-    return f->GetTypeLayoutFwd(tw, c, o, a, b, d);
 }
 
 // FUNCTION: 0x004DB0E0
@@ -2082,10 +2069,6 @@ void Gff4::BlockRef::NewStructBlock(unsigned int structType)
 }
 
 // FUNCTION: 0x004DDC70 Gff4::File::~File
-void EmitFileDestructor(Gff4::File *file)
-{
-    file->Gff4::File::~File();
-}
 
 // FUNCTION: 0x004DDE40
 Gff4::Template Gff4::File::BuildTemplate(Template value)
