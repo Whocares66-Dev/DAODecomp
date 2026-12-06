@@ -5001,23 +5001,16 @@ void GameModeExplore::UpdateSelectedTargetMarker()
     CCParty *party = g_clientExoApp->GetParty();
     if (party != 0)
     {
-        struct SelBox
-        {
-            int pad;
-            ECBase::ECDynArray<CCCreature *> v;
-            __forceinline SelBox() : v(0)
-            {
-            }
-        };
-        SelBox box;
-        ECBase::ECDynArray<CCCreature *> &sel = box.v;
+        CCCreature *fallback;
+        ECBase::ECDynArray<CCCreature *> sel(0);
         party->GetSelectionFiltered(0x80, &sel);
         if (sel.InlineSize() != 0)
         {
             id = AttackTarget(SelAt(sel, 0));
             for (unsigned int i = 1; i < sel.InlineSize(); ++i)
             {
-                if (id != AttackTarget(SelAt(sel, i)))
+                CCCreature **elem = (i < sel.InlineSize()) ? &sel.RawFirst()[i] : &fallback;
+                if (id != AttackTarget(*elem))
                     id = -1;
             }
         }

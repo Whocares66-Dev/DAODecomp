@@ -39,12 +39,10 @@ unsigned int PushGUIScreenMessage::GetType::s_guard;
 #include "CCObject.h"
 #include "ArmyControl.h"
 #include "WorldMap.h"
-#include "Journal.h"
 #include "TutorialControl.h"
 #include "Core/Vector.h"
 #include "CClientExoApp.h"
 #include "CCPlayer.h"
-#include "CCCreature.h"
 #include "SaveGame.h"
 #include "Gff4/Field.h"
 #include "Gff4/BlockRef.h"
@@ -165,11 +163,8 @@ struct ModuleIdInfo
 #include "gfx/GFxPlayer.h"
 #include <vector>
 #include "Input/InputNameTable.h"
-#include "PartyTactics.h"
 #include <stdlib.h>
 #include "WideStringStream.h"
-#include "CCItem.h"
-#include "CCCreatureStats.h"
 #include "GuiAbilityRecords.h"
 #include "SmartData/TokenManager.h"
 #include "SmartData/NullAttribute.h"
@@ -267,7 +262,6 @@ static __forceinline void EraseGuiStrings(GuiStringVector &strings, GuiStringVec
 #include "ECResMan/ResMan.h"
 #include "GUI/TournamentScoreboardEntry.h"
 #include "ECFileAccess/Aliases.h"
-#include "GUI/DragonAgeGUISystem.h"
 #include "LockerUploadRequest.h"
 #include "PopupData.h"
 

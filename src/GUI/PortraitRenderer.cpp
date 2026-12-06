@@ -11,6 +11,7 @@
 #include "C2DASource.h"
 #include "CAppearance.h"
 #include "CClientExoApp.h"
+#include "CCParty.h"
 #include "CRules.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "D3DDriver/D3DViewport.h"
