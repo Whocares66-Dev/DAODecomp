@@ -64,10 +64,20 @@ Fesl::GroupMap::base_type::value_type *eastl::copy_impl<false, EASTL_ITC_NS::ran
     Fesl::GroupMap::base_type::value_type *, Fesl::GroupMap::base_type::value_type *,
     Fesl::GroupMap::base_type::value_type *);
 
+template <>
+template <>
+eastl::pair<eastl::string, Fesl::AchievementDefinitionEntry> *eastl::copy_backward_impl<
+    false,
+    EASTL_ITC_NS::random_access_iterator_tag>::do_copy(eastl::pair<eastl::string, Fesl::AchievementDefinitionEntry> *,
+                                                       eastl::pair<eastl::string, Fesl::AchievementDefinitionEntry> *,
+                                                       eastl::pair<eastl::string, Fesl::AchievementDefinitionEntry> *);
+
 template <> eastl::string &eastl::string::assign(const char *, const char *);
 
 typedef Fesl::GroupMap GroupMap;
 
+template <> GroupMap::insert_return_type GroupMap::insert(const value_type &);
+template <> GroupMap::iterator GroupMap::insert(const_iterator, const value_type &);
 template <> GroupMap::mapped_type &GroupMap::operator[](const key_type &);
 
 template <> inline Fesl::GroupMap::iterator Fesl::GroupMap::find(const eastl::string &key)
@@ -78,44 +88,6 @@ template <> inline Fesl::GroupMap::iterator Fesl::GroupMap::find(const eastl::st
     if (lower != last && !mValueCompare(key, *lower))
         ++upper;
     return lower != upper ? lower : last;
-}
-
-static __forceinline eastl::pair<GroupMap::iterator, GroupMap::iterator> FindGroupRange(GroupMap *groups,
-                                                                                        const eastl::string &key,
-                                                                                        GroupMap::iterator end)
-{
-    // Capture the range before the out-of-line search.
-    GroupMap::iterator pos = eastl::lower_bound(groups->mpBegin, end, key, groups->value_comp());
-    if (pos != end && !(key < pos->first))
-        return eastl::pair<GroupMap::iterator, GroupMap::iterator>(pos, pos + 1);
-    return eastl::pair<GroupMap::iterator, GroupMap::iterator>(end, end);
-}
-
-static __forceinline void ApplyGroupEntry(Fesl::AchievementManagerImpl *manager,
-                                          const Fesl::AchievementDefinitionEntry &entry,
-                                          const eastl::allocator &allocator)
-{
-    Fesl::AchievementManagerImpl *self = manager;
-    const char *name = entry.name;
-    eastl::string key(name, allocator);
-    GroupMap *map = &manager->groups;
-    GroupMap::iterator end = map->end();
-    eastl::pair<GroupMap::iterator, GroupMap::iterator> range = FindGroupRange(map, key, end);
-    GroupMap::iterator pos = range.first != range.second ? range.first : end;
-    Fesl::AchievementGroupEntry *group;
-    if (pos == self->groups.end())
-    {
-        group = &(*map)[key];
-        char *destination = group->name;
-        if (!name)
-            *destination = 0;
-        else
-            strncpy(destination, name, sizeof(group->name));
-    }
-    else
-        group = &pos->second;
-    group->indexed = entry.awardIndex >= 0;
-    group->InsertEntry(entry);
 }
 
 int FUN_0041E7B0(int type, int key, const char *text);
@@ -251,27 +223,6 @@ class FeslObjectImpl
     void FUN_00438C30(Fesl::TxnPacket *, int);
 };
 
-static __forceinline int TranslateError(int code)
-{
-    Fesl::AchievementManagerImpl *lookup = static_cast<Fesl::AchievementManagerImpl *>(DAT_00C1D9E4->GetManager0());
-    return lookup->TranslateError(code);
-}
-
-static __forceinline void NotifyHistoryResult(void *self, unsigned status)
-{
-    Fesl::AchievementManagerImpl *service = static_cast<Fesl::AchievementManagerImpl *>(DAT_00C1D9E4->GetManager0());
-    unsigned code = service->TranslateError(status);
-    Fesl::AchievementManagerImpl *notify = static_cast<Fesl::AchievementManagerImpl *>(DAT_00C1D9E4->GetManager0());
-    notify->callbacks.Notify2(
-        (Fesl::ListenerList::Callback2)Fesl::ListenerSlot(&Fesl::AchievementManagerListener::vf0C), (int)self, code);
-}
-
-template <class T> static __forceinline void CopyEntryCount(int &out, T *entry)
-{
-    if (entry)
-        out = entry->count;
-}
-
 static __forceinline TransactorImpl *Transactions()
 {
     Fesl::AchievementService *service = static_cast<Fesl::AchievementService *>(DAT_00C1D9E4->GetService1());
@@ -280,23 +231,9 @@ static __forceinline TransactorImpl *Transactions()
 
 typedef void (Fesl::AchievementGrant::*AwardCompletion)(Fesl::TxnPacket *, int);
 
-static __forceinline Fesl::MemberCallback AwardCallback(Fesl::AchievementGrant *award, AwardCompletion method)
-{
-    Fesl::MemberCallback callback;
-    callback.Init(::FUN_00437B40, award, &method, sizeof(method));
-    return callback;
-}
-
 typedef bool (ErrorQueue::*QueueCallback)(int code, Fesl::MemberCallback callback, unsigned context);
 
 typedef void (Fesl::AchievementGroup::*GroupCompletion)(Fesl::TxnPacket *, int);
-
-static __forceinline Fesl::MemberCallback GroupCallback(Fesl::AchievementGroup *group, GroupCompletion method)
-{
-    Fesl::MemberCallback callback;
-    callback.Init(::FUN_00437B40, group, &method, sizeof(method));
-    return callback;
-}
 
 #include "Fesl/FeslUnknown_00421FB0.h"
 #include "Fesl/FeslUnknown_0043AED0.h"
@@ -433,12 +370,6 @@ struct FeslRecord
     void FUN_0043A510();
 };
 
-struct GroupPairCopy : GroupPair
-{
-    GroupPairCopy(const GroupPairCopy &other);
-    GroupPairCopy &operator=(const GroupPairCopy &other);
-};
-
 static __forceinline void AssignText(char (&text)[32], const char *source)
 {
     if (!source)
@@ -476,10 +407,12 @@ __forceinline AchievementGrant::AchievementGrant()
     count = 0;
 }
 
-template <class EntryMap, class AwardList>
-static __forceinline void AppendGroupEntries(GroupMap::iterator group, EntryMap *, AwardList &out)
+static __forceinline void AppendGroupEntries(GroupMap::iterator group,
+                                             eastl::vector_map<eastl::string, AchievementDefinitionEntry> *,
+                                             eastl::list<AchievementGrant> &out)
 {
-    for (typename EntryMap::iterator entry = group->second.entries.begin(); entry != group->second.entries.end();)
+    for (eastl::vector_map<eastl::string, AchievementDefinitionEntry>::iterator entry = group->second.entries.begin();
+         entry != group->second.entries.end();)
     {
         AchievementGrant data;
         if (!entry->second.name)
@@ -575,6 +508,8 @@ typedef Fesl::GroupMap::value_compare GroupCompare;
 // FUNCTION: 0x00438A30 eastl::uninitialized_copy_impl<eastl::generic_iterator<eastl::pair<eastl::basic_string<char>, eastl::basic_string<char>> *>>
 // FUNCTION: 0x00438AC0 eastl::uninitialized_copy_impl<eastl::generic_iterator<eastl::basic_string<char> *>>
 // FUNCTION: 0x00438B20 eastl::copy_backward_impl<0, eastl::random_access_iterator_tag>::do_copy<eastl::basic_string<char> *>
+// FUNCTION: 0x00438B60 eastl::copy_backward_impl<0, eastl::random_access_iterator_tag>::do_copy<eastl::pair<eastl::basic_string<char>, eastl::basic_string<char>> *>
+// FUNCTION: 0x00438BD0 eastl::copy_impl<0, eastl::random_access_iterator_tag>::do_copy<eastl::pair<eastl::basic_string<char>, eastl::basic_string<char>> *>
 // FUNCTION: 0x00438D90 eastl::pair<eastl::basic_string<char>, eastl::basic_string<char>>::pair
 // FUNCTION: 0x00438DF0 eastl::list<Fesl::AchievementHistoryEntry>::operator=
 // FUNCTION: 0x00438E60 eastl::list<Fesl::AwardHistoryRecord>::operator=
@@ -609,7 +544,11 @@ inline Fesl::AchievementDefinitionEntry::AchievementDefinitionEntry()
 
 // FUNCTION: 0x0043ABA0 eastl::rbtree<Fesl::AchievementGrant *,eastl::pair<Fesl::AchievementGrant * const,int>,eastl::less<Fesl::AchievementGrant *>,eastl::fixed_node_pool<24,50,4,0,1,eastl::allocator>,eastl::use_first<eastl::pair<Fesl::AchievementGrant * const,int> >,1,1>::DoInsertValue
 
+// FUNCTION: 0x0043AC60 eastl::vector<eastl::pair<eastl::basic_string<char>, eastl::basic_string<char>>>::DoInsertValue
+
 // FUNCTION: 0x0043ADA0 eastl::vector<eastl::pair<eastl::basic_string<char>, eastl::basic_string<char>>>::DoAssignFromIterator
+
+// FUNCTION: 0x0043B260 eastl::vector<eastl::pair<eastl::basic_string<char>, eastl::basic_string<char>>>::insert
 
 // FUNCTION: 0x0043B340 eastl::list<Fesl::AchievementGrant>::erase
 
@@ -627,6 +566,22 @@ inline Fesl::AchievementDefinitionEntry::AchievementDefinitionEntry()
 
 // FUNCTION: 0x0043FD80 eastl::vector<eastl::pair<eastl::basic_string<char>, Fesl::AchievementDefinitionEntry>>::operator=
 
+// FUNCTION: 0x0043FEE0 eastl::vector<eastl::pair<eastl::basic_string<char>, Fesl::AchievementDefinitionEntry>>::DoInsertValue
+
+// FUNCTION: 0x004406F0 eastl::vector<eastl::pair<eastl::basic_string<char>, Fesl::AchievementDefinitionEntry>>::insert
+
+// FUNCTION: 0x00440910 eastl::pair<eastl::basic_string<char,eastl::allocator>,Fesl::AchievementGroupEntry>::pair
+
+// FUNCTION: 0x00440950 eastl::pair<eastl::basic_string<char,eastl::allocator>,Fesl::AchievementGroupEntry>::operator=
+
+// FUNCTION: 0x004409A0 eastl::uninitialized_copy_impl<eastl::generic_iterator<eastl::pair<eastl::basic_string<char,eastl::allocator>,Fesl::AchievementGroupEntry> *,void>,eastl::generic_iterator<eastl::pair<eastl::basic_string<char,eastl::allocator>,Fesl::AchievementGroupEntry> *,void> >
+
+// FUNCTION: 0x00440AD0 eastl::copy_backward_impl<0,std::random_access_iterator_tag>::do_copy<eastl::pair<eastl::basic_string<char,eastl::allocator>,Fesl::AchievementGroupEntry> *,eastl::pair<eastl::basic_string<char,eastl::allocator>,Fesl::AchievementGroupEntry> *>
+
+// FUNCTION: 0x00440E60 eastl::vector<eastl::pair<eastl::basic_string<char>, Fesl::AchievementGroupEntry>>::DoInsertValue
+
+// FUNCTION: 0x00440FA0 eastl::vector<eastl::pair<eastl::basic_string<char>, Fesl::AchievementGroupEntry>>::insert
+
 // FUNCTION: 0x00440760
 inline Fesl::AchievementGroupEntry::AchievementGroupEntry(const AchievementGroupEntry &other) : AttributedRecord(other)
 {
@@ -637,30 +592,6 @@ inline Fesl::AchievementGroupEntry::AchievementGroupEntry(const AchievementGroup
 typedef void(__thiscall *ServiceCall)(Fesl::AchievementService *, Fesl::TxnPacket *,
                                       const Fesl::AchievementService::Owner *, const char **, unsigned,
                                       const Fesl::AchievementService::Source *);
-
-static __forceinline void QueueAwardFailure(Fesl::AchievementAward *self, int code)
-{
-    TransactorImpl *p = static_cast<Fesl::AchievementService *>(DAT_00C1D9E4->GetService1())->vf00();
-    p->QueueMemberError(TranslateError(code), self, &Fesl::AchievementAward::FUN_0043E640, 0);
-}
-
-template <class T> static __forceinline bool SendAwardEntry(Fesl::AchievementAward *self, T *item)
-{
-    if (!item)
-        return false;
-    char buffer[256];
-    Fesl::TxnPacket fields(buffer, 256);
-    const char *value = item->key;
-    Fesl::AchievementManagerImpl *lookup = static_cast<Fesl::AchievementManagerImpl *>(DAT_00C1D9E4->GetManager0());
-    Fesl::AchievementService *service = static_cast<Fesl::AchievementService *>(DAT_00C1D9E4->GetService1());
-    // Preserve the slot address across GetClient(), then read the function.
-    ServiceCall &operation = (*reinterpret_cast<ServiceCall **>(service))[11];
-    operation(service, &fields, &self->owner, &value, 1, lookup->GetClient());
-    static_cast<Fesl::AchievementService *>(DAT_00C1D9E4->GetService1())
-        ->vf00()
-        ->SendToMember(&fields, self, &Fesl::AchievementAward::FUN_0043E640, 0, 10000);
-    return true;
-}
 
 typedef Fesl::GroupMap::value_type GroupEntry;
 
@@ -1020,6 +951,65 @@ void __cdecl FUN_00437B40(Fesl::MemberCallback *callback, int status, int value)
     callback->storage.method(callback->receiver, status, value);
 }
 
+static __forceinline int TranslateError(int code)
+{
+    Fesl::AchievementManagerImpl *lookup = static_cast<Fesl::AchievementManagerImpl *>(DAT_00C1D9E4->GetManager0());
+    return lookup->TranslateError(code);
+}
+
+static __forceinline void NotifyHistoryResult(void *self, unsigned status)
+{
+    Fesl::AchievementManagerImpl *service = static_cast<Fesl::AchievementManagerImpl *>(DAT_00C1D9E4->GetManager0());
+    unsigned code = service->TranslateError(status);
+    Fesl::AchievementManagerImpl *notify = static_cast<Fesl::AchievementManagerImpl *>(DAT_00C1D9E4->GetManager0());
+    notify->callbacks.Notify2(
+        (Fesl::ListenerList::Callback2)Fesl::ListenerSlot(&Fesl::AchievementManagerListener::vf0C), (int)self, code);
+}
+
+static __forceinline void CopyEntryCount(int &out, Fesl::AchievementDefinitionEntry *entry)
+{
+    if (entry)
+        out = entry->count;
+}
+
+static __forceinline Fesl::MemberCallback AwardCallback(Fesl::AchievementGrant *award, AwardCompletion method)
+{
+    Fesl::MemberCallback callback;
+    callback.Init(::FUN_00437B40, award, &method, sizeof(method));
+    return callback;
+}
+
+static __forceinline Fesl::MemberCallback GroupCallback(Fesl::AchievementGroup *group, GroupCompletion method)
+{
+    Fesl::MemberCallback callback;
+    callback.Init(::FUN_00437B40, group, &method, sizeof(method));
+    return callback;
+}
+
+static __forceinline void QueueAwardFailure(Fesl::AchievementAward *self, int code)
+{
+    TransactorImpl *p = static_cast<Fesl::AchievementService *>(DAT_00C1D9E4->GetService1())->vf00();
+    p->QueueMemberError(TranslateError(code), self, &Fesl::AchievementAward::FUN_0043E640, 0);
+}
+
+static __forceinline bool SendAwardEntry(Fesl::AchievementAward *self, Fesl::AchievementDefinitionEntry *item)
+{
+    if (!item)
+        return false;
+    char buffer[256];
+    Fesl::TxnPacket fields(buffer, 256);
+    const char *value = item->key;
+    Fesl::AchievementManagerImpl *lookup = static_cast<Fesl::AchievementManagerImpl *>(DAT_00C1D9E4->GetManager0());
+    Fesl::AchievementService *service = static_cast<Fesl::AchievementService *>(DAT_00C1D9E4->GetService1());
+    // Preserve the slot address across GetClient(), then read the function.
+    ServiceCall &operation = (*reinterpret_cast<ServiceCall **>(service))[11];
+    operation(service, &fields, &self->owner, &value, 1, lookup->GetClient());
+    static_cast<Fesl::AchievementService *>(DAT_00C1D9E4->GetService1())
+        ->vf00()
+        ->SendToMember(&fields, self, &Fesl::AchievementAward::FUN_0043E640, 0, 10000);
+    return true;
+}
+
 // FUNCTION: 0x00437BB0
 bool __cdecl Fesl::FUN_00437BB0(AchievementHistoryEntry a, AchievementHistoryEntry b)
 {
@@ -1075,12 +1065,11 @@ void Fesl::AchievementManagerImpl::FUN_00437C20(int unused)
 
 __int64 FUN_00420BC0(short *, unsigned int);
 
-template <class Entries>
-static __forceinline void AppendEntriesLoop(Fesl::GroupMap::iterator cursor, Entries *, char *out, int *storage)
+static __forceinline void AppendEntriesLoop(Fesl::GroupMap::iterator cursor, DefinitionMap *, char *out, int *storage)
 {
-    typename Entries::iterator entry = cursor->second.entries.begin();
-    typename Entries::iterator endEntry = cursor->second.entries.end();
-    typename Entries::iterator cursorEntry = entry;
+    DefinitionMap::iterator entry = cursor->second.entries.begin();
+    DefinitionMap::iterator endEntry = cursor->second.entries.end();
+    DefinitionMap::iterator cursorEntry = entry;
     for (; entry != endEntry; ++entry, ++cursorEntry)
     {
         if (cursorEntry->second.binary)
@@ -1111,11 +1100,10 @@ void Fesl::AchievementManagerImpl::PrimarySlot18(char *out, unsigned int size)
     }
 }
 
-template <class Entries>
-static __forceinline void CountEntriesLoop(Fesl::GroupMap::const_iterator cursor, const Entries *, int &n)
+static __forceinline void CountEntriesLoop(Fesl::GroupMap::const_iterator cursor, const DefinitionMap *, int &n)
 {
-    typename Entries::const_iterator it = cursor->second.entries.begin();
-    typename Entries::const_iterator end = cursor->second.entries.end();
+    DefinitionMap::const_iterator it = cursor->second.entries.begin();
+    DefinitionMap::const_iterator end = cursor->second.entries.end();
     for (; it != end; ++it)
     {
         if (it->second.binary)
@@ -1185,6 +1173,24 @@ void Fesl::ListenerList::Notify3(Callback3 callback, int a, int b, int c)
     --dispatchDepth;
 }
 
+// FUNCTION: 0x00438210
+template <> bool eastl::operator<(const eastl::string &a, const eastl::string &b)
+{
+    const char *right = b.begin();
+    const char *left = a.begin();
+    int leftLength = a.end() - left;
+    int rightLength = b.end() - right;
+    unsigned result = (unsigned)std::char_traits<char>::compare(left, right, eastl::min_alt(leftLength, rightLength));
+    if (result == 0)
+    {
+        if (leftLength < rightLength)
+            result = 0xffffffffu;
+        else
+            result = (unsigned)(leftLength > rightLength);
+    }
+    return (int)result < 0;
+}
+
 namespace Fesl
 {
 // FUNCTION: 0x00438280
@@ -1252,6 +1258,112 @@ template __declspec(noinline) void TransactorImpl::QueueMemberError<Fesl::Achiev
 template __declspec(noinline) void TransactorImpl::SendToMember<Fesl::AchievementAward>(
     Fesl::TxnPacket *, Fesl::AchievementAward *, void (Fesl::AchievementAward::*)(Fesl::TxnPacket *, int), void *,
     unsigned);
+
+// FUNCTION: 0x004387F0
+template <>
+AttributeIterator eastl::lower_bound(AttributeIterator first, AttributeIterator last, const eastl::string &value,
+                                     AttributeMap::value_compare)
+{
+    int count = last - first;
+    if (count > 0)
+    {
+        const char *key = value.begin();
+        int keyLength = value.end() - key;
+        do
+        {
+            int half = count >> 1;
+            AttributeIterator middle = first + half;
+            const char *name = middle->first.begin();
+            int nameLength = middle->first.end() - name;
+            int result = std::char_traits<char>::compare(name, key, eastl::min_alt(nameLength, keyLength));
+            if (result == 0)
+            {
+                if (nameLength < keyLength)
+                    result = -1;
+                else
+                    result = nameLength > keyLength;
+            }
+            if (result < 0)
+            {
+                first = middle + 1;
+                count -= half + 1;
+            }
+            else
+                count = half;
+        } while (count > 0);
+    }
+    return first;
+}
+
+// FUNCTION: 0x004388A0
+template <>
+DefinitionIterator eastl::lower_bound(DefinitionIterator first, DefinitionIterator last, const eastl::string &value,
+                                      DefinitionMap::value_compare)
+{
+    int count = last - first;
+    if (count > 0)
+    {
+        const char *key = value.begin();
+        int keyLength = value.end() - key;
+        do
+        {
+            int half = count >> 1;
+            DefinitionIterator middle = first + half;
+            const char *name = middle->first.begin();
+            int nameLength = middle->first.end() - name;
+            int result = std::char_traits<char>::compare(name, key, eastl::min_alt(nameLength, keyLength));
+            if (result == 0)
+                result = nameLength < keyLength ? -1 : (nameLength > keyLength ? 1 : 0);
+            if (result < 0)
+            {
+                first = middle + 1;
+                count = count - 1 - half;
+            }
+            else
+            {
+                count = half;
+            }
+        } while (count > 0);
+    }
+    return first;
+}
+
+// FUNCTION: 0x00438970
+template <>
+GroupIterator eastl::lower_bound(GroupIterator first, GroupIterator last, const eastl::string &value, GroupCompare)
+{
+    int count = last - first;
+    if (count > 0)
+    {
+        const char *key = value.begin();
+        int keyLength = value.end() - key;
+        while (count > 0)
+        {
+            int half = count >> 1;
+            GroupIterator middle = first + half;
+            const char *name = middle->first.begin();
+            int nameLength = middle->first.end() - name;
+            int result = std::char_traits<char>::compare(name, key, eastl::min_alt(nameLength, keyLength));
+            if (result == 0)
+            {
+                if (nameLength < keyLength)
+                    result = -1;
+                else
+                    result = (nameLength > keyLength);
+            }
+            if (result < 0)
+            {
+                first = middle + 1;
+                count = count + (-1 - half);
+            }
+            else
+            {
+                count = half;
+            }
+        }
+    }
+    return first;
+}
 
 // FUNCTION: 0x00438C30
 void FeslObjectImpl::FUN_00438C30(Fesl::TxnPacket *owner, int unused)
@@ -2210,6 +2322,21 @@ template <> int &ErrorMapBase::operator[](Fesl::AchievementGrant *const &key)
     return (*itLower).second;
 }
 
+// FUNCTION: 0x0043BFD0
+template <> AttributeMap::insert_return_type AttributeMap::insert(const value_type &value)
+{
+    iterator last;
+    iterator node;
+    {
+        AttributeMap *__restrict range = this;
+        last = range->end();
+        node = eastl::lower_bound(range->begin(), last, value.first, mValueCompare);
+    }
+    if (node != last && !mValueCompare(value, *node))
+        return insert_return_type(node, false);
+    return insert_return_type(base_type::insert(node, value), true);
+}
+
 namespace Fesl
 {
 // FUNCTION: 0x0043C0A0 Fesl::AchievementGrantList::`scalar deleting destructor'
@@ -2512,7 +2639,56 @@ void EmitPairCopyCtor(DefinitionPair *dst, const DefinitionPair &src)
     new (dst + 1) DefinitionPair(src);
 }
 
+static __forceinline void CopyDefinition(Fesl::AchievementDefinitionEntry *output,
+                                         const Fesl::AchievementDefinitionEntry *input)
+{
+    *static_cast<Fesl::AttributedRecord *>(output) = *input;
+    strcpy(output->key, input->key);
+    output->points = input->points;
+    output->awardIndex = input->awardIndex;
+    output->count = input->count;
+    output->date = input->date;
+    output->binary = input->binary;
+}
+
 } // namespace
+
+// FUNCTION: 0x0043CBE0 eastl::copy_impl<0,std::random_access_iterator_tag>::do_copy<eastl::pair<eastl::basic_string<char,eastl::allocator>,Fesl::AchievementDefinitionEntry> *,eastl::pair<eastl::basic_string<char,eastl::allocator>,Fesl::AchievementDefinitionEntry> *>
+template <>
+template <>
+DefinitionPair *eastl::copy_impl<false, EASTL_ITC_NS::random_access_iterator_tag>::do_copy(DefinitionPair *first,
+                                                                                           DefinitionPair *last,
+                                                                                           DefinitionPair *dest)
+{
+    if (first != last)
+    {
+        do
+        {
+            if (first != dest)
+                dest->first.assign(first->first.begin(), first->first.end());
+            CopyDefinition(&dest->second, &first->second);
+            ++dest;
+            ++first;
+        } while (first != last);
+    }
+    return dest;
+}
+
+// FUNCTION: 0x0043CC90 eastl::copy_backward_impl<0,std::random_access_iterator_tag>::do_copy
+template <>
+template <>
+DefinitionPair *eastl::copy_backward_impl<false, EASTL_ITC_NS::random_access_iterator_tag>::do_copy(
+    DefinitionPair *first, DefinitionPair *last, DefinitionPair *dest)
+{
+    while (last != first)
+    {
+        --last;
+        --dest;
+        dest->first = last->first;
+        CopyDefinition(&dest->second, &last->second);
+    }
+    return dest;
+}
 
 // FUNCTION: 0x0043CD40
 bool FUN_0043CD40(Fesl::AchievementGroup a, Fesl::AchievementGroup b) throw()
@@ -3701,17 +3877,42 @@ void Fesl::AchievementGroupEntry::PruneInactiveEntries()
 
 // FUNCTION: 0x00440880 Fesl::AchievementManagerImpl::`scalar deleting destructor'
 
-// FUNCTION: 0x00440910
-GroupPairCopy::GroupPairCopy(const GroupPairCopy &other) : GroupPair(other.first, other.second)
+// FUNCTION: 0x004408B0
+template <> eastl::pair<DefinitionIterator, bool> DefinitionMap::insert(const DefinitionPair &value)
 {
+    const DefinitionIterator last = mpEnd;
+    const DefinitionIterator it = eastl::lower_bound(mpBegin, last, value.first, mValueCompare);
+    if (it != last && !mValueCompare(value.first, *it))
+        return eastl::pair<DefinitionIterator, bool>(it, false);
+    return eastl::pair<DefinitionIterator, bool>(base_type::insert(it, value), true);
 }
 
-// FUNCTION: 0x00440950
-GroupPairCopy &GroupPairCopy::operator=(const GroupPairCopy &other)
+// FUNCTION: 0x00440A60 eastl::copy_impl<0,std::random_access_iterator_tag>::do_copy<eastl::pair<eastl::basic_string<char,eastl::allocator>,Fesl::AchievementGroupEntry> *,eastl::pair<eastl::basic_string<char,eastl::allocator>,Fesl::AchievementGroupEntry> *>
+template <>
+template <>
+GroupPair *eastl::copy_impl<false, EASTL_ITC_NS::random_access_iterator_tag>::do_copy(GroupPair *src, GroupPair *srcEnd,
+                                                                                      GroupPair *dst)
 {
-    first = other.first;
-    second = other.second;
-    return *this;
+    if (src != srcEnd)
+    {
+        int *d = &dst->second.indexed;
+        int *s = &src->second.indexed;
+        do
+        {
+            if (src != dst)
+                dst->first.assign(src->first.begin(), reinterpret_cast<const char *>(s[-0x12]));
+            *reinterpret_cast<Fesl::AttributedRecord *>(d - 15) =
+                *reinterpret_cast<const Fesl::AttributedRecord *>(s - 15);
+            *d = *s;
+            *reinterpret_cast<DefinitionVector *>(d + 1) = *reinterpret_cast<const DefinitionVector *>(s + 1);
+            *reinterpret_cast<char *>(d + 5) = *reinterpret_cast<const char *>(s + 5);
+            ++dst;
+            ++src;
+            d += 25;
+            s += 25;
+        } while (src != srcEnd);
+    }
+    return dst;
 }
 
 namespace Fesl
@@ -3772,6 +3973,35 @@ void __fastcall FUN_00441010(Fesl::AchievementManagerImpl *s)
     }
 }
 
+// Inserts a group only when its key is absent.
+// FUNCTION: 0x004410D0
+template <> GroupMap::insert_return_type GroupMap::insert(const value_type &value)
+{
+    iterator last;
+    iterator node;
+    {
+        GroupMap *__restrict range = this;
+        last = range->end();
+        node = eastl::lower_bound(range->begin(), last, value.first, mValueCompare);
+    }
+    if (node != last && !mValueCompare(value, *node))
+        return insert_return_type(node, false);
+    return insert_return_type(base_type::insert(node, value), true);
+}
+
+// Uses the hint when it keeps the groups ordered, otherwise finds the insertion position.
+// FUNCTION: 0x00441130
+template <> GroupIterator GroupMap::insert(const_iterator position, const value_type &value)
+{
+    if ((position != end() && !mValueCompare(value, *position)) ||
+        (position != begin() && !mValueCompare(*(position - 1), value)))
+    {
+        insert_return_type result = insert(value);
+        return result.first;
+    }
+    return base_type::insert(const_cast<iterator>(position), value);
+}
+
 // From src/ThirdParty_Fesl/0x004411A0_FUN_004411A0.cpp
 // FUNCTION: 0x004411A0
 void Fesl::AchievementManagerImpl::vf18()
@@ -3788,6 +4018,60 @@ void Fesl::AchievementManagerImpl::vf18()
         ctx->CancelByOwner(this);
     FUN_00441010(this);
     state = 2;
+}
+
+// Finds or inserts an achievement group by its key.
+// FUNCTION: 0x00441250 eastl::vector_map<eastl::basic_string<char>, Fesl::AchievementGroupEntry>::operator[]
+template <> GroupMap::mapped_type &GroupMap::operator[](const key_type &key)
+{
+    iterator last;
+    iterator pos;
+    {
+        GroupMap *__restrict range = this;
+        last = range->end();
+        pos = eastl::lower_bound(range->begin(), last, key, mValueCompare);
+    }
+    if (pos == last || mValueCompare(key, *pos))
+        pos = insert(pos, value_type(key, mapped_type()));
+    return pos->second;
+}
+
+static __forceinline eastl::pair<GroupMap::iterator, GroupMap::iterator> FindGroupRange(GroupMap *groups,
+                                                                                        const eastl::string &key,
+                                                                                        GroupMap::iterator end)
+{
+    // Capture the range before the out-of-line search.
+    GroupMap::iterator pos = eastl::lower_bound(groups->mpBegin, end, key, groups->value_comp());
+    if (pos != end && !(key < pos->first))
+        return eastl::pair<GroupMap::iterator, GroupMap::iterator>(pos, pos + 1);
+    return eastl::pair<GroupMap::iterator, GroupMap::iterator>(end, end);
+}
+
+static __forceinline void ApplyGroupEntry(Fesl::AchievementManagerImpl *manager,
+                                          const Fesl::AchievementDefinitionEntry &entry,
+                                          const eastl::allocator &allocator)
+{
+    Fesl::AchievementManagerImpl *self = manager;
+    const char *name = entry.name;
+    eastl::string key(name, allocator);
+    GroupMap *map = &manager->groups;
+    GroupMap::iterator end = map->end();
+    eastl::pair<GroupMap::iterator, GroupMap::iterator> range = FindGroupRange(map, key, end);
+    GroupMap::iterator pos = range.first != range.second ? range.first : end;
+    Fesl::AchievementGroupEntry *group;
+    if (pos == self->groups.end())
+    {
+        group = &(*map)[key];
+        char *destination = group->name;
+        if (!name)
+            *destination = 0;
+        else
+            strncpy(destination, name, sizeof(group->name));
+    }
+    else
+        group = &pos->second;
+    group->indexed = entry.awardIndex >= 0;
+    group->InsertEntry(entry);
 }
 
 // Finds or inserts the achievement group and applies the entry to it.
@@ -4018,12 +4302,11 @@ extern LegacyCommand g_achiCmdAchievementStatusChange;
 
 } // namespace Fesl
 
-template <class Key>
 static __forceinline void RegisterStatusHandler(Fesl::Transactor *t,
-                                                void (Fesl::Transactor::*)(Key *, const int *, int),
+                                                void (Fesl::Transactor::*)(Fesl::HandlerKey *, const int *, int),
                                                 Fesl::LegacyCommand *cmd, const Fesl::MemberCallback &cb)
 {
-    t->RegisterHandler(reinterpret_cast<Key *>(cmd), reinterpret_cast<const int *>(&cb), 0);
+    t->RegisterHandler(reinterpret_cast<Fesl::HandlerKey *>(cmd), reinterpret_cast<const int *>(&cb), 0);
 }
 
 struct UserEntryAccessor
