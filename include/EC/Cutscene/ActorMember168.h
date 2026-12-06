@@ -11,11 +11,11 @@ namespace Cutscene
 class ActorMember168 : public ActorMember168Core
 {
   public:
-    ActorMember168(Multithreading::SynchSafePointer<int> a); // 0x007DF4A0
-    ~ActorMember168();                                       // 0x007DF530
+    ActorMember168(Multithreading::SynchSafePointer<Animation::AnimationTree> a); // 0x007DF4A0
+    ~ActorMember168();                                                            // 0x007DF530
 
-    ECBase::ECString name;                     // +0x28
-    Multithreading::SynchSafePointer<int> ptr; // +0x44
+    ECBase::ECString name;                                          // +0x28
+    Multithreading::SynchSafePointer<Animation::AnimationTree> ptr; // +0x44
 };
 } // namespace Cutscene
 } // namespace EC

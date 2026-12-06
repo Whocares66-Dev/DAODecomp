@@ -7,6 +7,11 @@
 #include "ECBase/ECString.h"
 #include "Multithreading/SynchSafePointer.h"
 
+namespace Animation
+{
+class AnimationTree;
+}
+
 namespace EC
 {
 namespace Cutscene
@@ -16,9 +21,9 @@ namespace Cutscene
 class ActorMember168Core
 {
   public:
-    typedef std::pair<const ECBase::ECString, Multithreading::SynchSafePointer<int> > Entry;
+    typedef std::pair<const ECBase::ECString, Multithreading::SynchSafePointer<Animation::AnimationTree> > Entry;
     typedef std::list<Entry> EntryList;
-    typedef stdext::hash_map<ECBase::ECString, Multithreading::SynchSafePointer<int> > Table;
+    typedef stdext::hash_map<ECBase::ECString, Multithreading::SynchSafePointer<Animation::AnimationTree> > Table;
     typedef std::vector<Table::_Myvec_value_type> BucketList;
     typedef std::less<ECBase::ECString> Compare;
 

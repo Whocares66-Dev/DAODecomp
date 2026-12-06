@@ -26,9 +26,14 @@ class IGUISystem : public SmartData::SmartObject
     // esi across the call, as for a callee whose body they did not see.
     // Defined first in the class: the object emits these members in definition order, and the exe has it ahead of
     // GetClassInfo, ~IGUISystem and SceneIdByName (defined last, it lands next to the deleting destructor).
+    IGUISystem()
+    {
+    }
     static __declspec(noinline) Messages::ClassInfo *StaticClassIdPtr() throw() // 0x00401DB0
     {
-        DAO_CLASS_INFO_BODY(SmartData::SmartObject::StaticClassInfo())
+        static Messages::ClassInfo s_classInfo = {-1, 0};
+        static Messages::ClassInfoLink link(&s_classInfo, SmartData::SmartObject::StaticClassInfo());
+        return &s_classInfo;
     }
     virtual Messages::ClassInfo *GetClassInfo() // 0x00401E10, slot 0
     {
@@ -297,5 +302,4 @@ class IGUISystem : public SmartData::SmartObject
     virtual void CallFunctionOnMovie(void *name, void *a, void *b)
     {
     } // slot 80
-    static Messages::ClassInfo s_classInfo;
 };

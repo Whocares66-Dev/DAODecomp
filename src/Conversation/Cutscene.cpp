@@ -7048,7 +7048,7 @@ void EC::Cutscene::Actor::ActionJumpToCamera::Update(float dt, float tLocal)
 }
 
 // FUNCTION: 0x007DF4A0
-EC::Cutscene::ActorMember168::ActorMember168(Multithreading::SynchSafePointer<int> value)
+EC::Cutscene::ActorMember168::ActorMember168(Multithreading::SynchSafePointer<Animation::AnimationTree> value)
     : ActorMember168Core(Compare(), EntryList::allocator_type()), ptr(value)
 {
 }
@@ -7064,12 +7064,13 @@ EC::Cutscene::Actor::Actor(Gff4::StructReader *r, CutscenePlayer *p)
       basePosition(0.0f, 0.0f, 0.0f), baseOrientation(0, 0, 0, 1), position(0.0f, 0.0f, 0.0f), orientation(0, 0, 0, 1),
       stepStartPosition(0.0f, 0.0f, 0.0f), originPos(0.0f, 0.0f, 0.0f), originOri(0, 0, 0, 1),
       finalPos(0.0f, 0.0f, 0.0f), finalOri(0, 0, 0, 1), clipTravelPosition(0.0f, 0.0f, 0.0f),
-      clipTravelOrientation(0, 0, 0, 1), player(p), model(0), member168(Multithreading::SynchSafePointer<int>(0)),
-      playAnimationCount(0), bound(false), modelNotOwned(false), boundPlaceableId(-1), mappedCreatureId(-1),
-      assembledEntity(0), appearanceType(0xffff), treeName(player->blendtreeName), poseTimeIn(0.0f),
-      transitionLength(0.0f), posePlaying(false), transitionPlaying(false), previousPosePlaying(false),
-      followerRuleApplied(false), followerEntryFound(false), bindRecord(0), crustActorIds(0), crustApplied(false),
-      modelScale(1.0f), lightSubsetCell(-2), actions(0), clipRecords(0), blendList(0), extendedList(0)
+      clipTravelOrientation(0, 0, 0, 1), player(p), model(0),
+      member168(Multithreading::SynchSafePointer<Animation::AnimationTree>(0)), playAnimationCount(0), bound(false),
+      modelNotOwned(false), boundPlaceableId(-1), mappedCreatureId(-1), assembledEntity(0), appearanceType(0xffff),
+      treeName(player->blendtreeName), poseTimeIn(0.0f), transitionLength(0.0f), posePlaying(false),
+      transitionPlaying(false), previousPosePlaying(false), followerRuleApplied(false), followerEntryFound(false),
+      bindRecord(0), crustActorIds(0), crustApplied(false), modelScale(1.0f), lightSubsetCell(-2), actions(0),
+      clipRecords(0), blendList(0), extendedList(0)
 {
     struct ReaderLocals
     {

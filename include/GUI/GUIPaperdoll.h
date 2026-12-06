@@ -202,7 +202,7 @@ class GUIPaperdoll : public SmartData::SmartObject
         bool flagB;                       // +0x20D
     };
 
-    DAO_DECLARE_CLASS_INFO(&Messages::MessageReceiver::s_classInfo)
+    DAO_DECLARE_CLASS_INFO(Messages::MessageReceiver::StaticClassInfo())
 
     GUIPaperdoll(int arg1, int arg2);            // 0x007BFE10
     GUIPaperdoll(const GUIPaperdoll &other);     // 0x007BDEE0

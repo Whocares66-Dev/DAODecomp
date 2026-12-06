@@ -41,7 +41,7 @@ struct HandlerPointer
 
 inline Messages::ClassInfo *CTlkTable::StaticClassInfo()
 {
-    DAO_CLASS_INFO_BODY(SmartData::MessageObserverClassInfo())
+    DAO_CLASS_INFO_BODY(Messages::MessageObserver::StaticClassInfo())
 }
 
 template <>
@@ -499,7 +499,7 @@ void CTlkTable::RegisterClass()
     CTlkTable::StaticClassInfo();
     if (s_classInfo.id == -1)
     {
-        SmartData::MessageObserverClassInfo();
+        Messages::MessageObserver::StaticClassInfo();
         CTlkTable::RegisterMessageHandlers();
     }
 }

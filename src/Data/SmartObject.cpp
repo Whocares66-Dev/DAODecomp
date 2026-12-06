@@ -6,8 +6,6 @@
 #include "SmartData/TokenManager.h"
 #include "SmartData/Attribute.h"
 
-Messages::ClassInfo SmartData::SmartObject::s_classInfo = {-1, 0};
-
 // From src/Data/0x005C5A60_SmartData_SmartObject_GetOwner.cpp
 // FUNCTION: 0x005C5A60
 void *SmartData::SmartObject::GetOwner()

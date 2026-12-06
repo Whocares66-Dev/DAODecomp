@@ -52,7 +52,7 @@ struct ImageCreateInfo;
 class ScaleformManager : public Messages::MessageReceiver
 {
   public:
-    DAO_DECLARE_CLASS_INFO(&Messages::MessageReceiver::s_classInfo)
+    DAO_DECLARE_CLASS_INFO(Messages::MessageReceiver::StaticClassInfo())
     void *CreateAtlasImage(ImageCreateInfo &info); // 0x00511A70
     // EclipseGFxImageLoader::LoadImage 0x00517390 forwards its URL here
     // (ret 4; "img://" and "imgps://" URLs, atlas regions first).

@@ -3,8 +3,6 @@
 #include "Messages/ClassInfo.h"
 #include "MessageRegistry.h"
 
-Messages::ClassInfo Messages::MessageReceiver::s_classInfo = {-1, 0};
-
 // From src/Messaging/0x004E98C0_Messages_MessageReceiver_MessageReceiver.cpp
 // FUNCTION: 0x004E98C0
 Messages::MessageReceiver::MessageReceiver()
@@ -23,7 +21,7 @@ Messages::MessageReceiver::MessageReceiver(const Messages::MessageReceiver &sour
 // FUNCTION: 0x004E98E0
 Messages::ClassInfo *Messages::MessageReceiver::GetClassInfo()
 {
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/Messaging/0x004E98F0_Messages_MessageReceiver_MessageReceiver.cpp
