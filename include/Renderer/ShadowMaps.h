@@ -6,8 +6,9 @@ template <class T> class ECDynArray;
 }
 namespace Graphics
 {
+class IRenderableNode;
 class ISceneInstance;
-}
+} // namespace Graphics
 
 namespace Renderer
 {
@@ -40,12 +41,12 @@ void StopPartition();                          // 0x00452D40
 void ResolveCasterVisibility(void *partition); // 0x00452E90
 void StartPartition(unsigned int index);       // 0x00453440
 void Update(Graphics::ISceneInstance *scene,
-            ICameraInternal *camera);                       // 0x00453900
-void Shutdown();                                            // 0x00453AB0
-void CollectCasters(ECBase::ECDynArray<unsigned int> *out); // 0x00453E50
-void UpdatePartitionCells(void *cell);                      // 0x00453F20
-void CreateBlurFilters();                                   // 0x00454510
-void CreateTargets();                                       // 0x00454F60
+            ICameraInternal *camera);                                      // 0x00453900
+void Shutdown();                                                           // 0x00453AB0
+void CollectCasters(ECBase::ECDynArray<Graphics::IRenderableNode *> *out); // 0x00453E50
+void UpdatePartitionCells(void *cell);                                     // 0x00453F20
+void CreateBlurFilters();                                                  // 0x00454510
+void CreateTargets();                                                      // 0x00454F60
 void SetPartitions(PartitionDescription *descriptions,
                    unsigned int count); // 0x00455420
 void Create();                          // 0x00455580

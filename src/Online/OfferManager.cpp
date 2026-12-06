@@ -1126,7 +1126,7 @@ void AddInItem::ParsePrereqItem(TiXmlAttribute *element, TiXmlElement *context)
 // FUNCTION: 0x0049E4C0
 void OfferManager::BuildPresentationLists()
 {
-    unsigned int v;
+    AddInItem *v;
     unsigned int i = 0;
     if (addIns0.GetCount() > 0)
     {
@@ -1137,28 +1137,28 @@ void OfferManager::BuildPresentationLists()
             const AddInItem *p = &PickElem(&addIns0, first, i);
             if (p->HasFlag(1))
             {
-                v = (unsigned int)&PickValue(&addIns0, first, i);
+                v = &PickValue(&addIns0, first, i);
                 u30.push_back(v);
             }
             first = addIns0.RawFirst();
             p = &PickElem(&addIns0, first, i);
             if (p->HasFlag(2))
             {
-                v = (unsigned int)&PickValue(&addIns0, first, i);
+                v = &PickValue(&addIns0, first, i);
                 u40.push_back(v);
             }
             first = addIns0.RawFirst();
             p = &PickElem(&addIns0, first, i);
             if (p->HasFlag(4))
             {
-                v = (unsigned int)&PickValue(&addIns0, first, i);
+                v = &PickValue(&addIns0, first, i);
                 u50.push_back(v);
             }
             first = addIns0.RawFirst();
             p = &PickElem(&addIns0, first, i);
             if (p->HasFlag(8))
             {
-                v = (unsigned int)&PickValue(&addIns0, first, i);
+                v = &PickValue(&addIns0, first, i);
                 u60.push_back(v);
             }
             ++i;
@@ -1887,7 +1887,7 @@ OfferManager::OfferManager() : addIns0(0), addIns(0), addIns2(0), u30(0), u40(0)
     unk9A = 0;
 }
 
-__declspec(noinline) ECBase::ECDynArray<unsigned int> *OfferManager::GetU30()
+__declspec(noinline) ECBase::ECDynArray<AddInItem *> *OfferManager::GetU30()
 {
     return &u30;
 }

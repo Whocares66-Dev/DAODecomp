@@ -1136,7 +1136,8 @@ void ContentManager::UpdateOfferList()
                         }
                         if (!alreadyInOffers)
                         {
-                            offers->Add(new PRCOffer(&item));
+                            PRCOffer *newOffer = new PRCOffer(&item);
+                            offers->push_back(newOffer);
                             added = true;
                             removeOffer = false;
                         }

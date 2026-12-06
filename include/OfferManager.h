@@ -33,7 +33,7 @@ class OfferManager
                                  ECBase::ECString *out);               // 0x0049B7B0
     ECBase::ECDynArray<Offer> *GetOfferList();                         // 0x00497B60
     ECBase::ECDynArray<AddInItem> *GetAddInItems();                    // 0x004621C0 (Stub::GetDword_0x0 / &addIns0)
-    ECBase::ECDynArray<unsigned int> *GetU30();                        // 0x0050FC90 (Stub::GetAddress_0x30 / &u30)
+    ECBase::ECDynArray<AddInItem *> *GetU30();                         // 0x0050FC90 (Stub::GetAddress_0x30 / &u30)
     static ECBase::ECString GetOfferXmlText(TiXmlElement *xmlElement); // 0x0049B420
     void HandlePurchaseResponse(ECBase::ECString *response);           // 0x004A18D0
     struct OfferStringArg
@@ -69,10 +69,10 @@ class OfferManager
     ECBase::ECDynArray<AddInItem> addIns0; // +0x0
     ECBase::ECDynArray<AddInItem> addIns;  // +0x10: the destructor clears it with ECDynArray::Clear
     ECBase::ECDynArray<AddInItem> addIns2; // +0x20
-    ECBase::ECDynArray<unsigned int> u30;  // +0x30
-    ECBase::ECDynArray<unsigned int> u40;  // +0x40
-    ECBase::ECDynArray<unsigned int> u50;  // +0x50
-    ECBase::ECDynArray<unsigned int> u60;  // +0x60
+    ECBase::ECDynArray<AddInItem *> u30;   // +0x30
+    ECBase::ECDynArray<AddInItem *> u40;   // +0x40
+    ECBase::ECDynArray<AddInItem *> u50;   // +0x50
+    ECBase::ECDynArray<AddInItem *> u60;   // +0x60
     ECBase::ECDynArray<Offer> offers;      // +0x70
     ECBase::ECDynArray<Offer> offers80;    // +0x80
     unsigned char addInTelemetryPending;   // +0x90

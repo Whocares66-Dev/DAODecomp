@@ -14,6 +14,11 @@
 #include "Math/AABB.h"
 #include "ECBase/ECDynArray.h"
 
+namespace Graphics
+{
+class IRenderableNode;
+}
+
 namespace Umbra
 {
 class Camera;
@@ -51,36 +56,35 @@ class Partition
 
     static float s_boundsSmoothing; // 0x00BF2088
 
-    Math::Matrix4x4f projection;                       // +0x000
-    Math::Matrix4x4f projectionView;                   // +0x040
-    Math::Matrix4x4f textureMatrix;                    // +0x080
-    float sliceStart;                                  // +0x0C0
-    float sliceEnd;                                    // +0x0C4
-    char pad0C8[8];                                    // +0x0C8
-    Vector3f sliceCorners[8];                          // +0x0D0
-    Math::Plane endPlane;                              // +0x150 (0x20; constructor calls Plane::Plane 0x004D4250)
-    Math::AABB sliceBounds;                            // +0x170 (0x140)
-    Math::AABB sliceWorldBounds;                       // +0x2B0
-    Math::AABB casterBounds;                           // +0x3F0
-    Math::AABB previousCasterBounds;                   // +0x530
-    int partitionMask;                                 // +0x670
-    int partitionIndex;                                // +0x674
-    bool previousBoundsValid;                          // +0x678
-    char pad679[3];                                    // +0x679
-    unsigned int casterCount;                          // +0x67C
-    Umbra::Camera *umbraCamera;                        // +0x680
-    char pad684[12];                                   // +0x684
-    Math::Vector4f sliceCenter;                        // +0x690
-    FBRenderTargetResource *shadowTarget;              // +0x6A0
-    FrameBufferFilter *clearFilter;                    // +0x6A4
-    FrameBufferStage *blurStage;                       // +0x6A8
-    float depthReachFactor;                            // +0x6AC
-    float depthReach;                                  // +0x6B0
-    ECBase::ECDynArray<unsigned int> invisibleCasters; // +0x6B4 (ECDynArray<unsigned int>(unsigned)
-                                                       // 0x0040D610)
-    FBIAssignFloat32 *horizontalBlurWidth;             // +0x6C4 (Update and CreateBlurFilters)
-    FBIAssignFloat32 *verticalBlurWidth;               // +0x6C8
-    char pad6CC[4];                                    // +0x6CC
+    Math::Matrix4x4f projection;          // +0x000
+    Math::Matrix4x4f projectionView;      // +0x040
+    Math::Matrix4x4f textureMatrix;       // +0x080
+    float sliceStart;                     // +0x0C0
+    float sliceEnd;                       // +0x0C4
+    char pad0C8[8];                       // +0x0C8
+    Vector3f sliceCorners[8];             // +0x0D0
+    Math::Plane endPlane;                 // +0x150 (0x20; constructor calls Plane::Plane 0x004D4250)
+    Math::AABB sliceBounds;               // +0x170 (0x140)
+    Math::AABB sliceWorldBounds;          // +0x2B0
+    Math::AABB casterBounds;              // +0x3F0
+    Math::AABB previousCasterBounds;      // +0x530
+    int partitionMask;                    // +0x670
+    int partitionIndex;                   // +0x674
+    bool previousBoundsValid;             // +0x678
+    char pad679[3];                       // +0x679
+    unsigned int casterCount;             // +0x67C
+    Umbra::Camera *umbraCamera;           // +0x680
+    char pad684[12];                      // +0x684
+    Math::Vector4f sliceCenter;           // +0x690
+    FBRenderTargetResource *shadowTarget; // +0x6A0
+    FrameBufferFilter *clearFilter;       // +0x6A4
+    FrameBufferStage *blurStage;          // +0x6A8
+    float depthReachFactor;               // +0x6AC
+    float depthReach;                     // +0x6B0
+    ECBase::ECDynArray<Graphics::IRenderableNode *> invisibleCasters; // +0x6B4
+    FBIAssignFloat32 *horizontalBlurWidth;                            // +0x6C4 (Update and CreateBlurFilters)
+    FBIAssignFloat32 *verticalBlurWidth;                              // +0x6C8
+    char pad6CC[4];                                                   // +0x6CC
 };
 typedef char Renderer_ShadowMaps_Partition_size[sizeof(Partition) == 0x6D0 ? 1 : -1];
 } // namespace ShadowMaps

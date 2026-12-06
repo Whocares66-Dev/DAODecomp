@@ -93,7 +93,7 @@ class LockerManager
     int unk2960;                                             // +0x2960
     Multithreading::Mutex uploadQueueMutex;                  // +0x2964
     Multithreading::Mutex deleteQueueMutex;                  // +0x2984
-    ECBase::ECDynArray<unsigned int> deleteQueue;            // +0x29A4
+    ECBase::ECDynArray<int> deleteQueue;                     // +0x29A4
     bool directoryReceived;                                  // +0x29B4
     bool cleanupQueued;                                      // +0x29B5
 };

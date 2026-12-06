@@ -181,9 +181,9 @@ template <> inline void std::vector<void *>::_Tidy() throw()
 void Renderer::SubmissionQueueProgram::Classify(void *obj)
 {
     SQObject *o = (SQObject *)obj;
-    ((ECBase::ECDynArray<unsigned> *)&o->classes)->Clear(false);
+    ((ECBase::ECDynArray<void *> *)&o->classes)->Clear(false);
     unsigned count = activeList->size();
-    SubmissionGroup **first = (SubmissionGroup **)VectorData(*activeList);
+    SubmissionGroup **first = VectorData(*activeList);
     for (unsigned i = 0; i < count; ++i)
     {
         if (first[i]->Classify(obj))
@@ -216,7 +216,7 @@ void Renderer::SubmissionQueueProgram::Submit(void *obj)
 Renderer::SubmissionGroup *Renderer::SubmissionQueueProgram::AddGroup()
 {
     SubmissionGroup *g = new SubmissionGroup();
-    groupsA.push_back((unsigned)g);
+    groupsA.push_back(g);
     SetActiveList(0);
     flags38 |= 1;
     return g;
@@ -227,7 +227,7 @@ Renderer::SubmissionGroup *Renderer::SubmissionQueueProgram::AddGroup()
 void Renderer::SubmissionQueueProgram::Clear(bool releaseStorage)
 {
     reinterpret_cast<SubmissionQueueProgram *>(&groupsA)->DeleteGroups(releaseStorage);
-    reinterpret_cast<ECBase::ECDynArray<unsigned> *>(&groupsB)->Clear(false);
+    groupsB.Clear(false);
     SetActiveList(0);
     groupCount = 0;
     BumpVersion();
@@ -238,12 +238,12 @@ void Renderer::SubmissionQueueProgram::Clear(bool releaseStorage)
 // FUNCTION: 0x0046CD50
 void Renderer::SubmissionQueueProgram::RebuildFilteredPasses()
 {
-    reinterpret_cast<ECBase::ECDynArray<unsigned> *>(&groupsB)->Clear(false);
+    groupsB.Clear(false);
     unsigned count = groupsA.size();
-    unsigned *p = VectorData(groupsA);
+    SubmissionGroup **p = VectorData(groupsA);
     for (unsigned i = 0; i < count; ++i)
     {
-        if (((SubmissionGroup *)p[i])->HasIncludes())
+        if (p[i]->HasIncludes())
             groupsB.push_back(p[i]);
     }
 }

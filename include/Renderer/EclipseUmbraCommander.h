@@ -23,7 +23,7 @@ class EclipseUmbraCommander : public Umbra::Commander
     EclipseUmbraScene *owner;                           // +0x08
     unsigned char flag;                                 // +0x0C
     ECBase::ECDynArray<Graphics::IRenderableNode *> v1; // +0x10
-    ECBase::ECDynArray<unsigned int> v2;                // +0x20
+    ECBase::ECDynArray<Graphics::IRenderableNode *> v2; // +0x20
     ECBase::ECDynArray<Graphics::IRenderableNode *> v3; // +0x30
 };
 typedef char EclipseUmbraCommander_off_owner[offsetof(EclipseUmbraCommander, owner) == 0x08 ? 1 : -1];
