@@ -12,10 +12,6 @@ namespace Math
 class Matrix4x4f
 {
   public:
-    __forceinline Matrix4x4f(const float *src)
-    {
-        *this = *(const Matrix4x4f *)src;
-    }
     // Inline; its out-of-line COMDAT copy is 0x00451B30 (aligned frame, four
     // movaps).
     inline Matrix4x4f &operator=(const Matrix4x4f &s)
@@ -25,6 +21,10 @@ class Matrix4x4f
         row[2] = s.row[2];
         row[3] = s.row[3];
         return *this;
+    }
+    __forceinline Matrix4x4f(const float *src)
+    {
+        *this = *(const Matrix4x4f *)src;
     }
     static Matrix4x4f *__cdecl Multiply(Matrix4x4f *out, Matrix4x4f *a, Matrix4x4f *b);
     static void *__cdecl GetIdentity();
