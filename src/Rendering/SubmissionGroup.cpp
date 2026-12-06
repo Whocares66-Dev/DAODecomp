@@ -75,28 +75,13 @@ bool Renderer::SubmissionGroup::RemoveObject(void *obj)
 // FUNCTION: 0x0046EA40
 void Renderer::SubmissionGroup::ClearObjects()
 {
-    Renderer::SubmissionStage **first = (Renderer::SubmissionStage **)_Myfirst;
-    Renderer::SubmissionStage **last = (Renderer::SubmissionStage **)_Mylast;
-    Renderer::SubmissionStage **begin = first;
-    int count = SizeOf();
-    Renderer::SubmissionStage **base;
-    if (begin != 0 && SizeOf() != 0)
-    {
-        if (begin > (Renderer::SubmissionStage **)_Mylast)
-        {
-            _invalid_parameter_noinfo();
-        }
-        if (begin >= (Renderer::SubmissionStage **)_Mylast)
-        {
-            _invalid_parameter_noinfo();
-        }
-        base = begin;
-    }
+    unsigned count = this->size();
+    SubmissionStage **base;
+    if (!this->empty())
+        base = (SubmissionStage **)&*this->begin();
     else
-    {
         base = 0;
-    }
-    for (unsigned i = 0; i < (unsigned)count; ++i)
+    for (unsigned i = 0; i < count; ++i)
     {
         base[i]->ClearQueue();
     }
@@ -140,15 +125,8 @@ bool Renderer::SubmissionGroup::HasIncludes()
 {
     unsigned count = this->size();
     SubmissionClass **begin;
-    if (this->size() != 0)
-    {
-        void **p = _Myfirst;
-        if (p > _Mylast)
-            _invalid_parameter_noinfo();
-        if (p >= _Mylast)
-            _invalid_parameter_noinfo();
-        begin = (SubmissionClass **)p;
-    }
+    if (!this->empty())
+        begin = (SubmissionClass **)&*this->begin();
     else
         begin = 0;
     for (unsigned i = 0; i < count; ++i)

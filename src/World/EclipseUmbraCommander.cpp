@@ -52,33 +52,14 @@ void SelectRenderThreadDriver(bool threaded);
 #include "Renderer/TransformDistanceLess.h"
 #include "Renderer/NodePositionDistanceLess.h"
 #include <algorithm>
-#include "CCArea.h"
-#include "CCObject.h"
-#include "CClientExoApp.h"
-#include "CGameObjectArray.h"
-#include "World.h"
 #include <math.h>
 #include "ECBase/ECDynArray.h"
-#include "Math/CollisionOutputParameter.h"
 #include "Math/Vector3.h"
-#include "Physics/IPhysicsScene.h"
-#include "Math/Sphere.h"
-
-namespace ECBase
-{
-template <> __forceinline void ECDynArrayResizeDefault(std::vector<Math::CollisionOutputParameter> &v, unsigned int n)
-{
-    v.resize(n);
-}
-
-} // namespace ECBase
 
 template <class T> template <class Pred> void ECBase::ECDynArray<T>::Sort(const Pred &pred)
 {
     std::sort(this->begin(), this->end(), pred);
 }
-
-#include "Renderer/FrameBufferInstruction.h"
 
 // FUNCTION: 0x00ACE730 `dynamic initializer for 'g_viewState''
 // FUNCTION: 0x00AD54E0 `dynamic atexit destructor for 'g_viewState''
@@ -136,21 +117,22 @@ void *__cdecl GetViewState()
 
 } // namespace Renderer
 
-bool g_inUmbraDepthPass;
-
-bool g_umbraInitialized;
-
-bool g_umbraDrawDisabled;
-
+// Non-COMDAT .bss globals (VC8 lays out file-scope .bss in reverse order -> GOG 0x00C1EBF0..0x00C1EBFC)
 Renderer::IUmbraRenderer *g_pUmbraRenderer;
-
 Renderer::EclipseUmbraServices *g_umbraServices;
 
 namespace Renderer
 {
-SubmissionQueue *g_umbraSubmissionQueue;
-
 bool g_umbraSkippedForMultiGpu;
+}
+
+bool g_umbraDrawDisabled;
+bool g_umbraInitialized;
+bool g_inUmbraDepthPass;
+
+namespace Renderer
+{
+SubmissionQueue *g_umbraSubmissionQueue;
 
 void InitUmbra(bool toolset);
 
@@ -617,16 +599,4 @@ void Renderer::EclipseUmbraCommander::command(unsigned cmd)
     }
         return;
     }
-}
-
-// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
-
-// From
-// src/Rendering/0x0045D070_Renderer_FrameBufferInstruction_FrameBufferInstruction.cpp
-// FUNCTION: 0x0045D070 Renderer::FrameBufferInstruction::~FrameBufferInstruction
-
-// The default type is the float-assignment instruction (0). Keeping this
-// constructor out of line also emits the base vftable and inline destructor.
-Renderer::FrameBufferInstruction::FrameBufferInstruction() : enabled(0), unk8(0)
-{
 }

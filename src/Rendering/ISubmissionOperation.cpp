@@ -133,7 +133,7 @@ static __forceinline void CopyMatrix(__m128 (&dst)[4], const float *src)
 
 #include "Renderer/SSFBEffectsEnabled.h"
 
-bool g_frameEffectsEnabled;
+extern bool g_frameEffectsEnabled;
 
 namespace Graphics
 {
@@ -637,7 +637,7 @@ void Renderer::SubmissionStage::SubmitMultipass(RenderContext *ctx)
             {
                 Graphics::MaterialTechnique *tech = static_cast<Graphics::MaterialSemantic *>(material)->GetTechnique();
                 ECBase::ECDynArray<Graphics::MaterialPass *> *passList = tech->GetPasses();
-                Graphics::MaterialPass **p = passList->Begin();
+                Graphics::MaterialPass **p = VecBegin(*passList);
                 passes = p;
                 passCount = passList->size();
             }
