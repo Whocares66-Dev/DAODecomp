@@ -19,6 +19,17 @@
 #include "Math/SineFade.h"
 #include "Math/Vector3.h"
 #include "ModuleInfo.h"
+#include "CClientOptions.h"
+#include "CCParty.h"
+#include "CreatureAbilities.h"
+#include "CodexEntry.h"
+#include "NoWinClassMacros.h"
+#ifdef CreateFile
+#undef CreateFile
+#endif
+#ifdef CreateMetaFile
+#undef CreateMetaFile
+#endif
 #ifdef GetClassInfo
 #undef GetClassInfo // windows.h macros, which would rename the overrides below
                     // (to GetClassInfoA, RegisterClassA)
