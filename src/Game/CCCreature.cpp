@@ -54,7 +54,7 @@
 #include "AnimationEvent.h"
 #include "ShowAbilityHeaderMessage.h"
 #include "MinimizedAbilityHeaderList.h"
-#include "Physics/PhysicsScene.h"
+#include "Physics/IPhysicsScene.h"
 #include "Graphics/ISceneInstance.h"
 #include "Graphics/MaterialObjectInstance.h"
 #include "ECResMan/TypeList.h"
@@ -9087,7 +9087,7 @@ void CCCreature::UpdateControllerExtents()
     float acceptedHeight;
     bool changed;
     bool overlaps;
-    Physics::PhysicsScene *scene;
+    Physics::IPhysicsScene *scene;
     __declspec(align(16)) Math::Vector4f tmp;
 
     if (((controllerRadius != -1.0f) || (controllerHeight != -1.0f)) && (physicsController != 0) &&
@@ -9108,7 +9108,7 @@ void CCCreature::UpdateControllerExtents()
         CCArea *area = GetArea();
         if (area != 0 && area->scene != 0)
         {
-            scene = static_cast<Physics::PhysicsScene *>(area->scene->GetPhysicsScene(0));
+            scene = static_cast<Physics::IPhysicsScene *>(area->scene->GetPhysicsScene(0));
             if (scene != 0)
             {
                 radius = initialRadius;
@@ -9221,7 +9221,7 @@ bool CCCreature::ControllerOverlaps(void *position)
             inst = area->scene;
         if (inst != 0)
         {
-            Physics::PhysicsScene *scene = static_cast<Physics::PhysicsScene *>(inst->GetPhysicsScene(0));
+            Physics::IPhysicsScene *scene = static_cast<Physics::IPhysicsScene *>(inst->GetPhysicsScene(0));
             if (scene != 0)
             {
                 float radius = ctrl->GetRadius();
