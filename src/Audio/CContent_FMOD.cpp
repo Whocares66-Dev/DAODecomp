@@ -41,6 +41,10 @@ extern const unsigned int DAT_00AF0444;
 
 extern const unsigned int DAT_00AF0458;
 
+// File-scope math constant in .rdata (0x00AFF1C4) preceding g_reverbDefaultFadeSeconds (0x00AFF1C8).
+// External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
+extern const float kCContentFmodEpsilon = 0.000001f; // 0x00AFF1C4
+
 extern const float g_reverbDefaultFadeSeconds = 0.33f;
 
 extern ECBase::ECString g_emptyString;
@@ -54,6 +58,80 @@ bool __cdecl SetReverbChannelGroupPreset(int index, const ECBase::ECString &name
 float DAT_00c32560 = std::numeric_limits<float>::infinity();
 
 double DAT_00c32548 = std::numeric_limits<double>::infinity();
+
+// FUNCTION: 0x005BE190 EclipsePrivate::CMusicThemeContent::~CMusicThemeContent
+
+// the exe folds this trivial body with Stub::ReturnFalse_12 (0x004137D0)
+bool EclipsePrivate::CMusicThemeContent::SetTrack(ECBase::ECString *, bool, bool)
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
+bool EclipsePrivate::CMusicThemeContent::GetReturnToMainOnEnd()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
+bool EclipsePrivate::CMusicThemeContent::HasTrackEnded()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void EclipsePrivate::CMusicThemeContent::Update(float, bool)
+{
+}
+
+// the exe folds this trivial body with Stub::ReturnFalse_4 (0x0091FC50)
+bool EclipsePrivate::CMusicThemeContent::GetCurrentTrackName(ECBase::ECString *)
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::ReturnFalse_4 (0x0091FC50)
+bool EclipsePrivate::CMusicThemeContent::IsPlaying(bool)
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::ReturnFalse_4 (0x0091FC50)
+bool EclipsePrivate::CMusicThemeContent::SetMusicState(float)
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void EclipsePrivate::CMusicThemeContent::GetDebugText(ECBase::ECString *)
+{
+}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void EclipsePrivate::CMusicThemeContent::SetPaused(bool)
+{
+}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void EclipsePrivate::CMusicThemeContent::SetVolume(float)
+{
+}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void EclipsePrivate::CMusicThemeContent::Stop(int)
+{
+}
+
+// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
+void EclipsePrivate::CMusicThemeContent::Restart()
+{
+}
+
+// the exe folds this trivial body with bytes 32c0c20800cc (0x00A1C470)
+bool EclipsePrivate::CMusicThemeContent::SetTheme(ECBase::ECString const &, int)
+{
+    return 0;
+}
 
 // FUNCTION: 0x00ACFF60 `dynamic initializer for 'DAT_00c32560''
 // FUNCTION: 0x00ACFF70 `dynamic initializer for 'DAT_00c32548''
@@ -3365,7 +3443,7 @@ bool EclipsePrivate::CMusicThemeContent_FMOD::CollectSyncPoints(FMOD::ChannelGro
             {
                 ((FMOD::Sound *)sound)->getSyncPoint(i, &local.point);
                 ((FMOD::Sound *)sound)->getSyncPointInfo(local.point, 0, 0, &local.value, FMOD_TIMEUNIT_MS);
-                syncPointTimes.push_back(*(void **)&local.value);
+                syncPointTimes.push_back(local.value);
             }
             return true;
         }
@@ -3521,8 +3599,7 @@ void EclipsePrivate::CMusicThemeContent_FMOD::Update(float dt, bool mode)
                 syncPositionMs = pos;
                 if (pos > 0)
                     syncPositionMs = pos + 400;
-                ECBase::ECDynArray<unsigned int> &syncPoints =
-                    reinterpret_cast<ECBase::ECDynArray<unsigned int> &>(syncPointTimes);
+                ECBase::ECDynArray<unsigned int> &syncPoints = syncPointTimes;
                 syncPoints.Clear(false);
                 FMOD::ChannelGroup *curGroup;
                 FMOD_RESULT res = currentEvent->getChannelGroup(&curGroup);
