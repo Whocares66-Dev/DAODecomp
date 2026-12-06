@@ -157,8 +157,6 @@ void GraphicsStructures::MorphNodeXMLBuilder::ReadAttributes(void *attributeMap)
     morphName = (*static_cast<AttrMap *>(attributeMap))[g_morphNameAttribute];
 }
 
-float *dao_emit_Gff4_CopyFloatVector3(float *dst, const void *base, int offset);
-
 // From src/Resources/0x00589CB0_Gff4_CopyFloatVector4At.cpp
 
 namespace Gff4
@@ -740,9 +738,6 @@ void *Gff4::StructReader::GetListPtrById(void *__restrict out, unsigned int id)
     o[2] = 0;
     return out;
 }
-
-void dao_emit_StructReader_comdats(Gff4::StructReader *r, void *out, unsigned int id, const void *vref,
-                                   const float *def);
 
 // FUNCTION: 0x0058B7E0
 void GraphicsStructures::PHYLoader::ReadPHYCollisionObject(Gff4::StructReader *reader)

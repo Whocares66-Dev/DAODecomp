@@ -10,7 +10,3 @@ ModuleResourceManager::ModuleResourceManager() : packageNames(0)
 }
 
 // FUNCTION: 0x005DB760 ModuleResourceManager::~ModuleResourceManager
-void ModuleResourceManager_EmitDestructor(ModuleResourceManager *p)
-{
-    p->ModuleResourceManager::~ModuleResourceManager();
-}

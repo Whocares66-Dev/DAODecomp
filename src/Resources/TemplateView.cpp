@@ -49,9 +49,6 @@ Gff4::StructReader::StructReader(void *base, unsigned int size, unsigned int typ
     }
 }
 
-void dao_emit_StructReader_comdats(Gff4::StructReader *r, void *out, unsigned int id, const void *vref,
-                                   const float *def);
-
 // From src/Resources/0x004D5120_Gff4_ListReader_GetStructReader.cpp
 // FUNCTION: 0x004D5120
 Gff4::StructReader Gff4::ListReader::GetStructReader(unsigned int index)

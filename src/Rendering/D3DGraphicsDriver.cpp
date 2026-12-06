@@ -1575,10 +1575,6 @@ unsigned ToD3DXImageFileFormat(unsigned format);
 
 } // namespace D3DDriver
 
-inline ECFileAccess::PNGFileAccess::~PNGFileAccess()
-{
-}
-
 // FUNCTION: 0x00869F30
 Graphics::SwapChain *D3DDriver::D3DGraphicsDriver::CreateSwapChain(HWND__ *hwnd, int p2, int p3, bool p4, int p5,
                                                                    bool p6)

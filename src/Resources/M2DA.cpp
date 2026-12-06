@@ -385,9 +385,6 @@ unsigned char Gff4::StructReader::ReadByteById(unsigned int fieldId, unsigned ch
     return ReadByte(f, defaultValue);
 }
 
-void dao_emit_StructReader_comdats(Gff4::StructReader *r, void *out, unsigned int id, const void *vref,
-                                   const float *def);
-
 // From src/Resources/0x004EC0E0_M2DA_FindColumn.cpp
 // FUNCTION: 0x004EC0E0
 int M2DA::FindColumn(unsigned int columnHash)

@@ -56,12 +56,6 @@ Physics::PhysicsTriggerReport::PhysicsTriggerReport()
     handler = 0;
 }
 
-// From src/Physics/0x00838DD0_Physics_TriggerEventObj_TriggerEventObj.cpp
-// FUNCTION: 0x00838DD0
-inline Physics::TriggerEventObj::~TriggerEventObj()
-{
-}
-
 // folded in the exe with Stub::SetDword_0x4 (0x00837BF0)
 __declspec(noinline) void Physics::PhysicsTriggerReport::SetHandler(void *h)
 {
@@ -86,13 +80,6 @@ Physics::PhysicsTrigger::PhysicsTrigger(int p)
     unk4 = p;
 }
 
-#pragma inline_depth(0)
-void dao_emit_TriggerEventObj_dtor(Physics::TriggerEventObj *p)
-{
-    p->Physics::TriggerEventObj::~TriggerEventObj();
-}
-
-#pragma inline_depth()
 // From src/Physics/0x00838E00_Physics_PhysicsTrigger_PhysicsTrigger.cpp
 // FUNCTION: 0x00838E00
 Physics::PhysicsTrigger::~PhysicsTrigger()

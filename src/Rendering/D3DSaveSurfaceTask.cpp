@@ -14,11 +14,6 @@ namespace ECMemory
 {
 }
 
-// The original builds the PNG writer with its destructor inline.
-inline ECFileAccess::PNGFileAccess::~PNGFileAccess()
-{
-}
-
 // From
 // src/Rendering/0x008794A0_D3DDriver_D3DSaveSurfaceTask_D3DSaveSurfaceTask.cpp
 // FUNCTION: 0x008794A0

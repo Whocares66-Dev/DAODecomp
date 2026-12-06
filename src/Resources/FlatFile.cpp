@@ -80,7 +80,6 @@ static __forceinline int AddUniqueTemplate(ECBase::ECDynArray<Template> &templat
 }
 
 } // namespace Gff4
-int dao_emit_FlatFile_AddString(Gff4::FlatFile *f, void *name);
 
 #include <vector>
 #include <list>

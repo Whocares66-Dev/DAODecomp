@@ -35,12 +35,13 @@ extern const unsigned char DAT_00AF0462;
 
 extern "C" unsigned long __stdcall GetTickCount(); // called through the import thunk, not dllimport
 
-int swprintf(wchar_t *buffer, const wchar_t *format, ...);
-
 inline IniFile::~IniFile()
 {
     Clear();
 }
+
+// The CRT's inline swprintf (<swprintf.inl>), first used in link order by this unit.
+// FUNCTION: 0x004BF090 swprintf
 
 // FUNCTION: 0x004BF0B0
 ECBase::ECString ECLog::GetChannelName(unsigned int id)

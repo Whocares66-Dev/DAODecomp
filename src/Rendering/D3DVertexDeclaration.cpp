@@ -28,11 +28,6 @@ extern const unsigned int DAT_00AF0448;
 
 extern const unsigned int DAT_00AF0458;
 
-// The original builds the PNG writer with its destructor inline.
-inline ECFileAccess::PNGFileAccess::~PNGFileAccess()
-{
-}
-
 // FLAGS: /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR /IC:/toolchains/dxsdk-nov2007/x/Include
 #include "D3DDriver/D3DVertexDeclaration.h"
 #include "D3DDriver/D3DStateCache.h"

@@ -115,10 +115,6 @@ extern const unsigned int DAT_00AF0448;
 
 extern const unsigned int DAT_00AF0458;
 
-inline ECFileAccess::PNGFileAccess::~PNGFileAccess()
-{
-}
-
 static __forceinline const ECBase::ECString &FindAlias(const ECBase::ECString &name)
 {
     return ECFileAccess::Aliases::Get()->Find(name);
@@ -198,6 +194,10 @@ unsigned int UploadScreenshotsMessage::GetType::s_guard;
 Messages::ClassInfo SelectNoneAllScreenshotsMessage::s_classInfo = {-1, 0};
 
 unsigned int SelectNoneAllScreenshotsMessage::GetType::s_guard;
+
+// PNGFileAccess's inline destructor and its vftable's deleting destructor, first emitted by this unit.
+// FUNCTION: 0x00720750 ECFileAccess::PNGFileAccess::~PNGFileAccess
+// FUNCTION: 0x00720760 ECFileAccess::PNGFileAccess::`scalar deleting destructor'
 
 // FUNCTION: 0x00720790
 void GUI::GUIScreenshots::OnShow()

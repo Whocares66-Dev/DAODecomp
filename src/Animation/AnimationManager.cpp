@@ -770,9 +770,6 @@ void Graphics::ISceneSubManager::OnObjectEvent(void *object, int kind)
     }
 }
 
-// FUNCTION: 0x00AD8950 `Animation::AnimationManager::FindTree'::`2'::`dynamic atexit destructor for 's_keyString''
-// FUNCTION: 0x00AD8960 `Animation::AnimationManager::FindAnimation'::`2'::`dynamic atexit destructor for 's_keyString''
-
 #pragma bss_seg(push, ".bss$inf1")
 static float DAT_00c39594 = std::numeric_limits<float>::infinity();
 #pragma bss_seg(pop)
@@ -783,3 +780,6 @@ static double DAT_00c39598 = std::numeric_limits<double>::infinity();
 
 // FUNCTION: 0x00AD3630 `dynamic initializer for 'DAT_00c39594''
 // FUNCTION: 0x00AD3640 `dynamic initializer for 'DAT_00c39598''
+
+// FUNCTION: 0x00AD8950 `Animation::AnimationManager::FindTree'::`2'::`dynamic atexit destructor for 's_keyString''
+// FUNCTION: 0x00AD8960 `Animation::AnimationManager::FindAnimation'::`2'::`dynamic atexit destructor for 's_keyString''
