@@ -1,4 +1,4 @@
-// Pure Bucket A SmartData cluster 0x006F15E0..0x006F6E20 (22 fns, span 0x5840).
+// Pure Bucket A SmartData cluster 0x006F15E0..0x006F1B10 (11 fns, span 0x530).
 #include "PCH/DataPCH.h"
 #include "SmartData/TokenPath.h"
 #include "SmartData/Attribute.h"
@@ -1874,103 +1874,6 @@ inline __declspec(noinline) SmartData::Attribute<
 {
 }
 
-// FUNCTION: 0x006F39D0
-template <>
-inline __declspec(noinline) void SmartData::Attribute<
-    ECBase::ECDynArray<SmartData::Attribute<TlkString, SmartData::NoMemberLookup> >,
-    SmartData::IndexedMemberLookup>::SetFromText(void *text)
-{
-    T local(*GetValueAddress());
-    ArrayFromText(text, &local);
-    Set(local);
-}
-
-// FUNCTION: 0x006F5C20
-template <>
-inline __declspec(noinline) void SmartData::Attribute<unsigned short, SmartData::NoMemberLookup>::SetFromText(
-    void *text)
-{
-    unsigned short value = Get();
-    Convert::StringToUint16(*static_cast<const ECBase::ECString *>(text), &value);
-    Set(value);
-}
-
-// From src/Data/0x006F5C60_SmartData_Attribute_GetTextInto.cpp
-// FUNCTION: 0x006F5C60
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<unsigned short, SmartData::NoMemberLookup,
-                                                       SmartData::InternalStorage,
-                                                       SmartData::ObserverNotification>::GetTextInto(void *out)
-{
-    unsigned short value = Get();
-    Convert::Uint16ToString(&value, (ECBase::ECString *)out);
-    return out;
-}
-
-// FUNCTION: 0x006F6B40
-template <>
-inline __declspec(noinline) SmartData::Attribute<JournalEntry *, SmartData::PointerMemberLookup>::Attribute(
-    const Attribute &other) throw()
-    : InternalStorage<JournalEntry *>(other.value)
-{
-}
-
-// FUNCTION: 0x006F6B70
-template <>
-inline __declspec(noinline) SmartData::Attribute<ChanterBoard *, SmartData::PointerMemberLookup>::Attribute(
-    const Attribute &other) throw()
-    : InternalStorage<ChanterBoard *>(other.value)
-{
-}
-
-// FUNCTION: 0x006F6BA0
-template <>
-inline __declspec(noinline) SmartData::Attribute<
-    ECBase::ECDynArray<JournalEntry *>, SmartData::IndexedPointerMemberLookup>::Attribute(const Attribute &other)
-    : InternalStorage<ECBase::ECDynArray<JournalEntry *> >(other.value)
-{
-}
-
-// FUNCTION: 0x006F6C20
-template <>
-inline __declspec(noinline) SmartData::Attribute<
-    ECBase::ECDynArray<PlotGroup *>, SmartData::IndexedPointerMemberLookup>::Attribute(const Attribute &other)
-    : InternalStorage<ECBase::ECDynArray<PlotGroup *> >(other.value)
-{
-}
-
-// FUNCTION: 0x006F6CA0
-template <>
-inline __declspec(noinline) SmartData::Attribute<
-    ECBase::ECDynArray<CodexGroup *>, SmartData::IndexedPointerMemberLookup>::Attribute(const Attribute &other)
-    : InternalStorage<ECBase::ECDynArray<CodexGroup *> >(other.value)
-{
-}
-
-// FUNCTION: 0x006F6D20
-template <>
-inline __declspec(noinline) SmartData::Attribute<
-    ECBase::ECDynArray<CCObject *>, SmartData::IndexedPointerMemberLookup>::Attribute(const Attribute &other)
-    : InternalStorage<ECBase::ECDynArray<CCObject *> >(other.value)
-{
-}
-
-// FUNCTION: 0x006F6DA0
-template <>
-inline __declspec(noinline) SmartData::Attribute<
-    ECBase::ECDynArray<PlotTip *>, SmartData::IndexedPointerMemberLookup>::Attribute(const Attribute &other)
-    : InternalStorage<ECBase::ECDynArray<PlotTip *> >(other.value)
-{
-}
-
-// FUNCTION: 0x006F6E20
-template <>
-inline __declspec(noinline) SmartData::Attribute<
-    ECBase::ECDynArray<ConversationRecord *>, SmartData::IndexedPointerMemberLookup>::Attribute(const Attribute &other)
-    : InternalStorage<ECBase::ECDynArray<ConversationRecord *> >(other.value)
-{
-}
-
 void EmitSmartDataJournalSpecializations(void *p)
 {
     {
@@ -2030,59 +1933,5 @@ void EmitSmartDataJournalSpecializations(void *p)
         typedef SmartData::Attribute<ECBase::ECDynArray<ConversationRecord *>, SmartData::IndexedPointerMemberLookup>
             EmitAttrT_276;
         new (p) EmitAttrT_276(*static_cast<ECBase::ECDynArray<ConversationRecord *> const *>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<TlkString, SmartData::NoMemberLookup> >,
-                                     SmartData::IndexedMemberLookup>
-            EmitAttrT_277;
-        static_cast<EmitAttrT_277 *>(p)->EmitAttrT_277::SetFromText(static_cast<void *>(0));
-    }
-    {
-        typedef SmartData::Attribute<unsigned short, SmartData::NoMemberLookup> EmitAttrT_278;
-        static_cast<EmitAttrT_278 *>(p)->EmitAttrT_278::SetFromText(static_cast<void *>(0));
-    }
-    {
-        typedef SmartData::Attribute<JournalEntry *, SmartData::PointerMemberLookup> EmitAttrT_279;
-        new (p) EmitAttrT_279(*static_cast<const EmitAttrT_279 *>(0));
-    }
-    {
-        typedef SmartData::Attribute<ChanterBoard *, SmartData::PointerMemberLookup> EmitAttrT_280;
-        new (p) EmitAttrT_280(*static_cast<const EmitAttrT_280 *>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<JournalEntry *>, SmartData::IndexedPointerMemberLookup>
-            EmitAttrT_281;
-        new (p) EmitAttrT_281(*static_cast<const EmitAttrT_281 *>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<PlotGroup *>, SmartData::IndexedPointerMemberLookup>
-            EmitAttrT_282;
-        new (p) EmitAttrT_282(*static_cast<const EmitAttrT_282 *>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<CodexGroup *>, SmartData::IndexedPointerMemberLookup>
-            EmitAttrT_283;
-        new (p) EmitAttrT_283(*static_cast<const EmitAttrT_283 *>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<CCObject *>, SmartData::IndexedPointerMemberLookup>
-            EmitAttrT_284;
-        new (p) EmitAttrT_284(*static_cast<const EmitAttrT_284 *>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<PlotTip *>, SmartData::IndexedPointerMemberLookup>
-            EmitAttrT_285;
-        new (p) EmitAttrT_285(*static_cast<const EmitAttrT_285 *>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<ConversationRecord *>, SmartData::IndexedPointerMemberLookup>
-            EmitAttrT_286;
-        new (p) EmitAttrT_286(*static_cast<const EmitAttrT_286 *>(0));
-    }
-    {
-        typedef SmartData::Attribute<unsigned short, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_37;
-        static_cast<EmitAttrT_37 *>(p)->EmitAttrT_37::GetTextInto(static_cast<void *>(0));
     }
 }

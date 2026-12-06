@@ -111,6 +111,21 @@ extern CClientOptions *g_ClientOptions;
 
 extern ECBase::ECString g_emptyString;
 
+template <> bool *SmartData::Attribute<bool>::GetValueAddress();
+template <> int SmartData::Attribute<int>::Get() const throw();
+template <> ECBase::ECString *SmartData::Attribute<ECBase::ECString>::GetValueAddress();
+template <> SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup>::~Attribute();
+template <> SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup>::Attribute(const ECBase::ECString &);
+template <> SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup>::Attribute(const Attribute &);
+template <> SmartData::Attribute<int, SmartData::NoMemberLookup>::~Attribute();
+template <> SmartData::Attribute<int, SmartData::NoMemberLookup>::Attribute(const int &) throw();
+template <> SmartData::Attribute<int, SmartData::NoMemberLookup>::Attribute(const Attribute &) throw();
+template <> SmartData::Attribute<bool, SmartData::NoMemberLookup>::~Attribute();
+template <> SmartData::Attribute<bool, SmartData::NoMemberLookup>::Attribute(const bool &) throw();
+template <> SmartData::Attribute<bool, SmartData::NoMemberLookup>::Attribute(const Attribute &) throw();
+template <> SmartData::Attribute<TlkString, SmartData::NoMemberLookup>::~Attribute();
+template <> ECBase::ECDynArray<ECBase::ECString>::ECDynArray(unsigned int);
+
 __forceinline ECFileAccess::DirectoryEntry::DirectoryEntry() : lastWriteTime(0), fileSize(0), isDirectory(false)
 {
 }
@@ -360,15 +375,6 @@ ECBase::ECString SaveLoadProxy::ScreenshotPath(const ECBase::ECString &character
 template <> void DefaultSet<int>::Insert(const int *value);
 
 template <> bool DefaultSet<int>::Contains(const int *key);
-
-// From src/Save/0x006D1530_SaveLoadProxy_RegisterHandler_DeleteHeroMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<SaveLoadProxy, DeleteHeroMessage, &SaveLoadProxy::HandleMessage>
-    DeleteHeroHandler;
-
-template <> inline DeleteHeroHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(static_cast<bool (SaveLoadProxy::*)(const DeleteHeroMessage &)>(&SaveLoadProxy::HandleMessage));
-}
 
 // FUNCTION: 0x006CB8D0
 void SaveLoadProxy::SetLastPlayedGame(ECBase::ECString *path)
@@ -1573,7 +1579,19 @@ void SaveLoadProxy::RegisterHandler_RefreshHeroesForImportMessage()
 // FUNCTION: 0x006D1530
 void SaveLoadProxy::RegisterHandler_DeleteHeroMessage()
 {
-    DeleteHeroHandler *h = new DeleteHeroHandler();
+    typedef Messages::Private::MemberFunctionMessageHandler<SaveLoadProxy, DeleteHeroMessage,
+                                                            &SaveLoadProxy::HandleMessage>
+        Handler_0x006D1530;
+    Handler_0x006D1530 *h = (Handler_0x006D1530 *)::operator new(0x10);
+    if (h != 0)
+    {
+        h->Handler_0x006D1530::MemberFunctionMessageHandler();
+        h->SetHandlerFn(static_cast<bool (SaveLoadProxy::*)(const DeleteHeroMessage &)>(&SaveLoadProxy::HandleMessage));
+    }
+    else
+    {
+        h = 0;
+    }
     if ((DeleteHeroMessage::GetType::s_guard & 1) == 0)
     {
         DeleteHeroMessage::GetType::s_guard |= 1;

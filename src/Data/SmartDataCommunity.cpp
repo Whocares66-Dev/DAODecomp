@@ -1,4 +1,4 @@
-// Pure Bucket A SmartData cluster 0x00624970..0x0062A120 (22 fns, span 0x57B0).
+// Pure Bucket A SmartData cluster 0x00624970..0x00625080 (15 fns, span 0x710).
 #include "PCH/DataPCH.h"
 #include "SmartData/TokenPath.h"
 #include "SmartData/Attribute.h"
@@ -1936,83 +1936,8 @@ inline __declspec(noinline) SmartData::Attribute<ECBase::ECDynArray<GUI::GUIComm
 {
 }
 
-// FUNCTION: 0x006287C0
-template <>
-inline __declspec(noinline) SmartData::Attribute<ECBase::ECDynArray<Alert *>,
-                                                 SmartData::IndexedPointerMemberLookup>::~Attribute()
-{
-}
-
-// FUNCTION: 0x00628840
-template <>
-void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<Alert *> >::GetMemberName(
-    ECBase::ECDynArray<Alert *> *array, unsigned int index)
-{
-    static ECBase::ECString s_name;
-    s_name.IntToWide(index);
-    return &s_name;
-}
-
-// FUNCTION: 0x006288C0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<
-    ECBase::ECDynArray<Alert *>, SmartData::IndexedPointerMemberLookup>::GetMemberName(unsigned int key)
-{
-    return SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<Alert *> >::GetMemberName(GetValueAddress(), key);
-}
-
-// From
-// src/Data/0x006288E0_SmartData_PointerArrayMemberIteratorImpl_GetValue.cpp
-// FUNCTION: 0x006288E0
-template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<Alert *> >::GetValue()
-{
-    Alert **p = view->GetOrDefault(index);
-    if (*p != 0)
-        return (void *)((char *)*p + 0x1c);
-    return (void *)0;
-}
-
-// FUNCTION: 0x00628920
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<ECBase::ECDynArray<Alert *>,
-                                                       SmartData::IndexedPointerMemberLookup>::CreateMemberIterator()
-{
-    SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<Alert *> > *iterator =
-        static_cast<SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<Alert *> > *>(operator new(
-            sizeof(SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<Alert *> >)));
-    if (iterator)
-    {
-        iterator->view = &value;
-        new (iterator) SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<Alert *> >;
-        iterator->index = 0;
-        return iterator;
-    }
-    return 0;
-}
-
-// FUNCTION: 0x00628A90
-template <>
-inline __declspec(noinline) SmartData::Attribute<ECBase::ECDynArray<Alert *>, SmartData::IndexedPointerMemberLookup>::
-    Attribute(ECBase::ECDynArray<Alert *> const &value)
-    : InternalStorage<ECBase::ECDynArray<Alert *> >(value)
-{
-}
-
-// FUNCTION: 0x0062A120
-template <>
-inline __declspec(noinline) SmartData::Attribute<AbilityInstance *, SmartData::PointerMemberLookup>::Attribute(
-    const Attribute &other) throw()
-    : InternalStorage<AbilityInstance *>(other.value)
-{
-}
-
 namespace SmartData
 {
-template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<Alert *> >::IsValid()
-{
-    return index >= 0 && index < (int)view->size();
-}
-template <>
 bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::GUICommunityFeatures::tagFilterData *> >::IsValid()
 {
     return index >= 0 && index < (int)view->size();
@@ -2023,10 +1948,6 @@ template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::GUIScree
 }
 } // namespace SmartData
 
-void ConstructPointerArrayIterator3(void *storage)
-{
-    new (storage) SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<Alert *> >;
-}
 void ConstructPointerArrayIterator21(void *storage)
 {
     new (storage) SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::GUIScreenshotInfo *> >;
@@ -2098,26 +2019,6 @@ void EmitSmartDataCommunitySpecializations(void *p)
                                      SmartData::IndexedPointerMemberLookup>
             EmitAttrT_113;
         new (p) EmitAttrT_113(*static_cast<const EmitAttrT_113 *>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<Alert *>, SmartData::IndexedPointerMemberLookup> EmitAttrT_114;
-        static_cast<EmitAttrT_114 *>(p)->EmitAttrT_114::~Attribute();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<Alert *>, SmartData::IndexedPointerMemberLookup> EmitAttrT_115;
-        static_cast<EmitAttrT_115 *>(p)->EmitAttrT_115::GetMemberName(static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<Alert *>, SmartData::IndexedPointerMemberLookup> EmitAttrT_116;
-        static_cast<EmitAttrT_116 *>(p)->EmitAttrT_116::CreateMemberIterator();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<Alert *>, SmartData::IndexedPointerMemberLookup> EmitAttrT_117;
-        new (p) EmitAttrT_117(*static_cast<ECBase::ECDynArray<Alert *> const *>(0));
-    }
-    {
-        typedef SmartData::Attribute<AbilityInstance *, SmartData::PointerMemberLookup> EmitAttrT_118;
-        new (p) EmitAttrT_118(*static_cast<const EmitAttrT_118 *>(0));
     }
     {
         typedef SmartData::Attribute<ECBase::ECDynArray<GUI::GUIScreenshotInfo *>,

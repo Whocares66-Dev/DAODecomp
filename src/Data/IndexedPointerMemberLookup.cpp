@@ -1,4 +1,4 @@
-// Pure Bucket A SmartData cluster 0x007AE9D0..0x007B27C0 (3 fns, span 0x3DF0).
+// Pure Bucket A SmartData cluster 0x007AE9D0..0x007AEA70 (2 fns, span 0xA0).
 #include "PCH/DataPCH.h"
 #include "SmartData/TokenPath.h"
 #include "SmartData/Attribute.h"
@@ -1791,16 +1791,6 @@ template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<P
     return (void *)0;
 }
 
-// From src/Data/0x007B27C0_SmartData_Attribute_Attribute.cpp
-// FUNCTION: 0x007B27C0
-template <>
-inline __declspec(noinline) SmartData::Attribute<unsigned char, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                                 SmartData::ObserverNotification>::Attribute(const Attribute
-                                                                                                 &other) throw()
-    : InternalStorage<unsigned char>(other.value)
-{
-}
-
 namespace SmartData
 {
 template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PartyTacticEntry *> >::IsValid()
@@ -1812,14 +1802,4 @@ template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PartyTacticEn
 void ConstructPointerArrayIterator38(void *storage)
 {
     new (storage) SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PartyTacticEntry *> >;
-}
-
-void EmitIndexedPointerMemberLookupSpecializations(void *p)
-{
-    {
-        typedef SmartData::Attribute<unsigned char, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_30;
-        new (p) EmitAttrT_30(*static_cast<const EmitAttrT_30 *>(0));
-    }
 }
