@@ -1773,6 +1773,9 @@ TintBlock &TintBlock::operator=(const TintBlock &source)
     return *this;
 }
 
+// Compiler-emitted COMDAT: the base destructor of CWalkHitInfo (its constructor 0x006A43F0 emits the vftable).
+// FUNCTION: 0x0069F740 Math::CollisionOutputParameter::~CollisionOutputParameter
+
 // From src/Game/0x0069F750_MoveUpdateFrame_MoveUpdateFrame.cpp
 // FUNCTION: 0x0069F750
 MoveUpdateFrame::MoveUpdateFrame()
@@ -1780,6 +1783,12 @@ MoveUpdateFrame::MoveUpdateFrame()
 {
     area = 0;
     targetObject = 0;
+}
+
+// FUNCTION: 0x0069F780
+StringHandlePair::~StringHandlePair()
+{
+    res.Release();
 }
 
 // FUNCTION: 0x0069F7E0
@@ -1798,6 +1807,52 @@ inline __declspec(noinline) Messages::ClassInfo *CCCreature::StaticClassInfo(){
 SubActionProgress *CCObject::GetOrCreateSubActionProgress()
 {
     return 0;
+}
+
+// FUNCTION: 0x0069F990
+StringHandlePair::StringHandlePair(const ECBase::ECString &name, const void *handle)
+    : text(name), res(*(const Resources *)handle)
+{
+}
+
+// FUNCTION: 0x0069F9F0
+void Gff4::BlockRef::SetReferenceNull()
+{
+    block->RemoveChild(blockOffset);
+}
+
+// FUNCTION: 0x0069FA00
+int ItemRepository::CountItemsIf(unsigned char (*predicate)(CCItem *))
+{
+    int count = 0;
+    ItemIteratorHandle handle(this);
+
+    while (handle.handle ? static_cast<ItemIteratorImpl *>(handle.handle)->IsValidBool() : false)
+    {
+        if (!handle.handle)
+            break;
+        CCItem *item = static_cast<CCItem *>(static_cast<ItemIteratorImpl *>(handle.handle)->Current());
+        if (item && predicate(item))
+            ++count;
+        if (!handle.handle)
+            break;
+        static_cast<ItemIteratorImpl *>(handle.handle)->Next();
+    }
+    return count;
+}
+
+// FUNCTION: 0x0069FAB0
+StringHandlePair::StringHandlePair(const StringHandlePair &source) : text(source.text), res(source.res)
+{
+}
+
+// FUNCTION: 0x0069FCC0
+void CreaturePoolRef::Ensure(const ECBase::ECString &name)
+{
+    if (ptr == 0)
+    {
+        ptr = new CreaturePool(name);
+    }
 }
 
 // FUNCTION: 0x0069FE20
@@ -4208,6 +4263,30 @@ void CCCreature::UpdateModelOnScreen()
         }
     }
     modelOnScreen = 1;
+}
+
+// FUNCTION: 0x006A4360
+void EffectGUIInfo::SyncFromEffect(void *effect)
+{
+    CGameEffect *e = (CGameEffect *)effect;
+    a58.Set(e->abilityId);
+    if (e->duration == 0)
+    {
+        a68.Set(0.0f);
+    }
+    else
+    {
+        a68.Set((float)(e->duration - e->elapsed) / (float)e->duration);
+    }
+    a78.Set(e->duration - e->elapsed);
+    a88.Set(e->ConsidersHostile());
+}
+
+// FUNCTION: 0x006A43F0
+CWalkHitInfo::CWalkHitInfo()
+{
+    unk40 = 0;
+    unk44 = 0;
 }
 
 // FUNCTION: 0x006A4440
