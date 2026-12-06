@@ -82,8 +82,6 @@ template __declspec(noinline) void std::vector<PartyTacticEntry *>::resize(unsig
 
 #pragma intrinsic(_ReadBarrier)
 
-template __declspec(noinline) std::vector<PartyTacticEntry *>::size_type std::vector<PartyTacticEntry *>::size() const;
-
 static __forceinline IntAttr &PresetIdAt(ECBase::ECDynArray<IntAttr> &ids, unsigned int i)
 {
     IntAttr *first = ids.RawFirst();
@@ -247,15 +245,9 @@ void PartyTacticEntry::RefreshItem(bool flag)
 void PartyTactics::RefreshAllItems(bool flag)
 {
     ECBase::ECDynArray<PartyTacticEntry *> *list = tacticsList.GetValueAddress();
-    unsigned int i = 0;
-    if (list->size() > 0)
+    for (unsigned int i = 0; i < list->size(); ++i)
     {
-        do
-        {
-            PartyTacticEntry **pp = &(*list)[i];
-            (*pp)->RefreshItem(flag);
-            ++i;
-        } while (i < list->size());
+        (*list)[i]->RefreshItem(flag);
     }
 }
 
