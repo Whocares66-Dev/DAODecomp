@@ -4454,7 +4454,7 @@ int CVirtualMachineCommands::ReceiveFromDebugger(void *buffer, void *length)
 // FUNCTION: 0x00653650
 int ScriptCommand::PRINTRESOURCE(int, int)
 {
-    ECBase::ECString name;
+    CScriptEvent::ResourceName name;
     int value;
     if (g_pVirtualMachine->StackPopResource(&name) == 0)
         return VMError::StackUnderflow;
@@ -4650,7 +4650,7 @@ int ScriptCommand::GETM2DASTRING(int, int argc)
 int ScriptCommand::GETM2DARESOURCE(int, int argc)
 {
     ECBase::ECString column;
-    ECBase::ECString result;
+    CScriptEvent::ResourceName result;
     int tableId = -1;
     ECBase::ECString name;
     int row;
@@ -4872,7 +4872,7 @@ int ScriptCommand::GETM2DACOLUMNS(int, int)
 // FUNCTION: 0x00654B50
 int ScriptCommand::GETTLKTABLESTRING(int, int)
 {
-    ECBase::ECString s1;
+    CScriptEvent::ResourceName s1;
     ECBase::ECString s2;
     int flag;
     int id;
@@ -5482,7 +5482,7 @@ void *DisplayFloatyMessage::GetName()
 // FUNCTION: 0x00655E90
 int ScriptCommand::RESOURCETOSTRING(int, int)
 {
-    ECBase::ECString res;
+    CScriptEvent::ResourceName res;
     ECBase::ECString str;
     if (g_pVirtualMachine->StackPopResource(&res) == 0)
         return VMError::StackUnderflow;
@@ -6322,7 +6322,7 @@ int ScriptCommand::GETLOCALRESOURCE(int, int)
     unsigned int keyStorage[2];
     ScriptVariableKey &key = *(ScriptVariableKey *)keyStorage;
     ECBase::ECString name;
-    ECBase::ECString result;
+    CScriptEvent::ResourceName result;
     if (g_pVirtualMachine->StackPopObject(&id) == 0)
         return Scripting::VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopString(&name) == 0)
@@ -6367,7 +6367,7 @@ int ScriptCommand::SETLOCALRESOURCE(int, int)
 {
     int id;
     ECBase::ECString name;
-    ECBase::ECString res;
+    CScriptEvent::ResourceName res;
     unsigned int keyStorage[sizeof(ScriptVariableKey) / sizeof(unsigned int)];
     ScriptVariableKey &key = *(ScriptVariableKey *)keyStorage;
     if (g_pVirtualMachine->StackPopObject(&id) == 0)
@@ -7017,7 +7017,7 @@ int ScriptCommand::GETEVENTRESOURCE(int, int)
 {
     CScriptEvent *ev;
     int idx;
-    ECBase::ECString s;
+    CScriptEvent::ResourceName s;
     if (g_pVirtualMachine->StackPopEngineStructure(0, (void **)&ev) == 0)
         return Scripting::VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopInteger(&idx) == 0)
@@ -7044,7 +7044,7 @@ int ScriptCommand::SETEVENTRESOURCE(int, int)
 {
     CScriptEvent *backend;
     int idx;
-    ECBase::ECString s;
+    CScriptEvent::ResourceName s;
     if (g_pVirtualMachine->StackPopEngineStructure(0, (void **)&backend) == 0)
         return Scripting::VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopInteger(&idx) == 0)
@@ -10063,7 +10063,7 @@ int ScriptCommand::SETFOLLOWPARTYLEADER(int, int)
 // FUNCTION: 0x0065ECB0
 int ScriptCommand::PLAYMOVIE(int, int)
 {
-    ECBase::ECString name;
+    CScriptEvent::ResourceName name;
     if (g_pVirtualMachine->StackPopResource(&name) == 0)
         return Scripting::VMError::StackUnderflow;
     GameModeController *ctl = g_clientExoApp->gameModeController;
