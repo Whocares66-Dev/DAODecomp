@@ -1,4 +1,6 @@
+#include "PCH/GamePCH.h"
 #include "GameModeFlyCam.h"
+#include "CClientExoApp.h"
 #include "MapWithDescriptor.h"
 #include "GameMode.h"
 #include "CameraRig.h"

@@ -35,6 +35,16 @@
 #include "Renderer/FrameBufferStage.h"
 #include "ECBase/ECDynArrayOps.h"
 
+int Graphics::MaterialPass::s_frameStat;
+
+char *Graphics::MaterialPass::s_parameterPoolBlock;
+
+unsigned int Graphics::MaterialPass::s_parameterPoolUsed;
+
+// FUNCTION: 0x00ACF210 `dynamic initializer for 'Graphics::MaterialPass::s_parameterPoolFullBlocks''
+// FUNCTION: 0x00AD5B00 `dynamic atexit destructor for 'Graphics::MaterialPass::s_parameterPoolFullBlocks''
+ECBase::ECDynArray<char *> Graphics::MaterialPass::s_parameterPoolFullBlocks;
+
 // FUNCTION: 0x00ACF270 `dynamic initializer for 'ECBase::ECDynArray<D3DDriver::ShaderConstant>::s_default''
 // FUNCTION: 0x00AD5AD0 `dynamic atexit destructor for 'ECBase::ECDynArray<D3DDriver::ShaderConstant>::s_default''
 
@@ -81,14 +91,6 @@ bool __cdecl ProvideShaderParameter(MaterialParam *param, Renderer::RenderContex
 extern unsigned int g_materialApplyGeneration;
 
 extern Graphics::MaterialPass *g_lastAppliedMaterialPass;
-
-int Graphics::MaterialPass::s_frameStat;
-
-char *Graphics::MaterialPass::s_parameterPoolBlock;
-
-unsigned int Graphics::MaterialPass::s_parameterPoolUsed;
-
-ECBase::ECDynArray<char *> Graphics::MaterialPass::s_parameterPoolFullBlocks;
 
 template __declspec(noinline) bool std::vector<char *>::empty() const;
 

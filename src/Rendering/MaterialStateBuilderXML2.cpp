@@ -37,6 +37,8 @@ MaterialShader::MaterialShader(const ECBase::ECString *n, int kind) : name(*n)
 
 } // namespace Graphics
 
+// FUNCTION: 0x00ACF2A0 `dynamic initializer for 'ECBase::ECDynArray<std::basic_string<wchar_t,std::char_traits<wchar_t>,ECMemory::StringAllocator<wchar_t> > >::s_default''
+// FUNCTION: 0x00AD5B40 `dynamic atexit destructor for 'ECBase::ECDynArray<std::basic_string<wchar_t,std::char_traits<wchar_t>,ECMemory::StringAllocator<wchar_t> > >::s_default''
 // FUNCTION: 0x0050D9B0 ECBase::ECDynArray<std::basic_string<wchar_t,std::char_traits<wchar_t>,ECMemory::StringAllocator<wchar_t> > >::Back
 template ECBase::PoolString &ECBase::ECDynArray<ECBase::PoolString>::Back();
 

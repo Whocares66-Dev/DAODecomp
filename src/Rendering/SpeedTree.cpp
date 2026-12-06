@@ -3,6 +3,7 @@
 
 #include "PCH/GraphicsPCH.h"
 #include "SpeedTree.h"
+#include "CClientExoApp.h"
 #include "CSpeedTreeRT.h"
 #include "ECSpeedTreeAllocator.h"
 #include "Eclipse/IGraphicsInternal.h"
