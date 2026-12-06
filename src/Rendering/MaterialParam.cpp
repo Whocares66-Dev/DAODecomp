@@ -512,7 +512,7 @@ Graphics::MaterialParamVector4Array::MaterialParamVector4Array(const void *name)
 // From
 // src/Rendering/0x00510090_Graphics_MaterialParamVector4ArrayRef_SetValue.cpp
 // FUNCTION: 0x00510090
-void Graphics::MaterialParamVector4ArrayRef::SetValue(const void *data, unsigned int size, void *block)
+inline void Graphics::MaterialParamVector4ArrayRef::SetValue(const void *data, unsigned int size, void *block)
 {
     ((Graphics::MaterialParameterBlock *)block)->WriteParameter(this, (void *)data, size);
 }
@@ -615,7 +615,7 @@ template <class T> void TemplateShaderParamRef<T>::vf2C(T *value)
 }
 
 // FUNCTION: 0x005103C0
-template <> void TemplateShaderParamRef<float>::GetMemoryFootprint(int *own, int *children)
+template <> inline void TemplateShaderParamRef<float>::GetMemoryFootprint(int *own, int *children)
 {
     int baseSize;
     int baseChildren;
@@ -626,18 +626,10 @@ template <> void TemplateShaderParamRef<float>::GetMemoryFootprint(int *own, int
     *children += baseChildren;
 }
 
-} // namespace Graphics
+// FUNCTION: 0x00510400 Graphics::TemplateShaderParamRef<Math::Vector4f>::vf2C
 
-// FUNCTION: 0x00510400
-void Renderer::MoviePlayerInternal::SetVolume(int volume)
-{
-    this->volume = volume;
-}
-
-namespace Graphics
-{
 // FUNCTION: 0x00510410
-template <> void TemplateShaderParamRef<Math::Vector4f>::GetMemoryFootprint(int *own, int *children)
+template <> inline void TemplateShaderParamRef<Math::Vector4f>::GetMemoryFootprint(int *own, int *children)
 {
     int baseSize;
     int baseChildren;
@@ -674,13 +666,13 @@ template <> void *TemplateShaderParamRef<Math::Vector4f>::Create(const void *nam
 }
 
 // FUNCTION: 0x005105B0
-unsigned short MaterialTextureParam::GetSamplerIndex()
+inline unsigned short MaterialTextureParam::GetSamplerIndex()
 {
     return samplerIndex;
 }
 
 // FUNCTION: 0x005105C0
-void MaterialTextureParam::SetSamplerIndex(unsigned short index)
+inline void MaterialTextureParam::SetSamplerIndex(unsigned short index)
 {
     samplerIndex = index;
 }
@@ -724,3 +716,9 @@ ECBase::PoolCharString Graphics::MaterialParam::GetSamplerName() const
     return ECBase::PoolCharString("");
 }
 } // namespace Graphics
+
+// folded in the exe with Graphics::TemplateShaderParamRef<Math::Vector4f>::vf2C (0x00510400)
+void Renderer::MoviePlayerInternal::SetVolume(int volume)
+{
+    this->volume = volume;
+}

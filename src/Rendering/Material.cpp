@@ -46,6 +46,13 @@ __forceinline bool validateMaterial(Graphics::Material *m)
     return *(volatile bool *)&m->isValid;
 }
 
+// FUNCTION: 0x00503110
+bool Graphics::Material::SetDefaultSemantic(MaterialSemantic *semantic)
+{
+    defaultSemantic = semantic;
+    return true;
+}
+
 // FUNCTION: 0x00503140
 void *Graphics::Material::FindSemanticByName(void *name)
 {

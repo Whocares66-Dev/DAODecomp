@@ -953,7 +953,7 @@ Renderer::SOFBEffectStage::SOFBEffectStage(wchar_t *effect, wchar_t *stage) : IS
 
 // From src/Rendering/0x00471830_Renderer_SOFBEffectStage_Execute.cpp
 // FUNCTION: 0x00471830
-void Renderer::SOFBEffectStage::Execute(void *objects)
+inline void Renderer::SOFBEffectStage::Execute(void *objects)
 {
     if (this->enabled != 0)
     {
@@ -963,7 +963,7 @@ void Renderer::SOFBEffectStage::Execute(void *objects)
 
 // From src/Rendering/0x00471850_Renderer_SOFBEffectStage_SOFBEffectStage.cpp
 // FUNCTION: 0x00471850
-Renderer::SOFBEffectStage::~SOFBEffectStage()
+inline Renderer::SOFBEffectStage::~SOFBEffectStage()
 {
     if (this->eventGroup)
     {

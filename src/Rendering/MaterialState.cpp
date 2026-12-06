@@ -744,7 +744,7 @@ Multithreading::SynchSafePointerListBase::~SynchSafePointerListBase()
 // From
 // src/Core/0x004FA240_Multithreading_SynchSafePointerListBase_IsUnreferenced.cpp
 // FUNCTION: 0x004FA240
-bool Multithreading::SynchSafePointerListBase::IsUnreferenced() const
+inline bool Multithreading::SynchSafePointerListBase::IsUnreferenced() const
 {
     if (strongCount == 0)
         return true;

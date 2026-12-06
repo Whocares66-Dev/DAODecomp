@@ -814,13 +814,6 @@ void Graphics::MaterialObject::Load()
     ApplyMaterialDefaults();
 }
 
-// FUNCTION: 0x00503110
-bool Graphics::Material::SetDefaultSemantic(MaterialSemantic *semantic)
-{
-    defaultSemantic = semantic;
-    return true;
-}
-
 // FUNCTION: 0x00ACF1B0 `dynamic initializer for 's_missingMaterialTag''
 // FUNCTION: 0x00AD5AB0 `dynamic atexit destructor for 's_missingMaterialTag''
 

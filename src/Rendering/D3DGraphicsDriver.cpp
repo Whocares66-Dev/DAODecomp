@@ -52,68 +52,10 @@
 #include "ECFileAccess/ImageTextInfo.h"
 #include <map>
 #include "D3DDriver/ScratchTextureKey.h"
-#include <ctype.h>
-#include <stdio.h>
-#include "WideStringStream.h"
-#include <stdlib.h>
-#include <wchar.h>
-#include <hash_map>
-#include "ECBase/ECStringHashParams.h"
-#include "GraphicsStructures/StreamDataXMLBuilder.h"
 #include <stddef.h>
-#include "IntLimits.h"
-#include "Console/Console.h"
-#include "EC/WorldTimer.h"
-#include "ECMemory/Pools.h"
-#include "Eclipse/UpdateAndRenderLoadingGUITask.h"
-#include "EclipseGame.h"
-#include "FacialAnimation/FacialAnimationManager.h"
-#include "Graphics/GraphicsCapabilitiesDriver.h"
-#include "Graphics/ISceneInstance.h"
-#include "Graphics/MaterialManager.h"
-#include "Graphics/MaterialObjectInstance.h"
-#include "Graphics/MaterialObjectManager.h"
-#include "Graphics/MaterialPass.h"
-#include "GraphicsStructures/GraphicsStructuresManager.h"
-#include "GraphicsStructures/SceneCamera.h"
-#include "GUI/ScaleformManager.h"
-#include "IGameRenderOperation.h"
-#include "Multithreading/SynchSafeDeleteQueue.h"
-#include "Renderer/LightManagerDefault.h"
-#include "Renderer/MoviePlayerInternal.h"
-#include "Renderer/RenderCommandProcessorTask.h"
-#include "Renderer/Renderer.h"
-#include "Renderer/ScaleformRenderer.h"
-#include "Renderer/ShaderParameter.h"
-#include "Renderer/ShadowMaps.h"
-#include "Renderer/SubmissionQueueNULL.h"
 #include "GraphicsStructures/VertexElement.h"
-#include "ResourceHandle.h"
-#include "SmartData/Attribute.h"
-#include "TexManager/TextureManager.h"
-#include "Graphics/DisplaySettings.h"
-#include "GFxMovieView.h"
-#include "GuiMovieRef.h"
-#include "Graphics/TextureInternal.h"
-#include "GUI/GUISystem.h"
-#include "GraphicsStructures/ObjectNodeAmbientLight.h"
-#include "Angle.h"
-#include <xmmintrin.h>
-#include "Math/Matrix4x4f.h"
-#include "Math/Vector3f.h"
-#include "GraphicsStructures/ObjectNodeLight.h"
-#include "CRoom.h"
-#include "IRoomLayout.h"
-#include "Math/VectorUA4f.h"
-#include <vector>
-#include <string>
 #include "GraphicsStructures/ObjectNode.h"
-#include "Physics/PhysicsObject.h"
-#include "Quaternion.h"
-#include "GraphicsStructures/ObjectNodeEmitter.h"
-#include "GraphicsStructures/ObjectNodeEmitterBlueprint.h"
-#include "GraphicsStructures/Morph.h"
-#include "Math/SineFade.h"
+#include "GraphicsStructures/ObjectNodeLight.h"
 #include "D3DDriver/D3DDisplaySettings.h"
 
 extern CClientOptions *g_ClientOptions;
@@ -217,369 +159,8 @@ inline Graphics::SwapChain::~SwapChain()
 namespace D3DDriver
 {
 int GetFormatColorBits(int format);
-
-}
-
-template <> std::wistream &std::wistream::get(wchar_t &ch);
-
-namespace Math
-{
-unsigned short *__cdecl FloatsToHalfFloats(unsigned short *, const float *, unsigned int);
-
-}
-
-typedef stdext::hash_map<ECBase::ECString, ECBase::ECString, ECBase::ECHashParams<ECBase::ECString> > StreamAttrMap;
-
-namespace GraphicsStructures
-{
-int __cdecl ParseFloatList(const wchar_t *text, float *out, int stride);
-
-int __cdecl ParseVertexElement(const wchar_t *text, int declType, unsigned char *out);
-
-int __cdecl ParseIndexList(const wchar_t *text, int indexType, void *out);
-
-} // namespace GraphicsStructures
-
-namespace D3DDriver
-{
 unsigned int __cdecl GetVertexElementTypeSize(int type);
-
-}
-
-namespace ECBase
-{
-static __forceinline bool operator!=(ECString &a, const ECString &b)
-{
-    return a.operator!=(const_cast<ECString *>(&b));
-}
-
-} // namespace ECBase
-
-static __forceinline bool StreamStringEqualWide(ECBase::ECString &a, const wchar_t *b)
-{
-    return a.operator==(b);
-}
-
-static __forceinline bool StreamStringNotEqualWide(ECBase::ECString &a, const wchar_t *b)
-{
-    return a.operator!=(b);
-}
-
-static __forceinline bool StreamAttrFound(StreamAttrMap &m, const ECBase::ECString &k)
-{
-    StreamAttrMap::iterator e = m.end();
-    StreamAttrMap::iterator i = m.lower_bound(k);
-    return i != e;
-}
-
-static __forceinline bool StreamAttrContains(StreamAttrMap &m, const ECBase::ECString &k)
-{
-    return !m.empty() && StreamAttrFound(m, k);
-}
-
-namespace GraphicsStructures
-{
-__forceinline const XMLBuilder &InitializeXMLBuilder(XMLBuilder *builder)
-{
-    builder->builderKind = 4;
-    return *builder;
-}
-
-} // namespace GraphicsStructures
-
-namespace ECMemory
-{
-void Free(void *p);
-
-}
-
-void __cdecl _invalid_parameter_noinfo();
-
-bool IsLogSuppressed();
-
-void __cdecl FUN_00542970(bool value); // 0x00542970, the setter for the graphics option at 0x00BF7B74
-
-extern unsigned char g_gameRenderingEnabled;
-
-extern ECBase::ECString g_emptyString;
-
-extern unsigned int g_streamingThreadId;
-
-extern Graphics::MaterialPass *g_lastAppliedMaterialPass;
-
-extern const double g_aspectRatioSixteenByNine;
-
-extern GUI::ScaleformManager *g_scaleformManager;
-
-extern bool g_multiProcessorMode;
-
-extern bool g_fullscreen;
-
-namespace Multithreading
-{
-unsigned int GetCurrentThreadId();
-
-}
-
-namespace Renderer
-{
-void *__cdecl GetViewState();
-
-void __cdecl SelectDepthPath();
-
-void __cdecl BindMainRenderTarget(unsigned char flag);
-
-void __cdecl SetRenderTarget(void *, unsigned int);
-
-void ShutdownUmbra();
-
-void ReleaseDriverManagerObject();
-
-void SetLowEndHardwareMode(bool enabled);
-
-void AutoDetectVideoSettings();
-
-void InitUmbra(bool toolset);
-
-Renderer *CreateRenderer(Graphics::GraphicsDriver *, void *, void *, int, int, int, int, int, int, int, bool);
-
-Renderer *CreateOverlayRenderer(Renderer *);
-
-} // namespace Renderer
-
-namespace Graphics
-{
-void SetForceSimplePixelShader(bool value);
-
-void __cdecl SelectRenderThreadDriver(bool threaded);
-
-} // namespace Graphics
-
-namespace GraphicsStructures
-{
-unsigned int __cdecl GetVertexStride(VertexElement *elements);
-
-void AdvanceFrameStamp();
-
-void ShutdownPrimitives();
-
-void CreateParticleVertexPools();
-
-void DestroyParticleVertexPools();
-
-void InitializePrimitives(Graphics::GraphicsDriver *driver, int font, int segments);
-
-void __cdecl ResetParticleVertexPools();
-
-void *__cdecl CreateBoxPrimitive(const Math::Vector4f *corner, const Math::Vector4f *size, bool physics, int ownerId,
-                                 bool flagA, bool flagB, float lifetime);
-
-Graphics::IBaseObject *__cdecl CreateTriangleMeshPrimitive(int primitiveType, std::vector<float> *points,
-                                                           ECBase::ECDynArray<unsigned int> *colours, bool physics);
-
-} // namespace GraphicsStructures
-
-namespace TexManager
-{
-void EnableAsyncLoading();
-
-void EnableTexturePool();
-
-} // namespace TexManager
-
-static __forceinline Graphics::MaterialObjectInstance *CreateMaterial(Graphics::MaterialObjectManager *manager,
-                                                                      const ECBase::ECString &name)
-{
-    return static_cast<Graphics::MaterialObjectInstance *>(
-        manager->CreateInstance(const_cast<ECBase::ECString *>(&name)));
-}
-
-static __forceinline void SetClearFlags(Renderer::Renderer *renderer, const unsigned &flags)
-{
-    renderer->SetClearFlags(const_cast<unsigned *>(&flags));
-}
-
-static __forceinline Graphics::ICamera *SceneCameraOf(Graphics::ISceneInstance *scene)
-{
-    return static_cast<Graphics::ICamera *>(scene->GetCamera());
-}
-
-static __forceinline Graphics::ISceneInstance *OverlaySceneOf(Graphics::ICamera *camera)
-{
-    return camera->GetScene();
-}
-
-static __forceinline int ObjectCount(const ECBase::ECDynArray<Graphics::IBaseObject *> &objects)
-{
-    return static_cast<int>(objects.size());
-}
-
-static __forceinline Graphics::IBaseObject **ObjectBegin(ECBase::ECDynArray<Graphics::IBaseObject *> &objects)
-{
-    return ObjectCount(objects) ? &*objects.begin() : 0;
-}
-
-static __forceinline Graphics::IBaseObject **ObjectEnd(ECBase::ECDynArray<Graphics::IBaseObject *> &objects)
-{
-    return ObjectCount(objects) ? &*(objects.end() - 1) + 1 : 0;
-}
-
-static __forceinline double AbsSum2(float a, float b)
-{
-    return (float)fabs(a) + (float)fabs(b);
-}
-
-namespace Math
-{
-float __cdecl ReciprocalNR(float x);
-
-}
-
-__declspec(align(16)) extern const float g_zeroMatrix4x4[16];
-
-// The original object 0x004D3360..0x004D4210 (tools/tu_map.py;
-// dev/2026-11-24-tu-restore-2.md): Math::Matrix4x4f members with Gff4's two
-// matrix byte-swappers, in the exe's order. Its STL COMDATs
-// (basic_ostream::flush, sentry) come from the headers.
-
-// Take the address of the header's inline copy assignment to emit its COMDAT.
-typedef Math::Matrix4x4f &(Math::Matrix4x4f::*MatrixCopyAssignment)(const Math::Matrix4x4f &);
-
-class OwnerSub
-{
-  public:
-    virtual void vf00();
-    virtual void vf01();
-    virtual void vf02();
-    virtual void vf03();
-    virtual void vf04();
-    virtual void vf05();
-    virtual void vf06();
-    virtual void vf07();
-    virtual void vf08();
-    virtual void vf09();
-    virtual void vf0A();
-    virtual void vf0B();
-    virtual void vf0C();
-    virtual void vf0D();
-    virtual void vf0E();
-    virtual void vf0F();
-    virtual void vf10();
-    virtual void vf11();
-    virtual void vf12();
-    virtual void vf13();
-    virtual void vf14();
-    virtual void vf15();
-    virtual void vf16();
-    virtual void vf17();
-    virtual void vf18();
-    virtual void vf19();
-    virtual void vf1A();
-    virtual void vf1B();
-    virtual void vf1C();
-    virtual void vf1D();
-    virtual void vf1E();
-    virtual void vf1F();
-    virtual void vf20();
-    virtual void vf21();
-    virtual void vf22();
-    virtual void vf23();
-    virtual void vf24();
-    virtual void vf25();
-    virtual void vf26();
-    virtual void vf27();
-    virtual void vf28();
-    virtual unsigned char GetFlags();
-};
-
-namespace GraphicsStructures
-{
-class VSlots
-{
-  public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C(void *visitor);
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38(void *visitor);
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4C();
-    virtual void vf50();
-    virtual void vf54();
-    virtual void vf58();
-    virtual void vf5C();
-    virtual void vf60();
-    virtual void vf64();
-    virtual void vf68();
-    virtual void vf6C();
-    virtual void vf70(void *visitor);
-};
-
-class Visitor
-{
-  public:
-    int pad0[9];
-    unsigned flags; // +0x24
-};
-
-} // namespace GraphicsStructures
-
-struct MorphTmp
-{
-    float x, y, z, w;
-};
-
-__forceinline void CopyMatrix(Math::Matrix4x4f *d, const Math::Matrix4x4f *s)
-{
-    _mm_store_ps(&d->m00, _mm_load_ps(&s->m00));
-    _mm_store_ps(&d->m10, _mm_load_ps(&s->m10));
-    _mm_store_ps(&d->m20, _mm_load_ps(&s->m20));
-    _mm_store_ps(&d->m30, _mm_load_ps(&s->m30));
-}
-
-namespace Math
-{
-int __cdecl IsWithinTolerance(float a, float b, float tol);
-
-float __cdecl SineEaseLookup(float t);
-
-float __cdecl FastSqrt(float x);
-
-} // namespace Math
-
-static __forceinline float Rsqrt(float x)
-{
-    float r;
-    _mm_store_ss(&r, _mm_rsqrt_ss(_mm_load_ss(&x)));
-    r = r * ((3.0 - r * r * x) * 0.5);
-    return r;
-}
-
-namespace Math
-{
-inline __declspec(noinline) float __cdecl FastSqrtNoRefine(float x);
-
-}
-
-static __forceinline float RsqrtEstimate(float x)
-{
-    float r;
-    _mm_store_ss(&r, _mm_rsqrt_ss(_mm_load_ss(&x)));
-    return r;
-}
+} // namespace D3DDriver
 
 // FUNCTION: 0x008681B0
 void D3DDriver::D3DGraphicsDriver::ClearStateValueTables() throw()
@@ -1645,17 +1226,7 @@ Graphics::SwapChain *D3DDriver::D3DGraphicsDriver::CreateDefaultSwapChain(bool p
     return 0;
 }
 
-// FUNCTION: 0x0086A210
-int GraphicsStructures::StreamDataXMLBuilder::GetUsage()
-{
-    return usage;
-}
-
-// folded in the exe with Stub::GetDword_0x5C (0x00874E40)
-int GraphicsStructures::StreamDataXMLBuilder::GetVertexCount()
-{
-    return vertexCount;
-}
+// FUNCTION: 0x0086A210 D3DDriver::D3DIndexStream::GetSizeInBytes
 
 // From
 // src/Rendering/0x0086A220_D3DDriver_D3DIndexStreamDriver_D3DIndexStreamDriver.cpp
@@ -2066,34 +1637,10 @@ inline void D3DDriver::D3DGraphicsDriver::SetResetFailed(bool param_1)
 
 // FUNCTION: 0x0086B4C0 D3DDriver::D3DGraphicsDriver::GetResetFailed
 
-// folded in the exe with Stub::GetDword_0x168 (0x0086B4D0)
 // FUNCTION: 0x0086B4D0
 inline HWND__ *D3DDriver::D3DGraphicsDriver::GetWindowHandle()
 {
     return hwnd;
-}
-
-// Folded with D3DDriver::D3DGraphicsDriver::GetResetFailed (0x0086B4C0).
-bool Eclipse::IGraphicsInternal::GetByte_0x16C()
-{
-    return loadingScreenOn;
-}
-
-template <class T> __forceinline T *RangeEnd(ECBase::ECDynArray<T> &v)
-{
-    return v.size() != 0 ? &*(v.end() - 1) + 1 : 0;
-}
-
-// Folded with D3DDriver::D3DGraphicsDriver::GetWindowHandle (0x0086B4D0).
-int GraphicsStructures::ObjectNode::GetAssignedRoomId()
-{
-    return roomId;
-}
-
-// folded in the exe with SmartData::Attribute::Get (0x0053CC40)
-int GraphicsStructures::ObjectNodeLight::Get()
-{
-    return affectDomain;
 }
 
 // FUNCTION: 0x0086B4E0
@@ -2330,4 +1877,16 @@ void D3DDriver::D3DDisplaySettings::SetFlags(unsigned char r, unsigned char g, u
     flag3A = g;
     flag3B = b;
     flag3C = a;
+}
+
+// folded in the exe with Stub::GetDword_0x168 (0x0086B4D0)
+int GraphicsStructures::ObjectNode::GetAssignedRoomId()
+{
+    return roomId;
+}
+
+// folded in the exe with SmartData::Attribute::Get (0x0053CC40)
+int GraphicsStructures::ObjectNodeLight::Get()
+{
+    return affectDomain;
 }
