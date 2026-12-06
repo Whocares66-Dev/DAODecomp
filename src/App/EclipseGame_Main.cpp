@@ -987,6 +987,14 @@ void *SmartData::IAttribute::GetMemberName(unsigned int key)
     return &g_emptyString;
 }
 
+// FUNCTION: 0x00403DD0
+wchar_t ECBase::ECString::GetAt(unsigned index) const
+{
+    if (index <= size())
+        return BaseString::operator[](index);
+    return 0;
+}
+
 // the character at offset, the terminator past the end (CAppearance::VariationModelName
 // and CharGenMorphConfig::HandleElement call it)
 // FUNCTION: 0x00403E00
