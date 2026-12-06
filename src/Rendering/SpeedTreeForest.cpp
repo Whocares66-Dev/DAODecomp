@@ -1,10 +1,7 @@
 // The original translation unit of the object 0x0052CD60..0x00537710 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
-// Keep this expression at x87 precision until the result is passed to SetLod.
 #include "PCH/GraphicsPCH.h"
-#define SPEEDTREE_LOD_MAX(value, low) ((value) > (low) ? (value) : (low))
-#define SPEEDTREE_LOD_MIN(value, high) ((value) < (high) ? (value) : (high))
 #ifndef WIN32
 #define WIN32
 #endif
@@ -4151,6 +4148,10 @@ SpeedTreeForest::ModelGroup *SpeedTreeForest::GetModelGroup(SpeedTreeModel *mode
     RegisterGroup(group, model, group + 0);
     return group;
 }
+
+// Keep this expression at x87 precision until the result is passed to SetLod.
+#define SPEEDTREE_LOD_MAX(value, low) ((value) > (low) ? (value) : (low))
+#define SPEEDTREE_LOD_MIN(value, high) ((value) < (high) ? (value) : (high))
 
 // FUNCTION: 0x00536010
 void SpeedTreeForest::UpdateGroupLods(ModelGroup *batch)
