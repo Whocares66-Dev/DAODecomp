@@ -5,6 +5,7 @@
 namespace GUI
 {
 Messages::ClassInfo GUIMain::s_classInfo = {-1, 0};
+const float GUIMain::s_defaultMinimapDistance = 36.0f;
 
 // FUNCTION: 0x00733150
 GUIMain::~GUIMain()
