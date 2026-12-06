@@ -21,9 +21,6 @@ class PRCGUIShared : public SmartData::SmartObject
     static Messages::ClassInfo *StaticClassInfo(); // 0x004B2890
 
     PRCGUIShared(); // 0x004B4E50
-    PRCGUIShared(const PRCGUIShared &other) : SmartData::SmartObject(other), flag58(other.flag58)
-    {
-    }
 
     virtual Messages::ClassInfo *GetClassInfo(); // 0x004B2910
     virtual SmartData::SmartObject *Clone();     // 0x004B3BF0
@@ -67,7 +64,6 @@ class PRCGUIShared : public SmartData::SmartObject
     // the body does not use it.
     void ShowDialogBoxOk(unsigned int stringId); // 0x004B2C00
     bool ShowInstallContentPopup();              // 0x004B2CE0
-    void ShowDownloadFailedPopup();              // 0x004B2DF0
 
     unsigned char flag58;
 };

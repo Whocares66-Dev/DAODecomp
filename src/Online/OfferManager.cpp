@@ -22,8 +22,7 @@ namespace Online
 {
 void __cdecl ParseReleaseDate(ECBase::ECString &);
 
-}
-
+} // namespace Online
 #include "IGUISystem.h"
 #include "CClientExoApp.h"
 #include "CCParty.h"
@@ -89,6 +88,7 @@ static __forceinline void ReplaceAllStr(ECBase::ECString &s, const ECBase::ECStr
 
 // out of line in the exe (0x004C3F90)
 template __declspec(noinline) void ECBase::PoolString::resize(ECBase::PoolString::size_type);
+
 // Defined below as COMDAT (0x00498490).
 template <> inline void *ECBase::ECDynArray<Offer>::At(unsigned int);
 
@@ -242,50 +242,6 @@ Offer &Offer::operator=(const Offer &other)
     return *this;
 }
 
-// FUNCTION: 0x00498830
-void Offer::MarkStaleIfOlderThanADay()
-{
-    SYSTEMTIME now;
-    SYSTEMTIME date;
-    double nowVariant;
-    double dateVariant;
-    int r;
-
-    isOlderThanADay = 0;
-    GetSystemTime(&now);
-    if (ParseDate(&date))
-    {
-        SystemTimeToVariantTime(&now, &nowVariant);
-        SystemTimeToVariantTime(&date, &dateVariant);
-        if (nowVariant - dateVariant > 1.0)
-        {
-            r = 1;
-        }
-        else
-        {
-            r = 0;
-        }
-        isOlderThanADay = r;
-    }
-}
-
-// FUNCTION: 0x00498C10
-Offer::Offer(const ECBase::ECString &p1, const ECBase::ECString &p2, const ECBase::ECString &p3, ECBase::ECString *p4,
-             const ECBase::ECString &p5, const ECBase::ECString &p6, const ECBase::ECString &p7,
-             const ECBase::ECString &p8, const ECBase::ECString &p9, const ECBase::ECString &p10,
-             const ECBase::ECString &p11, const ECBase::ECString &p12, const ECBase::ECString &p13,
-             const ECBase::ECString &p14, unsigned char p15, unsigned char p16, unsigned char p17)
-    : contentId(p1), version(p2), downloadUrl(p3), key(p5), image(p6), title(p7), rating(p8), publisher(p9),
-      releaseDate(p10), description(p11), grantDate(p12), size(p13), gameVersion(p14)
-{
-    isBioWare = p15;
-    emailUsedForRequest = p16;
-    flag172 = p17;
-    isOlderThanADay = 0;
-    moduleId = p4->WideToLong();
-    MarkStaleIfOlderThanADay();
-}
-
 // FUNCTION: 0x00498130
 bool Offer::ParseDate(SYSTEMTIME *systemTime)
 {
@@ -332,13 +288,92 @@ bool Offer::ParseDate(SYSTEMTIME *systemTime)
     return result;
 }
 
+// Declared in include/SmartData/Attribute.h (required out-of-line definition).
+template <> short SmartData::Attribute<short, SmartData::NoMemberLookup>::Get() const throw()
+{
+    return value;
+}
+
+template <> ECBase::ECString SmartData::Attribute<AbilityInstance *, SmartData::PointerMemberLookup>::GetText();
+
+// Folded with 0x004A1CA0 in DAOrigins.exe (125B); forward-declared in TokenManager.cpp.
+template <> ECBase::ECString SmartData::Attribute<SmartData::SmartObject *, SmartData::PointerMemberLookup>::GetText()
+{
+    ECBase::ECString result;
+    IntegerToECString(reinterpret_cast<int>(Get()), &result);
+    return result;
+}
+
+// FUNCTION: 0x00498440 ECBase::ECDynArray<Offer>::At
+template const void *ECBase::ECDynArray<Offer>::At(unsigned int) const;
+
+// FUNCTION: 0x00498490
+template <> inline void *ECBase::ECDynArray<Offer>::At(unsigned int index)
+{
+    if (index < size())
+        return &(*this)[index];
+    return &s_default;
+}
+
+// FUNCTION: 0x004984E0 SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>
+
 // FUNCTION: 0x00498550 SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 
 // FUNCTION: 0x004985C0 SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Set
 
 // FUNCTION: 0x004985F0 SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetNumber
 
+// FUNCTION: 0x00498650 SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>
+
 // FUNCTION: 0x00498680 SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+
+// FUNCTION: 0x00498830
+void Offer::MarkStaleIfOlderThanADay()
+{
+    SYSTEMTIME now;
+    SYSTEMTIME date;
+    double nowVariant;
+    double dateVariant;
+    int r;
+
+    isOlderThanADay = 0;
+    GetSystemTime(&now);
+    if (ParseDate(&date))
+    {
+        SystemTimeToVariantTime(&now, &nowVariant);
+        SystemTimeToVariantTime(&date, &dateVariant);
+        if (nowVariant - dateVariant > 1.0)
+        {
+            r = 1;
+        }
+        else
+        {
+            r = 0;
+        }
+        isOlderThanADay = r;
+    }
+}
+
+static __forceinline AddInItem &UncheckedGet(ECBase::ECDynArray<AddInItem> &arr, unsigned int i)
+{
+    AddInItem *first = (AddInItem *volatile &)arr.RawFirstRef();
+    unsigned int sz = first ? (unsigned int)(arr.RawLast() - first) : 0;
+    if (i < sz)
+        return ((AddInItem *volatile &)arr.RawFirstRef())[i];
+    return ECBase::ECDynArray<AddInItem>::s_default;
+}
+
+static __forceinline AddInItem &AtIndex(ECBase::ECDynArray<AddInItem> &arr, unsigned int n)
+{
+    if (arr.RawFirst() != 0 && n < arr.size())
+        return arr.ElementAt(n);
+    return ECBase::ECDynArray<AddInItem>::s_default;
+}
+
+static __forceinline const ECBase::ECString &FindAlias(const ECBase::ECString &name)
+{
+    return ECFileAccess::Aliases::Get()->Find(name);
+}
 
 // FUNCTION: 0x004988B0
 void OfferManager::DecodeObfuscatedString(ECBase::ECString *key, ECBase::ECString *s)
@@ -366,6 +401,23 @@ void OfferManager::DecodeObfuscatedString(ECBase::ECString *key, ECBase::ECStrin
             s->resize((unsigned)s->size() >> 1);
         }
     }
+}
+
+// FUNCTION: 0x00498C10
+Offer::Offer(const ECBase::ECString &p1, const ECBase::ECString &p2, const ECBase::ECString &p3, ECBase::ECString *p4,
+             const ECBase::ECString &p5, const ECBase::ECString &p6, const ECBase::ECString &p7,
+             const ECBase::ECString &p8, const ECBase::ECString &p9, const ECBase::ECString &p10,
+             const ECBase::ECString &p11, const ECBase::ECString &p12, const ECBase::ECString &p13,
+             const ECBase::ECString &p14, unsigned char p15, unsigned char p16, unsigned char p17)
+    : contentId(p1), version(p2), downloadUrl(p3), key(p5), image(p6), title(p7), rating(p8), publisher(p9),
+      releaseDate(p10), description(p11), grantDate(p12), size(p13), gameVersion(p14)
+{
+    isBioWare = p15;
+    emailUsedForRequest = p16;
+    flag172 = p17;
+    isOlderThanADay = 0;
+    moduleId = p4->WideToLong();
+    MarkStaleIfOlderThanADay();
 }
 
 // FUNCTION: 0x00498D90
@@ -443,25 +495,44 @@ void OfferManager::ApplyTextureQuality(int quality)
     }
 }
 
-static __forceinline AddInItem &UncheckedGet(ECBase::ECDynArray<AddInItem> &arr, unsigned int i)
-{
-    AddInItem *first = (AddInItem *volatile &)arr.RawFirstRef();
-    unsigned int sz = first ? (unsigned int)(arr.RawLast() - first) : 0;
-    if (i < sz)
-        return ((AddInItem *volatile &)arr.RawFirstRef())[i];
-    return ECBase::ECDynArray<AddInItem>::s_default;
-}
+// the text argument as the telemetry call takes it (a pointer to the caller's
+// temporary)
 
-static __forceinline AddInItem &AtIndex(ECBase::ECDynArray<AddInItem> &arr, unsigned int n)
+// FUNCTION: 0x00499880
+void OfferManager::SendAddInTelemetry()
 {
-    if (arr.RawFirst() != 0 && n < arr.size())
-        return arr.ElementAt(n);
-    return ECBase::ECDynArray<AddInItem>::s_default;
-}
-
-static __forceinline const ECBase::ECString &FindAlias(const ECBase::ECString &name)
-{
-    return ECFileAccess::Aliases::Get()->Find(name);
+    bool changed = false;
+    unsigned int i = 0;
+    if (addIns0.GetCount() > 0)
+    {
+        ECBase::ECDynArray<AddInItem> &prev = addIns;
+        do
+        {
+            bool missing = true;
+            for (unsigned int j = 0; j < prev.Count(); ++j)
+            {
+                if (UncheckedGet(addIns0, i).w38 == UncheckedGet(prev, j).w38)
+                {
+                    missing = false;
+                    break;
+                }
+            }
+            changed |= missing;
+            if (missing && EclipseGame::Get())
+            {
+                ECBase::ECString *name = &UncheckedGet(addIns0, i).w38;
+                EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x504f4152, name, 0);
+            }
+            ++i;
+        } while (i < addIns0.GetCount());
+        if (changed && EclipseGame::Get())
+        {
+            offerAlertPending = 1;
+            OnlineFeatures *online = EclipseGame::Get()->GetOnlineFeatures();
+            if (online->contentManager)
+                online->contentManager->Refresh(1, 1);
+        }
+    }
 }
 
 // FUNCTION: 0x00499A30
@@ -587,9 +658,6 @@ void OfferManager::ResolveAddInImage(unsigned int index)
     static_cast<AddInItem *>(addIns0.At(index))->w118.Assign(L"DefaultAddIn");
 }
 
-// the text argument as the telemetry call takes it (a pointer to the caller's
-// temporary)
-
 // FUNCTION: 0x0049AA90
 bool OfferManager::RegisterAddInSources()
 {
@@ -669,43 +737,6 @@ void OfferManager::Update()
                                                                                  TelemetryText("offer"), 0);
                 }
             }
-        }
-    }
-}
-
-// FUNCTION: 0x00499880
-void OfferManager::SendAddInTelemetry()
-{
-    bool changed = false;
-    unsigned int i = 0;
-    if (addIns0.GetCount() > 0)
-    {
-        ECBase::ECDynArray<AddInItem> &prev = addIns;
-        do
-        {
-            bool missing = true;
-            for (unsigned int j = 0; j < prev.Count(); ++j)
-            {
-                if (UncheckedGet(addIns0, i).w38 == UncheckedGet(prev, j).w38)
-                {
-                    missing = false;
-                    break;
-                }
-            }
-            changed |= missing;
-            if (missing && EclipseGame::Get())
-            {
-                ECBase::ECString *name = &UncheckedGet(addIns0, i).w38;
-                EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x504f4152, name, 0);
-            }
-            ++i;
-        } while (i < addIns0.GetCount());
-        if (changed && EclipseGame::Get())
-        {
-            offerAlertPending = 1;
-            OnlineFeatures *online = EclipseGame::Get()->GetOnlineFeatures();
-            if (online->contentManager)
-                online->contentManager->Refresh(1, 1);
         }
     }
 }
@@ -863,7 +894,11 @@ AddInItem &AddInItem::operator=(const AddInItem &other)
     return *this;
 }
 
-// FUNCTION: 0x0049CFE0 AddInItemPriorityLess::operator()
+// FUNCTION: 0x0049CFE0
+bool AddInItemPriorityLess::operator()(AddInItem lhs, AddInItem rhs)
+{
+    return lhs.priority < rhs.priority;
+}
 
 // FUNCTION: 0x0049D1E0 std::vector<Offer>::push_back
 
@@ -884,84 +919,6 @@ AddInItem::AddInItem(const AddInItem &other)
 
 // FUNCTION: 0x0049DA50 ECBase::ECDynArray<Offer>::Clear
 
-// FUNCTION: 0x0049DB50 ECBase::ECDynArray<OfferTag>::ECDynArray
-template ECBase::ECDynArray<OfferTag>::ECDynArray(unsigned int);
-
-// FUNCTION: 0x0049FAB0
-void OfferManager::ClearSecondOffers()
-{
-    offers80.Clear(false);
-}
-
-// FUNCTION: 0x0049FAC0
-void OfferManager::ClearOffers()
-{
-    offers.Clear(false);
-}
-
-// FUNCTION: 0x004A0010
-bool AddInItem::ParseOfferFields(void *element)
-{
-    bool result = false;
-    if (element)
-    {
-        TiXmlElement *root = (TiXmlElement *)element;
-        w00 = OfferManager::GetOfferXmlText(root->FirstChildElement("Title")).Trim(s_trimChars);
-        w1c = OfferManager::GetOfferXmlText(root->FirstChildElement("Description")).Trim(s_trimChars);
-        wc4 = OfferManager::GetOfferXmlText(root->FirstChildElement("Rating")).Trim(s_trimChars);
-        we0 = OfferManager::GetOfferXmlText(root->FirstChildElement("RatingDescription")).Trim(s_trimChars);
-        wfc = OfferManager::GetOfferXmlText(root->FirstChildElement("URL")).Trim(s_trimChars);
-        w168 = OfferManager::GetOfferXmlText(root->FirstChildElement("Publisher")).Trim(s_trimChars);
-        w184 = OfferManager::GetOfferXmlText(root->FirstChildElement("Size")).Trim(s_trimChars);
-        DateTimeLocalization::FormatNumber(&w184, &w184, 2);
-        const TiXmlNode *node = root->FirstChild("Image");
-        if (node && node->ToElement())
-            w118 = ECBase::ECString(node->ToElement()->GetText()).Trim(s_trimChars);
-        if (!w118.size())
-            w118.Assign(L"DefaultAddIn");
-        node = root->FirstChild("ReleaseDate");
-        if (node && node->ToElement())
-        {
-            wa8 = ECBase::ECString(node->ToElement()->GetText()).Trim(s_trimChars);
-            Online::ParseReleaseDate(wa8);
-        }
-        node = root->FirstChild("Version");
-        if (node && node->ToElement())
-            w70 = ECBase::ECString(node->ToElement()->GetText()).Trim(s_trimChars);
-        node = root->FirstChild("GameVersion");
-        if (node && node->ToElement())
-            w8c = ECBase::ECString(node->ToElement()->GetText()).Trim(s_trimChars);
-        node = root->FirstChild("Price");
-        if (node && node->ToElement())
-            price = ECBase::ECString(node->ToElement()->GetText()).WideToLongSigned();
-        node = root->FirstChild("Type");
-        if (node && node->ToElement())
-            offerType = ECBase::ECString(node->ToElement()->GetText()).WideToLongSigned();
-        TiXmlElement *list = root->FirstChildElement("PRCList");
-        if (list)
-            for (TiXmlElement *item = list->FirstChildElement("PRCItem"); item;
-                 item = item->NextSiblingElement("PRCItem"))
-            {
-                TiXmlAttribute *attr = item->FirstAttribute();
-                const char *value = item->Value();
-                if (value && !strcmp(value, "PRCItem"))
-                    ParsePRCItem(attr);
-            }
-        list = root->FirstChildElement("PrereqList");
-        if (list)
-            for (TiXmlElement *item = list->FirstChildElement("PrereqItem"); item;
-                 item = item->NextSiblingElement("PrereqItem"))
-            {
-                TiXmlAttribute *attr = item->FirstAttribute();
-                const char *value = item->Value();
-                if (value && !strcmp(value, "PrereqItem"))
-                    ParsePrereqItem(attr, item);
-            }
-        result = true;
-    }
-    return result;
-}
-
 namespace SmartData
 {
 template <class T> void __cdecl StringToValue(const ECBase::ECString &text, T *value)
@@ -977,53 +934,10 @@ template <class T> void ValueToString(T *value, ECBase::ECString *outString)
     ss << *value;
     outString->Assign(ss.str().c_str());
 }
+
 } // namespace SmartData
-
-// FUNCTION: 0x004A06C0 SmartData::StringToValue<short>
-// FUNCTION: 0x004A0770 SmartData::ValueToString<short>
-
-// FUNCTION: 0x004A1080
-bool AddInItem::ParseXml(TiXmlElement *element)
-{
-    // Keep the null path explicit to reproduce VC8's register allocation.
-    if (element == 0)
-    {
-        element = 0;
-    }
-    else
-    {
-        w38 = ECBase::ECString(element->Attribute("UID")).Trim(s_trimChars);
-        w54 = ECBase::ECString(element->Attribute("ExtendedModuleUID")).Trim(s_trimChars);
-
-        if (w54.size() == 0)
-        {
-            w54 = ECBase::ECString(element->Attribute("ExtendedModuleName")).Trim(s_trimChars);
-            if (w54.size() == 0)
-            {
-                w54 = "single player";
-            }
-        }
-
-        ECBase::ECString pr(element->Attribute("Priority"));
-        if (pr.size() != 0)
-        {
-            priority = pr.WideToLongSigned();
-        }
-        pr = element->Attribute("Presentation");
-        if (pr.size() != 0)
-        {
-            presentationFlags = pr.WideToLongSigned();
-        }
-        pr = element->Attribute("BioWare");
-        if (pr.size() != 0)
-        {
-            isBioWare = pr.WideToLongSigned() != 0;
-        }
-    }
-    ParseOfferFields(element);
-    bool complete = IsComplete();
-    return complete;
-}
+// FUNCTION: 0x0049DB50 ECBase::ECDynArray<OfferTag>::ECDynArray
+template ECBase::ECDynArray<OfferTag>::ECDynArray(unsigned int);
 
 // FUNCTION: 0x0049E130
 void AddInItem::ParsePRCItem(TiXmlAttribute *element)
@@ -1387,6 +1301,128 @@ void OfferManager::GetAddInUidsForModule(ECBase::ECString *moduleName, bool stri
     }
 }
 
+// FUNCTION: 0x0049FAB0
+void OfferManager::ClearSecondOffers()
+{
+    offers80.Clear(false);
+}
+
+// FUNCTION: 0x0049FAC0
+void OfferManager::ClearOffers()
+{
+    offers.Clear(false);
+}
+
+// FUNCTION: 0x004A0010
+bool AddInItem::ParseOfferFields(void *element)
+{
+    bool result = false;
+    if (element)
+    {
+        TiXmlElement *root = (TiXmlElement *)element;
+        w00 = OfferManager::GetOfferXmlText(root->FirstChildElement("Title")).Trim(s_trimChars);
+        w1c = OfferManager::GetOfferXmlText(root->FirstChildElement("Description")).Trim(s_trimChars);
+        wc4 = OfferManager::GetOfferXmlText(root->FirstChildElement("Rating")).Trim(s_trimChars);
+        we0 = OfferManager::GetOfferXmlText(root->FirstChildElement("RatingDescription")).Trim(s_trimChars);
+        wfc = OfferManager::GetOfferXmlText(root->FirstChildElement("URL")).Trim(s_trimChars);
+        w168 = OfferManager::GetOfferXmlText(root->FirstChildElement("Publisher")).Trim(s_trimChars);
+        w184 = OfferManager::GetOfferXmlText(root->FirstChildElement("Size")).Trim(s_trimChars);
+        DateTimeLocalization::FormatNumber(&w184, &w184, 2);
+        const TiXmlNode *node = root->FirstChild("Image");
+        if (node && node->ToElement())
+            w118 = ECBase::ECString(node->ToElement()->GetText()).Trim(s_trimChars);
+        if (!w118.size())
+            w118.Assign(L"DefaultAddIn");
+        node = root->FirstChild("ReleaseDate");
+        if (node && node->ToElement())
+        {
+            wa8 = ECBase::ECString(node->ToElement()->GetText()).Trim(s_trimChars);
+            Online::ParseReleaseDate(wa8);
+        }
+        node = root->FirstChild("Version");
+        if (node && node->ToElement())
+            w70 = ECBase::ECString(node->ToElement()->GetText()).Trim(s_trimChars);
+        node = root->FirstChild("GameVersion");
+        if (node && node->ToElement())
+            w8c = ECBase::ECString(node->ToElement()->GetText()).Trim(s_trimChars);
+        node = root->FirstChild("Price");
+        if (node && node->ToElement())
+            price = ECBase::ECString(node->ToElement()->GetText()).WideToLongSigned();
+        node = root->FirstChild("Type");
+        if (node && node->ToElement())
+            offerType = ECBase::ECString(node->ToElement()->GetText()).WideToLongSigned();
+        TiXmlElement *list = root->FirstChildElement("PRCList");
+        if (list)
+            for (TiXmlElement *item = list->FirstChildElement("PRCItem"); item;
+                 item = item->NextSiblingElement("PRCItem"))
+            {
+                TiXmlAttribute *attr = item->FirstAttribute();
+                const char *value = item->Value();
+                if (value && !strcmp(value, "PRCItem"))
+                    ParsePRCItem(attr);
+            }
+        list = root->FirstChildElement("PrereqList");
+        if (list)
+            for (TiXmlElement *item = list->FirstChildElement("PrereqItem"); item;
+                 item = item->NextSiblingElement("PrereqItem"))
+            {
+                TiXmlAttribute *attr = item->FirstAttribute();
+                const char *value = item->Value();
+                if (value && !strcmp(value, "PrereqItem"))
+                    ParsePrereqItem(attr, item);
+            }
+        result = true;
+    }
+    return result;
+}
+
+// FUNCTION: 0x004A06C0 SmartData::StringToValue<short>
+
+// FUNCTION: 0x004A0770 SmartData::ValueToString<short>
+
+// FUNCTION: 0x004A1080
+bool AddInItem::ParseXml(TiXmlElement *element)
+{
+    // Keep the null path explicit to reproduce VC8's register allocation.
+    if (element == 0)
+    {
+        element = 0;
+    }
+    else
+    {
+        w38 = ECBase::ECString(element->Attribute("UID")).Trim(s_trimChars);
+        w54 = ECBase::ECString(element->Attribute("ExtendedModuleUID")).Trim(s_trimChars);
+
+        if (w54.size() == 0)
+        {
+            w54 = ECBase::ECString(element->Attribute("ExtendedModuleName")).Trim(s_trimChars);
+            if (w54.size() == 0)
+            {
+                w54 = "single player";
+            }
+        }
+
+        ECBase::ECString pr(element->Attribute("Priority"));
+        if (pr.size() != 0)
+        {
+            priority = pr.WideToLongSigned();
+        }
+        pr = element->Attribute("Presentation");
+        if (pr.size() != 0)
+        {
+            presentationFlags = pr.WideToLongSigned();
+        }
+        pr = element->Attribute("BioWare");
+        if (pr.size() != 0)
+        {
+            isBioWare = pr.WideToLongSigned() != 0;
+        }
+    }
+    ParseOfferFields(element);
+    bool complete = IsComplete();
+    return complete;
+}
+
 // FUNCTION: 0x004A1380
 bool OfferManager::RequestWalletBalance()
 {
@@ -1587,22 +1623,8 @@ void OfferManager::HandlePurchaseResponse(ECBase::ECString *response)
     }
 }
 
-// Declared in include/SmartData/Attribute.h (required out-of-line definition).
-template <> short SmartData::Attribute<short, SmartData::NoMemberLookup>::Get() const throw()
-{
-    return value;
-}
-
 // FUNCTION: 0x004A1CA0
 template <> inline ECBase::ECString SmartData::Attribute<AbilityInstance *, SmartData::PointerMemberLookup>::GetText()
-{
-    ECBase::ECString result;
-    IntegerToECString(reinterpret_cast<int>(Get()), &result);
-    return result;
-}
-
-// Folded with 0x004A1CA0 in DAOrigins.exe (125B); forward-declared in TokenManager.cpp.
-template <> ECBase::ECString SmartData::Attribute<SmartData::SmartObject *, SmartData::PointerMemberLookup>::GetText()
 {
     ECBase::ECString result;
     IntegerToECString(reinterpret_cast<int>(Get()), &result);
@@ -1752,6 +1774,27 @@ void OfferManager::ReleaseAllOfferSources()
     sourcesReleased = 1;
 }
 
+__declspec(noinline) ECBase::ECDynArray<AddInItem *> *OfferManager::GetU30()
+{
+    return &u30;
+}
+
+float DAT_00c2b088 = std::numeric_limits<float>::infinity();
+
+double DAT_00c2b080 = std::numeric_limits<double>::infinity();
+
+// FUNCTION: 0x00ACE980 `dynamic initializer for 'DAT_00c2b088''
+
+// FUNCTION: 0x00ACE990 `dynamic initializer for 'DAT_00c2b080''
+
+// FUNCTION: 0x00ACE9A0 `dynamic initializer for 'DAT_00c2b0a8''
+// FUNCTION: 0x00AD5600 `dynamic atexit destructor for 'DAT_00c2b0a8''
+ECBase::ECString DAT_00c2b0a8(L"paperdoll");
+
+// FUNCTION: 0x00ACE9C0 `dynamic initializer for 'DAT_00c2b08c''
+// FUNCTION: 0x00AD5610 `dynamic atexit destructor for 'DAT_00c2b08c''
+ECBase::ECString DAT_00c2b08c(L"player");
+
 // From src/Online/0x004A3CC0_OfferManager_SnapshotAddInItems.cpp
 // FUNCTION: 0x004A3CC0
 void OfferManager::SnapshotAddInItems()
@@ -1768,15 +1811,6 @@ void OfferManager::SnapshotAddInItems()
             v = (AddInItem *volatile &)addIns0.RawFirstRef() + i;
         list.push_back(*v);
     }
-}
-
-// From src/Online/0x004A48A0_OfferManager_ReloadOffers.cpp
-// FUNCTION: 0x004A48A0
-void OfferManager::ReloadOffers()
-{
-    ClearContentLists();
-    ClearAddInItems();
-    LoadOffers();
 }
 
 // FUNCTION: 0x004A3D40
@@ -1885,6 +1919,15 @@ bool OfferManager::LoadOffers()
     return loaded;
 }
 
+// From src/Online/0x004A48A0_OfferManager_ReloadOffers.cpp
+// FUNCTION: 0x004A48A0
+void OfferManager::ReloadOffers()
+{
+    ClearContentLists();
+    ClearAddInItems();
+    LoadOffers();
+}
+
 // FUNCTION: 0x004A48C0
 OfferManager::OfferManager() : addIns0(0), addIns(0), addIns2(0), u30(0), u40(0), u50(0), u60(0), offers(0), offers80(0)
 {
@@ -1896,41 +1939,3 @@ OfferManager::OfferManager() : addIns0(0), addIns(0), addIns2(0), u30(0), u40(0)
     sourcesReleased = 0;
     unk9A = 0;
 }
-
-__declspec(noinline) ECBase::ECDynArray<AddInItem *> *OfferManager::GetU30()
-{
-    return &u30;
-}
-
-float DAT_00c2b088 = std::numeric_limits<float>::infinity();
-double DAT_00c2b080 = std::numeric_limits<double>::infinity();
-
-// FUNCTION: 0x00ACE980 `dynamic initializer for 'DAT_00c2b088''
-// FUNCTION: 0x00ACE990 `dynamic initializer for 'DAT_00c2b080''
-
-// FUNCTION: 0x00ACE9A0 `dynamic initializer for 'DAT_00c2b0a8''
-// FUNCTION: 0x00AD5600 `dynamic atexit destructor for 'DAT_00c2b0a8''
-ECBase::ECString DAT_00c2b0a8(L"paperdoll");
-
-// FUNCTION: 0x00ACE9C0 `dynamic initializer for 'DAT_00c2b08c''
-// FUNCTION: 0x00AD5610 `dynamic atexit destructor for 'DAT_00c2b08c''
-ECBase::ECString DAT_00c2b08c(L"player");
-
-// FUNCTION: 0x004780F0 ECBase::ECDynArray<OnlineRec24>::At
-
-// FUNCTION: 0x00478140 ECBase::ECDynArray<AddInItem>::At
-
-// FUNCTION: 0x00498440 ECBase::ECDynArray<Offer>::At
-template const void *ECBase::ECDynArray<Offer>::At(unsigned int) const;
-
-// FUNCTION: 0x00498490
-template <> inline void *ECBase::ECDynArray<Offer>::At(unsigned int index)
-{
-    if (index < size())
-        return &(*this)[index];
-    return &s_default;
-}
-
-// FUNCTION: 0x004984E0 SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>
-
-// FUNCTION: 0x00498650 SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>

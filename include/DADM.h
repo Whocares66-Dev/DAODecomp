@@ -27,6 +27,7 @@
 
 struct OnlineRec24; // HttpManager.h
 class Offer;        // Offer.h
+class PRCGUIShared; // PRCGUIShared.h
 
 class DADM
 {
@@ -188,6 +189,7 @@ class DADM
     bool ParseOfferXmlQueryResponse(ECBase::ECString *xmlText);            // 0x004A71E0, ret 4
     void HandleOfferResponses(ECBase::ECDynArray<OnlineRec24> *responses); // 0x004A8F70, ret 4
     void Update();                                                         // 0x004A9060
+    static void __fastcall ShowDownloadFailedPopup(PRCGUIShared *self);    // 0x004B2DF0
 
     ECBase::ECString documentsPath;    // +0x00: constructed by 0x004C0D90, copied by
                                        // 0x004C2510, destroyed by 0x004C0DB0 (tail jump)
