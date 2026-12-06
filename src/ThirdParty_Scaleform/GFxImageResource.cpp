@@ -8,9 +8,6 @@
 // The members below are GFxImageResource's inline members (the class header);
 // the game has these out-of-line copies of them. The helper calls them with
 // inlining off, so this file emits them for the check.
-// FUNCTION: 0x00518760 GFxImageResource::GetWidth
-
-// FUNCTION: 0x00518780 GFxImageResource::GetHeight
 
 #pragma inline_depth(0)
 UInt EmitGFxImageResource(GFxImageResource *a)

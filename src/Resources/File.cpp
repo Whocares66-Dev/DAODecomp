@@ -2381,3 +2381,5 @@ Gff4::RootedFile::~RootedFile()
 // FUNCTION: 0x004DE3A0 ECBase::ECDynArray<Gff4::Template>::operator=
 // FUNCTION: 0x004DECD0 ECBase::ECDynArray<Gff4::Template>::ECDynArray
 // FUNCTION: 0x004DED50 ECBase::ECDynArray<Gff4::Template>::Clear
+
+// FUNCTION: 0x004DC000 Map<unsigned int,Gff4::Block *>::Map<unsigned int,Gff4::Block *>

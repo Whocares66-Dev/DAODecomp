@@ -9,7 +9,6 @@
 #include "IntLimits.h"
 
 // From src/Core/0x004C4DA0_Multithreading_Task_Task.cpp
-// FUNCTION: 0x00572A50 Multithreading::Task::~Task
 // FUNCTION: 0x004C4DA0
 Multithreading::Task::Task(int kind)
 {

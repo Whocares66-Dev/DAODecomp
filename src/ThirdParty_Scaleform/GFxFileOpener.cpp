@@ -34,3 +34,5 @@ GFile *GFxFileOpener::OpenFileEx(const char *purl, GFxLog *plog)
         pfile->Release();
     return 0;
 }
+
+// FUNCTION: 0x0090C4A0 GFxLogBase<GFxLog>::LogError

@@ -6577,7 +6577,6 @@ MapWithDescriptor DAT_00c338f0((LocString()));
 
 // FUNCTION: 0x0060C020 SmartData::Attribute<GUI::DragData *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 // FUNCTION: 0x0060C060 SmartData::Attribute<GUI::DragData *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
-// FUNCTION: 0x0060C0C0 SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberId
 // FUNCTION: 0x0060C110 SmartData::Attribute<unsigned int,ObjectIDMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
 // FUNCTION: 0x0060C150
@@ -6698,6 +6697,18 @@ template <> void *SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::GetO
     return 0;
 }
 
+// FUNCTION: 0x00611A20 Messages::BindingTextRegistry::RegisterBindingText<GUI::InvokeCallbackMessage>
+
+Messages::Message *Messages::BindingTextRegistry::CreateByHash(unsigned int hash)
+{
+    BindingTextEntries::iterator it = entries.find(hash);
+    if (it != entries.end())
+    {
+        return it->second.create();
+    }
+    return 0;
+}
+
 // FUNCTION: 0x0060FC50 SmartData::Attribute<ECBase::ECDynArray<GUI::HighlightInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 
 // FUNCTION: 0x0060FCD0
@@ -6790,3 +6801,4 @@ template <> ECBase::ECString SmartData::Attribute<unsigned int, ObjectIDMemberLo
 // FUNCTION: 0x006135E0 MessageFactoryRegistry::RegisterText<GUI::StopDraggingMessage>
 // FUNCTION: 0x006136A0 MessageFactoryRegistry::RegisterText<GUI::DialogBoxClosedMessage>
 // FUNCTION: 0x00613760 MessageFactoryRegistry::RegisterText<GUI::ForceInventoryRefreshMessage>
+// FUNCTION: 0x00606F30 Messages::BindingTextEntry::~BindingTextEntry

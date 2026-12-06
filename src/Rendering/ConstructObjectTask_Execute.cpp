@@ -806,3 +806,103 @@ template <> ChunkPool<Renderer::LightState>::~ChunkPool()
 // ObjectParams' destructor (which only declares this specialization).
 // FUNCTION: 0x00575740 std::vector<MeshLightmapRecord>::~vector
 template __declspec(noinline) std::vector<MeshLightmapRecord>::~vector();
+
+namespace GraphicsStructures
+{
+// FUNCTION: 0x00572830
+template <> void Array<Vector3f>::PushBack(const Vector3f &value)
+{
+    if (size == capacity)
+    {
+        unsigned int cap = capacity;
+        double next;
+        if (cap != 0)
+        {
+            float count = static_cast<float>(cap);
+            next = count * 1.414f;
+        }
+        else
+        {
+            next = 16.0;
+        }
+        SetCapacity(static_cast<unsigned int>(next));
+    }
+    Vector3f *slot = data + size;
+    ++size;
+    slot->simd = value.simd;
+}
+
+// FUNCTION: 0x005728C0
+template <> Array<Math::Point4f> &Array<Math::Point4f>::operator=(const Array &other)
+{
+    size = other.size;
+    capacity = other.capacity;
+    if (data != 0)
+    {
+        delete[] data;
+    }
+    memcpy((void *)(data = new Math::Point4f[other.capacity]), other.data, size * sizeof(*data));
+    return *this;
+}
+
+// FUNCTION: 0x00572980
+template <> void Array<Math::Point4f>::SetCapacity(unsigned int n)
+{
+    Math::Point4f *old = data;
+    capacity = n;
+    data = new Math::Point4f[n];
+    for (unsigned int i = 0; i < size; ++i)
+    {
+        Math::Point4f *dest = &data[i];
+        Math::Point4f *source = &old[i];
+        if (dest != source)
+        {
+            *dest = *source;
+        }
+    }
+    if (old != 0)
+    {
+        ::operator delete(old);
+    }
+}
+
+// FUNCTION: 0x00573220
+template <> Array<Math::Point4f>::Array(unsigned int n)
+{
+    size = 0;
+    capacity = 0;
+    data = 0;
+    if (n != 0)
+    {
+        SetCapacity(n);
+    }
+}
+
+// FUNCTION: 0x005735F0
+template <> void Array<Array<Math::Point4f> >::SetCapacity(unsigned int n)
+{
+    Array<Math::Point4f> *old = data;
+    capacity = n;
+    data = new Array<Math::Point4f>[n];
+    for (unsigned int i = 0; i < size; ++i)
+    {
+        data[i] = old[i];
+    }
+    if (old != 0)
+    {
+        delete[] old;
+    }
+}
+
+// FUNCTION: 0x00573F20
+template <> Array<Array<Math::Point4f> >::Array(unsigned int n)
+{
+    size = 0;
+    capacity = 0;
+    data = 0;
+    if (n != 0)
+    {
+        SetCapacity(n);
+    }
+}
+} // namespace GraphicsStructures

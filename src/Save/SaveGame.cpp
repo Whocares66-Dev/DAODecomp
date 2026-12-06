@@ -2428,5 +2428,3 @@ void SaveGame::CreateFile()
 }
 
 // FUNCTION: 0x005D6390 ECBase::ECDynArray<SaveGame::AddInNames >::At
-
-// FUNCTION: 0x004DC000 Map<unsigned int,Gff4::Block *>::Map<unsigned int,Gff4::Block *>

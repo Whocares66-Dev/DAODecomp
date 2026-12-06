@@ -275,11 +275,6 @@ void Graphics::MaterialStateOverride::Apply()
     }
 }
 
-void Graphics::MaterialStateOverride::SetInstance(MaterialObjectInstance *owner)
-{
-    instance = owner;
-}
-
 // From src/Rendering/0x004F5840_Graphics_MaterialObjectInstance_Render.cpp
 // FUNCTION: 0x004F5840
 bool Graphics::MaterialObjectInstance::Render(void *p1, void *p2, int instanceCount)
@@ -586,5 +581,3 @@ void *Graphics::MaterialPassStateArray::GetDword_0x0()
 {
     return data;
 }
-
-// FUNCTION: 0x004F25A0 Graphics::MaterialStateOverride::SetInstance

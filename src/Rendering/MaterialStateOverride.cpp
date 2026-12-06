@@ -73,6 +73,12 @@ extern ECBase::ECString DAT_00c303a4;
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
+// FUNCTION: 0x004F25A0
+void Graphics::MaterialStateOverride::SetInstance(MaterialObjectInstance *owner)
+{
+    instance = owner;
+}
+
 // FUNCTION: 0x004F25B0
 unsigned char Graphics::MaterialStateOverride::IsIdle()
 {
