@@ -16,6 +16,8 @@
 
 extern CRules *g_rules;
 
+template <> unsigned int SmartData::Attribute<unsigned int>::Get() const throw();
+
 float g_lookDistanceLimitsSquared[4];
 
 namespace Animation

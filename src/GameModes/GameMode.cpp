@@ -336,35 +336,6 @@ void GameMode::RegisterHandler_NextPageMessage()
     ((MessageRegistry *)this)->Register(GameMode::StaticClassInfo(), &NextPageMessage::s_classInfo, h);
 }
 
-// From src/GameModes/0x00694A60_GameMode_RegisterHandler_PrevPageMessage.cpp
-// FUNCTION: 0x00694A60
-void GameMode::RegisterHandler_PrevPageMessage()
-{
-    typedef Messages::Private::MemberFunctionMessageHandler<GameMode, PrevPageMessage, &GameMode::HandleMessage>
-        Handler;
-    Handler *h = (Handler *)::operator new(0x10);
-    if (h != 0)
-    {
-        h->Handler::MemberFunctionMessageHandler();
-        h->SetHandlerFn(&GameMode::HandleMessage_PrevPageMessage);
-    }
-    else
-    {
-        h = 0;
-    }
-    if ((PrevPageMessage::GetType::s_guard & 1) == 0)
-    {
-        PrevPageMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        PrevPageMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(GameMode::StaticClassInfo(), &PrevPageMessage::s_classInfo, h);
-}
-
 // FUNCTION: 0x00694AE0
 void GameMode::Enter()
 {
@@ -406,6 +377,35 @@ void GameMode::RegisterMessageHandlers()
     self->RegisterHandler_NextPageMessage();
     self = (GameMode *)MessageRegistry::Get();
     self->RegisterHandler_PrevPageMessage();
+}
+
+// From src/GameModes/0x00694A60_GameMode_RegisterHandler_PrevPageMessage.cpp
+// FUNCTION: 0x00694A60
+void GameMode::RegisterHandler_PrevPageMessage()
+{
+    typedef Messages::Private::MemberFunctionMessageHandler<GameMode, PrevPageMessage, &GameMode::HandleMessage>
+        Handler;
+    Handler *h = (Handler *)::operator new(0x10);
+    if (h != 0)
+    {
+        h->Handler::MemberFunctionMessageHandler();
+        h->SetHandlerFn(&GameMode::HandleMessage_PrevPageMessage);
+    }
+    else
+    {
+        h = 0;
+    }
+    if ((PrevPageMessage::GetType::s_guard & 1) == 0)
+    {
+        PrevPageMessage::GetType::s_guard |= 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard |= 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        PrevPageMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    ((MessageRegistry *)this)->Register(GameMode::StaticClassInfo(), &PrevPageMessage::s_classInfo, h);
 }
 
 const float GameMode::s_idleCursorSeconds = 3.0f;

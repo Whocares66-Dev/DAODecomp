@@ -28,11 +28,6 @@ static __forceinline void PushInputMode(const ECBase::ECString &name)
     InputModes::Get()->Push(&name);
 }
 
-static __forceinline void DeliverEvent(CCObject *creature, CScriptEvent *&ev, const ECBase::ECString &script)
-{
-    creature->DeliverEventScript(ev, const_cast<ECBase::ECString *>(&script));
-}
-
 static __forceinline void MarkAsSeen(CClientOptions *opt, int mode)
 {
     unsigned bit = 1u << (mode - 1);
@@ -40,17 +35,15 @@ static __forceinline void MarkAsSeen(CClientOptions *opt, int mode)
     opt->attr1C8.Set(marked);
 }
 
-static __forceinline void InvokePopup(IGUISystem *gui, const ECBase::ECString &function,
-                                      const ECBase::ECString &argument)
-{
-    gui->InvokeOnScene(0x1e, const_cast<ECBase::ECString *>(&function), const_cast<ECBase::ECString *>(&argument));
-}
-
 static __forceinline void ClearTokenObject(const ECBase::ECString &name)
 {
     SmartData::TokenManager *manager = SmartData::TokenManager::Get();
     manager->ClearObject(manager->tokens.GetMemberId(const_cast<ECBase::ECString *>(&name)));
 }
+
+static __forceinline void DeliverEvent(CCObject *creature, CScriptEvent *&ev, const ECBase::ECString &script);
+static __forceinline void InvokePopup(IGUISystem *gui, const ECBase::ECString &function,
+                                      const ECBase::ECString &argument);
 
 inline Messages::Private::MessageHandler::MessageHandler()
 {
@@ -207,6 +200,17 @@ void TutorialControl::SendEvent(int type, CScriptEvent *ev)
     }
 }
 
+static __forceinline void DeliverEvent(CCObject *creature, CScriptEvent *&ev, const ECBase::ECString &script)
+{
+    creature->DeliverEventScript(ev, const_cast<ECBase::ECString *>(&script));
+}
+
+static __forceinline void InvokePopup(IGUISystem *gui, const ECBase::ECString &function,
+                                      const ECBase::ECString &argument)
+{
+    gui->InvokeOnScene(0x1e, const_cast<ECBase::ECString *>(&function), const_cast<ECBase::ECString *>(&argument));
+}
+
 // FUNCTION: 0x00693390
 Tutorial::Tutorial(void *title, void *text, void *codexResRef)
     : attr58(*static_cast<const LocString *>(title)), attr8c(*static_cast<const LocString *>(text)),
@@ -284,6 +288,13 @@ bool TutorialControl::HandleMessage_ConsumeTutorialMessage(const ConsumeTutorial
     return true;
 }
 
+// FUNCTION: 0x00693950
+void TutorialControl::RegisterMessageHandlers()
+{
+    TutorialControl *self = (TutorialControl *)MessageRegistry::Get();
+    self->RegisterHandler_ConsumeTutorialMessage();
+}
+
 // FUNCTION: 0x006938D0
 void TutorialControl::RegisterHandler_ConsumeTutorialMessage()
 {
@@ -300,13 +311,6 @@ void TutorialControl::RegisterHandler_ConsumeTutorialMessage()
     }
     reinterpret_cast<MessageRegistry *>(this)->Register(StaticClassInfo(), &ConsumeTutorialMessage::s_classInfo,
                                                         handler);
-}
-
-// FUNCTION: 0x00693950
-void TutorialControl::RegisterMessageHandlers()
-{
-    TutorialControl *self = (TutorialControl *)MessageRegistry::Get();
-    self->RegisterHandler_ConsumeTutorialMessage();
 }
 
 // FUNCTION: 0x006939E0
@@ -375,24 +379,6 @@ static __forceinline Tutorial *&TutorialAt(ECBase::ECDynArray<Tutorial *> &tutor
     return ECBase::ECDynArray<Tutorial *>::s_default;
 }
 
-__forceinline void TutorialControl::InsertTutorial(Tutorial *tutorial, ECBase::ECString &resRef, unsigned int index)
-{
-    ECBase::ECDynArray<Tutorial *> *tutorials = pendingList.GetValueAddress();
-    if (TutorialVectorSize(tutorials) > 0)
-    {
-        do
-        {
-            if (TutorialAt(*tutorials, index)->attrC0.GetValueAddress()->operator!=(&resRef))
-            {
-                tutorials->InsertAt(tutorial, index);
-                return;
-            }
-            ++index;
-        } while (index < TutorialVectorSize(tutorials));
-    }
-    tutorials->push_back(tutorial);
-}
-
 #pragma inline_depth(1)
 
 // FUNCTION: 0x00693F10
@@ -424,6 +410,24 @@ void TutorialControl::AddTutorial(ECBase::ECString guid, int flag)
 }
 
 #pragma inline_depth()
+
+__forceinline void TutorialControl::InsertTutorial(Tutorial *tutorial, ECBase::ECString &resRef, unsigned int index)
+{
+    ECBase::ECDynArray<Tutorial *> *tutorials = pendingList.GetValueAddress();
+    if (TutorialVectorSize(tutorials) > 0)
+    {
+        do
+        {
+            if (TutorialAt(*tutorials, index)->attrC0.GetValueAddress()->operator!=(&resRef))
+            {
+                tutorials->InsertAt(tutorial, index);
+                return;
+            }
+            ++index;
+        } while (index < TutorialVectorSize(tutorials));
+    }
+    tutorials->push_back(tutorial);
+}
 
 // FUNCTION: 0x00694180
 SmartData::SmartObject *TutorialControl::Clone()
