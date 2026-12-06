@@ -402,7 +402,6 @@ namespace GraphicsStructures
 class ILight;
 
 } // namespace GraphicsStructures
-template __declspec(noinline) void std::list<unsigned int>::push_back(const unsigned int &);
 
 // This instantiation also has callers that use the out-of-line vector::size().
 static __forceinline Animation::ModelAnimationTree **AnimationTreeAt(

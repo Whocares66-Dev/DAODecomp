@@ -476,7 +476,7 @@ DirectoryEntry LockerManager::GetDirectoryEntry(ECBase::ECString *name)
 
 #pragma strict_gs_check(pop)
 
-static __forceinline const unsigned int *FirstDeleteId(ECBase::ECDynArray<unsigned int> &requests)
+static __forceinline const int *FirstDeleteId(ECBase::ECDynArray<int> &requests)
 {
     unsigned int count;
     if (requests.RawFirst() != 0 && (count = requests.RawLast() - requests.RawFirst()) != 0)
@@ -487,7 +487,7 @@ static __forceinline const unsigned int *FirstDeleteId(ECBase::ECDynArray<unsign
         }
         return requests.RawFirst();
     }
-    return reinterpret_cast<const unsigned int *>(&ECBase::ECDynArray<int>::s_default);
+    return &ECBase::ECDynArray<int>::s_default;
 }
 
 // FUNCTION: 0x00492700
@@ -961,7 +961,7 @@ int LockerManager::QueueCleanup(DirtySDK::LockerApiRef **locker)
     {
         int index;
         LockerDirectoryEntry *entry;
-        ECBase::ECDynArray<unsigned int> *list;
+        ECBase::ECDynArray<int> *list;
         Multithreading::Mutex *mutex;
     } state;
     int result = 0;
@@ -999,12 +999,12 @@ int LockerManager::QueueCleanup(DirtySDK::LockerApiRef **locker)
                             if (name == other)
                             {
                                 ECBase::ECString id(directory->files[j].entry.identifier);
-                                unsigned int value = id.WideToLongSigned();
+                                int value = id.WideToLongSigned();
                                 if (!state.list->VectorContains(value))
                                 {
                                     Multithreading::ScopedLock lock(state.mutex, true);
                                     ECBase::ECString currentId(state.entry->entry.identifier);
-                                    unsigned int n = currentId.WideToLongSigned();
+                                    int n = currentId.WideToLongSigned();
                                     value = n;
                                     state.list->push_back(value);
                                     ECBase::ECString::Format(&message,

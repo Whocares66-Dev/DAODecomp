@@ -277,8 +277,8 @@ void Renderer::EclipseUmbraCommander::DrawVisible()
 {
     if (!g_umbraDrawDisabled)
     {
-        unsigned int *begin;
-        unsigned int *end;
+        Graphics::IRenderableNode **begin;
+        Graphics::IRenderableNode **end;
         Graphics::GraphicsDriver *driver = static_cast<Graphics::GraphicsDriver *>(Graphics::GetCurrentDriver());
         unsigned int samples = g_multisampleLimit;
         if (samples >= g_multisampleRequest)
@@ -291,7 +291,7 @@ void Renderer::EclipseUmbraCommander::DrawVisible()
         LightManagerDefault *lights = static_cast<LightManagerDefault *>(scene->GetManager(1));
         lights->BeginUpdate(scene, view);
         v2.GetRange(&begin, &end);
-        for (unsigned int *it = begin; it < end; ++it)
+        for (Graphics::IRenderableNode **it = begin; it < end; ++it)
             lights->ChooseLightsOf(reinterpret_cast<LightSourceObject *>(*it));
         if (ShadowMaps::IsEnabled())
             ShadowMaps::CollectCasters(&v2);
@@ -561,7 +561,7 @@ void Renderer::EclipseUmbraCommander::command(unsigned cmd)
                 if (!(base->GetFlags() & 0x20) && p->node->GetKind() != 0x15)
                     base->SetFlagBits(0x20);
             }
-            v2.push_back((unsigned &)p->node);
+            v2.push_back(p->node);
         }
         else
         {
@@ -575,7 +575,7 @@ void Renderer::EclipseUmbraCommander::command(unsigned cmd)
                 for (Graphics::IRenderableNode **it = begin; it < end; ++it)
                 {
                     if (!((*it)->flags & 0x400) && (*it)->GetKind() != 0x15)
-                        v2.push_back((unsigned &)*it);
+                        v2.push_back(*it);
                 }
             }
         }

@@ -4,18 +4,7 @@
 #include "Renderer/SubmissionQueue.h"
 #include "Renderer/SQObject.h"
 
-namespace Renderer
-{
-class SubmissionGroup;
-}
 #include "ECBase/ECDynArray.h"
-namespace Core
-{
-struct VectorHolder
-{
-    template <class T> void VectorClear(bool);
-};
-} // namespace Core
 #include "Renderer/SubmissionGroup.h"
 namespace Renderer
 {
@@ -26,13 +15,13 @@ class SubmissionQueueProgram : public SubmissionQueue
     {
         AddAllItems(items);
     }
-    ECBase::ECDynArray<unsigned> groupsA; // +0x08
-    ECBase::ECString name;                // +0x18
+    ECBase::ECDynArray<SubmissionGroup *> groupsA; // +0x08
+    ECBase::ECString name;                         // +0x18
     unsigned groupCount, flags38;
     int unk3C;
-    unsigned version;                         // +0x40: serial in the high word, revision in the low word
-    ECBase::ECDynArray<unsigned> groupsB;     // +0x44
-    ECBase::ECDynArray<unsigned> *activeList; // +0x54
+    unsigned version;                                  // +0x40: serial in the high word, revision in the low word
+    ECBase::ECDynArray<SubmissionGroup *> groupsB;     // +0x44
+    ECBase::ECDynArray<SubmissionGroup *> *activeList; // +0x54
     static unsigned s_nextSerial;
     SubmissionQueueProgram();
     virtual ~SubmissionQueueProgram();

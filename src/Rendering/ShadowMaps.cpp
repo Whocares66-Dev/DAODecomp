@@ -1368,13 +1368,13 @@ namespace Renderer
 namespace ShadowMaps
 {
 // FUNCTION: 0x00453E50
-void CollectCasters(ECBase::ECDynArray<unsigned int> *out)
+void CollectCasters(ECBase::ECDynArray<Graphics::IRenderableNode *> *out)
 {
     for (unsigned int i = 0; i < 2; ++i)
     {
-        unsigned int *begin;
-        unsigned int *end;
-        ECBase::ECDynArray<unsigned int> *casters = &s_partitions[i].invisibleCasters;
+        Graphics::IRenderableNode **begin;
+        Graphics::IRenderableNode **end;
+        ECBase::ECDynArray<Graphics::IRenderableNode *> *casters = &s_partitions[i].invisibleCasters;
         casters->GetRange(&begin, &end);
         for (; begin < end; ++begin)
         {
@@ -1473,7 +1473,7 @@ void Renderer::IPartitionUmbraCommander::MarkObjectInPartition(Graphics::IBaseOb
         Graphics::IRenderableNode **end;
         union {
             Graphics::IRenderableNode **begin;
-            unsigned nodeId;
+            Graphics::IRenderableNode *casterNode;
         };
         float radius;
     } bounds;
@@ -1533,8 +1533,8 @@ void Renderer::IPartitionUmbraCommander::MarkObjectInPartition(Graphics::IBaseOb
                         {
                             node->SyncUmbraProperties(oldFlags);
                         }
-                        bounds.nodeId = reinterpret_cast<unsigned>(*it);
-                        partition->invisibleCasters.push_back(bounds.nodeId);
+                        bounds.casterNode = *it;
+                        partition->invisibleCasters.push_back(bounds.casterNode);
                     }
                     (*it)->stamp = -1;
                 }
@@ -1613,8 +1613,8 @@ void Renderer::IPartitionUmbraCommander::MarkNodeInPartition(Graphics::IRenderab
                     {
                         n->SyncUmbraProperties(flags);
                     }
-                    unsigned int id = (unsigned int)node;
-                    partition->invisibleCasters.push_back(id);
+                    Graphics::IRenderableNode *caster = node;
+                    partition->invisibleCasters.push_back(caster);
                 }
                 n->stamp = -1;
             }
