@@ -16,6 +16,8 @@
 #include "ECBase/ECString.h"
 #include "GraphicsStructures/ObjectNode.h"
 
+template <> unsigned int SmartData::Attribute<unsigned int>::Get() const throw();
+
 __forceinline void *operator new(unsigned int, Quaternion *p)
 {
     return p;

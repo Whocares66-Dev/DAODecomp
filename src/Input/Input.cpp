@@ -14,6 +14,11 @@
 #include "InputMapper.h"
 #include "CClientOptions.h"
 #include "CRules.h"
+#include "CCCreature.h"
+#include "CCParty.h"
+#include "CodexEntry.h"
+#include "CreatureAbilities.h"
+#include "GameModeExplore.h"
 
 Input *g_input;
 
@@ -26,7 +31,6 @@ extern CRules *g_rules;
     ((obj).SetMouse(&static_cast<const unsigned int &>(static_cast<unsigned int>(val))))
 #define INPUTWORD_SET_KEYBOARD(obj, val)                                                                               \
     ((obj).SetKeyboard(&static_cast<const unsigned int &>(static_cast<unsigned int>(val))))
-#include "Gff4/Block.h"
 #include "Quaternion.h"
 #include "ECMemory/Pools.h"
 #include "dao_vc8_intrin.h"
@@ -1048,10 +1052,4 @@ void Input::ResetKeys()
             SetPerformActionKeys();
         }
     }
-}
-
-// FUNCTION: 0x006EACE0
-void Gff4::Block::WriteUInt16(unsigned int offset, unsigned short *value)
-{
-    *(unsigned short *)((unsigned char *)this->data + offset) = *value;
 }

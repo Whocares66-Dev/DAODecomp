@@ -1,5 +1,4 @@
-// The original translation unit of the object 0x0089B990..0x008CED90 (tools/tu_map.py), functions in exe order
-// (tools/tu_restore.py).
+// The original translation unit of the object 0x00880520..0x00880570 (ECInput::Event).
 
 #include "PCH/CorePCH.h"
 #include "MapWithDescriptor.h"
@@ -8,6 +7,20 @@
 #include "InputMapper.h"
 #include "Messages/Message.h"
 #include "Renderer/GTextureD3D9Impl.h"
+
+// FUNCTION: 0x00880520
+ECInput::Event::Event(unsigned int *word, unsigned int *state, unsigned int timestamp, unsigned int sequence)
+    : key(word, state)
+{
+    this->timestamp = timestamp;
+    this->sequence = sequence;
+}
+
+// FUNCTION: 0x00880550
+InputMapper::KeyWord ECInput::Event::GetKeyWord() const
+{
+    return key;
+}
 
 // The folded body of the four-dword clear (Stub::ZeroDwords_0_4_8_C).
 // FUNCTION: 0x008A30B0

@@ -1,4 +1,4 @@
-// The original translation unit of the object 0x006EAD00..0x006F87A0 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x006EACE0..0x006F87A0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
 #include "PCH/GamePCH.h"
@@ -65,8 +65,11 @@ template <> SmartData::Attribute<TlkString, SmartData::NoMemberLookup>::Attribut
 template <> ECBase::ECString SmartData::Attribute<ChanterBoard *, SmartData::PointerMemberLookup>::GetText();
 template <> ECBase::ECString SmartData::Attribute<JournalEntry *, SmartData::PointerMemberLookup>::GetText();
 
+// Memberwise assignment (0x006ED4B0); visible inline here so _Copy_opt (0x006ED520)
+// inlines it and unchecked_copy (0x006EF3C0) / vector::erase (0x006EFF60) /
+// vector::operator= (0x006F0FC0) match the exe.
 template <>
-inline __declspec(noinline) SmartData::Attribute<TlkString, SmartData::NoMemberLookup> &SmartData::Attribute<
+inline SmartData::Attribute<TlkString, SmartData::NoMemberLookup> &SmartData::Attribute<
     TlkString, SmartData::NoMemberLookup>::operator=(const Attribute &other)
 {
     const TlkString *value = &other ? &other.value : 0;
@@ -505,6 +508,12 @@ template <> inline __declspec(noinline) unsigned short SmartData::Attribute<unsi
 template <class T> static __forceinline const T &NullDefault(void *const &slot)
 {
     return *reinterpret_cast<const T *>(&slot);
+}
+
+// FUNCTION: 0x006EACE0
+void Gff4::Block::WriteUInt16(unsigned int offset, unsigned short *value)
+{
+    *(unsigned short *)((unsigned char *)this->data + offset) = *value;
 }
 
 // From src/Messaging/0x006EAD00_SetActiveQuestMessage_SetActiveQuestMessage.cpp
@@ -1549,6 +1558,9 @@ PlotGroup *Journal::FindGroup(const ECBase::ECString &name)
 
 namespace ECBase
 {
+// Defined out of line in src/Core/ECDynArray_AttrTlkString.cpp (0x006F12C0).
+template <> void ECDynArray<SmartData::Attribute<TlkString> >::Resize(unsigned int count);
+
 // FUNCTION: 0x006F1660 ECBase::ECDynArray<Attribute<TlkString> >::ECDynArray
 
 template <> __forceinline void ECDynArrayResizeDefault(std::vector<Attribute<TlkString> > &v, unsigned int n)
