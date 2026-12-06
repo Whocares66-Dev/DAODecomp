@@ -18,16 +18,6 @@ SmartData::TokenManager *g_tokenManager;
 
 template __declspec(noinline) void ECBase::PoolString::reserve(ECBase::PoolString::size_type);
 
-// The header's inline RegisterToken, emitted out of line as the exe has it.
-#pragma inline_depth(0)
-
-void dao_emit_RegisterToken(SmartData::TokenManager *manager, const ECBase::ECString &name,
-                            SmartData::SmartObject *object)
-{
-    manager->RegisterToken(name, object);
-}
-
-#pragma inline_depth()
 #include <string.h>
 #include "SmartData/TokenStringObserver.h"
 #include "Messages/Observer.h"

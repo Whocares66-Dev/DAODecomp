@@ -58,13 +58,6 @@ void DestroyCollisionObject(Math::CollisionObject *object)
 
 // From src/Core/0x004522E0_Math_CollisionObject_operator.cpp
 
-namespace Math
-{
-extern __declspec(selectany) CollisionObject &(CollisionObject::*const g_emit_CollisionObject_assign)(
-    const CollisionObject &) = &CollisionObject::operator=;
-
-}
-
 // the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
 int Math::CollisionObject::vf08()
 {
