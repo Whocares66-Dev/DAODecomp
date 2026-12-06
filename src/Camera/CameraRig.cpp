@@ -305,6 +305,10 @@ bool CameraRig::UpdateRotationBlend(float dt, CameraRigBehaviour *src)
     struct RawQuat
     {
         float x, y, z, w;
+        __forceinline Quaternion *AsQuat()
+        {
+            return reinterpret_cast<Quaternion *>(this);
+        }
     };
     bool reverse = src->easeOrObject != 0;
     RawQuat from;
@@ -346,8 +350,7 @@ bool CameraRig::UpdateRotationBlend(float dt, CameraRigBehaviour *src)
     }
     prev = Math::SineEaseLookup(prev);
     RawQuat out;
-    Quaternion *r = Quaternion::Slerp(reinterpret_cast<Quaternion *>(&out), reinterpret_cast<Quaternion *>(&to),
-                                      reinterpret_cast<Quaternion *>(&from), prev);
+    Quaternion *r = Quaternion::Slerp(out.AsQuat(), to.AsQuat(), from.AsQuat(), prev);
     orientation.x = r->x;
     orientation.y = r->y;
     orientation.z = r->z;

@@ -536,7 +536,7 @@ float *CameraControllerExplore::GetPivotOffset(float *out)
         value[0] = 0.0f;
         value[1] = 0.0f;
         value[2] = heightRamp.current;
-        _mm_store_ps(position, *reinterpret_cast<__m128 *>(value));
+        _mm_store_ps(position, _mm_load_ps(value));
     }
     else
     {
@@ -556,9 +556,12 @@ float *CameraControllerExplore::GetPivotOffset(float *out)
 // FUNCTION: 0x0076F6E0
 bool CameraControllerExplore::IsCameraAboveRoofCutoff()
 {
-    __declspec(align(16)) float diff[4];
-    *reinterpret_cast<__m128 *>(diff) = _mm_sub_ps(rig->finalPosition.v, focus.v);
-    return diff[2] > roofCutoffHeight;
+    union {
+        __declspec(align(16)) float f[4];
+        __m128 v;
+    } diff;
+    diff.v = _mm_sub_ps(rig->finalPosition.v, focus.v);
+    return diff.f[2] > roofCutoffHeight;
 }
 
 // From src/Camera/0x0076F720_Camera_GetCurrentAreaChunkManager.cpp
