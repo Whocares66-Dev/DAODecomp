@@ -1,5 +1,5 @@
-// The original translation unit of the object 0x00874A60..0x00875700 (tools/tu_map.py), functions in exe order
-// (tools/tu_restore.py).
+// The original translation unit of the D3D textures, 0x008749C0..0x00876630 (D3DTextureMixIn's destructor, the
+// Texture2D/CubeMap/Volume members, the scratch-texture cache), functions in exe order.
 
 #include "PCH/GraphicsPCH.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
@@ -11,6 +11,7 @@
 #include "M2DA.h"
 #include "Gff4/StructReader.h"
 #include "D3DDriver/ScratchTextureKey.h"
+#include <map>
 
 typedef int(__stdcall *CreateCubeTextureFn)(IDirect3DDevice9 *self, unsigned edgeLength, unsigned levels,
                                             unsigned usage, unsigned format, unsigned pool,
@@ -18,6 +19,7 @@ typedef int(__stdcall *CreateCubeTextureFn)(IDirect3DDevice9 *self, unsigned edg
 
 namespace D3DDriver
 {
+// FUNCTION: 0x008749C0
 inline D3DTextureMixIn::~D3DTextureMixIn()
 {
 }
@@ -67,6 +69,328 @@ template <class T> __forceinline void ECDynArrayResize(std::vector<T> &v, unsign
 template void ECBase::ECDynArray<Gff4::StructReader>::Clear(bool);
 
 using namespace D3DDriver;
+
+// From src/Rendering/0x008749D0_D3DDriver_D3DTexture2D_BindToStage.cpp
+// FUNCTION: 0x008749D0
+void D3DDriver::D3DTexture2D::BindToStage(int stage)
+{
+    stateCache->SetTexture(stage, GetBaseTexture(), false);
+}
+
+// BindToStage and BindToStageIfValid compile the same for D3DTextureVolume
+// (D3DTextureVolume.cpp); the linker kept one copy of each for both tables.
+// FUNCTION: 0x00874A00
+void D3DDriver::D3DTextureCubeMap::BindToStage(int stage)
+{
+    stateCache->SetTexture(stage, GetBaseTexture(), false);
+}
+
+// From src/Rendering/0x00874A30_D3DDriver_D3DTexture2D_BindToStageIfValid.cpp
+// FUNCTION: 0x00874A30
+void D3DDriver::D3DTexture2D::BindToStageIfValid(int stage)
+{
+    if (stage >= 0)
+    {
+        stateCache->SetTexture(stage, GetBaseTexture(), false);
+    }
+}
+
+// From src/Rendering/0x00875300_D3DDriver_ScratchTextureKey_operator.cpp
+// FUNCTION: 0x00875300
+bool D3DDriver::ScratchTextureKey::operator<(const ScratchTextureKey &o) const
+{
+    return width < o.width || (width == o.width && height < o.height) ||
+           (width == o.width && height == o.height && format < o.format);
+}
+
+// From src/Rendering/0x00875700_D3DDriver_ClearScratchTextureCache.cpp
+// Candidate for 0x00875700 D3DDriver::ClearScratchTextureCache.
+
+namespace D3DDriver
+{
+typedef std::map<ScratchTextureKey, IDirect3DTexture9 *> ScratchMap;
+
+ScratchMap g_scratchTextureCache;
+
+void ClearScratchTextureCache();
+
+} // namespace D3DDriver
+template <class It> struct ForEachState
+{
+    It it;
+    bool more;
+};
+
+namespace D3DDriver
+{
+typedef std::map<ScratchTextureKey, IDirect3DTexture9 *> ScratchTextureMap;
+
+} // namespace D3DDriver
+// Out of line in the exe: find 0x00875690, operator[] 0x00876050.
+// FUNCTION: 0x00875690 std::_Tree<std::_Tmap_traits<D3DDriver::ScratchTextureKey,IDirect3DTexture9 *,std::less<D3DDriver::ScratchTextureKey>,std::allocator<std::pair<D3DDriver::ScratchTextureKey const ,IDirect3DTexture9 *> >,0> >::find
+template __declspec(noinline) D3DDriver::ScratchTextureMap::iterator D3DDriver::ScratchTextureMap::_Mybase::find(
+    const D3DDriver::ScratchTextureKey &key);
+
+// From
+// src/Rendering/0x008760E0_D3DDriver_D3DTexture2D_CollectResourceFootprint.cpp
+// FUNCTION: 0x008760E0
+void D3DDriver::D3DTexture2D::CollectResourceFootprint(Graphics::MemoryFootprintTally *tally)
+{
+    int bytes;
+    int unused;
+    GetMemoryFootprint(&unused, &bytes);
+    tally->Add(reinterpret_cast<unsigned int>(deviceTexture), bytes);
+}
+
+// From
+// src/Rendering/0x00876120_D3DDriver_D3DTextureCubeMap_CollectResourceFootprint.cpp
+// FUNCTION: 0x00876120
+void D3DDriver::D3DTextureCubeMap::CollectResourceFootprint(Graphics::MemoryFootprintTally *tally)
+{
+    int a;
+    int b;
+    GetMemoryFootprint(&a, &b);
+    tally->Add(reinterpret_cast<unsigned int>(deviceTexture), b);
+}
+
+// From
+// src/Rendering/0x00876160_D3DDriver_D3DTextureVolume_CollectResourceFootprint.cpp
+// FUNCTION: 0x00876160
+void D3DDriver::D3DTextureVolume::CollectResourceFootprint(Graphics::MemoryFootprintTally *tally)
+{
+    int lo;
+    int hi;
+    GetMemoryFootprint(&hi, &lo);
+    tally->Add(reinterpret_cast<unsigned int>(d3dTexture), lo);
+}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void D3DDriver::D3DTextureCubeMap::OnDeviceReset(IDirect3DDevice9 *)
+{
+}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void D3DDriver::D3DTextureCubeMap::ReleaseForReset(int)
+{
+}
+
+// folded in the exe with Stub::GetDword_0x3C (0x004F6A90)
+int D3DDriver::D3DTextureCubeMap::GetEdgeLength()
+{
+    return edgeLength;
+}
+
+// folded in the exe with Stub::GetDword_0x50 (0x00875220)
+int D3DDriver::D3DTextureCubeMap::GetPool()
+{
+    return pool;
+}
+
+// folded in the exe with Stub::GetDword_0x1C (0x0086A210), through the D3DTextureMixIn subobject
+IDirect3DBaseTexture9 *D3DDriver::D3DTextureCubeMap::GetBaseTexture()
+{
+    return deviceTexture;
+}
+
+// From src/Rendering/0x008761A0_D3DDriver_GetScratchTexture.cpp
+
+namespace D3DDriver
+{
+extern ScratchTextureMap g_scratchTextureCache; // 0x00C3A1A0
+
+IDirect3DTexture9 *GetScratchTexture(int width, int height, int format, IDirect3DDevice9 *device);
+
+} // namespace D3DDriver
+// FUNCTION: 0x00875700
+void __cdecl D3DDriver::ClearScratchTextureCache(void)
+{
+    static IDirect3DTexture9 *s_defaultValue;
+    ForEachState<ScratchMap::const_iterator> s;
+    if (!g_scratchTextureCache.empty())
+    {
+        s.it = g_scratchTextureCache.begin();
+        s.more = true;
+        for (;;)
+        {
+            IDirect3DTexture9 *const &tex = s.more ? s.it->second : s_defaultValue;
+            bool cur = s.more;
+            tex->Release();
+            if (!cur)
+                break;
+            ++s.it;
+            if (s.it == g_scratchTextureCache.end() || !s.more)
+                break;
+        }
+    }
+    g_scratchTextureCache.clear();
+}
+
+template __declspec(noinline) IDirect3DTexture9 *&D3DDriver::ScratchTextureMap::operator[](
+    const D3DDriver::ScratchTextureKey &key);
+
+// FUNCTION: 0x008761A0
+IDirect3DTexture9 *D3DDriver::GetScratchTexture(int width, int height, int format, IDirect3DDevice9 *device)
+{
+    ScratchTextureKey key;
+    key.width = width;
+    key.height = height;
+    key.format = format;
+    if (g_scratchTextureCache.find(key) != g_scratchTextureCache.end())
+    {
+        return g_scratchTextureCache[key];
+    }
+    IDirect3DTexture9 *tex;
+    device->CreateTexture(width, height, 1, 0, (D3DFORMAT)format, D3DPOOL_SYSTEMMEM, &tex, 0);
+    g_scratchTextureCache[key] = tex;
+    return tex;
+}
+
+// From src/Rendering/0x00876250_D3DDriver_D3DTexture2D_LockLevel.cpp
+// FUNCTION: 0x00876250
+void D3DDriver::D3DTexture2D::LockLevel(int level, const void *rect, Graphics::LockedRect *out, unsigned mask)
+{
+    if (pool == 0)
+    {
+        int w = width >> level;
+        int h = height >> level;
+        if (!((unsigned)w > 0u))
+        {
+            w = 1;
+        }
+        if (!((unsigned)h > 0u))
+        {
+            h = 1;
+        }
+        D3DGraphicsDriverManager *m = D3DGraphicsDriverManager::Get();
+        Graphics::GraphicsDriver *dev = m->GetCurrentDriver();
+        IDirect3DDevice9 *d3dDev = static_cast<IDirect3DDevice9 *>(dev->GetDevice());
+        IDirect3DTexture9 *scratch = GetScratchTexture(w, h, (int)format, d3dDev);
+        unsigned flags = mask & 1;
+        flags += flags;
+        flags |= mask & 0xc;
+        flags = flags * 16;
+        flags |= mask & 0x10;
+        flags *= 4;
+        flags |= mask & 0x20;
+        flags *= 8;
+        flags |= mask & 2;
+        flags *= 8;
+        scratch->LockRect(0, (D3DLOCKED_RECT *)out, 0, flags);
+        return;
+    }
+    unsigned flags = mask & 1;
+    flags += flags;
+    flags |= mask & 0xc;
+    flags = flags * 16;
+    flags |= mask & 0x10;
+    flags *= 4;
+    flags |= mask & 0x20;
+    flags *= 8;
+    flags |= mask & 2;
+    flags *= 8;
+    deviceTexture->LockRect(level, (D3DLOCKED_RECT *)out, (const RECT *)rect, flags);
+}
+
+// From src/Rendering/0x00876350_D3DDriver_D3DTextureCubeMap_LockFace.cpp
+// FUNCTION: 0x00876350
+void D3DDriver::D3DTextureCubeMap::LockFace(unsigned a1, unsigned a2, unsigned a3, unsigned a4, unsigned a5)
+{
+    if (pool == 0)
+    {
+        unsigned size = (unsigned)((int)edgeLength >> (int)a2);
+        if (!(size > 0))
+        {
+            size = 1;
+        }
+        D3DGraphicsDriverManager *mgr = D3DGraphicsDriverManager::Get();
+        Graphics::GraphicsDriver *drv = mgr->GetCurrentDriver();
+        IDirect3DDevice9 *d3dDev = static_cast<IDirect3DDevice9 *>(drv->GetDevice());
+        IDirect3DTexture9 *tex = GetScratchTexture(size, size, (int)format, d3dDev);
+        unsigned f = CubeFaceFlags(a5);
+        tex->LockRect(0, (D3DLOCKED_RECT *)a4, 0, f);
+        return;
+    }
+    unsigned f = CubeFaceFlags(a5);
+    deviceTexture->LockRect((D3DCUBEMAP_FACES)a1, a2, (D3DLOCKED_RECT *)a4, (const RECT *)a3, f);
+}
+
+// From src/Rendering/0x00876450_D3DDriver_D3DTexture2D_UnlockLevel.cpp
+// FUNCTION: 0x00876450
+void D3DDriver::D3DTexture2D::UnlockLevel(int level)
+{
+    if (pool == 0)
+    {
+        int w = width >> level;
+        int h = height >> level;
+        if ((unsigned)w <= 0)
+        {
+            w = 1;
+        }
+        if ((unsigned)h <= 0)
+        {
+            h = 1;
+        }
+        D3DGraphicsDriverManager *mgr = D3DGraphicsDriverManager::Get();
+        Graphics::GraphicsDriver *a = mgr->GetCurrentDriver();
+        IDirect3DDevice9 *dev = static_cast<IDirect3DDevice9 *>(a->GetDevice());
+        IDirect3DTexture9 *scratch = GetScratchTexture(w, h, (int)format, dev);
+        scratch->UnlockRect(0);
+        IDirect3DSurface9 *scratchSurf;
+        scratch->GetSurfaceLevel(0, &scratchSurf);
+        IDirect3DSurface9 *levelSurf;
+        deviceTexture->GetSurfaceLevel(level, &levelSurf);
+        dev->UpdateSurface(scratchSurf, 0, levelSurf, 0);
+        scratchSurf->Release();
+        levelSurf->Release();
+    }
+    else
+    {
+        deviceTexture->UnlockRect(level);
+    }
+}
+
+// From src/Rendering/0x00876530_D3DDriver_D3DTextureCubeMap_UnlockFace.cpp
+// FUNCTION: 0x00876530
+void D3DDriver::D3DTextureCubeMap::UnlockFace(int face, unsigned level)
+{
+    if (pool == 0)
+    {
+        int size = (int)edgeLength >> level;
+        if (!((unsigned)size > 0))
+        {
+            size = 1;
+        }
+        D3DGraphicsDriverManager *mgr = D3DGraphicsDriverManager::Get();
+        Graphics::GraphicsDriver *drv = mgr->GetCurrentDriver();
+        IDirect3DDevice9 *dev = static_cast<IDirect3DDevice9 *>(drv->GetDevice());
+        IDirect3DTexture9 *scratch = GetScratchTexture(size, size, (int)format, dev);
+        scratch->UnlockRect(0);
+        IDirect3DSurface9 *scratchSurf;
+        scratch->GetSurfaceLevel(0, &scratchSurf);
+        IDirect3DSurface9 *cubeSurf;
+        deviceTexture->GetCubeMapSurface((D3DCUBEMAP_FACES)face, level, &cubeSurf);
+        RECT srcRect;
+        srcRect.left = 0;
+        srcRect.top = 0;
+        POINT destPoint;
+        destPoint.x = 0;
+        destPoint.y = 0;
+        srcRect.right = size;
+        srcRect.bottom = size;
+        dev->UpdateSurface(scratchSurf, &srcRect, cubeSurf, &destPoint);
+        scratchSurf->Release();
+        cubeSurf->Release();
+    }
+    else
+    {
+        deviceTexture->UnlockRect((D3DCUBEMAP_FACES)face, level);
+    }
+}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void D3DDriver::D3DTexture2D::OnDeviceReset(IDirect3DDevice9 *)
+{
+}
 
 // FUNCTION: 0x00874A60
 void D3DDriver::D3DTextureCubeMap::BindToStageIfValid(int stage)
@@ -415,6 +739,12 @@ int D3DDriver::D3DTexture2D::GetBytesPerPixel()
 int D3DDriver::D3DTextureVolume::GetDepth()
 {
     return depth;
+}
+
+// folded in the exe with Stub::GetDword_0x20 (0x009601A0), through the D3DTextureMixIn subobject
+IDirect3DBaseTexture9 *D3DDriver::D3DTexture2D::GetBaseTexture()
+{
+    return deviceTexture;
 }
 
 // folded in the exe with 0x004F6A80
