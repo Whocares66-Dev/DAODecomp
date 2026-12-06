@@ -468,57 +468,10 @@ void D3DDriver::D3DTextureCubeMap::UnlockFace(int face, unsigned level)
     }
 }
 
-// From src/Rendering/0x00876630_Graphics_RenderTarget_RenderTarget.cpp
-// FUNCTION: 0x00876630
-inline Graphics::RenderTarget::~RenderTarget()
-{
-}
-
-#pragma inline_depth(0)
-void EmitRenderTargetDestructor(Graphics::RenderTarget *p)
-{
-    p->Graphics::RenderTarget::~RenderTarget();
-}
-
-#pragma inline_depth()
-// folded in the exe with Stub::GetDword_0x18 (0x0096BDF0)
-int Graphics::RenderTarget::GetWidth()
-{
-    return width;
-}
-
 // folded in the exe with Stub::GetDword_0x20 (0x009601A0), through the D3DTextureMixIn subobject
 IDirect3DBaseTexture9 *D3DDriver::D3DTexture2D::GetBaseTexture()
 {
     return deviceTexture;
-}
-
-// From src/Rendering/0x00876680_D3DDriver_ToD3DXImageFileFormat.cpp
-// Candidate for 0x00876680 D3DDriver::ToD3DXImageFileFormat.
-
-namespace D3DDriver
-{
-unsigned ToD3DXImageFileFormat(unsigned format);
-
-} // namespace D3DDriver
-// FUNCTION: 0x00876680
-unsigned D3DDriver::ToD3DXImageFileFormat(unsigned format)
-{
-    switch (format)
-    {
-    case 0:
-        return 0;
-    case 1:
-        return 2;
-    case 2:
-        return 4;
-    case 3:
-        return 3;
-    case 4:
-        return 1;
-    default:
-        return 0;
-    }
 }
 
 // From src/Rendering/0x00879430_D3DDriver_NextPowerOfTwo.cpp
