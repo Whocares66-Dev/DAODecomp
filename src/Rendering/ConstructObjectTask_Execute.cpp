@@ -25,13 +25,6 @@ inline PoolScope::~PoolScope()
 
 } // namespace ECMemory
 
-static __forceinline int BeginPool(ECMemory::PoolScope &scope, unsigned int id)
-{
-    scope.poolId = id;
-    ECMemory::PushPoolId(id);
-    return scope.poolId;
-}
-
 #include "GraphicsStructures/ConstructMergeObjectTask.h"
 #include "GraphicsStructures/ConstructCrustObjectTask.h"
 
@@ -342,7 +335,7 @@ typedef char StdOffset0_mutex[offsetof(StdLayoutClass0, mutex) == 0x24 ? 1 : -1]
 // FUNCTION: 0x00572C40
 int GraphicsStructures::ConstructObjectTask::Execute(float timeout)
 {
-    ECMemory::PoolScope scope = {BeginPool(scope, unkB0)};
+    ECMemory::PoolScope scope(unkB0);
     Multithreading::SynchSafeDeleteQueue *q = Multithreading::SynchSafeDeleteQueue::Get();
     q->drainMutex.Lock(-1);
     GraphicsStructures::GraphicsStructuresManager *mgr = GraphicsStructuresManager::Get();
@@ -362,7 +355,7 @@ int GraphicsStructures::ConstructObjectTask::Execute(float timeout)
 // FUNCTION: 0x00572D10
 int GraphicsStructures::ConstructLightmapForExistingModelTask::Execute(float timeout)
 {
-    ECMemory::PoolScope scope = {BeginPool(scope, unkB0)};
+    ECMemory::PoolScope scope(unkB0);
     Multithreading::SynchSafeDeleteQueue *q = Multithreading::SynchSafeDeleteQueue::Get();
     q->drainMutex.Lock(-1);
     GraphicsStructures::GraphicsStructuresManager *mgr = GraphicsStructures::GraphicsStructuresManager::Get();
@@ -381,7 +374,7 @@ int GraphicsStructures::ConstructLightmapForExistingModelTask::Execute(float tim
 // FUNCTION: 0x00572DC0
 int GraphicsStructures::ConstructMorphMergeObjectTask::Execute(float timeout)
 {
-    ECMemory::PoolScope scope = {BeginPool(scope, field5C)};
+    ECMemory::PoolScope scope(field5C);
     Multithreading::SynchSafeDeleteQueue *q = Multithreading::SynchSafeDeleteQueue::Get();
     q->drainMutex.Lock(-1);
     GraphicsStructuresManager *mgr = GraphicsStructuresManager::Get();
@@ -401,7 +394,7 @@ int GraphicsStructures::ConstructMorphMergeObjectTask::Execute(float timeout)
 // FUNCTION: 0x00572E90
 int GraphicsStructures::ConstructMergeObjectTask::Execute(float timeout)
 {
-    ECMemory::PoolScope scope = {BeginPool(scope, memoryPoolId)};
+    ECMemory::PoolScope scope(memoryPoolId);
     Multithreading::SynchSafeDeleteQueue *q = Multithreading::SynchSafeDeleteQueue::Get();
     q->drainMutex.Lock(-1);
     GraphicsStructures::GraphicsStructuresManager *mgr = GraphicsStructures::GraphicsStructuresManager::Get();
@@ -421,7 +414,7 @@ int GraphicsStructures::ConstructMergeObjectTask::Execute(float timeout)
 // FUNCTION: 0x00572F50
 int GraphicsStructures::ConstructCrustObjectTask::Execute(float timeout)
 {
-    ECMemory::PoolScope pool = {BeginPool(pool, this->poolId)};
+    ECMemory::PoolScope pool(this->poolId);
     Multithreading::SynchSafeDeleteQueue *q0 = Multithreading::SynchSafeDeleteQueue::Get();
     q0->drainMutex.Lock(-1);
     GraphicsStructures::GraphicsStructuresManager *mgr = GraphicsStructures::GraphicsStructuresManager::Get();
@@ -608,7 +601,7 @@ static __forceinline ECBase::ECString *EffectName(const ECBase::ECString &name)
 void GraphicsStructures::GraphicsStructuresManager::ApplyLightmapToExistingModel(void *object, void *block, int a3,
                                                                                  int pool)
 {
-    ECMemory::PoolScope scope = {BeginPool(scope, pool)};
+    ECMemory::PoolScope scope(pool);
     ObjectParams *params = static_cast<ObjectParams *>(block);
     ::GraphicsStructures::ApplyLightmapsOrTextureVariant(object, &params->meshes, &params->pool);
 }

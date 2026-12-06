@@ -311,22 +311,6 @@ unsigned int __cdecl ECMemory::GetBlockSize(void *ptr)
 
 // From src/Core/0x004BA9D0_ECPrivate_Pool_Reallocate.cpp
 
-namespace ECMemory
-{
-__forceinline PoolScope::~PoolScope()
-{
-    PopPoolId(poolId);
-}
-
-__forceinline int BeginPool(PoolScope &scope, const int &id)
-{
-    scope.poolId = id;
-    PushPoolId(scope.poolId);
-    return scope.poolId;
-}
-
-} // namespace ECMemory
-
 namespace
 {
 // Bytes ahead of the payload (size word, tags, free-list links) and the footer

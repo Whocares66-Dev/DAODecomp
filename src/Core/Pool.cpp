@@ -952,13 +952,6 @@ __forceinline PoolScope::~PoolScope()
     PopPoolId(poolId);
 }
 
-__forceinline int BeginPool(PoolScope &scope, const int &id)
-{
-    scope.poolId = id;
-    PushPoolId(scope.poolId);
-    return scope.poolId;
-}
-
 } // namespace ECMemory
 
 namespace
@@ -1088,7 +1081,7 @@ void *ECPrivate::Pool::Reallocate(void *ptr, unsigned int newSize)
         }
         else
         {
-            ECMemory::PoolScope scope = {ECMemory::BeginPool(scope, id)};
+            ECMemory::PoolScope scope(id);
             int shift = block->shift;
             void *result = ECMemory::Allocate(newSize, shift);
             if (!result)

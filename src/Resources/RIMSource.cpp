@@ -32,13 +32,6 @@ inline PoolScope::~PoolScope()
 
 } // namespace ECMemory
 
-static __forceinline int BeginPool(ECMemory::PoolScope &scope, const unsigned int &id)
-{
-    scope.poolId = id;
-    ECMemory::PushPoolId(scope.poolId);
-    return scope.poolId;
-}
-
 #include "ECResMan/ResourceSource.h"
 #include "ECResMan/NameList.h"
 
@@ -785,7 +778,7 @@ int ECResMan::RIMSource::Execute(float dt)
 {
     volatile unsigned int status;
     {
-        ECMemory::PoolScope scope = {BeginPool(scope, (const unsigned int &)unk10[0])};
+        ECMemory::PoolScope scope(unk10[0]);
         status = 0;
         RIMSource *s = this;
         if (!s->TryBeginRun((unsigned int *)&status))

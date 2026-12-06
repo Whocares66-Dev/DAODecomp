@@ -11,6 +11,7 @@
 #include "GraphicsStructures/ConstructMergeObjectTask.h"
 #include "GraphicsStructures/GraphicsStructuresManager.h"
 #include "Multithreading/Mutex.h"
+#include "ECMemory/PoolScope.h"
 
 void __cdecl PushPoolId(unsigned int id);
 
@@ -114,25 +115,14 @@ void DestroyXMLParser(IXMLParser *parser);
 #include <limits>
 #include <new>
 
-namespace
+namespace ECMemory
 {
-class ScopedPoolId
+inline PoolScope::~PoolScope()
 {
-  public:
-    explicit ScopedPoolId(unsigned int id) : id(id)
-    {
-        ECMemory::PushPoolId(id);
-    }
-    ~ScopedPoolId() throw()
-    {
-        ECMemory::PopPoolId(id);
-    }
+    PopPoolId(poolId);
+}
 
-  private:
-    unsigned int id;
-};
-
-} // namespace
+} // namespace ECMemory
 
 struct Vector3f;
 
@@ -1372,7 +1362,7 @@ void *GraphicsStructures::GraphicsStructuresManager::CreateCrustObjectDirect(voi
                                                                              Graphics::IBaseObject *target, int a4,
                                                                              int pool, int w1, int w2, int w3)
 {
-    ScopedPoolId scope(pool);
+    ECMemory::PoolScope scope(pool);
     if (target != 0)
     {
         Object &object = static_cast<Object &>(*target);
@@ -2401,7 +2391,7 @@ void *GraphicsStructures::GraphicsStructuresManager::CreateObjectDirect(void *na
                                                                         int w1, int w2, int w3, void *replaceNode,
                                                                         void *variant, void *lightmaps)
 {
-    ScopedPoolId scope(pool);
+    ECMemory::PoolScope scope(pool);
     ECBase::ECString lowered = static_cast<const ECBase::ECString *>(name)->ToLowerAscii();
     unsigned int idx = lowered.find(g_mmhExtension, 0);
     if (idx != (unsigned int)-1)
@@ -2437,7 +2427,7 @@ void *GraphicsStructures::GraphicsStructuresManager::CreateObjectDirect(void *na
 void *GraphicsStructures::GraphicsStructuresManager::CreateMergeObjectDirect(void *partNames, void *objectName, int a3,
                                                                              int pool, int w1, int w2, int w3)
 {
-    ScopedPoolId guard(pool);
+    ECMemory::PoolScope guard(pool);
     const ECBase::ECDynArray<ECBase::ECString> *names =
         static_cast<const ECBase::ECDynArray<ECBase::ECString> *>(partNames);
     if (names->size() == 0)

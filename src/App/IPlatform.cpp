@@ -174,19 +174,12 @@ __forceinline PoolScope::~PoolScope()
     PopPoolId(poolId);
 }
 
-__forceinline int BeginPool(PoolScope &scope, const int &id)
-{
-    scope.poolId = id;
-    PushPoolId(scope.poolId);
-    return scope.poolId;
-}
-
 } // namespace ECMemory
 
 // FUNCTION: 0x00413700
 void *__cdecl ECMemory::AllocateInPool(unsigned int size, int poolId, const wchar_t *file, int line)
 {
-    PoolScope scope = {BeginPool(scope, poolId)};
+    PoolScope scope(poolId);
     return ECMemory::Allocate(size, -1);
 }
 

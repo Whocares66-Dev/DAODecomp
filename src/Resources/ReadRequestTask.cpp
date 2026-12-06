@@ -11,6 +11,7 @@
 #include "Resource.h"
 #include "ECFileAccess/FileAccess.h"
 #include "Multithreading/ScopedLock.h"
+#include "ECMemory/PoolScope.h"
 
 ECResMan::TaskPool ECResMan::ReadRequestTask::s_taskPool(4);
 
@@ -28,19 +29,10 @@ void __cdecl PopPoolId(unsigned int id) throw();
 
 unsigned int __cdecl GetCurrentPoolId();
 
-class PoolGuard
+inline PoolScope::~PoolScope()
 {
-  public:
-    unsigned int id;
-    PoolGuard(const unsigned int &n) : id(n)
-    {
-        PushPoolId(id);
-    }
-    ~PoolGuard() throw()
-    {
-        PopPoolId(id);
-    }
-};
+    PopPoolId(poolId);
+}
 
 } // namespace ECMemory
 
@@ -172,7 +164,7 @@ void TaskPool::ReleaseAll()
 // FUNCTION: 0x004E9E20
 int ECResMan::ReadRequestTask::Execute(float param_1)
 {
-    ECMemory::PoolGuard guard(this->poolId);
+    ECMemory::PoolScope scope(this->poolId);
     if (this->statusTask == 0)
     {
         return 5;
