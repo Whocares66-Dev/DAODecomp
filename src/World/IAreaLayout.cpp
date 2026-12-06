@@ -49,48 +49,7 @@
 #include "ECBase/ECDynArray.h"
 #include "Map.h"
 
-static inline void CopyCollisionPoint3(Math::CollisionOutputParameter::Point3 &dst,
-                                       const Math::CollisionOutputParameter::Point3 &src)
-{
-    dst.x = src.x;
-    dst.y = src.y;
-    dst.z = src.z;
-}
-
-// Matches std::_Copy_opt<Math::CollisionOutputParameter *> at 0x005CF9B0 (141B):
-// inlining Point3 assignment splits the induction variables at +0x10.
-template <>
-inline __declspec(noinline) Math::CollisionOutputParameter *__cdecl std::_Copy_opt<
-    Math::CollisionOutputParameter *, Math::CollisionOutputParameter *, std::forward_iterator_tag>(
-    Math::CollisionOutputParameter *_First, Math::CollisionOutputParameter *_Last,
-    Math::CollisionOutputParameter *_Dest, std::forward_iterator_tag, std::_Nonscalar_ptr_iterator_tag,
-    std::_Range_checked_iterator_tag)
-{
-    for (; _First != _Last; ++_Dest, ++_First)
-    {
-        _Dest->writtenFields = _First->writtenFields;
-        CopyCollisionPoint3(_Dest->point, _First->point);
-        CopyCollisionPoint3(_Dest->normal, _First->normal);
-        _Dest->collisionMask = _First->collisionMask;
-        _Dest->ownerSimulatable = _First->ownerSimulatable;
-        _Dest->objectId = _First->objectId;
-        _Dest->i2C = _First->i2C;
-        _Dest->f30 = _First->f30;
-        _Dest->roomId = _First->roomId;
-        _Dest->soundMaterial = _First->soundMaterial;
-        _Dest->physicsActor = _First->physicsActor;
-    }
-    return _Dest;
-}
-
-namespace ECBase
-{
-template <> __forceinline void ECDynArrayResizeDefault(std::vector<Math::CollisionOutputParameter> &v, unsigned int n)
-{
-    v.resize(n);
-}
-
-} // namespace ECBase
+template <> Map<int, int>::Tree::iterator Map<int, int>::Tree::find(const int &);
 
 // The rooms' element, or the static default past the end, as the layout's
 // members read it inline (the address library's
@@ -100,34 +59,6 @@ __forceinline IRoomLayout **RoomSlot(FixedArray<IRoomLayout *> &rooms, unsigned 
     if (i >= rooms.count)
         return &FixedArray<IRoomLayout *>::s_default;
     return static_cast<IRoomLayout **>(rooms.data) + i;
-}
-
-// Folded with FixedArray<unsigned int>::Resize (0x007CB2F0).
-template <> inline __declspec(noinline) void FixedArray<IRoomLayout *>::Resize(unsigned int count)
-{
-    if (count > 0)
-    {
-        IRoomLayout **dst = new IRoomLayout *[count]();
-        unsigned int n = this->count;
-        if (count < this->count)
-            n = count;
-        unsigned int i = 0;
-        if (n > 0)
-        {
-            do
-            {
-                dst[i] = Data()[i];
-                ++i;
-            } while (i < n);
-        }
-        ::operator delete(data);
-        data = dst;
-        this->count = count;
-    }
-    else
-    {
-        Free();
-    }
 }
 
 extern ECBase::ECString g_emptyString;
@@ -181,12 +112,6 @@ static __forceinline void Accumulate(float *dest, double value)
     *dest = static_cast<float>(value);
 }
 
-// Slot 5: the exe shares this body with the other `return 0` functions (0x004137B0).
-void *IAreaLayout::GetLayoutChunk()
-{
-    return 0;
-}
-
 #include "EC/RoomBounds.h"
 #include <new>
 #include "EC/RoomBoundsMap.h"
@@ -212,6 +137,83 @@ void __thiscall EC::ChunkManager::SetChunkSize(float width, float height)
     float m = (width > s_minChunkExtent) ? width : s_minChunkExtent;
     width = m;
     fb0 = width * 1.409999966621399;
+}
+
+static inline void CopyCollisionPoint3(Math::CollisionOutputParameter::Point3 &dst,
+                                       const Math::CollisionOutputParameter::Point3 &src)
+{
+    dst.x = src.x;
+    dst.y = src.y;
+    dst.z = src.z;
+}
+
+// Matches std::_Copy_opt<Math::CollisionOutputParameter *> at 0x005CF9B0 (141B):
+// inlining Point3 assignment splits the induction variables at +0x10.
+template <>
+inline __declspec(noinline) Math::CollisionOutputParameter *__cdecl std::_Copy_opt<
+    Math::CollisionOutputParameter *, Math::CollisionOutputParameter *, std::forward_iterator_tag>(
+    Math::CollisionOutputParameter *_First, Math::CollisionOutputParameter *_Last,
+    Math::CollisionOutputParameter *_Dest, std::forward_iterator_tag, std::_Nonscalar_ptr_iterator_tag,
+    std::_Range_checked_iterator_tag)
+{
+    for (; _First != _Last; ++_Dest, ++_First)
+    {
+        _Dest->writtenFields = _First->writtenFields;
+        CopyCollisionPoint3(_Dest->point, _First->point);
+        CopyCollisionPoint3(_Dest->normal, _First->normal);
+        _Dest->collisionMask = _First->collisionMask;
+        _Dest->ownerSimulatable = _First->ownerSimulatable;
+        _Dest->objectId = _First->objectId;
+        _Dest->i2C = _First->i2C;
+        _Dest->f30 = _First->f30;
+        _Dest->roomId = _First->roomId;
+        _Dest->soundMaterial = _First->soundMaterial;
+        _Dest->physicsActor = _First->physicsActor;
+    }
+    return _Dest;
+}
+
+namespace ECBase
+{
+template <> __forceinline void ECDynArrayResizeDefault(std::vector<Math::CollisionOutputParameter> &v, unsigned int n)
+{
+    v.resize(n);
+}
+
+} // namespace ECBase
+
+// Folded with FixedArray<unsigned int>::Resize (0x007CB2F0).
+template <> inline __declspec(noinline) void FixedArray<IRoomLayout *>::Resize(unsigned int count)
+{
+    if (count > 0)
+    {
+        IRoomLayout **dst = new IRoomLayout *[count]();
+        unsigned int n = this->count;
+        if (count < this->count)
+            n = count;
+        unsigned int i = 0;
+        if (n > 0)
+        {
+            do
+            {
+                dst[i] = Data()[i];
+                ++i;
+            } while (i < n);
+        }
+        ::operator delete(data);
+        data = dst;
+        this->count = count;
+    }
+    else
+    {
+        Free();
+    }
+}
+
+// Slot 5: the exe shares this body with the other `return 0` functions (0x004137B0).
+void *IAreaLayout::GetLayoutChunk()
+{
+    return 0;
 }
 
 // From src/World/0x005CFA40_IAreaLayout_Clear.cpp

@@ -56,6 +56,23 @@ template <> int GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::Me
     return 0x13;
 }
 
+// FUNCTION: 0x00583300
+template <>
+GraphicsStructures::MeshParticle &GraphicsStructures::Array<GraphicsStructures::MeshParticle>::operator[](
+    unsigned int index)
+{
+    return data[index];
+}
+
+// FUNCTION: 0x00583310
+template <> GraphicsStructures::Array<GraphicsStructures::MeshParticle>::~Array()
+{
+    if (data != 0)
+    {
+        delete[] data;
+    }
+}
+
 // FUNCTION: 0x00583340
 template <> GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>::~ObjectNodeEmitterMesh()
 {
@@ -85,6 +102,33 @@ template <> bool GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::M
     Renderer::SubmissionQueue &batch = queue;
     batch.AddAll(model->GetRenderableNodes());
     return true;
+}
+
+// FUNCTION: 0x00583500
+template <> void GraphicsStructures::Array<GraphicsStructures::MeshParticle>::SetCapacity(unsigned int n)
+{
+    MeshParticle *old = data;
+    capacity = n;
+    data = new MeshParticle[n];
+    for (unsigned int i = 0; i < size; ++i)
+    {
+        MeshParticle &dest = data[i];
+        const MeshParticle &source = old[i];
+        dest.position.v = source.position.v;
+        dest.velocity.v = source.velocity.v;
+        dest.age = source.age;
+        dest.inverseLife = source.inverseLife;
+        dest.scale = source.scale;
+        dest.rotationSpeed = source.rotationSpeed;
+        dest.flipbookPosition = source.flipbookPosition;
+        dest.spinAxis.v = source.spinAxis.v;
+        dest.spinAngle = source.spinAngle;
+        dest.movementSpreadDisabled = source.movementSpreadDisabled;
+    }
+    if (old != 0)
+    {
+        delete[] old;
+    }
 }
 
 // Draws every particle: the model is placed at the particle and submitted to the queue.
@@ -204,6 +248,37 @@ void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>
             }
         }
     }
+}
+
+// FUNCTION: 0x00583C80
+template <> GraphicsStructures::Array<GraphicsStructures::MeshParticle>::Array(unsigned int n)
+{
+    size = 0;
+    capacity = 0;
+    data = 0;
+    if (n != 0)
+    {
+        SetCapacity(n);
+    }
+}
+
+// FUNCTION: 0x00583CB0
+template <> void GraphicsStructures::Array<GraphicsStructures::MeshParticle>::SetSize(unsigned int n)
+{
+    if (n == 0)
+    {
+        if (data != 0)
+        {
+            delete[] data;
+            data = 0;
+            capacity = 0;
+        }
+    }
+    else if (n > capacity)
+    {
+        SetCapacity(n);
+    }
+    size = n;
 }
 
 // FUNCTION: 0x00583D10
@@ -593,80 +668,4 @@ template <> void ObjectNodeEmitterMesh<MeshParticle>::UnregisterPhysics(void *)
 {
 }
 
-} // namespace GraphicsStructures
-
-namespace GraphicsStructures
-{
-// FUNCTION: 0x00583300
-template <> MeshParticle &Array<MeshParticle>::operator[](unsigned int index)
-{
-    return data[index];
-}
-
-// FUNCTION: 0x00583310
-template <> Array<MeshParticle>::~Array()
-{
-    if (data != 0)
-    {
-        delete[] data;
-    }
-}
-
-// FUNCTION: 0x00583500
-template <> void Array<MeshParticle>::SetCapacity(unsigned int n)
-{
-    MeshParticle *old = data;
-    capacity = n;
-    data = new MeshParticle[n];
-    for (unsigned int i = 0; i < size; ++i)
-    {
-        MeshParticle &dest = data[i];
-        const MeshParticle &source = old[i];
-        dest.position.v = source.position.v;
-        dest.velocity.v = source.velocity.v;
-        dest.age = source.age;
-        dest.inverseLife = source.inverseLife;
-        dest.scale = source.scale;
-        dest.rotationSpeed = source.rotationSpeed;
-        dest.flipbookPosition = source.flipbookPosition;
-        dest.spinAxis.v = source.spinAxis.v;
-        dest.spinAngle = source.spinAngle;
-        dest.movementSpreadDisabled = source.movementSpreadDisabled;
-    }
-    if (old != 0)
-    {
-        delete[] old;
-    }
-}
-
-// FUNCTION: 0x00583C80
-template <> Array<MeshParticle>::Array(unsigned int n)
-{
-    size = 0;
-    capacity = 0;
-    data = 0;
-    if (n != 0)
-    {
-        SetCapacity(n);
-    }
-}
-
-// FUNCTION: 0x00583CB0
-template <> void Array<MeshParticle>::SetSize(unsigned int n)
-{
-    if (n == 0)
-    {
-        if (data != 0)
-        {
-            delete[] data;
-            data = 0;
-            capacity = 0;
-        }
-    }
-    else if (n > capacity)
-    {
-        SetCapacity(n);
-    }
-    size = n;
-}
 } // namespace GraphicsStructures

@@ -115,7 +115,6 @@ template <class T> void ObjectNodeEmitterSpriteLinked<T>::GetMemoryFootprint(int
 }
 
 // FUNCTION: 0x005846E0 GraphicsStructures::ObjectNodeEmitterSpriteLinked<GraphicsStructures::SpriteParticle>::~ObjectNodeEmitterSpriteLinked
-// FUNCTION: 0x005848A0 GraphicsStructures::ObjectNodeEmitterSpriteLinked<GraphicsStructures::PhysicsSpriteParticle>::~ObjectNodeEmitterSpriteLinked
 template <class T> ObjectNodeEmitterSpriteLinked<T>::~ObjectNodeEmitterSpriteLinked()
 {
     ReleaseDrawBatch();
@@ -129,6 +128,8 @@ template <class T> ObjectNodeEmitterSpriteLinked<T>::~ObjectNodeEmitterSpriteLin
 // FUNCTION: 0x005847F0 GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::RenderPasses
 
 // FUNCTION: 0x00584860 GraphicsStructures::ObjectNodeEmitterSpriteLinked<GraphicsStructures::SpriteParticle>::GetMemoryFootprint
+
+// FUNCTION: 0x005848A0 GraphicsStructures::ObjectNodeEmitterSpriteLinked<GraphicsStructures::PhysicsSpriteParticle>::~ObjectNodeEmitterSpriteLinked
 
 // FUNCTION: 0x00584920
 template <class T> __declspec(noinline) unsigned int ObjectNodeEmitterSpriteLinked<T>::NextRingIndex(unsigned int index)

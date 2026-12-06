@@ -33,6 +33,12 @@ void GraphicsStructures::Mesh::CollectResourceFootprint(Graphics::MemoryFootprin
     }
 }
 
+// FUNCTION: 0x005552B0
+void GraphicsStructures::Mesh::SetDeviceBuffer0(Graphics::RenderStream *stream)
+{
+    deviceBuffer0 = stream;
+}
+
 // FUNCTION: 0x005552C0
 GraphicsStructures::MeshChunk *GraphicsStructures::Mesh::FindChunk(ECBase::ECString *key)
 {
@@ -92,6 +98,22 @@ void GraphicsStructures::Mesh::GetMemoryFootprint(int *firstTotal, int *secondTo
     }
 }
 
+template <> bool std::vector<Multithreading::SynchSafePointer<void> *>::empty() const;
+
+// FUNCTION: 0x005554D0
+template <> Multithreading::SynchSafePointerList<GraphicsStructures::Mesh>::~SynchSafePointerList()
+{
+    Multithreading::SynchSafePointerList<GraphicsStructures::Mesh> *self = this;
+    Multithreading::ScopedLock lock(&self->mutex, false);
+    lock.Lock(-1);
+    ECBase::ECDynArray<Multithreading::SynchSafePointer<void> *> *v = &self->holders;
+    while (!v->empty())
+    {
+        ((Multithreading::SynchSafePointer<GraphicsStructures::Mesh> *)v->Back())->operator=(0);
+        v = &self->holders;
+    }
+}
+
 // From src/Rendering/0x00555590_GraphicsStructures_Mesh_Mesh.cpp
 // FUNCTION: 0x00555590
 GraphicsStructures::Mesh::~Mesh()
@@ -110,6 +132,12 @@ GraphicsStructures::Mesh::~Mesh()
     chunks.DeleteAll(false);
 }
 
+// FUNCTION: 0x00555670
+template <> Multithreading::SynchSafePointerList<GraphicsStructures::Mesh>::SynchSafePointerList()
+{
+    this->strongCount = 0;
+}
+
 // From src/Rendering/0x005556F0_GraphicsStructures_Mesh_Mesh.cpp
 // FUNCTION: 0x005556F0
 GraphicsStructures::Mesh::Mesh(int flag)
@@ -118,38 +146,10 @@ GraphicsStructures::Mesh::Mesh(int flag)
 {
 }
 
-// FUNCTION: 0x005552B0
-void GraphicsStructures::Mesh::SetDeviceBuffer0(Graphics::RenderStream *stream)
-{
-    deviceBuffer0 = stream;
-}
-
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
 
 // folded in the exe with Stub::GetAddress_0x8 (0x004F9390)
 ECBase::ECString *GraphicsStructures::Mesh::GetName()
 {
     return &name;
-}
-
-template <> bool std::vector<Multithreading::SynchSafePointer<void> *>::empty() const;
-
-// FUNCTION: 0x005554D0
-template <> Multithreading::SynchSafePointerList<GraphicsStructures::Mesh>::~SynchSafePointerList()
-{
-    Multithreading::SynchSafePointerList<GraphicsStructures::Mesh> *self = this;
-    Multithreading::ScopedLock lock(&self->mutex, false);
-    lock.Lock(-1);
-    ECBase::ECDynArray<Multithreading::SynchSafePointer<void> *> *v = &self->holders;
-    while (!v->empty())
-    {
-        ((Multithreading::SynchSafePointer<GraphicsStructures::Mesh> *)v->Back())->operator=(0);
-        v = &self->holders;
-    }
-}
-
-// FUNCTION: 0x00555670
-template <> Multithreading::SynchSafePointerList<GraphicsStructures::Mesh>::SynchSafePointerList()
-{
-    this->strongCount = 0;
 }
