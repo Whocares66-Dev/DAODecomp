@@ -26,11 +26,21 @@ The merge (one file per object, functions in exe address order):
 The file keeps the name and folder of the file holding most of the moved functions, unless --name gives one; when
 that file is a holding file (<stem>_Rest.cpp, 0x<address>_*.cpp) the unit is named for its object instead.
 
+Pragmas: a `#pragma` between a function's annotation and its definition (`inline_depth(0)`) is part of the function,
+as are the pragmas right after its body that close it (`inline_depth()`, `warning(pop)`); a pragma between two
+functions goes with the function after it and is never deduplicated. Preamble pragma states (net per pragma, the
+barrier intrinsics and balanced push/pop pairs aside) that differ between the files refuse the merge.
+
+Initializers: addresses from .text$x on (0x00A6E9A0: unwind funclets, `.text$yc` initializers, `.text$yd` atexit
+destructors) belong to no object's extent; an initializer moves with the other functions of its file, never to
+another object's file. A restore of an object already in one file in address order writes nothing.
+
 Displaced functions (never a holding file): when the target also holds functions of other objects, each of those goes
 to the file of its OWN tu_map object first: the existing file (not the target, not a holding file) that holds most of
 that object's functions, else a new file named for that object in the target's folder: <MainClass>.cpp (the class most
 of its functions belong to, then its other keys), else <MainClass>_<FirstFunction>.cpp when that name is a file of
-other objects; never an address, never _Rest. A restore refuses when it would create a holding file. A file left
+other objects; never an address, never _Rest. No new file is made for an object that tu_map does not identify with
+high confidence or that is a single function: the restore refuses and reports it. A restore refuses when it would create a holding file. A file left
 without annotated functions is deleted (a _Rest or 0x file dissolves). --file F restores every object with functions in
 F in one step (address order), so F dissolves. A unit restored with --end (its first line records the range) counts
 as one object. Steps are planned in memory and written together; --check covers every file written.
@@ -62,6 +72,22 @@ PLAIN = REPO / "build" / "link" / "plain" / "manifest.json"
 FUNC = re.compile(r"^[ \t]*//[ \t]*FUNCTION:[ \t]*(0x[0-9A-Fa-f]+)", re.M)
 SWITCH = re.compile(r"^[ \t]*#[ \t]*(define|undef|pragma)\b")
 INC = re.compile(r'^[ \t]*#[ \t]*include[ \t]*([<"])([^">]+)[">]')
+# `.text$x` (unwind funclets) starts here; after it come `.text$yc` (dynamic initializers) and `.text$yd` (atexit
+# destructors): the linker places them from every object's COMDAT-like sections, so they are in no object's .text
+# extent (dev/layout.md). tu_map's objects there are pseudo-objects, never a unit to restore.
+TEXT_X = 0x00A6E9A0
+PRAGMA_LINE = re.compile(r"^[ \t]*#[ \t]*pragma\b")
+# a pragma that undoes an earlier one: it travels with the function whose leading pragma it closes
+PRAGMA_RESET = re.compile(
+    r"^[ \t]*#[ \t]*pragma[ \t]+(inline_depth[ \t]*\([ \t]*\)|warning[ \t]*\([ \t]*pop\b|pack[ \t]*\([ \t]*(pop\b|\))"
+    r"|optimize[ \t]*\([^)]*\bon\b|auto_inline[ \t]*\([ \t]*on\b|inline_recursion[ \t]*\([ \t]*off\b"
+    r"|pointers_to_members[ \t]*\([ \t]*(pop|best)\b|runtime_checks[ \t]*\([^)]*restore)"
+)
+# pragmas that change the code of the functions after them (not diagnostics, include guards, linker comments)
+PRAGMA_CODEGEN = re.compile(
+    r"^[ \t]*#[ \t]*pragma[ \t]+(inline_depth|inline_recursion|auto_inline|optimize|intrinsic|function|"
+    r"pointers_to_members|runtime_checks|check_stack|strict_gs_check|fp_contract|fenv_access|float_control|vtordisp)\b"
+)
 NOWIN = 0x08000000 | 0x00004000  # CREATE_NO_WINDOW | BELOW_NORMAL_PRIORITY_CLASS
 
 
@@ -105,6 +131,24 @@ def read_src(f):
             raise Unsupported("%s is deleted by an earlier step" % f)
         return PENDING[f]
     return (REPO / f).read_text(encoding="utf-8").replace("\r\n", "\n")
+
+
+def read_disk(f):
+    return (REPO / f).read_text(encoding="utf-8").replace("\r\n", "\n")
+
+
+HEAD_LINE = re.compile(r"// The original translation unit of the object 0x[0-9A-Fa-f]+\.\.0x[0-9A-Fa-f]+ ")
+
+
+def code_lines(text):
+    """text as its non-blank lines with trailing spaces cut, less the head comment a restore writes."""
+    return [
+        ln.rstrip()
+        for ln in text.splitlines()
+        if ln.strip()
+        and not HEAD_LINE.match(ln)
+        and ln.strip() != "// (tools/tu_restore.py)."
+    ]
 
 
 def src_exists(f):
@@ -199,8 +243,16 @@ def parse(path):
         while e < len(t) and t[e : _line_end(t, e)].lstrip().startswith("//"):
             e = _line_end(t, e)
         e2 = e
-        while e2 < len(t) and t[e2 : _line_end(t, e2)].strip() == "":
-            e2 = _line_end(t, e2)
+        lead = False  # `#pragma inline_depth(0)` between the annotation and the definition: part of the function
+        while e2 < len(t):
+            ln = t[e2 : _line_end(t, e2)]
+            if ln.strip() == "":
+                e2 = _line_end(t, e2)
+            elif PRAGMA_LINE.match(ln):
+                lead = True
+                e2 = _line_end(t, e2)
+            else:
+                break
         run = t[s:e]
         addrs = [int(x, 16) for x in FUNC.findall(run)]
         for mm in FUNC.finditer(run):
@@ -214,6 +266,17 @@ def parse(path):
             blocks.append((s, e, addrs))
             continue
         end = _def_end(t, m, e2)
+        if lead:
+            # the pragmas that close the leading ones (`#pragma inline_depth()`) right after the body go with it
+            k2 = end
+            while k2 < len(t):
+                ln = t[k2 : _line_end(t, k2)]
+                if ln.strip() == "":
+                    k2 = _line_end(t, k2)
+                elif PRAGMA_RESET.match(ln):
+                    k2 = end = _line_end(t, k2)
+                else:
+                    break
         blocks.append((s, end, addrs))
     blocks.sort()
     for (_s1, e1, _), (s2, _e2, _) in zip(blocks, blocks[1:], strict=False):
@@ -457,9 +520,17 @@ def as_declaration(unit):
     return unit[:brace].rstrip() + ";\n"
 
 
+def no_pragmas(text):
+    """text without its `#pragma` lines (a function block carries the pragmas that wrap its definition)."""
+    return "".join(
+        ln for ln in text.splitlines(True) if not PRAGMA_LINE.match(ln)
+    )
+
+
 def moved_declaration(piece, remaining):
     """What a moved function leaves in a file that keeps functions: nothing, or its declaration when it is a free
     function (no header declares it: no class qualifier) that the code left behind still names."""
+    piece = no_pragmas(piece)
     code = " ".join(mask(piece).split())
     name = function_name(piece)
     if (
@@ -548,10 +619,64 @@ def is_switch(unit):
     )
 
 
+def is_codegen_pragma(unit):
+    """A unit of codegen `#pragma` lines only (inline_depth, optimize, ...)."""
+    lines = [ln for ln in mask(unit).splitlines() if ln.strip()]
+    return bool(lines) and all(PRAGMA_CODEGEN.match(ln) for ln in lines)
+
+
+def split_pre(us):
+    """A file's preamble units (scope, text) cut in the preamble proper and the run of codegen pragmas right before
+    its first function: those belong to that function and travel with it, they are no preamble switch."""
+    k = len(us)
+    while k > 0 and is_codegen_pragma(us[k - 1][1]):
+        k -= 1
+    return us[:k], us[k:]
+
+
+def pragma_state(lines):
+    """The net effect of a preamble's pragma lines (without the leading `pragma`): per pragma name the last setting;
+    push/pop kinds as the stack they leave; the barrier intrinsics, hdrstop and the macro/segment push/pop pairs
+    that balance leave nothing. Two files whose states differ cannot share a preamble."""
+    state, stacks = {}, collections.defaultdict(list)
+    for ln in lines:
+        mm = re.match(r"(\w+)\s*(?:\((.*)\))?\s*$", ln)
+        if not mm:
+            state[ln] = ln
+            continue
+        name, args = mm.group(1), " ".join((mm.group(2) or "").split())
+        if name in ("hdrstop", "include_alias", "message", "deprecated"):
+            continue
+        if name == "intrinsic":
+            keep = [
+                a.strip()
+                for a in args.split(",")
+                if a.strip() and a.strip() not in ("_ReadBarrier", "_WriteBarrier", "_ReadWriteBarrier")
+            ]
+            state.setdefault("intrinsic", set()).update(keep)
+        elif name in ("push_macro", "pop_macro", "bss_seg", "data_seg", "const_seg", "code_seg", "pack"):
+            a0 = args.split(",")[0].strip()
+            fam = name.replace("pop_macro", "push_macro")
+            if a0 == "push" or name == "push_macro":
+                stacks[fam].append(args)
+            elif a0 == "pop" or name == "pop_macro":
+                if stacks[fam]:
+                    stacks[fam].pop()
+            else:
+                state[name] = args
+        elif (name, args) in (("auto_inline", "on"), ("inline_depth", ""), ("inline_depth", "255"), ("inline_recursion", "off")):
+            state.pop(name, None)  # back at the compiler's default
+        else:
+            state[name] = args
+    state = {k: (frozenset(v) if isinstance(v, set) else v) for k, v in state.items() if v != frozenset()}
+    state.update({k + " (stack)": tuple(v) for k, v in stacks.items() if v})
+    return tuple(sorted(state.items(), key=lambda kv: kv[0]))
+
+
 def is_template(text):
     """A template's code: an explicit instantiation or specialisation, a class template's member, or an annotation
     with no definition of its own naming a template."""
-    code = " ".join(mask(text).split())
+    code = " ".join(mask(no_pragmas(text)).split())
     if not code:
         names = re.findall(r"FUNCTION:[ 	]*0x[0-9A-Fa-f]+[ 	]+(\S.*)", text)
         return any("<" in re.sub(r"operator\s*\S+", "", n) for n in names)
@@ -641,7 +766,9 @@ def engine(f):
 
 def plan_object(start, end, idx, obj=None):
     files = collections.OrderedDict()
-    for a in sorted(x for x in idx if start <= x < end):
+    # .text$x / .text$yc / .text$yd are no object's extent: tu_map's objects there hold the unwind funclets and the
+    # initializers of every object (nothing to restore)
+    for a in sorted(x for x in idx if start <= x < end and start < TEXT_X):
         files.setdefault(idx[a], []).append(a)
     res = dict(
         start="0x%08X" % start,
@@ -697,6 +824,17 @@ def plan_object(start, end, idx, obj=None):
                 )
                 continue
             mv.append(min(a))
+        if mv:
+            # the file's initializers (`dynamic initializer for 'g'`, atexit destructors, .text$yc/.yd) belong to the
+            # globals the file defines: they move with the file's functions, never to another object's file
+            for kind, _scope, text, a in pieces:
+                if kind == "func" and min(a) >= TEXT_X:
+                    if is_template(text):
+                        res["stay"].append(
+                            dict(file=f, address="0x%08X" % min(a), why="template")
+                        )
+                    else:
+                        mv.append(min(a))
         res["files"].append(
             dict(file=f, functions=len(addrs), file_functions=total, moving=len(mv))
         )
@@ -751,27 +889,30 @@ def merge(plan, target, late=False):
     pragmas, defines = {}, {}
     for f in files:
         pr, de = [], []
-        for kind, _scope, text, _a in plan["pieces"][f]:
+        head_us = []
+        for kind, scope, text, _a in plan["pieces"][f]:
             if kind == "func":
                 break
             if kind == "glue":
-                for u in units(text):
-                    for line in mask(u).splitlines():
-                        mm = re.match(r"\s*#\s*(pragma|define|undef)\s+(.*)", line)
-                        if not mm:
-                            continue
-                        if mm.group(1) == "pragma":
-                            if not re.match(r"(warning|once|comment)\b", mm.group(2)):
-                                pr.append(" ".join(mm.group(2).split()))
-                        else:
-                            de.append(mm.group(1) + " " + " ".join(mm.group(2).split()))
-        pragmas[f], defines[f] = tuple(pr), tuple(sorted(set(de)))
+                head_us += [(scope, u) for u in units(text)]
+        for _sc, u in split_pre(head_us)[0]:
+            for line in mask(u).splitlines():
+                mm = re.match(r"\s*#\s*(pragma|define|undef)\s+(.*)", line)
+                if not mm:
+                    continue
+                if mm.group(1) == "pragma":
+                    if not re.match(r"(warning|once|comment)\b", mm.group(2)):
+                        pr.append(" ".join(mm.group(2).split()))
+                else:
+                    de.append(mm.group(1) + " " + " ".join(mm.group(2).split()))
+        pragmas[f], defines[f] = pragma_state(pr), tuple(sorted(set(de)))
     # differing switches are not refused: the check decides (a switch that changes another file's code shows as a
     # function that no longer matches); they are noted
     plan.setdefault("notes", [])
     if len(set(pragmas.values())) > 1:
-        plan["notes"].append(
-            "#pragma switches differ: %s" % {f: v for f, v in pragmas.items() if v}
+        # a pragma state that differs between the files' preambles would apply to the other files' functions too
+        problems.append(
+            "#pragma states differ: %s" % {f: v for f, v in pragmas.items()}
         )
     hoist = len(set(defines.values())) > 1
     if hoist and any(d.startswith("undef") for v in defines.values() for d in v):
@@ -873,9 +1014,10 @@ def merge(plan, target, late=False):
                 continue
             take = a and min(a) in moving[f]
             if first:
-                for sc, tx in pending:
-                    pre += [(sc, u, fold, f) for u in units(tx)]
-                pending, first = [], False
+                head_us = [(sc, u) for sc, tx in pending for u in units(tx)]
+                pre_us, lead_us = split_pre(head_us)
+                pre += [(sc, u, fold, f) for sc, u in pre_us]
+                pending, first = lead_us, False
             if take:
                 funcs.append(
                     (
@@ -901,7 +1043,10 @@ def merge(plan, target, late=False):
             )
     funcs.sort(key=lambda x: x[0])
 
-    def keep(sc, u, fold, f):
+    def keep(sc, u, fold, f, between=False):
+        if between and PRAGMA_LINE.match(mask(u).lstrip()):
+            # a pragma between functions changes the functions after it, once per place it stands: never deduped
+            return True
         key = (sc, norm(u, fold))
         if key in seen:
             return False
@@ -938,7 +1083,7 @@ def merge(plan, target, late=False):
         items += [
             (sc, adapt(u, ff))
             for sc, u, fold, ff in glue_units
-            if keep(sc, u, fold, ff)
+            if keep(sc, u, fold, ff, between=True)
         ]
         if text:
             items.append((scope, text))
@@ -1220,10 +1365,11 @@ def object_file(ob, folder, exclude, idx):
 def choose_target(plan, ob, idx):
     """The file holding most of the moved functions (on a tie, the one with the lowest address). When that is a
     holding file (<stem>_Rest.cpp, 0x<address>_*.cpp), the file named for the object in its folder."""
-    counts = collections.Counter(mv["file"] for mv in plan["move"])
+    # the initializers that travel with a file (.text$yc/.yd) do not count: they say nothing of the object's home
+    mvs = [m for m in plan["move"] if int(m["address"], 16) < TEXT_X] or plan["move"]
+    counts = collections.Counter(mv["file"] for mv in mvs)
     first = {
-        f: min(int(m["address"], 16) for m in plan["move"] if m["file"] == f)
-        for f in counts
+        f: min(int(m["address"], 16) for m in mvs if m["file"] == f) for f in counts
     }
     best = max(counts, key=lambda f: (counts[f], -first[f]))
     if not holding(best):
@@ -1244,11 +1390,13 @@ def take_target_templates(plan, target):
 
 def object_at(objects, a):
     """The tu_map object (start, end, obj) whose extent holds address a, or None."""
+    if a >= TEXT_X:
+        return None
     k = bisect.bisect_right([o[0] for o in objects], a) - 1
     return objects[k] if k >= 0 and objects[k][0] <= a < objects[k][1] else None
 
 
-def home_of(ob, idx, exclude, folder):
+def home_of(ob, idx, exclude, folder, why=None):
     """Where an object's functions go when a restore displaces them: the file (not excluded, not a holding file)
     holding most of the object's functions, else the file named for the object in `folder`."""
     s, e, obj = ob
@@ -1264,7 +1412,20 @@ def home_of(ob, idx, exclude, folder):
             f: min(a for a, g in idx.items() if g == f and s <= a < e) for f in counts
         }
         return max(counts, key=lambda f: (counts[f], -first[f]))
-    return object_file(ob, folder, exclude, idx)
+    f = object_file(ob, folder, exclude, idx)
+    if f and why is not None:
+        # a new file for displaced functions is only made for an object that is identified with confidence: a
+        # single function (or a medium/low guess) interleaves with its neighbours' template helpers and is likely
+        # part of another object
+        n = obj.get("functions")
+        n = n if isinstance(n, int) else sum(1 for x in n or [] if x.get("kind") != "neutral")
+        if obj.get("confidence") != "high" or n <= 1:
+            why.append(
+                "new file %s for the functions of object 0x%08X refused: %s, %d function(s)"
+                % (f, s, "confidence %s" % obj.get("confidence"), n)
+            )
+            return None
+    return f
 
 
 def apply_step(target, text, rest, idx):
@@ -1321,7 +1482,7 @@ def move_to(dest, sources, ob, idx, late, rep):
     )
 
 
-def restore_object(ob, idx, objects, name=None, late=False):
+def restore_object(ob, idx, objects, name=None, late=False, keep_head=False):
     """Plan one object's restore in PENDING. First the target's functions of other objects go to their own objects'
     files (home_of), then the object's functions merge into the target. A report (problems listed)."""
     s, e, obj = ob
@@ -1368,7 +1529,11 @@ def restore_object(ob, idx, objects, name=None, late=False):
                     % (target, " ".join("0x%08X" % a for a in sorted(addrs)))
                 )
                 continue
-            dest = home_of(other, idx, {target}, target.rsplit("/", 1)[0])
+            refused = []
+            dest = home_of(other, idx, {target}, target.rsplit("/", 1)[0], refused)
+            if refused:
+                rep["problems"] += ["%s: %s" % (target, r) for r in refused]
+                continue
             if not dest:
                 rep["problems"].append(
                     "%s: no file for the functions of object 0x%08X (names taken or none: %s)"
@@ -1382,6 +1547,16 @@ def restore_object(ob, idx, objects, name=None, late=False):
     plan = plan_object(s, e, idx, obj)
     take_target_templates(plan, target)
     rep["stayed"] = plan["stay"]
+    if not rep["steps"] and not keep_head and src_exists(target):
+        own = {int(m["address"], 16) for m in plan["move"]}
+        order = [
+            min(a)
+            for kind, _sc, _tx, a in parse(REPO / target)
+            if kind == "func" and min(a) in own
+        ]
+        if {m["file"] for m in plan["move"]} == {target} and order == sorted(order):
+            rep["notes"].append("already one file in address order: nothing to write")
+            return rep
     text, rest, problems = merge(plan, target, late=late)
     rep["notes"] += plan.get("notes", [])
     rep["problems"] += plan["problems"] + problems
@@ -1431,7 +1606,9 @@ def restore(args, objects, idx):
             sys.exit("no file %s" % args.file)
         if args.name or args.end:
             sys.exit("--file names every unit itself (no --name, no --end)")
-        found = [object_at(objects, a) for a, g in idx.items() if g == f]
+        found = [
+            object_at(objects, a) for a, g in idx.items() if g == f and a < TEXT_X
+        ]
         if not found:
             sys.exit("%s has no annotated function" % f)
         if None in found:
@@ -1461,11 +1638,18 @@ def restore(args, objects, idx):
         jobs = [((s, e, obj), args.name)]
     reps = []
     for ob, name in jobs:
-        rep = restore_object(ob, idx, objects, name=name, late=args.late)
+        rep = restore_object(
+            ob, idx, objects, name=name, late=args.late, keep_head=bool(args.end)
+        )
         reps.append(rep)
         if rep["problems"]:
             break
     problems = [p for r in reps for p in r["problems"]]
+    if not problems:
+        # a file the merge only reflowed (blank lines, the unit's head comment) is not rewritten
+        for f in [f for f, t in PENDING.items() if t is not None and (REPO / f).is_file()]:
+            if code_lines(PENDING[f]) == code_lines(read_disk(f)):
+                del PENDING[f]
     files = {
         f: ("deleted" if t is None else "changed" if (REPO / f).is_file() else "new")
         for f, t in PENDING.items()
@@ -1603,6 +1787,8 @@ def trial(args, objects, idx):
     for s, e, o in objects:
         if want and s not in want:
             continue
+        if s >= TEXT_X:
+            continue
         fs = {idx[a] for a in idx if s <= a < e}
         if not want and (len(fs) < 2 or not all(engine(f) for f in fs)):
             continue
@@ -1699,6 +1885,8 @@ def main():
     out = []
     for s, e, o in objects:
         if want and s not in want:
+            continue
+        if s >= TEXT_X:
             continue
         fs = {idx[a] for a in idx if s <= a < e}
         if not want and (len(fs) < 2 or not all(engine(f) for f in fs)):
