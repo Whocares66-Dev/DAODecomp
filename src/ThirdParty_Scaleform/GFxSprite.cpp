@@ -3861,3 +3861,11 @@ void GFx_SpriteCreateTextField(const GASFnCall &fnArg)
 }
 
 // Initializes settings and retains three optional references.
+
+// FUNCTION: 0x0096A330 GASPrototype<GASMovieClipObject,GASEnvironment>::InitFunctionMembers
+
+// FUNCTION: 0x0096A440 GASPrototype<GASMovieClipObject,GASEnvironment>::SetConstructor
+
+// FUNCTION: 0x0096D020 GASPrototype<GASMovieClipObject,GASEnvironment>::GASPrototype
+
+// FUNCTION: 0x0096D3C0 GASPrototype<GASMovieClipObject,GASEnvironment>::AddInterface

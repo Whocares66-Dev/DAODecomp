@@ -107,3 +107,5 @@ GASFunctionRef GASBooleanCtorFunction::Register(GASGlobalContext *gc)
 
 const GASNameFunction g_gasBooleanFunctionTable[] = {
     {"toString", &GAS_BooleanToString}, {"valueOf", &GAS_BooleanValueOf}, {0, 0}};
+
+// FUNCTION: 0x009B9480 GASPrototype<GASBooleanObject,GASEnvironment>::GASPrototype

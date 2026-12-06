@@ -1,6 +1,3 @@
-// The original translation unit of the object 0x00000000..0xFFFFFFFF (tools/tu_map.py), functions in exe order
-// (tools/tu_restore.py).
-
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "gfx/GFxDrawingContext.h"
 #include "gfx/GFxDisplayContext.h"

@@ -14,14 +14,6 @@ extern const GASNameFunction g_gasBitmapDataFunctionTable[];
 
 // Emits GASBitmapData::GetObjectType (returns Object_BitmapData = 0x1A,
 // GASObjectInterface slot 2).
-#pragma inline_depth(0)
-
-GASObjectInterface::ObjectType ForceEmit_GASBitmapData_GetObjectType(const GASBitmapData *obj)
-{
-    return obj->GASBitmapData::GetObjectType();
-}
-
-#pragma inline_depth()
 
 // FUNCTION: 0x009A4EA0
 bool GASBitmapData::SetMember(GASEnvironment *env, const GASString &name, const GASValue &value,
@@ -275,3 +267,5 @@ GASFunctionRef GASBitmapDataCtorFunction::Register(GASGlobalContext *gc)
 const GASNameFunction g_gasBitmapDataFunctionTable[] = {{"loadBitmap", &GASSoundProto::GetTransform}, {0, 0}};
 
 // Builds a comma-separated font family list and applies it to each text format.
+
+// FUNCTION: 0x009A53D0 GASPrototype<GASBitmapData,GASEnvironment>::GASPrototype

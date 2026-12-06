@@ -573,3 +573,5 @@ const GASNameFunction g_gasMouseFunctionTable[] = {{"addListener", &GASSoundProt
                                                    {"show", &GASSoundProto::GetTransform},
                                                    {"hide", &GASSoundProto::GetTransform},
                                                    {0, 0}};
+
+// FUNCTION: 0x009C0840 GASPrototype<GASMouse,GASEnvironment>::GASPrototype

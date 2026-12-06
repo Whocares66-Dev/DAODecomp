@@ -755,13 +755,6 @@ void GAllocList::DumpBlocks()
     GFC_DEBUG_ERROR2(1, "Total memory leaked: %d bytes in %d allocations", leakedBytesVar, leakedAllocsVar);
 }
 
-#pragma inline_depth(0)
-const GAllocatorStats *EmitGStandardAllocator_GetStats(const GStandardAllocator &alloc)
-{
-    return alloc.GStandardAllocator::GetStats();
-}
-
-#pragma inline_depth()
 // FUNCTION: 0x0041B3A0
 GAllocList::AllocInfo *GAllocList::AllocInfoNode()
 {

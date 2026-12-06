@@ -1,4 +1,4 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 #include "gfx/GFxResourceHandle.h"
 #include "gfx/GFxMovieDef.h"
 #include "GFxString.h"
@@ -99,8 +99,4 @@ void GFxLoadStates::SetRelativePathForDataDef(GFxMovieDataDef *pdef)
         RelativePath.Clear();
 }
 
-// FUNCTION: 0x00922F10 GFxResourceBinding::GetResourceData
-GFxResourceBindData (GFxResourceBinding::*EmitResourceData())(const GFxResourceHandle &)
-{
-    return &GFxResourceBinding::GetResourceData;
-}
+GFxResourceBindData (GFxResourceBinding::*EmitResourceData())(const GFxResourceHandle &);

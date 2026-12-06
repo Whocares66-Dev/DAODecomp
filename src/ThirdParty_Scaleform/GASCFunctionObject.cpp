@@ -3,13 +3,6 @@
 #include "gfx/GFxAction.h"
 #include "gfx/GFxObjectProto.h"
 
-// From src/ThirdParty_Scaleform/0x009206B0_FUN_009206B0.cpp
-// FUNCTION: 0x009206B0
-bool GASCFunctionObject::IsNull() const
-{
-    return pFunction == 0;
-}
-
 // From src/ThirdParty_Scaleform/0x00980B60_FUN_00980B60.cpp
 // FUNCTION: 0x00980B60
 GASEnvironment *GASCFunctionObject::GetEnvironment(const GASFnCall &fn, GPtr<GFxASCharacter> *ptargetCh)

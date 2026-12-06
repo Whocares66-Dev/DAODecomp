@@ -23,13 +23,6 @@
 // The same empty loader handles End, Protect and ExporterInfo (defined in GFxTagNullLoader.cpp).
 extern void GSTDCALL GFx_NullLoader(GFxLoadProcess *, const GFxTagInfo &);
 
-#pragma inline_depth(0)
-void EmitRemoveObject2ExecuteState(GFxRemoveObject2 *tag, GFxSprite *sprite)
-{
-    tag->GFxRemoveObject2::ExecuteState(sprite);
-}
-
-#pragma inline_depth()
 // FUNCTION: 0x009100C0 GASExecuteTag::ExecuteWithPriority
 
 // FUNCTION: 0x009100D0 GASExecuteTag::GetPlaceObject2_DepthId

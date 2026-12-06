@@ -3199,19 +3199,6 @@ void GFxStyledText::SetText(const char *utf8StringArg, UPInt stringSizeArg)
     AppendString(utf8StringArg, stringSizeArg);
 }
 
-#pragma inline_depth(0)
-void DestroyStyledText(GFxStyledText *text)
-{
-    text->~GFxStyledText();
-}
-
-UPInt AppendStyledText(GFxStyledText &text, const char *value, UPInt length, const GFxTextFormat *textFormat,
-                       const GFxTextParagraphFormat *paragraphFormat)
-{
-    return text.AppendString(value, length, textFormat, paragraphFormat);
-}
-
-#pragma inline_depth()
 // FUNCTION: 0x0098D5B0
 void GFxStyledText::SetText(const wchar_t *strArg, UPInt lengthArg)
 {

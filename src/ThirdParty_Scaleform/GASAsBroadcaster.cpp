@@ -13,10 +13,6 @@
 
 // Emits GASAsBroadcaster::GetObjectType (returns Object_AsBroadcaster = 0x23,
 // GASObjectInterface slot 2).
-GASPrototype<GASAsBroadcaster> *Emit_GASAsBroadcaster(GASStringContext *psc, GASObject *pprototype)
-{
-    return new GASPrototype<GASAsBroadcaster>(psc, pprototype);
-}
 
 extern const GASNameFunction g_gasAsBroadcasterFunctionTable[];
 
@@ -266,3 +262,5 @@ const GASNameFunction g_gasAsBroadcasterFunctionTable[] = {
 
 const GASNameFunction GASAsBroadcasterCtorFunction::StaticFunctionTable[] = {
     {"initialize", &GASAsBroadcasterCtorFunction::Initialize}, {0, 0}};
+
+// FUNCTION: 0x009A4B40 GASPrototype<GASAsBroadcaster,GASEnvironment>::GASPrototype

@@ -130,3 +130,5 @@ GASFunctionProto::GASFunctionProto(GASStringContext *psc, GASObject *prototype, 
     if (initFuncs)
         InitFunctionMembers(psc, g_gasFunctionProtoFunctionTable, prototype);
 }
+
+// FUNCTION: 0x009826E0 GASPrototype<GASObject,GASEnvironment>::GASPrototype

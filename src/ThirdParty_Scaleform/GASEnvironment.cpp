@@ -750,12 +750,6 @@ void GASEnvironment::DeclareLocal(const GASString &varnameArg)
     }
 }
 
-void EmitGASEnvironmentScalarDeletingDtor(GASEnvironment *p)
-{
-    p->GASEnvironment::~GASEnvironment();
-    delete p;
-}
-
 // FUNCTION: 0x0093A8F0
 GASObject *GASEnvironment::OperatorNew(const GASFunctionRef &constructorArg, int nargsArg, int argsTopOffArg)
 {
