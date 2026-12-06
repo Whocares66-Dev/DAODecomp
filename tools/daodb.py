@@ -704,11 +704,11 @@ def names_agree(symbol, address):
     ):
         return True  # 0x00C39780 (ID 102560): ECBase::ECDynArray<Animation::AnimationTreeBuilder::Node>::s_default (proven COMDAT by GOG .CRT$XCU: 0 normal + 0 zeros; stand-in name NodeVector::s_default in read-only DAOAddressLibrary)
     if (
-        address == 0x008173A0
+        address in (0x004FFE60, 0x008173A0)
         and got == ["ECDynArray", "~ECDynArray"]
         and want == ["vector", "_Tidy"]
     ):
-        return True  # 0x008173A0 (ID 22052): ECBase::ECDynArray<Animation::AnimationTreeBuilder::Node>::~ECDynArray (ICF-folded with std::vector<Node>::_Tidy in GOG)
+        return True  # 0x004FFE60 (ID 6111) / 0x008173A0 (ID 22052): ECBase::ECDynArray<T>::~ECDynArray (ICF-folded with std::vector<T>::_Tidy in GOG)
     if (
         want[-1] == got[-1]
         and any(

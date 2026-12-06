@@ -50,3 +50,46 @@ void *__cdecl GraphicsStructures::ObjectNodeEmitterTarget::Create(void *mem, voi
 {
     return new (mem) GraphicsStructures::ObjectNodeEmitterTarget(owner, blueprint);
 }
+
+// FUNCTION: 0x005B0B80
+GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterTargetBlueprint::Instantiate(
+    char **cursor, void *auxiliary, Object *owner, Object *target, ObjectBlueprint *blueprint, int *readerWord)
+{
+    ObjectNodeEmitterTarget *node =
+        static_cast<ObjectNodeEmitterTarget *>(ObjectNodeEmitterTarget::Create(*cursor, owner, this));
+    *cursor += sizeof(*node);
+    InitNode(owner, auxiliary, node, readerWord);
+    node->instantiated = true;
+    owner->SetForceUpdate(true);
+    unsigned int count = children.size();
+    for (unsigned int i = 0; i < count; ++i)
+    {
+        ObjectNode *child = children[i]->Instantiate(cursor, auxiliary, owner, target, blueprint, readerWord);
+        if (child != 0)
+            node->AddChild(child);
+    }
+    return node;
+}
+
+// Overrides with the same code as a sibling class's (the linker folded each pair).
+namespace GraphicsStructures
+{
+using namespace Graphics;
+void GraphicsStructures::ObjectNodeEmitterTarget::GetMemoryFootprint(int *a, int *b)
+{
+    int *pa = a;
+    int *pb = b;
+    *pa = 0;
+    *pb = 0;
+    *pa += 0x190;
+    ObjectNode::GetMemoryFootprint((int *)&a, (int *)&b);
+    *pa += (int)a;
+    *pb += (int)b;
+}
+
+} // namespace GraphicsStructures
+// the exe folds this trivial body with bytes b812000000c3 (0x009C89F0)
+int GraphicsStructures::ObjectNodeEmitterTarget::GetKind()
+{
+    return 18;
+}

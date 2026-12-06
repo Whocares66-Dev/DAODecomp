@@ -15,10 +15,6 @@
 #include "ECBase/ECDynArray.h"
 #include "Map.h"
 
-template <> inline ECBase::ECDynArray<Graphics::MaterialTextureDeclaration>::~ECDynArray()
-{
-}
-
 // Out of line in the exe, the default taken by value (ret 0x10): 0x00501F00
 // builds the array default with ECDynArray(0) and operator=, 0x005010F0
 // copy-constructs the 16-byte default (0x00933D70).

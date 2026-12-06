@@ -251,6 +251,8 @@ unsigned char GdaTables::HasAnimName(int animId)
 // FUNCTION: 0x005CADD0 stdext::_Hash<stdext::_Hmap_traits<ECBase::ECString, ECBase::ECDynArray<unsigned int> *> >::_Hash
 template __declspec(noinline) PoolHash::_Hash(const key_compare &, const allocator_type &);
 
+// FUNCTION: 0x005CB2D0 IdMap<ECBase::ECString,int>::IdMap<ECBase::ECString,int>
+// FUNCTION: 0x005CB360 IdMap<ECBase::ECString,int>::Insert
 // FUNCTION: 0x005CB3F0 StringMap<int,ECBase::ECString>::StringMap<int,ECBase::ECString>
 // FUNCTION: 0x005CB460 StringMap<int,ECBase::ECString>::Insert
 
@@ -340,14 +342,12 @@ ECBase::ECString *GdaTables::GetAnimNameOrEmpty(unsigned int animId)
     return GetAnimName(animId, &local);
 }
 
-// The ECString instance of the constructor (src/Core/IdMap.cpp defines the PoolString one, 0x005CB2D0).
 template <class T, class K> IdMap<T, K>::IdMap(T value) : unk28(0), defaultValue(value)
 {
 }
 
 template IdMap<ECBase::ECString, int>::IdMap(ECBase::ECString);
 
-// The ECString instance of Insert (src/Core/IdMap.cpp defines the PoolString one, 0x005CB360).
 template <class T, class K> unsigned char IdMap<T, K>::Insert(K *key, const T &name)
 {
     return map.insert(std::pair<const K, T>(*key, name)).second;

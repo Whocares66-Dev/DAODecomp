@@ -3,6 +3,7 @@
 
 #include "PCH/GraphicsPCH.h"
 #include <limits>
+#include "Graphics.h"
 #include "Math/Vector3f.h"
 #include "Math/Matrix4x4f.h"
 #include "Graphics/Material.h"
@@ -51,11 +52,26 @@ __forceinline bool validateMaterial(Graphics::Material *m)
     return *(volatile bool *)&m->isValid;
 }
 
+int Graphics::Material::s_nextSerial;
+bool g_materialGlobalFlag;
+
 // FUNCTION: 0x00503110
 bool Graphics::Material::SetDefaultSemantic(MaterialSemantic *semantic)
 {
     defaultSemantic = semantic;
     return true;
+}
+
+// FUNCTION: 0x00503120
+void Graphics::SetMaterialGlobalFlag(bool value)
+{
+    g_materialGlobalFlag = value;
+}
+
+// FUNCTION: 0x00503130
+bool Graphics::GetMaterialGlobalFlag()
+{
+    return g_materialGlobalFlag;
 }
 
 // FUNCTION: 0x00503140

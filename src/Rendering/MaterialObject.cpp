@@ -36,13 +36,6 @@ typedef std::map<unsigned int, Math::Float4> VectorDefaultTree;
 
 int Graphics::MaterialObject::s_instanceCount;
 
-template __declspec(noinline) std::vector<Graphics::MaterialTextureDeclaration>::~vector();
-
-// Defined out of line in src/Core/ECDynArray_MaterialTextureClear.cpp (0x00500C20, 259B); keeping the
-// declaration here prevents MaterialObject.cpp from emitting a 230B COMDAT poisoned by the
-// noinline ~vector() above (needs MaterialObject.h:18 inline ~ECDynArray removed to merge).
-template <> void ECBase::ECDynArray<Graphics::MaterialTextureDeclaration>::Clear(bool release);
-
 template __declspec(noinline) Map<unsigned int, Math::Float4> &Map<unsigned int, Math::Float4>::operator=(
     const Map<unsigned int, Math::Float4> &);
 
@@ -170,8 +163,6 @@ int Graphics::MaterialObject::GetResourceContext()
 }
 
 unsigned int Graphics::MaterialObject::s_nextId;
-
-int Graphics::Material::s_nextSerial;
 
 // From src/Rendering/0x004FE910_Graphics_MaterialObject_GetDeclaredTextures.cpp
 // FUNCTION: 0x004FE910
@@ -460,9 +451,11 @@ void Graphics::MaterialObject::ProvideParameter(ParameterRequest *request, void 
     parameter->SetValue(value, size, passBlock);
 }
 
+// FUNCTION: 0x004FFE60 ECBase::ECDynArray<Graphics::MaterialTextureDeclaration>::~ECDynArray
 // FUNCTION: 0x00500A30 ECBase::ECDynArray<Graphics::MaterialTextureDeclaration>::operator=
 
 // FUNCTION: 0x00500BB0 ECBase::ECDynArray<Graphics::MaterialTextureDeclaration>::ECDynArray<Graphics::MaterialTextureDeclaration>
+// FUNCTION: 0x00500C20 ECBase::ECDynArray<Graphics::MaterialTextureDeclaration>::Clear
 
 template <> bool std::vector<Multithreading::SynchSafePointer<void> *>::empty() const;
 

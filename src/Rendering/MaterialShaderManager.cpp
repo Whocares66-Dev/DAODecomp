@@ -32,7 +32,7 @@ static __forceinline Multithreading::SynchSafePointer<T> &ShaderAtOrDefault(
     return ECBase::ECDynArray<Multithreading::SynchSafePointer<T> >::s_default;
 }
 
-extern bool g_forceSimplePixelShader;
+bool g_forceSimplePixelShader;
 
 ECBase::ECString Graphics::MaterialShaderManager::s_vertexShaderExtension(L".fxo");
 

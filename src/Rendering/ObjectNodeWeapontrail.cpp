@@ -51,6 +51,22 @@ namespace GraphicsStructures
 {
 using namespace Graphics;
 
+// FUNCTION: 0x005B0C60
+unsigned ObjectNodeWeapontrailBlueprint::GetNodeSize()
+{
+    return 480;
+}
+
+// FUNCTION: 0x005B0C70
+void ObjectNodeWeapontrail::RenderPasses(void *context, void *pass, void *index)
+{
+    if (enabled || fading)
+    {
+        materialInstance->RenderPasses(GetDrawBatch(), context, 1, static_cast<Graphics::MaterialPass *>(pass),
+                                       reinterpret_cast<unsigned int>(index));
+    }
+}
+
 // FUNCTION: 0x005B0CB0
 bool ObjectNodeMesh::RemoveTextureParameter(void *name)
 {
