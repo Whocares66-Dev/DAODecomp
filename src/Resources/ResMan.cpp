@@ -296,6 +296,26 @@ ECResMan::ResourceSource *ECResMan::ResMan::MakeSource(ECBase::ECString *path, u
     return 0;
 }
 
+// FUNCTION: 0x004C5BF0 StringMap<Math::VectorUA4f,ECBase::ECString>::Find
+template <>
+StringMap<Math::VectorUA4f, ECBase::ECString>::Cursor StringMap<Math::VectorUA4f, ECBase::ECString>::Find(
+    const ECBase::ECString &key)
+{
+    Cursor result;
+    Map::iterator it = map.find(key);
+    if (it != map.end())
+    {
+        result.second = true;
+        result.first = it;
+    }
+    return result;
+}
+
+// FUNCTION: 0x004C5C60
+template <> Core::ListQueue<void *>::ListQueue(void *fallback) : ECBase::ECList<void *>(CopyFallback(), fallback)
+{
+}
+
 // FUNCTION: 0x004C5C80
 Resource *ECResMan::ResMan::FindResource(const ECBase::ECString &name, int type, void *arg3, bool wait)
 {
@@ -484,6 +504,22 @@ void ECResMan::ResMan::UnindexSourceByType(ResourceSource *source)
     }
 }
 
+// FUNCTION: 0x004C6410 StringMap<ECResMan::RimEntry,ECBase::ECString>::Erase
+template <>
+__declspec(noalias) StringMap<ECResMan::RimEntry, ECBase::ECString>::Cursor StringMap<
+    ECResMan::RimEntry, ECBase::ECString>::Erase(Cursor *where)
+{
+    Cursor next;
+    if (where->second)
+    {
+        where->second = false;
+        next.first = map.erase(where->first);
+        if (next.first != map.end())
+            next.second = true;
+    }
+    return next;
+}
+
 // FUNCTION: 0x004C6490
 bool ECResMan::ResMan::SweepClosedSources(bool flag)
 {
@@ -613,6 +649,10 @@ ECBase::ECDynArray<ECBase::ECString> *ECResMan::ResMan::RescanDirectorySources(
     }
     return result;
 }
+
+// FUNCTION: 0x004C6A50 stdext::_Hash<stdext::_Hmap_traits<ECBase::ECString,int,stdext::hash_compare<ECBase::ECString,std::less<ECBase::ECString> >,std::allocator<std::pair<ECBase::ECString const ,int> >,0> >::insert
+template StringMap<int, ECBase::ECString>::Cursor StringMap<int, ECBase::ECString>::Map::_Mybase::insert(
+    const StringMap<int, ECBase::ECString>::Map::value_type &);
 
 // FUNCTION: 0x004C7000 stdext::_Hash<ECResMan::RimEntry>::_Hash
 // FUNCTION: 0x004C77F0
@@ -1146,46 +1186,6 @@ bool ECResMan::ResMan::LoadRim(ECBase::ECString *name, bool async, void *a, void
 __declspec(noinline) void ECResMan::ResMan::NotifyResourceChanged(const ECBase::ECString *)
 {
 }
-
-// FUNCTION: 0x004C5C60
-template <> Core::ListQueue<void *>::ListQueue(void *fallback) : ECBase::ECList<void *>(CopyFallback(), fallback)
-{
-}
-
-// FUNCTION: 0x004C5BF0 StringMap<Math::VectorUA4f,ECBase::ECString>::Find
-template <>
-StringMap<Math::VectorUA4f, ECBase::ECString>::Cursor StringMap<Math::VectorUA4f, ECBase::ECString>::Find(
-    const ECBase::ECString &key)
-{
-    Cursor result;
-    Map::iterator it = map.find(key);
-    if (it != map.end())
-    {
-        result.second = true;
-        result.first = it;
-    }
-    return result;
-}
-
-// FUNCTION: 0x004C6410 StringMap<ECResMan::RimEntry,ECBase::ECString>::Erase
-template <>
-__declspec(noalias) StringMap<ECResMan::RimEntry, ECBase::ECString>::Cursor StringMap<
-    ECResMan::RimEntry, ECBase::ECString>::Erase(Cursor *where)
-{
-    Cursor next;
-    if (where->second)
-    {
-        where->second = false;
-        next.first = map.erase(where->first);
-        if (next.first != map.end())
-            next.second = true;
-    }
-    return next;
-}
-
-// FUNCTION: 0x004C6A50 stdext::_Hash<stdext::_Hmap_traits<ECBase::ECString,int,stdext::hash_compare<ECBase::ECString,std::less<ECBase::ECString> >,std::allocator<std::pair<ECBase::ECString const ,int> >,0> >::insert
-template StringMap<int, ECBase::ECString>::Cursor StringMap<int, ECBase::ECString>::Map::_Mybase::insert(
-    const StringMap<int, ECBase::ECString>::Map::value_type &);
 
 template StringMap<Core::ListQueue<ECResMan::ResourceSource *> *, ECBase::ECString>::~StringMap();
 template StringMap<unsigned int, ECBase::ECString>::~StringMap();

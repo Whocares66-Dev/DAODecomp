@@ -50,8 +50,6 @@ void *__cdecl CopyVector3(void *out, void *block, unsigned int offset);
 unsigned int __cdecl ReadUint32(void *block, unsigned int offset);
 } // namespace Gff4
 
-template __declspec(noinline) Map<unsigned int, Gff4::Block *>::Map(Gff4::Block *); // 0x004DC000
-
 extern const unsigned int DAT_00B0577C = 0U;
 
 // FUNCTION: 0x0062F700
@@ -103,28 +101,4 @@ float Gff4::Block::ReadFloatAt(unsigned int offset, TypeWord typeWord)
         return Data::ReadFloatAtOffset(this, offset);
     }
     return 0.0f;
-}
-
-struct BlockChildMap : Map<unsigned int, Gff4::Block *>
-{
-    __declspec(noinline) void BeginInto(Iterator &first) const;
-
-    __declspec(noinline) Iterator Erase(Iterator &current)
-    {
-        Iterator next;
-        if (current.valid)
-        {
-            current.valid = false;
-            next.it = entries.erase(current.it);
-            if (next.it != entries.end())
-                next.valid = true;
-        }
-        return next;
-    }
-};
-
-template <class I> static __forceinline void AssignBlockMapIterator(I &dst, const I &src)
-{
-    dst.it = src.it;
-    dst.valid = src.valid;
 }

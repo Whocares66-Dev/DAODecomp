@@ -12,6 +12,7 @@
 #include "ECBase/ECHashMap.h"
 #include "ECBase/ECDynArray.h"
 #include "StringMap.h"
+#include "Gff4/FlatFile.h"
 
 typedef ECBase::ECDynArray<unsigned int> AreaIdList;
 typedef StringMap<AreaIdList *, ECBase::ECString> PoolStringMap;

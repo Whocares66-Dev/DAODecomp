@@ -1,7 +1,7 @@
 // The original translation unit of the object 0x005ECA90..0x005FB800 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
-#include "PCH/ResourcesPCH.h"
+#include "PCH/GamePCH.h"
 #include "AddInsManager.h"
 #include "CClientExoApp.h"
 #include "CRules.h"
@@ -37,9 +37,6 @@ bool IsLogSuppressed();
 #include "ECBase/ECDynArrayOps.h"
 
 typedef SaveGame::AddInNames AddInPair;
-
-// Defined in src/Core/ECDynArray.cpp (0x00498490).
-template <> void *ECBase::ECDynArray<Offer>::At(unsigned int);
 
 static __forceinline int AreAllClassified(unsigned pending, unsigned failed)
 {

@@ -5,6 +5,7 @@
 #include "Math/AABB.h"
 #include "Math/Matrix4x4f.h"
 #include "Math/Vector3.h"
+#include "Gff4/FlatFile.h"
 #include <limits>
 
 namespace Math

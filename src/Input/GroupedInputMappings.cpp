@@ -35,6 +35,7 @@ inline Messages::Private::MessageHandler::MessageHandler()
 
 #include "MapWithDescriptor.h"
 #include "D3DDriver/ShaderMember.h"
+#include "Gff4/FlatFile.h"
 
 using namespace ECBase;
 

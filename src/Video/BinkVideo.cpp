@@ -14,6 +14,7 @@
 #include "Renderer/VertexStreamList.h"
 #include "Graphics/Texture2D.h"
 #include "D3DDriver/D3DVertexStreamDriver.h"
+#include "Gff4/FlatFile.h"
 
 typedef Multithreading::SynchSafePointer<Graphics::MaterialShader> ShaderPointer;
 

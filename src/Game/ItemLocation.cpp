@@ -805,8 +805,6 @@ ItemMove ItemLocation::MoveAllItems(ItemLocation *src, ItemLocation *dest)
     return MoveItemList(items, dest);
 }
 
-ItemLocationKey ItemLocation::s_invalidLocation;
-
 // Folded trivial base virtuals (Stub::NoOp_4 0x00455850, Stub::ReturnZero 0x004137B0).
 void ItemLocation::ReAddItem(void *)
 {
