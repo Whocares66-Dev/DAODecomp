@@ -90,28 +90,28 @@ class ModelHierarchyReader
     // never reads ecx, but every caller loads it with the reader.
     bool ReadNodeBoundingBox(Gff4::StructReader *structReader,
                              Multithreading::SynchSafePointer<ObjectBlueprint> blueprint); // 0x0058D2F0
-    ObjectNodeBlueprint *ReadWeapontrailBlueprint(Gff4::StructReader *structReader);       // 0x0058FAC0
-    ObjectNodeBlueprint *ReadSnaptoPointBlueprint(Gff4::StructReader *structReader);       // 0x0058FF50
-    ObjectNodeBlueprint *ReadUsePointBlueprint(Gff4::StructReader *structReader);          // 0x00590CF0
-    ObjectNodeBlueprint *ReadEmitterGroupBlueprint(Gff4::StructReader *structReader);      // 0x00591070
-    ObjectNodeBlueprint *ReadCrustBlueprint(Gff4::StructReader *structReader);             // 0x00591460
-    ObjectNodeBlueprint *ReadClothBlueprint(Gff4::StructReader *structReader);             // 0x005918A0
-    ObjectNodeBlueprint *ReadTerrainBlueprint(Gff4::StructReader *structReader);           // 0x005927B0
-    ObjectNodeBlueprint *ReadEmitterBlueprint(Gff4::StructReader *structReader);           // 0x00592C60
-    ObjectNodeBlueprint *ReadLightProbeBlueprint(Gff4::StructReader *structReader);        // 0x00593F20
-    ObjectNodeBlueprint *ReadAmbientLightBlueprint(Gff4::StructReader *structReader);      // 0x005942F0
-    ObjectNodeBlueprint *ReadPointLightBlueprint(Gff4::StructReader *structReader);        // 0x005946F0
-    ObjectNodeBlueprint *ReadMeshBlueprint(Gff4::StructReader *structReader);              // 0x00594D40
-    ObjectNodeBlueprint *ReadBoneBlueprint(Gff4::StructReader *structReader);              // 0x00595610
     ObjectNodeBlueprint *ReadEmitterTargetBlueprint(Gff4::StructReader *structReader);     // 0x00595A90
+    ObjectNodeBlueprint *ReadBoneBlueprint(Gff4::StructReader *structReader);              // 0x00595610
+    ObjectNodeBlueprint *ReadMeshBlueprint(Gff4::StructReader *structReader);              // 0x00594D40
+    ObjectNodeBlueprint *ReadPointLightBlueprint(Gff4::StructReader *structReader);        // 0x005946F0
+    ObjectNodeBlueprint *ReadAmbientLightBlueprint(Gff4::StructReader *structReader);      // 0x005942F0
+    ObjectNodeBlueprint *ReadLightProbeBlueprint(Gff4::StructReader *structReader);        // 0x00593F20
+    ObjectNodeBlueprint *ReadEmitterBlueprint(Gff4::StructReader *structReader);           // 0x00592C60
+    ObjectNodeBlueprint *ReadTerrainBlueprint(Gff4::StructReader *structReader);           // 0x005927B0
+    ObjectNodeBlueprint *ReadClothBlueprint(Gff4::StructReader *structReader);             // 0x005918A0
+    ObjectNodeBlueprint *ReadCrustBlueprint(Gff4::StructReader *structReader);             // 0x00591460
+    ObjectNodeBlueprint *ReadEmitterGroupBlueprint(Gff4::StructReader *structReader);      // 0x00591070
+    ObjectNodeBlueprint *ReadUsePointBlueprint(Gff4::StructReader *structReader);          // 0x00590CF0
+    ObjectNodeBlueprint *ReadSnaptoPointBlueprint(Gff4::StructReader *structReader);       // 0x0058FF50
+    ObjectNodeBlueprint *ReadWeapontrailBlueprint(Gff4::StructReader *structReader);       // 0x0058FAC0
     Multithreading::SynchSafePointer<ObjectBlueprint> GetBlueprint();                // 0x0057A510: the pointer at +0x24
     bool FinishBlueprint(Multithreading::SynchSafePointer<ObjectBlueprint> *handle); // 0x00596540
     bool FinishOwnBlueprint();                                                       // 0x00596820
+    bool VisitNodeChildren(ObjectNodeBlueprint *volatile node);                      // 0x0058CBD0
     bool VisitChildNode(ObjectNodeBlueprint *node);                                  // 0x0058C1C0
     bool VisitChildNodeAndFinish(void *node);                                        // 0x0058C1A0
     bool VisitLightProbeNode(ObjectNodeLightProbeBlueprint *probeNode);              // 0x0058C940
     bool VisitMeshNode(void *meshNode);                                              // 0x0058C850
-    bool VisitNodeChildren(ObjectNodeBlueprint *volatile node);                      // 0x0058CBD0
 
     ECBase::ECDynArray<ECBase::ECString> names;                  // +0x0 (0x10 bytes)
     ECBase::ECDynArray<NodeType> fieldIds;                       // +0x10 (0x10 bytes)

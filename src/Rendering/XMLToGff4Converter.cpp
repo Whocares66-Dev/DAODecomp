@@ -1,5 +1,4 @@
-// The original translation unit of the object 0x00597B20..0x005AC3D0 (tools/tu_map.py), functions in exe order
-// (tools/tu_restore.py).
+// The original translation unit of the object 0x00596940..0x005AB8F0 (XMLToGff4Converter).
 
 #include "PCH/GraphicsPCH.h"
 #ifndef WIN32
@@ -70,6 +69,23 @@ template <class T> T *__fastcall VectorFrontOrNull(ECBase::ECDynArray<T> *v);
 } // namespace GraphicsStructures
 
 template __declspec(noinline) std::vector<long>::~vector();
+
+__declspec(noinline) inline void Gff4::FlatRef::SetFloatField(void *field, const float *v)
+{
+    if (field)
+    {
+        float *p = (float *)GetFieldPtr(field);
+        *p = *v;
+    }
+}
+
+// The original unit sees this body (noinline, still called out of line); it
+// changes how the callers' stack slots are shared.
+__declspec(noinline) inline void Gff4::FlatRef::SetByteField(void *field, const unsigned char *value)
+{
+    if (field)
+        *(unsigned char *)GetFieldPtr(field) = *value;
+}
 
 static __forceinline void SetFloat_g7(Gff4::FlatRef *out, unsigned int id, const float *v)
 {
@@ -316,26 +332,400 @@ static __forceinline void WriteModelChildEntry(const std::pair<Gff4::FlatFile *,
     reinterpret_cast<unsigned *>(entry.second + ModelDataBegin(entry.first->data))[0] = tag;
 }
 
-#include "GraphicsStructures/DependencyList.h"
-#include "Gff4/ImageView.h"
-#include "Gff4/ListReader.h"
-#include "Gff4/StructReader.h"
+template <> GraphicsStructures::Array<Math::Vector4f>::~Array() throw();
 
-extern "C" void _ReadWriteBarrier();
-
-inline Resources::~Resources()
+// FUNCTION: 0x00596940
+ECBase::ECString XML_Document_Node::GetName()
 {
-    Release();
+    return XML_Document_Node_data;
 }
 
-extern const unsigned int DAT_00AF046C;
+// FUNCTION: 0x00596960
+ECBase::ECString XML_Document_Node::GetText()
+{
+    return text;
+}
 
-typedef GraphicsStructures::DependencyList::DependencyMap DependencyMap;
+// The literal is the caller's temporary (no /GS buffer cookie).
+static __forceinline bool EqualsNoCase(ECBase::ECString *name, const ECBase::ECString &other)
+{
+    return name->EqualsNoCase(*(ECBase::ECString *)&other);
+}
 
-template __declspec(noinline) DependencyMap::Iterator DependencyMap::Base::_Mybase::lower_bound(
-    const wchar_t *const &key);
+// FUNCTION: 0x00596980
+int GraphicsStructures::XMLToGff4Converter::ParseExportControllerType(ECBase::ECString *name)
+{
+    ECBase::ECString *s = name;
+    if (s->EqualsNoCase(L"Vector3"))
+        return 0;
+    if (s->EqualsNoCase(L"Vector4"))
+        return 1;
+    if (s->EqualsNoCase(L"Quaternion"))
+        return 2;
+    if (s->EqualsNoCase(L"Float32"))
+        return 3;
+    if (s->EqualsNoCase(L"Float64"))
+        return 4;
+    if (s->EqualsNoCase(L"Int32"))
+        return 5;
+    if (s->EqualsNoCase(L"Gob_Vector3"))
+        return 6;
+    if (s->EqualsNoCase(L"Gob_Vector4"))
+        return 7;
+    if (s->EqualsNoCase(L"Gob_Quaternion"))
+        return 8;
+    if (s->EqualsNoCase(L"Color4"))
+        return 9;
+    return s->EqualsNoCase(L"UInt32") ? 0xa : -1;
+}
 
-template <> GraphicsStructures::Array<Math::Vector4f>::~Array() throw();
+// FUNCTION: 0x00596AA0
+int GraphicsStructures::XMLToGff4Converter::ParseEmitterType(void *name)
+{
+    return ((ECBase::ECString *)name)->EqualsNoCase(L"Explosion") != 0;
+}
+
+// FUNCTION: 0x00596AC0
+unsigned char GraphicsStructures::XMLToGff4Converter::ParseFlipbookType(void *name)
+{
+    ECBase::ECString *s = (ECBase::ECString *)name;
+    unsigned char r = 0;
+    if (s->EqualsNoCase(L"ContactSheet"))
+    {
+        r = 1;
+    }
+    else if (s->EqualsNoCase(L"Volume"))
+    {
+        r = 2;
+    }
+    return r;
+}
+
+// FUNCTION: 0x00596B00
+int GraphicsStructures::XMLToGff4Converter::ParseOrientationBehavior(void *name)
+{
+    ECBase::ECString *s = (ECBase::ECString *)name;
+    if (s->EqualsNoCase(L"None"))
+        return 0;
+    if (s->EqualsNoCase(L"BillboardToEmitterZ"))
+        return 1;
+    if (s->EqualsNoCase(L"BillboardToWorldZ"))
+        return 2;
+    if (s->EqualsNoCase(L"AlignedToParticleDirection"))
+        return 3;
+    return s->EqualsNoCase(L"AlignedToWorldZ") ? 4 : 0;
+}
+
+// FUNCTION: 0x00596B80
+int GraphicsStructures::XMLToGff4Converter::ParseParticleInheritance(void *name)
+{
+    ECBase::ECString *s = (ECBase::ECString *)name;
+    if (s->EqualsNoCase(L"None"))
+        return 0;
+    if (s->EqualsNoCase(L"InheritFromEmitter"))
+        return 1;
+    if (s->EqualsNoCase(L"InheritFromParent"))
+        return 2;
+    if (s->EqualsNoCase(L"InheritFromObjectBase"))
+        return 3;
+    if (s->EqualsNoCase(L"InheritFromParentToolsetHack"))
+        return 4;
+    return s->EqualsNoCase(L"InheritFromObjectBaseToolsetHack") ? 5 : 0;
+}
+
+// FUNCTION: 0x00596C20
+int GraphicsStructures::XMLToGff4Converter::ParseCollisionObjectType(const ECBase::ECString &staticValue,
+                                                                     const ECBase::ECString &kinematicValue)
+{
+    ECBase::ECString *s = &const_cast<ECBase::ECString &>(staticValue);
+    if (s->EqualsNoCase(L"true") != 0)
+    {
+        return 2;
+    }
+    ECBase::ECString *k = &const_cast<ECBase::ECString &>(kinematicValue);
+    char r = k->EqualsNoCase(L"true");
+    return (r != 0) ? 1 : 0;
+}
+
+// FUNCTION: 0x00596C60
+int GraphicsStructures::XMLToGff4Converter::ParseShapeType(ECBase::ECString *typeName)
+{
+    ECBase::ECString *s = typeName;
+    if (s->EqualsNoCase(L"Box"))
+        return 2;
+    if (s->EqualsNoCase(L"Capsule"))
+        return 3;
+    if (s->EqualsNoCase(L"Sphere"))
+        return 1;
+    if (s->EqualsNoCase(L"Mesh"))
+        return 5;
+    return s->EqualsNoCase(L"Convex") ? 4 : -1;
+}
+
+// FUNCTION: 0x00596CF0
+int GraphicsStructures::XMLToGff4Converter::ParseJointType(ECBase::ECString *typeName)
+{
+    ECBase::ECString *s = typeName;
+    if (s->EqualsNoCase(L"Cylindrical"))
+    {
+        return 0;
+    }
+    if (s->EqualsNoCase(L"6DOF"))
+    {
+        return 1;
+    }
+    if (s->EqualsNoCase(L"Distance"))
+    {
+        return 2;
+    }
+    if (s->EqualsNoCase(L"Fixed"))
+    {
+        return 3;
+    }
+    if (s->EqualsNoCase(L"PointInPlane"))
+    {
+        return 4;
+    }
+    if (s->EqualsNoCase(L"PointOnLine"))
+    {
+        return 5;
+    }
+    if (s->EqualsNoCase(L"Prismatic"))
+    {
+        return 6;
+    }
+    if (s->EqualsNoCase(L"Pulley"))
+    {
+        return 7;
+    }
+    if (s->EqualsNoCase(L"Revolute"))
+    {
+        return 8;
+    }
+    return s->EqualsNoCase(L"Spherical") ? 9 : -1;
+}
+
+// FUNCTION: 0x00596DF0
+int GraphicsStructures::XMLToGff4Converter::ParseClothAttachmentType(void *typeName)
+{
+    ECBase::ECString *s = (ECBase::ECString *)typeName;
+    if (s->EqualsNoCase(L"CollidingShapes"))
+    {
+        return 1;
+    }
+    if (s->EqualsNoCase(L"Shape"))
+    {
+        return 2;
+    }
+    return s->EqualsNoCase(L"Vertex") ? 3 : 0;
+}
+
+// FUNCTION: 0x00596E40
+int GraphicsStructures::XMLToGff4Converter::ParseCollisionGroup(const ECBase::ECString &groupName)
+{
+    ECBase::ECString &name = const_cast<ECBase::ECString &>(groupName);
+    bool b;
+    {
+        b = name.EqualsNoCase("None");
+    }
+    if (b)
+    {
+        return 0;
+    }
+    {
+        b = name.EqualsNoCase("Particles");
+    }
+    if (b)
+    {
+        return 1;
+    }
+    {
+        b = name.EqualsNoCase("Cloth");
+    }
+    if (b)
+    {
+        return 2;
+    }
+    {
+        b = name.EqualsNoCase("Creatures");
+    }
+    if (b)
+    {
+        return 3;
+    }
+    {
+        b = name.EqualsNoCase("Controllers");
+    }
+    return b ? 4 : 0;
+}
+
+// FUNCTION: 0x00597000
+int GraphicsStructures::XMLToGff4Converter::ParseEmitterAttachmentType(ECBase::ECString *name)
+{
+    bool bVar1;
+    bVar1 = EqualsNoCase(name, "AllShapes");
+    if (bVar1)
+    {
+        return 1;
+    }
+    bVar1 = EqualsNoCase(name, "Node");
+    if (bVar1)
+    {
+        return 2;
+    }
+    bVar1 = EqualsNoCase(name, "Shape");
+    if (bVar1)
+    {
+        return 3;
+    }
+    bVar1 = EqualsNoCase(name, "ParentCrust");
+    return bVar1 ? 4 : 1;
+}
+
+// ---- from g5.cpp
+
+// FUNCTION: 0x00597170
+void GraphicsStructures::XMLToGff4Converter::ReadXMLVertexData(XML_Document_Node *xmlNode, Gff4::FlatRef *flatRef)
+{
+    ECBase::ECString trimmed = xmlNode->GetText().Trim(L" \t\n");
+    ParseFloatListText(trimmed, &v05c);
+    f9c = true;
+}
+
+// FUNCTION: 0x00597220
+void GraphicsStructures::XMLToGff4Converter::ReadXMLIndexData(XML_Document_Node *xmlNode, Gff4::FlatRef *flatRef)
+{
+    ECBase::ECString trimmed = xmlNode->GetText().Trim(L" \t\n");
+    ParseIntListText(trimmed, &v06c);
+    f9d = true;
+}
+
+// FUNCTION: 0x00597530
+int __stdcall GraphicsStructures::ParseNodeType(const ECBase::ECString &nodeName)
+{
+    ECBase::ECString *name = &const_cast<ECBase::ECString &>(nodeName);
+    if (name->EqualsNoCase(L"ModelHierarchy"))
+        return 1;
+    if (name->EqualsNoCase(L"NodeMesh") || name->EqualsNoCase(L"MeshHierarchy"))
+        return 2;
+    if (name->EqualsNoCase(L"Node") || name->EqualsNoCase(L"BoneHierarchy"))
+        return 3;
+    if (name->EqualsNoCase(L"NodePointLight") || name->EqualsNoCase(L"NodeLightHierarchy"))
+        return 4;
+    if (name->EqualsNoCase(L"NodeAmbientLight"))
+        return 5;
+    if (name->EqualsNoCase(L"NodeLightProbe"))
+        return 6;
+    if (name->EqualsNoCase(L"NodeEmitter"))
+        return 7;
+    if (name->EqualsNoCase(L"AgeMap"))
+        return 8;
+    if (name->EqualsNoCase(L"AgeMapElement"))
+        return 9;
+    if (name->EqualsNoCase(L"SpawnVolume"))
+        return 10;
+    if (name->EqualsNoCase(L"Flipbook"))
+        return 11;
+    if (name->EqualsNoCase(L"SplatParticle"))
+        return 32;
+    if (name->EqualsNoCase(L"EmitterAttachments"))
+        return 12;
+    if (name->EqualsNoCase(L"EmitterAttachment"))
+        return 13;
+    if (name->EqualsNoCase(L"NodeTerrain"))
+        return 14;
+    if (name->EqualsNoCase(L"NodeCloth"))
+        return 15;
+    if (name->EqualsNoCase(L"MeshGroup"))
+        return 16;
+    if (name->EqualsNoCase(L"ClothAttachments"))
+        return 17;
+    if (name->EqualsNoCase(L"Attachment"))
+        return 18;
+    if (name->EqualsNoCase(L"VertexMasses"))
+        return 19;
+    if (name->EqualsNoCase(L"VertexFlags"))
+        return 20;
+    if (name->EqualsNoCase(L"Translation"))
+        return 21;
+    if (name->EqualsNoCase(L"Rotation"))
+        return 22;
+    if (name->EqualsNoCase(L"Scale"))
+        return 31;
+    if (name->EqualsNoCase(L"Attribute"))
+        return 23;
+    if (name->EqualsNoCase(L"Export"))
+        return 24;
+    if (name->EqualsNoCase(L"BoundingBox"))
+        return 25;
+    if (name->EqualsNoCase(L"Data"))
+        return 26;
+    if (name->EqualsNoCase(L"NodeCrustHierarchy"))
+        return 27;
+    if (name->EqualsNoCase(L"NodeUsePoint"))
+        return 28;
+    if (name->EqualsNoCase(L"NodeSnaptoPoint"))
+        return 29;
+    return name->EqualsNoCase(L"NodeEmitterTarget") ? 30 : 0;
+}
+
+struct FlatRefLocal
+{
+    int v[4];
+};
+
+// From src/Resources/0x00597A20_Gff4_FlatRef_SetStructRefFieldById.cpp
+// FUNCTION: 0x00597A20
+void Gff4::FlatRef::SetStructRefFieldById(unsigned int fieldId, void *structRef)
+{
+    FlatRefLocal local;
+    SetStructRefField(
+        reinterpret_cast<FieldRef *>(static_cast<TemplateView *>(GetTemplateView(&local))->FindFieldById(fieldId)),
+        static_cast<FlatRef *>(structRef));
+}
+
+// From src/Resources/0x00597A60_Gff4_FlatRef_SetDword4Field.cpp
+// FUNCTION: 0x00597A60
+void Gff4::FlatRef::SetDword4Field(void *field, const unsigned int *v)
+{
+    if (field)
+    {
+        unsigned int *p = (unsigned int *)GetFieldPtr(field);
+        p[0] = v[0];
+        p[1] = v[1];
+        p[2] = v[2];
+        p[3] = v[3];
+    }
+}
+
+// From src/Resources/0x00597A90_Gff4_FlatRef_SetFloat16Field.cpp
+// FUNCTION: 0x00597A90
+void Gff4::FlatRef::SetFloat16Field(unsigned int fieldId, float *matrix)
+{
+    if (fieldId)
+    {
+        __m128 *p = (__m128 *)GetFieldPtr((void *)fieldId);
+        const __m128 *m = (const __m128 *)matrix;
+        p[0] = m[0];
+        p[1] = m[1];
+        p[2] = m[2];
+        p[3] = m[3];
+    }
+}
+
+// From src/Resources/0x00597AD0_Gff4_FlatRef_SetFloat4Field.cpp
+// FUNCTION: 0x00597AD0
+void Gff4::FlatRef::SetFloat4Field(void *field, const float *src)
+{
+    if (field)
+    {
+        float *p = (float *)GetFieldPtr(field);
+        p[0] = src[0];
+        p[1] = src[1];
+        p[2] = src[2];
+        p[3] = src[3];
+    }
+}
 
 // FUNCTION: 0x00597B20
 Physics::MemoryStream *GraphicsStructures::XMLToGff4Converter::CookClothMesh(MeshChunk *,
@@ -403,6 +793,9 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLAgeMap(XML_Document_Node *xm
 struct NameLiteral_5982A0 : ECBase::ECString
 {
     NameLiteral_5982A0(const wchar_t *s) : ECBase::ECString(s)
+    {
+    }
+    ~NameLiteral_5982A0()
     {
     }
 };
@@ -562,15 +955,6 @@ static __forceinline void SetCollisionDword(Gff4::FlatRef *ref, unsigned int fie
     ref->SetDwordField(ref->GetTemplateView().FindFieldById(fieldId), &value);
 }
 
-__declspec(noinline) inline void Gff4::FlatRef::SetFloatField(void *field, const float *v)
-{
-    if (field)
-    {
-        float *p = (float *)GetFieldPtr(field);
-        *p = *v;
-    }
-}
-
 // FUNCTION: 0x00598BD0
 void GraphicsStructures::XMLToGff4Converter::ReadXMLVertexFlags(XML_Document_Node *xmlNode, Gff4::FlatRef *flatRef)
 {
@@ -707,6 +1091,48 @@ Physics::MemoryStream *GraphicsStructures::XMLToGff4Converter::CookPHYMeshShape(
         desc.meshData = manager->sdk->createTriangleMesh(stream->MakeReadStream());
     }
     return stream;
+}
+
+namespace GraphicsStructures
+{
+template <class T> T *__fastcall VectorFrontOrNull(ECBase::ECDynArray<T> *v)
+{
+    if (!v->empty())
+        return &v->front();
+    return 0;
+}
+} // namespace GraphicsStructures
+
+// FUNCTION: 0x00599C40 VectorFrontOrNull
+template ECBase::ECString *__fastcall GraphicsStructures::VectorFrontOrNull<ECBase::ECString>(
+    ECBase::ECDynArray<ECBase::ECString> *);
+
+typedef WStringMap<Gff4::FlatRef> FlatRefMap;
+typedef FlatRefMap::Map::_Mybase FlatRefTree;
+
+namespace
+{
+struct FlatRefMapKeyAccess : FlatRefTree
+{
+    using FlatRefTree::_Key;
+};
+} // namespace
+
+// The checked lower_bound iterator is built inline from the tree's node search.
+// FUNCTION: 0x00599C90 std::_Tree::_Lbound
+template __declspec(noinline) FlatRefTree::_Nodeptr FlatRefTree::_Lbound(const FlatRefTree::key_type &) const;
+
+// FUNCTION: 0x0059D180
+template <> Gff4::FlatRef &FlatRefMap::operator[](const ECBase::ECString &key)
+{
+    Map::iterator where = map.lower_bound(key);
+    if (where == map.end() || map.key_comp()(key, FlatRefMapKeyAccess::_Key(where._Mynode())))
+    {
+        Gff4::FlatRef value;
+        value.file = 0;
+        where = map.insert(where, Map::value_type(key, value));
+    }
+    return where->second;
 }
 
 // FUNCTION: 0x00599DB0 ECBase::ECDynArray<enum GraphicsStructures::XMLNodeType>::Back
@@ -941,14 +1367,6 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLJointD6(XML_Document_Node *x
 
     SetDwordRefById(ref, 0x1815, static_cast<unsigned int>(projMode));
     SetDwordRefById(ref, 0x1816, static_cast<unsigned int>(d6Flags));
-}
-
-// The original unit sees this body (noinline, still called out of line); it
-// changes how the callers' stack slots are shared.
-__declspec(noinline) inline void Gff4::FlatRef::SetByteField(void *field, const unsigned char *value)
-{
-    if (field)
-        *(unsigned char *)GetFieldPtr(field) = *value;
 }
 
 static __forceinline void SetDwordVal(Gff4::FlatRef *out, unsigned int id, const unsigned int *v)
@@ -1289,12 +1707,6 @@ static __forceinline Gff4::Field *FindSpawnField(Gff4::FlatRef *ref, unsigned in
     return ref->GetTemplateView(&view)->FindFieldById(id);
 }
 
-static __forceinline unsigned int AppendSpawnVectors(Gff4::FlatFile *file,
-                                                     GraphicsStructures::Array<Math::Vector4f> &vectors)
-{
-    return file->AppendVector4Array(vectors.size, &vectors[0]);
-}
-
 // From src/Resources/0x0059D500_Gff4_FlatFile_AppendVector4Array.cpp
 // FUNCTION: 0x0059D500
 int Gff4::FlatFile::AppendVector4Array(unsigned int count, const void *src)
@@ -1306,6 +1718,12 @@ int Gff4::FlatFile::AppendVector4Array(unsigned int count, const void *src)
     int r = AppendData(0x10, 0x10, src, true, count);
     refs.insert(RefMap::value_type(r, 0x8000000a));
     return r;
+}
+
+static __forceinline unsigned int AppendSpawnVectors(Gff4::FlatFile *file,
+                                                     GraphicsStructures::Array<Math::Vector4f> &vectors)
+{
+    return file->AppendVector4Array(vectors.size, &vectors[0]);
 }
 
 // FUNCTION: 0x0059D560
@@ -1765,6 +2183,9 @@ struct NodeText_g8 : ECBase::ECString
     {
     }
     __forceinline NodeText_g8(const char *s) : ECBase::ECString(s)
+    {
+    }
+    ~NodeText_g8()
     {
     }
 };
@@ -3681,29 +4102,4 @@ bool GraphicsStructures::XMLToGff4Converter::BuildPHY(unsigned char **outData, i
     *hasPhysics = r;
     f1b4.BuildImage(platform, outData, outSize);
     return true;
-}
-
-// 0x005ABAF0 returns a cursor containing both the checked STL iterator and a
-// found flag. The address library labels it as the STL's iterator-only find.
-// FUNCTION: 0x005ABAF0
-DependencyMap::Cursor GraphicsStructures::DependencyList::FindDependency(const wchar_t *const &key)
-{
-    DependencyMap::Cursor result;
-    DependencyMap::Iterator entry = dependencies.lower_bound(key);
-    if (entry != dependencies.end())
-    {
-        result.second = true;
-        result.first = entry;
-    }
-    return result;
-}
-
-// FUNCTION: 0x005ABB60
-DependencyEntry GraphicsStructures::DependencyList::FindNoCase(const ECBase::ECString &key)
-{
-    const wchar_t *lower;
-    DependencyMap::Cursor result = FindDependency((lower = key.ToLowerAscii().c_str(), lower));
-    if (result.second)
-        return result.first->second;
-    return DependencyEntry();
 }
