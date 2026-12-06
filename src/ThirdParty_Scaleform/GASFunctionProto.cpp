@@ -50,6 +50,8 @@ void GASFunctionProto::Call(const GASFnCall &fn)
     *fn.Result = result;
 }
 
+// FUNCTION: 0x00981420 GASPagedStack<GPtr<GASFunctionObject> >::PushPage
+
 // From src/ThirdParty_Scaleform/0x00981490_FUN_00981490.cpp
 // FUNCTION: 0x00981490
 void GASEnvironment::AddFrameBarrier()

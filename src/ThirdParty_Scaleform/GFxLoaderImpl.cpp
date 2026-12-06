@@ -170,6 +170,10 @@ failure:
     return 0;
 }
 
+// FUNCTION: 0x009134C0 GFxLogBase<GFxSharedStateImpl>::`scalar deleting destructor'
+
+// FUNCTION: 0x009134E0 GFxLogBase<GFxLoaderImpl>::`scalar deleting destructor'
+
 // From src/ThirdParty_Scaleform/0x00913500_FUN_00913500.cpp
 // FUNCTION: 0x00913500 GFxURLBuilder::LocationInfo::~LocationInfo
 

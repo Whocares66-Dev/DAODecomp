@@ -2,10 +2,6 @@
 #include "gfx/GFxValue.h"
 #include "gfx/GFxObject.h"
 
-// FUNCTION: 0x00984160 std::ghash_set<GASMember>::find_index_core<GASString::RawCompareKey>
-template ptrdiff_t GASStringHash<GASMember>::container::find_index_core<GASString::RawCompareKey>(
-    const GASString::RawCompareKey &, size_t) const;
-
 // FUNCTION: 0x00984D40 std::ghash<GASMember>::get_alt<GASString::RawCompareKey>
 template bool GTL::ghash<GASString, GASMember, GASStringHashFunctor,
                          GTL::ghash_node<GASString, GASMember, GASStringHashFunctor>,

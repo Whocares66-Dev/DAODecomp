@@ -25,30 +25,14 @@ void (GFxTextFormat::*EmitTextLetterSpacing())(Float)
 }
 
 // FUNCTION: 0x00985A80 GFxTextFormat::SetFontSize
-void (GFxTextFormat::*EmitTextFontSize())(Float)
-{
-    return &GFxTextFormat::SetFontSize;
-}
 
 // FUNCTION: 0x00985B10 GFxTextFormat::SetImageDesc
-void (GFxTextFormat::*EmitTextImageDesc())(GFxTextHTMLImageTagDesc *)
-{
-    return &GFxTextFormat::SetImageDesc;
-}
 
 // FUNCTION: 0x00985B50 GFxTextFormat::GetImageDesc
-GFxTextHTMLImageTagDesc *(GFxTextFormat::*EmitTextFormatGetImageDesc())() const
-{
-    return &GFxTextFormat::GetImageDesc;
-}
 
 // FUNCTION: 0x00989810 GFxTextFormat::GFxTextFormat
 
 // FUNCTION: 0x00991E40 GFxTextFormat::GetFontHandle
-GFxFontHandle *(GFxTextFormat::*EmitTextFormatGetFontHandle())() const
-{
-    return &GFxTextFormat::GetFontHandle;
-}
 
 // FUNCTION: 0x009A01D0
 void GFxTextFormat::SetUrl(const char *url, UPInt length)

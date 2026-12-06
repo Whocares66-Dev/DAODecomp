@@ -5,5 +5,3 @@
 // FUNCTION: 0x009470E0 GFxLogBase<GFxStream>::LogParseShape
 template void GFxLogBase<GFxStream>::LogParseShape(const char *, ...) const;
 
-// FUNCTION: 0x0094F110 GFxLogBase<GFxLog>::LogScriptError
-template void GFxLogBase<GFxLog>::LogScriptError(const char *, ...) const;

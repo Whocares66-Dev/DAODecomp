@@ -145,20 +145,6 @@ void *GFxConstShapeWithStyles::vf09_004137B0()
     return pCachedMeshesS9g;
 }
 
-// FUNCTION: 0x0094D180
-GFxConstShapeWithStyles::~GFxConstShapeWithStyles()
-{
-    FUN_0094D0E0(&pCachedMeshesS9g);
-    for (UInt i = 0; i < FillStylesNum; ++i)
-        pFillStyles[i].~GFxFillStyle();
-    GMemory::Free(pFillStyles);
-    for (UInt i = 0; i < LineStylesNum; ++i)
-        pLineStyles[i].~GFxLineStyle();
-    GMemory::Free(pLineStyles);
-}
-
-// FUNCTION: 0x0094D260 GFxConstShapeWithStyles::`scalar deleting destructor'
-
 // FUNCTION: 0x00A55CB0
 Float GFxConstShapeWithStyles::vf15_00948960() const
 {

@@ -11,11 +11,6 @@ typedef GFxStringHash<GFxResourceHandle>::container ResourceNameSet;
 
 typedef GTL::ghash_node<GFxString, GFxResourceHandle, GFxString::NoCaseHashFunctor> ResourceNameNode;
 
-ResourceNameNode &(ResourceNameNode::*EmitResourceNameAssignment())(const ResourceNameNode &)
-{
-    return &ResourceNameNode::operator=;
-}
-
 template <>
 template <>
 void GTL::ghash_set<GFxString, GFxString::NoCaseHashFunctor>::add<GFxString>(const GFxString &value);
@@ -73,11 +68,6 @@ template void ResourceNameSet::add<ResourceNameNode>(const ResourceNameNode &, s
 // FUNCTION: 0x0091A470 std::ghash_set<GFxString,unsigned int>::add
 template void GFxStringHash<UInt>::container::add<GTL::ghash_node<GFxString, UInt, GFxString::NoCaseHashFunctor> >(
     const GTL::ghash_node<GFxString, UInt, GFxString::NoCaseHashFunctor> &, size_t);
-
-void (GTL::ghash_set<GFxString, GFxString::NoCaseHashFunctor>::*EmitGFxStringNoCaseSetAdd())(const GFxString &)
-{
-    return &GTL::ghash_set<GFxString, GFxString::NoCaseHashFunctor>::add<GFxString>;
-}
 
 // FUNCTION: 0x0091A5F0 std::ghash_set<GFxString,bool>::add
 template void NameFlagSet::add<NameFlagNode>(const NameFlagNode &, size_t);

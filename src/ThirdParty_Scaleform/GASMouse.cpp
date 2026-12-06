@@ -54,8 +54,6 @@ template <> inline __declspec(noinline) Double PixelsToTwips<Double>(Double x)
     return Double((x)*Double(20.));
 }
 
-// FUNCTION: 0x00936D30 std::garray_base<GWeakPtr<GRefCountBaseImpl> >::remove
-
 // FUNCTION: 0x009BF4E0 GFxASMouseListener::`scalar deleting destructor'
 
 // Sends the cursor shape for one mouse to the movie's user event handler.

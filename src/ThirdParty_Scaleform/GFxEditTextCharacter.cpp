@@ -224,10 +224,6 @@ UPInt gfc_wcslen(const wchar_t *text)
 // FUNCTION: 0x0091F910 GASString::~GASString
 
 // FUNCTION: 0x0091F920 GASString::operator==
-bool (GASString::*CompareActionString())(const char *) const
-{
-    return &GASString::operator==;
-}
 
 // FUNCTION: 0x0091F970 GASString::AssignNode
 
@@ -240,16 +236,8 @@ bool (GASString::*CompareActionString())(const char *) const
 // FUNCTION: 0x0091F9F0 GASValue::SetBool
 
 // FUNCTION: 0x0091FA10 GASEnvironment::CreateConstString
-GASString (GASEnvironment::*MakeConstActionString())(const char *) const
-{
-    return &GASEnvironment::CreateConstString;
-}
 
 // FUNCTION: 0x0091FA50 GASEnvironment::CreateString
-GASString (GASEnvironment::*MakeActionString())(const GFxString &) const
-{
-    return &GASEnvironment::CreateString;
-}
 
 // FUNCTION: 0x0091FA80 GASStringContext::CreateConstString
 
@@ -260,6 +248,8 @@ GASString (GASEnvironment::*MakeActionString())(const GFxString &) const
 // FUNCTION: 0x0091FB10 GRange::CompareTo
 
 // FUNCTION: 0x0091FB50 GFxTextFormat::IsUrlSet
+
+// FUNCTION: 0x0091FB70 GFxTextIMEStyle::SetElement
 
 // FUNCTION: 0x0091FBA0 GFxCharacter::GetMovieRoot
 
@@ -359,6 +349,23 @@ void GASTextFieldObject::SetIMECompositionStringStyles(const GFxTextIMEStyle &im
 
 // FUNCTION: 0x0091FE90 GFxTextIMEStyle::operator=
 
+// FUNCTION: 0x0091FF20
+static GFxTextIMEStyle::Category GFx_StringToIMEStyleCategory(const GASString &categoryStrArg)
+{
+    GFxTextIMEStyle::Category catVar = GFxTextIMEStyle::SC_MaxNum;
+    if (categoryStrArg == "compositionSegment")
+        catVar = GFxTextIMEStyle::SC_CompositionSegment;
+    else if (categoryStrArg == "clauseSegment")
+        catVar = GFxTextIMEStyle::SC_ClauseSegment;
+    else if (categoryStrArg == "convertedSegment")
+        catVar = GFxTextIMEStyle::SC_ConvertedSegment;
+    else if (categoryStrArg == "phraseLengthAdj")
+        catVar = GFxTextIMEStyle::SC_PhraseLengthAdj;
+    else if (categoryStrArg == "lowConfSegment")
+        catVar = GFxTextIMEStyle::SC_LowConfSegment;
+    return catVar;
+}
+
 // FUNCTION: 0x0091FFB0
 void GFxTextClipboard::ReleaseStyledText()
 {
@@ -390,6 +397,12 @@ void GFxTextClipboard::SetText(const wchar_t *textArg, UPInt lenArg)
 {
     ReleaseStyledText();
     SetPlainText(textArg, lenArg);
+}
+
+// 0x00920030 in the exe: folded with Graphics::MaterialArtVector4f::GetValuePointer (annotated there).
+const GFxWStringBuffer &GFxTextClipboard::GetText() const
+{
+    return PlainText;
 }
 
 // FUNCTION: 0x00920040
@@ -1335,11 +1348,15 @@ const GFxTextKeyMap::KeyMapEntry *GFxTextKeyMap::Find(UInt keyCodeArg, const GFx
 
 // FUNCTION: 0x00922B30 std::garray_base<GFxTextDocView::ImageSubstitutor::Element>::reserve
 
+// FUNCTION: 0x00922BC0 std::garray_base<GFxStyledText::HTMLImageTagInfo>::reserve
+
 // FUNCTION: 0x00922C50 GFxLogBase<GFxCharacter>::LogScriptWarning
 
 // FUNCTION: 0x00922CB0 std::ghash_node<GFxString,GPtr<GFxTextImageDesc> >::operator=
 
 // FUNCTION: 0x00922D00 GRangeData<GFxEditTextCharacter::CSSHolder::UrlZone>::GRangeData
+
+// FUNCTION: 0x00922D40 std::ghash_node<enum GASBuiltinType,GPtr<GASObject>,std::gfixed_size_hash<enum GASBuiltinType> >::operator=
 
 // FUNCTION: 0x00922D90 GRangeData<GFxEditTextCharacter::CSSHolder::UrlZone>::IsDataEqual
 
@@ -1809,7 +1826,41 @@ void GASTextFieldProto::MakeStyle(const GASFnCall &fnArg, const GFxTextHighlight
     fnArg.Result->SetAsObject(objVar);
 }
 
+// FUNCTION: 0x009241D0
+void GASTextFieldProto::GetIMECompositionStringStyle(const GASFnCall &fnArg)
+{
+    fnArg.Result->SetUndefined();
+    if (fnArg.ThisPtr)
+    {
+        GPtr<GASTextFieldObject> asTextObjVar;
+        if (fnArg.ThisPtr->GetObjectType() == Object_TextField)
+        {
+            GFxEditTextCharacter *thisVar = static_cast<GFxEditTextCharacter *>(fnArg.ThisPtr);
+            asTextObjVar = thisVar->ASTextFieldObj;
+        }
+        else if (fnArg.ThisPtr->GetObjectType() == Object_TextFieldASObject)
+        {
+            asTextObjVar = static_cast<GASTextFieldObject *>(fnArg.ThisPtr);
+        }
+        if (asTextObjVar)
+        {
+            GFxTextIMEStyle *imeStylesVar = asTextObjVar->GetIMECompositionStringStyles();
+            if (imeStylesVar)
+            {
+                GASString categoryStrVar(fnArg.Arg(0).ToString(fnArg.Env));
+                GFxTextIMEStyle::Category catVar = GFx_StringToIMEStyleCategory(categoryStrVar);
+                if (catVar >= GFxTextIMEStyle::SC_MaxNum)
+                    return;
+                const GFxTextHighlightInfo &hinfoVar = imeStylesVar->GetElement(catVar);
+                MakeStyle(fnArg, hinfoVar);
+            }
+        }
+    }
+}
+
 // FUNCTION: 0x00924320 std::garray<GASValue>::resize_impl
+
+// FUNCTION: 0x009243E0 std::garray<GFxTextKeyMap::KeyMapEntry>::resize_impl
 
 // FUNCTION: 0x009244B0 std::garray<GFxTextDocView::ImageSubstitutor::Element>::resize_impl
 
@@ -1871,7 +1922,7 @@ void GASTextFieldProto::getCharBoundaries(const GASFnCall &fn)
         if (fn.NArgs >= 1)
         {
             UInt index = (UInt)fn.Arg(0).ToNumber(fn.Env);
-            __declspec(align(64)) const float origin = 0.0f;
+            const float origin = 0.0f;
             GRectF characterBounds(GPointF(origin, origin), GSizeF(origin, origin));
             if (field->pDocument->GetCharBoundaries(&characterBounds, index))
             {
@@ -1902,7 +1953,7 @@ void GASTextFieldProto::getExactCharBoundaries(const GASFnCall &fn)
         if (fn.NArgs >= 1)
         {
             UInt index = (UInt)fn.Arg(0).ToNumber(fn.Env);
-            __declspec(align(64)) const float origin = 0.0f;
+            const float origin = 0.0f;
             GRectF characterBounds(GPointF(origin, origin), GSizeF(origin, origin));
             if (field->pDocument->GetExactCharBoundaries(&characterBounds, index))
             {
@@ -1925,13 +1976,52 @@ void GASTextFieldProto::getExactCharBoundaries(const GASFnCall &fn)
 
 // FUNCTION: 0x00924DD0 GASTextFieldObject::SetIMECompositionStringStyles
 
+// FUNCTION: 0x00924E20
+void GASTextFieldProto::SetIMECompositionStringStyle(const GASFnCall &fnArg)
+{
+    if (fnArg.ThisPtr)
+    {
+        GPtr<GASTextFieldObject> asTextObjVar;
+        if (fnArg.ThisPtr->GetObjectType() == Object_TextField)
+        {
+            GFxEditTextCharacter *thisVar = static_cast<GFxEditTextCharacter *>(fnArg.ThisPtr);
+            asTextObjVar = thisVar->ASTextFieldObj;
+        }
+        else if (fnArg.ThisPtr->GetObjectType() == Object_TextFieldASObject)
+        {
+            asTextObjVar = static_cast<GASTextFieldObject *>(fnArg.ThisPtr);
+        }
+        if (asTextObjVar)
+        {
+            if (fnArg.NArgs >= 1)
+            {
+                GASString categoryStrVar(fnArg.Arg(0).ToString(fnArg.Env));
+                GFxTextIMEStyle::Category catVar = GFx_StringToIMEStyleCategory(categoryStrVar);
+                if (catVar >= GFxTextIMEStyle::SC_MaxNum)
+                    return;
+
+                GFxTextIMEStyle *imeStylesVar = asTextObjVar->GetIMECompositionStringStyles();
+                GFxTextIMEStyle imeStylesPtrVar;
+                if (imeStylesVar)
+                    imeStylesPtrVar = *imeStylesVar;
+                imeStylesPtrVar.SetElement(catVar, ParseStyle(fnArg, 1, imeStylesPtrVar.GetElement(catVar)));
+                asTextObjVar->SetIMECompositionStringStyles(imeStylesPtrVar);
+            }
+        }
+    }
+}
+
 // FUNCTION: 0x00925040 std::garray<GRangeData<GFxEditTextCharacter::CSSHolder::UrlZone> >::resize_impl
 
 // FUNCTION: 0x00925120 std::ghashset_entry<GFxString,GPtr<GFxTextImageDesc> >::clear
 
+// FUNCTION: 0x009252B0 std::ghashset_entry<std::ghash_node<GASString,GASObject::Watchpoint,GASStringHashFunctor> >::clear
+
 // FUNCTION: 0x00925440 GRangeDataArray<GFxEditTextCharacter::CSSHolder::UrlZone>::ExpandRange
 
 // FUNCTION: 0x009254D0 GRangeData<GFxEditTextCharacter::CSSHolder::UrlZone>::operator=
+
+// FUNCTION: 0x00925520 GASPagedStack<GASValue>::PushPage
 
 // FUNCTION: 0x00925590 std::ghash_node<GASString,GASLazyClassFactory,GASStringHashFunctor>::operator=
 
@@ -2389,6 +2479,10 @@ GFxTextKeyMap *GFxTextKeyMap::InitWindowsKeyMap()
 
 // FUNCTION: 0x00926F20 GASEnvironment::Push<GASValue>
 
+// FUNCTION: 0x009270F0 GRangeDataArray<GFxEditTextCharacter::CSSHolder::UrlZone>::Iterator::InsertBefore
+
+// FUNCTION: 0x00927110 GRangeDataArray<GFxEditTextCharacter::CSSHolder::UrlZone>::Iterator::InsertAfter
+
 // FUNCTION: 0x00927130 GRangeDataArray<GFxEditTextCharacter::CSSHolder::UrlZone>::Iterator::Remove
 
 // From src/ThirdParty_Scaleform/0x009272E0_FUN_009272E0.cpp
@@ -2507,6 +2601,8 @@ void GFxEditTextCharacter::TextDocumentListener::Editor_OnChanged(GFxTextEditorK
         reinterpret_cast<char *>(this) - offsetof(GFxEditTextCharacter, TextDocListener));
     owner->NotifyChanged();
 }
+
+// FUNCTION: 0x00928250 std::ghash_set<std::ghash_node<enum GASBuiltinType,GPtr<GASObject>,std::gfixed_size_hash<enum GASBuiltinType> >,std::ghash_node<enum GASBuiltinType,GPtr<GASObject>,std::gfixed_size_hash<enum GASBuiltinType> >::node_hashf,std::ghash_node<enum GASBuiltinType,GPtr<GASObject>,std::gfixed_size_hash<enum GASBuiltinType> >::node_althashf,std::ghashset_entry<std::ghash_node<enum GASBuiltinType,GPtr<GASObject>,std::gfixed_size_hash<enum GASBuiltinType> >,std::ghash_node<enum GASBuiltinType,GPtr<GASObject>,std::gfixed_size_hash<enum GASBuiltinType> >::node_hashf> >::add<std::ghash_node<enum GASBuiltinType,GPtr<GASObject>,std::gfixed_size_hash<enum GASBuiltinType> >::node_ref>
 
 // FUNCTION: 0x009282A0 GRangeDataArray<GFxEditTextCharacter::CSSHolder::UrlZone>::SetRange
 
@@ -2936,10 +3032,6 @@ GASTextFieldObject::~GASTextFieldObject()
 }
 
 // FUNCTION: 0x00929AF0 GASString::CompareBuiltIn_CaseCheck
-bool (GASString::*CompareActionBuiltin())(const GASString &, bool) const
-{
-    return &GASString::CompareBuiltIn_CaseCheck;
-}
 
 // FUNCTION: 0x00929B40
 GASObject *GASTextFieldCtorFunction::CreateNewObject(GASEnvironment *penv) const
@@ -3120,16 +3212,8 @@ void GFxTextFilter::UpdateShadowOffset()
 // FUNCTION: 0x0092A650 GFxASCharacter::GeomDataType::GeomDataType
 
 // FUNCTION: 0x0092A6A0 GASEnvironment::CreateString
-GASString (GASEnvironment::*MakeActionStringFromBytes())(const char *) const
-{
-    return &GASEnvironment::CreateString;
-}
 
 // FUNCTION: 0x0092A6D0 GASStringContext::CompareConstString_CaseCheck
-bool (GASStringContext::*CompareContextConstant())(const GASString &, const char *)
-{
-    return &GASStringContext::CompareConstString_CaseCheck;
-}
 
 // FUNCTION: 0x0092A760 GFxTextDocView::GetBlurX
 
@@ -3467,6 +3551,8 @@ bool GFxEditTextCharacter::IsIMEEnabled() const
 // FUNCTION: 0x0092B6F0 GFxTextDocView::SetShadowStrength
 
 // FUNCTION: 0x0092B740 GFxTextDocView::SetShadowAlpha
+
+// FUNCTION: 0x0092B7C0 GFxMouseState::GetTopmostEntity
 
 // FUNCTION: 0x0092B830 GFxMovieRoot::IsFocused
 
@@ -5050,10 +5136,6 @@ GFxCharacter *GFxEditTextCharacterDef::CreateCharacterInstance(GFxASCharacter *p
     return new GFxEditTextCharacter(this, pbindingImpl, parent, id);
 }
 
-// FUNCTION: 0x0096D130 GASPrototype<GASTextFieldObject,GASEnvironment>::GetMemberRaw
-
-// FUNCTION: 0x0096D2F0 GASPrototype<GASTextFieldObject,GASEnvironment>::DoesImplement
-
 // FUNCTION: 0x0096F340 std::garray<GPoint<float> >::resize_impl
 
 // Shared ICF stub (0x005BDCF0).
@@ -5069,6 +5151,10 @@ void GASTextFieldProto::GlobalCtor(const GASFnCall &)
 
 // FUNCTION: 0x00928730 std::ghash_set::set
 
+// FUNCTION: 0x00926290 GASPagedStack<GASValue>::PopPage
+
 // FUNCTION: 0x00926310 std::ghash_set::clear
+
+// FUNCTION: 0x00926390 std::ghash_set::clear
 
 // FUNCTION: 0x00926410 std::ghash_set::set_raw_capacity

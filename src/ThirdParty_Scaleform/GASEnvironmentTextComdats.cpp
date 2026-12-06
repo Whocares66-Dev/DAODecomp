@@ -3,10 +3,6 @@
 #include "gfx/GFunctions.h"
 #include "gfx/GFxAction.h"
 
-GASString (GASEnvironment::*MakeConstActionString())(const char *) const;
-
-GASString (GASEnvironment::*MakeActionString())(const GFxString &) const;
-
 #pragma inline_depth(0)
 void EmitGASEnvHashEntryClear(
     GTL::ghashset_entry<GTL::ghash_node<GASString, GASValue, GASStringHashFunctor>,
@@ -18,8 +14,8 @@ void EmitGASEnvHashEntryClear(
 
 // FUNCTION: 0x00924480 std::ghashset_entry<GASString,GASValue,GASStringHashFunctor>::clear
 
-GASString (GASEnvironment::*MakeActionStringFromBytes())(const char *) const;
-
+// The action object calls this overload out of line (0x0093F404); in a unit that also emits the const char *
+// overload the two compile to the same bytes, so the address is checked here where only this one is emitted.
 // FUNCTION: 0x0092FD10 GASEnvironment::CreateString
 GASString (GASEnvironment::*MakeActionStringFromWide())(const wchar_t *) const
 {

@@ -893,6 +893,8 @@ GASFunctionRef GASValue::ToFunction() const
     }
 }
 
+// FUNCTION: 0x00984160 std::ghash_set<GASMember>::find_index_core<GASString::RawCompareKey>
+
 // FUNCTION: 0x00984200
 void GASValue::SetAsObject(GASObject *objArg)
 {
