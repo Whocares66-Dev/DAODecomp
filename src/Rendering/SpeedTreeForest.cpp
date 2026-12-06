@@ -987,6 +987,14 @@ bool __cdecl MaskedFlagsDiffer(unsigned int mask, unsigned int a, unsigned int b
 
 using namespace GraphicsStructures;
 
+// FUNCTION: 0x00ACF5A0 `dynamic initializer for 'DAT_00c316c0''
+// FUNCTION: 0x00AD5CF0 `dynamic atexit destructor for 'DAT_00c316c0''
+ECBase::ECString DAT_00c316c0(L"paperdoll");
+
+// FUNCTION: 0x00ACF5C0 `dynamic initializer for 'DAT_00c316dc''
+// FUNCTION: 0x00AD5D00 `dynamic atexit destructor for 'DAT_00c316dc''
+ECBase::ECString DAT_00c316dc(L"player");
+
 // FUNCTION: 0x00ACF600 SpeedTree::`dynamic initializer for 'CameraAngles''
 // FUNCTION: 0x00ACF5E0 `dynamic initializer for 'g_fadedTreeInstances''
 // FUNCTION: 0x00AD5D50 `dynamic atexit destructor for 'g_fadedTreeInstances''
