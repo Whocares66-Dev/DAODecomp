@@ -502,10 +502,12 @@ inline CharGenUpdateBeardMessage::CharGenUpdateBeardMessage()
     beardValue = 0;
 }
 
+#pragma inline_depth(0)
 void dao_emit_CharGenUpdateBeardMessage_ctor(void *p)
 {
     ::new (p) CharGenUpdateBeardMessage();
 }
+#pragma inline_depth()
 
 // From src/Messaging/0x007344C0_CharGenUpdateBeardMessage_InitType.cpp
 // FUNCTION: 0x007344C0
@@ -614,10 +616,12 @@ inline CharGenSelectGenderMessage::CharGenSelectGenderMessage()
     rebuildPaperdoll = 0;
 }
 
+#pragma inline_depth(0)
 void dao_emit_CharGenSelectGenderMessage_ctor(void *p)
 {
     ::new (p) CharGenSelectGenderMessage();
 }
+#pragma inline_depth()
 
 // From src/Messaging/0x00734810_CharGenSelectGenderMessage_GetType.cpp
 // FUNCTION: 0x00734810
@@ -706,10 +710,12 @@ inline CharGenSelectRaceMessage::CharGenSelectRaceMessage()
     rebuildPaperdoll = 0;
 }
 
+#pragma inline_depth(0)
 void dao_emit_CharGenSelectRaceMessage_ctor(void *p)
 {
     ::new (p) CharGenSelectRaceMessage();
 }
+#pragma inline_depth()
 
 // From src/Messaging/0x00734940_CharGenSelectRaceMessage_GetType.cpp
 // FUNCTION: 0x00734940
@@ -795,10 +801,12 @@ inline CharGenSelectClassMessage::CharGenSelectClassMessage()
 {
 }
 
+#pragma inline_depth(0)
 void dao_emit_CharGenSelectClassMessage_ctor(void *p)
 {
     ::new (p) CharGenSelectClassMessage();
 }
+#pragma inline_depth()
 
 // From src/Messaging/0x00734A70_CharGenSelectClassMessage_GetType.cpp
 // FUNCTION: 0x00734A70
@@ -967,10 +975,12 @@ inline CharGenSelectBackgroundMessage::CharGenSelectBackgroundMessage()
     rebuildPaperdoll = 0;
 }
 
+#pragma inline_depth(0)
 void dao_emit_CharGenSelectBackgroundMessage_ctor(void *p)
 {
     ::new (p) CharGenSelectBackgroundMessage();
 }
+#pragma inline_depth()
 
 // From src/Messaging/0x00734CB0_CharGenSelectBackgroundMessage_GetType.cpp
 // FUNCTION: 0x00734CB0
