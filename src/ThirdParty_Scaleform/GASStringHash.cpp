@@ -30,5 +30,3 @@ template void GASStringHash<SByte>::container::add<GTL::ghash_node<GASString, SB
     const GTL::ghash_node<GASString, SByte, GASStringHashFunctor> &, size_t);
 
 // From src/ThirdParty_Scaleform/0x0097E140_FUN_0097E140.cpp
-// FUNCTION: 0x0097E140 GASStringHash::get_CaseInsensitive
-template bool GASStringHash<SByte>::get_CaseInsensitive(const GASString &, SByte *) const;

@@ -1094,6 +1094,8 @@ GFxInputEventsQueue::GFxInputEventsQueue()
     PendingMouseMask = 0;
 }
 
+// FUNCTION: 0x0094F110 GFxLogBase<GFxLog>::LogScriptError
+
 // FUNCTION: 0x0094F160 std::ghashset_entry<std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>::node_hashf>::ghashset_entry<std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>::node_hashf>
 
 // The two orders FillTabableArray sorts the tab stops in (a static instance of

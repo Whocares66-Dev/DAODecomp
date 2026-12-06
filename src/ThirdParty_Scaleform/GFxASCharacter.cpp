@@ -761,6 +761,8 @@ UInt GFxKeyMapTable::Find(GFxKeyMapKey **key, UInt index)
     return (UInt)-1;
 }
 
+// FUNCTION: 0x0097DB20 GFxMovieRoot::GetDragState
+
 // FUNCTION: 0x0097DBA0
 void GFxASCharacter::SetName(const GASString &name)
 {
@@ -1423,6 +1425,8 @@ void GFxASCharacter::SetEventHandlers(const GFxEventId &id, const GASValue &meth
 }
 
 // Transforms a point and searches the character's parent chain.
+
+// FUNCTION: 0x0097E140 GASStringHash::get_CaseInsensitive
 
 // FUNCTION: 0x0097E1A0 std::ghash_set::set_raw_capacity
 

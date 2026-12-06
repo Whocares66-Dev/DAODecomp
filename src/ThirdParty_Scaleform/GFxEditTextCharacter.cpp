@@ -1354,11 +1354,15 @@ const GFxTextKeyMap::KeyMapEntry *GFxTextKeyMap::Find(UInt keyCodeArg, const GFx
 
 // FUNCTION: 0x00922B30 std::garray_base<GFxTextDocView::ImageSubstitutor::Element>::reserve
 
+// FUNCTION: 0x00922BC0 std::garray_base<GFxStyledText::HTMLImageTagInfo>::reserve
+
 // FUNCTION: 0x00922C50 GFxLogBase<GFxCharacter>::LogScriptWarning
 
 // FUNCTION: 0x00922CB0 std::ghash_node<GFxString,GPtr<GFxTextImageDesc> >::operator=
 
 // FUNCTION: 0x00922D00 GRangeData<GFxEditTextCharacter::CSSHolder::UrlZone>::GRangeData
+
+// FUNCTION: 0x00922D40 std::ghash_node<enum GASBuiltinType,GPtr<GASObject>,std::gfixed_size_hash<enum GASBuiltinType> >::operator=
 
 // FUNCTION: 0x00922D90 GRangeData<GFxEditTextCharacter::CSSHolder::UrlZone>::IsDataEqual
 
@@ -2017,9 +2021,13 @@ void GASTextFieldProto::SetIMECompositionStringStyle(const GASFnCall &fnArg)
 
 // FUNCTION: 0x00925120 std::ghashset_entry<GFxString,GPtr<GFxTextImageDesc> >::clear
 
+// FUNCTION: 0x009252B0 std::ghashset_entry<std::ghash_node<GASString,GASObject::Watchpoint,GASStringHashFunctor> >::clear
+
 // FUNCTION: 0x00925440 GRangeDataArray<GFxEditTextCharacter::CSSHolder::UrlZone>::ExpandRange
 
 // FUNCTION: 0x009254D0 GRangeData<GFxEditTextCharacter::CSSHolder::UrlZone>::operator=
+
+// FUNCTION: 0x00925520 GASPagedStack<GASValue>::PushPage
 
 // FUNCTION: 0x00925590 std::ghash_node<GASString,GASLazyClassFactory,GASStringHashFunctor>::operator=
 
@@ -2599,6 +2607,8 @@ void GFxEditTextCharacter::TextDocumentListener::Editor_OnChanged(GFxTextEditorK
         reinterpret_cast<char *>(this) - offsetof(GFxEditTextCharacter, TextDocListener));
     owner->NotifyChanged();
 }
+
+// FUNCTION: 0x00928250 std::ghash_set<std::ghash_node<enum GASBuiltinType,GPtr<GASObject>,std::gfixed_size_hash<enum GASBuiltinType> >,std::ghash_node<enum GASBuiltinType,GPtr<GASObject>,std::gfixed_size_hash<enum GASBuiltinType> >::node_hashf,std::ghash_node<enum GASBuiltinType,GPtr<GASObject>,std::gfixed_size_hash<enum GASBuiltinType> >::node_althashf,std::ghashset_entry<std::ghash_node<enum GASBuiltinType,GPtr<GASObject>,std::gfixed_size_hash<enum GASBuiltinType> >,std::ghash_node<enum GASBuiltinType,GPtr<GASObject>,std::gfixed_size_hash<enum GASBuiltinType> >::node_hashf> >::add<std::ghash_node<enum GASBuiltinType,GPtr<GASObject>,std::gfixed_size_hash<enum GASBuiltinType> >::node_ref>
 
 // FUNCTION: 0x009282A0 GRangeDataArray<GFxEditTextCharacter::CSSHolder::UrlZone>::SetRange
 
@@ -5159,6 +5169,10 @@ void GASTextFieldProto::GlobalCtor(const GASFnCall &)
 
 // FUNCTION: 0x00928730 std::ghash_set::set
 
+// FUNCTION: 0x00926290 GASPagedStack<GASValue>::PopPage
+
 // FUNCTION: 0x00926310 std::ghash_set::clear
+
+// FUNCTION: 0x00926390 std::ghash_set::clear
 
 // FUNCTION: 0x00926410 std::ghash_set::set_raw_capacity

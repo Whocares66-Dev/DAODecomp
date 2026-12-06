@@ -68,6 +68,8 @@ bool GFxLoadStates::SubmitBackgroundTask(GFxLoaderTask *ptask)
     return pTaskManager->AddTask(ptask) ? true : false;
 }
 
+// FUNCTION: 0x0091DE10 GFxLogBase<GFxLoadProcess>::`scalar deleting destructor'
+
 // FUNCTION: 0x0091DE30
 bool GFxLoadProcess::BeginSWFLoading(GFile *pfile)
 {

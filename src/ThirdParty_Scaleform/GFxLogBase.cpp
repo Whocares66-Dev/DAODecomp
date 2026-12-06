@@ -30,8 +30,6 @@ template void GFxLogBase<GFxLoadProcess>::LogError(const char *, ...) const;
 // FUNCTION: 0x009105E0 GFxLogBase<GFxLoadProcess>::LogParse
 template void GFxLogBase<GFxLoadProcess>::LogParse(const char *, ...) const;
 
-// FUNCTION: 0x009134C0 GFxLogBase<GFxSharedStateImpl>::`scalar deleting destructor'
-// FUNCTION: 0x009134E0 GFxLogBase<GFxLoaderImpl>::`scalar deleting destructor'
 // FUNCTION: 0x00913CB0 GFxLogBase<GFxLog>::LogScriptWarning
 template void GFxLogBase<GFxLog>::LogScriptWarning(const char *, ...) const;
 
@@ -41,5 +39,3 @@ template void GFxLogBase<GFxLog>::LogWarning(const char *, ...) const;
 
 // FUNCTION: 0x00918060 GFxLogBase<GFxStream>::LogWarning
 template void GFxLogBase<GFxStream>::LogWarning(const char *, ...) const;
-
-// FUNCTION: 0x0091DE10 GFxLogBase<GFxLoadProcess>::`scalar deleting destructor'

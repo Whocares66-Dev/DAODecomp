@@ -450,6 +450,10 @@ void GFxStyledText::SetDefaultParagraphFormat(const GFxTextParagraphFormat *defa
 
 // FUNCTION: 0x00986000 std::find_nearest_index_in_sorted_array<GFxStyledText::ParagraphComparator,std::garray<GFxStyledText::ParagraphPtrWrapper>,unsigned int>
 
+// FUNCTION: 0x00986030 GRangeData<GPtr<GFxTextFormat> >::GRangeData<GPtr<GFxTextFormat> >
+
+// FUNCTION: 0x00986060 GRangeDataArray<GPtr<GFxTextFormat> >::Iterator::IsFinished
+
 // FUNCTION: 0x00986080 std::garray_base<GFxSGMLStackElemDesc<wchar_t>,std::garray<GFxSGMLStackElemDesc<wchar_t> > >::reserve
 
 // FUNCTION: 0x00986110 std::ghash_set<GFxTextFormatPtrWrapper<GFxTextParagraphFormat>,GFxTextFormatPtrWrapper<GFxTextParagraphFormat>::HashFunctor,GFxTextFormatPtrWrapper<GFxTextParagraphFormat>::HashFunctor,std::ghashset_cached_entry<GFxTextFormatPtrWrapper<GFxTextParagraphFormat>,GFxTextFormatPtrWrapper<GFxTextParagraphFormat>::HashFunctor> >::find_index<GFxTextParagraphFormat const *>
@@ -512,6 +516,8 @@ GFxTextParagraph *GFxStyledText::GetLastParagraph()
     return NULL;
 }
 
+// FUNCTION: 0x00985F50 std::garray_base<GRangeData<GPtr<GFxTextFormat> >,std::garray<GRangeData<GPtr<GFxTextFormat> > > >::reserve
+
 // FUNCTION: 0x00985FE0 std::find_index_in_sorted_array<GFxStyledText::ParagraphComparator,std::garray<GFxStyledText::ParagraphPtrWrapper>,unsigned int>
 // FUNCTION: 0x00986C60 GFxStyledText::HTMLImageTagInfo::operator=
 GFxStyledText::HTMLImageTagInfo &(GFxStyledText::HTMLImageTagInfo::*EmitCopyHTMLImageInfo())(
@@ -519,6 +525,8 @@ GFxStyledText::HTMLImageTagInfo &(GFxStyledText::HTMLImageTagInfo::*EmitCopyHTML
 {
     return &GFxStyledText::HTMLImageTagInfo::operator=;
 }
+
+// FUNCTION: 0x00986B80 std::garray<GRangeData<GPtr<GFxTextFormat>>>::resize_impl
 
 // FUNCTION: 0x00986E30 GFxSGMLElementDesc::FindElem<char>
 // FUNCTION: 0x00986E80 GFxSGMLElementDesc::FindElem<wchar_t>
@@ -2316,6 +2324,8 @@ template void GRangeDataArray<GPtr<GFxTextFormat> >::Iterator::InsertBefore(cons
 // FUNCTION: 0x00989B00 GRangeDataArray<GPtr<GFxTextFormat> >::Iterator::InsertAfter
 template void GRangeDataArray<GPtr<GFxTextFormat> >::Iterator::InsertAfter(const GRangeData<GPtr<GFxTextFormat> > &);
 
+// FUNCTION: 0x00989B20 GRangeDataArray<GPtr<GFxTextFormat> >::Iterator::Remove
+
 // FUNCTION: 0x00989B40 GFxSGMLStackElemDesc<wchar_t>::GFxSGMLStackElemDesc<wchar_t>
 
 // FUNCTION: 0x00989E90 GFxStyledText::GetAllocator
@@ -2465,6 +2475,8 @@ void GFxTextParagraph::Shrink(UPInt deltaArg)
     deltaArg = GTL::gpmin(deltaArg, lenVar);
     Remove(lenVar - deltaArg, lenVar);
 }
+
+// FUNCTION: 0x0098AFE0 GRangeDataArray<GPtr<GFxTextFormat> >::SetRange
 
 // FUNCTION: 0x0098B040 std::garray<GFxSGMLStackElemDesc<wchar_t> >::resize_impl
 

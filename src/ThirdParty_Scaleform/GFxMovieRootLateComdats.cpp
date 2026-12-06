@@ -13,7 +13,6 @@ template ptrdiff_t GASStringHash<GFxMovieRoot::StickyVarNode *>::container::find
     const GASString &, size_t) const;
 
 // From src/ThirdParty_Scaleform/0x0097DB20_FUN_0097DB20.cpp
-// FUNCTION: 0x0097DB20 GFxMovieRoot::GetDragState
 void (GFxMovieRoot::*EmitMovieRootGetDragState())(GFxMovieRoot::DragState *)
 {
     return &GFxMovieRoot::GetDragState;
