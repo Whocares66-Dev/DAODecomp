@@ -2212,291 +2212,6 @@ int CCItem::CopyFrom(CCItem *src, int flag)
     return 1;
 }
 
-// FUNCTION: 0x00758FD0
-void CCItem::ApplyPropertyVfx(void *itemArg, int index, unsigned int propertyId, int power)
-{
-    CCItem *item = (CCItem *)itemArg;
-    if (item->wearerId != 0xffffffff)
-    {
-        CCCreature *creature = g_clientExoApp->GetCreatureById(item->wearerId);
-        if (creature != 0)
-        {
-            if (creature->stealthMode != 0)
-            {
-                if (creature->InPartyByte())
-                {
-                    return;
-                }
-            }
-            unsigned int rowId = propertyId;
-            if (rowId != (unsigned int)item->currentVfxPropertyId)
-            {
-                unsigned char flag = 0;
-                unsigned int base = item->baseItemRow;
-                g_rules->GetBool(6, (unsigned short)base, 0x6e6f65b3, &flag);
-                if ((unsigned int)power < item->currentVfxPower || flag != 0)
-                {
-                    this->SetPropertyVfxId(index, -1);
-                    return;
-                }
-                C2DASource *table = g_rules->gdaStore->FindTable(0x6b);
-                int tmp = 0;
-                table->GetIntByRowId(rowId, 0x4fe5e973, &tmp);
-                propertyId = 0;
-                table->GetIntByRowId(rowId, 0x9512145e, (int *)&propertyId);
-                if (propertyId == 0)
-                {
-                    return;
-                }
-                CGameEffect *effect = new CGameEffect(4);
-                if (effect == 0)
-                {
-                    return;
-                }
-                this->RemovePropertyVfx(item);
-                effect->durationType = 4;
-                effect->SetInteger(0, propertyId);
-                effect->abilityId = rowId;
-                int creatorId = item->CGameObject_data.Get();
-                CGameEffect::SetCreatorFromObjectId(effect, creatorId);
-                item->AddEffect(effect);
-                int id = effect->id;
-                item->currentVfxPropertyId = rowId;
-                item->currentVfxPower = power;
-                this->SetPropertyVfxId(index, id);
-            }
-        }
-    }
-}
-
-// FUNCTION: 0x00759190
-void CCItem::ApplyProperty(CCObject *target, CCObject *item, int index)
-{
-    unsigned int propertyId = (*properties.GetValueAddress())[index].Get();
-    C2DASource *table = g_rules->gdaStore->FindTable(0x6b);
-    int applyType = 0;
-    table->GetIntByRowId(propertyId, 0x4fe5e973, &applyType);
-    switch (applyType)
-    {
-    case 1: {
-        int effectId = -1;
-        int effectType = 0;
-        table->GetIntByRowId(propertyId, 0x3ba07a8a, &effectType);
-        if (effectType != 0)
-        {
-            CGameEffect *effect = new CGameEffect(effectType);
-            effect->SetCreator(item->CGameObject_data.Get());
-            effect->durationType = 4;
-            float f0 = 0.0f;
-            float f1 = 0.0f;
-            int i0 = 0;
-            int i1 = 0;
-            table->GetIntByRowId(propertyId, 0xa3630beb, &i0);
-            table->GetIntByRowId(propertyId, 0xba783aaa, &i1);
-            table->GetFloatByRowId(propertyId, 0x861984a9, &f0);
-            table->GetFloatByRowId(propertyId, 0x9f02b5e8, &f1);
-            ECBase::ECString str;
-            table->GetStringByRowId(propertyId, 0x36001b03, &str);
-            unsigned int crc = str.ToLowerAscii().Crc32();
-            if (crc == 0x861984a9)
-            {
-                f0 *= (float)static_cast<SmartData::Attribute<int> *>(propertyPowers.GetValueAddress()->GetAt(index))
-                          ->Get();
-            }
-            else if (crc == 0x9f02b5e8)
-            {
-                f1 *= (float)static_cast<SmartData::Attribute<int> *>(propertyPowers.GetValueAddress()->GetAt(index))
-                          ->Get();
-            }
-            effect->SetInteger(0, i0);
-            effect->SetInteger(1, i1);
-            effect->SetFloat(0, f0);
-            effect->SetFloat(1, f1);
-            target->AddEffect(effect);
-            effectId = effect->id;
-        }
-        SetPropertyEffectId(index, effectId);
-        int vfxId = -1;
-        int vfxType = 0;
-        table->GetIntByRowId(propertyId, 0x9512145e, &vfxType);
-        if (vfxType != 0)
-        {
-            CGameEffect *vfxEffect = new CGameEffect(4);
-            if (vfxEffect != 0)
-            {
-                vfxEffect->durationType = 4;
-                vfxEffect->SetInteger(0, vfxType);
-                vfxEffect->abilityId = propertyId;
-                CGameEffect::SetCreatorFromObjectId(vfxEffect, item->CGameObject_data.Get());
-                AddEffect(vfxEffect);
-                vfxId = vfxEffect->id;
-            }
-        }
-        SetPropertyVfxId(index, vfxId);
-        break;
-    }
-    case 2: {
-        ApplyPropertyVfx(item, index, propertyId, (*propertyPowers.GetValueAddress())[index].Get());
-        break;
-    }
-    }
-    vf64();
-}
-
-// FUNCTION: 0x007595A0
-bool __cdecl CCItem::CreateItemsFromTemplate(void *resref, void *tag, int stackSize, std::vector<CCItem *> *outItems)
-{
-    CCItem *item = CreateFromTemplate(resref, tag);
-    {
-        CCItem *local = item;
-        if (item == 0)
-            return false;
-        outItems->push_back(local);
-    }
-    if (stackSize > 1)
-    {
-        if (item->IsStackable())
-        {
-            CCItem *cur = item;
-            while (0 < stackSize)
-            {
-                if (stackSize <= item->GetMaxStackSize())
-                {
-                    cur->SetStackSize(stackSize);
-                    break;
-                }
-                cur->SetStackSize(item->GetMaxStackSize());
-                stackSize -= item->GetMaxStackSize();
-                cur = new CCItem(*item);
-                cur->CopyFrom(item, 0);
-                outItems->push_back(cur);
-            }
-        }
-        else
-        {
-            for (int i = 1; i < stackSize; ++i)
-            {
-                CCItem *const &copy = new CCItem(*item);
-                copy->CopyFrom(item, 0);
-                outItems->push_back(copy);
-            }
-        }
-    }
-    return true;
-}
-
-// FUNCTION: 0x00759740
-CCItem *CCItem::SplitOff(int count)
-{
-    if (infiniteStock.Get())
-    {
-        CCItem *split = new CCItem(*this);
-        split->CopyFrom(this, 0);
-        split->SetStackSize(count);
-        this->vf64();
-        return split;
-    }
-    if (count > 0)
-    {
-        if (count < stackSize.Get())
-        {
-            CCItem *split = new CCItem(*this);
-            split->CopyFrom(this, 0);
-            SetStackSize(stackSize.Get() - count);
-            split->SetStackSize(count);
-            this->vf64();
-            return split;
-        }
-    }
-    return 0;
-}
-
-// FUNCTION: 0x00759880
-bool CCItem::ApplyLastOnHitPropertyVfx(CCItem *outer_item)
-{
-    ECBase::ECDynArray<SmartData::Attribute<int> > *propertyArray;
-    C2DASource *table;
-    bool applied;
-
-    int propertyType;
-    table = g_rules->gdaStore->FindTable(0x6b);
-    propertyArray = properties.GetValueAddress();
-    _ReadWriteBarrier();
-    ECBase::ECDynArray<SmartData::Attribute<int> > *savedProperties = propertyArray;
-    int propertyCount = propertyArray->InlineSize();
-    applied = false;
-    unsigned int index = propertyCount - 1;
-    if ((int)index >= 0)
-    {
-        while ((int)index >= 0)
-        {
-            if (applied)
-                break;
-            propertyType = 0;
-            unsigned int propertyId = (*propertyArray)[index].Get();
-            table->GetIntByRowId(propertyId, 0x4fe5e973, &propertyType);
-            switch (propertyType)
-            {
-            case 2: {
-                propertyArray = propertyPowers.GetValueAddress();
-                _ReadWriteBarrier();
-                int power = (*propertyArray)[index].Get();
-                _ReadWriteBarrier();
-                ApplyPropertyVfx(outer_item, index, propertyId, power);
-                applied = true;
-                propertyArray = savedProperties;
-                break;
-            }
-            }
-            --index;
-        }
-    }
-    if (!applied)
-    {
-        ECBase::ECDynArray<unsigned int> *runeArray = runeSlots.GetValueAddress();
-        _ReadWriteBarrier();
-        int runeCount = runeArray->InlineSize();
-        unsigned int runeIndex = 0;
-        for (; (int)runeIndex < runeCount && !applied;)
-        {
-            unsigned int *slot = &(*runeArray)[runeIndex];
-            CCItem *rune = g_clientExoApp->GetItemById(*slot);
-            if (rune != 0)
-                applied = rune->ApplyLastOnHitPropertyVfx(outer_item);
-            ++runeIndex;
-        }
-    }
-    return applied;
-}
-
-// FUNCTION: 0x00759A40
-void CCItem::ApplyProperties(CCObject *wearer, CCObject *outer_item)
-{
-    unsigned int i = 0;
-    ECBase::ECDynArray<SmartData::Attribute<int> > *attr = properties.GetValueAddress();
-    for (; i < attr->InlineSize(); ++i)
-    {
-        ApplyProperty(wearer, outer_item, (int)i);
-    }
-
-    unsigned long j = 0;
-    for (; j < runeSlots.GetValueAddress()->InlineSize(); ++j)
-    {
-        ECBase::ECDynArray<unsigned int> *rs = runeSlots.GetValueAddress();
-        unsigned int *first = rs->RawFirst();
-        _ReadBarrier();
-        unsigned int &id = (j < (first == 0 ? 0u : (unsigned int)(rs->RawLast() - first)))
-                               ? (_ReadBarrier(), first[j])
-                               : ECBase::ECDynArray<unsigned int>::s_default;
-        CClientExoApp *app = g_clientExoApp;
-        CCItem *item = app->GetItemById(id);
-        if (item != 0)
-            item->ApplyProperties(wearer, outer_item);
-    }
-
-    vf64();
-}
-
 // FUNCTION: 0x00759B00
 bool CCItem::HandleMessage_AttachRuneToItemMessage(AttachRuneToItemMessage *msg)
 {
@@ -2587,6 +2302,291 @@ bool CCItem::HandleMessage_DetachRuneFromItemMessage(DetachRuneFromItemMessage *
     runeSlots.NotifyObservers();
     vf64();
     return result;
+}
+
+// FUNCTION: 0x00759A40
+void CCItem::ApplyProperties(CCObject *wearer, CCObject *outer_item)
+{
+    unsigned int i = 0;
+    ECBase::ECDynArray<SmartData::Attribute<int> > *attr = properties.GetValueAddress();
+    for (; i < attr->InlineSize(); ++i)
+    {
+        ApplyProperty(wearer, outer_item, (int)i);
+    }
+
+    unsigned long j = 0;
+    for (; j < runeSlots.GetValueAddress()->InlineSize(); ++j)
+    {
+        ECBase::ECDynArray<unsigned int> *rs = runeSlots.GetValueAddress();
+        unsigned int *first = rs->RawFirst();
+        _ReadBarrier();
+        unsigned int &id = (j < (first == 0 ? 0u : (unsigned int)(rs->RawLast() - first)))
+                               ? (_ReadBarrier(), first[j])
+                               : ECBase::ECDynArray<unsigned int>::s_default;
+        CClientExoApp *app = g_clientExoApp;
+        CCItem *item = app->GetItemById(id);
+        if (item != 0)
+            item->ApplyProperties(wearer, outer_item);
+    }
+
+    vf64();
+}
+
+// FUNCTION: 0x00759190
+void CCItem::ApplyProperty(CCObject *target, CCObject *item, int index)
+{
+    unsigned int propertyId = (*properties.GetValueAddress())[index].Get();
+    C2DASource *table = g_rules->gdaStore->FindTable(0x6b);
+    int applyType = 0;
+    table->GetIntByRowId(propertyId, 0x4fe5e973, &applyType);
+    switch (applyType)
+    {
+    case 1: {
+        int effectId = -1;
+        int effectType = 0;
+        table->GetIntByRowId(propertyId, 0x3ba07a8a, &effectType);
+        if (effectType != 0)
+        {
+            CGameEffect *effect = new CGameEffect(effectType);
+            effect->SetCreator(item->CGameObject_data.Get());
+            effect->durationType = 4;
+            float f0 = 0.0f;
+            float f1 = 0.0f;
+            int i0 = 0;
+            int i1 = 0;
+            table->GetIntByRowId(propertyId, 0xa3630beb, &i0);
+            table->GetIntByRowId(propertyId, 0xba783aaa, &i1);
+            table->GetFloatByRowId(propertyId, 0x861984a9, &f0);
+            table->GetFloatByRowId(propertyId, 0x9f02b5e8, &f1);
+            ECBase::ECString str;
+            table->GetStringByRowId(propertyId, 0x36001b03, &str);
+            unsigned int crc = str.ToLowerAscii().Crc32();
+            if (crc == 0x861984a9)
+            {
+                f0 *= (float)static_cast<SmartData::Attribute<int> *>(propertyPowers.GetValueAddress()->GetAt(index))
+                          ->Get();
+            }
+            else if (crc == 0x9f02b5e8)
+            {
+                f1 *= (float)static_cast<SmartData::Attribute<int> *>(propertyPowers.GetValueAddress()->GetAt(index))
+                          ->Get();
+            }
+            effect->SetInteger(0, i0);
+            effect->SetInteger(1, i1);
+            effect->SetFloat(0, f0);
+            effect->SetFloat(1, f1);
+            target->AddEffect(effect);
+            effectId = effect->id;
+        }
+        SetPropertyEffectId(index, effectId);
+        int vfxId = -1;
+        int vfxType = 0;
+        table->GetIntByRowId(propertyId, 0x9512145e, &vfxType);
+        if (vfxType != 0)
+        {
+            CGameEffect *vfxEffect = new CGameEffect(4);
+            if (vfxEffect != 0)
+            {
+                vfxEffect->durationType = 4;
+                vfxEffect->SetInteger(0, vfxType);
+                vfxEffect->abilityId = propertyId;
+                CGameEffect::SetCreatorFromObjectId(vfxEffect, item->CGameObject_data.Get());
+                AddEffect(vfxEffect);
+                vfxId = vfxEffect->id;
+            }
+        }
+        SetPropertyVfxId(index, vfxId);
+        break;
+    }
+    case 2: {
+        ApplyPropertyVfx(item, index, propertyId, (*propertyPowers.GetValueAddress())[index].Get());
+        break;
+    }
+    }
+    vf64();
+}
+
+// FUNCTION: 0x00759880
+bool CCItem::ApplyLastOnHitPropertyVfx(CCItem *outer_item)
+{
+    ECBase::ECDynArray<SmartData::Attribute<int> > *propertyArray;
+    C2DASource *table;
+    bool applied;
+
+    int propertyType;
+    table = g_rules->gdaStore->FindTable(0x6b);
+    propertyArray = properties.GetValueAddress();
+    _ReadWriteBarrier();
+    ECBase::ECDynArray<SmartData::Attribute<int> > *savedProperties = propertyArray;
+    int propertyCount = propertyArray->InlineSize();
+    applied = false;
+    unsigned int index = propertyCount - 1;
+    if ((int)index >= 0)
+    {
+        while ((int)index >= 0)
+        {
+            if (applied)
+                break;
+            propertyType = 0;
+            unsigned int propertyId = (*propertyArray)[index].Get();
+            table->GetIntByRowId(propertyId, 0x4fe5e973, &propertyType);
+            switch (propertyType)
+            {
+            case 2: {
+                propertyArray = propertyPowers.GetValueAddress();
+                _ReadWriteBarrier();
+                int power = (*propertyArray)[index].Get();
+                _ReadWriteBarrier();
+                ApplyPropertyVfx(outer_item, index, propertyId, power);
+                applied = true;
+                propertyArray = savedProperties;
+                break;
+            }
+            }
+            --index;
+        }
+    }
+    if (!applied)
+    {
+        ECBase::ECDynArray<unsigned int> *runeArray = runeSlots.GetValueAddress();
+        _ReadWriteBarrier();
+        int runeCount = runeArray->InlineSize();
+        unsigned int runeIndex = 0;
+        for (; (int)runeIndex < runeCount && !applied;)
+        {
+            unsigned int *slot = &(*runeArray)[runeIndex];
+            CCItem *rune = g_clientExoApp->GetItemById(*slot);
+            if (rune != 0)
+                applied = rune->ApplyLastOnHitPropertyVfx(outer_item);
+            ++runeIndex;
+        }
+    }
+    return applied;
+}
+
+// FUNCTION: 0x00758FD0
+void CCItem::ApplyPropertyVfx(void *itemArg, int index, unsigned int propertyId, int power)
+{
+    CCItem *item = (CCItem *)itemArg;
+    if (item->wearerId != 0xffffffff)
+    {
+        CCCreature *creature = g_clientExoApp->GetCreatureById(item->wearerId);
+        if (creature != 0)
+        {
+            if (creature->stealthMode != 0)
+            {
+                if (creature->InPartyByte())
+                {
+                    return;
+                }
+            }
+            unsigned int rowId = propertyId;
+            if (rowId != (unsigned int)item->currentVfxPropertyId)
+            {
+                unsigned char flag = 0;
+                unsigned int base = item->baseItemRow;
+                g_rules->GetBool(6, (unsigned short)base, 0x6e6f65b3, &flag);
+                if ((unsigned int)power < item->currentVfxPower || flag != 0)
+                {
+                    this->SetPropertyVfxId(index, -1);
+                    return;
+                }
+                C2DASource *table = g_rules->gdaStore->FindTable(0x6b);
+                int tmp = 0;
+                table->GetIntByRowId(rowId, 0x4fe5e973, &tmp);
+                propertyId = 0;
+                table->GetIntByRowId(rowId, 0x9512145e, (int *)&propertyId);
+                if (propertyId == 0)
+                {
+                    return;
+                }
+                CGameEffect *effect = new CGameEffect(4);
+                if (effect == 0)
+                {
+                    return;
+                }
+                this->RemovePropertyVfx(item);
+                effect->durationType = 4;
+                effect->SetInteger(0, propertyId);
+                effect->abilityId = rowId;
+                int creatorId = item->CGameObject_data.Get();
+                CGameEffect::SetCreatorFromObjectId(effect, creatorId);
+                item->AddEffect(effect);
+                int id = effect->id;
+                item->currentVfxPropertyId = rowId;
+                item->currentVfxPower = power;
+                this->SetPropertyVfxId(index, id);
+            }
+        }
+    }
+}
+
+// FUNCTION: 0x007595A0
+bool __cdecl CCItem::CreateItemsFromTemplate(void *resref, void *tag, int stackSize, std::vector<CCItem *> *outItems)
+{
+    CCItem *item = CreateFromTemplate(resref, tag);
+    {
+        CCItem *local = item;
+        if (item == 0)
+            return false;
+        outItems->push_back(local);
+    }
+    if (stackSize > 1)
+    {
+        if (item->IsStackable())
+        {
+            CCItem *cur = item;
+            while (0 < stackSize)
+            {
+                if (stackSize <= item->GetMaxStackSize())
+                {
+                    cur->SetStackSize(stackSize);
+                    break;
+                }
+                cur->SetStackSize(item->GetMaxStackSize());
+                stackSize -= item->GetMaxStackSize();
+                cur = new CCItem(*item);
+                cur->CopyFrom(item, 0);
+                outItems->push_back(cur);
+            }
+        }
+        else
+        {
+            for (int i = 1; i < stackSize; ++i)
+            {
+                CCItem *const &copy = new CCItem(*item);
+                copy->CopyFrom(item, 0);
+                outItems->push_back(copy);
+            }
+        }
+    }
+    return true;
+}
+
+// FUNCTION: 0x00759740
+CCItem *CCItem::SplitOff(int count)
+{
+    if (infiniteStock.Get())
+    {
+        CCItem *split = new CCItem(*this);
+        split->CopyFrom(this, 0);
+        split->SetStackSize(count);
+        this->vf64();
+        return split;
+    }
+    if (count > 0)
+    {
+        if (count < stackSize.Get())
+        {
+            CCItem *split = new CCItem(*this);
+            split->CopyFrom(this, 0);
+            SetStackSize(stackSize.Get() - count);
+            split->SetStackSize(count);
+            this->vf64();
+            return split;
+        }
+    }
+    return 0;
 }
 
 // FUNCTION: 0x00759E50
