@@ -1,6 +1,7 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
-// Built without /EHsc: CreateDrawResources 0x004D7540 destroys its strings,
-// shader pointers and stream array with no unwind frame or cookie.
+// Built with /EHsc like the rest of its object (SynchSafePointerListBase's
+// holder functions and the vertex shader pointer's members between these
+// functions have unwind frames); CreateDrawResources is throw(), so it destroys
+// its strings, shader pointers and stream array with no unwind frame.
 #include "PCH/GraphicsPCH.h"
 #include "BinkVideo.h"
 #include "Graphics/GraphicsDriver.h"
@@ -332,7 +333,7 @@ void BinkVideo::ReleaseDrawResources(Graphics::GraphicsDriver *driver)
 
 // From src/Video/0x004D7540_BinkVideo_CreateDrawResources.cpp
 // FUNCTION: 0x004D7540
-void BinkVideo::CreateDrawResources(Graphics::GraphicsDriver *device, unsigned int width, unsigned int height)
+void BinkVideo::CreateDrawResources(Graphics::GraphicsDriver *device, unsigned int width, unsigned int height) throw()
 {
     g_binkTargetWidth = (float)width;
     g_binkTargetHeight = (float)height;

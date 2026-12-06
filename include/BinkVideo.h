@@ -34,5 +34,5 @@ void DrawFrame(Graphics::GraphicsDriver *dev, void *frame, int b, int c, float f
                float f5);                                    // 0x004D6C50
 void ReleaseDrawResources(Graphics::GraphicsDriver *driver); // 0x004D74F0
 void CreateDrawResources(Graphics::GraphicsDriver *device, unsigned int width,
-                         unsigned int height); // 0x004D7540
+                         unsigned int height) throw(); // 0x004D7540
 } // namespace BinkVideo
