@@ -2,6 +2,13 @@
 #include "gfx/GFxFontCompactor.h"
 #include "gfx/GFxFontResource.h"
 
+// Shared ICF stub folded to 0x0042F950.
+// FUNCTION: 0x0042F950
+UInt GFxFontDataCompactedSwf::GetGlyphShapeCount() const
+{
+    return GlyphCount;
+}
+
 // FUNCTION: 0x0095DD90
 bool GFxFontDataCompactedSwf::HasVectorOrRasterGlyphs() const
 {
