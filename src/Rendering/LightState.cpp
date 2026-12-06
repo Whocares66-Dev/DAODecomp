@@ -23,7 +23,7 @@
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
-ECBase::ECString g_defaultBlackCubemapName(L"default_blackcubemap");
+extern ECBase::ECString g_defaultBlackCubemapName;
 
 extern unsigned char g_gameRenderingEnabled;
 
@@ -409,10 +409,10 @@ void Renderer::LightState::SetDefaultProbeCube()
 // FUNCTION: 0x0046B260
 void Renderer::LightState::Fill(void *ambient)
 {
-    static const int s_dynamicPositionRegisters[] = {9, 10, 0};
-    static const int s_dynamicColourRegisters[] = {11, 12, 0};
     static const int s_staticPositionRegisters[] = {0, 5, 7};
     static const int s_staticColourRegisters[] = {1, 6, 8};
+    static const int s_dynamicPositionRegisters[] = {9, 10, 0};
+    static const int s_dynamicColourRegisters[] = {11, 12, 0};
 
     filledGeneration = g_materialApplyGeneration;
     SetVector(lightParams[4], 0.0, 0.0, 0.0, 1.0);
