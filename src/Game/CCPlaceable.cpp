@@ -160,9 +160,6 @@
 #include "SlotItemLocation.h"
 #include "TlkString.h"
 #include "GUI/GUIManager.h"
-#include "RepairItemMessage.h"
-#include "AttachRuneToItemMessage.h"
-#include "DetachRuneFromItemMessage.h"
 #include "Messages/Private/MessageHandler.h"
 #include "ECFileAccess/Aliases.h"
 #include "ItemTemplate.h"
@@ -170,27 +167,9 @@
 
 // its element access is out of line (0x0074BF90, TemplateInstantiations.cpp)
 template <> Math::Vector4f *FixedArray<Math::Vector4f>::At(unsigned int index) const;
-
-// FUNCTION: 0x0074D530
 template <>
 inline void *SmartData::Attribute<ItemRepository *, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                  SmartData::ObserverNotification>::CreateMemberIterator()
-{
-    void *owner = value;
-    if (owner != 0)
-    {
-        void *mem = ::operator new(0xc);
-        if (mem != 0)
-        {
-            ((PointerArrayMemberIteratorImpl<ItemRepository> *)mem)
-                ->PointerArrayMemberIteratorImpl<ItemRepository>::PointerArrayMemberIteratorImpl();
-            ((PointerArrayMemberIteratorImpl<ItemRepository> *)mem)->view = (ItemRepository *)owner;
-            ((PointerArrayMemberIteratorImpl<ItemRepository> *)mem)->index = 0;
-            return mem;
-        }
-    }
-    return 0;
-}
+                                  SmartData::ObserverNotification>::CreateMemberIterator();
 
 Messages::ClassInfo CCPlaceable::s_classInfo = {-1, 0};
 
@@ -1354,6 +1333,17 @@ bool CCPlaceable::SetCollisionBlocking(bool blocking)
     return false;
 }
 
+// FUNCTION: 0x0074D3B0 SmartData::Attribute<ItemRepository *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+
+// FUNCTION: 0x0074D3F0
+template <>
+void *SmartData::IndexedPointerMemberLookup<ItemRepository *>::GetMemberName(ItemRepository *, unsigned int index)
+{
+    static ECBase::ECString s_name;
+    s_name.IntToWide(index);
+    return &s_name;
+}
+
 // FUNCTION: 0x0074D470
 template <> void FixedArray<Pathfinding::AreaGridEntry *>::DeleteElements()
 {
@@ -1367,6 +1357,30 @@ template <> void FixedArray<Pathfinding::AreaGridEntry *>::DeleteElements()
         }
         Data()[i] = 0;
     }
+}
+
+// FUNCTION: 0x0074D4B0 SmartData::Attribute<ItemRepository *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
+// FUNCTION: 0x0074D510 SmartData::Attribute<ItemRepository *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
+
+// FUNCTION: 0x0074D530
+template <>
+inline void *SmartData::Attribute<ItemRepository *, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
+                                  SmartData::ObserverNotification>::CreateMemberIterator()
+{
+    void *owner = value;
+    if (owner != 0)
+    {
+        void *mem = ::operator new(0xc);
+        if (mem != 0)
+        {
+            ((PointerArrayMemberIteratorImpl<ItemRepository> *)mem)
+                ->PointerArrayMemberIteratorImpl<ItemRepository>::PointerArrayMemberIteratorImpl();
+            ((PointerArrayMemberIteratorImpl<ItemRepository> *)mem)->view = (ItemRepository *)owner;
+            ((PointerArrayMemberIteratorImpl<ItemRepository> *)mem)->index = 0;
+            return mem;
+        }
+    }
+    return 0;
 }
 
 // FUNCTION: 0x0074D580
@@ -2509,12 +2523,6 @@ void CCPlaceable::SnapToCurrentState()
     ForScript_SetPlaceableState(state, 1);
 }
 
-// FUNCTION: 0x007500D0
-void CCPlaceable::RestoreState()
-{
-    ForScript_SetTrapDetected(trapDetected, 1);
-}
-
 // From src/Game/0x0074FBD0_CCPlaceable_ForScript_SetTrapDetected.cpp
 // FUNCTION: 0x0074FBD0
 void CCPlaceable::ForScript_SetTrapDetected(int value, bool flag)
@@ -2688,6 +2696,12 @@ template <> inline __declspec(noinline) void FixedArray<void *>::Resize(unsigned
     {
         Free();
     }
+}
+
+// FUNCTION: 0x007500D0
+void CCPlaceable::RestoreState()
+{
+    ForScript_SetTrapDetected(trapDetected, 1);
 }
 
 // FUNCTION: 0x007500E0
@@ -3022,6 +3036,15 @@ inline ItemLocation *CCPlaceable::GetItemLocation()
 {
     return inventory.Get();
 }
+
+// FUNCTION: 0x007510E0
+template <>
+SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::ExternalStorage,
+                     SmartData::ObserverNotification>::Attribute(const ECBase::ECString &)
+{
+}
+
+// FUNCTION: 0x00751110 SmartData::Attribute<ItemRepository *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
 // Note: 0x00751140 CCPlaceable::RegisterClass stays standalone in
 // src/Game/0x00751140_CCPlaceable_RegisterClass.cpp because
@@ -3454,29 +3477,6 @@ MapWithDescriptor DAT_00c36f28((LocString()));
 // FUNCTION: 0x00AD22C0 `dynamic initializer for 'DAT_00c36f60''
 // FUNCTION: 0x00AD7A70 `dynamic atexit destructor for 'DAT_00c36f60''
 MapWithDescriptor DAT_00c36f60((LocString()));
-
-// FUNCTION: 0x0074D3B0 SmartData::Attribute<ItemRepository *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
-
-// FUNCTION: 0x0074D3F0
-template <>
-void *SmartData::IndexedPointerMemberLookup<ItemRepository *>::GetMemberName(ItemRepository *, unsigned int index)
-{
-    static ECBase::ECString s_name;
-    s_name.IntToWide(index);
-    return &s_name;
-}
-
-// FUNCTION: 0x0074D4B0 SmartData::Attribute<ItemRepository *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
-// FUNCTION: 0x0074D510 SmartData::Attribute<ItemRepository *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
-
-// FUNCTION: 0x007510E0
-template <>
-SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::ExternalStorage,
-                     SmartData::ObserverNotification>::Attribute(const ECBase::ECString &)
-{
-}
-
-// FUNCTION: 0x00751110 SmartData::Attribute<ItemRepository *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
 namespace SmartData
 {

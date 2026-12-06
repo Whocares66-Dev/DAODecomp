@@ -206,6 +206,7 @@ void PlotManager::WriteToSave(Gff4::BlockRef *plmr)
 }
 
 // FUNCTION: 0x0075D0D0 stdext::_Hash<PlotEntry>::_Hash
+// FUNCTION: 0x0075D700 ECBase::ECDynArray<Resources>::Clear
 
 // FUNCTION: 0x0075D7F0
 unsigned int PlotManager::BuildSaveTemplate(void *registry)
@@ -933,5 +934,3 @@ void PlotManager::ShowAllCodexEntries()
         plots.Next(cur);
     }
 }
-
-// FUNCTION: 0x0075D700 ECBase::ECDynArray<Resources>::Clear
