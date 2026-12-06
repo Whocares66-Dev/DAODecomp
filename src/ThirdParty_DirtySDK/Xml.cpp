@@ -26,7 +26,7 @@ static const unsigned char _Xml_Hex[256] = {
     0, 0,  0,  0,  0,  0,  0,  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     0, 0,  0,  0,  0,  0,  0,  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
 
-__forceinline unsigned char *Content(unsigned char *p)
+static inline unsigned char *Content(unsigned char *p)
 {
     if (p && *p == '<')
     {
@@ -52,7 +52,7 @@ __forceinline unsigned char *Content(unsigned char *p)
     return p;
 }
 
-__forceinline unsigned char *content(unsigned char *text)
+static inline unsigned char *content(unsigned char *text)
 {
     if (text && *text == '<')
     {
@@ -468,7 +468,7 @@ unsigned char *XmlNext(unsigned char *p)
     return q;
 }
 
-static __forceinline int XmlIsCDataTerminator(const char *pXml, const char **ppOut)
+static inline int XmlIsCDataTerminator(const char *pXml, const char **ppOut)
 {
     static const char strCDataEnd[] = "]]>";
     int i;

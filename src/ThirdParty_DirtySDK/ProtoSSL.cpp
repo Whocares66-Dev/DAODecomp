@@ -1,6 +1,5 @@
 // TOOLCHAIN: rtm
 #include "DirtySDK/ProtoSSLCertificate.h"
-#include <new>
 #include "DirtySDK/SocketLookup.h"
 #include "Fesl/FeslAlloc.h"
 #include "DirtySDK/ProtoSSL.h"
@@ -11,7 +10,6 @@
 #include "DirtySDK/Crypt.h"
 #include <string.h>
 #include <stdlib.h>
-#pragma hdrstop
 
 namespace DirtySDK
 {
@@ -496,7 +494,7 @@ static void ProtoSSLRsaRecoverDigest(const CertKey *key, const unsigned char *si
                                      unsigned char *out, int outLen)
 {
     int rsaStorage[0x614 / sizeof(int)];
-    CryptRSA &rsa = *new (rsaStorage) CryptRSA;
+    CryptRSA &rsa = *(CryptRSA *)rsaStorage;
     CryptRSAInit(&rsa, key->modulus, key->modulusLen, &key->exponent, 4);
     CryptRSAInitSignature(&rsa, sig, sigLen);
     CryptRSAEncrypt(&rsa);

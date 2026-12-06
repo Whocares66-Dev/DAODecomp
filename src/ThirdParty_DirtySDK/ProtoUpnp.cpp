@@ -108,6 +108,9 @@ extern const ProtoUpnpCmd g_protoUpnpRootCmds[] = {
     {'dprt', 0, 0, 0}, {'host', -1, 0, 0},   {'extp', 0, 0, 0}, {'aprt', 0, 0, 0}, {'gprt', 0, 0, 0},
     {'dprt', 0, 0, 0}, {'extp', 3000, 0, 0}, {'aprt', 0, 0, 0}, {'gprt', 0, 0, 0}, {'dprt', 0, 0, 0},
     {0, 0, 0, 0}};
+
+// Real DirtySDK protoupnp.c state-to-command FourCC table (0x00BF1FBC..0x00BF1FE4, reqState 0..8 + sentinel)
+int g_protoUpnpStateCmds[10] = {'idle', 'disc', 'desc', 'sdsc', 'gvar', 'gadr', 'gprt', 'dprt', 'aprt', -1};
 } // namespace DirtySDK
 
 namespace DirtySDK
@@ -173,7 +176,7 @@ static int ProtoUpnpParseSsdpResponse(ProtoUpnpRef *ref, char *buf)
         char *slash = (char *)ds_stristr((unsigned char *)http, (unsigned char *)"//");
         if (slash != 0)
         {
-            char *end = strchr(slash + 2, '/');
+            char *end = (char *)strchr((const char *)(slash + 2), '/');
             if (end != 0)
             {
                 ds_strsubzcpy(ref->urlBase, 0x40, ref->statusText, (int)(end - ref->statusText));

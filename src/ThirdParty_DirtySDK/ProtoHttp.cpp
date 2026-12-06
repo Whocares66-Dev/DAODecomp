@@ -55,7 +55,7 @@ char *ds_strnzcpy(char *, const char *, size_t);
 
 namespace DirtySDK
 {
-static __forceinline int ProtoHttpSendData(ProtoHttpRef *ref, const char *buf, int len)
+static inline int ProtoHttpSendData(ProtoHttpRef *ref, const char *buf, int len)
 {
     int res = ProtoSSLSend(ref->ssl, buf, len);
     if (res > 0)
@@ -69,7 +69,7 @@ static __forceinline int ProtoHttpSendData(ProtoHttpRef *ref, const char *buf, i
     return res;
 }
 
-static __forceinline int ProtoHttpRecvData(ProtoHttpRef *ref, char *buf, int len)
+static inline int ProtoHttpRecvData(ProtoHttpRef *ref, char *buf, int len)
 {
     int res = ProtoSSLRecv(ref->ssl, buf, len);
     if (res > 0)

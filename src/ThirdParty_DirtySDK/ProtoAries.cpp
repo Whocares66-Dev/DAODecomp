@@ -1,4 +1,3 @@
-// FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT
 // TOOLCHAIN: rtm
 #include <winsock2.h>
 #include "DirtySDK/ProtoAries.h"

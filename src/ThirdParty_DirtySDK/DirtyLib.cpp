@@ -11,27 +11,10 @@ struct NetIdleEntry
     void *ref;
 };
 
-extern int g_netIdleThreadRun;
-
-int g_netIdleThreadBusy = -1;
-
-__int64 g_netTickQpcPerMs;
-
-NetCrit g_netCrit;
-
-int g_netIdleProcCount;
+extern NetCrit *g_netIdleCritPtr;
 
 NetIdleEntry g_netIdleProcs[32];
-
-struct NetCritT;
-
-extern NetCrit g_netIdleCrit;
-
-NetCrit *g_netIdleCritPtr = &g_netIdleCrit;
-
-extern int g_memGroupDepth;
-
-extern int g_memGroupStack[16];
+int g_netIdleProcCount;
 
 // FUNCTION: 0x0044C0C0
 void NetIdleReset()
