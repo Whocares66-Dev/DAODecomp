@@ -4,6 +4,9 @@
 class OpenTechnicalHelpMessage : public Messages::Message
 {
   public:
+    OpenTechnicalHelpMessage()
+    {
+    }
     static Messages::ClassInfo s_classInfo;
     static void *Create();
     struct GetType

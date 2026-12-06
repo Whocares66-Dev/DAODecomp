@@ -9,12 +9,6 @@ class CharGenSelectSpecializationMessage : public Messages::GameMessage
         specializationId = 0;
         rebuildPaperdoll = 0;
     }
-    CharGenSelectSpecializationMessage(const CharGenSelectSpecializationMessage &other) : Messages::GameMessage(other)
-    {
-        creatureId = other.creatureId;
-        specializationId = other.specializationId;
-        rebuildPaperdoll = other.rebuildPaperdoll;
-    }
     static void *Create();
     virtual void *GetType();
     virtual void *Clone();

@@ -8,10 +8,6 @@ class DisplayInformationDialogMessage : public Messages::Message
     {
         dialogId = 0;
     }
-    DisplayInformationDialogMessage(const DisplayInformationDialogMessage &other) : Messages::Message(other)
-    {
-        dialogId = other.dialogId;
-    }
     virtual void *GetType();
     virtual void *Clone();
     virtual void InitType();

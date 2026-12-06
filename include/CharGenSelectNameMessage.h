@@ -7,10 +7,6 @@ class CharGenSelectNameMessage : public Messages::GameMessage
     {
         creatureId = 0;
     }
-    CharGenSelectNameMessage(const CharGenSelectNameMessage &other)
-        : Messages::GameMessage(other), creatureId(other.creatureId)
-    {
-    }
     virtual void *GetType();
     virtual void *Clone();
     virtual void InitType();

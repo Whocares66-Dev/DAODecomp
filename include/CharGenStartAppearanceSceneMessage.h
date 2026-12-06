@@ -9,11 +9,6 @@ class CharGenStartAppearanceSceneMessage : public Messages::GameMessage
         initializeDefaultAppearance = 0;
         skipDefaultAppearance = 0;
     }
-    CharGenStartAppearanceSceneMessage(const CharGenStartAppearanceSceneMessage &other) : Messages::GameMessage(other)
-    {
-        initializeDefaultAppearance = other.initializeDefaultAppearance;
-        skipDefaultAppearance = other.skipDefaultAppearance;
-    }
     static void *Create(void);
     virtual void *GetType();
     struct GetType

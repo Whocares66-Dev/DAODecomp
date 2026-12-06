@@ -6,6 +6,9 @@ namespace GUI
 class HideJournalGUIMessage : public Messages::Message
 {
   public:
+    HideJournalGUIMessage()
+    {
+    }
     static Messages::Message *Create();
     virtual void *GetType();
     virtual void *Clone();

@@ -19,10 +19,6 @@ class SetAddInSeenMessage : public Messages::Message
     {
         addInIndex = 0;
     }
-    SetAddInSeenMessage(const SetAddInSeenMessage &other) : Messages::Message(other)
-    {
-        addInIndex = other.addInIndex;
-    }
     static void *Create();
     int addInIndex; // +0x4
 };

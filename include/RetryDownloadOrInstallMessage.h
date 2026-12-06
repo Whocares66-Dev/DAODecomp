@@ -6,10 +6,6 @@ class RetryDownloadOrInstallMessage : public Messages::Message
     RetryDownloadOrInstallMessage() : Messages::Message(), downloadIndex(0)
     {
     }
-    RetryDownloadOrInstallMessage(const RetryDownloadOrInstallMessage &other)
-        : Messages::Message(other), downloadIndex(other.downloadIndex)
-    {
-    }
     static void *Create();
     virtual void *GetType();
     virtual void *Clone();

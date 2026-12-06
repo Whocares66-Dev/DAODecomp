@@ -3053,7 +3053,7 @@ EclipsePrivate::CMusicThemeContent_FMOD::~CMusicThemeContent_FMOD()
 // From
 // src/Audio/0x005C3A50_EclipsePrivate_CMusicThemeContent_FMOD_GetReturnToMainOnEnd.cpp
 // FUNCTION: 0x005C3A50
-bool EclipsePrivate::CMusicThemeContent_FMOD::GetReturnToMainOnEnd()
+inline bool EclipsePrivate::CMusicThemeContent_FMOD::GetReturnToMainOnEnd()
 {
     return returnToMainOnEnd;
 }
@@ -3061,7 +3061,7 @@ bool EclipsePrivate::CMusicThemeContent_FMOD::GetReturnToMainOnEnd()
 // From
 // src/Audio/0x005C3A60_EclipsePrivate_CMusicThemeContent_FMOD_GetCurrentTrackName.cpp
 // FUNCTION: 0x005C3A60
-bool EclipsePrivate::CMusicThemeContent_FMOD::GetCurrentTrackName(ECBase::ECString *out)
+inline bool EclipsePrivate::CMusicThemeContent_FMOD::GetCurrentTrackName(ECBase::ECString *out)
 {
     *out = currentTrack;
     return true;
