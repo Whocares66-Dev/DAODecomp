@@ -71,10 +71,10 @@ namespace Physics
 class PhysicsNxActorVariableSet_Unknown16;
 }
 
-template __declspec(noinline) void std::vector<Physics::PhysicsNxActorVariableSet_Unknown16 *>::resize(size_type);
 template __declspec(noinline) void std::vector<Physics::PhysicsNxActorVariableSet<NxMat34> *>::resize(size_type);
 template __declspec(noinline) void std::vector<Physics::PhysicsNxActorVariableSet<NxQuat> *>::resize(size_type);
 template __declspec(noinline) void std::vector<Physics::PhysicsNxActorVariableSet<NxVec3> *>::resize(size_type);
+template __declspec(noinline) void std::vector<Physics::PhysicsNxActorVariableSet_Unknown16 *>::resize(size_type);
 template __declspec(noinline) void std::vector<Physics::PhysicsNxClothVariableSet<float> *>::resize(size_type);
 
 namespace Physics
@@ -193,10 +193,6 @@ VariableSetPool<T>::VariableSetPool(unsigned int capacity) : blocks(0), items(0)
 
 template <>
 void VariableSetPool<Physics::PhysicsNxActorVariableSet_Unknown16>::Release(PhysicsNxActorVariableSet_Unknown16 **item);
-
-template <> void VariableSetPool<PhysicsNxActorVariableSet<NxVec3> >::ReleaseAll();
-
-template <> void VariableSetPool<PhysicsNxClothVariableSet<float> >::ReleaseAll();
 
 template <> bool VariableSetPool<PhysicsNxActorVariableSet_Unknown16>::Grow(unsigned int count);
 
@@ -423,10 +419,6 @@ template <> inline ECBase::ECDynArray<Physics::Contact>::~ECDynArray()
 }
 
 template __declspec(noinline) __declspec(noalias) void std::vector<NxShapeDesc *>::push_back(NxShapeDesc *const &_Val);
-
-// The CRT registers the filter's destructor at startup. Its vptr is already
-// present in the data image before any PhysicsScene is constructed.
-Physics::PhysicsActorPairFiltering Physics::PhysicsScene::s_actorPairFiltering;
 
 template <>
 unsigned int Physics::PhysicsScene::PhysicsEntityReport<NxSweepQueryHit>::GetObjectId(NxSweepQueryHit entity);
@@ -1033,39 +1025,11 @@ void VariableSetPool<Physics::PhysicsNxActorVariableSet_Unknown16>::Release(Phys
 
 // FUNCTION: 0x00823BE0 Physics::VariableSetPool<PhysicsNxActorVariableSet<NxQuat>>::ReleaseAll
 
-// FUNCTION: 0x00823C30
-template <> void VariableSetPool<PhysicsNxActorVariableSet<NxVec3> >::ReleaseAll()
-{
-    unsigned int i = 0;
-    if (count > 0)
-    {
-        do
-        {
-            Release(i < items.InlineSize() ? items.RawFirst() + i
-                                           : &ECBase::ECDynArray<PhysicsNxActorVariableSet<NxVec3> *>::s_default);
-            ++i;
-        } while (i < count);
-    }
-    count = 0;
-}
+// FUNCTION: 0x00823C30 Physics::VariableSetPool<PhysicsNxActorVariableSet<NxVec3>>::ReleaseAll
 
 // FUNCTION: 0x00823C80 Physics::VariableSetPool<PhysicsNxActorVariableSet_Unknown16>::ReleaseAll
 
-// FUNCTION: 0x00823CD0
-template <> void VariableSetPool<PhysicsNxClothVariableSet<float> >::ReleaseAll()
-{
-    unsigned int i = 0;
-    if (count > 0)
-    {
-        do
-        {
-            Release(i < items.InlineSize() ? items.RawFirst() + i
-                                           : &ECBase::ECDynArray<PhysicsNxClothVariableSet<float> *>::s_default);
-            ++i;
-        } while (i < count);
-    }
-    count = 0;
-}
+// FUNCTION: 0x00823CD0 Physics::VariableSetPool<PhysicsNxClothVariableSet<float>>::ReleaseAll
 } // namespace Physics
 
 // FUNCTION: 0x00823D20
@@ -3423,6 +3387,19 @@ int Physics::PhysicsScene::s_maxIterations = 1;
 
 bool Physics::PhysicsScene::s_accumulateTimeSteps;
 
+namespace
+{
+float DAT_00c398dc = std::numeric_limits<float>::infinity();
+double DAT_00c398e0 = std::numeric_limits<double>::infinity();
+} // namespace
+
+// FUNCTION: 0x00AD36F0 `anonymous namespace'::`dynamic initializer for 'DAT_00c398dc''
+// FUNCTION: 0x00AD3700 `anonymous namespace'::`dynamic initializer for 'DAT_00c398e0''
+
+// The CRT registers the filter's destructor at startup (0x00AD3710). Its vptr is already
+// present in the data image before any PhysicsScene is constructed.
+Physics::PhysicsActorPairFiltering Physics::PhysicsScene::s_actorPairFiltering;
+
 Physics::VariableSetPool<Physics::PhysicsNxActorVariableSet<NxMat34> > Physics::PhysicsScene::s_nxMat34VariableSetPool(
     30);
 
@@ -3432,11 +3409,11 @@ Physics::VariableSetPool<Physics::PhysicsNxClothVariableSet<float> > Physics::Ph
 Physics::VariableSetPool<Physics::PhysicsNxActorVariableSet<NxVec3> > Physics::PhysicsScene::s_nxVec3VariableSetPool(
     30);
 
-Physics::VariableSetPool<Physics::PhysicsNxActorVariableSet<NxQuat> > Physics::PhysicsScene::s_nxQuatVariableSetPool(
-    30);
-
 Physics::VariableSetPool<Physics::PhysicsNxActorVariableSet_Unknown16> Physics::PhysicsScene::
     s_nxUnknown16VariableSetPool(30);
+
+Physics::VariableSetPool<Physics::PhysicsNxActorVariableSet<NxQuat> > Physics::PhysicsScene::s_nxQuatVariableSetPool(
+    30);
 
 // FUNCTION: 0x0082FA20
 bool Physics::PhysicsScene::SweepBox(void *hitsPtr, const float *startPtr, const float *endPtr, float height,
@@ -3514,15 +3491,6 @@ bool Physics::PhysicsScene::SweepBox(void *hitsPtr, const float *startPtr, const
 __declspec(noinline) void Physics::PhysicsScene::PostFetchResults()
 {
 }
-
-namespace
-{
-float DAT_00c398dc = std::numeric_limits<float>::infinity();
-double DAT_00c398e0 = std::numeric_limits<double>::infinity();
-} // namespace
-
-// FUNCTION: 0x00AD36F0 `anonymous namespace'::`dynamic initializer for 'DAT_00c398dc''
-// FUNCTION: 0x00AD3700 `anonymous namespace'::`dynamic initializer for 'DAT_00c398e0''
 
 // Folded with Core::VectorReserveIfLarger<unsigned int> (0x004572A0).
 template void ECBase::ECDynArray<const char *>::ReserveIfAboveSize(unsigned int);

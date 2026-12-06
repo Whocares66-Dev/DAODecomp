@@ -41,12 +41,6 @@ template __declspec(noinline) void std::vector<Physics::PhysicsCloth *>::push_ba
 
 extern CClientExoApp *g_clientExoApp;
 
-__forceinline void Loop(register unsigned n, register Physics::PhysicsObject *self)
-{
-    for (unsigned i = 0; i < n; ++i)
-        self->actors[i]->CreateJoints();
-}
-
 namespace Physics
 {
 __forceinline PhysicsActor *FinishCreateActor(unsigned int actorHandle, PhysicsObject *self,
@@ -279,12 +273,9 @@ int Physics::PhysicsObject::HasActorsOrCloths()
 // FUNCTION: 0x00839020
 void Physics::PhysicsObject::CreateJoints()
 {
-    unsigned n;
-    if (!actors.RawFirst())
-        n = 0;
-    else
-        n = actors.RawLast() - actors.RawFirst();
-    Loop(n, this);
+    unsigned n = actors.size();
+    for (unsigned i = 0; i < n; ++i)
+        actors[i]->CreateJoints();
 }
 
 // From src/Physics/0x00839080_Physics_PhysicsObject_GetGroupsMask.cpp
