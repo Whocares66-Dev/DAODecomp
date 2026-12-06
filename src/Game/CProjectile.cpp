@@ -1187,11 +1187,6 @@ ProjectileCache::ProjectileEntry *ProjectileCache::CreateEntry()
     return new ProjectileEntry();
 }
 
-ProjectileCache *CreateProjectileCacheForVerification()
-{
-    return new ProjectileCache;
-}
-
 class __declspec(novtable) ProjectileCache::ProjectileEntry;
 
 // From src/Game/0x007E8BA0_ProjectileCache_ProjectileEntry_ProjectileEntry.cpp

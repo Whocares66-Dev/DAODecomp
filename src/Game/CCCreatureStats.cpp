@@ -1,4 +1,4 @@
-// The original translation unit of the object 0x007199D0..0x0071F620 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x00719990..0x0071F620 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
 #include "PCH/GamePCH.h"
@@ -387,6 +387,20 @@ static __forceinline void AssignCursor(ListCursor &dst, const ListCursor &src)
 {
     dst.first = src.first;
     dst.second = src.second;
+}
+
+// FUNCTION: 0x00719990
+int GetAbilityType(unsigned int ability, int hint)
+{
+    int value = hint;
+    if (value == 0)
+    {
+        if (!g_rules->GetInt(1, ability, 0xe1a8f4ea, &value))
+        {
+            value = 0;
+        }
+    }
+    return value;
 }
 
 // FUNCTION: 0x007199D0
