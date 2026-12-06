@@ -49,20 +49,10 @@ template __declspec(noinline) void list<SubAction *>::push_back(SubAction *const
 
 template __declspec(noinline) WideStringStream &WideStringStream::operator<< <unsigned long>(unsigned long);
 
-#include "StatsFloaty.h"
-#include "GUI/FloatyPool.h"
-
 template __declspec(noinline) void std::vector<SubAction *>::resize(size_type n);
 
 #include "Multithreading/ScopedLock.h"
 #include "ECBase/ECDynArrayOps.h"
-
-namespace GUI
-{
-class StatsFloaty;
-
-}
-
 #include "CCCombatData.h"
 #include "CCCreatureStats.h"
 #include "CScriptEvent.h"

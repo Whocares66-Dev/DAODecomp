@@ -16,8 +16,8 @@
 #include <NxPhysics.h>
 #include <NxController.h>
 #include <NxControllerManager.h>
-#include <NxBoxController.h>
 #include <NxCapsuleController.h>
+#include <NxBoxController.h>
 #pragma pop_macro("max")
 #pragma pop_macro("min")
 #include <xmmintrin.h>

@@ -1,4 +1,4 @@
-// The original translation unit of the object 0x00719200..0x007199D0 (tools/tu_map.py), functions in exe order.
+// The original translation unit of the object 0x00719200..0x00719990 (tools/tu_map.py), functions in exe order.
 
 #include "PCH/GamePCH.h"
 #include "GameModeCharGen.h"
@@ -28,11 +28,9 @@
 #include "ExitToStartMenuMessage.h"
 #include "CharGenGoBackMessage.h"
 #include "Animation/AnimationManager.h"
-#include "CRules.h"
 
 extern CClientExoApp *g_clientExoApp;
 extern GUI::ScaleformManager *g_scaleformManager;
-extern CRules *g_rules;
 
 inline Messages::Private::MessageHandler::MessageHandler()
 {
@@ -343,17 +341,3 @@ void GameModeCharGen::RegisterClass()
 // FUNCTION: 0x00AD1FB0 `dynamic initializer for 'GameModeCharGen::HandleMessage_CharGenGoBackMessage::s_charGenScreenName''
 // FUNCTION: 0x00AD7670 `dynamic atexit destructor for 'GameModeCharGen::HandleMessage_CharGenGoBackMessage::s_charGenScreenName''
 ECBase::ECString GameModeCharGen::HandleMessage_CharGenGoBackMessage::s_charGenScreenName(L"CharGen");
-
-// FUNCTION: 0x00719990
-int GetAbilityType(unsigned int ability, int hint)
-{
-    int value = hint;
-    if (value == 0)
-    {
-        if (!g_rules->GetInt(1, ability, 0xe1a8f4ea, &value))
-        {
-            value = 0;
-        }
-    }
-    return value;
-}
