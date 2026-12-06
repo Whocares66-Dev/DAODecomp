@@ -16,9 +16,6 @@ typedef stdext::_Hash<stdext::_Hmap_traits<int, EntryPtr, ECBase::ECHashParams<i
 
 namespace std
 {
-template __declspec(noinline) list<EntryPtr>::size_type list<EntryPtr>::size()
-    const; // 0x007B51E0 (folded: Stub::GetDword_0x8)
-
 template __declspec(noinline) EntryPtr &list<EntryPtr>::front(); // 0x00697BF0
 
 template __declspec(noinline) void list<EntryPtr>::push_back(const EntryPtr &value); // 0x00698C30
@@ -35,6 +32,12 @@ void TwoDimArrayCache::Entry::Reset()
     referenceCount = 0;
 }
 
+template <class T> static __forceinline typename std::list<T>::size_type CallListSize(const std::list<T> *v)
+{
+    __pragma(inline_depth(0)) typename std::list<T>::size_type n = v->size();
+    __pragma(inline_depth(255)) return n;
+}
+
 // From src/Resources/0x004E1140_TwoDimArrayCache_GetEntry.cpp
 // FUNCTION: 0x004E1140
 TwoDimArrayCache::Entry *TwoDimArrayCache::GetEntry(int key)
@@ -46,7 +49,7 @@ TwoDimArrayCache::Entry *TwoDimArrayCache::GetEntry(int key)
     }
     {
         Entry *listed;
-        if (entryList.size() >= entryLimit && entryList.front()->GetReferenceCount() <= 0)
+        if (CallListSize(&entryList) >= entryLimit && entryList.front()->GetReferenceCount() <= 0)
         {
             listed = e = entryList.PopFront();
             entryMap.erase(e->key);
@@ -82,7 +85,7 @@ void TwoDimArrayCache::ReleaseReference(int key)
     Entry *e = *entryMap.Find(key);
     if (e != 0 && e->referenceCount > 0 && --e->referenceCount == 0)
     {
-        if (entryList.size() > entryLimit)
+        if (CallListSize(&entryList) > entryLimit)
         {
             entryList.ListRemoveValue(&e);
             entryMap.erase(e->key);

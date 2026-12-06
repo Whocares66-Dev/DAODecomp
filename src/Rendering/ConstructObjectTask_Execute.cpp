@@ -314,8 +314,6 @@ unsigned int GetCurrentPoolId();
 
 template __declspec(noinline) void std::vector<Renderer::LightState *>::resize(size_type);
 
-template __declspec(noinline) std::vector<void *>::size_type std::vector<void *>::size() const;
-
 namespace
 {
 typedef ChunkPool<Renderer::LightState> StdLayoutClass0;
@@ -506,7 +504,11 @@ static __forceinline unsigned int PackColorComponents(float a, float r, float g,
 
 } // namespace GraphicsStructures
 
-template __declspec(noinline) bool std::vector<GraphicsStructures::LightmapRecord>::empty() const;
+template <class T> static __forceinline bool CallVectorEmpty(const std::vector<T> *v)
+{
+    __pragma(inline_depth(0)) bool b = v->empty();
+    __pragma(inline_depth()) return b;
+}
 
 namespace GraphicsStructures
 {
@@ -515,7 +517,7 @@ void ApplyLightmapsOrTextureVariant(void *object, void *lightmaps, void *variant
 {
     Graphics::IBaseObject *target = static_cast<Graphics::IBaseObject *>(object);
     ECBase::ECDynArray<LightmapRecord> *records = static_cast<ECBase::ECDynArray<LightmapRecord> *>(lightmaps);
-    if (records && !records->empty())
+    if (records && !CallVectorEmpty(records))
     {
         target->ApplyLightmapRecords(records);
         return;
@@ -794,14 +796,9 @@ static __forceinline void LoadDependencies(GraphicsStructures::DependencyList &d
 template <> ChunkPool<Renderer::LightState>::~ChunkPool()
 {
     ReleaseAll();
-    unsigned int i = 0;
-    if (chunks.size() > 0)
+    for (unsigned int i = 0; i < chunks.size(); ++i)
     {
-        do
-        {
-            ::operator delete(chunks[i]);
-            ++i;
-        } while (i < chunks.size());
+        ::operator delete(chunks[i]);
     }
 }
 

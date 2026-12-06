@@ -49,8 +49,6 @@ __forceinline void ReleaseReadRequestTask(ReadRequestTask *task)
 template __declspec(noinline) ECResMan::ReadRequestTask *&ECBase::ECDynArray<ECResMan::ReadRequestTask *>::operator[](
     unsigned int);
 
-template __declspec(noinline) std::vector<void *>::size_type std::vector<void *>::size() const;
-
 template <> void std::vector<void *>::push_back(void *const &);
 
 template __declspec(noinline) void std::vector<ECResMan::ReadRequestTask *>::resize(size_type);
@@ -226,14 +224,9 @@ int ECResMan::ReadRequestTask::Execute(float param_1)
 ECResMan::TaskPool::~TaskPool()
 {
     ReleaseAll();
-    unsigned i = 0;
-    if (allocationBlocks.size() > 0)
+    for (unsigned i = 0; i < allocationBlocks.size(); ++i)
     {
-        do
-        {
-            ::operator delete(allocationBlocks[i]);
-            ++i;
-        } while (i < allocationBlocks.size());
+        ::operator delete(allocationBlocks[i]);
     }
 }
 

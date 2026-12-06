@@ -159,8 +159,6 @@ typedef ECBase::ECList<Command *>::Cursor CommandCursor;
 
 namespace std
 {
-template __declspec(noinline) list<unsigned int>::size_type list<unsigned int>::size() const;
-
 template __declspec(noinline) void list<unsigned int>::pop_front();
 
 } // namespace std
@@ -184,8 +182,6 @@ template __declspec(noinline) __declspec(noalias) std::pair<std::list<Command *>
 template <> __declspec(noalias) Command **ECBase::ECList<Command *>::GetFirst(Cursor *cursor);
 
 template <> __declspec(noalias) Command **ECBase::ECList<Command *>::GetNext_0xC(Cursor *cursor);
-
-template __declspec(noinline) std::list<Command *>::size_type std::list<Command *>::size() const;
 
 static __forceinline Command *&ReadCurrentCommand(Core::ListQueue<Command *> &queue,
                                                   const ECBase::ECList<Command *>::Cursor *__restrict position)
@@ -2291,6 +2287,12 @@ __forceinline void *operator new(unsigned int, Gff4::BlockRef *p)
     return p;
 }
 
+template <class T> static __forceinline typename std::list<T>::size_type CallListSize(const std::list<T> *v)
+{
+    __pragma(inline_depth(0)) typename std::list<T>::size_type n = v->size();
+    __pragma(inline_depth()) return n;
+}
+
 // FUNCTION: 0x00697EE0
 void CCObject::SaveToStruct(void *p)
 {
@@ -2393,10 +2395,10 @@ void CCObject::SaveToStruct(void *p)
             if (out->HasField(Gff4::FieldId::SavegameCommandList) &&
                 (out->GetStructListField(&list, Gff4::FieldId::SavegameCommandList), list.block))
             {
-                list.ResizeList(commandQueue.size());
+                __pragma(inline_depth(0)) list.ResizeList(commandQueue.size());
                 if (commandQueue.size() > 0)
                 {
-                    ECBase::ECList<Command *>::Cursor it;
+                    __pragma(inline_depth()) ECBase::ECList<Command *>::Cursor it;
                     commandQueue.GetFirst(&it);
                     unsigned index = 0;
                     while (it.second)
@@ -2497,7 +2499,7 @@ unsigned int CCObject::ListPopFront()
 {
     ECBase::ECList<unsigned int> *list = reinterpret_cast<ECBase::ECList<unsigned int> *>(this);
     unsigned int result = 0xffffffff;
-    if (list->size() > 0)
+    if (CallListSize(list) > 0)
     {
         result = list->front();
         list->pop_front();
@@ -3891,8 +3893,6 @@ void CCObject::RemoveInteractiveEffect()
     RemoveMatchingEffects(&v, true);
 }
 
-template __declspec(noinline) bool std::vector<void *>::empty() const;
-
 class MatcherPattern : public EffectMatcherVector
 {
   public:
@@ -3925,9 +3925,9 @@ void CCObject::AddInteractiveEffect()
         EffectList *list = static_cast<SEffectsHolder *>(this)->GetEffectList();
         ECBase::ECDynArray<void *> found(0);
         list->CollectEffectsMatchingPattern(&found, &matchers);
-        if (found.empty())
+        __pragma(inline_depth(0)) if (found.empty())
         {
-            CGameEffect *effect = new CGameEffect(2);
+            __pragma(inline_depth()) CGameEffect *effect = new CGameEffect(2);
             if (effect != 0)
             {
                 effect->durationType = 5;

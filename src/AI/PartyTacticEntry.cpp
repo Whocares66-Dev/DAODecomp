@@ -107,8 +107,6 @@ template <> inline SavePresetMessageHandler::MemberFunctionMessageHandler()
 
 extern CRules *g_rules;
 
-template __declspec(noinline) std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
-
 static __forceinline void Add(Gff4::Template &t, unsigned int id, unsigned int v)
 {
     t.AddField(id, Gff4::FieldType(v));
@@ -866,45 +864,40 @@ bool __cdecl PartyTactics::ListAbilities(unsigned int creature, int target, int 
             {
                 ECBase::ECDynArray<unsigned int> *vec =
                     static_cast<ECBase::ECDynArray<unsigned int> *>(stats->GetAbilityVector(idx));
-                unsigned int k = 0;
-                if (k < vec->size())
+                for (unsigned int k = 0; k < vec->size(); ++k)
                 {
-                    do
+                    unsigned int rowId = (*vec)[k];
+                    int useType, targetType, aoeType, showInTactics;
+                    bool b1 = t1->GetIntByRowId(rowId, 0xacefc4c2, &useType);
+                    b1 &= t1->GetIntByRowId(rowId, 0xf642429, &targetType);
+                    b1 &= t1->GetIntByRowId(rowId, 0x2eb7565c, &aoeType);
+                    b1 &= t1->GetIntByRowId(rowId, 0x50a30845, &showInTactics);
+                    bool hit = false;
+                    bool all = b1;
+                    if (all && useType == 4 && showInTactics != 0)
                     {
-                        unsigned int rowId = (*vec)[k];
-                        int useType, targetType, aoeType, showInTactics;
-                        bool b1 = t1->GetIntByRowId(rowId, 0xacefc4c2, &useType);
-                        b1 &= t1->GetIntByRowId(rowId, 0xf642429, &targetType);
-                        b1 &= t1->GetIntByRowId(rowId, 0x2eb7565c, &aoeType);
-                        b1 &= t1->GetIntByRowId(rowId, 0x50a30845, &showInTactics);
-                        bool hit = false;
-                        bool all = b1;
-                        if (all && useType == 4 && showInTactics != 0)
+                        // TargetTypeToAbilityTargetBit returns 1, 2, or 4, so (targetBit & 7) != 0 is always true
+                        // in the exe.
+                        bool f = (targetBit & 7) != 0;
+                        if (cond == 0)
                         {
-                            // TargetTypeToAbilityTargetBit returns 1, 2, or 4, so (targetBit & 7) != 0 is always true
-                            // in the exe.
-                            bool f = (targetBit & 7) != 0;
-                            if (cond == 0)
-                            {
-                                hit = f || targetType == 1;
-                            }
-                            else
-                            {
-                                hit = f && aoeType != 0;
-                            }
+                            hit = f || targetType == 1;
                         }
-                        if (hit)
+                        else
                         {
-                            result = true;
-                            if (out == 0)
-                            {
-                                return true;
-                            }
-                            unsigned int tmp = rowId;
-                            ((std::vector<unsigned int> *)out)->push_back(tmp);
+                            hit = f && aoeType != 0;
                         }
-                        k = k + 1;
-                    } while (k < (unsigned int)vec->size());
+                    }
+                    if (hit)
+                    {
+                        result = true;
+                        if (out == 0)
+                        {
+                            return true;
+                        }
+                        unsigned int tmp = rowId;
+                        ((std::vector<unsigned int> *)out)->push_back(tmp);
+                    }
                 }
             }
         }
