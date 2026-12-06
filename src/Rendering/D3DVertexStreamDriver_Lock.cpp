@@ -324,3 +324,15 @@ void D3DDriver::D3DVertexStreamDriver::OnDeviceLost(int)
     }
     vertexBuffer = 0;
 }
+
+// FUNCTION: 0x008704D0
+template <> bool DefaultSet<unsigned int>::Contains(const unsigned int *key)
+{
+    return set.find(*key) != set.end();
+}
+
+// FUNCTION: 0x00870780
+template <> void DefaultSet<unsigned int>::Insert(const unsigned int *value)
+{
+    set.insert(*value);
+}

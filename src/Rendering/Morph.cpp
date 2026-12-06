@@ -1757,3 +1757,15 @@ float *GraphicsStructures::SpeedTreeForest::GetModelWorldMatrix()
 // FUNCTION: 0x0056EA70 StringMap<ECBase::ECDynArray<Math::VectorUA4f>,ECBase::ECString>::Insert
 
 // FUNCTION: 0x00570AA0 StringMap<StringMap<ECBase::ECDynArray<Math::VectorUA4f>,ECBase::ECString>,ECBase::ECString>::Insert
+
+// FUNCTION: 0x00569130
+template <> bool Multithreading::SynchSafePointer<int>::operator==(const SynchSafePointer &other) const
+{
+    return target == other.target;
+}
+
+// FUNCTION: 0x00569F00
+template <> bool WStringMap<unsigned int>::Contains(const ECBase::ECString &key)
+{
+    return map.find(key) != map.end();
+}

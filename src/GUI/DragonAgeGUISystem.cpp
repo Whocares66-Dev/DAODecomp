@@ -6574,3 +6574,219 @@ MapWithDescriptor DAT_00c338f0((LocString()));
 // FUNCTION: 0x00AD67F0 `dynamic atexit destructor for 'DAT_00c338b8''
 
 // FUNCTION: 0x00AD6800 `dynamic atexit destructor for 'DAT_00c338f0''
+
+// FUNCTION: 0x0060C020 SmartData::Attribute<GUI::DragData *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+// FUNCTION: 0x0060C060 SmartData::Attribute<GUI::DragData *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
+// FUNCTION: 0x0060C0C0 SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberId
+// FUNCTION: 0x0060C110 SmartData::Attribute<unsigned int,ObjectIDMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+
+// FUNCTION: 0x0060C150
+template <> void *SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::FindMember(unsigned int token)
+{
+    CCObject *object = g_clientExoApp->GetObjectById(*GetValueAddress());
+    if (object != 0)
+    {
+        return static_cast<SmartData::IAttribute &>(*object).CallVirtualSlot0(token);
+    }
+    return &SmartData::g_nullAttribute;
+}
+
+// FUNCTION: 0x0060C180 SmartData::Attribute<unsigned int,ObjectIDMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
+
+// FUNCTION: 0x0060C1E0
+template <> bool SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::HasMember(unsigned int key)
+{
+    unsigned int id = Get();
+    CCObject *object = g_clientExoApp->GetObjectById(id);
+    if (object != 0)
+        return static_cast<IAttribute *>(object)->HasMember(key);
+    return false;
+}
+
+// FUNCTION: 0x0060C210
+template <> void SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::AddMember(unsigned int id, void *member)
+{
+    CCObject *object = g_clientExoApp->GetObjectById(*GetValueAddress());
+    if (object != 0)
+    {
+        static_cast<SmartObject *>(object)->AddMember(id, static_cast<void *const volatile &>(member));
+    }
+    NotifyObservers();
+}
+
+// FUNCTION: 0x0060C250
+template <> void SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::RemoveMember(unsigned int key)
+{
+    CCObject *object = g_clientExoApp->GetObjectById(*GetValueAddress());
+    if (object != 0)
+    {
+        static_cast<SmartData::SmartObject *>(object)->RemoveMember(static_cast<const volatile unsigned int &>(key));
+    }
+    NotifyObservers();
+}
+
+// FUNCTION: 0x0060C290
+template <> void SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::SetMemberName(void *name, unsigned int key)
+{
+    unsigned int id = *GetValueAddress();
+    CCObject *object = g_clientExoApp->GetObjectById(id);
+    if (object)
+    {
+        SmartData::SmartObject *members = object;
+        members->SetMemberName(name, key);
+    }
+}
+
+// FUNCTION: 0x0060C2C0
+template <> unsigned int SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::GetMemberId(void *name)
+{
+    CCObject *object = g_clientExoApp->GetObjectById(Get());
+    if (object != 0)
+    {
+        SmartData::SmartObject *members = object;
+        return members->GetMemberId(name);
+    }
+    return 0;
+}
+
+// FUNCTION: 0x0060C2F0
+template <> void *SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::GetMemberName(unsigned int key)
+{
+    CCObject *object = g_clientExoApp->GetObjectById(Get());
+    if (object != 0)
+    {
+        SmartData::SmartObject *members = object;
+        return members->GetMemberName(key);
+    }
+    return &g_emptyString;
+}
+
+// FUNCTION: 0x0060C320
+template <> int SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::GetMemberCount()
+{
+    unsigned int id = this->value;
+    CCObject *object = g_clientExoApp->GetObjectById(id);
+    if (object != 0)
+    {
+        SmartData::SmartObject *members = object;
+        return members->GetMemberCount();
+    }
+    return 0;
+}
+
+// FUNCTION: 0x0060C340
+template <> void *SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::CreateMemberIterator()
+{
+    unsigned int id = this->value;
+    CCObject *object = g_clientExoApp->GetObjectById(id);
+    if (object != 0)
+    {
+        return object->CreateMemberIterator();
+    }
+    return 0;
+}
+
+// FUNCTION: 0x0060C360
+template <> void *SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::GetOwner()
+{
+    unsigned int id = value;
+    CCObject *object = g_clientExoApp->GetObjectById(id);
+    if (object != 0)
+    {
+        return static_cast<IAttribute *>(object)->GetOwner();
+    }
+    return 0;
+}
+
+// FUNCTION: 0x0060FC50 SmartData::Attribute<ECBase::ECDynArray<GUI::HighlightInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
+
+// FUNCTION: 0x0060FCD0
+template <>
+void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<GUI::HighlightInfo *> >::GetMemberName(
+    ECBase::ECDynArray<GUI::HighlightInfo *> *array, unsigned int index)
+{
+    static ECBase::ECString s_name;
+    s_name.IntToWide(index);
+    return &s_name;
+}
+
+// FUNCTION: 0x0060FD50 SmartData::Attribute<ECBase::ECDynArray<GUI::HighlightInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
+// FUNCTION: 0x0060FD70 SmartData::Attribute<ECBase::ECDynArray<GUI::HighlightInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
+
+// FUNCTION: 0x0060FDA0
+template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::HighlightInfo *> >::GetValue()
+{
+    unsigned int i = (unsigned int)index;
+    ECBase::ECDynArray<GUI::HighlightInfo *> *a = view;
+    GUI::HighlightInfo **p;
+    p = a->GetOrDefault(i);
+    GUI::HighlightInfo *v = *p;
+    if (v != 0)
+        return (char *)v + 0x1c;
+    return 0;
+}
+
+// FUNCTION: 0x00610100 SmartData::Attribute<ECBase::ECDynArray<GUI::HighlightInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+// FUNCTION: 0x006BFAE0 SmartData::Attribute<GUI::DragData *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetTextInto
+// FUNCTION: 0x006FDEE0 SmartData::Attribute<ECBase::ECDynArray<GUI::HighlightInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetFromText
+// FUNCTION: 0x00726AC0 SmartData::Attribute<ECBase::ECDynArray<GUI::HighlightInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Set
+
+namespace SmartData
+{
+template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::HighlightInfo *> >::IsValid()
+{
+    return index >= 0 && index < (int)view->size();
+}
+} // namespace SmartData
+
+template <> ECBase::ECString SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::GetText()
+{
+    ECBase::ECString result;
+    unsigned int value = Get();
+    ::FormatUIntToWString(&value, &result);
+    return result;
+}
+
+// FUNCTION: 0x00606F30 Messages::BindingTextEntry::~BindingTextEntry
+// FUNCTION: 0x0060F0D0 ECBase::ECDynArray<int >::Back
+// FUNCTION: 0x00611960 MessageFactoryRegistry::RegisterText<GUI::InvokeCallbackMessage>
+// FUNCTION: 0x00611A20 Messages::BindingTextRegistry::RegisterBindingText<GUI::InvokeCallbackMessage>
+// FUNCTION: 0x00611AE0 MessageFactoryRegistry::RegisterText<GUI::ShowInventoryGUIMessage>
+// FUNCTION: 0x00611BA0 MessageFactoryRegistry::RegisterText<GUI::HideInventoryGUIMessage>
+// FUNCTION: 0x00611C60 MessageFactoryRegistry::RegisterText<GUI::ShowJournalGUIMessage>
+// FUNCTION: 0x00611D20 MessageFactoryRegistry::RegisterText<GUI::HideJournalGUIMessage>
+// FUNCTION: 0x00611DE0 MessageFactoryRegistry::RegisterText<GUI::ShowConversationGUIMessage>
+// FUNCTION: 0x00611EA0 MessageFactoryRegistry::RegisterText<GUI::HideConversationGUIMessage>
+// FUNCTION: 0x00611F60 MessageFactoryRegistry::RegisterText<GUI::ShowCharGenGUIMessage>
+// FUNCTION: 0x00612020 MessageFactoryRegistry::RegisterText<GUI::HideCharGenGUIMessage>
+// FUNCTION: 0x006120E0 MessageFactoryRegistry::RegisterText<ShowCraftingGUIMessage>
+// FUNCTION: 0x006121A0 MessageFactoryRegistry::RegisterText<HideCraftingGUIMessage>
+// FUNCTION: 0x00612260 MessageFactoryRegistry::RegisterText<GUI::ShowContainerGUIMessage>
+// FUNCTION: 0x00612320 MessageFactoryRegistry::RegisterText<GUI::HideContainerGUIMessage>
+// FUNCTION: 0x006123E0 MessageFactoryRegistry::RegisterText<GUI::UpdateFloatyLayerStageSizeMessage>
+// FUNCTION: 0x006124A0 MessageFactoryRegistry::RegisterText<GUI::GoToQuestMessage>
+// FUNCTION: 0x00612560 MessageFactoryRegistry::RegisterText<GUI::GoToCodexMessage>
+// FUNCTION: 0x00612620 MessageFactoryRegistry::RegisterText<GUI::GoToJournalPRCTabMessage>
+// FUNCTION: 0x006126E0 MessageFactoryRegistry::RegisterText<GUI::GoToItemMessage>
+// FUNCTION: 0x006127A0 MessageFactoryRegistry::RegisterText<GUI::GoToLevelUpMessage>
+// FUNCTION: 0x00612860 MessageFactoryRegistry::RegisterText<GUI::GoToGuiWithFollowerMessage>
+// FUNCTION: 0x00612920 MessageFactoryRegistry::RegisterText<GUI::GoToStoreMessage>
+// FUNCTION: 0x006129E0 MessageFactoryRegistry::RegisterText<GUI::GoToForumsMessage>
+// FUNCTION: 0x00612AA0 MessageFactoryRegistry::RegisterText<GUI::GoToOnlineProfileMessage>
+// FUNCTION: 0x00612B60 MessageFactoryRegistry::RegisterText<GUI::GoToForgotPasswordMessage>
+// FUNCTION: 0x00612C20 MessageFactoryRegistry::RegisterText<GUI::ShowDialogBoxMessage>
+// FUNCTION: 0x00612CE0 MessageFactoryRegistry::RegisterText<GUI::ShowItemSplitDialogMessage>
+// FUNCTION: 0x00612DA0 MessageFactoryRegistry::RegisterText<RotatePaperdollLeftMessage>
+// FUNCTION: 0x00612E60 MessageFactoryRegistry::RegisterText<RotatePaperdollRightMessage>
+// FUNCTION: 0x00612F20 MessageFactoryRegistry::RegisterText<RotatePaperdollCameraMessage>
+// FUNCTION: 0x00612FE0 MessageFactoryRegistry::RegisterText<UpdatePortraitMessage>
+// FUNCTION: 0x006130A0 MessageFactoryRegistry::RegisterText<RepairItemMessage>
+// FUNCTION: 0x00613160 MessageFactoryRegistry::RegisterText<AttachRuneToItemMessage>
+// FUNCTION: 0x00613220 MessageFactoryRegistry::RegisterText<DetachRuneFromItemMessage>
+// FUNCTION: 0x006132E0 MessageFactoryRegistry::RegisterText<SetSoundSetMessage>
+// FUNCTION: 0x006133A0 MessageFactoryRegistry::RegisterText<GUI::TestSoundSetMessage>
+// FUNCTION: 0x00613460 MessageFactoryRegistry::RegisterText<PlaySoundSetEntryMessage>
+// FUNCTION: 0x00613520 MessageFactoryRegistry::RegisterText<GUI::StartDraggingMessage>
+// FUNCTION: 0x006135E0 MessageFactoryRegistry::RegisterText<GUI::StopDraggingMessage>
+// FUNCTION: 0x006136A0 MessageFactoryRegistry::RegisterText<GUI::DialogBoxClosedMessage>
+// FUNCTION: 0x00613760 MessageFactoryRegistry::RegisterText<GUI::ForceInventoryRefreshMessage>

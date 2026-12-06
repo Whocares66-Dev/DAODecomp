@@ -2149,3 +2149,39 @@ SaveLoadProxy::SaveLoadProxy()
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
 
 #pragma inline_depth()
+
+namespace SmartData
+{
+template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<HeroInfo *> >::IsValid()
+{
+    return index >= 0 && index < (int)view->size();
+}
+template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<SaveFileInfo *> >::IsValid()
+{
+    return index >= 0 && index < (int)view->size();
+}
+} // namespace SmartData
+
+// FUNCTION: 0x006CE860
+template <> void ECBase::ECDynArray<void *>::InsertAt(void *const &value, unsigned int index)
+{
+    if (index < InlineSize())
+    {
+        this->insert(this->begin() + index, value);
+    }
+    else
+    {
+        this->push_back(value);
+    }
+}
+
+// FUNCTION: 0x006CF410
+template <> DefaultSet<int>::DefaultSet(int defaultValue) : defaultValue(new int(defaultValue))
+{
+}
+
+// FUNCTION: 0x006CF4A0
+template <> DefaultSet<int>::~DefaultSet()
+{
+    delete defaultValue;
+}

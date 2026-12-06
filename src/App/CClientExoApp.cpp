@@ -2570,3 +2570,67 @@ int DAT_00c327f0 = DAT_00B588D6;
 SmartData::Attribute<unsigned int, ExplicitObjectIDMemberLookup> CClientExoApp::s_objectsRoot;
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
+
+// FUNCTION: 0x005D6400
+template <> void *ExplicitObjectIDMemberLookup<unsigned int>::GetMemberName(void *array, unsigned int index)
+{
+    static ECBase::ECString s_name;
+    ((ECBase::ECString *)&s_name)->IntToWide(index);
+    return &s_name;
+}
+
+// FUNCTION: 0x005D7010
+template <>
+void *SmartData::Attribute<unsigned int, ExplicitObjectIDMemberLookup, SmartData::InternalStorage,
+                           SmartData::ObserverNotification>::FindMember(unsigned int id)
+{
+    CCObject *object = g_clientExoApp->GetObjectById(id);
+    if (object != 0)
+    {
+        return static_cast<IAttribute *>(object);
+    }
+    return &SmartData::g_nullAttribute;
+}
+
+// FUNCTION: 0x005D7040
+template <>
+bool SmartData::Attribute<unsigned int, ExplicitObjectIDMemberLookup, SmartData::InternalStorage,
+                          SmartData::ObserverNotification>::HasMember(unsigned int id)
+{
+    return g_clientExoApp->GetObjectById(id) != 0;
+}
+
+// FUNCTION: 0x005D7060
+template <>
+void *SmartData::Attribute<unsigned int, ExplicitObjectIDMemberLookup, SmartData::InternalStorage,
+                           SmartData::ObserverNotification>::GetMemberName(unsigned int id)
+{
+    return ExplicitObjectIDMemberLookup<unsigned int>::GetMemberName(&id, id);
+}
+
+// FUNCTION: 0x005D8420
+template <>
+void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<ModuleInfo *> >::GetMemberName(
+    ECBase::ECDynArray<ModuleInfo *> *array, unsigned int index)
+{
+    static ECBase::ECString s_name;
+    s_name.IntToWide(index);
+    return &s_name;
+}
+
+// FUNCTION: 0x005D84F0
+template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ModuleInfo *> >::GetValue()
+{
+    ModuleInfo **p = view->GetOrDefault(index);
+    if (*p != 0)
+        return (void *)((char *)*p + 0x1c);
+    return (void *)0;
+}
+
+namespace SmartData
+{
+template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ModuleInfo *> >::IsValid()
+{
+    return index >= 0 && index < (int)view->size();
+}
+} // namespace SmartData
