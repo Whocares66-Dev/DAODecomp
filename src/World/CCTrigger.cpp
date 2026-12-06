@@ -2,6 +2,10 @@
 // (tools/tu_restore.py).
 
 #include "PCH/WorldPCH.h"
+#include "SmartData/Attribute.h"
+
+template <> unsigned int SmartData::Attribute<unsigned int>::Get() const throw();
+
 #include "CCTriggerAreaTransition.h"
 #include "CCTriggerAudioMusicVolume.h"
 #include "CCTriggerAudioVolume.h"
@@ -31,7 +35,6 @@
 #include "Gff4/Template.h"
 #include "SoundManager.h"
 #include <windows.h>
-#include "SmartData/Attribute.h"
 #include "CGameObject.h"
 #include <intrin.h>
 #include "Gff4/TypeWord.h"
@@ -49,11 +52,6 @@
 #include "Quaternion.h"
 #include "AnimBase.h"
 #include <string.h>
-
-__forceinline float Abs(float v)
-{
-    return (float)fabs(v);
-}
 
 namespace SaveSchema
 {
@@ -92,7 +90,6 @@ static __forceinline void AssignTemplateName(ECBase::ECString &destination, ECBa
 
 #pragma intrinsic(_WriteBarrier)
 
-// An element of the sound list, or the static default past the end.
 static __forceinline unsigned int &SoundAt(FixedArray<unsigned int> &list, unsigned int i)
 {
     if (i >= list.Size())
@@ -101,8 +98,6 @@ static __forceinline unsigned int &SoundAt(FixedArray<unsigned int> &list, unsig
 }
 
 #include "PCH/AudioPCH.h"
-
-// An element of the sound list, or the static default past the end.
 
 static __forceinline float LengthXYZ(const Math::Vector4f &v)
 {
@@ -276,7 +271,7 @@ int CCTrigger::ContainsPoint(const float *point)
                 float px = point[0];
                 if (yAt > point[1])
                 {
-                    if (Abs(points[b].y - points[a].y) > Abs(points[b].x - points[a].x))
+                    if ((float)fabs(points[b].y - points[a].y) > (float)fabs(points[b].x - points[a].x))
                     {
                         if (points[b].y > points[a].y)
                         {
@@ -527,21 +522,21 @@ void CCTriggerAudioVolume::WriteSoundListToSave(void *blockRef)
     ((Gff4::BlockRef *)blockRef)->GetStructListField(&list, 0x3eef);
     if (list.block != 0)
     {
-        list.ResizeList(sounds.Size());
+        list.ResizeList(sounds.count);
         index = 0;
-        if (sounds.Size() > 0)
+        if (sounds.count > 0)
         {
             do
             {
                 list.GetStructListElement(elem, index);
                 unsigned int *p;
-                if (index >= sounds.Size())
+                if (index >= sounds.count)
                 {
                     p = &FixedArray<unsigned int>::s_default;
                 }
                 else
                 {
-                    p = sounds.Data() + index;
+                    p = static_cast<unsigned int *>(sounds.data) + index;
                 }
                 CCSoundObject *obj = g_clientExoApp->GetSoundObjectById(*p);
                 if (obj != 0)
@@ -549,7 +544,7 @@ void CCTriggerAudioVolume::WriteSoundListToSave(void *blockRef)
                     obj->SaveToStruct(elem);
                 }
                 index = index + 1;
-            } while (index < sounds.Size());
+            } while (index < sounds.count);
         }
     }
 }
@@ -695,6 +690,8 @@ int CCTriggerAudioVolume::ReadSoundList(CResGFF *gff, unsigned int *gffStruct)
     return 1;
 }
 
+// FUNCTION: 0x0079A190 Core::ListQueue<unsigned int>::DerefValidListIterator
+
 // FUNCTION: 0x0079A1D0
 int CCTrigger::Load(void *gff, void *gffStruct, int mode)
 {
@@ -825,10 +822,10 @@ int CCTriggerAudioVolume::LoadSoundListFromSave(void *blockRef)
                         ((CCObject *)obj)->SetPosition(&position, false);
                         unsigned int id = obj->CGameObject_data.Get();
                         unsigned int *dest;
-                        if (index >= soundList->Size())
+                        if (index >= soundList->count)
                             dest = &FixedArray<unsigned int>::s_default;
                         else
-                            dest = soundList->Data() + index;
+                            dest = static_cast<unsigned int *>(soundList->data) + index;
                         *dest = id;
                     }
                     else

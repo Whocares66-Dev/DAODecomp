@@ -47,6 +47,7 @@
 #include "EffectsHolder.h"
 #include "FloatyLayer.h"
 #include "GUI/DragonAgeGUISystem.h"
+#include "GUI/GUIPaperdoll.h"
 #include "GUI/PrintToConsoleMessage.h"
 #include "Input.h"
 #include "InputModes.h"

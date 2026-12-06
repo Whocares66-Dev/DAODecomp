@@ -1092,73 +1092,73 @@ EC::CExteriorChunk::~CExteriorChunk()
 }
 
 // FUNCTION: 0x005CE2F0
-float IRoomLayout::GetFogMaxDistance()
+inline float IRoomLayout::GetFogMaxDistance()
 {
     return fogMaxDistance;
 }
 
 // FUNCTION: 0x005CE300
-float IRoomLayout::GetFogMinDistance()
+inline float IRoomLayout::GetFogMinDistance()
 {
     return fogMinDistance;
 }
 
 // FUNCTION: 0x005CE310
-float IRoomLayout::GetFogMaxIntensity()
+inline float IRoomLayout::GetFogMaxIntensity()
 {
     return fogMaxIntensity;
 }
 
 // FUNCTION: 0x005CE320
-void IRoomLayout::SetFogMaxDistance(float value)
+inline void IRoomLayout::SetFogMaxDistance(float value)
 {
     fogMaxDistance = value;
 }
 
 // FUNCTION: 0x005CE330
-void IRoomLayout::SetFogMinDistance(float value)
+inline void IRoomLayout::SetFogMinDistance(float value)
 {
     fogMinDistance = value;
 }
 
 // FUNCTION: 0x005CE340
-void IRoomLayout::SetFogMaxIntensity(float value)
+inline void IRoomLayout::SetFogMaxIntensity(float value)
 {
     fogMaxIntensity = value;
 }
 
 // FUNCTION: 0x005CE350
-GraphicsStructures::SpeedTreeForest *IRoomLayout::GetCollisionTreeForest()
+inline GraphicsStructures::SpeedTreeForest *IRoomLayout::GetCollisionTreeForest()
 {
     return (GraphicsStructures::SpeedTreeForest *)(collisionTreeForest);
 }
 
 // FUNCTION: 0x005CE360
-GraphicsStructures::SpeedTreeForest *IRoomLayout::GetPlainTreeForest()
+inline GraphicsStructures::SpeedTreeForest *IRoomLayout::GetPlainTreeForest()
 {
     return (GraphicsStructures::SpeedTreeForest *)(plainTreeForest);
 }
 
 // FUNCTION: 0x005CE370
-int EC::CExteriorChunk::GetIndex()
+inline int EC::CExteriorChunk::GetIndex()
 {
     return cellIndex;
 }
 
 // FUNCTION: 0x005CE380
-bool EC::CExteriorChunk::IsLoaded()
+inline bool EC::CExteriorChunk::IsLoaded()
 {
     return loadState == 1 ? true : false;
 }
 
 // FUNCTION: 0x005CE390
-int *EC::CExteriorChunk::GetModelPlacements()
+inline int *EC::CExteriorChunk::GetModelPlacements()
 {
     return reinterpret_cast<int *>(&placements);
 }
 
 // FUNCTION: 0x005CE3A0
-void IRoomLayout::SetFogColor(const Math::Vector4f &value)
+inline void IRoomLayout::SetFogColor(const Math::Vector4f &value)
 {
     fogColor.v = value.v;
 }
@@ -1174,20 +1174,20 @@ void IRoomLayout::CountModelUses(void *)
 }
 
 // FUNCTION: 0x005CE3C0
-int EC::CExteriorChunk::GetModelPlacementCount()
+inline int EC::CExteriorChunk::GetModelPlacementCount()
 {
     return placements.count;
 }
 
 // From src/World/0x005CE3D0_EC_CExteriorChunk_GetSceneObject.cpp
 // FUNCTION: 0x005CE3D0
-void *EC::CExteriorChunk::GetSceneObject(unsigned int index)
+inline void *EC::CExteriorChunk::GetSceneObject(unsigned int index)
 {
     return sceneObjects[index];
 }
 
 // FUNCTION: 0x005CE410
-void EC::CExteriorChunk::Update(float dt, void *layout)
+inline void EC::CExteriorChunk::Update(float dt, void *layout)
 {
     if (collisionTreeForest != 0 && g_cutoffFade != cutoffFade)
     {
@@ -1214,7 +1214,7 @@ void EC::CExteriorChunk::Update(float dt, void *layout)
 }
 
 // FUNCTION: 0x005CE4C0
-void EC::CExteriorChunk::Unload(void *layout, int flag)
+inline void EC::CExteriorChunk::Unload(void *layout, int flag)
 {
     ChunkManager *area = static_cast<ChunkManager *>(layout);
     if (static_cast<unsigned char>(flag))

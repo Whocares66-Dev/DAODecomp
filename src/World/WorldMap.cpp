@@ -2,6 +2,10 @@
 // (tools/tu_restore.py).
 
 #include "PCH/WorldPCH.h"
+#include "SmartData/Attribute.h"
+
+template <> ECBase::ECString *SmartData::Attribute<ECBase::ECString>::GetValueAddress();
+
 #include "dao_vc8_intrin.h"
 #include <windows.h>
 #undef GetObject
@@ -43,7 +47,6 @@
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
 #include "CGameEffect.h"
-#include "SmartData/Attribute.h"
 #include "CGameObject.h"
 #include "Gff4/Field.h"
 #include "Gff4/Template.h"
@@ -54,9 +57,6 @@
 #include "Gff4/RootedFile.h"
 #include "StringTable.h"
 #include "Gff4/FieldIds.h"
-
-// Defined in src/Game/CCCreatureTextHelpers.cpp (0x006BFB00) and src/Data/FreeFunctions.cpp (0x004A1CA0).
-template <> ECBase::ECString SmartData::Attribute<MapObject *, SmartData::PointerMemberLookup>::GetText();
 
 Messages::ClassInfo WorldMap::s_classInfo = {-1, 0};
 
@@ -485,6 +485,12 @@ void WorldMapSwapMapsMessage::vf24(int, int)
 void WorldMapSwapMapsMessage::vf20(int, int, int, int)
 {
 }
+
+// FUNCTION: 0x007004F0 SmartData::Attribute<MapObject*,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+// FUNCTION: 0x00700530 SmartData::Attribute<MapObject*,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
+// FUNCTION: 0x00700590 SmartData::Attribute<MapObject*,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberId
+// FUNCTION: 0x007005B0 SmartData::Attribute<MapObject*,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberCount
+// FUNCTION: 0x007005D0 SmartData::Attribute<MapObject*,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetOwner
 
 // From src/World/0x00700610_WorldMap_HandleMessage_WorldMapClosedMessage.cpp
 // FUNCTION: 0x00700610
@@ -1020,6 +1026,8 @@ inline Messages::ClassInfo *WorldMap::GetClassInfo()
 {
     return StaticClassInfo();
 }
+
+// FUNCTION: 0x007017D0 SmartData::Attribute<MapObject*,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
 // FUNCTION: 0x00701800
 inline WorldMap::WorldMap(const WorldMap &other)
