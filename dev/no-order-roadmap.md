@@ -452,3 +452,63 @@ tu map of `agy/addr-parity`). Before: the CorePCH rollout had cut the prefix to 
   `Attribute<int>`/`Attribute<ECString>` vtables and every virtual of both (the exe's object 0x00401DB0..0x00401ED0 has
   only `StaticClassIdPtr`, `GetClassInfo`, `~IGUISystem`, `SceneIdByName`, the deleting destructor and
   `LocString::operator=`).
+
+## 11. Progress: `src/Game` units restored (w22, 2026-12-05)
+
+Measured with `no_order_audit.py --strategies smart_non_stray` on the full plain build of this branch's base and after
+(base link needs a definition of `std::list<void *>::insert`/`_Incsize`, which no object of this base emits:
+`STL_unit_01.cpp` references them; the measuring link reports them as the 2 `undefined` name splits above the
+3 known ones. The audit was run with a measure-only object instantiating `std::list<void *>`, outside `src/`.)
+
+- `CreatureAbilities` object `0x00629F90..0x0062EA80`: `AbilityChains.cpp` interleaves with it, merged.
+- `CCCreature` object `0x0069E480..0x006C21C0` (tu_map cuts it into ~25 pieces at header-inline COMDATs): the
+  stray `TintBlock::operator=`, `MoveUpdateFrame::MoveUpdateFrame`, `StringPairEntry::operator=`,
+  `CCItem::IsDroppableByte`, `CombatTreeSetRecord::CombatTreeSetRecord` and `CAppearance::LoadFromCreatureTemplate`
+  moved in, by function only (merging `CAppearance.cpp`'s preamble into the unit breaks it with C2908).
+  `CCCreaturePerceivedGroup.cpp` and `CCCreatureTextHelpers.cpp` stay apart for the reasons their heads give.
+- `CCParty` object `0x0062EA80..0x0063BF60`: `CCPartyBar.cpp`, `CCPartyLoad.cpp`, `PartyMemberApproval.cpp`,
+  `Game/TemplateInstantiations.cpp`, `ItemIteratorHandle::GetLocation` and the stray `CCCreature::GetLevel` merged.
+  `CCParty::WriteToSave` (0x006343A0) stays in `CCPartyWriteToSave.cpp`: merged, VC8 drops its `and esp,-8`
+  aligned frame (2281 bytes differ).
+- `CCObjectCommandQueue.cpp` takes `SubActionPool.cpp` and `CCObjectCommands.cpp` (interleaved in
+  `0x0073C5E0..0x0073D4E0`); `CSSubActionHandler.cpp` takes `SubActionPoolLifecycle.cpp` (`ChunkPool<SubAction>`).
+  `CooldownEntry.cpp` still does not merge into `CCCreatureStats.cpp` (11 functions lose their match).
+- `ECDynArray<Attribute<int>>::RemoveAt` (0x00755EB0) moved into `CCPlaceable.cpp` before its caller; `CCItem.cpp`
+  and its `g_emit` member-pointer global are gone (`CCItem::s_classInfo` is defined after `CCPlaceable::s_classInfo`).
+
+| `src/Game` (smart_non_stray) | before | after |
+|---|---:|---:|
+| files / annotated fns | 68 / 2,268 | 57 / 2,268 |
+| in-file OOB (vc8 wave) | 556 (547) | 550 (541) |
+| non-primary fns / stray-classified files | 12 / 9 | 6 / 6 |
+| rank-misplaced objs | 59 | 52 |
+
+Whole program: exact VAs 11 -> 15, in_order 17,328 -> 17,342, runs>=16 4,105 -> 3,980. The runs drop is not in
+`src/Game`'s region (Game/World/GUI/Scripting rose 1,707 -> 1,721); the two maps already differ at `0x004010A0`
+in which ICF copies survive (`_Allocate<unsigned char>`, `_Copy_opt<EmitterAttachmentShape>`), a link-wide
+tie-break that moves with the object count.
+
+Left (cross-folder or not by source order): `SoundSetData::Contains` 0x005066E0 (MaterialPass object),
+`vector<unsigned>::resize` 0x00610060 (DragonAgeGUISystem), `Journal::SetStoryPlot` 0x0064DBA0 (between
+GameModePregame and ScriptCommandCore), `CommandPool.cpp` (all three in ScriptCommand's object),
+`vector<Elem8>::operator=` 0x004E7DE0 (NameEntryPool), `CCObjectPath.cpp`/`Game/FreeFunctions.cpp` (CCAreaPathing's
+object), `GuiAbilityRecords` (2, inside CreatureAbilities' object), and `SoundEmitter`, `SoundPlayParams`,
+`StringHandlePair`, `SyncAlign`, `CollisionOutputParameter`, `PartLookAtController`, `CreaturePoolRef`,
+`SwitchWeaponSetMessage`, `EffectGUIInfo` functions inside the CCCreature object. ICF folds stay where they are
+(`CAppearance::SetUnk54` 0x00424090, `CGameEffect::SetInvalidWord` 0x00424030).
+
+**VC8 emission order inside a unit (measured with minimal units under `/O2 /Gy`).** c1 hands c2 the unit's
+functions in source order (header-inline and compiler-made ones where they are first needed: `??_G`/thunks and an
+inline virtual destructor after the constructor that emits the vftable), implicit template instances after all of
+them. c2 then makes passes over that list: each pass emits, in list order, every function whose callees (direct
+calls and address references to functions the unit defines, outside its own strongly connected component) are
+already emitted, counting ones emitted earlier in the same pass. So an object reads [pass-1 functions][pass-1
+template instances][pass-2 functions][pass-2 instances]...; a function is deferred only by a callee defined later
+or by a template instance. `CCCreature.cpp`'s object has 12 such passes, GOG's about 24, and GOG puts template
+blocks between ordinary functions that call none of them (`PlaySoundSetVoice` 0x0069FE50 after the block at
+0x0069FAB0), so the exe's template instances enter c1's list earlier than "end of unit" (instantiation inside the
+precompiled header's region is the likely cause). Explicit `template <> inline __declspec(noinline)` specializations
+are ordinary functions at their source position. Our wave OOB mostly comes from functions that are deferred more
+than in the exe (Journal: `GetActivePlotName` 0x006EB4C0 waits for `Attribute<JournalEntry*>::Get`, emitted late
+as an instance): source order alone cannot lower a function's pass, only raise it; the fix is matching which
+helpers are instances, specializations or inline, per unit.
