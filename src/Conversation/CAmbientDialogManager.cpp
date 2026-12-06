@@ -1,5 +1,6 @@
-// The original translation unit of the object 0x006FE4A0..0x006FFB00 (tools/tu_map.py), functions in exe order
-// (tools/tu_restore.py).
+// The original translation unit of the object 0x006FE200..0x006FFB00 (cambientdialogmanager.cpp;
+// AmbientDialogEntry 0x006FE200..0x006FE2F0 are its Pass-1 methods preceding hash_map::lower_bound 0x006FE370
+// and CAmbientDialogManager::PlayLine 0x006FE4A0).
 
 #include "PCH/GamePCH.h"
 #include "CAmbientDialogManager.h"
@@ -89,6 +90,55 @@ extern const unsigned int DAT_00AF0468;
 static __forceinline float MagnitudeXYZ(const __m128 &delta)
 {
     return Vector3::Magnitude(reinterpret_cast<const Vector3 &>(delta));
+}
+
+// From src/Conversation/0x006FE200_AmbientDialogEntry_AmbientDialogEntry.cpp
+// FUNCTION: 0x006FE200
+AmbientDialogEntry::AmbientDialogEntry(unsigned int owner, Conversation *conversation, double time)
+    : owner(owner), speaker(0xffffffff), listener(0xffffffff), conversation(conversation), timer(0.0f), startTime(time),
+      floatyId(-1), revertAnim(false), line(-1), armed(false), projectLoaded(false)
+{
+}
+
+// From src/Conversation/0x006FE290_AmbientDialogEntry_ReleaseResources.cpp
+// FUNCTION: 0x006FE290
+AmbientDialogEntry::~AmbientDialogEntry()
+{
+}
+
+// From src/Conversation/0x006FE2F0_AmbientDialogEntry_IsReady.cpp
+// FUNCTION: 0x006FE2F0
+bool AmbientDialogEntry::IsReady()
+{
+    if (armed == false)
+    {
+        return false;
+    }
+    if (faceResource.resource != 0)
+    {
+        int iVar1 = faceResource.State();
+        if (iVar1 < 2)
+        {
+            return false;
+        }
+        if (3 < iVar1)
+        {
+            return false;
+        }
+    }
+    if (projectLoaded == false && bankResource.resource != 0)
+    {
+        int iVar1 = bankResource.State();
+        if (iVar1 < 2)
+        {
+            return false;
+        }
+        if (3 < iVar1)
+        {
+            return false;
+        }
+    }
+    return true;
 }
 
 // FUNCTION: 0x006FE4A0

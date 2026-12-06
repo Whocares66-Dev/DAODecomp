@@ -406,15 +406,6 @@ ECBase::ECDynArray<unsigned int> CCParty::VectorUniqueDifference<unsigned int>(
 #include "ItemLocation.h"
 #include "CreatureProperty.h"
 #include "CreatureProperties.h"
-#include "AcquireItemMessage.h"
-
-typedef Messages::Private::MemberFunctionMessageHandler<CCPlaceable, AcquireItemMessage, &CCPlaceable::HandleMessage>
-    AcquireItemHandler;
-
-template <> inline AcquireItemHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(static_cast<bool (CCPlaceable::*)(const AcquireItemMessage &)>(&CCPlaceable::HandleMessage));
-}
 
 template <> inline __declspec(noinline) bool SmartData::Attribute<bool>::Get() const throw()
 {
@@ -1676,7 +1667,7 @@ int CCParty::ForScript_GetFollowerState(unsigned int id)
     if (!m->empty())
     {
         ECBase::ECHashMap<unsigned int, FollowerInfo>::iterator endIt = m->end();
-        ECBase::ECHashMap<unsigned int, FollowerInfo>::iterator it = m->lower_bound(id);
+        ECBase::ECHashMap<unsigned int, FollowerInfo>::iterator it = m->find(id);
         if (it != endIt)
         {
             result = m->Find(id)->state;
@@ -1692,7 +1683,7 @@ void CCParty::ForScript_SetFollowerSubState(unsigned int id, int value)
     if (!m->empty())
     {
         ECBase::ECHashMap<unsigned int, FollowerInfo>::iterator endIt = m->end();
-        ECBase::ECHashMap<unsigned int, FollowerInfo>::iterator it = m->lower_bound(id);
+        ECBase::ECHashMap<unsigned int, FollowerInfo>::iterator it = m->find(id);
         if (it != endIt)
         {
             m->Find(id)->substate = value;
@@ -1708,7 +1699,7 @@ int CCParty::ForScript_GetFollowerSubState(unsigned int id)
     if (!m->empty())
     {
         ECBase::ECHashMap<unsigned int, FollowerInfo>::iterator endIt = m->end();
-        ECBase::ECHashMap<unsigned int, FollowerInfo>::iterator it = m->lower_bound(id);
+        ECBase::ECHashMap<unsigned int, FollowerInfo>::iterator it = m->find(id);
         if (it != endIt)
         {
             result = m->Find(id)->substate;
@@ -1724,7 +1715,7 @@ void CCParty::ForScript_SetFollowerLocked(unsigned int id, unsigned char value)
     if (!m->empty())
     {
         ECBase::ECHashMap<unsigned int, FollowerInfo>::iterator endIt = m->end();
-        ECBase::ECHashMap<unsigned int, FollowerInfo>::iterator it = m->lower_bound(id);
+        ECBase::ECHashMap<unsigned int, FollowerInfo>::iterator it = m->find(id);
         if (it != endIt)
         {
             *(unsigned char *)&m->Find(id)->locked = value;
@@ -1740,7 +1731,7 @@ unsigned char CCParty::ForScript_IsFollowerLocked(unsigned int id)
     if (!m->empty())
     {
         ECBase::ECHashMap<unsigned int, FollowerInfo>::iterator endIt = m->end();
-        ECBase::ECHashMap<unsigned int, FollowerInfo>::iterator it = m->lower_bound(id);
+        ECBase::ECHashMap<unsigned int, FollowerInfo>::iterator it = m->find(id);
         if (it != endIt)
         {
             result = m->Find(id)->locked;
@@ -1756,7 +1747,7 @@ void CCParty::ForScript_SetFollowPartyLeader(unsigned int id, bool value)
     if (!m->empty())
     {
         ECBase::ECHashMap<unsigned int, FollowerInfo>::iterator endIt = m->end();
-        ECBase::ECHashMap<unsigned int, FollowerInfo>::iterator it = m->lower_bound(id);
+        ECBase::ECHashMap<unsigned int, FollowerInfo>::iterator it = m->find(id);
         if (it != endIt)
         {
             m->Find(id)->followPartyLeader = value;
@@ -1772,7 +1763,7 @@ unsigned char CCParty::ForScript_GetFollowPartyLeader(unsigned int key)
     if (!m->empty())
     {
         ECBase::ECHashMap<unsigned int, FollowerInfo>::iterator e = m->end();
-        ECBase::ECHashMap<unsigned int, FollowerInfo>::iterator it = m->lower_bound(key);
+        ECBase::ECHashMap<unsigned int, FollowerInfo>::iterator it = m->find(key);
         if (it != e)
         {
             result = m->Find(key)->followPartyLeader;
@@ -3532,25 +3523,8 @@ void CCParty::OnNotify(void *message)
     OnSelectionChanged();
 }
 
-// FUNCTION: 0x00639F90
-bool CCParty::HandleMessage_SelectCharacterMessage(SelectCharacterMessage *message)
-{
-    this->Select(message->characterId, false);
-    return true;
-}
-
 template __declspec(noinline) void std::_Tree<
     std::_Tset_traits<unsigned long, std::less<unsigned long>, std::allocator<unsigned long>, true> >::clear();
-
-// FUNCTION: 0x00639FB0
-bool CCParty::HandleMessage_SelectPartyMemberIndexMessage(SelectPartyMemberIndexMessage *msg)
-{
-    unsigned short index = msg->partyMemberIndex;
-    ECBase::ECDynArray<unsigned int> *array = members.GetValueAddress();
-    if (index < array->InlineSize())
-        Select((*array)[index], msg->toggleSelection);
-    return true;
-}
 
 // FUNCTION: 0x0063A020
 int CCParty::AddToPool(unsigned int id, int state)
@@ -3615,18 +3589,12 @@ CCParty *CCParty::Clone()
 typedef Messages::Private::MemberFunctionMessageHandler<CCParty, SelectCharacterMessage, &CCParty::HandleMessage>
     SelectCharacterHandler;
 
-template <> inline SelectCharacterHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&CCParty::HandleMessage_SelectCharacterMessage);
-}
+template <> inline SelectCharacterHandler::MemberFunctionMessageHandler();
 
 typedef Messages::Private::MemberFunctionMessageHandler<CCParty, SelectPartyMemberIndexMessage, &CCParty::HandleMessage>
     SelectPartyMemberIndexHandler;
 
-template <> inline SelectPartyMemberIndexHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&CCParty::HandleMessage_SelectPartyMemberIndexMessage);
-}
+template <> inline SelectPartyMemberIndexHandler::MemberFunctionMessageHandler();
 
 // FUNCTION: 0x0063A2B0
 void CCParty::RegisterHandler_SelectCharacterMessage()
@@ -3652,32 +3620,6 @@ void CCParty::RegisterHandler_SelectCharacterMessage()
         SelectCharacterMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
     ((MessageRegistry *)this)->Register(StaticClassInfo(), &SelectCharacterMessage::s_classInfo, h);
-}
-
-// FUNCTION: 0x0063A330
-void CCParty::RegisterHandler_SelectPartyMemberIndexMessage()
-{
-    SelectPartyMemberIndexHandler *h;
-    void *mem = ::operator new(sizeof(SelectPartyMemberIndexHandler));
-    if (mem != 0)
-    {
-        h = new (mem) SelectPartyMemberIndexHandler();
-    }
-    else
-    {
-        h = 0;
-    }
-    if (!(SelectPartyMemberIndexMessage::GetType::s_guard & 1))
-    {
-        SelectPartyMemberIndexMessage::GetType::s_guard |= 1;
-        if (!(Messages::GameMessage::GetType::s_guard & 1))
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        SelectPartyMemberIndexMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &SelectPartyMemberIndexMessage::s_classInfo, h);
 }
 
 // The compiler emits this covariant return adjuster for MessageReceiver::Clone.
@@ -3935,6 +3877,59 @@ CCParty::~CCParty()
     CGameObjectArray *objects = g_clientExoApp->objectArray;
     objects->RemoveObject(CGameObject_data.Get());
     ClearPartyPickerList();
+}
+
+// FUNCTION: 0x0063A330
+void CCParty::RegisterHandler_SelectPartyMemberIndexMessage()
+{
+    SelectPartyMemberIndexHandler *h;
+    void *mem = ::operator new(sizeof(SelectPartyMemberIndexHandler));
+    if (mem != 0)
+    {
+        h = new (mem) SelectPartyMemberIndexHandler();
+    }
+    else
+    {
+        h = 0;
+    }
+    if (!(SelectPartyMemberIndexMessage::GetType::s_guard & 1))
+    {
+        SelectPartyMemberIndexMessage::GetType::s_guard |= 1;
+        if (!(Messages::GameMessage::GetType::s_guard & 1))
+        {
+            Messages::GameMessage::GetType::s_guard |= 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        SelectPartyMemberIndexMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &SelectPartyMemberIndexMessage::s_classInfo, h);
+}
+
+template <> inline SelectCharacterHandler::MemberFunctionMessageHandler()
+{
+    SetHandlerFn(&CCParty::HandleMessage_SelectCharacterMessage);
+}
+
+template <> inline SelectPartyMemberIndexHandler::MemberFunctionMessageHandler()
+{
+    SetHandlerFn(&CCParty::HandleMessage_SelectPartyMemberIndexMessage);
+}
+
+// FUNCTION: 0x00639F90
+bool CCParty::HandleMessage_SelectCharacterMessage(SelectCharacterMessage *message)
+{
+    this->Select(message->characterId, false);
+    return true;
+}
+
+// FUNCTION: 0x00639FB0
+bool CCParty::HandleMessage_SelectPartyMemberIndexMessage(SelectPartyMemberIndexMessage *msg)
+{
+    unsigned short index = msg->partyMemberIndex;
+    ECBase::ECDynArray<unsigned int> *array = members.GetValueAddress();
+    if (index < array->InlineSize())
+        Select((*array)[index], msg->toggleSelection);
+    return true;
 }
 
 MapWithDescriptor DAT_00c342dc((LocString()));
