@@ -738,14 +738,6 @@ void GFxString::Remove(UPInt charIndex, SPInt charCount)
     InternalRemove(charIndex, charCount);
 }
 
-#pragma inline_depth(0)
-GFxString GFxString_Copy(const GFxString &text)
-{
-    return text;
-}
-
-#pragma inline_depth()
-
 // From src/ThirdParty_Scaleform/0x00984D90_GFxString_CompareNoCase.cpp
 // FUNCTION: 0x00984D90 GFxString::CompareNoCase
 int (GFxString::*GFxString_CompareNoCaseString())(const GFxString &) const

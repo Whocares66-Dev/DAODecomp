@@ -403,12 +403,6 @@ static inline UInt GFx_BitsToUInt(SInt valueArg)
     return (valueArg == 0) ? 0 : (((UInt)GTL::gabs(valueArg)) << 1);
 }
 
-static inline UByte GFx_BitCountSInt(SInt value1Arg, SInt value2Arg, SInt value3Arg, SInt value4Arg)
-{
-    return GBitsUtil::BitCount32(GFx_BitsToUInt(value1Arg) | GFx_BitsToUInt(value2Arg) | GFx_BitsToUInt(value3Arg) |
-                                 GFx_BitsToUInt(value4Arg));
-}
-
 template <size_t alignSize, typename T> inline static T GFx_AlignedPtr(T ptr)
 {
     return (T)(size_t(ptr + alignSize - 1) & (~(alignSize - 1)));

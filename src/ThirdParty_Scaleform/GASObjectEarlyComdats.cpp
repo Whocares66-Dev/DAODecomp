@@ -6,14 +6,6 @@
 typedef GTL::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor> WatchpointHashNode;
 template <> void WatchpointHashNode::operator=(const WatchpointHashNode::node_ref &source);
 
-#pragma inline_depth(0)
-void EmitGASObjectEarlyComdats(GASObject *obj, GASStringContext *psc, GASObject *proto, GASEnvironment *penv)
-{
-    obj->GASObject::Set__proto__(psc, proto);
-    obj->GASObject::DoesImplement(penv, proto);
-}
-#pragma inline_depth()
-
 // From src/ThirdParty_Scaleform/0x00924F90_FUN_00924F90.cpp
 // FUNCTION: 0x00924F90 std::ghash_set::clear
 template void GASObject::MemberHash::container::clear();

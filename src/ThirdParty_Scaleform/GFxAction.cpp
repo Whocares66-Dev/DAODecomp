@@ -1736,11 +1736,6 @@ void GASEnvironment::LogScriptMessage(const char *fmtArg, ...) const
 
 // FUNCTION: 0x00934E40 std::ghash_set<std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>,std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>::node_hashf,std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>,std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>::node_hashf> >::remove_alt<GASString::NoCaseKey>
 
-void EmitGASEnvironmentDtor(GASEnvironment *p)
-{
-    p->GASEnvironment::~GASEnvironment();
-}
-
 bool GASEnvironment::GetVariableRaw(const GASString &varnameArg, GASValue *resultArg,
                                     const GTL::garray<GASWithStackEntry> *withStackArg, GASValue *ownerArg,
                                     UInt excludeFlagsArg) const

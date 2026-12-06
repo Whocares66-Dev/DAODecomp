@@ -229,11 +229,6 @@ bool GFxASCharacter::Watch(GASStringContext *context, const GASString &name, con
 
 typedef GTL::ghash<GFxEventId, GTL::garray<GASValue>, GFxEventIdHashFunctor>::container EventHandlersContainer;
 
-ptrdiff_t EmitFindIndexCore(const EventHandlersContainer &c, const GFxEventId &key, size_t hash_value)
-{
-    return c.get_alt(key) != 0 ? 1 : 0;
-}
-
 // FUNCTION: 0x0097BE20
 bool GFxASCharacter::Unwatch(GASStringContext *context, const GASString &name)
 {

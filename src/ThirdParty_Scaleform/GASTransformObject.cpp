@@ -10,12 +10,6 @@ template <> inline GWeakPtr<GFxMovieRoot>::operator GPtr<GFxMovieRoot>()
 }
 
 // FUNCTION: 0x008CFEE0 GASTransformObject::GetObjectType
-#pragma inline_depth(0)
-GASObjectInterface::ObjectType EmitGASTransformObjectGetObjectType(const GASTransformObject *p)
-{
-    return p->GASTransformObject::GetObjectType();
-}
-#pragma inline_depth()
 
 // FUNCTION: 0x009C3870 GASTransformObject::SetTarget
 void GASTransformObject::SetTarget(GFxASCharacter *character)

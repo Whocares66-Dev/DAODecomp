@@ -16,19 +16,6 @@ static __forceinline UInt HashFormatWords(const UInt (&words)[4], UInt size)
     return hash;
 }
 
-#pragma inline_depth(0)
-void ConstructGFxTextFormat(void *storage)
-{
-    ::new (storage) GFxTextFormat;
-}
-
-GFxTextFormat &AssignGFxTextFormat(GFxTextFormat &format, const GFxTextFormat &other)
-{
-    return format.operator=(other);
-}
-
-#pragma inline_depth()
-
 // FUNCTION: 0x00984E60 GFxTextFormat::SetAlpha
 
 // FUNCTION: 0x00985A50 GFxTextFormat::SetLetterSpacing
@@ -43,13 +30,6 @@ void (GFxTextFormat::*EmitTextFontSize())(Float)
     return &GFxTextFormat::SetFontSize;
 }
 
-#pragma inline_depth(0)
-void SetTextFormatAlpha(GFxTextFormat &format, UInt8 alpha)
-{
-    format.GFxTextFormat::SetAlpha(alpha);
-}
-
-#pragma inline_depth()
 // FUNCTION: 0x00985B10 GFxTextFormat::SetImageDesc
 void (GFxTextFormat::*EmitTextImageDesc())(GFxTextHTMLImageTagDesc *)
 {
@@ -80,13 +60,6 @@ void GFxTextFormat::SetUrl(const char *url, UPInt length)
     PresentMask |= PresentMask_Url;
 }
 
-#pragma inline_depth(0)
-void CopyConstructTextFormat(void *storage, const GFxTextFormat &source)
-{
-    ::new (storage) GFxTextFormat(source);
-}
-
-#pragma inline_depth()
 // FUNCTION: 0x009A0220
 void GFxTextFormat::SetUrl(const wchar_t *url, UPInt length)
 {

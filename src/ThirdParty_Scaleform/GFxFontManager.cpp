@@ -223,11 +223,6 @@ GFxFontHandle *GFxFontManager::GetEmptyFont()
     return pEmptyFont;
 }
 
-void EmitFontSearchCStringTrace(GFxFontManager::FontSearchPathInfo *pinfo, const char *line)
-{
-    TraceCString(pinfo, line);
-}
-
 // FUNCTION: 0x0099E960 std::ghash_set<NodePtr>::clear
 
 // FUNCTION: 0x0099E9A0 std::ghash_set::const_iterator::operator++

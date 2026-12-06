@@ -2,13 +2,6 @@
 #include "gfx/Text/GFxTextCore.h"
 #include <new>
 
-#pragma inline_depth(0)
-void ConstructGFxTextParagraphFormat(void *storage)
-{
-    ::new (storage) GFxTextParagraphFormat;
-}
-#pragma inline_depth()
-
 // FUNCTION: 0x00984EA0 GFxTextParagraphFormat::SetTabStopsNum
 void (GFxTextParagraphFormat::*EmitSetTabStopsNum())(UInt)
 {

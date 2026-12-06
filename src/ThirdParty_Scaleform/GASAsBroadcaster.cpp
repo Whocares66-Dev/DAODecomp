@@ -13,10 +13,6 @@
 
 // Emits GASAsBroadcaster::GetObjectType (returns Object_AsBroadcaster = 0x23,
 // GASObjectInterface slot 2).
-GASPrototype<GASAsBroadcaster> *Emit_GASAsBroadcaster(GASStringContext *psc, GASObject *pprototype)
-{
-    return new GASPrototype<GASAsBroadcaster>(psc, pprototype);
-}
 
 extern const GASNameFunction g_gasAsBroadcasterFunctionTable[];
 

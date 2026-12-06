@@ -125,13 +125,6 @@ void GFxButtonAction::Read(GFxStream *stream, GFxTagType tagType)
     (*actions)[count - 1] = action;
 }
 
-#pragma inline_depth(0)
-UInt ForceEmit_GFxButtonCharacterDef_GetResourceTypeCode(const GFxButtonCharacterDef *def)
-{
-    return def->GFxButtonCharacterDef::GetResourceTypeCode();
-}
-
-#pragma inline_depth()
 // FUNCTION: 0x0096F930 std::garray<GFxButtonAction>::resize_impl
 
 // FUNCTION: 0x0096FA10 GFxButtonCharacterDef::GFxButtonSoundDef::~GFxButtonSoundDef

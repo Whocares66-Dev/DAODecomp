@@ -692,13 +692,6 @@ void GASDateProto::setUTCSeconds(const GASFnCall &fn)
     }
 }
 
-#pragma inline_depth(0)
-GASObjectInterface::ObjectType EmitGASDateGetObjectType(const GASDate *p)
-{
-    return p->GASDate::GetObjectType();
-}
-
-#pragma inline_depth()
 // FUNCTION: 0x009C27B0
 void GASDateProto::setUTCMilliseconds(const GASFnCall &fn)
 {

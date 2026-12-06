@@ -11,13 +11,6 @@ extern const GASNameFunction g_gasMovieClipLoaderFunctionTable[];
 
 // FUNCTION: 0x009AEBB0 GASMovieClipLoader::GetObjectType
 
-#pragma inline_depth(0)
-GASObjectInterface::ObjectType EmitGASMovieClipLoaderGetObjectType(const GASMovieClipLoader *p)
-{
-    return p->GASMovieClipLoader::GetObjectType();
-}
-
-#pragma inline_depth()
 // FUNCTION: 0x009BAD10 GASMovieClipLoaderCtorFunction::GlobalCtor
 void GASMovieClipLoaderCtorFunction::GlobalCtor(const GASFnCall &call)
 {

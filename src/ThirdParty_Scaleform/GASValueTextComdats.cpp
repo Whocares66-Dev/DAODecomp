@@ -2,13 +2,6 @@
 #include "gfx/GFxValue.h"
 #include "gfx/GFxAction.h"
 
-#pragma inline_depth(0)
-void EmitGASValueDtor(GASValue *v)
-{
-    v->~GASValue();
-}
-#pragma inline_depth()
-
 void (GASValue::*SetActionString())(const GASString &);
 
 void (GASValue::*SetActionNumber())(GASNumber);

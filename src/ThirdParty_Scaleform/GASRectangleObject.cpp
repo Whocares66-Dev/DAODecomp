@@ -26,12 +26,6 @@ static void GFxObject_GetRectangleProperties(GASEnvironment *penv, GASObject *po
     pobj->GetConstMemberRaw(psc, "height", &params[GFxRectangle_Height]);
 }
 
-void EmitRectanglePropertyReader(GASEnvironment *env, GASObject *object,
-                                 GASValue properties[GFxRectangle_NumProperties])
-{
-    GFxObject_GetRectangleProperties(env, object, properties);
-}
-
 // FUNCTION: 0x009A5F80
 static void GFxRectangle_SetTopLeft(GASEnvironment *penv, const GASValue &val, GASRect &r)
 {
@@ -559,12 +553,6 @@ bool GASRectangleObject::SetMember(GASEnvironment *penv, const GASString &name, 
 
 // Emits GASRectangleObject::GetObjectType (returns Object_Rectangle = 0x11,
 // GASObjectInterface slot 2).
-#pragma inline_depth(0)
-GASObjectInterface::ObjectType ForceEmit_GASRectangleObject_GetObjectType(const GASRectangleObject *obj)
-{
-    return obj->GASRectangleObject::GetObjectType();
-}
-#pragma inline_depth()
 
 // FUNCTION: 0x009A79F0 GASRectangleObject::GetObjectType
 

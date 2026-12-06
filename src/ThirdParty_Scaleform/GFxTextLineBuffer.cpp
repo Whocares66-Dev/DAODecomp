@@ -29,42 +29,7 @@ const GFxTextLineBuffer::Line *GFxTextLineBuffer::GetLine(UInt lineIdxArg) const
 }
 
 #if defined(GFC_BUILD_DEBUG) && (defined(DEBUG_LINE_WIDTHS) || defined(DEBUG_VIS_RECT))
-static void DrawRect(GRenderer *prenderer, const GRenderer::Matrix &mat, const GRectF &rect, GColor color)
-{
-    GRenderer::Cxform colorCxform;
-    colorCxform.M_[0][0] = (1.0f / 255.0f) * color.GetRed();
-    colorCxform.M_[1][0] = (1.0f / 255.0f) * color.GetGreen();
-    colorCxform.M_[2][0] = (1.0f / 255.0f) * color.GetBlue();
-    colorCxform.M_[3][0] = (1.0f / 255.0f) * color.GetAlpha();
-    prenderer->SetCxform(colorCxform);
 
-    GPointF coords[4];
-    static const UInt16 indices[6] = {0, 1, 2, 2, 1, 3};
-
-    GRenderer::Matrix m(mat);
-    GRectF newRect;
-    GFx_RecalculateRectToFit16Bit(m, rect, &newRect);
-    prenderer->SetMatrix(m);
-
-    coords[0] = newRect.TopLeft();
-    coords[1] = newRect.TopRight();
-    coords[2] = newRect.BottomLeft();
-    coords[3] = newRect.BottomRight();
-
-    const SInt16 icoords[18] = {
-
-        (SInt16)coords[0].x, (SInt16)coords[0].y, (SInt16)coords[1].x, (SInt16)coords[1].y,
-        (SInt16)coords[2].x, (SInt16)coords[2].y, (SInt16)coords[3].x, (SInt16)coords[3].y};
-
-    prenderer->FillStyleColor(GColor(255, 255, 255, 255));
-    prenderer->SetVertexData(icoords, 9, GRenderer::Vertex_XY16i);
-
-    prenderer->SetIndexData(indices, 6, GRenderer::Index_16);
-    prenderer->DrawIndexedTriList(0, 0, 6, 0, 2);
-
-    prenderer->SetVertexData(0, 0, GRenderer::Vertex_None);
-    prenderer->SetIndexData(0, 0, GRenderer::Index_None);
-}
 #endif
 
 #ifdef GFC_BUILD_DEBUG
@@ -385,13 +350,6 @@ bool GFxTextLineBuffer::DrawMask(GFxDisplayContext &contextArg, const GRenderer:
     return true;
 }
 
-#pragma inline_depth(0)
-void ConstructLineBufferGeometry(void *storage)
-{
-    ::new (storage) GFxLineBufferGeometry;
-}
-
-#pragma inline_depth()
 // FUNCTION: 0x009AFA30
 void GFxTextLineBuffer::DrawUnderline(Float offxArg, Float offyArg, Float singleUnderlineHeightArg,
                                       Float singlePointWidthArg, const GRectF &hscrolledViewRectArg, SInt lineLengthArg,
@@ -1208,9 +1166,4 @@ GFxTextLineBuffer::~GFxTextLineBuffer()
     if (pCacheManager)
         pCacheManager->ReleaseBatchPackage(pBatchPackage);
     ClearLines();
-}
-
-Float EmitCaller(const GMatrix2D &m)
-{
-    return GFx_CalcHeightRatio(m);
 }

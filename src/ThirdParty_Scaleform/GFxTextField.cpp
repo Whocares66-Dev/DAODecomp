@@ -81,25 +81,6 @@ GFxTextKeyMap *GFxTextKeyMap::InitMacKeyMap()
     return InitWindowsKeyMap();
 }
 
-#pragma inline_depth(0)
-void EmitCharacterPropagateEvents(GFxCharacter &character, const GFxEventId &event, int *keyMask)
-{
-    character.GFxCharacter::PropagateMouseEvent(event);
-    character.GFxCharacter::PropagateKeyEvent(event, keyMask);
-}
-
-UInt EmitTextDocumentListenerOnKey(GFxTextDocView::DocumentListener &listener, GFxTextEditorKit &editor, UInt keyCode)
-{
-    return listener.GFxTextDocView::DocumentListener::Editor_OnKey(editor, keyCode);
-}
-
-UInt EmitGFxEditTextCharacterDef_GetResourceTypeCode(const GFxEditTextCharacterDef &def)
-{
-    return def.GFxEditTextCharacterDef::GetResourceTypeCode();
-}
-
-#pragma inline_depth()
-
 // FUNCTION: 0x009241D0
 void GASTextFieldProto::GetIMECompositionStringStyle(const GASFnCall &fnArg)
 {
@@ -145,34 +126,7 @@ struct LinkMouseSlot
     UInt8 Reserved[2];
 };
 
-__forceinline LinkMouseSlot *MouseSlots(GFxEditTextCharacter::CSSHolder *css)
-{
-    return reinterpret_cast<LinkMouseSlot *>(&css->UrlZones + 1);
-}
-
-__forceinline UInt32 &ZoneActive(GFxEditTextCharacter::CSSHolder::UrlZone &zone)
-{
-    return reinterpret_cast<UInt32 *>(&zone.SavedFmt + 1)[0];
-}
-
-__forceinline UInt32 &ZoneHover(GFxEditTextCharacter::CSSHolder::UrlZone &zone)
-{
-    return reinterpret_cast<UInt32 *>(&zone.SavedFmt + 1)[1];
-}
-
 #pragma inline_depth(0)
-__forceinline bool FindUrlRange(GRangeData<GFxEditTextCharacter::CSSHolder::UrlZone> *ranges, UPInt count,
-                                const GRange *pair, UPInt &i)
-{
-    do
-    {
-        if (ranges->Intersects(*pair))
-            return true;
-        ++i;
-        ++ranges;
-    } while (i < count);
-    return false;
-}
 
 } // namespace
 #pragma inline_depth()

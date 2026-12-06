@@ -195,11 +195,6 @@ bool GFxFontCacheManagerImpl::isOuterContourCW(const GCompoundShape &shapeArg) c
 static __declspec(noinline) bool GFx_ClipBitmapDesc(GFxBatchPackageData::BitmapDesc *bdArg,
                                                     const GRectF &visibleRectArg);
 
-bool EmitCall(GFxBatchPackageData::BitmapDesc *bdArg, const GRectF &visibleRectArg)
-{
-    return GFx_ClipBitmapDesc(bdArg, visibleRectArg);
-}
-
 // FUNCTION: 0x00973830 find_index_core
 template ptrdiff_t GFxFontCacheManagerImpl::VectorGlyphCacheType::container::find_index_core<
     GFxFontCacheManagerImpl::VectorGlyphKey>(const GFxFontCacheManagerImpl::VectorGlyphKey &, size_t) const;

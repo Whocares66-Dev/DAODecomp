@@ -14,14 +14,6 @@ extern const GASNameFunction g_gasBitmapDataFunctionTable[];
 
 // Emits GASBitmapData::GetObjectType (returns Object_BitmapData = 0x1A,
 // GASObjectInterface slot 2).
-#pragma inline_depth(0)
-
-GASObjectInterface::ObjectType ForceEmit_GASBitmapData_GetObjectType(const GASBitmapData *obj)
-{
-    return obj->GASBitmapData::GetObjectType();
-}
-
-#pragma inline_depth()
 
 // FUNCTION: 0x009A4EA0
 bool GASBitmapData::SetMember(GASEnvironment *env, const GASString &name, const GASValue &value,
