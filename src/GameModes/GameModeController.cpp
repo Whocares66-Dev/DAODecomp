@@ -1,9 +1,10 @@
 // The original translation unit of the object 0x0063FE70..0x00642BA0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
-#include "PCH/GamePCH.h"
 #define FADE_MAX(x) ((x) > 0.0f ? (x) : 0.0f)
 #define FADE_MIN(x) ((x) < 1.0f ? (x) : 1.0f)
+
+#include "PCH/GamePCH.h"
 #include <windows.h>
 #include "MapWithDescriptor.h"
 #undef CreateDirectory
@@ -268,10 +269,6 @@ template __declspec(noinline) list<unsigned int>::size_type list<unsigned int>::
 
 template __declspec(noinline) void list<unsigned int>::pop_front();
 
-} // namespace std
-
-namespace std
-{
 template __declspec(noinline) void list<SubAction *>::push_front(SubAction *const &);
 
 template __declspec(noinline) void list<SubAction *>::push_back(SubAction *const &);
@@ -306,11 +303,63 @@ static __forceinline Command *&ReadCurrentCommand(Core::ListQueue<Command *> &qu
     return queue.defaultValue;
 }
 
+#include "PCH/GUIPCH.h"
+#include "GameModeRequest.h"
+
 // From src/GameModes/0x0063FE70_GameModeController_HandleMessage_RawInputMessage.cpp
 // FUNCTION: 0x0063FE70
 void GameModeController::HandleMessage_RawInputMessage(void *msg)
 {
     Messages::Send(static_cast<Messages::Message *>(msg), Eclipse::GroupedInputMappings::Get());
+}
+
+// From src/Messaging/0x0063FE90_UserTogglePauseMessage_GetType.cpp
+// FUNCTION: 0x0063FE90
+void *UserTogglePauseMessage::GetType()
+{
+    if ((UserTogglePauseMessage::GetType::s_guard & 1) == 0)
+    {
+        UserTogglePauseMessage::GetType::s_guard = UserTogglePauseMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// From src/Messaging/0x0063FED0_ShutDownToStartMenuMessage_GetType.cpp
+// FUNCTION: 0x0063FED0
+void *ShutDownToStartMenuMessage::GetType()
+{
+    if ((ShutDownToStartMenuMessage::GetType::s_guard & 1) == 0)
+    {
+        ShutDownToStartMenuMessage::GetType::s_guard = ShutDownToStartMenuMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// From src/GameModes/0x0063FF10_GameModeRequest_FreeData.cpp
+// FUNCTION: 0x0063FF10
+void GameModeRequest::FreeData()
+{
+    if (data)
+    {
+        data->FreeContents();
+        if (data)
+        {
+            delete data;
+            data = 0;
+        }
+    }
 }
 
 // Keep the COMDAT out of line so callers use the executable's register
