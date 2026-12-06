@@ -1,27 +1,10 @@
 // The original translation unit of the object 0x00563500..0x005657D0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
-#include "PCH/GraphicsPCH.h"
-#ifndef NOMINMAX
-#define NOMINMAX
-#endif
-#ifndef WIN32
-#define WIN32
-#endif
-#pragma include_alias(                                                                                                 \
-    "NxMat34.h",                                                                                                       \
-    "C:/toolchains/physx281/PFiles/NVIDIA Corporation/NVIDIA PhysX SDK/v2.8.1/SDKs/Foundation/include/NxMat34.h")
-// clang-format off
-#pragma include_alias(<NxMat34.h>, <C:/toolchains/physx281/PFiles/NVIDIA Corporation/NVIDIA PhysX SDK/v2.8.1/SDKs/Foundation/include/NxMat34.h>)
-// clang-format on
-#pragma push_macro("min")
-#pragma push_macro("max")
-#undef min
-#undef max
-#include <NxPhysics.h>
+#include "PCH/PhysicsPCH.h"
+#include "dao_vc8_intrin.h"
+#include "Multithreading/SynchSafePointer.h"
 #include <cloth/NxCloth.h>
-#pragma pop_macro("max")
-#pragma pop_macro("min")
 #include "GraphicsStructures/ObjectNodeCloth.h"
 #include "Graphics/GraphicsDriver.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
