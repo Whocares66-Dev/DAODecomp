@@ -4679,6 +4679,16 @@ bool CCItem::IgnoresRequirements()
     return r;
 }
 
+// FUNCTION: 0x00755EB0
+template <>
+inline __declspec(noinline) void ECBase::ECDynArray<SmartData::Attribute<int> >::RemoveAt(unsigned int index)
+{
+    if (this->RawFirst() && index < this->size())
+    {
+        this->erase(this->begin() + index, this->begin() + index + 1);
+    }
+}
+
 // FUNCTION: 0x00755F60
 CCItem::~CCItem()
 {

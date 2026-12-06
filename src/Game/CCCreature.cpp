@@ -1,4 +1,4 @@
-// The original translation unit of the object 0x006A51C0..0x006C21C0 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x0069E480..0x006C21C0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
 #include "PCH/GamePCH.h"
@@ -169,6 +169,7 @@
 #include "EffectList.h"
 #include "HideAbilityHeaderMessage.h"
 #include "StringPairEntry.h"
+#include "MoveUpdateFrame.h"
 #include "TintBlock.h"
 #include "Graphics/MaterialObject.h"
 #include "WeaponSetRecord.h"
@@ -1758,6 +1759,42 @@ void CCCreature::SetAnimationPaused(unsigned char paused)
         GetLookAt()->Disable();
     else
         GetLookAt()->Enable();
+}
+
+// FUNCTION: 0x0069F6A0
+TintBlock &TintBlock::operator=(const TintBlock &source)
+{
+    TintBlock *s = const_cast<TintBlock *>(&source);
+    this->name = s->name;
+    Colour(0).Math::VectorUA4f::VectorUA4f(s->Colour(0));
+    Colour(1).Math::VectorUA4f::VectorUA4f(s->Colour(1));
+    Colour(2).Math::VectorUA4f::VectorUA4f(s->Colour(2));
+    Colour(3).Math::VectorUA4f::VectorUA4f(s->Colour(3));
+    Colour(4).Math::VectorUA4f::VectorUA4f(s->Colour(4));
+    Colour(5).Math::VectorUA4f::VectorUA4f(s->Colour(5));
+    Colour(6).Math::VectorUA4f::VectorUA4f(s->Colour(6));
+    Colour(7).Math::VectorUA4f::VectorUA4f(s->Colour(7));
+    Colour(8).Math::VectorUA4f::VectorUA4f(s->Colour(8));
+    Colour(9).Math::VectorUA4f::VectorUA4f(s->Colour(9));
+    return *this;
+}
+
+// From src/Game/0x0069F750_MoveUpdateFrame_MoveUpdateFrame.cpp
+// FUNCTION: 0x0069F750
+MoveUpdateFrame::MoveUpdateFrame()
+    : position(0.0f, 0.0f, 0.0f), facing(0.0f, 0.0f, 0.0f), groundNormal(0.0f, 0.0f, 0.0f)
+{
+    area = 0;
+    targetObject = 0;
+}
+
+// FUNCTION: 0x0069F7E0
+StringPairEntry &StringPairEntry::operator=(const StringPairEntry &source)
+{
+    this->kind = source.kind;
+    this->first = source.first;
+    this->second = source.second;
+    return *this;
 }
 
 // FUNCTION: 0x0069F930
@@ -4179,6 +4216,21 @@ void CCCreature::UpdateModelOnScreen()
     modelOnScreen = 1;
 }
 
+// FUNCTION: 0x006A4440
+unsigned char CCItem::IsDroppableByte(CCItem *item)
+{
+    return item->droppable;
+}
+
+// From src/Game/0x006A4450_CombatTreeSetRecord_CombatTreeSetRecord.cpp
+// FUNCTION: 0x006A4450
+CombatTreeSetRecord::CombatTreeSetRecord()
+{
+    weaponSet = CCCombatData::s_weaponSetNone.styleId;
+    name = CCCombatData::s_weaponSetNone.nameA;
+    desc = CCCombatData::s_weaponSetNone.nameB;
+}
+
 // FUNCTION: 0x006A44D0
 int CCCreature::IsStealthedHostileTo(int otherId)
 {
@@ -4264,6 +4316,66 @@ Math::Vector4f *CCCreature::GetStrikePoint(Math::Vector4f *out, int from)
         out->v = t.v;
     }
     return out;
+}
+
+// From src/Game/0x006A4F00_CAppearance_LoadFromCreatureTemplate.cpp
+// FUNCTION: 0x006A4F00
+bool __cdecl CAppearance::LoadFromCreatureTemplate(CAppearance *appearance, void *resref)
+{
+    struct
+    {
+        char bytes[20];
+    } list;
+    unsigned int root;
+    unsigned int elem;
+    int success;
+    unsigned char slot;
+    unsigned int index;
+    CExoGFF *gff = new CExoGFF(TemplateResourceAddress(*static_cast<const ECBase::ECString *>(resref)), 0x7eb);
+
+    if (gff->loaded == 0)
+    {
+        delete gff;
+        return false;
+    }
+
+    gff->GetRootStruct(&root);
+    ReadFromGff3(appearance, gff, &root, 0);
+    CCItem item(-1, 0);
+
+    if (gff->GetList(&list, &root, "Equip_ItemList") == 1)
+    {
+        index = 0;
+        if (gff->GetListCount(&list) > 0)
+        {
+            do
+            {
+                gff->GetListElement(&elem, &list, index);
+                success = 0;
+                if (gff->ReadFieldINT(&elem, "SetNumber", &success, -1) != 1)
+                {
+                    slot = SlotOfInventorySlot((unsigned char)gff->GetStructType(&elem));
+                    ResRef slotRes = gff->ReadFieldCResRef(&elem, "TemplateResRef", &success, CResRef(""));
+                    if (success != 0)
+                    {
+                        if (item.CCItem::LoadTemplate((CResRef *)&slotRes, false, 0) && slot != 0xff)
+                        {
+                            appearance->SetSlotBaseItem(slot, item.baseItemRow);
+                            static_cast<CAppearance *volatile &>(appearance)->SetSlotVariation(slot, item.variation);
+                            appearance->SetSlotMaterialType(slot, item.materialType.Get());
+                            appearance->SetSlotTintOverride(slot, item.tintOverride);
+                            static_cast<CAppearance *volatile &>(appearance)->SetSlotHeraldry(slot, item.heraldry);
+                        }
+                    }
+                }
+                index = index + 1;
+            } while (index < gff->GetListCount(&list));
+        }
+        delete gff;
+        return true;
+    }
+    delete gff;
+    return false;
 }
 
 // From src/Game/0x006A51C0_CCCreature_GetSyncTreeName.cpp
