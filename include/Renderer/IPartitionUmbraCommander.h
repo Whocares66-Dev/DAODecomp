@@ -24,8 +24,6 @@ struct IRenderableNode_data
 };
 } // namespace Graphics
 
-#include "Math/Vector3f.h"
-
 struct __declspec(align(16)) Vector4
 {
     float x, y, z, w;

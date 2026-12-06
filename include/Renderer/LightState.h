@@ -5,7 +5,7 @@ namespace Graphics
 {
 class Texture;
 }
-#include "Math/Matrix4x4f.h"
+#include "Math/Vector4f.h"
 #include "Renderer/ShaderControlBooleans.h"
 #include <vector>
 #include "ECBase/ECDynArray.h"

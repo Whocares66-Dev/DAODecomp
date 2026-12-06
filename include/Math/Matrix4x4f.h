@@ -5,14 +5,10 @@
 #include <string.h>
 #include <math.h>
 #include <dao_x87.h>
+#include "Math/MathPi.h"
 
 namespace Math
 {
-static const float PI = 3.1415927f;
-inline float DegreesToRadians(float degrees)
-{
-    return degrees * (PI / 180.0f);
-}
 
 class Matrix4x4f
 {
