@@ -109,7 +109,7 @@ WStringMap<Multithreading::SynchSafePointer<int> > s_sharedTargets(
 
 Renderer::FrameBufferEffects g_loadedFrameBufferEffects(3);                     // 0x00ACE5A0, .bss 0x00C1EAB0
 Renderer::FrameBufferEffects g_screenFrameBufferEffects(3);                     // 0x00ACE5C0, .bss 0x00C1EAC4
-ECBase::ECDynArray<void *> g_autoClearResources(0);                             // 0x00ACE5E0, .bss 0x00C1EAD8
+ECBase::ECDynArray<Renderer::FBRenderTargetResource *> g_autoClearResources(0); // 0x00ACE5E0, .bss 0x00C1EAD8
 Multithreading::Mutex g_renderTargetMutex(1, 0);                                // 0x00ACE600, .bss 0x00C1EAE8
 ECBase::ECDynArray<ECBase::ECString> Renderer::s_loadedFBEffectFileNames(0);    // 0x00ACE620, .bss 0x00C1EB08
 Multithreading::SynchSafePointer<void> Renderer::g_areaColorCurveTexture(0);    // 0x00ACE640, .bss 0x00C1EB18
@@ -772,8 +772,8 @@ void ::Renderer::FrameBufferEffects::SendEvent(void *arg)
 // FUNCTION: 0x00456D20
 void ::Renderer::FrameBufferEffects::ClearTargets()
 {
-    void **begin;
-    void **end;
+    FBRenderTargetResource **begin;
+    FBRenderTargetResource **end;
     g_autoClearResources.GetRange(&begin, &end);
     Graphics::GraphicsDriver *drv = (Graphics::GraphicsDriver *)Graphics::GetCurrentDriver();
     ::Renderer::ClearColor c;
@@ -782,9 +782,9 @@ void ::Renderer::FrameBufferEffects::ClearTargets()
     c.b = 0.0f;
     c.a = 0.0f;
     drv->GetClearColor(&c.r, &c.g, &c.b, &c.a);
-    for (void **it = begin; it < end; ++it)
+    for (FBRenderTargetResource **it = begin; it < end; ++it)
     {
-        FBRenderTargetResource *res = static_cast<FBRenderTargetResource *>(*it);
+        FBRenderTargetResource *res = *it;
         Graphics::RenderTarget *target = res->renderTarget;
         drv->SetRenderTargetTexture(target, 0, 1, 1);
         ::Renderer::ClearColor cc = res->GetClearColor();
@@ -886,7 +886,7 @@ namespace Renderer
 // FUNCTION: 0x00456F70
 void FrameBufferEffects::RemoveAutoClearTarget(void *target)
 {
-    g_autoClearResources.RemoveValue(target);
+    g_autoClearResources.RemoveValue(*(FBRenderTargetResource **)&target);
 }
 } // namespace Renderer
 
@@ -967,7 +967,7 @@ void FrameBufferEffects::Add(void *effect, unsigned char sort)
 {
     if (effect != 0)
     {
-        reinterpret_cast<std::vector<void *> *>(&effects)->push_back(effect);
+        effects.push_back(*(FrameBufferEffect **)&effect);
         if (sort != 0)
         {
             Sort();
@@ -1116,7 +1116,7 @@ void Renderer::QueueFBEffectRequest(FrameBufferEffect *owner, const ECBase::ECSt
 // FUNCTION: 0x00457B30
 void Renderer::AddClearedResource(void *effect)
 {
-    g_autoClearResources.push_back(effect);
+    g_autoClearResources.push_back(*(FBRenderTargetResource **)&effect);
 }
 
 // FUNCTION: 0x00457B40

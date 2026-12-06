@@ -39,11 +39,6 @@ bool Renderer::ADAttributeAffinity::Matches(void *node)
     return (attributeMask & ((Graphics::IRenderableNode *)node)->flags) ? true : false;
 }
 
-Renderer::ADAttributeAffinity *CreateADAttributeAffinityForVerification()
-{
-    return new Renderer::ADAttributeAffinity;
-}
-
 // Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.
 int Renderer::ADAttributeAffinity::GetKind()
 {

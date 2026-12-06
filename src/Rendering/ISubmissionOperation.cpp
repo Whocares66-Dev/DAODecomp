@@ -521,11 +521,6 @@ bool Renderer::SubmissionClass::GetFirstObjectMaterial(void **out)
     return false;
 }
 
-Renderer::SSShadowsEnabled *CreateSSShadowsEnabledForVerification()
-{
-    return new Renderer::SSShadowsEnabled;
-}
-
 // Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.
 int Renderer::SSShadowsEnabled::vf08()
 {

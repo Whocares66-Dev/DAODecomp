@@ -274,6 +274,142 @@ void Renderer::ShadowMaps::Partition::SetUmbraCameraParameters(void *settings, v
     umbraCamera->setParameters(size, size, 1, 1.0f, 1.0f);
 }
 
+namespace Renderer
+{
+namespace ShadowMaps
+{
+// StopPartition passes the active partition in ECX. The target binding itself
+// uses global state.
+// FUNCTION: 0x004517C0
+void __fastcall RestoreTarget(Partition *)
+{
+    BindMainRenderTarget(0);
+}
+
+} // namespace ShadowMaps
+
+} // namespace Renderer
+
+// FUNCTION: 0x004517D0
+bool Renderer::ShadowMaps::Partition::HasCasters() const
+{
+    return casterCount > 0 ? true : false;
+}
+
+// FUNCTION: 0x004517E0
+void Renderer::ShadowMaps::Partition::SetCell(void *cell)
+{
+    umbraCamera->setCell(static_cast<Umbra::Cell *>(cell));
+}
+
+// FUNCTION: 0x004517F0
+void Renderer::ShadowMaps::Partition::Invalidate()
+{
+    previousBoundsValid = false;
+}
+
+namespace Renderer
+{
+namespace ShadowMaps
+{
+// FUNCTION: 0x00451800
+void SetEnabled(unsigned char enabled)
+{
+    if (enabled != 0)
+    {
+        s_flags = s_flags | 2;
+        return;
+    }
+    s_flags = s_flags & 0xfffffffd;
+}
+
+// FUNCTION: 0x00451820
+bool IsEnabled()
+{
+    unsigned char enabled = (unsigned char)((s_flags >> 1) & 1);
+    return enabled;
+}
+
+// FUNCTION: 0x00451830
+void *GetNearPartition()
+{
+    if (s_nearPartitionIndex != -1)
+    {
+        return s_partitions + s_nearPartitionIndex;
+    }
+    return 0;
+}
+
+// FUNCTION: 0x00451850
+void *GetFarPartition()
+{
+    if (s_farPartitionIndex != -1)
+    {
+        return s_partitions + s_farPartitionIndex;
+    }
+    return 0;
+}
+
+// FUNCTION: 0x00451870
+void *GetCurrentPartition()
+{
+    if ((s_flags & 3) != 0 && s_currentPartitionIndex != -1)
+    {
+        return s_partitions + s_currentPartitionIndex;
+    }
+    return 0;
+}
+
+// FUNCTION: 0x004518A0
+unsigned int GetPartitionMask(int index)
+{
+    if (index != -1)
+    {
+        return 1u << index;
+    }
+    return 0xffffffff;
+}
+
+// FUNCTION: 0x004518C0
+void GetFrameStamp(int *out)
+{
+    *out = 0;
+    out[1] = s_frameStamp;
+}
+
+// FUNCTION: 0x004518E0
+void BlurPartition(int index)
+{
+    if (g_graphicsDetailLevel >= 2 && index == 0 && (s_flags & 3) != 0)
+    {
+        FrameBufferStage *stage = static_cast<FrameBufferStage *>(s_partitions->blurStage);
+        stage->RunOwnEvent();
+    }
+}
+
+// FUNCTION: 0x00451910
+void BindBackbuffer()
+{
+    if ((s_flags & 3) != 0)
+    {
+        BindMainRenderTarget(0);
+    }
+}
+
+// FUNCTION: 0x00451930
+void ReleaseCommander()
+{
+    if (g_pIPartitionUmbraCommander)
+    {
+        delete g_pIPartitionUmbraCommander;
+        g_pIPartitionUmbraCommander = 0;
+    }
+}
+
+} // namespace ShadowMaps
+
+} // namespace Renderer
+
 // FUNCTION: 0x00451950 Vector3f::Vector3f
 
 // FUNCTION: 0x00451960 Vector3f::UnitX
@@ -321,7 +457,35 @@ Vector3 Vector3::Normalized(const Vector3 &v)
     return out;
 }
 
+// FUNCTION: 0x00451AF0
+Vector3 *Vector3::Cross(Vector3 *out, const Vector3 *a, const Vector3 *b)
+{
+    out->x = a->y * b->z - a->z * b->y;
+    out->y = a->z * b->x - a->x * b->z;
+    out->z = b->y * a->x - b->x * a->y;
+    return out;
+}
+
 // FUNCTION: 0x00451B30 Math::Matrix4x4f::operator=
+
+// From src/Core/0x00451B60_Math_Matrix4x4f_Multiply.cpp
+// FUNCTION: 0x00451B60
+Math::Matrix4x4f *__cdecl Math::Matrix4x4f::Multiply(Matrix4x4f *out, Matrix4x4f *a, Matrix4x4f *b)
+{
+    int d = (int)out - (int)a;
+    const __m128 *pa = (const __m128 *)a;
+    const __m128 *pb = (const __m128 *)b;
+    for (int i = 0; i < 4; ++i)
+    {
+        __m128 *po = (__m128 *)((char *)out + ((char *)pa - (char *)a));
+        *po = _mm_mul_ps(_mm_shuffle_ps(*pa, *pa, 0x00), pb[0]);
+        *po = _mm_add_ps(_mm_mul_ps(_mm_shuffle_ps(*pa, *pa, 0x55), pb[1]), *po);
+        *po = _mm_add_ps(_mm_mul_ps(_mm_shuffle_ps(*pa, *pa, 0xaa), pb[2]), *po);
+        *po = _mm_add_ps(_mm_mul_ps(_mm_shuffle_ps(*pa, *pa, 0xff), pb[3]), *po);
+        pa = pa + 1;
+    }
+    return out;
+}
 
 // FUNCTION: 0x00451C10 Math::AABB::AABB
 
@@ -329,6 +493,22 @@ Vector3 Vector3::Normalized(const Vector3 &v)
 
 // FUNCTION: 0x00451C70 Math::Sphere::~Sphere
 // FUNCTION: 0x00451C80 Math::Sphere::`scalar deleting destructor'
+
+// the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
+int Math::CollisionObject::vf08()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void Math::CollisionObject::vf04(void *)
+{
+}
+
+// FUNCTION: 0x00451CA0 Math::Plane::~Plane
+inline Math::Plane::~Plane()
+{
+}
 
 // FUNCTION: 0x00451D00
 void Renderer::ShadowMaps::Partition::Reset()
@@ -682,181 +862,9 @@ void ResolveCasterVisibility(void *value)
     }
 }
 
-// StopPartition passes the active partition in ECX. The target binding itself
-// uses global state.
-// FUNCTION: 0x004517C0
-void __fastcall RestoreTarget(Partition *)
-{
-    BindMainRenderTarget(0);
-}
-
 } // namespace ShadowMaps
 
 } // namespace Renderer
-
-// FUNCTION: 0x004517D0
-bool Renderer::ShadowMaps::Partition::HasCasters() const
-{
-    return casterCount > 0 ? true : false;
-}
-
-// FUNCTION: 0x004517E0
-void Renderer::ShadowMaps::Partition::SetCell(void *cell)
-{
-    umbraCamera->setCell(static_cast<Umbra::Cell *>(cell));
-}
-
-// FUNCTION: 0x004517F0
-void Renderer::ShadowMaps::Partition::Invalidate()
-{
-    previousBoundsValid = false;
-}
-
-namespace Renderer
-{
-namespace ShadowMaps
-{
-// FUNCTION: 0x00451800
-void SetEnabled(unsigned char enabled)
-{
-    if (enabled != 0)
-    {
-        s_flags = s_flags | 2;
-        return;
-    }
-    s_flags = s_flags & 0xfffffffd;
-}
-
-// FUNCTION: 0x00451820
-bool IsEnabled()
-{
-    unsigned char enabled = (unsigned char)((s_flags >> 1) & 1);
-    return enabled;
-}
-
-// FUNCTION: 0x00451830
-void *GetNearPartition()
-{
-    if (s_nearPartitionIndex != -1)
-    {
-        return s_partitions + s_nearPartitionIndex;
-    }
-    return 0;
-}
-
-// FUNCTION: 0x00451850
-void *GetFarPartition()
-{
-    if (s_farPartitionIndex != -1)
-    {
-        return s_partitions + s_farPartitionIndex;
-    }
-    return 0;
-}
-
-// FUNCTION: 0x00451870
-void *GetCurrentPartition()
-{
-    if ((s_flags & 3) != 0 && s_currentPartitionIndex != -1)
-    {
-        return s_partitions + s_currentPartitionIndex;
-    }
-    return 0;
-}
-
-// FUNCTION: 0x004518A0
-unsigned int GetPartitionMask(int index)
-{
-    if (index != -1)
-    {
-        return 1u << index;
-    }
-    return 0xffffffff;
-}
-
-// FUNCTION: 0x004518C0
-void GetFrameStamp(int *out)
-{
-    *out = 0;
-    out[1] = s_frameStamp;
-}
-
-// FUNCTION: 0x004518E0
-void BlurPartition(int index)
-{
-    if (g_graphicsDetailLevel >= 2 && index == 0 && (s_flags & 3) != 0)
-    {
-        FrameBufferStage *stage = static_cast<FrameBufferStage *>(s_partitions->blurStage);
-        stage->RunOwnEvent();
-    }
-}
-
-// FUNCTION: 0x00451910
-void BindBackbuffer()
-{
-    if ((s_flags & 3) != 0)
-    {
-        BindMainRenderTarget(0);
-    }
-}
-
-// FUNCTION: 0x00451930
-void ReleaseCommander()
-{
-    if (g_pIPartitionUmbraCommander)
-    {
-        delete g_pIPartitionUmbraCommander;
-        g_pIPartitionUmbraCommander = 0;
-    }
-}
-
-} // namespace ShadowMaps
-
-} // namespace Renderer
-
-// FUNCTION: 0x00451AF0
-Vector3 *Vector3::Cross(Vector3 *out, const Vector3 *a, const Vector3 *b)
-{
-    out->x = a->y * b->z - a->z * b->y;
-    out->y = a->z * b->x - a->x * b->z;
-    out->z = b->y * a->x - b->x * a->y;
-    return out;
-}
-
-// From src/Core/0x00451B60_Math_Matrix4x4f_Multiply.cpp
-// FUNCTION: 0x00451B60
-Math::Matrix4x4f *__cdecl Math::Matrix4x4f::Multiply(Matrix4x4f *out, Matrix4x4f *a, Matrix4x4f *b)
-{
-    int d = (int)out - (int)a;
-    const __m128 *pa = (const __m128 *)a;
-    const __m128 *pb = (const __m128 *)b;
-    for (int i = 0; i < 4; ++i)
-    {
-        __m128 *po = (__m128 *)((char *)out + ((char *)pa - (char *)a));
-        *po = _mm_mul_ps(_mm_shuffle_ps(*pa, *pa, 0x00), pb[0]);
-        *po = _mm_add_ps(_mm_mul_ps(_mm_shuffle_ps(*pa, *pa, 0x55), pb[1]), *po);
-        *po = _mm_add_ps(_mm_mul_ps(_mm_shuffle_ps(*pa, *pa, 0xaa), pb[2]), *po);
-        *po = _mm_add_ps(_mm_mul_ps(_mm_shuffle_ps(*pa, *pa, 0xff), pb[3]), *po);
-        pa = pa + 1;
-    }
-    return out;
-}
-
-// the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
-int Math::CollisionObject::vf08()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
-void Math::CollisionObject::vf04(void *)
-{
-}
-
-// FUNCTION: 0x00451CA0 Math::Plane::~Plane
-inline Math::Plane::~Plane()
-{
-}
 
 // From src/Core/0x00452EF0_Math_Vector4f_NormalizedW.cpp
 // FUNCTION: 0x00452EF0

@@ -75,6 +75,7 @@
 #include "Animation/ModelAnimationNode.h"
 #include "Math/Float4.h"
 #include "Math/PointUA4f.h"
+#include "Gff4/FlatFile.h"
 #include <stdlib.h>
 
 ECBase::ECString GraphicsStructures::Object::s_rootBoneName(L"Root");

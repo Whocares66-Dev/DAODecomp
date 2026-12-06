@@ -3,6 +3,9 @@
 
 #include "CCCombatData.h"
 #include "CCParty.h"
+#include "CClientOptions.h"
+#include "CreatureAbilities.h"
+#include "Gff4/FlatFile.h"
 #include "LodManager.h"
 #include <algorithm>
 #include "AnimBase.h"
