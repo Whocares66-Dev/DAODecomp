@@ -206,3 +206,30 @@ The library's objects (w23, restored: `FeslCore.cpp`, `ConnectionManagerImpl.cpp
 Open: the connection state handlers' reply code and the state machine core (0x00434..0x00436), the achievement and
 user managers' EASTL containers (0x00437..0x00443) and the remaining request builders are still free functions over
 private structs in fragment files; each is rewritten as the class's member against the real types and daochecked.
+
+## 7. Proving object boundaries from the exe (tools/tu_bounds.py)
+
+`tools/tu_map.py` infers objects from names and calls; `tools/tu_bounds.py` solves for the boundaries the exe itself
+forces, and leaves the rest unknown. Principle: the link appended every object's contribution to every section in one
+order, one run per object per section. Constraints (non-COMDAT items only; template statics, type descriptors,
+literals, vftables and widely referenced items are exempt):
+
+- Impossible cut (same object): two .data/.bss items, or two EH handler stubs, in the reverse of their owners' code
+  order; a custom register convention (callee and callers one file, `tools/link/conventions.py`); one `__FILE__`.
+- Forced cut: a /Z7 debug-bucket change, a library change (runs of at most 8 functions between two runs of one
+  library are its header code or ICF keepers), a `_bad_alloc_Message` .data run or `__FILE__` window with one free
+  position. Two identical copies of a non-template function give a window.
+
+First run (exe GOG 1.05, 33,626 main .text functions): 41 forced cuts (9 debug bucket, 30 library, 2 marker),
+6,138 impossible positions (3,445 conventions, 883 `__FILE__`, 1,433 .bss, 377 .data), 27,447 positions with no
+constraint. Only 2 runs between forced cuts are proven single objects (two import thunks). Of tu_map's 1,626 cuts, 84
+sit at impossible positions. Held-out checks: no disagreement; the outer cuts
+agree where forced (0x00401000, 0x0041CAD0, 0x00443FC0, 0x00A454D0); every inner known cut is
+unconstrained by the exe evidence the solve reads (CNetLayer's came from /EHs and file blocks, Fesl's from marker
+counts and call direction, CCTrigger's and ScriptCommand's from class interleaving). Not exempt from error: an
+extern global used by one function of another object reads as that object's item; initializer slots are therefore
+not used as proofs (their owners come from the globals' first users).
+
+Not done: inlining of non-inline functions as a same-unit proof (needs our sources' inline/non-inline knowledge),
+.CRT$XCU unit-block parsing (k live, k zeros per template static) as a per-object item, and `tools/emit_order.py`
+as supporting evidence.
