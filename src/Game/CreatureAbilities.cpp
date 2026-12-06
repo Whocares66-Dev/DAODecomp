@@ -1431,3 +1431,88 @@ unsigned char AbilityChains::s_built;
 // FUNCTION: 0x0062B140 ECBase::ECDynArray<QueuedAbility>::IndexOf
 
 // FUNCTION: 0x0062A120 SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>
+
+// FUNCTION: 0x0062B630 SmartData::Attribute<ECBase::ECDynArray<AbilityInstance *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
+
+// FUNCTION: 0x0062B6B0
+template <>
+void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<AbilityInstance *> >::GetMemberName(
+    ECBase::ECDynArray<AbilityInstance *> *array, unsigned int index)
+{
+    static ECBase::ECString s_name;
+    s_name.IntToWide(index);
+    return &s_name;
+}
+
+// FUNCTION: 0x0062B730 SmartData::Attribute<ECBase::ECDynArray<AbilityInstance *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
+
+// FUNCTION: 0x0062B750
+template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<AbilityInstance *> >::GetValue()
+{
+    AbilityInstance **p = view->GetOrDefault(index);
+    if (*p != 0)
+        return (void *)((char *)*p + 0x1c);
+    return (void *)0;
+}
+
+// FUNCTION: 0x0062B790 SmartData::Attribute<ECBase::ECDynArray<AbilityInstance *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
+// FUNCTION: 0x0062B7C0 SmartData::Attribute<ECBase::ECDynArray<AbilityGUIInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
+
+// FUNCTION: 0x0062B840
+template <>
+void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<AbilityGUIInfo *> >::GetMemberName(
+    ECBase::ECDynArray<AbilityGUIInfo *> *array, unsigned int index)
+{
+    static ECBase::ECString s_name;
+    s_name.IntToWide(index);
+    return &s_name;
+}
+
+// FUNCTION: 0x0062B8C0 SmartData::Attribute<ECBase::ECDynArray<AbilityGUIInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
+// FUNCTION: 0x0062B8E0 SmartData::Attribute<ECBase::ECDynArray<AbilityGUIInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
+
+// FUNCTION: 0x0062B910
+template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<AbilityGUIInfo *> >::GetValue()
+{
+    AbilityGUIInfo **p = view->GetOrDefault(index);
+    if (*p != 0)
+        return (void *)((char *)*p + 0x1c);
+    return (void *)0;
+}
+
+// FUNCTION: 0x0062B9E0 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
+// FUNCTION: 0x0062BA50 SmartData::operator==<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>
+// FUNCTION: 0x0062BB40 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
+// FUNCTION: 0x0062BB60 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
+
+// FUNCTION: 0x0062BB90
+template <>
+void *SmartData::ArrayMemberIteratorImpl<
+    ECBase::ECDynArray<SmartData::Attribute<AbilityInstance *, SmartData::PointerMemberLookup> > >::GetValue()
+{
+    return (void *)&(*container)[index];
+}
+
+// FUNCTION: 0x0062D060 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+// FUNCTION: 0x0062D0E0 ECBase::ECDynArray<SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::ECDynArray
+// FUNCTION: 0x0062D1A0 SmartData::Attribute<ECBase::ECDynArray<AbilityInstance *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+// FUNCTION: 0x0062D220 SmartData::Attribute<ECBase::ECDynArray<AbilityGUIInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+// FUNCTION: 0x0062D310 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Set
+// FUNCTION: 0x0062E3D0 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetFromText
+
+namespace SmartData
+{
+template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<AbilityGUIInfo *> >::IsValid()
+{
+    return index >= 0 && index < (int)view->size();
+}
+template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<AbilityInstance *> >::IsValid()
+{
+    return index >= 0 && index < (int)view->size();
+}
+template <>
+bool ArrayMemberIteratorImpl<ECBase::ECDynArray<Attribute<AbilityInstance *, PointerMemberLookup> > >::IsValid()
+{
+    return index >= 0 && index < (int)container->size();
+}
+} // namespace SmartData

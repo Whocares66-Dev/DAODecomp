@@ -481,6 +481,16 @@ extern unsigned char g_objectGlowEnabled;
 #include "AnimEvent.h"
 #include "CommandParameterBlock.h"
 
+// FUNCTION: 0x00759FE0
+template <> inline void *SmartData::Attribute<AbilityInstance *, SmartData::PointerMemberLookup>::CreateMemberIterator()
+{
+    if (value != 0)
+    {
+        return static_cast<SmartData::IAttribute *>(value)->CreateMemberIterator();
+    }
+    return 0;
+}
+
 template __declspec(noinline)
 WideStringStream &WideStringStream::operator<< <unsigned long>(unsigned long); // 0x00705A30
 
@@ -2190,3 +2200,5 @@ void SEffectsHolder::SetFadeScale(float)
 }
 
 // FUNCTION: 0x006A4830 ECBase::ECDynArray<CGameEffect* >::At
+
+// FUNCTION: 0x0075A0A0 SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName

@@ -20851,3 +20851,5 @@ MapWithDescriptor DAT_00c34a20((LocString()));
 // FUNCTION: 0x00AD0D80 `dynamic initializer for 'DAT_00c34a58''
 // FUNCTION: 0x00AD6E50 `dynamic atexit destructor for 'DAT_00c34a58''
 MapWithDescriptor DAT_00c34a58((LocString()));
+
+// FUNCTION: 0x00666EE0 ECBase::ECDynArray<Command *>::At

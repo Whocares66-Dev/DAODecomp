@@ -31,3 +31,13 @@ Messages::Message *Messages::FromBindingText(const ECBase::ECString &text)
     }
     return result;
 }
+
+Messages::Message *Messages::BindingTextRegistry::CreateByHash(unsigned int hash)
+{
+    BindingTextEntries::iterator it = entries.find(hash);
+    if (it != entries.end())
+    {
+        return it->second.create();
+    }
+    return 0;
+}

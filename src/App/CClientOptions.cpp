@@ -115,6 +115,15 @@ void __cdecl SetTextureQuality(int level);
 #undef CreateDirectory
 #endif
 
+// FUNCTION: 0x005DDE30
+template <> inline void *SmartData::Attribute<TlkString, SmartData::NoMemberLookup>::GetTextInto(void *out)
+{
+    LocString *loc = (LocString *)this->GetValueAddress();
+    void *text = loc->GetText();
+    ((ECBase::ECString *)out)->operator=(*(ECBase::ECString *)text);
+    return out;
+}
+
 namespace SmartData
 {
 template <>
@@ -1559,3 +1568,35 @@ Graphics::DisplayModeEntry ECBase::ECDynArray<Graphics::DisplayModeEntry>::s_def
 // FUNCTION: 0x005E3D00 ECBase::ECDynArray<SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::ECDynArray<SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >
 
 // FUNCTION: 0x005E7D10 ECBase::ECDynArray<ECBase::ECDynArray<ECBase::ECString> >::ECDynArray<ECBase::ECDynArray<ECBase::ECString> >
+
+// FUNCTION: 0x005DFF20
+template <>
+bool SmartData::ArrayMemberIteratorImpl<
+    ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup> > >::IsValid()
+{
+    return index >= 0 && index < (int)container->size();
+}
+
+// FUNCTION: 0x005E0040
+template <>
+void *SmartData::ArrayMemberIteratorImpl<
+    ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup> > >::GetValue()
+{
+    return (void *)&(*container)[index];
+}
+
+// FUNCTION: 0x005E0700
+template <>
+void *SmartData::ArrayMemberIteratorImpl<
+    ECBase::ECDynArray<SmartData::Attribute<int, SmartData::NoMemberLookup> > >::GetValue()
+{
+    return (void *)&(*container)[index];
+}
+
+// FUNCTION: 0x0062BBC0 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::FindMember
+
+// FUNCTION: 0x005E06A0
+template <> void *ECBase::ECDynArray<SmartData::Attribute<int, SmartData::NoMemberLookup> >::At(unsigned int index)
+{
+    return index < size() ? &(*this)[index] : &s_default;
+}

@@ -174,6 +174,27 @@ template <> Math::Vector4f *FixedArray<Math::Vector4f>::At(unsigned int index) c
 // Defined in src/Game/CCCreatureTextHelpers.cpp (folds with 0x006BFB00).
 template <> ECBase::ECString SmartData::Attribute<ItemRepository *, SmartData::IndexedPointerMemberLookup>::GetText();
 
+// FUNCTION: 0x0074D530
+template <>
+inline void *SmartData::Attribute<ItemRepository *, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
+                                  SmartData::ObserverNotification>::CreateMemberIterator()
+{
+    void *owner = value;
+    if (owner != 0)
+    {
+        void *mem = ::operator new(0xc);
+        if (mem != 0)
+        {
+            ((PointerArrayMemberIteratorImpl<ItemRepository> *)mem)
+                ->PointerArrayMemberIteratorImpl<ItemRepository>::PointerArrayMemberIteratorImpl();
+            ((PointerArrayMemberIteratorImpl<ItemRepository> *)mem)->view = (ItemRepository *)owner;
+            ((PointerArrayMemberIteratorImpl<ItemRepository> *)mem)->index = 0;
+            return mem;
+        }
+    }
+    return 0;
+}
+
 Messages::ClassInfo CCPlaceable::s_classInfo = {-1, 0};
 
 inline Resources::~Resources()
@@ -3446,3 +3467,53 @@ MapWithDescriptor DAT_00c36f28((LocString()));
 // FUNCTION: 0x00AD22C0 `dynamic initializer for 'DAT_00c36f60''
 // FUNCTION: 0x00AD7A70 `dynamic atexit destructor for 'DAT_00c36f60''
 MapWithDescriptor DAT_00c36f60((LocString()));
+
+// FUNCTION: 0x0074D3B0 SmartData::Attribute<ItemRepository *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+
+// FUNCTION: 0x0074D3F0
+template <>
+void *SmartData::IndexedPointerMemberLookup<ItemRepository *>::GetMemberName(ItemRepository *, unsigned int index)
+{
+    static ECBase::ECString s_name;
+    s_name.IntToWide(index);
+    return &s_name;
+}
+
+// FUNCTION: 0x0074D4B0 SmartData::Attribute<ItemRepository *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
+// FUNCTION: 0x0074D510 SmartData::Attribute<ItemRepository *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
+
+// FUNCTION: 0x007510E0
+template <>
+SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::ExternalStorage,
+                     SmartData::ObserverNotification>::Attribute(const ECBase::ECString &)
+{
+}
+
+// FUNCTION: 0x00751110 SmartData::Attribute<ItemRepository *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+
+namespace SmartData
+{
+template <> bool PointerArrayMemberIteratorImpl<ItemRepository>::IsValid()
+{
+    return index >= 0 && index < location->CountItems();
+}
+template <> void *PointerArrayMemberIteratorImpl<ItemRepository>::GetValue()
+{
+    return location->GetItemAttributeByIndex(index);
+}
+} // namespace SmartData
+
+template <> ECBase::ECString SmartData::Attribute<ItemRepository *, SmartData::IndexedPointerMemberLookup>::GetText()
+{
+    ECBase::ECString result;
+    ECBase::ECString::AssignInt(reinterpret_cast<int>(Get()), &result);
+    return result;
+}
+
+// FUNCTION: 0x0074BF90
+template <> Math::Vector4f *FixedArray<Math::Vector4f>::At(unsigned int index) const
+{
+    if (index >= count)
+        return &s_default;
+    return static_cast<Math::Vector4f *>(data) + index;
+}

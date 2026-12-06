@@ -1182,3 +1182,5 @@ void TexManager::PreloadTexture(TextureManager::TexturePtr *resource, const void
     if (resource && data && resource->target)
         TextureManager::Get()->MakeTextureHandle(data, size, resource, false);
 }
+
+// FUNCTION: 0x004F7140 WStringMap<Multithreading::SynchSafePointer<Graphics::Texture> >::GetOrDefault

@@ -2161,3 +2161,36 @@ double DAT_00c2b2d0 = std::numeric_limits<double>::infinity();
 
 // FUNCTION: 0x00ACEAF0 `dynamic initializer for 'DAT_00c2b2d8''
 // FUNCTION: 0x00ACEB00 `dynamic initializer for 'DAT_00c2b2d0''
+
+template <> unsigned int ECBase::ECDeque<unsigned int>::s_default;
+
+// FUNCTION: 0x004A64F0
+template <> unsigned int ECBase::ECDeque<unsigned int>::PopFront()
+{
+    if (this->empty())
+    {
+        return s_default;
+    }
+    const unsigned int &value = this->front();
+    this->pop_front();
+    return value;
+}
+
+// FUNCTION: 0x004A6790
+template <> void ECBase::ECDynArray<DADM::MessageEntry *>::Clear(bool release)
+{
+    unsigned int count = size();
+    for (unsigned int i = 0; i < count; ++i)
+    {
+        delete ElementAt(i);
+    }
+    if (release)
+    {
+        erase(begin(), end());
+        std::vector<DADM::MessageEntry *>().swap(*this);
+    }
+    else
+    {
+        resize(0, 0);
+    }
+}

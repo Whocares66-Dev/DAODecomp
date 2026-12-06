@@ -3,6 +3,11 @@
 
 #include "Messages/DataStream.h"
 #include "GUI/PrintToConsoleMessage.h"
+#include "GUI/PrintToLogMessage.h"
+#include "GUI/PrintToLogWindowMessage.h"
+#include "GUI/RunConsoleCommandMessage.h"
+#include "GUI/RunClientScriptMessage.h"
+#include "GUI/RunScriptMessage.h"
 #include "GUI/DragonAgeGUISystem.h"
 #include "CClientExoApp.h"
 #include "ECBase/ECString.h"
@@ -58,24 +63,6 @@ void GUI::SetCursorMessage::InitType()
 
 namespace GUI
 {
-class PrintToConsoleMessage;
-class PrintToLogMessage;
-class PrintToLogWindowMessage;
-class RunConsoleCommandMessage;
-class RunClientScriptMessage;
-class RunScriptMessage;
-class SetCursorMessage;
-} // namespace GUI
-
-template <> void MessageFactoryRegistry::RegisterText<GUI::PrintToConsoleMessage>(const ECBase::ECString &name);
-template <> void MessageFactoryRegistry::RegisterText<GUI::PrintToLogMessage>(const ECBase::ECString &name);
-template <> void MessageFactoryRegistry::RegisterText<GUI::PrintToLogWindowMessage>(const ECBase::ECString &name);
-template <> void MessageFactoryRegistry::RegisterText<GUI::RunConsoleCommandMessage>(const ECBase::ECString &name);
-template <> void MessageFactoryRegistry::RegisterText<GUI::RunClientScriptMessage>(const ECBase::ECString &name);
-template <> void MessageFactoryRegistry::RegisterText<GUI::RunScriptMessage>(const ECBase::ECString &name);
-
-namespace GUI
-{
 // FUNCTION: 0x00526430
 void RegisterMessageFactories()
 {
@@ -102,3 +89,11 @@ void RegisterMessageFactories()
     }
 }
 } // namespace GUI
+
+// FUNCTION: 0x00525EF0 MessageFactoryRegistry::RegisterText<GUI::PrintToConsoleMessage>
+// FUNCTION: 0x00525FB0 MessageFactoryRegistry::RegisterText<GUI::PrintToLogMessage>
+// FUNCTION: 0x00526070 MessageFactoryRegistry::RegisterText<GUI::PrintToLogWindowMessage>
+// FUNCTION: 0x00526130 MessageFactoryRegistry::RegisterText<GUI::RunConsoleCommandMessage>
+// FUNCTION: 0x005261F0 MessageFactoryRegistry::RegisterText<GUI::RunClientScriptMessage>
+// FUNCTION: 0x005262B0 MessageFactoryRegistry::RegisterText<GUI::RunScriptMessage>
+// FUNCTION: 0x00526370 MessageFactoryRegistry::RegisterText<GUI::SetCursorMessage>
