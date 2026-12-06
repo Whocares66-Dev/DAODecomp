@@ -2165,3 +2165,37 @@ ScaleformDebugMemoryAllocator g_scaleformDebugAllocator;
 // FUNCTION: 0x00AD5BD0 `dynamic atexit destructor for 'DAT_00c31314''
 
 // FUNCTION: 0x00511010 GFxLogBase<GFxLog>::`scalar deleting destructor'
+
+template <class T> DefaultSet<T>::~DefaultSet()
+{
+    delete defaultValue;
+}
+
+template <class T> void DefaultSet<T>::Insert(const T *value)
+{
+    set.insert(*value);
+}
+
+template <class T> typename DefaultSet<T>::Iterator DefaultSet<T>::Erase(Iterator &it)
+{
+    Iterator next;
+    if (it.second)
+    {
+        it.second = false;
+        next.first = set.erase(reinterpret_cast<typename Set::iterator &>(it.first));
+        if (next.first != set.end())
+            next.second = true;
+    }
+    return next;
+}
+
+namespace Physics
+{
+class PhysicsActor;
+} // namespace Physics
+
+template DefaultSet<Physics::PhysicsActor *>::DefaultSet(Physics::PhysicsActor *);
+template DefaultSet<Physics::PhysicsActor *>::~DefaultSet();
+template void DefaultSet<Physics::PhysicsActor *>::Insert(Physics::PhysicsActor *const *);
+
+// FUNCTION: 0x00827A30 DefaultSet<GuiMovie *>::~DefaultSet

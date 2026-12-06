@@ -88,13 +88,13 @@ class GUICharGen : public GUI::GUICharGenBase, public GUI::IPaperdollLister
     GUICharGen();                                                                                 // 0x0073B460
     bool HandleMessage_CharGenResetCreatureMessage(void *msg);                                    // 0x00738410
     bool HandleMessage_CharGenSaveInfoMessage(void *msg);                                         // 0x007371C0
-    bool HandleMessage_CharGenSelectAppearanceAndSoundSetMessage(int *msg);                       // 0x00736E10
+    bool HandleMessage_CharGenSelectAppearanceAndSoundSetMessage(const void *msg);                // 0x00736E10
     bool HandleMessage_CharGenSelectBackgroundMessage(int *msg);                                  // 0x00736C80
     bool HandleMessage_CharGenSelectClassMessage(int *msg);                                       // 0x007369F0
-    bool HandleMessage_CharGenSelectGenderMessage(int *msg);                                      // 0x00736760
-    bool HandleMessage_CharGenSelectNameMessage(int *msg);                                        // 0x00736F00
+    bool HandleMessage_CharGenSelectGenderMessage(const void *msg);                               // 0x00736760
+    bool HandleMessage_CharGenSelectNameMessage(const void *msg);                                 // 0x00736F00
     bool HandleMessage_CharGenSelectRaceMessage(int *msg);                                        // 0x00736860
-    bool HandleMessage_CharGenSelectSpecializationMessage(int *msg);                              // 0x00736B80
+    bool HandleMessage_CharGenSelectSpecializationMessage(const void *msg);                       // 0x00736B80
     bool HandleMessage_CharGenStartAppearanceSceneMessage(int *msg);                              // 0x00739D20
     bool HandleMessage_CharGenStartMessage(int *msg);                                             // 0x00736680
     bool HandleMessage_CharGenUpdateBeardMessage(const Messages::CharGenUpdateBeardMessage &msg); // 0x00737050

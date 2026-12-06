@@ -1670,9 +1670,9 @@ bool GUI::GUICharGen::HandleMessage_CharGenStartMessage(int *msg)
 // From
 // src/GUI/0x00736760_GUI_GUICharGen_HandleMessage_CharGenSelectGenderMessage.cpp
 // FUNCTION: 0x00736760
-bool GUI::GUICharGen::HandleMessage_CharGenSelectGenderMessage(int *msg)
+bool GUI::GUICharGen::HandleMessage_CharGenSelectGenderMessage(const void *msg)
 {
-    const CharGenSelectGenderMessage &message = *reinterpret_cast<const CharGenSelectGenderMessage *>(msg);
+    const CharGenSelectGenderMessage &message = *static_cast<const CharGenSelectGenderMessage *>(msg);
     unsigned int value = (unsigned int)-1;
     if (g_clientExoApp->GetModule() != 0)
     {
@@ -1786,10 +1786,9 @@ bool GUI::GUICharGen::HandleMessage_CharGenSelectClassMessage(int *msg)
 // From
 // src/GUI/0x00736B80_GUI_GUICharGen_HandleMessage_CharGenSelectSpecializationMessage.cpp
 // FUNCTION: 0x00736B80
-bool GUI::GUICharGen::HandleMessage_CharGenSelectSpecializationMessage(int *msg)
+bool GUI::GUICharGen::HandleMessage_CharGenSelectSpecializationMessage(const void *msg)
 {
-    const CharGenSelectSpecializationMessage &message =
-        *reinterpret_cast<const CharGenSelectSpecializationMessage *>(msg);
+    const CharGenSelectSpecializationMessage &message = *static_cast<const CharGenSelectSpecializationMessage *>(msg);
     unsigned int creator = (unsigned int)-1;
     if (g_clientExoApp->GetModule() != 0)
     {
@@ -1864,10 +1863,10 @@ bool GUI::GUICharGen::HandleMessage_CharGenSelectBackgroundMessage(int *msg)
 // From
 // src/GUI/0x00736E10_GUI_GUICharGen_HandleMessage_CharGenSelectAppearanceAndSoundSetMessage.cpp
 // FUNCTION: 0x00736E10
-bool GUI::GUICharGen::HandleMessage_CharGenSelectAppearanceAndSoundSetMessage(int *msg)
+bool GUI::GUICharGen::HandleMessage_CharGenSelectAppearanceAndSoundSetMessage(const void *msg)
 {
     const CharGenSelectAppearanceAndSoundSetMessage &message =
-        *reinterpret_cast<const CharGenSelectAppearanceAndSoundSetMessage *>(msg);
+        *static_cast<const CharGenSelectAppearanceAndSoundSetMessage *>(msg);
     unsigned int attr = (unsigned int)-1;
     if (g_clientExoApp->GetModule() != 0)
     {
@@ -1878,7 +1877,7 @@ bool GUI::GUICharGen::HandleMessage_CharGenSelectAppearanceAndSoundSetMessage(in
     ev->creator = attr;
     ev->SetObject(0, message.creatureId);
     ev->type = 0x30;
-    ev->SetString(0, reinterpret_cast<const ECBase::ECString *>(&message.name));
+    ev->SetString(0, &message.name);
     g_clientExoApp->aiMaster->DeliverNow(attr, attr, 10, ev);
     if (paperdoll110 != 0)
     {
@@ -1891,9 +1890,9 @@ bool GUI::GUICharGen::HandleMessage_CharGenSelectAppearanceAndSoundSetMessage(in
 // From
 // src/GUI/0x00736F00_GUI_GUICharGen_HandleMessage_CharGenSelectNameMessage.cpp
 // FUNCTION: 0x00736F00
-bool GUI::GUICharGen::HandleMessage_CharGenSelectNameMessage(int *msg)
+bool GUI::GUICharGen::HandleMessage_CharGenSelectNameMessage(const void *msg)
 {
-    const CharGenSelectNameMessage &message = *reinterpret_cast<const CharGenSelectNameMessage *>(msg);
+    const CharGenSelectNameMessage &message = *static_cast<const CharGenSelectNameMessage *>(msg);
     unsigned int pvVar4 = (unsigned int)-1;
     if (g_clientExoApp->GetModule() != 0)
     {
