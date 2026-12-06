@@ -21,10 +21,6 @@ namespace OC3Ent
 {
 namespace Face
 {
-union VersionSlot {
-    unsigned int raw;
-    unsigned short value;
-};
 
 template <>
 __forceinline FxArray<FxAnim::NamedValue>::FxArray(unsigned int reserve) : FxArrayStorage<FxAnim::NamedValue>(reserve)

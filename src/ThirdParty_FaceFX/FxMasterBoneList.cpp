@@ -25,6 +25,89 @@ void ConstructMasterBonePose(FxMasterBonePose *destination, const FxMasterBonePo
     new (destination) FxMasterBonePose(*source);
 }
 
+// FUNCTION: 0x00A187A0
+FxArrayStorage<FxMasterBonePose>::~FxArrayStorage()
+{
+    FxMasterBonePose *end = data + count;
+    for (FxMasterBonePose *pose = data; pose != end; ++pose)
+        if (pose)
+            pose->bone.FxBone::~FxBone();
+    FxFree(data, capacity * sizeof(FxMasterBonePose));
+    data = 0;
+    count = 0;
+    capacity = 0;
+}
+
+// FUNCTION: 0x00A187F0
+template <> void FxArray<FxMasterBonePose>::Reserve(unsigned n)
+{
+    if (n > capacity)
+    {
+        FxArrayStorage<FxMasterBonePose> temp(n, FxArrayStorage<FxMasterBonePose>::storeImmediately);
+        unsigned i = temp.count;
+        while (i < count)
+        {
+            const FxMasterBonePose *source = data + i;
+            FxMasterBonePose *dest = temp.data + i;
+            new (dest) FxMasterBonePose(source);
+            temp.count = i + 1;
+            i = temp.count;
+        }
+
+        FxMasterBonePose *oldData = data;
+        data = temp.data;
+        temp.data = oldData;
+        _ReadWriteBarrier();
+        unsigned oldCapacity = capacity;
+        static_cast<volatile unsigned &>(capacity) = n;
+        static_cast<volatile unsigned &>(temp.capacity) = oldCapacity;
+        unsigned oldSize = count;
+        count = i;
+        temp.count = oldSize;
+    }
+}
+
+// Appends a bone pose, growing and copying the backing storage when full.
+// FUNCTION: 0x00A18930
+template <> void FxArray<FxMasterBonePose>::PushBack(const FxMasterBonePose &value)
+{
+    if (count >= capacity)
+    {
+        unsigned newCapacity = capacity == 0 ? 1 : capacity * 2;
+        FxArrayStorage<FxMasterBonePose> replacement(newCapacity);
+        while (replacement.count < count)
+        {
+            const FxMasterBonePose *source = data + replacement.count;
+            FxMasterBonePose *destination = replacement.data + replacement.count;
+            new (destination) FxMasterBonePose(source);
+            ++replacement.count;
+        }
+        ConstructMasterBonePose(replacement.data + replacement.count, &value);
+        ++replacement.count;
+        FxSwap(data, replacement.data);
+        FxSwap(capacity, replacement.capacity);
+        FxSwap(count, replacement.count);
+    }
+    else
+    {
+        ConstructMasterBonePose(data + count, &value);
+        ++count;
+    }
+}
+
+// Copies an array of bone poses.
+// FUNCTION: 0x00A18C50
+template <> FxArray<FxMasterBonePose>::FxArray(const FxArray &other) : FxArrayStorage<FxMasterBonePose>(&other)
+{
+    while (count < other.count)
+    {
+        const FxMasterBonePose *source = other.data + count;
+        FxMasterBonePose *destination = data + count;
+        new (destination) FxMasterBonePose(source);
+        ++count;
+    }
+}
+
 // FUNCTION: 0x00A18D60
 FxMasterBoneListEntry::FxMasterBoneListEntry(const FxBone &source)
     : bone(source), inverseRotation(source.rotation.GetInverse()), index(0x7fffffff), defaultWeight(1.0f), weight(1.0f),
@@ -253,6 +336,50 @@ FxMasterBoneList::~FxMasterBoneList()
 // FUNCTION: 0x00A198B0
 FxMasterBoneList::FxMasterBoneList()
 {
+}
+// FUNCTION: 0x00A19920
+FxArchive &operator<<(FxArchive &archive, FxMasterBoneList &list)
+{
+    unsigned short version = archive.SerializeClassVersion("FxMasterBoneList", 1, 2);
+    if (version < 2)
+    {
+        if (archive.IsLoading())
+        {
+            FxArray<FxMasterBoneListEntry> &bones = list.bones;
+            FxMasterBoneListEntry *data = static_cast<FxMasterBoneListEntry *volatile &>(bones.data);
+            static_cast<FxMasterBoneListEntry *volatile &>(bones.data) = 0;
+            unsigned int capacity = static_cast<volatile unsigned int &>(bones.capacity);
+            static_cast<volatile unsigned int &>(bones.capacity) = 0;
+            unsigned int count = static_cast<volatile unsigned int &>(bones.count);
+            static_cast<volatile unsigned int &>(bones.count) = 0;
+            DestroyMasterBoneEntries(data, data + count);
+            FxFree(data, capacity * sizeof(*data));
+            unsigned int length = 0;
+            archive.operator<<(length);
+            bones.Reserve(length);
+            for (unsigned int i = 0; i < length; ++i)
+            {
+                FxBone bone;
+                static_cast<FxNamedObject &>(bone).Serialize(archive);
+                FxMasterBoneListEntry entry(bone);
+                unsigned int index;
+                archive.operator<<(index);
+                entry.index = index;
+                if (version >= 1)
+                {
+                    float weight;
+                    archive.operator<<(weight);
+                    entry.defaultWeight = weight;
+                }
+                bones.PushBack(entry);
+            }
+        }
+    }
+    else
+    {
+        list.bones.Serialize(archive);
+    }
+    return archive;
 }
 
 } // namespace Face

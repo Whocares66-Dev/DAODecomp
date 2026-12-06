@@ -256,6 +256,38 @@ void FxFaceGraph::RegisterNodeType(FxFaceGraphNode *node)
     entries.PushBack(FxFaceGraphNodeGroup(node->vf00()));
 }
 
+// Inserts a node name and slot into a hash bucket unless it is already present.
+// FUNCTION: 0x00A16010
+bool FxFaceGraphNodeHash::Insert(const char *text, FxFaceGraphNode **slot)
+{
+    unsigned hash = 0x1505;
+    unsigned len = strlen(text);
+    for (unsigned i = 0; i < len; ++i)
+        hash = hash * 33 + text[i];
+    FxArray<FxFaceGraphNodeHashEntry> &bucket = buckets[hash & 0x7ff];
+    FxFaceGraphNodeHashEntry *p = bucket.data;
+    FxFaceGraphNodeHashEntry *end = p + bucket.count;
+    for (;;)
+    {
+        if (p == end)
+        {
+            if (bucket.count)
+                ++collisions;
+            ++count;
+            FxString str(text, 0xffffffff);
+            FxFaceGraphNodeHashEntry e(str, *slot);
+            bucket.PushBack(e);
+            return true;
+        }
+        if (p->name == text)
+        {
+            ++hits;
+            return false;
+        }
+        ++p;
+    }
+}
+
 // FUNCTION: 0x00A16150
 FxFaceGraph::FxFaceGraph() : nodes(0u), entries(0u)
 {
@@ -475,37 +507,6 @@ template <> FxArray<FxFaceGraphNodeHashEntry>::~FxArray()
     data = 0;
     count = 0;
     capacity = 0;
-}
-
-// Folded with FxCompiledFaceGraphHash::Insert at 0x00A16010.
-bool FxFaceGraphNodeHash::Insert(const char *text, FxFaceGraphNode **slot)
-{
-    unsigned hash = 0x1505;
-    unsigned len = strlen(text);
-    for (unsigned i = 0; i < len; ++i)
-        hash = hash * 33 + text[i];
-    FxArray<FxFaceGraphNodeHashEntry> &bucket = buckets[hash & 0x7ff];
-    FxFaceGraphNodeHashEntry *p = bucket.data;
-    FxFaceGraphNodeHashEntry *end = p + bucket.count;
-    for (;;)
-    {
-        if (p == end)
-        {
-            if (bucket.count)
-                ++collisions;
-            ++count;
-            FxString str(text, 0xffffffff);
-            FxFaceGraphNodeHashEntry e(str, *slot);
-            bucket.PushBack(e);
-            return true;
-        }
-        if (p->name == text)
-        {
-            ++hits;
-            return false;
-        }
-        ++p;
-    }
 }
 
 // Folded with FxCompiledFaceGraphHash::~FxCompiledFaceGraphHash at 0x00A1B900.

@@ -87,25 +87,5 @@ template <> void FxArray<FxBone>::Reserve(unsigned int length)
     ReserveObjects(*this, length);
 }
 
-// FUNCTION: 0x00A1ABD0
-template <> void FxArray<FxCompiledFaceGraphLink>::Reserve(unsigned int length)
-{
-    if (length > capacity)
-    {
-        typedef FxArrayStorage<FxCompiledFaceGraphLink> Storage;
-        Storage replacement(length, Storage::storeImmediately);
-        while (replacement.count < count)
-        {
-            const FxCompiledFaceGraphLink *source = data + replacement.count;
-            FxCompiledFaceGraphLink *destination = replacement.data + replacement.count;
-            new (destination) FxCompiledFaceGraphLink(*source);
-            ++replacement.count;
-        }
-        FxSwap(data, replacement.data);
-        FxSwap(capacity, replacement.capacity);
-        FxSwap(count, replacement.count);
-    }
-}
-
 } // namespace Face
 } // namespace OC3Ent

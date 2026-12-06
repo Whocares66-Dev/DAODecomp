@@ -27,21 +27,6 @@ FxObject *FUN_00A131B0();
 
 FxClass *g_fxFaceGraphNodeLinkClass;
 
-// FUNCTION: 0x00A118E0
-FxArchive &FxLinkFnParameters::Serialize(FxArchive &archive, FxArray<float> &parameters)
-{
-    unsigned short version = archive.SerializeClassVersion("FxLinkFnParameters", 1, 1);
-    parameters.Serialize(archive);
-    if (archive.IsLoading() && version < 1)
-    {
-        FxFaceGraphNode *node = 0;
-        FUN_00A11620(archive, node);
-        if (node)
-            delete node;
-    }
-    return archive;
-}
-
 // FUNCTION: 0x00A12EB0
 void FxFaceGraphNodeLink::SetNode(FxFaceGraphNode *target)
 {
@@ -76,6 +61,15 @@ template <> FxArray<float> *FxArray<float>::InitializeCopy(const FxArray &other)
         ++count;
     }
     return this;
+}
+
+// Placed here so the only TU emitting FxObject::vftable and FxObject's scalar deleting
+// destructor COMDAT (0x00A12AF0) sees inline FxObject::~FxObject().
+// FUNCTION: 0x00A12F50
+FxFaceGraphNodeLink::FxFaceGraphNodeLink(const FxFaceGraphNodeLink &other)
+    : FxObject(other), FxDataContainer(other), nameA(other.nameA), node(other.node), nameB(other.nameB),
+      linkFnType(other.linkFnType), list(other.list)
+{
 }
 
 // FUNCTION: 0x00A12FF0

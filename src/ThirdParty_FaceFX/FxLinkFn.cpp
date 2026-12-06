@@ -1,6 +1,8 @@
 #include "PCH/FaceFXPCH.h"
 #include "OC3Ent/Face/FxClass.h"
 #include "OC3Ent/Face/FxLinkFn.h"
+#include "OC3Ent/Face/FxFaceGraphNode.h"
+#include "OC3Ent/Face/FxFaceGraphNodeLink.h"
 #include <intrin.h>
 #include <new>
 #include "OC3Ent/Face/FxNullLinkFn.h"
@@ -541,6 +543,109 @@ void FxClampedLinearLinkFn::vf04()
     if (!type)
         g_fxClampedLinearLinkFnClass = type = CreateFxClampedLinearLinkFnClass();
     type->GetCurrentVersion();
+}
+
+FxClass *FUN_00A0DBC0(const FxName &name);
+
+// Serializes a node pointer using its archive index and type name.
+// FUNCTION: 0x00A11620
+FxArchive &FUN_00A11620(FxArchive &archive, FxFaceGraphNode *&node)
+{
+    FxArchive *ar = &archive;
+    if (ar->IsLoading())
+    {
+        unsigned index = -1;
+        ar->operator<<(index);
+        if (index != -1)
+        {
+            FxFaceGraphNode *found = static_cast<FxFaceGraphNode *>(ar->GetObject(index));
+            if (found)
+            {
+                node = found;
+                return *ar;
+            }
+
+            FxClass *item;
+            if (ar->GetArchiveVersion() >= 0x640)
+            {
+                FxName name;
+                archive << name;
+                item = FUN_00A0DBC0(name);
+            }
+            else
+            {
+                FxArray<char> text;
+                reinterpret_cast<FxString &>(text).Serialize(&archive);
+                char *str = text.data;
+                if (!str)
+                {
+                    str = static_cast<char *>(FxAlloc(16));
+                    unsigned oldCapacity = text.capacity;
+                    text.data = str;
+                    text.capacity = 16;
+                    text.count = 0;
+                    FxFree(0, oldCapacity);
+                }
+                str[text.count] = '\0';
+                FxName name(str);
+                item = FUN_00A0DBC0(name);
+            }
+
+            unsigned version;
+            ar->operator<<(version);
+            if (item)
+            {
+                FxFaceGraphNode *obj = static_cast<FxFaceGraphNode *>(item->ConstructObject());
+                if (obj)
+                {
+                    obj->Serialize(archive);
+                    node = obj;
+                    ar->AddObject(obj, index);
+                }
+            }
+        }
+        else
+        {
+            node = 0;
+        }
+    }
+    else
+    {
+        if (node)
+        {
+            bool missing = ar->FindObject(node) == -1;
+            unsigned index = ar->AddObject(node, -1);
+            ar->operator<<(index);
+            if (missing)
+            {
+                FxName name(node->vf00()->GetName());
+                unsigned version = node->vf00()->GetSize();
+                (archive << name).operator<<(version);
+                node->Serialize(archive);
+            }
+        }
+        else
+        {
+            unsigned index = -1;
+            ar->operator<<(index);
+        }
+    }
+    return *ar;
+}
+
+// FUNCTION: 0x00A118E0
+FxArchive &FxLinkFnParameters::Serialize(FxArchive &archive, FxArray<float> &parameters)
+{
+    unsigned short version = archive.SerializeClassVersion("FxLinkFnParameters", 1, 1);
+    parameters.Serialize(archive);
+    if (archive.IsLoading() && version < 1)
+    {
+        FxFaceGraphNode *node = 0;
+        FUN_00A11620(archive, node);
+        if (node)
+            delete node;
+    }
+    return archive;
 }
 
 // FUNCTION: 0x00A11950

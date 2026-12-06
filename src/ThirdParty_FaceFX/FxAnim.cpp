@@ -3,6 +3,8 @@
 #include "OC3Ent/Face/FxClass.h"
 #include <new>
 #include "OC3Ent/Face/FxAnim.h"
+#include "OC3Ent/Face/FxAnimGroup.h"
+#include "OC3Ent/Face/FxArchiveStoreMemoryNoCopy.h"
 #include "OC3Ent/Face/FxArchive.h"
 
 namespace OC3Ent
@@ -13,6 +15,7 @@ namespace Face
 extern const double DAT_00B57368;
 
 FxClass *g_fxAnimClass;
+FxClass *g_fxAnimGroupClass;
 extern FxClass *g_fxNamedObjectClass;
 
 void ConstructAtFxAnimCurve(FxAnimCurve *curve);
@@ -41,6 +44,26 @@ FxArrayStorage<FxAnimCurve>::~FxArrayStorage()
     capacity = 0;
 }
 
+// FUNCTION: 0x00A0C790
+void FxArchive::ByteSwap32Array(void *buffer, unsigned int count)
+{
+    typedef unsigned char WordBytes[4];
+    WordBytes *words = static_cast<WordBytes *>(buffer);
+    for (unsigned int i = 0; i < count; ++i)
+    {
+        unsigned int left = 0;
+        unsigned int right = 3;
+        do
+        {
+            words[i][left] ^= words[i][right];
+            words[i][right] ^= words[i][left];
+            words[i][left] ^= words[i][right];
+            ++left;
+            --right;
+        } while (left < right);
+    }
+}
+
 // FUNCTION: 0x00A0C7E0
 void FxAnim::FindBounds()
 {
@@ -61,6 +84,31 @@ void FxAnim::FindBounds()
     {
         startTime = 0.0f;
         endTime = 1.0f;
+    }
+}
+
+// FUNCTION: 0x00A0C900
+void FxArchive::SerializePODArray(void *buf, unsigned int count)
+{
+    if (active)
+    {
+        bool writing = (mode == 4 || mode == 2 || mode == 3);
+        if (writing)
+        {
+            if (byteOrder == 1)
+            {
+                ByteSwap32Array(buf, count);
+            }
+            store->vf14(buf, count * 4);
+        }
+        else
+        {
+            store->vfunction5(buf, count * 4);
+        }
+        if (byteOrder == 1)
+        {
+            ByteSwap32Array(buf, count);
+        }
     }
 }
 
@@ -124,6 +172,24 @@ template <> inline FxArray<FxAnimCurve>::~FxArray()
 {
 }
 
+// FUNCTION: 0x00A0CC20
+FxAnimGroup::~FxAnimGroup()
+{
+}
+
+// FUNCTION: 0x00A0CC80
+FxAnimGroup::FxAnimGroup() : anims(0)
+{
+}
+
+// FUNCTION: 0x00A0CCD0 OC3Ent::Face::FxAnimGroup::`scalar deleting destructor'
+
+// FUNCTION: 0x00A0CFA0
+FxObject *FUN_00A0CFA0()
+{
+    return new FxAnimGroup;
+}
+
 // FUNCTION: 0x00A0D020
 FxAnim::FxAnim(const FxAnim &other)
     : FxNamedObject(other), FxDataContainer(other), curves(other.curves), startTime(other.startTime),
@@ -136,6 +202,33 @@ FxAnim::FxAnim(const FxAnim &other)
 // FUNCTION: 0x00A0D0F0
 FxAnim::~FxAnim()
 {
+}
+
+// FUNCTION: 0x00A0D1A0
+FxClass *FUN_00A0D1A0()
+{
+    return new FxClass("FxAnimGroup", 0,
+                       g_fxNamedObjectClass ? g_fxNamedObjectClass
+                                            : (g_fxNamedObjectClass = FxNamedObject::ConstructClassDesc()),
+                       sizeof(FxAnimGroup), FUN_00A0CFA0);
+}
+
+// FUNCTION: 0x00A0D230
+FxClass *FxAnimGroup::vf00()
+{
+    FxClass *type = g_fxAnimGroupClass;
+    if (!type)
+        g_fxAnimGroupClass = type = FUN_00A0D1A0();
+    return type;
+}
+
+// FUNCTION: 0x00A0D250
+void FxAnimGroup::vf04()
+{
+    FxClass *type = g_fxAnimGroupClass;
+    if (!type)
+        g_fxAnimGroupClass = type = FUN_00A0D1A0();
+    type->GetCurrentVersion();
 }
 
 // FUNCTION: 0x00A0D270
@@ -325,6 +418,22 @@ FxClass *FUN_00A0D880()
                        sizeof(FxAnim), FUN_00A0D810);
 }
 
+// FUNCTION: 0x00A0D910
+FxAnimGroup::FxAnimGroup(const FxAnimGroup &other) : FxNamedObject(other), anims(other.anims)
+{
+}
+
+// FUNCTION: 0x00A0D980
+FxAnimGroup &FxAnimGroup::operator=(const FxAnimGroup &other)
+{
+    if (this != &other)
+    {
+        FxNamedObject::operator=(other);
+        anims = other.anims;
+    }
+    return *this;
+}
+
 // FUNCTION: 0x00A0DB10
 FxClass *FxAnim::vf00()
 {
@@ -341,6 +450,13 @@ void FxAnim::vf04()
     if (!type)
         g_fxAnimClass = type = FUN_00A0D880();
     type->GetCurrentVersion();
+}
+// FUNCTION: 0x00A0DB50
+void FxAnimGroup::Serialize(FxArchive &arc)
+{
+    FxNamedObject::Serialize(arc);
+    arc.SerializeClassVersion("FxAnimGroup", 0, 0);
+    anims.Serialize(arc);
 }
 
 // Folded with the user-property array cleanup at 0x00A140E0.
@@ -360,3 +476,5 @@ template <> void FxArray<FxAnimCurve>::Clear()
 
 } // namespace Face
 } // namespace OC3Ent
+
+OC3Ent::Face::FxName OC3Ent::Face::FxAnimGroup::Default;
