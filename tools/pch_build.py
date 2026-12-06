@@ -4,18 +4,28 @@
 Replaces per-file `#pragma hdrstop` stubs with real Visual Studio per-project PCHs:
   - Header:  include/PCH/<Name>PCH.h      (e.g. include/PCH/CorePCH.h)
   - Creator: src/<Subsys>/<Name>PCH.cpp   (e.g. src/Core/CorePCH.cpp)
-  - Output:  build/pch/<hash>/<Name>PCH.pch + <Name>PCH.obj
+  - Output:  build/pch/<hash>/<build>/<Name>PCH.pch + <Name>PCH.obj, committed by build/pch/<hash>/current.json
 
 How consumers opt in:
   A consumer .cpp places `#include "PCH/<Name>PCH.h"` as its first non-comment `#include`.
   `pch_build.py` builds ONE `<Name>PCH.pch` + `<Name>PCH.obj` per unique
-  `(pch_name, normalized_flags, bucket, toolchain, transitive_headers)` tuple under a
-  process- and thread-safe file lock, then supplies:
+  `(pch_name, normalized_flags, bucket, toolchain, transitive_headers)` tuple, then supplies:
     - `/YuPCH/<Name>PCH.h /Fp<pch_path>` (plus `/Fd<pdb_path>` only if explicit `/Zi` is used)
       for every consumer .cpp compile
     - `<Name>PCH.obj` paths for `tools/link/pure_link.py` so VC8 `link.exe /DEBUG /OPT:REF /OPT:ICF`
       resolves Bucket B (`/Z7`) `.debug$T` `LF_PRECOMP` records against `.debug$P` cleanly
       with zero LNK2011, zero LNK2001 (PchSym), zero LNK4206, zero LNK4099, and zero C4653.
+
+Cache safety (any number of processes, threads and worktrees at once):
+  - Readers take no lock. A build directory is compiled once, committed by atomically replacing
+    current.json, and never written again; a forced rebuild makes a new build directory. A reader
+    therefore sees a complete committed build or none, never a partial or foreign one.
+  - One process at a time compiles a missing entry (<hash>.build.lock, which no reader needs; other
+    builders wait for its commit instead of compiling it again). The entry lock <hash>.lock is held only
+    to re-check and replace current.json, never while compiling.
+  - The key includes the content of the PCH header's whole project-header closure, and a build whose
+    headers changed while cl.exe ran is not committed.
+  - DAO_PCH_CACHE_ROOT moves the cache (isolated caches for tests: tools/pch_stress.py).
 
 Note on VC8 `/Yl-`:
   Do NOT pass `/Yl-` to VC8 `cl.exe`: in VC8 SP1, `/Yl<symbol>` treats `-` as a literal symbol
@@ -58,6 +68,12 @@ TOOLCHAINS = {
     "rtm": Path(os.environ.get("DAO_MSVC8_RTM_ROOT", r"C:\toolchains\msvc8-rtm")),
 }
 NO_WINDOW_LOW = 0x08000000 | 0x00004000
+# An entry's build directory is committed by pointing <hash>/current.json at it; superseded builds stay
+# readable this long (a reader may still be compiling against one) before _prune_builds removes them.
+CURRENT = "current.json"
+BUILD_KEEP_SECONDS = 6 * 3600
+CL_TIMEOUT = float(os.environ.get("DAO_PCH_CL_TIMEOUT", 1800))
+CL_ATTEMPTS = 3  # a cl.exe killed from outside (or that could not start) is run again
 
 PHYSX = Path(
     os.environ.get(
@@ -87,6 +103,48 @@ _PER_FILE_FLAG_PREFIXES = (
 )
 _PER_FILE_EXACT_FLAGS = frozenset(("/c", "/nologo", "/showIncludes"))
 
+# Windows exit codes of a cl.exe that stopped without printing a diagnostic (killed, crashed, or never started)
+_EXIT_MEANING = {
+    0xFFFFFFFF: "killed by another process: Stop-Process -Force / TerminateProcess",
+    0x00000001: "no diagnostic; taskkill /F kills with this code",
+    0xC0000005: "access violation",
+    0xC0000017: "out of memory (STATUS_NO_MEMORY)",
+    0xC000012D: "commit limit reached (STATUS_COMMITMENT_LIMIT)",
+    0xC0000135: "a DLL was not found (STATUS_DLL_NOT_FOUND)",
+    0xC0000142: "a DLL failed to initialize (STATUS_DLL_INIT_FAILED)",
+    0xC000013A: "stopped by Ctrl+C or its console closing (STATUS_CONTROL_C_EXIT)",
+    0xC00000FD: "stack overflow",
+    0xC0000409: "stack buffer overrun",
+    0xC0000374: "heap corruption",
+}
+# what cl.exe prints for a real error: "error C2065", "fatal error C1083", "Command line error D8016"
+_DIAGNOSTIC = re.compile(r"\berror [A-Z]+\d+\b|INTERNAL COMPILER ERROR")
+
+
+def silent_failure(code, out):
+    """True when cl.exe failed without printing an error: it was killed, crashed or never ran, so the
+    source was never judged (a real compile error always prints one)."""
+    return code != 0 and not any(_DIAGNOSTIC.search(line) for line in out.splitlines())
+
+
+def explain_exit(code, out, what="cl.exe"):
+    """`out` plus a line naming the exit code when a failed compile printed no error of its own,
+    so a failure never reports as an empty COMPILE ERROR."""
+    if not silent_failure(code, out):
+        return out
+    u = code & 0xFFFFFFFF
+    why = _EXIT_MEANING.get(
+        u, "killed or crashed" if u >= 0xC0000000 else "no diagnostic"
+    )
+    line = "%s exited with code %d (0x%08X: %s) without printing an error" % (
+        what,
+        u - (1 << 32) if u >= 1 << 31 else u,
+        u,
+        why,
+    )
+    return (out + "\n" + line) if out else line
+
+
 _THREAD_LOCKS_GUARD = threading.Lock()
 _THREAD_LOCKS = {}
 
@@ -101,12 +159,34 @@ def _get_thread_lock(key):
 
 
 @contextlib.contextmanager
-def _pch_lock(lock_path, timeout=180.0):
-    """Cross-thread AND cross-process exclusive lock for a single PCH cache entry."""
+def file_lock(lock_path, timeout=600.0):
+    """Cross-thread AND cross-process exclusive lock on `lock_path`; yields True once held.
+
+    With `timeout=0` it only tries: yields False at once when another thread or process holds it.
+    The OS drops a dead holder's lock. Entry commit locks are held for milliseconds, so running into
+    the timeout means a stuck process, and the TimeoutError names the lock.
+    """
     lock_path = Path(lock_path)
     lock_path.parent.mkdir(parents=True, exist_ok=True)
     tlock = _get_thread_lock(str(lock_path).lower())
-    with tlock:
+    deadline = time.monotonic() + timeout
+
+    def expired(who):
+        if timeout <= 0:
+            return True
+        if time.monotonic() >= deadline:
+            raise TimeoutError(
+                f"PCH lock {lock_path} held by another {who} for over {timeout:.0f} s"
+            )
+        return False
+
+    while not (
+        tlock.acquire(timeout=0.2) if timeout > 0 else tlock.acquire(blocking=False)
+    ):
+        if expired("thread"):
+            yield False
+            return
+    try:
         fh = open(lock_path, "a+b")
         try:
             if os.name == "nt":
@@ -115,20 +195,18 @@ def _pch_lock(lock_path, timeout=180.0):
                 if fh.tell() == 0:
                     fh.write(b"\0")
                     fh.flush()
-                deadline = time.monotonic() + timeout
                 while True:
                     try:
                         fh.seek(0)
                         msvcrt.locking(fh.fileno(), msvcrt.LK_NBLCK, 1)
                         break
                     except OSError:
-                        if time.monotonic() >= deadline:
-                            raise TimeoutError(
-                                f"Timed out waiting for PCH lock: {lock_path}"
-                            )
-                        time.sleep(0.05)
+                        if expired("process"):
+                            yield False
+                            return
+                        time.sleep(0.02)
             try:
-                yield
+                yield True
             finally:
                 if os.name == "nt":
                     try:
@@ -138,6 +216,8 @@ def _pch_lock(lock_path, timeout=180.0):
                         pass
         finally:
             fh.close()
+    finally:
+        tlock.release()
 
 
 class HeaderDeps:
@@ -391,18 +471,26 @@ def normalize_flags(flags):
 
 
 def pch_cache_root(root=ROOT):
+    """build/pch of this checkout; DAO_PCH_CACHE_ROOT overrides it (isolated caches for tests)."""
+    override = os.environ.get("DAO_PCH_CACHE_ROOT")
+    if override:
+        return Path(override).resolve()
     return Path(root).resolve() / "build" / "pch"
 
 
 def compute_pch_plan(spec, flags, toolchain=None, deps=None, root=ROOT):
-    """Compute the deterministic cache key and output paths for a `(spec, flags, toolchain)` PCH build."""
+    """Compute the deterministic cache key and entry paths for a `(spec, flags, toolchain)` PCH build.
+
+    The key covers the full content of the PCH header's project-header closure, so two checkouts (or two
+    moments of one checkout) with different PCH header contents never share an entry.
+    """
     root = Path(root).resolve()
     msvc = Path(toolchain or DEFAULT_MSVC).resolve()
     pch_flags, bucket, debug_mode = normalize_flags(flags)
     hdeps = deps if deps is not None else HeaderDeps(root)
-    entry_paths = [spec["header_path"]]
+    entry_paths = [Path(spec["header_path"])]
     if spec.get("creator_cpp") and Path(spec["creator_cpp"]).is_file():
-        entry_paths.append(spec["creator_cpp"])
+        entry_paths.append(Path(spec["creator_cpp"]))
     header_digest = hdeps.digest(entry_paths)
 
     h = hashlib.sha1()
@@ -420,30 +508,23 @@ def compute_pch_plan(spec, flags, toolchain=None, deps=None, root=ROOT):
     key_hash = h.hexdigest()[:16]
 
     pch_dir = pch_cache_root(root) / key_hash
-    name = spec["name"]
-    pch_path = pch_dir / f"{name}.pch"
-    obj_path = pch_dir / f"{name}.obj"
-    pdb_path = pch_dir / f"{name}.pdb" if debug_mode == "Zi" else None
-    meta_path = pch_dir / "meta.json"
-    lock_path = pch_cache_root(root) / f"{key_hash}.lock"
-
     return {
         "hash": key_hash,
-        "pch_name": name,
+        "pch_name": spec["name"],
         "header_rel": spec["header_rel"],
         "header_path": Path(spec["header_path"]),
         "creator_cpp": Path(spec["creator_cpp"]) if spec.get("creator_cpp") else None,
+        "entry_paths": entry_paths,
         "bucket": bucket,
         "debug_mode": debug_mode,
         "pch_flags": pch_flags,
         "toolchain": msvc,
         "header_digest": header_digest,
+        "root": root,
         "pch_dir": pch_dir,
-        "pch_path": pch_path,
-        "obj_path": obj_path,
-        "pdb_path": pdb_path,
-        "meta_path": meta_path,
-        "lock_path": lock_path,
+        "meta_path": pch_dir / CURRENT,
+        "lock_path": pch_cache_root(root) / f"{key_hash}.lock",
+        "build_lock_path": pch_cache_root(root) / f"{key_hash}.build.lock",
     }
 
 
@@ -458,36 +539,264 @@ def _file_sha1(path):
     return h.hexdigest()
 
 
-def _valid_cached_meta(plan):
-    meta_path = plan["meta_path"]
-    if not (
-        meta_path.is_file()
-        and plan["pch_path"].is_file()
-        and plan["obj_path"].is_file()
-    ):
-        return None
-    if plan["pdb_path"] is not None and not plan["pdb_path"].is_file():
-        return None
-    try:
-        meta = json.loads(meta_path.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+def _build_files(plan, build_id):
+    """`(dir, pch, obj, pdb)` of one immutable build of `plan`'s entry (pdb only under /Zi)."""
+    d = plan["pch_dir"] / build_id
+    n = plan["pch_name"]
+    pdb = d / f"{n}.pdb" if plan["debug_mode"] == "Zi" else None
+    return d, d / f"{n}.pch", d / f"{n}.obj", pdb
+
+
+def _read_json(path, tries=100):
+    """The JSON in `path`, or None when it is absent. Retries while a writer's os.replace holds it."""
+    for _ in range(tries):
+        try:
+            return json.loads(Path(path).read_text(encoding="utf-8"))
+        except FileNotFoundError:
+            return None
+        except (PermissionError, ValueError):
+            time.sleep(0.02)
+    return None
+
+
+def replace_retry(src, dst, tries=250):
+    """os.replace(src, dst), retried while a reader still has `dst` open (Windows refuses the replace
+    then); on giving up `src` is removed and the error raised."""
+    for attempt in range(tries):
+        try:
+            os.replace(src, dst)
+            return
+        except PermissionError:
+            if attempt == tries - 1:
+                Path(src).unlink(missing_ok=True)
+                raise
+            time.sleep(0.02)
+
+
+def _write_json_atomic(path, data):
+    """Write `path` whole or not at all (tmp + os.replace; retried while a reader holds the old file)."""
+    path = Path(path)
+    tmp = path.with_name(f"{path.name}.{os.getpid()}.{threading.get_ident()}.tmp")
+    tmp.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+    replace_retry(tmp, path)
+
+
+def _committed(plan):
+    """The committed build of `plan`'s entry (its current.json), or None.
+
+    Lock-free: a committed build directory is never written again and current.json is replaced
+    atomically, so a reader sees either the previous complete build or the next one, never a partial
+    or foreign one (the sizes recorded at commit must still hold)."""
+    meta = _read_json(plan["meta_path"])
+    if not isinstance(meta, dict):
         return None
     if (
         meta.get("version") != PCH_VERSION
         or meta.get("hash") != plan["hash"]
         or meta.get("pch_name") != plan["pch_name"]
+        or meta.get("header_digest") != plan["header_digest"]
+        or not meta.get("build")
     ):
+        return None
+    _d, pch, obj, pdb = _build_files(plan, meta["build"])
+    sizes = meta.get("sizes") or {}
+    for key, p in (("pch", pch), ("obj", obj)):
+        try:
+            if p.stat().st_size != sizes.get(key):
+                return None
+        except OSError:
+            return None
+    if pdb is not None and not pdb.is_file():  # consumers write into a /Zi PCH's pdb: no size check
         return None
     return meta
 
 
-def yu_flags_for_plan(plan, include_spelling=None):
-    """Return the exact VC8 `cl.exe` argv flags for a consumer `.cpp` using `plan`."""
-    hdr = include_spelling or plan["header_rel"]
-    args = [f"/Yu{hdr}", "/Fp" + str(plan["pch_path"])]
-    if plan["debug_mode"] == "Zi" and plan["pdb_path"] is not None:
-        args.append("/Fd" + str(plan["pdb_path"]))
-    return args
+def _result(plan, meta, *, cached, include_spelling):
+    _d, pch, obj, pdb = _build_files(plan, meta["build"])
+    yu = [f"/Yu{include_spelling}", "/Fp" + str(pch)]
+    if pdb is not None:
+        yu.append("/Fd" + str(pdb))
+    return {
+        "ok": True,
+        "error": None,
+        "cached": cached,
+        "hash": plan["hash"],
+        "build": meta["build"],
+        "pch_name": plan["pch_name"],
+        "bucket": plan["bucket"],
+        "debug_mode": plan["debug_mode"],
+        "header_rel": plan["header_rel"],
+        "pch_path": str(pch),
+        "obj_path": str(obj),
+        "pdb_path": str(pdb) if pdb is not None else None,
+        "obj_sha1": meta.get("obj_sha1", ""),
+        "yu_flags": yu,
+    }
+
+
+def _failure(plan, error):
+    return {
+        "ok": False,
+        "error": error,
+        "cached": False,
+        "hash": plan["hash"],
+        "build": None,
+        "pch_name": plan["pch_name"],
+        "bucket": plan["bucket"],
+        "debug_mode": plan["debug_mode"],
+        "header_rel": plan["header_rel"],
+        "pch_path": None,
+        "obj_path": None,
+        "pdb_path": None,
+        "obj_sha1": "",
+        "yu_flags": [],
+    }
+
+
+def _compile_build(plan, env, root):
+    """Compile `plan`'s PCH into a new build directory of its own (under the build lock only).
+
+    Returns `(meta, None, False)` ready to commit, or `(None, error_text, headers_changed)`. The build
+    is compiled straight into the directory it will be used from, because VC8 embeds the /Fo path of <Name>PCH.obj into the .pch
+    and into Bucket B (/Z7) consumers' LF_PRECOMP records; committing only points current.json at it.
+    """
+    build_id = "b%s-%d-%s" % (
+        time.strftime("%Y%m%d-%H%M%S"),
+        os.getpid(),
+        os.urandom(3).hex(),
+    )
+    bdir, pch, obj, pdb = _build_files(plan, build_id)
+    bdir.mkdir(parents=True, exist_ok=False)
+    creator = plan["creator_cpp"]
+    if creator is None or not creator.is_file():
+        creator = bdir / f"{plan['pch_name']}.cpp"
+        creator.write_text(f'#include "{plan["header_rel"]}"\n', encoding="utf-8")
+
+    cl = str(plan["toolchain"] / "VC" / "Bin" / "cl.exe")
+    if env is None:
+        run_env = compiler_environment(bdir, msvc_root=plan["toolchain"], root=root)
+    else:
+        run_env = dict(env)
+        run_env["TMP"] = str(bdir)
+        run_env["TEMP"] = str(bdir)
+
+    # IMPORTANT: Do NOT pass /Yl- on VC8 (VC8 treats '-' as a literal PchSym name).
+    cmd = [cl, "/nologo", "/c", f"/Yc{plan['header_rel']}", "/Fp" + str(pch), "/Fo" + str(obj)]
+    if pdb is not None:
+        cmd.append("/Fd" + str(pdb))
+    cmd.extend(plan["pch_flags"])
+    cmd.append(str(creator))
+
+    def fail(msg, headers_changed=False):
+        shutil.rmtree(bdir, ignore_errors=True)
+        return None, msg, headers_changed
+
+    what = f"cl.exe /Yc {plan['header_rel']}"
+    for attempt in range(1, CL_ATTEMPTS + 1):
+        try:
+            proc = subprocess.run(
+                cmd,
+                env=run_env,
+                cwd=str(Path(root).resolve()),
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                stdin=subprocess.DEVNULL,
+                creationflags=NO_WINDOW_LOW if os.name == "nt" else 0,
+                timeout=CL_TIMEOUT,
+                check=False,
+            )
+        except subprocess.TimeoutExpired:
+            return fail(f"{what} did not finish in {CL_TIMEOUT:.0f} s")
+        except OSError as e:
+            code, text, reason = 2, "", f"{what} could not start: {e}"
+        else:
+            code = proc.returncode
+            text = "\n".join(
+                line
+                for line in (proc.stdout + proc.stderr).splitlines()
+                if line.strip() and line.strip() != creator.name
+            )
+            if code == 0 and pch.is_file() and obj.is_file():
+                break
+            if not silent_failure(code, text):  # a real error in the headers: report it
+                return fail(text + f"\n{what} exited with code {code}")
+            reason = explain_exit(code, "", what)
+        # killed from outside, crashed or never started: the headers were never judged; run it again
+        if attempt == CL_ATTEMPTS:
+            return fail((text + "\n" if text else "") + reason)
+        for f in (pch, obj, pdb):
+            if f is not None:
+                f.unlink(missing_ok=True)
+        time.sleep(0.5 * attempt)
+    # The key promises this content: a header edited while cl.exe ran must not be committed under it.
+    now = HeaderDeps(root).digest(plan["entry_paths"])
+    if now != plan["header_digest"]:
+        return fail(
+            f"{plan['header_rel']} or a header it includes changed while its PCH was built",
+            headers_changed=True,
+        )
+    meta = {
+        "version": PCH_VERSION,
+        "hash": plan["hash"],
+        "build": build_id,
+        "pch_name": plan["pch_name"],
+        "header_rel": plan["header_rel"],
+        "creator_cpp": str(creator),
+        "bucket": plan["bucket"],
+        "debug_mode": plan["debug_mode"],
+        "pch_flags": plan["pch_flags"],
+        "toolchain": str(plan["toolchain"]),
+        "header_digest": plan["header_digest"],
+        "pch_path": str(pch),
+        "obj_path": str(obj),
+        "pdb_path": str(pdb) if pdb is not None else None,
+        "sizes": {"pch": pch.stat().st_size, "obj": obj.stat().st_size},
+        "obj_sha1": _file_sha1(obj),
+        "built_at": time.time(),
+    }
+    return meta, None, False
+
+
+def _prune_builds(plan, keep):
+    """Remove an entry's superseded builds (and pre-current.json files) once no reader can still use them."""
+    cutoff = time.time() - BUILD_KEEP_SECONDS
+    try:
+        children = list(plan["pch_dir"].iterdir())
+    except OSError:
+        return
+    for p in children:
+        if p.name in (keep, CURRENT) or p.name.startswith(CURRENT + "."):
+            continue
+        try:
+            if p.stat().st_mtime > cutoff:
+                continue
+            if p.is_dir():
+                shutil.rmtree(p, ignore_errors=True)
+            else:
+                p.unlink()
+        except OSError:
+            pass
+
+
+def _commit(plan, meta, force, spelling):
+    """Point the entry's current.json at `meta`'s build under the entry lock (held for milliseconds)."""
+    try:
+        with file_lock(plan["lock_path"]):
+            winner = None if force else _committed(plan)
+            if winner is None:
+                _write_json_atomic(plan["meta_path"], meta)
+    except (OSError, TimeoutError) as e:
+        shutil.rmtree(_build_files(plan, meta["build"])[0], ignore_errors=True)
+        return _failure(
+            plan, f"could not commit {plan['meta_path']}: {type(e).__name__}: {e}"
+        )
+    if winner is not None:  # another process committed this entry first: use that one
+        shutil.rmtree(_build_files(plan, meta["build"])[0], ignore_errors=True)
+        return _result(plan, winner, cached=True, include_spelling=spelling)
+    _prune_builds(plan, keep=meta["build"])
+    return _result(plan, meta, cached=False, include_spelling=spelling)
 
 
 def ensure_pch(
@@ -500,167 +809,52 @@ def ensure_pch(
     env=None,
     root=ROOT,
 ):
-    """Ensure `<Name>PCH.pch` and `<Name>PCH.obj` exist in `build/pch/<hash>/`, building once under lock.
+    """Ensure a committed `<Name>PCH.pch` + `<Name>PCH.obj` for `(spec, flags, toolchain)` and return it.
+
+    Readers take no lock: an entry's builds (`build/pch/<hash>/<build>/`) are immutable once committed
+    and `build/pch/<hash>/current.json` is replaced atomically. A missing entry (or `force`) is compiled
+    into a fresh build directory of its own by one process at a time (`<hash>.build.lock`, which no
+    reader needs; the others wait for its commit instead of compiling the same PCH again); the entry
+    lock `<hash>.lock` is held only to re-check and replace current.json.
 
     Returns a dict:
-      {ok, error, cached, hash, pch_name, bucket, debug_mode, header_rel,
+      {ok, error, cached, hash, build, pch_name, bucket, debug_mode, header_rel,
        pch_path, obj_path, pdb_path, obj_sha1, yu_flags}
     """
+    include_spelling = spec.get("include_spelling")
     plan = compute_pch_plan(spec, flags, toolchain=toolchain, deps=deps, root=root)
-    include_spelling = spec.get("include_spelling") or plan["header_rel"]
-
-    if not force:
-        meta = _valid_cached_meta(plan)
-        if meta is not None:
-            return {
-                "ok": True,
-                "error": None,
-                "cached": True,
-                "hash": plan["hash"],
-                "pch_name": plan["pch_name"],
-                "bucket": plan["bucket"],
-                "debug_mode": plan["debug_mode"],
-                "header_rel": plan["header_rel"],
-                "pch_path": str(plan["pch_path"]),
-                "obj_path": str(plan["obj_path"]),
-                "pdb_path": str(plan["pdb_path"]) if plan["pdb_path"] else None,
-                "obj_sha1": meta.get("obj_sha1", ""),
-                "yu_flags": yu_flags_for_plan(plan, include_spelling),
-            }
-
-    with _pch_lock(plan["lock_path"]):
+    edits = 0
+    waiting_since = None
+    while True:
+        spelling = include_spelling or plan["header_rel"]
         if not force:
-            meta = _valid_cached_meta(plan)
+            meta = _committed(plan)
             if meta is not None:
-                return {
-                    "ok": True,
-                    "error": None,
-                    "cached": True,
-                    "hash": plan["hash"],
-                    "pch_name": plan["pch_name"],
-                    "bucket": plan["bucket"],
-                    "debug_mode": plan["debug_mode"],
-                    "header_rel": plan["header_rel"],
-                    "pch_path": str(plan["pch_path"]),
-                    "obj_path": str(plan["obj_path"]),
-                    "pdb_path": str(plan["pdb_path"]) if plan["pdb_path"] else None,
-                    "obj_sha1": meta.get("obj_sha1", ""),
-                    "yu_flags": yu_flags_for_plan(plan, include_spelling),
-                }
-
-        pch_dir = plan["pch_dir"]
-        pch_dir.mkdir(parents=True, exist_ok=True)
-        # Invalidate old meta before rebuilding so concurrent fast-path readers wait on lock.
-        plan["meta_path"].unlink(missing_ok=True)
-
-        creator = plan["creator_cpp"]
-        if creator is None or not creator.is_file():
-            creator = pch_dir / f"{plan['pch_name']}.cpp"
-            creator.write_text(f'#include "{plan["header_rel"]}"\n', encoding="utf-8")
-
-        cl = str(plan["toolchain"] / "VC" / "Bin" / "cl.exe")
-        if env is None:
-            run_env = compiler_environment(pch_dir, msvc_root=plan["toolchain"], root=root)
-        else:
-            run_env = dict(env)
-            run_env["TMP"] = str(pch_dir)
-            run_env["TEMP"] = str(pch_dir)
-
-        # IMPORTANT: Do NOT pass /Yl- on VC8 (VC8 treats '-' as a literal PchSym name).
-        # Compile directly to the final /Fo path because VC8 embeds the exact /Fo path of
-        # <Name>PCH.obj into <Name>PCH.pch and into Bucket B (/Z7) consumers' LF_PRECOMP records.
-        cmd = [
-            cl,
-            "/nologo",
-            "/c",
-            f"/Yc{plan['header_rel']}",
-            "/Fp" + str(plan["pch_path"]),
-            "/Fo" + str(plan["obj_path"]),
-        ]
-        if plan["debug_mode"] == "Zi" and plan["pdb_path"] is not None:
-            cmd.append("/Fd" + str(plan["pdb_path"]))
-        cmd.extend(plan["pch_flags"])
-        cmd.append(str(creator))
-
-        proc = subprocess.run(
-            cmd,
-            env=run_env,
-            cwd=str(Path(root).resolve()),
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-            stdin=subprocess.DEVNULL,
-            creationflags=NO_WINDOW_LOW if os.name == "nt" else 0,
-            check=False,
+                return _result(plan, meta, cached=True, include_spelling=spelling)
+        # A builder's lock dies with it and its cl.exe runs under CL_TIMEOUT, so a wait ends; past that
+        # bound the builder is stuck and this process builds anyway (the commit stays safe without it).
+        stuck = (
+            waiting_since is not None
+            and time.monotonic() - waiting_since > CL_TIMEOUT + 600
         )
-        if (
-            proc.returncode != 0
-            or not plan["pch_path"].is_file()
-            or not plan["obj_path"].is_file()
-        ):
-            plan["pch_path"].unlink(missing_ok=True)
-            plan["obj_path"].unlink(missing_ok=True)
-            if plan["pdb_path"] is not None:
-                plan["pdb_path"].unlink(missing_ok=True)
-            err = "\n".join(
-                line
-                for line in (proc.stdout + proc.stderr).splitlines()
-                if line.strip() and line.strip() != creator.name
-            )
-            return {
-                "ok": False,
-                "error": err or f"cl.exe failed with exit code {proc.returncode}",
-                "cached": False,
-                "hash": plan["hash"],
-                "pch_name": plan["pch_name"],
-                "bucket": plan["bucket"],
-                "debug_mode": plan["debug_mode"],
-                "header_rel": plan["header_rel"],
-                "pch_path": str(plan["pch_path"]),
-                "obj_path": str(plan["obj_path"]),
-                "pdb_path": str(plan["pdb_path"]) if plan["pdb_path"] else None,
-                "obj_sha1": "",
-                "yu_flags": [],
-            }
-
-        obj_sha1 = _file_sha1(plan["obj_path"])
-        meta = {
-            "version": PCH_VERSION,
-            "hash": plan["hash"],
-            "pch_name": plan["pch_name"],
-            "header_rel": plan["header_rel"],
-            "creator_cpp": str(creator),
-            "bucket": plan["bucket"],
-            "debug_mode": plan["debug_mode"],
-            "pch_flags": plan["pch_flags"],
-            "toolchain": str(plan["toolchain"]),
-            "header_digest": plan["header_digest"],
-            "pch_path": str(plan["pch_path"]),
-            "obj_path": str(plan["obj_path"]),
-            "pdb_path": str(plan["pdb_path"]) if plan["pdb_path"] else None,
-            "obj_sha1": obj_sha1,
-            "built_at": time.time(),
-        }
-        tmp_meta = pch_dir / f"meta.{os.getpid()}.{threading.get_ident()}.tmp"
-        tmp_meta.write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
-        os.replace(tmp_meta, plan["meta_path"])
-
-        return {
-            "ok": True,
-            "error": None,
-            "cached": False,
-            "hash": plan["hash"],
-            "pch_name": plan["pch_name"],
-            "bucket": plan["bucket"],
-            "debug_mode": plan["debug_mode"],
-            "header_rel": plan["header_rel"],
-            "pch_path": str(plan["pch_path"]),
-            "obj_path": str(plan["obj_path"]),
-            "pdb_path": str(plan["pdb_path"]) if plan["pdb_path"] else None,
-            "obj_sha1": obj_sha1,
-            "yu_flags": yu_flags_for_plan(plan, include_spelling),
-        }
+        with file_lock(plan["build_lock_path"], timeout=0) as building:
+            if building or stuck:
+                if not force:
+                    meta = _committed(plan)
+                    if meta is not None:
+                        return _result(plan, meta, cached=True, include_spelling=spelling)
+                meta, err, headers_changed = _compile_build(plan, env, root)
+                if meta is not None:
+                    return _commit(plan, meta, force, spelling)
+                if not headers_changed or edits >= 2:
+                    return _failure(plan, err)
+                # headers were edited while cl.exe ran: key and build again from the new content
+                edits += 1
+                plan = compute_pch_plan(spec, flags, toolchain=toolchain, root=root)
+                continue
+        if waiting_since is None:
+            waiting_since = time.monotonic()
+        time.sleep(0.2)
 
 
 def prepare_pch_for_source(

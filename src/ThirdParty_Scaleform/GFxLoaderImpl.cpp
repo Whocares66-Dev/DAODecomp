@@ -526,13 +526,6 @@ GFxMovieDef *GFxLoaderImpl::CreateMovie(const char *filename, UInt loadConstants
     return CreateMovie_LoadState(states, location, loadConstants, 0);
 }
 
-#pragma inline_depth(1)
-void EmitLocationInfoDestructor(GFxURLBuilder::LocationInfo &location)
-{
-    location.~LocationInfo();
-}
-
-#pragma inline_depth()
 // From src/ThirdParty_Scaleform/0x00915840_FUN_00915840.cpp
 // FUNCTION: 0x00915840
 GFxLoaderImpl::GFxLoaderImpl(GFxResourceLib *pownerLib)

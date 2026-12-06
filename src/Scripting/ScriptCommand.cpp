@@ -256,7 +256,7 @@ namespace ScriptType = Scripting::ScriptType;
 
 namespace VMError = Scripting::VMError;
 
-template <class T> static __forceinline ScriptVariableTable *GetVariables(T *object, ScriptVariableTable T::*member)
+static __forceinline ScriptVariableTable *GetVariables(CCObject *object, ScriptVariableTable CCObject::*member)
 {
     return &(object->*member);
 }
@@ -645,9 +645,14 @@ __forceinline PositionCopy Subtract(PositionCopy b, PositionCopy a)
     return d;
 }
 
-template <class T> static __forceinline ScriptVariableTable *GetVariables(int object, ScriptVariableTable T::*member)
+static __forceinline ScriptVariableTable *GetVariables(int object, ScriptVariableTable CCArea::*member)
 {
-    return &(reinterpret_cast<T *>(object)->*member);
+    return &(reinterpret_cast<CCArea *>(object)->*member);
+}
+
+static __forceinline ScriptVariableTable *GetVariables(int object, ScriptVariableTable CCModule::*member)
+{
+    return &(reinterpret_cast<CCModule *>(object)->*member);
 }
 
 struct __declspec(align(16)) VectorStorage
@@ -10120,7 +10125,7 @@ int ScriptCommand::BUYDOWNLOAD(int, int)
         {
             EclipseGame *g = EclipseGame::Get();
             OnlineFeatures *f = g->GetOnlineFeatures();
-            PRCGUIShared *target = f->contentManager2;
+            PRCGUIShared *target = f->prcGuiShared;
             if (target)
             {
                 BuyDownloadMessage m;
@@ -13074,6 +13079,27 @@ int ScriptCommand::ISMODALABILITYACTIVE(int, int)
     return (pushed != 0) ? 0 : Scripting::VMError::StackOverflow;
 }
 
+// FUNCTION: 0x0066DE30
+template <> void ChunkPool<Command>::Release(Command **param_1)
+{
+    Multithreading::ScopedLock lock(&mutex, false);
+    lock.Lock(-1);
+    unsigned int idx = records.IndexOf(*param_1);
+    if (idx == 0xffffffff)
+    {
+        return;
+    }
+    if (idx >= usedCount)
+    {
+        return;
+    }
+    (*param_1)->FreeData();
+    usedCount = usedCount - 1;
+    *records.GetOrDefault(idx) = *records.GetOrDefault(usedCount);
+    *records.GetOrDefault(usedCount) = *param_1;
+    *param_1 = 0;
+}
+
 // From
 // src/Scripting/0x0066DFB0_CVirtualMachineCommands_DestroyGameDefinedStructure.cpp
 // FUNCTION: 0x0066DFB0
@@ -15939,6 +15965,30 @@ int ScriptCommand::GETCONDITIONEDABILITIES(int, int)
     return 0;
 }
 
+// FUNCTION: 0x006744E0
+template <> bool ChunkPool<Command>::Grow(unsigned int count)
+{
+    unsigned int n = count;
+    if (n <= 1)
+    {
+        n = 1;
+    }
+    Command *block = static_cast<Command *>(::operator new(n * sizeof(Command)));
+    if (block == 0)
+    {
+        return false;
+    }
+    chunks.push_back(static_cast<void *>(block));
+    ECBase::ECDynArray<Command *> *list = &records;
+    int used = list->size();
+    list->resize(used + n);
+    for (unsigned int i = 0; i < n; ++i)
+    {
+        *list->GetOrDefault(used + i) = block + i;
+    }
+    return true;
+}
+
 // From src/Scripting/0x00674590_ScriptCommand_REMOVEEFFECT.cpp
 // FUNCTION: 0x00674590 ScriptCommand::REMOVEEFFECT
 int ScriptCommand::REMOVEEFFECT(int, int)
@@ -16085,6 +16135,38 @@ int ScriptCommand::REMOVEALLITEMVFXS(int, int)
         item->immediate = false;
     }
     return 0;
+}
+
+// FUNCTION: 0x006749A0
+template <> Command *ChunkPool<Command>::Acquire()
+{
+    Command *result = 0;
+    Multithreading::ScopedLock lock(&mutex, false);
+    if (lock.Lock(-1))
+    {
+        unsigned int count = records.size();
+        unsigned int idx = usedCount;
+        if (idx < count)
+        {
+            usedCount = idx + 1;
+            result = *records.GetOrDefault(idx);
+        }
+        else
+        {
+            if (count <= 1)
+            {
+                count = 1;
+            }
+            if (Grow(count))
+            {
+                idx = usedCount;
+                usedCount = idx + 1;
+                result = *(Command **)records.At(idx);
+            }
+        }
+        lock.Unlock();
+    }
+    return result;
 }
 
 // From src/Game/0x00674A90_CommandPool_AllocateCommand.cpp

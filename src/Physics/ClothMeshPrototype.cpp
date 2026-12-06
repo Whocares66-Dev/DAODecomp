@@ -9,8 +9,3 @@ void Physics::ClothMeshPrototype::GetMemoryFootprint(int *size, int *extra)
     *extra = 0;
     *size += 0x38;
 }
-
-Physics::ClothMeshPrototype *CreateClothMeshPrototypeForVerification()
-{
-    return new Physics::ClothMeshPrototype;
-}

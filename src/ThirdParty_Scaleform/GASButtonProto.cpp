@@ -32,3 +32,9 @@ const GASNameFunction g_gasButtonFunctionTable[] = {{"getDepth", &GFxASCharacter
 void GASButtonProto::GlobalCtor(const GASFnCall &)
 {
 }
+
+// FUNCTION: 0x0096EE10 GASPrototype<GASButtonObject,GASEnvironment>::SetConstructor
+
+// FUNCTION: 0x00971EE0 GASPrototype<GASButtonObject,GASEnvironment>::GASPrototype
+
+// FUNCTION: 0x00971FF0 GASPrototype<GASButtonObject,GASEnvironment>::GetMemberRaw

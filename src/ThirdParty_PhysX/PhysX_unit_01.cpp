@@ -19,15 +19,6 @@ bool Emit_NxTriangleMeshShapeDesc()
     return desc.isValid();
 }
 
-// Validates the joint descriptor and its actor and frame parameters.
-// From src/ThirdParty_PhysX/0x00830ED0_FUN_00830ED0.cpp
-// FUNCTION: 0x00830ED0 NxPointInPlaneJointDesc::isValid
-bool Emit_NxPointInPlaneJointDesc()
-{
-    NxPointInPlaneJointDesc desc;
-    return desc.isValid();
-}
-
 struct GlobalContext
 {
     void *data;

@@ -5,12 +5,6 @@
 #include "gfx/GASLoadVarsLoaderCtorFunction.h"
 
 // FUNCTION: 0x008CFFF0 GASLoadVarsObject::GetObjectType
-#pragma inline_depth(0)
-GASObjectInterface::ObjectType EmitGASLoadVarsObjectGetObjectType(const GASLoadVarsObject *object)
-{
-    return object->GASLoadVarsObject::GetObjectType();
-}
-#pragma inline_depth()
 
 // FUNCTION: 0x009BC210
 bool GASLoadVarsObject::SetMember(GASEnvironment *env, const GASString &name, const GASValue &value,
@@ -278,3 +272,5 @@ const GASNameFunction GASLoadVarsProto::FunctionTable[] = {{"addRequestHeader", 
                                                            {"sendAndLoad", &GASLoadVarsProto::sendAndLoad},
                                                            {"toString", &GASLoadVarsProto::ToString},
                                                            {0, 0}};
+
+// FUNCTION: 0x009BCEE0 GASPrototype<GASLoadVarsObject,GASEnvironment>::GASPrototype

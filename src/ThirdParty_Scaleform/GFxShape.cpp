@@ -1,6 +1,3 @@
-// The original translation unit of the object 0x00000000..0xFFFFFFFF (tools/tu_map.py), functions in exe order
-// (tools/tu_restore.py).
-
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 #include "gfx/GFile.h"
 #include "gfx/GFxLog.h"
@@ -404,12 +401,6 @@ static inline UInt GFx_BitsToUInt(SInt valueArg)
 {
 
     return (valueArg == 0) ? 0 : (((UInt)GTL::gabs(valueArg)) << 1);
-}
-
-static inline UByte GFx_BitCountSInt(SInt value1Arg, SInt value2Arg, SInt value3Arg, SInt value4Arg)
-{
-    return GBitsUtil::BitCount32(GFx_BitsToUInt(value1Arg) | GFx_BitsToUInt(value2Arg) | GFx_BitsToUInt(value3Arg) |
-                                 GFx_BitsToUInt(value4Arg));
 }
 
 template <size_t alignSize, typename T> inline static T GFx_AlignedPtr(T ptr)

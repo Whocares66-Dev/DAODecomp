@@ -29,7 +29,8 @@ template <>
 bool operator== <ECBase::ECString, NoMemberLookup, InternalStorage, ObserverNotification>(
     const Attribute<ECBase::ECString, NoMemberLookup, InternalStorage, ObserverNotification> &a,
     const Attribute<ECBase::ECString, NoMemberLookup, InternalStorage, ObserverNotification> &b);
-} // namespace SmartData
+
+}
 
 namespace ECBase
 {
@@ -184,12 +185,161 @@ static __forceinline void ReleaseScreenshotSource(const ECBase::ECString &name)
     ECResMan::Manager()->ReleaseSource(name);
 }
 
+#include "ECBase/ECString.h"
+
+Messages::ClassInfo DeleteScreenshotsMessage::s_classInfo = {-1, 0};
+
+unsigned int DeleteScreenshotsMessage::GetType::s_guard;
+
+Messages::ClassInfo UploadScreenshotsMessage::s_classInfo = {-1, 0};
+
+unsigned int UploadScreenshotsMessage::GetType::s_guard;
+
+Messages::ClassInfo SelectNoneAllScreenshotsMessage::s_classInfo = {-1, 0};
+
+unsigned int SelectNoneAllScreenshotsMessage::GetType::s_guard;
+
 // FUNCTION: 0x00720790
 void GUI::GUIScreenshots::OnShow()
 {
     AddScreenshotSource(L"SCREENSHOTS:");
     RefreshData();
     GUIScene::OnShow();
+}
+
+// From src/Messaging/0x00720820_DeleteScreenshotsMessage_Create.cpp
+// FUNCTION: 0x00720820
+Messages::Message *DeleteScreenshotsMessage::Create()
+{
+    return new DeleteScreenshotsMessage();
+}
+
+// From src/Messaging/0x00720880_UploadScreenshotsMessage_Create.cpp
+// FUNCTION: 0x00720880
+void *UploadScreenshotsMessage::Create()
+{
+    return new UploadScreenshotsMessage();
+}
+
+// From src/Messaging/0x007208E0_SelectNoneAllScreenshotsMessage_Create.cpp
+// FUNCTION: 0x007208E0
+void *SelectNoneAllScreenshotsMessage::Create()
+{
+    return new SelectNoneAllScreenshotsMessage();
+}
+
+// From src/Messaging/0x00720940_DeleteScreenshotsMessage_GetType.cpp
+// FUNCTION: 0x00720940
+void *DeleteScreenshotsMessage::GetType()
+{
+    if ((GetType::s_guard & 1) == 0)
+    {
+        GetType::s_guard = GetType::s_guard | 1;
+        s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// From src/Messaging/0x00720970_DeleteScreenshotsMessage_Clone.cpp
+// FUNCTION: 0x00720970
+void *DeleteScreenshotsMessage::Clone()
+{
+    return new DeleteScreenshotsMessage(*this);
+}
+
+// From src/Messaging/0x007209E0_DeleteScreenshotsMessage_InitType.cpp
+// FUNCTION: 0x007209E0
+void DeleteScreenshotsMessage::InitType()
+{
+    if ((GetType::s_guard & 1) == 0)
+    {
+        GetType::s_guard = GetType::s_guard | 1;
+        s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+}
+
+// From src/Messaging/0x00720A00_DeleteScreenshotsMessage_GetName.cpp
+// FUNCTION: 0x00720A00
+void *DeleteScreenshotsMessage::GetName()
+{
+    static ECBase::ECString s_name(L"DeleteScreenshotsMessage");
+    return &s_name;
+}
+
+// From src/Messaging/0x00720A70_UploadScreenshotsMessage_GetType.cpp
+// FUNCTION: 0x00720A70
+void *UploadScreenshotsMessage::GetType()
+{
+    if ((GetType::s_guard & 1) == 0)
+    {
+        GetType::s_guard = GetType::s_guard | 1;
+        s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// From src/Messaging/0x00720AA0_UploadScreenshotsMessage_Clone.cpp
+// FUNCTION: 0x00720AA0
+void *UploadScreenshotsMessage::Clone()
+{
+    return new UploadScreenshotsMessage(*this);
+}
+
+// From src/Messaging/0x00720B10_UploadScreenshotsMessage_InitType.cpp
+// FUNCTION: 0x00720B10
+void UploadScreenshotsMessage::InitType()
+{
+    if ((GetType::s_guard & 1) == 0)
+    {
+        GetType::s_guard = GetType::s_guard | 1;
+        s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+}
+
+// From src/Messaging/0x00720B30_UploadScreenshotsMessage_GetName.cpp
+// FUNCTION: 0x00720B30
+void *UploadScreenshotsMessage::GetName()
+{
+    static ECBase::ECString s_name(L"UploadScreenshotsMessage");
+    return &s_name;
+}
+
+// From src/Messaging/0x00720BA0_SelectNoneAllScreenshotsMessage_GetType.cpp
+// FUNCTION: 0x00720BA0
+void *SelectNoneAllScreenshotsMessage::GetType()
+{
+    if ((SelectNoneAllScreenshotsMessage::GetType::s_guard & 1) == 0)
+    {
+        SelectNoneAllScreenshotsMessage::GetType::s_guard = SelectNoneAllScreenshotsMessage::GetType::s_guard | 1;
+        s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// From src/Messaging/0x00720BD0_SelectNoneAllScreenshotsMessage_Clone.cpp
+// FUNCTION: 0x00720BD0
+void *SelectNoneAllScreenshotsMessage::Clone()
+{
+    return new SelectNoneAllScreenshotsMessage(*this);
+}
+
+// From src/Messaging/0x00720C40_SelectNoneAllScreenshotsMessage_InitType.cpp
+// FUNCTION: 0x00720C40
+void SelectNoneAllScreenshotsMessage::InitType()
+{
+    if ((GetType::s_guard & 1) == 0)
+    {
+        GetType::s_guard = GetType::s_guard | 1;
+        s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+}
+
+// From src/Messaging/0x00720C60_SelectNoneAllScreenshotsMessage_GetName.cpp
+// FUNCTION: 0x00720C60
+void *SelectNoneAllScreenshotsMessage::GetName()
+{
+    static ECBase::ECString s_name(L"SelectNoneAllScreenshotsMessage");
+    return &s_name;
 }
 
 // FUNCTION: 0x00720CD0

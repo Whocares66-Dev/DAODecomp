@@ -579,8 +579,3 @@ GJPEGOutput *GJPEGSystem_jpeglib::CreateOutput(GFile *stream)
         return new GJPEGOutputImpl_jpeglib(stream);
     return 0;
 }
-
-GJPEGSystem_jpeglib *MakeGJPEGSystem_jpeglib()
-{
-    return new GJPEGSystem_jpeglib;
-}

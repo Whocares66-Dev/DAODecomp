@@ -568,3 +568,218 @@ Evidence found, not applied (outside src/World and src/AI):
   emit those).
 - `src/Audio/CCTrigger.cpp`, `CCTriggerAudioReverb.cpp`, `CCTriggerAudioMusicVolume.cpp`, `CCTriggerAudioVolume.cpp`
   are fragments of the `World/CCTrigger.cpp` object (0x0079A450..0x0079B6B0, interleaved with its classes).
+
+## 13. Progress: GameModes / Camera / Conversation / Save / Tools units (w22, 2026-12-05)
+
+Restored (each moved function daochecked; manifest 25,234 / 25,248 matched before and after, no match lost):
+
+- **ccutscene** (`.\ccutscene.cpp`, 0x007CCD70..0x007E45E0): `CutscenePlayer.cpp` (tu_map's cut at 0x007E0D20) merged back
+  into `Cutscene.cpp`. One object: the `vector<BindRecord>` COMDATs the tail uses sit in the head's range, and the tail's
+  `s_followerAniHackEntries` initializer (0x00AD3290) and `.bss` (0x00C38E08/0x00C38E10) come before the head's
+  (0x00AD3300/0x00AD3320, 0x00C38ED4/0x00C38EEC). Within the object the exe calls two different `ECDynArray` ctor /
+  `push_back` copies for `Actor::crustActorIds` and `CutscenePlayer::usedObjectIds`, so their element types differ:
+  `usedObjectIds` is `ECDynArray<int>`.
+- **GameModeDead**: the `src/GameModes` fragment (s_classInfo, the four `Map<int, LocString>` statics right after
+  `StaticClassInfo::s_guard` 0x00C377D8, vf78) merged into `src/Camera/GameModeDead.cpp`.
+- **GameModeDialog**: `ConversationData::SetTextAndHasVO` 0x0068CBD0 and `ConversationData::s_classInfo` (0x00C01B78, between
+  GameModeDialog's and GameModeCutscene's) merged in; `ConversationData.cpp` deleted.
+- **GameModeController / GameModePregame / GameModeGUI**: the message `GetType` fragments in `src/Messaging/*MessageType.cpp`
+  folded in by `tu_restore.py restore` (script). The script also moves a unit's `.text$yc` Map statics to
+  `CCPlaceable.cpp` (the initializer region's tu_map object, 0x00ACE023..): those stay in their units, fixed by hand.
+
+Kept apart on evidence: `GameModeFixed`/`FlyCam`/`Dead`/`Combat`/`CameraControllerExplore` (tu_map 0x0076D3C0 groups
+them; GOG's `.CRT$XCU` has a separate k=4 block per mode), the four `src/Tools/GUI*` screens (each `s_classInfo` follows
+its own class's COMDAT typeinfos in `.data`), `SaveLoadProxy` vs `LookAt` (tu_map 0x006C9E40).
+
+Measured (`no_order_audit.py --strategies smart_non_stray`; the base link needs a measurement-only object defining
+`list<void*>::_Incsize`/`insert`, which `STL_unit_01.cpp` declares `extern template` and nothing defines):
+
+| scope (1,272 annotated main-.text fns) | before | after |
+|---|---:|---:|
+| in lockstep runs >= 2 / >= 4 | 948 / 643 | 958 / 651 |
+| in order (LIS over GOG order) | 931 | 935 |
+| in-file OOB, Cutscene + CutscenePlayer | 68 + 5 | 71 |
+
+Global counts move by ICF representative choice (same link order, the kept copy of identical COMDATs changes when an
+object's COMDAT set changes; e.g. `_Allocate<char>` leaves `DAThreadManager`): exact 23 -> 6 (19 of the 23 were
+accidental), in_order 17,319 -> 17,321, runs>=16 4,166 -> 4,150; misplaced_rank 1,296 -> 1,571 is the rank renumbering after
+removing the 0x00917480 stray object (rank 731 vs GOG 1251).
+
+Open, for other scopes: `Cutscene.cpp` still defines seven `ECString` globals of AnimBase's object (`DAT_00C4C158..`,
+"<chest>", "GlovesM1", ...; `.bss` next to `AnimBase::s_lastOpacity` 0x00C4C150): they belong in `src/Animation/AnimBase.cpp`
+and are 7 of Cutscene's 9 ordinary initializers (GOG 3: the follower map, s_emptyKey, s_emptyParameter). `GameModeDead::vf78`
+carries the annotation 0x00917480 (`Stub::ReturnOne_4`, a Scaleform fold survivor in `GFxMovieDefImpl`'s object). `AddInList.cpp`
+(0x005EDB60) belongs to `AddInsManager.cpp`; `GameModeData.cpp` (0x005D4A50, 0x005D4AB0) to `CClientExoApp`'s object.
+Template-static counts of package A (k*c zero slots) are not changed: which headers the original units included to
+reach their `ECDynArray<Attribute<X>>::s_default` sets is not shown by anything but the count.
+
+## 14. Progress: the `0x00401DB0..0x00401ED0` COMDATs belong to the `EclipseGame` object (w22, 2026-12-05)
+
+`src/GUI/IGUISystem.cpp` was not an original unit: its `MakeIGUISystem` (`new IGUISystem()`, annotated as `~IGUISystem`)
+existed only to emit the vftable, and pulled in the `Attribute<int>`/`Attribute<ECString>` vtables with all their
+virtuals (`+1,376 B` at `0x00401E90`). Evidence that the six functions are COMDATs of the `EclipseGame` object:
+`~IGUISystem` is inline (expanded in `GUISystem`'s destructor `0x00524880`; `0x00401E20` is called only by the GUI
+constructors' unwind funclets `0x00A81A63..`), the deleting destructor is the IGUISystem/NullGUISystem vftable slot, and
+`EclipseGame` constructs both (`IGUISystem::Clone` `0x00402B90`, `new NullGUISystem` at `0x0040647B`); LocString's
+implicit assignment is emitted by the same unit. `StaticClassIdPtr` is inline but never expanded: `GetClassInfo` jumps
+to it and `RegisterClass` `0x00402C10` keeps `ecx` across the call, which a same-unit non-inline body would not give
+(tried: defining it in `EclipseGame_Main.cpp` loses `RegisterClass`). `UpdateSplashScreenTask::Execute` `0x00401ED0`
+(the task `InitializeGraphics` starts at `0x0040E8CE`; its loop flag `g_splashScreenActive` is defined in the unit) is
+the next function of the same object.
+
+- `IGUISystem.h`: `StaticClassIdPtr` (`__declspec(noinline)`), `GetClassInfo` and `SceneIdByName` inline in the class;
+  `StaticClassIdPtr` defined first (VC8 emits a class's inline members in definition order; defined last it lands
+  just before the deleting destructor, out of class just after it).
+- `EclipseGame_Main.cpp`: name-only annotations for `0x00401DB0..0x00401E90`, `UpdateSplashScreenTask::Execute` moved
+  in; `IGUISystem.cpp` and `UpdateSplashScreenTask.cpp` (and their emit helpers) deleted.
+- `tools/link/no_order_audit.py` now links the project PCH objects (`pch_manifest.json`), as `pure_link` does.
+
+| Metric (smart_non_stray) | before | after |
+|---|---:|---:|
+| jump at `0x00401E90` | `+1,376 B` | gone (`0x00401DB0..0x00401ED0` move in lockstep at `+256..+288 B`) |
+| shift at `0x00401F30` (`EclipseGame::Get`) | `+1,328 B` | `+256 B` |
+| exact prefix (all / annotated) | 7 fns, 192 B / 4 | 10 fns, 384 B / 5 (`_Allocate<char>` now folds out of `DAThreadManager`, as in GOG: an ICF tie-break, not a source fix) |
+| exact VAs / in_order / runs>=16 | 13 / 17,320 / 3,994 | 24 / 17,342 / 4,120 |
+
+Measured on this branch's plain build, with a measurement-only object for `std::list<void *>::_Incsize`/`insert`
+(appended last): no unit defines them on this base (`STL_unit_01.cpp` declares them `extern template`; `ClientAIMaster`,
+which used to emit them, is `/Yu AIPCH` now), so both the audit link and `measure_link` (`name_splits` 5: the known 3 plus
+these 2 undefined) miss them. Still open in the object: `LocString::operator=` lands after `EclipseGame::Get` (exe: before
+`Execute`); the unit's `locale` COMDATs (`_Incref`, `_Decref`, `~locale`, `getloc`) and `~IAttribute` land ahead of
+`StaticClassIdPtr` (`+384 B` at `0x00401D80`); `RequestExit` (`EclipseGame.cpp`), `DirectoryEntry::DirectoryEntry`,
+`Task::RunInline`, `~LocString`, `~IObservable`, the Scaleform closures (`TaskRunInline.cpp`) and `~IAttribute`
+(`Attribute.cpp`) at `0x00401BD0..0x00401DA0` look like the same object's leading COMDATs (the `-48 B` at `0x00401C50` is
+`TaskRunInline.cpp` putting `~IObservable` and the Scaleform COMDATs ahead of `RunInline`).
+
+## 15. Progress: GUI screens and their message classes, VC8 emission passes (w22, 2026-12-05)
+
+Measured with `no_order_audit.py --strategies smart_non_stray` on this branch's base (1b2a5ec9b1) and after; the base
+links only with an audit-only object for `std::list<void *>::_Incsize`/`insert` (no unit of that base emits them;
+measure_link lists them as its 2 `undefined name` splits).
+
+**How VC8 orders a unit's functions** (minimal units, `build/tu/exp`): `c2` compiles in passes over the unit's functions
+in definition order; a function is compiled when every function of the unit it references (calls, inlined callees,
+address-of, vftables it builds, EH funclets) is already compiled, else it waits for the next pass. Class-template
+members and function templates (even trivially inlined ones, also explicit instantiations) are instantiated at the end
+of the unit, and so are compiler-generated functions (implicit virtual destructors, `??__F` atexit helpers of
+function-local statics), so any function using one is emitted in a later pass. A header PCH does not change this.
+Inline COMDAT functions give their callers no register knowledge; non-inline functions earlier in the unit do (moving a
+header-inline function into a unit as an ordinary definition changes its callers' registers: make it
+`inline __declspec(noinline)`, as for `GUIScene::GetClassInfo(...)` 0x00619AF0). In `ScriptCommand.cpp` the late
+passes come from `SmartData::Attribute<T>::Get`, `ECDynArray<T>` members and message destructors (header templates);
+the exe has almost every handler in its first pass, so its headers did not give those members bodies the unit could
+instantiate. Local fix done: `GetVariables<T>` as plain overloads (first pass 375 -> 391 of 539).
+
+**Objects restored** (each a screen with its message classes' constructors, `Create` factories and virtuals, which
+`tu_map` cut by key): GUILogin 0x006191A0..0x0061FBA0, GUIBookback, GUICommunityFeatures, GUIScreenshots,
+GUIContentManager (0x007228A0..0x00724610), GUIPurchaseConfirm (0x00724610..0x00725B30), GUICrafting, the loading
+screens 0x007280B0..0x00729030 (`src/GUI/GUILoading.cpp`), GUILevelUp 0x00733930..0x00734360, GUICharGen
+0x00734360..0x0073BF30, DragonAgeGUISystem 0x006058C0..0x006169F0, RunClientScriptMessage, CCTrigger
+0x00798DB0..0x0079B840 (Audio pieces into `src/World/CCTrigger.cpp`); ListQueue<ECString>::PopFront into
+LoadGameMessage; ChunkPool<Command> members into ScriptCommand; ShowContainerGUIMessage's constructor (0x0064DC00) to
+ScriptCommandCore. 102+ files deleted; measuring link identical (25,223 / 16 / 9, name_splits as base, no LNK4006).
+
+| Metric (smart_non_stray) | base | after |
+|---|---:|---:|
+| in_order / runs | 17,347 / 11,086 | 17,569 / 11,171 |
+| Game/World/GUI/Scripting in_order | 6,331 | 6,553 |
+| runs>=16 | 4,182 | 4,097 (Scaleform/Renderer regions moved by COMDAT winners; not these files) |
+| misplaced_rank objs | 1,426 | 1,236 |
+| in-file OOB | 5,177 | 5,253 (merged units emit their message virtuals in later passes) |
+
+**Next:** `ScriptCommandCore.cpp` + `ScriptCommand.cpp` are one object (0x0064DC00..0x00679670): `InitializeCommands`
+registers both halves' handlers, and the merged unit has GOG's `.CRT$XCU` fingerprint (4 ordinary initializers, 11
+template statics: Core's 7 are a subset of ScriptCommand's 11; GOG 4 live + 44 zero slots). The scripted merge fails to
+compile (two `operator new` placement forms, `FirstObjectId`, `ScopedVisualEffectParams` defined differently).
+The GUI messages' `GetName` functions (local static ECString, `??__F` helper) land one pass after GetType/Clone/InitType.
+
+## 16. Progress: Scaleform, Fesl and DirtySDK units (w22, 2026-12-05)
+
+Measured with `no_order_audit.py --objs build/link/plain --strategies smart_non_stray` on this branch's base
+(`1b2a5ec9b1`) and after. The base link fails without help: `ClientAIMaster.cpp` no longer instantiates
+`std::list<void *>::_Incsize`/`insert` that `STL_unit_01.cpp` calls (also the two new `name_splits` rows, 0x00649AD0 and
+0x007D4F60); both audits were run with a measurement-only object holding `template class std::list<void *>`
+appended at the end of the link (not committed). Per-band swing: `Σ|step|` of the shift between consecutive
+annotated functions placed in the band, and the longest in-order chain (LIS).
+
+- **The text field object (0x0091F890..0x0092F920) is one unit again**, `GFxEditTextCharacter.cpp`: 301 functions
+  from 33 files (`GFxTextField`, `GASTextFieldProto`, `GASTextFieldObject`, `GFxEditTextCharacterDef`, the clipboard,
+  key map, image desc, range and the `*TextComdats` holding files), in exe order, with the ActionScript function
+  tables. The rdata order gives the boundaries: the load-states object's data ends at 0x00B49288, the text field's
+  starts at 0x00B49510; its first COMDATs (`gfc_stricmp`, `GASString::~GASString`, ...) are the header-inline code
+  it is first to use. 64 of the unit's 66 emitter helpers went: its own code emits those COMDATs by natural use.
+  Merging needs care: `tu_restore`'s merge keeps each directive once, so a `#pragma inline_depth()` reset after a
+  second region is lost (every later function compiled at depth 0: 66 differ); `dao_vc8_intrin.h` from
+  `GFxTextFormat.cpp` came along unused. `GFx_StringToIMEStyleCategory` and its two callers stay in
+  `GFxTextField.cpp`: in the merged unit VC8 stops passing the helper's argument in `ebx` (not intrin.h, not the
+  pragmas, not the callers' distance; the preamble alone is innocent). Swing in the object: 168 steps /
+  3.23 MB / LIS 126 of 326 -> 153 / 1.99 MB / LIS 194 of 334. What remains is VC8's emission order of the
+  inline COMDATs (each comes out where the unit first needs it).
+- **Template holding files dissolved.** `GASPrototype.cpp` is gone (42 instantiations) and
+  `GHashTemplateInstantiations.cpp` keeps 8 of 34: each is a name-only annotation in the unit of the object the exe
+  places it in, which instantiates it by natural use (the proto classes, `GFxMovieRoot`, the font units, the AS
+  character, the environment). The 8 left (`0x00919500`, `0x00933AC0`, `0x00936560`, `0x00936610`, `0x00936910`,
+  `0x009372E0`, `0x009388A0`, `0x00961140`) are emitted by none of the candidate owners as they are written now.
+- **Emitter helpers** (unannotated `Emit*`/`ForceEmit*`/`Construct*` functions nothing calls): 77 removed from 43
+  Scaleform and Fesl files, each file compiled without them and a helper kept only when a function it targets then
+  stopped matching. About 25 files keep theirs (their target is not emitted by any real code of the unit as written:
+  Fesl `ConnectionManagerImpl`, `TxnPacket`, `IntrusiveList`, the achievement copy constructors; GFx `GAtomic`,
+  `GUnopenedFile`, `GPtr`, `GRenderer`, the movie-clip object destructor, ...); the rule: delete, check,
+  restore what loses a function.
+- **DirtySDK data:** the TagField tables, the base64 and days tables are defined by their users in exe order
+  (`ExeConstants.cpp` gone); `Xml.cpp` has the exe's unreferenced high-nibble table before `_Xml_Hex`.
+- **The early band's small net shift is cancellation, not order.** Base: entry `-3,008 B` at 0x00416D60, exit
+  `-2,160 B`; our span is 864 B longer. Our band objects hold 5,504 B of code no annotation names (55 deleting
+  destructors 2,336 B, 9 adjustor thunks, 4 template COMDATs, 76 others) against the exe's 72 unannotated functions
+  (2,008 B); 16 annotated stubs (368 B) are kept by ICF in other bands, 288 B come in. Inside, the Fesl part
+  (0x0041CAD0..0x00443FC0) is scrambled: 634 shift steps, Σ|step| 8.2 MB, LIS 537 of 1,148, because its files are one
+  per class while the library's objects interleave classes (rdata order shows the object sequence; shared literals
+  make strict blocks impossible, so the boundaries still need judgment). The kernel part (0x00416D60..0x0041CAD0)
+  is 54 steps, and DirtySDK (0x00443FC0..0x00451780) only 5: one function, `ProtoUpnpParseSsdpResponse`
+  0x0044A500, comes out of VC8 after `ProtoUpnpControl` instead of in source position (static or not).
+
+| Metric (smart_non_stray) | base | after |
+|---|---:|---:|
+| global annotated in order / runs>=16 | 17,333 / 4,094 | 17,455 / 4,140 |
+| Scaleform + libjpeg: in order / runs>=16 / comb runs>=16 / net | 3,026 / 567 / 634 / -5,709 B | 3,144 / 609 / 699 / -5,773 B |
+| Scaleform band swing (steps / Σ|step| / LIS) | 2,093 / 59.1 MB / 3,026 | 2,017 / 53.1 MB / 3,144 |
+| Early band: in order / runs>=16 / net | 1,014 / 457 / +608 B | 1,013 / 435 / +848 B |
+
+Left: the Fesl objects (choose boundaries from the rdata order, then merge per object as above); the other
+Scaleform objects split by class (`GFxMovieRoot` with the mouse state, place-object and load-queue files; `GFxAction`
+with its `*TextComdats` and environment files; the sprite object); the 8 hash instantiations; the remaining emitters.
+Data still open in these libraries: DirtyNetWin's 2,596 B `.bss` block after `g_socketState` (no code reads it),
+the Fesl legacy-command `.data` tables (shorter than the exe's), the 553 B line-break class table at 0x00C1735A
+(no reader in the exe), `ExeConstants.cpp` in Scaleform (scalars the users load from memory).
+
+The early band's runs>=16 dropped (457 -> 435) with no source change in its order: ICF keeper reshuffles from the
+removed helpers move a few stubs (the band was already scrambled, see above). Measuring link: 25,223 identical /
+16 equivalent / 9 differs (the base's 9 x87 functions); name_splits 5: the base's 3 plus `std::list<void *>::insert`
+(0x00649AD0) and `_Incsize` (0x007D4F60), undefined since `ClientAIMaster.cpp` stopped instantiating them (not this
+change).
+
+## 17. Progress: Animation / Physics / Resources units (w22-tu-anim, 2026-12-05)
+
+Measured with `no_order_audit.py --strategies smart_non_stray`, both links on one library placement (the lib
+placement moves between runs when `pure-exe/libobjs` is re-placed; pin it with `--libobjs`) and the pre-AIPCH
+`ClientAIMaster.cpp` object (HEAD fails LNK2019 on `list<void*>`). ICF survivors move with the object list
+(`_Allocate<DisplayModeEntry>` jumped from 0x00401120 to 0x00691720 when four Physics objects went away), so the global
+counts carry noise; the local lockstep count is the cleaner signal.
+
+| | before | after |
+|---|---:|---:|
+| exact / in_order / runs / runs>=16 / comb runs>=16 | 12 / 17,315 / 11,108 / 4,049 / 5,516 | 34 / 17,329 / 11,105 / 4,082 / 5,607 |
+| lockstep pairs: PhysicsScene 0x00820E20..0x0082FF70 | 63 / 162 | 70 / 162 |
+| lockstep pairs: LookAt 0x006C9E40.., PartLookAtController..MapLocation 0x007F53C0.. | 14, 18 | 15, 20 |
+
+- LookAt's part settings (0x007F5C40..0x007F6370) are their own object (`PartConfig.cpp`): own `.bss` block before
+  MapLocation's, own `.CRT$XCU` block. Both units have 6 template statics in GOG (1 live + 6 zeros each); ours 2 and 0:
+  `LookAt.h`'s include closure is short of the original's (header work).
+- PhysicsScene's object absorbs UserDataEncoder, RaycastReportRay, PhysicsActorPairFiltering and Physics_Funcs (their
+  functions interleave). VariableSetPool's members stay apart: with their bodies in the unit (explicit or implicit
+  instantiation) five SetActor*/SetCloth* callers lose 4 bytes of frame; likewise the `hash_map::operator[]`
+  instantiation (CreateMaterial +8 bytes).
+- SpellRimSlots + KeyedEntryList + RimRefCount are one object (one `.CRT$XCU` block with `g_rimRefCounts`,
+  `KeyedEntryList::s_entries`, `FormPackage::s_slots`); FormPackage.cpp (Game) belongs to it too.
+- Emitters replaced by natural definers: 0x00827140 (`_Hash::insert` of PhysicsScene's material table), 0x00830ED0,
+  0x00820EA0, 0x00820F10, 0x00819920; verification factories and `g_triggerReportForVtable` removed.

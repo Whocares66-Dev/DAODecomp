@@ -278,3 +278,5 @@ GASFunctionRef GASStageCtorFunction::Register(GASGlobalContext *pgc)
     pgc->pGlobal->SetMemberRaw(&sc, pgc->GetBuiltin(GASBuiltin_Stage), GASValue(ctor));
     return ctor;
 }
+
+// FUNCTION: 0x009BDEF0 GASPrototype<GASStageObject,GASEnvironment>::GASPrototype

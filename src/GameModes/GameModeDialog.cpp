@@ -1,4 +1,4 @@
-// The original translation unit of the object 0x0068CC00..0x00692DF0 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x0068CBD0..0x00692DF0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
 #include "PCH/GamePCH.h"
@@ -282,6 +282,8 @@ typedef Messages::Private::MemberFunctionMessageHandler<ConversationData, Select
                                                         &ConversationData::HandleMessage>
     ConversationSelectResponseHandler;
 
+Messages::ClassInfo ConversationData::s_classInfo = {-1, 0};
+
 Messages::ClassInfo GameModeCutscene::s_classInfo = {-1, 0};
 
 class CutscenePlayer;
@@ -326,6 +328,13 @@ static __forceinline void ActivateCutsceneInputMode(const ECBase::ECString &name
 {
     int slot = 0;
     InputModes::Get()->Activate(&slot, name);
+}
+
+// FUNCTION: 0x0068CBD0
+void ConversationData::SetTextAndHasVO(const ECBase::ECString &text, bool value)
+{
+    npcLine.Set(text);
+    hasVO.Set(value);
 }
 
 // From src/GameModes/0x0068CC00_GameModeDialogData_FreeContents.cpp

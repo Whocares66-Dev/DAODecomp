@@ -165,43 +165,43 @@ class CutscenePlayer
     int lastFrame;     // +0x014
     bool ended;        // +0x018
     char unk019[3];
-    Graphics::ISceneInstance *scene;                // +0x01C
-    Graphics::ISceneInstance *savedScene;           // +0x020
-    float savedShadowRangeSq;                       // +0x024
-    bool lightOcclusion;                            // +0x028
-    char unk029[3];                                 // +0x029
-    ECBase::ECString name;                          // +0x02C (constructor 0x007E26E0 builds it with
-                                                    // ECString's default constructor 0x004C0D90 at
-                                                    // 0x007E2742 and assigns the name argument)
-    ECBase::ECString stageResRef;                   // +0x048 (Load 0x007E1A8C assigns it from field
-                                                    // 5017; SetStage tests its length)
-    char unk064[0x70 - 0x64];                       // +0x064 nothing proven
-    Math::Vector4f viewPosition;                    // +0x070 (SetView 0x007CD05F movaps)
-    Quaternion viewOrientation;                     // +0x080 (SetView; the constructor stores
-                                                    // identity at 0x007E2769..0x007E277D)
-    float viewFov;                                  // +0x090 (SetView 0x007CD089; the constructor stores 45.0)
-    int state;                                      // +0x094: 2 in the constructor, 0 after Load, 6 when Load fails
-    unsigned char ownsScene;                        // +0x098 (Update 0x007E3D30 case 2 tests it)
-    unsigned char flags;                            // +0x099 (Update tests 2 and 4)
-    char unk09A[0xA0 - 0x9A];                       // +0x09A
-    Math::Vector4f stagePosition;                   // +0x0A0 (SetStage 0x007CDC55 movaps)
-    Quaternion stageOrientation;                    // +0x0B0 (SetStage 0x007CDC5E..)
-    Resources stageResource;                        // +0x0C0 (SetStageByTag 0x007D2C1E; the constructor clears the
-                                                    // handle, Stub::ClearDword_0x0 at 0x007E27D1; the destructor
-                                                    // 0x007E10A0 releases it)
-    void *stageData;                                // +0x0C4 (SetStageByTag 0x007D2C5A: the resource's data
-                                                    // pointer; GetStageBounds compares its first word with the
-                                                    // GFF magic)
-    unsigned int stageSize;                         // +0x0C8 (SetStageByTag 0x007D2C60: the resource's size)
-    ECBase::ECString endScript;                     // +0x0CC (Load 0x007E1B5D assigns it from field
-                                                    // 5001; the constructor 0x007E27ED builds it)
-    int speakingLines;                              // +0x0E8
-    ECBase::ECDynArray<BindRecord> bindRecords;     // +0x0EC (its s_default 0x00C117B8)
-    ECBase::ECDynArray<unsigned int> usedObjectIds; // +0x0FC the bound object ids (Actor::Bind tests and
-                                                    // appends; the destructor 0x007E10A0 frees it)
-    Resources cutsceneResource;                     // +0x10C (0x007E26E0 loads the cutscene resource)
-    bool holdAtEnd;                                 // +0x110
-    bool yieldWhileBinding;                         // +0x111
+    Graphics::ISceneInstance *scene;            // +0x01C
+    Graphics::ISceneInstance *savedScene;       // +0x020
+    float savedShadowRangeSq;                   // +0x024
+    bool lightOcclusion;                        // +0x028
+    char unk029[3];                             // +0x029
+    ECBase::ECString name;                      // +0x02C (constructor 0x007E26E0 builds it with
+                                                // ECString's default constructor 0x004C0D90 at
+                                                // 0x007E2742 and assigns the name argument)
+    ECBase::ECString stageResRef;               // +0x048 (Load 0x007E1A8C assigns it from field
+                                                // 5017; SetStage tests its length)
+    char unk064[0x70 - 0x64];                   // +0x064 nothing proven
+    Math::Vector4f viewPosition;                // +0x070 (SetView 0x007CD05F movaps)
+    Quaternion viewOrientation;                 // +0x080 (SetView; the constructor stores
+                                                // identity at 0x007E2769..0x007E277D)
+    float viewFov;                              // +0x090 (SetView 0x007CD089; the constructor stores 45.0)
+    int state;                                  // +0x094: 2 in the constructor, 0 after Load, 6 when Load fails
+    unsigned char ownsScene;                    // +0x098 (Update 0x007E3D30 case 2 tests it)
+    unsigned char flags;                        // +0x099 (Update tests 2 and 4)
+    char unk09A[0xA0 - 0x9A];                   // +0x09A
+    Math::Vector4f stagePosition;               // +0x0A0 (SetStage 0x007CDC55 movaps)
+    Quaternion stageOrientation;                // +0x0B0 (SetStage 0x007CDC5E..)
+    Resources stageResource;                    // +0x0C0 (SetStageByTag 0x007D2C1E; the constructor clears the
+                                                // handle, Stub::ClearDword_0x0 at 0x007E27D1; the destructor
+                                                // 0x007E10A0 releases it)
+    void *stageData;                            // +0x0C4 (SetStageByTag 0x007D2C5A: the resource's data
+                                                // pointer; GetStageBounds compares its first word with the
+                                                // GFF magic)
+    unsigned int stageSize;                     // +0x0C8 (SetStageByTag 0x007D2C60: the resource's size)
+    ECBase::ECString endScript;                 // +0x0CC (Load 0x007E1B5D assigns it from field
+                                                // 5001; the constructor 0x007E27ED builds it)
+    int speakingLines;                          // +0x0E8
+    ECBase::ECDynArray<BindRecord> bindRecords; // +0x0EC (its s_default 0x00C117B8)
+    ECBase::ECDynArray<int> usedObjectIds;      // +0x0FC the bound object ids (Actor::Bind tests and
+                                                // appends; the destructor 0x007E10A0 frees it)
+    Resources cutsceneResource;                 // +0x10C (0x007E26E0 loads the cutscene resource)
+    bool holdAtEnd;                             // +0x110
+    bool yieldWhileBinding;                     // +0x111
     char unk112[2];
     int warmUp;                                          // +0x114
     bool seekMode;                                       // +0x118 (Update 0x007E3D30 case 5 tests it)

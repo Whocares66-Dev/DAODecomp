@@ -16,9 +16,4 @@ inline __declspec(noinline) GASEnvironment::~GASEnvironment()
 {
 }
 
-void EmitGASEnvironmentScalarDtor(GASEnvironment *env)
-{
-    delete env;
-}
-
 // FUNCTION: 0x0096C8C0 GASEnvironment::`scalar deleting destructor'

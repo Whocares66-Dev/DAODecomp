@@ -92,6 +92,9 @@ void Physics::PhysicsParticleActor::GetMemoryFootprint(int *size, int *extra)
     *size = *size + 0x18;
 }
 
+// PhysX's inline NxMat34::operator=.
+// FUNCTION: 0x00819920 NxMat34::operator=
+
 // FUNCTION: 0x00819950
 Physics::PhysicsParticleActor::PhysicsParticleActor(PhysicsScene *scene)
 {

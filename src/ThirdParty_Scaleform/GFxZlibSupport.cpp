@@ -26,16 +26,6 @@ GFile *GFxZlibSupport::CreateZlibFile(GFile *in)
 
 // FUNCTION: 0x0090CDB0 GFxLogBase<GFxStream>::LogError
 
-void ConstructGFxZlibSupport(GFxZlibSupport *p)
-{
-    ::new (p) GFxZlibSupport;
-}
-
-void ConstructGFxState(GFxState *p)
-{
-    ::new (p) GFxState;
-}
-
 // From src/ThirdParty_Scaleform/0x0090CDE0_FUN_0090CDE0.cpp
 // FUNCTION: 0x0090CDE0
 void GFxZlibSupport::InflateWrapper(GFxStream *pin, unsigned char *pbuffer, unsigned bufferSize)

@@ -487,11 +487,6 @@ inline __declspec(noinline) bool ECResMan::ResourceMap::Add(ECBase::ECString *co
     return insert(entry).second;
 }
 
-bool dao_emit_ResourceMap_Add(ECResMan::ResourceMap *m, ECBase::ECString *const &key, Resource *const &value)
-{
-    return m->Add(key, value);
-}
-
 // FUNCTION: 0x004D0060
 unsigned int ECResMan::TypeList::AddUnique(ECBase::ECString *type)
 {

@@ -56,8 +56,6 @@ Physics::PhysicsTriggerReport::PhysicsTriggerReport()
     handler = 0;
 }
 
-Physics::TriggerEventObjImp *CreateTriggerEventObjImpForVerification();
-
 // From src/Physics/0x00838DD0_Physics_TriggerEventObj_TriggerEventObj.cpp
 // FUNCTION: 0x00838DD0
 inline Physics::TriggerEventObj::~TriggerEventObj()

@@ -3,13 +3,6 @@
 #include "gfx/GFxAction.h"
 #include "gfx/GASButtonCtorFunction.h"
 
-#pragma inline_depth(0)
-GASObjectInterface::ObjectType EmitGASButtonObject_GetObjectType(const GASButtonObject *object)
-{
-    return object->GASButtonObject::GetObjectType();
-}
-#pragma inline_depth()
-
 // FUNCTION: 0x0096FF80 GASButtonObject::GetObjectType
 
 // FUNCTION: 0x0096FF90

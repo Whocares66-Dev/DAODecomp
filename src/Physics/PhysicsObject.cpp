@@ -281,11 +281,6 @@ void *Physics::TriggerEventObjImp::GetActorUserData()
     return 0;
 }
 
-Physics::TriggerEventObjImp *CreateTriggerEventObjImpForVerification()
-{
-    return new Physics::TriggerEventObjImp;
-}
-
 // From
 // src/Physics/0x00838E90_Physics_PhysicsTrigger_scalardeletingdestructor.cpp
 // FUNCTION: 0x00838E90

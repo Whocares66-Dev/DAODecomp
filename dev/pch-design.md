@@ -55,18 +55,25 @@ Each unique PCH build is keyed by a 16-hex SHA-1 of:
 5. Resolved toolchain root (VC8 SP1 vs VC8 RTM via `// TOOLCHAIN: rtm`)
 6. Full transitive project-header content digest of `include/PCH/<Name>PCH.h` and `src/<Subsys>/<Name>PCH.cpp`
 
-Outputs live under `build/pch/<hash>/`:
-- `<Name>PCH.pch` — VC8 precompiled header
-- `<Name>PCH.obj` — companion COFF object (holds `.debug$P` precompiled type table for Bucket B `/Z7`)
-- `<Name>PCH.pdb` — only when explicit `/Zi` is requested
-- `meta.json` — build metadata including `obj_sha1`, written atomically (`tmp -> os.replace`) **last** after `cl.exe` succeeds
+Each worktree has its own cache, `build/pch/` (`DAO_PCH_CACHE_ROOT` moves it; tests use that to stay isolated). An entry `build/pch/<hash>/` holds:
+- `<build>/` — one immutable build directory (`b<date>-<time>-<pid>-<thread>`) with:
+  - `<Name>PCH.pch` — VC8 precompiled header
+  - `<Name>PCH.obj` — companion COFF object (holds `.debug$P` precompiled type table for Bucket B `/Z7`)
+  - `<Name>PCH.pdb` — only when explicit `/Zi` is requested
+- `current.json` — the commit record: which build is live, the sizes of its `.pch`/`.obj`, `obj_sha1`; replaced atomically (`tmp -> os.replace`, retried while a reader holds the old file)
 
-### Concurrency Safety (`--jobs 16`)
+### Concurrency Safety (any number of processes and worktrees)
 
-`ensure_pch()` uses double-checked locking:
-1. Lock-free fast path checks `meta.json` + `.pch` + `.obj` (and `.pdb` for `/Zi`).
-2. Slow path acquires a per-hash in-process `threading.Lock` AND a cross-process Windows `msvcrt.locking(LK_NBLCK)` lock on `build/pch/<hash>.lock`, re-checks the cache, compiles directly to `<pch_dir>/<Name>PCH.obj` + `<Name>PCH.pch`, and atomically writes `meta.json`.
-3. Compiling directly to the final `/Fo` path (rather than renaming from a temp file) is **required** because VC8 embeds the exact `/Fo` path of `<Name>PCH.obj` into `<Name>PCH.pch` and into Bucket B (`/Z7`) consumers' `.debug$T` `LF_PRECOMP` records.
+`ensure_pch()`:
+1. **Readers take no lock.** They read `current.json` and check its build's files have the recorded sizes. A committed build directory is never written again, so a reader sees a complete build or none.
+2. **One builder per entry, in a directory of its own.** A missing entry (or `force`) is compiled by whichever process takes `build/pch/<hash>.build.lock` (a try-lock no reader ever needs); other builders poll `current.json` until it commits instead of compiling the same PCH again (the OS drops a dead builder's lock and its `cl.exe` runs under a timeout, so the wait always ends; then the next process builds). The build goes into a fresh build directory: VC8 embeds the exact `/Fo` path of `<Name>PCH.obj` into `<Name>PCH.pch` and into Bucket B (`/Z7`) consumers' `.debug$T` `LF_PRECOMP` records, so a build is compiled where it will be used and never renamed.
+3. **The entry lock is held only to commit.** `build/pch/<hash>.lock` (in-process `threading.Lock` + cross-process `msvcrt.locking`) is taken to re-check `current.json` and replace it: milliseconds, never while compiling, so its waiters cannot time out behind a slow build. If two builds of one entry ever finish together, the first commit wins and the other build is deleted.
+4. A forced rebuild commits a new build directory; readers still compiling against the old one are unaffected. Superseded builds are pruned 6 hours later.
+5. The key covers the content of the PCH header's whole project-header closure; a build whose headers changed while `cl.exe` ran is not committed (it is keyed and built again from the new content).
+6. Every failure says why: a PCH build failure carries cl's text and exit code, and `daocheck.py` names the exit code (and the PCH used) when `cl.exe` fails without printing an error.
+7. A `cl.exe` that fails without printing an error (killed from outside, crashed, or CreateProcess failed) never judged the source, so `daocheck.py` and the PCH builder run it again, up to 3 times; a real compile error is never retried. The intermittent empty `COMPILE ERROR`s of 2026-12-05 (7 `src/World` units in one worktree, 3 `src/GUI` units in another, PCH and non-PCH alike, all at 16:04:14) were another session's `Get-Process cl | Stop-Process -Force`, which kills every worktree's compiles: `cl.exe` dies with exit code -1 and prints nothing. Stop only your own processes (filter by command line / worktree path).
+
+`python tools/pch_stress.py` (with `DAO_PCH_CACHE_ROOT` set to an isolated cache) runs many compiling worker processes, optionally with `--cold` and `--rebuilders N` forcing rebuilds of the PCHs they read, and `--kill-every S` killing one of its own `cl.exe` every S seconds, and reports every failed compile with its exit code.
 
 ### Build & Link Pipeline Integration
 
@@ -108,7 +115,7 @@ import pch_build  # noqa: E402
     if hm:
 ```
 
-That is the entire `tools/daocheck.py` integration: standalone `python tools/daocheck.py <file.cpp>`, `tools/job_daocheck.py`, and `tools/link/build_objs.py` all automatically use `build/pch/<hash>/<Name>PCH.pch` when a `.cpp` begins with `#include "PCH/<Name>PCH.h"`, while legacy `#pragma hdrstop` TUs continue working untouched.
+That is the entire `tools/daocheck.py` integration: standalone `python tools/daocheck.py <file.cpp>`, `tools/job_daocheck.py`, and `tools/link/build_objs.py` all automatically use the committed `build/pch/<hash>/<build>/<Name>PCH.pch` when a `.cpp` begins with `#include "PCH/<Name>PCH.h"`, while legacy `#pragma hdrstop` TUs continue working untouched.
 
 ---
 

@@ -394,3 +394,5 @@ const GASNameFunction g_gasSelectionFunctionTable[] = {
     {"getEndIndex", &GASSoundProto::GetTransform},    {"getFocus", &GASSoundProto::GetTransform},
     {"setFocus", &GASSoundProto::GetTransform},       {"setSelection", &GASSoundProto::GetTransform},
     {"removeListener", &GASSoundProto::GetTransform}, {0, 0}};
+
+// FUNCTION: 0x009BF190 GASPrototype<GASSelection,GASEnvironment>::GASPrototype
