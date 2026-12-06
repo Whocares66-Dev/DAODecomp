@@ -2028,8 +2028,6 @@ inline D3DDriver::D3DStateCache::~D3DStateCache()
 {
 }
 
-void EmitD3DStateCacheDestructor(D3DDriver::D3DStateCache *p);
-
 // FUNCTION: 0x0086B370
 D3DDriver::D3DGraphicsDriver::~D3DGraphicsDriver()
 {
@@ -2081,8 +2079,6 @@ int GraphicsStructures::ObjectNodeLight::Get()
 {
     return affectDomain;
 }
-
-float EmitFastSqrtNoRefine(float x);
 
 // FUNCTION: 0x0086B4E0
 void D3DDriver::D3DGraphicsDriver::SetTextureLoadSize(int width, int height)

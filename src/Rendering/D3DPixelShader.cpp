@@ -343,11 +343,6 @@ D3DDriver::ShaderParameter::ShaderParameter(const ShaderParameter &source) : v2c
     members = source.members;
 }
 
-void EmitShaderParameterDestructor(D3DDriver::ShaderParameter *p)
-{
-    p->D3DDriver::ShaderParameter::~ShaderParameter();
-}
-
 // FUNCTION: 0x00873010 std::vector<D3DDriver::ShaderParameter>::_Tidy
 template __declspec(noinline) void std::vector<D3DDriver::ShaderParameter>::_Tidy();
 
@@ -493,12 +488,6 @@ void D3DDriver::D3DPixelShader::GetMemoryFootprint(int *tally)
 
 // From src/Rendering/0x00873FB0_Graphics_RenderFX_RenderFX.cpp
 // FUNCTION: 0x00873FB0 Graphics::RenderFX::~RenderFX
-
-void EmitRenderFXDestructor(Graphics::RenderFX *p)
-{
-    Graphics::RenderFX tmp;
-    p->Graphics::RenderFX::~RenderFX();
-}
 
 // From src/Rendering/0x00873FE0_D3DDriver_D3DRenderFX_D3DRenderFX.cpp
 // FUNCTION: 0x00873FE0

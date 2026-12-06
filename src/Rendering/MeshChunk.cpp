@@ -127,9 +127,6 @@ void *Gff4::StructReader::ReadFloatVector4(void *out, void *field, float *defaul
     return out;
 }
 
-extern __declspec(selectany) unsigned (Gff4::StructReader::*const g_emit_StructReader_ReadDword)(void *, unsigned *) =
-    &Gff4::StructReader::ReadDword;
-
 namespace
 {
 using namespace Gff4;

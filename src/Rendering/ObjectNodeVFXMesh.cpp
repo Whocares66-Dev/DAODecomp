@@ -1290,11 +1290,3 @@ Renderer::LightState *GraphicsStructures::ObjectNodeMesh::GetLightState()
 {
     return static_cast<Renderer::LightState *>(lightState1BC);
 }
-
-#pragma inline_depth(0)
-void EmitSphereVoidPtrCtor(const void *center, const void *radius)
-{
-    Math::Sphere s(center, radius);
-}
-
-#pragma inline_depth()

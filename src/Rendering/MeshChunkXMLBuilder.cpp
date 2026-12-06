@@ -410,8 +410,6 @@ static __forceinline int AddUniqueTemplate(ECBase::ECDynArray<Template> &templat
 
 } // namespace Gff4
 
-int dao_emit_FlatFile_AddString(Gff4::FlatFile *f, void *name);
-
 #include <ctype.h>
 #include <stdio.h>
 #include "WideStringStream.h"
@@ -590,11 +588,6 @@ static void FindIndexRange32(const unsigned int *indices, unsigned int count, un
     }
 }
 
-// Emitter modeling MeshChunkXMLBuilder::Finish's 16-byte-aligned frame so VC8
-// chooses the exe's custom CC.
-void Emit_FindIndexRange32(const unsigned int *indices, unsigned int count, unsigned int &minIndex,
-                           unsigned int &maxIndex);
-
 // From src/Rendering/0x0057F6D0_GraphicsStructures_FindIndexRange16.cpp
 // FUNCTION: 0x0057F6D0
 static void FindIndexRange16(const unsigned short *indices, unsigned int count, unsigned int &minIndex,
@@ -612,11 +605,6 @@ static void FindIndexRange16(const unsigned short *indices, unsigned int count, 
         }
     }
 }
-
-// Emitter modeling MeshChunkXMLBuilder::Finish's 16-byte-aligned frame so VC8
-// chooses the exe's custom CC.
-void Emit_FindIndexRange16(const unsigned short *indices, unsigned int count, unsigned int &minIndex,
-                           unsigned int &maxIndex);
 
 } // namespace GraphicsStructures
 
@@ -657,9 +645,6 @@ inline __declspec(noinline) void Gff4::FlatRef::SetByteField(void *fieldRef, con
     }
 }
 
-void dao_emit_FlatRef_setters(Gff4::FlatRef *r, void *f, const unsigned int *dw, const float *fl,
-                              const unsigned char *by);
-
 // From src/Resources/0x0057F720_Gff4_FlatRef_SetVector4Field.cpp
 // FUNCTION: 0x0057F720
 void Gff4::FlatRef::SetVector4Field(FieldRef *fieldRef, const float *value)
@@ -687,11 +672,6 @@ inline GraphicsStructures::XMLBuilder::~XMLBuilder()
 
 // Keep an emitted copy for the annotated owner and its vftable check.
 #pragma optimize("", off)
-
-void EmitXMLBuilderDestructor(GraphicsStructures::XMLBuilder *p)
-{
-    p->GraphicsStructures::XMLBuilder::~XMLBuilder();
-}
 
 #pragma optimize("", on)
 

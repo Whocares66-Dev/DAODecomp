@@ -561,9 +561,6 @@ inline __declspec(noinline) CollisionObject &CollisionObject::operator=(const Co
     return *this;
 }
 
-extern __declspec(selectany) CollisionObject &(CollisionObject::*const g_emit_CollisionObject_assign)(
-    const CollisionObject &) = &CollisionObject::operator=;
-
 } // namespace Math
 
 // FUNCTION: 0x004523B0
@@ -846,9 +843,6 @@ void ResolveCasterVisibility(void *value)
 } // namespace ShadowMaps
 
 } // namespace Renderer
-
-extern __declspec(selectany) float(__cdecl *const g_emit_Vector4f_Distance)(
-    const Math::Vector4f &, const Math::Vector4f &) = &Math::Vector4f::Distance;
 
 // From src/Core/0x00452EF0_Math_Vector4f_NormalizedW.cpp
 // FUNCTION: 0x00452EF0

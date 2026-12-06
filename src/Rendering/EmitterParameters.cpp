@@ -66,8 +66,3 @@ int GraphicsStructures::EmitterUpdateTask::Execute(float unused)
     ((EmitterSlotFn)vtable[0x88 / 4])(e, 0, -1.0f);
     return 3;
 }
-
-GraphicsStructures::EmitterUpdateTask *CreateEmitterUpdateTaskForVtable()
-{
-    return new GraphicsStructures::EmitterUpdateTask(0);
-}

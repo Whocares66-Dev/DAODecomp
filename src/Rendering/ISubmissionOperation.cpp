@@ -173,9 +173,6 @@ void Renderer::SubmissionClass::SetCondition(SubmissionCondition *cond)
     cond->owner = this;
 }
 
-extern __declspec(selectany) bool (Renderer::SubmissionClass::*const g_emit_SubmissionClass_GetFirstObjectMaterial)(
-    void **) = &Renderer::SubmissionClass::GetFirstObjectMaterial;
-
 // From
 // src/Rendering/0x0046F130_Renderer_SOSemanticOverride_SOSemanticOverride.cpp
 // FUNCTION: 0x0046F130
@@ -444,11 +441,6 @@ void *Renderer::ISubmissionSwitch::Create(int type)
 bool Renderer::ISubmissionSwitch::IsEnabled()
 {
     return true;
-}
-
-Renderer::SSFBEffectsEnabled *CreateSSFBEffectsEnabledForVtable()
-{
-    return new Renderer::SSFBEffectsEnabled;
 }
 
 // Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.

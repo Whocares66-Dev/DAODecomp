@@ -222,14 +222,6 @@ GraphicsStructures::CSpeedTreeWind::ClothParameters::ClothParameters()
 
 // Emit the inline destructor so this translation unit can check its original
 // body.
-#pragma inline_depth(0)
-
-void dao_emit_IWindInstance_destructor(Graphics::IWindInstance *instance)
-{
-    instance->Graphics::IWindInstance::~IWindInstance();
-}
-
-#pragma inline_depth()
 
 // From
 // src/Rendering/0x00A55ED0_Graphics_IWindInstanceContainer_IWindInstanceContainer.cpp
@@ -237,15 +229,6 @@ void dao_emit_IWindInstance_destructor(Graphics::IWindInstance *instance)
 inline Graphics::IWindInstanceContainer::~IWindInstanceContainer()
 {
 }
-
-#pragma inline_depth(0)
-
-void EmitIWindInstanceContainerDestructor(Graphics::IWindInstanceContainer *p)
-{
-    p->Graphics::IWindInstanceContainer::~IWindInstanceContainer();
-}
-
-#pragma inline_depth()
 
 // From src/Core/0x00A55F00_Math_Matrix4x4f_Matrix4x4f.cpp
 // FUNCTION: 0x00A55F00

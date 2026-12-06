@@ -835,11 +835,6 @@ void Graphics::MaterialState::CreateDeviceStates(void *material)
 
 // FUNCTION: 0x004FA650 Graphics::MaterialStateEntry::MaterialStateEntry
 // FUNCTION: 0x004FA860 Graphics::MaterialStateEntry::~MaterialStateEntry
-void dao_emit_MaterialStateEntry_specials(Graphics::MaterialStateEntry *dst, const Graphics::MaterialStateEntry *src)
-{
-    new (dst) Graphics::MaterialStateEntry(*src);
-    dst->~MaterialStateEntry();
-}
 
 // From src/Rendering/0x004FA8C0_Graphics_MaterialState_SetMaterialObject.cpp
 // FUNCTION: 0x004FA8C0

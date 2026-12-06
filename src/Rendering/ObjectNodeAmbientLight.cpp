@@ -247,5 +247,3 @@ void GraphicsStructures::ObjectNodeAmbientLight::GetMemoryFootprint(int *nodeByt
     *puVar1 = *puVar1 + (unsigned int)nodeBytes;
     *puVar2 = *puVar2 + (unsigned int)otherBytes;
 }
-
-float EmitFastSqrtNoRefine(float x);

@@ -68,8 +68,6 @@ void GraphicsStructures::NodeAttachDependency::GetMemoryFootprint(int *total, in
     *total += 0x30;
 }
 
-GraphicsStructures::NodeAttachDependency *CreateNodeAttachDependencyForVtable();
-
 void GraphicsStructures::Dependency::OnAttached()
 {
 }

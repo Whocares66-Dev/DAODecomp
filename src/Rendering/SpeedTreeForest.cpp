@@ -968,12 +968,6 @@ void GraphicsStructures::SpeedTreeInstance::vf1C(unsigned int)
 {
 }
 
-void EmitSpeedTreeInstanceGetKindLod(GraphicsStructures::SpeedTreeInstance *inst, int kind, int *level, float *alpha,
-                                     int slot)
-{
-    inst->GetKindLod(kind, level, alpha, slot);
-}
-
 extern float g_debugSpeedTreeWorldTime;
 
 __forceinline void *operator new(unsigned int, Math::Vector4f *storage)
@@ -3323,8 +3317,6 @@ template <> inline __declspec(noinline) bool Map<int, int>::Insert(const int &ke
     return entries.insert(std::pair<const int, int>(key, value)).second;
 }
 
-bool EmitMapIntIntInsert(Map<int, int> *m, const int &key, const int &value);
-
 // FUNCTION: 0x005338B0
 template <class T> template <class Pred> void ECBase::ECDynArray<T>::Sort(const Pred &pred)
 {
@@ -3909,9 +3901,6 @@ void InstantiateFloatArrayConstructor()
 {
     ECBase::ECDynArray<float> arrays[5];
 }
-
-extern __declspec(selectany) unsigned int &(ECDynArray<unsigned int>::*const g_chunkRecordAccessor)(unsigned int) =
-    &ECDynArray<unsigned int>::operator[];
 
 template <> void ECBase::ECDynArray<GraphicsStructures::SpeedTreeForest::ModelGroup *>::DeleteAll(bool freeStorage);
 

@@ -576,11 +576,6 @@ void D3DDriver::D3DStateCache::DrawIndexedPrimitive(D3DPRIMITIVETYPE type, INT b
     device->DrawIndexedPrimitive(type, baseVertexIndex, minVertexIndex, numVertices, startIndex, primCount);
 }
 
-void EmitD3DStateCacheDestructor(D3DDriver::D3DStateCache *p)
-{
-    p->D3DDriver::D3DStateCache::~D3DStateCache();
-}
-
 // FUNCTION: 0x0086F4B0
 void D3DDriver::D3DDeviceStateCache::DrawPrimitiveUP(unsigned int primitiveType, unsigned int primitiveCount,
                                                      void *vertexData, unsigned int stride)

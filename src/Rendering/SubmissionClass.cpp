@@ -52,6 +52,3 @@ bool Renderer::SubmissionClass::HasIncludes()
     unsigned char r = (unsigned char)(unk6C >> 4) & (unsigned char)1;
     return r;
 }
-
-extern __declspec(selectany) bool (Renderer::SubmissionClass::*const g_emit_SubmissionClass_GetFirstObjectMaterial)(
-    void **) = &Renderer::SubmissionClass::GetFirstObjectMaterial;

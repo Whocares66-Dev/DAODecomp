@@ -511,16 +511,6 @@ static __forceinline unsigned int PackColorComponents(float a, float r, float g,
 #pragma optimize("y", off)
 #pragma optimize("y", on)
 
-// Emitter modeling MeshChunkXMLBuilder::Finish's 16-byte-aligned frame so VC8
-// chooses the exe's custom CC.
-void Emit_FindIndexRange32(const unsigned int *indices, unsigned int count, unsigned int &minIndex,
-                           unsigned int &maxIndex);
-
-// Emitter modeling MeshChunkXMLBuilder::Finish's 16-byte-aligned frame so VC8
-// chooses the exe's custom CC.
-void Emit_FindIndexRange16(const unsigned short *indices, unsigned int count, unsigned int &minIndex,
-                           unsigned int &maxIndex);
-
 } // namespace GraphicsStructures
 
 template __declspec(noinline) bool std::vector<GraphicsStructures::LightmapRecord>::empty() const;

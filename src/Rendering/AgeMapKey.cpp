@@ -1118,10 +1118,6 @@ Graphics::IBaseObject *GraphicsStructures::ObjectNodeEmitter::GetOwnerObject()
     return owner;
 }
 
-extern __declspec(selectany) void (
-    ECBase::ECDynArray<GraphicsStructures::SpeedTreeForest::ModelGroup *>::*const g_emit_ModelGroupPtr_DeleteAll)(
-    bool) = &ECBase::ECDynArray<GraphicsStructures::SpeedTreeForest::ModelGroup *>::DeleteAll;
-
 // FUNCTION: 0x00541A10 ECBase::ECDynArray<GraphicsStructures::EmitterAttachmentShape>::ECDynArray
 namespace ECBase
 {

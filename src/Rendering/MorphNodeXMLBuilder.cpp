@@ -158,8 +158,6 @@ void GraphicsStructures::TransformBuilder::ApplyToMatrix(float *matrix, float *q
 }
 
 // The executable calls the VC8 string copy constructor out of line.
-#pragma inline_depth(0)
-#pragma inline_depth()
 
 // From src/Resources/0x00588290_Gff4_StructReader_ReadFloatVector3ById.cpp
 // FUNCTION: 0x00588290

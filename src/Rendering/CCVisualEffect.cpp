@@ -728,7 +728,3 @@ VisualEffectCache::VisualEffectEntry *VisualEffectCache::CreateEntry()
 }
 
 // FUNCTION: 0x007EAE90 VisualEffectCache::VisualEffectEntry::~VisualEffectEntry
-void EmitVisualEffectEntryDtor(VisualEffectCache::VisualEffectEntry *p)
-{
-    p->VisualEffectEntry::~VisualEffectEntry();
-}

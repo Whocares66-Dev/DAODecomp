@@ -364,7 +364,6 @@ void GraphicsStructures::SpriteParticle::ApplyMovementSpread(void *parameters, v
 }
 
 // FUNCTION: 0x0057C4F0 Vector3f::UnitZ
-extern __declspec(selectany) const Vector3f &(*const g_vector3UnitZEntry)() = &Vector3f::UnitZ;
 
 // Preserve the out-of-line axis vector accessors used by InitOrientation.
 #pragma inline_depth(0)
