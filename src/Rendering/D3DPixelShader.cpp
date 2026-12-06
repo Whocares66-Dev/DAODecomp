@@ -8,7 +8,16 @@
 
 template <> ECBase::ECDynArray<unsigned char>::ECDynArray(unsigned int count);
 
-template <> ECBase::ECDynArray<D3DDriver::ShaderMember>::ECDynArray(unsigned int count);
+namespace ECBase
+{
+template <> __forceinline void ECDynArrayResizeDefault(std::vector<D3DDriver::ShaderMember> &v, unsigned int n)
+{
+    v.resize(n);
+}
+} // namespace ECBase
+
+// FUNCTION: 0x00872870 ECBase::ECDynArray<D3DDriver::ShaderMember>::ECDynArray
+template __declspec(noinline) void std::vector<D3DDriver::ShaderMember>::resize(size_type);
 
 static __forceinline void CopyColumn(unsigned *dst, unsigned **source, unsigned column)
 {

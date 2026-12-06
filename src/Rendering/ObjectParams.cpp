@@ -37,24 +37,3 @@ GraphicsStructures::ConstructMergeObjectTask::~ConstructMergeObjectTask()
         mergePartNames = 0;
     }
 }
-
-// FUNCTION: 0x00576E90
-GraphicsStructures::ObjectParams::ObjectParams(const ObjectParams &source)
-    : name(source.name), name2(source.name2), objectId(source.objectId), detailParam(source.detailParam),
-      groupsMask(source.groupsMask), word(source.word), pool(source.pool), meshes(source.meshes)
-{
-}
-
-// FUNCTION: 0x00576F40
-GraphicsStructures::ObjectParams &GraphicsStructures::ObjectParams::operator=(const ObjectParams &source)
-{
-    name = source.name;
-    name2 = source.name2;
-    objectId = source.objectId;
-    detailParam = source.detailParam;
-    groupsMask = source.groupsMask;
-    word = source.word;
-    pool = source.pool;
-    meshes = source.meshes;
-    return *this;
-}

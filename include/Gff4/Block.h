@@ -16,7 +16,7 @@
 // copy is matched in its own file.
 #include "Gff4/TypeWord.h"
 #include <xmmintrin.h>
-#include <string>
+#include <xstring>
 class Quaternion;
 class LocString;
 namespace ECBase

@@ -2,7 +2,7 @@
 
 #include "Graphics/DisplaySettings.h"
 #include "Graphics/Rect.h"
-#include <string>
+#include <xstring>
 
 struct HWND__;
 struct tagRECT;
