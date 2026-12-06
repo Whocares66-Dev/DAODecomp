@@ -348,6 +348,12 @@ GAcquireInterface *GSemaphore::GetAcquireInterface()
     return this;
 }
 
+// The exe folds this with GSemaphore::GetAcquireInterface (0x00417280).
+GAcquireInterface *GSemaphoreWaitableIncrement::GetAcquireInterface()
+{
+    return this;
+}
+
 // *** GEvent
 
 // FUNCTION: 0x004172D0 garray<GWaitable::HandlerStruct>::resize_impl
@@ -667,6 +673,8 @@ void GEvent::SetEvent()
     }
 }
 
+// FUNCTION: 0x004180C0 GSemaphoreWaitableIncrement::`scalar deleting destructor'
+
 // FUNCTION: 0x004176B0
 void GWaitable::HandlerArray::Release()
 {
@@ -851,6 +859,12 @@ GWaitable *GSemaphore::CreateWaitableIncrement(SInt count)
 {
     return new GSemaphoreWaitableIncrement(this, count);
 }
+
+// FUNCTION: 0x00417AB0 GEvent::`vector deleting destructor'
+
+// FUNCTION: 0x00417B20 GSemaphore::`vector deleting destructor'
+
+// FUNCTION: 0x00417B80 GWaitable::`scalar deleting destructor'
 
 // FUNCTION: 0x00507270
 bool GEvent::IsSignaled() const

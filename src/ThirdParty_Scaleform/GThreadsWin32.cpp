@@ -411,6 +411,8 @@ int GThread::GetCPUCount()
 // Instances and in-class members the exe emits out of line from this file.
 // FUNCTION: 0x004186A0 ghash_set<GThread *,GThreadList::ThreadHashOp>::size
 
+// FUNCTION: 0x004186B0 GMutex_AreadyLockedAcquireInterface::`scalar deleting destructor'
+
 #ifndef GFC_NO_THREADSUPPORT
 // FUNCTION: 0x00418760
 bool GThread::GetExitFlag() const
@@ -526,6 +528,10 @@ class GThreadList : public GNewOverrideBase
 };
 
 GThreadList *volatile GThreadList::pRunningThreads = 0;
+
+// FUNCTION: 0x004187B0 GMutex::`vector deleting destructor'
+
+// FUNCTION: 0x00418820 GThread::`vector deleting destructor'
 
 // FUNCTION: 0x004188B0
 bool GThread::Resume()

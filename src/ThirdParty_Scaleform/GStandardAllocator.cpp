@@ -96,6 +96,8 @@ GStandardAllocator::GStandardAllocator() : Lock(400)
 
 // FUNCTION: 0x0041B360 GStandardAllocator::GetStats
 
+// FUNCTION: 0x0041B370 GStandardAllocator::`scalar deleting destructor'
+
 // FUNCTION: 0x0041AAB0
 void GStandardAllocator::InitBlockTable()
 {
