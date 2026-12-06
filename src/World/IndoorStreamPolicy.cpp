@@ -5,6 +5,8 @@
 #define LOCSTRING_COPY_CTOR
 #include "EC/IndoorStreamPolicy.h"
 #include "CClientExoApp.h"
+#include "CCParty.h"
+#include "CreatureAbilities.h"
 #include "GameModeController.h"
 #include "LocString.h"
 #include <new>

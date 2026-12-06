@@ -8,9 +8,6 @@
 // escape.
 template <> __declspec(noalias) SmartData::Attribute<int>::Attribute(const int &) throw();
 
-// Defined in src/Game/CCCreatureTextHelpers.cpp (folds with 0x006BFB00).
-template <> ECBase::ECString SmartData::Attribute<Ability *, SmartData::PointerMemberLookup>::GetText();
-
 // FUNCTION: 0x00759FA0
 void AbilityInstance::ResetAttributes()
 {

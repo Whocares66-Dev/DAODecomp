@@ -229,11 +229,6 @@ static __forceinline bool IsObjectPickable(CCObject *obj)
 
 template __declspec(noinline) CCCreature *&ECBase::ECDynArray<CCCreature *>::operator[](unsigned int);
 
-template <> inline __declspec(noinline) unsigned int SmartData::Attribute<unsigned int>::Get() const throw()
-{
-    return this->value;
-}
-
 static __forceinline CCCreature *&SelAt(ECBase::ECDynArray<CCCreature *> &v, unsigned int i)
 {
     if (i < v.InlineSize())

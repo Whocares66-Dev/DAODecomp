@@ -1,7 +1,6 @@
 // The original translation unit of the object 0x0073F5C0..0x00740AF0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
-#include "PCH/GamePCH.h"
 #include "Inventory.h"
 #include "ItemLocation.h"
 #include "SmartData/Attribute.h"
@@ -16,6 +15,8 @@
 #include "SmartData/PointerMemberLookup.h"
 #include "CClientExoApp.h"
 #include "CCParty.h"
+#include "CreatureAbilities.h"
+#include "CodexEntry.h"
 #include "CResRef.h"
 #include "CRules.h"
 #include "ItemMove.h"
@@ -41,7 +42,7 @@ extern CRules *g_rules;
 // out of line in the exe
 template <> __declspec(noalias) RecipeAttr::Attribute(const int &value) throw();
 
-// Defined in src/Game/CCCreatureTextHelpers.cpp (folds with 0x006BFB00).
+// Defined below (folds with 0x006BFB00).
 template <> ECBase::ECString SmartData::Attribute<Backpack *, SmartData::IndexedPointerMemberLookup>::GetText();
 template <> ECBase::ECString SmartData::Attribute<Money *, SmartData::PointerMemberLookup>::GetText();
 template <> ECBase::ECString SmartData::Attribute<PlotItems *, SmartData::IndexedPointerMemberLookup>::GetText();
@@ -90,33 +91,6 @@ inline __declspec(noinline) void *SmartData::Attribute<PlotItems *, SmartData::I
         }
     }
     return 0;
-}
-
-template <>
-inline __declspec(noinline) RecipeArray *SmartData::Attribute<RecipeArray,
-                                                              SmartData::IndexedMemberLookup>::GetValueAddress()
-{
-    return &GetRef();
-}
-
-template <>
-inline __declspec(noinline) Backpack **SmartData::Attribute<Backpack *,
-                                                            SmartData::IndexedPointerMemberLookup>::GetValueAddress()
-{
-    return &GetRef();
-}
-
-template <>
-inline __declspec(noinline) PlotItems **SmartData::Attribute<PlotItems *,
-                                                             SmartData::IndexedPointerMemberLookup>::GetValueAddress()
-{
-    return &GetRef();
-}
-
-template <>
-inline __declspec(noinline) Money **SmartData::Attribute<Money *, SmartData::PointerMemberLookup>::GetValueAddress()
-{
-    return &GetRef();
 }
 
 static __forceinline bool IsPartyInventory(unsigned int owner)

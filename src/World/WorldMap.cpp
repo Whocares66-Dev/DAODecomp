@@ -57,7 +57,6 @@
 
 // Defined in src/Game/CCCreatureTextHelpers.cpp (0x006BFB00) and src/Data/FreeFunctions.cpp (0x004A1CA0).
 template <> ECBase::ECString SmartData::Attribute<MapObject *, SmartData::PointerMemberLookup>::GetText();
-template <> ECBase::ECString SmartData::Attribute<AbilityInstance *, SmartData::PointerMemberLookup>::GetText();
 
 Messages::ClassInfo WorldMap::s_classInfo = {-1, 0};
 

@@ -3,7 +3,7 @@
 // 0x00C39184, right before MapLocation's ECDynArray<MapLocationConnection>::s_default), and its one dynamic
 // initializer (0x00AD3590) has its own .CRT$XCU block, apart from LookAt's object (0x006C9E40).
 
-#include "PCH/AnimationPCH.h"
+#include "PCH/GamePCH.h"
 #include "CClientExoApp.h"
 #include "LookAt.h"
 #include <math.h>

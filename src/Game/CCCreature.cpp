@@ -290,15 +290,6 @@ extern "C" unsigned long __stdcall GetTickCount();
 
 template __declspec(noinline) void std::vector<int>::push_back(const int &);
 
-// Defined in src/Game/CCCreatureTextHelpers.cpp (folds with 0x006BFB00) and src/Data/FreeFunctions.cpp (0x004A1CA0).
-template <> ECBase::ECString SmartData::Attribute<CCCreature *, SmartData::PointerMemberLookup>::GetText();
-template <> ECBase::ECString SmartData::Attribute<CCCreatureStats *, SmartData::PointerMemberLookup>::GetText();
-template <> ECBase::ECString SmartData::Attribute<Equipment *, SmartData::IndexedPointerMemberLookup>::GetText();
-template <> ECBase::ECString SmartData::Attribute<Inventory *, SmartData::IndexedPointerMemberLookup>::GetText();
-template <> ECBase::ECString SmartData::Attribute<PartyTactics *, SmartData::PointerMemberLookup>::GetText();
-template <> ECBase::ECString SmartData::Attribute<PortraitProperties *, SmartData::PointerMemberLookup>::GetText();
-template <> ECBase::ECString SmartData::Attribute<AbilityInstance *, SmartData::PointerMemberLookup>::GetText();
-
 // The exe's 0x00631890 (followerStates key test): `!empty() && find != end`.
 template <>
 inline __declspec(noinline) ECBase::ECHashMap<unsigned int, FollowerInfo>::size_type ECBase::ECHashMap<

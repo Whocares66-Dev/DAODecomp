@@ -470,16 +470,6 @@ inline __declspec(noinline) SmartData::Attribute<bool>::Attribute(const bool &va
 {
 }
 
-template <> inline __declspec(noinline) bool *SmartData::Attribute<bool>::GetValueAddress()
-{
-    return &value;
-}
-
-template <> inline __declspec(noinline) int *SmartData::Attribute<int>::GetValueAddress()
-{
-    return &value;
-}
-
 template <>
 inline __declspec(noinline) SmartData::Attribute<float>::Attribute(const float &value) throw()
     : InternalStorage<float>(value)

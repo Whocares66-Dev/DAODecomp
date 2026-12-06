@@ -13,21 +13,7 @@
 #include "EclipseGame.h"
 #include "GameModeLoadingState.h"
 #include "SaveGame.h"
-
-// Defined in src/Data/Attribute.cpp; keeps VC8 from CSE-ing the two
-// nameAttribute.GetValueAddress() calls in LoadFromSavegame.
-template <> TlkString *SmartData::Attribute<TlkString>::GetValueAddress();
-
 #include "Command.h"
-
-// Out of line in the exe (the folded getter 0x0053CC40); its body is visible to
-// the unit, so the ability id stays in edi across the calls.
-template <>
-inline __declspec(noinline) CCCreatureStats *SmartData::Attribute<CCCreatureStats *,
-                                                                  SmartData::PointerMemberLookup>::Get() const throw()
-{
-    return this->value;
-}
 
 #pragma intrinsic(_ReadWriteBarrier)
 

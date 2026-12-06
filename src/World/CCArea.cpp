@@ -158,6 +158,8 @@ void ProfileLoadTag(int);
 #include "Math/Vector3.h"
 #include <xmmintrin.h>
 #include "CCParty.h"
+#include "CreatureAbilities.h"
+#include "CodexEntry.h"
 #include "ExploredAreaMap.h"
 #include "PooledList.h"
 #include "TexManager/DDSResourceHelper.h"

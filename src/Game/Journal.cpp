@@ -104,11 +104,6 @@ template <class T> static __forceinline typename std::vector<T>::size_type CallV
     __pragma(inline_depth()) return n;
 }
 
-template <> inline __declspec(noinline) bool SmartData::Attribute<bool>::Get() const throw()
-{
-    return this->value;
-}
-
 template <>
 inline __declspec(noinline) ECBase::ECDynArray<CodexEntry *> *SmartData::Attribute<
     ECBase::ECDynArray<CodexEntry *> >::GetValueAddress()
@@ -1213,9 +1208,10 @@ void Journal::WriteToSave(Gff4::BlockRef *saveStruct)
             elem.SetStringById(0x407d, entry->parentPlot.GetValueAddress());
             elem.SetStringById(0x4080, entry->areaTag.GetValueAddress());
             elem.SetStringById(0x409d, entry->offerId.GetValueAddress());
+            bool value;
             if (elem.HasField(0x408b))
             {
-                bool value = entry->completed.Get();
+                value = entry->completed.Get();
                 elem.SetUInt8(0x408b, &value);
             }
             if (elem.HasField(0x408c))
@@ -1224,7 +1220,7 @@ void Journal::WriteToSave(Gff4::BlockRef *saveStruct)
             }
             if (elem.HasField(0x409c))
             {
-                bool value = entry->updated.Get();
+                value = entry->updated.Get();
                 elem.SetUInt8(0x409c, &value);
             }
         }

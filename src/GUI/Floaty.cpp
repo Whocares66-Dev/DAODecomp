@@ -1,4 +1,4 @@
-#include "PCH/GUIPCH.h"
+#include "PCH/GamePCH.h"
 #include "FloatyLayer.h"
 #include "CClientExoApp.h"
 #include "Eclipse/IGraphicsInternal.h"
@@ -35,10 +35,6 @@
 // Declare specializations only; their implementations belong to the library.
 template <> __declspec(noinline) std::basic_string<wchar_t>::basic_string();
 template <> __declspec(noinline) std::basic_string<wchar_t>::~basic_string();
-template <> inline __declspec(noinline) bool SmartData::Attribute<bool>::Get() const throw()
-{
-    return this->value;
-}
 
 // The exe pushes these IDs through the pointer-element push_back; the objects are the unsigned/int arrays
 // FloatyLayer reads (same layout).

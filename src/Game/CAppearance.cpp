@@ -241,11 +241,6 @@ template <> __forceinline ECBase::PoolCharString::~basic_string()
     _Tidy(true);
 }
 
-template <> inline __declspec(noinline) unsigned int SmartData::Attribute<unsigned int>::Get() const throw()
-{
-    return this->value;
-}
-
 using ECBase::ECString;
 
 using Gff4::BlockRef;

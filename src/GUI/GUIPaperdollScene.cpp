@@ -1,7 +1,7 @@
 // The original translation unit of the object 0x007B2070..0x007C1550 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
-#include "PCH/GUIPCH.h"
+#include "PCH/GamePCH.h"
 #include "GUI/GUIPaperdoll.h"
 #include "CCCreature.h"
 #include "AnimBase.h"
@@ -134,9 +134,6 @@ __forceinline void SetPlaceXYZVal(Graphics::IBaseObject *m, const Math::Vector4f
 #include "GraphicsStructures/ObjectBlueprint.h"
 #include <stdio.h>
 #include "ECBase/ECDynArrayOps.h"
-
-// Defined in src/Game/CCCreatureTextHelpers.cpp (folds with 0x006BFB00).
-template <> ECBase::ECString SmartData::Attribute<CCCreature *, SmartData::PointerMemberLookup>::GetText();
 
 extern "C" void _ReadBarrier();
 
@@ -523,13 +520,6 @@ template __declspec(noinline) void std::vector<CCVisualEffect *>::resize(unsigne
 #include "ItemLocationKey.h"
 #include "Money.h"
 #include <tinyxml.h>
-
-// Out of line in the exe (the folded getter 0x0053CC40); its body is visible to
-// the unit, so the stored-ID loop keeps the range in registers across the call.
-template <> inline __declspec(noinline) unsigned int SmartData::Attribute<unsigned int>::Get() const throw()
-{
-    return this->value;
-}
 
 static __forceinline CCCreature *GetHeroCreature(CClientExoApp *app)
 {

@@ -1,7 +1,7 @@
 // The original translation unit of the object 0x006169F0..0x00616F50 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
-#include "PCH/GUIPCH.h"
+#include "PCH/GamePCH.h"
 #define FADE_MAX(x) ((x) > 0.0f ? (x) : 0.0f)
 #define FADE_MIN(x) ((x) < 1.0f ? (x) : 1.0f)
 #include "LoadGameMessage.h"

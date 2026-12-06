@@ -1,8 +1,10 @@
 // The original translation unit of the object 0x0062EA50..0x0063BF60 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
-#include "PCH/GamePCH.h"
 #include "CCParty.h"
+#include "CreatureAbilities.h"
+#include "CodexEntry.h"
+#include "CRules.h"
 #include "MapWithDescriptor.h"
 #include "CCItem.h"
 #include "CCPlaceable.h"

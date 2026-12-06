@@ -51,6 +51,8 @@
 #undef CreateFile
 #endif
 #include "CClientExoApp.h"
+#include "CCParty.h"
+#include "CreatureAbilities.h"
 #include "CClientOptions.h"
 #include "GUI/DragonAgeGUISystem.h"
 #include "GameModeController.h"

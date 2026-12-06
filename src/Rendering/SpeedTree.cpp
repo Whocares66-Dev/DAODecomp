@@ -1,7 +1,7 @@
 // The original translation unit of the object 0x0052BE60..0x0052C070 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
-#include "PCH/GraphicsPCH.h"
+#include "PCH/GamePCH.h"
 #include "SpeedTree.h"
 #include "CClientExoApp.h"
 #include "CSpeedTreeRT.h"
@@ -16,6 +16,7 @@
 #include "GraphicsStructures/SpeedTreeLibrary.h"
 #include "GraphicsStructures/SpeedTreeModel.h"
 #include "Math/Float4.h"
+#include "Math/PointUA4f.h"
 #include "Math/Vector3.h"
 #include "Math/VectorUA4f.h"
 #include <algorithm>
