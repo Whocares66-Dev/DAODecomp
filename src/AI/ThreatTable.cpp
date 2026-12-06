@@ -1,10 +1,7 @@
 #include "PCH/AIPCH.h"
 #include "ThreatTable.h"
-#include "CCCreature.h"
 #include "CClientExoApp.h"
 #include "ThreatEntry.h"
-#include <algorithm>
-#include <math.h>
 
 extern const double DAT_00ADE210;
 
@@ -123,10 +120,18 @@ void ThreatTable::ForScript_ClearEnemyThreat(unsigned int objectId)
     }
 }
 
+static __forceinline void SortChecked(ThreatEntry *first, ThreatEntry *last, ThreatTable::EntryLess pred)
+{
+    std::_Sort(first, last, last - first, pred);
+}
+
 // FUNCTION: 0x00741A60
 void ThreatTable::Sort(const EntryLess &comparer)
 {
-    std::sort(entries.begin(), entries.end(), comparer);
+    ThreatEntry *first;
+    ThreatEntry *last = std::_Checked_base(entries.end());
+    first = std::_Checked_base(entries.begin());
+    SortChecked(first, last, comparer);
 }
 
 static __forceinline float PlanarDistance(__m128 difference, double z)

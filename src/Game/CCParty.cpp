@@ -4104,3 +4104,5 @@ bool SmartData::ArrayMemberIteratorImpl<
 {
     return index >= 0 && index < (int)container->size();
 }
+
+const float CCParty::s_replanSeconds = 0.5f;

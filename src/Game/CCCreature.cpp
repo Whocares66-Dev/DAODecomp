@@ -11,34 +11,18 @@
 #include "EffectVectorStorage.h"
 #include "Graphics/IRenderableNode.h"
 #include "CCCreature.h"
-#include "CCreatureAttribute.h"
 #include "GdaTables.h"
-#include "CCObject.h"
 #include "FloatyLayer.h"
-#include "ECBase/ECString.h"
 #include "Physics/PhysicsControllerCapsule.h"
 #include "Physics/SCtrlCapsuleDesc.h"
-#include "Physics/IPhysicsController.h"
 #include "GameModeController.h"
-#include "ScriptVariableKey.h"
-#include "Math/Float4.h"
-#include "CDataArrays.h"
 #include "CItem.h"
 #include "CAppearance.h"
-#include "SEffectsHolder.h"
-#include "CCCreatureStats.h"
-#include "SmartData/Attribute.h"
 #include "AnimBase.h"
-#include "CResRef.h"
-#include "VC8StringOperations.h"
 #include "CSCommandHandler.h"
 #include "OnlineFeatures.h"
 #include "CNetLayer.h"
-#include "Messages/ClassInfo.h"
-#include "CastRecord.h"
 #include "VfxManager.h"
-#include "PartyTactics.h"
-#include "Graphics/IAnimatableNode.h"
 #include "TwoDimArrayCache.h"
 #include "SetQuickslotMessage.h"
 #include "SwitchWeaponSetMessage.h"
@@ -46,7 +30,6 @@
 #include "GameMode.h"
 #include "CommandParameterBlock.h"
 #include "SaveGame.h"
-#include "PortraitProperties.h"
 #include "Angle.h"
 #include "Notifications.h"
 #include "Abilities.h"
@@ -59,7 +42,6 @@
 #include "Graphics/MaterialObjectInstance.h"
 #include "ECResMan/TypeList.h"
 #include "PlayerSteering.h"
-#include "ClassRank.h"
 #include "CProjectile.h"
 #include "CProjectileManager.h"
 #include "ExploredAreaMap.h"
@@ -70,14 +52,8 @@
 #include "EclipseGame.h"
 #include "CCPlaceable.h"
 #include "CClientExoApp.h"
-#include "Equipment.h"
 #include "CCItem.h"
-#include "AttackRecordList.h"
 #include "CCArea.h"
-#include "SlotItemLocation.h"
-#include "ScriptVariableTable.h"
-#include "CRules.h"
-#include "ResRef.h"
 #include "CExoGFF.h"
 #include "GameModeDialog.h"
 #include "CutscenePlayer.h"
@@ -86,77 +62,41 @@
 #include "ObjectTimer.h"
 #include "Clock.h"
 #include "CameraRig.h"
-#include "AIMaster.h"
 #include "CScriptEvent.h"
 #include <math.h>
-#include "Inventory.h"
-#include "CCParty.h"
-#include <xmmintrin.h>
-#include "Quaternion.h"
-#include "Graphics/IBaseObject.h"
-#include "MeleeRings.h"
 #include "AppearanceCache.h"
 #include "Location.h"
-#include "Pathfinding/World.h"
 #include "MovementAnimController.h"
-#include "Backpack.h"
 #include "AnimBaseWield.h"
 #include "CCCombatData.h"
-#include "CombatTreeSetRecord.h"
 #include "ItemMove.h"
 #include "CTlkTable.h"
-#include "Math/Vector4f.h"
 #include "Math/Matrix4x4f.h"
 #include "Physics/PhysicsActor.h"
 #include "DisplayFloatyMessage.h"
-#include "CClientOptions.h"
-#include "MeleeRing.h"
-#include "ItemRepository.h"
-#include "Money.h"
-#include "ItemLocation.h"
-#include "dao_vc8_intrin.h"
 #include "SubActionProgress.h"
-#include "CreatureProperties.h"
 #include "CreatureProperty.h"
-#include "CreaturePool.h"
 #include "PartLookAtController.h"
-#include <stdlib.h>
 #include "ECStack.h"
-#include "Command.h"
-#include <utility>
 #include "CurrentActionQueue.h"
 #include "SubAction.h"
 #include <dao_x87.h>
-#include "Math/Vector3.h"
 #include "CCAreaOfEffectObject.h"
 #include "CAmbientDialogManager.h"
 #include "AnimModelLods.h"
-#include "GraphicsStructures/Object.h"
-#include "Physics/ISimulatable.h"
 #include "Physics/PhysicsObject.h"
-#include "Physics/RigidBodyPrototype.h"
 #include "InputModes.h"
-#include "EffectsHolder.h"
 #include "SoundManager.h"
-#include "AttackRecord.h"
-#include "Graphics/IAnimatable.h"
 #include "GraphicsStructures/ObjectNode.h"
-#include <string.h>
 #include "AcquireAllItemsMessage.h"
-#include "ItemPossessor.h"
 #include "GUI/InvokeCallbackMessage.h"
 #include "LoadVFXTask.h"
 #include "CWalkHitInfo.h"
 #include "MessageRegistry.h"
 #include "AcquireItemMessage.h"
-#include "Messages/Private/MemberFunctionMessageHandler.h"
-#include "SoundEmitter.h"
 #include "Combat.h"
-#include "CGameEffect.h"
 #include "CSSubActionHandler.h"
-#include "C2DASource.h"
 #include "ItemIteratorHandle.h"
-#include "ItemIteratorImpl.h"
 #include "PartyFollow.h"
 #include "GUI/GUIManager.h"
 #include "IGUISystem.h"
@@ -167,18 +107,14 @@
 #include "DropItemMessage.h"
 #include "CCModule.h"
 #include "ClientAIMaster.h"
-#include "EffectGUIInfo.h"
 #include "EffectMatcherVector.h"
 #include "EffectList.h"
 #include "HideAbilityHeaderMessage.h"
 #include "StringPairEntry.h"
 #include "MoveUpdateFrame.h"
-#include "TintBlock.h"
 #include "Graphics/MaterialObject.h"
-#include "WeaponSetRecord.h"
 #include "StringHandlePair.h"
 #include "LodManager.h"
-#include "VisualEffectParams.h"
 #include "NameRegistry.h"
 #include "TutorialControl.h"
 #include "Game/ScriptConstants.h"
@@ -187,23 +123,14 @@
 #include "SaveLoadProxy.h"
 #include "GraphicsStructures/MorphBuilderXML.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
-#include "Gff4/BlockRef.h"
 #include "CCPlayer.h"
 #include "SubActions.h"
 #include "CRoom.h"
 #include "SoundEventInstance.h"
-#include "Math/Sphere.h"
 #include "Journal.h"
-#include "ECBase/ECDynArrayOps.h"
 #include "GraphicsStructures/Morph.h"
-#include "CResGFF.h"
-#include "ECBase/ECDynArray.h"
 #include "GraphicsStructures/GraphicsStructuresManager.h"
 #include "TintFile.h"
-#include "ECBase/ECHashParams.h"
-#include "CGameObject.h"
-#include "Gff4/StructReader.h"
-#include "Gff4/TypeWord.h"
 #include "Gff4/Template.h"
 #include "MapWithDescriptor.h"
 #include "AnimationRequest.h"
@@ -213,36 +140,22 @@
 #include "ObjectMap.h"
 #include "CGameObjectArray.h"
 #include "EventListener.h"
-#include "SubActionPool.h"
 #include "AnimationPlacement.h"
 #include "SpellRimSlots.h"
 #include "Input.h"
 #include "CameraControllerExplore.h"
-#include "Graphics/ICamera.h"
 #include "Math/Plane.h"
-#include <float.h>
 #include "World.h"
 #include "WideStringStream.h"
 #include "GameModeLoadingState.h"
-#include "Gff4/Field.h"
-#include "AnimEvent.h"
-#include <new>
-#include "TlkString.h"
 #include "RepairItemMessage.h"
 #include "AttachRuneToItemMessage.h"
 #include "DetachRuneFromItemMessage.h"
-#include "Messages/Private/MessageHandler.h"
-#include "Resources.h"
-#include "ECFileAccess/Aliases.h"
-#include "Gff4/ImageView.h"
 #include "Messages/DataStream.h"
-#include "Math/VectorUA4f.h"
-#include "Ability.h"
 #include "EC/ChunkManager.h"
 #include "CScriptLocation.h"
 #include "CooldownEntry.h"
 #include "CooldownManager.h"
-#include "CreatureAbilities.h"
 #include "GUI/GUILoading.h"
 #include "QuickslotEntry.h"
 #include "SetFullScreenGUIMessage.h"
@@ -250,39 +163,22 @@
 #include "ClientScriptCommand.h"
 #include "AnimBaseVFX.h"
 #include "Animation/KeyedEntryList.h"
-#include "Multithreading/ScopedLock.h"
 #include "AnimBaseHead.h"
 #include "AnimBaseParts.h"
-#include "ECResMan/ResMan.h"
-#include "Map.h"
-#include "FacialAnimation/IFaceAnimatable.h"
 #include "FacialAnimation/FacialAnimationPlayer.h"
 #include "FacialAnimation/FacialAnimationManager.h"
 #include "Animation/AnimationTree.h"
-#include "Graphics/MaterialStateOverride.h"
 #include "AnimTbi.h"
 #include "AnimBase/TreeClipCache.h"
 #include "GraphicsStructures/ObjectNodeWeapontrail.h"
-#include "Pathfinding/Path.h"
-#include "Pathfinding/PathBase.h"
-#include "Pathfinding/PathFollower.h"
-#include <stddef.h>
 #include <cmath>
-#include "MovementController.h"
-#include "MovementParameters.h"
 #include "ClampedUnitFloat.h"
 #include "Gff4/Block.h"
 #include "Gff4/File.h"
-#include "Gff4/TemplateView.h"
-#include <algorithm>
-#include "GdaStore.h"
 #include "SoundPlayParams.h"
 #include "SaveSchema.h"
 #include "Gff4/RootedFile.h"
-#include "ListItemLocation.h"
 #include "CCCreature/LockedQueue.h"
-#include "RootMotion.h"
-#include <sstream>
 #include "GUI/DragData.h"
 
 typedef unsigned long DWORD;
@@ -326,7 +222,8 @@ extern const float DAT_00B0F27C = 0.6f;        // 0x00B0F27C (PortraitProperties
 
 int __cdecl rand();
 
-__forceinline void UpdateSurfaceRow(CClientExoApp *app, CCArea *area, Math::Vector4f &local, unsigned char &surfaceRow)
+static __forceinline void UpdateSurfaceRow(CClientExoApp *app, CCArea *area, Math::Vector4f &local,
+                                           unsigned char &surfaceRow)
 {
     Location location;
     Pathfinding::World *world = app->pathfindingWorld;
@@ -393,12 +290,12 @@ template __declspec(noinline) void std::_Tree<
 // The input mode names are the caller's temporaries (no /GS buffer cookie, as
 // the original): inline helpers taking them by const reference (AGENTS.md's
 // string rules).
-__forceinline void PushInputMode(const ECBase::ECString &name)
+static __forceinline void PushInputMode(const ECBase::ECString &name)
 {
     static_cast<InputModes *>(InputModes::Get())->Push(&name);
 }
 
-__forceinline void PopInputMode(const ECBase::ECString &name)
+static __forceinline void PopInputMode(const ECBase::ECString &name)
 {
     static_cast<InputModes *>(InputModes::Get())->Pop(name);
 }
@@ -443,7 +340,7 @@ class InventoryFlagsGuard
     }
 };
 
-__forceinline unsigned int CreatureOwnerId(CCCreature *c)
+static __forceinline unsigned int CreatureOwnerId(CCCreature *c)
 {
     return c->CGameObject_data.Get();
 }
@@ -480,7 +377,7 @@ class InventoryFlagScope
 
 class CreaturePool;
 
-__forceinline int GetLocal(ScriptVariableTable *sb)
+static __forceinline int GetLocal(ScriptVariableTable *sb)
 {
     ScriptVariableKey key;
     key.mode = 4;
@@ -519,7 +416,7 @@ struct CreatureScopedVisualEffectParams
 
 } // namespace
 
-__forceinline float TiltAbs(float v)
+static __forceinline float TiltAbs(float v)
 {
     return fabsf(v);
 }
@@ -941,15 +838,15 @@ __forceinline const T &AttrValueRef(SmartData::Attribute<T, L, S, N> &a)
 
 int __fastcall ControlledCreatureId(CCParty *party);
 
-__forceinline float CreatureProperties_GetFloat(CreatureProperties *props, unsigned int index)
+static __forceinline float CreatureProperties_GetFloat(CreatureProperties *props, unsigned int index)
 {
     if (index < props->size() && (*props)[index] != 0)
         return (*props->GetProperty(index))->GetTotal();
     return 0.0f;
 }
 
-__forceinline double ReadStatValue(SmartData::Attribute<CCCreatureStats *, SmartData::PointerMemberLookup> *attr,
-                                   unsigned int idx)
+static __forceinline double ReadStatValue(SmartData::Attribute<CCCreatureStats *, SmartData::PointerMemberLookup> *attr,
+                                          unsigned int idx)
 {
     CCCreatureStats *st = attr->Get();
     CreatureProperties *props = &st->properties;
@@ -965,7 +862,7 @@ int __cdecl GetAbilityType(unsigned int ability, int hint);
 
 bool EquipWeaponModel(unsigned int slot, CAppearance *app, AnimBaseWield *anim, unsigned int attr);
 
-__forceinline float CreatureProperties_GetCurrent(CreatureProperties *props, unsigned int id)
+static __forceinline float CreatureProperties_GetCurrent(CreatureProperties *props, unsigned int id)
 {
     static CreatureProperty *const empty = 0;
     CreatureProperty *const *p = id < props->size() ? &(*props)[id] : &empty;
@@ -1012,8 +909,8 @@ static __forceinline unsigned int InventoryOwnerId(CCCreature *self)
     return result;
 }
 
-__forceinline void AddClassRank(ECBase::ECDynArray<ClassRank *> *arr, ClassRank *__restrict created, ClassRank *added,
-                                unsigned int classId, unsigned int value)
+static __forceinline void AddClassRank(ECBase::ECDynArray<ClassRank *> *arr, ClassRank *__restrict created,
+                                       ClassRank *added, unsigned int classId, unsigned int value)
 {
     created->classId.Set(classId);
     created->rank.Set(value);
@@ -1045,6 +942,8 @@ void SwitchWeaponSetMessage::vf28(int)
 }
 
 // From src/Game/0x0069F930_CCCreature_StaticClassInfo.cpp
+
+// FUNCTION: 0x0054B380 ECBase::ECDynArray<ECString>::FindOrAppend
 
 // FUNCTION: 0x0069E480
 void CCCreature::SetIsPlayerCharacter(unsigned char isPlayerCharacter)
@@ -1401,9 +1300,6 @@ TintBlock::TintBlock(const TintBlock &src) : name(src.name)
         ((const Math::VectorUA4f *)src.colourStorage)[9]);
 }
 
-// Compile the helper in the two call contexts used by CopyNeckTintToBody.
-void EmitCopyTintBlockToTintMaskColors(Graphics::IRenderableNode **nodes, unsigned int count, TintBlock *tintBlock);
-
 // From src/Game/0x0069ED50_CCCreature_RenderPortrait.cpp
 // FUNCTION: 0x0069ED50
 unsigned char CCCreature::RenderPortrait()
@@ -1751,6 +1647,8 @@ void CCCreature::SetAnimationPaused(unsigned char paused)
         GetLookAt()->Enable();
 }
 
+// FUNCTION: 0x0069F5C0 SoundPlayParams::SoundPlayParams
+
 // FUNCTION: 0x0069F6A0
 TintBlock &TintBlock::operator=(const TintBlock &source)
 {
@@ -1889,6 +1787,8 @@ StringHandlePair::StringHandlePair(const StringHandlePair &source) : text(source
 }
 
 // Compiler-emitted COMDAT: the copy GOG keeps is this object's (its EH unwind code calls it).
+// FUNCTION: 0x0069FB10 std::vector<TintBlock,std::allocator<TintBlock> >::size
+
 // FUNCTION: 0x0069FC90 PartLookAtController::~PartLookAtController
 
 // FUNCTION: 0x0069FCC0
@@ -5506,13 +5406,13 @@ static __forceinline Math::Vector4f AddVectors(const Math::Vector4f &a, const Ma
     return Math::Vector4f(_mm_add_ps(a.v, b.v));
 }
 
-__forceinline float DegreesToRadians(float degrees)
+static __forceinline float DegreesToRadians(float degrees)
 {
     return degrees * 0.017453279346227646;
 }
 
 // By reference: the rates are reloaded at each use, not kept across the stores
-__forceinline float TiltLerp(const float &from, const float &to, float t)
+static __forceinline float TiltLerp(const float &from, const float &to, float t)
 {
     return (1.0f - t) * from + t * to;
 }
@@ -7233,9 +7133,6 @@ void __cdecl ApplyTattooTintParameters(AnimBase *model, const ECBase::ECString *
     }
 }
 
-// Compile the helper in the two call contexts used by CopyNeckTintToBody.
-void EmitCopyTintBlockToTintMaskColors(Graphics::IRenderableNode **nodes, unsigned int count, TintBlock *tintBlock);
-
 // Same-unit static helper (0x006AB2A0): VC8 passes dst in esi and tintBlock on
 // the stack.
 // FUNCTION: 0x006AB2A0 CopyTintBlockToTintMaskColors
@@ -8142,6 +8039,8 @@ EffectGUIInfo *__cdecl FindInListByAttribute0x58(int id, ECBase::ECDynArray<Effe
 }
 
 // From src/Resources/0x006AD530_Gff4_BlockRef_GetUInt16.cpp
+// FUNCTION: 0x006AD400 ECBase::ECList<Command *>::GetPrev
+
 // FUNCTION: 0x006AD530
 unsigned short Gff4::BlockRef::GetUInt16(int fieldId, short *defaultValue)
 {
@@ -9007,6 +8906,10 @@ void MinimizedAbilityHeaderList::Remove(const AbilityHeader &value)
 
 // From
 // src/Game/0x006B0980_CCCreature_HandleMessage_ShowAbilityHeaderMessage.cpp
+// FUNCTION: 0x006B0240 std::operator==<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>,std::allocator<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> > >
+
+// FUNCTION: 0x006B02D0 ECBase::ECDynArray<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::operator==
+
 // FUNCTION: 0x006B0980
 bool CCCreature::HandleMessage_ShowAbilityHeaderMessage(AbilityMessage *msg)
 {
@@ -9075,6 +8978,10 @@ CCCreature::SoundSetData::~SoundSetData()
 // FUNCTION: 0x006B0FB0 stdext::_Hash::_Hash
 
 // From src/Game/0x006B11D0_CCCreature_UpdateControllerExtents.cpp
+// FUNCTION: 0x006B1030 ECBase::ECDynArray<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::ECDynArray<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >
+
+// FUNCTION: 0x006B1090 ECBase::ECDynArray<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::operator=
+
 // FUNCTION: 0x006B11D0
 void CCCreature::UpdateControllerExtents()
 {
@@ -10003,6 +9910,10 @@ void CCCreature::SEffectsHolder_OnRevive()
 // FUNCTION: 0x006B36D0 stdext::_Hash<ECString,Resources>::insert
 
 // From src/Game/0x006B4070_CCCreature_InitMembers.cpp
+// FUNCTION: 0x006B3E80 ECBase::ECDynArray<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::ECDynArray<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >
+
+// FUNCTION: 0x006B3F00 ECBase::ECDynArray<TintBlock>::ECDynArray<TintBlock>
+
 // FUNCTION: 0x006B4070
 void CCCreature::InitMembers()
 {
@@ -12053,6 +11964,8 @@ bool CCCreature::SoundSetData::InsertName(const ECBase::ECString &name, const vo
 }
 
 // From src/Game/0x006B9CB0_CCCreature_LockedQueue_LockedQueue.cpp
+// FUNCTION: 0x006B9C40 SmartData::ArrayFromText<ECBase::ECDynArray<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> > >
+
 // FUNCTION: 0x006B9CB0
 CCCreature::LockedQueue::LockedQueue(unsigned int capacity) : ChunkPool<ChunkRecord8>(capacity)
 {
@@ -14968,24 +14881,7 @@ ECBase::ECString CCCreature::s_coarseSelectionActorName(L"CoarseSelectionActor")
 // FUNCTION: 0x00AD7170 `dynamic atexit destructor for 'CCCreature::s_pendingCorpseIds''
 ECBase::ECDynArray<unsigned int> CCCreature::s_pendingCorpseIds(0);
 
-// FUNCTION: 0x0054B380 ECBase::ECDynArray<ECString>::FindOrAppend
-
-// FUNCTION: 0x006B9C40 SmartData::ArrayFromText<ECBase::ECDynArray<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> > >
-
-// FUNCTION: 0x006B1030 ECBase::ECDynArray<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::ECDynArray<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >
-
-// FUNCTION: 0x006B1090 ECBase::ECDynArray<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::operator=
-
-// FUNCTION: 0x006B0240 std::operator==<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>,std::allocator<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> > >
-
-// FUNCTION: 0x006B02D0 ECBase::ECDynArray<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::operator==
-
-// FUNCTION: 0x006B3E80 ECBase::ECDynArray<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::ECDynArray<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >
-
-// FUNCTION: 0x006B3F00 ECBase::ECDynArray<TintBlock>::ECDynArray<TintBlock>
-
-// FUNCTION: 0x006AD400 ECBase::ECList<Command *>::GetPrev
-
-// FUNCTION: 0x0069F5C0 SoundPlayParams::SoundPlayParams
-
-// FUNCTION: 0x0069FB10 std::vector<TintBlock,std::allocator<TintBlock> >::size
+extern const float DAT_00B0F268 = 1.0f;
+const float CCCreature::s_wieldBodyOverlayWeight = 0.05f;
+extern const float g_defaultCreatureHeight = 1.75f;
+const float CCCreature::s_partyRangeSquared = 2500.0f;

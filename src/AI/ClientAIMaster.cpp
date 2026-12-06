@@ -1,22 +1,14 @@
 #include "PCH/AIPCH.h"
 #include "ClientAIMaster.h"
 #include "CVirtualMachine.h"
-#include <list>
-#include <string>
-#include <vector>
-#include <windows.h>
 #include "ObjectTimer.h"
 #include "CAIEvent.h"
 #include "EC/WorldTimer.h"
 #include "CClientExoApp.h"
-#include "CGameObject.h"
-#include "CCObject.h"
-#include "CCCreature.h"
 #include "CCPlaceable.h"
 #include "CProjectileManager.h"
 #include "VfxManager.h"
 #include "Animation/AnimationManager.h"
-#include "ECBase/ECString.h"
 #include "ECStack.h"
 
 extern CVirtualMachine *g_VirtualMachine;

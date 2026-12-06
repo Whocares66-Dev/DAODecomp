@@ -3,9 +3,6 @@
 
 #include "PCH/AIPCH.h"
 #include "Pathfinding/Path.h"
-#include "Pathfinding/PathBase.h"
-#include "Pathfinding/PathFollower.h"
-#include <stddef.h>
 
 static __forceinline int PointCount(ECBase::ECDynArray<Pathfinding::Waypoint> &a)
 {

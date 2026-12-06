@@ -6,34 +6,18 @@
 #define FADE_MAX(x) ((x) > 0.0f ? (x) : 0.0f)
 #define FADE_MIN(x) ((x) < 1.0f ? (x) : 1.0f)
 
-#include "CCVisualEffect.h"
 #include "EffectsManager.h"
 #include "CClientExoApp.h"
-#include "SEffectsHolder.h"
-#include "EffectsHolder.h"
-#include "AIMaster.h"
 #include "GameModeController.h"
 #include "CameraControllerExplore.h"
-#include "ECBase/ECDynArray.h"
-#include "dao_vc8_intrin.h"
-#include "CDataArrays.h"
-#include "CClientOptions.h"
 #include "VfxManager.h"
-#include "CGameObject.h"
-#include "VisualEffectParams.h"
 #include "CCAreaOfEffectObject.h"
 #include "CScriptEvent.h"
 #include "ObjectTimer.h"
 #include "GdaTables.h"
-#include "EffectList.h"
-#include "EffectMatcherVector.h"
-#include "EffectVectorStorage.h"
 #include "CSCommandHandler.h"
-#include "CCParty.h"
 #include "EclipseGame.h"
 #include "OnlineFeatures.h"
-#include "CCObject.h"
-#include "CRules.h"
 #include "AnimBase.h"
 #include "Game/ScriptConstants.h"
 #pragma intrinsic(_ReadWriteBarrier)
@@ -88,13 +72,6 @@ class DeathRemoveMatchers : public EffectMatcherVector
     }
 };
 
-#include "Gff4/BlockRef.h"
-#include <intrin.h>
-#include "CGameEffect.h"
-#include "Gff4/TypeWord.h"
-#include "Gff4/Template.h"
-#include <stddef.h>
-
 class EffectIndices : public std::vector<unsigned>
 {
   public:
@@ -146,8 +123,6 @@ typedef char StdOffset0_immediate[offsetof(StdLayoutClass0, immediate) == 0x5 ? 
 
 } // namespace
 
-#include "CCArea.h"
-
 struct VisualEffectMatchers
 {
     EffectMatcherVector matchers;
@@ -188,13 +163,8 @@ struct IdMatchers : public EffectMatcherVector
     }
 };
 
-#include "ScriptCommand.h"
 #include "Gff4/RootedFile.h"
-#include "CResGFF.h"
-#include "Math/VectorUA4f.h"
-#include <windows.h>
 #undef GetObject
-#include "Gff4/FieldIds.h"
 
 extern CRules *g_rules;
 
@@ -205,63 +175,12 @@ static __forceinline void AddSaveField(Gff4::Template &schema, unsigned int id, 
     schema.AddField(id, value);
 }
 
-#include <math.h>
-#include <xmmintrin.h>
-#include <dao_x87.h>
-#include <new>
-#include <vector>
-#include <xutility>
 #ifdef GetObject
 #undef GetObject
 #endif
-#include "CCModule.h"
-#include "CAppearance.h"
 #include "CSSubActionHandler.h"
-#include "CSubActionController.h"
-#include "SubAction.h"
-#include "SubActionPool.h"
-#include "SubActionProgress.h"
-#include "SubActions.h"
-#include "Abilities.h"
-#include "ClampedUnitFloat.h"
-#include "FormPackage.h"
-#include "CCCreature.h"
-#include "CCCreatureStats.h"
-#include "CCCombatData.h"
-#include "StringPairEntry.h"
-#include "WeaponSetRecord.h"
-#include "CCPlaceable.h"
-#include "CCItem.h"
-#include "CCPlayer.h"
-#include "CSAreaList.h"
-#include "Combat.h"
-#include "CombatAnimPicker.h"
-#include "CombatAnimTable.h"
-#include "Command.h"
-#include "MovementPath.h"
-#include "MovementParameters.h"
-#include "MovementController.h"
-#include "MoveUpdateFrame.h"
-#include "ArrivalPoint.h"
-#include "GameModeLoadingData.h"
-#include "GameMode.h"
 #include "GameModeDialog.h"
-#include "ItemMove.h"
-#include "ItemPossessor.h"
-#include "AnimationPlacement.h"
-#include "DeathblowParams.h"
-#include "Angle.h"
-#include "NameRegistry.h"
-#include "AnimBase/ClipEventsEntry.h"
 #undef DAO_ANIMBASE_CLASS_DECLARED
-#include "Pathfinding/World.h"
-#include "Math/Vector3.h"
-#include "Math/Vector4f.h"
-#include "Math/Vector3f.h"
-#include "ECBase/ECString.h"
-#include "SmartData/Attribute.h"
-#include "AppearanceCache.h"
-#include "Geometry.h"
 
 template __declspec(noinline)
 CCCreature *&ECBase::ECDynArray<CCCreature *>::operator[](unsigned int); // out of line in the exe (0x0062F560)
@@ -273,8 +192,6 @@ int __cdecl RandomSymmetric(int n);
 unsigned int __cdecl RandomBelow(unsigned int param_1);
 
 int __fastcall ControlledCreatureId(CCParty *party);
-
-extern const float DAT_00B21168;
 
 inline CSubActionController::~CSubActionController()
 {
@@ -432,41 +349,9 @@ static __forceinline void InitializeCombatProgress(CSSubActionHandler *self, Col
     self->combatAnimPicker.Load(0x68, &firstColumns, &secondColumns, &thirdColumns);
 }
 
-#include "CResRef.h"
-#include "AnimationEvent.h"
-#include "AnimModelLods.h"
-#include "Graphics/IBaseObject.h"
-#include "CRoom.h"
-#include "Gff4/StructReader.h"
-#include "Quaternion.h"
-#include "CurrentActionQueue.h"
-#include "ClientAIMaster.h"
-#include "ResRef.h"
-#include "GameModeDialogData.h"
 #include "LodManager.h"
-#include "AnimationRequest.h"
 #include "CVirtualMachine.h"
-#include "LocString.h"
-#include "Animation/AnimationManager.h"
-#include "GraphicsStructures/Object.h"
-#include "CAmbientDialogManager.h"
-#include "FloatyLayer.h"
-#include "ObjectMap.h"
-#include "CGameObjectArray.h"
-#include "EventListener.h"
-#include "CProjectile.h"
-#include "ItemRepository.h"
-#include "Journal.h"
-#include "SpellRimSlots.h"
-#include "Input.h"
-#include "LookAt.h"
-#include "Graphics/IAnimatable.h"
-#include <stdlib.h>
 #include "Eclipse/IGraphicsInternal.h"
-#include "Graphics/ISceneInstance.h"
-#include "Graphics/ICamera.h"
-#include "Math/Plane.h"
-#include <float.h>
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
@@ -474,12 +359,7 @@ extern const unsigned char DAT_00B59407;
 
 extern unsigned char g_objectGlowEnabled;
 
-#include "World.h"
 #include "WideStringStream.h"
-#include "GameModeLoadingState.h"
-#include "Gff4/Field.h"
-#include "AnimEvent.h"
-#include "CommandParameterBlock.h"
 
 template __declspec(noinline)
 WideStringStream &WideStringStream::operator<< <unsigned long>(unsigned long); // 0x00705A30
