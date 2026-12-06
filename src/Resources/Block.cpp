@@ -52,8 +52,7 @@ unsigned int __cdecl ReadUint32(void *block, unsigned int offset);
 
 template __declspec(noinline) Map<unsigned int, Gff4::Block *>::Map(Gff4::Block *); // 0x004DC000
 
-extern const unsigned int DAT_00AF0F9C;
-extern const unsigned int DAT_00B0577C;
+extern const unsigned int DAT_00B0577C = 0U;
 
 // FUNCTION: 0x0062A040
 void Gff4::Block::WriteByte(unsigned int offset, unsigned char *value)

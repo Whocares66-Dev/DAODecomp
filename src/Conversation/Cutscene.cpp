@@ -8499,3 +8499,8 @@ bool CutscenePlayer::Update(float dt)
         g_clientExoApp->guiSystem->ShowScene(0x21);
     return true;
 }
+
+// Folded by /OPT:ICF with std::pair<ECBase::ECString, ECBase::ECString>::pair (0x005B6E30).
+EC::Cutscene::Actor::ClipRecord::ClipRecord()
+{
+}

@@ -20,17 +20,14 @@
 #pragma intrinsic(_ReadWriteBarrier)
 #include "NoWinClassMacros.h"
 
-extern const double DAT_00B1D690;
+extern const float g_minPitchDegrees = -90.0f;
 
-extern const double DAT_00B02CC0;
-
-extern const double DAT_00B1D6A0;
+const float GameModeFlyCam::s_slowSpeedFactor = 0.03f;
+const float GameModeFlyCam::s_fastSpeedFactor = 22.0f;
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
 extern const float g_cameraFarClipDistance;
-
-extern const float g_minPitchDegrees;
 
 Messages::ClassInfo GameModeFlyCam::s_classInfo = {-1, 0};
 
@@ -180,8 +177,8 @@ int GameModeFlyCam::UpdateMouseLook()
         EclipseGame::Get()->GetClientRect(&look.rect);
         yaw = Quaternion::Yaw(const_cast<Quaternion *>(&cameraRig->GetOrientation())) + yaw;
         pitch = Quaternion::Pitch(const_cast<Quaternion *>(&cameraRig->GetOrientation())) + pitch;
-        float lower = pitch < DAT_00B1D6A0 ? g_minPitchDegrees : pitch;
-        pitch = lower > DAT_00B02CC0 ? 90.0f : (pitch < DAT_00B1D6A0 ? g_minPitchDegrees : pitch);
+        float lower = -90.0 > (double)pitch ? g_minPitchDegrees : pitch;
+        pitch = 90.0 < (double)lower ? 90.0f : (-90.0 > (double)pitch ? g_minPitchDegrees : pitch);
         new (&look.q) Quaternion(Quaternion::FromYawPitchRoll(yaw, pitch, 0.0f));
         cameraRig->SetOrientation(&look.q, 0.0f, false);
         GetPlatform(EclipseGame::Get())->HoldCursor();
@@ -204,7 +201,7 @@ int GameModeFlyCam::UpdateMouseLook()
         FlyCamMoveFrame move;
         move.dir.y = 0.0f;
         move.dir.z = 0.0f;
-        move.temp.rate = speed * DAT_00B1D690;
+        move.temp.rate = speed * -0.25;
         move.dir.x = move.temp.rate * yaw;
         if (pitch > 0.10000000149011612 || pitch < -0.10000000149011612)
         {

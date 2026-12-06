@@ -150,8 +150,6 @@ unsigned int __cdecl GetPrimitiveSize(unsigned int type);
 
 } // namespace Gff4
 
-extern const unsigned int DAT_00AF0F9C;
-
 namespace
 {
 typedef Map<unsigned int, Gff4::Block *> BlockMap;

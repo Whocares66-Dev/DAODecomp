@@ -48,8 +48,6 @@ float __stdcall VolumeSliderToDecibels(float slider);
 
 }
 
-extern const float DAT_00AE7110;
-
 namespace Audio
 {
 unsigned char __cdecl ShouldPlayMovementSound(CCCreature *creature);

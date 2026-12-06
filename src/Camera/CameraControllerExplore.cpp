@@ -18,17 +18,9 @@
 #pragma intrinsic(_ReadWriteBarrier)
 #include "NoWinClassMacros.h"
 
-extern const double DAT_00B1D690;
-
-extern const double DAT_00B02CC0;
-
-extern const double DAT_00B1D6A0;
-
 extern Eclipse::IGraphicsInternal *g_graphics;
 
 extern const float g_cameraFarClipDistance;
-
-extern const float g_minPitchDegrees;
 
 __forceinline void *operator new(unsigned int, Quaternion *p)
 {

@@ -82,7 +82,7 @@ inline __declspec(noinline) std::pair<const Gff4::Field *, const Gff4::Field *> 
     return std::pair<const Gff4::Field *, const Gff4::Field *>(_First1, _First2);
 }
 
-extern const unsigned int DAT_00AF0F9C;
+extern const unsigned int DAT_00AF0F9C = 0xFFFFFFFFU;
 
 namespace
 {

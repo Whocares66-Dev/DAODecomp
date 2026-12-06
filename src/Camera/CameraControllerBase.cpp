@@ -18,9 +18,6 @@
 #include <math.h>
 
 extern const double g_cameraYawOffsetDegrees = 270.0;
-extern const double DAT_00AF14C0;
-extern const float DAT_00AF2670;
-extern const float DAT_00B24554;
 
 template __declspec(noinline) void std::list<unsigned int>::push_back(const unsigned int &value);
 
@@ -439,8 +436,8 @@ void CameraControllerBase::TurnBehind(unsigned int id)
     if (creature != 0)
     {
         const Vector3 &orientation = reinterpret_cast<const Vector3 &>(creature->orientation);
-        float yaw = Angle::Wrap((float)(Vector3::ToAngle(orientation) + g_cameraYawOffsetDegrees), 0.0f, DAT_00AF2670);
-        rig->SetYaw((float)(yaw * DAT_00AF14C0));
+        float yaw = Angle::Wrap((float)(Vector3::ToAngle(orientation) + g_cameraYawOffsetDegrees), 0.0f, 360.0f);
+        rig->SetYaw((float)(yaw * 0.017453279346227646));
     }
 }
 
@@ -532,9 +529,9 @@ void CameraControllerBase::UpdateTargetHeight(float dt)
     ReadCreatureHeight(targetId, height);
 
     float distance = fabsf(height - targetHeight);
-    float ease = DAT_00B24554 < s_targetHeightEaseSeconds ? s_targetHeightEaseSeconds : DAT_00B24554;
+    float ease = s_targetHeightEaseSeconds > 1e-06f ? s_targetHeightEaseSeconds : 1e-06f;
     float speed = distance / ease;
-    if (distance < DAT_00B24554)
+    if (distance < 1e-06f)
     {
         targetHeight = height;
         return;
