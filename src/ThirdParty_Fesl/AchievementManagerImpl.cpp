@@ -29,6 +29,42 @@
 #include "TransactorImpl.h"
 #include "Fesl/FeslUnknown_004385C0.h"
 #include <EASTL/vector.h>
+#include <EASTL/vector_map.h>
+
+// The library's string and container helpers, defined once in AchievementContainerOps.cpp and HandlerMap.cpp.
+template <> bool eastl::operator<(const eastl::string &a, const eastl::string &b);
+
+template <>
+Fesl::GroupMap::iterator eastl::lower_bound(Fesl::GroupMap::iterator, Fesl::GroupMap::iterator, const eastl::string &,
+                                            Fesl::GroupMap::value_compare);
+
+template <>
+eastl::vector_map<eastl::string, Fesl::AchievementDefinitionEntry>::base_type::iterator eastl::lower_bound(
+    eastl::vector_map<eastl::string, Fesl::AchievementDefinitionEntry>::base_type::iterator,
+    eastl::vector_map<eastl::string, Fesl::AchievementDefinitionEntry>::base_type::iterator, const eastl::string &,
+    eastl::vector_map<eastl::string, Fesl::AchievementDefinitionEntry>::value_compare);
+
+template <>
+eastl::vector_map<eastl::string, eastl::string>::base_type::iterator eastl::lower_bound(
+    eastl::vector_map<eastl::string, eastl::string>::base_type::iterator,
+    eastl::vector_map<eastl::string, eastl::string>::base_type::iterator, const eastl::string &,
+    eastl::vector_map<eastl::string, eastl::string>::value_compare);
+
+template <>
+template <>
+eastl::pair<eastl::string, Fesl::AchievementDefinitionEntry> *eastl::copy_impl<
+    false,
+    EASTL_ITC_NS::random_access_iterator_tag>::do_copy(eastl::pair<eastl::string, Fesl::AchievementDefinitionEntry> *,
+                                                       eastl::pair<eastl::string, Fesl::AchievementDefinitionEntry> *,
+                                                       eastl::pair<eastl::string, Fesl::AchievementDefinitionEntry> *);
+
+template <>
+template <>
+Fesl::GroupMap::base_type::value_type *eastl::copy_impl<false, EASTL_ITC_NS::random_access_iterator_tag>::do_copy(
+    Fesl::GroupMap::base_type::value_type *, Fesl::GroupMap::base_type::value_type *,
+    Fesl::GroupMap::base_type::value_type *);
+
+template <> eastl::string &eastl::string::assign(const char *, const char *);
 
 typedef Fesl::GroupMap GroupMap;
 

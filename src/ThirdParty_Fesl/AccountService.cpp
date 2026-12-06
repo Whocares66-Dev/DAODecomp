@@ -185,46 +185,6 @@ LegacyCommand *g_acctCommandTable[] = {
 template void FeslIntVectorBase::DoFree(int *, FeslIntVectorBase::size_type);
 template void FeslTransactionVectorBase::DoFree(Fesl::PendingTransaction *, FeslTransactionVectorBase::size_type);
 
-// FUNCTION: 0x0042A2D0 eastl::VectorBase<Fesl::PendingTransaction,eastl::fixed_vector_allocator<92,128,4,0,1,Fesl::ContainerAllocator> >::DoAllocate
-template <> Fesl::PendingTransaction *FeslTransactionVectorBase::DoAllocate(FeslTransactionVectorBase::size_type count)
-{
-    if (count)
-    {
-        unsigned size = count * sizeof(Fesl::PendingTransaction);
-        if (!DAT_00C1D9E0)
-            printf("no FESL allocator defined\n");
-        if (DAT_00C1D9E0)
-            return static_cast<Fesl::PendingTransaction *>(DAT_00C1D9E0->vf07_Allocate(size, 0));
-        return static_cast<Fesl::PendingTransaction *>(malloc(size));
-    }
-    return 0;
-}
-
-// From src/ThirdParty_Fesl/0x0042E7F0_FUN_0042E7F0.cpp
-// FUNCTION: 0x0042E7F0 eastl::vector<Fesl::PendingTransaction,eastl::fixed_vector_allocator<92,128,4,0,1,Fesl::ContainerAllocator> >::DoDestroyValues
-template <> void FeslTransactionVector::DoDestroyValues(Fesl::PendingTransaction *first, Fesl::PendingTransaction *last)
-{
-    for (; first < last; ++first)
-    {
-        Fesl::TransactionPayload *b = first->block;
-        if (b)
-        {
-            b->~TransactionPayload();
-            Fesl::TransactionPayload::operator delete(b);
-        }
-        first->state = 0;
-        first->id = 0;
-        first->response = 0;
-        first->context = 0;
-        first->timeout = 0;
-        first->block = 0;
-        first->payloadSize = 0;
-        first->callback.Clear();
-        first->statusCallback.Clear();
-        first->debugError = 0;
-    }
-}
-
 __forceinline Fesl::TagFieldReader::~TagFieldReader()
 {
 }

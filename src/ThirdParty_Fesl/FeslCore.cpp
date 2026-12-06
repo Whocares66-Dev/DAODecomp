@@ -1059,6 +1059,30 @@ typedef eastl::VectorBase<
 typedef eastl::fixed_vector<Fesl::PendingTransaction, 128, true, Fesl::ContainerAllocator>::base_type
     FeslTransactionVector;
 
+// FUNCTION: 0x0042E7F0 eastl::vector<Fesl::PendingTransaction,eastl::fixed_vector_allocator<92,128,4,0,1,Fesl::ContainerAllocator> >::DoDestroyValues
+template <> void FeslTransactionVector::DoDestroyValues(Fesl::PendingTransaction *first, Fesl::PendingTransaction *last)
+{
+    for (; first < last; ++first)
+    {
+        Fesl::TransactionPayload *b = first->block;
+        if (b)
+        {
+            b->~TransactionPayload();
+            Fesl::TransactionPayload::operator delete(b);
+        }
+        first->state = 0;
+        first->id = 0;
+        first->response = 0;
+        first->context = 0;
+        first->timeout = 0;
+        first->block = 0;
+        first->payloadSize = 0;
+        first->callback.Clear();
+        first->statusCallback.Clear();
+        first->debugError = 0;
+    }
+}
+
 typedef eastl::VectorBase<
     Fesl::PendingTransaction,
     eastl::fixed_vector_allocator<sizeof(Fesl::PendingTransaction), 128, 4, 0, true, Fesl::ContainerAllocator> >
@@ -1471,6 +1495,8 @@ inline NullLogger *FUN_00425C00()
 }
 
 } // namespace Fesl
+
+// FUNCTION: 0x0042A2D0 eastl::VectorBase<Fesl::PendingTransaction,eastl::fixed_vector_allocator<92,128,4,0,1,Fesl::ContainerAllocator> >::DoAllocate
 
 // FUNCTION: 0x0042ED10 eastl::vector<Fesl::PendingTransaction, eastl::fixed_vector_allocator<92,128,4,0,1,Fesl::ContainerAllocator> >::~vector
 
@@ -4448,7 +4474,7 @@ void IntrusiveList::Clear()
 }
 
 // FUNCTION: 0x00420DC0
-void *IntrusiveList::Append(unsigned payloadSize)
+inline void *IntrusiveList::Append(unsigned payloadSize)
 {
     if (!DAT_00C1D9E0)
         printf("no FESL allocator defined\n");
@@ -6482,7 +6508,7 @@ TxnPacket::TxnPacket(char *buffer, int size)
 }
 
 // FUNCTION: 0x004244C0
-TxnPacket::~TxnPacket()
+inline TxnPacket::~TxnPacket()
 {
     Reset();
 }
@@ -7365,20 +7391,7 @@ void eastl::RBTreeErase(FeslTreeNode *node, FeslTreeNode *tree)
     }
 }
 
-// FUNCTION: 0x00425940
-template <> void eastl::string::DeallocateSelf()
-{
-    char *p = mpBegin;
-    if (mpCapacity - p > 1 && p)
-    {
-        if (!DAT_00C1D9E0)
-            printf("no FESL allocator defined\n");
-        if (DAT_00C1D9E0)
-            DAT_00C1D9E0->vf08_Free(p, 0);
-        else
-            free(p);
-    }
-}
+// FUNCTION: 0x00425940 eastl::basic_string<char,eastl::allocator>::DeallocateSelf
 
 static __forceinline const size_t &MaxCapacity(const size_t &first, const size_t &second)
 {
