@@ -81,6 +81,7 @@
 #include "EclipseGame.h"
 #include "CCPlaceable.h"
 #include "CClientExoApp.h"
+#include "CClientOptions.h"
 #include "CCItem.h"
 #include "CCArea.h"
 #include "CExoGFF.h"
