@@ -17,6 +17,7 @@
 #include "CNetLayerSessionListEntry.h"
 #include "CNetLayerWindow.h"
 #include "ECBase/ECString.h"
+#include "Gff4/FlatFile.h"
 #include "INetLayer.h"
 #include "ZStream.h"
 #include "VC8StringOperations.h"

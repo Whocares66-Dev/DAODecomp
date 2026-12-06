@@ -1447,6 +1447,8 @@ MusicController::~MusicController()
     ResetTheme();
 }
 
+// FUNCTION: 0x005B78D0 WStringMap<CategoryDuckingEvent *>::GetFoundValue
+
 // From src/Audio/0x005B7AC0_SoundManager_UnregisterInstance.cpp
 // FUNCTION: 0x005B7AC0
 void SoundManager::UnregisterInstance(SoundEventInstance *instance)
@@ -1532,6 +1534,8 @@ template <> void Map<int, ECBase::ECDynArray<int> *>::Erase(Iterator &i)
         i.valid = false;
     }
 }
+
+// FUNCTION: 0x005B81E0 ECBase::ECDynArray<std::pair<ECBase::ECString,ECBase::ECString> >::RemoveAt
 
 // FUNCTION: 0x005B82A0
 unsigned char SoundProjectMap::UnloadProject(void *name, unsigned char force)
@@ -1806,6 +1810,7 @@ static __forceinline WStringMap<CategoryDuckingEvent *>::FindResult CopyCategory
     const WStringMap<CategoryDuckingEvent *>::FindResult &found)
 {
     const WStringMap<CategoryDuckingEvent *>::Map::iterator position = found.it;
+    _ReadWriteBarrier();
     return WStringMap<CategoryDuckingEvent *>::FindResult(position, found.found);
 }
 
@@ -3431,4 +3436,7 @@ const wchar_t *g_voiceCategoryNames[4] = {L"VOconversation", L"VOambient", L"VOa
 
 SoundManager *SoundManager::s_instance;
 
-// FUNCTION: 0x005B81E0 ECBase::ECDynArray<std::pair<ECBase::ECString,ECBase::ECString> >::RemoveAt
+template <class T> T &WStringMap<T>::GetFoundValue(const FindResult &result)
+{
+    return result.found ? result.it->second : defaultValue;
+}

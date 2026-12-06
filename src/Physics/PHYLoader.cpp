@@ -116,6 +116,7 @@ unsigned int __cdecl GetVertexStride(VertexElement *elements);
 #include "Math/PointUA4f.h"
 #include "Endian.h"
 #include "Gff4/Template.h"
+#include "Gff4/FlatFile.h"
 #include "Gff4/TypeWord.h"
 #include "Gff4/Block.h"
 #include "Gff4/TemplateView.h"

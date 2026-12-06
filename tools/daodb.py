@@ -657,6 +657,12 @@ def names_agree(symbol, address):
     ):
         return True  # 0x005E06A0: 49B ECBase::ECDynArray<SmartData::Attribute<int,...>>::At (annotated in src/Core/ECDynArray.cpp; misnamed GetAt in read-only DAOAddressLibrary)
     if (
+        address == 0x00616C40
+        and got == ["ECDynArray", "At"]
+        and want == ["ECDynArray", "operator[]"]
+    ):
+        return True  # 0x00616C40: 47B ECBase::ECDynArray<T*>::At (identical body ICF-folded with ECDynArray<unsigned int>::operator[] in GOG)
+    if (
         address == 0x00A2B430
         and got == ["vector", "_Construct_n"]
         and want == ["vector", "vector"]
@@ -691,6 +697,18 @@ def names_agree(symbol, address):
         and want == ["LodManager", "s_defaultEntry"]
     ):
         return True  # 0x00C33B08 (ID 101069): ECBase::ECDynArray<LodManager::DistanceEntry>::s_default (proven COMDAT by GOG .CRT$XCU #949 with 2 normal inits + 6 + 8 zeros; inferred name LodManager::s_defaultEntry in read-only DAOAddressLibrary)
+    if (
+        address == 0x00C39780
+        and got == ["ECDynArray", "s_default"]
+        and want == ["NodeVector", "s_default"]
+    ):
+        return True  # 0x00C39780 (ID 102560): ECBase::ECDynArray<Animation::AnimationTreeBuilder::Node>::s_default (proven COMDAT by GOG .CRT$XCU: 0 normal + 0 zeros; stand-in name NodeVector::s_default in read-only DAOAddressLibrary)
+    if (
+        address == 0x008173A0
+        and got == ["ECDynArray", "~ECDynArray"]
+        and want == ["vector", "_Tidy"]
+    ):
+        return True  # 0x008173A0 (ID 22052): ECBase::ECDynArray<Animation::AnimationTreeBuilder::Node>::~ECDynArray (ICF-folded with std::vector<Node>::_Tidy in GOG)
     if (
         want[-1] == got[-1]
         and any(

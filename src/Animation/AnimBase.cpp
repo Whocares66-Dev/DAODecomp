@@ -29,6 +29,11 @@
 
 extern ECBase::ECString g_emptyString;
 
+template <class T> T &WStringMap<T>::GetFoundValue(const FindResult &result)
+{
+    return result.found ? result.it->second : defaultValue;
+}
+
 static __forceinline int NodeLength(const ECBase::ECString &tree, AnimBase *self, void *name)
 {
     Graphics::IAnimatable *node = self->modelLods->currentModel->AsAnimatable();

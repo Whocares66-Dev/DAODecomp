@@ -12,6 +12,8 @@
 #include "Math/CollisionOutputParameter.h"
 #include "Math/VectorUA4f.h"
 #include "World.h"
+#include "dao_vc8_intrin.h"
+#pragma intrinsic(_ReadWriteBarrier)
 
 namespace ECBase
 {
@@ -34,6 +36,9 @@ float __cdecl SineEaseLookup(float t);
 
 // These template members are called out of line in the executable.
 typedef Map<unsigned int, float>::Tree NearFadeEntries;
+
+template <> std::vector<void *>::size_type std::vector<void *>::size() const;
+template __declspec(noinline) void std::vector<CameraRigBehaviour *>::resize(size_type);
 
 extern const float g_defaultFieldOfView = 1.5707964f;
 
@@ -73,6 +78,8 @@ static __forceinline Quaternion &AssignQuaternion(Quaternion &dst, const Quatern
     dst.w = src.w;
     return dst;
 }
+
+// FUNCTION: 0x00616C40 ECBase::ECDynArray<CameraRigBehaviour*>::operator[]
 
 // From src/Camera/0x006C21C0_CameraRig_GetYawDegrees.cpp
 // FUNCTION: 0x006C21C0
@@ -172,7 +179,7 @@ void *CameraRig::GetShakeOffset()
 
 // From src/Camera/0x006C23F0_CameraRigBehaviour_CameraRigBehaviour.cpp
 // FUNCTION: 0x006C23F0
-CameraRigBehaviour::CameraRigBehaviour()
+inline CameraRigBehaviour::CameraRigBehaviour()
 {
     targetOrOffset.x = 0.0f;
     targetOrOffset.y = 0.0f;
@@ -209,11 +216,11 @@ void CameraRigShake::Update(float dt)
         if (ratio >= 1.0f)
         {
             elapsed = length;
-            Math::Vector4f z;
-            z.x = 0.0f;
-            z.y = 0.0f;
-            z.z = 0.0f;
-            *(__m128 *)&offset = *(__m128 *)&z;
+            __declspec(align(16)) float z[4];
+            z[0] = 0.0f;
+            z[1] = 0.0f;
+            z[2] = 0.0f;
+            *(__m128 *)&offset = *(__m128 *)z;
         }
         else
         {
@@ -295,13 +302,17 @@ bool CameraRig::UpdatePositionBlend(float dt, CameraRigBehaviour *b)
 // FUNCTION: 0x006C2680
 bool CameraRig::UpdateRotationBlend(float dt, CameraRigBehaviour *src)
 {
+    struct RawQuat
+    {
+        float x, y, z, w;
+    };
     bool reverse = src->easeOrObject != 0;
-    Quaternion from;
+    RawQuat from;
     from.x = src->targetOrientation.x;
     from.y = src->targetOrientation.y;
     from.z = src->targetOrientation.z;
     from.w = src->targetOrientation.w;
-    Quaternion to;
+    RawQuat to;
     to.x = src->startOrientation.x;
     to.y = src->startOrientation.y;
     to.z = src->startOrientation.z;
@@ -334,8 +345,9 @@ bool CameraRig::UpdateRotationBlend(float dt, CameraRigBehaviour *src)
         return true;
     }
     prev = Math::SineEaseLookup(prev);
-    Quaternion out;
-    Quaternion *r = Quaternion::Slerp(&out, &to, &from, prev);
+    RawQuat out;
+    Quaternion *r = Quaternion::Slerp(reinterpret_cast<Quaternion *>(&out), reinterpret_cast<Quaternion *>(&to),
+                                      reinterpret_cast<Quaternion *>(&from), prev);
     orientation.x = r->x;
     orientation.y = r->y;
     orientation.z = r->z;
@@ -348,24 +360,24 @@ bool CameraRig::UpdateRotationBlend(float dt, CameraRigBehaviour *src)
 bool CameraRig::UpdateCutsceneCamera(float dt, void *record)
 {
     float fov;
-    __declspec(align(16)) Quaternion orient;
-    Math::Vector4f position;
-    position.x = 0.0f;
-    position.y = 0.0f;
-    position.z = 0.0f;
-    orient.x = 0.0f;
-    orient.y = 0.0f;
-    orient.z = 0.0f;
-    orient.w = 1.0f;
-    if (GetCutsceneCameraView(&position, &orient, &fov))
+    __declspec(align(16)) float orient[4];
+    __declspec(align(16)) float position[4];
+    position[0] = 0.0f;
+    position[1] = 0.0f;
+    position[2] = 0.0f;
+    orient[0] = 0.0f;
+    orient[1] = 0.0f;
+    orient[2] = 0.0f;
+    orient[3] = 1.0f;
+    if (GetCutsceneCameraView(position, orient, &fov))
     {
-        __m128 &p = position.v;
+        __m128 &p = *reinterpret_cast<__m128 *>(position);
         rawPosition.v = p;
         _mm_store_ps((float *)&finalPosition, p);
-        orientation.x = orient.x;
-        orientation.y = orient.y;
-        orientation.z = orient.z;
-        orientation.w = orient.w;
+        orientation.x = orient[0];
+        orientation.y = orient[1];
+        orientation.z = orient[2];
+        orientation.w = orient[3];
         fieldOfViewDegrees = fov;
     }
     return false;
@@ -951,6 +963,62 @@ bool CameraRig::IsFadedObject(const unsigned int &id)
     return entries.find(id) != end;
 }
 
+namespace
+{
+template <class T> __forceinline T *ChunkPoolRecordAt(ECBase::ECDynArray<T> &records, unsigned int i)
+{
+    if (i < records.InlineSize())
+        return &records.CheckedAt(i);
+    return &ECBase::ECDynArray<T>::s_default;
+}
+
+__forceinline void ChunkPoolRecordAtOffset(ECBase::ECDynArray<CameraRigBehaviour *> &records, unsigned int idx,
+                                           const volatile unsigned int &off, CameraRigBehaviour **&result)
+{
+    if (idx < records.InlineSize())
+    {
+        result = records.RawFirst();
+        _ReadWriteBarrier();
+        result = (CameraRigBehaviour **)((char *)result + off);
+    }
+    else
+    {
+        result = &ECBase::ECDynArray<CameraRigBehaviour *>::s_default;
+    }
+}
+} // namespace
+
+// FUNCTION: 0x006C37F0
+template <class T> void ChunkPool<T>::Release(T **value)
+{
+    Multithreading::ScopedLock lock(&mutex, false);
+    lock.Lock(-1);
+    unsigned int idx = records.IndexOf(*value);
+    if (idx == (unsigned int)-1)
+        return;
+    if (idx >= usedCount)
+        return;
+    --usedCount;
+    *ChunkPoolRecordAt(records, idx) = *ChunkPoolRecordAt(records, usedCount);
+    *ChunkPoolRecordAt(records, usedCount) = *value;
+    *value = 0;
+}
+
+// FUNCTION: 0x006C3910
+template <class T> void ChunkPool<T>::ReleaseAll()
+{
+    unsigned int i = 0;
+    if (usedCount > 0)
+    {
+        do
+        {
+            Release(ChunkPoolRecordAt(records, i));
+            ++i;
+        } while (i < usedCount);
+    }
+    usedCount = 0;
+}
+
 // From src/Camera/0x006C3960_CameraRig_RemoveBehaviour.cpp
 // FUNCTION: 0x006C3960
 void CameraRig::RemoveBehaviour(int kind, int key)
@@ -968,6 +1036,89 @@ void CameraRig::RemoveBehaviour(int kind, int key)
             }
         }
     }
+}
+
+// FUNCTION: 0x006C3A30
+template <class T> ChunkPool<T>::~ChunkPool()
+{
+    ReleaseAll();
+    unsigned int i = 0;
+    if (chunks.size() > 0)
+    {
+        do
+        {
+            ::operator delete(chunks[i]);
+            ++i;
+        } while (i < chunks.size());
+    }
+}
+
+// FUNCTION: 0x006C3AE0
+template <> bool ChunkPool<CameraRigBehaviour>::Grow(unsigned int n)
+{
+    unsigned int cnt = n;
+    if (cnt <= 1)
+    {
+        cnt = 1;
+    }
+    void *p = ::operator new(cnt * 160);
+    if (p == 0)
+    {
+        return false;
+    }
+    n = (unsigned int)p;
+    chunks.push_back(reinterpret_cast<void *const &>(n));
+    ECBase::ECDynArray<CameraRigBehaviour *> *list = &records;
+    unsigned int idx = list->size();
+    list->resize(idx + cnt);
+    if (cnt > 0)
+    {
+        n = idx * 4;
+        do
+        {
+            CameraRigBehaviour **slot;
+            ChunkPoolRecordAtOffset(*list, idx, n, slot);
+            _ReadWriteBarrier();
+            n = n + 4;
+            *slot = (CameraRigBehaviour *)p;
+            idx = idx + 1;
+            p = (char *)p + 160;
+            cnt = cnt - 1;
+        } while (cnt != 0);
+    }
+    return true;
+}
+
+// FUNCTION: 0x006C3B90
+template <> CameraRigBehaviour *ChunkPool<CameraRigBehaviour>::Acquire()
+{
+    CameraRigBehaviour *result = 0;
+    Multithreading::ScopedLock lock(&mutex, false);
+    if (lock.Lock(-1))
+    {
+        unsigned int count = records.size();
+        unsigned int idx = usedCount;
+        if (idx < count)
+        {
+            usedCount = idx + 1;
+            result = *ChunkPoolRecordAt(records, idx);
+        }
+        else
+        {
+            if (count <= 1)
+            {
+                count = 1;
+            }
+            if (Grow(count))
+            {
+                idx = usedCount;
+                usedCount = idx + 1;
+                result = *static_cast<CameraRigBehaviour **>(records.At(idx));
+            }
+        }
+        lock.Unlock();
+    }
+    return result;
 }
 
 // From src/Camera/0x006C3C80_CameraRig_SetNearFadeTarget.cpp
@@ -998,6 +1149,27 @@ void CameraRig::ReleaseAllBehaviours()
         behaviourPool.Release(&(*arr)[i]);
     }
     arr->Clear(false);
+}
+
+// FUNCTION: 0x006C3DD0
+template <>
+ChunkPool<CameraRigBehaviour>::ChunkPool(unsigned int count) : chunks(0), records(0), usedCount(0), mutex(false, 0)
+{
+    if (count > 0)
+    {
+        Grow(count);
+    }
+}
+
+// FUNCTION: 0x006C3E60
+template <> CameraRigBehaviour *ChunkPool<CameraRigBehaviour>::AcquireAndInit()
+{
+    CameraRigBehaviour *obj = Acquire();
+    if (obj != 0)
+    {
+        new (obj) CameraRigBehaviour();
+    }
+    return obj;
 }
 
 // FUNCTION: 0x006C3E80
@@ -1392,5 +1564,3 @@ void CameraRig::SetOrientation(Quaternion *q, float seconds, bool easeKind)
     }
     behaviours[i]->duration = duration;
 }
-
-// FUNCTION: 0x00616C40 ECBase::ECDynArray<CameraRigBehaviour*>::operator[]
