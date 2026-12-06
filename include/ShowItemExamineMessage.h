@@ -1,4 +1,5 @@
 #pragma once
+#include "ECBase/ECString.h"
 #include "Messages/Message.h"
 #include "VC8StringOperations.h"
 class ShowItemExamineMessage : public Messages::Message
@@ -17,7 +18,7 @@ class ShowItemExamineMessage : public Messages::Message
     {
         static unsigned int s_guard;
     };
-    std::wstring name;
+    ECBase::ECString name;
     bool flag20;
     bool flag21;
 };

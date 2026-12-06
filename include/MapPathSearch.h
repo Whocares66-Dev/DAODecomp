@@ -2,8 +2,6 @@
 #include <vector>
 #include "MapLocationConnection.h"
 
-template <> void std::vector<unsigned int>::resize(unsigned int);
-
 #include "ECBase/ECDynArray.h"
 
 #include "MapLocation.h"

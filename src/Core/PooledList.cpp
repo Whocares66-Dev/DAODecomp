@@ -7,6 +7,9 @@
 #include "PooledListNodePool.h"
 #include "ECBase/ECDynArrayOps.h"
 
+// Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
+template __declspec(noinline) std::vector<void *>::size_type std::vector<void *>::size() const;
+
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 // From src/Core/0x00A37E40_PooledList_GetNodeValue.cpp
@@ -264,10 +267,7 @@ void *PooledListNodePool::AllocateNode()
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
 
-template <> inline __declspec(noinline) void std::vector<PooledListNode *>::resize(size_type _Newsize)
-{
-    resize(_Newsize, value_type());
-}
+template __declspec(noinline) void std::vector<PooledListNode *>::resize(size_type);
 
 // From src/Core/0x00A38430_PooledList_PushFront.cpp
 // FUNCTION: 0x00A38430

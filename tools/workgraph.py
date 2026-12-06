@@ -3,7 +3,11 @@ which are ready to be fixed next (every header they include is already clean).
 
 Nodes are the headers in include/. A header is DIRTY when it carries stand-in machinery: a `namespace std {` block,
 a #define renaming std/wstring/string/vector/allocator/ECBase/Vector4f, its own wstring/basic_string class, or a
-definition of a class that another header also defines (a private copy of a shared class). Edges are #includes.
+definition of a class that another header also defines (a private copy of a shared class), or an explicit
+specialization of a member of a std class template (`template <> void std::vector<int>::resize(size_type);`, with or
+without a body: dev/compiler_tips.md, "Template members called out of line"; a unit that used the member before the
+header fails with C2908). Third-party SDK headers (header_scopes.SDK_DIRS) are never dirty. Edges are #includes,
+resolved as cl does: `<x>` from include/ only, `"x"` also next to the including header (and by unique file name).
 Impact comes from the latest full check: a failing function (bytes differ, or only a name) counts against every dirty
 header its unit includes, directly or transitively; a header's reach is how many src units include it transitively.
 
@@ -28,6 +32,26 @@ DIRTY = re.compile(
     r"namespace\s+std\s*\{|#\s*define\s+(std|wstring|string|vector|allocator|ECBase|Vector4f|Messages)\b"
     r"|\b(class|struct)\s+(wstring|basic_string)\b"
 )
+INC_DELIM = re.compile(r'^[ \t]*#[ \t]*include[ \t]*([<"])([^">]+)[">]', re.M)
+# an explicit specialization of a std class template's member: `template <> ... std::X<...>::member`
+STD_MEMBER_SPEC = re.compile(
+    r"template\s*<\s*>[^;{}]*?\bstd::\w+\s*<[^;{}]*>\s*::\s*~?\w+[^;{}]*[;{]"
+)
+_COMMENTS = re.compile(r"//[^\n]*|/\*.*?\*/", re.S)
+
+
+def std_member_specs(text):
+    """The std member specializations a header declares: `template <> ... std::X<...>::m`, and `template <>` inside a
+    `namespace std { }` block (the decl-only block _strip_decl_only_std accepts in a .cpp is still one in a header)."""
+    t = _COMMENTS.sub(" ", text)
+    inside = [
+        s
+        for m in re.finditer(r"namespace\s+std\s*\{([^{}]*)\}", t)
+        for s in re.findall(r"template\s*<\s*>[^;{}]*[;{]", m.group(1))
+    ]
+    return STD_MEMBER_SPEC.findall(t) + inside
+
+
 CLASSDEF = re.compile(
     r"^\s*(?:template\s*<[^>]*>\s*)?(?:class|struct)\s+([A-Za-z_]\w*)\s*(?::[^;{]*)?\{",
     re.M,
@@ -90,26 +114,36 @@ def main(tree, check):
         for rel, p in headers.items()
     }
 
-    def resolve(name, here):
+    def resolve(name, here, quoted=True):
         name = name.replace("\\", "/")
+        # "x": next to the including header first (include/gfx/GFxFontResource.h's "GFxFont.h" is gfx/GFxFont.h)
+        cand = (here.rsplit("/", 1)[0] + "/" + name) if "/" in here else name
+        if quoted and cand in headers:
+            return cand
         if name in headers:
             return name
-        cand = (here.rsplit("/", 1)[0] + "/" + name) if "/" in here else name
-        if cand in headers:
-            return cand
+        if not quoted:  # <x>: include/ itself, then the compiler's and SDKs' directories (not ours)
+            return None
         hits = by_base.get(name.rsplit("/", 1)[-1], [])
         return hits[0] if len(hits) == 1 else None
 
-    deps = {
-        rel: set(filter(None, (resolve(n, rel) for n in INC.findall(t)))) - {rel}
-        for rel, t in text.items()
-    }
+    def includes(t, here):
+        return set(
+            filter(None, (resolve(n, here, d == '"') for d, n in INC_DELIM.findall(t)))
+        )
+
+    deps = {rel: includes(t, rel) - {rel} for rel, t in text.items()}
     # a copy: the header defines a class another header owns (header_scopes: by qualified name, nested types only
     # by exact name, SDK headers own what they define). Where no header owns the class, it has no canonical home yet:
     # not counted here (it is the class-extraction work)
     shared_copy = header_scopes.copies(text) if not LEGACY else legacy_copies(text)
     dirty = {
-        rel: bool(DIRTY.search(_strip_decl_only_std(t))) or bool(shared_copy[rel])
+        rel: not header_scopes.is_sdk(rel)
+        and (
+            bool(DIRTY.search(_strip_decl_only_std(t)))
+            or bool(std_member_specs(t))
+            or bool(shared_copy[rel])
+        )
         for rel, t in text.items()
     }
 
@@ -135,7 +169,7 @@ def main(tree, check):
     for p in src_root.rglob("*.cpp"):
         rel = p.relative_to(tree).as_posix()
         t = p.read_text(encoding="utf-8", errors="replace")
-        direct = set(filter(None, (resolve(n, "") for n in INC.findall(t))))
+        direct = includes(t, "")
         hs = set(direct)
         for d in direct:
             hs |= closure.get(d, set())
@@ -160,6 +194,7 @@ def main(tree, check):
             reach=reach[rel],
             blocked_functions=blocked[rel] if dirty[rel] else 0,
             shared_class_copies=shared_copy[rel],
+            std_member_specs=len(std_member_specs(text[rel])),
             depends_on_dirty=dirty_below,
             ready=dirty[rel] and not dirty_below,
         )
@@ -209,11 +244,12 @@ def main(tree, check):
     for r in ready[:25]:
         n = nodes[r]
         print(
-            "  %-55s blocks %4d  reach %4d  copies:%s"
+            "  %-55s blocks %4d  reach %4d  std specs:%d  copies:%s"
             % (
                 r,
                 n["blocked_functions"],
                 n["reach"],
+                n["std_member_specs"],
                 ",".join(n["shared_class_copies"][:4]),
             )
         )

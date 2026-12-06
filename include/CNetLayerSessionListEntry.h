@@ -1,4 +1,5 @@
 #pragma once
+#include "ECBase/ECString.h"
 
 #include <string.h>
 
@@ -11,7 +12,7 @@ class CNetLayerSessionListEntry
     ~CNetLayerSessionListEntry();
     int endpointId;                    // +0x0
     unsigned int portEndpointId;       // +0x4
-    std::wstring name8;                // +0x8
+    ECBase::ECString name8;            // +0x8
     int unk24;                         // +0x24
     int unk28;                         // +0x28
     unsigned int pingSendTicks[4];     // +0x2C
@@ -25,5 +26,5 @@ class CNetLayerSessionListEntry
     int unk64;                         // +0x64
     int unk68;                         // +0x68
     int unk6C;                         // +0x6C
-    std::wstring displayText;          // +0x70
+    ECBase::ECString displayText;      // +0x70
 };

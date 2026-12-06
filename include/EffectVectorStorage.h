@@ -1,9 +1,6 @@
 #pragma once
 #include <vector>
 
-template <> std::vector<void *>::vector(size_type);
-template <> __declspec(nothrow) void std::vector<void *>::_Tidy();
-
 // Access to the VC8 vector fields used by the checked effect-list traversals.
 template <class T> class EffectVectorStorage : public std::vector<T>
 {

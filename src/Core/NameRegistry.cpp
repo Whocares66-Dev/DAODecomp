@@ -5,6 +5,7 @@
 
 #define NOMINMAX
 
+#include "VC8StringOperations.h"
 #include "NameRegistry.h"
 
 // Only the destructor needs the complete block and its Bucket array.
@@ -60,7 +61,6 @@ void __stdcall __ehvec_dtor(void *ptr, unsigned int size, int count, void(__this
 #include "SmartData/Attribute.h"
 #include "AnimBase.h"
 #include "CResRef.h"
-#include "VC8StringOperations.h"
 #include "CSCommandHandler.h"
 #include "OnlineFeatures.h"
 #include "CNetLayer.h"
@@ -427,6 +427,9 @@ template __declspec(noinline) bool std::vector<CCItem *>::empty() const;
 #include "NameRegistry/Node.h"
 #include "INetLayer.h"
 
+// Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
+template __declspec(noinline) void std::vector<void *>::_Tidy();
+
 // From src/Core/0x00A32240_NameRegistry_Entry44_Entry44.cpp
 // FUNCTION: 0x00A32240
 NameRegistry::Entry44::~Entry44()
@@ -464,10 +467,10 @@ unsigned NameRegistry::HashName(unsigned short *name)
 NameRegistry::Bucket::~Bucket()
 {
     NameRegistry::Bucket *self = this;
-    std::wstring *p = self->text4;
+    NameRegistryString *p = self->text4;
     if (p != 0)
     {
-        p->~basic_string();
+        p->~ECString();
         ::operator delete(p);
         self->text4 = 0;
     }
@@ -508,7 +511,7 @@ NameRegistry::Node::~Node()
 
 // From src/Core/0x00A32580_NameRegistry_HashName.cpp
 // FUNCTION: 0x00A32580
-unsigned NameRegistry::HashName(std::wstring *name)
+unsigned NameRegistry::HashName(NameRegistryString *name)
 {
     unsigned *t = this->table;
     if (t == 0)
@@ -532,7 +535,7 @@ int NameRegistry::RemoveEntry(int kind, int index)
     unsigned hash = 0;
     if (kind == 1)
     {
-        hash = HashName((std::wstring *)&items[index]);
+        hash = HashName((NameRegistryString *)&items[index]);
     }
     else if (kind == 2)
     {
@@ -599,7 +602,7 @@ void NameRegistry::FreeTables()
     }
     if (p151c != 0)
     {
-        delete[] (std::wstring *)p151c;
+        delete[] (NameRegistryString *)p151c;
         p151c = 0;
     }
     if (p1518 != 0)
@@ -612,14 +615,14 @@ void NameRegistry::FreeTables()
 
         for (int i = 0; i < 0x100; ++i)
         {
-            if (((std::wstring **)p18)[i] != 0)
+            if (((NameRegistryString **)p18)[i] != 0)
             {
-                std::wstring *e = ((std::wstring **)p18)[i];
+                NameRegistryString *e = ((NameRegistryString **)p18)[i];
                 if (e != 0)
                 {
                     delete e;
                 }
-                ((std::wstring **)p18)[i] = 0;
+                ((NameRegistryString **)p18)[i] = 0;
             }
         }
         operator delete(p18);

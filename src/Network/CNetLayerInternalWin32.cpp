@@ -503,7 +503,7 @@ void *CNetLayerInternal::GetLocalAddressString(int kind, unsigned int index)
 void CNetLayerInternal::BeginResolveHost(const ECBase::ECString &host)
 {
     resolveMutex.Lock(-1);
-    resolvedRecord = Record();
+    resolvedRecord = sockaddr_in();
     resolving = 1;
     resolveFinished = 0;
     resolveSucceeded = 0;
@@ -526,8 +526,8 @@ inet: {
     unsigned int addr = inet_addr(tmp.c_str());
     resolveSucceeded = 1;
     resolveFinished = 1;
-    resolvedRecord = Record();
-    resolvedRecord.v[1] = addr;
+    resolvedRecord = sockaddr_in();
+    resolvedRecord.sin_addr.s_addr = addr;
 }
 done:
     resolveMutex.Unlock();

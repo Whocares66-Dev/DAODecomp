@@ -25,6 +25,7 @@ template __declspec(noinline) std::vector<CCWayPoint *>::size_type std::vector<C
 extern CClientOptions *g_ClientOptions;
 
 #include "MinimapRenderOperation.h"
+#include "GUI/GUIMap.h"
 #include "SaveGame.h"
 #include "Gff4/BlockRef.h"
 #include "LocString.h"

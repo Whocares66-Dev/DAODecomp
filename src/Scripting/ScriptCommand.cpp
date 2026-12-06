@@ -274,6 +274,13 @@
 #include "KDCreatureNode.h"
 #include "Core/ListQueue.h"
 
+// Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
+template __declspec(noinline) void std::vector<unsigned int>::resize(size_type);
+template __declspec(noinline) void std::vector<int>::resize(size_type);
+#ifdef GetObject
+#undef GetObject
+#endif
+
 extern const unsigned int COMMAND_PRINTINTEGER = 0;
 extern const unsigned int COMMAND_PRINTFLOAT = 1;
 extern const unsigned int COMMAND_PRINTSTRING = 2;

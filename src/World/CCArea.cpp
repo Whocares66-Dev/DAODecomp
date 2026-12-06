@@ -1331,6 +1331,9 @@ typedef Map<RoomDoorKey, RoomIds> DoorMap;
 #include "SelectResponseMessage.h"
 #include "MapWithDescriptor.h"
 
+// Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
+template __declspec(noinline) std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
+
 typedef Messages::Private::MemberFunctionMessageHandler<ConversationData, SelectResponseMessage,
                                                         &ConversationData::HandleMessage>
     SelectResponseHandler;

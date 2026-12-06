@@ -74,14 +74,21 @@ the large objects are the ones with private copies):
 ## 4. Explicit-instantiation units
 
 A few units hold annotated explicit instantiations of STL members, so that the link defines what our code calls:
-`src/Core/PoolStringFind.cpp`, `src/Rendering/ClothVectors.cpp`, `src/Rendering/WStringVector.cpp`,
-`src/Scripting/EffectMatcherVectorStl.cpp`, `src/World/MapNoteList.cpp`. They are not original units: callers' headers
+`src/Rendering/ClothVectors.cpp`, `src/Rendering/WStringVector.cpp`, `src/Scripting/EffectMatcherVectorStl.cpp`,
+`src/World/MapNoteList.cpp`. They are not original units: callers' headers
 declare the members with body-less `template<>` specializations (added while decompiling to keep the calls out of line),
 which stops the compiler instantiating them where the original object did. Fold each into its calling unit once those
 declarations are replaced by a source shape that gives the same calls (`dev/compiler_tips.md`, "Template members called
 out of line"). Where the callers' declarations were deleted or written as `template __declspec(noinline)` in the calling
 unit, the calling object defines the member with the exe's bytes. `src/Core/ContainerLinkDefsD.cpp` holds engine template
 bodies (`WStringMap`, `DefaultSet`) that belong in their headers out of class.
+
+Done: the two-argument `find_*_of(const wchar_t *, size_type)` at 0x004C1090..0x004C1120 are `ECBase::ECString`'s own
+members, defined in `src/Core/ECString.cpp` right after `rfind(wchar_t)` (0x004C1070): their callers keep the string's
+address escaped across the call, which a visible stock body does not give, and the exe emits them in ECString's object.
+With them declared there every caller matches without any instantiation; `PoolStringFind.cpp` is gone. Headers declare
+no std member specializations any more (tools/workgraph.py counts them as dirty); a caller that needs a stock member out
+of line instantiates it `template __declspec(noinline)` itself.
 
 ## 5. The `Map<int, LocString>` statics
 

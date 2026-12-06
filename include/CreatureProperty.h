@@ -40,7 +40,8 @@ class CreatureProperty
     virtual void WriteToSave(void *);
     virtual void ReadFromSave(void *);
     virtual void ClearModified();
-    static CreatureProperty *Create(ECBase::ECString *, std::wstring *, std::vector<CreatureProperty *> *, void *, int);
+    static CreatureProperty *Create(ECBase::ECString *, ECBase::ECString *, std::vector<CreatureProperty *> *, void *,
+                                    int);
     CreatureProperty(void *source);
     // inline in the constructors of the subclasses (CreaturePropertySimple
     // 0x0079C660): the limits and the name zeroed

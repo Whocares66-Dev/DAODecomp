@@ -1,4 +1,5 @@
 #pragma once
+#include "ECBase/ECString.h"
 #include "GUI/GUIMessage.h"
 #include "VC8StringOperations.h"
 namespace GUI
@@ -18,6 +19,6 @@ class RunScriptMessage : public GUIMessage
     {
         static unsigned int s_guard;
     };
-    std::wstring scriptText;
+    ECBase::ECString scriptText;
 };
 } // namespace GUI

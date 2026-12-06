@@ -5,13 +5,11 @@
 #include <string>
 #include <vector>
 
-// These VC8 operations are called out of line in the executable.
-template <> std::basic_string<wchar_t>::~basic_string();
-// Spell the SDK type directly: legacy callers also declare their own
-// std::wstring.
-typedef std::basic_string<wchar_t> NameRegistryString;
+#include "ECBase/ECString.h"
 
-template <> void std::vector<void *>::_Tidy() throw();
+// The registry's strings are ECStrings: their constructor and destructor are ECString's out-of-line ones
+// (0x004C0D90, 0x004C0DB0), which ~Entry44 and the other destructors call under an unwind frame.
+typedef ECBase::ECString NameRegistryString;
 struct Item
 {
     int pad[47];

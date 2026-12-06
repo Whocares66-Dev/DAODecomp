@@ -1,4 +1,5 @@
 #pragma once
+#include "ECBase/ECString.h"
 #include "GUI/GUIMessage.h"
 #include <xstring>
 namespace GUI
@@ -6,7 +7,7 @@ namespace GUI
 class PrintToLogWindowMessage : public GUIMessage
 {
   public:
-    PrintToLogWindowMessage(const std::wstring &text, const std::wstring &logType, bool flag);
+    PrintToLogWindowMessage(const ECBase::ECString &text, const ECBase::ECString &logType, bool flag);
     PrintToLogWindowMessage(const PrintToLogWindowMessage &other);
     virtual void *GetType();
     virtual void *Clone();
@@ -19,8 +20,8 @@ class PrintToLogWindowMessage : public GUIMessage
         static unsigned int s_guard;
     };
     static void *Create();
-    std::wstring text4;
-    std::wstring text20;
+    ECBase::ECString text4;
+    ECBase::ECString text20;
     bool flag;
 };
 } // namespace GUI

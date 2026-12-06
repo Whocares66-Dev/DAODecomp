@@ -3232,6 +3232,7 @@ void GUI::GUIPaperdoll::UpdateCharGenScreenshot()
     }
 }
 
+// NONMATCHING: 4 bytes differ; declaration-count tie: two independent stack loads (esi/edi) after ~wstring swap
 // FUNCTION: 0x007C0480
 void ForScript_PreloadCharGen()
 {

@@ -288,6 +288,30 @@ unsigned ECBase::ECString::rfind(wchar_t ch)
     return BaseString::rfind(ch, (size_type)-1);
 }
 
+// FUNCTION: 0x004C1090
+ECBase::ECString::size_type ECBase::ECString::find_first_of(const wchar_t *chars, size_type offset) const
+{
+    return BaseString::find_first_of(chars, offset, traits_type::length(chars));
+}
+
+// FUNCTION: 0x004C10C0
+ECBase::ECString::size_type ECBase::ECString::find_first_not_of(const wchar_t *chars, size_type offset) const
+{
+    return BaseString::find_first_not_of(chars, offset, traits_type::length(chars));
+}
+
+// FUNCTION: 0x004C10F0
+ECBase::ECString::size_type ECBase::ECString::find_last_of(const wchar_t *chars, size_type offset) const
+{
+    return BaseString::find_last_of(chars, offset, traits_type::length(chars));
+}
+
+// FUNCTION: 0x004C1120
+ECBase::ECString::size_type ECBase::ECString::find_last_not_of(const wchar_t *chars, size_type offset) const
+{
+    return BaseString::find_last_not_of(chars, offset, traits_type::length(chars));
+}
+
 #pragma inline_depth(8)
 // From src/Core/0x004C1150_ECBase_ECString_Crc32.cpp
 // FUNCTION: 0x004C1150

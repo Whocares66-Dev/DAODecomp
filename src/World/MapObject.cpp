@@ -42,6 +42,9 @@
 #include "ECBase/ECString.h"
 #include "Gff4/FieldIds.h"
 
+// Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
+template __declspec(noinline) void std::vector<unsigned int>::resize(size_type);
+
 // Defined in src/Game/CCCreatureTextHelpers.cpp (folds with 0x006BFB00).
 template <> ECBase::ECString SmartData::Attribute<MapLocation *, SmartData::PointerMemberLookup>::GetText();
 

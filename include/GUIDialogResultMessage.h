@@ -1,4 +1,5 @@
 #pragma once
+#include "ECBase/ECString.h"
 #include "Messages/Message.h"
 #include <xstring>
 class GUIDialogResultMessage : public Messages::Message
@@ -18,5 +19,5 @@ class GUIDialogResultMessage : public Messages::Message
     virtual void Read(void *stream);
     static void *Create();
     int result;
-    std::wstring text;
+    ECBase::ECString text;
 };

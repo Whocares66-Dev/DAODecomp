@@ -19,7 +19,8 @@ STRING = re.compile(r'"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'')
 PREPROC = re.compile(r"^[ \t]*#[^\n]*(?:\\\n[^\n]*)*", re.M)
 
 # headers that are a third-party SDK's own: the classes they define are theirs, and they are never copies
-SDK_DIRS = ("gfx/",)
+# (gfx/: the Scaleform GFx SDK; EASTL/, EABase/: EA's open-source template library, as tools/lint.py treats them)
+SDK_DIRS = ("gfx/", "EASTL/", "EABase/")
 
 
 def is_sdk(rel):

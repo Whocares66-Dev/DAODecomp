@@ -12,8 +12,6 @@
 #include "Renderer/SubmissionGroup.h"
 #include "XMLParser2/IBuilder.h"
 
-template <> void std::list<int>::push_back(const int &);
-
 namespace Renderer
 {
 class AffinityDirective;

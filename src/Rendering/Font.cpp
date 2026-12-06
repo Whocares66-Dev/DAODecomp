@@ -7,6 +7,7 @@
 #include "Graphics/GraphicsDriver.h"
 #include "Graphics/Batch.h"
 #include "Graphics/MaterialObjectManager.h"
+#include "Graphics/MaterialObjectInstance.h"
 #include "GraphicsStructures/FontBuilderXML2.h"
 #include <new>
 #include "VC8StringOperations.h"
@@ -34,10 +35,10 @@ void GraphicsStructures::Font::CreateMaterialInstance(void *materialName)
 {
     if (material != 0)
     {
-        material->Slot0(1);
+        delete material;
     }
     Graphics::MaterialObjectManager *mgr = Graphics::MaterialObjectManager::Get();
-    Graphics::MaterialObjectRef *inst = (Graphics::MaterialObjectRef *)mgr->CreateInstance(materialName);
+    Graphics::MaterialObjectInstance *inst = (Graphics::MaterialObjectInstance *)mgr->CreateInstance(materialName);
     material = inst;
     if (inst != 0)
     {
@@ -89,13 +90,13 @@ GraphicsStructures::Font::~Font()
     int zero = 0;
     Graphics::GraphicsDriver *drv = Graphics::GetSubmitDriver();
     drv->DestroyFontGlyphBatch(glyphBatch);
-    Graphics::MaterialObjectRef *mat = material;
+    Graphics::MaterialObjectInstance *mat = material;
     glyphBatch = (FontGlyphBatch *)zero;
-    if (mat != (Graphics::MaterialObjectRef *)zero)
+    if (mat != (Graphics::MaterialObjectInstance *)zero)
     {
-        mat->Slot0(1);
+        delete mat;
     }
-    material = (Graphics::MaterialObjectRef *)zero;
+    material = (Graphics::MaterialObjectInstance *)zero;
 }
 
 // Retain the original protected stack buffer while using the verified builder.
@@ -123,7 +124,7 @@ void GraphicsStructures::Font::Flush(void *context)
         static ECBase::ECString s_defaultSemantic(L"Default");
         reinterpret_cast<MaterialObjectRef *>(material)->SelectSemantic(&s_defaultSemantic);
         glyphBatch->GetBatch()->SetElementCount(glyphBatch->GetVertexCount());
-        material->Slot2(glyphBatch->GetBatch(), context, 1);
+        material->Render(glyphBatch->GetBatch(), context, 1);
     }
 }
 

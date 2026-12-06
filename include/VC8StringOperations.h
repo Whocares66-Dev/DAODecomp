@@ -1,7 +1,5 @@
 #pragma once
+// Formerly the body-less std::wstring constructor/destructor specializations: the strings that called them out of
+// line are ECBase::ECString (its out-of-line constructor and destructor, 0x004C0D90 / 0x004C0DB0). Now only
+// <string>, kept so its includers see the same declarations in the same order.
 #include <string>
-
-// The executable calls these VC8 wide-string operations out of line.
-template <> std::basic_string<wchar_t>::basic_string();
-template <> std::basic_string<wchar_t>::basic_string(const std::wstring &);
-template <> std::basic_string<wchar_t>::~basic_string();

@@ -1,4 +1,5 @@
 #pragma once
+#include "ECBase/ECString.h"
 #include "GUI/GUIMessage.h"
 #include "VC8StringOperations.h"
 namespace GUI
@@ -18,6 +19,6 @@ class RunClientScriptMessage : public GUIMessage
     virtual void Read(void *stream);
     static void *Create();
     static Messages::ClassInfo s_classInfo;
-    std::wstring name;
+    ECBase::ECString name;
 };
 } // namespace GUI

@@ -52,6 +52,9 @@ template __declspec(noinline) void std::vector<HostilityRow *>::resize(size_type
 #include "ECBase/ECString.h"
 #include "CCObject.h"
 
+// Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
+template __declspec(noinline) std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
+
 class CVirtualMachineScript;
 
 extern CVirtualMachine *g_pVirtualMachine;

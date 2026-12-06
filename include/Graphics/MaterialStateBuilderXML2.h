@@ -11,15 +11,6 @@
 #include "XMLParser2/IXMLParser.h"
 #include "XMLParser2/XMLBuilderBase.h"
 
-// Out-of-line PoolString / vector<PoolString> COMDATs called by
-// MaterialStateBuilderXML2.
-template <>
-std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> > &std::basic_string<
-    wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::assign(const wchar_t *,
-                                                                                     ECBase::PoolString::size_type);
-template <> void std::vector<ECBase::PoolString>::pop_back();
-template <> bool std::vector<ECBase::PoolString>::empty() const;
-
 namespace Graphics
 {
 class MaterialState;

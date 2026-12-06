@@ -1,4 +1,5 @@
 #pragma once
+#include "ECBase/ECString.h"
 #include "Messages/Message.h"
 #include <xstring>
 class ErrorResultMessage : public Messages::Message
@@ -18,5 +19,5 @@ class ErrorResultMessage : public Messages::Message
         static unsigned int s_guard;
     };
     int errorCode;
-    std::wstring text;
+    ECBase::ECString text;
 };
