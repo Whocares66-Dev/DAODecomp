@@ -14,7 +14,6 @@
 #include "Physics/ConvexShapePrototype.h"
 #include "Physics/MeshShapePrototype.h"
 #include "Physics/SphereShapePrototype.h"
-#pragma hdrstop
 
 class JointDeleteView
 {

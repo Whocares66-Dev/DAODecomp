@@ -92,6 +92,15 @@ void Physics::PhysicsParticleActor::GetMemoryFootprint(int *size, int *extra)
     *size = *size + 0x18;
 }
 
+// Emitted in GOG inside PhysicsParticleActor.obj (0x00819900, between NxSphereShapeDesc::setToDefault and
+// NxMat34::operator=).
+// FUNCTION: 0x00819900
+bool Physics::PhysicsScene::Lock(bool wait)
+{
+    mutex.Lock(-1);
+    return PhysicsManager::Get()->Lock(wait);
+}
+
 // PhysX's inline NxMat34::operator=.
 // FUNCTION: 0x00819920 NxMat34::operator=
 
