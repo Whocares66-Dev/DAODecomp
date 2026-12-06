@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x0079D410..0x0079F110 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GraphicsPCH.h"
 #include "VfxManager.h"
 #include "CameraRig.h"
 #include "CClientExoApp.h"

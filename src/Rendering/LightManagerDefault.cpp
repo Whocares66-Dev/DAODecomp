@@ -2,10 +2,10 @@
 // (tools/tu_restore.py).
 
 // Scene headers supply their own VC8 container layouts.
+#include "PCH/GraphicsPCH.h"
 #define DAO_VECTOR4F_OUT_OF_LINE_ASSIGNMENT
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
-#include <limits>
 #include "Renderer/LightSlot.h"
 #include "Renderer/ObjectNodeLightReference.h"
 #include "Renderer/Renderer.h"
@@ -518,10 +518,6 @@ void __cdecl ApplyFBEffectRequestToLoaded(FBEffectRequest *request);
 void __cdecl MergeLoadedFBEffects(FBEffectRequest *request, ECBase::ECDynArray<FrameBufferEffect *> *effects);
 
 } // namespace Renderer
-
-ECBase::ECString Renderer::Renderer::s_physicsMaterialName(L"Physics.mao");
-
-ECBase::ECString Renderer::Renderer::s_physicsSemanticName(L"Default");
 
 // FUNCTION: 0x00462320
 Renderer::LightSlot *Renderer::LightGroup::SlotAt(unsigned int index)
@@ -1527,12 +1523,3 @@ void Renderer::LightManagerDefault::OnObjectEvent(void *object, int kind)
         break;
     }
 }
-
-namespace
-{
-float DAT_00c1eb70 = std::numeric_limits<float>::infinity();
-double DAT_00c1eb68 = std::numeric_limits<double>::infinity();
-} // namespace
-
-// FUNCTION: 0x00ACE680 `dynamic initializer for 'DAT_00c1eb70''
-// FUNCTION: 0x00ACE690 `dynamic initializer for 'DAT_00c1eb68''

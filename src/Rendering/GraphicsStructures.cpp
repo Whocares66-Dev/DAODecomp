@@ -1,6 +1,5 @@
 #include "PCH/GraphicsPCH.h"
 #pragma intrinsic(_ReadWriteBarrier)
-#include "Gff4/FlatFile.h"
 #include "Physics/RigidBodyPrototype.h"
 #include "Physics/PhysicsManager.h"
 #include "Physics/MeshShapePrototype.h"
@@ -18,9 +17,6 @@
 #include "GraphicsStructures/ObjectNodeMeshBlueprint.h"
 #include "D3DDriver/D3DIndexStreamDriver.h"
 #include "GraphicsStructures/LoadMorph.h"
-
-extern const float kPrimitiveEpsilon = 1e-6f; // 0x00AF8CE0
-extern const float kPrimitivePi = 3.1415927f; // 0x00AF8CE4
 
 int g_primitiveSegments;
 Graphics::GraphicsDriver *g_primitiveGraphicsDriver;
@@ -59,31 +55,6 @@ float g_primitiveAlpha;
 
 namespace GraphicsStructures
 {
-void __cdecl SetNodeTreeMaterialName(ObjectNodeBlueprint *, const ECBase::ECString &);
-}
-
-namespace GraphicsStructures
-{
-void __cdecl AddNodeTreeRenderFlags(ObjectNode *, unsigned int);
-}
-
-namespace GraphicsStructures
-{
-void __cdecl SetColor(Graphics::IBaseObject *, void *);
-void __cdecl SetPrimitiveMaterial(Graphics::IBaseObject *, bool, bool);
-} // namespace GraphicsStructures
-
-namespace GraphicsStructures
-{
-Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreateBoxMesh();
-Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreateConeMesh();
-Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreateCylinderMesh();
-Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreateCapsuleMesh();
-Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreateSphereMesh();
-} // namespace GraphicsStructures
-
-namespace GraphicsStructures
-{
 __declspec(noalias) void __cdecl BuildSphereMesh(const Math::Vector4f *, float, int, float **, int *, unsigned short **,
                                                  int *);
 }
@@ -93,68 +64,14 @@ namespace GraphicsStructures
 unsigned short s_frameStamp = 1; // 0x00BF8510 (a word: UpdateBonePalette 0x0055B180 reads it with movzx)
 }
 
-namespace Physics
-{
-class RigidBodyPrototype;
-RigidBodyPrototype *__cdecl MakeBoxBodyPrototype(const Vector3f *shapeArg, const Vector3f *position,
-                                                 const Math::VectorUA4f *rotation);
-} // namespace Physics
-
-// Round each scaled coordinate to float before passing it to the physics
-// prototype.
-static __forceinline Vector3f HalfOf(__m128 v)
-{
-    float *p = (float *)&v;
-    float a = p[0] * 0.5;
-    float b = p[1] * 0.5;
-    float c = p[2] * 0.5;
-    Vector3f r;
-    r.x = a;
-    r.y = b;
-    r.z = c;
-    return r;
-}
-
-static __forceinline void __fastcall SetShapeOwner(Physics::ShapePrototype *shape, int owner)
-{
-    shape->collisionMask = owner;
-}
-
-struct ShapeRange
-{
-    Physics::ShapePrototype **first;
-    Physics::ShapePrototype **last;
-};
-
-static __forceinline ShapeRange GetShapes(ECBase::ECDynArray<Physics::ShapePrototype *> *shapes)
-{
-    Physics::ShapePrototype **first;
-    Physics::ShapePrototype **last;
-    shapes->GetRange(&first, &last);
-    ShapeRange result = {first, last};
-    return result;
-}
-
 namespace GraphicsStructures
 {
 int s_primitiveTopologies[7] = {0, 1, 2, 3, 4, 4, 5};
 float s_primitivePointSize = 100.0f;
 } // namespace GraphicsStructures
-// the vector's first element or 0, with the checked iterator's tests inline
-// (the exe's code)
-template <class V> __forceinline typename V::value_type *PrimitiveData(V *v)
-{
-    if (v->size() > 0)
-        return &*v->begin();
-    return 0;
-}
 
 template __declspec(noinline) void std::vector<unsigned>::resize(unsigned);
 
-extern bool g_lowEndHardwareMode;
-extern int g_graphicsDetailLevel;
-extern float g_emitterLodDistance0[3];
-extern float g_treeLodFactor;
 float g_creatureShowDistance = 60.0f;
 
 namespace GraphicsStructures
@@ -1233,6 +1150,61 @@ void __cdecl InitializePrimitives(Graphics::GraphicsDriver *device, int a, int s
     g_primitiveDebugScene = a;
 }
 
+} // namespace GraphicsStructures
+
+namespace Physics
+{
+class RigidBodyPrototype;
+RigidBodyPrototype *__cdecl MakeBoxBodyPrototype(const Vector3f *shapeArg, const Vector3f *position,
+                                                 const Math::VectorUA4f *rotation);
+} // namespace Physics
+
+// Round each scaled coordinate to float before passing it to the physics
+// prototype.
+static __forceinline Vector3f HalfOf(__m128 v)
+{
+    float *p = (float *)&v;
+    float a = p[0] * 0.5;
+    float b = p[1] * 0.5;
+    float c = p[2] * 0.5;
+    Vector3f r;
+    r.x = a;
+    r.y = b;
+    r.z = c;
+    return r;
+}
+
+static __forceinline void __fastcall SetShapeOwner(Physics::ShapePrototype *shape, int owner)
+{
+    shape->collisionMask = owner;
+}
+
+struct ShapeRange
+{
+    Physics::ShapePrototype **first;
+    Physics::ShapePrototype **last;
+};
+
+static __forceinline ShapeRange GetShapes(ECBase::ECDynArray<Physics::ShapePrototype *> *shapes)
+{
+    Physics::ShapePrototype **first;
+    Physics::ShapePrototype **last;
+    shapes->GetRange(&first, &last);
+    ShapeRange result = {first, last};
+    return result;
+}
+
+// the vector's first element or 0, with the checked iterator's tests inline
+// (the exe's code)
+template <class V> __forceinline typename V::value_type *PrimitiveData(V *v)
+{
+    if (v->size() > 0)
+        return &*v->begin();
+    return 0;
+}
+
+namespace GraphicsStructures
+{
 // FUNCTION: 0x00559260
 void *__cdecl CreateBoxPrimitive(const Math::Vector4f *corner, const Math::Vector4f *size, bool physics, int ownerId,
                                  bool flagA, bool flagB, float lifetime)

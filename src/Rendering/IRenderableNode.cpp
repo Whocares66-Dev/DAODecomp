@@ -1,3 +1,4 @@
+#include "PCH/GraphicsPCH.h"
 #include "Graphics/IRenderableNode.h"
 #include "GraphicsStructures/ObjectNode.h"
 #include "Renderer/EclipseUmbraScene.h"

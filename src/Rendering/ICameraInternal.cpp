@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x004655A0..0x00465F20 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GraphicsPCH.h"
 #include "Renderer/ICameraInternal.h"
 #include "Math/Vector3f.h"
 #include <vector>

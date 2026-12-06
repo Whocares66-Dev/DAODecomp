@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00542610..0x00559D60 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GraphicsPCH.h"
 #include "GraphicsStructures/Object.h"
 #include "Graphics/GraphicsDriver.h"
 #include "Animation/BlendNode.h"

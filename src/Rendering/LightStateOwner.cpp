@@ -1,3 +1,4 @@
+#include "PCH/GraphicsPCH.h"
 #include "Renderer/LightSlot.h"
 #include "Renderer/LightState.h"
 #include "Math/Float4.h"

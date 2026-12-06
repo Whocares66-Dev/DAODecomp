@@ -8,12 +8,21 @@
 #include "Graphics/MaterialObject.h"
 
 int __cdecl _wcsicmp(const wchar_t *, const wchar_t *);
+
 extern "C"
 {
     void __cdecl XML_SetUserData(void *, void *);
+
     void __cdecl XML_SetElementHandler(void *, void *, void *);
+
     void __cdecl XML_SetCharacterDataHandler(void *, void *);
+
     bool __cdecl XML_ParserReset(void *, void *);
+}
+// FUNCTION: 0x005076E0
+void __cdecl XMLParser2::XMLBuilderBase::EndElementCallback(void *userData, unsigned short *name)
+{
+    static_cast<XMLBuilderBase *>(userData)->EndElement(name);
 }
 
 // From
@@ -223,6 +232,11 @@ Graphics::MaterialObjectBuilderXML2::MaterialObjectBuilderXML2(XMLParser2::IXMLP
     XML_SetCharacterDataHandler(this->parserHandle, (void *)XMLParser2::XMLBuilderBase::CharacterDataCallback);
 }
 
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void Graphics::MaterialObjectBuilderXML2::CharacterData(wchar_t const *, int)
+{
+}
+
 // From
 // src/Rendering/0x00508220_Graphics_MaterialObjectBuilderXML2_ReadAttributes.cpp
 // FUNCTION: 0x00508220
@@ -333,15 +347,4 @@ void Graphics::MaterialObjectBuilderXML2::ReadAttributes(const wchar_t **attribu
         }
         i += 2;
     } while (attributes[i]);
-}
-
-// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void Graphics::MaterialObjectBuilderXML2::CharacterData(wchar_t const *, int)
-{
-}
-
-// FUNCTION: 0x005076E0
-void __cdecl XMLParser2::XMLBuilderBase::EndElementCallback(void *userData, unsigned short *name)
-{
-    static_cast<XMLBuilderBase *>(userData)->EndElement(name);
 }

@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00568C70..0x00568F20 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GraphicsPCH.h"
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 #include "GraphicsStructures/Dependency.h"

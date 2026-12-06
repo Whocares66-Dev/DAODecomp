@@ -1,6 +1,5 @@
 #include "PCH/GraphicsPCH.h"
 #define NOMINMAX
-
 #include "GraphicsStructures/ParticleVertexPool.h"
 #include "GraphicsStructures/Array.h"
 #include "GraphicsStructures/SpriteParticle.h"
@@ -190,7 +189,6 @@ class VSlots
 };
 
 } // namespace GraphicsStructures
-
 extern ECBase::ECString g_emptyString;
 
 __forceinline void CopyMatrix(Math::Matrix4x4f *d, const Math::Matrix4x4f *s)
@@ -245,7 +243,6 @@ void ResetParticleVertexPools()
 }
 
 } // namespace GraphicsStructures
-
 // FUNCTION: 0x00550090
 void GraphicsStructures::ObjectNode::ReleaseDrawBatch()
 {
@@ -280,14 +277,13 @@ namespace GraphicsStructures
 {
 class TriggerSubObject;
 
-}
+} // namespace GraphicsStructures
 
 namespace Geometry
 {
 int __cdecl SegmentIntersectsPolygon(void *verts, int count, void *a, void *b, void *outPoint, void *outNormal);
 
-}
-
+} // namespace Geometry
 extern ECBase::ECString g_headBaseNodeName;
 
 extern ECBase::ECString g_mouthBaseNodeName;
@@ -298,8 +294,7 @@ namespace Math
 {
 float __cdecl FastSqrt(float);
 
-}
-
+} // namespace Math
 __forceinline float LengthSquared(Math::Matrix4x4f::Row v)
 {
     return v.y * v.y + v.x * v.x + v.z * v.z;
@@ -323,16 +318,11 @@ namespace GraphicsStructures
 Graphics::IBaseObject *CreateBoxPrimitive(const Math::Vector4f *corner, const Math::Vector4f *size, int physics,
                                           int ownerId, int flagA, int flagB, float lifetime);
 
-}
-
-namespace GraphicsStructures
-{
 void SetPrimitiveColor(const void *colour);
 
 void SetPrimitiveMaterialFlags(int wireframe, int flagB);
 
 } // namespace GraphicsStructures
-
 extern Eclipse::IGraphicsInternal *g_graphics;
 
 template <class T> __forceinline T *NodeData(const ECBase::ECDynArray<T> *nodes)
@@ -353,16 +343,14 @@ namespace Geometry
 {
 bool ClipSegmentToAABB(void *, void *, void *, void *, float *, float *);
 
-}
-
+} // namespace Geometry
 extern "C" void *memcpy(void *dst, const void *src, unsigned int count);
 
 namespace GraphicsStructures
 {
 typedef ECBase::ECDynArray<ObjectNodeCrust *> CrustNodes;
 
-}
-
+} // namespace GraphicsStructures
 extern "C" void _ReadBarrier();
 
 extern "C" void _WriteBarrier();
@@ -400,14 +388,13 @@ namespace Animation
 {
 class ModelAnimationTree;
 
-}
+} // namespace Animation
 
 namespace GraphicsStructures
 {
 class ILight;
 
-}
-
+} // namespace GraphicsStructures
 template <> inline ECBase::ECDynArray<GraphicsStructures::Object *>::~ECDynArray()
 {
 }
@@ -428,16 +415,14 @@ namespace
 {
 // the children's element range through the vector's own checked iterators
 
-} // namespace
-
+}
 using namespace GraphicsStructures;
 
 namespace Graphics
 {
 class ISceneInstance;
 
-}
-
+} // namespace Graphics
 __forceinline Graphics::IRenderableNode *&NodeAt(ECBase::ECDynArray<Graphics::IRenderableNode *> &nodes, unsigned int i)
 {
     if (i < nodes.InlineSize())
@@ -501,28 +486,8 @@ void *CreateBoxPrimitive(const Math::Vector4f *corner, const Math::Vector4f *siz
 void SetColor(Graphics::IBaseObject *object, void *color);
 
 } // namespace GraphicsStructures
-
 // The world translation is the matrix's last column; the orientation comes
 // from the matrix scaled by the object's uniform scale.
-
-// From src/Rendering/0x005502D0_GraphicsStructures_Object_GetFrameDelta.cpp
-// FUNCTION: 0x005502D0
-double GraphicsStructures::Object::GetFrameDelta()
-{
-    Animation::AnimationManager *mgr = Animation::AnimationManager::Get();
-    return mgr->GetFrameDelta(!((flags >> 13) & 1)) * animationSpeed;
-}
-
-namespace
-{
-typedef Multithreading::SynchSafePointer<Animation::AnimationTree> AnimationTreeHandle;
-
-// GetTreeHandle constructs the handle in caller-provided return storage.
-
-} // namespace
-
-// attachedObjects' first element as DetachFromPhysicsScene and
-// ReleaseNodePhysicsActor read it: the second default slot when empty
 
 namespace GraphicsStructures
 {
@@ -532,9 +497,31 @@ template <> SpriteParticle &Array<SpriteParticle>::operator[](unsigned int index
     return data[index];
 }
 
+} // namespace GraphicsStructures
+
+namespace
+{
+typedef Multithreading::SynchSafePointer<Animation::AnimationTree> AnimationTreeHandle;
+
+// GetTreeHandle constructs the handle in caller-provided return storage.
+
+} // namespace
+// attachedObjects' first element as DetachFromPhysicsScene and
+// ReleaseNodePhysicsActor read it: the second default slot when empty
+
+namespace GraphicsStructures
+{
 // FUNCTION: 0x005502C0
 template <> PhysicsSpriteParticle &Array<PhysicsSpriteParticle>::operator[](unsigned int index)
 {
     return data[index];
 }
+
 } // namespace GraphicsStructures
+// From src/Rendering/0x005502D0_GraphicsStructures_Object_GetFrameDelta.cpp
+// FUNCTION: 0x005502D0
+double GraphicsStructures::Object::GetFrameDelta()
+{
+    Animation::AnimationManager *mgr = Animation::AnimationManager::Get();
+    return mgr->GetFrameDelta(!((flags >> 13) & 1)) * animationSpeed;
+}
