@@ -242,6 +242,10 @@ unsigned char GdaTables::HasAnimName(int animId)
 // FUNCTION: 0x005CADD0 stdext::_Hash<stdext::_Hmap_traits<ECBase::ECString, ECBase::ECDynArray<unsigned int> *> >::_Hash
 template __declspec(noinline) PoolHash::_Hash(const key_compare &, const allocator_type &);
 
+// FUNCTION: 0x005CB3F0 StringMap<?>::StringMap
+
+// FUNCTION: 0x005CB460 StringMap<?>::Insert
+
 // FUNCTION: 0x005CB4F0
 unsigned char GdaTables::LoadAnimNames()
 {

@@ -113,6 +113,8 @@ void *SmartData::TokenManager::FindRoot(unsigned int key)
     return static_cast<IAttribute &>(tokens).CallVirtualSlot0(key);
 }
 
+// FUNCTION: 0x005C5FA0 std::vector<SmartData::TokenPath>::size
+
 // From src/Data/0x005C6030_SmartData_TokenPath_operator.cpp
 // FUNCTION: 0x005C6030
 SmartData::TokenPath &SmartData::TokenPath::operator=(const TokenPath &other)
@@ -137,6 +139,10 @@ SmartData::SmartObject *SmartData::TokenManager::GetObject(unsigned int key)
 {
     return ((Attribute<SmartObject *, PointerMemberLookup> *)FindRoot(key))->Get();
 }
+
+// FUNCTION: 0x005C6250 SmartData::Attribute<SmartData::SmartObject*,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+
+// FUNCTION: 0x005C62A0 SmartData::Attribute<SmartData::SmartObject*,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 
 // From src/Data/0x005C63F0_SmartData_TokenPath_GetSegment.cpp
 // FUNCTION: 0x005C63F0

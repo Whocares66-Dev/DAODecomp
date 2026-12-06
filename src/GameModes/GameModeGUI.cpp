@@ -877,6 +877,10 @@ void GameModeGUI::RegisterClass()
     }
 }
 
+// FUNCTION: 0x00718F00 MessageFactoryRegistry::RegisterText<FindAbilityChainsMessage>
+
+// FUNCTION: 0x00718FC0 MessageFactoryRegistry::RegisterText<AreaTransitionMessage>
+
 // FUNCTION: 0x00719080
 GameModeGUI::GameModeGUI(GameModeController *controller, CameraRig *camera)
     : GameMode(reinterpret_cast<int>(controller), camera), closeSceneCompletely(false)

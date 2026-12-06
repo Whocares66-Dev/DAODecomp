@@ -523,6 +523,8 @@ Messages::ClassInfo *GUI::GUIPopupLayer::GetClassInfo()
     return StaticClassInfo();
 }
 
+// FUNCTION: 0x00709640 SmartData::Attribute<unsigned int,ObjectIDMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+
 // FUNCTION: 0x00709670
 GUI::GUIPopupLayer::GUIPopupLayer(const GUIPopupLayer &other)
     : GUIScene(other), a0c0(other.a0c0), a0e8(other.a0e8), a0f8(other.a0f8), a108(other.a108), a130(other.a130),
@@ -631,6 +633,8 @@ inline __declspec(noinline) SmartData::Attribute<int>::Attribute(const int &init
 template <>
 __declspec(noalias) SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::Attribute(
     const unsigned int &initialValue) throw();
+
+// FUNCTION: 0x00709B70 MessageFactoryRegistry::RegisterText<ScriptDialogResultMessage>
 
 // FUNCTION: 0x00709C30
 GUI::GUIPopupLayer::GUIPopupLayer()
@@ -5347,6 +5351,8 @@ template <> inline Handler_0x00713490::MemberFunctionMessageHandler()
 {
     SetHandlerFn(&GameModeExplore::HandleMessage_PerformPrimaryActionOnTargetUnderCursorMessage);
 }
+
+// FUNCTION: 0x007133D0 MessageFactoryRegistry::RegisterText<SetQuickslotMessage>
 
 // FUNCTION: 0x00713490
 void GameModeExplore::RegisterHandler_PerformPrimaryActionOnTargetUnderCursorMessage()

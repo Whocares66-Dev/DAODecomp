@@ -473,6 +473,8 @@ void *UnselectPartyMemberMessage::GetName()
     return &s_name;
 }
 
+// FUNCTION: 0x00765BF0 ECBase::ECDynArray<GameModePartyPicker::StageEntry>::operator[]
+
 // From src/GUI/0x00765F90_GameModePartyPicker_StageEntry_PlaceEffect.cpp
 // FUNCTION: 0x00765F90
 void GameModePartyPicker::StageEntry::PlaceEffect()
@@ -1241,6 +1243,8 @@ bool GameModePartyPicker::HandleMessage_SelectPartyMemberUnderCursorMessage(void
     return true;
 }
 
+// FUNCTION: 0x00768B80 ECBase::ECDynArray<SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>>::IndexOf
+
 // FUNCTION: 0x00768C10
 void GameModePartyPicker::RegisterHandler_SelectPartyMemberUnderCursorMessage()
 {
@@ -1286,6 +1290,14 @@ static __forceinline void ClearPartyPickerToken(const ECBase::ECString &name)
     SmartData::TokenManager *tm = SmartData::TokenManager::Get();
     tm->ClearObject(tm->tokens.GetMemberId((void *)&name));
 }
+
+// FUNCTION: 0x0076A100 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>>,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
+
+// FUNCTION: 0x0076A200 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>>,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
+
+// FUNCTION: 0x0076A220 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>>,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
+
+// FUNCTION: 0x0076A8D0 ECBase::ECDynArray<SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>>::operator=
 
 // FUNCTION: 0x0076A980
 GameModePartyPicker::~GameModePartyPicker()
@@ -1433,6 +1445,14 @@ void GameModePartyPicker::SortAndPlaceEntries()
         orientationClone->SetOrientation(&orientation.v);
     }
 }
+
+// FUNCTION: 0x0076B450 ECBase::ECDynArray<GameModePartyPicker::StageEntry>::Clear
+
+// FUNCTION: 0x0076B540 ECBase::ECDynArray<?>::FindOrAppend
+
+// FUNCTION: 0x0076B610 ECBase::ECDynArray<SmartData::Attribute<unsigned int>>::Clear
+
+// FUNCTION: 0x0076B7F0 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>>,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Set
 
 // FUNCTION: 0x0076B8A0
 GameModePartyPicker::GameModePartyPicker(const GameModePartyPicker &other)

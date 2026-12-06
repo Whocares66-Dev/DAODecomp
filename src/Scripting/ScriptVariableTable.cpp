@@ -826,6 +826,8 @@ ECBase::ECString ScriptVariableTable::ForScript_GetLocalResource(const ScriptVar
     return result;
 }
 
+// FUNCTION: 0x00703410 ECBase::ECDynArray<ScriptVariable>::Back
+
 // From src/Scripting/0x00703480_ScriptVariableTable_ScriptVariableTable.cpp
 // FUNCTION: 0x00703480
 ScriptVariableTable::~ScriptVariableTable()

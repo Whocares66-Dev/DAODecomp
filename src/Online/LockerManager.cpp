@@ -380,6 +380,10 @@ template std::vector<LockerUploadRequest>::size_type std::vector<LockerUploadReq
 
 #pragma strict_gs_check(push, on)
 
+// FUNCTION: 0x00491DA0 ECBase::ECDynArray<LockerUploadRequest>::At
+
+// FUNCTION: 0x00491DE0 ECBase::ECDynArray<LockerDownloadRequest>::At
+
 // FUNCTION: 0x004923A0
 DirectoryEntry LockerManager::GetDirectoryEntry(ECBase::ECString *name)
 {

@@ -243,6 +243,8 @@ done:
 template ECBase::ECList<CAIEvent *>::Cursor ClientAIMaster::InsertListElementAfter<CAIEvent *>(
     CAIEvent *const &, const ECBase::ECList<CAIEvent *>::Cursor &);
 
+// FUNCTION: 0x00649DB0 ECBase::ECList<?>::Insert
+
 // FUNCTION: 0x00649E40
 int ClientAIMaster::AddEventNow(int day, int time, int caller, int target, int kind, void *state)
 {

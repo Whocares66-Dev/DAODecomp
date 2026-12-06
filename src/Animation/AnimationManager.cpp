@@ -659,6 +659,8 @@ unsigned char Animation::AnimationManager::IsOverride(const ECBase::ECString &cl
     return 0;
 }
 
+// FUNCTION: 0x008100C0 WStringMap<Multithreading::SynchSafePointer<?>>::WStringMap
+
 // FUNCTION: 0x00810210
 Animation::AnimationManager::AnimationManager()
     : animations(Multithreading::SynchSafePointer<ModelAnimation>(0)),

@@ -1365,6 +1365,8 @@ void MusicController::ResetTheme()
     this->oneShotTheme = 0;
 }
 
+// FUNCTION: 0x005B74E0 ECBase::ECDynArray<int>::At
+
 // From src/Audio/0x005B7540_SoundManager_SetCategoryPaused.cpp
 // FUNCTION: 0x005B7540
 bool SoundManager::SetCategoryPaused(const ECBase::ECString &categoryName, bool paused)

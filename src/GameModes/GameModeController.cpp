@@ -1058,6 +1058,8 @@ static __forceinline unsigned int EmptyQueueAfterBaseRequest(GameModeRequest &re
 }
 
 // FUNCTION: 0x006411A0 ECBase::ECDynArray<GameModeRequest>::ECDynArray
+// FUNCTION: 0x00641220 ECBase::ECDynArray<GameModeRequest>::InsertAt
+
 // FUNCTION: 0x00641370
 GameModeController::GameModeController()
     : SmartData::SmartObject(), modes(0), cameraRig(0), cameraController(0), currentModeAttribute(-1),

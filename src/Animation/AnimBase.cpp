@@ -1422,6 +1422,8 @@ bool AnimBase::IsAnimationLooping(unsigned int animId)
     return result;
 }
 
+// FUNCTION: 0x00A5E9F0 WStringMap<?>::Find
+
 // From src/Animation/0x00A5EE50_AnimBase_GetNodeLengthByName.cpp
 // FUNCTION: 0x00A5EE50
 int AnimBase::GetNodeLengthByName(void *param_1)
@@ -1927,6 +1929,8 @@ void AnimBase::ReapplyCurrentAnimation()
     SetNamedAnimation(this, 0, 2.5f, L"", L"");
     SetNamedAnimation(this, animId, -1.0f, L"", L"");
 }
+
+// FUNCTION: 0x00A5FEE0 WStringMap<?>::Insert
 
 // From src/Animation/0x00A5FFE0_Vec4Vector_Reserve.cpp
 // FUNCTION: 0x00A5FFE0

@@ -47,6 +47,10 @@ void GUI::GUIDebugOptions::Close()
     g_ClientOptions->HandleMessage_CommitOptionsMessage(msg);
 }
 
+// FUNCTION: 0x0072A4E0 SmartData::Attribute<CCCreature*,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+
+// FUNCTION: 0x0072A530 SmartData::Attribute<CCCreature*,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
+
 // From src/Data/0x0072A590_SmartData_IAttribute_RemoveMember.cpp
 // FUNCTION: 0x0072A590
 void SmartData::IAttribute::RemoveMember(unsigned int key)
@@ -144,6 +148,10 @@ Messages::ClassInfo *GUI::GUIDebugOptions::GetClassInfo()
     return StaticClassInfo();
 }
 
+// FUNCTION: 0x0072AB80 SmartData::Attribute<CCCreature*,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+
+// FUNCTION: 0x0072ABB0 SmartData::Attribute<CCCreature*,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+
 // The inherited declaration returns int, but this override leaves EAX
 // unspecified.
 // FUNCTION: 0x0072ABE0
@@ -158,6 +166,10 @@ void GUI::GUIDebugOptions::RegisterClass()
         GUIDebugOptions::RegisterMessageHandlers();
     }
 }
+
+// FUNCTION: 0x0072AC50 SmartData::Attribute<ECBase::ECDynArray<unsigned int>,ObjectIDArrayMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+
+// FUNCTION: 0x0072ACD0 SmartData::Attribute<ECBase::ECDynArray<CCCreature*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
 // FUNCTION: 0x0072AD50
 GUI::GUIDebugOptions::GUIDebugOptions(const GUIDebugOptions &other)
@@ -176,6 +188,8 @@ SmartData::SmartObject *GUI::GUIDebugOptions::Clone()
     return new GUIDebugOptions(*this);
 }
 
+// FUNCTION: 0x0072AF00 MessageFactoryRegistry::RegisterText<TestMessage>
+
 // FUNCTION: 0x0072AFC0
 GUI::GUIDebugOptions::GUIDebugOptions()
     : GUIScene(L"DebugOptions", L"DebugOptions", 8, 0, 0), debugFlag(false),
@@ -186,3 +200,7 @@ GUI::GUIDebugOptions::GUIDebugOptions()
 {
     MessageFactoryRegistry::Get()->RegisterText<TestMessage>(L"TestMessage");
 }
+
+// FUNCTION: 0x0072BB00 std::vector<?>::operator=
+
+// FUNCTION: 0x0072BC30 ECBase::ECDynArray<?>::operator=

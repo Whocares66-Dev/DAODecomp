@@ -46,10 +46,6 @@ template <class T, class K> typename StringMap<T, K>::Cursor StringMap<T, K>::Fi
     return result;
 }
 
-// FUNCTION: 0x004C5BF0 StringMap<Math::VectorUA4f,ECBase::ECString>::Find
-template __declspec(noinline) StringMap<Math::VectorUA4f, ECBase::ECString>::Cursor StringMap<
-    Math::VectorUA4f, ECBase::ECString>::Find(const ECBase::ECString &);
-
 template <class T, class K> __declspec(noalias) typename StringMap<T, K>::Cursor StringMap<T, K>::Erase(Cursor *where)
 {
     Cursor next;
@@ -89,18 +85,6 @@ template StringMap<ECResMan::RimEntry, ECBase::ECString>::~StringMap();
 
 // From src/Core/0x00680000_StringMap_FindOrDefault.cpp
 typedef StringMap<int> IntStringMap;
-
-// FUNCTION: 0x005CB3F0
-template <> inline __declspec(noinline) ResourceSourceMap::StringMap(ResourceSourceQueue *value) : defaultValue(value)
-{
-}
-
-// FUNCTION: 0x005CB460
-template <>
-inline __declspec(noinline) bool UIntStringMap::Insert(const ECBase::ECString &key, const unsigned int &value)
-{
-    return map.insert(Map::value_type(key, value)).second;
-}
 
 // FUNCTION: 0x00680000 StringMap<?>::FindOrDefault
 template int *IntStringMap::FindOrDefault(const std::wstring &);

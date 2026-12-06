@@ -249,6 +249,8 @@ bool Conversation::RunAction(const wchar_t *script, int scriptParameter, const w
     return result;
 }
 
+// FUNCTION: 0x007EEF00 ECBase::ECDynArray<Conversation::Participant>::At
+
 // From src/Conversation/0x007EEF90_ConversationFile_EndPlotGuid.cpp
 // FUNCTION: 0x007EEF90
 const wchar_t *ConversationFile::EndPlotGuid()

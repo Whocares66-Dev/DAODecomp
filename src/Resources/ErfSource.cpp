@@ -238,6 +238,10 @@ bool ECResMan::ErfSource::SetKeyFromPassword(void *password)
 // FUNCTION: 0x004D0A90 ECBase::ECDynArray<Resource>::operator[]
 template __declspec(noinline) Resource &ECBase::ECDynArray<Resource>::operator[](unsigned int i);
 
+// FUNCTION: 0x004D0AD0 ECBase::ECHashMap<?,?>::Previous
+
+// FUNCTION: 0x004D0B30 ECBase::ECHashMap<?,?>::erase
+
 // FUNCTION: 0x004D0BB0
 ECResMan::ErfSource::~ErfSource()
 {

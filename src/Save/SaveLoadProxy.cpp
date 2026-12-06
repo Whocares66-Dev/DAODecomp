@@ -385,6 +385,8 @@ bool SaveLoadProxy::CanOpenForRead(void *path)
     return local.handle != INVALID_HANDLE_VALUE;
 }
 
+// FUNCTION: 0x006CB950 ECBase::ECDynArray<?>::At
+
 // From src/Save/0x006CBA90_SaveLoadProxy_SetFlag_0x170.cpp
 // FUNCTION: 0x006CBA90
 void SaveLoadProxy::SetFlag_0x170(bool value)
@@ -823,6 +825,18 @@ static __forceinline unsigned int ReadDwordOr(Gff4::StructReader &reader, Gff4::
     return reader.ReadDword(field, &value);
 }
 
+// FUNCTION: 0x006CD7A0 SmartData::Attribute<ECBase::ECDynArray<SaveFileInfo*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
+
+// FUNCTION: 0x006CD8F0 SmartData::Attribute<ECBase::ECDynArray<SaveFileInfo*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
+
+// FUNCTION: 0x006CD910 SmartData::Attribute<ECBase::ECDynArray<SaveFileInfo*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
+
+// FUNCTION: 0x006CDA00 SmartData::Attribute<ECBase::ECDynArray<HeroInfo*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
+
+// FUNCTION: 0x006CDB40 SmartData::Attribute<ECBase::ECDynArray<HeroInfo*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
+
+// FUNCTION: 0x006CDB60 SmartData::Attribute<ECBase::ECDynArray<HeroInfo*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
+
 // FUNCTION: 0x006CDE50
 void SaveLoadProxy::FindNewestSaveOfKind(const ECBase::ECString &dir, int kind, long *outSlot, int *outKind,
                                          unsigned __int64 *bestTime, ECBase::ECString *outPath)
@@ -863,6 +877,8 @@ template <> inline __declspec(noinline) void DefaultSet<int>::Insert(const int *
 {
     set.insert(*value);
 }
+
+// FUNCTION: 0x006CE8E0 SmartData::Attribute<ECBase::ECDynArray<HeroInfo*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
 // FUNCTION: 0x006CE9D0
 void SaveLoadProxy::ClearHeroList()
@@ -952,6 +968,8 @@ void SaveLoadProxy::GatherCharacterFolders(ECBase::ECDynArray<SaveEntry> &out)
         files.GetNext(&cursor);
     }
 }
+
+// FUNCTION: 0x006CF390 SmartData::Attribute<ECBase::ECDynArray<SaveFileInfo*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
 // From src/Save/0x006CF4E0_SaveLoadProxy_ClearSaves.cpp
 // FUNCTION: 0x006CF4E0
@@ -1167,6 +1185,10 @@ Messages::ClassInfo *SaveLoadProxy::GetClassInfo()
 {
     return StaticClassInfo();
 }
+
+// FUNCTION: 0x006D0430 SmartData::Attribute<ECBase::ECDynArray<HeroInfo*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+
+// FUNCTION: 0x006D04B0 SmartData::Attribute<ECBase::ECDynArray<SaveFileInfo*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
 // From src/Save/0x006D0530_SaveLoadProxy_SaveLoadProxy_constSaveLoadProxy.cpp
 // FUNCTION: 0x006D0530

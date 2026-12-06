@@ -1182,6 +1182,12 @@ void GameModeDialog::ShowLine(unsigned int speaker, int line)
     f234 = 0;
 }
 
+// FUNCTION: 0x0068ECC0 SmartData::Attribute<ECBase::ECDynArray<Response*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
+
+// FUNCTION: 0x0068EDC0 SmartData::Attribute<ECBase::ECDynArray<Response*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
+
+// FUNCTION: 0x0068EDE0 SmartData::Attribute<ECBase::ECDynArray<Response*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
+
 // FUNCTION: 0x0068EE70 ConversationData::~ConversationData
 void EmitConversationDataDestructor(ConversationData *object)
 {
@@ -1381,6 +1387,10 @@ void GameModeDialog::AddKeptCreature(unsigned int creatureId)
 {
     keptCreatures.push_back(creatureId);
 }
+
+// FUNCTION: 0x0068F950 SmartData::Attribute<ECBase::ECDynArray<Response*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+
+// FUNCTION: 0x0068F9D0 SmartData::Attribute<ECBase::ECDynArray<Response*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
 // FUNCTION: 0x0068FA70
 void GameModeDialog::InitDepthOfField()

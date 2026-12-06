@@ -740,6 +740,10 @@ int StartDADMServiceTask::Execute(float arg)
     return 3;
 }
 
+// FUNCTION: 0x004A56F0 ECBase::ECDynArray<DADM::ContentEntry*>::At
+
+// FUNCTION: 0x004A5720 ECBase::ECDynArray<DADM::MessageEntry*>::At
+
 // FUNCTION: 0x004A5750
 void DADM::PacketBuffer::WriteWString(const ECBase::PoolString &str)
 {
@@ -1014,6 +1018,8 @@ int DADM::CountMessagesOfKind(int kind, bool onlyUnknown)
     }
     return count;
 }
+
+// FUNCTION: 0x004A62E0 ECBase::ECDynArray<unsigned int>::RemoveAt
 
 // From src/Online/0x004A63D0_DADM_RemoveContentEntry.cpp
 // FUNCTION: 0x004A63D0

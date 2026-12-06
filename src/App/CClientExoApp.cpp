@@ -992,6 +992,10 @@ static __forceinline float FrameDeltaSeconds(EclipseGame *game)
     return game->timerB4->GetDeltaSeconds();
 }
 
+// FUNCTION: 0x005D62F0 SmartData::Attribute<unsigned int,ExplicitObjectIDMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+
+// FUNCTION: 0x005D6330 SmartData::Attribute<unsigned int,ExplicitObjectIDMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
+
 // From src/App/0x005D6610_CClientExoApp_UpdateSoundListener.cpp
 // FUNCTION: 0x005D6610
 void CClientExoApp::UpdateSoundListener()
@@ -1268,6 +1272,8 @@ void CClientExoApp::RefreshAreaCreatureLightSubsets(CCArea *area)
         }
     }
 }
+
+// FUNCTION: 0x005D7080 ECBase::ECList<?>::front
 
 // From src/App/0x005D7180_CClientExoApp_ShutdownGame.cpp
 // FUNCTION: 0x005D7180
@@ -1639,6 +1645,14 @@ void CClientExoApp::ReleaseTimeScale(unsigned int id)
     }
 }
 
+// FUNCTION: 0x005D83A0 SmartData::Attribute<ECBase::ECDynArray<ModuleInfo*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
+
+// FUNCTION: 0x005D84A0 SmartData::Attribute<ECBase::ECDynArray<ModuleInfo*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
+
+// FUNCTION: 0x005D84C0 SmartData::Attribute<ECBase::ECDynArray<ModuleInfo*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
+
+// FUNCTION: 0x005D8530 SmartData::Attribute<ECBase::ECDynArray<?*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::FindMember
+
 // From src/App/0x005D8E50_CClientExoApp_ResetTimeScale.cpp
 // FUNCTION: 0x005D8E50
 void CClientExoApp::ResetTimeScale()
@@ -1671,6 +1685,8 @@ static __forceinline ECBase::ECString *Extension(const ECBase::ECString &extensi
     return const_cast<ECBase::ECString *>(&extension);
 }
 
+// FUNCTION: 0x005D8E80 SmartData::Attribute<ECBase::ECDynArray<ModuleInfo*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+
 // From src/App/0x005D9340_CClientExoApp_CClientExoApp.cpp
 // FUNCTION: 0x005D9340
 CClientExoApp::~CClientExoApp()
@@ -1692,6 +1708,8 @@ Messages::ClassInfo *CClientExoApp::GetClassInfo()
 {
     return StaticClassInfo();
 }
+
+// FUNCTION: 0x005D9540 SmartData::Attribute<ECBase::ECDynArray<ModuleInfo*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
 // From src/App/0x005D95C0_CClientExoApp_LoadModule.cpp
 // FUNCTION: 0x005D95C0
@@ -2069,6 +2087,8 @@ bool CClientExoApp::HandleMessage_LoadModuleSkipUnauthorizedMessage(const ::Load
     return true;
 }
 
+// FUNCTION: 0x005DAE50 SmartData::ArrayFromText<?>
+
 // FUNCTION: 0x005DAF60
 CClientExoApp::CClientExoApp(const CClientExoApp &o)
     : SmartObject(o), moduleInfos(o.moduleInfos), attr74(o.attr74), reserved9C(o.reserved9C), reservedA0(o.reservedA0),
@@ -2095,6 +2115,8 @@ CClientExoApp::CClientExoApp(const CClientExoApp &o)
       moduleName(o.moduleName), moduleId(o.moduleId), timeScale(o.timeScale), timeScaleHolds(o.timeScaleHolds)
 {
 }
+
+// FUNCTION: 0x005DB4C0 SmartData::Attribute<ECBase::ECDynArray<ModuleInfo*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetFromText
 
 // From
 // src/App/0x005DB540_CClientExoApp_RegisterHandler_GUIDialogResultMessage.cpp
@@ -2259,6 +2281,10 @@ SmartData::SmartObject *CClientExoApp::Clone()
 {
     return new CClientExoApp(*this);
 }
+
+// FUNCTION: 0x005DC200 MessageFactoryRegistry::RegisterText<GUIDialogResultMessage>
+
+// FUNCTION: 0x005DC2C0 MessageFactoryRegistry::RegisterText<LoadModuleSkipUnauthorizedMessage>
 
 // From src/App/0x005DC380_CClientExoApp_RegisterMessageHandlers.cpp
 // FUNCTION: 0x005DC380

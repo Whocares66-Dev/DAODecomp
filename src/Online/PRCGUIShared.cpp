@@ -778,6 +778,24 @@ void __fastcall PRCGUIShared::RegisterHandler_BuyDownloadMessage(MessageRegistry
                                            BuyDownloadMessage::s_classInfo);
 }
 
+// FUNCTION: 0x004B4700 MessageFactoryRegistry::RegisterText<RefreshBalanceAndEntitlementsMessage>
+
+// FUNCTION: 0x004B47C0 MessageFactoryRegistry::RegisterText<BuyDownloadMessage>
+
+// FUNCTION: 0x004B4880 MessageFactoryRegistry::RegisterText<InstallContentMessage>
+
+// FUNCTION: 0x004B4940 MessageFactoryRegistry::RegisterText<DisplayInformationDialogMessage>
+
+// FUNCTION: 0x004B4A00 MessageFactoryRegistry::RegisterText<RetryDownloadOrInstallMessage>
+
+// FUNCTION: 0x004B4AC0 MessageFactoryRegistry::RegisterText<OpenTechnicalHelpMessage>
+
+// FUNCTION: 0x004B4B80 MessageFactoryRegistry::RegisterText<SetOfferSeenMessage>
+
+// FUNCTION: 0x004B4C40 MessageFactoryRegistry::RegisterText<SetAddInSeenMessage>
+
+// FUNCTION: 0x004B4D00 MessageFactoryRegistry::RegisterText<UpdateGameMessage>
+
 // FUNCTION: 0x004B4DC0
 void PRCGUIShared::RegisterMessageHandlers()
 {

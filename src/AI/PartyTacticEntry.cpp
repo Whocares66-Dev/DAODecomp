@@ -771,6 +771,12 @@ static __forceinline const unsigned &PartyPoolMemberAt(const ECBase::ECDynArray<
     return first[index];
 }
 
+// FUNCTION: 0x007AE950 SmartData::Attribute<ECBase::ECDynArray<PartyTacticEntry*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
+
+// FUNCTION: 0x007AEA50 SmartData::Attribute<ECBase::ECDynArray<PartyTacticEntry*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
+
+// FUNCTION: 0x007AEAD0 SmartData::Attribute<ECBase::ECDynArray<PartyTacticEntry*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
+
 // FUNCTION: 0x007AEB50
 bool PartyTactics::ListConditions(int conditionBase, int target, std::vector<unsigned int> *ids,
                                   std::vector<unsigned int> *objects)
@@ -952,6 +958,10 @@ bool PartyTactics::ListModalAbilities(unsigned int creature, void *out)
     }
     return result;
 }
+
+// FUNCTION: 0x007AF0A0 ECBase::ECDynArray<SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>>::Resize
+
+// FUNCTION: 0x007AF0E0 SmartData::Attribute<ECBase::ECDynArray<PartyTacticEntry*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
 // From src/AI/0x007AF190_PartyTacticEntry_DefineSaveStruct.cpp
 // FUNCTION: 0x007AF190
@@ -1352,6 +1362,18 @@ bool PartyTactics::HandleMessage_ValidateActionMessage(void *message)
     return true;
 }
 
+// FUNCTION: 0x007B0390 MessageFactoryRegistry::RegisterText<DirtyPresetMessage>
+
+// FUNCTION: 0x007B0450 MessageFactoryRegistry::RegisterText<LoadPresetMessage>
+
+// FUNCTION: 0x007B0510 MessageFactoryRegistry::RegisterText<SavePresetMessage>
+
+// FUNCTION: 0x007B05D0 MessageFactoryRegistry::RegisterText<SetBehaviourMessage>
+
+// FUNCTION: 0x007B0690 MessageFactoryRegistry::RegisterText<RefreshTacticsDataMessage>
+
+// FUNCTION: 0x007B0750 MessageFactoryRegistry::RegisterText<ValidateActionMessage>
+
 // FUNCTION: 0x007B0810
 void PartyTactics::RegisterHandler_ValidateActionMessage()
 {
@@ -1380,6 +1402,8 @@ Messages::ClassInfo *PartyTactics::GetClassInfo()
 {
     return (Messages::ClassInfo *)(StaticClassInfo());
 }
+
+// FUNCTION: 0x007B0A00 SmartData::Attribute<ECBase::ECDynArray<PartyTacticEntry*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
 // FUNCTION: 0x007B0A80
 bool __cdecl PartyTactics::ListTargets(unsigned int creature, std::vector<unsigned int> *ids,
