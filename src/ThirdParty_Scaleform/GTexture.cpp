@@ -3,12 +3,6 @@
 #include "GTextureImplNode.h"
 
 // FUNCTION: 0x00A275F0 GTexture::~GTexture
-#pragma inline_depth(0)
-void EmitGTextureDestructor(GTexture *texture)
-{
-    texture->GTexture::~GTexture();
-}
-#pragma inline_depth()
 
 // FUNCTION: 0x00A27620
 void GTextureImplNode::CallOnChange(int event)

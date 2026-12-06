@@ -1736,11 +1736,6 @@ void GASEnvironment::LogScriptMessage(const char *fmtArg, ...) const
 
 // FUNCTION: 0x00934E40 std::ghash_set<std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>,std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>::node_hashf,std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>,std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>::node_hashf> >::remove_alt<GASString::NoCaseKey>
 
-void EmitGASEnvironmentDtor(GASEnvironment *p)
-{
-    p->GASEnvironment::~GASEnvironment();
-}
-
 bool GASEnvironment::GetVariableRaw(const GASString &varnameArg, GASValue *resultArg,
                                     const GTL::garray<GASWithStackEntry> *withStackArg, GASValue *ownerArg,
                                     UInt excludeFlagsArg) const
@@ -4942,3 +4937,5 @@ void GASActionBuffer::Execute(GASEnvironment *env, int StartPc, int ExecBytes, G
     if (verboseAction)
         log.LogAction("\n");
 }
+
+// FUNCTION: 0x00933D40 std::ghashset_entry<std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>,std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>::node_hashf>::ghashset_entry<std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>,std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>::node_hashf>

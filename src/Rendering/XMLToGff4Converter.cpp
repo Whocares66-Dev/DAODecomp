@@ -388,6 +388,8 @@ Physics::MemoryStream *GraphicsStructures::XMLToGff4Converter::CookClothMesh(Mes
     return stream;
 }
 
+// FUNCTION: 0x00597CF0 NxTriangleMeshShapeDesc::isValid
+
 // FUNCTION: 0x00597F60
 void GraphicsStructures::XMLToGff4Converter::ReadXMLAgeMap(XML_Document_Node *xmlNode, Gff4::FlatRef *flatRef)
 {

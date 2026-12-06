@@ -118,11 +118,6 @@ static UInt FUN_00944A30(GFxStreamContext *ctx, UInt bitcount)
     return v;
 }
 
-UInt Keep_Caller(GFxStreamContext *ctx, UInt n)
-{
-    return FUN_00944A30(ctx, n);
-}
-
 // FUNCTION: 0x00944BD0
 GFxSwfPathData::PathsIterator::PathsIterator(const PathsIterator &other)
     : Stream(other.Stream), Fill0(other.Fill0), Fill1(other.Fill1), Line(other.Line), Record(other.Record),

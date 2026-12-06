@@ -52,15 +52,6 @@ inline __declspec(noinline) void GTL::ghash_set<GFxSharedStateImpl::StatePtr,
     }
 }
 
-#pragma inline_depth(0)
-
-void SetMouseCursorCount(GFxMovieRoot &root, UInt count)
-{
-    root.GFxMovieRoot::SetMouseCursorCount(count);
-}
-
-#pragma inline_depth()
-
 bool FUN_0090C600(GFxString *path);
 
 typedef GTL::ghash<GFxEventId, GTL::garray<GASValue>, GFxEventIdHashFunctor>::container GFxEventHandlerSet;
@@ -1736,33 +1727,6 @@ void GFxMovieRoot::FinalizeProcessFocusKey(ProcessFocusKeyInfo *pfocusInfo)
     }
 }
 
-#pragma inline_depth(0)
-Float Emit_GFxMovieRoot_GetBackgroundAlpha(const GFxMovieRoot *self)
-{
-    return self->GFxMovieRoot::GetBackgroundAlpha();
-}
-
-void Emit_GFxMovieRoot_SetBackgroundColor(GFxMovieRoot *self, GColor color)
-{
-    return self->GFxMovieRoot::SetBackgroundColor(color);
-}
-
-void Emit_GFxMovieRoot_SetActionErrorsSuppress(GFxMovieRoot *self, bool flag)
-{
-    return self->GFxMovieRoot::SetActionErrorsSuppress(flag);
-}
-
-void Emit_GFxMovieRoot_SetVerboseAction(GFxMovieRoot *self, bool flag)
-{
-    return self->GFxMovieRoot::SetVerboseAction(flag);
-}
-
-UInt Emit_GFxMovieRoot_GetMouseCursorCount(const GFxMovieRoot *self)
-{
-    return self->GFxMovieRoot::GetMouseCursorCount();
-}
-
-#pragma inline_depth()
 // FUNCTION: 0x00953480
 void GFxMovieRoot::ActivateFocusCapture()
 {
@@ -1819,43 +1783,6 @@ template void GASStringHash<GFxMovieRoot::StickyVarNode *>::container::remove_al
 // FUNCTION: 0x00953890 std::ghash_set<GFxMovieRoot::StickyVarNode>::set_raw_capacity
 template void GASStringHash<GFxMovieRoot::StickyVarNode *>::container::set_raw_capacity(size_t);
 
-#pragma inline_depth(0)
-void Emit_GFxMovieRoot_SetSafeRect(GFxMovieRoot *self, const GRectF &rect)
-{
-    return self->GFxMovieRoot::SetSafeRect(rect);
-}
-
-GRectF Emit_GFxMovieRoot_GetSafeRect(const GFxMovieRoot *self)
-{
-    return self->GFxMovieRoot::GetSafeRect();
-}
-
-bool Emit_GFxMovieRoot_IsNoInvisibleAdvanceFlagSet(const GFxMovieRoot *self)
-{
-    return self->GFxMovieRoot::IsNoInvisibleAdvanceFlagSet();
-}
-
-void Emit_GFxMovieRoot_ClearNoInvisibleAdvanceFlag(GFxMovieRoot *self)
-{
-    return self->GFxMovieRoot::ClearNoInvisibleAdvanceFlag();
-}
-
-void Emit_GFxMovieRoot_SetNoInvisibleAdvanceFlag(GFxMovieRoot *self, bool flag)
-{
-    return self->GFxMovieRoot::SetNoInvisibleAdvanceFlag(flag);
-}
-
-bool Emit_GFxMovieRoot_IsMovieFocused(const GFxMovieRoot *self)
-{
-    return self->GFxMovieRoot::IsMovieFocused();
-}
-
-void Emit_GFxMovieRoot_SetUserData(GFxMovieRoot *self, void *data)
-{
-    return self->GFxMovieRoot::SetUserData(data);
-}
-
-#pragma inline_depth()
 GFxMovieDef *GFxMovieRoot::GetMovieDef() const
 {
     return pLevel0Def;
@@ -2033,13 +1960,6 @@ void GFxMovieRoot::AddVarLoadQueueEntry(GASLoadVarsObject *ploadVars, const char
         AddLoadQueueEntry(pentry);
 }
 
-#pragma inline_depth(0)
-GFxSharedState *EmitMovieRootGetSharedImpl(const GFxMovieRoot &root)
-{
-    return root.GFxMovieRoot::GetSharedImpl();
-}
-
-#pragma inline_depth()
 // FUNCTION: 0x00954820
 void GFxMovieRoot::AddCssLoadQueueEntry(GASObject *pcssobj, GFxASCSSFileLoader *pcssfileloader, const char *purl,
                                         GFxLoadQueueEntry::LoadMethod method)
@@ -2056,13 +1976,6 @@ void GFxMovieRoot::AddCssLoadQueueEntry(GASObject *pcssobj, GFxASCSSFileLoader *
         AddLoadQueueEntry(pentry);
 }
 
-#pragma inline_depth(0)
-GRectF EmitMovieRootGetVisibleFrameRect(const GFxMovieRoot &root)
-{
-    return root.GFxMovieRoot::GetVisibleFrameRect();
-}
-
-#pragma inline_depth()
 // A destination already typed with the convert bit asks for that type; otherwise
 // the ActionScript value's own type decides. Strings live in pRetValHolder until
 // the next call resets it.
@@ -4033,3 +3946,21 @@ void GFxTimelineDef::Frame::DestroyTags()
 
 __declspec(selectany) void (*keep_GFxCharPosInfo_Assign)(GFxCharPosInfo *,
                                                          const GFxCharPosInfo &) = Emit_GFxCharPosInfo_Assign;
+
+// FUNCTION: 0x00951910 std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>::~ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>
+
+// FUNCTION: 0x00952090 std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>
+
+// FUNCTION: 0x009537F0 std::ghashset_entry<std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>::node_hashf>::ghashset_entry<std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>::node_hashf>
+
+// FUNCTION: 0x00953840 std::ghashset_entry::ghashset_entry
+
+// FUNCTION: 0x00955BD0 std::ghash_set<std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>::node_hashf,std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>::node_hashf> >::clear
+
+// FUNCTION: 0x0094F1F0 GFxMovieRoot::InvokeAliasInfo::operator=
+
+// FUNCTION: 0x00958600 std::ghash_set::add
+
+// FUNCTION: 0x009563F0 std::ghash_set<std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>::node_hashf,std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>::node_hashf> >::set_raw_capacity
+
+// FUNCTION: 0x00957D40 std::ghash_set<std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>::node_hashf,std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>::node_hashf> >::add<std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor> >

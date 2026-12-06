@@ -37,12 +37,14 @@ import struct
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import daodb  # noqa: E402
 import nonmatching  # noqa: E402
 import pch_build  # noqa: E402
+from pch_build import explain_exit, silent_failure  # noqa: E402
 from coff import Coff, Pe, REL32, DIR32, DIR32NB, SECREL  # noqa: E402
 
 MSVC = Path(os.environ.get("DAO_MSVC8_ROOT", r"C:\toolchains\msvc8"))
@@ -92,6 +94,52 @@ LITERAL = re.compile(r"^(\$SG\d+$|\?\?_C@|__real@[0-9a-f]+$|__xmm@)")
 
 
 HDRSTOP = re.compile(r"^[ \t]*#[ \t]*pragma[ \t]+hdrstop\b[^\r\n]*", re.M)
+CL_ATTEMPTS = pch_build.CL_ATTEMPTS
+
+
+def run_cl(cmd, env, echo_name, outputs=(), what="cl.exe"):
+    """Run one cl.exe compile: `(exit code, its output without the echoed file name)`.
+
+    A run that fails without a diagnostic (another process killed it, it crashed, or CreateProcess
+    failed) never looked at the source, so it is run again, up to CL_ATTEMPTS times; a compile error is
+    never retried. Every retry is reported on stderr, and a final failure names the exit code."""
+    low = getattr(subprocess, "BELOW_NORMAL_PRIORITY_CLASS", 0)  # never crowd out other work
+    for attempt in range(1, CL_ATTEMPTS + 1):
+        for f in outputs:  # a killed run may leave a partial object or listing
+            Path(f).unlink(missing_ok=True)
+        try:
+            p = subprocess.run(
+                cmd,
+                env=env,
+                capture_output=True,
+                text=True,
+                errors="replace",
+                stdin=subprocess.DEVNULL,
+                creationflags=low,
+                check=False,
+            )
+            code = p.returncode
+            out = "\n".join(
+                line
+                for line in (p.stdout + p.stderr).splitlines()
+                if line.strip() and line.strip() != echo_name
+            )
+        except OSError as e:
+            code, out = 2, ""
+            reason = "%s could not start: %s" % (what, e)
+        else:
+            if not silent_failure(code, out):
+                return code, out
+            reason = explain_exit(code, "", what)
+        if attempt == CL_ATTEMPTS:
+            return code, (out + "\n" + reason) if out else reason
+        print(
+            "daocheck: %s (attempt %d of %d); running it again"
+            % (reason, attempt, CL_ATTEMPTS),
+            file=sys.stderr,
+            flush=True,
+        )
+        time.sleep(0.5 * attempt)
 
 
 def unit_toolchain(text):
@@ -131,13 +179,21 @@ def compile_unit(src, flags, workdir):
         TEMP=str(workdir),
     )
     cl = str(MSVC / "VC" / "Bin" / "cl.exe")
-    low = getattr(subprocess, "BELOW_NORMAL_PRIORITY_CLASS", 0)
-    pch_args, pch_info = pch_build.prepare_pch_for_source(
-        src, flags, toolchain=MSVC, text=text, env=env
-    )
+    try:
+        pch_args, pch_info = pch_build.prepare_pch_for_source(
+            src, flags, toolchain=MSVC, text=text, env=env
+        )
+    except Exception as e:  # noqa: BLE001 - report why, never an empty COMPILE ERROR
+        return 2, "project PCH setup failed: %s: %s" % (type(e).__name__, e), obj, asm
     if pch_info is not None:
         if not pch_info["ok"]:
-            return 2, pch_info["error"], obj, asm
+            return (
+                2,
+                "project PCH %s (%s) failed:\n%s"
+                % (pch_info["pch_name"], pch_info["hash"], pch_info["error"]),
+                obj,
+                asm,
+            )
         if pch_info["debug_mode"] == "Zi":
             flags = [f for f in flags if not f.startswith("/Fd")]
         hm = None  # project PCH supersedes legacy #pragma hdrstop
@@ -184,23 +240,9 @@ def compile_unit(src, flags, workdir):
             + flags
             + [str(pch_stub)]
         )
-        pr = subprocess.run(
-            pch_cmd,
-            env=env,
-            capture_output=True,
-            text=True,
-            errors="replace",
-            stdin=subprocess.DEVNULL,
-            creationflags=low,
-            check=False,
-        )
-        if pr.returncode != 0:
-            out = "\n".join(
-                line
-                for line in (pr.stdout + pr.stderr).splitlines()
-                if line.strip() and line.strip() != pch_stub.name
-            )
-            return pr.returncode, out, obj, asm
+        code, out = run_cl(pch_cmd, env, pch_stub.name, (pch, pch_obj), "cl.exe /Yc")
+        if code != 0:
+            return code, out, obj, asm
         pch_args = ["/Yu", "/Fp" + str(pch)]
     cmd = (
         [cl, "/nologo", "/c"]
@@ -209,22 +251,10 @@ def compile_unit(src, flags, workdir):
         + flags
         + [str(src)]
     )
-    p = subprocess.run(
-        cmd,
-        env=env,
-        capture_output=True,
-        text=True,
-        errors="replace",
-        stdin=subprocess.DEVNULL,
-        creationflags=low,
-        check=False,
-    )  # never crowd out other work
-    out = "\n".join(
-        line
-        for line in (p.stdout + p.stderr).splitlines()
-        if line.strip() and line.strip() != Path(src).name
-    )
-    return p.returncode, out, obj, asm
+    code, out = run_cl(cmd, env, Path(src).name, (obj, asm))
+    if code != 0 and pch_info is not None:
+        out += "\n(project PCH: %s)" % pch_info["pch_path"]
+    return code, out, obj, asm
 
 
 def listing_procs(asm, src):

@@ -186,10 +186,6 @@ bool GASTextFormatObject::SetMember(GASEnvironment *penv, const GASString &name,
 
 // Emits GASTextFormatObject::GetObjectType (returns Object_TextFormat = 0x1E,
 // GASObjectInterface slot 2).
-GASPrototype<GASTextFormatObject> *Emit_GASTextFormatObject(GASStringContext *psc, GASObject *pprototype)
-{
-    return new GASPrototype<GASTextFormatObject>(psc, pprototype);
-}
 
 // FUNCTION: 0x009A1CB0
 void GASTextFormatObject::SetParagraphFormat(GASStringContext *psc, const GFxTextParagraphFormat &paraFmt)
@@ -511,3 +507,7 @@ GASFunctionRef GASTextFormatCtorFunction::Register(GASGlobalContext *gc)
     gc->pGlobal->SetMemberRaw(&sc, gc->GetBuiltin(GASBuiltin_TextFormat), GASValue(ctor));
     return ctor;
 }
+
+// FUNCTION: 0x009A3AC0 GASPrototype<GASTextFormatObject,GASEnvironment>::GetMemberRaw
+
+// FUNCTION: 0x009A3D60 GASPrototype<GASTextFormatObject,GASEnvironment>::AddInterface

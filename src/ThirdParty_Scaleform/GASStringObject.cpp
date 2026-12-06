@@ -529,3 +529,7 @@ GASFunctionRef GASStringCtorFunction::Register(GASGlobalContext *gc)
 
 const GASNameFunction GASStringCtorFunction::StaticFunctionTable[] = {{"fromCharCode", &GAS_StringFromCharCode},
                                                                       {0, 0}};
+
+// FUNCTION: 0x009B5780 GASPrototype<GASStringObject,GASEnvironment>::GASPrototype
+
+// FUNCTION: 0x009B5880 GASPrototype<GASStringObject,GASEnvironment>::GetMemberRaw

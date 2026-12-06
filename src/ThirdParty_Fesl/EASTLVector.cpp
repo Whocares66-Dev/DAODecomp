@@ -70,12 +70,6 @@ inline __declspec(noinline) AttributeCursor eastl::uninitialized_copy_impl(Attri
 
 template <> Definitions &Definitions::operator=(const Definitions &);
 
-inline Fesl::AchievementGroupEntry::AchievementGroupEntry(const AchievementGroupEntry &other) : AttributedRecord(other)
-{
-    indexed = other.indexed;
-    entries = other.entries;
-}
-
 // FUNCTION: 0x00439D00 eastl::vector<eastl::pair<eastl::basic_string<char>, eastl::basic_string<char>>>::reserve
 template void AttributeVector::reserve(AttributeVector::size_type);
 

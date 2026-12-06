@@ -135,3 +135,5 @@ template GPtr<GRefCountBaseImpl> *GTL::ghash<GFxString, GPtr<GRefCountBaseImpl>,
 
 // FUNCTION: 0x00926F50 std::ghash_set<GFxString,GPtr<GRefCountBaseImpl> >::set_raw_capacity
 template void GFxStringHash<GPtr<GRefCountBaseImpl> >::container::set_raw_capacity(size_t);
+
+// FUNCTION: 0x00918EF0 std::ghash_set::clear

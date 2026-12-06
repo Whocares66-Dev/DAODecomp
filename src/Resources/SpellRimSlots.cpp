@@ -1,3 +1,8 @@
+// The object 0x00706360..0x007070F0: the spell-form rim slots, the rim reference counts and KeyedEntryList, whose
+// functions interleave in the exe. One .CRT$XCU block holds the initializers of g_rimRefCounts (0x00AD18A0),
+// KeyedEntryList::s_entries (0x00AD18C0) and FormPackage::s_slots (0x00AD18E0); FormPackage's functions
+// (src/Game/FormPackage.cpp) belong here too.
+
 #include "PCH/ResourcesPCH.h"
 #include "SpellRimSlots.h"
 #include "ECResMan/ResMan.h"
@@ -15,6 +20,10 @@
 #include "EC/ChunkManager.h"
 #include "IRoomLayout.h"
 #include "Math/Vector4f.h"
+#include "RimRefCount.h"
+#include <algorithm>
+
+template __declspec(noinline) int &std::map<ECBase::ECString, int>::operator[](const ECBase::ECString &);
 
 extern CClientExoApp *g_clientExoApp;
 
@@ -77,7 +86,73 @@ void __cdecl SpellRimSlots::WaitForTemplateRim(void *name)
     }
 }
 
-extern WStringMap<int> g_rimRefCounts;
+// FUNCTION: 0x007065D0
+void KeyedEntryList::GetFirstAndLast(void *outFirst, void *outLast)
+{
+    if (!entries.empty())
+    {
+        *(Entry **)outFirst = &entries.front();
+        *(Entry **)outLast = &entries.back() + 1;
+        return;
+    }
+    *(Entry **)outFirst = 0;
+    *(Entry **)outLast = 0;
+}
+
+// FUNCTION: 0x00706700
+bool KeyedEntryList::ReleaseIfListed(void *object)
+{
+    Entry *first;
+    Entry *last;
+    s_entries.GetFirstAndLast(&first, &last);
+    Entry *entry = first;
+    Entry *end = last;
+    if (entry >= end)
+    {
+        return false;
+    }
+    do
+    {
+        if (entry->obj == object)
+        {
+            reinterpret_cast<Graphics::IBaseObject *>(entry->obj)->ClearFlagBits(1);
+            return true;
+        }
+        ++entry;
+    } while (entry < end);
+    return false;
+}
+
+// FUNCTION: 0x00706750
+void KeyedEntryList::RemoveValue(void *value)
+{
+    entries.erase(std::remove(entries.begin(), entries.end(), *(Entry *)value), entries.end());
+}
+
+// FUNCTION: 0x007067C0
+void *KeyedEntryList::TakeByKey(unsigned key, unsigned *extra)
+{
+    Entry *first;
+    Entry *last;
+    s_entries.GetFirstAndLast(&first, &last);
+    for (Entry *entry = first; entry < last; ++entry)
+    {
+        if (entry->key == key)
+        {
+            *extra = entry->value;
+            Graphics::IBaseObject *model = reinterpret_cast<Graphics::IBaseObject *>(entry->obj);
+            s_entries.RemoveValue(entry);
+            if (model != 0)
+            {
+                model->SetFlagBits(1);
+            }
+            return model;
+        }
+    }
+    return 0;
+}
+
+WStringMap<int> g_rimRefCounts(0);
 
 static __forceinline const ECBase::ECString &RimKey(const WStringMap<int> &m, const WStringMap<int>::Iterator &i)
 {
@@ -124,6 +199,65 @@ void __cdecl ReleaseAll()
 }
 
 } // namespace SpellRimSlots
+
+// FUNCTION: 0x00706D50
+void RimRefCount::Acquire(void *name)
+{
+    ECBase::ECString &rimName = *static_cast<ECBase::ECString *>(name);
+    if (g_rimRefCounts.map[rimName] == 0)
+    {
+        ECResMan::Manager()->LoadRim(&rimName, true, 0, 0, 0x50, -1, -1);
+    }
+    ++g_rimRefCounts.map[rimName];
+}
+
+// FUNCTION: 0x00706D90
+void RimRefCount::Release(void *name)
+{
+    const ECBase::ECString &rimName = *static_cast<const ECBase::ECString *>(name);
+    if (g_rimRefCounts.map[rimName] > 0)
+    {
+        --g_rimRefCounts.map[rimName];
+        if (g_rimRefCounts.map[rimName] == 0)
+        {
+            ECResMan::Manager()->ReleaseRim(rimName);
+        }
+    }
+}
+
+// From src/Animation/0x00706DE0_KeyedEntryList_Replace.cpp
+// FUNCTION: 0x00706DE0
+void KeyedEntryList::Replace(unsigned key, void *object, unsigned extra)
+{
+    void *first;
+    void *last;
+    unsigned original = (unsigned)object;
+    if (original != 0)
+    {
+        Entry entry;
+        entry.key = key;
+        entry.value = extra;
+        entry.obj = static_cast<AnimModel *>(object);
+        s_entries.GetFirstAndLast(&first, &last);
+        Entry *value = (Entry *)first;
+        Entry *end = (Entry *)last;
+        while (value < end)
+        {
+            if (value->key == key)
+            {
+                AnimModel *old = value->obj;
+                if ((unsigned)old != original && old != 0)
+                {
+                    delete reinterpret_cast<Graphics::IBaseObject *>(old);
+                }
+                s_entries.RemoveValue(value);
+                break;
+            }
+            ++value;
+        }
+        s_entries.entries.push_back(entry);
+    }
+}
 
 // From src/Resources/0x00706EF0_SpellRimSlots_ReleaseById.cpp
 // FUNCTION: 0x00706EF0
@@ -198,3 +332,7 @@ void CCArea::ActivateSavingPrevious()
         }
     }
 }
+
+// FUNCTION: 0x00AD18C0 `dynamic initializer for 'KeyedEntryList::s_entries''
+// FUNCTION: 0x00AD7430 `dynamic atexit destructor for 'KeyedEntryList::s_entries''
+KeyedEntryList KeyedEntryList::s_entries;

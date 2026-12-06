@@ -26,13 +26,6 @@ GFxMovieDataDef::~GFxMovieDataDef()
     pData->OnMovieDataDefRelease();
 }
 
-#pragma inline_depth(0)
-const GFxTimelineDef::Frame EmitMoviePlaylist(const GFxMovieDataDef &movie, int frame)
-{
-    return movie.GFxMovieDataDef::GetPlaylist(frame);
-}
-
-#pragma inline_depth()
 // FUNCTION: 0x009176E0 GFxMovieDataDef::GetResourceTypeCode
 
 // FUNCTION: 0x009176F0 GFxMovieDataDef::GetVersion
@@ -565,3 +558,5 @@ void GFxMovieDataDef::LoadTaskData::Read(GFxLoadProcess *lpArg, GFxMovieBindProc
 }
 
 // FUNCTION: 0x0097AD60 GFxMovieDataDefFileKeyInterface::GetKeyType
+
+// FUNCTION: 0x00918BE0 std::ghash_set::clear

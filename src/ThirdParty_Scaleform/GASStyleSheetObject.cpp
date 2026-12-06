@@ -535,3 +535,7 @@ GASFunctionRef GASStyleSheetCtorFunction::Register(GASGlobalContext *pgc)
     textFieldCtor->SetMemberRaw(&sc, pgc->GetBuiltin(GASBuiltin_StyleSheet), GASValue(ctor));
     return ctor;
 }
+
+// FUNCTION: 0x009AC430 GASPrototype<GASStyleSheetObject,GASEnvironment>::InitFunctionMembers
+
+// FUNCTION: 0x009AE370 GASPrototype<GASStyleSheetObject,GASEnvironment>::AddInterface

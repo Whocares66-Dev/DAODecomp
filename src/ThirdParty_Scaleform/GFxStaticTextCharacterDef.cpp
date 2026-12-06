@@ -44,13 +44,6 @@ GFxStaticTextRecord::GFxStaticTextRecord() : Offset(0.0f), TextHeight(1.0f), Fon
 {
 }
 
-#pragma inline_depth(0)
-UInt EmitGFxStaticTextCharacterDef_GetResourceTypeCode(const GFxStaticTextCharacterDef *p)
-{
-    return p->GFxStaticTextCharacterDef::GetResourceTypeCode();
-}
-
-#pragma inline_depth()
 // FUNCTION: 0x00943D70
 GFxStaticTextRecord *GFxStaticTextRecordList::AddRecord()
 {

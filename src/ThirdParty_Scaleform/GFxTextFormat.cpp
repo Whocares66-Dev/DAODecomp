@@ -1,4 +1,4 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 #include "gfx/Text/GFxTextCore.h"
 #include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
@@ -16,24 +16,6 @@ static __forceinline UInt HashFormatWords(const UInt (&words)[4], UInt size)
     return hash;
 }
 
-// FUNCTION: 0x009255F0 GFxTextFormat::GFxTextFormat
-
-// FUNCTION: 0x00925640 GFxTextFormat::~GFxTextFormat
-
-#pragma inline_depth(0)
-void ConstructGFxTextFormat(void *storage)
-{
-    ::new (storage) GFxTextFormat;
-}
-
-GFxTextFormat &AssignGFxTextFormat(GFxTextFormat &format, const GFxTextFormat &other)
-{
-    return format.operator=(other);
-}
-
-#pragma inline_depth()
-// FUNCTION: 0x00925AC0 GFxTextFormat::operator=
-
 // FUNCTION: 0x00984E60 GFxTextFormat::SetAlpha
 
 // FUNCTION: 0x00985A50 GFxTextFormat::SetLetterSpacing
@@ -48,13 +30,6 @@ void (GFxTextFormat::*EmitTextFontSize())(Float)
     return &GFxTextFormat::SetFontSize;
 }
 
-#pragma inline_depth(0)
-void SetTextFormatAlpha(GFxTextFormat &format, UInt8 alpha)
-{
-    format.GFxTextFormat::SetAlpha(alpha);
-}
-
-#pragma inline_depth()
 // FUNCTION: 0x00985B10 GFxTextFormat::SetImageDesc
 void (GFxTextFormat::*EmitTextImageDesc())(GFxTextHTMLImageTagDesc *)
 {
@@ -85,13 +60,6 @@ void GFxTextFormat::SetUrl(const char *url, UPInt length)
     PresentMask |= PresentMask_Url;
 }
 
-#pragma inline_depth(0)
-void CopyConstructTextFormat(void *storage, const GFxTextFormat &source)
-{
-    ::new (storage) GFxTextFormat(source);
-}
-
-#pragma inline_depth()
 // FUNCTION: 0x009A0220
 void GFxTextFormat::SetUrl(const wchar_t *url, UPInt length)
 {

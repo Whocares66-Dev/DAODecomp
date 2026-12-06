@@ -40,5 +40,5 @@ template ECBase::ECDynArray<Gff4::Template>::ECDynArray(unsigned int);
 // FUNCTION: 0x004DED50 ECBase::ECDynArray<Gff4::Template>::Clear
 template void ECBase::ECDynArray<Gff4::Template>::Clear(bool);
 
-// FUNCTION: 0x008676D0 ECBase::ECDynArray<Gff4::Field>::ECDynArray
+// folds with 0x008676D0, which D3DGraphicsDriverManager's object emits first (ECDynArray<DisplayModeEntry>)
 template ECBase::ECDynArray<Gff4::Field>::ECDynArray(unsigned int);

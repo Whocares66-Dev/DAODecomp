@@ -424,11 +424,3 @@ void Fesl::FeslDateTime::SetToNow()
     _time64(&now);
     SetFromTime64(now);
 }
-
-#pragma inline_depth(0)
-void EmitFeslDateComdats()
-{
-    Fesl::FeslDate d;
-    Fesl::FeslDateTime dt;
-}
-#pragma inline_depth()

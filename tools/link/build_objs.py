@@ -15,7 +15,10 @@ checker itself is hashed too.
 The set keeps build/link/plain/manifest.json: {src: {hash, ok, error, [results]}}.
 Objects are shared between worktrees: a unit compiled anywhere is kept in the main checkout's build/objcache under its
 content hash plus the address library's data (the checker's results depend on it), and taken from there instead of
-compiled again (--no-cache: always compile).
+compiled again (--no-cache: always compile). Builders of one unit never compile it twice at once: the first claims
+it (build/objcache/claims/<key>.lock) and publishes object and row atomically; the others wait for that (or for the
+claimer to fail or die) instead of compiling in lockstep (cached_compile; tools/link/objcache_claim_test.py).
+DAO_OBJCACHE_DIR moves the cache (isolated caches for tests).
 
 usage: python tools/link/build_objs.py [--set plain] [--jobs 12] [--only REGEX] [--force]
 Every compile runs without a console window at below-normal priority.
@@ -106,6 +109,11 @@ class Deps:
 
 def cache_dir():
     """build/objcache of the main checkout (git's common dir), shared by every worktree."""
+    override = os.environ.get("DAO_OBJCACHE_DIR")  # an isolated cache, for tests
+    if override:
+        d = Path(override)
+        d.mkdir(parents=True, exist_ok=True)
+        return d
     try:
         common = subprocess.run(
             ["git", "rev-parse", "--git-common-dir"],
@@ -170,13 +178,48 @@ def cache_put(cdir, key, out_obj, row):
     try:
         tmp = cdir / ("%s.%d.%d.tmp" % (key, os.getpid(), threading.get_ident()))
         shutil.copyfile(out_obj, tmp)
-        os.replace(tmp, cdir / (key + ".obj"))
+        pch_build.replace_retry(tmp, cdir / (key + ".obj"))
         tmp.write_text(
             json.dumps({k: v for k, v in row.items() if k != "hash"}), encoding="utf-8"
         )
-        os.replace(tmp, cdir / (key + ".json"))
+        pch_build.replace_retry(tmp, cdir / (key + ".json"))
     except OSError:
         pass
+
+
+# How long a builder waits for another builder's claim on the same unit before compiling it itself. A
+# claim is an OS file lock, so it ends when its holder exits or dies; this bound only covers a hung one.
+CLAIM_WAIT = float(os.environ.get("DAO_OBJCACHE_CLAIM_WAIT", 1800))
+
+
+def cached_compile(cdir, key, out_obj, compile_fn):
+    """`(row, reused)`: the unit's row from the shared cache, or from compile_fn() published to it.
+
+    Builders of one cache key never compile it twice at once (worktrees starting build_objs together
+    used to compile every missed unit in lockstep): the first takes the key's claim
+    (claims/<key>.lock, an OS lock no cache reader needs) and compiles; the others poll the cache until
+    the row appears or the claim is free (the claimer published, failed or died), then use the row or
+    claim and compile it themselves. The object and row are published atomically before the claim is
+    released."""
+    row = cache_get(cdir, key, out_obj)
+    if row is not None:
+        return row, True
+    claim = cdir / "claims" / (key + ".lock")
+    deadline = time.monotonic() + CLAIM_WAIT
+    while True:
+        with pch_build.file_lock(claim, timeout=0) as mine:
+            if mine or time.monotonic() > deadline:
+                row = cache_get(cdir, key, out_obj)  # published while this builder waited
+                if row is not None:
+                    return row, True
+                row = compile_fn()
+                if row.get("ok") and out_obj.exists():
+                    cache_put(cdir, key, out_obj, row)
+                return row, False
+        row = cache_get(cdir, key, out_obj)
+        if row is not None:
+            return row, True
+        time.sleep(0.5)
 
 
 def _parse_json_list(stdout):
@@ -224,7 +267,13 @@ def compile_plain(src, rel, out_obj, work):
         )
         obj = wd / "unit.obj"
         if not obj.exists():
-            return dict(ok=False, error=(r.stdout + r.stderr).strip()[-600:])
+            text = (r.stdout + r.stderr).strip()
+            return dict(
+                ok=False,
+                error=text[-600:]
+                + "\n(daocheck exit code %d (0x%08X))"
+                % (r.returncode, r.returncode & 0xFFFFFFFF),
+            )
         results = _parse_json_list(r.stdout)
         if results is None:
             return dict(
@@ -239,6 +288,11 @@ def compile_plain(src, rel, out_obj, work):
         return dict(ok=True, error=None, results=results)
     finally:
         shutil.rmtree(wd, ignore_errors=True)
+
+
+def pch_obj_id(pch_info):
+    """The <Name>PCH.obj a Bucket B consumer is compiled against: its path and content."""
+    return "%s:%s" % (pch_info.get("obj_path", ""), pch_info.get("obj_sha1", ""))
 
 
 def plan(kind, manifest, only=None, force=False):
@@ -364,21 +418,18 @@ def build(kind, jobs, only, force, use_cache=True):
             )
         raise SystemExit(1)
 
-    # If a Bucket B (/Z7 or /Zi) PCH was freshly built (new build signature), ensure every
-    # consumer of that PCH is rebuilt so its .debug$T LF_PRECOMP matches the new <Name>PCH.obj.
+    # A Bucket B (/Z7 or /Zi) consumer's .debug$T LF_PRECOMP names the exact <Name>PCH.obj (path and
+    # signature) it was compiled against, and each PCH build is its own directory: a consumer whose row
+    # records another build than the committed one (rebuilt here, forced by another process, or built
+    # by an older tools/pch_build.py) is compiled again, or pure_link.py would hit LNK4206.
     todo_rels = {rel for _f, rel, _h in todo}
-    fresh_b_rels = {
-        rel
-        for rel, info in pch_by_src.items()
-        if info.get("bucket") == "B" and not info.get("cached") and rel not in todo_rels
-    }
-    if fresh_b_rels:
-        file_by_rel = {rel: f for f, rel in rels.items()}
-        for rel in sorted(fresh_b_rels):
-            row = manifest.get(rel) or {}
-            h = row.get("hash")
-            if h:
-                todo.append((file_by_rel[rel], rel, h))
+    file_by_rel = {rel: f for f, rel in rels.items()}
+    for rel, info in sorted(pch_by_src.items()):
+        if info.get("bucket") != "B" or rel in todo_rels or rel not in file_by_rel:
+            continue
+        row = manifest.get(rel) or {}
+        if row.get("hash") and row.get("pch_obj") != pch_obj_id(info):
+            todo.append((file_by_rel[rel], rel, row["hash"]))
 
     print(
         "[%s] %d units, %d to build (%d jobs)" % (kind, len(files), len(todo), jobs),
@@ -398,24 +449,20 @@ def build(kind, jobs, only, force, use_cache=True):
         if pch_info and pch_info.get("bucket") == "B":
             # Bucket B (/Z7 or /Zi) consumer objects embed the exact path and build signature
             # of <Name>PCH.obj; include both in the shared objcache key to prevent LNK4206.
-            cache_extra = "|pchobj:%s:%s" % (
-                pch_info.get("obj_path", ""),
-                pch_info.get("obj_sha1", ""),
-            )
+            cache_extra = "|pchobj:" + pch_obj_id(pch_info)
         key = (
             hashlib.sha1((h + "|" + stamp + cache_extra).encode()).hexdigest()
             if cdir
             else None
         )
-        row = cache_get(cdir, key, out) if cdir else None
-        if row is not None:
-            row["hash"] = h
-            row["cached"] = True
-            return rel, row
-        row = fn(f, rel, out, work)
+        if cdir:
+            row, reused = cached_compile(cdir, key, out, lambda: fn(f, rel, out, work))
+        else:
+            row, reused = fn(f, rel, out, work), False
         row["hash"] = h
-        if cdir and row.get("ok") and out.exists():
-            cache_put(cdir, key, out, row)
+        row["cached"] = reused
+        if cache_extra:
+            row["pch_obj"] = pch_obj_id(pch_info)
         return rel, row
 
     with ThreadPoolExecutor(jobs) as ex:

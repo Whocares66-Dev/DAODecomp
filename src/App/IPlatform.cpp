@@ -166,45 +166,29 @@ void *__cdecl ECMemory::AllocateSwapped(int poolId, unsigned int size)
     return p;
 }
 
-// From src/Core/0x004136F0_ECMemory_PoolScope_PoolScope.cpp
-// FUNCTION: 0x004136F0
-inline __declspec(noinline) ECMemory::PoolScope::~PoolScope()
+namespace ECMemory
 {
-    ECMemory::PopPoolId(this->poolId);
+// The pool scope's inline destructor; the exe calls it out of line only from AllocateInPool's unwind funclet.
+// FUNCTION: 0x004136F0 ECMemory::PoolScope::~PoolScope
+__forceinline PoolScope::~PoolScope()
+{
+    PopPoolId(poolId);
 }
 
-namespace
+__forceinline int BeginPool(PoolScope &scope, const int &id)
 {
-class PoolIdGuard
-{
-  public:
-    explicit PoolIdGuard(unsigned int id) : poolId(id)
-    {
-        ECMemory::PushPoolId(id);
-    }
-    ~PoolIdGuard()
-    {
-        ECMemory::PopPoolId(poolId);
-    }
+    scope.poolId = id;
+    PushPoolId(scope.poolId);
+    return scope.poolId;
+}
 
-  private:
-    unsigned int poolId;
-};
+} // namespace ECMemory
 
-} // namespace
-
-// VC8 keeps the allocation result in the original register when the pool stack
-// helpers are in a separate unit.
 // FUNCTION: 0x00413700
 void *__cdecl ECMemory::AllocateInPool(unsigned int size, int poolId, const wchar_t *file, int line)
 {
-    PoolIdGuard scope(poolId);
+    PoolScope scope = {BeginPool(scope, poolId)};
     return ECMemory::Allocate(size, -1);
-}
-
-void dao_emit_PoolScope_dtor(ECMemory::PoolScope *p)
-{
-    p->~PoolScope();
 }
 
 // FUNCTION: 0x00413770
