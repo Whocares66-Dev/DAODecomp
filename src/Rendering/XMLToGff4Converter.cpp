@@ -60,16 +60,6 @@ float __cdecl BoxVolume(float *extents);
 float __cdecl CapsuleVolume(float length, float radius);
 
 } // namespace Math
-// FUNCTION: 0x0059D3B0 WStringMap<Gff4::FlatRef>::WStringMap
-// The default value is cleared before it is assigned (FlatRef's own constructor leaves it alone).
-template <> __declspec(noinline) WStringMap<Gff4::FlatRef>::WStringMap(Gff4::FlatRef v)
-{
-    defaultValue.file = 0;
-    defaultValue = v;
-}
-
-// FUNCTION: 0x0059D260 ECBase::ECDynArray<GraphicsStructures::StreamData *>::DeleteAll
-template __declspec(noinline) void ECBase::ECDynArray<GraphicsStructures::StreamData *>::DeleteAll(bool);
 
 namespace GraphicsStructures
 {
@@ -78,6 +68,7 @@ namespace GraphicsStructures
 template <class T> T *__fastcall VectorFrontOrNull(ECBase::ECDynArray<T> *v);
 
 } // namespace GraphicsStructures
+
 template __declspec(noinline) std::vector<long>::~vector();
 
 static __forceinline void SetFloat_g7(Gff4::FlatRef *out, unsigned int id, const float *v)
@@ -175,7 +166,8 @@ namespace GraphicsStructures
 {
 unsigned int __cdecl GetVertexStride(VertexElement *elements); // 0x0053AFF0
 
-} // namespace GraphicsStructures
+}
+
 // ---- from g5.cpp
 
 struct AgeMapColor_598010
@@ -198,6 +190,7 @@ template <> __forceinline void ECDynArrayResizeDefault(std::vector<unsigned shor
 }
 
 } // namespace ECBase
+
 // The XML drive tuple stores the drive type followed by spring, damping, and force limit.
 typedef std::pair<unsigned int, Vector3> JointDrive;
 
@@ -247,6 +240,7 @@ static __forceinline void InitializeField(Field &field, unsigned int id, unsigne
 }
 
 } // namespace Gff4
+
 static __forceinline void InitializeField(Gff4::Field &field, unsigned int id, unsigned int type, unsigned int offset)
 {
     memset(&field, 0, sizeof(field));
@@ -273,7 +267,6 @@ static __forceinline int AddUniqueTemplate(ECBase::ECDynArray<Template> &templat
 #include "GraphicsStructures/MeshChunkXMLBuilder.h"
 #include "GraphicsStructures/StreamDataXMLBuilder.h"
 #include "Gff4/FlatListRef.h"
-#include "ECBase/ECDynArrayOps.h"
 
 // Inline in the original: the unwind map calls the out-of-line copies, the
 // normal path destroys the locals with no call.
@@ -304,6 +297,7 @@ static __forceinline void StoreVector(Gff4::FlatRef &ref, unsigned int id, const
 }
 
 } // namespace GraphicsStructures
+
 #pragma intrinsic(_ReadBarrier, _WriteBarrier, _ReadWriteBarrier)
 
 static __forceinline unsigned char *ModelDataBegin(std::vector<unsigned char> &data)
@@ -1240,11 +1234,22 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLJointSpherical(XML_Document_
     SetDwordVal(ref, 0x17d3, &flags);
 }
 
+// FUNCTION: 0x0059D260 ECBase::ECDynArray<GraphicsStructures::StreamData *>::DeleteAll
+template __declspec(noinline) void ECBase::ECDynArray<GraphicsStructures::StreamData *>::DeleteAll(bool);
+
 // FUNCTION: 0x0059D380
 void GraphicsStructures::XMLToGff4Converter::PushNodeType(const ECBase::ECString &name)
 {
     XMLNodeType type = static_cast<XMLNodeType>(ParseNodeType(name));
     nodeStack.push_back(type);
+}
+
+// FUNCTION: 0x0059D3B0 WStringMap<Gff4::FlatRef>::WStringMap
+// The default value is cleared before it is assigned (FlatRef's own constructor leaves it alone).
+template <> __declspec(noinline) WStringMap<Gff4::FlatRef>::WStringMap(Gff4::FlatRef v)
+{
+    defaultValue.file = 0;
+    defaultValue = v;
 }
 
 // From src/Resources/0x0059D440_Gff4_FlatFile_AppendUIntArray.cpp
@@ -1430,6 +1435,7 @@ typedef char StringListRegistrationStorageCheck[sizeof(StringListRegistration) >
                                                     : -1];
 
 } // namespace
+
 // FUNCTION: 0x0059DBB0
 void GraphicsStructures::XMLToGff4Converter::StorePHYMeshShapeCookedData(XML_Document_Node *xmlNode,
                                                                          Gff4::FlatRef *flatRef)
@@ -2299,6 +2305,7 @@ void XMLToGff4Converter::WriteMeshChunk(XML_Document_Node *xmlNode, Gff4::FlatRe
 }
 
 } // namespace GraphicsStructures
+
 // FUNCTION: 0x005A4770
 void GraphicsStructures::XMLToGff4Converter::ReadXMLClothAttachment(XML_Document_Node *node, Gff4::FlatRef *out)
 {
