@@ -80,6 +80,7 @@
 #include "ResRef.h"
 #include "CExoGFF.h"
 #include "GameModeDialog.h"
+#include "CutscenePlayer.h"
 #include "MovementPath.h"
 #include "GroupHostility.h"
 #include "ObjectTimer.h"
@@ -14955,8 +14956,14 @@ MapWithDescriptor DAT_00c3542c((LocString()));
 // FUNCTION: 0x00AD71B0 `dynamic atexit destructor for 'DAT_00c35464''
 MapWithDescriptor DAT_00c35464((LocString()));
 
+// FUNCTION: 0x00AD1450 `dynamic initializer for 'CCCreature::s_tintMaskColoursParamName''
+// FUNCTION: 0x00AD70A0 `dynamic atexit destructor for 'CCCreature::s_tintMaskColoursParamName''
 ECBase::ECString CCCreature::s_tintMaskColoursParamName(L"mml_vTintMaskColours");
 
+// FUNCTION: 0x00AD1470 `dynamic initializer for 'CCCreature::s_coarseSelectionActorName''
+// FUNCTION: 0x00AD70B0 `dynamic atexit destructor for 'CCCreature::s_coarseSelectionActorName''
 ECBase::ECString CCCreature::s_coarseSelectionActorName(L"CoarseSelectionActor");
 
+// FUNCTION: 0x00AD1490 `dynamic initializer for 'CCCreature::s_pendingCorpseIds''
+// FUNCTION: 0x00AD7170 `dynamic atexit destructor for 'CCCreature::s_pendingCorpseIds''
 ECBase::ECDynArray<unsigned int> CCCreature::s_pendingCorpseIds(0);

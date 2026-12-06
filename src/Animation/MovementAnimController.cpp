@@ -2,6 +2,7 @@
 #include <limits>
 #include "MovementAnimController.h"
 #include "GdaTables.h"
+#include "Math/Matrix4x4fArray.h"
 
 namespace std
 {
@@ -1493,7 +1494,45 @@ template __declspec(noinline) ECBase::ECDynArray<MovementAnimController::Movemen
 
 char MovementAnimController::s_startStopEnabled = 1;
 
+// FUNCTION: 0x00AD4DE0 `dynamic initializer for 'MovementAnimController::s_paramMotion''
+// FUNCTION: 0x00AD4E00 `dynamic initializer for 'MovementAnimController::s_paramTransition''
+// FUNCTION: 0x00AD4E20 `dynamic initializer for 'MovementAnimController::s_paramRun''
+// FUNCTION: 0x00AD4E40 `dynamic initializer for 'MovementAnimController::s_paramWalk''
+// FUNCTION: 0x00AD4E60 `dynamic initializer for 'MovementAnimController::s_paramWalkBackward''
+// FUNCTION: 0x00AD4E80 `dynamic initializer for 'MovementAnimController::s_paramWalkForward''
+// FUNCTION: 0x00AD4EA0 `dynamic initializer for 'MovementAnimController::s_nameWalkForward''
+// FUNCTION: 0x00AD4EC0 `dynamic initializer for 'MovementAnimController::s_nameWalkForwardLeft''
+// FUNCTION: 0x00AD4EE0 `dynamic initializer for 'MovementAnimController::s_nameWalkForwardRight''
+// FUNCTION: 0x00AD4F00 `dynamic initializer for 'MovementAnimController::s_nameWalkBackward''
+// FUNCTION: 0x00AD4F20 `dynamic initializer for 'MovementAnimController::s_nameWalkBackwardLeft''
+// FUNCTION: 0x00AD4F40 `dynamic initializer for 'MovementAnimController::s_nameWalkBackwardRight''
+// FUNCTION: 0x00AD4F60 `dynamic initializer for 'MovementAnimController::s_nameRunForward''
+// FUNCTION: 0x00AD4F80 `dynamic initializer for 'MovementAnimController::s_nameRunLeanLeft''
+// FUNCTION: 0x00AD4FA0 `dynamic initializer for 'MovementAnimController::s_nameRunLeanRight''
+// FUNCTION: 0x00AD4FC0 `dynamic initializer for 's_leafNamesNonCombatList''
+// FUNCTION: 0x00AD5060 `dynamic initializer for 's_leafNamesCombatList''
 // FUNCTION: 0x00AD5130 `dynamic initializer for 'MovementAnimController::s_runAnimIds''
 // FUNCTION: 0x00AD5150 `dynamic initializer for 'MovementAnimController::s_walkAnimIds''
+// FUNCTION: 0x00AD5170 `dynamic initializer for 'MovementAnimController::s_leafNamesNonCombat''
+// FUNCTION: 0x00AD5190 `dynamic initializer for 'MovementAnimController::s_leafNamesCombat''
+// FUNCTION: 0x00AD94F0 `dynamic atexit destructor for 'MovementAnimController::s_paramMotion''
+// FUNCTION: 0x00AD9500 `dynamic atexit destructor for 'MovementAnimController::s_paramTransition''
+// FUNCTION: 0x00AD9510 `dynamic atexit destructor for 'MovementAnimController::s_paramRun''
+// FUNCTION: 0x00AD9520 `dynamic atexit destructor for 'MovementAnimController::s_paramWalk''
+// FUNCTION: 0x00AD9530 `dynamic atexit destructor for 'MovementAnimController::s_paramWalkBackward''
+// FUNCTION: 0x00AD9540 `dynamic atexit destructor for 'MovementAnimController::s_paramWalkForward''
+// FUNCTION: 0x00AD9550 `dynamic atexit destructor for 'MovementAnimController::s_nameWalkForward''
+// FUNCTION: 0x00AD9560 `dynamic atexit destructor for 'MovementAnimController::s_nameWalkForwardLeft''
+// FUNCTION: 0x00AD9570 `dynamic atexit destructor for 'MovementAnimController::s_nameWalkForwardRight''
+// FUNCTION: 0x00AD9580 `dynamic atexit destructor for 'MovementAnimController::s_nameWalkBackward''
+// FUNCTION: 0x00AD9590 `dynamic atexit destructor for 'MovementAnimController::s_nameWalkBackwardLeft''
+// FUNCTION: 0x00AD95A0 `dynamic atexit destructor for 'MovementAnimController::s_nameWalkBackwardRight''
+// FUNCTION: 0x00AD95B0 `dynamic atexit destructor for 'MovementAnimController::s_nameRunForward''
+// FUNCTION: 0x00AD95C0 `dynamic atexit destructor for 'MovementAnimController::s_nameRunLeanLeft''
+// FUNCTION: 0x00AD95D0 `dynamic atexit destructor for 'MovementAnimController::s_nameRunLeanRight''
+// FUNCTION: 0x00AD95E0 `dynamic atexit destructor for 's_leafNamesNonCombatList''
+// FUNCTION: 0x00AD9600 `dynamic atexit destructor for 's_leafNamesCombatList''
 // FUNCTION: 0x00AD9620 `dynamic atexit destructor for 'MovementAnimController::s_runAnimIds''
 // FUNCTION: 0x00AD9630 `dynamic atexit destructor for 'MovementAnimController::s_walkAnimIds''
+// FUNCTION: 0x00AD9640 `dynamic atexit destructor for 'MovementAnimController::s_leafNamesNonCombat''
+// FUNCTION: 0x00AD9650 `dynamic atexit destructor for 'MovementAnimController::s_leafNamesCombat''

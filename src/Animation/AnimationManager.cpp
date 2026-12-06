@@ -24,6 +24,7 @@
 #include "Graphics/ISceneInstance.h"
 #include "Renderer/LightManagerDefault.h"
 #include "Renderer/EmitterManager.h"
+#include "Math/Matrix4x4fArray.h"
 
 // Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
 template __declspec(noinline) void std::list<void *>::push_back(void *const &);

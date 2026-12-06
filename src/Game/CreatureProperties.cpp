@@ -747,6 +747,10 @@ int CreatureProperties::s_instanceCount;
 
 unsigned int CreatureProperties::s_defaultPropertyCount;
 
+// FUNCTION: 0x00AD2DF0 `dynamic initializer for 'CreatureProperties::s_defaultProperties''
+// FUNCTION: 0x00AD85D0 `dynamic atexit destructor for 'CreatureProperties::s_defaultProperties''
 ECBase::ECDynArray<CreatureProperty *> CreatureProperties::s_defaultProperties(0);
 
+// FUNCTION: 0x00AD2E10 `dynamic initializer for 'CreatureProperties::s_partyProperties''
+// FUNCTION: 0x00AD85E0 `dynamic atexit destructor for 'CreatureProperties::s_partyProperties''
 ECBase::ECDynArray<CreatureProperty *> CreatureProperties::s_partyProperties(0);
