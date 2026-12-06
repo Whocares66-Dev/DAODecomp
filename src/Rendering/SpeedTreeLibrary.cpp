@@ -155,7 +155,7 @@ void GraphicsStructures::SpeedTreeLibrary::DeleteTransientData(ECBase::ECDynArra
 {
     const unsigned int count = trees.InlineSize();
     for (unsigned int i = 0; i < count; ++i)
-        (*trees.GetOrDefault(i))->DeleteTransientData();
+        trees[i]->DeleteTransientData();
 }
 
 // FUNCTION: 0x00531B20
@@ -163,7 +163,7 @@ GraphicsStructures::SpeedTreeModel *GraphicsStructures::SpeedTreeLibrary::GetMod
 {
     if (index >= models.InlineSize())
         return 0;
-    return *models.GetOrDefault(index);
+    return models[index];
 }
 
 // Defined before their callers in this unit: BuildSharedMesh and FinishLoading

@@ -833,13 +833,13 @@ void Graphics::MaterialPass::InitParameterBlock(MaterialParameterBlock *block)
     unsigned n = fieldF4.InlineSize();
     for (unsigned i = 0; i < n; ++i)
     {
-        ParamRange *r = fieldF4.GetOrDefault(i);
+        ParamRange *r = &fieldF4[i];
         block->AddRange(r->slotOffset, r->startRegister, r->count, r->floatFlag, 1);
     }
     n = field104.InlineSize();
     for (unsigned i = 0; i < n; ++i)
     {
-        ParamRange *r = field104.GetOrDefault(i);
+        ParamRange *r = &field104[i];
         block->AddRange(r->slotOffset, r->startRegister, r->count, r->floatFlag, 0);
     }
 }
@@ -1156,7 +1156,7 @@ void __cdecl Graphics::MaterialPass::ResetParameterPool()
         unsigned int n = s_parameterPoolFullBlocks.InlineSize();
         for (unsigned int i = 0; i < n; ++i)
         {
-            char **p = s_parameterPoolFullBlocks.GetOrDefault(i);
+            char **p = &s_parameterPoolFullBlocks[i];
             operator delete(*p);
         }
         s_parameterPoolFullBlocks.Clear(false);

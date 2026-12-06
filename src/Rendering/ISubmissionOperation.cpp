@@ -1,11 +1,7 @@
 // The original translation unit of the object 0x0046F080..0x00472490 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
-#include <algorithm>
-#include <stdarg.h>
-#include "Renderer/ISubmissionOperation.h"
 #include "Renderer/SOSemanticOverride.h"
-#include "ECBase/ECString.h"
 #include "Renderer/SOMaterialSort.h"
 #include "Renderer/SOSMStartPartition.h"
 #include "Renderer/SOSMStopPartition.h"
@@ -18,14 +14,10 @@
 #include "Renderer/SOFBEffectStage.h"
 #include "Renderer/SODistanceSort.h"
 #include "Graphics/MaterialObjectInstance.h"
-#include "Graphics/ICamera.h"
 #include "Graphics/IRenderableNode.h"
-#include "Eclipse/IGraphicsInternal.h"
 #include "Graphics/ISceneInstance.h"
-#include "MaterialObjectRef.h"
 #include "SpeedTree/DrawFadedInstances.h"
 #include "Renderer/ShadowMaps.h"
-#include <stddef.h>
 
 class EffectName : public ECBase::ECString
 {
@@ -76,13 +68,8 @@ bool IsEnabled();
 #include "Renderer/SubmissionClass.h"
 #include "Renderer/RenderContext.h"
 #include "Renderer/IAffinityDirective.h"
-#include "Renderer/ISubmissionSwitch.h"
-#include "Graphics/MaterialSemantic.h"
 #include "Graphics/MaterialTechnique.h"
 #include "SmartData/Attribute.h"
-#include "VC8StringOperations.h"
-#include "dao_vc8_intrin.h"
-#include "ECBase/ECDynArrayOps.h"
 #pragma intrinsic(_ReadWriteBarrier)
 
 template __declspec(noinline) bool std::vector<void *>::empty() const;

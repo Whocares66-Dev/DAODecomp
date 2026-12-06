@@ -411,13 +411,13 @@ GraphicsStructures::ObjectNodeTerrain::~ObjectNodeTerrain()
 }
 
 // FUNCTION: 0x005B2430
-void GraphicsStructures::ObjectNodeTerrain::GetWorldPosition(float *out)
+inline void GraphicsStructures::ObjectNodeTerrain::GetWorldPosition(float *out)
 {
     GetWorldTranslationXYZ(out);
 }
 
 // FUNCTION: 0x005B2450
-bool GraphicsStructures::ObjectNodeTerrain::slot1E()
+inline bool GraphicsStructures::ObjectNodeTerrain::slot1E()
 {
     return IsWorldPlacementBaked();
 }

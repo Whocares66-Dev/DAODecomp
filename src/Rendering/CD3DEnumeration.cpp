@@ -171,7 +171,7 @@ void CD3DEnumeration::BuildDepthStencilFormatList(D3DDeviceCombo *combo)
     const unsigned count = possibleDepthStencilFormats.size();
     for (unsigned i = 0; i < count; ++i)
     {
-        const D3DFORMAT format = *possibleDepthStencilFormats.GetOrDefault(i);
+        const D3DFORMAT format = possibleDepthStencilFormats[i];
         if (FAILED(d3d->CheckDeviceFormat(combo->AdapterOrdinal, combo->DeviceType, combo->AdapterFormat,
                                           D3DUSAGE_DEPTHSTENCIL, D3DRTYPE_SURFACE, format)))
             continue;
@@ -217,11 +217,11 @@ void CD3DEnumeration::BuildDSMSConflictList(D3DDeviceCombo *device_combo)
     unsigned count = device_combo->depthStencilFormatList.size();
     for (unsigned i = 0; i < count; ++i)
     {
-        D3DFORMAT fmt = *device_combo->depthStencilFormatList.GetOrDefault(i);
+        D3DFORMAT fmt = device_combo->depthStencilFormatList[i];
         unsigned msCount = device_combo->multiSampleTypeList.size();
         for (unsigned j = 0; j < msCount; ++j)
         {
-            D3DMULTISAMPLE_TYPE ms = *device_combo->multiSampleTypeList.GetOrDefault(j);
+            D3DMULTISAMPLE_TYPE ms = device_combo->multiSampleTypeList[j];
             d3d->CheckDeviceMultiSampleType(device_combo->AdapterOrdinal, device_combo->DeviceType, fmt,
                                             *(BOOL *)&device_combo->Windowed, ms, NULL);
         }
@@ -234,7 +234,7 @@ D3DDeviceInfo::~D3DDeviceInfo()
     unsigned int count = combos.size();
     for (unsigned int i = 0; i < count; ++i)
     {
-        D3DDeviceCombo *p = *combos.GetOrDefault(i);
+        D3DDeviceCombo *p = combos[i];
         delete p;
     }
     combos.Clear(false);

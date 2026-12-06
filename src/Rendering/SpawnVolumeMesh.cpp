@@ -12,5 +12,5 @@ GraphicsStructures::TriangleIndices16 ECBase::ECDynArray<GraphicsStructures::Tri
 // FUNCTION: 0x00560490
 GraphicsStructures::TriangleIndices16 *GraphicsStructures::SpawnVolumeMesh::GetTriangle(unsigned int index)
 {
-    return tris.GetOrDefault(index);
+    return &tris[index];
 }

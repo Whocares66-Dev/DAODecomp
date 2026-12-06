@@ -1723,7 +1723,7 @@ void Eclipse::IGraphicsInternal::BuildVignetteMesh()
 }
 
 // FUNCTION: 0x00529B10
-void Eclipse::IGraphicsInternal::RemoveGuiMovie(GPtr<GFxMovieView> movie)
+inline void Eclipse::IGraphicsInternal::RemoveGuiMovie(GPtr<GFxMovieView> movie)
 {
     if (Multithreading::GetCurrentThreadId() == g_graphicsThreadId && movie.GetPtr() != 0)
     {
@@ -2205,7 +2205,7 @@ inline bool Eclipse::IGraphicsInternal::GetByte_0x16C()
 }
 
 // FUNCTION: 0x0052AEF0
-Eclipse::IGraphicsInternal::~IGraphicsInternal()
+inline Eclipse::IGraphicsInternal::~IGraphicsInternal()
 {
     FlushDeferredDeletes();
 }
@@ -2222,8 +2222,8 @@ void DefaultSet<GuiMovieEntry>::Insert(const GuiMovieEntry &entry)
 }
 
 // FUNCTION: 0x0052B490
-void Eclipse::IGraphicsInternal::AddGuiMovie(GPtr<GFxMovieView> view, int layer,
-                                             const Multithreading::SynchSafePointer<int> &renderTarget)
+inline void Eclipse::IGraphicsInternal::AddGuiMovie(GPtr<GFxMovieView> view, int layer,
+                                                    const Multithreading::SynchSafePointer<int> &renderTarget)
 {
     if (view.GetPtr() == 0)
         return;

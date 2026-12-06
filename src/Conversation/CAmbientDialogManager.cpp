@@ -590,5 +590,3 @@ bool CAmbientDialogManager::RequestLine(unsigned int key, int speakerId, int lis
 }
 
 CAmbientDialogManager *CAmbientDialogManager::s_instance;
-
-// FUNCTION: 0x0071D580 ECBase::ECDynArray<void *>::SwapRemoveAt

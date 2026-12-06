@@ -49,7 +49,7 @@ void Graphics::MaterialManager::ReloadShaders()
     int n = (int)materials.size();
     for (int i = 0; i < n; ++i)
     {
-        materials.GetOrDefault(i)->Get()->RebindPasses();
+        materials[i].Get()->RebindPasses();
     }
 }
 
@@ -61,7 +61,7 @@ void Graphics::MaterialManager::RebindMaterials()
     int n = (int)materials.size();
     for (int i = 0; i < n; ++i)
     {
-        materials.GetOrDefault(i)->Get()->SelectTechniques();
+        materials[i].Get()->SelectTechniques();
     }
 }
 
@@ -78,9 +78,9 @@ void Graphics::MaterialManager::GetMemoryFootprint(int *main, int *other)
     int count = (int)materials.size();
     for (int i = 0; i < count; ++i)
     {
-        if (materials.GetOrDefault(i)->IsValid())
+        if (materials[i].IsValid())
         {
-            Graphics::IMemoryFootprint *m = materials.GetOrDefault(i)->Get();
+            Graphics::IMemoryFootprint *m = materials[i].Get();
             m->GetMemoryFootprint(&a, &b);
             *main = *main + a;
             *other = *other + b;
@@ -96,7 +96,7 @@ Graphics::MaterialManager::~MaterialManager()
 
 // From src/Rendering/0x004F7E40_Graphics_MaterialManager_PurgeExpired.cpp
 // FUNCTION: 0x004F7E40
-void Graphics::MaterialManager::PurgeExpired()
+inline void Graphics::MaterialManager::PurgeExpired()
 {
     Multithreading::ScopedLock guard(&lock, false);
     guard.Lock(-1);
@@ -106,7 +106,7 @@ void Graphics::MaterialManager::PurgeExpired()
     while (index != 0)
     {
         --index;
-        if (!vec->GetOrDefault(index)->IsValid())
+        if (!(*vec)[index].IsValid())
             vec->RemoveAt(index);
     }
     guard.Unlock();
@@ -205,7 +205,7 @@ Graphics::MaterialHandle Graphics::MaterialManager::GetMaterial(ECBase::ECString
     _ReadWriteBarrier();
     for (; i < count; ++i)
     {
-        MaterialHandle &entry = *materials.GetOrDefault(i);
+        MaterialHandle &entry = materials[i];
         if (entry.IsValid())
         {
             Material *material = entry.Get();

@@ -3,17 +3,7 @@
 
 #include "PCH/GraphicsPCH.h"
 #include "GraphicsStructures/ModelHierarchyReader.h"
-#include "Math/Vector3f.h"
-#include "Math/Vector4f.h"
-#include "Math/Float4.h"
-#include "GraphicsStructures/ObjectNodeBlueprint.h"
-#include "Math/VectorUA4f.h"
-#include <windows.h>
-#include <string.h>
-#include <xmmintrin.h>
-#include "Math/Matrix4x4f.h"
 #include "Gff4/ImageView.h"
-#include "Gff4/Field.h"
 #include "Gff4/StructReader.h"
 #include "GraphicsStructures/ObjectNodeLightProbe.h"
 #include "GraphicsStructures/ObjectNodeEmitterBlueprint.h"
@@ -23,21 +13,14 @@
 #include "GraphicsStructures/SpawnVolumeMesh.h"
 #include "Gff4/ListPtr.h"
 #include "Gff4/ListReader.h"
-#include "Resources.h"
 #include "GraphicsStructures/ObjectBlueprint.h"
 #include "GraphicsStructures/ObjectNodeMeshBlueprint.h"
 #include "GraphicsStructures/ObjectNodeClothBlueprint.h"
-#include "GraphicsStructures/AgeMapKey.h"
-#include "GraphicsStructures/ModelExport.h"
 #include "GraphicsStructures/Mesh.h"
 #include "GraphicsStructures/MeshChunk.h"
-#include "Gff4/TemplateView.h"
 #include "Gff4/GenericRef.h"
-#include <intrin.h>
-#include "Math/Vector3.h"
 #include "GraphicsStructures/GraphicsStructuresManager.h"
 #include "FacialAnimation/FacialAnimationManager.h"
-#include <new>
 #include "GraphicsStructures/ObjectNodeWeapontrailBlueprint.h"
 #include "GraphicsStructures/ObjectNodeSnaptoPointBlueprint.h"
 #include "GraphicsStructures/ObjectNodeUsePointBlueprint.h"
@@ -48,37 +31,11 @@
 #include "GraphicsStructures/ObjectNodeBone.h"
 #include "GraphicsStructures/ObjectNodePointLight.h"
 #include "GraphicsStructures/ObjectNodeAmbientLight.h"
-#include "ECBase/ECString.h"
 #include "GraphicsStructures/ClothDescription.h"
-#include "GraphicsStructures/ClothAttachment.h"
 #include "Physics/MemoryStream.h"
 #include "Gff4/FieldIds.h"
-#include "Graphics/MaterialObjectInstance.h"
-#include "Graphics/MaterialObjectManager.h"
-#include "GraphicsStructures/Object.h"
-#include "GraphicsStructures/ObjectNodeTerrain.h"
-#include "GraphicsStructures/ConstructObjectTask.h"
-#include "Multithreading/Event.h"
-#include "ECMemory/Pools.h"
-#include "Multithreading/Mutex.h"
-#include "Multithreading/SynchSafeDeleteQueue.h"
 #include "GraphicsStructures/ModelNodeRecord.h"
-#include <string>
-#include "GraphicsStructures/ObjectNodeCrust.h"
-#include "GraphicsStructures/CrustHookMap.h"
-#include "Math/PointUA4f.h"
-#include "ECBase/ECDynArray.h"
-#include "Gff4/ValueRef.h"
-#include <math.h>
-#include "GraphicsStructures/ConstructCrustObjectTask.h"
-#include "Multithreading/ThreadManager.h"
 #include "IntLimits.h"
-#include "Multithreading/SynchSafePointer.h"
-#include "GraphicsStructures/ObjectNode.h"
-#include "Gff4/Template.h"
-#include "Gff4/TypeWord.h"
-#include "Gff4/Block.h"
-#include "Gff4/File.h"
 #include "Gff4/RootedFile.h"
 #pragma intrinsic(_ReadWriteBarrier)
 
@@ -1324,7 +1281,7 @@ bool GraphicsStructures::ModelHierarchyReader::ReadSpawnVolumeMeshData(Gff4::Str
             unsigned int i = 0;
             do
             {
-                TriangleIndices16 *t = mesh->tris.GetOrDefault(i);
+                TriangleIndices16 *t = &mesh->tris[i];
                 unsigned char *data = reinterpret_cast<unsigned char *>(list.data);
                 t->i0 = Gff4::ReadUInt16At(data, list.offset + i * 6 + 4);
                 t->i1 = Gff4::ReadUInt16At(data, list.offset + i * 6 + 6);

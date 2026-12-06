@@ -3547,7 +3547,7 @@ GraphicsStructures::ObjectNode *GraphicsStructures::Object::GetUsePointNode(unsi
 {
     if (index < usePointNodes.size())
     {
-        return *usePointNodes.GetOrDefault(index);
+        return usePointNodes[index];
     }
     return 0;
 }
@@ -3664,7 +3664,7 @@ void GraphicsStructures::Object::PresimulateEmitters()
             {
                 do
                 {
-                    (*emitters.GetOrDefault(i))->Update(true, (-1.0f));
+                    emitters[i]->Update(true, (-1.0f));
                     ++i;
                 } while (i < count);
             }
@@ -5072,7 +5072,7 @@ bool GraphicsStructures::Object::AttachToObjectNode(Object *targetObject, Object
         {
             if (i >= count)
                 break;
-            Dependency *__restrict d = *array->GetOrDefault(i);
+            Dependency *__restrict d = (*array)[i];
             Dependency *value = d;
             if (d->IsAttachment() && d->target == targetObject)
             {
@@ -5224,7 +5224,7 @@ void GraphicsStructures::Object::UnbindEmittersFromPhysics(void *effectInterface
         unsigned int count = obj->emitters.size();
         for (unsigned int i = 0; i < count; ++i)
         {
-            ObjectNodeEmitter *em = *obj->emitters.GetOrDefault(i);
+            ObjectNodeEmitter *em = obj->emitters[i];
             if (em != 0)
             {
                 em->b4c0 = 0;

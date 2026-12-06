@@ -79,7 +79,7 @@ template <> void ChunkPool<TexManager::TextureLoadTask>::ReleaseAll()
 {
     for (unsigned int i = 0; i < usedCount; ++i)
     {
-        TexManager::TextureLoadTask **ptr = records.GetOrDefault(i);
+        TexManager::TextureLoadTask **ptr = &records[i];
         Release(ptr);
     }
     usedCount = 0;
@@ -91,7 +91,7 @@ template <> ChunkPool<TexManager::TextureLoadTask>::~ChunkPool()
     ReleaseAll();
     for (unsigned int i = 0; i < chunks.size(); ++i)
     {
-        ::operator delete(*chunks.GetOrDefault(i));
+        ::operator delete(chunks[i]);
     }
 }
 

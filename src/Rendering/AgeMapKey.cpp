@@ -399,9 +399,9 @@ void GraphicsStructures::SpawnVolumeMesh::Sample(Vector3 *position, Vector3 *nor
         Vector3f sc, sb, sa;
         unsigned count = tris.size();
         unsigned idx = Rand15Spawn(g_randomState) % count;
-        unsigned ia = tris.GetOrDefault(idx)->i0;
-        unsigned ib = tris.GetOrDefault(idx)->i1;
-        unsigned ic = tris.GetOrDefault(idx)->i2;
+        unsigned ia = tris[idx].i0;
+        unsigned ib = tris[idx].i1;
+        unsigned ic = tris[idx].i2;
         Math::Vector4f *a = &verts[ia];
         Math::Vector4f *b = &verts[ib];
         Math::Vector4f *c = &verts[ic];
@@ -1169,7 +1169,7 @@ void GraphicsStructures::ObjectNodeEmitter::ResolveAttachPose(Object *parentObje
     {
         do
         {
-            Dependency *dep = *deps.GetOrDefault(i);
+            Dependency *dep = deps[i];
             if (dep != 0 && dep->IsObjectAttachment())
             {
                 ObjectNode *node = dep->targetNode;

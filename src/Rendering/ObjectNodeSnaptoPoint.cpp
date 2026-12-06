@@ -60,7 +60,7 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeSnaptoPointBluepri
     {
         do
         {
-            ObjectNodeBlueprint *blueprint = *children.GetOrDefault(i);
+            ObjectNodeBlueprint *blueprint = children[i];
             ObjectNode *child = blueprint->Instantiate(cursor, auxiliary, owner, target, objectBlueprint, readerWord);
             if (child != 0)
             {

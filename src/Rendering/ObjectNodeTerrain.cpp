@@ -101,8 +101,9 @@ static __forceinline Graphics::Batch *CreateTerrainBatch(
 }
 
 // FUNCTION: 0x005B2860
-bool GraphicsStructures::ObjectNodeTerrain::CreateMesh(void *vertices, unsigned vertexCount, void *indices,
-                                                       unsigned indexCount, void *declaration, int indexSize, int)
+inline bool GraphicsStructures::ObjectNodeTerrain::CreateMesh(void *vertices, unsigned vertexCount, void *indices,
+                                                              unsigned indexCount, void *declaration, int indexSize,
+                                                              int)
 {
     Graphics::GraphicsDriver *__restrict driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
     if (!vertices || !indices || !declaration || !driver)
@@ -199,8 +200,8 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeTerrainBlueprint::
 }
 
 // FUNCTION: 0x005B2CC0
-bool GraphicsStructures::ObjectNodeTerrain::LockMaskTextures(int *width, int *height, int *pitch, void **bitsV,
-                                                             void **bitsA, void **bitsA2)
+inline bool GraphicsStructures::ObjectNodeTerrain::LockMaskTextures(int *width, int *height, int *pitch, void **bitsV,
+                                                                    void **bitsA, void **bitsA2)
 {
     Multithreading::SynchSafePointer<Graphics::Texture> s1(
         *static_cast<const Multithreading::SynchSafePointer<Graphics::Texture> *>(
@@ -222,7 +223,7 @@ bool GraphicsStructures::ObjectNodeTerrain::LockMaskTextures(int *width, int *he
 }
 
 // FUNCTION: 0x005B2E40
-bool GraphicsStructures::ObjectNodeTerrain::UnlockMaskTextures()
+inline bool GraphicsStructures::ObjectNodeTerrain::UnlockMaskTextures()
 {
     Multithreading::SynchSafePointer<Graphics::Texture> p1(
         *static_cast<const Multithreading::SynchSafePointer<Graphics::Texture> *>(

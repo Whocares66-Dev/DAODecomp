@@ -24,7 +24,7 @@ D3DDriver::ShaderParameter *D3DDriver::ShaderConstantTable::FindParameterByName(
     {
         const ECBase::ECDynArray<ShaderParameter> &params = parameters;
         if (_stricmp(params[i].name.c_str(), name.c_str()) == 0)
-            return parameters.GetOrDefault(i);
+            return &parameters[i];
     }
     return 0;
 }

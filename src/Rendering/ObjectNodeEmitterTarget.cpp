@@ -38,8 +38,7 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterTargetBluep
     unsigned int count = children.size();
     for (unsigned int i = 0; i < count; ++i)
     {
-        ObjectNode *child =
-            (*children.GetOrDefault(i))->Instantiate(cursor, auxiliary, owner, target, blueprint, readerWord);
+        ObjectNode *child = children[i]->Instantiate(cursor, auxiliary, owner, target, blueprint, readerWord);
         if (child != 0)
             node->AddChild(child);
     }

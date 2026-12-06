@@ -2825,11 +2825,11 @@ void SpeedTreeForest::RemakeBounds()
 
     for (unsigned int i = 0; i < modelGroups.size(); ++i)
     {
-        SpeedTreeForest::ModelGroup *grp = *modelGroups.GetOrDefault(i);
+        SpeedTreeForest::ModelGroup *grp = modelGroups[i];
         // VC8 vector storage: first and last follow the container proxy.
         for (unsigned int j = 0; j < grp->instances.size(); ++j)
         {
-            GrowBoundsByInstance(*grp->instances.GetOrDefault(j));
+            GrowBoundsByInstance(grp->instances[j]);
         }
     }
 }
@@ -3967,7 +3967,7 @@ SpeedTreeModel::~SpeedTreeModel()
     unsigned int count = indexBufferHandles.size();
     for (unsigned int i = 0; i < count; ++i)
     {
-        Graphics::RenderStream **h = indexBufferHandles.GetOrDefault(i);
+        Graphics::RenderStream **h = &indexBufferHandles[i];
         driver->DestroyStream(*h);
     }
 }

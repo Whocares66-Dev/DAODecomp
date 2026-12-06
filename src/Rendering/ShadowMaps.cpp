@@ -4,18 +4,12 @@
 #include "PCH/GraphicsPCH.h"
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
-#include "Renderer/ShadowMaps/Partition.h"
 #include "Renderer/FBRenderTargetResource.h"
-#include "Renderer/FrameBufferFilter.h"
 #include "Renderer/ICameraInternal.h"
 #include "Umbra/Camera.h"
 #include "Umbra/Matrix4x4.h"
 #include "Renderer/ShadowMaps.h"
 #include "Umbra/ReferenceCount.h"
-#include <math.h>
-#include <new>
-#include <stddef.h>
-#include <xmmintrin.h>
 
 namespace Renderer
 {
@@ -39,26 +33,15 @@ static __forceinline void CopyBounds(Math::AABB &dest, Math::AABB *world)
     *(__m128 *)&dest.center = *(const __m128 *)&world->center;
 }
 
-#include "MapWithDescriptor.h"
-#include "LocString.h"
-#include "Graphics/GraphicsDriver.h"
 #include "Renderer/LightManagerDefault.h"
 #include "Renderer/FBIAssignFloat32.h"
-#include "Graphics/ISceneInstance.h"
-#include "Math/Float4.h"
-#include "Math/VectorUA4f.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "Graphics/GraphicsCapabilitiesDriver.h"
-#include "Math/Matrix4x4f.h"
-#include "Math/PointUA4f.h"
-#include "Math/Vector3.h"
 #include "Renderer/FBIBindTarget.h"
-#include "Renderer/FrameBufferEffect.h"
 #include "Renderer/FrameBufferEffects.h"
 #include "Renderer/FrameBufferStage.h"
 #include "Renderer/IPartitionUmbraCommander.h"
 #include "WideStringStream.h"
-#include <string.h>
 
 namespace Renderer
 {
@@ -163,8 +146,6 @@ unsigned int s_flags;
 
 } // namespace Renderer
 
-#include "Math/AABB.h"
-
 namespace Math
 {
 struct __declspec(align(16)) Matrix4x4fOut
@@ -180,9 +161,6 @@ bool __cdecl ClipSegmentToAABB(float *a, float *b, float *mn, float *mx, void *h
 
 }
 
-#include "Endian.h"
-#include "Math/Vector3f.h"
-
 __declspec(align(16)) extern const float g_zeroMatrix4x4[16];
 
 // The original object 0x004D3360..0x004D4210 (tools/tu_map.py;
@@ -193,11 +171,7 @@ __declspec(align(16)) extern const float g_zeroMatrix4x4[16];
 // Take the address of the header's inline copy assignment to emit its COMDAT.
 typedef Math::Matrix4x4f &(Math::Matrix4x4f::*MatrixCopyAssignment)(const Math::Matrix4x4f &);
 
-#include "Math/Vector4f.h"
 // These legacy headers each declare their own vector facade.
-#include "Math/Sphere.h"
-#include "GraphicsStructures/Object.h"
-#include "Graphics/IRenderable.h"
 #include "Renderer/IUmbraRenderer.h"
 
 // not <new>'s placement operator (throw()): the original's construction is
@@ -256,19 +230,8 @@ typedef char StdOffset0_frameStamp[offsetof(StdLayoutClass0, frameStamp) == 0x10
 
 } // namespace
 
-#include <limits>
-
 extern void _invalid_parameter_noinfo();
 
-#include "GraphicsStructures/ConstructCrustObjectTask.h"
-#include "GraphicsStructures/GraphicsStructuresManager.h"
-#include "Multithreading/ThreadManager.h"
-#include "ECBase/ECString.h"
-#include "IntLimits.h"
-#include "Gff4/StructReader.h"
-#include "Multithreading/SynchSafePointer.h"
-#include "GraphicsStructures/ObjectNode.h"
-#include "Renderer/FrameBufferInstruction.h"
 #include "Renderer/FBIRunSemantic.h"
 
 namespace ECMemory
