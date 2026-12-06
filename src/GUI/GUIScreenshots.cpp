@@ -3,24 +3,20 @@
 
 #include "PCH/GUIPCH.h"
 #include "GUI/GUIScreenshots.h"
-#include "ECFileAccess/Aliases.h"
 #include "ECFileAccess/PNGFileAccess.h"
 #include "SelectNoneAllScreenshotsMessage.h"
 #include "MessageRegistry.h"
-#include "Messages/Private/MessageHandler.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #include "SmartData/TokenManager.h"
 #include "Messages/MessageFactoryRegistry.h"
 #include "DeleteScreenshotsMessage.h"
 #include "UploadScreenshotsMessage.h"
-#include "ECResMan/ResMan.h"
 #include "LockerUploadRequest.h"
 #include "EclipseGame.h"
 #include "OnlineFeatures.h"
 #include "CClientExoApp.h"
 #include "GUI/DragonAgeGUISystem.h"
 #include "PopupData.h"
-#include "ECBase/ECList.h"
 #include "ECFileAccess/DirectoryEntry.h"
 
 namespace SmartData
@@ -180,8 +176,6 @@ static __forceinline void ReleaseScreenshotSource(const ECBase::ECString &name)
 {
     ECResMan::Manager()->ReleaseSource(name);
 }
-
-#include "ECBase/ECString.h"
 
 Messages::ClassInfo DeleteScreenshotsMessage::s_classInfo = {-1, 0};
 
@@ -497,13 +491,13 @@ GUI::GUIScreenshots::~GUIScreenshots()
 }
 
 // FUNCTION: 0x00721700
-Messages::ClassInfo *GUI::GUIScreenshots::GetClassInfo()
+inline Messages::ClassInfo *GUI::GUIScreenshots::GetClassInfo()
 {
     return StaticClassInfo();
 }
 
 // FUNCTION: 0x00721730
-void GUI::GUIScreenshots::RegisterClass()
+inline void GUI::GUIScreenshots::RegisterClass()
 {
     if (StaticClassInfo()->id == -1)
     {

@@ -10,8 +10,6 @@
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #include "ShowItemExamineMessage.h"
 #include "SmartData/TokenManager.h"
-#include <stddef.h>
-#include <string.h>
 
 Messages::ClassInfo GUI::GUIItemExamine::s_classInfo = {-1, 0};
 

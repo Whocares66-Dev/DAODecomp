@@ -2,7 +2,6 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GUIPCH.h"
-#include "GUI/DragonAgeGUISystem.h"
 #include "GUI/GUIBookback.h"
 #include "MessageRegistry.h"
 #include "CClientExoApp.h"

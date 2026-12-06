@@ -3,18 +3,13 @@
 #include "EclipseGame.h"
 #include "GUI/GUIScene.h"
 #include "GUI/ScaleformManager.h"
-#include "Messages/Message.h"
 #include "GUI/SetCursorMessage.h"
-#include "ECBase/ECString.h"
 #include "FloatyLayer.h"
 #include "SmartData/TokenManager.h"
 #include "Eclipse/IGraphicsInternal.h"
 #include "MessageRegistry.h"
 #include "GUI/ScaleformTokenObserver.h"
-#include "Messages/Private/MessageHandler.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#include "VC8StringOperations.h"
-#include <vector>
 #include "GraphicsStructures/SelectionBox.h"
 
 Messages::ClassInfo GUI::GUISystem::s_classInfo = {-1, 0};
@@ -453,21 +448,21 @@ GUI::GUISystem::GUISystem()
 
 // From src/GUI/0x00524650_GUI_GUISystem_GetSelectionBox.cpp
 // FUNCTION: 0x00524650
-int GUI::GUISystem::GetSelectionBox()
+inline int GUI::GUISystem::GetSelectionBox()
 {
     return (int)selectionBox;
 }
 
 // From src/GUI/0x00524690_GUI_GUISystem_GetClassInfo.cpp
 // FUNCTION: 0x00524690
-Messages::ClassInfo *GUI::GUISystem::GetClassInfo()
+inline Messages::ClassInfo *GUI::GUISystem::GetClassInfo()
 {
     return StaticClassInfo();
 }
 
 // From src/GUI/0x005246C0_GUI_GUISystem_RegisterClass.cpp
 // FUNCTION: 0x005246C0
-void GUI::GUISystem::RegisterClass()
+inline void GUI::GUISystem::RegisterClass()
 {
     if (StaticClassInfo()->id == -1)
     {

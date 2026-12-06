@@ -5,32 +5,15 @@
 #include "Renderer/Renderer.h"
 #include "PortraitRenderer.h"
 #include "AIMaster.h"
-#include "AnimBase.h"
 #include "AnimBaseWield.h"
 #include "AnimModelLods.h"
-#include "C2DASource.h"
 #include "CAppearance.h"
 #include "CClientExoApp.h"
-#include "CCParty.h"
 #include "CRules.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
-#include "D3DDriver/D3DViewport.h"
-#include "ECFileAccess/Aliases.h"
-#include "Eclipse/IGraphicsInternal.h"
-#include "Graphics/GraphicsDriver.h"
-#include "Graphics/ISceneInstance.h"
 #include "GraphicsStructures/SceneCamera.h"
-#include "PortraitProperties.h"
-#include "Renderer/ShaderParameter.h"
 #include "SaveGame.h"
-#include "ScriptVariableKey.h"
 #include "TexManager/TextureManager.h"
-#include "Quaternion.h"
-#include "Math/Vector3f.h"
-#include "Math/Vector4f.h"
-#include "Graphics/IBaseObject.h"
-#include "Graphics/RenderTarget.h"
-#include <dao_x87.h>
 
 extern CRules *g_rules;
 
@@ -83,24 +66,9 @@ struct ClearColorValue : Renderer::ClearColor
 
 } // namespace
 
-#include "Graphics/MaterialObjectInstance.h"
-#include "GraphicsStructures/Morph.h"
-#include "TintBlock.h"
-
 template <> GraphicsStructures::Morph *Multithreading::SynchSafePointer<GraphicsStructures::Morph>::Get();
 
-#include "CResGFF.h"
-#include "Gff4/BlockRef.h"
-#include "CExoGFF.h"
-#include "CCItem.h"
-#include "CClientOptions.h"
-#include "ECBase/ECDynArray.h"
 #include "Graphics/IRenderableNode.h"
-#include "GraphicsStructures/GraphicsStructuresManager.h"
-#include "TintFile.h"
-#include <math.h>
-#include <string.h>
-#include "CCCreature.h"
 
 static __forceinline void *TemplateResourceAddress(const CResRef &resource)
 {
@@ -137,9 +105,7 @@ static __forceinline void SetMorphNamed(CAppearance *appearance, const ECBase::E
     appearance->SetMorphName(&name);
 }
 
-#include "ECBase/ECHashParams.h"
 #include "TwoDimArrayCache.h"
-#include "dao_vc8_intrin.h"
 
 typedef TwoDimArrayCache::Entry *EntryPtr;
 

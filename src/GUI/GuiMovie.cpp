@@ -1,22 +1,13 @@
 #include "PCH/GUIPCH.h"
-#include "GuiMovie.h"
-#include "ECBase/ECStringHashParams.h"
 #include "GUI/ScaleformTokenObserver.h"
 #include "GUI/GUISystem.h"
 #include "Eclipse/IGraphicsInternal.h"
 #include "Renderer/ScaleformRenderer.h"
 #include "Renderer/GTextureD3D9Impl.h"
 #include "TexManager/TextureManager.h"
-#include <vector>
-#include <string.h>
-#include <windows.h>
-#include "gfx/GFxPlayer.h"
-#include "gfx/GFxEvent.h"
 #include "gfx/GFxImageResource.h"
-#include "gfx/GImageInfo.h"
 #include "GFxMovieView.h"
 #include "Multithreading/ScopedLock.h"
-#include "GUI/GUIManager.h"
 
 typedef StringMap<void *, ECBase::ECString>::Map::_Mybase VoidPtrStringHash;
 typedef stdext::_Hmap_traits<ECBase::ECString, void *, VoidPtrStringHash::key_compare,

@@ -2,18 +2,12 @@
 // (tools/tu_restore.py).
 
 #include "PCH/ResourcesPCH.h"
-#include "ECBase/ECList.h"
-#include "ECBase/ECString.h"
 #include "ECResMan/ResMan.h"
-#include "ECResMan/ResourceSource.h"
 #include "ECResMan/RIMSource.h"
 #include "ECResMan/DirectorySource.h"
-#include "ECResMan/ErfSource.h"
 #include "ECResMan/DeleteSourceTask.h"
 #include "ECResMan/RIMLoadTask.h"
 #include "Multithreading/ThreadManager.h"
-#include "Resource.h"
-#include "dao_vc8_intrin.h"
 
 namespace ECBase
 {
@@ -44,13 +38,9 @@ typedef Map<unsigned int, void *>::Tree MakerMap;
 typedef std::_Tree<std::_Tmap_traits<unsigned int, void *, MakerMap::key_compare, MakerMap::allocator_type, false> >
     MakerTree;
 
-#include "ECResMan/NameList.h"
-
 template __declspec(noinline) void std::list<ECBase::ECString>::push_back(const ECBase::ECString &);
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
-
-#include <stddef.h>
 
 namespace
 {
@@ -77,12 +67,8 @@ typedef char StdOffset0_mutex[offsetof(StdLayoutClass0, mutex) == 0x6C ? 1 : -1]
 } // namespace
 
 #include "ECResMan.h"
-#include <windows.h>
-#include <vector>
 
 extern ECBase::ECString g_emptyString;
-
-#include "ECResMan/RimMap.h"
 
 typedef ECResMan::RimMap::Map RimTable;
 typedef stdext::_Hmap_traits<ECBase::ECString, ECResMan::RimEntry, RimTable::key_compare, RimTable::allocator_type,
@@ -1160,5 +1146,3 @@ bool ECResMan::ResMan::LoadRim(ECBase::ECString *name, bool async, void *a, void
 __declspec(noinline) void ECResMan::ResMan::NotifyResourceChanged(const ECBase::ECString *)
 {
 }
-
-// FUNCTION: 0x005CB3F0 StringMap<Core::ListQueue<ECResMan::ResourceSource *> *,ECBase::ECString>::StringMap<Core::ListQueue<ECResMan::ResourceSource *> *,ECBase::ECString>

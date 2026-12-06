@@ -6,20 +6,11 @@
 #include "Renderer/ScaleformRenderer.h"
 #include "Renderer/GTextureD3D9Impl.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
-#include "Graphics.h"
-#include "Graphics/GraphicsDriver.h"
 #include "Graphics/MaterialShaderManager.h"
 #include "Graphics/MaterialVertexShader.h"
 #include "Graphics/MaterialPixelShader.h"
-#include "Graphics/Texture.h"
 #include "Graphics/TextureInternal.h"
-#include "Multithreading/SynchSafePointer.h"
-#include "ECBase/ECString.h"
-#include "ECMemory/ECMemory.h"
-#include <string.h>
-#include <math.h>
 #include "D3DDriver/D3DViewport.h"
-#include <string>
 
 bool g_scaleformVertexCacheEnabled;
 

@@ -6,30 +6,11 @@
 
 #include "PCH/ResourcesPCH.h"
 #include "CResGFF.h"
-#include <string.h>
-#include "Resources.h"
-#include "Elem16.h"
-#include <string>
-#include "ECBase/ECString.h"
-#include "LocString.h"
-#include <windows.h>
-#include "Messages/GFxValueDataStream.h"
-#include "MessageRegistry.h"
-#include <istream>
 #include "IdMap.h"
-#include "Messages/InputStringDataStream.h"
-#include "Messages/Message.h"
 #include "Messages/MessageFactoryRegistry.h"
-#include "StringMap.h"
 #include "Messages/PostedMessage.h"
-#include "SmartData/TokenManager.h"
-#include "SmartData/IAttribute.h"
-#include <deque>
-#include "CResRef.h"
-#include "dao_vc8_intrin.h"
 #include "EngineServices.h"
 #include "ECLog.h"
-#include "ECFileAccess/Aliases.h"
 
 void operator delete(void *p) throw();
 

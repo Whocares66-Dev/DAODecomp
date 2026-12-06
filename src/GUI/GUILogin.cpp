@@ -3,10 +3,7 @@
 
 #include "PCH/GUIPCH.h"
 #include "ErrorResultMessage.h"
-#include "ECBase/ECString.h"
-#include "VC8StringOperations.h"
 #include "SetForwardingIdMessage.h"
-#include "Messages/DataStream.h"
 
 Messages::ClassInfo ErrorResultMessage::s_classInfo = {-1, 0};
 
@@ -18,24 +15,7 @@ unsigned int ErrorResultMessage::GetType::s_guard;
 #include "GUTF8Util.h"
 #include "MessageRegistry.h"
 #include "DoLoginMessage.h"
-#include "Messages/Message.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#include "Messages/MessageObserver.h"
-#include "SmartData/IAttribute.h"
-#include "Messages/Observer.h"
-#include "Messages/MessageReceiver.h"
-#include "ECBase/ECDynArray.h"
-#include "ECBase/ECHashMap.h"
-#include "ECBase/ECHashParams.h"
-#include "GUI/GUIScene.h"
-#include "SmartData/Attribute.h"
-#include "SmartData/IndexedPointerMemberLookup.h"
-#include "SmartData/InternalStorage.h"
-#include "SmartData/NamedMemberLookup.h"
-#include "SmartData/NoMemberLookup.h"
-#include "SmartData/ObserverNotification.h"
-#include "SmartData/SmartObject.h"
-#include "LocString.h"
 #include "DoLogoutMessage.h"
 #include "DoCancelLoginMessage.h"
 #include "BeginAccountCreationFlowMessage.h"
@@ -49,22 +29,11 @@ unsigned int ErrorResultMessage::GetType::s_guard;
 #include "CancelTOSMessage.h"
 #include "EclipseGame.h"
 #include "OnlineFeatures.h"
-#include "CClientOptions.h"
 #include "ContentManager.h"
-#include "IGUISystem.h"
 #include "GUI/DragonAgeGUISystem.h"
-#include "GUIISOEntry.h"
 #include "BuyDownloadMessage.h"
 #include "PopupData.h"
-#include "CCParty.h"
 #include "GameModeController.h"
-#include "Notifications.h"
-#include "AddInStatusMessage.h"
-#include "AddInsManager.h"
-#include "GUI/GUIContentManager.h"
-#include "FilteredGroupedItemView.h"
-#include "GUI/GUISystem.h"
-#include "GUI/GUIManager.h"
 #include "Eclipse/IGraphicsInternal.h"
 #include "SmartData/TokenManager.h"
 #include "Messages/MessageFactoryRegistry.h"
@@ -1460,13 +1429,13 @@ GUI::GUILogin::~GUILogin()
 }
 
 // FUNCTION: 0x0061C980
-Messages::ClassInfo *GUI::GUILogin::GetClassInfo()
+inline Messages::ClassInfo *GUI::GUILogin::GetClassInfo()
 {
     return StaticClassInfo();
 }
 
 // FUNCTION: 0x0061C9B0
-void GUI::GUIScene::RegisterClass()
+inline void GUI::GUIScene::RegisterClass()
 {
     Messages::ClassInfo *info = static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)();
     if (info->id == -1)
@@ -1484,7 +1453,7 @@ GUI::GUIScene::GUIScene(const GUIScene &other)
 }
 
 // FUNCTION: 0x0061CAE0
-Messages::ClassInfo *GUI::GUIScene::GetClassInfo()
+inline Messages::ClassInfo *GUI::GUIScene::GetClassInfo()
 {
     return static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)();
 }
@@ -1703,6 +1672,34 @@ template <> inline Handler_0x0061E3F0::MemberFunctionMessageHandler()
 {
     SetHandlerFn(&GUI::GUILogin::HandleMessage_CancelAccountCreationMessage);
 }
+
+// FUNCTION: 0x0061D970 MessageFactoryRegistry::RegisterText<DoLoginMessage>
+
+// FUNCTION: 0x0061DA30 MessageFactoryRegistry::RegisterText<DoLogoutMessage>
+
+// FUNCTION: 0x0061DAF0 MessageFactoryRegistry::RegisterText<DoCancelLoginMessage>
+
+// FUNCTION: 0x0061DBB0 MessageFactoryRegistry::RegisterText<ErrorResultMessage>
+
+// FUNCTION: 0x0061DC70 MessageFactoryRegistry::RegisterText<BeginAccountCreationFlowMessage>
+
+// FUNCTION: 0x0061DD30 MessageFactoryRegistry::RegisterText<UpdateCountrySelectionMessage>
+
+// FUNCTION: 0x0061DDF0 MessageFactoryRegistry::RegisterText<UpdateLanguageSelectionMessage>
+
+// FUNCTION: 0x0061DEB0 MessageFactoryRegistry::RegisterText<DoCreateAccountMessage>
+
+// FUNCTION: 0x0061DF70 MessageFactoryRegistry::RegisterText<CancelAccountCreationMessage>
+
+// FUNCTION: 0x0061E030 MessageFactoryRegistry::RegisterText<ViewTOSMessage>
+
+// FUNCTION: 0x0061E0F0 MessageFactoryRegistry::RegisterText<CancelTOSMessage>
+
+// FUNCTION: 0x0061E1B0 MessageFactoryRegistry::RegisterText<AcceptTOSMessage>
+
+// FUNCTION: 0x0061E270 MessageFactoryRegistry::RegisterText<HandleOptionChangesMessage>
+
+// FUNCTION: 0x0061E330 MessageFactoryRegistry::RegisterText<SetForwardingIdMessage>
 
 // FUNCTION: 0x0061E3F0
 void GUI::GUILogin::RegisterHandler_CancelAccountCreationMessage()

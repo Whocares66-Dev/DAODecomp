@@ -1,8 +1,5 @@
 #include "PCH/ResourcesPCH.h"
-#include "CBWCXor.h"
 #include "CBWCBlowFish.h"
-#include "ECFileAccess/Aliases.h"
-#include "dao_vc8_intrin.h"
 
 extern const unsigned int DAT_00AF0444;
 
@@ -14,7 +11,6 @@ extern const unsigned int DAT_00AF0458;
 #include "MD5.h"
 #include "EclipseGame.h"
 #include "OnlineFeatures.h"
-#include <string.h>
 #include "ECResMan/ResMan.h"
 #include "ECResMan/TypeList.h"
 

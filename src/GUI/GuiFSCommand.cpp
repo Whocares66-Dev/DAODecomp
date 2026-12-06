@@ -4,184 +4,32 @@
 #include "PCH/GUIPCH.h"
 #include "PlayMovieMessage.h"
 #include "MapWithDescriptor.h"
-#include "Messages/DataStream.h"
-#include "ECBase/ECString.h"
 #include "StopMovieMessage.h"
 #include "PushGUIScreenMessage.h"
-#include "VC8StringOperations.h"
 
 Messages::ClassInfo PushGUIScreenMessage::s_classInfo = {-1, 0};
 
 unsigned int PushGUIScreenMessage::GetType::s_guard;
 
-#include "ECBase/ECDynArray.h"
 #include "CCModule.h"
-#include "CSAreaList.h"
-#include "ObjectTimer.h"
-#include "SmartData/Attribute.h"
-#include "EventListener.h"
-#include <string>
-#include <new>
-#include <intrin.h>
-#include <xmmintrin.h>
-#include "CGameObject.h"
-#include "CGameObjectArray.h"
-#include "CResIFO.h"
-#include "CResGFF.h"
-#include "AIMaster.h"
-#include "SharedCharacterStage.h"
-#include "CResRef.h"
-#include "Resources.h"
-#include "CScriptEvent.h"
-#include "CVirtualMachine.h"
-#include "ScriptCache.h"
-#include "CCArea.h"
-#include "CCObject.h"
-#include "ArmyControl.h"
-#include "WorldMap.h"
-#include "Journal.h"
-#include "TutorialControl.h"
-#include "Core/Vector.h"
 #include "CClientExoApp.h"
-#include "CCPlayer.h"
-#include "CCCreature.h"
-#include "SaveGame.h"
-#include "Gff4/Field.h"
-#include "Gff4/BlockRef.h"
-#include "Gff4/ImageView.h"
-#include "Gff4/StructReader.h"
-#include "ScriptVariableTable.h"
-#include "ModuleResourceManager.h"
-#include "GameModeLoading.h"
-#include "GameModeLoadingState.h"
-#include "GameModeController.h"
 #include "CRules.h"
-#include "GdaStore.h"
-#include "C2DASource.h"
-#include "GameModeLoadingData.h"
 #include "EclipseGame.h"
-#include "AddInsManager.h"
 #include "OnlineFeatures.h"
-#include "OfferManager.h"
-#include "GroupHostility.h"
-#include "CAmbientDialogManager.h"
 #include "WorldDatabase.h"
-#include "Multithreading/SynchSafeDeleteQueue.h"
-#include "SpellRimSlots.h"
-#include "GdaTables.h"
-#include "Gff4/FieldIds.h"
-#include "Game/ScriptConstants.h"
-
-template <>
-inline __declspec(noinline) void ECBase::ECDynArray<EventListenerEntry *>::InsertAt(EventListenerEntry *const &value,
-                                                                                    unsigned int index)
-{
-    if (index < this->size())
-        this->insert(this->begin() + index, value);
-    else
-        this->push_back(value);
-}
-
-// The exe inlines the release (PreloadCifResources 0x00602780).
-inline Resources::~Resources()
-{
-    Release();
-}
-
-typedef std::pair<ECBase::ECString, ECBase::ECString> MiniMapPair;
-
-void __cdecl _invalid_parameter_noinfo();
-
-extern const unsigned char DAT_00B593FA;
-
-extern const unsigned char DAT_00B59402;
-
-extern const bool DAT_00B59409;
-
-extern const unsigned int DAT_00AF0468;
-
-extern int g_timeBeforeDecay;
-
-extern ECBase::ECString g_emptyString;
-
-template <class T> static __forceinline T &DynArrayGetNoCheck(ECBase::ECDynArray<T> &arr, unsigned int i)
-{
-    if (i < arr.InlineSize())
-    {
-        _ReadWriteBarrier();
-        return *(T *)(i * sizeof(T) + (char *)arr.RawFirstRef());
-    }
-    return ECBase::ECDynArray<T>::s_default;
-}
-
-template <class T> static __forceinline bool DynArrayIsValid(const ECBase::ECDynArray<T> &arr, unsigned int i)
-{
-    return arr.RawFirst() != 0 && i < arr.InlineSize();
-}
-
-template <class T> static __forceinline unsigned VolatileDynSize(volatile ECBase::ECDynArray<T> *arr)
-{
-    ECBase::ECDynArray<T> *nc = const_cast<ECBase::ECDynArray<T> *>(arr);
-    T *p = *static_cast<T *volatile *>(&nc->RawFirstRef());
-    return p ? (unsigned)(*static_cast<T *volatile *>(&nc->RawLastRef()) - p) : 0;
-}
-
-template <class T> static __forceinline T &VolatileDynAt(volatile ECBase::ECDynArray<T> *arr, unsigned index)
-{
-    if (index < VolatileDynSize(arr))
-        return const_cast<ECBase::ECDynArray<T> *>(arr)->RawFirst()[index];
-    return ECBase::ECDynArray<T>::s_default;
-}
-
-struct SmallImage
-{
-    unsigned char *data;
-    unsigned size;
-    SmallImage(void *d, unsigned s) : data((unsigned char *)d), size(s)
-    {
-    }
-};
-
-struct __declspec(align(16)) Align16
-{
-    float x, y, z, w;
-};
-
-struct ModuleIdInfo
-{
-    char id[32];
-    int creator;
-    unsigned version;
-};
-
 #include "GuiFSCommand.h"
 #include "GUI/ScaleformManager.h"
 #include "GUI/GUIManager.h"
-#include <windows.h>
 #include "InputModes.h"
-#include "InputModeGroup.h"
 #include "GuiMovie.h"
-#include "GUTF8Util.h"
-#include "gfx/GFxPlayer.h"
-#include <vector>
 #include "Input/InputNameTable.h"
-#include "PartyTactics.h"
-#include <stdlib.h>
 #include "WideStringStream.h"
-#include "CCItem.h"
-#include "CCCreatureStats.h"
 #include "GuiAbilityRecords.h"
 #include "SmartData/TokenManager.h"
 #include "SmartData/NullAttribute.h"
 #include "SmartData/MemberIterator.h"
 #include "DateTimeLocalization.h"
-#include "LocString.h"
-#include "Input.h"
-#include "IGUISystem.h"
 #include "MessageRegistry.h"
-#include "Messages/PostedMessage.h"
-#include <deque>
-#include "ECBase/ECDynArrayOps.h"
 // <windows.h> names these as macros; the class methods keep their own names
 #undef SendMessage
 #undef PostMessage
@@ -236,7 +84,7 @@ template __declspec(noinline) bool std::vector<ECBase::ECString>::empty() const;
 
 void ReplaceDesignerTags(ECBase::ECString *text);
 
-ECBase::ECDynArray<ECBase::ECString> g_guiContextStack(0);
+extern ECBase::ECDynArray<ECBase::ECString> g_guiContextStack;
 
 // GUIManager::PlaySound (declared void*) takes the event name by reference
 __forceinline void PlayEvent(const ECBase::ECString &eventName)
@@ -252,21 +100,8 @@ static __forceinline void EraseGuiStrings(GuiStringVector &strings, GuiStringVec
     strings.erase(first, last);
 }
 
-#include "CClientOptions.h"
-#include "CCParty.h"
 #include "Eclipse/GroupedInputMappings.h"
-#include <string.h>
-#include <wchar.h>
-#include <stdarg.h>
-#include <xstring>
-#include "GUI/GUISystem.h"
-#include "GUI/HighlightInfo.h"
-#include "ECResMan/ResMan.h"
-#include "GUI/TournamentScoreboardEntry.h"
-#include "ECFileAccess/Aliases.h"
 #include "GUI/DragonAgeGUISystem.h"
-#include "LockerUploadRequest.h"
-#include "PopupData.h"
 
 // From src/GUI/0x004CA960_Crc32.cpp
 // Candidate for 0x004CA960 Crc32.
@@ -286,10 +121,7 @@ void ReleaseRims();
 } // namespace CharGen
 
 #include "GuiExternal.h"
-#include "Ability.h"
-#include "AbilityInstance.h"
 #include "Endian.h"
-#include "Messages/Message.h"
 
 extern AddInsManager g_addInsManager;
 
@@ -309,10 +141,6 @@ static __forceinline unsigned int GetObjectId(const GFxValue &arg)
 {
     return (unsigned int)arg.GetNumber();
 }
-
-#include "Messages/GFxValueDataStream.h"
-#include "SmartData/IAttribute.h"
-#include "GuiCommands.h"
 
 // the CRC of the narrowed name over the wide name's length: the narrow copy is
 // made before the length is read
@@ -1894,24 +1722,25 @@ MapWithDescriptor DAT_00c31514((LocString()));
 MapWithDescriptor DAT_00c3154c((LocString()));
 ECBase::ECString DAT_00c31584(L"paperdoll");
 ECBase::ECString DAT_00c315a0(L"player");
+ECBase::ECDynArray<ECBase::ECString> g_guiContextStack(0);
 ECBase::ECString DAT_00c315cc;
 
 // FUNCTION: 0x00ACF3B0 `dynamic initializer for 'DAT_00c314a4''
 // FUNCTION: 0x00ACF3E0 `dynamic initializer for 'DAT_00c314dc''
 // FUNCTION: 0x00ACF410 `dynamic initializer for 'DAT_00c31514''
 // FUNCTION: 0x00ACF440 `dynamic initializer for 'DAT_00c3154c''
+// FUNCTION: 0x00ACF470 `dynamic initializer for 'DAT_00c31584''
+// FUNCTION: 0x00ACF490 `dynamic initializer for 'DAT_00c315a0''
+// FUNCTION: 0x00ACF4B0 `dynamic initializer for 'g_guiContextStack''
+// FUNCTION: 0x00ACF4D0 `dynamic initializer for 'DAT_00c315cc''
+// FUNCTION: 0x00AD5C10 `dynamic atexit destructor for 'DAT_00c31584''
+// FUNCTION: 0x00AD5C20 `dynamic atexit destructor for 'DAT_00c315a0''
+// FUNCTION: 0x00AD5C30 `dynamic atexit destructor for 'DAT_00c315cc''
+// FUNCTION: 0x00AD5C40 `dynamic atexit destructor for 'g_guiContextStack''
 // FUNCTION: 0x00AD5C50 `dynamic atexit destructor for 'DAT_00c314a4''
 // FUNCTION: 0x00AD5C60 `dynamic atexit destructor for 'DAT_00c314dc''
 // FUNCTION: 0x00AD5C70 `dynamic atexit destructor for 'DAT_00c31514''
 // FUNCTION: 0x00AD5C80 `dynamic atexit destructor for 'DAT_00c3154c''
-// FUNCTION: 0x00ACF470 `dynamic initializer for 'DAT_00c31584''
-// FUNCTION: 0x00AD5C10 `dynamic atexit destructor for 'DAT_00c31584''
-// FUNCTION: 0x00ACF490 `dynamic initializer for 'DAT_00c315a0''
-// FUNCTION: 0x00AD5C20 `dynamic atexit destructor for 'DAT_00c315a0''
-// FUNCTION: 0x00ACF4B0 `dynamic initializer for 'g_guiContextStack''
-// FUNCTION: 0x00AD5C40 `dynamic atexit destructor for 'g_guiContextStack''
-// FUNCTION: 0x00ACF4D0 `dynamic initializer for 'DAT_00c315cc''
-// FUNCTION: 0x00AD5C30 `dynamic atexit destructor for 'DAT_00c315cc''
 
 // FUNCTION: 0x0051F550 ECBase::ECDynArray<ECBase::ECString>::IndexOf
 
