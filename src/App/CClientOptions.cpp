@@ -341,9 +341,6 @@ static __forceinline void InitOption(SmartData::SmartObject &obj, SmartData::Att
 #undef CreateDirectory
 #endif
 
-template <>
-Graphics::DisplayModeEntry ECBase::ECDynArray<Graphics::DisplayModeEntry>::s_default = Graphics::DisplayModeEntry();
-
 namespace SmartData
 {
 template <>
@@ -1745,6 +1742,9 @@ MapWithDescriptor DAT_00c3297c((LocString()));
 MapWithDescriptor DAT_00c329b4((LocString()));
 
 MapWithDescriptor DAT_00c329ec((LocString()));
+
+template <>
+Graphics::DisplayModeEntry ECBase::ECDynArray<Graphics::DisplayModeEntry>::s_default = Graphics::DisplayModeEntry();
 
 // FUNCTION: 0x00AD0230 `dynamic initializer for 'DAT_00c32944''
 // FUNCTION: 0x00AD0260 `dynamic initializer for 'DAT_00c3297c''
