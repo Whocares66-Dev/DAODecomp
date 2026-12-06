@@ -117,6 +117,10 @@ template <> inline __declspec(noinline) void std::vector<void *>::_Tidy()
 
 #include "OC3Ent/Face/FxActorInstance.h"
 #include "OC3Ent/Face/FxString.h"
+#include "OC3Ent/Face/FxArrayBaseCopy.h"
+#include "OC3Ent/Face/FxWString.h"
+#include <string.h>
+#include <wchar.h>
 
 typedef StringMap<unsigned int, ECBase::ECString>::Map BoneHashMap;
 
@@ -185,6 +189,44 @@ void __cdecl FacialAnimation::FacialAnimationManager::Free(void *p, unsigned int
     s_allocatedBytes = s_allocatedBytes - size;
 }
 
+// FaceFX's string members (header code of the SDK): this object emits them, and FaceFX.lib's objects call this
+// object's copies (FxString(const char *, unsigned) from FxSDK, FxRefString, the link functions ...).
+// FUNCTION: 0x0084C660
+wchar_t *__cdecl OC3Ent::Face::FxWString::WidenChars(wchar_t *dst, const char *src, unsigned int n)
+{
+    unsigned int i = 0;
+    if (n <= 0u)
+        goto done;
+    do
+    {
+        dst[i] = (wchar_t)btowc((int)src[i]);
+        ++i;
+    } while (i < n);
+done:
+    return dst;
+}
+
+// FUNCTION: 0x0084C6A0
+OC3Ent::Face::FxWString::FxWString(const char *ansi)
+{
+    unsigned int n = strlen(ansi);
+    unk4 = (n + 1) * 2;
+    data = (wchar_t *)FxAlloc(unk4);
+    WidenChars(data, ansi, n);
+    data[n] = 0;
+}
+
+// FUNCTION: 0x0084C6F0
+OC3Ent::Face::FxWString::~FxWString()
+{
+    if (data)
+    {
+        OC3Ent::Face::FxFree(data, unk4);
+        data = 0;
+        unk4 = 0;
+    }
+}
+
 // From
 // src/Animation/0x0084C720_FacialAnimation_FacialAnimationManager_Initialize.cpp
 // FUNCTION: 0x0084C720
@@ -238,6 +280,63 @@ OC3Ent::Face::FxAnimSet *__cdecl CreateFxAnimSet(void);
 OC3Ent::Face::FxAnimSet *__cdecl FacialAnimation::CreateFxAnimSet(void)
 {
     return new OC3Ent::Face::FxAnimSet();
+}
+
+// FUNCTION: 0x0084C8D0
+OC3Ent::Face::FxString::FxString(unsigned reserve) : buf(reserve == 0 ? 0 : reserve + 1)
+{
+}
+
+// FUNCTION: 0x0084C930
+OC3Ent::Face::FxString::FxString(const char *__restrict str, unsigned int len)
+{
+    if (str)
+    {
+        if (len == 0xFFFFFFFF)
+        {
+            len = strlen(str);
+        }
+        if (len)
+        {
+            FxArrayBase<char> temp(len + 1);
+            memcpy(temp.data, str, len);
+            temp.length = len;
+            buf.Swap(temp);
+            buf.data[buf.length] = 0;
+        }
+    }
+}
+
+// FUNCTION: 0x0084CA40
+OC3Ent::Face::FxString OC3Ent::Face::FxString::Substring(unsigned int pos, unsigned int count)
+{
+    if (pos < buf.length)
+    {
+        if (count == 0xFFFFFFFF)
+            count = buf.length - pos;
+        return FxString(buf.data + pos, count);
+    }
+    else
+    {
+        return FxString(0);
+    }
+}
+
+// FUNCTION: 0x0084CA90
+OC3Ent::Face::FxWString OC3Ent::Face::FxString::ToWide()
+{
+    if (buf.data == 0)
+    {
+        void *p = OC3Ent::Face::FxAlloc(0x10);
+        void *old = buf.data;
+        buf.data = (char *)p;
+        unsigned int oldSize = buf.size;
+        buf.size = 0x10;
+        *(volatile int *)&buf.length = 0;
+        OC3Ent::Face::FxFree(old, oldSize);
+    }
+    ((char *)buf.data)[buf.length] = 0;
+    return FxWString((const char *)buf.data);
 }
 
 namespace FacialAnimation
