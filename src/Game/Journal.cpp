@@ -568,10 +568,10 @@ SetActiveQuestMessage::SetActiveQuestMessage(const SetActiveQuestMessage &other)
 }
 
 // FUNCTION: 0x006EAEE0
-inline DAO_IMPLEMENT_CLASS_INFO(Journal, SmartData::SmartObject::StaticClassInfo())
+inline DAO_IMPLEMENT_CLASS_INFO(Journal, SmartData::SmartObject::StaticClassInfo());
 
-    // FUNCTION: 0x006EAF40
-    void Journal::SetStoryText(LocString *tlkString)
+// FUNCTION: 0x006EAF40
+void Journal::SetStoryText(LocString *tlkString)
 {
     storyText.resolved = tlkString->resolved;
     storyText.stringId = tlkString->stringId;

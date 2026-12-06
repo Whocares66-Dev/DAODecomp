@@ -144,11 +144,11 @@ template <> inline CharGenStartAppearanceHandler::MemberFunctionMessageHandler()
     SetHandlerFn(&GUI::GUICharGen::HandleMessage_CharGenStartAppearanceSceneMessage);
 }
 
+namespace GUI
+{
 // The implicit destructor (a jump to GUIScene's); the linker folds the other scene classes' copies into this one.
 // FUNCTION: 0x00733930 GUI::GUICharGenBase::~GUICharGenBase
 
-namespace GUI
-{
 // FUNCTION: 0x00733940
 GUILevelUp::~GUILevelUp()
 {
@@ -371,4 +371,3 @@ GUILevelUp::GUILevelUp() : GUICharGenBase(L"LevelUp", 8)
 }
 
 } // namespace GUI
-

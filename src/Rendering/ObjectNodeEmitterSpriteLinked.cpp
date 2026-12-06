@@ -107,11 +107,8 @@ template <class T> void ObjectNodeEmitterSpriteLinked<T>::GetMemoryFootprint(int
     *otherBytes += other;
 }
 
-} // namespace GraphicsStructures
 // FUNCTION: 0x00550650 GraphicsStructures::ParticleVertexStandard::SetParticleVertexStandard
 
-namespace GraphicsStructures
-{
 // FUNCTION: 0x005846E0
 template <> ObjectNodeEmitterSpriteLinked<SpriteParticle>::~ObjectNodeEmitterSpriteLinked()
 {

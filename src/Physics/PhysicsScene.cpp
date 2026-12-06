@@ -630,6 +630,8 @@ bool Physics::PhysicsScene::GroupsMaskEquals(const NxGroupsMask &a, const NxGrou
     return false;
 }
 
+namespace Physics
+{
 // The base's inline virtual, emitted with its vftable.
 // FUNCTION: 0x00821570 NXU_userNotify::NXU_preNotifySceneInstance
 
@@ -637,8 +639,6 @@ bool Physics::PhysicsScene::GroupsMaskEquals(const NxGroupsMask &a, const NxGrou
 
 // FUNCTION: 0x008219F0 NxBoxControllerDesc::isValid
 
-namespace Physics
-{
 // FUNCTION: 0x00821A40
 void PhysicsActorPairFiltering::onActorPairs(NxActorPairFilter *pairs, NxU32 count)
 {

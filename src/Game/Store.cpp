@@ -249,10 +249,10 @@ static __forceinline void AddField(Gff4::Template *builder, unsigned int id, uns
 // Keep the original register result for these side-effect-only overrides.
 
 // FUNCTION: 0x007EB340
-inline DAO_IMPLEMENT_CLASS_INFO(Store, SmartData::SmartObject::StaticClassInfo())
+inline DAO_IMPLEMENT_CLASS_INFO(Store, SmartData::SmartObject::StaticClassInfo());
 
-    // FUNCTION: 0x007EB3A0
-    int Store::LoadTemplate(void *resref, bool skipItems, int unused)
+// FUNCTION: 0x007EB3A0
+int Store::LoadTemplate(void *resref, bool skipItems, int unused)
 {
     CExoGFF *gff = new CExoGFF(resref, 0x803);
     if (gff->loaded == 0)

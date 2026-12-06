@@ -94,9 +94,10 @@ Eclipse::DAThreadManager::~DAThreadManager()
 // FUNCTION: 0x00401040 std::bad_alloc::bad_alloc
 template Gff4::Template ECBase::ECDynArray<Gff4::Template>::s_default;
 
-// FUNCTION: 0x00401740 ECBase::ECDynArray<Multithreading::Thread* >::Back
 namespace Eclipse
 {
+// FUNCTION: 0x00401740 ECBase::ECDynArray<Multithreading::Thread* >::Back
+
 // FUNCTION: 0x004017D0
 void DAThreadManager::Initialize(bool singleThreaded)
 {
