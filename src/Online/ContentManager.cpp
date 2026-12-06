@@ -155,9 +155,7 @@ typedef ECBase::ECDynArray<PRCInstalledContent *> ContentArray;
 
 static __forceinline PRCInstalledContent *&ContentAt(ContentArray *a, unsigned n)
 {
-    if (!(n < a->InlineSize()))
-        _invalid_parameter_noinfo();
-    PRCInstalledContent **slot = &a->RawFirstRef()[n];
+    PRCInstalledContent **slot = &a->ElementAt(n);
     _ReadWriteBarrier();
     return *slot;
 }
