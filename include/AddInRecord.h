@@ -35,39 +35,29 @@ class AddInRecord
     bool b15e;    // +0x15E requires authorization
     bool b15f;    // +0x15F authorized
     bool b160;    // +0x160 had authentication failures
-    unsigned char pad161;
-    unsigned char pad162;
-    unsigned char pad163;
     int i164;
     int rootSourceMountCount;
     unsigned char b16c;
-    unsigned char pad16d;
-    unsigned char pad16e;
-    unsigned char pad16f;
     int addInState;
     bool b174; // +0x174 details viewed
     unsigned char b175;
     unsigned char b176;
     bool b177; // +0x177 the game version check's result
     int i178;
-    ECBase::ECString w17c;                                    // +0x17C the localized texts: default, then
-    ECBase::ECString w198;                                    //   fr-fr
-    ECBase::ECString w1b4;                                    //   it-it
-    ECBase::ECString w1d0;                                    //   de-de
-    ECBase::ECString w1ec;                                    //   es-es
-    ECBase::ECString w208;                                    //   pl-pl
-    ECBase::ECString w224;                                    //   ru-ru
-    ECBase::ECString w240;                                    //   pseudo
-    ECBase::ECString w25c;                                    //   cs-cz
-    ECBase::ECString w278;                                    //   hu-hu
-    ECBase::ECDynArray<PrereqItem> v294;                      // +0x294
-    ~AddInRecord();                                           // 0x00484600
-    AddInRecord(const AddInRecord &source);                   // 0x005D8FD0
-    AddInRecord &operator=(const AddInRecord &source);        // 0x005D8BB0
-    bool UidEqualsNoCase(void *other);                        // 0x005ECA90
-    void CheckGameVersion();                                  // 0x005EDDE0
-    void *GetLocalizedText();                                 // 0x005EDEE0
-    static bool __stdcall Less(AddInRecord a, AddInRecord b); // 0x005F2170
+    ECBase::ECString w17c;               // +0x17C the localized texts: default, then
+    ECBase::ECString w198;               //   fr-fr
+    ECBase::ECString w1b4;               //   it-it
+    ECBase::ECString w1d0;               //   de-de
+    ECBase::ECString w1ec;               //   es-es
+    ECBase::ECString w208;               //   pl-pl
+    ECBase::ECString w224;               //   ru-ru
+    ECBase::ECString w240;               //   pseudo
+    ECBase::ECString w25c;               //   cs-cz
+    ECBase::ECString w278;               //   hu-hu
+    ECBase::ECDynArray<PrereqItem> v294; // +0x294
+    bool UidEqualsNoCase(void *other);   // 0x005ECA90
+    void CheckGameVersion();             // 0x005EDDE0
+    void *GetLocalizedText();            // 0x005EDEE0
 };
 
 // sorts the records by sortKey (the operator< the address library names at

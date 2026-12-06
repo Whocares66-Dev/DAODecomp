@@ -18,7 +18,7 @@
 
 bool IsLogSuppressed();
 
-unsigned int g_renderThreadId;
+extern unsigned int g_renderThreadId;
 
 extern unsigned int g_streamingThreadId;
 
