@@ -394,6 +394,14 @@ void CClientExoApp::DeleteSaveGame()
     }
 }
 
+// FUNCTION: 0x005D4A50
+inline __declspec(noinline) Messages::ClassInfo *CClientExoApp::StaticClassInfo()
+{
+    DAO_CLASS_INFO_BODY(SmartData::SmartObject::StaticClassInfo())
+}
+
+// FUNCTION: 0x005D4AB0 GameModeData::~GameModeData
+
 // From src/App/0x005D4F20_CClientExoApp_SetGUISystem.cpp
 // FUNCTION: 0x005D4F20
 bool CClientExoApp::SetGUISystem(IGUISystem *sys)
