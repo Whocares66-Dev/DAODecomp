@@ -1,7 +1,6 @@
 // The original translation unit of the object 0x00465F20..0x004662A0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
-#include "PCH/GraphicsPCH.h"
 #include "Renderer/RenderContext.h"
 #include "Math/Matrix4x4f.h"
 #include "Math/PointUA4f.h"

@@ -568,6 +568,7 @@ void GraphicsStructures::ObjectNodeMesh::CollectResourceFootprint(void *visitor)
 bool GraphicsStructures::ObjectNodeMesh::SetTintColor(void *tintPtr)
 {
     float *tint = (float *)tintPtr;
+    // FUNCTION: 0x00AD5E60 `dynamic atexit destructor for 's_tintColorName''
     static ECBase::ECString s_tintColorName(L"mml_vTintColor");
     if (tint[0] >= 1.0f)
     {

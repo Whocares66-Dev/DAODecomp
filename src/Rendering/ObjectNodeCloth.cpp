@@ -1,7 +1,6 @@
 // The original translation unit of the object 0x00563500..0x005657D0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
-#include "PCH/GraphicsPCH.h"
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
@@ -296,6 +295,15 @@ static __forceinline const float *ScaleComponents(const Math::Vector4f &scale)
     return &scale.x;
 }
 
+struct ClothWindUpdate
+{
+    ClothWindUpdate()
+    {
+    }
+    Math::Vector4f wind;
+    Math::Vector4f position;
+};
+
 // FUNCTION: 0x00563950
 void GraphicsStructures::ObjectNodeCloth::Update()
 {
@@ -303,11 +311,7 @@ void GraphicsStructures::ObjectNodeCloth::Update()
     Vector3 *windPosition;
     NxCloth *cloth;
     Math::Vector4f cameraOffset;
-    struct
-    {
-        Math::Vector4f wind;
-        Math::Vector4f position;
-    } windUpdate;
+    ClothWindUpdate windUpdate;
     Math::Vector4f rotatedWind;
 
     physicsCloth->GetBoundingSphere(&clothBounds);

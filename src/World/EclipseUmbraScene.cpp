@@ -116,6 +116,22 @@ static __forceinline void SetRenderableFlags(Graphics::IRenderableNode *node, un
 // The local class's destructor, out of line: a jump into the imported Umbra::Commander::~Commander.
 // FUNCTION: 0x004662A0 NullCommander::~NullCommander
 
+// FUNCTION: 0x00466880
+void EclipseUmbraScene::BuildSceneDatabase()
+{
+    class NullCommander : public Umbra::Commander
+    {
+      public:
+        virtual void command(unsigned int)
+        {
+        }
+    } commander;
+
+    Eclipse::IGraphicsInternal *graphics = g_graphics;
+    camera->setParameters(graphics->vf40(), g_graphics->GetFrequency(), 3, 1.0f, 1.0f);
+    camera->resolveVisibility(&commander, 1, 0.0f);
+}
+
 } // namespace Renderer
 
 // FUNCTION: 0x004662D0
@@ -347,56 +363,6 @@ void EclipseUmbraScene::ReleaseUmbraBinding(UmbraBinding *binding)
     }
 }
 
-// FUNCTION: 0x00466880
-void EclipseUmbraScene::BuildSceneDatabase()
-{
-    class NullCommander : public Umbra::Commander
-    {
-      public:
-        virtual void command(unsigned int)
-        {
-        }
-    } commander;
-
-    Eclipse::IGraphicsInternal *graphics = g_graphics;
-    camera->setParameters(graphics->vf40(), g_graphics->GetFrequency(), 3, 1.0f, 1.0f);
-    camera->resolveVisibility(&commander, 1, 0.0f);
-}
-
-// FUNCTION: 0x00466930
-bool EclipseUmbraScene::ApplyCutoffToMesh(GraphicsStructures::ObjectNodeMesh *meshNode)
-{
-    __assume(meshNode != 0);
-    Graphics::IRenderableNode *node = meshNode;
-    Graphics::MaterialObjectInstance *material =
-        static_cast<Graphics::MaterialObjectInstance *>(node->GetMaterialInstance());
-    Graphics::MaterialStateOverride *overrideState = &material->stateOverride;
-    SetRenderableFlags(node, node->flags & ~1u);
-    if (cutoff >= 1.0f)
-    {
-        return false;
-    }
-    if (cutoff <= 0.0f)
-    {
-        SetRenderableFlags(node, node->flags | 1u);
-        return true;
-    }
-    if (!overrideState->SetMaterialOpacity(0, cutoff))
-    {
-        if (!overrideState->IsIdle())
-        {
-            return false;
-        }
-        overrideState->Reset(0);
-        overrideState->AddState(0xb, 1);
-        overrideState->AddState(5, 0xc);
-        overrideState->AddState(6, 0xd);
-        overrideState->SetMaterialOpacity(0, cutoff);
-    }
-    SetRenderableFlags(node, node->flags | 1u);
-    return false;
-}
-
 static __forceinline void SetSceneRow(Math::Matrix4x4f &matrix, unsigned row, float x, float y, float z, float w)
 {
     Math::Vector4f values(x, y, z, w);
@@ -518,6 +484,40 @@ bool EclipseUmbraScene::ApplyCutoffToNode(Graphics::IRenderableNode *node)
             }
         }
     }
+    return false;
+}
+
+// FUNCTION: 0x00466930
+bool EclipseUmbraScene::ApplyCutoffToMesh(GraphicsStructures::ObjectNodeMesh *meshNode)
+{
+    __assume(meshNode != 0);
+    Graphics::IRenderableNode *node = meshNode;
+    Graphics::MaterialObjectInstance *material =
+        static_cast<Graphics::MaterialObjectInstance *>(node->GetMaterialInstance());
+    Graphics::MaterialStateOverride *overrideState = &material->stateOverride;
+    SetRenderableFlags(node, node->flags & ~1u);
+    if (cutoff >= 1.0f)
+    {
+        return false;
+    }
+    if (cutoff <= 0.0f)
+    {
+        SetRenderableFlags(node, node->flags | 1u);
+        return true;
+    }
+    if (!overrideState->SetMaterialOpacity(0, cutoff))
+    {
+        if (!overrideState->IsIdle())
+        {
+            return false;
+        }
+        overrideState->Reset(0);
+        overrideState->AddState(0xb, 1);
+        overrideState->AddState(5, 0xc);
+        overrideState->AddState(6, 0xd);
+        overrideState->SetMaterialOpacity(0, cutoff);
+    }
+    SetRenderableFlags(node, node->flags | 1u);
     return false;
 }
 

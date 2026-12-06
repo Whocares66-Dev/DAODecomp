@@ -1,12 +1,7 @@
-// The original translation unit of the object 0x00469510..0x004698E0 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x00469530..0x004698E0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
 #include "PCH/GraphicsPCH.h"
-#include "Renderer/EclipseToolsetUmbraServices.h"
-
-extern "C" void *__cdecl malloc(unsigned int size);
-
-extern "C" void __cdecl free(void *memblock);
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
@@ -25,27 +20,6 @@ extern "C" void _ReadWriteBarrier();
 
 #include "Renderer/SubmissionQueue.h"
 #include "Renderer/SubmissionQueueProgram.h"
-
-// From
-// src/Tools/0x00469510_Renderer_EclipseToolsetUmbraServices_allocateMemory.cpp
-// FUNCTION: 0x00469510
-void *Renderer::EclipseToolsetUmbraServices::allocateMemory(unsigned int size)
-{
-    return malloc(size);
-}
-
-// From
-// src/Tools/0x00469520_Renderer_EclipseToolsetUmbraServices_deallocateMemory.cpp
-// FUNCTION: 0x00469520
-void Renderer::EclipseToolsetUmbraServices::deallocateMemory(void *block)
-{
-    free(block);
-}
-
-Renderer::EclipseToolsetUmbraServices *MakeEclipseToolsetUmbraServices()
-{
-    return new Renderer::EclipseToolsetUmbraServices;
-}
 
 // From src/Rendering/0x00469530_Renderer_SubmissionQueueNULL_Render.cpp
 // FUNCTION: 0x00469530
@@ -124,7 +98,17 @@ Renderer::SubmissionQueueNULL::~SubmissionQueueNULL()
 // FUNCTION: 0x004696D0
 void Renderer::SubmissionQueue::AddAll(void *items)
 {
-    AddAllItems(items);
+    std::vector<void *> &v = *static_cast<std::vector<void *> *>(items);
+    unsigned count = v.size();
+    void **base;
+    if (!v.empty())
+        base = &v.front();
+    else
+        base = 0;
+    for (unsigned i = 0; i < count; ++i)
+    {
+        Submit(base[i]);
+    }
 }
 
 // From src/Rendering/0x00469760_Renderer_SubmissionQueueNULL_Remove.cpp

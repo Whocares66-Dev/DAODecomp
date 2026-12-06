@@ -1,5 +1,6 @@
 #include "PCH/GraphicsPCH.h"
 #include "Graphics/ISceneSubManager.h"
+#include "Multithreading/ThreadManager.h"
 #include "Animation/AnimSceneManagerDefault.h"
 #include "Graphics/ISceneInstance.h"
 #include "Renderer/LightManagerDefault.h"
@@ -16,6 +17,20 @@ Graphics::ISceneSubManager::ISceneSubManager(int type, void *scene)
 // From src/Rendering/0x0046C510_Graphics_ISceneSubManager_ISceneSubManager.cpp
 // FUNCTION: 0x0046C510
 Graphics::ISceneSubManager::~ISceneSubManager()
+{
+}
+
+// From
+// src/Animation/0x0046C520_Animation_AnimSceneManagerDefault_AnimSceneManagerDefault.cpp
+// FUNCTION: 0x0046C520
+Animation::AnimSceneManagerDefault::AnimSceneManagerDefault(void *param_1) : Graphics::ISceneSubManager(0, param_1)
+{
+}
+
+// From
+// src/Animation/0x0046C580_Animation_AnimSceneManagerDefault_AnimSceneManagerDefault.cpp
+// FUNCTION: 0x0046C580
+Animation::AnimSceneManagerDefault::~AnimSceneManagerDefault()
 {
 }
 

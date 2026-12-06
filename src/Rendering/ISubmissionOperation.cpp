@@ -1,7 +1,6 @@
-// The original translation unit of the object 0x0046F0E0..0x00472490 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x0046F080..0x00472490 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
-#include "PCH/GraphicsPCH.h"
 #include <algorithm>
 #include <stdarg.h>
 #include "Renderer/ISubmissionOperation.h"
@@ -147,6 +146,46 @@ __forceinline bool AdvanceShaderInstance(MaterialObjectInstance *&p)
 }
 
 } // namespace Graphics
+
+// From src/Rendering/0x0046F080_Renderer_SubmissionClass_SetKeepCopy.cpp
+// FUNCTION: 0x0046F080
+void Renderer::SubmissionClass::SetKeepCopy(bool keep)
+{
+    if (keep)
+    {
+        unk6C = unk6C | 8;
+        return;
+    }
+    unk6C = unk6C & 0xfffffff7;
+}
+
+// From src/Rendering/0x0046F0A0_Renderer_SubmissionClass_KeepsCopy.cpp
+// FUNCTION: 0x0046F0A0
+bool Renderer::SubmissionClass::KeepsCopy() const
+{
+    bool b = (unsigned char)(unk6C >> 3) & (unsigned char)1;
+    return b;
+}
+
+// From src/Rendering/0x0046F0B0_Renderer_SubmissionClass_SetForceDraw.cpp
+// FUNCTION: 0x0046F0B0
+void Renderer::SubmissionClass::SetForceDraw(bool force)
+{
+    if (force)
+    {
+        unk6C |= 0x20;
+        return;
+    }
+    unk6C &= ~0x20u;
+}
+
+// From src/Rendering/0x0046F0D0_Renderer_SubmissionClass_HasIncludes.cpp
+// FUNCTION: 0x0046F0D0
+bool Renderer::SubmissionClass::HasIncludes()
+{
+    unsigned char r = (unsigned char)(unk6C >> 4) & (unsigned char)1;
+    return r;
+}
 
 // From
 // src/Rendering/0x0046F0E0_Renderer_ISubmissionOperation_ISubmissionOperation.cpp
@@ -464,7 +503,7 @@ void *Graphics::MaterialObjectInstance::ResolveShader()
 // From
 // src/Rendering/0x0046F700_Renderer_SubmissionClass_GetFirstObjectMaterial.cpp
 // FUNCTION: 0x0046F700
-inline __declspec(noinline) bool Renderer::SubmissionClass::GetFirstObjectMaterial(void **out)
+bool Renderer::SubmissionClass::GetFirstObjectMaterial(void **out)
 {
     ECBase::ECDynArray<void *> *v = static_cast<ECBase::ECDynArray<void *> *>(&objects);
     if (!v->empty())
@@ -1028,11 +1067,6 @@ void Renderer::SubmissionStage::Submit(void *context)
         }
     }
 }
-
-template void std::_Sort(Graphics::IRenderableNode **, Graphics::IRenderableNode **, int,
-                         Renderer::CameraDistanceGreater);
-
-template void std::_Sort(Renderer::SQObject **, Renderer::SQObject **, int, Renderer::SOMaterialSort::Less);
 
 // FUNCTION: 0x00471E30 std::_Sort<Graphics::IRenderableNode * *,int,Renderer::CameraDistanceGreater>
 

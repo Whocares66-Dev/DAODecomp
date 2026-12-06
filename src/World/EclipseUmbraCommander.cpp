@@ -330,6 +330,7 @@ void __cdecl Renderer::SetDepthPassColorWrite(unsigned char enable)
     if (g_depthPassColorWrite != enable)
     {
         g_depthPassColorWrite = enable;
+        // FUNCTION: 0x00AD54C0 `dynamic atexit destructor for 's_stateNames''
         static ECBase::ECString s_stateNames[3] = {
             ECBase::ECString(L"DepthPass.sta"),
             ECBase::ECString(L"ColorDepthPass.sta"),
