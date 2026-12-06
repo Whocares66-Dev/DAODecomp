@@ -1,4 +1,4 @@
-// The original translation unit of the object 0x00733BF0..0x007343E0 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x00733930..0x00734360 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
 #include "PCH/GUIPCH.h"
@@ -21,6 +21,7 @@
 #include "GUI/GUILevelUp.h"
 #include "CharGenSelectLevelupClassMessage.h"
 #include "SmartData/TokenManager.h"
+#include "ECBase/ECString.h"
 #include "GUI/GUICharGen.h"
 #include "GUI/GUIPaperdoll.h"
 #include "GUI/DragonAgeGUISystem.h"
@@ -32,6 +33,7 @@
 #include "SaveGame.h"
 #include "EclipseGame.h"
 #include "OnlineFeatures.h"
+#include "Messages/DataStream.h"
 
 inline Messages::Private::MessageHandler::MessageHandler()
 {
@@ -70,6 +72,16 @@ namespace GUI
 {
 // The inherited declaration returns int, but this override leaves EAX
 // unspecified.
+
+}
+
+Messages::ClassInfo CharGenSelectLevelupClassMessage::s_classInfo = {-1, 0};
+
+unsigned int CharGenSelectLevelupClassMessage::GetType::s_guard;
+
+namespace GUI
+{
+void __fastcall WriteHeroStatsXml(GUIPaperdoll *paperdoll);
 
 }
 
@@ -130,6 +142,117 @@ typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICharGen, CharGen
 template <> inline CharGenStartAppearanceHandler::MemberFunctionMessageHandler()
 {
     SetHandlerFn(&GUI::GUICharGen::HandleMessage_CharGenStartAppearanceSceneMessage);
+}
+
+// The implicit destructor (a jump to GUIScene's); the linker folds the other scene classes' copies into this one.
+// FUNCTION: 0x00733930 GUI::GUICharGenBase::~GUICharGenBase
+
+namespace GUI
+{
+// FUNCTION: 0x00733940
+GUILevelUp::~GUILevelUp()
+{
+}
+
+} // namespace GUI
+
+// From src/Messaging/0x00733990_CharGenSelectLevelupClassMessage_GetType.cpp
+// FUNCTION: 0x00733990
+void *CharGenSelectLevelupClassMessage::GetType()
+{
+    if ((CharGenSelectLevelupClassMessage::GetType::s_guard & 1) == 0)
+    {
+        CharGenSelectLevelupClassMessage::GetType::s_guard = CharGenSelectLevelupClassMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// From src/Messaging/0x007339D0_CharGenSelectLevelupClassMessage_InitType.cpp
+// FUNCTION: 0x007339D0
+void CharGenSelectLevelupClassMessage::InitType()
+{
+    if ((CharGenSelectLevelupClassMessage::GetType::s_guard & 1) == 0)
+    {
+        CharGenSelectLevelupClassMessage::GetType::s_guard = CharGenSelectLevelupClassMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    if (s_classInfo.id == -1 && (Messages::GameMessage::GetType::s_guard & 1) == 0)
+    {
+        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+}
+
+// From src/Messaging/0x00733A30_CharGenSelectLevelupClassMessage_GetName.cpp
+// FUNCTION: 0x00733A30
+void *CharGenSelectLevelupClassMessage::GetName()
+{
+    static ECBase::ECString s_name(L"CharGenSelectLevelupClassMessage");
+    return (void *)&s_name;
+}
+
+namespace GUI
+{
+// FUNCTION: 0x00733AA0
+Messages::ClassInfo *GUILevelUp::GetClassInfo()
+{
+    return StaticClassInfo();
+}
+
+} // namespace GUI
+
+// From src/Messaging/0x00733B00_CharGenSelectLevelupClassMessage_Create.cpp
+// FUNCTION: 0x00733B00
+void *CharGenSelectLevelupClassMessage::Create()
+{
+    CharGenSelectLevelupClassMessage *p = new CharGenSelectLevelupClassMessage();
+    return p;
+}
+
+// From src/Messaging/0x00733B80_CharGenSelectLevelupClassMessage_Clone.cpp
+// FUNCTION: 0x00733B80
+void *CharGenSelectLevelupClassMessage::Clone()
+{
+    return new CharGenSelectLevelupClassMessage(*this);
+}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void CharGenSelectLevelupClassMessage::vf28(int)
+{
+}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void CharGenSelectLevelupClassMessage::vf1C(int, int)
+{
+}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void CharGenSelectLevelupClassMessage::vf24(int, int)
+{
+}
+
+// the exe folds this trivial body with bytes c21000cccccc (0x0041D430)
+void CharGenSelectLevelupClassMessage::vf20(int, int, int, int)
+{
+}
+
+// the exe folds this body with 0x007738C0
+void CharGenSelectLevelupClassMessage::Read(void *stream)
+{
+    Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
+    input->ReadUInt32(&creatureId);
+    input->ReadUInt32(&classId);
 }
 
 namespace GUI
@@ -249,39 +372,9 @@ GUILevelUp::GUILevelUp() : GUICharGenBase(L"LevelUp", 8)
 
 } // namespace GUI
 
-// From src/GUI/0x00734360_GUI_IPaperdollLister_IPaperdollLister.cpp
-// FUNCTION: 0x00734360
-inline GUI::IPaperdollLister::~IPaperdollLister()
-{
-}
-
 #pragma inline_depth(0)
 void dao_emit_IPaperdollLister_dtor(GUI::IPaperdollLister *p)
 {
     p->GUI::IPaperdollLister::~IPaperdollLister();
 }
 #pragma inline_depth()
-
-// From
-// src/GUI/0x00734390_GUI_GUICharGen_HandleMessage_CharGenUploadInfoMessage.cpp
-// FUNCTION: 0x00734390
-bool GUI::GUICharGen::HandleMessage_CharGenUploadInfoMessage(void *msg)
-{
-    if (paperdoll110 != 0)
-    {
-        paperdoll110->UpdateCharacterPortrait();
-        Online::UploadCharacterInfo(false);
-        return true;
-    }
-    return false;
-}
-
-// From src/GUI/0x007343C0_GUI_GUICharGen_UpdatePaperdoll.cpp
-// FUNCTION: 0x007343C0
-void GUI::GUICharGen::UpdatePaperdoll(float dt)
-{
-    if (paperdoll110 != 0)
-    {
-        paperdoll110->Update(dt);
-    }
-}
