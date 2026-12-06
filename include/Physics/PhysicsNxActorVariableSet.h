@@ -4,7 +4,7 @@
 // after the simulation step by slot 1. The library's vftables are <NxMat34>
 // 0x00B26FEC, <NxQuat> 0x00B2701C, <NxVec3> 0x00B2704C (11 slots each); sizeof
 // is 8 + sizeof(T) + 2 flag bytes, rounded to 4 (0x3C, 0x1C, 0x18), which
-// ChunkPool<T>::Grow multiplies by. RTTI of the three vftables:
+// VariableSetPool<T>::Grow multiplies by. RTTI of the three vftables:
 // PhysicsNxActorVariableSet<T> : IPhysicsVariableSet (single inheritance). Slot
 // 0 is the folded IPhysicsVariableSet scalar deleting destructor 0x008227B0.
 // Slots 2-10: 2 Stub::ReturnTrue 0x004137C0, 3 Stub::GetDword_0x4 0x00A222A0
@@ -19,7 +19,7 @@ namespace Physics
 template <class T> class PhysicsNxActorVariableSet : public IPhysicsVariableSet
 {
   public:
-    PhysicsNxActorVariableSet(); // Inlined into ChunkPool<T>::AcquireAndInit.
+    PhysicsNxActorVariableSet(); // Inlined into VariableSetPool::Acquire.
     virtual void Apply();        // slot 1: <NxMat34> 0x00838C50, <NxQuat> 0x00838AD0,
                                  // <NxVec3> 0x00838A60
     virtual bool IsActorVariableSet();
