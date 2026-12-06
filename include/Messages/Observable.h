@@ -11,7 +11,7 @@ namespace Messages
 class Observable : public IObservable
 {
   public:
-    __forceinline Observable()
+    Observable()
     {
         observers = 0;
     }

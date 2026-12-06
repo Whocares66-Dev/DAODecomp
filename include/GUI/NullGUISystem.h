@@ -19,6 +19,9 @@ namespace GUI
 class NullGUISystem : public IGUISystem
 {
   public:
+    NullGUISystem()
+    {
+    }
     virtual bool vf18() // slot 6: Stub::ReturnTrue 0x004137C0
     {
         return true;
