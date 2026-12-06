@@ -5,7 +5,8 @@
 #include "Gff4/Field.h"
 #include "Gff4/FlatFile.h"
 #include "Gff4/FlatRef.h"
-#pragma hdrstop
+#include <wchar.h>
+#include "Gff4/TypeWord.h"
 
 // GFF4 primitive field type codes (low 16 bits of a type word).
 
@@ -40,9 +41,6 @@ void __cdecl SwapMatrix4x4fArray(void *data, int count);
 
 } // namespace Gff4
 void __cdecl _invalid_parameter_noinfo();
-
-#include <wchar.h>
-#include "Gff4/TypeWord.h"
 #include <algorithm>
 #include <new>
 #include <string.h>
@@ -492,7 +490,6 @@ void __cdecl Gff4::SwapStructEndian(ImageView image, TypeWord type, unsigned int
 }
 
 // FUNCTION: 0x00A2B430 std::vector<unsigned int>::_Construct_n
-template void std::vector<unsigned int>::_Construct_n(size_type, const unsigned int &);
 
 // FUNCTION: 0x00A2B6A0 stdext::_Hash<stdext::_Hmap_traits<unsigned int,unsigned int>>::_Hash
 
@@ -569,7 +566,6 @@ void Gff4::SwapImageEndian(void *image, unsigned int size)
 }
 
 // FUNCTION: 0x00A2BA50 ECBase::ECDynArray<unsigned char>::Clear
-template void ECBase::ECDynArray<unsigned char>::Clear(bool);
 
 // FUNCTION: 0x00A2BB00
 Gff4::Template Gff4::FlatFile::MakeAlignedStruct(Template value)

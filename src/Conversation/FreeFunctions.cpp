@@ -25,20 +25,6 @@
 #include "CutscenePlayer.h"
 #include "Map.h"
 
-// The cache's list storage is torn down by the pooled list's destructor
-// (0x00A2CDA0), as in AIMaster's destructor.
-inline Container12::~Container12()
-{
-    reinterpret_cast<PooledList *>(this)->~PooledList();
-}
-
-static __forceinline PlaceableStateTable *FinishAcquire(PlaceableStateTable *table)
-{
-    if (table != 0)
-        ++table->useCount;
-    return table;
-}
-
 // From src/Conversation/0x00A3C030_CutsceneShake_FillRandom.cpp
 // Candidate for 0x00A3C030 CutsceneShake_FillRandom.
 
@@ -50,74 +36,6 @@ static __forceinline void Accumulate(float *dest, double value)
 {
     value += *dest;
     *dest = static_cast<float>(value);
-}
-
-// FUNCTION: 0x00A3BE40
-PlaceableStateTable *PlaceableStateTableCache::Acquire(const ECBase::ECString *tableName)
-{
-    AIEventList *list = reinterpret_cast<AIEventList *>(this);
-    void *node = list->GetFrontNode();
-    PlaceableStateTable *t = 0;
-    while (node != 0)
-    {
-        t = static_cast<PlaceableStateTable *>(list->GetNodeValue(node));
-        if (t != 0 && const_cast<ECBase::ECString *>(tableName)->operator==(t->name))
-        {
-            return FinishAcquire(t);
-        }
-        list->StepForward(&node);
-    }
-    t = new PlaceableStateTable(*tableName);
-    if (t)
-    {
-        if (t->stateCount > 0)
-        {
-            list->PushBack(t);
-        }
-        else
-        {
-            delete t;
-            t = 0;
-        }
-    }
-    return FinishAcquire(t);
-}
-
-// FUNCTION: 0x00A3BF20
-void PlaceableStateTableCache::PurgeUnused()
-{
-    AIEventList *list = reinterpret_cast<AIEventList *>(this);
-    void *node = list->GetFrontNode();
-    while (node != 0)
-    {
-        PlaceableStateTable *t = static_cast<PlaceableStateTable *>(list->GetNodeValue(node));
-        if (t == 0 || t->useCount != 0)
-        {
-            list->StepForward(&node);
-        }
-        else
-        {
-            delete t;
-            list->RemoveNode(node);
-            node = list->GetFrontNode();
-        }
-    }
-}
-
-// FUNCTION: 0x00A3BF90
-PlaceableStateTableCache::~PlaceableStateTableCache()
-{
-    AIEventList *list = reinterpret_cast<AIEventList *>(this);
-    void *node = list->GetFrontNode();
-    while (node != 0)
-    {
-        PlaceableStateTable *t = static_cast<PlaceableStateTable *>(list->GetNodeValue(node));
-        if (t != 0)
-        {
-            delete t;
-        }
-        list->StepForward(&node);
-    }
 }
 
 // FUNCTION: 0x00A3C030

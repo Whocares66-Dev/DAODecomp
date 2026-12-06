@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "PCH/AnimationPCH.h"
+#include <limits>
 #include "AnimModelLods.h"
 #include "AnimModelLod.h"
 #include "Resources.h"
@@ -838,3 +839,7 @@ void AnimModelLods::ReloadModel(bool band)
     }
     ActivatePendingModel(1, level);
 }
+
+static float DAT_00c4c544 = std::numeric_limits<float>::infinity();
+
+// FUNCTION: 0x00AD4DA0 `dynamic initializer for 'DAT_00c4c544''

@@ -2370,3 +2370,14 @@ Gff4::RootedFile::~RootedFile()
 {
     Reset();
 }
+
+// Template instances naturally emitted by File.cpp:
+// FUNCTION: 0x004DA850 ECBase::ECDynArray<Gff4::Field>::operator==
+// FUNCTION: 0x004DB9D0 Map<unsigned int,Gff4::Block *>::Insert
+// FUNCTION: 0x004DBA00 ECBase::ECDynArray<Gff4::Field>::operator=
+// FUNCTION: 0x004DBA20 ECBase::ECDynArray<Gff4::Template>::IndexOf
+// FUNCTION: 0x004DBDE0 ECBase::ECDynArray<Gff4::Field>::ECDynArray
+// FUNCTION: 0x004DE340 ECBase::ECDynArray<Gff4::Template>::ECDynArray
+// FUNCTION: 0x004DE3A0 ECBase::ECDynArray<Gff4::Template>::operator=
+// FUNCTION: 0x004DECD0 ECBase::ECDynArray<Gff4::Template>::ECDynArray
+// FUNCTION: 0x004DED50 ECBase::ECDynArray<Gff4::Template>::Clear

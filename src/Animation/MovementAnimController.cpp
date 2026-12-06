@@ -70,6 +70,10 @@ extern const float DAT_00B59A70;
 
 extern const float DAT_00B59A6C;
 
+static float DAT_00c4c59c = std::numeric_limits<float>::infinity();
+
+// FUNCTION: 0x00AD4DD0 `dynamic initializer for 'DAT_00c4c59c''
+
 // The blend parameters and blend-node names (dynamic initialisers 0x00AD4DE0..0x00AD4FA0).
 ECBase::ECString MovementAnimController::s_paramMotion(L"Motion");
 
@@ -919,6 +923,20 @@ ECBase::ECDynArray<ECBase::ECString> MovementAnimController::s_leafNamesNonComba
 
 ECBase::ECDynArray<ECBase::ECString> MovementAnimController::s_leafNamesCombat(s_leafNamesCombatList, 7);
 
+struct StringArrayWords
+{
+    ECBase::ECString *volatile first;
+    ECBase::ECString *last;
+};
+
+static __forceinline int StringArrayWordSize(StringArrayWords *w)
+{
+    ECBase::ECString *f = w->first;
+    if (f == 0)
+        return 0;
+    return (int)(w->last - f);
+}
+
 // From src/Animation/0x00A6B5D0_MovementAnimController_UpdatePlayRate.cpp
 // FUNCTION: 0x00A6B5D0
 void MovementAnimController::UpdatePlayRate()
@@ -933,23 +951,8 @@ void MovementAnimController::UpdatePlayRate()
             arr = &s_leafNamesNonCombat;
         }
         // the array's first/last words re-read at each use, as the exe reads them
-        struct Words
-        {
-            ECBase::ECString *volatile first;
-            ECBase::ECString *last;
-        };
-        Words *words = (Words *)((char *)arr + 4);
-        struct Size
-        {
-            static __forceinline int Of(Words *w)
-            {
-                ECBase::ECString *f = w->first;
-                if (f == 0)
-                    return 0;
-                return (int)(w->last - f);
-            }
-        };
-        unsigned count = Size::Of(words);
+        StringArrayWords *words = (StringArrayWords *)((char *)arr + 4);
+        unsigned count = StringArrayWordSize(words);
         for (unsigned i = 0; i < count; ++i)
         {
             ECBase::ECString *first = words->first;
@@ -1494,9 +1497,3 @@ char MovementAnimController::s_startStopEnabled = 1;
 // FUNCTION: 0x00AD5150 `dynamic initializer for 'MovementAnimController::s_walkAnimIds''
 // FUNCTION: 0x00AD9620 `dynamic atexit destructor for 'MovementAnimController::s_runAnimIds''
 // FUNCTION: 0x00AD9630 `dynamic atexit destructor for 'MovementAnimController::s_walkAnimIds''
-
-#pragma bss_seg(push, ".bss$inf1")
-static float DAT_00c4c59c = std::numeric_limits<float>::infinity();
-#pragma bss_seg(pop)
-
-// FUNCTION: 0x00AD4DD0 `dynamic initializer for 'DAT_00c4c59c''

@@ -86,13 +86,8 @@ bool CTlkTable::GetString(unsigned int strref, ECBase::ECString *out, int unused
 }
 
 // FUNCTION: 0x004E4A20 std::vector<CTlkTable::TlkEntry>::_Destroy
-template void TlkEntries::_Destroy(pointer, pointer);
-
 // FUNCTION: 0x004E4A50 std::vector<CTlkTable::TlkEntry>::_Tidy
-template void TlkEntries::_Tidy();
-
 // FUNCTION: 0x004E4AA0 std::vector<CTlkTable::TlkEntry>::erase
-template TlkEntries::iterator TlkEntries::erase(iterator);
 
 // FUNCTION: 0x004E4B10
 template <> void ECBase::ECDynArray<CTlkTable::TlkEntry>::RemoveAt(unsigned int index)
@@ -140,7 +135,6 @@ inline Messages::ClassInfo *CTlkTable::GetClassInfo()
 // FUNCTION: 0x004E4DD0 [thunk]:CTlkTable::`vector deleting destructor'
 
 // FUNCTION: 0x004E4E10 std::vector<CTlkTable::TlkEntry>::clear
-template void TlkEntries::clear();
 
 // FUNCTION: 0x004E4E50
 bool CTlkTable::HandleMessage_RimUnloadedMessage(const RimUnloadedMessage &msg)
@@ -149,7 +143,6 @@ bool CTlkTable::HandleMessage_RimUnloadedMessage(const RimUnloadedMessage &msg)
 }
 
 // FUNCTION: 0x004E4E60 std::vector<CTlkTable::TlkEntry>::_Insert_n
-template void TlkEntries::_Insert_n(iterator, size_type, const CTlkTable::TlkEntry &);
 
 // FUNCTION: 0x004E5160
 void CTlkTable::RegisterHandler_RimUnloadedMessage()
@@ -171,22 +164,11 @@ void CTlkTable::RegisterHandler_RimUnloadedMessage()
 // FUNCTION: 0x004E5210 CTlkTable::`scalar deleting destructor'
 
 // FUNCTION: 0x004E5230 std::vector<CTlkTable::TlkEntry>::insert
-template TlkEntries::iterator TlkEntries::insert(iterator, const CTlkTable::TlkEntry &);
-
 // FUNCTION: 0x004E52E0 std::vector<CTlkTable::TlkEntry>::resize
-template void TlkEntries::resize(size_type, CTlkTable::TlkEntry);
-
 // FUNCTION: 0x004E5400 std::vector<CTlkTable::TlkEntry>::operator=
-template TlkEntries &TlkEntries::operator=(const TlkEntries &);
-
 // FUNCTION: 0x004E5570 std::vector<CTlkTable::TlkEntry>::push_back
-template void TlkEntries::push_back(const CTlkTable::TlkEntry &);
-
 // FUNCTION: 0x004E5610 ECBase::ECDynArray<CTlkTable::TlkEntry>::ECDynArray
-template ECBase::ECDynArray<CTlkTable::TlkEntry>::ECDynArray(const ECBase::ECDynArray<CTlkTable::TlkEntry> &);
-
 // FUNCTION: 0x004E5670 ECBase::ECDynArray<CTlkTable::TlkEntry>::ECDynArray
-template ECBase::ECDynArray<CTlkTable::TlkEntry>::ECDynArray(unsigned int);
 
 // FUNCTION: 0x004E56E0
 template <> void ECBase::ECDynArray<CTlkTable::TlkEntry>::InsertAt(const CTlkTable::TlkEntry &value, unsigned int index)

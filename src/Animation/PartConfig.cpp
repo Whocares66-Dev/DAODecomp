@@ -161,7 +161,7 @@ unsigned char LookAt::s_configsLoaded = 0;
 
 unsigned char LookAt::s_degreeTuningEnabled = 0;
 
-float LookAt::s_limitsRadians[18] = {0};
+float LookAt::s_limitsRadians[18];
 
 // FUNCTION: 0x00AD3590 `dynamic initializer for 'LookAt::s_partConfigs''
 LookAt::PartConfig LookAt::s_partConfigs[3];

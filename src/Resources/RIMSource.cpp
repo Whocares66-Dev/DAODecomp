@@ -215,7 +215,6 @@ bool ECResMan::RIMSource::Inflate()
 }
 
 // FUNCTION: 0x004CC430 Resource::Resource
-template void std::_Construct<Resource, Resource>(Resource *, const Resource &);
 
 // FUNCTION: 0x004CC4A0
 ResourceArray::Entry *ResourceArray::Copy(Entry *first, Entry *last, Entry *dest)
@@ -544,7 +543,6 @@ inline __declspec(noinline) Resource *&ECBase::ECHashMap<ECBase::ECString *, Res
 // FUNCTION: 0x004CD710 std::vector<Resource>::erase
 
 // FUNCTION: 0x004CDA60 std::vector<Resource>::resize
-template void std::vector<Resource>::resize(unsigned int, Resource);
 
 int ECResMan::ErfSource::GetSortRank()
 {

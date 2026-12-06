@@ -13,6 +13,9 @@
 #include "Multithreading/ScopedLock.h"
 #include "ECMemory/PoolScope.h"
 
+static double DAT_00c301e8 = std::numeric_limits<double>::infinity();
+static float DAT_00c301f0 = std::numeric_limits<float>::infinity();
+
 ECResMan::TaskPool ECResMan::ReadRequestTask::s_taskPool(4);
 
 extern const unsigned int DAT_00AF0444;
@@ -356,14 +359,6 @@ void *__cdecl ECResMan::ReadRequestTask::CreateForPath(void *path, int a, int b,
     }
     return task;
 }
-
-#pragma bss_seg(push, ".bss$inf1")
-static float DAT_00c301f0 = std::numeric_limits<float>::infinity();
-#pragma bss_seg(pop)
-
-#pragma bss_seg(push, ".bss$inf2")
-static double DAT_00c301e8 = std::numeric_limits<double>::infinity();
-#pragma bss_seg(pop)
 
 // FUNCTION: 0x00ACEE30 `dynamic initializer for 'DAT_00c301f0''
 // FUNCTION: 0x00ACEE40 `dynamic initializer for 'DAT_00c301e8''

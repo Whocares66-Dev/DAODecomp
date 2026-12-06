@@ -495,27 +495,17 @@ bool AnimBase::LoadModels(void *a, unsigned int b, int name, int c, void *d, voi
     return ok;
 }
 
-#pragma bss_seg(push, ".bss$eqp")
+// Built at startup (0x00AD48E0, 0x00AD48F0, 0x00AD4B00, 0x00AD49C0, 0x00AD4B20, 0x00AD4A40, 0x00AD4B40).
+static float s_lastOpacity;
+static float DAT_00c4c154 = std::numeric_limits<float>::infinity();
 static ECBase::ECString s_animBaseEquipmentNodeNames[7] = {
     L"<chest>", L"GlovesM1", L"BootsM1", L"<main_weapon>", L"<offhand_weapon>", L"HelmetM1", L"CloakM1"};
-#pragma bss_seg(pop)
-
-#pragma bss_seg(push, ".bss$chs")
+WStringMap<AnimBase::TreeClipCache *> AnimBase::s_treesByName(0);
 static ECBase::ECString s_chestNodeNames[3] = {L"ArmorM1", L"RobeM1", "ClothesM1"};
-#pragma bss_seg(pop)
-
-#pragma bss_seg(push, ".bss$hdn")
+static ECBase::ECString s_m1Suffix(L"M1");
 static ECBase::ECString s_animBaseHeadNodeNames[6] = {L"FaceM1",  L"EyesM1", L"HairM1",
                                                       L"BeardM1", L"NeckM1", L"LashesM1"};
-#pragma bss_seg(pop)
-
-// From src/Animation/0x00A5D070_AnimBase_AddModelByName.cpp
-// Built at startup (0x00AD4B20, 0x00AD4B40).
-static ECBase::ECString s_m1Suffix(L"M1");
-
-#pragma bss_seg(push, ".bss$m1l")
 static int s_m1SuffixLength = static_cast<int>(s_m1Suffix.size());
-#pragma bss_seg(pop)
 
 // FUNCTION: 0x00A5D070
 bool AnimBase::AddModelByName(ECBase::ECString *name, TintBlock *tintBlock)
@@ -1698,7 +1688,6 @@ void AnimBase::SetNextAnimationIfNotLooping(unsigned int animId)
 }
 
 // FUNCTION: 0x00A5F690 std::vector<Math::VectorUA4f>::reserve
-template void std::vector<Math::VectorUA4f>::reserve(size_type);
 
 // From src/Animation/0x00A5F7A0_AnimBase_GetNodeLengthById.cpp
 // FUNCTION: 0x00A5F7A0
@@ -2357,8 +2346,6 @@ void AnimBase::StopTreeAnimations(const ECBase::ECString &tree)
 // FUNCTION: 0x00A61280
 bool AnimBase::ApplyModelOpacity(void *modelPtr, float opacity, bool flag)
 {
-    static float s_lastOpacity;
-
     Graphics::IBaseObject *model = static_cast<Graphics::IBaseObject *>(modelPtr);
     ECBase::ECDynArray<Graphics::IRenderableNode *> nodes(0);
     if (model)
@@ -2824,21 +2811,12 @@ AnimBase::~AnimBase()
     }
 }
 
-#pragma bss_seg(push, ".bss$inf1")
-static float DAT_00c4c154 = std::numeric_limits<float>::infinity();
-#pragma bss_seg(pop)
-
-// FUNCTION: 0x00AD48E0 `dynamic initializer for 'DAT_00c4c154''
-
-#pragma bss_seg(push, ".bss$trs")
-WStringMap<AnimBase::TreeClipCache *> AnimBase::s_treesByName(0);
-#pragma bss_seg(pop)
-
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void AnimBase::SetWeaponTrailsEnabled(bool)
 {
 }
 
+// FUNCTION: 0x00AD48E0 `dynamic initializer for 'DAT_00c4c154''
 // FUNCTION: 0x00AD48F0 `dynamic initializer for 's_animBaseEquipmentNodeNames''
 // FUNCTION: 0x00AD49C0 `dynamic initializer for 's_chestNodeNames''
 // FUNCTION: 0x00AD4A40 `dynamic initializer for 's_animBaseHeadNodeNames''

@@ -107,21 +107,6 @@ void __cdecl XMLParser2::DestroyXMLParser(IXMLParser *parser)
 // Emit the canonical inline destructor in its owning translation unit.
 // FUNCTION: 0x00851660 XMLParser2::IXMLParser::~IXMLParser
 
-#pragma inline_depth(0)
-
-namespace
-{
-template <class T> void DestroyInPlace(T *object)
-{
-    object->T::~T();
-}
-
-template void DestroyInPlace(XMLParser2::IXMLParser *);
-
-} // namespace
-
-#pragma inline_depth()
-
 // From src/Resources/0x00851690_XMLParser2_XMLParser_XMLParser.cpp
 // FUNCTION: 0x00851690
 XMLParser2::XMLParser::XMLParser(void *buffer, unsigned int length)

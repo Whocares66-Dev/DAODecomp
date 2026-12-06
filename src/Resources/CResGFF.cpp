@@ -43,21 +43,6 @@ struct CResGFFEntry
     int b;
 };
 
-__forceinline unsigned int Count(unsigned int *handle, CResGFF *self, void **bytes)
-{
-    if (handle)
-    {
-        int *field = (int *)self->GetStructField(handle, self->FindFieldIndex(handle, (char *)handle + 4));
-        if (field && *field == 15)
-        {
-            unsigned int *p = (unsigned int *)self->GetListIndicesPtr(field, (int *)bytes);
-            if (p && (unsigned int)*bytes >= 4)
-                return *p;
-        }
-    }
-    return 0;
-}
-
 // Preserve the calls made by the executable's VC8 hash_map subscript.
 template __declspec(noinline) MessageFactoryEntries::iterator MessageFactoryEntries::_Mybase::lower_bound(
     const unsigned int &);
@@ -653,6 +638,21 @@ int CResGFF::GetList(void *outList, unsigned int *structHandle, char *label)
                 strncpy((char *)outList + 4, label, 0x10);
                 return 1;
             }
+        }
+    }
+    return 0;
+}
+
+static __forceinline unsigned int Count(unsigned int *handle, CResGFF *self, void **bytes)
+{
+    if (handle)
+    {
+        int *field = (int *)self->GetStructField(handle, self->FindFieldIndex(handle, (char *)handle + 4));
+        if (field && *field == 15)
+        {
+            unsigned int *p = (unsigned int *)self->GetListIndicesPtr(field, (int *)bytes);
+            if (p && (unsigned int)*bytes >= 4)
+                return *p;
         }
     }
     return 0;

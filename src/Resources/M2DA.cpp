@@ -23,8 +23,6 @@ template <class T> __forceinline void ECDynArrayResize(std::vector<T> &v, unsign
 
 } // namespace ECBase
 
-template void ECBase::ECDynArray<Gff4::StructReader>::Clear(bool);
-
 // Folded with Physics::PhysicsActor::GetUnk40 (0x00875210).
 unsigned int M2DA::GetColumnCount()
 {
