@@ -415,11 +415,6 @@ inline GUI::IPaperdollLister::~IPaperdollLister()
 {
 }
 
-#pragma inline_depth(0)
-
-void dao_emit_IPaperdollLister_dtor(GUI::IPaperdollLister *p);
-
-#pragma inline_depth()
 
 // From
 // src/GUI/0x00734390_GUI_GUICharGen_HandleMessage_CharGenUploadInfoMessage.cpp
@@ -501,13 +496,6 @@ inline CharGenUpdateBeardMessage::CharGenUpdateBeardMessage()
 {
     beardValue = 0;
 }
-
-#pragma inline_depth(0)
-void dao_emit_CharGenUpdateBeardMessage_ctor(void *p)
-{
-    ::new (p) CharGenUpdateBeardMessage();
-}
-#pragma inline_depth()
 
 // From src/Messaging/0x007344C0_CharGenUpdateBeardMessage_InitType.cpp
 // FUNCTION: 0x007344C0
@@ -616,13 +604,6 @@ inline CharGenSelectGenderMessage::CharGenSelectGenderMessage()
     rebuildPaperdoll = 0;
 }
 
-#pragma inline_depth(0)
-void dao_emit_CharGenSelectGenderMessage_ctor(void *p)
-{
-    ::new (p) CharGenSelectGenderMessage();
-}
-#pragma inline_depth()
-
 // From src/Messaging/0x00734810_CharGenSelectGenderMessage_GetType.cpp
 // FUNCTION: 0x00734810
 void *CharGenSelectGenderMessage::GetType()
@@ -710,13 +691,6 @@ inline CharGenSelectRaceMessage::CharGenSelectRaceMessage()
     rebuildPaperdoll = 0;
 }
 
-#pragma inline_depth(0)
-void dao_emit_CharGenSelectRaceMessage_ctor(void *p)
-{
-    ::new (p) CharGenSelectRaceMessage();
-}
-#pragma inline_depth()
-
 // From src/Messaging/0x00734940_CharGenSelectRaceMessage_GetType.cpp
 // FUNCTION: 0x00734940
 void *CharGenSelectRaceMessage::GetType()
@@ -800,13 +774,6 @@ inline CharGenSelectClassMessage::CharGenSelectClassMessage()
     : creatureId(0), previousClassId(0), classId(0), rebuildPaperdoll(0)
 {
 }
-
-#pragma inline_depth(0)
-void dao_emit_CharGenSelectClassMessage_ctor(void *p)
-{
-    ::new (p) CharGenSelectClassMessage();
-}
-#pragma inline_depth()
 
 // From src/Messaging/0x00734A70_CharGenSelectClassMessage_GetType.cpp
 // FUNCTION: 0x00734A70
@@ -974,13 +941,6 @@ inline CharGenSelectBackgroundMessage::CharGenSelectBackgroundMessage()
     backgroundId = 0;
     rebuildPaperdoll = 0;
 }
-
-#pragma inline_depth(0)
-void dao_emit_CharGenSelectBackgroundMessage_ctor(void *p)
-{
-    ::new (p) CharGenSelectBackgroundMessage();
-}
-#pragma inline_depth()
 
 // From src/Messaging/0x00734CB0_CharGenSelectBackgroundMessage_GetType.cpp
 // FUNCTION: 0x00734CB0

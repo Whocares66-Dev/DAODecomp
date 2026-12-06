@@ -372,9 +372,3 @@ GUILevelUp::GUILevelUp() : GUICharGenBase(L"LevelUp", 8)
 
 } // namespace GUI
 
-#pragma inline_depth(0)
-void dao_emit_IPaperdollLister_dtor(GUI::IPaperdollLister *p)
-{
-    p->GUI::IPaperdollLister::~IPaperdollLister();
-}
-#pragma inline_depth()
