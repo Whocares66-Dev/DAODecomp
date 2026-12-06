@@ -30,6 +30,7 @@
 #include "Physics/PhysicsManager.h"
 #include "GraphicsStructures/XMLToGff4Converter.h"
 #include "GraphicsStructures/StreamData.h"
+#include "ECBase/ECDynArrayOps.h"
 #include "GraphicsStructures/Array.h"
 #include "GraphicsStructures/MeshChunk.h"
 #include "GraphicsStructures/VertexElement.h"
@@ -59,8 +60,16 @@ float __cdecl BoxVolume(float *extents);
 float __cdecl CapsuleVolume(float length, float radius);
 
 } // namespace Math
-// WStringMap<Gff4::FlatRef>::WStringMap (0x0059D3B0) is specialized in src/Rendering/WStringMap.cpp.
-template <> WStringMap<Gff4::FlatRef>::WStringMap(Gff4::FlatRef);
+// FUNCTION: 0x0059D3B0 WStringMap<Gff4::FlatRef>::WStringMap
+// The default value is cleared before it is assigned (FlatRef's own constructor leaves it alone).
+template <> __declspec(noinline) WStringMap<Gff4::FlatRef>::WStringMap(Gff4::FlatRef v)
+{
+    defaultValue.file = 0;
+    defaultValue = v;
+}
+
+// FUNCTION: 0x0059D260 ECBase::ECDynArray<GraphicsStructures::StreamData *>::DeleteAll
+template __declspec(noinline) void ECBase::ECDynArray<GraphicsStructures::StreamData *>::DeleteAll(bool);
 
 namespace GraphicsStructures
 {
@@ -333,11 +342,6 @@ template __declspec(noinline) DependencyMap::Iterator DependencyMap::Base::_Myba
     const wchar_t *const &key);
 
 template <> GraphicsStructures::Array<Math::Vector4f>::~Array() throw();
-
-// FUNCTION: 0x0057A550
-GraphicsStructures::XMLToGff4Converter::~XMLToGff4Converter()
-{
-}
 
 // FUNCTION: 0x00597B20
 Physics::MemoryStream *GraphicsStructures::XMLToGff4Converter::CookClothMesh(MeshChunk *,

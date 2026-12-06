@@ -172,6 +172,8 @@ inline __declspec(noinline) void *Gff4::StructReader::ReadFloatVector3ById(void 
     return outVector3;
 }
 
+// Kept: the exe's shape is a plain definition, but src/World/CRoom.cpp still defines an inline COMDAT copy of the
+// same signature, so a strong definition would be a duplicate symbol.
 extern __declspec(selectany) void *(Gff4::StructReader::*const g_emit_StructReader_ReadFloatVector3ById)(
     void *, int, const float *) = &Gff4::StructReader::ReadFloatVector3ById;
 

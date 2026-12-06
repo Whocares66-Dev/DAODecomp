@@ -62,6 +62,8 @@ inline __declspec(noinline) void *Gff4::StructReader::ReadFloatVector3(void *out
     return outVector3;
 }
 
+// Kept: the exe's shape is plain definitions, but src/World/CRoom.cpp still defines inline COMDAT copies of the same
+// signatures, so strong definitions would be duplicate symbols.
 void dao_emit_MorphPartXMLBuilder_comdats(Gff4::StructReader *r, void *out, const void *vref, const float *def)
 {
     r->ReadFloatVector3(out, vref, def);

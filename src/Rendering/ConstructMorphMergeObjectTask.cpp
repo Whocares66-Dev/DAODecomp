@@ -19,12 +19,6 @@ void __cdecl PopPoolId(unsigned int id) throw();
 #include "IntLimits.h"
 #include "ECBase/ECDynArray.h"
 
-template __declspec(noinline) std::vector<unsigned int>::~vector();
-
-template <> __forceinline ECBase::ECDynArray<unsigned>::~ECDynArray()
-{
-}
-
 #include "Graphics/IBaseObject.h"
 #include "GraphicsStructures/IObjectNodeMesh.h"
 #include <fstream>
@@ -2170,6 +2164,11 @@ static __forceinline void WriteClothSettings(GraphicsStructures::XMLToGff4Conver
     out->SetVector4Field(out->GetTemplateView().FindFieldById(0x183f), &externalAcceleration.x);
     WriteClothFloat(out, 0x1840, wakeUpCounter);
     WriteClothFloat(out, 0x1841, sleepLinearVelocity);
+}
+
+// FUNCTION: 0x0057A550
+GraphicsStructures::XMLToGff4Converter::~XMLToGff4Converter()
+{
 }
 
 // FUNCTION: 0x0057A6F0

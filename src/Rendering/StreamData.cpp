@@ -15,30 +15,6 @@ template <> __forceinline void ECDynArrayResizeDefault(std::vector<unsigned shor
 }
 } // namespace ECBase
 
-// FUNCTION: 0x0059D260
-template <>
-inline __declspec(noinline) void ECBase::ECDynArray<GraphicsStructures::StreamData *>::DeleteAll(bool freeStorage)
-{
-    unsigned int count = (unsigned int)size();
-    for (unsigned int i = 0; i < count; ++i)
-    {
-        delete std::vector<GraphicsStructures::StreamData *>::operator[](i);
-    }
-    if (freeStorage)
-    {
-        clear();
-        std::vector<GraphicsStructures::StreamData *>().swap(*this);
-    }
-    else
-    {
-        resize(0, 0);
-    }
-}
-
-extern __declspec(selectany) void (
-    ECBase::ECDynArray<GraphicsStructures::StreamData *>::*const g_emit_StreamDataPtr_DeleteAll)(bool) =
-    &ECBase::ECDynArray<GraphicsStructures::StreamData *>::DeleteAll;
-
 // FUNCTION: 0x005B3AF0
 int __cdecl GraphicsStructures::ParseVertexSemantic(ECBase::ECString *semanticName)
 {
