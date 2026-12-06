@@ -6308,7 +6308,7 @@ void *CCCreature::UpdateMapIconPosition(float dt)
 // FUNCTION: 0x006A95D0
 int MovementController::GetPathPointCount()
 {
-    ECBase::ECDynArray< ::Vector3> *w = &path->path->waypoints;
+    ECBase::ECDynArray<Pathfinding::Waypoint> *w = &path->path->waypoints;
     if (w->RawFirst() == 0)
     {
         return 0;
