@@ -3,7 +3,6 @@
 #include "OC3Ent/Face/FxLinkFn.h"
 #include "OC3Ent/Face/FxAnim.h"
 #include "OC3Ent/Face/FxFaceGraphNode.h"
-#include "OC3Ent/Face/FxFaceGraphNodeLink.h"
 #include <intrin.h>
 #include <new>
 #include "OC3Ent/Face/FxNullLinkFn.h"

@@ -4,7 +4,6 @@
 #include "OC3Ent/Face/FxClass.h"
 #include "OC3Ent/Face/FxDataContainer.h"
 #include "OC3Ent/Face/FxAnimCurve.h"
-#include "OC3Ent/Face/FxFaceGraphNodeLink.h"
 
 namespace OC3Ent
 {

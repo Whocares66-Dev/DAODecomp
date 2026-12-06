@@ -55,8 +55,7 @@ void FxFaceGraphNodeUserProperty::SetIntegerProperty(unsigned int value)
 // FUNCTION: 0x00A13300
 void ConstructAtFxString(OC3Ent::Face::FxString *storage, const OC3Ent::Face::FxString &source)
 {
-    using OC3Ent::Face::FxString;
-    new (storage) FxString(source, FxString::CopyBuffer());
+    new (&storage->buf) OC3Ent::Face::FxArrayBase<char>(source.buf);
 }
 
 namespace OC3Ent

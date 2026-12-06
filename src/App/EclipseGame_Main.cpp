@@ -125,7 +125,7 @@ ECBase::ECDynArray<int> DAT_00c1d1a4(0);
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
-AddInsManager g_addInsManager;
+extern AddInsManager g_addInsManager;
 
 OnlineFeatures g_onlineFeatures;
 

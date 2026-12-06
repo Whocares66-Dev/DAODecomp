@@ -2,7 +2,6 @@
 #include <new>
 #include "OC3Ent/Face/FxArchiveStoreMemoryNoCopy.h"
 #include "OC3Ent/Face/FxClass.h"
-#include "OC3Ent/Face/FxMasterBoneList.h"
 #include "OC3Ent/Face/FxArchive.h"
 #include "OC3Ent/Face/FxArrayBaseCopy.h"
 
@@ -520,7 +519,7 @@ FxArchive::NameEntry::NameEntry()
 }
 
 // FUNCTION: 0x00A0E530
-FxArchive::NameEntry::NameEntry(const FxString &value) : text(value, FxString::CopyBuffer())
+FxArchive::NameEntry::NameEntry(const FxString &value) : text(value.buf)
 {
 }
 
@@ -579,7 +578,7 @@ void FUN_00A0E6C0(FxArchive::NameEntry *entry)
 }
 
 // FUNCTION: 0x00A0E710
-FxArchive::NameEntry::NameEntry(const NameEntry &other) : text(other.text, FxString::CopyBuffer()), name(other.name)
+FxArchive::NameEntry::NameEntry(const NameEntry &other) : text(other.text.buf), name(other.name)
 {
 }
 

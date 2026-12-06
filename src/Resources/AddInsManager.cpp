@@ -59,6 +59,8 @@ extern CTlkTable *g_tlkTable;
 
 extern CClientOptions *g_ClientOptions;
 
+AddInsManager g_addInsManager;
+
 namespace Online
 {
 void __cdecl ParseReleaseDate(ECBase::ECString &dateText);

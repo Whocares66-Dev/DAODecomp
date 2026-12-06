@@ -2,7 +2,6 @@
 #include "OC3Ent/Face/FxClass.h"
 #include "OC3Ent/Face/FxFaceGraphNode.h"
 #include "OC3Ent/Face/FxFaceGraphNodeLink.h"
-#include <intrin.h>
 
 namespace OC3Ent
 {
