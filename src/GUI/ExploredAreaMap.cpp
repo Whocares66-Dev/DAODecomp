@@ -20,6 +20,7 @@ extern CClientOptions *g_ClientOptions;
 #include "GUI/GUISystem.h"
 #include "Game/ScriptConstants.h"
 #include "GUI/GUIMain.h"
+#include "GameModePartyPicker.h"
 
 // From src/GUI/0x004CA960_Crc32.cpp
 // Candidate for 0x004CA960 Crc32.
