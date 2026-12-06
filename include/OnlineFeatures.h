@@ -151,10 +151,20 @@ class OnlineFeatures : public Fesl::ConnectionListener,
     virtual void vf34(void *awards, int status, void *results);
 
     // SmartData::SmartObject overrides (secondary vftable +0x8)
-    virtual Messages::ClassInfo *GetClassInfo(); // 0x0048D090
-    virtual OnlineFeatures *Clone();             // 0x0048F190 (covariant thunk 0x0048F710)
-    virtual void RegisterClass();                // 0x0048D4B0
-    virtual void RegisterMessageHandlers();      // 0x0047FC70
+    virtual Messages::ClassInfo *GetClassInfo() // 0x0048D090
+    {
+        return StaticClassInfo();
+    }
+    virtual OnlineFeatures *Clone(); // 0x0048F190 (covariant thunk 0x0048F710)
+    virtual void RegisterClass()     // 0x0048D4B0
+    {
+        if (StaticClassInfo()->id == -1)
+        {
+            SmartData::SmartObject::RegisterClass();
+            OnlineFeatures::RegisterMessageHandlers();
+        }
+    }
+    virtual void RegisterMessageHandlers(); // 0x0047FC70
 
     // Message handler overload (used by MemberFunctionMessageHandler) and named
     // implementation
@@ -329,7 +339,7 @@ class OnlineFeatures : public Fesl::ConnectionListener,
     LockerManager *lockerManager;                      // +0x6D18
     OfferManager *offerMgr;                            // +0x6D1C
     ContentManager *contentManager;                    // +0x6D20
-    PRCGUIShared *prcGuiShared;                     // +0x6D24
+    PRCGUIShared *prcGuiShared;                        // +0x6D24
     HttpManager *httpManager;                          // +0x6D28
     DADM dadm;                                         // +0x6D2C..+0x6EE8
     void *p6EE8;                                       // +0x6EE8

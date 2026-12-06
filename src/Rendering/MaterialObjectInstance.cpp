@@ -157,6 +157,9 @@ static Multithreading::SynchSafePointer<Graphics::MaterialObject> s_defaultMater
 // FUNCTION: 0x00AD5990 `dynamic atexit destructor for 's_defaultMaterialObjectHandle''
 // FUNCTION: 0x00ACEFA0 `dynamic initializer for 'ECBase::ECDynArray<Graphics::MaterialTextureDeclaration>::s_default''
 // FUNCTION: 0x00AD5970 `dynamic atexit destructor for 'ECBase::ECDynArray<Graphics::MaterialTextureDeclaration>::s_default''
+// FUNCTION: 0x00ACEFC0 `dynamic initializer for 'Graphics::MaterialStateOverride::s_defaultEntry''
+// FUNCTION: 0x00AD5980 `dynamic atexit destructor for 'Graphics::MaterialStateOverride::s_defaultEntry''
+Graphics::MaterialPassStateArray::PassBinding Graphics::MaterialStateOverride::s_defaultEntry;
 
 // From
 // src/Rendering/0x004F5080_Graphics_MaterialObjectInstance_MaterialObjectInstance.cpp

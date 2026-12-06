@@ -1672,6 +1672,17 @@ ECBase::ECString OnlineFeatures::GetSku()
     return str6C74;
 }
 
+// FUNCTION: 0x00ACEB30 `dynamic initializer for 'DAT_00c2b314''
+// FUNCTION: 0x00AD5680 `dynamic atexit destructor for 'DAT_00c2b314''
+ECBase::ECString DAT_00c2b314(L"paperdoll");
+
+// FUNCTION: 0x00ACEB50 `dynamic initializer for 'DAT_00c2b2f8''
+// FUNCTION: 0x00AD5690 `dynamic atexit destructor for 'DAT_00c2b2f8''
+ECBase::ECString DAT_00c2b2f8(L"player");
+
+// FUNCTION: 0x00ACEB70 `dynamic initializer for 'ECBase::ECDynArray<PrereqItem>::s_default''
+// FUNCTION: 0x00AD56D0 `dynamic atexit destructor for 'ECBase::ECDynArray<PrereqItem>::s_default''
+
 float DAT_00c2b3f0 = std::numeric_limits<float>::infinity();
 double DAT_00c2b3e8 = std::numeric_limits<double>::infinity();
 
