@@ -71,6 +71,8 @@ inline Resources::~Resources()
     Release();
 }
 
+ECBase::ECString DAT_00C31D8C(L".mor");
+
 ECBase::ECString g_mmhExtension(L".mmh");
 
 // Built at startup (0x00ACFA20; atexit destructor 0x00AD5F50).
@@ -281,8 +283,6 @@ unsigned char GraphicsStructures::GraphicsStructuresManager::ExportObjectMorph(v
     }
     return 0;
 }
-
-extern ECBase::ECString DAT_00C31D8C;
 
 static __forceinline bool MorphParseSucceeded(bool value)
 {

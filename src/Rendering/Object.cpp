@@ -323,13 +323,6 @@ void SetPrimitiveMaterialFlags(bool wireframe, bool flagB);
 } // namespace GraphicsStructures
 extern Eclipse::IGraphicsInternal *g_graphics;
 
-template <class T> __forceinline T *NodeData(const ECBase::ECDynArray<T> *nodes)
-{
-    if (nodes->size() != 0)
-        return const_cast<T *>(&*nodes->begin());
-    return 0;
-}
-
 __forceinline void SetVec3(float *out, float x, float y, float z)
 {
     out[0] = x;
@@ -537,14 +530,6 @@ static __forceinline ECBase::ECDynArray<Animation::ModelAnimationTree::Entry> &T
 {
     std::vector<Animation::ModelAnimationTree::Entry> &vec = t->entries;
     return static_cast<ECBase::ECDynArray<Animation::ModelAnimationTree::Entry> &>(vec);
-}
-
-__forceinline GraphicsStructures::ExportValue &GetExportValueOrNull(GraphicsStructures::Object *self,
-                                                                    unsigned int index)
-{
-    if (index < self->exportValues.InlineSize())
-        return self->exportValues.RawFirst()[index];
-    return ECBase::ECDynArray<GraphicsStructures::ExportValue>::s_default;
 }
 
 static __forceinline GraphicsStructures::GraphicsStructuresManager *Identity(
@@ -2488,10 +2473,10 @@ Graphics::IRenderableNode *GraphicsStructures::Object::FindRenderableNodeByName(
     int count = (int)renderableNodes.size();
     for (int i = 0; i < count; ++i)
     {
-        if (static_cast<ECBase::ECString *>(renderableNodes[i]->GetName())
+        if (static_cast<ECBase::ECString *>(NodeAt(renderableNodes, i)->GetName())
                 ->EqualsNoCase(*const_cast<ECBase::ECString *>(name)) == true)
         {
-            return renderableNodes[i];
+            return NodeAt(renderableNodes, i);
         }
     }
     return 0;
@@ -2701,7 +2686,7 @@ void GraphicsStructures::Object::SetVfxMeshColorOnNodes(void *color)
     unsigned int count = renderableNodes.InlineSize();
     for (unsigned int i = 0; i < count; ++i)
     {
-        renderableNodes[i]->slot0A(color);
+        NodeAt(renderableNodes, i)->slot0A(color);
     }
 }
 
@@ -2711,9 +2696,9 @@ void GraphicsStructures::Object::SetEnvModelCutAwayOverride(bool override)
     unsigned int count = renderableNodes.size();
     for (unsigned int i = 0; i < count; ++i)
     {
-        if (renderableNodes[i]->GetKind() == 1)
+        if (NodeAt(renderableNodes, i)->GetKind() == 1)
         {
-            static_cast<ObjectNodeMesh *>(renderableNodes[i])->byte1C9 = override;
+            static_cast<ObjectNodeMesh *>(NodeAt(renderableNodes, i))->byte1C9 = override;
         }
     }
     if (override)
@@ -3072,19 +3057,10 @@ bool GraphicsStructures::Object::SetAnimationNodeWeightCurve(const void *treeNam
     Animation::ModelAnimationTree *tree = FindAnimationTree(*static_cast<const ECBase::ECString *>(treeName));
     if (tree != 0)
     {
-        const char *nb = (const char *)nodeName;
-        const void *name;
-        if (*(const unsigned int *)(nb + 0x18) >= 8)
-        {
-            name = *(const void *const *)(nb + 4);
-        }
-        else
-        {
-            name = nb + 4;
-        }
         typedef bool(__thiscall * SetCurveFn)(Animation::ModelAnimationTree *, const void *, unsigned int,
                                               unsigned int);
-        return (*reinterpret_cast<SetCurveFn **>(tree))[0x18 / 4](tree, name, a, b);
+        return (*reinterpret_cast<SetCurveFn **>(tree))[0x18 / 4](
+            tree, static_cast<const ECBase::ECString *>(nodeName)->c_str(), a, b);
     }
     return false;
 }
@@ -3099,13 +3075,8 @@ bool GraphicsStructures::Object::SetAnimationNodeNotifyTime(const void *treeName
         (Animation::ModelAnimationTree *)FindAnimationTree(*(const ECBase::ECString *)treeName);
     if (tree != 0)
     {
-        const unsigned int *s = (const unsigned int *)nodeName;
-        const void *str;
-        if (s[6] >= 8)
-            str = (const void *)s[1];
-        else
-            str = (const void *)(s + 1);
-        result = tree->SetNotifyTime((void *)(str), time);
+        result =
+            tree->SetNotifyTime(const_cast<wchar_t *>(static_cast<const ECBase::ECString *>(nodeName)->c_str()), time);
     }
     return result;
 }
@@ -3299,12 +3270,11 @@ void GraphicsStructures::Object::UpdateBoundsBoxAndExports(double unused)
 
 // attachedObjects' first element as DetachFromPhysicsScene and
 // ReleaseNodePhysicsActor read it: the second default slot when empty
-static __forceinline GraphicsStructures::Object *&FirstAttachedObject(
-    ECBase::ECDynArray<GraphicsStructures::Object *> &objects)
+template <class T> static __forceinline T &FirstAttachedObject(ECBase::ECDynArray<T> &objects)
 {
     if (objects.InlineSize() != 0)
         return objects.CheckedAt(0);
-    return ECBase::ECDynArray<GraphicsStructures::Object *>::s_default2;
+    return ECBase::ECDynArray<T>::s_default2;
 }
 
 // FUNCTION: 0x00547780
@@ -3449,8 +3419,8 @@ GraphicsStructures::ExportValue *GraphicsStructures::Object::FindExportValueByTa
 
     while (found == 0 && index < count)
     {
-        if (IsTarget(GetExportValueOrNull(this, index), target))
-            found = &GetExportValueOrNull(this, index);
+        if (IsTarget(exportValues[index], target))
+            found = &exportValues[index];
         ++index;
     }
     return found;
@@ -3680,12 +3650,7 @@ void GraphicsStructures::Object::ReloadEmitterParameters()
     unsigned count = emitters.InlineSize();
     for (unsigned i = 0; i < count; ++i)
     {
-        ObjectNodeEmitter **p;
-        if (i < emitters.InlineSize())
-            p = emitters.RawFirst() + i;
-        else
-            p = &ECBase::ECDynArray<ObjectNodeEmitter *>::s_default;
-        (*p)->LoadLiveParametersFromBlueprint();
+        emitters[i]->LoadLiveParametersFromBlueprint();
     }
 }
 
@@ -4075,7 +4040,7 @@ void GraphicsStructures::Object::ComputeBoundsFromMeshNodes(float *minOut, float
     ECBase::ECDynArray<Graphics::IRenderableNode *> *nodes;
     UpdateTransforms(&nodes);
     unsigned int count = nodes->size();
-    Graphics::IRenderableNode *const *data = NodeData(nodes);
+    Graphics::IRenderableNode *const *data = nodes->GetData();
 
     Math::AABB aabb;
     Math::Sphere sphere;

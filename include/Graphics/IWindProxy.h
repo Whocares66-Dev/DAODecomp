@@ -9,6 +9,9 @@ class IWindInstance;
 class IWindProxy
 {
   public:
+    IWindProxy()
+    {
+    }
     virtual ~IWindProxy()
     {
     }
