@@ -425,6 +425,62 @@ int CNetLayerInternal::GetEndpointAddress(unsigned int endpointId, int *outKind,
     return 0;
 }
 
+// From src/Network/0x00A41410_CNetLayerInternal_ReleaseTables.cpp
+// FUNCTION: 0x00A41410
+void CNetLayerInternal::ReleaseTables()
+{
+    if (bufferPool != 0)
+    {
+        delete bufferPool;
+    }
+    if (endpointKinds != 0)
+    {
+        operator delete(endpointKinds);
+    }
+    if (endpointLastSeenTicks != 0)
+    {
+        operator delete(endpointLastSeenTicks);
+    }
+    if (endpointPins != 0)
+    {
+        operator delete(endpointPins);
+    }
+    if (endpointRecords != 0)
+    {
+        operator delete(endpointRecords);
+    }
+    endpointHighWater = 0;
+}
+
+// From src/Network/0x00A41480_CNetLayerInternal_QueueReceivedDatagram.cpp
+// FUNCTION: 0x00A41480
+void CNetLayerInternal::QueueReceivedDatagram(void *data, int size, unsigned int endpointId)
+{
+    bufferPool->Lock();
+    TouchEndpoint(endpointId);
+    unsigned short id = bufferPool->AllocateId(1);
+    if (id != DAT_00B58EA8)
+    {
+        int r = bufferPool->SetData(id, data, size, endpointId, false, 1);
+        if (r == 1)
+        {
+            bufferPool->ChangeRefCount(id, 1, 1);
+        }
+    }
+    bufferPool->Unlock();
+}
+
+// From src/Network/0x00A41500_CNetLayerInternal_IsEndpointAddressLocal.cpp
+// FUNCTION: 0x00A41500
+int CNetLayerInternal::IsEndpointAddressLocal(unsigned int endpointId)
+{
+    if (endpointId < endpointCapacity && endpointKinds[endpointId] != 0 && endpointKinds[endpointId] == 1)
+    {
+        return IsLocalAddress(1, (char *)endpointRecords + endpointId * 0x10 + 4, 0);
+    }
+    return 0;
+}
+
 // From src/Network/0x00A40F90_CNetLayerInternal_IsLocalAddress.cpp
 // FUNCTION: 0x00A40F90
 int CNetLayerInternal::IsLocalAddress(int kind, void *address, int unused)
@@ -599,64 +655,6 @@ int ReceiveUDPTask::Execute(float timeBudget)
     return result;
 }
 
-// From src/Network/0x00A41410_CNetLayerInternal_ReleaseTables.cpp
-// FUNCTION: 0x00A41410
-void CNetLayerInternal::ReleaseTables()
-{
-    CNetLayerBufferPool *pool = bufferPool;
-    if (pool != 0)
-    {
-        pool->~CNetLayerBufferPool();
-        operator delete(pool);
-    }
-    if (endpointKinds != 0)
-    {
-        operator delete(endpointKinds);
-    }
-    if (endpointLastSeenTicks != 0)
-    {
-        operator delete(endpointLastSeenTicks);
-    }
-    if (endpointPins != 0)
-    {
-        operator delete(endpointPins);
-    }
-    if (endpointRecords != 0)
-    {
-        operator delete(endpointRecords);
-    }
-    endpointHighWater = 0;
-}
-
-// From src/Network/0x00A41480_CNetLayerInternal_QueueReceivedDatagram.cpp
-// FUNCTION: 0x00A41480
-void CNetLayerInternal::QueueReceivedDatagram(void *data, int size, unsigned int endpointId)
-{
-    bufferPool->Lock();
-    TouchEndpoint(endpointId);
-    unsigned short id = bufferPool->AllocateId(1);
-    if (id != DAT_00B58EA8)
-    {
-        int r = bufferPool->SetData(id, data, size, endpointId, false, 1);
-        if (r == 1)
-        {
-            bufferPool->ChangeRefCount(id, 1, 1);
-        }
-    }
-    bufferPool->Unlock();
-}
-
-// From src/Network/0x00A41500_CNetLayerInternal_IsEndpointAddressLocal.cpp
-// FUNCTION: 0x00A41500
-int CNetLayerInternal::IsEndpointAddressLocal(unsigned int endpointId)
-{
-    if (endpointId < endpointCapacity && endpointKinds[endpointId] != 0 && endpointKinds[endpointId] == 1)
-    {
-        return IsLocalAddress(1, (char *)endpointRecords + endpointId * 0x10 + 4, 0);
-    }
-    return 0;
-}
-
 // From src/Network/0x00A41560_AddressTranslationTask_Execute.cpp
 // FUNCTION: 0x00A41560
 int AddressTranslationTask::Execute(float unused)
@@ -685,3 +683,29 @@ AddressTranslationTask::AddressTranslationTask(NetHolder *owner, const ECBase::P
     holder18 = owner;
     hostName.assign(name, 0, 0xffffffff);
 }
+
+// CNetLayerInternal socket, endpoint, and framing constants (GOG .rdata 0x00B58DE0..0x00B58E37, 88 B).
+// Defined after the methods above so VC8 keeps loading them from .rdata rather than folding them.
+extern const int DAT_00B58DE0 = 8;
+extern const int DAT_00B58DE4 = 1;
+extern const int DAT_00B58DE8 = 3;
+extern const int DAT_00B58DEC = 4;
+extern const unsigned char DAT_00B58DF0 = 0;
+extern const unsigned char DAT_00B58DF1 = 1;
+extern const unsigned int DAT_00B58DF4 = 0xFFFFFFFDU;
+extern const int DAT_00B58DF8 = -1;
+extern const unsigned int DAT_00B58DFC = 0x400U;
+extern const int DAT_00B58E00 = 1;
+extern const int DAT_00B58E04 = 8;
+extern const unsigned int DAT_00B58E08 = 0x3C0U;
+extern const unsigned int DAT_00B58E0C = 512;
+extern const unsigned int DAT_00B58E10 = 0xCU;
+extern const unsigned int DAT_00B58E14 = 3U;
+extern const unsigned int DAT_00B58E18 = 0U;
+extern const unsigned char DAT_00B58E1C = 1;
+extern const unsigned int DAT_00B58E20 = 2U;
+extern const unsigned int DAT_00B58E24 = 900U;
+extern const int DAT_00B58E28 = -1;
+extern const int DAT_00B58E2C = 2;
+extern const int DAT_00B58E30 = 0;
+extern const int DAT_00B58E34 = 1;

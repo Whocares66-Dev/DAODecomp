@@ -845,6 +845,141 @@ void Console::Console::Update()
     }
 }
 
+// FUNCTION: 0x00843F90
+Console::Console::Console()
+    : nameMap(0), messages(0), messagePositions(0), keyBindingTable(ECBase::ECString()), queuedLines(0), history(0),
+      matchingNames(0), matchingFunctions(0), mutex(true, 0)
+{
+    isOpen = 0;
+    unkEE = 0;
+    completionStarted = 0;
+    completionIndex = 0;
+    historyIndex = 0;
+    disabled = 0;
+    timer = 0;
+    modeFlag = 0;
+    printingQueuedLines = 0;
+}
+
+// From src/App/0x00844120_Console_Console_vfunction14.cpp
+// FUNCTION: 0x00844120
+inline void Console::Console::vfunction14(int value)
+{
+    this->modeFlag = value;
+}
+
+// FUNCTION: 0x00844130
+Console::Console::~Console()
+{
+    nameMap.ClearAndDeleteValues();
+    treeA.DeleteValues();
+    treeB.DeleteValues();
+    messages.DeleteAll(false);
+    messagePositions.DeleteAll(false);
+    if (timer != 0)
+    {
+        delete timer;
+        timer = 0;
+    }
+}
+
+extern const unsigned short DAT_00AF02C0;
+
+// From src/App/0x00844420_Console_Console_OnCharacter.cpp
+// FUNCTION: 0x00844420
+void *Console::Console::OnCharacter(unsigned short ch)
+{
+    Multithreading::ScopedLock lock(&mutex, false);
+    lock.Lock(-1);
+    if (isOpen == 0)
+    {
+        if (ch == DAT_00AF02C0)
+        {
+            SetOpen(1);
+        }
+        else
+        {
+            ECBase::ECString binding(KeyBindings()[ch]);
+            {
+                ECBase::ECString cmd(binding.c_str());
+                s_result = ExecuteCommand(cmd, false);
+            }
+            {
+                ECBase::ECString out(s_result.c_str());
+                PrintAt(&out, 1, 0, s_lineDuration);
+            }
+            lock.Unlock();
+            return &s_result;
+        }
+    }
+    else
+    {
+        HandleCharacter(ch);
+    }
+    s_result.Assign(L"");
+    lock.Unlock();
+    return &s_result;
+}
+
+// FUNCTION: 0x008442B0
+void Console::Console::HandleCharacter(unsigned short ch)
+{
+    unsigned int n = inputLine.size();
+    switch (ch)
+    {
+    case 8:
+        if (n > 0)
+            inputLine = inputLine.CheckedSubstring(0, n - 1);
+        break;
+    case 10:
+    case 13:
+        ExecuteCommand(inputLine, false);
+        SetOpen(0);
+        break;
+    case 9:
+        AutoComplete();
+        return;
+    default: {
+        wchar_t text[2] = {ch, 0};
+        inputLine = inputLine + ECBase::ECString(text);
+        break;
+    }
+    }
+    completionStarted = 0;
+}
+
+// FUNCTION: 0x00843B80
+void Console::Console::AutoComplete()
+{
+    if (!completionStarted)
+    {
+        completionIndex = 0;
+        ECBase::ECString word(inputLine);
+        unsigned int length = word.length();
+        unsigned int pos = word.find_last_of(L" \t\n[]", length) + 1;
+        if (pos == length)
+            return;
+
+        word = word.CheckedSubstring(pos, length - pos);
+        FindMatchingFunctions(&word);
+        if (matchingFunctions.InlineSize() == 1)
+        {
+            inputLine = inputLine.CheckedSubstring(0, pos);
+            inputLine =
+                (inputLine + (*static_cast<ConsoleFunc **>(matchingFunctions.At(0)))->vf0C()) + ECBase::ECString(L" ");
+        }
+        else if (matchingFunctions.InlineSize() > 1)
+        {
+            ExtendToCommonPrefix();
+        }
+    }
+    completionStarted = 1;
+    if (matchingFunctions.InlineSize() == 1)
+        RunCommandWithoutArguments(inputLine, false);
+    if (matchingFunctions.InlineSize() > 1)
+        PrintCompletions();
+}
+
 // FUNCTION: 0x00843A00
 void Console::Console::FindMatchingFunctions(ECBase::ECString *prefix)
 {
@@ -886,38 +1021,6 @@ void *Console::Console::GetMatchingNames(void *prefix)
         matchingNames.push_back(value);
     }
     return &matchingNames;
-}
-
-// FUNCTION: 0x00843B80
-void Console::Console::AutoComplete()
-{
-    if (!completionStarted)
-    {
-        completionIndex = 0;
-        ECBase::ECString word(inputLine);
-        unsigned int length = word.length();
-        unsigned int pos = word.find_last_of(L" \t\n[]", length) + 1;
-        if (pos == length)
-            return;
-
-        word = word.CheckedSubstring(pos, length - pos);
-        FindMatchingFunctions(&word);
-        if (matchingFunctions.InlineSize() == 1)
-        {
-            inputLine = inputLine.CheckedSubstring(0, pos);
-            inputLine =
-                (inputLine + (*static_cast<ConsoleFunc **>(matchingFunctions.At(0)))->vf0C()) + ECBase::ECString(L" ");
-        }
-        else if (matchingFunctions.InlineSize() > 1)
-        {
-            ExtendToCommonPrefix();
-        }
-    }
-    completionStarted = 1;
-    if (matchingFunctions.InlineSize() == 1)
-        RunCommandWithoutArguments(inputLine, false);
-    if (matchingFunctions.InlineSize() > 1)
-        PrintCompletions();
 }
 
 // FUNCTION: 0x00843DF0
@@ -963,109 +1066,6 @@ bool Console::Console::UnbindKey(unsigned short key)
 // FUNCTION: 0x00843F00
 Online::TextTable::~TextTable()
 {
-}
-
-// FUNCTION: 0x00843F90
-Console::Console::Console()
-    : nameMap(0), messages(0), messagePositions(0), keyBindingTable(ECBase::ECString()), queuedLines(0), history(0),
-      matchingNames(0), matchingFunctions(0), mutex(true, 0)
-{
-    isOpen = 0;
-    unkEE = 0;
-    completionStarted = 0;
-    completionIndex = 0;
-    historyIndex = 0;
-    disabled = 0;
-    timer = 0;
-    modeFlag = 0;
-    printingQueuedLines = 0;
-}
-
-// From src/App/0x00844120_Console_Console_vfunction14.cpp
-// FUNCTION: 0x00844120
-void Console::Console::vfunction14(int value)
-{
-    this->modeFlag = value;
-}
-
-// FUNCTION: 0x00844130
-Console::Console::~Console()
-{
-    nameMap.ClearAndDeleteValues();
-    treeA.DeleteValues();
-    treeB.DeleteValues();
-    messages.DeleteAll(false);
-    messagePositions.DeleteAll(false);
-    if (timer != 0)
-    {
-        delete timer;
-        timer = 0;
-    }
-}
-
-// FUNCTION: 0x008442B0
-void Console::Console::HandleCharacter(unsigned short ch)
-{
-    unsigned int n = inputLine.size();
-    switch (ch)
-    {
-    case 8:
-        if (n > 0)
-            inputLine = inputLine.CheckedSubstring(0, n - 1);
-        break;
-    case 10:
-    case 13:
-        ExecuteCommand(inputLine, false);
-        SetOpen(0);
-        break;
-    case 9:
-        AutoComplete();
-        return;
-    default: {
-        wchar_t text[2] = {ch, 0};
-        inputLine = inputLine + ECBase::ECString(text);
-        break;
-    }
-    }
-    completionStarted = 0;
-}
-
-extern const unsigned short DAT_00AF02C0;
-
-// From src/App/0x00844420_Console_Console_OnCharacter.cpp
-// FUNCTION: 0x00844420
-void *Console::Console::OnCharacter(unsigned short ch)
-{
-    Multithreading::ScopedLock lock(&mutex, false);
-    lock.Lock(-1);
-    if (isOpen == 0)
-    {
-        if (ch == DAT_00AF02C0)
-        {
-            SetOpen(1);
-        }
-        else
-        {
-            ECBase::ECString binding(KeyBindings()[ch]);
-            {
-                ECBase::ECString cmd(binding.c_str());
-                s_result = ExecuteCommand(cmd, false);
-            }
-            {
-                ECBase::ECString out(s_result.c_str());
-                PrintAt(&out, 1, 0, s_lineDuration);
-            }
-            lock.Unlock();
-            return &s_result;
-        }
-    }
-    else
-    {
-        HandleCharacter(ch);
-    }
-    s_result.Assign(L"");
-    lock.Unlock();
-    return &s_result;
 }
 
 // From src/App/0x008445D0_Console_Console_Get.cpp

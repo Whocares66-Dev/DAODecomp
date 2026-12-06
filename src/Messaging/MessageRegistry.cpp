@@ -40,7 +40,7 @@ MessageRegistry::SlotVectorBase &MessageRegistry::GetRow(unsigned int index)
 Messages::Private::MessageHandler **__thiscall MessageRegistry::Row::GetSlot(RegistrySlots &slots, unsigned int index)
 {
     if (index < slots.size())
-        return &slots.ElementAt(index);
+        return &static_cast<std::vector<RegistryHandler *> &>(slots)[index];
     return &MessageRegistry::s_defaultSlot;
 }
 
