@@ -1,5 +1,7 @@
-// The original translation unit of the object 0x004914C0..0x00497360 (tools/tu_map.py), functions in exe order
-// (tools/tu_restore.py).
+// The original translation unit of the object 0x004911E0..0x00497360 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py). Includes LockerUploadRequest and LockerDownloadRequest ctors/dtors (0x004911E0..0x00491460),
+// proven part of this TU by GOG .CRT$XCU (no infinity pair between HttpManager 0x00ACE8A0 and LockerManager
+// 0x00ACE920).
 
 #include "PCH/OnlinePCH.h"
 #include <limits>
@@ -139,12 +141,9 @@ extern const unsigned char DAT_00AF0460;
 #include <stdlib.h>
 #include <string>
 
-// The wide input and the call to CW2AEX::Init identify the conversion direction.
+// Natural COMDAT instantiated by LockerManager::Connect (true GOG winner is OnlineFeatures.cpp at 0x00479760;
+// kept annotated here until tools/daodb.py allows CW2AEX vs DAOAddressLibrary typo CA2WEX at 0x00479760).
 // FUNCTION: 0x00479760 ATL::CW2AEX<128>::CW2AEX
-template __declspec(noinline) ATL::CW2AEX<128>::CW2AEX(const wchar_t *);
-
-template __declspec(noinline) LockerUploadRequest *stdext::unchecked_copy<LockerUploadRequest *, LockerUploadRequest *>(
-    LockerUploadRequest *, LockerUploadRequest *, LockerUploadRequest *);
 
 class IC
 {
@@ -171,6 +170,61 @@ class IB
 };
 
 ServiceHubImpl *FUN_0041E250();
+
+// FUNCTION: 0x004911E0
+LockerUploadRequest::LockerUploadRequest(const LockerUploadRequest &other)
+    : buffer(other.buffer), bufferSize(other.bufferSize), fileName(other.fileName), directory(other.directory),
+      description(other.description)
+{
+    resourceType = other.resourceType;
+    category = other.category;
+    overwrite = other.overwrite;
+    isPublic = other.isPublic;
+    silent = other.silent;
+}
+
+// FUNCTION: 0x00491280
+LockerDownloadRequest::LockerDownloadRequest(const LockerDownloadRequest &other)
+    : state(other.state), first(other.first), second(other.second)
+{
+    resourceType = other.resourceType;
+    category = other.category;
+    flag44 = other.flag44;
+}
+
+// FUNCTION: 0x00491300
+LockerUploadRequest::LockerUploadRequest()
+{
+    buffer = 0;
+    bufferSize = 0;
+    resourceType = -1;
+    category = 0;
+    overwrite = 1;
+    isPublic = 1;
+    silent = 0;
+}
+
+// FUNCTION: 0x00491380
+LockerUploadRequest::~LockerUploadRequest()
+{
+    if (buffer != 0)
+    {
+        ::operator delete((void *)buffer);
+        buffer = 0;
+    }
+}
+
+// FUNCTION: 0x00491400
+LockerDownloadRequest::LockerDownloadRequest()
+{
+    state = -1;
+    flag44 = true;
+}
+
+// FUNCTION: 0x00491460
+LockerDownloadRequest::~LockerDownloadRequest()
+{
+}
 
 // FUNCTION: 0x004914C0
 bool LockerManager::AcquireLockerUrl()
@@ -376,7 +430,6 @@ void LockerManager::ShowTransferProgress(void *transfer, int unused, unsigned ch
 }
 
 // FUNCTION: 0x00491A90 std::vector<LockerUploadRequest>::size
-template std::vector<LockerUploadRequest>::size_type std::vector<LockerUploadRequest>::size() const;
 
 #pragma strict_gs_check(push, on)
 
@@ -424,8 +477,6 @@ DirectoryEntry LockerManager::GetDirectoryEntry(ECBase::ECString *name)
 }
 
 #pragma strict_gs_check(pop)
-
-template <> void ECBase::ECDynArray<unsigned int>::RemoveAt(unsigned int) throw();
 
 static __forceinline const unsigned int *FirstDeleteId(ECBase::ECDynArray<unsigned int> &requests)
 {
@@ -1520,3 +1571,7 @@ static double DAT_00c2afc0 = std::numeric_limits<double>::infinity();
 
 // FUNCTION: 0x00ACE920 `dynamic initializer for 'DAT_00c2afbc''
 // FUNCTION: 0x00ACE930 `dynamic initializer for 'DAT_00c2afc0''
+// FUNCTION: 0x00ACE940 `dynamic initializer for 'ECBase::ECDynArray<LockerUploadRequest>::s_default''
+// FUNCTION: 0x00ACE960 `dynamic initializer for 'ECBase::ECDynArray<LockerDownloadRequest>::s_default''
+// FUNCTION: 0x00AD55E0 `dynamic atexit destructor for 'ECBase::ECDynArray<LockerDownloadRequest>::s_default''
+// FUNCTION: 0x00AD55F0 `dynamic atexit destructor for 'ECBase::ECDynArray<LockerUploadRequest>::s_default''
