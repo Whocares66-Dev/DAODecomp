@@ -2,100 +2,13 @@
 #include "CLCDCollection.h"
 #include "CLCDBase.h"
 #include "CLCDGfx.h"
-#include "CLCDStreamingText.h"
-#include "CLCDText.h"
 #include <windows.h>
-#include <list>
 
-// Creates and configures a text object and adds it to the collection.
-// FUNCTION: 0x00897E10
-CLCDBase *CLCDCollection::AddText(int kind, int size, unsigned align, int width, int lines)
-{
-    CLCDBase *text = 0;
-    int height = 13, point = 8, origin = -1;
-    switch (kind)
-    {
-    case 0: {
-        CLCDStreamingText *p = new CLCDStreamingText;
-        p->Initialize();
-        p->SetOrigin(0, 0);
-        p->SetFontFaceName(L"Microsoft Sans Serif");
-        p->SetTextAlignment(align);
-        p->SetText(L" ");
-        p->SetGapText(L"       ");
-        p->SetScrollSpeed(7);
-        p->SetScrollStep(7);
-        p->SetScrollDelay(2000);
-        if (size == 0)
-        {
-            height = 12;
-            point = 7;
-            origin = -3;
-        }
-        else if (size == 1)
-        {
-            height = 13;
-            point = 8;
-            origin = -1;
-        }
-        else if (size == 2)
-        {
-            p->SetFontWeight(700);
-            height = 20;
-            point = 12;
-            origin = -2;
-        }
-        p->SetSize(width, height);
-        p->SetFontPointSize(point);
-        p->SetLogicalOrigin(0, origin);
-        p->SetObjectType(LG_SCROLLING_TEXT);
+// Allocates a list sentinel and points both links back to it.
+// FUNCTION: 0x00899850 std::list<CLCDBase *>::_Buynode
 
-        text = p;
-        break;
-    }
-    case 1: {
-        CLCDText *q = new CLCDText;
-        q->Initialize();
-        q->SetOrigin(0, 0);
-        q->SetFontFaceName(L"Microsoft Sans Serif");
-        q->SetAlignment(align);
-        q->SetBackgroundMode(2);
-        q->SetText(L" ");
-        if (size == 0)
-        {
-            height = lines * 12;
-            point = 7;
-            origin = -3;
-        }
-        else if (size == 1)
-        {
-            height = lines * 13;
-            point = 8;
-            origin = -1;
-        }
-        else if (size == 2)
-        {
-            q->SetFontWeight(700);
-            height = lines * 20;
-            point = 12;
-            origin = -2;
-        }
-        q->SetSize(width, height);
-        q->SetFontPointSize(point);
-        q->SetLogicalOrigin(0, origin);
-        q->SetObjectType(LG_STATIC_TEXT);
-        if (lines > 1)
-            q->SetWordWrap(true);
-
-        text = q;
-        break;
-    }
-    default:
-        return 0;
-    }
-    AddObject(text);
-    return text;
-}
+// Allocates a list node and constructs its links and its LCD object pointer.
+// FUNCTION: 0x008998E0 std::list<CLCDBase*>::_Buynode
 
 // From src/ThirdParty_LogitechLCD/0x00899990_FUN_00899990.cpp
 // FUNCTION: 0x00899990

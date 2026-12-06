@@ -1289,27 +1289,6 @@ static __forceinline ResRef CopyResRef(const void *p)
 
 void __cdecl SetFacing(CCObject *object, Vector3 *facing);
 
-// These address getters are out of line in the three inventory commands.
-template <>
-inline __declspec(noinline) Inventory **SmartData::Attribute<Inventory *,
-                                                             SmartData::IndexedPointerMemberLookup>::GetValueAddress()
-{
-    return &value;
-}
-
-template <>
-inline __declspec(noinline) Backpack **SmartData::Attribute<Backpack *,
-                                                            SmartData::IndexedPointerMemberLookup>::GetValueAddress()
-{
-    return &value;
-}
-
-template <>
-inline __declspec(noinline) Money **SmartData::Attribute<Money *, SmartData::PointerMemberLookup>::GetValueAddress()
-{
-    return &value;
-}
-
 extern const bool DAT_00B59409;
 
 extern int g_timeBeforeDecay;
@@ -1677,6 +1656,11 @@ inline void *operator new(size_t, CraftingMessageScope *storage) throw()
 class CraftingMessageScope
 {
   public:
+    __forceinline ShowCraftingGUIMessage *get()
+    {
+        return reinterpret_cast<ShowCraftingGUIMessage *>(storage);
+    }
+
     __forceinline CraftingMessageScope(const int &value)
     {
         int requestedMode = value;
@@ -1687,11 +1671,6 @@ class CraftingMessageScope
     ~CraftingMessageScope()
     {
         static_cast<Messages::Message *>(get())->Message::~Message();
-    }
-
-    __forceinline ShowCraftingGUIMessage *get()
-    {
-        return reinterpret_cast<ShowCraftingGUIMessage *>(storage);
     }
 
   private:
@@ -1767,11 +1746,18 @@ struct __declspec(align(16)) VectorStorage
 
 CVirtualMachine *g_pVirtualMachine;
 
+inline unsigned int &RuneSlot(ECBase::ECDynArray<unsigned int> &a, unsigned int n)
+{
+    if (n < a.InlineSize())
+        return a.CheckedAt(n);
+    return a.s_default;
+}
+
 __forceinline bool ContainsRune(ECBase::ECDynArray<unsigned int> *a, unsigned int count, unsigned int i)
 {
     for (; i < count; ++i)
     {
-        if ((*a)[i] != 0xffffffff)
+        if (RuneSlot(*a, i) != 0xffffffff)
             return true;
     }
     return false;
@@ -1794,12 +1780,6 @@ __declspec(align(16)) struct Vec4Out
 };
 
 void __cdecl Free(void *p);
-
-// The script ABI consumes the integer result of slot zero (vf00 in the header).
-__forceinline int GetPropertyType(CreatureProperty *property)
-{
-    return property->vf00();
-}
 
 namespace
 {
@@ -5387,6 +5367,16 @@ int ScriptCommand::SETFACINGOBJECT(int, int argc)
     return 0;
 }
 
+struct AngleObjectVectors
+{
+    Math::Vector4f pa;
+    Math::Vector4f pb;
+    Math::Vector4f dir;
+    __forceinline AngleObjectVectors()
+    {
+    }
+};
+
 // From src/Scripting/0x00655910_ScriptCommand_GETANGLEBETWEENOBJECTS.cpp
 // FUNCTION: 0x00655910
 int ScriptCommand::GETANGLEBETWEENOBJECTS(int, int)
@@ -5403,13 +5393,7 @@ int ScriptCommand::GETANGLEBETWEENOBJECTS(int, int)
     angle = 0.0f;
     if (p1 != 0 && p2 != 0)
     {
-
-        struct
-        {
-            Math::Vector4f pa;
-            Math::Vector4f pb;
-            Math::Vector4f dir;
-        } pair;
+        AngleObjectVectors pair;
 
         pair.pa.x = p1->position.x;
         pair.pa.y = p1->position.y;
@@ -5454,15 +5438,20 @@ int ScriptCommand::GETDISTANCEBETWEENOBJECTS(int, int)
     return g_pVirtualMachine->StackPushFloat(dist) ? 0 : -0x27e;
 }
 
+struct LocationVectorPair
+{
+    Math::Vector4f vb;
+    Math::Vector4f va;
+    __forceinline LocationVectorPair()
+    {
+    }
+};
+
 // From src/Scripting/0x00655B70_ScriptCommand_GETDISTANCEBETWEENLOCATIONS.cpp
 // FUNCTION: 0x00655B70
 int ScriptCommand::GETDISTANCEBETWEENLOCATIONS(int, int)
 {
-    struct
-    {
-        Math::Vector4f vb;
-        Math::Vector4f va;
-    } p;
+    LocationVectorPair p;
     CScriptLocation *a;
     CScriptLocation *b;
     if (g_pVirtualMachine->StackPopEngineStructure(1, (void **)(int *)&a) == 0)
@@ -6885,18 +6874,19 @@ int ScriptCommand::HANDLEEVENT_STRING(int, int)
     return 0;
 }
 
+struct ScriptEventObjectId
+{
+    int value;
+    __forceinline ScriptEventObjectId()
+    {
+    }
+};
+
 // From src/Scripting/0x00658AA0_ScriptCommand_SETEVENTSCRIPT.cpp
 // FUNCTION: 0x00658AA0
 int ScriptCommand::SETEVENTSCRIPT(int, int)
 {
-    struct ObjectId
-    {
-        int value;
-        ObjectId()
-        {
-        }
-    };
-    ObjectId id;
+    ScriptEventObjectId id;
     ECBase::ECString resource;
     if (g_pVirtualMachine->StackPopObject(&id.value) == 0)
         return Scripting::VMError::StackUnderflow;
@@ -7292,16 +7282,24 @@ int ScriptCommand::GETOBJECTBYTAG(int, int)
     return 0;
 }
 
+struct CreatePoolLocals
+{
+    char pad[3];
+    char name[0x41];
+    ECBase::ECString s;
+    __forceinline CreatePoolLocals()
+    {
+    }
+    __forceinline ~CreatePoolLocals()
+    {
+    }
+};
+
 // From src/Scripting/0x006598D0_ScriptCommand_CREATEPOOL.cpp
 // FUNCTION: 0x006598D0
 int ScriptCommand::CREATEPOOL(int, int)
 {
-    struct
-    {
-        char pad[3];
-        char name[0x41];
-        ECBase::ECString s;
-    } locals;
+    CreatePoolLocals locals;
     bool created = false;
     if (g_pVirtualMachine->StackPopResource(&locals.s) == 0)
         return Scripting::VMError::StackUnderflow;
@@ -8109,46 +8107,57 @@ int ScriptCommand::ISLOCATIONVALID(int, int)
     return 0;
 }
 
+class LocalMovementParameters
+{
+    void *storage[sizeof(MovementParameters) / sizeof(void *)];
+
+  public:
+    __forceinline MovementParameters *get()
+    {
+        return reinterpret_cast<MovementParameters *>(storage);
+    }
+    __forceinline LocalMovementParameters()
+    {
+        new (storage, CResRefPlace()) MovementParameters;
+    }
+    __forceinline ~LocalMovementParameters()
+    {
+        get()->~MovementParameters();
+    }
+};
+
+class LocalMovementPath
+{
+    void *storage[sizeof(MovementPath) / sizeof(void *)];
+
+  public:
+    __forceinline MovementPath *get()
+    {
+        return reinterpret_cast<MovementPath *>(storage);
+    }
+    __forceinline LocalMovementPath(Pathfinding::World *world, MovementParameters *params)
+    {
+        new (storage, CResRefPlace()) MovementPath(world, params);
+    }
+    __forceinline ~LocalMovementPath()
+    {
+        get()->Free();
+    }
+};
+
+struct SafeLocationLocals
+{
+    Math::Vector4f out;
+    Vector3 pos;
+    __forceinline SafeLocationLocals()
+    {
+    }
+};
+
 // From src/Scripting/0x0065AF40_ScriptCommand_ISLOCATIONSAFE.cpp
 // FUNCTION: 0x0065AF40
 int ScriptCommand::ISLOCATIONSAFE(int, int)
 {
-    class LocalMovementParameters
-    {
-        void *storage[sizeof(MovementParameters) / sizeof(void *)];
-
-      public:
-        __forceinline LocalMovementParameters()
-        {
-            new (storage, CResRefPlace()) MovementParameters;
-        }
-        __forceinline ~LocalMovementParameters()
-        {
-            get()->~MovementParameters();
-        }
-        __forceinline MovementParameters *get()
-        {
-            return (MovementParameters *)storage;
-        }
-    };
-    class LocalMovementPath
-    {
-        void *storage[sizeof(MovementPath) / sizeof(void *)];
-
-      public:
-        __forceinline LocalMovementPath(Pathfinding::World *world, MovementParameters *params)
-        {
-            new (storage, CResRefPlace()) MovementPath(world, params);
-        }
-        __forceinline ~LocalMovementPath()
-        {
-            get()->Free();
-        }
-        __forceinline MovementPath *get()
-        {
-            return (MovementPath *)storage;
-        }
-    };
     CScriptLocation *p = 0;
     int value = 0;
     if (g_pVirtualMachine->StackPopEngineStructure(1, (void **)&p) == 0)
@@ -8180,48 +8189,8 @@ int ScriptCommand::ISLOCATIONSAFE(int, int)
 // FUNCTION: 0x0065B0D0
 int ScriptCommand::GETSAFELOCATION(int, int)
 {
-    class LocalMovementParameters
-    {
-        int storage[sizeof(MovementParameters) / sizeof(int)];
-
-      public:
-        __forceinline LocalMovementParameters()
-        {
-            new (storage, CResRefPlace()) MovementParameters;
-        }
-        __forceinline ~LocalMovementParameters()
-        {
-            get()->~MovementParameters();
-        }
-        __forceinline MovementParameters *get()
-        {
-            return reinterpret_cast<MovementParameters *>(storage);
-        }
-    };
-    class LocalMovementPath
-    {
-        int storage[sizeof(MovementPath) / sizeof(int)];
-
-      public:
-        __forceinline LocalMovementPath(Pathfinding::World *w, MovementParameters *p)
-        {
-            new (storage, CResRefPlace()) MovementPath(w, p);
-        }
-        __forceinline ~LocalMovementPath()
-        {
-            get()->Free();
-        }
-        __forceinline MovementPath *get()
-        {
-            return reinterpret_cast<MovementPath *>(storage);
-        }
-    };
     CScriptLocation *obj = 0;
-    struct
-    {
-        Math::Vector4f out;
-        Vector3 pos;
-    } locals;
+    SafeLocationLocals locals;
     locals.out.x = 0.0f;
     locals.out.y = 0.0f;
     locals.out.z = 0.0f;
@@ -15988,23 +15957,41 @@ int ScriptCommand::UPLOADSCREENSHOT(int, int)
     return 0;
 }
 
+inline CreatureProperty **PropOrDefault(ECBase::ECDynArray<CreatureProperty *> &a, unsigned int n)
+{
+    if (a.RawFirst() != 0 && n < a.size())
+    {
+        if (n >= a.size())
+            _invalid_parameter_noinfo();
+        return a.RawFirst() + n;
+    }
+    return &a.s_default;
+}
+
+inline CreatureProperty *&PropSlot(ECBase::ECDynArray<CreatureProperty *> &a, unsigned int n)
+{
+    if (n < a.InlineSize())
+        return a.CheckedAt(n);
+    return a.s_default;
+}
+
 // From
 // src/Scripting/0x0066C770_CreatureProperties_ForScript_GetCreaturePropertyType.cpp
 // FUNCTION: 0x0066C770
 int CreatureProperties::ForScript_GetCreaturePropertyType(unsigned int id)
 {
-    if (id < 1000 && id < size() && *GetOrDefault(id))
+    if (id < 1000 && id < size() && *PropOrDefault(*this, id))
     {
-        return GetPropertyType(*GetProperty(id));
+        return (*GetProperty(id))->vf00();
     }
     else if (id >= 1000 && id < 2000 && id - 1000 < heroicProperties.size() &&
              *((CreatureProperties *)&heroicProperties)->GetProperty(id - 1000))
     {
-        return GetPropertyType(*((CreatureProperties *)&heroicProperties)->GetProperty(id - 1000));
+        return (*((CreatureProperties *)&heroicProperties)->GetProperty(id - 1000))->vf00();
     }
-    else if (id >= 2000 && id - 2000 < s_partyProperties.size() && *s_partyProperties.GetOrDefault(id - 2000))
+    else if (id >= 2000 && id - 2000 < s_partyProperties.size() && *PropOrDefault(s_partyProperties, id - 2000))
     {
-        return GetPropertyType(*((CreatureProperties *)&s_partyProperties)->GetProperty(id - 2000));
+        return (*((CreatureProperties *)&s_partyProperties)->GetProperty(id - 2000))->vf00();
     }
     return 0;
 }
@@ -16012,7 +15999,7 @@ int CreatureProperties::ForScript_GetCreaturePropertyType(unsigned int id)
 // FUNCTION: 0x0066C870
 void CreatureProperties::SetBase(unsigned int id, float value)
 {
-    if (id < 1000 && id < InlineSize() && (*this)[id])
+    if (id < 1000 && id < InlineSize() && PropSlot(*this, id))
     {
         PropertyAt(*this, id)->SetBase(value);
         return;
@@ -16023,7 +16010,7 @@ void CreatureProperties::SetBase(unsigned int id, float value)
         PropertyAt(heroicProperties, id - 1000)->SetBase(value);
         return;
     }
-    else if (id >= 2000 && id - 2000 < s_partyProperties.InlineSize() && s_partyProperties[id - 2000])
+    else if (id >= 2000 && id - 2000 < s_partyProperties.InlineSize() && PropSlot(s_partyProperties, id - 2000))
     {
         PropertyAt(s_partyProperties, id - 2000)->SetBase(value);
         return;
@@ -16036,7 +16023,7 @@ void CreatureProperties::SetCurrent(unsigned int id, float value)
 {
     if (id < 1000)
     {
-        if (id < InlineSize() && (*this)[id])
+        if (id < InlineSize() && PropSlot(*this, id))
         {
             PropertyAt(*this, id)->SetCurrent(value);
             goto done;
@@ -16056,7 +16043,7 @@ void CreatureProperties::SetCurrent(unsigned int id, float value)
     {
         unsigned int n = s_partyProperties.InlineSize();
         unsigned int idx = id - 2000;
-        if (idx < n && s_partyProperties[idx])
+        if (idx < n && PropSlot(s_partyProperties, idx))
         {
             PropertyAt(s_partyProperties, idx)->SetCurrent(value);
         }

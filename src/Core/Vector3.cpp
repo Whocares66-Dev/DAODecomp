@@ -1,12 +1,8 @@
 #include "PCH/CorePCH.h"
 #include "Math/Vector3.h"
 #include "Math/Vector3f.h"
-#include <math.h>
-#include <ostream>
 #include "Math/Vector4f.h"
-#include "Math/VectorUA4f.h"
 #include <dao_x87.h>
-#include <xmmintrin.h>
 
 static __forceinline float Len2(Vector3 v)
 {
@@ -38,8 +34,6 @@ Math::Vector4f __cdecl Vector3::Scale3(const Vector3f &v, float s)
 {
     return Math::Vector4f(v.x * s, v.y * s, v.z * s);
 }
-
-class WideStringStream;
 
 // From src/Core/0x004EADB0_Vector3_LengthSquared2D.cpp
 // FUNCTION: 0x004EADB0
