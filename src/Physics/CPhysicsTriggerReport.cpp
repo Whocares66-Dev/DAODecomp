@@ -1,7 +1,7 @@
 // The original translation unit of the object 0x007E96B0..0x007E9860 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
-#include "PCH/PhysicsPCH.h"
+#include "PCH/CorePCH.h"
 #include "CPhysicsTriggerReport.h"
 #include "CCPlaceable.h"
 #include "VisualEffectParams.h"
