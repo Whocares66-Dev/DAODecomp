@@ -176,6 +176,8 @@ template <> ECBase::ECString SmartData::Attribute<ItemRepository *, SmartData::I
 
 Messages::ClassInfo CCPlaceable::s_classInfo = {-1, 0};
 
+Messages::ClassInfo CCItem::s_classInfo = {-1, 0};
+
 inline Resources::~Resources()
 {
     Release();
