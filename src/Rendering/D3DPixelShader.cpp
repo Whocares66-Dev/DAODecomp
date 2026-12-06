@@ -6,6 +6,14 @@
 #include <string.h>
 #pragma function(memcpy)
 
+// FLAGS: /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR /IC:/toolchains/dxsdk-nov2007/x/Include
+#include <d3dx9shader.h>
+#include "D3DDriver/D3DGraphicsDriver.h"
+#include "D3DDriver/D3DPixelShader.h"
+#include "D3DDriver/D3DStateCache.h"
+#include "Graphics/Shader.h"
+#include <d3d9.h>
+
 template <> ECBase::ECDynArray<unsigned char>::ECDynArray(unsigned int count);
 
 namespace ECBase
@@ -26,14 +34,6 @@ static __forceinline void CopyColumn(unsigned *dst, unsigned **source, unsigned 
     dst[2] = (*source)[column + 8];
     dst[3] = (*source)[column + 12];
 }
-
-// FLAGS: /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR /IC:/toolchains/dxsdk-nov2007/x/Include
-#include <d3dx9shader.h>
-#include "D3DDriver/D3DGraphicsDriver.h"
-#include "D3DDriver/D3DPixelShader.h"
-#include "D3DDriver/D3DStateCache.h"
-#include "Graphics/Shader.h"
-#include <d3d9.h>
 
 // FUNCTION: 0x008711C0
 unsigned D3DDriver::ShaderParameter::PackMember(unsigned *dst, unsigned **source, unsigned rows, unsigned columns,
