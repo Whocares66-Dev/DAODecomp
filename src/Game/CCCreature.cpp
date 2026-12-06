@@ -117,6 +117,8 @@
 #include "SubActionProgress.h"
 #include "CreatureProperties.h"
 #include "CreatureProperty.h"
+#include "CreaturePool.h"
+#include "PartLookAtController.h"
 #include <stdlib.h>
 #include "ECStack.h"
 #include "Command.h"
@@ -1800,6 +1802,52 @@ StringPairEntry &StringPairEntry::operator=(const StringPairEntry &source)
     return *this;
 }
 
+// FUNCTION: 0x0069F810
+bool SyncAlign::IsRatePositive()
+{
+    if (record != 0)
+    {
+        return record->rate > 9.999999974752427e-07f ? 1 : 0;
+    }
+    return false;
+}
+
+// FUNCTION: 0x0069F840
+bool SyncAlign::IsRateNegative()
+{
+    if (record != 0)
+    {
+        return record->rate < -9.999999974752427e-07f ? 1 : 0;
+    }
+    return false;
+}
+
+float SyncAlign::s_dwarfOffset = 1.0f;
+
+// FUNCTION: 0x0069F870
+CreaturePool::CreaturePool(const ECBase::ECString &name)
+{
+    nameMember = name;
+    flag1C = true;
+}
+
+// FUNCTION: 0x0069F8D0
+void ClampedUnitFloat::SetValue(float value)
+{
+    if (value != 0.0f && value != 1.0f)
+    {
+        interrupted = 0;
+    }
+    float r;
+    if (value > 0.0f && value < 1.0f)
+        r = value;
+    else if (!(value > 0.0f))
+        r = 0.0f;
+    else
+        r = 1.0f;
+    progress.Set(r);
+}
+
 // FUNCTION: 0x0069F930
 inline __declspec(noinline) Messages::ClassInfo *CCCreature::StaticClassInfo(){
     DAO_CLASS_INFO_BODY(SmartData::SmartObject::StaticClassInfo())}
@@ -1845,6 +1893,9 @@ int ItemRepository::CountItemsIf(unsigned char (*predicate)(CCItem *))
 StringHandlePair::StringHandlePair(const StringHandlePair &source) : text(source.text), res(source.res)
 {
 }
+
+// Compiler-emitted COMDAT: the copy GOG keeps is this object's (its EH unwind code calls it).
+// FUNCTION: 0x0069FC90 PartLookAtController::~PartLookAtController
 
 // FUNCTION: 0x0069FCC0
 void CreaturePoolRef::Ensure(const ECBase::ECString &name)
