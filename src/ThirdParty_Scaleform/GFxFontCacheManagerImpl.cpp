@@ -95,6 +95,8 @@ bool GFxFontCacheManagerImpl::GlyphFits(const GRectF &boundsArg, UInt fontSizeAr
     return hVar < GetTextureGlyphMaxHeight() * maxRasterScaleArg;
 }
 
+// FUNCTION: 0x00972830 std::ghash_set<GFxFontResource *,GFxFontHashOp,GFxFontHashOp,std::ghashset_cached_entry<GFxFontResource *,GFxFontHashOp> >::find_index_core<GFxFontResource *>
+
 // FUNCTION: 0x009728A0
 void GFxFontCacheManagerImpl::SetFauxItalicAngle(Float aArg)
 {

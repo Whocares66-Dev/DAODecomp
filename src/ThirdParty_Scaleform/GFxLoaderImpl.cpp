@@ -5,7 +5,6 @@
 #include "gfx/GFxMovieDef.h"
 #include "gfx/GFxLoadProcess.h"
 #include "GFxMovieImageLoadTask.h"
-#include <new>
 #include <string.h>
 #include "gfx/GFile.h"
 #include "gfx/GImage.h"
@@ -24,6 +23,10 @@
 // called as the unnamed function it is and is not decompiled yet.
 
 extern "C" int GFx_Compile_with_GFC_BUILD_DEBUG = 0;
+
+// FUNCTION: 0x00913D70 GFxImageResource::GFxImageResource
+// FUNCTION: 0x00913DD0 GFxImageResource::GetKey
+// FUNCTION: 0x00913E00 GFxImageResource::GetResourceTypeCode
 
 // CJK/punctuation kinsoku line-break table (GOG .data 0x00C17360..0x00C17580, 136 entries = 544 B).
 GFxWWHelper::CharBreakInfo GFxWWHelper::CharBreakInfoArray[] = {

@@ -369,11 +369,14 @@ void GASPointProto::GlobalCtor(const GASFnCall &call)
 }
 
 // FUNCTION: 0x009C7770 GASPrototype<GASPointObject,GASEnvironment>::GASPrototype
-template GASPrototype<GASPointObject, GASEnvironment>::GASPrototype(GASStringContext *, GASObject *,
-                                                                    const GASFunctionRef &);
+
+// FUNCTION: 0x009C7860
+bool GASObject::GetMember(GASEnvironment *penv, const GASString &name, GASValue *val)
+{
+    return GetMemberRaw(penv->GetSC(), name, val);
+}
 
 // FUNCTION: 0x009C7950 GASPrototype<GASPointObject,GASEnvironment>::~GASPrototype
-template GASPrototype<GASPointObject, GASEnvironment>::~GASPrototype();
 
 // FUNCTION: 0x009C79E0
 GASPointProto::GASPointProto(GASStringContext *psc, GASObject *prototype, const GASFunctionRef &constructor)

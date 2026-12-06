@@ -1,6 +1,5 @@
 #pragma once
 #include <windows.h>
-#include <new>
 #include "GFxState.h"
 #include "GFxLoaderForward.h"
 

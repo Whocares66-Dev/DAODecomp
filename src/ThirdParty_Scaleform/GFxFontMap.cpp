@@ -16,6 +16,8 @@ class GFxFontMapImpl : public GNewOverrideBase
 
 // FUNCTION: 0x0090DA20 GFxString::operator==
 
+// FUNCTION: 0x0090DA70 GFxString::GFxString
+
 // FUNCTION: 0x0090DA90 std::ghash_node::~ghash_node
 
 // FUNCTION: 0x0090DAD0 std::ghash_node::ghash_node

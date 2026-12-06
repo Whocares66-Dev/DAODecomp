@@ -1,15 +1,9 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
-#include "gfx/GFxStaticTextCharacter.h"
 #include "gfx/GFxText.h"
-#include "gfx/GArray.h"
-#include "gfx/GFxDisplayContext.h"
+#include "gfx/GFxStaticTextCharacter.h"
 #include "gfx/GFxPlayerImpl.h"
-#include "gfx/GFxStream.h"
 #include "gfx/GFxLoadProcess.h"
 #include "gfx/GFxTagLoaders.h"
-#include "GFxTextFilter.h"
-#include <math.h>
-#include <new>
 
 // FUNCTION: 0x009431C0 GFxTextLineBuffer::GlyphEntry::SetAdvance
 

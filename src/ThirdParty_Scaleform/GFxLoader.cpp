@@ -1,11 +1,60 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
-#include <new>
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 #include "GFxLoader.h"
 #include "gfx/GFxLoaderImpl.h"
+#include "gfx/GFunctions.h"
+#include "gfx/GUTF8Util.h"
+#include "gfx/GRefCount.h"
+#include "GFxImageCreator.h"
+#include "gfx/GFile.h"
+#include "gfx/GImage.h"
+#include "GFxLog.h"
+#include "GFxJpegSupport.h"
+#include "GFxPNGSupport.h"
+#include "GImageInfo.h"
+
+static __forceinline void ReleaseImage(GImage *image)
+{
+    image->Release();
+}
+
+static __forceinline void AddImage(GImage *image)
+{
+    image->AddRef();
+}
+
+static __forceinline void ReleaseTexture(GTexture *p)
+{
+    p->Release();
+}
 
 // FUNCTION: 0x0090C320 GFxSharedState::`scalar deleting destructor'
 
 // FUNCTION: 0x0090C340 GFxLoaderImpl::GetTagLoader
+
+// FUNCTION: 0x0090C3A0
+bool GFxURLBuilder::IsPathAbsolute(const char *path)
+{
+    if (!path || !*path)
+        return true;
+    int c = GUTF8Util::DecodeNextChar(&path);
+    if (c == '/' || c == '\\')
+        return true;
+    while (c)
+    {
+        if (c == ':')
+        {
+            c = GUTF8Util::DecodeNextChar(&path);
+            if (c == '/' || c == '\\')
+                return true;
+        }
+        else if (c == '/' || c == '\\')
+        {
+            return false;
+        }
+        c = GUTF8Util::DecodeNextChar(&path);
+    }
+    return false;
+}
 
 // From src/ThirdParty_Scaleform/0x0090C400_GFxLoader_GFxLoader.cpp
 // FUNCTION: 0x0090C400
@@ -37,7 +86,86 @@ GFxMovieDef *GFxLoader::CreateMovie(const char *pfilename, UInt loadConstants)
     return 0;
 }
 
+// FUNCTION: 0x0090C4E0 GFxLogBase<GFxLog>::LogMessage
+
 // FUNCTION: 0x0090C520 GFxLoader::`vector deleting destructor'
+
+// Combines the parent path and the file name, inserting a separator when needed.
+// FUNCTION: 0x0090C580
+void GFxURLBuilder::DefaultBuildURL(GFxString *ppath, const LocationInfo &loc)
+{
+    if (IsPathAbsolute(loc.FileName.ToCStr()))
+    {
+        *ppath = loc.FileName;
+        return;
+    }
+    UPInt length = loc.ParentPath.GetSize();
+    if (length > 0)
+    {
+        *ppath = loc.ParentPath;
+        int last = loc.ParentPath.ToCStr()[length - 1];
+        if (last != '\\' && last != '/')
+            *ppath += "/";
+        *ppath += loc.FileName;
+        return;
+    }
+    *ppath = loc.FileName;
+}
+
+// FUNCTION: 0x0090C600
+bool FUN_0090C600(GFxString *pathArg)
+{
+    SPInt iVar;
+    for (iVar = SPInt(pathArg->GetLength()) - 1; iVar >= 0; --iVar)
+    {
+        UInt32 charVar = pathArg->GetCharAt(iVar);
+        if ((charVar == '/') || (charVar == '\\'))
+        {
+            *pathArg = pathArg->Substring(0, iVar + 1);
+            break;
+        }
+    }
+    return (iVar >= 0);
+}
+
+// Decodes the image file with the decoder its format names and reports a missing one.
+// FUNCTION: 0x0090C680
+GImage *GFxImageCreator::LoadBuiltinImage(GFile *file, int type, int mode, GFxLog *log, GFxJpegSupport *jpeg,
+                                          GFxPNGSupport *png)
+{
+    GImage *result = 0;
+    switch (type)
+    {
+    case 13:
+        result = GImage::ReadTga(file, mode == 3 ? GImage::Image_A_8 : GImage::Image_None);
+        break;
+    case 14:
+        result = GImage::ReadDDS(file);
+        break;
+    case 10:
+        if (!jpeg)
+        {
+            if (log)
+                log->LogMessage("Unable to load JPEG at URL \"%s\" - libjpeg not included\n", file->GetFilePath());
+        }
+        else
+            result = jpeg->ReadJpeg(file);
+        break;
+    case 11:
+        if (!png)
+        {
+            if (log)
+                log->LogMessage("Unable to load PNG at URL \"%s\" - GFxPNGState not set\n", file->GetFilePath());
+        }
+        else
+            result = png->ReadPng(file);
+        break;
+    default:
+        if (log)
+            log->LogMessage("Default image loader failed to load '%s'", file->GetFilePath());
+    }
+    return result;
+}
 
 // From src/ThirdParty_Scaleform/0x0090C7A0_GFxLoader_GFxLoader.cpp
 // FUNCTION: 0x0090C7A0
@@ -53,6 +181,87 @@ GFxLoader::GFxLoader(const GPtr<GFxFileOpener> &fileOpener, const GPtr<GFxZlibSu
         SetZlibSupport(zlibSupport);
         SetJpegSupport(jpegSupport);
     }
+}
+
+// FUNCTION: 0x0090C8B0
+void *GFxImageCreator::CreateImage(GUI::ImageCreateInfo &ci)
+{
+    GImage *image;
+    int width, height;
+    switch (ci.type)
+    {
+    default:
+        return new GImageInfo((GImage *)0, false);
+    case 2: {
+        char *path = ci.data->path;
+        GFile *file = ci.opener->Open(path + 12);
+        if (!file)
+            return 0;
+        image = LoadBuiltinImage(file, ci.data->type, ci.mode, ci.log, ci.jpeg, ci.png);
+        if (!image)
+        {
+            ReleaseImage((GImage *)file);
+            return 0;
+        }
+        width = ci.data->width;
+        height = ci.data->height;
+        ReleaseImage((GImage *)file);
+        break;
+    }
+    case 1:
+        image = ci.image;
+        if (image)
+            AddImage(image);
+        width = image->Width;
+        height = image->Height;
+        break;
+    }
+    GImageInfo *result;
+    if (KeepImageBindData)
+    {
+        result = new GImageInfo(image, width, height, false);
+        ReleaseImage(image);
+        return result;
+    }
+    GRenderer *renderer;
+    RenderInfo *render = ci.render;
+    if (!render)
+        goto failed;
+    renderer = render->renderer;
+    if (!renderer)
+        goto failed;
+    if (render->flags & 0x10000)
+    {
+        result = new GImageInfo(image, width, height, false);
+        goto done;
+    }
+    if (ci.flag && !(render->flags & 0x100000))
+    {
+        result = new GImageInfo(image, width, height, true);
+        goto done;
+    }
+    {
+        GTexture *texture = renderer->CreateTexture();
+        if (texture)
+        {
+            if (texture->InitTexture(image, width, height))
+            {
+                GImageInfo *result = new GImageInfo(texture, width, height);
+                ReleaseTexture(texture);
+                ReleaseImage(image);
+                return result;
+            }
+            ReleaseTexture(texture);
+            ReleaseImage(image);
+            return 0;
+        }
+    }
+failed:
+    ReleaseImage(image);
+    return 0;
+done:
+    ReleaseImage(image);
+    return result;
 }
 
 // FUNCTION: 0x009185E0

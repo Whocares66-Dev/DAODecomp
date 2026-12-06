@@ -87,7 +87,6 @@ struct GFxASCharacterComdatAccessor : public GFxASCharacter
 unsigned int __cdecl gfc_sprintf(char *, unsigned int, const char *, ...);
 
 #include "gfx/GFxText.h"
-#include <new>
 #include "gfx/GFxShapeWithStyles.h"
 
 class GASStyleSheetObject;
@@ -1858,7 +1857,11 @@ void GASTextFieldProto::GetIMECompositionStringStyle(const GASFnCall &fnArg)
 
 // FUNCTION: 0x00924580 std::garray<GWeakPtr<GASObject> >::resize_impl
 
+// FUNCTION: 0x00924690 std::ghash_set<std::ghash_node<GFxString,GPtr<GFxTextImageDesc>,GFxString::NoCaseHashFunctor>,std::ghash_node<GFxString,GPtr<GFxTextImageDesc>,GFxString::NoCaseHashFunctor>::node_hashf,std::ghash_node<GFxString,GPtr<GFxTextImageDesc>,GFxString::NoCaseHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GFxString,GPtr<GFxTextImageDesc>,GFxString::NoCaseHashFunctor>,std::ghash_node<GFxString,GPtr<GFxTextImageDesc>,GFxString::NoCaseHashFunctor>::node_hashf> >::find_index_core<std::ghash_node<GFxString,GPtr<GFxTextImageDesc>,GFxString::NoCaseHashFunctor>::node_ref>
+
 // FUNCTION: 0x00924770 GRangeDataArray<GFxEditTextCharacter::CSSHolder::UrlZone>::GetIteratorByNearestIndex
+
+// FUNCTION: 0x009247B0 std::ghash_set<std::ghash_node<GFxString,GPtr<GFxTextImageDesc>,GFxString::NoCaseHashFunctor>,std::ghash_node<GFxString,GPtr<GFxTextImageDesc>,GFxString::NoCaseHashFunctor>::node_hashf,std::ghash_node<GFxString,GPtr<GFxTextImageDesc>,GFxString::NoCaseHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GFxString,GPtr<GFxTextImageDesc>,GFxString::NoCaseHashFunctor>,std::ghash_node<GFxString,GPtr<GFxTextImageDesc>,GFxString::NoCaseHashFunctor>::node_hashf> >::find_index_core<GFxString>
 
 // FUNCTION: 0x00924890 std::ghash_set<std::ghash_node<GASString,GASLazyClassFactory,GASStringHashFunctor>>::clear
 
@@ -2005,6 +2008,8 @@ void GASTextFieldProto::SetIMECompositionStringStyle(const GASFnCall &fnArg)
 // FUNCTION: 0x00925160 std::garray<GFxStyledText::HTMLImageTagInfo>::resize_impl
 
 // FUNCTION: 0x009252B0 std::ghashset_entry<std::ghash_node<GASString,GASObject::Watchpoint,GASStringHashFunctor> >::clear
+
+// FUNCTION: 0x009252F0 std::ghash_set<std::ghash_node<GFxString,GPtr<GFxTextImageDesc>,GFxString::NoCaseHashFunctor>,std::ghash_node<GFxString,GPtr<GFxTextImageDesc>,GFxString::NoCaseHashFunctor>::node_hashf,std::ghash_node<GFxString,GPtr<GFxTextImageDesc>,GFxString::NoCaseHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GFxString,GPtr<GFxTextImageDesc>,GFxString::NoCaseHashFunctor>,std::ghash_node<GFxString,GPtr<GFxTextImageDesc>,GFxString::NoCaseHashFunctor>::node_hashf> >::remove_alt<GFxString>
 
 // FUNCTION: 0x00925440 GRangeDataArray<GFxEditTextCharacter::CSSHolder::UrlZone>::ExpandRange
 
@@ -2472,7 +2477,11 @@ GFxTextKeyMap *GFxTextKeyMap::InitWindowsKeyMap()
 
 // FUNCTION: 0x00926EA0 std::garray<GASValue>::~garray
 
+// FUNCTION: 0x00926EC0 std::ghash<GFxString,GPtr<GFxTextImageDesc> >::get
+
 // FUNCTION: 0x00926F20 GASEnvironment::Push<GASValue>
+
+// FUNCTION: 0x00926F50 std::ghash_set<std::ghash_node<GFxString,GPtr<GFxTextImageDesc>,GFxString::NoCaseHashFunctor>,std::ghash_node<GFxString,GPtr<GFxTextImageDesc>,GFxString::NoCaseHashFunctor>::node_hashf,std::ghash_node<GFxString,GPtr<GFxTextImageDesc>,GFxString::NoCaseHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GFxString,GPtr<GFxTextImageDesc>,GFxString::NoCaseHashFunctor>,std::ghash_node<GFxString,GPtr<GFxTextImageDesc>,GFxString::NoCaseHashFunctor>::node_hashf> >::set_raw_capacity
 
 // FUNCTION: 0x009270F0 GRangeDataArray<GFxEditTextCharacter::CSSHolder::UrlZone>::Iterator::InsertBefore
 

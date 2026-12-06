@@ -13,7 +13,6 @@
 #include "gfx/GFxShapeCharacterDef.h"
 #include "gfx/GFxConstShapeCharacterDef.h"
 #include "gfx/GFxFontResource.h"
-#include <new>
 #define GFX_FONTLIB_IMPORT_KEY "gfxfontlib.swf"
 
 typedef GTL::garray_base<GPtr<GFxMovieDefImpl>, GTL::garray<GPtr<GFxMovieDefImpl> > > GFxMovieDefImplPtrArrayBase;
@@ -209,6 +208,12 @@ bool GFxMovieDefImpl::BindTaskData::WaitForBindStateFlags(UInt flagsArg)
 }
 
 // FUNCTION: 0x00917490 GFxLogBase<GFxLog>::LogWarning
+
+// FUNCTION: 0x009174D0 std::ghash_node<GFxString,GFxResourceHandle,GFxString::NoCaseHashFunctor>::operator=
+
+// FUNCTION: 0x00917520 std::ghash_node<GFxString,GFxResourceHandle,GFxString::NoCaseHashFunctor>::operator=
+
+// FUNCTION: 0x00917570 GFxURLBuilder::LocationInfo::LocationInfo
 
 // FUNCTION: 0x009175B0 GFxCharPosInfo::GFxCharPosInfo
 
@@ -575,7 +580,17 @@ void GFxInitImportActions::ExecuteInContext(GFxSprite *mArg, GFxMovieDefImpl *bi
 
 // FUNCTION: 0x00917FB0 std::ghash_set<GFxResourceId,GFxResourceHandle>::const_iterator::operator++
 
+// FUNCTION: 0x00918000 std::ghash_set<std::ghash_node<GFxString,GFxResourceHandle,GFxString::NoCaseHashFunctor>,std::ghash_node<GFxString,GFxResourceHandle,GFxString::NoCaseHashFunctor>::node_hashf,std::ghash_node<GFxString,GFxResourceHandle,GFxString::NoCaseHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GFxString,GFxResourceHandle,GFxString::NoCaseHashFunctor>,std::ghash_node<GFxString,GFxResourceHandle,GFxString::NoCaseHashFunctor>::node_hashf> >::const_iterator::operator==
+
 // FUNCTION: 0x00918060 GFxLogBase<GFxStream>::LogWarning
+
+// FUNCTION: 0x00918090 std::ghash_set<GFxString,GFxString::NoCaseHashFunctor,GFxString::NoCaseHashFunctor,std::ghashset_cached_entry<GFxString,GFxString::NoCaseHashFunctor> >::find_index_core<GFxString>
+
+// FUNCTION: 0x00918110 std::ghash_node<GFxString,GFxResourceHandle,GFxString::NoCaseHashFunctor>::ghash_node<GFxString,GFxResourceHandle,GFxString::NoCaseHashFunctor>
+
+// FUNCTION: 0x00918190 GFxResourceHandle::GetResource
+
+// FUNCTION: 0x009181E0 GFxResourceHandle::GetResourceAndBinding
 
 // FUNCTION: 0x00918150 std::ghashset_entry<std::ghash_node<GFxResourceId,GFxResourceHandle,GFxResourceId::HashOp>,std::ghash_node<GFxResourceId,GFxResourceHandle,GFxResourceId::HashOp>::node_hashf>::ghashset_entry<std::ghash_node<GFxResourceId,GFxResourceHandle,GFxResourceId::HashOp>,std::ghash_node<GFxResourceId,GFxResourceHandle,GFxResourceId::HashOp>::node_hashf>
 
@@ -980,7 +995,15 @@ void GFxInitImportActions::Execute(GFxSprite *mArg)
 
 // FUNCTION: 0x00918840 std::ghashset_entry<std::ghash_node<GFxString,GFxResourceHandle,GFxString::NoCaseHashFunctor>,std::ghash_node<GFxString,GFxResourceHandle,GFxString::NoCaseHashFunctor>::node_hashf>::ghashset_entry<std::ghash_node<GFxString,GFxResourceHandle,GFxString::NoCaseHashFunctor>,std::ghash_node<GFxString,GFxResourceHandle,GFxString::NoCaseHashFunctor>::node_hashf>
 
+// FUNCTION: 0x00918890 std::ghashset_entry<std::ghash_node<GFxString,unsigned int,GFxString::NoCaseHashFunctor>,std::ghash_node<GFxString,unsigned int,GFxString::NoCaseHashFunctor>::node_hashf>::ghashset_entry<std::ghash_node<GFxString,unsigned int,GFxString::NoCaseHashFunctor>,std::ghash_node<GFxString,unsigned int,GFxString::NoCaseHashFunctor>::node_hashf>
+
+// FUNCTION: 0x009188C0 std::ghashset_entry<std::ghash_node<GFxString,bool,GFxString::NoCaseHashFunctor>,std::ghash_node<GFxString,bool,GFxString::NoCaseHashFunctor>::node_hashf>::ghashset_entry<std::ghash_node<GFxString,bool,GFxString::NoCaseHashFunctor>,std::ghash_node<GFxString,bool,GFxString::NoCaseHashFunctor>::node_hashf>
+
 // FUNCTION: 0x009188F0 std::ghash_set<GFxResourceId,GFxResourceHandle>::find_index_core
+
+// FUNCTION: 0x00918960 std::ghash_set<std::ghash_node<GFxString,GFxResourceHandle,GFxString::NoCaseHashFunctor>,std::ghash_node<GFxString,GFxResourceHandle,GFxString::NoCaseHashFunctor>::node_hashf,std::ghash_node<GFxString,GFxResourceHandle,GFxString::NoCaseHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GFxString,GFxResourceHandle,GFxString::NoCaseHashFunctor>,std::ghash_node<GFxString,GFxResourceHandle,GFxString::NoCaseHashFunctor>::node_hashf> >::find_index_core<GFxString::NoCaseKey>
+
+// FUNCTION: 0x00918A20 std::ghash_set<std::ghash_node<GFxString,unsigned int,GFxString::NoCaseHashFunctor>,std::ghash_node<GFxString,unsigned int,GFxString::NoCaseHashFunctor>::node_hashf,std::ghash_node<GFxString,unsigned int,GFxString::NoCaseHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GFxString,unsigned int,GFxString::NoCaseHashFunctor>,std::ghash_node<GFxString,unsigned int,GFxString::NoCaseHashFunctor>::node_hashf> >::find_index_core<GFxString::NoCaseKey>
 
 // FUNCTION: 0x00918AE0
 void GFxMovieDataDef::LoadTaskData::BeginSWFLoading(const GFxMovieHeaderData &headerArg)
@@ -1070,11 +1093,27 @@ bool GFxMovieDataDef::LoadTaskData::FinishLoadingFrame(GFxLoadProcess *lpArg, bo
 
 // FUNCTION: 0x00918E10 std::garray_base::operator=
 
+// FUNCTION: 0x00918E70 std::ghash_set<std::ghash_node<GFxString,GFxResourceHandle,GFxString::NoCaseHashFunctor>,std::ghash_node<GFxString,GFxResourceHandle,GFxString::NoCaseHashFunctor>::node_hashf,std::ghash_node<GFxString,GFxResourceHandle,GFxString::NoCaseHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GFxString,GFxResourceHandle,GFxString::NoCaseHashFunctor>,std::ghash_node<GFxString,GFxResourceHandle,GFxString::NoCaseHashFunctor>::node_hashf> >::clear
+
+// FUNCTION: 0x00918EF0 std::ghash_set<std::ghash_node<GFxString,unsigned int,GFxString::NoCaseHashFunctor>,std::ghash_node<GFxString,unsigned int,GFxString::NoCaseHashFunctor>::node_hashf,std::ghash_node<GFxString,unsigned int,GFxString::NoCaseHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GFxString,unsigned int,GFxString::NoCaseHashFunctor>,std::ghash_node<GFxString,unsigned int,GFxString::NoCaseHashFunctor>::node_hashf> >::clear
+
+// FUNCTION: 0x00918F60 std::ghash_set<std::ghash_node<GFxString,GFxResourceHandle,GFxString::NoCaseHashFunctor>,std::ghash_node<GFxString,GFxResourceHandle,GFxString::NoCaseHashFunctor>::node_hashf,std::ghash_node<GFxString,GFxResourceHandle,GFxString::NoCaseHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GFxString,GFxResourceHandle,GFxString::NoCaseHashFunctor>,std::ghash_node<GFxString,GFxResourceHandle,GFxString::NoCaseHashFunctor>::node_hashf> >::find_alt<GFxString::NoCaseKey>
+
 // FUNCTION: 0x00918FC0 std::ghash_set<GFxResourceId,GFxString>::find_index_alt
+
+// FUNCTION: 0x00919010 std::ghash_set<std::ghash_node<GFxString,unsigned int,GFxString::NoCaseHashFunctor>,std::ghash_node<GFxString,unsigned int,GFxString::NoCaseHashFunctor>::node_hashf,std::ghash_node<GFxString,unsigned int,GFxString::NoCaseHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GFxString,unsigned int,GFxString::NoCaseHashFunctor>,std::ghash_node<GFxString,unsigned int,GFxString::NoCaseHashFunctor>::node_hashf> >::find_alt<GFxString::NoCaseKey>
 
 // FUNCTION: 0x00919070 std::ghash_set::set_raw_capacity
 
+// FUNCTION: 0x009191D0 std::ghash_set<std::ghash_node<GFxString,GFxResourceHandle,GFxString::NoCaseHashFunctor>,std::ghash_node<GFxString,GFxResourceHandle,GFxString::NoCaseHashFunctor>::node_hashf,std::ghash_node<GFxString,GFxResourceHandle,GFxString::NoCaseHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GFxString,GFxResourceHandle,GFxString::NoCaseHashFunctor>,std::ghash_node<GFxString,GFxResourceHandle,GFxString::NoCaseHashFunctor>::node_hashf> >::set_raw_capacity
+
 // FUNCTION: 0x00919370 std::ghash_set::set_raw_capacity
+
+// FUNCTION: 0x00919500 std::ghash_set<std::ghash_node<GFxString,unsigned int,GFxString::NoCaseHashFunctor>,std::ghash_node<GFxString,unsigned int,GFxString::NoCaseHashFunctor>::node_hashf,std::ghash_node<GFxString,unsigned int,GFxString::NoCaseHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GFxString,unsigned int,GFxString::NoCaseHashFunctor>,std::ghash_node<GFxString,unsigned int,GFxString::NoCaseHashFunctor>::node_hashf> >::set_raw_capacity
+
+// FUNCTION: 0x00919680 std::ghash_set<GFxString,GFxString::NoCaseHashFunctor,GFxString::NoCaseHashFunctor,std::ghashset_cached_entry<GFxString,GFxString::NoCaseHashFunctor> >::set_raw_capacity
+
+// FUNCTION: 0x009197F0 std::ghash_set<std::ghash_node<GFxString,bool,GFxString::NoCaseHashFunctor>,std::ghash_node<GFxString,bool,GFxString::NoCaseHashFunctor>::node_hashf,std::ghash_node<GFxString,bool,GFxString::NoCaseHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GFxString,bool,GFxString::NoCaseHashFunctor>,std::ghash_node<GFxString,bool,GFxString::NoCaseHashFunctor>::node_hashf> >::set_raw_capacity
 
 // FUNCTION: 0x00919970 std::ghash_set::add
 
@@ -1208,9 +1247,17 @@ void GFxMovieDefImpl::VisitResources(ResourceVisitor *visitorArg, UInt visitMask
 
 // FUNCTION: 0x00919F30 GFxStringHash<GFxResourceHandle>::get_CaseInsensitive
 
+// FUNCTION: 0x00919FA0 GFxStringHash<unsigned int>::get_CaseInsensitive
+
 // FUNCTION: 0x0091A010 std::ghash_set::add
 
+// FUNCTION: 0x0091A170 std::ghash_set<std::ghash_node<GFxString,GFxResourceHandle,GFxString::NoCaseHashFunctor>,std::ghash_node<GFxString,GFxResourceHandle,GFxString::NoCaseHashFunctor>::node_hashf,std::ghash_node<GFxString,GFxResourceHandle,GFxString::NoCaseHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GFxString,GFxResourceHandle,GFxString::NoCaseHashFunctor>,std::ghash_node<GFxString,GFxResourceHandle,GFxString::NoCaseHashFunctor>::node_hashf> >::add<std::ghash_node<GFxString,GFxResourceHandle,GFxString::NoCaseHashFunctor> >
+
 // FUNCTION: 0x0091A2D0 std::ghash_set::add
+
+// FUNCTION: 0x0091A470 std::ghash_set<std::ghash_node<GFxString,unsigned int,GFxString::NoCaseHashFunctor>,std::ghash_node<GFxString,unsigned int,GFxString::NoCaseHashFunctor>::node_hashf,std::ghash_node<GFxString,unsigned int,GFxString::NoCaseHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GFxString,unsigned int,GFxString::NoCaseHashFunctor>,std::ghash_node<GFxString,unsigned int,GFxString::NoCaseHashFunctor>::node_hashf> >::add<std::ghash_node<GFxString,unsigned int,GFxString::NoCaseHashFunctor> >
+
+// FUNCTION: 0x0091A5F0 std::ghash_set<std::ghash_node<GFxString,bool,GFxString::NoCaseHashFunctor>,std::ghash_node<GFxString,bool,GFxString::NoCaseHashFunctor>::node_hashf,std::ghash_node<GFxString,bool,GFxString::NoCaseHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GFxString,bool,GFxString::NoCaseHashFunctor>,std::ghash_node<GFxString,bool,GFxString::NoCaseHashFunctor>::node_hashf> >::add<std::ghash_node<GFxString,bool,GFxString::NoCaseHashFunctor> >
 
 // FUNCTION: 0x0091A770 GFxMovieDataDef::TranslateFrameString
 
@@ -1320,7 +1367,17 @@ GFxResource *GFxMovieDefImpl::GetResource(const char *exportNameArg) const
     return resVar;
 }
 
+// FUNCTION: 0x0091AE40 std::ghash_set<GFxString,GFxString::NoCaseHashFunctor,GFxString::NoCaseHashFunctor,std::ghashset_cached_entry<GFxString,GFxString::NoCaseHashFunctor> >::add<GFxString>
+
 // FUNCTION: 0x0091AF70 std::ghash_set::add
+
+// FUNCTION: 0x0091B140 std::ghash_set<std::ghash_node<GFxString,GFxResourceHandle,GFxString::NoCaseHashFunctor>,std::ghash_node<GFxString,GFxResourceHandle,GFxString::NoCaseHashFunctor>::node_hashf,std::ghash_node<GFxString,GFxResourceHandle,GFxString::NoCaseHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GFxString,GFxResourceHandle,GFxString::NoCaseHashFunctor>,std::ghash_node<GFxString,GFxResourceHandle,GFxString::NoCaseHashFunctor>::node_hashf> >::add<std::ghash_node<GFxString,GFxResourceHandle,GFxString::NoCaseHashFunctor>::node_ref>
+
+// FUNCTION: 0x0091B2F0 std::ghash_set<std::ghash_node<GFxString,unsigned int,GFxString::NoCaseHashFunctor>,std::ghash_node<GFxString,unsigned int,GFxString::NoCaseHashFunctor>::node_hashf,std::ghash_node<GFxString,unsigned int,GFxString::NoCaseHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GFxString,unsigned int,GFxString::NoCaseHashFunctor>,std::ghash_node<GFxString,unsigned int,GFxString::NoCaseHashFunctor>::node_hashf> >::add<std::ghash_node<GFxString,unsigned int,GFxString::NoCaseHashFunctor>::node_ref>
+
+// FUNCTION: 0x0091B4B0 std::ghash_set<std::ghash_node<GFxString,bool,GFxString::NoCaseHashFunctor>,std::ghash_node<GFxString,bool,GFxString::NoCaseHashFunctor>::node_hashf,std::ghash_node<GFxString,bool,GFxString::NoCaseHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GFxString,bool,GFxString::NoCaseHashFunctor>,std::ghash_node<GFxString,bool,GFxString::NoCaseHashFunctor>::node_hashf> >::add<std::ghash_node<GFxString,bool,GFxString::NoCaseHashFunctor>::node_ref>
+
+// FUNCTION: 0x0091B670 std::ghash_set<GFxString,GFxString::NoCaseHashFunctor,GFxString::NoCaseHashFunctor,std::ghashset_cached_entry<GFxString,GFxString::NoCaseHashFunctor> >::add<GFxString>
 
 // FUNCTION: 0x0091B6A0 GFxMovieDataDef::GetLabeledFrame
 
@@ -1937,6 +1994,12 @@ GFxMovieBindProcess::BindStateType GFxMovieBindProcess::BindNextFrame()
 
     return GetBindStateType();
 }
+
+// FUNCTION: 0x0091D0D0 GFxStringHash<GFxResourceHandle>::set_CaseInsensitive
+
+// FUNCTION: 0x0091D190 GFxStringHash<unsigned int>::set_CaseInsensitive
+
+// FUNCTION: 0x0091D220 GFxStringHash<bool>::set_CaseInsensitive
 
 // FUNCTION: 0x0091D2B0 GFxMovieBindProcess::Execute
 

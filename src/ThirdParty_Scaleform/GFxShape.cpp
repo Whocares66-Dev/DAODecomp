@@ -20,7 +20,6 @@
 #include "gfx/GFxScale9Grid.h"
 #include "gfx/GFxVirtualPathIterator.h"
 #include "gfx/GFxShapeNoStyles.h"
-#include <new>
 #include "gfx/GMath2D.h"
 #include <string.h>
 #include "gfx/GFxShapeBase.h"

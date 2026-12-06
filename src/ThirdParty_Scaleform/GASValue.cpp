@@ -1,5 +1,4 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
-#include <new>
 #include "GASValueProperty.h"
 #include "gfx/GFxStringBuiltins.h"
 #include "gfx/GFxAction.h"
@@ -1202,3 +1201,5 @@ void GASValue::SetPropertyValue(GASEnvironment *env, GASObjectInterface *object,
         }
     }
 }
+
+// FUNCTION: 0x00984D40 std::ghash<GASMember>::get_alt<GASString::RawCompareKey>

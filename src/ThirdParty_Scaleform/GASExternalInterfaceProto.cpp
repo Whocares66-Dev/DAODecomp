@@ -118,6 +118,8 @@ GASObject *GASExternalInterfaceCtorFunction::CreateNewObject(GASEnvironment *env
     return new GASExternalInterface(env);
 }
 
+// FUNCTION: 0x009CB7A0 GASExternalInterface::GetObjectType
+
 // FUNCTION: 0x009CBBB0
 GASExternalInterfaceProto::GASExternalInterfaceProto(GASStringContext *sc, GASObject *prototype,
                                                      const GASFunctionRef &constructor)

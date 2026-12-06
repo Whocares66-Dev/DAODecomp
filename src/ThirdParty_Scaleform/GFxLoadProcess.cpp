@@ -7,11 +7,18 @@
 #include "gfx/GFxMovieDef.h"
 #include "gfx/GFxLoaderImpl.h"
 #include "gfx/GFxRenderConfig.h"
+#include "gfx/GFxFontResource.h"
+#include "gfx/GFxFontLib.h"
+#include "gfx/GImageInfo.h"
 #include "GFxZlibSupport.h"
 
-// === FROM GFxLoadProcess.cpp ===
+bool FUN_0090C600(GFxString *);
 
 GFxFontResourceCreator g_gfxFontResourceCreator; // the font resources' creator
+
+// FUNCTION: 0x00AD9060 `dynamic atexit destructor for 'g_gfxFontResourceCreator''
+
+// FUNCTION: 0x0090C4A0 GFxLogBase<GFxLog>::LogError
 
 // FUNCTION: 0x0091DA40
 void GFxLoadProcess::ReadRgbaTag(GColor *color, GFxTagType tagType)
@@ -21,6 +28,8 @@ void GFxLoadProcess::ReadRgbaTag(GColor *color, GFxTagType tagType)
     else
         GetStream()->ReadRgba(color);
 }
+
+// FUNCTION: 0x0091DA80 GFxImageFileInfo::GFxImageFileInfo
 
 // FUNCTION: 0x0091DAE0
 GFxMovieDefBindStates::GFxMovieDefBindStates(GFxSharedState *sharedStateArg)
@@ -60,6 +69,14 @@ GFxImageCreator *GFxLoadStates::GetLoadTimeImageCreator(UInt loadConstants) cons
             pimageCreator = pc;
     }
     return pimageCreator;
+}
+
+// FUNCTION: 0x0091DCE0
+void GFxLoadStates::SetRelativePathForDataDef(GFxMovieDataDef *pdef)
+{
+    RelativePath = pdef->GetFileURL();
+    if (!FUN_0090C600(&RelativePath))
+        RelativePath.Clear();
 }
 
 // Without a file opener nothing can be opened; a quiet open neither logs nor
@@ -106,6 +123,10 @@ bool GFxLoadProcess::BeginSWFLoading(GFile *pfile)
     return true;
 }
 
+// FUNCTION: 0x0091DE70 GFxResourceData::DataInterface::`scalar deleting destructor'
+
+// FUNCTION: 0x0091DE90 GFxImageResource::GFxImageResource
+
 // FUNCTION: 0x0091DF20
 GFxMovieDefBindStates::GFxMovieDefBindStates(GFxMovieDefBindStates *otherArg)
 {
@@ -122,6 +143,154 @@ GFxMovieDefBindStates::GFxMovieDefBindStates(GFxMovieDefBindStates *otherArg)
 }
 
 // FUNCTION: 0x0091E090 GFxMovieDefBindStates::`scalar deleting destructor'
+
+// FUNCTION: 0x0091E0B0
+bool GFxImageFileResourceCreator::CreateResource(DataHandle hdata, GFxResourceBindData *pbindData,
+                                                 GFxLoadStates *pls) const
+{
+    GFxImageFileInfo *prfi = (GFxImageFileInfo *)hdata;
+    GASSERT(prfi);
+
+    GPtr<GFxImageFileInfo> pimageFileInfo = *new GFxImageFileInfo(*prfi);
+    if ((pimageFileInfo->Format == GFxLoader::File_Unknown) && pimageFileInfo->pExporterInfo)
+        pimageFileInfo->Format = pimageFileInfo->pExporterInfo->Format;
+
+    GFxURLBuilder::LocationInfo loc(GFxURLBuilder::File_ImageImport, prfi->FileName, pls->GetRelativePath());
+    pls->BuildURL(&pimageFileInfo->FileName, loc);
+
+    GFxResourceKey imageKey =
+        GFxImageResource::CreateImageFileKey(pimageFileInfo, pls->GetFileOpener(), pls->GetBindStates()->pImageCreator);
+
+    GFxString errorMessage;
+    GFxResourceLib::BindHandle bh;
+    GPtr<GFxImageResource> pimageRes = 0;
+
+    if (pls->GetLib()->BindResourceKey(&bh, imageKey) == GFxResourceLib::RS_NeedsResolve)
+    {
+        GFxImageCreateInfo icreateInfo;
+        icreateInfo.SetType(GFxImageCreateInfo::Input_File);
+        icreateInfo.Use = prfi->Use;
+        icreateInfo.pFileInfo = pimageFileInfo;
+        icreateInfo.SetStates(pls->GetFileOpener(), pls->GetRenderConfig());
+        icreateInfo.pLog = pls->GetLog();
+        icreateInfo.pJpegSupport = (GFxJpegSupport *)pls->pJpegSupport.GetPtr();
+        icreateInfo.pPngSupport = (GFxPngSupport *)pls->pPngSupport.GetPtr();
+        icreateInfo.ThreadedLoading = pls->IsThreadedLoading();
+        icreateInfo.pExportName = prfi->ExportName.ToCStr();
+
+        GFxImageCreator *pcreator = pls->GetBindStates()->pImageCreator;
+        GPtr<GImageInfoBase> pimage;
+        if (pcreator)
+            pimage = *(GImageInfoBase *)pcreator->CreateImage(*(GUI::ImageCreateInfo *)&icreateInfo);
+
+        if (pimage)
+            pimageRes = *new GFxImageResource(pimage.GetPtr(), imageKey, icreateInfo.Use);
+
+        if (pimageRes)
+        {
+            bh.ResolveResource(pimageRes.GetPtr());
+        }
+        else
+        {
+            errorMessage = "Failed to load image '";
+            errorMessage += pimageFileInfo->FileName;
+            errorMessage += "'";
+            bh.CancelResolve(errorMessage.ToCStr());
+        }
+    }
+    else
+    {
+        if (!(pimageRes = *(GFxImageResource *)bh.WaitForResolve()))
+        {
+            errorMessage = bh.GetResolveError();
+        }
+    }
+
+    if (!pimageRes)
+    {
+        pls->GetLog()->LogError("Error: %s\n", errorMessage.ToCStr());
+        return 0;
+    }
+
+    pbindData->pResource = pimageRes;
+    return 1;
+}
+
+// FUNCTION: 0x0091E460
+GFxResourceData GFxImageFileResourceCreator::CreateImageFileResourceData(GFxImageFileInfo *info)
+{
+    static GFxImageFileResourceCreator creator;
+    return GFxResourceData(&creator, info);
+}
+
+// FUNCTION: 0x00AD9070 `GFxImageFileResourceCreator::CreateImageFileResourceData'::`2'::`dynamic atexit destructor for 'creator''
+
+// FUNCTION: 0x0091E4B0
+bool GFxImageResourceCreator::CreateResource(DataHandle hdata, GFxResourceBindData *pbindData, GFxLoadStates *pls) const
+{
+    GImage *pimage = static_cast<GImage *>(hdata);
+    GFxImageCreateInfo icreateInfo(pimage, GFxResource::Use_None, pls->GetRenderConfig(), pls->GetLog());
+    icreateInfo.pJpegSupport = (GFxJpegSupport *)pls->pJpegSupport.GetPtr();
+    icreateInfo.pPngSupport = (GFxPngSupport *)pls->pPngSupport.GetPtr();
+    icreateInfo.ThreadedLoading = pls->IsThreadedLoading() || pls->pTaskManager.GetPtr() != 0;
+
+    GFxImageCreator *pcreator = pls->GetBindStates()->pImageCreator;
+    if (!pcreator)
+        return false;
+    GImageInfoBase *pimageInfo = (GImageInfoBase *)pcreator->CreateImage(*(GUI::ImageCreateInfo *)&icreateInfo);
+    if (!pimageInfo)
+        return false;
+    GFxImageResource *pimageRes = new GFxImageResource(pimageInfo, GFxResource::Use_Bitmap);
+    if (!pimageRes)
+    {
+        pimageInfo->Release();
+        return false;
+    }
+    pbindData->pResource = pimageRes;
+    pimageRes->Release();
+    pimageInfo->Release();
+    return true;
+}
+
+// FUNCTION: 0x0091E5B0
+GFxResourceData GFxImageResourceCreator::CreateImageResourceData(GImage *pimage)
+{
+    static GFxImageResourceCreator creator;
+    if (pimage)
+        return GFxResourceData(&creator, pimage);
+    return GFxResourceData();
+}
+
+// FUNCTION: 0x0095EB50 GFxResourceData::DataInterface::Release
+
+// FUNCTION: 0x009CED30 GFxResourceData::DataInterface::AddRef
+
+// FUNCTION: 0x0091E620
+bool GFxFontResourceCreator::CreateResource(DataHandle hdata, GFxResourceBindData *pbindData, GFxLoadStates *plp) const
+{
+    GFxFont *pfd = (GFxFont *)hdata;
+    GASSERT(pfd);
+    for (UPInt i = 0; i < plp->SubstituteFontMovieDefs.size(); i++)
+    {
+        GFxMovieDefImpl *pdefImpl = plp->SubstituteFontMovieDefs[i];
+        GFxMovieDataDef::LoadTaskData *pdata = pdefImpl->GetDataDef()->pData;
+        GFxFontDataUseNode *pnode = pdata->GetFirstFont();
+        for (; pnode != 0; pnode = pnode->pNext)
+        {
+            GFxFont *pother = pnode->pFontData;
+            if (pother->GetGlyphShapeCount() > 0 && pfd->MatchFont(pother->GetName(), pother->GetCreateFontFlags()))
+            {
+                pdefImpl->GetResourceBinding().GetResourceData(pbindData, pnode->BindIndex);
+                return true;
+            }
+        }
+    }
+    if (!pfd->HasVectorOrRasterGlyphs() && pfd->GetName())
+        pfd->SetNotResolvedFlag();
+    if (!pbindData->pResource)
+        pbindData->pResource = *new GFxFontResource(pfd, pbindData->pBinding);
+    return pbindData->pResource ? 1 : 0;
+}
 
 // FUNCTION: 0x0091E7B0
 GFxFrameBindData *GFxLoadProcess::CreateFrameBindData()

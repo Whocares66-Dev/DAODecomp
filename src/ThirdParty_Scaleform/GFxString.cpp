@@ -10,26 +10,6 @@
 
 GFxString::DataDesc GFxString::NullData = {UPInt(1) << 31, 0, 1, {0}};
 
-// How much to allocate for a buffer that must hold count bytes.
-// From src/ThirdParty_Scaleform/0x0090C600_FUN_0090C600.cpp
-// FUNCTION: 0x0090C600
-bool FUN_0090C600(GFxString *pathArg)
-{
-    SPInt iVar;
-    for (iVar = SPInt(pathArg->GetLength()) - 1; iVar >= 0; --iVar)
-    {
-        UInt32 charVar = pathArg->GetCharAt(iVar);
-        if ((charVar == '/') || (charVar == '\\'))
-        {
-            *pathArg = pathArg->Substring(0, iVar + 1);
-            break;
-        }
-    }
-    return (iVar >= 0);
-}
-
-// FUNCTION: 0x0090DA70 GFxString::GFxString
-
 // FUNCTION: 0x0090EE90
 static UPInt RoundUp(UPInt count)
 {

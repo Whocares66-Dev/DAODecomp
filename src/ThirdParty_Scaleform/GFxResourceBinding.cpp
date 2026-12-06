@@ -88,15 +88,4 @@ GFxResourceBinding::~GFxResourceBinding()
     Destroy();
 }
 
-bool FUN_0090C600(GFxString *);
-
-// From src/ThirdParty_Scaleform/0x0091DCE0_FUN_0091DCE0.cpp
-// FUNCTION: 0x0091DCE0
-void GFxLoadStates::SetRelativePathForDataDef(GFxMovieDataDef *pdef)
-{
-    RelativePath = pdef->GetFileURL();
-    if (!FUN_0090C600(&RelativePath))
-        RelativePath.Clear();
-}
-
 GFxResourceBindData (GFxResourceBinding::*EmitResourceData())(const GFxResourceHandle &);
