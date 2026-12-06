@@ -43,6 +43,9 @@ void __cdecl PopPoolId(unsigned int id) throw();
 } // namespace ECMemory
 
 template __declspec(noinline) void std::vector<unsigned int>::resize(size_type);
+
+// FUNCTION: 0x00576E90 GraphicsStructures::ObjectParams::ObjectParams
+// FUNCTION: 0x00576F40 GraphicsStructures::ObjectParams::operator=
 template __declspec(noinline) void std::vector<Renderer::LightState *>::resize(size_type);
 
 template <> GraphicsStructures::Array<Math::Point4f>::~Array() throw();

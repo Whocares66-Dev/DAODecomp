@@ -24,7 +24,7 @@ template <> class ECHashParams<ECString>
     }
     bool operator()(const ECString &left, const ECString &right) const
     {
-        return left < right;
+        return left.compare(right) < 0;
     }
 };
 
@@ -45,7 +45,7 @@ template <> class ECHashParams<ECString *>
     }
     bool operator()(ECString *const &left, ECString *const &right) const
     {
-        return static_cast<const ECString &>(*left) < static_cast<const ECString &>(*right);
+        return static_cast<const ECString &>(*left).compare(static_cast<const ECString &>(*right)) < 0;
     }
 };
 } // namespace ECBase

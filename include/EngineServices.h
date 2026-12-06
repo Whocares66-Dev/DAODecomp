@@ -1,6 +1,6 @@
 #pragma once
 #include "ECBase/ECString.h"
-#include <string>
+#include <xstring>
 #include <stddef.h>
 class BuildVersion;
 class EclipseGame;

@@ -7,7 +7,7 @@
 // 0x00569BA0 returns +0x44 when not found. The default value has a default
 // (Morph's targets pair constructor 0x0056C690 builds its StringMap with a
 // pushed 0).
-#include <string>
+#include <xstring>
 #include <hash_map>
 #include <utility>
 #include "ECBase/ECStringHashParams.h"
