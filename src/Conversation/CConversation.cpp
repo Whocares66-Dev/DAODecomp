@@ -4,30 +4,17 @@
 // CConversation.cpp (named by the exe's .\CConversation.cpp log string): the original translation unit of the object
 // 0x007EED30..0x007F2FF0 (tools/tu_map.py), functions in exe order (tools/tu_restore.py).
 
-#include "PCH/GamePCH.h"
 #include "Gff4/Block.h"
-#include "Gff4/ListPtr.h"
-#include "ECBase/ECDynArray.h"
-#include "Conversation.h"
 #include "ConversationFile.h"
-#include "Gff4/TemplateView.h"
-#include "Gff4/ImageView.h"
 #include "Gff4/StructReader.h"
 #include "Gff4/ListReader.h"
 #include "Gff4/GenericRef.h"
 #include "Gff4/Field.h"
-#include "ECBase/ECString.h"
-#include "LocString.h"
 #include "Gff4/ValueRef.h"
-#include "Resources.h"
 #include "CClientExoApp.h"
 #include "CCPlayer.h"
 #include "CCParty.h"
-#include "CCArea.h"
-#include "CCCreature.h"
 #include "LookAt.h"
-#include "ScriptVariableTable.h"
-#include "ScriptVariableKey.h"
 #include "PlotManager.h"
 #include "CVirtualMachine.h"
 #include "GameModeController.h"
@@ -35,10 +22,6 @@
 #include "CAmbientDialogManager.h"
 #include "ECLog.h"
 #include "EngineServices.h"
-#include <intrin.h>
-#include <vector>
-#include <string>
-#include <cstring>
 #include "Gff4/FieldIds.h"
 #include "Game/ScriptConstants.h"
 #include "Scripting/VMOpcodes.h"
@@ -47,10 +30,10 @@
 
 template __declspec(noinline) bool std::vector<unsigned int>::empty() const;
 
+extern template void std::vector<ECBase::ECString>::_Insert_n(std::vector<ECBase::ECString>::iterator,
+                                                              std::vector<ECBase::ECString>::size_type,
+                                                              const ECBase::ECString &);
 extern const unsigned int DAT_00AF046C;
-
-template __declspec(noinline) void std::vector<Conversation::Participant>::push_back(
-    const Conversation::Participant &value);
 
 struct PlotGuidLocals
 {
@@ -1235,7 +1218,7 @@ Conversation::~Conversation()
     ReleaseAllParticipants(false);
     for (unsigned int i = 0; i < participants.size(); ++i)
     {
-        Participant *item = participants.GetOrDefault(i);
+        Participant *item = &participants[i];
         CCCreature *creature = g_clientExoApp->GetCreatureById(item->objectId);
         if (creature)
         {

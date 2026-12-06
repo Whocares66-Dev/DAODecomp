@@ -3,9 +3,7 @@
 
 #include "PCH/AIPCH.h"
 #include "Pathfinding/MapAbstractionBuilder.h"
-#include <vector>
 #include <math.h>
-#include "ECBase/ECDynArray.h"
 #include <stdlib.h>
 #include "Pathfinding/Grid.h"
 #include "Pathfinding/MapAbstraction.h"
@@ -34,45 +32,11 @@ static __forceinline unsigned char CellKindAt(Grid *grid, CellCoordinates c)
 
 typedef MapAbstractionBuilder::EdgeRecord EdgeRecord;
 
-template __declspec(noinline) void std::vector<unsigned int>::push_back(const unsigned int &);
-
 template __declspec(noinline) void std::vector<int>::resize(unsigned);
 
-template __declspec(noinline) void std::vector<std::vector<int> >::resize(unsigned, std::vector<int>);
-
-template __declspec(noinline) void std::vector<std::vector<EdgeRecord> >::resize(unsigned, std::vector<EdgeRecord>);
-
 #include "Pathfinding/AbstractSearch.h"
-#include <string.h>
 
-typedef ECBase::ECHashMap<unsigned, Pathfinding::AStarSearch::Node> AStarNodeMap;
-
-typedef AStarNodeMap::Base::_Mybase AStarHash;
-
-typedef AStarNodeMap::Base AStarNodeTable;
-
-template <>
-__forceinline AStarNodeMap::ECHashMap(const unsigned &key, const Pathfinding::AStarSearch::Node &value)
-    : Base(Base::key_compare(), Base::allocator_type()), defaultKey(key), defaultValue(value)
-{
-}
-
-static __forceinline Pathfinding::AStarSearch::Node CopyAStarNode(const Pathfinding::AStarSearch::Node &value)
-{
-    Pathfinding::AStarSearch::Node copy;
-    memcpy(&copy, &value, sizeof(Pathfinding::Quad));
-    copy.heapIndex = value.heapIndex;
-    return copy;
-}
-
-// the default Node stores 0xFFFE in its word before the map's constructor (0x00A53020); the map's own
-// default value (operator[] 0x00A52B20) has a zero word
-static __forceinline Pathfinding::AStarSearch::Node DefaultAStarNode()
-{
-    Pathfinding::AStarSearch::Node node;
-    node.heapIndex = 0xfffe;
-    return node;
-}
+// FUNCTION: 0x00474F20 ECBase::ECDynArray<unsigned char>::GetCount
 
 // FUNCTION: 0x00A4E420
 unsigned char MapAbstractionBuilder::EncodeEdgeByte(int *record)
@@ -419,7 +383,7 @@ int MapAbstractionBuilder::AddEdgeByte(void *bytes, int start, int count, int a4
             start = start + 1;
         } while (start < index);
     }
-    vec->resize(index + 1, 0);
+    vec->resize(index + 1);
     WriteByte(index, enc, bytes);
     return 1;
 }
@@ -520,7 +484,7 @@ int MapAbstractionBuilder::EncodeSuperEntrance(MapAbstraction *map, std::vector<
     }
 
     if ((int)bytes->size() < offset + 2)
-        bytes->resize(offset + 2, 0);
+        bytes->resize(offset + 2);
     if (index > 0)
         WriteByte(offset + 1, (*bytes)[offset - 1] + edgeCount, bytes);
     else
@@ -641,7 +605,7 @@ void MapAbstractionBuilder::EncodeSuperLevel(MapAbstraction *map, std::vector<in
     MapAbstractionBuilder *self = this;
 
     int oldSize = first == 0 ? 0 : table->RawLast() - first;
-    blocks->resize(self->SuperBlockCount() + oldSize, Block());
+    blocks->resize(self->SuperBlockCount() + oldSize);
     counts->resize(self->SuperBlockCount(), 0);
 
     for (unsigned int block = 0; (int)block < self->SuperBlockCount(); ++block)
@@ -900,5 +864,3 @@ MapAbstraction *MapAbstractionBuilder::Build()
     BuildSuperLevelFromComponents(&blockTable, &bytes);
     return new MapAbstraction(gridPtr, blockSide, blockTable, bytes);
 }
-
-// FUNCTION: 0x00474F20 ECBase::ECDynArray<unsigned char>::GetCount

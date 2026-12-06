@@ -1,16 +1,15 @@
 #include "PCH/AIPCH.h"
 #include "Pathfinding/Pathfinder.h"
 
-#include <math.h>
-#include <algorithm>
 #include "Pathfinding/AreaGridMap.h"
 #include "Math/Vector3f.h"
-#include "Pathfinding/Grid.h"
 #include "Pathfinding/MapAbstractionSearchEnvironment.h"
 #include "Pathfinding/MapSuperAbstractionSearchEnvironment.h"
 
-#include "Pathfinding/MapAbstraction.h"
 #include "Pathfinding/MapSearchEnvironment.h"
+
+extern template void std::vector<unsigned int>::resize(size_type, unsigned int);
+extern template void std::vector<unsigned int>::push_back(const unsigned int &);
 
 namespace
 {

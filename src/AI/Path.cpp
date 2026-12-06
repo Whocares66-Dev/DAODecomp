@@ -4,6 +4,9 @@
 #include "PCH/AIPCH.h"
 #include "Pathfinding/Path.h"
 
+extern template ECBase::ECDynArray<void *>::ECDynArray(unsigned int);
+extern template ECBase::ECDynArray<float>::ECDynArray(unsigned int);
+
 static __forceinline int PointCount(ECBase::ECDynArray<Pathfinding::Waypoint> &a)
 {
     Pathfinding::Waypoint *f = a.RawFirst();
@@ -168,8 +171,8 @@ Pathfinding::PathBase::PathBase() : startPosition(0.0f, 0.0f, 0.0f), goalPositio
     cornersCutThroughIndex = 0;
     stepCount = 0;
     incompleteLegCount = 0;
-    abstractRoute.resize(0, 0);
-    superRoute.resize(0, 0);
+    abstractRoute.resize(0);
+    superRoute.resize(0);
 }
 
 // From src/AI/0x00A482D0_Pathfinding_Path_Path.cpp
