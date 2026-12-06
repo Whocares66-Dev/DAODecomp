@@ -1151,8 +1151,6 @@ void *EC::CExteriorChunk::GetSceneObject(unsigned int index)
     return sceneObjects[index];
 }
 
-void EmitWorldTemplateInstantiations(void *p);
-
 // FUNCTION: 0x005CE410
 void EC::CExteriorChunk::Update(float dt, void *layout)
 {

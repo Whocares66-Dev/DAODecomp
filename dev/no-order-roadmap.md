@@ -512,3 +512,59 @@ are ordinary functions at their source position. Our wave OOB mostly comes from 
 than in the exe (Journal: `GetActivePlotName` 0x006EB4C0 waits for `Attribute<JournalEntry*>::Get`, emitted late
 as an instance): source order alone cannot lower a function's pass, only raise it; the fix is matching which
 helpers are instances, specializations or inline, per unit.
+
+## 12. Progress: World/AI units (w22, 2026-12-05)
+
+Measured with `no_order_audit.py --strategies smart_non_stray` on this branch's plain build (libobjs of
+`claude/addr-parity`; a measurement-only object defining `std::list<void *>::_Incsize`/`insert` was added to the audit
+objects because this base still has the `STL_unit_01` link break fixed upstream in `a00f23902d`).
+
+Restored (all 0 bytes differ, daocheck of every touched file):
+
+- CCArea object `0x0067A050..0x0068CBD0`: `vector<unsigned int>::size` 0x0067D390, `Map<RoomDoorKey,...>::TryFind`
+  0x0067FC80 / `~Map` 0x00688C70 and `WStringMap<float>::WStringMap` 0x00686080 sit inside it and CCArea's code calls
+  them out of line; their holding files (`AI/KDCreatureNode.cpp`, `World/RoomDoorMap.cpp`,
+  `World/TemplateInstantiations.cpp` with its local `GameObject` copy and dummy emitter) are folded into `CCArea.cpp`.
+- `MovementPath::HasPathSearch` 0x0073D6E0 (between `CCArea::CreatureContactTest` and `VisitCreatures_NoOp`; only
+  caller `CCObject::RequestPath` 0x0073EA80 in the same object) moves to `World/CCAreaPathing.cpp`.
+- `World/CCTriggerTrap.cpp` and `CCTriggerAreaTransition.cpp` (DefineSaveStruct/RegisterSaveStruct of all six trigger
+  classes, 0x0079B840..0x0079BD10, right after `CCTrigger::SetLocation`) re-merged into `World/CCTrigger.cpp`.
+
+| Metric (smart_non_stray) | before | after |
+|---|---:|---:|
+| in_order / runs>=16 / combined runs>=16 | 17,317 / 4,145 / 5,654 | 17,325 / 4,184 / 5,742 |
+| exact VAs (27 of the 31 accidental) | 31 | 28 |
+| World+AI objects / sum of in-file OOB / sum of rank displacement | 67 / 243 / 249 | 62 / 248 / 131 |
+| leading COMDATs (all objs) | 156 / 12,448 B | 185 / 14,992 B (the deleted holding files' `list<unsigned int>` etc. COMDATs now lead `Audio/CCTrigger.cpp`, `CutscenePlayer.cpp`, `InputMapper.cpp`) |
+
+CCTrigger's OOB grows 9 -> 15: the merged save-struct functions are emitted in a later wave (below).
+
+VC8 emission order (scratch experiments, game flags): c2 compiles functions in source order but defers one whose
+same-unit callee (or inlined body) is not compiled yet; deferred functions come out in later passes, each pass in
+source order. Implicit template instances (also inlined ones, also members named by an explicit instantiation, also
+with the template explicitly instantiated in a `/Yc` header) are generated at the end of the unit, so every caller of
+a template is deferred behind them. GOG has no forward call inside the CCArea object (callees always at lower
+addresses) but interleaves the template instances with their users (`std::_Med3` 0x0067BDD0, `_Sort` 0x00680C00
+among CCArea's functions); our compile puts them in blocks between passes. No flag tried changes this (`/Z7`, `/Zi`,
+`/Yd`, `/Ob2`, `/Gm`, PCH with explicit instantiations, a 2,000-function unit), and moving a function in the source
+cannot change its pass while it already follows its callees. So CCArea's 77 in-file OOB is not a source-order
+inversion; the mechanism that let the original emit template instances early is open.
+
+Evidence found, not applied (outside src/World and src/AI):
+
+- EclipseUmbraCommander object is `0x0045AFE0..0x0045D080`: `src/Rendering/ValueRef.cpp`'s `GetMinOfLimits`
+  (only caller `EclipseUmbraCommander::command`), `GetViewState`, `ShutdownUmbra`, `Vector4f::DistanceSquared`, both
+  distance comparators, `ResolveUmbraDepthPassIds`, `InitUmbra`, `EclipseUmbraCommander::DrawVisible` /
+  `DrawVisibleOnDirectDriver` and `SetDepthPassColorWrite` belong to it, as do the `.bss` block
+  `g_umbraSubmissionQueue` 0x00C1EBF0 .. `g_viewState` 0x00C1EC00 (with its initializer 0x00ACE730) now defined in
+  `ValueRef.cpp`, `LightManagerDefault.cpp` and `SpeedTreeForest.cpp`.
+- `PartyTactics::StaticClassInfo` 0x007AC3E0 cannot join `PartyTacticEntry.cpp` before `RegisterClass` 0x007B0EC0:
+  with the body visible VC8 drops the `mov ecx, esi` before `SmartObject::RegisterClass`, so the original's
+  RegisterClass did not see it compiled. The Preset message classes' GetType/InitType/Create/Clone/GetName
+  (0x007AC020..0x007ACCA0, `src/Messaging`) sit inside this object.
+- `CCModule.cpp` instantiates 8 `ECDynArray<T>::s_default` statics (`TagIndexEntry`, `WStringMap<int>`, `ECString`,
+  `Resources`, four `Attribute` types) that GOG's unit does not (0 zero `.CRT$XCU` slots with 1 ordinary
+  initializer): consistent with the original's precompiled header having instantiated them (a `/Yu` unit does not
+  emit those).
+- `src/Audio/CCTrigger.cpp`, `CCTriggerAudioReverb.cpp`, `CCTriggerAudioMusicVolume.cpp`, `CCTriggerAudioVolume.cpp`
+  are fragments of the `World/CCTrigger.cpp` object (0x0079A450..0x0079B6B0, interleaved with its classes).
