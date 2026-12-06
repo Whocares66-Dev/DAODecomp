@@ -81,4 +81,4 @@ void AnimWeightRequests::SetRequest(unsigned int slot, int mode, float weight, f
     Apply(blendTime);
 }
 
-AnimWeightRequests::Request AnimWeightRequests::s_defaultRequest;
+__declspec(selectany) AnimWeightRequests::Request AnimWeightRequests::s_defaultRequest;

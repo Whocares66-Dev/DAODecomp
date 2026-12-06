@@ -12,6 +12,8 @@
 #include <xmmintrin.h>
 #include <intrin.h>
 
+template <> Math::Vector4f FixedArray<Math::Vector4f>::s_default(0.0f, 0.0f, 0.0f, 0.0f);
+
 static __forceinline float LenSq2D(const __m128 &v)
 {
     float dz = 0.0f;

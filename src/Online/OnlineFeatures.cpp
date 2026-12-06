@@ -7052,6 +7052,8 @@ void OnlineFeatures::vf34(void *, int, void *)
 // FUNCTION: 0x00ACE7D0 `dynamic initializer for 'DAT_00c23990''
 // FUNCTION: 0x00ACE800 `dynamic initializer for 'ECBase::ECDynArray<OnlineRec24>::s_default''
 // FUNCTION: 0x00ACE820 `dynamic initializer for 'ECBase::ECDynArray<AddInItem>::s_default''
+// FUNCTION: 0x00ACE840 `dynamic initializer for 'ECBase::ECDynArray<OnlineRec84>::s_default''
+OnlineRec84 ECBase::ECDynArray<OnlineRec84>::s_default;
 // FUNCTION: 0x00ACE860 `dynamic initializer for 'ECBase::ECDynArray<OnlineFeatures::Achievement>::s_default''
 // FUNCTION: 0x00ACE880 `dynamic initializer for 'ECBase::ECDynArray<AddInRecord>::s_default''
 // FUNCTION: 0x00AD5520 `dynamic atexit destructor for 's_name''

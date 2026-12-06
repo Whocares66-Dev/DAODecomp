@@ -1897,3 +1897,11 @@ double DAT_00c2b080 = std::numeric_limits<double>::infinity();
 
 // FUNCTION: 0x00ACE980 `dynamic initializer for 'DAT_00c2b088''
 // FUNCTION: 0x00ACE990 `dynamic initializer for 'DAT_00c2b080''
+
+// FUNCTION: 0x00ACE9A0 `dynamic initializer for 'DAT_00c2b0a8''
+// FUNCTION: 0x00AD5600 `dynamic atexit destructor for 'DAT_00c2b0a8''
+ECBase::ECString DAT_00c2b0a8(L"paperdoll");
+
+// FUNCTION: 0x00ACE9C0 `dynamic initializer for 'DAT_00c2b08c''
+// FUNCTION: 0x00AD5610 `dynamic atexit destructor for 'DAT_00c2b08c''
+ECBase::ECString DAT_00c2b08c(L"player");
