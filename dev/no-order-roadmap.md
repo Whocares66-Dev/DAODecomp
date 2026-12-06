@@ -783,3 +783,70 @@ counts carry noise; the local lockstep count is the cleaner signal.
   `KeyedEntryList::s_entries`, `FormPackage::s_slots`); FormPackage.cpp (Game) belongs to it too.
 - Emitters replaced by natural definers: 0x00827140 (`_Hash::insert` of PhysicsScene's material table), 0x00830ED0,
   0x00820EA0, 0x00820F10, 0x00819920; verification factories and `g_triggerReportForVtable` removed.
+
+## 18. Progress: Rendering/Video units, and what VC8's emission order depends on (w22-tu-render, 2026-12-05)
+
+**Units restored.** `Object` (0x00542610..0x0054FEE0) took its four Rendering fragments (`RemoteMaterial`,
+`NodeAttachDependency`, `TriggerSubObject`, `ObjectFacialAnim`: 7 functions at their exe places, 228/228 bar the known
+x87 `GetSnapToPointPosition`); the vector `_Tidy` fold at 0x0046C760 is annotated in `SubmissionQueueProgram.cpp`, whose
+object it sits in, as the instance that unit emits (`std::vector<void *>::_Tidy`). `EclipseUmbraCommander`
+(0x0045AFE0..0x0045D080, proven by the World pass) took ValueRef.cpp's 0x0045AFE0..0x0045C190 and the object's `.bss`
+block 0x00C1EBF0..0x00C1EC00 with `g_viewState`'s initializer/atexit pair. `tools/tu_restore.py restore --check
+--revert-on-fail` (with `TU_ONLY_DIRS=Rendering,Video`) ran over the scope's 41 remaining objects: `BinkVideo`,
+`MaterialObject`, `D3DPixelShader` put in exe order and `MaterialState`'s leading high-confidence object
+0x004F85D0..0x004F93A0 (`Graphics::Provide*Parameter`) split into its own unit; the rest were in order or refused
+(medium-confidence single-function files, functions bound for `src/Core`, annotations inside definitions in
+`SpeedTreeLibrary.cpp`/`ObjectNodeEmitterSpriteLinked.cpp`, `MaterialParameterNames` 0x00506870 and `LodManager`
+losing matches). Folds annotated where their object emits them: 0x00597CF0 `NxTriangleMeshShapeDesc::isValid` in
+`XMLToGff4Converter.cpp` (its `Emit_` helper deleted), 0x008676D0 in `D3DGraphicsDriverManager.cpp` as its
+`ECDynArray<DisplayModeEntry>(unsigned)` (same bytes). `Object.cpp`'s `ObjectAttachDependency` vftable helper is gone
+(the constructor emits the vftable and deleting destructor).
+
+**Still separate, by cause.**
+- `ObjectNodeLookup.cpp` (6 `Object` members): its functions call `ECDynArray<T*>::Begin/End` and
+  `vector::empty` out of line (explicit `noinline` instantiations); `Object.cpp`'s functions inline the same members.
+  One unit cannot have both: the original's source shape for these calls is not known yet.
+- `~XMLToGff4Converter` 0x0057A550 sits in `ConstructMorphMergeObjectTask`'s object (its only caller is
+  `LoadObjectBlueprint` 0x0057A6F0 there): defined in that unit it inlines its member vectors' destructors and calls
+  `~ECString` where the exe calls `vector<void*>::_Tidy` and `~wstring`, so it compiles right only with
+  `XMLToGff4Converter.cpp`'s declarations. Probably an implicit (header) destructor in the original.
+- `SpeedTreeForest`: `SpeedTreeInstanceLod.cpp`/`SpeedTreeLibrary.cpp` are interleaved with it, but
+  `SpeedTreeLibrary.cpp` has an annotation inside a definition (line 43) and several fragments are kept apart on purpose
+  (`SEPARATE_FILES`, EH nothrow inference).
+- `D3DDriver_Funcs.cpp` + `D3DTextureVolume.cpp` (0x00874A60): merged, 0x00875690 stops matching.
+- `MaterialPassTemp::GetState` 0x0054F890 (`MaterialBuilderXML2.cpp`) is an ICF survivor in `Object`'s range: the
+  `Object` getter it folds with is not identified.
+- Not `RenderContext`: 0x004662A0 (`NullCommander::~NullCommander`, the local class of
+  `EclipseUmbraScene::BuildSceneDatabase`) and 0x004662D0 (`Matrix4x4f::Inverse`, only caller 0x00466CDC in
+  `EclipseUmbraScene`) open the `EclipseUmbraScene` object; `tu_map` cut it at 0x00466820. `Inverse` belongs in
+  `EclipseUmbraScene.cpp`, not `RenderContext.cpp`.
+
+**VC8's function emission order (measured with `cl` 14.00.50727.762, /O2 /Ob1 /Gy).** The order of `.text`
+COMDATs in an object is not source order. One pass over the functions in source order compiles a function only when
+everything it references in the unit is already compiled; the others wait. Templates (class template members,
+function templates, and member functions of local classes) are never ready in that pass: their bodies are
+instantiated after it, and every function that calls or inlines one waits for them. Then waves: the pending
+instantiations first, then the waiting functions in source order, each compiled when its in-unit references are
+(callers of a waiting function wait in turn). Explicit instantiation, a PCH, `#pragma` switches, namespaces, `/Z7`,
+`/Ob0`..`/Ob2` and unit size change none of this. So within an object the exe's order is `pass 1` then the waves,
+each in source order, and a function the exe has among pass-1 functions cannot have used a template in the original.
+Example: `CCArea::ReadStoreList` 0x0067AC00 is in pass 1 in the exe but waits in ours, because our body declares
+local structs with constructors (local-class members are template-like). The `vc8_wave` counts in §4/§6 measure these
+source-shape differences, not definition order: they shrink by rewriting such functions, not by moving them.
+
+**Measured** (`no_order_audit.py --strategies smart_non_stray`; the base link has two unresolved `std::list<void*>`
+members referenced by `STL_unit_01.cpp`, so these runs add `/FORCE:UNRESOLVED`):
+
+| smart_non_stray | base (1b2a5ec9b1) | after this pass |
+|---|---:|---:|
+| exact VAs / in_order | 14 / 17,326 | 12 / 17,322 |
+| runs>=16 (annotated / combined) | 4,169 / 5,680 | 4,006 / 5,399 |
+| misplaced_rank objs / stray objs | 1,534 / 173 | 1,366 / 171 |
+| src_oob / icf-comdat | 147 / 605 | 143 / 607 |
+| leading COMDATs | 163 / 14,976 B | 146 / 12,352 B |
+
+The run losses come from link.exe's ICF survivor choices, which move with any change to the object set (the first
+object's `_Allocate<char>`, `std::bad_alloc` and string COMDATs already change place when the four small `Object`
+fragments disappear); the same build with only the 0x0046C760 annotation moved back gives 10 / 17,311 / 4,092.
+Measuring link before and after: 25,223 identical, 16 equivalent, 9 differs (the known x87 functions), name_splits 5
+(the base's).

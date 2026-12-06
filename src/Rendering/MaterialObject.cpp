@@ -35,18 +35,18 @@ int Graphics::MaterialObject::s_instanceCount;
 
 // Built at startup (0x00ACF1B0; atexit destructor 0x00AD5AB0).
 #pragma bss_seg(push, ".bss$mis")
+
 static ECBase::ECString s_missingMaterialTag(L"Missing");
+
 #pragma bss_seg(pop)
 
-// FUNCTION: 0x00ACF1B0 `dynamic initializer for 's_missingMaterialTag''
-// FUNCTION: 0x00AD5AB0 `dynamic atexit destructor for 's_missingMaterialTag''
-
-template __declspec(noinline) void std::vector<Math::VectorUA4f>::resize(size_type newSize);
 template __declspec(noinline) std::vector<Graphics::MaterialTextureDeclaration>::~vector();
+
 // Defined out of line in src/Core/ECDynArrayCopyHelpers.cpp (0x00500C20, 259B); keeping the
 // declaration here prevents MaterialObject.cpp from emitting a 230B COMDAT poisoned by the
 // noinline ~vector() above.
 template <> void ECBase::ECDynArray<Graphics::MaterialTextureDeclaration>::Clear(bool release);
+
 template __declspec(noinline) Map<unsigned int, Math::Float4> &Map<unsigned int, Math::Float4>::operator=(
     const Map<unsigned int, Math::Float4> &);
 
@@ -811,6 +811,11 @@ bool Graphics::Material::SetDefaultSemantic(MaterialSemantic *semantic)
     defaultSemantic = semantic;
     return true;
 }
+
+// FUNCTION: 0x00ACF1B0 `dynamic initializer for 's_missingMaterialTag''
+// FUNCTION: 0x00AD5AB0 `dynamic atexit destructor for 's_missingMaterialTag''
+
+template __declspec(noinline) void std::vector<Math::VectorUA4f>::resize(size_type newSize);
 
 // folded in the exe with 0x0042F940
 unsigned int Graphics::MaterialObject::GetSemantic()

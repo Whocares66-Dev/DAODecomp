@@ -11,14 +11,6 @@ namespace NXU
 const char *EnumToString(NxSphericalJointFlag value);
 }
 
-// From src/ThirdParty_PhysX/0x00597CF0_FUN_00597CF0.cpp
-// FUNCTION: 0x00597CF0 NxTriangleMeshShapeDesc::isValid
-bool Emit_NxTriangleMeshShapeDesc()
-{
-    NxTriangleMeshShapeDesc desc;
-    return desc.isValid();
-}
-
 struct GlobalContext
 {
     void *data;

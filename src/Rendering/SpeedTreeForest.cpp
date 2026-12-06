@@ -309,7 +309,7 @@ void GraphicsStructures::SpeedTreeModel::ScaleExtent(float *colors, float scale)
 
 extern const unsigned int DAT_00AF046C;
 
-bool g_inUmbraDepthPass;
+extern bool g_inUmbraDepthPass;
 
 float g_treeLodDistances = 15.0f;
 
