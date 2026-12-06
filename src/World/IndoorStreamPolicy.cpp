@@ -64,10 +64,18 @@ EC::IndoorStreamPolicy::~IndoorStreamPolicy()
 {
 }
 
+// Still a forced emission (below): other units define this inline copy constructor too, and this object's
+// own caller is not identified yet.
 // FUNCTION: 0x005D40D0
-LocString::LocString(const LocString &other) : resolved(other.resolved), stringId(other.stringId), text(other.text)
+inline __declspec(noinline) LocString::LocString(const LocString &other)
+    : resolved(other.resolved), stringId(other.stringId), text(other.text)
 {
     tlkFlag = other.tlkFlag;
     hasText = other.hasText;
     isLiteral = other.isLiteral;
+}
+
+LocString *dao_emit_LocString_copy(void *mem, const LocString &other)
+{
+    return ::new (mem) LocString(other);
 }

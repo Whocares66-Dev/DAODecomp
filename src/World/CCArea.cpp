@@ -88,8 +88,6 @@ template <> inline __declspec(noinline) void PoolHash::_Copy(const PoolHash &_Ri
 #include "CCArea.h"
 #include "AreaEntry.h"
 
-template <> TeamMap *&Map<int, TeamMap *>::FindValue(const int &key);
-
 template <> __forceinline PoolStringMap::StringMap(AreaIdList *value) : defaultValue(value)
 {
 }
