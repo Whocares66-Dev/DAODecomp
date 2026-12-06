@@ -1519,6 +1519,39 @@ void EclipseGame::DestroyScene(Graphics::ISceneInstance *scene)
     }
 }
 
+// The frame timers as the constructor resets them, before the exit code
+// (0x0040DD6A..0x0040DD81).
+static __forceinline int ResetTimers(EclipseGame &game, double gameTime, double renderTime)
+{
+    game.frameDeltaSeconds = static_cast<float>(gameTime);
+    game.renderDeltaSeconds = static_cast<float>(renderTime);
+    game.timerB4 = 0;
+    game.timerB8 = 0;
+    return -1;
+}
+
+// Constructs game state and creates the engine, graphics, and client services.
+// Placed before ~EclipseGame so PendingQueue::~PendingQueue is instantiated first,
+// allowing ~EclipseGame (0x00406E10) and Destroy (0x00407E00) to emit in GOG order.
+// FUNCTION: 0x0040DCB0
+EclipseGame::EclipseGame(Eclipse::PlatformWin32 *platform)
+    : level(-1), str4(), str20(), scenes(0), vec54(true), unk70(0.0f), unk74(4.0f), unk78(1.0f), unk7C(1.0f),
+      unk80(0.0f), unk84(0.0f), unk88(0.0f), unk8C(1.0f), mutex90(true, 0), unkB0(60.0f),
+      exitCodeField(ResetTimers(*this, s_infinity, s_infinity)), platform(platform), exitRequested(0),
+      applyGammaPending(1), strD4(), strF0(), str10C(), startupScript(), str144(), str160(), str17C(), unk198(0),
+      f199(0), pendingStartupAction(0), str1A0(), restartRequested(0), str1C4(), autosavingForRestart(0), unk1E4(0),
+      f1E8(1), unk1EC(0), rendererReloadPending(0), consoleActive(0), isInitialized(0), unk1F1(0), singleCore(0),
+      vec1F8(0), f208(0), f20a(0), pausedForPendingChunks(0), unk20C(0), unk20E(0), unk20F(0), screenWidth(0),
+      screenHeight(0), voLanguage(L""), locale(L""), f250(0), f251(0), captureFrameRate(0.0f), f258(0), f259(0),
+      unk25A(0), shutdownStarted(0), frameCount(0), f270(0)
+{
+    EngineServices::CreateServices(this);
+    InitDebugHooks();
+    tickCount = GetTickCount();
+    Eclipse::CreateGraphics();
+    CClientExoApp::CreateInstance();
+}
+
 // FUNCTION: 0x00406E10
 EclipseGame::~EclipseGame()
 {
@@ -1767,37 +1800,6 @@ Graphics::ISceneInstance *EclipseGame::CreateScene(bool createGuiScene, bool arg
 }
 
 Eclipse::UpdateTask *CreateUpdateTaskForVtable();
-
-// The frame timers as the constructor resets them, before the exit code
-// (0x0040DD6A..0x0040DD81).
-static __forceinline int ResetTimers(EclipseGame &game, double gameTime, double renderTime)
-{
-    game.frameDeltaSeconds = static_cast<float>(gameTime);
-    game.renderDeltaSeconds = static_cast<float>(renderTime);
-    game.timerB4 = 0;
-    game.timerB8 = 0;
-    return -1;
-}
-
-// Constructs game state and creates the engine, graphics, and client services.
-// FUNCTION: 0x0040DCB0
-EclipseGame::EclipseGame(Eclipse::PlatformWin32 *platform)
-    : level(-1), str4(), str20(), scenes(0), vec54(true), unk70(0.0f), unk74(4.0f), unk78(1.0f), unk7C(1.0f),
-      unk80(0.0f), unk84(0.0f), unk88(0.0f), unk8C(1.0f), mutex90(true, 0), unkB0(60.0f),
-      exitCodeField(ResetTimers(*this, s_infinity, s_infinity)), platform(platform), exitRequested(0),
-      applyGammaPending(1), strD4(), strF0(), str10C(), startupScript(), str144(), str160(), str17C(), unk198(0),
-      f199(0), pendingStartupAction(0), str1A0(), restartRequested(0), str1C4(), autosavingForRestart(0), unk1E4(0),
-      f1E8(1), unk1EC(0), rendererReloadPending(0), consoleActive(0), isInitialized(0), unk1F1(0), singleCore(0),
-      vec1F8(0), f208(0), f20a(0), pausedForPendingChunks(0), unk20C(0), unk20E(0), unk20F(0), screenWidth(0),
-      screenHeight(0), voLanguage(L""), locale(L""), f250(0), f251(0), captureFrameRate(0.0f), f258(0), f259(0),
-      unk25A(0), shutdownStarted(0), frameCount(0), f270(0)
-{
-    EngineServices::CreateServices(this);
-    InitDebugHooks();
-    tickCount = GetTickCount();
-    Eclipse::CreateGraphics();
-    CClientExoApp::CreateInstance();
-}
 
 // From src/App/0x0040DF70_EclipseGame_Create.cpp
 // FUNCTION: 0x0040DF70
@@ -2420,15 +2422,15 @@ void EclipseGame::RemoveQueuedSceneObjects()
     vec1F8.Clear(false);
 }
 
+// FUNCTION: 0x00411340
+MapWithDescriptor::~MapWithDescriptor()
+{
+}
+
 // FUNCTION: 0x00411280
 MapWithDescriptor::MapWithDescriptor(LocString d)
 {
     descriptor = d;
-}
-
-// FUNCTION: 0x00411340
-MapWithDescriptor::~MapWithDescriptor()
-{
 }
 
 // FUNCTION: 0x00413310
@@ -2468,6 +2470,21 @@ void SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute 
     unsigned int k = key;
     static_cast<HashMapUIntToString &>(NamedMemberLookup::s_memberNames)
         .TryInsert(&k, *static_cast<ECBase::ECString *>(name));
+}
+
+// FUNCTION: 0x00413550
+void *SmartData::Attribute<
+    ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int> >,
+    SmartData::NamedMemberLookup>::Set(void *input)
+{
+    const ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashParams<unsigned int> > &members =
+        *static_cast<const ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashParams<unsigned int> > *>(input);
+    if (value != members)
+    {
+        value.Base::operator=(members);
+        this->TailCallNotifyObservers(this);
+    }
+    return this;
 }
 
 // FUNCTION: 0x004134C0
@@ -2548,21 +2565,6 @@ template <> ECBase::ECString SmartData::Attribute<int, SmartData::NoMemberLookup
     int value = Get();
     String::IntToText(&value, &text);
     return text;
-}
-
-// FUNCTION: 0x00413550
-void *SmartData::Attribute<
-    ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int> >,
-    SmartData::NamedMemberLookup>::Set(void *input)
-{
-    const ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashParams<unsigned int> > &members =
-        *static_cast<const ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashParams<unsigned int> > *>(input);
-    if (value != members)
-    {
-        value.Base::operator=(members);
-        this->TailCallNotifyObservers(this);
-    }
-    return this;
 }
 
 // FUNCTION: 0x00413590
