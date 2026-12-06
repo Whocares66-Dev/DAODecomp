@@ -135,11 +135,6 @@ inline __declspec(noinline) void *Gff4::StructReader::MakeListReader(void *value
     return valueRef;
 }
 
-void *dao_emit_StructReader_MakeListReader(Gff4::StructReader *r, void *vref, void *res)
-{
-    return r->MakeListReader(vref, res);
-}
-
 // FUNCTION: 0x00A48600
 void Pathfinding::AreaGridMap::Clear()
 {

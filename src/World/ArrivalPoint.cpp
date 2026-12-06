@@ -2,14 +2,10 @@
 #include "ArrivalPoint.h"
 #include "CResRef.h"
 // FUNCTION: 0x005FE060
-inline __declspec(noinline) ArrivalPoint::~ArrivalPoint()
+ArrivalPoint::~ArrivalPoint()
 {
 }
 
-void dao_emit_ArrivalPoint_dtor(ArrivalPoint *p)
-{
-    p->~ArrivalPoint();
-}
 // FUNCTION: 0x005FE0C0
 ArrivalPoint::ArrivalPoint()
 {

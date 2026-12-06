@@ -6559,11 +6559,6 @@ ClassRank::ClassRank() : classId(0u), rank(0u)
 
 // From src/Online/0x006A9EA0_ClassRank_ClassRank.cpp
 // FUNCTION: 0x006A9EA0 ClassRank::~ClassRank
-void EmitClassRankDestructor(ClassRank *object)
-{
-    object->ClassRank::~ClassRank();
-}
-
 // From src/GUI/0x006A9F10_PortraitProperties_PortraitProperties.cpp
 // FUNCTION: 0x006A9F10
 PortraitProperties::PortraitProperties() : portraitTint(0.0f)
@@ -6580,11 +6575,6 @@ PortraitProperties::PortraitProperties() : portraitTint(0.0f)
 
 // From src/GUI/0x006AA050_PortraitProperties_PortraitProperties.cpp
 // FUNCTION: 0x006AA050 PortraitProperties::~PortraitProperties
-void EmitPortraitPropertiesDestructor(PortraitProperties *object)
-{
-    object->PortraitProperties::~PortraitProperties();
-}
-
 // From src/Game/0x006AA0B0_CCCreature_RegisterHandler_AcquireItemMessage.cpp
 typedef Messages::Private::MemberFunctionMessageHandler<CCCreature, AcquireItemMessage, &CCCreature::HandleMessage>
     AcquireItemMessageHandler;
@@ -6924,9 +6914,6 @@ inline __declspec(noinline) bool CCCreature::PlayMovementSoundInstance(SoundEven
     }
     return false;
 }
-
-extern __declspec(selectany) bool (CCCreature::*const g_emit_PlayMovementSoundInstance)(
-    SoundEventInstance *, void *, void **) = &CCCreature::PlayMovementSoundInstance;
 
 // From src/Game/0x006AAAA0_CCCreature_BuildFootDownSoundKey.cpp
 // FUNCTION: 0x006AAAA0

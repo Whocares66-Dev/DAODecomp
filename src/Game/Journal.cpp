@@ -346,8 +346,6 @@ static __forceinline void SetStructListRef(Gff4::BlockRef *result, Gff4::Block *
     result->offset = type;
 }
 
-void dao_emit_BlockRef_comdats(Gff4::BlockRef *r, unsigned int id, void *v);
-
 static __forceinline Gff4::TypeWord SelectListCountType(Gff4::Block *&selected, Gff4::Block *child)
 {
     selected = child;
@@ -925,11 +923,6 @@ JournalEntry::JournalEntry()
 }
 
 // FUNCTION: 0x006EC320 JournalEntry::~JournalEntry
-void EmitJournalEntryDestructor(JournalEntry *object)
-{
-    object->JournalEntry::~JournalEntry();
-}
-
 // From src/Game/0x006EC420_PlotGroup_PlotGroup.cpp
 // FUNCTION: 0x006EC420
 PlotGroup::PlotGroup(void *resRefIn, void *nameIn)
@@ -1009,11 +1002,6 @@ PlotGroup::PlotGroup(void *resRefIn, void *nameIn)
 
 // From src/Game/0x006EC710_PlotGroup_PlotGroup.cpp
 // FUNCTION: 0x006EC710 PlotGroup::~PlotGroup
-void EmitPlotGroupDestructor(PlotGroup *object)
-{
-    object->PlotGroup::~PlotGroup();
-}
-
 // FUNCTION: 0x006EC7D0
 void *CodexGroup::FindEntry(void *resRef)
 {
@@ -1085,11 +1073,6 @@ PlotTip::PlotTip(void *tip, unsigned int objectId, bool active)
 }
 
 // FUNCTION: 0x006ECBA0 PlotTip::~PlotTip
-void EmitPlotTipDestructor(PlotTip *object)
-{
-    object->PlotTip::~PlotTip();
-}
-
 // FUNCTION: 0x006ECC40
 ChanterEntry::ChanterEntry()
     : name(LocString()), journalText(LocString()), accepted(false), plotRef(ECBase::ECString()),
@@ -1103,11 +1086,6 @@ ChanterEntry::ChanterEntry()
 }
 
 // FUNCTION: 0x006ECF20 ChanterEntry::~ChanterEntry
-void EmitChanterEntryDestructor(ChanterEntry *object)
-{
-    object->ChanterEntry::~ChanterEntry();
-}
-
 // From src/Conversation/0x006ECFE0_ConversationLine_ConversationLine.cpp
 // FUNCTION: 0x006ECFE0
 ConversationLine::ConversationLine(unsigned int speaker_name_strref, unsigned int line_strref)
@@ -1575,9 +1553,6 @@ PlotGroup *Journal::FindGroup(const ECBase::ECString &name)
     return 0;
 }
 
-extern __declspec(selectany) void (ECBase::ECDynArray<Attribute<TlkString> >::*const g_emit_AttrTlkString_Resize)(
-    unsigned int) = &ECBase::ECDynArray<Attribute<TlkString> >::Resize;
-
 // FUNCTION: 0x006F1660 ECBase::ECDynArray<Attribute<TlkString> >::ECDynArray
 
 namespace ECBase
@@ -1822,11 +1797,6 @@ CodexEntry::CodexEntry(const ECBase::ECString &rr, const TlkString &nm)
 
 // From src/Game/0x006F2B80_CodexEntry_CodexEntry.cpp
 // FUNCTION: 0x006F2B80 CodexEntry::~CodexEntry
-void EmitCodexEntryDestructor(CodexEntry *object)
-{
-    object->CodexEntry::~CodexEntry();
-}
-
 // FUNCTION: 0x006F2C50
 void CodexEntry::SetDescription(unsigned int index, const TlkString &text, bool markUpdated)
 {
@@ -1869,11 +1839,6 @@ ChanterBoard::ChanterBoard()
 }
 
 // FUNCTION: 0x006F32D0 ChanterBoard::~ChanterBoard
-void EmitChanterBoardDestructor(ChanterBoard *object)
-{
-    object->ChanterBoard::~ChanterBoard();
-}
-
 // FUNCTION: 0x006F3370
 void ChanterBoard::AddEntry(void *plotRef, int visibleFlag, int acceptedFlag, bool accepted)
 {
@@ -2240,8 +2205,6 @@ void Convert::Uint16ToString(unsigned short *value, ECBase::ECString *outString)
     outString->Assign(ss.str().c_str());
 }
 
-void EmitAttributeUint16GetText(SmartData::Attribute<unsigned short, SmartData::NoMemberLookup> *a);
-
 // FUNCTION: 0x006F4F30
 void Journal::RegisterHandler_ClearChanterBoardMessage()
 {
@@ -2546,11 +2509,6 @@ void Journal::RegisterHandler_SetActiveQuestMessage()
         SetActiveQuestMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
     AsRegistry(this)->Register(StaticClassInfo(), &SetActiveQuestMessage::s_classInfo, h);
-}
-
-void EmitAttributeUint16GetText(SmartData::Attribute<unsigned short, SmartData::NoMemberLookup> *a)
-{
-    a->SmartData::Attribute<unsigned short, SmartData::NoMemberLookup>::GetText();
 }
 
 // FUNCTION: 0x006F5DA0

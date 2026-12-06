@@ -1653,11 +1653,6 @@ unsigned int __cdecl SaveGame::MakeAppearanceHeroTemplate(void *writer)
 }
 
 // FUNCTION: 0x0074A230 TwoDimArrayCache::Entry::~Entry
-void TwoDimArrayCache_EmitEntryVftable(TwoDimArrayCache::Entry *entry)
-{
-    entry->TwoDimArrayCache::Entry::~Entry();
-}
-
 // From src/Game/0x0074A260_AppearanceCache_AppearanceEntry_AppearanceEntry.cpp
 // FUNCTION: 0x0074A260
 AppearanceCache::AppearanceEntry::AppearanceEntry()

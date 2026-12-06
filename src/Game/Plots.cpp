@@ -212,9 +212,6 @@ LocString Gff4::StructReader::GetLocalisedString(unsigned int fieldId, const Loc
     return ReadLocalisedString(f, defaultValue);
 }
 
-void dao_emit_StructReader_comdats(Gff4::StructReader *r, void *out, unsigned int id, const void *vref,
-                                   const float *def);
-
 // FUNCTION: 0x0075C1B0
 Gff4::StructReader Plots::GetPlotStruct(unsigned int index)
 {
@@ -325,7 +322,7 @@ Gff4::StructReader Plots::GetFlagAssistStruct(unsigned int plotIndex, int flagId
 }
 
 // FUNCTION: 0x0075C390
-inline __declspec(noinline) const wchar_t *Plots::GetPlotGuid(unsigned int plotIndex)
+const wchar_t *Plots::GetPlotGuid(unsigned int plotIndex)
 {
     const wchar_t *defaultValue = 0;
     return ReadStructString(GetPlotStruct(plotIndex), 13007, &defaultValue);
@@ -352,17 +349,18 @@ const wchar_t *Plots::GetPlotScript(unsigned int plotIndex)
 }
 
 // FUNCTION: 0x0075C510
-inline __declspec(noinline) unsigned int Plots::GetPlotEntryType(unsigned int plotIndex)
+unsigned int Plots::GetPlotEntryType(unsigned int plotIndex)
 {
     unsigned int defaultValue = 0;
     return ReadStructDword(GetPlotStruct(plotIndex), 13022, &defaultValue);
 }
 
-unsigned int dao_emit_Plots_comdats(Plots *p, unsigned int idx)
+// Still a forced emission: PlotManager inlines GetPlotTemplateResRef in GetPlotGuidByResRef 0x0075CB30,
+// Load and FindPlot but calls 0x0075C3E0 out of line elsewhere, so the original declared it inline and this
+// object emitted the out-of-line copy from a caller not known yet.
+const wchar_t *dao_emit_Plots_GetPlotTemplateResRef(Plots *p, unsigned int idx)
 {
-    p->GetPlotGuid(idx);
-    p->GetPlotTemplateResRef(idx);
-    return p->GetPlotEntryType(idx);
+    return p->GetPlotTemplateResRef(idx);
 }
 
 // FUNCTION: 0x0075C560

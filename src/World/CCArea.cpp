@@ -1236,8 +1236,6 @@ static __forceinline void SetStructListRef(Gff4::BlockRef *result, Gff4::Block *
     result->offset = type;
 }
 
-void dao_emit_BlockRef_comdats(Gff4::BlockRef *r, unsigned int id, void *v);
-
 static __forceinline Gff4::TypeWord SelectListCountType(Gff4::Block *&selected, Gff4::Block *child)
 {
     selected = child;
@@ -1503,11 +1501,6 @@ bool CCArea::HandleMessage(const OnMinimapScaleChangedMessage &msg)
 
 // From src/Game/0x00689AA0_SEffectsHolder_CreateVisual.cpp
 // FUNCTION: 0x0067A3B0 EffectsHolder::~EffectsHolder
-void ForceEmitEffectsHolderDtor(EffectsHolder *h)
-{
-    h->EffectsHolder::~EffectsHolder();
-}
-
 // From src/World/0x0067A3C0_RoomMask_Intersects.cpp
 // FUNCTION: 0x0067A3C0
 bool RoomMask::Intersects(unsigned __int64 *other)
