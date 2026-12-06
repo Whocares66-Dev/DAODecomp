@@ -1683,9 +1683,44 @@ def move_to(dest, sources, ob, idx, late, rep):
     )
 
 
+def gather_object(ob, idx, late=False):
+    """--gather: pull the object's functions that sit in other files into the file that already holds most of them
+    (move_to: that file keeps all its own functions, the gathered ones join in address order). Nothing else moves:
+    no displacement of the file's other objects, no new files."""
+    s, e, obj = ob
+    plan = plan_object(s, e, idx, obj)
+    rep = dict(
+        object=plan["start"], end=plan["end"], keys=plan["keys"], target=None, steps=[], moved=0,
+        stayed=plan["stay"], notes=[], problems=list(plan["problems"]),
+    )
+    counts = collections.Counter(m["file"] for m in plan["move"])
+    if not counts:
+        rep["problems"].append("nothing to move")
+        return rep
+    main = max(counts, key=lambda f: (counts[f], f))
+    rep["target"] = main
+    if holding(main):
+        rep["problems"].append("main file %s is a holding file" % main)
+        return rep
+    sources = collections.defaultdict(set)
+    for m in plan["move"]:
+        if m["file"] != main:
+            sources[m["file"]].add(int(m["address"], 16))
+    if not sources:
+        rep["notes"].append("already in one file: nothing to gather")
+        return rep
+    if rep["problems"]:
+        return rep
+    move_to(main, dict(sources), ob, idx, late, rep)
+    rep["moved"] = sum(len(v) for v in sources.values())
+    return rep
+
+
 def restore_object(ob, idx, objects, name=None, late=False, keep_head=False):
     """Plan one object's restore in PENDING. First the target's functions of other objects go to their own objects'
     files (home_of), then the object's functions merge into the target. A report (problems listed)."""
+    if os.environ.get("TU_GATHER"):
+        return gather_object(ob, idx, late=late)
     s, e, obj = ob
     plan = plan_object(s, e, idx, obj)
     rep = dict(
