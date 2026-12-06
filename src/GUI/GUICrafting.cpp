@@ -387,6 +387,8 @@ template <> int SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<GUI::Re
 
 // FUNCTION: 0x00726A40 SmartData::Attribute<ECBase::ECDynArray<GUI::Ingredient *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
+// FUNCTION: 0x00726AC0 SmartData::Attribute<ECBase::ECDynArray<GUI::Ingredient *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Set
+
 // FUNCTION: 0x00726B00 SmartData::Attribute<ECBase::ECDynArray<GUI::Recipe *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
 // From src/GUI/0x0051F110_ReplaceDesignerTags.cpp
@@ -552,6 +554,10 @@ SmartData::SmartObject *GUI::GUICrafting::Clone()
     return new GUICrafting(*this);
 }
 
+// FUNCTION: 0x00727CA0 MessageFactoryRegistry::RegisterText<CountIngredientsMessage>
+
+// FUNCTION: 0x00727D60 MessageFactoryRegistry::RegisterText<CraftItemMessage>
+
 // FUNCTION: 0x00727E20
 GUI::GUICrafting::GUICrafting()
     : GUIScene(L"Crafting", L"Crafting", 3, 8, 0), GUICrafting_data(0u), recipes(ECBase::ECDynArray<Recipe *>(0))
@@ -562,10 +568,6 @@ GUI::GUICrafting::GUICrafting()
     MessageFactoryRegistry::Get()->RegisterText<CountIngredientsMessage>(L"CountIngredientsMessage");
     MessageFactoryRegistry::Get()->RegisterText<CraftItemMessage>(L"CraftItemMessage");
 }
-
-// FUNCTION: 0x00727CA0 MessageFactoryRegistry::RegisterText<CountIngredientsMessage>
-
-// FUNCTION: 0x00727D60 MessageFactoryRegistry::RegisterText<CraftItemMessage>
 
 template <> bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::Ingredient *> >::IsValid()
 {

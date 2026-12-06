@@ -1,5 +1,6 @@
 #pragma once
 #include "Messages/Message.h"
+#include "ECBase/ECString.h"
 #include <new>
 
 namespace GUI
@@ -10,14 +11,33 @@ class HideConversationGUIMessage : public Messages::Message
     HideConversationGUIMessage()
     {
     }
-    HideConversationGUIMessage(const HideConversationGUIMessage &other) : Messages::Message(other)
-    {
-    }
     static Messages::Message *Create();
-    virtual void *GetName();
-    virtual void *GetType();
-    virtual void *Clone();
-    virtual void InitType();
+    virtual void *GetType()
+    {
+        if ((GetType::s_guard & 1) == 0)
+        {
+            GetType::s_guard = GetType::s_guard | 1;
+            Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
+        }
+        return &s_classInfo;
+    }
+    virtual void *Clone()
+    {
+        return new GUI::HideConversationGUIMessage(*this);
+    }
+    virtual void InitType()
+    {
+        if ((GetType::s_guard & 1) == 0)
+        {
+            GetType::s_guard = GetType::s_guard | 1;
+            Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
+        }
+    }
+    virtual void *GetName()
+    {
+        static ECBase::ECString s_name(L"HideConversationGUIMessage");
+        return &s_name;
+    }
     static Messages::ClassInfo s_classInfo;
     struct GetType
     {

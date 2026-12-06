@@ -1,5 +1,6 @@
 #pragma once
 #include "Messages/Message.h"
+#include "ECBase/ECString.h"
 namespace GUI
 {
 class GoToLevelUpMessage : public Messages::Message
@@ -10,15 +11,32 @@ class GoToLevelUpMessage : public Messages::Message
         creatureId = 0;
         preferControlledCreature = false;
     }
-    GoToLevelUpMessage(const GoToLevelUpMessage &other) : Messages::Message(other)
+    virtual void *GetType()
     {
-        creatureId = other.creatureId;
-        preferControlledCreature = other.preferControlledCreature;
+        if ((GetType::s_guard & 1) == 0)
+        {
+            GetType::s_guard = GetType::s_guard | 1;
+            Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
+        }
+        return &s_classInfo;
     }
-    virtual void *GetName();
-    virtual void *GetType();
-    virtual void *Clone();
-    virtual void InitType();
+    virtual void *Clone()
+    {
+        return new GoToLevelUpMessage(*this);
+    }
+    virtual void InitType()
+    {
+        if ((GetType::s_guard & 1) == 0)
+        {
+            GetType::s_guard = GetType::s_guard | 1;
+            Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
+        }
+    }
+    virtual void *GetName()
+    {
+        static ECBase::ECString s_name(L"GoToLevelUpMessage");
+        return &s_name;
+    }
     virtual void Read(void *ar);
     static void *Create();
     static Messages::ClassInfo s_classInfo;

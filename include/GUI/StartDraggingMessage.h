@@ -1,5 +1,6 @@
 #pragma once
 #include "Messages/Message.h"
+#include "ECBase/ECString.h"
 namespace GUI
 {
 class StartDraggingMessage : public Messages::Message
@@ -8,14 +9,30 @@ class StartDraggingMessage : public Messages::Message
     StartDraggingMessage() : Messages::Message(), x(0.0f), y(0.0f)
     {
     }
-    StartDraggingMessage(const StartDraggingMessage &other) : Messages::Message(other), x(other.x), y(other.y)
+    virtual void *GetType()
     {
+        static unsigned int s_guard;
+        if ((s_guard & 1) == 0)
+        {
+            s_guard = s_guard | 1;
+            Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
+        }
+        return &s_classInfo;
     }
-    virtual void *GetType();
-    virtual void *Clone();
-    virtual void InitType();
+    virtual void *Clone()
+    {
+        return new StartDraggingMessage(*this);
+    }
+    virtual void InitType()
+    {
+        StartDraggingMessage::GetType();
+    }
     virtual void Read(void *stream);
-    virtual void *GetName();
+    virtual void *GetName()
+    {
+        static ECBase::ECString s_name(L"StartDraggingMessage");
+        return &s_name;
+    }
     static void *Create();
     static Messages::ClassInfo s_classInfo;
     float x;
