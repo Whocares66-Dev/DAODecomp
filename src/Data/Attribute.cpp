@@ -2124,3 +2124,11 @@ void EmitAttributeSpecializations(void *p)
         static_cast<EmitAttrT_245 *>(p)->EmitAttrT_245::CreateMemberIterator();
     }
 }
+
+template <>
+ECBase::ECDynArray<GUI::GUIScreenshotInfo *> *SmartData::Attribute<
+    ECBase::ECDynArray<GUI::GUIScreenshotInfo *>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
+    SmartData::ObserverNotification>::GetValueAddressForChange()
+{
+    return &this->value;
+}

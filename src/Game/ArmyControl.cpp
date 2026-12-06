@@ -660,3 +660,37 @@ unsigned int __cdecl ArmyControl::SaveSchema(Gff4::RootedFile *builder)
 }
 
 // FUNCTION: 0x006FC420 ECBase::ECDynArray<ArmyInfo *>::operator[]
+
+// FUNCTION: 0x006FD350 SmartData::Attribute<ECBase::ECDynArray<ArmyInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
+
+// FUNCTION: 0x006FD3D0
+template <>
+void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<ArmyInfo *> >::GetMemberName(
+    ECBase::ECDynArray<ArmyInfo *> *array, unsigned int index)
+{
+    static ECBase::ECString s_name;
+    s_name.IntToWide(index);
+    return &s_name;
+}
+
+// FUNCTION: 0x006FD450
+template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ArmyInfo *> >::GetValue()
+{
+    ArmyInfo **p = view->GetOrDefault(index);
+    if (*p != 0)
+        return (void *)((char *)*p + 0x1c);
+    return (void *)0;
+}
+
+// FUNCTION: 0x006FD490 SmartData::Attribute<ECBase::ECDynArray<ArmyInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
+
+// FUNCTION: 0x006FD4B0 SmartData::Attribute<ECBase::ECDynArray<ArmyInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
+
+// FUNCTION: 0x006FD500 SmartData::Attribute<ECBase::ECDynArray<ArmyInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+
+// FUNCTION: 0x006FD8E0 SmartData::Attribute<ECBase::ECDynArray<ArmyInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+
+template <> bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ArmyInfo *> >::IsValid()
+{
+    return index >= 0 && index < (int)view->size();
+}

@@ -82,11 +82,6 @@ void GraphicsStructures::SpawnVolumeSphere::Sample(Vector3 *position, Vector3 *n
     }
 }
 
-GraphicsStructures::SpawnVolumeSphere *CreateSpawnVolumeSphere()
-{
-    return new GraphicsStructures::SpawnVolumeSphere;
-}
-
 // FUNCTION: 0x0053E540
 void GraphicsStructures::SpawnVolumeCylinder::Sample(Vector3 *outPosition, Vector3 *outNormal, bool within,
                                                      bool invertNormals, bool normalsAsDirection)
@@ -230,11 +225,6 @@ void GraphicsStructures::SpawnVolumeBox::Sample(Vector3 *outPosition, Vector3 *o
     {
         CPY(outNormal, (Vector3 *)&Vector3f::UnitZ());
     }
-}
-
-GraphicsStructures::SpawnVolumeBox *CreateSpawnVolumeBox()
-{
-    return new GraphicsStructures::SpawnVolumeBox;
 }
 
 // Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.

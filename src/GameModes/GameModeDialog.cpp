@@ -1997,3 +1997,8 @@ static ECBase::ECString s_conversationDofParameters(L"conversation_dof_parameter
 // FUNCTION: 0x00AD0FD0 `dynamic initializer for 's_conversationDofValues''
 // FUNCTION: 0x00AD6EF0 `dynamic atexit destructor for 's_conversationDofValues''
 static ECBase::ECString s_conversationDofValues(L"conversation_dof_values");
+
+template <> bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<Response *> >::IsValid()
+{
+    return index >= 0 && index < (int)view->size();
+}

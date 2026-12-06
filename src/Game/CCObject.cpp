@@ -3908,3 +3908,33 @@ MapWithDescriptor DAT_00c35308((LocString()));
 // FUNCTION: 0x00AD7070 `dynamic atexit destructor for 'DAT_00c35308''
 
 // FUNCTION: 0x004E9640 ECBase::ECDynArray<void *>::RemoveValue
+
+// FUNCTION: 0x00696730
+template <>
+inline __declspec(noinline) SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup,
+                                                 SmartData::ExternalStorage, SmartData::ObserverNotification> *
+SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::ExternalStorage,
+                     SmartData::ObserverNotification>::Set(const ECBase::ECString &value)
+{
+    if (this->value->operator!=((ECBase::ECString *)&value))
+    {
+        *this->value = value;
+        this->TailCallNotifyObservers(this);
+    }
+    return this;
+}
+
+// FUNCTION: 0x00696760 SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::ExternalStorage,SmartData::ObserverNotification>::SetFromText
+
+// FUNCTION: 0x00696800 SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::ExternalStorage,SmartData::ObserverNotification>::GetTextInto
+
+// FUNCTION: 0x00696820 SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::ExternalStorage,SmartData::ObserverNotification>::GetText
+
+// FUNCTION: 0x00696950 SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::ExternalStorage,SmartData::ObserverNotification>::~Attribute
+
+template <>
+SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::ExternalStorage,
+                     SmartData::ObserverNotification>::Attribute(const Attribute &other)
+    : ExternalStorage<ECBase::ECString>(other.value)
+{
+}

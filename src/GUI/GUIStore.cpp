@@ -78,6 +78,123 @@ template <> inline __declspec(noinline) FilteredGroupedItemView **GUI::GUIStore:
     return &value;
 }
 
+// FUNCTION: 0x007293C0
+template <>
+inline __declspec(noinline) SmartData::Attribute<
+    FilteredGroupedItemView *, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
+    SmartData::ObserverNotification>::Attribute(FilteredGroupedItemView *const &value) throw()
+    : InternalStorage<FilteredGroupedItemView *>(value)
+{
+}
+
+// FUNCTION: 0x007293F0
+template <> bool SmartData::PointerArrayMemberIteratorImpl<FilteredGroupedItemView>::IsValid()
+{
+    return index >= 0 && index < view->GetEntryCount();
+}
+
+// FUNCTION: 0x00729420
+template <> void *SmartData::PointerArrayMemberIteratorImpl<FilteredGroupedItemView>::GetValue()
+{
+    return view->GetEntry(index);
+}
+
+// FUNCTION: 0x00729440
+template <>
+inline __declspec(noinline) SmartData::Attribute<FilteredGroupedItemView *,
+                                                 SmartData::IndexedPointerMemberLookup>::~Attribute()
+{
+}
+
+// FUNCTION: 0x007294A0
+template <>
+inline __declspec(noinline) bool SmartData::Attribute<
+    FilteredGroupedItemView *, SmartData::IndexedPointerMemberLookup>::HasMember(unsigned int key)
+{
+    FilteredGroupedItemView *view = Get();
+    const int found = view != 0 ? static_cast<int>(key < static_cast<unsigned int>(view->GetEntryCount())) : 0;
+    bool result;
+    memcpy(&result, &found, sizeof(result));
+    return result;
+}
+
+// FUNCTION: 0x007294C0
+template <>
+inline __declspec(noinline) int SmartData::Attribute<FilteredGroupedItemView *,
+                                                     SmartData::IndexedPointerMemberLookup>::GetMemberCount()
+{
+    if (value != 0)
+    {
+        return value->GetEntryCount();
+    }
+    return 0;
+}
+
+// FUNCTION: 0x007294F0
+template <>
+void *SmartData::IndexedPointerMemberLookup<FilteredGroupedItemView *>::GetMemberName(FilteredGroupedItemView *,
+                                                                                      unsigned int index)
+{
+    static ECBase::ECString s_buffer;
+    s_buffer.IntToWide(index);
+    return &s_buffer;
+}
+
+// FUNCTION: 0x00729680
+template <>
+inline __declspec(noinline) SmartData::Attribute<
+    FilteredGroupedItemView *, SmartData::IndexedPointerMemberLookup>::Attribute(const Attribute &other) throw()
+    : InternalStorage<FilteredGroupedItemView *>(other.value)
+{
+}
+
+// FUNCTION: 0x00729AC0
+template <>
+inline __declspec(noinline) void *SmartData::Attribute<
+    FilteredGroupedItemView *, SmartData::IndexedPointerMemberLookup>::FindMember(unsigned int key)
+{
+    FilteredGroupedItemView *view = *GetValueAddress();
+    if (view != 0)
+    {
+        if (key < (unsigned int)view->GetEntryCount())
+        {
+            return view->GetEntry(key);
+        }
+    }
+    return &SmartData::g_nullAttribute;
+}
+
+// FUNCTION: 0x00729AF0
+template <>
+inline __declspec(noinline) void *SmartData::Attribute<
+    FilteredGroupedItemView *, SmartData::IndexedPointerMemberLookup>::GetMemberName(unsigned int id)
+{
+    return SmartData::IndexedPointerMemberLookup<FilteredGroupedItemView *>::GetMemberName(Get(), id);
+}
+
+// FUNCTION: 0x00729B10
+template <>
+inline __declspec(noinline) void *SmartData::Attribute<FilteredGroupedItemView *, SmartData::IndexedPointerMemberLookup,
+                                                       SmartData::InternalStorage,
+                                                       SmartData::ObserverNotification>::CreateMemberIterator()
+{
+    FilteredGroupedItemView *v = value;
+    if (v != 0)
+    {
+        void *p = ::operator new(12);
+        if (p != 0)
+        {
+            SmartData::PointerArrayMemberIteratorImpl<FilteredGroupedItemView> *iterator =
+                (SmartData::PointerArrayMemberIteratorImpl<FilteredGroupedItemView> *)p;
+            iterator->view = v;
+            new (p) SmartData::PointerArrayMemberIteratorImpl<FilteredGroupedItemView>;
+            iterator->index = 0;
+            return iterator;
+        }
+    }
+    return 0;
+}
+
 static __forceinline Backpack *GetBackpack(Inventory *inventory)
 {
     return inventory->backpack.Get();
@@ -331,4 +448,12 @@ GUI::GUIStore::GUIStore(const GUIStore &other)
 SmartData::SmartObject *GUI::GUIStore::Clone()
 {
     return new GUIStore(*this);
+}
+
+template <>
+ECBase::ECString SmartData::Attribute<FilteredGroupedItemView *, SmartData::IndexedPointerMemberLookup>::GetText()
+{
+    ECBase::ECString result;
+    ECBase::ECString::AssignInt(reinterpret_cast<int>(Get()), &result);
+    return result;
 }

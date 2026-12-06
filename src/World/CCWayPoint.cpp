@@ -298,3 +298,35 @@ void CCWayPoint::RestoreState()
 void CCWayPoint::Update()
 {
 }
+
+// FUNCTION: 0x007C3D60 SmartData::Attribute<ECBase::ECDynArray<CCWayPoint *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
+
+// FUNCTION: 0x007C3DE0
+template <>
+void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<CCWayPoint *> >::GetMemberName(
+    ECBase::ECDynArray<CCWayPoint *> *, unsigned int index)
+{
+    static ECBase::ECString s_name;
+    s_name.IntToWide(index);
+    return &s_name;
+}
+
+// FUNCTION: 0x007C3E60 SmartData::Attribute<ECBase::ECDynArray<CCWayPoint *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
+
+// FUNCTION: 0x007C3E80 SmartData::Attribute<ECBase::ECDynArray<CCWayPoint *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
+
+// FUNCTION: 0x007C3EB0
+template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<CCWayPoint *> >::GetValue()
+{
+    CCWayPoint **p = view->GetOrDefault(index);
+    if (*p != 0)
+        return (void *)((char *)*p + 0x34);
+    return (void *)0;
+}
+
+// FUNCTION: 0x007C3F10 SmartData::Attribute<ECBase::ECDynArray<CCWayPoint *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+
+template <> bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<CCWayPoint *> >::IsValid()
+{
+    return index >= 0 && index < (int)view->size();
+}

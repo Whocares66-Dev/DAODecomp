@@ -7,7 +7,6 @@
 #include "SmartData/Attribute.h"
 #include "SmartData/AttributeFormatters.h"
 #include "SmartData/IndexedPointerMemberLookup.h"
-#include "SmartData/PointerArrayMemberIteratorImpl.h"
 #include "AbilityInstance.h"
 
 class PRCInstalledContent;

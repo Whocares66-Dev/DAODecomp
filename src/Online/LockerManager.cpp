@@ -1568,3 +1568,7 @@ double DAT_00c2afc0 = std::numeric_limits<double>::infinity();
 // FUNCTION: 0x00ACE960 `dynamic initializer for 'ECBase::ECDynArray<LockerDownloadRequest>::s_default''
 // FUNCTION: 0x00AD55E0 `dynamic atexit destructor for 'ECBase::ECDynArray<LockerDownloadRequest>::s_default''
 // FUNCTION: 0x00AD55F0 `dynamic atexit destructor for 'ECBase::ECDynArray<LockerUploadRequest>::s_default''
+
+// FUNCTION: 0x00492AC0 ECBase::ECDynArray<LockerUploadRequest>::RemoveAt
+
+// FUNCTION: 0x00492B80 ECBase::ECDynArray<LockerDownloadRequest>::RemoveAt

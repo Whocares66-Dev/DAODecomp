@@ -443,3 +443,5 @@ bool Multithreading::ThreadManager::IsMultithreaded()
 {
     return 0;
 }
+
+// FUNCTION: 0x007B7440 ECBase::ECDynArray<Multithreading::Thread *>::DeleteAllVirtual

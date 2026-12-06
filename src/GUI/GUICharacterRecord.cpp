@@ -176,3 +176,10 @@ GUI::GUICharacterRecord::GUICharacterRecord()
     SmartData::TokenManager::Get()->RegisterToken("GUICharacterRecord", this);
     RegisterRecordAttribute(this, &attr, "GameCompletionPercentage");
 }
+
+// FUNCTION: 0x00735950
+template <>
+SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage,
+                     SmartData::ObserverNotification>::Attribute(const float &) throw()
+{
+}
