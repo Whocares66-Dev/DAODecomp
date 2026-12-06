@@ -10,8 +10,10 @@
 #include "WorldDatabase.h"
 
 typedef Multithreading::SynchSafePointer<Graphics::MaterialShader> ShaderPointer;
-
-typedef ECBase::ECDynArray<ShaderPointer> ShaderArray;
+typedef Multithreading::SynchSafePointer<Graphics::MaterialVertexShader> VertexShaderPointer;
+typedef Multithreading::SynchSafePointer<Graphics::MaterialPixelShader> PixelShaderPointer;
+typedef ECBase::ECDynArray<VertexShaderPointer> VertexShaderArray;
+typedef ECBase::ECDynArray<PixelShaderPointer> PixelShaderArray;
 
 template <> ShaderPointer &ShaderPointer::operator=(const ShaderPointer &other)
 {
@@ -39,13 +41,15 @@ template <> ShaderPointer &ShaderPointer::operator=(const ShaderPointer &other)
 
 extern const unsigned int DAT_00AF046C;
 
-static __forceinline ShaderPointer &ShaderAtOrDefault(ShaderArray &shaders, unsigned index, ShaderPointer &fallback)
+template <class T>
+static __forceinline Multithreading::SynchSafePointer<T> &ShaderAtOrDefault(
+    ECBase::ECDynArray<Multithreading::SynchSafePointer<T> > &shaders, unsigned index)
 {
     if (index < shaders.InlineSize())
     {
         return shaders.CheckedAt(index);
     }
-    return fallback;
+    return ECBase::ECDynArray<Multithreading::SynchSafePointer<T> >::s_default;
 }
 
 extern bool g_forceSimplePixelShader;
@@ -54,18 +58,14 @@ ECBase::ECString Graphics::MaterialShaderManager::s_vertexShaderExtension(L".fxo
 
 ECBase::ECString Graphics::MaterialShaderManager::s_pixelShaderExtension(L".fxo");
 
-Multithreading::SynchSafePointer<Graphics::MaterialShader> Graphics::MaterialShaderManager::s_defaultVertexShader(0);
-
-Multithreading::SynchSafePointer<Graphics::MaterialShader> Graphics::MaterialShaderManager::s_defaultPixelShader(0);
-
 // FUNCTION: 0x00ACF130 `dynamic initializer for 'Graphics::MaterialShaderManager::s_vertexShaderExtension''
 // FUNCTION: 0x00AD5A60 `dynamic atexit destructor for 'Graphics::MaterialShaderManager::s_vertexShaderExtension''
 // FUNCTION: 0x00ACF150 `dynamic initializer for 'Graphics::MaterialShaderManager::s_pixelShaderExtension''
 // FUNCTION: 0x00AD5A70 `dynamic atexit destructor for 'Graphics::MaterialShaderManager::s_pixelShaderExtension''
-// FUNCTION: 0x00ACF170 `dynamic initializer for 'Graphics::MaterialShaderManager::s_defaultVertexShader''
-// FUNCTION: 0x00AD5A90 `dynamic atexit destructor for 'Graphics::MaterialShaderManager::s_defaultVertexShader''
-// FUNCTION: 0x00ACF190 `dynamic initializer for 'Graphics::MaterialShaderManager::s_defaultPixelShader''
-// FUNCTION: 0x00AD5A80 `dynamic atexit destructor for 'Graphics::MaterialShaderManager::s_defaultPixelShader''
+// FUNCTION: 0x00ACF170 `dynamic initializer for 'ECBase::ECDynArray<Multithreading::SynchSafePointer<Graphics::MaterialVertexShader> >::s_default''
+// FUNCTION: 0x00AD5A90 `dynamic atexit destructor for 'ECBase::ECDynArray<Multithreading::SynchSafePointer<Graphics::MaterialVertexShader> >::s_default''
+// FUNCTION: 0x00ACF190 `dynamic initializer for 'ECBase::ECDynArray<Multithreading::SynchSafePointer<Graphics::MaterialPixelShader> >::s_default''
+// FUNCTION: 0x00AD5A80 `dynamic atexit destructor for 'ECBase::ECDynArray<Multithreading::SynchSafePointer<Graphics::MaterialPixelShader> >::s_default''
 
 // FUNCTION: 0x004FD420
 void Graphics::SetForceSimplePixelShader(bool enable)
@@ -85,7 +85,7 @@ void Graphics::MaterialShaderManager::GetMemoryFootprint(int *total, int *video)
     unsigned count = vertexShaders.InlineSize();
     for (unsigned i = 0; i < count; ++i)
     {
-        ShaderPointer *shader;
+        VertexShaderPointer *shader;
         if (i < vertexShaders.InlineSize())
         {
             shader = &vertexShaders.RawFirst()[i];
@@ -93,7 +93,7 @@ void Graphics::MaterialShaderManager::GetMemoryFootprint(int *total, int *video)
         }
         else
         {
-            shader = &s_defaultVertexShader;
+            shader = &VertexShaderArray::s_default;
         }
         if (shader->IsValid())
         {
@@ -107,14 +107,14 @@ void Graphics::MaterialShaderManager::GetMemoryFootprint(int *total, int *video)
     count = pixelShaders.InlineSize();
     for (unsigned i = 0; i < count; ++i)
     {
-        ShaderPointer *shader;
+        PixelShaderPointer *shader;
         if (i < pixelShaders.InlineSize())
         {
             shader = &pixelShaders.RawFirst()[i];
         }
         else
         {
-            shader = &s_defaultPixelShader;
+            shader = &PixelShaderArray::s_default;
         }
         if (shader->IsValid())
         {
@@ -132,7 +132,15 @@ Graphics::MaterialShaderManager::~MaterialShaderManager()
 }
 
 // FUNCTION: 0x004FD940
-template <> inline __declspec(noinline) void ECBase::ECDynArray<ShaderPointer>::RemoveAt(unsigned int index)
+template <> inline __declspec(noinline) void ECBase::ECDynArray<PixelShaderPointer>::RemoveAt(unsigned int index)
+{
+    if (index < size())
+    {
+        erase(begin() + index, begin() + index + 1);
+    }
+}
+
+template <> inline __declspec(noinline) void ECBase::ECDynArray<VertexShaderPointer>::RemoveAt(unsigned int index)
 {
     if (index < size())
     {
@@ -143,35 +151,36 @@ template <> inline __declspec(noinline) void ECBase::ECDynArray<ShaderPointer>::
 // FUNCTION: 0x004FDA20
 void Graphics::MaterialShaderManager::PurgeReleased()
 {
-    ShaderArray *shaders = &pixelShaders;
-    unsigned count = shaders->InlineSize();
+    PixelShaderArray *pShaders = &pixelShaders;
+    unsigned count = pShaders->InlineSize();
     _ReadWriteBarrier();
     while (count != 0)
     {
         --count;
-        ShaderPointer &shader = ShaderAtOrDefault(*shaders, count, s_defaultPixelShader);
+        PixelShaderPointer &shader = ShaderAtOrDefault(*pShaders, count);
         if (!shader.IsValid())
         {
-            shaders->RemoveAt(count);
+            pShaders->RemoveAt(count);
         }
     }
 
-    shaders = &vertexShaders;
-    count = shaders->InlineSize();
+    VertexShaderArray *vShaders = &vertexShaders;
+    count = vShaders->InlineSize();
     _ReadWriteBarrier();
     while (count != 0)
     {
         --count;
-        ShaderPointer &shader = ShaderAtOrDefault(*shaders, count, s_defaultVertexShader);
+        VertexShaderPointer &shader = ShaderAtOrDefault(*vShaders, count);
         if (!shader.IsValid())
         {
-            shaders->RemoveAt(count);
+            vShaders->RemoveAt(count);
         }
     }
 }
 
-// FUNCTION: 0x004FDFB0 ECBase::ECDynArray<Multithreading::SynchSafePointer<Graphics::MaterialShader> >::ECDynArray
-template ECBase::ECDynArray<ShaderPointer>::ECDynArray(unsigned int);
+// FUNCTION: 0x004FDFB0 ECBase::ECDynArray<Multithreading::SynchSafePointer<Graphics::MaterialVertexShader> >::ECDynArray
+template ECBase::ECDynArray<VertexShaderPointer>::ECDynArray(unsigned int);
+template ECBase::ECDynArray<PixelShaderPointer>::ECDynArray(unsigned int);
 
 // FUNCTION: 0x004FE020
 Graphics::MaterialShaderManager::MaterialShaderManager() : vertexShaders(0), pixelShaders(0)
@@ -190,19 +199,19 @@ Graphics::MaterialShaderManager *Graphics::MaterialShaderManager::Get()
 // FUNCTION: 0x004FE100
 void Graphics::MaterialShaderManager::AddVertexShader(ShaderPointer shader)
 {
-    ShaderArray *shaders = &vertexShaders;
-    shaders->push_back(shader);
+    VertexShaderArray *shaders = &vertexShaders;
+    shaders->push_back(*reinterpret_cast<VertexShaderPointer *>(&shader));
     unsigned index = shaders->InlineSize() - 1;
-    ShaderAtOrDefault(*shaders, index, s_defaultVertexShader).MakeWeak();
+    ShaderAtOrDefault(*shaders, index).MakeWeak();
 }
 
 // FUNCTION: 0x004FE1A0
 void Graphics::MaterialShaderManager::AddPixelShader(ShaderPointer shader)
 {
-    ShaderArray *shaders = &pixelShaders;
-    shaders->push_back(shader);
+    PixelShaderArray *shaders = &pixelShaders;
+    shaders->push_back(*reinterpret_cast<PixelShaderPointer *>(&shader));
     unsigned index = shaders->InlineSize() - 1;
-    ShaderAtOrDefault(*shaders, index, s_defaultPixelShader).MakeWeak();
+    ShaderAtOrDefault(*shaders, index).MakeWeak();
 }
 
 // FUNCTION: 0x004FE240
@@ -275,10 +284,11 @@ void Graphics::MaterialShaderManager::ReloadPixelShaders()
     unsigned count = pixelShaders.InlineSize();
     for (unsigned i = 0; i < count; ++i)
     {
-        ShaderPointer &shader = ShaderAtOrDefault(pixelShaders, i, s_defaultPixelShader);
+        PixelShaderPointer &shader = ShaderAtOrDefault(pixelShaders, i);
         if (shader.IsValid())
         {
-            __declspec(align(8)) ShaderPointer reloaded = LoadPixelShader(*shader.Get()->GetName(), &shader);
+            __declspec(align(8)) ShaderPointer reloaded =
+                LoadPixelShader(*shader.Get()->GetName(), reinterpret_cast<const ShaderPointer *>(&shader));
         }
     }
 }
@@ -289,10 +299,11 @@ void Graphics::MaterialShaderManager::ReloadVertexShaders()
     unsigned count = vertexShaders.InlineSize();
     for (unsigned i = 0; i < count; ++i)
     {
-        ShaderPointer &shader = ShaderAtOrDefault(vertexShaders, i, s_defaultVertexShader);
+        VertexShaderPointer &shader = ShaderAtOrDefault(vertexShaders, i);
         if (shader.IsValid())
         {
-            __declspec(align(8)) ShaderPointer reloaded = LoadVertexShader(*shader.Get()->GetName(), &shader);
+            __declspec(align(8)) ShaderPointer reloaded =
+                LoadVertexShader(*shader.Get()->GetName(), reinterpret_cast<const ShaderPointer *>(&shader));
         }
     }
 }
@@ -307,10 +318,10 @@ ShaderPointer Graphics::MaterialShaderManager::GetPixelShader(const ECBase::ECSt
     unsigned count = pixelShaders.InlineSize();
     for (unsigned i = 0; i < count; ++i)
     {
-        ShaderPointer &shader = ShaderAtOrDefault(pixelShaders, i, s_defaultPixelShader);
+        PixelShaderPointer &shader = ShaderAtOrDefault(pixelShaders, i);
         if (shader.IsValid() && shader.Get()->GetName()->EqualsNoCase(local))
         {
-            ShaderPointer result(shader);
+            ShaderPointer result(*reinterpret_cast<const ShaderPointer *>(&shader));
             result.MakeStrong();
             return result;
         }
@@ -324,10 +335,10 @@ ShaderPointer Graphics::MaterialShaderManager::GetVertexShader(const ECBase::ECS
     unsigned count = vertexShaders.InlineSize();
     for (unsigned i = 0; i < count; ++i)
     {
-        ShaderPointer &shader = ShaderAtOrDefault(vertexShaders, i, s_defaultVertexShader);
+        VertexShaderPointer &shader = ShaderAtOrDefault(vertexShaders, i);
         if (shader.IsValid() && shader.Get()->GetName()->EqualsNoCase(shaderName))
         {
-            ShaderPointer result(shader);
+            ShaderPointer result(*reinterpret_cast<const ShaderPointer *>(&shader));
             result.MakeStrong();
             return result;
         }

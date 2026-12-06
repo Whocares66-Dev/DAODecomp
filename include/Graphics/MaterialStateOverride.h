@@ -17,7 +17,6 @@ class MaterialStateOverride
     unsigned char hasOpacityOverride, pad2, pad3;
     MaterialPassStateArray passBindings;
     float *opacityValue;
-    static MaterialPassStateArray::PassBinding s_defaultEntry;
     unsigned char IsIdle();
     void SetInstance(MaterialObjectInstance *owner); // folded setter of +0x18
     void End();

@@ -673,6 +673,25 @@ def names_agree(symbol, address):
     ):
         return True  # 0x00472580 (ID 3063): __thiscall member StripHashComment(wchar_t*) of Renderer::SQProgramBuilderXML2 (ICF-folded with Renderer::FBEffectBuilderXML2::StripHashComment; class qualifier omitted in read-only DAOAddressLibrary)
     if (
+        address in (0x00C310AC, 0x00C310B4)
+        and got == ["ECDynArray", "s_default"]
+        and want[0] == "MaterialShaderManager"
+        and want[1] in ("s_defaultPixelShader", "s_defaultVertexShader")
+    ):
+        return True  # 0x00C310AC/0x00C310B4 (IDs 100373/100374): ECBase::ECDynArray<SynchSafePointer<Material{Pixel,Vertex}Shader>>::s_default (proven COMDATs by GOG .CRT$XCU #399/#402 + 2 zeros each; role-named in read-only DAOAddressLibrary)
+    if (
+        address == 0x00C3042C
+        and got == ["FixedArray", "s_default"]
+        and want == ["MaterialStateOverride", "s_defaultEntry"]
+    ):
+        return True  # 0x00C3042C (ID 100322): FixedArray<Graphics::MaterialPassStateArray::PassBinding>::s_default (proven COMDAT by GOG .CRT$XCU #372 + 8 zeros; named MaterialStateOverride::s_defaultEntry in read-only DAOAddressLibrary)
+    if (
+        address == 0x00C33B08
+        and got == ["ECDynArray", "s_default"]
+        and want == ["LodManager", "s_defaultEntry"]
+    ):
+        return True  # 0x00C33B08 (ID 101069): ECBase::ECDynArray<LodManager::DistanceEntry>::s_default (proven COMDAT by GOG .CRT$XCU #949 with 2 normal inits + 6 + 8 zeros; inferred name LodManager::s_defaultEntry in read-only DAOAddressLibrary)
+    if (
         want[-1] == got[-1]
         and any(
             w == "signature" and "__thiscall" in v
