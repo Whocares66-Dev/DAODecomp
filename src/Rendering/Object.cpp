@@ -5091,6 +5091,13 @@ bool GraphicsStructures::Object::HasRemoteMaterial()
     return remoteMaterial != 0;
 }
 
+// The linker keeps this copy for Stub::GetAddress_0x5C; Graphics::MaterialPassTemp::GetState folds into it.
+// FUNCTION: 0x0054F890
+ECBase::ECDynArray<Graphics::IRenderableNode *> *GraphicsStructures::Object::GetRenderableNodes()
+{
+    return &renderableNodes;
+}
+
 // From
 // src/Rendering/0x0054F8A0_GraphicsStructures_Object_SetTransformsDirty.cpp
 // FUNCTION: 0x0054F8A0
@@ -5207,10 +5214,4 @@ void GraphicsStructures::Object::vf1C(unsigned int value)
 unsigned int GraphicsStructures::Object::GetColumnCount()
 {
     return groupsMask;
-}
-
-// folded in the exe with Stub::GetAddress_0x5C (0x0054F890)
-ECBase::ECDynArray<Graphics::IRenderableNode *> *GraphicsStructures::Object::GetRenderableNodes()
-{
-    return &renderableNodes;
 }
