@@ -42,8 +42,6 @@ extern const unsigned int DAT_00AF046C;
 
 template __declspec(noinline) std::pair<std::list<void *>::iterator, bool>::pair();
 
-template __declspec(noinline) unsigned int std::list<void *>::size() const;
-
 // FUNCTION: 0x0080E280
 void Animation::AnimationManager::Update(double now)
 {
@@ -176,6 +174,12 @@ double Animation::AnimationManager::GetEventTime(const ECBase::ECString &clipNam
     return -1.0;
 }
 
+template <class T> static __forceinline typename std::list<T>::size_type CallListSize(const std::list<T> *v)
+{
+    __pragma(inline_depth(0)) typename std::list<T>::size_type n = v->size();
+    __pragma(inline_depth(255)) return n;
+}
+
 // FUNCTION: 0x0080E6E0
 void Animation::AnimationManager::GetMemoryFootprint(int *a, int *b)
 {
@@ -216,9 +220,9 @@ void Animation::AnimationManager::GetMemoryFootprint(int *a, int *b)
         *b += subB;
     }
 
-    *a += static_cast<int>(listA0.size()) * 4;
+    *a += static_cast<int>(CallListSize(&listA0)) * 4;
     int prev = *a;
-    *a = prev + static_cast<int>(listB0.size()) * 4;
+    *a = prev + static_cast<int>(CallListSize(&listB0)) * 4;
 }
 
 // FUNCTION: 0x0080E8C0

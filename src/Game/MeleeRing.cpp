@@ -852,16 +852,16 @@ void MeleeRings::BuildEdgeDistanceKeys(FixedArray<std::pair<unsigned, float> > *
 
 // From src/Game/0x007CBDD0_MeleeRing_Clear.cpp
 
-namespace std
+template <class T> static __forceinline typename std::list<T>::size_type CallListSize(const std::list<T> *v)
 {
-template __declspec(noinline) list<unsigned int>::size_type list<unsigned int>::size() const;
-
+    __pragma(inline_depth(0)) typename std::list<T>::size_type n = v->size();
+    __pragma(inline_depth(255)) return n;
 }
 
 // FUNCTION: 0x007CBDD0
 void MeleeRing::Clear()
 {
-    if (claimants.size() > 0)
+    if (CallListSize(&claimants) > 0)
         return;
     if (updateAlways)
         return;

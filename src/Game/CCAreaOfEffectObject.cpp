@@ -204,8 +204,6 @@ typedef ECBase::ECList<Command *>::Cursor CommandCursor;
 
 namespace std
 {
-template __declspec(noinline) list<unsigned int>::size_type list<unsigned int>::size() const;
-
 template __declspec(noinline) void list<unsigned int>::pop_front();
 
 } // namespace std
@@ -237,8 +235,6 @@ template __declspec(noinline) __declspec(noalias) std::pair<std::list<Command *>
 template <> __declspec(noalias) Command **ECBase::ECList<Command *>::GetFirst(Cursor *cursor);
 
 template <> __declspec(noalias) Command **ECBase::ECList<Command *>::GetNext_0xC(Cursor *cursor);
-
-template __declspec(noinline) std::list<Command *>::size_type std::list<Command *>::size() const;
 
 static __forceinline Command *&ReadCurrentCommand(Core::ListQueue<Command *> &queue,
                                                   const ECBase::ECList<Command *>::Cursor *__restrict position)

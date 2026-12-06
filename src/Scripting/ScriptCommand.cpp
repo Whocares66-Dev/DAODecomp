@@ -1532,8 +1532,6 @@ typedef ECBase::ECList<Command *>::Cursor CommandCursor;
 
 namespace std
 {
-template __declspec(noinline) list<unsigned int>::size_type list<unsigned int>::size() const;
-
 template __declspec(noinline) void list<unsigned int>::pop_front();
 
 } // namespace std
@@ -1561,8 +1559,6 @@ template __declspec(noinline) __declspec(noalias) std::pair<std::list<Command *>
 template <> __declspec(noalias) Command **ECBase::ECList<Command *>::GetFirst(Cursor *cursor);
 
 template <> __declspec(noalias) Command **ECBase::ECList<Command *>::GetNext_0xC(Cursor *cursor);
-
-template __declspec(noinline) std::list<Command *>::size_type std::list<Command *>::size() const;
 
 static __forceinline Command *&ReadCurrentCommand(Core::ListQueue<Command *> &queue,
                                                   const ECBase::ECList<Command *>::Cursor *__restrict position)
@@ -2025,12 +2021,6 @@ static __forceinline ThreatEntry MakeDefaultThreatEntry()
     entry.proximity = 0.0;
     return entry;
 }
-
-class EffectFilter : public EffectMatcherVector
-{
-  public:
-    EffectFilter(int param1, int param2, unsigned char param3);
-};
 
 template __declspec(noinline) void std::vector<Command *>::resize(size_type n); // 0x0063D330
 
@@ -19001,17 +18991,6 @@ void EffectMatcherVector::PushBackMatcher(void *testFunction, int value, bool fl
     push_back(rule);
 }
 
-// Folded identically with EffectFilter::EffectFilter (0x006741E0).
-EffectMatcherVector::EffectMatcherVector(EffectMatcher::Predicate testFunction, int value, bool flag)
-    : ECBase::ECDynArray<EffectMatcher>(0)
-{
-    EffectMatcher rec;
-    rec.fn = (void *)testFunction;
-    rec.arg = value;
-    rec.flag = flag;
-    push_back(rec);
-}
-
 // FUNCTION: 0x00672EA0 ScriptCommand::SPLITSTRING
 int ScriptCommand::SPLITSTRING(int, int)
 {
@@ -19457,12 +19436,13 @@ int ScriptCommand::GETEFFECTSBYCREATOR(int, int argumentCount)
 
 // From src/Scripting/0x006741E0_ScriptBackend_MakeEffectFilter.cpp
 // FUNCTION: 0x006741E0
-EffectFilter::EffectFilter(int param1, int param2, unsigned char param3) : EffectMatcherVector(0)
+EffectMatcherVector::EffectMatcherVector(EffectMatcher::Predicate testFunction, int value, bool flag)
+    : ECBase::ECDynArray<EffectMatcher>(0)
 {
     EffectMatcher rec;
-    rec.fn = (void *)param1;
-    rec.arg = param2;
-    *(unsigned char *)&rec.flag = param3;
+    rec.fn = (void *)testFunction;
+    rec.arg = value;
+    rec.flag = flag;
     push_back(rec);
 }
 

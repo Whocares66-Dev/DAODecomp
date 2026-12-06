@@ -233,8 +233,6 @@ void __cdecl AddObjectNameField(void *builder, void *registry);
 } // namespace SaveSchema
 
 // Out-of-line STL/engine specializations present in the game binary.
-template __declspec(noinline) bool std::vector<void *>::empty() const;
-
 template <> inline __declspec(noinline) void std::list<unsigned int>::push_back(const unsigned int &value)
 {
     _Insert(end(), value);
@@ -610,8 +608,6 @@ typedef ECBase::ECList<Command *>::Cursor CommandCursor;
 
 namespace std
 {
-template __declspec(noinline) list<unsigned int>::size_type list<unsigned int>::size() const;
-
 template __declspec(noinline) void list<unsigned int>::pop_front();
 
 } // namespace std
@@ -641,8 +637,6 @@ template __declspec(noinline) __declspec(noalias) std::pair<std::list<Command *>
 template <> __declspec(noalias) Command **ECBase::ECList<Command *>::GetFirst(Cursor *cursor);
 
 template <> __declspec(noalias) Command **ECBase::ECList<Command *>::GetNext_0xC(Cursor *cursor);
-
-template __declspec(noinline) std::list<Command *>::size_type std::list<Command *>::size() const;
 
 static __forceinline Command *&ReadCurrentCommand(Core::ListQueue<Command *> &queue,
                                                   const ECBase::ECList<Command *>::Cursor *__restrict position)
@@ -2719,6 +2713,12 @@ void CCPlaceable::OnItemRemoved(void *item)
     HandleEmptiedContainer();
 }
 
+template <class T> static __forceinline bool CallVectorEmpty(const std::vector<T> *v)
+{
+    __pragma(inline_depth(0)) bool b = v->empty();
+    __pragma(inline_depth()) return b;
+}
+
 // FUNCTION: 0x0074FCC0
 bool CCPlaceable::HandleMessage(const AcquireItemMessage &msg)
 {
@@ -2728,7 +2728,7 @@ bool CCPlaceable::HandleMessage(const AcquireItemMessage &msg)
         ItemLocation *holder = item->location;
         InventoryFlagRestore restore(0x400);
         ItemMove result = MoveItemIn(item);
-        if (!result.success && !reinterpret_cast<std::vector<void *> &>(result.displaced).empty())
+        if (!result.success && !CallVectorEmpty(reinterpret_cast<std::vector<void *> *>(&result.displaced)))
             result.MoveItemsTo(holder);
         return true;
     }

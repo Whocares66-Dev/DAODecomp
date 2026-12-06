@@ -8,8 +8,6 @@
 
 extern CClientExoApp *g_clientExoApp;
 
-template __declspec(noinline) std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
-
 namespace
 {
 
@@ -32,20 +30,15 @@ void __cdecl GameModes::ClearType2EffectVisualsInArea()
     if (first != 0)
     {
         CCArea *area = g_clientExoApp->GetModule()->CurrentArea();
-        unsigned int i = 0;
         ECBase::ECDynArray<unsigned int> &ids = area->objectIds;
-        if (ids.size() > 0)
+        for (unsigned int i = 0; i < ids.size(); ++i)
         {
-            do
+            CCObject *obj = g_clientExoApp->GetObjectById(ids[i]);
+            if (obj != 0 && obj->ShouldShowInteractiveEffect())
             {
-                CCObject *obj = g_clientExoApp->GetObjectById(ids[i]);
-                if (obj != 0 && obj->ShouldShowInteractiveEffect())
-                {
-                    EffectMatchers vec(&EffectMatcher::TypeIs, 2, false);
-                    obj->StopEffectVisualsMatching(&vec);
-                }
-                ++i;
-            } while (i < ids.size());
+                EffectMatchers vec(&EffectMatcher::TypeIs, 2, false);
+                obj->StopEffectVisualsMatching(&vec);
+            }
         }
     }
 }

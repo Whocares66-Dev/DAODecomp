@@ -95,8 +95,6 @@ class DeathRemoveMatchers : public EffectMatcherVector
 #include "Gff4/Template.h"
 #include <stddef.h>
 
-template __declspec(noinline) bool std::vector<void *>::empty() const;
-
 class EffectIndices : public std::vector<unsigned>
 {
   public:
@@ -520,8 +518,6 @@ typedef ECBase::ECList<Command *>::Cursor CommandCursor;
 
 namespace std
 {
-template __declspec(noinline) list<unsigned int>::size_type list<unsigned int>::size() const;
-
 template __declspec(noinline) void list<unsigned int>::pop_front();
 
 } // namespace std
@@ -551,8 +547,6 @@ template __declspec(noinline) __declspec(noalias) std::pair<std::list<Command *>
 template <> __declspec(noalias) Command **ECBase::ECList<Command *>::GetFirst(Cursor *cursor);
 
 template <> __declspec(noalias) Command **ECBase::ECList<Command *>::GetNext_0xC(Cursor *cursor);
-
-template __declspec(noinline) std::list<Command *>::size_type std::list<Command *>::size() const;
 
 static __forceinline Command *&ReadCurrentCommand(Core::ListQueue<Command *> &queue,
                                                   const ECBase::ECList<Command *>::Cursor *__restrict position)
@@ -1107,6 +1101,12 @@ void SEffectsHolder::StartHeldVisualEffect(int effectId)
     }
 }
 
+template <class T> static __forceinline bool CallVectorEmpty(const std::vector<T> *v)
+{
+    __pragma(inline_depth(0)) bool b = v->empty();
+    __pragma(inline_depth()) return b;
+}
+
 // From src/Game/0x0079FD80_EffectsHolder_HasSimulateDeath.cpp
 // FUNCTION: 0x0079FD80
 bool EffectsHolder::HasSimulateDeath(bool param_1)
@@ -1127,7 +1127,7 @@ bool EffectsHolder::HasSimulateDeath(bool param_1)
     EffectList *list = vf04();
     ECBase::ECDynArray<void *> result(0);
     list->CollectEffectsMatchingPattern(&result, &matchers);
-    bool empty = result.empty();
+    bool empty = CallVectorEmpty(&result);
     return !empty;
 }
 

@@ -284,14 +284,10 @@
 #include <sstream>
 #include "GUI/DragData.h"
 
-// Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
-template __declspec(noinline) std::vector<void *>::size_type std::vector<void *>::size() const;
 typedef unsigned long DWORD;
 extern "C" unsigned long __stdcall GetTickCount();
 
 template __declspec(noinline) void std::vector<int>::push_back(const int &);
-
-template __declspec(noinline) std::list<void *>::size_type std::list<void *>::size() const;
 
 // Defined in src/Game/CCCreatureTextHelpers.cpp (folds with 0x006BFB00) and src/Data/FreeFunctions.cpp (0x004A1CA0).
 template <> ECBase::ECString SmartData::Attribute<CCCreature *, SmartData::PointerMemberLookup>::GetText();
@@ -527,8 +523,6 @@ __forceinline float TiltAbs(float v)
     return fabsf(v);
 }
 
-template __declspec(noinline) bool std::vector<CCItem *>::empty() const;
-
 template <> GraphicsStructures::Morph *Multithreading::SynchSafePointer<GraphicsStructures::Morph>::Get();
 
 static __forceinline void *TemplateResourceAddress(const CResRef &resource)
@@ -572,9 +566,6 @@ typedef stdext::_Hash<stdext::_Hmap_traits<int, EntryPtr, ECBase::ECHashParams<i
 
 namespace std
 {
-template __declspec(noinline) list<EntryPtr>::size_type list<EntryPtr>::size()
-    const; // 0x007B51E0 (folded: Stub::GetDword_0x8)
-
 template __declspec(noinline) EntryPtr &list<EntryPtr>::front(); // 0x00697BF0
 
 template __declspec(noinline) void list<EntryPtr>::push_back(const EntryPtr &value); // 0x00698C30
@@ -638,8 +629,6 @@ typedef ECBase::ECList<Command *>::Cursor CommandCursor;
 
 namespace std
 {
-template __declspec(noinline) list<unsigned int>::size_type list<unsigned int>::size() const;
-
 template __declspec(noinline) void list<unsigned int>::pop_front();
 
 } // namespace std
@@ -5437,9 +5426,9 @@ bool CCCreature::HandleMessage_AcquireItemMessage(AcquireItemMessage *msg)
                     &GUI::InvokeCallbackMessage(L"inventory", L"Inventory.FlashFullOverlay", *result.message.GetText()),
                     g_clientExoApp->GetGUISystem());
             }
-            if (!result.displaced.empty())
+            __pragma(inline_depth(0)) if (!result.displaced.empty())
             {
-                result.MoveItemsTo(holder);
+                __pragma(inline_depth()) result.MoveItemsTo(holder);
             }
         }
         return true;
@@ -7776,6 +7765,12 @@ void CCCreature::CreateMeleeRings()
     }
 }
 
+template <class T> static __forceinline typename std::list<T>::size_type CallListSize(const std::list<T> *v)
+{
+    __pragma(inline_depth(0)) typename std::list<T>::size_type n = v->size();
+    __pragma(inline_depth(255)) return n;
+}
+
 // FUNCTION: 0x006AC510
 void CCCreature::RefreshMeleeRing(unsigned int index)
 {
@@ -7786,7 +7781,7 @@ void CCCreature::RefreshMeleeRing(unsigned int index)
     }
     unsigned firstIndex = index;
     MeleeRing *ring = meleeRings.At(firstIndex);
-    bool refresh = ring->claimants.size() > 0 || static_cast<MeleeRing *volatile &>(ring)->updateAlways;
+    bool refresh = CallListSize(&ring->claimants) > 0 || static_cast<MeleeRing *volatile &>(ring)->updateAlways;
     if (refresh)
     {
         float facing = Vector3::SignedAngleBetween(&orientation, Vector3::UnitY());
@@ -8927,14 +8922,9 @@ bool CCCreature::CanEquipItemInSlot(CCItem *item, int slot, unsigned char *reaso
 template <> inline __declspec(noinline) ChunkPool<ChunkRecord8>::~ChunkPool()
 {
     ReleaseAll();
-    unsigned int i = 0;
-    if (chunks.size() > 0)
+    for (unsigned int i = 0; i < chunks.size(); ++i)
     {
-        do
-        {
-            ::operator delete(chunks[i]);
-            ++i;
-        } while (i < chunks.size());
+        ::operator delete(chunks[i]);
     }
 }
 
@@ -12871,9 +12861,9 @@ unsigned char CCCreature::Equip(CCItem *item, int slot, int weaponSet)
 
     if (move.success)
     {
-        if (!move.displaced.empty())
+        __pragma(inline_depth(0)) if (!move.displaced.empty())
         {
-            InventoryFlagScope displacedFlags(0x10);
+            __pragma(inline_depth()) InventoryFlagScope displacedFlags(0x10);
             SmartData::Attribute<Backpack *, SmartData::IndexedPointerMemberLookup> &holder = inventory.Get()->backpack;
             move.MoveItemsTo(holder.Get());
         }
@@ -13929,10 +13919,10 @@ bool CCCreature::ApplySpawnDead()
 }
 
 // From src/Game/0x006BF8A0_CCCreature_GetKillerDeathAnimation.cpp
-// Keep the typed matcher vector cleanup out of line in this translation unit.
-template __declspec(noinline) __declspec(nothrow) void std::vector<EffectMatcher>::_Tidy();
+// Keep the typed matcher vector destructors out of line in this translation unit.
+template __declspec(noinline) __declspec(nothrow) std::vector<EffectMatcher>::~vector();
 
-template __declspec(noinline) __declspec(nothrow) void std::vector<CGameEffect *>::_Tidy();
+template __declspec(noinline) __declspec(nothrow) std::vector<CGameEffect *>::~vector();
 
 struct KillerDeathMatcher : EffectMatcher
 {
@@ -13965,7 +13955,7 @@ struct KillerDeathMatchers
     }
     ~KillerDeathMatchers()
     {
-        get()->_Tidy();
+        static_cast<std::vector<EffectMatcher> *>(get())->~vector();
     }
 };
 
