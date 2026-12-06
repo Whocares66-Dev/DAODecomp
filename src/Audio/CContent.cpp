@@ -10,6 +10,14 @@
 #include "EclipsePrivate/CContentRenderer_FMOD.h"
 #include "EclipsePrivate/CContent.h"
 
+// File-scope math constant in .rdata (0x00AFF07C) preceding CContentRenderer::vftable.
+// External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
+extern const float kCContentEpsilon = 0.000001f; // 0x00AFF07C
+
+static float DAT_00c324fc = std::numeric_limits<float>::infinity();
+
+static double DAT_00c32500 = std::numeric_limits<double>::infinity();
+
 FMOD::System *g_fmodSystem;
 
 // FUNCTION: 0x005BDCE0
@@ -343,10 +351,6 @@ bool EclipsePrivate::CContentRenderer::Init(Settings *, bool, void *)
 {
     return false;
 }
-
-static float DAT_00c324fc = std::numeric_limits<float>::infinity();
-
-static double DAT_00c32500 = std::numeric_limits<double>::infinity();
 
 // FUNCTION: 0x00ACFF40 `dynamic initializer for 'DAT_00c324fc''
 // FUNCTION: 0x00ACFF50 `dynamic initializer for 'DAT_00c32500''

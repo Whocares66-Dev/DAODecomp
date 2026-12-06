@@ -90,11 +90,9 @@ void CCSoundObject::SetActive(unsigned char inWorld)
     if (!inWorld)
     {
         Stop();
-        SoundEventInstance *inst = eventInstance;
-        if (inst != 0)
+        if (eventInstance != 0)
         {
-            inst->~SoundEventInstance();
-            ::operator delete(inst);
+            delete eventInstance;
             eventInstance = 0;
         }
     }

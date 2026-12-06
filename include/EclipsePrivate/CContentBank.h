@@ -41,10 +41,7 @@ class CContentBank
     virtual bool Load();
     virtual bool PrecacheGroup(ECBase::ECString *group, bool precache);
     virtual bool Precache(bool precache);
-    virtual unsigned GetMemoryUsedKB()
-    {
-        return -1;
-    }
+    virtual unsigned GetMemoryUsedKB();
     virtual bool GetGroupProperty(ECBase::ECString *group, ECBase::ECString *property, int *value);
 
     ECBase::ECString name;                         // +0x04

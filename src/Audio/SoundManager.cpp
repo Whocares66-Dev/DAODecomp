@@ -68,113 +68,6 @@ template <class T> static __forceinline T CheckedElementOrZero(ECBase::ECDynArra
 
 typedef ECBase::ECDynArray<SoundEventInstance *> InstanceVec;
 
-static __forceinline SoundEventInstance *At(InstanceVec *v, unsigned i)
-{
-    return (*v)[i];
-}
-
-static __forceinline unsigned Size(InstanceVec *v)
-{
-    return v->size();
-}
-
-static __forceinline float Dot3(const float *d)
-{
-    return (d[1] * d[1] + d[0] * d[0]) + d[2] * d[2];
-}
-
-static __forceinline float Sqrt(float x)
-{
-    return (float)sqrt((double)x);
-}
-
-static __forceinline float Length(const float *d)
-{
-    return Sqrt(Dot3(d));
-}
-
-static __forceinline void MeasureGroup(InstanceVec *v, const float *listener, int &maxPlay, unsigned n)
-{
-    unsigned i = 0;
-    __declspec(align(16)) float d[4];
-    volatile float len;
-    if (n > 0)
-    {
-        do
-        {
-            SoundEventInstance *p = At(v, i);
-            Math::Vector4f pos;
-            p->GetPosition(&pos);
-            *(__m128 *)d = _mm_sub_ps(*(__m128 *)&pos, *(const __m128 *)listener);
-            len = Length(d);
-            p->listenerDistance = len;
-            if (p->maxPlaybacks > 0)
-                maxPlay = p->maxPlaybacks;
-            i++;
-        } while (i < n);
-    }
-}
-
-static __forceinline void UpdateGroup(InstanceVec *v, const float *listener)
-{
-    int maxPlay = 0;
-    union {
-        unsigned n;
-        float cutoff;
-    };
-    if (v->RawFirst() == 0)
-        (volatile unsigned &)n = 0;
-    else
-        (volatile unsigned &)n = v->size();
-    MeasureGroup(v, listener, maxPlay, n);
-    std::sort(v->begin(), v->end(), SoundEventInstance::LessByDistance);
-
-    cutoff = 0.0f;
-    int sz = (int)Size(v);
-    if (sz >= maxPlay && maxPlay > 0)
-    {
-        cutoff = At(v, maxPlay - 1)->listenerDistance;
-    }
-    for (int k = (int)Size(v) - 1; k >= 0; --k)
-    {
-        SoundEventInstance *p = At(v, k);
-        bool stop = false;
-        if (k < maxPlay)
-        {
-            if (!p->IsPlaying(0))
-            {
-                if (p->notWanted == 0 && p->listenerDistance < p->maxDistance * 1.100000023841858 + 2.0)
-                {
-                    p->Start(0, false);
-                    p->notWanted = 0;
-                }
-                continue;
-            }
-            else
-            {
-                if (!(p->listenerDistance < 0.0f))
-                    continue;
-                if (p->notWanted != 0)
-                    continue;
-                stop = true;
-            }
-        }
-        else
-        {
-            float diff = p->listenerDistance - cutoff;
-            if (p->notWanted == 0 && diff > 0.5f && p->IsValid())
-                stop = true;
-            else
-                continue;
-        }
-        if (stop)
-        {
-            p->Stop(0);
-            p->notWanted = 0;
-        }
-    }
-}
-
 class CCCreature;
 
 namespace Audio
@@ -1152,7 +1045,7 @@ unsigned int SoundManager::GetMaterialLabelHash(int tableId, int row)
 {
     ECBase::ECString name;
     GetStringByRowId(tableId, row, 0xb49ca166, &name);
-    if (name.empty())
+    if (name.size() == 0)
     {
         name = ECBase::ECString("Unknown");
     }
@@ -1505,8 +1398,6 @@ template <class T> T WStringMap<T>::FindValue(const ECBase::ECString &key)
     }
     return r.it->second;
 }
-
-template void *WStringMap<void *>::FindValue(const ECBase::ECString &key);
 
 // FUNCTION: 0x005B80B0
 bool SoundManager::GetProjectGroupProperty(const ECBase::ECString &project, ECBase::ECString *group,
@@ -2890,7 +2781,82 @@ void SoundManager::UpdatePlaybackLimits()
         do
         {
             InstanceVec *v = maxPlaybackGroups.Value(it);
-            UpdateGroup(v, (const float *)&lpos);
+            int maxPlay = 0;
+            union {
+                unsigned n;
+                float cutoff;
+            };
+            if (v->RawFirst() == 0)
+                (volatile unsigned &)n = 0;
+            else
+                (volatile unsigned &)n = v->size();
+            {
+                unsigned i = 0;
+                __declspec(align(16)) float d[4];
+                volatile float len;
+                if (n > 0)
+                {
+                    do
+                    {
+                        SoundEventInstance *p = (*v)[i];
+                        Math::Vector4f pos;
+                        p->GetPosition(&pos);
+                        *(__m128 *)d = _mm_sub_ps(*(__m128 *)&pos, *(const __m128 *)&lpos);
+                        volatile float dot = (d[0] * d[0] + d[1] * d[1]) + d[2] * d[2];
+                        len = (float)sqrt((double)dot);
+                        p->listenerDistance = len;
+                        if (p->maxPlaybacks > 0)
+                            maxPlay = p->maxPlaybacks;
+                        i++;
+                    } while (i < n);
+                }
+            }
+            std::sort(v->begin(), v->end(), SoundEventInstance::LessByDistance);
+
+            cutoff = 0.0f;
+            int sz = (int)v->size();
+            if (sz >= maxPlay && maxPlay > 0)
+            {
+                cutoff = (*v)[maxPlay - 1]->listenerDistance;
+            }
+            for (int k = (int)v->size() - 1; k >= 0; --k)
+            {
+                SoundEventInstance *p = (*v)[k];
+                bool stop = false;
+                if (k < maxPlay)
+                {
+                    if (!p->IsPlaying(0))
+                    {
+                        if (p->notWanted == 0 && p->listenerDistance < p->maxDistance * 1.100000023841858 + 2.0)
+                        {
+                            p->Start(0, false);
+                            p->notWanted = 0;
+                        }
+                        continue;
+                    }
+                    else
+                    {
+                        if (!(p->listenerDistance < 0.0f))
+                            continue;
+                        if (p->notWanted != 0)
+                            continue;
+                        stop = true;
+                    }
+                }
+                else
+                {
+                    float diff = p->listenerDistance - cutoff;
+                    if (p->notWanted == 0 && diff > 0.5f && p->IsValid())
+                        stop = true;
+                    else
+                        continue;
+                }
+                if (stop)
+                {
+                    p->Stop(0);
+                    p->notWanted = 0;
+                }
+            }
             maxPlaybackGroups.Next(it);
         } while (it.valid);
     }
@@ -2967,7 +2933,7 @@ bool SoundManager::PlayOneShot(ECBase::ECString *path, void *pos, bool loadProje
 {
     bool result = false;
     SoundEventInstance *inst = 0;
-    if (path->empty())
+    if (path->size() == 0)
     {
         return false;
     }
@@ -3074,7 +3040,7 @@ bool SoundManager::PlayWeaponHitSound(int soundMatType, int surfaceMaterial, Mat
     ECBase::ECString material;
     if (g_rules->GetString(0x9c, surfaceMaterial, 0xb49ca166, &material))
     {
-        if (material.empty() || material == "INVALID")
+        if (material.size() == 0 || material == "INVALID")
         {
             material = ECBase::ECString("Unknown");
         }
@@ -3175,8 +3141,17 @@ void SoundManager::LoadCategoryDuckingEvents()
         if (pos > 0)
         {
             unsigned prefixLength = prefix.size();
-            ECBase::ECString &source = ElementOrDefault(categories, i);
-            ECBase::ECString sub = source.CheckedSubstring(prefixLength + pos, 0xffffffff);
+            ECBase::ECString *sourcePtr;
+            if (i < categories.InlineSize())
+            {
+                sourcePtr = &categories.RawFirst()[i];
+            }
+            else
+            {
+                _ReadWriteBarrier();
+                sourcePtr = &ECBase::ECDynArray<ECBase::ECString>::s_default;
+            }
+            ECBase::ECString sub = sourcePtr->CheckedSubstring(prefixLength + pos, 0xffffffff);
             CategoryDuckingEvent *entry = new CategoryDuckingEvent();
             CategoryDuckingEvent *const value = entry;
             SoundEventInstance *inst = new SoundEventInstance();
@@ -3427,6 +3402,11 @@ void SoundManager::Update(int mode, float dt)
         renderer->Update(dt);
     }
 }
+
+// File-scope math constants in .rdata (0x00AFEB94..0x00AFEB9B) preceding SoundManager::s_listenerBalance.
+// External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
+extern const float kSoundManagerEpsilon = 0.000001f; // 0x00AFEB94
+extern const float kSoundManagerPi = 3.1415927f;     // 0x00AFEB98
 
 const float SoundManager::s_listenerBalance = 0.17f;
 

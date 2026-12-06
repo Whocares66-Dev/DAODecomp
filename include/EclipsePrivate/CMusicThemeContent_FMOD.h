@@ -79,14 +79,14 @@ class CMusicThemeContent_FMOD : public EclipsePrivate::CMusicThemeContent
             unsigned int previousPositionMs;
         };
     };
-    float fadeInProgress;                      // +0x138
-    int fadeInMs;                              // +0x13C
-    int combatFadeInMs;                        // +0x140
-    int mainFadeInMs;                          // +0x144
-    int switchPositionMs;                      // +0x148
-    ECBase::ECDynArray<void *> syncPointTimes; // +0x14C: built by ECDynArray<?>::ECDynArray(unsigned) 0x00519A40
-                                               // (constructor 0x005C4680)
-    bool returnToMainOnEnd;                    // +0x15C
-    bool pendingReturnToMainOnEnd;             // +0x15D
+    float fadeInProgress;                            // +0x138
+    int fadeInMs;                                    // +0x13C
+    int combatFadeInMs;                              // +0x140
+    int mainFadeInMs;                                // +0x144
+    int switchPositionMs;                            // +0x148
+    ECBase::ECDynArray<unsigned int> syncPointTimes; // +0x14C: built by ECDynArray<unsigned int>::ECDynArray(unsigned)
+                                                     // (constructor 0x005C4680)
+    bool returnToMainOnEnd;                          // +0x15C
+    bool pendingReturnToMainOnEnd;                   // +0x15D
 };
 } // namespace EclipsePrivate
