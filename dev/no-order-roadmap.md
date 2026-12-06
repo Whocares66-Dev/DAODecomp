@@ -951,3 +951,13 @@ Next: the 39 still-misplaced moved functions (the early non-owner's use is the s
 object's leading COMDATs 0x00401BD0..0x00401DB0 (`RequestExit`, `DirectoryEntry`, `TaskRunInline.cpp`'s cluster,
 `~IAttribute` still annotated in `Attribute.cpp`); `Attribute.cpp`'s remaining 331 functions sit mostly in Game/GUI
 objects.
+
+Follow-ups after merging addr-parity `1912ca6f90`: `Attribute<AbilityInstance*>::GetTextInto` 0x005C7450 moved into
+`TokenManager.cpp` (it is `IntegerToECString`'s user there; the forced-emission pointer is gone) and
+`ECList<DirectoryEntry>::GetNext` 0x00406030 into `EclipseGame_Main.cpp` (called by `FindLanguageEntry`). Not done:
+`Attribute<float>::GetText` 0x005E6110 in `CClientOptions.cpp` still differs by two swapped `mov`s, as the
+specialization or the natural instance, with or without `Attribute.h`'s body-less declaration (its `SetFromText`/
+`GetTextInto` 0x005E60A0/0x005E60E0 are already emitted there); 0x00403C70 is a folded `GetValueAddress` that
+`AttributeLinkDefs.cpp` and `TokenManager.cpp` define under other template arguments and `EclipseGame_Main.cpp` only
+calls. Branch state then: exact 150 (146 accidental), in_order 17,805, runs>=16 4,351, misplaced_rank 1,408; measuring
+link 25,236 identical / 17 equivalent / 0 differ, name_splits 1 (baseline), no duplicates or unresolved symbols.
