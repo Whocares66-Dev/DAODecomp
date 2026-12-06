@@ -3,6 +3,10 @@
 
 #include "PCH/GamePCH.h"
 #include "LoadGameMessage.h"
+#include "CutscenePlayer.h"
+#include "EffectList.h"
+#include "Gff4/FlatFile.h"
+#include "Math/Matrix4x4fArray.h"
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
 #include "Messages/DataStream.h"
