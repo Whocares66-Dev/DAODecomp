@@ -11,7 +11,8 @@
 namespace DirtySDK
 {
 
-extern const int g_daysInMonthTable[2][12];
+extern const int g_daysInMonthTable[2][12] = {31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31,
+                                              31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
 } // namespace DirtySDK
 
 namespace DirtySDK
