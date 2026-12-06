@@ -178,8 +178,6 @@ void CPhysicsTriggerReport::OnTrigger(TriggerObj *a, unsigned char flags, Trigge
     }
 }
 
-CPhysicsTriggerReport g_triggerReportForVtable;
-
 // FUNCTION: 0x007E9840
 void VisualEffectParams::ReleaseTint()
 {

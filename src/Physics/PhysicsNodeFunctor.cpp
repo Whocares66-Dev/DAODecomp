@@ -32,8 +32,3 @@ bool PhysicsNodeFunctor::operator()(void *node)
 }
 
 } // namespace GraphicsStructures
-
-void PhysicsNodeFunctor_EmitVtable()
-{
-    GraphicsStructures::PhysicsNodeFunctor functor;
-}

@@ -340,7 +340,11 @@ bool Physics::PhysicsScene::Lock(bool wait)
 
 // The SDK classes' inline virtuals, emitted with the vftables CreateController
 // and the raycasts store.
+// FUNCTION: 0x00820EA0 NxControllerDesc::setToDefault
+
 // FUNCTION: 0x00820EE0 NxControllerDesc::isValid
+
+// FUNCTION: 0x00820F10 NxCapsuleControllerDesc::setToDefault
 
 // FUNCTION: 0x00820F70 NxBoxControllerDesc::setToDefault
 
