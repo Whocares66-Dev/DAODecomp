@@ -56,10 +56,6 @@ template <> void ObjectNodeEmitterSpriteLinked<SpriteParticle>::Clear();
 
 template <> void ObjectNodeEmitterSpriteLinked<SpriteParticle>::UnregisterPhysics(void *physicsWorld);
 
-template <> ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>::~ObjectNodeEmitterSpriteLinked();
-
-template <> ObjectNodeEmitterSpriteLinked<SpriteParticle>::~ObjectNodeEmitterSpriteLinked();
-
 // FUNCTION: 0x0053F380 GraphicsStructures::SpriteParticle::GetPercentLifeElapsed
 
 template <class T> unsigned int ObjectNodeEmitterSpriteLinked<T>::GetParticleCount()
@@ -106,8 +102,9 @@ template <class T> void ObjectNodeEmitterSpriteLinked<T>::GetMemoryFootprint(int
 
 // FUNCTION: 0x00550650 GraphicsStructures::ParticleVertexStandard::SetParticleVertexStandard
 
-// FUNCTION: 0x005846E0
-template <> ObjectNodeEmitterSpriteLinked<SpriteParticle>::~ObjectNodeEmitterSpriteLinked()
+// FUNCTION: 0x005846E0 GraphicsStructures::ObjectNodeEmitterSpriteLinked<GraphicsStructures::SpriteParticle>::~ObjectNodeEmitterSpriteLinked
+// FUNCTION: 0x005848A0 GraphicsStructures::ObjectNodeEmitterSpriteLinked<GraphicsStructures::PhysicsSpriteParticle>::~ObjectNodeEmitterSpriteLinked
+template <class T> ObjectNodeEmitterSpriteLinked<T>::~ObjectNodeEmitterSpriteLinked()
 {
     ReleaseDrawBatch();
 }
@@ -118,12 +115,6 @@ template <> ObjectNodeEmitterSpriteLinked<SpriteParticle>::~ObjectNodeEmitterSpr
 // FUNCTION: 0x00584790 GraphicsStructures::ObjectNodeEmitterSpriteLinked<GraphicsStructures::SpriteParticle>::Render
 
 // FUNCTION: 0x00584860 GraphicsStructures::ObjectNodeEmitterSpriteLinked<GraphicsStructures::SpriteParticle>::GetMemoryFootprint
-
-// FUNCTION: 0x005848A0
-template <> ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>::~ObjectNodeEmitterSpriteLinked()
-{
-    ReleaseDrawBatch();
-}
 
 // FUNCTION: 0x00584920
 template <class T> __declspec(noinline) unsigned int ObjectNodeEmitterSpriteLinked<T>::NextRingIndex(unsigned int index)

@@ -33,19 +33,19 @@ GraphicsStructures::MeshChunk *GraphicsStructures::Mesh::FindChunk(ECBase::ECStr
     unsigned int i;
     for (i = 0; i < n; ++i)
     {
-        ECBase::ECString *candidate = &(*chunks.GetOrDefault(i))->name;
+        ECBase::ECString *candidate = &chunks[i]->name;
         if (candidate->EqualsNoCase(*key) == true)
         {
-            return *chunks.GetOrDefault(i);
+            return chunks[i];
         }
     }
     n = secondChunks.size();
     for (i = 0; i < n; ++i)
     {
-        ECBase::ECString *candidate = &(*secondChunks.GetOrDefault(i))->name;
+        ECBase::ECString *candidate = &secondChunks[i]->name;
         if (candidate->EqualsNoCase(*key))
         {
-            return *secondChunks.GetOrDefault(i);
+            return secondChunks[i];
         }
     }
     return 0;

@@ -1,25 +1,8 @@
-// The original translation unit of the object 0x0050F670..0x00510820 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x0050F7E0..0x00510820 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
-// The material art parameters' source file, 0x0050F070..0x0050F670:
-// MaterialArtParameter and its Texture, Float, Vector4f and Matrix4x4f
-// subclasses, compiled as one unit (their functions are interleaved by kind in
-// the exe, and the subclass constructors keep `this` in edx across the call to
-// MaterialArtParameter's constructor 0x0050F250, whose body is visible to
-// them). WideStringStream::ResetWideStringStream 0x0050F440 sits in this range
-// too: an out-of-line copy of the header's member, emitted beside its first
-// caller (set aside for the link).
-#include "PCH/GraphicsPCH.h"
-#include "Graphics/MaterialArtParameter.h"
-#include "Graphics/MaterialArtTexture.h"
-#include "Graphics/MaterialArtFloat.h"
-#include "Graphics/MaterialArtVector4f.h"
-#include "Graphics/MaterialArtMatrix4x4f.h"
 #include "Graphics/MaterialParameterNames.h"
 #include "ECBase/ECString.h"
-#include "WideStringStream.h"
-// 0x004C09D0 (the library's String::WideToFloat): the text's float value.
-
 #include "Graphics/MaterialParam.h"
 #include "Graphics/MaterialTextureParam.h"
 #include "Graphics/MaterialTextureParamRef.h"
@@ -42,12 +25,7 @@
 #include <stddef.h>
 #include "Graphics/MaterialParamVector4Array.h"
 #include "Graphics/MaterialParamVector4ArrayRef.h"
-#include "BINK.h"
-#include "BinkVideo.h"
-#include "Multithreading/ScopedLock.h"
-#include "ECFileAccess/Aliases.h"
 #include "Renderer/MoviePlayerInternal.h"
-#include <windows.h>
 
 namespace Graphics
 {
@@ -75,41 +53,6 @@ __forceinline void CopyRange(const Graphics::MaterialParameterBlock *block, cons
 
 } // namespace
 
-namespace std
-{
-template __declspec(noinline) basic_string<wchar_t>::basic_string();
-
-template <> basic_string<wchar_t>::~basic_string();
-
-} // namespace std
-
-template <>
-__declspec(noinline) void std::vector<Graphics::MaterialPass *>::push_back(Graphics::MaterialPass *const &value)
-{
-    if (_Mylast != _Myend)
-        *_Mylast++ = value;
-    else
-        _Insert_n(end(), 1, value);
-}
-
-extern int g_graphicsDetailLevel;
-
-extern "C" void __cdecl _invalid_parameter_noinfo();
-
-namespace
-{
-typedef Graphics::MaterialLogicBlock StdLayoutClass0;
-
-typedef char StdOffset0_children[offsetof(StdLayoutClass0, children) == 0x4 ? 1 : -1];
-
-typedef char StdOffset0_technique14[offsetof(StdLayoutClass0, technique14) == 0x14 ? 1 : -1];
-
-typedef char StdOffset0_flag18[offsetof(StdLayoutClass0, flag18) == 0x18 ? 1 : -1];
-
-typedef char StdOffset0_unk1C[offsetof(StdLayoutClass0, unk1C) == 0x1C ? 1 : -1];
-
-} // namespace
-
 namespace Graphics
 {
 MaterialParam::~MaterialParam()
@@ -117,69 +60,6 @@ MaterialParam::~MaterialParam()
 }
 
 } // namespace Graphics
-
-namespace BinkVideo
-{
-void ReleaseDrawResources(Graphics::GraphicsDriver *driver);
-
-}
-
-extern "C" __declspec(dllimport) BINK *__stdcall BinkOpen(const char *name, unsigned flags);
-
-extern "C" __declspec(dllimport) void __stdcall BinkClose(BINK *bink);
-
-extern "C" __declspec(dllimport) void *__stdcall BinkOpenDirectSound(unsigned int param);
-
-extern "C" __declspec(dllimport) int __stdcall BinkSetSoundSystem(void *open, void *param);
-
-extern "C" __declspec(dllimport) void __stdcall BinkSetVolume(BINK *bink, int track, int volume);
-
-extern "C" __declspec(dllimport) void __stdcall BinkGetFrameBuffersInfo(BINK *bink, BINKFRAMEBUFFERS *info);
-
-extern "C" __declspec(dllimport) void __stdcall BinkRegisterFrameBuffers(BINK *bink, BINKFRAMEBUFFERS *buffers);
-
-extern "C" __declspec(dllimport) void __stdcall BinkGetSummary(BINK *bink, void *summary);
-
-extern "C" __declspec(dllimport) unsigned __stdcall BinkGetKeyFrame(BINK *bink, unsigned frame, int flags);
-
-extern "C" __declspec(dllimport) int __stdcall BinkGoto(BINK *bink, unsigned frame, int flags);
-
-extern "C" __declspec(dllimport) void __stdcall BinkPause(BINK *bink, int pause);
-
-extern "C" __declspec(dllimport) int __stdcall BinkWait(BINK *bink);
-
-extern "C" __declspec(dllimport) void __stdcall BinkDoFrame(BINK *bink);
-
-extern "C" __declspec(dllimport) int __stdcall BinkShouldSkip(BINK *bink);
-
-extern "C" __declspec(dllimport) void __stdcall BinkNextFrame(BINK *bink);
-
-// FUNCTION: 0x0050F670
-void Graphics::MaterialArtMatrix4x4f::SetDefault(void *text)
-{
-    WideStringStream ss;
-    if (!static_cast<ECBase::ECString *>(text)->empty())
-    {
-        ss.ResetWideStringStream(*static_cast<ECBase::ECString *>(text));
-        ss.stream >> matrix[0];
-        ss.stream >> matrix[1];
-        ss.stream >> matrix[2];
-        ss.stream >> matrix[3];
-        ss.stream >> matrix[4];
-        ss.stream >> matrix[5];
-        ss.stream >> matrix[6];
-        ss.stream >> matrix[7];
-        ss.stream >> matrix[8];
-        ss.stream >> matrix[9];
-        ss.stream >> matrix[10];
-        ss.stream >> matrix[11];
-        ss.stream >> matrix[12];
-        ss.stream >> matrix[13];
-        ss.stream >> matrix[14];
-        ss.stream >> matrix[15];
-        this->flag4 = true;
-    }
-}
 
 namespace Graphics
 {

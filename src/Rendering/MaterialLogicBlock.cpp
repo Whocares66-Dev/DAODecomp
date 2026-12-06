@@ -139,7 +139,7 @@ void Graphics::MaterialLogicBlock::GetMemoryFootprint(int *systemBytes, int *oth
     int count = children.size();
     for (int i = 0; i < count; ++i)
     {
-        (*children.GetOrDefault(i))->GetMemoryFootprint(&system, &other);
+        children[i]->GetMemoryFootprint(&system, &other);
         *systemBytes += system;
         *otherBytes += other;
     }

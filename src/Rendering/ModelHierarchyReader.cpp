@@ -887,6 +887,10 @@ bool GraphicsStructures::ModelHierarchyReader::ReadNodeBoundingBox(
     return true;
 }
 
+// FUNCTION: 0x0058D420 std::vector<GraphicsStructures::ClothAttachment>::_Tidy
+// FUNCTION: 0x0058E0D0 std::vector<GraphicsStructures::EmitterPhysicsBindRule>::push_back
+// FUNCTION: 0x0058E170 std::vector<GraphicsStructures::ClothAttachment>::push_back
+
 #pragma auto_inline(on)
 
 namespace GraphicsStructures

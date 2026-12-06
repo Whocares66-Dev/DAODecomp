@@ -1,4 +1,4 @@
-// The original translation unit of the object 0x0057F610..0x00586270 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x0057F410..0x005832B0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
 #define XMLBUILDER_OUT_OF_LINE
@@ -160,174 +160,19 @@ namespace
 #include "Math/Vector3f.h"
 #include "Math/Vector4f.h"
 #include "Math/VectorUA4f.h"
-#include "Physics/ShapePrototype.h"
-#include "Physics/RigidBodyPrototype.h"
-#include "Physics/PhysicsManager.h"
-#include "Physics/MeshShapePrototype.h"
-#include "Physics/MemoryStream.h"
-#include "GraphicsStructures/ObjectBlueprint.h"
-#include "GraphicsStructures/ObjectNodeBlueprint.h"
-#include "GraphicsStructures/ObjectNode.h"
-#include "GraphicsStructures/Object.h"
-#include "D3DDriver/D3DBatch.h"
-#include "Renderer/FrameBufferEffects.h"
 #include <malloc.h>
-#include "D3DDriver/D3DGraphicsDriverManager.h"
-#include "GraphicsStructures/PrimitiveMesh.h"
 #include <dao_x87.h>
-#include "Graphics/MaterialObjectManager.h"
 #include <new>
 #include <math.h>
-#include "GraphicsStructures/ObjectNodeMeshBlueprint.h"
-#include "D3DDriver/D3DVertexStreamDriver.h"
-#include "D3DDriver/D3DIndexStreamDriver.h"
-#include "GraphicsStructures/LoadMorph.h"
-#include "Graphics/IBaseObject.h"
-#include "GraphicsStructures/LightmapRecord.h"
-#include "GraphicsStructures/MorphBuilderXML.h"
 #include "XMLParser3000/ExpatParser.h"
+#include "D3DDriver/D3DIndexStreamDriver.h"
 #include "Resources.h"
 #include "ECResMan.h"
 
-extern int g_primitiveSegments;
-
-extern Graphics::GraphicsDriver *g_primitiveGraphicsDriver;
-
-extern bool g_primitiveMaterialNoD;
-
-extern bool g_primitiveMaterialW;
-
-inline void *operator new(size_t, Math::VectorUA4f *destination) throw()
-{
-    return destination;
-}
-
-extern Math::VectorUA4f g_primitiveColor;
-
-extern Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> g_primitiveBoxMesh;
-
-extern Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> g_primitiveConeMesh;
-
-extern Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> g_primitiveCylinderMesh;
-
-extern Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> g_primitiveCapsuleMesh;
-
-extern Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> g_primitiveSphereMesh;
-
-extern Graphics::RenderStream *g_primitiveSphereVertexBuffer;
-
-extern Graphics::RenderStream *g_primitiveBoxVertexBuffer;
-
-extern Graphics::RenderStream *g_primitiveSphereIndexBuffer;
-
-extern Graphics::RenderStream *g_primitiveBoxIndexBuffer;
-
-extern int g_primitiveDebugScene;
-
-extern bool g_primitiveMaterialText;
-
-extern float g_primitiveAlpha;
-
-namespace GraphicsStructures
-{
-void __cdecl SetNodeTreeMaterialName(ObjectNodeBlueprint *, const ECBase::ECString &);
-
-void __cdecl AddNodeTreeRenderFlags(ObjectNode *, unsigned int);
-
-void __cdecl SetColor(Graphics::IBaseObject *, void *);
-
-void __cdecl SetPrimitiveMaterial(Graphics::IBaseObject *, bool, bool);
-
-Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreateBoxMesh();
-
-Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreateConeMesh();
-
-Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreateCylinderMesh();
-
-Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreateCapsuleMesh();
-
-Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreateSphereMesh();
-
-__declspec(noalias) void __cdecl BuildSphereMesh(const Math::Vector4f *, float, int, float **, int *, unsigned short **,
-                                                 int *);
-
-extern unsigned short s_frameStamp; // 0x00BF8510 (a word: UpdateBonePalette 0x0055B180 reads it with movzx)
-
-} // namespace GraphicsStructures
-
-namespace Physics
-{
-class RigidBodyPrototype;
-
-RigidBodyPrototype *__cdecl MakeBoxBodyPrototype(const Vector3f *shapeArg, const Vector3f *position,
-                                                 const Math::VectorUA4f *rotation);
-
-} // namespace Physics
-
-// Round each scaled coordinate to float before passing it to the physics
-// prototype.
-static __forceinline Vector3f HalfOf(__m128 v)
-{
-    float *p = (float *)&v;
-    float a = p[0] * 0.5;
-    float b = p[1] * 0.5;
-    float c = p[2] * 0.5;
-    Vector3f r;
-    r.x = a;
-    r.y = b;
-    r.z = c;
-    return r;
-}
-
-static __forceinline void __fastcall SetShapeOwner(Physics::ShapePrototype *shape, int owner)
-{
-    shape->collisionMask = owner;
-}
-
-struct ShapeRange
-{
-    Physics::ShapePrototype **first;
-    Physics::ShapePrototype **last;
-};
-
-static __forceinline ShapeRange GetShapes(ECBase::ECDynArray<Physics::ShapePrototype *> *shapes)
-{
-    Physics::ShapePrototype **first;
-    Physics::ShapePrototype **last;
-    shapes->GetRange(&first, &last);
-    ShapeRange result = {first, last};
-    return result;
-}
-
-namespace GraphicsStructures
-{
-extern int s_primitiveTopologies[7];
-
-extern float s_primitivePointSize;
-
-} // namespace GraphicsStructures
-
-// the vector's first element or 0, with the checked iterator's tests inline
-// (the exe's code)
-template <class V> __forceinline typename V::value_type *PrimitiveData(V *v)
-{
-    if (v->size() > 0)
-        return &*v->begin();
-    return 0;
-}
-
 template __declspec(noinline) void std::vector<unsigned>::resize(unsigned);
-
-namespace GraphicsStructures
-{
-void __cdecl BuildCircleVertices(const float *, float, int, float *);
-
-}
 
 #include "Gff4/FlatRef.h"
 #include "Gff4/Field.h"
-
-void __cdecl _invalid_parameter_noinfo();
 
 struct FlatRefLocal
 {
@@ -335,24 +180,7 @@ struct FlatRefLocal
 };
 
 #include "GraphicsStructures/XMLBuilder.h"
-#include "Animation/AnimationTreeBuilder.h"
 #include <string.h>
-
-template __declspec(noinline) void std::vector<Animation::AnimationTreeBuilder::Node>::resize(
-    unsigned int, Animation::AnimationTreeBuilder::Node);
-
-template __declspec(noinline) std::vector<Animation::AnimationTreeBuilder::Node>::~vector();
-
-template __declspec(noinline) void std::vector<unsigned int>::resize(unsigned int);
-
-// NodeVector::PushBack inlines the VC8 implementation.
-template __forceinline void std::vector<Animation::AnimationTreeBuilder::Node>::push_back(
-    const Animation::AnimationTreeBuilder::Node &);
-
-namespace Animation
-{
-
-}
 
 #include "GraphicsStructures/MeshBuilderXML2.h"
 #include "Gff4/Template.h"
@@ -513,6 +341,78 @@ static __forceinline GraphicsStructures::StreamDataXMLBuilder *StreamAt(const St
     return *it;
 }
 
+// From
+// src/Rendering/0x0057F410_GraphicsStructures_MeshChunkXMLBuilder_StartChildElement.cpp
+// FUNCTION: 0x0057F410
+void *GraphicsStructures::MeshChunkXMLBuilder::StartChildElement(const wchar_t *name, void *attrs)
+{
+    if (_wcsicmp(name, L"Data") == 0)
+    {
+        StreamDataXMLBuilder *b = new StreamDataXMLBuilder(attrs);
+        StreamSubObject *sub = 0;
+        if (b != 0)
+        {
+            sub = (StreamSubObject *)((char *)b + 8);
+        }
+        sub->vf4(attrs);
+        return sub;
+    }
+    return 0;
+}
+
+namespace GraphicsStructures
+{
+
+// FUNCTION: 0x0057F4C0
+int __cdecl ParseFloatList(const wchar_t *text, float *out, int stride)
+{
+    float *cur = out;
+    int count;
+    wchar_t buf[128];
+    const wchar_t *walk = text;
+    const wchar_t *src = text;
+    bool inNum = false;
+    buf[0] = 0;
+    memset(buf + 1, 0, 254);
+    wchar_t c = *text;
+    count = 0;
+    while (c)
+    {
+        bool isNum = (c >= L'0' && c <= L'9') || c == L'-' || c == L'+' || c == L'.' || c == L'e' || c == L'E';
+        if (isNum)
+        {
+            if (!inNum)
+            {
+                inNum = true;
+                src = walk;
+            }
+        }
+        if ((!isNum && inNum) || (isNum && !walk[1]))
+        {
+            int n = walk - src;
+            if (n >= 127)
+                n = 127;
+            memcpy(buf, src, n * 2);
+            buf[n] = 0;
+            double d = _wtof(buf);
+            *cur = (float)d;
+            ++count;
+            ++cur;
+            inNum = false;
+        }
+        c = *++walk;
+    }
+    int rem = count % stride;
+    if (rem > 0)
+    {
+        wprintf(L"Incorrect num of floats in input buffer!");
+        cur -= rem;
+    }
+    return (char *)cur - (char *)out;
+}
+
+} // namespace GraphicsStructures
+
 // FUNCTION: 0x0057F610
 void GraphicsStructures::MeshXMLBuilder::SetName(const wchar_t *n)
 {
@@ -609,8 +509,6 @@ static void FindIndexRange16(const unsigned short *indices, unsigned int count, 
 
 } // namespace GraphicsStructures
 
-template __declspec(noinline) bool std::vector<GraphicsStructures::LightmapRecord>::empty() const;
-
 extern ECBase::ECString DAT_00C31D8C;
 
 extern ECBase::ECString g_xmlExtension;
@@ -622,17 +520,6 @@ extern const unsigned int DAT_00AF046C;
 __forceinline Resources::~Resources()
 {
     Release();
-}
-
-static __forceinline bool MorphParseSucceeded(bool value)
-{
-    return value != __noop();
-}
-
-namespace GraphicsStructures
-{
-Multithreading::SynchSafePointer<Morph> LoadMorph(ECBase::ECString *name, Graphics::GraphicsDriver *device);
-
 }
 
 // From src/Resources/0x0057F700_Gff4_FlatRef_SetByteField.cpp
@@ -670,11 +557,6 @@ void Gff4::FlatRef::SetVector4Field(FieldRef *fieldRef, const float *value)
 inline GraphicsStructures::XMLBuilder::~XMLBuilder()
 {
 }
-
-// Keep an emitted copy for the annotated owner and its vftable check.
-#pragma optimize("", off)
-
-#pragma optimize("", on)
 
 // FUNCTION: 0x0057F780
 void GraphicsStructures::MeshXMLBuilder::ReadAttributes(const wchar_t **attributes)

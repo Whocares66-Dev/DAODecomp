@@ -20,31 +20,6 @@
 #include "WideStringStream.h"
 // 0x004C09D0 (the library's String::WideToFloat): the text's float value.
 
-#include "Graphics/MaterialParam.h"
-#include "Graphics/MaterialTextureParam.h"
-#include "Graphics/MaterialTextureParamRef.h"
-#include "Graphics/TemplateShaderParam.h"
-#include "Graphics/TemplateShaderParamRef.h"
-#include "Graphics/MaterialParameterBlock.h"
-#include "Graphics/Texture.h"
-#include "Math/Matrix4x4f.h"
-#include "Math/Vector4f.h"
-#include "Multithreading/SynchSafePointer.h"
-
-namespace Graphics
-{
-template <class T> unsigned int TemplateShaderParam<T>::GetValueSize()
-{
-    return sizeof(T);
-}
-
-template <class T> bool TemplateShaderParam<T>::Apply(void *vs, void *ps, void *unknown, void *driver)
-{
-    return true;
-}
-
-} // namespace Graphics
-
 // FUNCTION: 0x0050F070
 void Graphics::MaterialArtParameter::SetName(void *name)
 {
@@ -363,4 +338,31 @@ bool Graphics::MaterialArtVector4f::Validate()
     bool result = MaterialArtParameter::Validate();
     valid = result;
     return result;
+}
+
+// FUNCTION: 0x0050F670
+void Graphics::MaterialArtMatrix4x4f::SetDefault(void *text)
+{
+    WideStringStream ss;
+    if (!static_cast<ECBase::ECString *>(text)->empty())
+    {
+        ss.ResetWideStringStream(*static_cast<ECBase::ECString *>(text));
+        ss.stream >> matrix[0];
+        ss.stream >> matrix[1];
+        ss.stream >> matrix[2];
+        ss.stream >> matrix[3];
+        ss.stream >> matrix[4];
+        ss.stream >> matrix[5];
+        ss.stream >> matrix[6];
+        ss.stream >> matrix[7];
+        ss.stream >> matrix[8];
+        ss.stream >> matrix[9];
+        ss.stream >> matrix[10];
+        ss.stream >> matrix[11];
+        ss.stream >> matrix[12];
+        ss.stream >> matrix[13];
+        ss.stream >> matrix[14];
+        ss.stream >> matrix[15];
+        this->flag4 = true;
+    }
 }

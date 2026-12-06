@@ -1,4 +1,3 @@
-#include "PCH/GraphicsPCH.h"
 #include "Multithreading/SynchSafePointerListBase.h"
 #include <limits>
 #include <intrin.h>
@@ -1442,13 +1441,11 @@ namespace GraphicsStructures
 Multithreading::SynchSafePointer<Morph> LoadMorph(ECBase::ECString *name, Graphics::GraphicsDriver *device);
 } // namespace GraphicsStructures
 
-#pragma bss_seg(push, ".bss$inf1")
-static float DAT_00c31a8c = std::numeric_limits<float>::infinity();
-#pragma bss_seg(pop)
-
-#pragma bss_seg(push, ".bss$inf2")
-static double DAT_00c31a90 = std::numeric_limits<double>::infinity();
-#pragma bss_seg(pop)
+namespace
+{
+float DAT_00c31a8c = std::numeric_limits<float>::infinity();
+double DAT_00c31a90 = std::numeric_limits<double>::infinity();
+} // namespace
 
 // FUNCTION: 0x00ACF7B0 `dynamic initializer for 'DAT_00c31a8c''
 // FUNCTION: 0x00ACF7C0 `dynamic initializer for 'DAT_00c31a90''
