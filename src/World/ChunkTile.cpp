@@ -19,7 +19,6 @@
 #include <time.h>
 #include <hash_map>
 #include <new>
-#include <sstream>
 #include <string>
 #include <vector>
 #include "ECBase/ECString.h"
@@ -201,6 +200,42 @@ static __forceinline unsigned int CrcOf(const ECBase::ECString &s)
 }
 
 template <> std::basic_string<wchar_t, std::char_traits<wchar_t>, std::allocator<wchar_t> >::basic_string();
+
+// FUNCTION: 0x005CBC20
+float EC::TileFade::Begin()
+{
+    static const float s_fadeSeconds = 0.1f;
+    float result = s_fadeSeconds;
+    if (!active)
+    {
+        active = true;
+        ++s_activeCount;
+        if (s_activeCount > 5)
+        {
+            result = 0.0001f;
+        }
+    }
+    return result;
+}
+
+// FUNCTION: 0x005CBC60
+void EC::TileFade::End()
+{
+    if (active)
+    {
+        active = false;
+        --s_activeCount;
+    }
+}
+
+// FUNCTION: 0x005CBC70
+void EC::CExteriorChunk::AddDetailRef(int detail)
+{
+    if (detail != 1)
+    {
+        detailRefs[detail]++;
+    }
+}
 
 // From src/Core/0x005CBC90_Math_SineEase.cpp
 // FUNCTION: 0x005CBC90
@@ -1642,4 +1677,21 @@ EC::CExteriorChunk::CExteriorChunk(int id, int cellIndex, const ECBase::ECString
         }
         detailRefs[i] = 0;
     }
+}
+
+void EC::CExteriorChunk::Load(int, void *, bool)
+{
+}
+
+void EC::CExteriorChunk::SetState(int, ChunkManager *, int)
+{
+}
+
+bool EC::CExteriorChunk::CanSeeRoom(int)
+{
+    return true;
+}
+
+void EC::CExteriorChunk::SetSeen(int, int)
+{
 }

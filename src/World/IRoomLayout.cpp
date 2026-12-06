@@ -52,8 +52,6 @@ float *IRoomLayout::GetLayoutBoundsCenter(float *out)
 #include "Resources.h"
 #include "ECBase/ECDynArrayOps.h"
 
-template __declspec(noinline) bool std::vector<GraphicsStructures::ConstructObjectTask *>::empty() const;
-
 struct RoomModelUse
 {
     ECBase::ECString name;
@@ -158,8 +156,6 @@ static __forceinline float *ProjectablePosition(const Math::Vector4f &position)
 {
     return const_cast<float *>(&position.x);
 }
-
-template __declspec(noinline) bool std::vector<Math::CollisionOutputParameter>::empty() const;
 
 template <> __forceinline ECBase::ECDynArray<Math::CollisionOutputParameter>::~ECDynArray()
 {

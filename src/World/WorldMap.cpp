@@ -107,11 +107,6 @@ unsigned int WorldMapSwapMapsMessage::GetType::s_guard;
 
 extern const int DAT_00B5940C;
 
-template __declspec(noinline) CScriptEvent::ResourceName *ECBase::ECDynArray<CScriptEvent::ResourceName>::GetOrDefault(
-    unsigned int);
-
-template __declspec(noinline) void std::vector<CScriptEvent::ResourceName>::resize(size_type);
-
 bool IsLogSuppressed();
 
 static __forceinline void AddFieldInline(Gff4::Template &t, unsigned int id, unsigned int value)
@@ -755,6 +750,13 @@ void WorldMap::ResolveMapConnections()
     }
 }
 
+inline MapObject *&MapAt(ECBase::ECDynArray<MapObject *> &a, unsigned int n)
+{
+    if (n < a.InlineSize())
+        return a.CheckedAt(n);
+    return a.s_default;
+}
+
 // From src/World/0x00700EB0_WorldMap_FindMapByName.cpp
 // FUNCTION: 0x00700EB0
 MapObject *WorldMap::FindMapByName(const ECBase::ECString &name)
@@ -762,10 +764,10 @@ MapObject *WorldMap::FindMapByName(const ECBase::ECString &name)
     MapObject *result = 0;
     for (unsigned int i = 0; i < maps.size(); ++i)
     {
-        ECBase::ECString *s = maps[i]->tag.GetValueAddress();
+        ECBase::ECString *s = MapAt(maps, i)->tag.GetValueAddress();
         if (*s == name)
         {
-            result = maps[i];
+            result = MapAt(maps, i);
             break;
         }
     }
@@ -779,10 +781,10 @@ MapObject *WorldMap::FindLoadedMapByName(ECBase::ECString *name)
     MapObject *result = 0;
     for (unsigned int i = 0; i < maps.size(); ++i)
     {
-        ECBase::ECString &key = maps[i]->ownResourceName;
+        ECBase::ECString &key = MapAt(maps, i)->ownResourceName;
         if (key.EqualsNoCase(*name))
         {
-            result = maps[i];
+            result = MapAt(maps, i);
             break;
         }
     }
@@ -821,7 +823,7 @@ void WorldMap::WriteToSave(Gff4::BlockRef *saveStruct)
                 do
                 {
                     list.GetStructListElement(&elem, index);
-                    maps[index]->SaveToStruct(&elem);
+                    MapAt(maps, index)->SaveToStruct(&elem);
                     index = index + 1;
                 } while (index < count);
             }
@@ -1176,5 +1178,3 @@ CGameEffect &CGameEffect::operator=(const CGameEffect &source)
     aoeObjectId = s->aoeObjectId;
     return *this;
 }
-
-// FUNCTION: 0x00689AD0 SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>

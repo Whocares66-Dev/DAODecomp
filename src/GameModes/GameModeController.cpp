@@ -371,6 +371,20 @@ void *CCObject::GetNameText()
     return nameAttribute.GetValueAddress()->GetText();
 }
 
+inline GameModeRequest &RequestAt(RequestArray &a, unsigned int n)
+{
+    if (n < a.InlineSize())
+        return a.CheckedAt(n);
+    return a.s_default;
+}
+
+inline unsigned int &ObjIdAt(ECBase::ECDynArray<unsigned int> &a, unsigned int n)
+{
+    if (n < a.InlineSize())
+        return a.CheckedAt(n);
+    return a.s_default;
+}
+
 // From src/GameModes/0x00640360_GameModeController_HasLoadingRequest.cpp
 // FUNCTION: 0x00640360
 bool GameModeController::HasLoadingRequest()
@@ -378,7 +392,7 @@ bool GameModeController::HasLoadingRequest()
     bool result = false;
     for (unsigned i = 0; i < static_cast<RequestArray &>(requestQueue).size(); ++i)
     {
-        if (static_cast<RequestArray &>(requestQueue)[i].mode == 9)
+        if (RequestAt(static_cast<RequestArray &>(requestQueue), i).mode == 9)
             result = true;
     }
     return result;
@@ -447,7 +461,7 @@ void GameModeController::ShowRoofsForScene(bool restore)
         ECBase::ECDynArray<unsigned int> &ids = area->objectIds;
         for (unsigned int i = 0; i < ids.size(); ++i)
         {
-            CCPlaceable *placeable = g_clientExoApp->GetPlaceableById(ids[i]);
+            CCPlaceable *placeable = g_clientExoApp->GetPlaceableById(ObjIdAt(ids, i));
             if (placeable != 0)
                 placeable->UpdateDoorCollision(collision);
         }

@@ -153,13 +153,6 @@ static __forceinline IRoomLayout *&RoomRef(FixedArray<IRoomLayout *> &rooms, uns
     return static_cast<IRoomLayout **>(rooms.data)[i];
 }
 
-template <> inline __declspec(noinline) void std::vector<EC::ChunkViewer *>::push_back(EC::ChunkViewer *const &val)
-{
-    this->insert(this->end(), val);
-}
-
-template __declspec(noinline) bool std::vector<unsigned int>::empty() const;
-
 static __forceinline Graphics::IBaseObject *CreateSkydome(const ECBase::ECString &modelName,
                                                           const ECBase::ECString &objectName)
 {
@@ -176,16 +169,6 @@ extern void *g_pendingFBBind;
 typedef WStringMap<Renderer::FrameBufferResource *>::Map ResourceMap;
 
 typedef ResourceMap::_Mybase ResourceTree;
-
-template <> inline __declspec(noinline) ECBase::ECDynArray<Renderer::FrameBufferStage *>::~ECDynArray()
-{
-}
-
-template <> inline __declspec(noinline) ECBase::ECDynArray<Renderer::FrameBufferEffect *>::~ECDynArray()
-{
-}
-
-template <> Renderer::FrameBufferStage **ECBase::ECDynArray<Renderer::FrameBufferStage *>::DataOrNull();
 
 // From src/Conversation/0x00A3C030_CutsceneShake_FillRandom.cpp
 // Candidate for 0x00A3C030 CutsceneShake_FillRandom.

@@ -132,11 +132,32 @@ template <> __forceinline void ECDynArrayResizeDefault(std::vector<GameModeParty
 }
 } // namespace ECBase
 
-static __forceinline GameModePartyPicker::StageEntry &GetStageEntry(StageEntryArray &entries, unsigned int index)
+inline GameModePartyPicker::StageEntry &GetStageEntry(StageEntryArray &entries, unsigned int index)
 {
     if (index < entries.InlineSize())
         return entries.CheckedAt(index);
     return StageEntryArray::s_default;
+}
+
+inline GameModePartyPicker::StageEntry *StageEntryOrDefault(StageEntryArray &entries, unsigned int index)
+{
+    if (entries.RawFirst() != 0 && index < entries.size())
+        return &entries.ElementAt(index);
+    return &StageEntryArray::s_default;
+}
+
+inline const unsigned int &ObjIdConstAt(const ECBase::ECDynArray<unsigned int> &a, unsigned int n)
+{
+    if (n < a.size())
+        return static_cast<const std::vector<unsigned int> &>(a)[n];
+    return a.s_default;
+}
+
+inline unsigned int &ObjIdAt(ECBase::ECDynArray<unsigned int> &a, unsigned int n)
+{
+    if (n < a.InlineSize())
+        return a.CheckedAt(n);
+    return a.s_default;
 }
 
 extern CClientExoApp *g_clientExoApp;
@@ -510,11 +531,11 @@ void GameModePartyPicker::SelectEntry(StageEntry *entry)
         const ECBase::ECDynArray<unsigned int> &selected = *selectedPartyMember.GetValueAddress();
         for (; i < 4; ++i)
         {
-            if (selected[i] == 0xffffffffu)
+            if (ObjIdConstAt(selected, i) == 0xffffffffu)
                 break;
         }
         unsigned int creature = entry->creature;
-        (*selectedPartyMember.GetValueAddressForChange())[i] = creature;
+        ObjIdAt(*selectedPartyMember.GetValueAddressForChange(), i) = creature;
         selectedPartyMember.NotifyObservers();
         entry->slot = i;
         chosenCount++;
@@ -735,11 +756,11 @@ void GameModePartyPicker::ApplyPartyChanges()
     {
         do
         {
-            StageEntry *entry = stageEntries->GetOrDefault(i);
+            StageEntry *entry = StageEntryOrDefault(*stageEntries, i);
             CCParty *party = g_clientExoApp->GetParty();
             if (EclipseGame::Get())
             {
-                unsigned id = stageEntries->GetOrDefault(i)->creature;
+                unsigned id = StageEntryOrDefault(*stageEntries, i)->creature;
                 CCCreature *creature = g_clientExoApp->GetCreatureById(id);
                 unsigned int creatureId;
                 if (creature && creature->tagText.length() && party->IsInPartyPool(creature->CGameObject_data.Get()) &&
