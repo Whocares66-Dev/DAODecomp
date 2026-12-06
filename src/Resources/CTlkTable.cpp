@@ -39,28 +39,6 @@ struct HandlerPointer
     int adjustment;
 };
 
-template <> inline RimLoadedHandler::MemberFunctionMessageHandler()
-{
-    union {
-        bool (CTlkTable::*method)(const RimLoadedMessage &);
-        void *address;
-    } fn;
-    fn.method = &CTlkTable::HandleMessage_RimLoadedMessage;
-    HandlerPointer value = {fn.address, 0};
-    *reinterpret_cast<HandlerPointer *>(&handlerFn) = value;
-}
-
-template <> inline RimUnloadedHandler::MemberFunctionMessageHandler()
-{
-    union {
-        bool (CTlkTable::*method)(const RimUnloadedMessage &);
-        void *address;
-    } fn;
-    fn.method = &CTlkTable::HandleMessage_RimUnloadedMessage;
-    HandlerPointer value = {fn.address, 0};
-    *reinterpret_cast<HandlerPointer *>(&handlerFn) = value;
-}
-
 inline Messages::ClassInfo *CTlkTable::StaticClassInfo()
 {
     DAO_CLASS_INFO_BODY(SmartData::MessageObserverClassInfo())
@@ -245,6 +223,17 @@ bool CTlkTable::HandleMessage_RimUnloadedMessage(const RimUnloadedMessage &msg)
 
 // FUNCTION: 0x004E4E60 std::vector<CTlkTable::TlkEntry>::_Insert_n
 
+template <> inline RimUnloadedHandler::MemberFunctionMessageHandler()
+{
+    union {
+        bool (CTlkTable::*method)(const RimUnloadedMessage &);
+        void *address;
+    } fn;
+    fn.method = &CTlkTable::HandleMessage_RimUnloadedMessage;
+    HandlerPointer value = {fn.address, 0};
+    *reinterpret_cast<HandlerPointer *>(&handlerFn) = value;
+}
+
 // FUNCTION: 0x004E5160
 void CTlkTable::RegisterHandler_RimUnloadedMessage()
 {
@@ -364,6 +353,17 @@ void CTlkTable::SetGender(bool female)
             entries.InsertAt(local, 0);
         }
     }
+}
+
+template <> inline RimLoadedHandler::MemberFunctionMessageHandler()
+{
+    union {
+        bool (CTlkTable::*method)(const RimLoadedMessage &);
+        void *address;
+    } fn;
+    fn.method = &CTlkTable::HandleMessage_RimLoadedMessage;
+    HandlerPointer value = {fn.address, 0};
+    *reinterpret_cast<HandlerPointer *>(&handlerFn) = value;
 }
 
 // FUNCTION: 0x004E5E40

@@ -169,6 +169,19 @@ static __forceinline const ECBase::ECString &RimKey(const WStringMap<int> &m, co
     return i.valid ? i.it->first : m.name;
 }
 
+template <> void ECBase::ECDynArray<KeyedEntryList::Entry>::Clear(bool release)
+{
+    if (release)
+    {
+        clear();
+        std::vector<KeyedEntryList::Entry>().swap(*this);
+    }
+    else if (InlineSize() != 0)
+    {
+        resize(0);
+    }
+}
+
 namespace SpellRimSlots
 {
 

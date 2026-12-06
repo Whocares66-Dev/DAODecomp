@@ -504,7 +504,25 @@ static __forceinline void ReadRimChild(WStringMap<RIMTree *> &map, RIMTree *chil
         delete child;
 }
 
-// FUNCTION: 0x00A59860 ECBase::ECDynArray<RIMTree *>::DeleteAll
+// FUNCTION: 0x00A59860
+template <> void ECBase::ECDynArray<RIMTree *>::DeleteAll(bool release)
+{
+    const size_t count = this->InlineSize();
+    for (size_t i = 0; i < count; ++i)
+    {
+        RIMTree *member = this->CheckedAt(i);
+        delete member;
+    }
+    if (release)
+    {
+        this->clear();
+        std::vector<RIMTree *>().swap(*this);
+    }
+    else
+    {
+        this->resize(0, 0);
+    }
+}
 
 // FUNCTION: 0x00A59980
 void RIMTree::ReadFromStruct(Gff4::StructReader *reader, RIMTree *parentTree, const ECBase::ECString *folder)

@@ -29,7 +29,10 @@ class CBWCBlowFish : public CBWCBase
       public:
         // The by-value block occupies the two stack dwords listed in the executable
         // signature.
-        State(Block initial);      // 0x004EF0B0
+        State(Block initial); // 0x004EF0B0
+        ~State()
+        {
+        }
         Block first;               // +0x0000
         Block second;              // +0x0008
         unsigned int pArray[18];   // +0x0010 (0x48 bytes)

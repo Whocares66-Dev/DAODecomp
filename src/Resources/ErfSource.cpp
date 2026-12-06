@@ -253,7 +253,19 @@ ECResMan::ErfSource::~ErfSource()
     }
 }
 
-// FUNCTION: 0x004D0C80 ECBase::ECDynArray<Resource>::Clear
+// FUNCTION: 0x004D0C80
+template <> void ECBase::ECDynArray<Resource>::Clear(bool release)
+{
+    if (release)
+    {
+        clear();
+        std::vector<Resource>().swap(*this);
+    }
+    else if (InlineSize() != 0)
+    {
+        resize(0);
+    }
+}
 
 // FUNCTION: 0x004D0D70
 bool ECResMan::ErfSource::Empty(bool a, bool b)

@@ -2364,6 +2364,13 @@ int Gff4::RootedFile::AddTemplate(void *templateByValue)
     return pendingTemplates->AddTemplate(templateByValue);
 }
 
+// From src/Resources/0x004DF490_Gff4_RootedFile_RootedFile.cpp
+// FUNCTION: 0x004DF490
+Gff4::RootedFile::~RootedFile()
+{
+    Reset();
+}
+
 // From src/Resources/0x004DF390_Gff4_RootedFile_Reset.cpp
 // FUNCTION: 0x004DF390
 void Gff4::RootedFile::Reset()
@@ -2383,11 +2390,4 @@ void Gff4::RootedFile::Reset()
         ::operator delete(b);
     }
     rootBlock = 0;
-}
-
-// From src/Resources/0x004DF490_Gff4_RootedFile_RootedFile.cpp
-// FUNCTION: 0x004DF490
-Gff4::RootedFile::~RootedFile()
-{
-    Reset();
 }
