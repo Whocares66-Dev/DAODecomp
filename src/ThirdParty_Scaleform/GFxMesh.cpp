@@ -144,12 +144,10 @@ void GFxMeshSet::SetShapeBounds(const GRectF &r, Float strokeExtent)
 // FUNCTION: 0x009D0C90 GPodBVector<GTessellator::TriangleType,10>::~GPodBVector
 
 // FUNCTION: 0x009D0CD0 std::garray_base::reserve
-template void GTL::garray_base<UInt16, GTL::garray<UInt16> >::reserve(UPInt);
 
 // FUNCTION: 0x009D0D60 std::garray_base<GFxCachedStroke,std::garray<GFxCachedStroke> >::reserve
 
 // FUNCTION: 0x009D0DF0 std::garray_base<GFxTexture9Grid>::reserve
-template void GTL::garray_base<GFxTexture9Grid, GTL::garray<GFxTexture9Grid> >::reserve(UPInt);
 
 // FUNCTION: 0x009D0E80 GStrokerAA::GStrokerAA
 
@@ -158,21 +156,15 @@ template void GTL::garray_base<GFxTexture9Grid, GTL::garray<GFxTexture9Grid> >::
 // FUNCTION: 0x009D11F0 GTessellator::~GTessellator
 
 // FUNCTION: 0x009D1350 GFxTexture9Grid::operator=
-GFxTexture9Grid &(GFxTexture9Grid::*EmitTexture9GridAssign())(const GFxTexture9Grid &)
-{
-    return &GFxTexture9Grid::operator=;
-}
 
 // FUNCTION: 0x009D1820 std::garray<unsigned short>::resize_impl
 
 // FUNCTION: 0x009D1890 std::garray<GFxMeshSet::MeshSubShape>::resize_impl
 
 // FUNCTION: 0x009D1930 std::garray::resize_impl
-template void GTL::garray<GMatrix2D>::resize_impl(UPInt);
 
 // From src/ThirdParty_Scaleform/0x009D19D0_FUN_009D19D0.cpp
 // FUNCTION: 0x009D19D0 std::garray<GFxTexture9Grid>::resize_impl
-template void GTL::garray<GFxTexture9Grid>::resize_impl(size_t newSize);
 
 // From src/ThirdParty_Scaleform/0x009D1A40_FUN_009D1A40.cpp
 // FUNCTION: 0x009D1A40

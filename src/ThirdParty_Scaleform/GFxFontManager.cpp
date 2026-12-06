@@ -218,12 +218,6 @@ template <> GINLINE bool GTL::ghash_set<GFxString, GFxString::NoCaseHashFunctor>
 
 // FUNCTION: 0x0099EAD0 std::ghash_set<NodePtr>::find_index_core<FontKey>
 
-void EmitCall(GFxFontManager::FontSearchPathInfo *pinfo, const char *s1, const char *s2, const char *s3, const char *s4,
-              const char *s5, UInt flags)
-{
-    Trace(pinfo, s1, s2, s3, s4, s5, flags);
-}
-
 // FUNCTION: 0x0099EB30 std::ghash_set<GFxFontManager::NodePtr,GFxFontManager::NodePtrHashOp,GFxFontManager::NodePtrHashOp,std::ghashset_cached_entry<GFxFontManager::NodePtr,GFxFontManager::NodePtrHashOp> >::find_index_alt<GFxFontManager::FontKey>
 
 // FUNCTION: 0x0099EB90 std::ghash_set<NodePtr>::set_raw_capacity
@@ -334,12 +328,6 @@ static __declspec(noinline) void TraceMovieDefSearch(GFxFontManager::FontSearchP
 // FUNCTION: 0x0099F3F0 std::ghash_set<GFxFontManager::NodePtr,GFxFontManager::NodePtrHashOp,GFxFontManager::NodePtrHashOp,std::ghashset_cached_entry<GFxFontManager::NodePtr,GFxFontManager::NodePtrHashOp> >::add<GFxFontHandle *>
 
 // FUNCTION: 0x0099F4F0 std::ghash_set<GFxFontManager::NodePtr,GFxFontManager::NodePtrHashOp,GFxFontManager::NodePtrHashOp,std::ghashset_cached_entry<GFxFontManager::NodePtr,GFxFontManager::NodePtrHashOp> >::add<GFxFontHandle *>
-
-void EmitCall(GFxFontManager::FontSearchPathInfo *pinfo, const char *pfontName, UInt matchFontFlags, bool hasFontLib,
-              const GFxMovieDefImpl::SearchInfo &resSearchInfo)
-{
-    TraceMovieDefSearch(pinfo, pfontName, matchFontFlags, hasFontLib, resSearchInfo);
-}
 
 // FUNCTION: 0x0099F520
 GFxFontHandle *GFxFontManager::FindOrCreateHandle(const char *pfontName, UInt matchFontFlags,

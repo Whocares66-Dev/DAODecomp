@@ -40,23 +40,11 @@ GFxGradientRecord::GFxGradientRecord() : Ratio(0)
 {
 }
 
-GFxFillStyle::GFxFillStyle(const GFxFillStyle &otherArg)
-{
-    Type = GFxFill_Solid;
-
-    *this = otherArg;
-}
-
 // The gradient key interface object (0x00C1B7B0). Its class has the implicit
 // destructor, so the compiler makes its deleting destructor (with the vftable)
 // and the atexit destructor of this object.
 
 // FUNCTION: 0x009CE190 GFxLoadProcess::ReadU16
-
-GFxResourceKey GFxGradientData::CreateGradientKey()
-{
-    return GFxResourceKey(&g_GFxGradientImageResourceKey, this);
-}
 
 // FUNCTION: 0x009CE1E0
 void GFxGradientRecord::Read(GFxLoadProcess *pArg, GFxTagType tagTypeArg)
@@ -92,7 +80,11 @@ GFxResourceData GFxGradientData::CreateGradientResourceData()
                            this);
 }
 
-// FUNCTION: 0x009CE2C0 GFxGradientData::CreateGradientKey
+// FUNCTION: 0x009CE2C0
+GFxResourceKey GFxGradientData::CreateGradientKey()
+{
+    return GFxResourceKey(&g_GFxGradientImageResourceKey, this);
+}
 
 #ifdef GFX_ADAPTIVE_GRADIENT_SIZE
 const UInt GFxGradientData_RadialGradientSizeTable[] = {16,  16,  32,  32,  64,  64,  64,  128, 128,
@@ -144,132 +136,6 @@ void GFocalRadialGradient::updateValues()
 UByte GFxGradientRamp::applyGamma(UInt16 vArg, Float gammaArg)
 {
     return (UByte)floor(pow(vArg / 65535.0f, gammaArg) * 255.0f + 0.5f);
-}
-
-bool GFxFillStyle::GetFillTexture(GRenderer::FillTexture *ftextureArg, const GFxDisplayContext &dcArg,
-                                  Float scaleMultiplierArg, const GRenderer::Matrix *s9gImgAdjustArg) const
-{
-    GRenderer *rendererVar = dcArg.GetRenderer();
-    GRenderer::Matrix imgMtxVar;
-    GASSERT(rendererVar);
-    GASSERT(dcArg.pResourceBinding);
-
-    if (IsGradientFill())
-    {
-
-        GFxImageResource *imageResVar = (*dcArg.pResourceBinding)[pImage];
-        GASSERT(!imageResVar || (imageResVar->GetResourceType() == GFxResource::RT_Image));
-
-        if (!imageResVar)
-        {
-
-            if (pImage.IsIndex())
-            {
-                GASSERT(0);
-                return 0;
-            }
-
-            imageResVar = pGradientData->CreateImageResource(dcArg.pWeakLib, dcArg.pGradientParams, dcArg.pImageCreator,
-                                                             dcArg.GetRenderConfig(), dcArg.pLog, false);
-
-            if (imageResVar)
-            {
-
-                GFxFillStyle *thisNonConstVar = const_cast<GFxFillStyle *>(this);
-                thisNonConstVar->pImage = imageResVar;
-
-                imageResVar->Release();
-            }
-        }
-
-        if (imageResVar)
-        {
-            GImageInfoBase *imageInfoVar = imageResVar->GetImageInfo();
-
-            if (imageInfoVar)
-            {
-                ftextureArg->pTexture = imageInfoVar->GetTexture(rendererVar);
-                ftextureArg->WrapMode = GRenderer::Wrap_Clamp;
-                ftextureArg->SampleMode = GRenderer::Sample_Linear;
-
-                ftextureArg->TextureMatrix.SetIdentity();
-
-                if (Type == GFxFill_LinearGradient)
-                {
-                    ftextureArg->TextureMatrix.AppendScaling(1.0f / 128.0f);
-                    ftextureArg->TextureMatrix.AppendTranslation(128.F, 0.F);
-                }
-                else
-                {
-
-                    UInt radialGradientImageSizeVar = imageInfoVar->GetWidth();
-                    Float halfSizeVar = Float(radialGradientImageSizeVar) / 2;
-
-                    ftextureArg->TextureMatrix.AppendScaling(1.0f / (32768 / (radialGradientImageSizeVar - 2)));
-                    ftextureArg->TextureMatrix.AppendTranslation(halfSizeVar, halfSizeVar);
-                }
-
-                imgMtxVar = ImageMatrix;
-                if (s9gImgAdjustArg)
-                    imgMtxVar.Append(*s9gImgAdjustArg);
-
-                ftextureArg->TextureMatrix.Prepend(imgMtxVar.GetInverse());
-                ftextureArg->TextureMatrix.PrependScaling(scaleMultiplierArg);
-
-                return 1;
-            }
-        }
-    }
-
-    else if (IsImageFill())
-    {
-
-        GFxImageResource *imageResVar = (*dcArg.pResourceBinding)[pImage];
-        GImageInfoBase *imageInfoVar = imageResVar ? imageResVar->GetImageInfo() : 0;
-
-        if (imageInfoVar)
-        {
-            GTexture *textureVar = imageInfoVar->GetTexture(rendererVar);
-            if (textureVar)
-            {
-                GRenderer::BitmapWrapMode wmVar = GRenderer::Wrap_Repeat;
-                GRenderer::BitmapSampleMode smVar = GRenderer::Sample_Linear;
-
-                switch (Type)
-                {
-                case GFxFill_TiledSmoothImage:
-                    wmVar = GRenderer::Wrap_Repeat;
-                    smVar = GRenderer::Sample_Linear;
-                    break;
-                case GFxFill_ClippedSmoothImage:
-                    wmVar = GRenderer::Wrap_Clamp;
-                    smVar = GRenderer::Sample_Linear;
-                    break;
-                case GFxFill_TiledImage:
-                    wmVar = GRenderer::Wrap_Repeat;
-                    smVar = GRenderer::Sample_Point;
-                    break;
-                case GFxFill_ClippedImage:
-                    wmVar = GRenderer::Wrap_Clamp;
-                    smVar = GRenderer::Sample_Point;
-                    break;
-                }
-
-                imgMtxVar = ImageMatrix;
-                if (s9gImgAdjustArg)
-                    imgMtxVar.Append(*s9gImgAdjustArg);
-
-                ftextureArg->pTexture = textureVar;
-                ftextureArg->TextureMatrix.SetInverse(imgMtxVar);
-                ftextureArg->TextureMatrix.PrependScaling(scaleMultiplierArg);
-                ftextureArg->WrapMode = wmVar;
-                ftextureArg->SampleMode = smVar;
-                return 1;
-            }
-        }
-    }
-
-    return 0;
 }
 
 // FUNCTION: 0x009CE4D0
@@ -405,20 +271,6 @@ bool GFxGradientData::operator==(const GFxGradientData &otherArg) const
     return 1;
 }
 
-void GFxLineStyle::SetComplexFill(const GFxFillStyle &fArg)
-{
-    if (pComplexFill)
-        delete pComplexFill;
-    pComplexFill = new GFxFillStyle(fArg);
-}
-
-GFxFillStyle *GFxLineStyle::CreateComplexFill()
-{
-    if (pComplexFill == 0)
-        pComplexFill = new GFxFillStyle;
-    return pComplexFill;
-}
-
 // From src/ThirdParty_Scaleform/0x009CED40_FUN_009CED40.cpp
 // FUNCTION: 0x009CED40
 GFxResourceKey::KeyType GFxGradientImageResourceKey::GetKeyType(GFxResourceKey::KeyHandle) const
@@ -509,7 +361,13 @@ GFxLineStyle::~GFxLineStyle()
     delete pComplexFill;
 }
 
-// FUNCTION: 0x009CEF90 GFxLineStyle::CreateComplexFill
+// FUNCTION: 0x009CEF90
+GFxFillStyle *GFxLineStyle::CreateComplexFill()
+{
+    if (pComplexFill == 0)
+        pComplexFill = new GFxFillStyle;
+    return pComplexFill;
+}
 
 // FUNCTION: 0x009CEFC0
 void GFxLineStyle::Apply(GRenderer *prenderer) const
@@ -627,7 +485,13 @@ void GFxGradientRamp::Init(const GFxGradientRecord *colorStopsArg, unsigned numC
     }
 }
 
-// FUNCTION: 0x009CF450 GFxFillStyle::GFxFillStyle
+// FUNCTION: 0x009CF450
+GFxFillStyle::GFxFillStyle(const GFxFillStyle &otherArg)
+{
+    Type = GFxFill_Solid;
+
+    *this = otherArg;
+}
 
 // FUNCTION: 0x009CF480
 void GFxFillStyle::Read(GFxLoadProcess *pArg, GFxTagType tagTypeArg)
@@ -805,7 +669,13 @@ GFxLineStyle &GFxLineStyle::operator=(const GFxLineStyle &srcArg)
     return *this;
 }
 
-// FUNCTION: 0x009CFAA0 GFxLineStyle::SetComplexFill
+// FUNCTION: 0x009CFAA0
+void GFxLineStyle::SetComplexFill(const GFxFillStyle &fArg)
+{
+    if (pComplexFill)
+        delete pComplexFill;
+    pComplexFill = new GFxFillStyle(fArg);
+}
 
 // FUNCTION: 0x009CFAF0
 void GFxLineStyle::Read(GFxLoadProcess *load, GFxTagType tagType)
@@ -1030,7 +900,132 @@ bool GFxGradientImageResourceCreator::CreateResource(DataHandle param1, GFxResou
 
 // FUNCTION: 0x00AD9210 `dynamic atexit destructor for 'g_gfxGradientImageResourceCreator''
 
-// FUNCTION: 0x009D0350 GFxFillStyle::GetFillTexture
+// FUNCTION: 0x009D0350
+bool GFxFillStyle::GetFillTexture(GRenderer::FillTexture *ftextureArg, const GFxDisplayContext &dcArg,
+                                  Float scaleMultiplierArg, const GRenderer::Matrix *s9gImgAdjustArg) const
+{
+    GRenderer *rendererVar = dcArg.GetRenderer();
+    GRenderer::Matrix imgMtxVar;
+    GASSERT(rendererVar);
+    GASSERT(dcArg.pResourceBinding);
+
+    if (IsGradientFill())
+    {
+
+        GFxImageResource *imageResVar = (*dcArg.pResourceBinding)[pImage];
+        GASSERT(!imageResVar || (imageResVar->GetResourceType() == GFxResource::RT_Image));
+
+        if (!imageResVar)
+        {
+
+            if (pImage.IsIndex())
+            {
+                GASSERT(0);
+                return 0;
+            }
+
+            imageResVar = pGradientData->CreateImageResource(dcArg.pWeakLib, dcArg.pGradientParams, dcArg.pImageCreator,
+                                                             dcArg.GetRenderConfig(), dcArg.pLog, false);
+
+            if (imageResVar)
+            {
+
+                GFxFillStyle *thisNonConstVar = const_cast<GFxFillStyle *>(this);
+                thisNonConstVar->pImage = imageResVar;
+
+                imageResVar->Release();
+            }
+        }
+
+        if (imageResVar)
+        {
+            GImageInfoBase *imageInfoVar = imageResVar->GetImageInfo();
+
+            if (imageInfoVar)
+            {
+                ftextureArg->pTexture = imageInfoVar->GetTexture(rendererVar);
+                ftextureArg->WrapMode = GRenderer::Wrap_Clamp;
+                ftextureArg->SampleMode = GRenderer::Sample_Linear;
+
+                ftextureArg->TextureMatrix.SetIdentity();
+
+                if (Type == GFxFill_LinearGradient)
+                {
+                    ftextureArg->TextureMatrix.AppendScaling(1.0f / 128.0f);
+                    ftextureArg->TextureMatrix.AppendTranslation(128.F, 0.F);
+                }
+                else
+                {
+
+                    UInt radialGradientImageSizeVar = imageInfoVar->GetWidth();
+                    Float halfSizeVar = Float(radialGradientImageSizeVar) / 2;
+
+                    ftextureArg->TextureMatrix.AppendScaling(1.0f / (32768 / (radialGradientImageSizeVar - 2)));
+                    ftextureArg->TextureMatrix.AppendTranslation(halfSizeVar, halfSizeVar);
+                }
+
+                imgMtxVar = ImageMatrix;
+                if (s9gImgAdjustArg)
+                    imgMtxVar.Append(*s9gImgAdjustArg);
+
+                ftextureArg->TextureMatrix.Prepend(imgMtxVar.GetInverse());
+                ftextureArg->TextureMatrix.PrependScaling(scaleMultiplierArg);
+
+                return 1;
+            }
+        }
+    }
+
+    else if (IsImageFill())
+    {
+
+        GFxImageResource *imageResVar = (*dcArg.pResourceBinding)[pImage];
+        GImageInfoBase *imageInfoVar = imageResVar ? imageResVar->GetImageInfo() : 0;
+
+        if (imageInfoVar)
+        {
+            GTexture *textureVar = imageInfoVar->GetTexture(rendererVar);
+            if (textureVar)
+            {
+                GRenderer::BitmapWrapMode wmVar = GRenderer::Wrap_Repeat;
+                GRenderer::BitmapSampleMode smVar = GRenderer::Sample_Linear;
+
+                switch (Type)
+                {
+                case GFxFill_TiledSmoothImage:
+                    wmVar = GRenderer::Wrap_Repeat;
+                    smVar = GRenderer::Sample_Linear;
+                    break;
+                case GFxFill_ClippedSmoothImage:
+                    wmVar = GRenderer::Wrap_Clamp;
+                    smVar = GRenderer::Sample_Linear;
+                    break;
+                case GFxFill_TiledImage:
+                    wmVar = GRenderer::Wrap_Repeat;
+                    smVar = GRenderer::Sample_Point;
+                    break;
+                case GFxFill_ClippedImage:
+                    wmVar = GRenderer::Wrap_Clamp;
+                    smVar = GRenderer::Sample_Point;
+                    break;
+                }
+
+                imgMtxVar = ImageMatrix;
+                if (s9gImgAdjustArg)
+                    imgMtxVar.Append(*s9gImgAdjustArg);
+
+                ftextureArg->pTexture = textureVar;
+                ftextureArg->TextureMatrix.SetInverse(imgMtxVar);
+                ftextureArg->TextureMatrix.PrependScaling(scaleMultiplierArg);
+                ftextureArg->WrapMode = wmVar;
+                ftextureArg->SampleMode = smVar;
+                return 1;
+            }
+        }
+    }
+
+    return 0;
+}
 
 // FUNCTION: 0x009D06B0 GFxFillStyle::Apply
 void GFxFillStyle::Apply(const GFxDisplayContext &dcArg, Float scaleMultiplierArg,

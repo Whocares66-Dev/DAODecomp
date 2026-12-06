@@ -172,10 +172,6 @@ GFxWWHelper::CharBreakInfo GFxWWHelper::CharBreakInfoArray[] = {
 
 // The variadic inline is emitted out of line here (GFxSWFProcessInfo::Initialize logs the SWF header through it).
 // FUNCTION: 0x009131F0 GFxLog::LogMessageByType
-void (GFxLog::*EmitLogMessageByType())(GFxLog::LogMessageType, const char *, ...)
-{
-    return &GFxLog::LogMessageByType;
-}
 
 // FUNCTION: 0x00913210
 void GFxExporterInfoImpl::SetData(UInt16 version, GFxLoader::FileFormatType format, const char *name,

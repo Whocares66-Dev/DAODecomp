@@ -81,5 +81,3 @@ GFxResourceBinding::~GFxResourceBinding()
 {
     Destroy();
 }
-
-GFxResourceBindData (GFxResourceBinding::*EmitResourceData())(const GFxResourceHandle &);

@@ -194,7 +194,7 @@ class LangBarLoader : public GASMovieClipLoader
 };
 
 // FUNCTION: 0x009AEBF0
-void StatusWindowLoader::NotifyOnLoadInit(GASEnvironment *penv, GFxASCharacter *ptarget)
+inline void StatusWindowLoader::NotifyOnLoadInit(GASEnvironment *penv, GFxASCharacter *ptarget)
 {
     GUNUSED(penv);
     if (ptarget)
@@ -215,8 +215,8 @@ void StatusWindowLoader::NotifyOnLoadInit(GASEnvironment *penv, GFxASCharacter *
 }
 
 // FUNCTION: 0x009AECB0
-void StatusWindowLoader::NotifyOnLoadError(GASEnvironment *penv, GFxASCharacter *ptarget, const char *errorCode,
-                                           int status)
+inline void StatusWindowLoader::NotifyOnLoadError(GASEnvironment *penv, GFxASCharacter *ptarget, const char *errorCode,
+                                                  int status)
 {
     GUNUSED3(penv, ptarget, status);
     pImpl->StatusWindowErrorMsg = "Error in loading status window from ";
@@ -274,7 +274,7 @@ LangBarLoader::LangBarLoader(GFxIMEManager *pimeManager, GFxIMEManagerImpl *pimI
 }
 
 // FUNCTION: 0x009AEF10
-void LangBarLoader::NotifyOnLoadInit(GASEnvironment *penv, GFxASCharacter *ptarget)
+inline void LangBarLoader::NotifyOnLoadInit(GASEnvironment *penv, GFxASCharacter *ptarget)
 {
     GUNUSED(penv);
     if (ptarget)
@@ -295,7 +295,8 @@ void LangBarLoader::NotifyOnLoadInit(GASEnvironment *penv, GFxASCharacter *ptarg
 }
 
 // FUNCTION: 0x009AEFD0
-void LangBarLoader::NotifyOnLoadError(GASEnvironment *penv, GFxASCharacter *ptarget, const char *errorCode, int status)
+inline void LangBarLoader::NotifyOnLoadError(GASEnvironment *penv, GFxASCharacter *ptarget, const char *errorCode,
+                                             int status)
 {
     GUNUSED3(penv, ptarget, status);
     pImpl->LangBarErrorMsg = "Error in loading language bar from ";

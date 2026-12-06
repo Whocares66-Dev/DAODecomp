@@ -7,77 +7,6 @@ UPInt GFxTextEditorKit::GetCursorPos() const
     return CursorPos;
 }
 
-UPInt GFxTextEditorKit::PasteFromClipboard(UPInt startPosArg, UPInt endPosArg, bool useRichClipboardArg)
-{
-    UPInt newPosVar = GFC_MAX_UPINT;
-    if (!IsReadOnly() && pClipboard)
-    {
-        if (endPosArg < startPosArg)
-        {
-            UPInt tVar = endPosArg;
-            endPosArg = startPosArg;
-            startPosArg = tVar;
-        }
-
-        if (useRichClipboardArg && pClipboard->ContainsRichText())
-        {
-
-            GPtr<GFxStyledText> strVar = pClipboard->GetStyledText();
-            if (strVar && strVar->GetLength() > 0)
-            {
-                ClearShiftPressed();
-                if (startPosArg == endPosArg)
-                {
-                    GFxTextDocView::InsertStyledTextCommand cmdVar(startPosArg, strVar);
-                    UPInt lenVar = pDocView->EditCommand(GFxTextDocView::Cmd_InsertStyledText, &cmdVar);
-                    newPosVar = startPosArg + lenVar;
-                }
-                else
-                {
-
-                    GFxTextDocView::ReplaceTextByStyledTextCommand cmdVar(startPosArg, endPosArg, strVar);
-                    UPInt lenVar = pDocView->EditCommand(GFxTextDocView::Cmd_ReplaceTextByStyledText, &cmdVar);
-                    newPosVar = startPosArg + lenVar;
-                }
-            }
-        }
-        else
-        {
-
-            const GFxWStringBuffer &strPtrVar = pClipboard->GetText();
-            if (strPtrVar.GetLength() > 0)
-            {
-                ClearShiftPressed();
-                if (startPosArg == endPosArg)
-                {
-                    GFxTextDocView::InsertPlainTextCommand cmdVar(startPosArg, strPtrVar.ToWStr(),
-                                                                  strPtrVar.GetLength());
-                    UPInt lenVar = pDocView->EditCommand(GFxTextDocView::Cmd_InsertPlainText, &cmdVar);
-                    newPosVar = startPosArg + lenVar;
-                }
-                else
-                {
-
-                    GFxTextDocView::ReplaceTextByPlainTextCommand cmdVar(startPosArg, endPosArg, strPtrVar.ToWStr(),
-                                                                         strPtrVar.GetLength());
-                    UPInt lenVar = pDocView->EditCommand(GFxTextDocView::Cmd_ReplaceTextByPlainText, &cmdVar);
-                    newPosVar = startPosArg + lenVar;
-                }
-            }
-        }
-    }
-    return newPosVar;
-}
-
-#ifndef GFC_NO_IME_SUPPORT
-GFxTextCompositionString *GFxTextEditorKit::CreateCompositionString()
-{
-    pComposStr = *new GFxTextCompositionString(this);
-    return pComposStr;
-}
-
-#endif
-
 UPInt GFxTextEditorKit::TextPos2GlyphPos(UPInt textPosArg)
 {
 #ifndef GFC_NO_IME_SUPPORT
@@ -110,47 +39,6 @@ UPInt GFxTextEditorKit::GlyphPos2TextPos(UPInt glyphPosArg)
     return glyphPosArg;
 }
 
-#ifndef GFC_NO_IME_SUPPORT
-GFxTextCompositionString::GFxTextCompositionString(GFxTextEditorKit *peditorKit)
-    : pEditorKit(peditorKit), pAllocator(pEditorKit->GetDocument()->GetAllocator()),
-      String(peditorKit->GetDocument()->GetAllocator()), CursorPos(0), HasHighlightingFlag(false), HighlightIdsUsed(0)
-{
-    GFxTextFormat fmt;
-    const GFxTextFormat *pdefFmt = peditorKit->GetDocument()->GetDefaultTextFormat();
-    if (!pdefFmt)
-        pdefFmt = &fmt;
-    pDefaultFormat = *GetAllocator()->AllocateTextFormat(*pdefFmt);
-
-    String.AppendTermNull(GetAllocator(), pDefaultFormat);
-
-    GFxTextHighlighter *phighlighter = pEditorKit->GetDocument()->CreateHighlighterManager();
-    GASSERT(phighlighter);
-    for (UPInt i = 0; i < sizeof(HighlightIds) / sizeof(HighlightIds[0]); i++)
-    {
-        GFxTextHighlightDesc *pdesc;
-        GFxTextHighlightDesc desc;
-        desc.StartPos = 0;
-        desc.Offset = 0;
-        desc.Length = 0;
-        pdesc = phighlighter->CreateNewHighlighter(&desc);
-        GASSERT(pdesc);
-        HighlightIds[i] = pdesc->Id;
-    }
-
-    Styles = GetDefaultStyles();
-}
-
-GFxTextParagraph *GFxTextCompositionString::GetSourceParagraph()
-{
-    UPInt osVar = GetPosition();
-    GFxStyledText::ParagraphsIterator itVar =
-        pEditorKit->GetDocument()->GetStyledText()->GetParagraphByIndex(osVar, NULL);
-    if (!itVar.IsFinished())
-        return *itVar;
-    return NULL;
-}
-
-#endif
 // FUNCTION: 0x00998690 GFxTextIMEStyle::Unite
 
 #ifndef GFC_NO_IME_SUPPORT
@@ -368,7 +256,68 @@ void GFxTextEditorKit::CutToClipboard(UPInt startPosArg, UPInt endPosArg, bool u
     }
 }
 
-// FUNCTION: 0x00998AF0 GFxTextEditorKit::PasteFromClipboard
+// FUNCTION: 0x00998AF0
+UPInt GFxTextEditorKit::PasteFromClipboard(UPInt startPosArg, UPInt endPosArg, bool useRichClipboardArg)
+{
+    UPInt newPosVar = GFC_MAX_UPINT;
+    if (!IsReadOnly() && pClipboard)
+    {
+        if (endPosArg < startPosArg)
+        {
+            UPInt tVar = endPosArg;
+            endPosArg = startPosArg;
+            startPosArg = tVar;
+        }
+
+        if (useRichClipboardArg && pClipboard->ContainsRichText())
+        {
+
+            GPtr<GFxStyledText> strVar = pClipboard->GetStyledText();
+            if (strVar && strVar->GetLength() > 0)
+            {
+                ClearShiftPressed();
+                if (startPosArg == endPosArg)
+                {
+                    GFxTextDocView::InsertStyledTextCommand cmdVar(startPosArg, strVar);
+                    UPInt lenVar = pDocView->EditCommand(GFxTextDocView::Cmd_InsertStyledText, &cmdVar);
+                    newPosVar = startPosArg + lenVar;
+                }
+                else
+                {
+
+                    GFxTextDocView::ReplaceTextByStyledTextCommand cmdVar(startPosArg, endPosArg, strVar);
+                    UPInt lenVar = pDocView->EditCommand(GFxTextDocView::Cmd_ReplaceTextByStyledText, &cmdVar);
+                    newPosVar = startPosArg + lenVar;
+                }
+            }
+        }
+        else
+        {
+
+            const GFxWStringBuffer &strPtrVar = pClipboard->GetText();
+            if (strPtrVar.GetLength() > 0)
+            {
+                ClearShiftPressed();
+                if (startPosArg == endPosArg)
+                {
+                    GFxTextDocView::InsertPlainTextCommand cmdVar(startPosArg, strPtrVar.ToWStr(),
+                                                                  strPtrVar.GetLength());
+                    UPInt lenVar = pDocView->EditCommand(GFxTextDocView::Cmd_InsertPlainText, &cmdVar);
+                    newPosVar = startPosArg + lenVar;
+                }
+                else
+                {
+
+                    GFxTextDocView::ReplaceTextByPlainTextCommand cmdVar(startPosArg, endPosArg, strPtrVar.ToWStr(),
+                                                                         strPtrVar.GetLength());
+                    UPInt lenVar = pDocView->EditCommand(GFxTextDocView::Cmd_ReplaceTextByPlainText, &cmdVar);
+                    newPosVar = startPosArg + lenVar;
+                }
+            }
+        }
+    }
+    return newPosVar;
+}
 
 // FUNCTION: 0x00998C40
 UPInt GFxTextEditorKit::TextPos2GlyphOffset(UPInt textPosArg)
@@ -405,7 +354,18 @@ void GFxTextCompositionString::ClearHighlighting()
 #endif
 // FUNCTION: 0x00998CF0 CachedValue<GRect<float> >::SetValue
 
-// FUNCTION: 0x00998D60 GFxTextCompositionString::GetSourceParagraph
+#ifndef GFC_NO_IME_SUPPORT
+// FUNCTION: 0x00998D60
+GFxTextParagraph *GFxTextCompositionString::GetSourceParagraph()
+{
+    UPInt osVar = GetPosition();
+    GFxStyledText::ParagraphsIterator itVar =
+        pEditorKit->GetDocument()->GetStyledText()->GetParagraphByIndex(osVar, NULL);
+    if (!itVar.IsFinished())
+        return *itVar;
+    return NULL;
+}
+#endif
 
 // FUNCTION: 0x00998DA0
 void GFxTextCompositionString::Reformat()
@@ -1438,7 +1398,37 @@ void GFxTextEditorKit::SetSelection(UPInt startPosArg, UPInt endPosArg)
     pDocView->SetSelection(startPosArg, endPosArg);
 }
 
-// FUNCTION: 0x0099AA10 GFxTextCompositionString::GFxTextCompositionString
+#ifndef GFC_NO_IME_SUPPORT
+// FUNCTION: 0x0099AA10
+GFxTextCompositionString::GFxTextCompositionString(GFxTextEditorKit *peditorKit)
+    : pEditorKit(peditorKit), pAllocator(pEditorKit->GetDocument()->GetAllocator()),
+      String(peditorKit->GetDocument()->GetAllocator()), CursorPos(0), HasHighlightingFlag(false), HighlightIdsUsed(0)
+{
+    GFxTextFormat fmt;
+    const GFxTextFormat *pdefFmt = peditorKit->GetDocument()->GetDefaultTextFormat();
+    if (!pdefFmt)
+        pdefFmt = &fmt;
+    pDefaultFormat = *GetAllocator()->AllocateTextFormat(*pdefFmt);
+
+    String.AppendTermNull(GetAllocator(), pDefaultFormat);
+
+    GFxTextHighlighter *phighlighter = pEditorKit->GetDocument()->CreateHighlighterManager();
+    GASSERT(phighlighter);
+    for (UPInt i = 0; i < sizeof(HighlightIds) / sizeof(HighlightIds[0]); i++)
+    {
+        GFxTextHighlightDesc *pdesc;
+        GFxTextHighlightDesc desc;
+        desc.StartPos = 0;
+        desc.Offset = 0;
+        desc.Length = 0;
+        pdesc = phighlighter->CreateNewHighlighter(&desc);
+        GASSERT(pdesc);
+        HighlightIds[i] = pdesc->Id;
+    }
+
+    Styles = GetDefaultStyles();
+}
+#endif
 
 // FUNCTION: 0x0099AC50
 GFxTextCompositionString::~GFxTextCompositionString()
@@ -1452,4 +1442,11 @@ GFxTextCompositionString::~GFxTextCompositionString()
     String.FreeText(GetAllocator());
 }
 
-// FUNCTION: 0x0099AD00 GFxTextEditorKit::CreateCompositionString
+#ifndef GFC_NO_IME_SUPPORT
+// FUNCTION: 0x0099AD00
+GFxTextCompositionString *GFxTextEditorKit::CreateCompositionString()
+{
+    pComposStr = *new GFxTextCompositionString(this);
+    return pComposStr;
+}
+#endif

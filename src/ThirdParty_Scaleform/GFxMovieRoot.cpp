@@ -1776,8 +1776,6 @@ void GFxMouseState::UpdateState(const GFxInputEventsQueue::Entry *event)
     LastPosition = GPointF(event->Mouse.X, event->Mouse.Y);
 }
 
-GPtr<GFxASCharacter> (GFxMouseState::*EmitGFxMouseState_GetActiveEntity())();
-
 // FUNCTION: 0x00951750 std::garray<GFxMovieRoot::LevelInfo>::resize_impl
 template void GTL::garray<GFxMovieRoot::LevelInfo>::resize_impl(size_t);
 
@@ -1797,15 +1795,10 @@ static GFxTabIndexSortFunctor TabIndexOrder;
 
 // From src/ThirdParty_Scaleform/0x00952020_FUN_00952020.cpp
 // FUNCTION: 0x00952020 std::ghash_set<std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>::node_hashf,std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>::node_hashf> >::find_index_core<std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>::node_ref>
-template ptrdiff_t GASStringHash<GFxMovieRoot::StickyVarNode *>::container::find_index_core<
-    GTL::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_ref>(
-    const GTL::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_ref &, size_t) const;
 
 // FUNCTION: 0x00952090 std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>
 
 // FUNCTION: 0x009520E0 std::ghash_set::find_index_core
-template SPInt GASStringHash<GFxMovieRoot::InvokeAliasInfo>::container::find_index_core<GASString>(const GASString &,
-                                                                                                   size_t) const;
 
 // FUNCTION: 0x00952150
 void GFxMouseState::SetActiveEntity(GFxASCharacter *pent)
@@ -3150,6 +3143,19 @@ void GFxMovieRoot::ProcessLoadVars(GFxLoadQueueEntry *pentry, GFxLoadStates *pls
 }
 
 #pragma inline_depth()
+// FUNCTION: 0x00959520
+GFxMovieRoot::ActionQueueType::~ActionQueueType()
+{
+    Clear();
+    ActionEntry *pentry = pFreeEntry;
+    while (pentry)
+    {
+        ActionEntry *pnext = pentry->pNextEntry;
+        delete pentry;
+        pentry = pnext;
+    }
+}
+
 // FUNCTION: 0x00956780
 void GFxMovieRoot::ActionQueueType::AddToFreeList(ActionEntry *pentry)
 {
@@ -4245,19 +4251,6 @@ void GFxMovieRoot::ProcessLoadQueue()
     }
 }
 
-// FUNCTION: 0x00959520
-GFxMovieRoot::ActionQueueType::~ActionQueueType()
-{
-    Clear();
-    ActionEntry *pentry = pFreeEntry;
-    while (pentry)
-    {
-        ActionEntry *pnext = pentry->pNextEntry;
-        delete pentry;
-        pentry = pnext;
-    }
-}
-
 // FUNCTION: 0x00959590
 Float GFxMovieRoot::Advance(Float deltaT, UInt frameCatchUpCount)
 {
@@ -4808,7 +4801,7 @@ typedef GTL::ghash_node<GFxEventId, GTL::garray<GASValue>, GFxEventIdHashFunctor
 // FUNCTION: 0x0095B030 GFxMovieRoot::GetBackgroundAlpha
 
 // FUNCTION: 0x0095B050
-void *GFxMovieRoot::GetUserData() const
+inline void *GFxMovieRoot::GetUserData() const
 {
     return UserData;
 }
@@ -4832,7 +4825,7 @@ void *GFxMovieRoot::GetUserData() const
 // FUNCTION: 0x0095B170 GFxMovieRoot::SetSafeRect
 
 // FUNCTION: 0x0095B1C0
-void GFxMovieRoot::SetBackgroundAlpha(Float alpha)
+inline void GFxMovieRoot::SetBackgroundAlpha(Float alpha)
 {
     UByte value = (UByte)(int)(alpha * 255.0);
     if (value >= 255)
@@ -4845,6 +4838,56 @@ typedef GTL::ghash_node<GASString, GFxMovieRoot::InvokeAliasInfo, GASStringHashF
 template GFxMovieRoot::InvokeAliasInfo *GTL::ghash<
     GASString, GFxMovieRoot::InvokeAliasInfo, GASStringHashFunctor, InvokeAliasNode,
     GTL::ghashset_entry<InvokeAliasNode, InvokeAliasNode::node_hashf> >::get(const GASString &);
+
+// From src/ThirdParty_Scaleform/0x0095B470_FUN_0095B470.cpp
+// FUNCTION: 0x0095B470
+GFxMovieRoot::~GFxMovieRoot()
+{
+    GPtr<GFxIMEManager> pimeManager = GetIMEManager();
+    if (pimeManager && pimeManager->IsMovieActive(this))
+        pimeManager->ClearActiveMovie();
+
+    delete pIMECandidateListStyle;
+
+    pFontManagerStates = 0;
+
+    if (pLevel0Movie)
+    {
+        pGlobalContext->GetStringManager()->SetLeakReportLog(pLevel0Movie->GetLog(), pLevel0Def->GetFileURL());
+    }
+
+    ShutdownTimers();
+
+    for (UPInt i = MovieLevels.size(); i > 0; --i)
+        MovieLevels[i - 1].pSprite->ClearDisplayList();
+
+    for (UPInt i = MovieLevels.size(); i > 0; --i)
+        MovieLevels[i - 1].pSprite->ForceShutdown();
+
+    MovieLevels.clear();
+
+    ClearStickyVariables();
+
+    delete pRetValHolder;
+
+    while (pLoadQueueHead)
+    {
+        GFxLoadQueueEntry *pentry = pLoadQueueHead;
+        pLoadQueueHead = pentry->pNext;
+        delete pentry;
+    }
+
+    while (pLoadQueueMTHead)
+    {
+        GFxLoadQueueEntryMT *pentry = pLoadQueueMTHead;
+        pLoadQueueMTHead = pentry->pNext;
+        delete pentry;
+    }
+
+    *(GFxMovieRoot **)((UByte *)pGlobalContext.GetPtr() + 0x27C) = 0;
+
+    delete pInvokeAliases;
+}
 
 // Restarts the movie: releases every level, reloads the level-0 definition into a new root sprite and replays
 // the mouse cursor state to the user event handler.
@@ -4913,56 +4956,6 @@ void GFxMovieRoot::Restart()
 
     Advance(0.0f, 0);
     DirtyFlag = true;
-}
-
-// From src/ThirdParty_Scaleform/0x0095B470_FUN_0095B470.cpp
-// FUNCTION: 0x0095B470
-GFxMovieRoot::~GFxMovieRoot()
-{
-    GPtr<GFxIMEManager> pimeManager = GetIMEManager();
-    if (pimeManager && pimeManager->IsMovieActive(this))
-        pimeManager->ClearActiveMovie();
-
-    delete pIMECandidateListStyle;
-
-    pFontManagerStates = 0;
-
-    if (pLevel0Movie)
-    {
-        pGlobalContext->GetStringManager()->SetLeakReportLog(pLevel0Movie->GetLog(), pLevel0Def->GetFileURL());
-    }
-
-    ShutdownTimers();
-
-    for (UPInt i = MovieLevels.size(); i > 0; --i)
-        MovieLevels[i - 1].pSprite->ClearDisplayList();
-
-    for (UPInt i = MovieLevels.size(); i > 0; --i)
-        MovieLevels[i - 1].pSprite->ForceShutdown();
-
-    MovieLevels.clear();
-
-    ClearStickyVariables();
-
-    delete pRetValHolder;
-
-    while (pLoadQueueHead)
-    {
-        GFxLoadQueueEntry *pentry = pLoadQueueHead;
-        pLoadQueueHead = pentry->pNext;
-        delete pentry;
-    }
-
-    while (pLoadQueueMTHead)
-    {
-        GFxLoadQueueEntryMT *pentry = pLoadQueueMTHead;
-        pLoadQueueMTHead = pentry->pNext;
-        delete pentry;
-    }
-
-    *(GFxMovieRoot **)((UByte *)pGlobalContext.GetPtr() + 0x27C) = 0;
-
-    delete pInvokeAliases;
 }
 
 // Registers the object or character and the function Invoke calls for an alias name.

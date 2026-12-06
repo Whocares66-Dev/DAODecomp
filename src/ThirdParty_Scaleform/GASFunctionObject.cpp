@@ -182,10 +182,6 @@ template <> GASPrototype<GASObject>::GASPrototype(GASStringContext *psc, GASObje
 
 // From src/ThirdParty_Scaleform/0x00980FA0_FUN_00980FA0.cpp
 // FUNCTION: 0x00980FA0 GASEnvironment::CallTop
-GASValue (GASEnvironment::*EmitEnvCallTop())(int) const
-{
-    return &GASEnvironment::CallTop;
-}
 
 // From src/ThirdParty_Scaleform/0x00981020_FUN_00981020.cpp
 // FUNCTION: 0x00981020
@@ -422,7 +418,7 @@ GASAsFunctionObject::GASAsFunctionObject(GASEnvironment *penv, GASActionBuffer *
 
 // From src/ThirdParty_Scaleform/0x00981AA0_FUN_00981AA0.cpp
 // FUNCTION: 0x00981AA0
-GASObject *GASAsFunctionObject::CreateNewObject(GASEnvironment *penv) const throw()
+inline GASObject *GASAsFunctionObject::CreateNewObject(GASEnvironment *penv) const throw()
 {
     return new GASObject(penv);
 }
@@ -438,7 +434,7 @@ static __forceinline int MinInt(int a, int b)
 }
 
 // FUNCTION: 0x00981B70
-void GASAsFunctionObject::Invoke(const GASFnCall &fn, GASLocalFrame *localFrame, const char *pmethodName) throw()
+inline void GASAsFunctionObject::Invoke(const GASFnCall &fn, GASLocalFrame *localFrame, const char *pmethodName) throw()
 {
     GPtr<GFxASCharacter> targetCh;
     GPtr<GFxASCharacter> prevTarget;

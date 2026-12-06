@@ -533,7 +533,7 @@ GFxEditTextCharacter::TextDocumentListener::TextDocumentListener()
 }
 
 // FUNCTION: 0x009208D0
-void GFxEditTextCharacter::TextDocumentListener::View_OnChanged(GFxTextDocView &)
+inline void GFxEditTextCharacter::TextDocumentListener::View_OnChanged(GFxTextDocView &)
 {
     GFxEditTextCharacter *owner = reinterpret_cast<GFxEditTextCharacter *>(
         reinterpret_cast<char *>(this) - offsetof(GFxEditTextCharacter, TextDocListener));
