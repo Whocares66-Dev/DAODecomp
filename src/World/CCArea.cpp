@@ -4006,8 +4006,7 @@ int CCArea::ReadPlaceableList(unsigned int *areStruct, Gff4::BlockRef *saveStruc
                 rooms[1] = room2;
                 waitingPlaceables.push_back(placeable);
                 if (placeable->trapFlag)
-                    reinterpret_cast<std::vector<unsigned long> &>(trapIds).push_back(
-                        placeable->CGameObject_data.Get());
+                    trapIds.push_back(placeable->CGameObject_data.Get());
             }
             return 1;
         }
@@ -4030,8 +4029,7 @@ int CCArea::ReadPlaceableList(unsigned int *areStruct, Gff4::BlockRef *saveStruc
                 {
                     waitingPlaceables.push_back(placeable);
                     if (placeable->trapFlag)
-                        reinterpret_cast<std::vector<unsigned long> &>(trapIds).push_back(
-                            placeable->CGameObject_data.Get());
+                        trapIds.push_back(placeable->CGameObject_data.Get());
                 }
             }
         }
@@ -4635,6 +4633,8 @@ void CCArea::GetDoorsBetweenRooms(unsigned int roomA, unsigned int roomB, std::v
         }
     }
 }
+
+template <> Math::CollisionOutputParameter &std::vector<Math::CollisionOutputParameter>::operator[](size_type index);
 
 // FUNCTION: 0x006851D0
 bool CCArea::RaycastAllSegmentWalk(__m128 *a, __m128 *b, __m128 *outA, __m128 *outB, HitInfo *info)
@@ -6850,3 +6850,27 @@ template <> void Map<int, ECBase::ECDynArray<void *> *>::MapEraseDeleteVector(co
         entries.erase(found);
     }
 }
+
+// FUNCTION: 0x005CFC70 std::vector<Math::CollisionOutputParameter>::operator[]
+template <> Math::CollisionOutputParameter &std::vector<Math::CollisionOutputParameter>::operator[](size_type index)
+{
+    ECBase::ECDynArray<Math::CollisionOutputParameter> *self =
+        static_cast<ECBase::ECDynArray<Math::CollisionOutputParameter> *>(this);
+    if (index < self->InlineSize())
+        return self->CheckedAt(index);
+    return g_collisionOutputParameter;
+}
+
+// FUNCTION: 0x005B7170
+template <> void *ECBase::ECDynArray<MinimapLink>::At(unsigned int index)
+{
+    return GetOrDefault(index);
+}
+
+template <class T> bool WStringMap<T>::Contains(const ECBase::ECString &key)
+{
+    return map.find(key) != map.end();
+}
+
+// FUNCTION: 0x005B8710 WStringMap<int>::WStringMap
+template WStringMap<int>::WStringMap(int);
