@@ -8,12 +8,6 @@ using SmartData::Attribute;
 
 typedef Attribute<AbilityInstance *, SmartData::PointerMemberLookup> AbilityAttribute;
 
-// FUNCTION: 0x0062B0C0 ECBase::ECDynArray<QueuedAbility>::Contains
-template bool ECBase::ECDynArray<QueuedAbility>::Contains(const QueuedAbility &);
-
-// FUNCTION: 0x0062B140 ECBase::ECDynArray<QueuedAbility>::IndexOf
-template int ECBase::ECDynArray<QueuedAbility>::IndexOf(const QueuedAbility &);
-
 // FUNCTION: 0x0062CD70 ECBase::ECDynArray<SmartData::Attribute<AbilityInstance*,SmartData::PointerMemberLookup> >::ECDynArray
 template ECBase::ECDynArray<AbilityAttribute>::ECDynArray(const ECBase::ECDynArray<AbilityAttribute> &);
 

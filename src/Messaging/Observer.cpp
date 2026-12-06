@@ -12,7 +12,9 @@
 #undef _interlockedbittestandset
 #undef _interlockedbittestandreset
 
-extern Multithreading::Mutex g_observerMutex;
+// FUNCTION: 0x00ACEE10 `dynamic initializer for 'g_observerMutex''
+// FUNCTION: 0x00AD58C0 `dynamic atexit destructor for 'g_observerMutex''
+Multithreading::Mutex g_observerMutex(1, 0);
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 

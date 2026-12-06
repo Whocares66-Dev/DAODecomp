@@ -13,36 +13,8 @@ inline Resources::~Resources()
     Release();
 }
 
-#include "GUI/DragonAgeGUISystem.h"
-#include "CClientExoApp.h"
-#include "ECBase/ECString.h"
-#include "PopupData.h"
-#include "Graphics/IRenderableNode.h"
-#include "CCArea.h"
-#include "Messages/MessageFactoryRegistry.h"
-#include "GMemory.h"
-#include "GraphicsStructures/Object.h"
-#include "GraphicsStructures/ObjectNodeEmitter.h"
-#include "VfxManager.h"
-#include "CCVisualEffect.h"
-#include "CCCreature.h"
-#include "CAppearance.h"
-#include "CRules.h"
-
-// From src/GUI/0x005108E0_GUI_InstallScaleformAllocators.cpp
-// Candidate for 0x005108E0 GUI::InstallScaleformAllocators. Check: python
-// tools/daocheck.py <this file>
-
 namespace GUI
 {
-class ScaleformMemoryAllocator;
-
-extern ScaleformMemoryAllocator g_scaleformAllocator;
-
-class ScaleformDebugMemoryAllocator;
-
-extern ScaleformDebugMemoryAllocator g_scaleformDebugAllocator;
-
 // FUNCTION: 0x00522F50
 ScaleformResourceFile::~ScaleformResourceFile()
 {
@@ -199,6 +171,8 @@ SInt GUI::ScaleformResourceFile::Write(const UByte *, SInt)
     return 0;
 }
 
+// FUNCTION: 0x00ACF510 `dynamic initializer for 'GUI::ScaleformResourceFile::s_path''
+// FUNCTION: 0x00AD5CA0 `dynamic atexit destructor for 'GUI::ScaleformResourceFile::s_path''
 ECBase::PoolCharString GUI::ScaleformResourceFile::s_path;
 
 // the exe folds this trivial body with Stub::ReturnTrue (0x004137C0)
