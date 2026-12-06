@@ -70,6 +70,42 @@ static __forceinline unsigned int GetSessionEntryPingSend(CNetLayerSessionListEn
     return k < 4 ? entries[i].pingSendTicks[k] : 0xffffffff;
 }
 
+// Network packet/buffer and calendar/timeout constants (GOG .rdata 0x00B58BC4..0x00B58C3F, 124 B).
+namespace NetLayerConfig
+{
+extern const int kMinPacketSize = 0;
+extern const int kMaxUdpPayloadSize = 1340;
+extern const int kMaxMessageSize = 32000;
+extern const int kMaxShortValue = 32767;
+extern const int kMinChannelCount = 1;
+extern const int kChannelCount = 6;
+extern const int kPacketHeaderSize = 12;
+extern const int kDefaultProtocolVersion = 1;
+extern const int kMinPlayerCount = 1;
+extern const int kUdpIpHeaderSize = 28;
+extern const int kMinHour = 0;
+extern const int kMaxHour = 23;
+extern const int kHoursMax = 23;
+extern const int kMinMinute = 0;
+extern const int kMaxMinute = 59;
+extern const int kMinutesMax = 59;
+extern const int kMinSecond = 0;
+extern const int kSecondsWindow = 56;
+extern const int kMaxSecond = 59;
+extern const int kMinMillisecond = 0;
+extern const int kBaseMillisecond = 0;
+extern const int kMaxMillisecond = 999;
+extern const int kMonthsPerYear = 12;
+extern const int kDaysPerMonth = 28;
+extern const int kDaysPerYear = 336;
+extern const int kHoursPerDay = 24;
+extern const int kMinutesPerHour = 60;
+extern const int kMillisecondsPerSecond = 1000;
+extern const int kMillisecondsPerMinute = 60000;
+extern const int kDefaultPingIntervalMs = 1000;
+extern const int kInvalidConnectionResult = -2;
+} // namespace NetLayerConfig
+
 extern const unsigned int DAT_00B58E0C;
 
 // FUNCTION: 0x00A32E90

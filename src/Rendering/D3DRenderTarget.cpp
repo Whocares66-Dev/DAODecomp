@@ -26,6 +26,11 @@ inline Graphics::RenderTarget::~RenderTarget()
 
 namespace D3DDriver
 {
+// Pixel format byte-size table emitted in D3DRenderTarget's .rdata (GOG 0x00B2EA08..0x00B2EAAB, 164 B).
+extern const unsigned int s_renderTargetFormatElementSize[41] = {2, 4, 4, 4, 4, 1, 4, 4, 4,  4,  4,  8,  1,  2,
+                                                                 2, 2, 4, 4, 8, 2, 4, 4, 8,  16, 16, 16, 16, 4,
+                                                                 4, 4, 0, 2, 4, 8, 4, 8, 32, 2,  16, 8,  16};
+
 unsigned ToD3DXImageFileFormat(unsigned format);
 
 } // namespace D3DDriver

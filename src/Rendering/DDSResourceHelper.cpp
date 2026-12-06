@@ -40,6 +40,46 @@ template __declspec(noinline) TexManager::TextureLoadTask *&stdext::hash_map<
 
 namespace TexManager
 {
+namespace DDS
+{
+// DDS header, flag, and FourCC constants emitted before s_formatInfo (GOG .rdata 0x00B2B354..0x00B2B3DF, 140 B).
+extern const unsigned int kDdsMagic = 0x20534444u;
+extern const unsigned int kDdsHeaderSize = 0x0000007Cu;
+extern const unsigned int kDdsPixelFormatSize = 0x00000020u;
+extern const unsigned int kDdsdCaps = 0x00000001u;
+extern const unsigned int kDdsdHeight = 0x00000002u;
+extern const unsigned int kDdsdWidth = 0x00000004u;
+extern const unsigned int kDdsdPitch = 0x00000008u;
+extern const unsigned int kDdsdPixelFormat = 0x00001000u;
+extern const unsigned int kDdsdMipMapCount = 0x00020000u;
+extern const unsigned int kDdsdLinearSize = 0x00080000u;
+extern const unsigned int kDdsdDepth = 0x00800000u;
+extern const unsigned int kDdpfAlphaPixels = 0x00000001u;
+extern const unsigned int kDdpfFourCC = 0x00000004u;
+extern const unsigned int kDdpfIndexed = 0x00000020u;
+extern const unsigned int kDdpfRgb = 0x00000040u;
+extern const unsigned int kDdsCapsComplex = 0x00000008u;
+extern const unsigned int kDdsCapsTexture = 0x00001000u;
+extern const unsigned int kDdsCapsMipMap = 0x00400000u;
+extern const unsigned int kDdsCaps2CubeMap = 0x00000200u;
+extern const unsigned int kDdsCaps2CubeMapPositiveX = 0x00000400u;
+extern const unsigned int kDdsCaps2CubeMapNegativeX = 0x00000800u;
+extern const unsigned int kDdsCaps2CubeMapPositiveY = 0x00001000u;
+extern const unsigned int kDdsCaps2CubeMapNegativeY = 0x00002000u;
+extern const unsigned int kDdsCaps2CubeMapPositiveZ = 0x00004000u;
+extern const unsigned int kDdsCaps2CubeMapNegativeZ = 0x00008000u;
+extern const unsigned int kDdsCaps2Volume = 0x00200000u;
+extern const unsigned int kFourCCDXT1 = 0x31545844u;
+extern const unsigned int kFourCCDXT2 = 0x32545844u;
+extern const unsigned int kFourCCDXT3 = 0x33545844u;
+extern const unsigned int kFourCCDXT4 = 0x34545844u;
+extern const unsigned int kFourCCDXT5 = 0x35545844u;
+extern const unsigned int kFourCCATI2 = 0x32495441u;
+extern const unsigned int kFourCCA16B16G16R16FXenon = 0x1A200071u;
+extern const unsigned int kFourCCA16B16G16R16FExpandXenon = 0x1A20007Cu;
+extern const unsigned int kFourCCA16B16G16R16F = 0x00000071u;
+} // namespace DDS
+
 Graphics::TextureVolume *CreateVolumeTextureFallback(const DDSFileHeader *, const void *, Graphics::GraphicsDriver *,
                                                      const DDSFormat *, int);
 
