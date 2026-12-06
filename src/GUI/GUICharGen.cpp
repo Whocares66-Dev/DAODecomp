@@ -2594,8 +2594,10 @@ namespace GUI
 {
 namespace AddAppearanceSlider
 {
-// The fallback row's LocString is initialized at startup.
-GUIPaperdoll::SliderEntry s_defaultSliderEntry;
+// 0x00C36BB8 is ECBase::ECDynArray<GUIPaperdoll::SliderEntry>::s_default (a COMDAT static
+// template member, so GUICharGen.obj has Pn=0 and emits 0 zero slots in .CRT$XCU); selectany
+// preserves its COMDAT linkage while keeping the DAOAddressLibrary name s_defaultSliderEntry.
+__declspec(selectany) GUIPaperdoll::SliderEntry s_defaultSliderEntry;
 
 } // namespace AddAppearanceSlider
 

@@ -1,4 +1,5 @@
 #include "PCH/ResourcesPCH.h"
+
 #include "XMLParser2/SimpleXMLBuilderHelper.h"
 #include "ECFileAccess/FileAccess.h"
 #include "XMLParser2/SimpleXMLBuilder.h"
@@ -67,6 +68,9 @@ XMLParser2::SimpleXMLBuilderHelper::SimpleXMLBuilderHelper(void *name, bool from
         }
     }
 }
+
+// Defined in other translation units (e.g., src/Resources/DirectorySource.cpp).
+template <> ECBase::ECDynArray<ECBase::ECString>::~ECDynArray();
 
 // FUNCTION: 0x008521D0
 XMLParser2::SimpleXMLBuilder::~SimpleXMLBuilder()

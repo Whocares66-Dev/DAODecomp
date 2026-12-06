@@ -311,6 +311,10 @@ StringMap<Math::VectorUA4f, ECBase::ECString>::Cursor StringMap<Math::VectorUA4f
     return result;
 }
 
+template <> inline ECBase::ECList<void *>::ECList(CopyFallback, void *const &value) : defaultValue(value)
+{
+}
+
 // FUNCTION: 0x004C5C60
 template <> Core::ListQueue<void *>::ListQueue(void *fallback) : ECBase::ECList<void *>(CopyFallback(), fallback)
 {
@@ -619,8 +623,6 @@ bool ECResMan::ResMan::RegisterSourceMaker(unsigned int kind, void *maker)
 }
 
 // FUNCTION: 0x004C68E0 std::list<ECBase::ECString>::push_back
-
-template <> ECBase::ECDynArray<ECBase::ECString>::ECDynArray(unsigned int);
 
 // From src/Resources/0x004C6920_ECResMan_ResMan_RescanDirectorySources.cpp
 // FUNCTION: 0x004C6920

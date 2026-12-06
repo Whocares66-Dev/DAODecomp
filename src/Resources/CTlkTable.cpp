@@ -146,7 +146,14 @@ void *TlkFile::FindString(unsigned int key)
     return 0;
 }
 
-// FUNCTION: 0x004E4950 std::vector<CTlkTable::TlkEntry>::_Ufill
+// FUNCTION: 0x004E4950
+template <>
+std::vector<CTlkTable::TlkEntry>::pointer std::vector<CTlkTable::TlkEntry>::_Ufill(pointer _Ptr, size_type _Count,
+                                                                                   const CTlkTable::TlkEntry &_Val)
+{
+    _STDEXT unchecked_uninitialized_fill_n(_Ptr, _Count, _Val, this->_Alval);
+    return (_Ptr + _Count);
+}
 
 // FUNCTION: 0x004E4990
 bool CTlkTable::GetString(unsigned int strref, ECBase::ECString *out, int unused)
@@ -191,6 +198,10 @@ bool CTlkTable::UnloadFile(const ECBase::ECString &name)
     return true;
 }
 
+template <> ECBase::ECDynArray<CTlkTable::TlkEntry>::~ECDynArray()
+{
+}
+
 // FUNCTION: 0x004E4CA0
 CTlkTable::~CTlkTable()
 {
@@ -213,7 +224,11 @@ inline Messages::ClassInfo *CTlkTable::GetClassInfo()
 // Entry through the secondary Observer base adjusts this by eight bytes.
 // FUNCTION: 0x004E4DD0 [thunk]:CTlkTable::`vector deleting destructor'
 
-// FUNCTION: 0x004E4E10 std::vector<CTlkTable::TlkEntry>::clear
+// FUNCTION: 0x004E4E10
+template <> void std::vector<CTlkTable::TlkEntry>::clear()
+{
+    erase(begin(), end());
+}
 
 // FUNCTION: 0x004E4E50
 bool CTlkTable::HandleMessage_RimUnloadedMessage(const RimUnloadedMessage &msg)
@@ -253,12 +268,86 @@ void CTlkTable::RegisterHandler_RimUnloadedMessage()
 
 // FUNCTION: 0x004E5210 CTlkTable::`scalar deleting destructor'
 
-// FUNCTION: 0x004E5230 std::vector<CTlkTable::TlkEntry>::insert
-// FUNCTION: 0x004E52E0 std::vector<CTlkTable::TlkEntry>::resize
-// FUNCTION: 0x004E5400 std::vector<CTlkTable::TlkEntry>::operator=
-// FUNCTION: 0x004E5570 std::vector<CTlkTable::TlkEntry>::push_back
-// FUNCTION: 0x004E5610 ECBase::ECDynArray<CTlkTable::TlkEntry>::ECDynArray
-// FUNCTION: 0x004E5670 ECBase::ECDynArray<CTlkTable::TlkEntry>::ECDynArray
+// FUNCTION: 0x004E5230
+template <>
+std::vector<CTlkTable::TlkEntry>::iterator std::vector<CTlkTable::TlkEntry>::insert(iterator _Where,
+                                                                                    const CTlkTable::TlkEntry &_Val)
+{
+    size_type _Off = size() == 0 ? 0 : _Where - begin();
+    _Insert_n(_Where, (size_type)1, _Val);
+    return (begin() + _Off);
+}
+
+// FUNCTION: 0x004E52E0
+template <> void std::vector<CTlkTable::TlkEntry>::resize(size_type _Newsize, CTlkTable::TlkEntry _Val)
+{
+    if (size() < _Newsize)
+        _Insert_n(end(), _Newsize - size(), _Val);
+    else if (_Newsize < size())
+        erase(begin() + _Newsize, end());
+}
+// FUNCTION: 0x004E5400
+template <>
+std::vector<CTlkTable::TlkEntry> &std::vector<CTlkTable::TlkEntry>::operator=(
+    const std::vector<CTlkTable::TlkEntry> &_Right)
+{
+    if (this != &_Right)
+    {
+        if (_Right.size() == 0)
+            clear();
+        else if (_Right.size() <= size())
+        {
+            pointer _Ptr = _STDEXT unchecked_copy(_Right._Myfirst, _Right._Mylast, _Myfirst);
+            _Destroy(_Ptr, _Mylast);
+            _Mylast = _Myfirst + _Right.size();
+        }
+        else if (_Right.size() <= capacity())
+        {
+            pointer _Ptr = _Right._Myfirst + size();
+            _STDEXT unchecked_copy(_Right._Myfirst, _Ptr, _Myfirst);
+            _Mylast = _Ucopy(_Ptr, _Right._Mylast, _Mylast);
+        }
+        else
+        {
+            if (_Myfirst != 0)
+            {
+                _Destroy(_Myfirst, _Mylast);
+                this->_Alval.deallocate(_Myfirst, _Myend - _Myfirst);
+            }
+            if (_Buy(_Right.size()))
+                _Mylast = _Ucopy(_Right._Myfirst, _Right._Mylast, _Myfirst);
+        }
+    }
+    return (*this);
+}
+
+// FUNCTION: 0x004E5570
+template <> void std::vector<CTlkTable::TlkEntry>::push_back(const CTlkTable::TlkEntry &_Val)
+{
+    if (size() < capacity())
+        _Mylast = _Ufill(_Mylast, 1, _Val);
+    else
+        insert(end(), _Val);
+}
+
+template <> inline std::vector<CTlkTable::TlkEntry>::vector() : _Mybase(), _Myfirst(0), _Mylast(0), _Myend(0)
+{
+}
+
+// FUNCTION: 0x004E5610
+template <> ECBase::ECDynArray<CTlkTable::TlkEntry>::ECDynArray(const ECDynArray &other)
+{
+    static_cast<std::vector<CTlkTable::TlkEntry> &>(*this).operator=(other);
+}
+
+// FUNCTION: 0x004E5670
+template <> ECBase::ECDynArray<CTlkTable::TlkEntry>::ECDynArray(unsigned int count)
+{
+    if (count > 0)
+    {
+        this->resize(count, CTlkTable::TlkEntry());
+    }
+}
 
 // FUNCTION: 0x004E56E0
 template <> void ECBase::ECDynArray<CTlkTable::TlkEntry>::InsertAt(const CTlkTable::TlkEntry &value, unsigned int index)

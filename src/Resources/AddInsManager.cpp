@@ -881,8 +881,12 @@ void AddInsManager::ResetWorkingEntry()
     }
 }
 
-// FUNCTION: 0x005F1F10 ECBase::ECDynArray<AddInsManager::AddInEntry>::RemoveAt
-template void ECBase::ECDynArray<AddInsManager::AddInEntry>::RemoveAt(unsigned int index);
+// FUNCTION: 0x005F1F10
+template <> void ECBase::ECDynArray<AddInsManager::AddInEntry>::RemoveAt(unsigned int index)
+{
+    if (this->_Myfirst != 0 && index < this->size())
+        this->erase(this->begin() + index, this->begin() + index + 1);
+}
 
 // FUNCTION: 0x005F1FC0
 AddInXmlEntry::~AddInXmlEntry()
@@ -1688,12 +1692,51 @@ bool AddInsManager::ParseAddInItemWithStrref(TiXmlNode *node)
     return result;
 }
 
+template <> inline void std::vector<AddInXmlEntry>::_Destroy(pointer _First, pointer _Last)
+{
+    for (; _First != _Last; ++_First)
+        this->_Alval.destroy(_First);
+}
+
+template <> inline void std::vector<AddInXmlEntry>::_Tidy()
+{
+    if (_Myfirst != 0)
+    {
+        _Destroy(_Myfirst, _Mylast);
+        this->_Alval.deallocate(_Myfirst, _Myend - _Myfirst);
+    }
+    _Myfirst = 0;
+    _Mylast = 0;
+    _Myend = 0;
+}
+
+template <> inline std::vector<AddInXmlEntry>::~vector()
+{
+    _Tidy();
+}
+
+template <> inline ECBase::ECDynArray<AddInXmlEntry>::~ECDynArray()
+{
+}
+
 // FUNCTION: 0x005F8AF0
 AddInsManager::~AddInsManager()
 {
 }
 
-// FUNCTION: 0x005F8D50 ECBase::ECDynArray<AddInRecord>::Clear
+// FUNCTION: 0x005F8D50
+template <> void ECBase::ECDynArray<AddInRecord>::Clear(bool release)
+{
+    if (release)
+    {
+        clear();
+        std::vector<AddInRecord>().swap(*this);
+    }
+    else if (InlineSize() != 0)
+    {
+        resize(0);
+    }
+}
 
 // FUNCTION: 0x005F8ED0
 template <> void ECBase::ECDynArray<AddInXmlEntry>::Clear(bool release)

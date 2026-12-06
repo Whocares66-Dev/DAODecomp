@@ -175,6 +175,12 @@ void Gff4::Field::SwapEndian()
     } while (n != 0);
 }
 
+template <>
+inline std::pair<Gff4::FlatFile *, unsigned int>::pair(Gff4::FlatFile *const &_Val1, const unsigned int &_Val2)
+    : first(_Val1), second(_Val2)
+{
+}
+
 // FUNCTION: 0x00A2A5E0
 std::pair<Gff4::FlatFile *, unsigned> Gff4::FlatFile::GetBlockRef(unsigned offset)
 {
@@ -544,7 +550,19 @@ void Gff4::SwapImageEndian(void *image, unsigned int size)
     Endian::SwapUInt32(&header->dataBase);
 }
 
-// FUNCTION: 0x00A2BA50 ECBase::ECDynArray<unsigned char>::Clear
+// FUNCTION: 0x00A2BA50
+template <> void ECBase::ECDynArray<unsigned char>::Clear(bool release)
+{
+    if (release)
+    {
+        clear();
+        std::vector<unsigned char>().swap(*this);
+    }
+    else if (InlineSize() != 0)
+    {
+        resize(0);
+    }
+}
 
 // FUNCTION: 0x00A2BB00
 Gff4::Template Gff4::FlatFile::MakeAlignedStruct(Template value)
