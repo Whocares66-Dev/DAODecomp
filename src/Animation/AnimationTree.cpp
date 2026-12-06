@@ -497,3 +497,5 @@ void ModelAnimationTree::Entry::SetPreviousTime(float *seconds)
     double r = t / (double)GetClipLength();
     previousTime = (unsigned short)(int)r;
 }
+
+// FUNCTION: 0x004572A0 ECBase::ECDynArray<unsigned int>::ReserveIfAboveSize

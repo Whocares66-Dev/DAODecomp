@@ -150,3 +150,5 @@ GuiExternal::SendMessageResult GuiExternal::BuildSendMessage(const GFxValue *arg
     }
     return SendMessageResult(0, 0);
 }
+
+// FUNCTION: 0x00474FD0 Messages::MessageFactoryEntry::~MessageFactoryEntry

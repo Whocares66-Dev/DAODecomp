@@ -1149,3 +1149,5 @@ void *Eclipse::PlatformWin32::vf10()
 {
     return mainWindow;
 }
+
+// FUNCTION: 0x004601F0 WStringMap<void *>::Insert

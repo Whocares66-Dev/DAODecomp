@@ -15,3 +15,5 @@ Messages::Message *Messages::BindingTextRegistry::CreateByHash(unsigned int hash
 // FUNCTION: 0x00611A20 Messages::BindingTextRegistry::RegisterBindingText<GUI::InvokeCallbackMessage>
 template void Messages::BindingTextRegistry::RegisterBindingText<GUI::InvokeCallbackMessage>(
     const ECBase::ECString &name);
+
+// FUNCTION: 0x00606F30 Messages::BindingTextEntry::~BindingTextEntry

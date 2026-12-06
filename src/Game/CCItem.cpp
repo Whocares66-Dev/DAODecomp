@@ -2674,3 +2674,5 @@ ECBase::ECString DAT_00c36fb4(L"player");
 // FUNCTION: 0x00AD7AC0 `dynamic atexit destructor for 'DAT_00c37108''
 // FUNCTION: 0x00AD7AE0 `dynamic atexit destructor for 'DAT_00c37024''
 // FUNCTION: 0x00AD7AF0 `dynamic atexit destructor for 'DAT_00c36fb4''
+
+// FUNCTION: 0x0076A2A0 ECBase::ECDynArray<SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::operator!=

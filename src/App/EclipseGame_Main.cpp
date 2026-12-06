@@ -2624,3 +2624,5 @@ void SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute 
 // FUNCTION: 0x00AD5210 `dynamic atexit destructor for 'g_resourceSourceSkipNames''
 // FUNCTION: 0x00ACE1E0 `dynamic initializer for 'DAT_00c1d1a4''
 // FUNCTION: 0x00AD5200 `dynamic atexit destructor for 'DAT_00c1d1a4''
+
+// FUNCTION: 0x00401D80 SmartData::IAttribute::~IAttribute

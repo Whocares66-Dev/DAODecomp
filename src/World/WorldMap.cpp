@@ -1217,3 +1217,5 @@ CGameEffect &CGameEffect::operator=(const CGameEffect &source)
     aoeObjectId = s->aoeObjectId;
     return *this;
 }
+
+// FUNCTION: 0x00689AD0 SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>

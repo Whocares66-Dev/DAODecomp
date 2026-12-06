@@ -1790,3 +1790,5 @@ void EmitSmartDataJournalSetFromTextSpecializations(void *p)
         static_cast<EmitAttrT_277 *>(p)->EmitAttrT_277::SetFromText(static_cast<void *>(0));
     }
 }
+
+// FUNCTION: 0x006F1B90 SmartData::ArrayFromText<ECBase::ECDynArray<SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> > >

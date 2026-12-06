@@ -2533,3 +2533,5 @@ bool Renderer::FBTextureResource::Create()
     }
     return false;
 }
+
+// FUNCTION: 0x0081EEB0 ECBase::ECDynArray<Renderer::FrameBufferFilter *>::DeleteAll

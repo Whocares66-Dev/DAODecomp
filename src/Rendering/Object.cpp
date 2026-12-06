@@ -5373,3 +5373,5 @@ unsigned int GraphicsStructures::Object::GetColumnCount()
 // FUNCTION: 0x0054CB50 ECBase::ECDynArray<GraphicsStructures::EmitterAttachmentShape>::Clear
 
 // FUNCTION: 0x0054EB00 Multithreading::SynchSafePointer<GraphicsStructures::Morph>::SynchSafePointer<GraphicsStructures::Morph>
+
+// FUNCTION: 0x00546850 ECBase::ECDynArray<GraphicsStructures::ExportValue>::GetSize

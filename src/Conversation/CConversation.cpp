@@ -2005,3 +2005,5 @@ bool Conversation::PlayStartLine()
 __declspec(noinline) void Conversation::OnMissingSpeaker(int)
 {
 }
+
+// FUNCTION: 0x008663A0 ECBase::ECDynArray<unsigned int>::VectorContains

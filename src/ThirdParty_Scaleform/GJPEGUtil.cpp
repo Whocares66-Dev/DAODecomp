@@ -579,3 +579,6 @@ GJPEGOutput *GJPEGSystem_jpeglib::CreateOutput(GFile *stream)
         return new GJPEGOutputImpl_jpeglib(stream);
     return 0;
 }
+
+// The jpeglib-based system installed by GFxJpegSupport::GFxJpegSupport.
+GJPEGSystem_jpeglib g_jpegSystemInstance;

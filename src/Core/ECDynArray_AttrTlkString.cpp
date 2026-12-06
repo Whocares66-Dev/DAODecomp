@@ -46,3 +46,5 @@ template <> inline __declspec(noinline) void ECBase::ECDynArray<Attribute<TlkStr
 }
 extern __declspec(selectany) void (ECBase::ECDynArray<Attribute<TlkString> >::*const g_emit_AttrTlkString_Resize)(
     unsigned int) = &ECBase::ECDynArray<Attribute<TlkString> >::Resize;
+
+// FUNCTION: 0x006ED4B0 SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::operator=

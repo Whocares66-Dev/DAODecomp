@@ -3939,3 +3939,13 @@ MapWithDescriptor DAT_00c34384((LocString()));
 // FUNCTION: 0x00AD6BC0 `dynamic atexit destructor for 'DAT_00c34314''
 // FUNCTION: 0x00AD6BD0 `dynamic atexit destructor for 'DAT_00c3434c''
 // FUNCTION: 0x00AD6BE0 `dynamic atexit destructor for 'DAT_00c34384''
+
+// FUNCTION: 0x006336A0 std::operator==<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>,std::allocator<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> > >
+
+// FUNCTION: 0x00633730 ECBase::ECDynArray<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::operator==
+
+// FUNCTION: 0x00633750 ECBase::ECDynArray<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::operator!=
+
+// FUNCTION: 0x00639530 MessageFactoryRegistry::RegisterText<HideAlertMessage>
+
+// FUNCTION: 0x006395F0 MessageFactoryRegistry::RegisterText<HideUberAlertMessage>

@@ -64,16 +64,12 @@ __forceinline bool AdvanceShaderInstance(MaterialObjectInstance *&p)
 
 } // namespace Graphics
 
-template __declspec(noinline) bool std::vector<Graphics::MaterialTextureDeclaration>::empty() const;
-
 // The declarations' out-of-range element (destroyed by 0x00491460, the folded ~MaterialTextureDeclaration, which no
 // unit defines under its name): instantiated where that destructor is defined.
 extern template Graphics::MaterialTextureDeclaration
     ECBase::ECDynArray<Graphics::MaterialTextureDeclaration>::s_default;
 
 extern ECBase::ECString DAT_00c303a4;
-
-template __declspec(noinline) void Map<unsigned int, void *>::Tree::_Mybase::clear();
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
@@ -85,11 +81,6 @@ unsigned char Graphics::MaterialStateOverride::IsIdle()
 
 // FUNCTION: 0x004F25C0 Graphics::MaterialObjectInstance::IParameterValueProvider<Math::VectorUA4f>::~IParameterValueProvider
 template Graphics::MaterialObjectInstance::IParameterValueProvider<Math::VectorUA4f>::~IParameterValueProvider();
-
-// The memory scan calls the checked iterator increment out of line.
-#pragma inline_depth(2)
-
-#pragma inline_depth()
 
 // FUNCTION: 0x004F25D0 Graphics::MaterialObjectInstance::IParameterValueProvider<ECBase::ECDynArray<Math::VectorUA4f>>::~IParameterValueProvider
 template Graphics::MaterialObjectInstance::IParameterValueProvider<

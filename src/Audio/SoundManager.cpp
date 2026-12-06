@@ -3462,3 +3462,5 @@ const float SoundManager::s_stealthDuckingDecibels = -12.0f;
 const wchar_t *g_voiceCategoryNames[4] = {L"VOconversation", L"VOambient", L"VOambient_ss", L"VOnarration"};
 
 SoundManager *SoundManager::s_instance;
+
+// FUNCTION: 0x005B81E0 ECBase::ECDynArray<std::pair<ECBase::ECString,ECBase::ECString> >::RemoveAt

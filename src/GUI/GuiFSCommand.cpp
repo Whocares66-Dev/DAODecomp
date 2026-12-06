@@ -1914,3 +1914,5 @@ ECBase::ECString DAT_00c315cc;
 // FUNCTION: 0x00AD5C30 `dynamic atexit destructor for 'DAT_00c315cc''
 
 // FUNCTION: 0x0051F550 ECBase::ECDynArray<ECBase::ECString>::IndexOf
+
+// FUNCTION: 0x004F6EB0 WStringMap<void *>::WStringMap<void *>
