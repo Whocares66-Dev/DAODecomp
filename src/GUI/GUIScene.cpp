@@ -14,14 +14,6 @@ Messages::ClassInfo GUI::GUIScene::s_classInfo = {-1, 0};
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
-// The class info itself: the scenes' own class infos call it with no this set
-// up.
-// FUNCTION: 0x00619AF0
-Messages::ClassInfo *GUI::GUIScene::GetClassInfo(...)
-{
-    return StaticClassInfo();
-}
-
 // FUNCTION: 0x00A55820
 void GUI::GUIScene::OnShow()
 {
