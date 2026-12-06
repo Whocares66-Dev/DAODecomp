@@ -72,23 +72,11 @@ GUI::GUIJournal::~GUIJournal()
 {
 }
 
-// FUNCTION: 0x00708080
-Messages::ClassInfo *GUI::GUIJournal::GetClassInfo()
-{
-    return StaticClassInfo();
-}
+// FUNCTION: 0x00708080 GUI::GUIJournal::GetClassInfo
 
 // The inherited return type is int. This override leaves EAX unspecified when
 // already registered.
-// FUNCTION: 0x007080B0
-void GUI::GUIJournal::RegisterClass()
-{
-    if (StaticClassInfo()->id == -1)
-    {
-        if (static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)()->id == -1)
-            SmartData::SmartObject::RegisterClass();
-    }
-}
+// FUNCTION: 0x007080B0 GUI::GUIJournal::RegisterClass
 
 // FUNCTION: 0x007080F0
 GUI::GUIJournal::GUIJournal(const GUIJournal &other)

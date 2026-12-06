@@ -38,23 +38,9 @@ GUI::GUICredits::~GUICredits()
 {
 }
 
-// FUNCTION: 0x0071F790
-Messages::ClassInfo *GUI::GUICredits::GetClassInfo()
-{
-    return StaticClassInfo();
-}
+// FUNCTION: 0x0071F790 GUI::GUICredits::GetClassInfo
 
-// FUNCTION: 0x0071F7C0
-void GUI::GUICredits::RegisterClass()
-{
-    if (StaticClassInfo()->id == -1)
-    {
-        if (static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)()->id == -1)
-        {
-            SmartData::SmartObject::RegisterClass();
-        }
-    }
-}
+// FUNCTION: 0x0071F7C0 GUI::GUICredits::RegisterClass
 
 // FUNCTION: 0x0071F800
 GUI::GUICredits::GUICredits(const GUICredits &other)

@@ -455,7 +455,7 @@ void *RetrieveAchievementListMessage::GetType()
     if ((RetrieveAchievementListMessage::GetType::s_guard & 1) == 0)
     {
         RetrieveAchievementListMessage::GetType::s_guard = RetrieveAchievementListMessage::GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
+        Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
     }
     return &s_classInfo;
 }
@@ -474,7 +474,7 @@ void RetrieveAchievementListMessage::InitType()
     if ((GetType::s_guard & 1) == 0)
     {
         GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
+        Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
     }
 }
 
@@ -494,7 +494,7 @@ void *RetrieveAchievementInfoMessage::GetType()
     if ((RetrieveAchievementInfoMessage::GetType::s_guard & 1) == 0)
     {
         RetrieveAchievementInfoMessage::GetType::s_guard = RetrieveAchievementInfoMessage::GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
+        Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
     }
     return &s_classInfo;
 }
@@ -513,7 +513,7 @@ void RetrieveAchievementInfoMessage::InitType()
     if ((GetType::s_guard & 1) == 0)
     {
         GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
+        Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
     }
 }
 
@@ -538,7 +538,7 @@ void *ClearAchievementStatusMessage::GetType()
     if ((ClearAchievementStatusMessage::GetType::s_guard & 1) == 0)
     {
         ClearAchievementStatusMessage::GetType::s_guard = ClearAchievementStatusMessage::GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
+        Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
     }
     return &s_classInfo;
 }
@@ -557,7 +557,7 @@ void ClearAchievementStatusMessage::InitType()
     if ((GetType::s_guard & 1) == 0)
     {
         GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
+        Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
     }
 }
 
@@ -582,7 +582,7 @@ void *RetrieveScreenshotListMessage::GetType()
     if ((RetrieveScreenshotListMessage::GetType::s_guard & 1) == 0)
     {
         RetrieveScreenshotListMessage::GetType::s_guard = RetrieveScreenshotListMessage::GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
+        Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
     }
     return &s_classInfo;
 }
@@ -601,7 +601,7 @@ void RetrieveScreenshotListMessage::InitType()
     if ((GetType::s_guard & 1) == 0)
     {
         GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
+        Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
     }
 }
 
@@ -620,7 +620,7 @@ void *SelectScreenshotMessage::GetType()
     if ((SelectScreenshotMessage::GetType::s_guard & 1) == 0)
     {
         SelectScreenshotMessage::GetType::s_guard = SelectScreenshotMessage::GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
+        Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
     }
     return &s_classInfo;
 }
@@ -639,7 +639,7 @@ void SelectScreenshotMessage::InitType()
     if ((GetType::s_guard & 1) == 0)
     {
         GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
+        Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
     }
 }
 
@@ -667,7 +667,7 @@ void *UploadSelectedScreenshotsMessage::GetType()
     if ((UploadSelectedScreenshotsMessage::GetType::s_guard & 1) == 0)
     {
         UploadSelectedScreenshotsMessage::GetType::s_guard = UploadSelectedScreenshotsMessage::GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
+        Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
     }
     return &s_classInfo;
 }
@@ -686,7 +686,7 @@ void UploadSelectedScreenshotsMessage::InitType()
     if ((GetType::s_guard & 1) == 0)
     {
         GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
+        Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
     }
 }
 
@@ -705,7 +705,7 @@ void *DeleteSelectedScreenshotsMessage::GetType()
     if ((DeleteSelectedScreenshotsMessage::GetType::s_guard & 1) == 0)
     {
         DeleteSelectedScreenshotsMessage::GetType::s_guard = DeleteSelectedScreenshotsMessage::GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
+        Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
     }
     return &s_classInfo;
 }
@@ -724,7 +724,7 @@ void DeleteSelectedScreenshotsMessage::InitType()
     if ((GetType::s_guard & 1) == 0)
     {
         GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
+        Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
     }
 }
 
@@ -743,7 +743,7 @@ void *UnselectAllScreenshotsMessage::GetType()
     if ((UnselectAllScreenshotsMessage::GetType::s_guard & 1) == 0)
     {
         UnselectAllScreenshotsMessage::GetType::s_guard = UnselectAllScreenshotsMessage::GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
+        Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
     }
     return &s_classInfo;
 }
@@ -762,7 +762,7 @@ void UnselectAllScreenshotsMessage::InitType()
     if ((GetType::s_guard & 1) == 0)
     {
         GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
+        Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
     }
 }
 
@@ -781,7 +781,7 @@ void *ScreenshotInfoChangedMessage::GetType()
     if ((ScreenshotInfoChangedMessage::GetType::s_guard & 1) == 0)
     {
         ScreenshotInfoChangedMessage::GetType::s_guard = ScreenshotInfoChangedMessage::GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
+        Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
     }
     return &s_classInfo;
 }
@@ -800,7 +800,7 @@ void ScreenshotInfoChangedMessage::InitType()
     if ((GetType::s_guard & 1) == 0)
     {
         GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
+        Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
     }
 }
 
@@ -825,7 +825,7 @@ void *GUICanDeleteSSMessage::GetType()
     if ((GUICanDeleteSSMessage::GetType::s_guard & 1) == 0)
     {
         GUICanDeleteSSMessage::GetType::s_guard = GUICanDeleteSSMessage::GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
+        Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
     }
     return &s_classInfo;
 }
@@ -846,7 +846,7 @@ void GUICanDeleteSSMessage::InitType()
     if ((GetType::s_guard & 1) == 0)
     {
         GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
+        Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
     }
 }
 
@@ -871,7 +871,7 @@ void *FilterScreenshotListMessage::GetType()
     if ((GetType::s_guard & 1) == 0)
     {
         GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
+        Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
     }
     return &s_classInfo;
 }
@@ -890,7 +890,7 @@ void FilterScreenshotListMessage::InitType()
     if ((GetType::s_guard & 1) == 0)
     {
         GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
+        Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
     }
 }
 
@@ -915,7 +915,7 @@ void *LoadScreenshotInfoMessage::GetType()
     if ((LoadScreenshotInfoMessage::GetType::s_guard & 1) == 0)
     {
         LoadScreenshotInfoMessage::GetType::s_guard = LoadScreenshotInfoMessage::GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
+        Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
     }
     return &s_classInfo;
 }
@@ -934,7 +934,7 @@ void LoadScreenshotInfoMessage::InitType()
     if ((GetType::s_guard & 1) == 0)
     {
         GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
+        Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
     }
 }
 
@@ -1605,63 +1605,66 @@ inline Messages::ClassInfo *GUI::GUICommunityFeatures::GetClassInfo()
     return StaticClassInfo();
 }
 
-// From
-// src/GUI/0x00625100_GUI_GUICommunityFeatures_GUICommunityFeatures_constGUICommunityFeatures.cpp
-// FUNCTION: 0x00624970 SmartData::Attribute<ECBase::ECDynArray<GUI::GUIScreenshotInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
+namespace
+{
+template <class T> struct PointerArrayAccess
+{
+    static __forceinline void *Get(T *v, unsigned int i)
+    {
+        return SmartData::IndexedPointerObjectTraits<T>::GetAt(v, i);
+    }
+};
 
-// FUNCTION: 0x006249F0
-template <>
-void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<GUI::GUIScreenshotInfo *> >::GetMemberName(
-    ECBase::ECDynArray<GUI::GUIScreenshotInfo *> *array, unsigned int index)
+template <class E> struct PointerArrayAccess<ECBase::ECDynArray<E> >
+{
+    static __forceinline void *Get(ECBase::ECDynArray<E> *v, unsigned int i)
+    {
+        E *p = v->GetOrDefault(i);
+        if (*p != 0)
+            return static_cast<SmartData::IAttribute *>(*p);
+        return (void *)0;
+    }
+};
+} // namespace
+
+template <class A> void *SmartData::IndexedPointerMemberLookup<A>::GetMemberName(A *array, unsigned int index)
 {
     static ECBase::ECString s_name;
     s_name.IntToWide(index);
     return &s_name;
 }
+
+template <class T> void *SmartData::PointerArrayMemberIteratorImpl<T>::GetValue()
+{
+    return PointerArrayAccess<T>::Get(view, index);
+}
+
+template <class T> bool SmartData::PointerArrayMemberIteratorImpl<T>::IsValid()
+{
+    return index >= 0 && index < (int)view->size();
+}
+
+// From
+// src/GUI/0x00625100_GUI_GUICommunityFeatures_GUICommunityFeatures_constGUICommunityFeatures.cpp
+// FUNCTION: 0x00624970 SmartData::Attribute<ECBase::ECDynArray<GUI::GUIScreenshotInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
+
+// FUNCTION: 0x006249F0 SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<GUI::GUIScreenshotInfo *> >::GetMemberName
 
 // FUNCTION: 0x00624A70 SmartData::Attribute<ECBase::ECDynArray<GUI::GUIScreenshotInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
 
 // FUNCTION: 0x00624A90 SmartData::Attribute<ECBase::ECDynArray<GUI::GUIScreenshotInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
 
-// FUNCTION: 0x00624AC0
-template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::GUIScreenshotInfo *> >::GetValue()
-{
-    unsigned int i = (unsigned int)index;
-    ECBase::ECDynArray<GUI::GUIScreenshotInfo *> *a = view;
-    GUI::GUIScreenshotInfo **p;
-    p = a->GetOrDefault(i);
-    GUI::GUIScreenshotInfo *v = *p;
-    if (v != 0)
-        return (char *)v + 0x1c;
-    return 0;
-}
+// FUNCTION: 0x00624AC0 SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::GUIScreenshotInfo *> >::GetValue
 
 // FUNCTION: 0x00624B20 SmartData::Attribute<ECBase::ECDynArray<GUI::GUICommunityFeatures::tagFilterData *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 
-// FUNCTION: 0x00624BA0
-template <>
-void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<GUI::GUICommunityFeatures::tagFilterData *> >::
-    GetMemberName(ECBase::ECDynArray<GUI::GUICommunityFeatures::tagFilterData *> *array, unsigned int index)
-{
-    static ECBase::ECString s_name;
-    s_name.IntToWide(index);
-    return &s_name;
-}
+// FUNCTION: 0x00624BA0 SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<GUI::GUICommunityFeatures::tagFilterData *> >::GetMemberName
 
 // FUNCTION: 0x00624C20 SmartData::Attribute<ECBase::ECDynArray<GUI::GUICommunityFeatures::tagFilterData *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
 
 // FUNCTION: 0x00624C40 SmartData::Attribute<ECBase::ECDynArray<GUI::GUICommunityFeatures::tagFilterData *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
 
-// FUNCTION: 0x00624C70
-template <>
-void *SmartData::PointerArrayMemberIteratorImpl<
-    ECBase::ECDynArray<GUI::GUICommunityFeatures::tagFilterData *> >::GetValue()
-{
-    GUI::GUICommunityFeatures::tagFilterData **p = view->GetOrDefault(index);
-    if (*p != 0)
-        return (void *)((char *)*p + 0x1c);
-    return (void *)0;
-}
+// FUNCTION: 0x00624C70 SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::GUICommunityFeatures::tagFilterData *> >::GetValue
 
 // FUNCTION: 0x00624D00 SmartData::Attribute<ECBase::ECDynArray<GUI::GUIScreenshotInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
@@ -1672,18 +1675,6 @@ void *SmartData::PointerArrayMemberIteratorImpl<
 // FUNCTION: 0x00625000 SmartData::Attribute<ECBase::ECDynArray<GUI::GUIScreenshotInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
 // FUNCTION: 0x00625080 SmartData::Attribute<ECBase::ECDynArray<GUI::GUICommunityFeatures::tagFilterData *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
-
-template <>
-bool SmartData::PointerArrayMemberIteratorImpl<
-    ECBase::ECDynArray<GUI::GUICommunityFeatures::tagFilterData *> >::IsValid()
-{
-    return index >= 0 && index < (int)view->size();
-}
-
-template <> bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::GUIScreenshotInfo *> >::IsValid()
-{
-    return index >= 0 && index < (int)view->size();
-}
 
 template <>
 ECBase::ECString SmartData::Attribute<GUI::GUICommunityFeatures::GUIAchievementInfo *,

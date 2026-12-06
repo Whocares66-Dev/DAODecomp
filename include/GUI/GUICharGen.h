@@ -71,14 +71,17 @@ class GUICharGen : public GUI::GUICharGenBase, public GUI::IPaperdollLister
         char pad_004C[0x4];                             // +0x4C
     };
     DAO_DECLARE_CLASS_INFO_MEMBER(GUICharGenBase::StaticClassInfo())
-    virtual Messages::ClassInfo *GetClassInfo(); // override slot 0, 0x00739890
-    virtual SmartData::SmartObject *Clone();     // override slot 1, 0x0073A610
-    virtual void RegisterClass();                // override slot 2, 0x0073B400
-    virtual void RegisterMessageHandlers();      // override slot 3, 0x0073B140
-    virtual ~GUICharGen();                       // override slot 4, 0x0073A680
-    virtual void OnShow();                       // override slot 5, 0x007354D0
-    virtual void Close();                        // override slot 6, 0x007355D0
-    virtual void _purecall();                    // IPaperdollLister slot 1 override (OnPaperdollChanged)
+    virtual Messages::ClassInfo *GetClassInfo() // override slot 0, 0x00739890
+    {
+        return StaticClassInfo();
+    }
+    virtual SmartData::SmartObject *Clone(); // override slot 1, 0x0073A610
+    virtual void RegisterClass();            // override slot 2, 0x0073B400
+    virtual void RegisterMessageHandlers();  // override slot 3, 0x0073B140
+    virtual ~GUICharGen();                   // override slot 4, 0x0073A680
+    virtual void OnShow();                   // override slot 5, 0x007354D0
+    virtual void Close();                    // override slot 6, 0x007355D0
+    virtual void _purecall();                // IPaperdollLister slot 1 override (OnPaperdollChanged)
     void AddAppearanceSlider(int sliderId, int group,
                              void *sliderDefs);                                                   // 0x00739B10
     GUICharGen(const GUICharGen &other);                                                          // 0x007399D0

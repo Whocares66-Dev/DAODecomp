@@ -16,12 +16,24 @@ class GUIJournal : public GUI::GUIScene
 {
   public:
     DAO_DECLARE_CLASS_INFO_MEMBER(static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)())
-    virtual Messages::ClassInfo *GetClassInfo(); // override slot 0, 0x00708080
-    virtual SmartData::SmartObject *Clone();     // override slot 1, 0x00708360
-    virtual void RegisterClass();                // override slot 2, 0x007080B0
-    virtual ~GUIJournal();                       // override slot 4, 0x007083D0 (body 0x00707F10)
-    virtual void OnShow();                       // override slot 5, 0x00708280
-    virtual void Close();                        // override slot 6, 0x00707CB0
+    virtual Messages::ClassInfo *GetClassInfo() // override slot 0, 0x00708080
+    {
+        return StaticClassInfo();
+    }
+    virtual SmartData::SmartObject *Clone(); // override slot 1, 0x00708360
+    virtual void RegisterClass()             // override slot 2, 0x007080B0
+    {
+        if (StaticClassInfo()->id == -1)
+        {
+            if (static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)()->id == -1)
+            {
+                SmartData::SmartObject::RegisterClass();
+            }
+        }
+    }
+    virtual ~GUIJournal(); // override slot 4, 0x007083D0 (body 0x00707F10)
+    virtual void OnShow(); // override slot 5, 0x00708280
+    virtual void Close();  // override slot 6, 0x00707CB0
     // virtual ~GUIJournal();  // override slot 2 of the table at +8, 0x00708050
     // (not declared: secondary table) virtual ~GUIJournal();  // override slot 1
     // of the table at +28, 0x00708060 (not declared: secondary table) virtual

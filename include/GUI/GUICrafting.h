@@ -28,15 +28,28 @@ class GUICrafting : public GUI::GUIScene
 {
   public:
     DAO_DECLARE_CLASS_INFO_MEMBER(static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)())
-    virtual Messages::ClassInfo *GetClassInfo(); // override slot 0, 0x00727540
-    virtual SmartData::SmartObject *Clone();     // override slot 1, 0x00727C10
-    virtual void RegisterClass();                // override slot 2, 0x00727570
-    virtual void RegisterMessageHandlers();      // override slot 3, 0x00726660
-    virtual ~GUICrafting();                      // override slot 4, 0x00727C80 (body 0x00727470)
-    virtual void OnShow();                       // override slot 5, 0x007276E0
-    virtual void Close();                        // override slot 6, 0x00727BF0
-    GUICrafting(const GUICrafting &src);         // 0x00727640
-    GUICrafting();                               // 0x00727E20
+    virtual Messages::ClassInfo *GetClassInfo() // override slot 0, 0x00727540
+    {
+        return StaticClassInfo();
+    }
+    virtual SmartData::SmartObject *Clone(); // override slot 1, 0x00727C10
+    virtual void RegisterClass()             // override slot 2, 0x00727570
+    {
+        if (StaticClassInfo()->id == -1)
+        {
+            if (static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)()->id == -1)
+            {
+                SmartData::SmartObject::RegisterClass();
+            }
+            GUICrafting::RegisterMessageHandlers();
+        }
+    }
+    virtual void RegisterMessageHandlers(); // override slot 3, 0x00726660
+    virtual ~GUICrafting();                 // override slot 4, 0x00727C80 (body 0x00727470)
+    virtual void OnShow();                  // override slot 5, 0x007276E0
+    virtual void Close();                   // override slot 6, 0x00727BF0
+    GUICrafting(const GUICrafting &src);    // 0x00727640
+    GUICrafting();                          // 0x00727E20
     bool HandleMessage_CountIngredientsMessage(const ::CountIngredientsMessage &message); // 0x007262D0
     bool HandleMessage_CraftItemMessage(const ::CraftItemMessage &message);               // 0x00726430
     void RegisterHandler_CraftItemMessage();                                              // 0x007265E0

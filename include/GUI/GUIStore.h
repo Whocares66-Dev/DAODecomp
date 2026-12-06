@@ -23,16 +23,19 @@ class GUIStore : public GUI::GUIScene
 {
   public:
     DAO_DECLARE_CLASS_INFO_MEMBER(static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)())
-    virtual Messages::ClassInfo *GetClassInfo(); // override slot 0, 0x00729650
-    virtual SmartData::SmartObject *Clone();     // override slot 1, 0x0072A250
-    virtual void RegisterClass();                // override slot 2, 0x0072A070
-    virtual void RegisterMessageHandlers();      // override slot 3, 0x0072A040
-    virtual ~GUIStore();                         // override slot 4, deleting destructor 0x00729D40, body
-                                                 // 0x00729570
-    virtual void OnShow();                       // override slot 5, 0x007296B0
-    virtual void Close();                        // override slot 6, 0x00729820
-    GUIStore();                                  // 0x00729D60
-    GUIStore(const GUIStore &other);             // 0x0072A160
+    virtual Messages::ClassInfo *GetClassInfo() // override slot 0, 0x00729650
+    {
+        return StaticClassInfo();
+    }
+    virtual SmartData::SmartObject *Clone(); // override slot 1, 0x0072A250
+    virtual void RegisterClass();            // override slot 2, 0x0072A070
+    virtual void RegisterMessageHandlers();  // override slot 3, 0x0072A040
+    virtual ~GUIStore();                     // override slot 4, deleting destructor 0x00729D40, body
+                                             // 0x00729570
+    virtual void OnShow();                   // override slot 5, 0x007296B0
+    virtual void Close();                    // override slot 6, 0x00729820
+    GUIStore();                              // 0x00729D60
+    GUIStore(const GUIStore &other);         // 0x0072A160
     bool HandleMessage_PartyBackpackChangedMessage(const ::PartyBackpackChangedMessage &message); // 0x00729980
     bool HandleMessage_SetBackpackSortMessage(const ::SetBackpackSortMessage &message);           // 0x00729A70
     bool HandleMessage_SetItemListFilterMessage(const ::SetItemListFilterMessage &message);       // 0x00729A00

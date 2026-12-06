@@ -12,20 +12,9 @@ GUIMain::~GUIMain()
 {
 }
 
-// FUNCTION: 0x00733200
-Messages::ClassInfo *GUIMain::GetClassInfo()
-{
-    return StaticClassInfo();
-}
+// FUNCTION: 0x00733200 GUI::GUIMain::GetClassInfo
 
-// FUNCTION: 0x00733230
-void GUIMain::RegisterClass()
-{
-    if (StaticClassInfo()->id == -1 && static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)()->id == -1)
-    {
-        SmartData::SmartObject::RegisterClass();
-    }
-}
+// FUNCTION: 0x00733230 GUI::GUIMain::RegisterClass
 
 // FUNCTION: 0x00733270
 SmartData::SmartObject *GUIMain::Clone()

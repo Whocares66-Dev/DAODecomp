@@ -534,32 +534,7 @@ void FloatyLayer::ReleaseFloaty(void *floatyRef)
 // FUNCTION: 0x0063D9C0 GUI::FloatyPool<OffscreenIndicatorFloaty>::Grow
 // FUNCTION: 0x0063DA70 GUI::FloatyPool<OffscreenIndicatorFloaty>::Acquire
 
-namespace GUI
-{
-// FUNCTION: 0x0063DB60
-template <> bool FloatyPool<DebugWorldSpaceTextFloaty>::Grow(unsigned int slots)
-{
-    if (slots <= 1)
-    {
-        slots = 1;
-    }
-    const unsigned int stride = (sizeof(DebugWorldSpaceTextFloaty) + 15) & ~15u;
-    char *block = static_cast<char *>(::operator new(slots * stride));
-    if (block == 0)
-    {
-        return false;
-    }
-    chunks.push_back(block);
-    unsigned int used = items.InlineSize();
-    items.resize(used + slots);
-    for (unsigned int i = 0; i < slots; ++i, block += stride)
-    {
-        *items.GetOrDefault(used + i) = reinterpret_cast<DebugWorldSpaceTextFloaty *>(block);
-    }
-    return true;
-}
-} // namespace GUI
-
+// FUNCTION: 0x0063DB60 GUI::FloatyPool<DebugWorldSpaceTextFloaty>::Grow
 // FUNCTION: 0x0063DC10 GUI::FloatyPool<DebugWorldSpaceTextFloaty>::Acquire
 
 // FUNCTION: 0x0063DD00

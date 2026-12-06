@@ -41,20 +41,9 @@ GUIStartMenu::~GUIStartMenu()
 {
 }
 
-// FUNCTION: 0x0072E790
-Messages::ClassInfo *GUIStartMenu::GetClassInfo()
-{
-    return StaticClassInfo();
-}
+// FUNCTION: 0x0072E790 GUI::GUIStartMenu::GetClassInfo
 
-// FUNCTION: 0x0072E7C0
-void GUIStartMenu::RegisterClass()
-{
-    if (StaticClassInfo()->id == -1 && SceneClassInfo()->id == -1)
-    {
-        SmartData::SmartObject::RegisterClass();
-    }
-}
+// FUNCTION: 0x0072E7C0 GUI::GUIStartMenu::RegisterClass
 
 // FUNCTION: 0x0072E800
 GUIStartMenu::GUIStartMenu(const GUIStartMenu &other) : GUIScene(other), data(other.data)
