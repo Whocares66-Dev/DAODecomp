@@ -21,10 +21,6 @@ typedef SoundSetMap::Tree::_Mybase SoundSetTree;
 
 template __declspec(noinline) void SoundSetTree::_Erase(_Nodeptr);
 
-template <> bool HandleMap::Insert(const unsigned int &key, const RefHandle &value);
-
-template <> RefHandle &HandleMap::GetOrDefault(const unsigned int &key);
-
 template <> void TeamMap::MapEraseDeleteVector(const int &key);
 
 template <> void SoundSetMap::ClearMapOfOwnedVectors();
@@ -147,13 +143,6 @@ template <> void TeamMap::MapEraseDeleteVector(const int &key)
     }
 }
 
-// From src/Core/0x007BD6C0_Map_Map.cpp
-// RefHandle's default constructor inline here (push 0; SynchSafePointer's
-// constructor 0x00534A70); its out-of-line copy is 0x00812E80.
-inline RefHandle::RefHandle() : Multithreading::SynchSafePointer<void>(0)
-{
-}
-
 typedef RoomDoorMap RoomDoorMapStorage;
 
 // The room-door map leaves the default key untouched.
@@ -162,33 +151,7 @@ template RoomDoorMapStorage::Map(RoomDoorIds);
 
 typedef Map<unsigned int, GUI::ScaleformTokenObserver *>::Tree ObserverMap;
 
-// From src/Core/0x007B49D0_Map_GetOrDefault.cpp
-// FUNCTION: 0x007B49D0
-template <> RefHandle &HandleMap::GetOrDefault(const unsigned int &key)
-{
-    Tree::iterator found;
-    found = entries.find(key);
-    return found != entries.end() ? found->second : defaultValue;
-}
-
-// FUNCTION: 0x007BBC70 std::_Tree<std::_Tmap_traits<unsigned int,RefHandle>>::erase
-template
-    __declspec(noinline) HandleMap::Tree::_Mybase::iterator HandleMap::Tree::_Mybase::erase(HandleMap::Tree::iterator,
-                                                                                            HandleMap::Tree::iterator);
-
-// FUNCTION: 0x007BD6C0 Map<unsigned int,RefHandle>::Map
-template HandleMap::Map(RefHandle);
-
 typedef RoomDoorMapStorage::Tree::_Mybase RoomDoorTree;
-
-// FUNCTION: 0x007BD760 Map<unsigned int,RefHandle>::~Map
-template void std::_Destroy<HandleMap>(HandleMap *);
-
-// FUNCTION: 0x007BD920
-template <> bool HandleMap::Insert(const unsigned int &key, const RefHandle &value)
-{
-    return entries.insert(Tree::value_type(key, value)).second;
-}
 
 template __declspec(noinline) std::vector<unsigned int>::~vector();
 

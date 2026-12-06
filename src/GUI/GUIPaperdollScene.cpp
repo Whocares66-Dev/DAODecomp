@@ -1587,6 +1587,9 @@ bool GUI::GUIPaperdoll::HandleMessage_SetCameraPresetMessage(const ::SetCameraPr
     return true;
 }
 
+// The head-morph map's members, emitted for g_paperdollHeadMorphByCreature.
+// FUNCTION: 0x007B49D0 Map<unsigned int,Multithreading::SynchSafePointer<GraphicsStructures::Morph> >::GetOrDefault
+
 // FUNCTION: 0x007B4AF0
 void GUI::GUIPaperdoll::RegisterHandler_SetCameraPresetMessage()
 {
@@ -2466,6 +2469,8 @@ void GUI::GUIPaperdoll::Setup()
     UpdateCamera(0);
 }
 
+// FUNCTION: 0x007BBC70 std::_Tree<std::_Tmap_traits<unsigned int,Multithreading::SynchSafePointer<GraphicsStructures::Morph> > >::erase
+
 // FUNCTION: 0x007BBE00
 void GUI::GUIPaperdoll::RegisterHandler_LoadSeededCharactersMessage()
 {
@@ -2752,6 +2757,9 @@ void GUI::GUIPaperdoll::RegisterMessageHandlers()
     self->RegisterHandler_UpdatePaperDollFromSeededCharacterMessage();
 }
 
+// FUNCTION: 0x007BD6C0 Map<unsigned int,Multithreading::SynchSafePointer<GraphicsStructures::Morph> >::Map
+// FUNCTION: 0x007BD760 Map<unsigned int,Multithreading::SynchSafePointer<GraphicsStructures::Morph> >::~Map
+
 // FUNCTION: 0x007BD8F0
 void GUI::GUIPaperdoll::RegisterClass()
 {
@@ -2775,6 +2783,8 @@ static __forceinline void CopyMorphSettings(GUI::GUIPaperdoll &dest, const GUI::
     const size_t end = offsetof(GUI::GUIPaperdoll, tattoos);
     memcpy(&dest.mouthHeight, &source.mouthHeight, end - begin);
 }
+
+// FUNCTION: 0x007BD920 Map<unsigned int,Multithreading::SynchSafePointer<GraphicsStructures::Morph> >::Insert
 
 // FUNCTION: 0x007BDEE0
 GUI::GUIPaperdoll::GUIPaperdoll(const GUIPaperdoll &other)
