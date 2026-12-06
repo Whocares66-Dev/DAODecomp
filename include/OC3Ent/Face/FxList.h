@@ -72,13 +72,33 @@ template <class T> class FxList
     __forceinline Iterator Begin()
     {
         if (!head)
-            AllocHead();
+        {
+            FxListNode<T> *n = (FxListNode<T> *)FxAlloc(sizeof(FxListNode<T>));
+            head = n;
+            if (n)
+            {
+                n->next = 0;
+                n->prev = 0;
+            }
+            head->next = head;
+            head->prev = head;
+        }
         return Iterator(head->next);
     }
     __forceinline Iterator End()
     {
         if (!head)
-            AllocHead();
+        {
+            FxListNode<T> *n = (FxListNode<T> *)FxAlloc(sizeof(FxListNode<T>));
+            head = n;
+            if (n)
+            {
+                n->next = 0;
+                n->prev = 0;
+            }
+            head->next = head;
+            head->prev = head;
+        }
         return Iterator(head);
     }
 

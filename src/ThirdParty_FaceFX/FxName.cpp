@@ -35,36 +35,6 @@ static __forceinline FxListNode<FxRefString *> *InsertName(FxList<FxRefString *>
     return node;
 }
 
-static __forceinline void ReleaseName(FxRefString **&entry)
-{
-    FxRefString *value = *entry;
-    FxRefString *key = value;
-    if (value && value->referenceCount == 1)
-    {
-        FxString &text = value->string;
-        if (!text.buf.data)
-        {
-            char *buffer = static_cast<char *>(FxAlloc(16));
-            char *old = text.buf.data;
-            text.buf.data = buffer;
-            unsigned int capacity = text.buf.size;
-            text.buf.size = 16;
-            (volatile unsigned int &)text.buf.length = 0;
-            FxFree(old, capacity);
-        }
-        text.buf.data[text.buf.length] = 0;
-        g_fxNameHashTable.Remove(text.buf.data);
-        g_fxNameList->RemoveAll(key);
-        entry = 0;
-    }
-    if (--value->referenceCount == 0)
-    {
-        unsigned int size = value->vf00()->GetSize();
-        value->~FxRefString();
-        FxFree(value, size);
-    }
-}
-
 // FUNCTION: 0x00A08BA0
 FxName::FxName()
 {
@@ -106,13 +76,13 @@ template <> void FxList<FxRefString *>::RemoveAll(FxRefString *const &value)
 {
     if (head)
     {
-        Iterator it(head->next);
-        while (it.node != head)
+        FxListNode<FxRefString *> *cur = head->next;
+        while (cur != head)
         {
-            if (*it == value)
+            if (cur->element == value)
             {
-                FxListNode<FxRefString *> *node = it.node;
-                ++it;
+                FxListNode<FxRefString *> *node = cur;
+                cur = cur->next;
                 node->prev->next = node->next;
                 node->next->prev = node->prev;
                 FxFree(node, sizeof(*node));
@@ -120,7 +90,7 @@ template <> void FxList<FxRefString *>::RemoveAll(FxRefString *const &value)
             }
             else
             {
-                ++it;
+                cur = cur->next;
             }
         }
     }
@@ -599,6 +569,36 @@ FxName::FxName(const char *text)
 {
     entry = 0;
     SetName(text);
+}
+
+static __forceinline void ReleaseName(FxRefString **&entry)
+{
+    FxRefString *value = *entry;
+    FxRefString *key = value;
+    if (value && value->referenceCount == 1)
+    {
+        FxString &text = value->string;
+        if (!text.buf.data)
+        {
+            char *buffer = static_cast<char *>(FxAlloc(16));
+            char *old = text.buf.data;
+            text.buf.data = buffer;
+            unsigned int capacity = text.buf.size;
+            text.buf.size = 16;
+            (volatile unsigned int &)text.buf.length = 0;
+            FxFree(old, capacity);
+        }
+        text.buf.data[text.buf.length] = 0;
+        g_fxNameHashTable.Remove(text.buf.data);
+        g_fxNameList->RemoveAll(key);
+        entry = 0;
+    }
+    if (--value->referenceCount == 0)
+    {
+        unsigned int size = value->vf00()->GetSize();
+        value->~FxRefString();
+        FxFree(value, size);
+    }
 }
 
 // FUNCTION: 0x00A09900

@@ -10,6 +10,9 @@ class EndpointAddress;
 class FrameworkParameters
 {
   public:
+    FrameworkParameters()
+    {
+    }
     virtual void SetOptions(unsigned value) = 0;
     virtual unsigned GetOptions() const = 0;
     virtual void SetLookupOptions(const EndpointAddress &options) = 0;

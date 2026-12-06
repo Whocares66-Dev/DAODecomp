@@ -14,6 +14,9 @@ namespace Fesl
 class FeslAriesConnectionListener
 {
   public:
+    FeslAriesConnectionListener()
+    {
+    }
     virtual __forceinline ~FeslAriesConnectionListener()
     {
     }
@@ -50,9 +53,8 @@ struct FeslAriesPacket
 class AriesTransport
 {
   public:
-    virtual ~AriesTransport()
-    {
-    }
+    AriesTransport();
+    virtual ~AriesTransport();
     virtual void SetListener(FeslAriesConnectionListener *) = 0;
     virtual int Update(unsigned now) = 0;
     virtual int Send(const FeslAriesPacket *packet) = 0;

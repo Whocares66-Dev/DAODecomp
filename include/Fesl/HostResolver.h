@@ -44,12 +44,8 @@ class HostResolver
         }
     };
 
-    HostResolver()
-    {
-    }
-    virtual ~HostResolver()
-    {
-    } // scalar deleting 0x004231A0, emitted where the vftable is (no standalone body)
+    HostResolver();
+    virtual ~HostResolver(); // scalar deleting 0x004231A0, emitted where the vftable is (no standalone body)
     virtual int Lookup(const char *host, int port, const Callbacks &callbacks) = 0;
     virtual int LookupService(const char *name, const char *unused, const char *suffix, int port,
                               const Callbacks &callbacks) = 0;

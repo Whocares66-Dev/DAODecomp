@@ -11,6 +11,9 @@ class TxnService;
 class NullLogger
 {
   public:
+    NullLogger()
+    {
+    }
     virtual ~NullLogger()
     {
     } // 0x0041CB30
@@ -25,12 +28,16 @@ class NullLogger
     virtual void vf0C() // folded to 0x005BDCF0
     {
     }
-    virtual void vf10(int, int, int, int, int, int, int, int); // 0x0041CB10
-    virtual void vf14(int, int)                                // folded to 0x00738C90
+    virtual void vf10(int, int, int, int, int, int, int, int) // 0x0041CB10
     {
     }
-    virtual void vf18(int, const char *, const char *, const char *, const char *); // 0x0041CB20
-    virtual void vf1C(int)                                                          // folded to 0x00455850
+    virtual void vf14(int, int) // folded to 0x00738C90
+    {
+    }
+    virtual void vf18(int, const char *, const char *, const char *, const char *) // 0x0041CB20
+    {
+    }
+    virtual void vf1C(int) // folded to 0x00455850
     {
     }
     virtual void vf20() // folded to 0x005BDCF0

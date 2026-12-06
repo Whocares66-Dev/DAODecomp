@@ -13,12 +13,8 @@ namespace Fesl
 class RegisteredService
 {
   public:
-    virtual ~RegisteredService() // 0x00421610
-    {
-    }
-    __forceinline RegisteredService() : next(0), previous(0)
-    {
-    }
+    virtual ~RegisteredService(); // 0x00421610
+    RegisteredService();
     virtual void Initialize() = 0;
     virtual void Shutdown() = 0;
     virtual const char *Name() = 0;

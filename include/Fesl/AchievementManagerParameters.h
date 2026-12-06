@@ -15,6 +15,9 @@ class AchievementManagerParameters
         unsigned xboxId;
     };
 
+    AchievementManagerParameters()
+    {
+    }
     virtual void SetOfflineAwardIds(OfflineAwardId *ids, unsigned count) = 0;
     virtual const OfflineAwardId *GetOfflineAwardIds() const = 0;
     virtual unsigned GetOfflineAwardIdCount() const = 0;

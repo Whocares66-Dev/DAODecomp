@@ -7,12 +7,8 @@ namespace Fesl
 class UserInfo
 {
   public:
-    UserInfo()
-    {
-    }
-    virtual ~UserInfo()
-    {
-    } // scalar deleting 0x0041E270, emitted where the vftable is (no standalone body)
+    UserInfo();
+    virtual ~UserInfo(); // scalar deleting 0x0041E270, emitted where the vftable is (no standalone body)
     virtual const char *GetUnk04() const = 0;
     virtual unsigned __int64 GetUnk88() const = 0;
     virtual unsigned GetUnkAC() const = 0;

@@ -28,6 +28,9 @@ class AllocatorImpl : public Allocator
     __forceinline AllocatorImpl(AllocFn alloc, FreeFn freeFn) : pAllocFn(alloc), pFreeFn(freeFn)
     {
     }
+    virtual ~AllocatorImpl()
+    {
+    }
     virtual void SetAllocFunction(void *(__cdecl *allocFn)(unsigned size, const char *what,
                                                            int flags));      // stores +4, ret 4
     virtual void SetFreeFunction(void(__cdecl *freeFn)(void *p, int flags)); // stores +8, ret 4

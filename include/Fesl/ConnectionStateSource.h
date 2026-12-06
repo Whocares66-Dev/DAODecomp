@@ -11,9 +11,8 @@ class ConnectionStateListener;
 class ConnectionStateSource
 {
   public:
-    virtual __forceinline ~ConnectionStateSource()
-    {
-    } // 0x00423600 (scalar deleting)
+    ConnectionStateSource();
+    virtual ~ConnectionStateSource(); // 0x00423600 (scalar deleting)
     virtual int GetValue() const = 0;
     virtual void NotifyStateChange(int state, int *error) = 0;
     virtual void AddListener(ConnectionStateListener *listener, TransactorImpl *connection) = 0;

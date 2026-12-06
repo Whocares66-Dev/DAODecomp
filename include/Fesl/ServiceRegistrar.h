@@ -10,13 +10,8 @@ class RegisteredService;
 class ServiceRegistrar : public ManagerBase
 {
   public:
-    __forceinline ServiceRegistrar() : first(0), last(0), otherFirst(0), otherLast(0)
-    {
-    }
-    virtual ~ServiceRegistrar() // 0x00429AF0 (scalar deleting)
-    {
-        Clear();
-    }
+    ServiceRegistrar();
+    virtual ~ServiceRegistrar();                // 0x00429AF0 (scalar deleting)
     void Clear();                               // 0x0041F450
     void FUN_0041F4A0(RegisteredService *node); // 0x0041F4A0
     void FUN_0041F530(RegisteredService *node); // 0x0041F530

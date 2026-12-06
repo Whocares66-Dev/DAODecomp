@@ -5,31 +5,6 @@
 #include <EASTL/fixed_vector.h>
 #include <EASTL/string.h>
 
-typedef eastl::fixed_vector<void *, 8, true> ListenerFixedVector;
-typedef ListenerFixedVector::fixed_allocator_type ListenerFixedAllocator;
-
-template <>
-inline eastl::VectorBase<void *, ListenerFixedAllocator>::VectorBase(const ListenerFixedAllocator &allocator)
-    : mpBegin(0), mpEnd(0), mpCapacity(0), mAllocator(allocator)
-{
-}
-
-template <> inline eastl::VectorBase<void *, ListenerFixedAllocator>::~VectorBase()
-{
-    if (mpBegin)
-        mAllocator.deallocate(mpBegin, (mpCapacity - mpBegin) * sizeof(void *));
-}
-
-template <>
-inline eastl::vector<void *, ListenerFixedAllocator>::vector(const ListenerFixedAllocator &allocator)
-    : base_type(allocator)
-{
-}
-
-template <> inline eastl::vector<void *, ListenerFixedAllocator>::~vector()
-{
-}
-
 template <> inline void eastl::basic_string<char, eastl::allocator>::DoFree(value_type *p, size_type n)
 {
     if (p)
@@ -1567,6 +1542,10 @@ void ConnectionState13::vf4C()
 namespace Fesl
 {
 // FUNCTION: 0x00432CA0 Fesl::ConnectionState14::`scalar deleting destructor'
+inline ConnectionState14::ConnectionState14(StateMachine *owner) : ConnectionStateHandler(owner)
+{
+    pending = false;
+}
 
 // FUNCTION: 0x00432CE0 Fesl::ConnectionState16::`scalar deleting destructor'
 __forceinline ConnectionState16::ConnectionState16(StateMachine *owner) : ConnectionStateHandler(owner)
@@ -1920,10 +1899,19 @@ void Fesl::CountryStore::Clear()
     {
         for (Entries::iterator it = entries->begin(), end = entries->end(); it != end; ++it)
             Allocator::GetInstance()->vf08_Free(*it, 0);
-        entries->~Entries();
+        entries->Entries::~Entries();
         Allocator::GetInstance()->vf08_Free(entries, 0);
         entries = 0;
     }
+}
+
+inline Fesl::CountryStore::~CountryStore()
+{
+    Clear();
+}
+
+inline Fesl::CountryTable::CountryTable()
+{
 }
 
 namespace Fesl
@@ -1947,13 +1935,22 @@ void Fesl::TextStore::Clear()
         Strings::iterator end = strings->end();
         for (Strings::iterator p = strings->begin(); p != end; ++p)
         {
-            (*p)->~basic_string();
+            (*p)->eastl::string::~basic_string();
             Fesl::Allocator::GetInstance()->vf08_Free(*p, 0);
         }
-        strings->~Strings();
+        strings->Strings::~Strings();
         Fesl::Allocator::GetInstance()->vf08_Free(strings, 0);
         strings = 0;
     }
+}
+
+inline Fesl::TextStore::~TextStore()
+{
+    Clear();
+}
+
+inline Fesl::TextList::TextList()
+{
 }
 
 // VC8 emits the member deleting destructor when constructing the manager.

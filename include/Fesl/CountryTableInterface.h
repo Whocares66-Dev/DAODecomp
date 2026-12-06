@@ -8,6 +8,9 @@ namespace Fesl
 class CountryTableInterface
 {
   public:
+    CountryTableInterface()
+    {
+    }
     // One 0x90-byte entry (0x00435C60 copies one with rep movsd 0x24): a display name, the code the lookups
     // compare, and two age limits in years.
     struct Entry

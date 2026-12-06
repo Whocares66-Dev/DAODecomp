@@ -15,12 +15,8 @@ namespace Fesl
 class HubService : public TxnService
 {
   public:
-    explicit __forceinline HubService(::ServiceHubImpl *owner) : hub(owner)
-    {
-    }
-    virtual __forceinline ~HubService()
-    {
-    } // 0x00421660, scalar deleting destructor
+    explicit HubService(::ServiceHubImpl *owner);
+    virtual ~HubService(); // 0x00421660, scalar deleting destructor
     virtual __forceinline ::ServiceHubImpl *GetHub()
     {
         return hub;

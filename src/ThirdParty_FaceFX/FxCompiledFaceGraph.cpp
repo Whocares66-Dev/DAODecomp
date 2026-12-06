@@ -547,7 +547,7 @@ void FUN_00A1AB10(FxArchive::ClassVersion *first, FxArchive::ClassVersion *end)
 {
     for (; first != end; ++first)
         if (first)
-            first->~ClassVersion();
+            first->FxArchive::ClassVersion::~ClassVersion();
 }
 
 // FUNCTION: 0x00A1AB50
@@ -566,10 +566,23 @@ void FUN_00A1AB80(FxCompiledFaceGraphLink *first, FxCompiledFaceGraphLink *end)
         do
         {
             if (first)
-                first->~FxCompiledFaceGraphLink();
+                first->FxCompiledFaceGraphLink::~FxCompiledFaceGraphLink();
             ++first;
         } while (first != end);
     }
+}
+
+__forceinline FxArrayStorage<FxCompiledFaceGraphLink>::~FxArrayStorage()
+{
+    FUN_00A1AB80(data, data + count);
+    FxFree(data, capacity * sizeof(*data));
+    data = 0;
+    count = 0;
+    capacity = 0;
+}
+
+template <> __forceinline FxArray<FxCompiledFaceGraphLink>::~FxArray()
+{
 }
 
 // FUNCTION: 0x00A1ABD0
@@ -1017,7 +1030,7 @@ template <> FxArchive &FxArray<FxCompiledFaceGraphNode>::Serialize(FxArchive &ar
 // FUNCTION: 0x00A1BE00
 void __fastcall FUN_00A1BE00(FxArray<FxCompiledFaceGraphNode> *nodes)
 {
-    nodes->~FxArray();
+    nodes->FxArray<FxCompiledFaceGraphNode>::~FxArray();
 }
 
 // FUNCTION: 0x00A1BE10

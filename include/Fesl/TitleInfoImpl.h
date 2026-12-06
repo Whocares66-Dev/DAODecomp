@@ -14,6 +14,9 @@ namespace Fesl
 class TitleInfoImpl : public TitleInfo
 {
   public:
+    TitleInfoImpl()
+    {
+    }
     virtual void SetClientVersion(const char *value); // slot 0, 0x00423D40 (copies up to 0x10 into +0x68)
     virtual const char *GetClientVersion() const      // slot 1, 0x00439320 (returns +0x68)
     {

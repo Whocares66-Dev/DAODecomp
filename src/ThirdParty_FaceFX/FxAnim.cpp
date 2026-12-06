@@ -11,10 +11,7 @@ namespace OC3Ent
 namespace Face
 {
 
-template <>
-__forceinline FxArray<FxAnim::NamedValue>::FxArray(unsigned int reserve) : FxArrayStorage<FxAnim::NamedValue>(reserve)
-{
-}
+template <> void FxArray<FxAnim::NamedValue>::Clear();
 
 FxClass *g_fxAnimClass;
 FxClass *g_fxAnimGroupClass;
@@ -25,10 +22,6 @@ void ConstructAtFxAnimCurve(FxAnimCurve *curve);
 template <class T> static __forceinline void SerializeCurve(T *element, FxArchive &archive)
 {
     element->Serialize(archive);
-}
-
-template <> __forceinline FxArray<FxAnimCurve>::FxArray(unsigned int length) : FxArrayStorage<FxAnimCurve>(length)
-{
 }
 
 template <> inline FxArray<FxAnimCurve>::~FxArray();
@@ -44,6 +37,14 @@ FxArrayStorage<FxAnimCurve>::~FxArrayStorage()
     data = 0;
     count = 0;
     capacity = 0;
+}
+
+template <> __forceinline FxArray<FxAnimCurve>::FxArray(unsigned int length) : FxArrayStorage<FxAnimCurve>(length)
+{
+}
+
+template <> inline FxArray<FxAnimCurve>::~FxArray()
+{
 }
 
 // FUNCTION: 0x00A0C740
@@ -143,6 +144,10 @@ FxArrayStorage<FxAnim>::~FxArrayStorage()
     ClearAnimArray(*this);
 }
 
+template <> inline FxArray<FxAnim>::~FxArray()
+{
+}
+
 // FUNCTION: 0x00A0C980
 template <> void FxArray<FxAnim>::Clear()
 {
@@ -205,10 +210,6 @@ template <> FxArchive &FxArray<FxAnimCurve>::Serialize(FxArchive &arc)
     return arc;
 }
 
-template <> inline FxArray<FxAnimCurve>::~FxArray()
-{
-}
-
 // FUNCTION: 0x00A0CBF0
 template <> void FxArray<FxClass *>::Clear()
 {
@@ -236,11 +237,16 @@ template <> void FxArray<FxAnim::NamedValue>::Clear()
     FxAnim::NamedValue *end = data + count;
     for (FxAnim::NamedValue *element = data; element != end; ++element)
         if (element)
-            element->name.~FxName();
+            element->name.FxName::~FxName();
     FxFree(data, capacity * sizeof(*data));
     data = 0;
     count = 0;
     capacity = 0;
+}
+
+template <>
+__forceinline FxArray<FxAnim::NamedValue>::FxArray(unsigned int reserve) : FxArrayStorage<FxAnim::NamedValue>(reserve)
+{
 }
 
 // FUNCTION: 0x00A0CD40
@@ -306,7 +312,10 @@ FxObject *FUN_00A0CFA0()
     return new FxAnimGroup;
 }
 
-// FUNCTION: 0x00A0D010 OC3Ent::Face::FxArray<OC3Ent::Face::FxAnimBoneWeight>::~FxArray
+// FUNCTION: 0x00A0D010
+template <> inline FxArray<FxAnimBoneWeight>::~FxArray()
+{
+}
 
 // FUNCTION: 0x00A0D020
 FxAnim::FxAnim(const FxAnim &other)

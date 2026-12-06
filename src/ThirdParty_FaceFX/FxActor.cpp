@@ -160,7 +160,17 @@ template <> FxList<FxRefString *>::Iterator FxList<FxRefString *>::Find(FxRefStr
 template <> void FxList<FxActor *>::PushBack(FxActor *const &value)
 {
     if (!head)
-        AllocHead();
+    {
+        FxListNode<FxActor *> *n = static_cast<FxListNode<FxActor *> *>(FxAlloc(sizeof(*n)));
+        head = n;
+        if (n)
+        {
+            n->next = 0;
+            n->prev = 0;
+        }
+        head->next = head;
+        head->prev = head;
+    }
     FxListNode<FxActor *> *sentinel = head;
     FxListNode<FxActor *> *node = static_cast<FxListNode<FxActor *> *>(FxAlloc(sizeof(*node)));
     FxActor *item = (FxActor *const volatile &)value;
@@ -180,7 +190,17 @@ template <> void FxList<FxActor *>::PushBack(FxActor *const &value)
 template <> void FxList<FxActorInstance *>::PushBack(FxActorInstance *const &value)
 {
     if (!head)
-        AllocHead();
+    {
+        FxListNode<FxActorInstance *> *n = static_cast<FxListNode<FxActorInstance *> *>(FxAlloc(sizeof(*n)));
+        head = n;
+        if (n)
+        {
+            n->next = 0;
+            n->prev = 0;
+        }
+        head->next = head;
+        head->prev = head;
+    }
     FxListNode<FxActorInstance *> *sentinel = head;
     FxListNode<FxActorInstance *> *node = static_cast<FxListNode<FxActorInstance *> *>(FxAlloc(sizeof(*node)));
     FxActorInstance *item = (FxActorInstance *const volatile &)value;

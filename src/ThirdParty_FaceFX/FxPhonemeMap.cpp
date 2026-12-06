@@ -65,7 +65,7 @@ template <> void FxArray<FxPhonemeMap::Record>::Clear()
     for (FxPhonemeMap::Record *record = data; record != end; ++record)
     {
         if (record)
-            record->~Record();
+            record->FxPhonemeMap::Record::~Record();
     }
     FxFree(data, capacity * sizeof(FxPhonemeMap::Record));
     data = 0;
@@ -86,7 +86,7 @@ template <> FxArray<FxName>::~FxArray()
     for (FxName *name = data; name != end; ++name)
     {
         if (name)
-            name->~FxName();
+            name->FxName::~FxName();
     }
     FxFree(data, capacity * sizeof(FxName));
     data = 0;

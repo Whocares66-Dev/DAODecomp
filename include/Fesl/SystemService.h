@@ -28,9 +28,7 @@ class SystemService : public TxnService, public HubService, public ConnectionSta
 
     virtual ::TransactorImpl *vf00();               // slot 0, 0x00428460 (folded): the hub's transactor
     virtual LegacyCommand *vf04(TxnPacket *fields); // slot 1, 0x00426FE0
-    virtual ~SystemService()                        // slot 2: scalar deleting 0x00427390
-    {
-    }
+    virtual ~SystemService();                       // slot 2: scalar deleting 0x00427390
     virtual void RegisterHandlers(); // slot 3, 0x0042EB10: registers 0x00427480/0x00427490 with the transactor
     virtual void Hello(TxnPacket *fields, const char *clientString, const char *sku, const char *locale,
                        const char *clientVersion, const char *sdkVersion, const char *clientPlatform,
