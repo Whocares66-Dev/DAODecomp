@@ -6,7 +6,6 @@
 extern const double DAT_00ADE210;
 
 template __declspec(noinline) void std::vector<ThreatEntry>::resize(size_type, ThreatEntry);
-template __declspec(noinline) void std::vector<ThreatEntry>::_Tidy();
 
 ThreatEntry ThreatTable::s_outOfRangeEntry = {-1, 0.0f, 0.0f};
 
@@ -191,7 +190,7 @@ void ThreatTable::UpdateAndSort(float amount, const Vec4 *position)
 }
 
 // FUNCTION: 0x00741CF0
-__declspec(noinline) ThreatTable::EntryArray::EntryArray(unsigned int count)
+template <> ECBase::ECDynArray<ThreatEntry>::ECDynArray(unsigned int count)
 {
     if (count > 0)
         resize(count, MakeDefaultThreatEntry());

@@ -13,8 +13,13 @@ inline __declspec(noinline) std::basic_string<wchar_t, std::char_traits<wchar_t>
 
 #include "ECBase/ECString.h"
 #include "ECBase/ECList.h"
+#include "ListWithDefault.h"
 
 // FUNCTION: 0x00482350
-template <> ECBase::ECList<ECBase::ECString>::ECList(ECBase::ECString fallback) : defaultValue(fallback.textref())
+template <> ECBase::ECList<IniSectionEntry>::ECList(IniSectionEntry fallback) : defaultValue(fallback.textref())
+{
+}
+
+template <> ECBase::ECList<IniSectionEntry>::~ECList()
 {
 }

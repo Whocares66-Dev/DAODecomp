@@ -32,7 +32,7 @@ template <class T> __forceinline T ReadInput(const volatile T &input)
 // BoneArray::At 0x0084E960, inlined at these call sites: out of range returns
 // the zeroed s_default.
 __forceinline FacialAnimation::FacialAnimationPlayer::PoseEntry *PoseAt(
-    FacialAnimation::FacialAnimationPlayer::BoneArray &a, unsigned int i)
+    ECBase::ECDynArray<FacialAnimation::FacialAnimationPlayer::PoseEntry> &a, unsigned int i)
 {
     if (i < a.size())
         return &a.ElementAt(i);
@@ -510,7 +510,8 @@ void FacialAnimation::FacialAnimationPlayer::ApplyPose(double time, float weight
                 if (weight > 0.0f && PoseAt(poses, i)->level >= fadeOutLevel)
                 {
                     Math::Vector4f fadePos;
-                    reinterpret_cast<Vector3 *>(&fadePos)->CopyXYZ(&poses.At(i)->fadePositionX);
+                    reinterpret_cast<Vector3 *>(&fadePos)->CopyXYZ(
+                        &reinterpret_cast<BoneArray &>(poses).At(i)->fadePositionX);
                     Math::Vector4f scaledPos(fadePos.x * weight, fadePos.y * weight, fadePos.z * weight);
                     position.v = _mm_add_ps(position.v, scaledPos.v);
 
@@ -519,11 +520,13 @@ void FacialAnimation::FacialAnimationPlayer::ApplyPose(double time, float weight
                     Quaternion *q = Quaternion::Multiply(
                         &mulOut, rotation,
                         *Quaternion::Slerp(&slerpOut, reinterpret_cast<const Quaternion *>(Math::VectorUA4f::UnitW()),
-                                           reinterpret_cast<const Quaternion *>(&poses.At(i)->fadeRotationX), weight));
+                                           reinterpret_cast<const Quaternion *>(
+                                               &reinterpret_cast<BoneArray &>(poses).At(i)->fadeRotationX),
+                                           weight));
                     rotation = *q;
 
                     Math::Vector4f fadeScale;
-                    float *fs = &poses.At(i)->fadeScaleX;
+                    float *fs = &reinterpret_cast<BoneArray &>(poses).At(i)->fadeScaleX;
                     reinterpret_cast<Vector3 *>(&fadeScale)->CopyXYZ(fs);
                     Math::Vector4f scaledScale(fadeScale.x * weight, fadeScale.y * weight, fadeScale.z * weight);
                     scaling.v = _mm_add_ps(scaling.v, scaledScale.v);
@@ -581,12 +584,6 @@ void FacialAnimation::FacialAnimationPlayer::ApplyPose(double time, float weight
 template <> inline ECBase::ECDynArray<FacialAnimation::FacialAnimationPlayer::PoseEntry>::ECDynArray(unsigned int)
 {
 }
-
-#pragma inline_depth(0)
-template <> inline ECBase::ECDynArray<FacialAnimation::FacialAnimationPlayer::PoseEntry>::~ECDynArray()
-{
-}
-#pragma inline_depth()
 
 // FUNCTION: 0x008507C0
 FacialAnimation::FacialAnimationPlayer::PoseVector::PoseVector(unsigned int count)

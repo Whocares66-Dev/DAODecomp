@@ -8,6 +8,7 @@
 #include "LocString.h"
 #include <new>
 #include "CClientOptions.h"
+#include "CScriptEvent.h"
 #include "CTlkTable.h"
 
 extern CTlkTable *g_tlkTable;
@@ -85,7 +86,7 @@ LocString::LocString(const wchar_t *s)
 // FUNCTION: 0x004D1D50
 void LocString::Resolve()
 {
-    ECBase::ECString s;
+    CScriptEvent::ResourceName s;
     if (g_tlkTable != 0)
     {
 
