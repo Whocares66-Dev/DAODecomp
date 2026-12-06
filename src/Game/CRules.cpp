@@ -151,8 +151,6 @@ void CRules::Reload()
     Load();
 }
 
-#pragma bss_seg(push, ".bss$inf1")
 static float DAT_00c4be08 = std::numeric_limits<float>::infinity();
-#pragma bss_seg(pop)
 
 // FUNCTION: 0x00AD4760 `dynamic initializer for 'DAT_00c4be08''

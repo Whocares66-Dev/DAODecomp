@@ -83,8 +83,12 @@ static ECBase::ECString s_emitterMaterialTag(L"Emitter");
 // FUNCTION: 0x00ACEF00 `dynamic initializer for 's_emitterMaterialTag''
 // FUNCTION: 0x00AD5910 `dynamic atexit destructor for 's_emitterMaterialTag''
 
+// FUNCTION: 0x00ACEF20 `dynamic initializer for 'Graphics::MaterialObjectInstance::s_lightmapTextureParamName''
+// FUNCTION: 0x00AD5920 `dynamic atexit destructor for 'Graphics::MaterialObjectInstance::s_lightmapTextureParamName''
 ECBase::ECString Graphics::MaterialObjectInstance::s_lightmapTextureParamName(L"mml_tLightmap");
 
+// FUNCTION: 0x00ACEF40 `dynamic initializer for 'DAT_00c303a4''
+// FUNCTION: 0x00AD5930 `dynamic atexit destructor for 'DAT_00c303a4''
 ECBase::ECString DAT_00c303a4(L"mml_vLightmapOffsetAndScale");
 
 template __declspec(noinline) void Map<unsigned int, void *>::Tree::_Mybase::clear();
@@ -142,6 +146,8 @@ template <class Tree> static __forceinline void CountProviderMemory(const Tree &
 
 template <> __declspec(noalias) void *&Map<unsigned int, void *>::FindValue(const unsigned int &key);
 
+// FUNCTION: 0x00ACEF60 `dynamic initializer for 'Graphics::MaterialObjectInstance::s_fallbackMaterialObjectName''
+// FUNCTION: 0x00AD5940 `dynamic atexit destructor for 'Graphics::MaterialObjectInstance::s_fallbackMaterialObjectName''
 ECBase::ECString Graphics::MaterialObjectInstance::s_fallbackMaterialObjectName(L"Default_Miss02");
 
 // Built at startup (0x00ACEF80; atexit destructor 0x00AD5990).

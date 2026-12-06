@@ -78,24 +78,6 @@ template __declspec(noinline) bool std::vector<Graphics::MaterialTextureDeclarat
 extern template Graphics::MaterialTextureDeclaration
     ECBase::ECDynArray<Graphics::MaterialTextureDeclaration>::s_default;
 
-// Built at startup (0x00ACEEA0..0x00ACEF00; atexit destructors 0x00AD58E0..0x00AD5910).
-#pragma bss_seg(push, ".bss$mo0")
-
-static ECBase::ECString s_transparentMaterialTag(L"Transparent");
-
-#pragma bss_seg(pop)
-#pragma bss_seg(push, ".bss$mo1")
-
-static ECBase::ECString s_staticMaterialTag(L"Static");
-
-#pragma bss_seg(push, ".bss$mo2")
-
-static ECBase::ECString s_dynamicMaterialTag(L"Dynamic");
-
-#pragma bss_seg(push, ".bss$mo3")
-
-static ECBase::ECString s_emitterMaterialTag(L"Emitter");
-
 extern ECBase::ECString DAT_00c303a4;
 
 extern Eclipse::IGraphicsInternal *g_graphics;
@@ -489,8 +471,6 @@ void Graphics::MaterialPassStateArray::Clear()
 }
 
 // FUNCTION: 0x004F3540 std::vector<Graphics::DeviceStatePair>::operator=
-
-Graphics::MaterialPassStateArray::PassBinding Graphics::MaterialStateOverride::s_defaultEntry;
 
 // FUNCTION: 0x004F3780
 Graphics::MaterialPassStateArray::~MaterialPassStateArray()
@@ -912,5 +892,7 @@ Graphics::MaterialStateOverride::MaterialStateOverride()
 {
     opacityValue = 0;
 }
+
+Graphics::MaterialPassStateArray::PassBinding Graphics::MaterialStateOverride::s_defaultEntry;
 
 // CutscenePlayer::CollectStepTimes' step times (its default 0x00C31858 is ECDynArray<float>'s)

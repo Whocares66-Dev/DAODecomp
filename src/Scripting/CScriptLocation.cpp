@@ -15,7 +15,6 @@
 #include "Messages/MessageReceiver.h"
 #include "ECBase/ECString.h"
 #include "Messages/MessageObserver.h"
-#pragma hdrstop
 #undef GetClassInfo
 #undef RegisterClass
 #define HasMember(args)                                                                                                \

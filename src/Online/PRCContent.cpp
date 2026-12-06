@@ -46,13 +46,8 @@ PRCContent::~PRCContent()
 {
 }
 
-#pragma bss_seg(push, ".bss$inf1")
-static float DAT_00c2b2ec = std::numeric_limits<float>::infinity();
-#pragma bss_seg(pop)
-
-#pragma bss_seg(push, ".bss$inf2")
-static double DAT_00c2b2f0 = std::numeric_limits<double>::infinity();
-#pragma bss_seg(pop)
+float DAT_00c2b2ec = std::numeric_limits<float>::infinity();
+double DAT_00c2b2f0 = std::numeric_limits<double>::infinity();
 
 // FUNCTION: 0x00ACEB10 `dynamic initializer for 'DAT_00c2b2ec''
 // FUNCTION: 0x00ACEB20 `dynamic initializer for 'DAT_00c2b2f0''

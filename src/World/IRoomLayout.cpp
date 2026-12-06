@@ -15,7 +15,6 @@
 #include <math.h>
 #include <string.h>
 #include <xmmintrin.h>
-#pragma hdrstop
 
 float *IRoomLayout::GetLayoutBoundsCenter(float *out)
 {
