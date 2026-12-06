@@ -3,7 +3,6 @@
 
 #include "PCH/ScriptingPCH.h"
 #define DAO_ADOPT_AREA_LOAD_TYPES
-
 #include "CVirtualMachineScript.h"
 #include "CVirtualMachineStack.h"
 #include "CVirtualMachine.h"
@@ -37,7 +36,7 @@ namespace std
 {
 template __declspec(noinline) ECBase::PoolString::~basic_string();
 
-} // namespace std
+}
 
 template <class T> static __forceinline size_t InlineVectorSize(const std::vector<T> *v)
 {
