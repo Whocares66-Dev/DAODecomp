@@ -20,9 +20,6 @@
 #include "Math/Vector3.h"
 #include "ModuleInfo.h"
 #include "CClientOptions.h"
-#include "CCParty.h"
-#include "CreatureAbilities.h"
-#include "CodexEntry.h"
 #include "NoWinClassMacros.h"
 #ifdef CreateFile
 #undef CreateFile

@@ -433,11 +433,6 @@ bool CAmbientDialogManager::Arm(AmbientDialogEntry *entry, int speakerId, int li
     return true;
 }
 
-template <> inline __declspec(noinline) bool SmartData::Attribute<bool>::Get() const throw()
-{
-    return this->value;
-}
-
 static __forceinline bool CanUpdateMode(GameModeController *ctrl)
 {
     return ctrl->currentModeObject->RunsAmbientDialog();

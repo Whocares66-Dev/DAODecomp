@@ -711,12 +711,14 @@ bool Attribute<T, L, S, N>::SetFromAttribute(void *other)
 template <class T, template <class> class L, template <class> class S, class N>
 int Attribute<T, L, S, N>::GetMemberCount()
 {
+    __assume(this != 0);
     return L<T>::GetMemberCountPolicy(&static_cast<S<T> *>(this)->value);
 }
 
 template <class T, template <class> class L, template <class> class S, class N>
 void *Attribute<T, L, S, N>::CreateMemberIterator()
 {
+    __assume(this != 0);
     return L<T>::CreateMemberIteratorPolicy(&static_cast<S<T> *>(this)->value);
 }
 
@@ -729,6 +731,7 @@ Messages::Observable *Attribute<T, L, S, N>::GetObservable()
 
 template <class T, template <class> class L, template <class> class S, class N> void *Attribute<T, L, S, N>::GetOwner()
 {
+    __assume(this != 0);
     return L<T>::GetOwnerPolicy(&static_cast<S<T> *>(this)->value);
 }
 

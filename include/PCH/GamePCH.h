@@ -30,3 +30,13 @@
 #include "Gff4/StructReader.h"
 #include "Gff4/TemplateView.h"
 #include "CRules.h"
+#include "CCParty.h"
+#include "CreatureAbilities.h"
+#include "CodexEntry.h"
+#include "NoWinClassMacros.h"
+#ifdef CreateFile
+#undef CreateFile
+#endif
+#ifdef CreateMetaFile
+#undef CreateMetaFile
+#endif

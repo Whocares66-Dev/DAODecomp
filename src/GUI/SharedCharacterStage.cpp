@@ -1,4 +1,4 @@
-#include "PCH/GUIPCH.h"
+#include "PCH/GamePCH.h"
 #include "SharedCharacterStage.h"
 #include "CClientExoApp.h"
 #include "CResRef.h"

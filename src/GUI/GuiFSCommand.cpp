@@ -1,7 +1,7 @@
 // The original translation unit of the object 0x0051B000..0x005229C0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
-#include "PCH/GUIPCH.h"
+#include "PCH/GamePCH.h"
 #include "PlayMovieMessage.h"
 #include "MapWithDescriptor.h"
 #include "StopMovieMessage.h"
@@ -1150,12 +1150,6 @@ void GuiFSCommand::SetValueUnicode(int unused, const char *text)
     {
         a->SetFromText(&wv);
     }
-}
-
-// out of line in the exe (0x0053CC40), its body visible in this unit
-template <> inline __declspec(noinline) int SmartData::Attribute<int>::Get() const throw()
-{
-    return this->value;
 }
 
 // FUNCTION: 0x0051F910

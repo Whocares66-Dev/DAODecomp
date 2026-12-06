@@ -1,12 +1,14 @@
 // The original translation unit of the object 0x00694CD0..0x0069BAA0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
-#include "PCH/GamePCH.h"
 #define FADE_MAX(x) ((x) > 0.0f ? (x) : 0.0f)
 #define FADE_MIN(x) ((x) < 1.0f ? (x) : 1.0f)
 
 #define NOMINMAX
 #include "CCObject.h"
+#include "CCParty.h"
+#include "CreatureAbilities.h"
+#include "CodexEntry.h"
 #include "MapWithDescriptor.h"
 #include "CResGFF.h"
 #include "CCCreature.h"
@@ -178,7 +180,7 @@ template <>
 SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::ExternalStorage,
                      SmartData::ObserverNotification>::Attribute(const ECBase::ECString &value) throw();
 
-// Specialized in src/Data/Attribute.cpp (0x00696730).
+// Specialized below (0x00696730).
 template <>
 SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::ExternalStorage,
                      SmartData::ObserverNotification> *

@@ -2,7 +2,6 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GamePCH.h"
-#define LOCSTRING_ASSIGN
 
 bool IsLogSuppressed();
 
@@ -160,21 +159,6 @@ extern CRules *g_rules;
 
 extern ECBase::ECString g_emptyString;
 
-template <> unsigned int SmartData::Attribute<unsigned int>::Get() const throw();
-template <> int SmartData::Attribute<int>::Get() const throw();
-template <> bool SmartData::Attribute<bool>::Get() const throw();
-template <> ECBase::ECString *SmartData::Attribute<ECBase::ECString>::GetValueAddress();
-template <> bool *SmartData::Attribute<bool>::GetValueAddress();
-template <> SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup>::~Attribute();
-template <> SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup>::Attribute(const ECBase::ECString &);
-template <> SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup>::Attribute(const Attribute &);
-template <> SmartData::Attribute<int, SmartData::NoMemberLookup>::~Attribute();
-template <> SmartData::Attribute<int, SmartData::NoMemberLookup>::Attribute(const int &) throw();
-template <> SmartData::Attribute<int, SmartData::NoMemberLookup>::Attribute(const Attribute &) throw();
-template <> SmartData::Attribute<bool, SmartData::NoMemberLookup>::~Attribute();
-template <> SmartData::Attribute<bool, SmartData::NoMemberLookup>::Attribute(const bool &) throw();
-template <> SmartData::Attribute<bool, SmartData::NoMemberLookup>::Attribute(const Attribute &) throw();
-
 typedef ECBase::ECList<unsigned int>::Cursor HostileCursor;
 
 template __declspec(noinline) HostileCursor::pair();
@@ -218,21 +202,20 @@ template <> inline Handler_0x0068F1F0::MemberFunctionMessageHandler()
     SetHandlerFn(&GameModeDialog::HandleMessage_SkipDialogMessage);
 }
 
-__forceinline LocString &LocString::operator=(const LocString &src)
+static __forceinline void AssignLocString(LocString &dst, const LocString &src)
 {
-    resolved = src.resolved;
-    stringId = src.stringId;
-    text = src.text;
-    tlkFlag = src.tlkFlag;
-    hasText = src.hasText;
-    isLiteral = src.isLiteral;
-    return *this;
+    dst.resolved = src.resolved;
+    dst.stringId = src.stringId;
+    dst.text = src.text;
+    dst.tlkFlag = src.tlkFlag;
+    dst.hasText = src.hasText;
+    dst.isLiteral = src.isLiteral;
 }
 
 static __forceinline void CopyReplyText(Conversation *&conversation, int replyIndex, LocString &text)
 {
     if (replyIndex != -1)
-        text = conversation->GetLineLocString(replyIndex);
+        AssignLocString(text, conversation->GetLineLocString(replyIndex));
 }
 
 static __forceinline void SendToGUISystem(GUI::InvokeCallbackMessage &message, IGUISystem *system)

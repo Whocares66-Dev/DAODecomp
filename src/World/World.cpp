@@ -1,7 +1,7 @@
 // The original translation unit of the object 0x00648B10..0x00649990 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
-#include "PCH/WorldPCH.h"
+#include "PCH/GamePCH.h"
 #include "World.h"
 #include "CCArea.h"
 #include "CCModule.h"

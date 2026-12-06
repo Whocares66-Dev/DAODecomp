@@ -105,21 +105,6 @@ extern CClientOptions *g_ClientOptions;
 
 extern ECBase::ECString g_emptyString;
 
-template <> bool *SmartData::Attribute<bool>::GetValueAddress();
-template <> int SmartData::Attribute<int>::Get() const throw();
-template <> ECBase::ECString *SmartData::Attribute<ECBase::ECString>::GetValueAddress();
-template <> SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup>::~Attribute();
-template <> SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup>::Attribute(const ECBase::ECString &);
-template <> SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup>::Attribute(const Attribute &);
-template <> SmartData::Attribute<int, SmartData::NoMemberLookup>::~Attribute();
-template <> SmartData::Attribute<int, SmartData::NoMemberLookup>::Attribute(const int &) throw();
-template <> SmartData::Attribute<int, SmartData::NoMemberLookup>::Attribute(const Attribute &) throw();
-template <> SmartData::Attribute<bool, SmartData::NoMemberLookup>::~Attribute();
-template <> SmartData::Attribute<bool, SmartData::NoMemberLookup>::Attribute(const bool &) throw();
-template <> SmartData::Attribute<bool, SmartData::NoMemberLookup>::Attribute(const Attribute &) throw();
-template <> SmartData::Attribute<TlkString, SmartData::NoMemberLookup>::~Attribute();
-template <> ECBase::ECDynArray<ECBase::ECString>::ECDynArray(unsigned int);
-
 __forceinline ECFileAccess::DirectoryEntry::DirectoryEntry() : lastWriteTime(0), fileSize(0), isDirectory(false)
 {
 }

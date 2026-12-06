@@ -27,16 +27,6 @@ float CameraControllerBase::s_inputCurveGainA = 1.25f;
 float CameraControllerBase::s_inputCurveGainB = 4.0f;
 extern CClientOptions *g_ClientOptions;
 
-template <> inline __declspec(noinline) int SmartData::Attribute<int>::Get() const throw()
-{
-    return this->value;
-}
-
-template <> inline __declspec(noinline) float SmartData::Attribute<float>::Get() const throw()
-{
-    return this->value;
-}
-
 #define DAO_MAX(a, b) ((a) > (b) ? (a) : (b))
 #define DAO_MIN(a, b) ((a) < (b) ? (a) : (b))
 #define CLAMP(v, lo, hi) DAO_MIN(DAO_MAX(v, lo), hi)

@@ -105,15 +105,9 @@ template <> inline __declspec(noinline) void std::vector<AbilityChains *>::push_
 
 template __declspec(noinline) std::pair<std::list<Ability *>::iterator, bool>::pair();
 
-template <> inline __declspec(noinline) int SmartData::Attribute<int>::Get() const throw()
-{
-    return this->value;
-}
+// FUNCTION: 0x004984E0 SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>
 
-template <> inline __declspec(noinline) unsigned int SmartData::Attribute<unsigned int>::Get() const throw()
-{
-    return this->value;
-}
+// FUNCTION: 0x00498650 SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>
 
 // FUNCTION: 0x004E7DE0 ECBase::ECDynArray<QueuedAbility>::operator=
 
@@ -142,11 +136,6 @@ QuickslotEntry::QuickslotEntry() : abilityId(0)
     resRef.FromCString("");
     errorReason = -1;
     flag68 = true;
-}
-
-template <> inline __declspec(noinline) ECBase::ECString *SmartData::Attribute<ECBase::ECString>::GetValueAddress()
-{
-    return &this->value;
 }
 
 static __forceinline std::vector<AbilityInstance *>::size_type AbilityInstanceVectorSize(

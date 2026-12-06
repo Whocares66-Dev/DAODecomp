@@ -99,10 +99,6 @@ template <> inline short SmartData::Attribute<short, SmartData::NoMemberLookup>:
 
 template <> ECBase::ECString SmartData::Attribute<short, SmartData::NoMemberLookup>::GetText();
 
-class AbilityInstance;
-
-template <> ECBase::ECString SmartData::Attribute<AbilityInstance *, SmartData::PointerMemberLookup>::GetText();
-
 extern CClientExoApp *g_clientExoApp;
 
 extern CClientOptions *g_ClientOptions;

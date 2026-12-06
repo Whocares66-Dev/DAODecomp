@@ -700,21 +700,6 @@ template <> inline AcquireItemHandler::MemberFunctionMessageHandler()
     SetHandlerFn(static_cast<bool (CCPlaceable::*)(const AcquireItemMessage &)>(&CCPlaceable::HandleMessage));
 }
 
-template <> inline __declspec(noinline) unsigned int SmartData::Attribute<unsigned int>::Get() const throw()
-{
-    return this->value;
-}
-
-template <> inline __declspec(noinline) int SmartData::Attribute<int>::Get() const throw()
-{
-    return this->value;
-}
-
-template <> inline __declspec(noinline) bool SmartData::Attribute<bool>::Get() const throw()
-{
-    return this->value;
-}
-
 // The Tag attribute's copy (the call goes to 0x007510E0, folded with its value
 // constructor) does not throw: no unwinding state is kept around it.
 template <>
@@ -729,10 +714,6 @@ static __forceinline void CopyXYZ(Math::Vector4f &dst, const Math::Vector4f &src
     dst.y = src.y;
     dst.z = src.z;
 }
-
-// Defined in src/Data/Attribute.cpp; keeps VC8 from CSE-ing the two
-// nameAttribute.GetValueAddress() calls in ReadFields.
-template <> TlkString *SmartData::Attribute<TlkString>::GetValueAddress();
 
 // FUNCTION: 0x00610060 ECBase::ECDynArray<unsigned int>::Resize
 

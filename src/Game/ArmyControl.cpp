@@ -38,13 +38,6 @@ template <> std::vector<unsigned int>::size_type std::vector<unsigned int>::size
 // 0x006FC420: the army list's element access, out of line in the exe
 template __declspec(noinline) ArmyInfo *const &ECBase::ECDynArray<ArmyInfo *>::operator[](unsigned int n) const;
 
-// Out of line in the exe (0x00478290, one folded body), its body visible to
-// this unit.
-template <> inline __declspec(noinline) float SmartData::Attribute<float>::Get() const throw()
-{
-    return this->value;
-}
-
 inline Messages::Private::MessageHandler::MessageHandler()
 {
 }

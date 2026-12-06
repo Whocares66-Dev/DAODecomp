@@ -186,98 +186,12 @@ extern "C" unsigned long __stdcall GetTickCount();
 
 template __declspec(noinline) void std::vector<int>::push_back(const int &);
 
-// Defined in src/Game/CCCreatureTextHelpers.cpp (folds with 0x006BFB00) and src/Data/FreeFunctions.cpp (0x004A1CA0).
-template <> ECBase::ECString SmartData::Attribute<CCCreature *, SmartData::PointerMemberLookup>::GetText();
-template <> ECBase::ECString SmartData::Attribute<CCCreatureStats *, SmartData::PointerMemberLookup>::GetText();
-template <> ECBase::ECString SmartData::Attribute<Equipment *, SmartData::IndexedPointerMemberLookup>::GetText();
-template <> ECBase::ECString SmartData::Attribute<Inventory *, SmartData::IndexedPointerMemberLookup>::GetText();
-template <> ECBase::ECString SmartData::Attribute<PartyTactics *, SmartData::PointerMemberLookup>::GetText();
-template <> ECBase::ECString SmartData::Attribute<PortraitProperties *, SmartData::PointerMemberLookup>::GetText();
-template <> ECBase::ECString SmartData::Attribute<AbilityInstance *, SmartData::PointerMemberLookup>::GetText();
-
-// FUNCTION: 0x0062F5E0
-template <> inline void *SmartData::Attribute<CCCreature *, SmartData::PointerMemberLookup>::CreateMemberIterator()
-{
-    CCCreature *creature = this->value;
-    if (creature != 0)
-    {
-        return static_cast<SmartData::SmartObject *>(creature)->CreateMemberIterator();
-    }
-    return 0;
-}
-
-// FUNCTION: 0x006A4570
-template <> inline int SmartData::Attribute<AbilityInstance *, SmartData::PointerMemberLookup>::GetMemberCount()
-{
-    AbilityInstance *p = this->value;
-    if (p != 0)
-        return p->GetMemberCount();
-    return 0;
-}
-
-// FUNCTION: 0x006A4590
-template <> inline void *SmartData::Attribute<AbilityInstance *, SmartData::PointerMemberLookup>::GetOwner()
-{
-    AbilityInstance *o = this->value;
-    if (o != 0)
-    {
-        return o->GetOwner();
-    }
-    return 0;
-}
-
-// FUNCTION: 0x006A4680
-template <> inline int SmartData::Attribute<Equipment *, SmartData::IndexedPointerMemberLookup>::GetMemberCount()
-{
-    ItemLocation *location = value;
-    if (location != 0)
-    {
-        return location->CountItems();
-    }
-    return 0;
-}
-
-// FUNCTION: 0x006A4AE0
-template <>
-inline void *SmartData::Attribute<Equipment *, SmartData::IndexedPointerMemberLookup>::CreateMemberIterator()
-{
-    Equipment *v = this->value;
-    if (v != 0)
-    {
-        void *p = ::operator new(0xc);
-        if (p != 0)
-        {
-            PointerArrayMemberIteratorImpl<Equipment> *it = (PointerArrayMemberIteratorImpl<Equipment> *)p;
-            new (it) PointerArrayMemberIteratorImpl<Equipment>;
-            it->view = v;
-            it->index = 0;
-            return it;
-        }
-    }
-    return 0;
-}
-
-// FUNCTION: 0x006A4B90
-template <>
-inline void *SmartData::Attribute<Inventory *, SmartData::IndexedPointerMemberLookup>::CreateMemberIterator()
-{
-    Inventory *owner = value;
-    if (owner != 0)
-    {
-        SmartData::PointerArrayMemberIteratorImpl<Inventory> *result =
-            static_cast<SmartData::PointerArrayMemberIteratorImpl<Inventory> *>(
-                ::operator new(sizeof(SmartData::PointerArrayMemberIteratorImpl<Inventory>)));
-        if (result != 0)
-        {
-            result->view = owner;
-            new (result) SmartData::PointerArrayMemberIteratorImpl<Inventory>;
-            result->index = 0;
-            return result;
-        }
-        return 0;
-    }
-    return 0;
-}
+// FUNCTION: 0x0062F5E0 SmartData::Attribute<CCCreature *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
+// FUNCTION: 0x006A4570 SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberCount
+// FUNCTION: 0x006A4590 SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetOwner
+// FUNCTION: 0x006A4680 SmartData::Attribute<Equipment *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberCount
+// FUNCTION: 0x006A4AE0 SmartData::Attribute<Equipment *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
+// FUNCTION: 0x006A4B90 SmartData::Attribute<Inventory *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
 
 // The exe's 0x00631890 (followerStates key test): `!empty() && find != end`.
 template <>
@@ -15164,38 +15078,3 @@ template <> bool ArrayMemberIteratorImpl<ECBase::ECDynArray<Attribute<short, NoM
     return index >= 0 && index < (int)container->size();
 }
 } // namespace SmartData
-
-template <> ECBase::ECString SmartData::Attribute<PortraitProperties *, SmartData::PointerMemberLookup>::GetText()
-{
-    ECBase::ECString result;
-    ECBase::ECString::AssignInt(reinterpret_cast<int>(Get()), &result);
-    return result;
-}
-
-template <> ECBase::ECString SmartData::Attribute<CCCreatureStats *, SmartData::PointerMemberLookup>::GetText()
-{
-    ECBase::ECString result;
-    ECBase::ECString::AssignInt(reinterpret_cast<int>(Get()), &result);
-    return result;
-}
-
-template <> ECBase::ECString SmartData::Attribute<Equipment *, SmartData::IndexedPointerMemberLookup>::GetText()
-{
-    ECBase::ECString result;
-    ECBase::ECString::AssignInt(reinterpret_cast<int>(Get()), &result);
-    return result;
-}
-
-template <> ECBase::ECString SmartData::Attribute<Inventory *, SmartData::IndexedPointerMemberLookup>::GetText()
-{
-    ECBase::ECString result;
-    ECBase::ECString::AssignInt(reinterpret_cast<int>(Get()), &result);
-    return result;
-}
-
-template <> ECBase::ECString SmartData::Attribute<PartyTactics *, SmartData::PointerMemberLookup>::GetText()
-{
-    ECBase::ECString result;
-    ECBase::ECString::AssignInt(reinterpret_cast<int>(Get()), &result);
-    return result;
-}

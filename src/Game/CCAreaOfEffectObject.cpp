@@ -18,11 +18,6 @@
 #include "ObjectTimer.h"
 #include "Geometry.h"
 
-template <> inline __declspec(noinline) unsigned int SmartData::Attribute<unsigned int>::Get() const throw()
-{
-    return this->value;
-}
-
 // Object-ID lists use the pointer-element push_back (0x006F1340), also seen in
 // CCTrigger::SetLocation. Packed grid cells use the unsigned overload (0x0049D170).
 static __forceinline void AppendAreaEffectId(ECBase::ECDynArray<unsigned int> &ids, const unsigned int &id)

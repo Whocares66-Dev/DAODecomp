@@ -3,7 +3,7 @@
 // KeyedEntryList::s_entries (0x00AD18C0) and FormPackage::s_slots (0x00AD18E0), defined in that order at the end;
 // FormPackage's functions sit among the slot functions.
 
-#include "PCH/ResourcesPCH.h"
+#include "PCH/GamePCH.h"
 #include "SpellRimSlots.h"
 #include "ECResMan/ResMan.h"
 #include "ECResMan.h"

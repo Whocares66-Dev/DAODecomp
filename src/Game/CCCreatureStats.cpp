@@ -74,13 +74,6 @@ __declspec(noinline) StringMap<int, ECBase::ECString>::Map::size_type StringMap<
     return !empty() && const_cast<_Hash *>(this)->find(key) != end();
 }
 
-template <>
-inline __declspec(noinline) Equipment *SmartData::Attribute<Equipment *, SmartData::IndexedPointerMemberLookup>::Get()
-    const throw()
-{
-    return this->value;
-}
-
 extern CRules *g_rules;
 
 extern const unsigned int g_quickbarFieldIds[5];
@@ -262,15 +255,6 @@ static __forceinline CreatureProperty *PropertyAt(ECBase::ECDynArray<CreaturePro
 }
 
 extern AppearanceCache g_appearanceCache;
-
-// Out of line in the exe (the folded getter 0x0053CC40); its body is visible to
-// the unit, so the ability id stays in edi across the calls.
-template <>
-inline __declspec(noinline) CCCreatureStats *SmartData::Attribute<CCCreatureStats *,
-                                                                  SmartData::PointerMemberLookup>::Get() const throw()
-{
-    return this->value;
-}
 
 extern const int DAT_00B5940C;
 

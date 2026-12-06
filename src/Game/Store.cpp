@@ -57,22 +57,6 @@ extern unsigned int g_inventoryFlags;
 // Out-of-line VC8 template code the exe calls.
 template __declspec(noinline) bool std::vector<unsigned int>::empty() const;
 
-template <>
-inline __declspec(noinline) ItemRepository **SmartData::Attribute<
-    ItemRepository *, SmartData::IndexedPointerMemberLookup>::GetValueAddress()
-{
-    return &this->value;
-}
-
-template <>
-inline __declspec(noinline) Money **SmartData::Attribute<Money *, SmartData::PointerMemberLookup>::GetValueAddress()
-{
-    return &this->value;
-}
-
-// Defined in src/Game/CCCreatureTextHelpers.cpp (folds with 0x006BFB00).
-template <> ECBase::ECString SmartData::Attribute<ItemRepository *, SmartData::IndexedPointerMemberLookup>::GetText();
-
 inline Messages::Private::MessageHandler::MessageHandler()
 {
 }
