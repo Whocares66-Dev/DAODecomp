@@ -3,6 +3,7 @@
 
 #include "PCH/AnimationPCH.h"
 #include "CAppearance.h"
+#include "CCCreature.h"
 #include "CClientExoApp.h"
 #include "AnimModelLods.h"
 #include "GraphicsStructures/ObjectNode.h"
