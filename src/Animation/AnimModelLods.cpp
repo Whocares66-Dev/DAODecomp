@@ -470,175 +470,6 @@ void AnimModelLods::CollectModelFiles(ECBase::ECDynArray<ECBase::ECString> *mode
     } while (level <= 3);
 }
 
-// FUNCTION: 0x00A68430
-void AnimModelLods::RequestLodModel(int level, int role, int a, int b, int c, int d)
-{
-    if (level == -1)
-        return;
-    if (lodSlots[level] == 0)
-    {
-        ECBase::ECDynArray<ECBase::ECString> *names = &lodNames[level];
-        if (lodNames[level].size() > 1)
-        {
-            if (lodHashes[level] != lodHashes[ownerLodLevel])
-            {
-                GraphicsStructures::Object *object = static_cast<GraphicsStructures::Object *>(currentModel);
-                bool merged = level > 1;
-                Multithreading::SynchSafePointer<GraphicsStructures::Morph> noMorph(0);
-                lodSlots[level] =
-                    new AnimModelLod(names, *(object ? object->GetMorphSafePointer() : &noMorph), merged, b, c, d, a);
-            }
-            else
-            {
-                ownerLodLevel = level;
-                return;
-            }
-        }
-        else if (lodNames[level].size())
-        {
-            if (lodHashes[level] != lodHashes[ownerLodLevel])
-            {
-                lodSlots[level] = new AnimModelLod(*static_cast<ECBase::ECString *>(names->At(0)), b, c, d, a);
-            }
-            else
-            {
-                ownerLodLevel = level;
-                return;
-            }
-        }
-    }
-    if (lodSlots[level] != 0)
-    {
-        lodSlots[level]->flags |= 1u << role;
-    }
-}
-
-// From src/Animation/0x00A68640_AnimModelLods_RequestLodLikeCurrent.cpp
-// FUNCTION: 0x00A68640
-void AnimModelLods::RequestLodLikeCurrent(int lod, int reason)
-{
-    if (lod != -1)
-    {
-        int a = (int)currentModel->slot02();
-        int iVar1 = currentModel->AsSimulatable() != 0 ? currentModel->AsSimulatable()->GetColumnCount() : 0;
-        int b = currentModel->slot15();
-        int c = -1;
-        if (currentModel->AsSimulatable() != 0)
-        {
-            Physics::ISimulatable *p = currentModel->AsSimulatable();
-            c = p->vf20();
-        }
-        RequestLodModel(lod, reason, a, b, c, iVar1);
-    }
-}
-
-// FUNCTION: 0x00A686E0
-void AnimModelLods::RequestModelLod(int level, bool role, bool flag)
-{
-    if (!role)
-    {
-        ReleasePendingLod(level);
-        ModelMap::Iterator found = mapA.TryFind(level);
-        if (found.valid == true)
-        {
-            Graphics::IBaseObject *model = found.it->second;
-            mapA.entries.erase(found.it);
-            if (model != currentModel)
-                Queue(model);
-        }
-        return;
-    }
-    if (currentModel == 0)
-        return;
-    if (mapA.Contains(level))
-        return;
-    int b = currentModel->slot15();
-    // One slot serves for the simulatable's value and, later, the model (its address goes to Insert).
-    Graphics::IBaseObject *model = reinterpret_cast<Graphics::IBaseObject *>(-1);
-    if (currentModel->AsSimulatable() != 0)
-        model = reinterpret_cast<Graphics::IBaseObject *>(currentModel->AsSimulatable()->vf20());
-    if (level == owner->ownerLodLevel)
-    {
-        model = currentModel;
-    }
-    else
-    {
-        ModelMap::Iterator found = mapB.TryFind(level);
-        if (found.valid == true)
-        {
-            model = mapB.ValueOrDefault(found);
-            mapB.Erase(found);
-            if (ILodRecycler::s_instance != 0)
-                ILodRecycler::s_instance->ReleaseObject(level, b);
-        }
-        else if (flag == true)
-        {
-            RequestLodLikeCurrent(level, 2);
-            return;
-        }
-        else
-        {
-            int c = reinterpret_cast<int>(model);
-            ECBase::ECString *name = static_cast<ECBase::ECString *>(currentModel->slot02());
-            int d = currentModel->AsSimulatable() != 0 ? currentModel->AsSimulatable()->GetColumnCount() : 0;
-            ECBase::ECDynArray<ECBase::ECString> *names = &lodNames[level];
-            if (names->size() > 1)
-            {
-                model =
-                    static_cast<Graphics::IBaseObject *>(g_graphics->CreateModelNodeFromNames(names, name, b, c, d));
-            }
-            else if (names->size() > 0)
-            {
-                Eclipse::IGraphicsInternal *gfx = g_graphics;
-                model = gfx->CreateModelNode(*static_cast<ECBase::ECString *>(names->At(0)), *name, b, c, d);
-            }
-            else
-            {
-                return;
-            }
-        }
-    }
-    if (model != 0)
-        mapA.Insert(level, model);
-}
-
-// FUNCTION: 0x00A68910
-bool AnimModelLods::ActivatePendingModel(int mode, int level)
-{
-    Graphics::IBaseObject *pending = pendingModel;
-    bool hadPending = pending != 0;
-    if ((mode == 0 || mode == 1) && pending != 0 && currentModel != 0)
-    {
-        GraphicsStructures::Object *pendingObj = &static_cast<GraphicsStructures::Object &>(*pending);
-        GraphicsStructures::Object *sourceObject = &static_cast<GraphicsStructures::Object &>(*currentModel);
-        bool transferMorph = mode == 1;
-        if (transferMorph && sourceObject->GetMorphSafePointer()->IsValid() &&
-            !pendingObj->GetMorphSafePointer()->IsValid())
-        {
-            bool big = level > 1;
-            pendingObj->SetMorph(sourceObject->GetMorphSafePointer(), big);
-        }
-        pendingObj->TakeOverFrom(sourceObject, transferMorph, transferMorph);
-        VfxManager::Get()->MoveAttachedEffects(sourceObject, pendingObj);
-    }
-    ReleaseCurrentModel(mode == 1);
-    currentModel = pendingModel;
-    ownerLodLevel = level;
-    pendingModel = 0;
-    owner->OnModelActivated(mode);
-    if (mode == 0)
-    {
-        for (unsigned i = 0; i < 4; ++i)
-        {
-            ReleaseModelLod(i);
-            RequestModelLod(i, false, true);
-            if (owner->IsLodRequested(i))
-                RequestModelLod(i, true, true);
-        }
-    }
-    return hadPending;
-}
-
 // FUNCTION: 0x00A68A40
 void AnimModelLods::PollLoads()
 {
@@ -840,6 +671,175 @@ void AnimModelLods::ReloadModel(bool band)
     ActivatePendingModel(1, level);
 }
 
+// FUNCTION: 0x00A68910
+bool AnimModelLods::ActivatePendingModel(int mode, int level)
+{
+    Graphics::IBaseObject *pending = pendingModel;
+    bool hadPending = pending != 0;
+    if ((mode == 0 || mode == 1) && pending != 0 && currentModel != 0)
+    {
+        GraphicsStructures::Object *pendingObj = &static_cast<GraphicsStructures::Object &>(*pending);
+        GraphicsStructures::Object *sourceObject = &static_cast<GraphicsStructures::Object &>(*currentModel);
+        bool transferMorph = mode == 1;
+        if (transferMorph && sourceObject->GetMorphSafePointer()->IsValid() &&
+            !pendingObj->GetMorphSafePointer()->IsValid())
+        {
+            bool big = level > 1;
+            pendingObj->SetMorph(sourceObject->GetMorphSafePointer(), big);
+        }
+        pendingObj->TakeOverFrom(sourceObject, transferMorph, transferMorph);
+        VfxManager::Get()->MoveAttachedEffects(sourceObject, pendingObj);
+    }
+    ReleaseCurrentModel(mode == 1);
+    currentModel = pendingModel;
+    ownerLodLevel = level;
+    pendingModel = 0;
+    owner->OnModelActivated(mode);
+    if (mode == 0)
+    {
+        for (unsigned i = 0; i < 4; ++i)
+        {
+            ReleaseModelLod(i);
+            RequestModelLod(i, false, true);
+            if (owner->IsLodRequested(i))
+                RequestModelLod(i, true, true);
+        }
+    }
+    return hadPending;
+}
+
+// FUNCTION: 0x00A686E0
+void AnimModelLods::RequestModelLod(int level, bool role, bool flag)
+{
+    if (!role)
+    {
+        ReleasePendingLod(level);
+        ModelMap::Iterator found = mapA.TryFind(level);
+        if (found.valid == true)
+        {
+            Graphics::IBaseObject *model = found.it->second;
+            mapA.entries.erase(found.it);
+            if (model != currentModel)
+                Queue(model);
+        }
+        return;
+    }
+    if (currentModel == 0)
+        return;
+    if (mapA.Contains(level))
+        return;
+    int b = currentModel->slot15();
+    // One slot serves for the simulatable's value and, later, the model (its address goes to Insert).
+    Graphics::IBaseObject *model = reinterpret_cast<Graphics::IBaseObject *>(-1);
+    if (currentModel->AsSimulatable() != 0)
+        model = reinterpret_cast<Graphics::IBaseObject *>(currentModel->AsSimulatable()->vf20());
+    if (level == owner->ownerLodLevel)
+    {
+        model = currentModel;
+    }
+    else
+    {
+        ModelMap::Iterator found = mapB.TryFind(level);
+        if (found.valid == true)
+        {
+            model = mapB.ValueOrDefault(found);
+            mapB.Erase(found);
+            if (ILodRecycler::s_instance != 0)
+                ILodRecycler::s_instance->ReleaseObject(level, b);
+        }
+        else if (flag == true)
+        {
+            RequestLodLikeCurrent(level, 2);
+            return;
+        }
+        else
+        {
+            int c = reinterpret_cast<int>(model);
+            ECBase::ECString *name = static_cast<ECBase::ECString *>(currentModel->slot02());
+            int d = currentModel->AsSimulatable() != 0 ? currentModel->AsSimulatable()->GetColumnCount() : 0;
+            ECBase::ECDynArray<ECBase::ECString> *names = &lodNames[level];
+            if (names->size() > 1)
+            {
+                model =
+                    static_cast<Graphics::IBaseObject *>(g_graphics->CreateModelNodeFromNames(names, name, b, c, d));
+            }
+            else if (names->size() > 0)
+            {
+                Eclipse::IGraphicsInternal *gfx = g_graphics;
+                model = gfx->CreateModelNode(*static_cast<ECBase::ECString *>(names->At(0)), *name, b, c, d);
+            }
+            else
+            {
+                return;
+            }
+        }
+    }
+    if (model != 0)
+        mapA.Insert(level, model);
+}
+
+// FUNCTION: 0x00A68640
+void AnimModelLods::RequestLodLikeCurrent(int lod, int reason)
+{
+    if (lod != -1)
+    {
+        int a = (int)currentModel->slot02();
+        int iVar1 = currentModel->AsSimulatable() != 0 ? currentModel->AsSimulatable()->GetColumnCount() : 0;
+        int b = currentModel->slot15();
+        int c = -1;
+        if (currentModel->AsSimulatable() != 0)
+        {
+            Physics::ISimulatable *p = currentModel->AsSimulatable();
+            c = p->vf20();
+        }
+        RequestLodModel(lod, reason, a, b, c, iVar1);
+    }
+}
+
+// FUNCTION: 0x00A68430
+void AnimModelLods::RequestLodModel(int level, int role, int a, int b, int c, int d)
+{
+    if (level == -1)
+        return;
+    if (lodSlots[level] == 0)
+    {
+        ECBase::ECDynArray<ECBase::ECString> *names = &lodNames[level];
+        if (lodNames[level].size() > 1)
+        {
+            if (lodHashes[level] != lodHashes[ownerLodLevel])
+            {
+                GraphicsStructures::Object *object = static_cast<GraphicsStructures::Object *>(currentModel);
+                bool merged = level > 1;
+                Multithreading::SynchSafePointer<GraphicsStructures::Morph> noMorph(0);
+                lodSlots[level] =
+                    new AnimModelLod(names, *(object ? object->GetMorphSafePointer() : &noMorph), merged, b, c, d, a);
+            }
+            else
+            {
+                ownerLodLevel = level;
+                return;
+            }
+        }
+        else if (lodNames[level].size())
+        {
+            if (lodHashes[level] != lodHashes[ownerLodLevel])
+            {
+                lodSlots[level] = new AnimModelLod(*static_cast<ECBase::ECString *>(names->At(0)), b, c, d, a);
+            }
+            else
+            {
+                ownerLodLevel = level;
+                return;
+            }
+        }
+    }
+    if (lodSlots[level] != 0)
+    {
+        lodSlots[level]->flags |= 1u << role;
+    }
+}
+
+// From src/Animation/0x00A68640_AnimModelLods_RequestLodLikeCurrent.cpp
 static float DAT_00c4c544 = std::numeric_limits<float>::infinity();
 
 // FUNCTION: 0x00AD4DA0 `dynamic initializer for 'DAT_00c4c544''

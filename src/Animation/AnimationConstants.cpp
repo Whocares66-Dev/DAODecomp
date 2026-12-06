@@ -1,5 +1,3 @@
-#include "PCH/GamePCH.h"
-#include "CClientExoApp.h"
 #include "ECBase/ECString.h"
 
 // Constants the exe keeps in .rdata and loads from memory (defined here, away from their users, so the compiler does

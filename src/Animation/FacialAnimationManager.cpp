@@ -190,6 +190,28 @@ done:
     return dst;
 }
 
+// FUNCTION: 0x0084CA90
+OC3Ent::Face::FxWString OC3Ent::Face::FxString::ToWide()
+{
+    if (buf.data == 0)
+    {
+        void *p = OC3Ent::Face::FxAlloc(0x10);
+        void *old = buf.data;
+        buf.data = (char *)p;
+        unsigned int oldSize = buf.size;
+        buf.size = 0x10;
+        *(volatile int *)&buf.length = 0;
+        OC3Ent::Face::FxFree(old, oldSize);
+    }
+    ((char *)buf.data)[buf.length] = 0;
+    return FxWString((const char *)buf.data);
+}
+
+namespace FacialAnimation
+{
+OC3Ent::Face::FxActorInstance *__cdecl CreateFxActorInstance(OC3Ent::Face::FxActor *actor);
+
+} // namespace FacialAnimation
 // FUNCTION: 0x0084C6A0
 OC3Ent::Face::FxWString::FxWString(const char *ansi)
 {
@@ -306,28 +328,19 @@ OC3Ent::Face::FxString OC3Ent::Face::FxString::Substring(unsigned int pos, unsig
     }
 }
 
-// FUNCTION: 0x0084CA90
-OC3Ent::Face::FxWString OC3Ent::Face::FxString::ToWide()
+// FUNCTION: 0x0084CB60
+bool FacialAnimation::FacialAnimationManager::Update(double dt)
 {
-    if (buf.data == 0)
-    {
-        void *p = OC3Ent::Face::FxAlloc(0x10);
-        void *old = buf.data;
-        buf.data = (char *)p;
-        unsigned int oldSize = buf.size;
-        buf.size = 0x10;
-        *(volatile int *)&buf.length = 0;
-        OC3Ent::Face::FxFree(old, oldSize);
-    }
-    ((char *)buf.data)[buf.length] = 0;
-    return FxWString((const char *)buf.data);
+    Multithreading::ScopedLock lock(&mutexA8, false);
+    lock.Lock(-1);
+    return UpdatePlayers(dt);
 }
 
-namespace FacialAnimation
+template <class T, class K> __declspec(noalias) void StringMap<T, K>::Advance(Cursor *cursor)
 {
-OC3Ent::Face::FxActorInstance *__cdecl CreateFxActorInstance(OC3Ent::Face::FxActor *actor);
+    Next(*cursor);
+}
 
-} // namespace FacialAnimation
 // FUNCTION: 0x0084CAF0
 bool FacialAnimation::FacialAnimationManager::UpdatePlayers(double dt)
 {
@@ -345,19 +358,6 @@ bool FacialAnimation::FacialAnimationManager::UpdatePlayers(double dt)
 
 // From
 // src/Animation/0x0084CB60_FacialAnimation_FacialAnimationManager_Update.cpp
-// FUNCTION: 0x0084CB60
-bool FacialAnimation::FacialAnimationManager::Update(double dt)
-{
-    Multithreading::ScopedLock lock(&mutexA8, false);
-    lock.Lock(-1);
-    return UpdatePlayers(dt);
-}
-
-template <class T, class K> __declspec(noalias) void StringMap<T, K>::Advance(Cursor *cursor)
-{
-    Next(*cursor);
-}
-
 // FUNCTION: 0x0084CBF0 StringMap<FacialAnimation::FacialAnimationBlueprint *,ECBase::ECString>::Advance
 template void StringMap<FacialAnimation::FacialAnimationBlueprint *, ECBase::ECString>::Advance(Cursor *);
 
@@ -722,18 +722,6 @@ FacialAnimation::FacialAnimationManager *FacialAnimation::FacialAnimationManager
     return &s_instance;
 }
 
-// FUNCTION: 0x0084DD20
-void __fastcall FacialAnimation::FacialAnimationManager::DeleteAllBlueprints(
-    StringMap<FacialAnimationBlueprint *, ECBase::ECString>::Map &blueprints)
-{
-    StringMap<FacialAnimationBlueprint *, ECBase::ECString>::Map::iterator it;
-    for (it = blueprints.begin(); it != blueprints.end(); ++it)
-    {
-        delete (*it).second;
-    }
-    blueprints.clear();
-}
-
 // FUNCTION: 0x0084DDB0
 bool FacialAnimation::FacialAnimationManager::Shutdown()
 {
@@ -756,6 +744,18 @@ bool FacialAnimation::FacialAnimationManager::Shutdown()
         hasShutDown = 1;
     }
     return true;
+}
+
+// FUNCTION: 0x0084DD20
+void __fastcall FacialAnimation::FacialAnimationManager::DeleteAllBlueprints(
+    StringMap<FacialAnimationBlueprint *, ECBase::ECString>::Map &blueprints)
+{
+    StringMap<FacialAnimationBlueprint *, ECBase::ECString>::Map::iterator it;
+    for (it = blueprints.begin(); it != blueprints.end(); ++it)
+    {
+        delete (*it).second;
+    }
+    blueprints.clear();
 }
 
 // FUNCTION: 0x0084DEA0

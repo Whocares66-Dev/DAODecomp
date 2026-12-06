@@ -24,15 +24,6 @@
 #include "ECBase/ECString.h"
 #include "GUI/GUICharGen.h"
 #include "GUI/GUIPaperdoll.h"
-#include "GUI/DragonAgeGUISystem.h"
-#include "GameModeLoading.h"
-#include "GameModeLoadingData.h"
-#include "GameModeController.h"
-#include "CCParty.h"
-#include "CCCreature.h"
-#include "SaveGame.h"
-#include "EclipseGame.h"
-#include "OnlineFeatures.h"
 #include "Messages/DataStream.h"
 
 inline Messages::Private::MessageHandler::MessageHandler()

@@ -4,7 +4,6 @@
 // initializer (0x00AD3590) has its own .CRT$XCU block, apart from LookAt's object (0x006C9E40).
 
 #include "PCH/AnimationPCH.h"
-#include "CClientExoApp.h"
 #include "LookAt.h"
 #include <math.h>
 #include "LookAt/PartConfig.h"

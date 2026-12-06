@@ -157,68 +157,6 @@ float *__cdecl AnimClip::SampleRotationKeys(float *out, void *keys, unsigned int
     return out;
 }
 
-// FUNCTION: 0x00A38DE0
-float *__cdecl AnimClip::SampleVectorKeys(float *__restrict out, void *keys, unsigned int count, float time)
-{
-    void *cur = keys;
-    if (!(time < *(float *)cur) && count != 1)
-    {
-        void *next = NextVectorKey(cur);
-        unsigned int i = 1;
-        while (i < count)
-        {
-            if (*(float *)next > time)
-            {
-                Math::Vector4f a;
-                Math::Vector4f b;
-                CopyVectorKeyValue(AsVector3(&a.x), cur);
-                CopyVectorKeyValue(AsVector3(&b.x), next);
-                reinterpret_cast<Math::Vector4f *>(out)->Math::Vector4f::Vector4f(
-                    InterpolateVectorKeys(*(float *)cur, *(float *)next, time, a, b));
-                return out;
-            }
-            cur = next;
-            next = NextVectorKey(next);
-            ++i;
-        }
-        CopyVectorKeyValue(AsVector3(out), cur);
-        return out;
-    }
-    CopyVectorKeyValue(AsVector3(out), cur);
-    return out;
-}
-
-// The original callers depend on the registers this out-of-line helper
-// preserves.
-// FUNCTION: 0x00A38EA0
-__declspec(noinline) int Gff4::StructReader::HasGff4Header()
-{
-    return image != 0 && imageSize > 0x1c && image->words[0] == 0x20464647 && image->words[1] == 0x302e3456;
-}
-
-// FUNCTION: 0x00A38ED0
-int AnimClip::GetLengthMs()
-{
-    float local24 = 0.0f;
-    Gff4::StructReader local20;
-    Gff4::TemplateView local10;
-    Gff4::StructReader *reader = static_cast<Gff4::StructReader *>(GetRootStructReader(&local20));
-    void *field = reader->GetTemplateView(&local10)->FindFieldById(0xfa9);
-    return (int)(reader->ReadFloat(field, &local24) * 1000.0);
-}
-
-// FUNCTION: 0x00A38F20
-bool AnimClip::HasGobAnim()
-{
-    unsigned char local_21 = 0;
-    Gff4::StructReader local_20;
-    Gff4::TemplateView local_10;
-    Gff4::StructReader *r = static_cast<Gff4::StructReader *>(GetRootStructReader(&local_20));
-    void *field = r->GetTemplateView(&local_10)->FindFieldById(0xfa8);
-    unsigned char v = r->ReadByte(field, &local_21);
-    return v != 0;
-}
-
 // FUNCTION: 0x00A38F70
 bool AnimClip::GetGobRotation(int timeMs, Quaternion *out)
 {
@@ -345,6 +283,68 @@ bool AnimClip::GetRootTranslation(int timeMs, const Math::Vector4f *base, const 
         out->v = _mm_add_ps(base->v, *(const __m128 *)&scaled);
     }
     return result;
+}
+
+// FUNCTION: 0x00A38DE0
+float *__cdecl AnimClip::SampleVectorKeys(float *__restrict out, void *keys, unsigned int count, float time)
+{
+    void *cur = keys;
+    if (!(time < *(float *)cur) && count != 1)
+    {
+        void *next = NextVectorKey(cur);
+        unsigned int i = 1;
+        while (i < count)
+        {
+            if (*(float *)next > time)
+            {
+                Math::Vector4f a;
+                Math::Vector4f b;
+                CopyVectorKeyValue(AsVector3(&a.x), cur);
+                CopyVectorKeyValue(AsVector3(&b.x), next);
+                reinterpret_cast<Math::Vector4f *>(out)->Math::Vector4f::Vector4f(
+                    InterpolateVectorKeys(*(float *)cur, *(float *)next, time, a, b));
+                return out;
+            }
+            cur = next;
+            next = NextVectorKey(next);
+            ++i;
+        }
+        CopyVectorKeyValue(AsVector3(out), cur);
+        return out;
+    }
+    CopyVectorKeyValue(AsVector3(out), cur);
+    return out;
+}
+
+// The original callers depend on the registers this out-of-line helper
+// preserves.
+// FUNCTION: 0x00A38EA0
+__declspec(noinline) int Gff4::StructReader::HasGff4Header()
+{
+    return image != 0 && imageSize > 0x1c && image->words[0] == 0x20464647 && image->words[1] == 0x302e3456;
+}
+
+// FUNCTION: 0x00A38ED0
+int AnimClip::GetLengthMs()
+{
+    float local24 = 0.0f;
+    Gff4::StructReader local20;
+    Gff4::TemplateView local10;
+    Gff4::StructReader *reader = static_cast<Gff4::StructReader *>(GetRootStructReader(&local20));
+    void *field = reader->GetTemplateView(&local10)->FindFieldById(0xfa9);
+    return (int)(reader->ReadFloat(field, &local24) * 1000.0);
+}
+
+// FUNCTION: 0x00A38F20
+bool AnimClip::HasGobAnim()
+{
+    unsigned char local_21 = 0;
+    Gff4::StructReader local_20;
+    Gff4::TemplateView local_10;
+    Gff4::StructReader *r = static_cast<Gff4::StructReader *>(GetRootStructReader(&local_20));
+    void *field = r->GetTemplateView(&local_10)->FindFieldById(0xfa8);
+    unsigned char v = r->ReadByte(field, &local_21);
+    return v != 0;
 }
 
 // FUNCTION: 0x00A39300

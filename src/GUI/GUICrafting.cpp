@@ -43,30 +43,16 @@ unsigned int CraftItemMessage::GetType::s_guard;
 #include "SmartData/Attribute.h"
 #include "SmartData/SmartObject.h"
 #include "SmartData/TokenManager.h"
-#include "SaveGame.h"
 #include "Gff4/BlockRef.h"
 #include "CClientOptions.h"
-#include "Eclipse/GroupedInputMappings.h"
 #include <windows.h>
 #include <string.h>
 #include <wchar.h>
 #include <stdarg.h>
 #include <xstring>
-#include "GUI/GUISystem.h"
 #include "GUI/ScaleformManager.h"
-#include "GuiMovie.h"
-#include "gfx/GFxPlayer.h"
 #include "GUI/HighlightInfo.h"
-#include "ECResMan/ResMan.h"
-#include "Game/ScriptConstants.h"
-#include "Gff4/FieldIds.h"
 #include "GUI/TournamentScoreboardEntry.h"
-#include "ECFileAccess/Aliases.h"
-#include "EclipseGame.h"
-#include "GUI/DragonAgeGUISystem.h"
-#include "LockerUploadRequest.h"
-#include "OnlineFeatures.h"
-#include "PopupData.h"
 
 Messages::ClassInfo GUI::GUICrafting::s_classInfo = {-1, 0};
 

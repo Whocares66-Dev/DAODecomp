@@ -24,11 +24,6 @@ extern CClientOptions *g_ClientOptions;
 
 #include "MinimapRenderOperation.h"
 #include "GUI/GUIMap.h"
-#include "SaveGame.h"
-#include "Gff4/BlockRef.h"
-#include "LocString.h"
-#include "CCParty.h"
-#include "Eclipse/GroupedInputMappings.h"
 #include <windows.h>
 #include "ECBase/ECString.h"
 #include "C2DASource.h"
@@ -40,18 +35,11 @@ extern CClientOptions *g_ClientOptions;
 #include "GUI/ScaleformManager.h"
 #include "GuiMovie.h"
 #include "gfx/GFxPlayer.h"
-#include "GUI/HighlightInfo.h"
 #include "ECResMan/ResMan.h"
 #include "Game/ScriptConstants.h"
 #include "Gff4/FieldIds.h"
 #include <xmmintrin.h>
 #include "GUI/TournamentScoreboardEntry.h"
-#include "ECFileAccess/Aliases.h"
-#include "EclipseGame.h"
-#include "GUI/DragonAgeGUISystem.h"
-#include "LockerUploadRequest.h"
-#include "OnlineFeatures.h"
-#include "PopupData.h"
 #include "GUI/GUIMain.h"
 
 // From src/GUI/0x004CA960_Crc32.cpp
