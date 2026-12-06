@@ -198,8 +198,7 @@ static __forceinline void UpdateGroup(InstanceVec *v, const float *listener)
     }
 }
 
-#include "CClientExoApp.h"
-#include "CCCreature.h"
+class CCCreature;
 
 namespace Audio
 {

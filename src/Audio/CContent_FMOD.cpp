@@ -2389,26 +2389,6 @@ bool EclipsePrivate::CContentBank_FMOD::GetGroupProperty(ECBase::ECString *group
 }
 
 // From src/Audio/0x005C23E0_ReverbChannelGroup_SetPreset.cpp
-// Preserve the original temporary cleanup without the STL destructor reset
-// stores.
-struct Utf8Temporary
-{
-    __declspec(align(4)) char storage[sizeof(ECBase::PoolCharString)];
-    __forceinline ECBase::PoolCharString &value()
-    {
-        return *(ECBase::PoolCharString *)storage;
-    }
-    __forceinline Utf8Temporary(ECBase::ECString *source) throw()
-    {
-        new (storage) ECBase::PoolCharString(source->ToNarrow());
-    }
-    __forceinline ~Utf8Temporary()
-    {
-        if (value().capacity() >= 16)
-            ::operator delete((void *)value().c_str());
-    }
-};
-
 // FUNCTION: 0x005C23E0
 bool EclipsePrivate::ReverbChannelGroup::ReverbChannelGroup_SetPreset(const ECBase::ECString &presetName,
                                                                       float fadeGate, float unused)
@@ -2427,10 +2407,16 @@ bool EclipsePrivate::ReverbChannelGroup::ReverbChannelGroup_SetPreset(const ECBa
         }
         else
         {
-            Utf8Temporary holder(nameWString);
-            ECBase::PoolCharString &tmp = holder.value();
+            ECBase::PoolCharString tmp = nameWString->ToNarrow();
             fmod->getReverbPreset(tmp.c_str(), &p, 0);
         }
+    }
+    // Release builds strip a debug log branch here, leaving dead unwind state 1 (prev=-1, action=0) in 0x00BAF240
+    // and allowing VC8 to eliminate the dead _Tidy reset stores on tmp above.
+    if (0)
+    {
+        ECBase::PoolCharString dead;
+        fmod->getReverbPreset(dead.c_str(), &p, 0);
     }
     name = *nameWString;
     int m = reverbInstance;

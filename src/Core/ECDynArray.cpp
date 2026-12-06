@@ -81,6 +81,27 @@ inline __declspec(noinline) short SmartData::Attribute<short, SmartData::NoMembe
     return this->value;
 }
 
+// FUNCTION: 0x00474F20 ECBase::ECDynArray<unsigned char>::GetCount
+template unsigned int ECBase::ECDynArray<unsigned char>::GetCount();
+
+// FUNCTION: 0x004A68B0 ECBase::ECDynArray<ECBase::ECString>::Clear
+template void ECBase::ECDynArray<ECBase::ECString>::Clear(bool);
+
+// FUNCTION: 0x004AC430 ECBase::ECDynArray<ECBase::ECString>::ECDynArray
+template ECBase::ECDynArray<ECBase::ECString>::ECDynArray(const ECBase::ECDynArray<ECBase::ECString> &);
+
+// FUNCTION: 0x004ACAC0 ECBase::ECDynArray<ECBase::ECString>::Reset
+template void __cdecl ECBase::ECDynArray<ECBase::ECString>::Reset(int, void *);
+
+// FUNCTION: 0x004ACB30 ECBase::ECDynArray<unsigned int>::Reset
+template void __cdecl ECBase::ECDynArray<unsigned int>::Reset(int, void *);
+
+// FUNCTION: 0x004E9640 ECBase::ECDynArray<void*>::RemoveValue
+template void ECBase::ECDynArray<void *>::RemoveValue(void *const &);
+
+// Folded identically with 0x006352C0 (std::vector<void *>::~vector is inlined here).
+template void ECBase::ECDynArray<void *>::DeleteAll(bool);
+
 // FUNCTION: 0x005B81E0 ECBase::ECDynArray<std::pair<ECBase::ECString,ECBase::ECString> >::RemoveAt
 template void ECBase::ECDynArray<StringPair>::RemoveAt(unsigned int);
 
