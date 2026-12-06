@@ -26,6 +26,12 @@ struct __declspec(align(16)) Vector3f
         __m128 simd;
     };
 
+    __forceinline Vector3f()
+    {
+        x = 0.0f;
+        y = 0.0f;
+        z = 0.0f;
+    } // 0x00451950 out of line
     __forceinline Vector3f(float a, float b, float c) : x(a), y(b), z(c)
     {
     }
@@ -98,12 +104,6 @@ struct __declspec(align(16)) Vector3f
         y = o.y;
         z = o.z;
     }
-    __forceinline Vector3f()
-    {
-        x = 0.0f;
-        y = 0.0f;
-        z = 0.0f;
-    } // 0x00451950 out of line
 };
 
 #include <math.h>
