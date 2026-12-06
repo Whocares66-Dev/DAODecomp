@@ -3,7 +3,17 @@
 // it, and their first callers in the exe are IntToText 0x00413220 and TextToInt 0x00413170 (the next ones are at
 // 0x004EAC33 and 0x0073B0A0): COMDATs are emitted with the first object that uses them.
 
+#include "PCH/AppPCH.h"
 #include <limits>
+#include "ECFileAccess/DirectoryEntry.h"
+__forceinline ECFileAccess::DirectoryEntry::DirectoryEntry() : lastWriteTime(0), fileSize(0), isDirectory(0)
+{
+}
+#include "Multithreading/Task.h"
+#include "LocString.h"
+#include "Messages/IObservable.h"
+#include "gfx/GThreads.h"
+#include "gfx/GImage.h"
 #include "EclipseGame.h"
 #include "Input/DeviceStates.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
@@ -27,7 +37,6 @@
 #include "Console/Console.h"
 #include "EC/ChunkManager.h"
 #include "ECFileAccess/Aliases.h"
-#include "ECFileAccess/DirectoryEntry.h"
 #include "Eclipse/IGraphicsInternal.h"
 #include "ECLog.h"
 #include "ECResMan/ResMan.h"
@@ -60,7 +69,6 @@ bool IsLogSuppressed();
 #include "UpdateSplashScreenTask.h"
 #include "Resources.h"
 #include "CTlkTable.h"
-#include "LocString.h"
 #include "MapWithDescriptor.h"
 #include "ECBase/ECDynArray.h"
 #include "HashMapUIntToString.h"
@@ -91,14 +99,6 @@ MapWithDescriptor DAT_00c1d158((LocString()));
 static ECBase::ECDynArray<unsigned int> s_eclipseGameUnusedIds(0);
 
 #pragma bss_seg(pop)
-
-MapWithDescriptor DAT_00c1d2b8((LocString()));
-
-MapWithDescriptor DAT_00c1d2f0((LocString()));
-
-MapWithDescriptor DAT_00c1d328((LocString()));
-
-MapWithDescriptor DAT_00c1d360((LocString()));
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
@@ -162,10 +162,6 @@ template <class MemFn, class FreeFn> static __forceinline MemFn AsEclipseGameMet
 }
 
 void FUN_0042EBD0();
-
-__forceinline ECFileAccess::DirectoryEntry::DirectoryEntry() : lastWriteTime(0), fileSize(0), isDirectory(0)
-{
-}
 
 static __forceinline const wchar_t &CharAtClamped(const ECBase::ECString &s, unsigned int idx)
 {
@@ -390,14 +386,6 @@ extern MapWithDescriptor DAT_00c1d120;
 
 extern MapWithDescriptor DAT_00c1d158;
 
-extern MapWithDescriptor DAT_00c1d2b8;
-
-extern MapWithDescriptor DAT_00c1d2f0;
-
-extern MapWithDescriptor DAT_00c1d328;
-
-extern MapWithDescriptor DAT_00c1d360;
-
 extern AddInsManager g_addInsManager;
 
 extern OnlineFeatures g_onlineFeatures;
@@ -430,9 +418,6 @@ extern NullAttribute g_nullAttribute;
 #undef CopyFile
 
 template __declspec(noinline) std::pair<std::list<ECFileAccess::DirectoryEntry>::iterator, bool>::pair();
-
-template __declspec(noinline) void std::list<ECFileAccess::DirectoryEntry>::push_back(
-    const ECFileAccess::DirectoryEntry &);
 
 namespace ECFileAccess
 {
@@ -498,6 +483,19 @@ static __forceinline void AddNamedSource(const ECBase::ECString &name, unsigned 
 // the GUI units' copies (GUISystem's constructors unwind through ~IGUISystem) come later in the link.
 // DirectoryEntry's inline constructor, out of line (DirectorySource::Empty calls this copy).
 // FUNCTION: 0x00401C50 ECFileAccess::DirectoryEntry::DirectoryEntry
+
+// FUNCTION: 0x00401C70 Multithreading::Task::RunInline
+
+// FUNCTION: 0x00401C90 LocString::~LocString
+
+// FUNCTION: 0x00401CA0 Messages::IObservable::~IObservable
+
+// GThreads.h's exported inline members (GEXPORT is dllexport outside the Scaleform library build).
+// FUNCTION: 0x00401CE0 GAcquireInterface::`vector deleting destructor'
+
+// FUNCTION: 0x00401D50 GEvent::`default constructor closure'
+
+// FUNCTION: 0x00401D70 GThread::`default constructor closure'
 
 // FUNCTION: 0x00401DB0 IGUISystem::StaticClassIdPtr
 
@@ -1631,6 +1629,20 @@ void *SmartData::NamedMemberLookup<
         return s_memberNames.Find(id);
     }
     return &g_emptyString;
+}
+
+// Copies of the GImage copy constructors and vector deleting destructor emitted
+// in this Bucket B /EHsc unit (linked before libgfx.lib's non-/EHsc GImage.cpp).
+// FUNCTION: 0x00407CD0
+GImage::GImage(const GImageBase &other) : GImageBase(other)
+{
+}
+
+// FUNCTION: 0x00407D40 GImage::`vector deleting destructor'
+
+// FUNCTION: 0x00407D90
+GImage::GImage(const GImage &other) : GImageBase(other)
+{
 }
 
 // From src/App/0x00407E00_EclipseGame_Destroy.cpp

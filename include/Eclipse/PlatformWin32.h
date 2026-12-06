@@ -15,9 +15,12 @@ class PlatformWin32 : public IPlatform
   public:
     PlatformWin32(void *hInstance, void *arg2, int nCmdShow); // 0x004168F0
     virtual ~PlatformWin32();                                 // 0x004169B0
-    virtual bool IsWindowActive();                            // 0x004169A0
-    virtual bool CreateMainWindow();                          // 0x00416760
-    virtual bool DestroyMainWindow();                         // 0x00413A70
+    virtual bool IsWindowActive()                             // 0x004169A0
+    {
+        return windowActive;
+    }
+    virtual bool CreateMainWindow();  // 0x00416760
+    virtual bool DestroyMainWindow(); // 0x00413A70
     virtual void *vf10();
     virtual void CreateSplashScreen();                               // 0x00413EF0
     virtual bool PumpSplashScreenMessages();                         // 0x00413AA0
