@@ -19,6 +19,7 @@ template __declspec(noinline) std::vector<CCCreature *>::size_type std::vector<C
 #include "CGameObject.h"
 #include "CClientExoApp.h"
 #include "MovementPath.h"
+#include "Pathfinding/Path.h"
 #include "MovementParameters.h"
 #include "ScriptVariableTable.h"
 #include "World.h"
@@ -148,6 +149,17 @@ int CCArea::CreatureContactTest(MovementPath *mover, const float *position, unsi
     return 0;
 yes:
     return 1;
+}
+
+// FUNCTION: 0x0073D6E0
+int MovementPath::HasPathSearch()
+{
+    Pathfinding::Path *p = path;
+    if (p != 0 && (p->hasValidSearch || p->superRoute.size() != 0))
+    {
+        return 1;
+    }
+    return 0;
 }
 
 // FUNCTION: 0x0073D710

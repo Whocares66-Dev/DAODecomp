@@ -452,3 +452,201 @@ tu map of `agy/addr-parity`). Before: the CorePCH rollout had cut the prefix to 
   `Attribute<int>`/`Attribute<ECString>` vtables and every virtual of both (the exe's object 0x00401DB0..0x00401ED0 has
   only `StaticClassIdPtr`, `GetClassInfo`, `~IGUISystem`, `SceneIdByName`, the deleting destructor and
   `LocString::operator=`).
+
+## 11. Progress: `src/Game` units restored (w22, 2026-12-05)
+
+Measured with `no_order_audit.py --strategies smart_non_stray` on the full plain build of this branch's base and after
+(base link needs a definition of `std::list<void *>::insert`/`_Incsize`, which no object of this base emits:
+`STL_unit_01.cpp` references them; the measuring link reports them as the 2 `undefined` name splits above the
+3 known ones. The audit was run with a measure-only object instantiating `std::list<void *>`, outside `src/`.)
+
+- `CreatureAbilities` object `0x00629F90..0x0062EA80`: `AbilityChains.cpp` interleaves with it, merged.
+- `CCCreature` object `0x0069E480..0x006C21C0` (tu_map cuts it into ~25 pieces at header-inline COMDATs): the
+  stray `TintBlock::operator=`, `MoveUpdateFrame::MoveUpdateFrame`, `StringPairEntry::operator=`,
+  `CCItem::IsDroppableByte`, `CombatTreeSetRecord::CombatTreeSetRecord` and `CAppearance::LoadFromCreatureTemplate`
+  moved in, by function only (merging `CAppearance.cpp`'s preamble into the unit breaks it with C2908).
+  `CCCreaturePerceivedGroup.cpp` and `CCCreatureTextHelpers.cpp` stay apart for the reasons their heads give.
+- `CCParty` object `0x0062EA80..0x0063BF60`: `CCPartyBar.cpp`, `CCPartyLoad.cpp`, `PartyMemberApproval.cpp`,
+  `Game/TemplateInstantiations.cpp`, `ItemIteratorHandle::GetLocation` and the stray `CCCreature::GetLevel` merged.
+  `CCParty::WriteToSave` (0x006343A0) stays in `CCPartyWriteToSave.cpp`: merged, VC8 drops its `and esp,-8`
+  aligned frame (2281 bytes differ).
+- `CCObjectCommandQueue.cpp` takes `SubActionPool.cpp` and `CCObjectCommands.cpp` (interleaved in
+  `0x0073C5E0..0x0073D4E0`); `CSSubActionHandler.cpp` takes `SubActionPoolLifecycle.cpp` (`ChunkPool<SubAction>`).
+  `CooldownEntry.cpp` still does not merge into `CCCreatureStats.cpp` (11 functions lose their match).
+- `ECDynArray<Attribute<int>>::RemoveAt` (0x00755EB0) moved into `CCPlaceable.cpp` before its caller; `CCItem.cpp`
+  and its `g_emit` member-pointer global are gone (`CCItem::s_classInfo` is defined after `CCPlaceable::s_classInfo`).
+
+| `src/Game` (smart_non_stray) | before | after |
+|---|---:|---:|
+| files / annotated fns | 68 / 2,268 | 57 / 2,268 |
+| in-file OOB (vc8 wave) | 556 (547) | 550 (541) |
+| non-primary fns / stray-classified files | 12 / 9 | 6 / 6 |
+| rank-misplaced objs | 59 | 52 |
+
+Whole program: exact VAs 11 -> 15, in_order 17,328 -> 17,342, runs>=16 4,105 -> 3,980. The runs drop is not in
+`src/Game`'s region (Game/World/GUI/Scripting rose 1,707 -> 1,721); the two maps already differ at `0x004010A0`
+in which ICF copies survive (`_Allocate<unsigned char>`, `_Copy_opt<EmitterAttachmentShape>`), a link-wide
+tie-break that moves with the object count.
+
+Left (cross-folder or not by source order): `SoundSetData::Contains` 0x005066E0 (MaterialPass object),
+`vector<unsigned>::resize` 0x00610060 (DragonAgeGUISystem), `Journal::SetStoryPlot` 0x0064DBA0 (between
+GameModePregame and ScriptCommandCore), `CommandPool.cpp` (all three in ScriptCommand's object),
+`vector<Elem8>::operator=` 0x004E7DE0 (NameEntryPool), `CCObjectPath.cpp`/`Game/FreeFunctions.cpp` (CCAreaPathing's
+object), `GuiAbilityRecords` (2, inside CreatureAbilities' object), and `SoundEmitter`, `SoundPlayParams`,
+`StringHandlePair`, `SyncAlign`, `CollisionOutputParameter`, `PartLookAtController`, `CreaturePoolRef`,
+`SwitchWeaponSetMessage`, `EffectGUIInfo` functions inside the CCCreature object. ICF folds stay where they are
+(`CAppearance::SetUnk54` 0x00424090, `CGameEffect::SetInvalidWord` 0x00424030).
+
+**VC8 emission order inside a unit (measured with minimal units under `/O2 /Gy`).** c1 hands c2 the unit's
+functions in source order (header-inline and compiler-made ones where they are first needed: `??_G`/thunks and an
+inline virtual destructor after the constructor that emits the vftable), implicit template instances after all of
+them. c2 then makes passes over that list: each pass emits, in list order, every function whose callees (direct
+calls and address references to functions the unit defines, outside its own strongly connected component) are
+already emitted, counting ones emitted earlier in the same pass. So an object reads [pass-1 functions][pass-1
+template instances][pass-2 functions][pass-2 instances]...; a function is deferred only by a callee defined later
+or by a template instance. `CCCreature.cpp`'s object has 12 such passes, GOG's about 24, and GOG puts template
+blocks between ordinary functions that call none of them (`PlaySoundSetVoice` 0x0069FE50 after the block at
+0x0069FAB0), so the exe's template instances enter c1's list earlier than "end of unit" (instantiation inside the
+precompiled header's region is the likely cause). Explicit `template <> inline __declspec(noinline)` specializations
+are ordinary functions at their source position. Our wave OOB mostly comes from functions that are deferred more
+than in the exe (Journal: `GetActivePlotName` 0x006EB4C0 waits for `Attribute<JournalEntry*>::Get`, emitted late
+as an instance): source order alone cannot lower a function's pass, only raise it; the fix is matching which
+helpers are instances, specializations or inline, per unit.
+
+## 12. Progress: World/AI units (w22, 2026-12-05)
+
+Measured with `no_order_audit.py --strategies smart_non_stray` on this branch's plain build (libobjs of
+`claude/addr-parity`; a measurement-only object defining `std::list<void *>::_Incsize`/`insert` was added to the audit
+objects because this base still has the `STL_unit_01` link break fixed upstream in `a00f23902d`).
+
+Restored (all 0 bytes differ, daocheck of every touched file):
+
+- CCArea object `0x0067A050..0x0068CBD0`: `vector<unsigned int>::size` 0x0067D390, `Map<RoomDoorKey,...>::TryFind`
+  0x0067FC80 / `~Map` 0x00688C70 and `WStringMap<float>::WStringMap` 0x00686080 sit inside it and CCArea's code calls
+  them out of line; their holding files (`AI/KDCreatureNode.cpp`, `World/RoomDoorMap.cpp`,
+  `World/TemplateInstantiations.cpp` with its local `GameObject` copy and dummy emitter) are folded into `CCArea.cpp`.
+- `MovementPath::HasPathSearch` 0x0073D6E0 (between `CCArea::CreatureContactTest` and `VisitCreatures_NoOp`; only
+  caller `CCObject::RequestPath` 0x0073EA80 in the same object) moves to `World/CCAreaPathing.cpp`.
+- `World/CCTriggerTrap.cpp` and `CCTriggerAreaTransition.cpp` (DefineSaveStruct/RegisterSaveStruct of all six trigger
+  classes, 0x0079B840..0x0079BD10, right after `CCTrigger::SetLocation`) re-merged into `World/CCTrigger.cpp`.
+
+| Metric (smart_non_stray) | before | after |
+|---|---:|---:|
+| in_order / runs>=16 / combined runs>=16 | 17,317 / 4,145 / 5,654 | 17,325 / 4,184 / 5,742 |
+| exact VAs (27 of the 31 accidental) | 31 | 28 |
+| World+AI objects / sum of in-file OOB / sum of rank displacement | 67 / 243 / 249 | 62 / 248 / 131 |
+| leading COMDATs (all objs) | 156 / 12,448 B | 185 / 14,992 B (the deleted holding files' `list<unsigned int>` etc. COMDATs now lead `Audio/CCTrigger.cpp`, `CutscenePlayer.cpp`, `InputMapper.cpp`) |
+
+CCTrigger's OOB grows 9 -> 15: the merged save-struct functions are emitted in a later wave (below).
+
+VC8 emission order (scratch experiments, game flags): c2 compiles functions in source order but defers one whose
+same-unit callee (or inlined body) is not compiled yet; deferred functions come out in later passes, each pass in
+source order. Implicit template instances (also inlined ones, also members named by an explicit instantiation, also
+with the template explicitly instantiated in a `/Yc` header) are generated at the end of the unit, so every caller of
+a template is deferred behind them. GOG has no forward call inside the CCArea object (callees always at lower
+addresses) but interleaves the template instances with their users (`std::_Med3` 0x0067BDD0, `_Sort` 0x00680C00
+among CCArea's functions); our compile puts them in blocks between passes. No flag tried changes this (`/Z7`, `/Zi`,
+`/Yd`, `/Ob2`, `/Gm`, PCH with explicit instantiations, a 2,000-function unit), and moving a function in the source
+cannot change its pass while it already follows its callees. So CCArea's 77 in-file OOB is not a source-order
+inversion; the mechanism that let the original emit template instances early is open.
+
+Evidence found, not applied (outside src/World and src/AI):
+
+- EclipseUmbraCommander object is `0x0045AFE0..0x0045D080`: `src/Rendering/ValueRef.cpp`'s `GetMinOfLimits`
+  (only caller `EclipseUmbraCommander::command`), `GetViewState`, `ShutdownUmbra`, `Vector4f::DistanceSquared`, both
+  distance comparators, `ResolveUmbraDepthPassIds`, `InitUmbra`, `EclipseUmbraCommander::DrawVisible` /
+  `DrawVisibleOnDirectDriver` and `SetDepthPassColorWrite` belong to it, as do the `.bss` block
+  `g_umbraSubmissionQueue` 0x00C1EBF0 .. `g_viewState` 0x00C1EC00 (with its initializer 0x00ACE730) now defined in
+  `ValueRef.cpp`, `LightManagerDefault.cpp` and `SpeedTreeForest.cpp`.
+- `PartyTactics::StaticClassInfo` 0x007AC3E0 cannot join `PartyTacticEntry.cpp` before `RegisterClass` 0x007B0EC0:
+  with the body visible VC8 drops the `mov ecx, esi` before `SmartObject::RegisterClass`, so the original's
+  RegisterClass did not see it compiled. The Preset message classes' GetType/InitType/Create/Clone/GetName
+  (0x007AC020..0x007ACCA0, `src/Messaging`) sit inside this object.
+- `CCModule.cpp` instantiates 8 `ECDynArray<T>::s_default` statics (`TagIndexEntry`, `WStringMap<int>`, `ECString`,
+  `Resources`, four `Attribute` types) that GOG's unit does not (0 zero `.CRT$XCU` slots with 1 ordinary
+  initializer): consistent with the original's precompiled header having instantiated them (a `/Yu` unit does not
+  emit those).
+- `src/Audio/CCTrigger.cpp`, `CCTriggerAudioReverb.cpp`, `CCTriggerAudioMusicVolume.cpp`, `CCTriggerAudioVolume.cpp`
+  are fragments of the `World/CCTrigger.cpp` object (0x0079A450..0x0079B6B0, interleaved with its classes).
+
+## 13. Progress: GameModes / Camera / Conversation / Save / Tools units (w22, 2026-12-05)
+
+Restored (each moved function daochecked; manifest 25,234 / 25,248 matched before and after, no match lost):
+
+- **ccutscene** (`.\ccutscene.cpp`, 0x007CCD70..0x007E45E0): `CutscenePlayer.cpp` (tu_map's cut at 0x007E0D20) merged back
+  into `Cutscene.cpp`. One object: the `vector<BindRecord>` COMDATs the tail uses sit in the head's range, and the tail's
+  `s_followerAniHackEntries` initializer (0x00AD3290) and `.bss` (0x00C38E08/0x00C38E10) come before the head's
+  (0x00AD3300/0x00AD3320, 0x00C38ED4/0x00C38EEC). Within the object the exe calls two different `ECDynArray` ctor /
+  `push_back` copies for `Actor::crustActorIds` and `CutscenePlayer::usedObjectIds`, so their element types differ:
+  `usedObjectIds` is `ECDynArray<int>`.
+- **GameModeDead**: the `src/GameModes` fragment (s_classInfo, the four `Map<int, LocString>` statics right after
+  `StaticClassInfo::s_guard` 0x00C377D8, vf78) merged into `src/Camera/GameModeDead.cpp`.
+- **GameModeDialog**: `ConversationData::SetTextAndHasVO` 0x0068CBD0 and `ConversationData::s_classInfo` (0x00C01B78, between
+  GameModeDialog's and GameModeCutscene's) merged in; `ConversationData.cpp` deleted.
+- **GameModeController / GameModePregame / GameModeGUI**: the message `GetType` fragments in `src/Messaging/*MessageType.cpp`
+  folded in by `tu_restore.py restore` (script). The script also moves a unit's `.text$yc` Map statics to
+  `CCPlaceable.cpp` (the initializer region's tu_map object, 0x00ACE023..): those stay in their units, fixed by hand.
+
+Kept apart on evidence: `GameModeFixed`/`FlyCam`/`Dead`/`Combat`/`CameraControllerExplore` (tu_map 0x0076D3C0 groups
+them; GOG's `.CRT$XCU` has a separate k=4 block per mode), the four `src/Tools/GUI*` screens (each `s_classInfo` follows
+its own class's COMDAT typeinfos in `.data`), `SaveLoadProxy` vs `LookAt` (tu_map 0x006C9E40).
+
+Measured (`no_order_audit.py --strategies smart_non_stray`; the base link needs a measurement-only object defining
+`list<void*>::_Incsize`/`insert`, which `STL_unit_01.cpp` declares `extern template` and nothing defines):
+
+| scope (1,272 annotated main-.text fns) | before | after |
+|---|---:|---:|
+| in lockstep runs >= 2 / >= 4 | 948 / 643 | 958 / 651 |
+| in order (LIS over GOG order) | 931 | 935 |
+| in-file OOB, Cutscene + CutscenePlayer | 68 + 5 | 71 |
+
+Global counts move by ICF representative choice (same link order, the kept copy of identical COMDATs changes when an
+object's COMDAT set changes; e.g. `_Allocate<char>` leaves `DAThreadManager`): exact 23 -> 6 (19 of the 23 were
+accidental), in_order 17,319 -> 17,321, runs>=16 4,166 -> 4,150; misplaced_rank 1,296 -> 1,571 is the rank renumbering after
+removing the 0x00917480 stray object (rank 731 vs GOG 1251).
+
+Open, for other scopes: `Cutscene.cpp` still defines seven `ECString` globals of AnimBase's object (`DAT_00C4C158..`,
+"<chest>", "GlovesM1", ...; `.bss` next to `AnimBase::s_lastOpacity` 0x00C4C150): they belong in `src/Animation/AnimBase.cpp`
+and are 7 of Cutscene's 9 ordinary initializers (GOG 3: the follower map, s_emptyKey, s_emptyParameter). `GameModeDead::vf78`
+carries the annotation 0x00917480 (`Stub::ReturnOne_4`, a Scaleform fold survivor in `GFxMovieDefImpl`'s object). `AddInList.cpp`
+(0x005EDB60) belongs to `AddInsManager.cpp`; `GameModeData.cpp` (0x005D4A50, 0x005D4AB0) to `CClientExoApp`'s object.
+Template-static counts of package A (k*c zero slots) are not changed: which headers the original units included to
+reach their `ECDynArray<Attribute<X>>::s_default` sets is not shown by anything but the count.
+
+## 14. Progress: the `0x00401DB0..0x00401ED0` COMDATs belong to the `EclipseGame` object (w22, 2026-12-05)
+
+`src/GUI/IGUISystem.cpp` was not an original unit: its `MakeIGUISystem` (`new IGUISystem()`, annotated as `~IGUISystem`)
+existed only to emit the vftable, and pulled in the `Attribute<int>`/`Attribute<ECString>` vtables with all their
+virtuals (`+1,376 B` at `0x00401E90`). Evidence that the six functions are COMDATs of the `EclipseGame` object:
+`~IGUISystem` is inline (expanded in `GUISystem`'s destructor `0x00524880`; `0x00401E20` is called only by the GUI
+constructors' unwind funclets `0x00A81A63..`), the deleting destructor is the IGUISystem/NullGUISystem vftable slot, and
+`EclipseGame` constructs both (`IGUISystem::Clone` `0x00402B90`, `new NullGUISystem` at `0x0040647B`); LocString's
+implicit assignment is emitted by the same unit. `StaticClassIdPtr` is inline but never expanded: `GetClassInfo` jumps
+to it and `RegisterClass` `0x00402C10` keeps `ecx` across the call, which a same-unit non-inline body would not give
+(tried: defining it in `EclipseGame_Main.cpp` loses `RegisterClass`). `UpdateSplashScreenTask::Execute` `0x00401ED0`
+(the task `InitializeGraphics` starts at `0x0040E8CE`; its loop flag `g_splashScreenActive` is defined in the unit) is
+the next function of the same object.
+
+- `IGUISystem.h`: `StaticClassIdPtr` (`__declspec(noinline)`), `GetClassInfo` and `SceneIdByName` inline in the class;
+  `StaticClassIdPtr` defined first (VC8 emits a class's inline members in definition order; defined last it lands
+  just before the deleting destructor, out of class just after it).
+- `EclipseGame_Main.cpp`: name-only annotations for `0x00401DB0..0x00401E90`, `UpdateSplashScreenTask::Execute` moved
+  in; `IGUISystem.cpp` and `UpdateSplashScreenTask.cpp` (and their emit helpers) deleted.
+- `tools/link/no_order_audit.py` now links the project PCH objects (`pch_manifest.json`), as `pure_link` does.
+
+| Metric (smart_non_stray) | before | after |
+|---|---:|---:|
+| jump at `0x00401E90` | `+1,376 B` | gone (`0x00401DB0..0x00401ED0` move in lockstep at `+256..+288 B`) |
+| shift at `0x00401F30` (`EclipseGame::Get`) | `+1,328 B` | `+256 B` |
+| exact prefix (all / annotated) | 7 fns, 192 B / 4 | 10 fns, 384 B / 5 (`_Allocate<char>` now folds out of `DAThreadManager`, as in GOG: an ICF tie-break, not a source fix) |
+| exact VAs / in_order / runs>=16 | 13 / 17,320 / 3,994 | 24 / 17,342 / 4,120 |
+
+Measured on this branch's plain build, with a measurement-only object for `std::list<void *>::_Incsize`/`insert`
+(appended last): no unit defines them on this base (`STL_unit_01.cpp` declares them `extern template`; `ClientAIMaster`,
+which used to emit them, is `/Yu AIPCH` now), so both the audit link and `measure_link` (`name_splits` 5: the known 3 plus
+these 2 undefined) miss them. Still open in the object: `LocString::operator=` lands after `EclipseGame::Get` (exe: before
+`Execute`); the unit's `locale` COMDATs (`_Incref`, `_Decref`, `~locale`, `getloc`) and `~IAttribute` land ahead of
+`StaticClassIdPtr` (`+384 B` at `0x00401D80`); `RequestExit` (`EclipseGame.cpp`), `DirectoryEntry::DirectoryEntry`,
+`Task::RunInline`, `~LocString`, `~IObservable`, the Scaleform closures (`TaskRunInline.cpp`) and `~IAttribute`
+(`Attribute.cpp`) at `0x00401BD0..0x00401DA0` look like the same object's leading COMDATs (the `-48 B` at `0x00401C50` is
+`TaskRunInline.cpp` putting `~IObservable` and the Scaleform COMDATs ahead of `RunInline`).

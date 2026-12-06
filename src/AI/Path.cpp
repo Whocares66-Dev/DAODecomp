@@ -7,9 +7,9 @@
 #include "Pathfinding/PathFollower.h"
 #include <stddef.h>
 
-static __forceinline int PointCount(ECBase::ECDynArray<Vector3> &a)
+static __forceinline int PointCount(ECBase::ECDynArray<Pathfinding::Waypoint> &a)
 {
-    Vector3 *f = a.RawFirst();
+    Pathfinding::Waypoint *f = a.RawFirst();
     if (f == 0)
         return 0;
     return (int)(a.RawLast() - f);
@@ -80,8 +80,8 @@ void *Pathfinding::Path::GetWaypoint(int index)
 {
     if (index >= 0)
     {
-        ECBase::ECDynArray<Vector3> *a = &waypoints;
-        Vector3 *f = a->RawFirst();
+        ECBase::ECDynArray<Waypoint> *a = &waypoints;
+        Waypoint *f = a->RawFirst();
         int count;
         if (f == 0)
             count = 0;
@@ -131,8 +131,6 @@ void dao_emit_PathBase_dtor(Pathfinding::PathBase *p)
 Pathfinding::PathFollower::~PathFollower()
 {
 }
-
-// FUNCTION: 0x00A478E0 ECBase::ECDynArray<?>::RemoveAt
 
 // FUNCTION: 0x00A479A0 ECBase::ECDynArray<?>::RemoveRange
 
@@ -191,7 +189,7 @@ Pathfinding::Path::Path() : waypoints(0)
 
 // From src/AI/0x00A48380_Pathfinding_Path_AddWaypoint.cpp
 // FUNCTION: 0x00A48380
-void Pathfinding::Path::AddWaypoint(const Vector3 &point)
+void Pathfinding::Path::AddWaypoint(const Waypoint &point)
 {
     waypoints.push_back(point);
 }
@@ -200,7 +198,7 @@ void Pathfinding::Path::AddWaypoint(const Vector3 &point)
 // FUNCTION: 0x00A48390
 void Pathfinding::Path::InsertWaypoint(float *value, int index)
 {
-    waypoints.InsertAt(*(Vector3 *)value, index);
+    waypoints.InsertAt(*(Waypoint *)value, index);
 }
 
 // From src/AI/0x00A483A0_Pathfinding_Path_SetWaypointAndTruncate.cpp
@@ -209,7 +207,7 @@ void Pathfinding::Path::SetWaypointAndTruncate(float *value, int index)
 {
     if (index >= 0 && index < PointCount(waypoints))
     {
-        ECBase::ECDynArray<Vector3> *w = &waypoints;
+        ECBase::ECDynArray<Waypoint> *w = &waypoints;
         float *p = (float *)w->At((unsigned int)index);
         p[0] = value[0];
         p[1] = value[1];
@@ -217,7 +215,7 @@ void Pathfinding::Path::SetWaypointAndTruncate(float *value, int index)
         w->RemoveRange(index + 1, PointCount(*w));
         return;
     }
-    waypoints.push_back(*(Vector3 *)value);
+    waypoints.push_back(*(Waypoint *)value);
 }
 
 // From src/AI/0x00A48440_Pathfinding_Path_ClearWaypoints.cpp
@@ -254,3 +252,21 @@ Pathfinding::Path::~Path()
 {
     Free();
 }
+
+// The waypoint array's copies, emitted by this unit (the element's own operator= copies with fld/fstp)
+// FUNCTION: 0x00A475C0 std::_Copy_backward_opt<Pathfinding::Waypoint *,Pathfinding::Waypoint *>
+template Pathfinding::Waypoint *std::_Copy_backward_opt<Pathfinding::Waypoint *, Pathfinding::Waypoint *>(
+    Pathfinding::Waypoint *, Pathfinding::Waypoint *, Pathfinding::Waypoint *, std::random_access_iterator_tag,
+    std::_Nonscalar_ptr_iterator_tag, std::_Range_checked_iterator_tag);
+
+// FUNCTION: 0x00A476F0 std::_Fill<Pathfinding::Waypoint *,Pathfinding::Waypoint>
+template void std::_Fill<Pathfinding::Waypoint *, Pathfinding::Waypoint>(Pathfinding::Waypoint *,
+                                                                         Pathfinding::Waypoint *,
+                                                                         const Pathfinding::Waypoint &);
+
+// FUNCTION: 0x00A47750 stdext::_Unchecked_move_backward<Pathfinding::Waypoint *,Pathfinding::Waypoint *>
+template Pathfinding::Waypoint *stdext::_Unchecked_move_backward<Pathfinding::Waypoint *, Pathfinding::Waypoint *>(
+    Pathfinding::Waypoint *, Pathfinding::Waypoint *, Pathfinding::Waypoint *);
+
+// FUNCTION: 0x00A478E0 ECBase::ECDynArray<Pathfinding::Waypoint>::RemoveAt
+template void ECBase::ECDynArray<Pathfinding::Waypoint>::RemoveAt(unsigned int);

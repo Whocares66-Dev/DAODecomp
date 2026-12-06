@@ -28,12 +28,9 @@ inline __declspec(noinline) ECFileAccess::DirectoryEntry *DirectoryList::front(C
 extern __declspec(selectany) ECFileAccess::DirectoryEntry *(DirectoryList::*const g_directoryListFront)(
     DirectoryList::Cursor *) = &DirectoryList::front;
 
-typedef std::list<void *> PointerList;
-template __declspec(noinline) std::pair<PointerList::iterator, bool>::pair();
+// AnimationManager, EclipseGame_Main and Cutscene call this out of line (AnimationManager.h declares it body-less);
+// its std::list::_Incsize call is instantiated here with it.
 template __declspec(noinline) void std::list<void *>::push_back(void *const &);
-extern template PointerList::iterator PointerList::insert(PointerList::iterator, void *const &);
-// Inserts before an optional iterator, or appends when no position was
-// supplied.
 
 struct HashCompare
 {

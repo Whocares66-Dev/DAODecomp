@@ -14,13 +14,6 @@ class SetAddInSeenMessage;
 class SetOfferSeenMessage;
 class UpdateGameMessage;
 
-namespace GUI
-{
-// 0x004B2C00 is genuinely a PRCGUIShared member (ECX = PRCGUIShared*, stack = unsigned int),
-// but DAOAddressLibrary names it GUI::ShowDialogBoxOk and VC8 rejects __thiscall on non-members (C3865).
-void __stdcall ShowDialogBoxOk(unsigned int stringId); // 0x004B2C00
-} // namespace GUI
-
 class PRCGUIShared : public SmartData::SmartObject
 {
   public:
@@ -70,13 +63,11 @@ class PRCGUIShared : public SmartData::SmartObject
     bool HandleMessage(const ::SetOfferSeenMessage &message);
     bool HandleMessage(const ::UpdateGameMessage &message);
 
-    __forceinline void ShowDialogBoxOk(unsigned int stringId)
-    {
-        typedef void(__thiscall * ShowDialogFn)(PRCGUIShared *, unsigned int);
-        reinterpret_cast<ShowDialogFn>(&GUI::ShowDialogBoxOk)(this, stringId);
-    }
-    bool ShowInstallContentPopup(); // 0x004B2CE0
-    void ShowDownloadFailedPopup(); // 0x004B2DF0
+    // Every caller passes the PRCGUIShared in ecx (DADM, OfferManager, CClientExoApp, DisplayInformationDialog);
+    // the body does not use it.
+    void ShowDialogBoxOk(unsigned int stringId); // 0x004B2C00
+    bool ShowInstallContentPopup();              // 0x004B2CE0
+    void ShowDownloadFailedPopup();              // 0x004B2DF0
 
     unsigned char flag58;
 };

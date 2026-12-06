@@ -8,7 +8,6 @@
 #include "Messages/DataStream.h"
 #include "AreaTransitionMessage.h"
 #include "VC8StringOperations.h"
-
 #include "GameModeGUI.h"
 #include "AIMaster.h"
 #include "CScriptEvent.h"
@@ -255,10 +254,29 @@ template <> inline CharGenFindAbilityChainsHandler::MemberFunctionMessageHandler
 
 extern CRules *g_rules;
 
+#include "PCH/GUIPCH.h"
+
 // FUNCTION: 0x00717BA0
 void GameModeGUI::SetFinished()
 {
     closeSceneCompletely.Set(true);
+}
+
+// From src/Messaging/0x00717BC0_ExitToStartMenuMessage_GetType.cpp
+// FUNCTION: 0x00717BC0
+void *ExitToStartMenuMessage::GetType()
+{
+    if ((ExitToStartMenuMessage::GetType::s_guard & 1) == 0)
+    {
+        ExitToStartMenuMessage::GetType::s_guard = ExitToStartMenuMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    return &s_classInfo;
 }
 
 // From src/Messaging/0x00717C00_FindAbilityChainsMessage_GetType.cpp

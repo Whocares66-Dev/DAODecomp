@@ -2836,6 +2836,12 @@ template <> inline MinimapScaleHandler::MemberFunctionMessageHandler()
     SetHandlerFn(&CCArea::HandleMessage);
 }
 
+// FUNCTION: 0x0067D390 std::vector<unsigned int>::size
+template <> inline __declspec(noinline) std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const
+{
+    return _Myfirst == 0 ? 0 : _Mylast - _Myfirst;
+}
+
 // FUNCTION: 0x0067D3B0
 void CCArea::RegisterHandler_OnMinimapScaleChangedMessage()
 {
@@ -3490,6 +3496,12 @@ int IKDNode::vf04()
     return 2;
 }
 
+// the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
+int KDCreatureNode::vf04()
+{
+    return 0;
+}
+
 // the exe folds this trivial body with Stub::ReturnOne (0x0079B310)
 int KDCreatureBranch::vf04()
 {
@@ -3550,8 +3562,6 @@ void CCArea::RemoveFromMobileObjectList(unsigned int id)
     creatures.RemoveValue(id);
 }
 
-void EmitWorldTemplateInstantiations(void *p);
-
 // FUNCTION: 0x0067FC10
 void CCArea::RemoveFromObjectLists(unsigned int objectId)
 {
@@ -3570,6 +3580,8 @@ void CCArea::RemoveFromObjectLists(unsigned int objectId)
         RemoveFromStaticObjectList(id);
     }
 }
+
+// FUNCTION: 0x0067FC80 Map<RoomDoorKey,ECBase::ECDynArray<unsigned int>>::TryFind
 
 // FUNCTION: 0x0067FEC0
 unsigned int CCArea::ObjectPassesSearchFilter(CCObject *candidate, unsigned int type_mask, ECBase::ECString *tag,
@@ -5151,6 +5163,8 @@ unsigned int CCArea::PlacePooledVfx(unsigned int owner, void *position, void *or
     return handle;
 }
 
+// FUNCTION: 0x00686080 WStringMap<float>::WStringMap
+
 // FUNCTION: 0x006861F0
 CCObject *CCArea::CreateObjectFromTemplate(int type, ResRef *templateRef, const Math::Vector4f *position)
 {
@@ -6026,6 +6040,8 @@ void CCArea::RoomsSeen(ECBase::ECDynArray<int> *param_1)
         }
     }
 }
+
+// FUNCTION: 0x00688C70 Map<RoomDoorKey,ECBase::ECDynArray<unsigned int>>::~Map
 
 // FUNCTION: 0x00688CB0
 CCArea::CCArea(CResRef resref, int unused, unsigned id)

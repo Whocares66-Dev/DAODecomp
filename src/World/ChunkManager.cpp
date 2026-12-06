@@ -443,8 +443,6 @@ void EC::ChunkManager::BuildRoomMasks()
     }
 }
 
-void EmitWorldTemplateInstantiations(void *p);
-
 // From src/World/0x005C8830_EC_ChunkManager_LoadWind.cpp
 // FUNCTION: 0x005C8830
 void EC::ChunkManager::LoadWind()

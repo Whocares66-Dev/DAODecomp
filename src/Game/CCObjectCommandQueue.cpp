@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x0073C5E0..0x0073D4E0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 // CCObject command queue methods (0x0073C5E0..0x0073D4D0) plus CCCreature::ForScript_IsConjuring (0x0073C7B0).
 #include "PCH/GamePCH.h"
 #include <windows.h>
@@ -27,21 +30,50 @@ static __forceinline int MaxInt(int a, int b)
 }
 
 extern CClientExoApp *g_clientExoApp;
+
 extern CRules *g_rules;
 
 typedef ECBase::ECList<Command *>::Cursor CommandCursor;
 
 template __declspec(noinline) std::pair<std::list<Command *>::iterator, bool>::pair();
+
 template __declspec(noinline) std::list<Command *>::size_type std::list<Command *>::size() const;
+
 template __declspec(noinline) std::pair<std::list<SubAction *>::iterator, bool>::pair();
 
 namespace std
 {
 template __declspec(noinline) void list<SubAction *>::push_front(SubAction *const &);
+
 template __declspec(noinline) void list<SubAction *>::push_back(SubAction *const &);
+
 } // namespace std
 
 template __declspec(noinline) WideStringStream &WideStringStream::operator<< <unsigned long>(unsigned long);
+
+#include "StatsFloaty.h"
+#include "GUI/FloatyPool.h"
+
+template __declspec(noinline) void std::vector<SubAction *>::resize(size_type n);
+
+#include "Multithreading/ScopedLock.h"
+#include "ECBase/ECDynArrayOps.h"
+
+namespace GUI
+{
+class StatsFloaty;
+
+}
+
+#include "CCCombatData.h"
+#include "CCCreatureStats.h"
+#include "CScriptEvent.h"
+
+// The command queue's push_front (0x0073CCD0) and push_back (0x00698C30) are
+// out of line in the exe.
+template __declspec(noinline) void std::list<Command *>::push_front(Command *const &);
+
+template __declspec(noinline) void std::list<Command *>::push_back(Command *const &);
 
 // From src/Game/0x0073C5E0_CCObject_GetPreviousCommand.cpp
 // FUNCTION: 0x0073C5E0
@@ -156,6 +188,28 @@ void CCObject::StartNextCommand()
             }
         }
     }
+}
+
+// From src/Game/0x0073C810_SubActionPool_Release.cpp
+// FUNCTION: 0x0073C810
+template <> void ChunkPool<SubAction>::Release(SubAction **record)
+{
+    Multithreading::ScopedLock lock(&mutex, false);
+    lock.Lock(-1);
+    unsigned int idx = (unsigned int)records.IndexOf(*record);
+    if (idx == 0xffffffff)
+    {
+        return;
+    }
+    if (idx >= usedCount)
+    {
+        return;
+    }
+    (*record)->FreeData();
+    usedCount = usedCount - 1;
+    *records.GetOrDefault(idx) = *records.GetOrDefault(usedCount);
+    *records.GetOrDefault(usedCount) = *record;
+    *record = 0;
 }
 
 // From src/Game/0x0073C930_CCObject_ForScript_ClearAllCommands.cpp
@@ -309,6 +363,77 @@ int CCObject::RunCurrentCommand(int a, int b, unsigned int dt)
     return ret;
 }
 
+// FUNCTION: 0x0073CD10
+int CCObject::AddCommand(Command *command, int where, int mode)
+{
+    if (command == 0)
+    {
+        return 0;
+    }
+    Command *cmd = command;
+    int playerIssued = cmd->playerIssued;
+    if (playerIssued != 0)
+    {
+        CScriptEvent *ev = new CScriptEvent();
+        ev->type = 0x5e;
+        ev->creator = CGameObject_data.Get();
+        ev->SetObject(0, CGameObject_data.Get());
+        ev->SetInteger(0, cmd->type);
+        RunEventScript(ev);
+    }
+    unsigned int columnHash = 0xed36668a;
+    unsigned int cur = GetCurrentCommandType();
+    if (cur == cmd->type)
+    {
+        columnHash = 0x7569547a;
+    }
+    if (mode == -1)
+    {
+        mode = 0;
+        C2DASource *t = g_rules->gdaStore->FindTable(0x5e);
+        if (t != 0)
+        {
+            t->GetIntByRowId(cmd->type, columnHash, &mode);
+        }
+    }
+    bool shapechange = false;
+    CCCreature *creature = GetCreature();
+    if (creature != 0 && mode == 3)
+    {
+        int obj = cmd->data->GetObject(0);
+        CCCreature *self = GetCreature();
+        shapechange = obj != self->combatData->attackTargetId;
+    }
+    switch (mode)
+    {
+    case 1:
+        ForScript_ClearAllCommands(false, false);
+        break;
+    case 2:
+        ForScript_ClearAllCommands(true, false);
+        break;
+    case 3:
+        ForScript_ClearAllCommands(shapechange, false);
+        break;
+    }
+    if (where == 1)
+    {
+        commandQueue.push_front(command);
+    }
+    else
+    {
+        commandQueue.push_back(command);
+    }
+    creature = GetCreature();
+    if (creature != 0 && cmd->type == 0x19)
+    {
+        int v = cmd->data->GetInteger(0);
+        creature = GetCreature();
+        creature->stats.Get()->CheckModalAbilities(0, v, 0);
+    }
+    return 1;
+}
+
 // From src/Game/0x0073CF20_CCObject_LinkSubAction.cpp
 // FUNCTION: 0x0073CF20
 void CCObject::LinkSubAction(SubAction *subAction, int front)
@@ -319,6 +444,29 @@ void CCObject::LinkSubAction(SubAction *subAction, int front)
         return;
     }
     currentActionQueue->subActions.push_back(subAction);
+}
+
+// From src/Game/0x0073CF50_SubActionPool_Grow.cpp
+// FUNCTION: 0x0073CF50
+template <> bool ChunkPool<SubAction>::Grow(unsigned int count)
+{
+    if (count <= 1)
+    {
+        count = 1;
+    }
+    SubAction *p = (SubAction *)::operator new(count << 5);
+    if (p == 0)
+    {
+        return false;
+    }
+    chunks.push_back((void *)p);
+    unsigned int used = records.size();
+    records.resize(used + count);
+    for (unsigned int i = 0; i < count; i++, p = (SubAction *)((char *)p + 0x20))
+    {
+        *records.GetOrDefault(used + i) = p;
+    }
+    return true;
 }
 
 // From src/Game/0x0073D000_CCObject_QueueNewCommand.cpp
@@ -370,6 +518,39 @@ int CCObject::QueuePlayAnimation(void *block, int a2, int a3, int a4)
     return 1;
 }
 
+// From src/Game/0x0073D230_SubActionPool_AllocateSubAction.cpp
+// FUNCTION: 0x0073D230
+template <> SubAction *ChunkPool<SubAction>::Acquire()
+{
+    SubAction *result = 0;
+    Multithreading::ScopedLock lock(&mutex, false);
+    if (lock.Lock(-1))
+    {
+        unsigned int count = records.size();
+        unsigned int idx = usedCount;
+        if (idx < count)
+        {
+            usedCount = idx + 1;
+            result = *records.GetOrDefault(idx);
+        }
+        else
+        {
+            if (count <= 1)
+            {
+                count = 1;
+            }
+            if (Grow(count))
+            {
+                idx = usedCount;
+                usedCount = idx + 1;
+                result = *(SubAction **)records.GetAt(idx);
+            }
+        }
+        lock.Unlock();
+    }
+    return result;
+}
+
 // From src/Game/0x0073D320_CCObject_StepCommands.cpp
 // FUNCTION: 0x0073D320
 void CCObject::StepCommands(int p1, int p2)
@@ -394,6 +575,18 @@ void CCObject::StepCommands(int p1, int p2)
         DebugTraceByTag(0x20, tagText, ss.str());
         ClearCurrentCommand(r, 1, 1, 0);
     }
+}
+
+// From src/Game/0x0073D470_SubActionPool_New.cpp
+// FUNCTION: 0x0073D470
+SubAction *SubActionPool::New()
+{
+    SubAction *sub = Acquire();
+    if (sub != 0)
+    {
+        new (sub) SubAction();
+    }
+    return sub;
 }
 
 // From src/Game/0x0073D4D0_CCObject_AddSubAction.cpp

@@ -85,7 +85,7 @@ __forceinline void AssignXYZ(Vector3 &out, const Vector3f &v)
     out.z = v.z;
 }
 
-__forceinline int RangeCount(const ECBase::ECDynArray<Vector3> &points)
+__forceinline int RangeCount(const ECBase::ECDynArray<Pathfinding::Waypoint> &points)
 {
     int first = (int)points.RawFirst();
     if (first == 0)
@@ -95,7 +95,7 @@ __forceinline int RangeCount(const ECBase::ECDynArray<Vector3> &points)
     return ((int)points.RawLast() - first) / 12;
 }
 
-__forceinline int WaypointCount(const ECBase::ECDynArray<Vector3> &waypoints)
+__forceinline int WaypointCount(const ECBase::ECDynArray<Pathfinding::Waypoint> &waypoints)
 {
     int first = (int)waypoints.RawFirst();
     int count;
@@ -110,7 +110,7 @@ __forceinline int WaypointCount(const ECBase::ECDynArray<Vector3> &waypoints)
     return count;
 }
 
-__forceinline int RecountWaypoints(const ECBase::ECDynArray<Vector3> &points)
+__forceinline int RecountWaypoints(const ECBase::ECDynArray<Pathfinding::Waypoint> &points)
 {
     if (points.RawFirst() == 0)
         return 0;
@@ -407,14 +407,14 @@ bool Pathfinding::Pathfinder::IsSmoothingDone(Path *pathSearch, Path **pathSearc
         Path *path = *pathSearchHolder;
         if (path->farGoal == 0)
         {
-            int n = (int)*static_cast<Vector3 *volatile *>(&path->waypoints.RawFirstRef());
+            int n = (int)*static_cast<Pathfinding::Waypoint *volatile *>(&path->waypoints.RawFirstRef());
             if (n == 0)
                 n = 0;
             else
                 n = ((int)path->waypoints.RawLast() - n) / 12;
             if (pathSearch->smoothedThroughIndex >= n - 1)
             {
-                n = (int)*static_cast<Vector3 *volatile *>(&path->waypoints.RawFirstRef());
+                n = (int)*static_cast<Pathfinding::Waypoint *volatile *>(&path->waypoints.RawFirstRef());
                 if (n == 0)
                     n = 0;
                 else
@@ -440,7 +440,7 @@ bool Pathfinding::Pathfinder::NeedsSmoothing(Path *self, Path **data)
     {
         return true;
     }
-    const ECBase::ECDynArray<Vector3> *points = &(*data)->waypoints;
+    const ECBase::ECDynArray<Pathfinding::Waypoint> *points = &(*data)->waypoints;
     int first = (int)points->RawFirst();
     int n;
     if (first == 0)
@@ -463,7 +463,7 @@ int Pathfinding::Pathfinder::CanCornerPass(Path *self, Path **data)
 {
     if (self->smoothedThroughIndex - self->smoothingStartIndex <= 2)
     {
-        const ECBase::ECDynArray<Vector3> *points = &(*data)->waypoints;
+        const ECBase::ECDynArray<Pathfinding::Waypoint> *points = &(*data)->waypoints;
         int first = (int)points->RawFirst();
         int n;
         if (first == 0)
@@ -514,7 +514,7 @@ void Pathfinding::Pathfinder::AppendCellPath(Path *state, Path *path, std::vecto
         Math::Vector4f position;
         int row = (unsigned short)cells[count - i - 1];
         float *result = grid->CellPosition(&position.x, row, column, false, 0);
-        Vector3 waypoint;
+        Waypoint waypoint;
         waypoint.x = result[0];
         waypoint.y = result[1];
         waypoint.z = result[2];
@@ -733,7 +733,7 @@ int Pathfinding::Pathfinder::SmoothWindow(Path *s, Path **holder)
     int last = first + 10;
     if (last >= n - 1)
     {
-        int c = (int)*static_cast<Vector3 *volatile *>(&path->waypoints.RawFirstRef());
+        int c = (int)*static_cast<Pathfinding::Waypoint *volatile *>(&path->waypoints.RawFirstRef());
         if (c != 0)
         {
             c = ((int)path->waypoints.RawLast() - c) / 12;
@@ -955,7 +955,7 @@ int Pathfinding::Pathfinder::RunLeg(Path *state, Path *path)
     state->legStartCell = cellPath[cut];
     if (!path->GetPointCount())
     {
-        path->AddWaypoint(Vector3(state->startPosition.x, state->startPosition.y, state->startPosition.z));
+        path->AddWaypoint(Waypoint(state->startPosition.x, state->startPosition.y, state->startPosition.z));
         AppendCellPath(state, path, cells, cut, true);
         Smooth(path, 0, path->GetPointCount() - 1);
         state->smoothedThroughIndex = path->GetPointCount() - 1;
@@ -979,7 +979,7 @@ int Pathfinding::Pathfinder::RunLeg(Path *state, Path *path)
         return 3;
     if (success)
     {
-        path->AddWaypoint(Vector3(state->goalPosition.x, state->goalPosition.y, state->goalPosition.z));
+        path->AddWaypoint(Waypoint(state->goalPosition.x, state->goalPosition.y, state->goalPosition.z));
     }
     state->routeSearchDone = true;
     return 3;
@@ -1146,7 +1146,7 @@ int Pathfinding::Pathfinder::Step(void *startPosition, void *goalPosition, Path 
         if (CanWalkStraight(start, goal, 0, 0))
         {
             (*holder)->ClearWaypoints();
-            Vector3 point;
+            Waypoint point;
             point.x = start[0];
             point.y = start[1];
             point.z = start[2];

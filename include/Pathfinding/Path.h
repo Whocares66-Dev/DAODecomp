@@ -1,6 +1,7 @@
 #pragma once
 #include "Math/Vector4f.h"
 #include "Math/Vector3.h"
+#include "Pathfinding/Waypoint.h"
 #include "ECBase/ECDynArray.h"
 #include "Pathfinding/PathBase.h"
 #include "Pathfinding/PathFollower.h"
@@ -10,7 +11,7 @@ namespace Pathfinding
 class Path : public PathBase
 {
   public:
-    ECBase::ECDynArray<Vector3> waypoints; // +0x70
+    ECBase::ECDynArray<Waypoint> waypoints; // +0x70
     PathFollower *waypointExtra;
     Math::Vector4f *barredPosition;
     int nextIndex;
@@ -24,7 +25,7 @@ class Path : public PathBase
     void RemoveWaypoints(int, int);
     Path();
     ~Path();
-    void AddWaypoint(const Vector3 &);
+    void AddWaypoint(const Waypoint &);
     void InsertWaypoint(float *, int);
     void SetWaypointAndTruncate(float *, int);
     void ClearWaypoints();

@@ -8,6 +8,11 @@
 
 typedef StringMap<unsigned int, ECBase::ECString> UIntStringMap;
 
+// 0x005CB460 / 0x004C6A50 are the copies the int-valued maps call (GdaTables, CResGFF); the unsigned-valued ones
+// (FacialAnimationBlueprint::boneIndices, MoviePlayerInternal::preloaded) call the other copies, 0x0084D460 /
+// 0x00849F20.
+typedef StringMap<int, ECBase::ECString> IntECStringMap;
+
 typedef Core::ListQueue<ECResMan::ResourceSource *> ResourceSourceQueue;
 
 typedef StringMap<ResourceSourceQueue *, ECBase::ECString> ResourceSourceMap;
@@ -67,16 +72,16 @@ template <class T, class K> __declspec(noalias) typename StringMap<T, K>::Cursor
 template __declspec(noinline) __declspec(noalias) StringMap<ECResMan::RimEntry, ECBase::ECString>::Cursor StringMap<
     ECResMan::RimEntry, ECBase::ECString>::Erase(Cursor *);
 
-// FUNCTION: 0x004C6A50 stdext::_Hash<ECString,unsigned int>::insert
-template __declspec(noinline) UIntStringMap::Cursor UIntStringMap::Map::_Mybase::insert(
-    const UIntStringMap::Map::value_type &);
+// FUNCTION: 0x004C6A50 stdext::_Hash<ECString,int>::insert
+template __declspec(noinline) IntECStringMap::Cursor IntECStringMap::Map::_Mybase::insert(
+    const IntECStringMap::Map::value_type &);
 
-template <> bool UIntStringMap::Insert(const ECBase::ECString &key, const unsigned int &value);
+template <> bool IntECStringMap::Insert(const ECBase::ECString &key, const int &value);
 
 template <> ResourceSourceMap::StringMap(ResourceSourceQueue *value);
 
-extern __declspec(selectany) bool (UIntStringMap::*const g_emit_UIntStringMap_Insert)(
-    const ECBase::ECString &, const unsigned int &) = &UIntStringMap::Insert;
+extern __declspec(selectany) bool (IntECStringMap::*const g_emit_IntECStringMap_Insert)(
+    const ECBase::ECString &, const int &) = &IntECStringMap::Insert;
 
 // The out-of-line destructors used by the resource, area and movie maps.
 template ResourceSourceMap::~StringMap();
@@ -90,14 +95,25 @@ template StringMap<ECResMan::RimEntry, ECBase::ECString>::~StringMap();
 // From src/Core/0x00680000_StringMap_FindOrDefault.cpp
 typedef StringMap<int> IntStringMap;
 
+// FUNCTION: 0x005CB3F0
+template <> inline __declspec(noinline) ResourceSourceMap::StringMap(ResourceSourceQueue *value) : defaultValue(value)
+{
+}
+
+// FUNCTION: 0x005CB460
+template <> inline __declspec(noinline) bool IntECStringMap::Insert(const ECBase::ECString &key, const int &value)
+{
+    return map.insert(Map::value_type(key, value)).second;
+}
+
 // FUNCTION: 0x00680000 StringMap<?>::FindOrDefault
 template int *IntStringMap::FindOrDefault(const std::wstring &);
 
 template unsigned int *StringMap<unsigned int, ECBase::ECString>::FindOrDefault(const ECBase::ECString &);
 
-void dao_emit_StringMap_specs(ResourceSourceMap *rsm, UIntStringMap *usm, const ECBase::ECString &key,
-                              ResourceSourceQueue *q, unsigned int u)
+void dao_emit_StringMap_specs(ResourceSourceMap *rsm, IntECStringMap *ism, const ECBase::ECString &key,
+                              ResourceSourceQueue *q, int value)
 {
-    usm->Insert(key, u);
+    ism->Insert(key, value);
     new (rsm) ResourceSourceMap(q);
 }

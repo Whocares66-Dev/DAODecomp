@@ -489,6 +489,41 @@ static __forceinline void AddNamedSource(const ECBase::ECString &name, unsigned 
     ECResMan::Manager()->AddSource(&name, flag, priority, skip, 0, p6, 0);
 }
 
+// IGUISystem's inline members and LocString's implicit assignment: COMDATs this object emits ahead of its own
+// functions (0x00401DB0..0x00401ED0). IGUISystem::Clone (0x00402B90) and the NullGUISystem of InitializeGUI
+// construct the interface inline and so emit its vftable, whose slots and deleting destructor bring the rest;
+// the GUI units' copies (GUISystem's constructors unwind through ~IGUISystem) come later in the link.
+// FUNCTION: 0x00401DB0 IGUISystem::StaticClassIdPtr
+
+// FUNCTION: 0x00401E10 IGUISystem::GetClassInfo
+
+// FUNCTION: 0x00401E20 IGUISystem::~IGUISystem
+
+// FUNCTION: 0x00401E40 IGUISystem::SceneIdByName
+
+// FUNCTION: 0x00401E50 IGUISystem::`scalar deleting destructor'
+
+// FUNCTION: 0x00401E90 LocString::operator=
+
+// The splash task InitializeGraphics starts (0x0040E8CE).
+// FUNCTION: 0x00401ED0
+int UpdateSplashScreenTask::Execute(float dt)
+{
+    this->splash->Slot5();
+    while (g_splashScreenActive != 0)
+    {
+        Multithreading::ThreadManager *tm = (Multithreading::ThreadManager *)Multithreading::ThreadManager::Get();
+        if (tm->IsShuttingDown())
+        {
+            break;
+        }
+        this->splash->Slot6();
+    }
+    this->splash->Slot7();
+    delete (Multithreading::Task *)this;
+    return 3;
+}
+
 // FUNCTION: 0x00401F30
 EclipseGame *EclipseGame::Get()
 {
@@ -1007,6 +1042,14 @@ void *SmartData::IAttribute::GetMemberName(unsigned int key)
 // FUNCTION: 0x004039F0 SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 
 // FUNCTION: 0x00403A50 SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetNumber
+
+// FUNCTION: 0x00403DD0
+wchar_t ECBase::ECString::GetAt(unsigned index) const
+{
+    if (index <= size())
+        return BaseString::operator[](index);
+    return 0;
+}
 
 // the character at offset, the terminator past the end (CAppearance::VariationModelName
 // and CharGenMorphConfig::HandleElement call it)

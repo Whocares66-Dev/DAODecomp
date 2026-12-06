@@ -1,15 +1,17 @@
-#include "PCH/CorePCH.h"
+// The original translation unit of the object 0x004D1B80..0x004D1FC0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
 
+#include "PCH/CorePCH.h"
 #define LOCSTRING_COPY_CTOR
 #define LOCSTRING_DTOR
 #define LOCSTRING_ASSIGN
 #include "LocString.h"
 #include <new>
-
 #include "CClientOptions.h"
 #include "CTlkTable.h"
 
 extern CTlkTable *g_tlkTable;
+
 extern CClientOptions *g_ClientOptions;
 
 static __forceinline bool LookupText(CTlkTable *table, unsigned id, unsigned char flag, ECBase::ECString *text)

@@ -42,7 +42,9 @@ template <>
 bool operator== <ECBase::ECString, NoMemberLookup, InternalStorage, ObserverNotification>(
     const Attribute<ECBase::ECString, NoMemberLookup, InternalStorage, ObserverNotification> &a,
     const Attribute<ECBase::ECString, NoMemberLookup, InternalStorage, ObserverNotification> &b);
-} // namespace SmartData
+
+}
+
 #include "ECBase/ECHashMap.h"
 #include "ECBase/ECString.h"
 #include "EclipseGame.h"
@@ -53,7 +55,6 @@ bool operator== <ECBase::ECString, NoMemberLookup, InternalStorage, ObserverNoti
 #include "SmartData/TokenManager.h"
 #include "Eclipse/IPlatform.h"
 #include "GUI/DragonAgeGUISystem.h"
-
 #undef GameModeData
 
 extern LodManager g_lodManager;
@@ -207,6 +208,8 @@ template <> inline RefreshCreditsHandler::MemberFunctionMessageHandler()
     SetHandlerFn(&GameModePregame::HandleMessage_RefreshCreditEntriesMessage);
 }
 
+#include "PCH/GUIPCH.h"
+
 // FUNCTION: 0x0064CA30
 bool GameModePregame::AcceptData(void *data)
 {
@@ -220,6 +223,40 @@ bool GameModePregame::AcceptData(void *data)
     popup = request->popup;
     initialSceneId = request->initialSceneId;
     return true;
+}
+
+// From src/Messaging/0x0064CA70_RefreshCreditEntriesMessage_GetType.cpp
+// FUNCTION: 0x0064CA70
+void *RefreshCreditEntriesMessage::GetType()
+{
+    if ((RefreshCreditEntriesMessage::GetType::s_guard & 1) == 0)
+    {
+        RefreshCreditEntriesMessage::GetType::s_guard = RefreshCreditEntriesMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// From src/Messaging/0x0064CAB0_ShowCreditsMessage_GetType.cpp
+// FUNCTION: 0x0064CAB0
+void *ShowCreditsMessage::GetType()
+{
+    if ((ShowCreditsMessage::GetType::s_guard & 1) == 0)
+    {
+        ShowCreditsMessage::GetType::s_guard = ShowCreditsMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    return &s_classInfo;
 }
 
 // Inline linkage keeps VC8 from propagating the callee's register usage into

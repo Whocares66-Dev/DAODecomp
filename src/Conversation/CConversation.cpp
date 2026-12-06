@@ -2292,10 +2292,7 @@ int __cdecl Conversation::ResolveObjectTag(ECBase::ECString *tag, int ownerId, i
     {
         CCParty *party = g_clientExoApp->GetParty();
         ECBase::ECDynArray<unsigned int> list(party->activePartyIds);
-        typedef unsigned short (ECBase::ECString::BaseString::*AtByVal)(unsigned int);
-        typedef ECBase::ECString::BaseString::reference (ECBase::ECString::BaseString::*AtRef)(
-            ECBase::ECString::BaseString::size_type);
-        if ((tag->*reinterpret_cast<AtByVal>(static_cast<AtRef>(&ECBase::ECString::BaseString::operator[])))(5) == L':')
+        if (tag->GetAt(5) == L':')
         {
             ECBase::ECString name = tag->CheckedSubstring(6, 0xffffffff);
             for (unsigned int i = 1; i < list.size(); ++i)

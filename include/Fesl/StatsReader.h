@@ -18,7 +18,7 @@ class StatsReader
     StatsReader *Attach(TxnPacket *fields);       // 0x004233C0
     bool FUN_00423400(unsigned index, Stat *out); // 0x00423400
 
-    void FUN_004288E0(Stat *out); // 0x004288E0
+    bool ReadNext(Stat *out); // 0x004288E0: FUN_00423400(index++, out)
 
   private:
     TxnPacket *owner;

@@ -176,6 +176,8 @@ template <> ECBase::ECString SmartData::Attribute<ItemRepository *, SmartData::I
 
 Messages::ClassInfo CCPlaceable::s_classInfo = {-1, 0};
 
+Messages::ClassInfo CCItem::s_classInfo = {-1, 0};
+
 inline Resources::~Resources()
 {
     Release();
@@ -4677,6 +4679,16 @@ bool CCItem::IgnoresRequirements()
     bool r = properties.GetValueAddress()->Contains(*attr);
     attr->SmartData::Attribute<int>::~Attribute();
     return r;
+}
+
+// FUNCTION: 0x00755EB0
+template <>
+inline __declspec(noinline) void ECBase::ECDynArray<SmartData::Attribute<int> >::RemoveAt(unsigned int index)
+{
+    if (this->RawFirst() && index < this->size())
+    {
+        this->erase(this->begin() + index, this->begin() + index + 1);
+    }
 }
 
 // FUNCTION: 0x00755F60

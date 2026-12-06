@@ -56,18 +56,6 @@ __declspec(align(16)) struct WaypointSlot
     float w;
 };
 
-// From src/AI/0x0073D6E0_MovementPath_HasPathSearch.cpp
-// FUNCTION: 0x0073D6E0
-int MovementPath::HasPathSearch()
-{
-    Pathfinding::Path *p = path;
-    if (p != 0 && (p->hasValidSearch || p->superRoute.size() != 0))
-    {
-        return 1;
-    }
-    return 0;
-}
-
 // From src/AI/0x007C4B80_MovementPath_IsGoalFarFromCameraFocus.cpp
 // FUNCTION: 0x007C4B80
 bool MovementPath::IsGoalFarFromCameraFocus(void *movementPath)
@@ -370,7 +358,7 @@ MovementPath::MovementPath(Pathfinding::World *w, MovementParameters *p)
 // FUNCTION: 0x00A62B90
 void MovementPath::AddWaypoint(const ::Vector3 &point)
 {
-    ::Vector3 local;
+    Pathfinding::Waypoint local;
     local.x = point.x;
     local.y = point.y;
     local.z = point.z;
@@ -425,7 +413,7 @@ bool MovementPath::LookAheadApproach(void *start, void *target, float budget)
         EC::ITimer *timer = world->timer;
         timer->Update(0.0f);
         int index = NextWaypoint();
-        ECBase::ECDynArray< ::Vector3> *wl = &path->waypoints;
+        ECBase::ECDynArray<Pathfinding::Waypoint> *wl = &path->waypoints;
         ::Vector3 *first = wl->RawFirst();
         int stopIdx = -1;
         int count = first == 0 ? 0 : (int)(wl->RawLast() - first);
@@ -476,7 +464,7 @@ bool MovementPath::LookAheadApproach(void *start, void *target, float budget)
 // FUNCTION: 0x00A62E00
 bool MovementPath::IsLongPath(float limit)
 {
-    ECBase::ECDynArray<Vector3> *wp = &path->waypoints;
+    ECBase::ECDynArray<Pathfinding::Waypoint> *wp = &path->waypoints;
     Vector3 *first = wp->RawFirst();
     if (first == 0)
     {

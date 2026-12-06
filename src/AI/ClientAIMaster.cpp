@@ -139,25 +139,6 @@ template <> inline __declspec(noinline) void std::list<CAIEvent *>::push_back(CA
     _Insert(end(), value);
 }
 
-template <>
-inline __declspec(noinline) ECBase::ECList<CAIEvent *>::Cursor ECBase::ECList<CAIEvent *>::Insert(
-    CAIEvent *const &value, const Cursor &position)
-{
-    Cursor result;
-    if (position.second)
-    {
-        result.first = insert(position.first, value);
-    }
-    else
-    {
-        push_back(value);
-        result.first = end();
-        --result.first;
-    }
-    result.second = true;
-    return result;
-}
-
 template <> inline __declspec(noinline) CAIEvent **ECBase::ECList<CAIEvent *>::GetFirst(Cursor *cursor)
 {
     if (this->empty())
@@ -243,7 +224,25 @@ done:
 template ECBase::ECList<CAIEvent *>::Cursor ClientAIMaster::InsertListElementAfter<CAIEvent *>(
     CAIEvent *const &, const ECBase::ECList<CAIEvent *>::Cursor &);
 
-// FUNCTION: 0x00649DB0 ECBase::ECList<?>::Insert
+// FUNCTION: 0x00649DB0
+template <>
+inline __declspec(noinline) ECBase::ECList<CAIEvent *>::Cursor ECBase::ECList<CAIEvent *>::Insert(
+    CAIEvent *const &value, const Cursor &position)
+{
+    Cursor result;
+    if (position.second)
+    {
+        result.first = insert(position.first, value);
+    }
+    else
+    {
+        push_back(value);
+        result.first = end();
+        --result.first;
+    }
+    result.second = true;
+    return result;
+}
 
 // FUNCTION: 0x00649E40
 int ClientAIMaster::AddEventNow(int day, int time, int caller, int target, int kind, void *state)

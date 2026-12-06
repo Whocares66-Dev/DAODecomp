@@ -13,6 +13,7 @@ typedef ECBase::ECHashMap<unsigned, Pathfinding::AStarSearch::Node> AStarNodeMap
 typedef AStarNodeMap::Base::_Mybase AStarHash;
 
 typedef AStarNodeMap::Base AStarNodeTable;
+
 typedef stdext::_Hmap_traits<unsigned, Pathfinding::AStarSearch::Node, AStarNodeTable::key_compare,
                              AStarNodeTable::allocator_type, false>
     AStarNodeTraits;
