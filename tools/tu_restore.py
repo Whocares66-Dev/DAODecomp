@@ -597,12 +597,27 @@ def load_objects():
         ((int(o["start"], 16), int(o["end"], 16), o) for o in m["objects"]),
         key=lambda o: o[0],
     )
+    idx = None
     for p in SRC.rglob("*.cpp"):
         with p.open(encoding="utf-8", errors="replace") as fh:
             mm = UNIT_HEAD.match(fh.readline())
         if not mm:
             continue
         s, e = int(mm.group(1), 16), int(mm.group(2), 16)
+        # a head line is only a claim: honour it when the file holds most of the annotated functions in its range
+        # (a stale or wrong range, e.g. a file later merged from several objects, would swallow other files' objects)
+        if idx is None:
+            idx = src_index()
+        rel = p.relative_to(REPO).as_posix()
+        in_range = [f for a, f in idx.items() if s <= a < e]
+        own = sum(1 for f in in_range if f == rel)
+        if own * 2 <= len(in_range):
+            print(
+                "ignored head range of %s: 0x%08X..0x%08X holds %d of its %d annotated functions"
+                % (rel, s, e, own, len(in_range)),
+                file=sys.stderr,
+            )
+            continue
         inside = [o for o in objs if s <= o[0] and o[1] <= e]
         if len(inside) < 2 or inside[0][0] != s or inside[-1][1] != e:
             continue
