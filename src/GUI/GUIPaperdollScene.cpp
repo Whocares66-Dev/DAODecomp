@@ -15,7 +15,6 @@
 #include "ECBase/ECString.h"
 #include "Multithreading/SynchSafePointer.h"
 #include <windows.h>
-#pragma hdrstop
 
 extern LodManager g_lodManager;
 

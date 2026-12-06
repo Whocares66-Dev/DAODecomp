@@ -8,7 +8,6 @@
 #include "Console/TemplateConsoleFunc.h"
 #include "CVirtualMachine.h"
 #include "ECResMan/ResMan.h"
-#include "CClientExoApp.h"
 #include "GraphicsStructures/Font.h"
 #include "Multithreading/ScopedLock.h"
 #include "WideStringStream.h"
@@ -1215,26 +1214,15 @@ float Console::Console::s_lineDuration = 10.0f;
 
 ECBase::ECString Console::Console::s_result;
 
-#pragma bss_seg(push, ".bss$c0")
 static ECBase::ECDynArray<void *> s_consoleCommandNodes(0);
 
-#pragma bss_seg(pop)
-#pragma bss_seg(push, ".bss$c1")
 static ECBase::ECDynArray<ECBase::ECString> s_consoleCommandNames(0);
 
-#pragma bss_seg(push, ".bss$cm")
 static Multithreading::Mutex s_consoleMutex(1, 0);
 
-#pragma bss_seg(pop)
-#pragma bss_seg(pop)
+float DAT_00c39c94 = std::numeric_limits<float>::infinity();
 
-#pragma bss_seg(push, ".bss$inf1")
-static float DAT_00c39c94 = std::numeric_limits<float>::infinity();
-#pragma bss_seg(pop)
-
-#pragma bss_seg(push, ".bss$inf2")
-static double DAT_00c39c70 = std::numeric_limits<double>::infinity();
-#pragma bss_seg(pop)
+double DAT_00c39c70 = std::numeric_limits<double>::infinity();
 
 // FUNCTION: 0x00AD3850 `dynamic initializer for 'DAT_00c39c94''
 // FUNCTION: 0x00AD3860 `dynamic initializer for 'DAT_00c39c70''
