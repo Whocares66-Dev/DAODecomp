@@ -10,7 +10,6 @@
 #include "gfx/GFxShapeCharacterDef.h"
 #include "gfx/GArray.h"
 #include "gfx/GFxRandom.h"
-#include <new>
 
 template __declspec(noinline) void GTL::garray_base<
     GFxTextLineBuffer::Line *, GTL::garray<GFxTextLineBuffer::Line *> >::insert(UPInt,

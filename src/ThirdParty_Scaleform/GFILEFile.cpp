@@ -1,7 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include <windows.h>
 #include <errno.h>
-#include <new>
 #include <stdio.h>
 #include <string.h>
 #include <sys/types.h>

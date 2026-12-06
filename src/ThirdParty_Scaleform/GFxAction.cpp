@@ -4,7 +4,6 @@
 // frame, the header-inline COMDATs the object emits first, and GASActionBuffer::Execute. including GASEnvironment and
 // GASActionBuffer.
 #include "gfx/GFxASString.h"
-#include <new>
 #include "gfx/GASUnknown_00930C00.h"
 #include "gfx/GASGlobalObject.h"
 #include "gfx/GASLazyClassFactory.h"
@@ -71,9 +70,6 @@
 #include "gfx/GASMovieClipCtorFunction.h"
 #include "gfx/GASDoAction.h"
 
-// The Button and Sound constructor objects both use the same empty native callback (defined in GFxActionEmptyCtor.cpp).
-extern void EmptyNativeConstructor(const GASFnCall &);
-
 template <>
 template <>
 void GASStringHash<GASFunctionRef>::container::add<GTL::ghash_node<GASString, GASFunctionRef, GASStringHashFunctor> >(
@@ -86,6 +82,13 @@ void GASStringHash<GASFunctionRef>::container::add<GTL::ghash_node<GASString, GA
 unsigned int __cdecl gfc_sprintf(char *, unsigned int, const char *, ...);
 
 #include "gfx/GRefCount.h"
+
+// The Button and Sound constructor objects both use the same empty native callback.
+// Shared ICF stub folded to 0x005BDCF0.
+// FUNCTION: 0x005BDCF0
+void EmptyNativeConstructor(const GASFnCall &)
+{
+}
 
 // Instantiate the delegate's inline virtual methods for byte comparison.
 
@@ -2879,6 +2882,8 @@ template GTL::garray_base<unsigned int, GTL::garray<unsigned int> >::garray_base
 
 // FUNCTION: 0x009367C0 std::ghash_set<std::ghash_node<GASFunctionObject *,int,std::gfixed_size_hash<GASFunctionObject *> >,std::ghash_node<GASFunctionObject *,int,std::gfixed_size_hash<GASFunctionObject *> >::node_hashf,std::ghash_node<GASFunctionObject *,int,std::gfixed_size_hash<GASFunctionObject *> >::node_althashf,std::ghashset_entry<std::ghash_node<GASFunctionObject *,int,std::gfixed_size_hash<GASFunctionObject *> >,std::ghash_node<GASFunctionObject *,int,std::gfixed_size_hash<GASFunctionObject *> >::node_hashf> >::add<std::ghash_node<GASFunctionObject *,int,std::gfixed_size_hash<GASFunctionObject *> > >
 
+// FUNCTION: 0x00936910 std::ghash_set<std::ghash_node<void const *,GASEnvironment::RecursionDescr,std::gidentity_hash<void const *> >,std::ghash_node<void const *,GASEnvironment::RecursionDescr,std::gidentity_hash<void const *> >::node_hashf,std::ghash_node<void const *,GASEnvironment::RecursionDescr,std::gidentity_hash<void const *> >::node_althashf,std::ghashset_entry<std::ghash_node<void const *,GASEnvironment::RecursionDescr,std::gidentity_hash<void const *> >,std::ghash_node<void const *,GASEnvironment::RecursionDescr,std::gidentity_hash<void const *> >::node_hashf> >::add<std::ghash_node<void const *,GASEnvironment::RecursionDescr,std::gidentity_hash<void const *> > >
+
 // FUNCTION: 0x00936A50
 void GASActionBufferData::Read(GFxStream *inArg)
 {
@@ -2964,6 +2969,8 @@ template void GASEnvironment::Push<GASValue::type>(const GASValue::type &);
 // FUNCTION: 0x00937190 std::ghash_set<RecursionDescr>::add<node_ref>
 
 // FUNCTION: 0x009372E0 std::ghash_set::add
+
+// FUNCTION: 0x009374A0 std::ghash_set<std::ghash_node<GASString,GASValue,GASStringHashFunctor>,std::ghash_node<GASString,GASValue,GASStringHashFunctor>::node_hashf,std::ghash_node<GASString,GASValue,GASStringHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GASString,GASValue,GASStringHashFunctor>,std::ghash_node<GASString,GASValue,GASStringHashFunctor>::node_hashf> >::add<std::ghash_node<GASString,GASValue,GASStringHashFunctor> >
 
 // FUNCTION: 0x00937660 GASActionBuffer::GASActionBuffer
 
@@ -3275,11 +3282,15 @@ bool GASEnvironment::GetMember(GASObjectInterface *pobj, const GASValue &name, G
 
 // FUNCTION: 0x009386A0 GASStringHash<GASFunctionRef>::get_CaseInsensitive
 
+// FUNCTION: 0x00938700 GASStringHash<GASValue>::find_CaseInsensitive
+
 // FUNCTION: 0x00938760 GASStringHash<GASFunctionRef>::find_CaseInsensitive
 
 // FUNCTION: 0x009387C0 std::ghash_set<>::set<std::ghash_node<GASFunctionObject *,int,std::gfixed_size_hash<GASFunctionObject *> >::node_ref>
 
 // FUNCTION: 0x00938840 std::ghash_set<std::ghash_node<void const *,GASEnvironment::RecursionDescr,std::gidentity_hash<void const *> >,std::ghash_node<void const *,GASEnvironment::RecursionDescr,std::gidentity_hash<void const *> >::node_hashf,std::ghash_node<void const *,GASEnvironment::RecursionDescr,std::gidentity_hash<void const *> >::node_althashf,std::ghashset_entry<std::ghash_node<void const *,GASEnvironment::RecursionDescr,std::gidentity_hash<void const *> >,std::ghash_node<void const *,GASEnvironment::RecursionDescr,std::gidentity_hash<void const *> >::node_hashf> >::set<std::ghash_node<void const *,GASEnvironment::RecursionDescr,std::gidentity_hash<void const *> >::node_ref>
+
+// FUNCTION: 0x009388A0 std::ghash_set<std::ghash_node<GASString,GASValue,GASStringHashFunctor>,std::ghash_node<GASString,GASValue,GASStringHashFunctor>::node_hashf,std::ghash_node<GASString,GASValue,GASStringHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GASString,GASValue,GASStringHashFunctor>,std::ghash_node<GASString,GASValue,GASStringHashFunctor>::node_hashf> >::add<std::ghash_node<GASString,GASValue,GASStringHashFunctor>::node_ref>
 
 // FUNCTION: 0x00938AC0
 void GASKeyAsObject::NotifyListeners(GASStringContext *scArg, int codeArg, UByte asciiArg, UInt32 wcharCodeArg,
@@ -3349,6 +3360,8 @@ void __fastcall FUN_00938D10(GASLocalFrame *self)
     }
     self->SuperThis = 0;
 }
+
+// FUNCTION: 0x00938E40 GASStringHash<GASValue>::find_CaseCheck
 
 // FUNCTION: 0x00938EC0 GASStringHash<GASFunctionRef>::find_CaseCheck
 

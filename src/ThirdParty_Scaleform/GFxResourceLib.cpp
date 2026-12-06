@@ -57,6 +57,27 @@ template void GTL::ghash_set<
 template void GTL::ghash_set<GFxResource *, GFxResourceLib::GFxResourcePtrHashFunc>::remove_alt<GFxResource *>(
     GFxResource *const &);
 
+// Shares 0x00419120 with GRefCountImpl_AddRefThreadSafe via /OPT:ICF.
+void GFxResource::AddRef()
+{
+    RefCount.ExchangeAdd_NoSync(1);
+}
+
+// Increments the count unless it already dropped to 0 (the weak library uses this while locked).
+// FUNCTION: 0x0090B7F0
+bool GFxResource::AddRef_NotZero()
+{
+    while (1)
+    {
+        SInt32 refCount = RefCount;
+        if (refCount == 0)
+            return 0;
+        if (RefCount.CompareAndSet_NoSync(refCount, refCount + 1))
+            break;
+    }
+    return 1;
+}
+
 // FUNCTION: 0x0090B830
 GFxResource *GFxResourceLib::ResourceSlot::WaitForResolve()
 {
@@ -100,6 +121,20 @@ GFxResource *GFxResourceLib::BindHandle::WaitForResolve()
 // FUNCTION: 0x0090BA30 std::ghash_set<GFxResourceWeakLib::ResourceNode,GFxResourceWeakLib::ResourceNode::HashOp,GFxResourceWeakLib::ResourceNode::HashOp,std::ghashset_cached_entry<GFxResourceWeakLib::ResourceNode,GFxResourceWeakLib::ResourceNode::HashOp> >::set_raw_capacity
 template void GTL::ghash_set<GFxResourceWeakLib::ResourceNode,
                              GFxResourceWeakLib::ResourceNode::HashOp>::set_raw_capacity(size_t);
+
+// FUNCTION: 0x0090BB60
+void GFxResource::Release()
+{
+    if ((RefCount.ExchangeAdd_NoSync(-1) - 1) == 0)
+    {
+        if (pLib)
+        {
+            pLib->RemoveResourceOnRelease(this);
+            pLib = 0;
+        }
+        delete this;
+    }
+}
 
 // FUNCTION: 0x0090BBA0
 GFxResourceLib::ResourceSlot::~ResourceSlot()

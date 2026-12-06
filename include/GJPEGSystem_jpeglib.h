@@ -4,7 +4,6 @@
 #include "gfx/GJPEGUtil.h"
 #include "GFile.h"
 #include "GJPEGSystem.h"
-#include <new>
 
 extern "C" void jpeg_finish_compress(void *);
 extern "C" void jpeg_destroy_compress(void *);

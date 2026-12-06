@@ -16,6 +16,7 @@ void GFxMorphCharacterDef::Edge::AddForTessellation(GCompoundShape *pcompoundSha
     pcompoundShape->AddCurve(Cx, Cy, Ax, Ay);
 }
 
+// FUNCTION: 0x0095BA80 GFxResourcePtr<GFxImageResource>::operator=
 // FUNCTION: 0x0095BAC0 GFxResourcePtr<GFxImageResource>::operator=
 
 // FUNCTION: 0x0095BB00

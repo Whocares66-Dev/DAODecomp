@@ -30,7 +30,6 @@ template <> inline GWeakPtr<GFxASCharacter>::operator GPtr<GFxASCharacter>()
 #include "gfx/GMemory.h"
 #include "gfx/GStd.h"
 #include "gfx/GTimer.h"
-#include <new>
 #include "gfx/GFxMouse.h"
 #include <limits.h>
 #include "gfx/GTLTypes.h"

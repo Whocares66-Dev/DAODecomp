@@ -20,8 +20,14 @@
 #include "gfx/GFxRenderConfig.h"
 #include "GFxPreprocessParams.h"
 
-// The same empty loader handles End, Protect and ExporterInfo (defined in GFxTagNullLoader.cpp).
-extern void GSTDCALL GFx_NullLoader(GFxLoadProcess *, const GFxTagInfo &);
+// The same empty loader handles End, Protect and ExporterInfo.
+// Shared ICF stub folded to 0x00738C90.
+// FUNCTION: 0x00738C90
+void GSTDCALL GFx_NullLoader(GFxLoadProcess *, const GFxTagInfo &)
+{
+}
+
+// FUNCTION: 0x00910080 GFxResource::GetKey
 
 // FUNCTION: 0x009100C0 GASExecuteTag::ExecuteWithPriority
 
@@ -31,7 +37,20 @@ extern void GSTDCALL GFx_NullLoader(GFxLoadProcess *, const GFxTagInfo &);
 
 // FUNCTION: 0x00910130 GFxSpriteDef::SetScale9Grid
 
+// FUNCTION: 0x00910170 GFxLoadProcess::GetStream
+
 // FUNCTION: 0x009101C0 GFxLoadProcess::ReadU32
+
+// FUNCTION: 0x00910240
+void GFxResourceHandle::Assign(const GFxResourceHandle &other)
+{
+    if (other.HType == RH_Pointer && other.pResource)
+        other.pResource->AddRef();
+    if (HType == RH_Pointer && pResource)
+        pResource->Release();
+    HType = other.HType;
+    BindIndex = other.BindIndex;
+}
 
 // Both executable tags share this inline virtual dispatcher.
 // FUNCTION: 0x009102C0 GFxRemoveObject2::ExecuteState
@@ -73,7 +92,13 @@ static GFxResourceHandle GFx_CreateImageFileResource(GFxLoadProcess *p, GFxResou
 
 // FUNCTION: 0x009104C0 std::garray_base<unsigned char,std::garray<unsigned char> >::reserve
 
+// FUNCTION: 0x00910540 GFxLogBase<GFxStream>::LogParse
+
+// FUNCTION: 0x00910580 GFxLogBase<GFxLoadProcess>::LogError
+
 // FUNCTION: 0x009105B0 GFxLogBase<GFxLoadProcess>::LogWarning
+
+// FUNCTION: 0x009105E0 GFxLogBase<GFxLoadProcess>::LogParse
 
 // Returns MakeTypeCode(RT_ShapeDef) == 0x8500 for GFxShapeCharacterDef /
 // GFxConstShapeCharacterDef slot 2.
@@ -959,4 +984,42 @@ void GSTDCALL GFx_FontTextureInfoLoader(GFxLoadProcess *p, const GFxTagInfo &tag
     in->LogParse("\n");
     if (pimageFileName)
         GFREE(pimageFileName);
+}
+
+// FUNCTION: 0x009116F0 std::garray<GFxImportData::Symbol>::resize_impl
+// FUNCTION: 0x00911970 GFxImportData::AddSymbol
+// FUNCTION: 0x00912F70 GFxLoadProcess::AllocMovieDefClass<GFxImportData>
+
+// FUNCTION: 0x00912FD0
+void GSTDCALL GFx_ImportLoader(GFxLoadProcess *p, const GFxTagInfo &tagInfo)
+{
+    GFxStream *pin = p->GetStream();
+    char *psourceUrl = pin->ReadString();
+    int count = pin->ReadU16();
+    const char *pformat = (tagInfo.TagType != GFxTag_Import2) ? "  importAssets: SourceUrl = %s, count = %d\n"
+                                                              : "  importAssets2: SourceUrl = %s, count = %d\n";
+    p->LogParse(pformat, psourceUrl, count);
+    if (tagInfo.TagType == GFxTag_Import2)
+        p->ReadU16();
+
+    GFxImportData *pimport = p->AllocMovieDefClass<GFxImportData>();
+    pimport->Frame = p->GetLoadingFrame();
+    pimport->SourceUrl = psourceUrl;
+
+    for (int i = 0; i < count; i++)
+    {
+        UInt16 id = pin->ReadU16();
+        char *psymbolName = pin->ReadString();
+        p->LogParse("  import: id = %d, name = %s\n", id, psymbolName);
+        GFxResourceHandle hres = p->GetLoadTaskData()->AddNewResourceHandle(GFxResourceId(id));
+        pimport->AddSymbol(psymbolName, id, hres.GetBindIndex());
+        GFREE(psymbolName);
+    }
+
+    p->AddImportData(pimport);
+    GFREE(psourceUrl);
+
+    GFxInitImportActions *ptag = p->AllocTag<GFxInitImportActions>();
+    ptag->SetImportIndex(pimport->ImportIndex);
+    p->AddInitAction(GFxResourceId(), ptag);
 }

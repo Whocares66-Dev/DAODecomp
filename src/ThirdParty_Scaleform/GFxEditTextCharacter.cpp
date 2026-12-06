@@ -5,7 +5,6 @@
 #include <math.h>
 #include <string.h>
 #include <float.h>
-#include <new>
 #include "gfx/GStd.h"
 #include "gfx/GFunctions.h"
 #include "GFxString.h"

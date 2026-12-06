@@ -16,6 +16,7 @@
 #include "gfx/GFxShapeNoStyles.h"
 #include "gfx/GFxPathDataStorage.h"
 #include "gfx/GFxString.h"
+#include "ResourceHandle.h"
 
 extern const unsigned char g_gfxEdgeTypeBits[16];
 
@@ -214,8 +215,6 @@ static __forceinline void GFx_ReadCompactedFontData(GPodVector<UByte> &data, GFx
 
 GFxSystemFontResourceKeyInterface g_GFxSystemFontResourceKeyInterface;
 
-static GFxSystemFontResourceKeyInterface GFxSystemFontResourceKeyInterface_Instance;
-
 static __forceinline SInt16 CompactCoordinate(Float coordinate, UInt nominalSize)
 {
     return SInt16(coordinate * Float(nominalSize) * 0.0009765625);
@@ -369,6 +368,19 @@ template <> UInt GFxPathDataDecoder<GPodVector<UByte> >::ReadRawEdge(UInt pos, U
         *out++ = (*Data)[pos++];
     }
     return count + 1;
+}
+
+// FUNCTION: 0x0095E300
+ResourceHandle &ResourceHandle::operator=(const ResourceHandle &other)
+{
+    target = other.target;
+    if (*reinterpret_cast<const int *>(&other.weak) == 0 && reinterpret_cast<GFxResource *const *>(&other)[2] != 0)
+        ((GFxResource *)reinterpret_cast<GFxResource *const *>(&other)[2])->AddRef();
+    if (*reinterpret_cast<const int *>(&weak) == 0 && reinterpret_cast<GFxResource **>(this)[2] != 0)
+        reinterpret_cast<GFxResource **>(this)[2]->Release();
+    *reinterpret_cast<int *>(&weak) = *reinterpret_cast<const int *>(&other.weak);
+    reinterpret_cast<GFxResource **>(this)[2] = reinterpret_cast<GFxResource *const *>(&other)[2];
+    return *this;
 }
 
 // FUNCTION: 0x0095E350 GFxFont::GetCharRanges
@@ -713,7 +725,7 @@ GFxResourceKey GFxFontResource::CreateFontResourceKey(const char *nameArg, UInt 
 {
     GPtr<GFxSystemFontResourceKey> dataVar = *new GFxSystemFontResourceKey(nameArg, fontFlagsArg, fontProviderArg);
 
-    return GFxResourceKey(&GFxSystemFontResourceKeyInterface_Instance, (GFxResourceKey::KeyHandle)dataVar.GetPtr());
+    return GFxResourceKey(&g_GFxSystemFontResourceKeyInterface, (GFxResourceKey::KeyHandle)dataVar.GetPtr());
 }
 
 // Binary search of the glyph table (8-byte records sorted by character code).
@@ -1472,6 +1484,8 @@ Float GFxFontDataCompactedGfx::GetGlyphHeight(UInt glyphIndex) const
     UInt nominal = CompactedFont.NominalSize;
     return CompactedFont.GetGlyphHeight(glyphIndex) * 1024.0f / nominal;
 }
+
+// FUNCTION: 0x00961140 std::ghash_set<std::ghash_node<unsigned short,unsigned short,std::gidentity_hash<unsigned short> >,std::ghash_node<unsigned short,unsigned short,std::gidentity_hash<unsigned short> >::node_hashf,std::ghash_node<unsigned short,unsigned short,std::gidentity_hash<unsigned short> >::node_althashf,std::ghashset_entry<std::ghash_node<unsigned short,unsigned short,std::gidentity_hash<unsigned short> >,std::ghash_node<unsigned short,unsigned short,std::gidentity_hash<unsigned short> >::node_hashf> >::begin
 
 // From src/ThirdParty_Scaleform/0x00961180_FUN_00961180.cpp
 // FUNCTION: 0x00961180

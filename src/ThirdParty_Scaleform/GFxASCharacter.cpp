@@ -592,6 +592,10 @@ template void EventHandlerIterator::operator++();
 
 // FUNCTION: 0x0097C010 find_index_core
 
+// FUNCTION: 0x0097C0A0 std::ghash_set<std::ghash_node<GASString,char,GASStringHashFunctor>,std::ghash_node<GASString,char,GASStringHashFunctor>::node_hashf,std::ghash_node<GASString,char,GASStringHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GASString,char,GASStringHashFunctor>,std::ghash_node<GASString,char,GASStringHashFunctor>::node_hashf> >::find_index_core<GASString>
+
+// FUNCTION: 0x0097C110 std::ghash_set<std::ghash_node<GASString,char,GASStringHashFunctor>,std::ghash_node<GASString,char,GASStringHashFunctor>::node_hashf,std::ghash_node<GASString,char,GASStringHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GASString,char,GASStringHashFunctor>,std::ghash_node<GASString,char,GASStringHashFunctor>::node_hashf> >::find_index_core<GASString::NoCaseKey>
+
 #pragma intrinsic(_ReadWriteBarrier)
 
 // FUNCTION: 0x0097C1B0
