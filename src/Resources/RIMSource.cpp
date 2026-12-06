@@ -31,8 +31,6 @@ inline PoolScope::~PoolScope()
 
 } // namespace ECMemory
 
-template __declspec(noinline) void std::list<ECBase::ECString>::push_back(const ECBase::ECString &);
-
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 namespace
@@ -61,13 +59,6 @@ typedef char RIMResourceSourceOffset_mutex[offsetof(RIMResourceSourceLayout, mut
 
 #include "ResourceArray.h"
 #include "Renderer/SOSemanticOverride.h"
-
-extern ECBase::ECString g_emptyString;
-extern const unsigned int DAT_00AF0444;
-extern const unsigned int DAT_00AF0458;
-extern const int DAT_00AF0464;
-
-template __declspec(noinline) bool std::vector<Resource>::empty() const;
 
 // FUNCTION: 0x004CC0A0
 unsigned int ECResMan::RIMSource::LoadDirectory()
@@ -525,25 +516,7 @@ inline __declspec(noinline) Resource *&ECBase::ECHashMap<ECBase::ECString *, Res
 
 // FUNCTION: 0x004CDA60 std::vector<Resource>::resize
 
-static __forceinline unsigned int GetLength(const Resource *r)
-{
-    return r->length;
-}
-
-static __forceinline unsigned int GetFileSize(const Resource *r)
-{
-    return r->fileSize;
-}
-
-static __forceinline void SetLength(Resource *r, unsigned int n)
-{
-    r->length = n;
-}
-
-static __forceinline void SetFileSize(Resource *r, unsigned int n)
-{
-    r->fileSize = n;
-}
+// FUNCTION: 0x004CE120 ECBase::ECDynArray<Resource>::ECDynArray<Resource>
 
 // FUNCTION: 0x004CE190
 ECResMan::ErfSource::ErfSource()
@@ -893,5 +866,3 @@ bool ECResMan::RIMSource::Add(void *, unsigned int)
 {
     return 0;
 }
-
-// FUNCTION: 0x004CE120 ECBase::ECDynArray<Resource>::ECDynArray<Resource>

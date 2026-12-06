@@ -13,8 +13,6 @@
 #include "Messages/Private/MessageHandler.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #include "CClientOptions.h"
-#include "EclipseGame.h"
-#include <LocString.h>
 
 Messages::ClassInfo CTlkTable::s_classInfo = {-1, 0};
 
@@ -171,7 +169,6 @@ void *TlkFile::FindString(unsigned int key)
 }
 
 // FUNCTION: 0x004E4950 std::vector<CTlkTable::TlkEntry>::_Ufill
-template CTlkTable::TlkEntry *TlkEntries::_Ufill(pointer, size_type, const CTlkTable::TlkEntry &);
 
 // FUNCTION: 0x004E4990
 bool CTlkTable::GetString(unsigned int strref, ECBase::ECString *out, int unused)

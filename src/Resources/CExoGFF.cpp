@@ -2,14 +2,10 @@
 // (tools/tu_restore.py).
 
 #include "PCH/ResourcesPCH.h"
-#define MIN(a, b) ((a) < (b) ? (a) : (b))
-#define MAX(a, b) ((a) > (b) ? (a) : (b))
 #include "CExoGFF.h"
 #include "ECFileAccess/Aliases.h"
 #include "Math/Vector4f.h"
-#include "Math/Float4.h"
 #include <xmmintrin.h>
-#include <math.h>
 
 // From src/Resources/0x00A38860_CExoGFF_CExoGFF.cpp
 // FUNCTION: 0x00A38860

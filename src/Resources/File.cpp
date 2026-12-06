@@ -4,11 +4,7 @@
 #include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadBarrier, _ReadWriteBarrier)
 #include <algorithm>
-#include <stdlib.h>
 #include <string.h>
-#include <wchar.h>
-#include <xmmintrin.h>
-#include "Endian.h"
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
 #include "ECMemory/Pools.h"
@@ -20,14 +16,8 @@
 #include "Gff4/File.h"
 #include "Gff4/RootedFile.h"
 #include "Gff4/ImageView.h"
-#include "Gff4/FieldIds.h"
 #include "Gff4/BlockRef.h"
-#include "LocString.h"
 #include "Map.h"
-#include "Quaternion.h"
-#include "StringTable.h"
-#include "TintBlock.h"
-#include "CLCDBase.h"
 
 // GFF4 primitive field type codes (low 16 bits of a type word).
 namespace
@@ -53,8 +43,6 @@ enum FieldTypeCode
     kFieldTypeTlkString = 17
 };
 } // namespace
-
-template __declspec(noinline) Map<unsigned int, Gff4::Block *>::Map(Gff4::Block *); // 0x004DC000
 
 namespace Gff4
 {
@@ -132,12 +120,6 @@ static __forceinline unsigned int GetFieldOffset(const Gff4::Field *field)
 static __forceinline unsigned int GetFieldOffset(const volatile Gff4::Field *field)
 {
     return field->offset;
-}
-
-static __forceinline Gff4::Field *Find(Gff4::BlockRef *ref, Gff4::TemplateView *out, unsigned int id)
-{
-    Gff4::File *file = ref->block->file;
-    return file->GetTemplateViewRef(out, ref->offset)->FindFieldById(id);
 }
 
 static __forceinline unsigned int AddOffset(unsigned int a, unsigned int b)
@@ -386,7 +368,7 @@ Gff4::TemplateView *Gff4::File::GetTemplateView(TemplateView *out, unsigned int 
 }
 
 // FUNCTION: 0x004D9DB0
-inline __declspec(noinline) bool Gff4::Block::FindChild(unsigned int offset, Block **child)
+bool Gff4::Block::FindChild(unsigned int offset, Block **child)
 {
     Block *result = 0;
     if (children)
@@ -481,7 +463,8 @@ unsigned int Gff4::BlockRef::GetStructLabel()
 void *Gff4::BlockRef::GetField(unsigned int id)
 {
     Gff4::TemplateView buf;
-    return Find(this, &buf, id);
+    Gff4::File *file = block->file;
+    return file->GetTemplateViewRef(&buf, offset)->FindFieldById(id);
 }
 
 // From src/Resources/0x004D9F90_Gff4_BlockRef_HasField.cpp
@@ -497,7 +480,8 @@ bool Gff4::BlockRef::HasField(unsigned int id)
 Gff4::BlockRef Gff4::BlockRef::GetStructField(unsigned int fieldId)
 {
     TemplateView view;
-    Field *field = Find(this, &view, fieldId);
+    Gff4::File *file = block->file;
+    Field *field = file->GetTemplateViewRef(&view, offset)->FindFieldById(fieldId);
     if (field)
     {
         fieldId = field->typeWord;
@@ -602,8 +586,9 @@ void *Gff4::BlockRef::GetGenericListElement(void *out, unsigned int index)
 static __forceinline Gff4::TemplateView MakeTemplateView(Gff4::Template &entry)
 {
     Gff4::TemplateView view;
+    const std::vector<Gff4::Field> &v = entry.fields;
     view.record = reinterpret_cast<Gff4::TemplateRecord *>(&entry);
-    view.fields = const_cast<Gff4::Field *>(entry.fields.GetData());
+    view.fields = const_cast<Gff4::Field *>(v.size() != 0 ? &*v.begin() : 0);
     view.imageBase = 0;
     view.imageSize = 0;
     return view;
@@ -721,6 +706,8 @@ int Gff4::File::FindTemplateByLabel(unsigned int label)
     }
     return -1;
 }
+
+// FUNCTION: 0x004DA850 ECBase::ECDynArray<Gff4::Field>::operator==
 
 // FUNCTION: 0x004DA870
 bool Gff4::File::TranslateStructType(File *srcFile, TypeWord typeWord, File *dstFile, unsigned int *out)
@@ -1135,6 +1122,11 @@ bool Gff4::RootedFile::IsRootBlockValid()
     return IsBlockSizeValid(rootBlock);
 }
 
+// FUNCTION: 0x004DB9D0 Map<unsigned int,Gff4::Block *>::Insert
+// FUNCTION: 0x004DBA00 ECBase::ECDynArray<Gff4::Field>::operator=
+// FUNCTION: 0x004DBA20 ECBase::ECDynArray<Gff4::Template>::IndexOf
+// FUNCTION: 0x004DBDE0 ECBase::ECDynArray<Gff4::Field>::ECDynArray
+
 // FUNCTION: 0x004DBF40
 bool RootedFile::Write(ECBase::ECDynArray<unsigned char> &output)
 {
@@ -1149,6 +1141,8 @@ bool RootedFile::Write(ECBase::ECDynArray<unsigned char> &output)
 }
 
 // From src/Resources/0x004DC150_Gff4_Template_AddField_int_int_int.cpp
+// FUNCTION: 0x004DC000 Map<unsigned int,Gff4::Block *>::Map<unsigned int,Gff4::Block *>
+
 // FUNCTION: 0x004DC150
 void Gff4::Template::AddField(unsigned int id, FieldType type, int offset)
 {
@@ -1364,9 +1358,9 @@ bool Gff4::Block::ResizeData(unsigned int newSize, unsigned int prefix, unsigned
                     static_cast<BlockChildMap *>(children)->Next(i);
                 }
             }
-            if (static_cast<BlockChildMap *>(children)->entries.empty())
+            if (static_cast<Map<unsigned int, Block *> *>(children)->entries.size() == 0)
             {
-                delete static_cast<BlockChildMap *>(children);
+                delete static_cast<Map<unsigned int, Block *> *>(children);
                 children = 0;
             }
         }
@@ -1471,22 +1465,6 @@ static __forceinline unsigned TypeIndex(const Gff4::TypeWord &type)
     return type.value & 0xffff;
 }
 
-static __forceinline void DestroyBlock(Gff4::Block *block)
-{
-    if (block)
-    {
-        block->Clear();
-        delete block;
-    }
-}
-
-static __forceinline bool FinishConversion(Gff4::Block *source, Gff4::Block *converted, Gff4::Block **out)
-{
-    DestroyBlock(source);
-    *out = converted;
-    return true;
-}
-
 // FUNCTION: 0x004DCB70
 bool Gff4::File::ConvertToType(Block *block, File *sourceFile, TypeWord target, File *targetFile, Block **out)
 {
@@ -1548,22 +1526,54 @@ bool Gff4::File::ConvertToType(Block *block, File *sourceFile, TypeWord target, 
                 if (!ConvertValue(sourceFile, block, sourceOffset, ElementType(source), targetFile, converted,
                                   4 + i * targetSize, targetElement))
                 {
-                    DestroyBlock(converted);
-                    DestroyBlock(block);
+                    if (converted)
+                    {
+                        converted->Clear();
+                        delete converted;
+                    }
+                    if (block)
+                    {
+                        block->Clear();
+                        delete block;
+                    }
                     return false;
                 }
             }
-            return FinishConversion(block, converted, out);
+            if (block)
+            {
+                block->Clear();
+                delete block;
+            }
+            *out = converted;
+            return true;
         }
         if (!ConvertValue(sourceFile, block, 0, source, targetFile, converted, 0, target))
         {
-            DestroyBlock(converted);
-            DestroyBlock(block);
+            if (converted)
+            {
+                converted->Clear();
+                delete converted;
+            }
+            if (block)
+            {
+                block->Clear();
+                delete block;
+            }
             return false;
         }
-        return FinishConversion(block, converted, out);
+        if (block)
+        {
+            block->Clear();
+            delete block;
+        }
+        *out = converted;
+        return true;
     }
-    DestroyBlock(block);
+    if (block)
+    {
+        block->Clear();
+        delete block;
+    }
     *out = 0;
     return true;
 }
@@ -2156,6 +2166,8 @@ bool Gff4::File::ExpandStructTemplates(unsigned int templateIndex)
     return true;
 }
 
+// FUNCTION: 0x004DE340 ECBase::ECDynArray<Gff4::Template>::ECDynArray
+// FUNCTION: 0x004DE3A0 ECBase::ECDynArray<Gff4::Template>::operator=
 // FUNCTION: 0x004DE3C0 std::vector<Gff4::Template>::reserve
 
 // FUNCTION: 0x004DE780
@@ -2232,6 +2244,8 @@ bool Gff4::RootedFile::CommitRootBlock()
 }
 
 // FUNCTION: 0x004DEC40 std::vector<Gff4::Template>::push_back
+// FUNCTION: 0x004DECD0 ECBase::ECDynArray<Gff4::Template>::ECDynArray
+// FUNCTION: 0x004DED50 ECBase::ECDynArray<Gff4::Template>::Clear
 
 // FUNCTION: 0x004DEE40
 Gff4::File::File() : head(), templates(0)
@@ -2370,16 +2384,3 @@ Gff4::RootedFile::~RootedFile()
 {
     Reset();
 }
-
-// Template instances naturally emitted by File.cpp:
-// FUNCTION: 0x004DA850 ECBase::ECDynArray<Gff4::Field>::operator==
-// FUNCTION: 0x004DB9D0 Map<unsigned int,Gff4::Block *>::Insert
-// FUNCTION: 0x004DBA00 ECBase::ECDynArray<Gff4::Field>::operator=
-// FUNCTION: 0x004DBA20 ECBase::ECDynArray<Gff4::Template>::IndexOf
-// FUNCTION: 0x004DBDE0 ECBase::ECDynArray<Gff4::Field>::ECDynArray
-// FUNCTION: 0x004DE340 ECBase::ECDynArray<Gff4::Template>::ECDynArray
-// FUNCTION: 0x004DE3A0 ECBase::ECDynArray<Gff4::Template>::operator=
-// FUNCTION: 0x004DECD0 ECBase::ECDynArray<Gff4::Template>::ECDynArray
-// FUNCTION: 0x004DED50 ECBase::ECDynArray<Gff4::Template>::Clear
-
-// FUNCTION: 0x004DC000 Map<unsigned int,Gff4::Block *>::Map<unsigned int,Gff4::Block *>

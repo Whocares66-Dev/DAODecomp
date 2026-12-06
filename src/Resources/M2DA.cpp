@@ -41,28 +41,7 @@ int M2DA::vf14()
 #include "Gff4/TemplateView.h"
 #include "ECBase/ECString.h"
 #include "Gff4/ImageView.h"
-#include "Gff4/ListReader.h"
-#include <string>
-
-typedef std::wstring WideString;
-
 #include "G2DA.h"
-
-static __forceinline void SetList(Gff4::ListReader &list, unsigned int firstOffset, unsigned int secondOffset,
-                                  const Gff4::ImageHeader *image, unsigned int size, unsigned int type)
-{
-    list.base = const_cast<char *>(reinterpret_cast<const char *>(image) + firstOffset + secondOffset);
-    list.imageAddress = reinterpret_cast<unsigned int>(image);
-    list.imageSize = size;
-    list.elementType = type;
-}
-
-static __forceinline unsigned int ListCount(const Gff4::ListReader &list)
-{
-    return list.first ? *list.first : 0;
-}
-
-extern const unsigned int DAT_00AF046C;
 
 // From src/Resources/0x004EBB60_M2DA_ClearCounts.cpp
 // FUNCTION: 0x004EBB60

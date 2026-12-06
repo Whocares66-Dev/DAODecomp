@@ -9,7 +9,6 @@
 #include "ECResMan/ResMan.h"
 #include "G2DA.h"
 #include "M2DA.h"
-#include <algorithm>
 
 extern ECBase::ECString g_emptyString;
 
@@ -76,7 +75,6 @@ inline __declspec(noinline) ECBase::ECString *ECBase::ECList<ECBase::ECString>::
 
 #include "ECBase/ECHashParams.h"
 #include "TwoDimArrayCache.h"
-#include "dao_vc8_intrin.h"
 
 typedef TwoDimArrayCache::Entry *EntryPtr;
 
