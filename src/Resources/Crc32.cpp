@@ -2,7 +2,7 @@
 // (separate from ECFileAccess::Aliases 0x004C9E30..0x004CA95F: Crc32/Crc32Wide are Pass-1
 // leaf functions that emitted before Aliases' Pass-2+ methods when combined).
 
-#include "PCH/ResourcesPCH.h"
+#include "PCH/CorePCH.h"
 
 extern const unsigned int g_crc32Table[256];
 

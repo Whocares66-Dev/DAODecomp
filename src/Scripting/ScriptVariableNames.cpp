@@ -5,6 +5,7 @@
 #include "ScriptVariableNames.h"
 #include "NameEntryPool.h"
 #include "ECBase/ECString.h"
+#include "Gff4/FlatFile.h"
 #include "Math/VectorUA4f.h"
 #include "Multithreading/ScopedLock.h"
 #include "ECBase/ECDynArrayOps.h"

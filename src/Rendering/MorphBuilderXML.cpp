@@ -14,6 +14,7 @@
 #include "GraphicsStructures/Morph.h"
 #include "Resources.h"
 #include "Gff4/Field.h"
+#include "Gff4/FlatFile.h"
 #include "Gff4/ImageView.h"
 #include "Gff4/ListReader.h"
 #include "Gff4/StructReader.h"
@@ -104,9 +105,9 @@ template <> __declspec(noinline) MorphNodeMap::size_type MorphNodeMap::_Mybase::
 
 extern GraphicsStructures::StreamDataXMLBuilder *DAT_00c32358;
 
-ECBase::ECString g_morphNameAttribute(L"Name");
-
 ECBase::ECString g_morphBuilderMorExtension(L".mor");
+
+ECBase::ECString g_morphNameAttribute(L"Name");
 
 static __forceinline GraphicsStructures::StreamDataXMLBuilder **LookupStream(
     ECBase::ECDynArray<GraphicsStructures::StreamDataXMLBuilder *> &arr, unsigned int i)
