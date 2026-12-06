@@ -452,3 +452,45 @@ tu map of `agy/addr-parity`). Before: the CorePCH rollout had cut the prefix to 
   `Attribute<int>`/`Attribute<ECString>` vtables and every virtual of both (the exe's object 0x00401DB0..0x00401ED0 has
   only `StaticClassIdPtr`, `GetClassInfo`, `~IGUISystem`, `SceneIdByName`, the deleting destructor and
   `LocString::operator=`).
+
+## 11. Progress: GUI screens and their message classes, VC8 emission passes (w22, 2026-12-05)
+
+Measured with `no_order_audit.py --strategies smart_non_stray` on this branch's base (1b2a5ec9b1) and after; the base
+links only with an audit-only object for `std::list<void *>::_Incsize`/`insert` (no unit of that base emits them;
+measure_link lists them as its 2 `undefined name` splits).
+
+**How VC8 orders a unit's functions** (minimal units, `build/tu/exp`): `c2` compiles in passes over the unit's functions
+in definition order; a function is compiled when every function of the unit it references (calls, inlined callees,
+address-of, vftables it builds, EH funclets) is already compiled, else it waits for the next pass. Class-template
+members and function templates (even trivially inlined ones, also explicit instantiations) are instantiated at the end
+of the unit, and so are compiler-generated functions (implicit virtual destructors, `??__F` atexit helpers of
+function-local statics), so any function using one is emitted in a later pass. A header PCH does not change this.
+Inline COMDAT functions give their callers no register knowledge; non-inline functions earlier in the unit do (moving a
+header-inline function into a unit as an ordinary definition changes its callers' registers: make it
+`inline __declspec(noinline)`, as for `GUIScene::GetClassInfo(...)` 0x00619AF0). In `ScriptCommand.cpp` the late
+passes come from `SmartData::Attribute<T>::Get`, `ECDynArray<T>` members and message destructors (header templates);
+the exe has almost every handler in its first pass, so its headers did not give those members bodies the unit could
+instantiate. Local fix done: `GetVariables<T>` as plain overloads (first pass 375 -> 391 of 539).
+
+**Objects restored** (each a screen with its message classes' constructors, `Create` factories and virtuals, which
+`tu_map` cut by key): GUILogin 0x006191A0..0x0061FBA0, GUIBookback, GUICommunityFeatures, GUIScreenshots,
+GUIContentManager (0x007228A0..0x00724610), GUIPurchaseConfirm (0x00724610..0x00725B30), GUICrafting, the loading
+screens 0x007280B0..0x00729030 (`src/GUI/GUILoading.cpp`), GUILevelUp 0x00733930..0x00734360, GUICharGen
+0x00734360..0x0073BF30, DragonAgeGUISystem 0x006058C0..0x006169F0, RunClientScriptMessage, CCTrigger
+0x00798DB0..0x0079B840 (Audio pieces into `src/World/CCTrigger.cpp`); ListQueue<ECString>::PopFront into
+LoadGameMessage; ChunkPool<Command> members into ScriptCommand; ShowContainerGUIMessage's constructor (0x0064DC00) to
+ScriptCommandCore. 102+ files deleted; measuring link identical (25,223 / 16 / 9, name_splits as base, no LNK4006).
+
+| Metric (smart_non_stray) | base | after |
+|---|---:|---:|
+| in_order / runs | 17,347 / 11,086 | 17,569 / 11,171 |
+| Game/World/GUI/Scripting in_order | 6,331 | 6,553 |
+| runs>=16 | 4,182 | 4,097 (Scaleform/Renderer regions moved by COMDAT winners; not these files) |
+| misplaced_rank objs | 1,426 | 1,236 |
+| in-file OOB | 5,177 | 5,253 (merged units emit their message virtuals in later passes) |
+
+**Next:** `ScriptCommandCore.cpp` + `ScriptCommand.cpp` are one object (0x0064DC00..0x00679670): `InitializeCommands`
+registers both halves' handlers, and the merged unit has GOG's `.CRT$XCU` fingerprint (4 ordinary initializers, 11
+template statics: Core's 7 are a subset of ScriptCommand's 11; GOG 4 live + 44 zero slots). The scripted merge fails to
+compile (two `operator new` placement forms, `FirstObjectId`, `ScopedVisualEffectParams` defined differently).
+The GUI messages' `GetName` functions (local static ECString, `??__F` helper) land one pass after GetType/Clone/InitType.
