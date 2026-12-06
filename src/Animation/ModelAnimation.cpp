@@ -553,6 +553,28 @@ void Animation::ModelAnimation::BindTracks(const ECBase::ECDynArray<GraphicsStru
     }
 }
 
+template <> bool std::vector<Multithreading::SynchSafePointer<void> *>::empty() const;
+
+// FUNCTION: 0x00816660 Multithreading::SynchSafePointerList<Animation::ModelAnimation>::SynchSafePointerList
+template <class T> Multithreading::SynchSafePointerList<T>::SynchSafePointerList()
+{
+    this->strongCount = 0;
+}
+
+// FUNCTION: 0x008166B0 Multithreading::SynchSafePointerList<Animation::ModelAnimation>::~SynchSafePointerList
+template <class T> Multithreading::SynchSafePointerList<T>::~SynchSafePointerList()
+{
+    Multithreading::SynchSafePointerList<T> *self = this;
+    Multithreading::ScopedLock lock(&self->mutex, false);
+    lock.Lock(-1);
+    ECBase::ECDynArray<Multithreading::SynchSafePointer<void> *> *v = &self->holders;
+    while (!v->empty())
+    {
+        ((Multithreading::SynchSafePointer<T> *)v->Back())->operator=(0);
+        v = &self->holders;
+    }
+}
+
 // FUNCTION: 0x00816770
 Animation::ModelAnimation::ModelAnimation(Resources *res1, Resources *res2)
     : Multithreading::SynchSafePointerList<ModelAnimation>(), name(), animationResource(*res1), eventResource(*res2),
@@ -570,26 +592,4 @@ Animation::ModelAnimation::ModelAnimation(Resources *res1, Resources *res2)
 inline Animation::ModelAnimation::~ModelAnimation()
 {
     delete[] tracks.data;
-}
-
-template <> bool std::vector<Multithreading::SynchSafePointer<void> *>::empty() const;
-
-// FUNCTION: 0x00816660
-template <> Multithreading::SynchSafePointerList<Animation::ModelAnimation>::SynchSafePointerList()
-{
-    this->strongCount = 0;
-}
-
-// FUNCTION: 0x008166B0
-template <> Multithreading::SynchSafePointerList<Animation::ModelAnimation>::~SynchSafePointerList()
-{
-    Multithreading::SynchSafePointerList<Animation::ModelAnimation> *self = this;
-    Multithreading::ScopedLock lock(&self->mutex, false);
-    lock.Lock(-1);
-    ECBase::ECDynArray<Multithreading::SynchSafePointer<void> *> *v = &self->holders;
-    while (!v->empty())
-    {
-        ((Multithreading::SynchSafePointer<Animation::ModelAnimation> *)v->Back())->operator=(0);
-        v = &self->holders;
-    }
 }

@@ -255,8 +255,7 @@ void Console::Console::PrintCompletions()
         unsigned int count = matchingFunctions.InlineSize();
         unsigned int index = static_cast<unsigned int>(completionIndex) % count;
         completionIndex = index;
-        PrintAt(const_cast<ECBase::ECString *>(&(*matchingFunctions.GetOrDefault(index))->vf0C()), i + 2, 0,
-                s_lineDuration);
+        PrintAt(const_cast<ECBase::ECString *>(&matchingFunctions[index]->vf0C()), i + 2, 0, s_lineDuration);
         ++completionIndex;
         ++i;
     } while (i < n);

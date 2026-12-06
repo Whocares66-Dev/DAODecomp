@@ -72,13 +72,6 @@ class JointBody
     virtual void SetOwner(void *owner);
 };
 
-#pragma inline_depth(0)
-void DestroyIPhysicsJointInPlace(IPhysicsJoint *joint)
-{
-    joint->IPhysicsJoint::~IPhysicsJoint();
-}
-#pragma inline_depth()
-
 } // namespace Physics
 void *__cdecl operator new(unsigned int);
 
