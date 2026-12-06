@@ -1,7 +1,6 @@
 // The original translation unit of the object 0x005DD600..0x005ECA90 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
-#include "PCH/AppPCH.h"
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
@@ -92,240 +91,24 @@ static __forceinline SmartData::IAttribute *TabAttribute(SmartData::SmartObject 
     return reinterpret_cast<SmartData::IAttribute *>(reinterpret_cast<char *>(tab) + 0x1c);
 }
 
-#include "Messages/DataStream.h"
-#include <limits>
-#include "Input/DeviceStates.h"
-#include "TexManager/TextureManager.h"
-#include "GUI/DragonAgeGUISystem.h"
-#include "GUI/NullGUISystem.h"
-#include "Eclipse/PlatformWin32.h"
-#include "Eclipse/InitializeTask.h"
-#include "Eclipse/ShutdownTask.h"
 #include "ECFileAccess/FileAccess.h"
-#include "ECStack.h"
-#include "MusicController.h"
-#include "AddInsManager.h"
-#include "Animation/AnimationManager.h"
-#include "CCArea.h"
-#include "CNetLayer.h"
-#include "Console/Console.h"
-#include "EC/ChunkManager.h"
-#include "ECFileAccess/Aliases.h"
-#include "ECFileAccess/DirectoryEntry.h"
-#include "ECResMan/ResMan.h"
-#include "FacialAnimation/FacialAnimationManager.h"
-#include "Graphics.h"
-#include "GraphicsStructures/SceneCamera.h"
-#include "InputMapper.h"
-#include "Language.h"
-#include "ModuleResourceManager.h"
-#include "Multithreading/ScopedLock.h"
-#include "Multithreading/SynchSafeDeleteQueue.h"
-#include "Multithreading/ThreadManager.h"
-#include "Physics/PhysicsManager.h"
-#include "UpdateSplashScreenTask.h"
-#include "Resources.h"
-#include "CTlkTable.h"
 #include "LocString.h"
 #include "MapWithDescriptor.h"
-#include <math.h>
-#include "ECResMan.h"
-
-extern bool g_splashScreenActive;
-
-#include <direct.h>
 #include <shlobj.h>
 #include <wctype.h>
 #undef CreateDirectory
 
-extern EclipseGame *g_eclipseGame;
-
-extern double DAT_00c1d0a8;
-
-extern AddInsManager g_addInsManager;
-
-extern OnlineFeatures g_onlineFeatures;
-
-extern EngineServices *g_services;
-
-extern std::vector<ECBase::ECString> g_resourceSourceSkipNames;
-
-extern const double DAT_00ADE210;
-
-extern const float g_cameraFarClipDistance;
-
-extern float g_framesPerSecond;
-
-extern float g_soundCpuUsage;
-
-extern unsigned char g_areaChunkQueueEmpty;
-
-extern unsigned char g_captureMovie;
-
-extern float g_shadowRangeOverrideSq;
-
-namespace SpeedTree
-{
-extern float s_lodNearDistanceSq;
-
-extern float s_lodFarDistanceSq;
-
-} // namespace SpeedTree
-
-namespace Renderer
-{
-void __cdecl SetFlag_0xC1E8B7(unsigned char value);
-
-}
-
 namespace ECFileAccess
 {
 bool __cdecl CreateDirectory(const ECBase::ECString &path, bool recursive);
-
-bool __cdecl FindAllFiles(const ECBase::ECString *path, ECBase::ECList<DirectoryEntry> *files, bool sort);
-
-bool __stdcall FindLanguageEntry(const ECBase::ECString *path, void *unused, ECBase::ECString *wanted,
-                                 ECBase::ECDynArray<ECBase::ECString> *fallbacks, ECBase::ECString *out);
-
 } // namespace ECFileAccess
-
-template <class MemFn, class FreeFn> static __forceinline MemFn AsEclipseGameMethod(FreeFn fn)
-{
-    union {
-        FreeFn f;
-        MemFn m;
-    } u;
-    u.f = fn;
-    return u.m;
-}
-
-void FUN_0042EBD0();
-
-__forceinline ECFileAccess::DirectoryEntry::DirectoryEntry() : lastWriteTime(0), fileSize(0), isDirectory(0)
-{
-}
-
-static __forceinline const wchar_t &CharAtClamped(const ECBase::ECString &s, unsigned int idx)
-{
-    if (idx <= s.length())
-        return s[idx];
-    return s[s.length()];
-}
-
-namespace Eclipse
-{
-void __cdecl DestroyGraphics();
-
-void *__cdecl CreateGraphics();
-
-} // namespace Eclipse
-
-static __forceinline wchar_t CommandLineCharAt(const ECBase::ECString *s, unsigned p)
-{
-    if (p <= s->GetLength())
-        return s->textref()[p];
-    return 0;
-}
-
-static __forceinline void SetCameraViewport(Graphics::ICamera *camera, Eclipse::IGraphicsInternal *graphics)
-{
-    camera->SetViewport(0, 0, graphics->vf40(), graphics->GetFrequency());
-}
-
-static __forceinline void ReleaseSourceByName(const ECBase::ECString &name)
-{
-    ECResMan::Manager()->ReleaseSource(name);
-}
-
-static __forceinline void RemoveAliasByName(const ECBase::ECString &name)
-{
-    ECFileAccess::Aliases::Get()->Remove(const_cast<ECBase::ECString *>(&name));
-}
-
-static __forceinline void AddAlias(const ECBase::ECString &name, const ECBase::ECString &path)
-{
-    ECFileAccess::Aliases::Get()->Add(const_cast<ECBase::ECString *>(&name), const_cast<ECBase::ECString *>(&path));
-}
-
-static __forceinline void AddTextureSource(const ECBase::ECString &name, int priority, int flags)
-{
-    ECResMan::Manager()->AddSource(&name, 1, priority, &g_resourceSourceSkipNames, 0, flags, 0);
-}
-
-static __forceinline void ReleaseRimNamed(const ECBase::ECString &name)
-{
-    ECResMan::Manager()->ReleaseRim(name);
-}
-
-static __forceinline void LogShutdown(int line, unsigned short level, const wchar_t *message)
-{
-    if (!IsLogSuppressed() && EngineServices::Get())
-        ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\ECWinApp.cpp", line, level, message);
-}
-
-extern ECBase::ECString g_emptyString;
-
-extern const unsigned int DAT_00AF0444;
-
-extern const unsigned int DAT_00AF0458;
-
-inline Eclipse::InitializeTask::InitializeTask() : Multithreading::Task(1)
-{
-}
-
-static __forceinline void SetLogDirectory(const ECBase::ECString &logs)
-{
-    const ECBase::ECString &path = ECFileAccess::Aliases::Get()->Find(logs);
-    static_cast<ECLog *>(EngineServices::GetLog())->SetLogFolder(path);
-}
-
-static __forceinline void SetGameLogFile(const ECBase::ECString &name)
-{
-    static_cast<ECLog *>(EngineServices::GetLog())->SetLogFile(&name, 4, 65000);
-}
-
-extern unsigned char g_eclipseStartupFlag;
-
-extern unsigned char g_removeQueuedSceneObjectsEnabled;
-
-template __declspec(noinline) std::pair<std::list<void *>::iterator, bool>::pair();
-
-namespace Console
-{
-const wchar_t *__cdecl ExecuteFile(const wchar_t *args);
-
-}
-
-static __forceinline void AssignCommandText(ECBase::ECString &target, const ECBase::ECString &source)
-{
-    target = source;
-}
-
-namespace GUI
-{
-void InstallScaleformAllocators();
-
-}
 
 void SetGraphicsDetailLevel(int level);
 
 void __cdecl SetTextureQuality(int level);
 
-static __forceinline bool GetGraphicsOption(SmartData::Attribute<bool> &option)
-{
-    return option.Get();
-}
-
 #include "DebugOptions.h"
 #include "WStringMap.h"
-
-template <class T>
-static __forceinline void InitOption(SmartData::SmartObject &obj, SmartData::Attribute<T> &attr, T value,
-                                     const char *name)
-{
-    *attr.GetValueAddress() = value;
-    obj.AddNamedMember(name, &attr);
-}
 
 #include <windows.h>
 #ifdef CreateDirectory
@@ -343,6 +126,11 @@ bool operator== <ECBase::ECString, NoMemberLookup, InternalStorage, ObserverNoti
 
 namespace ECBase
 {
+template <> __forceinline void ECDynArrayResizeDefault(std::vector<unsigned int> &v, unsigned int n)
+{
+    v.resize(n);
+}
+
 template <>
 __forceinline void ECDynArrayResizeDefault(
     std::vector<SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup> > &v, unsigned int n)
