@@ -77,7 +77,6 @@
 #include "Math/Float4.h"
 #include "Math/PointUA4f.h"
 #include "Gff4/FlatFile.h"
-#include "EC/ModelPlacementOverrides.h"
 #include <stdlib.h>
 
 template <>
@@ -5375,15 +5374,6 @@ void GraphicsStructures::Object::TakeOverFrom(Object *source, bool takePhysics, 
     animationSpeed = source->animationSpeed;
     SyncUmbraProxyVisibility();
 }
-
-// From src/World/0x0054E770_EC_ModelPlacementOverrides_ModelPlacementOverrides.cpp
-namespace EC
-{
-// FUNCTION: 0x0054E770
-ModelPlacementOverrides::ModelPlacementOverrides(Math::VectorUA4f v) : parameters(), value(&v)
-{
-}
-} // namespace EC
 
 // FUNCTION: 0x0054E7E0
 Animation::ModelAnimationTree::Entry::Entry(bool flag, float time) : Multithreading::SynchSafePointer<int>(0)

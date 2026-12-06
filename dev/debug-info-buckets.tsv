@@ -29,5 +29,3 @@ range	B	0x0080E280	0x00897440	/Z7	Animation/Physics/FacialAnim/D3DDriver/Input (
 range	B	0x00A454D0	0x00A55C80	/Z7	Pathfinding (7 vec::_Xlen B in Path/MapAbstractionBuilder/FineSearch; excludes WorldTimer/CResGFF/CombatAnimTable/CNetLayerInternal/CSpeedTreeWind)
 file	A	src/Rendering/MaterialSemantic.cpp	-	-	No proven Bucket B EH signals; Bucket A prevents MaterialSemantic from capturing WStringMap<int> into Bucket B and unfolds 0x005B8710/0x00A5FEE0 from 0x004F6EB0/0x004601F0
 file	A	src/Core/Map.cpp	-	-	Straddles A/B (9A/10B); Bucket A unfolds 0x007BD760 Map<uint,RefHandle>::~Map from 0x004F4E30 TextureParameterMap::~TextureParameterMap
-file	B	src/Core/ECDynArrayCtors.cpp	-	/Z7	Straddles A/B (6A/6B); Bucket B unfolds 0x008940D0 ECDynArray<Mapping> from 0x0079DEA0 ECDynArray<KeptEffect>
-file	A	src/World/ModelPlacementOverrides.cpp	-	-	Prevents ModelPlacementOverrides.cpp from capturing hash_map<ECString,VectorUA4f> vector::_Xlen into Bucket B, eliminating +784B hybrid A/B split of _Insert_n/resize in ChunkTile.cpp

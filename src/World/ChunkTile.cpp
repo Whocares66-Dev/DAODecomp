@@ -1414,6 +1414,11 @@ void EC::CExteriorChunk::LoadRml(ChunkManager *parent)
 
 namespace EC
 {
+// FUNCTION: 0x0054E770
+ModelPlacementOverrides::ModelPlacementOverrides(Math::VectorUA4f v) : parameters(), value(&v)
+{
+}
+
 // FUNCTION: 0x005CED70
 ModelPlacementOverrides::ModelPlacementOverrides(const ModelPlacementOverrides &other) : parameters(other.parameters)
 {
