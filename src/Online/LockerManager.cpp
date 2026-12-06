@@ -1561,13 +1561,8 @@ bool LockerManager::Connect()
     return true;
 }
 
-#pragma bss_seg(push, ".bss$inf1")
-static float DAT_00c2afbc = std::numeric_limits<float>::infinity();
-#pragma bss_seg(pop)
-
-#pragma bss_seg(push, ".bss$inf2")
-static double DAT_00c2afc0 = std::numeric_limits<double>::infinity();
-#pragma bss_seg(pop)
+float DAT_00c2afbc = std::numeric_limits<float>::infinity();
+double DAT_00c2afc0 = std::numeric_limits<double>::infinity();
 
 // FUNCTION: 0x00ACE920 `dynamic initializer for 'DAT_00c2afbc''
 // FUNCTION: 0x00ACE930 `dynamic initializer for 'DAT_00c2afc0''

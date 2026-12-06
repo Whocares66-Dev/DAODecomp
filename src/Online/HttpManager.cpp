@@ -423,13 +423,8 @@ void HttpManager::Update()
     }
 }
 
-#pragma bss_seg(push, ".bss$inf1")
-static float DAT_00c2af68 = std::numeric_limits<float>::infinity();
-#pragma bss_seg(pop)
-
-#pragma bss_seg(push, ".bss$inf2")
-static double DAT_00c2af60 = std::numeric_limits<double>::infinity();
-#pragma bss_seg(pop)
+float DAT_00c2af68 = std::numeric_limits<float>::infinity();
+double DAT_00c2af60 = std::numeric_limits<double>::infinity();
 
 // FUNCTION: 0x00ACE8A0 `dynamic initializer for 'DAT_00c2af68''
 // FUNCTION: 0x00ACE8B0 `dynamic initializer for 'DAT_00c2af60''
