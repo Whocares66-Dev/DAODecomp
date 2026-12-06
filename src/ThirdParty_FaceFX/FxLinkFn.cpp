@@ -344,6 +344,12 @@ template <> void FxArray<unsigned int>::Reserve(unsigned length)
     ReserveWordArray(*this, length);
 }
 
+// The link parameters' growth: the same word-array code, folded into 0x00A10B20.
+template <> void FxArray<float>::Reserve(unsigned length)
+{
+    ReserveWordArray(*this, length);
+}
+
 // FUNCTION: 0x00A10B90
 template <> FxArchive &FxArray<unsigned int>::Serialize(FxArchive &input)
 {

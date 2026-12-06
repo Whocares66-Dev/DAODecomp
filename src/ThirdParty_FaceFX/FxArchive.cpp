@@ -39,6 +39,12 @@ static __forceinline void DestroyArchiveRegistry(FxArray<FxArchive *> *registry)
     }
 }
 
+// The registry's word-array growth (folds with FxArray<unsigned int>::Reserve 0x00A10B20).
+template <> void FxArray<FxArchive *>::Reserve(unsigned length)
+{
+    ReserveWordArray(*this, length);
+}
+
 void FUN_00A0FDB0(bool);
 
 FxClass *FUN_00A0DBC0(const FxName &name);
@@ -120,7 +126,7 @@ template <> __forceinline FxArray<FxArchive::ClassVersion>::FxArray(const unsign
     count = 0;
 }
 
-// FUNCTION: 0x00A09450
+// Folds into FxArray<FxUnknown_00A09060::Entry>::~FxArray (0x00A09450, FxName's object).
 template <> __forceinline FxArray<FxArchive::ClassVersion>::~FxArray()
 {
     FUN_00A1AB10(data, data + count);
@@ -684,6 +690,54 @@ bool FxArchive::ClassVersions::Find(const char *text, unsigned short &out)
     return false;
 }
 
+// FUNCTION: 0x00A0EAB0
+template <> void FxArray<FxArchive::NameEntry>::Clear()
+{
+    FxArchive::NameEntry *end = data + count;
+    for (FxArchive::NameEntry *entry = data; entry != end; ++entry)
+        if (entry)
+            entry->~NameEntry();
+    FxFree(data, capacity * sizeof(*data));
+    data = 0;
+    count = 0;
+    capacity = 0;
+}
+
+static __forceinline void CopyArchiveNameEntry(FxArchive::NameEntry *destination, const FxArchive::NameEntry &source)
+{
+    new (destination) FxArchive::NameEntry(&source);
+}
+
+// FUNCTION: 0x00A0EB00
+template <> void FxArray<FxArchive::NameEntry>::PushBack(const FxArchive::NameEntry &value)
+{
+    if (count >= capacity)
+    {
+        unsigned n;
+        FxArray tmp(capacity, n);
+        for (; tmp.count < count; ++tmp.count)
+        {
+            _ReadWriteBarrier();
+            CopyArchiveNameEntry(&tmp.data[tmp.count], data[tmp.count]);
+        }
+        ConstructArchiveNameEntry(&tmp.data[tmp.count], value);
+        FxArchive::NameEntry *p = data;
+        (FxArchive::NameEntry *volatile &)data = tmp.data;
+        (FxArchive::NameEntry *volatile &)tmp.data = p;
+        unsigned c = capacity;
+        (unsigned volatile &)capacity = n;
+        (unsigned volatile &)tmp.capacity = c;
+        unsigned s = count;
+        count = tmp.count + 1;
+        tmp.count = s;
+    }
+    else
+    {
+        ConstructArchiveNameEntry(&data[count], value);
+        ++count;
+    }
+}
+
 // FUNCTION: 0x00A0ECA0
 template <> FxArchive &FxArray<FxArchive::NameEntry>::Serialize(FxArchive &stream)
 {
@@ -731,21 +785,11 @@ template <> FxArchive &FxArray<FxArchive::NameEntry>::Serialize(FxArchive &strea
         savedCapacity = newCapacity.raw;
     }
 
-    unsigned newSize = length;
-    _ReadWriteBarrier();
-    FxArchive::NameEntry *old = data;
-    FxArchive::NameEntry *fresh = temp.data;
-    _ReadWriteBarrier();
-    data = fresh;
-    temp.data = old;
-    _ReadWriteBarrier();
-    unsigned oldCapacity = capacity;
-    capacity = savedCapacity;
-    temp.capacity = oldCapacity;
-    _ReadWriteBarrier();
-    unsigned oldSize = count;
-    count = newSize;
-    temp.count = oldSize;
+    temp.capacity = savedCapacity;
+    temp.count = length;
+    FxSwap(data, temp.data);
+    FxSwap(capacity, temp.capacity);
+    FxSwap(count, temp.count);
     return stream;
 }
 
