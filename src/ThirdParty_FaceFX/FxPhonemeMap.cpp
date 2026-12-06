@@ -74,6 +74,12 @@ template <> void FxArray<FxPhonemeMap::Record>::Clear()
     capacity = 0;
 }
 
+// FUNCTION: 0x00A17720
+template <> inline FxArray<FxPhonemeMap::Record>::~FxArray()
+{
+    Clear();
+}
+
 // FUNCTION: 0x00A173B0
 template <> FxArray<FxName>::~FxArray()
 {
@@ -167,12 +173,6 @@ template <> FxArchive &FxArray<FxName>::Serialize(FxArchive &arc)
         temporary.count = oldCount;
     }
     return arc;
-}
-
-// FUNCTION: 0x00A17720
-template <> inline FxArray<FxPhonemeMap::Record>::~FxArray()
-{
-    Clear();
 }
 
 // FUNCTION: 0x00A17730

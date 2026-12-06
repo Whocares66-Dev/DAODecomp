@@ -70,6 +70,8 @@ void PathFollower::Reset()
 } // namespace Pathfinding
 
 // FUNCTION: 0x00A47520 ECBase::ECDynArray<?>::At
+// FUNCTION: 0x00A47560 std::_Copy_opt<Pathfinding::Waypoint *,Pathfinding::Waypoint *>
+// FUNCTION: 0x00A475C0 std::_Copy_backward_opt<Pathfinding::Waypoint *,Pathfinding::Waypoint *>
 
 // From src/AI/0x00A47620_Pathfinding_Path_GetWaypoint.cpp
 // FUNCTION: 0x00A47620
@@ -117,6 +119,8 @@ Math::Vector4f *Pathfinding::Path::GetBarredPosition()
     return barredPosition;
 }
 
+// FUNCTION: 0x00A476F0 std::_Fill<Pathfinding::Waypoint *,Pathfinding::Waypoint>
+// FUNCTION: 0x00A47750 stdext::_Unchecked_move_backward<Pathfinding::Waypoint *,Pathfinding::Waypoint *>
 // From src/AI/0x00A477B0_Pathfinding_PathBase_PathBase.cpp
 // FUNCTION: 0x00A477B0 Pathfinding::PathBase::~PathBase
 // From src/AI/0x00A477F0_Pathfinding_PathFollower_PathFollower.cpp
@@ -125,6 +129,7 @@ Pathfinding::PathFollower::~PathFollower()
 {
 }
 
+// FUNCTION: 0x00A478E0 ECBase::ECDynArray<Pathfinding::Waypoint>::RemoveAt
 // FUNCTION: 0x00A479A0 ECBase::ECDynArray<?>::RemoveRange
 
 // From src/AI/0x00A47AC0_Pathfinding_Path_RemoveWaypoint.cpp
@@ -149,6 +154,7 @@ Pathfinding::PathFollower::PathFollower()
 }
 
 // FUNCTION: 0x00A480A0 ECBase::ECDynArray<?>::InsertAt
+// FUNCTION: 0x00A48130 ECBase::ECDynArray<Pathfinding::Waypoint>::Clear
 
 // From src/AI/0x00A48220_Pathfinding_PathBase_PathBase.cpp
 // FUNCTION: 0x00A48220
@@ -245,31 +251,3 @@ Pathfinding::Path::~Path()
 {
     Free();
 }
-
-// The waypoint array's members and copies, emitted by this unit (the element's own operator= copies with fld/fstp;
-// At 0x00A47520 is the only reader of the array's s_default 0x00C4C0C4)
-
-// FUNCTION: 0x00A47560 std::_Copy_opt<Pathfinding::Waypoint *,Pathfinding::Waypoint *>
-template Pathfinding::Waypoint *std::_Copy_opt<Pathfinding::Waypoint *, Pathfinding::Waypoint *>(
-    Pathfinding::Waypoint *, Pathfinding::Waypoint *, Pathfinding::Waypoint *, std::random_access_iterator_tag,
-    std::_Nonscalar_ptr_iterator_tag, std::_Range_checked_iterator_tag);
-
-// FUNCTION: 0x00A475C0 std::_Copy_backward_opt<Pathfinding::Waypoint *,Pathfinding::Waypoint *>
-template Pathfinding::Waypoint *std::_Copy_backward_opt<Pathfinding::Waypoint *, Pathfinding::Waypoint *>(
-    Pathfinding::Waypoint *, Pathfinding::Waypoint *, Pathfinding::Waypoint *, std::random_access_iterator_tag,
-    std::_Nonscalar_ptr_iterator_tag, std::_Range_checked_iterator_tag);
-
-// FUNCTION: 0x00A476F0 std::_Fill<Pathfinding::Waypoint *,Pathfinding::Waypoint>
-template void std::_Fill<Pathfinding::Waypoint *, Pathfinding::Waypoint>(Pathfinding::Waypoint *,
-                                                                         Pathfinding::Waypoint *,
-                                                                         const Pathfinding::Waypoint &);
-
-// FUNCTION: 0x00A47750 stdext::_Unchecked_move_backward<Pathfinding::Waypoint *,Pathfinding::Waypoint *>
-template Pathfinding::Waypoint *stdext::_Unchecked_move_backward<Pathfinding::Waypoint *, Pathfinding::Waypoint *>(
-    Pathfinding::Waypoint *, Pathfinding::Waypoint *, Pathfinding::Waypoint *);
-
-// FUNCTION: 0x00A478E0 ECBase::ECDynArray<Pathfinding::Waypoint>::RemoveAt
-template void ECBase::ECDynArray<Pathfinding::Waypoint>::RemoveAt(unsigned int);
-
-// FUNCTION: 0x00A48130 ECBase::ECDynArray<Pathfinding::Waypoint>::Clear
-template void ECBase::ECDynArray<Pathfinding::Waypoint>::Clear(bool);

@@ -6,7 +6,6 @@
 #include <string.h>
 #include "Pathfinding/MapAbstraction.h"
 #include "ECBase/ECDynArray.h"
-#include "Pathfinding/MapAbstractionBuilder.h"
 
 typedef ECBase::ECHashMap<unsigned, Pathfinding::AStarSearch::Node> AStarNodeMap;
 
@@ -44,6 +43,8 @@ static __forceinline Pathfinding::AStarSearch::Node DefaultAStarNode()
     node.heapIndex = 0xfffe;
     return node;
 }
+
+// FUNCTION: 0x0082BD10 clear
 
 // The heap sift routines pass an empty comparison functor in ECX.
 // FUNCTION: 0x00A52350
@@ -94,6 +95,7 @@ void Pathfinding::AStarSearch::BuildPath(const Quad *goal, std::vector<unsigned>
 
 // FUNCTION: 0x00A52620 stdext::_Hash<Pathfinding::AStarSearch::Node>::_Hash
 
+// FUNCTION: 0x00A52B20 stdext::hash_map<unsigned int,Pathfinding::AStarSearch::Node>::operator[]
 // FUNCTION: 0x00A52BD0
 void Pathfinding::AStarSearch::HeapSiftUp(unsigned short index)
 {
@@ -221,50 +223,4 @@ void Pathfinding::AStarSearch::HeapUpdate(void *input)
     Node *stored = nodes.Find(key);
     memcpy(stored, node, sizeof(*node));
     HeapSiftUp(stored->heapIndex);
-}
-
-// From src/AI/0x00A50FC0_Pathfinding_MapAbstractionBuilder_BuildSuperLevel.cpp
-void __cdecl operator delete(void *) throw();
-
-namespace Pathfinding
-{
-struct EdgeRef
-{
-    unsigned short block;
-    unsigned short entrance;
-};
-
-typedef std::vector<Block> EntryVec;
-
-} // namespace Pathfinding
-
-namespace Pathfinding
-{
-template <class T> __forceinline unsigned int ArraySize(const std::vector<T> &v)
-{
-    return Storage(v).first == 0 ? 0 : (unsigned int)(Storage(v).last - Storage(v).first);
-}
-
-template <class T> __forceinline T &ArrayAt(std::vector<T> &v, unsigned int i)
-{
-    if (!(i < ArraySize(v)))
-        _invalid_parameter_noinfo();
-    return Storage(v).first[i];
-}
-
-template <class T> __forceinline void ArrayPop(std::vector<T> &v)
-{
-    if (ArraySize(v) != 0)
-        --Storage(v).last;
-}
-
-} // namespace Pathfinding
-
-using namespace Pathfinding;
-
-inline __declspec(noinline) int MapAbstractionBuilder::ParentBlock(int block)
-{
-    int col = block % blocksX;
-    int row = block / blocksX;
-    return col / 2 + ((blocksX + 1) / 2) * (row / 2);
 }

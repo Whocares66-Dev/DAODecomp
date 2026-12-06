@@ -253,11 +253,6 @@ extern const int DAT_00B5940C;
 
 extern CRules *g_rules;
 
-template __declspec(noinline) CScriptEvent::ResourceName *ECBase::ECDynArray<CScriptEvent::ResourceName>::GetOrDefault(
-    unsigned int);
-
-template __declspec(noinline) void std::vector<CScriptEvent::ResourceName>::resize(size_type);
-
 template __declspec(noinline) void std::vector<ScriptVariable>::push_back(const ScriptVariable &value);
 
 template <> std::basic_string<wchar_t, std::char_traits<wchar_t>, std::allocator<wchar_t> >::basic_string();

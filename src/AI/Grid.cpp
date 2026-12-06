@@ -281,6 +281,7 @@ float Pathfinding::Grid::CellHeight(int row, int column)
     return result;
 }
 
+// FUNCTION: 0x00AD48B0 `dynamic initializer for 's_infinityCellHeight''
 static float s_infinityCellHeight = std::numeric_limits<float>::infinity();
 
 // From src/AI/0x00A49320_Pathfinding_Grid_CellHeightDifference.cpp
