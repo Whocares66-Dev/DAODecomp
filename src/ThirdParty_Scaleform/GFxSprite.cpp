@@ -167,6 +167,13 @@ GFxMovieDefImpl *GFxSprite::GetResourceMovieDef() const
     return pDefImpl.GetPtr();
 }
 
+// Shared ICF stub folded to 0x0042F990.
+// FUNCTION: 0x0042F990
+GFxMovieRoot *GFxSprite::GetMovieRoot() const
+{
+    return pRoot;
+}
+
 void GFxSprite::OnIntervalTimer(void *timerArg)
 {
     GUNUSED(timerArg);
