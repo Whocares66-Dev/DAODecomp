@@ -1,6 +1,7 @@
 #include "PCH/GamePCH.h"
 #include "WStringMap.h"
 #include "DebugOptions.h"
+#include "CClientExoApp.h"
 #include "CClientOptions.h"
 #include "IniFile.h"
 #include "SmartData/MemberIterator.h"
@@ -89,7 +90,7 @@ DebugOptions::DebugOptions() : sliderRanges(Range(0.0f, 0.0f))
     InitOption(obj2A0, forceTrainingTutorials, false, "ForceTrainingTutorials");
 }
 
-__declspec(noinline) void DebugOptions::SaveToDragonAgeIni()
+void DebugOptions::SaveToDragonAgeIni()
 {
 }
 
