@@ -19,7 +19,6 @@
 #include "Math/SineFade.h"
 #include "Math/Vector3.h"
 #include "ModuleInfo.h"
-#include "CClientOptions.h"
 #include "NoWinClassMacros.h"
 #ifdef CreateFile
 #undef CreateFile
@@ -35,6 +34,7 @@
 #undef RegisterClass
 #endif
 
+class CClientOptions;
 class CCObject;
 class CCParty;
 class CCCreature;

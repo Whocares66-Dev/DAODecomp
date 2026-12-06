@@ -5,6 +5,7 @@
 // (tools/tu_restore.py).
 
 #include "CClientExoApp.h"
+#include "CClientOptions.h"
 #include "CCParty.h"
 #include "SoundManager.h"
 #include "SoundPlayParams.h"

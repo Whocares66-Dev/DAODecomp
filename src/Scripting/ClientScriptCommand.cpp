@@ -15,6 +15,7 @@
 #include "EclipseGame.h"
 #include "CCModule.h"
 #include "CClientExoApp.h"
+#include "CClientOptions.h"
 #include "CCCreature.h"
 #include "CCObject.h"
 #include "GameMode.h"

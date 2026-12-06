@@ -17,6 +17,7 @@
 #include "CCPlaceable.h"
 #include "ItemMove.h"
 #include "CClientExoApp.h"
+#include "CClientOptions.h"
 #include "CCAreaOfEffectObject.h"
 #include "Gff4/BlockRef.h"
 #include "AnimBase.h"
