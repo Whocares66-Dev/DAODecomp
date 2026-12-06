@@ -198,6 +198,8 @@ void Alert::SetQuest(const ECBase::ECString &questResRef, const ECBase::ECString
     this->questCompleted.Set(questCompleted);
 }
 
+// FUNCTION: 0x00627DA0 ECBase::ECDynArray<Alert* >::At
+
 // From src/GUI/0x00627DD0_Alert_Alert.cpp
 // FUNCTION: 0x00627DD0
 Alert::Alert()
@@ -278,6 +280,16 @@ void AlertPool::ReleaseAll()
     count = 0;
 }
 
+// FUNCTION: 0x006287C0 SmartData::Attribute<ECBase::ECDynArray<Alert *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
+
+// FUNCTION: 0x00628840 SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<Alert *> >::GetMemberName
+
+// FUNCTION: 0x006288C0 SmartData::Attribute<ECBase::ECDynArray<Alert *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
+
+// FUNCTION: 0x006288E0 SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<Alert *> >::GetValue
+
+// FUNCTION: 0x00628920 SmartData::Attribute<ECBase::ECDynArray<Alert *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
+
 static __forceinline void ReleaseAlertSlot(AlertPool &pool, Alert **slot)
 {
     pool.Release(reinterpret_cast<void **>(slot));
@@ -305,6 +317,8 @@ AlertPool::~AlertPool()
         ::operator delete(items[i]);
     }
 }
+
+// FUNCTION: 0x00628A90 SmartData::Attribute<ECBase::ECDynArray<Alert *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
 // From src/GUI/0x00628B10_AlertPool_Grow.cpp
 // FUNCTION: 0x00628B10
@@ -866,17 +880,3 @@ void Notifications::HideUberAlert()
         return;
     }
 }
-
-// FUNCTION: 0x00627DA0 ECBase::ECDynArray<Alert* >::At
-
-// FUNCTION: 0x006287C0 SmartData::Attribute<ECBase::ECDynArray<Alert *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
-
-// FUNCTION: 0x00628840 SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<Alert *> >::GetMemberName
-
-// FUNCTION: 0x006288C0 SmartData::Attribute<ECBase::ECDynArray<Alert *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
-
-// FUNCTION: 0x006288E0 SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<Alert *> >::GetValue
-
-// FUNCTION: 0x00628920 SmartData::Attribute<ECBase::ECDynArray<Alert *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
-
-// FUNCTION: 0x00628A90 SmartData::Attribute<ECBase::ECDynArray<Alert *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute

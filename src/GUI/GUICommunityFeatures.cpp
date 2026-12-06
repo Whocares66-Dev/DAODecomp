@@ -1579,32 +1579,6 @@ void GUI::GUICommunityFeatures::RegisterHandler_FilterScreenshotListMessage()
     AsRegistry(this)->Register(&s_classInfo, &FilterScreenshotListMessage::s_classInfo, h);
 }
 
-// FUNCTION: 0x00624CD0 ECBase::ECList<ECFileAccess::DirectoryEntry>::`default constructor closure'
-
-// From src/GUI/0x00624E00_GUI_GUICommunityFeatures_GUICommunityFeatures.cpp
-// FUNCTION: 0x00624E00
-GUI::GUICommunityFeatures::~GUICommunityFeatures()
-{
-    if (attr0e8.Get())
-    {
-        GUIAchievementInfo *p = attr0e8.Get();
-        if (p)
-        {
-            delete p;
-        }
-        attr0e8.Set(0);
-    }
-    attr128.GetValueAddress()->DestroyAll(false);
-    attr154.GetValueAddress()->DestroyAll(false);
-}
-
-// From src/GUI/0x00624FA0_GUI_GUICommunityFeatures_GetClassInfo.cpp
-// FUNCTION: 0x00624FA0
-inline Messages::ClassInfo *GUI::GUICommunityFeatures::GetClassInfo()
-{
-    return StaticClassInfo();
-}
-
 namespace
 {
 template <class T> struct PointerArrayAccess
@@ -1666,9 +1640,35 @@ template <class T> bool SmartData::PointerArrayMemberIteratorImpl<T>::IsValid()
 
 // FUNCTION: 0x00624C70 SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::GUICommunityFeatures::tagFilterData *> >::GetValue
 
+// FUNCTION: 0x00624CD0 ECBase::ECList<ECFileAccess::DirectoryEntry>::`default constructor closure'
+
 // FUNCTION: 0x00624D00 SmartData::Attribute<ECBase::ECDynArray<GUI::GUIScreenshotInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
 // FUNCTION: 0x00624D80 SmartData::Attribute<ECBase::ECDynArray<GUI::GUICommunityFeatures::tagFilterData *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+
+// From src/GUI/0x00624E00_GUI_GUICommunityFeatures_GUICommunityFeatures.cpp
+// FUNCTION: 0x00624E00
+GUI::GUICommunityFeatures::~GUICommunityFeatures()
+{
+    if (attr0e8.Get())
+    {
+        GUIAchievementInfo *p = attr0e8.Get();
+        if (p)
+        {
+            delete p;
+        }
+        attr0e8.Set(0);
+    }
+    attr128.GetValueAddress()->DestroyAll(false);
+    attr154.GetValueAddress()->DestroyAll(false);
+}
+
+// From src/GUI/0x00624FA0_GUI_GUICommunityFeatures_GetClassInfo.cpp
+// FUNCTION: 0x00624FA0
+inline Messages::ClassInfo *GUI::GUICommunityFeatures::GetClassInfo()
+{
+    return StaticClassInfo();
+}
 
 // FUNCTION: 0x00624FD0 SmartData::Attribute<GUI::GUICommunityFeatures::GUIAchievementInfo *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 

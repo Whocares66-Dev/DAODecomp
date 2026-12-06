@@ -426,6 +426,18 @@ void FloatyLayer::WorldToStage(const float *worldPos, float *x, float *y, bool *
     }
 }
 
+// FUNCTION: 0x0063C140 ECBase::ECDynArray<StatsFloaty *>::operator[]
+
+// FUNCTION: 0x0063C170 ECBase::ECDynArray<MessageFloaty *>::operator[]
+
+// FUNCTION: 0x0063C1A0 ECBase::ECDynArray<IconFloaty *>::operator[]
+
+// FUNCTION: 0x0063C1D0 ECBase::ECDynArray<ActionBarFloaty *>::operator[]
+
+// FUNCTION: 0x0063C200 ECBase::ECDynArray<OffscreenIndicatorFloaty *>::operator[]
+
+// FUNCTION: 0x0063C230 ECBase::ECDynArray<DebugWorldSpaceTextFloaty *>::operator[]
+
 // FUNCTION: 0x0063C260
 void FloatyLayer::DisplayStatusMessage(void *text, unsigned int colour)
 {
@@ -989,15 +1001,3 @@ MapWithDescriptor DAT_00c34470((LocString()));
 // FUNCTION: 0x00AD6C60 `dynamic atexit destructor for 'DAT_00c34400''
 // FUNCTION: 0x00AD6C70 `dynamic atexit destructor for 'DAT_00c34438''
 // FUNCTION: 0x00AD6C80 `dynamic atexit destructor for 'DAT_00c34470''
-
-// FUNCTION: 0x0063C140 ECBase::ECDynArray<StatsFloaty *>::operator[]
-
-// FUNCTION: 0x0063C170 ECBase::ECDynArray<MessageFloaty *>::operator[]
-
-// FUNCTION: 0x0063C1A0 ECBase::ECDynArray<IconFloaty *>::operator[]
-
-// FUNCTION: 0x0063C1D0 ECBase::ECDynArray<ActionBarFloaty *>::operator[]
-
-// FUNCTION: 0x0063C200 ECBase::ECDynArray<OffscreenIndicatorFloaty *>::operator[]
-
-// FUNCTION: 0x0063C230 ECBase::ECDynArray<DebugWorldSpaceTextFloaty *>::operator[]
