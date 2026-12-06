@@ -2927,7 +2927,7 @@ CCPlaceable::CCPlaceable(int id)
 }
 
 // FUNCTION: 0x00750EB0
-Messages::ClassInfo *CCPlaceable::GetClassInfo()
+inline Messages::ClassInfo *CCPlaceable::GetClassInfo()
 {
     return StaticClassInfo();
 }
@@ -2947,19 +2947,19 @@ void Store::Update()
 }
 
 // FUNCTION: 0x00750ED0
-bool CCPlaceable::IsPickable()
+inline bool CCPlaceable::IsPickable()
 {
     return interactive != 0 && roomSeenState == 1;
 }
 
 // FUNCTION: 0x00750EF0
-int *CCPlaceable::GetLocString_0x590()
+inline int *CCPlaceable::GetLocString_0x590()
 {
     return (int *)&locString590;
 }
 
 // FUNCTION: 0x00750F00
-void CCPlaceable::SetLocString_0x590(void *record)
+inline void CCPlaceable::SetLocString_0x590(void *record)
 {
     unsigned char *r = (unsigned char *)record;
     locString590.resolved = *(unsigned char *)record;
@@ -2971,31 +2971,31 @@ void CCPlaceable::SetLocString_0x590(void *record)
 }
 
 // FUNCTION: 0x00750F50
-int CCPlaceable::GetHealth()
+inline int CCPlaceable::GetHealth()
 {
     return health;
 }
 
 // FUNCTION: 0x00750F60
-int CCPlaceable::GetMaxHealth()
+inline int CCPlaceable::GetMaxHealth()
 {
     return maxHealth;
 }
 
 // FUNCTION: 0x00750F70
-void CCPlaceable::SetMaxHealth(int value)
+inline void CCPlaceable::SetMaxHealth(int value)
 {
     maxHealth = value;
 }
 
 // FUNCTION: 0x00750F80
-float CCPlaceable::GetHeight(bool unused)
+inline float CCPlaceable::GetHeight(bool unused)
 {
     return height;
 }
 
 // FUNCTION: 0x00750F90
-bool CCPlaceable::IsUsableNow()
+inline bool CCPlaceable::IsUsableNow()
 {
     return (stateAnimationPlaying == 0) & interactive;
 }
@@ -3010,7 +3010,7 @@ unsigned int CCPlaceable::GetOwnerId()
 // FUNCTION: 0x00751040 FixedArray<void *>::FixedArray
 
 // FUNCTION: 0x007510D0
-ItemLocation *CCPlaceable::GetItemLocation()
+inline ItemLocation *CCPlaceable::GetItemLocation()
 {
     return inventory.Get();
 }
@@ -3024,7 +3024,7 @@ ItemLocation *CCPlaceable::GetItemLocation()
 // From src/Game/0x00751140_CCPlaceable_RegisterClass.cpp
 
 // FUNCTION: 0x00751140
-void CCPlaceable::RegisterClass()
+inline void CCPlaceable::RegisterClass()
 {
     if (StaticClassInfo()->id == -1)
     {

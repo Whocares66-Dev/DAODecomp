@@ -98,16 +98,6 @@ namespace D3DDriver
 unsigned int __cdecl GetVertexElementTypeSize(int type);
 
 } // namespace D3DDriver
-typedef std::pair<unsigned int, unsigned int> RangePair;
-
-typedef ECBase::ECDynArray<RangePair> RangeVec;
-
-template __declspec(noinline) void std::vector<RangePair>::resize(size_type);
-
-template <> inline ECBase::ECDynArray<RangePair>::~ECDynArray()
-{
-}
-
 namespace GraphicsStructures
 {
 unsigned int __cdecl GetVertexStride(VertexElement *elements);

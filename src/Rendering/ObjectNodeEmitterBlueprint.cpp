@@ -489,7 +489,7 @@ GraphicsStructures::ObjectNodeEmitterBlueprint::~ObjectNodeEmitterBlueprint()
 }
 
 // FUNCTION: 0x00561A60
-unsigned char GraphicsStructures::ObjectNodeEmitterBlueprint::GetUseVariationTint()
+inline unsigned char GraphicsStructures::ObjectNodeEmitterBlueprint::GetUseVariationTint()
 {
     return b2BC;
 }
