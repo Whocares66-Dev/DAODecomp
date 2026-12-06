@@ -3,7 +3,9 @@
 #include "GJPEGSystem.h"
 #include "GFile.h"
 
-GJPEGSystem *GJPEGSystem::pSystem = 0;
+// FUNCTION: 0x00ACE410 `dynamic initializer for 's_pSystem''
+// FUNCTION: 0x00AD5330 `dynamic atexit destructor for 's_pSystem''
+static GPtr<GJPEGSystem> s_pSystem;
 
 // Destructor for GJPEGInput; restores the base vftable pointer.
 // FUNCTION: 0x0041B7B0
@@ -25,11 +27,7 @@ GJPEGOutput::~GJPEGOutput()
 // FUNCTION: 0x0041B810
 void GJPEGSystem::SetSystem(GJPEGSystem *psystem)
 {
-    if (psystem)
-        psystem->AddRef();
-    if (pSystem)
-        pSystem->Release();
-    pSystem = psystem;
+    s_pSystem = psystem;
 }
 
 // FUNCTION: 0x0041B840
@@ -37,18 +35,20 @@ GJPEGSystem::~GJPEGSystem()
 {
 }
 
+// FUNCTION: 0x0041B850 GJPEGSystem::`scalar deleting destructor'
+
 // FUNCTION: 0x0041B870
 GJPEGInput *GSTDCALL GJPEGInput::Create(GFile *pin)
 {
-    if (pin && pin->IsValid() && GJPEGSystem::pSystem)
-        return GJPEGSystem::pSystem->CreateInput(pin);
+    if (pin && pin->IsValid() && s_pSystem)
+        return s_pSystem->CreateInput(pin);
     return 0;
 }
 
 // FUNCTION: 0x0041B8B0
 GJPEGInput *GSTDCALL GJPEGInput::CreateSwfJpeg2HeaderOnly(GFile *pin)
 {
-    if (pin && pin->IsValid() && GJPEGSystem::pSystem)
-        return GJPEGSystem::pSystem->CreateSwfJpeg2HeaderOnly(pin);
+    if (pin && pin->IsValid() && s_pSystem)
+        return s_pSystem->CreateSwfJpeg2HeaderOnly(pin);
     return 0;
 }

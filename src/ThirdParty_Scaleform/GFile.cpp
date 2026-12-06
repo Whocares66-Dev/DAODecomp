@@ -8,6 +8,7 @@ GFILEFile *FUN_0041CA90(const char *, int, int);
 // Emitted with GSysFile's base GFile/GDelegatedFile and GUnopenedFile vftables.
 // FUNCTION: 0x0041B8F0 GFile::GFile
 // FUNCTION: 0x0041B910 GDelegatedFile::GetFilePath
+// FUNCTION: 0x0041B920 GDelegatedFile::IsValid
 // FUNCTION: 0x0041B940 GDelegatedFile::IsWritable
 // FUNCTION: 0x0041B950 GDelegatedFile::Tell
 // FUNCTION: 0x0041B960 GDelegatedFile::LTell
@@ -26,10 +27,11 @@ GFILEFile *FUN_0041CA90(const char *, int, int);
 // FUNCTION: 0x0041BA40 GUnopenedFile::LTell
 // FUNCTION: 0x0041BA50 GUnopenedFile::GetErrorCode
 // FUNCTION: 0x0041BA60 GUnopenedFile::LSeek
+// FUNCTION: 0x0041BA70 GUnopenedFile::`scalar deleting destructor'
 // FUNCTION: 0x0041BCB0 GDelegatedFile::`scalar deleting destructor'
 // FUNCTION: 0x0096BE00 GDelegatedFile::LGetLength
 
-// FUNCTION: 0x0041B920
+// ICF-folded with GDelegatedFile::IsValid (0x0041B920).
 bool GSysFile::IsValid()
 {
     return pFile && pFile->IsValid();
@@ -41,6 +43,7 @@ GSysFile::GSysFile()
     pFile = *new GUnopenedFile;
 }
 
+// Defined before Open() so VC8 emits it in pass 3 after 0x0041BCB0 (GDelegatedFile deleting dtor).
 // FUNCTION: 0x0041BCE0
 GSysFile::GSysFile(const char *path, SInt flags, SInt mode)
 {
