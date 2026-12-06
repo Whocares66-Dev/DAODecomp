@@ -449,6 +449,9 @@ bool FxUnknown_00A09060::Remove(const char *text)
 }
 
 // FUNCTION: 0x00A09440 OC3Ent::Face::FxArray<OC3Ent::Face::FxUnknown_00A09060::Entry>::`default constructor closure'
+// The bucket array's destructor, out of line for __ehvec_dtor in ~FxUnknown_00A09060 (0x00A09D00); the
+// other 16-byte entry arrays' destructors fold into it.
+// FUNCTION: 0x00A09450 OC3Ent::Face::FxArray<OC3Ent::Face::FxUnknown_00A09060::Entry>::~FxArray
 
 // FUNCTION: 0x00A09490
 void OC3Ent::Face::FxName::SetName(const char *text)

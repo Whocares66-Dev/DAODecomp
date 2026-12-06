@@ -156,6 +156,14 @@ float FacialAnimation::FacialAnimationPlayer::GetAnimDuration()
     return r;
 }
 
+// FaceFX's anim group list node (SDK header code): emitted by this object; FaceFX.lib's FxActor and
+// FxActorInstance call this copy too.
+// FUNCTION: 0x0084E900
+void __cdecl OC3Ent::Face::FxAnimGroupNode::Construct(void *node)
+{
+    new (node) FxAnimGroupNode();
+}
+
 // FUNCTION: 0x0084E960
 FacialAnimation::FacialAnimationPlayer::PoseEntry *FacialAnimation::FacialAnimationPlayer::BoneArray::At(unsigned int i)
 {

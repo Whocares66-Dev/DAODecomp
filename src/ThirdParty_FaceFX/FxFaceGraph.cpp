@@ -335,57 +335,6 @@ template <> void FxArray<FxFaceGraphNodeGroup>::PushBack(const FxFaceGraphNodeGr
     }
 }
 
-template <class T> static __forceinline void ConstructInline(T *destination, const T &source)
-{
-    new (destination) T(&source);
-}
-
-template <> __forceinline FxArray<FxUnknown_00A09060::Entry>::FxArray(unsigned length)
-{
-    if (length == 0)
-        data = 0;
-    else
-        data = static_cast<FxUnknown_00A09060::Entry *>(FxAlloc(length * sizeof(*data)));
-    capacity = length;
-    count = 0;
-}
-
-template <> __forceinline FxArray<FxUnknown_00A09060::Entry>::~FxArray()
-{
-    FxArray<FxUnknown_00A09060::Entry>::DestroyRange16(data, data + count);
-    FxFree(data, capacity * sizeof(*data));
-    data = 0;
-    count = 0;
-    capacity = 0;
-}
-
-void ConstructInternedNameEntry(FxUnknown_00A09060::Entry *storage, const FxUnknown_00A09060::Entry *source);
-
-static __forceinline void PushBackHashEntry(FxArray<FxUnknown_00A09060::Entry> &array,
-                                            const FxUnknown_00A09060::Entry &entry)
-{
-    if (array.count >= array.capacity)
-    {
-        unsigned length = array.capacity == 0 ? 1 : array.capacity * 2;
-        FxArray<FxUnknown_00A09060::Entry> replacement(length);
-        while (replacement.count < array.count)
-        {
-            ConstructInline(replacement.data + replacement.count, array.data[replacement.count]);
-            ++replacement.count;
-        }
-        ConstructInternedNameEntry(replacement.data + replacement.count, &entry);
-        ++replacement.count;
-        FxSwap(array.data, replacement.data);
-        FxSwap(array.capacity, replacement.capacity);
-        FxSwap(array.count, replacement.count);
-    }
-    else
-    {
-        ConstructInternedNameEntry(array.data + array.count, &entry);
-        ++array.count;
-    }
-}
-
 // Appends an interned name entry. The executable folds this specialization
 // with the corresponding graph hash bucket appends.
 // FUNCTION: 0x00A15D40

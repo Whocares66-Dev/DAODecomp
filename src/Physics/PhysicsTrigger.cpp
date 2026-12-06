@@ -1,4 +1,6 @@
-// The original translation unit of the object 0x00838CF0..0x00838E60 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x00838CF0..0x00838E60 (tools/tu_map.py; one object with
+// 0x00838E60..0x00838FF0: GetActorUserData, the deleting destructors and onTrigger, whose only out-of-line helper
+// ~TriggerEventObj 0x00838DD0 and TriggerEventObjImp's vftable 0x00B27780 sit in this object), functions in exe order
 // (tools/tu_restore.py).
 
 #include "PCH/PhysicsPCH.h"
@@ -56,6 +58,9 @@ Physics::PhysicsTriggerReport::PhysicsTriggerReport()
     handler = 0;
 }
 
+// The evA/evB unwind funclets of onTrigger (0x00838EB0) call it out of line.
+// FUNCTION: 0x00838DD0 Physics::TriggerEventObj::~TriggerEventObj
+
 // folded in the exe with Stub::SetDword_0x4 (0x00837BF0)
 __declspec(noinline) void Physics::PhysicsTriggerReport::SetHandler(void *h)
 {
@@ -99,3 +104,35 @@ class TriggerShape
 };
 
 } // namespace Physics
+
+// FUNCTION: 0x00838E80
+void *Physics::TriggerEventObjImp::GetActorUserData()
+{
+    if (actor != 0)
+    {
+        return actor->userData;
+    }
+    return 0;
+}
+
+// FUNCTION: 0x00838E90
+Physics::PhysicsTrigger *Physics::PhysicsTrigger::ScalarDelete(unsigned char flags)
+{
+    this->PhysicsTrigger::~PhysicsTrigger();
+    if (flags & 1)
+        operator delete(this);
+    return this;
+}
+
+// FUNCTION: 0x00838EB0
+void Physics::PhysicsTriggerReport::onTrigger(NxShape &a, NxShape &b, NxTriggerFlag flags)
+{
+    if (handler)
+    {
+        TriggerEventObjImp evA, evB;
+        evA.shape = &a;
+        evB.shape = &b;
+        unsigned int f = FromNxTriggerFlags((unsigned int *)&flags);
+        ((TriggerShape *)handler)->vf04(&evA, a.getGroupsMask().bits0, &evB, b.getGroupsMask().bits0, f);
+    }
+}
