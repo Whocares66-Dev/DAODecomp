@@ -26,7 +26,7 @@
 #include "ECBase/ECHashMap.h"
 #include "WStringMap.h"
 #include "DefaultSet.h"
-#include "Physics/VariableSetPool.h"
+#include "ChunkPool.h"
 #include "Physics/ActorUserRecord.h"
 #include "Physics/ShapeUserRecord.h"
 #include <vector>
@@ -218,13 +218,13 @@ class PhysicsScene : public IPhysicsScene
     static bool s_accumulateTimeSteps;
     // the pending-change pools (0x00C398E8, 0x00C39A08, 0x00C39978, 0x00C39930;
     // each built with capacity 0x1E by its startup initialiser)
-    static VariableSetPool<PhysicsNxActorVariableSet<NxMat34> > s_nxMat34VariableSetPool;
-    static VariableSetPool<PhysicsNxActorVariableSet<NxQuat> > s_nxQuatVariableSetPool;
-    static VariableSetPool<PhysicsNxActorVariableSet<NxVec3> > s_nxVec3VariableSetPool;
-    static VariableSetPool<PhysicsNxClothVariableSet<float> > s_nxClothFloatVariableSetPool;
+    static ChunkPool<PhysicsNxActorVariableSet<NxMat34> > s_nxMat34VariableSetPool;
+    static ChunkPool<PhysicsNxActorVariableSet<NxQuat> > s_nxQuatVariableSetPool;
+    static ChunkPool<PhysicsNxActorVariableSet<NxVec3> > s_nxVec3VariableSetPool;
+    static ChunkPool<PhysicsNxClothVariableSet<float> > s_nxClothFloatVariableSetPool;
     // 0x00C399C0, between the pools above: the library files it as a local
     // static of ReleaseVariableSet, but that function has no init guard
-    static VariableSetPool<PhysicsNxActorVariableSet_Unknown16> s_nxUnknown16VariableSetPool;
+    static ChunkPool<PhysicsNxActorVariableSet_Unknown16> s_nxUnknown16VariableSetPool;
 
     Multithreading::Mutex mutex; // +0x4
     union {
