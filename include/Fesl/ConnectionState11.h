@@ -11,14 +11,9 @@ class AccountInfo;
 class ConnectionState11 : public ConnectionStateHandler
 {
   public:
-    explicit __forceinline ConnectionState11(StateMachine *owner) : ConnectionStateHandler(owner)
+    explicit ConnectionState11(StateMachine *owner);
+    virtual ~ConnectionState11()
     {
-        pendingRequestId = 0;
-        createFlags = 0;
-        clearText = false;
-        reportError = false;
-        error = 0;
-        flag1A = 0;
     }
     // The OnActivate argument (type 5): createFlags goes to +0x14; when `send` is set the account request is sent at
     // once.

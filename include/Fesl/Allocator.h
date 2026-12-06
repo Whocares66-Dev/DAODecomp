@@ -12,6 +12,9 @@ class Allocator
   public:
     typedef void *(__cdecl *AllocFn)(unsigned size, const char *what, int flags);
     typedef void(__cdecl *FreeFn)(void *p, int flags);
+    Allocator()
+    {
+    }
     static void Init(AllocFn allocFn, FreeFn freeFn); // 0x00426A10
     static AllocatorImpl *GetInstance();              // 0x00422470
     static void Shutdown();                           // 0x004269C0

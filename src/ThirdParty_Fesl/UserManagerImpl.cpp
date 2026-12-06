@@ -93,7 +93,6 @@ struct FeslU04Entry
 };
 
 // Placement construction emits the node interface's deleting destructors.
-// FUNCTION: 0x00422490 Fesl::PoolNode::`scalar deleting destructor'
 // FUNCTION: 0x00442930 Fesl::PointerPoolNode::ReleaseValue
 // FUNCTION: 0x00442940 Fesl::ValuePoolNode<Fesl::UserCallbackEntry>::ReleaseValue
 // FUNCTION: 0x00442950 Fesl::PointerPoolNode::`scalar deleting destructor'

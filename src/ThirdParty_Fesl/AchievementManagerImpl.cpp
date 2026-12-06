@@ -3568,22 +3568,6 @@ inline unsigned AchievementGrantList::Count() const
 }
 
 } // namespace Fesl
-// FUNCTION: 0x00440600
-void Fesl::AchievementManagerImpl::FUN_00440600(const char ***out, int *count)
-{
-    RebuildGroupList();
-    FUN_0043B6F0();
-    *count = static_cast<int>(groups.size());
-    const char **result =
-        static_cast<const char **>(Allocator::GetInstance()->vf07_Allocate(*count * sizeof(const char *), 2));
-    int i = 0;
-    for (; i < static_cast<int>(groupList.Count()); ++i)
-        result[i] = groupList.At(i)->GetName();
-    int j = 0;
-    for (; j < static_cast<int>(awards.Count()); ++j)
-        result[i + j] = awards.At(j)->GetName();
-    *out = result;
-}
 
 // Rebuilds the achievement groups from the current records.
 // From src/ThirdParty_Fesl/0x0043FB30_FUN_0043FB30.cpp
@@ -3849,6 +3833,23 @@ Fesl::AchievementManagerImpl *FUN_004405D0(ServiceHubImpl *hub)
     if (p != 0)
         return new (p) Fesl::AchievementManagerImpl(hub);
     return 0;
+}
+
+// FUNCTION: 0x00440600
+void Fesl::AchievementManagerImpl::FUN_00440600(const char ***out, int *count)
+{
+    RebuildGroupList();
+    FUN_0043B6F0();
+    *count = static_cast<int>(groups.size());
+    const char **result =
+        static_cast<const char **>(Allocator::GetInstance()->vf07_Allocate(*count * sizeof(const char *), 2));
+    int i = 0;
+    for (; i < static_cast<int>(groupList.Count()); ++i)
+        result[i] = groupList.At(i)->GetName();
+    int j = 0;
+    for (; j < static_cast<int>(awards.Count()); ++j)
+        result[i + j] = awards.At(j)->GetName();
+    *out = result;
 }
 
 // FUNCTION: 0x004406F0 eastl::vector<eastl::pair<eastl::basic_string<char>, Fesl::AchievementDefinitionEntry>>::insert

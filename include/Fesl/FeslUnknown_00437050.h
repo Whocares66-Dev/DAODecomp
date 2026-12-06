@@ -11,6 +11,9 @@ class TxnPacket;
 class AchievementGroupBase
 {
   public:
+    AchievementGroupBase()
+    {
+    }
     virtual ~AchievementGroupBase()
     {
     }

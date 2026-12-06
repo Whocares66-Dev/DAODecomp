@@ -15,10 +15,9 @@ class ConnectionState16 : public ConnectionStateHandler
         int reason;
     };
 
-    explicit __forceinline ConnectionState16(StateMachine *owner) : ConnectionStateHandler(owner)
+    explicit ConnectionState16(StateMachine *owner);
+    virtual ~ConnectionState16()
     {
-        reason = 0;
-        pending = false;
     }
     virtual void OnActivate(const void *value); // 0x00432D10: enters dispatcher state 3, keeps the activation's +4 word
     virtual void OnDeactivate(unsigned nextKey)

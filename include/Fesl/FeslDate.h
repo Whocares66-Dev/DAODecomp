@@ -17,6 +17,9 @@ class FeslDate
 {
   public:
     FeslDate(); // 0x0041D4F0: month 1, day 1, year 0x7B2 (1970)
+    FeslDate(const FeslDate &other) : month(other.month), day(other.day), year(other.year)
+    {
+    }
     // slot 0, 0x0041CF00 (scalar deleting: stores the vftable, then operator
     // delete when bit 0 of the flag)
     virtual __forceinline ~FeslDate()
@@ -48,18 +51,7 @@ class FeslDate
         return -2;
     }
 
-    __forceinline void SetLocalDate(int newMonth, signed char newDay, short newYear)
-    {
-        if (newMonth - 1U <= 11)
-        {
-            month = static_cast<signed char>(newMonth);
-            if (newYear >= 1900)
-            {
-                year = newYear;
-                FUN_0041D510(newDay);
-            }
-        }
-    }
+    __forceinline void SetLocalDate(int newMonth, signed char newDay, short newYear);
 
     __forceinline int SetMonth(int value)
     {

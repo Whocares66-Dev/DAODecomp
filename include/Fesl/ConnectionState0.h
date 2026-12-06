@@ -9,7 +9,8 @@ namespace Fesl
 class ConnectionState0 : public ConnectionStateHandler
 {
   public:
-    explicit __forceinline ConnectionState0(StateMachine *owner) : ConnectionStateHandler(owner)
+    explicit ConnectionState0(StateMachine *owner);
+    virtual ~ConnectionState0()
     {
     }
     virtual void OnActivate(const void *arg)

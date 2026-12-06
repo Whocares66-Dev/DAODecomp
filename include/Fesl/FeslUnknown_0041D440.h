@@ -7,6 +7,9 @@ namespace Fesl
 class IdleListener
 {
   public:
+    IdleListener()
+    {
+    }
     // Inline: the exe has no standalone body, only the scalar deleting destructor 0x0041D440.
     virtual ~IdleListener()
     {

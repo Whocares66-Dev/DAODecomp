@@ -8,6 +8,9 @@ namespace Fesl
 class AchievementGroupList : public NamedCollection<AchievementGroup>
 {
   public:
+    AchievementGroupList()
+    {
+    }
     virtual ~AchievementGroupList() // scalar deleting 0x00440040
     {
     }

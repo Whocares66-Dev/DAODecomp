@@ -63,10 +63,7 @@ class TheaterService : public TxnService, public HubService
         const char *value;
     };
 
-    explicit __forceinline TheaterService(::ServiceHubImpl *hub) : HubService(hub)
-    {
-        FUN_004238B0();
-    }
+    explicit __forceinline TheaterService(::ServiceHubImpl *hub);
     void FUN_004238B0(); // 0x004238B0, fills the lobby command table
 
     virtual ::TransactorImpl *vf00();               // 0x00428B40

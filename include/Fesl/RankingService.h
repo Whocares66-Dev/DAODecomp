@@ -26,10 +26,7 @@ class RankingService : public TxnService, public HubService
         unsigned rankOrder;
     };
 
-    explicit __forceinline RankingService(::ServiceHubImpl *hub) : HubService(hub)
-    {
-        FUN_004231C0();
-    }
+    explicit __forceinline RankingService(::ServiceHubImpl *hub);
     void FUN_004231C0(); // 0x004231C0, fills the stats command table
 
     virtual ::TransactorImpl *vf00();               // slot 0, 0x00428460 (folded)

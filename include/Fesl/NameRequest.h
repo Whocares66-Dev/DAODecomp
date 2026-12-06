@@ -22,25 +22,14 @@ class NameRequest
     // 0x00432360 again: OnlineFeatures::OnPersonaNameSuggested (0x004749F0) calls it with the name only.
     explicit NameRequest(const char *name);
     // The inline copy construction in 0x00433760.
-    __forceinline explicit NameRequest(const NameRequest *source) : strings(0), stringCount(0), flag(0)
-    {
-        CopyFrom(source);
-    }
+    explicit NameRequest(const NameRequest *source);
     ~NameRequest(); // 0x004323B0: FUN_00431710(0, 0)
 
     // Frees the current strings, then copies up to four of the given ones.
     void SetStrings(const char **source, int count); // 0x00431710
 
     // The inlined copy in 0x00435730 and 0x00433760.
-    __forceinline void CopyFrom(const NameRequest *source)
-    {
-        if (!source)
-            name[0] = 0;
-        else
-            strncpy(name, source->name, sizeof(name));
-        flag = source->flag;
-        SetStrings(const_cast<const char **>(source->strings), source->stringCount);
-    }
+    void CopyFrom(const NameRequest *source);
 
     char name[64];
     char **strings;  // +0x40

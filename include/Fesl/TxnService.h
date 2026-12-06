@@ -13,6 +13,9 @@ struct LegacyCommand;
 class TxnService
 {
   public:
+    TxnService()
+    {
+    }
     virtual ::TransactorImpl *vf00() = 0;
     virtual LegacyCommand *vf04(TxnPacket *fields) = 0;
     virtual __forceinline ~TxnService()

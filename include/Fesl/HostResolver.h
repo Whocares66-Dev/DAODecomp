@@ -30,6 +30,9 @@ class HostResolver
 
     struct Callbacks
     {
+        Callbacks()
+        {
+        }
         Callback callback;
         Payload payload;
 
@@ -41,6 +44,9 @@ class HostResolver
         }
     };
 
+    HostResolver()
+    {
+    }
     virtual ~HostResolver()
     {
     } // scalar deleting 0x004231A0, emitted where the vftable is (no standalone body)

@@ -14,6 +14,10 @@ class FeslDateTime : public FeslDate
 {
   public:
     FeslDateTime(); // 0x0041D9C0
+    FeslDateTime(const FeslDateTime &other)
+        : FeslDate(other), hour(other.hour), minute(other.minute), second(other.second)
+    {
+    }
     __forceinline ~FeslDateTime()
     {
     }

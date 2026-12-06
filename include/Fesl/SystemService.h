@@ -18,12 +18,7 @@ class SystemService : public TxnService, public HubService, public ConnectionSta
 {
   public:
     // The factory 0x00427400 inlines the construction: the flags, then the shared command table (0x00422740).
-    explicit __forceinline SystemService(::ServiceHubImpl *owner) : HubService(owner)
-    {
-        unk11 = false;
-        unk10 = false;
-        FUN_00422740();
-    }
+    explicit __forceinline SystemService(::ServiceHubImpl *owner);
     static __forceinline void *operator new(size_t size)
     {
         if (!DAT_00C1D9E0)
