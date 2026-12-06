@@ -2949,6 +2949,13 @@ inline __declspec(noinline) SmartData::Attribute<
 {
 }
 
+// FUNCTION: 0x0062BA50 SmartData::operator==<AbilityInstance *,SmartData::PointerMemberLookup>
+template bool SmartData::operator==(
+    const SmartData::Attribute<AbilityInstance *, SmartData::PointerMemberLookup, SmartData::InternalStorage,
+                               SmartData::ObserverNotification> &,
+    const SmartData::Attribute<AbilityInstance *, SmartData::PointerMemberLookup, SmartData::InternalStorage,
+                               SmartData::ObserverNotification> &);
+
 // FUNCTION: 0x0062BB40
 template <>
 inline __declspec(noinline) void *SmartData::Attribute<

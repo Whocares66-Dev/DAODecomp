@@ -286,14 +286,6 @@ void *SmartData::Attribute<unsigned int, ExplicitObjectIDMemberLookup, SmartData
     return ExplicitObjectIDMemberLookup<unsigned int>::GetMemberName(&id, id);
 }
 
-// From src/Data/0x0062BA50_SmartData_Attribute_operator.cpp
-typedef SmartData::Attribute<class AbilityInstance *, SmartData::PointerMemberLookup, SmartData::InternalStorage,
-                             SmartData::ObserverNotification>
-    AbilityAttr;
-
-// FUNCTION: 0x0062BA50 SmartData::operator==<AbilityInstance *,SmartData::PointerMemberLookup>
-template bool SmartData::operator==(const AbilityAttr &, const AbilityAttr &);
-
 // From src/Data/0x00631C50_SmartData_Attribute_CreateMemberIterator.cpp
 // FUNCTION: 0x00631C50
 template <>
