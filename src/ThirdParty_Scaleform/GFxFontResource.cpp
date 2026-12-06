@@ -161,7 +161,17 @@ static __forceinline UInt ReadCompactSInt15(const GPodVector<UByte> &bytes, UInt
     return 2;
 }
 
-// FUNCTION: 0x0095DDF0 GFxPathDataDecoder<GPodBVector<unsigned char,12> >::ReadUInt32fixlen
+// FUNCTION: 0x0095DDF0
+template <> UInt GFxPathDataDecoder<GPodBVector<UByte, 12> >::ReadUInt32fixlen(UInt pos) const
+{
+    UInt p1 = pos + 1;
+    UInt p2 = pos + 2;
+    UInt p3 = pos + 3;
+    UInt result = Data->valueAt(p3);
+    result = (result << 8) | Data->valueAt(p2);
+    result = (result << 8) | Data->valueAt(p1);
+    return (result << 8) | Data->valueAt(pos);
+}
 
 static __forceinline GFxCompactedFont<GPodVector<UByte> >::WidthBounds ReadContiguousWidthBounds(
     const GFxCompactedFont<GPodVector<UByte> > *self, UInt glyphIndex)
@@ -221,7 +231,7 @@ static __forceinline SInt16 CompactCoordinate(Float coordinate, UInt nominalSize
 }
 
 // FUNCTION: 0x0095DE70
-template <class ContainerType> UInt GFxPathDataDecoder<ContainerType>::ReadSInt15(UInt pos, SInt *value) const
+template <> UInt GFxPathDataDecoder<GPodBVector<UByte, 12> >::ReadSInt15(UInt pos, SInt *value) const
 {
     SInt first = SByte(Data->valueAt(pos));
     if (!(first & 1))
@@ -234,7 +244,7 @@ template <class ContainerType> UInt GFxPathDataDecoder<ContainerType>::ReadSInt1
 }
 
 // FUNCTION: 0x0095DEE0
-template <class ContainerType> UInt GFxPathDataDecoder<ContainerType>::ReadUInt30(UInt pos, UInt *v) const
+template <> UInt GFxPathDataDecoder<GPodBVector<UByte, 12> >::ReadUInt30(UInt pos, UInt *v) const
 {
     UInt t = Data->valueAt(pos);
     switch (t & 3)
@@ -325,7 +335,7 @@ template <> void GFxCompactedFont<GPodVector<UByte> >::GlyphReader::NextContour(
 }
 
 // FUNCTION: 0x0095E1D0
-template <class ContainerType> UInt GFxPathDataDecoder<ContainerType>::ReadUInt15(UInt pos, UInt *value) const
+template <> UInt GFxPathDataDecoder<GPodBVector<UByte, 12> >::ReadUInt15(UInt pos, UInt *value) const
 {
     UInt first = Data->valueAt(pos);
     if (!(first & 1))
@@ -339,7 +349,7 @@ template <class ContainerType> UInt GFxPathDataDecoder<ContainerType>::ReadUInt1
 }
 
 // FUNCTION: 0x0095E230
-template <class ContainerType> UInt GFxPathDataDecoder<ContainerType>::ReadRawEdge(UInt pos, UByte *out) const
+template <> UInt GFxPathDataDecoder<GPodBVector<UByte, 12> >::ReadRawEdge(UInt pos, UByte *out) const
 {
     UByte *begin = out;
     *begin++ = Data->valueAt(pos);
@@ -1699,16 +1709,6 @@ bool GFxFont::IsCJK(UInt16 codeArg)
     }
     return false;
 }
-
-template UInt GFxPathDataDecoder<GPodBVector<UByte, 12> >::ReadUInt32fixlen(UInt) const;
-
-template UInt GFxPathDataDecoder<GPodBVector<UByte, 12> >::ReadSInt15(UInt, SInt *) const;
-
-template UInt GFxPathDataDecoder<GPodBVector<UByte, 12> >::ReadUInt30(UInt pos, UInt *v) const;
-
-template UInt GFxPathDataDecoder<GPodBVector<UByte, 12> >::ReadUInt15(UInt, UInt *) const;
-
-template UInt GFxPathDataDecoder<GPodBVector<UByte, 12> >::ReadRawEdge(UInt, UByte *) const;
 
 template Float GFxCompactedFont<GPodVector<UByte> >::GetKerningAdjustment(UInt lastCode, UInt thisCode) const;
 

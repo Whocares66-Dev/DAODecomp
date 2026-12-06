@@ -868,16 +868,21 @@ class GFxMovieRoot : public GFxMovieView, public GFxActionPriority
     {
         return SafeRect;
     }
-    virtual void SetSafeRect(const GRectF &rect)
-    {
-        SafeRect = rect;
-    }
     const GRectF &GetVisibleFrameRectInTwips() const
     {
         return VisibleFrameRect;
     }
 
     void UpdateViewport();
+
+    virtual void SetMouseCursorCount(UInt nArg)
+    {
+        MouseCursorCount = (nArg <= MaxMouseStates) ? nArg : MaxMouseStates;
+    }
+    virtual UInt GetMouseCursorCount() const
+    {
+        return MouseCursorCount;
+    }
 
     virtual void SetVerboseAction(bool verboseActionArg)
     {
@@ -893,7 +898,6 @@ class GFxMovieRoot : public GFxMovieView, public GFxActionPriority
     {
         BackgroundColor = colorArg;
     }
-    virtual void SetBackgroundAlpha(Float alpha); // 0x0095B1C0
     virtual Float GetBackgroundAlpha() const
     {
         return BackgroundColor.GetAlpha() / 255.0f;
@@ -916,7 +920,10 @@ class GFxMovieRoot : public GFxMovieView, public GFxActionPriority
     virtual bool HitTest(Float x, Float y,
                          HitTestType testCond = HitTest_Shapes); // 0x00950870
 
-    virtual void *GetUserData() const; // 0x0095B050
+    virtual void *GetUserData() const
+    {
+        return UserData;
+    }
     virtual void SetUserData(void *udArg)
     {
         UserData = udArg;
@@ -986,11 +993,6 @@ class GFxMovieRoot : public GFxMovieView, public GFxActionPriority
     GFxASCharacter *GetTopMostEntity(const GPointF &mousePos, bool testAll,
                                      const GFxASCharacter *ignoreMC = NULL); // 0x0094E6D0
 
-    virtual GFxSharedState *GetSharedImpl() const
-    {
-        return pSharedState.GetPtr();
-    }
-
     void OnMovieFocus(bool set);
     virtual bool IsMovieFocused() const
     {
@@ -999,14 +1001,6 @@ class GFxMovieRoot : public GFxMovieView, public GFxActionPriority
 
     virtual bool GetDirtyFlag(bool doReset = true);
 
-    virtual void SetMouseCursorCount(UInt nArg)
-    {
-        MouseCursorCount = (nArg <= MaxMouseStates) ? nArg : MaxMouseStates;
-    }
-    virtual UInt GetMouseCursorCount() const
-    {
-        return MouseCursorCount;
-    }
     void SetDirtyFlag()
     {
         DirtyFlag = true;
@@ -1023,6 +1017,24 @@ class GFxMovieRoot : public GFxMovieView, public GFxActionPriority
     virtual bool IsNoInvisibleAdvanceFlagSet() const
     {
         return NoInvisibleAdvanceFlag;
+    }
+
+    virtual GFxSharedState *GetSharedImpl() const
+    {
+        return pSharedState.GetPtr();
+    }
+
+    virtual void SetSafeRect(const GRectF &rect)
+    {
+        SafeRect = rect;
+    }
+
+    virtual void SetBackgroundAlpha(Float alpha)
+    {
+        UByte value = (UByte)(int)(alpha * 255.0);
+        if (value >= 255)
+            value = (UByte)(value | 0xff);
+        BackgroundColor.SetAlpha(value);
     }
 
     GFxKeyboardState *GetKeyboardState() const

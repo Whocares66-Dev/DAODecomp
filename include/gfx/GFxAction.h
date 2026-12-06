@@ -166,7 +166,10 @@ template <class T, int DefPageSize = GFX_DEF_STACK_PAGE_SIZE> class GASPagedStac
         Page *pnewPage = NewPage();
         if (pnewPage)
         {
-            Pages.push_back(pnewPage);
+            GTL::garray<Page *> &pages = Pages;
+            UPInt new_size = pages.size() + 1;
+            pages.resize(new_size);
+            pages[new_size - 1] = pnewPage;
 
             pPrevPageTop = pPageEnd - 1;
 
@@ -188,7 +191,8 @@ template <class T, int DefPageSize = GFX_DEF_STACK_PAGE_SIZE> class GASPagedStac
         if (Pages.size() > 1)
         {
             ReleasePage(Pages.back());
-            Pages.pop_back();
+            GTL::garray<Page *> &pages = Pages;
+            pages.resize(pages.size() - 1);
 
             Page *ppage = Pages.back();
 
@@ -630,13 +634,7 @@ class GASEnvironment : public GFxLogBase<GASEnvironment>, public GNewOverrideBas
         GASSERT(CallStack.TopIndex() >= 0);
         CallStack.Pop1();
     }
-    inline GASValue CallTop(int offArg) const
-    {
-        if (CallStack.TopIndex() < (UInt)offArg)
-            return GASValue(GASValue::NULLTYPE);
-        else
-            return GASValue(CallStack.Top(offArg)->GetPtr());
-    }
+    GASValue CallTop(int offArg) const; // 0x00980FA0
 
     inline GASValue &GetGlobalRegister(int rArg)
     {

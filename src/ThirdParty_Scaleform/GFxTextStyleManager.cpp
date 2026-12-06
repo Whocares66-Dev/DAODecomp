@@ -949,7 +949,7 @@ template <> void TextStyleParserHandler<char>::FUN_009A9EF0(Styles &styles, cons
         len -= 2;
     }
     UPInt n = len < 6 ? len : 6;
-    if (GFxSGMLCharIter<char>::StrCompare(text, "normal", n) == 0)
+    if (GFxSGMLParser<char>::StrCompare(text, "normal", n) == 0)
     {
         for (UPInt j = 0; j < styles.size(); ++j)
             styles[j]->TextFormat.SetBold(false);
@@ -958,7 +958,7 @@ template <> void TextStyleParserHandler<char>::FUN_009A9EF0(Styles &styles, cons
     {
         if (len >= 4)
             len = 4;
-        if (GFxSGMLCharIter<char>::StrCompare(text, "bold", len) == 0)
+        if (GFxSGMLParser<char>::StrCompare(text, "bold", len) == 0)
             for (UPInt j = 0; j < styles.size(); ++j)
                 styles[j]->TextFormat.SetBold(true);
     }
@@ -1023,22 +1023,22 @@ void TextStyleParserHandler<char>::ParseTextAlign(GTL::garray<GFxTextStyle *> *s
         ++text;
         len -= 2;
     }
-    if (GFxSGMLCharIter<char>::StrCompare(text, "left", len < 4 ? len : 4) == 0)
+    if (GFxSGMLParser<char>::StrCompare(text, "left", len < 4 ? len : 4) == 0)
     {
         for (UPInt i = 0; i < styles->size(); ++i)
             (*styles)[i]->ParagraphFormat.SetAlignment(GFxTextParagraphFormat::Align_Left);
     }
-    else if (GFxSGMLCharIter<char>::StrCompare(text, "center", len < 6 ? len : 6) == 0)
+    else if (GFxSGMLParser<char>::StrCompare(text, "center", len < 6 ? len : 6) == 0)
     {
         for (UPInt i = 0; i < styles->size(); ++i)
             (*styles)[i]->ParagraphFormat.SetAlignment(GFxTextParagraphFormat::Align_Center);
     }
-    else if (GFxSGMLCharIter<char>::StrCompare(text, "right", len < 5 ? len : 5) == 0)
+    else if (GFxSGMLParser<char>::StrCompare(text, "right", len < 5 ? len : 5) == 0)
     {
         for (UPInt i = 0; i < styles->size(); ++i)
             (*styles)[i]->ParagraphFormat.SetAlignment(GFxTextParagraphFormat::Align_Right);
     }
-    else if (GFxSGMLCharIter<char>::StrCompare(text, "justify", len < 7 ? len : 7) == 0)
+    else if (GFxSGMLParser<char>::StrCompare(text, "justify", len < 7 ? len : 7) == 0)
     {
         for (UPInt i = 0; i < styles->size(); ++i)
             (*styles)[i]->ParagraphFormat.SetAlignment(GFxTextParagraphFormat::Align_Justify);
@@ -1069,12 +1069,12 @@ void TextStyleParserHandler<char>::ParseTextDecoration(GTL::garray<GFxTextStyle 
         ++text;
         len -= 2;
     }
-    if (GFxSGMLCharIter<char>::StrCompare(text, "none", len < 4 ? len : 4) == 0)
+    if (GFxSGMLParser<char>::StrCompare(text, "none", len < 4 ? len : 4) == 0)
     {
         for (UPInt j = 0; j < styles.size(); ++j)
             styles[j]->TextFormat.SetUnderline(false);
     }
-    else if (GFxSGMLCharIter<char>::StrCompare(text, "underline", len < 9 ? len : 9) == 0)
+    else if (GFxSGMLParser<char>::StrCompare(text, "underline", len < 9 ? len : 9) == 0)
     {
         for (UPInt j = 0; j < styles.size(); ++j)
             styles[j]->TextFormat.SetUnderline(true);
@@ -1172,7 +1172,7 @@ template <> void TextStyleParserHandler<wchar_t>::FUN_009AA4E0(Styles &styles, c
         len -= 2;
     }
     UPInt n = len < 6 ? len : 6;
-    if (GFxSGMLCharIter<wchar_t>::StrCompare(text, "normal", n) == 0)
+    if (GFxSGMLParser<wchar_t>::StrCompare(text, "normal", n) == 0)
     {
         for (UPInt j = 0; j < styles.size(); ++j)
             styles[j]->TextFormat.SetBold(false);
@@ -1181,7 +1181,7 @@ template <> void TextStyleParserHandler<wchar_t>::FUN_009AA4E0(Styles &styles, c
     {
         if (len >= 4)
             len = 4;
-        if (GFxSGMLCharIter<wchar_t>::StrCompare(text, "bold", len) == 0)
+        if (GFxSGMLParser<wchar_t>::StrCompare(text, "bold", len) == 0)
         {
             for (UPInt j = 0; j < styles.size(); ++j)
                 styles[j]->TextFormat.SetBold(true);
@@ -1211,12 +1211,12 @@ void TextStyleParserHandler<wchar_t>::FUN_009AA5C0(GTL::garray<GFxTextStyle *> &
         ++text;
         len -= 2;
     }
-    if (GFxSGMLCharIter<wchar_t>::StrCompare(text, "true", len < 4 ? len : 4) == 0)
+    if (GFxSGMLParser<wchar_t>::StrCompare(text, "true", len < 4 ? len : 4) == 0)
     {
         for (UPInt j = 0; j < styles.size(); ++j)
             styles[j]->TextFormat.SetKerning(true);
     }
-    else if (GFxSGMLCharIter<wchar_t>::StrCompare(text, "false", len < 5 ? len : 5) == 0)
+    else if (GFxSGMLParser<wchar_t>::StrCompare(text, "false", len < 5 ? len : 5) == 0)
     {
         for (UPInt j = 0; j < styles.size(); ++j)
             styles[j]->TextFormat.SetKerning(false);
@@ -1245,22 +1245,22 @@ void TextStyleParserHandler<wchar_t>::ParseTextAlign(GTL::garray<GFxTextStyle *>
         ++text;
         len -= 2;
     }
-    if (GFxSGMLCharIter<wchar_t>::StrCompare(text, "left", GTL::gmin<UPInt>(len, 4)) == 0)
+    if (GFxSGMLParser<wchar_t>::StrCompare(text, "left", GTL::gmin<UPInt>(len, 4)) == 0)
     {
         for (UPInt j = 0; j < styles.size(); ++j)
             styles[j]->ParagraphFormat.SetAlignment(GFxTextParagraphFormat::Align_Left);
     }
-    else if (GFxSGMLCharIter<wchar_t>::StrCompare(text, "center", GTL::gmin<UPInt>(len, 6)) == 0)
+    else if (GFxSGMLParser<wchar_t>::StrCompare(text, "center", GTL::gmin<UPInt>(len, 6)) == 0)
     {
         for (UPInt j = 0; j < styles.size(); ++j)
             styles[j]->ParagraphFormat.SetAlignment(GFxTextParagraphFormat::Align_Center);
     }
-    else if (GFxSGMLCharIter<wchar_t>::StrCompare(text, "right", GTL::gmin<UPInt>(len, 5)) == 0)
+    else if (GFxSGMLParser<wchar_t>::StrCompare(text, "right", GTL::gmin<UPInt>(len, 5)) == 0)
     {
         for (UPInt j = 0; j < styles.size(); ++j)
             styles[j]->ParagraphFormat.SetAlignment(GFxTextParagraphFormat::Align_Right);
     }
-    else if (GFxSGMLCharIter<wchar_t>::StrCompare(text, "justify", GTL::gmin<UPInt>(len, 7)) == 0)
+    else if (GFxSGMLParser<wchar_t>::StrCompare(text, "justify", GTL::gmin<UPInt>(len, 7)) == 0)
     {
         for (UPInt j = 0; j < styles.size(); ++j)
             styles[j]->ParagraphFormat.SetAlignment(GFxTextParagraphFormat::Align_Justify);

@@ -12,29 +12,11 @@ class GASDoAction : public GASExecuteTag
   public:
     GPtr<GASActionBufferData> pBuf;
 
-    void Read(GFxStream *inArg)
-    {
-        pBuf = *new GASActionBufferData();
-        pBuf->Read(inArg);
-    }
+    void Read(GFxStream *inArg);
 
-    virtual void Execute(GFxSprite *mArg)
-    {
-        if (pBuf && !pBuf->IsNull())
-        {
-            GPtr<GASActionBuffer> buffVar = *new GASActionBuffer(mArg->GetASEnvironment()->GetSC(), pBuf);
-            mArg->AddActionBuffer(buffVar.GetPtr());
-        }
-    }
+    virtual void Execute(GFxSprite *mArg);
 
-    virtual void ExecuteWithPriority(GFxSprite *mArg, GFxActionPriority::Priority rioArg)
-    {
-        if (pBuf && !pBuf->IsNull())
-        {
-            GPtr<GASActionBuffer> buffVar = *new GASActionBuffer(mArg->GetASEnvironment()->GetSC(), pBuf);
-            mArg->AddActionBuffer(buffVar.GetPtr(), rioArg);
-        }
-    }
+    virtual void ExecuteWithPriority(GFxSprite *mArg, GFxActionPriority::Priority rioArg);
 
     virtual bool IsActionTag() const
     {
@@ -57,14 +39,7 @@ class GASDoInitAction : public GASDoAction
     {
     }
 
-    virtual void Execute(GFxSprite *mArg)
-    {
-        if (pBuf && !pBuf->IsNull())
-        {
-            GPtr<GASActionBuffer> buffVar = *new GASActionBuffer(mArg->GetASEnvironment()->GetSC(), pBuf);
-            mArg->AddActionBuffer(buffVar.GetPtr(), GFxMovieRoot::AP_InitClip);
-        }
-    }
+    virtual void Execute(GFxSprite *mArg);
 
     virtual bool IsActionTag() const
     {

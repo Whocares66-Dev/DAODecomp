@@ -460,20 +460,19 @@ void GASGlobalContext::EscapeWithMask(const char *srcArg, UPInt lengthArg, GFxSt
     *escapedStrArg += bufVar;
 }
 
+static const UInt s_escapeMask[] = {0x00000000, 0x03FF0000, 0x07FFFFFE, 0x07FFFFFE};
+static const UInt s_escapePathMask[] = {0x00000000, 0x07FFC000, 0x17FFFFFE, 0x07FFFFFE};
+
 // FUNCTION: 0x00930AD0
 void GASGlobalContext::Escape(const char *srcArg, UPInt lengthArg, GFxString *escapedStrArg)
 {
-
-    static const UInt mask[] = {0x00000000, 0x03FF0000, 0x07FFFFFE, 0x07FFFFFE};
-    EscapeWithMask(srcArg, lengthArg, escapedStrArg, mask);
+    EscapeWithMask(srcArg, lengthArg, escapedStrArg, s_escapeMask);
 }
 
 // FUNCTION: 0x00930AF0
 void GASGlobalContext::EscapePath(const char *srcArg, UPInt lengthArg, GFxString *escapedStrArg)
 {
-
-    static const UInt mask[] = {0x00000000, 0x07FFC000, 0x17FFFFFE, 0x07FFFFFE};
-    EscapeWithMask(srcArg, lengthArg, escapedStrArg, mask);
+    EscapeWithMask(srcArg, lengthArg, escapedStrArg, s_escapePathMask);
 }
 
 // FUNCTION: 0x00930B10
@@ -1619,9 +1618,21 @@ void GAS_GetInputLanguage(const GASFnCall &fnArg)
 
 // FUNCTION: 0x00933300 GASDoAction::`scalar deleting destructor'
 
-// FUNCTION: 0x00933330 GASWithStackEntry::GASWithStackEntry
+// FUNCTION: 0x00933330
+GASWithStackEntry::GASWithStackEntry(GASObject *objArg, int endArg)
+{
+    pObjectOrChar = static_cast<GRefCountBase<GASObject> *>(objArg);
+    IsObject = 1;
+    BlockEndPc = endArg;
+}
 
-// FUNCTION: 0x00933370 GASWithStackEntry::GASWithStackEntry
+// FUNCTION: 0x00933370
+GASWithStackEntry::GASWithStackEntry(GFxASCharacter *characterArg, int endArg)
+{
+    pObjectOrChar = static_cast<GRefCountBase<GFxCharacter> *>(characterArg);
+    IsObject = 0;
+    BlockEndPc = endArg;
+}
 
 GASObject *GASWithStackEntry::GetObject() const
 {
@@ -1752,13 +1763,6 @@ GASLocalFrame *GASEnvironment::GetTopLocalFrame(int offset) const
 
 // FUNCTION: 0x00933C10 GFxLogBase<GFxActionLogger>::LogAction
 
-GASWithStackEntry::GASWithStackEntry(GASObject *objArg, int endArg)
-{
-    pObjectOrChar = static_cast<GRefCountBase<GASObject> *>(objArg);
-    IsObject = 1;
-    BlockEndPc = endArg;
-}
-
 // FUNCTION: 0x00933C40 GFxLogBase<GASEnvironment>::LogError
 
 // FUNCTION: 0x00933C70 GFxLogBase<GASEnvironment>::LogAction
@@ -1768,13 +1772,6 @@ GASWithStackEntry::GASWithStackEntry(GASObject *objArg, int endArg)
 // FUNCTION: 0x00933CF0 GFxLogBase<GFxLoadProcess>::LogParseAction
 
 // FUNCTION: 0x00933D40 std::ghashset_entry<std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>,std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>::node_hashf>::ghashset_entry<std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>,std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>::node_hashf>
-
-GASWithStackEntry::GASWithStackEntry(GFxASCharacter *characterArg, int endArg)
-{
-    pObjectOrChar = static_cast<GRefCountBase<GFxCharacter> *>(characterArg);
-    IsObject = 0;
-    BlockEndPc = endArg;
-}
 
 // FUNCTION: 0x00933D90 GASEnvironment::Top
 
@@ -3092,13 +3089,42 @@ void GASKeyAsObject::KeyRemoveListener(const GASFnCall &fnArg)
     koVar->RemoveListener(listenerRefVar, listenerVar);
 }
 
-// FUNCTION: 0x00937ED0 GASDoAction::Read
+// FUNCTION: 0x00937ED0
+void GASDoAction::Read(GFxStream *inArg)
+{
+    pBuf = *new GASActionBufferData();
+    pBuf->Read(inArg);
+}
 
-// FUNCTION: 0x00937F50 GASDoAction::Execute
+// FUNCTION: 0x00937F50
+void GASDoAction::Execute(GFxSprite *mArg)
+{
+    if (pBuf && !pBuf->IsNull())
+    {
+        GPtr<GASActionBuffer> buffVar = *new GASActionBuffer(mArg->GetASEnvironment()->GetSC(), pBuf);
+        mArg->AddActionBuffer(buffVar.GetPtr());
+    }
+}
 
-// FUNCTION: 0x00937FD0 GASDoAction::ExecuteWithPriority
+// FUNCTION: 0x00937FD0
+void GASDoAction::ExecuteWithPriority(GFxSprite *mArg, GFxActionPriority::Priority rioArg)
+{
+    if (pBuf && !pBuf->IsNull())
+    {
+        GPtr<GASActionBuffer> buffVar = *new GASActionBuffer(mArg->GetASEnvironment()->GetSC(), pBuf);
+        mArg->AddActionBuffer(buffVar.GetPtr(), rioArg);
+    }
+}
 
-// FUNCTION: 0x00938050 GASDoInitAction::Execute
+// FUNCTION: 0x00938050
+void GASDoInitAction::Execute(GFxSprite *mArg)
+{
+    if (pBuf && !pBuf->IsNull())
+    {
+        GPtr<GASActionBuffer> buffVar = *new GASActionBuffer(mArg->GetASEnvironment()->GetSC(), pBuf);
+        mArg->AddActionBuffer(buffVar.GetPtr(), GFxMovieRoot::AP_InitClip);
+    }
+}
 
 // FUNCTION: 0x009380D0
 void GSTDCALL GFx_DoActionLoader(GFxLoadProcess *pArg, const GFxTagInfo &tagInfoArg)

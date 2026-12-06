@@ -112,15 +112,6 @@ bool GFxLoadStates::SubmitBackgroundTask(GFxLoaderTask *ptask)
 
 // FUNCTION: 0x0091DE10 GFxLogBase<GFxLoadProcess>::`scalar deleting destructor'
 
-// FUNCTION: 0x0091DE30
-bool GFxLoadProcess::BeginSWFLoading(GFile *pfile)
-{
-    if (!ProcessInfo.Initialize(pfile, GetLog(), pLoadStates->GetZlibSupport(), pLoadStates->pParseControl, true))
-        return false;
-    pLoadData->BeginSWFLoading(ProcessInfo.Header);
-    return true;
-}
-
 // FUNCTION: 0x0091DE70 GFxResourceData::DataInterface::`scalar deleting destructor'
 
 // FUNCTION: 0x0091DE90 GFxImageResource::GFxImageResource
@@ -548,4 +539,12 @@ GFxLoadStates *GFxLoadStates::CloneForImport() const
         pnewStates->pRenderConfig = pRenderConfig;
     }
     return pnewStates;
+}
+// FUNCTION: 0x0091DE30
+bool GFxLoadProcess::BeginSWFLoading(GFile *pfile)
+{
+    if (!ProcessInfo.Initialize(pfile, GetLog(), pLoadStates->GetZlibSupport(), pLoadStates->pParseControl, true))
+        return false;
+    pLoadData->BeginSWFLoading(ProcessInfo.Header);
+    return true;
 }

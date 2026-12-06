@@ -19,6 +19,8 @@ template __declspec(noinline) void GTL::garray_base<
 
 #endif
 
+static const SInt16 s_emptyCharBox[5 * 2] = {32, 32, 480, 32, 480, -656, 32, -656, 32, 32};
+
 const GFxTextLineBuffer::Line *GFxTextLineBuffer::GetLine(UInt lineIdxArg) const
 {
     if (lineIdxArg >= Lines.size())
@@ -948,9 +950,7 @@ void GFxTextLineBuffer::Display(GFxDisplayContext &contextArg, const Matrix &mat
                     GColor transformedColorVar = cxformArg.Transform(glyphItVar.GetColor());
                     rendererVar->LineStyleColor(transformedColorVar);
 
-                    static const SInt16 EmptyCharBox[5 * 2] = {32, 32, 480, 32, 480, -656, 32, -656, 32, 32};
-
-                    rendererVar->SetVertexData(EmptyCharBox, 5, GRenderer::Vertex_XY16i);
+                    rendererVar->SetVertexData(s_emptyCharBox, 5, GRenderer::Vertex_XY16i);
                     rendererVar->DrawLineStrip(0, 4);
                     rendererVar->SetVertexData(0, 0, GRenderer::Vertex_None);
                 }

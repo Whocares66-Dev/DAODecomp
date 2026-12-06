@@ -222,7 +222,16 @@ GASFunctionRef GASValue::ResolveFunctionName(const GASEnvironment *penv) const
     return GASFunctionRef();
 }
 
-// FUNCTION: 0x00982E00 GASFnCall::GetLog
+// FUNCTION: 0x00982E00
+GFxLog *GASFnCall::GetLog() const
+{
+    return Env->GetLog();
+}
+
+bool GASFnCall::IsVerboseAction() const
+{
+    return Env->IsVerboseAction();
+}
 
 // FUNCTION: 0x00982E10
 bool GASFnCall::IsVerboseActionErrors() const
@@ -778,6 +787,9 @@ GASNumber GASValue::ToNumber(GASEnvironment *environment) const
     }
 }
 
+static const GASNumber s_gasInt32Max = GASNumber(1UL << 31) - 1;
+static const GASNumber s_gasUInt32Max = GASNumber(~0u);
+
 // FUNCTION: 0x00983C00
 SInt32 GASValue::ToInt32(GASEnvironment *envArg) const
 {
@@ -787,19 +799,16 @@ SInt32 GASValue::ToInt32(GASEnvironment *envArg) const
     }
     else
     {
-
-        static const GASNumber UINT32MAX = GASNumber(~0u);
-        static const GASNumber INT32MAX = GASNumber(1UL << 31) - 1;
         static const GASNumber INT32MIN = -GASNumber(1UL << 31);
 
         GASNumber vVar = ToNumber(envArg);
         if (vVar == 0 || GASNumberUtil::IsNaNOrInfinity(vVar))
             return 0;
-        if (vVar >= INT32MIN && vVar <= INT32MAX)
+        if (vVar >= INT32MIN && vVar <= s_gasInt32Max)
             return (SInt32)vVar;
 
         GASNumber anvVar = floor(GTL::gabs(vVar));
-        UInt32 uvVar = (UInt32)fmod(anvVar, UINT32MAX + 1);
+        UInt32 uvVar = (UInt32)fmod(anvVar, s_gasUInt32Max + 1);
 
         SInt32 rvVar = -SInt32(~0u - uvVar + 1);
         if (vVar < 0)
@@ -818,17 +827,14 @@ UInt32 GASValue::ToUInt32(GASEnvironment *envArg) const
     }
     else
     {
-
-        static const GASNumber UINT32MAX = GASNumber(~0u);
-
         GASNumber vVar = ToNumber(envArg);
         if (vVar == 0 || GASNumberUtil::IsNaNOrInfinity(vVar))
             return 0;
-        if (vVar >= 0 && vVar <= UINT32MAX)
+        if (vVar >= 0 && vVar <= s_gasUInt32Max)
             return (UInt32)vVar;
 
         GASNumber anvVar = floor(GTL::gabs(vVar));
-        UInt32 uvVar = (UInt32)fmod(anvVar, UINT32MAX + 1);
+        UInt32 uvVar = (UInt32)fmod(anvVar, s_gasUInt32Max + 1);
         if (vVar < 0)
             uvVar = 0u - uvVar;
         return uvVar;
@@ -950,16 +956,6 @@ GASValue GASValue::ToPrimitive(GASEnvironment *penv, Hint hint) const
 }
 
 // FUNCTION: 0x00984160 std::ghash_set<GASMember>::find_index_core<GASString::RawCompareKey>
-
-GFxLog *GASFnCall::GetLog() const
-{
-    return Env->GetLog();
-}
-
-bool GASFnCall::IsVerboseAction() const
-{
-    return Env->IsVerboseAction();
-}
 
 // FUNCTION: 0x00984200
 void GASValue::SetAsObject(GASObject *objArg)
