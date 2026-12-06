@@ -200,3 +200,5 @@ GASFunctionRef GASColorCtorFunction::Register(GASGlobalContext *gc)
     gc->pGlobal->SetMemberRaw(&sc, gc->GetBuiltin(GASBuiltin_Color), GASValue(ctor));
     return ctor;
 }
+
+// FUNCTION: 0x009BA9C0 GASPrototype<GASColorObject,GASEnvironment>::AddInterface

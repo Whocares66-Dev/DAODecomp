@@ -169,5 +169,3 @@ void GImageInfo::OnChange(GRenderer *prenderer, EventType changeType)
         pTexture = 0;
     }
 }
-
-// FUNCTION: 0x009DCF60 GTexture::ChangeHandler::`scalar deleting destructor'

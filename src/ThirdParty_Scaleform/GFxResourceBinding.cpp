@@ -9,12 +9,6 @@
 #include <string.h>
 #include <windows.h>
 
-// FUNCTION: 0x0090D660 GFxResourceBinding::GetResourceData
-void (GFxResourceBinding::*EmitIndexedResourceData())(GFxResourceBindData *, UInt) const
-{
-    return &GFxResourceBinding::GetResourceData;
-}
-
 // FUNCTION: 0x0091D7C0
 GFxResourceBinding::GFxResourceBinding() : ResourceLock(0)
 {

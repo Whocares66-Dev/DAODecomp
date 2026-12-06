@@ -1023,3 +1023,9 @@ void GSTDCALL GFx_ImportLoader(GFxLoadProcess *p, const GFxTagInfo &tagInfo)
     ptag->SetImportIndex(pimport->ImportIndex);
     p->AddInitAction(GFxResourceId(), ptag);
 }
+
+// FUNCTION: 0x00910180 GFxLoadProcess::ReadU8
+
+// FUNCTION: 0x00910220 GFxLoadProcess::Tell
+
+// FUNCTION: 0x009106D0 GFxCharacterDef::GetBoundsLocal

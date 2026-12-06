@@ -116,3 +116,5 @@ GFxFontLib::~GFxFontLib()
 {
     delete pImpl;
 }
+
+// FUNCTION: 0x0090D660 GFxResourceBinding::GetResourceData

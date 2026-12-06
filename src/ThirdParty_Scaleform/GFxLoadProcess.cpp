@@ -263,8 +263,6 @@ GFxResourceData GFxImageResourceCreator::CreateImageResourceData(GImage *pimage)
 
 // FUNCTION: 0x0095EB50 GFxResourceData::DataInterface::Release
 
-// FUNCTION: 0x009CED30 GFxResourceData::DataInterface::AddRef
-
 // FUNCTION: 0x0091E620
 bool GFxFontResourceCreator::CreateResource(DataHandle hdata, GFxResourceBindData *pbindData, GFxLoadStates *plp) const
 {
@@ -555,5 +553,3 @@ GFxLoadStates *GFxLoadStates::CloneForImport() const
     }
     return pnewStates;
 }
-
-// FUNCTION: 0x009362F0 std::garray_base<GASExecuteTag *,std::garray<GASExecuteTag *> >::clear

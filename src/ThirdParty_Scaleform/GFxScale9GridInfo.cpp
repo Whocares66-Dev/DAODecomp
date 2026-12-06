@@ -14,16 +14,7 @@ static __forceinline void TransformPoint(const GMatrix2D &m, Float x, Float y, F
     *oy = m.M_[1][0] * x + m.M_[1][1] * y + m.M_[1][2];
 }
 
-// Computes the nine-slice matrices and inverse transform for a scale-9 grid.
-// FUNCTION: 0x00944440 GFxScale9GridInfo::MakeKey
-// Keep the inline key writer emitted in the same unit as the grid
-// implementation.
-void (GFxScale9GridInfo::*GFxScale9GridInfoMakeKey())(Float *) const
-{
-    return &GFxScale9GridInfo::MakeKey;
-}
-
-extern const UByte g_gfxFontStyleMap[16];
+static const UByte g_gfxFontStyleMap[16] = {4, 5, 7, 8, 3, 0, 6, 0, 1, 2, 0, 0, 0, 0, 0, 0};
 
 static __forceinline void ApplyMatrix(const GMatrix2D *m, Float *x, Float *y)
 {

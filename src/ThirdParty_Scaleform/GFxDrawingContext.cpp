@@ -2,8 +2,6 @@
 #include "gfx/GFxDrawingContext.h"
 #include "gfx/GFxDisplayContext.h"
 
-// FUNCTION: 0x00947A50 std::garray<GFxPathPacker::Edge>::resize_impl
-
 // FUNCTION: 0x009DB760
 void GFxDrawingContext::SetNoLine()
 {

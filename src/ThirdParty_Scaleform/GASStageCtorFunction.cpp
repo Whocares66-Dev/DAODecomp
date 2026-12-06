@@ -21,8 +21,6 @@ void GASStageProto::GlobalCtor(const GASFnCall &fn)
     fn.Result->SetNull();
 }
 
-// FUNCTION: 0x009A8280 GASPrototype<GASStageObject,GASEnvironment>::AddInterface
-
 const GASNameFunction g_gasStageFunctionTable[] = {{"addListener", &GASSoundProto::GetTransform},
                                                    {"removeListener", &GASSoundProto::GetTransform},
                                                    {"broadcastMessage", &GASSoundProto::GetTransform},

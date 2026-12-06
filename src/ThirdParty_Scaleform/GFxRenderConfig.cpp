@@ -1,6 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "GFxRenderConfig.h"
-extern const float g_gfxDefaultStrokerAAWidth;
+static const float g_gfxDefaultStrokerAAWidth = 1.2f;
 // FUNCTION: 0x0090E5F0
 GFxRenderConfig::GFxRenderConfig() : GFxState(GFxState::State_RenderConfig), MaxCurvePixelError(1.0f)
 {

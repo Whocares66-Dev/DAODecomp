@@ -46,8 +46,6 @@ template
                                                GTL::garray<GRangeData<GFxEditTextCharacter::CSSHolder::UrlZone> > >::
         insert(UPInt, const GRangeData<GFxEditTextCharacter::CSSHolder::UrlZone> &);
 
-extern const unsigned short g_gfxTextAlignTable[6];
-
 static __forceinline void SetTextFieldDirty(GFxEditTextCharacter *ch)
 {
     GFxMovieRoot *root = ch->GetMovieRoot();
@@ -142,8 +140,6 @@ void EmitTextDocViewRemoveText(GFxTextDocView *doc, UPInt startPos, UPInt endPos
 
 #include "gfx/GFxObjectProto.h"
 #include "gfx/GFxTagLoaders.h"
-
-extern const char *const g_gfxTagLoaderNames[3];
 
 #include "GFxTextClipboard.h"
 #include "gfx/GFxResourceHandle.h"
@@ -1741,6 +1737,7 @@ void GSTDCALL GFx_CSMTextSettings(GFxLoadProcess *load, const GFxTagInfo &)
     Float sharpness = stream->ReadFloat();
     if (stream->IsVerboseParse())
     {
+        static const char *const g_gfxTagLoaderNames[3] = {"None", "Pixel", "LCD"};
         load->LogParse("CSMTextSettings, id = %d\n", id);
         load->LogParse("  FlagType = %s, GridFit = %s\n", const_cast<const UInt &>(flags) == 0 ? "System" : "Internal",
                        g_gfxTagLoaderNames[grid]);
@@ -3207,3 +3204,11 @@ GFxEditTextCharacter::GFxEditTextCharacter(GFxEditTextCharacterDef *def, GFxMovi
 }
 
 // FUNCTION: 0x008CED90 GASTextFieldObject::GetObjectType
+
+// FUNCTION: 0x00920130 TwipsToPixels<double>
+
+// FUNCTION: 0x00920140 PixelsToTwips<double>
+
+// FUNCTION: 0x00924480 std::ghashset_entry<std::ghash_node<GASString,GASMember,GASStringHashFunctor>,std::ghash_node<GASString,GASMember,GASStringHashFunctor>::node_hashf>::clear
+
+// FUNCTION: 0x00927150 std::ghash_set<enum GASBuiltinType,GPtr<GASObject> >::add<std::ghash_node<enum GASBuiltinType,GPtr<GASObject> > >

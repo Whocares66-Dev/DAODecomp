@@ -734,3 +734,5 @@ GASFunctionRef GASRectangleCtorFunction::Register(GASGlobalContext *gc)
     gc->FlashGeomPackage->SetMemberRaw(&sc, gc->GetBuiltin(GASBuiltin_Rectangle), GASValue(ctor));
     return ctor;
 }
+
+// FUNCTION: 0x009A8280 GASPrototype<GASRectangleObject,GASEnvironment>::AddInterface

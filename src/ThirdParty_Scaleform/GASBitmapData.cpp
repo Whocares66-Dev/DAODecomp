@@ -266,6 +266,4 @@ GASFunctionRef GASBitmapDataCtorFunction::Register(GASGlobalContext *gc)
 
 // Builds a comma-separated font family list and applies it to each text format.
 
-// FUNCTION: 0x009B9590 GASPrototype<GASBitmapData>::GetMemberRaw
-
 const GASNameFunction g_gasBitmapDataFunctionTable[] = {{"loadBitmap", &GASSoundProto::GetTransform}, {0, 0}};

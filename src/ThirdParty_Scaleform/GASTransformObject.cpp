@@ -274,3 +274,5 @@ GASFunctionRef GASTransformCtorFunction::Register(GASGlobalContext *gc)
     gc->FlashGeomPackage->SetMemberRaw(&sc, gc->GetBuiltin(GASBuiltin_Transform), GASValue(ctor));
     return ctor;
 }
+
+// FUNCTION: 0x009C3800 GASPrototype<GASTransformObject,GASEnvironment>::SetConstructor

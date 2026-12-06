@@ -3475,3 +3475,5 @@ bool GFxStyledText::ParseHtml(const wchar_t *htmlArg, UPInt htmlSizeArg, HTMLIma
 {
     return ParseHtmlImpl(htmlArg, htmlSizeArg, imgInfoArrArg, multilineArg, condenseWhiteArg, styleMgrArg);
 }
+
+// FUNCTION: 0x00984D90 GFxString::CompareNoCase

@@ -717,10 +717,3 @@ void GFxString::Remove(UPInt charIndex, SPInt charCount)
     pData = copy;
     InternalRemove(charIndex, charCount);
 }
-
-// From src/ThirdParty_Scaleform/0x00984D90_GFxString_CompareNoCase.cpp
-// FUNCTION: 0x00984D90 GFxString::CompareNoCase
-int (GFxString::*GFxString_CompareNoCaseString())(const GFxString &) const
-{
-    return &GFxString::CompareNoCase;
-}

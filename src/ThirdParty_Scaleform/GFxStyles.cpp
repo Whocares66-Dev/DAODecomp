@@ -1053,3 +1053,5 @@ void GFxFillStyle::Apply(const GFxDisplayContext &dcArg, Float scaleMultiplierAr
             rendererVar->FillStyleBitmap(&ftVar);
     }
 }
+
+// FUNCTION: 0x009CED30 GFxResourceData::DataInterface::AddRef

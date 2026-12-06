@@ -70,11 +70,6 @@
 #include "gfx/GASMovieClipCtorFunction.h"
 #include "gfx/GASDoAction.h"
 
-template <>
-template <>
-void GASStringHash<GASFunctionRef>::container::add<GTL::ghash_node<GASString, GASFunctionRef, GASStringHashFunctor> >(
-    const GTL::ghash_node<GASString, GASFunctionRef, GASStringHashFunctor> &, size_t);
-
 #include "gfx/GFxValue.h"
 #include "gfx/GFxObject.h"
 #include <float.h>
@@ -6860,6 +6855,8 @@ int GASEnvironment::CheckExceptions(GASActionBuffer *pactionBuffer, int pc, int 
     return (int)pactionBuffer->GetLength();
 }
 
-// FUNCTION: 0x00924480 std::ghashset_entry<std::ghash_node<GASString,GASValue,GASStringHashFunctor>,std::ghash_node<GASString,GASValue,GASStringHashFunctor>::node_hashf>::clear
-
 // FUNCTION: 0x0090B0D0 gfc_sprintf
+
+// FUNCTION: 0x00934F30 std::ghash_set<std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>,std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>::node_hashf,std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>,std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>::node_hashf> >::add<std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor> >
+
+// FUNCTION: 0x009362F0 std::garray_base<GASObjectInterface *,std::garray<GASObjectInterface *> >::clear

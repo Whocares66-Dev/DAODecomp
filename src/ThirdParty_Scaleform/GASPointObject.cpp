@@ -423,3 +423,5 @@ const GASNameFunction GASPointProto::FunctionTable[] = {
     {"equals", &GASPointProto::equals},     {"normalize", &GASPointProto::normalize},
     {"offset", &GASPointProto::offset},     {"subtract", &GASPointProto::subtract},
     {"toString", &GASPointProto::toString}, {0, 0}};
+
+// FUNCTION: 0x009C7880 GASPrototype<GASPointObject,GASEnvironment>::DoesImplement

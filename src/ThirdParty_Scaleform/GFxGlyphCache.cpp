@@ -1522,4 +1522,6 @@ GFxGlyphNode *GFxGlyphRasterCache::GetGlyph(GRenderer *renArg, const GFxGlyphPar
     return glyphVar;
 }
 
+// FUNCTION: 0x009DCF60 GTexture::ChangeHandler::`scalar deleting destructor'
+
 #endif
