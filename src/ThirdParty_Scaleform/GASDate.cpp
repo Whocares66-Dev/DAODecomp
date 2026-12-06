@@ -885,9 +885,23 @@ void GASDateCtorFunction::GlobalCtor(const GASFnCall &fnArg)
     fnArg.Result->SetString(fnArg.Result->ToString(fnArg.Env));
 }
 
+#endif
+// FUNCTION: 0x009C3030 GASPrototype<GASDate,GASEnvironment>::GASPrototype
+
+// FUNCTION: 0x009C3130 GASPrototype<GASDate,GASEnvironment>::GetMemberRaw
+
+// FUNCTION: 0x009C32F0 GASPrototype<GASDate,GASEnvironment>::DoesImplement
+
+// FUNCTION: 0x009C33C0 GASPrototype<GASDate,GASEnvironment>::AddInterface
+
+#ifndef GFC_NO_FXPLAYER_AS_DATE
 // FUNCTION: 0x009C34D0 GASPrototype<GASDate,GASEnvironment>::~GASPrototype
 template GASPrototype<GASDate, GASEnvironment>::~GASPrototype();
 
+#endif
+const GASNameFunction GASDateCtorFunction::StaticFunctionTable[] = {{"UTC", &GASDateCtorFunction::DateUTC}, {0, 0}};
+
+#ifndef GFC_NO_FXPLAYER_AS_DATE
 // FUNCTION: 0x009C3580
 GASDateProto::GASDateProto(GASStringContext *context, GASObject *prototype, const GASFunctionRef &constructor)
     : GASPrototype<GASDate>(context, prototype, constructor)
@@ -925,13 +939,3 @@ GASFunctionRef GASDateCtorFunction::Register(GASGlobalContext *gc)
     gc->pGlobal->SetMemberRaw(&sc, gc->GetBuiltin(GASBuiltin_Date), GASValue(ctor));
     return ctor;
 }
-
-const GASNameFunction GASDateCtorFunction::StaticFunctionTable[] = {{"UTC", &GASDateCtorFunction::DateUTC}, {0, 0}};
-
-// FUNCTION: 0x009C3030 GASPrototype<GASDate,GASEnvironment>::GASPrototype
-
-// FUNCTION: 0x009C3130 GASPrototype<GASDate,GASEnvironment>::GetMemberRaw
-
-// FUNCTION: 0x009C32F0 GASPrototype<GASDate,GASEnvironment>::DoesImplement
-
-// FUNCTION: 0x009C33C0 GASPrototype<GASDate,GASEnvironment>::AddInterface

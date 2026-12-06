@@ -32,32 +32,7 @@ bool GFxStream::IsVerboseParseAction() const
     return (ParseFlags & GFxParseControl::VerboseParseAction) != 0;
 }
 
-// FUNCTION: 0x00915EA0
-GFxStream::GFxStream(GFile *inputArg, GFxLog *logArg, GFxParseControl *parseControlArg) throw()
-{
-    BufferSize = sizeof(BuiltinBuffer);
-    pBuffer = BuiltinBuffer;
-
-    Initialize(inputArg, logArg, parseControlArg);
-}
-
-// FUNCTION: 0x00915EF0 GFxStream::`scalar deleting destructor'
-
-// From src/ThirdParty_Scaleform/0x00915D20_FUN_00915D20.cpp
-// FUNCTION: 0x00915F10
-GFxStream::GFxStream(const UByte *bufferArg, UInt bufSizeArg, GFxLog *logArg, GFxParseControl *parseControlArg) throw()
-{
-    pBuffer = const_cast<UByte *>(bufferArg);
-    if (pBuffer)
-        BufferSize = bufSizeArg;
-    else
-        BufferSize = 0;
-
-    Initialize(NULL, logArg, parseControlArg);
-
-    DataSize = BufferSize;
-    FilePos = BufferSize;
-}
+// FUNCTION: 0x00915B40 GFxLogBase<GFxStream>::`scalar deleting destructor'
 
 // FUNCTION: 0x00915B60
 GFxStream::~GFxStream() throw()
@@ -241,10 +216,37 @@ void GFxStream::CloseTag()
     UnusedBits = 0;
 }
 
+// FUNCTION: 0x00915EA0
+GFxStream::GFxStream(GFile *inputArg, GFxLog *logArg, GFxParseControl *parseControlArg) throw()
+{
+    BufferSize = sizeof(BuiltinBuffer);
+    pBuffer = BuiltinBuffer;
+
+    Initialize(inputArg, logArg, parseControlArg);
+}
+
+// FUNCTION: 0x00915EF0 GFxStream::`scalar deleting destructor'
+
 void GFxStream::ReadPoint(GPointF *ptArg)
 {
     GUNUSED(ptArg);
     GFC_DEBUG_ERROR(1, "GFxStream::ReadPoint not implemented");
+}
+
+// From src/ThirdParty_Scaleform/0x00915D20_FUN_00915D20.cpp
+// FUNCTION: 0x00915F10
+GFxStream::GFxStream(const UByte *bufferArg, UInt bufSizeArg, GFxLog *logArg, GFxParseControl *parseControlArg) throw()
+{
+    pBuffer = const_cast<UByte *>(bufferArg);
+    if (pBuffer)
+        BufferSize = bufSizeArg;
+    else
+        BufferSize = 0;
+
+    Initialize(NULL, logArg, parseControlArg);
+
+    DataSize = BufferSize;
+    FilePos = BufferSize;
 }
 
 // FUNCTION: 0x00915F70
@@ -291,6 +293,11 @@ UInt GFxStream::ReadUInt(UInt bitcountArg)
     return valueVar;
 }
 
+GFxLog *GFxStream::GetLog() const
+{
+    return pLog;
+}
+
 // FUNCTION: 0x00916010
 UInt GFxStream::ReadUInt1()
 {
@@ -314,10 +321,15 @@ UInt GFxStream::ReadUInt1()
     return valueVar;
 }
 
-GFxLog *GFxStream::GetLog() const
+bool GFxStream::IsVerboseParseMorphShape() const
 {
-    return pLog;
+    return (ParseFlags & GFxParseControl::VerboseParseMorphShape) != 0;
 }
+
+#ifndef GFC_NO_FXPLAYER_VERBOSE_PARSE
+#define GFX_STREAM_BUFFER_SIZE 512
+
+#endif
 
 // FUNCTION: 0x00916080
 SInt GFxStream::ReadSInt(UInt bitcountArg)
@@ -334,15 +346,6 @@ SInt GFxStream::ReadSInt(UInt bitcountArg)
     return valueVar;
 }
 
-bool GFxStream::IsVerboseParseMorphShape() const
-{
-    return (ParseFlags & GFxParseControl::VerboseParseMorphShape) != 0;
-}
-
-#ifndef GFC_NO_FXPLAYER_VERBOSE_PARSE
-#define GFX_STREAM_BUFFER_SIZE 512
-
-#endif
 // FUNCTION: 0x009160B0
 char *GFxStream::ReadStringWithLength()
 {

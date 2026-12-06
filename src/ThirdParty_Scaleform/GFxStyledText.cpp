@@ -23,27 +23,19 @@ GFxTextParagraph *GFxTextAllocator::AllocateParagraph(const GFxTextParagraph &sr
     return new GFxTextParagraph(srcParaArg, this);
 }
 
+template <>
+void GTL::garray_base<GRangeData<GPtr<GFxTextFormat> >, GTL::garray<GRangeData<GPtr<GFxTextFormat> > > >::insert(
+    UPInt index, const GRangeData<GPtr<GFxTextFormat> > &val);
+
+// FUNCTION: 0x00984DB0 GFxTextHTMLImageTagDesc::operator==
+
 // FUNCTION: 0x00984E60 GFxTextFormat::SetAlpha
 
 // FUNCTION: 0x00984E80 GFxTextParagraphFormat::IsBullet
 
-// FUNCTION: 0x00985180 std::garray_base<GFxStyledText::ParagraphPtrWrapper,std::garray<GFxStyledText::ParagraphPtrWrapper> >::iterator::IsFinished
+// FUNCTION: 0x00984EA0 GFxTextParagraphFormat::SetTabStopsNum
 
-// FUNCTION: 0x00985A50 GFxTextFormat::SetLetterSpacing
-
-// FUNCTION: 0x00985A80 GFxTextFormat::SetFontSize
-
-// FUNCTION: 0x00985B10 GFxTextFormat::SetImageDesc
-
-// FUNCTION: 0x00985B50 GFxTextFormat::GetImageDesc
-
-// FUNCTION: 0x00989810 GFxTextFormat::GFxTextFormat
-
-GFxTextParagraph::TextBuffer::~TextBuffer()
-{
-
-    GASSERT(pText == NULL && Size == 0 && Allocated == 0);
-}
+// FUNCTION: 0x00984EC0 GFxTextParagraphFormat::operator==
 
 // FUNCTION: 0x00984F40 GFxStyledText::NewLineStr
 
@@ -54,28 +46,6 @@ GFxTextParagraph::TextBuffer::TextBuffer(const TextBuffer &oArg, GFxTextAllocato
     pText = allocatorArg->AllocText(oArg.Size);
     Allocated = Size = oArg.Size;
     memcpy(pText, oArg.pText, sizeof(wchar_t) * oArg.Size);
-}
-
-void GFxTextParagraph::TextBuffer::SetString(GFxTextAllocator *allocatorArg, const char *utf8StrArg,
-                                             UPInt utf8lengthArg)
-{
-    UPInt lenVar;
-    if (utf8lengthArg == GFC_MAX_UPINT)
-        lenVar = GUTF8Util::GetLength(utf8StrArg, gfc_strlen(utf8StrArg));
-    else
-        lenVar = utf8lengthArg;
-    if (Allocated < lenVar)
-    {
-        pText = allocatorArg->ReallocText(pText, Allocated, lenVar);
-        GASSERT(pText);
-        Allocated = lenVar;
-    }
-    if (lenVar > 0)
-    {
-        GASSERT(pText);
-        GUTF8Util::DecodeString(pText, utf8StrArg, lenVar);
-    }
-    Size = lenVar;
 }
 
 // FUNCTION: 0x00984FA0
@@ -115,6 +85,28 @@ wchar_t *GFxTextParagraph::TextBuffer::CreatePosition(GFxTextAllocator *allocato
     return pText + osArg;
 }
 
+void GFxTextParagraph::TextBuffer::SetString(GFxTextAllocator *allocatorArg, const char *utf8StrArg,
+                                             UPInt utf8lengthArg)
+{
+    UPInt lenVar;
+    if (utf8lengthArg == GFC_MAX_UPINT)
+        lenVar = GUTF8Util::GetLength(utf8StrArg, gfc_strlen(utf8StrArg));
+    else
+        lenVar = utf8lengthArg;
+    if (Allocated < lenVar)
+    {
+        pText = allocatorArg->ReallocText(pText, Allocated, lenVar);
+        GASSERT(pText);
+        Allocated = lenVar;
+    }
+    if (lenVar > 0)
+    {
+        GASSERT(pText);
+        GUTF8Util::DecodeString(pText, utf8StrArg, lenVar);
+    }
+    Size = lenVar;
+}
+
 // FUNCTION: 0x00985040
 void GFxTextParagraph::TextBuffer::Remove(UPInt osArg, UPInt lengthArg)
 {
@@ -140,16 +132,6 @@ UPInt GFxTextParagraph::TextBuffer::StrLen(const wchar_t *textArg)
     return iVar;
 }
 
-UPInt GFxTextParagraph::TextBuffer::GetLength() const
-{
-    int lenVar = int(Size);
-
-    if (lenVar > 0 && pText[lenVar - 1] == '\0')
-        return Size - 1;
-
-    return Size;
-}
-
 // FUNCTION: 0x009850B0
 void GFxTextParagraph::TextBuffer::StripTrailingNull()
 {
@@ -159,14 +141,6 @@ void GFxTextParagraph::TextBuffer::StripTrailingNull()
         if (pText[Size - 1] == '\0')
             --Size;
     }
-}
-
-GFxTextParagraph::GFxTextParagraph(const GFxTextParagraph &oArg, GFxTextAllocator *textAllocatorArg)
-    : Text(oArg.Text, textAllocatorArg), pFormat(oArg.pFormat), FormatInfo(oArg.FormatInfo),
-      StartIndex(oArg.StartIndex), ModCounter(0)
-{
-    GASSERT(textAllocatorArg);
-    UniqueId = textAllocatorArg->AllocateParagraphId();
 }
 
 // FUNCTION: 0x009850D0
@@ -187,6 +161,83 @@ bool GFxTextParagraph::HasNewLine() const
     }
     return false;
 }
+
+UPInt GFxTextParagraph::TextBuffer::GetLength() const
+{
+    int lenVar = int(Size);
+
+    if (lenVar > 0 && pText[lenVar - 1] == '\0')
+        return Size - 1;
+
+    return Size;
+}
+
+// FUNCTION: 0x00985120
+UPInt GFxTextParagraph::GetLength() const
+{
+    UPInt lenVar = GetSize();
+    if (lenVar > 0 && HasTermNull())
+        --lenVar;
+    return lenVar;
+}
+
+GFxTextParagraph::GFxTextParagraph(const GFxTextParagraph &oArg, GFxTextAllocator *textAllocatorArg)
+    : Text(oArg.Text, textAllocatorArg), pFormat(oArg.pFormat), FormatInfo(oArg.FormatInfo),
+      StartIndex(oArg.StartIndex), ModCounter(0)
+{
+    GASSERT(textAllocatorArg);
+    UniqueId = textAllocatorArg->AllocateParagraphId();
+}
+
+GFxTextParagraph::FormatRunIterator::FormatRunIterator(const TextFormatArrayType &fmtsArg,
+                                                       const TextBuffer &textHandleArg, UPInt indexArg)
+    : pFormatInfo(&fmtsArg), FormatIterator(pFormatInfo->GetIteratorByNearestIndex(indexArg)), pText(&textHandleArg),
+      CurTextIndex(0)
+{
+    if (!FormatIterator.IsFinished())
+    {
+        if (!FormatIterator->Contains((SPInt)indexArg))
+        {
+            if ((SPInt)indexArg > FormatIterator->Index)
+            {
+                CurTextIndex = (UPInt)FormatIterator->Index;
+                CurTextIndex += FormatIterator->Length;
+                ++FormatIterator;
+            }
+        }
+        else
+        {
+            CurTextIndex = (UPInt)FormatIterator->Index;
+        }
+    }
+}
+
+GFxTextParagraph::FormatRunIterator::FormatRunIterator(const FormatRunIterator &origArg)
+    : pFormatInfo(origArg.pFormatInfo), FormatIterator(origArg.FormatIterator), pText(origArg.pText),
+      CurTextIndex(origArg.CurTextIndex)
+{
+}
+
+GFxTextParagraph::CharactersIterator::CharactersIterator(const GFxTextParagraph *paragraphArg)
+    : pFormatInfo(&paragraphArg->FormatInfo), FormatIterator(pFormatInfo->Begin()), pText(&paragraphArg->Text),
+      CurTextIndex(0)
+{
+}
+
+// FUNCTION: 0x00985140
+const wchar_t *GFxTextParagraph::CharactersIterator::GetRemainingTextPtr(UPInt *lenArg) const
+{
+    if (!IsFinished())
+    {
+        if (lenArg)
+            *lenArg = pText->GetSize() - CurTextIndex;
+        return pText->ToWStr() + CurTextIndex;
+    }
+    *lenArg = 0;
+    return NULL;
+}
+
+// FUNCTION: 0x00985180 std::garray_base<GFxStyledText::ParagraphPtrWrapper,std::garray<GFxStyledText::ParagraphPtrWrapper> >::iterator::IsFinished
 
 void GFxTextParagraph::SetTextFormat(GFxTextAllocator *allocatorArg, const GFxTextFormat &fmtArg, UPInt startPosArg,
                                      UPInt endPosArg)
@@ -279,124 +330,31 @@ void GFxTextParagraph::SetFormat(GFxTextAllocator *allocatorArg, const GFxTextPa
     ++ModCounter;
 }
 
-// FUNCTION: 0x00985120
-UPInt GFxTextParagraph::GetLength() const
-{
-    UPInt lenVar = GetSize();
-    if (lenVar > 0 && HasTermNull())
-        --lenVar;
-    return lenVar;
-}
+// FUNCTION: 0x009851A0 TwipsToPixels<int>
+template int TwipsToPixels<int>(int);
 
 GFxTextParagraph::FormatRunIterator GFxTextParagraph::GetIterator() const
 {
     return FormatRunIterator(FormatInfo, Text);
 }
 
-GFxTextParagraph::FormatRunIterator::FormatRunIterator(const TextFormatArrayType &fmtsArg,
-                                                       const TextBuffer &textHandleArg, UPInt indexArg)
-    : pFormatInfo(&fmtsArg), FormatIterator(pFormatInfo->GetIteratorByNearestIndex(indexArg)), pText(&textHandleArg),
-      CurTextIndex(0)
-{
-    if (!FormatIterator.IsFinished())
-    {
-        if (!FormatIterator->Contains((SPInt)indexArg))
-        {
-            if ((SPInt)indexArg > FormatIterator->Index)
-            {
-                CurTextIndex = (UPInt)FormatIterator->Index;
-                CurTextIndex += FormatIterator->Length;
-                ++FormatIterator;
-            }
-        }
-        else
-        {
-            CurTextIndex = (UPInt)FormatIterator->Index;
-        }
-    }
-}
+// FUNCTION: 0x009851C0 GFxSGMLCharIter<char>::IsSpace
 
-GFxTextParagraph::FormatRunIterator::FormatRunIterator(const FormatRunIterator &origArg)
-    : pFormatInfo(origArg.pFormatInfo), FormatIterator(origArg.FormatIterator), pText(origArg.pText),
-      CurTextIndex(origArg.CurTextIndex)
-{
-}
-
-GFxTextParagraph::CharactersIterator::CharactersIterator(const GFxTextParagraph *paragraphArg)
-    : pFormatInfo(&paragraphArg->FormatInfo), FormatIterator(pFormatInfo->Begin()), pText(&paragraphArg->Text),
-      CurTextIndex(0)
-{
-}
-
-// FUNCTION: 0x00985140
-const wchar_t *GFxTextParagraph::CharactersIterator::GetRemainingTextPtr(UPInt *lenArg) const
-{
-    if (!IsFinished())
-    {
-        if (lenArg)
-            *lenArg = pText->GetSize() - CurTextIndex;
-        return pText->ToWStr() + CurTextIndex;
-    }
-    *lenArg = 0;
-    return NULL;
-}
-
-// FUNCTION: 0x009851A0 TwipsToPixels<int>
-template int TwipsToPixels<int>(int);
+// FUNCTION: 0x009851E0 GFxSGMLCharIter<char>::IsDigit
 
 // FUNCTION: 0x00985200 std::find_index_in_sorted_primitive_array<GFxStyledText::ParagraphComparator,std::garray<GFxStyledText::ParagraphPtrWrapper>,unsigned int>
 
 // FUNCTION: 0x00985290 std::find_lower_bound<GFxStyledText::ParagraphComparator,std::garray<GFxStyledText::ParagraphPtrWrapper>,unsigned int>
 
-// FUNCTION: 0x00985BA0 GFxTextFormat::operator==
+// FUNCTION: 0x009852F0 GFxSGMLParser<char>::ParseInt
 
-// FUNCTION: 0x00985D30 GFxTextParagraph::StyledTextRun::Set
+// FUNCTION: 0x00985380 GFxSGMLParser<char>::ParseFloat
 
-// FUNCTION: 0x00985D80
-void GFxTextParagraph::TextBuffer::SetString(GFxTextAllocator *allocatorArg, const wchar_t *strArg, UPInt lengthArg)
-{
-    if (lengthArg == GFC_MAX_UPINT)
-        lengthArg = StrLen(strArg);
-    if (Allocated < lengthArg)
-    {
-        pText = allocatorArg->ReallocText(pText, Allocated, lengthArg);
-        GASSERT(pText);
-        Allocated = lengthArg;
-    }
-    if (lengthArg > 0)
-    {
-        GASSERT(pText);
-        memcpy(pText, strArg, lengthArg * sizeof(wchar_t));
-    }
-    Size = lengthArg;
-}
+// FUNCTION: 0x00985490 GFxSGMLParser<wchar_t>::ParseInt
 
-// FUNCTION: 0x00985DD0
-void GFxTextParagraph::SetText(GFxTextAllocator *allocatorArg, const wchar_t *stringArg, UPInt lengthArg)
-{
-    GASSERT(lengthArg <= GFC_MAX_UPINT);
-    if (lengthArg != GFC_MAX_UPINT)
-    {
+// FUNCTION: 0x00985520 GFxSGMLParser<wchar_t>::ParseFloat
 
-        for (SPInt iVar = (SPInt)lengthArg - 1; iVar >= 0; --iVar)
-        {
-            if (stringArg[iVar] == '\0')
-            {
-                lengthArg = (UPInt)iVar;
-                break;
-            }
-        }
-    }
-    Text.SetString(allocatorArg, stringArg, lengthArg);
-    ++ModCounter;
-}
-
-// FUNCTION: 0x00985E10
-void GFxTextParagraph::SetFormat(const GFxTextParagraphFormat *fmtArg)
-{
-    pFormat = const_cast<GFxTextParagraphFormat *>(fmtArg);
-    ++ModCounter;
-}
+// FUNCTION: 0x00985640 std::ghash_set<GFxTextParagraphFormat>::find_index_core<GFxTextParagraphFormat const *>
 
 #ifdef GFC_BUILD_DEBUG
 void GFxTextParagraph::CheckIntegrity() const
@@ -451,6 +409,92 @@ void GFxTextParagraph::CheckIntegrity() const
 }
 #endif
 
+// FUNCTION: 0x009856A0 GFxSGMLParser<char>::AppendToBuf
+
+// FUNCTION: 0x009856F0 GFxSGMLParser<char>::AppendCharToBuf
+
+// FUNCTION: 0x00985740 GFxSGMLCharIter<char>::StrCompare
+
+// FUNCTION: 0x009857F0 GFxSGMLParser<wchar_t>::AppendToBuf
+
+// FUNCTION: 0x00985840 GFxSGMLParser<wchar_t>::AppendCharToBuf
+
+// FUNCTION: 0x00985880 GFxSGMLCharIter<wchar_t>::StrCompare
+
+// FUNCTION: 0x00985930 GFxFontHandle::operator==
+
+// FUNCTION: 0x00985990 GFxTextHTMLImageTagDesc::GFxTextHTMLImageTagDesc
+
+// FUNCTION: 0x009859F0 GFxTextHTMLImageTagDesc::~GFxTextHTMLImageTagDesc
+
+// FUNCTION: 0x00985A50 GFxTextFormat::SetLetterSpacing
+
+// FUNCTION: 0x00985A80 GFxTextFormat::SetFontSize
+
+const GFxTextParagraph *GFxStyledText::GetLastParagraph() const
+{
+    ParagraphsConstIterator araIterVar = Paragraphs.Last();
+    if (!araIterVar.IsFinished())
+    {
+        return araIterVar->GetPtr();
+    }
+    return NULL;
+}
+
+// FUNCTION: 0x00985B10 GFxTextFormat::SetImageDesc
+
+// FUNCTION: 0x00985B50 GFxTextFormat::GetImageDesc
+
+// FUNCTION: 0x00985BA0 GFxTextFormat::operator==
+
+// FUNCTION: 0x00985D30 GFxTextParagraph::StyledTextRun::Set
+
+// FUNCTION: 0x00985D80
+void GFxTextParagraph::TextBuffer::SetString(GFxTextAllocator *allocatorArg, const wchar_t *strArg, UPInt lengthArg)
+{
+    if (lengthArg == GFC_MAX_UPINT)
+        lengthArg = StrLen(strArg);
+    if (Allocated < lengthArg)
+    {
+        pText = allocatorArg->ReallocText(pText, Allocated, lengthArg);
+        GASSERT(pText);
+        Allocated = lengthArg;
+    }
+    if (lengthArg > 0)
+    {
+        GASSERT(pText);
+        memcpy(pText, strArg, lengthArg * sizeof(wchar_t));
+    }
+    Size = lengthArg;
+}
+
+// FUNCTION: 0x00985DD0
+void GFxTextParagraph::SetText(GFxTextAllocator *allocatorArg, const wchar_t *stringArg, UPInt lengthArg)
+{
+    GASSERT(lengthArg <= GFC_MAX_UPINT);
+    if (lengthArg != GFC_MAX_UPINT)
+    {
+
+        for (SPInt iVar = (SPInt)lengthArg - 1; iVar >= 0; --iVar)
+        {
+            if (stringArg[iVar] == '\0')
+            {
+                lengthArg = (UPInt)iVar;
+                break;
+            }
+        }
+    }
+    Text.SetString(allocatorArg, stringArg, lengthArg);
+    ++ModCounter;
+}
+
+// FUNCTION: 0x00985E10
+void GFxTextParagraph::SetFormat(const GFxTextParagraphFormat *fmtArg)
+{
+    pFormat = const_cast<GFxTextParagraphFormat *>(fmtArg);
+    ++ModCounter;
+}
+
 // FUNCTION: 0x00985E50
 void GFxStyledText::SetDefaultParagraphFormat(const GFxTextParagraphFormat *defaultParagraphFmtArg)
 {
@@ -458,17 +502,65 @@ void GFxStyledText::SetDefaultParagraphFormat(const GFxTextParagraphFormat *defa
     pDefaultParagraphFormat = const_cast<GFxTextParagraphFormat *>(defaultParagraphFmtArg);
 }
 
+// FUNCTION: 0x00985F10 GRangeData<GPtr<GFxTextFormat> >::operator=
+
+// FUNCTION: 0x00985F50 std::garray_base<GRangeData<GPtr<GFxTextFormat> >,std::garray<GRangeData<GPtr<GFxTextFormat> > > >::reserve
+
 // FUNCTION: 0x00986000 std::find_nearest_index_in_sorted_array<GFxStyledText::ParagraphComparator,std::garray<GFxStyledText::ParagraphPtrWrapper>,unsigned int>
 
 // FUNCTION: 0x00986030 GRangeData<GPtr<GFxTextFormat> >::GRangeData<GPtr<GFxTextFormat> >
 
 // FUNCTION: 0x00986060 GRangeDataArray<GPtr<GFxTextFormat> >::Iterator::IsFinished
 
+void GFxStyledText::ClearTextFormat(UPInt startPosArg, UPInt endPosArg)
+{
+    GASSERT(endPosArg >= startPosArg);
+    UPInt indexInParaVar, endIndexInParaVar;
+    ParagraphsIterator araIterVar = GetParagraphByIndex(startPosArg, &indexInParaVar);
+    UPInt runLenVar = endPosArg - startPosArg;
+    while (!araIterVar.IsFinished())
+    {
+        GFxTextParagraph *paraVar = *araIterVar;
+        GASSERT(paraVar);
+        UPInt araLengthVar = paraVar->GetLength();
+        if (indexInParaVar + runLenVar > araLengthVar)
+            endIndexInParaVar = indexInParaVar + araLengthVar - indexInParaVar;
+        else
+            endIndexInParaVar = indexInParaVar + runLenVar;
+
+        if (endIndexInParaVar == araLengthVar && paraVar->HasTermNull())
+        {
+            ++endIndexInParaVar;
+            if (runLenVar != GFC_MAX_UPINT)
+                ++runLenVar;
+        }
+
+        paraVar->ClearTextFormat(indexInParaVar, endIndexInParaVar);
+
+        GASSERT(runLenVar >= (endIndexInParaVar - indexInParaVar));
+        runLenVar -= (endIndexInParaVar - indexInParaVar);
+        indexInParaVar = 0;
+        ++araIterVar;
+    }
+}
+
 // FUNCTION: 0x00986080 std::garray_base<GFxSGMLStackElemDesc<wchar_t>,std::garray<GFxSGMLStackElemDesc<wchar_t> > >::reserve
 
 // FUNCTION: 0x00986110 std::ghash_set<GFxTextFormatPtrWrapper<GFxTextParagraphFormat>,GFxTextFormatPtrWrapper<GFxTextParagraphFormat>::HashFunctor,GFxTextFormatPtrWrapper<GFxTextParagraphFormat>::HashFunctor,std::ghashset_cached_entry<GFxTextFormatPtrWrapper<GFxTextParagraphFormat>,GFxTextFormatPtrWrapper<GFxTextParagraphFormat>::HashFunctor> >::find_index<GFxTextParagraphFormat const *>
 
+// FUNCTION: 0x00986170 GRangeDataArray<GPtr<GFxTextFormat> >::FindNearestRangeIndex
+
+// FUNCTION: 0x00986280 GFxSGMLParser<char>::ParseHexInt
+
+// FUNCTION: 0x00986310 GFxSGMLCharIter<char>::DecodeEscapedChar
+
+// FUNCTION: 0x00986580 GFxSGMLCharIter<char>::StrCompare
+
+// FUNCTION: 0x00986610 GFxSGMLParser<wchar_t>::ParseHexInt
+
 // FUNCTION: 0x009866A0 GFxSGMLCharIter<wchar_t>::DecodeEscapedChar
+
+// FUNCTION: 0x00986910 GFxSGMLCharIter<wchar_t>::StrCompare
 
 // FUNCTION: 0x009869A0 std::ghashset_cached_entry<GFxTextFormatPtrWrapper<GFxTextParagraphFormat>,GFxTextFormatPtrWrapper<GFxTextParagraphFormat>::HashFunctor>::ghashset_cached_entry<GFxTextFormatPtrWrapper<GFxTextParagraphFormat>,GFxTextFormatPtrWrapper<GFxTextParagraphFormat>::HashFunctor>
 
@@ -495,6 +587,13 @@ GFxTextParagraph *GFxStyledText::AppendNewParagraph(const GFxTextParagraphFormat
     return paraVar;
 }
 
+GFxStyledText *GFxStyledText::CopyStyledText(UPInt startPosArg, UPInt endPosArg) const
+{
+    GFxStyledText *styledTextVar = new GFxStyledText(GetAllocator());
+    CopyStyledText(styledTextVar, startPosArg, endPosArg);
+    return styledTextVar;
+}
+
 // FUNCTION: 0x00986A70 std::find_index_in_sorted_primitive_array<GFxSGMLElementDesc::Comparator<wchar_t>,GFxSGMLElementDesc const *,GFxSGMLElementDesc::Comparable<wchar_t> >
 
 // From src/ThirdParty_Scaleform/0x00986B30_FUN_00986B30.cpp
@@ -503,16 +602,6 @@ GFxTextParagraph::FormatRunIterator::FormatRunIterator(const TextFormatArrayType
                                                        const TextBuffer &textHandleArg)
     : pFormatInfo(&fmtsArg), FormatIterator(fmtsArg.Begin()), pText(&textHandleArg), CurTextIndex(0)
 {
-}
-
-const GFxTextParagraph *GFxStyledText::GetLastParagraph() const
-{
-    ParagraphsConstIterator araIterVar = Paragraphs.Last();
-    if (!araIterVar.IsFinished())
-    {
-        return araIterVar->GetPtr();
-    }
-    return NULL;
 }
 
 // FUNCTION: 0x00986B60
@@ -526,7 +615,14 @@ GFxTextParagraph *GFxStyledText::GetLastParagraph()
     return NULL;
 }
 
-// FUNCTION: 0x00985F50 std::garray_base<GRangeData<GPtr<GFxTextFormat> >,std::garray<GRangeData<GPtr<GFxTextFormat> > > >::reserve
+// FUNCTION: 0x00986B80 std::garray<GRangeData<GPtr<GFxTextFormat>>>::resize_impl
+
+void GFxStyledText::RemoveParagraph(ParagraphsIterator &araIterArg, GFxTextParagraph *paraArg)
+{
+    OnParagraphRemoving(*paraArg);
+    paraArg->FreeText(pTextAllocator);
+    araIterArg.remove();
+}
 
 // FUNCTION: 0x00985FE0 std::find_index_in_sorted_array<GFxStyledText::ParagraphComparator,std::garray<GFxStyledText::ParagraphPtrWrapper>,unsigned int>
 // FUNCTION: 0x00986C60 GFxStyledText::HTMLImageTagInfo::operator=
@@ -536,7 +632,96 @@ GFxStyledText::HTMLImageTagInfo &(GFxStyledText::HTMLImageTagInfo::*EmitCopyHTML
     return &GFxStyledText::HTMLImageTagInfo::operator=;
 }
 
-// FUNCTION: 0x00986B80 std::garray<GRangeData<GPtr<GFxTextFormat>>>::resize_impl
+void GFxStyledText::OnTextRemoving(UPInt startPosArg, UPInt lengthArg)
+{
+    GUNUSED2(startPosArg, lengthArg);
+}
+
+void GFxStyledText::OnParagraphRemoving(const GFxTextParagraph &araArg)
+{
+    GUNUSED(araArg);
+}
+
+#ifdef GFC_BUILD_DEBUG
+void GFxStyledText::CheckIntegrity() const
+{
+    ParagraphsIterator paraIter = GetParagraphIterator();
+    UPInt pos = 0;
+    for (; !paraIter.IsFinished(); ++paraIter)
+    {
+        GFxTextParagraph *ppara = *paraIter;
+        GASSERT(ppara);
+        GASSERT(ppara->GetSize() != 0);
+        GASSERT(ppara->GetLength() != 0 || GetLastParagraph() == ppara);
+        ppara->CheckIntegrity();
+        GASSERT(pos == ppara->GetStartIndex());
+        pos += ppara->GetLength();
+
+        GASSERT(GetLastParagraph() != ppara || ppara->HasTermNull());
+    }
+}
+#endif
+
+GFxStyledText::CharactersIterator::CharactersIterator(GFxStyledText *textArg)
+    : Paragraphs(textArg->GetParagraphIterator()), pText(textArg), FirstCharInParagraphIndex(0)
+{
+    if (!Paragraphs.IsFinished())
+    {
+        GFxTextParagraph *paraVar = *Paragraphs;
+        GASSERT(paraVar);
+        FirstCharInParagraphIndex = paraVar->GetStartIndex();
+        Characters = paraVar->GetCharactersIterator();
+    }
+}
+
+GFxStyledText::CharactersIterator::CharactersIterator(GFxStyledText *textArg, SInt indexArg) : pText(textArg)
+{
+    UPInt indexInParaVar;
+    Paragraphs = textArg->GetParagraphByIndex(indexArg, &indexInParaVar);
+    if (!Paragraphs.IsFinished())
+    {
+        GFxTextParagraph *paraVar = *Paragraphs;
+        GASSERT(paraVar);
+        FirstCharInParagraphIndex = paraVar->GetStartIndex();
+        Characters = paraVar->GetCharactersIterator(indexInParaVar);
+    }
+}
+
+GFxStyledText::CharacterInfo &GFxStyledText::CharactersIterator::operator*()
+{
+    GFxTextParagraph::CharacterInfo &chInfoVar = *Characters;
+    CharInfoPlaceHolder.Character = chInfoVar.Character;
+    CharInfoPlaceHolder.Index = chInfoVar.Index + FirstCharInParagraphIndex;
+    CharInfoPlaceHolder.pOriginalFormat = chInfoVar.pFormat;
+    CharInfoPlaceHolder.pParagraph = *Paragraphs;
+    return CharInfoPlaceHolder;
+}
+
+void GFxStyledText::CharactersIterator::operator++()
+{
+    ++Characters;
+    if (Characters.IsFinished())
+    {
+        ++Paragraphs;
+        if (!Paragraphs.IsFinished())
+        {
+            GFxTextParagraph *paraVar = *Paragraphs;
+            GASSERT(paraVar);
+            FirstCharInParagraphIndex = paraVar->GetStartIndex();
+            Characters = paraVar->GetCharactersIterator();
+        }
+    }
+}
+
+// FUNCTION: 0x00986CD0 GFxSGMLCharIter<wchar_t>::operator++
+
+// FUNCTION: 0x00986D00 GFxSGMLCharIter<char>::operator++
+
+// FUNCTION: 0x00986D30 std::ghash_set<GFxTextFormatPtrWrapper<GFxTextFormat>,GFxTextFormatPtrWrapper<GFxTextFormat>::HashFunctor,GFxTextFormatPtrWrapper<GFxTextFormat>::HashFunctor,std::ghashset_cached_entry<GFxTextFormatPtrWrapper<GFxTextFormat>,GFxTextFormatPtrWrapper<GFxTextFormat>::HashFunctor> >::find_index<GFxTextFormat const *>
+
+// FUNCTION: 0x00986D90 std::ghash_set<GFxTextFormatPtrWrapper<GFxTextFormat>,GFxTextFormatPtrWrapper<GFxTextFormat>::HashFunctor,GFxTextFormatPtrWrapper<GFxTextFormat>::HashFunctor,std::ghashset_cached_entry<GFxTextFormatPtrWrapper<GFxTextFormat>,GFxTextFormatPtrWrapper<GFxTextFormat>::HashFunctor> >::find_index_core<GFxTextFormat const *>
+
+// FUNCTION: 0x00986DF0 GRangeDataArray<GPtr<GFxTextFormat> >::GetIteratorByNearestIndex
 
 // FUNCTION: 0x00986E30 GFxSGMLElementDesc::FindElem<char>
 // FUNCTION: 0x00986E80 GFxSGMLElementDesc::FindElem<wchar_t>
@@ -1386,6 +1571,26 @@ bool GFxStyledText::ParseHtmlImpl(const Char *phtml, UPInt htmlSize, GFxStyledTe
     return true;
 }
 
+// FUNCTION: 0x00986ED0 GFxSGMLParser<char>::SkipName
+
+// FUNCTION: 0x00986F40 GFxSGMLParser<char>::SkipSpaces
+
+// FUNCTION: 0x00986FA0 GFxSGMLParser<char>::SkipComment
+
+// FUNCTION: 0x00987050 GFxSGMLParser<char>::SkipAttribute
+
+// FUNCTION: 0x00987180 GFxSGMLParser<char>::ParseName
+
+// FUNCTION: 0x00987290 GFxSGMLParser<wchar_t>::SkipName
+
+// FUNCTION: 0x00987300 GFxSGMLParser<wchar_t>::SkipSpaces
+
+// FUNCTION: 0x00987360 GFxSGMLParser<wchar_t>::SkipComment
+
+// FUNCTION: 0x00987410 GFxSGMLParser<wchar_t>::SkipAttribute
+
+// FUNCTION: 0x00987570 GFxSGMLParser<wchar_t>::ParseName
+
 // FUNCTION: 0x00987690 GFxTextParagraph::GetIterator
 
 // FUNCTION: 0x009876B0 GFxTextParagraph::FormatRunIterator::FormatRunIterator
@@ -1462,38 +1667,6 @@ void GFxTextParagraph::CharactersIterator::operator++()
     }
     else
         CurTextIndex = pText->GetSize();
-}
-
-void GFxStyledText::ClearTextFormat(UPInt startPosArg, UPInt endPosArg)
-{
-    GASSERT(endPosArg >= startPosArg);
-    UPInt indexInParaVar, endIndexInParaVar;
-    ParagraphsIterator araIterVar = GetParagraphByIndex(startPosArg, &indexInParaVar);
-    UPInt runLenVar = endPosArg - startPosArg;
-    while (!araIterVar.IsFinished())
-    {
-        GFxTextParagraph *paraVar = *araIterVar;
-        GASSERT(paraVar);
-        UPInt araLengthVar = paraVar->GetLength();
-        if (indexInParaVar + runLenVar > araLengthVar)
-            endIndexInParaVar = indexInParaVar + araLengthVar - indexInParaVar;
-        else
-            endIndexInParaVar = indexInParaVar + runLenVar;
-
-        if (endIndexInParaVar == araLengthVar && paraVar->HasTermNull())
-        {
-            ++endIndexInParaVar;
-            if (runLenVar != GFC_MAX_UPINT)
-                ++runLenVar;
-        }
-
-        paraVar->ClearTextFormat(indexInParaVar, endIndexInParaVar);
-
-        GASSERT(runLenVar >= (endIndexInParaVar - indexInParaVar));
-        runLenVar -= (endIndexInParaVar - indexInParaVar);
-        indexInParaVar = 0;
-        ++araIterVar;
-    }
 }
 
 // FUNCTION: 0x00987A10 GFxTextParagraph::CharactersIterator::operator+=
@@ -1856,6 +2029,32 @@ void GFxStyledText::GetText(GFxWStringBuffer *pBufferArg) const
 
 // FUNCTION: 0x00988640 std::garray_base<GRangeData<GPtr<GFxTextFormat> >,std::garray<GRangeData<GPtr<GFxTextFormat> > > >::operator=
 
+// FUNCTION: 0x009886C0 GRangeDataArray<GPtr<GFxTextFormat> >::ExpandRange
+
+// FUNCTION: 0x00988750 GFxSGMLParser<char>::GetNext
+
+// FUNCTION: 0x009889E0 GFxSGMLParser<char>::GetNextAttribute
+
+// FUNCTION: 0x00988AB0 GFxSGMLParser<char>::GetNextAttributeValue
+
+// FUNCTION: 0x00988C80 GFxSGMLParser<char>::ParseStartElement
+
+// FUNCTION: 0x00988D10 GFxSGMLParser<char>::ParseEndElement
+
+// FUNCTION: 0x00988D80 GFxSGMLParser<char>::ParseContent
+
+// FUNCTION: 0x00988F20 GFxSGMLParser<wchar_t>::GetNext
+
+// FUNCTION: 0x009891C0 GFxSGMLParser<wchar_t>::GetNextAttribute
+
+// FUNCTION: 0x00989290 GFxSGMLParser<wchar_t>::GetNextAttributeValue
+
+// FUNCTION: 0x00989470 GFxSGMLParser<wchar_t>::ParseStartElement
+
+// FUNCTION: 0x00989500 GFxSGMLParser<wchar_t>::ParseEndElement
+
+// FUNCTION: 0x00989570 GFxSGMLParser<wchar_t>::ParseContent
+
 // FUNCTION: 0x00989720 std::garray_base<GRangeData<GPtr<GFxTextFormat> >,std::garray<GRangeData<GPtr<GFxTextFormat> > > >::remove
 
 // From src/ThirdParty_Scaleform/0x00989790_FUN_00989790.cpp
@@ -1873,129 +2072,112 @@ inline __declspec(noinline) void GTL::garray_base<
     GTL::gconstruct<GRangeData<GPtr<GFxTextFormat> > >(Buffer + index, val);
 }
 
-GFxTextParagraph *GFxStyledText::AppendCopyOfParagraph(const GFxTextParagraph &srcParaArg)
+SPInt GFxTextParagraph::TextBuffer::StrChr(const wchar_t *textArg, UPInt lengthArg, wchar_t cArg)
 {
-    UPInt szVar = Paragraphs.size();
-    UPInt nextPosVar = 0;
-    if (szVar > 0)
+    for (UPInt iVar = 0; iVar < lengthArg; ++iVar)
     {
-        GFxTextParagraph *paraVar = Paragraphs[szVar - 1];
-        GASSERT(paraVar);
-        nextPosVar = paraVar->GetStartIndex() + paraVar->GetLength();
+        GASSERT(textArg);
+        if (textArg[iVar] == cArg)
+            return (SPInt)iVar;
     }
-
-    Paragraphs.append(GetAllocator()->AllocateParagraph(srcParaArg));
-
-    szVar = Paragraphs.size();
-    GFxTextParagraph *paraVar = Paragraphs[szVar - 1];
-    GASSERT(paraVar);
-    paraVar->SetStartIndex(nextPosVar);
-    return paraVar;
+    return -1;
 }
 
-GFxTextParagraph *GFxStyledText::InsertCopyOfParagraph(GFxStyledText::ParagraphsIterator &iterArg,
-                                                       const GFxTextParagraph &srcParaArg)
+void GFxTextParagraph::TextBuffer::StripTrailingNewLines()
 {
-    if (iterArg.IsFinished())
-        return AppendCopyOfParagraph(srcParaArg);
+    int lenVar = int(Size);
+
+    if (lenVar > 0 && pText[lenVar - 1] == 0)
+        --lenVar;
+    for (int iVar = lenVar - 1; iVar >= 0 && (pText[iVar] == '\n' || pText[iVar] == '\r'); --iVar)
+    {
+        --Size;
+        pText[iVar] = 0;
+    }
+}
+
+void GFxTextParagraph::TextBuffer::AppendTrailingNull(GFxTextAllocator *allocatorArg)
+{
+    if (Size > 0 && Size < Allocated)
+    {
+        GASSERT(pText);
+        pText[Size++] = '\0';
+    }
     else
     {
-        UPInt indexVar = UPInt(iterArg.get_index());
-        UPInt nextPosVar = 0;
-        if (indexVar > 0)
-        {
-            GFxTextParagraph *paraVar = Paragraphs[indexVar - 1];
-            GASSERT(paraVar);
-            nextPosVar = paraVar->GetStartIndex() + paraVar->GetLength();
-        }
-
-        Paragraphs.insert(indexVar, GetAllocator()->AllocateParagraph(srcParaArg));
-
-        GFxTextParagraph *paraVar = Paragraphs[indexVar];
-        GASSERT(paraVar);
-        paraVar->SetStartIndex(nextPosVar);
-        return paraVar;
+        wchar_t *pVar = CreatePosition(allocatorArg, Size, 1);
+        GASSERT(pVar);
+        if (pVar)
+            *pVar = '\0';
     }
 }
 
-GFxStyledText::GFxStyledText() : Paragraphs(), RTFlags(0)
+GFxTextParagraph::FormatRunIterator GFxTextParagraph::GetIteratorAt(UPInt indexArg) const
 {
-    pDefaultParagraphFormat = *new GFxTextParagraphFormat;
-    pDefaultTextFormat = *new GFxTextFormat;
+    return FormatRunIterator(FormatInfo, Text, indexArg);
 }
 
-void GFxTextParagraph::CharactersIterator::operator+=(UPInt nArg)
+GFxTextFormat GFxTextParagraph::GetTextFormat(UPInt startPosArg, UPInt endPosArg) const
 {
-    for (UPInt iVar = 0; iVar < nArg; ++iVar)
+    FormatRunIterator itVar = GetIteratorAt(startPosArg);
+    if (endPosArg < startPosArg)
+        endPosArg = startPosArg;
+    SPInt lengthVar = (endPosArg == GFC_MAX_UPINT) ? GFC_MAX_SPINT : endPosArg - startPosArg;
+    GFxTextFormat finalTextFmtVar;
+    UInt iVar = 0;
+    while (lengthVar > 0 && !itVar.IsFinished())
     {
-        operator++();
-    }
-}
+        const StyledTextRun &runVar = *itVar;
 
-GFxTextParagraph::CharacterInfo &GFxTextParagraph::CharactersIterator::operator*()
-{
-    if (!IsFinished())
-    {
-        PlaceHolder.Character = *(pText->ToWStr() + CurTextIndex);
-        PlaceHolder.Index = CurTextIndex;
-        if (!FormatIterator.IsFinished())
+        if (runVar.pFormat)
         {
-            const TextFormatRunType &fmtRangeVar = *FormatIterator;
-            GASSERT(fmtRangeVar.Index >= 0);
-            if (CurTextIndex < (UPInt)fmtRangeVar.Index)
-            {
-
-                PlaceHolder.pFormat = NULL;
-            }
+            if (iVar++ == 0)
+                finalTextFmtVar = *runVar.pFormat;
             else
-            {
-                GASSERT(fmtRangeVar.Contains(CurTextIndex));
-                PlaceHolder.pFormat = fmtRangeVar.GetData();
-            }
+                finalTextFmtVar = runVar.pFormat->Intersection(finalTextFmtVar);
         }
-        else
-            PlaceHolder.pFormat = NULL;
+
+        lengthVar -= runVar.Length;
+        ++itVar;
     }
-    else
-    {
-        PlaceHolder.Character = 0;
-        PlaceHolder.Index = CurTextIndex;
-        PlaceHolder.pFormat = NULL;
-    }
-    return PlaceHolder;
+    return finalTextFmtVar;
 }
 
-void GFxTextParagraph::FormatRunIterator::operator++()
+void GFxTextParagraph::AppendPlainText(GFxTextAllocator *allocatorArg, const wchar_t *strArg, UPInt lengthArg)
 {
-
-    if (!FormatIterator.IsFinished())
+    if (lengthArg > 0)
     {
-        const TextFormatRunType &fmtRangeVar = *FormatIterator;
-        GASSERT(fmtRangeVar.Index >= 0);
-        if (CurTextIndex < UPInt(fmtRangeVar.Index))
-        {
-            CurTextIndex = fmtRangeVar.Index;
-        }
-        else
-        {
-            GASSERT(UPInt(fmtRangeVar.Index) == CurTextIndex);
-            CurTextIndex += fmtRangeVar.Length;
+        if (lengthArg == GFC_MAX_UPINT)
+            lengthArg = TextBuffer::StrLen(strArg);
+        wchar_t *pVar = CreatePosition(allocatorArg, GetLength(), lengthArg);
+        GASSERT(pVar);
 
-            ++FormatIterator;
+        if (pVar)
+        {
+            memcpy(pVar, strArg, lengthArg * sizeof(wchar_t));
+            ++ModCounter;
         }
     }
-    else
-        CurTextIndex = pText->GetSize();
 }
 
-GFxTextParagraph::FormatRunIterator &GFxTextParagraph::FormatRunIterator::operator=(
-    const GFxTextParagraph::FormatRunIterator &origArg)
+void GFxTextParagraph::AppendPlainText(GFxTextAllocator *allocatorArg, const char *utf8strArg, UPInt utf8StrSizeArg)
 {
-    FormatIterator = origArg.FormatIterator;
-    pFormatInfo = origArg.pFormatInfo;
-    pText = origArg.pText;
-    CurTextIndex = origArg.CurTextIndex;
-    return *this;
+    if (utf8StrSizeArg > 0)
+    {
+        UPInt lengthVar;
+        if (utf8StrSizeArg == GFC_MAX_UPINT)
+            lengthVar = (UPInt)GUTF8Util::GetLength(utf8strArg);
+        else
+            lengthVar = (UPInt)GUTF8Util::GetLength(utf8strArg, (SPInt)utf8StrSizeArg);
+        wchar_t *pVar = CreatePosition(allocatorArg, GetLength(), lengthVar);
+        GASSERT(pVar);
+
+        if (pVar)
+        {
+            GUTF8Util::DecodeString(pVar, utf8strArg, lengthVar);
+            ++ModCounter;
+        }
+    }
 }
 
 void GFxTextParagraph::InsertString(GFxTextAllocator *allocatorArg, const wchar_t *strArg, UPInt osArg, UPInt lengthArg,
@@ -2059,119 +2241,137 @@ void GFxTextParagraph::Copy(GFxTextAllocator *allocatorArg, const GFxTextParagra
     }
 }
 
-void GFxTextParagraph::AppendPlainText(GFxTextAllocator *allocatorArg, const wchar_t *strArg, UPInt lengthArg)
+GFxTextParagraph::FormatRunIterator &GFxTextParagraph::FormatRunIterator::operator=(
+    const GFxTextParagraph::FormatRunIterator &origArg)
 {
-    if (lengthArg > 0)
-    {
-        if (lengthArg == GFC_MAX_UPINT)
-            lengthArg = TextBuffer::StrLen(strArg);
-        wchar_t *pVar = CreatePosition(allocatorArg, GetLength(), lengthArg);
-        GASSERT(pVar);
-
-        if (pVar)
-        {
-            memcpy(pVar, strArg, lengthArg * sizeof(wchar_t));
-            ++ModCounter;
-        }
-    }
+    FormatIterator = origArg.FormatIterator;
+    pFormatInfo = origArg.pFormatInfo;
+    pText = origArg.pText;
+    CurTextIndex = origArg.CurTextIndex;
+    return *this;
 }
 
-void GFxTextParagraph::AppendPlainText(GFxTextAllocator *allocatorArg, const char *utf8strArg, UPInt utf8StrSizeArg)
+void GFxTextParagraph::FormatRunIterator::operator++()
 {
-    if (utf8StrSizeArg > 0)
+
+    if (!FormatIterator.IsFinished())
     {
-        UPInt lengthVar;
-        if (utf8StrSizeArg == GFC_MAX_UPINT)
-            lengthVar = (UPInt)GUTF8Util::GetLength(utf8strArg);
+        const TextFormatRunType &fmtRangeVar = *FormatIterator;
+        GASSERT(fmtRangeVar.Index >= 0);
+        if (CurTextIndex < UPInt(fmtRangeVar.Index))
+        {
+            CurTextIndex = fmtRangeVar.Index;
+        }
         else
-            lengthVar = (UPInt)GUTF8Util::GetLength(utf8strArg, (SPInt)utf8StrSizeArg);
-        wchar_t *pVar = CreatePosition(allocatorArg, GetLength(), lengthVar);
-        GASSERT(pVar);
-
-        if (pVar)
         {
-            GUTF8Util::DecodeString(pVar, utf8strArg, lengthVar);
-            ++ModCounter;
+            GASSERT(UPInt(fmtRangeVar.Index) == CurTextIndex);
+            CurTextIndex += fmtRangeVar.Length;
+
+            ++FormatIterator;
         }
     }
+    else
+        CurTextIndex = pText->GetSize();
 }
 
-GFxTextParagraph::FormatRunIterator GFxTextParagraph::GetIteratorAt(UPInt indexArg) const
+GFxTextParagraph::CharacterInfo &GFxTextParagraph::CharactersIterator::operator*()
 {
-    return FormatRunIterator(FormatInfo, Text, indexArg);
-}
-
-GFxTextFormat GFxTextParagraph::GetTextFormat(UPInt startPosArg, UPInt endPosArg) const
-{
-    FormatRunIterator itVar = GetIteratorAt(startPosArg);
-    if (endPosArg < startPosArg)
-        endPosArg = startPosArg;
-    SPInt lengthVar = (endPosArg == GFC_MAX_UPINT) ? GFC_MAX_SPINT : endPosArg - startPosArg;
-    GFxTextFormat finalTextFmtVar;
-    UInt iVar = 0;
-    while (lengthVar > 0 && !itVar.IsFinished())
+    if (!IsFinished())
     {
-        const StyledTextRun &runVar = *itVar;
-
-        if (runVar.pFormat)
+        PlaceHolder.Character = *(pText->ToWStr() + CurTextIndex);
+        PlaceHolder.Index = CurTextIndex;
+        if (!FormatIterator.IsFinished())
         {
-            if (iVar++ == 0)
-                finalTextFmtVar = *runVar.pFormat;
+            const TextFormatRunType &fmtRangeVar = *FormatIterator;
+            GASSERT(fmtRangeVar.Index >= 0);
+            if (CurTextIndex < (UPInt)fmtRangeVar.Index)
+            {
+
+                PlaceHolder.pFormat = NULL;
+            }
             else
-                finalTextFmtVar = runVar.pFormat->Intersection(finalTextFmtVar);
+            {
+                GASSERT(fmtRangeVar.Contains(CurTextIndex));
+                PlaceHolder.pFormat = fmtRangeVar.GetData();
+            }
         }
-
-        lengthVar -= runVar.Length;
-        ++itVar;
-    }
-    return finalTextFmtVar;
-}
-
-void GFxTextParagraph::TextBuffer::AppendTrailingNull(GFxTextAllocator *allocatorArg)
-{
-    if (Size > 0 && Size < Allocated)
-    {
-        GASSERT(pText);
-        pText[Size++] = '\0';
+        else
+            PlaceHolder.pFormat = NULL;
     }
     else
     {
-        wchar_t *pVar = CreatePosition(allocatorArg, Size, 1);
-        GASSERT(pVar);
-        if (pVar)
-            *pVar = '\0';
+        PlaceHolder.Character = 0;
+        PlaceHolder.Index = CurTextIndex;
+        PlaceHolder.pFormat = NULL;
     }
+    return PlaceHolder;
 }
 
-void GFxTextParagraph::TextBuffer::StripTrailingNewLines()
+void GFxTextParagraph::CharactersIterator::operator+=(UPInt nArg)
 {
-    int lenVar = int(Size);
-
-    if (lenVar > 0 && pText[lenVar - 1] == 0)
-        --lenVar;
-    for (int iVar = lenVar - 1; iVar >= 0 && (pText[iVar] == '\n' || pText[iVar] == '\r'); --iVar)
+    for (UPInt iVar = 0; iVar < nArg; ++iVar)
     {
-        --Size;
-        pText[iVar] = 0;
+        operator++();
     }
 }
 
-SPInt GFxTextParagraph::TextBuffer::StrChr(const wchar_t *textArg, UPInt lengthArg, wchar_t cArg)
+GFxStyledText::GFxStyledText() : Paragraphs(), RTFlags(0)
 {
-    for (UPInt iVar = 0; iVar < lengthArg; ++iVar)
+    pDefaultParagraphFormat = *new GFxTextParagraphFormat;
+    pDefaultTextFormat = *new GFxTextFormat;
+}
+
+GFxTextParagraph *GFxStyledText::AppendCopyOfParagraph(const GFxTextParagraph &srcParaArg)
+{
+    UPInt szVar = Paragraphs.size();
+    UPInt nextPosVar = 0;
+    if (szVar > 0)
     {
-        GASSERT(textArg);
-        if (textArg[iVar] == cArg)
-            return (SPInt)iVar;
+        GFxTextParagraph *paraVar = Paragraphs[szVar - 1];
+        GASSERT(paraVar);
+        nextPosVar = paraVar->GetStartIndex() + paraVar->GetLength();
     }
-    return -1;
+
+    Paragraphs.append(GetAllocator()->AllocateParagraph(srcParaArg));
+
+    szVar = Paragraphs.size();
+    GFxTextParagraph *paraVar = Paragraphs[szVar - 1];
+    GASSERT(paraVar);
+    paraVar->SetStartIndex(nextPosVar);
+    return paraVar;
 }
 
-GFxStyledText *GFxStyledText::CopyStyledText(UPInt startPosArg, UPInt endPosArg) const
+GFxTextParagraph *GFxStyledText::InsertCopyOfParagraph(GFxStyledText::ParagraphsIterator &iterArg,
+                                                       const GFxTextParagraph &srcParaArg)
 {
-    GFxStyledText *styledTextVar = new GFxStyledText(GetAllocator());
-    CopyStyledText(styledTextVar, startPosArg, endPosArg);
-    return styledTextVar;
+    if (iterArg.IsFinished())
+        return AppendCopyOfParagraph(srcParaArg);
+    else
+    {
+        UPInt indexVar = UPInt(iterArg.get_index());
+        UPInt nextPosVar = 0;
+        if (indexVar > 0)
+        {
+            GFxTextParagraph *paraVar = Paragraphs[indexVar - 1];
+            GASSERT(paraVar);
+            nextPosVar = paraVar->GetStartIndex() + paraVar->GetLength();
+        }
+
+        Paragraphs.insert(indexVar, GetAllocator()->AllocateParagraph(srcParaArg));
+
+        GFxTextParagraph *paraVar = Paragraphs[indexVar];
+        GASSERT(paraVar);
+        paraVar->SetStartIndex(nextPosVar);
+        return paraVar;
+    }
+}
+
+// FUNCTION: 0x00989810 GFxTextFormat::GFxTextFormat
+
+GFxTextParagraph::TextBuffer::~TextBuffer()
+{
+
+    GASSERT(pText == NULL && Size == 0 && Allocated == 0);
 }
 
 // FUNCTION: 0x009898A0 GFxTextParagraph::GetIteratorAt
@@ -2231,99 +2431,11 @@ void GFxStyledText::GetText(GFxWStringBuffer *pBufferArg, UPInt startPosArg, UPI
 template void GTL::garray_base<GFxStyledText::HTMLImageTagInfo, GFxStyledText::HTMLImageTagInfoArray>::push_back(
     const GFxStyledText::HTMLImageTagInfo &);
 
-void GFxStyledText::RemoveParagraph(ParagraphsIterator &araIterArg, GFxTextParagraph *paraArg)
-{
-    OnParagraphRemoving(*paraArg);
-    paraArg->FreeText(pTextAllocator);
-    araIterArg.remove();
-}
-
 // FUNCTION: 0x00989A30 GFxSGMLStackElemDesc<wchar_t>::GFxSGMLStackElemDesc<wchar_t>
 
 void GFxStyledText::OnTextInserting(UPInt startPosArg, UPInt lengthArg, const wchar_t *txtArg)
 {
     GUNUSED3(startPosArg, lengthArg, txtArg);
-}
-
-void GFxStyledText::OnTextRemoving(UPInt startPosArg, UPInt lengthArg)
-{
-    GUNUSED2(startPosArg, lengthArg);
-}
-
-void GFxStyledText::OnParagraphRemoving(const GFxTextParagraph &araArg)
-{
-    GUNUSED(araArg);
-}
-
-#ifdef GFC_BUILD_DEBUG
-void GFxStyledText::CheckIntegrity() const
-{
-    ParagraphsIterator paraIter = GetParagraphIterator();
-    UPInt pos = 0;
-    for (; !paraIter.IsFinished(); ++paraIter)
-    {
-        GFxTextParagraph *ppara = *paraIter;
-        GASSERT(ppara);
-        GASSERT(ppara->GetSize() != 0);
-        GASSERT(ppara->GetLength() != 0 || GetLastParagraph() == ppara);
-        ppara->CheckIntegrity();
-        GASSERT(pos == ppara->GetStartIndex());
-        pos += ppara->GetLength();
-
-        GASSERT(GetLastParagraph() != ppara || ppara->HasTermNull());
-    }
-}
-#endif
-
-GFxStyledText::CharactersIterator::CharactersIterator(GFxStyledText *textArg)
-    : Paragraphs(textArg->GetParagraphIterator()), pText(textArg), FirstCharInParagraphIndex(0)
-{
-    if (!Paragraphs.IsFinished())
-    {
-        GFxTextParagraph *paraVar = *Paragraphs;
-        GASSERT(paraVar);
-        FirstCharInParagraphIndex = paraVar->GetStartIndex();
-        Characters = paraVar->GetCharactersIterator();
-    }
-}
-
-GFxStyledText::CharactersIterator::CharactersIterator(GFxStyledText *textArg, SInt indexArg) : pText(textArg)
-{
-    UPInt indexInParaVar;
-    Paragraphs = textArg->GetParagraphByIndex(indexArg, &indexInParaVar);
-    if (!Paragraphs.IsFinished())
-    {
-        GFxTextParagraph *paraVar = *Paragraphs;
-        GASSERT(paraVar);
-        FirstCharInParagraphIndex = paraVar->GetStartIndex();
-        Characters = paraVar->GetCharactersIterator(indexInParaVar);
-    }
-}
-
-GFxStyledText::CharacterInfo &GFxStyledText::CharactersIterator::operator*()
-{
-    GFxTextParagraph::CharacterInfo &chInfoVar = *Characters;
-    CharInfoPlaceHolder.Character = chInfoVar.Character;
-    CharInfoPlaceHolder.Index = chInfoVar.Index + FirstCharInParagraphIndex;
-    CharInfoPlaceHolder.pOriginalFormat = chInfoVar.pFormat;
-    CharInfoPlaceHolder.pParagraph = *Paragraphs;
-    return CharInfoPlaceHolder;
-}
-
-void GFxStyledText::CharactersIterator::operator++()
-{
-    ++Characters;
-    if (Characters.IsFinished())
-    {
-        ++Paragraphs;
-        if (!Paragraphs.IsFinished())
-        {
-            GFxTextParagraph *paraVar = *Paragraphs;
-            GASSERT(paraVar);
-            FirstCharInParagraphIndex = paraVar->GetStartIndex();
-            Characters = paraVar->GetCharactersIterator();
-        }
-    }
 }
 
 // From src/ThirdParty_Scaleform/0x00989AE0_FUN_00989AE0.cpp
@@ -2337,6 +2449,10 @@ template void GRangeDataArray<GPtr<GFxTextFormat> >::Iterator::InsertAfter(const
 // FUNCTION: 0x00989B20 GRangeDataArray<GPtr<GFxTextFormat> >::Iterator::Remove
 
 // FUNCTION: 0x00989B40 GFxSGMLStackElemDesc<wchar_t>::GFxSGMLStackElemDesc<wchar_t>
+
+// FUNCTION: 0x00989BD0 std::ghash_set::set_raw_capacity
+
+// FUNCTION: 0x00989D30 std::ghash_set<GFxTextFormatPtrWrapper<GFxTextParagraphFormat>,GFxTextFormatPtrWrapper<GFxTextParagraphFormat>::HashFunctor,GFxTextFormatPtrWrapper<GFxTextParagraphFormat>::HashFunctor,std::ghashset_cached_entry<GFxTextFormatPtrWrapper<GFxTextParagraphFormat>,GFxTextFormatPtrWrapper<GFxTextParagraphFormat>::HashFunctor> >::set_raw_capacity
 
 // FUNCTION: 0x00989E90 GFxStyledText::GetAllocator
 
@@ -2432,6 +2548,8 @@ bool GFxStyledText::GetTextAndParagraphFormat(const GFxTextFormat **pdestTextFmt
 
 // FUNCTION: 0x0098A980 GRangeDataArray<GPtr<GFxTextFormat>>::RemoveRange
 
+// FUNCTION: 0x0098AC40 std::ghash_set<GFxTextFormat>::add<GFxTextFormatPtrWrapper<GFxTextFormat> >
+
 // FUNCTION: 0x0098AD90 std::ghash_set<GFxTextFormatPtrWrapper<GFxTextParagraphFormat>,GFxTextFormatPtrWrapper<GFxTextParagraphFormat>::HashFunctor,GFxTextFormatPtrWrapper<GFxTextParagraphFormat>::HashFunctor,std::ghashset_cached_entry<GFxTextFormatPtrWrapper<GFxTextParagraphFormat>,GFxTextFormatPtrWrapper<GFxTextParagraphFormat>::HashFunctor> >::add<GFxTextFormatPtrWrapper<GFxTextParagraphFormat> >
 
 // FUNCTION: 0x0098AEE0
@@ -2490,6 +2608,10 @@ void GFxTextParagraph::Shrink(UPInt deltaArg)
 
 // FUNCTION: 0x0098B040 std::garray<GFxSGMLStackElemDesc<wchar_t> >::resize_impl
 
+// FUNCTION: 0x0098B1F0 std::ghash_set<GFxTextFormatPtrWrapper<GFxTextFormat>,GFxTextFormatPtrWrapper<GFxTextFormat>::HashFunctor,GFxTextFormatPtrWrapper<GFxTextFormat>::HashFunctor,std::ghashset_cached_entry<GFxTextFormatPtrWrapper<GFxTextFormat>,GFxTextFormatPtrWrapper<GFxTextFormat>::HashFunctor> >::add<GFxTextFormat *>
+
+// FUNCTION: 0x0098B390 std::ghash_set<GFxTextParagraphFormat>::add<GFxTextParagraphFormat *>
+
 // FUNCTION: 0x0098B530
 GFxTextParagraph *GFxTextAllocator::AllocateParagraph()
 {
@@ -2499,6 +2621,14 @@ GFxTextParagraph *GFxTextAllocator::AllocateParagraph()
 // FUNCTION: 0x0098B550 GFxTextParagraph::GFxTextParagraph
 
 // FUNCTION: 0x0098B5C0 GFxTextParagraph::InsertString
+
+// FUNCTION: 0x0098B650 std::ghash_set::set
+
+// FUNCTION: 0x0098B710 std::ghash_set<GFxTextFormatPtrWrapper<GFxTextParagraphFormat>,GFxTextFormatPtrWrapper<GFxTextParagraphFormat>::HashFunctor,GFxTextFormatPtrWrapper<GFxTextParagraphFormat>::HashFunctor,std::ghashset_cached_entry<GFxTextFormatPtrWrapper<GFxTextParagraphFormat>,GFxTextFormatPtrWrapper<GFxTextParagraphFormat>::HashFunctor> >::set<GFxTextParagraphFormat *>
+
+// FUNCTION: 0x0098B7D0 GFxTextAllocator::AllocateTextFormat
+
+// FUNCTION: 0x0098B850 GFxTextAllocator::AllocateParagraphFormat
 
 // FUNCTION: 0x0098B8D0 GFxStyledText::ParagraphPtrWrapper::operator=
 

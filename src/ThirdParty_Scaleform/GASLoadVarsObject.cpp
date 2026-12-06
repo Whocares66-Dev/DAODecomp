@@ -68,6 +68,7 @@ void GASLoadVarsProto::GlobalCtor(const GASFnCall &call)
 template bool GASPrototype<GASLoadVarsObject, GASEnvironment>::SetConstructor(GASStringContext *, const GASValue &);
 
 // FUNCTION: 0x009BC4E0 `GASLoadVarsProto::ToString'::`7'::MemberVisitor::MemberVisitor
+
 // FUNCTION: 0x009BC500 `GASLoadVarsProto::ToString'::`7'::MemberVisitor::Visit
 
 // FUNCTION: 0x009BC620 GASLoadVarsProto::LoadVariables
@@ -224,6 +225,8 @@ GASLoadVarsObject::GASLoadVarsObject(GASEnvironment *penv)
     GASObject::SetMemberRaw(psc, penv->CreateConstString("loaded"), GASValue(), GASPropFlags::PropFlag_DontEnum);
 }
 
+// FUNCTION: 0x009BCEE0 GASPrototype<GASLoadVarsObject,GASEnvironment>::GASPrototype
+
 // FUNCTION: 0x009BCFF0 GASPrototype<GASLoadVarsObject,GASEnvironment>::~GASPrototype
 template GASPrototype<GASLoadVarsObject, GASEnvironment>::~GASPrototype();
 
@@ -241,17 +244,6 @@ GASLoadVarsProto::GASLoadVarsProto(GASStringContext *context, GASObject *prototy
     const GASPropFlags flags(GASPropFlags::PropFlag_DontEnum);
     const GASValue onData(DefaultOnData);
     SetConstMemberRaw(context, "onData", onData, flags);
-}
-
-// FUNCTION: 0x009BD150 GASLoadVarsLoaderCtorFunction::Register
-GASFunctionRef GASLoadVarsLoaderCtorFunction::Register(GASGlobalContext *gc)
-{
-    GASStringContext sc(gc, 8);
-    GASFunctionRef ctor(*new GASLoadVarsLoaderCtorFunction(&sc));
-    GPtr<GASObject> proto = *new GASLoadVarsProto(&sc, gc->GetPrototype(GASBuiltin_Object), ctor);
-    gc->SetPrototype(GASBuiltin_LoadVars, proto);
-    gc->pGlobal->SetMemberRaw(&sc, gc->GetBuiltin(GASBuiltin_LoadVars), GASValue(ctor));
-    return ctor;
 }
 
 // The same code as GASStyleSheetObject::NotifyOnLoad (0x009ADF20); the
@@ -273,4 +265,13 @@ const GASNameFunction GASLoadVarsProto::FunctionTable[] = {{"addRequestHeader", 
                                                            {"toString", &GASLoadVarsProto::ToString},
                                                            {0, 0}};
 
-// FUNCTION: 0x009BCEE0 GASPrototype<GASLoadVarsObject,GASEnvironment>::GASPrototype
+// FUNCTION: 0x009BD150 GASLoadVarsLoaderCtorFunction::Register
+GASFunctionRef GASLoadVarsLoaderCtorFunction::Register(GASGlobalContext *gc)
+{
+    GASStringContext sc(gc, 8);
+    GASFunctionRef ctor(*new GASLoadVarsLoaderCtorFunction(&sc));
+    GPtr<GASObject> proto = *new GASLoadVarsProto(&sc, gc->GetPrototype(GASBuiltin_Object), ctor);
+    gc->SetPrototype(GASBuiltin_LoadVars, proto);
+    gc->pGlobal->SetMemberRaw(&sc, gc->GetBuiltin(GASBuiltin_LoadVars), GASValue(ctor));
+    return ctor;
+}

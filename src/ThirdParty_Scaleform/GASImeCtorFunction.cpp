@@ -7,6 +7,7 @@
 #include "gfx/GFxSoundObject.h"
 
 void EmptyNativeConstructor(const GASFnCall &fn);
+
 extern const GASNameFunction g_gasImeFunctionTable[];
 
 // FUNCTION: 0x009CAB10
@@ -97,6 +98,8 @@ void GASImeCtorFunction::getEnabled(const GASFnCall &fn)
     }
 }
 
+// FUNCTION: 0x009CAF70 GASPrototype<GASIme,GASEnvironment>::GASPrototype
+
 // FUNCTION: 0x009CB070 GASPrototype<GASIme,GASEnvironment>::~GASPrototype
 template GASPrototype<GASIme, GASEnvironment>::~GASPrototype();
 
@@ -105,17 +108,6 @@ GASImeProto::GASImeProto(GASStringContext *sc, GASObject *prototype, const GASFu
     : GASPrototype<GASIme, GASEnvironment>(sc, prototype, constructor)
 {
     InitFunctionMembers(sc, g_gasImeFunctionTable, prototype);
-}
-
-// FUNCTION: 0x009CB160
-GASFunctionRef GASImeCtorFunction::Register(GASGlobalContext *pgc)
-{
-    GASStringContext sc(pgc, 8);
-    GASFunctionRef ctor(*new GASImeCtorFunction(&sc));
-    GPtr<GASObject> proto = *new GASImeProto(&sc, pgc->GetPrototype(GASBuiltin_Object), ctor);
-    pgc->SetPrototype(GASBuiltin_IME, proto);
-    pgc->SystemPackage->SetMemberRaw(&sc, pgc->GetBuiltin(GASBuiltin_IME), GASValue(ctor));
-    return ctor;
 }
 
 const GASNameFunction GASImeCtorFunction::StaticFunctionTable[] = {
@@ -153,4 +145,13 @@ void *GASImeCtorFunction::vf14_009BD510(void *)
     return 0;
 }
 
-// FUNCTION: 0x009CAF70 GASPrototype<GASIme,GASEnvironment>::GASPrototype
+// FUNCTION: 0x009CB160
+GASFunctionRef GASImeCtorFunction::Register(GASGlobalContext *pgc)
+{
+    GASStringContext sc(pgc, 8);
+    GASFunctionRef ctor(*new GASImeCtorFunction(&sc));
+    GPtr<GASObject> proto = *new GASImeProto(&sc, pgc->GetPrototype(GASBuiltin_Object), ctor);
+    pgc->SetPrototype(GASBuiltin_IME, proto);
+    pgc->SystemPackage->SetMemberRaw(&sc, pgc->GetBuiltin(GASBuiltin_IME), GASValue(ctor));
+    return ctor;
+}

@@ -166,6 +166,8 @@ void GASColorProto::GlobalCtor(const GASFnCall &fn)
     fn.Result->SetAsObject(object);
 }
 
+// FUNCTION: 0x009BA7E0 GASPrototype<GASColorObject,GASEnvironment>::GASPrototype
+
 // FUNCTION: 0x009BA8F0 GASPrototype<GASColorObject,GASEnvironment>::DoesImplement
 template bool GASPrototype<GASColorObject, GASEnvironment>::DoesImplement(GASEnvironment *, const GASObject *) const;
 
@@ -182,6 +184,12 @@ GASColorProto::GASColorProto(GASStringContext *sc, GASObject *prototype, const G
     InitFunctionMembers(sc, g_gasColorFunctionTable, prototype);
 }
 
+const GASNameFunction g_gasColorFunctionTable[] = {{"setTransform", &GASColorProto::setTransform},
+                                                   {"getTransform", &GASColorProto::getTransform},
+                                                   {"setRGB", &GASColorProto::setRGB},
+                                                   {"getRGB", &GASColorProto::getRGB},
+                                                   {0, 0}};
+
 // FUNCTION: 0x009BABA0 GASColorCtorFunction::Register
 GASFunctionRef GASColorCtorFunction::Register(GASGlobalContext *gc)
 {
@@ -192,11 +200,3 @@ GASFunctionRef GASColorCtorFunction::Register(GASGlobalContext *gc)
     gc->pGlobal->SetMemberRaw(&sc, gc->GetBuiltin(GASBuiltin_Color), GASValue(ctor));
     return ctor;
 }
-
-const GASNameFunction g_gasColorFunctionTable[] = {{"setTransform", &GASColorProto::setTransform},
-                                                   {"getTransform", &GASColorProto::getTransform},
-                                                   {"setRGB", &GASColorProto::setRGB},
-                                                   {"getRGB", &GASColorProto::getRGB},
-                                                   {0, 0}};
-
-// FUNCTION: 0x009BA7E0 GASPrototype<GASColorObject,GASEnvironment>::GASPrototype

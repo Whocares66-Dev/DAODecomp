@@ -494,12 +494,7 @@ GASObject *GASStringCtorFunction::CreateNewObject(GASEnvironment *penv) const
     return pobj;
 }
 
-// FUNCTION: 0x009B5A60
-GASStringProto::GASStringProto(GASStringContext *sc, GASObject *prototype, const GASFunctionRef &constructor)
-    : GASPrototype<GASStringObject>(sc, prototype, constructor)
-{
-    InitFunctionMembers(sc, g_gasStringFunctionTable, prototype);
-}
+// FUNCTION: 0x009B5780 GASPrototype<GASStringObject,GASEnvironment>::GASPrototype
 
 const GASNameFunction g_gasStringFunctionTable[] = {{"charAt", &GASStringProto::StringCharAt},
                                                     {"charCodeAt", &GASStringProto::StringCharCodeAt},
@@ -516,6 +511,18 @@ const GASNameFunction g_gasStringFunctionTable[] = {{"charAt", &GASStringProto::
                                                     {"valueOf", &GASStringProto::StringToString},
                                                     {0, 0}};
 
+// FUNCTION: 0x009B5880 GASPrototype<GASStringObject,GASEnvironment>::GetMemberRaw
+
+const GASNameFunction GASStringCtorFunction::StaticFunctionTable[] = {{"fromCharCode", &GAS_StringFromCharCode},
+                                                                      {0, 0}};
+
+// FUNCTION: 0x009B5A60
+GASStringProto::GASStringProto(GASStringContext *sc, GASObject *prototype, const GASFunctionRef &constructor)
+    : GASPrototype<GASStringObject>(sc, prototype, constructor)
+{
+    InitFunctionMembers(sc, g_gasStringFunctionTable, prototype);
+}
+
 // FUNCTION: 0x009B5AB0
 GASFunctionRef GASStringCtorFunction::Register(GASGlobalContext *gc)
 {
@@ -526,10 +533,3 @@ GASFunctionRef GASStringCtorFunction::Register(GASGlobalContext *gc)
     gc->pGlobal->SetMemberRaw(&sc, gc->GetBuiltin(GASBuiltin_String), GASValue(ctor));
     return ctor;
 }
-
-const GASNameFunction GASStringCtorFunction::StaticFunctionTable[] = {{"fromCharCode", &GAS_StringFromCharCode},
-                                                                      {0, 0}};
-
-// FUNCTION: 0x009B5780 GASPrototype<GASStringObject,GASEnvironment>::GASPrototype
-
-// FUNCTION: 0x009B5880 GASPrototype<GASStringObject,GASEnvironment>::GetMemberRaw

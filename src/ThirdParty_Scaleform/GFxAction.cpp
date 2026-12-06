@@ -1,10 +1,11 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 // The action object of GFx 2.2.61 (exe 0x0092F920..0x009431C0), functions in exe order: the global context and
 // its ActionScript globals, the disassembler and action logger, the key and super objects, the function-call
-// frame, the header-inline COMDATs the object emits first, and GASActionBuffer::Execute. GASEnvironment.cpp and
-// GASActionBuffer.cpp are pieces of this object that do not merge yet (dev/no-order-roadmap.md).
+// frame, the header-inline COMDATs the object emits first, and GASActionBuffer::Execute. including GASEnvironment and
+// GASActionBuffer.
 #include "gfx/GFxASString.h"
-
+#include <new>
+#include "gfx/GASUnknown_00930C00.h"
 #include "gfx/GASGlobalObject.h"
 #include "gfx/GASLazyClassFactory.h"
 #include "gfx/GFxAction.h"
@@ -79,9 +80,7 @@ void GASStringHash<GASFunctionRef>::container::add<GTL::ghash_node<GASString, GA
     const GTL::ghash_node<GASString, GASFunctionRef, GASStringHashFunctor> &, size_t);
 
 #include "gfx/GFxValue.h"
-
 #include "gfx/GFxObject.h"
-
 #include <float.h>
 
 unsigned int __cdecl gfc_sprintf(char *, unsigned int, const char *, ...);
@@ -475,12 +474,17 @@ void GASGlobalContext::InitStandardMembers()
     GFxASCharacter::InitStandardMembers(this);
 }
 
-// FUNCTION: 0x00930C50
-void GASEnvironment::SetTarget(GFxASCharacter *targetArg)
+// Defining the destructor emits the scalar deleting destructor for the vftable.
+inline __declspec(noinline) GASEnvironment::~GASEnvironment()
 {
-    Target = targetArg;
-    IsInvalidTarget = false;
-    StringContext.UpdateVersion(targetArg->GetVersion());
+}
+
+// === FROM GASActionBuffer.cpp ===
+// FUNCTION: 0x00930C00
+GASUnknown_00930C00::GASUnknown_00930C00(GASEnvironment *env, GFxActionLogger *logger)
+    : pEnv(env), pOldLogger(env->GetASLogger())
+{
+    env->SetASLogger(logger);
 }
 
 // Not file-static: Execute (0x0093DF70) pushes its argument.
@@ -608,12 +612,76 @@ void GAS_GlobalIfFrameLoaded(const GASFnCall &fnArg)
     }
 }
 
+// Restores the saved ActionScript logger on the environment.
+// FUNCTION: 0x00930C20
+GASUnknown_00930C00::~GASUnknown_00930C00()
+{
+    pEnv->SetASLogger(pOldLogger);
+}
+
+// FUNCTION: 0x00930C50
+void GASEnvironment::SetTarget(GFxASCharacter *targetArg)
+{
+    Target = targetArg;
+    IsInvalidTarget = false;
+    StringContext.UpdateVersion(targetArg->GetVersion());
+}
+
 // FUNCTION: 0x00930C70
 void GASEnvironment::SetInvalidTarget(GFxASCharacter *targetArg)
 {
     Target = targetArg;
     IsInvalidTarget = true;
     StringContext.UpdateVersion(targetArg->GetVersion());
+}
+
+// === FROM GASEnvironment.cpp ===
+// FUNCTION: 0x00930C90
+void GASEnvironment::SetTargetOnConstruct(GFxASCharacter *target)
+{
+    SetTarget(target);
+    StringContext.pContext = target->GetGC();
+}
+
+// FUNCTION: 0x00930CC0
+GFxLog *GASEnvironment::GetLog() const
+{
+    return Target->GetLog();
+}
+
+// FUNCTION: 0x00930CD0
+bool GASEnvironment::IsVerboseAction() const
+{
+    return Target->GetMovieRoot()->VerboseAction;
+}
+
+// FUNCTION: 0x00930CF0
+bool GASEnvironment::IsVerboseActionErrors() const
+{
+    return !Target->GetMovieRoot()->SuppressActionErrors;
+}
+
+void GAS_ASnativeMouseButtonStates(const GASFnCall &fnArg);
+
+void GAS_GlobalASnative(const GASFnCall &fnArg)
+{
+    fnArg.Result->SetUndefined();
+    if (fnArg.NArgs >= 2)
+    {
+        UInt classIdVar = (UInt)fnArg.Arg(0).ToUInt32(fnArg.Env);
+        UInt funcIdVar = (UInt)fnArg.Arg(1).ToUInt32(fnArg.Env);
+        if (classIdVar == 800 && funcIdVar == 2)
+        {
+            GPtr<GASFunctionObject> funcVar = *new GASCFunctionObject(GAS_ASnativeMouseButtonStates);
+            fnArg.Result->SetAsFunction(GASFunctionRef(funcVar));
+        }
+    }
+}
+
+// FUNCTION: 0x00930D10
+GFxMovieRoot *GASEnvironment::GetMovieRoot() const
+{
+    return Target->GetMovieRoot();
 }
 
 // FUNCTION: 0x00930D20 GASEnvironment::IsPath
@@ -642,6 +710,13 @@ static bool GAS_IsRelativePathToken(GASStringContext *scArg, const GASString &at
 
     return (scArg->GetBuiltin(GASBuiltin_dotdot_) == athComponentArg ||
             scArg->GetBuiltin(GASBuiltin__parent).CompareBuiltIn_CaseCheck(athComponentArg, scArg->IsCaseSensitive()));
+}
+
+void GASGlobalContext::EscapePath(const char *srcArg, UPInt lengthArg, GFxString *escapedStrArg)
+{
+
+    static const UInt mask[] = {0x00000000, 0x07FFC000, 0x17FFFFFE, 0x07FFFFFE};
+    EscapeWithMask(srcArg, lengthArg, escapedStrArg, mask);
 }
 
 // FUNCTION: 0x00930E00
@@ -679,6 +754,42 @@ GASBuiltinType GFxEventId::GetFunctionNameBuiltinType() const
 GASString GFxEventId::GetFunctionName(GASStringContext *scArg) const
 {
     return scArg->GetBuiltin(GetFunctionNameBuiltinType());
+}
+
+void GAS_GlobalUnescape(const GASFnCall &fnArg)
+{
+    fnArg.Result->SetUndefined();
+    if (fnArg.NArgs == 1)
+    {
+        GASString strVar(fnArg.Arg(0).ToString(fnArg.Env));
+        GFxString unescapedStrVar;
+        GASGlobalContext::Unescape(strVar.ToCStr(), strVar.GetSize(), &unescapedStrVar);
+        fnArg.Result->SetString(fnArg.Env->CreateString(unescapedStrVar));
+    }
+}
+
+void GAS_GlobalEscapeSpecialHTML(const GASFnCall &fnArg)
+{
+    fnArg.Result->SetUndefined();
+    if (fnArg.NArgs == 1)
+    {
+        GASString strVar(fnArg.Arg(0).ToString(fnArg.Env));
+        GFxString escapedStrVar;
+        GFxString::EscapeSpecialHTML(strVar.ToCStr(), strVar.GetLength(), &escapedStrVar);
+        fnArg.Result->SetString(fnArg.Env->CreateString(escapedStrVar));
+    }
+}
+
+void GAS_GlobalUnescapeSpecialHTML(const GASFnCall &fnArg)
+{
+    fnArg.Result->SetUndefined();
+    if (fnArg.NArgs == 1)
+    {
+        GASString strVar(fnArg.Arg(0).ToString(fnArg.Env));
+        GFxString unescapedStrVar;
+        GFxString::UnescapeSpecialHTML(strVar.ToCStr(), strVar.GetLength(), &unescapedStrVar);
+        fnArg.Result->SetString(fnArg.Env->CreateString(unescapedStrVar));
+    }
 }
 
 // FUNCTION: 0x00930FD0
@@ -735,23 +846,6 @@ int GFxEventId::ConvertToButtonKeyCode() const
             kcVar = AsciiCode;
     }
     return kcVar;
-}
-
-void GAS_ASnativeMouseButtonStates(const GASFnCall &fnArg);
-
-void GAS_GlobalASnative(const GASFnCall &fnArg)
-{
-    fnArg.Result->SetUndefined();
-    if (fnArg.NArgs >= 2)
-    {
-        UInt classIdVar = (UInt)fnArg.Arg(0).ToUInt32(fnArg.Env);
-        UInt funcIdVar = (UInt)fnArg.Arg(1).ToUInt32(fnArg.Env);
-        if (classIdVar == 800 && funcIdVar == 2)
-        {
-            GPtr<GASFunctionObject> funcVar = *new GASCFunctionObject(GAS_ASnativeMouseButtonStates);
-            fnArg.Result->SetAsFunction(GASFunctionRef(funcVar));
-        }
-    }
 }
 
 // FUNCTION: 0x009310B0
@@ -1197,87 +1291,6 @@ void GFxDisasm::LogDisasm(const unsigned char *instructionDataArg)
     }
 }
 
-// FUNCTION: 0x00931680 GASFnCall::GASFnCall
-
-// FUNCTION: 0x009316C0 GASFnCall::GASFnCall
-
-// FUNCTION: 0x00931740 GASFnCall::~GASFnCall
-
-void GASGlobalContext::Escape(const char *srcArg, UPInt lengthArg, GFxString *escapedStrArg)
-{
-
-    static const UInt mask[] = {0x00000000, 0x03FF0000, 0x07FFFFFE, 0x07FFFFFE};
-    EscapeWithMask(srcArg, lengthArg, escapedStrArg, mask);
-}
-
-void GASGlobalContext::EscapePath(const char *srcArg, UPInt lengthArg, GFxString *escapedStrArg)
-{
-
-    static const UInt mask[] = {0x00000000, 0x07FFC000, 0x17FFFFFE, 0x07FFFFFE};
-    EscapeWithMask(srcArg, lengthArg, escapedStrArg, mask);
-}
-
-// FUNCTION: 0x00931790 GFxLogBase<GASFnCall>::`scalar deleting destructor'
-
-// FUNCTION: 0x00931870 GASEnvironment::Top1
-
-void GAS_GlobalEscape(const GASFnCall &fnArg)
-{
-    fnArg.Result->SetUndefined();
-    if (fnArg.NArgs == 1)
-    {
-        GASString strVar(fnArg.Arg(0).ToString(fnArg.Env));
-        GFxString escapedStrVar;
-        GASGlobalContext::Escape(strVar.ToCStr(), strVar.GetSize(), &escapedStrVar);
-        fnArg.Result->SetString(fnArg.Env->CreateString(escapedStrVar));
-    }
-}
-
-void GAS_GlobalUnescape(const GASFnCall &fnArg)
-{
-    fnArg.Result->SetUndefined();
-    if (fnArg.NArgs == 1)
-    {
-        GASString strVar(fnArg.Arg(0).ToString(fnArg.Env));
-        GFxString unescapedStrVar;
-        GASGlobalContext::Unescape(strVar.ToCStr(), strVar.GetSize(), &unescapedStrVar);
-        fnArg.Result->SetString(fnArg.Env->CreateString(unescapedStrVar));
-    }
-}
-
-void GAS_GlobalEscapeSpecialHTML(const GASFnCall &fnArg)
-{
-    fnArg.Result->SetUndefined();
-    if (fnArg.NArgs == 1)
-    {
-        GASString strVar(fnArg.Arg(0).ToString(fnArg.Env));
-        GFxString escapedStrVar;
-        GFxString::EscapeSpecialHTML(strVar.ToCStr(), strVar.GetLength(), &escapedStrVar);
-        fnArg.Result->SetString(fnArg.Env->CreateString(escapedStrVar));
-    }
-}
-
-void GAS_GlobalUnescapeSpecialHTML(const GASFnCall &fnArg)
-{
-    fnArg.Result->SetUndefined();
-    if (fnArg.NArgs == 1)
-    {
-        GASString strVar(fnArg.Arg(0).ToString(fnArg.Env));
-        GFxString unescapedStrVar;
-        GFxString::UnescapeSpecialHTML(strVar.ToCStr(), strVar.GetLength(), &unescapedStrVar);
-        fnArg.Result->SetString(fnArg.Env->CreateString(unescapedStrVar));
-    }
-}
-
-// FUNCTION: 0x00931880 GFxSprite::GetFrameCount
-
-// FUNCTION: 0x00931990
-void GAS_Math_random(const GASFnCall &fnArg)
-{
-    GASNumber numberVar = GAS_GetRandomNumber(fnArg.Env->GetMovieRoot()) / double(UInt32(0xFFFFFFFF));
-    fnArg.Result->SetNumber(numberVar);
-}
-
 void GAS_GetIMECandidateListStyle(const GASFnCall &fnArg)
 {
     GFxASCharacter *const originalTargetVar = fnArg.Env->GetTarget();
@@ -1348,99 +1361,150 @@ void GAS_GetIMECandidateListStyle(const GASFnCall &fnArg)
     }
 }
 
-// FUNCTION: 0x009319F0 GFxAction_CreateMathGlobalObject
+// FUNCTION: 0x00931680 GASFnCall::GASFnCall
 
-// FUNCTION: 0x00932020 GASObjectInterface::MemberVisitor::`scalar deleting destructor'
-// FUNCTION: 0x009343E0
-void GAS_GlobalASSetPropFlags(const GASFnCall &fnArg)
+// FUNCTION: 0x009316C0 GASFnCall::GASFnCall
+
+// FUNCTION: 0x00931740 GASFnCall::~GASFnCall
+
+void GASGlobalContext::Escape(const char *srcArg, UPInt lengthArg, GFxString *escapedStrArg)
 {
-    UInt versionVar = fnArg.Env->GetVersion();
 
-    GASSERT(fnArg.NArgs == 3 || fnArg.NArgs == 4);
-    GASSERT((versionVar == 5) ? (fnArg.NArgs == 3) : true);
+    static const UInt mask[] = {0x00000000, 0x03FF0000, 0x07FFFFFE, 0x07FFFFFE};
+    EscapeWithMask(srcArg, lengthArg, escapedStrArg, mask);
+}
 
-    GASObjectInterface *const obj = fnArg.Arg(0).ToObjectInterface(fnArg.Env);
-    if (!obj)
-        return;
+// FUNCTION: 0x00931790 GFxLogBase<GASFnCall>::`scalar deleting destructor'
 
-    const GASValue &arg1Var = fnArg.Arg(1);
-    GPtr<GASArrayObject> ropsVar;
+// FUNCTION: 0x009317B0
+void GASObjectInterface::Set__constructor__(GASStringContext *context, const GASFunctionRef &constructor)
+{
+    SetMemberRaw(context, context->GetBuiltin(GASBuiltin___constructor__), GASValue(constructor),
+                 GASPropFlags::PropFlag_DontEnum | GASPropFlags::PropFlag_DontDelete);
+}
 
-    if (arg1Var.IsString())
+void FUN_009CC4C0(const GASFnCall &fn);
+
+void FUN_00965C20(const GASFnCall &);
+
+// FUNCTION: 0x00931810
+GASFunctionRef GASObjectInterface::Get_constructor(GASStringContext *context)
+{
+    GASValue value;
+    if (GetMemberRaw(context, context->GetBuiltin(GASBuiltin_constructor), &value))
+        return value.ToFunction(0);
+    return 0;
+}
+
+// FUNCTION: 0x00931870 GASEnvironment::Top1
+
+void GAS_GlobalEscape(const GASFnCall &fnArg)
+{
+    fnArg.Result->SetUndefined();
+    if (fnArg.NArgs == 1)
     {
-
-        ropsVar = GASStringProto::StringSplit(fnArg.Env, arg1Var.ToString(fnArg.Env), ",");
-    }
-    else if (arg1Var.IsObject())
-    {
-        GASObject *_propsVar = fnArg.Arg(1).ToObject(fnArg.Env);
-        if (_propsVar == NULL)
-        {
-            GASSERT(fnArg.Arg(1).GetType() == GASValue::NULLTYPE);
-        }
-        else if (_propsVar->GetObjectType() == GASObject::Object_Array)
-            ropsVar = static_cast<GASArrayObject *>(_propsVar);
-        else if (_propsVar->GetObjectType() == GASObject::Object_String)
-            ropsVar = GASStringProto::StringSplit(fnArg.Env, arg1Var.ToString(fnArg.Env), ",");
-        else
-            return;
-    }
-    else if (!arg1Var.IsNull())
-        return;
-
-    UByte setTrueVar = (UByte)(fnArg.Arg(2).ToInt32(fnArg.Env) & GASPropFlags::PropFlag_Mask);
-
-    UByte setFalseVar = (UByte)((fnArg.NArgs == 3 ? (versionVar == 5 ? ~0 : 0) : fnArg.Arg(3).ToUInt32(fnArg.Env)) &
-                                GASPropFlags::PropFlag_Mask);
-
-    GASStringContext *scVar = fnArg.Env->GetSC();
-
-    if (!ropsVar)
-    {
-
-        struct MemberVisitor : GASObjectInterface::MemberVisitor
-        {
-            GASObjectInterface *obj;
-            GASStringContext *pSC;
-            UByte SetTrue, SetFalse;
-
-            // FUNCTION: 0x00931FF0
-            MemberVisitor(GASStringContext *scArg, GASObjectInterface *_objArg, UByte setTrueArg, UByte setFalseArg)
-                : obj(_objArg), pSC(scArg), SetTrue(setTrueArg), SetFalse(setFalseArg)
-            {
-            }
-
-            // FUNCTION: 0x00930980
-            virtual void Visit(const GASString &nameArg, const GASValue &, UByte flagsArg)
-            {
-                GASPropFlags flVar(flagsArg);
-                flVar.SetFlags(SetTrue, SetFalse);
-                obj->SetMemberFlags(pSC, nameArg, flVar.Flags);
-            }
-        } visitorVar(scVar, obj, setTrueVar, setFalseVar);
-
-        obj->VisitMembers(scVar, &visitorVar, GASObject::VisitMember_DontEnum);
-    }
-    else
-    {
-        for (int iVar = 0, nVar = ropsVar->GetSize(); iVar < nVar; ++iVar)
-        {
-            const GASValue *elemVar = ropsVar->GetElementPtr(iVar);
-            if (elemVar == 0)
-                continue;
-
-            GASString keyVar = elemVar->ToString(fnArg.Env);
-            GASMember memberVar;
-            if (obj->FindMember(scVar, keyVar, &memberVar))
-            {
-                GASPropFlags flVar = memberVar.GetMemberFlags();
-                flVar.SetFlags(setTrueVar, setFalseVar);
-
-                obj->SetMemberFlags(scVar, keyVar, flVar.Flags);
-            }
-        }
+        GASString strVar(fnArg.Arg(0).ToString(fnArg.Env));
+        GFxString escapedStrVar;
+        GASGlobalContext::Escape(strVar.ToCStr(), strVar.GetSize(), &escapedStrVar);
+        fnArg.Result->SetString(fnArg.Env->CreateString(escapedStrVar));
     }
 }
+
+// FUNCTION: 0x00931880 GFxSprite::GetFrameCount
+
+void FUN_009CC4C0(const GASFnCall &);
+
+// FUNCTION: 0x00931890
+UInt32 GAS_GetRandomNumber(GFxMovieRoot *proot)
+{
+    struct StringData
+    {
+        UPInt Size;
+        UPInt BuffSize;
+        volatile SInt32 RefCount;
+        char Data[1];
+    };
+    struct TestStream : public GFxState
+    {
+        UInt32 TestStatus;
+        virtual void GetParameter(const char *paramName, GFxString *pstr) = 0;
+        virtual void SetParameter(const char *paramName, const char *pstr) = 0;
+    };
+    char buf[64];
+    TestStream *ts = static_cast<TestStream *>(proot->GetStateAddRef(static_cast<GFxState::StateType>(32)));
+    if (ts)
+    {
+        ts->Release();
+        if (!ts->TestStatus)
+        {
+            UInt32 res = GFxRandom::NextRandom();
+            gfc_sprintf(buf, sizeof(buf), "%d", res);
+            ts->SetParameter("random", buf);
+            return res;
+        }
+        StringData *strData;
+        ::new (&strData) GFxString();
+        ts->GetParameter("random", reinterpret_cast<GFxString *>(&strData));
+        UInt32 res = strtoul(strData->Data, NULL, 10);
+        StringData *ptr = strData;
+        if (GAtomicOps<SInt32>::ExchangeAdd_NoSync(&ptr->RefCount, -1) - 1)
+            return res;
+        GFREE(ptr);
+        return res;
+    }
+    return GFxRandom::NextRandom();
+}
+
+// FUNCTION: 0x00931990
+void GAS_Math_random(const GASFnCall &fnArg)
+{
+    GASNumber numberVar = GAS_GetRandomNumber(fnArg.Env->GetMovieRoot()) / double(UInt32(0xFFFFFFFF));
+    fnArg.Result->SetNumber(numberVar);
+}
+
+GASString GASGlobalContext::FindClassName(GASStringContext *scArg, GASObjectInterface *iobjArg)
+{
+    if (iobjArg)
+    {
+        GASObject *objVar;
+        if (iobjArg->IsASCharacter())
+            objVar = static_cast<GFxASCharacter *>(iobjArg)->GetASObject();
+        else
+            objVar = static_cast<GASObject *>(iobjArg);
+
+        GASObject::MemberHash::const_iterator itVar = pGlobal->Members.begin();
+
+        for (; itVar != pGlobal->Members.end(); ++itVar)
+        {
+            const GASString &nmVar = itVar->first;
+            const GASMember &mVar = itVar->second;
+            const GASValue &valVar = mVar.Value;
+            if (objVar->IsFunction())
+            {
+                if (valVar.IsFunction() && valVar.ToFunction().GetObjectPtr() == objVar)
+                    return nmVar;
+            }
+            else
+            {
+                if (valVar.IsObject() && valVar.ToObject() == objVar)
+                    return nmVar;
+                if (valVar.IsFunction())
+                {
+                    GASFunctionRef fVar = valVar.ToFunction();
+                    GASValue rotoValVar;
+                    if (fVar->GetMemberRaw(scArg, GetBuiltin(GASBuiltin_prototype), &rotoValVar))
+                    {
+                        if (rotoValVar.IsObject() && rotoValVar.ToObject() == objVar)
+                            return nmVar + ".prototype";
+                    }
+                }
+            }
+        }
+    }
+    return GetBuiltin(GASBuiltin_unknown_);
+}
+
+// FUNCTION: 0x009319F0 GFxAction_CreateMathGlobalObject
 
 // FUNCTION: 0x00932040
 void GAS_ASnativeMouseButtonStates(const GASFnCall &fnArg)
@@ -1456,17 +1520,43 @@ void GAS_ASnativeMouseButtonStates(const GASFnCall &fnArg)
 
 // FUNCTION: 0x00932160 GAS_GlobalEscape
 
-void FUN_009CC4C0(const GASFnCall &fn);
+bool GASGlobalContext::RegisterClass(GASStringContext *scArg, const GASString &classNameArg,
+                                     const GASFunctionRef &ctorFunctionArg)
+{
+    RegisteredClasses.set_CaseCheck(classNameArg, ctorFunctionArg, scArg->IsCaseSensitive());
+    return true;
+}
 
-void FUN_00965C20(const GASFnCall &);
+bool GASGlobalContext::UnregisterClass(GASStringContext *scArg, const GASString &classNameArg)
+{
+    if (RegisteredClasses.get_CaseCheck(classNameArg, scArg->IsCaseSensitive()) == 0)
+        return false;
+    RegisteredClasses.remove_CaseCheck(classNameArg, scArg->IsCaseSensitive());
+    return true;
+}
+
+bool GASGlobalContext::FindRegisteredClass(GASStringContext *scArg, const GASString &classNameArg,
+                                           GASFunctionRef *ctorFunctionArg)
+{
+
+    const GASFunctionRef *ctorVar = RegisteredClasses.get_CaseCheck(classNameArg, scArg->IsCaseSensitive());
+    if (ctorVar == 0)
+        return false;
+    if (ctorFunctionArg)
+        *ctorFunctionArg = *ctorVar;
+    return true;
+}
+
+void GASGlobalContext::UnregisterAllClasses()
+{
+    RegisteredClasses.resize(0);
+}
 
 // FUNCTION: 0x00932240 GAS_GlobalUnescape
 
 // FUNCTION: 0x00932320 GAS_GlobalEscapeSpecialHTML
 
 // FUNCTION: 0x00932410 GAS_GlobalUnescapeSpecialHTML
-
-void FUN_009CC4C0(const GASFnCall &);
 
 // FUNCTION: 0x00932500
 void GAS_GlobalIMECommand(const GASFnCall &fnArg)
@@ -1567,48 +1657,6 @@ void GAS_SetIMECandidateListStyle(const GASFnCall &fnArg)
     }
 }
 
-GASString GASGlobalContext::FindClassName(GASStringContext *scArg, GASObjectInterface *iobjArg)
-{
-    if (iobjArg)
-    {
-        GASObject *objVar;
-        if (iobjArg->IsASCharacter())
-            objVar = static_cast<GFxASCharacter *>(iobjArg)->GetASObject();
-        else
-            objVar = static_cast<GASObject *>(iobjArg);
-
-        GASObject::MemberHash::const_iterator itVar = pGlobal->Members.begin();
-
-        for (; itVar != pGlobal->Members.end(); ++itVar)
-        {
-            const GASString &nmVar = itVar->first;
-            const GASMember &mVar = itVar->second;
-            const GASValue &valVar = mVar.Value;
-            if (objVar->IsFunction())
-            {
-                if (valVar.IsFunction() && valVar.ToFunction().GetObjectPtr() == objVar)
-                    return nmVar;
-            }
-            else
-            {
-                if (valVar.IsObject() && valVar.ToObject() == objVar)
-                    return nmVar;
-                if (valVar.IsFunction())
-                {
-                    GASFunctionRef fVar = valVar.ToFunction();
-                    GASValue rotoValVar;
-                    if (fVar->GetMemberRaw(scArg, GetBuiltin(GASBuiltin_prototype), &rotoValVar))
-                    {
-                        if (rotoValVar.IsObject() && rotoValVar.ToObject() == objVar)
-                            return nmVar + ".prototype";
-                    }
-                }
-            }
-        }
-    }
-    return GetBuiltin(GASBuiltin_unknown_);
-}
-
 // FUNCTION: 0x00932C80 GAS_GetIMECandidateListStyle
 
 // showLanguageBar(path): the IME manager loads and shows its language bar movie.
@@ -1649,38 +1697,6 @@ void GAS_GetInputLanguage(const GASFnCall &fnArg)
     }
 }
 
-bool GASGlobalContext::RegisterClass(GASStringContext *scArg, const GASString &classNameArg,
-                                     const GASFunctionRef &ctorFunctionArg)
-{
-    RegisteredClasses.set_CaseCheck(classNameArg, ctorFunctionArg, scArg->IsCaseSensitive());
-    return true;
-}
-
-bool GASGlobalContext::UnregisterClass(GASStringContext *scArg, const GASString &classNameArg)
-{
-    if (RegisteredClasses.get_CaseCheck(classNameArg, scArg->IsCaseSensitive()) == 0)
-        return false;
-    RegisteredClasses.remove_CaseCheck(classNameArg, scArg->IsCaseSensitive());
-    return true;
-}
-
-bool GASGlobalContext::FindRegisteredClass(GASStringContext *scArg, const GASString &classNameArg,
-                                           GASFunctionRef *ctorFunctionArg)
-{
-
-    const GASFunctionRef *ctorVar = RegisteredClasses.get_CaseCheck(classNameArg, scArg->IsCaseSensitive());
-    if (ctorVar == 0)
-        return false;
-    if (ctorFunctionArg)
-        *ctorFunctionArg = *ctorVar;
-    return true;
-}
-
-void GASGlobalContext::UnregisterAllClasses()
-{
-    RegisteredClasses.resize(0);
-}
-
 // FUNCTION: 0x009332A0 `GASGlobalContext::GASGlobalContext'::`2'::MemberVisitor::Visit
 
 // FUNCTION: 0x00933300 GASDoAction::`scalar deleting destructor'
@@ -1689,9 +1705,156 @@ void GASGlobalContext::UnregisterAllClasses()
 
 // FUNCTION: 0x00933370 GASWithStackEntry::GASWithStackEntry
 
+GASObject *GASWithStackEntry::GetObject() const
+{
+    return IsObject ? static_cast<GASObject *>(pObjectOrChar.GetPtr()) : 0;
+}
+
+GFxASCharacter *GASWithStackEntry::GetCharacter() const
+{
+    return IsObject ? 0 : static_cast<GFxASCharacter *>(pObjectOrChar.GetPtr());
+}
+
+// FUNCTION: 0x009333B0
+GASObjectInterface *GASWithStackEntry::GetObjectInterface() const
+{
+    return IsObject ? (GASObjectInterface *)static_cast<GASObject *>(pObjectOrChar.GetPtr())
+                    : (GASObjectInterface *)static_cast<GFxASCharacter *>(pObjectOrChar.GetPtr());
+}
+
+// FUNCTION: 0x009333D0
+void GASEnvironment::LogScriptError(const char *format, ...) const
+{
+    va_list args;
+    va_start(args, format);
+    if (pASLogger)
+    {
+        if (pASLogger->GetLog())
+            pASLogger->LogScriptMessageVarg(Log_ScriptError, format, args);
+    }
+    else if (GetLog())
+        GetLog()->LogMessageVarg(Log_ScriptError, format, args);
+    va_end(args);
+}
+
+// FUNCTION: 0x00933510
+void GASEnvironment::LogScriptWarning(const char *format, ...) const
+{
+    va_list args;
+    va_start(args, format);
+    if (pASLogger)
+    {
+        if (pASLogger->GetLog())
+            pASLogger->LogScriptMessageVarg(Log_ScriptWarning, format, args);
+    }
+    else if (GetLog())
+        GetLog()->LogMessageVarg(Log_ScriptWarning, format, args);
+    va_end(args);
+}
+
+// FUNCTION: 0x00933650
+bool GASEnvironment::GetVariable(const GetVarParams *pparams) const
+{
+    if (!pparams->pVarName->IsNotPath() && IsPath(*pparams->pVarName))
+    {
+        GASValue owner;
+        GetVarParams params;
+        params.pVarName = pparams->pVarName;
+        params.pResult = pparams->pResult;
+        params.pWithStack = pparams->pWithStack;
+        params.ppLastTarget = pparams->ppLastTarget;
+        params.pOwner = &owner;
+        params.ExcludeFlags = pparams->ExcludeFlags;
+        bool retVal = FindVariable(&params, false, 0);
+        if (owner.IsUndefined())
+        {
+            if (!(pparams->ExcludeFlags & NoLogOutput))
+                LogScriptError("Error: GetVariable failed: can't resolve the path \"%s\"\n",
+                               pparams->pVarName->ToCStr());
+            retVal = false;
+        }
+        else if (pparams->pOwner)
+        {
+            *pparams->pOwner = owner;
+        }
+        return retVal;
+    }
+    return GetVariableRaw(pparams);
+}
+
+// FUNCTION: 0x00933730
+bool GASEnvironment::FindOwnerOfMember(const GASString &varnameArg, GASValue *resultArg,
+                                       const GTL::garray<GASWithStackEntry> *withStackArg) const
+{
+    GASSERT(strchr(varnameArg.ToCStr(), ':') == NULL);
+    GASSERT(strchr(varnameArg.ToCStr(), '/') == NULL);
+    GASSERT(strchr(varnameArg.ToCStr(), '.') == NULL);
+
+    if (!resultArg)
+        return false;
+
+    if (withStackArg)
+    {
+
+        for (int iVar = (int)withStackArg->size() - 1; iVar >= 0; iVar--)
+        {
+            GASObjectInterface *objVar = (*withStackArg)[iVar].GetObjectInterface();
+            if (objVar && objVar->HasMember(GetSC(), varnameArg, false))
+            {
+
+                if (objVar->IsASCharacter())
+                    resultArg->SetAsCharacter((GFxASCharacter *)objVar);
+                else
+                    resultArg->SetAsObject((GASObject *)objVar);
+                return true;
+            }
+        }
+    }
+
+    if (!Target)
+        return false;
+    if (Target->HasMember(GetSC(), varnameArg, false))
+    {
+        resultArg->SetAsCharacter(Target);
+        return true;
+    }
+
+    GASObject *globalVar = GetGC()->pGlobal;
+    if (globalVar && globalVar->HasMember(GetSC(), varnameArg, false))
+    {
+        resultArg->SetAsObject(globalVar);
+        return true;
+    }
+    return false;
+}
+
+// FUNCTION: 0x00933850
+GASLocalFrame *GASEnvironment::GetTopLocalFrame(int offset) const
+{
+    int count = LocalFrames.size() - offset;
+    if (count)
+        return LocalFrames[count - 1];
+    return 0;
+}
+
+// FUNCTION: 0x00933870 GASEnvironment::ParsePath
+
 // FUNCTION: 0x009339B0 StringTokenizer::NextToken
 
+// FUNCTION: 0x00933A40
+GASFunctionRef GASEnvironment::GetConstructor(GASBuiltinType classNameArg)
+{
+    GASValue ctorVar;
+    if (GetGC()->pGlobal->GetMemberRaw(GetSC(), GetBuiltin(classNameArg), &ctorVar) && ctorVar.IsFunction())
+    {
+        return ctorVar.ToFunction(this);
+    }
+    return 0;
+}
+
 // FUNCTION: 0x00933AC0 std::ghash_set::const_iterator::operator++
+
+// FUNCTION: 0x00933BA0 std::ghash_set<RecursionDescr>::clear
 
 // FUNCTION: 0x00933BE0 GFxLogBase<GASFnCall>::LogScriptMessage
 
@@ -1719,16 +1882,6 @@ GASWithStackEntry::GASWithStackEntry(GFxASCharacter *characterArg, int endArg)
     pObjectOrChar = static_cast<GRefCountBase<GFxCharacter> *>(characterArg);
     IsObject = 0;
     BlockEndPc = endArg;
-}
-
-GASObject *GASWithStackEntry::GetObject() const
-{
-    return IsObject ? static_cast<GASObject *>(pObjectOrChar.GetPtr()) : 0;
-}
-
-GFxASCharacter *GASWithStackEntry::GetCharacter() const
-{
-    return IsObject ? 0 : static_cast<GFxASCharacter *>(pObjectOrChar.GetPtr());
 }
 
 // FUNCTION: 0x00933D90 GASEnvironment::Top
@@ -1834,8 +1987,6 @@ bool GAS_Invoke(const GASValue &method, GASValue *presult, const GASValue &thisP
 }
 
 // FUNCTION: 0x009341E0 GASKeyAsObject::KeyListener::Update
-// FUNCTION: 0x00938FB0 GASKeyAsObject::KeyListener::OnKeyDown
-// FUNCTION: 0x00938FE0 GASKeyAsObject::KeyListener::OnKeyUp
 
 // FUNCTION: 0x00934200
 bool GASKeyAsObject::IsKeyDown(int codeArg)
@@ -1847,6 +1998,85 @@ bool GASKeyAsObject::IsKeyDown(int codeArg)
     }
     return false;
 }
+
+class StringTokenizer
+{
+    const char *Str;
+    const char *const EndStr;
+    const char *Delimiters;
+    GASString Token;
+
+    bool IsDelimiter(int chArg) const
+    {
+        return strchr(Delimiters, chArg) != 0;
+    }
+
+    const char *SkipDelimiters()
+    {
+        while (Str < EndStr)
+        {
+            if (!IsDelimiter(*Str))
+                break;
+            Str++;
+        }
+        return Str;
+    }
+
+  public:
+    StringTokenizer(GASStringContext *scArg, const char *strArg, const char *delimArg)
+        : Str(strArg), EndStr(strArg + strlen(strArg)), Delimiters(delimArg),
+          Token(scArg->GetBuiltin(GASBuiltin_empty_))
+    {
+    }
+    StringTokenizer(GASStringContext *scArg, const char *strArg, size_t strSizeArg, const char *delimArg)
+        : Str(strArg), EndStr(strArg + strSizeArg), Delimiters(delimArg), Token(scArg->GetBuiltin(GASBuiltin_empty_))
+    {
+    }
+    const char *SetDelimiters(const char *delimArg)
+    {
+        Delimiters = delimArg;
+        return delimArg;
+    }
+    bool NextToken(char *sepArg)
+    {
+        if (Str >= EndStr)
+            return false;
+        const char *pTokenVar;
+
+        pTokenVar = Str;
+
+        while (Str < EndStr)
+        {
+            if (IsDelimiter(*Str))
+                break;
+            Str++;
+        }
+        *sepArg = *Str;
+
+        if (pTokenVar != Str && Str <= EndStr)
+        {
+            size_t lastTokenSizeVar = (size_t)(Str - pTokenVar);
+            Token = Token.GetManager()->CreateString(pTokenVar, lastTokenSizeVar);
+        }
+        else
+        {
+            Token = Token.GetManager()->CreateEmptyString();
+        }
+
+        ++Str;
+        return true;
+    }
+
+    const GASString &GetToken() const
+    {
+        return Token;
+    }
+
+    StringTokenizer &operator=(const StringTokenizer &)
+    {
+        return *this;
+    }
+};
 
 // FUNCTION: 0x00934280
 bool GASKeyAsObject::IsKeyToggled(int codeArg)
@@ -1891,6 +2121,125 @@ void GASKeyAsObject::KeyIsToggled(const GASFnCall &fnArg)
     GASSERT(koVar);
 
     fnArg.Result->SetBool(koVar->IsKeyToggled(codeVar));
+}
+
+// FUNCTION: 0x00932020 GASObjectInterface::MemberVisitor::`scalar deleting destructor'
+// FUNCTION: 0x009343E0
+void GAS_GlobalASSetPropFlags(const GASFnCall &fnArg)
+{
+    UInt versionVar = fnArg.Env->GetVersion();
+
+    GASSERT(fnArg.NArgs == 3 || fnArg.NArgs == 4);
+    GASSERT((versionVar == 5) ? (fnArg.NArgs == 3) : true);
+
+    GASObjectInterface *const obj = fnArg.Arg(0).ToObjectInterface(fnArg.Env);
+    if (!obj)
+        return;
+
+    const GASValue &arg1Var = fnArg.Arg(1);
+    GPtr<GASArrayObject> ropsVar;
+
+    if (arg1Var.IsString())
+    {
+
+        ropsVar = GASStringProto::StringSplit(fnArg.Env, arg1Var.ToString(fnArg.Env), ",");
+    }
+    else if (arg1Var.IsObject())
+    {
+        GASObject *_propsVar = fnArg.Arg(1).ToObject(fnArg.Env);
+        if (_propsVar == NULL)
+        {
+            GASSERT(fnArg.Arg(1).GetType() == GASValue::NULLTYPE);
+        }
+        else if (_propsVar->GetObjectType() == GASObject::Object_Array)
+            ropsVar = static_cast<GASArrayObject *>(_propsVar);
+        else if (_propsVar->GetObjectType() == GASObject::Object_String)
+            ropsVar = GASStringProto::StringSplit(fnArg.Env, arg1Var.ToString(fnArg.Env), ",");
+        else
+            return;
+    }
+    else if (!arg1Var.IsNull())
+        return;
+
+    UByte setTrueVar = (UByte)(fnArg.Arg(2).ToInt32(fnArg.Env) & GASPropFlags::PropFlag_Mask);
+
+    UByte setFalseVar = (UByte)((fnArg.NArgs == 3 ? (versionVar == 5 ? ~0 : 0) : fnArg.Arg(3).ToUInt32(fnArg.Env)) &
+                                GASPropFlags::PropFlag_Mask);
+
+    GASStringContext *scVar = fnArg.Env->GetSC();
+
+    if (!ropsVar)
+    {
+
+        struct MemberVisitor : GASObjectInterface::MemberVisitor
+        {
+            GASObjectInterface *obj;
+            GASStringContext *pSC;
+            UByte SetTrue, SetFalse;
+
+            // FUNCTION: 0x00931FF0
+            MemberVisitor(GASStringContext *scArg, GASObjectInterface *_objArg, UByte setTrueArg, UByte setFalseArg)
+                : obj(_objArg), pSC(scArg), SetTrue(setTrueArg), SetFalse(setFalseArg)
+            {
+            }
+
+            // FUNCTION: 0x00930980
+            virtual void Visit(const GASString &nameArg, const GASValue &, UByte flagsArg)
+            {
+                GASPropFlags flVar(flagsArg);
+                flVar.SetFlags(SetTrue, SetFalse);
+                obj->SetMemberFlags(pSC, nameArg, flVar.Flags);
+            }
+        } visitorVar(scVar, obj, setTrueVar, setFalseVar);
+
+        obj->VisitMembers(scVar, &visitorVar, GASObject::VisitMember_DontEnum);
+    }
+    else
+    {
+        for (int iVar = 0, nVar = ropsVar->GetSize(); iVar < nVar; ++iVar)
+        {
+            const GASValue *elemVar = ropsVar->GetElementPtr(iVar);
+            if (elemVar == 0)
+                continue;
+
+            GASString keyVar = elemVar->ToString(fnArg.Env);
+            GASMember memberVar;
+            if (obj->FindMember(scVar, keyVar, &memberVar))
+            {
+                GASPropFlags flVar = memberVar.GetMemberFlags();
+                flVar.SetFlags(setTrueVar, setFalseVar);
+
+                obj->SetMemberFlags(scVar, keyVar, flVar.Flags);
+            }
+        }
+    }
+}
+
+void GASEnvironment::ForceReleaseLocalFrames()
+{
+    for (UPInt frameIdx = 0; frameIdx < LocalFrames.size(); ++frameIdx)
+    {
+        if (LocalFrames[frameIdx])
+            LocalFrames[frameIdx]->ReleaseFramesForLocalFuncs();
+    }
+}
+
+void GASEnvironment::Reset()
+{
+    ForceReleaseLocalFrames();
+
+    Stack.Reset();
+    UInt iVar;
+    for (iVar = 0; iVar < sizeof(GlobalRegister) / sizeof(GlobalRegister[0]); ++iVar)
+    {
+        GlobalRegister[iVar].SetUndefined();
+    }
+    LocalRegister.resize(0);
+    IsInvalidTarget = false;
+
+    CallStack.Reset();
+    RecursionGuards.resize(0);
+    LocalFrames.resize(0);
 }
 
 // FUNCTION: 0x009346C0
@@ -1954,8 +2303,7 @@ GASValue *GASEnvironment::LocalRegisterPtr(UInt regArg)
 }
 
 // FUNCTION: 0x00934930
-inline __declspec(noinline) GFxASCharacter *GASEnvironment::FindTarget(const GASString &athArg,
-                                                                       UInt excludeFlagsArg) const
+GFxASCharacter *GASEnvironment::FindTarget(const GASString &athArg, UInt excludeFlagsArg) const
 {
     if (athArg.IsEmpty())
         return IsInvalidTarget ? NULL : Target;
@@ -2012,6 +2360,13 @@ inline __declspec(noinline) GFxASCharacter *GASEnvironment::FindTarget(const GAS
 
 // FUNCTION: 0x00934A90 std::garray_cc<GASString>::resize_impl
 
+// FUNCTION: 0x00934B50 std::garray<GASUnknown_00934B50>::resize_impl
+template void GTL::garray<GASUnknown_00934B50>::resize_impl(UPInt);
+
+// From src/ThirdParty_Scaleform/0x00934BF0_FUN_00934BF0.cpp
+// FUNCTION: 0x00934BF0 std::garray<GASWithStackEntry>::resize_impl
+template void GTL::garray<GASWithStackEntry>::resize_impl(UPInt);
+
 // FUNCTION: 0x00934CD0 std::garray_cc<GASAsFunctionObject::ArgSpec>::resize_impl
 
 void GASEnvironment::LogScriptMessage(const char *fmtArg, ...) const
@@ -2024,6 +2379,10 @@ void GASEnvironment::LogScriptMessage(const char *fmtArg, ...) const
         GetLog()->LogMessageVarg(Log_ScriptMessage, fmtArg, argListVar);
     va_end(argListVar);
 }
+
+// From src/ThirdParty_Scaleform/0x00934DA0_GArrayDataBase_Resize.cpp
+// FUNCTION: 0x00934DA0 std::garray<int>::resize_impl
+template void GTL::garray<int>::resize_impl(UPInt);
 
 // FUNCTION: 0x00934E10 std::ghashset_entry<std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>,std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>::node_hashf>::clear
 
@@ -2185,6 +2544,8 @@ bool GASEnvironment::GetVariableRaw(const GASString &varnameArg, GASValue *resul
     return false;
 }
 
+// FUNCTION: 0x00935070 std::ghash_set<GASValue>::find_index_core<GASString>
+
 // FUNCTION: 0x009350E0 std::ghash_set::find_index_core
 
 // FUNCTION: 0x00935150 std::ghash_set<std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>,std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>::node_hashf,std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>,std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>::node_hashf> >::find_index_core<GASString::NoCaseKey>
@@ -2308,84 +2669,16 @@ bool GASActionBuffer::ResolveFrameNumber(GASEnvironment *env, const GASValue &fr
     return success;
 }
 
-class StringTokenizer
+// FUNCTION: 0x00935650
+GFxASCharacter *GASEnvironment::FindTargetByValue(const GASValue &value)
 {
-    const char *Str;
-    const char *const EndStr;
-    const char *Delimiters;
-    GASString Token;
-
-    bool IsDelimiter(int chArg) const
-    {
-        return strchr(Delimiters, chArg) != 0;
-    }
-
-    const char *SkipDelimiters()
-    {
-        while (Str < EndStr)
-        {
-            if (!IsDelimiter(*Str))
-                break;
-            Str++;
-        }
-        return Str;
-    }
-
-  public:
-    StringTokenizer(GASStringContext *scArg, const char *strArg, const char *delimArg)
-        : Str(strArg), EndStr(strArg + strlen(strArg)), Delimiters(delimArg),
-          Token(scArg->GetBuiltin(GASBuiltin_empty_))
-    {
-    }
-    StringTokenizer(GASStringContext *scArg, const char *strArg, size_t strSizeArg, const char *delimArg)
-        : Str(strArg), EndStr(strArg + strSizeArg), Delimiters(delimArg), Token(scArg->GetBuiltin(GASBuiltin_empty_))
-    {
-    }
-    const char *SetDelimiters(const char *delimArg)
-    {
-        Delimiters = delimArg;
-        return delimArg;
-    }
-    bool NextToken(char *sepArg)
-    {
-        if (Str >= EndStr)
-            return false;
-        const char *pTokenVar;
-
-        pTokenVar = Str;
-
-        while (Str < EndStr)
-        {
-            if (IsDelimiter(*Str))
-                break;
-            Str++;
-        }
-        *sepArg = *Str;
-
-        if (pTokenVar != Str && Str <= EndStr)
-        {
-            size_t lastTokenSizeVar = (size_t)(Str - pTokenVar);
-            Token = Token.GetManager()->CreateString(pTokenVar, lastTokenSizeVar);
-        }
-        else
-        {
-            Token = Token.GetManager()->CreateEmptyString();
-        }
-
-        ++Str;
-        return true;
-    }
-
-    const GASString &GetToken() const
-    {
-        return Token;
-    }
-
-    StringTokenizer &operator=(const StringTokenizer &)
-    {
-        return *this;
-    }
-};
+    if (value.GetType() == GASValue::CHARACTER)
+        return value.ToASCharacter(this);
+    if (value.GetType() == GASValue::STRING)
+        return FindTarget(value.ToString(this));
+    LogScriptError("Error: Invalid movie clip path; neither string nor object\n");
+    return 0;
+}
 
 // FUNCTION: 0x009356C0 std::garray_base<GASWithStackEntry,std::garray<GASWithStackEntry> >::operator=
 
@@ -2412,32 +2705,7 @@ inline GPtr<GASObject> GASEnvironment::OperatorNew(const GASString &classNameArg
     return 0;
 }
 
-void GASEnvironment::ForceReleaseLocalFrames()
-{
-    for (UPInt frameIdx = 0; frameIdx < LocalFrames.size(); ++frameIdx)
-    {
-        if (LocalFrames[frameIdx])
-            LocalFrames[frameIdx]->ReleaseFramesForLocalFuncs();
-    }
-}
-
-void GASEnvironment::Reset()
-{
-    ForceReleaseLocalFrames();
-
-    Stack.Reset();
-    UInt iVar;
-    for (iVar = 0; iVar < sizeof(GlobalRegister) / sizeof(GlobalRegister[0]); ++iVar)
-    {
-        GlobalRegister[iVar].SetUndefined();
-    }
-    LocalRegister.resize(0);
-    IsInvalidTarget = false;
-
-    CallStack.Reset();
-    RecursionGuards.resize(0);
-    LocalFrames.resize(0);
-}
+// FUNCTION: 0x009358D0 std::ghash_set<RecursionDescr>::find_index_core
 
 // FUNCTION: 0x00935940 std::ghash_set<std::ghash_node<GASFunctionObject *,int,std::gfixed_size_hash<GASFunctionObject *> >,std::ghash_node<GASFunctionObject *,int,std::gfixed_size_hash<GASFunctionObject *> >::node_hashf,std::ghash_node<GASFunctionObject *,int,std::gfixed_size_hash<GASFunctionObject *> >::node_althashf,std::ghashset_entry<std::ghash_node<GASFunctionObject *,int,std::gfixed_size_hash<GASFunctionObject *> >,std::ghash_node<GASFunctionObject *,int,std::gfixed_size_hash<GASFunctionObject *> >::node_hashf> >::set_raw_capacity
 
@@ -2456,6 +2724,15 @@ void GASLocalFrame::ReleaseFramesForLocalFuncs()
     }
     SuperThis = 0;
 }
+
+// FUNCTION: 0x00935A90 std::ghash_set<std::ghash_node<void const *,GASEnvironment::RecursionDescr,std::gidentity_hash<void const *> >,std::ghash_node<void const *,GASEnvironment::RecursionDescr,std::gidentity_hash<void const *> >::node_hashf,std::ghash_node<void const *,GASEnvironment::RecursionDescr,std::gidentity_hash<void const *> >::node_althashf,std::ghashset_entry<std::ghash_node<void const *,GASEnvironment::RecursionDescr,std::gidentity_hash<void const *> >,std::ghash_node<void const *,GASEnvironment::RecursionDescr,std::gidentity_hash<void const *> >::node_hashf> >::set_raw_capacity
+
+// FUNCTION: 0x00935BE0 std::ghash_set<RecursionDescr>::find_index_core<void const *>
+
+// From src/ThirdParty_Scaleform/0x00935C50_FUN_00935C50.cpp
+// FUNCTION: 0x00935C50 std::ghash_set::find_index_core
+template ptrdiff_t GASStringHash<GASLazyClassFactory>::container::find_index_core<GASString>(const GASString &,
+                                                                                             size_t) const;
 
 // FUNCTION: 0x00935CC0
 const GASAsFunctionObject::ArgSpec &GASAsFunctionObject::AddArg(int reg, const GASString &name)
@@ -2510,15 +2787,95 @@ GASString GASGlobalContext::FindClassName(GASEnvironment *penv, GASObjectInterfa
     return GetBuiltin(GASBuiltin_unknown_);
 }
 
+// Reads the constant pool (ActionConstantPool) at startPc into Dictionary, once per buffer.
+// From src/ThirdParty_Scaleform/0x00935F40_FUN_00935F40.cpp
+// FUNCTION: 0x00935F40
+void GASActionBuffer::ProcessDeclDict(GASStringContext *psc, UInt startPc, UInt stopPc, GFxActionLogger &logger)
+{
+    const UByte *buffer = GetBufferPtr();
+    if (DeclDictProcessedAt == (int)startPc)
+        return;
+    if (DeclDictProcessedAt != -1)
+    {
+        if (logger.IsVerboseActionErrors())
+            logger.LogScriptError("Error: ProcessDeclDict(%d, %d) - DeclDict was already processed at %d\n", startPc,
+                                  stopPc, DeclDictProcessedAt);
+        return;
+    }
+    DeclDictProcessedAt = startPc;
+    UInt count = buffer[startPc + 3] | (buffer[startPc + 4] << 8);
+    UInt i = startPc + 2;
+    Dictionary.resize(count);
+    for (UInt ct = 0; ct < count; ct++)
+    {
+        Dictionary[ct] = psc->CreateString((const char *)&buffer[i + 3]);
+        while (buffer[i + 3])
+        {
+            if (i >= stopPc)
+            {
+                if (logger.IsVerboseActionErrors())
+                    logger.LogScriptError("Error: Action buffer dict length exceeded\n");
+                for (; ct < count; ct++)
+                    Dictionary[ct] = psc->CreateString("<invalid>");
+                return;
+            }
+            i++;
+        }
+        i++;
+    }
+}
+
+// FUNCTION: 0x00936110
+void GASEnvironment::UnwindTryBlocks(UInt pc, int *ptryBlocksCount)
+{
+    int n = *ptryBlocksCount;
+    if (n > 0)
+    {
+        for (; unkB4.size() > 0 && n >= 0; --n)
+        {
+            const GASUnknown_00934B50 &tb = unkB4[unkB4.size() - 1];
+            if (pc >= (UInt)tb.StartPc &&
+                pc < tb.StartPc + (UInt)(UInt16)(tb.pActionData[1] | (tb.pActionData[2] << 8)))
+                return;
+            --(*ptryBlocksCount);
+            unkB4.resize(unkB4.size() - 1);
+        }
+    }
+}
+
+// FUNCTION: 0x00936190
+GASUnknown_00934B50 GASEnvironment::PopTryBlock()
+{
+    const UPInt size = unkB4.size();
+    GASUnknown_00934B50 block = unkB4[size - 1];
+    unkB4.resize(size - 1);
+    return block;
+}
+
 // FUNCTION: 0x009361D0 std::garray_base<GASWithStackEntry,std::garray<GASWithStackEntry> >::push_back
 
 // FUNCTION: 0x00936220 GASPagedStack<GPtr<GASFunctionObject> >::PopPage
 
+// From src/ThirdParty_Scaleform/0x009362A0_FUN_009362A0.cpp
+// FUNCTION: 0x009362A0 std::garray_base<unsigned int,std::garray<unsigned int> >::garray_base
+template GTL::garray_base<unsigned int, GTL::garray<unsigned int> >::garray_base(
+    const GTL::garray_base<unsigned int, GTL::garray<unsigned int> > &);
+
 // FUNCTION: 0x00936340 std::ghash_set<GASFunctionRef>::set_raw_capacity
+
+// GASEnvironment::RecursionGuardHash's container::remove_alt<const void *>. Written on the real template
+// (`template void GASEnvironment::RecursionGuardHash::container::remove_alt<const void *>(const void *const &);`)
+// it compiles to the same bytes, but its entry copy (ghashset_entry's copy constructor) is folded into
+// 0x00933D70, which the address library names only Math::Vector4f's copy constructor; the local form below
+// keeps that name until the library records the fold.
+
+// FUNCTION: 0x009364A0 std::ghash_set::remove_alt
 
 // FUNCTION: 0x00936560 std::ghash_set::find_index_core
 
 // FUNCTION: 0x00936610 std::ghash_set<std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>,std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>::node_hashf,std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>,std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>::node_hashf> >::check_expand
+
+// FUNCTION: 0x00936650 std::ghash_set<GASValue>::set_raw_capacity
 
 // FUNCTION: 0x009367C0 std::ghash_set<std::ghash_node<GASFunctionObject *,int,std::gfixed_size_hash<GASFunctionObject *> >,std::ghash_node<GASFunctionObject *,int,std::gfixed_size_hash<GASFunctionObject *> >::node_hashf,std::ghash_node<GASFunctionObject *,int,std::gfixed_size_hash<GASFunctionObject *> >::node_althashf,std::ghashset_entry<std::ghash_node<GASFunctionObject *,int,std::gfixed_size_hash<GASFunctionObject *> >,std::ghash_node<GASFunctionObject *,int,std::gfixed_size_hash<GASFunctionObject *> >::node_hashf> >::add<std::ghash_node<GASFunctionObject *,int,std::gfixed_size_hash<GASFunctionObject *> > >
 
@@ -2569,6 +2926,13 @@ void GASActionBufferData::Read(GFxStream *inArg)
     GASSERT(Buffer[Buffer.size() - 1] == 0);
 }
 
+// From src/ThirdParty_Scaleform/0x00936C90_FUN_00936C90.cpp
+// FUNCTION: 0x00936C90
+void GASEnvironment::PushTryBlock(const GASUnknown_00934B50 &block)
+{
+    unkB4.push_back(block);
+}
+
 // FUNCTION: 0x00936CD0 GASPagedStack<GASValue>::Pop
 
 // FUNCTION: 0x00936D10 std::garray<GASWithStackEntry>::~garray<GASWithStackEntry>
@@ -2577,13 +2941,135 @@ void GASActionBufferData::Read(GFxStream *inArg)
 
 // FUNCTION: 0x00936D90 GASPagedStack::Pop
 
+// FUNCTION: 0x00936DD0 std::garray<std::ghash_uncached<void const *,GASEnvironment::RecursionDescr,std::gidentity_hash<void const *> > >::resize_impl
+
+// FUNCTION: 0x00936EC0 GASEnvironment::Push<int>
+template void GASEnvironment::Push<int>(const int &);
+
+// FUNCTION: 0x00936EF0 GASEnvironment::Push<enum GASValue::type>
+template void GASEnvironment::Push<GASValue::type>(const GASValue::type &);
+
+// FUNCTION: 0x00936F20 GASEnvironment::Push<bool>
+
+// FUNCTION: 0x00936F50 GASEnvironment::Push<double>
+
+// FUNCTION: 0x00936F80 GASEnvironment::Push<GASString>
+
 // FUNCTION: 0x00936FC0 GASEnvironment::Push<GASObject *>
 
 // FUNCTION: 0x00936FF0 GASEnvironment::Push<float>
 
 // FUNCTION: 0x00937030 std::ghash_set<std::ghash_node<GASFunctionObject *,int,std::gfixed_size_hash<GASFunctionObject *> >,std::ghash_node<GASFunctionObject *,int,std::gfixed_size_hash<GASFunctionObject *> >::node_hashf,std::ghash_node<GASFunctionObject *,int,std::gfixed_size_hash<GASFunctionObject *> >::node_althashf,std::ghashset_entry<std::ghash_node<GASFunctionObject *,int,std::gfixed_size_hash<GASFunctionObject *> >,std::ghash_node<GASFunctionObject *,int,std::gfixed_size_hash<GASFunctionObject *> >::node_hashf> >::add<std::ghash_node<GASFunctionObject *,int,std::gfixed_size_hash<GASFunctionObject *> >::node_ref>
 
+// FUNCTION: 0x00937190 std::ghash_set<RecursionDescr>::add<node_ref>
+
 // FUNCTION: 0x009372E0 std::ghash_set::add
+
+// FUNCTION: 0x00937660 GASActionBuffer::GASActionBuffer
+
+bool GAS_InvokeParsed(const char *methodName, GASValue *result, GASObjectInterface *pthis, GASEnvironment *penv,
+                      const char *methodArgFmt, va_list args);
+
+// Parses invocation arguments, reverses them on the stack, invokes the target,
+// and pops them.
+// From src/ThirdParty_Scaleform/0x009376C0_FUN_009376C0.cpp
+// FUNCTION: 0x009376C0
+bool GAS_InvokeParsed(const GASValue &method, GASValue *presult, GASObjectInterface *pthisPtr, GASEnvironment *penv,
+                      const char *pmethodArgFmt, va_list args, const char *pmethodName)
+{
+    UInt nargs = 0;
+    double number;
+
+    if (pmethodArgFmt)
+    {
+        const int base = penv->GetTopIndex();
+        const char *p = pmethodArgFmt;
+        for (char c = *p++; c != 0; c = *p++)
+        {
+            if (c == '%')
+            {
+                c = *p++;
+                if (c == 'd')
+                {
+                    penv->Push(va_arg(args, int));
+                }
+                else if (c == 'u')
+                {
+                    penv->Push(GASValue());
+                }
+                else if (c == 'n')
+                {
+                    penv->Push(GASValue::NULLTYPE);
+                }
+                else if (c == 'b')
+                {
+                    penv->Push(va_arg(args, int) != 0);
+                }
+                else if (c == 'f')
+                {
+                    number = va_arg(args, double);
+                    penv->Push(number);
+                }
+                else if (c == 'h')
+                {
+                    c = *p++;
+                    if (c == 'f')
+                    {
+                        number = va_arg(args, double);
+                        penv->Push(number);
+                    }
+                    else
+                    {
+                        penv->LogScriptError("Error: InvokeParsed('%s','%s') - invalid format '%%h%c'\n", pmethodName,
+                                             pmethodArgFmt, c);
+                    }
+                }
+                else if (c == 's')
+                {
+                    penv->Push(penv->CreateString(va_arg(args, const char *)));
+                }
+                else if (c == 'l')
+                {
+                    c = *p++;
+                    if (c == 's')
+                    {
+                        penv->Push(penv->CreateString(va_arg(args, const wchar_t *)));
+                    }
+                    else
+                    {
+                        penv->LogScriptError("Error: InvokeParsed('%s','%s') - invalid format '%%l%c'\n", pmethodName,
+                                             pmethodArgFmt, c);
+                    }
+                }
+                else
+                {
+                    penv->LogScriptError("Error: InvokeParsed('%s','%s') - invalid format '%%%c'\n", pmethodName,
+                                         pmethodArgFmt, c);
+                }
+            }
+            else
+            {
+                penv->LogScriptError("Error: InvokeParsed('%s','%s') - invalid char '%c'\n", pmethodName, pmethodArgFmt,
+                                     c);
+            }
+            while (*p && (*p == ' ' || *p == '\t' || *p == ','))
+                ++p;
+        }
+
+        nargs = (UInt)(penv->GetTopIndex() - base);
+        int half = (int)nargs >> 1;
+        UInt low = 0, high = nargs;
+        for (int i = 0; i < half; ++i, ++low, --high)
+        {
+            GTL::gswap(penv->Bottom(base + low + 1), penv->Bottom(base + high));
+        }
+    }
+
+    int top = penv->GetTopIndex();
+    bool invoked = GAS_Invoke(method, presult, pthisPtr, penv, nargs, top, pmethodName);
+    penv->Drop(nargs);
+    return invoked;
+}
 
 // FUNCTION: 0x00937A90
 void GASKeyAsObject::CleanupListeners()
@@ -2739,15 +3225,61 @@ void GSTDCALL GFx_DoInitActionLoader(GFxLoadProcess *pArg, const GFxTagInfo &tag
     pArg->AddInitAction(GFxResourceId(spriteCharacterIdVar), daVar);
 }
 
+// FUNCTION: 0x009382C0
+bool GASEnvironment::GetMember(GASObjectInterface *pobj, const GASString &name, GASValue *pval)
+{
+    bool rv = pobj->GetMember(this, name, pval);
+    if (rv && pval->IsProperty())
+    {
+        GPtr<GFxASCharacter> pch = pobj->ToASCharacter();
+        pval->GetPropertyValue(this, pch ? pch.GetPtr() : pobj, pval);
+    }
+    else if (pval->IsResolveHandler())
+    {
+        GASFunctionRef resolveHandler = pval->ToResolveHandler();
+        Push(name);
+        GPtr<GFxASCharacter> pch = pobj->ToASCharacter();
+        pval->SetUndefined();
+        resolveHandler.Invoke(GASFnCall(pval, pch ? pch.GetPtr() : pobj, this, 1, GetTopIndex()));
+        Drop1();
+        rv = true;
+    }
+    return rv;
+}
+
+// FUNCTION: 0x00938450
+bool GASEnvironment::GetMember(GASObjectInterface *pobj, const GASValue &name, GASValue *pval)
+{
+    bool rv = pobj->GetMember(this, name, pval);
+    if (rv && pval->IsProperty())
+    {
+        GPtr<GFxASCharacter> pch = pobj->ToASCharacter();
+        pval->GetPropertyValue(this, pch ? pch.GetPtr() : pobj, pval);
+    }
+    else if (pval->IsResolveHandler())
+    {
+        GASFunctionRef resolveHandler = pval->ToResolveHandler();
+        Push(name);
+        GPtr<GFxASCharacter> pch = pobj->ToASCharacter();
+        pval->SetUndefined();
+        resolveHandler.Invoke(GASFnCall(pval, pch ? pch.GetPtr() : pobj, this, 1, GetTopIndex()));
+        Drop1();
+        rv = true;
+    }
+    return rv;
+}
+
 // FUNCTION: 0x009385D0 GASPagedStack::Pop2
 
 // FUNCTION: 0x00938630 GASPagedStack<GASValue>::Pop3
 
 // FUNCTION: 0x009386A0 GASStringHash<GASFunctionRef>::get_CaseInsensitive
 
-// FUNCTION: 0x00938760 GASStringHash<>::find_CaseInsensitive
+// FUNCTION: 0x00938760 GASStringHash<GASFunctionRef>::find_CaseInsensitive
 
 // FUNCTION: 0x009387C0 std::ghash_set<>::set<std::ghash_node<GASFunctionObject *,int,std::gfixed_size_hash<GASFunctionObject *> >::node_ref>
+
+// FUNCTION: 0x00938840 std::ghash_set<std::ghash_node<void const *,GASEnvironment::RecursionDescr,std::gidentity_hash<void const *> >,std::ghash_node<void const *,GASEnvironment::RecursionDescr,std::gidentity_hash<void const *> >::node_hashf,std::ghash_node<void const *,GASEnvironment::RecursionDescr,std::gidentity_hash<void const *> >::node_althashf,std::ghashset_entry<std::ghash_node<void const *,GASEnvironment::RecursionDescr,std::gidentity_hash<void const *> >,std::ghash_node<void const *,GASEnvironment::RecursionDescr,std::gidentity_hash<void const *> >::node_hashf> >::set<std::ghash_node<void const *,GASEnvironment::RecursionDescr,std::gidentity_hash<void const *> >::node_ref>
 
 // FUNCTION: 0x00938AC0
 void GASKeyAsObject::NotifyListeners(GASStringContext *scArg, int codeArg, UByte asciiArg, UInt32 wcharCodeArg,
@@ -2786,6 +3318,21 @@ void GASKeyAsObject::NotifyListeners(GASStringContext *scArg, int codeArg, UByte
     }
 }
 
+// FUNCTION: 0x00938CB0
+void GASEnvironment::RecursionGuardEnd(RecursionType typeArg, const void *trArg)
+{
+    GASSERT(int(typeArg) < int(RecursionGuards.size()));
+    RecursionDescr *pVar;
+    if ((pVar = RecursionGuards[typeArg].get(trArg)) != NULL)
+    {
+        GASSERT(pVar->CurLevel);
+        if (--pVar->CurLevel == 0)
+            RecursionGuards[typeArg].remove(trArg);
+    }
+    else
+        GASSERT(0);
+}
+
 // From src/ThirdParty_Scaleform/0x00938D10_FUN_00938D10.cpp
 // FUNCTION: 0x00938D10
 void __fastcall FUN_00938D10(GASLocalFrame *self)
@@ -2810,11 +3357,54 @@ GASLocalFrame::~GASLocalFrame()
 {
 }
 
+// FUNCTION: 0x00938FB0 GASKeyAsObject::KeyListener::OnKeyDown
+
+// FUNCTION: 0x00938FE0 GASKeyAsObject::KeyListener::OnKeyUp
+
+// From src/ThirdParty_Scaleform/0x00939010_FUN_00939010.cpp
+// FUNCTION: 0x00939010
+GASLazyClassFactory *GASGlobalContext::FindLazyClassFactory(GASString name) const
+{
+    GASStringHash<GASLazyClassFactory> *table =
+        reinterpret_cast<GASStringHash<GASLazyClassFactory> *>((char *)this + 0x278);
+    GASLazyClassFactory *entry = table->get_CaseCheck(name, true);
+    if (entry)
+        return entry;
+    return 0;
+}
+
 // FUNCTION: 0x00939080 GASGlobalContext::UnregisterClassA
 
 // FUNCTION: 0x00939120 GASGlobalContext::FindRegisteredClass
 
 // FUNCTION: 0x00939190 GASGlobalContext::UnregisterAllClasses
+
+// Looks up a lazy class entry in GASGlobalContext (+0x278) by GASString (passed
+// by value).
+// FUNCTION: 0x009391B0
+GASValue *GASEnvironment::FindLocal(const GASString &varnameArg)
+{
+    if (LocalFrames.size() > 0)
+    {
+        GPtr<GASLocalFrame> localFrameVar = GetTopLocalFrame();
+        if (!localFrameVar)
+            return 0;
+        do
+        {
+            GASValue *trVar = localFrameVar->Variables.get_CaseCheck(varnameArg, IsCaseSensitive());
+            if (trVar)
+                return trVar;
+            int version = (int)GetVersion();
+            if (version >= 5 &&
+                GetBuiltin(GASBuiltin_arguments).CompareBuiltIn_CaseCheck(varnameArg, IsCaseSensitive()))
+                break;
+            if (version >= 6 && GetBuiltin(GASBuiltin_super).CompareBuiltIn_CaseCheck(varnameArg, IsCaseSensitive()))
+                break;
+            localFrameVar = localFrameVar->PrevFrame;
+        } while (localFrameVar);
+    }
+    return 0;
+}
 
 // FUNCTION: 0x00939360
 GASLocalFrame *GASEnvironment::CreateNewLocalFrame()
@@ -2824,6 +3414,29 @@ GASLocalFrame *GASEnvironment::CreateNewLocalFrame()
     return frameVar;
 }
 
+// FUNCTION: 0x00939400
+bool GASEnvironment::RecursionGuardStart(RecursionType typeArg, const void *trArg, int maxRecursionAllowedArg)
+{
+    if (int(typeArg) >= int(RecursionGuards.size()))
+    {
+        RecursionGuards.resize(typeArg + 1);
+    }
+    RecursionDescr *pVar;
+    if ((pVar = RecursionGuards[typeArg].get(trArg)) == NULL)
+    {
+        RecursionGuards[typeArg].set(trArg, RecursionDescr(maxRecursionAllowedArg));
+    }
+    else
+    {
+        if (pVar->CurLevel >= pVar->MaxRecursionLevel)
+        {
+            return false;
+        }
+        ++pVar->CurLevel;
+    }
+    return true;
+}
+
 // FUNCTION: 0x009394B0 GASStringHash<GASFunctionRef>::set_CaseCheck
 
 // FUNCTION: 0x00939530
@@ -2831,8 +3444,26 @@ GASGlobalContext::~GASGlobalContext()
 {
 }
 
+// From src/ThirdParty_Scaleform/0x00939590_FUN_00939590.cpp
+// FUNCTION: 0x00939590
+GASObject *GASGlobalContext::ResolveFunctionName(const GASString &className) const
+{
+    GASLazyClassFactory *pfactory = FindLazyClassFactory(className);
+    if (pfactory)
+    {
+        if (!pfactory->pOwner)
+        {
+            GASFunctionRef ctor = pfactory->pCreateFunc(const_cast<GASGlobalContext *>(this));
+            pfactory = FindLazyClassFactory(className);
+            pfactory->pOwner = ctor.GetObjectPtr();
+        }
+        return pfactory->pOwner;
+    }
+    return 0;
+}
+
 // FUNCTION: 0x00939640
-inline __declspec(noinline) GPtr<GASObject> GASGlobalContext::GetPrototype(GASBuiltinType type) const
+GPtr<GASObject> GASGlobalContext::GetPrototype(GASBuiltinType type) const
 {
     const GPtr<GASObject> *pproto = Prototypes.get(type);
     if (!pproto)
@@ -2844,6 +3475,167 @@ inline __declspec(noinline) GPtr<GASObject> GASGlobalContext::GetPrototype(GASBu
 }
 
 // FUNCTION: 0x009396F0 GASGlobalContext::RegisterClass
+
+// Same-TU partners from GFxAction.cpp (VC8 c2.dll compiles whole TU bottom-up)
+bool GASEnvironment::ParsePath(GASStringContext *scArg, const GASString &varPathArg, GASString *pathArg,
+                               GASString *varArg)
+{
+
+    int colonIndexVar = -1;
+    const char *cstrVar = varPathArg.ToCStr();
+    const char *pVar;
+
+    if ((pVar = strchr(cstrVar, ':')) != 0)
+        colonIndexVar = int(pVar - cstrVar);
+    else
+    {
+        if ((pVar = strrchr(cstrVar, '.')) != 0)
+            colonIndexVar = int(pVar - cstrVar);
+        else
+        {
+            if ((pVar = strrchr(cstrVar, '/')) == 0)
+                return false;
+        }
+    }
+
+    if (colonIndexVar >= 0)
+        *varArg = scArg->CreateString(varPathArg.ToCStr() + colonIndexVar + 1);
+    else
+        *varArg = scArg->GetBuiltin(GASBuiltin_empty_);
+
+    if (colonIndexVar > 0)
+    {
+        if (varPathArg[colonIndexVar - 1] == '/')
+        {
+
+            colonIndexVar--;
+        }
+    }
+
+    if (colonIndexVar >= 0)
+        *pathArg = scArg->CreateString(varPathArg.ToCStr(), colonIndexVar);
+    else
+        *pathArg = varPathArg;
+
+    return true;
+}
+
+// FUNCTION: 0x00939720
+bool GASEnvironment::IsAvailable(const GASString &varnameArg, const GTL::garray<GASWithStackEntry> *withStackArg) const
+{
+    if (varnameArg.IsEmpty())
+        return false;
+
+    GFxASCharacter *targetVar = Target;
+    GASString athVar(GetBuiltin(GASBuiltin_empty_));
+    GASString varVar(GetBuiltin(GASBuiltin_empty_));
+    GASValue valVar;
+    GASStringContext *scVar = GetSC();
+
+    GetVarParams params = {&varnameArg, &valVar, withStackArg, NULL, NULL, NoLogOutput};
+    if (GetVariable(&params))
+        return true;
+
+    if (ParsePath(scVar, varnameArg, &athVar, &varVar))
+    {
+        if ((targetVar = FindTarget(athVar, NoLogOutput)) == 0)
+            return 0;
+        return targetVar->GetMemberRaw(scVar, varVar, &valVar);
+    }
+
+    if (withStackArg)
+    {
+        for (int iVar = (int)withStackArg->size() - 1; iVar >= 0; iVar--)
+        {
+            GASObjectInterface *objVar = (*withStackArg)[iVar].GetObjectInterface();
+
+            if (objVar && objVar->GetMemberRaw(scVar, varnameArg, &valVar))
+                return true;
+        }
+    }
+
+    if (FindLocal(varnameArg))
+        return true;
+    if (Target && Target->GetMemberRaw(scVar, varnameArg, &valVar))
+        return true;
+
+    if (IsCaseSensitive())
+    {
+        if (GetBuiltin(GASBuiltin_this) == varnameArg || GetBuiltin(GASBuiltin__root) == varnameArg ||
+            GetBuiltin(GASBuiltin__global) == varnameArg)
+            return true;
+    }
+    else
+    {
+        varnameArg.ResolveLowercase();
+        if (GetBuiltin(GASBuiltin_this).CompareBuiltIn_CaseInsensitive_Unchecked(varnameArg) ||
+            GetBuiltin(GASBuiltin__root).CompareBuiltIn_CaseInsensitive_Unchecked(varnameArg) ||
+            GetBuiltin(GASBuiltin__global).CompareBuiltIn_CaseInsensitive_Unchecked(varnameArg))
+            return true;
+    }
+
+    if (varnameArg[0] == '_')
+    {
+        const char *tailVar = 0;
+        SInt levelVar = GFxMovieRoot::ParseLevelName(varnameArg.ToCStr(), &tailVar, IsCaseSensitive());
+        if ((levelVar != -1) && !*tailVar)
+        {
+            if (Target->GetLevelMovie(levelVar))
+                return true;
+        }
+    }
+
+    GASObject *globalVar = GetGC()->pGlobal;
+    if (globalVar && globalVar->GetMemberRaw(scVar, varnameArg, &valVar))
+        return true;
+
+    return false;
+}
+
+// FUNCTION: 0x00939AB0
+void GASEnvironment::SetVariableRaw(const GASString &varnameArg, const GASValue &valArg,
+                                    const GTL::garray<GASWithStackEntry> *withStackArg)
+{
+    if (withStackArg)
+    {
+
+        for (int iVar = (int)withStackArg->size() - 1; iVar >= 0; iVar--)
+        {
+            GASObjectInterface *objVar = (*withStackArg)[iVar].GetObjectInterface();
+            GASValue dummyVar;
+            if (objVar && objVar->GetMember(this, varnameArg, &dummyVar))
+            {
+
+                objVar->SetMember(this, varnameArg, valArg);
+                return;
+            }
+        }
+    }
+
+    GASValue *valueVar = FindLocal(varnameArg);
+    if (valueVar)
+    {
+
+        *valueVar = valArg;
+        return;
+    }
+
+    GASSERT(Target);
+    Target->SetMember(this, varnameArg, valArg);
+}
+
+static inline bool FindLocalValue(const GASEnvironment *env, const GASString &varname, GASValue *pvalue)
+{
+    const GASValue *plocal = env->FindLocal(varname);
+    if (plocal && pvalue)
+    {
+        *pvalue = *plocal;
+        return true;
+    }
+    return plocal != 0;
+}
+
+// FUNCTION: 0x00939BB0 GASStringHash<GASValue>::set_CaseCheck
 
 // FUNCTION: 0x00939C30
 GASSuperObject::GASSuperObject(GASObject *superProtoArg, GASObjectInterface *_thisArg, const GASFunctionRef &ctorArg)
@@ -2986,6 +3778,115 @@ inline bool GASGlobalObject::SetMember(GASEnvironment *envArg, const GASString &
     return GASObject::SetMember(envArg, nameArg, valArg, flagsArg);
 }
 
+// FUNCTION: 0x0093A830
+void GASEnvironment::AddLocal(const GASString &name, const GASValue &value)
+{
+    GPtr<GASLocalFrame> frame = LocalFrames[LocalFrames.size() - 1];
+    if (frame)
+        frame->Variables.set_CaseCheck(name, value, IsCaseSensitive());
+}
+
+// FUNCTION: 0x0093A890
+void GASEnvironment::DeclareLocal(const GASString &varnameArg)
+{
+    if (LocalFrames.size() == 0)
+        return;
+    if (!LocalFrames[LocalFrames.size() - 1])
+        return;
+
+    GASValue *valueVar = FindLocal(varnameArg);
+    if (!valueVar)
+    {
+
+        GASSERT(varnameArg.GetSize() > 0);
+
+        AddLocal(varnameArg, GASValue());
+    }
+    else
+    {
+    }
+}
+
+// FUNCTION: 0x0093A8F0
+GASObject *GASEnvironment::OperatorNew(const GASFunctionRef &constructorArg, int nargsArg, int argsTopOffArg)
+{
+    GASValue newObjValVar;
+
+    if (argsTopOffArg < 0)
+        argsTopOffArg = GetTopIndex();
+
+    if (nargsArg == 1 && constructorArg == GetConstructor(GASBuiltin_Object))
+    {
+        const GASValue &valVar = Top();
+        GASValue objValVar;
+        if (valVar.IsNumber() || valVar.IsBoolean() || valVar.IsString())
+        {
+            objValVar = PrimitiveToTempObject(0);
+        }
+        else if (valVar.IsObject() || valVar.IsCharacter())
+        {
+            objValVar = valVar;
+        }
+        if (!objValVar.IsUndefined())
+        {
+            GASObject *pobjVar = objValVar.ToObject(this);
+            if (pobjVar)
+                pobjVar->AddRef();
+            return pobjVar;
+        }
+    }
+
+    GPtr<GASObject> newObjVar;
+
+    GASValue prototypeValVar;
+    if (!constructorArg->GetMemberRaw(GetSC(), GetBuiltin(GASBuiltin_prototype), &prototypeValVar))
+    {
+        GPtr<GASObject> obj = GetGC()->GetPrototype(GASBuiltin_Object);
+        prototypeValVar.SetAsObject(obj);
+    }
+
+    GASObject *pprotoVar = prototypeValVar.ToObject(this);
+    GASFunctionRef ctorVar = constructorArg;
+    GASValue ctorValVar;
+    if (pprotoVar && pprotoVar->GetMemberRaw(GetSC(), GetBuiltin(GASBuiltin___constructor__), &ctorValVar))
+    {
+        if (ctorValVar.IsFunction() && !ctorValVar.ToFunction(this).IsNull())
+        {
+            ctorVar = ctorValVar.ToFunction(this);
+        }
+    }
+
+    newObjVar = *ctorVar->CreateNewObject(this);
+    if (newObjVar)
+    {
+        newObjVar->Set__proto__(GetSC(), prototypeValVar.ToObject(this));
+        newObjVar->Set__constructor__(GetSC(), constructorArg);
+    }
+    else
+    {
+        GASString className = GetGC()->FindClassName(this, constructorArg.GetObjectPtr());
+        GASString realClassName = GetGC()->FindClassName(this, ctorVar.GetObjectPtr());
+        LogScriptError("Error: %s::CreateNewObject returned NULL during creation "
+                       "of %s class instance.\n",
+                       realClassName.ToCStr(), className.ToCStr());
+        return NULL;
+    }
+
+    GASValue resultVar;
+    GAS_Invoke(constructorArg, &resultVar, newObjVar.GetPtr(), this, nargsArg, argsTopOffArg, 0);
+    newObjVar->AddRef();
+    return newObjVar.GetPtr();
+}
+
+// FUNCTION: 0x0093ACF0
+GASObject *GASEnvironment::OperatorNew(GASObject *package, const GASString &className, int nargs, int argsTopOff)
+{
+    GASValue value;
+    if (package->GetMember(this, className, &value) && value.IsFunction())
+        return OperatorNew(value.ToFunction(this), nargs, argsTopOff);
+    return 0;
+}
+
 // FUNCTION: 0x0093AD80 GASGlobalContext::AddBuiltinClassRegistry<GASArrayCtorFunction>
 
 // FUNCTION: 0x0093AE20 GASGlobalContext::AddBuiltinClassRegistry<GASNumberCtorFunction>
@@ -3026,6 +3927,20 @@ inline bool GASGlobalObject::SetMember(GASEnvironment *envArg, const GASString &
 
 // FUNCTION: 0x0093B960 GASGlobalContext::AddBuiltinClassRegistry<GASRectangleCtorFunction>
 
+#ifdef GFC_XML_EXPOSED
+#ifdef GFC_USE_XML
+#endif
+#endif
+#ifdef GFC_OS_WIN32
+#define snprintf _snprintf
+#endif
+#ifdef GFC_OS_WII
+#pragma opt_usedef_mem_limit 250
+#endif
+
+// The two-argument local lookup: copies the value when both it and the
+// destination exist.
+
 // FUNCTION: 0x0093BA00 GASGlobalContext::AddBuiltinClassRegistry<GASColorTransformCtorFunction>
 
 // FUNCTION: 0x0093BAA0 GASGlobalContext::AddBuiltinClassRegistry<GASCapabilitiesCtorFunction>
@@ -3035,6 +3950,12 @@ inline bool GASGlobalObject::SetMember(GASEnvironment *envArg, const GASString &
 // FUNCTION: 0x0093BBE0 GASGlobalContext::AddBuiltinClassRegistry<GASExternalInterfaceCtorFunction>
 
 // FUNCTION: 0x0093BC80 GASGlobalContext::AddBuiltinClassRegistry<GASBitmapDataCtorFunction>
+
+// FUNCTION: 0x0093BD20
+GASObject *GASEnvironment::OperatorNewRaw(const GASString &className, int nargs, int argsTopOff)
+{
+    return OperatorNew(GetGC()->pGlobal, className, nargs, argsTopOff);
+}
 
 // FUNCTION: 0x0093BD70 GASMovieClipObject::`scalar deleting destructor'
 
@@ -3169,161 +4090,53 @@ GASGlobalContext::GASGlobalContext(GFxMovieRoot *movie)
     pGlobal->VisitMembers(&sc, &visitor, GASObjectInterface::VisitMember_DontEnum);
 }
 
-// From src/ThirdParty_Scaleform/0x00939010_FUN_00939010.cpp
-// FUNCTION: 0x00939010
-GASLazyClassFactory *GASGlobalContext::FindLazyClassFactory(GASString name) const
+// FUNCTION: 0x0093CC30
+void GASEnvironment::SetLocal(const GASString &name, const GASValue &value)
 {
-    GASStringHash<GASLazyClassFactory> *table =
-        reinterpret_cast<GASStringHash<GASLazyClassFactory> *>((char *)this + 0x278);
-    GASLazyClassFactory *entry = table->get_CaseCheck(name, true);
-    if (entry)
-        return entry;
-    return 0;
+    if (LocalFrames.size() && LocalFrames[LocalFrames.size() - 1])
+    {
+        GASValue *local = FindLocal(name);
+        if (!local)
+            AddLocal(name, value);
+        else
+            *local = value;
+    }
 }
 
-// From src/ThirdParty_Scaleform/0x00939590_FUN_00939590.cpp
-// FUNCTION: 0x00939590
-GASObject *GASGlobalContext::ResolveFunctionName(const GASString &className) const
+// Looks up a stack value and constructs the corresponding object value.
+// From src/ThirdParty_Scaleform/0x0093CC80_FUN_0093CC80.cpp
+// FUNCTION: 0x0093CC80
+GASValue GASEnvironment::PrimitiveToTempObject(int index)
 {
-    GASLazyClassFactory *pfactory = FindLazyClassFactory(className);
-    if (pfactory)
+    GASValue &v = Top(index);
+    GASBuiltinType type;
+    UInt8 vt = v.GetType();
+    switch (vt)
     {
-        if (!pfactory->pOwner)
+    case GASValue::BOOLEAN:
+        type = GASBuiltin_Boolean;
+        break;
+    case GASValue::STRING:
+        type = GASBuiltin_String;
+        break;
+    default:
+        switch (vt)
         {
-            GASFunctionRef ctor = pfactory->pCreateFunc(const_cast<GASGlobalContext *>(this));
-            pfactory = FindLazyClassFactory(className);
-            pfactory->pOwner = ctor.GetObjectPtr();
+        case GASValue::NUMBER:
+            type = GASBuiltin_Number;
+            break;
+        default:
+            if (vt == GASValue::INTEGER)
+            {
+                type = GASBuiltin_Number;
+                break;
+            }
+            return GASValue();
         }
-        return pfactory->pOwner;
+        break;
     }
-    return 0;
-}
-
-// FUNCTION: 0x0093A8F0
-GASObject *GASEnvironment::OperatorNew(const GASFunctionRef &constructorArg, int nargsArg, int argsTopOffArg)
-{
-    GASValue newObjValVar;
-
-    if (argsTopOffArg < 0)
-        argsTopOffArg = GetTopIndex();
-
-    if (nargsArg == 1 && constructorArg == GetConstructor(GASBuiltin_Object))
-    {
-        const GASValue &valVar = Top();
-        GASValue objValVar;
-        if (valVar.IsNumber() || valVar.IsBoolean() || valVar.IsString())
-        {
-            objValVar = PrimitiveToTempObject(0);
-        }
-        else if (valVar.IsObject() || valVar.IsCharacter())
-        {
-            objValVar = valVar;
-        }
-        if (!objValVar.IsUndefined())
-        {
-            GASObject *pobjVar = objValVar.ToObject(this);
-            if (pobjVar)
-                pobjVar->AddRef();
-            return pobjVar;
-        }
-    }
-
-    GPtr<GASObject> newObjVar;
-
-    GASValue prototypeValVar;
-    if (!constructorArg->GetMemberRaw(GetSC(), GetBuiltin(GASBuiltin_prototype), &prototypeValVar))
-    {
-        GPtr<GASObject> obj = GetGC()->GetPrototype(GASBuiltin_Object);
-        prototypeValVar.SetAsObject(obj);
-    }
-
-    GASObject *pprotoVar = prototypeValVar.ToObject(this);
-    GASFunctionRef ctorVar = constructorArg;
-    GASValue ctorValVar;
-    if (pprotoVar && pprotoVar->GetMemberRaw(GetSC(), GetBuiltin(GASBuiltin___constructor__), &ctorValVar))
-    {
-        if (ctorValVar.IsFunction() && !ctorValVar.ToFunction(this).IsNull())
-        {
-            ctorVar = ctorValVar.ToFunction(this);
-        }
-    }
-
-    newObjVar = *ctorVar->CreateNewObject(this);
-    if (newObjVar)
-    {
-        newObjVar->Set__proto__(GetSC(), prototypeValVar.ToObject(this));
-        newObjVar->Set__constructor__(GetSC(), constructorArg);
-    }
-    else
-    {
-        GASString className = GetGC()->FindClassName(this, constructorArg.GetObjectPtr());
-        GASString realClassName = GetGC()->FindClassName(this, ctorVar.GetObjectPtr());
-        LogScriptError("Error: %s::CreateNewObject returned NULL during creation "
-                       "of %s class instance.\n",
-                       realClassName.ToCStr(), className.ToCStr());
-        return NULL;
-    }
-
-    GASValue resultVar;
-    GAS_Invoke(constructorArg, &resultVar, newObjVar.GetPtr(), this, nargsArg, argsTopOffArg, 0);
-    newObjVar->AddRef();
-    return newObjVar.GetPtr();
-}
-
-// FUNCTION: 0x0093ACF0
-GASObject *GASEnvironment::OperatorNew(GASObject *package, const GASString &className, int nargs, int argsTopOff)
-{
-    GASValue value;
-    if (package->GetMember(this, className, &value) && value.IsFunction())
-        return OperatorNew(value.ToFunction(this), nargs, argsTopOff);
-    return 0;
-}
-
-// FUNCTION: 0x0093BD20
-GASObject *GASEnvironment::OperatorNewRaw(const GASString &className, int nargs, int argsTopOff)
-{
-    return OperatorNew(GetGC()->pGlobal, className, nargs, argsTopOff);
-}
-
-// FUNCTION: 0x00933650
-bool GASEnvironment::GetVariable(const GetVarParams *pparams) const
-{
-    if (!pparams->pVarName->IsNotPath() && IsPath(*pparams->pVarName))
-    {
-        GASValue owner;
-        GetVarParams params;
-        params.pVarName = pparams->pVarName;
-        params.pResult = pparams->pResult;
-        params.pWithStack = pparams->pWithStack;
-        params.ppLastTarget = pparams->ppLastTarget;
-        params.pOwner = &owner;
-        params.ExcludeFlags = pparams->ExcludeFlags;
-        bool retVal = FindVariable(&params, false, 0);
-        if (owner.IsUndefined())
-        {
-            if (!(pparams->ExcludeFlags & NoLogOutput))
-                LogScriptError("Error: GetVariable failed: can't resolve the path \"%s\"\n",
-                               pparams->pVarName->ToCStr());
-            retVal = false;
-        }
-        else if (pparams->pOwner)
-        {
-            *pparams->pOwner = owner;
-        }
-        return retVal;
-    }
-    return GetVariableRaw(pparams);
-}
-
-static inline bool FindLocalValue(const GASEnvironment *env, const GASString &varname, GASValue *pvalue)
-{
-    const GASValue *plocal = env->FindLocal(varname);
-    if (plocal && pvalue)
-    {
-        *pvalue = *plocal;
-        return true;
-    }
-    return plocal != 0;
+    GPtr<GASObject> obj = *OperatorNew(GetGC()->pGlobal, GetBuiltin(type), 1, GetTopIndex() - index);
+    return GASValue(obj);
 }
 
 // FUNCTION: 0x0093CD50
@@ -3814,6 +4627,8 @@ bool GAS_InvokeParsed(const char *methodName, GASValue *result, GASObjectInterfa
 
     return GAS_InvokeParsed(method, result, pthis, penv, methodArgFmt, args, methodName);
 }
+
+#pragma intrinsic(_ReadWriteBarrier)
 
 // FUNCTION: 0x0093DDF0
 bool GAS_Invoke(const char *methodName, GASValue *result, GASObjectInterface *pthis, GASEnvironment *penv, int numArgs,
@@ -5894,4 +6709,140 @@ void GASActionBuffer::Execute(GASEnvironment *penv)
 {
     GTL::garray<GASWithStackEntry> withStack;
     Execute(penv, 0, (int)pBufferData->GetLength(), 0, withStack, ExecuteType(0));
+}
+
+extern "C" void _ReadWriteBarrier();
+#pragma intrinsic(_ReadWriteBarrier)
+
+namespace
+{
+struct TryData
+{
+    const UByte *pData;
+    __forceinline TryData(const UByte *p) : pData(p)
+    {
+    }
+    __forceinline bool HasCatch() const
+    {
+        return (pData[0] & 1) != 0;
+    }
+    __forceinline bool HasFinally() const
+    {
+        return (pData[0] & 2) != 0;
+    }
+    __forceinline bool CatchInRegister() const
+    {
+        return (pData[0] & 4) != 0;
+    }
+    __forceinline UInt16 GetTrySize() const
+    {
+        return UInt16(pData[1] | (pData[2] << 8));
+    }
+    __forceinline UInt16 GetCatchSize() const
+    {
+        return UInt16(pData[3] | (pData[4] << 8));
+    }
+    __forceinline UInt16 GetFinallySize() const
+    {
+        return UInt16(pData[5] | (pData[6] << 8));
+    }
+    __forceinline UInt GetCatchRegister() const
+    {
+        return (HasCatch() && CatchInRegister()) ? UInt(pData[7]) : ~0u;
+    }
+};
+
+} // namespace
+static __forceinline void SetLocalReg(GASEnvironment *env, UInt reg, const GASValue &val)
+{
+    *env->LocalRegisterPtr(reg) = val;
+}
+
+static inline GASString GetCatchName(const TryData &td, GASEnvironment *penv)
+{
+    GASString name(penv->GetBuiltin(GASBuiltin_empty_));
+    if (td.HasCatch() && !td.CatchInRegister())
+        name = penv->CreateString((const char *)(td.pData + 7));
+    return name;
+}
+
+// FUNCTION: 0x00942E40
+int GASEnvironment::CheckExceptions(GASActionBuffer *pactionBuffer, int pc, int *ptryBlocksCount, GASValue *retval,
+                                    const GTL::garray<GASWithStackEntry> &initialWithStack,
+                                    GASActionBuffer::ExecuteType execType)
+{
+    bool caught;
+    do
+    {
+        caught = false;
+        if (!Exception.IsSet())
+            return pc;
+
+        int n = *ptryBlocksCount;
+        while (n > 0 && !caught)
+        {
+            GASUnknown_00934B50 tb = PopTryBlock();
+            --(*ptryBlocksCount);
+
+            UInt topIdx = (UInt)GetTopIndex();
+            if (topIdx > (UInt)tb.StackTop)
+                Drop(topIdx - (UInt)tb.StackTop);
+
+            TryData td((const UByte *)tb.pActionData);
+            int tryStart;
+            if (td.HasCatch())
+            {
+                UInt savedFrameTop = 0;
+                GASValue *pexc;
+                if (td.CatchInRegister())
+                {
+                    pexc = &Exception;
+                    SetLocalReg(this, td.GetCatchRegister(), *pexc);
+                }
+                else
+                {
+                    savedFrameTop = GetLocalFrameTop();
+                    GPtr<GASLocalFrame> prevFrame = GetTopLocalFrame(0);
+                    GPtr<GASLocalFrame> newFrame = CreateNewLocalFrame();
+                    newFrame->PrevFrame = prevFrame;
+                    GASString varName(GetCatchName(td, this));
+                    pexc = &Exception;
+                    SetLocal(varName, *pexc);
+                }
+                pexc->SetUnset();
+                tryStart = tb.StartPc;
+                InFinally = 0;
+                pactionBuffer->Execute(this, tryStart + td.GetTrySize(), td.GetCatchSize(), retval, initialWithStack,
+                                       execType);
+                caught = true;
+                UInt finallySize = td.GetFinallySize();
+                UInt trySize = UInt16(tb.pActionData[1] | (tb.pActionData[2] << 8));
+                UInt catchSize = td.GetCatchSize();
+                pc = finallySize + tryStart + trySize + catchSize;
+                if (td.CatchInRegister())
+                {
+                    GASValue undefinedValue;
+                    _ReadWriteBarrier();
+                    *LocalRegisterPtr(td.GetCatchRegister()) = undefinedValue;
+                }
+                else
+                {
+                    SetLocalFrameTop(savedFrameTop);
+                }
+            }
+            else
+            {
+                tryStart = tb.StartPc;
+            }
+            if (td.HasFinally())
+            {
+                UInt start = tryStart + td.GetTrySize() + td.GetCatchSize();
+                InFinally = 1;
+                pactionBuffer->Execute(this, start, td.GetFinallySize(), retval, initialWithStack, execType);
+                InFinally = 0;
+            }
+            --n;
+        }
+    } while (caught);
+    return (int)pactionBuffer->GetLength();
 }

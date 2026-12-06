@@ -47,6 +47,8 @@ void GASStyleSheetProto::parseCSS(const GASFnCall &fn)
     }
 }
 
+// FUNCTION: 0x009AC430 GASPrototype<GASStyleSheetObject,GASEnvironment>::InitFunctionMembers
+
 // FUNCTION: 0x009AC540 GASPrototype<GASStyleSheetObject,GASEnvironment>::SetConstructor
 
 // FUNCTION: 0x009AC5E0
@@ -269,6 +271,17 @@ void GASStyleSheetProto::setStyle(const GASFnCall &fn)
     }
 }
 
+const char g_gasStyleSheetWhiteSpace[] = "StyleSheet";
+
+const GASNameFunction g_gasStyleSheetFunctionTable[] = {{"clear", &GASStyleSheetProto::clear},
+                                                        {"getStyle", &GASStyleSheetProto::getStyle},
+                                                        {"getStyleNames", &GASStyleSheetProto::getStyleNames},
+                                                        {"load", &GASStyleSheetProto::load},
+                                                        {"parseCSS", &GASStyleSheetProto::parseCSS},
+                                                        {"setStyle", &GASStyleSheetProto::setStyle},
+                                                        {"transform", &GASStyleSheetProto::transform},
+                                                        {0, 0}};
+
 // FUNCTION: 0x009AD710
 void CSSTextFormatLoader::Visit(const GASString &name, const GASValue &val, UByte flags)
 {
@@ -345,17 +358,6 @@ void CSSTextFormatLoader::Visit(const GASString &name, const GASValue &val, UByt
         pTextFormatObj->ParagraphFormat.SetIndent((SInt)val);
     }
 }
-
-const char g_gasStyleSheetWhiteSpace[] = "StyleSheet";
-
-const GASNameFunction g_gasStyleSheetFunctionTable[] = {{"clear", &GASStyleSheetProto::clear},
-                                                        {"getStyle", &GASStyleSheetProto::getStyle},
-                                                        {"getStyleNames", &GASStyleSheetProto::getStyleNames},
-                                                        {"load", &GASStyleSheetProto::load},
-                                                        {"parseCSS", &GASStyleSheetProto::parseCSS},
-                                                        {"setStyle", &GASStyleSheetProto::setStyle},
-                                                        {"transform", &GASStyleSheetProto::transform},
-                                                        {0, 0}};
 
 // FUNCTION: 0x009ADC30
 void GASStyleSheetProto::transform(const GASFnCall &fn)
@@ -504,6 +506,8 @@ void GASStyleSheetProto::GlobalCtor(const GASFnCall &fn)
 template GASPrototype<GASStyleSheetObject, GASEnvironment>::GASPrototype(GASStringContext *, GASObject *,
                                                                          const GASFunctionRef &);
 
+// FUNCTION: 0x009AE370 GASPrototype<GASStyleSheetObject,GASEnvironment>::AddInterface
+
 // FUNCTION: 0x009AE500
 GASStyleSheetProto::GASStyleSheetProto(GASStringContext *psc, GASObject *pprototype, const GASFunctionRef &constructor)
     : GASPrototype<GASStyleSheetObject>(psc, pprototype, constructor)
@@ -535,7 +539,3 @@ GASFunctionRef GASStyleSheetCtorFunction::Register(GASGlobalContext *pgc)
     textFieldCtor->SetMemberRaw(&sc, pgc->GetBuiltin(GASBuiltin_StyleSheet), GASValue(ctor));
     return ctor;
 }
-
-// FUNCTION: 0x009AC430 GASPrototype<GASStyleSheetObject,GASEnvironment>::InitFunctionMembers
-
-// FUNCTION: 0x009AE370 GASPrototype<GASStyleSheetObject,GASEnvironment>::AddInterface

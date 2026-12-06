@@ -2,18 +2,6 @@
 #include "gfx/Text/GFxTextCore.h"
 #include <new>
 
-// FUNCTION: 0x00984EA0 GFxTextParagraphFormat::SetTabStopsNum
-void (GFxTextParagraphFormat::*EmitSetTabStopsNum())(UInt)
-{
-    return &GFxTextParagraphFormat::SetTabStopsNum;
-}
-
-// FUNCTION: 0x00984EC0 GFxTextParagraphFormat::operator==
-bool (GFxTextParagraphFormat::*EmitCompareParagraphFormat())(const GFxTextParagraphFormat &) const
-{
-    return &GFxTextParagraphFormat::operator==;
-}
-
 // FUNCTION: 0x00985CC0 GFxTextParagraphFormat::GFxTextParagraphFormat
 
 // FUNCTION: 0x009A02D0

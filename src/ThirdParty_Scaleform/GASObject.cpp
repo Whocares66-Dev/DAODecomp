@@ -3,6 +3,11 @@
 #include "gfx/GFxObject.h"
 #include "gfx/GFxAction.h"
 #include "gfx/GFxCharacter.h"
+#include "gfx/GFxObjectProto.h"
+#include "gfx/GFxArray.h"
+#include "gfx/GFxSprite.h"
+
+// === FROM GASObject.cpp ===
 
 extern const GASValue UnsetValue(GASValue::UNSET);
 
@@ -11,6 +16,34 @@ typedef GASObject::WatchpointHash::container WatchpointHashContainer;
 typedef GTL::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor> WatchpointHashNode;
 
 template <> void WatchpointHashNode::operator=(const WatchpointHashNode::node_ref &source);
+
+template <> GASPrototype<GASObject>::GASPrototype(GASStringContext *psc, GASObject *pprototype);
+
+template <> GASPrototype<GASObject>::GASPrototype(GASStringContext *psc, GASObject *pprototype);
+
+// FUNCTION: 0x0099AD70
+GFxASCharacter *GASObjectInterface::ToASCharacter()
+{
+    if (IsASCharacter())
+        return static_cast<GFxASCharacter *>(this);
+    return 0;
+}
+
+// FUNCTION: 0x0099AD90
+GASObject *GASObjectInterface::ToASObject()
+{
+    if (IsASObject())
+        return static_cast<GASObject *>(this);
+    return 0;
+}
+
+// FUNCTION: 0x0099ADB0
+GFxSprite *GASObjectInterface::ToSprite()
+{
+    if (IsSprite())
+        return static_cast<GFxSprite *>(this);
+    return 0;
+}
 
 // FUNCTION: 0x0099ADD0
 GASFunctionRef GASObjectInterface::ToFunction()
@@ -43,9 +76,183 @@ bool GASObject::GetMember(GASEnvironment *env, const GASValue &name, GASValue *v
     return GetMember(env, name.ToString(env), value);
 }
 
+// FUNCTION: 0x0099AEB0
+void GASObjectProto::AddProperty(const GASFnCall &fn)
+{
+    if (fn.NArgs >= 2)
+    {
+        GASString name = fn.Arg(0).ToString(fn.Env);
+        GASFunctionRef getter = fn.Arg(1).ToFunction(fn.Env);
+        if (!getter.IsNull())
+        {
+            GASFunctionRef setter;
+            if (fn.NArgs >= 3)
+            {
+                UByte type = fn.Arg(2).GetType();
+                if (type == GASValue::FUNCTION || type == GASValue::FUNCTION_11)
+                    setter = fn.Arg(2).ToFunction(fn.Env);
+            }
+            GASValue property(getter, setter);
+            fn.ThisPtr->SetMemberRaw(fn.Env->GetSC(), name, property, GASPropFlags());
+            fn.Result->SetBool(true);
+        }
+        else
+            fn.Result->SetBool(false);
+    }
+    else
+        fn.Result->SetBool(false);
+}
+
+// FUNCTION: 0x0099B010
+void GASObjectProto::HasOwnProperty(const GASFnCall &fn)
+{
+    fn.Result->SetBool(fn.ThisPtr->HasMember(fn.Env->GetSC(), fn.Arg(0).ToString(fn.Env), false));
+}
+
+// FUNCTION: 0x0099B080
+void GASObjectProto::Watch(const GASFnCall &fn)
+{
+    if (fn.NArgs >= 2)
+    {
+        GASFunctionRef callback = fn.Arg(1).ToFunction(fn.Env);
+        if (!callback.IsNull())
+        {
+            GASValue userData;
+            if (fn.NArgs >= 3)
+                userData = fn.Arg(2);
+            fn.Result->SetBool(fn.ThisPtr->Watch(fn.Env->GetSC(), fn.Arg(0).ToString(fn.Env), callback, userData));
+        }
+        else
+            fn.Result->SetBool(false);
+    }
+    else
+        fn.Result->SetBool(false);
+}
+
+// FUNCTION: 0x0099B190
+void GASObjectProto::Unwatch(const GASFnCall &fn)
+{
+    if (fn.NArgs >= 1)
+        fn.Result->SetBool(fn.ThisPtr->Unwatch(fn.Env->GetSC(), fn.Arg(0).ToString(fn.Env)));
+    else
+        fn.Result->SetBool(false);
+}
+
+// FUNCTION: 0x0099B210
+void GASObjectProto::IsPropertyEnumerable(const GASFnCall &fn)
+{
+    if (fn.NArgs >= 1)
+    {
+        GASString name = fn.Arg(0).ToString(fn.Env);
+        bool result = fn.ThisPtr->HasMember(fn.Env->GetSC(), name, false);
+        if (result)
+        {
+            GASMember member;
+            fn.ThisPtr->FindMember(fn.Env->GetSC(), name, &member);
+            if (member.GetMemberFlags().GetDontEnum())
+                result = false;
+        }
+        fn.Result->SetBool(result);
+    }
+    else
+        fn.Result->SetBool(false);
+}
+
+// FUNCTION: 0x0099B2E0
+void GASObjectProto::IsPrototypeOf(const GASFnCall &fn)
+{
+    if (fn.NArgs >= 1 && !fn.ThisPtr->IsASCharacter())
+    {
+        const GASObject *prototype = static_cast<GASObject *>(fn.ThisPtr);
+        GASObjectInterface *object = fn.Arg(0).ToObjectInterface(fn.Env);
+        if (object)
+        {
+            fn.Result->SetBool(object->InstanceOf(fn.Env, prototype, false));
+            return;
+        }
+    }
+    fn.Result->SetBool(false);
+}
+
+// FUNCTION: 0x0099B360
+void GASObjectProto::ToString(const GASFnCall &fn)
+{
+    if (fn.ThisPtr->GetObjectType() == GASObjectInterface::Object_Function)
+    {
+        fn.Result->SetString(fn.Env->GetBuiltin(GASBuiltin_typeFunction_));
+        return;
+    }
+    switch (fn.ThisPtr->GetObjectType())
+    {
+    case GASObjectInterface::Object_Sprite:
+    case GASObjectInterface::Object_Button:
+    case GASObjectInterface::Object_TextField:
+    case GASObjectInterface::Object_Video:
+        fn.Result->SetString(GASValue(static_cast<GFxASCharacter *>(fn.ThisPtr)).GetCharacterNamePath(fn.Env));
+        break;
+    default:
+        fn.Result->SetString(fn.Env->GetBuiltin(GASBuiltin_objectObject_));
+        break;
+    }
+}
+
+// FUNCTION: 0x0099B440
+void GASObjectProto::ValueOf(const GASFnCall &fn)
+{
+    fn.Result->SetAsObjectInterface(fn.ThisPtr);
+}
+
+// Registers or removes a class by name after validating its arguments.
+// FUNCTION: 0x0099B460
+void GASObjectCtorFunction::RegisterClass(const GASFnCall &fn)
+{
+    fn.Result->SetBool(false);
+    if (fn.NArgs < 2)
+    {
+        fn.Env->LogScriptError("Error: Too few parameters for Object.registerClass (%d)", fn.NArgs);
+        return;
+    }
+    GASGlobalContext *context = fn.Env->GetGC();
+    GASString name = fn.Arg(0).ToString(fn.Env);
+    if (fn.Arg(1).IsFunction())
+    {
+        GASFunctionRef constructor = fn.Arg(1).ToFunction(fn.Env);
+        bool registered = context->RegisterClass(fn.Env->GetSC(), name, constructor);
+        fn.Result->SetBool(registered);
+    }
+    else if (fn.Arg(1).GetType() == GASValue::NULLTYPE)
+    {
+        bool unregistered = context->UnregisterClass(fn.Env->GetSC(), name);
+        fn.Result->SetBool(unregistered);
+    }
+    else
+    {
+        GASString second = fn.Arg(1).ToString(fn.Env);
+        fn.Env->LogScriptError("Error: Second parameter of Object.registerClass(%s, %s) "
+                               "should be function or null\n",
+                               name.ToCStr(), second.ToCStr());
+    }
+}
+
 // FUNCTION: 0x0099B5D0
 GASObjectInterface::GASObjectInterface()
 {
+}
+
+// FUNCTION: 0x0099B5E0
+GASObjectInterface::~GASObjectInterface()
+{
+}
+
+// FUNCTION: 0x0099B600
+GASObject *GASObjectInterface::FindOwner(GASStringContext *psc, const GASString &name)
+{
+    for (GASObjectInterface *pobj = this; pobj; pobj = pobj->Get__proto__())
+    {
+        if (pobj->HasMember(psc, name, false))
+            return static_cast<GASObject *>(pobj);
+    }
+    return 0;
 }
 
 // Walks the prototype chain: an object is an instance of a prototype on it
@@ -83,6 +290,8 @@ template <> void WatchpointHashNode::operator=(const WatchpointHashNode::node_re
 
 // FUNCTION: 0x0099B790 std::ghash_node<GASString,GASObject::Watchpoint,GASStringHashFunctor>::operator=
 
+// FUNCTION: 0x0099B7D0 GASObjectInterface::`scalar deleting destructor'
+
 // FUNCTION: 0x0099B7F0 std::ghash_set::begin
 template GASObject::MemberHash::container::iterator GASObject::MemberHash::container::begin();
 
@@ -109,6 +318,12 @@ template ptrdiff_t GASObject::MemberHash::container::find_index_core<GASString::
 
 // FUNCTION: 0x0099BC40 std::ghash_set::remove_alt
 template void GASObject::WatchpointHash::container::remove_alt<GASString>(const GASString &);
+
+// Empty in the exe: folded with the other two-argument no-op virtuals at
+// 0x00738C90.
+void GASObject::SetValue(GASEnvironment *, const GASValue &)
+{
+}
 
 // FUNCTION: 0x0099BD00 std::ghash_set<GASMember>::set_raw_capacity
 
@@ -260,6 +475,10 @@ template void GASObject::MemberHash::container::set<
     GTL::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_ref>(
     const GTL::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_ref &);
 
+// === FROM GASObjectProto.cpp ===
+
+extern const GASNameFunction g_gasObjectFunctionTable[];
+
 // FUNCTION: 0x0099CA40 std::ghash_set::add
 template void GASObject::WatchpointHash::container::add<
     GTL::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_ref>(
@@ -270,12 +489,6 @@ GASObject::GASObject(GASStringContext *psc) : pWatchpoints(0), ArePropertiesSet(
 {
     Init();
     pProto = 0;
-}
-
-// Empty in the exe: folded with the other two-argument no-op virtuals at
-// 0x00738C90.
-void GASObject::SetValue(GASEnvironment *, const GASValue &)
-{
 }
 
 // FUNCTION: 0x0099CC40
@@ -303,6 +516,37 @@ bool GASObject::DeleteMember(GASStringContext *psc, const GASString &name)
         return false;
     Members.remove(name);
     return true;
+}
+
+// FUNCTION: 0x0099CDA0
+void GASObjectProto::GlobalCtor(const GASFnCall &fn)
+{
+    if (fn.NArgs >= 1)
+    {
+        const GASValue &arg = fn.Arg(0);
+        GASValue result;
+        if (arg.IsNumber())
+            result = GASValue(arg.ToNumber(fn.Env));
+        else if (arg.IsBoolean())
+            result = GASValue(arg.ToBool(fn.Env));
+        else if (arg.IsString())
+            result = GASValue(arg.ToString(fn.Env));
+        else if (arg.IsObject() || arg.IsCharacter())
+            result = arg;
+        if (!result.IsUndefined())
+        {
+            *fn.Result = result;
+            return;
+        }
+    }
+    GPtr<GASObject> obj;
+    if (fn.ThisPtr)
+        obj = static_cast<GASObject *>(fn.ThisPtr);
+    else
+        obj = *new GASObject(fn.Env);
+    GASFunctionRef ctor = fn.Env->GetConstructor(GASBuiltin_Object);
+    obj->Set_constructor(fn.Env->GetSC(), ctor);
+    fn.Result->SetAsObject(obj);
 }
 
 // FUNCTION: 0x0099CF70 GASStringHash<Watchpoint>::get_CaseCheck
@@ -438,6 +682,25 @@ bool GASObject::InvokeWatchpoint(GASEnvironment *penv, const GASString &prop, co
     return false;
 }
 
+// FUNCTION: 0x0099D600
+GASObjectCtorFunction::GASObjectCtorFunction(GASStringContext *psc) : GASCFunctionObject(GASObjectProto::GlobalCtor)
+{
+    int i = 0;
+    if (StaticFunctionTable[i].Name)
+    {
+        GASPropFlags flags(GASPropFlags::PropFlag_ReadOnly | GASPropFlags::PropFlag_DontDelete |
+                           GASPropFlags::PropFlag_DontEnum);
+        do
+        {
+            SetMemberRaw(psc, psc->CreateConstString(StaticFunctionTable[i].Name),
+                         GASValue(StaticFunctionTable[i].Function), flags);
+            i++;
+        } while (StaticFunctionTable[i].Name);
+    }
+}
+
+// FUNCTION: 0x0099D700 GASPrototype<GASObject,GASEnvironment>::InitFunctionMembers
+
 // Sets a property: a getter/setter property found here or on a prototype gets
 // its setter called, a watchpoint may replace the value, and __proto__ and
 // __resolve are kept in their own fields.
@@ -541,6 +804,30 @@ bool GASObject::SetMember(GASEnvironment *penv, const GASString &name, const GAS
 // FUNCTION: 0x0099DAC0 GASStringHash<GASObject::Watchpoint>::set_CaseCheck
 template void GASObject::WatchpointHash::set_CaseCheck(const GASString &, const GASObject::Watchpoint &, bool);
 
+const GASNameFunction g_gasObjectFunctionTable[] = {{"addProperty", &GASObjectProto::AddProperty},
+                                                    {"hasOwnProperty", &GASObjectProto::HasOwnProperty},
+                                                    {"watch", &GASObjectProto::Watch},
+                                                    {"unwatch", &GASObjectProto::Unwatch},
+                                                    {"isPropertyEnumerable", &GASObjectProto::IsPropertyEnumerable},
+                                                    {"isPrototypeOf", &GASObjectProto::IsPrototypeOf},
+                                                    {"toString", &GASObjectProto::ToString},
+                                                    {"valueOf", &GASObjectProto::ValueOf},
+                                                    {0, 0}};
+
+const GASNameFunction GASObjectCtorFunction::StaticFunctionTable[] = {
+    {"registerClass", &GASObjectCtorFunction::RegisterClass}, {0, 0}};
+
+// FUNCTION: 0x0099DB50 GASPrototype<GASObject,GASEnvironment>::GASPrototype
+
+// FUNCTION: 0x0099DC30
+template <>
+GASPrototype<GASObject>::GASPrototype(GASStringContext *psc, GASObject *pprototype)
+    : GASObject(psc, pprototype), pInterfaces(0)
+{
+}
+
+// === FROM GASObjectInterface.cpp ===
+
 // FUNCTION: 0x0099DC90
 bool GASObject::Watch(GASStringContext *psc, const GASString &prop, const GASFunctionRef &callback,
                       const GASValue &userData)
@@ -553,3 +840,28 @@ bool GASObject::Watch(GASStringContext *psc, const GASString &prop, const GASFun
     pWatchpoints->set_CaseCheck(prop, wp, psc->IsCaseSensitive());
     return true;
 }
+
+// FUNCTION: 0x0099DD30
+GASObjectProto::GASObjectProto(GASStringContext *sc, GASObject *prototype, const GASFunctionRef &constructor)
+    : GASPrototype<GASObject>(sc, prototype, constructor)
+{
+    InitFunctionMembers(sc, g_gasObjectFunctionTable, prototype);
+}
+
+// FUNCTION: 0x0099DD80
+GASObjectProto::GASObjectProto(GASStringContext *sc, GASObject *prototype) : GASPrototype<GASObject>(sc, prototype)
+{
+    InitFunctionMembers(sc, g_gasObjectFunctionTable, prototype);
+}
+
+// FUNCTION: 0x0099DDC0
+GASObjectProto::GASObjectProto(GASStringContext *sc, const GASFunctionRef &constructor)
+    : GASPrototype<GASObject>(sc, constructor)
+{
+    InitFunctionMembers(sc, g_gasObjectFunctionTable);
+}
+
+// FUNCTION: 0x009C7880 GASPrototype<GASObject,GASEnvironment>::DoesImplement
+
+// FUNCTION: 0x009CB2C0 GASPrototype<GASObject,GASEnvironment>::SetConstructor
+template bool GASPrototype<GASObject, GASEnvironment>::SetConstructor(GASStringContext *, const GASValue &);

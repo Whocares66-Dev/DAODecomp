@@ -11,18 +11,22 @@
 #include "gfx/GFxValue.h"
 #include "gfx/GFxArray.h"
 #include <ctype.h>
-
-namespace GASValue_Internal
-{
-void GAS_CheckForListenersMemLeak(GASObject *object);
-
-} // namespace GASValue_Internal
 #include <stdlib.h>
 #include <string.h>
 #include "gfx/GFxStringObject.h"
 #include "gfx/GFxBoolean.h"
 #include "gfx/GFxLog.h"
 #include <stdio.h>
+
+// === FROM GASValue.cpp ===
+
+namespace GASValue_Internal
+{
+void GAS_CheckForListenersMemLeak(GASObject *object);
+
+} // namespace GASValue_Internal
+// === COMDATs from GASValueIsPrimitive.cpp ===
+// FUNCTION: 0x00982910 GASValue::IsPrimitive
 
 // FUNCTION: 0x00982930
 static bool StringToNumber(GASNumber *result, const char *text)
@@ -191,6 +195,8 @@ GASFunctionRef GASValue::ToResolveHandler() const
     return GASFunctionRef();
 }
 
+using GASValue_Internal::GAS_CheckForListenersMemLeak;
+
 // FUNCTION: 0x00982D00
 const GASString &GASValue::GetCharacterNamePath(GASEnvironment *envArg) const
 {
@@ -200,8 +206,6 @@ const GASString &GASValue::GetCharacterNamePath(GASEnvironment *envArg) const
             return V.pCharHandle->GetNamePath();
     return envArg->GetBuiltin(GASBuiltin_empty_);
 }
-
-using GASValue_Internal::GAS_CheckForListenersMemLeak;
 
 // A property value: type PROPERTY holding a new GASValueProperty of the getter
 // and setter.
@@ -220,6 +224,50 @@ GASFunctionRef GASValue::ResolveFunctionName(const GASEnvironment *penv) const
 }
 
 // FUNCTION: 0x00982E00 GASFnCall::GetLog
+
+// FUNCTION: 0x00982E10
+bool GASFnCall::IsVerboseActionErrors() const
+{
+    return Env->IsVerboseActionErrors();
+}
+
+bool GASFnCall::CheckThisPtr(UInt typeArg, const char *classNameArg, const char *srcfileArg, int lineArg) const
+{
+    if (!ThisPtr || ThisPtr->GetObjectType() != (GASObjectInterface::ObjectType)typeArg)
+    {
+#ifdef GFC_BUILD_DEBUG
+        Env->LogScriptError("Error: Null or invalid 'this' is used for a method of "
+                            "%s class, file %s, line %d\n",
+                            classNameArg, srcfileArg, lineArg);
+#else
+        GUNUSED2(srcfileArg, lineArg);
+        Env->LogScriptError("Error: Null or invalid 'this' is used for a method of %s class.\n", classNameArg);
+#endif
+        return false;
+    }
+    return true;
+}
+
+// FUNCTION: 0x00982E20
+bool GASFnCall::CheckThisPtr(UInt type) const
+{
+    if (ThisPtr && ThisPtr->GetObjectType() == (GASObjectInterface::ObjectType)type)
+        return true;
+    return false;
+}
+
+// FUNCTION: 0x00982E40
+void GASFnCall::ThisPtrError(const char *className, const char *psrcfile, int line) const
+{
+    GUNUSED2(psrcfile, line);
+    Env->LogScriptError("Error: Null or invalid 'this' is used for a method of %s class.\n", className);
+}
+
+// FUNCTION: 0x00982E60
+GASValueProperty::GASValueProperty(const GASFunctionRef &getterMethod, const GASFunctionRef &setterMethod)
+    : GetterMethod(getterMethod), SetterMethod(setterMethod)
+{
+}
 
 // FUNCTION: 0x00982ED0
 GASValue::GASValue(const GASFunctionRef &getter, const GASFunctionRef &setter)
@@ -817,6 +865,19 @@ void GASValue::SetAsCharacterHandle(GFxCharacterHandle *charArg)
     }
 }
 
+GASFunctionRef GASValue::ToFunction() const
+{
+    if (T.Type == FUNCTION)
+    {
+
+        return GASFunctionRef(V.FunctionValue);
+    }
+    else
+    {
+        return GASFunctionRef();
+    }
+}
+
 // FUNCTION: 0x00983EA0
 void GASValue::SetAsCharacter(GFxASCharacter *charArg)
 {
@@ -832,6 +893,15 @@ void GASValue::SetAsFunction(const GASFunctionRefBase &funcArg)
         T.Type = FUNCTION;
         V.FunctionValue.Init(funcArg);
     }
+}
+
+void GASValue::ConvertToString(GASEnvironment *pEnvArg)
+{
+    GASString strVar = ToString(pEnvArg);
+    DropRefs();
+    T.Type = STRING;
+    V.pStringNode = strVar.GetNode();
+    V.pStringNode->AddRef();
 }
 
 // FUNCTION: 0x00983F10
@@ -880,20 +950,17 @@ GASValue GASValue::ToPrimitive(GASEnvironment *penv, Hint hint) const
     }
 }
 
-GASFunctionRef GASValue::ToFunction() const
-{
-    if (T.Type == FUNCTION)
-    {
+// FUNCTION: 0x00984160 std::ghash_set<GASMember>::find_index_core<GASString::RawCompareKey>
 
-        return GASFunctionRef(V.FunctionValue);
-    }
-    else
-    {
-        return GASFunctionRef();
-    }
+GFxLog *GASFnCall::GetLog() const
+{
+    return Env->GetLog();
 }
 
-// FUNCTION: 0x00984160 std::ghash_set<GASMember>::find_index_core<GASString::RawCompareKey>
+bool GASFnCall::IsVerboseAction() const
+{
+    return Env->IsVerboseAction();
+}
 
 // FUNCTION: 0x00984200
 void GASValue::SetAsObject(GASObject *objArg)
@@ -912,15 +979,6 @@ void GASValue::SetAsObject(GASObject *objArg)
     }
 }
 
-void GASValue::ConvertToString(GASEnvironment *pEnvArg)
-{
-    GASString strVar = ToString(pEnvArg);
-    DropRefs();
-    T.Type = STRING;
-    V.pStringNode = strVar.GetNode();
-    V.pStringNode->AddRef();
-}
-
 // FUNCTION: 0x00984280
 void GASValue::SetAsObjectInterface(GASObjectInterface *objArg)
 {
@@ -930,6 +988,8 @@ void GASValue::SetAsObjectInterface(GASObjectInterface *objArg)
     else
         SetAsObject((GASObject *)objArg);
 }
+
+// === FROM GASFnCall.cpp ===
 
 // FUNCTION: 0x009842C0
 void GASValue::Add(GASEnvironment *envArg, const GASValue &vArg)
@@ -1121,32 +1181,7 @@ GASValue GASValue::Compare(GASEnvironment *envArg, const GASValue &vArg, int act
     return GASValue(resultVar);
 }
 
-GFxLog *GASFnCall::GetLog() const
-{
-    return Env->GetLog();
-}
-
-bool GASFnCall::IsVerboseAction() const
-{
-    return Env->IsVerboseAction();
-}
-
-bool GASFnCall::CheckThisPtr(UInt typeArg, const char *classNameArg, const char *srcfileArg, int lineArg) const
-{
-    if (!ThisPtr || ThisPtr->GetObjectType() != (GASObjectInterface::ObjectType)typeArg)
-    {
-#ifdef GFC_BUILD_DEBUG
-        Env->LogScriptError("Error: Null or invalid 'this' is used for a method of "
-                            "%s class, file %s, line %d\n",
-                            classNameArg, srcfileArg, lineArg);
-#else
-        GUNUSED2(srcfileArg, lineArg);
-        Env->LogScriptError("Error: Null or invalid 'this' is used for a method of %s class.\n", classNameArg);
-#endif
-        return false;
-    }
-    return true;
-}
+// === FROM GASValueProperty.cpp ===
 
 // FUNCTION: 0x00984C40
 void GASValue::SetPropertyValue(GASEnvironment *env, GASObjectInterface *object, const GASValue &value)

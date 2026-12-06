@@ -358,6 +358,8 @@ void GASSelection::QueueSetFocus(GASEnvironment *penv, GFxASCharacter *pNewFocus
     pe->SetAction(penv->GetMovieRoot()->GetLevelMovie(0), DoTransferFocus, &params);
 }
 
+// FUNCTION: 0x009BF190 GASPrototype<GASSelection,GASEnvironment>::GASPrototype
+
 // FUNCTION: 0x009BF280 GASPrototype<GASSelection,GASEnvironment>::~GASPrototype
 template GASPrototype<GASSelection, GASEnvironment>::~GASPrototype();
 
@@ -366,17 +368,6 @@ GASSelectionProto::GASSelectionProto(GASStringContext *sc, GASObject *prototype,
     : GASPrototype<GASSelection>(sc, prototype, constructor)
 {
     InitFunctionMembers(sc, g_gasSelectionFunctionTable, prototype);
-}
-
-// FUNCTION: 0x009BF360
-GASFunctionRef GASSelectionCtorFunction::Register(GASGlobalContext *pgc)
-{
-    GASStringContext sc(pgc, 8);
-    GASFunctionRef ctor(*new GASSelectionCtorFunction(&sc));
-    GPtr<GASObject> proto = *new GASSelectionProto(&sc, pgc->GetPrototype(GASBuiltin_Object), ctor);
-    pgc->SetPrototype(GASBuiltin_Selection, proto);
-    pgc->pGlobal->SetMemberRaw(&sc, pgc->GetBuiltin(GASBuiltin_Selection), GASValue(ctor));
-    return ctor;
 }
 
 const GASNameFunction GASSelectionCtorFunction::StaticFunctionTable[] = {
@@ -395,4 +386,13 @@ const GASNameFunction g_gasSelectionFunctionTable[] = {
     {"setFocus", &GASSoundProto::GetTransform},       {"setSelection", &GASSoundProto::GetTransform},
     {"removeListener", &GASSoundProto::GetTransform}, {0, 0}};
 
-// FUNCTION: 0x009BF190 GASPrototype<GASSelection,GASEnvironment>::GASPrototype
+// FUNCTION: 0x009BF360
+GASFunctionRef GASSelectionCtorFunction::Register(GASGlobalContext *pgc)
+{
+    GASStringContext sc(pgc, 8);
+    GASFunctionRef ctor(*new GASSelectionCtorFunction(&sc));
+    GPtr<GASObject> proto = *new GASSelectionProto(&sc, pgc->GetPrototype(GASBuiltin_Object), ctor);
+    pgc->SetPrototype(GASBuiltin_Selection, proto);
+    pgc->pGlobal->SetMemberRaw(&sc, pgc->GetBuiltin(GASBuiltin_Selection), GASValue(ctor));
+    return ctor;
+}

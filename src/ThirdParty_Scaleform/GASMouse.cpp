@@ -545,6 +545,8 @@ const GASNameFunction GASMouseCtorFunction::StaticFunctionTable[] = {
     {"hide", &GASMouseCtorFunction::Hide},
     {0, 0}};
 
+// FUNCTION: 0x009C0840 GASPrototype<GASMouse,GASEnvironment>::GASPrototype
+
 // FUNCTION: 0x009C0940 GASPrototype<GASMouse,GASEnvironment>::~GASPrototype
 template GASPrototype<GASMouse, GASEnvironment>::~GASPrototype();
 
@@ -554,6 +556,12 @@ GASMouseProto::GASMouseProto(GASStringContext *sc, GASObject *prototype, const G
 {
     InitFunctionMembers(sc, g_gasMouseFunctionTable, prototype);
 }
+
+const GASNameFunction g_gasMouseFunctionTable[] = {{"addListener", &GASSoundProto::GetTransform},
+                                                   {"removeListener", &GASSoundProto::GetTransform},
+                                                   {"show", &GASSoundProto::GetTransform},
+                                                   {"hide", &GASSoundProto::GetTransform},
+                                                   {0, 0}};
 
 // FUNCTION: 0x009C0A90
 GASFunctionRef GASMouseCtorFunction::Register(GASGlobalContext *pgc)
@@ -565,11 +573,3 @@ GASFunctionRef GASMouseCtorFunction::Register(GASGlobalContext *pgc)
     pgc->pGlobal->SetMemberRaw(&sc, pgc->GetBuiltin(GASBuiltin_Mouse), GASValue(ctor));
     return ctor;
 }
-
-const GASNameFunction g_gasMouseFunctionTable[] = {{"addListener", &GASSoundProto::GetTransform},
-                                                   {"removeListener", &GASSoundProto::GetTransform},
-                                                   {"show", &GASSoundProto::GetTransform},
-                                                   {"hide", &GASSoundProto::GetTransform},
-                                                   {0, 0}};
-
-// FUNCTION: 0x009C0840 GASPrototype<GASMouse,GASEnvironment>::GASPrototype
