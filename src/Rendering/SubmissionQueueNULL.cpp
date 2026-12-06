@@ -21,6 +21,14 @@ extern "C" void _ReadWriteBarrier();
 #include "Renderer/SubmissionQueue.h"
 #include "Renderer/SubmissionQueueProgram.h"
 
+// FUNCTION: 0x00466F10
+template <> void *ECBase::ECDynArray<Graphics::IRenderableNode *>::GetAt(unsigned int index)
+{
+    if (index < size())
+        return &std::vector<Graphics::IRenderableNode *>::operator[](index);
+    return &s_default;
+}
+
 // From src/Rendering/0x00469530_Renderer_SubmissionQueueNULL_Render.cpp
 // FUNCTION: 0x00469530
 void Renderer::SubmissionQueueNULL::Render(void *drawContext)

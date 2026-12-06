@@ -1,20 +1,94 @@
-// The original translation unit of the object 0x005895D0..0x00589C70 (tools/tu_map.py), functions in exe order
-// (tools/tu_restore.py).
+// MorphBuilderXML.cpp: the original translation unit 0x00587D50..0x00589C6F (tools/tu_map.py),
+// functions in exe order (tools/tu_restore.py).
 
 #include "PCH/GraphicsPCH.h"
+#include "GraphicsStructures/TransformBuilder.h"
+#include <ctype.h>
+#include "WideStringStream.h"
+#include <stddef.h>
+#include "GraphicsStructures/VertexElement.h"
 #include "GraphicsStructures/MorphBuilderXML.h"
 #include "GraphicsStructures/MorphPartXMLBuilder.h"
 #include "GraphicsStructures/MorphNodeXMLBuilder.h"
+#include "GraphicsStructures/MaterialObjectInstancePropertiesBuilder.h"
+#include "GraphicsStructures/Morph.h"
 #include "Resources.h"
 #include "Gff4/Field.h"
-#include "Gff4/FlatFile.h"
 #include "Gff4/ImageView.h"
 #include "Gff4/ListReader.h"
 #include "Gff4/StructReader.h"
+#include "Gff4/ValueRef.h"
+#include <string>
+#include <intrin.h>
+#include <xmmintrin.h>
+#include "Graphics/MaterialObject.h"
+#include "Math/Vector4f.h"
+#include "Math/VectorUA4f.h"
+#include "dao_vc8_intrin.h"
 #include "GraphicsStructures/StreamDataXMLBuilder.h"
-#include "WideStringStream.h"
+
+__forceinline void StoreVector(float *out, const float &x, const float &y, const float &z)
+{
+    __declspec(align(16)) Math::Vector4f v;
+    v.x = x;
+    v.y = y;
+    v.z = z;
+    *(__m128 *)out = *(__m128 *)&v;
+}
+
+// out of line in the exe (0x004D29A0)
+template __declspec(noinline) std::wistream &std::wistream::get(wchar_t &ch);
+
+namespace
+{
+typedef GraphicsStructures::TransformBuilder StdLayoutClass0;
+typedef char StdOffset0_TransformBuilder_data[offsetof(StdLayoutClass0, TransformBuilder_data) == 0x10 ? 1 : -1];
+typedef char StdOffset0_flagA[offsetof(StdLayoutClass0, flagA) == 0x20 ? 1 : -1];
+typedef char StdOffset0_flagB[offsetof(StdLayoutClass0, flagB) == 0x21 ? 1 : -1];
+typedef char StdOffset0_pad_0022[offsetof(StdLayoutClass0, pad_0022) == 0x22 ? 1 : -1];
+typedef char StdOffset0_rot[offsetof(StdLayoutClass0, rot) == 0x70 ? 1 : -1];
+typedef char StdOffset0_vec[offsetof(StdLayoutClass0, vec) == 0x80 ? 1 : -1];
+} // namespace
+
+typedef std::wstring WideString;
+
+namespace Gff4
+{
+__declspec(noinline) void *ReadStringPtrAt(void *base, int offset);
+__declspec(noinline) float ReadFloat(void *base, int fieldOffset);
+} // namespace Gff4
 
 extern "C" int __cdecl _wcsicmp(const wchar_t *string1, const wchar_t *string2);
+
+namespace GraphicsStructures
+{
+struct AttrMap
+{
+    typedef stdext::hash_map<std::wstring, std::wstring> Entries;
+    Entries entries;
+    std::wstring defaultKey;
+    std::wstring defaultValue;
+};
+unsigned int __cdecl GetVertexStride(VertexElement *elements);
+} // namespace GraphicsStructures
+
+using GraphicsStructures::AttrMap;
+
+struct AttrIterator
+{
+    AttrMap::Entries::const_iterator it;
+    bool more;
+};
+
+typedef std::list<AttrMap::Entries::value_type> AttrList;
+
+template <class Node> static __forceinline AttrList::const_iterator First(Node *head, const AttrList *list)
+{
+    // This is the embedded list of the attribute map already read by the caller.
+    __assume(list != 0);
+    Node *first = *(Node **)head;
+    return AttrList::const_iterator(first, list);
+}
 
 typedef stdext::hash_map<ECBase::ECString, GraphicsStructures::Morph::NodeInfo> MorphNodeMap;
 
@@ -28,39 +102,518 @@ template <> __declspec(noinline) MorphNodeMap::size_type MorphNodeMap::_Mybase::
     return !empty() && const_cast<_Hash *>(this)->find(key) != end();
 }
 
+extern GraphicsStructures::StreamDataXMLBuilder *DAT_00c32358;
+
 ECBase::ECString g_morphNameAttribute(L"Name");
 
 ECBase::ECString g_morphBuilderMorExtension(L".mor");
 
-// out of line in the exe (0x004D29A0)
-template __declspec(noinline) std::wistream &std::wistream::get(wchar_t &ch);
-
-__forceinline void StoreVector(float *out, const float &x, const float &y, const float &z)
+static __forceinline GraphicsStructures::StreamDataXMLBuilder **LookupStream(
+    ECBase::ECDynArray<GraphicsStructures::StreamDataXMLBuilder *> &arr, unsigned int i)
 {
-    __declspec(align(16)) Math::Vector4f v;
-    v.x = x;
-    v.y = y;
-    v.z = z;
-    *(__m128 *)out = *(__m128 *)&v;
+    if (i < arr.InlineSize())
+        return &arr.CheckedAt(i);
+    return &arr.s_default;
 }
 
-namespace
+// FUNCTION: 0x005567E0 ECBase::ECDynArray<float>::Clear
+
+// From
+// src/Rendering/0x00587D50_GraphicsStructures_MorphPartXMLBuilder_MorphPartXMLBuilder.cpp
+// FUNCTION: 0x00587D50
+GraphicsStructures::MorphPartXMLBuilder::MorphPartXMLBuilder()
 {
-typedef GraphicsStructures::TransformBuilder StdLayoutClass0;
+}
 
-typedef char StdOffset0_TransformBuilder_data[offsetof(StdLayoutClass0, TransformBuilder_data) == 0x10 ? 1 : -1];
+// From
+// src/Rendering/0x00587DB0_GraphicsStructures_MorphPartXMLBuilder_MorphPartXMLBuilder.cpp
+// FUNCTION: 0x00587DB0
+GraphicsStructures::MorphPartXMLBuilder::~MorphPartXMLBuilder()
+{
+}
 
-typedef char StdOffset0_flagA[offsetof(StdLayoutClass0, flagA) == 0x20 ? 1 : -1];
+// From
+// src/Rendering/0x00587E30_GraphicsStructures_MaterialObjectInstancePropertiesBuilder_MaterialObjectInstanc.cpp
+// FUNCTION: 0x00587E30
+GraphicsStructures::MaterialObjectInstancePropertiesBuilder::~MaterialObjectInstancePropertiesBuilder()
+{
+}
 
-typedef char StdOffset0_flagB[offsetof(StdLayoutClass0, flagB) == 0x21 ? 1 : -1];
+// FUNCTION: 0x00587ED0 ECBase::ECDynArray<GraphicsStructures::StreamDataXMLBuilder* >::At
 
-typedef char StdOffset0_pad_0022[offsetof(StdLayoutClass0, pad_0022) == 0x22 ? 1 : -1];
+namespace Gff4
+{
+// FUNCTION: 0x00587F00
+inline __declspec(noinline) float *CopyFloatVector3(float *__restrict dst, const void *base, int offset)
+{
+    const char *b = (const char *)base;
+    dst[0] = *(const float *)(b + offset);
+    dst[1] = *(const float *)(b + offset + 4);
+    dst[2] = *(const float *)(b + offset + 8);
+    return dst;
+}
+} // namespace Gff4
 
-typedef char StdOffset0_rot[offsetof(StdLayoutClass0, rot) == 0x70 ? 1 : -1];
+// From src/Resources/0x00587F20_Gff4_StructReader_ReadFloatVector3.cpp
+// FUNCTION: 0x00587F20
+inline __declspec(noinline) void *Gff4::StructReader::ReadFloatVector3(void *outVector3, const void *valueRef,
+                                                                       const float *defaultValue)
+{
+    if (valueRef != 0)
+    {
+        unsigned int local[2];
+        int *p = (int *)GetQword_0x0(local);
+        int q = *p;
+        int base = q + *(int *)(q + 0x18);
+        int *ref = (int *)valueRef;
+        int offset = (int)dataPtr + ref[2] - base;
+        CopyFloatVector3((float *)outVector3, (const void *)base, offset);
+        return outVector3;
+    }
+    ((float *)outVector3)[0] = defaultValue[0];
+    ((float *)outVector3)[1] = defaultValue[1];
+    ((float *)outVector3)[2] = defaultValue[2];
+    return outVector3;
+}
 
-typedef char StdOffset0_vec[offsetof(StdLayoutClass0, vec) == 0x80 ? 1 : -1];
+// Kept: the exe's shape is plain definitions, but src/World/CRoom.cpp still defines inline COMDAT copies of the same
+// signatures, so strong definitions would be duplicate symbols.
+void dao_emit_MorphPartXMLBuilder_comdats(Gff4::StructReader *r, void *out, const void *vref, const float *def)
+{
+    r->ReadFloatVector3(out, vref, def);
+}
 
-} // namespace
+// From
+// src/Rendering/0x00587F90_GraphicsStructures_TransformBuilder_ApplyToMatrix.cpp
+// FUNCTION: 0x00587F90
+void GraphicsStructures::TransformBuilder::ApplyToMatrix(float *matrix, float *quatOut, float *vec4Out, float *vec)
+{
+    if (flagA)
+    {
+        __declspec(align(16)) volatile Math::Vector4f values;
+        unsigned n = size();
+        for (unsigned i = 0; i < n; ++i)
+            (&values.x)[i] = TransformBuilder_data[i];
+        Math::VectorUA4f q((const void *)&values.x);
+        quatOut[0] = q.x;
+        quatOut[1] = q.y;
+        quatOut[2] = q.z;
+        quatOut[3] = q.w;
+        __declspec(align(16)) Math::Vector4f m[4];
+        Math::Matrix4x4f::FromQuaternion(&m[0].x, &q.x);
+        for (unsigned i = 0; i < 4; ++i)
+            for (unsigned j = 0; j < 3; ++j)
+            {
+                if (i == j)
+                    matrix[i * 4 + j] *= (&m[0].x)[i * 4 + j];
+                else
+                    matrix[i * 4 + j] = (&m[0].x)[i * 4 + j];
+            }
+    }
+    else if (flagB)
+    {
+        matrix[0] *= TransformBuilder_data[0];
+        (volatile float &)matrix[5] *= TransformBuilder_data[0];
+        (volatile float &)matrix[10] *= TransformBuilder_data[0];
+        StoreVector(vec, TransformBuilder_data[0], TransformBuilder_data[0], TransformBuilder_data[0]);
+    }
+    else
+    {
+        matrix[3] = TransformBuilder_data[0];
+        matrix[7] = TransformBuilder_data[1];
+        matrix[11] = TransformBuilder_data[2];
+        StoreVector(vec4Out, TransformBuilder_data[0], TransformBuilder_data[1], TransformBuilder_data[2]);
+    }
+}
+
+// The executable calls the VC8 string copy constructor out of line.
+
+// From src/Resources/0x00588290_Gff4_StructReader_ReadFloatVector3ById.cpp
+// FUNCTION: 0x00588290
+inline __declspec(noinline) void *Gff4::StructReader::ReadFloatVector3ById(void *outVector3, int fieldId,
+                                                                           const float *defaultValue)
+{
+    struct B
+    {
+        int a, b, c, d;
+    } buf;
+    ReadFloatVector3(outVector3, GetTemplateView(&buf)->FindFieldById(fieldId), defaultValue);
+    return outVector3;
+}
+
+// Kept: the exe's shape is a plain definition, but src/World/CRoom.cpp still defines an inline COMDAT copy of the
+// same signature, so a strong definition would be a duplicate symbol.
+extern __declspec(selectany) void *(Gff4::StructReader::*const g_emit_StructReader_ReadFloatVector3ById)(
+    void *, int, const float *) = &Gff4::StructReader::ReadFloatVector3ById;
+
+// From
+// src/Rendering/0x005882D0_GraphicsStructures_MaterialObjectInstancePropertiesBuilder_StartChildElement.cpp
+// FUNCTION: 0x005882D0
+void *GraphicsStructures::MaterialObjectInstancePropertiesBuilder::StartChildElement(const wchar_t *name,
+                                                                                     void *attributeMap)
+{
+    if (materialObject != 0)
+    {
+        AttrMap *map = (AttrMap *)attributeMap;
+        const wchar_t **list = new const wchar_t *[map->entries.size() * 2 + 1];
+        list[map->entries.size() * 2] = 0;
+        AttrIterator state;
+        if (!map->entries.empty())
+        {
+            state.it = First(map->entries.end()._Mynode(), (const AttrList *)((const char *)map + 4));
+            state.more = true;
+            const wchar_t **output = list;
+            do
+            {
+                output[0] = (state.more ? state.it->first : map->defaultKey).c_str();
+                output[1] = (state.more ? state.it->second : map->defaultValue).c_str();
+                if (state.more)
+                {
+                    ++state.it;
+                    if (state.it == map->entries.end())
+                        state.more = false;
+                }
+                output += 2;
+            } while (state.more);
+        }
+        builder.StartElement((unsigned short *)name, (unsigned short **)list);
+        delete[] list;
+    }
+    return this;
+}
+
+// From
+// src/Rendering/0x00588410_GraphicsStructures_MorphNodeXMLBuilder_MorphNodeXMLBuilder.cpp
+// FUNCTION: 0x00588410
+GraphicsStructures::MorphNodeXMLBuilder::~MorphNodeXMLBuilder()
+{
+    reinterpret_cast<ECBase::ECDynArray<void *> &>(list).DestroyAll(false);
+}
+
+// From
+// src/Rendering/0x00588490_GraphicsStructures_MorphNodeXMLBuilder_EndChildElement.cpp
+// FUNCTION: 0x00588490
+bool GraphicsStructures::MorphNodeXMLBuilder::EndChildElement(const wchar_t *name, void *child, bool *done)
+{
+    if (_wcsicmp(name, L"Data") == 0)
+    {
+        StreamDataXMLBuilder *sb = static_cast<StreamDataXMLBuilder *>((XMLParser3000::XMLNodeBuilder *)child);
+        bool flag = sb->isEmpty;
+        unsigned int obj = (unsigned int)sb;
+        if (!flag && sb->HasSemantic())
+        {
+            reinterpret_cast<std::vector<unsigned int> &>(list).push_back(obj);
+            *done = false;
+        }
+        else
+        {
+            *done = true;
+        }
+        StreamDataXMLBuilder::ClearFullPrecisionPositions();
+        return true;
+    }
+    if (_wcsicmp(name, L"Translation") == 0)
+    {
+        float pad50[16];
+        __declspec(align(16)) float pad60[4];
+        Vec4 t;
+        t.x = 0.0f;
+        t.y = 0.0f;
+        t.z = 0.0f;
+        float pad70[4];
+        ((TransformBuilder *)child)->ApplyToMatrix(pad50, pad60, (float *)&t, pad70);
+        nodeInfo.translation.x = t.x;
+        nodeInfo.translation.y = t.y;
+        nodeInfo.translation.z = t.z;
+        *done = true;
+        return true;
+    }
+    if (_wcsicmp(name, L"MaterialObjectParameters") == 0)
+    {
+        nodeInfo.material =
+            (Graphics::MaterialObject *)((MaterialObjectInstancePropertiesBuilder *)child)->materialObject;
+        *done = true;
+        return true;
+    }
+    return false;
+}
+
+// From
+// src/Rendering/0x005885B0_GraphicsStructures_MorphNodeXMLBuilder_EndElement.cpp
+// FUNCTION: 0x005885B0
+void GraphicsStructures::MorphNodeXMLBuilder::EndElement(const wchar_t *unused)
+{
+    if (list.InlineSize() == 0 || owner == 0)
+    {
+        flag64 = true;
+        return;
+    }
+    unsigned int n = list.InlineSize();
+    VertexElement *p = new VertexElement[n + 1];
+    nodeInfo.vertexDeclaration = p;
+    if (p == 0)
+    {
+        list.DestroyAll(false);
+        nodeInfo.Release(owner);
+        return;
+    }
+    nodeInfo.vertexCount = (*(StreamDataXMLBuilder **)list.At(0))->GetElementCount();
+    int total = 0;
+    unsigned int i = 0;
+    for (; i < list.InlineSize(); ++i)
+    {
+        StreamDataXMLBuilder *s = *LookupStream(list, i);
+        if (s->GetElementCount() != nodeInfo.vertexCount)
+        {
+            list.DestroyAll(false);
+            nodeInfo.Release(owner);
+            return;
+        }
+        nodeInfo.vertexDeclaration[i].stream = 0;
+        nodeInfo.vertexDeclaration[i].offset = total;
+        total += s->GetStride();
+        nodeInfo.vertexDeclaration[i].type = s->GetDataType();
+        nodeInfo.vertexDeclaration[i].usage = s->GetUsage();
+        nodeInfo.vertexDeclaration[i].usageIndex = 0;
+        nodeInfo.vertexDeclaration[i].method = 0;
+    }
+    nodeInfo.vertexDeclaration[i].stream = -1;
+    {
+        int bytes = nodeInfo.vertexCount * total;
+        void *data = ::operator new((unsigned int)bytes);
+        if (data == 0)
+        {
+            list.DestroyAll(false);
+            nodeInfo.Release(owner);
+            return;
+        }
+        unsigned int j = 0;
+        for (; j < list.InlineSize(); ++j)
+        {
+            StreamDataXMLBuilder *s = *LookupStream(list, j);
+            int k = 0;
+            int cnt = s->GetElementCount();
+            if (0 < cnt)
+            {
+                int dst = 0;
+                do
+                {
+                    int offset = s->GetStride() * k;
+                    memcpy((char *)data + nodeInfo.vertexDeclaration[j].offset + dst,
+                           (char *)s->GetColumnCount() + offset, s->GetStride());
+                    ++k;
+                    dst += total;
+                } while (k < s->GetElementCount());
+            }
+        }
+        static_cast<Graphics::VertexRenderStream *volatile &>(nodeInfo.vertexStream) =
+            owner->CreateVertexStream(data, (unsigned int)bytes, 2, 1, false, false);
+        flag64 = true;
+        ::operator delete(data);
+        list.DestroyAll(false);
+        return;
+    }
+}
+
+// From
+// src/Rendering/0x005888A0_GraphicsStructures_MorphNodeXMLBuilder_MorphNodeXMLBuilder.cpp
+// FUNCTION: 0x005888A0
+GraphicsStructures::MorphNodeXMLBuilder::MorphNodeXMLBuilder(void *owner) : list(0)
+{
+    this->owner = (Graphics::GraphicsDriver *)owner;
+    flag64 = false;
+}
+
+// folded in the exe with Stub::GetAddress_0x10 (0x00818630)
+GraphicsStructures::Morph::NodeInfo *GraphicsStructures::MorphNodeXMLBuilder::vf18()
+{
+    return &nodeInfo;
+}
+
+// From
+// src/Rendering/0x00588960_GraphicsStructures_TransformBuilder_TransformBuilder.cpp
+// FUNCTION: 0x00588960
+GraphicsStructures::TransformBuilder::TransformBuilder(bool a, bool b)
+    : XMLParser3000::XMLNodeBuilder(), TransformBuilder_data(0), flagA(a), flagB(b)
+{
+}
+
+// From
+// src/Rendering/0x005889F0_GraphicsStructures_TransformBuilder_TransformBuilder.cpp
+// FUNCTION: 0x005889F0
+GraphicsStructures::TransformBuilder::~TransformBuilder()
+{
+    TransformBuilder_data.Clear(false);
+}
+
+// Keep the standalone getter visible so VC8 can reuse the fallback slot between fields.
+inline __declspec(noinline) void *Gff4::StructReader::ReadStringPtr(void *field, void *fallback)
+{
+    if (field)
+    {
+        unsigned int imageWords[2];
+        Gff4::ImageHeader *header = reinterpret_cast<Gff4::ImageHeader *>(*GetQword_0x0(imageWords));
+        char *base = reinterpret_cast<char *>(header) + header->dataBase;
+        return Gff4::ReadStringPtrAt(base, (dataPtr + static_cast<Gff4::Field *>(field)->offset) - base);
+    }
+    return *static_cast<void **>(fallback);
+}
+
+namespace GraphicsStructures
+{
+unsigned int __cdecl GetVertexStride(VertexElement *elements);
+
+}
+
+static __forceinline const wchar_t *ReadNodeString(Gff4::StructReader *reader, unsigned int id, const wchar_t *fallback)
+{
+    Gff4::TemplateView view;
+    Gff4::Field *field = reader->GetTemplateView(&view)->FindFieldById(id);
+    return static_cast<const wchar_t *>(reader->ReadStringPtr(field, &fallback));
+}
+
+static __forceinline unsigned int ReadNodeDword(Gff4::StructReader *reader, unsigned int id, unsigned int fallback)
+{
+    Gff4::TemplateView view;
+    Gff4::Field *field = reader->GetTemplateView(&view)->FindFieldById(id);
+    return reader->ReadDword(field, &fallback);
+}
+
+static __forceinline float ReadNodeFloat(Gff4::StructReader *reader, unsigned int id, float fallback)
+{
+    Gff4::TemplateView view;
+    Gff4::Field *field = reader->GetTemplateView(&view)->FindFieldById(id);
+    return reader->ReadFloat(field, &fallback);
+}
+
+static __forceinline void ReadNodeList(Gff4::StructReader *reader, Gff4::ListReader *list, unsigned int id)
+{
+    Gff4::TemplateView view;
+    reader->ReadList(list, reader->GetTemplateView(&view)->FindFieldById(id));
+}
+
+static __forceinline void ReadNodeListPointer(Gff4::StructReader *reader, Gff4::StructReader::ListPointer *list,
+                                              unsigned int id)
+{
+    Gff4::TemplateView view;
+    reader->MakeListReader(list, reader->GetTemplateView(&view)->FindFieldById(id));
+}
+
+static __forceinline unsigned int ListCount(const Gff4::ListReader &list)
+{
+    return list.first ? *list.first : 0;
+}
+
+static __forceinline unsigned int ListCountAt(const char *data, unsigned int offset)
+{
+    return data && offset != ~0u ? *reinterpret_cast<const unsigned int *>(data + offset) : 0;
+}
+
+static __forceinline Vector3 ReadNodeTranslation(Gff4::StructReader *reader, unsigned int id)
+{
+    Vector3 result;
+    Math::Vector4f zero(0.0f, 0.0f, 0.0f);
+    Gff4::TemplateView view;
+    reader->ReadFloatVector3(&result, reader->GetTemplateView(&view)->FindFieldById(id), &zero.x);
+    return result;
+}
+
+static __forceinline void AssignReadTranslation(Vector3 &out, const Vector3 &value)
+{
+    out.x = value.x;
+    out.y = value.y;
+    out.z = value.z;
+}
+
+// FUNCTION: 0x00588A60
+bool GraphicsStructures::MorphNodeXMLBuilder::ReadNode(Gff4::StructReader *reader)
+{
+    morphName.Assign(ReadNodeString(reader, 2, 0));
+    AssignReadTranslation(nodeInfo.translation, ReadNodeTranslation(reader, 4));
+
+    if (owner)
+    {
+        nodeInfo.vertexCount = ReadNodeDword(reader, 0x1f4d, 0u);
+        if (nodeInfo.vertexCount > 0)
+        {
+            nodeInfo.vertexDeclaration = new VertexElement[2];
+            if (!nodeInfo.vertexDeclaration)
+            {
+                nodeInfo.Release(owner);
+                return false;
+            }
+            nodeInfo.vertexDeclaration[0].stream = 0;
+            nodeInfo.vertexDeclaration[0].offset = 0;
+            nodeInfo.vertexDeclaration[0].type = 3;
+            nodeInfo.vertexDeclaration[0].usage = 0;
+            nodeInfo.vertexDeclaration[0].usageIndex = 0;
+            nodeInfo.vertexDeclaration[0].method = 0;
+            nodeInfo.vertexDeclaration[1].stream = -1;
+
+            unsigned stride = GetVertexStride(nodeInfo.vertexDeclaration);
+            unsigned size = nodeInfo.vertexCount;
+            size *= stride;
+            Gff4::StructReader::ListPointer data;
+            reader->GetListReaderById(&data, 0x1f58);
+            void *bytes = data.data + data.offset + sizeof(unsigned);
+            nodeInfo.vertexStream = owner->CreateVertexStream(bytes, size, 2, 1, false, false);
+            flag64 = true;
+        }
+
+        Gff4::ListReader textures, floats, vectors;
+        ReadNodeList(reader, &textures, 0x59dc);
+        ReadNodeList(reader, &vectors, 0x59dd);
+        ReadNodeList(reader, &floats, 0x59de);
+
+        if (ListCount(textures) > 0 || ListCount(vectors) > 0 || ListCount(floats) > 0)
+        {
+            nodeInfo.material = new Graphics::MaterialObject(owner);
+            for (unsigned i = 0; i < ListCount(floats); ++i)
+            {
+                ECBase::ECString key(ReadNodeString(&floats.GetStructElement(i), 2, 0));
+                float value = ReadNodeFloat(&floats.GetStructElement(i), 0x59df, 0.0f);
+                nodeInfo.material->SetFloatParameter(&key, value);
+            }
+
+            for (unsigned i = 0; i < ListCount(vectors); ++i)
+            {
+                ECBase::ECString key(ReadNodeString(&vectors.GetStructElement(i), 2, 0));
+                Gff4::StructReader::ListPointer data;
+                ReadNodeListPointer(&vectors.GetStructElement(i), &data, 0x11);
+                char *base = data.data;
+                if (base && data.offset != ~0u && ListCountAt(base, data.offset) > 0)
+                {
+                    ECBase::ECDynArray<Math::VectorUA4f> values(0);
+                    unsigned byteOffset = data.offset;
+                    unsigned j = 0;
+                    byteOffset += sizeof(unsigned);
+                    for (; j < (_ReadBarrier(), __assume(data.offset != ~0u), ListCountAt(base, data.offset));
+                         ++j, byteOffset += sizeof(Math::Vector4f))
+                    {
+                        Math::Vector4f vector;
+                        Gff4::CopyFloatVector4At(&vector, base, byteOffset);
+                        Math::VectorUA4f value(&vector);
+                        values.push_back(value);
+                    }
+
+                    if ((__assume(data.offset != ~0u), ListCountAt(base, data.offset)) > 1)
+                        nodeInfo.material->SetVector4ArrayParameter(&key, &values);
+                    else
+                        nodeInfo.material->SetVector4Parameter(&key, reinterpret_cast<const Math::Float4 &>(values[0]));
+                }
+            }
+
+            for (unsigned i = 0; i < ListCount(textures); ++i)
+            {
+                ECBase::ECString key(ReadNodeString(&textures.GetStructElement(i), 2, 0));
+                ECBase::ECString resourceName(ReadNodeString(&textures.GetStructElement(i), 0x59db, 0));
+                if (resourceName.size())
+                    nodeInfo.material->SetTextureParameterByName(&key, &resourceName);
+            }
+        }
+    }
+    return true;
+}
 
 // FUNCTION: 0x005890F0
 void *GraphicsStructures::MorphBuilderXML::StartChildElement(const wchar_t *name, void *attributeMap)

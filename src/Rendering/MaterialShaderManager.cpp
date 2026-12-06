@@ -19,30 +19,6 @@ typedef ECBase::ECDynArray<VertexShaderPointer> VertexShaderArray;
 
 typedef ECBase::ECDynArray<PixelShaderPointer> PixelShaderArray;
 
-template <> ShaderPointer &ShaderPointer::operator=(const ShaderPointer &other)
-{
-    if (target != other.target)
-    {
-        if (target != 0)
-        {
-            static_cast<Graphics::MaterialVertexShader *>(target)->RemoveHolder(reinterpret_cast<unsigned int>(this),
-                                                                                weak);
-        }
-        target = other.target;
-        // Writing weak through a reference keeps LoadPixelShader/LoadVertexShader's
-        // `existing` argument in its stack slot, as in the exe. This body is 83 bytes;
-        // the exe's (folded into 0x004D74A0) is 80: a plain `weak = other.weak` gives
-        // those 80, but then both loaders hold `existing` in ebp and differ.
-        bool &weakFlag = weak;
-        weakFlag = other.weak;
-        if (target != 0)
-        {
-            static_cast<Graphics::MaterialVertexShader *>(target)->AddHolder(this, weak);
-        }
-    }
-    return *this;
-}
-
 extern const unsigned int DAT_00AF046C;
 
 template <class T>
@@ -360,6 +336,30 @@ void Graphics::MaterialShaderManager::AddPixelShader(ShaderPointer shader)
     shaders->push_back(*reinterpret_cast<PixelShaderPointer *>(&shader));
     unsigned index = shaders->InlineSize() - 1;
     ShaderAtOrDefault(*shaders, index).MakeWeak();
+}
+
+template <> ShaderPointer &ShaderPointer::operator=(const ShaderPointer &other)
+{
+    if (target != other.target)
+    {
+        if (target != 0)
+        {
+            static_cast<Graphics::MaterialVertexShader *>(target)->RemoveHolder(reinterpret_cast<unsigned int>(this),
+                                                                                weak);
+        }
+        target = other.target;
+        // Writing weak through a reference keeps LoadPixelShader/LoadVertexShader's
+        // `existing` argument in its stack slot, as in the exe. This body is 83 bytes;
+        // the exe's (folded into 0x004D74A0) is 80: a plain `weak = other.weak` gives
+        // those 80, but then both loaders hold `existing` in ebp and differ.
+        bool &weakFlag = weak;
+        weakFlag = other.weak;
+        if (target != 0)
+        {
+            static_cast<Graphics::MaterialVertexShader *>(target)->AddHolder(this, weak);
+        }
+    }
+    return *this;
 }
 
 // FUNCTION: 0x004FE240

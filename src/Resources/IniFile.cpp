@@ -1,12 +1,21 @@
-// IniFile.cpp: the original translation unit 0x004E1BF0..0x004E1DF0
-// (separate from TwoDimArrayCache 0x004E1140..0x004E13DF: IniFile methods are Pass-1
-// functions after a 2 KB gap that emitted before TwoDimArrayCache's Pass-15 methods when combined).
+// IniFile.cpp: the original translation unit 0x004E1280..0x004E29BF
+// (separate from TwoDimArrayCache 0x004E1140..0x004E127F and JPGFileAccess 0x004E29C0..0x004E370F;
+// shares g_iniUnassigned at 0x00BF4890 and std::basic_streambuf/stringstream at 0x004E1280..0x004E27A0).
 
-#include "PCH/ResourcesPCH.h"
+#include "PCH/CorePCH.h"
+#include "ECBase/ECList.h"
 #include "IniFile.h"
 #include <windows.h>
 
-extern const wchar_t *g_iniUnassigned; // 0x00BF4890
+const wchar_t *g_iniUnassigned = L"(UNASSIGNED)"; // 0x00BF4890
+
+// The folded body behind several -1 returns (originating from std::basic_streambuf<char>::underflow in this TU);
+// MaterialStateBuilderXML2::EndElement also calls it for the cleared sampler id.
+// FUNCTION: 0x004E13D0
+int __cdecl FUN_004E13D0()
+{
+    return -1;
+}
 
 // FUNCTION: 0x004E1BF0
 bool IniFile::ReadIniString(ECBase::ECString &out, const ECBase::ECString &file, const ECBase::ECString &section,
@@ -36,4 +45,30 @@ bool IniFile::WriteIniString(const ECBase::ECString &value, const ECBase::ECStri
         text = value.c_str();
     }
     return WritePrivateProfileStringW(section.c_str(), key.c_str(), text, file.c_str()) != 0;
+}
+
+template __declspec(noinline) void std::list<IniSectionEntry>::clear();
+
+// FUNCTION: 0x004E2830
+ListDefault Core::ListQueue<ListDefault>::PopFront()
+{
+    if (!empty())
+    {
+        ListDefault value = front();
+        erase(begin());
+        return value;
+    }
+    return fallback;
+}
+
+// FUNCTION: 0x004E2900
+void IniFile::Clear()
+{
+    while (!sections.empty())
+    {
+        ListDefault section = sections.PopFront();
+        section.second.clear();
+    }
+    sections.clear();
+    path.Assign(L"");
 }

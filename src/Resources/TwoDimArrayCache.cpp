@@ -1,7 +1,7 @@
-// The original translation unit of the object 0x004E1140..0x004E2900 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x004E1140..0x004E127F (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
-#include "PCH/ResourcesPCH.h"
+#include "PCH/CorePCH.h"
 #include "ECBase/ECHashParams.h"
 #include "TwoDimArrayCache.h"
 #include "dao_vc8_intrin.h"
@@ -88,11 +88,4 @@ void TwoDimArrayCache::ReleaseReference(int key)
             e->Destroy(1);
         }
     }
-}
-
-// The folded body behind several -1 returns; MaterialStateBuilderXML2::EndElement calls it for the cleared sampler id.
-// FUNCTION: 0x004E13D0
-int __cdecl FUN_004E13D0()
-{
-    return -1;
 }
