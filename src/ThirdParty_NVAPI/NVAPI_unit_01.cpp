@@ -10,7 +10,9 @@ struct NvapiState
     int noImplementationStatus;
 };
 
-typedef int(__cdecl *NvapiStubFn)();
+// An entry point of any signature: each slot holds the nvapi.dll function for its interface id, called with that
+// function's own arguments (the caller cleans the stack).
+typedef int(__cdecl *NvapiStubFn)(...);
 
 struct NvapiSlot
 {
@@ -22,7 +24,7 @@ extern NvapiState g_nvapiState;
 extern NvapiSlot g_nvapiSlots[];
 
 // FUNCTION: 0x00A1E704
-int __cdecl NvAPI_NoImplementationStub()
+int __cdecl NvAPI_NoImplementationStub(...)
 {
     return g_nvapiState.noImplementationStatus;
 }
@@ -71,7 +73,7 @@ int __cdecl NvAPI_Initialize()
 // FUNCTION: 0x00A1E7A4
 int __cdecl FUN_00A1E7A4(int status, char *buf)
 {
-    return ((int(__cdecl *)(int, char *))g_nvapiSlots[0].function)(status, buf);
+    return g_nvapiSlots[0].function(status, buf);
 }
 
 NVAPI_STUB(1)
@@ -82,13 +84,13 @@ NVAPI_STUB(4)
 // FUNCTION: 0x00A1E7C2
 int __cdecl FUN_00A1E7C2(void *buf, unsigned int *v)
 {
-    return ((int(__cdecl *)(void *, unsigned int *))g_nvapiSlots[5].function)(buf, v);
+    return g_nvapiSlots[5].function(buf, v);
 }
 
 // FUNCTION: 0x00A1E7C8
 int __cdecl FUN_00A1E7C8(void *buf, unsigned int *v)
 {
-    return ((int(__cdecl *)(void *, unsigned int *))g_nvapiSlots[6].function)(buf, v);
+    return g_nvapiSlots[6].function(buf, v);
 }
 
 NVAPI_STUB(7)
@@ -121,13 +123,13 @@ NVAPI_STUB(32)
 // FUNCTION: 0x00A1E86A
 int __cdecl FUN_00A1E86A(void *dev, void *s)
 {
-    return ((int(__cdecl *)(void *, void *))g_nvapiSlots[33].function)(dev, s);
+    return g_nvapiSlots[33].function(dev, s);
 }
 
 // FUNCTION: 0x00A1E870
 int __cdecl FUN_00A1E870(void *dev, unsigned int id)
 {
-    return ((int(__cdecl *)(void *, unsigned int))g_nvapiSlots[34].function)(dev, id);
+    return g_nvapiSlots[34].function(dev, id);
 }
 
 NVAPI_STUB(35)
@@ -169,7 +171,7 @@ NVAPI_STUB(69)
 // FUNCTION: 0x00A1E948
 int __cdecl FUN_00A1E948(void *dev, int *a, int *b, int *c)
 {
-    return ((int(__cdecl *)(void *, int *, int *, int *))g_nvapiSlots[70].function)(dev, a, b, c);
+    return g_nvapiSlots[70].function(dev, a, b, c);
 }
 
 NVAPI_STUB(71)

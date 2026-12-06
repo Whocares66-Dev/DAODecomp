@@ -321,7 +321,7 @@ struct SaveprofileFileArg
     RootedFile *file;
 };
 
-int __fastcall DefineSaveprofileProfileStruct(void *context, void *, RootedFile *file);
+int __fastcall DefineSaveprofileProfileStruct(void *context, SaveprofileFileArg arg);
 
 void *ReadStringPtrAt(void *base, int offset);
 
@@ -337,11 +337,11 @@ unsigned int __cdecl DefineMapLocationStruct(RootedFile *file);
 
 unsigned int __cdecl DefineModuleStruct(RootedFile *file);
 
-int __fastcall DefineSaveprofileAddinStruct(void *context, void *, RootedFile *file);
+int __fastcall DefineSaveprofileAddinStruct(void *context, SaveprofileFileArg arg);
 
 int __fastcall DefineSaveprofileAddinTokenStruct(void *context, SaveprofileFileArg arg);
 
-int __fastcall DefineSaveprofileOfferStruct(void *context, void *, RootedFile *file);
+int __fastcall DefineSaveprofileOfferStruct(void *context, SaveprofileFileArg arg);
 
 void __cdecl SwapMatrix4x4fArray(void *data, int count);
 
@@ -4389,10 +4389,7 @@ void OnlineFeatures::OnStatisticReceived(void *result, void *userData)
         data.value = 0.0f;
         data.key[0] = 0;
         data.text[0] = 0;
-        typedef unsigned char (Fesl::StatsReader::*ReadNextStatFn)(Fesl::StatsReader::Stat *);
-        const ReadNextStatFn readNext = reinterpret_cast<ReadNextStatFn>(
-            static_cast<void (Fesl::StatsReader::*)(Fesl::StatsReader::Stat *)>(&Fesl::StatsReader::FUN_004288E0));
-        while ((iterator.*readNext)(&data))
+        while (iterator.ReadNext(&data))
         {
             ECBase::ECString name(data.key);
             ECBase::ECString text(data.text);
@@ -5488,17 +5485,6 @@ void __fastcall DefineSaveprofileAchievementStructFields(void *context, Saveprof
     builder.builder->AddField(Gff4::FieldId::SaveprofileAchievementDate, Gff4::FieldType(kFieldTypeString));
 }
 
-struct FileArgument
-{
-    Gff4::RootedFile *file;
-};
-
-int __fastcall DefineSaveprofileProfileStruct(void *context, void *unused, RootedFile *file);
-
-int __fastcall DefineSaveprofileAddinStruct(void *context, void *unused, RootedFile *file);
-
-int __fastcall DefineSaveprofileOfferStruct(void *context, void *unused, RootedFile *file);
-
 static __forceinline void AddProfileTemplateField(Template &t, unsigned int id, unsigned int type)
 {
     t.AddField(id, FieldType(type));
@@ -5974,13 +5960,12 @@ void OnlineFeatures::ProcessHttpResponses()
 }
 
 // FUNCTION: 0x00488F80
-int __fastcall Gff4::DefineSaveprofileAddinStruct(void *context, void *, RootedFile *file)
+int __fastcall Gff4::DefineSaveprofileAddinStruct(void *context, SaveprofileFileArg arg)
 {
     Template t(0x4e494441);
     SaveprofileTemplateArg builderArg = {&t};
-    SaveprofileFileArg fileArg = {file};
-    DefineSaveprofileAddinStructFields(context, builderArg, fileArg);
-    return file->AddTemplate(&t);
+    DefineSaveprofileAddinStructFields(context, builderArg, arg);
+    return arg.file->AddTemplate(&t);
 }
 
 // FUNCTION: 0x00489020
@@ -5993,13 +5978,12 @@ int __fastcall Gff4::DefineSaveprofileAddinTokenStruct(void *context, Saveprofil
 }
 
 // FUNCTION: 0x004890C0
-int __fastcall Gff4::DefineSaveprofileOfferStruct(void *context, void *, RootedFile *file)
+int __fastcall Gff4::DefineSaveprofileOfferStruct(void *context, SaveprofileFileArg arg)
 {
     Template t(0x5246464f);
     SaveprofileTemplateArg builderArg = {&t};
-    SaveprofileFileArg fileArg = {file};
-    DefineSaveprofileOfferStructFields(context, builderArg, fileArg);
-    return file->AddTemplate(&t);
+    DefineSaveprofileOfferStructFields(context, builderArg, arg);
+    return arg.file->AddTemplate(&t);
 }
 
 // FUNCTION: 0x00489160
@@ -6113,17 +6097,16 @@ void OnlineFeatures::Update()
 }
 
 // FUNCTION: 0x00489AE0
-int __fastcall Gff4::DefineSaveprofileProfileStruct(void *context, void *, RootedFile *file)
+int __fastcall Gff4::DefineSaveprofileProfileStruct(void *context, SaveprofileFileArg arg)
 {
-    SaveprofileFileArg fileArg = {file};
-    unsigned int token = DefineSaveprofileAddinTokenStruct(context, fileArg);
-    unsigned int achievement = DefineSaveprofileAchievementStruct(context, fileArg);
+    unsigned int token = DefineSaveprofileAddinTokenStruct(context, arg);
+    unsigned int achievement = DefineSaveprofileAchievementStruct(context, arg);
     Template t(0x464f5250);
     SaveprofileTemplateArg builderArg = {&t};
-    DefineSaveprofileProfileStructFields(context, builderArg, fileArg);
+    DefineSaveprofileProfileStructFields(context, builderArg, arg);
     AddFieldInline(t, Gff4::FieldId::SaveprofileAchievementList, achievement | 0xc0000000);
     AddFieldInline(t, Gff4::FieldId::SaveprofileAddinTokenList, token | 0xc0000000);
-    return file->AddTemplate(&t);
+    return arg.file->AddTemplate(&t);
 }
 
 // FUNCTION: 0x00489BC0
@@ -6151,14 +6134,10 @@ void EmitAttributeBoolGetText(SmartData::Attribute<bool, SmartData::NoMemberLook
 // FUNCTION: 0x00489E20
 bool OnlineFeatures::DefineProfileFields(Gff4::RootedFile *file)
 {
-    typedef int(__fastcall * DefineSchemaFn)(OnlineFeatures *, Gff4::FileArgument);
-    Gff4::FileArgument argument = {file};
-    unsigned int profile =
-        (unsigned int)reinterpret_cast<DefineSchemaFn>(&Gff4::DefineSaveprofileProfileStruct)(this, argument);
-    unsigned int addin =
-        (unsigned int)reinterpret_cast<DefineSchemaFn>(&Gff4::DefineSaveprofileAddinStruct)(this, argument);
-    unsigned int offer =
-        (unsigned int)reinterpret_cast<DefineSchemaFn>(&Gff4::DefineSaveprofileOfferStruct)(this, argument);
+    Gff4::SaveprofileFileArg argument = {file};
+    unsigned int profile = Gff4::DefineSaveprofileProfileStruct(this, argument);
+    unsigned int addin = Gff4::DefineSaveprofileAddinStruct(this, argument);
+    unsigned int offer = Gff4::DefineSaveprofileOfferStruct(this, argument);
     Gff4::Template t(0);
     Gff4::AddProfileTemplateField(t, Gff4::FieldId::SaveprofileLastUsedProfile, 0xe);
     Gff4::AddProfileTemplateField(t, Gff4::FieldId::SaveprofileBuildNumber, 5);

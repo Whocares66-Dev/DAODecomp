@@ -149,6 +149,8 @@ class ECString : public PoolString
             return 0;
         return (*this)[i];
     }
+    // CharAt out of line: the character at index, 0 past the terminator (Conversation::ResolveObjectTag)
+    wchar_t GetAt(unsigned index) const;            // 0x00403DD0
     wchar_t &_Ptr_at_clamped(unsigned int offset);  // 0x00403E00
     static void __cdecl AssignInt(int, ECString *); // 0x006BF9F0
 };

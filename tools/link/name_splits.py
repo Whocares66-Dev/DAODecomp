@@ -106,16 +106,20 @@ class Bodies:
     when no regular definition exists, and following transitive/cyclic COMDAT equivalence via icf_alike). For code,
     two targets also agree when they are a label at one offset in the function, the function's own exception tables,
     or names bound to a common exe address (by the object's bindings or any object's); two names not both bound agree
-    when they differ only in template arguments (instances that fold in turn)."""
+    when they differ only in template arguments (instances that fold in turn). A function no object defines whose
+    import library defines it with its __imp_ pointer is the linker's import thunk, `jmp dword ptr [__imp_<name>]`
+    (ff 25 + a DIR32 to the pointer): a function of ours that only tail-calls the import has the same body
+    (Fesl::GlobalCriticalSection::GetTickCount, 0x0041E870, is the exe's only copy of the _GetTickCount@0 thunk)."""
 
-    def __init__(self, objdir, defining, bindings, addresses):
+    def __init__(self, objdir, defining, bindings, addresses, libsyms=frozenset()):
         """defining: {name: [src defining it]}; bindings: {src: {name: '0x..'}} (every binding the object has);
-        addresses: {name: set of exe addresses} over all objects."""
-        self.objdir, self.defining, self.bindings, self.addresses = (
+        addresses: {name: set of exe addresses} over all objects; libsyms: every name the linked libraries define."""
+        self.objdir, self.defining, self.bindings, self.addresses, self.libsyms = (
             objdir,
             defining,
             bindings,
             addresses,
+            libsyms,
         )
         self.coffs, self.memo, self.comdat_memo = {}, {}, {}
 
@@ -225,6 +229,9 @@ class Bodies:
         if name in self.memo:
             return self.memo[name]
         out = None
+        imp = "__imp_" + name
+        if not self.defining.get(name) and name in self.libsyms and imp in self.libsyms:
+            out = (bytes.fromhex("ff2500000000"), [(2, 6, ("name", imp, frozenset(self.addresses.get(imp, ()))))])
         for src in self.defining.get(name, ())[:1]:
             c = self.coff(src)
             s = c and c.defined(name)
@@ -496,7 +503,7 @@ def analyze(
             addresses[n].add(addr)
     defined = set(defining) | libsyms
     return (
-        check(uses, defined, section_of, Bodies(objdir, defining, bindings, addresses)),
+        check(uses, defined, section_of, Bodies(objdir, defining, bindings, addresses, libsyms)),
         uses,
         defined,
     )
