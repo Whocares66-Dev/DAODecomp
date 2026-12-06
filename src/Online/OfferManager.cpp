@@ -925,7 +925,7 @@ AddInItem &AddInItem::operator=(const AddInItem &other)
 }
 
 // FUNCTION: 0x0049CFE0
-bool AddInItemPriorityLess::operator()(AddInItem lhs, AddInItem rhs)
+inline bool AddInItemPriorityLess::operator()(AddInItem lhs, AddInItem rhs)
 {
     return lhs.priority < rhs.priority;
 }
