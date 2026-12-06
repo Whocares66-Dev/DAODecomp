@@ -25,26 +25,6 @@ template <class T> T &ECBase::ECList<T>::front()
     return *GetFirst(&cursor);
 }
 
-// FUNCTION: 0x00406030
-template <>
-inline __declspec(noinline) ECFileAccess::DirectoryEntry *ECBase::ECList<ECFileAccess::DirectoryEntry>::GetNext(
-    Cursor *cursor)
-{
-    if (cursor->second)
-    {
-        ++cursor->first;
-        if (cursor->first == end())
-        {
-            cursor->second = false;
-        }
-        else
-        {
-            return &*cursor->first;
-        }
-    }
-    return &defaultValue;
-}
-
 template CAIEvent *&ECBase::ECList<CAIEvent *>::front();
 
 template Command *&ECBase::ECList<Command *>::front();
@@ -55,12 +35,6 @@ template TwoDimArrayCache::Entry *&ECBase::ECList<TwoDimArrayCache::Entry *>::fr
 
 // FUNCTION: 0x00697BF0 ECBase::ECList<unsigned int>::front
 template unsigned int &ECBase::ECList<unsigned int>::front();
-
-ECFileAccess::DirectoryEntry *dao_emit_DirectoryEntry_GetNext(ECBase::ECList<ECFileAccess::DirectoryEntry> *list,
-                                                              ECBase::ECList<ECFileAccess::DirectoryEntry>::Cursor *c)
-{
-    return list->GetNext(c);
-}
 
 // FUNCTION: 0x006AD400
 template <> inline __declspec(noinline) Command **ECBase::ECList<Command *>::GetPrev(Cursor *cursor)

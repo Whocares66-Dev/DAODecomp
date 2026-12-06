@@ -351,10 +351,8 @@ ECBase::ECString SmartData::TokenManager::ReplaceTokens(const ECBase::ECString &
     return s;
 }
 
-// From src/Data/0x005C7350_IntegerToECString.cpp
+// The attribute text helper, emitted with its user GetTextInto 0x005C7450 below.
 // FUNCTION: 0x005C7350 IntegerToECString
-extern
-    __declspec(selectany) void(__cdecl *const g_emit_IntegerToECString)(int, ECBase::ECString *) = &IntegerToECString;
 
 void EmitFreeFunctionAttrGetTexts(void *p);
 
@@ -363,6 +361,15 @@ void EmitFreeFunctionAttrGetTexts(void *p);
 const ECBase::ECString *SmartData::TokenManager::GetName()
 {
     return &s_name;
+}
+
+// FUNCTION: 0x005C7450
+template <>
+void *SmartData::Attribute<AbilityInstance *, SmartData::PointerMemberLookup, SmartData::InternalStorage,
+                           SmartData::ObserverNotification>::GetTextInto(void *out)
+{
+    IntegerToECString((int)Get(), (ECBase::ECString *)out);
+    return out;
 }
 
 // From src/Data/0x005C7470_SmartData_TokenManager_TokenManager.cpp

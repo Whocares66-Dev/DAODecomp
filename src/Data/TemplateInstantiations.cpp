@@ -254,16 +254,6 @@ template <>
 SmartData::Attribute<unsigned char, SmartData::NoMemberLookup, SmartData::InternalStorage,
                      SmartData::ObserverNotification>::Attribute(const Attribute &other) throw();
 
-// From src/Data/0x005C7450_SmartData_Attribute_GetTextInto.cpp
-// FUNCTION: 0x005C7450
-template <>
-void *SmartData::Attribute<AbilityInstance *, SmartData::PointerMemberLookup, SmartData::InternalStorage,
-                           SmartData::ObserverNotification>::GetTextInto(void *out)
-{
-    IntegerToECString((int)Get(), (ECBase::ECString *)out);
-    return out;
-}
-
 // From src/Data/0x005D7010_SmartData_Attribute_FindMember.cpp
 // FUNCTION: 0x005D7010
 template <>
