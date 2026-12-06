@@ -9,12 +9,6 @@
 #include "Eclipse/IPlatform.h"
 #include "ECBase/ECString.h"
 
-namespace ECMemory
-{
-void PopPoolId(unsigned int id);
-
-} // namespace ECMemory
-
 Eclipse::IPlatform *g_platform;
 
 // FUNCTION: 0x00413660
@@ -131,7 +125,7 @@ namespace ECMemory
 // FUNCTION: 0x004136F0 ECMemory::PoolScope::~PoolScope
 __forceinline PoolScope::~PoolScope()
 {
-    PopPoolId(poolId);
+    ::PoolIdPop(poolId);
 }
 
 } // namespace ECMemory

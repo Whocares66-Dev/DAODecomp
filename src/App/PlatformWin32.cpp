@@ -39,47 +39,7 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 
 extern Eclipse::IPlatform *g_platform;
 
-// FUNCTION: 0x00ACE2C0 `dynamic initializer for 'DAT_00c1d2b8''
-// FUNCTION: 0x00AD5280 `dynamic atexit destructor for 'DAT_00c1d2b8''
-MapWithDescriptor DAT_00c1d2b8((LocString()));
-
-// FUNCTION: 0x00ACE2F0 `dynamic initializer for 'DAT_00c1d2f0''
-// FUNCTION: 0x00AD5290 `dynamic atexit destructor for 'DAT_00c1d2f0''
-MapWithDescriptor DAT_00c1d2f0((LocString()));
-
-// FUNCTION: 0x00ACE320 `dynamic initializer for 'DAT_00c1d328''
-// FUNCTION: 0x00AD52A0 `dynamic atexit destructor for 'DAT_00c1d328''
-MapWithDescriptor DAT_00c1d328((LocString()));
-
-// FUNCTION: 0x00ACE350 `dynamic initializer for 'DAT_00c1d360''
-// FUNCTION: 0x00AD52B0 `dynamic atexit destructor for 'DAT_00c1d360''
-MapWithDescriptor DAT_00c1d360((LocString()));
-
-Eclipse::SplashScreen g_splashScreen;
-
-namespace Eclipse
-{
-HWND g_splashOwner;
-
-int *g_splashPixels;
-
-int *g_splashDibBits;
-
-HDC g_splashWindowDC;
-
-HDC g_splashMemoryDC;
-
-HBITMAP g_splashDibSection;
-
-int g_splashWidth;
-
-int g_splashHeight;
-
-int g_splashWindowX;
-
-int g_splashWindowY;
-
-} // namespace Eclipse
+extern Eclipse::SplashScreen g_splashScreen;
 
 static __forceinline Renderer::EclipseUmbraScene *GetUmbraScene(Graphics::ISceneInstance *scene)
 {
@@ -98,10 +58,10 @@ unsigned int CommitOptionsMessage::GetType::s_guard;
 // FUNCTION: 0x00413870
 void Eclipse::SplashScreen::Destroy()
 {
-    if (this->hdc10 != 0)
+    if (this->windowDC != 0)
     {
-        ReleaseDC(this->hwnd, this->hdc10);
-        this->hdc10 = 0;
+        ReleaseDC(this->hwnd, this->windowDC);
+        this->windowDC = 0;
     }
     if (this->hwnd != 0)
     {
@@ -109,23 +69,23 @@ void Eclipse::SplashScreen::Destroy()
         DestroyWindow(this->hwnd);
         this->hwnd = 0;
     }
-    if (this->obj4 != 0)
+    if (this->bitmap != 0)
     {
-        DeleteObject(this->obj4);
-        this->obj4 = 0;
+        DeleteObject(this->bitmap);
+        this->bitmap = 0;
     }
-    if (this->obj14 != 0)
+    if (this->memoryDC != 0)
     {
-        DeleteObject(this->obj14);
-        this->obj14 = 0;
+        DeleteObject(this->memoryDC);
+        this->memoryDC = 0;
     }
-    if (this->obj18 != 0)
+    if (this->dibSection != 0)
     {
-        DeleteObject(this->obj18);
-        this->obj18 = 0;
+        DeleteObject(this->dibSection);
+        this->dibSection = 0;
     }
-    ECMemory::Free(this->mem8);
-    this->mem8 = 0;
+    ECMemory::Free(this->pixels);
+    this->pixels = 0;
 }
 
 // FUNCTION: 0x004138F0
@@ -265,21 +225,21 @@ int __stdcall Eclipse::SplashScreen::WindowProc(void *hwnd, unsigned int msg, un
         return DefWindowProcW((HWND)hwnd, msg, wParam, lParam);
     }
     HDC hdcSrc = GetDC(0);
-    BitBlt(Eclipse::g_splashMemoryDC, 0, 0, Eclipse::g_splashWidth, Eclipse::g_splashHeight, hdcSrc,
-           Eclipse::g_splashWindowX, Eclipse::g_splashWindowY, 0xcc0020);
+    BitBlt(g_splashScreen.memoryDC, 0, 0, g_splashScreen.width, g_splashScreen.height, hdcSrc, g_splashScreen.windowX,
+           g_splashScreen.windowY, 0xcc0020);
     ReleaseDC(0, hdcSrc);
-    int *pix = Eclipse::g_splashPixels;
-    int *dib = Eclipse::g_splashDibBits;
-    for (unsigned x = 0; x < (unsigned)Eclipse::g_splashWidth; ++x)
+    int *pix = g_splashScreen.pixels;
+    int *dib = g_splashScreen.dibBits;
+    for (unsigned x = 0; x < (unsigned)g_splashScreen.width; ++x)
     {
-        for (unsigned y = 0; y < (unsigned)Eclipse::g_splashHeight; ++y)
+        for (unsigned y = 0; y < (unsigned)g_splashScreen.height; ++y)
         {
-            unsigned idx = Eclipse::g_splashWidth * y + x;
+            unsigned idx = g_splashScreen.width * y + x;
             dib[idx] = pix[idx];
         }
     }
-    BitBlt(Eclipse::g_splashWindowDC, 0, 0, Eclipse::g_splashWidth, Eclipse::g_splashHeight, Eclipse::g_splashMemoryDC,
-           0, 0, 0xcc0020);
+    BitBlt(g_splashScreen.windowDC, 0, 0, g_splashScreen.width, g_splashScreen.height, g_splashScreen.memoryDC, 0, 0,
+           0xcc0020);
     return 1;
 }
 
@@ -445,8 +405,8 @@ void Eclipse::PlatformWin32::CreateSplashScreen()
                 int X = ((rc2.right - rc2.left) - (rc1.right - rc1.left)) / 2;
                 HWND hwnd = CreateWindowExW(0, L"DASplash", L"DragonAge", 0x88000000, X, Y, rc1.right - rc1.left,
                                             rc1.bottom - rc1.top, 0, 0, instanceHandle, 0);
-                g_splashWindowX = X;
-                g_splashWindowY = Y;
+                g_splashScreen.windowX = X;
+                g_splashScreen.windowY = Y;
                 g_splashScreen.hwnd = hwnd;
                 BITMAPINFO bmi = {0};
                 bmi.bmiHeader.biSize = 0x28;
@@ -456,17 +416,17 @@ void Eclipse::PlatformWin32::CreateSplashScreen()
                 bmi.bmiHeader.biBitCount = 0x20;
                 bmi.bmiHeader.biCompression = 0;
                 HDC hdc = GetDC(hwnd);
-                g_splashWindowDC = hdc;
-                g_splashMemoryDC = CreateCompatibleDC(hdc);
-                g_splashDibSection = CreateDIBSection(hdc, &bmi, 0, (void **)&g_splashDibBits, 0, 0);
-                g_splashWidth = width;
-                g_splashHeight = height;
-                SelectObject(g_splashMemoryDC, g_splashDibSection);
-                g_splashOwner = (HWND)hbm;
+                g_splashScreen.windowDC = hdc;
+                g_splashScreen.memoryDC = CreateCompatibleDC(hdc);
+                g_splashScreen.dibSection = CreateDIBSection(hdc, &bmi, 0, (void **)&g_splashScreen.dibBits, 0, 0);
+                g_splashScreen.width = width;
+                g_splashScreen.height = height;
+                SelectObject(g_splashScreen.memoryDC, g_splashScreen.dibSection);
+                g_splashScreen.bitmap = hbm;
                 unsigned int size = height * width * 4;
-                g_splashPixels = (int *)::operator new(size);
-                memset(g_splashPixels, 0xff, size);
-                unsigned int ok = GetDIBits(hdc, hbm, 0, height, g_splashPixels, &bmi, 0);
+                g_splashScreen.pixels = (int *)::operator new(size);
+                memset(g_splashScreen.pixels, 0xff, size);
+                unsigned int ok = GetDIBits(hdc, hbm, 0, height, g_splashScreen.pixels, &bmi, 0);
                 if (ok > 0)
                 {
                     ShowWindow(hwnd, 5);
@@ -579,6 +539,24 @@ ECBase::ECString Eclipse::PlatformWin32::GetExecutableVersion()
     }
     return s_version;
 }
+
+// FUNCTION: 0x00ACE2C0 `dynamic initializer for 'DAT_00c1d2b8''
+// FUNCTION: 0x00AD5280 `dynamic atexit destructor for 'DAT_00c1d2b8''
+MapWithDescriptor DAT_00c1d2b8((LocString()));
+
+// FUNCTION: 0x00ACE2F0 `dynamic initializer for 'DAT_00c1d2f0''
+// FUNCTION: 0x00AD5290 `dynamic atexit destructor for 'DAT_00c1d2f0''
+MapWithDescriptor DAT_00c1d2f0((LocString()));
+
+// FUNCTION: 0x00ACE320 `dynamic initializer for 'DAT_00c1d328''
+// FUNCTION: 0x00AD52A0 `dynamic atexit destructor for 'DAT_00c1d328''
+MapWithDescriptor DAT_00c1d328((LocString()));
+
+// FUNCTION: 0x00ACE350 `dynamic initializer for 'DAT_00c1d360''
+// FUNCTION: 0x00AD52B0 `dynamic atexit destructor for 'DAT_00c1d360''
+MapWithDescriptor DAT_00c1d360((LocString()));
+
+Eclipse::SplashScreen g_splashScreen;
 
 // From src/Input/0x004145A0_Input_DeviceStates_GetRawInputDevice.cpp
 // FUNCTION: 0x004145A0 Input::DeviceStates::GetRawInputDevice
