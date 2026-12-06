@@ -23,6 +23,9 @@ class ErfSource;
 
 } // namespace ECResMan
 #include "OnlineFeatures.h"
+
+OnlineFeatures g_onlineFeatures;
+
 #include "OfferManager.h"
 #include "ContentManager.h"
 #include "LockerManager.h"
@@ -6695,6 +6698,7 @@ void OnlineFeatures::vf34(void *, int, void *)
 
 // FUNCTION: 0x00ACE7C0 `dynamic initializer for 'DAT_00c2398c''
 // FUNCTION: 0x00ACE7D0 `dynamic initializer for 'DAT_00c23990''
+// FUNCTION: 0x00ACE7E0 `dynamic initializer for 'g_onlineFeatures''
 // FUNCTION: 0x00ACE800 `dynamic initializer for 'ECBase::ECDynArray<OnlineRec24>::s_default''
 // FUNCTION: 0x00ACE820 `dynamic initializer for 'ECBase::ECDynArray<AddInItem>::s_default''
 // FUNCTION: 0x00ACE840 `dynamic initializer for 'ECBase::ECDynArray<OnlineRec84>::s_default''
@@ -6715,6 +6719,8 @@ OnlineRec84 ECBase::ECDynArray<OnlineRec84>::s_default;
 // FUNCTION: 0x00AD5560 `dynamic atexit destructor for 'ECBase::ECDynArray<AddInItem>::s_default''
 
 // FUNCTION: 0x00AD5570 `dynamic atexit destructor for 's_instance''
+
+// FUNCTION: 0x00AD55C0 `dynamic atexit destructor for 'g_onlineFeatures''
 
 // FUNCTION: 0x0048F200
 OnlineFeatures::OnlineFeatures()

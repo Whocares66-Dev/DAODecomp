@@ -13,7 +13,7 @@
 #include <map>
 #include <list>
 #include <hash_map>
-#include <string>
+#include <xstring>
 #include <limits>
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
@@ -129,13 +129,11 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 
 extern AddInsManager g_addInsManager;
 
-OnlineFeatures g_onlineFeatures;
-
 extern EngineServices *g_services;
 
 CClientOptions *g_ClientOptions;
 
-extern const double DAT_00ADE210;
+extern const double DAT_00ADE210 = 0.0;
 
 extern const float g_cameraFarClipDistance = 4000.0f;
 
@@ -882,7 +880,7 @@ void EclipseGame::FrameStep()
         return;
     float s = s_smoothedFps;
     s = s + frameDeltaSeconds * (1.0f / frameDeltaSeconds - s);
-    if ((double)s < DAT_00ADE210)
+    if (DAT_00ADE210 > (double)s)
     {
         s_smoothedFps = 0.0f;
         return;
@@ -903,7 +901,7 @@ bool EclipseGame::UpdateRenderTimer()
     {
         tmp = g_framesPerSecond;
         tmp = tmp + renderDeltaSeconds * (1.0f / renderDeltaSeconds - tmp);
-        if (tmp < DAT_00ADE210)
+        if (DAT_00ADE210 > tmp)
         {
             g_framesPerSecond = 0.0f;
         }
