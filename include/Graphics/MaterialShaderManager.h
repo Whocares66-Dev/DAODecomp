@@ -11,8 +11,10 @@
 #include <stddef.h>
 namespace Graphics
 {
+class MaterialPixelShader;
 class MaterialShader;
-}
+class MaterialVertexShader;
+} // namespace Graphics
 
 namespace Graphics
 {
@@ -41,13 +43,11 @@ class MaterialShaderManager : public Graphics::IMemoryFootprint
         const ECBase::ECString &name,
         const Multithreading::SynchSafePointer<MaterialShader> *existing); // 0x004FE240
 
-    static Multithreading::SynchSafePointer<MaterialShader> s_defaultPixelShader;
-    static Multithreading::SynchSafePointer<MaterialShader> s_defaultVertexShader;
     static ECBase::ECString s_pixelShaderExtension;
     static ECBase::ECString s_vertexShaderExtension;
 
-    ECBase::ECDynArray<Multithreading::SynchSafePointer<MaterialShader> > vertexShaders; // +0x4
-    ECBase::ECDynArray<Multithreading::SynchSafePointer<MaterialShader> > pixelShaders;  // +0x14
+    ECBase::ECDynArray<Multithreading::SynchSafePointer<MaterialVertexShader> > vertexShaders; // +0x4
+    ECBase::ECDynArray<Multithreading::SynchSafePointer<MaterialPixelShader> > pixelShaders;   // +0x14
 };
 } // namespace Graphics
 typedef char Graphics__MaterialShaderManager_off_vertexShaders

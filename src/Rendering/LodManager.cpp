@@ -580,7 +580,7 @@ void LodManager::ClassifyDistancesTimed()
                 }
                 else
                 {
-                    entry = &s_defaultEntry;
+                    entry = &ECBase::ECDynArray<DistanceEntry>::s_default;
                 }
                 BandOfDistance(entry);
                 count = count + 1;
@@ -653,5 +653,4 @@ void LodManager::Update(float deltaTime)
     }
 }
 
-// FUNCTION: 0x00AD0720 `dynamic initializer for 'LodManager::s_defaultEntry''
-LodManager::DistanceEntry LodManager::s_defaultEntry;
+// FUNCTION: 0x00AD0720 `dynamic initializer for 'ECBase::ECDynArray<LodManager::DistanceEntry>::s_default''

@@ -19,7 +19,6 @@ class LodManager : public ILodRecycler
         unsigned int first;
         float second;
     };
-    static DistanceEntry s_defaultEntry;
 
     virtual ~LodManager(); // 0x00618A00; scalar deleting destructor in slot 0 at
                            // 0x00618DA0

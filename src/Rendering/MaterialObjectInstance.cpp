@@ -23,6 +23,7 @@
 #include "Graphics/MaterialState.h"
 #include "Graphics/MaterialStateOverride.h"
 #include "Graphics/MaterialPassStateArray.h"
+#include "FixedArray.h"
 #include "Multithreading/ScopedLock.h"
 #include "Multithreading/SynchSafeDeleteQueue.h"
 #include "ECBase/ECDynArray.h"
@@ -157,9 +158,8 @@ static Multithreading::SynchSafePointer<Graphics::MaterialObject> s_defaultMater
 // FUNCTION: 0x00AD5990 `dynamic atexit destructor for 's_defaultMaterialObjectHandle''
 // FUNCTION: 0x00ACEFA0 `dynamic initializer for 'ECBase::ECDynArray<Graphics::MaterialTextureDeclaration>::s_default''
 // FUNCTION: 0x00AD5970 `dynamic atexit destructor for 'ECBase::ECDynArray<Graphics::MaterialTextureDeclaration>::s_default''
-// FUNCTION: 0x00ACEFC0 `dynamic initializer for 'Graphics::MaterialStateOverride::s_defaultEntry''
-// FUNCTION: 0x00AD5980 `dynamic atexit destructor for 'Graphics::MaterialStateOverride::s_defaultEntry''
-Graphics::MaterialPassStateArray::PassBinding Graphics::MaterialStateOverride::s_defaultEntry;
+// FUNCTION: 0x00ACEFC0 `dynamic initializer for 'FixedArray<Graphics::MaterialPassStateArray::PassBinding>::s_default''
+// FUNCTION: 0x00AD5980 `dynamic atexit destructor for 'FixedArray<Graphics::MaterialPassStateArray::PassBinding>::s_default''
 
 // From
 // src/Rendering/0x004F5080_Graphics_MaterialObjectInstance_MaterialObjectInstance.cpp
@@ -223,14 +223,19 @@ void Graphics::MaterialStateOverride::Rebuild()
             {
                 for (unsigned int i = 0; i < count; i = i + 1)
                 {
-                    MaterialPassStateArray::PassBinding *e = (i >= pb->count) ? &s_defaultEntry : &pb->data[i];
+                    MaterialPassStateArray::PassBinding *e =
+                        (i >= pb->count) ? &FixedArray<MaterialPassStateArray::PassBinding>::s_default : &pb->data[i];
                     e->pass = (int)pv[i];
                     Multithreading::SynchSafePointer<MaterialState> *r = pv[i]->GetStateBlockRef();
                     if (r->target != 0)
                     {
-                        MaterialPassStateArray::PassBinding *e2 = (i >= pb->count) ? &s_defaultEntry : &pb->data[i];
+                        MaterialPassStateArray::PassBinding *e2 =
+                            (i >= pb->count) ? &FixedArray<MaterialPassStateArray::PassBinding>::s_default
+                                             : &pb->data[i];
                         r->Get()->Clone(&e2->states);
-                        MaterialPassStateArray::PassBinding *e3 = (i >= pb->count) ? &s_defaultEntry : &pb->data[i];
+                        MaterialPassStateArray::PassBinding *e3 =
+                            (i >= pb->count) ? &FixedArray<MaterialPassStateArray::PassBinding>::s_default
+                                             : &pb->data[i];
                         ApplyToPass(e3);
                     }
                 }
