@@ -62,8 +62,6 @@ void GFxTextFormat::SetKerning(bool enabled)
     PresentMask |= PresentMask_Kerning;
 }
 
-// FUNCTION: 0x00985CC0 GFxTextParagraphFormat::GFxTextParagraphFormat
-
 // FUNCTION: 0x009A02D0
 const unsigned *GFxTextParagraphFormat::GetTabStops(unsigned *count) const
 {
@@ -176,7 +174,7 @@ void GFxTextParagraphFormat::AllocTabStops(UInt num)
 }
 
 // FUNCTION: 0x009A06C0
-void GFxTextParagraphFormat::CopyTabStops(const UInt *psrcTabStops)
+void GFxTextParagraphFormat::SetTabStopsArray(const UInt *psrcTabStops)
 {
     if (psrcTabStops)
     {
@@ -201,7 +199,7 @@ GFxTextParagraphFormat &GFxTextParagraphFormat::operator=(const GFxTextParagraph
     Bullet = other.Bullet;
     Display = other.Display;
     PresentMask = other.PresentMask;
-    CopyTabStops(other.pTabStops);
+    SetTabStopsArray(other.pTabStops);
     return *this;
 }
 
@@ -246,7 +244,7 @@ void GFxTextParagraphFormat::SetTabStops(const UInt *psrcTabStops)
 {
     if (psrcTabStops && psrcTabStops[0] > 0)
     {
-        CopyTabStops(psrcTabStops);
+        SetTabStopsArray(psrcTabStops);
         PresentMask |= PresentMask_TabStops;
     }
     else

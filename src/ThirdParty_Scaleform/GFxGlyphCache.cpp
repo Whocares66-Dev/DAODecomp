@@ -351,21 +351,6 @@ void GFxGlyphSlotQueue::splitGlyph(GFxGlyphDynaSlot *slotArg, bool leftArg, UInt
     ActiveSlots.PushFront(newSlotVar);
 }
 
-// FUNCTION: 0x009DD890
-void GFxGlyphRasterCache::releaseAllTextures()
-{
-    for (UInt iVar = 0; iVar < MaxNumTextures; ++iVar)
-    {
-        if (Textures[iVar].pTexture)
-        {
-            Textures[iVar].pTexture->RemoveChangeHandler(&Textures[iVar].Handler);
-            Textures[iVar].pTexture->Release();
-            Textures[iVar].pTexture = 0;
-        }
-        Textures[iVar].NumGlyphsToUpdate = 0;
-    }
-}
-
 static UInt16 const GFx_StackBlurMul[255] = {
     512, 512, 456, 512, 328, 456, 335, 512, 405, 328, 271, 456, 388, 335, 292, 512, 454, 405, 364, 328, 298, 271,
     496, 456, 420, 388, 360, 335, 312, 292, 273, 512, 482, 454, 428, 405, 383, 364, 345, 328, 312, 298, 284, 271,
@@ -769,6 +754,21 @@ void GFxGlyphRasterCache::RemoveAll()
     RectsToUpdate.removeAll();
     TexUpdPacker.Reset();
     SlotQueue.RemoveAll();
+}
+
+// FUNCTION: 0x009DD890
+void GFxGlyphRasterCache::releaseAllTextures()
+{
+    for (UInt iVar = 0; iVar < MaxNumTextures; ++iVar)
+    {
+        if (Textures[iVar].pTexture)
+        {
+            Textures[iVar].pTexture->RemoveChangeHandler(&Textures[iVar].Handler);
+            Textures[iVar].pTexture->Release();
+            Textures[iVar].pTexture = 0;
+        }
+        Textures[iVar].NumGlyphsToUpdate = 0;
+    }
 }
 
 // FUNCTION: 0x009DEF80

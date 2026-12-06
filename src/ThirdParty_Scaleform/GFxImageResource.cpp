@@ -87,3 +87,6 @@ GFxResourceKey GFxImageResource::CreateImageFileKey(GFxImageFileInfo *pfileInfo,
 }
 
 // FUNCTION: 0x0097AF50 GFxImageFileInfoKeyData::`scalar deleting destructor'
+
+// FUNCTION: 0x0097AD60 GFxImageFileKeyInterface::GetKeyType
+// FUNCTION: 0x0097AE20 GFxImageFileKeyInterface::`scalar deleting destructor'

@@ -1359,26 +1359,6 @@ GFxMovieDataDef::LoadTaskData::~LoadTaskData()
     }
 }
 
-// FUNCTION: 0x0091B9A0
-bool GFxMovieDefImpl::BindTaskData::SetResourceBindData(GFxResourceId ridArg, GFxResourceBindData &bindDataArg,
-                                                        const char *importSymbolNameArg)
-{
-    GFxResourceHandle rhVar;
-    if (GetDataDef()->GetResourceHandle(&rhVar, ridArg))
-    {
-        GASSERT(rhVar.IsIndex());
-
-        ResourceBinding.SetBindData(rhVar.GetBindIndex(), bindDataArg);
-
-        return true;
-    }
-
-    GFC_DEBUG_WARNING1(1, "Internal import bind error: bind handle not found for resource '%s'", importSymbolNameArg);
-    GUNUSED(importSymbolNameArg);
-
-    return false;
-}
-
 // FUNCTION: 0x0091BA30
 GFxCharacterCreateInfo GFxMovieDefImpl::GetCharacterCreateInfo(GFxResourceId ridArg)
 {
@@ -1528,6 +1508,26 @@ bool GFxMovieDefImpl::BindTaskData::ResolveImportThroughFontLib(GFxImportData *p
     GLock::Locker lock(&ImportSourceLock);
     ImportSourceMovies.push_back(GPtr<GFxMovieDefImpl>());
     return true;
+}
+
+// FUNCTION: 0x0091B9A0
+bool GFxMovieDefImpl::BindTaskData::SetResourceBindData(GFxResourceId ridArg, GFxResourceBindData &bindDataArg,
+                                                        const char *importSymbolNameArg)
+{
+    GFxResourceHandle rhVar;
+    if (GetDataDef()->GetResourceHandle(&rhVar, ridArg))
+    {
+        GASSERT(rhVar.IsIndex());
+
+        ResourceBinding.SetBindData(rhVar.GetBindIndex(), bindDataArg);
+
+        return true;
+    }
+
+    GFC_DEBUG_WARNING1(1, "Internal import bind error: bind handle not found for resource '%s'", importSymbolNameArg);
+    GUNUSED(importSymbolNameArg);
+
+    return false;
 }
 
 // FUNCTION: 0x0091C110
@@ -2029,4 +2029,4 @@ void GFxMovieDefImpl::VisitImportedMovies(GFxMovieDefImpl::ImportVisitor *visito
     }
 }
 
-// FUNCTION: 0x0097AD60 GFxMovieDataDefFileKeyInterface::GetKeyType
+// FUNCTION: 0x009185E0 GFxMovieDefImpl::GetSharedImpl

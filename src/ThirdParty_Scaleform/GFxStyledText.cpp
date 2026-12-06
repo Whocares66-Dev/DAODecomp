@@ -117,16 +117,6 @@ void GFxTextParagraph::TextBuffer::Remove(UPInt osArg, UPInt lengthArg)
     }
 }
 
-// FUNCTION: 0x00985090
-UPInt GFxTextParagraph::TextBuffer::StrLen(const wchar_t *textArg)
-{
-    GASSERT(textArg);
-    UPInt iVar = 0;
-    while (textArg[iVar] != 0)
-        ++iVar;
-    return iVar;
-}
-
 // FUNCTION: 0x009850B0
 void GFxTextParagraph::TextBuffer::StripTrailingNull()
 {
@@ -359,6 +349,16 @@ void GFxTextParagraph::TextBuffer::SetString(GFxTextAllocator *allocatorArg, con
         memcpy(pText, strArg, lengthArg * sizeof(wchar_t));
     }
     Size = lengthArg;
+}
+
+// FUNCTION: 0x00985090
+UPInt GFxTextParagraph::TextBuffer::StrLen(const wchar_t *textArg)
+{
+    GASSERT(textArg);
+    UPInt iVar = 0;
+    while (textArg[iVar] != 0)
+        ++iVar;
+    return iVar;
 }
 
 // FUNCTION: 0x00985DD0
@@ -3443,3 +3443,6 @@ bool GFxStyledText::ParseHtml(const wchar_t *htmlArg, UPInt htmlSizeArg, HTMLIma
 }
 
 // FUNCTION: 0x00984D90 GFxString::CompareNoCase
+
+// FUNCTION: 0x00985CC0 GFxTextParagraphFormat::GFxTextParagraphFormat
+// FUNCTION: 0x00985E80 std::garray_base<GFxStyledText::ParagraphPtrWrapper,std::garray<GFxStyledText::ParagraphPtrWrapper> >::reserve

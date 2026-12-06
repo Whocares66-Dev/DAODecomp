@@ -97,13 +97,6 @@ bool GFxFontCacheManagerImpl::GlyphFits(const GRectF &boundsArg, UInt fontSizeAr
 
 // FUNCTION: 0x00972830 std::ghash_set<GFxFontResource *,GFxFontHashOp,GFxFontHashOp,std::ghashset_cached_entry<GFxFontResource *,GFxFontHashOp> >::find_index_core<GFxFontResource *>
 
-// FUNCTION: 0x009728A0
-void GFxFontCacheManagerImpl::SetFauxItalicAngle(Float aArg)
-{
-    FauxItalicAngle = aArg;
-    ItalicMtx = GMatrix2D::Shearing(0, -FauxItalicAngle);
-}
-
 // Decrements a countdown under the lock; when it hits zero, clears bit 7 of
 // every list node and refreshes.
 // From src/ThirdParty_Scaleform/0x00972910_FUN_00972910.cpp
@@ -297,6 +290,13 @@ void GFxFontCacheManager::SetTextureConfig(const TextureConfig &configArg)
     pCache->SetFauxItalicAngle(FauxItalicAngle);
     pCache->SetFauxBoldRatio(FauxBoldRatio);
     pCache->SetNumLockedFrames(NumLockedFrames);
+}
+
+// FUNCTION: 0x009728A0
+void GFxFontCacheManagerImpl::SetFauxItalicAngle(Float aArg)
+{
+    FauxItalicAngle = aArg;
+    ItalicMtx = GMatrix2D::Shearing(0, -FauxItalicAngle);
 }
 
 static __forceinline UByte &HintedGlyphSizeByte(GFxShapeBase *shape)
@@ -1415,3 +1415,5 @@ GFxFontCacheManager::~GFxFontCacheManager()
 {
     delete pCache;
 }
+
+// FUNCTION: 0x009738F0 std::garray_base<GFxBatchPackageData::GlyphVerifier,std::garray<GFxBatchPackageData::GlyphVerifier> >::~garray_base<GFxBatchPackageData::GlyphVerifier,std::garray<GFxBatchPackageData::GlyphVerifier> >

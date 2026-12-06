@@ -897,7 +897,11 @@ class GFxASCharacter : public GFxCharacter, public GASObjectInterface
         pDisplayCallback = callbackArg;
         DisplayCallbackUserPtr = userPtrArg;
     }
-    virtual void DoDisplayCallback(); // 0x0091FD40
+    virtual void DoDisplayCallback() // 0x0091FD40
+    {
+        if (pDisplayCallback)
+            pDisplayCallback(DisplayCallbackUserPtr);
+    }
 
     void DoMouseDrag();
 
@@ -1155,8 +1159,14 @@ class GFxASCharacter : public GFxCharacter, public GASObjectInterface
         return GFxMouseCursorEvent::ARROW;
     }
 
-    virtual void SetStateChangeFlags(UInt8 flags); // 0x0091FDC0
-    virtual UInt8 GetStateChangeFlags();           // 0x0091FDD0
+    virtual void SetStateChangeFlags(UInt8 flags) // 0x0091FDC0
+    {
+        StateChangeFlags = flags;
+    }
+    virtual UInt8 GetStateChangeFlags() // 0x0091FDD0
+    {
+        return StateChangeFlags;
+    }
 };
 
 class GFxPointTestCache;

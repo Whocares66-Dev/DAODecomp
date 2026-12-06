@@ -1,8 +1,9 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
+#include "gfx/GFxButton.h"
+#include "gfx/GFxSprite.h"
 #include "gfx/GFxLoadProcess.h"
 #include "gfx/GFxTagLoaders.h"
 #include "gfx/GFxImageResource.h"
-#include "gfx/GFxSprite.h"
 #include "GFxJpegSupport.h"
 #include "gfx/GJPEGUtil.h"
 #include "GFxZlibSupport.h"
@@ -12,7 +13,6 @@
 #include "gfx/GImage.h"
 #include "gfx/GTLTypes.h"
 #include <string.h>
-#include "gfx/GFxButton.h"
 #include "gfx/GFxMorphCharacter.h"
 #include "gfx/GFxText.h"
 #include "gfx/GFxShapeCharacterDef.h"
@@ -100,13 +100,7 @@ static GFxResourceHandle GFx_CreateImageFileResource(GFxLoadProcess *p, GFxResou
 
 // FUNCTION: 0x009105E0 GFxLogBase<GFxLoadProcess>::LogParse
 
-// Returns MakeTypeCode(RT_ShapeDef) == 0x8500 for GFxShapeCharacterDef /
-// GFxConstShapeCharacterDef slot 2.
-// FUNCTION: 0x009106F0
-UInt GFxShapeCharacterDef::GetResourceTypeCode() const
-{
-    return MakeTypeCode(RT_ShapeDef);
-}
+// FUNCTION: 0x009106F0 GFxConstShapeCharacterDef::GetResourceTypeCode
 
 // FUNCTION: 0x00910700
 void GSTDCALL GFx_JpegTablesLoader(GFxLoadProcess *load, const GFxTagInfo &tag)
@@ -165,29 +159,13 @@ void GSTDCALL GFx_DefineBitsJpeg2Loader(GFxLoadProcess *p, const GFxTagInfo &)
         image->Release();
 }
 
-// FUNCTION: 0x00910930
-void GFxShapeCharacterDef::vf09_00910930(const GRectF *bounds)
-{
-    shape.vf02_00455850(bounds);
-}
+// FUNCTION: 0x00910930 GFxConstShapeCharacterDef::vf09_00910930
 
-// FUNCTION: 0x00910940
-const UByte *GFxConstShapeCharacterDef::vf18_00910940() const
-{
-    return shape.vf16();
-}
+// FUNCTION: 0x00910940 GFxConstShapeCharacterDef::vf18_00910940
 
-// FUNCTION: 0x00910950
-UInt GFxShapeCharacterDef::vf19_00910950() const
-{
-    return shape.vf17();
-}
+// FUNCTION: 0x00910950 GFxConstShapeCharacterDef::vf19_00910950
 
-// FUNCTION: 0x00910960
-void GFxShapeCharacterDef::vf20_00910960(UInt *a, UInt *b) const
-{
-    shape.vf18(a, b);
-}
+// FUNCTION: 0x00910960 GFxConstShapeCharacterDef::vf20_00910960
 
 // FUNCTION: 0x009109A0
 void GSTDCALL GFx_DefineShapeMorphLoader(GFxLoadProcess *load, const GFxTagInfo &tag)

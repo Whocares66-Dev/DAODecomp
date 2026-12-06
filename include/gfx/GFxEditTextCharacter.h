@@ -178,6 +178,13 @@ class GFxEditTextCharacter : public GASTextField
                          GFxResourceId id);  // 0x0092A0B0
     virtual ~GFxEditTextCharacter() throw(); // 0x0092E220
 
+    void SetDirtyFlag() // emitted out of line at 0x0091FE10 where the caller is
+                        // too big to inline it
+    {
+        GFxMovieRoot *proot = GetMovieRoot();
+        if (proot)
+            proot->SetDirtyFlag();
+    }
     void SetHtml(bool v = true)
     {
         (v) ? Flags |= Flags_Html : Flags &= (~Flags_Html);
@@ -226,13 +233,6 @@ class GFxEditTextCharacter : public GASTextField
     {
         return (Flags & Flags_HandCursor) != 0;
     }
-    void SetHandCursor(bool value)
-    {
-        if (value)
-            Flags |= Flags_HandCursor;
-        else
-            Flags &= ~Flags_HandCursor;
-    }
     bool IsMouseWheelEnabled() const
     {
         return (Flags & Flags_MouseWheelEnabled) != 0;
@@ -256,6 +256,13 @@ class GFxEditTextCharacter : public GASTextField
     void SetCondenseWhite(bool v = true)
     {
         (v) ? Flags |= Flags_CondenseWhite : Flags &= (~Flags_CondenseWhite);
+    }
+    void SetHandCursor(bool value)
+    {
+        if (value)
+            Flags |= Flags_HandCursor;
+        else
+            Flags &= ~Flags_HandCursor;
     }
     void SetNoTranslate(bool v = true)
     {
@@ -305,13 +312,6 @@ class GFxEditTextCharacter : public GASTextField
         else
             pDocument->ClearAutoSizeY();
         SetNeedUpdateGeomData(); // 0x0092AC80 sets 0x2000 on both paths
-    }
-    void SetDirtyFlag() // emitted out of line at 0x0091FE10 where the caller is
-                        // too big to inline it
-    {
-        GFxMovieRoot *proot = GetMovieRoot();
-        if (proot)
-            proot->SetDirtyFlag();
     }
     void ResetBlink(bool state = 1,
                     bool blocked = 0) // out of line at 0x0092B0B0 in SetMember 0x0092E340

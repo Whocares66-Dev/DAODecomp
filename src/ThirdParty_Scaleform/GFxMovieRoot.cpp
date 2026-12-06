@@ -652,25 +652,6 @@ void GFxMovieRoot::ProcessLoadCSS(GFxLoadQueueEntry *pentry, GFxLoadStates *pls,
     }
 }
 
-// FUNCTION: 0x0094E4C0
-bool GFxMovieRoot::GetLevel0Path(GFxString *path) const
-{
-    if (!pLevel0Movie)
-    {
-        path->Clear();
-        return false;
-    }
-
-    const GFxMovieDef *def = pLevel0Def;
-    *path = def->GetFileURL();
-    if (!FUN_0090C600(path))
-    {
-        path->Clear();
-        return false;
-    }
-    return true;
-}
-
 // FUNCTION: 0x0094E510
 GFxMovieRoot::ActionQueueType::ActionQueueType()
 {
@@ -1074,6 +1055,25 @@ GFxMoviePreloadTask::GFxMoviePreloadTask(GFxMovieRoot *pmovieRoot, const GFxStri
     pmovieRoot->GetLevel0Path(&Level0Path);
     if (stripped)
         UrlStrGfx = GFx_MakeGfxUrl(Url);
+}
+
+// FUNCTION: 0x0094E4C0
+bool GFxMovieRoot::GetLevel0Path(GFxString *path) const
+{
+    if (!pLevel0Movie)
+    {
+        path->Clear();
+        return false;
+    }
+
+    const GFxMovieDef *def = pLevel0Def;
+    *path = def->GetFileURL();
+    if (!FUN_0090C600(path))
+    {
+        path->Clear();
+        return false;
+    }
+    return true;
 }
 
 // FUNCTION: 0x0094F640 GFxMoviePreloadTask::~GFxMoviePreloadTask
@@ -1710,21 +1710,6 @@ void GFxMovieRoot::QueueSetFocusTo(GFxASCharacter *ch, GFxASCharacter *ptopMostC
     GASSelection::QueueSetFocus(GetLevelMovie(0)->GetASEnvironment(), ch, fmt);
 }
 
-// FUNCTION: 0x00951460
-void GFxMovieRoot::TransferFocus(GFxASCharacter *pNewFocus, GFxFocusMovedType fmt)
-{
-    GPtr<GFxASCharacter> previous = LastFocused;
-    if (previous != pNewFocus)
-    {
-        if (previous && previous->GetParent())
-            previous->OnFocus(GFxASCharacter::KillFocus, pNewFocus, fmt);
-        LastFocused = pNewFocus;
-        if (pNewFocus)
-            pNewFocus->OnFocus(GFxASCharacter::SetFocus, previous, fmt);
-        GASSelection::BroadcastOnSetFocus(GetLevelMovie(0)->GetASEnvironment(), previous, pNewFocus);
-    }
-}
-
 // FUNCTION: 0x00951580 GFxCharPosInfo::operator=
 
 // FUNCTION: 0x00951620
@@ -2242,6 +2227,21 @@ void GFxMovieRoot::SetFocusTo(GFxASCharacter *ch)
         ch->OnGettingKeyboardFocus();
 }
 
+// FUNCTION: 0x00951460
+void GFxMovieRoot::TransferFocus(GFxASCharacter *pNewFocus, GFxFocusMovedType fmt)
+{
+    GPtr<GFxASCharacter> previous = LastFocused;
+    if (previous != pNewFocus)
+    {
+        if (previous && previous->GetParent())
+            previous->OnFocus(GFxASCharacter::KillFocus, pNewFocus, fmt);
+        LastFocused = pNewFocus;
+        if (pNewFocus)
+            pNewFocus->OnFocus(GFxASCharacter::SetFocus, previous, fmt);
+        GASSelection::BroadcastOnSetFocus(GetLevelMovie(0)->GetASEnvironment(), previous, pNewFocus);
+    }
+}
+
 // FUNCTION: 0x009535A0
 void GFxMovieRoot::SetKeyboardFocusTo(GFxASCharacter *ch)
 {
@@ -2499,24 +2499,6 @@ void GFxMovieRoot::AddVarLoadQueueEntry(const char *ptarget, const char *purl, G
 
 // Image URLs (img://, imgps://) and loads without a task manager go through the
 // synchronous queue; everything else is loaded on a task.
-// FUNCTION: 0x00954470
-void GFxMovieRoot::AddMovieLoadQueueEntry(GFxLoadQueueEntry *pentry)
-{
-    if (!pentry)
-        return;
-    bool imageUrl = false;
-    if (pentry->URL.GetLength() > 0 && (pentry->URL[0] == 'i' || pentry->URL[0] == 'I'))
-    {
-        GFxString lower = pentry->URL.ToLower();
-        if (lower.Substring(0, 6) == "img://" || lower.Substring(0, 8) == "imgps://")
-            imageUrl = true;
-    }
-    if (pentry->URL.GetLength() > 0 && !imageUrl && GetTaskManager())
-        AddLoadQueueEntryMT(pentry);
-    else
-        AddLoadQueueEntry(pentry);
-}
-
 // FUNCTION: 0x00954610
 void GFxMovieRoot::AddVarLoadQueueEntry(GFxASCharacter *ptarget, const char *purl, GFxLoadQueueEntry::LoadMethod method)
 {
@@ -2898,6 +2880,24 @@ void GFxMovieRoot::AddLoadQueueEntry(GFxASCharacter *ptarget, const char *purl, 
     }
 }
 
+// FUNCTION: 0x00954470
+void GFxMovieRoot::AddMovieLoadQueueEntry(GFxLoadQueueEntry *pentry)
+{
+    if (!pentry)
+        return;
+    bool imageUrl = false;
+    if (pentry->URL.GetLength() > 0 && (pentry->URL[0] == 'i' || pentry->URL[0] == 'I'))
+    {
+        GFxString lower = pentry->URL.ToLower();
+        if (lower.Substring(0, 6) == "img://" || lower.Substring(0, 8) == "imgps://")
+            imageUrl = true;
+    }
+    if (pentry->URL.GetLength() > 0 && !imageUrl && GetTaskManager())
+        AddLoadQueueEntryMT(pentry);
+    else
+        AddLoadQueueEntry(pentry);
+}
+
 // FUNCTION: 0x009558B0
 GFxSprite *GFxMovieRoot::CreateEmptySprite(GFxLoadStates *pls, SInt level)
 {
@@ -3036,15 +3036,6 @@ GFxMovieRoot::ActionEntry *GFxMovieRoot::ActionQueueType::InsertEntry(Priority p
 }
 
 // FUNCTION: 0x00956050 GASIntervalTimer::~GASIntervalTimer
-
-// FUNCTION: 0x009560D0
-GFxMovieRoot::InvokeAliasInfo *GFxMovieRoot::ResolveInvokeAlias(const char *pstr)
-{
-    if (!pInvokeAliases || !pLevel0Movie)
-        return 0;
-    GASEnvironment *penv = pLevel0Movie->GetASEnvironment();
-    return pInvokeAliases->get(penv->CreateString(pstr));
-}
 
 // FUNCTION: 0x00956140
 void GFxMovieRoot::RemoveTopmostLevelCharacter(GFxCharacter *pch)
@@ -3458,6 +3449,15 @@ bool GFxMovieRoot::InvokeArgs(const char *name, GFxValue *result, const char *fo
         return ok;
     }
     return false;
+}
+
+// FUNCTION: 0x009560D0
+GFxMovieRoot::InvokeAliasInfo *GFxMovieRoot::ResolveInvokeAlias(const char *pstr)
+{
+    if (!pInvokeAliases || !pLevel0Movie)
+        return 0;
+    GASEnvironment *penv = pLevel0Movie->GetASEnvironment();
+    return pInvokeAliases->get(penv->CreateString(pstr));
 }
 
 // From src/ThirdParty_Scaleform/0x009572D0_GFxSwfEvent_Read.cpp

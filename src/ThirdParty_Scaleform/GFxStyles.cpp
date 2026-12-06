@@ -30,7 +30,6 @@
 #define GASSERT_ON_GRADIENT_BITMAP_GEN ((void)0)
 #endif
 
-// FUNCTION: 0x0097AE20 GFxGradientImageResourceKey::`scalar deleting destructor'
 // FUNCTION: 0x00AD9220 `dynamic atexit destructor for 'g_GFxGradientImageResourceKey''
 GFxGradientImageResourceKey g_GFxGradientImageResourceKey;
 

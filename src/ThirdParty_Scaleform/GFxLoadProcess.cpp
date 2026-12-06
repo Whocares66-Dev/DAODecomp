@@ -259,8 +259,6 @@ GFxResourceData GFxImageResourceCreator::CreateImageResourceData(GImage *pimage)
     return GFxResourceData();
 }
 
-// FUNCTION: 0x0095EB50 GFxResourceData::DataInterface::Release
-
 // FUNCTION: 0x0091E620
 bool GFxFontResourceCreator::CreateResource(DataHandle hdata, GFxResourceBindData *pbindData, GFxLoadStates *plp) const
 {
