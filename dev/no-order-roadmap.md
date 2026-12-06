@@ -452,3 +452,68 @@ tu map of `agy/addr-parity`). Before: the CorePCH rollout had cut the prefix to 
   `Attribute<int>`/`Attribute<ECString>` vtables and every virtual of both (the exe's object 0x00401DB0..0x00401ED0 has
   only `StaticClassIdPtr`, `GetClassInfo`, `~IGUISystem`, `SceneIdByName`, the deleting destructor and
   `LocString::operator=`).
+
+## 11. Progress: Scaleform, Fesl and DirtySDK units (w22, 2026-12-05)
+
+Measured with `no_order_audit.py --objs build/link/plain --strategies smart_non_stray` on this branch's base
+(`1b2a5ec9b1`) and after. The base link fails without help: `ClientAIMaster.cpp` no longer instantiates
+`std::list<void *>::_Incsize`/`insert` that `STL_unit_01.cpp` calls (also the two new `name_splits` rows, 0x00649AD0 and
+0x007D4F60); both audits were run with a measurement-only object holding `template class std::list<void *>`
+appended at the end of the link (not committed). Per-band swing: `Σ|step|` of the shift between consecutive
+annotated functions placed in the band, and the longest in-order chain (LIS).
+
+- **The text field object (0x0091F890..0x0092F920) is one unit again**, `GFxEditTextCharacter.cpp`: 301 functions
+  from 33 files (`GFxTextField`, `GASTextFieldProto`, `GASTextFieldObject`, `GFxEditTextCharacterDef`, the clipboard,
+  key map, image desc, range and the `*TextComdats` holding files), in exe order, with the ActionScript function
+  tables. The rdata order gives the boundaries: the load-states object's data ends at 0x00B49288, the text field's
+  starts at 0x00B49510; its first COMDATs (`gfc_stricmp`, `GASString::~GASString`, ...) are the header-inline code
+  it is first to use. 64 of the unit's 66 emitter helpers went: its own code emits those COMDATs by natural use.
+  Merging needs care: `tu_restore`'s merge keeps each directive once, so a `#pragma inline_depth()` reset after a
+  second region is lost (every later function compiled at depth 0: 66 differ); `dao_vc8_intrin.h` from
+  `GFxTextFormat.cpp` came along unused. `GFx_StringToIMEStyleCategory` and its two callers stay in
+  `GFxTextField.cpp`: in the merged unit VC8 stops passing the helper's argument in `ebx` (not intrin.h, not the
+  pragmas, not the callers' distance; the preamble alone is innocent). Swing in the object: 168 steps /
+  3.23 MB / LIS 126 of 326 -> 153 / 1.99 MB / LIS 194 of 334. What remains is VC8's emission order of the
+  inline COMDATs (each comes out where the unit first needs it).
+- **Template holding files dissolved.** `GASPrototype.cpp` is gone (42 instantiations) and
+  `GHashTemplateInstantiations.cpp` keeps 8 of 34: each is a name-only annotation in the unit of the object the exe
+  places it in, which instantiates it by natural use (the proto classes, `GFxMovieRoot`, the font units, the AS
+  character, the environment). The 8 left (`0x00919500`, `0x00933AC0`, `0x00936560`, `0x00936610`, `0x00936910`,
+  `0x009372E0`, `0x009388A0`, `0x00961140`) are emitted by none of the candidate owners as they are written now.
+- **Emitter helpers** (unannotated `Emit*`/`ForceEmit*`/`Construct*` functions nothing calls): 77 removed from 43
+  Scaleform and Fesl files, each file compiled without them and a helper kept only when a function it targets then
+  stopped matching. About 25 files keep theirs (their target is not emitted by any real code of the unit as written:
+  Fesl `ConnectionManagerImpl`, `TxnPacket`, `IntrusiveList`, the achievement copy constructors; GFx `GAtomic`,
+  `GUnopenedFile`, `GPtr`, `GRenderer`, the movie-clip object destructor, ...); the rule: delete, check,
+  restore what loses a function.
+- **DirtySDK data:** the TagField tables, the base64 and days tables are defined by their users in exe order
+  (`ExeConstants.cpp` gone); `Xml.cpp` has the exe's unreferenced high-nibble table before `_Xml_Hex`.
+- **The early band's small net shift is cancellation, not order.** Base: entry `-3,008 B` at 0x00416D60, exit
+  `-2,160 B`; our span is 864 B longer. Our band objects hold 5,504 B of code no annotation names (55 deleting
+  destructors 2,336 B, 9 adjustor thunks, 4 template COMDATs, 76 others) against the exe's 72 unannotated functions
+  (2,008 B); 16 annotated stubs (368 B) are kept by ICF in other bands, 288 B come in. Inside, the Fesl part
+  (0x0041CAD0..0x00443FC0) is scrambled: 634 shift steps, Σ|step| 8.2 MB, LIS 537 of 1,148, because its files are one
+  per class while the library's objects interleave classes (rdata order shows the object sequence; shared literals
+  make strict blocks impossible, so the boundaries still need judgment). The kernel part (0x00416D60..0x0041CAD0)
+  is 54 steps, and DirtySDK (0x00443FC0..0x00451780) only 5: one function, `ProtoUpnpParseSsdpResponse`
+  0x0044A500, comes out of VC8 after `ProtoUpnpControl` instead of in source position (static or not).
+
+| Metric (smart_non_stray) | base | after |
+|---|---:|---:|
+| global annotated in order / runs>=16 | 17,333 / 4,094 | 17,455 / 4,140 |
+| Scaleform + libjpeg: in order / runs>=16 / comb runs>=16 / net | 3,026 / 567 / 634 / -5,709 B | 3,144 / 609 / 699 / -5,773 B |
+| Scaleform band swing (steps / Σ|step| / LIS) | 2,093 / 59.1 MB / 3,026 | 2,017 / 53.1 MB / 3,144 |
+| Early band: in order / runs>=16 / net | 1,014 / 457 / +608 B | 1,013 / 435 / +848 B |
+
+Left: the Fesl objects (choose boundaries from the rdata order, then merge per object as above); the other
+Scaleform objects split by class (`GFxMovieRoot` with the mouse state, place-object and load-queue files; `GFxAction`
+with its `*TextComdats` and environment files; the sprite object); the 8 hash instantiations; the remaining emitters.
+Data still open in these libraries: DirtyNetWin's 2,596 B `.bss` block after `g_socketState` (no code reads it),
+the Fesl legacy-command `.data` tables (shorter than the exe's), the 553 B line-break class table at 0x00C1735A
+(no reader in the exe), `ExeConstants.cpp` in Scaleform (scalars the users load from memory).
+
+The early band's runs>=16 dropped (457 -> 435) with no source change in its order: ICF keeper reshuffles from the
+removed helpers move a few stubs (the band was already scrambled, see above). Measuring link: 25,223 identical /
+16 equivalent / 9 differs (the base's 9 x87 functions); name_splits 5: the base's 3 plus `std::list<void *>::insert`
+(0x00649AD0) and `_Incsize` (0x007D4F60), undefined since `ClientAIMaster.cpp` stopped instantiating them (not this
+change).
