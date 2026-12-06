@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x005DD600..0x005ECA90 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "PCH/AppPCH.h"
 #ifndef NOMINMAX
 #define NOMINMAX
@@ -99,7 +102,6 @@ static __forceinline SmartData::IAttribute *TabAttribute(SmartData::SmartObject 
 }
 
 #include "Messages/DataStream.h"
-
 #include <limits>
 #include "Input/DeviceStates.h"
 #include "TexManager/TextureManager.h"
@@ -154,8 +156,6 @@ extern AddInsManager g_addInsManager;
 extern OnlineFeatures g_onlineFeatures;
 
 extern EngineServices *g_services;
-
-extern CClientOptions *g_ClientOptions;
 
 extern std::vector<ECBase::ECString> g_resourceSourceSkipNames;
 
@@ -350,7 +350,8 @@ template <>
 bool operator== <ECBase::ECString, NoMemberLookup, InternalStorage, ObserverNotification>(
     const Attribute<ECBase::ECString, NoMemberLookup, InternalStorage, ObserverNotification> &a,
     const Attribute<ECBase::ECString, NoMemberLookup, InternalStorage, ObserverNotification> &b);
-} // namespace SmartData
+
+}
 
 namespace ECBase
 {
@@ -786,6 +787,29 @@ void CClientOptions::ApplyVideoSelections()
     g_useVSync = useVSync.Get();
 }
 
+typedef std::pair<int, int> Resolution;
+
+template <> inline void std::pair<int, int>::swap(std::pair<int, int> &right)
+{
+    std::pair<int, int> tmp = *this;
+    *this = right;
+    right = tmp;
+}
+
+typedef SmartData::Attribute<int> IntAttribute;
+
+typedef SmartData::Attribute<ECBase::ECString> StringAttribute;
+
+// The lookup body is visible to this caller in the original translation unit.
+// FUNCTION: 0x005DF7E0
+template <> inline __declspec(noinline) int ECBase::ECDynArray<Resolution>::IndexOf(const Resolution &value)
+{
+    iterator found = std::find(begin(), end(), value);
+    if (found == end())
+        return -1;
+    return static_cast<int>(found - begin());
+}
+
 void SetTextureQuality(int level); // 0x00459060
 
 // A tab's option by name: the tab from the array's inline bounds check or
@@ -1010,29 +1034,6 @@ void CClientOptions::OnNotify(void *observable)
     {
         Input::SetPerformActionKeys();
     }
-}
-
-typedef std::pair<int, int> Resolution;
-
-template <> inline void std::pair<int, int>::swap(std::pair<int, int> &right)
-{
-    std::pair<int, int> tmp = *this;
-    *this = right;
-    right = tmp;
-}
-
-typedef SmartData::Attribute<int> IntAttribute;
-
-typedef SmartData::Attribute<ECBase::ECString> StringAttribute;
-
-// The lookup body is visible to this caller in the original translation unit.
-// FUNCTION: 0x005DF7E0
-template <> inline __declspec(noinline) int ECBase::ECDynArray<Resolution>::IndexOf(const Resolution &value)
-{
-    iterator found = std::find(begin(), end(), value);
-    if (found == end())
-        return -1;
-    return static_cast<int>(found - begin());
 }
 
 static __forceinline bool MatchesAspectRatio(float ratio, float target)
@@ -1553,6 +1554,8 @@ void CClientOptions::RegisterMessageHandlers()
     self->RegisterHandler_RestoreDefaultsMessage();
 }
 
+// FUNCTION: 0x005E7D80 std::vector<ECBase::ECDynArray<ECBase::ECString>>::resize
+
 // This override leaves the return register as set by its last call.
 // FUNCTION: 0x005E7DB0
 void CClientOptions::RegisterClass()
@@ -1563,8 +1566,6 @@ void CClientOptions::RegisterClass()
         CClientOptions::RegisterMessageHandlers();
     }
 }
-
-// FUNCTION: 0x005E7D80 std::vector<ECBase::ECDynArray<ECBase::ECString>>::resize
 
 // FUNCTION: 0x005E7DD0
 CClientOptions::CClientOptions()
@@ -1738,8 +1739,11 @@ const wchar_t *CClientOptions::s_groupNames[6] = {L"GameOptions",  L"OnlineOptio
                                                   L"AudioOptions", L"VideoOptions",  L"Movies"};
 
 MapWithDescriptor DAT_00c32944((LocString()));
+
 MapWithDescriptor DAT_00c3297c((LocString()));
+
 MapWithDescriptor DAT_00c329b4((LocString()));
+
 MapWithDescriptor DAT_00c329ec((LocString()));
 
 // FUNCTION: 0x00AD0230 `dynamic initializer for 'DAT_00c32944''
