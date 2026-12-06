@@ -1,4 +1,4 @@
-// The original translation unit of the object 0x004BE890..0x004BF0B0 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x004BE890..0x004BF090 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
 #include "PCH/ResourcesPCH.h"
