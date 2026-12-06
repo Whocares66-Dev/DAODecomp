@@ -31,6 +31,11 @@ as are the pragmas right after its body that close it (`inline_depth()`, `warnin
 functions goes with the function after it and is never deduplicated. Preamble pragma states (net per pragma, the
 barrier intrinsics and balanced push/pop pairs aside) that differ between the files refuse the merge.
 
+Section pragmas (`bss_seg`/`data_seg`/`const_seg`/`init_seg` push/pop): a definition (with its initializer annotation)
+standing between a push and its pop is one block with them; they are never deduplicated. Before a merge is accepted
+every global keeps its subsection (pragma state and const-ness) and, within a subsection, its order among the same
+file's globals; a pop without push or a push left open refuses.
+
 Initializers: addresses from .text$x on (0x00A6E9A0: unwind funclets, `.text$yc` initializers, `.text$yd` atexit
 destructors) belong to no object's extent; an initializer moves with the other functions of its file, never to
 another object's file. A restore of an object already in one file in address order writes nothing.
@@ -82,6 +87,16 @@ PRAGMA_RESET = re.compile(
     r"^[ \t]*#[ \t]*pragma[ \t]+(inline_depth[ \t]*\([ \t]*\)|warning[ \t]*\([ \t]*pop\b|pack[ \t]*\([ \t]*(pop\b|\))"
     r"|optimize[ \t]*\([^)]*\bon\b|auto_inline[ \t]*\([ \t]*on\b|inline_recursion[ \t]*\([ \t]*off\b"
     r"|pointers_to_members[ \t]*\([ \t]*(pop|best)\b|runtime_checks[ \t]*\([^)]*restore)"
+)
+# pragmas that may wrap one function's definition
+PRAGMA_LEAD = re.compile(
+    r"^[ \t]*#[ \t]*pragma[ \t]+(inline_depth|inline_recursion|auto_inline|optimize|intrinsic|function|"
+    r"pointers_to_members|runtime_checks|check_stack|strict_gs_check|fp_contract|fenv_access|float_control|vtordisp|"
+    r"warning|pack)\b"
+)
+# section pragmas: the definitions between a push and its pop live in another subsection
+PRAGMA_SECTION = re.compile(
+    r"^[ \t]*#[ \t]*pragma[ \t]+(bss_seg|data_seg|const_seg|code_seg|init_seg|section|push_macro|pop_macro)\b"
 )
 # pragmas that change the code of the functions after them (not diagnostics, include guards, linker comments)
 PRAGMA_CODEGEN = re.compile(
@@ -221,6 +236,49 @@ def _def_end(t, m, i):
     raise Unsupported("no end for the definition at %d" % i)
 
 
+def looks_like_function(masked):
+    """masked text of a definition: a body after a parameter list (not a variable `T x = ...;` / `T x(1);`)."""
+    depth = 0
+    for k, c in enumerate(masked):
+        if c == "(":
+            depth += 1
+        elif c == ")":
+            depth -= 1
+        elif depth == 0 and c == ";":
+            return False
+        elif depth == 0 and c == "{":
+            return ")" in masked[:k] and "=" not in masked[:k]
+    return False
+
+
+def section_wrap(t, s, end, addrs):
+    """A definition whose section pragma push stands right before it and pop right after (`#pragma bss_seg(push,
+    ".bss$x")` / initializer annotation / `static T x = ...;` / `#pragma bss_seg(pop)`) is one block with them: the
+    pair never separates from the definition when the block moves."""
+    k = s
+    while k > 0:
+        ps = _line_start(t, k - 1)
+        ln = t[ps:k]
+        if ln.strip() == "":
+            k = ps
+        elif PRAGMA_SECTION.match(ln) and re.search(r"\bpush\b", ln):
+            break
+        else:
+            return (s, end, addrs)
+    else:
+        return (s, end, addrs)
+    j = end
+    while j < len(t):
+        ln = t[j : _line_end(t, j)]
+        if ln.strip() == "":
+            j = _line_end(t, j)
+        elif PRAGMA_SECTION.match(ln) and re.search(r"\bpop\b", ln):
+            return (_line_start(t, k - 1), _line_end(t, j), addrs)
+        else:
+            break
+    return (s, end, addrs)
+
+
 def parse(path):
     """[(kind, scope, text, addrs)]: kind 'glue' | 'func' | 'open' | 'close'."""
     t = read_src(Path(path).relative_to(REPO).as_posix())
@@ -250,7 +308,7 @@ def parse(path):
             ln = t[e2 : _line_end(t, e2)]
             if ln.strip() == "":
                 e2 = _line_end(t, e2)
-            elif PRAGMA_LINE.match(ln):
+            elif PRAGMA_LEAD.match(ln):
                 lead = True
                 e2 = _line_end(t, e2)
             else:
@@ -268,6 +326,10 @@ def parse(path):
             blocks.append((s, e, addrs))
             continue
         end = _def_end(t, m, e2)
+        if lead and not looks_like_function(m[e2:end]):
+            # `#pragma warning(push)` and then a variable: the pragma and the variable are glue, not this function
+            blocks.append((s, e, addrs))
+            continue
         if lead:
             # the pragmas that close the leading ones (`#pragma inline_depth()`) right after the body go with it
             k2 = end
@@ -279,7 +341,7 @@ def parse(path):
                     k2 = end = _line_end(t, k2)
                 else:
                     break
-        blocks.append((s, end, addrs))
+        blocks.append(section_wrap(t, s, end, addrs))
     blocks.sort()
     for (_s1, e1, _), (s2, _e2, _) in zip(blocks, blocks[1:], strict=False):
         if s2 < e1:
@@ -867,6 +929,97 @@ def plan_object(start, end, idx, obj=None):
 NOMINMAX = {0x0054FEE0, 0x0055D280, 0x00840B00}
 
 
+SECTION_KINDS = ("bss_seg", "data_seg", "const_seg", "init_seg")
+NOT_DATA = (
+    "#", "class ", "struct ", "union ", "enum ", "typedef ", "using ", "template", "namespace", "extern ",
+    "inline ", "__forceinline ", "friend ", "static_assert", "return ",
+)  # fmt: skip
+
+
+def section_scan(us):
+    """Walk glue units (scope, text) in order, following the section pragmas (bss_seg/data_seg/const_seg/init_seg
+    push/pop/set). Returns ([(name, section, const)] for each data definition, underflow, stacks left)."""
+    stacks = {k: [] for k in SECTION_KINDS}
+    defs, under = [], False
+    for _sc, u in us:
+        code = " ".join(mask(u).split())
+        if code.startswith("#"):
+            for line in uncomment(u).splitlines():
+                mm = re.match(r"\s*#\s*pragma\s+(\w+)\s*\((.*)\)\s*$", line)
+                if not mm or mm.group(1) not in stacks:
+                    continue
+                st, args = (
+                    stacks[mm.group(1)],
+                    [a.strip() for a in mm.group(2).split(",")],
+                )
+                name = next(
+                    (a.strip('"') for a in reversed(args) if a.startswith('"')), None
+                )
+                if args[0] == "push":
+                    st.append(name or (st[-1] if st else ""))
+                elif args[0] == "pop":
+                    if st:
+                        st.pop()
+                    else:
+                        under = True
+                elif st:
+                    st[-1] = name or ""
+                else:
+                    st.append(name or "")  # a plain `bss_seg("x")` with nothing pushed
+            continue
+        if not code or code.startswith(NOT_DATA) or looks_like_function(code):
+            continue
+        head = code.split("=")[0]
+        if "(" in head and "=" not in code.split("(")[0] and not ctor_variable(code):
+            continue  # a function declaration
+        head = re.sub(
+            r"\[[^\]]*\]",
+            "",
+            head.split("(")[0] if "=" not in code.split("(")[0] else head,
+        )
+        names = re.findall(r"[\w:~]+", head)
+        if not names or not code.endswith(";"):
+            continue
+        sect = tuple((k, st[-1]) for k, st in stacks.items() if st)
+        defs.append((names[-1], sect, bool(re.search(r"\bconst\b", head))))
+    return defs, under, {k: list(v) for k, v in stacks.items() if v}
+
+
+def section_problems(inputs, out_units):
+    """Problems when the merged units move a global or static to another subsection, reorder those of one file within
+    a subsection, or leave a section pragma without its pop. inputs: {file: [(scope, unit)]}."""
+    problems = []
+    odefs, under, left = section_scan(out_units)
+    if under:
+        problems.append("merged text pops a section pragma that was not pushed")
+    ins = {f: section_scan(us) for f, us in inputs.items()}
+    if left and not any(s[2] for s in ins.values()):
+        problems.append("merged text leaves a section pragma pushed: %s" % left)
+    where = {}
+    for i, (n, sect, c) in enumerate(odefs):
+        where.setdefault(n, (i, sect, c))
+    for f, (defs, _u, _l) in ins.items():
+        seen_order = collections.defaultdict(list)
+        for n, sect, c in defs:
+            if n not in where:
+                continue
+            _i, osect, oc = where[n]
+            if osect != sect or oc != c:
+                problems.append(
+                    "%s: %s moves from section %s to %s"
+                    % (f, n, dict(sect), dict(osect))
+                )
+            seen_order[sect].append(n)
+        for sect, names in seen_order.items():
+            pos = [where[n][0] for n in dict.fromkeys(names)]
+            if pos != sorted(pos):
+                problems.append(
+                    "%s: definitions in section %s change their order: %s"
+                    % (f, dict(sect), names)
+                )
+    return problems
+
+
 def merge(plan, target, late=False):
     """(text of the merged file, {old file: its new text or None to delete}, problems). late: every file's preamble
     but the first goes right before that file's first function instead of at the top (an earlier function then
@@ -1063,7 +1216,8 @@ def merge(plan, target, late=False):
     funcs.sort(key=lambda x: x[0])
 
     def keep(sc, u, fold, f, between=False):
-        if between and PRAGMA_LINE.match(mask(u).lstrip()):
+        head = mask(u).lstrip()
+        if PRAGMA_SECTION.match(head) or (between and PRAGMA_LINE.match(head)):
             # a pragma between functions changes the functions after it, once per place it stands: never deduped
             return True
         key = (sc, norm(u, fold))
@@ -1184,6 +1338,19 @@ def merge(plan, target, late=False):
                     moved = True
         if not moved:
             break
+    # globals keep their data subsection and order (section pragmas stay balanced around the same definitions)
+    problems += section_problems(
+        {
+            f: [
+                (sc, u)
+                for kind, sc, tx, _a in plan["pieces"][f]
+                if kind == "glue"
+                for u in units(tx)
+            ]
+            for f in files
+        },
+        items,
+    )
     # emit with namespace transitions
     out, cur, prev_pp = (
         [
