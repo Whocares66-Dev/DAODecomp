@@ -492,6 +492,9 @@ static __forceinline void AddNamedSource(const ECBase::ECString &name, unsigned 
 // functions (0x00401DB0..0x00401ED0). IGUISystem::Clone (0x00402B90) and the NullGUISystem of InitializeGUI
 // construct the interface inline and so emit its vftable, whose slots and deleting destructor bring the rest;
 // the GUI units' copies (GUISystem's constructors unwind through ~IGUISystem) come later in the link.
+// DirectoryEntry's inline constructor, out of line (DirectorySource::Empty calls this copy).
+// FUNCTION: 0x00401C50 ECFileAccess::DirectoryEntry::DirectoryEntry
+
 // FUNCTION: 0x00401DB0 IGUISystem::StaticClassIdPtr
 
 // FUNCTION: 0x00401E10 IGUISystem::GetClassInfo
