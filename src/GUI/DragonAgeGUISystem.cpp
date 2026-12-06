@@ -6697,8 +6697,6 @@ template <> void *SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::GetO
     return 0;
 }
 
-// FUNCTION: 0x00611A20 Messages::BindingTextRegistry::RegisterBindingText<GUI::InvokeCallbackMessage>
-
 Messages::Message *Messages::BindingTextRegistry::CreateByHash(unsigned int hash)
 {
     BindingTextEntries::iterator it = entries.find(hash);
@@ -6801,4 +6799,3 @@ template <> ECBase::ECString SmartData::Attribute<unsigned int, ObjectIDMemberLo
 // FUNCTION: 0x006135E0 MessageFactoryRegistry::RegisterText<GUI::StopDraggingMessage>
 // FUNCTION: 0x006136A0 MessageFactoryRegistry::RegisterText<GUI::DialogBoxClosedMessage>
 // FUNCTION: 0x00613760 MessageFactoryRegistry::RegisterText<GUI::ForceInventoryRefreshMessage>
-// FUNCTION: 0x00606F30 Messages::BindingTextEntry::~BindingTextEntry
