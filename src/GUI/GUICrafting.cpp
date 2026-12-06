@@ -345,23 +345,6 @@ void GUI::GUICrafting::RegisterMessageHandlers()
 
 // From src/GUI/0x0051F110_ReplaceDesignerTags.cpp
 // CRules embeds an abbreviated C2DASource declaration.
-extern "C" void _ReadWriteBarrier();
-
-#pragma intrinsic(_ReadWriteBarrier)
-
-ECBase::ECString ExpandDesignerTag(const ECBase::ECString &tag);
-
-// Keep the character-search call out of line while inlining the public
-// accessors below.
-#pragma inline_depth(0)
-
-__forceinline unsigned FindTagEnd(const ECBase::ECString *s, unsigned i)
-{
-    return s->find(L'>', i);
-}
-
-#pragma inline_depth(8)
-
 namespace GUI
 {
 // FUNCTION: 0x00726B80

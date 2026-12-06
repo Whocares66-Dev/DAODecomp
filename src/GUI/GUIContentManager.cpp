@@ -1,5 +1,3 @@
-// The original translation unit of the object 0x00723540..0x00724630 (tools/tu_map.py), functions in exe order
-// (tools/tu_restore.py).
 
 #include "PCH/GUIPCH.h"
 #include "AddInDetailsMessage.h"
@@ -213,21 +211,295 @@ static __forceinline MessageRegistry *AsRegistry(GUI::GUIContentManager *self)
     return reinterpret_cast<MessageRegistry *>(self);
 }
 
-#include "GUI/GUIPurchaseConfirm.h"
-#include "CancelPurchaseMessage.h"
-#include "ConfirmPurchaseMessage.h"
-#include "OfferManager.h"
-#include <string.h>
+// FUNCTION: 0x00722AA0
+GUI::GUIContentManager::~GUIContentManager()
+{
+}
 
-#include "GUI/GUIFloatyLayer.h"
-#include "CCArea.h"
-#include "CCObject.h"
-#include "dao_vc8_intrin.h"
-#include "FloatyLayer.h"
+// FUNCTION: 0x00722AC0
+void GUI::GUIContentManager::OnShow()
+{
+    RefreshData();
+    GUIScene::OnShow();
+}
 
-#include "GUI/GUITooltips.h"
+// FUNCTION: 0x00722AE0
+bool ListItemLocation::CanRemove(CCItem *)
+{
+    return true;
+}
 
-template <> __declspec(noalias) SmartData::Attribute<float>::Attribute(const float &) throw();
+// From
+// src/GUI/0x00722AF0_GUI_GUIContentManager_HandleMessage_AddInStatusMessage.cpp
+// FUNCTION: 0x00722AF0
+bool GUI::GUIContentManager::HandleMessage_AddInStatusMessage(const AddInStatusMessage &message)
+{
+    EclipseGame::Get()->GetAddInManager()->IsEnabled((ECBase::ECString *)&message.name);
+    return true;
+}
+
+// FUNCTION: 0x00722B10
+void *AddInEnableMessage::Create()
+{
+    return new AddInEnableMessage();
+}
+
+// From src/Messaging/0x00722B90_AddInDisableMessage_Create.cpp
+// FUNCTION: 0x00722B90
+void *AddInDisableMessage::Create()
+{
+    return new AddInDisableMessage();
+}
+
+// From src/Messaging/0x00722C10_AddInDetailsMessage_Create.cpp
+// FUNCTION: 0x00722C10
+void *AddInDetailsMessage::Create()
+{
+    return new AddInDetailsMessage();
+}
+
+// From src/Messaging/0x00722C80_AddInStatusMessage_Create.cpp
+// FUNCTION: 0x00722C80
+void *AddInStatusMessage::Create()
+{
+    return new AddInStatusMessage();
+}
+
+// From src/Messaging/0x00722CF0_GoToRedeemCodeMessage_Create.cpp
+// FUNCTION: 0x00722CF0
+void *GoToRedeemCodeMessage::Create()
+{
+    return new GoToRedeemCodeMessage();
+}
+
+// From src/Messaging/0x00722D50_GUIPRCDialogResultMessage_Create.cpp
+// FUNCTION: 0x00722D50
+void *GUIPRCDialogResultMessage::Create()
+{
+    return new GUIPRCDialogResultMessage();
+}
+
+// FUNCTION: 0x00722E00
+void *GoToRedeemCodeMessage::GetType()
+{
+    if ((GetType::s_guard & 1) == 0)
+    {
+        GetType::s_guard = GetType::s_guard | 1;
+        s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// From src/Messaging/0x00722E30_GoToRedeemCodeMessage_Clone.cpp
+// FUNCTION: 0x00722E30
+void *GoToRedeemCodeMessage::Clone()
+{
+    return new GoToRedeemCodeMessage(*this);
+}
+
+// From src/Messaging/0x00722EA0_GoToRedeemCodeMessage_InitType.cpp
+// FUNCTION: 0x00722EA0
+void GoToRedeemCodeMessage::InitType()
+{
+    if ((GetType::s_guard & 1) == 0)
+    {
+        GetType::s_guard = GetType::s_guard | 1;
+        s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+}
+
+// From src/Messaging/0x00722EC0_GoToRedeemCodeMessage_GetName.cpp
+// FUNCTION: 0x00722EC0
+void *GoToRedeemCodeMessage::GetName()
+{
+    static ECBase::ECString s_name(L"GoToRedeemCodeMessage");
+    return &s_name;
+}
+
+// FUNCTION: 0x00722F30
+void *AddInEnableMessage::GetType()
+{
+    if ((GetType::s_guard & 1) == 0)
+    {
+        GetType::s_guard = GetType::s_guard | 1;
+        s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// From src/Messaging/0x00722F60_AddInEnableMessage_Clone.cpp
+// FUNCTION: 0x00722F60
+void *AddInEnableMessage::Clone()
+{
+    return new AddInEnableMessage(*this);
+}
+
+// From src/Messaging/0x00722FD0_AddInEnableMessage_InitType.cpp
+// FUNCTION: 0x00722FD0
+void AddInEnableMessage::InitType()
+{
+    if ((GetType::s_guard & 1) == 0)
+    {
+        GetType::s_guard = GetType::s_guard | 1;
+        s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+}
+
+// From src/Messaging/0x00722FF0_AddInEnableMessage_GetName.cpp
+// FUNCTION: 0x00722FF0
+void *AddInEnableMessage::GetName()
+{
+    static ECBase::ECString s_name(L"AddInEnableMessage");
+    return &s_name;
+}
+
+// FUNCTION: 0x00723060
+void *AddInDisableMessage::GetType()
+{
+    if ((AddInDisableMessage::GetType::s_guard & 1) == 0)
+    {
+        AddInDisableMessage::GetType::s_guard = AddInDisableMessage::GetType::s_guard | 1;
+        s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// From src/Messaging/0x00723090_AddInDisableMessage_Clone.cpp
+// FUNCTION: 0x00723090
+void *AddInDisableMessage::Clone()
+{
+    return new AddInDisableMessage(*this);
+}
+
+// From src/Messaging/0x00723100_AddInDisableMessage_InitType.cpp
+// FUNCTION: 0x00723100
+void AddInDisableMessage::InitType()
+{
+    if ((GetType::s_guard & 1) == 0)
+    {
+        GetType::s_guard = GetType::s_guard | 1;
+        s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+}
+
+// From src/Messaging/0x00723120_AddInDisableMessage_GetName.cpp
+// FUNCTION: 0x00723120
+void *AddInDisableMessage::GetName()
+{
+    static ECBase::ECString s_name(L"AddInDisableMessage");
+    return &s_name;
+}
+
+// FUNCTION: 0x00723190
+void *AddInDetailsMessage::GetType()
+{
+    if ((AddInDetailsMessage::GetType::s_guard & 1) == 0)
+    {
+        AddInDetailsMessage::GetType::s_guard = AddInDetailsMessage::GetType::s_guard | 1;
+        s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// From src/Messaging/0x007231C0_AddInDetailsMessage_Clone.cpp
+// FUNCTION: 0x007231C0
+void *AddInDetailsMessage::Clone()
+{
+    return new AddInDetailsMessage(*this);
+}
+
+// From src/Messaging/0x00723230_AddInDetailsMessage_InitType.cpp
+// FUNCTION: 0x00723230
+void AddInDetailsMessage::InitType()
+{
+    if ((GetType::s_guard & 1) == 0)
+    {
+        GetType::s_guard = GetType::s_guard | 1;
+        s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+}
+
+// From src/Messaging/0x00723250_AddInDetailsMessage_GetName.cpp
+// FUNCTION: 0x00723250
+void *AddInDetailsMessage::GetName()
+{
+    static ECBase::ECString s_name(L"AddInDetailsMessage");
+    return &s_name;
+}
+
+// FUNCTION: 0x007232E0
+void *AddInStatusMessage::GetType()
+{
+    if ((AddInStatusMessage::GetType::s_guard & 1) == 0)
+    {
+        AddInStatusMessage::GetType::s_guard = AddInStatusMessage::GetType::s_guard | 1;
+        s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// From src/Messaging/0x00723310_AddInStatusMessage_Clone.cpp
+// FUNCTION: 0x00723310
+void *AddInStatusMessage::Clone()
+{
+    return new AddInStatusMessage(*this);
+}
+
+// From src/Messaging/0x00723380_AddInStatusMessage_InitType.cpp
+// FUNCTION: 0x00723380
+void AddInStatusMessage::InitType()
+{
+    if ((GetType::s_guard & 1) == 0)
+    {
+        GetType::s_guard = GetType::s_guard | 1;
+        s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+}
+
+// From src/Messaging/0x007233A0_AddInStatusMessage_GetName.cpp
+// FUNCTION: 0x007233A0
+void *AddInStatusMessage::GetName()
+{
+    static ECBase::ECString s_name(L"AddInStatusMessage");
+    return &s_name;
+}
+
+// FUNCTION: 0x00723410
+void *GUIPRCDialogResultMessage::GetType()
+{
+    if ((GUIPRCDialogResultMessage::GetType::s_guard & 1) == 0)
+    {
+        GUIPRCDialogResultMessage::GetType::s_guard = GUIPRCDialogResultMessage::GetType::s_guard | 1;
+        s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// From src/Messaging/0x00723440_GUIPRCDialogResultMessage_Clone.cpp
+// FUNCTION: 0x00723440
+void *GUIPRCDialogResultMessage::Clone()
+{
+    return new GUIPRCDialogResultMessage(*this);
+}
+
+// From src/Messaging/0x007234B0_GUIPRCDialogResultMessage_InitType.cpp
+// FUNCTION: 0x007234B0
+void GUIPRCDialogResultMessage::InitType()
+{
+    if ((GetType::s_guard & 1) == 0)
+    {
+        GetType::s_guard = GetType::s_guard | 1;
+        s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+}
+
+// From src/Messaging/0x007234D0_GUIPRCDialogResultMessage_GetName.cpp
+// FUNCTION: 0x007234D0
+void *GUIPRCDialogResultMessage::GetName()
+{
+    static ECBase::ECString s_name(L"GUIPRCDialogResultMessage");
+    return &s_name;
+}
 
 // FUNCTION: 0x00723540
 Messages::ClassInfo *GUI::GUIContentManager::GetClassInfo()
@@ -522,9 +794,4 @@ GUI::GUIContentManager::GUIContentManager() : GUIScene(L"PRCContentManager", L"P
     MessageFactoryRegistry::Get()->RegisterText<AddInStatusMessage>(L"AddInStatusMessage");
     MessageFactoryRegistry::Get()->RegisterText<GoToRedeemCodeMessage>(L"GoToRedeemCodeMessage");
     MessageFactoryRegistry::Get()->RegisterText<GUIPRCDialogResultMessage>(L"GUIPRCDialogResultMessage");
-}
-
-// FUNCTION: 0x00724610
-GUI::GUIPurchaseConfirm::~GUIPurchaseConfirm()
-{
 }

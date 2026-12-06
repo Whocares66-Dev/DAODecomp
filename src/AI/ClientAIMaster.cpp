@@ -134,72 +134,9 @@ typedef ECBase::ECList<CAIEvent *>::Cursor EventCursor;
 // Keep the out-of-line queue helpers visible to VC8 so its register and
 // cursor-slot choices match in both event insertion methods.
 
-template <> inline __declspec(noinline) std::pair<std::list<CAIEvent *>::iterator, bool>::pair() : first(), second()
-{
-}
-
-template <> inline __declspec(noinline) void std::list<CAIEvent *>::push_back(CAIEvent *const &value)
-{
-    _Insert(end(), value);
-}
-
-template <> inline __declspec(noinline) CAIEvent **ECBase::ECList<CAIEvent *>::GetFirst(Cursor *cursor)
-{
-    if (this->empty())
-    {
-        cursor->second = false;
-        return &defaultValue;
-    }
-    cursor->first = this->begin();
-    cursor->second = true;
-    return &*cursor->first;
-}
-
-template <> inline __declspec(noinline) CAIEvent **ECBase::ECList<CAIEvent *>::GetNext_0xC(Cursor *cursor)
-{
-    if (cursor->second)
-    {
-        ++cursor->first;
-        if (cursor->first == this->end())
-            cursor->second = false;
-        else
-            return &*cursor->first;
-    }
-    return &defaultValue;
-}
-
-template <> inline __declspec(noinline) void std::list<CAIEvent *>::push_front(CAIEvent *const &value)
-{
-    _Insert(begin(), value);
-}
-
-template <> inline __declspec(noinline) CAIEvent **ECStack<CAIEvent *>::Top(Cursor *cursor)
-{
-    if (this->empty())
-    {
-        cursor->second = false;
-        return &this->defaultValue;
-    }
-    cursor->first = this->end();
-    --cursor->first;
-    cursor->second = true;
-    return &*cursor->first;
-}
-
-template <> inline __declspec(noinline) CAIEvent **ECBase::ECList<CAIEvent *>::GetPrev(Cursor *cursor)
-{
-    if (cursor->second)
-    {
-        if (cursor->first == this->begin())
-            cursor->second = false;
-        else
-        {
-            --cursor->first;
-            return &*cursor->first;
-        }
-    }
-    return &defaultValue;
-}
+template __declspec(noinline) std::pair<std::list<CAIEvent *>::iterator, bool>::pair();
+template __declspec(noinline) void std::list<CAIEvent *>::push_back(CAIEvent *const &);
+template __declspec(noinline) void std::list<CAIEvent *>::push_front(CAIEvent *const &);
 
 template <class T>
 inline __declspec(noinline) typename ECBase::ECList<T>::Cursor ClientAIMaster::InsertListElementAfter(
@@ -225,13 +162,11 @@ done:
 }
 
 // FUNCTION: 0x00649CF0 ClientAIMaster::InsertListElementAfter<CAIEvent *>
-template ECBase::ECList<CAIEvent *>::Cursor ClientAIMaster::InsertListElementAfter<CAIEvent *>(
-    CAIEvent *const &, const ECBase::ECList<CAIEvent *>::Cursor &);
 
-// FUNCTION: 0x00649DB0
-template <>
-inline __declspec(noinline) ECBase::ECList<CAIEvent *>::Cursor ECBase::ECList<CAIEvent *>::Insert(
-    CAIEvent *const &value, const Cursor &position)
+// FUNCTION: 0x00649DB0 ECBase::ECList<CAIEvent *>::Insert
+template <class T>
+inline __declspec(noinline) typename ECBase::ECList<T>::Cursor ECBase::ECList<T>::Insert(const T &value,
+                                                                                         const Cursor &position)
 {
     Cursor result;
     if (position.second)
