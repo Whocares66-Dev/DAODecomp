@@ -53,6 +53,16 @@ class ECString : public PoolString
     // Non-const so it is preferred over inherited rfind(wchar_t, size_type =
     // npos) const on non-const strings.
     unsigned rfind(wchar_t ch); // 0x004C1070
+    // The two-argument find_*_of: ECString's own, out of line in its object right after rfind (callers keep the
+    // string's address escaped across them; the stock in-class members would inline).
+    using BaseString::find_first_not_of;
+    using BaseString::find_first_of;
+    using BaseString::find_last_not_of;
+    using BaseString::find_last_of;
+    size_type find_first_of(const wchar_t *chars, size_type offset = 0) const;       // 0x004C1090
+    size_type find_first_not_of(const wchar_t *chars, size_type offset = 0) const;   // 0x004C10C0
+    size_type find_last_of(const wchar_t *chars, size_type offset = npos) const;     // 0x004C10F0
+    size_type find_last_not_of(const wchar_t *chars, size_type offset = npos) const; // 0x004C1120
 
     unsigned long long ToInt64();                         // 0x004C0A10
     bool EqualsNoCase(const ECString &other);             // 0x004C0A50
@@ -155,28 +165,6 @@ class ECString : public PoolString
 
 ECString operator+(const wchar_t *text, const ECString &s); // 0x004C35F0
 } // namespace ECBase
-
-namespace std
-{
-// Out-of-line PoolString 2-arg find_*_of COMDATs in DAOrigins.exe (IDs
-// 4510..4513): 0x004C1090 find_first_of, 0x004C10C0 find_first_not_of,
-// 0x004C10F0 find_last_of, 0x004C1120 find_last_not_of.
-template <>
-basic_string<wchar_t, char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::size_type basic_string<
-    wchar_t, char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::find_first_of(const wchar_t *,
-                                                                                       size_type) const;
-template <>
-basic_string<wchar_t, char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::size_type basic_string<
-    wchar_t, char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::find_first_not_of(const wchar_t *,
-                                                                                           size_type) const;
-template <>
-basic_string<wchar_t, char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::size_type basic_string<
-    wchar_t, char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::find_last_of(const wchar_t *, size_type) const;
-template <>
-basic_string<wchar_t, char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::size_type basic_string<
-    wchar_t, char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::find_last_not_of(const wchar_t *,
-                                                                                          size_type) const;
-} // namespace std
 
 // Attribute<ECString> spacing proves a 0x1C-byte value with no extra fields.
 typedef char ECString_size_must_be_0x1C[sizeof(ECBase::ECString) == 0x1C ? 1 : -1];

@@ -153,6 +153,7 @@ static __forceinline void AssignReadTranslation(Vector3 &out, const Vector3 &val
     out.z = value.z;
 }
 
+// NONMATCHING: 3 bytes differ; declaration-count tie: two independent stack loads (edx/eax) swap and the lea operands commute
 // FUNCTION: 0x00588A60
 bool GraphicsStructures::MorphNodeXMLBuilder::ReadNode(Gff4::StructReader *reader)
 {
