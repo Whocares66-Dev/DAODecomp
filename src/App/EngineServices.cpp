@@ -309,47 +309,6 @@ __declspec(noinline) RandomGenerator *EngineServices::GetRandomGeneratorInstance
     return random;
 }
 
-// VC8's counted swprintf wrapper from <swprintf.inl>, emitted beside its callers.
-// FUNCTION: 0x004C0330 swprintf
-int dao_emit_swprintf_counted(wchar_t *buffer, size_t count, const wchar_t *format)
-{
-    return swprintf(buffer, count, format);
-}
-
-// FUNCTION: 0x004C0350
-bool WideEqualNoCase(const wchar_t *a, const wchar_t *b, unsigned count)
-{
-    unsigned i = 0;
-    if (count > 0)
-    {
-        const wchar_t *pb = b;
-        int off = (int)a - (int)pb;
-        do
-        {
-            wchar_t ca = *(const wchar_t *)((unsigned)pb + off);
-            wchar_t cb = pb[0];
-            if (ca != cb)
-            {
-                if ((unsigned short)(ca - 0x41) <= 0x19)
-                {
-                    ca = ca + 0x20;
-                }
-                if ((unsigned short)(cb - 0x41) <= 0x19)
-                {
-                    cb = cb + 0x20;
-                }
-                if (ca != cb)
-                {
-                    return false;
-                }
-            }
-            ++i;
-            ++pb;
-        } while (i < count);
-    }
-    return true;
-}
-
 // From src/Core/0x004CA9A0_Crc32Wide.cpp
 extern const unsigned int g_crc32Table[256];
 
