@@ -1416,3 +1416,19 @@ void AbilityChains::Find(CCCreatureStats *stats, int kind, int mask)
 }
 
 unsigned char AbilityChains::s_built;
+
+// FUNCTION: 0x0062E250 SmartData::ArrayFromText<ECBase::ECDynArray<SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> > >
+
+// FUNCTION: 0x0062CD70 ECBase::ECDynArray<SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::ECDynArray<SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >
+
+// FUNCTION: 0x0062CDD0 ECBase::ECDynArray<SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::operator=
+
+// FUNCTION: 0x0062D160 ECBase::ECDynArray<SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::Resize
+
+// FUNCTION: 0x0062D2A0 ECBase::ECDynArray<QueuedAbility>::ECDynArray<QueuedAbility>
+
+// FUNCTION: 0x0062B0C0 ECBase::ECDynArray<QueuedAbility>::Contains
+
+// FUNCTION: 0x0062B140 ECBase::ECDynArray<QueuedAbility>::IndexOf
+
+// FUNCTION: 0x0062A120 SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>

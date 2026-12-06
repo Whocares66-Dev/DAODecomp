@@ -187,3 +187,5 @@ void SmartData::TokenStringObserver::Update(float dt)
     UpdateValue();
     dirty = false;
 }
+
+// FUNCTION: 0x005C79A0 ECBase::ECDynArray<SmartData::TokenPath>::ECDynArray<SmartData::TokenPath>

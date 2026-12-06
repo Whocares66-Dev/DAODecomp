@@ -21,6 +21,8 @@ template FloatArrayTree::_Nodeptr FloatArrayTree::_Buynode(FloatArrayTree::_Node
 // FUNCTION: 0x00501790 std::_Tree::_Copy
 template FloatArrayTree::_Nodeptr FloatArrayTree::_Copy(FloatArrayTree::_Nodeptr, FloatArrayTree::_Nodeptr);
 
+// FUNCTION: 0x00501CC0 std::_Tree<>::_Tidy
+
 // FUNCTION: 0x00501D00 std::_Tree::_Copy
 template void FloatArrayTree::_Copy(const FloatArrayTree &);
 
@@ -41,3 +43,6 @@ template <> FloatArray &FloatArrayMap::operator[](const unsigned int &key)
 {
     return entries[key];
 }
+
+// FUNCTION: 0x005026F0 Map::operator=
+template FloatArrayMap &FloatArrayMap::operator=(const FloatArrayMap &);

@@ -823,3 +823,5 @@ void Notifications::HideUberAlert()
         return;
     }
 }
+
+// FUNCTION: 0x00627DA0 ECBase::ECDynArray<Alert* >::At

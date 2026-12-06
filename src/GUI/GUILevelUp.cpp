@@ -371,3 +371,5 @@ GUILevelUp::GUILevelUp() : GUICharGenBase(L"LevelUp", 8)
 }
 
 } // namespace GUI
+
+// FUNCTION: 0x00734170 MessageFactoryRegistry::RegisterText<CharGenSelectLevelupClassMessage>

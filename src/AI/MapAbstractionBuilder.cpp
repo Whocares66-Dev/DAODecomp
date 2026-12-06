@@ -900,3 +900,5 @@ MapAbstraction *MapAbstractionBuilder::Build()
     BuildSuperLevelFromComponents(&blockTable, &bytes);
     return new MapAbstraction(gridPtr, blockSide, blockTable, bytes);
 }
+
+// FUNCTION: 0x00474F20 ECBase::ECDynArray<unsigned char>::GetCount

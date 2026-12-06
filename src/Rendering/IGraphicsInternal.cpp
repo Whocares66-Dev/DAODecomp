@@ -2284,3 +2284,5 @@ void Eclipse::IGraphicsInternal::MarkMixGuiMoviesDirty()
     for (unsigned int i = 0; i < count; ++i)
         set->Insert(MixGuiMovieAt(movies, i));
 }
+
+// FUNCTION: 0x00529040 std::_Tree<std::_Tset_traits<GuiMovieEntry,std::less<GuiMovieEntry>,std::allocator<GuiMovieEntry>,1> >::_Erase

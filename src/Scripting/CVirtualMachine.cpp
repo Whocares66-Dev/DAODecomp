@@ -3028,3 +3028,5 @@ ScriptVariableNames *CVirtualMachine::GetDword_0x0()
 {
     return variableNames;
 }
+
+// FUNCTION: 0x0052E7E0 ECBase::ECDynArray<float >::At

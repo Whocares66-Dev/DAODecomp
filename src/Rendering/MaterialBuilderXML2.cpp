@@ -1997,3 +1997,9 @@ Graphics::MaterialSemantic *Graphics::MaterialSemanticTemp::GetSemantic()
 {
     return semantic;
 }
+
+// FUNCTION: 0x0050BA70 ECBase::ECDynArray<void *>::RemoveAtSwap
+
+// FUNCTION: 0x0050AD70 ECBase::ECDynArray<Graphics::MaterialBuilderTemp *>::At
+
+// FUNCTION: 0x0050B5A0 ECBase::ECDynArray<Graphics::MaterialBuilderTemp *>::Back

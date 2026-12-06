@@ -243,3 +243,5 @@ bool GraphicsStructures::MorphNodeXMLBuilder::ReadNode(Gff4::StructReader *reade
     }
     return true;
 }
+
+// FUNCTION: 0x005567E0 ECBase::ECDynArray<float>::Clear

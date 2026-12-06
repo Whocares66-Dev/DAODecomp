@@ -660,3 +660,5 @@ unsigned int __cdecl ArmyControl::SaveSchema(Gff4::RootedFile *builder)
     AddSaveField(local, 0x41cb, (unsigned int)v | 0xc0000000);
     return builder->AddTemplate(&local);
 }
+
+// FUNCTION: 0x006FC420 ECBase::ECDynArray<ArmyInfo *>::operator[]

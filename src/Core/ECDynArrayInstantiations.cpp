@@ -888,3 +888,5 @@ Graphics::MaterialStateOverride::MaterialStateOverride()
 }
 
 // CutscenePlayer::CollectStepTimes' step times (its default 0x00C31858 is ECDynArray<float>'s)
+
+// FUNCTION: 0x004F3B40 ECBase::ECDynArray<Graphics::DeviceStatePair>::ECDynArray

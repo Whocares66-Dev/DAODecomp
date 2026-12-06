@@ -415,3 +415,5 @@ TexManager::TexturePool::TexturePool() : specs(0), unk10(0), shapes(PoolEntries(
     specs.Reserve(0x20);
     Initialize(L"");
 }
+
+// FUNCTION: 0x00847E80 ECBase::ECDynArray<TexManager::PoolEntry>::VectorEraseAt

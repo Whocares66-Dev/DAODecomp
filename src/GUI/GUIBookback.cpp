@@ -432,3 +432,11 @@ GUI::GUIBookback::GUIBookback() : GUIScene(L"BookBack", L"BookBack", 2, 0, 0), a
     MessageFactoryRegistry::Get()->RegisterText<HideBookFrontMessage>(L"HideBookFrontMessage");
     MessageFactoryRegistry::Get()->RegisterText<HideBookBackMessage>(L"HideBookBackMessage");
 }
+
+// FUNCTION: 0x007175B0 MessageFactoryRegistry::RegisterText<ShowBookContentsMessage>
+
+// FUNCTION: 0x00717670 MessageFactoryRegistry::RegisterText<ShowBookFrontMessage>
+
+// FUNCTION: 0x00717730 MessageFactoryRegistry::RegisterText<HideBookFrontMessage>
+
+// FUNCTION: 0x007177F0 MessageFactoryRegistry::RegisterText<HideBookBackMessage>

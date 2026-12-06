@@ -77,3 +77,5 @@ void Animation::AnimSceneManagerDefault::OnObjectEvent(void *object, int kind)
         break;
     }
 }
+
+// FUNCTION: 0x0046DCB0 Core::Vector::VectorRemoveValueUnordered<unsigned int>

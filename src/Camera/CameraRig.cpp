@@ -1401,3 +1401,5 @@ void CameraRig::SetOrientation(Quaternion *q, float seconds, bool easeKind)
     }
     behaviours[i]->duration = duration;
 }
+
+// FUNCTION: 0x00616C40 ECBase::ECDynArray<CameraRigBehaviour*>::operator[]

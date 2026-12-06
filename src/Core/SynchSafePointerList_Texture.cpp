@@ -34,3 +34,5 @@ template <> Multithreading::SynchSafePointerList<Graphics::Texture>::~SynchSafeP
         v = &self->holders;
     }
 }
+
+// FUNCTION: 0x004FA180 ECBase::ECDynArray<Multithreading::SynchSafePointer<void>* >::Back

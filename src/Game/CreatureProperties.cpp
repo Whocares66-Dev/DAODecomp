@@ -754,3 +754,7 @@ ECBase::ECDynArray<CreatureProperty *> CreatureProperties::s_defaultProperties(0
 // FUNCTION: 0x00AD2E10 `dynamic initializer for 'CreatureProperties::s_partyProperties''
 // FUNCTION: 0x00AD85E0 `dynamic atexit destructor for 'CreatureProperties::s_partyProperties''
 ECBase::ECDynArray<CreatureProperty *> CreatureProperties::s_partyProperties(0);
+
+// FUNCTION: 0x00795B40 ECBase::ECDynArray<unsigned short>::IsEmpty
+
+// FUNCTION: 0x00796940 ECBase::ECDynArray<CreatureProperty *>::DeleteAllVirtual

@@ -1177,3 +1177,7 @@ Graphics::IRenderableNode *GraphicsStructures::ObjectNodeEmitter::vf2C()
 {
     return this;
 }
+
+// FUNCTION: 0x005419A0 ECBase::ECDynArray<GraphicsStructures::AgeMapKey>::ECDynArray<GraphicsStructures::AgeMapKey>
+
+// FUNCTION: 0x00541AA0 ECBase::ECDynArray<GraphicsStructures::EmitterAttachmentShape>::ResizeZeroFilled

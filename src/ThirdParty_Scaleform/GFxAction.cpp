@@ -6859,3 +6859,7 @@ int GASEnvironment::CheckExceptions(GASActionBuffer *pactionBuffer, int pc, int 
     } while (caught);
     return (int)pactionBuffer->GetLength();
 }
+
+// FUNCTION: 0x00924480 std::ghashset_entry<std::ghash_node<GASString,GASValue,GASStringHashFunctor>,std::ghash_node<GASString,GASValue,GASStringHashFunctor>::node_hashf>::clear
+
+// FUNCTION: 0x0090B0D0 gfc_sprintf

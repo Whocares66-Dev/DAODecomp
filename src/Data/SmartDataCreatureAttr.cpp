@@ -2167,3 +2167,5 @@ void EmitSmartDataCreatureAttrSpecializations(void *p)
             *static_cast<const ECBase::ECDynArray<ShortAttribute> *>(0));
     }
 }
+
+// FUNCTION: 0x006B02F0 ECBase::ECDynArray<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::operator!=

@@ -868,3 +868,5 @@ ModelAnimationTree::ModelAnimationTree()
 }
 
 // FUNCTION: 0x00AD3650 `dynamic initializer for 'ECBase::ECDynArray<Animation::ClipContribution>::s_default''
+
+// FUNCTION: 0x00544C60 ECBase::ECDynArray<Animation::BlendNode>::At

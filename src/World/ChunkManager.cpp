@@ -1140,3 +1140,5 @@ unsigned int EC::ChunkManager::GetTreeControllerCount()
 {
     return i84;
 }
+
+// FUNCTION: 0x005C8CB0 ECBase::ECDynArray<EC::ChunkViewer *>::At

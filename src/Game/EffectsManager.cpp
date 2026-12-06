@@ -2188,3 +2188,5 @@ void SEffectsHolder::QueueEffectAnimation(CGameEffect *)
 void SEffectsHolder::SetFadeScale(float)
 {
 }
+
+// FUNCTION: 0x006A4830 ECBase::ECDynArray<CGameEffect* >::At

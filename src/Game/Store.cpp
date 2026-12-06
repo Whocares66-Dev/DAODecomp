@@ -1038,3 +1038,9 @@ MapWithDescriptor DAT_00c3901c((LocString()));
 // FUNCTION: 0x00AD8840 `dynamic atexit destructor for 'DAT_00c38fac''
 // FUNCTION: 0x00AD8850 `dynamic atexit destructor for 'DAT_00c38fe4''
 // FUNCTION: 0x00AD8860 `dynamic atexit destructor for 'DAT_00c3901c''
+
+// FUNCTION: 0x007ED530 MessageFactoryRegistry::RegisterText<BuyItemMessage>
+
+// FUNCTION: 0x007ED5F0 MessageFactoryRegistry::RegisterText<SellItemMessage>
+
+// FUNCTION: 0x007ED6B0 MessageFactoryRegistry::RegisterText<CloseStoreMessage>

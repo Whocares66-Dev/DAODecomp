@@ -1807,3 +1807,5 @@ ECBase::ECString s_vertexDeclsTag(L"VertexDecls");
 // FUNCTION: 0x00AD6120 `dynamic atexit destructor for 's_addlInstancedTag''
 // FUNCTION: 0x00ACFD20 `dynamic initializer for 's_vertexDeclsTag''
 // FUNCTION: 0x00AD6130 `dynamic atexit destructor for 's_vertexDeclsTag''
+
+// FUNCTION: 0x0057F980 ECBase::ECDynArray<GraphicsStructures::XMLBuilder *>::At

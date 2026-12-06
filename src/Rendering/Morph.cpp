@@ -1743,3 +1743,17 @@ float *GraphicsStructures::SpeedTreeForest::GetModelWorldMatrix()
 {
     return (float *)&matB;
 }
+
+// FUNCTION: 0x0056C4D0 stdext::_Hash<stdext::_Hmap_traits<ECBase::ECString,ECBase::ECDynArray<Math::VectorUA4f>,stdext::hash_compare<ECBase::ECString,std::less<ECBase::ECString> >,std::allocator<std::pair<ECBase::ECString const ,ECBase::ECDynArray<Math::VectorUA4f> > >,0> >::_Hash<stdext::_Hmap_traits<ECBase::ECString,ECBase::ECDynArray<Math::VectorUA4f>,stdext::hash_compare<ECBase::ECString,std::less<ECBase::ECString> >,std::allocator<std::pair<ECBase::ECString const ,ECBase::ECDynArray<Math::VectorUA4f> > >,0> >
+
+// FUNCTION: 0x0056DE00 StringMap<ECBase::ECDynArray<Math::VectorUA4f>,ECBase::ECString>::StringMap<ECBase::ECDynArray<Math::VectorUA4f>,ECBase::ECString>
+
+// FUNCTION: 0x0056EDF0 StringMap<ECBase::ECDynArray<Math::VectorUA4f>,ECBase::ECString>::StringMap<ECBase::ECDynArray<Math::VectorUA4f>,ECBase::ECString>
+
+// FUNCTION: 0x0056DE80 StringMap<ECBase::ECDynArray<Math::VectorUA4f>,ECBase::ECString>::~StringMap<ECBase::ECDynArray<Math::VectorUA4f>,ECBase::ECString>
+
+// FUNCTION: 0x0056E2F0 stdext::_Hash<stdext::_Hmap_traits<ECBase::ECString,ECBase::ECDynArray<Math::VectorUA4f>,stdext::hash_compare<ECBase::ECString,std::less<ECBase::ECString> >,std::allocator<std::pair<ECBase::ECString const ,ECBase::ECDynArray<Math::VectorUA4f> > >,0> >::insert
+
+// FUNCTION: 0x0056EA70 StringMap<ECBase::ECDynArray<Math::VectorUA4f>,ECBase::ECString>::Insert
+
+// FUNCTION: 0x00570AA0 StringMap<StringMap<ECBase::ECDynArray<Math::VectorUA4f>,ECBase::ECString>,ECBase::ECString>::Insert

@@ -2274,3 +2274,11 @@ void EmitSmartDataPartySpecializations(void *p)
         static_cast<EmitAttrT_14 *>(p)->EmitAttrT_14::CreateMemberIterator();
     }
 }
+
+// FUNCTION: 0x0062F560 ECBase::ECDynArray<CCCreature *>::operator[]
+
+// FUNCTION: 0x00632AF0 std::vector<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>,std::allocator<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> > >::erase
+
+// FUNCTION: 0x00634DB0 SmartData::ArrayFromText<ECBase::ECDynArray<unsigned int> >
+
+// FUNCTION: 0x006362E0 SmartData::ArrayFromText<ECBase::ECDynArray<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> > >

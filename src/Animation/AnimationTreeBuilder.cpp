@@ -387,3 +387,7 @@ void Animation::ModelAnimationNode::GetMemoryFootprint(int *bytes, int *other)
     *bytes = *bytes + 0x20;
     *bytes = *bytes + wcslen(name) * 2;
 }
+
+// FUNCTION: 0x006285F0 ECBase::ECDynArray<unsigned int>::Back
+
+// FUNCTION: 0x008170B0 ECBase::ECHashMap<unsigned int,unsigned int,ECBase::ECHashParams<unsigned int> >::Find

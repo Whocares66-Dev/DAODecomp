@@ -560,3 +560,5 @@ int CSAreaList::ReadAreas(void *)
     buildCursor = 0;
     return 1;
 }
+
+// FUNCTION: 0x005FE590 ECBase::ECDynArray<CSAreaList::Entry>::At

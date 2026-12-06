@@ -326,3 +326,5 @@ void CScriptEvent::SetEffect(unsigned int index, CGameEffect *effect)
         (*attachedPointers)[index] = effect;
     }
 }
+
+// FUNCTION: 0x0069BD60 ECBase::ECDynArray<CScriptEvent::ResourceName>::GetOrDefault

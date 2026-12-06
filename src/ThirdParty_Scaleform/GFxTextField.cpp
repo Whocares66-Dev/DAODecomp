@@ -3218,3 +3218,5 @@ GFxEditTextCharacter::GFxEditTextCharacter(GFxEditTextCharacterDef *def, GFxMovi
 
     pDocument->Format();
 }
+
+// FUNCTION: 0x008CED90 GASTextFieldObject::GetObjectType
