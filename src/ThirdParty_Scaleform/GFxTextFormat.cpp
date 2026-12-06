@@ -1,4 +1,4 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 #include "gfx/Text/GFxTextCore.h"
 #include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
@@ -16,10 +16,6 @@ static __forceinline UInt HashFormatWords(const UInt (&words)[4], UInt size)
     return hash;
 }
 
-// FUNCTION: 0x009255F0 GFxTextFormat::GFxTextFormat
-
-// FUNCTION: 0x00925640 GFxTextFormat::~GFxTextFormat
-
 #pragma inline_depth(0)
 void ConstructGFxTextFormat(void *storage)
 {
@@ -32,7 +28,6 @@ GFxTextFormat &AssignGFxTextFormat(GFxTextFormat &format, const GFxTextFormat &o
 }
 
 #pragma inline_depth()
-// FUNCTION: 0x00925AC0 GFxTextFormat::operator=
 
 // FUNCTION: 0x00984E60 GFxTextFormat::SetAlpha
 

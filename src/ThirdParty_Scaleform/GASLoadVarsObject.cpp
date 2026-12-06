@@ -278,3 +278,5 @@ const GASNameFunction GASLoadVarsProto::FunctionTable[] = {{"addRequestHeader", 
                                                            {"sendAndLoad", &GASLoadVarsProto::sendAndLoad},
                                                            {"toString", &GASLoadVarsProto::ToString},
                                                            {0, 0}};
+
+// FUNCTION: 0x009BCEE0 GASPrototype<GASLoadVarsObject,GASEnvironment>::GASPrototype

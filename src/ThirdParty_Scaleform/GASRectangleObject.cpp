@@ -743,3 +743,5 @@ const GASNameFunction GASRectangleProto::FunctionTable[] = {
     {"toString", &GASRectangleProto::ToString},
     {"union", &GASRectangleProto::Union},
     {0, 0}};
+
+// FUNCTION: 0x009A8180 GASPrototype<GASRectangleObject,GASEnvironment>::GASPrototype

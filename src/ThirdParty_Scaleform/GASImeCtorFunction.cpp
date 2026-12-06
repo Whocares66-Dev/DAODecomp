@@ -152,3 +152,5 @@ void *GASImeCtorFunction::vf14_009BD510(void *)
 {
     return 0;
 }
+
+// FUNCTION: 0x009CAF70 GASPrototype<GASIme,GASEnvironment>::GASPrototype

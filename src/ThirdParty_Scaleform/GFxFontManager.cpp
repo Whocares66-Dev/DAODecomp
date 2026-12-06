@@ -3,10 +3,6 @@
 #include "GFxFontManagerStates.h"
 #include "gfx/GFxMovieDef.h"
 
-// FUNCTION: 0x009204C0 GFxFontHandle::GFxFontHandle
-
-// FUNCTION: 0x00924950 GFxFontHandle::Release
-
 // FUNCTION: 0x0094DDF0 [thunk]:GFxFontManagerStates::`vector deleting destructor'
 
 GFxFontManagerStates::GFxFontManagerStates()

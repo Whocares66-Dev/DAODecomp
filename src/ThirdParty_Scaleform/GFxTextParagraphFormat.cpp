@@ -1,4 +1,4 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 #include "gfx/Text/GFxTextCore.h"
 #include <new>
 
@@ -8,9 +8,6 @@ void ConstructGFxTextParagraphFormat(void *storage)
     ::new (storage) GFxTextParagraphFormat;
 }
 #pragma inline_depth()
-
-// FUNCTION: 0x00920570 GFxTextParagraphFormat::GFxTextParagraphFormat
-// FUNCTION: 0x009205B0 GFxTextParagraphFormat::~GFxTextParagraphFormat
 
 // FUNCTION: 0x00984EA0 GFxTextParagraphFormat::SetTabStopsNum
 void (GFxTextParagraphFormat::*EmitSetTabStopsNum())(UInt)

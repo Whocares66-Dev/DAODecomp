@@ -565,3 +565,5 @@ void GFxMovieDataDef::LoadTaskData::Read(GFxLoadProcess *lpArg, GFxMovieBindProc
 }
 
 // FUNCTION: 0x0097AD60 GFxMovieDataDefFileKeyInterface::GetKeyType
+
+// FUNCTION: 0x00918BE0 std::ghash_set::clear

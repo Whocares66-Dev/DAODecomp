@@ -1048,3 +1048,9 @@ GASFunctionRef GASArrayCtorFunction::Register(GASGlobalContext *pgc)
 
 // FUNCTION: 0x009C3800 GASPrototype<GASArrayObject,GASEnvironment>::SetConstructor
 template bool GASPrototype<GASArrayObject, GASEnvironment>::SetConstructor(GASStringContext *, const GASValue &);
+
+// FUNCTION: 0x009B8980 GASPrototype<GASArrayObject,GASEnvironment>::GASPrototype
+
+// FUNCTION: 0x009B8A60 GASPrototype<GASArrayObject,GASEnvironment>::GetMemberRaw
+
+// FUNCTION: 0x009B8CF0 GASPrototype<GASArrayObject,GASEnvironment>::AddInterface

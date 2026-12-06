@@ -14,10 +14,6 @@ void EmitGASObjectEarlyComdats(GASObject *obj, GASStringContext *psc, GASObject 
 }
 #pragma inline_depth()
 
-// FUNCTION: 0x00920440 GASObject::Set__proto__
-
-// FUNCTION: 0x00920690 GASObject::DoesImplement
-
 // From src/ThirdParty_Scaleform/0x00924F90_FUN_00924F90.cpp
 // FUNCTION: 0x00924F90 std::ghash_set::clear
 template void GASObject::MemberHash::container::clear();

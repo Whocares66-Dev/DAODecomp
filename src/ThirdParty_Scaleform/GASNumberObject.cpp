@@ -134,3 +134,9 @@ const NumberConstant g_gasNumberConstants[] = {{"MAX_VALUE", &GASNumberUtil::MAX
                                                {"NEGATIVE_INFINITY", &GASNumberUtil::NEGATIVE_INFINITY},
                                                {"POSITIVE_INFINITY", &GASNumberUtil::POSITIVE_INFINITY},
                                                {0, 0}};
+
+// FUNCTION: 0x009B32E0 GASPrototype<GASNumberObject,GASEnvironment>::GASPrototype
+
+// FUNCTION: 0x009B33F0 GASPrototype<GASNumberObject,GASEnvironment>::GetMemberRaw
+
+// FUNCTION: 0x009B3680 GASPrototype<GASNumberObject,GASEnvironment>::AddInterface

@@ -11,8 +11,6 @@ GASObjectInterface::ObjectType ForceEmit_GASFunctionObject_GetObjectType(const G
 }
 #pragma inline_depth()
 
-// FUNCTION: 0x009206A0 GASFunctionObject::GetObjectType
-
 // FUNCTION: 0x00980D20 GASObjectInterface::Set_constructor
 
 // Gives the function the prototype's __proto__ and, when the prototype has

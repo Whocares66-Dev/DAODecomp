@@ -9,31 +9,13 @@ void EmitGASValueDtor(GASValue *v)
 }
 #pragma inline_depth()
 
-// FUNCTION: 0x0091F990 GASValue::~GASValue
+void (GASValue::*SetActionString())(const GASString &);
 
-// FUNCTION: 0x0091F9A0 GASValue::SetString
-void (GASValue::*SetActionString())(const GASString &)
-{
-    return &GASValue::SetString;
-}
+void (GASValue::*SetActionNumber())(GASNumber);
 
-// FUNCTION: 0x0091F9D0 GASValue::SetNumber
-void (GASValue::*SetActionNumber())(GASNumber)
-{
-    return &GASValue::SetNumber;
-}
+void (GASValue::*SetActionBoolean())(bool);
 
-// FUNCTION: 0x0091F9F0 GASValue::SetBool
-void (GASValue::*SetActionBoolean())(bool)
-{
-    return &GASValue::SetBool;
-}
-
-// FUNCTION: 0x0092A5A0 GASValue::SetInt
-void (GASValue::*SetActionInteger())(int)
-{
-    return &GASValue::SetInt;
-}
+void (GASValue::*SetActionInteger())(int);
 
 // FUNCTION: 0x0092FA20 GASValue::IsFunction
 bool (GASValue::*EmitActionValueIsFunction())() const

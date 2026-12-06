@@ -1,6 +1,3 @@
-// The original translation unit of the object 0x00000000..0xFFFFFFFF (tools/tu_map.py), functions in exe order
-// (tools/tu_restore.py).
-
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 #include "gfx/GUTF8Util.h"
 #include "gfx/GFxShapeBase.h"
@@ -30,8 +27,6 @@ const GFxTextLineBuffer::Line *GFxTextLineBuffer::GetLine(UInt lineIdxArg) const
     const GFxTextLineBuffer::Line *lineVar = Lines[lineIdxArg];
     return lineVar;
 }
-
-// FUNCTION: 0x00922FC0 GFxTextHighlightInfo::GetTextColor
 
 #if defined(GFC_BUILD_DEBUG) && (defined(DEBUG_LINE_WIDTHS) || defined(DEBUG_VIS_RECT))
 static void DrawRect(GRenderer *prenderer, const GRenderer::Matrix &mat, const GRectF &rect, GColor color)
@@ -71,11 +66,6 @@ static void DrawRect(GRenderer *prenderer, const GRenderer::Matrix &mat, const G
     prenderer->SetIndexData(0, 0, GRenderer::Index_None);
 }
 #endif
-
-void GFxTextLineBuffer::SetHScrollOffset(UInt offsetArg)
-{
-    Geom.HScrollOffset = offsetArg;
-}
 
 #ifdef GFC_BUILD_DEBUG
 void GFxTextLineBuffer::Dump() const
@@ -120,8 +110,6 @@ void GFxTextLineBuffer::CheckIntegrity() const
     }
 }
 #endif
-
-// FUNCTION: 0x00923000 GFxTextHighlightInfo::GetUnderlineColor
 
 // FUNCTION: 0x00972550 GFxTextLineBuffer::GlyphEntry::GetFontSize
 

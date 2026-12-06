@@ -1,8 +1,6 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 #include "gfx/GFxAction.h"
 #include "gfx/GFxSprite.h"
-
-// FUNCTION: 0x009203E0 GASObjectInterface::Get__constructor__
 
 // FUNCTION: 0x0099AD70
 GFxASCharacter *GASObjectInterface::ToASCharacter()

@@ -198,3 +198,5 @@ const GASNameFunction g_gasColorFunctionTable[] = {{"setTransform", &GASColorPro
                                                    {"setRGB", &GASColorProto::setRGB},
                                                    {"getRGB", &GASColorProto::getRGB},
                                                    {0, 0}};
+
+// FUNCTION: 0x009BA7E0 GASPrototype<GASColorObject,GASEnvironment>::GASPrototype
