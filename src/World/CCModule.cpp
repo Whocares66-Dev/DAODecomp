@@ -9,6 +9,10 @@ template <> void std::vector<unsigned int>::push_back(const unsigned int &);
 
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
+
+// External COMDAT owned by AIMaster.cpp.
+template <> void ECBase::ECDynArray<unsigned int>::RemoveValue(const unsigned int &);
+
 #include "CCModule.h"
 #include "CSAreaList.h"
 #include "ObjectTimer.h"
