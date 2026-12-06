@@ -1586,8 +1586,6 @@ void ParseUIntFromWString(const ECBase::ECString &text, unsigned int *value)
 extern __declspec(selectany) void(__cdecl *const g_emit_FormatUIntToWString)(unsigned int *,
                                                                              ECBase::ECString *) = &FormatUIntToWString;
 
-void EmitFreeFunctionAttrGetTexts(void *p);
-
 // FUNCTION: 0x004B1C80
 ECBase::ECString OnlineFeatures::GetSku()
 {

@@ -33,11 +33,6 @@ template <> inline __declspec(noinline) void ECBase::ECDynArray<Messages::Messag
     }
 }
 
-void EmitMessageArrayDeleteAll(ECBase::ECDynArray<Messages::Message *> *arr, bool freeStorage)
-{
-    arr->DeleteAll(freeStorage);
-}
-
 // FUNCTION: 0x008A4B30
 bool Renderer::GTextureD3D9Impl::IsDataValid() const
 {

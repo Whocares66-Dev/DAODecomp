@@ -812,13 +812,6 @@ Online::EntitlementInfo::EntitlementInfo()
 // From src/Online/0x004741E0_Online_EntitlementInfo_EntitlementInfo.cpp
 // FUNCTION: 0x004741E0 Online::EntitlementInfo::~EntitlementInfo
 
-#pragma inline_depth(0)
-void dao_emit_EntitlementInfo_dtor(Online::EntitlementInfo *p)
-{
-    p->~EntitlementInfo();
-}
-
-#pragma inline_depth()
 // From src/Resources/0x00474240_StringTable_GetStringAtOffset.cpp
 // FUNCTION: 0x00474240
 ECBase::ECString __cdecl StringTable::GetStringAtOffset(void *blob, int offset)
@@ -1522,12 +1515,6 @@ void *__cdecl ReConnectMessage::Create()
 // FUNCTION: 0x004750A0 Online::HttpRecord::~HttpRecord
 // FUNCTION: 0x00475100 Online::HttpRecord::HttpRecord
 
-void dao_emit_HttpRecord_specials(Online::HttpRecord *dst, const Online::HttpRecord *src)
-{
-    new (dst) Online::HttpRecord(*src);
-    dst->~HttpRecord();
-}
-
 namespace
 {
 typedef OnlineFeatures::Achievement AchievementT;
@@ -1542,11 +1529,6 @@ typedef std::_Range_checked_iterator_tag CheckedTag;
 
 } // namespace
 // FUNCTION: 0x00475170 Online::EntitlementInfo::EntitlementInfo
-
-void dao_emit_EntitlementInfo_copy(Online::EntitlementInfo *dst, const Online::EntitlementInfo *src)
-{
-    new (dst) Online::EntitlementInfo(*src);
-}
 
 // FUNCTION: 0x004752A0 std::_Allocate<OnlineRec84>
 template OnlineRec84 *std::_Allocate<OnlineRec84>(unsigned int, OnlineRec84 *);
@@ -3332,8 +3314,6 @@ bool OnlineFeatures::BindDefaultProfileToAccount(ECBase::ECString *name)
     }
     return false;
 }
-
-void dao_emit_BlockRef_comdats(Gff4::BlockRef *r, unsigned int id, void *v);
 
 // FUNCTION: 0x0047C410
 bool OnlineFeatures::SaveProfile(Gff4::BlockRef *profile, ECBase::ECString *name)
@@ -6126,11 +6106,6 @@ inline __declspec(noinline) ECBase::ECString SmartData::Attribute<bool, SmartDat
     return result;
 }
 
-void EmitAttributeBoolGetText(SmartData::Attribute<bool, SmartData::NoMemberLookup> *a)
-{
-    a->SmartData::Attribute<bool, SmartData::NoMemberLookup>::GetText();
-}
-
 // FUNCTION: 0x00489E20
 bool OnlineFeatures::DefineProfileFields(Gff4::RootedFile *file)
 {
@@ -6337,14 +6312,6 @@ inline IniFile::IniFile() : sections(ListDefault())
 {
 }
 
-#pragma inline_depth(0)
-void dao_emit_IniFile_specials(void *mem)
-{
-    IniFile *p = ::new (mem) IniFile();
-    p->~IniFile();
-}
-
-#pragma inline_depth()
 extern const wchar_t *g_iniUnassigned; // 0x00BF4890
 
 Messages::ClassInfo OnlineFeatures::s_classInfo = {-1, 0};

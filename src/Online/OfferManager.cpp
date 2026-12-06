@@ -1279,12 +1279,6 @@ void OfferManager::ClearOffers()
     offers.Clear(false);
 }
 
-#pragma inline_depth(0)
-
-bool dao_emit_AddInItemPriorityLess(AddInItemPriorityLess *pred, const AddInItem *lhs, const AddInItem *rhs);
-
-#pragma inline_depth()
-
 // FUNCTION: 0x004A0010
 bool AddInItem::ParseOfferFields(void *element)
 {
