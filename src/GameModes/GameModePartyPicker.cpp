@@ -63,6 +63,7 @@ Vector3 g_partyPickerMouseOverTint;
 #include "CCObject.h"
 #include "PartyPickerEntryLess.h"
 #include "GUI/GUIManager.h"
+#include "GUI/GUIPaperdoll.h"
 #include <stdlib.h>
 #include <emmintrin.h>
 #include <intrin.h>

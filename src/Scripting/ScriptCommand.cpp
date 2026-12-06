@@ -2,6 +2,19 @@
 // 0x0064DC30 and 0x00653650), functions in exe order.
 
 #include "PCH/ScriptingPCH.h"
+#include "SmartData/Attribute.h"
+
+class CCCreature;
+
+template <> CCCreature *SmartData::Attribute<CCCreature *, SmartData::PointerMemberLookup>::Get() const throw();
+template <>
+std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> > &std::
+    basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::insert(
+        size_type, const std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> > &,
+        size_type, size_type);
+template <>
+void std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::reserve(size_type);
+
 #define LOCSTRING_ASSIGN
 #define _interlockedbittestandset sdk_interlockedbittestandset
 #define _interlockedbittestandreset sdk_interlockedbittestandreset
@@ -60,7 +73,6 @@
 #include "EC/WorldTimer.h"
 #include "C2DASource.h"
 #include "CRules.h"
-#include "SmartData/Attribute.h"
 #include "CCItem.h"
 #include "AttachRuneToItemMessage.h"
 #include "CCCreature.h"
@@ -3953,12 +3965,33 @@ void CCModule::SetSharedChar2DAName(ECBase::ECString name)
     partyPicker = name;
 }
 
+// FUNCTION: 0x00652430
+template <> void FixedArray<float>::Resize(unsigned int count)
+{
+    if (count > 0)
+    {
+        float *dst = new float[count]();
+        unsigned int n = count < this->count ? count : this->count;
+        for (unsigned int i = 0; i < n; ++i)
+        {
+            dst[i] = static_cast<float *>(data)[i];
+        }
+        ::operator delete(data);
+        data = dst;
+        this->count = count;
+    }
+    else
+    {
+        Free();
+    }
+}
+
 // The executor calls this checked float lookup at 0x00671E0D and 0x00671E82.
 // Its out-of-range result is the float array default at 0x00C34AA4.
 // FUNCTION: 0x00652550
 template <> inline __declspec(noinline) float *FixedArray<float>::At(unsigned int index) const
 {
-    return index >= count ? &FixedArray<float>::s_default : Data() + index;
+    return index >= count ? &FixedArray<float>::s_default : static_cast<float *>(data) + index;
 }
 
 // From src/GUI/0x00652570_GUI_InvokeCallbackMessage_InvokeCallbackMessage.cpp
@@ -18121,6 +18154,23 @@ void CVirtualMachineCommands::ReportMessage(void *text)
     if (differs)
     {
         master->AppendCommaText(*(ECBase::ECString *)text);
+    }
+}
+
+// FUNCTION: 0x006709D0 std::vector<EffectMatcher>::insert
+// FUNCTION: 0x00670A80 std::vector<EffectMatcher>::push_back
+
+template <> inline ECBase::ECDynArray<EffectMatcher>::ECDynArray(const EffectMatcher *, unsigned int)
+{
+}
+
+// FUNCTION: 0x00670B20 EffectMatcherVector::EffectMatcherVector
+EffectMatcherVector::EffectMatcherVector(unsigned int count)
+    : ECBase::ECDynArray<EffectMatcher>(static_cast<const EffectMatcher *>(0), 0)
+{
+    if (count > 0)
+    {
+        this->resize(count, EffectMatcher());
     }
 }
 

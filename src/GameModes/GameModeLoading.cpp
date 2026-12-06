@@ -74,6 +74,7 @@ bool IsLogSuppressed();
 #include "EngineServices.h"
 #include "ECLog.h"
 #include "Math/Vector3.h"
+#include "Math/Matrix4x4fArray.h"
 #include "TexManager/TextureManager.h"
 #include "CTlkTable.h"
 #include "WorldDatabase.h"
@@ -1177,6 +1178,13 @@ bool GameModeLoading::AcceptData(void *data)
     return false;
 }
 
+inline unsigned int &ObjIdAt(ECBase::ECDynArray<unsigned int> &a, unsigned int n)
+{
+    if (n < a.InlineSize())
+        return a.CheckedAt(n);
+    return a.s_default;
+}
+
 // From src/GameModes/0x006C6EE0_GameModeLoading_IsAnyObjectLoading.cpp
 // FUNCTION: 0x006C6EE0
 bool GameModeLoading::IsAnyObjectLoading()
@@ -1186,7 +1194,7 @@ bool GameModeLoading::IsAnyObjectLoading()
     int i;
     for (i = 0; (unsigned int)i < (unsigned int)members.size(); ++i)
     {
-        CCCreature *creature = g_clientExoApp->GetCreatureById(members[i]);
+        CCCreature *creature = g_clientExoApp->GetCreatureById(ObjIdAt(members, i));
         if (creature->pendingAppearance != 0)
         {
             creature->UpdateModelLoads();
