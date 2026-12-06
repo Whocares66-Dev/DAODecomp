@@ -372,7 +372,6 @@ typedef bool(__cdecl *AwardOrder)(Award, Award);
 #include <EASTL/algorithm.h>
 #include <EASTL/memory.h>
 #include <EASTL/string.h>
-#include <EASTL/vector_map.h>
 
 typedef eastl::vector_map<eastl::string, eastl::string> AttributeMap;
 

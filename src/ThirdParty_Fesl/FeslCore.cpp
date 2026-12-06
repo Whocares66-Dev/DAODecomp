@@ -25,6 +25,10 @@
 #include "TransactorImpl.h"
 #include "Fesl/PendingTransaction.h"
 #include "Fesl/SystemService.h"
+#include "Fesl/StateMachine.h"
+#include "Fesl/ConnectionStateHandler.h"
+#include <EASTL/algorithm.h>
+#include <math.h>
 #include <intrin.h>
 
 extern unsigned char DAT_00BF1DE8;
@@ -1348,9 +1352,6 @@ LegacyCommand *g_achiCommandTable[] = {
 
 } // namespace Fesl
 
-#include "Fesl/StateMachine.h"
-#include "Fesl/ConnectionStateHandler.h"
-
 extern const float DAT_00AE1998;
 
 extern Fesl::FeslHandlerNode *DAT_00BF149C;
@@ -1387,9 +1388,6 @@ struct ClubParamsFields
     unsigned clubMemberAttributeCount;
     int maxMyClubCount;
 };
-
-#include <EASTL/algorithm.h>
-#include <math.h>
 
 unsigned int *LowerBoundU32(unsigned int *first, unsigned int *last, const unsigned int &val);
 

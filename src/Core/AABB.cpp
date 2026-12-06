@@ -5,6 +5,7 @@
 #include "Math/AABB.h"
 #include "Math/Matrix4x4f.h"
 #include "Math/Vector3.h"
+#include <limits>
 
 namespace Math
 {
@@ -371,7 +372,5 @@ bool Math::AABB::vf0C(void *, void *, void *)
 {
     return 0;
 }
-
-#include <limits>
 
 float Math::AABB::s_infinity = std::numeric_limits<float>::infinity();

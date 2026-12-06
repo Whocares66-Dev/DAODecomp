@@ -42,6 +42,80 @@
 #include <new>
 #include <string.h>
 #include <windows.h>
+#include "Graphics/SwapChain.h"
+#include <d3dx9tex.h>
+#include "D3DDriver/D3DSaveSurfaceTask.h"
+#include "Graphics/GraphicsDriver.h"
+#include "Multithreading/ThreadManager.h"
+#include "ECFileAccess/JPGFileAccess.h"
+#include "ECFileAccess/PNGFileAccess.h"
+#include "ECFileAccess/ImageTextInfo.h"
+#include <map>
+#include "D3DDriver/ScratchTextureKey.h"
+#include <ctype.h>
+#include <stdio.h>
+#include "WideStringStream.h"
+#include <stdlib.h>
+#include <wchar.h>
+#include <hash_map>
+#include "ECBase/ECStringHashParams.h"
+#include "GraphicsStructures/StreamDataXMLBuilder.h"
+#include <stddef.h>
+#include "IntLimits.h"
+#include "CClientExoApp.h"
+#include "Console/Console.h"
+#include "EC/WorldTimer.h"
+#include "ECMemory/Pools.h"
+#include "Eclipse/UpdateAndRenderLoadingGUITask.h"
+#include "EclipseGame.h"
+#include "FacialAnimation/FacialAnimationManager.h"
+#include "Graphics/GraphicsCapabilitiesDriver.h"
+#include "Graphics/ISceneInstance.h"
+#include "Graphics/MaterialManager.h"
+#include "Graphics/MaterialObjectInstance.h"
+#include "Graphics/MaterialObjectManager.h"
+#include "Graphics/MaterialPass.h"
+#include "GraphicsStructures/GraphicsStructuresManager.h"
+#include "GraphicsStructures/SceneCamera.h"
+#include "GUI/ScaleformManager.h"
+#include "IGameRenderOperation.h"
+#include "Multithreading/SynchSafeDeleteQueue.h"
+#include "Renderer/LightManagerDefault.h"
+#include "Renderer/MoviePlayerInternal.h"
+#include "Renderer/RenderCommandProcessorTask.h"
+#include "Renderer/Renderer.h"
+#include "Renderer/ScaleformRenderer.h"
+#include "Renderer/ShaderParameter.h"
+#include "Renderer/ShadowMaps.h"
+#include "Renderer/SubmissionQueueNULL.h"
+#include "GraphicsStructures/VertexElement.h"
+#include "ResourceHandle.h"
+#include "SmartData/Attribute.h"
+#include "TexManager/TextureManager.h"
+#include "Graphics/DisplaySettings.h"
+#include "GFxMovieView.h"
+#include "GuiMovieRef.h"
+#include "Graphics/TextureInternal.h"
+#include "GUI/GUISystem.h"
+#include "GraphicsStructures/ObjectNodeAmbientLight.h"
+#include "Angle.h"
+#include <xmmintrin.h>
+#include "Math/Matrix4x4f.h"
+#include "Math/Vector3f.h"
+#include "GraphicsStructures/ObjectNodeLight.h"
+#include "CRoom.h"
+#include "IRoomLayout.h"
+#include "Math/VectorUA4f.h"
+#include <vector>
+#include <string>
+#include "GraphicsStructures/ObjectNode.h"
+#include "Physics/PhysicsObject.h"
+#include "Quaternion.h"
+#include "GraphicsStructures/ObjectNodeEmitter.h"
+#include "GraphicsStructures/ObjectNodeEmitterBlueprint.h"
+#include "GraphicsStructures/Morph.h"
+#include "Math/SineFade.h"
+#include "D3DDriver/D3DDisplaySettings.h"
 
 extern CClientOptions *g_ClientOptions;
 
@@ -109,15 +183,6 @@ __forceinline unsigned ConvertUsage(unsigned f)
     return a | ((f >> 3) & 1);
 }
 
-#include "Graphics/SwapChain.h"
-#include <d3dx9tex.h>
-#include "D3DDriver/D3DSaveSurfaceTask.h"
-#include "Graphics/GraphicsDriver.h"
-#include "Multithreading/ThreadManager.h"
-#include "ECFileAccess/JPGFileAccess.h"
-#include "ECFileAccess/PNGFileAccess.h"
-#include "ECFileAccess/ImageTextInfo.h"
-
 // The base driver's destructor and LoadMeshFromXFile are inline in GraphicsDriver.h: the constructor's inlined base
 // setup references its vftable, which emits them here.
 // FUNCTION: 0x00868140 Graphics::GraphicsDriver::~GraphicsDriver
@@ -127,9 +192,6 @@ inline Graphics::SwapChain::~SwapChain()
 {
 }
 
-#include <map>
-#include "D3DDriver/ScratchTextureKey.h"
-
 // From src/Rendering/0x00865230_D3DDriver_GetFormatColorBits.cpp
 
 namespace D3DDriver
@@ -137,15 +199,6 @@ namespace D3DDriver
 int GetFormatColorBits(int format);
 
 }
-
-#include <ctype.h>
-#include <stdio.h>
-#include "WideStringStream.h"
-#include <stdlib.h>
-#include <wchar.h>
-#include <hash_map>
-#include "ECBase/ECStringHashParams.h"
-#include "GraphicsStructures/StreamDataXMLBuilder.h"
 
 template <> std::wistream &std::wistream::get(wchar_t &ch);
 
@@ -220,49 +273,9 @@ void Free(void *p);
 
 }
 
-#include <stddef.h>
-
 void __cdecl _invalid_parameter_noinfo();
 
-#include "IntLimits.h"
-#include "CClientExoApp.h"
-#include "Console/Console.h"
-#include "EC/WorldTimer.h"
-#include "ECMemory/Pools.h"
-#include "Eclipse/UpdateAndRenderLoadingGUITask.h"
-#include "EclipseGame.h"
-#include "FacialAnimation/FacialAnimationManager.h"
-#include "Graphics/GraphicsCapabilitiesDriver.h"
-#include "Graphics/ISceneInstance.h"
-#include "Graphics/MaterialManager.h"
-#include "Graphics/MaterialObjectInstance.h"
-#include "Graphics/MaterialObjectManager.h"
-#include "Graphics/MaterialPass.h"
-#include "GraphicsStructures/GraphicsStructuresManager.h"
-#include "GraphicsStructures/SceneCamera.h"
-#include "GUI/ScaleformManager.h"
-#include "IGameRenderOperation.h"
-#include "Multithreading/SynchSafeDeleteQueue.h"
-#include "Renderer/LightManagerDefault.h"
-#include "Renderer/MoviePlayerInternal.h"
-#include "Renderer/RenderCommandProcessorTask.h"
-#include "Renderer/Renderer.h"
-#include "Renderer/ScaleformRenderer.h"
-#include "Renderer/ShaderParameter.h"
-#include "Renderer/ShadowMaps.h"
-#include "Renderer/SubmissionQueueNULL.h"
-
 bool IsLogSuppressed();
-
-#include "GraphicsStructures/VertexElement.h"
-#include "ResourceHandle.h"
-#include "SmartData/Attribute.h"
-#include "TexManager/TextureManager.h"
-#include "Graphics/DisplaySettings.h"
-#include "GFxMovieView.h"
-#include "GuiMovieRef.h"
-#include "Graphics/TextureInternal.h"
-#include "GUI/GUISystem.h"
 
 void __cdecl FUN_00542970(bool value); // 0x00542970, the setter for the graphics option at 0x00BF7B74
 
@@ -390,25 +403,6 @@ static __forceinline Graphics::IBaseObject **ObjectEnd(ECBase::ECDynArray<Graphi
 {
     return ObjectCount(objects) ? &*(objects.end() - 1) + 1 : 0;
 }
-
-#include "GraphicsStructures/ObjectNodeAmbientLight.h"
-#include "Angle.h"
-#include <xmmintrin.h>
-#include "Math/Matrix4x4f.h"
-#include "Math/Vector3f.h"
-#include "GraphicsStructures/ObjectNodeLight.h"
-#include "CRoom.h"
-#include "IRoomLayout.h"
-#include "Math/VectorUA4f.h"
-#include <vector>
-#include <string>
-#include "GraphicsStructures/ObjectNode.h"
-#include "Physics/PhysicsObject.h"
-#include "Quaternion.h"
-#include "GraphicsStructures/ObjectNodeEmitter.h"
-#include "GraphicsStructures/ObjectNodeEmitterBlueprint.h"
-#include "GraphicsStructures/Morph.h"
-#include "Math/SineFade.h"
 
 static __forceinline double AbsSum2(float a, float b)
 {
@@ -566,8 +560,6 @@ static __forceinline float RsqrtEstimate(float x)
     _mm_store_ss(&r, _mm_rsqrt_ss(_mm_load_ss(&x)));
     return r;
 }
-
-#include "D3DDriver/D3DDisplaySettings.h"
 
 // FUNCTION: 0x008681B0
 void D3DDriver::D3DGraphicsDriver::ClearStateValueTables() throw()
