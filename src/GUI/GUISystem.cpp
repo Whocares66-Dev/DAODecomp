@@ -23,6 +23,10 @@ typedef DeletingMap<int, GUI::GUIScene *> SceneMap;
 typedef SceneMap::Tree::_Mybase SceneTree;
 template __declspec(noinline) void SceneTree::_Erase(_Nodeptr);
 
+template <>
+ECBase::ECString *SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
+                                       SmartData::ObserverNotification>::GetValueAddress();
+
 inline Messages::Private::MessageHandler::MessageHandler()
 {
 }
@@ -428,6 +432,24 @@ void GUI::GUISystem::UncacheAllScenes()
     cachedSceneIds.Clear(false);
 }
 
+// From src/GUI/0x00524880_GUI_GUISystem_GUISystem.cpp
+// FUNCTION: 0x00524880
+GUI::GUISystem::~GUISystem()
+{
+    scenes.DeleteAll();
+    delete field80;
+    field80 = 0;
+    delete selectionBox;
+    selectionBox = 0;
+}
+
+// From src/GUI/0x005249F0_GUI_GUISystem_Clone.cpp
+// FUNCTION: 0x005249F0
+SmartData::SmartObject *GUI::GUISystem::Clone()
+{
+    return new GUISystem(*this);
+}
+
 // From src/GUI/0x00524240_GUI_GUISystem_GUISystem.cpp
 // FUNCTION: 0x00524240
 GUI::GUISystem::GUISystem()
@@ -480,24 +502,6 @@ GUI::GUISystem::GUISystem(const GUISystem &other)
       testInt(0), testInt2(0), testBool(false), selectionBox(0), debugMoviesUnderMouse(false), rect(),
       defaultCursorName(), scaleformManager(0), debugDirtyTokenObservers(false)
 {
-}
-
-// From src/GUI/0x00524880_GUI_GUISystem_GUISystem.cpp
-// FUNCTION: 0x00524880
-GUI::GUISystem::~GUISystem()
-{
-    scenes.DeleteAll();
-    delete field80;
-    field80 = 0;
-    delete selectionBox;
-    selectionBox = 0;
-}
-
-// From src/GUI/0x005249F0_GUI_GUISystem_Clone.cpp
-// FUNCTION: 0x005249F0
-SmartData::SmartObject *GUI::GUISystem::Clone()
-{
-    return new GUISystem(*this);
 }
 
 GUI::GUISystem *g_GUISystem;

@@ -21,6 +21,9 @@ typedef stdext::hash_map<ECBase::ECString, GraphicsStructures::Morph::NodeInfo> 
 
 template <> GraphicsStructures::Morph::NodeInfo &MorphNodeMap::operator[](const ECBase::ECString &);
 
+typedef stdext::hash_map<ECBase::ECString, ECBase::ECString, ECBase::ECHashParams<ECBase::ECString> > PhyAttrMap;
+template <> ECBase::ECString &PhyAttrMap::operator[](const ECBase::ECString &);
+
 extern ECBase::ECString g_morphNameAttribute;
 
 extern ECBase::ECString g_morphBuilderMorExtension;
