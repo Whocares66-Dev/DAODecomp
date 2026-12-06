@@ -11,6 +11,7 @@
 #include "Pathfinding/World.h"
 #include <algorithm>
 #include <utility>
+#pragma intrinsic(fabs, sqrt)
 
 // The 16-byte aligned 3-vector the ring code keeps its locals in (the fourth
 // float is never written)
@@ -58,14 +59,14 @@ extern "C" void _invalid_parameter_noinfo();
 
 __forceinline float Distance(Math::Vector4f *point, const Math::Vector4f &position)
 {
-    __declspec(align(16)) Math::Vector4f p;
+    AVector3 p;
     p.x = position.x;
     p.y = position.y;
     p.z = position.z;
-    __declspec(align(16)) Math::Vector4f d;
+    AVector3 d;
     *(__m128 *)&d = _mm_sub_ps(*(__m128 *)point, *(__m128 *)&p);
     float q = (d.x * d.x + d.y * d.y) + d.z * d.z;
-    return sqrtf(q);
+    return (float)sqrt((double)q);
 }
 
 void __cdecl _invalid_parameter_noinfo();
@@ -82,11 +83,8 @@ template __declspec(noinline) void vector<MeleeRing *>::resize(size_type); // 0x
 
 struct __declspec(align(16)) PlaceFacesAwayPair
 {
-    Math::Vector4f dir;
-    Math::Vector4f norm;
-    PlaceFacesAwayPair()
-    {
-    }
+    AVector3 dir;
+    AVector3 norm;
 };
 
 __declspec(noinline) inline void Core::PointerArray::Free() throw()
@@ -172,7 +170,7 @@ unsigned int MeleeRing::FloorToPlace(float degrees)
 unsigned int MeleeRing::CeilToPlace(float degrees)
 {
     float q = degrees / degreesPerPlace;
-    float c = (float)ceil(q);
+    float c = (float)ceil((double)q);
     return (unsigned int)c;
 }
 
@@ -211,10 +209,10 @@ Math::Vector4f MeleeRing::PointAtRingHeight(const Math::Vector4f &point)
 // FUNCTION: 0x007CAF60
 unsigned int MeleeRing::PlaceOfPoint(void *point)
 {
-    Math::Vector4f d;
+    AVector3 d;
     __m128 v = _mm_sub_ps(*(__m128 *)point, _mm_load_ps(&centre.x));
     _mm_store_ps(&d.x, v);
-    Math::Vector4f n;
+    AVector3 n;
     Vector3::Normalized((Vector3 *)&n, (const Vector3 *)&d);
     float angle = Vector3::SignedAngleBetween(&n, Vector3::UnitY());
     WrapAngle(&angle);
@@ -274,7 +272,7 @@ bool MeleeRing::PointFits(float *point, int areaId, float radius)
     AVector3 dir;
     *(__m128 *)&diff = _mm_sub_ps(*(__m128 *)point, *(__m128 *)&centre);
     Vector3::Normalized((Vector3 *)&dir, (const Vector3 *)&diff);
-    float e = fabsf(Vector3::Elevation((const Vector3 *)&dir));
+    float e = (float)fabs((double)Vector3::Elevation((const Vector3 *)&dir));
     if (e <= 60.0)
     {
         if (world->CircleClear(areaId, point, radius, true, false))

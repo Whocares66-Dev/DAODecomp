@@ -98,6 +98,14 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 
 extern ECBase::ECString g_paperCreatureTag;
 
+// GUIPaperdollScene tuning constants in .rdata (0x00B217DC..0x00B217EC; 0x00B217E8 is s_initialCameraPitch in
+// GUIPaperdoll.cpp and 0x00B217F0 is _EPSILON). External linkage keeps the non-COMDAT .rdata block intact as in
+// DAOrigins.exe.
+extern const float kPaperdollGravity = -9.8f;           // 0x00B217DC
+extern const float kPaperdollMinCameraPitch = -60.0f;   // 0x00B217E0
+extern const float kPaperdollMaxCameraPitch = 10.0f;    // 0x00B217E4
+extern const float kPaperdollCameraBlendSeconds = 4.0f; // 0x00B217EC
+
 const float GUI::GUIPaperdoll::s_morphWeightThreshold = 0.001f;
 
 Multithreading::SynchSafePointer<GraphicsStructures::Morph> GUI::GUIPaperdoll::s_pendingHeadMorph(0);
@@ -1795,9 +1803,33 @@ template <class T> bool SmartData::ArrayMemberIteratorImpl<T>::IsValid()
 
 // FUNCTION: 0x007B6970 ECBase::ECDynArray<SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::operator!=
 
-// FUNCTION: 0x007B6EC0 ECBase::ECDynArray<SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::ECDynArray
+// FUNCTION: 0x007B6EC0
+template <>
+ECBase::ECDynArray<SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage,
+                                        SmartData::ObserverNotification> >::
+    ECDynArray(
+        const ECBase::ECDynArray<SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage,
+                                                      SmartData::ObserverNotification> > &other)
+{
+    static_cast<std::vector<SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage,
+                                                 SmartData::ObserverNotification> > &>(*this)
+        .operator=(other);
+}
 
-// FUNCTION: 0x007B6F20 ECBase::ECDynArray<SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::operator=
+// FUNCTION: 0x007B6F20
+template <>
+ECBase::ECDynArray<SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage,
+                                        SmartData::ObserverNotification> > &
+ECBase::ECDynArray<SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage,
+                                        SmartData::ObserverNotification> >::
+operator=(const ECBase::ECDynArray<SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage,
+                                                        SmartData::ObserverNotification> > &other)
+{
+    static_cast<std::vector<SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage,
+                                                 SmartData::ObserverNotification> > &>(*this)
+        .operator=(other);
+    return *this;
+}
 
 // CharData declares no destructor: the compiler-generated one (no vftable
 // stores, as in the exe) is emitted here.
@@ -2939,12 +2971,12 @@ void GUI::GUIPaperdoll::RegisterClass()
 
 // FUNCTION: 0x007BD920 Map<unsigned int,Multithreading::SynchSafePointer<GraphicsStructures::Morph> >::Insert
 
-// FUNCTION: 0x007BDB90 ECBase::ECDynArray<GUI::HeadPreset::ModelWeight>::ECDynArray
+// FUNCTION: 0x007BDB90
 template <>
 ECBase::ECDynArray<GUI::HeadPreset::ModelWeight>::ECDynArray(
     const ECBase::ECDynArray<GUI::HeadPreset::ModelWeight> &other)
 {
-    ECDynArrayCopyAssign(*this, other);
+    static_cast<std::vector<GUI::HeadPreset::ModelWeight> &>(*this).operator=(other);
 }
 
 // FUNCTION: 0x007BDEE0

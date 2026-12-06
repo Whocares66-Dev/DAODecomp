@@ -220,6 +220,8 @@ int CreaturePropertyDerived::vf00()
     return 4;
 }
 
+// FUNCTION: 0x00795B40 ECBase::ECDynArray<unsigned short>::IsEmpty
+
 // FUNCTION: 0x00795BA0
 void CreatureProperties::RegenerateAll(int elapsed)
 {
@@ -568,6 +570,8 @@ void CreatureProperties::LoadHeroicDefinitions(bool isHero)
     }
 }
 
+// FUNCTION: 0x00796940 ECBase::ECDynArray<CreatureProperty *>::DeleteAllVirtual
+
 // FUNCTION: 0x00796A50
 CreatureProperties::~CreatureProperties()
 {
@@ -754,7 +758,3 @@ ECBase::ECDynArray<CreatureProperty *> CreatureProperties::s_defaultProperties(0
 // FUNCTION: 0x00AD2E10 `dynamic initializer for 'CreatureProperties::s_partyProperties''
 // FUNCTION: 0x00AD85E0 `dynamic atexit destructor for 'CreatureProperties::s_partyProperties''
 ECBase::ECDynArray<CreatureProperty *> CreatureProperties::s_partyProperties(0);
-
-// FUNCTION: 0x00795B40 ECBase::ECDynArray<unsigned short>::IsEmpty
-
-// FUNCTION: 0x00796940 ECBase::ECDynArray<CreatureProperty *>::DeleteAllVirtual

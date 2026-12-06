@@ -98,65 +98,56 @@ extern "C" void __cdecl _invalid_parameter_noinfo();
 // folds away)
 static CreatureProperty *const s_none = 0;
 
-__forceinline CreatureProperty *const *PropertyPtr(CreatureProperties &props, unsigned int index)
-{
-    if (index < props.size())
-    {
-        if (!(index < props.size()))
-            _invalid_parameter_noinfo();
-        return props.RawFirst() + index;
-    }
-    return &s_none;
-}
-
-__forceinline void LookupValue(CreatureProperties &props, unsigned int id, volatile float &out)
-{
-    CreatureProperty *const *e = PropertyPtr(props, id);
-    if (*e != 0)
-        out = (*props.GetProperty(id))->GetTotal();
-    else
-        out = 0.0f;
-}
-
 __forceinline float value(CreatureProperties *cp, unsigned int id, volatile float &v)
 {
-    LookupValue(*cp, id, v);
+    CreatureProperty *const *e = &s_none;
+    if (id < cp->size())
+    {
+        if (!(id < cp->size()))
+            _invalid_parameter_noinfo();
+        e = cp->RawFirst() + id;
+    }
+    if (*e != 0)
+        v = (*cp->GetProperty(id))->GetTotal();
+    else
+        v = 0.0f;
     return v;
 }
 
 __forceinline float value2(CreatureProperties *cp, volatile float &v)
 {
-    LookupValue(*cp, 2, v);
-    return v;
+    return value(cp, 2, v);
 }
 
 __forceinline float value5(CreatureProperties *cp, volatile float &v)
 {
-    LookupValue(*cp, 5, v);
-    return v;
+    return value(cp, 5, v);
 }
 
 __forceinline float value4(CreatureProperties *cp, volatile float &v)
 {
-    LookupValue(*cp, 4, v);
-    return v;
+    return value(cp, 4, v);
 }
 
 __forceinline float value6(CreatureProperties *cp, volatile float &v)
 {
-    LookupValue(*cp, 6, v);
-    return v;
+    return value(cp, 6, v);
 }
 
 __forceinline float value3(CreatureProperties *cp, volatile float &v)
 {
-    LookupValue(*cp, 3, v);
-    return v;
+    return value(cp, 3, v);
 }
 
 __forceinline void LookupValue(CreatureProperties &props, unsigned int id, float &out)
 {
-    CreatureProperty *const *e = PropertyPtr(props, id);
+    CreatureProperty *const *e = &s_none;
+    if (id < props.size())
+    {
+        if (!(id < props.size()))
+            _invalid_parameter_noinfo();
+        e = props.RawFirst() + id;
+    }
     if (*e != 0)
         out = (*props.GetProperty(id))->GetTotal();
     else
