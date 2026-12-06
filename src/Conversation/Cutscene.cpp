@@ -8503,3 +8503,8 @@ bool CutscenePlayer::Update(float dt)
 // FUNCTION: 0x007D6E40 ECBase::ECDynArray<EC::Cutscene::Actor::ClipRecord>::ECDynArray<EC::Cutscene::Actor::ClipRecord>
 
 // FUNCTION: 0x007D7940 ECBase::ECDynArray<EC::Cutscene::Actor::BlendGadRecord>::ECDynArray<EC::Cutscene::Actor::BlendGadRecord>
+
+// Folded by /OPT:ICF with std::pair<ECBase::ECString, ECBase::ECString>::pair (0x005B6E30).
+EC::Cutscene::Actor::ClipRecord::ClipRecord()
+{
+}

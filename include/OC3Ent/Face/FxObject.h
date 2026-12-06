@@ -6,6 +6,7 @@
 // push 4; push esi; call FxFree 0x00A085C0; FxAnimSet 0x00A0B780: push 0x20;
 // FxActor 0x00A0B4A0: push 0x60A4), and the class constructors allocate with
 // FxAlloc 0x00A08AC0 (FxActor 0x00A0B3A0: push 0x60A4; call FxAlloc).
+#include <new>
 #include <stddef.h>
 
 namespace OC3Ent

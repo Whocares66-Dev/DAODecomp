@@ -298,10 +298,6 @@ CResIFO::CResIFO(ResRef *arg) : CResGFF(0x7de, L"IFO ", arg)
     strncpy((char *)this + 0x58, "IFO ", 4);
 }
 
-extern const unsigned int DAT_00AF0F9C;
-
-extern const unsigned int DAT_00B0577C;
-
 // FUNCTION: 0x005FE3E0
 void Gff4::Block::WriteVector4AlignedAt(unsigned int offset, __m128 *source)
 {

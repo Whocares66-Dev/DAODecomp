@@ -1,4 +1,3 @@
-#include "PCH/FaceFXPCH.h"
 #include "OC3Ent/Face/FxClass.h"
 #include "OC3Ent/Face/FxRefObject.h"
 

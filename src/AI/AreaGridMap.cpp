@@ -17,8 +17,6 @@
 #include <intrin.h>
 #include <xmmintrin.h>
 
-extern const double DAT_00AE7FF0;
-
 inline __declspec(noinline) void *Gff4::StructReader::GetListReaderById(void *out, unsigned int id)
 {
     TemplateView buf;
@@ -257,7 +255,7 @@ void Pathfinding::AreaGridEntry::Load(Gff4::StructReader key, bool loadAbstracti
         float cellSize =
             ReadFloatDef(reader, reader.GetTemplateView().FindFieldById(Gff4::FieldId::AreaGridCellSize), 0.0f);
         Grid *cellGrid = grid;
-        cellGrid->cellSize = cellSize < DAT_00AE7FF0 ? s_minCellSize : cellSize;
+        cellGrid->cellSize = 0.01f > cellSize ? s_minCellSize : cellSize;
         float halfCellSize = cellSize * 0.5;
         float padding = ReadFloatDef(reader, reader.GetTemplateView().FindFieldById(Gff4::FieldId::AreaGridCellPadding),
                                      halfCellSize);

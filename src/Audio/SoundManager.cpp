@@ -43,10 +43,7 @@
 #include "MusicThemeWrapper.h"
 #include "EclipsePrivate/CMusicThemeContent.h"
 #include "EclipsePrivate/CMusicThemeContent_FMOD.h"
-#include "EC/Cutscene/Actor/ClipRecord.h"
 #include <xmmintrin.h>
-
-extern const float DAT_00AFEBB8;
 
 extern const wchar_t *g_voiceCategoryNames[4];
 
@@ -208,8 +205,6 @@ namespace Audio
 float __stdcall VolumeSliderToDecibels(float slider);
 
 }
-
-extern const float DAT_00AE7110;
 
 class Sub70
 {
@@ -412,7 +407,7 @@ float SoundManager::DecibelsToGain(float decibels)
     float t = decibels / 20.0;
     float g = (float)pow(10.0, (double)t);
     *(volatile float *)&g = g;
-    if (DAT_00AE7110 >= g)
+    if (g <= 0.001f)
     {
         volatile float z = 0.0f;
         return z;
@@ -437,7 +432,7 @@ bool __cdecl SoundEventInstance::LessByDistance(SoundEventInstance *a, SoundEven
 float SoundManager::VolumeSliderToDecibels(float slider)
 {
     float result = -60.0f;
-    if (DAT_00AFEBB8 < slider)
+    if (slider > 9.99f)
     {
         result = 0.0f;
     }
@@ -1127,11 +1122,7 @@ bool MusicThemeWrapper::GetCurrentTrackName(ECBase::ECString *outName)
     return false;
 }
 
-// The executable folds this with the default constructor for a pair of strings.
-// FUNCTION: 0x005B6E30
-EC::Cutscene::Actor::ClipRecord::ClipRecord()
-{
-}
+// FUNCTION: 0x005B6E30 std::pair<ECBase::ECString,ECBase::ECString>::pair<ECBase::ECString,ECBase::ECString>
 
 // From src/Audio/0x005B6E80_SoundManager_SetMusicIntensity.cpp
 // FUNCTION: 0x005B6E80

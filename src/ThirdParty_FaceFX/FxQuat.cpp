@@ -1,4 +1,3 @@
-#include "PCH/FaceFXPCH.h"
 #include "OC3Ent/Face/FxArchive.h"
 #include "OC3Ent/Face/FxQuat.h"
 #include "OC3Ent/Face/FxVec3.h"

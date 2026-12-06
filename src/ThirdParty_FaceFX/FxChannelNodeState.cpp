@@ -1,4 +1,3 @@
-#include "PCH/FaceFXPCH.h"
 #include "OC3Ent/Face/FxCompiledFaceGraph.h"
 
 namespace OC3Ent
