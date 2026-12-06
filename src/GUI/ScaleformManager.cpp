@@ -1,5 +1,10 @@
 #include "PCH/GUIPCH.h"
 #include "GUI/ScaleformManager.h"
+#include "GUI/ScaleformMemoryAllocator.h"
+#include "GUI/ScaleformDebugMemoryAllocator.h"
+#include "GUI/MovieViewEquals.h"
+#include "GMemory.h"
+#include "GFxMovieView.h"
 #include "MapWithDescriptor.h"
 #include "GuiMovie.h"
 #include "GuiMovieSet.h"
@@ -8,9 +13,12 @@
 #include "TexManager/TextureManager.h"
 #include "TexManager/TexturePool.h"
 #include "EclipseGFxImageInitializationVisitor.h"
+#include <algorithm>
 #include <limits.h>
 #include <intrin.h>
+#include <string.h>
 #include "gfx/GFxImageResource.h"
+#include "gfx/GImageInfo.h"
 #include "DefaultSet.h"
 #include "WStringMap.h"
 #include "ECBase/ECDynArray.h"
@@ -19,12 +27,14 @@
 #include "ECResMan/NameList.h"
 #include "Eclipse/IGraphicsInternal.h"
 #include "Renderer/ScaleformRenderer.h"
+#include "Renderer/GTextureD3D9Impl.h"
 #include "EclipseGame.h"
 #include "CClientExoApp.h"
 #include "IGUISystem.h"
 #include "Graphics.h"
 #include "Graphics/GraphicsDriver.h"
 #include "Graphics/Texture.h"
+#include "Graphics/TextureInternal.h"
 #include "Multithreading/SynchSafePointer.h"
 #include "GUI/GUIManager.h"
 #include "Input.h"
@@ -70,7 +80,23 @@ namespace GUI
 {
 class __single_inheritance ScaleformManager;
 
+extern ScaleformMemoryAllocator g_scaleformAllocator;
+
+extern ScaleformDebugMemoryAllocator g_scaleformDebugAllocator;
+
 } // namespace GUI
+
+namespace ECMemory
+{
+void *__cdecl AllocateSwapped(int poolId, unsigned int size);
+
+void *__cdecl ReallocateOrAllocate(void *ptr, unsigned int size);
+
+} // namespace ECMemory
+extern GUI::ScaleformManager *g_scaleformManager;
+
+void __cdecl ProfileLoadTag(int) throw();
+
 #pragma intrinsic(_ReadWriteBarrier)
 
 extern Eclipse::IGraphicsInternal *g_graphics;
@@ -95,8 +121,22 @@ inline Messages::Private::MessageHandler::MessageHandler()
 
 template __declspec(noinline) bool std::vector<GuiMovie *>::empty() const;
 
-// ICF-folded with 0x004F7F00 (ECBase::ECDynArray<Multithreading::SynchSafePointer<Graphics::Material> >::Clear).
-template void ECBase::ECDynArray<Multithreading::SynchSafePointer<Graphics::Texture> >::Clear(bool release);
+// Out of line in the exe: the result pairs' constructor (0x005389F0).
+template __declspec(noinline) std::pair<GuiMovieSet::iterator, bool>::pair();
+
+struct GuiMovieTreeAccess : GuiMovieSet::Set::_Mybase
+{
+    typedef _Nodeptr NodePointer;
+};
+
+template __declspec(noinline) void GuiMovieSet::Set::_Mybase::_Erase(GuiMovieTreeAccess::NodePointer);
+
+// out of line in the exe (0x004C3F90)
+template __declspec(noinline) void ECBase::PoolString::resize(ECBase::PoolString::size_type);
+
+template <class T> DefaultSet<T>::DefaultSet(T defaultValue) : defaultValue(new T(defaultValue))
+{
+}
 
 template <>
 inline __declspec(noinline) std::pair<std::multiset<GuiMovie *>::const_iterator, bool>::pair() : first(), second()
@@ -153,42 +193,45 @@ __forceinline void PopInputMode(const ECBase::ECString &name)
     static_cast<InputModes *>(InputModes::Get())->Pop(name);
 }
 
-// This entry point supplements the minimal receiver declaration in the shared
-// header.
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::ScaleformManager, GUICursorLeftButtonUpMessage,
-                                                        &GUI::ScaleformManager::HandleMessage>
-    LeftButtonUpHandler;
-
-template <> inline LeftButtonUpHandler::MemberFunctionMessageHandler()
+// From src/GUI/0x00510850_GUI_ScaleformManager_MouseToViewport.cpp
+// FUNCTION: 0x00510850
+int *GUI::ScaleformManager::MouseToViewport(int *p)
 {
-    SetScaleformHandler(this, &GUI::ScaleformManager::HandleMessage_GUICursorLeftButtonUpMessage);
+    int local = 0x2b;
+    Input::Get()->AxisPair(p, &local);
+    Renderer::ScaleformRenderer *r = g_graphics->GetScaleformRenderer();
+    if (r == 0 || !r->useFixedViewport)
+    {
+        return p;
+    }
+    if (p[0] >= r->fixedViewportLeft && p[1] <= r->width + r->fixedViewportLeft && p[1] >= r->fixedViewportTop &&
+        p[1] <= r->height + r->fixedViewportTop)
+    {
+        p[0] = p[0] - r->fixedViewportLeft;
+        p[1] = p[1] - r->fixedViewportTop;
+        return p;
+    }
+    p[1] = -1;
+    p[0] = -1;
+    return p;
 }
 
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::ScaleformManager, GUICursorRightButtonUpMessage,
-                                                        &GUI::ScaleformManager::HandleMessage>
-    RightButtonUpHandler;
-
-template <> inline RightButtonUpHandler::MemberFunctionMessageHandler()
+namespace GUI
 {
-    SetScaleformHandler(this, &GUI::ScaleformManager::HandleMessage_GUICursorRightButtonUpMessage);
+// FUNCTION: 0x005108E0
+void __cdecl InstallScaleformAllocators()
+{
+    GMemory::SetAllocator(&g_scaleformAllocator);
+    GMemory::SetSystemAllocator(&g_scaleformAllocator);
+    GMemory::SetDebugAllocator(&g_scaleformDebugAllocator);
 }
 
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::ScaleformManager, GUICursorMiddleButtonDblClickMessage,
-                                                        &GUI::ScaleformManager::HandleMessage>
-    MiddleButtonDblClickHandler;
-
-template <> inline MiddleButtonDblClickHandler::MemberFunctionMessageHandler()
+} // namespace GUI
+// From src/GUI/0x00510900_GuiMovieSet_LayerLess.cpp
+// FUNCTION: 0x00510900
+bool LayerLess::operator()(GuiMovie *a, GuiMovie *b) const
 {
-    SetScaleformHandler(this, &GUI::ScaleformManager::HandleMessage_GUICursorMiddleButtonDblClickMessage);
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::ScaleformManager, GUICursorRightButtonDownMessage,
-                                                        &GUI::ScaleformManager::HandleMessage>
-    RightButtonDownHandler;
-
-template <> inline RightButtonDownHandler::MemberFunctionMessageHandler()
-{
-    SetScaleformHandler(this, &GUI::ScaleformManager::HandleMessage_GUICursorRightButtonDownMessage);
+    return a->layer < b->layer;
 }
 
 // From src/GUI/0x00510930_GUI_ScaleformManager_MapKeyCode.cpp
@@ -228,6 +271,126 @@ void GUI::ScaleformManager::DispatchExternalInterface(void *obj, char *name, int
 {
     int v = reinterpret_cast<int>(static_cast<GFxMovieView *>(obj)->GetUserData());
     commands.DispatchExternalInterface(v, name, a3, a4);
+}
+
+// FUNCTION: 0x00510CA0
+GUI::GUIManager *GUI::GUIManager::Get()
+{
+    if (s_instance == 0)
+    {
+        ProfileLoadTag(2);
+        GUIManager *p = new GUIManager();
+        s_instance = p;
+        ProfileLoadTag(2);
+    }
+    return s_instance;
+}
+
+// From src/GUI/0x00510F00_GUI_ScaleformMemoryAllocator_Free.cpp
+// FUNCTION: 0x00510F00
+void GUI::ScaleformMemoryAllocator::Free(void *block)
+{
+    ::operator delete(block);
+}
+
+// From src/GUI/0x00510F10_GUI_ScaleformMemoryAllocator_Alloc.cpp
+// FUNCTION: 0x00510F10
+void *GUI::ScaleformMemoryAllocator::Alloc(unsigned int size)
+{
+    return ::operator new(size);
+}
+
+// From src/GUI/0x00510F20_GUI_ScaleformMemoryAllocator_AllocAligned.cpp
+// FUNCTION: 0x00510F20
+void *GUI::ScaleformMemoryAllocator::AllocAligned(unsigned int size, unsigned int align, unsigned int extra)
+{
+    return ECMemory::AllocateSwapped(align, size + extra);
+}
+
+void GUI::ScaleformMemoryAllocator::FreeAligned(void *block)
+{
+    ::operator delete(block);
+}
+
+// Realloc is the exe's 0x008192C0, the body Physics::PhysicsAllocator::realloc also has (the linker folds the two).
+void *GUI::ScaleformMemoryAllocator::Realloc(void *memory, unsigned int size)
+{
+    return ECMemory::ReallocateOrAllocate(memory, size);
+}
+
+// From src/GUI/0x00510F40_GUI_ScaleformDebugMemoryAllocator_Free.cpp
+// FUNCTION: 0x00510F40
+void GUI::ScaleformDebugMemoryAllocator::Free(void *p, int blocktype, const char *pfilename, int line,
+                                              const char *pclassname)
+{
+    ::operator delete(p);
+}
+
+// From src/GUI/0x00510F50_GUI_ScaleformDebugMemoryAllocator_Alloc.cpp
+// FUNCTION: 0x00510F50
+void *GUI::ScaleformDebugMemoryAllocator::Alloc(unsigned int size, int blocktype, const char *pfilename, int line,
+                                                const char *pclassname)
+{
+    return ::operator new(size);
+}
+
+// From src/GUI/0x00510F60_GUI_ScaleformDebugMemoryAllocator_Realloc.cpp
+// FUNCTION: 0x00510F60
+void *GUI::ScaleformDebugMemoryAllocator::Realloc(void *p, unsigned int size, int blocktype, const char *pfilename,
+                                                  int line, const char *pclassname)
+{
+    return ECMemory::ReallocateOrAllocate(p, size);
+}
+
+void GUI::ScaleformDebugMemoryAllocator::FreeAligned(void *p, int blocktype, const char *pfilename, int line,
+                                                     const char *pclassname)
+{
+    ::operator delete(p);
+}
+
+// From src/GUI/0x00510F80_GUI_ScaleformDebugMemoryAllocator_AllocAligned.cpp
+// FUNCTION: 0x00510F80
+void *GUI::ScaleformDebugMemoryAllocator::AllocAligned(unsigned int size, unsigned int align, unsigned int extra,
+                                                       int blocktype, const char *pfilename, int line,
+                                                       const char *pclassname)
+{
+    return ECMemory::AllocateSwapped(align, size);
+}
+
+// FUNCTION: 0x00511030
+void EclipseGFxFSCommandHandler::Callback(GFxMovieView *pmovie, const char *pcommand, const char *parg)
+{
+    if (pmovie != 0 && g_scaleformManager != 0)
+    {
+        g_scaleformManager->DispatchFSCommand(pmovie, (char *)pcommand, (int)parg);
+    }
+}
+
+// FUNCTION: 0x00511050
+void EclipseGFxExternalInterface::Callback(GFxMovieView *movieView, const char *methodName, const GFxValue *args,
+                                           UInt argCount)
+{
+    if (movieView != 0 && g_scaleformManager != 0)
+    {
+        g_scaleformManager->DispatchExternalInterface(movieView, (char *)methodName, (int)args, (int)argCount);
+    }
+}
+
+// FUNCTION: 0x00511070
+bool GUI::MovieViewEquals::operator()(GuiMovie *movie)
+{
+    return movie->GetMovieView() == view;
+}
+
+// FUNCTION: 0x005110B0
+void EclipseGFxImageInitializationVisitor::Visit(GFxMovieDef *, GFxResource *resource, GFxResourceId, const char *)
+{
+    const unsigned int type = resource->GetResourceTypeCode();
+    if ((type & GFxResource::RT_TypeCode_Mask) == GFxResource::MakeTypeCode(GFxResource::RT_Image))
+    {
+        GImageInfoBase *image = static_cast<GFxImageResource *>(resource)->GetImageInfo();
+        image->GetTexture(g_graphics->GetScaleformRenderer());
+    }
 }
 
 // From src/GUI/0x005110F0_GUI_ScaleformManager_SetKeyboardFilter.cpp
@@ -320,6 +483,13 @@ void GUI::ScaleformManager::ResizeView(GFxMovieView *view)
     view->SetViewport(p);
 }
 
+// From src/GUI/0x005113A0_EclipseGFxFileOpener_OpenFile.cpp
+// FUNCTION: 0x005113A0
+GFile *EclipseGFxFileOpener::OpenFile(const char *file)
+{
+    return (GFile *)new GUI::ScaleformResourceFile(file);
+}
+
 // From src/GUI/0x00511420_GUI_ScaleformManager_MouseOverInterface.cpp
 // FUNCTION: 0x00511420
 bool GUI::ScaleformManager::MouseOverInterface()
@@ -331,11 +501,13 @@ bool GUI::ScaleformManager::MouseOverInterface()
     return false;
 }
 
+// FUNCTION: 0x00511640 std::_Find_if<std::_Tree::iterator,GUI::MovieViewEquals>
+
 // From src/GUI/0x00511730_GUI_ScaleformManager_FindMovie.cpp
 // FUNCTION: 0x00511730
 GuiMovie *GUI::ScaleformManager::FindMovie(const ECBase::ECString &name)
 {
-    std::pair<GuiMovieSet::Set::const_iterator, bool> it;
+    std::pair<std::set<GuiMovie *>::const_iterator, bool> it;
     DefaultSet<GuiMovie *>::Iterator &dit = *reinterpret_cast<DefaultSet<GuiMovie *>::Iterator *>(&it);
     movies.Begin(dit);
     while (it.second)
@@ -356,6 +528,8 @@ bool GUI::ScaleformManager::HasMovie(const ECBase::ECString &name)
 {
     return FindMovie(name) != 0;
 }
+
+// FUNCTION: 0x00511810 std::find_if<std::_Tree::iterator,GUI::MovieViewEquals>
 
 // From src/GUI/0x005118C0_GUI_ScaleformManager_SetRunning.cpp
 // FUNCTION: 0x005118C0
@@ -498,6 +672,29 @@ void GUI::ScaleformManager::UpdateAllLayouts()
     }
 }
 
+// From src/GUI/0x00512000_GuiMovieSet_DeleteAll.cpp
+// FUNCTION: 0x00512000
+void GuiMovieSet::DeleteAll()
+{
+    for (iterator it = movies.begin(); it != movies.end(); ++it)
+    {
+        GuiMovie *m = *it;
+        delete m;
+    }
+    movies.clear();
+}
+
+// From src/GUI/0x00512100_GuiMovieSet_Find.cpp
+// FUNCTION: 0x00512100
+std::pair<GuiMovieSet::iterator, bool> GuiMovieSet::Find(GPtr<GFxMovieView> view)
+{
+    std::pair<iterator, bool> found;
+    found.first = std::find_if(movies.begin(), movies.end(), GUI::MovieViewEquals(view));
+    if (found.first != movies.end())
+        found.second = true;
+    return found;
+}
+
 // From
 // src/GUI/0x005122A0_GUI_ScaleformManager_RegisterHandler_StopMovieMessage.cpp
 // FUNCTION: 0x005122A0
@@ -522,6 +719,19 @@ void __fastcall GUI::ScaleformManager::RegisterHandler_StopMovieMessage(MessageR
         StopMovieMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     registry->Register(StaticClassInfo(), &StopMovieMessage::s_classInfo, h);
+}
+
+// From src/GUI/0x00512310_EclipseGFxImageCreator_CreateImage.cpp
+// FUNCTION: 0x00512310
+void *EclipseGFxImageCreator::CreateImage(GUI::ImageCreateInfo &createInfo)
+{
+    switch (createInfo.type)
+    {
+    case 2:
+        return g_scaleformManager->CreateAtlasImage(createInfo);
+    default:
+        return GFxImageCreator::CreateImage(createInfo);
+    }
 }
 
 // From src/GUI/0x00512340_GUI_ScaleformManager_DispatchMouseDown.cpp
@@ -928,10 +1138,14 @@ void __fastcall GUI::ScaleformManager::RegisterHandler_GUICursorLeftButtonDblCli
 // FUNCTION: 0x00512F40
 void __fastcall GUI::ScaleformManager::RegisterHandler_GUICursorLeftButtonUpMessage(MessageRegistry *registry)
 {
-    LeftButtonUpHandler *h = (LeftButtonUpHandler *)::operator new(8);
+    typedef Messages::Private::MemberFunctionMessageHandler<GUI::ScaleformManager, GUICursorLeftButtonUpMessage,
+                                                            &GUI::ScaleformManager::HandleMessage>
+        Handler;
+    Handler *h = (Handler *)::operator new(8);
     if (h)
     {
-        h = new (h) LeftButtonUpHandler();
+        h->Handler::MemberFunctionMessageHandler();
+        SetScaleformHandler(h, &GUI::ScaleformManager::HandleMessage_GUICursorLeftButtonUpMessage);
     }
     else
     {
@@ -947,8 +1161,7 @@ void __fastcall GUI::ScaleformManager::RegisterHandler_GUICursorLeftButtonUpMess
         }
         GUICursorLeftButtonUpMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    MessageRegistry *reg = registry;
-    reg->Register(StaticClassInfo(), &GUICursorLeftButtonUpMessage::s_classInfo, h);
+    registry->Register(StaticClassInfo(), &GUICursorLeftButtonUpMessage::s_classInfo, h);
 }
 
 // From
@@ -956,10 +1169,14 @@ void __fastcall GUI::ScaleformManager::RegisterHandler_GUICursorLeftButtonUpMess
 // FUNCTION: 0x00512FD0
 void __fastcall GUI::ScaleformManager::RegisterHandler_GUICursorRightButtonDownMessage(MessageRegistry *registry)
 {
-    RightButtonDownHandler *h = (RightButtonDownHandler *)::operator new(8);
+    typedef Messages::Private::MemberFunctionMessageHandler<GUI::ScaleformManager, GUICursorRightButtonDownMessage,
+                                                            &GUI::ScaleformManager::HandleMessage>
+        Handler;
+    Handler *h = (Handler *)::operator new(8);
     if (h)
     {
-        h = new (h) RightButtonDownHandler();
+        h->Handler::MemberFunctionMessageHandler();
+        SetScaleformHandler(h, &GUI::ScaleformManager::HandleMessage_GUICursorRightButtonDownMessage);
     }
     else
     {
@@ -1014,10 +1231,14 @@ void __fastcall GUI::ScaleformManager::RegisterHandler_GUICursorRightButtonDblCl
 // FUNCTION: 0x005130F0
 void __fastcall GUI::ScaleformManager::RegisterHandler_GUICursorRightButtonUpMessage(MessageRegistry *registry)
 {
-    RightButtonUpHandler *h = (RightButtonUpHandler *)::operator new(8);
+    typedef Messages::Private::MemberFunctionMessageHandler<GUI::ScaleformManager, GUICursorRightButtonUpMessage,
+                                                            &GUI::ScaleformManager::HandleMessage>
+        Handler;
+    Handler *h = (Handler *)::operator new(8);
     if (h)
     {
-        h = new (h) RightButtonUpHandler();
+        h->Handler::MemberFunctionMessageHandler();
+        SetScaleformHandler(h, &GUI::ScaleformManager::HandleMessage_GUICursorRightButtonUpMessage);
     }
     else
     {
@@ -1033,8 +1254,7 @@ void __fastcall GUI::ScaleformManager::RegisterHandler_GUICursorRightButtonUpMes
         }
         GUICursorRightButtonUpMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    MessageRegistry *reg = registry;
-    reg->Register(StaticClassInfo(), &GUICursorRightButtonUpMessage::s_classInfo, h);
+    registry->Register(StaticClassInfo(), &GUICursorRightButtonUpMessage::s_classInfo, h);
 }
 
 // From
@@ -1073,10 +1293,14 @@ void __fastcall GUI::ScaleformManager::RegisterHandler_GUICursorMiddleButtonDown
 // FUNCTION: 0x00513210
 void __fastcall GUI::ScaleformManager::RegisterHandler_GUICursorMiddleButtonDblClickMessage(MessageRegistry *registry)
 {
-    MiddleButtonDblClickHandler *h = (MiddleButtonDblClickHandler *)::operator new(8);
+    typedef Messages::Private::MemberFunctionMessageHandler<GUI::ScaleformManager, GUICursorMiddleButtonDblClickMessage,
+                                                            &GUI::ScaleformManager::HandleMessage>
+        Handler;
+    Handler *h = (Handler *)::operator new(8);
     if (h)
     {
-        h = new (h) MiddleButtonDblClickHandler();
+        h->Handler::MemberFunctionMessageHandler();
+        SetScaleformHandler(h, &GUI::ScaleformManager::HandleMessage_GUICursorMiddleButtonDblClickMessage);
     }
     else
     {
@@ -1136,6 +1360,13 @@ template <> bool WStringMap<GPtr<GFxMovieDef> >::Insert(const ECBase::ECString &
 template <> bool WStringMap<GPtr<GFxMovieView> >::Insert(const ECBase::ECString &key, const GPtr<GFxMovieView> &value)
 {
     return map.insert(Map::value_type(key, value)).second;
+}
+
+// From src/GUI/0x005145C0_GuiMovieSet_Insert.cpp
+// FUNCTION: 0x005145C0
+template <> void DefaultSet<GuiMovie *>::Insert(GuiMovie *const *record)
+{
+    reinterpret_cast<GuiMovieSet::Set *>(&set)->insert(*record);
 }
 
 // FUNCTION: 0x005146E0
@@ -1306,6 +1537,11 @@ static __forceinline int ReadPointY(const int *p)
     return p[1];
 }
 
+// Implicitly instantiated by ScaleformManager's constructors and LoadAtlasDescriptors.
+// FUNCTION: 0x00515030 DefaultSet<GuiMovie *>::DefaultSet
+
+// FUNCTION: 0x005150C0 ECBase::ECDynArray<ECString >::InsertAt
+
 // From
 // src/GUI/0x00515150_GUI_ScaleformManager_RegisterHandler_PlayMovieMessage.cpp
 // FUNCTION: 0x00515150
@@ -1439,7 +1675,7 @@ void GUI::ScaleformManager::MoviesUnderPoint(const int *point, std::vector<GuiMo
     struct State
     {
         GuiMovie *movie;
-        std::pair<GuiMovieSet::Set::const_iterator, bool> it;
+        std::pair<std::set<GuiMovie *>::const_iterator, bool> it;
     } state;
     DefaultSet<GuiMovie *>::Iterator &dit = *reinterpret_cast<DefaultSet<GuiMovie *>::Iterator *>(&state.it);
     movies.Begin(dit);
@@ -1584,8 +1820,14 @@ void GUI::ScaleformManager::LoadAtlasDescriptors()
     }
 }
 
-// The movie view cache's constructor and destructor, emitted for ScaleformManager's constructors and destructor.
+// The movie def and view caches' constructors and destructors, emitted for ScaleformManager's constructors and
+// destructor.
+// FUNCTION: 0x00515CE0 WStringMap<GPtr<GFxMovieDef> >::WStringMap
+
+// FUNCTION: 0x00515DA0 WStringMap<GPtr<GFxMovieDef> >::~WStringMap
+
 // FUNCTION: 0x00515E40 WStringMap<GPtr<GFxMovieView> >::WStringMap
+
 // FUNCTION: 0x00515F10 WStringMap<GPtr<GFxMovieView> >::~WStringMap
 
 // FUNCTION: 0x00515FE0
@@ -1725,7 +1967,94 @@ void GUI::ScaleformManager::Update(float param_1, float param_2, bool param_3)
     s_updatePending = 0;
 }
 
-extern GUI::ScaleformManager *g_scaleformManager;
+// FUNCTION: 0x00516A20
+GImageInfoBase *GUI::ScaleformManager::LoadImage(const char *purl)
+{
+    ECBase::ECString path;
+    if (!strncmp(purl, "img://", 6))
+        path = purl + 6;
+    else if (!strncmp(purl, "imgps://", 8))
+        path = purl + 8;
+
+    int query = path.Find(L"?", 0);
+    int width = 0;
+    int height = 0;
+    bool allowAsync = false;
+    if (query > 0)
+    {
+        unsigned size = path.size();
+        int at = path.Find(L"?Width=", query);
+        if (at > 0)
+            width = path.Right(size - at - 7).WideToLongSigned();
+        at = path.Find(L"&Height=", query);
+        if (at > 0)
+            height = path.Right(size - at - 8).WideToLongSigned();
+        at = path.Find(L"?Async=", query);
+        allowAsync = path.Right(size - at - 7).WideToLongSigned() == 1;
+        path.resize(query);
+    }
+
+    {
+        AtlasInfo found = atlas.Find(path);
+        if (!found.texture.empty())
+        {
+            Multithreading::SynchSafePointer<Graphics::Texture> sheet =
+                TexManager::TextureManager::Get()->Load(found.texture, 1, 0);
+            Graphics::TextureInternal *native = sheet.Get()->GetNativeTexture();
+            int imageWidth = native->GetWidth();
+            int imageHeight = native->GetHeight();
+            imageWidth = (int)(imageWidth * found.u1 + 0.5);
+            imageHeight = (int)(imageHeight * found.v1 + 0.5);
+            if (width > 0)
+                imageWidth = width;
+            if (height > 0)
+                imageHeight = height;
+            GPtr<GFxRenderConfig> config = g_scaleformManager->loader.GetRenderConfig();
+            GPtr<GTexture> texture = *config->GetRenderer()->CreateTexture();
+            texture->SetUserData(&found);
+            if (!(texture && texture->InitTextureFromFile(found.texture.ToNarrow().c_str(), imageWidth, imageHeight)))
+            {
+                return 0;
+            }
+            return new GImageInfo(texture, imageWidth, imageHeight);
+        }
+    }
+
+    ECBase::ECString filePrefix(L"FILE:");
+    Multithreading::SynchSafePointer<Graphics::Texture> image(0);
+    if (width > 0 && height > 0 && (path.Right(3).ToLowerAscii() == L"png" || path.Right(3).ToLowerAscii() == L"jpg"))
+    {
+        TexManager::TextureManager::Get()->SetNextTextureSize(width, height);
+    }
+    if (path.find(filePrefix, 0) == 0)
+    {
+        path = path.CheckedSubstring(filePrefix.size(), (unsigned)-1);
+        image = TexManager::TextureManager::Get()->LoadTextureFile(&path, 1);
+    }
+    else
+    {
+        ECBase::ECString name = path.Left(path.size() - 4);
+        image = TexManager::TextureManager::Get()->Load(name, 1, allowAsync);
+    }
+    Graphics::TextureInternal *native = image.Get()->GetNativeTexture();
+    int imageWidth = width > 0 ? width : native->GetWidth();
+    int imageHeight = height > 0 ? height : native->GetHeight();
+    GPtr<GFxRenderConfig> config = g_scaleformManager->loader.GetRenderConfig();
+    GPtr<GTexture> texture = *config->GetRenderer()->CreateTexture();
+    if (texture && static_cast<Renderer::GTextureD3D9Impl *>(texture.GetPtr())
+                       ->InitTextureFromResource(&image, imageWidth, imageHeight))
+    {
+        return new GImageInfo(texture, imageWidth, imageHeight);
+    }
+    return 0;
+}
+
+// From src/GUI/0x00517390_EclipseGFxImageLoader_LoadImage.cpp
+// FUNCTION: 0x00517390
+GImageInfoBase *EclipseGFxImageLoader::LoadImage(const char *purl)
+{
+    return g_scaleformManager->LoadImage(purl);
+}
 
 // FUNCTION: 0x00517790
 GUI::ScaleformManager::ScaleformManager()
@@ -1821,7 +2150,6 @@ Messages::MessageReceiver *GUI::ScaleformManager::Clone()
     return new ScaleformManager(*this);
 }
 
-static ECBase::ECString s_debugMovieName(L"Debug");
 // the exe folds this trivial body with Stub::NoOp_12 (0x0048D0A0)
 void EclipseGFxLog::LogMessageVarg(LogMessageType, const char *, va_list)
 {
@@ -1833,15 +2161,34 @@ void EclipseGFxUserEventHandler::HandleEvent(GFxMovieView *, const GFxEvent &)
 }
 
 MapWithDescriptor DAT_00c3126c((LocString()));
+
 MapWithDescriptor DAT_00c312a4((LocString()));
+
 MapWithDescriptor DAT_00c312dc((LocString()));
+
 MapWithDescriptor DAT_00c31314((LocString()));
 
+static ECBase::ECString s_debugMovieName(L"Debug");
+
+namespace GUI
+{
+ScaleformMemoryAllocator g_scaleformAllocator;
+
+ScaleformDebugMemoryAllocator g_scaleformDebugAllocator;
+
+} // namespace GUI
 // FUNCTION: 0x00ACF2B0 `dynamic initializer for 'DAT_00c3126c''
+
 // FUNCTION: 0x00ACF2E0 `dynamic initializer for 'DAT_00c312a4''
+
 // FUNCTION: 0x00ACF310 `dynamic initializer for 'DAT_00c312dc''
+
 // FUNCTION: 0x00ACF340 `dynamic initializer for 'DAT_00c31314''
+
 // FUNCTION: 0x00AD5BA0 `dynamic atexit destructor for 'DAT_00c3126c''
+
 // FUNCTION: 0x00AD5BB0 `dynamic atexit destructor for 'DAT_00c312a4''
+
 // FUNCTION: 0x00AD5BC0 `dynamic atexit destructor for 'DAT_00c312dc''
+
 // FUNCTION: 0x00AD5BD0 `dynamic atexit destructor for 'DAT_00c31314''

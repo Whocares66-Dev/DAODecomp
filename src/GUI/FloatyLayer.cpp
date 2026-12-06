@@ -253,29 +253,6 @@ template <class T> bool FloatyPool<T>::Grow(unsigned int n)
     return true;
 }
 
-// FUNCTION: 0x0063DB60
-template <> bool FloatyPool<DebugWorldSpaceTextFloaty>::Grow(unsigned int slots)
-{
-    if (slots <= 1)
-    {
-        slots = 1;
-    }
-    const unsigned int stride = (sizeof(DebugWorldSpaceTextFloaty) + 15) & ~15u;
-    char *block = static_cast<char *>(::operator new(slots * stride));
-    if (block == 0)
-    {
-        return false;
-    }
-    chunks.push_back(block);
-    unsigned int used = items.InlineSize();
-    items.resize(used + slots);
-    for (unsigned int i = 0; i < slots; ++i, block += stride)
-    {
-        *items.GetOrDefault(used + i) = reinterpret_cast<DebugWorldSpaceTextFloaty *>(block);
-    }
-    return true;
-}
-
 template <class T> T *FloatyPool<T>::Acquire()
 {
     T *result = 0;
@@ -503,6 +480,19 @@ unsigned int FloatyLayer::CountFloatiesOfKind(unsigned int objectId, int type)
     return count;
 }
 
+// FUNCTION: 0x0063C540 GUI::FloatyPool<StatsFloaty>::Release
+// FUNCTION: 0x0063C660 GUI::FloatyPool<MessageFloaty>::Release
+// FUNCTION: 0x0063C780 GUI::FloatyPool<IconFloaty>::Release
+// FUNCTION: 0x0063C8A0 GUI::FloatyPool<ActionBarFloaty>::Release
+// FUNCTION: 0x0063C9C0 GUI::FloatyPool<OffscreenIndicatorFloaty>::Release
+// FUNCTION: 0x0063CAE0 GUI::FloatyPool<DebugWorldSpaceTextFloaty>::Release
+// FUNCTION: 0x0063CC00 GUI::FloatyPool<StatsFloaty>::ReleaseAll
+// FUNCTION: 0x0063CC50 GUI::FloatyPool<MessageFloaty>::ReleaseAll
+// FUNCTION: 0x0063CCA0 GUI::FloatyPool<IconFloaty>::ReleaseAll
+// FUNCTION: 0x0063CCF0 GUI::FloatyPool<ActionBarFloaty>::ReleaseAll
+// FUNCTION: 0x0063CD40 GUI::FloatyPool<OffscreenIndicatorFloaty>::ReleaseAll
+// FUNCTION: 0x0063CD90 GUI::FloatyPool<DebugWorldSpaceTextFloaty>::ReleaseAll
+
 // From src/GUI/0x0063CDE0_GUI_GUIFloatyLayer_ReleaseFloaty.cpp
 // FUNCTION: 0x0063CDE0
 void FloatyLayer::ReleaseFloaty(void *floatyRef)
@@ -540,6 +530,51 @@ void FloatyLayer::ReleaseFloaty(void *floatyRef)
     }
 }
 
+// FUNCTION: 0x0063CEA0 GUI::FloatyPool<StatsFloaty>::~FloatyPool
+// FUNCTION: 0x0063CF50 GUI::FloatyPool<MessageFloaty>::~FloatyPool
+// FUNCTION: 0x0063D000 GUI::FloatyPool<IconFloaty>::~FloatyPool
+// FUNCTION: 0x0063D0B0 GUI::FloatyPool<ActionBarFloaty>::~FloatyPool
+// FUNCTION: 0x0063D160 GUI::FloatyPool<OffscreenIndicatorFloaty>::~FloatyPool
+// FUNCTION: 0x0063D210 GUI::FloatyPool<DebugWorldSpaceTextFloaty>::~FloatyPool
+// FUNCTION: 0x0063D340 GUI::FloatyPool<StatsFloaty>::Grow
+// FUNCTION: 0x0063D3F0 GUI::FloatyPool<StatsFloaty>::Acquire
+// FUNCTION: 0x0063D4E0 GUI::FloatyPool<MessageFloaty>::Grow
+// FUNCTION: 0x0063D590 GUI::FloatyPool<MessageFloaty>::Acquire
+// FUNCTION: 0x0063D680 GUI::FloatyPool<IconFloaty>::Grow
+// FUNCTION: 0x0063D730 GUI::FloatyPool<IconFloaty>::Acquire
+// FUNCTION: 0x0063D820 GUI::FloatyPool<ActionBarFloaty>::Grow
+// FUNCTION: 0x0063D8D0 GUI::FloatyPool<ActionBarFloaty>::Acquire
+// FUNCTION: 0x0063D9C0 GUI::FloatyPool<OffscreenIndicatorFloaty>::Grow
+// FUNCTION: 0x0063DA70 GUI::FloatyPool<OffscreenIndicatorFloaty>::Acquire
+
+namespace GUI
+{
+// FUNCTION: 0x0063DB60
+template <> bool FloatyPool<DebugWorldSpaceTextFloaty>::Grow(unsigned int slots)
+{
+    if (slots <= 1)
+    {
+        slots = 1;
+    }
+    const unsigned int stride = (sizeof(DebugWorldSpaceTextFloaty) + 15) & ~15u;
+    char *block = static_cast<char *>(::operator new(slots * stride));
+    if (block == 0)
+    {
+        return false;
+    }
+    chunks.push_back(block);
+    unsigned int used = items.InlineSize();
+    items.resize(used + slots);
+    for (unsigned int i = 0; i < slots; ++i, block += stride)
+    {
+        *items.GetOrDefault(used + i) = reinterpret_cast<DebugWorldSpaceTextFloaty *>(block);
+    }
+    return true;
+}
+} // namespace GUI
+
+// FUNCTION: 0x0063DC10 GUI::FloatyPool<DebugWorldSpaceTextFloaty>::Acquire
+
 // FUNCTION: 0x0063DD00
 void FloatyLayer::RemoveFloaty(unsigned int floatyId)
 {
@@ -576,6 +611,19 @@ void ObjectMap::EraseAllWithValue(void *owner)
 #pragma warning(push)
 #pragma warning(disable : 4715 4716)
 #pragma warning(pop)
+
+// FUNCTION: 0x0063DE60 GUI::FloatyPool<StatsFloaty>::FloatyPool
+// FUNCTION: 0x0063DEF0 GUI::FloatyPool<StatsFloaty>::AcquireAndConstruct
+// FUNCTION: 0x0063DF50 GUI::FloatyPool<MessageFloaty>::FloatyPool
+// FUNCTION: 0x0063DFE0 GUI::FloatyPool<MessageFloaty>::AcquireAndConstruct
+// FUNCTION: 0x0063E040 GUI::FloatyPool<IconFloaty>::FloatyPool
+// FUNCTION: 0x0063E0D0 GUI::FloatyPool<IconFloaty>::AcquireAndConstruct
+// FUNCTION: 0x0063E130 GUI::FloatyPool<ActionBarFloaty>::FloatyPool
+// FUNCTION: 0x0063E1C0 GUI::FloatyPool<ActionBarFloaty>::AcquireAndConstruct
+// FUNCTION: 0x0063E220 GUI::FloatyPool<OffscreenIndicatorFloaty>::FloatyPool
+// FUNCTION: 0x0063E2B0 GUI::FloatyPool<OffscreenIndicatorFloaty>::AcquireAndConstruct
+// FUNCTION: 0x0063E310 GUI::FloatyPool<DebugWorldSpaceTextFloaty>::FloatyPool
+// FUNCTION: 0x0063E3A0 GUI::FloatyPool<DebugWorldSpaceTextFloaty>::AcquireAndConstruct
 
 // From src/GUI/0x0063E400_GUI_GUIFloatyLayer_GUIFloatyLayer.cpp
 
@@ -965,99 +1013,6 @@ GUI::FloatyPool<ActionBarFloaty> FloatyLayer::s_actionBarFloatyPool(5);
 GUI::FloatyPool<OffscreenIndicatorFloaty> FloatyLayer::s_offscreenIndicatorFloatyPool(5);
 
 GUI::FloatyPool<DebugWorldSpaceTextFloaty> FloatyLayer::s_debugWorldSpaceTextFloatyPool(2);
-
-// The out-of-line ECDynArray and FloatyPool members this unit instantiates.
-namespace GUI
-{
-
-// FUNCTION: 0x0063C540 GUI::FloatyPool<StatsFloaty>::Release
-template void FloatyPool<StatsFloaty>::Release(void *);
-// FUNCTION: 0x0063C660 GUI::FloatyPool<MessageFloaty>::Release
-template void FloatyPool<MessageFloaty>::Release(void *);
-// FUNCTION: 0x0063C780 GUI::FloatyPool<IconFloaty>::Release
-template void FloatyPool<IconFloaty>::Release(void *);
-// FUNCTION: 0x0063C8A0 GUI::FloatyPool<ActionBarFloaty>::Release
-template void FloatyPool<ActionBarFloaty>::Release(void *);
-// FUNCTION: 0x0063C9C0 GUI::FloatyPool<OffscreenIndicatorFloaty>::Release
-template void FloatyPool<OffscreenIndicatorFloaty>::Release(void *);
-// FUNCTION: 0x0063CAE0 GUI::FloatyPool<DebugWorldSpaceTextFloaty>::Release
-template void FloatyPool<DebugWorldSpaceTextFloaty>::Release(void *);
-
-// FUNCTION: 0x0063CC00 GUI::FloatyPool<StatsFloaty>::ReleaseAll
-template void FloatyPool<StatsFloaty>::ReleaseAll();
-// FUNCTION: 0x0063CC50 GUI::FloatyPool<MessageFloaty>::ReleaseAll
-template void FloatyPool<MessageFloaty>::ReleaseAll();
-// FUNCTION: 0x0063CCA0 GUI::FloatyPool<IconFloaty>::ReleaseAll
-template void FloatyPool<IconFloaty>::ReleaseAll();
-// FUNCTION: 0x0063CCF0 GUI::FloatyPool<ActionBarFloaty>::ReleaseAll
-template void FloatyPool<ActionBarFloaty>::ReleaseAll();
-// FUNCTION: 0x0063CD40 GUI::FloatyPool<OffscreenIndicatorFloaty>::ReleaseAll
-template void FloatyPool<OffscreenIndicatorFloaty>::ReleaseAll();
-// FUNCTION: 0x0063CD90 GUI::FloatyPool<DebugWorldSpaceTextFloaty>::ReleaseAll
-template void FloatyPool<DebugWorldSpaceTextFloaty>::ReleaseAll();
-
-// FUNCTION: 0x0063CEA0 GUI::FloatyPool<StatsFloaty>::~FloatyPool
-template FloatyPool<StatsFloaty>::~FloatyPool();
-// FUNCTION: 0x0063CF50 GUI::FloatyPool<MessageFloaty>::~FloatyPool
-template FloatyPool<MessageFloaty>::~FloatyPool();
-// FUNCTION: 0x0063D000 GUI::FloatyPool<IconFloaty>::~FloatyPool
-template FloatyPool<IconFloaty>::~FloatyPool();
-// FUNCTION: 0x0063D0B0 GUI::FloatyPool<ActionBarFloaty>::~FloatyPool
-template FloatyPool<ActionBarFloaty>::~FloatyPool();
-// FUNCTION: 0x0063D160 GUI::FloatyPool<OffscreenIndicatorFloaty>::~FloatyPool
-template FloatyPool<OffscreenIndicatorFloaty>::~FloatyPool();
-// FUNCTION: 0x0063D210 GUI::FloatyPool<DebugWorldSpaceTextFloaty>::~FloatyPool
-template FloatyPool<DebugWorldSpaceTextFloaty>::~FloatyPool();
-
-// FUNCTION: 0x0063D340 GUI::FloatyPool<StatsFloaty>::Grow
-template bool FloatyPool<StatsFloaty>::Grow(unsigned int);
-// FUNCTION: 0x0063D3F0 GUI::FloatyPool<StatsFloaty>::Acquire
-template StatsFloaty *FloatyPool<StatsFloaty>::Acquire();
-// FUNCTION: 0x0063D4E0 GUI::FloatyPool<MessageFloaty>::Grow
-template bool FloatyPool<MessageFloaty>::Grow(unsigned int);
-// FUNCTION: 0x0063D590 GUI::FloatyPool<MessageFloaty>::Acquire
-template MessageFloaty *FloatyPool<MessageFloaty>::Acquire();
-// FUNCTION: 0x0063D680 GUI::FloatyPool<IconFloaty>::Grow
-template bool FloatyPool<IconFloaty>::Grow(unsigned int);
-// FUNCTION: 0x0063D730 GUI::FloatyPool<IconFloaty>::Acquire
-template IconFloaty *FloatyPool<IconFloaty>::Acquire();
-// FUNCTION: 0x0063D820 GUI::FloatyPool<ActionBarFloaty>::Grow
-template bool FloatyPool<ActionBarFloaty>::Grow(unsigned int);
-// FUNCTION: 0x0063D8D0 GUI::FloatyPool<ActionBarFloaty>::Acquire
-template ActionBarFloaty *FloatyPool<ActionBarFloaty>::Acquire();
-// FUNCTION: 0x0063D9C0 GUI::FloatyPool<OffscreenIndicatorFloaty>::Grow
-template bool FloatyPool<OffscreenIndicatorFloaty>::Grow(unsigned int);
-// FUNCTION: 0x0063DA70 GUI::FloatyPool<OffscreenIndicatorFloaty>::Acquire
-template OffscreenIndicatorFloaty *FloatyPool<OffscreenIndicatorFloaty>::Acquire();
-// FUNCTION: 0x0063DC10 GUI::FloatyPool<DebugWorldSpaceTextFloaty>::Acquire
-template DebugWorldSpaceTextFloaty *FloatyPool<DebugWorldSpaceTextFloaty>::Acquire();
-
-// FUNCTION: 0x0063DE60 GUI::FloatyPool<StatsFloaty>::FloatyPool
-template FloatyPool<StatsFloaty>::FloatyPool(unsigned int);
-// FUNCTION: 0x0063DEF0 GUI::FloatyPool<StatsFloaty>::AcquireAndConstruct
-template StatsFloaty *FloatyPool<StatsFloaty>::AcquireAndConstruct();
-// FUNCTION: 0x0063DF50 GUI::FloatyPool<MessageFloaty>::FloatyPool
-template FloatyPool<MessageFloaty>::FloatyPool(unsigned int);
-// FUNCTION: 0x0063DFE0 GUI::FloatyPool<MessageFloaty>::AcquireAndConstruct
-template MessageFloaty *FloatyPool<MessageFloaty>::AcquireAndConstruct();
-// FUNCTION: 0x0063E040 GUI::FloatyPool<IconFloaty>::FloatyPool
-template FloatyPool<IconFloaty>::FloatyPool(unsigned int);
-// FUNCTION: 0x0063E0D0 GUI::FloatyPool<IconFloaty>::AcquireAndConstruct
-template IconFloaty *FloatyPool<IconFloaty>::AcquireAndConstruct();
-// FUNCTION: 0x0063E130 GUI::FloatyPool<ActionBarFloaty>::FloatyPool
-template FloatyPool<ActionBarFloaty>::FloatyPool(unsigned int);
-// FUNCTION: 0x0063E1C0 GUI::FloatyPool<ActionBarFloaty>::AcquireAndConstruct
-template ActionBarFloaty *FloatyPool<ActionBarFloaty>::AcquireAndConstruct();
-// FUNCTION: 0x0063E220 GUI::FloatyPool<OffscreenIndicatorFloaty>::FloatyPool
-template FloatyPool<OffscreenIndicatorFloaty>::FloatyPool(unsigned int);
-// FUNCTION: 0x0063E2B0 GUI::FloatyPool<OffscreenIndicatorFloaty>::AcquireAndConstruct
-template OffscreenIndicatorFloaty *FloatyPool<OffscreenIndicatorFloaty>::AcquireAndConstruct();
-// FUNCTION: 0x0063E310 GUI::FloatyPool<DebugWorldSpaceTextFloaty>::FloatyPool
-template FloatyPool<DebugWorldSpaceTextFloaty>::FloatyPool(unsigned int);
-// FUNCTION: 0x0063E3A0 GUI::FloatyPool<DebugWorldSpaceTextFloaty>::AcquireAndConstruct
-template DebugWorldSpaceTextFloaty *FloatyPool<DebugWorldSpaceTextFloaty>::AcquireAndConstruct();
-
-} // namespace GUI
 
 MapWithDescriptor DAT_00c343c8((LocString()));
 MapWithDescriptor DAT_00c34400((LocString()));

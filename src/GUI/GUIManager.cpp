@@ -32,19 +32,6 @@ namespace GUI
 void RegisterMessageFactories(); // 0x00526430
 }
 
-// FUNCTION: 0x00510CA0
-GUI::GUIManager *GUI::GUIManager::Get()
-{
-    if (s_instance == 0)
-    {
-        ProfileLoadTag(2);
-        GUIManager *p = new GUIManager();
-        s_instance = p;
-        ProfileLoadTag(2);
-    }
-    return s_instance;
-}
-
 // From src/GUI/0x005229C0_GUI_GUIManager_GUIManager.cpp
 // FUNCTION: 0x005229C0
 GUI::GUIManager::GUIManager()
