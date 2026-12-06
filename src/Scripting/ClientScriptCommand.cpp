@@ -801,7 +801,7 @@ int ClientScriptCommand::GETSTRINGLENGTH(int commandId, int argumentCount)
 int ClientScriptCommand::GET2DARESOURCE(int commandId, int argumentCount)
 {
     ECBase::ECString name;
-    ECBase::ECString result;
+    CScriptEvent::ResourceName result;
     int tableId = -1;
     int rowId;
     if (!g_VirtualMachine->StackPopInteger(&tableId))
