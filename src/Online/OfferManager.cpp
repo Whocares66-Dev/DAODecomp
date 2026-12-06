@@ -15,6 +15,7 @@
 #include "AddInItemPriorityLess.h"
 #include "DateTimeLocalization.h"
 #include "EclipseGame.h"
+#include "CreatureAbilities.h"
 #include "OfferManager.h"
 #include "dao_vc8_intrin.h"
 #include <stddef.h>
@@ -1909,6 +1910,17 @@ ECBase::ECString DAT_00c2b08c(L"player");
 // FUNCTION: 0x004780F0 ECBase::ECDynArray<OnlineRec24>::At
 
 // FUNCTION: 0x00478140 ECBase::ECDynArray<AddInItem>::At
+
+// FUNCTION: 0x00498440 ECBase::ECDynArray<Offer>::At
+template const void *ECBase::ECDynArray<Offer>::At(unsigned int) const;
+
+// FUNCTION: 0x00498490
+template <> void *ECBase::ECDynArray<Offer>::At(unsigned int index)
+{
+    if (index < size())
+        return &(*this)[index];
+    return &s_default;
+}
 
 // FUNCTION: 0x004984E0 SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>
 

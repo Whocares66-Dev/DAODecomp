@@ -4059,13 +4059,22 @@ void *SmartData::ArrayMemberIteratorImpl<
 
 // FUNCTION: 0x00634DB0 SmartData::ArrayFromText<ECBase::ECDynArray<unsigned int> >
 
+// FUNCTION: 0x00634F20 ECBase::ECDynArray<CCCreature *>::Clear
+
 // FUNCTION: 0x00635000 SmartData::Attribute<ECBase::ECDynArray<unsigned int>,ObjectIDArrayMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
 // FUNCTION: 0x00635080 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
+// FUNCTION: 0x00635100 ECBase::ECDynArray<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::ECDynArray
+
+// FUNCTION: 0x00635180 ECBase::ECDynArray<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::Resize
+
 // FUNCTION: 0x006351C0 SmartData::Attribute<ECBase::ECDynArray<PartyPickerEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
 // FUNCTION: 0x00635240 SmartData::Attribute<ECBase::ECDynArray<PartyMemberApproval *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+
+// FUNCTION: 0x006352C0 ECBase::ECDynArray<PartyMemberRecord *>::DeleteAll
+template void ECBase::ECDynArray<void *>::DeleteAll(bool);
 
 // FUNCTION: 0x006354E0
 template <>

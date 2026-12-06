@@ -10,16 +10,13 @@
 #include <stddef.h>
 #include <string>
 #include <vector>
-#include <xmmintrin.h>
 
 #include "IntLimits.h"
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
-#include "ECMemory/PoolScope.h"
 #include "Multithreading/Event.h"
 #include "Multithreading/Mutex.h"
 #include "Multithreading/ScopedLock.h"
-#include "Multithreading/SynchSafeDeleteQueue.h"
 #include "Multithreading/ThreadManager.h"
 #include "Math/Point4f.h"
 #include "Math/Vector4f.h"
@@ -395,8 +392,6 @@ GraphicsStructures::ConstructObjectTask::ConstructObjectTask(void *event, void *
     unk20.pool = *(ECBase::ECString *)pool;
     unk20.meshes.Clear(false);
 }
-
-template __declspec(noinline) unsigned int &std::vector<unsigned int>::back();
 
 // FUNCTION: 0x00578340
 void *GraphicsStructures::GraphicsStructuresManager::CreateObject(void *objectParams)

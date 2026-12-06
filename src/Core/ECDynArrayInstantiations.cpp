@@ -890,3 +890,47 @@ Graphics::MaterialStateOverride::MaterialStateOverride()
 // CutscenePlayer::CollectStepTimes' step times (its default 0x00C31858 is ECDynArray<float>'s)
 
 // FUNCTION: 0x004F3B40 ECBase::ECDynArray<Graphics::DeviceStatePair>::ECDynArray
+
+// FUNCTION: 0x004F2F90 std::vector<Math::VectorUA4f>::clear
+template void std::vector<Math::VectorUA4f>::clear();
+
+// FUNCTION: 0x004F33D0 std::vector<Math::VectorUA4f>::operator=
+template std::vector<Math::VectorUA4f> &std::vector<Math::VectorUA4f>::operator=(const std::vector<Math::VectorUA4f> &);
+
+// FUNCTION: 0x004F3720 ECBase::ECDynArray<Math::VectorUA4f>::ECDynArray
+template ECBase::ECDynArray<Math::VectorUA4f>::ECDynArray(const ECDynArray &);
+
+namespace Core
+{
+template <class T> struct VecOwner : public std::vector<T>
+{
+    void VectorClear(bool freeStorage);
+};
+
+// FUNCTION: 0x004F3BA0
+template <class T> void VecOwner<T>::VectorClear(bool freeStorage)
+{
+    if (freeStorage)
+    {
+        this->clear();
+        std::vector<T>().swap(*this);
+        return;
+    }
+    if (!this->empty())
+    {
+        this->resize(0);
+    }
+}
+
+struct Elem8
+{
+    int a;
+    int b;
+};
+
+template struct VecOwner<Elem8>;
+
+} // namespace Core
+
+// FUNCTION: 0x004F3CE0 ECBase::ECDynArray<Math::VectorUA4f>::operator=
+template ECBase::ECDynArray<Math::VectorUA4f> &ECBase::ECDynArray<Math::VectorUA4f>::operator=(const ECDynArray &);

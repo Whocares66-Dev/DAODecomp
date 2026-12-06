@@ -15078,3 +15078,66 @@ template <> bool ArrayMemberIteratorImpl<ECBase::ECDynArray<Attribute<short, NoM
     return index >= 0 && index < (int)container->size();
 }
 } // namespace SmartData
+
+// FUNCTION: 0x006AD480 DefaultSet<int>::Begin
+template const int &DefaultSet<int>::Begin(Iterator &);
+
+// FUNCTION: 0x006AD4D0 DefaultSet<unsigned int>::Next
+template const unsigned int &DefaultSet<unsigned int>::Next(Iterator &);
+
+static inline ChunkRecord8 **ChunkPoolRecordAt(ECBase::ECDynArray<ChunkRecord8 *> &records, unsigned int i)
+{
+    if (i < records.InlineSize())
+        return &records.CheckedAt(i);
+    return &ECBase::ECDynArray<ChunkRecord8 *>::s_default;
+}
+
+// FUNCTION: 0x006AEC30
+template <> void ChunkPool<ChunkRecord8>::Release(ChunkRecord8 **value)
+{
+    Multithreading::ScopedLock lock(&mutex, false);
+    lock.Lock(-1);
+    unsigned int idx = records.IndexOf(*value);
+    if (idx == (unsigned int)-1)
+        return;
+    if (idx >= usedCount)
+        return;
+    --usedCount;
+    *ChunkPoolRecordAt(records, idx) = *ChunkPoolRecordAt(records, usedCount);
+    *ChunkPoolRecordAt(records, usedCount) = *value;
+    *value = 0;
+}
+
+// FUNCTION: 0x006AF390
+template <> void ChunkPool<ChunkRecord8>::ReleaseAll()
+{
+    unsigned int i = 0;
+    if (usedCount > 0)
+    {
+        do
+        {
+            Release(ChunkPoolRecordAt(records, i));
+            ++i;
+        } while (i < usedCount);
+    }
+    usedCount = 0;
+}
+
+// FUNCTION: 0x006B3FC0
+template <> bool ChunkPool<ChunkRecord8>::Grow(unsigned int count)
+{
+    unsigned int n = count > 1 ? count : 1;
+    char *chunk = (char *)::operator new(n * sizeof(ChunkRecord8));
+    if (chunk == 0)
+    {
+        return false;
+    }
+    chunks.push_back((void *)chunk);
+    unsigned int used = records.size();
+    records.Resize(used + n);
+    for (unsigned int i = 0; i < n; ++i, chunk = (char *)chunk + sizeof(ChunkRecord8))
+    {
+        records[used + i] = (ChunkRecord8 *)chunk;
+    }
+    return true;
+}
