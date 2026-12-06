@@ -27,7 +27,12 @@ __forceinline ECFileAccess::DirectoryEntry::DirectoryEntry() : lastWriteTime(0),
 {
 }
 #include "Multithreading/Task.h"
+#define LOCSTRING_DTOR
+#define LOCSTRING_ASSIGN
 #include "LocString.h"
+inline LocString::~LocString()
+{
+}
 #include "Messages/IObservable.h"
 #include "Messages/Observable.h"
 #include "gfx/GThreads.h"
@@ -90,7 +95,6 @@ bool IsLogSuppressed();
 #include "Gff4/FlatFile.h"
 #include <math.h>
 #include "ECResMan.h"
-#include <sstream>
 
 bool g_splashScreenActive = true;
 
@@ -287,11 +291,6 @@ void SetGraphicsDetailLevel(int level);
 
 void __cdecl SetTextureQuality(int level);
 
-template <> inline __declspec(noinline) int SmartData::Attribute<int, SmartData::NoMemberLookup>::Get() const throw()
-{
-    return value;
-}
-
 static __forceinline bool GetGraphicsOption(SmartData::Attribute<bool> &option)
 {
     return option.Get();
@@ -436,8 +435,7 @@ static __forceinline const wchar_t &LastPathCharacter(const ECBase::ECString &pa
 #include "ECResMan/DirectorySource.h"
 #include "ECResMan/ErfSource.h"
 #include "ECResMan/RIMSource.h"
-
-// FUNCTION: 0x00402AB0 GMatrix2D::Swap
+#include <sstream>
 
 // Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
 template __declspec(noinline) void std::list<void *>::push_back(void *const &);
@@ -478,6 +476,8 @@ static __forceinline void AddNamedSource(const ECBase::ECString &name, unsigned 
 
 // FUNCTION: 0x00401D70 GThread::`default constructor closure'
 
+// FUNCTION: 0x00401D80 SmartData::IAttribute::~IAttribute
+
 // FUNCTION: 0x00401DB0 IGUISystem::StaticClassIdPtr
 
 // FUNCTION: 0x00401E10 IGUISystem::GetClassInfo
@@ -489,6 +489,16 @@ static __forceinline void AddNamedSource(const ECBase::ECString &name, unsigned 
 // FUNCTION: 0x00401E50 IGUISystem::`scalar deleting destructor'
 
 // FUNCTION: 0x00401E90 LocString::operator=
+inline LocString &LocString::operator=(const LocString &o)
+{
+    resolved = o.resolved;
+    stringId = o.stringId;
+    text = o.text;
+    tlkFlag = o.tlkFlag;
+    hasText = o.hasText;
+    isLiteral = o.isLiteral;
+    return *this;
+}
 
 // The splash task InitializeGraphics starts (0x0040E8CE).
 // FUNCTION: 0x00401ED0
@@ -509,6 +519,8 @@ int UpdateSplashScreenTask::Execute(float dt)
     return 3;
 }
 
+// Placed before Pass 1 bodies so VC8 emits 0x00402C30..0x00403220 in Pass 2
+// and 0x00403DD0..0x00403E30 in Pass 3, matching GOG COFF order.
 // From src/Input/0x00402C30_Input_DeviceStates_Get.cpp
 // FUNCTION: 0x00402C30
 void *Input::DeviceStates::Get()
@@ -516,10 +528,6 @@ void *Input::DeviceStates::Get()
     static Input::DeviceStates s_instance;
     return &s_instance;
 }
-
-// the device passed by value into an inline helper: the new expression's result
-// and the value InsertAt takes by address share one stack slot (0x0087DC50; a
-// named local or a converted temporary gets a second slot)
 
 // The game accessor of this unit: a source function of its own (/O2 makes the call a jmp; no linker thunk under
 // /INCREMENTAL:NO). The address library still names it after its target (EclipseGame::Get), so its 85 callers call
@@ -926,11 +934,6 @@ const wchar_t *Eclipse::UpdateTask::GetName()
     return L"RenderTask";
 }
 
-Eclipse::UpdateTask *CreateUpdateTaskForVtable()
-{
-    return new Eclipse::UpdateTask;
-}
-
 // From src/App/0x004027A0_Eclipse_InitializeTask_GetName.cpp
 // FUNCTION: 0x004027A0
 const wchar_t *Eclipse::InitializeTask::GetName()
@@ -1008,6 +1011,8 @@ void Messages::MessageObserver::RegisterClass()
     SmartData::MessageObserverClassInfo();
 }
 
+// FUNCTION: 0x00402AB0 GMatrix2D::Swap
+
 // From src/Data/0x00402B30_SmartData_SmartObject_RegisterClass.cpp
 // Inlines StaticClassInfo() and the guarded link in
 // MessageObserver::RegisterClass (0x00402A90).
@@ -1021,47 +1026,6 @@ void SmartData::SmartObject::RegisterClass()
 }
 
 Messages::ClassInfo IGUISystem::s_classInfo = {-1, 0};
-
-// From src/GUI/0x00402B90_IGUISystem_Clone.cpp
-// FUNCTION: 0x00406030
-template <>
-inline __declspec(noinline) ECFileAccess::DirectoryEntry *ECBase::ECList<ECFileAccess::DirectoryEntry>::GetNext(
-    Cursor *cursor)
-{
-    if (cursor->second)
-    {
-        ++cursor->first;
-        if (cursor->first == end())
-        {
-            cursor->second = false;
-        }
-        else
-        {
-            return &*cursor->first;
-        }
-    }
-    return &defaultValue;
-}
-
-// FUNCTION: 0x004063B0
-bool EclipseGame::CreateGUISystem()
-{
-    if (!IsInputSuspended())
-    {
-        GUI::DragonAgeGUISystem *sys = new GUI::DragonAgeGUISystem();
-        sys->attr238 = g_ClientOptions->debugOptions.showRawFormattingTags;
-        bool r = g_clientExoApp->SetGUISystem(sys);
-        if (f250 != 0)
-        {
-            sys->SetGuiVisible(false);
-        }
-        return r;
-    }
-    GUI::NullGUISystem *n = new GUI::NullGUISystem();
-    return g_clientExoApp->SetGUISystem(n);
-}
-
-// The table's member iterator (CreateMemberIterator 0x00407290 below constructs it).
 
 // FUNCTION: 0x00402B90
 SmartData::SmartObject *IGUISystem::Clone()
@@ -1093,12 +1057,7 @@ void IGUISystem::RegisterClass()
 
 // FUNCTION: 0x00403480 SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetText
 
-// From src/Data/0x00403500_SmartData_IAttribute_GetMemberName.cpp
-// FUNCTION: 0x00403500
-void *SmartData::IAttribute::GetMemberName(unsigned int key)
-{
-    return &g_emptyString;
-}
+// FUNCTION: 0x00403500 SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
 
 // FUNCTION: 0x00403510 SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
@@ -1482,6 +1441,44 @@ void EclipseGame::ProcessCommandIni()
 
 // FUNCTION: 0x00406000 SmartData::Attribute<ECBase::ECHashMap<unsigned int,SmartData::IAttribute *,ECBase::ECHashParams<unsigned int> >,SmartData::NamedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SmartData[::IAttribute]::GetMemberId
 
+// FUNCTION: 0x00406030
+template <>
+inline __declspec(noinline) ECFileAccess::DirectoryEntry *ECBase::ECList<ECFileAccess::DirectoryEntry>::GetNext(
+    Cursor *cursor)
+{
+    if (cursor->second)
+    {
+        ++cursor->first;
+        if (cursor->first == end())
+        {
+            cursor->second = false;
+        }
+        else
+        {
+            return &*cursor->first;
+        }
+    }
+    return &defaultValue;
+}
+
+// FUNCTION: 0x004063B0
+bool EclipseGame::CreateGUISystem()
+{
+    if (!IsInputSuspended())
+    {
+        GUI::DragonAgeGUISystem *sys = new GUI::DragonAgeGUISystem();
+        sys->attr238 = g_ClientOptions->debugOptions.showRawFormattingTags;
+        bool r = g_clientExoApp->SetGUISystem(sys);
+        if (f250 != 0)
+        {
+            sys->SetGuiVisible(false);
+        }
+        return r;
+    }
+    GUI::NullGUISystem *n = new GUI::NullGUISystem();
+    return g_clientExoApp->SetGUISystem(n);
+}
+
 // The directory listing's cursor step (FindLanguageEntry 0x00409EA0 below).
 // FUNCTION: 0x004067F0 SmartData::MapMemberIteratorImpl<ECBase::ECHashMap<unsigned int,SmartData::IAttribute*,ECBase::ECHashParams<unsigned int>>>::MoveNext
 // FUNCTION: 0x00406800 SmartData::MapMemberIteratorImpl<ECBase::ECHashMap<unsigned int,SmartData::IAttribute*,ECBase::ECHashParams<unsigned int>>>::GetKey
@@ -1643,6 +1640,8 @@ void *SmartData::NamedMemberLookup<
 
 // Copies of the GImage copy constructors and vector deleting destructor emitted
 // in this Bucket B /EHsc unit (linked before libgfx.lib's non-/EHsc GImage.cpp).
+// Placed with GImage(const GImage&) first so GImage(const GImageBase&) (0x00407CD0)
+// emits before GImage(const GImage&) (0x00407D90) in COFF order.
 // FUNCTION: 0x00407D90
 GImage::GImage(const GImage &other) : GImageBase(other)
 {
@@ -1722,6 +1721,12 @@ void *SmartData::Attribute<
         GetMemberName(GetValueAddress(), key);
 }
 
+// FUNCTION: 0x00408280
+template <>
+ECBase::ECList<ECFileAccess::DirectoryEntry>::ECList(ECFileAccess::DirectoryEntry fallback) : defaultValue(fallback)
+{
+}
+
 // FUNCTION: 0x00409EA0
 bool __stdcall ECFileAccess::FindLanguageEntry(const ECBase::ECString *path, void *unused, ECBase::ECString *wanted,
                                                ECBase::ECDynArray<ECBase::ECString> *fallbacks, ECBase::ECString *out)
@@ -1765,12 +1770,6 @@ bool __stdcall ECFileAccess::FindLanguageEntry(const ECBase::ECString *path, voi
     return false;
 }
 
-// FUNCTION: 0x00408280
-template <>
-ECBase::ECList<ECFileAccess::DirectoryEntry>::ECList(ECFileAccess::DirectoryEntry fallback) : defaultValue(fallback)
-{
-}
-
 // The table's copy routine, out of line under the _Hash copy constructor (SetFromText 0x00413590 below).
 // FUNCTION: 0x0040ABF0 stdext::_Hash<stdext::_Hmap_traits<unsigned int,SmartData::IAttribute*>>::_Copy
 
@@ -1800,8 +1799,6 @@ Graphics::ISceneInstance *EclipseGame::CreateScene(bool createGuiScene, bool arg
     return scene;
 }
 
-Eclipse::UpdateTask *CreateUpdateTaskForVtable();
-
 // From src/App/0x0040DF70_EclipseGame_Create.cpp
 // FUNCTION: 0x0040DF70
 void *EclipseGame::Create(void *platform)
@@ -1809,6 +1806,11 @@ void *EclipseGame::Create(void *platform)
     EclipseGame *p = new EclipseGame((Eclipse::PlatformWin32 *)(platform));
     g_eclipseGame = p;
     return p;
+}
+
+template <> inline __declspec(noinline) int SmartData::Attribute<int, SmartData::NoMemberLookup>::Get() const throw()
+{
+    return value;
 }
 
 // FUNCTION: 0x0040DFF0
@@ -1939,6 +1941,8 @@ bool EclipseGame::InitializeGraphics()
     return false;
 }
 
+// Placed after InitializeGraphics so CreateScenes (0x0040AFE0) emits before
+// EclipseGame::EclipseGame..SetUpSources and InitializeGraphics (0x0040E4F0) emits after.
 // FUNCTION: 0x0040AFE0
 void EclipseGame::CreateScenes()
 {
@@ -2600,5 +2604,3 @@ void SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute 
 // FUNCTION: 0x00AD5210 `dynamic atexit destructor for 'g_resourceSourceSkipNames''
 // FUNCTION: 0x00ACE1E0 `dynamic initializer for 'DAT_00c1d1a4''
 // FUNCTION: 0x00AD5200 `dynamic atexit destructor for 'DAT_00c1d1a4''
-
-// FUNCTION: 0x00401D80 SmartData::IAttribute::~IAttribute
