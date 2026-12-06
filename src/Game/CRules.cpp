@@ -1,7 +1,7 @@
 // The original translation unit of the object 0x00A2CB60..0x00A2CE80 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
-#include "PCH/GamePCH.h"
+#include "PCH/CorePCH.h"
 #include <limits>
 #include "CRules.h"
 
