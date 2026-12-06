@@ -781,8 +781,8 @@ FxCompiledFaceGraph (+ `Update` 0x00A19B60, from the node-type table at 0x00B57B
 and two objects with no data after it: `FxQuat.cpp` (the FxQuat/FxVec3 serializers; one or two objects, unknown)
 and `FxAnimCurveKeys.cpp` (the key constructors, `operator=` and the key serializer 0x00A1C620).
 
-**Restored** (by hand; 13 files deleted): FxString, FxList, FxAnimGroup, FxAnimGroupList, FxArchiveDirectory,
-FxStringCopyConstruct, FxLinkDefs' annotated member; FxArray.cpp's 53 functions went to the units of the objects
+**Restored** (by hand): FxString, FxList, FxAnimGroup, FxAnimGroupList, FxArchiveDirectory and
+FxStringCopyConstruct merged and deleted, FxLinkDefs' annotated member moved, FxQuat.cpp new; FxArray.cpp's 53 functions went to the units of the objects
 that place them, all but 3. 0x00A16010 is now annotated on `FxFaceGraphNodeHash::Insert` (FxFaceGraph's object);
 `FxCompiledFaceGraphHash::Insert` is its fold, and still has to fold: with the hash-bucket appends defined in
 `FxCompiledFaceGraph.cpp` its code changes and the measuring link split the address again (name_splits 2 -> 3),
