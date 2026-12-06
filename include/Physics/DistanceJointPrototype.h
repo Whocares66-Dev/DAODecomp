@@ -12,10 +12,14 @@ struct DistanceJointPrototype : public JointPrototype
     virtual ~DistanceJointPrototype()
     {
     } // 0x008328A0 (scalar deleting destructor)
-    virtual void GetMemoryFootprint(int *size, int *other); // 0x00832880
-    virtual void *CreateJoint(ActorRef *a, ActorRef *b);    // 0x00834CA0
-    virtual JointPrototype *Clone();                        // 0x00833150
-    unsigned int GetFlags();                                // 0x00830D30
+    virtual void GetMemoryFootprint(int *size, int *other) // 0x00832880
+    {
+        *size = sizeof(*this);
+        *other = 0;
+    }
+    virtual void *CreateJoint(ActorRef *a, ActorRef *b); // 0x00834CA0
+    virtual JointPrototype *Clone();                     // 0x00833150
+    unsigned int GetFlags();                             // 0x00830D30
 
   private:
     float maxDistance;

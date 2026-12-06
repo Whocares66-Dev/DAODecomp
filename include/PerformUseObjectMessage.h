@@ -9,7 +9,6 @@ class PerformUseObjectMessage : public Messages::GameMessage
         targetId = 0;
         actionType = 0;
     }
-    PerformUseObjectMessage(const PerformUseObjectMessage &other);
     static void *Create();
     virtual void *GetType();
     virtual void *Clone();

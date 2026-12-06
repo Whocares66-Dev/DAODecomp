@@ -1,29 +1,35 @@
 // The original translation unit of the object 0x005AED20..0x005B0580 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
-// Physics' free functions: the PhysX conversions and the actor / shape
-// user-record accessors, in ascending exe address order.
-#ifndef WIN32
-#define WIN32
-#endif
-#pragma include_alias(                                                                                                 \
-    "NxMat34.h",                                                                                                       \
-    "C:/toolchains/physx281/PFiles/NVIDIA Corporation/NVIDIA PhysX SDK/v2.8.1/SDKs/Foundation/include/NxMat34.h")
-#pragma push_macro("min")
-#pragma push_macro("max")
-#undef min
-#undef max
-#include <NxPhysics.h>
-#pragma pop_macro("max")
-#pragma pop_macro("min")
 #include <new>
+#include <xmmintrin.h>
+#include <intrin.h>
 #include "VC8StringOperations.h"
 #include "GraphicsStructures/PHYToBlueprintBuilder.h"
+#include "GraphicsStructures/Object.h"
+#include "GraphicsStructures/ObjectNodeUsePoint.h"
+#include "Physics/ShapePrototype.h"
 #include "Physics/BoxShapePrototype.h"
 #include "Physics/CapsuleShapePrototype.h"
 #include "Physics/ConvexShapePrototype.h"
 #include "Physics/MeshShapePrototype.h"
 #include "Physics/SphereShapePrototype.h"
+#include "Physics/RigidBodyPrototype.h"
+#include "Physics/JointPrototype.h"
+#include "Physics/D6JointPrototype.h"
+#include "Physics/FixedJointPrototype.h"
+#include "Physics/PointInPlaneJointPrototype.h"
+#include "Physics/PointOnLineJointPrototype.h"
+#include "Physics/PrismaticJointPrototype.h"
+#include "Graphics/IMemoryFootprint.h"
+#include "ECBase/ECString.h"
+#include "ECBase/ECDynArray.h"
+#include "Quaternion.h"
+#include "Math/Vector3.h"
+#include "Math/Vector3f.h"
+#include "Math/Matrix4x4f.h"
+#include "Math/VectorUA4f.h"
+#pragma intrinsic(_ReadWriteBarrier)
 
 class JointDeleteView
 {
@@ -42,6 +48,8 @@ template __declspec(noinline) void ECBase::PoolString::resize(ECBase::PoolString
 template __declspec(noinline) void std::vector<unsigned int>::resize(size_type);
 
 template __declspec(noinline) void std::vector<unsigned int>::push_back(const unsigned int &);
+
+template __declspec(noinline) void std::vector<Physics::RigidBodyPrototype *>::resize(unsigned);
 
 template <>
 GraphicsStructures::ObjectBlueprint *Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint>::Get();
@@ -69,37 +77,11 @@ __declspec(noinline) void __fastcall CopyJointSpringDesc(void *, void *, float *
     d[2] = s[2];
 }
 
-} // namespace Physics
+void __stdcall CopyJointLimitSoftDesc(float *dest, float *src);
 
-#include "Physics/JointPrototype.h"
-#include "Physics/D6JointPrototype.h"
-#include "Physics/D6Joint.h"
-#include "Physics/PhysicsActor.h"
-#include "Physics/PhysicsScene.h"
-#include <xmmintrin.h>
-#include <intrin.h>
-#include "Graphics/IMemoryFootprint.h"
-#include "ECBase/ECString.h"
-#pragma intrinsic(_ReadWriteBarrier)
-
-namespace Physics
-{
-NxVec3 ToNxVec3(const float *value);
-
-void *__cdecl ToNxQuat(void *out, void *in);
-
-NxJointLimitSoftDesc ToNxJointLimitSoftDesc(const void *value);
-
-NxJointDriveDesc ToNxJointDriveDesc(const void *value);
-
-int ToNxD6JointMotion(int *motion);
-
-int ToNxJointProjectionMode(int *mode);
+void __stdcall CopyJointSpringDesc(float *dest, float *src);
 
 } // namespace Physics
-
-#include "Physics/FixedJoint.h"
-#include "Physics/FixedJointPrototype.h"
 
 // The executable folds this override into JointPrototype::GetMemoryFootprint.
 void Physics::FixedJointPrototype::GetMemoryFootprint(int *size, int *other)
@@ -108,27 +90,12 @@ void Physics::FixedJointPrototype::GetMemoryFootprint(int *size, int *other)
     *other = 0;
 }
 
-namespace Physics
-{
-NxVec3 __cdecl ToNxVec3(const float *v);
-
-// From
-// src/Physics/0x005AF270_Physics_FixedJointPrototype_FixedJointPrototype.cpp
-
-} // namespace Physics
-
-#include "Physics/PointInPlaneJoint.h"
-#include "Physics/PointInPlaneJointPrototype.h"
-
 // The executable folds this override into JointPrototype::GetMemoryFootprint.
 void Physics::PointInPlaneJointPrototype::GetMemoryFootprint(int *size, int *other)
 {
     *size = sizeof(*this);
     *other = 0;
 }
-
-#include "Physics/PointOnLineJoint.h"
-#include "Physics/PointOnLineJointPrototype.h"
 
 // The executable folds this override into JointPrototype::GetMemoryFootprint.
 void Physics::PointOnLineJointPrototype::GetMemoryFootprint(int *size, int *other)
@@ -137,17 +104,12 @@ void Physics::PointOnLineJointPrototype::GetMemoryFootprint(int *size, int *othe
     *other = 0;
 }
 
-#include "Physics/PrismaticJoint.h"
-#include "Physics/PrismaticJointPrototype.h"
-
 // The executable folds this override into JointPrototype::GetMemoryFootprint.
 void Physics::PrismaticJointPrototype::GetMemoryFootprint(int *size, int *other)
 {
     *size = sizeof(*this);
     *other = 0;
 }
-
-#include "Quaternion.h"
 
 class Axis3
 {
@@ -165,146 +127,6 @@ class Axis3
 class __declspec(align(16)) AlignedQuaternion : public Quaternion
 {
 };
-
-#pragma push_macro("min")
-#pragma push_macro("max")
-#undef min
-#undef max
-#include <NxController.h>
-#pragma pop_macro("max")
-#pragma pop_macro("min")
-#include "Physics/RigidBodyPrototype.h"
-#include "Eclipse/IGraphicsInternal.h"
-#include "Physics/ActorUserRecord.h"
-#include "Physics/ShapeUserRecord.h"
-#include "Physics/ISimulatable.h"
-#include "Physics/Contact.h"
-#include "GraphicsStructures/Object.h"
-#include "Math/Vector3.h"
-#include "Math/Vector3f.h"
-#include "Math/Matrix4x4f.h"
-#include "Math/VectorUA4f.h"
-#include "ECBase/ECDynArray.h"
-#include "ECBase/ECHashMap.h"
-#include "Physics/MaterialPrototype.h"
-#include "SmartData/Attribute.h"
-#include "GeodesicSphere.h"
-#include "Physics/PhysicsCloth.h"
-#include "Physics/MeshFootprint.h"
-#include "Console/Console.h"
-#include "Physics/PhysicsNxActorVariableSet.h"
-#include "Physics/ShapePrototype.h"
-
-// The records are built in place without an unwind entry (no matching placement
-// delete): the exe's setters call the constructor on operator new's result with
-// no exception frame.
-inline void *__cdecl operator new(size_t, Physics::ActorUserRecord *where) throw()
-{
-    return where;
-}
-
-inline void *__cdecl operator new(size_t, Physics::ShapeUserRecord *where) throw()
-{
-    return where;
-}
-
-namespace Physics
-{
-class PhysicsObject;
-
-GeodesicSphere *GetGeodesicSphere();
-
-void __stdcall CopyJointLimitSoftDesc(float *dest, float *src);
-
-void __stdcall CopyJointSpringDesc(float *dest, float *src);
-
-RigidBodyPrototype *__cdecl MakeBoxBodyPrototype(const Vector3f *shapeArg, const Vector3f *position,
-                                                 const Math::VectorUA4f *rotation);
-
-RigidBodyPrototype *MakeCapsuleBody(float radius, float height, float *pos, const Math::VectorUA4f &orientation);
-
-void *__cdecl GetControllerUser(NxActor *actor);
-
-PhysicsActor *__cdecl GetActorOwner(NxActor *actor);
-
-int __cdecl GetActorSoundMaterial(NxActor *actor);
-
-int __cdecl GetActorRoomId(NxActor *actor);
-
-void __cdecl SetActorObjectId(NxActor *actor, int objectId);
-
-void __cdecl SetActorOwner(NxActor *actor, void *owner);
-
-void __cdecl SetActorSoundMaterial(NxActor *actor, int soundMaterial);
-
-void __cdecl SetActorRoomId(NxActor *actor, int roomId);
-
-float __cdecl GetShapeVolume(NxShape *shape);
-
-unsigned char __cdecl GetShapeAllowEmitterSpawn(NxShape *shape);
-
-void *__cdecl GetShapeOwner(NxShape *shape);
-
-void __cdecl SetShapeVolume(NxShape *shape, float volume);
-
-void __cdecl SetShapeAllowEmitterSpawn(NxShape *shape, unsigned char allow);
-
-void __cdecl SetShapeOwner(NxShape *shape, void *owner);
-
-void __cdecl DestroyActorUserRecord(NxActor *actor);
-
-void __cdecl DestroyShapeUserRecord(NxShape *shape);
-
-unsigned int __cdecl GetActorObjectId(NxActor *actor);
-
-// the table in ecx (a thiscall caller's this), edx unused, the key on the stack
-void __fastcall EraseAndDeleteMaterialRecord(ECBase::ECHashMap<unsigned int, MaterialPrototype *> *table,
-                                             const unsigned int *unused, const unsigned int &key);
-
-// the shape slot in ecx (a thiscall caller's this), the margin on the stack
-NxShapeDesc *__fastcall MakeTriggerBoxShapeDesc(NxShape *const &shape, float margin);
-
-int __cdecl ToNxJointProjectionMode(int *mode);
-
-int __cdecl ToNxD6JointMotion(int *motion);
-
-int ToNxEnum(int *p);
-
-int __cdecl ToNxPlatform(int *platform);
-
-NxHeightFieldAxis __cdecl ToNxControllerUpAxis(int *axis);
-
-int __cdecl ToNxControllerAction(int *action);
-
-unsigned int __cdecl FromNxTriggerFlags(unsigned int *flags);
-
-unsigned long long __cdecl FromNxControllersHit(const NxControllersHit *hit);
-
-NxJointLimitDesc __cdecl ToNxJointLimitDesc(const float *in);
-
-NxJointDriveDesc __cdecl ToNxJointDriveDesc(const void *in);
-
-NxJointLimitSoftDesc __cdecl ToNxJointLimitSoftDesc(const void *in);
-
-NxMotorDesc __cdecl ToNxMotorDesc(const float *in);
-
-NxMeshData __cdecl CopyNamedDesc(const void *src);
-
-double *__cdecl ToNxExtendedVec3(double *out, const float *in);
-
-float *__cdecl ToNxVec3FromDoubles(float *out, const double *src);
-
-float *__cdecl ToNxVec3FromVector4(float *dst, const float *vector4);
-
-NxMat34 __cdecl ToNxMat34(const float *src);
-
-void *__cdecl FromNxMat34(void *outMatrix, void *nxMat34);
-
-} // namespace Physics
-
-template __declspec(noinline) void std::vector<Physics::RigidBodyPrototype *>::resize(unsigned);
-
-#include "GraphicsStructures/ObjectNodeUsePoint.h"
 
 // From
 // src/Physics/0x005AED20_GraphicsStructures_PHYToBlueprintBuilder_GetXml.cpp

@@ -9,11 +9,6 @@ class ShowAbilityHeaderMessage : public Messages::GameMessage
         abilityHeaderId = 0;
         abilityType = 0;
     }
-    ShowAbilityHeaderMessage(const ShowAbilityHeaderMessage &other) : Messages::GameMessage(other)
-    {
-        abilityHeaderId = other.abilityHeaderId;
-        abilityType = other.abilityType;
-    }
     static void *Create();
     virtual void *GetType();
     virtual void *Clone();

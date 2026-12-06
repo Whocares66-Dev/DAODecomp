@@ -6163,14 +6163,6 @@ void *SelectPartyMemberUnderCursorMessage::Create()
     return new SelectPartyMemberUnderCursorMessage();
 }
 
-inline PerformUseObjectMessage::PerformUseObjectMessage(const PerformUseObjectMessage &other)
-    : Messages::GameMessage(other)
-{
-    actorId = other.actorId;
-    targetId = other.targetId;
-    actionType = other.actionType;
-}
-
 // From src/Messaging/0x00776550_SelectHostileUnderCursorMessage_Create.cpp
 // FUNCTION: 0x00776550
 void *SelectHostileUnderCursorMessage::Create()
@@ -7360,14 +7352,14 @@ unsigned int RimLoadedMessage::GetType::s_guard;
 // GUI::GoToCodexMessage::Read (0x006092D0), the only copy the address library names.
 void RimLoadedMessage::Read(void *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadString(reinterpret_cast<ECBase::ECString *>(rimName.storage));
+    static_cast<Messages::DataStream *>(stream)->ReadString(&rimName);
 }
 
 // Read: the exe has one body for every message that reads a single string; the linker folds this with
 // GUI::GoToCodexMessage::Read (0x006092D0), the only copy the address library names.
 void RimUnloadedMessage::Read(void *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadString(reinterpret_cast<ECBase::ECString *>(name.storage));
+    static_cast<Messages::DataStream *>(stream)->ReadString(&name);
 }
 
 // From src/Messaging/0x00778730_UserTogglePauseMessage_Create.cpp
@@ -11239,25 +11231,26 @@ void __cdecl Messages::RegisterFactories()
 {
     REG_INLINE(PerformAbilityMessage)
     REG_INLINE(GiftItemMessage)
-    REG_INLINE(RequestTargetMessage) REG_INLINE(SkipDialogMessage) REG_INLINE(SelectResponseMessage) REG_INLINE(
-        SelectCharacterMessage) REG_INLINE(SelectNextCharacterMessage) REG_INLINE(SelectPreviousCharacterMessage)
-        REG_INLINE(SelectPartyMemberIndexMessage) REG_INLINE(ToggleFullPartySelectMessage) REG_INLINE(ToggleHoldPartyMessage) REG_INLINE(
-            SelectPartyMemberUnderCursorMessage) REG_INLINE(SelectHostileUnderCursorMessage) REG_INLINE(ShowPartyPickerMessage)
-            REG_INLINE(CenterOnMainPartyMemberMessage) REG_INLINE(CenterOnObjectUnderCursorMessage) REG_INLINE(
-                CenterOnObjectMessage) REG_INLINE(SetGameModeMessage) REG_INLINE(AcceptChantersQuestMessage)
-                REG_INLINE(ClearChanterBoardMessage) REG_INLINE(ApplyPartyPickerChangesMessage) REG_INLINE(
-                    WorldMapClosedMessage) REG_INLINE(WorldMapPreTransitionMessage) REG_INLINE(WorldMapSwapMapsMessage)
-                    REG_INLINE(MakeDonationMessage) REG_INLINE(MarkCodexAsReadMessage) REG_INLINE(MarkAllCodexAsReadMessage) REG_INLINE(
-                        PerformDefaultActionOnTargetMessage) REG_INLINE(PerformSecondaryActionOnTargetMessage)
-                        REG_INLINE(PreMoveCharacterToLocationMessage) REG_INLINE(MoveCharacterToLocationMessage) REG_INLINE(
-                            ToggleRunWalkMessage) REG_INLINE(ToggleTacticalCameraMessage) REG_INLINE(FocusCameraOnObject)
-                            REG_INLINE(CursorMovedMessage) REG_INLINE(GUICursorLeftButtonDownMessage) REG_INLINE(
-                                GUICursorLeftButtonUpMessage) REG_INLINE(GUICursorLeftButtonDblClickMessage)
-                                REG_INLINE(GUICursorMiddleButtonDownMessage) REG_INLINE(
-                                    GUICursorMiddleButtonUpMessage) REG_INLINE(GUICursorMiddleButtonDblClickMessage)
-                                    REG_INLINE(GUICursorRightButtonDownMessage) REG_INLINE(
-                                        GUICursorRightButtonUpMessage) REG_INLINE(GUICursorRightButtonDblClickMessage) REG_INLINE(GUICursorMovedMessage) REG_INLINE(GUICursorScrollUpMessage) REG_INLINE(GUICursorScrollDownMessage) REG_INLINE(ActivateLinearTargetModeMessage) REG_INLINE(ActivateAnalogTargetModeMessage) REG_INLINE(SelectNextHostileTargetMessage) REG_INLINE(SelectPreviousHostileTargetMessage) REG_INLINE(SelectNextUsableObjectMessage) REG_CALL(SelectPreviousUsableObjectMessage) REG_CALL(SelectNextCreatureTargetMessage) REG_CALL(SelectPreviousCreatureTargetMessage) REG_CALL(IsValidTargetMessage) REG_CALL(SetFullScreenGUIMessage) REG_CALL(ToggleFullScreenGUIMessage) REG_CALL(DisplayLastFullScreenGUIMessage) REG_CALL(HideFullScreenGUIMessage) REG_CALL(ToggleMainInterfaceMessage) REG_CALL(HideGUIScreenMessage) REG_CALL(PushGUIScreenMessage) REG_CALL(PopGUIScreenMessage) REG_CALL(ConsumeTutorialMessage) REG_CALL(CycleFullScreenGUILeftMessage) REG_CALL(CycleFullScreenGUIRightMessage) REG_CALL(SetSaveLoadModeMessage) REG_CALL(SaveGameMessage) REG_CALL(LoadGameMessage) REG_CALL(ResumeGameMessage) REG_CALL(LoadExternalSaveMessage) REG_CALL(DeleteSaveGameMessage)
-                                        REG_CALL(SaveKeyFrameMessage) REG_CALL(RefreshHeroesMessage) REG_CALL(RefreshHeroesForImportMessage) REG_CALL(
+    REG_INLINE(RequestTargetMessage)
+    REG_INLINE(SkipDialogMessage) REG_INLINE(SelectResponseMessage) REG_INLINE(SelectCharacterMessage) REG_INLINE(SelectNextCharacterMessage) REG_INLINE(
+        SelectPreviousCharacterMessage) REG_INLINE(SelectPartyMemberIndexMessage) REG_INLINE(ToggleFullPartySelectMessage) REG_INLINE(ToggleHoldPartyMessage) REG_INLINE(SelectPartyMemberUnderCursorMessage)
+        REG_INLINE(SelectHostileUnderCursorMessage) REG_INLINE(ShowPartyPickerMessage) REG_INLINE(CenterOnMainPartyMemberMessage) REG_INLINE(CenterOnObjectUnderCursorMessage) REG_INLINE(CenterOnObjectMessage) REG_INLINE(SetGameModeMessage) REG_INLINE(AcceptChantersQuestMessage) REG_INLINE(ClearChanterBoardMessage) REG_INLINE(ApplyPartyPickerChangesMessage) REG_INLINE(WorldMapClosedMessage) REG_INLINE(WorldMapPreTransitionMessage) REG_INLINE(WorldMapSwapMapsMessage) REG_INLINE(MakeDonationMessage) REG_INLINE(MarkCodexAsReadMessage) REG_INLINE(MarkAllCodexAsReadMessage) REG_INLINE(PerformDefaultActionOnTargetMessage) REG_INLINE(PerformSecondaryActionOnTargetMessage) REG_INLINE(PreMoveCharacterToLocationMessage) REG_INLINE(MoveCharacterToLocationMessage) REG_INLINE(
+            ToggleRunWalkMessage) REG_INLINE(ToggleTacticalCameraMessage) REG_INLINE(FocusCameraOnObject) REG_INLINE(CursorMovedMessage) REG_INLINE(GUICursorLeftButtonDownMessage) REG_INLINE(GUICursorLeftButtonUpMessage) REG_INLINE(GUICursorLeftButtonDblClickMessage)
+            REG_INLINE(GUICursorMiddleButtonDownMessage) REG_INLINE(
+                GUICursorMiddleButtonUpMessage) REG_INLINE(GUICursorMiddleButtonDblClickMessage) REG_INLINE(GUICursorRightButtonDownMessage)
+                REG_INLINE(GUICursorRightButtonUpMessage) REG_INLINE(GUICursorRightButtonDblClickMessage) REG_INLINE(
+                    GUICursorMovedMessage) REG_INLINE(GUICursorScrollUpMessage) REG_INLINE(GUICursorScrollDownMessage) REG_INLINE(ActivateLinearTargetModeMessage) REG_INLINE(ActivateAnalogTargetModeMessage)
+                    REG_INLINE(SelectNextHostileTargetMessage) REG_INLINE(SelectPreviousHostileTargetMessage) REG_INLINE(
+                        SelectNextUsableObjectMessage) REG_CALL(SelectPreviousUsableObjectMessage)
+                        REG_CALL(SelectNextCreatureTargetMessage) REG_CALL(
+                            SelectPreviousCreatureTargetMessage) REG_CALL(IsValidTargetMessage) REG_CALL(SetFullScreenGUIMessage)
+                            REG_CALL(ToggleFullScreenGUIMessage) REG_CALL(DisplayLastFullScreenGUIMessage) REG_CALL(HideFullScreenGUIMessage) REG_CALL(
+                                ToggleMainInterfaceMessage) REG_CALL(HideGUIScreenMessage) REG_CALL(PushGUIScreenMessage)
+                                REG_CALL(PopGUIScreenMessage) REG_CALL(ConsumeTutorialMessage) REG_CALL(CycleFullScreenGUILeftMessage) REG_CALL(
+                                    CycleFullScreenGUIRightMessage) REG_CALL(SetSaveLoadModeMessage) REG_CALL(SaveGameMessage)
+                                    REG_CALL(LoadGameMessage) REG_CALL(ResumeGameMessage) REG_CALL(
+                                        LoadExternalSaveMessage) REG_CALL(DeleteSaveGameMessage) REG_CALL(SaveKeyFrameMessage)
+                                        REG_CALL(RefreshHeroesMessage) REG_CALL(RefreshHeroesForImportMessage) REG_CALL(
                                             SelectHeroMessage) REG_CALL(DeleteHeroMessage)
                                             REG_CALL(UpdateHeroAppearanceMessage) REG_CALL(ImportHeroMessage) REG_CALL(CharGenUpdateBeardMessage) REG_CALL(
                                                 UsePlotActionMessage) REG_CALL(CameraZoomInMessage) REG_CALL(CameraZoomOutMessage)

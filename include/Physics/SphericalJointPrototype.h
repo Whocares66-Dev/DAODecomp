@@ -14,10 +14,14 @@ class SphericalJointPrototype : public JointPrototype
     {
     } // 0x00832AF0 scalar deleting destructor
 
-    unsigned int GetFlags();                                // 0x00830CF0
-    virtual void GetMemoryFootprint(int *size, int *extra); // 0x00832AD0
-    virtual void *CreateJoint(ActorRef *a, ActorRef *b);    // 0x00833A70
-    virtual JointPrototype *Clone();                        // 0x008334E0
+    unsigned int GetFlags();                               // 0x00830CF0
+    virtual void GetMemoryFootprint(int *size, int *extra) // 0x00832AD0
+    {
+        *size = sizeof(*this);
+        *extra = 0;
+    }
+    virtual void *CreateJoint(ActorRef *a, ActorRef *b); // 0x00833A70
+    virtual JointPrototype *Clone();                     // 0x008334E0
 
   private:
     struct Limit

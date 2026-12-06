@@ -21,25 +21,5 @@ class RimUnloadedMessage : public Messages::GameMessage
         static unsigned int s_guard;
     };
     static Messages::ClassInfo s_classInfo;
-    struct NameStorage
-    {
-        __declspec(align(4)) char storage[0x1c];
-        __forceinline NameStorage()
-        {
-            reinterpret_cast<ECBase::ECString *>(storage)->ECBase::ECString::ECString();
-        }
-        __forceinline NameStorage(const NameStorage &other)
-        {
-            reinterpret_cast<ECBase::ECString *>(storage)->ECBase::ECString::ECString(
-                *reinterpret_cast<const ECBase::ECString *>(other.storage));
-        }
-        __forceinline NameStorage(const ECBase::ECString &name)
-        {
-            reinterpret_cast<ECBase::ECString *>(storage)->ECBase::ECString::ECString(name);
-        }
-        __forceinline ~NameStorage()
-        {
-            reinterpret_cast<ECBase::ECString *>(storage)->~ECString();
-        }
-    } name;
+    ECBase::ECString name;
 };
