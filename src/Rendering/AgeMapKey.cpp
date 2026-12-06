@@ -44,18 +44,6 @@
 #include "GraphicsStructures/SpawnVolume.h"
 #include <vector>
 #include "GraphicsStructures/Array.h"
-#pragma hdrstop
-
-namespace GraphicsStructures
-{
-// FUNCTION: 0x0053DD20
-template <> inline __declspec(noinline) Vector3 &Array<Vector3>::operator[](unsigned int index)
-{
-    return data[index];
-}
-
-} // namespace GraphicsStructures
-
 #include "GraphicsStructures/TriangleIndices16.h"
 #include "Graphics/GraphicsDriver.h"
 #include "ECBase/ECDynArray.h"
@@ -69,6 +57,68 @@ template <> inline __declspec(noinline) Vector3 &Array<Vector3>::operator[](unsi
 #include "GraphicsStructures/EmitterSplatParameters.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "Math/PointUA4f.h"
+#include "Achievement.h"
+#include "CScriptEvent.h"
+#include "SaveGame.h"
+#include "AnimationEvent.h"
+#include "AddInItem.h"
+#include "AddInRecord.h"
+#include "CCModule.h"
+#include "ConversationRecord.h"
+#include "CreatureProperty.h"
+#include "CSAreaList.h"
+#include "DADM/PacketBuffer.h"
+#include "GameModePartyPicker.h"
+#include "GameModeRequest.h"
+#include "EC/Cutscene/Actor.h"
+#include "Graphics/MaterialShader.h"
+#include "GraphicsStructures/ModelExport.h"
+#include "GraphicsStructures/SpeedTreeForest.h"
+#include "GUI/GUIPaperdoll.h"
+#include "GUI/GUIScreenshotInfo.h"
+#include "GUI/HeadPreset.h"
+#include "HttpManager.h"
+#include "LockerDownloadRequest.h"
+#include "MapLocationConnection.h"
+#include "MapTrailPoint.h"
+#include "Multithreading/SynchSafePointer.h"
+#include "Graphics/Material.h"
+#include "Graphics/MaterialState.h"
+#include "GraphicsStructures/Mesh.h"
+#include "GraphicsStructures/Morph.h"
+#include "Multithreading/TaskQueue.h"
+#include "Offer.h"
+#include "Online/DatedRecord.h"
+#include "CameraControllerExplore.h"
+#include "PartyMemberRecord.h"
+#include "TintBlock.h"
+#include "PRCDownloadingContent.h"
+#include "PrereqItem.h"
+#include "Resources.h"
+#include "RIMTreeManager.h"
+#include "ScriptVariableTable.h"
+#include "SmartData/Attribute.h"
+#include "TlkString.h"
+#include "VfxManager.h"
+#include "Animation/BlendNode.h"
+#include "Animation/ClipContribution.h"
+#include "GraphicsStructures/ExportValue.h"
+#include "Multithreading/Thread.h"
+#include "Renderer/FrameBufferFilter.h"
+#include <utility>
+#include "ECBase/ECDynArrayOps.h"
+#include "AbilityInstance.h"
+#pragma hdrstop
+
+namespace GraphicsStructures
+{
+// FUNCTION: 0x0053DD20
+template <> inline __declspec(noinline) Vector3 &Array<Vector3>::operator[](unsigned int index)
+{
+    return data[index];
+}
+
+} // namespace GraphicsStructures
 
 namespace Physics
 {
@@ -143,58 +193,6 @@ namespace D3DDriver
 unsigned int VertexElementSizeOf(int);
 
 }
-
-#include "Achievement.h"
-#include "CScriptEvent.h"
-#include "SaveGame.h"
-#include "AnimationEvent.h"
-#include "AddInItem.h"
-#include "AddInRecord.h"
-#include "CCModule.h"
-#include "ConversationRecord.h"
-#include "CreatureProperty.h"
-#include "CSAreaList.h"
-#include "DADM/PacketBuffer.h"
-#include "GameModePartyPicker.h"
-#include "GameModeRequest.h"
-#include "EC/Cutscene/Actor.h"
-#include "Graphics/MaterialShader.h"
-#include "GraphicsStructures/ModelExport.h"
-#include "GraphicsStructures/SpeedTreeForest.h"
-#include "GUI/GUIPaperdoll.h"
-#include "GUI/GUIScreenshotInfo.h"
-#include "GUI/HeadPreset.h"
-#include "HttpManager.h"
-#include "LockerDownloadRequest.h"
-#include "MapLocationConnection.h"
-#include "MapTrailPoint.h"
-#include "Multithreading/SynchSafePointer.h"
-#include "Graphics/Material.h"
-#include "Graphics/MaterialState.h"
-#include "GraphicsStructures/Mesh.h"
-#include "GraphicsStructures/Morph.h"
-#include "Multithreading/TaskQueue.h"
-#include "Offer.h"
-#include "Online/DatedRecord.h"
-#include "CameraControllerExplore.h"
-#include "PartyMemberRecord.h"
-#include "TintBlock.h"
-#include "PRCDownloadingContent.h"
-#include "PrereqItem.h"
-#include "Resources.h"
-#include "RIMTreeManager.h"
-#include "ScriptVariableTable.h"
-#include "SmartData/Attribute.h"
-#include "TlkString.h"
-#include "VfxManager.h"
-#include "Animation/BlendNode.h"
-#include "Animation/ClipContribution.h"
-#include "GraphicsStructures/ExportValue.h"
-#include "Multithreading/Thread.h"
-#include "Renderer/FrameBufferFilter.h"
-#include <utility>
-#include "ECBase/ECDynArrayOps.h"
-#include "AbilityInstance.h"
 
 class Alert;
 

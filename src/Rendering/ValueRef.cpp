@@ -147,6 +147,19 @@
 #include "Renderer/FBIBindBackBuffer.h"
 #include "Renderer/FBIBindTarget.h"
 #include "GraphicsStructures/ObjectNode.h"
+// the exe sets no cleanup state around this new: its constructor (0x0045D3C0)
+// cannot throw (open: was its body visible here, in the original unit?)
+#define FBIAssignFloat32ToResource(resource, value) FBIAssignFloat32ToResource(resource, value) throw()
+#include "Renderer/FBIAssignFloat32ToResource.h"
+#undef FBIAssignFloat32ToResource
+#include "Renderer/IFBGenericSurfaceResource.h"
+
+template <> inline std::basic_string<wchar_t>::~basic_string()
+{
+    _Tidy(true);
+}
+
+#include "SmartData/AttributeFormatters.h"
 
 namespace Gff4
 {
@@ -1095,13 +1108,6 @@ void FrameBufferEffects::Add(void *effect, unsigned char sort)
 
 } // namespace Renderer
 
-// the exe sets no cleanup state around this new: its constructor (0x0045D3C0)
-// cannot throw (open: was its body visible here, in the original unit?)
-#define FBIAssignFloat32ToResource(resource, value) FBIAssignFloat32ToResource(resource, value) throw()
-#include "Renderer/FBIAssignFloat32ToResource.h"
-#undef FBIAssignFloat32ToResource
-#include "Renderer/IFBGenericSurfaceResource.h"
-
 namespace Renderer
 {
 bool __cdecl BindTargetToFilter(void *, void *, wchar_t *);
@@ -1571,13 +1577,6 @@ void __cdecl String::ToFloat(const ECBase::ECString &text, float *value)
     text.WriteTo(stream);
     stream >> *value;
 }
-
-template <> inline std::basic_string<wchar_t>::~basic_string()
-{
-    _Tidy(true);
-}
-
-#include "SmartData/AttributeFormatters.h"
 
 // FUNCTION: 0x00458520 String::FromFloat
 extern __declspec(selectany) void(__cdecl *const g_emit_String_FromFloat)(float *,

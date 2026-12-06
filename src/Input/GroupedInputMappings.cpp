@@ -82,6 +82,7 @@ inline Messages::Private::MessageHandler::MessageHandler()
 #include "Graphics/Material.h"
 #include "EC/Cutscene/Actor/ActionFrameBufferEffect.h"
 #include "Resource.h"
+#include "ECBase/ECDynArrayOps.h"
 
 // The array members the units that call them declare out of line (body-less `template<>` declarations) and the exe
 // emits as one COMDAT per element type. Explicit instantiations of the template's own bodies; where the exe's
@@ -1460,9 +1461,6 @@ void Eclipse::GroupedInputMappings::SaveToConfig(const ECBase::ECString &fileNam
                                                                      0);
     }
 }
-
-// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
-#include "ECBase/ECDynArrayOps.h"
 
 // From src/Input/0x00895DC0_Eclipse_GroupedInputMappings_Get.cpp
 // FUNCTION: 0x00895DC0
