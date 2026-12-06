@@ -1,10 +1,11 @@
 // The original translation unit of the object 0x007A1AE0..0x007ABCB0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
-#include "PCH/GamePCH.h"
 #define DAO_ANIMBASE_CLASS_DECLARED
 #define FADE_MAX(x) ((x) > 0.0f ? (x) : 0.0f)
 #define FADE_MIN(x) ((x) < 1.0f ? (x) : 1.0f)
+
+#include "PCH/GamePCH.h"
 #include "dao_vc8_intrin.h"
 #include <windows.h>
 #include <math.h>
@@ -601,6 +602,17 @@ typedef std::map<unsigned int, std::pair<unsigned int, unsigned int> > CombatPic
 // out of line in the exe: the tree's erase(first, last) 0x007A7EC0
 template __declspec(noinline) CombatPickMap::_Mybase::iterator CombatPickMap::_Mybase::erase(
     CombatPickMap::_Mybase::iterator first, CombatPickMap::_Mybase::iterator last);
+
+#include "StatsFloaty.h"
+#include "GUI/FloatyPool.h"
+
+// ~SubActionPool 0x007A7840 tears both arrays down through ECDynArray.h's
+// out-of-line destructor, which folds with vector::_Tidy (0x0046C760, one body
+// across pointer types).
+template __declspec(noinline) std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
+
+#include "Multithreading/ScopedLock.h"
+#include "ECBase/ECDynArrayOps.h"
 
 // Same original TU (0x007A1AE0):
 // InteractWithObject and ExecuteEffect rely on VC8 seeing that RemainingMs preserves EDX,
@@ -3407,6 +3419,30 @@ int CSSubActionHandler::Execute(void *owner, SubAction *subAction)
     return result;
 }
 
+// FUNCTION: 0x007A73F0
+template <> void ChunkPool<SubAction>::ReleaseAll()
+{
+    unsigned int i = 0;
+    if (usedCount > 0)
+    {
+        do
+        {
+            SubAction **ref;
+            if (i < records.Count())
+            {
+                ref = records.RawFirst() + i;
+            }
+            else
+            {
+                ref = &ECBase::ECDynArray<SubAction *>::s_default;
+            }
+            Release(ref);
+            ++i;
+        } while (i < usedCount);
+    }
+    usedCount = 0;
+}
+
 int __cdecl GetAbilityType(unsigned int ability, int hint);
 
 static __forceinline void DeliverNamedEvent(CCObject *owner, CScriptEvent *&event, const ECBase::ECString &name)
@@ -3511,6 +3547,22 @@ int CSSubActionHandler::UseAbility(SubAction *subAction, CCObject *owner)
     g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, creature->CGameObject_data.Get(),
                                                 creature->CGameObject_data.Get(), 10, e3);
     return 1;
+}
+
+// From src/Game/0x007A7840_SubActionPool_SubActionPool.cpp
+// FUNCTION: 0x007A7840
+template <> ChunkPool<SubAction>::~ChunkPool()
+{
+    ReleaseAll();
+    unsigned int i = 0;
+    if (((std::vector<unsigned int> *)this)->size() > 0)
+    {
+        do
+        {
+            ::operator delete(chunks[i]);
+            ++i;
+        } while (i < ((std::vector<unsigned int> *)this)->size());
+    }
 }
 
 // FUNCTION: 0x007A78F0
@@ -4202,6 +4254,16 @@ int CSSubActionHandler::MoveUpdate(CCCreature *__restrict creature, CDataArrays 
         return FilterMoveResult(creature, result);
     }
     return FilterMoveResult(creature, 0);
+}
+
+// From src/Game/0x007A98C0_SubActionPool_SubActionPool.cpp
+// FUNCTION: 0x007A98C0
+template <> ChunkPool<SubAction>::ChunkPool(unsigned int count) : chunks(0), records(0), usedCount(0), mutex(false, 0)
+{
+    if (count > 0)
+    {
+        Grow(count);
+    }
 }
 
 // FUNCTION: 0x007A99B0
