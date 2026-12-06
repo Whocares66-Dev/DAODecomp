@@ -3,7 +3,6 @@
 
 #include "PCH/CorePCH.h"
 #include "WideStringStream.h"
-
 // The original CpuFeatures translation unit, restored from the exe's layout:
 // its object runs from 0x004D2480 to 0x004D2640, after the Messages object
 // (Messages::FromText 0x004D2320) and before the WideStringStream object
