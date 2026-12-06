@@ -20,6 +20,13 @@ enum FieldTypeCode
 };
 } // namespace
 
+// File-scope constants in .rdata (0x00B24758..0x00B24767) immediately preceding MapLocationConnection's vftable.
+// External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
+extern const float kMapLocationFrameStep = 0.033333335f; // 0x00B24758
+extern const float kMapLocationEpsilon = 0.000001f;      // 0x00B2475C
+extern const float kMapLocationPi = 3.1415927f;          // 0x00B24760
+extern const float kMapLocationZero = 0.0f;              // 0x00B24764
+
 static __forceinline void AddFieldInline(Gff4::Template &t, unsigned int id, unsigned int value)
 {
     t.AddField(id, Gff4::FieldType(value));

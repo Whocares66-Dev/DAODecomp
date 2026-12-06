@@ -47,6 +47,13 @@ bool CRoom::EnsurePoolId(int index)
     return true;
 }
 
+// CRoom tuning constants in .rdata (0x00AFFFA4..0x00AFFFB3; 0x00AFFFB4 1e-6f and 0x00AFFFB8 PI are already emitted).
+// External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
+extern const float kRoomMinFadeStep = 0.01f;         // 0x00AFFFA4
+extern const float kRoomHalfDarkness = 0.5f;         // 0x00AFFFA8
+extern const float kRoomDarknessFadeDuration = 0.7f; // 0x00AFFFAC (StartDarknessFade)
+extern const float kRoomFullDarkness = 1.0f;         // 0x00AFFFB0
+
 extern const float DAT_00B58750;
 
 extern CClientExoApp *g_clientExoApp;
@@ -171,7 +178,7 @@ void CRoom::StartDarknessFade(int seen, int immediate)
         local_8 = DAT_00B58750;
         break;
     }
-    float dur = 0.7f;
+    float dur = kRoomDarknessFadeDuration;
     if (static_cast<unsigned char>(immediate) || (g_clientExoApp != 0 && g_clientExoApp->GetGameMode() == 9))
     {
         dur = 0.0f;

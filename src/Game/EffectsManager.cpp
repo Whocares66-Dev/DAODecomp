@@ -38,6 +38,11 @@ enum EffectType
 
 } // namespace
 
+// EffectsManager constants in .rdata (0x00B21150..0x00B21167; 0x00B21160 1e-6f is already in non-COMDAT .rdata).
+// External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
+extern const unsigned int kEffectsManagerSlotIndices[4] = {0, 1, 2, 3}; // 0x00B21150..0x00B2115F
+extern const float kEffectsManagerMaxVisualParam = 80.0f;               // 0x00B21164
+
 extern CClientOptions *g_ClientOptions;
 
 namespace

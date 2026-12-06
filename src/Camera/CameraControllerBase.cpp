@@ -14,7 +14,17 @@ extern const double g_cameraYawOffsetDegrees = 270.0;
 
 template __declspec(noinline) void std::list<unsigned int>::push_back(const unsigned int &value);
 
+// CameraControllerBase tuning constants in .rdata (0x00B24538..0x00B24553).
+// External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
+extern const float kCameraKeyTurnMin = 0.1f;       // 0x00B24538 (ReadInput)
+extern const float kCameraKeyTurnMax = 1.0f;       // 0x00B2453C
+extern const float kCameraKeyTurnAccel = 3.0f;     // 0x00B24540
+extern const float kCameraOrbitMouseScale = 0.04f; // 0x00B24544
+extern const float kCameraKeyZoomSpeed = 5.0f;     // 0x00B24548
+
 const float CameraControllerBase::s_noTargetHeight = -9999.0f;
+
+extern const float kCameraDefaultScale = 1.0f; // 0x00B24550
 
 float CameraControllerBase::s_inputCurveGainA = 1.25f;
 float CameraControllerBase::s_inputCurveGainB = 4.0f;
@@ -250,7 +260,7 @@ void CameraControllerBase::ReadInput(float *yaw, float *pitch, float *zoom, floa
             else if (lookLatched != 1 && InputIsDown(27))
             {
                 keyTurnRate = (float)(dt * 3.0 + keyTurnRate);
-                *yaw = keyTurnRate = (float)CLAMP(keyTurnRate, 0.1f, 1.0f);
+                *yaw = keyTurnRate = (float)CLAMP(keyTurnRate, kCameraKeyTurnMin, 1.0f);
             }
             else
                 keyTurnRate = 0.0f;

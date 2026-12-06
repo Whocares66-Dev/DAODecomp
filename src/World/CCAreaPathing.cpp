@@ -35,6 +35,12 @@ template <class T> static __forceinline typename std::vector<T>::size_type CallV
 #include "CWalkHitInfo.h"
 
 void __cdecl _invalid_parameter_noinfo();
+// CCAreaPathing constants in .rdata (0x00B1B7B4..0x00B1B7BF; 0x00B1B7B0 1e-6f is already in non-COMDAT .rdata).
+// External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
+extern const float kAreaPathingStepZLimit = 0.5f; // 0x00B1B7B4 (CCObject::RequestPath)
+extern const float kAreaPathingWalkMargin = 0.5f; // 0x00B1B7B8
+extern const float kAreaPathingZero = 0.0f;       // 0x00B1B7BC
+
 extern const double DAT_00B1B7D0;
 unsigned int g_randomSymmetricSeed;
 extern "C" void _ReadWriteBarrier();
@@ -812,12 +818,13 @@ int CCObject::RequestPath(CCCreature *creature, const Math::Vector4f *target, co
         scale = g_requestPathStepScale * scale;
         result = path->Step((float)(scale * 0.003000000026077032));
         if (result != 1 && result != 2 && result != 4 && result != 3 && result != 6 && result != 7 &&
-            fabs(start.z - goal.z) <= 0.5f)
+            fabs(start.z - goal.z) <= kAreaPathingStepZLimit)
         {
             CWalkHitInfo hit;
             float radius = path->parameters->radius;
             bool canWalk =
-                ((CCArea *)this)->WalkLine(*(::Vector3 *)&start, *(::Vector3 *)&goal, radius, 0.5f, &hit) == 1;
+                ((CCArea *)this)
+                    ->WalkLine(*(::Vector3 *)&start, *(::Vector3 *)&goal, radius, kAreaPathingStepZLimit, &hit) == 1;
             if (canWalk)
             {
                 path->Clear();

@@ -201,6 +201,10 @@ static __forceinline unsigned int CrcOf(const ECBase::ECString &s)
 
 template <> std::basic_string<wchar_t, std::char_traits<wchar_t>, std::allocator<wchar_t> >::basic_string();
 
+// ChunkTile constant in .rdata (0x00AFFE88; 0x00AFFE84 s_fadeSeconds and 0x00AFFE8C PI are already emitted).
+// External linkage keeps the non-COMDAT .rdata constant intact as in DAOrigins.exe.
+extern const float kChunkTileFadeDistanceSq = 2500.0f; // 0x00AFFE88
+
 // FUNCTION: 0x005CBC20
 float EC::TileFade::Begin()
 {
