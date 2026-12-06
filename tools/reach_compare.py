@@ -26,6 +26,7 @@ _HT = os.environ.get(
 
 sys.path.insert(0, _HT)
 from header_spans import reverse_closure  # noqa: E402
+from workgraph import _strip_decl_only_std  # noqa: E402
 
 NS_STD_RE = re.compile(r"\bnamespace\s+std\b")
 DEF_STD_RE = re.compile(
@@ -54,7 +55,9 @@ def is_standin_unit(tree, rel_file, standin_fn=None):
     if not p.is_file():
         return False
     text = p.read_text(encoding="utf-8", errors="replace")
-    clean = re.sub(r"//[^\n]*|/\*.*?\*/", "", text, flags=re.S)
+    # a `namespace std` block of only template<> declarations or noinline explicit instantiations is the accepted
+    # form (lint.py, workgraph.py), not a stand-in: losses in such a unit are clean losses
+    clean = re.sub(r"//[^\n]*|/\*.*?\*/", "", _strip_decl_only_std(text), flags=re.S)
     if (
         NS_STD_RE.search(clean)
         or DEF_STD_RE.search(clean)

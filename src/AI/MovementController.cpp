@@ -589,7 +589,7 @@ void MovementController::StepPosition(MovementUpdate *frame)
 // FUNCTION: 0x00A63E10
 bool MovementController::AdvanceWaypoint()
 {
-    ECBase::ECDynArray< ::Vector3> *w = &path->path->waypoints;
+    ECBase::ECDynArray<Pathfinding::Waypoint> *w = &path->path->waypoints;
     int first = (int)w->RawFirst();
     int count;
     if (first == 0)
@@ -633,7 +633,7 @@ float MovementController::DistanceToEnd(MovementUpdate *frame)
 {
     float result = 0.0f;
     MovementPath *p = path;
-    ECBase::ECDynArray< ::Vector3> *w = &p->path->waypoints;
+    ECBase::ECDynArray<Pathfinding::Waypoint> *w = &p->path->waypoints;
     ::Vector3 *first = w->RawFirst();
     MovementUpdate *f = (MovementUpdate *volatile &)frame;
     if ((first == 0 ? 0 : (int)(w->RawLast() - first)) > 0)

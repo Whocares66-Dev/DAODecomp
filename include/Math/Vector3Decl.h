@@ -39,13 +39,6 @@ struct Vector3
     __forceinline Vector3(float x_, float y_, float z_) : x(x_), y(y_), z(z_)
     {
     }
-    __forceinline Vector3 &operator=(const Vector3 &o)
-    {
-        x = o.x;
-        y = o.y;
-        z = o.z;
-        return *this;
-    }
 
     // the 12-byte zero vector (static 0x00C2C028), always called out of line; the
     // 16-byte one (0x00465770, inlined or called) is Vector3f::Zero
