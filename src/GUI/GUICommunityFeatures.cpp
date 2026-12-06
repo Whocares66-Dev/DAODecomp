@@ -3,29 +3,17 @@
 
 #include "PCH/GUIPCH.h"
 #include "GUI/GUICommunityFeatures.h"
-#include "GUI/GUIScreenshotInfo.h"
 #include "GUI/DragonAgeGUISystem.h"
 #include "GUI/DialogBoxClosedMessage.h"
-#include "ECBase/ECDynArray.h"
-#include "ECBase/ECString.h"
 #include "ECBase/ECListDirectoryEntry.h"
-#include "ECFileAccess/Aliases.h"
-#include "ECFileAccess/DirectoryEntry.h"
-#include "ECFileAccess/ImageTextInfo.h"
 #include "ECFileAccess/JPGFileAccess.h"
-#include "SmartData/Attribute.h"
 #include "SmartData/TokenManager.h"
 #include "CClientExoApp.h"
-#include "CClientOptions.h"
 #include "EclipseGame.h"
-#include "OnlineFeatures.h"
 #include "LockerManager.h"
-#include "LockerUploadRequest.h"
-#include "LocString.h"
 #include "PopupData.h"
 #include "MessageRegistry.h"
 #include "Messages/MessageFactoryRegistry.h"
-#include "Messages/Private/MessageHandler.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #include "ClearAchievementStatusMessage.h"
 #include "DeleteSelectedScreenshotsMessage.h"
@@ -39,9 +27,6 @@
 #include "SelectScreenshotMessage.h"
 #include "UnselectAllScreenshotsMessage.h"
 #include "UploadSelectedScreenshotsMessage.h"
-#include <map>
-#include <vector>
-#include "ECBase/ECDynArrayOps.h"
 
 Messages::ClassInfo GUI::GUICommunityFeatures::s_classInfo = {-1, 0};
 
@@ -265,8 +250,6 @@ class Archive
     virtual void Slot12();
     virtual void Slot13(void *p);
 };
-
-#include "Messages/DataStream.h"
 
 Messages::ClassInfo RetrieveAchievementInfoMessage::s_classInfo = {-1, 0};
 
@@ -1001,11 +984,17 @@ bool GUI::GUICommunityFeatures::HandleMessage_DeleteSelectedScreenshotsMessage(
 
 // The achievement list's out-of-line At (its default element 0x00C34068 is the one this file's achievement
 // lists use).
+// FUNCTION: 0x00621ED0 SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::operator+=
+
 // FUNCTION: 0x00621EF0 ECBase::ECDynArray<OnlineFeatures::Achievement*>::At
 template void *ECBase::ECDynArray<OnlineFeatures::Achievement *>::At(unsigned int);
 
 // From
 // src/GUI/0x00622010_GUI_GUICommunityFeatures_HandleMessage_ClearAchievementStatusMessage.cpp
+// FUNCTION: 0x00621F20 SmartData::Attribute<GUI::GUICommunityFeatures::GUIAchievementInfo *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute<GUI::GUICommunityFeatures::GUIAchievementInfo *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>
+// FUNCTION: 0x00621F60 SmartData::Attribute<GUI::GUICommunityFeatures::GUIAchievementInfo *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute<GUI::GUICommunityFeatures::GUIAchievementInfo *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>
+// FUNCTION: 0x00621FC0 ECBase::ECDynArray<GUI::GUIScreenshotInfo *>::At
+
 // FUNCTION: 0x00622010
 bool GUI::GUICommunityFeatures::HandleMessage_ClearAchievementStatusMessage(
     const ::ClearAchievementStatusMessage &message)
@@ -1202,10 +1191,6 @@ GUI::GUICommunityFeatures::tagFilterData::tagFilterData(ECBase::ECString name, S
 // tagFilterData declares no destructor: the compiler-generated one (no vftable
 // stores, as in the exe) is emitted here.
 // FUNCTION: 0x006231C0 GUI::GUICommunityFeatures::tagFilterData::~tagFilterData
-void EmitGUICommunityFeaturestagFilterDataDestructor(GUI::GUICommunityFeatures::tagFilterData *object)
-{
-    object->GUI::GUICommunityFeatures::tagFilterData::~tagFilterData();
-}
 
 // From
 // src/GUI/0x00623240_GUI_GUICommunityFeatures_HandleMessage_SelectScreenshotMessage.cpp
@@ -1470,7 +1455,7 @@ GUI::GUIScreenshotInfo::GUIScreenshotInfo()
 }
 
 // FUNCTION: 0x00623FE0
-GUI::GUIScreenshotInfo::~GUIScreenshotInfo()
+inline GUI::GUIScreenshotInfo::~GUIScreenshotInfo()
 {
 }
 
@@ -1489,7 +1474,7 @@ GUI::GUICommunityFeatures::GUIAchievementInfo::GUIAchievementInfo()
 // From
 // src/GUI/0x006243D0_GUI_GUICommunityFeatures_GUIAchievementInfo_GUIAchievementInfo.cpp
 // FUNCTION: 0x006243D0
-GUI::GUICommunityFeatures::GUIAchievementInfo::~GUIAchievementInfo()
+inline GUI::GUICommunityFeatures::GUIAchievementInfo::~GUIAchievementInfo()
 {
 }
 
@@ -1613,7 +1598,7 @@ GUI::GUICommunityFeatures::~GUICommunityFeatures()
 
 // From src/GUI/0x00624FA0_GUI_GUICommunityFeatures_GetClassInfo.cpp
 // FUNCTION: 0x00624FA0
-Messages::ClassInfo *GUI::GUICommunityFeatures::GetClassInfo()
+inline Messages::ClassInfo *GUI::GUICommunityFeatures::GetClassInfo()
 {
     return StaticClassInfo();
 }
@@ -1822,6 +1807,19 @@ void GUI::GUICommunityFeatures::RefreshData()
 }
 
 // From src/GUI/0x006264D0_GUI_GUICommunityFeatures_ReadScreenshotInfoAt.cpp
+// FUNCTION: 0x00625BD0 MessageFactoryRegistry::RegisterText<RetrieveAchievementListMessage>
+// FUNCTION: 0x00625C90 MessageFactoryRegistry::RegisterText<RetrieveAchievementInfoMessage>
+// FUNCTION: 0x00625D50 MessageFactoryRegistry::RegisterText<ClearAchievementStatusMessage>
+// FUNCTION: 0x00625E10 MessageFactoryRegistry::RegisterText<RetrieveScreenshotListMessage>
+// FUNCTION: 0x00625ED0 MessageFactoryRegistry::RegisterText<SelectScreenshotMessage>
+// FUNCTION: 0x00625F90 MessageFactoryRegistry::RegisterText<UploadSelectedScreenshotsMessage>
+// FUNCTION: 0x00626050 MessageFactoryRegistry::RegisterText<DeleteSelectedScreenshotsMessage>
+// FUNCTION: 0x00626110 MessageFactoryRegistry::RegisterText<UnselectAllScreenshotsMessage>
+// FUNCTION: 0x006261D0 MessageFactoryRegistry::RegisterText<ScreenshotInfoChangedMessage>
+// FUNCTION: 0x00626290 MessageFactoryRegistry::RegisterText<GUICanDeleteSSMessage>
+// FUNCTION: 0x00626350 MessageFactoryRegistry::RegisterText<FilterScreenshotListMessage>
+// FUNCTION: 0x00626410 MessageFactoryRegistry::RegisterText<LoadScreenshotInfoMessage>
+
 // FUNCTION: 0x006264D0
 void GUI::GUICommunityFeatures::ReadScreenshotInfoAt(int index)
 {
@@ -2175,39 +2173,5 @@ void GUI::GUICommunityFeatures::RegisterClass()
         GUICommunityFeatures::RegisterMessageHandlers();
     }
 }
-
-// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
-
-// FUNCTION: 0x00621FC0 ECBase::ECDynArray<GUI::GUIScreenshotInfo *>::At
-
-// FUNCTION: 0x00621ED0 SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::operator+=
-
-// FUNCTION: 0x00621F20 SmartData::Attribute<GUI::GUICommunityFeatures::GUIAchievementInfo *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute<GUI::GUICommunityFeatures::GUIAchievementInfo *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>
-
-// FUNCTION: 0x00621F60 SmartData::Attribute<GUI::GUICommunityFeatures::GUIAchievementInfo *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute<GUI::GUICommunityFeatures::GUIAchievementInfo *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>
-
-// FUNCTION: 0x00625BD0 MessageFactoryRegistry::RegisterText<RetrieveAchievementListMessage>
-
-// FUNCTION: 0x00625C90 MessageFactoryRegistry::RegisterText<RetrieveAchievementInfoMessage>
-
-// FUNCTION: 0x00625D50 MessageFactoryRegistry::RegisterText<ClearAchievementStatusMessage>
-
-// FUNCTION: 0x00625E10 MessageFactoryRegistry::RegisterText<RetrieveScreenshotListMessage>
-
-// FUNCTION: 0x00625ED0 MessageFactoryRegistry::RegisterText<SelectScreenshotMessage>
-
-// FUNCTION: 0x00625F90 MessageFactoryRegistry::RegisterText<UploadSelectedScreenshotsMessage>
-
-// FUNCTION: 0x00626050 MessageFactoryRegistry::RegisterText<DeleteSelectedScreenshotsMessage>
-
-// FUNCTION: 0x00626110 MessageFactoryRegistry::RegisterText<UnselectAllScreenshotsMessage>
-
-// FUNCTION: 0x006261D0 MessageFactoryRegistry::RegisterText<ScreenshotInfoChangedMessage>
-
-// FUNCTION: 0x00626290 MessageFactoryRegistry::RegisterText<GUICanDeleteSSMessage>
-
-// FUNCTION: 0x00626350 MessageFactoryRegistry::RegisterText<FilterScreenshotListMessage>
-
-// FUNCTION: 0x00626410 MessageFactoryRegistry::RegisterText<LoadScreenshotInfoMessage>
 
 // FUNCTION: 0x0068F840 ECBase::ECDynArray<GUI::GUIScreenshotInfo *>::DestroyAll

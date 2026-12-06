@@ -1,14 +1,8 @@
 #include "PCH/GUIPCH.h"
 #include "GUI/GUIScene.h"
 #include "GUI/GUISystem.h"
-#include "GUI/GUIManager.h"
-#include "IGUISystem.h"
 #include "CClientExoApp.h"
 #include "Eclipse/IGraphicsInternal.h"
-#include "SmartData/SmartObject.h"
-#include "SmartData/Attribute.h"
-#include "Messages/Observer.h"
-#include "ECBase/ECString.h"
 
 Messages::ClassInfo GUI::GUIScene::s_classInfo = {-1, 0};
 
@@ -85,7 +79,7 @@ GUI::GUIScene::~GUIScene()
 }
 
 // FUNCTION: 0x00A55A70
-void GUI::GUIScene::OnNotify(void *message)
+inline void GUI::GUIScene::OnNotify(void *message)
 {
     if (message == &cached)
     {

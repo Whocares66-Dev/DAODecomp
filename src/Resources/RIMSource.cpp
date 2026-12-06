@@ -9,7 +9,6 @@
 #include "ECResMan/ReadRequest.h"
 #include "ECResMan/ResMan.h"
 #include "ECMemory/PoolScope.h"
-#include "ECMemory/Pools.h"
 #include "Multithreading/ThreadManager.h"
 #include "Compression.h"
 #include "TexManager.h"
@@ -32,14 +31,9 @@ inline PoolScope::~PoolScope()
 
 } // namespace ECMemory
 
-#include "ECResMan/ResourceSource.h"
-#include "ECResMan/NameList.h"
-
 template __declspec(noinline) void std::list<ECBase::ECString>::push_back(const ECBase::ECString &);
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
-
-#include <stddef.h>
 
 namespace
 {
@@ -65,21 +59,8 @@ typedef char RIMResourceSourceOffset_mutex[offsetof(RIMResourceSourceLayout, mut
 
 } // namespace
 
-#include "ECBase/ECString.h"
-#include "ECResMan/ErfSource.h"
 #include "ResourceArray.h"
-#include <new>
-#include "CBWCXor.h"
-#include "CBWCBlowFish.h"
-#include "ECFileAccess/Aliases.h"
-#include "dao_vc8_intrin.h"
-#include "ECResMan/ReadRequestTask.h"
-#include "MD5.h"
-#include <string.h>
-#include "ECResMan/TypeList.h"
 #include "Renderer/SOSemanticOverride.h"
-#include "Resource.h"
-#include "WStringMap.h"
 
 extern ECBase::ECString g_emptyString;
 extern const unsigned int DAT_00AF0444;
@@ -544,11 +525,6 @@ inline __declspec(noinline) Resource *&ECBase::ECHashMap<ECBase::ECString *, Res
 
 // FUNCTION: 0x004CDA60 std::vector<Resource>::resize
 
-int ECResMan::ErfSource::GetSortRank()
-{
-    return 3;
-}
-
 static __forceinline unsigned int GetLength(const Resource *r)
 {
     return r->length;
@@ -575,7 +551,13 @@ ECResMan::ErfSource::ErfSource()
 {
 }
 
-// FUNCTION: 0x004CE240
+// FUNCTION: 0x004CE240 ECResMan::ErfSource::GetSortRank
+inline int ECResMan::ErfSource::GetSortRank()
+{
+    return 3;
+}
+
+// folded in the exe with ECResMan::ErfSource::GetSortRank (0x004CE240)
 int Renderer::SOSemanticOverride::Get()
 {
     return 3;

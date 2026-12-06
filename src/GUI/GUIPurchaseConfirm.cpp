@@ -4,7 +4,6 @@
 #include "CancelPurchaseMessage.h"
 #include "ConfirmPurchaseMessage.h"
 #include "ContentManager.h"
-#include "ECBase/ECString.h"
 #include "EclipseGame.h"
 #include "IGUISystem.h"
 #include "MessageRegistry.h"
@@ -13,7 +12,6 @@
 #include "OfferManager.h"
 #include "OnlineFeatures.h"
 #include "SmartData/TokenManager.h"
-#include <string.h>
 
 inline Messages::Private::MessageHandler::MessageHandler()
 {

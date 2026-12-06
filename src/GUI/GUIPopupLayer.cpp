@@ -1,12 +1,10 @@
 #include "PCH/GUIPCH.h"
-#include "ECBase/ECStringHashParams.h"
 #include "GUI/GUIPopupLayer.h"
 #include "AIMaster.h"
 #include "CCModule.h"
 #include "CClientExoApp.h"
 #include "CScriptEvent.h"
 #include "GUI/DialogBoxClosedMessage.h"
-#include "IGUISystem.h"
 #include "MessageRegistry.h"
 #include "Messages/MessageFactoryRegistry.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
@@ -98,7 +96,7 @@ GUI::GUIPopupLayer::~GUIPopupLayer()
 }
 
 // FUNCTION: 0x00709610
-Messages::ClassInfo *GUI::GUIPopupLayer::GetClassInfo()
+inline Messages::ClassInfo *GUI::GUIPopupLayer::GetClassInfo()
 {
     return StaticClassInfo();
 }
@@ -179,7 +177,7 @@ void GUI::GUIPopupLayer::RegisterMessageHandlers()
 }
 
 // FUNCTION: 0x00709B20
-void GUI::GUIPopupLayer::RegisterClass()
+inline void GUI::GUIPopupLayer::RegisterClass()
 {
     if (StaticClassInfo()->id == -1)
     {

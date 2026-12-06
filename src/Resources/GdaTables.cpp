@@ -29,7 +29,6 @@ typedef stdext::_Hmap_traits<ECBase::ECString, int, AnimIdHash::key_compare, Ani
 template <> __forceinline AnimIdHashTraits::_Hmap_traits(const key_compare &) : comp()
 {
 }
-template __declspec(noinline) AnimIdHash::size_type AnimIdHash::erase(const ECBase::ECString &);
 
 extern CRules *g_rules;
 
@@ -247,6 +246,9 @@ unsigned char GdaTables::HasAnimName(int animId)
 // FUNCTION: 0x005CADD0 stdext::_Hash<stdext::_Hmap_traits<ECBase::ECString, ECBase::ECDynArray<unsigned int> *> >::_Hash
 template __declspec(noinline) PoolHash::_Hash(const key_compare &, const allocator_type &);
 
+// FUNCTION: 0x005CB3F0 StringMap<int,ECBase::ECString>::StringMap<int,ECBase::ECString>
+// FUNCTION: 0x005CB460 StringMap<int,ECBase::ECString>::Insert
+
 // FUNCTION: 0x005CB4F0
 unsigned char GdaTables::LoadAnimNames()
 {
@@ -350,5 +352,3 @@ template unsigned char IdMap<ECBase::ECString, int>::Insert(int *, const ECBase:
 
 // FUNCTION: 0x00AD0100 `dynamic initializer for 'DAT_00c32758''
 // FUNCTION: 0x00AD0110 `dynamic initializer for 'DAT_00c32708''
-
-// FUNCTION: 0x005CB460 StringMap<int,ECBase::ECString>::Insert

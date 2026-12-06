@@ -1,8 +1,6 @@
 
 #include "PCH/GUIPCH.h"
 #include "AddInDetailsMessage.h"
-#include "ECBase/ECString.h"
-#include "Messages/DataStream.h"
 #include "AddInStatusMessage.h"
 
 Messages::ClassInfo AddInDetailsMessage::s_classInfo = {-1, 0};
@@ -17,21 +15,14 @@ unsigned int AddInDetailsMessage::GetType::s_guard;
 #include "EclipseGame.h"
 #include "OnlineFeatures.h"
 #include "ContentManager.h"
-#include "AddInsManager.h"
 #include "PopupData.h"
-#include "PRCInstalledContent.h"
 #include "MessageRegistry.h"
 #include "Messages/MessageFactoryRegistry.h"
-#include "Messages/Private/MessageHandler.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #include "AddInDisableMessage.h"
 #include "AddInEnableMessage.h"
 #include "GoToRedeemCodeMessage.h"
 #include "GUIPRCDialogResultMessage.h"
-#include "LocString.h"
-#include "ECBase/ECDynArray.h"
-#include "GUI/GUILogin.h"
-#include "IGUISystem.h"
 
 namespace Messages
 {
@@ -54,18 +45,6 @@ extern "C" void _ReadWriteBarrier();
 class PRCInstalledContent;
 
 typedef ECBase::ECDynArray<PRCInstalledContent *> ContentArray;
-
-#include "ListItemLocation.h"
-#include <vector>
-#include "ListItemIteratorImpl.h"
-#include "ItemMove.h"
-#include "CCItem.h"
-#include "SmartData/Attribute.h"
-#include "Gff4/BlockRef.h"
-#include "ItemLocation.h"
-#include "Gff4/Template.h"
-#include "ItemLocationKey.h"
-#include "ECBase/ECDynArrayOps.h"
 
 extern unsigned int g_inventoryFlags;
 
@@ -749,7 +728,7 @@ void GUI::GUIContentManager::RegisterHandler_GUIPRCDialogResultMessage()
 }
 
 // FUNCTION: 0x00723E20
-SmartData::SmartObject *GUI::GUIContentManager::Clone()
+inline SmartData::SmartObject *GUI::GUIContentManager::Clone()
 {
     return new GUIContentManager(*this);
 }
