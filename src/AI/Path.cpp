@@ -247,7 +247,16 @@ Pathfinding::Path::~Path()
     Free();
 }
 
-// The waypoint array's copies, emitted by this unit (the element's own operator= copies with fld/fstp)
+// The waypoint array's members and copies, emitted by this unit (the element's own operator= copies with fld/fstp;
+// At 0x00A47520 is the only reader of the array's s_default 0x00C4C0C4)
+// FUNCTION: 0x00A47520 ECBase::ECDynArray<Pathfinding::Waypoint>::At
+template void *ECBase::ECDynArray<Pathfinding::Waypoint>::At(unsigned int);
+
+// FUNCTION: 0x00A47560 std::_Copy_opt<Pathfinding::Waypoint *,Pathfinding::Waypoint *>
+template Pathfinding::Waypoint *std::_Copy_opt<Pathfinding::Waypoint *, Pathfinding::Waypoint *>(
+    Pathfinding::Waypoint *, Pathfinding::Waypoint *, Pathfinding::Waypoint *, std::random_access_iterator_tag,
+    std::_Nonscalar_ptr_iterator_tag, std::_Range_checked_iterator_tag);
+
 // FUNCTION: 0x00A475C0 std::_Copy_backward_opt<Pathfinding::Waypoint *,Pathfinding::Waypoint *>
 template Pathfinding::Waypoint *std::_Copy_backward_opt<Pathfinding::Waypoint *, Pathfinding::Waypoint *>(
     Pathfinding::Waypoint *, Pathfinding::Waypoint *, Pathfinding::Waypoint *, std::random_access_iterator_tag,
@@ -264,3 +273,12 @@ template Pathfinding::Waypoint *stdext::_Unchecked_move_backward<Pathfinding::Wa
 
 // FUNCTION: 0x00A478E0 ECBase::ECDynArray<Pathfinding::Waypoint>::RemoveAt
 template void ECBase::ECDynArray<Pathfinding::Waypoint>::RemoveAt(unsigned int);
+
+// FUNCTION: 0x00A479A0 ECBase::ECDynArray<Pathfinding::Waypoint>::RemoveRange
+template void ECBase::ECDynArray<Pathfinding::Waypoint>::RemoveRange(unsigned int, unsigned int);
+
+// FUNCTION: 0x00A480A0 ECBase::ECDynArray<Pathfinding::Waypoint>::InsertAt
+template void ECBase::ECDynArray<Pathfinding::Waypoint>::InsertAt(const Pathfinding::Waypoint &, unsigned int);
+
+// FUNCTION: 0x00A48130 ECBase::ECDynArray<Pathfinding::Waypoint>::Clear
+template void ECBase::ECDynArray<Pathfinding::Waypoint>::Clear(bool);

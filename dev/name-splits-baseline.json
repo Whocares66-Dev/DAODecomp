@@ -1,9 +1,6 @@
 {
- "count": 1,
- "by_kind": {
-  "code": 1,
-  "code: several names": 1
- },
+ "count": 0,
+ "by_kind": {},
  "unproven_refs": 0,
  "unproven_by_how": {},
  "type_mismatches": 0,

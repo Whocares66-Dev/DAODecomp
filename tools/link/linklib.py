@@ -894,6 +894,23 @@ def read_map(path):
     return out, base
 
 
+def read_absolute(path):
+    """The addresses of the map's absolute symbols (the gap object's, at the exe's addresses)."""
+    out = set()
+    for line in Path(path).read_text(errors="replace").splitlines():
+        p = line.split()
+        if len(p) >= 3 and p[0].startswith("0000:") and re.fullmatch(r"[0-9a-fA-F]{8}", p[2]):
+            out.add(int(p[2], 16))
+    return out
+
+
+def _target(i):
+    """A direct call or jump's target, else None."""
+    if i.mnemonic.startswith(("call", "j")) and re.fullmatch(r"0x[0-9a-f]+", i.op_str):
+        return int(i.op_str, 16)
+    return None
+
+
 def _norm(insns, start, size):
     out = []
     for i in insns:
@@ -944,6 +961,10 @@ class Comparer:
         for n, a in entries:
             self.where[n].append(a)
         self.addrs = sorted({a for _, a in entries})
+        # The gap object's absolute symbols (exe addresses) reach our image as rel32 targets at base + address: a
+        # call or jump to one can land inside the function being compared and must stay an outside target.
+        base = self.ours.OPTIONAL_HEADER.ImageBase
+        self.gap_targets = {base + a for a in read_absolute(mapfile)}
 
     def _read(self, pe, address, size):
         try:
@@ -993,6 +1014,9 @@ class Comparer:
         orig = list(self.md.disasm(exe_norm, address))
         mine = list(self.md.disasm(our_norm, a))
         no, nm = _norm(orig, address, size), _norm(mine, a, size)
+        for j, (x, y, i) in enumerate(zip(no, nm, mine, strict=False)):
+            if x != y and x.endswith(" EXT") and i.mnemonic == x.split()[0] and _target(i) in self.gap_targets:
+                nm[j] = x
         if no != nm:
             k = next(
                 (j for j, (x, y) in enumerate(zip(no, nm, strict=False)) if x != y),
