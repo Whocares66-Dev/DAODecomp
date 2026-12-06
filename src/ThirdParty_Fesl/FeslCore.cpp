@@ -569,7 +569,7 @@ extern LegacyCommand g_achiCmdAchievementStatusChange;
 #include "Fesl/AchievementGroupDefinition.h"
 #include "Fesl/FeslUnknown_00426370.h"
 
-__forceinline Fesl::TagFieldReader::~TagFieldReader()
+Fesl::TagFieldReader::~TagFieldReader()
 {
 }
 
@@ -855,12 +855,13 @@ static __forceinline void NotifyConnected(TransactorImpl *transactor)
 
 #include "Fesl/FeslStatService.h"
 
-namespace Fesl
-{
 // FUNCTION: 0x0041CAF0
 Fesl::IntrusiveList::IntrusiveList() : count(0), head(0), tail(0)
 {
 }
+
+namespace Fesl
+{
 // FUNCTION: 0x0041CB10 Fesl::NullLogger::vf10
 // FUNCTION: 0x0041CB20 Fesl::NullLogger::vf18
 
@@ -2341,7 +2342,7 @@ Fesl::ConnectionManagerImpl *FUN_0041E260()
 namespace Fesl
 {
 // FUNCTION: 0x0041E270 Fesl::UserInfo::`scalar deleting destructor'
-inline UserInfo::~UserInfo()
+UserInfo::~UserInfo()
 {
 }
 inline UserInfo::UserInfo()
@@ -4797,7 +4798,7 @@ template void FeslIntVectorBase::DoFree(int *, FeslIntVectorBase::size_type);
 namespace Fesl
 {
 // FUNCTION: 0x00421610 Fesl::RegisteredService::`scalar deleting destructor'
-inline RegisteredService::~RegisteredService()
+RegisteredService::~RegisteredService()
 {
 }
 __forceinline RegisteredService::RegisteredService() : next(0), previous(0)
@@ -4820,7 +4821,7 @@ inline TelemetryManagerRegistration::TelemetryManagerRegistration()
 }
 
 // FUNCTION: 0x00421660 Fesl::HubService::`scalar deleting destructor'
-__forceinline HubService::~HubService()
+HubService::~HubService()
 {
 }
 __forceinline HubService::HubService(::ServiceHubImpl *owner) : hub(owner)
@@ -5258,7 +5259,7 @@ bool ExceptionListReader::ReadNext(char *name, int size, int *error)
 } // namespace Fesl
 
 // FUNCTION: 0x00422490 Fesl::AriesTransport::`scalar deleting destructor'
-inline Fesl::AriesTransport::~AriesTransport()
+Fesl::AriesTransport::~AriesTransport()
 {
 }
 inline Fesl::AriesTransport::AriesTransport()
@@ -5440,7 +5441,7 @@ void Fesl::FeslDateTime::SetToNow()
     SetFromTime64(now);
 }
 
-__forceinline void Fesl::DebugImpl::operator delete(void *p)
+void Fesl::DebugImpl::operator delete(void *p)
 {
     if (!DAT_00C1D9E0)
         printf("no FESL allocator defined\n");
@@ -5648,7 +5649,7 @@ Fesl::GameRecord *Fesl::GameRecord::Read(TxnPacket *p)
 
 // ~TransactorImpl inlines the interface destructor, so its vftable and scalar deleting destructor come from here.
 // FUNCTION: 0x00423180 Fesl::Transactor::`scalar deleting destructor'
-inline Fesl::Transactor::~Transactor()
+Fesl::Transactor::~Transactor()
 {
 }
 inline Fesl::Transactor::Transactor()
@@ -5664,7 +5665,7 @@ namespace Fesl
 {
 // Unregisters the listener base from the hub while lookups are outstanding.
 // FUNCTION: 0x004231A0 Fesl::HostResolver::`scalar deleting destructor'
-inline HostResolver::~HostResolver()
+HostResolver::~HostResolver()
 {
 }
 inline HostResolver::HostResolver()
@@ -5854,7 +5855,7 @@ clear:
     entry->connection = 0;
 }
 
-__forceinline void ConnectionStateNotifier::operator delete(void *memory)
+void ConnectionStateNotifier::operator delete(void *memory)
 {
     if (!DAT_00C1D9E0)
         printf("no FESL allocator defined\n");
@@ -5865,14 +5866,14 @@ __forceinline void ConnectionStateNotifier::operator delete(void *memory)
 }
 
 // FUNCTION: 0x00423600 Fesl::ConnectionStateSource::`scalar deleting destructor'
-__forceinline ConnectionStateSource::~ConnectionStateSource()
+ConnectionStateSource::~ConnectionStateSource()
 {
 }
-inline ConnectionStateSource::ConnectionStateSource()
+ConnectionStateSource::ConnectionStateSource()
 {
 }
 
-__forceinline ConnectionStateNotifier::ConnectionStateNotifier()
+ConnectionStateNotifier::ConnectionStateNotifier()
 {
     currentValue = 0;
 }
@@ -6264,7 +6265,7 @@ void ServerInfoImpl::SetUnk30(const char *s)
 } // namespace Fesl
 
 // FUNCTION: 0x00423E80 Fesl::ServerInfo::`scalar deleting destructor'
-inline Fesl::ServerInfo::~ServerInfo()
+Fesl::ServerInfo::~ServerInfo()
 {
 }
 inline Fesl::ServerInfo::ServerInfo()
@@ -6288,6 +6289,7 @@ void Fesl::FrameworkParametersImpl::SetNpIdLookupLimits(int maxLookups, int thre
 }
 
 const char *DAT_00BF1084 = "NULL";
+const char *DAT_00BF1088 = "gclient";
 
 namespace Fesl
 {
@@ -6386,7 +6388,7 @@ float Fesl::GameManagerParametersImpl::GetUnk50() const
 }
 
 // FUNCTION: 0x004240A0 Fesl::GameManagerParameters::`scalar deleting destructor'
-inline Fesl::GameManagerParameters::~GameManagerParameters()
+Fesl::GameManagerParameters::~GameManagerParameters()
 {
 }
 inline Fesl::GameManagerParameters::GameManagerParameters()
@@ -13318,16 +13320,6 @@ namespace Fesl
 // FUNCTION: 0x00AD5350 `Fesl::NullLogger::GetInstance'::`2'::`dynamic atexit destructor for 'fallback''
 }
 
-namespace Fesl
-{
-// FUNCTION: 0x009601A0
-int TxnPacket::GetStatus() const
-{
-    return status;
-}
-
-} // namespace Fesl
-
 ServiceHubImpl *DAT_00C1D9E4 = 0;
 
 bool DAT_00C1D9FE;
@@ -13361,6 +13353,16 @@ void *ServiceHubImpl::GetService10()
 {
     return services[10];
 }
+
+namespace Fesl
+{
+// FUNCTION: 0x009601A0
+int TxnPacket::GetStatus() const
+{
+    return status;
+}
+
+} // namespace Fesl
 
 // Folded service/manager getters on ServiceHubImpl (vftable 0x00AE4968).
 void *ServiceHubImpl::GetService1()
