@@ -196,6 +196,15 @@ template <> PhysicsNxActorVariableSet<NxVec3> *VariableSetPool<PhysicsNxActorVar
 template <> bool VariableSetPool<PhysicsNxActorVariableSet_Unknown16>::Grow(unsigned int count);
 template <> bool VariableSetPool<PhysicsNxClothVariableSet<float> >::Grow(unsigned int count);
 template <> PhysicsNxClothVariableSet<float> *VariableSetPool<PhysicsNxClothVariableSet<float> >::Allocate();
+template <> VariableSetPool<PhysicsNxActorVariableSet<NxMat34> >::VariableSetPool(unsigned int capacity);
+template <> PhysicsNxActorVariableSet<NxMat34> *VariableSetPool<PhysicsNxActorVariableSet<NxMat34> >::Acquire();
+template <> VariableSetPool<PhysicsNxActorVariableSet<NxQuat> >::VariableSetPool(unsigned int capacity);
+template <> PhysicsNxActorVariableSet<NxQuat> *VariableSetPool<PhysicsNxActorVariableSet<NxQuat> >::Acquire();
+template <> VariableSetPool<PhysicsNxActorVariableSet<NxVec3> >::VariableSetPool(unsigned int capacity);
+template <> PhysicsNxActorVariableSet<NxVec3> *VariableSetPool<PhysicsNxActorVariableSet<NxVec3> >::Acquire();
+template <> VariableSetPool<PhysicsNxActorVariableSet_Unknown16>::VariableSetPool(unsigned int capacity);
+template <> VariableSetPool<PhysicsNxClothVariableSet<float> >::VariableSetPool(unsigned int capacity);
+template <> PhysicsNxClothVariableSet<float> *VariableSetPool<PhysicsNxClothVariableSet<float> >::Acquire();
 
 template <class T> T *VariableSetPool<T>::Acquire()
 {
@@ -345,13 +354,13 @@ static __forceinline void FromNxVec3Into(Math::Vector4f *out, const NxVec3 &v)
     ::new (slot) Vector3f(Physics::ToNxVec3(v));
 }
 
-static __forceinline void SetHitPoint(Math::CollisionOutputParameter *out, const Vector3f &v)
+static inline void SetHitPoint(Math::CollisionOutputParameter *out, const Vector3f &v)
 {
     *(NxVec3 *)&out->point = *(const NxVec3 *)&v;
     out->writtenFields |= 1;
 }
 
-static __forceinline void SetHitNormal(Math::CollisionOutputParameter *out, const Vector3f &v)
+static inline void SetHitNormal(Math::CollisionOutputParameter *out, const Vector3f &v)
 {
     *(NxVec3 *)&out->normal = *(const NxVec3 *)&v;
     out->writtenFields |= 2;
@@ -501,6 +510,19 @@ template <> Physics::PhysicsScene::PhysicsEntityReport<unsigned int>::~PhysicsEn
 template <>
 DefaultSet<Physics::PhysicsActor *>::Iterator DefaultSet<Physics::PhysicsActor *>::Find(
     Physics::PhysicsActor *const &key);
+
+// Forward declarations for template specializations defined in GOG order below.
+template <> void *ECBase::ECDynArray<Physics::PhysicsNxActorVariableSet<NxMat34> *>::At(unsigned int);
+template <> void *ECBase::ECDynArray<Physics::PhysicsNxActorVariableSet<NxQuat> *>::At(unsigned int);
+template <> void *ECBase::ECDynArray<Physics::PhysicsNxActorVariableSet<NxVec3> *>::At(unsigned int);
+template <> void *ECBase::ECDynArray<Physics::PhysicsNxClothVariableSet<float> *>::At(unsigned int);
+template <> void ECBase::ECDynArray<NxActor *>::RemoveValue(NxActor *const &);
+template <> void ECBase::ECDynArray<NxTriangleMesh *>::RemoveValue(NxTriangleMesh *const &);
+template <> void ECBase::ECDynArray<NxSweepQueryHit>::Clear(bool release);
+typedef stdext::hash_map<unsigned int, Physics::MaterialPrototype *, ECBase::ECHashParams<unsigned int> >
+    MaterialPrototypeHashMap;
+template <> Physics::MaterialPrototype *&MaterialPrototypeHashMap::operator[](const unsigned int &);
+template <> void MaterialPrototypeHashMap::_Mybase::clear();
 
 // FUNCTION: 0x00539F50 std::vector<Math::CollisionOutputParameter>::push_back
 
@@ -878,13 +900,18 @@ bool Physics::PhysicsScene::RaycastActor(RaycastResult *out, void *object, const
     return false;
 }
 
+template <class T> static inline void AssignTriggerHandler(T &report, void *handler)
+{
+    report.SetHandler(handler);
+}
+
 // FUNCTION: 0x008224F0
 void Physics::PhysicsScene::SetTriggerReport(int value)
 {
     mutex.Lock(-1);
     PhysicsManager::Get()->Lock(true);
     // the handler at +4, through the folded dword setter (0x00837BF0)
-    triggerReport.SetHandler((void *)value);
+    AssignTriggerHandler(triggerReport, (void *)value);
     PhysicsManager::Get()->Unlock();
     mutex.Unlock();
 }
@@ -912,13 +939,26 @@ void Physics::PhysicsScene::AddRadialImpulse(const float *position, float magnit
     }
 }
 
-// FUNCTION: 0x008227D0 ECBase::ECDynArray<Physics::PhysicsNxActorVariableSet<NxMat34> *>::At
+#define DEFINE_VSP_AT(T)                                                                                               \
+    template <> void *ECBase::ECDynArray<T *>::At(unsigned int n)                                                      \
+    {                                                                                                                  \
+        if (n < this->size())                                                                                          \
+            return &std::vector<T *>::operator[](n);                                                                   \
+        return &ECBase::ECDynArray<T *>::s_default;                                                                    \
+    }
 
-// FUNCTION: 0x00822800 ECBase::ECDynArray<Physics::PhysicsNxActorVariableSet<NxQuat> *>::At
+// FUNCTION: 0x008227D0
+DEFINE_VSP_AT(Physics::PhysicsNxActorVariableSet<NxMat34>)
 
-// FUNCTION: 0x00822830 ECBase::ECDynArray<Physics::PhysicsNxActorVariableSet<NxVec3> *>::At
+// FUNCTION: 0x00822800
+DEFINE_VSP_AT(Physics::PhysicsNxActorVariableSet<NxQuat>)
 
-// FUNCTION: 0x00822860 ECBase::ECDynArray<Physics::PhysicsNxClothVariableSet<float> *>::At
+// FUNCTION: 0x00822830
+DEFINE_VSP_AT(Physics::PhysicsNxActorVariableSet<NxVec3>)
+
+// FUNCTION: 0x00822860
+DEFINE_VSP_AT(Physics::PhysicsNxClothVariableSet<float>)
+#undef DEFINE_VSP_AT
 
 // FUNCTION: 0x00822B10
 void Physics::PhysicsScene::LoadEnvStatPhys(Gff4::StructReader *in)
@@ -1105,6 +1145,24 @@ DEFINE_VSP_RELEASE_ALL(PhysicsNxClothVariableSet<float>)
 } // namespace Physics
 #undef DEFINE_VSP_RELEASE
 #undef DEFINE_VSP_RELEASE_ALL
+
+template <> void ECBase::ECDynArray<NxActor *>::RemoveValue(NxActor *const &value)
+{
+    int index = this->IndexOf(value);
+    if (index != -1)
+    {
+        this->erase(this->begin() + index);
+    }
+}
+
+template <> void ECBase::ECDynArray<NxTriangleMesh *>::RemoveValue(NxTriangleMesh *const &value)
+{
+    int index = this->IndexOf(value);
+    if (index != -1)
+    {
+        this->erase(this->begin() + index);
+    }
+}
 
 // FUNCTION: 0x00823D20
 void Physics::PhysicsScene::ReleaseNxActor(NxActor *nxActor)
@@ -1434,8 +1492,19 @@ template <> bool Physics::PhysicsScene::PhysicsEntityReport<NxShape *>::onEvent(
     return true;
 }
 
-// FUNCTION: 0x008277D0 ECBase::ECDynArray<NxSweepQueryHit>::Clear
-template void ECBase::ECDynArray<NxSweepQueryHit>::Clear(bool release);
+// FUNCTION: 0x008277D0
+template <> void ECBase::ECDynArray<NxSweepQueryHit>::Clear(bool release)
+{
+    if (release)
+    {
+        this->clear();
+        std::vector<NxSweepQueryHit>().swap(*this);
+    }
+    else if (this->InlineSize() != 0)
+    {
+        ECBase::ECDynArrayResize(*this, 0, static_cast<const NxSweepQueryHit *>(0));
+    }
+}
 
 // FUNCTION: 0x008278C0
 template <>
@@ -2381,7 +2450,7 @@ Physics::PhysicsObject::PhysicsObject(PhysicsScene *scene, void *owner)
 }
 
 // FUNCTION: 0x0082B950
-void *Physics::PhysicsObject::FindActorBySimulatableNodeName(void *arg)
+inline void *Physics::PhysicsObject::FindActorBySimulatableNodeName(void *arg)
 {
     ISimulatableNode *found = owner->FindSimulatableNodeByName(static_cast<const ECBase::ECString *>(arg));
     return static_cast<void *>(found->GetPhysicsActor());
@@ -2452,31 +2521,79 @@ bool Physics::PhysicsScene::LoadStaticPhysics(void *data, bool flag)
     return result;
 }
 
+#define DEFINE_VSP_CTOR(T)                                                                                             \
+    template <>                                                                                                        \
+    VariableSetPool<T>::VariableSetPool(unsigned int capacity) : blocks(0), items(0), count(0), mutex(false, 0)        \
+    {                                                                                                                  \
+        if (capacity > 0)                                                                                              \
+        {                                                                                                              \
+            Grow(capacity);                                                                                            \
+        }                                                                                                              \
+    }
+
+#define DEFINE_VSP_ACQUIRE(T)                                                                                          \
+    template <> T *VariableSetPool<T>::Acquire()                                                                       \
+    {                                                                                                                  \
+        T *p = Allocate();                                                                                             \
+        if (p != 0)                                                                                                    \
+        {                                                                                                              \
+            new (p) T();                                                                                               \
+        }                                                                                                              \
+        return p;                                                                                                      \
+    }
+
+// The material table's operator[], out of line (CreateMaterial).
+// FUNCTION: 0x0082BC80
+template <> Physics::MaterialPrototype *&MaterialPrototypeHashMap::operator[](const unsigned int &key)
+{
+    iterator where = this->lower_bound(key);
+    if (where == this->end())
+    {
+        where = this->insert(value_type(key, mapped_type())).first;
+    }
+    return (*where).second;
+}
+
+// FUNCTION: 0x0082BD10
+template <> void MaterialPrototypeHashMap::_Mybase::clear()
+{
+    this->_List.clear();
+    this->_Vec.assign(min_buckets + 1, this->end());
+    this->_Mask = 1;
+    this->_Maxidx = 1;
+}
+
 namespace Physics
 {
-// The material table's operator[], out of line (CreateMaterial).
-// FUNCTION: 0x0082BC80 stdext::hash_map<unsigned int,Physics::MaterialPrototype *>::operator[]
+// FUNCTION: 0x0082BE50
+DEFINE_VSP_CTOR(PhysicsNxActorVariableSet<NxMat34>)
 
-// FUNCTION: 0x0082BD10 stdext::_Hash<stdext::_Hmap_traits<unsigned int,Physics::MaterialPrototype *,ECBase::ECHashParams<unsigned int>,std::allocator<std::pair<unsigned int const ,Physics::MaterialPrototype *> >,0> >::clear
+// FUNCTION: 0x0082BEE0
+DEFINE_VSP_ACQUIRE(PhysicsNxActorVariableSet<NxMat34>)
 
-// FUNCTION: 0x0082BE50 Physics::VariableSetPool<PhysicsNxActorVariableSet<NxMat34>>::VariableSetPool
+// FUNCTION: 0x0082BF30
+DEFINE_VSP_CTOR(PhysicsNxActorVariableSet<NxQuat>)
 
-// FUNCTION: 0x0082BEE0 Physics::VariableSetPool<PhysicsNxActorVariableSet<NxMat34>>::Acquire
+// FUNCTION: 0x0082BFC0
+DEFINE_VSP_ACQUIRE(PhysicsNxActorVariableSet<NxQuat>)
 
-// FUNCTION: 0x0082BF30 Physics::VariableSetPool<PhysicsNxActorVariableSet<NxQuat>>::VariableSetPool
+// FUNCTION: 0x0082BFE0
+DEFINE_VSP_CTOR(PhysicsNxActorVariableSet<NxVec3>)
 
-// FUNCTION: 0x0082BFC0 Physics::VariableSetPool<PhysicsNxActorVariableSet<NxQuat>>::Acquire
+// FUNCTION: 0x0082C070
+DEFINE_VSP_ACQUIRE(PhysicsNxActorVariableSet<NxVec3>)
 
-// FUNCTION: 0x0082BFE0 Physics::VariableSetPool<PhysicsNxActorVariableSet<NxVec3>>::VariableSetPool
+// FUNCTION: 0x0082C090
+DEFINE_VSP_CTOR(PhysicsNxActorVariableSet_Unknown16)
 
-// FUNCTION: 0x0082C070 Physics::VariableSetPool<PhysicsNxActorVariableSet<NxVec3>>::Acquire
+// FUNCTION: 0x0082C120
+DEFINE_VSP_CTOR(PhysicsNxClothVariableSet<float>)
 
-// FUNCTION: 0x0082C090 Physics::VariableSetPool<PhysicsNxActorVariableSet_Unknown16>::VariableSetPool
+// FUNCTION: 0x0082C1B0
+DEFINE_VSP_ACQUIRE(PhysicsNxClothVariableSet<float>)
 } // namespace Physics
-
-// FUNCTION: 0x0082C120 Physics::VariableSetPool<PhysicsNxClothVariableSet<float>>::VariableSetPool
-
-// FUNCTION: 0x0082C1B0 Physics::VariableSetPool<PhysicsNxClothVariableSet<float>>::Acquire
+#undef DEFINE_VSP_CTOR
+#undef DEFINE_VSP_ACQUIRE
 
 // FUNCTION: 0x0082C1D0
 template <>

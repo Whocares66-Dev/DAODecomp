@@ -27,6 +27,9 @@ void __cdecl _invalid_parameter_noinfo();
 
 using namespace Pathfinding;
 
+// Grid default constant in .rdata (0x00B5930C; 0x00B59308 is EPSILON from Vector3f.h).
+extern const float kGridDefaultClearance = 1.0f; // 0x00B5930C
+
 __forceinline unsigned int checkedBytes(unsigned char *first, unsigned char *last)
 {
     return first == 0 ? 0 : (unsigned int)(last - first);
@@ -75,8 +78,7 @@ void Pathfinding::Grid::SetNormal(Math::Vector4f *normal)
 {
     *(__m128 *)&this->normal = *(__m128 *)normal;
     Math::Vector4f tmp;
-    *(__m128 *)&this->normal = *(__m128 *)Vector3::Normalized(reinterpret_cast<Vector3 *>(&tmp),
-                                                              reinterpret_cast<const Vector3 *>(&this->normal));
+    *(__m128 *)&this->normal = *(__m128 *)Vector3::Normalized((Vector3 *)&tmp, (const Vector3 *)&this->normal);
 }
 
 // FUNCTION: 0x00A48FB0
@@ -537,7 +539,7 @@ struct __declspec(align(16)) AlignedPoint
 bool Pathfinding::Grid::TraceGround(float *position, CCArea *area, int flags)
 {
     bool found = false;
-    Graphics::ISceneInstance *scene = reinterpret_cast<Graphics::ISceneInstance *>(area);
+    Graphics::ISceneInstance *scene = static_cast<Graphics::ISceneInstance *>(static_cast<void *>(area));
     if (scene || (scene = g_graphics->GetCurrentScene()) != 0)
     {
         Physics::IPhysicsScene *physics = static_cast<Physics::IPhysicsScene *>(scene->GetPhysicsScene(0));
@@ -576,7 +578,7 @@ bool Pathfinding::Grid::TraceGround(float *position, CCArea *area, int flags)
                     _mm_store_ps(position, candidate.v);
                     highest = position[2];
                     if (flags)
-                        *reinterpret_cast<unsigned char *>(flags) = static_cast<unsigned char>(material);
+                        *(unsigned char *)flags = static_cast<unsigned char>(material);
                 }
             }
         }

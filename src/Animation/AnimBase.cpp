@@ -29,6 +29,14 @@
 
 extern ECBase::ECString g_emptyString;
 
+// Externally defined container specializations (reduces redundant COMDATs and fixes COFF wave order).
+template <> int ECBase::ECDynArray<ECBase::ECString>::IndexOf(const ECBase::ECString &);
+template <> bool ECBase::ECDynArray<ECBase::ECString>::Contains(const ECBase::ECString &);
+template <> ECBase::ECDynArray<ECBase::ECString>::ECDynArray(unsigned int);
+template <> ECBase::ECDynArray<ECBase::ECString>::~ECDynArray();
+template <> WStringMap<void *>::WStringMap(void *);
+template <> WStringMap<void *>::~WStringMap();
+
 template <class T> T &WStringMap<T>::GetFoundValue(const FindResult &result)
 {
     return result.found ? result.it->second : defaultValue;
@@ -2517,7 +2525,7 @@ bool AnimBase::SetFlaggedMeshValue(int value)
 }
 
 // FUNCTION: 0x00A61940
-bool AnimBase::AddTreeResource(Multithreading::SynchSafePointer<int> treeRef)
+inline bool AnimBase::AddTreeResource(Multithreading::SynchSafePointer<int> treeRef)
 {
     Multithreading::ScopedLock lock(&mutex, true);
     const wchar_t *s = reinterpret_cast<Animation::AnimationTree *>(treeRef.Get())->treeName;

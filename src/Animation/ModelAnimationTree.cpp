@@ -18,6 +18,10 @@ using namespace Animation;
 template __declspec(noinline) void std::vector<Animation::BlendTreeNode>::push_back(const Animation::BlendTreeNode &);
 template __declspec(noinline) std::vector<Animation::ModelAnimationTree::Entry>::~vector();
 
+// Externally defined STL/ECBase specializations (reduces redundant COMDATs).
+template <> void ECBase::ECDynArray<ECBase::ECString>::InsertAt(const ECBase::ECString &, unsigned int);
+template <> void ECBase::ECDynArray<unsigned int>::ReserveIfAboveSize(unsigned int);
+
 static __forceinline unsigned int EntryInlineSize(ModelAnimationTree *t)
 {
     return VC8VectorFirst(t->entries) == 0 ? 0 : (unsigned int)(VC8VectorLast(t->entries) - VC8VectorFirst(t->entries));
@@ -63,6 +67,9 @@ static __forceinline GraphicsStructures::Object *ModelObject(int model)
 
 template <>
 Animation::ClipContribution ECBase::ECDynArray<Animation::ClipContribution>::s_default = Animation::ClipContribution();
+
+// Non-ModelAnimationTree COMDAT stray (GOG copy lives in src/Rendering/Object.cpp):
+// FUNCTION: 0x00544C60 ECBase::ECDynArray<Animation::BlendNode>::At
 
 // FUNCTION: 0x00813630
 float ModelAnimationTree::GetWeightByName(const void *name)
@@ -905,5 +912,3 @@ ModelAnimationTree::ModelAnimationTree()
 }
 
 // FUNCTION: 0x00AD3650 `dynamic initializer for 'ECBase::ECDynArray<Animation::ClipContribution>::s_default''
-
-// FUNCTION: 0x00544C60 ECBase::ECDynArray<Animation::BlendNode>::At

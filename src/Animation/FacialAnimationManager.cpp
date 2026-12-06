@@ -425,7 +425,7 @@ bool FacialAnimation::FacialAnimationManager::DestroyPlayer(void *player)
     *static_cast<void *volatile *>(&player) = p;
     if (!p)
         return false;
-    players.RemoveValue(reinterpret_cast<FacialAnimationPlayer *&>(player));
+    players.RemoveValue(*(FacialAnimationPlayer **)(&player));
     delete p;
     return true;
 }
@@ -437,7 +437,7 @@ bool FacialAnimation::FacialAnimationManager::DestroyPlayer(void *player)
 // 0x0084D1A0), so the body works on the map.
 void FacialAnimation::FacialAnimationManager::EraseBlueprint(const ECBase::ECString &name)
 {
-    FacialAnimationBlueprintMap &blueprints = *reinterpret_cast<FacialAnimationBlueprintMap *>(this);
+    FacialAnimationBlueprintMap &blueprints = *(FacialAnimationBlueprintMap *)(this);
     if (!blueprints.empty())
     {
         FacialAnimationBlueprintMap::iterator it;
@@ -470,7 +470,7 @@ bool FacialAnimation::FacialAnimationManager::UnloadBlueprint(ECBase::ECString *
     if (!blueprint)
         return false;
     OC3Ent::Face::FxActor *actor = blueprint->actor;
-    reinterpret_cast<FacialAnimationManager *>(&blueprints)->EraseBlueprint(key);
+    ((FacialAnimationManager *)(&blueprints))->EraseBlueprint(key);
     bool removed = OC3Ent::Face::FxActor::RemoveActor(actor);
     if (removed == false)
         return false;
@@ -502,7 +502,7 @@ void *FacialAnimation::FacialAnimationManager::CreatePlayer(void *blueprint)
     {
         return 0;
     }
-    reinterpret_cast<std::vector<unsigned int> *>(&players)->push_back(*reinterpret_cast<unsigned int *>(&blueprint));
+    ((std::vector<unsigned int> *)(&players))->push_back(*(unsigned int *)(&blueprint));
     return blueprint;
 }
 
@@ -527,7 +527,7 @@ FacialAnimation::FacialAnimationBlueprint::FacialAnimationBlueprint(OC3Ent::Face
 // From
 // src/Animation/0x0084D660_FacialAnimation_FacialAnimationBlueprint_GetMemoryFootprint.cpp
 // FUNCTION: 0x0084D660
-void FacialAnimation::FacialAnimationBlueprint::GetMemoryFootprint(int *bytes, int *other)
+inline void FacialAnimation::FacialAnimationBlueprint::GetMemoryFootprint(int *bytes, int *other)
 {
     *bytes += sizeof(*this);
     StringMap<unsigned int, ECBase::ECString>::Cursor pos = boneIndices.First();
@@ -542,7 +542,7 @@ void FacialAnimation::FacialAnimationBlueprint::GetMemoryFootprint(int *bytes, i
 // From
 // src/Animation/0x0084D6D0_FacialAnimation_FacialAnimationBlueprint_GetBoneIndex.cpp
 // FUNCTION: 0x0084D6D0
-int FacialAnimation::FacialAnimationBlueprint::GetBoneIndex(void *name)
+inline int FacialAnimation::FacialAnimationBlueprint::GetBoneIndex(void *name)
 {
     StringMap<unsigned int, ECBase::ECString>::Cursor r =
         boneIndices.Find(*static_cast<const ECBase::ECString *>(name));
@@ -912,7 +912,7 @@ float FacialAnimation::FacialAnimationManager::GetAnimDuration(ECBase::ECString 
 }
 
 // FUNCTION: 0x0084E6C0
-bool FacialAnimation::FacialAnimationManager::UnloadAnimSet(void *name)
+inline bool FacialAnimation::FacialAnimationManager::UnloadAnimSet(void *name)
 {
     Multithreading::ScopedLock lock(&mutexA8, false);
     lock.Lock(-1);
