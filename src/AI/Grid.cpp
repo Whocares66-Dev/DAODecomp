@@ -5,20 +5,12 @@
 // (tools/tu_restore.py).
 
 #include "PCH/AIPCH.h"
-#include "Pathfinding/AreaGridMap.h"
 #include "Pathfinding/Grid.h"
-#include <intrin.h>
-#include <stdlib.h>
-#include <xmmintrin.h>
-#include "Math/Vector3.h"
 #include "Pathfinding/MapAbstraction.h"
-#include <deque>
 #include "Eclipse/IGraphicsInternal.h"
 #include "Graphics/ISceneInstance.h"
 #include "Physics/IPhysicsScene.h"
 #include "Math/CollisionOutputParameter.h"
-#include "GraphicsStructures/Object.h"
-#include "ECBase/ECDynArray.h"
 #include <limits>
 
 namespace ECBase

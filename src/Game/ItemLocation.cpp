@@ -2,7 +2,6 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GamePCH.h"
-#include <windows.h>
 #include "Math/Vector3f.h"
 #include "ItemIteratorHandle.h" // first: its iterator interface still names the key type ItemLocation
 #include "ItemLocation.h"
@@ -10,16 +9,9 @@
 #include "CCItem.h"
 #include "CResGFF.h"
 #include "CClientExoApp.h"
-#include "ItemPossessor.h"
-#include "ECBase/ECString.h"
-#include "ECBase/ECDynArray.h"
 #include "Gff4/BlockRef.h"
 #include "Gff4/RootedFile.h"
-#include "Gff4/Template.h"
-#include "Math/Vector3.h"
 #include "SaveLoadProxy.h"
-#include "CResRef.h"
-#include "ECBase/ECDynArrayOps.h"
 
 template <class T> void ECBase::ECDynArray<T>::append(const ECDynArray *other)
 {

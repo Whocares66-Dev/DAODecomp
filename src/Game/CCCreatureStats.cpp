@@ -4,29 +4,18 @@
 #include "PCH/GamePCH.h"
 #define NOMINMAX
 
-#include "ECBase/ECDynArray.h"
-#include "ECBase/ECString.h"
 #include "CCCreatureStats.h"
-#include "CRules.h"
 #include "CCCreature.h"
 #include "CCCreatureAppearance.h"
-#include "Equipment.h"
 #include "CCItem.h"
-#include "CItem.h"
 #include "CClientExoApp.h"
-#include "CGameEffect.h"
 #include "CResGFF.h"
 #include "CScriptEvent.h"
-#include "CDataArrays.h"
 #include "Command.h"
 #include "CommandParameterBlock.h"
 #include "CooldownManager.h"
-#include "CreatureAbilities.h"
 #include "CreatureProperty.h"
-#include "CCreatureAttribute.h"
-#include "Ability.h"
 #include "AbilityChains.h"
-#include "AbilityInstance.h"
 #include "Abilities.h"
 #include "AIMaster.h"
 #include "GuiAbilityRecords.h"
@@ -34,21 +23,11 @@
 #include "QuickslotEntry.h"
 #include "ECStack.h"
 #include "GUI/DragonAgeGUISystem.h"
-#include "Gff4/BlockRef.h"
 #include "Gff4/RootedFile.h"
-#include "Gff4/Template.h"
-#include <intrin.h>
-#include <new>
 #include "CCModule.h"
-#include "CResRef.h"
 #include "TutorialControl.h"
-#include "CreatureProperties.h"
-#include "Gff4/Field.h"
 #include "Gff4/FieldIds.h"
-#include <xstring>
 #include "AppearanceCache.h"
-#include "CooldownEntry.h"
-#include <algorithm>
 
 namespace ECBase
 {

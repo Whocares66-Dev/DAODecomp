@@ -9,7 +9,6 @@
 #include "CResGFF.h"
 #undef GetObject // windows.h (through CResGFF.h's Resources.h) maps it to
                  // GetObjectA; the member is CDataArrays::GetObject
-#include "ECBase/ECString.h"
 #include "LocString.h"
 #include "Gff4/Template.h"
 #include "Gff4/RootedFile.h"
@@ -24,44 +23,24 @@ static __forceinline void AddSaveField(Gff4::Template &t, unsigned int id, unsig
 }
 
 #include "SubAction.h"
-#include <vector>
-#include "ECBase/ECDynArray.h"
-#include "CRules.h"
-#include "CCObject.h"
-#include "CCCreature.h"
 #include "CCPlaceable.h"
 #include "CCArea.h"
-#include "CCParty.h"
 #include "CCCombatData.h"
-#include "CDataArrays.h"
 #include "CScriptEvent.h"
 #include "CurrentActionQueue.h"
 #include "AIMaster.h"
 #include "AnimBase.h"
-#include "AttackRecord.h"
-#include "CastRecord.h"
 #include "EffectList.h"
 #include "EffectMatcherVector.h"
-#include "EffectsHolder.h"
-#include "SEffectsHolder.h"
-#include "Equipment.h"
-#include "SlotItemLocation.h"
 #include "GroupHostility.h"
 #include "GdaTables.h"
 #include "LookAt.h"
 #include "CProjectileManager.h"
-#include "MovementController.h"
 #include "GameModeController.h"
 #include "CameraControllerExplore.h"
-#include <ostream>
 #include "WideStringStream.h"
-#include "Math/Vector3.h"
-#include "Math/Vector4f.h"
 #include "Game/ScriptConstants.h"
-#include <CCCreatureStats.h>
-#include <CGameEffect.h>
 #include "CAppearance.h"
-#include <CClientOptions.h>
 #include <DeathblowParams.h>
 
 WideStringStream &__cdecl operator<<(WideStringStream &stream, const Vector3 &position);
@@ -107,10 +86,6 @@ static __forceinline void SetAimLoopDuration(CCCombatData *d, int duration)
 }
 
 #include "CSSubActionHandler.h"
-#include "CommandPool.h"
-#include "Gff4/BlockRef.h"
-#include "SubActionPool.h"
-#include "ECBase/ECDynArrayOps.h"
 #undef TypeWord
 
 template <> inline __declspec(noinline) std::pair<std::list<SubAction *>::iterator, bool>::pair() : first(), second()

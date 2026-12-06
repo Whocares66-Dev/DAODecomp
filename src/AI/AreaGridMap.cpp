@@ -3,19 +3,12 @@
 
 #include "PCH/AIPCH.h"
 #include "Pathfinding/AreaGridMap.h"
-#include "Pathfinding/Grid.h"
 #include "Pathfinding/MapAbstraction.h"
 #include "Pathfinding/MapAbstractionBuilder.h"
 #include "Gff4/Field.h"
 #include "Gff4/FieldIds.h"
 #include "Gff4/ImageView.h"
-#include "Gff4/StructReader.h"
 #include <float.h>
-#include "Gff4/ListReader.h"
-#include "Gff4/ValueRef.h"
-#include <string>
-#include <intrin.h>
-#include <xmmintrin.h>
 
 inline __declspec(noinline) void *Gff4::StructReader::GetListReaderById(void *out, unsigned int id)
 {
