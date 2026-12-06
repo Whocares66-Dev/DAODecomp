@@ -2,100 +2,19 @@
 // (tools/tu_restore.py).
 
 #include "PCH/AppPCH.h"
-#include "EngineServices.h"
-#include <windows.h>
-#include <new>
-#include <string.h>
-#include "ECFileAccess/Aliases.h"
-#include "ECLog.h"
-#include "NameSlot.h"
-#include "Multithreading/Mutex.h"
 #include "BuildVersion.h"
 #include "RandomGenerator.h"
 #include "Clock.h"
-#include "ECFileAccess/FileAccess.h"
-#include "ECFileAccess/DirectoryEntry.h"
-#include "ECBase/ECString.h"
-#include "ECBase/ECDynArray.h"
-#include "ECBase/ECList.h"
-#include <wchar.h>
-#undef RemoveDirectory
-#undef DeleteFile
-#undef CopyFile
-#include "Core/ListQueue.h"
-#include <algorithm>
-#include <utility>
-#include "Console/Console.h"
-#include "GraphicsStructures/Font.h"
-#include "CGameObjectArray.h"
-#include "World.h"
-#include "GraphicsDriver.h"
-#include "EclipseGame.h"
-#include "OnlineFeatures.h"
-#include "CClientExoApp.h"
-#include "GameModeController.h"
-#include "SoundProjectMap.h"
-#include <xlocale>
-#include <stdarg.h>
-#include <stdio.h>
-#include <stdlib.h>
-#include <sstream>
-#include <vector>
-#include "ECMemory/ECMemory.h"
-#include "ECMemory/Pools.h"
+#include "NameSlot.h"
+#include "Multithreading/Mutex.h"
 #include "ScriptVariableNames.h"
-#include "ClampedUnitFloat.h"
-#include "Rect.h"
+#include <windows.h>
 
 EngineServices *g_services;
-
-template __declspec(noinline) std::pair<std::list<ECFileAccess::DirectoryEntry>::iterator, bool>::pair();
-
-template __declspec(noinline) void std::list<ECFileAccess::DirectoryEntry>::push_back(
-    const ECFileAccess::DirectoryEntry &);
-
-__forceinline ECFileAccess::DirectoryEntry::DirectoryEntry() : lastWriteTime(0), fileSize(0), isDirectory(0)
-{
-}
-
-extern ECBase::ECString g_emptyString;
 
 __declspec(noinline) ECFileAccess::Aliases *__fastcall GetServiceAliases(EngineServices *services)
 {
     return services->aliases;
-}
-
-namespace ECFileAccess
-{
-bool __stdcall FindLanguageEntry(const ECBase::ECString *path, void *unused, ECBase::ECString *wanted,
-                                 ECBase::ECDynArray<ECBase::ECString> *fallbacks, ECBase::ECString *out);
-
-bool DeleteFile(const ECBase::ECString &path) throw();
-
-bool RemoveDirectory(const ECBase::ECString *path);
-
-bool CopyFile(const ECBase::ECString &source, const ECBase::ECString &destination, bool failIfExists);
-
-bool CreateDirectory(const ECBase::ECString &path, bool recursive);
-
-bool FindFiles(const ECBase::ECString &path, const ECBase::ECString &pattern, ECBase::ECList<DirectoryEntry> &files,
-               bool sort);
-
-bool FindAllFiles(const ECBase::ECString *path, ECBase::ECList<DirectoryEntry> *files, bool sort);
-
-bool DeleteTree(const ECBase::ECString &path, bool a, bool b, bool c, bool d);
-
-} // namespace ECFileAccess
-
-static __forceinline const wchar_t &LastPathCharacter(const ECBase::ECString &path)
-{
-    unsigned int length = path.size();
-    unsigned int index = length - 1;
-    if (index <= length)
-    {
-        return path.c_str()[index];
-    }
-    return path.c_str()[length];
 }
 
 // FUNCTION: 0x004BFF10
@@ -219,20 +138,6 @@ EngineServices::EngineServices()
     random = new RandomGenerator();
     mutex = new Multithreading::Mutex(true, 0);
 }
-
-// folded in the exe with Core::ListQueue<?>::PopFront (0x005671E0)
-template <> inline __declspec(noinline) void *Core::ListQueue<void *>::PopFront() throw()
-{
-    if (!this->empty())
-    {
-        void *value = this->std::list<void *>::front();
-        this->erase(this->begin());
-        return value;
-    }
-    return defaultValue;
-}
-
-class Command;
 
 // From src/App/0x004C01A0_EngineServices_EngineServices.cpp
 // FUNCTION: 0x004C01A0

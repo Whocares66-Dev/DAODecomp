@@ -3,35 +3,12 @@
 #include "PCH/AppPCH.h"
 #define NOMINMAX
 #include "Console/Console.h"
-#include "Console/ConsoleString.h"
-#include "Console/ConsoleFunc.h"
 #include "Console/TemplateConsoleFunc.h"
 #include "CVirtualMachine.h"
-#include "ECResMan/ResMan.h"
 #include "GraphicsStructures/Font.h"
 #include "Multithreading/ScopedLock.h"
 #include "WideStringStream.h"
-#include "Resources.h"
-#include "ECBase/ECString.h"
-#include "ECBase/ECDynArray.h"
-#include "ECBase/ECDynArrayOps.h"
-#include "Core/ListQueue.h"
-#include "Core/PointerArray.h"
 #include "PtrVector.h"
-#include "Online/TextTable.h"
-#include "ECFileAccess/Aliases.h"
-#include "ECLog.h"
-#include "EngineServices.h"
-#include "Multithreading/Mutex.h"
-#include "Math/Vector4f.h"
-#include "Math/VectorUA4f.h"
-#include <windows.h>
-#include <vector>
-#include <string>
-#include <map>
-#include <algorithm>
-#include <utility>
-#include <new>
 #include <limits>
 
 // The console name map erases its tree nodes out of line.
@@ -237,39 +214,6 @@ static __forceinline const wchar_t &TraceChar(const ECBase::ECString &text, unsi
     return text.c_str()[index];
 }
 
-// FUNCTION: 0x00840FB0
-bool Console::Console::IsNotTraceCommand(const ECBase::ECString &text)
-{
-    unsigned n = text.size();
-    unsigned i = 0;
-    wchar_t c = TraceChar(text, 0);
-    while (i < n)
-    {
-        if (c != L' ' && c != L'\t' && c != L'\n')
-        {
-            break;
-        }
-        ++i;
-        if (i <= text.size())
-        {
-            c = TraceChar(text, i);
-        }
-        else
-        {
-            c = 0;
-        }
-    }
-    if (n >= 5)
-    {
-        ECBase::ECString prefix = text.CheckedSubstring(0, 5);
-        if (prefix == L"trace")
-        {
-            return false;
-        }
-    }
-    return true;
-}
-
 // From src/App/0x00841160_Console_Console_PrintQueuedLines.cpp
 // FUNCTION: 0x00841160
 void Console::Console::PrintQueuedLines()
@@ -430,6 +374,39 @@ const ECBase::ECString &Console::Console::ExpandNestedCommands(const ECBase::ECS
         TrimCommand(s_result);
     }
     return s_result;
+}
+
+// FUNCTION: 0x00840FB0
+bool Console::Console::IsNotTraceCommand(const ECBase::ECString &text)
+{
+    unsigned n = text.size();
+    unsigned i = 0;
+    wchar_t c = TraceChar(text, 0);
+    while (i < n)
+    {
+        if (c != L' ' && c != L'\t' && c != L'\n')
+        {
+            break;
+        }
+        ++i;
+        if (i <= text.size())
+        {
+            c = TraceChar(text, i);
+        }
+        else
+        {
+            c = 0;
+        }
+    }
+    if (n >= 5)
+    {
+        ECBase::ECString prefix = text.CheckedSubstring(0, 5);
+        if (prefix == L"trace")
+        {
+            return false;
+        }
+    }
+    return true;
 }
 
 // From src/App/0x00841B20_Console_Console_NavigateHistory.cpp
@@ -948,6 +925,23 @@ void Console::Console::HandleCharacter(unsigned short ch)
     completionStarted = 0;
 }
 
+// FUNCTION: 0x00843AF0
+void *Console::Console::GetMatchingNames(void *prefix)
+{
+    Console *self = this;
+    int count;
+    FindMatchingFunctions((ECBase::ECString *)(prefix));
+    matchingNames.Clear(false);
+    count = self->matchingFunctions.size();
+    for (unsigned i = 0; (int)i < count; ++i)
+    {
+        ConsoleFunc **p = (ConsoleFunc **)self->matchingFunctions.GetOrDefault(i);
+        const ECBase::ECString &value = (*p)->vf0C();
+        matchingNames.push_back(value);
+    }
+    return &matchingNames;
+}
+
 // FUNCTION: 0x00843B80
 void Console::Console::AutoComplete()
 {
@@ -1004,23 +998,6 @@ void Console::Console::FindMatchingFunctions(ECBase::ECString *prefix)
             nameMap.Next(iter);
         } while (iter.valid);
     }
-}
-
-// FUNCTION: 0x00843AF0
-void *Console::Console::GetMatchingNames(void *prefix)
-{
-    Console *self = this;
-    int count;
-    FindMatchingFunctions((ECBase::ECString *)(prefix));
-    matchingNames.Clear(false);
-    count = self->matchingFunctions.size();
-    for (unsigned i = 0; (int)i < count; ++i)
-    {
-        ConsoleFunc **p = (ConsoleFunc **)self->matchingFunctions.GetOrDefault(i);
-        const ECBase::ECString &value = (*p)->vf0C();
-        matchingNames.push_back(value);
-    }
-    return &matchingNames;
 }
 
 // FUNCTION: 0x00843DF0
