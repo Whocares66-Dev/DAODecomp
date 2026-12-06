@@ -859,12 +859,7 @@ void GraphicsStructures::ObjectAttachDependency::SetOffsetRotation(Math::VectorU
     offsetRotation[3] = rotation.w;
 }
 
-// Emit the vftable and its deleting destructor for verification.
 // FUNCTION: 0x00542EF0 GraphicsStructures::ObjectAttachDependency::`scalar deleting destructor'
-void DestroyObjectAttachDependencyForVtable(GraphicsStructures::ObjectAttachDependency *dependency)
-{
-    dependency->GraphicsStructures::ObjectAttachDependency::~ObjectAttachDependency();
-}
 
 // From
 // src/Rendering/0x00542F20_GraphicsStructures_NodeAttachDependency_RemoveFromFollower.cpp
