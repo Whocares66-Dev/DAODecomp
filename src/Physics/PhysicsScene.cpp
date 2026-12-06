@@ -68,6 +68,159 @@ extern "C" void _ReadWriteBarrier();
 
 #pragma intrinsic(_ReadWriteBarrier)
 
+namespace Physics
+{
+class PhysicsNxActorVariableSet_Unknown16;
+}
+
+template __declspec(noinline) void std::vector<Physics::PhysicsNxActorVariableSet_Unknown16 *>::resize(size_type);
+template __declspec(noinline) void std::vector<Physics::PhysicsNxActorVariableSet<NxMat34> *>::resize(size_type);
+template __declspec(noinline) void std::vector<Physics::PhysicsNxActorVariableSet<NxQuat> *>::resize(size_type);
+template __declspec(noinline) void std::vector<Physics::PhysicsNxActorVariableSet<NxVec3> *>::resize(size_type);
+template __declspec(noinline) void std::vector<Physics::PhysicsNxClothVariableSet<float> *>::resize(size_type);
+template __declspec(noinline) std::vector<void *>::size_type std::vector<void *>::size() const;
+
+namespace Physics
+{
+template <class T> void VariableSetPool<T>::Release(T **item)
+{
+    Multithreading::ScopedLock lock(&mutex, false);
+    lock.Lock(-1);
+    unsigned int index = items.IndexOf(*item);
+    if (index == 0xffffffff)
+        return;
+    if (index >= count)
+        return;
+    (*item)->~T();
+    --count;
+    items[index] = items[count];
+    items[count] = *item;
+    *item = 0;
+}
+
+template <class T> void VariableSetPool<T>::ReleaseAll()
+{
+    unsigned int i = 0;
+    if (count > 0)
+    {
+        do
+        {
+            T **item = i < items.InlineSize() ? items.RawFirst() + i : &ECBase::ECDynArray<T *>::s_default;
+            Release(item);
+            ++i;
+        } while (i < count);
+    }
+    count = 0;
+}
+
+template <class T> VariableSetPool<T>::~VariableSetPool()
+{
+    ReleaseAll();
+    unsigned int i = 0;
+    if (blocks.size() > 0)
+    {
+        do
+        {
+            ::operator delete(blocks[i]);
+            ++i;
+        } while (i < blocks.size());
+    }
+}
+
+template <class T> bool VariableSetPool<T>::Grow(unsigned int count)
+{
+    unsigned int n = count;
+    if (count <= 1)
+    {
+        n = 1;
+    }
+    T *p = static_cast<T *>(::operator new(n * sizeof(T)));
+    if (p == 0)
+    {
+        return false;
+    }
+    blocks.push_back(p);
+    unsigned int used = items.InlineSize();
+    items.resize(used + n);
+    for (unsigned int i = 0; i < n; ++i)
+    {
+        items[used + i] = &p[i];
+    }
+    return true;
+}
+
+template <class T> T *VariableSetPool<T>::Allocate()
+{
+    T *result = 0;
+    Multithreading::ScopedLock lock(&mutex, false);
+    if (lock.Lock(-1))
+    {
+        unsigned int size = items.InlineSize();
+        unsigned int idx = count;
+        if (idx < size)
+        {
+            count = idx + 1;
+            result = items[idx];
+        }
+        else
+        {
+            if (size <= 1)
+            {
+                size = 1;
+            }
+            if (Grow(size))
+            {
+                idx = count;
+                count = idx + 1;
+                result = *static_cast<T **>(items.At(idx));
+            }
+        }
+        lock.Unlock();
+    }
+    return result;
+}
+
+template <class T> T *VariableSetPool<T>::Acquire()
+{
+    T *p = Allocate();
+    if (p != 0)
+    {
+        new (p) T();
+    }
+    return p;
+}
+
+template <class T>
+VariableSetPool<T>::VariableSetPool(unsigned int capacity) : blocks(0), items(0), count(0), mutex(false, 0)
+{
+    if (capacity > 0)
+    {
+        Grow(capacity);
+    }
+}
+
+template <>
+void VariableSetPool<Physics::PhysicsNxActorVariableSet_Unknown16>::Release(PhysicsNxActorVariableSet_Unknown16 **item);
+
+template <> void VariableSetPool<PhysicsNxActorVariableSet<NxVec3> >::ReleaseAll();
+
+template <> void VariableSetPool<PhysicsNxClothVariableSet<float> >::ReleaseAll();
+
+template <> bool VariableSetPool<PhysicsNxActorVariableSet_Unknown16>::Grow(unsigned int count);
+
+template <> VariableSetPool<PhysicsNxActorVariableSet_Unknown16>::VariableSetPool(unsigned int capacity);
+
+// Folded with Stub::GetDword_0x4 (0x00A222A0).
+template <class T> NxActor *PhysicsNxActorVariableSet<T>::GetNxActor()
+{
+    return nxActor;
+}
+
+template NxActor *PhysicsNxActorVariableSet<NxMat34>::GetNxActor();
+template NxActor *PhysicsNxActorVariableSet<NxQuat>::GetNxActor();
+template NxActor *PhysicsNxActorVariableSet<NxVec3>::GetNxActor();
+} // namespace Physics
+
 template __declspec(noinline) void std::vector<Physics::ActorUserRecord>::resize(size_type);
 
 template __declspec(noinline) void std::vector<Physics::ShapeUserRecord>::resize(size_type);
@@ -238,10 +391,6 @@ inline __declspec(noinline) std::pair<std::multiset<Physics::PhysicsActor *>::co
 
 template __declspec(noinline) unsigned int std::map<ECBase::ECString, unsigned int>::_Mybase::erase(
     const ECBase::ECString &key);
-
-template <>
-Physics::MaterialPrototype *&stdext::hash_map<unsigned int, Physics::MaterialPrototype *,
-                                              ECBase::ECHashParams<unsigned int> >::operator[](const unsigned int &key);
 
 template __declspec(noinline) void std::vector<bool>::push_back(bool value);
 
@@ -864,6 +1013,82 @@ template <> inline Physics::PhysicsScene::PhysicsEntityReport<unsigned int>::~Ph
 {
 }
 
+// FUNCTION: 0x00823460 Physics::VariableSetPool<PhysicsNxActorVariableSet<NxMat34>>::Release
+
+// FUNCTION: 0x00823580 Physics::VariableSetPool<PhysicsNxActorVariableSet<NxQuat>>::Release
+
+// FUNCTION: 0x008236A0 Physics::VariableSetPool<PhysicsNxActorVariableSet<NxVec3>>::Release
+
+namespace Physics
+{
+// FUNCTION: 0x008237C0
+template <>
+void VariableSetPool<Physics::PhysicsNxActorVariableSet_Unknown16>::Release(PhysicsNxActorVariableSet_Unknown16 **item)
+{
+    unsigned int idx;
+    Multithreading::ScopedLock lock(&mutex, false);
+    lock.Lock(-1);
+    idx = items.IndexOf(*item);
+    if (idx == 0xffffffff)
+        return;
+    if (idx >= count)
+        return;
+    // The pooled actor set shares the IPhysicsVariableSet virtual destructor
+    // slot.
+    reinterpret_cast<IPhysicsVariableSet *>(*item)->~IPhysicsVariableSet();
+    count = count - 1;
+    items[idx] = items[count];
+    items[count] = *item;
+    *item = 0;
+}
+} // namespace Physics
+
+// FUNCTION: 0x008238E0 Physics::VariableSetPool<PhysicsNxClothVariableSet<float>>::Release
+
+// FUNCTION: 0x00823B90 Physics::VariableSetPool<PhysicsNxActorVariableSet<NxMat34>>::ReleaseAll
+
+// FUNCTION: 0x00823BE0 Physics::VariableSetPool<PhysicsNxActorVariableSet<NxQuat>>::ReleaseAll
+
+namespace Physics
+{
+// FUNCTION: 0x00823C30
+template <> void VariableSetPool<PhysicsNxActorVariableSet<NxVec3> >::ReleaseAll()
+{
+    unsigned int i = 0;
+    if (count > 0)
+    {
+        do
+        {
+            Release(i < items.InlineSize() ? items.RawFirst() + i
+                                           : &ECBase::ECDynArray<PhysicsNxActorVariableSet<NxVec3> *>::s_default);
+            ++i;
+        } while (i < count);
+    }
+    count = 0;
+}
+} // namespace Physics
+
+// FUNCTION: 0x00823C80 Physics::VariableSetPool<PhysicsNxActorVariableSet_Unknown16>::ReleaseAll
+
+namespace Physics
+{
+// FUNCTION: 0x00823CD0
+template <> void VariableSetPool<PhysicsNxClothVariableSet<float> >::ReleaseAll()
+{
+    unsigned int i = 0;
+    if (count > 0)
+    {
+        do
+        {
+            Release(i < items.InlineSize() ? items.RawFirst() + i
+                                           : &ECBase::ECDynArray<PhysicsNxClothVariableSet<float> *>::s_default);
+            ++i;
+        } while (i < count);
+    }
+    count = 0;
+}
+} // namespace Physics
+
 // FUNCTION: 0x00823D20
 void Physics::PhysicsScene::ReleaseNxActor(NxActor *nxActor)
 {
@@ -938,6 +1163,16 @@ void Physics::PhysicsScene::ReleaseVariableSet(IPhysicsVariableSet *variableSet)
 template <> inline Physics::PhysicsScene::PhysicsEntityReport<NxShape *>::~PhysicsEntityReport()
 {
 }
+
+// FUNCTION: 0x008240A0 Physics::VariableSetPool<PhysicsNxActorVariableSet<NxMat34>>::~VariableSetPool
+
+// FUNCTION: 0x00824150 Physics::VariableSetPool<PhysicsNxActorVariableSet<NxQuat>>::~VariableSetPool
+
+// FUNCTION: 0x00824200 Physics::VariableSetPool<PhysicsNxActorVariableSet<NxVec3>>::~VariableSetPool
+
+// FUNCTION: 0x008242B0 Physics::VariableSetPool<PhysicsNxActorVariableSet_Unknown16>::~VariableSetPool
+
+// FUNCTION: 0x00824360 Physics::VariableSetPool<PhysicsNxClothVariableSet<float>>::~VariableSetPool
 
 // The record arrays use out-of-line destructors that tail-call the vectors'
 // cleanup.
@@ -1134,6 +1369,9 @@ void Physics::PhysicsScene::GetFilteredContacts(void *out)
 // Emitted by VC8 with the vftable.
 // FUNCTION: 0x00827030 Physics::UserDataEncoder::`scalar deleting destructor'
 
+// The material table's insert, called by its operator[] (0x0082BC80).
+// FUNCTION: 0x00827140 stdext::_Hash::insert
+
 // FUNCTION: 0x00827690
 template <>
 Physics::PhysicsScene::PhysicsEntityReport<NxShape *>::PhysicsEntityReport(const std::vector<unsigned int> *ignoredIds)
@@ -1239,6 +1477,47 @@ template <> inline __declspec(noinline) ECBase::ECDynArray<Physics::ShapeUserRec
         this->resize(count);
     }
 }
+
+// FUNCTION: 0x00827C50 Physics::VariableSetPool<PhysicsNxActorVariableSet<NxMat34>>::Grow
+
+// FUNCTION: 0x00827D10 Physics::VariableSetPool<PhysicsNxActorVariableSet<NxMat34>>::Allocate
+
+// FUNCTION: 0x00827E00 Physics::VariableSetPool<PhysicsNxActorVariableSet<NxQuat>>::Grow
+
+// FUNCTION: 0x00827EC0 Physics::VariableSetPool<PhysicsNxActorVariableSet<NxQuat>>::Allocate
+
+// FUNCTION: 0x00827FB0 Physics::VariableSetPool<PhysicsNxActorVariableSet<NxVec3>>::Grow
+
+// FUNCTION: 0x00828060 Physics::VariableSetPool<PhysicsNxActorVariableSet<NxVec3>>::Allocate
+
+namespace Physics
+{
+// FUNCTION: 0x00828150
+template <> bool VariableSetPool<PhysicsNxActorVariableSet_Unknown16>::Grow(unsigned int count)
+{
+    if (count <= 1)
+    {
+        count = 1;
+    }
+    PhysicsNxActorVariableSet_Unknown16 *p = (PhysicsNxActorVariableSet_Unknown16 *)::operator new(count << 4);
+    if (p == 0)
+    {
+        return false;
+    }
+    blocks.push_back(p);
+    unsigned int used = items.InlineSize();
+    items.resize(used + count);
+    for (unsigned int i = 0; i < count; i++, p = (PhysicsNxActorVariableSet_Unknown16 *)((char *)p + 0x10))
+    {
+        items[used + i] = p;
+    }
+    return true;
+}
+} // namespace Physics
+
+// FUNCTION: 0x00828200 Physics::VariableSetPool<PhysicsNxClothVariableSet<float>>::Grow
+
+// FUNCTION: 0x008282B0 Physics::VariableSetPool<PhysicsNxClothVariableSet<float>>::Allocate
 
 // FUNCTION: 0x008283A0
 void Physics::PhysicsScene::RecordLoadedActor(NxActor *actor)
@@ -2094,6 +2373,39 @@ bool Physics::PhysicsScene::LoadStaticPhysics(void *data, bool flag)
     return result;
 }
 
+// The material table's operator[], out of line (CreateMaterial).
+// FUNCTION: 0x0082BC80 stdext::hash_map<unsigned int,Physics::MaterialPrototype *>::operator[]
+
+// FUNCTION: 0x0082BE50 Physics::VariableSetPool<PhysicsNxActorVariableSet<NxMat34>>::VariableSetPool
+
+// FUNCTION: 0x0082BEE0 Physics::VariableSetPool<PhysicsNxActorVariableSet<NxMat34>>::Acquire
+
+// FUNCTION: 0x0082BF30 Physics::VariableSetPool<PhysicsNxActorVariableSet<NxQuat>>::VariableSetPool
+
+// FUNCTION: 0x0082BFC0 Physics::VariableSetPool<PhysicsNxActorVariableSet<NxQuat>>::Acquire
+
+// FUNCTION: 0x0082BFE0 Physics::VariableSetPool<PhysicsNxActorVariableSet<NxVec3>>::VariableSetPool
+
+// FUNCTION: 0x0082C070 Physics::VariableSetPool<PhysicsNxActorVariableSet<NxVec3>>::Acquire
+
+namespace Physics
+{
+// FUNCTION: 0x0082C090
+template <>
+VariableSetPool<PhysicsNxActorVariableSet_Unknown16>::VariableSetPool(unsigned int capacity)
+    : blocks(0), items(0), count(0), mutex(false, 0)
+{
+    if (capacity > 0)
+    {
+        Grow(capacity);
+    }
+}
+} // namespace Physics
+
+// FUNCTION: 0x0082C120 Physics::VariableSetPool<PhysicsNxClothVariableSet<float>>::VariableSetPool
+
+// FUNCTION: 0x0082C1B0 Physics::VariableSetPool<PhysicsNxClothVariableSet<float>>::Acquire
+
 // FUNCTION: 0x0082C1D0
 template <>
 bool Physics::PhysicsScene::PhysicsEntityReport<unsigned int>::onEvent(unsigned int count, unsigned int *items)
@@ -2148,21 +2460,18 @@ void Physics::PhysicsScene::MoveActorGlobalPose(NxActor *actor, const NxMat34 &p
     lock.Lock(-1);
     PhysicsNxActorVariableSet<NxMat34> *v = s_nxMat34VariableSetPool.Acquire();
     __declspec(align(4)) bool mute = muteActorPoseErrors;
-    PhysicsNxActorVariableSet<NxMat34> *tmp;
     v->nxActor = actor;
     v->value = pose;
     v->moveGlobalPose = true;
     v->muteErrors = mute;
-    tmp = v;
     if (resultsPending == false)
     {
         v->Apply();
-        s_nxMat34VariableSetPool.Release(&tmp);
+        s_nxMat34VariableSetPool.Release(&v);
     }
     else
     {
-        IPhysicsVariableSet *queued = v;
-        variableSets.push_back(queued);
+        variableSets.push_back(v);
     }
 }
 
@@ -2177,16 +2486,14 @@ void Physics::PhysicsScene::SetActorGlobalPose(NxActor *actor, const NxMat34 &po
     v->value = pose;
     v->moveGlobalPose = false;
     v->muteErrors = mute;
-    PhysicsNxActorVariableSet<NxMat34> *tmp = v;
     if (!resultsPending)
     {
         v->Apply();
-        s_nxMat34VariableSetPool.Release(&tmp);
+        s_nxMat34VariableSetPool.Release(&v);
     }
     else
     {
-        IPhysicsVariableSet *queued = v;
-        variableSets.push_back(queued);
+        variableSets.push_back(v);
     }
 }
 
@@ -2200,19 +2507,17 @@ void Physics::PhysicsScene::SetActorGlobalOrientation(NxActor *actor, const NxQu
     bool a = simulationEnabled;
     bool b = muteActorPoseErrors;
     set->nxActor = actor;
-    PhysicsNxActorVariableSet<NxQuat> *tmp = set;
     set->value = orientation;
     set->moveGlobalPose = a;
     set->muteErrors = b;
     if (!resultsPending)
     {
         set->Apply();
-        s_nxQuatVariableSetPool.Release(&tmp);
+        s_nxQuatVariableSetPool.Release(&set);
     }
     else
     {
-        IPhysicsVariableSet *queued = set;
-        variableSets.push_back(queued);
+        variableSets.push_back(set);
     }
 }
 
@@ -2225,19 +2530,17 @@ void Physics::PhysicsScene::SetActorGlobalPosition(NxActor *actor, const NxVec3 
     bool a = simulationEnabled;
     bool b = muteActorPoseErrors;
     set->nxActor = actor;
-    PhysicsNxActorVariableSet<NxVec3> *released = set;
     set->value = position;
     set->moveGlobalPose = a;
     set->muteErrors = b;
     if (!resultsPending)
     {
         set->Apply();
-        s_nxVec3VariableSetPool.Release(&released);
+        s_nxVec3VariableSetPool.Release(&set);
     }
     else
     {
-        IPhysicsVariableSet *queued = set;
-        variableSets.push_back(queued);
+        variableSets.push_back(set);
     }
 }
 
@@ -2250,16 +2553,14 @@ void Physics::PhysicsScene::SetClothParameter(NxCloth *nxCloth, float value, int
     p->nxCloth = nxCloth;
     p->value = value;
     p->parameter = parameter;
-    PhysicsNxClothVariableSet<float> *slot = p;
     if (!resultsPending)
     {
         p->Apply();
-        s_nxClothFloatVariableSetPool.Release(&slot);
+        s_nxClothFloatVariableSetPool.Release(&p);
     }
     else
     {
-        IPhysicsVariableSet *queued = p;
-        variableSets.push_back(queued);
+        variableSets.push_back(p);
     }
 }
 
@@ -2410,13 +2711,11 @@ void Physics::PhysicsScene::Simulate()
 }
 
 // FUNCTION: 0x0082D0B0
-unsigned int Physics::PhysicsScene::CreateMaterial(MaterialPrototype *param)
+unsigned int Physics::PhysicsScene::CreateMaterial(MaterialPrototype *prototype)
 {
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
-    MaterialPrototype *__restrict prototype = param;
-    ECBase::ECString *name = &prototype->name;
-    if (name->EqualsNoCase(L"BADNAME"))
+    if (prototype->name.EqualsNoCase(L"BADNAME"))
     {
         return 0;
     }
@@ -2432,18 +2731,15 @@ unsigned int Physics::PhysicsScene::CreateMaterial(MaterialPrototype *param)
     desc.restitutionCombineMode = (NxCombineMode)ToNxEnum((int *)&prototype->restitutionCombineMode);
     mutex.Lock(-1);
     Physics::PhysicsManager::Get()->Lock(true);
-    NxMaterial *obj = nxScene->createMaterial(desc);
-    param = (MaterialPrototype *)obj;
+    NxMaterial *material = nxScene->createMaterial(desc);
     Physics::PhysicsManager::Get()->Unlock();
     mutex.Unlock();
-    materials.push_back((NxMaterial *&)param);
-    unsigned int &key = (unsigned int &)param;
-    key = obj->getMaterialIndex();
-    unsigned int id = (unsigned short)key;
-    key = id;
-    prototypesByIndex[key] = prototype;
-    materialNames.map[*name] = id;
-    return id;
+    materials.push_back(material);
+    NxMaterialIndex nxIndex = material->getMaterialIndex();
+    unsigned int index = nxIndex;
+    prototypesByIndex[index] = prototype;
+    materialNames.map[prototype->name] = index;
+    return index;
 }
 
 // FUNCTION: 0x0082D270
