@@ -13,6 +13,5 @@ class XMLAttributes : public Online::NameValueMap
     __forceinline XMLAttributes() : Online::NameValueMap(ECBase::ECString())
     {
     }
-    ~XMLAttributes(); // 0x004847A0
 };
 } // namespace XMLParser2

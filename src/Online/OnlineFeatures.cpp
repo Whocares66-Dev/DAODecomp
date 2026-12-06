@@ -4794,9 +4794,7 @@ AddInRecord::~AddInRecord()
 }
 
 // FUNCTION: 0x004847A0 Online::NameValueMap::~NameValueMap
-XMLParser2::XMLAttributes::~XMLAttributes()
-{
-}
+// (emitted as COMDAT via Online::HttpRequest::~HttpRequest)
 
 // FUNCTION: 0x00484970 std::vector<OnlineRec84>::resize
 template __declspec(noinline) void std::vector<OnlineRec84>::resize(unsigned int);
