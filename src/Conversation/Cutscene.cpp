@@ -8296,7 +8296,7 @@ bool EC::Cutscene::Actor::Bind()
     return true;
 }
 
-extern unsigned char g_areaChunkQueueEmpty;
+unsigned char g_areaChunkQueueEmpty = 1;
 
 // FUNCTION: 0x007E3D30
 bool CutscenePlayer::Update(float dt)
