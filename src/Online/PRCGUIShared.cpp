@@ -3,6 +3,13 @@
 
 #include "PCH/OnlinePCH.h"
 #include <limits>
+
+// File-scope math constants in .rdata (0x00AEE570..0x00AEE57B).
+// External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
+extern const float kPrcGuiSharedEpsilon = 0.000001f; // 0x00AEE570
+extern const float kPrcGuiSharedPi = 3.1415927f;     // 0x00AEE574
+extern const float kPrcGuiSharedZero = 0.0f;         // 0x00AEE578
+
 #include "PRCGUIShared.h"
 #include "AddInsManager.h"
 #include "Gff4/FlatFile.h"

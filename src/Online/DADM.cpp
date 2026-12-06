@@ -3,6 +3,13 @@
 
 #include "PCH/OnlinePCH.h"
 #include <limits>
+
+// File-scope math constants in .rdata (0x00AECCC0..0x00AECCCB).
+// External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
+extern const float kDadmEpsilon = 0.000001f; // 0x00AECCC0
+extern const float kDadmPi = 3.1415927f;     // 0x00AECCC4
+extern const float kDadmZero = 0.0f;         // 0x00AECCC8
+
 #include "AddInsManager.h"
 #include "DADM/PacketBuffer.h"
 #include "ECResMan/ResMan.h"
@@ -33,6 +40,7 @@ typedef char StdOffset0_consumed[offsetof(StdLayoutClass0, consumed) == 0xC ? 1 
 #include "CClientExoApp.h"
 #include "VC8VectorAccess.h"
 #include "HttpManager.h"
+#include "Online/HttpRequest.h"
 #include "OfferManager.h"
 #include "Offer.h"
 #include "ContentManager.h"
@@ -42,6 +50,12 @@ typedef char StdOffset0_consumed[offsetof(StdLayoutClass0, consumed) == 0xC ? 1 
 #include <shlobj.h>
 
 bool IsLogSuppressed();
+
+// Out-of-line COMDATs defined by other units (0x004AC7F0 in ContentManager.cpp,
+// 0x004A68B0 in GuiMovie.cpp, and ModuleInfo* DeleteAll in CClientExoApp.cpp / AddInsManager.cpp).
+template <> void ECBase::ECDynArray<ModuleInfo *>::DeleteAll(bool release);
+template <> void ECBase::ECDynArray<PRCDownloadingContent *>::DeleteAll(bool release);
+template <> void ECBase::ECDynArray<ECBase::ECString>::Clear(bool release);
 
 #include "PopupData.h"
 #include "GUI/DragonAgeGUISystem.h"

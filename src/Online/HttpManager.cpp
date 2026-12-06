@@ -1,5 +1,12 @@
 #include "PCH/OnlinePCH.h"
 #include <limits>
+
+// File-scope math constants in .rdata (0x00AEBA1C..0x00AEBA27) preceding ATL statreg pointers.
+// External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
+extern const float kHttpManagerEpsilon = 0.000001f; // 0x00AEBA1C
+extern const float kHttpManagerPi = 3.1415927f;     // 0x00AEBA20
+extern const float kHttpManagerZero = 0.0f;         // 0x00AEBA24
+
 #include "ATL/statreg.h"
 #include "HttpManager.h"
 #include "ECBase/ECString.h"
@@ -40,6 +47,8 @@ void HttpManager::CreateSession()
 }
 
 template <> void ECBase::ECDynArray<Online::HttpRecord>::RemoveAt(unsigned int index);
+// Defined out of line in OnlineFeatures.cpp (0x00485340).
+template <> void ECBase::ECDynArray<Online::HttpRecord>::Clear(bool release);
 
 // This element type's element-or-default access: out of line in the exe, with
 // HttpManager's code (HttpManager.h declares the specialization).
