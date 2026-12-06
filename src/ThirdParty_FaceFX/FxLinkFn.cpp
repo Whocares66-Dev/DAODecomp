@@ -666,13 +666,13 @@ void FxLinkFn::vf04()
 }
 
 // FUNCTION: 0x00A10D60
-FxString &FxLinkFn::vf18(unsigned int index)
+inline FxString &FxLinkFn::vf18(unsigned int index)
 {
     return params.data[index].name.GetAsString();
 }
 
 // FUNCTION: 0x00A10D80
-float FxLinkFn::vf1C(unsigned int index)
+inline float FxLinkFn::vf1C(unsigned int index)
 {
     return params.data[index].value;
 }
@@ -752,7 +752,7 @@ FxCubicLinkFn::~FxCubicLinkFn()
 }
 
 // FUNCTION: 0x00A11050
-float FxNullLinkFn::vf1C(unsigned int index)
+inline float FxCubicLinkFn::vf1C(unsigned int index)
 {
     return extraParams.data[index].value;
 }
@@ -804,7 +804,7 @@ FxNegateLinkFn::~FxNegateLinkFn()
 }
 
 // FUNCTION: 0x00A111F0
-FxString &FxNullLinkFn::vf18(unsigned int index)
+inline FxString &FxNegateLinkFn::vf18(unsigned int index)
 {
     FxName *name = &extraParams.data[index].name;
     FxString &string = name->GetAsString();
@@ -858,7 +858,7 @@ FxOneClampLinkFn::~FxOneClampLinkFn()
 }
 
 // FUNCTION: 0x00A11390
-const FxString &FxClampedLinearLinkFn::vf10() const
+inline const FxString &FxOneClampLinkFn::vf10() const
 {
     return description;
 }
@@ -1262,8 +1262,8 @@ FxString &FxCubicLinkFn::vf18(unsigned int index)
     return string;
 }
 
-// Folded with FxNullLinkFn::vf1C at 0x00A11050.
-float FxCubicLinkFn::vf1C(unsigned int index)
+// Folded with FxCubicLinkFn::vf1C at 0x00A11050.
+float FxNullLinkFn::vf1C(unsigned int index)
 {
     return extraParams.data[index].value;
 }
@@ -1316,8 +1316,8 @@ unsigned int FxNegateLinkFn::vf14()
     return extraParams.count;
 }
 
-// Folded with FxNullLinkFn::vf18 at 0x00A111F0.
-FxString &FxNegateLinkFn::vf18(unsigned int index)
+// Folded with FxNegateLinkFn::vf18 at 0x00A111F0.
+FxString &FxNullLinkFn::vf18(unsigned int index)
 {
     FxName *name = &extraParams.data[index].name;
     FxString &string = name->GetAsString();
@@ -1366,8 +1366,8 @@ int FxInverseLinkFn::vf20()
     return 6;
 }
 
-// Folded with FxClampedLinearLinkFn::vf10 at 0x00A11390.
-const FxString &FxOneClampLinkFn::vf10() const
+// Folded with FxOneClampLinkFn::vf10 at 0x00A11390.
+const FxString &FxClampedLinearLinkFn::vf10() const
 {
     return description;
 }

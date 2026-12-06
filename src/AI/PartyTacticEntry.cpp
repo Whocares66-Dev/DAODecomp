@@ -172,6 +172,26 @@ template <> inline LoadPresetMessageHandler::MemberFunctionMessageHandler()
     SetHandlerFn(&PartyTactics::HandleMessage_LoadPresetMessage);
 }
 
+static __forceinline void SetStringAttribute(SmartData::Attribute<ECBase::ECString> &attr, const ECBase::ECString &val)
+{
+    attr.Set(val);
+}
+
+// FUNCTION: 0x007ABEC0
+void PartyTacticEntry::Reset()
+{
+    enabled.Set(true);
+    target.Set(0);
+    condition.Set(0);
+    command.Set(0);
+    commandParam.Set(0);
+    commandItem.Set(-1);
+    SetStringAttribute(itemName, L"");
+    SetStringAttribute(itemIcon, L"");
+    itemResRef.Assign(L"");
+    itemTag.Assign(L"");
+}
+
 // FUNCTION: 0x007AC000
 unsigned int PartyTactics::TargetTypeToAbilityTargetBit(unsigned int targetType)
 {
@@ -1383,7 +1403,7 @@ PartyTactics::~PartyTactics()
 }
 
 // FUNCTION: 0x007B09C0
-Messages::ClassInfo *PartyTactics::GetClassInfo()
+inline Messages::ClassInfo *PartyTactics::GetClassInfo()
 {
     return (Messages::ClassInfo *)(StaticClassInfo());
 }
@@ -1554,4 +1574,10 @@ PartyTactics::PartyTactics(unsigned int ownerId)
     AddNamedMember(L"Dirty", &dirty);
     customPresets.resize(numCustomSlots.Get());
     SetNumTactics(4);
+}
+
+// FUNCTION: 0x007AC3E0
+inline Messages::ClassInfo *PartyTactics::StaticClassInfo()
+{
+    DAO_CLASS_INFO_BODY(SmartData::SmartObject::StaticClassInfo())
 }

@@ -4,49 +4,6 @@
 #include "PCH/AIPCH.h"
 #include <limits>
 #include "Pathfinding/World.h"
-#include "Location.h"
-#include "Pathfinding/MapSearchEnvironment.h"
-#include <vector>
-
-namespace Pathfinding
-{
-struct AreaGrid
-{
-    char pad0[0x20];
-    int width, height;
-    char pad1[8];
-    float cellSize, clearance;
-};
-
-} // namespace Pathfinding
-
-double __cdecl ceil(double x);
-
-extern "C" int _ftol2_sse();
-
-__declspec(align(16)) struct Float4
-{
-    float x, y, z, w;
-};
-
-struct StampVec4
-{
-    float x, y, z, w;
-    StampVec4(float a, float b, float c, float d) : x(a), y(b), z(c), w(d)
-    {
-    }
-};
-
-namespace Geometry
-{
-bool __cdecl PointInTriangle(void *p, void *a, void *b, void *c);
-
-} // namespace Geometry
-
-__declspec(align(16)) struct AlignedVec4Rec
-{
-    float x, y, z, w;
-};
 
 // From src/AI/0x00A454D0_Pathfinding_World_CreateInstance.cpp
 // FUNCTION: 0x00A454D0
@@ -79,17 +36,7 @@ void Pathfinding::World::DestroyInstance()
     }
 }
 
-// From src/AI/0x00A46630_Pathfinding_World_AddAreaGrid.cpp
-
 Pathfinding::World *Pathfinding::World::s_instance;
-
-// From src/AI/0x00A45570_Pathfinding_MapSearchEnvironment_IsDoorCell.cpp
-// FUNCTION: 0x00A45570
-bool Pathfinding::MapSearchEnvironment::IsDoorCell(unsigned int node)
-{
-    char cVar1 = ((Grid *)field_0xC)->CellKind(node & 0xffff, node >> 0x10);
-    return cVar1 == 7;
-}
 
 float DAT_00c4c0b4 = std::numeric_limits<float>::infinity();
 double DAT_00c4c0b8 = std::numeric_limits<double>::infinity();

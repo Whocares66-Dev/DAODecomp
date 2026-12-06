@@ -1745,7 +1745,7 @@ CNetLayer::CNetLayer() : unk43210(0)
 }
 
 // FUNCTION: 0x00A35640
-void *CNetLayer::GetPlayerInfo(unsigned int index)
+inline void *CNetLayer::GetPlayerInfo(unsigned int index)
 {
     if (index <= 4)
         return this->players + index;
@@ -1753,7 +1753,7 @@ void *CNetLayer::GetPlayerInfo(unsigned int index)
 }
 
 // FUNCTION: 0x00A35660
-int CNetLayer::HasSessionListEntries()
+inline int CNetLayer::HasSessionListEntries()
 {
     if (sessionEntries != 0 && (unsigned int)sessionEntries->endpointId != DAT_00B58DF4)
         return 1;
@@ -1761,7 +1761,7 @@ int CNetLayer::HasSessionListEntries()
 }
 
 // FUNCTION: 0x00A35680
-int CNetLayer::IsConnectedToHost()
+inline int CNetLayer::IsConnectedToHost()
 {
     if (hostWindowIndex != -1 && hostConnected != 0)
         return 1;
@@ -1769,19 +1769,19 @@ int CNetLayer::IsConnectedToHost()
 }
 
 // FUNCTION: 0x00A356A0
-unsigned int CNetLayer::GetStartMenuReturnArgument()
+inline unsigned int CNetLayer::GetStartMenuReturnArgument()
 {
     return (unsigned int)(startMenuReturnArgument);
 }
 
 // FUNCTION: 0x00A356B0
-void CNetLayer::SetStartMenuReturnArgument(unsigned int value)
+inline void CNetLayer::SetStartMenuReturnArgument(unsigned int value)
 {
     startMenuReturnArgument = value;
 }
 
 // FUNCTION: 0x00A356C0
-void CNetLayer::SetSessionEntryMark(unsigned int index, int value)
+inline void CNetLayer::SetSessionEntryMark(unsigned int index, int value)
 {
     if (value == 1)
         sessionPageFlags[index / sessionPageSize] = 1;
@@ -1789,37 +1789,37 @@ void CNetLayer::SetSessionEntryMark(unsigned int index, int value)
 }
 
 // FUNCTION: 0x00A35700
-unsigned int CNetLayer::GetSessionPageFlag(unsigned int page)
+inline unsigned int CNetLayer::GetSessionPageFlag(unsigned int page)
 {
     return sessionPageFlags[page];
 }
 
 // FUNCTION: 0x00A35710
-unsigned int CNetLayer::vfunction60()
+inline unsigned int CNetLayer::vfunction60()
 {
     return (unsigned int)(windowState2);
 }
 
 // FUNCTION: 0x00A35720
-void CNetLayer::vfunction67(unsigned short value)
+inline void CNetLayer::vfunction67(unsigned short value)
 {
     field43240 = value;
 }
 
 // FUNCTION: 0x00A35730
-unsigned short CNetLayer::vfunction68()
+inline unsigned short CNetLayer::vfunction68()
 {
     return field43240;
 }
 
 // FUNCTION: 0x00A35740
-unsigned int CNetLayer::HasQueuedOutgoing()
+inline unsigned int CNetLayer::HasQueuedOutgoing()
 {
     return (unsigned int)(anyWindowHasQueuedOutgoing);
 }
 
 // FUNCTION: 0x00A35750
-void *CNetLayer::GetJoinedSessionInfo()
+inline void *CNetLayer::GetJoinedSessionInfo()
 {
     return (void *)(joinedSession);
 }

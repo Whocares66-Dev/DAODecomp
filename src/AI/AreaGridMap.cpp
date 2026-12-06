@@ -96,6 +96,9 @@ template <> __declspec(noinline) void ClipTree::const_iterator::_Inc()
     }
 }
 
+// 0x00842950 is the compiler-emitted COMDAT for entries.insert(...) instantiated in this TU.
+// FUNCTION: 0x00842950 std::_Tree<std::_Tmap_traits<int,Pathfinding::AreaGridEntry *,std::less<int>,std::allocator<std::pair<int const ,Pathfinding::AreaGridEntry *> >,0> >::insert
+
 // FUNCTION: 0x00A48570
 Pathfinding::AreaGridEntry::~AreaGridEntry()
 {
@@ -105,10 +108,6 @@ Pathfinding::AreaGridEntry::~AreaGridEntry()
         grid = 0;
     }
 }
-
-// The executable calls the VC8 string copy constructor out of line.
-#pragma inline_depth(0)
-#pragma inline_depth()
 
 // From src/Resources/0x00A485A0_Gff4_StructReader_MakeListReader.cpp
 // FUNCTION: 0x00A485A0
@@ -349,8 +348,6 @@ Pathfinding::AreaGridEntry::AreaGridEntry(AreaGridBounds bounds, bool loadAbstra
     Load(bounds, loadAbstraction, extra);
 }
 
-// 0x00842950 is the compiler-emitted COMDAT for entries.insert(...) instantiated in this TU.
-// FUNCTION: 0x00842950 std::_Tree<std::_Tmap_traits<int,Pathfinding::AreaGridEntry *,std::less<int>,std::allocator<std::pair<int const ,Pathfinding::AreaGridEntry *> >,0> >::insert
 // FUNCTION: 0x00A48E30
 bool Pathfinding::AreaGridMap::AddAreaGrid(int areaId, unsigned int s0, AreaGridBounds bounds, void *extra)
 {
