@@ -29,21 +29,12 @@
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
-#include "MessageRegistry.h"
-#include "ConversationData.h"
 #include <xmmintrin.h>
-#include "Gff4/StructReader.h"
-#include "Quaternion.h"
-#include "Stage.h"
 #include "Resources.h"
-#include "Gff4/ImageView.h"
-#include "ResourceHandle.h"
-#include "CutscenePlayer.h"
 #include "Map.h"
 #include "GameModeDialog.h"
 #include "LocString.h"
 #include "Math/Vector3.h"
-#include "Math/Vector4f.h"
 
 extern CClientOptions *g_ClientOptions;
 

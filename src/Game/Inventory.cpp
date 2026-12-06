@@ -13,9 +13,6 @@
 #include "ListItemIteratorImpl.h"
 #include "Gff4/BlockRef.h"
 #include "SmartData/IndexedPointerMemberLookup.h"
-#include "SmartData/InternalStorage.h"
-#include "SmartData/NoMemberLookup.h"
-#include "SmartData/ObserverNotification.h"
 #include "SmartData/PointerMemberLookup.h"
 #include "CClientExoApp.h"
 #include "CCParty.h"
@@ -25,7 +22,6 @@
 #include <vector>
 #include "Gff4/Template.h"
 #include "Gff4/FieldIds.h"
-#include "ECBase/ECDynArrayOps.h"
 
 template <class T> void ECBase::ECDynArray<T>::append(const ECDynArray *other)
 {

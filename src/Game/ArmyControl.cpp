@@ -25,8 +25,6 @@
 #include "UsePlotActionMessage.h"
 #include "SmartData/Attribute.h"
 #include "SmartData/SmartObject.h"
-#include "Messages/MessageObserver.h"
-#include "Messages/MessageReceiver.h"
 #include <string>
 
 Messages::ClassInfo ArmyControl::s_classInfo = {-1, 0};
@@ -497,13 +495,13 @@ ArmyControl::ArmyControl()
 }
 
 // FUNCTION: 0x006FD8B0
-Messages::ClassInfo *ArmyControl::GetClassInfo()
+inline Messages::ClassInfo *ArmyControl::GetClassInfo()
 {
     return StaticClassInfo();
 }
 
 // FUNCTION: 0x006FD8C0
-void ArmyControl::RegisterClass()
+inline void ArmyControl::RegisterClass()
 {
     if (StaticClassInfo()->id == -1)
     {

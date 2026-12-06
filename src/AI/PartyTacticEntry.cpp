@@ -12,21 +12,16 @@ template <> inline ECBase::ECDynArray<int>::~ECDynArray()
 // _Tidy (folded with the pointer vectors').
 class CCItem;
 
-#include "ChunkPool.h"
 #include "PartyTactics.h"
 #include "CCParty.h"
 #include "CCItem.h"
-#include "Inventory.h"
-#include "CResRef.h"
 #include "ItemTemplate.h"
 #include "PartyTacticEntry.h"
 #include "AIMaster.h"
 #include "CClientExoApp.h"
 #include "CScriptEvent.h"
 #include "SmartData/Attribute.h"
-#include "dao_vc8_intrin.h"
 #include "SmartData/IAttribute.h"
-#include "CDataArrays.h"
 #include <vector>
 #include "SavePresetMessage.h"
 #include "MessageRegistry.h"
@@ -38,7 +33,6 @@ class CCItem;
 #include "C2DASource.h"
 #include "SaveEntry.h"
 #include "Gff4/BlockRef.h"
-#include "GdaStore.h"
 #include <string.h>
 #include "Gff4/RootedFile.h"
 #include "Gff4/Template.h"
@@ -46,13 +40,7 @@ class CCItem;
 
 Messages::ClassInfo PartyTactics::s_classInfo = {-1, 0};
 
-#include "Messages/MessageReceiver.h"
-#include "Messages/MessageObserver.h"
 #include "Messages/Observer.h"
-#include "Messages/Observable.h"
-#include "Messages/Private/ObserverArray.h"
-#include "ECBase/ECHashMap.h"
-#include "ECBase/ECHashParams.h"
 #include "DirtyPresetMessage.h"
 #include "RefreshTacticsDataMessage.h"
 #include "ValidateActionMessage.h"
@@ -61,7 +49,6 @@ Messages::ClassInfo PartyTactics::s_classInfo = {-1, 0};
 #include "SetBehaviourMessage.h"
 #include "LoadPresetMessage.h"
 #include "Messages/MessageFactoryRegistry.h"
-#include "ECBase/ECDynArrayOps.h"
 
 typedef ECBase::ECDynArray<SmartData::Attribute<int> > PresetIds;
 

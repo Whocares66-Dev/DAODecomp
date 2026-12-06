@@ -13,20 +13,15 @@ extern CRules *g_rules;
 #include "SaveKeyFrameMessage.h"
 #include "Gff4/ImageView.h"
 #include "Gff4/StructReader.h"
-#include "Messages/MessageObserver.h"
-#include "Messages/MessageReceiver.h"
 #include "Messages/Observer.h"
 #include "Messages/Private/MessageHandler.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
-#include "ECBase/ECHashMap.h"
-#include "ECBase/ECHashParams.h"
 #include "ECBase/ECList.h"
 #include "SmartData/SmartObject.h"
 #include "SmartData/Attribute.h"
 #include "SmartData/IndexedPointerMemberLookup.h"
-#include "SmartData/NamedMemberLookup.h"
 #include "SmartData/NoMemberLookup.h"
 #include "SmartData/ObserverNotification.h"
 #include "SmartData/InternalStorage.h"
@@ -68,7 +63,6 @@ extern CRules *g_rules;
 #include <string.h>
 #include "Gff4/FieldIds.h"
 #include "Game/ScriptConstants.h"
-#include "ECBase/ECDynArrayOps.h"
 
 Messages::ClassInfo SaveLoadProxy::s_classInfo = {-1, 0};
 
@@ -847,7 +841,7 @@ static __forceinline unsigned int ReadDwordOr(Gff4::StructReader &reader, Gff4::
 
 // FUNCTION: 0x006CD870
 template <>
-void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<SaveFileInfo *> >::GetMemberName(
+inline void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<SaveFileInfo *> >::GetMemberName(
     ECBase::ECDynArray<SaveFileInfo *> *array, unsigned int index)
 {
     static ECBase::ECString s_name;
@@ -860,7 +854,7 @@ void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<SaveFileInfo *> >
 // FUNCTION: 0x006CD910 SmartData::Attribute<ECBase::ECDynArray<SaveFileInfo*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
 
 // FUNCTION: 0x006CD940
-template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<SaveFileInfo *> >::GetValue()
+template <> inline void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<SaveFileInfo *> >::GetValue()
 {
     SaveFileInfo **p = view->GetOrDefault(index);
     if (*p != 0)
@@ -872,7 +866,7 @@ template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<S
 
 // FUNCTION: 0x006CDA80
 template <>
-void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<HeroInfo *> >::GetMemberName(
+inline void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<HeroInfo *> >::GetMemberName(
     ECBase::ECDynArray<HeroInfo *> *array, unsigned int index)
 {
     static ECBase::ECString s_name;
@@ -881,7 +875,7 @@ void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<HeroInfo *> >::Ge
 }
 
 // FUNCTION: 0x006CDB00
-template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<HeroInfo *> >::GetValue()
+template <> inline void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<HeroInfo *> >::GetValue()
 {
     HeroInfo **p = view->GetOrDefault(index);
     if (*p != 0)
@@ -1237,7 +1231,7 @@ SaveLoadProxy::~SaveLoadProxy()
 
 // From src/Save/0x006D0420_SaveLoadProxy_GetClassInfo.cpp
 // FUNCTION: 0x006D0420
-Messages::ClassInfo *SaveLoadProxy::GetClassInfo()
+inline Messages::ClassInfo *SaveLoadProxy::GetClassInfo()
 {
     return StaticClassInfo();
 }
@@ -1248,7 +1242,7 @@ Messages::ClassInfo *SaveLoadProxy::GetClassInfo()
 
 // From src/Save/0x006D0530_SaveLoadProxy_SaveLoadProxy_constSaveLoadProxy.cpp
 // FUNCTION: 0x006D0530
-SaveLoadProxy::SaveLoadProxy(const SaveLoadProxy &other)
+inline SaveLoadProxy::SaveLoadProxy(const SaveLoadProxy &other)
     : SmartData::SmartObject(other), savingAllowed(other.savingAllowed), savingEnabled(other.savingEnabled),
       nextManualSlot(other.nextManualSlot), nextAutoSlot(other.nextAutoSlot), nextQuickSlot(other.nextQuickSlot),
       nextPostCampaignSlot(other.nextPostCampaignSlot), mode(other.mode), currentHero(other.currentHero),
@@ -1260,7 +1254,7 @@ SaveLoadProxy::SaveLoadProxy(const SaveLoadProxy &other)
 
 // From src/Save/0x006D06B0_SaveLoadProxy_Clone.cpp
 // FUNCTION: 0x006D06B0
-SmartData::SmartObject *SaveLoadProxy::Clone()
+inline SmartData::SmartObject *SaveLoadProxy::Clone()
 {
     return new SaveLoadProxy(*this);
 }
