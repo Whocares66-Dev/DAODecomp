@@ -11,11 +11,6 @@ class RequestTargetMessage : public Messages::GameMessage
         targetType = 0;
         targetFlags = 0;
     }
-    __forceinline RequestTargetMessage(const RequestTargetMessage &other) : Messages::GameMessage(other)
-    {
-        targetType = other.targetType;
-        targetFlags = other.targetFlags;
-    }
     unsigned int targetType;
     unsigned int targetFlags;
     virtual void *GetName();

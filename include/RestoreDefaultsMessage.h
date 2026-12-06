@@ -7,10 +7,6 @@ class RestoreDefaultsMessage : public Messages::GameMessage
     {
         tabIndex = 0;
     }
-    RestoreDefaultsMessage(const RestoreDefaultsMessage &other) : Messages::GameMessage(other)
-    {
-        tabIndex = other.tabIndex;
-    }
     static void *Create();
     virtual void *GetType();
     virtual void *Clone();

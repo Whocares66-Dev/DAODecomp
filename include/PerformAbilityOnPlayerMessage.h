@@ -7,10 +7,6 @@ class PerformAbilityOnPlayerMessage : public Messages::GameMessage
     {
         playerId = 0;
     }
-    PerformAbilityOnPlayerMessage(const PerformAbilityOnPlayerMessage &other) : Messages::GameMessage(other)
-    {
-        playerId = other.playerId;
-    }
     static void *Create();
     virtual void *GetType();
     virtual void *Clone();

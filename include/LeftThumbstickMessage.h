@@ -7,9 +7,6 @@ class LeftThumbstickMessage : public Messages::GameMessage
     LeftThumbstickMessage()
     {
     }
-    LeftThumbstickMessage(const LeftThumbstickMessage &other) : Messages::GameMessage(other)
-    {
-    }
     virtual void *GetName();
     virtual void vf1C(int, int);
     virtual void vf20(int, int, int, int);

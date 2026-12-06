@@ -7,9 +7,6 @@ class ActivateAnalogTargetModeMessage : public Messages::GameMessage
     ActivateAnalogTargetModeMessage()
     {
     }
-    ActivateAnalogTargetModeMessage(const ActivateAnalogTargetModeMessage &other) : Messages::GameMessage(other)
-    {
-    }
     virtual void *GetType();
     virtual void *Clone();
     virtual void InitType();

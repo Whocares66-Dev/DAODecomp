@@ -8,9 +8,6 @@ class GUICursorMiddleButtonDownMessage : public Messages::GameMessage
     GUICursorMiddleButtonDownMessage()
     {
     }
-    GUICursorMiddleButtonDownMessage(const GUICursorMiddleButtonDownMessage &other) : Messages::GameMessage(other)
-    {
-    }
     virtual void Read(void *stream);
     virtual void *GetName();
     virtual void vf1C(int, int);

@@ -7,9 +7,6 @@ class SelectPreviousCharacterMessage : public Messages::GameMessage
     SelectPreviousCharacterMessage()
     {
     }
-    SelectPreviousCharacterMessage(const SelectPreviousCharacterMessage &other) : Messages::GameMessage(other)
-    {
-    }
     static void *Create();
     virtual void *GetName();
     virtual void vf1C(int, int);

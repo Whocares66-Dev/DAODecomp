@@ -6,9 +6,6 @@ class RightThumbstickMessage : public Messages::GameMessage
     RightThumbstickMessage()
     {
     }
-    RightThumbstickMessage(const RightThumbstickMessage &other) : Messages::GameMessage(other)
-    {
-    }
     virtual void *GetType();
     virtual void *Clone();
     virtual void InitType();

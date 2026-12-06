@@ -6,9 +6,6 @@ class DisableKeyRemappingMessage : public Messages::GameMessage
     DisableKeyRemappingMessage()
     {
     }
-    DisableKeyRemappingMessage(const DisableKeyRemappingMessage &other) : Messages::GameMessage(other)
-    {
-    }
     virtual void Read(void *stream)
     {
     }

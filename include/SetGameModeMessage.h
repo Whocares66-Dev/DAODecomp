@@ -11,10 +11,6 @@ class SetGameModeMessage : public Messages::GameMessage
     {
         gameMode = 0;
     }
-    SetGameModeMessage(const SetGameModeMessage &o) : Messages::GameMessage(o)
-    {
-        gameMode = o.gameMode;
-    }
     static void *Create();
     static Messages::ClassInfo s_classInfo;
     virtual void *GetType();

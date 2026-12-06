@@ -7,10 +7,6 @@ class AcquireAllItemsMessage : public Messages::GameMessage
     {
         sourceId = 0;
     }
-    AcquireAllItemsMessage(const AcquireAllItemsMessage &other) : Messages::GameMessage(other)
-    {
-        sourceId = other.sourceId;
-    }
     virtual void *GetName();
     virtual void vf1C(int, int);
     virtual void vf20(int, int, int, int);

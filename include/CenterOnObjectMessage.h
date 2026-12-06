@@ -7,10 +7,6 @@ class CenterOnObjectMessage : public Messages::GameMessage
     {
         objectId = 0;
     }
-    CenterOnObjectMessage(const CenterOnObjectMessage &other) : Messages::GameMessage(other)
-    {
-        objectId = other.objectId;
-    }
     virtual void *GetType();
     virtual void *Clone();
     virtual void InitType();

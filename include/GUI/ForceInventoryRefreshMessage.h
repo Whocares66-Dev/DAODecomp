@@ -9,9 +9,6 @@ class ForceInventoryRefreshMessage : public Messages::Message
     ForceInventoryRefreshMessage() : Messages::Message()
     {
     }
-    ForceInventoryRefreshMessage(const ForceInventoryRefreshMessage &other) : Messages::Message(other)
-    {
-    }
     virtual void *GetType();
     virtual void *Clone();
     virtual void InitType();

@@ -6,9 +6,6 @@ class ActivateLinearTargetModeMessage : public Messages::GameMessage
     ActivateLinearTargetModeMessage()
     {
     }
-    ActivateLinearTargetModeMessage(const ActivateLinearTargetModeMessage &other) : Messages::GameMessage(other)
-    {
-    }
     virtual void *GetName();
     virtual void vf1C(int, int);
     virtual void vf20(int, int, int, int);

@@ -6,9 +6,6 @@ class GUICursorRightButtonDblClickMessage : public Messages::GameMessage
     GUICursorRightButtonDblClickMessage()
     {
     }
-    GUICursorRightButtonDblClickMessage(const GUICursorRightButtonDblClickMessage &other) : Messages::GameMessage(other)
-    {
-    }
     virtual void *GetType();
     virtual void *Clone();
     virtual void InitType();

@@ -9,11 +9,6 @@ class EquipItemMessage : public Messages::GameMessage
         itemId = 0;
         equipSlot = 0;
     }
-    EquipItemMessage(const EquipItemMessage &other) : Messages::GameMessage(other)
-    {
-        itemId = other.itemId;
-        equipSlot = other.equipSlot;
-    }
     virtual void *GetType();
     virtual void *Clone();
     virtual void InitType();

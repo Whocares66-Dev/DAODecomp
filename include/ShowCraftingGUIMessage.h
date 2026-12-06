@@ -7,10 +7,6 @@ class ShowCraftingGUIMessage : public Messages::GameMessage
     {
         craftingSkillId = 0;
     }
-    ShowCraftingGUIMessage(const ShowCraftingGUIMessage &other) : Messages::GameMessage(other)
-    {
-        craftingSkillId = other.craftingSkillId;
-    }
     virtual void *GetType();
     virtual void *Clone();
     virtual void InitType();

@@ -4,7 +4,7 @@
 #include "Animation/AnimationManager.h"
 #include "EC/WorldTimer.h"
 #include "Graphics/ISceneInstance.h"
-#include "Physics/PhysicsScene.h"
+#include "Physics/IPhysicsScene.h"
 #include "Eclipse/IGraphicsInternal.h"
 #include "EclipseGame.h"
 #include "OnlineFeatures.h"
@@ -580,7 +580,7 @@ void CClientExoApp::SetWorldClocksStopped(bool paused)
         Graphics::ISceneInstance *scene = g->GetCurrentScene();
         if (scene != 0)
         {
-            Physics::PhysicsScene *ps = (Physics::PhysicsScene *)scene->GetPhysicsScene(0);
+            Physics::IPhysicsScene *ps = (Physics::IPhysicsScene *)scene->GetPhysicsScene(0);
             if (ps != 0)
             {
                 if (paused)

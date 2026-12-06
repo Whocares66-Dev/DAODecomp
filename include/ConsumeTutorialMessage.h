@@ -7,10 +7,6 @@ class ConsumeTutorialMessage : public Messages::GameMessage
     {
         flag4 = 0;
     }
-    ConsumeTutorialMessage(const ConsumeTutorialMessage &other) : Messages::GameMessage(other)
-    {
-        flag4 = other.flag4;
-    }
     static void *Create();
     virtual void *GetType();
     virtual void *Clone();

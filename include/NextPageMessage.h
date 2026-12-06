@@ -6,9 +6,6 @@ class NextPageMessage : public Messages::GameMessage
     NextPageMessage()
     {
     }
-    NextPageMessage(const NextPageMessage &other) : Messages::GameMessage(other)
-    {
-    }
     static Messages::Message *Create();
     virtual void *GetName();
     virtual void vf1C(int, int);

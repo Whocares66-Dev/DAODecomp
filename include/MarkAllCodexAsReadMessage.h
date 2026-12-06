@@ -6,9 +6,6 @@ class MarkAllCodexAsReadMessage : public Messages::GameMessage
     MarkAllCodexAsReadMessage()
     {
     }
-    MarkAllCodexAsReadMessage(const MarkAllCodexAsReadMessage &other) : Messages::GameMessage(other)
-    {
-    }
     virtual void *GetType();
     virtual void *Clone();
     virtual void InitType();

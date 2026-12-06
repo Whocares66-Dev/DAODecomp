@@ -9,10 +9,6 @@ class SetSaveLoadModeMessage : public Messages::GameMessage
     {
         saveLoadMode = 0;
     }
-    SetSaveLoadModeMessage(const SetSaveLoadModeMessage &other) : Messages::GameMessage(other)
-    {
-        saveLoadMode = other.saveLoadMode;
-    }
     static void *Create();
     virtual void *GetName();
     virtual void vf1C(int, int);

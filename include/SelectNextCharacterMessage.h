@@ -6,9 +6,6 @@ class SelectNextCharacterMessage : public Messages::GameMessage
     SelectNextCharacterMessage()
     {
     }
-    SelectNextCharacterMessage(const SelectNextCharacterMessage &other) : Messages::GameMessage(other)
-    {
-    }
     virtual void *GetType();
     virtual void *Clone();
     virtual void InitType();

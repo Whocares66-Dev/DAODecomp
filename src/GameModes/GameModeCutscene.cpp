@@ -50,7 +50,7 @@ bool IsLogSuppressed();
 #include "Messages/Private/MessageHandler.h"
 #include "MovementController.h"
 #include "OnlineFeatures.h"
-#include "Physics/PhysicsScene.h"
+#include "Physics/IPhysicsScene.h"
 #include "Quaternion.h"
 #include "SkipCutsceneMessage.h"
 #include "SmartData/Attribute.h"
@@ -420,7 +420,7 @@ void GameModeCutscene::Enter()
         Graphics::ISceneInstance *scene = graphics->GetCurrentScene();
         if (scene != 0)
         {
-            Physics::PhysicsScene *phys = (Physics::PhysicsScene *)scene->GetPhysicsScene(0);
+            Physics::IPhysicsScene *phys = (Physics::IPhysicsScene *)scene->GetPhysicsScene(0);
             if (phys != 0)
             {
                 phys->Resume();

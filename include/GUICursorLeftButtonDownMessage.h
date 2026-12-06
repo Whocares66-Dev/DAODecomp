@@ -6,9 +6,6 @@ class GUICursorLeftButtonDownMessage : public Messages::GameMessage
     GUICursorLeftButtonDownMessage()
     {
     }
-    GUICursorLeftButtonDownMessage(const GUICursorLeftButtonDownMessage &other) : Messages::GameMessage(other)
-    {
-    }
     virtual void Read(void *stream)
     {
     }

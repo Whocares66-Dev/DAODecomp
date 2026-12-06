@@ -6,9 +6,6 @@ class HideCraftingGUIMessage : public Messages::GameMessage
     HideCraftingGUIMessage() : Messages::GameMessage()
     {
     }
-    HideCraftingGUIMessage(const HideCraftingGUIMessage &other) : Messages::GameMessage(other)
-    {
-    }
     virtual void *GetType();
     virtual void *Clone();
     virtual void InitType();

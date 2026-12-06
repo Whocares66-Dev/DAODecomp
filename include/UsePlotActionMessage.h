@@ -6,10 +6,6 @@ class UsePlotActionMessage : public Messages::GameMessage
     UsePlotActionMessage() : plotActionIndex(0)
     {
     }
-    UsePlotActionMessage(const UsePlotActionMessage &other)
-        : Messages::GameMessage(other), plotActionIndex(other.plotActionIndex)
-    {
-    }
     virtual void *GetName();
     virtual void vf1C(int, int);
     virtual void vf20(int, int, int, int);

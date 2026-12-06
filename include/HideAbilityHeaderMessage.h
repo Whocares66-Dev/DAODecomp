@@ -8,11 +8,6 @@ class HideAbilityHeaderMessage : public Messages::GameMessage
         abilityHeaderId = 0;
         abilityType = 0;
     }
-    HideAbilityHeaderMessage(const HideAbilityHeaderMessage &other) : Messages::GameMessage(other)
-    {
-        abilityHeaderId = other.abilityHeaderId;
-        abilityType = other.abilityType;
-    }
     virtual void *GetName();
     virtual void vf1C(int, int);
     virtual void vf20(int, int, int, int);
