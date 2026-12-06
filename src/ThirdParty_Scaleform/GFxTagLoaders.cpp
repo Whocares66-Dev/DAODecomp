@@ -42,6 +42,8 @@ extern void GSTDCALL GFx_NullLoader(GFxLoadProcess *, const GFxTagInfo &);
 
 // FUNCTION: 0x00911590 std::garray<unsigned char>::resize_impl
 
+// FUNCTION: 0x00911600 std::garray<GFxTextureGlyph>::resize_impl
+
 // FUNCTION: 0x00911BC0 GFxTextureGlyphData::GFxTextureGlyphData
 
 // FUNCTION: 0x009102F0

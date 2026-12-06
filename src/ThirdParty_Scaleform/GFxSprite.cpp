@@ -215,16 +215,6 @@ void GFxSprite::MoveDisplayObject(const GFxCharPosInfo &osArg)
     SetDirtyFlag();
 }
 
-void GFxSprite::PropagateKeyEvent(const GFxEventId &event, int *keyMask)
-{
-    GPtr<GFxSprite> keepAlive(this);
-    if (!GetVisible())
-        return;
-
-    DisplayList.PropagateKeyEvent(event, keyMask);
-    OnKeyEvent(event, keyMask);
-}
-
 GFxResourceId GFxSprite::GetIdAtDepth(int depthArg)
 {
     GFxCharacter *chVar = GetCharacterAtDepth(depthArg);
@@ -388,22 +378,6 @@ void GFxSprite::OnEventXmlsocketOnxml()
     OnEvent(GFxEventId::Event_SockXML);
 }
 
-void GFxSprite::OnInsertionAsLevel(int level)
-{
-    if (level == 0)
-    {
-        SetFocusRectFlag();
-        return;
-    }
-
-    if (level > 0)
-    {
-        GFxASCharacter *root = GetLevelMovie(0);
-        if (root)
-            SetFocusRectFlag(root->IsFocusRectEnabled());
-    }
-}
-
 // FUNCTION: 0x00965390
 void GFxSprite::OnEventLoadProgress()
 {
@@ -426,6 +400,21 @@ bool GFxSprite::DeleteMember(GASStringContext *scArg, const GASString &nameArg)
         return true;
     return false;
 }
+void GFxSprite::OnInsertionAsLevel(int level)
+{
+    if (level == 0)
+    {
+        SetFocusRectFlag();
+        return;
+    }
+
+    if (level > 0)
+    {
+        GFxASCharacter *root = GetLevelMovie(0);
+        if (root)
+            SetFocusRectFlag(root->IsFocusRectEnabled());
+    }
+}
 
 // FUNCTION: 0x00965420 GFxSprite::OnInsertionAsLevel
 
@@ -436,7 +425,6 @@ GFxSprite *GFxSprite::GetMask() const
         return pMaskCharacter;
     return NULL;
 }
-
 // FUNCTION: 0x00965490
 void GFxSprite::SetMaskOwner(GFxSprite *maskOwnerArg)
 {
@@ -445,14 +433,6 @@ void GFxSprite::SetMaskOwner(GFxSprite *maskOwnerArg)
 
     SetUsedAsMask((maskOwnerArg != NULL) ? true : false);
     pMaskOwner = maskOwnerArg;
-}
-
-// FUNCTION: 0x009654D0
-GFxSprite *GFxSprite::GetMaskOwner() const
-{
-    if (pMaskOwner && IsUsedAsMask())
-        return pMaskOwner;
-    return NULL;
 }
 
 // FUNCTION: 0x00965500
@@ -786,7 +766,6 @@ UInt GFxSprite::GetLoadingFrame() const
 {
     return (pRootNode && !pRootNode->ImportFlag) ? pRootNode->LoadingFrame : GetFrameCount();
 }
-
 // FUNCTION: 0x00965D60
 void GFxSprite::IncrementFrameAndCheckForLoop()
 {
@@ -809,37 +788,6 @@ void GFxSprite::IncrementFrameAndCheckForLoop()
         {
             DisplayList.MarkAllEntriesForRemoval();
             SetDirtyFlag();
-        }
-    }
-}
-
-// FUNCTION: 0x00965DE0
-void GFxSprite::ExecuteInitActionFrameTags(UInt frameArg)
-{
-
-    if (InitActionsExecuted[frameArg] == false)
-    {
-
-        GPtr<GFxSprite> thisPtrVar(this);
-
-        bool markFrameAsVisitedVar = false;
-
-        GFxTimelineDef::Frame initActionsFrameVar;
-
-        if (pDef->GetInitActions(&initActionsFrameVar, frameArg) && initActionsFrameVar.GetTagCount() > 0)
-        {
-
-            for (UInt iVar = 0; iVar < initActionsFrameVar.GetTagCount(); iVar++)
-            {
-                GASExecuteTag *eVar = initActionsFrameVar.GetTag(iVar);
-                eVar->Execute(this);
-            }
-            markFrameAsVisitedVar = true;
-        }
-        if (markFrameAsVisitedVar)
-        {
-
-            InitActionsExecuted[frameArg] = true;
         }
     }
 }
@@ -928,6 +876,15 @@ void GFxSprite::PropagateMouseEvent(const GFxEventId &idArg)
 
 // FUNCTION: 0x00966080 GFxSprite::PropagateKeyEvent
 
+void GFxSprite::PropagateKeyEvent(const GFxEventId &event, int *keyMask)
+{
+    GPtr<GFxSprite> keepAlive(this);
+    if (!GetVisible())
+        return;
+
+    DisplayList.PropagateKeyEvent(event, keyMask);
+    OnKeyEvent(event, keyMask);
+}
 // FUNCTION: 0x009660E0
 void GFx_InitializeClassInstance(const GASFnCall &fnArg)
 {
@@ -1102,6 +1059,13 @@ void GFxSprite::SetMask(GFxSprite *maskSpriteArg)
     }
     SetDirtyFlag();
 }
+// FUNCTION: 0x009654D0
+GFxSprite *GFxSprite::GetMaskOwner() const
+{
+    if (pMaskOwner && IsUsedAsMask())
+        return pMaskOwner;
+    return NULL;
+}
 
 // FUNCTION: 0x00966680
 void GFxSprite::PropagateScale9GridExists()
@@ -1246,16 +1210,6 @@ void GFxSprite::CurveTo(Float cxArg, Float cyArg, Float axArg, Float ayArg)
     InvalidatePointTestCache();
 }
 
-// FUNCTION: 0x00966B30
-bool GFxSprite::AcquirePath(bool newShapeFlagArg)
-{
-    if (!pDrawingAPI)
-        pDrawingAPI = *new GFxDrawingContext;
-    SetDirtyFlag();
-    InvalidatePointTestCache();
-    return pDrawingAPI->AcquirePath(newShapeFlagArg);
-}
-
 // Resolves the sprite serving as this instance's hit area.
 // Stores the flag and passes it to every character of the display list.
 // FUNCTION: 0x00966BA0
@@ -1334,23 +1288,6 @@ void GFx_SpriteCurveTo(const GASFnCall &fnArg)
     }
 }
 
-// FUNCTION: 0x00966E00
-bool GASMovieClipObject::ActsAsButton() const
-{
-    if ((DynButtonHandlerCount != 0) || HasButtonHandlers)
-        return true;
-    for (GASObject *protoVar = pProto; protoVar != 0; protoVar = protoVar->Get__proto__())
-    {
-        if (pProto->GetObjectType() == Object_MovieClipObject)
-        {
-
-            GASMovieClipProto *rotoVar = static_cast<GASMovieClipProto *>(protoVar);
-            return rotoVar->ActsAsButton();
-        }
-    }
-    return false;
-}
-
 // FUNCTION: 0x00966E50 GFxLogBase<GFxCharacter>::LogError
 
 // FUNCTION: 0x00966E90 GFxLogBase<GFxCharacter>::LogWarning
@@ -1381,6 +1318,36 @@ void GFxSprite::ExecuteFrameTags(UInt frame, bool stateOnly, bool keepRemoveTags
             tag->ExecuteState(this);
         else
             tag->ExecuteWithPriority(this, prio);
+    }
+}
+// FUNCTION: 0x00965DE0
+void GFxSprite::ExecuteInitActionFrameTags(UInt frameArg)
+{
+
+    if (InitActionsExecuted[frameArg] == false)
+    {
+
+        GPtr<GFxSprite> thisPtrVar(this);
+
+        bool markFrameAsVisitedVar = false;
+
+        GFxTimelineDef::Frame initActionsFrameVar;
+
+        if (pDef->GetInitActions(&initActionsFrameVar, frameArg) && initActionsFrameVar.GetTagCount() > 0)
+        {
+
+            for (UInt iVar = 0; iVar < initActionsFrameVar.GetTagCount(); iVar++)
+            {
+                GASExecuteTag *eVar = initActionsFrameVar.GetTag(iVar);
+                eVar->Execute(this);
+            }
+            markFrameAsVisitedVar = true;
+        }
+        if (markFrameAsVisitedVar)
+        {
+
+            InitActionsExecuted[frameArg] = true;
+        }
     }
 }
 
@@ -1902,6 +1869,22 @@ bool GFxSprite::ActsAsButton() const
         ASMovieClipObj ? ASMovieClipObj.GetPtr() : static_cast<GASMovieClipObject *>(pProto.GetPtr());
     if (pobj)
         return pobj->ActsAsButton();
+    return false;
+}
+// FUNCTION: 0x00966E00
+bool GASMovieClipObject::ActsAsButton() const
+{
+    if ((DynButtonHandlerCount != 0) || HasButtonHandlers)
+        return true;
+    for (GASObject *protoVar = pProto; protoVar != 0; protoVar = protoVar->Get__proto__())
+    {
+        if (pProto->GetObjectType() == Object_MovieClipObject)
+        {
+
+            GASMovieClipProto *rotoVar = static_cast<GASMovieClipProto *>(protoVar);
+            return rotoVar->ActsAsButton();
+        }
+    }
     return false;
 }
 
@@ -2492,6 +2475,15 @@ void GFxSprite::EndFill()
 {
     AcquirePath(true);
     pDrawingAPI->SetNoFill();
+}
+// FUNCTION: 0x00966B30
+bool GFxSprite::AcquirePath(bool newShapeFlagArg)
+{
+    if (!pDrawingAPI)
+        pDrawingAPI = *new GFxDrawingContext;
+    SetDirtyFlag();
+    InvalidatePointTestCache();
+    return pDrawingAPI->AcquirePath(newShapeFlagArg);
 }
 
 // FUNCTION: 0x00969C30
@@ -3447,14 +3439,6 @@ inline __declspec(noinline) GASEnvironment::~GASEnvironment()
 
 // FUNCTION: 0x0096C8C0 GASEnvironment::`scalar deleting destructor'
 
-// FUNCTION: 0x0096C8E0
-GASMovieClipObject::GASMovieClipObject(GASGlobalContext *gCtxtArg, GFxSprite *spriteArg) : pSprite(spriteArg)
-{
-    commonInit();
-    GASStringContext *scVar = spriteArg->GetASEnvironment()->GetSC();
-    Set__proto__(scVar, gCtxtArg->GetPrototype(GASBuiltin_MovieClip));
-}
-
 // FUNCTION: 0x0096C980
 void GFxSpriteDef::AddFrameName(const char *nameArg, GFxLog *logArg)
 {
@@ -3645,6 +3629,13 @@ GASObject *GFxSprite::CreateASObject()
     if (!ASMovieClipObj)
         ASMovieClipObj = *new GASMovieClipObject(GetGC(), this);
     return ASMovieClipObj;
+}
+// FUNCTION: 0x0096C8E0
+GASMovieClipObject::GASMovieClipObject(GASGlobalContext *gCtxtArg, GFxSprite *spriteArg) : pSprite(spriteArg)
+{
+    commonInit();
+    GASStringContext *scVar = spriteArg->GetASEnvironment()->GetSC();
+    Set__proto__(scVar, gCtxtArg->GetPrototype(GASBuiltin_MovieClip));
 }
 
 // FUNCTION: 0x0096D010

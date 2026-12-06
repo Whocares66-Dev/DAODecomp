@@ -32,6 +32,33 @@ bool GFxStream::IsVerboseParseAction() const
     return (ParseFlags & GFxParseControl::VerboseParseAction) != 0;
 }
 
+// FUNCTION: 0x00915EA0
+GFxStream::GFxStream(GFile *inputArg, GFxLog *logArg, GFxParseControl *parseControlArg) throw()
+{
+    BufferSize = sizeof(BuiltinBuffer);
+    pBuffer = BuiltinBuffer;
+
+    Initialize(inputArg, logArg, parseControlArg);
+}
+
+// FUNCTION: 0x00915EF0 GFxStream::`scalar deleting destructor'
+
+// From src/ThirdParty_Scaleform/0x00915D20_FUN_00915D20.cpp
+// FUNCTION: 0x00915F10
+GFxStream::GFxStream(const UByte *bufferArg, UInt bufSizeArg, GFxLog *logArg, GFxParseControl *parseControlArg) throw()
+{
+    pBuffer = const_cast<UByte *>(bufferArg);
+    if (pBuffer)
+        BufferSize = bufSizeArg;
+    else
+        BufferSize = 0;
+
+    Initialize(NULL, logArg, parseControlArg);
+
+    DataSize = BufferSize;
+    FilePos = BufferSize;
+}
+
 // FUNCTION: 0x00915B60
 GFxStream::~GFxStream() throw()
 {
@@ -212,33 +239,6 @@ void GFxStream::CloseTag()
     TagStackEntryCount--;
     SetPosition(TagStack[TagStackEntryCount]);
     UnusedBits = 0;
-}
-
-// FUNCTION: 0x00915EA0
-GFxStream::GFxStream(GFile *inputArg, GFxLog *logArg, GFxParseControl *parseControlArg) throw()
-{
-    BufferSize = sizeof(BuiltinBuffer);
-    pBuffer = BuiltinBuffer;
-
-    Initialize(inputArg, logArg, parseControlArg);
-}
-
-// FUNCTION: 0x00915EF0 GFxStream::`scalar deleting destructor'
-
-// From src/ThirdParty_Scaleform/0x00915D20_FUN_00915D20.cpp
-// FUNCTION: 0x00915F10
-GFxStream::GFxStream(const UByte *bufferArg, UInt bufSizeArg, GFxLog *logArg, GFxParseControl *parseControlArg) throw()
-{
-    pBuffer = const_cast<UByte *>(bufferArg);
-    if (pBuffer)
-        BufferSize = bufSizeArg;
-    else
-        BufferSize = 0;
-
-    Initialize(NULL, logArg, parseControlArg);
-
-    DataSize = BufferSize;
-    FilePos = BufferSize;
 }
 
 void GFxStream::ReadPoint(GPointF *ptArg)
