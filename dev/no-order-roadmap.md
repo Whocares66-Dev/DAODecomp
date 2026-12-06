@@ -757,3 +757,36 @@ removed helpers move a few stubs (the band was already scrambled, see above). Me
 16 equivalent / 9 differs (the base's 9 x87 functions); name_splits 5: the base's 3 plus `std::list<void *>::insert`
 (0x00649AD0) and `_Incsize` (0x007D4F60), undefined since `ClientAIMaster.cpp` stopped instantiating them (not this
 change).
+
+## 17. Progress: the Fesl library's objects restored (w23, 2026-12-05)
+
+The Fesl band (0x0041CAD0..0x00443FC0) is five objects with code, found from the exe (dev/translation-units.md §6
+table): each non-PCH `<exception>` user starts its `.data` with a `_bad_alloc_Message` pointer to "bad allocation",
+and the band's `.data` holds nine such markers; within an object callees precede callers, so forward calls to
+non-template functions mark boundaries; the `.CRT$XCU` order and the reversed code/data order of the TXN tables, the
+global critical section, the static transports and the debug flag tie them into one core object. Restored, each in
+exe order: `FeslCore.cpp` (0x0041CAD0..0x00431160, 92 files, 654 functions), `ConnectionManagerImpl.cpp`
+(0x00431160..0x00436A50, 5 files), `TagArchive.cpp` (already one file), `AchievementManagerImpl.cpp`
+(0x00436E80..0x00442230, 20 files) and `UserManagerImpl.cpp` (0x00442230..0x00443FC0, 5 files). The library flags are
+`/Ob2 /GS- /GR- /DEASTL_USER_DEFINED_ALLOCATOR` (the user object `/Ob1`). 46 EASTL instances the units now emit
+themselves moved out of the instantiation files (`AchievementListTemplates.cpp` and 9 other leftover files dissolved); 7 emitter
+helpers removed. Left outside the units: `TransactorImpl::FUN_00429C00` (`TransactorImplTimeout.cpp`: registers differ in
+the core unit, not a declaration-count tie), the explicit instances still in `AchievementContainerOps.cpp`,
+`EASTLVector.cpp`, `EASTLVectorMap.cpp`, `AchievementManagerReset.cpp`, `AccountService.cpp` and `HandlerMap.cpp`, the
+command-table initializers (`ChunkServiceCommands.cpp`, `LocationServiceCommands.cpp`) and the PoolNode deleting
+destructor 0x00422490 (name-only in the user unit).
+
+Measured with `no_order_audit.py --strategies smart_non_stray` (forced link; the base's World units define two globals
+twice and leave one reference unresolved, not Fesl). Fesl sub-band, functions placed inside the band (ICF keepers
+elsewhere excluded, as in §16):
+
+| Metric (smart_non_stray) | base | after |
+|---|---:|---:|
+| Fesl shift steps / Σ\|step\| | 627 / 8.15 MB | 491 / 5.73 MB |
+| Fesl in-order chain (LIS) of 1,150 | 539 | 765 |
+| core / connection / achievement LIS | 357 / 87 / 49 | 466 / 125 / 130 |
+| global annotated in order / runs>=16 / exact | 17,710 / 4,178 / 13 | 17,967 / 4,476 / 24 |
+
+Measuring link: 25,234 identical / 17 equivalent / 0 differ; name_splits 1 (the base's 2 included 0x004409A0, now
+`eastl::uninitialized_copy_impl` under one name); LNK4006 only the base's four World duplicates. What remains in the
+band is VC8's emission order inside each unit (inline COMDATs come out where first needed, templates at the end).
