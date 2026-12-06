@@ -171,9 +171,6 @@
 // its element access is out of line (0x0074BF90, TemplateInstantiations.cpp)
 template <> Math::Vector4f *FixedArray<Math::Vector4f>::At(unsigned int index) const;
 
-// Defined in src/Game/CCCreatureTextHelpers.cpp (folds with 0x006BFB00).
-template <> ECBase::ECString SmartData::Attribute<ItemRepository *, SmartData::IndexedPointerMemberLookup>::GetText();
-
 // FUNCTION: 0x0074D530
 template <>
 inline void *SmartData::Attribute<ItemRepository *, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
@@ -3483,13 +3480,6 @@ template <> void *PointerArrayMemberIteratorImpl<ItemRepository>::GetValue()
     return location->GetItemAttributeByIndex(index);
 }
 } // namespace SmartData
-
-template <> ECBase::ECString SmartData::Attribute<ItemRepository *, SmartData::IndexedPointerMemberLookup>::GetText()
-{
-    ECBase::ECString result;
-    ECBase::ECString::AssignInt(reinterpret_cast<int>(Get()), &result);
-    return result;
-}
 
 // FUNCTION: 0x0074BF90
 template <> Math::Vector4f *FixedArray<Math::Vector4f>::At(unsigned int index) const

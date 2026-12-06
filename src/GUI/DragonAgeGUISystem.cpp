@@ -6697,16 +6697,6 @@ template <> void *SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::GetO
     return 0;
 }
 
-Messages::Message *Messages::BindingTextRegistry::CreateByHash(unsigned int hash)
-{
-    BindingTextEntries::iterator it = entries.find(hash);
-    if (it != entries.end())
-    {
-        return it->second.create();
-    }
-    return 0;
-}
-
 // FUNCTION: 0x0060FC50 SmartData::Attribute<ECBase::ECDynArray<GUI::HighlightInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 
 // FUNCTION: 0x0060FCD0
