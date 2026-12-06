@@ -135,28 +135,28 @@ extern float g_cutoffFade;
 extern unsigned char g_captureMovie;
 
 // CountModelUses shares the model-count map used by CRoom::CountModelUses.
-struct ExteriorModelUse
+struct RoomModelUse
 {
     ECBase::ECString name;
     unsigned int renderableNodes;
     int primitives;
 };
 
-struct ExteriorModelUseCompare : stdext::hash_compare<ExteriorModelUse>
+struct RoomModelUseCompare : stdext::hash_compare<RoomModelUse>
 {
-    size_t operator()(const ExteriorModelUse &key) const
+    size_t operator()(const RoomModelUse &key) const
     {
         return const_cast<ECBase::ECString &>(key.name).LowerCaseCrc32();
     }
 
-    bool operator()(const ExteriorModelUse &left, const ExteriorModelUse &right) const
+    bool operator()(const RoomModelUse &left, const RoomModelUse &right) const
     {
         return const_cast<ECBase::ECString &>(left.name).LowerCaseCrc32() <
                const_cast<ECBase::ECString &>(right.name).LowerCaseCrc32();
     }
 };
 
-typedef stdext::hash_map<ExteriorModelUse, int, ExteriorModelUseCompare> ExteriorModelCounts;
+typedef stdext::hash_map<RoomModelUse, int, RoomModelUseCompare> RoomModelCounts;
 
 __declspec(noinline) bool EC::CExteriorChunk::EnsurePoolId(int)
 {
@@ -248,6 +248,12 @@ void ChunkTile::SetBounds(const void *sphere, float radius)
 }
 
 } // namespace EC
+
+// folded in the exe with Stub::GetDword_0x0 (0x004621C0)
+TreeInstance *TreeInstanceArray::GetData()
+{
+    return data;
+}
 
 // FUNCTION: 0x005CBDE0
 void EC::CExteriorChunk::BuildTreeForests(ChunkManager *mgr)
@@ -1132,12 +1138,6 @@ void IRoomLayout::CountModelUses(void *)
 {
 }
 
-// folded in the exe with Stub::GetDword_0x0 (0x004621C0)
-TreeInstance *TreeInstanceArray::GetData()
-{
-    return data;
-}
-
 // FUNCTION: 0x005CE3C0
 int EC::CExteriorChunk::GetModelPlacementCount()
 {
@@ -1581,12 +1581,12 @@ void EC::CExteriorChunk::CountModelUses(void *counts)
                     if (object != 0)
                     {
                         {
-                            ExteriorModelUse key;
+                            RoomModelUse key;
                             key.name = placement.objectParams.name;
                             static_cast<volatile unsigned int &>(key.renderableNodes) =
                                 object->GetRenderableNodeCount();
                             static_cast<volatile int &>(key.primitives) = object->SumNodeBatchPrimitiveCounts();
-                            ExteriorModelCounts &modelCounts = *static_cast<ExteriorModelCounts *>(counts);
+                            RoomModelCounts &modelCounts = *static_cast<RoomModelCounts *>(counts);
                             int &previousCount = modelCounts[key];
                             int &count = modelCounts[key];
                             count = previousCount + 1;
