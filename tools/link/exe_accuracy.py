@@ -46,17 +46,55 @@ def compare(ours_path, gog_path=GOG):
         # compare at the same RVA: offset of our section's data relative to GOG's section start
         shift = os_["va"] - gs["va"]
         gd, od = gs["data"], os_["data"]
+        g_nz = len(gd) - gd.count(0)
         same = 0
+        nz_same = 0
         start = max(0, shift)
-        for i in range(start, len(gd)):
-            j = i - shift
-            if 0 <= j < len(od) and gd[i] == od[j]:
-                same += 1
-        res[name] = dict(gog=gs["vsize"], ours=os_["vsize"], delta=os_["vsize"] - gs["vsize"], identical=same,
-                         pct=100.0 * same / max(1, gs["vsize"]), va_same=gs["va"] == os_["va"])
+        end = min(len(gd), len(od) + shift)
+        if end > start:
+            for a, b in zip(gd[start:end], od[start - shift : end - shift]):
+                if a == b:
+                    same += 1
+                    if a != 0:
+                        nz_same += 1
+        npg = (len(gd) + 4095) // 4096
+        eq_pg = 0
+        for pg in range(npg):
+            s = pg * 4096
+            e = min(s + 4096, len(gd))
+            j0 = s - shift
+            j1 = e - shift
+            if j0 >= 0 and j1 <= len(od) and gd[s:e] == od[j0:j1]:
+                eq_pg += 1
+        res[name] = dict(
+            gog=gs["vsize"],
+            ours=os_["vsize"],
+            delta=os_["vsize"] - gs["vsize"],
+            identical=same,
+            pct=100.0 * same / max(1, gs["vsize"]),
+            non_zero=nz_same,
+            non_zero_gog=g_nz,
+            non_zero_pct=100.0 * nz_same / max(1, g_nz),
+            pages=eq_pg,
+            total_pages=npg,
+            va_same=gs["va"] == os_["va"],
+        )
     tot_g = sum(r["gog"] for r in res.values())
     tot_s = sum(r["identical"] for r in res.values())
-    res["TOTAL"] = dict(gog=tot_g, identical=tot_s, pct=100.0 * tot_s / max(1, tot_g))
+    tot_gnz = sum(r["non_zero_gog"] for r in res.values())
+    tot_snz = sum(r["non_zero"] for r in res.values())
+    tot_pg = sum(r["pages"] for r in res.values())
+    tot_gpg = sum(r["total_pages"] for r in res.values())
+    res["TOTAL"] = dict(
+        gog=tot_g,
+        identical=tot_s,
+        pct=100.0 * tot_s / max(1, tot_g),
+        non_zero=tot_snz,
+        non_zero_gog=tot_gnz,
+        non_zero_pct=100.0 * tot_snz / max(1, tot_gnz),
+        pages=tot_pg,
+        total_pages=tot_gpg,
+    )
     return res
 
 
@@ -69,10 +107,37 @@ def main():
     res = compare(a.exe, a.gog)
     for k, r in res.items():
         if k == "TOTAL":
-            print("%-7s identical %10d / %10d bytes (%6.3f%%)" % (k, r["identical"], r["gog"], r["pct"]))
+            print(
+                "%-7s identical %10d / %10d bytes (%6.3f%%)  nz %8d / %8d (%6.3f%%)  pages %4d/%4d"
+                % (
+                    k,
+                    r["identical"],
+                    r["gog"],
+                    r["pct"],
+                    r["non_zero"],
+                    r["non_zero_gog"],
+                    r["non_zero_pct"],
+                    r["pages"],
+                    r["total_pages"],
+                )
+            )
         else:
-            print("%-7s identical %10d / %10d bytes (%6.3f%%)  size %+d  VA %s"
-                  % (k, r["identical"], r["gog"], r["pct"], r["delta"], "same" if r["va_same"] else "DIFFERENT"))
+            print(
+                "%-7s identical %10d / %10d bytes (%6.3f%%)  nz %8d / %8d (%6.3f%%)  pages %4d/%4d  size %+d  VA %s"
+                % (
+                    k,
+                    r["identical"],
+                    r["gog"],
+                    r["pct"],
+                    r["non_zero"],
+                    r["non_zero_gog"],
+                    r["non_zero_pct"],
+                    r["pages"],
+                    r["total_pages"],
+                    r["delta"],
+                    "same" if r["va_same"] else "DIFFERENT",
+                )
+            )
     if a.json:
         Path(a.json).write_text(json.dumps(res, indent=1))
 
