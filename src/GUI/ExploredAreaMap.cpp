@@ -197,11 +197,6 @@ void MinimapRenderOperation::Execute()
     this->pending = 0;
 }
 
-MinimapRenderOperation *CreateMinimapRenderOperationForVtable()
-{
-    return new MinimapRenderOperation;
-}
-
 // FUNCTION: 0x007C9890
 ExploredAreaMap::ExploredAreaMap()
 {
@@ -451,11 +446,6 @@ void MinimapRefreshOperation::Restore()
         exploredMap->RequestMaskRepaint();
         return;
     }
-}
-
-MinimapRefreshOperation *CreateMinimapRefreshOperationForVtable()
-{
-    return new MinimapRefreshOperation;
 }
 
 // Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.

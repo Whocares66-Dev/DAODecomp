@@ -21,12 +21,3 @@ int *SmartData::IAttribute::GetTypeTag()
     extern const int DAT_00AFFD3C;
     return const_cast<int *>(&DAT_00AFFD3C);
 }
-
-// The float attribute's type tag (the address library files this under another attribute type): the
-// address of an .rdata constant. GUIDebugOptions::OnShow calls it.
-// FUNCTION: 0x0072A510
-template <> int *SmartData::Attribute<float>::GetTypeTag()
-{
-    extern const int DAT_00B190A4;
-    return const_cast<int *>(&DAT_00B190A4);
-}

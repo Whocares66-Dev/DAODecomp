@@ -101,8 +101,6 @@ template <> inline __declspec(noinline) void ECBase::ECDynArray<Messages::Messag
     }
 }
 
-void EmitMessageArrayDeleteAll(ECBase::ECDynArray<Messages::Message *> *arr, bool freeStorage);
-
 static __forceinline unsigned int &CurrentIndex(ECBase::ECList<unsigned int> *list,
                                                 const ECBase::ECList<unsigned int>::Cursor *__restrict cursor)
 {

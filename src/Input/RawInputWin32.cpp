@@ -1022,5 +1022,3 @@ template <> inline __declspec(noinline) void ECBase::ECDynArray<Messages::Messag
         this->resize(0, 0);
     }
 }
-
-void EmitMessageArrayDeleteAll(ECBase::ECDynArray<Messages::Message *> *arr, bool freeStorage);

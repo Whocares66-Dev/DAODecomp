@@ -823,11 +823,6 @@ void InputMapper::BuildKeyNames()
     ADD_KEY_GAMEPAD(3035, 35, L"Gamepad::ThumbRY");
 }
 
-LocString &dao_emit_InputMapper_MapIntLocString_GetOrDefault(Map<int, LocString> *p, const int &key)
-{
-    return p->GetOrDefault(key);
-}
-
 // From src/Input/0x0088E560_InputWord_ToIniText.cpp
 // FUNCTION: 0x0088E560
 ECBase::ECString InputWord::ToIniText() const

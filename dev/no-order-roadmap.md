@@ -1105,3 +1105,83 @@ FxActor, FxAnim (17-23 runs each). The three `FxArray.cpp` members and 0x00A0945
 form. `FxLinkDefs.cpp` holds unannotated link definitions (`Reserve` of the archive, float, anim and bone arrays).
 The engine-side FaceFX COMDATs (`FxWString.cpp`, `FxStringConstruct.cpp`, `FxAnimGroupNode::Construct` at
 0x0084C660..0x0084E900) belong to the FacialAnim objects.
+
+## 24. Progress: Scripting / Online / Input / Audio / GUI units and emitters (w23-tu-script, 2026-12-05)
+
+Every touched file daochecked (all MATCH; InputMapper keeps its one registered NONMATCHING).
+
+- **ScriptCommand object `0x0064DBA0..0x00679670`** (`src/Scripting/ScriptCommand.cpp`): `ScriptCommandCore.cpp` merged by
+  hand (Core's preamble, then ScriptCommand's own declarations, functions in exe order, the four `MapWithDescriptor` statics
+  last) and `Journal::SetStoryPlot` 0x0064DBA0 moved in; 698/698. The unit's `.CRT$XCU` is now GOG's: 4 live + 44 zero slots
+  (k 4, c 11; the two files had 0+0 and 4+28). The scripted merge's "conflicts" were tool artefacts (it dropped all three
+  placement `operator new` forms and `FirstObjectId`); the two `ScopedVisualEffectParams` were the same class (one kept). In
+  one unit Core's `template __declspec(noinline) vector<unsigned>::size` instantiation forced the call out of line in
+  `SETITEMMATERIALTYPE` and `DescribeGameDefinedStructure`, which inline it: dropped (no Core function needs it). The
+  executor's `FixedArray<float>::At` specialization now sits at its address 0x00652550 and replaces Core's member-pointer
+  emitter; `dao_emit_AutoLevelUpMessage_ctor` and `dao_emit_Token_destructor` are gone (`AutoLevelUpMessage(int)` stays `inline __declspec(noinline)`:
+  GameModeExplore.cpp has an inline copy, and a plain definition beside that COMDAT is LNK2005 without `/FORCE`). Still in the unit for other objects: `EclipseGame::LaunchDebugServer` 0x004027F0 (EclipseGame_Main's object)
+  and `ECString::Insert` 0x004C25D0 (ECString's), waiting on the address library's renames; `EffectMatcherVector::Insert`,
+  `PushBack` and its count constructor (0x006709D0..0x00670B20) are also this object's (EffectMatcherVectorStl.cpp, written
+  as `std::vector` instantiations).
+- **Emitters removed** because the unit's own code emits the COMDAT: OnlineFeatures (EntitlementInfo/HttpRecord specials via
+  the `vector<HttpRecord>`/`vector<PrereqItem>` members `queue.Clear` and the AddIn arrays instantiate; `IniFile()` via
+  `Initialize`; `Attribute<bool>::GetText` via the vftable), ExploredAreaMap (the constructor news both minimap operations),
+  InputWord, Event (and the stray declarations in InputMapper/RawInputWin32), OfferManager, ContentManager,
+  GUIPaperdollScene. `GuiMovieViewCache.cpp` (two `WStringMap<GPtr<GFxMovieView>>` specializations with the header's bodies)
+  dissolved into name-only annotations in ScaleformManager.cpp, whose constructors and destructor use them.
+  `FreeFunctions.cpp`'s `Attribute<unsigned>::GetText` 0x004B1BF0 moved into ContentManager (its vftable is built there), which
+  then emits `FormatUIntToWString` 0x004B1A90 itself; `Map<unsigned, void*>::FindValue` 0x0051F4F0 is GuiFSCommand's
+  `Map<unsigned, FSCommandFn>::FindValue` (name-only there; Core/Map.cpp's emitter and ECDynArrayInstantiations.cpp's
+  body-less declaration of it gone); `Attribute<float>::GetTypeTag`
+  0x0072A510 moved to GUIDebugOptions as `inline __declspec(noinline)` (an ordinary definition gives OnShow register knowledge:
+  `edx` kept across the call, exe `ebp`).
+- **Head-morph map**: GOG's `Map` ctor 0x007BD6C0 unwinds its argument with `jmp 0x00538F30` (SynchSafePointer's release),
+  so the value type is `SynchSafePointer<Morph>` as GUIPaperdollScene declares it; Core/Map.cpp's `RefHandle` copies of
+  GetOrDefault/erase/Map/~Map/Insert (0x007B49D0..0x007BD920, all in GUIPaperdollScene's object) became name-only
+  annotations on GUIPaperdollScene's own instances (Find 0x004FF0E0 keeps `RefHandle` in Map.cpp: MaterialObject's object).
+- **Initializer ownership**: the 22 `g_floatyBatch*` arrays are initialized in Floaty's `.CRT$XCU` block (0x00AD2620..: 24
+  live, after the two movie names), not FloatyLayer's (0x00AD08D0..: 10 live = four Map statics + six pools): moved;
+  k is now GOG's in both (24, 10). GuiCommands' unused copy of GuiFSCommand's `s_guiContextName` (0x00C315CC) removed.
+
+Kept, with the reason:
+
+- `SmartData::ConvertBoolToString` 0x0073B050 in GUICharGen's unit compiles 26 bytes short: the body-less
+  `template <> std::wstring::~basic_string();` in `VC8StringOperations.h`/`NameRegistry.h` (reached through
+  `CharGenSelectAppearanceAndSoundSetMessage.h`, `CAppearance.h`) puts the `ss.str()` temporary's destructor out of line;
+  the exe inlines it there, while GUICharGen's out-of-line 0x004C0DB0 calls are ECString destructors. Moves once those
+  declarations give way to ECString's real destructor; `SmartData_Funcs.cpp` stays meanwhile.
+- `GUIPaperdoll.cpp`'s by-value `StructReader::ReadList` emitter: MapTrail calls `ReadList(void*)` by value, 15 units
+  declare `ReadList(void*, void*)`; both are 0x00456990 (measuring link: undefined name + two declarations without it).
+- `SoundProjectMap.cpp`: `~SoundProjectMap` calls 0x005B8330, a jmp to 0x005B8120, a jmp to `ClearAndDeleteValues`
+  0x005B7BC0; with the annotation in SoundManager.cpp the call resolves to 0x005B7BC0 directly. The two one-jump wrappers
+  are undecompiled.
+- ContentManager's `operator==` emitter (0x004A98A0): `ValidatePurchase` binds the header's `__cdecl` member `operator==`
+  while the annotation is the free template's specialization (one address, two names; std::_Mismatch in CClientOptions
+  uses the free one). `CoreStringPairArray.cpp` (0x005B7170) and FreeFunctions' 0x004A1CA0 / 0x00613AB0: their objects
+  (SoundManager, OfferManager, DragonAgeGUISystem) build no use of those instances (fold survivors of other element types).
+- The message `s_classInfo` blocks (`SetGameMode`..`OpenConsole` before `GameModeController::s_classInfo` 0x00C00B78,
+  `RefreshCreditEntries`/`ShowCredits` before GameModePregame's, `GiftItem`..`AreaTransition` before GameModeGUI's) are in
+  the GameMode objects' `.data`: their GetType moves are done; the data definitions still live in `src/Messaging`.
+- GuiFSCommand's GOG block has 8 ordinary initializers: the four Map statics first (header statics), then `L"paperdoll"`
+  and `L"player"` strings (the same pair AnimBaseWield, CCPlaceable, PortraitRenderer define: a header's statics), then
+  `g_guiContextStack` and `s_guiContextName`.
+
+Tooling found: the shared object cache served objects whose results did not match their sources (CCAreaPathing.cpp:
+16 functions for a 14-function source, with `RandomSymmetric`/`RequestPath`, giving LNK4006 duplicates; ArrivalPoint.cpp
+and CreaturePoolRef.cpp missing `Ensure` 0x0069FCC0, which broke the audit link). `--force` rebuilt them correctly under
+the same content hash. A check (manifest results vs the source's annotations) catches it.
+
+Measured on this branch after merging `claude/addr-parity` 1912ca6f90, against that head built alone (both with the
+cache-poisoned objects rebuilt; `no_order_audit.py --strategies smart_non_stray`):
+
+| | upstream head | after |
+|---|---:|---:|
+| measuring link identical / equivalent / differs | 25,236 / 17 / 0 | 25,236 / 17 / 0 |
+| name_splits (both: Fesl 0x004409A0 + `ECDynArray<Waypoint>::s_default`) | 2 | 2 |
+| exact VAs / in_order / runs / runs>=16 | 22 / 17,782 / 11,041 / 4,364 | 33 / 17,746 / 11,075 / 4,235 |
+| misplaced_rank / in_file_oob / leading COMDATs | 1,353 / 5,239 / 128 (12,048 B) | 1,309 / 5,277 / 139 (11,456 B) |
+| ScriptCommand object: files / in_order / in runs>=16 (695 fns) | 7 / 614 / 418 | 5 / 617 / 412 |
+
+The global runs>=16 and in_order changes are outside these objects (each object's own counts move by a few): the
+fold survivors the link keeps change with the object set, as in sections 9-15. The merged ScriptCommand unit emits in
+more VC8 passes (in-file OOB +38), as the GUI merges did.

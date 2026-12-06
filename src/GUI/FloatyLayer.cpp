@@ -43,49 +43,49 @@ extern ECBase::ECString g_floatyLayerMovieName;
 
 extern CClientExoApp *g_clientExoApp;
 
-ECBase::ECDynArray<unsigned int> g_floatyBatchCreateIDs(0);
+extern ECBase::ECDynArray<unsigned int> g_floatyBatchCreateIDs;
 
-ECBase::ECDynArray<int> g_floatyBatchCreateSymbolIDs(0);
+extern ECBase::ECDynArray<int> g_floatyBatchCreateSymbolIDs;
 
-ECBase::ECDynArray<unsigned int> g_floatyBatchDestroyIDs(0);
+extern ECBase::ECDynArray<unsigned int> g_floatyBatchDestroyIDs;
 
-ECBase::ECDynArray<unsigned int> g_floatyBatchShowIDs(0);
+extern ECBase::ECDynArray<unsigned int> g_floatyBatchShowIDs;
 
-ECBase::ECDynArray<unsigned int> g_floatyBatchHideIDs(0);
+extern ECBase::ECDynArray<unsigned int> g_floatyBatchHideIDs;
 
-ECBase::ECDynArray<unsigned int> g_floatyBatchUpdateMessageIDs(0);
+extern ECBase::ECDynArray<unsigned int> g_floatyBatchUpdateMessageIDs;
 
-ECBase::ECDynArray<ECBase::ECString> g_floatyBatchUpdateMessageStrings(0);
+extern ECBase::ECDynArray<ECBase::ECString> g_floatyBatchUpdateMessageStrings;
 
-ECBase::ECDynArray<int> g_floatyBatchUpdateMessageStyles(0);
+extern ECBase::ECDynArray<int> g_floatyBatchUpdateMessageStyles;
 
-ECBase::ECDynArray<unsigned int> g_floatyBatchUpdateMessageColours(0);
+extern ECBase::ECDynArray<unsigned int> g_floatyBatchUpdateMessageColours;
 
-ECBase::ECDynArray<float> g_floatyBatchUpdateMessageDurations(0);
+extern ECBase::ECDynArray<float> g_floatyBatchUpdateMessageDurations;
 
-ECBase::ECDynArray<unsigned int> g_floatyBatchUpdateStatsIDs(0);
+extern ECBase::ECDynArray<unsigned int> g_floatyBatchUpdateStatsIDs;
 
-ECBase::ECDynArray<int> g_floatyBatchUpdateStatsFlags(0);
+extern ECBase::ECDynArray<int> g_floatyBatchUpdateStatsFlags;
 
-ECBase::ECDynArray<ECBase::ECString> g_floatyBatchUpdateStatsNames(0);
+extern ECBase::ECDynArray<ECBase::ECString> g_floatyBatchUpdateStatsNames;
 
-ECBase::ECDynArray<int> g_floatyBatchUpdateStatsCurrentHealths(0);
+extern ECBase::ECDynArray<int> g_floatyBatchUpdateStatsCurrentHealths;
 
-ECBase::ECDynArray<int> g_floatyBatchUpdateStatsTotalHealths(0);
+extern ECBase::ECDynArray<int> g_floatyBatchUpdateStatsTotalHealths;
 
-ECBase::ECDynArray<int> g_floatyBatchUpdateStatsRanks(0);
+extern ECBase::ECDynArray<int> g_floatyBatchUpdateStatsRanks;
 
-ECBase::ECDynArray<unsigned int> g_floatyBatchUpdateIconIDs(0);
+extern ECBase::ECDynArray<unsigned int> g_floatyBatchUpdateIconIDs;
 
-ECBase::ECDynArray<ECBase::ECString> g_floatyBatchUpdateIconNames(0);
+extern ECBase::ECDynArray<ECBase::ECString> g_floatyBatchUpdateIconNames;
 
-ECBase::ECDynArray<unsigned int> g_floatyBatchUpdateOffscreenIDs(0);
+extern ECBase::ECDynArray<unsigned int> g_floatyBatchUpdateOffscreenIDs;
 
-ECBase::ECDynArray<long> g_floatyBatchUpdateOffscreenTypes(0);
+extern ECBase::ECDynArray<long> g_floatyBatchUpdateOffscreenTypes;
 
-ECBase::ECDynArray<long> g_floatyBatchUpdateOffscreenXs(0);
+extern ECBase::ECDynArray<long> g_floatyBatchUpdateOffscreenXs;
 
-ECBase::ECDynArray<long> g_floatyBatchUpdateOffscreenYs(0);
+extern ECBase::ECDynArray<long> g_floatyBatchUpdateOffscreenYs;
 
 typedef Map<unsigned int, Floaty *> FloatyMap;
 

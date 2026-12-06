@@ -1571,6 +1571,10 @@ void GUI::ScaleformManager::LoadAtlasDescriptors()
     }
 }
 
+// The movie view cache's constructor and destructor, emitted for ScaleformManager's constructors and destructor.
+// FUNCTION: 0x00515E40 WStringMap<GPtr<GFxMovieView> >::WStringMap
+// FUNCTION: 0x00515F10 WStringMap<GPtr<GFxMovieView> >::~WStringMap
+
 // FUNCTION: 0x00515FE0
 void GUI::ScaleformManager::Initialize(const ECBase::ECString &language)
 {

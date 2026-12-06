@@ -3938,6 +3938,7 @@ inline __declspec(noinline) Gff4::ListReader Gff4::StructReader::ReadList(void *
     out.elementType = -1;
     return out;
 }
+
 extern __declspec(selectany) Gff4::ListReader (Gff4::StructReader::*const g_emit_StructReader_ReadListByVal)(void *) =
     &Gff4::StructReader::ReadList;
 

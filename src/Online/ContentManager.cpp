@@ -1644,10 +1644,23 @@ void ParseUIntFromWString(const ECBase::ECString &text, unsigned int *value)
 
 // From src/Data/0x004B1A90_FormatUIntToWString.cpp
 // FUNCTION: 0x004B1A90 FormatUIntToWString
-extern __declspec(selectany) void(__cdecl *const g_emit_FormatUIntToWString)(unsigned int *,
-                                                                             ECBase::ECString *) = &FormatUIntToWString;
 
-void EmitFreeFunctionAttrGetTexts(void *p);
+template <>
+__declspec(noinline) inline unsigned int SmartData::Attribute<unsigned int, SmartData::NoMemberLookup>::Get() const
+    throw()
+{
+    return value;
+}
+
+// FUNCTION: 0x004B1BF0
+template <>
+inline __declspec(noinline) ECBase::ECString SmartData::Attribute<unsigned int, SmartData::NoMemberLookup>::GetText()
+{
+    ECBase::ECString text;
+    unsigned int value = Get();
+    FormatUIntToWString(&value, &text);
+    return text;
+}
 
 // FUNCTION: 0x004B1B80 SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetFromText
 
