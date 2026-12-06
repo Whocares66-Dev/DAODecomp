@@ -291,6 +291,8 @@ static __forceinline Fesl::TelemetryManagerImpl *MakeTelemetryManager(ServiceHub
 #include "Fesl/RankingService.h"
 #include "DirtySDK/Util.h"
 
+extern const char s_feslTagFieldTypeChars[8] = {'g', 's', 'm', 'x', 'r', 't', 'l', 'f'};
+
 static const unsigned char s_hexHi[] = "0000000000000000111111111111111122222222222222223333333333333333"
                                        "4444444444444444555555555555555566666666666666667777777777777777"
                                        "88888888888888889999999999999999aaaaaaaaaaaaaaaabbbbbbbbbbbbbbbb"
@@ -445,6 +447,14 @@ LegacyCommand *g_chunkCommandTable[] = {
     &g_chunkCmdExpireAllChunks,
     0,
 };
+
+extern const char *g_fplaDomain;
+
+extern HandlerKey g_fplaCmdEnterLocation;
+
+extern LegacyCommand g_fplaCmdLeaveLocation;
+
+extern LegacyCommand g_fplaCmdKickFromLocation;
 
 extern char g_acctCommandsInitialized;
 
@@ -1354,7 +1364,7 @@ LegacyCommand *g_achiCommandTable[] = {
 
 extern const float DAT_00AE1998;
 
-extern Fesl::FeslHandlerNode *DAT_00BF149C;
+extern Fesl::FeslHandlerNode *DAT_00BF149C[2];
 
 namespace Fesl
 {
@@ -4339,8 +4349,22 @@ unsigned Fesl::TheaterTransactionTransport::vf18(const Fesl::TxnPacket *, char e
     return result;
 }
 
+namespace Fesl
+{
+// Sibling of TheaterTransactionTransport: stateless global 0x00BF1DE4 (vftable 0x00AE279C).
+class TheaterTransactionTransportV2 : public TheaterTransactionTransport
+{
+  public:
+    virtual void vf04(TxnPacket *request, int id);                                     // 0x004254E0
+    virtual int vf08(TxnPacket *packet);                                               // 0x00420A90
+    virtual int vf0C(const TxnPacket *packet);                                         // 0x00420AC0
+    virtual unsigned vf18(const TxnPacket *packet, char isRequest, char isFragmented); // 0x00420AE0
+    virtual bool vf1C(const TxnPacket *packet);                                        // 0x00420B00
+};
+} // namespace Fesl
+
 // FUNCTION: 0x00420A90
-int __stdcall FUN_00420A90(Fesl::TxnPacket *fields)
+int Fesl::TheaterTransactionTransportV2::vf08(Fesl::TxnPacket *fields)
 {
     const char *value = fields->Find(DAT_00BF1494);
     if (value)
@@ -4349,26 +4373,26 @@ int __stdcall FUN_00420A90(Fesl::TxnPacket *fields)
 }
 
 // FUNCTION: 0x00420AC0
-unsigned __stdcall FUN_00420AC0(const Fesl::TxnPacket *fields)
+int Fesl::TheaterTransactionTransportV2::vf0C(const Fesl::TxnPacket *fields)
 {
     unsigned value = fields->GetFlags();
     unsigned mask = (value & 0x40000000u) ? 0xffffffffu : 0u;
-    return ~mask & value;
+    return static_cast<int>(~mask & value);
 }
 
 // FUNCTION: 0x00420AE0
-int __stdcall FUN_00420AE0(const Fesl::TxnPacket *fields, char enabled, int)
+unsigned Fesl::TheaterTransactionTransportV2::vf18(const Fesl::TxnPacket *fields, char enabled, char)
 {
-    int value = fields->GetFlags();
+    unsigned value = fields->GetFlags();
     if (value == 0 && enabled != 0)
         value = 0x40000000;
     return value;
 }
 
 // FUNCTION: 0x00420B00
-unsigned __stdcall FUN_00420B00(const Fesl::TxnPacket *fields)
+bool Fesl::TheaterTransactionTransportV2::vf1C(const Fesl::TxnPacket *fields)
 {
-    return fields->GetFlags() >> 30 & 1;
+    return ((fields->GetFlags() >> 30) & 1) != 0;
 }
 
 namespace Fesl
@@ -7049,12 +7073,14 @@ const char *PTR_s_localizedMessage_00bf1488 = "localizedMessage";
 
 namespace
 {
-// Unreferenced EA FESL service-domain, messaging ("xmsg"), and club-field static
-// pointer tables emitted by the original fesl.lib service constants TU
-// (GOG .data 0x00BF108C..0x00BF1384, .rdata 0x00AE0C9C..0x00AE0ECC).
+// Unreferenced EA FESL service-domain, messaging ("xmsg"), club-field, and legacy-command
+// static tables emitted by the original fesl.lib core object
+// (GOG .data 0x00BF108C..0x00BF1B6F, .rdata 0x00AE0C9C..0x00AE0ECC).
 static const char *s_unusedFeslServiceDomains[] = {
-    "csr", "asso", "blob", "club", "fdbk", "httpget", "pnow", "pres", "fltr", "recp",
+    "csr", "gsum", "asso", "blob", "club", "fdbk", "httpget", "pnow", "pres", "fltr", "recp",
 };
+
+static unsigned int s_xmsgMaxSize = 0x02000000;
 
 static const char *s_feslMessagingStrings[] = {
     "inbox",
@@ -7091,6 +7117,114 @@ static FeslClubFieldDesc s_feslClubFields[] = {
     {"Club.ClubAttrib", 2},
 };
 
+// Unreferenced service legacy-command records ({"", 0, 0}) and NULL-terminated pointer tables:
+// asso (5), blob (11; slots 7..9 are DAT_00BF172C/1738/1744), club (17; slot 7 is DAT_00BF17C8),
+// xmsg (8), fdbk (2), fpla table (3), httpget (4), pnow (5), pres (4), fltr (2), recp (7).
+static Fesl::LegacyCommand s_assoCommands[5] = {
+    {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0},
+};
+static Fesl::LegacyCommand *s_assoCommandTable[6] = {
+    &s_assoCommands[0], &s_assoCommands[1], &s_assoCommands[2], &s_assoCommands[3], &s_assoCommands[4], 0,
+};
+
+static Fesl::LegacyCommand s_blobCommandsHead[7] = {
+    {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0},
+};
+static Fesl::LegacyCommand s_blobCommandTail = {"", 0, 0};
+static void *s_blobCommandTable[12] = {
+    &s_blobCommandsHead[0], &s_blobCommandsHead[1], &s_blobCommandsHead[2], &s_blobCommandsHead[3],
+    &s_blobCommandsHead[4], &s_blobCommandsHead[5], &s_blobCommandsHead[6], &DAT_00BF172C,
+    &DAT_00BF1738,          &DAT_00BF1744,          &s_blobCommandTail,     0,
+};
+
+static Fesl::LegacyCommand s_clubCommandsHead[7] = {
+    {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0},
+};
+static Fesl::LegacyCommand s_clubCommandsTail[9] = {
+    {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0},
+};
+static void *s_clubCommandTable[18] = {
+    &s_clubCommandsHead[0], &s_clubCommandsHead[1], &s_clubCommandsHead[2],
+    &s_clubCommandsHead[3], &s_clubCommandsHead[4], &s_clubCommandsHead[5],
+    &s_clubCommandsHead[6], &DAT_00BF17C8,          &s_clubCommandsTail[0],
+    &s_clubCommandsTail[1], &s_clubCommandsTail[2], &s_clubCommandsTail[3],
+    &s_clubCommandsTail[4], &s_clubCommandsTail[5], &s_clubCommandsTail[6],
+    &s_clubCommandsTail[7], &s_clubCommandsTail[8], 0,
+};
+
+static Fesl::LegacyCommand s_xmsgCommands[8] = {
+    {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0},
+};
+static Fesl::LegacyCommand *s_xmsgCommandTable[9] = {
+    &s_xmsgCommands[0], &s_xmsgCommands[1], &s_xmsgCommands[2],
+    &s_xmsgCommands[3], &s_xmsgCommands[4], &s_xmsgCommands[5],
+    &s_xmsgCommands[6], &s_xmsgCommands[7], 0,
+};
+
+static Fesl::LegacyCommand s_fdbkCommands[2] = {
+    {"", 0, 0},
+    {"", 0, 0},
+};
+static Fesl::LegacyCommand *s_fdbkCommandTable[3] = {
+    &s_fdbkCommands[0],
+    &s_fdbkCommands[1],
+    0,
+};
+
+static void *s_fplaCommandTable[4] = {
+    &Fesl::g_fplaCmdEnterLocation,
+    &Fesl::g_fplaCmdLeaveLocation,
+    &Fesl::g_fplaCmdKickFromLocation,
+    0,
+};
+
+static Fesl::LegacyCommand s_httpgetCommands[4] = {
+    {"", 0, 0},
+    {"", 0, 0},
+    {"", 0, 0},
+    {"", 0, 0},
+};
+static Fesl::LegacyCommand *s_httpgetCommandTable[5] = {
+    &s_httpgetCommands[0], &s_httpgetCommands[1], &s_httpgetCommands[2], &s_httpgetCommands[3], 0,
+};
+
+static Fesl::LegacyCommand s_pnowCommands[5] = {
+    {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0},
+};
+static Fesl::LegacyCommand *s_pnowCommandTable[6] = {
+    &s_pnowCommands[0], &s_pnowCommands[1], &s_pnowCommands[2], &s_pnowCommands[3], &s_pnowCommands[4], 0,
+};
+
+static Fesl::LegacyCommand s_presCommands[4] = {
+    {"", 0, 0},
+    {"", 0, 0},
+    {"", 0, 0},
+    {"", 0, 0},
+};
+static Fesl::LegacyCommand *s_presCommandTable[5] = {
+    &s_presCommands[0], &s_presCommands[1], &s_presCommands[2], &s_presCommands[3], 0,
+};
+
+static Fesl::LegacyCommand s_fltrCommands[2] = {
+    {"", 0, 0},
+    {"", 0, 0},
+};
+static Fesl::LegacyCommand *s_fltrCommandTable[3] = {
+    &s_fltrCommands[0],
+    &s_fltrCommands[1],
+    0,
+};
+
+static Fesl::LegacyCommand s_recpCommands[7] = {
+    {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0},
+};
+static Fesl::LegacyCommand *s_recpCommandTable[8] = {
+    &s_recpCommands[0], &s_recpCommands[1], &s_recpCommands[2], &s_recpCommands[3],
+    &s_recpCommands[4], &s_recpCommands[5], &s_recpCommands[6], 0,
+};
+
+static void (*s_feslAssertHandler)(const char *) = FUN_00421060;
+
 } // namespace
 
 // FUNCTION: 0x004254C0
@@ -7100,7 +7234,7 @@ void Fesl::TheaterTransactionTransport::vf04(Fesl::TxnPacket *packet, int value)
 }
 
 // FUNCTION: 0x004254E0
-void __stdcall FUN_004254E0(Fesl::TxnPacket *packet, int value)
+void Fesl::TheaterTransactionTransportV2::vf04(Fesl::TxnPacket *packet, int value)
 {
     packet->SetNumber(DAT_00BF1494, value);
 }
@@ -7111,9 +7245,41 @@ const char *DAT_00BF1490 = "TID";
 
 const char *DAT_00BF1494 = "TID";
 
+namespace Fesl
+{
+// FUNCTION: 0x00ACE420 Fesl::`dynamic initializer for 'g_chunkCmdGetNextChunk''
+HandlerKey g_chunkCmdGetNextChunk = {g_chunkDomain, "GetNextChunk", 0};
+
+// FUNCTION: 0x00ACE430 Fesl::`dynamic initializer for 'g_chunkCmdExpireAllChunks''
+LegacyCommand g_chunkCmdExpireAllChunks = {g_chunkDomain, "ExpireAllChunks", 0};
+
+const char *g_fplaDomain = "fpla";
+
+// FUNCTION: 0x00ACE440 Fesl::`dynamic initializer for 'g_fplaCmdEnterLocation''
+HandlerKey g_fplaCmdEnterLocation = {g_fplaDomain, "EnterLocation", 0};
+
+// FUNCTION: 0x00ACE450 Fesl::`dynamic initializer for 'g_fplaCmdLeaveLocation''
+LegacyCommand g_fplaCmdLeaveLocation = {g_fplaDomain, "LeaveLocation", 0};
+
+// FUNCTION: 0x00ACE460 Fesl::`dynamic initializer for 'g_fplaCmdKickFromLocation''
+LegacyCommand g_fplaCmdKickFromLocation = {g_fplaDomain, "KickFromLocation", 0};
+} // namespace Fesl
+
+// FUNCTION: 0x00ACE470 `dynamic initializer for 'DAT_00BF1DD4''
+// FUNCTION: 0x00AD5390 `dynamic atexit destructor for 'DAT_00BF1DD4''
+Fesl::GlobalCriticalSection DAT_00BF1DD4;
+
+// FUNCTION: 0x00ACE4A0 `dynamic initializer for 'DAT_00BF1DDC''
+// FUNCTION: 0x00AD5360 `dynamic atexit destructor for 'DAT_00BF1DDC''
 Fesl::FeslTransactionTransport DAT_00BF1DDC;
 
+// FUNCTION: 0x00ACE4B0 `dynamic initializer for 'DAT_00BF1DE0''
+// FUNCTION: 0x00AD5370 `dynamic atexit destructor for 'DAT_00BF1DE0''
 Fesl::TheaterTransactionTransport DAT_00BF1DE0;
+
+// FUNCTION: 0x00ACE4C0 `dynamic initializer for 'DAT_00BF1DE4''
+// FUNCTION: 0x00AD5380 `dynamic atexit destructor for 'DAT_00BF1DE4''
+Fesl::TheaterTransactionTransportV2 DAT_00BF1DE4;
 
 namespace Fesl
 {
@@ -11909,7 +12075,7 @@ Fesl::StateMachine::StateMachine()
     table.growth.loadFactor = 1.0f;
     table.growth.growthFactor = DAT_00AE1998;
     table.bucketCount = 1;
-    table.buckets = &DAT_00BF149C;
+    table.buckets = DAT_00BF149C;
     table.count = 0;
     table.growth.threshold = 0;
     activeHandler = 0;
@@ -11930,7 +12096,7 @@ void Fesl::StateMachine::RegisterHandler(unsigned key, StateHandler *handler)
 
 extern const float DAT_00AE1998 = 2.0f;
 
-Fesl::FeslHandlerNode *DAT_00BF149C;
+Fesl::FeslHandlerNode *DAT_00BF149C[2] = {0, (Fesl::FeslHandlerNode *)(uintptr_t)-1};
 
 // Deletes the notifier, clears the list, and destroys the transaction array.
 // From src/ThirdParty_Fesl/0x0042EFF0_FUN_0042EFF0.cpp
@@ -12892,10 +13058,6 @@ int FUN_004310B0(FeslObject *p)
     }
     return status;
 }
-
-// FUNCTION: 0x00ACE470 `dynamic initializer for 'DAT_00BF1DD4''
-// FUNCTION: 0x00AD5390 `dynamic atexit destructor for 'DAT_00BF1DD4''
-Fesl::GlobalCriticalSection DAT_00BF1DD4;
 
 namespace Fesl
 {
