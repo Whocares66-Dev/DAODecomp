@@ -6,6 +6,7 @@
 // defaults used when none is installed.
 // FUNCTION: 0x00419160 GAllocator::`scalar deleting destructor'
 // FUNCTION: 0x00419180 GDebugAllocator::`scalar deleting destructor'
+// FUNCTION: 0x00ACE3E0 `dynamic initializer for 'GDefaultDebugAllocatorInstance''
 // FUNCTION: 0x00AD52D0 `dynamic atexit destructor for 'GDefaultDebugAllocatorInstance''
 // FUNCTION: 0x00AD52E0 `dynamic atexit destructor for 'GDefaultAllocatorInstance''
 GDebugAllocator GDefaultDebugAllocatorInstance;

@@ -19,6 +19,7 @@
 #include <windows.h>
 #undef _interlockedbittestandset
 #undef _interlockedbittestandreset
+#include "Fesl/IntrusiveList.h"
 #include "Fesl/FeslDate.h"
 #include "Fesl/FeslUnknown_0041CB10.h"
 #include "Fesl/ServiceHub.h"
@@ -60,7 +61,6 @@ static void __cdecl NoOp()
 {
 }
 
-#include "Fesl/IntrusiveList.h"
 #include "Fesl/FeslDateTime.h"
 #include "Fesl/AchievementRecord.h"
 #include "Fesl/FeslUnknown_00421FB0.h"
@@ -270,18 +270,6 @@ class AchievementManagerImpl;
 }
 
 Fesl::AchievementManagerImpl *FUN_004405D0(ServiceHubImpl *hub);
-
-static __forceinline Fesl::TelemetryManagerImpl *MakeTelemetryManager(ServiceHubImpl *hub)
-{
-    void *p;
-    if (DAT_00C1D9E0)
-        p = DAT_00C1D9E0->vf07_Allocate(sizeof(Fesl::TelemetryManagerImpl), 0);
-    else
-        p = malloc(sizeof(Fesl::TelemetryManagerImpl));
-    if (p)
-        return new (p) Fesl::TelemetryManagerImpl(hub);
-    return 0;
-}
 
 #include "Fesl/RankingService.h"
 #include "DirtySDK/Util.h"
@@ -903,6 +891,21 @@ static __forceinline void NotifyConnected(TransactorImpl *transactor)
 
 namespace Fesl
 {
+// FUNCTION: 0x0041CAF0
+inline IntrusiveList::IntrusiveList() : count(0), head(0), tail(0)
+{
+}
+
+// FUNCTION: 0x0041CB10
+void NullLogger::vf10(int, int, int, int, int, int, int, int)
+{
+}
+
+// FUNCTION: 0x0041CB20
+void NullLogger::vf18(int, const char *, const char *, const char *, const char *)
+{
+}
+
 unsigned char g_gsumCommandsInitialized;
 
 const char *g_gsumDomain = "gsum";
@@ -970,11 +973,6 @@ LegacyCommand *g_gsumCommandTable[] = {
 
 }
 
-__forceinline Fesl::AccountService::AccountService(ServiceHubImpl *hub) : HubService(hub)
-{
-    FUN_004216B0();
-}
-
 typedef eastl::VectorBase<
     int, eastl::fixed_vector_allocator<sizeof(int), 32, sizeof(int), 0, true, Fesl::ContainerAllocator> >
     FeslIntVectorBase;
@@ -983,6 +981,39 @@ typedef eastl::fixed_vector<Fesl::PendingTransaction, 128, true, Fesl::Container
     FeslTransactionVector;
 
 template <> void FeslTransactionVector::DoDestroyValues(Fesl::PendingTransaction *, Fesl::PendingTransaction *);
+
+template <> inline FeslTransactionVector::size_type FeslTransactionVector::size() const
+{
+    return (size_type)(mpEnd - mpBegin);
+}
+
+template <> inline FeslTransactionVector::iterator FeslTransactionVector::begin()
+{
+    return mpBegin;
+}
+
+template <> inline FeslTransactionVector::reference FeslTransactionVector::operator[](size_type n)
+{
+    return *(mpBegin + n);
+}
+
+typedef eastl::fixed_vector<ServiceHubImpl::DeferredCall, 8, true, Fesl::ContainerAllocator>::base_type
+    DeferredCallVector;
+
+template <> inline DeferredCallVector::iterator DeferredCallVector::begin()
+{
+    return mpBegin;
+}
+
+template <> inline DeferredCallVector::iterator DeferredCallVector::end()
+{
+    return mpEnd;
+}
+
+template <> inline void DeferredCallVector::clear()
+{
+    mpEnd = mpBegin;
+}
 
 typedef eastl::VectorBase<
     Fesl::PendingTransaction,
@@ -1289,29 +1320,10 @@ typedef bool (ErrorQueue::*QueueCallback)(int code, Fesl::MemberCallback callbac
 
 // FUNCTION: 0x0041CAD0 Fesl::Debug::`scalar deleting destructor'
 
-namespace Fesl
-{
-// FUNCTION: 0x0041CAF0
-inline IntrusiveList::IntrusiveList() : count(0), head(0), tail(0)
-{
-}
-
-} // namespace Fesl
-
 // FUNCTION: 0x0041CB00 Fesl::FeslDate::~FeslDate
 
 namespace Fesl
 {
-// FUNCTION: 0x0041CB10
-void NullLogger::vf10(int, int, int, int, int, int, int, int)
-{
-}
-
-// FUNCTION: 0x0041CB20
-void NullLogger::vf18(int, const char *, const char *, const char *, const char *)
-{
-}
-
 // FUNCTION: 0x00421500 eastl::fixed_node_pool<28,32,4,0,1,Fesl::ContainerAllocator>::fixed_node_pool
 
 // FUNCTION: 0x004258F0 eastl::fixed_node_pool<28,32,4,0,1,Fesl::ContainerAllocator>::fixed_node_pool
@@ -1482,6 +1494,14 @@ static __forceinline void *FeslAllocImpl(unsigned size)
     if (DAT_00C1D9E0)
         return DAT_00C1D9E0->vf07_Allocate(size, 0);
     return malloc(size);
+}
+
+// EASTL's allocator under EASTL_USER_DEFINED_ALLOCATOR: the named constructor,
+// the copy and the assignment are 0x0041CE70 (folded, nothing stored),
+// allocate is 0x0041CE80 and deallocate 0x0041CEC0, all called out of line.
+// FUNCTION: 0x0041CE70
+eastl::allocator::allocator(const char *)
+{
 }
 
 // FUNCTION: 0x0041CE80
@@ -2286,14 +2306,6 @@ Fesl::ContainerAllocator &Fesl::ContainerAllocator::operator=(const ContainerAll
 void Fesl::ContainerAllocator::Free(void *memory, unsigned bytes)
 {
     deallocate(memory, bytes);
-}
-
-// EASTL's allocator under EASTL_USER_DEFINED_ALLOCATOR: the named constructor,
-// the copy and the assignment are 0x0041CE70 (folded, nothing stored),
-// allocate is 0x0041CE80 and deallocate 0x0041CEC0, all called out of line.
-// FUNCTION: 0x0041CE70
-eastl::allocator::allocator(const char *)
-{
 }
 
 eastl::allocator::allocator(const allocator &)
@@ -6778,7 +6790,7 @@ bool TransactorImpl::FUN_00424CE0(Fesl::TxnPacket *msg, Fesl::PendingTransaction
 void TransactorImpl::SendRaw(Fesl::TxnPacket *request, void(__cdecl *callback)(void *, FeslHandler *), void *context,
                              unsigned timeout)
 {
-    Fesl::MemberCallback cb(callback);
+    Fesl::MemberCallback cb(0, 0, &callback, sizeof(callback));
     SendWithCallback(request, cb, context, timeout);
 }
 
@@ -6789,7 +6801,9 @@ int TransactorImpl::FUN_00424F10(const Fesl::TxnPacket &other)
     Fesl::TxnPacket *copy = static_cast<Fesl::TxnPacket *>(list.Append(length + sizeof(Fesl::TxnPacket)));
     *copy = other;
     char *text = reinterpret_cast<char *>(copy + 1);
-    copy->AttachBuffer(text);
+    copy->Reset();
+    copy->data = text;
+    copy->chunkCount = 1;
     strncpy(text, other.GetData(), length);
     return 0;
 }
@@ -6799,7 +6813,7 @@ int TransactorImpl::FUN_00424F10(const Fesl::TxnPacket &other)
 void TransactorImpl::RegisterCommandHandler(const Fesl::LegacyCommand *command, void(__cdecl *callback)(void *, void *),
                                             void *context)
 {
-    Fesl::MemberCallback descriptor(callback);
+    Fesl::MemberCallback descriptor(0, 0, &callback, sizeof(callback));
     RegisterHandler(reinterpret_cast<Fesl::HandlerKey *>(const_cast<Fesl::LegacyCommand *>(command)),
                     descriptor.rawWords, reinterpret_cast<int>(context));
 }
@@ -6841,7 +6855,18 @@ void TransactorImpl::FUN_00425060(Fesl::PendingTransaction *transaction)
 {
     if (transaction->id == activeTransaction)
         activeTransaction = 0;
-    transaction->Reset();
+    if (transaction->block)
+        delete transaction->block;
+    transaction->state = 0;
+    transaction->id = 0;
+    transaction->response = 0;
+    transaction->context = 0;
+    transaction->timeout = 0;
+    transaction->block = 0;
+    transaction->payloadSize = 0;
+    transaction->callback.Clear();
+    transaction->statusCallback.Clear();
+    transaction->debugError = 0;
 }
 
 // Processes debug error overrides for pending transactions.
@@ -8185,7 +8210,18 @@ void ChunkService::FUN_00426F30(TxnPacket *fields)
 // FUNCTION: 0x00426F60
 Fesl::PendingTransaction::~PendingTransaction()
 {
-    Reset();
+    if (block)
+        delete block;
+    state = 0;
+    id = 0;
+    response = 0;
+    context = 0;
+    timeout = 0;
+    block = 0;
+    payloadSize = 0;
+    callback.Clear();
+    statusCallback.Clear();
+    debugError = 0;
 }
 
 // FUNCTION: 0x00426FE0
@@ -9540,6 +9576,18 @@ void AchievementManagerRegistration::Initialize()
     hub->managers[0] = manager;
 }
 
+static __forceinline Fesl::TelemetryManagerImpl *MakeTelemetryManager(ServiceHubImpl *hub)
+{
+    void *p;
+    if (DAT_00C1D9E0)
+        p = DAT_00C1D9E0->vf07_Allocate(sizeof(Fesl::TelemetryManagerImpl), 0);
+    else
+        p = malloc(sizeof(Fesl::TelemetryManagerImpl));
+    if (p)
+        return new (p) Fesl::TelemetryManagerImpl(hub);
+    return 0;
+}
+
 // Allocates and initializes the telemetry manager held at offset 0xd4 (managers[7]).
 // FUNCTION: 0x00429B90
 void TelemetryManagerRegistration::Initialize()
@@ -9576,7 +9624,10 @@ int TransactorImpl::FUN_00429C00(Fesl::TxnPacket *input)
     if (!DAT_00C1D9E0)
         printf("no FESL allocator defined\n");
     char *text = static_cast<char *>(DAT_00C1D9E0->vf07_Allocate(size, 0));
-    fragment.AttachBuffer(text, size);
+    fragment.Reset();
+    fragment.data = text;
+    fragment.capacity = size;
+    fragment.chunkCount = 1;
     unsigned pos = 0;
     unsigned limit = size - 32;
     encoded = ((length + 2) / 3) * 4;
@@ -9595,7 +9646,9 @@ int TransactorImpl::FUN_00429C00(Fesl::TxnPacket *input)
         TxnPacket *queued = static_cast<TxnPacket *>(mem);
         *queued = fragment;
         char *data = static_cast<char *>(mem) + sizeof(TxnPacket);
-        queued->AttachBuffer(data);
+        queued->Reset();
+        queued->data = data;
+        queued->chunkCount = 1;
         strncpy(data, fragment.GetData(), len);
         part[n] = saved;
         pos += n;
@@ -10520,6 +10573,11 @@ void Fesl::AccountService::FUN_0042B6D0(TxnPacket *fields, __int64 userId, bool 
 // Creates the account service for the shared hub.
 // FUNCTION: 0x0042B840 Fesl::AccountService::`scalar deleting destructor'
 
+__forceinline Fesl::AccountService::AccountService(ServiceHubImpl *hub) : HubService(hub)
+{
+    FUN_004216B0();
+}
+
 // FUNCTION: 0x0042B8B0
 Fesl::AccountService *FUN_0042B8B0(ServiceHubImpl *hub)
 {
@@ -11295,6 +11353,13 @@ void ServiceHubImpl::Idle()
 }
 
 // Asks the account service for a telemetry token (the reply goes to FUN_004236F0).
+template <>
+inline Fesl::MemberCallback::MemberCallback(Fesl::TelemetryManagerImpl *owner,
+                                            void (Fesl::TelemetryManagerImpl::*callback)(Fesl::TxnPacket *, int))
+{
+    Init(FUN_00431FA0, owner, &callback, sizeof(callback));
+}
+
 // FUNCTION: 0x0042D3B0
 void Fesl::TelemetryManagerImpl::vf10()
 {
@@ -11804,6 +11869,11 @@ void TransactorImpl::CancelByOwner(const void *owner)
     }
 }
 
+static inline const float &MaxFloat(const float &a, const float &b)
+{
+    return a < b ? b : a;
+}
+
 // FUNCTION: 0x0042E400
 void Fesl::HandlerMap::GrowthPolicy::CalculateBucketCount(Result *result, unsigned int count, unsigned int a,
                                                           unsigned int b)
@@ -11819,7 +11889,7 @@ void Fesl::HandlerMap::GrowthPolicy::CalculateBucketCount(Result *result, unsign
 
         if (needed > (float)count)
         {
-            needed = eastl::max_alt<float>(needed, (float)count * const_cast<float &>(growthFactor));
+            needed = MaxFloat(needed, (float)count * const_cast<float &>(growthFactor));
             unsigned int selected =
                 *LowerBoundU32(const_cast<unsigned int *>(DAT_00AE12A0), const_cast<unsigned int *>(DAT_00AE12A0 + 256),
                                (unsigned int)needed);
@@ -11885,6 +11955,12 @@ Fesl::HandlerMap::InsertResult Fesl::HandlerMap::Insert(const InsertValue &value
     buckets[bucket] = node;
     ++count;
     return InsertResult(node, &buckets[bucket], true);
+}
+
+void Fesl::IntVector::Deallocate(int *storage, int capacity)
+{
+    if (storage && storage != allocator.mpPoolBegin)
+        Fesl::ContainerAllocator::deallocate(storage, capacity * sizeof(int));
 }
 
 struct Wrapper
@@ -12840,12 +12916,6 @@ int TransactorImpl::Send(TxnPacket *request)
         return FUN_0042FB90(request, "->O");
     ++submittedTransactionCount;
     return result;
-}
-
-void Fesl::IntVector::Deallocate(int *storage, int capacity)
-{
-    if (storage)
-        allocator.deallocate(storage, capacity * sizeof(int));
 }
 
 // From src/ThirdParty_Fesl/0x00430840_TransactorImpl_Nonblock.cpp

@@ -68,6 +68,16 @@ template <> inline UserKeyTree::iterator UserKeyTree::erase(UserKeyTree::iterato
     return position;
 }
 
+template <> inline UserKeyTree::node_type *UserKeyTree::DoAllocateNode()
+{
+    return (node_type *)mAllocator.allocate(sizeof(node_type));
+}
+
+template <> inline UserInfoTree::node_type *UserInfoTree::DoAllocateNode()
+{
+    return (node_type *)mAllocator.allocate(sizeof(node_type));
+}
+
 #pragma intrinsic(_ReadWriteBarrier)
 
 struct UserNamePair
@@ -410,8 +420,8 @@ bool UserManagerImpl::vf14(const UserKey *key, const UserInfo *user)
             UserRecordEntry *entry = static_cast<UserRecordEntry *>(entries.GetNext(node));
             if (user == &entry->user)
             {
-                UserKeySet keys(entry->keys);
-                UserKeySet::iterator found = keys.find(*key);
+                UserKeyTree keys(entry->keys);
+                UserKeyTree::iterator found = keys.find(*key);
                 if (found != keys.end())
                     return true;
             }
