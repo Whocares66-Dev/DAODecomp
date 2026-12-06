@@ -1,19 +1,9 @@
 #include "PCH/GamePCH.h"
 #include "CGameEffect.h"
-#include "ScriptCommand.h"
-#include "CClientExoApp.h"
-#include "CCAreaOfEffectObject.h"
 #include "CRules.h"
 #include "Gff4/RootedFile.h"
-#include "Gff4/Template.h"
 #include "CResGFF.h"
 #include "Gff4/BlockRef.h"
-#include "SEffectsHolder.h"
-#include "VisualEffectParams.h"
-#include "Math/VectorUA4f.h"
-#include "CGameObject.h"
-#include <windows.h>
-#undef GetObject
 
 #include "Game/ScriptConstants.h"
 #include "Gff4/FieldIds.h"

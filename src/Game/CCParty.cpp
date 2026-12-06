@@ -2,18 +2,8 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GamePCH.h"
-#include "Math/Vector3.h"
 #include "CCParty.h"
 #include "MapWithDescriptor.h"
-#include "SmartData/Attribute.h"
-#include <vector>
-#include <intrin.h>
-#include <windows.h>
-#include <xmmintrin.h>
-#include "ECBase/ECDynArray.h"
-#include "ECBase/ECString.h"
-#include "CCCreature.h"
-#include "CCCreatureStats.h"
 #include "CCItem.h"
 #include "CCPlaceable.h"
 #include "CCTrigger.h"
@@ -24,42 +14,26 @@
 #include "CTlkTable.h"
 #include "CClientExoApp.h"
 #include "CGameObjectArray.h"
-#include "CKeyboardLCD.h"
-#include "CRules.h"
-#include "C2DASource.h"
 #include "CScriptEvent.h"
 #include "AIMaster.h"
 #include "TutorialControl.h"
 #include "PlayerSteering.h"
 #include "EclipseGame.h"
 #include "OnlineFeatures.h"
-#include "EffectsHolder.h"
 #include "EffectVectorStorage.h"
 #include "LodManager.h"
-#include "LocString.h"
 #include "PlotManager.h"
 #include "PartyFollow.h"
-#include "PartyMemberApproval.h"
 #include "PartyMemberRecord.h"
-#include "PartyPickerEntry.h"
-#include "Inventory.h"
-#include "Equipment.h"
-#include "Backpack.h"
-#include "PlotItems.h"
-#include "Money.h"
 #include "ItemIteratorHandle.h"
-#include "ItemIteratorImpl.h"
 #include "ItemMove.h"
 #include "Gff4/BlockRef.h"
 #include "Gff4/RootedFile.h"
-#include "Gff4/Template.h"
 #include "FocusCameraOnObject.h"
 #include "GUI/ForceInventoryRefreshMessage.h"
 #include "GUI/DragonAgeGUISystem.h"
-#include "GUI/GUIManager.h"
 #include "SmartData/TokenManager.h"
 #include "SmartData/NullAttribute.h"
-#include "ScriptVariableTable.h"
 #include "HideAlertMessage.h"
 #include "HideUberAlertMessage.h"
 #include "ToggleHoldPartyMessage.h"
@@ -72,17 +46,7 @@
 #include "SelectPartyMemberIndexMessage.h"
 #include "MessageRegistry.h"
 #include "Messages/MessageFactoryRegistry.h"
-#include "Messages/Private/MessageHandler.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#include "ItemLocationKey.h"
-#include "ECBase/ECHashMap.h"
-#include "FollowerInfo.h"
-#include "Map.h"
-#include "PartyStoredItem.h"
-#include "SmartData/ObjectIDMemberLookup.h"
-#include "SmartData/ObjectIDArrayMemberLookup.h"
-#include "CCreatureAttribute.h"
-#include "ECBase/ECDynArrayOps.h"
 
 // Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
 template __declspec(noinline) void std::vector<unsigned int>::resize(size_type);
@@ -402,10 +366,6 @@ ECBase::ECDynArray<unsigned int> CCParty::VectorUniqueDifference<unsigned int>(
     ECBase::ECDynArray<unsigned int> *exclude, ECBase::ECDynArray<unsigned int> *source);
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
-
-#include "ItemLocation.h"
-#include "CreatureProperty.h"
-#include "CreatureProperties.h"
 
 template <> inline __declspec(noinline) bool SmartData::Attribute<bool>::Get() const throw()
 {

@@ -2,35 +2,18 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GamePCH.h"
-#include "Graphics/IRenderableNode.h"
-#include "AttackRecordList.h"
-#include "AttackRecord.h"
 #include "CProjectile.h"
 #include "CCArea.h"
-#include "CCCreature.h"
 #include "CClientExoApp.h"
 #include "CScriptEvent.h"
 #include "Abilities.h"
 #include "AIMaster.h"
-#include "AnimBase.h"
 #include "AnimModelLods.h"
-#include "GraphicsStructures/Object.h"
 #include "GraphicsStructures/ObjectNodeWeapontrail.h"
-#include "GraphicsStructures/ObjectNode.h"
-#include "GraphicsStructures/ObjectNodeCrust.h"
-#include "dao_vc8_intrin.h"
-#include "CRules.h"
 #include "ProjectileCache.h"
 #include "SoundEventInstance.h"
 #include "SoundManager.h"
 #include "VfxManager.h"
-#include "VisualEffectParams.h"
-#include "Graphics/IAnimatable.h"
-#include "Graphics/IBaseObject.h"
-#include <math.h>
-#include <new>
-#include <stdlib.h>
-#include <xmmintrin.h>
 
 extern const float DAT_00B23A50;
 
@@ -233,7 +216,6 @@ Vector3f CProjectile::s_gravity(0.0f, 0.0f, kProjectileGravityZ); // 0x00C11840
 ProjectileCache g_projectileCache;
 
 #include "World.h"
-#include "Math/Vector3f.h"
 
 extern ProjectileCache g_projectileCache;
 
