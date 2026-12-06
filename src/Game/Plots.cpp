@@ -212,9 +212,6 @@ LocString Gff4::StructReader::GetLocalisedString(unsigned int fieldId, const Loc
     return ReadLocalisedString(f, defaultValue);
 }
 
-void dao_emit_StructReader_comdats(Gff4::StructReader *r, void *out, unsigned int id, const void *vref,
-                                   const float *def);
-
 // FUNCTION: 0x0075C1B0
 Gff4::StructReader Plots::GetPlotStruct(unsigned int index)
 {
@@ -358,6 +355,10 @@ inline __declspec(noinline) unsigned int Plots::GetPlotEntryType(unsigned int pl
     return ReadStructDword(GetPlotStruct(plotIndex), 13022, &defaultValue);
 }
 
+// Still a forced emission: PlotManager.cpp defines GetPlotGuid, GetPlotTemplateResRef and GetPlotEntryType
+// inline too (it expands GetPlotTemplateResRef in 0x0075CB30, Load and FindPlot and calls the out-of-line
+// copies elsewhere), so the original declared them inline and this object emitted the out-of-line copies from
+// a caller not known yet.
 unsigned int dao_emit_Plots_comdats(Plots *p, unsigned int idx)
 {
     p->GetPlotGuid(idx);

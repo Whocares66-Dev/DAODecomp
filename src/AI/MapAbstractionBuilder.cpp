@@ -143,11 +143,6 @@ inline __declspec(noinline) int MapAbstractionBuilder::ParentBlock(int block)
     return col / 2 + ((blocksX + 1) / 2) * (row / 2);
 }
 
-int dao_emit_MapAbstractionBuilder_ParentBlock(MapAbstractionBuilder *b, int block)
-{
-    return b->ParentBlock(block);
-}
-
 // FUNCTION: 0x00A4E620
 void MapAbstractionBuilder::FloodFillRegion(int block, int cell, int label)
 {

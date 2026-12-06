@@ -1130,11 +1130,6 @@ PartyMemberApproval::PartyMemberApproval() : objectId(0u), approval(0), desc(Loc
 }
 
 // FUNCTION: 0x00630790 PartyMemberApproval::~PartyMemberApproval
-void EmitPartyMemberApprovalDestructor(PartyMemberApproval *object)
-{
-    object->PartyMemberApproval::~PartyMemberApproval();
-}
-
 // FUNCTION: 0x00630920
 void CCParty::RegisterHandler_ToggleHoldPartyMessage()
 {

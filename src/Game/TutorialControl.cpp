@@ -224,11 +224,6 @@ Tutorial::Tutorial(void *title, void *text, void *codexResRef)
 }
 
 // FUNCTION: 0x00693590 Tutorial::~Tutorial
-void EmitTutorialDestructor(Tutorial *object)
-{
-    object->Tutorial::~Tutorial();
-}
-
 static __forceinline unsigned int TutorialCount(const ECBase::ECDynArray<Tutorial *> &tutorials, Tutorial **first)
 {
     return first == 0 ? 0 : static_cast<unsigned int>(tutorials.RawLast() - first);

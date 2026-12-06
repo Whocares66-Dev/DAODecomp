@@ -18,7 +18,3 @@ ModuleInfo::ModuleInfo(const ECBase::ECString &name, const ECBase::ECString &dis
 
 // From src/World/0x005D6F90_ModuleInfo_ModuleInfo.cpp
 // FUNCTION: 0x005D6F90 ModuleInfo::~ModuleInfo
-void EmitModuleInfoDestructor(ModuleInfo *object)
-{
-    object->ModuleInfo::~ModuleInfo();
-}

@@ -202,8 +202,6 @@ template <> Renderer::FrameBufferStage **ECBase::ECDynArray<Renderer::FrameBuffe
 
 int __cdecl rand();
 
-typedef Map<int, ECBase::ECDynArray<void *> *> TeamMap;
-
 static __forceinline void Accumulate(float *dest, double value)
 {
     value += *dest;
@@ -218,14 +216,6 @@ void *IAreaLayout::GetLayoutChunk()
 
 #include "EC/RoomBounds.h"
 #include <new>
-#pragma inline_depth(0)
-
-EC::RoomBounds *dao_emit_RoomBounds_ctor(void *mem)
-{
-    return ::new (mem) EC::RoomBounds();
-}
-
-#pragma inline_depth()
 #include "EC/RoomBoundsMap.h"
 
 // FUNCTION: 0x005CF920
@@ -651,15 +641,9 @@ void EC::ChunkManager::ReadLightSubsets(Gff4::StructReader *reader)
 
 extern const unsigned int DAT_00AF046C;
 
-// From src/unknown/0x005D0AB0_Map_FindValue.cpp
-
-// FUNCTION: 0x005D0AB0
-template <> inline __declspec(noinline) TeamMap *&Map<int, TeamMap *>::FindValue(const int &key)
-{
-    Tree::iterator f;
-    f = entries.find(key);
-    return f != entries.end() ? f->second : defaultValue;
-}
+// The out-of-line lookup GetRoomIdOfCell (0x005D0E20) calls (folded in the exe with the other
+// Map<int, pointer>::FindValue instances).
+// FUNCTION: 0x005D0AB0 Map<int,int>::FindValue
 
 // FUNCTION: 0x005D0B10
 EC::RoomBounds &EC::RoomBoundsMap::MapFindValue(const int &key)
@@ -667,11 +651,6 @@ EC::RoomBounds &EC::RoomBoundsMap::MapFindValue(const int &key)
     std::map<int, RoomBounds>::iterator found;
     found = find(key);
     return found != end() ? found->second : defaultValue;
-}
-
-void EmitConversationFreeFunctionsFindValue(Map<int, TeamMap *> *m, const int &key)
-{
-    m->FindValue(key);
 }
 
 // FUNCTION: 0x005D0C80

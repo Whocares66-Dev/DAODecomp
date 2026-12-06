@@ -30,12 +30,3 @@ unsigned char CreaturePoolRef::GetAvailable()
     }
     return result;
 }
-
-// FUNCTION: 0x0069FCC0
-void CreaturePoolRef::Ensure(const ECBase::ECString &name)
-{
-    if (ptr == 0)
-    {
-        ptr = new CreaturePool(name);
-    }
-}

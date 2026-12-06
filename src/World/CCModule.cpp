@@ -302,8 +302,6 @@ extern const unsigned int DAT_00AF0F9C;
 
 extern const unsigned int DAT_00B0577C;
 
-bool dao_emit_Block_comdats(Gff4::Block *b, unsigned int offset, const unsigned int *v, Gff4::Block **child);
-
 // FUNCTION: 0x005FE3E0
 void Gff4::Block::WriteVector4AlignedAt(unsigned int offset, __m128 *source)
 {
@@ -362,8 +360,6 @@ void Gff4::BlockRef::SetVector3(unsigned int label, void *value)
         block->WriteVector4AlignedAt(GetFieldOffset(field) + blockOffset, (__m128 *)value);
     }
 }
-
-float *dao_emit_Gff4_CopyFloatVector3(float *dst, const void *base, int offset);
 
 namespace Gff4
 {

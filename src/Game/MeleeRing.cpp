@@ -54,8 +54,6 @@ int __cdecl WithinRadius2D(const Math::Vector4f *, float, const Math::Vector4f *
 #include "PtrVector.h"
 #include <vector>
 
-void dao_emit_PointerArray_Free(Core::PointerArray *p);
-
 extern "C" void _invalid_parameter_noinfo();
 
 __forceinline float Distance(Math::Vector4f *point, const Math::Vector4f &position)
@@ -759,12 +757,6 @@ void MeleeRings::ClearBody(unsigned int id)
     {
         Slot(i)->ClearBody(id);
     }
-}
-
-void dao_emit_FixedArray_pair_comdats(void *mem, unsigned int count)
-{
-    FixedArray<std::pair<unsigned int, float> > *p = ::new (mem) FixedArray<std::pair<unsigned int, float> >(count);
-    p->Resize(count);
 }
 
 unsigned int MeleeRing::s_claimMarginPlaces = 1;

@@ -64,6 +64,8 @@ EC::IndoorStreamPolicy::~IndoorStreamPolicy()
 {
 }
 
+// Still a forced emission (below): other units define this inline copy constructor too, and this object's
+// own caller is not identified yet.
 // FUNCTION: 0x005D40D0
 inline __declspec(noinline) LocString::LocString(const LocString &other)
     : resolved(other.resolved), stringId(other.stringId), text(other.text)

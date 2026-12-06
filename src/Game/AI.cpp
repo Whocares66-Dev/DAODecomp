@@ -1,4 +1,4 @@
-// The original translation unit of the object 0x007C4970..0x007C4A80 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x007C4970..0x007C4C30 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
 #include "PCH/GamePCH.h"
@@ -22,6 +22,7 @@
 #include "Gff4/TypeWord.h"
 #include "Gff4/Template.h"
 #include "EffectsManager.h"
+#include "MovementPath.h"
 #include <stddef.h>
 
 namespace
@@ -115,4 +116,31 @@ unsigned char __cdecl EffectsHolder::ShouldStartEffectVisual(void *effect, void 
         }
     }
     return 1;
+}
+
+__declspec(align(16)) struct AlignedVec4
+{
+    float x;
+    float y;
+    float z;
+    float w;
+};
+
+// FUNCTION: 0x007C4B80
+bool MovementPath::IsGoalFarFromCameraFocus(void *movementPath)
+{
+    MovementPath *p = (MovementPath *)movementPath;
+    if (p->parameters->modelLodLevel > 2)
+    {
+        AlignedVec4 pos;
+        pos.x = p->goalPosition.x;
+        pos.y = p->goalPosition.y;
+        pos.z = p->goalPosition.z;
+        float d = GameModes::DistanceToFocus2D(&pos);
+        if (d > 29.0)
+        {
+            return true;
+        }
+    }
+    return false;
 }

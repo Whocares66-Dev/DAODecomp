@@ -56,26 +56,6 @@ __declspec(align(16)) struct WaypointSlot
     float w;
 };
 
-// From src/AI/0x007C4B80_MovementPath_IsGoalFarFromCameraFocus.cpp
-// FUNCTION: 0x007C4B80
-bool MovementPath::IsGoalFarFromCameraFocus(void *movementPath)
-{
-    MovementPath *p = (MovementPath *)movementPath;
-    if (p->parameters->modelLodLevel > 2)
-    {
-        AlignedVec4 pos;
-        pos.x = p->goalPosition.x;
-        pos.y = p->goalPosition.y;
-        pos.z = p->goalPosition.z;
-        float d = GameModes::DistanceToFocus2D(&pos);
-        if (d > 29.0)
-        {
-            return true;
-        }
-    }
-    return false;
-}
-
 // From src/AI/0x00A62590_MovementParameters_MovementParameters.cpp
 // FUNCTION: 0x00A62590
 MovementParameters::~MovementParameters()

@@ -1,7 +1,7 @@
 // The object 0x00706360..0x007070F0: the spell-form rim slots, the rim reference counts and KeyedEntryList, whose
 // functions interleave in the exe. One .CRT$XCU block holds the initializers of g_rimRefCounts (0x00AD18A0),
-// KeyedEntryList::s_entries (0x00AD18C0) and FormPackage::s_slots (0x00AD18E0); FormPackage's functions
-// (src/Game/FormPackage.cpp) belong here too.
+// KeyedEntryList::s_entries (0x00AD18C0) and FormPackage::s_slots (0x00AD18E0), defined in that order at the end;
+// FormPackage's functions sit among the slot functions.
 
 #include "PCH/ResourcesPCH.h"
 #include "SpellRimSlots.h"
@@ -21,6 +21,8 @@
 #include "IRoomLayout.h"
 #include "Math/Vector4f.h"
 #include "RimRefCount.h"
+#include "CCObject.h"
+#include "FormPackage.h"
 #include <algorithm>
 
 template __declspec(noinline) int &std::map<ECBase::ECString, int>::operator[](const ECBase::ECString &);
@@ -64,6 +66,19 @@ void __cdecl SpellRimSlots::WaitUntilLoaded(void *name)
     while (mgr->GetRimLoadState(&s) == 1)
     {
         Multithreading::Yield();
+    }
+}
+
+// FUNCTION: 0x007064B0
+void __cdecl FormPackage::WaitLoadedForAbility(int ability)
+{
+    for (unsigned i = 0; i < 9; ++i)
+    {
+        if (s_slots[i].abilityId == ability && s_slots[i].loaded)
+        {
+            SpellRimSlots::WaitUntilLoaded(&s_slots[i].rimName);
+            return;
+        }
     }
 }
 
@@ -259,6 +274,32 @@ void KeyedEntryList::Replace(unsigned key, void *object, unsigned extra)
     }
 }
 
+// FUNCTION: 0x00706E70
+void FormPackage::AcquireForAbility(int ability)
+{
+    for (unsigned i = 0; i < 9; ++i)
+    {
+        if (s_slots[i].abilityId == ability && s_slots[i].loaded)
+        {
+            RimRefCount::Acquire(&s_slots[i].rimName);
+            return;
+        }
+    }
+}
+
+// FUNCTION: 0x00706EB0
+void __cdecl FormPackage::ReleaseForAbility(int ability)
+{
+    for (unsigned i = 0; i < 9; ++i)
+    {
+        if (s_slots[i].abilityId == ability && s_slots[i].loaded)
+        {
+            RimRefCount::Release(&s_slots[i].rimName);
+            return;
+        }
+    }
+}
+
 // From src/Resources/0x00706EF0_SpellRimSlots_ReleaseById.cpp
 // FUNCTION: 0x00706EF0
 void __cdecl SpellRimSlots::ReleaseById(unsigned int id)
@@ -271,6 +312,25 @@ void __cdecl SpellRimSlots::ReleaseById(unsigned int id)
             RimRefCount::Release(&FormPackage::s_slots[i].rimName);
             return;
         }
+    }
+}
+
+// FUNCTION: 0x00706F30
+void __cdecl FormPackage::ReleaseForCreatureTemplate(void *creature)
+{
+    ECBase::ECString local(static_cast<CCObject *>(creature)->wsA);
+    if (local.size() != 0)
+    {
+        unsigned i = 0;
+        do
+        {
+            if (s_slots[i].loaded && s_slots[i].templateName.EqualsNoCase(local))
+            {
+                RimRefCount::Release(&s_slots[i].rimName);
+                break;
+            }
+            ++i;
+        } while (i < 9);
     }
 }
 
@@ -336,3 +396,15 @@ void CCArea::ActivateSavingPrevious()
 // FUNCTION: 0x00AD18C0 `dynamic initializer for 'KeyedEntryList::s_entries''
 // FUNCTION: 0x00AD7430 `dynamic atexit destructor for 'KeyedEntryList::s_entries''
 KeyedEntryList KeyedEntryList::s_entries;
+
+FormSlot FormPackage::s_slots[9] = {
+    {0x186F0, L"GolemForm.rim", L"", false},
+    {0x186F1, L"MouseForm.rim", L"", false},
+    {0x186F3, L"BurningForm.rim", L"", false},
+    {0x186F4, L"SpiritForm.rim", L"", false},
+    {0x4270, L"SpiderForm.rim", L"", false},
+    {0x4272, L"BearForm.rim", L"", false},
+    {0x5B, L"SummonBear.rim", L"bear_black.utc", false},
+    {0x5D, L"SummonSpider.rim", L"spider_poisonous.utc", false},
+    {0x3EC, L"SummonWolf.rim", L"wolf.utc", false},
+};

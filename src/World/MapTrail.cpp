@@ -36,15 +36,6 @@ void MapTrailPoint::LoadFromResource(Gff4::StructReader *resourceStruct)
     y = (float)v;
 }
 
-#pragma inline_depth(0)
-
-MapTrail &dao_emit_MapTrail_assign(MapTrail *dst, const MapTrail *src)
-{
-    return *dst = *src;
-}
-
-#pragma inline_depth()
-
 // From src/World/0x0080D5D0_MapTrail_GetPoint.cpp
 // FUNCTION: 0x0080D5D0
 bool MapTrail::GetPoint(unsigned int index, void *outPoint)

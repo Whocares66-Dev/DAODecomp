@@ -117,13 +117,6 @@ Math::Vector4f *Pathfinding::Path::GetBarredPosition()
 
 // From src/AI/0x00A477B0_Pathfinding_PathBase_PathBase.cpp
 // FUNCTION: 0x00A477B0 Pathfinding::PathBase::~PathBase
-#pragma inline_depth(0)
-void dao_emit_PathBase_dtor(Pathfinding::PathBase *p)
-{
-    p->~PathBase();
-}
-#pragma inline_depth()
-
 // From src/AI/0x00A477F0_Pathfinding_PathFollower_PathFollower.cpp
 // FUNCTION: 0x00A477F0
 Pathfinding::PathFollower::~PathFollower()
