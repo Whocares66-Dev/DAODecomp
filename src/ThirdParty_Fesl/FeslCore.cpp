@@ -377,13 +377,13 @@ namespace Fesl
 
 #include "Fesl/FeslUnknown_00420960.h"
 
-extern Fesl::HandlerKey DAT_00BF17C8;
+Fesl::HandlerKey DAT_00BF17C8 = {"", 0, 0};
 
-extern Fesl::HandlerKey DAT_00BF172C;
+Fesl::HandlerKey DAT_00BF172C = {"", 0, 0};
 
-extern Fesl::HandlerKey DAT_00BF1738;
+Fesl::HandlerKey DAT_00BF1738 = {"", 0, 0};
 
-extern Fesl::HandlerKey DAT_00BF1744;
+Fesl::HandlerKey DAT_00BF1744 = {"", 0, 0};
 
 #include <stddef.h>
 #include "ErrorQueue.h"

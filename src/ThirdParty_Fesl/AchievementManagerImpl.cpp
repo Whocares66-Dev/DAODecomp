@@ -268,9 +268,9 @@ static __forceinline Fesl::MemberCallback GroupCallback(Fesl::AchievementGroup *
 #include "Fesl/ChangeRecord.h"
 #include "Fesl/FeslUnknown_00426370.h"
 
-extern const char *DAT_00BF1E14;
+const char *DAT_00BF1E14 = "display_name";
 
-extern const char *DAT_00BF1088;
+const char *DAT_00BF1088 = "gclient";
 
 typedef eastl::pair<eastl::string, Fesl::AchievementDefinitionEntry> DefinitionPair;
 
