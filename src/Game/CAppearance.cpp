@@ -2,7 +2,6 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GamePCH.h"
-#include "Graphics/MaterialObjectInstance.h"
 #include "GraphicsStructures/Morph.h"
 #include "TintBlock.h"
 #include "CAppearance.h"
@@ -10,16 +9,13 @@
 template <> GraphicsStructures::Morph *Multithreading::SynchSafePointer<GraphicsStructures::Morph>::Get();
 
 #include "AnimBase.h"
-#include "AnimModelLods.h"
 #include "C2DASource.h"
 #include "CResGFF.h"
 #include "Gff4/BlockRef.h"
-#include "CExoGFF.h"
 #include "CCItem.h"
 #include "CClientOptions.h"
 #include "CRules.h"
 #include "ECBase/ECDynArray.h"
-#include "Graphics/IBaseObject.h"
 #include "Graphics/IRenderableNode.h"
 #include "GraphicsStructures/GraphicsStructuresManager.h"
 #include "TintFile.h"
@@ -67,7 +63,6 @@ __declspec(noinline) void CAppearance::SetBodyTintMask(int value)
 
 #include "ECBase/ECHashParams.h"
 #include "TwoDimArrayCache.h"
-#include "dao_vc8_intrin.h"
 
 typedef TwoDimArrayCache::Entry *EntryPtr;
 
@@ -137,13 +132,10 @@ static __forceinline void SetEmptyHeraldry(AnimBase *sink, const ECBase::ECStrin
 
 #include <ctype.h>
 #include <stdio.h>
-#include "dao_x87.h"
-#include "WideStringStream.h"
 #include <stdlib.h>
 #include <wchar.h>
 #include <hash_map>
 #include "ECBase/ECString.h"
-#include "ECBase/ECStringHashParams.h"
 #include "GraphicsStructures/StreamDataXMLBuilder.h"
 
 template <> std::wistream &std::wistream::get(wchar_t &ch);
@@ -212,14 +204,12 @@ __forceinline const XMLBuilder &InitializeXMLBuilder(XMLBuilder *builder)
 } // namespace GraphicsStructures
 
 #include "Math/Float4.h"
-#include "Graphics/MaterialObject.h"
 
 template <> inline ECBase::ECDynArray<Math::VectorUA4f>::~ECDynArray()
 {
 }
 
 #include "AppearanceCache.h"
-#include "VC8StringOperations.h"
 #include "GdaStore.h"
 #include "Resources.h"
 #include "Gff4/ImageView.h"
@@ -238,20 +228,12 @@ extern const unsigned int DAT_00AF046C;
 #include "Gff4/Block.h"
 #include "Gff4/Field.h"
 #include "Gff4/File.h"
-#include "Gff4/TemplateView.h"
 #include "Gff4/FieldIds.h"
-#include "CClientExoApp.h"
-#include "CCParty.h"
-#include "CCPlayer.h"
-#include "CCCreatureStats.h"
-#include "CCModule.h"
-#include "CCArea.h"
 #include "CreatureProperty.h"
 #include "Inventory.h"
 #include "Money.h"
 #include "Equipment.h"
 #include "ItemIteratorHandle.h"
-#include "BuildVersion.h"
 #include <time.h>
 
 template <> __forceinline ECBase::PoolCharString::~basic_string()
@@ -347,36 +329,13 @@ static __forceinline bool IsStoredItem(CCItem *item, ECBase::ECDynArray<unsigned
 }
 
 #include "Gff4/RootedFile.h"
-#include "SaveLoadProxy.h"
-#include "Gff4/ListReader.h"
 #include <new>
 #include <vector>
 #include "Gff4/Template.h"
 #include "ECBase/ECList.h"
 #include "ECFileAccess/DirectoryEntry.h"
-#include "ECFileAccess/Aliases.h"
 #include "ECFileAccess/FileAccess.h"
-#include "CCObject.h"
-#include "WorldDatabase.h"
-#include "AIMaster.h"
-#include "CreatureAbilities.h"
-#include "EC/WorldTimer.h"
-#include "EngineServices.h"
-#include "Journal.h"
-#include "CreaturePropertySimple.h"
-#include "CreaturePropertyAttribute.h"
-#include "CreaturePropertyDepletable.h"
-#include "CAIEvent.h"
-#include "CCTrigger.h"
-#include "CCTriggerTrap.h"
-#include "CCTriggerAreaTransition.h"
-#include "CCTriggerAudioReverb.h"
-#include "CCTriggerAudioVolume.h"
-#include "CCTriggerAudioMusicVolume.h"
 #include <tinyxml.h>
-#include "EclipseGame.h"
-#include "OnlineFeatures.h"
-#include "LockerUploadRequest.h"
 #ifdef CreateFile
 #undef CreateFile
 #endif
@@ -457,7 +416,6 @@ unsigned int __cdecl DefinePlayerStruct(void *builder);
 
 #include "CreatureProperties.h"
 #include <intrin.h>
-#include "ECBase/ECDynArrayOps.h"
 
 namespace ECBase
 {

@@ -6,7 +6,6 @@
 
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
-#include "ECBase/ECStringHashParams.h"
 #include "CCCreatureStats.h"
 #include "CRules.h"
 #include "CCCreature.h"
@@ -14,7 +13,6 @@
 #include "Equipment.h"
 #include "CCItem.h"
 #include "CItem.h"
-#include "CCParty.h"
 #include "CClientExoApp.h"
 #include "CGameEffect.h"
 #include "CResGFF.h"
@@ -31,7 +29,6 @@
 #include "AbilityInstance.h"
 #include "Abilities.h"
 #include "AIMaster.h"
-#include "EffectsHolder.h"
 #include "GuiAbilityRecords.h"
 #include "LocString.h"
 #include "QuickslotEntry.h"
@@ -45,21 +42,12 @@
 #include "CCModule.h"
 #include "CResRef.h"
 #include "TutorialControl.h"
-#include "ECBase/ECDynArrayOps.h"
 #include "CreatureProperties.h"
 #include "Gff4/Field.h"
-#include "CreaturePropertyDepletable.h"
 #include "Gff4/FieldIds.h"
 #include <xstring>
-#include "TwoDimArrayCache.h"
 #include "AppearanceCache.h"
 #include "CooldownEntry.h"
-#include "CScriptLocation.h"
-#include "GUI/GUILoading.h"
-#include "SetFullScreenGUIMessage.h"
-#include "WorldMap.h"
-#include "CVirtualMachine.h"
-#include "ClientScriptCommand.h"
 #include <algorithm>
 
 namespace ECBase

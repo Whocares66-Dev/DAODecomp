@@ -218,6 +218,12 @@ struct RotationInputs
 {
     __declspec(align(16)) Quaternion rotation;
     __declspec(align(16)) Vector3 direction;
+    RotationInputs()
+    {
+    }
+    ~RotationInputs()
+    {
+    }
 };
 
 struct __declspec(align(16)) LookAtEyesWorkspace
@@ -225,6 +231,12 @@ struct __declspec(align(16)) LookAtEyesWorkspace
     Quaternion rot;
     Math::Vector4f target;
     Quaternion offset;
+    LookAtEyesWorkspace()
+    {
+    }
+    ~LookAtEyesWorkspace()
+    {
+    }
 };
 } // namespace
 

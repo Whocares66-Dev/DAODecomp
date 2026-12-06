@@ -422,7 +422,7 @@ Store::~Store()
 }
 
 // FUNCTION: 0x007EBCE0
-Messages::ClassInfo *Store::GetClassInfo()
+inline Messages::ClassInfo *Store::GetClassInfo()
 {
     return StaticClassInfo();
 }
@@ -430,7 +430,7 @@ Messages::ClassInfo *Store::GetClassInfo()
 // ItemPossessor's slot 5 (this is the ItemPossessor at +0x440); CCCreature's
 // and CCPlaceable's are the same body.
 // FUNCTION: 0x007EBCF0
-unsigned int Store::GetOwnerId()
+inline unsigned int Store::GetOwnerId()
 {
     return CGameObject_data.Get();
 }
@@ -978,7 +978,7 @@ void Store::RegisterMessageHandlers()
 }
 
 // FUNCTION: 0x007ED810
-void Store::RegisterClass()
+inline void Store::RegisterClass()
 {
     if (StaticClassInfo()->id == -1)
     {

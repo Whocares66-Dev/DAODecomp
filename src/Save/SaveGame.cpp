@@ -18,7 +18,6 @@
 #include "CCModule.h"
 #include "CCArea.h"
 #include "CreatureProperty.h"
-#include "Inventory.h"
 #include "Money.h"
 #include "Equipment.h"
 #include "CCItem.h"
@@ -61,30 +60,21 @@
 #include <stdio.h>
 #include <tinyxml.h>
 #include "CRules.h"
-#include "GdaStore.h"
-#include "C2DASource.h"
 #include "EclipseGame.h"
 #include "OnlineFeatures.h"
 #include "LockerUploadRequest.h"
 #include "CreatureProperties.h"
 #include <intrin.h>
-#include "ECBase/ECDynArrayOps.h"
-#include "TintBlock.h"
 #include "Gff4/TypeWord.h"
 #include "LocString.h"
-#include "Quaternion.h"
 #include <xmmintrin.h>
 #include "CBWCBlowFish/Block.h"
-#include "Data/StructAccessor.h"
 #include "Map.h"
-#include "ECMemory/Pools.h"
-#include "dao_vc8_intrin.h"
 #include <stdlib.h>
 #include <wchar.h>
 #include <windows.h>
 #include "AcquireItemMessage.h"
 #include "CCPlaceable.h"
-#include "MessageRegistry.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #ifdef CreateFile
 #undef CreateFile
@@ -853,18 +843,18 @@ void __fastcall SaveGame::ForScript_SetCheatUsedFlag(SaveGame *save)
 // FUNCTION: 0x006435C0
 float CreatureProperties::GetTotal(unsigned int id)
 {
-    if (id < 1000 && id < size() && *GetOrDefault(id))
+    if (id < 1000 && id < InlineSize() && (*this)[id])
     {
-        return (*GetProperty(id))->GetTotal();
+        return PropertyAt(*this, id)->GetTotal();
     }
-    else if (id >= 1000 && id < 2000 && id - 1000 < heroicProperties.size() &&
-             *((CreatureProperties *)&heroicProperties)->GetProperty(id - 1000))
+    else if (id >= 1000 && id < 2000 && id - 1000 < heroicProperties.InlineSize() &&
+             PropertyAt(heroicProperties, id - 1000))
     {
-        return (*((CreatureProperties *)&heroicProperties)->GetProperty(id - 1000))->GetTotal();
+        return PropertyAt(heroicProperties, id - 1000)->GetTotal();
     }
-    else if (id >= 2000 && id - 2000 < s_partyProperties.size() && *s_partyProperties.GetOrDefault(id - 2000))
+    else if (id >= 2000 && id - 2000 < s_partyProperties.InlineSize() && s_partyProperties[id - 2000])
     {
-        return (*((CreatureProperties *)&s_partyProperties)->GetProperty(id - 2000))->GetTotal();
+        return PropertyAt(s_partyProperties, id - 2000)->GetTotal();
     }
     return 0.0f;
 }

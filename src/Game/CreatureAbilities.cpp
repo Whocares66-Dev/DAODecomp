@@ -65,7 +65,6 @@ int GetAbilityType(unsigned int abilityId, int flag);
 #include "Core/ListQueue.h"
 #include "DeletingMap.h"
 #include "ResRef.h"
-#include "ECBase/ECDynArrayOps.h"
 
 int __cdecl GetAbilityType(unsigned int ability, int hint);
 
