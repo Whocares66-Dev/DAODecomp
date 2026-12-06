@@ -347,6 +347,11 @@ bool EclipsePrivate::CContent::SetParameterByIndex(int, void const *)
     return 0;
 }
 
+bool EclipsePrivate::CContentRenderer::Init(Settings *, bool, void *)
+{
+    return false;
+}
+
 static float DAT_00c324fc = std::numeric_limits<float>::infinity();
 
 static double DAT_00c32500 = std::numeric_limits<double>::infinity();

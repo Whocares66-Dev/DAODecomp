@@ -64,6 +64,9 @@ struct __declspec(align(16)) Work
     Vector3 fwd;
     float gap[1];
     Vector3 up;
+    Work()
+    {
+    }
 };
 
 extern CRules *g_rules;
@@ -252,16 +255,16 @@ double DAT_00c323c0 = std::numeric_limits<double>::infinity();
 // FUNCTION: 0x00ACFEE0 `dynamic initializer for 'DAT_00c323bc''
 // FUNCTION: 0x00ACFEF0 `dynamic initializer for 'DAT_00c323c0''
 
+// FUNCTION: 0x00ACFF00 `dynamic initializer for 'g_allLinesListName''
+// FUNCTION: 0x00AD6200 `dynamic atexit destructor for 'g_allLinesListName''
 ECBase::ECString g_allLinesListName(L"all_lines_list");
+
+// FUNCTION: 0x00ACFF20 `dynamic initializer for 'ECBase::ECDynArray<std::pair<ECBase::ECString,ECBase::ECString>>::s_default''
+// FUNCTION: 0x00AD6280 `dynamic atexit destructor for 'ECBase::ECDynArray<std::pair<ECBase::ECString,ECBase::ECString>>::s_default''
 
 static __forceinline ECBase::ECString *TrackArgument(const ECBase::ECString &name)
 {
     return const_cast<ECBase::ECString *>(&name);
-}
-
-static __forceinline bool SetThemeNamed(MusicController *controller, const ECBase::ECString &name)
-{
-    return controller->SetTheme(*TrackArgument(name), false);
 }
 
 typedef EclipsePrivate::CContentBank SoundProject;
@@ -2755,6 +2758,11 @@ void MusicController::Update(float dt)
     }
 
     theme->Update(dt, mode == 5 || mode == 4);
+}
+
+static __forceinline bool SetThemeNamed(MusicController *controller, const ECBase::ECString &name)
+{
+    return controller->SetTheme(*TrackArgument(name), false);
 }
 
 // FUNCTION: 0x005BBA20

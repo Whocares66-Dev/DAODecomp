@@ -1246,20 +1246,25 @@ bool CCModule::ForScript_LinkAreaMiniMaps(const ECBase::ECString &a, const ECBas
     return true;
 }
 
+struct ReloadModelLocals
+{
+    int pad[3];
+    Quaternion orientation;
+    ECBase::ECDynArray<GraphicsStructures::Object *> ids;
+    void *key;
+    __forceinline ReloadModelLocals(void *p) : ids((key = p, 0))
+    {
+    }
+    __forceinline ~ReloadModelLocals()
+    {
+    }
+};
+
 // From src/Resources/0x00602B70_ECResMan_ReloadModelInstances.cpp
 // FUNCTION: 0x00602B70
 unsigned char __stdcall ECResMan::ReloadModelInstances(void *resource)
 {
-    struct Locals
-    {
-        int pad[3];
-        Quaternion orientation;
-        ECBase::ECDynArray<GraphicsStructures::Object *> ids;
-        void *key;
-        __forceinline Locals(void *p) : ids((key = p, 0))
-        {
-        }
-    } ctx(resource);
+    ReloadModelLocals ctx(resource);
     if (!GraphicsStructures::GraphicsStructuresManager::Get()->FindObjectsByModelName(resource, &ctx.ids))
     {
         return 0;
@@ -2063,3 +2068,6 @@ CCWayPoint *CGameObject::AsWayPoint()
 }
 
 // FUNCTION: 0x00AD0420 `dynamic initializer for 'ECBase::ECDynArray<TagIndexEntry>::s_default''
+// FUNCTION: 0x00AD0460 `dynamic initializer for 'ECBase::ECDynArray<WStringMap<int> >::s_default''
+// FUNCTION: 0x00AD64D0 `dynamic atexit destructor for 'ECBase::ECDynArray<WStringMap<int> >::s_default''
+// FUNCTION: 0x00AD0480 `dynamic initializer for 'ECBase::ECDynArray<Resources>::s_default''

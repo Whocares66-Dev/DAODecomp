@@ -1,4 +1,4 @@
-// The original translation unit of the object 0x005D3F80..0x005D4110 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x005D3F20..0x005D4110 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
 #include "PCH/WorldPCH.h"
@@ -8,6 +8,19 @@
 #include "GameModeController.h"
 #include "LocString.h"
 #include <new>
+
+// From src/World/0x005D3F20_EC_IndoorStreamPolicy_IndoorStreamPolicy.cpp
+// FUNCTION: 0x005D3F20
+EC::IndoorStreamPolicy::IndoorStreamPolicy(float nearDistance, float farDistance) : ILayoutPolicy(4)
+{
+    nearSq = nearDistance * nearDistance;
+    nearDistance = farDistance - 4.0;
+    farInnerSq = nearDistance * nearDistance;
+    nearDistance = farDistance + 4.0;
+    farOuterSq = nearDistance * nearDistance;
+}
+
+// FUNCTION: 0x005D3F70 ILayoutPolicy::~ILayoutPolicy
 
 // From src/World/0x005D3FA0_EC_IndoorStreamPolicy_Decide.cpp
 // FUNCTION: 0x005D3FA0

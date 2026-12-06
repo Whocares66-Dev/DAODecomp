@@ -1281,6 +1281,20 @@ void CClientExoApp::RefreshAreaCreatureLightSubsets(CCArea *area)
     }
 }
 
+// From src/World/0x005D6D90_ModuleInfo_ModuleInfo.cpp
+// FUNCTION: 0x005D6D90
+ModuleInfo::ModuleInfo(const ECBase::ECString &name, const ECBase::ECString &displayName,
+                       const ECBase::ECString &description)
+    : name(name), displayName(displayName), description(description)
+{
+    AddNamedMember(L"Name", &this->name);
+    AddNamedMember(L"DisplayName", &this->displayName);
+    AddNamedMember(L"Description", &this->description);
+}
+
+// From src/World/0x005D6F90_ModuleInfo_ModuleInfo.cpp
+// FUNCTION: 0x005D6F90 ModuleInfo::~ModuleInfo
+
 // FUNCTION: 0x005D7080 ECBase::ECList<?>::front
 
 // From src/App/0x005D7180_CClientExoApp_ShutdownGame.cpp
@@ -1484,11 +1498,6 @@ bool CClientExoApp::FrameUpdate()
     Physics::PhysicsManager::Get()->SetDebugRenderOrigin(&origin.v);
     reinterpret_cast<SmartData::TokenStringObserver *>(SmartData::TokenManager::Get())->UpdateAll(dt);
     return false;
-}
-
-static __forceinline void LoadSelectedSlot(ECBase::ECString &slot, unsigned first, unsigned last)
-{
-    g_clientExoApp->LoadGameFromSlot(&slot, first, last);
 }
 
 extern const unsigned int DAT_00AF0444;
@@ -2025,6 +2034,11 @@ bool CClientExoApp::LoadGameFromFile(ECBase::ECString *path)
     return false;
 }
 
+static __forceinline void LoadSelectedSlot(ECBase::ECString &slot, unsigned first, unsigned last)
+{
+    g_clientExoApp->LoadGameFromSlot(&slot, first, last);
+}
+
 // FUNCTION: 0x005DAA30
 bool CClientExoApp::HandleMessage_GUIDialogResultMessage(const GUIDialogResultMessage &message)
 {
@@ -2551,6 +2565,8 @@ extern const unsigned char DAT_00B588D6;
 // FUNCTION: 0x00AD01C0 `dynamic initializer for 'DAT_00c327f0''
 int DAT_00c327f0 = DAT_00B588D6;
 
+// FUNCTION: 0x00AD01D0 `dynamic initializer for 'CClientExoApp::s_objectsRoot''
+// FUNCTION: 0x00AD63F0 `dynamic atexit destructor for 'CClientExoApp::s_objectsRoot''
 SmartData::Attribute<unsigned int, ExplicitObjectIDMemberLookup> CClientExoApp::s_objectsRoot;
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).

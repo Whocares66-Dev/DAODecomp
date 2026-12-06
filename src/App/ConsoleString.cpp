@@ -12,9 +12,20 @@ static Console::ConsoleColorValue s_defaultFadedColor = {{{255.0f, 255.0f, 255.0
 
 int Console::ConsoleString::s_nextId = 1;
 
+// FUNCTION: 0x00AD3890 `dynamic initializer for 'Console::ConsoleString::s_visibleColor''
+// FUNCTION: 0x00AD8AB0 `dynamic atexit destructor for 'Console::ConsoleString::s_visibleColor''
 Console::ConsoleColor Console::ConsoleString::s_visibleColor(s_defaultVisibleColor);
 
+// FUNCTION: 0x00AD38D0 `dynamic initializer for 'Console::ConsoleString::s_fadedColor''
+// FUNCTION: 0x00AD8AC0 `dynamic atexit destructor for 'Console::ConsoleString::s_fadedColor''
 Console::ConsoleColor Console::ConsoleString::s_fadedColor(s_defaultFadedColor);
+
+// folded in the exe with Stub::SetFloat_0x20 (0x00A55D60); out of line here: the constructor
+// 0x008449B0 calls it
+void Console::ConsoleString::SetTimeToLive(float seconds)
+{
+    remainingSeconds = seconds;
+}
 
 // FUNCTION: 0x008449A0
 void Console::ConsoleString::SetText(const wchar_t *text)
@@ -113,11 +124,4 @@ bool Console::ConsoleString::Update(float dt)
         return false;
     }
     return true;
-}
-
-// folded in the exe with Stub::SetFloat_0x20 (0x00A55D60); out of line here: the constructor
-// 0x008449B0 calls it
-void Console::ConsoleString::SetTimeToLive(float seconds)
-{
-    remainingSeconds = seconds;
 }

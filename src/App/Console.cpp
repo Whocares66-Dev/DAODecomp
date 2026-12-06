@@ -1,4 +1,4 @@
-// The original translation unit of the object 0x00840B00..0x00844ED0 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x00840B00..0x008449A0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 #include "PCH/AppPCH.h"
 #define NOMINMAX
@@ -1141,84 +1141,7 @@ void Console::Print(const ECBase::ECString &text, int channel, float seconds)
 
 const float Console::s_lineFadeSeconds = 5.0f;
 
-namespace Console
-{
-// FUNCTION: 0x00844BF0
-template <> void *TemplateConsoleFunc<WideCommand>::ExecuteNoArguments()
-{
-    s_result.Assign(L"");
-    return &s_result;
-}
-
-} // namespace Console
-// From src/App/0x00844C10_Console_ConsoleFunc_ConsoleFunc.cpp
-// FUNCTION: 0x00844C10
-Console::ConsoleFunc::ConsoleFunc(const ECBase::ECString &name)
-{
-    unk4 = name;
-}
-
-namespace Console
-{
-// FUNCTION: 0x00844CB0
-template <>
-TemplateConsoleFunc<WideCommand>::TemplateConsoleFunc(const ECBase::ECString &name, WideCommand function, bool flag)
-    : ConsoleFunc(name)
-{
-    this->flag = flag;
-    this->function = function;
-}
-
-} // namespace Console
-// From src/App/0x00844CE0_Console_ConsoleFunc_ConsoleFunc.cpp
-// FUNCTION: 0x00844CE0
-inline Console::ConsoleFunc::~ConsoleFunc()
-{
-}
-
-namespace Console
-{
-template <> TemplateConsoleFunc<WideCommand>::~TemplateConsoleFunc()
-{
-}
-
-// FUNCTION: 0x00844D10
-template <> void *TemplateConsoleFunc<WideCommand>::Create(const wchar_t *name, WideCommand function)
-{
-    // The factory's name argument points to the engine string passed to
-    // AddFunction.
-    const ECBase::ECString &commandName = *reinterpret_cast<const ECBase::ECString *>(name);
-    return new TemplateConsoleFunc(commandName, function, false);
-}
-
-// FUNCTION: 0x00844D80
-template <> void *TemplateConsoleFunc<WideCommand>::Execute(void *args)
-{
-    ECBase::ECString &arguments = *static_cast<ECBase::ECString *>(args);
-    ECBase::ECString qualifiedName;
-    qualifiedName = vf0C() + L"." + arguments;
-    const wchar_t *result = function(arguments.c_str());
-    if (result == 0)
-    {
-        s_result = ECBase::ECString(L"");
-    }
-    else
-    {
-        s_result.Assign(result);
-    }
-    return &s_result;
-}
-
-} // namespace Console
 float Console::Console::s_lineDuration = 10.0f;
-
-ECBase::ECString Console::Console::s_result;
-
-static ECBase::ECDynArray<void *> s_consoleCommandNodes(0);
-
-static ECBase::ECDynArray<ECBase::ECString> s_consoleCommandNames(0);
-
-static Multithreading::Mutex s_consoleMutex(1, 0);
 
 float DAT_00c39c94 = std::numeric_limits<float>::infinity();
 
@@ -1226,3 +1149,6 @@ double DAT_00c39c70 = std::numeric_limits<double>::infinity();
 
 // FUNCTION: 0x00AD3850 `dynamic initializer for 'DAT_00c39c94''
 // FUNCTION: 0x00AD3860 `dynamic initializer for 'DAT_00c39c70''
+// FUNCTION: 0x00AD3870 `dynamic initializer for 'Console::Console::s_result''
+// FUNCTION: 0x00AD8A80 `dynamic atexit destructor for 'Console::Console::s_result''
+ECBase::ECString Console::Console::s_result;

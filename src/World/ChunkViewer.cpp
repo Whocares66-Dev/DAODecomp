@@ -1,11 +1,10 @@
-// The original translation unit of the object 0x005D3EB0..0x005D3F70 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x005D3EB0..0x005D3F20 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
 #include "PCH/WorldPCH.h"
 #include "EC/ChunkViewer.h"
 #include "EC/ChunkManager.h"
 #include "ILayoutPolicy.h"
-#include "EC/IndoorStreamPolicy.h"
 #include "CClientExoApp.h"
 #include "GameModeController.h"
 
@@ -29,17 +28,6 @@ void EC::ChunkViewer::DecideRoomState(void *layout, void *room, void *outState)
 EC::ChunkViewer::ChunkViewer(unsigned int id) : decider((void *)id), position(0.0f, 0.0f, 0.0f)
 {
     active = false;
-}
-
-// From src/World/0x005D3F20_EC_IndoorStreamPolicy_IndoorStreamPolicy.cpp
-// FUNCTION: 0x005D3F20
-EC::IndoorStreamPolicy::IndoorStreamPolicy(float nearDistance, float farDistance) : ILayoutPolicy(4)
-{
-    nearSq = nearDistance * nearDistance;
-    nearDistance = farDistance - 4.0;
-    farInnerSq = nearDistance * nearDistance;
-    nearDistance = farDistance + 4.0;
-    farOuterSq = nearDistance * nearDistance;
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)

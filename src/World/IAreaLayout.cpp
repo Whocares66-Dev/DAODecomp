@@ -107,7 +107,7 @@ __forceinline IRoomLayout **RoomSlot(FixedArray<IRoomLayout *> &rooms, unsigned 
 {
     if (i >= rooms.count)
         return &FixedArray<IRoomLayout *>::s_default;
-    return rooms.Data() + i;
+    return static_cast<IRoomLayout **>(rooms.data) + i;
 }
 
 // Folded with FixedArray<unsigned int>::Resize (0x007CB2F0).
@@ -877,8 +877,59 @@ bool IAreaLayout::Load(void *name, int arg2)
     return true;
 }
 
+// Match std::_Fill (0x00538890, 124B) and std::_Copy_backward_opt (0x005381B0, 140B) for
+// Math::CollisionOutputParameter via CopyCollisionPoint3 (same induction-variable split as _Copy_opt).
+template <>
+inline void __cdecl std::_Fill<Math::CollisionOutputParameter *, Math::CollisionOutputParameter>(
+    Math::CollisionOutputParameter *_First, Math::CollisionOutputParameter *_Last,
+    const Math::CollisionOutputParameter &_Val)
+{
+    for (; _First != _Last; ++_First)
+    {
+        _First->writtenFields = _Val.writtenFields;
+        CopyCollisionPoint3(_First->point, _Val.point);
+        CopyCollisionPoint3(_First->normal, _Val.normal);
+        _First->collisionMask = _Val.collisionMask;
+        _First->ownerSimulatable = _Val.ownerSimulatable;
+        _First->objectId = _Val.objectId;
+        _First->i2C = _Val.i2C;
+        _First->f30 = _Val.f30;
+        _First->roomId = _Val.roomId;
+        _First->soundMaterial = _Val.soundMaterial;
+        _First->physicsActor = _Val.physicsActor;
+    }
+}
+
+template <>
+inline Math::CollisionOutputParameter *__cdecl std::_Copy_backward_opt<
+    Math::CollisionOutputParameter *, Math::CollisionOutputParameter *, std::forward_iterator_tag>(
+    Math::CollisionOutputParameter *_First, Math::CollisionOutputParameter *_Last,
+    Math::CollisionOutputParameter *_Dest, std::forward_iterator_tag, std::_Nonscalar_ptr_iterator_tag,
+    std::_Range_checked_iterator_tag)
+{
+    while (_First != _Last)
+    {
+        --_Last;
+        --_Dest;
+        _Dest->writtenFields = _Last->writtenFields;
+        CopyCollisionPoint3(_Dest->point, _Last->point);
+        CopyCollisionPoint3(_Dest->normal, _Last->normal);
+        _Dest->collisionMask = _Last->collisionMask;
+        _Dest->ownerSimulatable = _Last->ownerSimulatable;
+        _Dest->objectId = _Last->objectId;
+        _Dest->i2C = _Last->i2C;
+        _Dest->f30 = _Last->f30;
+        _Dest->roomId = _Last->roomId;
+        _Dest->soundMaterial = _Last->soundMaterial;
+        _Dest->physicsActor = _Last->physicsActor;
+    }
+    return _Dest;
+}
+
 // The out-of-range hit of a raycast's result array (0x00BF9CB0; read inline,
 // like ECDynArray's default)
+// FUNCTION: 0x00AD0170 `dynamic initializer for 'g_collisionOutputParameter''
+// FUNCTION: 0x00AD6340 `dynamic atexit destructor for 'g_collisionOutputParameter''
 Math::CollisionOutputParameter g_collisionOutputParameter;
 
 __forceinline Math::CollisionOutputParameter &HitAt(ECBase::ECDynArray<Math::CollisionOutputParameter> &hits,

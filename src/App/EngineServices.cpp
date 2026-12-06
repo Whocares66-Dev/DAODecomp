@@ -127,6 +127,21 @@ bool EngineServices::GetByte_0xE4()
     return unkE4;
 }
 
+__declspec(noinline) BuildVersion *EngineServices::GetBuildVersionInstance() const
+{
+    return buildVersion;
+}
+
+__declspec(noinline) ECLog *EngineServices::GetLogInstance() const
+{
+    return log;
+}
+
+__declspec(noinline) RandomGenerator *EngineServices::GetRandomGeneratorInstance() const
+{
+    return random;
+}
+
 // From src/App/0x004BFFA0_EngineServices_GetBuildVersion.cpp
 // FUNCTION: 0x004BFFA0
 int EngineServices::GetBuildVersion()
@@ -291,21 +306,6 @@ void EngineServices::LaunchProcess(const ECBase::ECString &app, const ECBase::EC
         PostQuitMessage(0);
     }
     delete[] buf;
-}
-
-__declspec(noinline) BuildVersion *EngineServices::GetBuildVersionInstance() const
-{
-    return buildVersion;
-}
-
-__declspec(noinline) ECLog *EngineServices::GetLogInstance() const
-{
-    return log;
-}
-
-__declspec(noinline) RandomGenerator *EngineServices::GetRandomGeneratorInstance() const
-{
-    return random;
 }
 
 // From src/Core/0x004CA9A0_Crc32Wide.cpp
