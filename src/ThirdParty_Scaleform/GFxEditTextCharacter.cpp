@@ -261,6 +261,8 @@ GASString (GASEnvironment::*MakeActionString())(const GFxString &) const
 
 // FUNCTION: 0x0091FB50 GFxTextFormat::IsUrlSet
 
+// FUNCTION: 0x0091FB70 GFxTextIMEStyle::SetElement
+
 // FUNCTION: 0x0091FBA0 GFxCharacter::GetMovieRoot
 
 // FUNCTION: 0x0091FBC0 GFxCharacter::GetResourceMovieDef
@@ -358,6 +360,23 @@ void GASTextFieldObject::SetIMECompositionStringStyles(const GFxTextIMEStyle &im
 }
 
 // FUNCTION: 0x0091FE90 GFxTextIMEStyle::operator=
+
+// FUNCTION: 0x0091FF20
+static GFxTextIMEStyle::Category GFx_StringToIMEStyleCategory(const GASString &categoryStrArg)
+{
+    GFxTextIMEStyle::Category catVar = GFxTextIMEStyle::SC_MaxNum;
+    if (categoryStrArg == "compositionSegment")
+        catVar = GFxTextIMEStyle::SC_CompositionSegment;
+    else if (categoryStrArg == "clauseSegment")
+        catVar = GFxTextIMEStyle::SC_ClauseSegment;
+    else if (categoryStrArg == "convertedSegment")
+        catVar = GFxTextIMEStyle::SC_ConvertedSegment;
+    else if (categoryStrArg == "phraseLengthAdj")
+        catVar = GFxTextIMEStyle::SC_PhraseLengthAdj;
+    else if (categoryStrArg == "lowConfSegment")
+        catVar = GFxTextIMEStyle::SC_LowConfSegment;
+    return catVar;
+}
 
 // FUNCTION: 0x0091FFB0
 void GFxTextClipboard::ReleaseStyledText()
@@ -1809,7 +1828,41 @@ void GASTextFieldProto::MakeStyle(const GASFnCall &fnArg, const GFxTextHighlight
     fnArg.Result->SetAsObject(objVar);
 }
 
+// FUNCTION: 0x009241D0
+void GASTextFieldProto::GetIMECompositionStringStyle(const GASFnCall &fnArg)
+{
+    fnArg.Result->SetUndefined();
+    if (fnArg.ThisPtr)
+    {
+        GPtr<GASTextFieldObject> asTextObjVar;
+        if (fnArg.ThisPtr->GetObjectType() == Object_TextField)
+        {
+            GFxEditTextCharacter *thisVar = static_cast<GFxEditTextCharacter *>(fnArg.ThisPtr);
+            asTextObjVar = thisVar->ASTextFieldObj;
+        }
+        else if (fnArg.ThisPtr->GetObjectType() == Object_TextFieldASObject)
+        {
+            asTextObjVar = static_cast<GASTextFieldObject *>(fnArg.ThisPtr);
+        }
+        if (asTextObjVar)
+        {
+            GFxTextIMEStyle *imeStylesVar = asTextObjVar->GetIMECompositionStringStyles();
+            if (imeStylesVar)
+            {
+                GASString categoryStrVar(fnArg.Arg(0).ToString(fnArg.Env));
+                GFxTextIMEStyle::Category catVar = GFx_StringToIMEStyleCategory(categoryStrVar);
+                if (catVar >= GFxTextIMEStyle::SC_MaxNum)
+                    return;
+                const GFxTextHighlightInfo &hinfoVar = imeStylesVar->GetElement(catVar);
+                MakeStyle(fnArg, hinfoVar);
+            }
+        }
+    }
+}
+
 // FUNCTION: 0x00924320 std::garray<GASValue>::resize_impl
+
+// FUNCTION: 0x009243E0 std::garray<GFxTextKeyMap::KeyMapEntry>::resize_impl
 
 // FUNCTION: 0x009244B0 std::garray<GFxTextDocView::ImageSubstitutor::Element>::resize_impl
 
@@ -1871,7 +1924,7 @@ void GASTextFieldProto::getCharBoundaries(const GASFnCall &fn)
         if (fn.NArgs >= 1)
         {
             UInt index = (UInt)fn.Arg(0).ToNumber(fn.Env);
-            __declspec(align(64)) const float origin = 0.0f;
+            const float origin = 0.0f;
             GRectF characterBounds(GPointF(origin, origin), GSizeF(origin, origin));
             if (field->pDocument->GetCharBoundaries(&characterBounds, index))
             {
@@ -1902,7 +1955,7 @@ void GASTextFieldProto::getExactCharBoundaries(const GASFnCall &fn)
         if (fn.NArgs >= 1)
         {
             UInt index = (UInt)fn.Arg(0).ToNumber(fn.Env);
-            __declspec(align(64)) const float origin = 0.0f;
+            const float origin = 0.0f;
             GRectF characterBounds(GPointF(origin, origin), GSizeF(origin, origin));
             if (field->pDocument->GetExactCharBoundaries(&characterBounds, index))
             {
@@ -1924,6 +1977,41 @@ void GASTextFieldProto::getExactCharBoundaries(const GASFnCall &fn)
 }
 
 // FUNCTION: 0x00924DD0 GASTextFieldObject::SetIMECompositionStringStyles
+
+// FUNCTION: 0x00924E20
+void GASTextFieldProto::SetIMECompositionStringStyle(const GASFnCall &fnArg)
+{
+    if (fnArg.ThisPtr)
+    {
+        GPtr<GASTextFieldObject> asTextObjVar;
+        if (fnArg.ThisPtr->GetObjectType() == Object_TextField)
+        {
+            GFxEditTextCharacter *thisVar = static_cast<GFxEditTextCharacter *>(fnArg.ThisPtr);
+            asTextObjVar = thisVar->ASTextFieldObj;
+        }
+        else if (fnArg.ThisPtr->GetObjectType() == Object_TextFieldASObject)
+        {
+            asTextObjVar = static_cast<GASTextFieldObject *>(fnArg.ThisPtr);
+        }
+        if (asTextObjVar)
+        {
+            if (fnArg.NArgs >= 1)
+            {
+                GASString categoryStrVar(fnArg.Arg(0).ToString(fnArg.Env));
+                GFxTextIMEStyle::Category catVar = GFx_StringToIMEStyleCategory(categoryStrVar);
+                if (catVar >= GFxTextIMEStyle::SC_MaxNum)
+                    return;
+
+                GFxTextIMEStyle *imeStylesVar = asTextObjVar->GetIMECompositionStringStyles();
+                GFxTextIMEStyle imeStylesPtrVar;
+                if (imeStylesVar)
+                    imeStylesPtrVar = *imeStylesVar;
+                imeStylesPtrVar.SetElement(catVar, ParseStyle(fnArg, 1, imeStylesPtrVar.GetElement(catVar)));
+                asTextObjVar->SetIMECompositionStringStyles(imeStylesPtrVar);
+            }
+        }
+    }
+}
 
 // FUNCTION: 0x00925040 std::garray<GRangeData<GFxEditTextCharacter::CSSHolder::UrlZone> >::resize_impl
 
@@ -2388,6 +2476,10 @@ GFxTextKeyMap *GFxTextKeyMap::InitWindowsKeyMap()
 // FUNCTION: 0x00926EA0 std::garray<GASValue>::~garray
 
 // FUNCTION: 0x00926F20 GASEnvironment::Push<GASValue>
+
+// FUNCTION: 0x009270F0 GRangeDataArray<GFxEditTextCharacter::CSSHolder::UrlZone>::Iterator::InsertBefore
+
+// FUNCTION: 0x00927110 GRangeDataArray<GFxEditTextCharacter::CSSHolder::UrlZone>::Iterator::InsertAfter
 
 // FUNCTION: 0x00927130 GRangeDataArray<GFxEditTextCharacter::CSSHolder::UrlZone>::Iterator::Remove
 
