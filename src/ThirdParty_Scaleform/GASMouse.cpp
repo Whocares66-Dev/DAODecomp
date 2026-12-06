@@ -45,15 +45,6 @@ void GASMouseProto::GlobalCtor(const GASFnCall &fn)
     fn.Result->SetNull();
 }
 
-// FUNCTION: 0x00920130 TwipsToPixels<double>
-
-// The exe calls the twips conversion of a Double out of line (x * 20.0).
-// FUNCTION: 0x00920140
-template <> inline __declspec(noinline) Double PixelsToTwips<Double>(Double x)
-{
-    return Double((x)*Double(20.));
-}
-
 // FUNCTION: 0x009BF4E0 GFxASMouseListener::`scalar deleting destructor'
 
 // Sends the cursor shape for one mouse to the movie's user event handler.

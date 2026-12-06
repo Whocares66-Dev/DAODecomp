@@ -145,3 +145,5 @@ const GASNameFunction GASExternalInterfaceCtorFunction::StaticFunctionTable[] = 
     {0, 0}};
 
 const GASNameFunction g_gasExternalInterfaceFunctionTable[] = {{0, 0}};
+
+// FUNCTION: 0x009CB2C0 GASPrototype<GASExternalInterface,GASEnvironment>::SetConstructor

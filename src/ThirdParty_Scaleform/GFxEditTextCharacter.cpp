@@ -48,7 +48,7 @@ extern "C" void _ReadWriteBarrier();
 
 #pragma intrinsic(_ReadWriteBarrier)
 
-extern const unsigned short g_gfxTextAlignTable[6];
+static const unsigned short g_gfxTextAlignTable[6] = {0, 1, 2, 2, 1, 3};
 
 static __forceinline void SetTextFieldDirty(GFxEditTextCharacter *ch)
 {
@@ -2000,4 +2000,4 @@ GFxCharacter *GFxEditTextCharacterDef::CreateCharacterInstance(GFxASCharacter *p
     return new GFxEditTextCharacter(this, pbindingImpl, parent, id);
 }
 
-// FUNCTION: 0x0096F340 std::garray<GPoint<float> >::resize_impl
+// FUNCTION: 0x0092AAD0 TwipsToPixels<unsigned int>

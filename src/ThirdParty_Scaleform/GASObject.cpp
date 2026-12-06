@@ -855,8 +855,3 @@ GASObjectProto::GASObjectProto(GASStringContext *sc, const GASFunctionRef &const
 {
     InitFunctionMembers(sc, g_gasObjectFunctionTable);
 }
-
-// FUNCTION: 0x009C7880 GASPrototype<GASObject,GASEnvironment>::DoesImplement
-
-// FUNCTION: 0x009CB2C0 GASPrototype<GASObject,GASEnvironment>::SetConstructor
-template bool GASPrototype<GASObject, GASEnvironment>::SetConstructor(GASStringContext *, const GASValue &);

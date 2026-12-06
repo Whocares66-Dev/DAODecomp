@@ -1736,3 +1736,7 @@ void GFxASCharacter::SetEventHandlers(const GFxEventId &id, const GASValue &meth
         }
     }
 }
+
+// FUNCTION: 0x0097DA00 std::ghash_set<std::ghash_node<GASString,char,GASStringHashFunctor>,std::ghash_node<GASString,char,GASStringHashFunctor>::node_hashf,std::ghash_node<GASString,char,GASStringHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GASString,char,GASStringHashFunctor>,std::ghash_node<GASString,char,GASStringHashFunctor>::node_hashf> >::add<std::ghash_node<GASString,char,GASStringHashFunctor> >
+
+// FUNCTION: 0x0097F170 std::ghash_set<std::ghash_node<GFxEventId,std::garray<GASValue>,GFxEventIdHashFunctor>,std::ghash_node<GFxEventId,std::garray<GASValue>,GFxEventIdHashFunctor>::node_hashf,std::ghash_node<GFxEventId,std::garray<GASValue>,GFxEventIdHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GFxEventId,std::garray<GASValue>,GFxEventIdHashFunctor>,std::ghash_node<GFxEventId,std::garray<GASValue>,GFxEventIdHashFunctor>::node_hashf> >::add<std::ghash_node<GFxEventId,std::garray<GASValue>,GFxEventIdHashFunctor> >

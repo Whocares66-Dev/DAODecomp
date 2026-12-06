@@ -16,7 +16,11 @@ GFxDisplayContext::~GFxDisplayContext()
 
 extern "C" void _ReadWriteBarrier(void);
 
-extern const GFxState::StateType g_gfxDisplayStateTypes[5];
+static const GFxState::StateType g_gfxDisplayStateTypes[5] = {
+    GFxState::State_RenderConfig, GFxState::State_GradientParams,
+    GFxState::State_ImageCreator, GFxState::State_FontCacheManager,
+    GFxState::State_Log,
+};
 
 struct GFxDisplayContextInit : public GFxDisplayContext
 {

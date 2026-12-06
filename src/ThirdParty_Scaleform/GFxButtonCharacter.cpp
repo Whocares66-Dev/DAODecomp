@@ -35,12 +35,6 @@ GASObject *GFxButtonCharacter::GetASObject() const
     return pASButtonObj;
 }
 
-// FUNCTION: 0x00910180 GFxLoadProcess::ReadU8
-
-// FUNCTION: 0x00910220 GFxLoadProcess::Tell
-
-// FUNCTION: 0x009106D0 GFxButtonCharacterDef::GetBoundsLocal
-
 // FUNCTION: 0x0096EB80 GFxCharacter::SetMatrix
 
 // FUNCTION: 0x0096EBB0 GFxCharacter::SetCxform
@@ -1165,7 +1159,7 @@ GASFunctionRef GASButtonCtorFunction::Register(GASGlobalContext *pgc)
     return ctor;
 }
 
-// FUNCTION: 0x009BA9C0 GASPrototype<GASButtonObject>::AddInterface
+// FUNCTION: 0x0096F340 std::garray<GFxButtonCharacterDef::GFxSoundEnvelope>::resize_impl
 
 const GASNameFunction g_gasButtonFunctionTable[] = {{"getDepth", &GFxASCharacter::CharacterGetDepth}, {0, 0}};
 

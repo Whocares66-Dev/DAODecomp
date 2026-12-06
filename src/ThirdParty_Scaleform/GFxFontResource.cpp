@@ -18,7 +18,7 @@
 #include "gfx/GFxString.h"
 #include "ResourceHandle.h"
 
-extern const unsigned char g_gfxEdgeTypeBits[16];
+static const unsigned char g_gfxEdgeTypeBits[16] = {1, 2, 1, 2, 1, 2, 3, 4, 2, 3, 4, 5, 6, 7, 8, 9};
 
 template <> __forceinline UInt GFxPathDataDecoder<GPodVector<UByte> >::ReadSInt15(UInt offset, SInt *out) const
 {

@@ -2,17 +2,6 @@
 #include "gfx/GCompoundShape.h"
 #include <math.h>
 
-// FUNCTION: 0x00947070 GPodBVector<GPointType,8>::allocateBlock
-
-#pragma inline_depth(0)
-GCompoundShape *ConstructEmptyCompoundShape(GCompoundShape *storage)
-{
-    return ::new (storage) GCompoundShape;
-}
-
-#pragma inline_depth()
-// FUNCTION: 0x00947160 GCompoundShape::GCompoundShape
-
 // Stores the curve tolerance and the squared quarter of it used when flattening.
 // FUNCTION: 0x009D5810
 void GCompoundShape::SetCurveTolerance(GCoordType t)

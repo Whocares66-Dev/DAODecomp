@@ -108,8 +108,6 @@ void GFxMesh::Display(const GFxDisplayContext &dc, const GFxFillStyle *pfills, U
 
 // === FROM GFxMeshSet.cpp ===
 
-extern const float DAT_00B55020;
-
 static __forceinline Float absval(Float x)
 {
     return x >= 0.0f ? x : -x;
@@ -138,8 +136,7 @@ void GFxMeshSet::SetShapeBounds(const GRectF &r, Float strokeExtent)
         return;
     }
     Float m = (Float)(strokeExtent + strokeExtent + 50.0 + 20.0);
-    m = (Float)(m < 2000.0 ? (double)DAT_00B55020 : (double)m);
-    z += m;
+    z += (m < 2000.0) ? 2000.0f : m;
     (volatile Float &)ScaleMultiplier = (Float)(32766.0 / z);
     ScaleMultiplierInv = 1.0f / (volatile Float &)ScaleMultiplier;
 }

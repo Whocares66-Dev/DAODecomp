@@ -4,8 +4,6 @@
 
 extern const GASNameFunction g_gasBooleanFunctionTable[];
 
-// FUNCTION: 0x00927150 std::ghash_set<enum GASBuiltinType,GPtr<GASObject> >::add<std::ghash_node<enum GASBuiltinType,GPtr<GASObject> > >
-
 // FUNCTION: 0x009B9170
 const char *GASBooleanObject::GetTextValue(GASEnvironment *) const
 {
@@ -109,3 +107,5 @@ GASFunctionRef GASBooleanCtorFunction::Register(GASGlobalContext *gc)
     gc->pGlobal->SetMemberRaw(&sc, gc->GetBuiltin(GASBuiltin_Boolean), GASValue(ctor));
     return ctor;
 }
+
+// FUNCTION: 0x009B9590 GASPrototype<GASBooleanObject,GASEnvironment>::GetMemberRaw

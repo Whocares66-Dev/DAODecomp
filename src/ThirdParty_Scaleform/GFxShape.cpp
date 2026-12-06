@@ -998,9 +998,7 @@ void FUN_00945EC0(float x0, float y0, float x1, float y1, float x2, float y2, fl
 
 // === FROM GFxConstShapeNoStyles.cpp ===
 
-extern const double g_gfxDefaultScale;
-
-extern const float g_gfxDefaultCurveError;
+static const float g_gfxDefaultCurveError = 100.0f;
 
 #pragma inline_depth(0)
 GRenderer::FillTexture *EmitGRenderer_FillTextureCtor(void *mem)
@@ -1028,10 +1026,7 @@ bool FUN_00945FE0(float x0, float y0, float x1, float y1, float x2, float y2, fl
         return FUN_00944630(x0, y0, x1, y1, x2, y2, x, y);
 
     float t = y1 + y1 - y0 - y2;
-    if (t == 0.0f)
-        t = float(g_gfxDefaultScale);
-    else
-        t = (y1 - y0) / t;
+    t = (float)((t == 0.0f) ? -1.0 : ((y1 - y0) / t));
 
     Float first[6], second[6];
     FUN_00945EC0(x0, y0, x1, y1, x2, y2, t, first, second);
@@ -1848,8 +1843,6 @@ UInt GFxSwfPathData::EdgesIterator::GetEdgesCount() const
 }
 
 // === FROM GFxShapeNoStyles.cpp ===
-
-extern const float g_gfxDefaultCurveError;
 
 // FUNCTION: 0x009476B0
 template <>
@@ -4373,3 +4366,11 @@ Float GFxConstShapeWithStyles::vf15_00948960() const
 {
     return MaxStrokeExtent;
 }
+
+// FUNCTION: 0x00944440 GFxScale9GridInfo::MakeKey
+
+// FUNCTION: 0x00947070 GPodBVector<GPointType,8>::allocateBlock
+
+// FUNCTION: 0x00947160 GCompoundShape::GCompoundShape
+
+// FUNCTION: 0x00947A50 std::garray<GFxPathPacker::Edge>::resize_impl

@@ -9,7 +9,8 @@ extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 
 #ifndef GFC_NO_FXPLAYER_AS_DATE
-extern const int g_gasDateDaysPerMonth[2][12];
+static const int g_gasDateDaysPerMonth[2][12] = {31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334, 365,
+                                                 31, 60, 91, 121, 152, 182, 213, 244, 274, 305, 335, 366};
 
 const char *g_gasDateDayNames[7] = {"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"};
 

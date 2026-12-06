@@ -4,6 +4,9 @@
 #include <math.h>
 #include <string.h>
 #include "gfx/GRectPacker.h"
+#include "GFxFontPackParams.h"
+
+const Float GFxFontPackParams::GlyphBoundBox = 1536.0f;
 
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 

@@ -661,3 +661,5 @@ char *GFxStream::ReadString()
 
     return retvalVar;
 }
+
+// FUNCTION: 0x00915B20 TwipsToPixels<float>
