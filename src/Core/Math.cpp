@@ -1,6 +1,3 @@
-// The original translation unit of the object 0x004EAD30..0x00A2C560 (tools/tu_map.py), functions in exe order
-// (tools/tu_restore.py).
-
 #include "PCH/CorePCH.h"
 #include "Math/Vector3.h"
 #include "Math/Vector3f.h"

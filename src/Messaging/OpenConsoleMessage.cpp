@@ -1,6 +1,3 @@
-// The original translation unit of the object 0x00775F50..0x00795930 (tools/tu_map.py), functions in exe order
-// (tools/tu_restore.py).
-
 #include "PCH/GUIPCH.h"
 #include "OpenConsoleMessage.h"
 #include "ECBase/ECString.h"

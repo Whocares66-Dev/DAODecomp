@@ -1,6 +1,3 @@
-// The original translation unit of the object 0x004AA820..0x004B1CB0 (tools/tu_map.py), functions in exe order
-// (tools/tu_restore.py).
-
 #include "PCH/OnlinePCH.h"
 #define DAO_DEFINE_ACHIEVEMENT_DEFAULT
 #include <limits>

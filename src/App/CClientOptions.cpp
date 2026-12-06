@@ -1,6 +1,3 @@
-// The original translation unit of the object 0x005DD600..0x005ECA90 (tools/tu_map.py), functions in exe order
-// (tools/tu_restore.py).
-
 #include "PCH/AppPCH.h"
 #ifndef NOMINMAX
 #define NOMINMAX

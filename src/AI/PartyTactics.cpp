@@ -1,6 +1,3 @@
-// The original translation unit of the object 0x007AC3E0..0x007AC480 (tools/tu_map.py), functions in exe order
-// (tools/tu_restore.py).
-
 #include "ECBase/ECDynArray.h"
 
 template <> inline ECBase::ECDynArray<int>::~ECDynArray()

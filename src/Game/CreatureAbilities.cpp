@@ -1,6 +1,3 @@
-// The original translation unit of the object 0x00629F90..0x0062EA80 (tools/tu_map.py), functions in exe order
-// (tools/tu_restore.py).
-
 #include "PCH/GamePCH.h"
 #include "CreatureAbilities.h"
 #include "AbilityInstance.h"

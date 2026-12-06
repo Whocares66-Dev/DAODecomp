@@ -1,6 +1,3 @@
-// The original translation unit of the object 0x0075AD40..0x0075BC40 (tools/tu_map.py), functions in exe order
-// (tools/tu_restore.py).
-
 #include "PCH/GamePCH.h"
 #include "Graphics/IRenderableNode.h"
 #include "Graphics/IBaseObject.h"
