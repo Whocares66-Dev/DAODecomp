@@ -20,7 +20,6 @@
 #include "CCCreature.h"
 #include "CCCreatureStats.h"
 #include "CCPlayer.h"
-#include "CScriptEvent.h"
 #include "CItem.h"
 #include "CommandParameterBlock.h"
 #include "CRules.h"
@@ -51,11 +50,6 @@ extern const int DAT_00B5940C;
 extern ECBase::ECString g_emptyString;
 
 extern CRules *g_rules;
-
-template __declspec(noinline) CScriptEvent::ResourceName *ECBase::ECDynArray<CScriptEvent::ResourceName>::GetOrDefault(
-    unsigned int);
-
-template __declspec(noinline) void std::vector<CScriptEvent::ResourceName>::resize(size_type);
 
 // FUNCTION: 0x007C33D0
 void CCCombatData::SetWeaponsDrawn(unsigned char drawn, int which)

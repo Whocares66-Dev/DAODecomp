@@ -29,6 +29,15 @@ static __forceinline ECBase::ECDynArray<CGameEffect *> &EffectArray(EffectList *
 
 template __declspec(noinline) bool std::vector<void *>::empty() const;
 
+static __forceinline EffectMatcher DefaultEffectMatcher()
+{
+    volatile EffectMatcher m;
+    return const_cast<const EffectMatcher &>(m);
+}
+
+// FUNCTION: 0x00AD4D70 `dynamic initializer for 'ECBase::ECDynArray<EffectMatcher>::s_default''
+template <> EffectMatcher ECBase::ECDynArray<EffectMatcher>::s_default = DefaultEffectMatcher();
+
 class EffectIndices : public std::vector<unsigned>
 {
   public:
