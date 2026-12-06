@@ -3,7 +3,7 @@
 #define DAO_ECBASE_ECSTRING_H
 
 #include "ECMemory/StringAllocator.h"
-#include <string>
+#include <xstring>
 
 bool __cdecl WideEqualNoCase(const wchar_t *, const wchar_t *, unsigned);
 unsigned int __cdecl Crc32Wide(const void *, int);
