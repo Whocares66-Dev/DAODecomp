@@ -60,11 +60,8 @@ template <> ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>::~ObjectNodeEmi
 
 template <> ObjectNodeEmitterSpriteLinked<SpriteParticle>::~ObjectNodeEmitterSpriteLinked();
 
-} // namespace GraphicsStructures
 // FUNCTION: 0x0053F380 GraphicsStructures::SpriteParticle::GetPercentLifeElapsed
 
-namespace GraphicsStructures
-{
 template <class T> unsigned int ObjectNodeEmitterSpriteLinked<T>::GetParticleCount()
 {
     unsigned int tail = unk524;
@@ -115,7 +112,6 @@ template <> ObjectNodeEmitterSpriteLinked<SpriteParticle>::~ObjectNodeEmitterSpr
     ReleaseDrawBatch();
 }
 
-} // namespace GraphicsStructures
 // The members both particle types share: one body each, and one copy in the exe.
 // FUNCTION: 0x00584760 GraphicsStructures::ObjectNodeEmitterSpriteLinked<GraphicsStructures::SpriteParticle>::GetParticleCount
 
@@ -123,8 +119,6 @@ template <> ObjectNodeEmitterSpriteLinked<SpriteParticle>::~ObjectNodeEmitterSpr
 
 // FUNCTION: 0x00584860 GraphicsStructures::ObjectNodeEmitterSpriteLinked<GraphicsStructures::SpriteParticle>::GetMemoryFootprint
 
-namespace GraphicsStructures
-{
 // FUNCTION: 0x005848A0
 template <> ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>::~ObjectNodeEmitterSpriteLinked()
 {
@@ -576,12 +570,9 @@ template <> void ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>::UpdatePar
     }
 }
 
-} // namespace GraphicsStructures
 // NONMATCHING: 141 bytes differ; exact size (1869 B) and frame (sub esp 0x178); slots 0x20/0x24 swapped, commutative addps order, and current index spill before vertices[2] instead of loop latch
 // FUNCTION: 0x005850E0 GraphicsStructures::ObjectNodeEmitterSpriteLinked<GraphicsStructures::SpriteParticle>::Fill
 
-namespace GraphicsStructures
-{
 // FUNCTION: 0x00585830
 template <>
 ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>::ObjectNodeEmitterSpriteLinked(Object *owner,
@@ -610,12 +601,9 @@ ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>::ObjectNodeEmitterSpriteLin
     particles.SetSize(0x101);
 }
 
-} // namespace GraphicsStructures
 // NONMATCHING: 141 bytes differ; same template body as 0x005850E0 (exact size 1869 B, same 3 minor scheduling/slot differences)
 // FUNCTION: 0x00585940 GraphicsStructures::ObjectNodeEmitterSpriteLinked<GraphicsStructures::PhysicsSpriteParticle>::Fill
 
-namespace GraphicsStructures
-{
 // FUNCTION: 0x00586090
 template <>
 ObjectNodeEmitterSpriteLinked<SpriteParticle>::ObjectNodeEmitterSpriteLinked(Object *owner,

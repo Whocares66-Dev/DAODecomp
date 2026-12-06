@@ -26,11 +26,8 @@ struct TGAFmt
     int dstBpp;
     int format;
 };
-} // namespace TexManager
 
 // FUNCTION: 0x0084C010
-namespace TexManager
-{
 bool __cdecl TGA::IsRLETrueColor(void *header)
 {
     unsigned char local[12] = {0, 0, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0};
@@ -38,11 +35,8 @@ bool __cdecl TGA::IsRLETrueColor(void *header)
         return true;
     return false;
 }
-} // namespace TexManager
 
 // FUNCTION: 0x0084C0F0
-namespace TexManager
-{
 void *__cdecl TGA::DecodeUncompressed(const void *pixels, const TGAHdr *header, const TGAFmt *format)
 {
     unsigned row, col, srow, w, ht, srcBpp, dstBpp;
@@ -79,11 +73,8 @@ void *__cdecl TGA::DecodeUncompressed(const void *pixels, const TGAHdr *header, 
     }
     return dst;
 }
-} // namespace TexManager
 
 // FUNCTION: 0x0084C220
-namespace TexManager
-{
 void *__cdecl TGA::DecodeRLE(void *pixels, void *header, void *format)
 {
     const unsigned char *src = (const unsigned char *)pixels;
@@ -168,11 +159,8 @@ void *__cdecl TGA::DecodeRLE(void *pixels, void *header, void *format)
     }
     return 0;
 }
-} // namespace TexManager
 
 // FUNCTION: 0x0084C430
-namespace TexManager
-{
 bool __cdecl TGA::Is24BitTrueColor(void *header)
 {
     if (IsRLETrueColor(header) || ((const unsigned char *)header)[2] == 2)
@@ -184,11 +172,8 @@ bool __cdecl TGA::Is24BitTrueColor(void *header)
     }
     return false;
 }
-} // namespace TexManager
 
 // FUNCTION: 0x0084C460
-namespace TexManager
-{
 bool __cdecl TGA::Is32BitTrueColor(void *header)
 {
     const unsigned char *p = (const unsigned char *)header;
@@ -201,11 +186,8 @@ bool __cdecl TGA::Is32BitTrueColor(void *header)
     }
     return false;
 }
-} // namespace TexManager
 
 // FUNCTION: 0x0084C490
-namespace TexManager
-{
 const void *__cdecl TGA::GetFormatInfo(void *header)
 {
     static const int s_formatInfo[5] = {3, 4, 4, 0, 0};

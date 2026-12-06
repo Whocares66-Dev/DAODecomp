@@ -183,10 +183,10 @@ unsigned int Gff4::ReadDwordAt(void *base, unsigned int offset)
     return v;
 }
 
-// From src/Resources/0x004EBD00_Gff4_ReadWString.cpp
-// FUNCTION: 0x004EBD00
 namespace Gff4
 {
+// From src/Resources/0x004EBD00_Gff4_ReadWString.cpp
+// FUNCTION: 0x004EBD00
 ECBase::ECString __cdecl ReadWString(void *base, int fieldOffset)
 {
     return ReadStringAt(base, *reinterpret_cast<unsigned int *>(static_cast<char *>(base) + fieldOffset));

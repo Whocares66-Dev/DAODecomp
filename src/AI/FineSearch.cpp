@@ -202,11 +202,11 @@ unsigned int Pathfinding::FineSearch::HeapSize()
     return heapCount;
 }
 
+namespace Pathfinding
+{
 // From src/AI/0x00A536A0_Pathfinding_FineSearch_NodeF.cpp
 // Evaluates f = g/2 + h/2 on a packed node word (ECX = const unsigned int *).
 // FUNCTION: 0x00A536A0
-namespace Pathfinding
-{
 __declspec(noinline) float __fastcall PackedNodeF(const unsigned int *packed)
 {
     unsigned v = *packed;

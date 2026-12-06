@@ -1547,10 +1547,10 @@ PlotGroup *Journal::FindGroup(const ECBase::ECString &name)
     return 0;
 }
 
-// FUNCTION: 0x006F1660 ECBase::ECDynArray<Attribute<TlkString> >::ECDynArray
-
 namespace ECBase
 {
+// FUNCTION: 0x006F1660 ECBase::ECDynArray<Attribute<TlkString> >::ECDynArray
+
 template <> __forceinline void ECDynArrayResizeDefault(std::vector<Attribute<TlkString> > &v, unsigned int n)
 {
     static_cast<ECDynArray<Attribute<TlkString> > &>(v).Resize(n);

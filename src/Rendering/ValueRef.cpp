@@ -811,20 +811,17 @@ void *Gff4::StructReader::ReadListById(void *out, unsigned int fieldId)
     return out;
 }
 
-// From src/Resources/0x00456B80_Gff4_ValueRef_ReadFloat.cpp
-// FUNCTION: 0x00456B80
 namespace Gff4
 {
+// From src/Resources/0x00456B80_Gff4_ValueRef_ReadFloat.cpp
+// FUNCTION: 0x00456B80
 float ValueRef::ReadFloat()
 {
     return *(float *)(reinterpret_cast<char *>(block) + block->base + offset);
 }
-} // namespace Gff4
 
 // From src/Resources/0x00456B90_Gff4_ValueRef_ReadVector4.cpp
 // FUNCTION: 0x00456B90
-namespace Gff4
-{
 Math::Vector4f ValueRef::ReadVector4()
 {
     return *(Math::Vector4f *)(reinterpret_cast<char *>(block) + block->base + offset);

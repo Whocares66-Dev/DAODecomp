@@ -889,9 +889,10 @@ bool GraphicsStructures::ModelHierarchyReader::ReadNodeBoundingBox(
 }
 
 #pragma auto_inline(on)
-// FUNCTION: 0x0058E2B0
+
 namespace GraphicsStructures
 {
+// FUNCTION: 0x0058E2B0
 void __fastcall AssignUIntVectorFromArray(std::vector<unsigned int> *vec, void *, unsigned int *array,
                                           unsigned int count)
 {

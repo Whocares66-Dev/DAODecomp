@@ -27,9 +27,9 @@ GraphicsStructures::MaterialObjectInstancePropertiesBuilder::~MaterialObjectInst
 {
 }
 
-// FUNCTION: 0x00587F00
 namespace Gff4
 {
+// FUNCTION: 0x00587F00
 inline __declspec(noinline) float *CopyFloatVector3(float *__restrict dst, const void *base, int offset)
 {
     const char *b = (const char *)base;
