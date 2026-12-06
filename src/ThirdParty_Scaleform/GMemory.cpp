@@ -1,10 +1,15 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "gfx/GMemory.h"
 #include "gfx/GStandardAllocator.h"
 
 // The active allocator, debug allocator and block allocator, with the
 // defaults used when none is installed.
+// FUNCTION: 0x00419160 GAllocator::`scalar deleting destructor'
+// FUNCTION: 0x00419180 GDebugAllocator::`scalar deleting destructor'
+// FUNCTION: 0x00AD52D0 `dynamic atexit destructor for 'GDefaultDebugAllocatorInstance''
+// FUNCTION: 0x00AD52E0 `dynamic atexit destructor for 'GDefaultAllocatorInstance''
 GDebugAllocator GDefaultDebugAllocatorInstance;
-extern GStandardAllocator GDefaultAllocatorInstance;
+GStandardAllocator GDefaultAllocatorInstance;
 GStandardBlockAllocator GDefaultBlockAllocatorInstance;
 GAllocator *g_pGMemoryAllocator = &GDefaultAllocatorInstance;
 GDebugAllocator *g_pGMemoryDebugAllocator = &GDefaultDebugAllocatorInstance;

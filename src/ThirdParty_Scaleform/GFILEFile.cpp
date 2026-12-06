@@ -4,7 +4,10 @@
 #include <new>
 #include <stdio.h>
 #include <string.h>
+#include <sys/types.h>
+#include <sys/stat.h>
 #include "gfx/GFILEFile.h"
+#include "GSysFile.h"
 
 // FUNCTION: 0x0041C590
 int FUN_0041C590()
@@ -172,6 +175,18 @@ bool GFILEFile::Close()
     Opened = false;
     FileHandle = 0;
     ErrorCode = 0;
+    return true;
+}
+
+// FUNCTION: 0x0041C8E0
+bool GSysFile::GetFileStat(GFileStat *stat, const char *path)
+{
+    struct __stat64 fileStat;
+    if (_stat64(path, &fileStat) != 0)
+        return false;
+    stat->AccessTime = fileStat.st_atime;
+    stat->ModifyTime = fileStat.st_mtime;
+    stat->FileSize = fileStat.st_size;
     return true;
 }
 

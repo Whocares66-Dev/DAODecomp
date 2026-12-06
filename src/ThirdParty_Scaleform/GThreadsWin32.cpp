@@ -349,6 +349,26 @@ SInt GThread::Run()
     return (ThreadFunction) ? ThreadFunction(this, UserHandle) : 0;
 }
 
+// FUNCTION: 0x004186D0
+GMutex::~GMutex() throw()
+{
+    delete pImpl;
+}
+
+// FUNCTION: 0x00418710
+GWaitCondition::~GWaitCondition() throw()
+{
+    delete pImpl;
+}
+
+// FUNCTION: 0x00418730
+GThread::~GThread() throw()
+{
+
+    CleanupSystemThread();
+    ThreadHandle = 0;
+}
+
 // FUNCTION: 0x00418630
 void GThread::CleanupSystemThread()
 {
@@ -392,26 +412,6 @@ int GThread::GetCPUCount()
 // FUNCTION: 0x004186A0 ghash_set<GThread *,GThreadList::ThreadHashOp>::size
 
 #ifndef GFC_NO_THREADSUPPORT
-// FUNCTION: 0x004186D0
-GMutex::~GMutex() throw()
-{
-    delete pImpl;
-}
-
-// FUNCTION: 0x00418710
-GWaitCondition::~GWaitCondition() throw()
-{
-    delete pImpl;
-}
-
-// FUNCTION: 0x00418730
-GThread::~GThread() throw()
-{
-
-    CleanupSystemThread();
-    ThreadHandle = 0;
-}
-
 // FUNCTION: 0x00418760
 bool GThread::GetExitFlag() const
 {
@@ -566,21 +566,6 @@ void GThread::SetExitFlag(bool exitFlagArg)
         ThreadFlags &= (UInt32)~GFC_THREAD_EXIT;
 }
 
-// FUNCTION: 0x00418980
-bool GThread::Suspend()
-{
-
-    if (!(ThreadFlags & GFC_THREAD_STARTED))
-        return 0;
-
-    if (::SuspendThread(ThreadHandle) != 0xFFFFFFFF)
-    {
-        SuspendCount++;
-        return 1;
-    }
-    return 0;
-}
-
 // FUNCTION: 0x004189B0
 void GMutexImpl::Unlock(GMutex *mutexArg)
 {
@@ -694,6 +679,21 @@ SInt GThread::PRun()
 
     ExitCode = Run();
     return ExitCode;
+}
+
+// FUNCTION: 0x00418980
+bool GThread::Suspend()
+{
+
+    if (!(ThreadFlags & GFC_THREAD_STARTED))
+        return 0;
+
+    if (::SuspendThread(ThreadHandle) != 0xFFFFFFFF)
+    {
+        SuspendCount++;
+        return 1;
+    }
+    return 0;
 }
 
 #endif

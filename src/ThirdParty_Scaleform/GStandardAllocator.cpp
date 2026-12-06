@@ -12,12 +12,28 @@
 #else
 #include <malloc.h>
 #endif
+#include <new>
 #include "gfx/GStandardAllocator.h"
+#include "GDebugAllocator.h"
 #include "gfx/GMemory.h"
 #include "gfx/GFunctions.h"
 #include "gfx/GCheckedStaticLock.h"
 #include "gfx/GAllocList.h"
 #define GFC_MEMORY_TRACKSIZES
+
+namespace GUI
+{
+class ScaleformDebugMemoryAllocator;
+
+extern ScaleformDebugMemoryAllocator g_scaleformDebugAllocator;
+
+} // namespace GUI
+
+// FUNCTION: 0x0041B2F0
+GStandardBlockAllocator::GStandardBlockAllocator()
+{
+    memset(&Stats, 0, sizeof(GAllocatorStats));
+}
 
 // FUNCTION: 0x0041AA50
 void GStandardBlockAllocator::Free(void *memArg)
@@ -48,6 +64,17 @@ void *GStandardBlockAllocator::Realloc(void *memArg, UPInt sizeArg)
     return ::realloc(memArg, sizeArg);
 #endif
 }
+
+// FUNCTION: 0x0041B310
+GStandardAllocator::GStandardAllocator() : Lock(400)
+{
+    memset(&Stats, 0, sizeof(Stats));
+    InitBlockTable();
+    pBlockAllocator = 0;
+    pSystemAllocator = 0;
+}
+
+// FUNCTION: 0x0041B360 GStandardAllocator::GetStats
 
 // FUNCTION: 0x0041AAB0
 void GStandardAllocator::InitBlockTable()
@@ -562,7 +589,7 @@ class GDebugAllocator;
 
 GAllocList *GFC_pAllocList = 0;
 
-static GAllocator *GFC_pBaseAllocator = 0;
+GAllocator *g_pGDebugSysAlloc = 0;
 
 CheckedStaticLock AllocListLock;
 
@@ -571,6 +598,196 @@ CheckedStaticLock AllocListLock;
 void GStandardAllocator::FreeAligned(void *memArg)
 {
     FreeImpl(memArg, true);
+}
+
+// FUNCTION: 0x0041B3A0
+GAllocList::AllocInfo *GAllocList::AllocInfoNode()
+{
+    if (!pFree)
+    {
+        GAllocator *infoAllocatorVar = GMemory::GetBlockAllocator();
+        AllocInfoBlock *blockVar = (GAllocList::AllocInfoBlock *)infoAllocatorVar->Alloc(sizeof(AllocInfoBlock));
+        if (!blockVar)
+        {
+
+            return 0;
+        }
+
+        blockVar->pPrev = pBlocks;
+        pBlocks = blockVar;
+
+        for (UInt iVar = 0; iVar < BlockInfoCount; iVar++)
+            FreeInfoNode(&pBlocks->Info[iVar]);
+    }
+
+    AllocInfo *nodeVar = pFree;
+    pFree = (AllocInfo *)pFree->pNext;
+    return nodeVar;
+}
+
+// FUNCTION: 0x0041B400
+void GAllocList::AddBlock(UByte *newArg, UPInt sizeArg, int blocktypeArg, const char *filenameArg, int lineArg,
+                          const char *classnameArg)
+{
+    if (!newArg)
+        return;
+
+#ifdef GFC_BUILD_DEBUG
+
+    memset(newArg + Alloc_HeadSize, 0xBB, sizeArg);
+#endif
+
+    if (!blocktypeArg)
+    {
+        *((AllocInfo **)newArg) = 0;
+        return;
+    }
+
+    AddCanaries(newArg, sizeArg);
+
+    AllocInfo *infoVar = AllocInfoNode();
+
+    infoVar->pBlock = newArg;
+    infoVar->Size = sizeArg;
+    infoVar->BlockType = blocktypeArg;
+    infoVar->Line = lineArg;
+    infoVar->pFilename = filenameArg;
+    infoVar->pClassname = classnameArg;
+    infoVar->pNext = 0;
+
+    *((AllocInfo **)newArg) = infoVar;
+
+    infoVar->AddToList(&Allocations);
+}
+
+// FUNCTION: 0x0041B480
+void GDebugAllocator::Free(void *a, int b, const char *c, int d, const char *e)
+{
+    if (a)
+    {
+        char *blk = (char *)a - 8;
+        AllocListLock.GetLock()->Lock();
+        if (GFC_pAllocList)
+            GFC_pAllocList->RemoveBlock((UByte *)blk, b);
+        AllocListLock.GetLock()->Unlock();
+        if (!g_pGDebugSysAlloc)
+            g_pGDebugSysAlloc = GMemory::GetAllocator();
+        g_pGDebugSysAlloc->Free(blk);
+    }
+}
+
+// FUNCTION: 0x0041B4E0
+void GDebugAllocator::FreeAligned(void *a, int b, const char *c, int d, const char *e)
+{
+    if (a)
+    {
+        char *blk = (char *)a - 8;
+        AllocListLock.GetLock()->Lock();
+        if (GFC_pAllocList)
+            GFC_pAllocList->RemoveBlock((UByte *)blk, b);
+        AllocListLock.GetLock()->Unlock();
+        if (!g_pGDebugSysAlloc)
+            g_pGDebugSysAlloc = GMemory::GetAllocator();
+        g_pGDebugSysAlloc->FreeAligned(blk);
+    }
+}
+
+// FUNCTION: 0x0041B540
+void GDebugAllocator::Dump()
+{
+    GAllocList::Dump();
+}
+
+// FUNCTION: 0x0041B560
+void *GAllocList::AddBlockLocked(void *newArg, UPInt sizeArg, int blocktypeArg, const char *filenameArg, int lineArg,
+                                 const char *classnameArg)
+{
+    GLock::Locker lockVar(AllocListLock.GetLock());
+
+    if (!GFC_pAllocList)
+        AllocList();
+    GFC_pAllocList->AddBlock((UByte *)newArg, sizeArg, blocktypeArg, filenameArg, lineArg, classnameArg);
+
+    return ((UByte *)newArg) + Alloc_HeadSize;
+}
+
+// FUNCTION: 0x0041B5C0
+void *GAllocList::Update(AllocInfo *infoArg, void *newMemArg, UPInt sizeArg, int blocktypeArg, const char *filenameArg,
+                         int lineArg, const char *classnameArg)
+{
+    UByte *newVar = (UByte *)newMemArg;
+
+    if (!blocktypeArg)
+    {
+        *((AllocInfo **)newVar) = 0;
+        return newVar + Alloc_HeadSize;
+    }
+
+    if (!infoArg)
+    {
+        return AddBlockLocked(newVar, sizeArg, blocktypeArg, filenameArg, lineArg, classnameArg);
+    }
+
+    GASSERT(newVar != 0);
+
+    GASSERT(*((AllocInfo **)newVar) == infoArg);
+
+    infoArg->pBlock = newVar;
+    infoArg->Size = sizeArg;
+
+    AddCanaries(newVar, sizeArg);
+
+    return newVar + Alloc_HeadSize;
+}
+
+// FUNCTION: 0x0041B620
+void *GDebugAllocator::Alloc(UPInt size, int a, const char *b, int c, const char *d)
+{
+    if (!g_pGDebugSysAlloc)
+        g_pGDebugSysAlloc = GMemory::GetAllocator();
+    void *record = g_pGDebugSysAlloc->Alloc(size + 12);
+    if (!record)
+        return 0;
+    return GAllocList::AddBlockLocked(record, size, a, b, c, d);
+}
+
+// FUNCTION: 0x0041B670
+void *GDebugAllocator::Realloc(void *ptr, UPInt size, int a, const char *b, int c, const char *d)
+{
+    int *p = (int *)ptr;
+    if (!g_pGDebugSysAlloc)
+        g_pGDebugSysAlloc = GMemory::GetAllocator();
+    if (!p)
+    {
+        void *result = g_pGDebugSysAlloc->Alloc(size + 12);
+        return GAllocList::AddBlockLocked(result, size, a, b, c, d);
+    }
+    if (!size)
+    {
+        int *base = p - 2;
+        AllocListLock.GetLock()->Lock();
+        if (GFC_pAllocList)
+            GFC_pAllocList->RemoveBlock((UByte *)base, a);
+        AllocListLock.GetLock()->Unlock();
+        g_pGDebugSysAlloc->Free(base);
+        return 0;
+    }
+    GAllocList::AllocInfo *old = (GAllocList::AllocInfo *)p[-2];
+    void *result = g_pGDebugSysAlloc->Realloc(p - 2, size + 12);
+    if (!result)
+        return 0;
+    return GAllocList::Update(old, result, size, a, b, c, d);
+}
+
+// FUNCTION: 0x0041B750
+void *GDebugAllocator::AllocAligned(UPInt a0, UPInt a1, UPInt a2, int a3, const char *a4, int a5, const char *a6)
+{
+    if (g_pGDebugSysAlloc == 0)
+        g_pGDebugSysAlloc = GMemory::GetAllocator();
+    void *r = g_pGDebugSysAlloc->AllocAligned(a0 + 4, a1, a2 + 8);
+    if (r == 0)
+        return r;
+    return GAllocList::AddBlockLocked(r, a0, a3, a4, a5, a6);
 }
 
 // FUNCTION: 0x0041B1B0
@@ -700,22 +917,13 @@ void GAllocList::RemoveBlock(UByte *oldMemArg, int blocktypeArg)
         FreeList();
 }
 
-// FUNCTION: 0x0041B2F0
-GStandardBlockAllocator::GStandardBlockAllocator()
+// FUNCTION: 0x0041B2D0
+const GAllocatorStats *GDebugAllocator::GetStats() const
 {
-    GMemUtil::Set(&Stats, 0, sizeof(GAllocatorStats));
+    if (!g_pGDebugSysAlloc)
+        g_pGDebugSysAlloc = GMemory::GetAllocator();
+    return g_pGDebugSysAlloc->GetStats();
 }
-
-// FUNCTION: 0x0041B310
-GStandardAllocator::GStandardAllocator() : Lock(400)
-{
-    memset(&Stats, 0, sizeof(Stats));
-    InitBlockTable();
-    pBlockAllocator = 0;
-    pSystemAllocator = 0;
-}
-
-// FUNCTION: 0x0041B360 GStandardAllocator::GetStats
 
 void GAllocList::DumpBlocks()
 {
@@ -755,104 +963,8 @@ void GAllocList::DumpBlocks()
     GFC_DEBUG_ERROR2(1, "Total memory leaked: %d bytes in %d allocations", leakedBytesVar, leakedAllocsVar);
 }
 
-// FUNCTION: 0x0041B3A0
-GAllocList::AllocInfo *GAllocList::AllocInfoNode()
+// FUNCTION: 0x00AD5B90
+void FUN_00AD5B90()
 {
-    if (!pFree)
-    {
-        GAllocator *infoAllocatorVar = GMemory::GetBlockAllocator();
-        AllocInfoBlock *blockVar = (GAllocList::AllocInfoBlock *)infoAllocatorVar->Alloc(sizeof(AllocInfoBlock));
-        if (!blockVar)
-        {
-
-            return 0;
-        }
-
-        blockVar->pPrev = pBlocks;
-        pBlocks = blockVar;
-
-        for (UInt iVar = 0; iVar < BlockInfoCount; iVar++)
-            FreeInfoNode(&pBlocks->Info[iVar]);
-    }
-
-    AllocInfo *nodeVar = pFree;
-    pFree = (AllocInfo *)pFree->pNext;
-    return nodeVar;
-}
-
-// FUNCTION: 0x0041B400
-void GAllocList::AddBlock(UByte *newArg, UPInt sizeArg, int blocktypeArg, const char *filenameArg, int lineArg,
-                          const char *classnameArg)
-{
-    if (!newArg)
-        return;
-
-#ifdef GFC_BUILD_DEBUG
-
-    memset(newArg + Alloc_HeadSize, 0xBB, sizeArg);
-#endif
-
-    if (!blocktypeArg)
-    {
-        *((AllocInfo **)newArg) = 0;
-        return;
-    }
-
-    AddCanaries(newArg, sizeArg);
-
-    AllocInfo *infoVar = AllocInfoNode();
-
-    infoVar->pBlock = newArg;
-    infoVar->Size = sizeArg;
-    infoVar->BlockType = blocktypeArg;
-    infoVar->Line = lineArg;
-    infoVar->pFilename = filenameArg;
-    infoVar->pClassname = classnameArg;
-    infoVar->pNext = 0;
-
-    *((AllocInfo **)newArg) = infoVar;
-
-    infoVar->AddToList(&Allocations);
-}
-
-// FUNCTION: 0x0041B560
-void *GAllocList::AddBlockLocked(void *newArg, UPInt sizeArg, int blocktypeArg, const char *filenameArg, int lineArg,
-                                 const char *classnameArg)
-{
-    GLock::Locker lockVar(AllocListLock.GetLock());
-
-    if (!GFC_pAllocList)
-        AllocList();
-    GFC_pAllocList->AddBlock((UByte *)newArg, sizeArg, blocktypeArg, filenameArg, lineArg, classnameArg);
-
-    return ((UByte *)newArg) + Alloc_HeadSize;
-}
-
-// FUNCTION: 0x0041B5C0
-void *GAllocList::Update(AllocInfo *infoArg, void *newMemArg, UPInt sizeArg, int blocktypeArg, const char *filenameArg,
-                         int lineArg, const char *classnameArg)
-{
-    UByte *newVar = (UByte *)newMemArg;
-
-    if (!blocktypeArg)
-    {
-        *((AllocInfo **)newVar) = 0;
-        return newVar + Alloc_HeadSize;
-    }
-
-    if (!infoArg)
-    {
-        return AddBlockLocked(newVar, sizeArg, blocktypeArg, filenameArg, lineArg, classnameArg);
-    }
-
-    GASSERT(newVar != 0);
-
-    GASSERT(*((AllocInfo **)newVar) == infoArg);
-
-    infoArg->pBlock = newVar;
-    infoArg->Size = sizeArg;
-
-    AddCanaries(newVar, sizeArg);
-
-    return newVar + Alloc_HeadSize;
+    new (&GUI::g_scaleformDebugAllocator) GDebugAllocator;
 }

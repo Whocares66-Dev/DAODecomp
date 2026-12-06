@@ -2,7 +2,7 @@
 // The reference-count implementations a GRefCountBaseImpl points at: none (an
 // object not owned by counting), normal, and thread-safe.
 #include "gfx/GRefCount.h"
-#include <windows.h>
+#include "gfx/GAtomic.h"
 
 static void GFASTCALL GRefCountImpl_AddRefNull(GRefCountBaseImpl *pbase)
 {
@@ -116,13 +116,13 @@ GWeakPtrProxy *GRefCountBaseImpl::CreateWeakProxy() const
 // FUNCTION: 0x00419120
 void GFASTCALL GRefCountImpl_AddRefThreadSafe(GRefCountBaseImpl *pbase)
 {
-    InterlockedExchangeAdd((volatile LONG *)&pbase->RefCount, 1);
+    GAtomicOps<SInt>::ExchangeAdd_NoSync(&pbase->RefCount, 1);
 }
 
 // FUNCTION: 0x00419130
 void GFASTCALL GRefCountImpl_ReleaseThreadSafe(GRefCountBaseImpl *pbase, UInt flags)
 {
     GUNUSED(flags);
-    if (InterlockedExchangeAdd((volatile LONG *)&pbase->RefCount, -1) - 1 == 0)
+    if ((GAtomicOps<SInt>::ExchangeAdd_NoSync(&pbase->RefCount, -1) - 1) == 0)
         delete pbase;
 }

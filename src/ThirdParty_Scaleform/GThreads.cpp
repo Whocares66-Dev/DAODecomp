@@ -6,6 +6,8 @@
 #include "gfx/GTimer.h"
 #include "GSemaphoreWaitableIncrement.h"
 
+// FUNCTION: 0x00416D60 GLock::Locker::~Locker
+
 // FUNCTION: 0x00416D70 GNewOverrideBase::operator delete
 
 // FUNCTION: 0x00416D80 GRefCountBaseImpl::operator new
@@ -31,6 +33,19 @@ struct GAcquireInterface_AcquireList
             GFREE(pList);
     }
 };
+
+// FUNCTION: 0x00417290
+GDefaultAcquireInterface *GDefaultAcquireInterface::GetDefaultAcquireInterface()
+{
+    static GDefaultAcquireInterface s_instance;
+    return &s_instance;
+}
+
+// FUNCTION: 0x004172C0
+GAcquireInterface *GWaitable::GetAcquireInterface()
+{
+    return GDefaultAcquireInterface::GetDefaultAcquireInterface();
+}
 
 // FUNCTION: 0x00416E40
 GAcquireInterface_AcquireList::GAcquireInterface_AcquireList(GWaitable **pwaitList, UInt waitCount)
@@ -333,19 +348,6 @@ GAcquireInterface *GSemaphore::GetAcquireInterface()
     return this;
 }
 
-// FUNCTION: 0x00417290
-GDefaultAcquireInterface *GDefaultAcquireInterface::GetDefaultAcquireInterface()
-{
-    static GDefaultAcquireInterface s_instance;
-    return &s_instance;
-}
-
-// FUNCTION: 0x004172C0
-GAcquireInterface *GWaitable::GetAcquireInterface()
-{
-    return GDefaultAcquireInterface::GetDefaultAcquireInterface();
-}
-
 // *** GEvent
 
 // FUNCTION: 0x004172D0 garray<GWaitable::HandlerStruct>::resize_impl
@@ -466,164 +468,6 @@ bool GEvent::TryAcquireCancel()
 void GSemaphoreWaitableIncrement_SemaphoreHandler(void *pdata)
 {
     ((GSemaphoreWaitableIncrement *)pdata)->CallWaitHandlers();
-}
-
-// FUNCTION: 0x004176B0
-void GWaitable::HandlerArray::Release()
-{
-    if (--RefCount == 0)
-        delete this;
-}
-
-SInt GSemaphore::GetMaxValue() const
-{
-    return MaxValue;
-}
-
-SInt GSemaphore::GetValue() const
-{
-    return Value;
-}
-
-// FUNCTION: 0x004176F0
-GWaitable::~GWaitable() throw()
-{
-    if (pHandlers)
-        pHandlers->Release();
-}
-
-// FUNCTION: 0x00417710
-GEvent::GEvent(bool setInitially, bool multiWait) throw()
-    : GWaitable(multiWait), StateMutex(true, false), StateWaitCondition()
-{
-    State = setInitially;
-    Temporary = 0;
-}
-
-// FUNCTION: 0x00417760
-GEvent::~GEvent() throw()
-{
-}
-
-// FUNCTION: 0x00417790
-void GEvent::PulseEvent()
-{
-    StateMutex.Lock();
-    State = true;
-    Temporary = true;
-    StateWaitCondition.Notify();
-    HandlerArray *handlers = pHandlers;
-    HandlerArray *held = 0;
-    if (handlers)
-    {
-        handlers->AddRef();
-        held = handlers;
-    }
-    StateMutex.Unlock();
-    if (held)
-    {
-        held->CallWaitHandlers();
-        held->Release();
-    }
-}
-
-// FUNCTION: 0x004177F0
-GSemaphore::GSemaphore(SInt maxValue, bool multiWait) : GWaitable(multiWait), ValueMutex(true, false)
-{
-    MaxValue = maxValue;
-    Value = 0;
-}
-
-// FUNCTION: 0x00417840
-GSemaphore::~GSemaphore()
-{
-}
-
-// FUNCTION: 0x00417870
-bool GSemaphore::ReleaseSemaphore(SInt count)
-{
-    if (count != 0)
-    {
-        ValueMutex.Lock();
-        if (Value - count >= 0)
-            Value -= count;
-        else
-            Value = 0;
-        if (count == 1)
-            ValueWaitCondition.Notify();
-        else
-            ValueWaitCondition.NotifyAll();
-        CallableHandlers handlers;
-        GetCallableHandlers(&handlers);
-        ValueMutex.Unlock();
-        handlers.CallWaitHandlers();
-    }
-    return true;
-}
-
-// FUNCTION: 0x004178F0
-SInt GSemaphore::operator--(SInt)
-{
-    ValueMutex.Lock();
-    if (Value > 0)
-        --Value;
-    ValueWaitCondition.Notify();
-    CallableHandlers handlers;
-    GetCallableHandlers(&handlers);
-    ValueMutex.Unlock();
-    handlers.CallWaitHandlers();
-    return Value;
-}
-
-// FUNCTION: 0x00417950
-SInt GSemaphore::operator-=(SInt count)
-{
-    ValueMutex.Lock();
-    if (Value - count >= 0)
-        Value -= count;
-    else
-        Value = 0;
-    ValueWaitCondition.NotifyAll();
-    CallableHandlers handlers;
-    GetCallableHandlers(&handlers);
-    ValueMutex.Unlock();
-    handlers.CallWaitHandlers();
-    return Value;
-}
-
-// FUNCTION: 0x004179C0
-bool GSemaphore::TryAcquireCancel()
-{
-    return ReleaseSemaphore(1);
-}
-
-// FUNCTION: 0x004179D0
-GSemaphoreWaitableIncrement::GSemaphoreWaitableIncrement(GSemaphore *psemaphore, SInt count) throw()
-    : GWaitable(1), pSemaphore(psemaphore), Count(count)
-{
-    psemaphore->AddWaitHandler(GSemaphoreWaitableIncrement_SemaphoreHandler, this);
-}
-
-// FUNCTION: 0x00417A20
-GSemaphoreWaitableIncrement::~GSemaphoreWaitableIncrement() throw()
-{
-    pSemaphore->RemoveWaitHandler(GSemaphoreWaitableIncrement_SemaphoreHandler, this);
-}
-
-// *** GSemaphoreWaitableIncrement
-
-// FUNCTION: 0x00417A50
-bool GSemaphoreWaitableIncrement::TryAcquireCancel()
-{
-    if (!pSemaphore)
-        return 0;
-    return pSemaphore->ReleaseSemaphore(Count);
-}
-
-// FUNCTION: 0x00417A70
-GWaitable *GSemaphore::CreateWaitableIncrement(SInt count)
-{
-    return new GSemaphoreWaitableIncrement(this, count);
 }
 
 // FUNCTION: 0x00417BA0
@@ -749,6 +593,13 @@ void GAcquireInterface_OneOfMultipleWaitHandler(void *pdata)
     }
 }
 
+// FUNCTION: 0x00418100
+bool GWaitable::Acquire(UInt delay)
+{
+    GWaitable *waitable = this;
+    return GAcquireInterface::AcquireOneOfMultipleObjects(&waitable, 1, delay) == 0;
+}
+
 // FUNCTION: 0x00417F10
 SInt GAcquireInterface::AcquireOneOfMultipleObjects(GWaitable **pwaitList, UInt waitCount, UInt delay)
 {
@@ -794,12 +645,6 @@ SInt GAcquireInterface::AcquireOneOfMultipleObjects(GWaitable **pwaitList, UInt 
     return result;
 }
 
-// The exe folds this with GSemaphore::GetAcquireInterface (0x00417280).
-GAcquireInterface *GSemaphoreWaitableIncrement::GetAcquireInterface()
-{
-    return this;
-}
-
 // FUNCTION: 0x00418060
 void GEvent::SetEvent()
 {
@@ -822,11 +667,195 @@ void GEvent::SetEvent()
     }
 }
 
-// FUNCTION: 0x00418100
-bool GWaitable::Acquire(UInt delay)
+// FUNCTION: 0x004176B0
+void GWaitable::HandlerArray::Release()
 {
-    GWaitable *waitable = this;
-    return GAcquireInterface::AcquireOneOfMultipleObjects(&waitable, 1, delay) == 0;
+    if (--RefCount == 0)
+        delete this;
+}
+
+SInt GSemaphore::GetMaxValue() const
+{
+    return MaxValue;
+}
+
+SInt GSemaphore::GetValue() const
+{
+    return Value;
+}
+
+// FUNCTION: 0x004176F0
+GWaitable::~GWaitable() throw()
+{
+    if (pHandlers)
+        pHandlers->Release();
+}
+
+// FUNCTION: 0x00417710
+GEvent::GEvent(bool setInitially, bool multiWait) throw()
+    : GWaitable(multiWait), StateMutex(true, false), StateWaitCondition()
+{
+    State = setInitially;
+    Temporary = 0;
+}
+
+// FUNCTION: 0x00417760
+GEvent::~GEvent() throw()
+{
+}
+
+// FUNCTION: 0x00417790
+void GEvent::PulseEvent()
+{
+    StateMutex.Lock();
+    State = true;
+    Temporary = true;
+    StateWaitCondition.Notify();
+    HandlerArray *handlers = pHandlers;
+    HandlerArray *held = 0;
+    if (handlers)
+    {
+        handlers->AddRef();
+        held = handlers;
+    }
+    StateMutex.Unlock();
+    if (held)
+    {
+        held->CallWaitHandlers();
+        held->Release();
+    }
+}
+
+// FUNCTION: 0x004177F0
+GSemaphore::GSemaphore(SInt maxValue, bool multiWait) : GWaitable(multiWait), ValueMutex(true, false)
+{
+    MaxValue = maxValue;
+    Value = 0;
+}
+
+// FUNCTION: 0x00417840
+GSemaphore::~GSemaphore()
+{
+}
+
+// FUNCTION: 0x00417870
+bool GSemaphore::ReleaseSemaphore(SInt count)
+{
+    if (count != 0)
+    {
+        ValueMutex.Lock();
+        if (Value - count >= 0)
+            Value -= count;
+        else
+            Value = 0;
+        if (count == 1)
+            ValueWaitCondition.Notify();
+        else
+            ValueWaitCondition.NotifyAll();
+        HandlerArray *handlers = pHandlers;
+        HandlerArray *held = 0;
+        if (handlers)
+        {
+            handlers->AddRef();
+            held = handlers;
+        }
+        ValueMutex.Unlock();
+        if (held)
+        {
+            held->CallWaitHandlers();
+            held->Release();
+        }
+    }
+    return true;
+}
+
+// FUNCTION: 0x004178F0
+SInt GSemaphore::operator--(SInt)
+{
+    ValueMutex.Lock();
+    if (Value > 0)
+        --Value;
+    ValueWaitCondition.Notify();
+    HandlerArray *handlers = pHandlers;
+    HandlerArray *held = 0;
+    if (handlers)
+    {
+        handlers->AddRef();
+        held = handlers;
+    }
+    ValueMutex.Unlock();
+    if (held)
+        held->CallWaitHandlers();
+    SInt val = Value;
+    if (held)
+        held->Release();
+    return val;
+}
+
+// FUNCTION: 0x00417950
+SInt GSemaphore::operator-=(SInt count)
+{
+    ValueMutex.Lock();
+    if (Value - count >= 0)
+        Value -= count;
+    else
+        Value = 0;
+    ValueWaitCondition.NotifyAll();
+    HandlerArray *handlers = pHandlers;
+    HandlerArray *held = 0;
+    if (handlers)
+    {
+        handlers->AddRef();
+        held = handlers;
+    }
+    ValueMutex.Unlock();
+    if (held)
+        held->CallWaitHandlers();
+    SInt val = Value;
+    if (held)
+        held->Release();
+    return val;
+}
+
+// FUNCTION: 0x004179C0
+bool GSemaphore::TryAcquireCancel()
+{
+    return ReleaseSemaphore(1);
+}
+
+// FUNCTION: 0x004179D0
+GSemaphoreWaitableIncrement::GSemaphoreWaitableIncrement(GSemaphore *psemaphore, SInt count) throw()
+    : GWaitable(1), pSemaphore(psemaphore), Count(count)
+{
+    psemaphore->AddWaitHandler(GSemaphoreWaitableIncrement_SemaphoreHandler, this);
+}
+
+// FUNCTION: 0x00417A20
+GSemaphoreWaitableIncrement::~GSemaphoreWaitableIncrement() throw()
+{
+    pSemaphore->RemoveWaitHandler(GSemaphoreWaitableIncrement_SemaphoreHandler, this);
+}
+
+// *** GSemaphoreWaitableIncrement
+
+// FUNCTION: 0x00417A50
+bool GSemaphoreWaitableIncrement::TryAcquireCancel()
+{
+    if (!pSemaphore)
+        return 0;
+    return pSemaphore->ReleaseSemaphore(Count);
+}
+
+// FUNCTION: 0x00417A70
+GWaitable *GSemaphore::CreateWaitableIncrement(SInt count)
+{
+    return new GSemaphoreWaitableIncrement(this, count);
+}
+
+// The exe folds this with GSemaphore::GetAcquireInterface (0x00417280).
+GAcquireInterface *GSemaphoreWaitableIncrement::GetAcquireInterface()
+{
+    return this;
 }
 
 // FUNCTION: 0x00507270
