@@ -1481,6 +1481,8 @@ void CClientOptions::RegisterClass()
     }
 }
 
+// FUNCTION: 0x005E7D80 std::vector<ECBase::ECDynArray<ECBase::ECString>>::resize
+
 // FUNCTION: 0x005E7DD0
 CClientOptions::CClientOptions()
     : screenResList(ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString> >(0)),
