@@ -583,6 +583,13 @@ void *Gff4::BlockRef::GetGenericListElement(void *out, unsigned int index)
     return out;
 }
 
+static __forceinline const Gff4::Field *FieldsData(const ECBase::ECDynArray<Gff4::Field> &f)
+{
+    if (!f.empty())
+        return &*f.begin();
+    return 0;
+}
+
 static __forceinline Gff4::TemplateView MakeTemplateView(Gff4::Template &entry)
 {
     Gff4::TemplateView view;
@@ -1140,6 +1147,8 @@ bool RootedFile::Write(ECBase::ECDynArray<unsigned char> &output)
     return true;
 }
 
+// FUNCTION: 0x004DC000 Map<unsigned int,Gff4::Block *>::Map<unsigned int,Gff4::Block *>
+
 // From src/Resources/0x004DC150_Gff4_Template_AddField_int_int_int.cpp
 // FUNCTION: 0x004DC000 Map<unsigned int,Gff4::Block *>::Map<unsigned int,Gff4::Block *>
 
@@ -1437,7 +1446,7 @@ bool Gff4::Block::ShiftData(unsigned int pos, int delta)
             }
             static_cast<BlockChildMap *>(children)->Next(i);
         }
-        delete static_cast<BlockChildMap *>(children);
+        delete static_cast<Map<unsigned int, Block *> *>(children);
         children = kept;
         if (kept->entries.empty())
         {

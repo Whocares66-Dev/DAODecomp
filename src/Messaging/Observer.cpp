@@ -2,6 +2,7 @@
 #include "Messages/Observer.h"
 #include "Messages/Observable.h"
 #include "ECBase/ECDynArray.h"
+#include "Gff4/FlatFile.h"
 #include "Multithreading/ScopedLock.h"
 // VC8 intrin.h and the Platform SDK disagree on volatile for these intrinsics.
 #define _interlockedbittestandset _dao_intrin_bittestandset
