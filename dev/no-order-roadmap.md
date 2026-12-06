@@ -783,3 +783,51 @@ counts carry noise; the local lockstep count is the cleaner signal.
   `KeyedEntryList::s_entries`, `FormPackage::s_slots`); FormPackage.cpp (Game) belongs to it too.
 - Emitters replaced by natural definers: 0x00827140 (`_Hash::insert` of PhysicsScene's material table), 0x00830ED0,
   0x00820EA0, 0x00820F10, 0x00819920; verification factories and `g_triggerReportForVtable` removed.
+
+## 18. Progress: Animation / Physics / Resources, second pass (w23-tu-anim2, 2026-12-05)
+
+Measured with `no_order_audit.py --strategies smart_non_stray`, both links with the same `--libobjs` copy
+(`build/pinned/libobjs`) and the same tu map; measuring link before and after: 25,236 identical / 17
+equivalent / 0 differs, name_splits 2 (both pre-existing: Fesl 0x004409A0, `ECDynArray<Waypoint>::s_default`).
+
+| smart_non_stray | before | after |
+|---|---:|---:|
+| exact / in_order / runs / runs>=16 / comb runs>=16 | 9 / 17,744 / 11,043 / 4,316 / 5,662 | 54 / 17,771 / 11,027 / 4,254 / 5,679 |
+| Anim/Physics/D3D/Input: in_order / runs>=16 / comb runs>=16 / net shift | 1,147 / 141 / 193 / -12,880 B | 1,162 / 156 / 217 / -8,608 B |
+| Renderer/Online/Resources/GUI-Engine: runs>=16 / net shift | 651 / +6,592 B | 713 / +992 B |
+
+The Game and Scaleform bands lose runs>=16 (1,840 -> 1,777, 605 -> 516) with no source change there: ICF
+keepers move with the object list (50 of the 54 exact VAs are accidental).
+
+- **PhysicsScene holds VariableSetPool and the material table's `hash_map::operator[]`.** With the pool's
+  bodies in the unit the five SetActor*/MoveActorGlobalPose/SetClothParameter callers match in their plain
+  shape: `Release(&set)` on the set itself and `variableSets.push_back(set)`; the `tmp`/`queued` copies were
+  what the separate-unit build needed. CreateMaterial matches with the natural `operator[]` instance when
+  it keeps `NxMaterialIndex nxIndex = material->getMaterialIndex(); unsigned int index = nxIndex;` (the
+  exe's double `movzx`); the body-less specialization and its `param` reuse are gone. Both are VC8 treating
+  an implicitly-inline template member (even uninlined) differently from an external function in the
+  caller's register/frame allocation, not decl-count. The address library calls the pool `ChunkPool<T>`
+  (`include/ChunkPool.h`, same layout); folding `VariableSetPool.h` into it is header work.
+- **AnimBase / AnimationManager** restored by `tu_restore` (in-file order only); pragma pairs balanced.
+- **Emitters.** `~TriggerEventObj` 0x00838DD0 is inline in its header (only onTrigger's unwind funclets call
+  it); `~PartLookAtController` 0x0069FC90 is emitted by CCCreature's unit (vftable); `~PNGFileAccess`
+  0x00720750/0x00720760 are GUIScreenshots' leading COMDATs (inline dtor once in `PNGFileAccess.h`, six
+  private copies removed); `swprintf` 0x004BF090 is the CRT inline, first used by ECLog right before
+  `ECLog::ECLog` (tu_map's Resource cut is one function late); `DirectoryEntry::DirectoryEntry` 0x00401C50 is
+  EclipseGame_Main's COMDAT (a plain definition collides, LNK2005, with every unit's inline copy; the
+  measuring link's `/FORCE:MULTIPLE` hides this, the audit link shows it). Block, BlockRef, File,
+  ModuleResourceManagerCtor emitters and seven dangling emitter declarations were not needed.
+  Kept: `NxEffectorDesc` 0x00837750/0x00837760 -- their only users are NxuStream2's (funclet of 0x008C2C78,
+  vftable ref at 0x008C5D97), but the exe keeps the PhysX-conversions object's copies, so a function the
+  link removed built an `NxSpringAndDamperEffectorDesc` there; the stand-in moved into
+  `PhysicsNxConversions.cpp` at that position. Not done: `PhysX_unit_01.cpp`'s `NxTriangleMeshShapeDesc`.
+- **STL holding units.** ErfSource's `ECHashMap::Previous`/`erase` (0x004D0AD0/0x004D0B30) are instantiated by
+  ErfSource itself (name-only there). Left: `ECList<DirectoryEntry>::front` 0x005D7080 (CClientExoApp's
+  object), `ECList<void*>::erase` 0x0062ABC0 and `pair<list<void*>::iterator,bool>` (CreatureAbilities'
+  object), `list<void*>::push_back` (still needed; AnimationManager's restore did not change its emission).
+- **RigidBodyPrototype object** is 0x0081B930..0x0081CCE0: its deleting destructor 0x0081C450 follows
+  SplitByShape, and the unit with the constructor (vftable) emits it; merged into `PhysicsUserRecord.cpp`
+  (`#define WIN32` now first, so the NX_CALL_CONV check passes).
+- **CNetLayer** (tu_map 0x00A40740..0x00A454D0) is four objects, not one: the files are contiguous blocks
+  with no interleaving (Internal 0x00A40740, Window 0x00A417C0, BufferPool 0x00A42E70, InternalWin32
+  0x00A43760) and CNetLayerWindow alone needs `/EHs`.
