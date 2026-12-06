@@ -1,4 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
+// The sprite object of GFx 2.2.61 (exe 0x00964D90..0x0096EB80), functions in exe order: GFxSprite, GFxSpriteDef,
+// the movie clip's ActionScript object and prototype, and the header-inline COMDATs the object emits first.
 #include "gfx/GFxSprite.h"
 #include "gfx/GFxRectangle.h"
 #include "gfx/GFxAction.h"
@@ -51,6 +53,28 @@ bool GFxSpriteDef::DefPointTestLocal(const GPointF &ptArg, bool testShapeArg, co
     GUNUSED3(ptArg, testShapeArg, instArg);
     return false;
 }
+
+#include "gfx/GRefCount.h"
+
+#include "gfx/GFxPlayerImpl.h"
+
+static __forceinline GFx_TagLoaderFunction FindSpriteTagLoader(UInt tag)
+{
+    if (tag < GFxTag_SWF_TagTableEnd)
+        return GFx_SWF_TagLoaderTable[tag];
+
+    // The game's table extends through DefineCompactedFont (1005).
+    extern GFx_TagLoaderFunction GFx_GFX_TagLoaderTable[];
+    const UInt defineCompactedFont = 1005;
+    if (tag - GFxTag_GFX_TagTableBegin <= defineCompactedFont - GFxTag_GFX_TagTableBegin)
+        return GFx_GFX_TagLoaderTable[tag - GFxTag_GFX_TagTableBegin];
+
+    return 0;
+}
+
+#include "GFile.h"
+#include "gfx/GMemory.h"
+#include "gfx/GFxCharacter.h"
 
 // FUNCTION: 0x00964D90 GFxASCharacter::SetFocusRectFlag
 
@@ -664,6 +688,13 @@ void GFx_SpriteLoadVariables(const GASFnCall &fnArg)
     }
 }
 
+// FUNCTION: 0x00965B00
+void GASMovieClipObject::commonInit()
+{
+    DynButtonHandlerCount = 0;
+    HasButtonHandlers = 0;
+}
+
 // FUNCTION: 0x00965B10
 static bool IsButtonEventName(GASStringContext *scArg, const GASString &nameArg)
 {
@@ -721,6 +752,8 @@ void GASMovieClipProto::GlobalCtor(const GASFnCall &fnArg)
     else
         fnArg.Result->SetUndefined();
 }
+
+// FUNCTION: 0x00965C70 GFxLogBase<GASEnvironment>::`scalar deleting destructor'
 
 // rendererString: keeps the string and points the renderer data at it.
 // FUNCTION: 0x00965C90
@@ -1293,6 +1326,31 @@ void GFx_SpriteCurveTo(const GASFnCall &fnArg)
         spriteVar->CurveTo(cxVar, cyVar, axVar, ayVar);
     }
 }
+
+// FUNCTION: 0x00966E00
+bool GASMovieClipObject::ActsAsButton() const
+{
+    if ((DynButtonHandlerCount != 0) || HasButtonHandlers)
+        return true;
+    for (GASObject *protoVar = pProto; protoVar != 0; protoVar = protoVar->Get__proto__())
+    {
+        if (pProto->GetObjectType() == Object_MovieClipObject)
+        {
+
+            GASMovieClipProto *rotoVar = static_cast<GASMovieClipProto *>(protoVar);
+            return rotoVar->ActsAsButton();
+        }
+    }
+    return false;
+}
+
+// FUNCTION: 0x00966E50 GFxLogBase<GFxCharacter>::LogError
+
+// FUNCTION: 0x00966E90 GFxLogBase<GFxCharacter>::LogWarning
+
+// FUNCTION: 0x00966ED0 GFxLogBase<GFxCharacter>::LogScriptError
+
+// FUNCTION: 0x00966F30 GASMovieClipObject::GetSprite
 
 // Runs the tags of one frame: state-only (no actions) when seeking, skipping
 // the remove tags when asked.
@@ -2659,6 +2717,14 @@ bool GASMovieClipObject::SetMemberRaw(GASStringContext *psc, const GASString &na
     return GASObject::SetMemberRaw(psc, name, val, flags);
 }
 
+// Initializes settings and retains three optional references.
+
+// FUNCTION: 0x0096A330 GASPrototype<GASMovieClipObject,GASEnvironment>::InitFunctionMembers
+
+// FUNCTION: 0x0096A440 GASPrototype<GASMovieClipObject,GASEnvironment>::SetConstructor
+
+// FUNCTION: 0x0096A4B0 std::garray<GFxDisplayList::DisplayEntry>::resize_impl
+
 // NONMATCHING: 22 bytes differ; esi/edi register swap between this and ActionEntry pointer
 // FUNCTION: 0x0096A590
 void GFxSprite::ExecuteFrame0Events()
@@ -2852,6 +2918,60 @@ void GFx_SpriteStartDrag(const GASFnCall &fnArg)
     spriteVar->GetMovieRoot()->SetDragState(stVar);
 }
 
+// FUNCTION: 0x0096AE60
+void GFxSpriteDef::Read(GFxLoadProcess *load, GFxResourceId characterId)
+{
+    GFxStream *stream = load->GetStream();
+    UInt32 tagEnd = stream->GetTagEndPosition();
+    load->EnterSpriteDef(this);
+
+    FrameCount = stream->ReadU16();
+    if (FrameCount < 1)
+        FrameCount = 1;
+    Playlist.resize(FrameCount);
+    stream->LogParse("  frames = %d\n", FrameCount);
+    LoadingFrame = 0;
+
+    while ((UInt32)stream->Tell() < tagEnd)
+    {
+        GFxTagInfo tag;
+        GFxTagType type = stream->OpenTag(&tag);
+        if (type == GFxTag_EndFrame)
+        {
+            if (LoadingFrame == (int)Playlist.size())
+                Playlist.resize(Playlist.size() + 1);
+
+            load->CommitFrameTags();
+            stream->LogParse("  ShowFrame (sprite, char id = %d)\n", characterId.GetIdIndex());
+            ++LoadingFrame;
+        }
+        else if (GFx_TagLoaderFunction loader = FindSpriteTagLoader(type))
+        {
+            loader(load, tag);
+        }
+        else
+        {
+            stream->LogParse("*** no tag loader for type %d\n", type);
+        }
+
+        stream->CloseTag();
+    }
+
+    if (load->FrameTagsAvailable())
+        load->CommitFrameTags();
+
+    load->LeaveSpriteDef();
+    stream->LogParse("  -- sprite END, char id = %d --\n", characterId.GetIdIndex());
+}
+
+// FUNCTION: 0x0096B000
+void GFxSpriteDef::InitEmptyClipDef()
+{
+
+    FrameCount = 1;
+    Playlist.resize(FrameCount);
+}
+
 // FUNCTION: 0x0096B020
 void GFxSprite::CalcDisplayListHitTestMaskArray(GTL::garray<UByte> *hitTestArg, const GPointF &ptArg,
                                                 bool testShapeArg) const
@@ -2887,6 +3007,20 @@ void GFxSprite::CalcDisplayListHitTestMaskArray(GTL::garray<UByte> *hitTestArg, 
                 kVar++;
             }
             iVar = kVar - 1;
+        }
+    }
+}
+
+// FUNCTION: 0x0096B120
+void GASMovieClipObject::ForceShutdown()
+{
+
+    for (MemberHash::iterator iterVar = Members.begin(); iterVar != Members.end(); ++iterVar)
+    {
+        GASValue &valueVar = iterVar->second.Value;
+        if (valueVar.IsFunction())
+        {
+            valueVar.V.FunctionValue.SetLocalFrame(0);
         }
     }
 }
@@ -2941,6 +3075,10 @@ void GFxSprite::FillTabableArray(GTL::garray<GPtr<GFxASCharacter> > &arrayArg, b
 }
 
 // FUNCTION: 0x0096B3E0 std::ghash<GFxString,unsigned int,GFxString::NoCaseHashFunctor,std::ghash_node<GFxString,unsigned int,GFxString::NoCaseHashFunctor>,std::ghashset_cached_entry<GFxString,GFxString::NoCaseHashFunctor> >::get
+
+// FUNCTION: 0x0096B440 GASPagedStack<GASValue,32>::GASPagedStack<GASValue,32>
+
+// FUNCTION: 0x0096B4F0 GASPagedStack<GPtr<GASFunctionObject> >::GASPagedStack
 
 // The garray<GPtr<GFxSprite> > clear SetHitArea calls folds with
 // GFxMovieRoot's other GPtr arrays (0x00951840).
@@ -3127,8 +3265,40 @@ void GFxSprite::SetHitArea(GFxASCharacter *phitArea)
     }
 }
 
+// FUNCTION: 0x0096BC60 GASPagedStack<GASValue>::~GASPagedStack
+
 // FUNCTION: 0x0096BCD0 GASPagedStack<GPtr<GASFunctionObject>,32>::~GASPagedStack
 template GASPagedStack<GPtr<GASFunctionObject> >::~GASPagedStack();
+
+// FUNCTION: 0x0096BD40
+GFxSpriteDef::~GFxSpriteDef()
+{
+
+    UInt iVar;
+    for (iVar = 0; iVar < Playlist.size(); iVar++)
+        Playlist[iVar].DestroyTags();
+    delete pScale9Grid;
+}
+
+// FUNCTION: 0x0096BDE0 GFxSpriteDef::GetWidth
+
+// FUNCTION: 0x0096BE10 GFxSpriteDef::GetSWFFlags
+
+// FUNCTION: 0x0096BE20 GFxSpriteDef::GetLabeledFrame
+
+// FUNCTION: 0x0096BE40 GFxSpriteDef::GetResourceTypeCode
+
+// FUNCTION: 0x0096BE50 GFxSpriteDef::GetFrameRate
+
+// FUNCTION: 0x0096BE60 GFxSpriteDef::GetFileBytes
+
+// FUNCTION: 0x0096BE70 GFxSpriteDef::GetFileURL
+
+// FUNCTION: 0x0096BE80 GFxSpriteDef::SetLoadingPlaylistFrame
+
+// FUNCTION: 0x0096BEA0 GFxSpriteDef::GetPlaylist
+
+// FUNCTION: 0x0096BEC0 GFxSpriteDef::GetFrameRect
 
 // FUNCTION: 0x0096BEE0
 void GFx_FindClassAndInitializeClassInstance(const GASFnCall &fnArg)
@@ -3251,6 +3421,31 @@ GFxSpriteDef::GFxSpriteDef(GFxMovieDataDef *mdArg)
     : pMovieDef(mdArg), FrameCount(0), LoadingFrame(0), pScale9Grid(0), ButtonFrameFlags(0)
 {
     GASSERT(pMovieDef);
+}
+
+// FUNCTION: 0x0096C6C0 GFxSpriteDef::`scalar deleting destructor'
+
+// FUNCTION: 0x0096C6E0 std::ghash_set::set
+
+// FUNCTION: 0x0096C750
+GASEnvironment::GASEnvironment()
+    : Target(0), IsInvalidTarget(false), pASLogger(NULL), Exception(GASValue::UNSET), ExecDepth(0), InFinally(0)
+{
+}
+
+// FUNCTION: 0x0096C7F0
+inline __declspec(noinline) GASEnvironment::~GASEnvironment()
+{
+}
+
+// FUNCTION: 0x0096C8C0 GASEnvironment::`scalar deleting destructor'
+
+// FUNCTION: 0x0096C8E0
+GASMovieClipObject::GASMovieClipObject(GASGlobalContext *gCtxtArg, GFxSprite *spriteArg) : pSprite(spriteArg)
+{
+    commonInit();
+    GASStringContext *scVar = spriteArg->GetASEnvironment()->GetSC();
+    Set__proto__(scVar, gCtxtArg->GetPrototype(GASBuiltin_MovieClip));
 }
 
 // FUNCTION: 0x0096C980
@@ -3437,6 +3632,37 @@ GFxSprite::~GFxSprite()
         pHitArea->Release();
 }
 
+// FUNCTION: 0x0096CFA0
+GASObject *GFxSprite::CreateASObject()
+{
+    if (!ASMovieClipObj)
+        ASMovieClipObj = *new GASMovieClipObject(GetGC(), this);
+    return ASMovieClipObj;
+}
+
+// FUNCTION: 0x0096D010
+GASObject *GFxSprite::GetASObject() const
+{
+    return const_cast<GFxSprite *>(this)->CreateASObject();
+}
+
+// FUNCTION: 0x0096D020 GASPrototype<GASMovieClipObject,GASEnvironment>::GASPrototype
+
+// FUNCTION: 0x0096D130 GASPrototype<GASMovieClipObject,GASEnvironment>::GetMemberRaw
+
+// FUNCTION: 0x0096D2F0 GASPrototype<GASMovieClipObject,GASEnvironment>::DoesImplement
+
+// FUNCTION: 0x0096D3C0 GASPrototype<GASMovieClipObject,GASEnvironment>::AddInterface
+
+// FUNCTION: 0x0096D530
+GFxCharacter *GFxSpriteDef::CreateCharacterInstance(GFxASCharacter *arentArg, GFxResourceId idArg,
+                                                    GFxMovieDefImpl *bindingImplArg)
+{
+
+    GFxSprite *siVar = new GFxSprite(this, bindingImplArg, arentArg->GetMovieRoot(), arentArg, idArg);
+    return siVar;
+}
+
 // FUNCTION: 0x0096D5B0
 bool GFxSprite::SetMemberRaw(GASStringContext *psc, const GASString &name, const GASValue &val,
                              const GASPropFlags &flags)
@@ -3450,6 +3676,20 @@ bool GFxSprite::SetMemberRaw(GASStringContext *psc, const GASString &name, const
     if (!ASMovieClipObj && !CreateASObject())
         return false;
     return ASMovieClipObj->SetMemberRaw(psc, name, val, flags);
+}
+
+// The exe's slot 54 holds the const slot's body (0x0096D010): the same code.
+GASObject *GFxSprite::GetASObject()
+{
+    return CreateASObject();
+}
+
+// FUNCTION: 0x0096D640
+void GFxSprite::SetHasButtonHandlers(bool has)
+{
+    GASMovieClipObject *movieClip = static_cast<GASMovieClipObject *>(CreateASObject());
+    if (movieClip)
+        movieClip->SetHasButtonHandlers(has);
 }
 
 // FUNCTION: 0x0096D660
@@ -3859,13 +4099,3 @@ void GFx_SpriteCreateTextField(const GASFnCall &fnArg)
     textChVar->SetStandardMember(GFxSprite::M_height, fnArg.Arg(5), false);
     fnArg.Result->SetAsCharacter(textChVar);
 }
-
-// Initializes settings and retains three optional references.
-
-// FUNCTION: 0x0096A330 GASPrototype<GASMovieClipObject,GASEnvironment>::InitFunctionMembers
-
-// FUNCTION: 0x0096A440 GASPrototype<GASMovieClipObject,GASEnvironment>::SetConstructor
-
-// FUNCTION: 0x0096D020 GASPrototype<GASMovieClipObject,GASEnvironment>::GASPrototype
-
-// FUNCTION: 0x0096D3C0 GASPrototype<GASMovieClipObject,GASEnvironment>::AddInterface

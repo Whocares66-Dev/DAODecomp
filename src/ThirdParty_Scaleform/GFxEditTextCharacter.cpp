@@ -5144,10 +5144,6 @@ GFxCharacter *GFxEditTextCharacterDef::CreateCharacterInstance(GFxASCharacter *p
     return new GFxEditTextCharacter(this, pbindingImpl, parent, id);
 }
 
-// FUNCTION: 0x0096D130 GASPrototype<GASTextFieldObject,GASEnvironment>::GetMemberRaw
-
-// FUNCTION: 0x0096D2F0 GASPrototype<GASTextFieldObject,GASEnvironment>::DoesImplement
-
 // FUNCTION: 0x0096F340 std::garray<GPoint<float> >::resize_impl
 
 // Shared ICF stub (0x005BDCF0).
