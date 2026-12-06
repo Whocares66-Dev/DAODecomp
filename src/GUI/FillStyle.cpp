@@ -65,7 +65,7 @@ extern float g_sceneFocalPlane;
 
 namespace Renderer
 {
-float g_effectDeltaTime;
+extern float g_effectDeltaTime;
 
 void CacheFrameParameters();
 
@@ -228,7 +228,7 @@ void *ResolveCamera(void *node);
 // Candidate for 0x004597B0 Renderer::SetClearColor.
 
 // From src/Rendering/0x0045C190_Renderer_SetDepthPassColorWrite.cpp
-unsigned char g_depthPassColorWrite = 1;
+extern unsigned char g_depthPassColorWrite;
 
 namespace Renderer
 {

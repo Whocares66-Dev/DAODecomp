@@ -12,9 +12,7 @@
 #include "Physics/PhysicsObject.h"
 #include "Physics/PhysicsActor.h"
 #include "Physics/PhysicsCloth.h"
-#include "Eclipse/IGraphicsInternal.h"
 #include "GraphicsStructures/Dependency.h"
-#include "Math/VectorUA4f.h"
 
 template __declspec(noinline) GraphicsStructures::ObjectNodeEmitter **ECBase::ECDynArray<
     GraphicsStructures::ObjectNodeEmitter *>::Begin();
@@ -27,50 +25,6 @@ template __declspec(noinline) GraphicsStructures::ObjectNode **ECBase::ECDynArra
 template __declspec(noinline) Physics::ShapeRef *ECBase::ECDynArray<Physics::ShapeRef>::Begin();
 template __declspec(noinline) Physics::ShapeRef *ECBase::ECDynArray<Physics::ShapeRef>::End();
 template __declspec(noinline) bool std::vector<GraphicsStructures::ObjectNodeEmitter *>::empty() const;
-
-extern Eclipse::IGraphicsInternal *g_graphics;
-
-// From
-// src/Rendering/0x005426E0_GraphicsStructures_Object_FindRootNodeByName.cpp
-// FUNCTION: 0x005426E0
-GraphicsStructures::ObjectNode *GraphicsStructures::Object::FindRootNodeByName(const ECBase::ECString *name)
-{
-    if (rootNode != 0)
-    {
-        return rootNode->FindNodeByName(name);
-    }
-    return 0;
-}
-
-// From src/Rendering/0x00546D10_GraphicsStructures_Object_RegisterBoneNode.cpp
-// FUNCTION: 0x00546D10
-void GraphicsStructures::Object::RegisterBoneNode(int index, ObjectNode *node)
-{
-    ECBase::ECString *name = reinterpret_cast<ECBase::ECString *>(node->GetName());
-    if (headBaseNodeIndex == -1)
-    {
-        bool eq = name->operator==(*(const ECBase::ECString *)GetHeadBaseNodeName());
-        if (eq)
-        {
-            headBaseNodeIndex = index;
-            goto done;
-        }
-    }
-    if (trackedNode == 0 && g_graphics != 0)
-    {
-        if (g_graphics->IsGameRenderingEnabled())
-        {
-            if (name->EqualsNoCase(s_rootBoneName))
-            {
-                trackedNode = node;
-            }
-        }
-    }
-done:
-    if (index != -1 && (unsigned)index < boneNodes.size())
-        boneNodes[index] = node;
-}
-
 template __declspec(noinline) GraphicsStructures::Dependency *&ECBase::ECDynArray<
     GraphicsStructures::Dependency *>::operator[](unsigned int);
 template __declspec(noinline) GraphicsStructures::EmitterPhysicsBindRule *ECBase::ECDynArray<
@@ -78,12 +32,6 @@ template __declspec(noinline) GraphicsStructures::EmitterPhysicsBindRule *ECBase
 template __declspec(noinline) GraphicsStructures::EmitterPhysicsBindRule *ECBase::ECDynArray<
     GraphicsStructures::EmitterPhysicsBindRule>::End();
 
-namespace Physics
-{
-class PhysicsActor;
-}
-
-#pragma intrinsic(_ReadWriteBarrier)
 static __forceinline GraphicsStructures::Dependency *&GetDependency(
     ECBase::ECDynArray<GraphicsStructures::Dependency *> &deps, unsigned int index)
 {
@@ -164,90 +112,6 @@ bool GraphicsStructures::Object::BindEmittersToFollowedActorShapes(Object *objec
     return result;
 }
 
-// Candidate for 0x0054D860 GraphicsStructures::Object::AttachToObjectNode.
-
-// From src/Rendering/0x0054D860_GraphicsStructures_Object_AttachToObjectNode.cpp
-// FUNCTION: 0x0054D860
-bool GraphicsStructures::Object::AttachToObjectNode(Object *targetObject, ObjectNode *targetNode,
-                                                    const ECBase::ECString *nodeName,
-                                                    const Math::VectorUA4f *offsetTranslation,
-                                                    const Math::VectorUA4f *offsetRotation)
-{
-    if (targetObject == 0)
-        return false;
-    if (targetNode == 0)
-        return false;
-    if (nodeName->empty())
-        return false;
-    {
-        unsigned i = 0;
-        bool foundTarget = false;
-        ECBase::ECDynArray<Dependency *> *array = &dependencies;
-        unsigned int count = array->size();
-        Dependency *attach = 0;
-        bool reusedAttachment = false;
-        do
-        {
-            if (i >= count)
-                break;
-            Dependency *__restrict d = *array->GetOrDefault(i);
-            Dependency *value = d;
-            if (d->IsAttachment() && d->target == targetObject)
-            {
-                foundTarget = true;
-                if (d->targetNode != targetNode)
-                {
-                    d->OnDetached();
-                    d->Detach();
-                    array->RemoveValue(value);
-                    delete d;
-                }
-                else
-                {
-                    attach = d;
-                    d->appliedThisFrame = false;
-                    reusedAttachment = true;
-                }
-            }
-            ++i;
-        } while (!foundTarget);
-        if (attach == 0)
-        {
-            ObjectAttachDependency *created = new ObjectAttachDependency(this);
-            attach = created;
-            created->Initialize(targetObject, targetNode, nodeName);
-            array->push_back(attach);
-            created->OnAttached();
-        }
-        if (offsetTranslation != 0)
-        {
-            if (((ObjectAttachDependency *volatile &)attach)->IsObjectAttachment())
-            {
-                ((ObjectAttachDependency *volatile &)attach)->SetOffsetTranslation(offsetTranslation);
-            }
-        }
-        if (offsetRotation != 0)
-        {
-            if (((ObjectAttachDependency *volatile &)attach)->IsObjectAttachment())
-            {
-                ((ObjectAttachDependency *volatile &)attach)
-                    ->SetOffsetRotation(Math::VectorUA4f(*(const Math::Vector4f *)offsetRotation));
-            }
-        }
-        transformsPending = true;
-        EnsureTransformsUpdated();
-        if (!reusedAttachment)
-        {
-            for (unsigned int k = 0; k < emitters.size(); ++k)
-            {
-                emitters[k]->UpdateMotionFrames(true);
-            }
-        }
-        targetObject->BindEmittersToPhysics(this);
-        return true;
-    }
-}
-
 // FUNCTION: 0x0054DD80
 int GraphicsStructures::Object::BindEmittersToPhysics(Graphics::IBaseObject *effect)
 {
@@ -317,10 +181,4 @@ int GraphicsStructures::Object::BindEmittersToPhysics(Graphics::IBaseObject *eff
     if (bound)
         attachedObjects.push_back(object);
     return 2;
-}
-
-// FUNCTION: 0x0054F7B0
-float GraphicsStructures::Object::GetScale()
-{
-    return scale;
 }

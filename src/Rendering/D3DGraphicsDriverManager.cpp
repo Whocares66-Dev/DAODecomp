@@ -1349,9 +1349,9 @@ D3DGraphicsDriverManager *D3DGraphicsDriverManager::Get()
 }
 
 } // namespace D3DDriver
-unsigned int g_multisampleLimit;
+extern unsigned int g_multisampleLimit;
 
-unsigned int g_multisampleRequest;
+extern unsigned int g_multisampleRequest;
 
 unsigned int D3DDriver::D3DGraphicsDriverManager::vf24()
 {

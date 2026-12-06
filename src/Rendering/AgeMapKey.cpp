@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x0053EB80..0x00542610 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GraphicsPCH.h"
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
@@ -47,7 +48,6 @@
 #include "GraphicsStructures/TriangleIndices16.h"
 #include "Graphics/GraphicsDriver.h"
 #include "ECBase/ECDynArray.h"
-#include "Graphics/MaterialTextureDeclaration.h"
 #include "Animation/ModelAnimation.h"
 #include <string>
 #include <string.h>
@@ -57,58 +57,7 @@
 #include "GraphicsStructures/EmitterSplatParameters.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "Math/PointUA4f.h"
-#include "Achievement.h"
-#include "CScriptEvent.h"
-#include "SaveGame.h"
-#include "AnimationEvent.h"
-#include "AddInItem.h"
-#include "AddInRecord.h"
-#include "CCModule.h"
-#include "ConversationRecord.h"
-#include "CreatureProperty.h"
-#include "CSAreaList.h"
-#include "DADM/PacketBuffer.h"
-#include "GameModePartyPicker.h"
-#include "GameModeRequest.h"
-#include "EC/Cutscene/Actor.h"
-#include "Graphics/MaterialShader.h"
-#include "GraphicsStructures/ModelExport.h"
-#include "GraphicsStructures/SpeedTreeForest.h"
-#include "GUI/GUIPaperdoll.h"
-#include "GUI/GUIScreenshotInfo.h"
-#include "GUI/HeadPreset.h"
-#include "HttpManager.h"
-#include "LockerDownloadRequest.h"
-#include "MapLocationConnection.h"
-#include "MapTrailPoint.h"
-#include "Multithreading/SynchSafePointer.h"
-#include "Graphics/Material.h"
-#include "Graphics/MaterialState.h"
-#include "GraphicsStructures/Mesh.h"
-#include "GraphicsStructures/Morph.h"
-#include "Multithreading/TaskQueue.h"
-#include "Offer.h"
-#include "Online/DatedRecord.h"
-#include "CameraControllerExplore.h"
-#include "PartyMemberRecord.h"
-#include "TintBlock.h"
-#include "PRCDownloadingContent.h"
-#include "PrereqItem.h"
-#include "Resources.h"
-#include "RIMTreeManager.h"
-#include "ScriptVariableTable.h"
-#include "SmartData/Attribute.h"
-#include "TlkString.h"
-#include "VfxManager.h"
-#include "Animation/BlendNode.h"
-#include "Animation/ClipContribution.h"
-#include "GraphicsStructures/ExportValue.h"
-#include "Multithreading/Thread.h"
-#include "Renderer/FrameBufferFilter.h"
-#include <utility>
 #include "ECBase/ECDynArrayOps.h"
-#include "AbilityInstance.h"
-#pragma hdrstop
 
 namespace GraphicsStructures
 {
@@ -186,146 +135,13 @@ struct VertexStream
 
 } // namespace Renderer
 
-template __declspec(noinline) std::vector<Renderer::VertexStream>::~vector();
-
 namespace D3DDriver
 {
 unsigned int VertexElementSizeOf(int);
 
 }
 
-class Alert;
-
-class ArmyInfo;
-
-class CCVisualEffect;
-
-class Command;
-
-class SaveFileInfo;
-
-class IconFloaty;
-
-class MessageFloaty;
-
-class OffscreenIndicatorFloaty;
-
-class ActionBarFloaty;
-
-class StatsFloaty;
-
-class SoundEventInstance;
-
-class DebugWorldSpaceTextFloaty;
-
-class PartyTacticEntry;
-
-class PRCOffer;
-
-class CGameEffect;
-
-class SubAction;
-
-namespace EC
-{
-class ChunkViewer;
-
-}
-
-namespace Graphics
-{
-class MaterialBuilderTemp;
-
-}
-
-namespace GraphicsStructures
-{
-class Mesh;
-
-class ObjectBlueprint;
-
-class ObjectNodeCrust;
-
-class StreamDataXMLBuilder;
-
-class XMLBuilder;
-
-} // namespace GraphicsStructures
-
-namespace Multithreading
-{
-class Thread;
-
-}
-
-namespace Renderer
-{
-struct LightState;
-
-}
-
-namespace Physics
-{
-template <class T> class PhysicsNxActorVariableSet;
-
-template <class T> class PhysicsNxClothVariableSet;
-
-} // namespace Physics
-
-using ECBase::ECDynArray;
-
-using ECBase::ECString;
-
-using Multithreading::TaskQueue;
-
-using SmartData::Attribute;
-
-typedef Attribute<AbilityInstance *, SmartData::PointerMemberLookup> AbilityAttribute;
-
-typedef Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> BlueprintPointer;
-
-typedef Multithreading::SynchSafePointer<Graphics::MaterialShader> ShaderPointer;
-
-typedef Multithreading::SynchSafePointer<GraphicsStructures::Mesh> MeshPointer;
-
-typedef std::pair<int, int> Resolution;
-
-typedef std::pair<unsigned int, float> LodBand;
-
-typedef std::pair<unsigned int, unsigned int> IdPair;
-
-typedef VfxManager::KeptEffect VisualEffectEntry;
-
-typedef std::pair<ECString, ECString> StringPair;
-
 typedef GraphicsStructures::EmitterAttachmentShape AttachmentShape;
-
-typedef GraphicsStructures::ExportValue ExportValue;
-
-// The executable calls these VC8 vector members out of line.
-template <> std::vector<ECString>::~vector();
-
-template <> std::vector<Graphics::MaterialTextureDeclaration>::~vector();
-
-template <>
-std::vector<Graphics::MaterialTextureDeclaration> &std::vector<Graphics::MaterialTextureDeclaration>::operator=(
-    const std::vector<Graphics::MaterialTextureDeclaration> &other);
-
-template <>
-std::vector<Attribute<TlkString> > &std::vector<Attribute<TlkString> >::operator=(
-    const std::vector<Attribute<TlkString> > &other);
-
-template <> std::vector<PrereqItem> &std::vector<PrereqItem>::operator=(const std::vector<PrereqItem> &other);
-
-template <> std::pair<unsigned int, float>::pair();
-
-template <> void std::vector<Resources>::resize(size_type, Resources);
-
-template <> void std::vector<unsigned int>::push_back(const unsigned int &value);
-
-template <> std::vector<BlueprintPointer>::iterator std::vector<BlueprintPointer>::erase(iterator first, iterator last);
-
-template <> bool std::operator==(const std::vector<Attribute<ECString> > &, const std::vector<Attribute<ECString> > &);
 
 // Preserve the executable's out-of-line library calls.
 // FUNCTION: 0x0053EB80
