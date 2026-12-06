@@ -4,6 +4,7 @@
 #endif
 
 #include <intrin.h>
+#include <limits>
 
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
@@ -70,6 +71,18 @@ inline Resources::~Resources()
 {
     Release();
 }
+
+// External COMDAT owned by XMLToGff4Converter.cpp.
+template <> WStringMap<Gff4::FlatRef>::~WStringMap();
+
+// External specialization owned by ConstructObjectTask_Execute.cpp (0x00572810).
+template <> void Multithreading::SynchSafePointer<GraphicsStructures::Morph>::MakeStrong();
+
+// FUNCTION: 0x00574CB0 ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructures::Mesh>>::Back
+// FUNCTION: 0x00574D10 ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructures::Morph>>::Back
+// FUNCTION: 0x00574D70 ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint>>::Back
+
+float g_triangulateInfinity = std::numeric_limits<float>::infinity();
 
 ECBase::ECString DAT_00C31D8C(L".mor");
 
@@ -423,6 +436,8 @@ Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> GraphicsSt
     return result;
 }
 
+// FUNCTION: 0x0057AB20 ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructures::Morph> >::VectorEraseAt
+
 // FUNCTION: 0x0057ABC0
 void GraphicsStructures::GraphicsStructuresManager::PurgeExpired()
 {
@@ -664,26 +679,4 @@ void *GraphicsStructures::GraphicsStructuresManager::CreateMergeObjectDirect(voi
         result = 0;
     }
     return result;
-}
-
-// FUNCTION: 0x00574D10 ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructures::Morph>>::Back
-
-// FUNCTION: 0x00574D70 ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint>>::Back
-
-// FUNCTION: 0x00574CB0 ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructures::Mesh>>::Back
-
-// FUNCTION: 0x0057AB20 ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructures::Morph> >::VectorEraseAt
-
-// FUNCTION: 0x00572810 Multithreading::SynchSafePointer<GraphicsStructures::Morph>::MakeStrong
-template <> void Multithreading::SynchSafePointer<GraphicsStructures::Morph>::MakeStrong()
-{
-    if (weak == true)
-    {
-        GraphicsStructures::Morph *t = target;
-        weak = false;
-        if (t != 0)
-        {
-            t->AcquireStrong();
-        }
-    }
 }

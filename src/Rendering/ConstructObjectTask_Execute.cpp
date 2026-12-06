@@ -328,6 +328,20 @@ typedef char StdOffset0_mutex[offsetof(StdLayoutClass0, mutex) == 0x24 ? 1 : -1]
 
 } // namespace
 
+// FUNCTION: 0x00572810 Multithreading::SynchSafePointer<GraphicsStructures::Morph>::MakeStrong
+template <> void Multithreading::SynchSafePointer<GraphicsStructures::Morph>::MakeStrong()
+{
+    if (weak == true)
+    {
+        GraphicsStructures::Morph *t = target;
+        weak = false;
+        if (t != 0)
+        {
+            t->AcquireStrong();
+        }
+    }
+}
+
 // From
 // src/Rendering/0x00572C40_GraphicsStructures_ConstructObjectTask_Execute.cpp
 namespace GraphicsStructures
@@ -565,7 +579,7 @@ static __forceinline unsigned int PackColorComponents(float a, float r, float g,
 
 } // namespace GraphicsStructures
 
-template <class T> static __forceinline bool CallVectorEmpty(const std::vector<T> *v)
+static __forceinline bool LightmapRecordsEmpty(const std::vector<GraphicsStructures::LightmapRecord> *v)
 {
     __pragma(inline_depth(0)) bool b = v->empty();
     __pragma(inline_depth()) return b;
@@ -594,7 +608,7 @@ void ApplyLightmapsOrTextureVariant(void *object, void *lightmaps, void *variant
 {
     Graphics::IBaseObject *target = static_cast<Graphics::IBaseObject *>(object);
     ECBase::ECDynArray<LightmapRecord> *records = static_cast<ECBase::ECDynArray<LightmapRecord> *>(lightmaps);
-    if (records && !CallVectorEmpty(records))
+    if (records && !LightmapRecordsEmpty(records))
     {
         target->ApplyLightmapRecords(records);
         return;

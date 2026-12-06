@@ -1532,6 +1532,7 @@ template <> inline __declspec(noinline) void ECBase::ECDynArray<unsigned int>::D
     }
 }
 
+// FUNCTION: 0x00529040 std::_Tree<std::_Tset_traits<GuiMovieEntry,std::less<GuiMovieEntry>,std::allocator<GuiMovieEntry>,1> >::_Erase
 // FUNCTION: 0x005290E0 std::_Tree<std::_Tset_traits<GuiMovieEntry,std::less<GuiMovieEntry>,std::allocator<GuiMovieEntry>,1> >::erase
 template __declspec(noinline) GuiMovieTree::iterator GuiMovieTree::erase(GuiMovieTree::iterator);
 
@@ -2289,5 +2290,3 @@ void Eclipse::IGraphicsInternal::MarkMixGuiMoviesDirty()
     for (unsigned int i = 0; i < count; ++i)
         set->Insert(MixGuiMovieAt(movies, i));
 }
-
-// FUNCTION: 0x00529040 std::_Tree<std::_Tset_traits<GuiMovieEntry,std::less<GuiMovieEntry>,std::allocator<GuiMovieEntry>,1> >::_Erase

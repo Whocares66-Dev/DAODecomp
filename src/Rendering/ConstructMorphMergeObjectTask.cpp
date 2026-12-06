@@ -5,7 +5,6 @@
 
 #include <fstream>
 #include <intrin.h>
-#include <limits>
 #include <new>
 #include <stddef.h>
 #include <string>
@@ -66,7 +65,7 @@ void __cdecl TriangulatePolygon(ECBase::ECDynArray<unsigned int> *__restrict ind
                                 Array<Math::Vector4f> *__restrict points, Array<Math::Vector4f> *__restrict out);
 } // namespace GraphicsStructures
 
-float g_triangulateInfinity = std::numeric_limits<float>::infinity();
+extern float g_triangulateInfinity;
 
 Math::VectorUA4f g_primitiveColor(Math::VectorUA4f::Uninitialized);
 

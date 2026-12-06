@@ -208,6 +208,8 @@ int LodManager::BandOfObject(CCObject *obj, bool flag)
     return band;
 }
 
+// FUNCTION: 0x00617B30 ECBase::ECDynArray<LodManager::DistanceEntry>::RemoveRange
+
 // FUNCTION: 0x006182F0
 void LodBand::RemoveObject(unsigned int id, unsigned char notify)
 {
@@ -380,6 +382,8 @@ template <> __declspec(noinline) Map<unsigned int, LodEntry>::Map(LodEntry value
 
 // FUNCTION: 0x00618790 ECBase::ECDynArray<LodManager::DistanceEntry>::ECDynArray
 template ECBase::ECDynArray<LodManager::DistanceEntry>::ECDynArray(unsigned int);
+
+// FUNCTION: 0x00618800 ECBase::ECDynArray<LodManager::DistanceEntry>::Clear
 
 // FUNCTION: 0x006188F0
 LodBand::LodBand() : f0(0.0f), f4(0.0f), f8(0.0f), fC(0.0f), objectCount(0), lodLevel(-1), entries(LodEntry())
@@ -666,7 +670,3 @@ void LodManager::Update(float deltaTime)
 }
 
 // FUNCTION: 0x00AD0720 `dynamic initializer for 'ECBase::ECDynArray<LodManager::DistanceEntry>::s_default''
-
-// FUNCTION: 0x00617B30 ECBase::ECDynArray<LodManager::DistanceEntry>::RemoveRange
-
-// FUNCTION: 0x00618800 ECBase::ECDynArray<LodManager::DistanceEntry>::Clear
