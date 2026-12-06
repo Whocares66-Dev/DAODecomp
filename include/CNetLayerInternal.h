@@ -12,11 +12,6 @@ namespace ECBase
 {
 class ECString;
 }
-struct Record
-{
-    unsigned int v[4];
-};
-
 class CNetLayerInternal
 {
   public:
@@ -87,7 +82,7 @@ class CNetLayerInternal
     int resolveFinished;                 // +0xCA0
     int resolveSucceeded;                // +0xCA4
     union {
-        Record resolvedRecord;
+        sockaddr_in resolvedRecord;
         unsigned int resolvedWords[4];
         struct
         {

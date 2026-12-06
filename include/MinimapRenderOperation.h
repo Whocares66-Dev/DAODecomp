@@ -3,14 +3,7 @@
 
 namespace GUI
 {
-class GUIMap
-{
-  public:
-    void SetBrushScale(float scale);
-    void BeginMaskRender(bool clear);
-    void StampBrush(float *brush);
-    void EndMaskRender();
-};
+class GUIMap;
 } // namespace GUI
 
 __forceinline void ZeroPosition(float *p)

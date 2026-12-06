@@ -8,15 +8,7 @@
 
 namespace Graphics
 {
-class MaterialObjectRef
-{
-  public:
-    virtual void Slot0(int flags);
-    virtual void Slot1();
-    virtual void Slot2(void *, void *, int);
-    bool SelectSemantic(void *);
-    bool IsValid() const;
-};
+class MaterialObjectInstance;
 } // namespace Graphics
 namespace GraphicsStructures
 {
@@ -52,6 +44,6 @@ class Font : public Graphics::IFont
     char pad0[0x80C - 0x0C];
     int sizeA;
     int sizeB;
-    Graphics::MaterialObjectRef *material;
+    Graphics::MaterialObjectInstance *material;
 };
 } // namespace GraphicsStructures

@@ -32,11 +32,6 @@ struct Pair
 {
     int a, b;
 };
-struct Settings
-{
-    const wchar_t *name;
-    int a, b, c, d, e, f, g, h, i;
-};
 #include <vector>
 class CEzLcd
 {
