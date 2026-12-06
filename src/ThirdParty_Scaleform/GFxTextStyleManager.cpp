@@ -1712,7 +1712,6 @@ done:
 
 // From src/ThirdParty_Scaleform/0x009AB640_FUN_009AB640.cpp
 // FUNCTION: 0x009AB640 std::ghash_set<std::ghash_node<GFxTextStyleKey,GFxTextStyle *,GFxTextStyleKey::HashFunctor>,std::ghash_node<GFxTextStyleKey,GFxTextStyle *,GFxTextStyleKey::HashFunctor>::node_hashf,std::ghash_node<GFxTextStyleKey,GFxTextStyle *,GFxTextStyleKey::HashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GFxTextStyleKey,GFxTextStyle *,GFxTextStyleKey::HashFunctor>,std::ghash_node<GFxTextStyleKey,GFxTextStyle *,GFxTextStyleKey::HashFunctor>::node_hashf> >::set_raw_capacity
-template __declspec(noinline) void GFxTextStyleManager::StyleHash::container::set_raw_capacity(size_t);
 
 // FUNCTION: 0x009AB7B0
 void GFxTextStyle::Reset()
@@ -1736,7 +1735,6 @@ const GFxTextStyleManager::StyleHash &GFxTextStyleManager::GetStyles() const
 }
 
 // FUNCTION: 0x009AB8E0 std::ghash_set::add
-template void GFxTextStyleManager::StyleHash::container::add<GFxTextStyleNode>(const GFxTextStyleNode &, size_t);
 
 // From src/ThirdParty_Scaleform/0x009ABA10_FUN_009ABA10.cpp
 // FUNCTION: 0x009ABA10
@@ -1752,8 +1750,6 @@ void GFxTextStyleManager::ClearStyles()
 #pragma intrinsic(_WriteBarrier)
 
 // FUNCTION: 0x009ABAC0 std::ghash_set::add
-template void GFxTextStyleManager::StyleHash::container::add<GFxTextStyleNode::node_ref>(
-    const GFxTextStyleNode::node_ref &, size_t);
 
 // FUNCTION: 0x009ABC50
 GFxTextStyleManager::~GFxTextStyleManager()

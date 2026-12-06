@@ -1435,7 +1435,6 @@ template void GFxTextDocView::FontCache::container::clear();
 // FUNCTION: 0x00993B80 GFxTextDocView::HighlightDesc::~HighlightDesc
 
 // FUNCTION: 0x00993BF0 std::ghash_set::set_raw_capacity
-template void GFxTextDocView::FontCache::container::set_raw_capacity(size_t);
 
 // FUNCTION: 0x00993D90 GFxLineCursor::operator*
 
@@ -1509,10 +1508,6 @@ void GFxTextDocView::SetSelectionTextColor(UInt32 colorArg)
 }
 
 // FUNCTION: 0x009942A0 std::ghash_set<ghash_node<GPtr<GFxFontHandle>>>::add
-template void GFxTextDocView::FontCache::container::add<
-    GTL::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, GTL::gidentity_hash<const GFxTextFormat *> > >(
-    const GTL::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, GTL::gidentity_hash<const GFxTextFormat *> > &,
-    size_t);
 
 // FUNCTION: 0x00994400
 GFxTextDocView::~GFxTextDocView()
@@ -1523,11 +1518,6 @@ GFxTextDocView::~GFxTextDocView()
 }
 
 // FUNCTION: 0x009944D0 std::ghash_set::add
-template void GFxTextDocView::FontCache::container::add<
-    GTL::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, GTL::gidentity_hash<const GFxTextFormat *> >::node_ref>(
-    const GTL::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>,
-                          GTL::gidentity_hash<const GFxTextFormat *> >::node_ref &,
-    size_t);
 
 // FUNCTION: 0x00994650 std::ghash_set<std::ghash_node<GFxTextFormat const *,GPtr<GFxFontHandle>,std::gidentity_hash<GFxTextFormat const *> >,std::ghash_node<GFxTextFormat const *,GPtr<GFxFontHandle>,std::gidentity_hash<GFxTextFormat const *> >::node_hashf,std::ghash_node<GFxTextFormat const *,GPtr<GFxFontHandle>,std::gidentity_hash<GFxTextFormat const *> >::node_althashf,std::ghashset_entry<std::ghash_node<GFxTextFormat const *,GPtr<GFxFontHandle>,std::gidentity_hash<GFxTextFormat const *> >,std::ghash_node<GFxTextFormat const *,GPtr<GFxFontHandle>,std::gidentity_hash<GFxTextFormat const *> >::node_hashf> >::set<std::ghash_node<GFxTextFormat const *,GPtr<GFxFontHandle>,std::gidentity_hash<GFxTextFormat const *> >::node_ref>
 
