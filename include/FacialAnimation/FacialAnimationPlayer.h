@@ -111,7 +111,7 @@ class FacialAnimationPlayer : public IFacialAnimationPlayer
         PoseEntry *At(unsigned int index); // 0x0084E960
         static PoseEntry s_default;        // 0x00C13888
     };
-    class PoseVector : public BoneArray
+    class PoseVector : public ECBase::ECDynArray<PoseEntry>
     {
       public:
         PoseVector(unsigned int count);

@@ -3,8 +3,21 @@
 #include "Core/ListQueue.h"
 #include "ECBase/ECString.h"
 
+struct IniSectionEntry : public ECBase::ECString
+{
+    IniSectionEntry()
+    {
+    }
+    explicit IniSectionEntry(const BaseString &text) : ECBase::ECString(text)
+    {
+    }
+    using ECBase::ECString::operator=;
+};
+
+template <> ECBase::ECList<IniSectionEntry>::~ECList();
+
 // Each section pairs its name with a list of values and its default value.
-typedef std::pair<ECBase::ECString, ECBase::ECList<ECBase::ECString> > ListDefault;
+typedef std::pair<ECBase::ECString, ECBase::ECList<IniSectionEntry> > ListDefault;
 
 namespace Core
 {

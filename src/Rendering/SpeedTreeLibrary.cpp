@@ -299,7 +299,7 @@ bool GraphicsStructures::SpeedTreeLibrary::AddTree(ECBase::ECString &sptName, fl
         {
             if (FindModelByName(sptName) == 0 && (flags & 1))
             {
-                SpeedTreeModel *model = new SpeedTreeModel(s_nextModelId, this);
+                SpeedTreeModel *model = ::new SpeedTreeModel(s_nextModelId, this);
                 s_nextModelId++;
                 return AddModel(model, model, sptName, size, sizeVariance);
             }

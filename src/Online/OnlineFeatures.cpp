@@ -83,7 +83,7 @@ void OnlineDebugOutput(int, const char *);
 #include "IniFile.h"
 
 // The section owns a list whose fallback is passed to its constructor by value.
-template <> inline ListDefault::pair() : first(), second(ECBase::ECString())
+template <> inline ListDefault::pair() : first(), second(IniSectionEntry())
 {
 }
 

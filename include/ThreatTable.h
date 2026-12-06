@@ -1,6 +1,6 @@
 #pragma once
 // sizeof 0x10 (structs.csv / matched files), 0 virtual slots own, 0 overrides.
-#include <vector>
+#include "ECBase/ECDynArray.h"
 #include <stddef.h>
 class ThreatEntry;
 struct Vec4;
@@ -32,10 +32,7 @@ class ThreatTable
     void RemoveAt(unsigned int index);             // 0x00741840
     void Resize(int n);                            // 0x00670BA0
     void Sort(const EntryLess &comparer);          // 0x00741A60
-    struct EntryArray : public std::vector<ThreatEntry>
-    {
-        EntryArray(unsigned int count = 0); // 0x00741CF0
-    };
+    typedef ECBase::ECDynArray<ThreatEntry> EntryArray;
 
     ThreatTable();                                          // 0x00741D70
     void UpdateAndSort(float amount, const Vec4 *position); // 0x00741AC0
