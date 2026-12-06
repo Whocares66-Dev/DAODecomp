@@ -279,6 +279,9 @@ void AddInsManager::Unlock()
         ReleaseMutex(addInsXmlMutex);
 }
 
+// FUNCTION: 0x005EDB60 std::vector<AddInXmlEntry>::size
+template std::vector<AddInXmlEntry>::size_type std::vector<AddInXmlEntry>::size() const;
+
 // FUNCTION: 0x005EDDE0
 void AddInRecord::CheckGameVersion()
 {
