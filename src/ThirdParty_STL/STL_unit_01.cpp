@@ -6,8 +6,6 @@ typedef ECBase::ECList<ECFileAccess::DirectoryEntry> DirectoryList;
 // ECList operation together with ECBase::ECList::GetNext on the same object.
 // Returns the first element and starts iteration, or returns the fallback (at
 // +0x10: DirectoryEntry is 8-aligned).
-// From src/ThirdParty_STL/0x005D7080_std_list_front.cpp
-// FUNCTION: 0x005D7080 ECBase::ECList<ECFileAccess::DirectoryEntry>::front
 inline __declspec(noinline) ECFileAccess::DirectoryEntry *DirectoryList::front(Cursor *cursor)
 {
     if (empty())
