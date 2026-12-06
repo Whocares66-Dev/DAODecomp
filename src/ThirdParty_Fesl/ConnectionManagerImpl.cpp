@@ -2946,31 +2946,35 @@ template <> inline void Fesl::TextStore::Strings::push_back(const Fesl::TextStor
 // Folded pointer-vector reserve instantiations (0x00434E40).
 template <> void Fesl::CountryStore::Entries::reserve(Fesl::CountryStore::Entries::size_type n)
 {
-    if (n > size_type(mpCapacity - mpBegin))
+    pointer old = mpBegin;
+    if (n > static_cast<size_type>(mpCapacity - old))
     {
-        pointer const pNewData = n ? static_cast<pointer>(mAllocator.allocate(n * sizeof(value_type))) : 0;
-        eastl::uninitialized_copy_ptr(mpBegin, mpEnd, pNewData);
+        pointer oldLast = mpEnd;
+        pointer storage = n ? static_cast<pointer>(mAllocator.allocate(n * sizeof(value_type))) : 0;
+        memmove(storage, old, reinterpret_cast<char *>(oldLast) - reinterpret_cast<char *>(old));
         if (mpBegin)
-            mAllocator.deallocate(mpBegin, (size_type)(mpCapacity - mpBegin) * sizeof(value_type));
-        const ptrdiff_t nPrevSize = mpEnd - mpBegin;
-        mpBegin = pNewData;
-        mpEnd = pNewData + nPrevSize;
-        mpCapacity = mpBegin + n;
+            mAllocator.deallocate(mpBegin, static_cast<size_type>(mpCapacity - mpBegin) * sizeof(value_type));
+        ptrdiff_t size = mpEnd - mpBegin;
+        mpBegin = storage;
+        mpEnd = storage + size;
+        mpCapacity = storage + n;
     }
 }
 
 template <> void Fesl::TextStore::Strings::reserve(Fesl::TextStore::Strings::size_type n)
 {
-    if (n > size_type(mpCapacity - mpBegin))
+    pointer old = mpBegin;
+    if (n > static_cast<size_type>(mpCapacity - old))
     {
-        pointer const pNewData = n ? static_cast<pointer>(mAllocator.allocate(n * sizeof(value_type))) : 0;
-        eastl::uninitialized_copy_ptr(mpBegin, mpEnd, pNewData);
+        pointer oldLast = mpEnd;
+        pointer storage = n ? static_cast<pointer>(mAllocator.allocate(n * sizeof(value_type))) : 0;
+        memmove(storage, old, reinterpret_cast<char *>(oldLast) - reinterpret_cast<char *>(old));
         if (mpBegin)
-            mAllocator.deallocate(mpBegin, (size_type)(mpCapacity - mpBegin) * sizeof(value_type));
-        const ptrdiff_t nPrevSize = mpEnd - mpBegin;
-        mpBegin = pNewData;
-        mpEnd = pNewData + nPrevSize;
-        mpCapacity = mpBegin + n;
+            mAllocator.deallocate(mpBegin, static_cast<size_type>(mpCapacity - mpBegin) * sizeof(value_type));
+        ptrdiff_t size = mpEnd - mpBegin;
+        mpBegin = storage;
+        mpEnd = storage + size;
+        mpCapacity = storage + n;
     }
 }
 
