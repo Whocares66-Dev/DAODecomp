@@ -1,20 +1,10 @@
 // The original translation unit of the object 0x00596940..0x005AB8F0 (XMLToGff4Converter).
 
-#include "PCH/GraphicsPCH.h"
-#ifndef WIN32
-#define WIN32
-#endif
+#include "PCH/PhysicsPCH.h"
 #include "dao_vc8_intrin.h"
+#include "Multithreading/SynchSafePointer.h"
+#include "Graphics/GraphicsDriver.h"
 #include <intrin.h>
-#pragma push_macro("min")
-#pragma push_macro("max")
-#undef min
-#undef max
-#include <NxPhysics.h>
-#include <NxConvexShapeDesc.h>
-#include <NxTriangleMeshShapeDesc.h>
-#pragma pop_macro("max")
-#pragma pop_macro("min")
 #include <limits>
 #include <istream>
 #include <new>

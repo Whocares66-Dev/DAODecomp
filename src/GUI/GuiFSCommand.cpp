@@ -76,8 +76,8 @@ class GuiCursorHost
     ECBase::ECString cursor;
 };
 
-template __declspec(noinline) void std::basic_string<wchar_t, std::char_traits<wchar_t>,
-                                                     ECMemory::StringAllocator<wchar_t> >::resize(size_type count);
+// External COMDAT owned by AnimModelLods.cpp.
+template <> void ECBase::PoolString::resize(ECBase::PoolString::size_type count);
 
 // out of line in the exe (0x0051D2C0; ListMemberNames)
 template __declspec(noinline) bool std::vector<ECBase::ECString>::empty() const;
@@ -109,8 +109,6 @@ extern CClientOptions *g_ClientOptions;
 #include "Endian.h"
 
 extern AddInsManager g_addInsManager;
-
-template __declspec(noinline) void ECBase::PoolString::resize(ECBase::PoolString::size_type count);
 
 static __forceinline SmartData::IAttribute *FindAttribute(const char *name)
 {
@@ -776,6 +774,8 @@ __forceinline unsigned FindTagEnd(const ECBase::ECString *s, unsigned i)
     return s->find(L'>', i);
 }
 
+static inline bool GetSwapMouseButtons();
+
 // FUNCTION: 0x0051D620
 ECBase::ECString __cdecl ExpandDesignerTag(const ECBase::ECString &tag)
 {
@@ -785,7 +785,7 @@ ECBase::ECString __cdecl ExpandDesignerTag(const ECBase::ECString &tag)
         return tag;
     }
 
-    bool swapMouse = g_ClientOptions->swapMouseButtons.Get();
+    bool swapMouse = GetSwapMouseButtons();
 
     // CRC-32 of the UTF-16LE designer tag with brackets (e.g. L"<CameraLeft/>").
     enum DesignerTagHash
@@ -926,6 +926,11 @@ ECBase::ECString __cdecl ExpandDesignerTag(const ECBase::ECString &tag)
     default:
         return tag;
     }
+}
+
+static inline bool GetSwapMouseButtons()
+{
+    return g_ClientOptions->swapMouseButtons.Get();
 }
 
 // FUNCTION: 0x0051EA00
