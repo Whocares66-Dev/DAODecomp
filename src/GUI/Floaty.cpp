@@ -47,41 +47,9 @@ template <class P, class T> static __forceinline void PushAsPointer(ECBase::ECDy
     reinterpret_cast<ECBase::ECDynArray<P> &>(a).push_back(reinterpret_cast<P const &>(value));
 }
 
-extern ECBase::ECDynArray<unsigned int> g_floatyBatchCreateIDs;
-
-extern ECBase::ECDynArray<int> g_floatyBatchCreateSymbolIDs;
-
-extern ECBase::ECDynArray<unsigned int> g_floatyBatchDestroyIDs;
-
-extern ECBase::ECDynArray<unsigned int> g_floatyBatchShowIDs;
-
-extern ECBase::ECDynArray<unsigned int> g_floatyBatchHideIDs;
-
-extern ECBase::ECDynArray<unsigned int> g_floatyBatchUpdateMessageIDs;
-
-extern ECBase::ECDynArray<ECBase::ECString> g_floatyBatchUpdateMessageStrings;
-
-extern ECBase::ECDynArray<int> g_floatyBatchUpdateMessageStyles;
-
-extern ECBase::ECDynArray<unsigned int> g_floatyBatchUpdateMessageColours;
-
-extern ECBase::ECDynArray<float> g_floatyBatchUpdateMessageDurations;
-
-extern ECBase::ECDynArray<unsigned int> g_floatyBatchUpdateIconIDs;
-
-extern ECBase::ECDynArray<ECBase::ECString> g_floatyBatchUpdateIconNames;
-
 extern Eclipse::IGraphicsInternal *g_graphics;
 
 extern CClientExoApp *g_clientExoApp;
-
-extern ECBase::ECDynArray<unsigned int> g_floatyBatchUpdateOffscreenIDs;
-
-extern ECBase::ECDynArray<long> g_floatyBatchUpdateOffscreenTypes;
-
-extern ECBase::ECDynArray<long> g_floatyBatchUpdateOffscreenXs;
-
-extern ECBase::ECDynArray<long> g_floatyBatchUpdateOffscreenYs;
 
 extern GUI::ScaleformManager *g_scaleformManager;
 
@@ -91,6 +59,50 @@ ECBase::ECString g_floatyLayerMovieName(L"FloatyLayer");
 #pragma bss_seg(push, ".bss$fd0")
 static ECBase::ECString s_floatyDataMovieName(L"FloatyData");
 #pragma bss_seg(pop)
+
+ECBase::ECDynArray<unsigned int> g_floatyBatchCreateIDs(0);
+
+ECBase::ECDynArray<int> g_floatyBatchCreateSymbolIDs(0);
+
+ECBase::ECDynArray<unsigned int> g_floatyBatchDestroyIDs(0);
+
+ECBase::ECDynArray<unsigned int> g_floatyBatchShowIDs(0);
+
+ECBase::ECDynArray<unsigned int> g_floatyBatchHideIDs(0);
+
+ECBase::ECDynArray<unsigned int> g_floatyBatchUpdateMessageIDs(0);
+
+ECBase::ECDynArray<ECBase::ECString> g_floatyBatchUpdateMessageStrings(0);
+
+ECBase::ECDynArray<int> g_floatyBatchUpdateMessageStyles(0);
+
+ECBase::ECDynArray<unsigned int> g_floatyBatchUpdateMessageColours(0);
+
+ECBase::ECDynArray<float> g_floatyBatchUpdateMessageDurations(0);
+
+ECBase::ECDynArray<unsigned int> g_floatyBatchUpdateStatsIDs(0);
+
+ECBase::ECDynArray<int> g_floatyBatchUpdateStatsFlags(0);
+
+ECBase::ECDynArray<ECBase::ECString> g_floatyBatchUpdateStatsNames(0);
+
+ECBase::ECDynArray<int> g_floatyBatchUpdateStatsCurrentHealths(0);
+
+ECBase::ECDynArray<int> g_floatyBatchUpdateStatsTotalHealths(0);
+
+ECBase::ECDynArray<int> g_floatyBatchUpdateStatsRanks(0);
+
+ECBase::ECDynArray<unsigned int> g_floatyBatchUpdateIconIDs(0);
+
+ECBase::ECDynArray<ECBase::ECString> g_floatyBatchUpdateIconNames(0);
+
+ECBase::ECDynArray<unsigned int> g_floatyBatchUpdateOffscreenIDs(0);
+
+ECBase::ECDynArray<long> g_floatyBatchUpdateOffscreenTypes(0);
+
+ECBase::ECDynArray<long> g_floatyBatchUpdateOffscreenXs(0);
+
+ECBase::ECDynArray<long> g_floatyBatchUpdateOffscreenYs(0);
 
 // From src/GUI/0x00764550_Floaty_Floaty.cpp
 // FUNCTION: 0x00764550
@@ -546,8 +558,6 @@ extern ECBase::ECDynArray<int> g_floatyBatchUpdateStatsFlags;
 extern ECBase::ECDynArray<ECBase::ECString> g_floatyBatchUpdateStatsNames;
 extern ECBase::ECDynArray<int> g_floatyBatchUpdateStatsCurrentHealths;
 extern ECBase::ECDynArray<int> g_floatyBatchUpdateStatsTotalHealths;
-extern ECBase::ECDynArray<int> g_floatyBatchUpdateStatsRanks;
-
 // FUNCTION: 0x00764E40
 void StatsFloaty::Update(float dt)
 {
