@@ -467,6 +467,25 @@ void FxCompiledFaceGraph::Update(float time, FxArray<FxChannelNodeState> *states
     *updated = true;
 }
 
+// FUNCTION: 0x00A1A6E0
+template <> void FxArray<FxFaceGraphNodeUserProperty>::Reserve(unsigned int n)
+{
+    if (n > capacity)
+    {
+        FxArray pending(n);
+        while (pending.count < count)
+        {
+            const FxFaceGraphNodeUserProperty *source = data + pending.count;
+            FxFaceGraphNodeUserProperty *destination = pending.data + pending.count;
+            new (destination) FxFaceGraphNodeUserProperty(*source);
+            ++pending.count;
+        }
+        FxSwap(data, pending.data);
+        FxSwap(capacity, pending.capacity);
+        FxSwap(count, pending.count);
+    }
+}
+
 // FUNCTION: 0x00A1A7D0
 template <>
 FxArray<FxFaceGraphNodeUserProperty>::FxArray(const FxArray &other)

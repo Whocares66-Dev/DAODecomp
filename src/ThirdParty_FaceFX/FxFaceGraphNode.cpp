@@ -167,11 +167,6 @@ static __forceinline void ClearUserProperties(FxArrayFields<FxFaceGraphNodeUserP
     storage.capacity = 0;
 }
 
-FxArrayStorage<FxFaceGraphNodeUserProperty>::~FxArrayStorage()
-{
-    ClearUserProperties(*this);
-}
-
 // FUNCTION: 0x00A140E0
 template <> void FxArray<FxFaceGraphNodeUserProperty>::Clear()
 {
@@ -405,24 +400,6 @@ void FxFaceGraphNode::Serialize(FxArchive &arc)
         arc.operator<<(outputCount);
         if (arc.IsLoading())
             nodes.Reserve(outputCount);
-    }
-}
-// FUNCTION: 0x00A1A6E0
-template <> void FxArray<FxFaceGraphNodeUserProperty>::Reserve(unsigned int n)
-{
-    if (n > capacity)
-    {
-        FxArray pending(n);
-        while (pending.count < count)
-        {
-            const FxFaceGraphNodeUserProperty *source = data + pending.count;
-            FxFaceGraphNodeUserProperty *destination = pending.data + pending.count;
-            new (destination) FxFaceGraphNodeUserProperty(*source);
-            ++pending.count;
-        }
-        FxSwap(data, pending.data);
-        FxSwap(capacity, pending.capacity);
-        FxSwap(count, pending.count);
     }
 }
 

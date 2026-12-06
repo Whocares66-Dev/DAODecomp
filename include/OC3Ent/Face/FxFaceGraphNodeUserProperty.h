@@ -66,8 +66,23 @@ template <> struct FxArrayStorage<FxFaceGraphNodeUserProperty> : public FxArrayF
         count = 0;
     }
 
-    ~FxArrayStorage(); // 0x00A140E0, folded with FxArray<FxFaceGraphNodeUserProperty>::Clear
+    ~FxArrayStorage();
 };
+
+// Out of line in its users (folded with FxArray<FxFaceGraphNodeUserProperty>::Clear at 0x00A140E0).
+inline __declspec(noinline) FxArrayStorage<FxFaceGraphNodeUserProperty>::~FxArrayStorage()
+{
+    FxFaceGraphNodeUserProperty *end = data + count;
+    for (FxFaceGraphNodeUserProperty *property = data; property != end; ++property)
+    {
+        if (property)
+            property->~FxFaceGraphNodeUserProperty();
+    }
+    FxFree(data, capacity * sizeof(FxFaceGraphNodeUserProperty));
+    data = 0;
+    count = 0;
+    capacity = 0;
+}
 
 template <>
 __forceinline FxArray<FxFaceGraphNodeUserProperty>::FxArray(unsigned length)
