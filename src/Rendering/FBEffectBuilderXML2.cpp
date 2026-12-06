@@ -26,7 +26,7 @@ namespace Renderer
 {
 FrameBufferResource *__cdecl CreateFrameBufferResource(const wchar_t *name, int kind);
 bool __cdecl FBParseFilterLine(FrameBufferEffect *effect, FrameBufferFilter *filter, wchar_t *line);
-unsigned char g_readCinematicsElements;
+extern unsigned char g_readCinematicsElements;
 int __cdecl ParseFBEffectEvent(const wchar_t *eventName);
 void __cdecl QueueFBEffectRequest(FrameBufferEffect *owner, const ECBase::ECString &file,
                                   const ECBase::ECString &effect);

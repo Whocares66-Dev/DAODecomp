@@ -10,9 +10,10 @@
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "Math/Vector3.h"
 
-int g_lastProjectedScreenX;
-
+// VC8 lays out file-scope .bss in reverse order -> GOG 0x00C1EF38 (X), 0x00C1EF3C (Y)
 int g_lastProjectedScreenY;
+
+int g_lastProjectedScreenX;
 
 namespace Graphics
 {
