@@ -452,3 +452,47 @@ tu map of `agy/addr-parity`). Before: the CorePCH rollout had cut the prefix to 
   `Attribute<int>`/`Attribute<ECString>` vtables and every virtual of both (the exe's object 0x00401DB0..0x00401ED0 has
   only `StaticClassIdPtr`, `GetClassInfo`, `~IGUISystem`, `SceneIdByName`, the deleting destructor and
   `LocString::operator=`).
+
+## 11. Progress: GameModes / Camera / Conversation / Save / Tools units (w22, 2026-12-05)
+
+Restored (each moved function daochecked; manifest 25,234 / 25,248 matched before and after, no match lost):
+
+- **ccutscene** (`.\ccutscene.cpp`, 0x007CCD70..0x007E45E0): `CutscenePlayer.cpp` (tu_map's cut at 0x007E0D20) merged back
+  into `Cutscene.cpp`. One object: the `vector<BindRecord>` COMDATs the tail uses sit in the head's range, and the tail's
+  `s_followerAniHackEntries` initializer (0x00AD3290) and `.bss` (0x00C38E08/0x00C38E10) come before the head's
+  (0x00AD3300/0x00AD3320, 0x00C38ED4/0x00C38EEC). Within the object the exe calls two different `ECDynArray` ctor /
+  `push_back` copies for `Actor::crustActorIds` and `CutscenePlayer::usedObjectIds`, so their element types differ:
+  `usedObjectIds` is `ECDynArray<int>`.
+- **GameModeDead**: the `src/GameModes` fragment (s_classInfo, the four `Map<int, LocString>` statics right after
+  `StaticClassInfo::s_guard` 0x00C377D8, vf78) merged into `src/Camera/GameModeDead.cpp`.
+- **GameModeDialog**: `ConversationData::SetTextAndHasVO` 0x0068CBD0 and `ConversationData::s_classInfo` (0x00C01B78, between
+  GameModeDialog's and GameModeCutscene's) merged in; `ConversationData.cpp` deleted.
+- **GameModeController / GameModePregame / GameModeGUI**: the message `GetType` fragments in `src/Messaging/*MessageType.cpp`
+  folded in by `tu_restore.py restore` (script). The script also moves a unit's `.text$yc` Map statics to
+  `CCPlaceable.cpp` (the initializer region's tu_map object, 0x00ACE023..): those stay in their units, fixed by hand.
+
+Kept apart on evidence: `GameModeFixed`/`FlyCam`/`Dead`/`Combat`/`CameraControllerExplore` (tu_map 0x0076D3C0 groups
+them; GOG's `.CRT$XCU` has a separate k=4 block per mode), the four `src/Tools/GUI*` screens (each `s_classInfo` follows
+its own class's COMDAT typeinfos in `.data`), `SaveLoadProxy` vs `LookAt` (tu_map 0x006C9E40).
+
+Measured (`no_order_audit.py --strategies smart_non_stray`; the base link needs a measurement-only object defining
+`list<void*>::_Incsize`/`insert`, which `STL_unit_01.cpp` declares `extern template` and nothing defines):
+
+| scope (1,272 annotated main-.text fns) | before | after |
+|---|---:|---:|
+| in lockstep runs >= 2 / >= 4 | 948 / 643 | 958 / 651 |
+| in order (LIS over GOG order) | 931 | 935 |
+| in-file OOB, Cutscene + CutscenePlayer | 68 + 5 | 71 |
+
+Global counts move by ICF representative choice (same link order, the kept copy of identical COMDATs changes when an
+object's COMDAT set changes; e.g. `_Allocate<char>` leaves `DAThreadManager`): exact 23 -> 6 (19 of the 23 were
+accidental), in_order 17,319 -> 17,321, runs>=16 4,166 -> 4,150; misplaced_rank 1,296 -> 1,571 is the rank renumbering after
+removing the 0x00917480 stray object (rank 731 vs GOG 1251).
+
+Open, for other scopes: `Cutscene.cpp` still defines seven `ECString` globals of AnimBase's object (`DAT_00C4C158..`,
+"<chest>", "GlovesM1", ...; `.bss` next to `AnimBase::s_lastOpacity` 0x00C4C150): they belong in `src/Animation/AnimBase.cpp`
+and are 7 of Cutscene's 9 ordinary initializers (GOG 3: the follower map, s_emptyKey, s_emptyParameter). `GameModeDead::vf78`
+carries the annotation 0x00917480 (`Stub::ReturnOne_4`, a Scaleform fold survivor in `GFxMovieDefImpl`'s object). `AddInList.cpp`
+(0x005EDB60) belongs to `AddInsManager.cpp`; `GameModeData.cpp` (0x005D4A50, 0x005D4AB0) to `CClientExoApp`'s object.
+Template-static counts of package A (k*c zero slots) are not changed: which headers the original units included to
+reach their `ECDynArray<Attribute<X>>::s_default` sets is not shown by anything but the count.
