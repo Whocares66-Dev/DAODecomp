@@ -1,6 +1,10 @@
 #include "PCH/ResourcesPCH.h"
 #include "CBWCXor.h"
 
+// Max XOR key length constant in .rdata (0x00AF2674, immediately before CBWCXor::vftable at 0x00AF2678).
+// External linkage keeps the non-COMDAT .rdata slot intact as in DAOrigins.exe.
+extern const unsigned int kXorMaxKeyLength = 0x100;
+
 __forceinline int CBWCXor::GetSize(unsigned int size, unsigned int *out)
 {
     *out = size;
@@ -64,9 +68,9 @@ int CBWCXor::SetState(void *data, unsigned int length)
     {
         return 0;
     }
-    if (length > 0x100)
+    if (length > kXorMaxKeyLength)
     {
-        length = 0x100;
+        length = kXorMaxKeyLength;
     }
     memcpy(&body, data, length);
     unk104 = length;
@@ -114,8 +118,8 @@ int CBWCXor::GetEncryptedSize(unsigned int size, unsigned int *out)
 // FUNCTION: 0x004EF060
 CBWCXor::CBWCXor()
 {
-    unk104 = 0x100;
-    memset(&body, 0, 0x100);
+    unk104 = kXorMaxKeyLength;
+    memset(&body, 0, kXorMaxKeyLength);
 }
 
 int CBWCXor::Decrypt(void *src, unsigned int length, void *dst, unsigned int *written, unsigned char *error)

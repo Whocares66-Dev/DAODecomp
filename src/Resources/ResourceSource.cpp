@@ -113,6 +113,15 @@ int ECResMan::ResourceSource::ComesBefore(void *other)
            (priority == o->priority && GetSortRank() == o->GetSortRank() && name < o->name);
 }
 
+template <>
+inline std::list<ECBase::ECString>::iterator std::find<std::list<ECBase::ECString>::iterator, ECBase::ECString>(
+    std::list<ECBase::ECString>::iterator _First, std::list<ECBase::ECString>::iterator _Last,
+    const ECBase::ECString &_Val)
+{
+    _ASSIGN_FROM_BASE(_First, std::_Find(_CHECKED_BASE(_First), _CHECKED_BASE(_Last), _Val));
+    return _First;
+}
+
 // FUNCTION: 0x004E66D0
 bool ECResMan::NameList::Contains(const ECBase::ECString &value)
 {

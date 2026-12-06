@@ -2173,9 +2173,47 @@ bool Gff4::File::ExpandStructTemplates(unsigned int templateIndex)
     return true;
 }
 
-// FUNCTION: 0x004DE340 ECBase::ECDynArray<Gff4::Template>::ECDynArray
-// FUNCTION: 0x004DE3A0 ECBase::ECDynArray<Gff4::Template>::operator=
-// FUNCTION: 0x004DE3C0 std::vector<Gff4::Template>::reserve
+// FUNCTION: 0x004DE340
+template <> ECBase::ECDynArray<Gff4::Template>::ECDynArray(const ECDynArray &other)
+{
+    ECBase::ECDynArrayCopyAssign(*this, other);
+}
+
+// FUNCTION: 0x004DE3A0
+template <> ECBase::ECDynArray<Gff4::Template> &ECBase::ECDynArray<Gff4::Template>::operator=(const ECDynArray &other)
+{
+    ECBase::ECDynArrayCopyAssign(*this, other);
+    return *this;
+}
+
+// FUNCTION: 0x004DE3C0
+template <> void std::vector<Gff4::Template>::reserve(size_type _Count)
+{
+    if (max_size() < _Count)
+        _Xlen();
+    else if (capacity() < _Count)
+    {
+        pointer _Ptr = this->_Alval.allocate(_Count);
+
+        _TRY_BEGIN
+        _Umove(begin(), end(), _Ptr);
+        _CATCH_ALL
+        this->_Alval.deallocate(_Ptr, _Count);
+        _RERAISE;
+        _CATCH_END
+
+        size_type _Size = size();
+        if (_Myfirst != 0)
+        {
+            _Destroy(_Myfirst, _Mylast);
+            this->_Alval.deallocate(_Myfirst, _Myend - _Myfirst);
+        }
+
+        _Myend = _Ptr + _Count;
+        _Mylast = _Ptr + _Size;
+        _Myfirst = _Ptr;
+    }
+}
 
 // FUNCTION: 0x004DE780
 int Gff4::File::SetRootTemplate(void *templateByValue)
@@ -2252,7 +2290,19 @@ bool Gff4::RootedFile::CommitRootBlock()
 
 // FUNCTION: 0x004DEC40 std::vector<Gff4::Template>::push_back
 // FUNCTION: 0x004DECD0 ECBase::ECDynArray<Gff4::Template>::ECDynArray
-// FUNCTION: 0x004DED50 ECBase::ECDynArray<Gff4::Template>::Clear
+// FUNCTION: 0x004DED50
+template <> void ECBase::ECDynArray<Gff4::Template>::Clear(bool release)
+{
+    if (release)
+    {
+        clear();
+        std::vector<Gff4::Template>().swap(*this);
+    }
+    else if (InlineSize() != 0)
+    {
+        resize(0);
+    }
+}
 
 // FUNCTION: 0x004DEE40
 Gff4::File::File() : head(), templates(0)

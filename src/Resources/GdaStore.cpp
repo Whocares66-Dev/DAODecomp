@@ -179,6 +179,11 @@ __forceinline Core::ListQueue<ECBase::ECString>::~ListQueue()
 {
 }
 
+template <>
+inline ECBase::ECList<ECBase::ECString>::ECList(CopyFallback, const ECBase::ECString &value) : defaultValue(value)
+{
+}
+
 __forceinline Core::ListQueue<ECBase::ECString>::ListQueue(CopyFallback tag, const ECBase::ECString &value)
     : ECBase::ECList<ECBase::ECString>(tag, value)
 {

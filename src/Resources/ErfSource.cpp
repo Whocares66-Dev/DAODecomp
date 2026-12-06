@@ -151,6 +151,12 @@ bool ECResMan::ErfSource::Decrypt(void *bytes, unsigned int size)
     return true;
 }
 
+template <>
+inline bool std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::empty() const
+{
+    return (_Mysize == 0);
+}
+
 // FUNCTION: 0x004D0800
 bool ECResMan::ErfSource::OpenFile()
 {
@@ -364,6 +370,11 @@ struct ErfRow22
     unsigned int storedSize;
     unsigned int unpackedSize;
 };
+
+// Defined in src/Resources/RIMSource.cpp.
+template <>
+std::pair<ECResMan::ResourceMap::iterator, bool> ECResMan::ResourceMap::_Mybase::insert(
+    const ECResMan::ResourceMap::value_type &);
 
 static __forceinline bool TryInsert(ECResMan::ResourceMap &map, ECBase::ECString *key, Resource *value)
 {
