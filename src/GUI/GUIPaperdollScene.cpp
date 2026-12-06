@@ -1838,7 +1838,7 @@ operator=(const ECBase::ECDynArray<SmartData::Attribute<float, SmartData::NoMemb
 // FUNCTION: 0x007B70C0
 bool GUI::GUIPaperdoll::HandleMessage_CharGenAssignAttributeMessage(const CharGenAssignAttributeMessage *msg)
 {
-    typedef Map<unsigned int, int> AttributeMap;
+    typedef Map<unsigned int, unsigned int> AttributeMap;
     AttributeMap::Iterator lookup;
     {
         AttributeMap::Iterator tmp = tree.TryFind(msg->attributeId);
@@ -1846,12 +1846,12 @@ bool GUI::GUIPaperdoll::HandleMessage_CharGenAssignAttributeMessage(const CharGe
     }
     if (!lookup.valid)
     {
-        std::pair<const unsigned int, int> entry(msg->attributeId, msg->attributeDelta);
+        std::pair<const unsigned int, unsigned int> entry(msg->attributeId, msg->attributeDelta);
         tree.entries.insert(entry);
         return true;
     }
     AttributeMap::Tree::iterator &it = lookup.it;
-    int &assigned = it->second;
+    unsigned int &assigned = it->second;
     assigned = msg->attributeDelta + it->second;
     if (!it->second)
         tree.entries.erase(it);
@@ -2409,7 +2409,7 @@ static __forceinline void SetVector(Gff4::FlatRef &ref, unsigned id, const Math:
     ref.SetVector4Field(reinterpret_cast<Gff4::FieldRef *>(FindField(ref, id)), &value.x);
 }
 
-typedef Map<unsigned, int> AbilityMap;
+typedef Map<unsigned, unsigned> AbilityMap;
 
 static __forceinline AbilityMap::Iterator BeginAttributes(const AbilityMap &map)
 {
@@ -2425,7 +2425,7 @@ static __forceinline AbilityMap::Iterator BeginAttributes(const AbilityMap &map)
 }
 
 static __forceinline bool TryGetAttributeElement(Gff4::FlatFile &file, unsigned offset,
-                                                 const std::map<unsigned, int> &entries, unsigned index,
+                                                 const std::map<unsigned, unsigned> &entries, unsigned index,
                                                  Gff4::FlatRef &element)
 {
     if (index >= entries.size())
@@ -3175,20 +3175,19 @@ void GUI::GUIPaperdoll::WriteCharFile(const ECBase::ECString &path)
     if (vecF0.size())
         SetOffset(appearanceRef, Gff4::FieldId::CharAbilities, file.WriteUIntList(vecF0.size(), &vecF0[0]));
 
-    std::map<unsigned, int> &entries = tree.entries;
+    std::map<unsigned, unsigned> &entries = tree.entries;
     if (tree.entries.size() > 0)
     {
         unsigned offset = file.AllocStructArray(abilityId, entries.size(), 0);
         SetOffset(appearanceRef, Gff4::FieldId::CharAttributes, offset);
         const unsigned &defaultId = tree.key;
-        const int &defaultPoints = tree.defaultValue;
+        const unsigned &defaultPoints = tree.defaultValue;
         AbilityMap::Iterator it = BeginAttributes(tree);
         FlatRef element;
         for (unsigned i = 0; TryGetAttributeElement(file, offset, entries, i, element); ++i)
         {
             SetDword(element, Gff4::FieldId::CharAttributeID, it.valid ? it.it->first : defaultId);
-            SetDword(element, Gff4::FieldId::CharAttributePoints,
-                     reinterpret_cast<const unsigned &>(it.valid ? it.it->second : defaultPoints));
+            SetDword(element, Gff4::FieldId::CharAttributePoints, it.valid ? it.it->second : defaultPoints);
             tree.Next(it);
         }
     }

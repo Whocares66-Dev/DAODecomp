@@ -449,8 +449,8 @@ class GUIPaperdoll : public SmartData::SmartObject
     unsigned char flagD8;                                     // +0xD8
     unsigned char flagD9;                                     // +0xD9
     char pad_00DA[0x2];
-    Map<unsigned int, int> tree;   // +0xDC
-    ECBase::ECDynArray<int> vecF0; // +0xF0
+    Map<unsigned int, unsigned int> tree; // +0xDC
+    ECBase::ECDynArray<int> vecF0;        // +0xF0
     SmartData::Attribute<ECBase::ECDynArray<CharData *>, SmartData::IndexedPointerMemberLookup,
                          SmartData::InternalStorage, SmartData::ObserverNotification>
         attr100;                     // +0x100
