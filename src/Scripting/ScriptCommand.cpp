@@ -49,6 +49,12 @@ void std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAlloc
 #include "CCObject.h"
 #include "VMCommandHandler.h"
 #include "ECBase/ECDynArray.h"
+class CreatureProperty;
+template <> void *ECBase::ECDynArray<CreatureProperty *>::At(unsigned int);
+template <> void *ECBase::ECDynArray<unsigned int>::At(unsigned int);
+template <>
+void *ECBase::ECDynArray<
+    std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> > *>::At(unsigned int);
 #include "CCArea.h"
 #include "CCModule.h"
 #include "CDataArrays.h"
@@ -145,6 +151,7 @@ void std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAlloc
 #include "ListItemLocation.h"
 #include "BuyDownloadMessage.h"
 #include "AddInsManager.h"
+template <> unsigned int ECBase::ECDynArray<AddInRecord>::GetCount();
 #include "ContentManager.h"
 #include "GUI/GUIGeneralScoreboard.h"
 #include "Notifications.h"
@@ -1406,15 +1413,43 @@ static __forceinline const ECBase::ECString &NamedCreatureTag(const ECBase::ECSt
 
 static __forceinline float ReadManaOrStaminaCurrent(CreatureProperties &properties)
 {
-    if (properties.InlineSize() > 8 && *properties.GetOrDefault(8) != 0)
-        return (*properties.GetProperty(8))->GetCurrent();
+    if (properties.InlineSize() > 8)
+    {
+        CreatureProperty **slot;
+        if (8 < properties.size())
+        {
+            if (properties.size() <= 8)
+                _invalid_parameter_noinfo();
+            slot = properties.RawFirst() + 8;
+        }
+        else
+        {
+            slot = &ECBase::ECDynArray<CreatureProperty *>::s_default;
+        }
+        if (*slot != 0)
+            return (*properties.GetProperty(8))->GetCurrent();
+    }
     return 0.0f;
 }
 
 static __forceinline float ReadManaOrStaminaTotal(CreatureProperties &properties)
 {
-    if (properties.InlineSize() > 8 && *properties.GetOrDefault(8) != 0)
-        return (*properties.GetProperty(8))->GetTotal();
+    if (properties.InlineSize() > 8)
+    {
+        CreatureProperty **slot;
+        if (8 < properties.size())
+        {
+            if (properties.size() <= 8)
+                _invalid_parameter_noinfo();
+            slot = properties.RawFirst() + 8;
+        }
+        else
+        {
+            slot = &ECBase::ECDynArray<CreatureProperty *>::s_default;
+        }
+        if (*slot != 0)
+            return (*properties.GetProperty(8))->GetTotal();
+    }
     return 0.0f;
 }
 
@@ -13712,6 +13747,8 @@ void ByteArray::Resize(unsigned int size)
     }
 }
 
+// FUNCTION: 0x00666EE0 ECBase::ECDynArray<Command *>::At
+
 using ECBase::ECString;
 
 static __forceinline void DescribeName(ECString *out, CGameObject *object)
@@ -13770,16 +13807,97 @@ static __forceinline int Duration(const CGameEffect &source)
     return source.duration;
 }
 
-// The object id of a game effect by index. The out-of-range side repeats the
-// range test before it falls back to the default slot (the repeat emits no
-// code, but the compiler only keeps the loop index in ebx with it present).
+struct IntArrayView : ECBase::ECDynArray<int>
+{
+    __forceinline int &AtChecked(unsigned int n)
+    {
+        if (n < InlineSize())
+        {
+            if (!(n < InlineSize()))
+                _invalid_parameter_noinfo();
+            return *(this->_Myfirst + n);
+        }
+        return ECBase::ECDynArray<int>::s_default;
+    }
+};
+
+struct FloatArrayView : ECBase::ECDynArray<float>
+{
+    __forceinline float &AtChecked(unsigned int n)
+    {
+        if (n < InlineSize())
+        {
+            if (!(n < InlineSize()))
+                _invalid_parameter_noinfo();
+            return *(this->_Myfirst + n);
+        }
+        return ECBase::ECDynArray<float>::s_default;
+    }
+};
+
+struct StringArrayView : ECBase::ECDynArray<ECString>
+{
+    __forceinline ECString &AtChecked(unsigned int n)
+    {
+        if (n < InlineSize())
+        {
+            if (!(n < InlineSize()))
+                _invalid_parameter_noinfo();
+            return *(this->_Myfirst + n);
+        }
+        return ECBase::ECDynArray<ECString>::s_default;
+    }
+};
+
+struct UintArrayView : ECBase::ECDynArray<unsigned>
+{
+    __forceinline unsigned &AtChecked(unsigned int n)
+    {
+        if (n < InlineSize())
+        {
+            if (!(n < InlineSize()))
+                _invalid_parameter_noinfo();
+            return *(this->_Myfirst + n);
+        }
+        return ECBase::ECDynArray<unsigned>::s_default;
+    }
+    __forceinline const unsigned &AtEffect(unsigned int n)
+    {
+        if (n < InlineSize())
+        {
+            if (!(n < InlineSize()))
+                _invalid_parameter_noinfo();
+            return *(this->_Myfirst + n);
+        }
+        if (n < InlineSize())
+            _invalid_parameter_noinfo();
+        return ECBase::ECDynArray<unsigned>::s_default;
+    }
+};
+
+static __forceinline int &DescribeIntElem(ECBase::ECDynArray<int> &a, unsigned int n)
+{
+    return static_cast<IntArrayView &>(a).AtChecked(n);
+}
+
+static __forceinline float &DescribeFloatElem(ECBase::ECDynArray<float> &a, unsigned int n)
+{
+    return static_cast<FloatArrayView &>(a).AtChecked(n);
+}
+
+static __forceinline ECString &DescribeStringElem(ECBase::ECDynArray<ECString> &a, unsigned int n)
+{
+    return static_cast<StringArrayView &>(a).AtChecked(n);
+}
+
+static __forceinline unsigned &DescribeUintElem(ECBase::ECDynArray<unsigned> &a, unsigned int n)
+{
+    return static_cast<UintArrayView &>(a).AtChecked(n);
+}
+
 static __forceinline const unsigned &EffectObjectId(ECBase::ECDynArray<unsigned> &objects, unsigned index)
 {
-    if (index < objects.InlineSize())
-        return objects.CheckedAt(index);
-    if (index < objects.InlineSize())
-        _invalid_parameter_noinfo();
-    return ECBase::ECDynArray<unsigned>::s_default;
+    return static_cast<UintArrayView &>(objects).AtEffect(index);
 }
 
 static __forceinline void DescribeNumericFields(ECBase::ECDynArray<int> *fields, const wchar_t *labelFormat,
@@ -13790,7 +13908,7 @@ static __forceinline void DescribeNumericFields(ECBase::ECDynArray<int> *fields,
         ECString *label = new ECString;
         ECString *value = new ECString;
         ECString::Format(label, labelFormat, index);
-        ECString::Format(value, valueFormat, (*fields)[index]);
+        ECString::Format(value, valueFormat, DescribeIntElem(*fields, index));
         labels[*count] = label;
         values[*count] = value;
         ++*count;
@@ -13805,7 +13923,7 @@ static __forceinline void DescribeNumericFields(ECBase::ECDynArray<float> *field
         ECString *label = new ECString;
         ECString *value = new ECString;
         ECString::Format(label, labelFormat, index);
-        ECString::Format(value, valueFormat, (*fields)[index]);
+        ECString::Format(value, valueFormat, DescribeFloatElem(*fields, index));
         labels[*count] = label;
         values[*count] = value;
         ++*count;
@@ -13820,7 +13938,7 @@ static __forceinline void DescribeStringFields(ECBase::ECDynArray<ECString> *fie
         ECString *label = new ECString;
         ECString *value = new ECString;
         ECString::Format(label, L"String %d", index);
-        *value = (*fields)[index];
+        *value = DescribeStringElem(*fields, index);
         labels[*count] = label;
         values[*count] = value;
         ++*count;
@@ -13954,7 +14072,7 @@ void CVirtualMachineCommands::DescribeGameDefinedStructure(int type, void *struc
                 label = new ECString;
                 value = new ECString;
                 ECString::Format(label, L"Object %d", i);
-                CGameObject *object = g_clientExoApp->GetGameObjectById((*array)[i]);
+                CGameObject *object = g_clientExoApp->GetGameObjectById(DescribeUintElem(*array, i));
                 if (object)
                     DescribeName(value, object);
                 else
@@ -14074,13 +14192,8 @@ int ScriptCommand::PRINTTOLOG(int, int)
     {
         if (EngineServices::Get() != 0)
         {
-            unsigned *p = (unsigned *)s;
-            unsigned text;
-            if (p[6] >= 8u)
-                text = p[1];
-            else
-                text = (unsigned)s + 4;
-            ECLog::LogNoFlush(EngineServices::GetLog(), L".\\svmachinecommands.cpp", 0x1025, 0x14, L"%ls", text);
+            ECLog::LogNoFlush(EngineServices::GetLog(), L".\\svmachinecommands.cpp", 0x1025, 0x14, L"%ls",
+                              static_cast<ECBase::ECString *>(s)->c_str());
         }
     }
     g_pVirtualMachine->StackPopCells(1);
@@ -15951,7 +16064,11 @@ inline CreatureProperty **PropOrDefault(ECBase::ECDynArray<CreatureProperty *> &
 inline CreatureProperty *&PropSlot(ECBase::ECDynArray<CreatureProperty *> &a, unsigned int n)
 {
     if (n < a.InlineSize())
-        return a.CheckedAt(n);
+    {
+        if (!(n < a.InlineSize()))
+            _invalid_parameter_noinfo();
+        return *(a.RawFirst() + n);
+    }
     return a.s_default;
 }
 
@@ -16126,10 +16243,24 @@ int ScriptCommand::SetCreatureManaOrStamina(int, int)
     float f = (float)amount;
     CCCreatureStats *r = c->stats.Get();
     CreatureProperties *p = &r->properties;
-    if (p->size() > 8 && *p->GetOrDefault(8) != 0)
+    if (p->InlineSize() > 8)
     {
-        CreatureProperty **q = p->GetProperty(8);
-        (*q)->SetCurrent(f);
+        CreatureProperty **slot;
+        if (8 < p->InlineSize())
+        {
+            if (p->InlineSize() <= 8)
+                _invalid_parameter_noinfo();
+            slot = p->RawFirst() + 8;
+        }
+        else
+        {
+            slot = &ECBase::ECDynArray<CreatureProperty *>::s_default;
+        }
+        if (*slot != 0)
+        {
+            CreatureProperty **q = p->GetProperty(8);
+            (*q)->SetCurrent(f);
+        }
     }
     p->dirty = 1;
     return 0;
@@ -16177,11 +16308,25 @@ int ScriptCommand::SetCreatureMaxManaOrStamina(int, int)
     float f = (float)amount;
     CCCreatureStats *r = c->stats.Get();
     CreatureProperties *p = &r->properties;
-    if (p->size() > 8 && *p->GetOrDefault(8) != 0)
+    if (p->InlineSize() > 8)
     {
-        CreatureProperty **q = p->GetProperty(8);
-        (*q)->SetBase(f);
-        return 0;
+        CreatureProperty **slot;
+        if (8 < p->InlineSize())
+        {
+            if (p->InlineSize() <= 8)
+                _invalid_parameter_noinfo();
+            slot = p->RawFirst() + 8;
+        }
+        else
+        {
+            slot = &ECBase::ECDynArray<CreatureProperty *>::s_default;
+        }
+        if (*slot != 0)
+        {
+            CreatureProperty **q = p->GetProperty(8);
+            (*q)->SetBase(f);
+            return 0;
+        }
     }
     p->dirty = 1;
     return 0;
@@ -16427,6 +16572,25 @@ int ScriptCommand::SETNUMTACTICS(int, int argc)
     return 0;
 }
 
+struct AddInArrayView : AddInsManager
+{
+    __forceinline AddInRecord &AtChecked(unsigned int n)
+    {
+        if (n < InlineSize())
+        {
+            if (!(n < InlineSize()))
+                _invalid_parameter_noinfo();
+            return *(this->_Myfirst + n);
+        }
+        return ECBase::ECDynArray<AddInRecord>::s_default;
+    }
+};
+
+static __forceinline AddInRecord &PrcElem(AddInsManager &m, unsigned int n)
+{
+    return static_cast<AddInArrayView &>(m).AtChecked(n);
+}
+
 // FUNCTION: 0x0066D6D0
 int ScriptCommand::GETPRCENABLED(int, int)
 {
@@ -16440,18 +16604,18 @@ int ScriptCommand::GETPRCENABLED(int, int)
     {
         do
         {
-            AddInRecord *rec = &(*mgr)[i];
+            AddInRecord *rec = &PrcElem(*mgr, i);
             if (rec->w1c == name)
             {
-                value = (*mgr)[i].enabled;
-                if ((*mgr)[i].b15e != 0)
+                value = PrcElem(*mgr, i).enabled;
+                if (PrcElem(*mgr, i).b15e != 0)
                 {
-                    if ((*mgr)[i].b15f == 0)
+                    if (PrcElem(*mgr, i).b15f == 0)
                         value = 0;
                 }
-                if ((*mgr)[i].b175 != 0)
+                if (PrcElem(*mgr, i).b175 != 0)
                 {
-                    if ((*mgr)[i].b176 != 0)
+                    if (PrcElem(*mgr, i).b176 != 0)
                         break;
                 }
                 value = 0;
@@ -20823,17 +20987,16 @@ void CVirtualMachineCommands::InitializeCommands()
     Register(0x359, static_cast<CommandHandler>(&ScriptCommand::ISPRC), "COMMAND_ISPRC");
 }
 
-// FUNCTION: 0x00AD0CF0 `dynamic initializer for 'DAT_00c349b0''
-// FUNCTION: 0x00AD6E20 `dynamic atexit destructor for 'DAT_00c349b0''
 MapWithDescriptor DAT_00c349b0((LocString()));
-// FUNCTION: 0x00AD0D20 `dynamic initializer for 'DAT_00c349e8''
-// FUNCTION: 0x00AD6E30 `dynamic atexit destructor for 'DAT_00c349e8''
 MapWithDescriptor DAT_00c349e8((LocString()));
-// FUNCTION: 0x00AD0D50 `dynamic initializer for 'DAT_00c34a20''
-// FUNCTION: 0x00AD6E40 `dynamic atexit destructor for 'DAT_00c34a20''
 MapWithDescriptor DAT_00c34a20((LocString()));
-// FUNCTION: 0x00AD0D80 `dynamic initializer for 'DAT_00c34a58''
-// FUNCTION: 0x00AD6E50 `dynamic atexit destructor for 'DAT_00c34a58''
 MapWithDescriptor DAT_00c34a58((LocString()));
 
-// FUNCTION: 0x00666EE0 ECBase::ECDynArray<Command *>::At
+// FUNCTION: 0x00AD0CF0 `dynamic initializer for 'DAT_00c349b0''
+// FUNCTION: 0x00AD0D20 `dynamic initializer for 'DAT_00c349e8''
+// FUNCTION: 0x00AD0D50 `dynamic initializer for 'DAT_00c34a20''
+// FUNCTION: 0x00AD0D80 `dynamic initializer for 'DAT_00c34a58''
+// FUNCTION: 0x00AD6E20 `dynamic atexit destructor for 'DAT_00c349b0''
+// FUNCTION: 0x00AD6E30 `dynamic atexit destructor for 'DAT_00c349e8''
+// FUNCTION: 0x00AD6E40 `dynamic atexit destructor for 'DAT_00c34a20''
+// FUNCTION: 0x00AD6E50 `dynamic atexit destructor for 'DAT_00c34a58''
