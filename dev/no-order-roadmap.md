@@ -1185,3 +1185,80 @@ cache-poisoned objects rebuilt; `no_order_audit.py --strategies smart_non_stray`
 The global runs>=16 and in_order changes are outside these objects (each object's own counts move by a few): the
 fold survivors the link keeps change with the object set, as in sections 9-15. The merged ScriptCommand unit emits in
 more VC8 passes (in-file OOB +38), as the GUI merges did.
+
+## 25. Progress: FacialAnimation's FaceFX members, PhysicsTrigger, FxArchive/FxName, third pass (w24-tu-anim3, 2026-12-05)
+
+Measured on this branch's base (`3a98271d1c`) and after, both with the same `--libobjs` copy and tu map
+(`no_order_audit.py --strategies smart_non_stray`). Measuring link before and after: 25,237 identical / 17 equivalent
+/ 0 differs, name_splits 1 (Fesl 0x004409A0, pre-existing), no LNK4006; pure link succeeds without `/FORCE`.
+
+| | before | after |
+|---|---:|---:|
+| exact / in_order / runs / runs>=16 / comb runs>=16 | 28 / 17,955 / 10,979 / 4,388 / 5,771 | 16 / 17,956 / 10,952 / 4,381 / 5,779 |
+| Anim/Physics band: in_order / runs>=16 / comb runs>=16 / net shift | 1,162 / 158 / 206 / -12,416 B | 1,172 / 179 / 236 / -7,936 B |
+| our objects over 0x0084C600..0x008514F0 (FacialAnimation) / lockstep pairs | 6 / 27 | 3 / 29 |
+| our objects over 0x00838CC0..0x0083A0A0 (PhysicsTrigger, PhysicsObject) / lockstep pairs | 2 / 21 | 2 / 22 |
+| our objects over 0x00A08B00..0x00A0A000 (FxName) and 0x00A0D000..0x00A10000 (FxArchive ...) | 4, 5 | 3, 4 |
+
+The exact count (23 of the base's 28 accidental) and the leading-COMDAT total (123 -> 138, all in units this branch
+did not touch: InputMapper, CD3DEnumeration, ShadowMaps, FixedJointPrototype, ObjectBlueprint) move with the ICF
+survivors of a changed object set, as in sections 17-24.
+
+- **FacialAnimation objects hold the SDK's string code.** `FxWString::WidenChars`/`FxWString(const char *)`/
+  `~FxWString` (0x0084C660..0x0084C6F0) sit between `FacialAnimationManager::Free` and `Initialize`, and
+  `FxString(unsigned)`, `FxString(const char *, unsigned)`, `Substring`, `ToWide` (0x0084C8D0..0x0084CA90) between
+  `CreateFxAnimSet` and `UpdatePlayers`: `FacialAnimationBlueprint`'s constructor is their only engine caller, and
+  FaceFX.lib's objects (FxSDK, FxRefString, the link functions, FxEmotionsWeightNode ...) call this object's copies:
+  the SDK's header code, emitted by the first object in link order that used it. `FxAnimGroupNode::Construct`
+  0x0084E900 likewise sits in FacialAnimationPlayer's object (SeekAnimation calls it; FxActor and FxActorInstance call
+  the same copy). Defined in those units; FxWString.cpp, FxStringConstruct.cpp and FxAnimGroupNode.cpp deleted. The object
+  emits the FxWString members in exe order (`emit_order.py`); `ToWide` comes a pass early and `FxString(const char *,
+  unsigned)`/`Substring` a pass late (after `UpdatePlayers`): in the original these were template instances
+  (`FxArrayBase<char>`'s `__forceinline` helpers, instances here, defer the constructors). 0x0084C650 (`jmp
+  FxFree`, called from FaceFX's unwind funclets) is `FxUseAllocator::operator delete` emitted by the same object; the
+  address library calls it `FxFree`, so it stays unannotated.
+- **PhysicsTrigger is one object 0x00838CC0..0x00838FF0.** tu_map cut it at NxUserTriggerReport's deleting destructor
+  0x00838E60; the functions after it are the same object's: onTrigger's only out-of-line helper `~TriggerEventObj`
+  0x00838DD0 sits before the cut, TriggerEventObjImp's vftable 0x00B27780 (built by onTrigger) follows PhysicsTrigger's
+  in one `.rdata` run, and the deleting destructor 0x00838E90 needs the vftable the constructor 0x00838DE0 emits.
+  GetActorUserData, the deleting destructor and onTrigger moved from PhysicsObject.cpp (no `.CRT$XCU` in either).
+- **FxArchive's name-entry members.** `FxArray<NameEntry>::Clear` 0x00A0EAB0 and `PushBack` 0x00A0EB00 are in
+  FxArchive.cpp. The edx/edi swap in `Serialize` 0x00A0ECA0 (section 23) was the separate-unit source: with Clear in the
+  unit, Serialize matches in its plain form (set the temporary's capacity and count, then `FxSwap` the three fields)
+  without the four `_ReadWriteBarrier()`s.
+- **0x00A09450 is `FxArray<FxUnknown_00A09060::Entry>::~FxArray`** in FxName's object: `~FxUnknown_00A09060`
+  0x00A09D00 passes it to `__ehvec_dtor` right after the array's default constructor closure 0x00A09440; the
+  ClassVersion and hash-bucket destructors fold into it. The bucket array's constructor, destructor and append helper
+  (copied in FxArray.cpp and FxFaceGraph.cpp) are now defined once in `FxUnknown_00A09060.h`.
+- **FxLinkDefs.cpp dissolved.** Its `Reserve` definitions were referenced only by the inlined `FxArray(unsigned)`
+  constructors' discarded COMDATs: `FxArray<FxArchive *>::Reserve` went to FxArchive.cpp, `FxArray<float>::Reserve`
+  to FxLinkFn.cpp beside `FxArray<unsigned int>::Reserve` 0x00A10B20 (the word-array body they fold into); the FxAnim
+  and FxBone ones had no user.
+
+Not done, with the reason:
+
+- `ConstructAtFxBone` 0x00A14BB0 (FxBone's object) stays in FxArray.cpp: in FxBone.cpp VC8 inlines `FxBone::FxBone()`
+  into it wherever the definition sits (also as a function template instance), while the exe calls 0x00A148D0 there
+  and inlines it into `FUN_00A149D0` in the same object. The folded hash-bucket appends stay too: in FxFaceGraph.cpp
+  (with or without `__declspec(noinline)`) `FxFaceGraphNodeHash::Insert` 0x00A16010 keeps esi = 0 across the append.
+- `VariableSetPool.h` -> `ChunkPool.h` (b45b8ff997, reverted in 5d4add877d): PhysicsScene matches 159/159 with
+  `ChunkPool<T>` (Allocate = `Acquire`, the construct-in-place member = `AcquireAndInit`, the library's names), but
+  removing VariableSetPool's declarations from CCCreature.cpp's include closure puts that unit on the one count where
+  `CCCreature::ReapplyGoreThreshold` 0x006B19B0 (dev/decl-count-flaky.txt) swaps its edi/ebp spill slots
+  (`declcount_probe --at top`: k = 1..37 and 41..63 match, k = 0 does not). Re-apply it with a NONMATCHING
+  registration of 0x006B19B0 (4 bytes, two stack slots swapped consistently) in src/Game.
+- `DirectoryEntry::DirectoryEntry()`: the real form is the in-class inline constructor in
+  `ECFileAccess/DirectoryEntry.h` (out of line only where VC8 declines to inline it: 0x00401C50, EclipseGame_Main's
+  COMDAT, called by DirectorySource::Empty), but that definition collides (C2084) with every private copy, so the 16
+  copies go in the same change: Resources (Aliases, DirectorySource, ECFileAccess, FileAccess) and App
+  (CClientExoApp, CClientOptions, EclipseGame_Main, EngineServices), Game (CAppearance), GUI (Command,
+  GUICommunityFeatures, GUIPaperdoll, GUIPaperdollScene, GUIScreenshots), Save (SaveGame, SaveLoadProxy).
+- STL holding units: `list<void *>::push_back`'s exe copy 0x0054B3E0 is in Object's object (0x00542610..0x00559D60,
+  src/Rendering/Object.cpp; its first callers there are CollectNodes 0x0054B4A0 and SetFacialAnimationPlayer), a
+  fold of the pointer lists' push_back, not AnimationManager's, EclipseGame_Main's or Cutscene's. Its users in this
+  tree are AnimationManager, EclipseGame_Main and Cutscene: without AnimationManager.h's body-less specialization
+  each inlines it (AddEvent 0x0080EFF0, ActionLinkToActor::CollectDependencies 0x007D7210 differ), so the declaration
+  gives way to `template __declspec(noinline)` instantiations in those three units together (two outside this
+  scope); STL_unit_01's instantiation then goes. `ECList<void *>::erase` 0x0062ABC0 and the `pair` constructor
+  (STL_unit_02.cpp) belong to CreatureAbilities' object (src/Game); `ECList<DirectoryEntry>::front` 0x005D7080
+  (STL_unit_01.cpp) to CClientExoApp's (src/App).
