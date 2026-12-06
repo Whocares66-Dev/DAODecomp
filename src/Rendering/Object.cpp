@@ -396,6 +396,30 @@ class ILight;
 
 } // namespace GraphicsStructures
 
+static __forceinline GraphicsStructures::ObjectNode *&AtOrDefault(
+    ECBase::ECDynArray<GraphicsStructures::ObjectNode *> &a, unsigned int n)
+{
+    if (n < a.InlineSize())
+        return a.CheckedAt(n);
+    return ECBase::ECDynArray<GraphicsStructures::ObjectNode *>::s_default;
+}
+
+static __forceinline Animation::ModelAnimationTree *&AtOrDefault(ECBase::ECDynArray<Animation::ModelAnimationTree *> &a,
+                                                                 unsigned int n)
+{
+    if (n < a.InlineSize())
+        return a.CheckedAt(n);
+    return ECBase::ECDynArray<Animation::ModelAnimationTree *>::s_default;
+}
+
+static __forceinline Animation::ModelAnimationTree::Entry &AtOrDefault(
+    ECBase::ECDynArray<Animation::ModelAnimationTree::Entry> &a, unsigned int n)
+{
+    if (n < a.InlineSize())
+        return a.CheckedAt(n);
+    return ECBase::ECDynArray<Animation::ModelAnimationTree::Entry>::s_default;
+}
+
 // This instantiation also has callers that use the out-of-line vector::size().
 static __forceinline Animation::ModelAnimationTree **AnimationTreeAt(
     ECBase::ECDynArray<Animation::ModelAnimationTree *> &trees, unsigned int index)
@@ -2797,7 +2821,8 @@ Graphics::MaterialObjectInstance *GraphicsStructures::Object::FindMaterialInstan
                 {
                     break;
                 }
-                Graphics::MaterialObjectInstance *r = this->FindMaterialInstanceByNodeName(node->children[i], nodeName);
+                Graphics::MaterialObjectInstance *r =
+                    this->FindMaterialInstanceByNodeName(AtOrDefault(node->children, i), nodeName);
                 if (r != 0)
                 {
                     return r;
@@ -2816,11 +2841,11 @@ int GraphicsStructures::Object::CountPlayingAnimationEntries()
     int count = 0;
     for (unsigned i = 0; i < animationTrees.InlineSize(); ++i)
     {
-        Animation::ModelAnimationTree *tree = animationTrees[i];
+        Animation::ModelAnimationTree *tree = AtOrDefault(animationTrees, i);
         int n = TreeEntries(tree).InlineSize();
         for (unsigned j = 0; (int)j < n; ++j)
         {
-            Animation::ModelAnimationTree::Entry *e = &TreeEntries(tree)[j];
+            Animation::ModelAnimationTree::Entry *e = &AtOrDefault(TreeEntries(tree), j);
             if (e && e->tween.currentWeight > 0.0f && e->alive && e->GetClipLength() > -1.0f)
                 ++count;
         }
@@ -3306,7 +3331,7 @@ bool GraphicsStructures::Object::DetachFromPhysicsScene(void *physicsScene)
 void GraphicsStructures::Object::ReleaseNodePhysicsActor(void *actor)
 {
     physicsObject->ReleaseActor(actor);
-    while (attachedObjects.InlineSize() != 0)
+    while (attachedObjects.size() != 0)
     {
         Object *e = FirstAttachedObject(attachedObjects);
         UnbindEmittersFromPhysics(static_cast<Graphics::IBaseObject *>(e));
@@ -3317,8 +3342,7 @@ void GraphicsStructures::Object::ReleaseNodePhysicsActor(void *actor)
 // FUNCTION: 0x00547910
 bool GraphicsStructures::Object::HasAnimationTrees()
 {
-    int count = animationTrees.RawFirst() == 0 ? 0 : (int)(animationTrees.RawLast() - animationTrees.RawFirst());
-    return (unsigned)count > 0;
+    return animationTrees.size() > 0;
 }
 
 // From src/Rendering/0x00547940_GraphicsStructures_Object_SetPlaceTeleport.cpp
@@ -4885,7 +4909,7 @@ bool GraphicsStructures::Object::RemoveAnimationTree(const void *name)
     {
         return false;
     }
-    Animation::ModelAnimationTree *tree = *AnimationTreeAt(animationTrees, index);
+    Animation::ModelAnimationTree *tree = animationTrees[index];
     if (tree != 0)
     {
         delete tree;
@@ -5427,7 +5451,7 @@ bool GraphicsStructures::Object::SetMorph(const Multithreading::SynchSafePointer
         Multithreading::SynchSafePointer<Morph> &source =
             const_cast<Multithreading::SynchSafePointer<Morph> &>(*morphPointer);
         result = result & node->ApplyMorph(source.Get(), highLod, 0);
-        for (ObjectNode **cur = ChildrenBegin(node->children); cur != ChildrenEnd(node->children); ++cur)
+        for (ObjectNode **cur = node->children.Begin(); cur != node->children.End(); ++cur)
         {
             pending.push_back(*cur);
         }
@@ -5454,7 +5478,7 @@ bool GraphicsStructures::Object::ClearMorph()
     {
         Multithreading::SynchSafePointer<Morph> &source = morph;
         ok &= node->ApplyMorph(source.Get(), 0, 2);
-        for (ObjectNode **it = ChildrenBegin(node->children); it != ChildrenEnd(node->children); ++it)
+        for (ObjectNode **it = node->children.Begin(); it != node->children.End(); ++it)
             pending.push_back(*it);
         node = pending.PopFront();
     }
@@ -6007,3 +6031,4 @@ unsigned int GraphicsStructures::Object::GetColumnCount()
 // FUNCTION: 0x0054EB00 Multithreading::SynchSafePointer<GraphicsStructures::Morph>::SynchSafePointer<GraphicsStructures::Morph>
 
 // FUNCTION: 0x00546850 ECBase::ECDynArray<GraphicsStructures::ExportValue>::GetSize
+// FUNCTION: 0x00548C40 ECBase::ECDynArray<Animation::TrackCursor>::GetRange

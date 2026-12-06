@@ -396,6 +396,27 @@ static __forceinline unsigned Rand15Spawn(unsigned &s)
     return (s >> 16) & 0x7fff;
 }
 
+// FUNCTION: 0x0053F380
+float GraphicsStructures::SpriteParticle::GetPercentLifeElapsed()
+{
+    float zero = 0.0f;
+    float r;
+    if (inverseLife == -1.0f)
+        r = zero;
+    else if (age < zero)
+        r = 1.0f;
+    else
+    {
+        float elapsed = age;
+        double p = elapsed * inverseLife;
+        if (p >= 1.0f)
+            r = 1.0f;
+        else
+            r = (float)p;
+    }
+    return r;
+}
+
 // FUNCTION: 0x0053F440
 void GraphicsStructures::SpawnVolumeMesh::Sample(Vector3 *position, Vector3 *normal, bool within, bool invertNormals,
                                                  bool normalsAsDirection)

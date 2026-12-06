@@ -25,6 +25,7 @@
 #include "GraphicsStructures/ByteBuffer.h"
 #include "GraphicsStructures/Morph.h"
 #include "GUI/HeadPreset.h"
+#include "Gff4/FlatFile.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 
 template <> __forceinline ECBase::ECDynArray<void *>::~ECDynArray()

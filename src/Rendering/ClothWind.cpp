@@ -53,11 +53,12 @@ extern float g_treeLodFactor;
 
 extern float g_creatureShowDistance;
 
+static const float s_maxTimeStep = 0.05f;
+
 // From src/Rendering/0x00586270_GraphicsStructures_ClothWindChannel_Advance.cpp
 // FUNCTION: 0x00586270
 void GraphicsStructures::ClothWindChannel::Advance(float dt, float response, float limit)
 {
-    static const float s_maxTimeStep = 0.05f;
     if (dt > 0.05000000074505806)
     {
         dt = s_maxTimeStep;

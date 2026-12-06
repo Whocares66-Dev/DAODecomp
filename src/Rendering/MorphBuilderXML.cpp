@@ -7,6 +7,7 @@
 #include "GraphicsStructures/MorphNodeXMLBuilder.h"
 #include "Resources.h"
 #include "Gff4/Field.h"
+#include "Gff4/FlatFile.h"
 #include "Gff4/ImageView.h"
 #include "Gff4/ListReader.h"
 #include "Gff4/StructReader.h"

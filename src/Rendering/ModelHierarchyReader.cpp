@@ -306,13 +306,13 @@ void *__cdecl ReadMatrix4x4(void *out, unsigned char *base, int offset)
     float *__restrict dst = static_cast<float *>(out);
     if (offset != -1)
     {
-        Math::Matrix4x4f tmp;
+        __declspec(align(16)) float tmp[16];
         _ReadWriteBarrier();
-        memcpy((void *)&tmp, base + offset, 64);
-        *(__m128 *)(dst + 0) = *(__m128 *)(tmp.m + 0);
-        *(__m128 *)(dst + 4) = *(__m128 *)(tmp.m + 4);
-        *(__m128 *)(dst + 8) = *(__m128 *)(tmp.m + 8);
-        *(__m128 *)(dst + 12) = *(__m128 *)(tmp.m + 12);
+        memcpy((void *)tmp, base + offset, 64);
+        *(__m128 *)(dst + 0) = *(__m128 *)(tmp + 0);
+        *(__m128 *)(dst + 4) = *(__m128 *)(tmp + 4);
+        *(__m128 *)(dst + 8) = *(__m128 *)(tmp + 8);
+        *(__m128 *)(dst + 12) = *(__m128 *)(tmp + 12);
         return dst;
     }
     CopyRows(dst, Math::Matrix4x4f::GetIdentity());
@@ -461,6 +461,22 @@ void *CopyVector4At(void *out, unsigned char *base, int offset)
 }
 
 } // namespace Gff4
+static __forceinline Multithreading::SynchSafePointer<GraphicsStructures::Mesh> &AtOrDefault(
+    ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructures::Mesh> > &a, unsigned int n)
+{
+    if (n < a.InlineSize())
+        return a.CheckedAt(n);
+    return ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructures::Mesh> >::s_default;
+}
+
+static __forceinline GraphicsStructures::ObjectNodeBlueprint *&AtOrDefault(
+    ECBase::ECDynArray<GraphicsStructures::ObjectNodeBlueprint *> &a, unsigned int n)
+{
+    if (n < a.InlineSize())
+        return a.CheckedAt(n);
+    return ECBase::ECDynArray<GraphicsStructures::ObjectNodeBlueprint *>::s_default;
+}
+
 // FUNCTION: 0x0058C850
 bool GraphicsStructures::ModelHierarchyReader::VisitMeshNode(void *meshNode)
 {
@@ -470,12 +486,12 @@ bool GraphicsStructures::ModelHierarchyReader::VisitMeshNode(void *meshNode)
     {
         unsigned int count = blueprint.Get()->meshes.InlineSize();
         unsigned int index = node->meshIndex;
-        if (!(count > index && blueprint.Get()->meshes[index].IsValid()))
+        if (!(count > index && AtOrDefault(blueprint.Get()->meshes, index).IsValid()))
             return false;
     }
     if (node->name2.length() > 0)
     {
-        Mesh *mesh = blueprint.Get()->meshes[node->meshIndex].Get();
+        Mesh *mesh = AtOrDefault(blueprint.Get()->meshes, node->meshIndex).Get();
         MeshChunk *chunk = mesh->FindChunk(&node->name2);
         node->boundingShape = chunk;
         if (chunk == 0)
@@ -580,7 +596,7 @@ bool GraphicsStructures::ModelHierarchyReader::VisitNodeChildren(ObjectNodeBluep
     unsigned int count = self->children.size();
     for (unsigned int i = 0; i < count; ++i)
     {
-        ObjectNodeBlueprint *child = self->children[i];
+        ObjectNodeBlueprint *child = AtOrDefault(self->children, i);
         if (child->IsMesh())
             VisitMeshNode(child->GetMeshBlueprint());
         else if (child->IsBone())

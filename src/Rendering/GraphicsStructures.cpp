@@ -1,6 +1,6 @@
 #include "PCH/GraphicsPCH.h"
-#include <limits>
 #pragma intrinsic(_ReadWriteBarrier)
+#include "Gff4/FlatFile.h"
 #include "Physics/RigidBodyPrototype.h"
 #include "Physics/PhysicsManager.h"
 #include "Physics/MeshShapePrototype.h"
@@ -18,15 +18,6 @@
 #include "GraphicsStructures/ObjectNodeMeshBlueprint.h"
 #include "D3DDriver/D3DIndexStreamDriver.h"
 #include "GraphicsStructures/LoadMorph.h"
-
-namespace
-{
-float DAT_00c31a8c = std::numeric_limits<float>::infinity();
-double DAT_00c31a90 = std::numeric_limits<double>::infinity();
-} // namespace
-
-// FUNCTION: 0x00ACF7B0 `dynamic initializer for 'DAT_00c31a8c''
-// FUNCTION: 0x00ACF7C0 `dynamic initializer for 'DAT_00c31a90''
 
 int g_primitiveSegments;
 Graphics::GraphicsDriver *g_primitiveGraphicsDriver;

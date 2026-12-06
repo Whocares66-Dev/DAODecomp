@@ -157,6 +157,14 @@ __forceinline Graphics::IViewport *GetViewport(Graphics::RenderTarget *s)
     return s->viewport;
 }
 
+static __forceinline Renderer::FrameBufferEffect *&AtOrDefault(ECBase::ECDynArray<Renderer::FrameBufferEffect *> &a,
+                                                               unsigned int n)
+{
+    if (n < a.InlineSize())
+        return a.CheckedAt(n);
+    return ECBase::ECDynArray<Renderer::FrameBufferEffect *>::s_default;
+}
+
 // FUNCTION: 0x0045D070 Renderer::FrameBufferInstruction::~FrameBufferInstruction
 Renderer::FrameBufferInstruction::FrameBufferInstruction() : enabled(0), unk8(0)
 {
@@ -1247,7 +1255,7 @@ void Renderer::FrameBufferEffect::EnableDependencies()
     unsigned int count = requirements.size();
     for (unsigned i = 0; i < count; ++i)
     {
-        FrameBufferEffect *effect = requirements[i];
+        FrameBufferEffect *effect = AtOrDefault(requirements, i);
         if (!effect->enabled)
         {
             effect->SetEnabled(true);
@@ -1374,7 +1382,7 @@ void Renderer::FrameBufferEffect::RemoveDependent(FrameBufferEffect *effect)
         {
             return;
         }
-        if ((*d)[index] == effect)
+        if (AtOrDefault(*d, index) == effect)
         {
             removed = true;
             d->RemoveAt(index);
@@ -1390,7 +1398,7 @@ void Renderer::FrameBufferEffect::DetachFromRequirements()
 
     for (unsigned i = 0; i < count;)
     {
-        requirements[i]->RemoveDependent(this);
+        AtOrDefault(requirements, i)->RemoveDependent(this);
         if (i + 1 < count)
         {
             ++i;
@@ -1527,7 +1535,7 @@ void Renderer::FrameBufferEffect::ReleaseRequirements()
     unsigned count = requirements.size();
     for (unsigned i = 0; i < count; ++i)
     {
-        FrameBufferEffect *req = requirements[i];
+        FrameBufferEffect *req = AtOrDefault(requirements, i);
         unsigned dcount = req->dependents.size();
         unsigned j = 0;
         unsigned char any = 0;
@@ -1535,7 +1543,7 @@ void Renderer::FrameBufferEffect::ReleaseRequirements()
         {
             if (j < dcount)
             {
-                FrameBufferEffect *d = req->dependents[j];
+                FrameBufferEffect *d = AtOrDefault(req->dependents, j);
                 if (d != this)
                     any |= d->enabled;
                 ++j;

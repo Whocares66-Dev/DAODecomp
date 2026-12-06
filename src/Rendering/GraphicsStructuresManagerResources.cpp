@@ -90,6 +90,30 @@ GraphicsStructures::GraphicsStructuresManager *GraphicsStructures::GraphicsStruc
 // FUNCTION: 0x00ACFA60 `dynamic initializer for 's_phyExtension''
 // FUNCTION: 0x00AD5F70 `dynamic atexit destructor for 's_phyExtension''
 
+static __forceinline Multithreading::SynchSafePointer<GraphicsStructures::Mesh> &AtOrDefault(
+    ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructures::Mesh> > &a, unsigned int n)
+{
+    if (n < a.InlineSize())
+        return a.CheckedAt(n);
+    return ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructures::Mesh> >::s_default;
+}
+
+static __forceinline Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> &AtOrDefault(
+    ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> > &a, unsigned int n)
+{
+    if (n < a.InlineSize())
+        return a.CheckedAt(n);
+    return ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> >::s_default;
+}
+
+static __forceinline Multithreading::SynchSafePointer<GraphicsStructures::Morph> &AtOrDefault(
+    ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructures::Morph> > &a, unsigned int n)
+{
+    if (n < a.InlineSize())
+        return a.CheckedAt(n);
+    return ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructures::Morph> >::s_default;
+}
+
 // FUNCTION: 0x005797C0
 Multithreading::SynchSafePointer<GraphicsStructures::Mesh> GraphicsStructures::GraphicsStructuresManager::FindMesh(
     void *name)
@@ -102,13 +126,13 @@ Multithreading::SynchSafePointer<GraphicsStructures::Mesh> GraphicsStructures::G
     {
         do
         {
-            if (meshes[i].target != 0)
+            if (AtOrDefault(meshes, i).target != 0)
             {
-                if (meshes[i].target != 0)
+                if (AtOrDefault(meshes, i).target != 0)
                 {
-                    if (meshes[i].Get()->GetName()->EqualsNoCase(*static_cast<ECBase::ECString *>(name)))
+                    if (AtOrDefault(meshes, i).Get()->GetName()->EqualsNoCase(*static_cast<ECBase::ECString *>(name)))
                     {
-                        Multithreading::SynchSafePointer<Mesh> local(meshes[i]);
+                        Multithreading::SynchSafePointer<Mesh> local(AtOrDefault(meshes, i));
                         local.MakeStrong();
                         return local;
                     }
@@ -193,14 +217,14 @@ Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> GraphicsSt
     {
         do
         {
-            if (objectBlueprints[i].target != 0)
+            if (AtOrDefault(objectBlueprints, i).target != 0)
             {
-                if (objectBlueprints[i].target != 0)
+                if (AtOrDefault(objectBlueprints, i).target != 0)
                 {
-                    ECBase::ECString *s = &objectBlueprints[i].Get()->name;
+                    ECBase::ECString *s = &AtOrDefault(objectBlueprints, i).Get()->name;
                     if (s->EqualsNoCase(*(ECBase::ECString *)name))
                     {
-                        Multithreading::SynchSafePointer<ObjectBlueprint> local(objectBlueprints[i]);
+                        Multithreading::SynchSafePointer<ObjectBlueprint> local(AtOrDefault(objectBlueprints, i));
                         local.MakeStrong();
                         return local;
                     }
@@ -408,7 +432,7 @@ void GraphicsStructures::GraphicsStructuresManager::PurgeExpired()
     unsigned int i = 0;
     while (i < (unsigned int)meshes.size())
     {
-        if (meshes[i].target != 0)
+        if (AtOrDefault(meshes, i).target != 0)
         {
             i = i + 1;
         }
@@ -421,7 +445,7 @@ void GraphicsStructures::GraphicsStructuresManager::PurgeExpired()
     i = 0;
     while (i < (unsigned int)objectBlueprints.size())
     {
-        if (objectBlueprints[i].target != 0)
+        if (AtOrDefault(objectBlueprints, i).target != 0)
         {
             i = i + 1;
         }
@@ -434,7 +458,7 @@ void GraphicsStructures::GraphicsStructuresManager::PurgeExpired()
     i = 0;
     while (i < (unsigned int)morphs.size())
     {
-        if (morphs[i].target != 0)
+        if (AtOrDefault(morphs, i).target != 0)
         {
             i = i + 1;
         }
@@ -467,12 +491,12 @@ Multithreading::SynchSafePointer<GraphicsStructures::Morph> GraphicsStructures::
         unsigned int count = morphs.size();
         for (unsigned int i = 0; i < count; ++i)
         {
-            if (morphs[i].target)
+            if (AtOrDefault(morphs, i).target)
             {
-                ECBase::ECString *str = &morphs[i].Get()->name;
+                ECBase::ECString *str = &AtOrDefault(morphs, i).Get()->name;
                 if (str->EqualsNoCase(*(ECBase::ECString *)name))
                 {
-                    result = morphs[i];
+                    result = AtOrDefault(morphs, i);
                     result.MakeStrong();
                     return result;
                 }
@@ -647,6 +671,8 @@ void *GraphicsStructures::GraphicsStructuresManager::CreateMergeObjectDirect(voi
 // FUNCTION: 0x00574D70 ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint>>::Back
 
 // FUNCTION: 0x00574CB0 ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructures::Mesh>>::Back
+
+// FUNCTION: 0x0057AB20 ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructures::Morph> >::VectorEraseAt
 
 // FUNCTION: 0x00572810 Multithreading::SynchSafePointer<GraphicsStructures::Morph>::MakeStrong
 template <> void Multithreading::SynchSafePointer<GraphicsStructures::Morph>::MakeStrong()

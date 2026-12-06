@@ -2,12 +2,23 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GraphicsPCH.h"
+#include <limits>
 #include "GraphicsStructures/Mesh.h"
 #include "GraphicsStructures/MeshChunk.h"
 #include "D3DDriver/D3DIndexStreamDriver.h"
 #include "D3DDriver/D3DVertexStreamDriver.h"
+#include "Gff4/FlatFile.h"
 #include "Multithreading/ScopedLock.h"
 #include "Multithreading/SynchSafePointerList.h"
+
+namespace
+{
+float DAT_00c31a8c = std::numeric_limits<float>::infinity();
+double DAT_00c31a90 = std::numeric_limits<double>::infinity();
+} // namespace
+
+// FUNCTION: 0x00ACF7B0 `dynamic initializer for 'DAT_00c31a8c''
+// FUNCTION: 0x00ACF7C0 `dynamic initializer for 'DAT_00c31a90''
 
 // FUNCTION: 0x00555280
 void GraphicsStructures::Mesh::CollectResourceFootprint(Graphics::MemoryFootprintTally *tally)

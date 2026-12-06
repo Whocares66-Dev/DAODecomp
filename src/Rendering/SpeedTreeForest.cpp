@@ -7,6 +7,11 @@
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
+static const float s_minLodSize = 2.0f;
+static const float s_maxLodSize = 30.0f;
+static const float s_nearDistanceScaleByDrawDistance[4] = {1.0f, 1.5f, 2.0f, 0.001f};
+static const float s_farDistanceScaleByDrawDistance[4] = {1.0f, 1.5f, 2.0f, 0.004f};
+
 #include "Physics/PhysicsObject.h"
 #include "GraphicsStructures/SpeedTreeInstance.h"
 #include "SpeedTree.h"
@@ -2003,18 +2008,15 @@ void GraphicsStructures::SpeedTreeInstance::SetTint(const float *tint)
 // FUNCTION: 0x0052E260
 void GraphicsStructures::SpeedTreeInstance::SetLodDistances()
 {
-    static const float s_maxLodSize = 30.0f;
     static const double s_sizeRange = 28.0;
-    static const float s_nearDistanceScaleByDrawDistance[4] = {1.0f, 1.5f, 2.0f, 0.001f};
-    static const float s_farDistanceScaleByDrawDistance[4] = {1.0f, 1.5f, 2.0f, 0.004f};
 
     float fVar1 = size;
-    float local8 = (fVar1 > 2.0f) ? fVar1 : 2.0f;
+    float local8 = (fVar1 > s_minLodSize) ? fVar1 : s_minLodSize;
     if (local8 < 30.0)
     {
-        if (!(fVar1 > 2.0f))
+        if (!(fVar1 > s_minLodSize))
         {
-            fVar1 = 2.0f;
+            fVar1 = s_minLodSize;
         }
     }
     else

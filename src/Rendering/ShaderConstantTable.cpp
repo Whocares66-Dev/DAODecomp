@@ -118,10 +118,11 @@ struct ScopedShaderConstant
 };
 } // namespace
 
+static const unsigned int s_registerSetKind[3] = {2, 1, 0};
+
 // FUNCTION: 0x0087B280
 void D3DDriver::ShaderConstantTable::ReadConstants(ID3DXConstantTable *table, ECBase::ECDynArray<ShaderConstant> *out)
 {
-    static const unsigned int s_registerSetKind[3] = {2, 1, 0};
     union {
         UINT count;
         std::less<ShaderConstant> predicate;

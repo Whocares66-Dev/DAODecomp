@@ -78,6 +78,8 @@ void Graphics::MaterialObjectManager::GetMemoryFootprint(int *first, int *second
 }
 
 // From src/Rendering/0x004F7230_Graphics_MaterialObjectManager_Find.cpp
+// FUNCTION: 0x004F7140 WStringMap<Multithreading::SynchSafePointer<Graphics::MaterialObject> >::GetOrDefault
+
 // FUNCTION: 0x004F7230
 Handle Graphics::MaterialObjectManager::Find(void *name)
 {
