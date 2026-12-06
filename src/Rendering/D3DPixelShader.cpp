@@ -30,6 +30,9 @@ static __forceinline void CopyColumn(unsigned *dst, unsigned **source, unsigned 
 #include <d3d9.h>
 #include <d3dx9effect.h>
 
+// FUNCTION: 0x00AD3BB0 `dynamic initializer for 'ECBase::ECDynArray<D3DDriver::ShaderMember>::s_default''
+template <> D3DDriver::ShaderMember ECBase::ECDynArray<D3DDriver::ShaderMember>::s_default = D3DDriver::ShaderMember();
+
 // FUNCTION: 0x008711C0
 unsigned D3DDriver::ShaderParameter::PackMember(unsigned *dst, unsigned **source, unsigned rows, unsigned columns,
                                                 unsigned elements, unsigned *bytes, int memberKind)
@@ -533,6 +536,3 @@ bool Graphics::Shader::IsValid() const
     }
     return self->d3dResource != 0 ? true : false;
 }
-
-// FUNCTION: 0x00AD3BB0 `dynamic initializer for 'ECBase::ECDynArray<D3DDriver::ShaderMember>::s_default''
-template <> D3DDriver::ShaderMember ECBase::ECDynArray<D3DDriver::ShaderMember>::s_default = D3DDriver::ShaderMember();

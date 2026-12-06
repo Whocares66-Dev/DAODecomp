@@ -1,6 +1,3 @@
-// The original translation unit of the object 0x004D68D0..0x004D7C40 (tools/tu_map.py), functions in exe order
-// (tools/tu_restore.py).
-
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 // Built without /EHsc: CreateDrawResources 0x004D7540 destroys its strings,
 // shader pointers and stream array with no unwind frame or cookie.
@@ -18,27 +15,25 @@
 #include "Graphics/Texture2D.h"
 #include "D3DDriver/D3DVertexStreamDriver.h"
 #include "Multithreading/SynchSafePointer.h"
+
 #include <windows.h>
 #include <string.h>
 
 typedef Multithreading::SynchSafePointer<Graphics::MaterialShader> ShaderPointer;
-
 ShaderPointer g_binkNoAlphaPixelShader(0);
-
 ShaderPointer g_binkAlphaPixelShader(0);
-
 ShaderPointer g_binkVertexShader(0);
-
 Graphics::VertexRenderStream *g_binkQuadVertexBuffer;
-
 Graphics::Batch *g_binkVertexDeclaration;
-
 float g_binkTargetWidth;
-
 float g_binkTargetHeight;
 
 // out of line in this unit (0x004D7340)
 template __declspec(noinline) void std::vector<Renderer::VertexStreamEntry>::resize(size_type);
+
+// FUNCTION: 0x00ACED10 `dynamic initializer for 'ECBase::ECDynArray<Renderer::VertexStreamEntry>::s_default''
+template <>
+Renderer::VertexStreamEntry ECBase::ECDynArray<Renderer::VertexStreamEntry>::s_default = Renderer::VertexStreamEntry();
 
 struct BinkVertex
 {
@@ -48,23 +43,14 @@ struct BinkVertex
 namespace BinkVideo
 {
 int s_alphaPsAlpha;
-
 int s_alphaPsYplane;
-
 int s_alphaPsCrplane;
-
 int s_alphaPsCbplane;
-
 int s_alphaPsAplane;
-
 int s_noAlphaPsAlpha;
-
 int s_noAlphaPsYplane;
-
 int s_noAlphaPsCrplane;
-
 int s_noAlphaPsCbplane;
-
 } // namespace BinkVideo
 
 // From src/Video/0x004D68D0_BinkVideo_DestroyPlaneTextures.cpp
@@ -381,7 +367,3 @@ void BinkVideo::CreateDrawResources(Graphics::GraphicsDriver *device, unsigned i
     s_vsAdjustParam = device->vfunction70(
         static_cast<Graphics::MaterialVertexShader *>(g_binkVertexShader.Get())->GetDeviceShader(), "AdjustParam");
 }
-
-// FUNCTION: 0x00ACED10 `dynamic initializer for 'ECBase::ECDynArray<Renderer::VertexStreamEntry>::s_default''
-template <>
-Renderer::VertexStreamEntry ECBase::ECDynArray<Renderer::VertexStreamEntry>::s_default = Renderer::VertexStreamEntry();
