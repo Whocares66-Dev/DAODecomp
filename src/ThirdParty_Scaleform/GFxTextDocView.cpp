@@ -70,6 +70,10 @@ struct GFxTextDocViewVScrollAccessor : public GFxTextDocView
 };
 
 // FUNCTION: 0x00990800 GFxFontManager::CreateFontHandle
+
+// FUNCTION: 0x00990840 GFxTextLineBuffer::GlyphEntry::SetFontSize
+
+// FUNCTION: 0x009908E0 GFxTextLineBuffer::Line::SetBaseLineOffset
 GFxFontHandle *GFxFontManager::CreateFontHandle(const char *fontNameArg, bool boldArg, bool italicArg, bool deviceArg,
                                                 bool allowListOfFonts, FontSearchPathInfo *psearchInfo)
 {
@@ -90,8 +94,6 @@ GFxFontHandle *GFxFontManager::CreateFontHandle(const char *fontNameArg, bool bo
 // FUNCTION: 0x009909F0 GFxTextParagraphFormat::IsCenterAlignment
 
 // FUNCTION: 0x00990A10 GFxImageSubstCmp::Comparator::StrCompare
-
-// FUNCTION: 0x00991E40 GFxTextFormat::GetFontHandle
 
 // FUNCTION: 0x00990A90
 void GFxTextDocView::DocumentText::OnParagraphRemoving(const GFxTextParagraph &araArg)
@@ -190,6 +192,8 @@ void GFxTextDocView::UpdateHighlight(const GFxTextHighlightDesc &descArg)
 
 // FUNCTION: 0x00990C10 PixelsToTwips<unsigned short>
 
+// FUNCTION: 0x00990C20 GFxTextLineBuffer::Line::GetDescent
+
 // FUNCTION: 0x00990C90 GFxTextLineBuffer::Iterator::InsertNewLine
 
 // FUNCTION: 0x00990CD0 GFxTextDocView::SetDefaultShadow
@@ -225,16 +229,22 @@ void GFxTextDocView::SetParagraphFormat(const GFxTextParagraphFormat &fmtArg, UP
     OnDocumentChanged(ViewNotify_FormatChange);
 }
 
+// FUNCTION: 0x00990E20
+GFxString GFxTextDocView::GetText() const
+{
+    return pDocument->GetText();
+}
+
 void GFxTextDocView::DocumentText::OnTextInserting(UPInt startPosArg, UPInt lengthArg, const char *textInsertingArg)
 {
     GUNUSED3(startPosArg, lengthArg, textInsertingArg);
     pDocument->OnDocumentChanged(ViewNotify_TextChange);
 }
 
-// FUNCTION: 0x00990E20
-GFxString GFxTextDocView::GetText() const
+// FUNCTION: 0x00990E40
+GFxString GFxTextDocView::GetHtml() const
 {
-    return pDocument->GetText();
+    return pDocument->GetHtml();
 }
 
 void GFxTextDocView::ParseHtml(const wchar_t *wStrArg, UPInt strLenArg, bool condenseWhiteArg,
@@ -371,12 +381,6 @@ bool GFxParagraphFormatter::CheckWordWrap()
         }
     }
     return false;
-}
-
-// FUNCTION: 0x00990E40
-GFxString GFxTextDocView::GetHtml() const
-{
-    return pDocument->GetHtml();
 }
 
 // FUNCTION: 0x00990E60
@@ -771,6 +775,8 @@ template ptrdiff_t GFxTextDocView::FontCache::container::find_index_core<
     const GTL::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>,
                           GTL::gidentity_hash<const GFxTextFormat *> >::node_ref &,
     size_t) const;
+
+// FUNCTION: 0x00991E40 GFxTextFormat::GetFontHandle
 
 // FUNCTION: 0x00991E80
 void GFxTextDocView::SetViewRect(const GRectF &rectArg, UseType utArg)

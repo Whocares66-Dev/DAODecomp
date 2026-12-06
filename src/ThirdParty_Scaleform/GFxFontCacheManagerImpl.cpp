@@ -8,8 +8,44 @@
 #include "gfx/GMemory.h"
 #include "gfx/GFxGlyphCache.h"
 #include "Math/VectorUA4f.h"
+#include "GFxFontCacheManager.h"
+#include "GRenderer/EventHandler.h"
+
+// FUNCTION: 0x009724D0 GRenderer::EventHandler::`scalar deleting destructor'
+
+// FUNCTION: 0x009724F0 GFxGlyphParam::operator==
+
+// FUNCTION: 0x00972550 GFxTextLineBuffer::GlyphEntry::GetFontSize
 
 // FUNCTION: 0x00972590 GFxTextLineBuffer::GlyphEntry::GetAdvance
+
+// FUNCTION: 0x009725B0 GFxTextLineBuffer::GlyphIterator::operator++
+
+struct GFxFontCacheListNode
+{
+    GFxFontCacheListNode *prev;
+    GFxFontCacheListNode *next;
+    char pad8[7];
+    unsigned char flags;
+};
+
+struct GFxFontCacheSweepState
+{
+    char pad0[0x14];
+    bool enabled;
+    bool flag15;
+    bool flag16;
+    char pad17;
+    int resetCount;
+    int counter;
+    char pad20[0x764 - 0x20];
+    char sub764[0x8fc - 0x764];
+    GFxFontCacheListNode listHead;
+    char pad90c[0x9fc - 0x90c];
+    GLock lock;
+};
+
+// FUNCTION: 0x00972610 GFxTextLineBuffer::Line::GetBaseLineOffset
 
 // From src/ThirdParty_Scaleform/0x00972640_FUN_00972640.cpp
 // FUNCTION: 0x00972640
@@ -17,6 +53,21 @@ void GFxFontCacheManagerImpl::Init(const GFxFontCacheManager::TextureConfig &con
 {
     Cache.Init(config.TextureWidth, config.TextureHeight, config.MaxNumTextures, config.MaxSlotHeight,
                config.SlotPadding, config.TexUpdWidth, config.TexUpdHeight);
+}
+
+void GFxFontCacheManager::SetMaxVectorCacheSize(UInt nArg)
+{
+    pCache->SetMaxVectorCacheSize(MaxVectorCacheSize = nArg);
+}
+
+void GFxFontCacheManager::SetFauxItalicAngle(Float aArg)
+{
+    pCache->SetFauxItalicAngle(FauxItalicAngle = aArg);
+}
+
+void GFxFontCacheManager::SetFauxBoldRatio(Float rArg)
+{
+    pCache->SetFauxBoldRatio(FauxBoldRatio = rArg);
 }
 
 // From src/ThirdParty_Scaleform/0x00972670_FUN_00972670.cpp
@@ -51,30 +102,6 @@ void GFxFontCacheManagerImpl::SetFauxItalicAngle(Float aArg)
     ItalicMtx = GMatrix2D::Shearing(0, -FauxItalicAngle);
 }
 
-struct GFxFontCacheListNode
-{
-    GFxFontCacheListNode *prev;
-    GFxFontCacheListNode *next;
-    char pad8[7];
-    unsigned char flags;
-};
-
-struct GFxFontCacheSweepState
-{
-    char pad0[0x14];
-    bool enabled;
-    bool flag15;
-    bool flag16;
-    char pad17;
-    int resetCount;
-    int counter;
-    char pad20[0x764 - 0x20];
-    char sub764[0x8fc - 0x764];
-    GFxFontCacheListNode listHead;
-    char pad90c[0x9fc - 0x90c];
-    GLock lock;
-};
-
 // Decrements a countdown under the lock; when it hits zero, clears bit 7 of
 // every list node and refreshes.
 // From src/ThirdParty_Scaleform/0x00972910_FUN_00972910.cpp
@@ -98,102 +125,20 @@ void GFxFontCacheManagerImpl::UnlockAllGlyphs()
     self->lock.Unlock();
 }
 
-// FUNCTION: 0x00972E30 GFxGlyphRasterCache::VerifyGlyphAndSendBack
-
-GFxFontCacheManager::GFxFontCacheManager(const TextureConfig &configArg, bool enableDynamicCacheArg)
-    : GFxState(State_FontCacheManager), DynamicCacheEnabled(enableDynamicCacheArg), MaxRasterScale(1),
-      MaxVectorCacheSize(512), FauxItalicAngle(0.3f), FauxBoldRatio(0.055f), pCache(new GFxFontCacheManagerImpl())
-{
-    SetTextureConfig(configArg);
-}
-
-void GFxFontCacheManager::SetMaxVectorCacheSize(UInt nArg)
-{
-    pCache->SetMaxVectorCacheSize(MaxVectorCacheSize = nArg);
-}
-
-void GFxFontCacheManager::SetFauxItalicAngle(Float aArg)
-{
-    pCache->SetFauxItalicAngle(FauxItalicAngle = aArg);
-}
-
-void GFxFontCacheManager::SetFauxBoldRatio(Float rArg)
-{
-    pCache->SetFauxBoldRatio(FauxBoldRatio = rArg);
-}
-
-// From src/ThirdParty_Scaleform/0x00972E80_FUN_00972E80.cpp
-// FUNCTION: 0x00972E80
-void GFxFontCacheManager::SetTextureConfig(const TextureConfig &configArg)
-{
-    CacheTextureConfig = configArg;
-    pCache->Init(configArg);
-    pCache->SetMaxVectorCacheSize(MaxVectorCacheSize);
-    pCache->SetFauxItalicAngle(FauxItalicAngle);
-    pCache->SetFauxBoldRatio(FauxBoldRatio);
-    pCache->SetNumLockedFrames(NumLockedFrames);
-}
-
-// FUNCTION: 0x00972EE0
-bool GFxFontCacheManagerImpl::isOuterContourCW(const GCompoundShape &shapeArg) const
-{
-    UInt iVar, jVar;
-
-    Float minX1Var = 1e10f;
-    Float minY1Var = 1e10f;
-    Float maxX1Var = -1e10f;
-    Float maxY1Var = -1e10f;
-    Float minX2Var = 1e10f;
-    Float minY2Var = 1e10f;
-    Float maxX2Var = -1e10f;
-    Float maxY2Var = -1e10f;
-    bool cwVar = true;
-
-    for (iVar = 0; iVar < shapeArg.GetNumPaths(); ++iVar)
-    {
-        const GCompoundShape::SPath &athVar = shapeArg.GetPath(iVar);
-        if (athVar.GetNumVertices() > 2)
-        {
-            GPointType v1Var = athVar.GetVertex(athVar.GetNumVertices() - 1);
-            Float sumVar = 0;
-            for (jVar = 0; jVar < athVar.GetNumVertices(); ++jVar)
-            {
-                const GPointType &v2Var = athVar.GetVertex(jVar);
-                if (v2Var.x < minX1Var)
-                    minX1Var = v2Var.x;
-                if (v2Var.y < minY1Var)
-                    minY1Var = v2Var.y;
-                if (v2Var.x > maxX1Var)
-                    maxX1Var = v2Var.x;
-                if (v2Var.y > maxY1Var)
-                    maxY1Var = v2Var.y;
-                sumVar += v1Var.x * v2Var.y - v1Var.y * v2Var.x;
-                v1Var = v2Var;
-            }
-
-            if (minX1Var < minX2Var || minY1Var < minY2Var || maxX1Var > maxX2Var || maxY1Var > maxY2Var)
-            {
-                minX2Var = minX1Var;
-                minY2Var = minY1Var;
-                maxX2Var = maxX1Var;
-                maxY2Var = maxY1Var;
-                cwVar = sumVar > 0;
-            }
-        }
-    }
-    return cwVar;
-}
-
-// FUNCTION: 0x009733C0 std::ghash_set<std::ghash_node<GFxBatchPackageData::BatchInfoKey,GFxBatchPackageData::BatchInfo,GFxBatchPackageData::BatchInfoKey> >::set_raw_capacity
-
-// FUNCTION: 0x009737B0 std::ghash_set<std::ghash_node<GFxBatchPackageData::BatchInfoKey,GFxBatchPackageData::BatchInfo,GFxBatchPackageData::BatchInfoKey>,std::ghash_node<GFxBatchPackageData::BatchInfoKey,GFxBatchPackageData::BatchInfo,GFxBatchPackageData::BatchInfoKey>::node_hashf,std::ghash_node<GFxBatchPackageData::BatchInfoKey,GFxBatchPackageData::BatchInfo,GFxBatchPackageData::BatchInfoKey>::node_althashf,std::ghashset_entry<std::ghash_node<GFxBatchPackageData::BatchInfoKey,GFxBatchPackageData::BatchInfo,GFxBatchPackageData::BatchInfoKey>,std::ghash_node<GFxBatchPackageData::BatchInfoKey,GFxBatchPackageData::BatchInfo,GFxBatchPackageData::BatchInfoKey>::node_hashf> >::find_index_core<GFxBatchPackageData::BatchInfoKey>
-
 static __declspec(noinline) bool GFx_ClipBitmapDesc(GFxBatchPackageData::BitmapDesc *bdArg,
                                                     const GRectF &visibleRectArg);
 
-// FUNCTION: 0x00973830 find_index_core
-template ptrdiff_t GFxFontCacheManagerImpl::VectorGlyphCacheType::container::find_index_core<
-    GFxFontCacheManagerImpl::VectorGlyphKey>(const GFxFontCacheManagerImpl::VectorGlyphKey &, size_t) const;
+// From src/ThirdParty_Scaleform/0x00972970_FUN_00972970.cpp
+// FUNCTION: 0x00972970
+void GFxFontCacheManagerImpl::RenEventHandler::OnEvent(GRenderer *renderer, GRenderer::EventHandler::EventType event)
+{
+    pSelf->UnlockAllGlyphs();
+    if (event == GRenderer::EventHandler::Event_RendererReleased && pSelf->pRenderer && pSelf->pRenderer == renderer)
+    {
+        pSelf->pRenderer->RemoveEventHandler(&pSelf->FrameHandler);
+        pSelf->pRenderer = 0;
+    }
+}
 
 struct GFxGlyphHashKey
 {
@@ -221,111 +166,13 @@ static __forceinline unsigned HashGlyphKey(const GFxGlyphHashKey &k)
     return k.d ^ k.c ^ k.b ^ (k.a >> 6) ^ k.a;
 }
 
-// Removes a key from a chained glyph hash table.
-// From src/ThirdParty_Scaleform/0x00973950_FUN_00973950.cpp
-// FUNCTION: 0x00973950
-void __fastcall FUN_00973950(GFxGlyphHashTable **self, void *, const GFxGlyphHashKey *key)
-{
-    GFxGlyphHashTable *t = *self;
-    if (!t)
-        return;
-    unsigned a = key->a;
-    unsigned b = key->b;
-    unsigned char d = key->d, c = key->c;
-    unsigned index = ((a >> 6) ^ (unsigned short)b ^ c ^ d ^ a) & t->mask;
+// FUNCTION: 0x009729C0 std::ghash_set<GFxBatchPackageData::BatchInfo>::const_iterator::operator++
 
-    GFxGlyphHashEntry *e = &t->entries[index];
-    if (e->next == -2)
-        return;
-    if ((HashGlyphKey(e->key) & t->mask) != index)
-        return;
-    unsigned hash = index;
-    int prev = -1;
-    while ((HashGlyphKey(e->key) & t->mask) != hash || e->key.a != a || e->key.b != (unsigned short)b ||
-           e->key.c != c || e->key.d != d)
-    {
-        prev = index;
-        index = e->next;
-        if (index == (unsigned)-1)
-            return;
-        e = &t->entries[index];
-    }
-    if (hash == index)
-    {
-        if (e->next != -1)
-        {
-            GFxGlyphHashEntry *src = &t->entries[e->next];
-            e->next = -2;
-            ((Math::VectorUA4f *)e)->VectorUA4f::VectorUA4f(src);
-            e = src;
-        }
-    }
-    else
-        t->entries[prev].next = e->next;
-    e->next = -2;
-    --(*self)->count;
-}
+// FUNCTION: 0x00972A10 std::garray_base<GFxBatchPackageData::GlyphVerifier>::reserve
 
-// FUNCTION: 0x00973FC0
-GFxFontCacheManagerImpl::GFxFontCacheManagerImpl()
-    : pRenderer(0), LockAllInFrame(false), RasterCacheWarning(true), VectorCacheWarning(true), NumLockedFrames(1),
-      LockedFrameCount(1), MaxVectorCacheSize(512), FauxItalicAngle(0.3f), FauxBoldRatio(0.055f)
-{
-    ItalicMtx = GMatrix2D::Shearing(0, -FauxItalicAngle);
+// FUNCTION: 0x00972AB0 GPodStructAllocator<GFxBatchPackage>::FreeAll
 
-    FontDisposer.Bind(this);
-    FrameHandler.Bind(this);
-#ifndef GFC_NO_GLYPH_CACHE
-    UInt iVar;
-    UInt rampVar = 0;
-    for (iVar = 0; iVar < 256; ++iVar)
-    {
-        if (iVar > FontSizeRamp[rampVar + 1])
-            ++rampVar;
-        FontSizeMap[iVar] = (UByte)rampVar;
-    }
-#endif
-}
-
-// FUNCTION: 0x00974170
-void GFxFontCacheManagerImpl::DisplayBatchPackage(GFxBatchPackage *bpArg, GFxDisplayContext &contextArg,
-                                                  const Matrix &displayMatrixArg, const Cxform &cxArg)
-{
-    if (bpArg && bpArg->Owner == this && bpArg->Package)
-    {
-        GFxBatchPackageData *pdVar = bpArg->Package;
-
-        if (pdVar->Batch.size() > 0)
-        {
-            GRenderer *rendererVar = contextArg.GetRenderer();
-            rendererVar->SetCxform(cxArg);
-
-            GRenderer::CacheProvider cacheProviderVar(&pdVar->BatchCache);
-
-            for (UInt layerVar = 0; layerVar < 2; ++layerVar)
-            {
-                GFxBatchPackageData::BatchDescHash::iterator itVar = pdVar->BatchDesc.begin();
-                UInt batchIndexVar;
-                for (batchIndexVar = 0; itVar != pdVar->BatchDesc.end(); ++itVar)
-                {
-                    if (itVar->first.Layer == layerVar)
-                    {
-                        rendererVar->DrawBitmaps(&pdVar->Batch[0], (int)pdVar->Batch.size(), itVar->second.Index,
-                                                 itVar->second.Count, itVar->second.pTexture, displayMatrixArg,
-                                                 &cacheProviderVar);
-                    }
-                }
-            }
-        }
-    }
-}
-
-// FUNCTION: 0x00974270 std::ghash_set<std::ghash_node<GFxBatchPackageData::BatchInfoKey,GFxBatchPackageData::BatchInfo,GFxBatchPackageData::BatchInfoKey> >::add<std::ghash_node<GFxBatchPackageData::BatchInfoKey,GFxBatchPackageData::BatchInfo,GFxBatchPackageData::BatchInfoKey>::node_ref>
-template void GFxBatchPackageData::BatchDescHash::container::add<GTL::ghash_node<
-    GFxBatchPackageData::BatchInfoKey, GFxBatchPackageData::BatchInfo, GFxBatchPackageData::BatchInfoKey>::node_ref>(
-    const GTL::ghash_node<GFxBatchPackageData::BatchInfoKey, GFxBatchPackageData::BatchInfo,
-                          GFxBatchPackageData::BatchInfoKey>::node_ref &,
-    size_t);
+// FUNCTION: 0x00972AF0 GPodStructAllocator<GFxBatchPackage>::Allocate
 
 inline bool GFxFontCacheManagerImpl::resolveTextureGlyph(GFxBatchPackageData::GlyphVerifier *gvArg,
                                                          const GFxGlyphParam &gpArg, bool canUseRasterArg,
@@ -383,6 +230,287 @@ inline bool GFxFontCacheManagerImpl::resolveTextureGlyph(GFxBatchPackageData::Gl
     return true;
 }
 
+// FUNCTION: 0x00972B60 GPodStructAllocator<GFxFontCacheManagerImpl::VectorGlyphShape>::FreeAll
+
+// FUNCTION: 0x00972BA0 GPodStructAllocator<GFxFontCacheManagerImpl::VectorGlyphShape>::Allocate
+
+// FUNCTION: 0x00972C10 std::ghash_set<GFxBatchPackageData::BatchInfo>::clear
+
+// FUNCTION: 0x00972C50 std::ghash_set::remove_alt
+
+void GFxFontCacheManager::InitTextures(GRenderer *renArg)
+{
+    pCache->InitTextures(renArg);
+}
+
+#ifndef GFC_NO_GLYPH_CACHE
+
+UInt GFxFontCacheManagerImpl::FontSizeRamp[] = {0,  0,  2,  4,  6,  8,  12,  16,  18,  22,  26,  32,  36,  40, 45,
+                                                50, 56, 64, 72, 80, 90, 108, 128, 147, 168, 194, 222, 256, 0};
+
+#endif
+
+void GFxFontCacheManagerImpl::RemoveAll()
+{
+    GLock::Locker lockVar(&StateLock);
+    InvalidateAll();
+    BatchPackageQueue.RemoveAll();
+    BatchPackageStorage.FreeAll();
+    FontSetType::iterator itVar = KnownFonts.begin();
+    for (; itVar != KnownFonts.end(); ++itVar)
+    {
+        (*itVar)->RemoveDisposeHandler(&FontDisposer);
+    }
+    KnownFonts.clear();
+    VectorGlyphShape *shVar = VectorGlyphShapeList.GetFirst();
+    while (!VectorGlyphShapeList.IsNull(shVar))
+    {
+        shVar->pShape->Release();
+        shVar = shVar->pNext;
+    }
+    VectorGlyphShapeStorage.FreeAll();
+    VectorGlyphCache.clear();
+}
+
+// FUNCTION: 0x00972D00 std::ghash_set::add
+
+// FUNCTION: 0x00972E00 GFxGlyphSlotQueue::SendGlyphToBack
+
+// FUNCTION: 0x00972E30 GFxGlyphRasterCache::VerifyGlyphAndSendBack
+
+GFxFontCacheManager::GFxFontCacheManager(const TextureConfig &configArg, bool enableDynamicCacheArg)
+    : GFxState(State_FontCacheManager), DynamicCacheEnabled(enableDynamicCacheArg), MaxRasterScale(1),
+      MaxVectorCacheSize(512), FauxItalicAngle(0.3f), FauxBoldRatio(0.055f), pCache(new GFxFontCacheManagerImpl())
+{
+    SetTextureConfig(configArg);
+}
+
+// From src/ThirdParty_Scaleform/0x00972E80_FUN_00972E80.cpp
+// FUNCTION: 0x00972E80
+void GFxFontCacheManager::SetTextureConfig(const TextureConfig &configArg)
+{
+    CacheTextureConfig = configArg;
+    pCache->Init(configArg);
+    pCache->SetMaxVectorCacheSize(MaxVectorCacheSize);
+    pCache->SetFauxItalicAngle(FauxItalicAngle);
+    pCache->SetFauxBoldRatio(FauxBoldRatio);
+    pCache->SetNumLockedFrames(NumLockedFrames);
+}
+
+static __forceinline UByte &HintedGlyphSizeByte(GFxShapeBase *shape)
+{
+    return (&shape->Flags2C)[1];
+}
+
+// FUNCTION: 0x00972EE0
+bool GFxFontCacheManagerImpl::isOuterContourCW(const GCompoundShape &shapeArg) const
+{
+    UInt iVar, jVar;
+
+    Float minX1Var = 1e10f;
+    Float minY1Var = 1e10f;
+    Float maxX1Var = -1e10f;
+    Float maxY1Var = -1e10f;
+    Float minX2Var = 1e10f;
+    Float minY2Var = 1e10f;
+    Float maxX2Var = -1e10f;
+    Float maxY2Var = -1e10f;
+    bool cwVar = true;
+
+    for (iVar = 0; iVar < shapeArg.GetNumPaths(); ++iVar)
+    {
+        const GCompoundShape::SPath &athVar = shapeArg.GetPath(iVar);
+        if (athVar.GetNumVertices() > 2)
+        {
+            GPointType v1Var = athVar.GetVertex(athVar.GetNumVertices() - 1);
+            Float sumVar = 0;
+            for (jVar = 0; jVar < athVar.GetNumVertices(); ++jVar)
+            {
+                const GPointType &v2Var = athVar.GetVertex(jVar);
+                if (v2Var.x < minX1Var)
+                    minX1Var = v2Var.x;
+                if (v2Var.y < minY1Var)
+                    minY1Var = v2Var.y;
+                if (v2Var.x > maxX1Var)
+                    maxX1Var = v2Var.x;
+                if (v2Var.y > maxY1Var)
+                    maxY1Var = v2Var.y;
+                sumVar += v1Var.x * v2Var.y - v1Var.y * v2Var.x;
+                v1Var = v2Var;
+            }
+
+            if (minX1Var < minX2Var || minY1Var < minY2Var || maxX1Var > maxX2Var || maxY1Var > maxY2Var)
+            {
+                minX2Var = minX1Var;
+                minY2Var = minY1Var;
+                maxX2Var = maxX1Var;
+                maxY2Var = maxY1Var;
+                cwVar = sumVar > 0;
+            }
+        }
+    }
+    return cwVar;
+}
+
+// FUNCTION: 0x009733C0 std::ghash_set<std::ghash_node<GFxBatchPackageData::BatchInfoKey,GFxBatchPackageData::BatchInfo,GFxBatchPackageData::BatchInfoKey> >::set_raw_capacity
+
+void GFxFontCacheManagerImpl::InitTextures(GRenderer *renArg)
+{
+    setRenderer(renArg);
+#ifndef GFC_NO_GLYPH_CACHE
+    Cache.InitTextures(renArg);
+#endif
+}
+
+// FUNCTION: 0x00973510 std::ghash_set::set_raw_capacity
+
+// FUNCTION: 0x009737B0 std::ghash_set<std::ghash_node<GFxBatchPackageData::BatchInfoKey,GFxBatchPackageData::BatchInfo,GFxBatchPackageData::BatchInfoKey>,std::ghash_node<GFxBatchPackageData::BatchInfoKey,GFxBatchPackageData::BatchInfo,GFxBatchPackageData::BatchInfoKey>::node_hashf,std::ghash_node<GFxBatchPackageData::BatchInfoKey,GFxBatchPackageData::BatchInfo,GFxBatchPackageData::BatchInfoKey>::node_althashf,std::ghashset_entry<std::ghash_node<GFxBatchPackageData::BatchInfoKey,GFxBatchPackageData::BatchInfo,GFxBatchPackageData::BatchInfoKey>,std::ghash_node<GFxBatchPackageData::BatchInfoKey,GFxBatchPackageData::BatchInfo,GFxBatchPackageData::BatchInfoKey>::node_hashf> >::find_index_core<GFxBatchPackageData::BatchInfoKey>
+
+// FUNCTION: 0x00973830 find_index_core
+template ptrdiff_t GFxFontCacheManagerImpl::VectorGlyphCacheType::container::find_index_core<
+    GFxFontCacheManagerImpl::VectorGlyphKey>(const GFxFontCacheManagerImpl::VectorGlyphKey &, size_t) const;
+
+// Removes a key from a chained glyph hash table.
+// From src/ThirdParty_Scaleform/0x00973950_FUN_00973950.cpp
+// FUNCTION: 0x00973950
+void __fastcall FUN_00973950(GFxGlyphHashTable **self, void *, const GFxGlyphHashKey *key)
+{
+    GFxGlyphHashTable *t = *self;
+    if (!t)
+        return;
+    unsigned a = key->a;
+    unsigned b = key->b;
+    unsigned char d = key->d, c = key->c;
+    unsigned index = ((a >> 6) ^ (unsigned short)b ^ c ^ d ^ a) & t->mask;
+
+    GFxGlyphHashEntry *e = &t->entries[index];
+    if (e->next == -2)
+        return;
+    if ((HashGlyphKey(e->key) & t->mask) != index)
+        return;
+    unsigned hash = index;
+    int prev = -1;
+    while ((HashGlyphKey(e->key) & t->mask) != hash || e->key.a != a || e->key.b != (unsigned short)b ||
+           e->key.c != c || e->key.d != d)
+    {
+        prev = index;
+        index = e->next;
+        if (index == (unsigned)-1)
+            return;
+        e = &t->entries[index];
+    }
+    if (hash == index)
+    {
+        if (e->next != -1)
+        {
+            GFxGlyphHashEntry *src = &t->entries[e->next];
+            e->next = -2;
+            ((Math::VectorUA4f *)e)->VectorUA4f::VectorUA4f(src);
+            e = src;
+        }
+    }
+    else
+        t->entries[prev].next = e->next;
+    e->next = -2;
+    --(*self)->count;
+}
+
+// Handles a character property and delegates to its associated handler.
+
+// FUNCTION: 0x00973AA0 std::ghash_set::add
+
+// FUNCTION: 0x00973DE0 GFxTextLineBuffer::GlyphIterator::GlyphIterator
+
+// FUNCTION: 0x00973E40 GFxTextLineBuffer::GlyphIterator::GlyphIterator
+
+// === FROM GFxFontCacheManager.cpp ===
+
+// The game's GFxFontCacheManagerImpl is 0xA10 bytes, the SDK header's 0xA08:
+// the allocation is the game's size.
+static __forceinline GFxFontCacheManagerImpl *NewImpl()
+{
+    void *memory = GMemory::Alloc(0xA10);
+    return memory ? ::new (memory) GFxFontCacheManagerImpl() : 0;
+}
+
+// FUNCTION: 0x00973F10 GFxBatchPackageData::RemoveAll
+
+// FUNCTION: 0x00973FC0
+GFxFontCacheManagerImpl::GFxFontCacheManagerImpl()
+    : pRenderer(0), LockAllInFrame(false), RasterCacheWarning(true), VectorCacheWarning(true), NumLockedFrames(1),
+      LockedFrameCount(1), MaxVectorCacheSize(512), FauxItalicAngle(0.3f), FauxBoldRatio(0.055f)
+{
+    ItalicMtx = GMatrix2D::Shearing(0, -FauxItalicAngle);
+
+    FontDisposer.Bind(this);
+    FrameHandler.Bind(this);
+#ifndef GFC_NO_GLYPH_CACHE
+    UInt iVar;
+    UInt rampVar = 0;
+    for (iVar = 0; iVar < 256; ++iVar)
+    {
+        if (iVar > FontSizeRamp[rampVar + 1])
+            ++rampVar;
+        FontSizeMap[iVar] = (UByte)rampVar;
+    }
+#endif
+}
+
+// === FROM RenEventHandler.cpp ===
+
+// FUNCTION: 0x00974170
+void GFxFontCacheManagerImpl::DisplayBatchPackage(GFxBatchPackage *bpArg, GFxDisplayContext &contextArg,
+                                                  const Matrix &displayMatrixArg, const Cxform &cxArg)
+{
+    if (bpArg && bpArg->Owner == this && bpArg->Package)
+    {
+        GFxBatchPackageData *pdVar = bpArg->Package;
+
+        if (pdVar->Batch.size() > 0)
+        {
+            GRenderer *rendererVar = contextArg.GetRenderer();
+            rendererVar->SetCxform(cxArg);
+
+            GRenderer::CacheProvider cacheProviderVar(&pdVar->BatchCache);
+
+            for (UInt layerVar = 0; layerVar < 2; ++layerVar)
+            {
+                GFxBatchPackageData::BatchDescHash::iterator itVar = pdVar->BatchDesc.begin();
+                UInt batchIndexVar;
+                for (batchIndexVar = 0; itVar != pdVar->BatchDesc.end(); ++itVar)
+                {
+                    if (itVar->first.Layer == layerVar)
+                    {
+                        rendererVar->DrawBitmaps(&pdVar->Batch[0], (int)pdVar->Batch.size(), itVar->second.Index,
+                                                 itVar->second.Count, itVar->second.pTexture, displayMatrixArg,
+                                                 &cacheProviderVar);
+                    }
+                }
+            }
+        }
+    }
+}
+
+// FUNCTION: 0x00974270 std::ghash_set<std::ghash_node<GFxBatchPackageData::BatchInfoKey,GFxBatchPackageData::BatchInfo,GFxBatchPackageData::BatchInfoKey> >::add<std::ghash_node<GFxBatchPackageData::BatchInfoKey,GFxBatchPackageData::BatchInfo,GFxBatchPackageData::BatchInfoKey>::node_ref>
+template void GFxBatchPackageData::BatchDescHash::container::add<GTL::ghash_node<
+    GFxBatchPackageData::BatchInfoKey, GFxBatchPackageData::BatchInfo, GFxBatchPackageData::BatchInfoKey>::node_ref>(
+    const GTL::ghash_node<GFxBatchPackageData::BatchInfoKey, GFxBatchPackageData::BatchInfo,
+                          GFxBatchPackageData::BatchInfoKey>::node_ref &,
+    size_t);
+
+// FUNCTION: 0x009745D0 GFxTextLineBuffer::Line::Begin
+
+// FUNCTION: 0x00974610 GFxTextLineBuffer::Line::Begin
+
+// From src/ThirdParty_Scaleform/0x009746B0_FUN_009746B0.cpp
+// FUNCTION: 0x009746B0
+GFxFontCacheManager::GFxFontCacheManager(bool enableDynamicCacheArg)
+    : GFxState(GFxState::State_FontCacheManager), DynamicCacheEnabled(enableDynamicCacheArg), MaxRasterScale(1),
+      MaxVectorCacheSize(512), FauxItalicAngle(0.28f), FauxBoldRatio(0.045f), NumLockedFrames(1), pCache(NewImpl())
+{
+    SetTextureConfig(TextureConfig());
+}
+
 // FUNCTION: 0x009747A0
 static __declspec(noinline) bool GFx_ClipBitmapDesc(GFxBatchPackageData::BitmapDesc *bdArg,
                                                     const GRectF &visibleRectArg)
@@ -428,6 +556,8 @@ static __declspec(noinline) bool GFx_ClipBitmapDesc(GFxBatchPackageData::BitmapD
     }
     return true;
 }
+
+// FUNCTION: 0x00974AB0 GFxBatchPackageData::GFxBatchPackageData
 
 // FUNCTION: 0x00974B30
 void GFxFontCacheManagerImpl::CleanUpFont(GFxFontResource *fontArg)
@@ -510,40 +640,6 @@ void GFxFontCacheManagerImpl::ReleaseBatchPackage(GFxBatchPackage *bpArg)
 // FUNCTION: 0x00974E10 std::ghash<GFxFontCacheManagerImpl::VectorGlyphKey,GFxFontCacheManagerImpl::VectorGlyphShape *,GFxFontCacheManagerImpl::VectorGlyphKey>::add
 template void GFxFontCacheManagerImpl::VectorGlyphCacheType::add(const GFxFontCacheManagerImpl::VectorGlyphKey &,
                                                                  GFxFontCacheManagerImpl::VectorGlyphShape *const &);
-
-void GFxFontCacheManager::InitTextures(GRenderer *renArg)
-{
-    pCache->InitTextures(renArg);
-}
-
-#ifndef GFC_NO_GLYPH_CACHE
-
-UInt GFxFontCacheManagerImpl::FontSizeRamp[] = {0,  0,  2,  4,  6,  8,  12,  16,  18,  22,  26,  32,  36,  40, 45,
-                                                50, 56, 64, 72, 80, 90, 108, 128, 147, 168, 194, 222, 256, 0};
-
-#endif
-
-void GFxFontCacheManagerImpl::RemoveAll()
-{
-    GLock::Locker lockVar(&StateLock);
-    InvalidateAll();
-    BatchPackageQueue.RemoveAll();
-    BatchPackageStorage.FreeAll();
-    FontSetType::iterator itVar = KnownFonts.begin();
-    for (; itVar != KnownFonts.end(); ++itVar)
-    {
-        (*itVar)->RemoveDisposeHandler(&FontDisposer);
-    }
-    KnownFonts.clear();
-    VectorGlyphShape *shVar = VectorGlyphShapeList.GetFirst();
-    while (!VectorGlyphShapeList.IsNull(shVar))
-    {
-        shVar->pShape->Release();
-        shVar = shVar->pNext;
-    }
-    VectorGlyphShapeStorage.FreeAll();
-    VectorGlyphCache.clear();
-}
 
 // FUNCTION: 0x00974E70
 void GFxFontCacheManagerImpl::InvalidateAll()
@@ -727,11 +823,6 @@ void GFxFontCacheManagerImpl::copyAndTransformShape(GFxShapeNoStyles *dstArg, co
     }
 }
 
-static __forceinline UByte &HintedGlyphSizeByte(GFxShapeBase *shape)
-{
-    return (&shape->Flags2C)[1];
-}
-
 // Retrieves a vector glyph and moves it to the front of the cache, evicting an
 // unlocked glyph if needed.
 // From src/ThirdParty_Scaleform/0x00975610_FUN_00975610.cpp
@@ -839,14 +930,6 @@ const GRectF &GFxFontCacheManagerImpl::AdjustBounds(GRectF *boundsArg, bool faux
         boundsArg->Right = p2Var.x;
     }
     return *boundsArg;
-}
-
-void GFxFontCacheManagerImpl::InitTextures(GRenderer *renArg)
-{
-    setRenderer(renArg);
-#ifndef GFC_NO_GLYPH_CACHE
-    Cache.InitTextures(renArg);
-#endif
 }
 
 // Collects glyph textures and builds clipped bitmap batches for text and shadows.
@@ -1324,10 +1407,9 @@ GFxBatchPackage *GFxFontCacheManagerImpl::CreateBatchPackage(GFxBatchPackage *bp
     return bpArg;
 }
 
-// Handles a character property and delegates to its associated handler.
-
-// FUNCTION: 0x00973510 std::ghash_set::set_raw_capacity
-
-// FUNCTION: 0x00972C50 std::ghash_set::remove_alt
-
-// FUNCTION: 0x00972D00 std::ghash_set::add
+// From src/ThirdParty_Scaleform/0x009778A0_FUN_009778A0.cpp
+// FUNCTION: 0x009778A0
+GFxFontCacheManager::~GFxFontCacheManager()
+{
+    delete pCache;
+}

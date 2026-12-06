@@ -471,10 +471,14 @@ void GASTextFormatCtorFunction::GlobalCtor(const GASFnCall &fn)
 template GASPrototype<GASTextFormatObject, GASEnvironment>::GASPrototype(GASStringContext *, GASObject *,
                                                                          const GASFunctionRef &);
 
+// FUNCTION: 0x009A3AC0 GASPrototype<GASTextFormatObject,GASEnvironment>::GetMemberRaw
+
 // FUNCTION: 0x009A3C80 GASPrototype<GASTextFormatObject,GASEnvironment>::DoesImplement
 
 const GASNameFunction GASTextFormatProto::FunctionTable[] = {{"getTextExtent", &GASTextFormatProto::GetTextExtent},
                                                              {0, 0}};
+
+// FUNCTION: 0x009A3D60 GASPrototype<GASTextFormatObject,GASEnvironment>::AddInterface
 
 // FUNCTION: 0x009A3E80 GASPrototype<GASTextFormatObject,GASEnvironment>::~GASPrototype
 template GASPrototype<GASTextFormatObject, GASEnvironment>::~GASPrototype();
@@ -507,7 +511,3 @@ GASFunctionRef GASTextFormatCtorFunction::Register(GASGlobalContext *gc)
     gc->pGlobal->SetMemberRaw(&sc, gc->GetBuiltin(GASBuiltin_TextFormat), GASValue(ctor));
     return ctor;
 }
-
-// FUNCTION: 0x009A3AC0 GASPrototype<GASTextFormatObject,GASEnvironment>::GetMemberRaw
-
-// FUNCTION: 0x009A3D60 GASPrototype<GASTextFormatObject,GASEnvironment>::AddInterface

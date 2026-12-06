@@ -92,6 +92,8 @@ void GASBitmapDataCtorFunction::GlobalCtor(const GASFnCall &fn)
     fn.Result->SetAsObject(bitmap);
 }
 
+// FUNCTION: 0x009A53D0 GASPrototype<GASBitmapData,GASEnvironment>::GASPrototype
+
 // FUNCTION: 0x009A54E0 GASPrototype<GASBitmapData,GASEnvironment>::DoesImplement
 
 // FUNCTION: 0x009A5610
@@ -218,6 +220,9 @@ GASBitmapDataProto::GASBitmapDataProto(GASStringContext *sc, GASObject *prototyp
     InitFunctionMembers(sc, g_gasBitmapDataFunctionTable, prototype);
 }
 
+const GASNameFunction GASBitmapDataCtorFunction::StaticFunctionTable[] = {
+    {"loadBitmap", &GASBitmapDataCtorFunction::LoadBitmap}, {0, 0}};
+
 // FUNCTION: 0x009A5C90
 GASBitmapDataCtorFunction::GASBitmapDataCtorFunction(GASStringContext *context) : GASCFunctionObject(GlobalCtor)
 {
@@ -230,9 +235,6 @@ GASBitmapDataCtorFunction::GASBitmapDataCtorFunction(GASStringContext *context) 
         object->SetConstMemberRaw(saved, StaticFunctionTable[i].Name, GASValue(StaticFunctionTable[i].Function), flags);
     }
 }
-
-const GASNameFunction GASBitmapDataCtorFunction::StaticFunctionTable[] = {
-    {"loadBitmap", &GASBitmapDataCtorFunction::LoadBitmap}, {0, 0}};
 
 // BitmapData.loadBitmap(linkageId): null, or the bitmap the linkage id names.
 // FUNCTION: 0x009A5D40
@@ -248,6 +250,9 @@ void GASBitmapDataCtorFunction::LoadBitmap(const GASFnCall &fn)
     }
 }
 
+// Compares two values and releases their string data.
+// From src/ThirdParty_Scaleform/0x009A9B10_FUN_009A9B10.cpp
+
 // FUNCTION: 0x009A5DC0
 GASFunctionRef GASBitmapDataCtorFunction::Register(GASGlobalContext *gc)
 {
@@ -259,13 +264,8 @@ GASFunctionRef GASBitmapDataCtorFunction::Register(GASGlobalContext *gc)
     return ctor;
 }
 
-// Compares two values and releases their string data.
-// From src/ThirdParty_Scaleform/0x009A9B10_FUN_009A9B10.cpp
+// Builds a comma-separated font family list and applies it to each text format.
 
 // FUNCTION: 0x009B9590 GASPrototype<GASBitmapData>::GetMemberRaw
 
 const GASNameFunction g_gasBitmapDataFunctionTable[] = {{"loadBitmap", &GASSoundProto::GetTransform}, {0, 0}};
-
-// Builds a comma-separated font family list and applies it to each text format.
-
-// FUNCTION: 0x009A53D0 GASPrototype<GASBitmapData,GASEnvironment>::GASPrototype

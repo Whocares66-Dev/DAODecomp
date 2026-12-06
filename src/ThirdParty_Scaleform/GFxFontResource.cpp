@@ -19,6 +19,208 @@
 
 extern const unsigned char g_gfxEdgeTypeBits[16];
 
+template <> __forceinline UInt GFxPathDataDecoder<GPodVector<UByte> >::ReadSInt15(UInt offset, SInt *out) const
+{
+    const SByte *cur = reinterpret_cast<const SByte *>(&(*Data)[offset]);
+    SInt low = *cur;
+    if (!(low & 1))
+    {
+        *out = low >> 1;
+        return 1;
+    }
+    *out = (static_cast<SByte>((*Data)[offset + 1]) << 7) | ((low >> 1) & 0x7f);
+    return 2;
+}
+
+// The contiguous container reads its 15-bit counts inline.
+template <> inline UInt GFxPathDataDecoder<GPodVector<UByte> >::ReadUInt15(UInt pos, UInt *value) const
+{
+    UInt first = (*Data)[pos];
+    if (!(first & 1))
+    {
+        *value = first >> 1;
+        return 1;
+    }
+    *value = ((*Data)[pos + 1] << 7) | (first >> 1);
+    return 2;
+}
+
+// The same code as the contiguous reader's GetBounds (0x0095F310); the linker
+// keeps one copy.
+template <>
+inline __declspec(noinline) void GFxCompactedFont<GPodBVector<UByte, 12> >::GlyphReader::GetBounds(GRectF *bounds) const
+{
+    Float values[4];
+    values[0] = Float(x1);
+    values[1] = Float(y1);
+    values[2] = Float(x2);
+    values[3] = Float(y2);
+    bounds->Left = values[0];
+    bounds->Top = values[1];
+    bounds->Right = values[2];
+    bounds->Bottom = values[3];
+}
+
+// The contiguous container's advance, read in place by the font data's own method.
+template <> inline Float GFxCompactedFont<GPodVector<UByte> >::GetAdvance(UInt glyphIndex) const
+{
+    UInt pos = GlyphTableOffset + glyphIndex * 8 + 2;
+    UInt next = pos + 1;
+    const GPodVector<UByte> &bytes = *Decoder.Data;
+    UInt high = bytes[next];
+    UInt low = bytes[pos];
+    return Float(UInt(SInt16((high << 8) | low)));
+}
+
+template <> UInt GFxCompactedFont<GPodVector<UByte> >::AcquireFont(UInt startPos);
+
+// Shared ICF stub folded to 0x0042F950.
+// FUNCTION: 0x0042F950
+UInt GFxFontDataCompactedSwf::GetGlyphShapeCount() const
+{
+    return GlyphCount;
+}
+
+// FUNCTION: 0x0095DD70
+Float GFxTextureGlyphData::GetTextureGlyphScale() const
+{
+    return GFxFontPackParams::GlyphBoundBox / PackTextureConfig.NominalSize;
+}
+
+// FUNCTION: 0x0095DD90
+bool GFxFontDataCompactedSwf::HasVectorOrRasterGlyphs() const
+{
+    return GlyphCount != 0;
+}
+
+template <> UInt GFxCompactedFont<GPodVector<UByte> >::AcquireFont(UInt startPos);
+
+template <> UInt GFxCompactedFont<GPodBVector<UByte, 12> >::AcquireFont(UInt startPos);
+
+template <> void GFxCompactedFont<GPodVector<UByte> >::GlyphReader::ReadEdge(SInt *edge);
+
+template <> void GFxCompactedFont<GPodVector<UByte> >::AcquirePath(UInt glyphIndex, GlyphReader *reader) const;
+
+template <> void GFxCompactedFont<GPodVector<UByte> >::GetGlyphBounds(UInt glyphIndex, GRectF *prect) const;
+
+template <> void GFxCompactedFont<GPodBVector<UByte, 12> >::GlyphReader::ReadEdge(SInt *edge);
+
+template <> void GFxCompactedFont<GPodBVector<UByte, 12> >::AcquirePath(UInt glyphIndex, GlyphReader *reader) const;
+
+template <> void GFxCompactedFont<GPodBVector<UByte, 12> >::GetGlyphBounds(UInt glyphIndex, GRectF *prect) const;
+
+template <> Float GFxCompactedFont<GPodVector<UByte> >::GetGlyphHeight(UInt glyphIndex) const;
+
+template <> Float GFxCompactedFont<GPodVector<UByte> >::GetGlyphWidth(UInt glyphIndex) const;
+
+template <> Float GFxCompactedFont<GPodBVector<UByte, 12> >::GetGlyphHeight(UInt glyphIndex) const;
+
+template <> Float GFxCompactedFont<GPodBVector<UByte, 12> >::GetGlyphWidth(UInt glyphIndex) const;
+
+template <> UInt GFxPathDataDecoder<GPodVector<UByte> >::ReadEdge(UInt pos, SInt *out) const;
+
+template <> UInt GFxPathDataDecoder<GPodBVector<UByte, 12> >::ReadEdge(UInt pos, SInt *out) const;
+
+template <> void GFxCompactedFont<GPodVector<UByte> >::GlyphReader::ReadGlyph(UInt start);
+
+template <> void GFxCompactedFont<GPodVector<UByte> >::GlyphReader::GetBounds(GRectF *bounds) const;
+
+template <> void GFxCompactedFont<GPodVector<UByte> >::GlyphReader::ReadBounds(UInt start);
+
+template <> void GFxCompactedFont<GPodBVector<UByte, 12> >::GlyphReader::ReadBounds(UInt start);
+
+template <> SInt GFxCompactedFont<GPodVector<UByte> >::GetGlyphIndex(UInt16 code) const;
+
+template <> Float GFxCompactedFont<GPodBVector<UByte, 12> >::GetKerningAdjustment(UInt lastCode, UInt thisCode) const;
+
+template <> Float GFxCompactedFont<GPodBVector<UByte, 12> >::GetAdvance(UInt glyphIndex) const;
+
+template <> SInt GFxCompactedFont<GPodBVector<UByte, 12> >::GetGlyphIndex(UInt16 code) const;
+
+template <> UInt GFxPathDataDecoder<GPodVector<UByte> >::ReadRawEdge(UInt pos, UByte *out) const;
+
+template <> void GFxCompactedFont<GPodVector<UByte> >::GlyphReader::NextContour();
+
+template <> UInt GFxPathDataDecoder<GPodVector<UByte> >::ReadUInt30(UInt offset, UInt *result) const;
+
+template <> void GFxCompactedFont<GPodBVector<UByte, 12> >::GlyphReader::NextContour();
+
+// FUNCTION: 0x0095DDA0 std::ghash_node<GFxResourceId,GFxResourcePtr<GFxImageResource>,std::gfixed_size_hash<GFxResourceId> >::operator=
+
+static __forceinline UInt ReadCompactSInt15(const GPodVector<UByte> &bytes, UInt pos, SInt &value)
+{
+    const SByte *current = reinterpret_cast<const SByte *>(&bytes[pos]);
+    SInt first = *current;
+    if (!(first & 1))
+    {
+        value = first >> 1;
+        return 1;
+    }
+    value = (SInt(SByte(bytes[pos + 1])) << 7) | ((first >> 1) & 0x7f);
+    return 2;
+}
+
+// FUNCTION: 0x0095DDF0 GFxPathDataDecoder<GPodBVector<unsigned char,12> >::ReadUInt32fixlen
+
+static __forceinline GFxCompactedFont<GPodVector<UByte> >::WidthBounds ReadContiguousWidthBounds(
+    const GFxCompactedFont<GPodVector<UByte> > *self, UInt glyphIndex)
+{
+    GFxCompactedFont<GPodVector<UByte> >::WidthBounds bounds;
+    GFxCompactedFont<GPodVector<UByte> >::GlyphReader reader(self->Decoder.Data);
+    UInt pos = self->GlyphTableOffset + glyphIndex * 8;
+    reader.ReadBounds(self->Decoder.ReadUInt32fixlen(pos + 4));
+    if (reader.x1 >= reader.x2 || reader.y1 >= reader.y2)
+    {
+        bounds.left = 0;
+        const UByte *advance = self->Decoder.Data->data() + pos + 2;
+        bounds.right = SInt16((advance[1] << 8) | advance[0]);
+    }
+    else
+    {
+        bounds.left = reader.x1;
+        bounds.right = reader.x2;
+    }
+    return bounds;
+}
+
+enum
+{
+    GFx_CompactedFontBufSize = 4096
+};
+
+// Reads size bytes of the stream into data through the buffer buf.
+static __forceinline void GFx_ReadCompactedFontData(GPodVector<UByte> &data, GFxStream *in, UInt size, UByte *buf)
+{
+    data.capacity(size);
+    int total = 0;
+    do
+    {
+        int count = (int)(size - total) > GFx_CompactedFontBufSize ? GFx_CompactedFontBufSize : size - total;
+        int read = in->ReadToBuffer(buf, count);
+        total += read;
+        if (read > 0)
+        {
+            const UByte *pend = buf + GFx_CompactedFontBufSize; // HACK(0x00961A10)
+            for (int i = 0; i < read; ++i)
+                data.push_back(pend[i - GFx_CompactedFontBufSize]); // HACK(0x00961A10)
+        }
+        if (read != count)
+        {
+            in->LogError("Could not read tag DefineCompactedFont. Broken gfx file.\n");
+            break;
+        }
+    } while (total < (int)size);
+}
+
+GFxSystemFontResourceKeyInterface g_GFxSystemFontResourceKeyInterface;
+
+static GFxSystemFontResourceKeyInterface GFxSystemFontResourceKeyInterface_Instance;
+
+static __forceinline SInt16 CompactCoordinate(Float coordinate, UInt nominalSize)
+{
+    return SInt16(coordinate * Float(nominalSize) * 0.0009765625);
+}
+
 // FUNCTION: 0x0095DE70
 template <class ContainerType> UInt GFxPathDataDecoder<ContainerType>::ReadSInt15(UInt pos, SInt *value) const
 {
@@ -52,213 +254,6 @@ template <class ContainerType> UInt GFxPathDataDecoder<ContainerType>::ReadUInt3
              (UInt(Data->valueAt(pos + 3)) << 22);
         return 4;
     }
-}
-
-template <> __forceinline UInt GFxPathDataDecoder<GPodVector<UByte> >::ReadSInt15(UInt offset, SInt *out) const
-{
-    const SByte *cur = reinterpret_cast<const SByte *>(&(*Data)[offset]);
-    SInt low = *cur;
-    if (!(low & 1))
-    {
-        *out = low >> 1;
-        return 1;
-    }
-    *out = (static_cast<SByte>((*Data)[offset + 1]) << 7) | ((low >> 1) & 0x7f);
-    return 2;
-}
-
-// FUNCTION: 0x0095E1D0
-template <class ContainerType> UInt GFxPathDataDecoder<ContainerType>::ReadUInt15(UInt pos, UInt *value) const
-{
-    UInt first = Data->valueAt(pos);
-    if (!(first & 1))
-    {
-        *value = first >> 1;
-        return 1;
-    }
-    UInt second = Data->valueAt(pos + 1);
-    *value = (second << 7) | (first >> 1);
-    return 2;
-}
-
-// FUNCTION: 0x0095E230
-template <class ContainerType> UInt GFxPathDataDecoder<ContainerType>::ReadRawEdge(UInt pos, UByte *out) const
-{
-    UByte *begin = out;
-    *begin++ = Data->valueAt(pos);
-    UInt count = g_gfxEdgeTypeBits[begin[-1] & 15];
-    UInt remaining = count;
-    ++pos;
-    ++out;
-    while (remaining > 0)
-    {
-        *out++ = Data->valueAt(pos++);
-        --remaining;
-    }
-    return count + 1;
-}
-
-static __forceinline UInt ReadCompactSInt15(const GPodVector<UByte> &bytes, UInt pos, SInt &value)
-{
-    const SByte *current = reinterpret_cast<const SByte *>(&bytes[pos]);
-    SInt first = *current;
-    if (!(first & 1))
-    {
-        value = first >> 1;
-        return 1;
-    }
-    value = (SInt(SByte(bytes[pos + 1])) << 7) | ((first >> 1) & 0x7f);
-    return 2;
-}
-
-// The contiguous container reads its 15-bit counts inline.
-template <> inline UInt GFxPathDataDecoder<GPodVector<UByte> >::ReadUInt15(UInt pos, UInt *value) const
-{
-    UInt first = (*Data)[pos];
-    if (!(first & 1))
-    {
-        *value = first >> 1;
-        return 1;
-    }
-    *value = ((*Data)[pos + 1] << 7) | (first >> 1);
-    return 2;
-}
-
-// Binary search of the sorted 6-byte kerning records (char1, char2, adjustment)
-// of a compacted font.
-// FUNCTION: 0x0095EEF0
-template <class ContainerType>
-Float GFxCompactedFont<ContainerType>::GetKerningAdjustment(UInt lastCode, UInt thisCode) const
-{
-    int end = (int)NumKerningPairs - 1;
-    int beg = 0;
-    while (beg <= end)
-    {
-        int mid = (end + beg) / 2;
-        UInt pos = KerningTablePos + mid * (2 + 2 + 2);
-        UInt char1 = Decoder.ReadUInt16fixlen(pos);
-        UInt char2 = Decoder.ReadUInt16fixlen(pos + 2);
-        if (char1 == lastCode && char2 == thisCode)
-        {
-            return Float(Decoder.ReadSInt16fixlen(pos + 4));
-        }
-        else
-        {
-            bool pairLess = (lastCode != char1) ? (lastCode < char1) : (thisCode < char2);
-            if (pairLess)
-                end = mid - 1;
-            else
-                beg = mid + 1;
-        }
-    }
-    return 0;
-}
-
-static __forceinline GFxCompactedFont<GPodVector<UByte> >::WidthBounds ReadContiguousWidthBounds(
-    const GFxCompactedFont<GPodVector<UByte> > *self, UInt glyphIndex)
-{
-    GFxCompactedFont<GPodVector<UByte> >::WidthBounds bounds;
-    GFxCompactedFont<GPodVector<UByte> >::GlyphReader reader(self->Decoder.Data);
-    UInt pos = self->GlyphTableOffset + glyphIndex * 8;
-    reader.ReadBounds(self->Decoder.ReadUInt32fixlen(pos + 4));
-    if (reader.x1 >= reader.x2 || reader.y1 >= reader.y2)
-    {
-        bounds.left = 0;
-        const UByte *advance = self->Decoder.Data->data() + pos + 2;
-        bounds.right = SInt16((advance[1] << 8) | advance[0]);
-    }
-    else
-    {
-        bounds.left = reader.x1;
-        bounds.right = reader.x2;
-    }
-    return bounds;
-}
-
-// The same code as the contiguous reader's GetBounds (0x0095F310); the linker
-// keeps one copy.
-template <>
-inline __declspec(noinline) void GFxCompactedFont<GPodBVector<UByte, 12> >::GlyphReader::GetBounds(GRectF *bounds) const
-{
-    Float values[4];
-    values[0] = Float(x1);
-    values[1] = Float(y1);
-    values[2] = Float(x2);
-    values[3] = Float(y2);
-    bounds->Left = values[0];
-    bounds->Top = values[1];
-    bounds->Right = values[2];
-    bounds->Bottom = values[3];
-}
-
-enum
-{
-    GFx_CompactedFontBufSize = 4096
-};
-
-// Reads size bytes of the stream into data through the buffer buf.
-static __forceinline void GFx_ReadCompactedFontData(GPodVector<UByte> &data, GFxStream *in, UInt size, UByte *buf)
-{
-    data.capacity(size);
-    int total = 0;
-    do
-    {
-        int count = (int)(size - total) > GFx_CompactedFontBufSize ? GFx_CompactedFontBufSize : size - total;
-        int read = in->ReadToBuffer(buf, count);
-        total += read;
-        if (read > 0)
-        {
-            const UByte *pend = buf + GFx_CompactedFontBufSize; // HACK(0x00961A10)
-            for (int i = 0; i < read; ++i)
-                data.push_back(pend[i - GFx_CompactedFontBufSize]); // HACK(0x00961A10)
-        }
-        if (read != count)
-        {
-            in->LogError("Could not read tag DefineCompactedFont. Broken gfx file.\n");
-            break;
-        }
-    } while (total < (int)size);
-}
-
-// The contiguous container's advance, read in place by the font data's own method.
-template <> inline Float GFxCompactedFont<GPodVector<UByte> >::GetAdvance(UInt glyphIndex) const
-{
-    UInt pos = GlyphTableOffset + glyphIndex * 8 + 2;
-    UInt next = pos + 1;
-    const GPodVector<UByte> &bytes = *Decoder.Data;
-    UInt high = bytes[next];
-    UInt low = bytes[pos];
-    return Float(UInt(SInt16((high << 8) | low)));
-}
-
-GFxSystemFontResourceKeyInterface g_GFxSystemFontResourceKeyInterface;
-
-static GFxSystemFontResourceKeyInterface GFxSystemFontResourceKeyInterface_Instance;
-
-static __forceinline SInt16 CompactCoordinate(Float coordinate, UInt nominalSize)
-{
-    return SInt16(coordinate * Float(nominalSize) * 0.0009765625);
-}
-
-template <> UInt GFxCompactedFont<GPodVector<UByte> >::AcquireFont(UInt startPos);
-
-// FUNCTION: 0x0095DD70
-Float GFxTextureGlyphData::GetTextureGlyphScale() const
-{
-    return GFxFontPackParams::GlyphBoundBox / PackTextureConfig.NominalSize;
-}
-
-// Shared ICF stub folded to 0x0042F950.
-// FUNCTION: 0x0042F950
-UInt GFxFontDataCompactedSwf::GetGlyphShapeCount() const
-{
-    return GlyphCount;
-}
-
-// FUNCTION: 0x0095DD90
-bool GFxFontDataCompactedSwf::HasVectorOrRasterGlyphs() const
-{
-    return GlyphCount != 0;
 }
 
 // FUNCTION: 0x0095E000
@@ -330,6 +325,37 @@ template <> void GFxCompactedFont<GPodVector<UByte> >::GlyphReader::NextContour(
     }
 }
 
+// FUNCTION: 0x0095E1D0
+template <class ContainerType> UInt GFxPathDataDecoder<ContainerType>::ReadUInt15(UInt pos, UInt *value) const
+{
+    UInt first = Data->valueAt(pos);
+    if (!(first & 1))
+    {
+        *value = first >> 1;
+        return 1;
+    }
+    UInt second = Data->valueAt(pos + 1);
+    *value = (second << 7) | (first >> 1);
+    return 2;
+}
+
+// FUNCTION: 0x0095E230
+template <class ContainerType> UInt GFxPathDataDecoder<ContainerType>::ReadRawEdge(UInt pos, UByte *out) const
+{
+    UByte *begin = out;
+    *begin++ = Data->valueAt(pos);
+    UInt count = g_gfxEdgeTypeBits[begin[-1] & 15];
+    UInt remaining = count;
+    ++pos;
+    ++out;
+    while (remaining > 0)
+    {
+        *out++ = Data->valueAt(pos++);
+        --remaining;
+    }
+    return count + 1;
+}
+
 // FUNCTION: 0x0095E2B0
 template <> UInt GFxPathDataDecoder<GPodVector<UByte> >::ReadRawEdge(UInt pos, UByte *out) const
 {
@@ -345,88 +371,9 @@ template <> UInt GFxPathDataDecoder<GPodVector<UByte> >::ReadRawEdge(UInt pos, U
     return count + 1;
 }
 
-// From src/ThirdParty_Scaleform/0x0095E650_GFx_FormatCharRanges.cpp
-// FUNCTION: 0x0095E650
-static GFxString GFx_FormatCharRanges(const GTL::garray<GFxCharRange> &ranges)
-{
-    GFxString str;
-    char buf[512];
-    int count = 0;
-    UInt16 start = 0;
-    UInt i = 0;
-    bool closed = true;
-    for (; i < ranges.size(); ++i)
-    {
-        if (i == 0)
-        {
-            start = ranges[0].Start;
-            closed = false;
-        }
-        else
-        {
-            UInt16 prevEnd = ranges[i - 1].End;
-            if ((int)ranges[i].Start > (int)prevEnd + 1)
-            {
-                if (start == prevEnd)
-                    gfc_sprintf(buf, sizeof(buf), "0x%x", start);
-                else
-                    gfc_sprintf(buf, sizeof(buf), "0x%x-0x%x", start, prevEnd);
-                if (count != 0)
-                    str += ", ";
-                str += buf;
-                ++count;
-                closed = true;
-                if (count > 4)
-                    break;
-                start = ranges[i].Start;
-                closed = false;
-            }
-        }
-    }
-    if (!closed)
-    {
-        gfc_sprintf(buf, sizeof(buf), "0x%x-0x%x", start, ranges[ranges.size() - 1].End);
-        if (count != 0)
-            str += ", ";
-        str += buf;
-    }
-    if (i < ranges.size())
-        str += " (truncated)";
-    return str;
-}
+// FUNCTION: 0x0095E350 GFxFont::GetCharRanges
 
-// FUNCTION: 0x00962880
-GFxString GFxFontData::GetCharRanges() const
-{
-    UInt16 last = 0;
-    GTL::garray<GFxCharRange> ranges;
-    GTL::ghash_identity<UInt16, UInt16>::const_iterator it = CodeTable.begin();
-    UInt first = 0;
-    bool started = false;
-    while (!it.is_end())
-    {
-        UInt16 c = it->first;
-        if (!started)
-        {
-            first = c;
-            started = true;
-        }
-        else if (last != c - 1)
-        {
-            ranges.push_back(GFxCharRange((UInt16)first, last));
-            started = false;
-            continue;
-        }
-        last = c;
-        ++it;
-    }
-    if (started)
-    {
-        ranges.push_back(GFxCharRange((UInt16)first, last));
-    }
-    GAlg::QuickSort(ranges, GFxCharRangeLess());
-    return GFx_FormatCharRanges(ranges);
-}
+static GFxString GFx_FormatCharRanges(const GTL::garray<GFxCharRange> &ranges);
 
 template <class FontType> static GFxString GFx_GetCompactedFontCharRanges(const FontType *pfont)
 {
@@ -457,18 +404,6 @@ template <class FontType> static GFxString GFx_GetCompactedFontCharRanges(const 
     }
     GAlg::QuickSort(ranges, GFxCharRangeLess());
     return GFx_FormatCharRanges(ranges);
-}
-
-// FUNCTION: 0x009635C0
-GFxString GFxFontDataCompactedSwf::GetCharRanges() const
-{
-    return GFx_GetCompactedFontCharRanges(this);
-}
-
-// FUNCTION: 0x009635E0
-GFxString GFxFontDataCompactedGfx::GetCharRanges() const
-{
-    return GFx_GetCompactedFontCharRanges(this);
 }
 
 // FUNCTION: 0x0095E3A0
@@ -612,6 +547,56 @@ GRectF &GFxFontData::GetGlyphBounds(UInt glyphIndexArg, GRectF *rectArg) const
     return *rectArg;
 }
 
+// From src/ThirdParty_Scaleform/0x0095E650_GFx_FormatCharRanges.cpp
+// FUNCTION: 0x0095E650
+static GFxString GFx_FormatCharRanges(const GTL::garray<GFxCharRange> &ranges)
+{
+    GFxString str;
+    char buf[512];
+    int count = 0;
+    UInt16 start = 0;
+    UInt i = 0;
+    bool closed = true;
+    for (; i < ranges.size(); ++i)
+    {
+        if (i == 0)
+        {
+            start = ranges[0].Start;
+            closed = false;
+        }
+        else
+        {
+            UInt16 prevEnd = ranges[i - 1].End;
+            if ((int)ranges[i].Start > (int)prevEnd + 1)
+            {
+                if (start == prevEnd)
+                    gfc_sprintf(buf, sizeof(buf), "0x%x", start);
+                else
+                    gfc_sprintf(buf, sizeof(buf), "0x%x-0x%x", start, prevEnd);
+                if (count != 0)
+                    str += ", ";
+                str += buf;
+                ++count;
+                closed = true;
+                if (count > 4)
+                    break;
+                start = ranges[i].Start;
+                closed = false;
+            }
+        }
+    }
+    if (!closed)
+    {
+        gfc_sprintf(buf, sizeof(buf), "0x%x-0x%x", start, ranges[ranges.size() - 1].End);
+        if (count != 0)
+            str += ", ";
+        str += buf;
+    }
+    if (i < ranges.size())
+        str += " (truncated)";
+    return str;
+}
+
 // FUNCTION: 0x0095E7C0
 bool GFxFontDataCompactedGfx::HasVectorOrRasterGlyphs() const
 {
@@ -631,6 +616,8 @@ UInt16 GFxFontResource::calcTopBound(UInt16 codeArg)
     }
     return 0;
 }
+
+// FUNCTION: 0x0095E830 GFxFontResource::calcLowerUpperTop
 
 void GFxFontResource::calcLowerUpperTop(GFxLog *logArg)
 {
@@ -688,6 +675,14 @@ GFxFontResource::~GFxFontResource()
         pHandler->OnDispose(this);
     }
 }
+
+// FUNCTION: 0x0095E9F0 GFxFontResource::GetResourceTypeCode
+
+// FUNCTION: 0x0095EA00 GFxFontResource::GetKey
+
+// FUNCTION: 0x0095EA30 GFxSystemFontResourceKey::GFxSystemFontResourceKey
+
+// FUNCTION: 0x0095EAF0 GFxSystemFontResourceKey::operator==
 
 // From src/ThirdParty_Scaleform/0x0095EB70_FUN_0095EB70.cpp
 // FUNCTION: 0x0095EB70
@@ -807,6 +802,38 @@ template <> SInt GFxCompactedFont<GPodVector<UByte> >::GetGlyphIndex(UInt16 code
     }
     return -1;
 }
+
+// Binary search of the sorted 6-byte kerning records (char1, char2, adjustment)
+// of a compacted font.
+// FUNCTION: 0x0095EEF0
+template <class ContainerType>
+Float GFxCompactedFont<ContainerType>::GetKerningAdjustment(UInt lastCode, UInt thisCode) const
+{
+    int end = (int)NumKerningPairs - 1;
+    int beg = 0;
+    while (beg <= end)
+    {
+        int mid = (end + beg) / 2;
+        UInt pos = KerningTablePos + mid * (2 + 2 + 2);
+        UInt char1 = Decoder.ReadUInt16fixlen(pos);
+        UInt char2 = Decoder.ReadUInt16fixlen(pos + 2);
+        if (char1 == lastCode && char2 == thisCode)
+        {
+            return Float(Decoder.ReadSInt16fixlen(pos + 4));
+        }
+        else
+        {
+            bool pairLess = (lastCode != char1) ? (lastCode < char1) : (thisCode < char2);
+            if (pairLess)
+                end = mid - 1;
+            else
+                beg = mid + 1;
+        }
+    }
+    return 0;
+}
+
+// FUNCTION: 0x0095EFC0 GAlg::QuickSort<std::garray<GFxCharRange>,GFxCharRangeLess>
 
 // FUNCTION: 0x0095F1A0
 template <>
@@ -1072,6 +1099,8 @@ template <> UInt GFxPathDataDecoder<GPodVector<UByte> >::ReadEdge(UInt pos, SInt
     return length;
 }
 
+// FUNCTION: 0x0095FF70 GFxTextureGlyph::operator=
+
 // FUNCTION: 0x00960000
 const GFxTextureGlyph &GFxTextureGlyphData::GetTextureGlyph(UInt glyphIndexArg) const
 {
@@ -1146,6 +1175,8 @@ GFxFontResource::GFxFontResource(GFxFont *fontArg, GFxResourceBinding *bindingAr
     UpperCaseTop = 0;
 }
 
+// FUNCTION: 0x00960310 GFxFontResource::`scalar deleting destructor'
+
 // FUNCTION: 0x00960330
 GFxFontResource::GFxFontResource(GFxFont *fontArg, const GFxResourceKey &keyArg) : pBinding(0)
 {
@@ -1194,6 +1225,10 @@ GFxFontResource *GFxFontResource::CreateFontResource(const char *nameArg, UInt f
     return fontResVar;
 }
 
+// FUNCTION: 0x00960580 std::garray<GPtr<GFxShapeBase> >::resize_impl
+
+// FUNCTION: 0x00960650 std::garray<GFxFontData::AdvanceEntry>::resize_impl
+
 // FUNCTION: 0x009606C0
 template <> Float GFxCompactedFont<GPodBVector<UByte, 12> >::GetGlyphWidth(UInt glyphIndex) const
 {
@@ -1227,6 +1262,8 @@ template <> Float GFxCompactedFont<GPodVector<UByte> >::GetGlyphHeight(UInt glyp
         reader.y1 = reader.y2 = 0;
     return Float(SInt(reader.y2) - SInt(reader.y1));
 }
+
+// FUNCTION: 0x00960910 GFxResourceBinding::operator[]<GFxImageResource>
 
 // FUNCTION: 0x00960960
 template <> void GFxCompactedFont<GPodBVector<UByte, 12> >::GetGlyphBounds(UInt glyphIndex, GRectF *prect) const
@@ -1371,6 +1408,12 @@ GImageInfoBase *GFxTextureGlyph::GetImageInfo(const GFxResourceBinding *bindingA
     GFxImageResource *imageResVar = (*bindingArg)[pImage];
     return imageResVar ? imageResVar->GetImageInfo() : 0;
 }
+
+// FUNCTION: 0x00960CE0 std::ghash_set::set_raw_capacity
+
+// FUNCTION: 0x00960E10 std::ghash_set<std::ghash_node<unsigned short,unsigned short,std::gidentity_hash<unsigned short> >,std::ghash_node<unsigned short,unsigned short,std::gidentity_hash<unsigned short> >::node_hashf,std::ghash_node<unsigned short,unsigned short,std::gidentity_hash<unsigned short> >::node_althashf,std::ghashset_entry<std::ghash_node<unsigned short,unsigned short,std::gidentity_hash<unsigned short> >,std::ghash_node<unsigned short,unsigned short,std::gidentity_hash<unsigned short> >::node_hashf> >::find_index_core<unsigned short>
+
+// FUNCTION: 0x00960E70 GFxTextureGlyph::GetImageInfo
 
 // FUNCTION: 0x00960ED0
 GFxFontDataCompactedSwf::GFxFontDataCompactedSwf() : Container(256), CompactedFont(Container), GlyphCount(0)
@@ -1544,6 +1587,14 @@ static GRectF *ScaleGlyphBounds(const GFxFontDataCompactedGfx *font, UInt glyphI
     return prect;
 }
 
+// FUNCTION: 0x00961670 std::ghashset_entry<std::ghash_node<GFxResourceId,GFxResourcePtr<GFxImageResource>,std::gfixed_size_hash<GFxResourceId> >,std::ghash_node<GFxResourceId,GFxResourcePtr<GFxImageResource>,std::gfixed_size_hash<GFxResourceId> >::node_hashf>::get_cached_hash
+
+// FUNCTION: 0x009616A0 std::ghash_set::set_raw_capacity
+
+// FUNCTION: 0x009617F0 std::ghash_set<std::ghash_node<GFxFontData::KerningPair,float,std::gfixed_size_hash<GFxFontData::KerningPair> >,std::ghash_node<GFxFontData::KerningPair,float,std::gfixed_size_hash<GFxFontData::KerningPair> >::node_hashf,std::ghash_node<GFxFontData::KerningPair,float,std::gfixed_size_hash<GFxFontData::KerningPair> >::node_althashf,std::ghashset_entry<std::ghash_node<GFxFontData::KerningPair,float,std::gfixed_size_hash<GFxFontData::KerningPair> >,std::ghash_node<GFxFontData::KerningPair,float,std::gfixed_size_hash<GFxFontData::KerningPair> >::node_hashf> >::find_index_core<GFxFontData::KerningPair>
+
+// FUNCTION: 0x009618A0 std::ghash_set<std::ghash_node<unsigned short,unsigned short,std::gidentity_hash<unsigned short> >,std::ghash_node<unsigned short,unsigned short,std::gidentity_hash<unsigned short> >::node_hashf,std::ghash_node<unsigned short,unsigned short,std::gidentity_hash<unsigned short> >::node_althashf,std::ghashset_entry<std::ghash_node<unsigned short,unsigned short,std::gidentity_hash<unsigned short> >,std::ghash_node<unsigned short,unsigned short,std::gidentity_hash<unsigned short> >::node_hashf> >::add<std::ghash_node<unsigned short,unsigned short,std::gidentity_hash<unsigned short> > >
+
 // FUNCTION: 0x009619B0
 void GFxTextureGlyphData::AddTextureGlyph(UInt glyphIndexArg, const GFxTextureGlyph &glyphArg)
 {
@@ -1560,6 +1611,126 @@ void GFxTextureGlyphData::AddTextureGlyph(UInt glyphIndexArg, const GFxTextureGl
     GASSERT(TextureGlyphs[glyphIndexArg].HasImageResource() == false);
     TextureGlyphs[glyphIndexArg] = glyphArg;
 }
+
+// (same body as 0x009601A0, annotated on FeslUnknown_0041F960::GetStatus)
+GFxTextureGlyphData *GFxFontDataCompactedSwf::GetTextureGlyphData() const
+{
+    return pTGData;
+}
+
+void GFxFontDataCompactedSwf::SetTextureGlyphData(GFxTextureGlyphData *ptextureGlyphData)
+{
+    pTGData = ptextureGlyphData;
+}
+
+const char *GFxFontDataCompactedSwf::GetName() const
+{
+    return CompactedFont.GetName();
+}
+
+GFxTextureGlyphData *GFxFontDataCompactedGfx::GetTextureGlyphData() const
+{
+    return pTGData;
+}
+
+void GFxFontDataCompactedGfx::SetTextureGlyphData(GFxTextureGlyphData *ptextureGlyphData)
+{
+    pTGData = ptextureGlyphData;
+}
+
+UInt GFxFontDataCompactedGfx::GetGlyphShapeCount() const
+{
+    return CompactedFont.NumGlyphs;
+}
+
+const char *GFxFontDataCompactedGfx::GetName() const
+{
+    return CompactedFont.GetName();
+}
+
+void GFxTextureGlyphData::WipeTextureGlyphs()
+{
+
+    GFxTextureGlyph defaultTgVar;
+    for (UPInt iVar = 0, nVar = TextureGlyphs.size(); iVar < nVar; iVar++)
+        TextureGlyphs[iVar] = defaultTgVar;
+}
+
+void GFxTextureGlyphData::VisitTextureGlyphs(TextureGlyphVisitor *visitorArg)
+{
+    GASSERT(visitorArg);
+
+    for (UPInt iVar = 0, nVar = TextureGlyphs.size(); iVar < nVar; ++iVar)
+        visitorArg->Visit((UInt)iVar, &TextureGlyphs[iVar]);
+}
+
+void GFxTextureGlyphData::AddTexture(GFxResourceId textureIdArg, GFxImageResource *imageResArg)
+{
+    GFxResourcePtr<GFxImageResource> resVar = imageResArg;
+    GlyphsTextures.set(textureIdArg, resVar);
+}
+
+void GFxTextureGlyphData::AddTexture(GFxResourceId textureIdArg, const GFxResourceHandle &rhArg)
+{
+    GFxResourcePtr<GFxImageResource> resVar;
+    resVar.SetFromHandle(rhArg);
+    GlyphsTextures.set(textureIdArg, resVar);
+}
+
+void GFxTextureGlyphData::VisitTextures(TexturesVisitor *visitorArg, GFxResourceBinding *bindingArg)
+{
+    GASSERT(visitorArg);
+
+    ImageResourceHash::const_iterator iterVar = GlyphsTextures.begin();
+    for (; iterVar != GlyphsTextures.end(); ++iterVar)
+    {
+        GFxResource *resVar = (*bindingArg)[iterVar->second];
+        GASSERT(resVar->GetResourceType() == GFxResource::RT_Image);
+        visitorArg->Visit(iterVar->first, (GFxImageResource *)resVar);
+    }
+}
+
+bool EmitSystemFontResourceKeyEq(GFxSystemFontResourceKey &a, GFxSystemFontResourceKey &b)
+{
+    return a == b;
+}
+
+bool GFxFont::IsCJK(UInt16 codeArg)
+{
+    static const UInt16 ranges[] = {0x1100, 0x11FF,
+
+                                    0x2E80, 0x2FDF,
+
+                                    0x2FF0, 0x4DB5,
+
+                                    0x4DC0, 0x9FBB,
+
+                                    0xAC00, 0xD7A3,
+
+                                    0xF900, 0xFAFF,
+
+                                    0xFF62, 0xFFDC,
+
+                                    0,      0};
+    for (UInt iVar = 0; ranges[iVar]; iVar += 2)
+    {
+        if (codeArg >= ranges[iVar] && codeArg <= ranges[iVar + 1])
+            return true;
+    }
+    return false;
+}
+
+template UInt GFxPathDataDecoder<GPodBVector<UByte, 12> >::ReadUInt32fixlen(UInt) const;
+
+template UInt GFxPathDataDecoder<GPodBVector<UByte, 12> >::ReadSInt15(UInt, SInt *) const;
+
+template UInt GFxPathDataDecoder<GPodBVector<UByte, 12> >::ReadUInt30(UInt pos, UInt *v) const;
+
+template UInt GFxPathDataDecoder<GPodBVector<UByte, 12> >::ReadUInt15(UInt, UInt *) const;
+
+template UInt GFxPathDataDecoder<GPodBVector<UByte, 12> >::ReadRawEdge(UInt, UByte *) const;
+
+template Float GFxCompactedFont<GPodVector<UByte> >::GetKerningAdjustment(UInt lastCode, UInt thisCode) const;
 
 // FUNCTION: 0x009619F0
 GRectF &GFxFontDataCompactedSwf::GetGlyphBounds(UInt glyphIndex, GRectF *prect) const
@@ -1592,10 +1763,32 @@ GRectF &GFxFontDataCompactedGfx::GetGlyphBounds(UInt glyphIndex, GRectF *prect) 
     return *ScaleGlyphBounds(this, glyphIndex, prect);
 }
 
+// FUNCTION: 0x00961B90 std::ghash_set<std::ghash_node<GFxResourceId,GFxResourcePtr<GFxImageResource>,std::gfixed_size_hash<GFxResourceId> >,std::ghash_node<GFxResourceId,GFxResourcePtr<GFxImageResource>,std::gfixed_size_hash<GFxResourceId> >::node_hashf,std::ghash_node<GFxResourceId,GFxResourcePtr<GFxImageResource>,std::gfixed_size_hash<GFxResourceId> >::node_althashf,std::ghashset_entry<std::ghash_node<GFxResourceId,GFxResourcePtr<GFxImageResource>,std::gfixed_size_hash<GFxResourceId> >,std::ghash_node<GFxResourceId,GFxResourcePtr<GFxImageResource>,std::gfixed_size_hash<GFxResourceId> >::node_hashf> >::find_index_core<std::ghash_node<GFxResourceId,GFxResourcePtr<GFxImageResource>,std::gfixed_size_hash<GFxResourceId> >::node_ref>
+
+// FUNCTION: 0x00961C40 std::ghash_set<std::ghash_node<unsigned short,unsigned short,std::gidentity_hash<unsigned short> >,std::ghash_node<unsigned short,unsigned short,std::gidentity_hash<unsigned short> >::node_hashf,std::ghash_node<unsigned short,unsigned short,std::gidentity_hash<unsigned short> >::node_althashf,std::ghashset_entry<std::ghash_node<unsigned short,unsigned short,std::gidentity_hash<unsigned short> >,std::ghash_node<unsigned short,unsigned short,std::gidentity_hash<unsigned short> >::node_hashf> >::add<std::ghash_node<unsigned short,unsigned short,std::gidentity_hash<unsigned short> >::node_ref>
+
+// FUNCTION: 0x00961D70 std::ghash_set<std::ghash_node<GFxFontData::KerningPair,float,std::gfixed_size_hash<GFxFontData::KerningPair> >,std::ghash_node<GFxFontData::KerningPair,float,std::gfixed_size_hash<GFxFontData::KerningPair> >::node_hashf,std::ghash_node<GFxFontData::KerningPair,float,std::gfixed_size_hash<GFxFontData::KerningPair> >::node_althashf,std::ghashset_entry<std::ghash_node<GFxFontData::KerningPair,float,std::gfixed_size_hash<GFxFontData::KerningPair> >,std::ghash_node<GFxFontData::KerningPair,float,std::gfixed_size_hash<GFxFontData::KerningPair> >::node_hashf> >::find_index_alt<GFxFontData::KerningPair>
+
+// FUNCTION: 0x00961DC0 std::ghash_set<std::ghash_node<GFxResourceId,GFxResourcePtr<GFxImageResource>,std::gfixed_size_hash<GFxResourceId> >,std::ghash_node<GFxResourceId,GFxResourcePtr<GFxImageResource>,std::gfixed_size_hash<GFxResourceId> >::node_hashf,std::ghash_node<GFxResourceId,GFxResourcePtr<GFxImageResource>,std::gfixed_size_hash<GFxResourceId> >::node_althashf,std::ghashset_entry<std::ghash_node<GFxResourceId,GFxResourcePtr<GFxImageResource>,std::gfixed_size_hash<GFxResourceId> >,std::ghash_node<GFxResourceId,GFxResourcePtr<GFxImageResource>,std::gfixed_size_hash<GFxResourceId> >::node_hashf> >::set_raw_capacity
+
+// FUNCTION: 0x00961F30 std::ghash_set<std::ghash_node<GFxFontData::KerningPair,float,std::gfixed_size_hash<GFxFontData::KerningPair> >,std::ghash_node<GFxFontData::KerningPair,float,std::gfixed_size_hash<GFxFontData::KerningPair> >::node_hashf,std::ghash_node<GFxFontData::KerningPair,float,std::gfixed_size_hash<GFxFontData::KerningPair> >::node_althashf,std::ghashset_entry<std::ghash_node<GFxFontData::KerningPair,float,std::gfixed_size_hash<GFxFontData::KerningPair> >,std::ghash_node<GFxFontData::KerningPair,float,std::gfixed_size_hash<GFxFontData::KerningPair> >::node_hashf> >::add<std::ghash_node<GFxFontData::KerningPair,float,std::gfixed_size_hash<GFxFontData::KerningPair> > >
+
+// FUNCTION: 0x00962080 GFx_GetCompactedFontCharRanges<GFxFontDataCompactedSwf>
+
+// FUNCTION: 0x00962250 GFx_GetCompactedFontCharRanges<GFxFontDataCompactedGfx>
+
+// FUNCTION: 0x00962380 std::ghash_set<std::ghash_node<GFxFontData::KerningPair,float,std::gfixed_size_hash<GFxFontData::KerningPair> > >::add<std::ghash_node<GFxFontData::KerningPair,float,std::gfixed_size_hash<GFxFontData::KerningPair> >::node_ref>
+
+// FUNCTION: 0x009624F0 std::ghash_set<GFxResourceId,GFxResourcePtr<GFxImageResource>>::add
+
 // FUNCTION: 0x00962660
 GFxFontData::GFxFontData() : GFxFont(), Name(NULL)
 {
 }
+
+// FUNCTION: 0x009626C0 GFxFontData::SetTextureGlyphData
+
+// FUNCTION: 0x009626F0 GFxFontData::HasVectorOrRasterGlyphs
 
 // FUNCTION: 0x00962710
 GFxFontData::GFxFontData(const char *nameArg, UInt fontFlagsArg) : GFxFont(fontFlagsArg), Name(NULL)
@@ -1628,6 +1821,39 @@ int GFxFontData::GetGlyphIndex(UInt16 codeArg)
         return glyphIndexVar;
     }
     return -1;
+}
+
+// FUNCTION: 0x00962880
+GFxString GFxFontData::GetCharRanges() const
+{
+    UInt16 last = 0;
+    GTL::garray<GFxCharRange> ranges;
+    GTL::ghash_identity<UInt16, UInt16>::const_iterator it = CodeTable.begin();
+    UInt first = 0;
+    bool started = false;
+    while (!it.is_end())
+    {
+        UInt16 c = it->first;
+        if (!started)
+        {
+            first = c;
+            started = true;
+        }
+        else if (last != c - 1)
+        {
+            ranges.push_back(GFxCharRange((UInt16)first, last));
+            started = false;
+            continue;
+        }
+        last = c;
+        ++it;
+    }
+    if (started)
+    {
+        ranges.push_back(GFxCharRange((UInt16)first, last));
+    }
+    GAlg::QuickSort(ranges, GFxCharRangeLess());
+    return GFx_FormatCharRanges(ranges);
 }
 
 // Builds compact outlines and metrics from a DefineFont2 or DefineFont3 tag.
@@ -1839,6 +2065,20 @@ void GFxFontDataCompactedSwf::Read(GFxLoadProcess *load, const GFxTagInfo &tag)
     CompactedFont.AcquireFont(0);
 }
 
+// FUNCTION: 0x009635C0
+GFxString GFxFontDataCompactedSwf::GetCharRanges() const
+{
+    return GFx_GetCompactedFontCharRanges(this);
+}
+
+// FUNCTION: 0x009635E0
+GFxString GFxFontDataCompactedGfx::GetCharRanges() const
+{
+    return GFx_GetCompactedFontCharRanges(this);
+}
+
+// FUNCTION: 0x00963600 std::ghash_set<std::ghash_node<GFxResourceId,GFxResourcePtr<GFxImageResource>,std::gfixed_size_hash<GFxResourceId> >,std::ghash_node<GFxResourceId,GFxResourcePtr<GFxImageResource>,std::gfixed_size_hash<GFxResourceId> >::node_hashf,std::ghash_node<GFxResourceId,GFxResourcePtr<GFxImageResource>,std::gfixed_size_hash<GFxResourceId> >::node_althashf,std::ghashset_entry<std::ghash_node<GFxResourceId,GFxResourcePtr<GFxImageResource>,std::gfixed_size_hash<GFxResourceId> >,std::ghash_node<GFxResourceId,GFxResourcePtr<GFxImageResource>,std::gfixed_size_hash<GFxResourceId> >::node_hashf> >::add<std::ghash_node<GFxResourceId,GFxResourcePtr<GFxImageResource>,std::gfixed_size_hash<GFxResourceId> >::node_ref>
+
 // FUNCTION: 0x009637A0
 void GFxFontData::ReadCodeTable(GFxStream *inArg)
 {
@@ -1941,13 +2181,6 @@ static GFxShapeBase *FUN_009639B0(const GFxFontDataCompactedSwf *self, UInt glyp
     return shape;
 }
 
-// FUNCTION: 0x00964B90
-GFxShapeBase *GFxFontDataCompactedSwf::GetGlyphShape(UInt glyphIndex, UInt glyphSize)
-{
-    GUNUSED(glyphSize);
-    return FUN_009639B0(this, glyphIndex);
-}
-
 // Builds a GFxShapeNoStyles from a compacted GFX font glyph's contour/edge
 // data.
 // FUNCTION: 0x00963B50
@@ -1994,12 +2227,7 @@ static GFxShapeBase *FUN_00963B50(const GFxFontDataCompactedGfx *self, UInt glyp
     return shape;
 }
 
-// FUNCTION: 0x00964BA0
-GFxShapeBase *GFxFontDataCompactedGfx::GetGlyphShape(UInt glyphIndex, UInt glyphSize)
-{
-    GUNUSED(glyphSize);
-    return FUN_00963B50(this, glyphIndex);
-}
+// FUNCTION: 0x00963CF0 std::ghash_set<std::ghash_node<GFxResourceId,GFxResourcePtr<GFxImageResource>,std::gfixed_size_hash<GFxResourceId> >,std::ghash_node<GFxResourceId,GFxResourcePtr<GFxImageResource>,std::gfixed_size_hash<GFxResourceId> >::node_hashf,std::ghash_node<GFxResourceId,GFxResourcePtr<GFxImageResource>,std::gfixed_size_hash<GFxResourceId> >::node_althashf,std::ghashset_entry<std::ghash_node<GFxResourceId,GFxResourcePtr<GFxImageResource>,std::gfixed_size_hash<GFxResourceId> >,std::ghash_node<GFxResourceId,GFxResourcePtr<GFxImageResource>,std::gfixed_size_hash<GFxResourceId> >::node_hashf> >::set<std::ghash_node<GFxResourceId,GFxResourcePtr<GFxImageResource>,std::gfixed_size_hash<GFxResourceId> >::node_ref>
 
 // Reads glyph shapes, code points and optional layout data from a font tag.
 // FUNCTION: 0x00963DA0
@@ -2325,6 +2553,20 @@ void GFxFontData::ReadFontInfo(GFxStream *inArg, GFxTagType tagTypeArg)
     ReadCodeTable(inArg);
 }
 
+// FUNCTION: 0x00964B90
+GFxShapeBase *GFxFontDataCompactedSwf::GetGlyphShape(UInt glyphIndex, UInt glyphSize)
+{
+    GUNUSED(glyphSize);
+    return FUN_009639B0(this, glyphIndex);
+}
+
+// FUNCTION: 0x00964BA0
+GFxShapeBase *GFxFontDataCompactedGfx::GetGlyphShape(UInt glyphIndex, UInt glyphSize)
+{
+    GUNUSED(glyphSize);
+    return FUN_00963B50(this, glyphIndex);
+}
+
 // FUNCTION: 0x00964BB0
 void GFxFontResource::RemoveDisposeHandler(DisposeHandler *handlerArg)
 {
@@ -2353,160 +2595,8 @@ void GFxFontResource::RemoveDisposeHandler(DisposeHandler *handlerArg)
     }
 }
 
-// (same body as 0x009601A0, annotated on FeslUnknown_0041F960::GetStatus)
-GFxTextureGlyphData *GFxFontDataCompactedSwf::GetTextureGlyphData() const
-{
-    return pTGData;
-}
-
-void GFxFontDataCompactedSwf::SetTextureGlyphData(GFxTextureGlyphData *ptextureGlyphData)
-{
-    pTGData = ptextureGlyphData;
-}
-
-const char *GFxFontDataCompactedSwf::GetName() const
-{
-    return CompactedFont.GetName();
-}
-
-GFxTextureGlyphData *GFxFontDataCompactedGfx::GetTextureGlyphData() const
-{
-    return pTGData;
-}
-
-void GFxFontDataCompactedGfx::SetTextureGlyphData(GFxTextureGlyphData *ptextureGlyphData)
-{
-    pTGData = ptextureGlyphData;
-}
-
-UInt GFxFontDataCompactedGfx::GetGlyphShapeCount() const
-{
-    return CompactedFont.NumGlyphs;
-}
-
-const char *GFxFontDataCompactedGfx::GetName() const
-{
-    return CompactedFont.GetName();
-}
-
-void GFxTextureGlyphData::WipeTextureGlyphs()
-{
-
-    GFxTextureGlyph defaultTgVar;
-    for (UPInt iVar = 0, nVar = TextureGlyphs.size(); iVar < nVar; iVar++)
-        TextureGlyphs[iVar] = defaultTgVar;
-}
-
-void GFxTextureGlyphData::VisitTextureGlyphs(TextureGlyphVisitor *visitorArg)
-{
-    GASSERT(visitorArg);
-
-    for (UPInt iVar = 0, nVar = TextureGlyphs.size(); iVar < nVar; ++iVar)
-        visitorArg->Visit((UInt)iVar, &TextureGlyphs[iVar]);
-}
-
-void GFxTextureGlyphData::AddTexture(GFxResourceId textureIdArg, GFxImageResource *imageResArg)
-{
-    GFxResourcePtr<GFxImageResource> resVar = imageResArg;
-    GlyphsTextures.set(textureIdArg, resVar);
-}
-
-void GFxTextureGlyphData::AddTexture(GFxResourceId textureIdArg, const GFxResourceHandle &rhArg)
-{
-    GFxResourcePtr<GFxImageResource> resVar;
-    resVar.SetFromHandle(rhArg);
-    GlyphsTextures.set(textureIdArg, resVar);
-}
-
-void GFxTextureGlyphData::VisitTextures(TexturesVisitor *visitorArg, GFxResourceBinding *bindingArg)
-{
-    GASSERT(visitorArg);
-
-    ImageResourceHash::const_iterator iterVar = GlyphsTextures.begin();
-    for (; iterVar != GlyphsTextures.end(); ++iterVar)
-    {
-        GFxResource *resVar = (*bindingArg)[iterVar->second];
-        GASSERT(resVar->GetResourceType() == GFxResource::RT_Image);
-        visitorArg->Visit(iterVar->first, (GFxImageResource *)resVar);
-    }
-}
-
-bool EmitSystemFontResourceKeyEq(GFxSystemFontResourceKey &a, GFxSystemFontResourceKey &b)
-{
-    return a == b;
-}
-
-bool GFxFont::IsCJK(UInt16 codeArg)
-{
-    static const UInt16 ranges[] = {0x1100, 0x11FF,
-
-                                    0x2E80, 0x2FDF,
-
-                                    0x2FF0, 0x4DB5,
-
-                                    0x4DC0, 0x9FBB,
-
-                                    0xAC00, 0xD7A3,
-
-                                    0xF900, 0xFAFF,
-
-                                    0xFF62, 0xFFDC,
-
-                                    0,      0};
-    for (UInt iVar = 0; ranges[iVar]; iVar += 2)
-    {
-        if (codeArg >= ranges[iVar] && codeArg <= ranges[iVar + 1])
-            return true;
-    }
-    return false;
-}
-
-template UInt GFxPathDataDecoder<GPodBVector<UByte, 12> >::ReadUInt32fixlen(UInt) const;
-
-template UInt GFxPathDataDecoder<GPodBVector<UByte, 12> >::ReadSInt15(UInt, SInt *) const;
-
-template UInt GFxPathDataDecoder<GPodBVector<UByte, 12> >::ReadUInt30(UInt pos, UInt *v) const;
-
-template UInt GFxPathDataDecoder<GPodBVector<UByte, 12> >::ReadUInt15(UInt, UInt *) const;
-
-template UInt GFxPathDataDecoder<GPodBVector<UByte, 12> >::ReadRawEdge(UInt, UByte *) const;
-
-template Float GFxCompactedFont<GPodVector<UByte> >::GetKerningAdjustment(UInt lastCode, UInt thisCode) const;
-
-// FUNCTION: 0x0095DDA0 std::ghash_node<GFxResourceId,GFxResourcePtr<GFxImageResource>,std::gfixed_size_hash<GFxResourceId> >::operator=
-// FUNCTION: 0x0095DDF0 GFxPathDataDecoder<GPodBVector<unsigned char,12> >::ReadUInt32fixlen
-// FUNCTION: 0x0095E350 GFxFont::GetCharRanges
-// FUNCTION: 0x0095E830 GFxFontResource::calcLowerUpperTop
-// FUNCTION: 0x0095E9F0 GFxFontResource::GetResourceTypeCode
-// FUNCTION: 0x0095EA00 GFxFontResource::GetKey
-// FUNCTION: 0x0095EA30 GFxSystemFontResourceKey::GFxSystemFontResourceKey
-// FUNCTION: 0x0095EAF0 GFxSystemFontResourceKey::operator==
-// FUNCTION: 0x0095EFC0 GAlg::QuickSort<std::garray<GFxCharRange>,GFxCharRangeLess>
-// FUNCTION: 0x0095FF70 GFxTextureGlyph::operator=
-// FUNCTION: 0x00960310 GFxFontResource::`scalar deleting destructor'
-// FUNCTION: 0x00960580 std::garray<GPtr<GFxShapeBase> >::resize_impl
-// FUNCTION: 0x00960650 std::garray<GFxFontData::AdvanceEntry>::resize_impl
-// FUNCTION: 0x00960910 GFxResourceBinding::operator[]<GFxImageResource>
-// FUNCTION: 0x00960CE0 std::ghash_set::set_raw_capacity
-// FUNCTION: 0x00960E10 std::ghash_set<std::ghash_node<unsigned short,unsigned short,std::gidentity_hash<unsigned short> >,std::ghash_node<unsigned short,unsigned short,std::gidentity_hash<unsigned short> >::node_hashf,std::ghash_node<unsigned short,unsigned short,std::gidentity_hash<unsigned short> >::node_althashf,std::ghashset_entry<std::ghash_node<unsigned short,unsigned short,std::gidentity_hash<unsigned short> >,std::ghash_node<unsigned short,unsigned short,std::gidentity_hash<unsigned short> >::node_hashf> >::find_index_core<unsigned short>
-// FUNCTION: 0x00960E70 GFxTextureGlyph::GetImageInfo
-// FUNCTION: 0x00961670 std::ghashset_entry<std::ghash_node<GFxResourceId,GFxResourcePtr<GFxImageResource>,std::gfixed_size_hash<GFxResourceId> >,std::ghash_node<GFxResourceId,GFxResourcePtr<GFxImageResource>,std::gfixed_size_hash<GFxResourceId> >::node_hashf>::get_cached_hash
-// FUNCTION: 0x009616A0 std::ghash_set::set_raw_capacity
-// FUNCTION: 0x009617F0 std::ghash_set<std::ghash_node<GFxFontData::KerningPair,float,std::gfixed_size_hash<GFxFontData::KerningPair> >,std::ghash_node<GFxFontData::KerningPair,float,std::gfixed_size_hash<GFxFontData::KerningPair> >::node_hashf,std::ghash_node<GFxFontData::KerningPair,float,std::gfixed_size_hash<GFxFontData::KerningPair> >::node_althashf,std::ghashset_entry<std::ghash_node<GFxFontData::KerningPair,float,std::gfixed_size_hash<GFxFontData::KerningPair> >,std::ghash_node<GFxFontData::KerningPair,float,std::gfixed_size_hash<GFxFontData::KerningPair> >::node_hashf> >::find_index_core<GFxFontData::KerningPair>
-// FUNCTION: 0x009618A0 std::ghash_set<std::ghash_node<unsigned short,unsigned short,std::gidentity_hash<unsigned short> >,std::ghash_node<unsigned short,unsigned short,std::gidentity_hash<unsigned short> >::node_hashf,std::ghash_node<unsigned short,unsigned short,std::gidentity_hash<unsigned short> >::node_althashf,std::ghashset_entry<std::ghash_node<unsigned short,unsigned short,std::gidentity_hash<unsigned short> >,std::ghash_node<unsigned short,unsigned short,std::gidentity_hash<unsigned short> >::node_hashf> >::add<std::ghash_node<unsigned short,unsigned short,std::gidentity_hash<unsigned short> > >
-// FUNCTION: 0x00961B90 std::ghash_set<std::ghash_node<GFxResourceId,GFxResourcePtr<GFxImageResource>,std::gfixed_size_hash<GFxResourceId> >,std::ghash_node<GFxResourceId,GFxResourcePtr<GFxImageResource>,std::gfixed_size_hash<GFxResourceId> >::node_hashf,std::ghash_node<GFxResourceId,GFxResourcePtr<GFxImageResource>,std::gfixed_size_hash<GFxResourceId> >::node_althashf,std::ghashset_entry<std::ghash_node<GFxResourceId,GFxResourcePtr<GFxImageResource>,std::gfixed_size_hash<GFxResourceId> >,std::ghash_node<GFxResourceId,GFxResourcePtr<GFxImageResource>,std::gfixed_size_hash<GFxResourceId> >::node_hashf> >::find_index_core<std::ghash_node<GFxResourceId,GFxResourcePtr<GFxImageResource>,std::gfixed_size_hash<GFxResourceId> >::node_ref>
-// FUNCTION: 0x00961C40 std::ghash_set<std::ghash_node<unsigned short,unsigned short,std::gidentity_hash<unsigned short> >,std::ghash_node<unsigned short,unsigned short,std::gidentity_hash<unsigned short> >::node_hashf,std::ghash_node<unsigned short,unsigned short,std::gidentity_hash<unsigned short> >::node_althashf,std::ghashset_entry<std::ghash_node<unsigned short,unsigned short,std::gidentity_hash<unsigned short> >,std::ghash_node<unsigned short,unsigned short,std::gidentity_hash<unsigned short> >::node_hashf> >::add<std::ghash_node<unsigned short,unsigned short,std::gidentity_hash<unsigned short> >::node_ref>
-// FUNCTION: 0x00961D70 std::ghash_set<std::ghash_node<GFxFontData::KerningPair,float,std::gfixed_size_hash<GFxFontData::KerningPair> >,std::ghash_node<GFxFontData::KerningPair,float,std::gfixed_size_hash<GFxFontData::KerningPair> >::node_hashf,std::ghash_node<GFxFontData::KerningPair,float,std::gfixed_size_hash<GFxFontData::KerningPair> >::node_althashf,std::ghashset_entry<std::ghash_node<GFxFontData::KerningPair,float,std::gfixed_size_hash<GFxFontData::KerningPair> >,std::ghash_node<GFxFontData::KerningPair,float,std::gfixed_size_hash<GFxFontData::KerningPair> >::node_hashf> >::find_index_alt<GFxFontData::KerningPair>
-// FUNCTION: 0x00961DC0 std::ghash_set<std::ghash_node<GFxResourceId,GFxResourcePtr<GFxImageResource>,std::gfixed_size_hash<GFxResourceId> >,std::ghash_node<GFxResourceId,GFxResourcePtr<GFxImageResource>,std::gfixed_size_hash<GFxResourceId> >::node_hashf,std::ghash_node<GFxResourceId,GFxResourcePtr<GFxImageResource>,std::gfixed_size_hash<GFxResourceId> >::node_althashf,std::ghashset_entry<std::ghash_node<GFxResourceId,GFxResourcePtr<GFxImageResource>,std::gfixed_size_hash<GFxResourceId> >,std::ghash_node<GFxResourceId,GFxResourcePtr<GFxImageResource>,std::gfixed_size_hash<GFxResourceId> >::node_hashf> >::set_raw_capacity
-// FUNCTION: 0x00961F30 std::ghash_set<std::ghash_node<GFxFontData::KerningPair,float,std::gfixed_size_hash<GFxFontData::KerningPair> >,std::ghash_node<GFxFontData::KerningPair,float,std::gfixed_size_hash<GFxFontData::KerningPair> >::node_hashf,std::ghash_node<GFxFontData::KerningPair,float,std::gfixed_size_hash<GFxFontData::KerningPair> >::node_althashf,std::ghashset_entry<std::ghash_node<GFxFontData::KerningPair,float,std::gfixed_size_hash<GFxFontData::KerningPair> >,std::ghash_node<GFxFontData::KerningPair,float,std::gfixed_size_hash<GFxFontData::KerningPair> >::node_hashf> >::add<std::ghash_node<GFxFontData::KerningPair,float,std::gfixed_size_hash<GFxFontData::KerningPair> > >
-// FUNCTION: 0x00962080 GFx_GetCompactedFontCharRanges<GFxFontDataCompactedSwf>
-// FUNCTION: 0x00962250 GFx_GetCompactedFontCharRanges<GFxFontDataCompactedGfx>
-// FUNCTION: 0x00962380 std::ghash_set<std::ghash_node<GFxFontData::KerningPair,float,std::gfixed_size_hash<GFxFontData::KerningPair> > >::add<std::ghash_node<GFxFontData::KerningPair,float,std::gfixed_size_hash<GFxFontData::KerningPair> >::node_ref>
-// FUNCTION: 0x009624F0 std::ghash_set<GFxResourceId,GFxResourcePtr<GFxImageResource>>::add
-// FUNCTION: 0x009626C0 GFxFontData::SetTextureGlyphData
-// FUNCTION: 0x009626F0 GFxFontData::HasVectorOrRasterGlyphs
-// FUNCTION: 0x00963600 std::ghash_set<std::ghash_node<GFxResourceId,GFxResourcePtr<GFxImageResource>,std::gfixed_size_hash<GFxResourceId> >,std::ghash_node<GFxResourceId,GFxResourcePtr<GFxImageResource>,std::gfixed_size_hash<GFxResourceId> >::node_hashf,std::ghash_node<GFxResourceId,GFxResourcePtr<GFxImageResource>,std::gfixed_size_hash<GFxResourceId> >::node_althashf,std::ghashset_entry<std::ghash_node<GFxResourceId,GFxResourcePtr<GFxImageResource>,std::gfixed_size_hash<GFxResourceId> >,std::ghash_node<GFxResourceId,GFxResourcePtr<GFxImageResource>,std::gfixed_size_hash<GFxResourceId> >::node_hashf> >::add<std::ghash_node<GFxResourceId,GFxResourcePtr<GFxImageResource>,std::gfixed_size_hash<GFxResourceId> >::node_ref>
-// FUNCTION: 0x00963CF0 std::ghash_set<std::ghash_node<GFxResourceId,GFxResourcePtr<GFxImageResource>,std::gfixed_size_hash<GFxResourceId> >,std::ghash_node<GFxResourceId,GFxResourcePtr<GFxImageResource>,std::gfixed_size_hash<GFxResourceId> >::node_hashf,std::ghash_node<GFxResourceId,GFxResourcePtr<GFxImageResource>,std::gfixed_size_hash<GFxResourceId> >::node_althashf,std::ghashset_entry<std::ghash_node<GFxResourceId,GFxResourcePtr<GFxImageResource>,std::gfixed_size_hash<GFxResourceId> >,std::ghash_node<GFxResourceId,GFxResourcePtr<GFxImageResource>,std::gfixed_size_hash<GFxResourceId> >::node_hashf> >::set<std::ghash_node<GFxResourceId,GFxResourcePtr<GFxImageResource>,std::gfixed_size_hash<GFxResourceId> >::node_ref>
 // FUNCTION: 0x00964CA0 GFxTextureGlyphData::AddTexture
+
 // FUNCTION: 0x00964D00 GFxTextureGlyphData::AddTexture
+
 // FUNCTION: 0x00AD9090 `GFxTextureGlyphData::GetTextureGlyph'::`5'::`dynamic atexit destructor for 'dummyTextureGlyph''

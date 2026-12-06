@@ -1007,7 +1007,13 @@ void GASArrayProto::GlobalCtor(const GASFnCall &fn)
     fn.Result->SetAsObject(obj.GetPtr());
 }
 
+// FUNCTION: 0x009B8980 GASPrototype<GASArrayObject,GASEnvironment>::GASPrototype
+
+// FUNCTION: 0x009B8A60 GASPrototype<GASArrayObject,GASEnvironment>::GetMemberRaw
+
 // FUNCTION: 0x009B8C20 GASPrototype<GASArrayObject,GASEnvironment>::DoesImplement
+
+// FUNCTION: 0x009B8CF0 GASPrototype<GASArrayObject,GASEnvironment>::AddInterface
 
 // FUNCTION: 0x009B8E20
 GASArrayProto::GASArrayProto(GASStringContext *psc, GASObject *prototype, const GASFunctionRef &constructor)
@@ -1043,9 +1049,3 @@ GASFunctionRef GASArrayCtorFunction::Register(GASGlobalContext *pgc)
 
 // FUNCTION: 0x009C3800 GASPrototype<GASArrayObject,GASEnvironment>::SetConstructor
 template bool GASPrototype<GASArrayObject, GASEnvironment>::SetConstructor(GASStringContext *, const GASValue &);
-
-// FUNCTION: 0x009B8980 GASPrototype<GASArrayObject,GASEnvironment>::GASPrototype
-
-// FUNCTION: 0x009B8A60 GASPrototype<GASArrayObject,GASEnvironment>::GetMemberRaw
-
-// FUNCTION: 0x009B8CF0 GASPrototype<GASArrayObject,GASEnvironment>::AddInterface

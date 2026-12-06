@@ -229,6 +229,8 @@ GASAsBroadcaster::GASAsBroadcaster(GASEnvironment *env)
     commonInit(env);
 }
 
+// FUNCTION: 0x009A4B40 GASPrototype<GASAsBroadcaster,GASEnvironment>::GASPrototype
+
 // FUNCTION: 0x009A4CD0
 GASObject *GASAsBroadcasterCtorFunction::CreateNewObject(GASEnvironment *penv) const
 {
@@ -243,6 +245,15 @@ GASAsBroadcasterProto::GASAsBroadcasterProto(GASStringContext *sc, GASObject *pr
     InitFunctionMembers(sc, g_gasAsBroadcasterFunctionTable, prototype);
 }
 
+const GASNameFunction g_gasAsBroadcasterFunctionTable[] = {
+    {"addListener", &GASAsBroadcasterProto::AddListener},
+    {"broadcastMessage", &GASAsBroadcasterProto::BroadcastMessage},
+    {"removeListener", &GASAsBroadcasterProto::RemoveListener},
+    {0, 0}};
+
+const GASNameFunction GASAsBroadcasterCtorFunction::StaticFunctionTable[] = {
+    {"initialize", &GASAsBroadcasterCtorFunction::Initialize}, {0, 0}};
+
 // FUNCTION: 0x009A4D40
 GASFunctionRef GASAsBroadcasterCtorFunction::Register(GASGlobalContext *gc)
 {
@@ -253,14 +264,3 @@ GASFunctionRef GASAsBroadcasterCtorFunction::Register(GASGlobalContext *gc)
     gc->pGlobal->SetMemberRaw(&sc, gc->GetBuiltin(GASBuiltin_AsBroadcaster), GASValue(ctor));
     return ctor;
 }
-
-const GASNameFunction g_gasAsBroadcasterFunctionTable[] = {
-    {"addListener", &GASAsBroadcasterProto::AddListener},
-    {"broadcastMessage", &GASAsBroadcasterProto::BroadcastMessage},
-    {"removeListener", &GASAsBroadcasterProto::RemoveListener},
-    {0, 0}};
-
-const GASNameFunction GASAsBroadcasterCtorFunction::StaticFunctionTable[] = {
-    {"initialize", &GASAsBroadcasterCtorFunction::Initialize}, {0, 0}};
-
-// FUNCTION: 0x009A4B40 GASPrototype<GASAsBroadcaster,GASEnvironment>::GASPrototype

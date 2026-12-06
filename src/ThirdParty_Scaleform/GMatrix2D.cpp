@@ -17,6 +17,13 @@ template <class T> __forceinline T Max(T a, T b)
 } // namespace
 // SetInverse needs this body in the same TU for VC8's register allocation.
 
+// FUNCTION: 0x00402AB0 GMatrix2D::Swap
+
+static __forceinline Float Lerp(Float a, Float b, Float t)
+{
+    return a + (b - a) * t;
+}
+
 // From src/ThirdParty_Scaleform/0x009778F0_GMatrix2D_IsValid.cpp
 // FUNCTION: 0x009778F0
 bool GMatrix2D::IsValid() const
@@ -27,11 +34,6 @@ bool GMatrix2D::IsValid() const
            -3.4028234663852886e+38 <= M_[1][0] && M_[1][0] <= 3.4028234663852886e+38 &&
            -3.4028234663852886e+38 <= M_[1][1] && M_[1][1] <= 3.4028234663852886e+38 &&
            -3.4028234663852886e+38 <= M_[1][2] && M_[1][2] <= 3.4028234663852886e+38;
-}
-
-static __forceinline Float Lerp(Float a, Float b, Float t)
-{
-    return a + (b - a) * t;
 }
 
 // FUNCTION: 0x009779B0
@@ -234,6 +236,8 @@ GMatrix2D &GMatrix2D::SetRectToParl(Float x1, Float y1, Float x2, Float y2, cons
     return SetParlToParl(corners, dst);
 }
 
+GMatrix2D GMatrix2D::Identity;
+
 // FUNCTION: 0x00978020
 void GMatrix2D::EncloseTransform(GRectF *out, const GRectF &rect) const
 {
@@ -268,7 +272,3 @@ void GMatrix2D::EncloseTransform(GRectF *out, const GRectF &rect) const
     out->Right = Max(bottomLeft.x, out->Right);
     out->Bottom = Max(bottomLeft.y, out->Bottom);
 }
-
-GMatrix2D GMatrix2D::Identity;
-
-// FUNCTION: 0x00402AB0 GMatrix2D::Swap

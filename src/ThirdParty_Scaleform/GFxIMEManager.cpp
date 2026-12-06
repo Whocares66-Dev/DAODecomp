@@ -137,7 +137,6 @@ void GFxIMEManager::OnMouseDown(GFxMovieView *pmovie, int buttonsState, GFxASCha
 // FUNCTION: 0x009AE9F0 GFxMovieRoot::GetFocusedCharacter
 
 #pragma inline_depth(0)
-
 // FUNCTION: 0x009AEA70
 bool GFxIMEManager::IsTextFieldFocused(GFxASCharacter *ptextfield) const
 {
@@ -150,10 +149,9 @@ bool GFxIMEManager::IsTextFieldFocused(GFxASCharacter *ptextfield) const
     return false;
 }
 
-#pragma inline_depth()
-
 namespace
 {
+#pragma inline_depth()
 // Loads the IME status window movie and reports its state to the movie.
 class StatusWindowLoader : public GASMovieClipLoader
 {
@@ -167,11 +165,33 @@ class StatusWindowLoader : public GASMovieClipLoader
     void NotifyOnLoadError(GASEnvironment *penv, GFxASCharacter *ptarget, const char *errorCode, int status);
 };
 
+} // namespace
+// FUNCTION: 0x009AEAE0 std::ghash_set<std::ghash_node<GFxString,GASMovieClipLoader::ProgressDesc,GFxString::NoCaseHashFunctor>,std::ghash_node<GFxString,GASMovieClipLoader::ProgressDesc,GFxString::NoCaseHashFunctor>::node_hashf,std::ghash_node<GFxString,GASMovieClipLoader::ProgressDesc,GFxString::NoCaseHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GFxString,GASMovieClipLoader::ProgressDesc,GFxString::NoCaseHashFunctor>,std::ghash_node<GFxString,GASMovieClipLoader::ProgressDesc,GFxString::NoCaseHashFunctor>::node_hashf> >::clear
+
+// FUNCTION: 0x009AEB50 GASMovieClipLoader::~GASMovieClipLoader
+
+// FUNCTION: 0x009AEBB0 GASMovieClipLoader::GetObjectType
+
+namespace
+{
 // FUNCTION: 0x009AEBC0
 StatusWindowLoader::StatusWindowLoader(GFxIMEManager *pimeManager, GFxIMEManagerImpl *pimImpl, GASEnvironment *penv)
     : GASMovieClipLoader(penv), pIMEManager(pimeManager), pImpl(pimImpl)
 {
 }
+
+// Loads the IME language bar movie and reports its state to the movie.
+class LangBarLoader : public GASMovieClipLoader
+{
+    GFxIMEManager *pIMEManager;
+    GFxIMEManagerImpl *pImpl;
+
+  public:
+    LangBarLoader(GFxIMEManager *pimeManager, GFxIMEManagerImpl *pimImpl, GASEnvironment *penv);
+
+    void NotifyOnLoadInit(GASEnvironment *penv, GFxASCharacter *ptarget);
+    void NotifyOnLoadError(GASEnvironment *penv, GFxASCharacter *ptarget, const char *errorCode, int status);
+};
 
 // FUNCTION: 0x009AEBF0
 void StatusWindowLoader::NotifyOnLoadInit(GASEnvironment *penv, GFxASCharacter *ptarget)
@@ -217,7 +237,6 @@ void StatusWindowLoader::NotifyOnLoadError(GASEnvironment *penv, GFxASCharacter 
 }
 
 } // namespace
-
 // FUNCTION: 0x009AED90
 bool GFxIMEManager::AcquireStatusWindow()
 {
@@ -248,19 +267,6 @@ bool GFxIMEManager::AcquireStatusWindow()
 
 namespace
 {
-// Loads the IME language bar movie and reports its state to the movie.
-class LangBarLoader : public GASMovieClipLoader
-{
-    GFxIMEManager *pIMEManager;
-    GFxIMEManagerImpl *pImpl;
-
-  public:
-    LangBarLoader(GFxIMEManager *pimeManager, GFxIMEManagerImpl *pimImpl, GASEnvironment *penv);
-
-    void NotifyOnLoadInit(GASEnvironment *penv, GFxASCharacter *ptarget);
-    void NotifyOnLoadError(GASEnvironment *penv, GFxASCharacter *ptarget, const char *errorCode, int status);
-};
-
 // FUNCTION: 0x009AEEE0
 LangBarLoader::LangBarLoader(GFxIMEManager *pimeManager, GFxIMEManagerImpl *pimImpl, GASEnvironment *penv)
     : GASMovieClipLoader(penv), pIMEManager(pimeManager), pImpl(pimImpl)
@@ -310,6 +316,10 @@ void LangBarLoader::NotifyOnLoadError(GASEnvironment *penv, GFxASCharacter *ptar
 }
 
 } // namespace
+// Shared ICF stub (0x0048D0A0).
+void GFxIMEManager::OnMouseUp(GFxMovieView *, int, GFxASCharacter *)
+{
+}
 
 // FUNCTION: 0x009AF0B0
 bool GFxIMEManager::AcquireLanguageBar()
@@ -351,14 +361,3 @@ bool GFxIMEManager::ShowStatusWindow()
 {
     return AcquireStatusWindow();
 }
-
-// Shared ICF stub (0x0048D0A0).
-void GFxIMEManager::OnMouseUp(GFxMovieView *, int, GFxASCharacter *)
-{
-}
-
-// FUNCTION: 0x009AEAE0 std::ghash_set<std::ghash_node<GFxString,GASMovieClipLoader::ProgressDesc,GFxString::NoCaseHashFunctor>,std::ghash_node<GFxString,GASMovieClipLoader::ProgressDesc,GFxString::NoCaseHashFunctor>::node_hashf,std::ghash_node<GFxString,GASMovieClipLoader::ProgressDesc,GFxString::NoCaseHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GFxString,GASMovieClipLoader::ProgressDesc,GFxString::NoCaseHashFunctor>,std::ghash_node<GFxString,GASMovieClipLoader::ProgressDesc,GFxString::NoCaseHashFunctor>::node_hashf> >::clear
-
-// FUNCTION: 0x009AEB50 GASMovieClipLoader::~GASMovieClipLoader
-
-// FUNCTION: 0x009AEBB0 GASMovieClipLoader::GetObjectType

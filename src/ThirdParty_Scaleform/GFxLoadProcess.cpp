@@ -4,6 +4,12 @@
 #include "gfx/GFxImageResource.h"
 #include "gfx/GJPEGUtil.h"
 #include "gfx/GFxTaskManager.h"
+#include "gfx/GFxMovieDef.h"
+#include "gfx/GFxLoaderImpl.h"
+#include "gfx/GFxRenderConfig.h"
+#include "GFxZlibSupport.h"
+
+// === FROM GFxLoadProcess.cpp ===
 
 GFxFontResourceCreator g_gfxFontResourceCreator; // the font resources' creator
 
@@ -15,6 +21,33 @@ void GFxLoadProcess::ReadRgbaTag(GColor *color, GFxTagType tagType)
     else
         GetStream()->ReadRgba(color);
 }
+
+// FUNCTION: 0x0091DAE0
+GFxMovieDefBindStates::GFxMovieDefBindStates(GFxSharedState *sharedStateArg)
+{
+    SetRefCountMode(GFC_REFCOUNT_THREADSAFE);
+
+    GFxState *statesVar[8];
+    for (int i = 0; i < 8; i++)
+        statesVar[i] = 0;
+    const static GFxState::StateType stateQuery[8] = {
+        GFxState::State_FileOpener,       GFxState::State_URLBuilder,
+        GFxState::State_ImageCreator,     GFxState::State_ImportVisitor,
+        GFxState::State_GradientParams,   GFxState::State_FontPackParams,
+        GFxState::State_PreprocessParams, static_cast<GFxState::StateType>(0x1e)};
+
+    sharedStateArg->GetStatesAddRef(statesVar, stateQuery, 8);
+    pFileOpener = *(GFxFileOpener *)statesVar[0];
+    pURLBulider = *(GFxURLBuilder *)statesVar[1];
+    pImageCreator = *(GFxImageCreator *)statesVar[2];
+    pImportVisitor = *(GFxImportVisitor *)statesVar[3];
+    pGradientParams = *(GFxGradientParams *)statesVar[4];
+    pFontPackParams = *(GFxFontPackParams *)statesVar[5];
+    pPreprocessParams = *(GFxPreprocessParams *)statesVar[6];
+    pFontCompactorParams = *statesVar[7];
+}
+
+// FUNCTION: 0x0091DC20 GFxMovieDefBindStates::~GFxMovieDefBindStates
 
 // FUNCTION: 0x0091DCC0
 GFxImageCreator *GFxLoadStates::GetLoadTimeImageCreator(UInt loadConstants) const
@@ -72,6 +105,23 @@ bool GFxLoadProcess::BeginSWFLoading(GFile *pfile)
     pLoadData->BeginSWFLoading(ProcessInfo.Header);
     return true;
 }
+
+// FUNCTION: 0x0091DF20
+GFxMovieDefBindStates::GFxMovieDefBindStates(GFxMovieDefBindStates *otherArg)
+{
+    SetRefCountMode(GFC_REFCOUNT_THREADSAFE);
+    pFileOpener = otherArg->pFileOpener;
+    pURLBulider = otherArg->pURLBulider;
+    pImageCreator = otherArg->pImageCreator;
+    pImportVisitor = otherArg->pImportVisitor;
+
+    pFontPackParams = otherArg->pFontPackParams;
+    pGradientParams = otherArg->pGradientParams;
+    pPreprocessParams = otherArg->pPreprocessParams;
+    pFontCompactorParams = otherArg->pFontCompactorParams;
+}
+
+// FUNCTION: 0x0091E090 GFxMovieDefBindStates::`scalar deleting destructor'
 
 // FUNCTION: 0x0091E7B0
 GFxFrameBindData *GFxLoadProcess::CreateFrameBindData()
@@ -265,6 +315,8 @@ GFxLoadProcess::GFxLoadProcess(GFxMovieDataDef *movie, GFxLoadStates *states, UI
 
 // FUNCTION: 0x0091EFF0 [thunk]:GFxLoadProcess::`vector deleting destructor'
 
+// === FROM GFxMovieDefBindStates.cpp ===
+
 // FUNCTION: 0x0091F000 GFxLoadProcess::Execute
 
 // FUNCTION: 0x0091F010 GFxLoadProcess::OnAbandon
@@ -273,6 +325,66 @@ GFxLoadProcess::GFxLoadProcess(GFxMovieDataDef *movie, GFxLoadStates *states, UI
 GFxLoadProcess::~GFxLoadProcess()
 {
     delete pJpegIn;
+}
+
+// FUNCTION: 0x0091F160
+GFxLoadStates::GFxLoadStates() : ThreadedLoading(false)
+{
+    SetRefCountMode(GFC_REFCOUNT_THREADSAFE);
+}
+
+// === FROM GFxLoadStates.cpp ===
+
+// FUNCTION: 0x0091F1C0
+GFxLoadStates::GFxLoadStates(GFxLoaderImpl *ploader, GFxSharedState *pstates, GFxMovieDefBindStates *pbindStates)
+    : ThreadedLoading(false)
+{
+    SetRefCountMode(GFC_REFCOUNT_THREADSAFE);
+    pLoaderImpl = ploader;
+    pWeakResourceLib = ploader->GetWeakLib();
+    if (!pstates)
+        pstates = ploader;
+    if (pbindStates)
+        pBindStates = *new GFxMovieDefBindStates(pbindStates);
+    else
+        pBindStates = *new GFxMovieDefBindStates(pstates);
+    pLog = pstates->GetLog();
+    pParseControl = pstates->GetParseControl();
+    pProgressHandler = pstates->GetProgressHandler();
+    pFontCacheManager = pstates->GetFontCacheManager();
+    pTaskManager = pstates->GetTaskManager();
+    pRenderConfig = pstates->GetRenderConfig();
+    pJpegSupport = GPtr<GRefCountBaseImpl>(*pstates->GetStateAddRef(GFxState::State_JpegSupport));
+    pZlibSupport = GPtr<GFxZlibSupport>(*(GFxZlibSupport *)pstates->GetStateAddRef(GFxState::State_ZlibSupport));
+    pPngSupport = GPtr<GRefCountBaseImpl>(*pstates->GetStateAddRef((GFxState::StateType)0x1F));
+}
+
+// FUNCTION: 0x0091F500
+GFxLoadStates::~GFxLoadStates()
+{
+}
+
+// FUNCTION: 0x0091F620
+GFxLoadStates *GFxLoadStates::CloneForImport() const
+{
+    GPtr<GFxMovieDefBindStates> pbindStates = *new GFxMovieDefBindStates(pBindStates);
+    GFxLoadStates *pnewStates = new GFxLoadStates;
+    if (pnewStates)
+    {
+        pnewStates->pBindStates = pbindStates;
+        pnewStates->pLoaderImpl = pLoaderImpl;
+        pnewStates->pLog = pLog;
+        pnewStates->pProgressHandler = pProgressHandler;
+        pnewStates->pTaskManager = pTaskManager;
+        pnewStates->pFontCacheManager = pFontCacheManager;
+        pnewStates->pParseControl = pParseControl;
+        pnewStates->pWeakResourceLib = pWeakResourceLib;
+        pnewStates->pJpegSupport = pJpegSupport;
+        pnewStates->pZlibSupport = pZlibSupport;
+        pnewStates->pPngSupport = pPngSupport;
+        pnewStates->pRenderConfig = pRenderConfig;
+    }
+    return pnewStates;
 }
 
 // FUNCTION: 0x009362F0 std::garray_base<GASExecuteTag *,std::garray<GASExecuteTag *> >::clear

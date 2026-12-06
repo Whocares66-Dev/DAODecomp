@@ -237,8 +237,17 @@ GASColorTransformObject::GASColorTransformObject(GASEnvironment *env)
 template GASPrototype<GASColorTransformObject, GASEnvironment>::GASPrototype(GASStringContext *, GASObject *,
                                                                              const GASFunctionRef &);
 
+// FUNCTION: 0x009C8B70 GASPrototype<GASColorTransformObject,GASEnvironment>::GetMemberRaw
+
+// FUNCTION: 0x009C8D30 GASPrototype<GASColorTransformObject,GASEnvironment>::DoesImplement
+
+// FUNCTION: 0x009C8E00 GASPrototype<GASColorTransformObject,GASEnvironment>::AddInterface
+
 // FUNCTION: 0x009C8F10 GASPrototype<GASColorTransformObject,GASEnvironment>::~GASPrototype
 template GASPrototype<GASColorTransformObject, GASEnvironment>::~GASPrototype();
+
+const GASNameFunction GASColorTransformProto::FunctionTable[] = {
+    {"concat", &GASColorTransformProto::Concat}, {"toString", &GASColorTransformProto::ToString}, {0, 0}};
 
 // FUNCTION: 0x009C8FC0 GASColorTransformCtorFunction::CreateNewObject
 GASObject *GASColorTransformCtorFunction::CreateNewObject(GASEnvironment *env) const
@@ -279,12 +288,3 @@ GASFunctionRef GASColorTransformCtorFunction::Register(GASGlobalContext *gc)
     gc->FlashGeomPackage->SetMemberRaw(&sc, gc->GetBuiltin(GASBuiltin_ColorTransform), GASValue(ctor));
     return ctor;
 }
-
-const GASNameFunction GASColorTransformProto::FunctionTable[] = {
-    {"concat", &GASColorTransformProto::Concat}, {"toString", &GASColorTransformProto::ToString}, {0, 0}};
-
-// FUNCTION: 0x009C8B70 GASPrototype<GASColorTransformObject,GASEnvironment>::GetMemberRaw
-
-// FUNCTION: 0x009C8D30 GASPrototype<GASColorTransformObject,GASEnvironment>::DoesImplement
-
-// FUNCTION: 0x009C8E00 GASPrototype<GASColorTransformObject,GASEnvironment>::AddInterface

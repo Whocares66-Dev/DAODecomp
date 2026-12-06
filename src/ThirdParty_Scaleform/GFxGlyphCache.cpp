@@ -11,6 +11,7 @@
 #include <string.h>
 
 #endif
+
 // FUNCTION: 0x009DC6F0 GFxGlyphScanlineFilter::GFxGlyphScanlineFilter
 
 // FUNCTION: 0x009DC840 GFxTextureUpdatePacker::Allocate
@@ -18,8 +19,6 @@
 // FUNCTION: 0x009DC8C0 GFxFontResource::GetLowerCaseTop
 
 // FUNCTION: 0x009DC8F0 GFxFontResource::GetUpperCaseTop
-
-// FUNCTION: 0x009DD370 GPodVector<float>::allocate
 
 #ifndef GFC_NO_GLYPH_CACHE
 // FUNCTION: 0x009DC920
@@ -274,6 +273,10 @@ GFxGlyphDynaSlot *GFxGlyphSlotQueue::initNewSlot(GFxGlyphBand *bandArg, UInt xAr
     return slotVar;
 }
 
+#endif
+// FUNCTION: 0x009DD370 GPodVector<float>::allocate
+
+#ifndef GFC_NO_GLYPH_CACHE
 // FUNCTION: 0x009DD3C0 std::ghash_set<GFxGlyphParam,GFxGlyphNode>::set_raw_capacity
 
 #endif
@@ -600,6 +603,7 @@ void GFxGlyphRasterCache::InitTextures(GRenderer *renArg)
 }
 
 #endif
+
 // FUNCTION: 0x009DEB40 std::ghash_set<GFxGlyphParam,GFxGlyphNode *>::remove_alt
 
 // FUNCTION: 0x009DECC0 std::ghash_set<std::ghash_node<GFxGlyphParam,GFxGlyphNode *,GFxGlyphParam>,std::ghash_node<GFxGlyphParam,GFxGlyphNode *,GFxGlyphParam>::node_hashf,std::ghash_node<GFxGlyphParam,GFxGlyphNode *,GFxGlyphParam>::node_althashf,std::ghashset_entry<std::ghash_node<GFxGlyphParam,GFxGlyphNode *,GFxGlyphParam>,std::ghash_node<GFxGlyphParam,GFxGlyphNode *,GFxGlyphParam>::node_hashf> >::find_index_alt<GFxGlyphParam>

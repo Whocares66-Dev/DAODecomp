@@ -29,13 +29,3 @@ template void GFxLogBase<GFxLoadProcess>::LogError(const char *, ...) const;
 
 // FUNCTION: 0x009105E0 GFxLogBase<GFxLoadProcess>::LogParse
 template void GFxLogBase<GFxLoadProcess>::LogParse(const char *, ...) const;
-
-// FUNCTION: 0x00913CB0 GFxLogBase<GFxLog>::LogScriptWarning
-template void GFxLogBase<GFxLog>::LogScriptWarning(const char *, ...) const;
-
-// FUNCTION: 0x00915B40 GFxLogBase<GFxStream>::`scalar deleting destructor'
-// FUNCTION: 0x00917490 GFxLogBase<GFxLog>::LogWarning
-template void GFxLogBase<GFxLog>::LogWarning(const char *, ...) const;
-
-// FUNCTION: 0x00918060 GFxLogBase<GFxStream>::LogWarning
-template void GFxLogBase<GFxStream>::LogWarning(const char *, ...) const;

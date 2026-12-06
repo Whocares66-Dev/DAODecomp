@@ -46,6 +46,7 @@
 #include "gfx/GFxShapeWithStyles.h"
 
 extern "C" void _ReadWriteBarrier();
+
 #pragma intrinsic(_ReadWriteBarrier)
 
 extern const unsigned short g_gfxTextAlignTable[6];
@@ -150,13 +151,13 @@ UInt32 GFxEditTextCharacter::GetStandardMemberBitMask() const
 
 // FUNCTION: 0x0092AB10 GFxCharacter::GetWorldMatrix
 
-// FUNCTION: 0x0092ABE0 GFxEditTextCharacter::IsSelectable
-
 // FUNCTION: 0x0092AB30 GFxTextDocView::SetShadowColor
 
 // FUNCTION: 0x0092AB50 GFxTextDocView::GetFontScaleFactor
 
 // FUNCTION: 0x0092AB70 GFxTextFilter::operator=
+
+// FUNCTION: 0x0092ABE0 GFxEditTextCharacter::IsSelectable
 
 // Re-reads the translator's wrapping capability into the listener's handler mask.
 // FUNCTION: 0x0092AC10

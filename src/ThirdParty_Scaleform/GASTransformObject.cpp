@@ -241,6 +241,8 @@ void GASTransformProto::GlobalCtor(const GASFnCall &fn)
     }
 }
 
+// FUNCTION: 0x009C4540 GASPrototype<GASTransformObject,GASEnvironment>::GetMemberRaw
+
 // FUNCTION: 0x009C4780 GASTransformCtorFunction::CreateNewObject
 GASObject *GASTransformCtorFunction::CreateNewObject(GASEnvironment *env) const
 {
@@ -272,5 +274,3 @@ GASFunctionRef GASTransformCtorFunction::Register(GASGlobalContext *gc)
     gc->FlashGeomPackage->SetMemberRaw(&sc, gc->GetBuiltin(GASBuiltin_Transform), GASValue(ctor));
     return ctor;
 }
-
-// FUNCTION: 0x009C4540 GASPrototype<GASTransformObject,GASEnvironment>::GetMemberRaw

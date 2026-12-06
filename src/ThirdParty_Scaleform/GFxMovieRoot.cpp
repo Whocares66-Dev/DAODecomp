@@ -82,7 +82,6 @@ void __cdecl FUN_0094D0E0(void *);
 #include "gfx/GFxFontManager.h"
 #include "GFxURLBuilder.h"
 #include "gfx/GFxInputEventsQueue.h"
-
 #include "gfx/GFxButton.h"
 
 extern "C" void _ReadWriteBarrier(void);
@@ -567,7 +566,6 @@ GFxLoadVarsTask::GFxLoadVarsTask(GFxLoadStates *pls, const GFxString &level0Path
 }
 
 // FUNCTION: 0x0094DFB0 GFxLoadVarsTask::~GFxLoadVarsTask
-// FUNCTION: 0x0094F7A0 GFxLoadVarsTask::`scalar deleting destructor'
 
 struct GFxSharedStateBagView
 {
@@ -851,6 +849,7 @@ void GFxMovieRoot::OnMovieFocus(bool set)
     if (ime)
         ime->SetActiveMovie(this);
 }
+
 // Resolves Selection.modalClip to its GFxSprite if still alive.
 // From src/ThirdParty_Scaleform/0x0094EB00_FUN_0094EB00.cpp
 // FUNCTION: 0x0094EB00
@@ -1027,6 +1026,7 @@ bool GFx_ReadLoadVariables(GFile *pfile, GFxString *pdata, SInt *pfileLen)
     GMemory::Free(pbuf);
     return true;
 }
+
 // FUNCTION: 0x0094F0F0
 GFxInputEventsQueue::GFxInputEventsQueue()
 {
@@ -1039,6 +1039,8 @@ GFxInputEventsQueue::GFxInputEventsQueue()
 
 // FUNCTION: 0x0094F160 std::ghashset_entry<std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>::node_hashf>::ghashset_entry<std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>::node_hashf>
 
+// FUNCTION: 0x0094F1F0 GFxMovieRoot::InvokeAliasInfo::operator=
+
 // The two orders FillTabableArray sorts the tab stops in (a static instance of
 // each is passed to GAlg::QuickSort).
 struct GFxTabIndexSortFunctor
@@ -1048,13 +1050,6 @@ struct GFxTabIndexSortFunctor
         return p1->GetTabIndex() < p2->GetTabIndex();
     }
 };
-
-// FUNCTION: 0x0094F180 GAlg::SwapElements<GPtr<GFxASCharacter> >
-// FUNCTION: 0x00951960 GAlg::QuickSort<std::garray<GPtr<GFxASCharacter> >,GFxTabIndexSortFunctor>
-// FUNCTION: 0x00951CA0 GAlg::QuickSort<std::garray<GPtr<GFxASCharacter> >,GFxAutoTabSortFunctor>
-static GFxTabIndexSortFunctor TabIndexOrder;
-
-// FUNCTION: 0x0094F1F0 GFxMovieRoot::InvokeAliasInfo::operator=
 
 // The entity under the mouse changed, or it is gone without having been cleared.
 // FUNCTION: 0x0094F280
@@ -1066,8 +1061,8 @@ bool GFxMouseState::IsTopmostEntityChanged()
              (prevTopmost || PrevTopmostEntityIsNull));
 }
 
-// FUNCTION: 0x00951840 std::garray<GPtr<GFxASCharacter> >::resize_impl
 // FUNCTION: 0x0094F360 GFxLoadQueueEntry::PConstruct
+
 // FUNCTION: 0x0094F3D0 GFxLoadQueueEntry::GFxLoadQueueEntry
 
 // FUNCTION: 0x0094F470
@@ -1085,6 +1080,7 @@ GFxLoadQueueEntry::GFxLoadQueueEntry(SInt levelArg, const GFxString &urlArg, Loa
     }
     PConstruct((LoadType)(typeFlagVar | LTF_LevelFlag), NULL, levelArg, urlArg, methodArg, queitOpenArg);
 }
+
 // FUNCTION: 0x0094F510
 GFxMoviePreloadTask::GFxMoviePreloadTask(GFxMovieRoot *pmovieRoot, const GFxString &url, bool stripped, bool quietOpen)
     : GFxTask(GFxTask::Id_MovieDataLoad), Url(url), Done(0)
@@ -1101,6 +1097,7 @@ GFxMoviePreloadTask::GFxMoviePreloadTask(GFxMovieRoot *pmovieRoot, const GFxStri
 }
 
 // FUNCTION: 0x0094F640 GFxMoviePreloadTask::~GFxMoviePreloadTask
+
 // FUNCTION: 0x0094F6C0 GFxMoviePreloadTask::`scalar deleting destructor'
 
 // FUNCTION: 0x0094F6E0
@@ -1122,6 +1119,8 @@ bool GFxLoadQueueEntryMT_LoadMovie::IsPreloadingFinished()
     return pPreloadTask->IsDone();
 }
 
+// FUNCTION: 0x0094F7A0 GFxLoadVarsTask::`scalar deleting destructor'
+
 // FUNCTION: 0x0094F7C0
 bool GFxLoadVarsTask::GetData(GFxString *data, SInt *fileLen, bool *succeeded) const
 {
@@ -1134,8 +1133,6 @@ bool GFxLoadVarsTask::GetData(GFxString *data, SInt *fileLen, bool *succeeded) c
     *succeeded = Succeeded;
     return true;
 }
-
-#pragma intrinsic(_ReadWriteBarrier)
 
 // FUNCTION: 0x0094F800
 GFxLoadXMLTask::GFxLoadXMLTask(GFxLoadStates *pls, const GFxString &level0Path, const GFxString &url,
@@ -1170,6 +1167,9 @@ GFxLoadCSSTask::GFxLoadCSSTask(GFxLoadStates *pls, const GFxString &level0Path, 
 }
 
 // FUNCTION: 0x0094F9B0 GFxLoadXMLTask::~GFxLoadXMLTask
+
+#pragma intrinsic(_ReadWriteBarrier)
+
 // FUNCTION: 0x0094FA20 GFxLoadXMLTask::`scalar deleting destructor'
 
 // FUNCTION: 0x0094FA40
@@ -1695,6 +1695,7 @@ void GFxMovieRoot::DisplayFocusRect(const GFxDisplayContext &context)
         renderer->SetIndexData(0, 0, GRenderer::Index_None);
     }
 }
+
 // FUNCTION: 0x00951270
 void GFxMovieRoot::HideFocusRect()
 {
@@ -1707,8 +1708,6 @@ void GFxMovieRoot::HideFocusRect()
     }
     IsShowingRect = false;
 }
-
-// FUNCTION: 0x00951580 GFxCharPosInfo::operator=
 
 // FUNCTION: 0x00951320
 void GFxMovieRoot::QueueSetFocusTo(GFxASCharacter *ch, GFxASCharacter *ptopMostCh, GFxFocusMovedType fmt)
@@ -1730,6 +1729,24 @@ void GFxMovieRoot::QueueSetFocusTo(GFxASCharacter *ch, GFxASCharacter *ptopMostC
         ch->OnGettingKeyboardFocus();
     GASSelection::QueueSetFocus(GetLevelMovie(0)->GetASEnvironment(), ch, fmt);
 }
+
+// FUNCTION: 0x00951460
+void GFxMovieRoot::TransferFocus(GFxASCharacter *pNewFocus, GFxFocusMovedType fmt)
+{
+    GPtr<GFxASCharacter> previous = LastFocused;
+    if (previous != pNewFocus)
+    {
+        if (previous && previous->GetParent())
+            previous->OnFocus(GFxASCharacter::KillFocus, pNewFocus, fmt);
+        LastFocused = pNewFocus;
+        if (pNewFocus)
+            pNewFocus->OnFocus(GFxASCharacter::SetFocus, previous, fmt);
+        GASSelection::BroadcastOnSetFocus(GetLevelMovie(0)->GetASEnvironment(), previous, pNewFocus);
+    }
+}
+
+// FUNCTION: 0x00951580 GFxCharPosInfo::operator=
+
 // FUNCTION: 0x00951620
 void GFxSetBackgroundColor::Read(GFxLoadProcess *p)
 {
@@ -1751,8 +1768,6 @@ GFxMouseState::GFxMouseState()
     PrevButtonsState = 0;
     CurButtonsState = 0;
 }
-
-GPtr<GFxASCharacter> (GFxMouseState::*EmitGFxMouseState_GetActiveEntity())();
 
 // From src/ThirdParty_Scaleform/0x009516A0_FUN_009516A0.cpp
 // FUNCTION: 0x009516A0
@@ -1781,6 +1796,8 @@ void GFxMouseState::UpdateState(const GFxInputEventsQueue::Entry *event)
     LastPosition = GPointF(event->Mouse.X, event->Mouse.Y);
 }
 
+GPtr<GFxASCharacter> (GFxMouseState::*EmitGFxMouseState_GetActiveEntity())();
+
 // FUNCTION: 0x00951750 std::garray<GFxMovieRoot::LevelInfo>::resize_impl
 template void GTL::garray<GFxMovieRoot::LevelInfo>::resize_impl(size_t);
 
@@ -1789,7 +1806,14 @@ template void GTL::ghashset_entry<
     GTL::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>,
     GTL::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf>::clear();
 
+// FUNCTION: 0x00951840 std::garray<GPtr<GFxASCharacter> >::resize_impl
+
 // FUNCTION: 0x00951910 std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>::~ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>
+
+// FUNCTION: 0x0094F180 GAlg::SwapElements<GPtr<GFxASCharacter> >
+// FUNCTION: 0x00951960 GAlg::QuickSort<std::garray<GPtr<GFxASCharacter> >,GFxTabIndexSortFunctor>
+// FUNCTION: 0x00951CA0 GAlg::QuickSort<std::garray<GPtr<GFxASCharacter> >,GFxAutoTabSortFunctor>
+static GFxTabIndexSortFunctor TabIndexOrder;
 
 // From src/ThirdParty_Scaleform/0x00952020_FUN_00952020.cpp
 // FUNCTION: 0x00952020 std::ghash_set<std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>::node_hashf,std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>::node_hashf> >::find_index_core<std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>::node_ref>
@@ -1812,6 +1836,12 @@ void GFxMouseState::SetActiveEntity(GFxASCharacter *pent)
     TopmostEntityIsNull = (pent == 0);
 }
 
+// Shared ICF stub (0x004ECF70).
+GFxMovieDefImpl *GFxMoviePreloadTask::GetMoiveDefImpl()
+{
+    return pDefImpl;
+}
+
 // FUNCTION: 0x009521F0
 void GFxMoviePreloadTask::Execute()
 {
@@ -1826,12 +1856,6 @@ void GFxMoviePreloadTask::Execute()
         pDefImpl = *GFxLoaderImpl::CreateMovie_LoadState(pLoadStates, location, LoadFlags, 0);
     }
     GAtomicOps<UInt32>::Exchange_Sync(&Done, 1);
-}
-
-// Shared ICF stub (0x004ECF70).
-GFxMovieDefImpl *GFxMoviePreloadTask::GetMoiveDefImpl()
-{
-    return pDefImpl;
 }
 
 // FUNCTION: 0x00952330
@@ -1858,6 +1882,14 @@ void GFxLoadXMLTask::Execute()
     InterlockedExchange((volatile LONG *)&Done, 1);
 }
 
+// Identical to GFxLoadXMLTask::IsDone; the linker folds the two into 0x0094FA40, annotated there.
+bool GFxLoadCSSTask::IsDone() const
+{
+    UInt32 done = Done;
+    _ReadWriteBarrier();
+    return done == 1;
+}
+
 // FUNCTION: 0x009524F0
 void GFxLoadCSSTask::Execute()
 {
@@ -1868,13 +1900,7 @@ void GFxLoadCSSTask::Execute()
     InterlockedExchange((volatile LONG *)&Done, 1);
 }
 
-// Identical to GFxLoadXMLTask::IsDone; the linker folds the two into 0x0094FA40, annotated there.
-bool GFxLoadCSSTask::IsDone() const
-{
-    UInt32 done = Done;
-    _ReadWriteBarrier();
-    return done == 1;
-}
+static GFxAutoTabSortFunctor AutoTabOrder;
 
 // Nothing is drawn unless some level is visible; the log is cached for the
 // duration of the frame.
@@ -1911,8 +1937,6 @@ void GFxMovieRoot::Display()
     context.GetRenderer()->EndDisplay();
     CachedLogFlag = false;
 }
-
-static GFxAutoTabSortFunctor AutoTabOrder;
 
 // FUNCTION: 0x00952740
 void GFxMovieRoot::FillTabableArray()
@@ -2243,20 +2267,6 @@ void GFxMovieRoot::SetFocusTo(GFxASCharacter *ch)
     TransferFocus(ch);
     if (ch)
         ch->OnGettingKeyboardFocus();
-}
-// FUNCTION: 0x00951460
-void GFxMovieRoot::TransferFocus(GFxASCharacter *pNewFocus, GFxFocusMovedType fmt)
-{
-    GPtr<GFxASCharacter> previous = LastFocused;
-    if (previous != pNewFocus)
-    {
-        if (previous && previous->GetParent())
-            previous->OnFocus(GFxASCharacter::KillFocus, pNewFocus, fmt);
-        LastFocused = pNewFocus;
-        if (pNewFocus)
-            pNewFocus->OnFocus(GFxASCharacter::SetFocus, previous, fmt);
-        GASSelection::BroadcastOnSetFocus(GetLevelMovie(0)->GetASEnvironment(), previous, pNewFocus);
-    }
 }
 
 // FUNCTION: 0x009535A0
@@ -2802,14 +2812,12 @@ bool GFxMovieRoot::GetVariableArray(SetArrayType type, const char *ppathToVar, U
 template void GTL::garray_base<GFxMovieRoot::LevelInfo, GTL::garray<GFxMovieRoot::LevelInfo> >::remove(size_t);
 
 #pragma inline_depth(0)
-
 bool IsCharacterKeyboardFocused(const GFxMovieRoot &root, const GFxASCharacter *character)
 {
     return root.IsKeyboardFocused(character);
 }
 
 #pragma inline_depth()
-
 // From src/ThirdParty_Scaleform/0x00955160_FUN_00955160.cpp
 // FUNCTION: 0x00955160 std::ghash_set<std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>::node_hashf,std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>::node_hashf> >::add<std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor> >
 template void GASStringHash<GFxMovieRoot::StickyVarNode *>::container::add<
@@ -2921,6 +2929,27 @@ void GFxMovieRoot::AddLoadQueueEntry(GFxASCharacter *ptarget, const char *purl, 
     }
 }
 
+// FUNCTION: 0x009558B0
+GFxSprite *GFxMovieRoot::CreateEmptySprite(GFxLoadStates *pls, SInt level)
+{
+    GFxResourceKey key = GFxMovieDataDef::CreateMovieFileKey("", 0, 0, 0, 0);
+    GPtr<GFxMovieDataDef> pdataDef = *new GFxMovieDataDef(key, GFxMovieDataDef::MT_Empty, "");
+    GPtr<GFxMovieDefImpl> pdefImpl;
+    if (pdataDef)
+    {
+        pdataDef->InitEmptyMovieDef();
+        pls->SetRelativePathForDataDef(pdataDef);
+        pdefImpl = *new GFxMovieDefImpl(pdataDef, pls->GetBindStates(), pls->pLoaderImpl, 0,
+                                        pSharedState->GetDelegate(), true);
+    }
+    if (!pdefImpl)
+        return 0;
+    GFxSprite *psprite = new GFxSprite(pdataDef, pdefImpl, this, 0, GFxResourceId(0x40000), true);
+    psprite->SetLevel(level);
+    SetLevelMovie(level, psprite);
+    return psprite;
+}
+
 // FUNCTION: 0x009559F0
 int GFxMovieRoot::AddIntervalTimer(GASIntervalTimer *timer)
 {
@@ -3003,26 +3032,6 @@ void GFxMovieRoot::LoadVars(GFxLoadQueueEntry *pentry, GFxLoadStates *pls, const
         GASLoadVarsProto::LoadVariables(pLevel0Movie->GetASEnvironment(), ptarget, data);
     }
 }
-// FUNCTION: 0x009558B0
-GFxSprite *GFxMovieRoot::CreateEmptySprite(GFxLoadStates *pls, SInt level)
-{
-    GFxResourceKey key = GFxMovieDataDef::CreateMovieFileKey("", 0, 0, 0, 0);
-    GPtr<GFxMovieDataDef> pdataDef = *new GFxMovieDataDef(key, GFxMovieDataDef::MT_Empty, "");
-    GPtr<GFxMovieDefImpl> pdefImpl;
-    if (pdataDef)
-    {
-        pdataDef->InitEmptyMovieDef();
-        pls->SetRelativePathForDataDef(pdataDef);
-        pdefImpl = *new GFxMovieDefImpl(pdataDef, pls->GetBindStates(), pls->pLoaderImpl, 0,
-                                        pSharedState->GetDelegate(), true);
-    }
-    if (!pdefImpl)
-        return 0;
-    GFxSprite *psprite = new GFxSprite(pdataDef, pdefImpl, this, 0, GFxResourceId(0x40000), true);
-    psprite->SetLevel(level);
-    SetLevelMovie(level, psprite);
-    return psprite;
-}
 
 // FUNCTION: 0x00955F90
 GFxMovieRoot::ActionEntry *GFxMovieRoot::ActionQueueType::InsertEntry(Priority prio)
@@ -3061,6 +3070,15 @@ GFxMovieRoot::ActionEntry *GFxMovieRoot::ActionQueueType::InsertEntry(Priority p
 }
 
 // FUNCTION: 0x00956050 GASIntervalTimer::~GASIntervalTimer
+
+// FUNCTION: 0x009560D0
+GFxMovieRoot::InvokeAliasInfo *GFxMovieRoot::ResolveInvokeAlias(const char *pstr)
+{
+    if (!pInvokeAliases || !pLevel0Movie)
+        return 0;
+    GASEnvironment *penv = pLevel0Movie->GetASEnvironment();
+    return pInvokeAliases->get(penv->CreateString(pstr));
+}
 
 // FUNCTION: 0x00956140
 void GFxMovieRoot::RemoveTopmostLevelCharacter(GFxCharacter *pch)
@@ -3127,7 +3145,6 @@ bool GFxLoadQueueEntryMT_LoadVars::LoadFinished()
 }
 
 #pragma inline_depth(1)
-
 // FUNCTION: 0x00956640
 void GFxMovieRoot::ProcessLoadVars(GFxLoadQueueEntry *pentry, GFxLoadStates *pls, const GFxString &level0Path)
 {
@@ -3160,19 +3177,6 @@ void GFxMovieRoot::ProcessLoadVars(GFxLoadQueueEntry *pentry, GFxLoadStates *pls
 }
 
 #pragma inline_depth()
-
-// FUNCTION: 0x00959520
-GFxMovieRoot::ActionQueueType::~ActionQueueType()
-{
-    Clear();
-    ActionEntry *pentry = pFreeEntry;
-    while (pentry)
-    {
-        ActionEntry *pnext = pentry->pNextEntry;
-        delete pentry;
-        pentry = pnext;
-    }
-}
 // FUNCTION: 0x00956780
 void GFxMovieRoot::ActionQueueType::AddToFreeList(ActionEntry *pentry)
 {
@@ -3476,14 +3480,6 @@ bool GFxMovieRoot::InvokeArgs(const char *name, GFxValue *result, const char *fo
     }
     return false;
 }
-// FUNCTION: 0x009560D0
-GFxMovieRoot::InvokeAliasInfo *GFxMovieRoot::ResolveInvokeAlias(const char *pstr)
-{
-    if (!pInvokeAliases || !pLevel0Movie)
-        return 0;
-    GASEnvironment *penv = pLevel0Movie->GetASEnvironment();
-    return pInvokeAliases->get(penv->CreateString(pstr));
-}
 
 // From src/ThirdParty_Scaleform/0x009572D0_GFxSwfEvent_Read.cpp
 // FUNCTION: 0x009572D0
@@ -3779,6 +3775,65 @@ void GFxMovieRoot::CheckMouseCursorType(UInt mouseIndex, GFxASCharacter *ptopMou
         if (ptopMouseCharacter)
             cursorType = ptopMouseCharacter->GetCursorType();
         ChangeMouseCursorType(mouseIndex, cursorType);
+    }
+}
+
+// FUNCTION: 0x00958090
+void GFxMovieRoot::AddStickyVariable(const GASString &fullPath, const GASValue &val, SetVarType setType)
+{
+    GASStringContext sc(pGlobalContext, 8);
+    GASString path(sc.GetBuiltin(GASBuiltin_empty_));
+    GASString var(sc.GetBuiltin(GASBuiltin_empty_));
+    if (!GASEnvironment::ParsePath(&sc, fullPath, &path, &var))
+    {
+        if (var.IsEmpty())
+            return;
+        path = sc.GetBuiltin(GASBuiltin__level0);
+    }
+    else
+    {
+        bool isLevel = false;
+        if (path.GetSize() >= 5)
+        {
+            if (memcmp(path.ToCStr(), "_root", 5) == 0)
+            {
+                path = sc.GetBuiltin(GASBuiltin__level0) + path.Substring(5, path.GetLength());
+            }
+            if (memcmp(path.ToCStr(), "_level", 6) == 0)
+                isLevel = true;
+        }
+        if (!isLevel)
+            path = sc.GetBuiltin(GASBuiltin__level0dot_) + path;
+    }
+
+    StickyVarNode *pnode = 0;
+    StickyVarNode *phead = 0;
+    if (StickyVariables.get(path, &phead) && phead)
+    {
+        pnode = phead;
+        while (pnode)
+        {
+            if (pnode->Name == var)
+            {
+                pnode->Value = val;
+                if (!pnode->Permanent)
+                    pnode->Permanent = (setType == SV_Permanent);
+                return;
+            }
+            pnode = pnode->pNext;
+        }
+        pnode = new StickyVarNode(var, val, setType == SV_Permanent);
+        if (pnode)
+        {
+            pnode->pNext = phead->pNext;
+            phead->pNext = pnode;
+        }
+    }
+    else
+    {
+        pnode = new StickyVarNode(var, val, setType == SV_Permanent);
+        if (pnode)
+            StickyVariables.set(path, pnode);
     }
 }
 
@@ -4214,6 +4269,19 @@ void GFxMovieRoot::ProcessLoadQueue()
         }
         else
             pentryMT = pentryMT->pNext;
+    }
+}
+
+// FUNCTION: 0x00959520
+GFxMovieRoot::ActionQueueType::~ActionQueueType()
+{
+    Clear();
+    ActionEntry *pentry = pFreeEntry;
+    while (pentry)
+    {
+        ActionEntry *pnext = pentry->pNextEntry;
+        delete pentry;
+        pentry = pnext;
     }
 }
 
@@ -4699,64 +4767,6 @@ bool GFxMovieRoot::SetVariableArraySize(const char *name, UInt size, SetVarType 
     if ((!result && mode != SV_Normal) || mode == SV_Permanent)
         AddStickyVariable(path, value, mode);
     return result;
-}
-// FUNCTION: 0x00958090
-void GFxMovieRoot::AddStickyVariable(const GASString &fullPath, const GASValue &val, SetVarType setType)
-{
-    GASStringContext sc(pGlobalContext, 8);
-    GASString path(sc.GetBuiltin(GASBuiltin_empty_));
-    GASString var(sc.GetBuiltin(GASBuiltin_empty_));
-    if (!GASEnvironment::ParsePath(&sc, fullPath, &path, &var))
-    {
-        if (var.IsEmpty())
-            return;
-        path = sc.GetBuiltin(GASBuiltin__level0);
-    }
-    else
-    {
-        bool isLevel = false;
-        if (path.GetSize() >= 5)
-        {
-            if (memcmp(path.ToCStr(), "_root", 5) == 0)
-            {
-                path = sc.GetBuiltin(GASBuiltin__level0) + path.Substring(5, path.GetLength());
-            }
-            if (memcmp(path.ToCStr(), "_level", 6) == 0)
-                isLevel = true;
-        }
-        if (!isLevel)
-            path = sc.GetBuiltin(GASBuiltin__level0dot_) + path;
-    }
-
-    StickyVarNode *pnode = 0;
-    StickyVarNode *phead = 0;
-    if (StickyVariables.get(path, &phead) && phead)
-    {
-        pnode = phead;
-        while (pnode)
-        {
-            if (pnode->Name == var)
-            {
-                pnode->Value = val;
-                if (!pnode->Permanent)
-                    pnode->Permanent = (setType == SV_Permanent);
-                return;
-            }
-            pnode = pnode->pNext;
-        }
-        pnode = new StickyVarNode(var, val, setType == SV_Permanent);
-        if (pnode)
-        {
-            pnode->pNext = phead->pNext;
-            phead->pNext = pnode;
-        }
-    }
-    else
-    {
-        pnode = new StickyVarNode(var, val, setType == SV_Permanent);
-        if (pnode)
-            StickyVariables.set(path, pnode);
-    }
 }
 
 // FUNCTION: 0x0095AB60

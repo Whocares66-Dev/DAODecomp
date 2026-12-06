@@ -99,10 +99,23 @@ GASNumberObject::GASNumberObject(GASEnvironment *env) : GASObject(), Value(0)
     CommonInit(env);
 }
 
+// FUNCTION: 0x009B32E0 GASPrototype<GASNumberObject,GASEnvironment>::GASPrototype
+
+// FUNCTION: 0x009B33F0 GASPrototype<GASNumberObject,GASEnvironment>::GetMemberRaw
+
 // FUNCTION: 0x009B35B0 GASPrototype<GASNumberObject,GASEnvironment>::DoesImplement
 
 const GASNameFunction g_gasNumberFunctionTable[] = {
     {"toString", &GASNumberProto::NumberToString}, {"valueOf", &GAS_NumberValueOf}, {0, 0}};
+
+// FUNCTION: 0x009B3680 GASPrototype<GASNumberObject,GASEnvironment>::AddInterface
+
+const NumberConstant g_gasNumberConstants[] = {{"MAX_VALUE", &GASNumberUtil::MAX_VALUE},
+                                               {"MIN_VALUE", &GASNumberUtil::MIN_VALUE},
+                                               {"NaN", &GASNumberUtil::NaN},
+                                               {"NEGATIVE_INFINITY", &GASNumberUtil::NEGATIVE_INFINITY},
+                                               {"POSITIVE_INFINITY", &GASNumberUtil::POSITIVE_INFINITY},
+                                               {0, 0}};
 
 // FUNCTION: 0x009B3810
 GASObject *GASNumberCtorFunction::CreateNewObject(GASEnvironment *penv) const
@@ -127,16 +140,3 @@ GASFunctionRef GASNumberCtorFunction::Register(GASGlobalContext *gc)
     gc->pGlobal->SetMemberRaw(&sc, gc->GetBuiltin(GASBuiltin_Number), GASValue(ctor));
     return ctor;
 }
-
-const NumberConstant g_gasNumberConstants[] = {{"MAX_VALUE", &GASNumberUtil::MAX_VALUE},
-                                               {"MIN_VALUE", &GASNumberUtil::MIN_VALUE},
-                                               {"NaN", &GASNumberUtil::NaN},
-                                               {"NEGATIVE_INFINITY", &GASNumberUtil::NEGATIVE_INFINITY},
-                                               {"POSITIVE_INFINITY", &GASNumberUtil::POSITIVE_INFINITY},
-                                               {0, 0}};
-
-// FUNCTION: 0x009B32E0 GASPrototype<GASNumberObject,GASEnvironment>::GASPrototype
-
-// FUNCTION: 0x009B33F0 GASPrototype<GASNumberObject,GASEnvironment>::GetMemberRaw
-
-// FUNCTION: 0x009B3680 GASPrototype<GASNumberObject,GASEnvironment>::AddInterface

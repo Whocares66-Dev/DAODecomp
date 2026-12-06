@@ -12,6 +12,7 @@
 extern const GASValue GFxRectangle_NanParams[GFxRectangle_NumProperties] = {
     GASValue(GASNumberUtil::NaN()), GASValue(GASNumberUtil::NaN()), GASValue(GASNumberUtil::NaN()),
     GASValue(GASNumberUtil::NaN())};
+
 extern const GASValue GFxRectangle_DefaultParams[GFxRectangle_NumProperties] = {GASValue(0), GASValue(0), GASValue(0),
                                                                                 GASValue(0)};
 
@@ -674,6 +675,8 @@ void GASRectangleProto::GlobalCtor(const GASFnCall &fn)
     }
 }
 
+// FUNCTION: 0x009A8180 GASPrototype<GASRectangleObject,GASEnvironment>::GASPrototype
+
 // FUNCTION: 0x009A8390 GASPrototype<GASRectangleObject,GASEnvironment>::~GASPrototype
 template GASPrototype<GASRectangleObject, GASEnvironment>::~GASPrototype();
 
@@ -703,17 +706,6 @@ GASRectangleProto::GASRectangleProto(GASStringContext *psc, GASObject *prototype
     SetMemberRaw(psc, psc->CreateConstString("size"), GASValue(0), GASPropFlags::PropFlag_DontDelete);
 }
 
-// FUNCTION: 0x009A8930
-GASFunctionRef GASRectangleCtorFunction::Register(GASGlobalContext *gc)
-{
-    GASStringContext sc(gc, 8);
-    GASFunctionRef ctor(*new GASRectangleCtorFunction(&sc));
-    GPtr<GASObject> proto = *new GASRectangleProto(&sc, gc->GetPrototype(GASBuiltin_Object), ctor);
-    gc->SetPrototype(GASBuiltin_Rectangle, proto);
-    gc->FlashGeomPackage->SetMemberRaw(&sc, gc->GetBuiltin(GASBuiltin_Rectangle), GASValue(ctor));
-    return ctor;
-}
-
 const GASNameFunction GASRectangleProto::FunctionTable[] = {
     {"clone", &GASRectangleProto::Clone},
     {"contains", &GASRectangleProto::Contains},
@@ -732,4 +724,13 @@ const GASNameFunction GASRectangleProto::FunctionTable[] = {
     {"union", &GASRectangleProto::Union},
     {0, 0}};
 
-// FUNCTION: 0x009A8180 GASPrototype<GASRectangleObject,GASEnvironment>::GASPrototype
+// FUNCTION: 0x009A8930
+GASFunctionRef GASRectangleCtorFunction::Register(GASGlobalContext *gc)
+{
+    GASStringContext sc(gc, 8);
+    GASFunctionRef ctor(*new GASRectangleCtorFunction(&sc));
+    GPtr<GASObject> proto = *new GASRectangleProto(&sc, gc->GetPrototype(GASBuiltin_Object), ctor);
+    gc->SetPrototype(GASBuiltin_Rectangle, proto);
+    gc->FlashGeomPackage->SetMemberRaw(&sc, gc->GetBuiltin(GASBuiltin_Rectangle), GASValue(ctor));
+    return ctor;
+}

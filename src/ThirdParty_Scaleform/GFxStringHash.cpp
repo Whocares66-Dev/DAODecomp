@@ -42,6 +42,12 @@ template ptrdiff_t GFxStringHash<UInt>::container::find_index_core<GFxString::No
 // FUNCTION: 0x00918E70 std::ghash_set<GFxString,GFxResourceHandle>::clear
 template void ResourceNameSet::clear();
 
+template <>
+template <>
+void GTL::ghash_set<GFxString, GFxString::NoCaseHashFunctor>::add<GFxString>(const GFxString &value);
+
+// FUNCTION: 0x00918EF0 std::ghash_set::clear
+
 // FUNCTION: 0x00918F60 std::ghash_set<GFxString,GFxResourceHandle>::find_alt<GFxString::NoCaseKey>
 template ResourceNameSet::iterator ResourceNameSet::find_alt<GFxString::NoCaseKey>(const GFxString::NoCaseKey &);
 
@@ -125,5 +131,3 @@ template GPtr<GRefCountBaseImpl> *GTL::ghash<GFxString, GPtr<GRefCountBaseImpl>,
 
 // FUNCTION: 0x00926F50 std::ghash_set<GFxString,GPtr<GRefCountBaseImpl> >::set_raw_capacity
 template void GFxStringHash<GPtr<GRefCountBaseImpl> >::container::set_raw_capacity(size_t);
-
-// FUNCTION: 0x00918EF0 std::ghash_set::clear

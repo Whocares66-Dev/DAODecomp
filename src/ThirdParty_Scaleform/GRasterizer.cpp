@@ -3,8 +3,6 @@
 
 // FUNCTION: 0x009E1690 GRasterizer::cellXLess
 
-// FUNCTION: 0x009E1890 GPodBVector<GRasterizer::Cell,10>::allocateBlock
-
 // FUNCTION: 0x009E16B0
 void GRasterizer::MoveTo(GCoordType xArg, GCoordType yArg)
 {
@@ -79,6 +77,8 @@ void GRasterizer::SweepScanline(unsigned scanlineArg, unsigned char *pRasterArg,
         }
     }
 }
+
+// FUNCTION: 0x009E1890 GPodBVector<GRasterizer::Cell,10>::allocateBlock
 
 // FUNCTION: 0x009E1900 GAlg::QuickSort<GArrayAdaptor<GRasterizer::Cell *>,bool (__cdecl*)(GRasterizer::Cell const *,GRasterizer::Cell const *)>
 

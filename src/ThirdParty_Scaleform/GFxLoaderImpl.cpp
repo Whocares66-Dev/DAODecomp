@@ -12,6 +12,10 @@
 #include "gfx/GImageInfo.h"
 #include "gfx/GFunctions.h"
 #include <windows.h>
+#include "GFxZlibSupport.h"
+#include "GFxParseControl.h"
+
+// === FROM GFxLoaderImpl.cpp ===
 
 // GFxLoaderImpl's destructor on the SDK's class (gfx/GFxLoaderImpl.h). The
 // game's destructor body is a separate function, 0x009135F0 (it abandons the
@@ -184,6 +188,73 @@ void (GFxLog::*EmitLogMessageByType())(GFxLog::LogMessageType, const char *, ...
     return &GFxLog::LogMessageByType;
 }
 
+// FUNCTION: 0x00913210
+void GFxExporterInfoImpl::SetData(UInt16 version, GFxLoader::FileFormatType format, const char *name,
+                                  const char *prefix, UInt flags)
+{
+    SI.Version = version;
+    SI.Format = format;
+    Prefix = prefix ? prefix : "";
+    SWFName = name ? name : "";
+    SI.pSWFName = SWFName.ToCStr();
+    SI.pPrefix = Prefix.ToCStr();
+    SI.ExportFlags = flags;
+}
+
+static __forceinline GFxMovieDefImpl *ResolveMovieBinding(GFxMovieBindProcess *process, GFxMovieDefImpl *movie,
+                                                          GFxLoadStates *states, UInt flags,
+                                                          GFxLoaderImpl::LoadStackItem *stack)
+{
+    if (process && ((flags & GFxLoader::LoadWaitCompletion) || !states->SubmitBackgroundTask(process)))
+        process->Execute();
+
+    GFxLoaderImpl::LoadStackItem *entry = stack;
+    while (entry)
+    {
+        if (entry->pDefImpl == movie)
+            goto recursiveImport;
+        entry = entry->pNext;
+    }
+
+    if (flags & GFxLoader::LoadWaitCompletion)
+    {
+        if (movie->pBindData->WaitForBindStateFlags(GFxMovieDefImpl::BSF_LastFrameLoaded))
+            goto success;
+        goto failure;
+    }
+    goto waitForFirstFrame;
+
+recursiveImport:
+    if (!entry->pNext)
+        goto success;
+    if (states->pLog)
+    {
+        GFxString trace;
+        char line[128] = {0};
+        do
+        {
+            gfc_sprintf(line, sizeof(line), "%s\n", stack->pDefImpl->GetFileURL());
+            trace += line;
+            stack = stack->pNext;
+        } while (stack);
+        gfc_sprintf(line, sizeof(line), "%s\n", movie->GetFileURL());
+        trace += line;
+        states->pLog->LogError("Error: Recursive import detected. Import stack:\n%s", trace.ToCStr());
+    }
+    goto failure;
+
+waitForFirstFrame:
+    if (!(flags & GFxLoader::LoadWaitFrame1))
+        goto success;
+    if (!movie->pBindData->WaitForBindStateFlags(GFxMovieDefImpl::BSF_Frame1Loaded))
+        goto failure;
+success:
+    return movie;
+failure:
+    movie->Release();
+    return 0;
+}
+
 // FUNCTION: 0x00913280
 GFxLoaderImpl::FileFormatType GFxLoaderImpl::DetectFileFormat(GFile *file)
 {
@@ -254,60 +325,6 @@ GFxLoaderImpl::FileFormatType GFxLoaderImpl::DetectFileFormat(GFile *file)
     }
 
     return format;
-}
-
-static __forceinline GFxMovieDefImpl *ResolveMovieBinding(GFxMovieBindProcess *process, GFxMovieDefImpl *movie,
-                                                          GFxLoadStates *states, UInt flags,
-                                                          GFxLoaderImpl::LoadStackItem *stack)
-{
-    if (process && ((flags & GFxLoader::LoadWaitCompletion) || !states->SubmitBackgroundTask(process)))
-        process->Execute();
-
-    GFxLoaderImpl::LoadStackItem *entry = stack;
-    while (entry)
-    {
-        if (entry->pDefImpl == movie)
-            goto recursiveImport;
-        entry = entry->pNext;
-    }
-
-    if (flags & GFxLoader::LoadWaitCompletion)
-    {
-        if (movie->pBindData->WaitForBindStateFlags(GFxMovieDefImpl::BSF_LastFrameLoaded))
-            goto success;
-        goto failure;
-    }
-    goto waitForFirstFrame;
-
-recursiveImport:
-    if (!entry->pNext)
-        goto success;
-    if (states->pLog)
-    {
-        GFxString trace;
-        char line[128] = {0};
-        do
-        {
-            gfc_sprintf(line, sizeof(line), "%s\n", stack->pDefImpl->GetFileURL());
-            trace += line;
-            stack = stack->pNext;
-        } while (stack);
-        gfc_sprintf(line, sizeof(line), "%s\n", movie->GetFileURL());
-        trace += line;
-        states->pLog->LogError("Error: Recursive import detected. Import stack:\n%s", trace.ToCStr());
-    }
-    goto failure;
-
-waitForFirstFrame:
-    if (!(flags & GFxLoader::LoadWaitFrame1))
-        goto success;
-    if (!movie->pBindData->WaitForBindStateFlags(GFxMovieDefImpl::BSF_Frame1Loaded))
-        goto failure;
-success:
-    return movie;
-failure:
-    movie->Release();
-    return 0;
 }
 
 // FUNCTION: 0x009134C0 GFxLogBase<GFxSharedStateImpl>::`scalar deleting destructor'
@@ -484,10 +501,144 @@ GImageInfoBase *GFxLoaderImpl::CreateStaticUserImage()
     return info;
 }
 
+// FUNCTION: 0x00913CB0 GFxLogBase<GFxLog>::LogScriptWarning
+
+// From src/ThirdParty_Scaleform/0x00913D00_FUN_00913D00.cpp
+// FUNCTION: 0x00913D00
+GFxSWFProcessInfo::GFxSWFProcessInfo() throw() : Stream(0, 0, 0)
+{
+}
+
+__forceinline void ReadUInt32Inline(GFile *source, UInt32 &v)
+{
+    v = 0;
+    source->Read((UByte *)&v, 4);
+}
+
+// FUNCTION: 0x00913E50
+void GFxExporterInfoImpl::ReadExporterInfoTag(GFxStream *stream, GFxTagType tagType)
+{
+    UInt flags = 0;
+    UInt16 version = stream->ReadU16();
+    if (version >= 0x10a)
+        flags = stream->ReadU32();
+
+    UInt16 format = stream->ReadU16();
+    char *prefix = stream->ReadStringWithLength();
+    char *name = stream->ReadStringWithLength();
+    stream->LogParse("  ExportInfo: tagType = %d, tool ver = %d.%d, imgfmt = %d, "
+                     "prefix = '%s', swfname = '%s', flags = 0x%X\n",
+                     tagType, version >> 8, version & 255, format, prefix, name, flags);
+    SetData(version, static_cast<GFxLoader::FileFormatType>(format), name, prefix, flags);
+    GMemory::Free(prefix);
+    GMemory::Free(name);
+}
+
+// Reads an SWF header and initializes the stream.
+// FUNCTION: 0x00913F80
+bool GFxSWFProcessInfo::Initialize(GFile *pin, GFxLog *plog, GFxZlibSupportBase *pzlib, GFxParseControl *pparseControl,
+                                   bool parseMsg)
+{
+    FileStartPos = pin->Tell();
+    volatile UInt32 hdr;
+    volatile UInt32 rawlen;
+    ReadUInt32Inline(pin, (UInt32 &)hdr);
+    ReadUInt32Inline(pin, (UInt32 &)rawlen);
+    UInt32 len = rawlen;
+    FileEndPos = FileStartPos + len;
+    Header.SWFFlags = 0;
+
+    UInt32 header = hdr;
+    UInt32 ver = header >> 24;
+    bool compressed = (UByte)header == 'C';
+    UInt32 magic = header & 0xFFFFFF;
+    Header.FileLength = len;
+    Header.Version = ver;
+    if (magic != 0x535746 && magic != 0x535743 && magic != 0x584647 && magic != 0x584643)
+    {
+        if (plog)
+            plog->LogError("Error: GFxLoader read failed - file does not start with a SWF header\n");
+        return false;
+    }
+
+    if ((header & 0xFF0000) == 0x580000)
+        Header.SWFFlags = GFxMovieInfo::SWF_Stripped;
+    if (compressed)
+        Header.SWFFlags |= GFxMovieInfo::SWF_Compressed;
+
+    if (!plog || !pparseControl || !pparseControl->IsVerboseParse())
+        parseMsg = false;
+    if (parseMsg)
+        plog->LogMessageByType(GFxLog::Log_Parse, "SWF File version = %d, File length = %d\n", ver, len);
+
+    GPtr<GFile> pstream = pin;
+    if (compressed)
+    {
+        if (!pzlib)
+        {
+            if (plog)
+                plog->LogError("Error: GFxLoader - unable to read compressed SWF data; GFxZlibState is not set.\n");
+            return false;
+        }
+        if (parseMsg)
+            plog->LogMessageByType(GFxLog::Log_Parse, "SWF file is compressed.\n");
+        pstream = *pzlib->CreateZlibFile(pin);
+        FileEndPos = Header.FileLength - 8;
+    }
+
+    Stream.Initialize(pstream, plog, pparseControl);
+    Stream.ReadRect(&Header.FrameRect);
+    Header.FPS = Float(Stream.ReadU16()) / 256.0f;
+    Header.FrameCount = Stream.ReadU16();
+
+    if ((Header.SWFFlags & GFxMovieInfo::SWF_Stripped) && (UInt32)Stream.Tell() < FileEndPos)
+    {
+        if (Stream.OpenTag() == GFxTag_ExporterInfo)
+        {
+            Header.ExporterInfo.ReadExporterInfoTag(&Stream, GFxTag_ExporterInfo);
+            if (((UInt)Header.ExporterInfo.GetExporterInfo()->Version & ~0xFFu) != 0x0200)
+            {
+                if (plog)
+                    plog->LogError("Error: GFxLoader read failed - incompatible GFX file, version 2.x expected\n");
+                return false;
+            }
+            Stream.CloseTag();
+        }
+        else
+        {
+            if (plog)
+                plog->LogError("Error: GFxLoader read failed - no ExporterInfo tag in GFX file header\n");
+            return false;
+        }
+    }
+    return true;
+}
+
+// FUNCTION: 0x009142A0
+GFxLoaderTask::GFxLoaderTask(GFxLoadStates *pls, TaskId id) : GFxTask(id), pLoadStates(pls)
+{
+    pLoadStates->pLoaderImpl->RegisterLoadProcess(this);
+}
+
+// FUNCTION: 0x00914300
+GFxLoaderTask::~GFxLoaderTask()
+{
+    pLoadStates->pLoaderImpl->UnRegisterLoadProcess(this);
+}
+
 // FUNCTION: 0x00914340
 GFxLoaderImpl::~GFxLoaderImpl()
 {
     CancelLoading();
+}
+
+// === FROM GFxMovieImageLoadTask.cpp ===
+
+static __forceinline GImage *OpenImage(GFile *file, const GFxLoader::FileFormatType &type, GFxLog *log,
+                                       GRefCountBaseImpl *jpeg, GRefCountBaseImpl *png)
+{
+    return GFxImageCreator::LoadBuiltinImage(file, type, 1, log, reinterpret_cast<GFxJpegSupport *>(jpeg),
+                                             reinterpret_cast<GFxPNGSupport *>(png));
 }
 
 // FUNCTION: 0x009143A0 [thunk]:GFxLoaderImpl::`vector deleting destructor'
@@ -495,6 +646,57 @@ GFxLoaderImpl::~GFxLoaderImpl()
 // FUNCTION: 0x009143B0 [thunk]:GFxLoaderImpl::`vector deleting destructor'
 
 // FUNCTION: 0x009143C0 GFxLoaderImpl::GetSharedImpl
+
+// === FROM GFxLoaderTask.cpp ===
+
+// FUNCTION: 0x009143D0
+GFxMovieImageLoadTask::GFxMovieImageLoadTask(GFxMovieDataDef *movieData, GFxMovieDefImpl *movieDef, GFile *source,
+                                             GFxLoader::FileFormatType format, GFxLoadStates *states)
+    : GFxLoaderTask(states, Id_MovieImageLoad), data(movieData), movie(movieDef), file(source), fileType(format)
+{
+}
+
+// FUNCTION: 0x00914440
+void GFxMovieImageLoadTask::Execute()
+{
+    GImageInfoBase *image = 0;
+    GImage *decoded = OpenImage(file, fileType, pLoadStates->pLog, pLoadStates->pJpegSupport, pLoadStates->pPngSupport);
+    if (decoded)
+    {
+        GUI::ImageCreateInfo info;
+        GFxRenderConfig *config = pLoadStates->GetRenderConfig();
+        info.type = GFxImageCreateInfo::Input_Image;
+        info.image = decoded;
+        info.fileInfo = 0;
+        info.mode = GFxResource::Use_None;
+        info.opener = 0;
+        info.log = 0;
+        info.jpeg = 0;
+        info.png = 0;
+        info.render = reinterpret_cast<RenderInfo *>(config);
+        info.flag = false;
+        info.flag = pLoadStates->IsThreadedLoading();
+        image = static_cast<GImageInfoBase *>(pLoadStates->pBindStates->pImageCreator->CreateImage(info));
+        if (image)
+            imageResource = *new GFxImageResource(image, GFxResource::Use_Bitmap);
+    }
+    GFxImageResource *resource = static_cast<GFxImageResource *>(imageResource.GetPtr());
+    if (resource)
+    {
+        data->InitImageFileMovieDef(file->GetLength(), resource);
+        movie->pBindData->UpdateBindingFrame(data->GetLoadingFrame(), data->GetFileBytes());
+        movie->pBindData->SetBindState(GFxMovieDefImpl::BS_Finished | GFxMovieDefImpl::BSF_Frame1Loaded |
+                                       GFxMovieDefImpl::BSF_LastFrameLoaded);
+    }
+    else
+        movie->pBindData->SetBindState(GFxMovieDefImpl::BS_Error);
+    if (image)
+        image->Release();
+    if (decoded)
+        decoded->Release();
+}
+
+// === FROM GFxExporterInfoImpl.cpp ===
 
 // FUNCTION: 0x009145A0
 GFxMovieDefImpl *GFxLoaderImpl::CreateMovie_LoadState(GFxLoadStates *states,
@@ -658,6 +860,13 @@ GFxImageResource *GFxLoaderImpl::LoadMovieImage(const char *filename, GFxImageLo
     return result;
 }
 
+// === FROM GFxSWFProcessInfo.cpp ===
+
+// === GFxSharedStateImpl COMDATs ===
+// FUNCTION: 0x00914EF0 std::ghashset_cached_entry::clear
+
+// FUNCTION: 0x00914F10 std::ghash_set::add
+
 // FUNCTION: 0x00915070
 GFxMovieDef *GFxLoaderImpl::CreateMovie(const char *filename, UInt loadConstants)
 {
@@ -669,6 +878,36 @@ GFxMovieDef *GFxLoaderImpl::CreateMovie(const char *filename, UInt loadConstants
     GFxURLBuilder::LocationInfo location(GFxURLBuilder::File_Regular, filename);
     return CreateMovie_LoadState(states, location, loadConstants, 0);
 }
+
+// FUNCTION: 0x00915150 GFxMovieImageLoadTask::`scalar deleting destructor'
+
+// FUNCTION: 0x009151B0 std::ghash_set::clear
+
+// FUNCTION: 0x00915200 std::ghash_set::set_raw_capacity
+
+// FUNCTION: 0x00915360 std::ghash_set::check_expand
+
+// FUNCTION: 0x009153A0 GFxSharedStateImpl::GFxSharedStateImpl
+
+// FUNCTION: 0x00915420 [thunk]:GFxSharedStateImpl::`vector deleting destructor'
+
+// FUNCTION: 0x00915430 [thunk]:GFxSharedStateImpl::`vector deleting destructor'
+
+// FUNCTION: 0x00915440 std::ghash_set::find_index_core
+
+// FUNCTION: 0x009154A0 std::ghash_set::find_index_core
+
+// FUNCTION: 0x00915500 std::ghash_set::remove_alt
+
+// FUNCTION: 0x009155A0 std::ghash_set::set
+
+// FUNCTION: 0x00915610 GFxSharedStateImpl::SetState
+
+// FUNCTION: 0x00915680 GFxSharedStateImpl::GetStateAddRef
+
+// FUNCTION: 0x00915710 GFxSharedStateImpl::GetStatesAddRef
+
+// FUNCTION: 0x009157D0 GFxSharedStateImpl::~GFxSharedStateImpl
 
 // From src/ThirdParty_Scaleform/0x00915840_FUN_00915840.cpp
 // FUNCTION: 0x00915840

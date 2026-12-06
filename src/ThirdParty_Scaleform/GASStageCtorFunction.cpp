@@ -258,6 +258,8 @@ bool GASStageCtorFunction::SetMember(GASEnvironment *penv, const GASString &name
     return GASObject::SetMember(penv, name, val, flags);
 }
 
+// FUNCTION: 0x009BDEF0 GASPrototype<GASStageObject,GASEnvironment>::GASPrototype
+
 // FUNCTION: 0x009BDFE0 GASPrototype<GASStageObject,GASEnvironment>::~GASPrototype
 template GASPrototype<GASStageObject, GASEnvironment>::~GASPrototype();
 
@@ -278,5 +280,3 @@ GASFunctionRef GASStageCtorFunction::Register(GASGlobalContext *pgc)
     pgc->pGlobal->SetMemberRaw(&sc, pgc->GetBuiltin(GASBuiltin_Stage), GASValue(ctor));
     return ctor;
 }
-
-// FUNCTION: 0x009BDEF0 GASPrototype<GASStageObject,GASEnvironment>::GASPrototype

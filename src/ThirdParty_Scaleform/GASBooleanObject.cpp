@@ -78,6 +78,8 @@ GASBooleanObject::GASBooleanObject(GASEnvironment *env) : Value(false)
     CommonInit(env);
 }
 
+// FUNCTION: 0x009B9480 GASPrototype<GASBooleanObject,GASEnvironment>::GASPrototype
+
 // FUNCTION: 0x009B9750 GASPrototype<GASBooleanObject,GASEnvironment>::~GASPrototype
 template GASPrototype<GASBooleanObject, GASEnvironment>::~GASPrototype();
 
@@ -94,6 +96,9 @@ GASBooleanProto::GASBooleanProto(GASStringContext *psc, GASObject *prototype, co
     InitFunctionMembers(psc, g_gasBooleanFunctionTable, prototype);
 }
 
+const GASNameFunction g_gasBooleanFunctionTable[] = {
+    {"toString", &GAS_BooleanToString}, {"valueOf", &GAS_BooleanValueOf}, {0, 0}};
+
 // FUNCTION: 0x009B9870
 GASFunctionRef GASBooleanCtorFunction::Register(GASGlobalContext *gc)
 {
@@ -104,8 +109,3 @@ GASFunctionRef GASBooleanCtorFunction::Register(GASGlobalContext *gc)
     gc->pGlobal->SetMemberRaw(&sc, gc->GetBuiltin(GASBuiltin_Boolean), GASValue(ctor));
     return ctor;
 }
-
-const GASNameFunction g_gasBooleanFunctionTable[] = {
-    {"toString", &GAS_BooleanToString}, {"valueOf", &GAS_BooleanValueOf}, {0, 0}};
-
-// FUNCTION: 0x009B9480 GASPrototype<GASBooleanObject,GASEnvironment>::GASPrototype
