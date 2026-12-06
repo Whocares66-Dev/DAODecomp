@@ -17042,7 +17042,7 @@ static __forceinline PooledVfx *PooledVfxAt(ECBase::ECDynArray<PooledVfx> &vfx, 
         _ReadWriteBarrier();
         return vfx.RawFirst() + i;
     }
-    return &CCArea::s_emptyPooledVfx;
+    return &ECBase::ECDynArray<PooledVfx>::s_default;
 }
 
 class __declspec(align(16)) SegPoint : public Vector3

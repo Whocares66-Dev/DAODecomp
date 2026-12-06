@@ -147,14 +147,8 @@ class CutscenePlayer
     void Skip();                                                // 0x007CD0F0
     bool SeekToNextSkipMarker();                                // 0x007CF2E0
     bool Update(float dt);                                      // 0x007E3D30
-    __forceinline BindRecord &GetBindRecord(unsigned int i)
-    { // inline in Update
-        if (i < bindRecords.size())
-            return bindRecords.RawFirst()[i];
-        return ECBase::ECDynArray<BindRecord>::s_default;
-    }
-    bool LoadSoundProject(const ECBase::ECString &name); // 0x007D8140
-    void ApplyHenchmanActions();                         // 0x007DF120
+    bool LoadSoundProject(const ECBase::ECString &name);        // 0x007D8140
+    void ApplyHenchmanActions();                                // 0x007DF120
 
     CCArea *area;      // +0x000
     float fps;         // +0x004

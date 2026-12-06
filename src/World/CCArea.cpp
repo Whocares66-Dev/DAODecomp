@@ -442,23 +442,6 @@ static __forceinline Renderer::FrameBufferEffect *FindEffect(Renderer::FrameBuff
     return effects->Find(const_cast<ECBase::ECString *>(&name));
 }
 
-// pooledVfx's element, or the area's empty element past the end (inline in the
-// exe)
-static __forceinline unsigned int PooledVfxCount(ECBase::ECDynArray<PooledVfx> &vfx)
-{
-    return vfx.InlineSize();
-}
-
-static __forceinline PooledVfx *PooledVfxAt(ECBase::ECDynArray<PooledVfx> &vfx, unsigned int i)
-{
-    if (i < vfx.InlineSize())
-    {
-        _ReadWriteBarrier();
-        return vfx.RawFirst() + i;
-    }
-    return &CCArea::s_emptyPooledVfx;
-}
-
 class __declspec(align(16)) SegPoint : public Vector3
 {
   public:
@@ -2811,6 +2794,26 @@ void CCArea::RemoveFromCreatureTree(void *creature)
     }
 }
 
+// FUNCTION: 0x00AD0EB0 `dynamic initializer for 'ECBase::ECDynArray<PooledVfx>::s_default''
+template <> PooledVfx ECBase::ECDynArray<PooledVfx>::s_default = PooledVfx();
+
+// pooledVfx's element, or the area's empty element past the end (inline in the
+// exe)
+static __forceinline unsigned int PooledVfxCount(ECBase::ECDynArray<PooledVfx> &vfx)
+{
+    return vfx.InlineSize();
+}
+
+static __forceinline PooledVfx *PooledVfxAt(ECBase::ECDynArray<PooledVfx> &vfx, unsigned int i)
+{
+    if (i < vfx.InlineSize())
+    {
+        _ReadWriteBarrier();
+        return vfx.RawFirst() + i;
+    }
+    return &ECBase::ECDynArray<PooledVfx>::s_default;
+}
+
 // FUNCTION: 0x0067D110
 void CCArea::StopVfxByKey(int key)
 {
@@ -5131,7 +5134,7 @@ __forceinline PooledVfx &PooledVfxEntry(std::vector<PooledVfx> &pool, unsigned i
 {
     if (index < pool.size())
         return pool[index];
-    return CCArea::s_emptyPooledVfx;
+    return ECBase::ECDynArray<PooledVfx>::s_default;
 }
 
 struct ScopedPooledVfxParams : VisualEffectParams
@@ -6837,14 +6840,11 @@ void CCArea::RemoveVfx(int handle, int immediate)
     VfxManager::Get()->Remove(handle, v.flag);
 }
 
-PooledVfx CCArea::s_emptyPooledVfx = PooledVfx();
-
 // FUNCTION: 0x00AD0DB0 `dynamic initializer for 'DAT_00c34bd8''
 // FUNCTION: 0x00AD0DE0 `dynamic initializer for 'DAT_00c34c10''
 // FUNCTION: 0x00AD0E10 `dynamic initializer for 'DAT_00c34c48''
 // FUNCTION: 0x00AD0E40 `dynamic initializer for 'DAT_00c34c80''
 // FUNCTION: 0x00AD0E70 `dynamic initializer for 'DAT_00c34cb8''
-// FUNCTION: 0x00AD0EB0 `dynamic initializer for 'CCArea::s_emptyPooledVfx''
 // FUNCTION: 0x00AD6E60 `dynamic atexit destructor for 'DAT_00c34cb8''
 // FUNCTION: 0x00AD6E90 `dynamic atexit destructor for 'DAT_00c34bd8''
 // FUNCTION: 0x00AD6EA0 `dynamic atexit destructor for 'DAT_00c34c10''

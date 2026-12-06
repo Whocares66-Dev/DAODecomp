@@ -8336,7 +8336,9 @@ bool CutscenePlayer::Update(float dt)
                 g_clientExoApp->projectileManager->ClearProjectiles();
                 for (unsigned int i = 0; i < bindRecords.size(); ++i)
                 {
-                    CCObject *object = g_clientExoApp->GetObjectById(GetBindRecord(i).objectId);
+                    BindRecord &record = (i < bindRecords.size()) ? bindRecords.RawFirst()[i]
+                                                                  : ECBase::ECDynArray<BindRecord>::s_default;
+                    CCObject *object = g_clientExoApp->GetObjectById(record.objectId);
                     if (object)
                         object->SetShownInRoom(true);
                 }

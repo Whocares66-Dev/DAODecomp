@@ -137,13 +137,11 @@ template <> Array<SpriteParticle>::Array(unsigned int n);
 template <> Array<SpriteParticle>::~Array();
 template <> void Array<SpriteParticle>::SetCapacity(unsigned int n);
 template <> void Array<SpriteParticle>::SetSize(unsigned int n);
-template <> SpriteParticle &Array<SpriteParticle>::operator[](unsigned int index);
 
 template <> Array<PhysicsSpriteParticle>::Array(unsigned int n);
 template <> Array<PhysicsSpriteParticle>::~Array();
 template <> void Array<PhysicsSpriteParticle>::SetCapacity(unsigned int n);
 template <> void Array<PhysicsSpriteParticle>::SetSize(unsigned int n);
-template <> PhysicsSpriteParticle &Array<PhysicsSpriteParticle>::operator[](unsigned int index);
 
 template <> Array<MeshParticle>::Array(unsigned int n);
 template <> Array<MeshParticle>::~Array();
