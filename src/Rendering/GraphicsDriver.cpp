@@ -2,7 +2,6 @@
 
 // MSVC 8's intrinsic declarations conflict with the Windows SDK prototypes.
 #include "PCH/GraphicsPCH.h"
-#include "Math/Matrix4x4f.h"
 #include "Graphics/GraphicsDriver.h"
 #include "Graphics/SwapChain.h"
 #include "Graphics/RenderTarget.h"

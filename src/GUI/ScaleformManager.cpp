@@ -329,6 +329,8 @@ void *GUI::ScaleformDebugMemoryAllocator::AllocAligned(unsigned int size, unsign
     return ECMemory::AllocateSwapped(align, size);
 }
 
+// FUNCTION: 0x00511010 GFxLogBase<GFxLog>::`scalar deleting destructor'
+
 // FUNCTION: 0x00511030
 void EclipseGFxFSCommandHandler::Callback(GFxMovieView *pmovie, const char *pcommand, const char *parg)
 {
@@ -1405,143 +1407,6 @@ void GUI::ScaleformManager::PreloadMovieDef(const ECBase::ECString &name)
     GetMovieDef(name);
 }
 
-// FUNCTION: 0x00515FE0
-void GUI::ScaleformManager::Initialize(const ECBase::ECString &language)
-{
-    RegisterClass();
-    EclipseGFxLog *log = new EclipseGFxLog;
-    GFxLoader &gfx = loader;
-    gfx.SetLog(log);
-    GPtr<EclipseGFxFileOpener> file = *new EclipseGFxFileOpener;
-    gfx.SetFileOpener(file);
-    GPtr<EclipseGFxFSCommandHandler> command = *new EclipseGFxFSCommandHandler;
-    gfx.SetFSCommandHandler(command);
-    GPtr<EclipseGFxExternalInterface> external = *new EclipseGFxExternalInterface;
-    gfx.SetExternalInterface(external);
-    GPtr<EclipseGFxUserEventHandler> event = *new EclipseGFxUserEventHandler;
-    gfx.SetUserEventHandler(event);
-    GPtr<GFxRenderConfig> config = *new GFxRenderConfig;
-    GRenderer *renderer = g_graphics->GetScaleformRenderer();
-    if (renderer)
-        config->SetRenderer(renderer);
-    config->SetRenderFlags(GFxRenderConfig::RF_StrokeCorrect);
-    gfx.SetRenderConfig(config);
-    GPtr<GFxRenderStats> stats = *new GFxRenderStats;
-    gfx.SetRenderStats(stats);
-    GPtr<EclipseGFxImageCreator> creator = *new EclipseGFxImageCreator;
-    gfx.SetImageCreator(creator);
-    GPtr<EclipseGFxImageLoader> image = *new EclipseGFxImageLoader;
-    gfx.SetImageLoader(image);
-    GPtr<GFxFontMap> map = *new GFxFontMap;
-    gfx.SetFontMap(map);
-    map->MapFont("$TitleFont", "Nogard", GFxFontMap::MFF_Normal, 1.0f);
-    map->MapFont("$BodyFont", "Dragon Text", GFxFontMap::MFF_Normal, 1.0f);
-    GPtr<GFxFontLib> fonts = *new GFxFontLib;
-    gfx.SetFontLib(fonts);
-    ECBase::ECString fontPath = L"fonts_" + language + L".gfx";
-    GPtr<GFxMovieDef> movie = *gfx.CreateMovie(fontPath.ToNarrow().c_str(), 0);
-    if (!movie)
-        movie = *gfx.CreateMovie("fonts_en-us.gfx", 0);
-    fonts->AddFontsFrom(movie, true);
-    LoadAtlasDescriptors();
-}
-
-// From src/GUI/0x005166C0_GUI_ScaleformManager_RegisterMessageHandlers.cpp
-// FUNCTION: 0x005166C0
-void GUI::ScaleformManager::RegisterMessageHandlers()
-{
-    RegisterHandler_PlayMovieMessage(MessageRegistry::Get());
-    RegisterHandler_StopMovieMessage(MessageRegistry::Get());
-    RegisterHandler_GUICursorScrollUpMessage(MessageRegistry::Get());
-    RegisterHandler_GUICursorScrollDownMessage(MessageRegistry::Get());
-    RegisterHandler_GUICursorLeftButtonDownMessage(MessageRegistry::Get());
-    RegisterHandler_GUICursorLeftButtonDblClickMessage(MessageRegistry::Get());
-    RegisterHandler_GUICursorLeftButtonUpMessage(MessageRegistry::Get());
-    RegisterHandler_GUICursorRightButtonDownMessage(MessageRegistry::Get());
-    RegisterHandler_GUICursorRightButtonDblClickMessage(MessageRegistry::Get());
-    RegisterHandler_GUICursorRightButtonUpMessage(MessageRegistry::Get());
-    RegisterHandler_GUICursorMiddleButtonDownMessage(MessageRegistry::Get());
-    RegisterHandler_GUICursorMiddleButtonDblClickMessage(MessageRegistry::Get());
-    RegisterHandler_GUICursorMiddleButtonUpMessage(MessageRegistry::Get());
-}
-
-// From src/GUI/0x00516760_GUI_ScaleformManager_Update.cpp
-// FUNCTION: 0x00516760
-void GUI::ScaleformManager::Update(float param_1, float param_2, bool param_3)
-{
-    static bool s_updateAlways = true;
-    static bool s_updatePending;
-    GUI::ScaleformManager *self = this;
-    self->SendKeysAndText();
-    if (!self->running)
-    {
-        return;
-    }
-    self->SendMouseMoves();
-    if (!self->running)
-    {
-        return;
-    }
-    if (!s_updateAlways && !s_updatePending)
-    {
-        return;
-    }
-    DefaultSet<GuiMovie *>::Iterator it;
-    DefaultSet<GuiMovie *> *set = &self->movies;
-    set->Begin(it);
-    if (it.second)
-    {
-        do
-        {
-            GuiMovie *m = CurrentMovie(*set, it);
-            if (m->IsShown())
-            {
-                m->Step(param_1, param_2, param_3);
-            }
-            set->Next(it);
-        } while (it.second);
-    }
-    bool over = MouseOverInterface();
-    CClientExoApp *app = g_clientExoApp;
-    if (over && app->guiSystem != 0)
-    {
-        GuiMovie *cursor;
-        ECBase::ECDynArray<GuiMovie *> &hoveredArr = hoveredMovies;
-        if (hoveredArr.empty())
-        {
-            cursor = 0;
-        }
-        else
-        {
-            cursor = hoveredArr.Back();
-            app = g_clientExoApp;
-        }
-        GuiMovie *pressed = static_cast<GuiMovie *>(pressedMovie);
-        IGUISystem *gs = app->guiSystem;
-        if (pressed != 0)
-        {
-            gs->SetDefaultCursorName(pressed->cursorName);
-        }
-        else if (cursor != 0)
-        {
-            gs->SetDefaultCursorName(cursor->cursorName);
-        }
-    }
-    else
-    {
-        IGUISystem *gs = app->guiSystem;
-        if (gs != 0)
-        {
-            gs->SetDefaultCursorName("standard");
-        }
-    }
-    if (!param_3)
-    {
-        RemoveUnshownMovies();
-    }
-    s_updatePending = 0;
-}
-
 // From src/GUI/0x00514B10_GUI_ScaleformManager_OpenMovie.cpp
 // FUNCTION: 0x00514B10
 void GUI::ScaleformManager::OpenMovie(int sceneId, const ECBase::ECString &name, int layer, unsigned int flags)
@@ -1939,6 +1804,143 @@ void GUI::ScaleformManager::LoadAtlasDescriptors()
 
 // FUNCTION: 0x00515F10 WStringMap<GPtr<GFxMovieView> >::~WStringMap
 
+// FUNCTION: 0x00515FE0
+void GUI::ScaleformManager::Initialize(const ECBase::ECString &language)
+{
+    RegisterClass();
+    EclipseGFxLog *log = new EclipseGFxLog;
+    GFxLoader &gfx = loader;
+    gfx.SetLog(log);
+    GPtr<EclipseGFxFileOpener> file = *new EclipseGFxFileOpener;
+    gfx.SetFileOpener(file);
+    GPtr<EclipseGFxFSCommandHandler> command = *new EclipseGFxFSCommandHandler;
+    gfx.SetFSCommandHandler(command);
+    GPtr<EclipseGFxExternalInterface> external = *new EclipseGFxExternalInterface;
+    gfx.SetExternalInterface(external);
+    GPtr<EclipseGFxUserEventHandler> event = *new EclipseGFxUserEventHandler;
+    gfx.SetUserEventHandler(event);
+    GPtr<GFxRenderConfig> config = *new GFxRenderConfig;
+    GRenderer *renderer = g_graphics->GetScaleformRenderer();
+    if (renderer)
+        config->SetRenderer(renderer);
+    config->SetRenderFlags(GFxRenderConfig::RF_StrokeCorrect);
+    gfx.SetRenderConfig(config);
+    GPtr<GFxRenderStats> stats = *new GFxRenderStats;
+    gfx.SetRenderStats(stats);
+    GPtr<EclipseGFxImageCreator> creator = *new EclipseGFxImageCreator;
+    gfx.SetImageCreator(creator);
+    GPtr<EclipseGFxImageLoader> image = *new EclipseGFxImageLoader;
+    gfx.SetImageLoader(image);
+    GPtr<GFxFontMap> map = *new GFxFontMap;
+    gfx.SetFontMap(map);
+    map->MapFont("$TitleFont", "Nogard", GFxFontMap::MFF_Normal, 1.0f);
+    map->MapFont("$BodyFont", "Dragon Text", GFxFontMap::MFF_Normal, 1.0f);
+    GPtr<GFxFontLib> fonts = *new GFxFontLib;
+    gfx.SetFontLib(fonts);
+    ECBase::ECString fontPath = L"fonts_" + language + L".gfx";
+    GPtr<GFxMovieDef> movie = *gfx.CreateMovie(fontPath.ToNarrow().c_str(), 0);
+    if (!movie)
+        movie = *gfx.CreateMovie("fonts_en-us.gfx", 0);
+    fonts->AddFontsFrom(movie, true);
+    LoadAtlasDescriptors();
+}
+
+// From src/GUI/0x005166C0_GUI_ScaleformManager_RegisterMessageHandlers.cpp
+// FUNCTION: 0x005166C0
+void GUI::ScaleformManager::RegisterMessageHandlers()
+{
+    RegisterHandler_PlayMovieMessage(MessageRegistry::Get());
+    RegisterHandler_StopMovieMessage(MessageRegistry::Get());
+    RegisterHandler_GUICursorScrollUpMessage(MessageRegistry::Get());
+    RegisterHandler_GUICursorScrollDownMessage(MessageRegistry::Get());
+    RegisterHandler_GUICursorLeftButtonDownMessage(MessageRegistry::Get());
+    RegisterHandler_GUICursorLeftButtonDblClickMessage(MessageRegistry::Get());
+    RegisterHandler_GUICursorLeftButtonUpMessage(MessageRegistry::Get());
+    RegisterHandler_GUICursorRightButtonDownMessage(MessageRegistry::Get());
+    RegisterHandler_GUICursorRightButtonDblClickMessage(MessageRegistry::Get());
+    RegisterHandler_GUICursorRightButtonUpMessage(MessageRegistry::Get());
+    RegisterHandler_GUICursorMiddleButtonDownMessage(MessageRegistry::Get());
+    RegisterHandler_GUICursorMiddleButtonDblClickMessage(MessageRegistry::Get());
+    RegisterHandler_GUICursorMiddleButtonUpMessage(MessageRegistry::Get());
+}
+
+// From src/GUI/0x00516760_GUI_ScaleformManager_Update.cpp
+// FUNCTION: 0x00516760
+void GUI::ScaleformManager::Update(float param_1, float param_2, bool param_3)
+{
+    static bool s_updateAlways = true;
+    static bool s_updatePending;
+    GUI::ScaleformManager *self = this;
+    self->SendKeysAndText();
+    if (!self->running)
+    {
+        return;
+    }
+    self->SendMouseMoves();
+    if (!self->running)
+    {
+        return;
+    }
+    if (!s_updateAlways && !s_updatePending)
+    {
+        return;
+    }
+    DefaultSet<GuiMovie *>::Iterator it;
+    DefaultSet<GuiMovie *> *set = &self->movies;
+    set->Begin(it);
+    if (it.second)
+    {
+        do
+        {
+            GuiMovie *m = CurrentMovie(*set, it);
+            if (m->IsShown())
+            {
+                m->Step(param_1, param_2, param_3);
+            }
+            set->Next(it);
+        } while (it.second);
+    }
+    bool over = MouseOverInterface();
+    CClientExoApp *app = g_clientExoApp;
+    if (over && app->guiSystem != 0)
+    {
+        GuiMovie *cursor;
+        ECBase::ECDynArray<GuiMovie *> &hoveredArr = hoveredMovies;
+        if (hoveredArr.empty())
+        {
+            cursor = 0;
+        }
+        else
+        {
+            cursor = hoveredArr.Back();
+            app = g_clientExoApp;
+        }
+        GuiMovie *pressed = static_cast<GuiMovie *>(pressedMovie);
+        IGUISystem *gs = app->guiSystem;
+        if (pressed != 0)
+        {
+            gs->SetDefaultCursorName(pressed->cursorName);
+        }
+        else if (cursor != 0)
+        {
+            gs->SetDefaultCursorName(cursor->cursorName);
+        }
+    }
+    else
+    {
+        IGUISystem *gs = app->guiSystem;
+        if (gs != 0)
+        {
+            gs->SetDefaultCursorName("standard");
+        }
+    }
+    if (!param_3)
+    {
+        RemoveUnshownMovies();
+    }
+    s_updatePending = 0;
+}
+
 // FUNCTION: 0x00516A20
 GImageInfoBase *GUI::ScaleformManager::LoadImage(const char *purl)
 {
@@ -2163,8 +2165,6 @@ ScaleformDebugMemoryAllocator g_scaleformDebugAllocator;
 // FUNCTION: 0x00AD5BC0 `dynamic atexit destructor for 'DAT_00c312dc''
 
 // FUNCTION: 0x00AD5BD0 `dynamic atexit destructor for 'DAT_00c31314''
-
-// FUNCTION: 0x00511010 GFxLogBase<GFxLog>::`scalar deleting destructor'
 
 template <class T> DefaultSet<T>::~DefaultSet()
 {

@@ -23,6 +23,8 @@ template __declspec(noinline) void std::list<GraphicsStructures::ObjectNodeBluep
 #include "Multithreading/ScopedLock.h"
 #include "Multithreading/SynchSafePointerList.h"
 #include "Gff4/FlatFile.h"
+#include "Core/ListQueue.h"
+#include "TwoDimArrayCache.h"
 
 ECBase::ECString g_headBaseNodeName(L"headBase");   // 0x00C31C24
 ECBase::ECString g_neckNodeName(L"Neck");           // 0x00C31C40
@@ -193,6 +195,21 @@ void GraphicsStructures::ObjectBlueprint::BuildExportValues(Object *object)
         }
     }
 }
+
+// FUNCTION: 0x005671E0 Core::ListQueue<GraphicsStructures::ObjectNodeBlueprint *>::PopFront
+namespace Core
+{
+template <class T> T ListQueue<T>::PopFront()
+{
+    if (!this->empty())
+    {
+        T value = this->std::list<T>::front();
+        this->erase(this->begin());
+        return value;
+    }
+    return this->defaultValue;
+}
+} // namespace Core
 
 // FUNCTION: 0x00567A50
 template <class T> template <class Pred> void ECBase::ECDynArray<T>::Sort(const Pred &pred)
@@ -445,3 +462,11 @@ GraphicsStructures::ObjectBlueprint::ObjectBlueprint()
       boxMin(0.0f, 0.0f, 0.0f, 0.0f), boxMax(0.0f, 0.0f, 0.0f, 0.0f), volume(0.0f), unk104(0)
 {
 }
+
+class CAIEvent;
+class Command;
+
+template Command *Core::ListQueue<Command *>::PopFront();
+template TwoDimArrayCache::Entry *Core::ListQueue<TwoDimArrayCache::Entry *>::PopFront();
+template GraphicsStructures::ObjectNode *Core::ListQueue<GraphicsStructures::ObjectNode *>::PopFront();
+template CAIEvent *Core::ListQueue<CAIEvent *>::PopFront();

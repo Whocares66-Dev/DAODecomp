@@ -36,14 +36,11 @@ typedef std::map<unsigned int, Math::Float4> VectorDefaultTree;
 
 int Graphics::MaterialObject::s_instanceCount;
 
-// Built at startup (0x00ACF1B0; atexit destructor 0x00AD5AB0).
-static ECBase::ECString s_missingMaterialTag(L"Missing");
-
 template __declspec(noinline) std::vector<Graphics::MaterialTextureDeclaration>::~vector();
 
-// Defined out of line in src/Core/ECDynArrayCopyHelpers.cpp (0x00500C20, 259B); keeping the
+// Defined out of line in src/Core/ECDynArray_MaterialTextureClear.cpp (0x00500C20, 259B); keeping the
 // declaration here prevents MaterialObject.cpp from emitting a 230B COMDAT poisoned by the
-// noinline ~vector() above.
+// noinline ~vector() above (needs MaterialObject.h:18 inline ~ECDynArray removed to merge).
 template <> void ECBase::ECDynArray<Graphics::MaterialTextureDeclaration>::Clear(bool release);
 
 template __declspec(noinline) Map<unsigned int, Math::Float4> &Map<unsigned int, Math::Float4>::operator=(
@@ -575,6 +572,8 @@ void Graphics::MaterialObject::SetVector4Parameter(void *name, const Math::Float
 }
 
 // FUNCTION: 0x00501610 std::_Tree<std::_Tmap_traits<unsigned int,ECBase::ECDynArray<Math::VectorUA4f>>>::erase
+// FUNCTION: 0x005016E0 std::_Tree<std::_Tmap_traits<unsigned int,ECBase::ECDynArray<Math::VectorUA4f>>>::_Buynode
+// FUNCTION: 0x00501790 std::_Tree<std::_Tmap_traits<unsigned int,ECBase::ECDynArray<Math::VectorUA4f>>>::_Copy
 
 // From src/Rendering/0x00501A50_Graphics_MaterialObject_ClearParameters.cpp
 // FUNCTION: 0x00501A50
@@ -623,6 +622,12 @@ void Graphics::MaterialObject::ClearParameters()
     declaredTextures.Clear(false);
 }
 
+// FUNCTION: 0x00501CC0 std::_Tree<std::_Tmap_traits<unsigned int,ECBase::ECDynArray<Math::VectorUA4f>>>::_Tidy
+// FUNCTION: 0x00501D00 std::_Tree<std::_Tmap_traits<unsigned int,ECBase::ECDynArray<Math::VectorUA4f>>>::_Copy
+// FUNCTION: 0x00501F00 Map<unsigned int,ECBase::ECDynArray<Math::VectorUA4f>>::Map
+// FUNCTION: 0x00501FA0 Map<unsigned int,ECBase::ECDynArray<Math::VectorUA4f>>::~Map
+// FUNCTION: 0x00502060 std::_Tree<std::_Tmap_traits<unsigned int,ECBase::ECDynArray<Math::VectorUA4f>>>::insert
+
 // From src/Rendering/0x00502220_Graphics_MaterialObject_MaterialObject.cpp
 // FUNCTION: 0x00502220
 Graphics::MaterialObject::MaterialObject(void *resource_context)
@@ -646,6 +651,9 @@ Graphics::MaterialObject::~MaterialObject()
     --s_instanceCount;
 }
 
+// FUNCTION: 0x00502610 std::map<unsigned int,ECBase::ECDynArray<Math::VectorUA4f>>::operator[]
+// FUNCTION: 0x005026F0 Map<unsigned int,ECBase::ECDynArray<Math::VectorUA4f>>::operator=
+
 // From
 // src/Rendering/0x00502770_Graphics_MaterialObject_SetVector4ArrayParameter.cpp
 // FUNCTION: 0x00502770
@@ -656,6 +664,8 @@ void Graphics::MaterialObject::SetVector4ArrayParameter(void *name, void *array)
     vector4ArrayDefaults.entries[(unsigned int &)name] = *(ECBase::ECDynArray<Math::VectorUA4f> *)array;
 }
 
+// Built at startup (0x00ACF1B0; atexit destructor 0x00AD5AB0).
+static ECBase::ECString s_missingMaterialTag(L"Missing");
 // FUNCTION: 0x00ACF1B0 `dynamic initializer for 's_missingMaterialTag''
 // FUNCTION: 0x00AD5AB0 `dynamic atexit destructor for 's_missingMaterialTag''
 

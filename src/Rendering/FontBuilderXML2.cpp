@@ -1,4 +1,4 @@
-// The original translation unit of the object 0x0055D280..0x0055D770 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x0055D280..0x0055D760 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 #include "PCH/GraphicsPCH.h"
 #define NOMINMAX
@@ -6,17 +6,8 @@
 #include "XMLParser2/XMLBuilderBase.h"
 #include "GraphicsStructures/Font.h"
 #include "WideStringStream.h"
-#include "IRoomLayout.h"
-#include "Graphics/GraphicsDriver.h"
-#include "Math/VectorUA4f.h"
 #include <vector>
 #include <string>
-#include "GraphicsStructures/ObjectNode.h"
-#include "Physics/PhysicsObject.h"
-#include "Quaternion.h"
-#include "GraphicsStructures/ObjectNodeEmitter.h"
-#include "GraphicsStructures/ObjectNodeEmitterBlueprint.h"
-#include "GraphicsStructures/Morph.h"
 
 namespace std
 {
@@ -40,125 +31,6 @@ struct ParserFactory
     virtual void *Slot1();
     virtual void *Create();
 };
-
-class OwnerSub
-{
-  public:
-    virtual void vf00();
-    virtual void vf01();
-    virtual void vf02();
-    virtual void vf03();
-    virtual void vf04();
-    virtual void vf05();
-    virtual void vf06();
-    virtual void vf07();
-    virtual void vf08();
-    virtual void vf09();
-    virtual void vf0A();
-    virtual void vf0B();
-    virtual void vf0C();
-    virtual void vf0D();
-    virtual void vf0E();
-    virtual void vf0F();
-    virtual void vf10();
-    virtual void vf11();
-    virtual void vf12();
-    virtual void vf13();
-    virtual void vf14();
-    virtual void vf15();
-    virtual void vf16();
-    virtual void vf17();
-    virtual void vf18();
-    virtual void vf19();
-    virtual void vf1A();
-    virtual void vf1B();
-    virtual void vf1C();
-    virtual void vf1D();
-    virtual void vf1E();
-    virtual void vf1F();
-    virtual void vf20();
-    virtual void vf21();
-    virtual void vf22();
-    virtual void vf23();
-    virtual void vf24();
-    virtual void vf25();
-    virtual void vf26();
-    virtual void vf27();
-    virtual void vf28();
-    virtual unsigned char GetFlags();
-};
-
-namespace GraphicsStructures
-{
-class VSlots
-{
-  public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C(void *visitor);
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38(void *visitor);
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4C();
-    virtual void vf50();
-    virtual void vf54();
-    virtual void vf58();
-    virtual void vf5C();
-    virtual void vf60();
-    virtual void vf64();
-    virtual void vf68();
-    virtual void vf6C();
-    virtual void vf70(void *visitor);
-};
-
-class Visitor
-{
-  public:
-    int pad0[9];
-    unsigned flags; // +0x24
-};
-
-} // namespace GraphicsStructures
-extern ECBase::ECString g_emptyString;
-
-struct MorphTmp
-{
-    float x, y, z, w;
-};
-
-__forceinline void CopyMatrix(Math::Matrix4x4f *d, const Math::Matrix4x4f *s)
-{
-    _mm_store_ps(&d->m00, _mm_load_ps(&s->m00));
-    _mm_store_ps(&d->m10, _mm_load_ps(&s->m10));
-    _mm_store_ps(&d->m20, _mm_load_ps(&s->m20));
-    _mm_store_ps(&d->m30, _mm_load_ps(&s->m30));
-}
-
-template <>
-__declspec(noinline) void std::vector<GraphicsStructures::ObjectNode *>::push_back(
-    GraphicsStructures::ObjectNode *const &v)
-{
-    if (_Mylast != _Myend)
-        *_Mylast++ = v;
-    else
-    {
-        GraphicsStructures::ObjectNode *copy = v;
-        _Insert_n(end(), 1, copy);
-    }
-}
 
 // FUNCTION: 0x004D29A0 std::basic_istream<wchar_t,std::char_traits<wchar_t>>::get
 
@@ -306,10 +178,4 @@ void GraphicsStructures::FontBuilderXML2::EndElement(unsigned short *name)
     }
     items.pop_back();
     resultReady = true;
-}
-
-// FUNCTION: 0x0055D760
-void *GraphicsStructures::ObjectNode::GetName()
-{
-    return blueprint->GetAddress_0xC0();
 }

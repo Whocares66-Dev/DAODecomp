@@ -1,9 +1,15 @@
 #include "PCH/GraphicsPCH.h"
 #include "ECBase/ECString.h"
-#include "Math/Vector4f.h"
+#include "GraphicsStructures/ObjectNode.h"
 
 namespace GraphicsStructures
 {
+
+// FUNCTION: 0x0055D760
+void *ObjectNode::GetName()
+{
+    return blueprint->GetAddress_0xC0();
+}
 
 // FUNCTION: 0x0055D770
 int __cdecl GetExportValueId(ECBase::ECString *name)
