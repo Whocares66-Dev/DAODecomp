@@ -1016,11 +1016,11 @@ bool GUI::GUICommunityFeatures::HandleMessage_ClearAchievementStatusMessage(
         index = message.achievementIndex;
         if (index >= 0)
         {
-            ECBase::ECDynArray<unsigned int> *arr = &achievementIds;
+            ECBase::ECDynArray<int> *arr = &achievementIds;
             if (index < static_cast<int>(arr->InlineSize()))
             {
                 EclipseGame::Get()->GetOnlineFeatures()->ClearAchievementStatus(
-                    *static_cast<unsigned int *>(arr->At(index)));
+                    static_cast<unsigned int>(*static_cast<int *>(arr->At(index))));
                 GUIAchievementInfo *obj = *attr0e8.GetValueAddress();
                 obj->m188.Set(false);
                 return true;
@@ -1516,12 +1516,12 @@ bool GUI::GUICommunityFeatures::HandleMessage_RetrieveAchievementInfoMessage(
         register int index = message.achievementIndex;
         if (index >= 0)
         {
-            ECBase::ECDynArray<unsigned int> *arr = &achievementIds;
+            ECBase::ECDynArray<int> *arr = &achievementIds;
             int count = static_cast<int>(arr->InlineSize());
             if (index < count)
             {
                 OnlineFeatures::Achievement ach = EclipseGame::Get()->GetOnlineFeatures()->GetAchievement(
-                    *static_cast<unsigned int *>(arr->At(index)));
+                    static_cast<unsigned int>(*static_cast<int *>(arr->At(index))));
                 if (self->attr0e8.Get() != 0)
                 {
                     delete self->attr0e8.Get();
@@ -1661,7 +1661,7 @@ bool GUI::GUICommunityFeatures::HandleMessage_RetrieveAchievementListMessage(
                             attr0f8 += 1;
                             OnlineFeatures::Achievement *r =
                                 *static_cast<OnlineFeatures::Achievement **>(list->At(index));
-                            achievementIds.push_back(*reinterpret_cast<const unsigned int *>(&r->id));
+                            achievementIds.push_back(r->id);
                         }
                     }
                 }

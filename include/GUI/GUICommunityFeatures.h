@@ -186,8 +186,8 @@ class GUICommunityFeatures : public GUI::GUIScene
     ECBase::ECString pendingUploadFileName; // +0x178
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
-        attr194;                                     // +0x194
-    ECBase::ECDynArray<unsigned int> achievementIds; // +0x1BC
+        attr194;                            // +0x194
+    ECBase::ECDynArray<int> achievementIds; // +0x1BC
 
     // Overloads the handler templates are named by
     // (Messages/Private/MemberFunctionMessageHandler.h); the registrations in the

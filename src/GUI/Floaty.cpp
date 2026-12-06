@@ -56,9 +56,7 @@ extern GUI::ScaleformManager *g_scaleformManager;
 ECBase::ECString g_floatyLayerMovieName(L"FloatyLayer");
 // Startup-constructed movie name immediately following g_floatyLayerMovieName (0x00C372B8; init 0x00AD2640, atexit
 // 0x00AD7B50).
-#pragma bss_seg(push, ".bss$fd0")
 static ECBase::ECString s_floatyDataMovieName(L"FloatyData");
-#pragma bss_seg(pop)
 
 ECBase::ECDynArray<unsigned int> g_floatyBatchCreateIDs(0);
 
