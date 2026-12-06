@@ -28,6 +28,9 @@ void *SmartData::NullAttribute::GetTextInto(void *outText)
 
 SmartData::NullAttribute SmartData::g_nullAttribute;
 
+// FUNCTION: 0x00ACFFC0 SmartData::`dynamic initializer for 'g_nullAttribute''
+// FUNCTION: 0x00AD62B0 SmartData::`dynamic atexit destructor for 'g_nullAttribute''
+
 // the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
 bool SmartData::NullAttribute::vf20()
 {

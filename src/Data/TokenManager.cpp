@@ -14,6 +14,8 @@
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
 
+ECBase::ECString SmartData::TokenManager::s_openBracket(L"[");
+ECBase::ECString SmartData::TokenManager::s_closeBracket(L"]");
 ECBase::ECString SmartData::TokenManager::s_name(L"TokenManager");
 
 SmartData::TokenManager *g_tokenManager;
@@ -47,6 +49,13 @@ extern NullAttribute g_nullAttribute;
 
 } // namespace SmartData
 extern ECBase::ECString g_emptyString;
+
+// FUNCTION: 0x00AD0040 `dynamic initializer for 'SmartData::TokenManager::s_openBracket''
+// FUNCTION: 0x00AD0060 `dynamic initializer for 'SmartData::TokenManager::s_closeBracket''
+// FUNCTION: 0x00AD0080 `dynamic initializer for 'SmartData::TokenManager::s_name''
+// FUNCTION: 0x00AD62D0 `dynamic atexit destructor for 'SmartData::TokenManager::s_openBracket''
+// FUNCTION: 0x00AD62E0 `dynamic atexit destructor for 'SmartData::TokenManager::s_closeBracket''
+// FUNCTION: 0x00AD62F0 `dynamic atexit destructor for 'SmartData::TokenManager::s_name''
 
 // From src/Data/0x005C5F70_SmartData_TokenManager_SetRoot.cpp
 // FUNCTION: 0x005C5F70
@@ -130,6 +139,11 @@ void SmartData::TokenStringObserver::UpdateAll(float dt)
     }
 }
 
+inline __declspec(noinline) TokenRoots *RootAttribute::GetValueAddress()
+{
+    return &this->value;
+}
+
 // FUNCTION: 0x005C6550
 unsigned int SmartData::TokenManager::FindKeyOfObject(void *object)
 {
@@ -181,21 +195,12 @@ void SmartData::TokenManager::ClearObject(unsigned int hash)
     }
 }
 
-inline __declspec(noinline) TokenRoots *RootAttribute::GetValueAddress()
-{
-    return &this->value;
-}
-
 // From src/Data/0x005C6750_SmartData_TokenManager_SetPlaceholderObject.cpp
 // FUNCTION: 0x005C6750
 void SmartData::TokenManager::SetPlaceholderObject(unsigned int key)
 {
     SetObject(key, &placeholder);
 }
-
-ECBase::ECString SmartData::TokenManager::s_openBracket(L"[");
-
-ECBase::ECString SmartData::TokenManager::s_closeBracket(L"]");
 
 // FUNCTION: 0x005C6BD0 std::vector<SmartData::TokenPath>::push_back
 
@@ -321,8 +326,6 @@ ECBase::ECString SmartData::TokenManager::ReplaceTokens(const ECBase::ECString &
 
 // The attribute text helper, emitted with its user GetTextInto 0x005C7450 below.
 // FUNCTION: 0x005C7350 IntegerToECString
-
-void EmitFreeFunctionAttrGetTexts(void *p);
 
 // From src/Data/0x005C7440_SmartData_TokenManager_GetName.cpp
 // FUNCTION: 0x005C7440

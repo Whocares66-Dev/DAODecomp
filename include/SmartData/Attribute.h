@@ -341,41 +341,6 @@ void ConvertBoolToString(const unsigned char *value, ECBase::ECString *outString
 
 namespace Detail
 {
-template <template <class> class S, class T> struct StorageAccess
-{
-    static T GetVal(const S<T> *s)
-    {
-        return *s->StoragePtr();
-    }
-    static bool SetVal(S<T> *s, typename AttributeArg<T>::Type newValue)
-    {
-        T *p = s->StoragePtr();
-        if (*p != newValue)
-        {
-            *p = newValue;
-            return true;
-        }
-        return false;
-    }
-};
-
-template <class T> struct StorageAccess<CustomStorage, T>
-{
-    static T GetVal(const CustomStorage<T> *s)
-    {
-        return s->getter != 0 ? s->getter->Call() : T();
-    }
-    static bool SetVal(CustomStorage<T> *s, typename AttributeArg<T>::Type newValue)
-    {
-        if (s->getter != 0 && s->setter != 0 && s->getter->Call() != newValue)
-        {
-            s->setter->Call(newValue);
-            return true;
-        }
-        return false;
-    }
-};
-
 template <class T> struct ValueTraits
 {
     static double ToNumber(const T &)
@@ -618,13 +583,14 @@ template <class T, template <class> class L, template <class> class S, class N>
 T Attribute<T, L, S, N>::Get() const throw()
 {
     __assume(this != 0);
-    return Detail::StorageAccess<S, T>::GetVal(static_cast<const S<T> *>(this));
+    return static_cast<const S<T> *>(this)->value;
 }
 
 template <class T, template <class> class L, template <class> class S, class N>
 T *Attribute<T, L, S, N>::GetValueAddress()
 {
-    return this->StoragePtr();
+    __assume(this != 0);
+    return &static_cast<S<T> *>(this)->value;
 }
 
 template <class T, template <class> class L, template <class> class S, class N>
@@ -745,13 +711,13 @@ bool Attribute<T, L, S, N>::SetFromAttribute(void *other)
 template <class T, template <class> class L, template <class> class S, class N>
 int Attribute<T, L, S, N>::GetMemberCount()
 {
-    return L<T>::GetMemberCountPolicy(this->StoragePtr());
+    return L<T>::GetMemberCountPolicy(&static_cast<S<T> *>(this)->value);
 }
 
 template <class T, template <class> class L, template <class> class S, class N>
 void *Attribute<T, L, S, N>::CreateMemberIterator()
 {
-    return L<T>::CreateMemberIteratorPolicy(this->StoragePtr());
+    return L<T>::CreateMemberIteratorPolicy(&static_cast<S<T> *>(this)->value);
 }
 
 template <class T, template <class> class L, template <class> class S, class N>
@@ -763,7 +729,7 @@ Messages::Observable *Attribute<T, L, S, N>::GetObservable()
 
 template <class T, template <class> class L, template <class> class S, class N> void *Attribute<T, L, S, N>::GetOwner()
 {
-    return L<T>::GetOwnerPolicy(this->StoragePtr());
+    return L<T>::GetOwnerPolicy(&static_cast<S<T> *>(this)->value);
 }
 
 template <class T, template <class> class L, template <class> class S, class N>
@@ -775,8 +741,10 @@ template <class T, template <class> class L, template <class> class S, class N>
 Attribute<T, L, S, N> *Attribute<T, L, S, N>::Set(typename AttributeArg<T>::Type newValue)
 {
     __assume(this != 0);
-    if (Detail::StorageAccess<S, T>::SetVal(static_cast<S<T> *>(this), newValue))
+    S<T> *storage = static_cast<S<T> *>(this);
+    if (storage->value != newValue)
     {
+        storage->value = newValue;
         ObserverNotification::TailCallNotifyObservers(this);
     }
     return this;
@@ -807,13 +775,13 @@ ECBase::ECDynArray<E> Attribute<ECBase::ECDynArray<E>, L, S, N>::Get()
 template <class E, template <class> class L, template <class> class S, class N>
 ECBase::ECDynArray<E> *Attribute<ECBase::ECDynArray<E>, L, S, N>::GetValueAddress()
 {
-    return this->StoragePtr();
+    return &this->value;
 }
 
 template <class E, template <class> class L, template <class> class S, class N>
 ECBase::ECDynArray<E> *Attribute<ECBase::ECDynArray<E>, L, S, N>::GetValueAddressForChange()
 {
-    return this->StoragePtr();
+    return &this->value;
 }
 
 template <class E, template <class> class L, template <class> class S, class N>
@@ -925,13 +893,13 @@ bool Attribute<ECBase::ECDynArray<E>, L, S, N>::SetFromAttribute(void *other)
 template <class E, template <class> class L, template <class> class S, class N>
 int Attribute<ECBase::ECDynArray<E>, L, S, N>::GetMemberCount()
 {
-    return L<T>::GetMemberCountPolicy(this->StoragePtr());
+    return L<T>::GetMemberCountPolicy(&this->value);
 }
 
 template <class E, template <class> class L, template <class> class S, class N>
 void *Attribute<ECBase::ECDynArray<E>, L, S, N>::CreateMemberIterator()
 {
-    return L<T>::CreateMemberIteratorPolicy(this->StoragePtr());
+    return L<T>::CreateMemberIteratorPolicy(&this->value);
 }
 
 template <class E, template <class> class L, template <class> class S, class N>
@@ -944,7 +912,7 @@ Messages::Observable *Attribute<ECBase::ECDynArray<E>, L, S, N>::GetObservable()
 template <class E, template <class> class L, template <class> class S, class N>
 void *Attribute<ECBase::ECDynArray<E>, L, S, N>::GetOwner()
 {
-    return L<T>::GetOwnerPolicy(this->StoragePtr());
+    return L<T>::GetOwnerPolicy(&this->value);
 }
 
 template <class E, template <class> class L, template <class> class S, class N>
@@ -1185,6 +1153,10 @@ void *Attribute<unsigned int, ExplicitObjectIDMemberLookup, InternalStorage, Obs
     unsigned int);
 
 template <> float Attribute<float, NoMemberLookup, CustomStorage, ObserverNotification>::Get() const throw();
+template <> inline float *Attribute<float, NoMemberLookup, CustomStorage, ObserverNotification>::GetValueAddress()
+{
+    return 0;
+}
 template <>
 Attribute<float, NoMemberLookup, CustomStorage, ObserverNotification> *Attribute<float, NoMemberLookup, CustomStorage,
                                                                                  ObserverNotification>::Set(float);

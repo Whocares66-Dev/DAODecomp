@@ -42,8 +42,10 @@ ECBase::ECString s_emptyTokenValue;
 
 // FUNCTION: 0x00AD00A0 `dynamic initializer for 'DAT_00c32620''
 // FUNCTION: 0x00AD00B0 `dynamic initializer for 'DAT_00c32618''
+// FUNCTION: 0x00AD00C0 `dynamic initializer for 'SmartData::TokenStringObserver::s_all''
 // FUNCTION: 0x00AD00E0 `dynamic initializer for 's_emptyTokenValue''
 // FUNCTION: 0x00AD6300 `dynamic atexit destructor for 's_emptyTokenValue''
+// FUNCTION: 0x00AD6310 `dynamic atexit destructor for 'SmartData::TokenStringObserver::s_all''
 
 // FUNCTION: 0x005C7550
 void SmartData::TokenStringObserver::OnNotify(void *attribute)
