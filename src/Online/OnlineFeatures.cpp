@@ -4531,24 +4531,6 @@ DatedRecord &DatedRecord::operator=(const DatedRecord &other)
 
 } // namespace Online
 
-// Direct resize(count) avoids the extra ECDynArrayResizeDefault template pass so
-// AddInItem::AddInItem (0x00485EF0) and AddInRecord::AddInRecord (0x00486170) emit in order.
-template <> ECBase::ECDynArray<PrereqItem>::ECDynArray(unsigned int count)
-{
-    if (count > 0)
-    {
-        this->resize(count);
-    }
-}
-
-template <> ECBase::ECDynArray<PRCItem>::ECDynArray(unsigned int count)
-{
-    if (count > 0)
-    {
-        this->resize(count);
-    }
-}
-
 // FUNCTION: 0x00485EF0
 AddInItem::AddInItem()
     : w00(""), w1c(""), w38(""), w54(""), w70(""), w8c(""), wa8(""), wc4(""), we0(""), wfc(""), w118(""),
