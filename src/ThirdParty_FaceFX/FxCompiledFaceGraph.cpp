@@ -7,6 +7,10 @@
 #include "OC3Ent/Face/FxArrayBaseCopy.h"
 #include "OC3Ent/Face/FxString.h"
 #include "OC3Ent/Face/FxFaceGraphNode.h"
+#include "OC3Ent/Face/FxCombinerNode.h"
+#include "OC3Ent/Face/FxCurrentTimeNode.h"
+#include "OC3Ent/Face/FxDeltaNode.h"
+#include "OC3Ent/Face/FxGenericTargetNode.h"
 #include "OC3Ent/Face/FxUnknown_00A09060.h"
 #include <new>
 #include <math.h>
@@ -43,8 +47,8 @@ static __forceinline FxClass *GetNodeClass()
     return g_fxFaceGraphNodeClass;
 }
 
-// The compiled graph's host hooks (destroy, before and after compiling): empty unless the host installs its own; the
-// exe folds the empty bodies into 0x005BDCF0.
+// The compiled graph's host hooks (destroy, before/after compiling, before/after decompiling): empty unless the host
+// installs its own; the exe folds the empty bodies into 0x005BDCF0.
 static void __cdecl IgnoreCompiledFaceGraph(FxCompiledFaceGraph *)
 {
 }
@@ -59,6 +63,10 @@ void(__cdecl *PTR_NoOp_00C1C084)(FxCompiledFaceGraph *, FxFaceGraph *) = IgnoreF
 
 void(__cdecl *PTR_NoOp_00C1C088)(FxCompiledFaceGraph *, FxFaceGraph *) = IgnoreFaceGraphCompile;
 
+void(__cdecl *PTR_NoOp_00C1C08C)(FxCompiledFaceGraph *, FxFaceGraph *) = IgnoreFaceGraphCompile;
+
+void(__cdecl *PTR_NoOp_00C1C090)(FxCompiledFaceGraph *, FxFaceGraph *) = IgnoreFaceGraphCompile;
+
 template <> inline FxArray<FxFaceGraphNodeUserProperty>::~FxArray()
 {
 }
@@ -71,7 +79,22 @@ template <> __forceinline FxArray<float>::~FxArray()
     capacity = 0;
 }
 
-extern const FxCompiledNodeType g_fxCompiledNodeTypes[9];
+FxObject *FUN_00A15080(); // FxBonePoseNode's create function
+FxObject *FUN_00A17F60(); // FxMorphTargetNode's
+FxObject *FUN_00A18390(); // FxEmotionsWeightNode's
+
+// The compiled face graph's node types (FxCompiledFaceGraphNode::GetCompiledNodeType 0x00A19AC0).
+extern const FxCompiledNodeType g_fxCompiledNodeTypes[9] = {
+    {0, "FxCombinerNode", &FxCombinerNode::Create},
+    {1, "FxDeltaNode", &FxDeltaNode::Create},
+    {2, "FxCurrentTimeNode", &FxCurrentTimeNode::Create},
+    {3, "FxGenericTargetNode", &FxGenericTargetNode::Create},
+    {4, "FxBonePoseNode", &FUN_00A15080},
+    {5, "FxMorphTargetNode", &FUN_00A17F60},
+    {6, "FUnrealFaceFXMaterialParameterNode", 0},
+    {7, "FUnrealFaceFXMorphNode", 0},
+    {8, "FxEmotionsWeightNode", &FUN_00A18390},
+};
 
 // Inserts a string and value into a hash bucket unless it is already present.
 // Folded with FxFaceGraphNodeHash::Insert at 0x00A16010.
@@ -132,7 +155,8 @@ unsigned int FxCompiledFaceGraphHash::CountNonEmpty() const
     return used;
 }
 
-extern const float g_fxUnitRange[2];
+// The compiled graph's operation identities (read by the node evaluation 0x00A19B60).
+extern const float g_fxUnitRange[2] = {0.0f, 1.0f};
 
 static __forceinline FxChannelNodeState &stateAt(FxArray<FxChannelNodeState> *bank, unsigned int index)
 {

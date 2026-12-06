@@ -32,6 +32,12 @@
 #include "Renderer/VertexStreamList.h"
 #include "CSpeedWind.h"
 
+namespace SpeedTree
+{
+float s_lodNearDistanceSq = 400.0f; // 0x00BF73F0
+float s_lodFarDistanceSq = 3600.0f; // 0x00BF73F4
+} // namespace SpeedTree
+
 static Math::PointUA4f s_defaultLightAmbient(0.5f, 0.5f, 0.5f, 1.0f);  // 0x00BF7430
 static Math::PointUA4f s_defaultLightDiffuse(0.5f, 0.5f, 0.5f, 1.0f);  // 0x00BF7440
 static Math::PointUA4f s_defaultLightSpecular(0.5f, 0.5f, 0.5f, 1.0f); // 0x00BF7450

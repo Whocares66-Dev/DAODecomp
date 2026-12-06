@@ -1,4 +1,3 @@
-#include "PCH/FaceFXPCH.h"
 #include <intrin.h>
 #include "OC3Ent/Face/FxClass.h"
 #include <new>
@@ -16,8 +15,6 @@ template <>
 __forceinline FxArray<FxAnim::NamedValue>::FxArray(unsigned int reserve) : FxArrayStorage<FxAnim::NamedValue>(reserve)
 {
 }
-
-extern const double DAT_00B57368;
 
 FxClass *g_fxAnimClass;
 FxClass *g_fxAnimGroupClass;
@@ -91,7 +88,7 @@ void FxAnim::FindBounds()
         float b = high > endTime ? high : endTime;
         endTime = b;
     }
-    if (startTime == 3.4028234663852886e+38 && endTime == DAT_00B57368)
+    if (3.4028234663852886e+38 == startTime && 1.1754943508222875e-38 == endTime)
     {
         startTime = 0.0f;
         endTime = 1.0f;
