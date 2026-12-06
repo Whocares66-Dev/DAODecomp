@@ -2,6 +2,7 @@
 
 #include "Fesl/FeslUnknown_00442DD0.h"
 #include <intrin.h>
+#include <string.h>
 
 namespace Fesl
 {
@@ -26,55 +27,35 @@ class ListenerList
     }
 
     void Notify(Callback callback); // 0x00433210
-    template <class Listener> __declspec(noinline) void Notify(void (Listener::*callback)())
+    template <class Listener> inline void Notify(void (Listener::*callback)())
     {
-        void **end = entries.end();
-        ++dispatchDepth;
-        for (void **entry = entries.begin(); entry != end; ++entry)
-            if (*entry)
-                (static_cast<Listener *>(*entry)->*callback)();
-        if (extraEntry)
-            (static_cast<Listener *>(extraEntry)->*callback)();
-        --dispatchDepth;
+        Callback fn;
+        memcpy(&fn, &callback, sizeof(fn));
+        Notify(fn);
     }
 
-    template <class Listener> __declspec(noinline) void Notify1(void (Listener::*callback)(int), int status)
+    template <class Listener> inline void Notify1(void (Listener::*callback)(int), int status)
     {
-        void **end = entries.end();
-        ++dispatchDepth;
-        for (void **entry = entries.begin(); entry != end; ++entry)
-            if (*entry)
-                (static_cast<Listener *>(*entry)->*callback)(status);
-        if (extraEntry)
-            (static_cast<Listener *>(extraEntry)->*callback)(status);
-        --dispatchDepth;
+        Callback1 fn;
+        memcpy(&fn, &callback, sizeof(fn));
+        Notify1(fn, status);
     }
 
     // The same folded body (0x00438090) for listener slots that take a pointer.
     template <class Listener, class Argument>
-    __declspec(noinline) void Notify1(void (Listener::*callback)(Argument *), Argument *argument)
+    inline void Notify1(void (Listener::*callback)(Argument *), Argument *argument)
     {
-        void **end = entries.end();
-        ++dispatchDepth;
-        for (void **entry = entries.begin(); entry != end; ++entry)
-            if (*entry)
-                (static_cast<Listener *>(*entry)->*callback)(argument);
-        if (extraEntry)
-            (static_cast<Listener *>(extraEntry)->*callback)(argument);
-        --dispatchDepth;
+        Callback1 fn;
+        memcpy(&fn, &callback, sizeof(fn));
+        Notify1(fn, (int)argument);
     }
 
     template <class Listener, class A, class B, class C>
-    __declspec(noinline) void Notify3(void (Listener::*callback)(A, B, C), A a, B b, C c)
+    inline void Notify3(void (Listener::*callback)(A, B, C), A a, B b, C c)
     {
-        void **end = entries.end();
-        ++dispatchDepth;
-        for (void **entry = entries.begin(); entry != end; ++entry)
-            if (*entry)
-                (static_cast<Listener *>(*entry)->*callback)(a, b, c);
-        if (extraEntry)
-            (static_cast<Listener *>(extraEntry)->*callback)(a, b, c);
-        --dispatchDepth;
+        Callback3 fn;
+        memcpy(&fn, &callback, sizeof(fn));
+        Notify3(fn, (int)a, (int)b, (int)c);
     }
 
     unsigned GetCount() const; // 0x00433250
@@ -86,29 +67,19 @@ class ListenerList
 
     // The achievement-listener instantiation folds to the same 0x00437E20 body.
     template <class Listener, class Argument>
-    __declspec(noinline) void Notify2(void (Listener::*callback)(Argument *, int), Argument *argument, int status)
+    inline void Notify2(void (Listener::*callback)(Argument *, int), Argument *argument, int status)
     {
-        void **end = entries.end();
-        ++dispatchDepth;
-        for (void **entry = entries.begin(); entry != end; ++entry)
-            if (*entry)
-                (static_cast<Listener *>(*entry)->*callback)(argument, status);
-        if (extraEntry)
-            (static_cast<Listener *>(extraEntry)->*callback)(argument, status);
-        --dispatchDepth;
+        Callback2 fn;
+        memcpy(&fn, &callback, sizeof(fn));
+        Notify2(fn, (int)argument, status);
     }
 
     template <class Listener, class First, class Second>
-    __declspec(noinline) void Notify2(void (Listener::*callback)(First *, Second *), First *first, Second *second)
+    inline void Notify2(void (Listener::*callback)(First *, Second *), First *first, Second *second)
     {
-        void **end = entries.end();
-        ++dispatchDepth;
-        for (void **entry = entries.begin(); entry != end; ++entry)
-            if (*entry)
-                (static_cast<Listener *>(*entry)->*callback)(first, second);
-        if (extraEntry)
-            (static_cast<Listener *>(extraEntry)->*callback)(first, second);
-        --dispatchDepth;
+        Callback2 fn;
+        memcpy(&fn, &callback, sizeof(fn));
+        Notify2(fn, (int)first, (int)second);
     }
 
     void Notify1(Callback1 callback, int arg);             // 0x00438090

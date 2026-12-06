@@ -1090,7 +1090,11 @@ void ConnectionManagerImpl::vf04(int value)
     if (GetConnectionState() != 5 && dispatcher && value != dispatcher->connectionMode)
     {
         dispatcher->connectionMode = value;
-        stateListeners.Notify1(&ConnectionLifecycleListener::vf08, value);
+        union {
+            void (ConnectionLifecycleListener::*m)(int);
+            ListenerList::Callback1 c;
+        } cb = {&ConnectionLifecycleListener::vf08};
+        stateListeners.Notify1(cb.c, value);
     }
 }
 
@@ -1278,7 +1282,11 @@ void ConnectionStateMachine::NotifyOperationError(int op, int error)
         ListenerList *p = overrideListeners;
         if (!p)
             p = &listeners;
-        p->Notify1(&ConnectionListener::OnDisconnected, error);
+        union {
+            void (ConnectionListener::*m)(int);
+            ListenerList::Callback1 c;
+        } cb = {&ConnectionListener::OnDisconnected};
+        p->Notify1(cb.c, error);
         return;
     }
     if (op == 3)
@@ -1286,7 +1294,11 @@ void ConnectionStateMachine::NotifyOperationError(int op, int error)
         ListenerList *p = overrideListeners;
         if (!p)
             p = &listeners;
-        p->Notify1(&ConnectionListener::vf18, error);
+        union {
+            void (ConnectionListener::*m)(int);
+            ListenerList::Callback1 c;
+        } cb = {&ConnectionListener::vf18};
+        p->Notify1(cb.c, error);
         return;
     }
     if (op == 4)
@@ -1294,7 +1306,11 @@ void ConnectionStateMachine::NotifyOperationError(int op, int error)
         ListenerList *p = overrideListeners;
         if (!p)
             p = &listeners;
-        p->Notify1(&ConnectionListener::OnConnectionLost, error);
+        union {
+            void (ConnectionListener::*m)(int);
+            ListenerList::Callback1 c;
+        } cb = {&ConnectionListener::OnConnectionLost};
+        p->Notify1(cb.c, error);
         return;
     }
     if (op == 5)
@@ -1302,19 +1318,29 @@ void ConnectionStateMachine::NotifyOperationError(int op, int error)
         ListenerList *p = overrideListeners;
         if (!p)
             p = &listeners;
-        p->Notify1(&ConnectionListener::OnTermsOfServiceError, error);
+        union {
+            void (ConnectionListener::*m)(int);
+            ListenerList::Callback1 c;
+        } cb = {&ConnectionListener::OnTermsOfServiceError};
+        p->Notify1(cb.c, error);
         return;
     }
     if (op == 6)
     {
-        (overrideListeners ? overrideListeners : &listeners)
-            ->Notify3(static_cast<ListenerStatus3>(&ConnectionListener::OnLoginFailed), error, 0, 0);
+        union {
+            ListenerStatus3 m;
+            ListenerList::Callback3 c;
+        } cb = {static_cast<ListenerStatus3>(&ConnectionListener::OnLoginFailed)};
+        (overrideListeners ? overrideListeners : &listeners)->Notify3(cb.c, error, 0, 0);
         return;
     }
     if (op == 7)
     {
-        (overrideListeners ? overrideListeners : &listeners)
-            ->Notify3(static_cast<ListenerStatus3>(&ConnectionListener::OnAuthFailed), error, 0, 0);
+        union {
+            ListenerStatus3 m;
+            ListenerList::Callback3 c;
+        } cb = {static_cast<ListenerStatus3>(&ConnectionListener::OnAuthFailed)};
+        (overrideListeners ? overrideListeners : &listeners)->Notify3(cb.c, error, 0, 0);
         return;
     }
     if (op == 8)
@@ -1322,7 +1348,11 @@ void ConnectionStateMachine::NotifyOperationError(int op, int error)
         ListenerList *p = overrideListeners;
         if (!p)
             p = &listeners;
-        p->Notify1(&ConnectionListener::OnPersonaListFailed, error);
+        union {
+            void (ConnectionListener::*m)(int);
+            ListenerList::Callback1 c;
+        } cb = {&ConnectionListener::OnPersonaListFailed};
+        p->Notify1(cb.c, error);
         return;
     }
     if (op == 9)
@@ -1330,7 +1360,11 @@ void ConnectionStateMachine::NotifyOperationError(int op, int error)
         ListenerList *p = overrideListeners;
         if (!p)
             p = &listeners;
-        p->Notify1(&ConnectionListener::OnLoginError, error);
+        union {
+            void (ConnectionListener::*m)(int);
+            ListenerList::Callback1 c;
+        } cb = {&ConnectionListener::OnLoginError};
+        p->Notify1(cb.c, error);
         return;
     }
     if (op == 10)
@@ -1338,7 +1372,11 @@ void ConnectionStateMachine::NotifyOperationError(int op, int error)
         ListenerList *p = overrideListeners;
         if (!p)
             p = &listeners;
-        p->Notify1(&ConnectionListener::vf34, error);
+        union {
+            void (ConnectionListener::*m)(int);
+            ListenerList::Callback1 c;
+        } cb = {&ConnectionListener::vf34};
+        p->Notify1(cb.c, error);
     }
 }
 
@@ -1501,11 +1539,19 @@ void ConnectionState11::vf4C()
     int account = reinterpret_cast<int>(owner->session->account);
     if (clearText != 0)
     {
-        ActiveListeners(owner)->Notify1(&ConnectionListener::vf4C, account);
+        union {
+            void (ConnectionListener::*m)(int);
+            ListenerList::Callback1 c;
+        } cb = {&ConnectionListener::vf4C};
+        ActiveListeners(owner)->Notify1(cb.c, account);
     }
     else
     {
-        ActiveListeners(owner)->Notify1(&ConnectionListener::OnAccountCreated, account);
+        union {
+            void (ConnectionListener::*m)(int);
+            ListenerList::Callback1 c;
+        } cb = {&ConnectionListener::OnAccountCreated};
+        ActiveListeners(owner)->Notify1(cb.c, account);
     }
 }
 
@@ -1523,7 +1569,11 @@ void ConnectionState12::vf4C()
     {
         targets = &owner->listeners;
     }
-    targets->Notify1(&ConnectionListener::OnPersonaListReceived, personas);
+    union {
+        void (ConnectionListener::*m)(void *);
+        ListenerList::Callback1 c;
+    } cb = {&ConnectionListener::OnPersonaListReceived};
+    targets->Notify1(cb.c, (int)personas);
 }
 
 } // namespace Fesl
@@ -1535,8 +1585,11 @@ void ConnectionState13::vf4C()
 {
     ConnectionStateMachine *owner = static_cast<ConnectionStateMachine *>(dispatcher);
     void *list = owner->session->list04;
-    (owner->overrideListeners ? owner->overrideListeners : &owner->listeners)
-        ->Notify2(&ConnectionListener::OnPersonaNameSuggested, list, static_cast<void *>(record));
+    union {
+        void (ConnectionListener::*m)(void *, void *);
+        ListenerList::Callback2 c;
+    } cb = {&ConnectionListener::OnPersonaNameSuggested};
+    (owner->overrideListeners ? owner->overrideListeners : &owner->listeners)->Notify2(cb.c, (int)list, (int)record);
 }
 
 namespace Fesl
@@ -1739,7 +1792,11 @@ int Fesl::ConnectionStateMachine::StartSession()
 {
     static_cast<ServiceRegistrar *>(DAT_00C1DA08->GetSubobject1D8())->InitializeInitTimeServices();
     ListenerList *list = DAT_00C1DA20->GetStateListeners();
-    list->Notify(&ConnectionLifecycleListener::vf04);
+    union {
+        void (ConnectionLifecycleListener::*m)();
+        ListenerList::Callback c;
+    } cb = {&ConnectionLifecycleListener::vf04};
+    list->Notify(cb.c);
     for (unsigned i = 0; i < list->GetCount(); ++i)
     {
         ConnectionLifecycleListener *listener = static_cast<ConnectionLifecycleListener *>(list->entries[i]);
@@ -1755,7 +1812,11 @@ namespace Fesl
 // FUNCTION: 0x00433400
 void ConnectionState7::vf4C()
 {
-    static_cast<ConnectionStateMachine *>(dispatcher)->GetListeners()->Notify(&ConnectionListener::OnConnected);
+    union {
+        void (ConnectionListener::*m)();
+        ListenerList::Callback c;
+    } cb = {&ConnectionListener::OnConnected};
+    static_cast<ConnectionStateMachine *>(dispatcher)->GetListeners()->Notify(cb.c);
 }
 
 // FUNCTION: 0x00433420
@@ -1763,7 +1824,11 @@ void ConnectionState8::OnActivate(const void *value)
 {
     const LoginActivation *activation = static_cast<const LoginActivation *>(value);
     data = (activation ? (activation->type == 3 ? activation : 0) : 0)->data;
-    static_cast<ConnectionStateMachine *>(dispatcher)->GetListeners()->Notify(&ConnectionListener::vf50);
+    union {
+        void (ConnectionListener::*m)();
+        ListenerList::Callback c;
+    } cb = {&ConnectionListener::vf50};
+    static_cast<ConnectionStateMachine *>(dispatcher)->GetListeners()->Notify(cb.c);
 }
 
 // Dispatches slot 20 to the active connection listeners.
@@ -1774,7 +1839,11 @@ void Fesl::ConnectionState8::vf4C()
     ListenerList *listeners = owner->overrideListeners;
     if (!listeners)
         listeners = &owner->listeners;
-    listeners->Notify(&ConnectionListener::vf50);
+    union {
+        void (ConnectionListener::*m)();
+        ListenerList::Callback c;
+    } cb = {&ConnectionListener::vf50};
+    listeners->Notify(cb.c);
 }
 
 // FUNCTION: 0x00433490 Fesl::ConnectionState13::`scalar deleting destructor'
@@ -1794,7 +1863,11 @@ void ConnectionState13::vf44(const NameRequest *source)
 // FUNCTION: 0x00433580
 void ConnectionState15::OnActivate(const void *arg)
 {
-    DAT_00C1DA20->GetStateListeners()->Notify(&ConnectionLifecycleListener::vf10);
+    union {
+        void (ConnectionLifecycleListener::*m)();
+        ListenerList::Callback c;
+    } cb = {&ConnectionLifecycleListener::vf10};
+    DAT_00C1DA20->GetStateListeners()->Notify(cb.c);
 }
 
 // From src/ThirdParty_Fesl/0x004335A0_FUN_004335A0.cpp
@@ -1809,7 +1882,11 @@ void ConnectionState16::vf0C()
         {
             target = &owner->listeners;
         }
-        target->Notify(&ConnectionListener::OnAuthNotReady);
+        union {
+            void (ConnectionListener::*m)();
+            ListenerList::Callback c;
+        } cb = {&ConnectionListener::OnAuthNotReady};
+        target->Notify(cb.c);
         pending = 0;
     }
 }
@@ -1819,7 +1896,11 @@ void ConnectionState18::vf0C()
 {
     if (active && static_cast<ConnectionStateMachine *>(dispatcher)->pendingOps <= 0)
     {
-        DAT_00C1DA20->GetStateListeners()->Notify(&ConnectionLifecycleListener::vf18);
+        union {
+            void (ConnectionLifecycleListener::*m)();
+            ListenerList::Callback c;
+        } cb = {&ConnectionLifecycleListener::vf18};
+        DAT_00C1DA20->GetStateListeners()->Notify(cb.c);
         ConnectionStateMachine *machine = static_cast<ConnectionStateMachine *>(dispatcher);
         if (machine->connectionState || machine->networkState)
         {
@@ -1834,9 +1915,13 @@ void ConnectionState18::vf0C()
         if (!activation.action)
         {
             if (!activation.operation)
-                static_cast<ConnectionStateMachine *>(dispatcher)
-                    ->GetListeners()
-                    ->Notify(&ConnectionListener::OnConnectionClosed);
+            {
+                union {
+                    void (ConnectionListener::*m)();
+                    ListenerList::Callback c;
+                } cb = {&ConnectionListener::OnConnectionClosed};
+                static_cast<ConnectionStateMachine *>(dispatcher)->GetListeners()->Notify(cb.c);
+            }
             else
                 static_cast<ConnectionStateMachine *>(dispatcher)
                     ->NotifyOperationError(activation.operation, activation.errorCode);
@@ -2181,7 +2266,11 @@ void ConnectionStateMachine::EndSession()
         if (handler)
             handler->vf0C();
     }
-    DAT_00C1DA20->GetStateListeners()->Notify(&ConnectionLifecycleListener::vf1C);
+    union {
+        void (ConnectionLifecycleListener::*m)();
+        ListenerList::Callback c;
+    } cb = {&ConnectionLifecycleListener::vf1C};
+    DAT_00C1DA20->GetStateListeners()->Notify(cb.c);
     static_cast<ServiceRegistrar *>(DAT_00C1DA08->GetSubobject1D8())->ShutdownInitTimeServices();
 }
 
@@ -2287,7 +2376,11 @@ static __forceinline void NotifyConnectionReady(Fesl::ListenerList *l)
 void Fesl::ConnectionState5::OnActivate(const void *unused)
 {
     static_cast<ConnectionStateMachine *>(dispatcher)->networkState = 1;
-    DAT_00C1DA20->GetStateListeners()->Notify(&ConnectionLifecycleListener::vf14);
+    union {
+        void (ConnectionLifecycleListener::*m)();
+        ListenerList::Callback c;
+    } cb = {&ConnectionLifecycleListener::vf14};
+    DAT_00C1DA20->GetStateListeners()->Notify(cb.c);
     ListenerList *list = DAT_00C1DA20->GetStateListeners();
     bool ok = true;
     unsigned i = 0;
@@ -3463,7 +3556,11 @@ void ConnectionState7::OnActivate(const void *value)
     const LoginCredentials *login = static_cast<const LoginCredentials *>(value);
     if (!login)
     {
-        machine->GetListeners()->Notify(&ConnectionListener::OnConnected);
+        union {
+            void (ConnectionListener::*m)();
+            ListenerList::Callback c;
+        } cb = {&ConnectionListener::OnConnected};
+        machine->GetListeners()->Notify(cb.c);
         return;
     }
     login = login->type == 2 ? login : 0;
