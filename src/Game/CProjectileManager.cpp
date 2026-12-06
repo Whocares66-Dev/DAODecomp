@@ -33,8 +33,6 @@ namespace std
 {
 template __declspec(noinline) ActiveCursor::pair(); // 0x005389F0
 
-template __declspec(noinline) list<unsigned int>::size_type list<unsigned int>::size() const; // 0x007B51E0
-
 template __declspec(noinline) void list<unsigned int>::push_back(const unsigned int &value); // 0x00698C30
 
 } // namespace std
@@ -289,13 +287,19 @@ CProjectileManager::CProjectileManager() : hitHooks(0), missHooks(0), result4Hoo
     InitTargetHookTables();
 }
 
+template <class T> static __forceinline typename std::list<T>::size_type CallListSize(const std::list<T> *v)
+{
+    __pragma(inline_depth(0)) typename std::list<T>::size_type n = v->size();
+    __pragma(inline_depth(255)) return n;
+}
+
 // From src/Game/0x00679D20_CProjectileManager_Update.cpp
 // FUNCTION: 0x00679D20
 void CProjectileManager::Update(float dt)
 {
     ECBase::ECDynArray<unsigned int> doomed(0);
     ECBase::ECList<unsigned int> *list = &active;
-    doomed.ReserveIfAboveSize(list->size());
+    doomed.ReserveIfAboveSize(CallListSize(list));
     ActiveCursor r;
     unsigned int *p = list->GetFirst(&r);
     unsigned int id = *p;

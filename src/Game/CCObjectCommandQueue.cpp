@@ -37,8 +37,6 @@ typedef ECBase::ECList<Command *>::Cursor CommandCursor;
 
 template __declspec(noinline) std::pair<std::list<Command *>::iterator, bool>::pair();
 
-template __declspec(noinline) std::list<Command *>::size_type std::list<Command *>::size() const;
-
 template __declspec(noinline) std::pair<std::list<SubAction *>::iterator, bool>::pair();
 
 namespace std
