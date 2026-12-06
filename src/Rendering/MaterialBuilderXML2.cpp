@@ -838,6 +838,54 @@ Graphics::MaterialRequiredStreamTemp::~MaterialRequiredStreamTemp()
 {
 }
 
+// folded in the exe with Graphics::MaterialPassTemp::SetPixelShader (0x005093A0)
+void Graphics::MaterialParamTemp::SetDefault(const ECBase::ECString &value)
+{
+    defaultValue = value;
+}
+
+// folded in the exe with Graphics::MaterialPassTemp::SetPixelShader (0x005093A0)
+void Graphics::MaterialEffectParamTemp::SetEffectName(const ECBase::ECString &value)
+{
+    effectName = value;
+}
+
+// folded in the exe with Graphics::MaterialPassTemp::SetVertexShader (0x00509610)
+void Graphics::MaterialParamTemp::SetParamName(const ECBase::ECString &value)
+{
+    name = value;
+}
+
+// folded in the exe with Graphics::MaterialPassTemp::SetVertexShader (0x00509610)
+void Graphics::MaterialEffectParamTemp::SetParamName(const ECBase::ECString &value)
+{
+    name = value;
+}
+
+// folded in the exe with Graphics::MaterialPassTemp::SetVertexShader (0x00509610)
+void Graphics::MaterialInternalParamTemp::SetParamName(const ECBase::ECString &value)
+{
+    name = value;
+}
+
+// folded in the exe with Graphics::MaterialEffectParamTemp::SetEffectID (0x00509F60)
+void Graphics::MaterialPassTemp::SetState(const ECBase::ECString &value)
+{
+    state = value;
+}
+
+// folded in the exe with Graphics::MaterialPassTemp::SetName (0x0050C500)
+void Graphics::MaterialParamTemp::SetType(const ECBase::ECString &value)
+{
+    type = value;
+}
+
+// folded in the exe with Graphics::MaterialPassTemp::SetName (0x0050C500)
+void Graphics::MaterialInternalParamTemp::SetType(const ECBase::ECString &value)
+{
+    type = value;
+}
+
 // FUNCTION: 0x0050A4A0
 void Graphics::MaterialParamTemp::ReadAttributes(const wchar_t **attributes)
 {
@@ -985,6 +1033,8 @@ Graphics::MaterialSemanticTemp::MaterialSemanticTemp() : MaterialBuilderTemp(2)
     semantic = 0;
     logic = 0;
 }
+
+// FUNCTION: 0x0050AD70 ECBase::ECDynArray<Graphics::MaterialBuilderTemp *>::At
 
 // FUNCTION: 0x0050ADA0
 void Graphics::MaterialLogicTestTemp::SetDetail(const ECBase::ECString &value)
@@ -1195,6 +1245,8 @@ void *Graphics::MaterialBuilderXML2::FindParamSet(const wchar_t *name)
     return 0;
 }
 
+// FUNCTION: 0x0050B5A0 ECBase::ECDynArray<Graphics::MaterialBuilderTemp *>::Back
+
 // FUNCTION: 0x0050B8C0
 Graphics::MaterialTechniqueTemp::~MaterialTechniqueTemp()
 {
@@ -1204,6 +1256,8 @@ Graphics::MaterialTechniqueTemp::~MaterialTechniqueTemp()
         delete passes[i];
     }
 }
+
+// FUNCTION: 0x0050BA70 ECBase::ECDynArray<void *>::RemoveAtSwap
 
 // FUNCTION: 0x0050BB20
 Graphics::MaterialLogicTemp::~MaterialLogicTemp()
@@ -1902,42 +1956,6 @@ Graphics::MaterialLogicBlock *Graphics::MaterialLogicTemp::GetBlock()
     return block;
 }
 
-// folded in the exe with Graphics::MaterialPassTemp::SetPixelShader (0x005093A0)
-void Graphics::MaterialParamTemp::SetDefault(const ECBase::ECString &value)
-{
-    defaultValue = value;
-}
-
-// folded in the exe with Graphics::MaterialPassTemp::SetPixelShader (0x005093A0)
-void Graphics::MaterialEffectParamTemp::SetEffectName(const ECBase::ECString &value)
-{
-    effectName = value;
-}
-
-// folded in the exe with Graphics::MaterialPassTemp::SetVertexShader (0x00509610)
-void Graphics::MaterialParamTemp::SetParamName(const ECBase::ECString &value)
-{
-    name = value;
-}
-
-// folded in the exe with Graphics::MaterialPassTemp::SetVertexShader (0x00509610)
-void Graphics::MaterialEffectParamTemp::SetParamName(const ECBase::ECString &value)
-{
-    name = value;
-}
-
-// folded in the exe with Graphics::MaterialPassTemp::SetVertexShader (0x00509610)
-void Graphics::MaterialInternalParamTemp::SetParamName(const ECBase::ECString &value)
-{
-    name = value;
-}
-
-// folded in the exe with Graphics::MaterialEffectParamTemp::SetEffectID (0x00509F60)
-void Graphics::MaterialPassTemp::SetState(const ECBase::ECString &value)
-{
-    state = value;
-}
-
 // folded in the exe with Graphics::MaterialTechniqueTemp::AddPass (0x0050C3D0)
 void Graphics::MaterialLogicTemp::AddPass(unsigned int child)
 {
@@ -1968,18 +1986,6 @@ void Graphics::MaterialTechniqueTemp::SetName(const ECBase::ECString &value)
     name = value;
 }
 
-// folded in the exe with Graphics::MaterialPassTemp::SetName (0x0050C500)
-void Graphics::MaterialParamTemp::SetType(const ECBase::ECString &value)
-{
-    type = value;
-}
-
-// folded in the exe with Graphics::MaterialPassTemp::SetName (0x0050C500)
-void Graphics::MaterialInternalParamTemp::SetType(const ECBase::ECString &value)
-{
-    type = value;
-}
-
 // folded in the exe with 0x00A11390
 ECBase::ECString *Graphics::MaterialPassTemp::vf14()
 {
@@ -1997,9 +2003,3 @@ Graphics::MaterialSemantic *Graphics::MaterialSemanticTemp::GetSemantic()
 {
     return semantic;
 }
-
-// FUNCTION: 0x0050BA70 ECBase::ECDynArray<void *>::RemoveAtSwap
-
-// FUNCTION: 0x0050AD70 ECBase::ECDynArray<Graphics::MaterialBuilderTemp *>::At
-
-// FUNCTION: 0x0050B5A0 ECBase::ECDynArray<Graphics::MaterialBuilderTemp *>::Back

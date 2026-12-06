@@ -148,6 +148,8 @@ unsigned int __cdecl GraphicsStructures::GetVertexStride(VertexElement *elements
     return r;
 }
 
+// FUNCTION: 0x0053B060 ECBase::ECDynArray<unsigned int>::ECDynArray<unsigned int>
+
 // FUNCTION: 0x0053B750
 GraphicsStructures::VertexElement *__cdecl GraphicsStructures::GroupVertexElementsByStream(VertexElement *elements,
                                                                                            unsigned int count)
@@ -177,5 +179,3 @@ GraphicsStructures::VertexElement *__cdecl GraphicsStructures::GroupVertexElemen
     delete[] elements;
     return out;
 }
-
-// FUNCTION: 0x0053B060 ECBase::ECDynArray<unsigned int>::ECDynArray<unsigned int>

@@ -123,7 +123,6 @@ Math::Vector4f g_treeColorLevelTint(1.0f, 1.0f, 1.0f, 1.0f);
 #include "Graphics/MaterialStateEntry.h"
 #include <windows.h>
 #include <vector>
-#include "Math/Matrix4x4f.h"
 #include "Math/Float4.h"
 #include "Renderer/RenderContext.h"
 #include "Renderer/FBFloat32Resource.h"
@@ -936,28 +935,6 @@ void Multithreading::SynchSafePointerListBase::Remove(unsigned int id, bool flag
     }
 }
 
-// the first element and one past the last, or 0 for an empty or unallocated
-// array (the walk in FinishDraw)
-template <class T> __forceinline T *RangeBegin(ECBase::ECDynArray<T> &a)
-{
-    if (a.RawFirst() != 0)
-    {
-        if (a.size() != 0)
-            return &*a.begin();
-    }
-    return 0;
-}
-
-template <class T> __forceinline T *RangeEnd(ECBase::ECDynArray<T> &a)
-{
-    if (a.RawFirst() != 0)
-    {
-        if (a.size() != 0)
-            return &*(a.end() - 1) + 1;
-    }
-    return 0;
-}
-
 // FUNCTION: 0x00538D80
 void Graphics::ISceneInstance::FinishDraw()
 {
@@ -966,7 +943,7 @@ void Graphics::ISceneInstance::FinishDraw()
     emitterManager->vf08();
     Renderer::ClearAuxRenderTargets();
     ECBase::ECDynArray<ISceneSubManager *> *array = (ECBase::ECDynArray<ISceneSubManager *> *)&field54;
-    for (ISceneSubManager **it = RangeBegin(*array); it != RangeEnd(*array); ++it)
+    for (ISceneSubManager **it = array->Begin(); it != array->End(); ++it)
     {
         (*it)->vf08();
     }
@@ -999,6 +976,17 @@ void Graphics::ISceneInstance::UpdateObjects()
             (*it)->UpdateTransforms(0);
             ++it;
         } while (it < e);
+}
+
+// FUNCTION: 0x00538F30 Multithreading::SynchSafePointer<GraphicsStructures::Morph>::Release
+template <> void Multithreading::SynchSafePointer<GraphicsStructures::Morph>::Release()
+{
+    GraphicsStructures::Morph *t = target;
+    if (t != 0)
+    {
+        t->Remove((unsigned int)this, weak);
+    }
+    target = 0;
 }
 
 // FUNCTION: 0x00538FA0
@@ -1530,15 +1518,4 @@ unsigned __int64 Graphics::ISceneInstance::s_terrainCategory;
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void Graphics::ISceneInstance::SetName(wchar_t const *)
 {
-}
-
-// FUNCTION: 0x00538F30 Multithreading::SynchSafePointer<GraphicsStructures::Morph>::Release
-template <> void Multithreading::SynchSafePointer<GraphicsStructures::Morph>::Release()
-{
-    GraphicsStructures::Morph *t = target;
-    if (t != 0)
-    {
-        t->Remove((unsigned int)this, weak);
-    }
-    target = 0;
 }

@@ -13,7 +13,6 @@
 // Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
 template __declspec(noinline) ECBase::PoolString &ECBase::PoolString::assign(const wchar_t *,
                                                                              ECBase::PoolString::size_type);
-// FUNCTION: 0x0050E390 std::vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,ECMemory::StringAllocator<wchar_t>>>::pop_back
 template __declspec(noinline) void std::vector<ECBase::PoolString>::pop_back();
 
 // ReadAttributes and EndElement call out-of-line PoolString::basic_string(const
@@ -107,6 +106,9 @@ void Graphics::MaterialStateBuilderXML2::ReadAttributes(unsigned short **attrs)
     }
 }
 
+// FUNCTION: 0x0050E350 std::vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,ECMemory::StringAllocator<wchar_t> >,std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,ECMemory::StringAllocator<wchar_t> > > >::_Tidy
+// FUNCTION: 0x0050E390 std::vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,ECMemory::StringAllocator<wchar_t>>>::pop_back
+
 // From
 // src/Rendering/0x0050E440_Graphics_MaterialStateBuilderXML2_MaterialStateBuilderXML2.cpp
 // FUNCTION: 0x0050E440
@@ -151,6 +153,8 @@ inline void Graphics::MaterialStateBuilderXML2::EndElement(unsigned short *name)
         }
     }
 }
+
+// FUNCTION: 0x0050EC00 std::vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,ECMemory::StringAllocator<wchar_t> >,std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,ECMemory::StringAllocator<wchar_t> > > >::push_back
 
 // From
 // src/Rendering/0x0050ED30_Graphics_MaterialStateBuilderXML2_MaterialStateBuilderXML2.cpp
@@ -211,6 +215,3 @@ inline Multithreading::SynchSafePointer<Graphics::MaterialState> Graphics::Mater
     flag1C = 0;
     return local;
 }
-
-// FUNCTION: 0x0050E350 std::vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,ECMemory::StringAllocator<wchar_t> >,std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,ECMemory::StringAllocator<wchar_t> > > >::_Tidy
-// FUNCTION: 0x0050EC00 std::vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,ECMemory::StringAllocator<wchar_t> >,std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,ECMemory::StringAllocator<wchar_t> > > >::push_back

@@ -119,27 +119,6 @@ void Graphics::Texture::ReleaseNative()
     UnlockMutex();
 }
 
-// From src/Rendering/0x0053C1D0_Graphics_Texture_Texture.cpp
-// FUNCTION: 0x0053C1D0
-Graphics::Texture::Texture() : Multithreading::SynchSafePointerList<Graphics::Texture>(), mutex14(true, 0)
-{
-    nativeTexture = 0;
-    overrideTexture = 0;
-    ownsNative = true;
-}
-
-// From src/Rendering/0x0053C290_Graphics_Texture_Texture.cpp
-// FUNCTION: 0x0053C290
-Graphics::Texture::~Texture()
-{
-    ReleaseNative();
-}
-
-void Graphics::Texture::SetOverrideTexture(void *tex)
-{
-    overrideTexture = tex;
-}
-
 template <> bool std::vector<Multithreading::SynchSafePointer<void> *>::empty() const;
 
 // FUNCTION: 0x0053C0C0
@@ -160,4 +139,25 @@ template <> Multithreading::SynchSafePointerList<Graphics::Texture>::~SynchSafeP
         ((Multithreading::SynchSafePointer<Graphics::Texture> *)v->Back())->operator=(0);
         v = &self->holders;
     }
+}
+
+// From src/Rendering/0x0053C1D0_Graphics_Texture_Texture.cpp
+// FUNCTION: 0x0053C1D0
+Graphics::Texture::Texture() : Multithreading::SynchSafePointerList<Graphics::Texture>(), mutex14(true, 0)
+{
+    nativeTexture = 0;
+    overrideTexture = 0;
+    ownsNative = true;
+}
+
+// From src/Rendering/0x0053C290_Graphics_Texture_Texture.cpp
+// FUNCTION: 0x0053C290
+Graphics::Texture::~Texture()
+{
+    ReleaseNative();
+}
+
+void Graphics::Texture::SetOverrideTexture(void *tex)
+{
+    overrideTexture = tex;
 }
