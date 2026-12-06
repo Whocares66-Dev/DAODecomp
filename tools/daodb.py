@@ -651,6 +651,12 @@ def names_agree(symbol, address):
     ):
         return True  # 0x0084CBF0 (ID 23068): ECHashMap/StringMap/ResourceMap::Advance (ICF-folded cursor advance over _Hash's std::list at +0x4; annotated in FacialAnimationManager.cpp; misnamed ECBase::ECList<?>::Advance in read-only DAOAddressLibrary)
     if (
+        address == 0x004027F0
+        and got == ["EclipseGame", "LaunchDebugServer"]
+        and want == ["ScriptDebugger", "LaunchDebugServer"]
+    ):
+        return True  # 0x004027F0 (ID 81): __thiscall member of EclipseGame (its only caller 0x00653440 calls it on the game; the body sits among EclipseGame's own in the ECWinApp object, 0x004027E0..0x004028A0); class qualifier written as ScriptDebugger in read-only DAOAddressLibrary
+    if (
         address == 0x005E06A0
         and got == ["ECDynArray", "At"]
         and want == ["ECDynArray", "GetAt"]

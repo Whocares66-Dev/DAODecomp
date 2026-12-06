@@ -831,6 +831,15 @@ void EclipseGame::SetDisplayMode(int width, int height, bool fullscreen)
     platform->SetPendingDisplayMode(width, height, fullscreen);
 }
 
+// FUNCTION: 0x004027F0
+bool EclipseGame::LaunchDebugServer()
+{
+    ECBase::ECString args;
+    ECBase::ECString path(L"utils/DebugServer.exe");
+    static_cast<EngineServices *>(EngineServices::Get())->LaunchProcess(path, args, false);
+    return true;
+}
+
 // From src/App/0x004028A0_EclipseGame_IsInputSuspended.cpp
 // FUNCTION: 0x004028A0
 bool EclipseGame::IsInputSuspended()
