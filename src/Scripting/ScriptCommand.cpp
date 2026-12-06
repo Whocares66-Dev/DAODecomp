@@ -256,7 +256,7 @@ namespace ScriptType = Scripting::ScriptType;
 
 namespace VMError = Scripting::VMError;
 
-template <class T> static __forceinline ScriptVariableTable *GetVariables(T *object, ScriptVariableTable T::*member)
+static __forceinline ScriptVariableTable *GetVariables(CCObject *object, ScriptVariableTable CCObject::*member)
 {
     return &(object->*member);
 }
@@ -645,9 +645,14 @@ __forceinline PositionCopy Subtract(PositionCopy b, PositionCopy a)
     return d;
 }
 
-template <class T> static __forceinline ScriptVariableTable *GetVariables(int object, ScriptVariableTable T::*member)
+static __forceinline ScriptVariableTable *GetVariables(int object, ScriptVariableTable CCArea::*member)
 {
-    return &(reinterpret_cast<T *>(object)->*member);
+    return &(reinterpret_cast<CCArea *>(object)->*member);
+}
+
+static __forceinline ScriptVariableTable *GetVariables(int object, ScriptVariableTable CCModule::*member)
+{
+    return &(reinterpret_cast<CCModule *>(object)->*member);
 }
 
 struct __declspec(align(16)) VectorStorage
