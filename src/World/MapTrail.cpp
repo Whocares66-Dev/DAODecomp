@@ -19,6 +19,8 @@ MapTrailPoint::~MapTrailPoint()
 {
 }
 
+// FUNCTION: 0x0080D430 ECBase::ECDynArray<MapTrailPoint>::At
+
 // From src/World/0x0080D540_MapTrailPoint_LoadFromResource.cpp
 // FUNCTION: 0x0080D540
 void MapTrailPoint::LoadFromResource(Gff4::StructReader *resourceStruct)
@@ -92,5 +94,3 @@ void MapTrail::LoadFromResource(Gff4::StructReader *resourceStruct)
         points.push_back(p);
     }
 }
-
-// FUNCTION: 0x0080D430 ECBase::ECDynArray<MapTrailPoint>::At

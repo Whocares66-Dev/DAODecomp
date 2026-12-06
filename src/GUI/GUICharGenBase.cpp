@@ -364,6 +364,22 @@ void GUI::GUICharGenBase::RegisterMessageHandlers()
     self->RegisterHandler_AutoLevelUpMessage();
 }
 
+// FUNCTION: 0x007FD330 MessageFactoryRegistry::RegisterText<CharGenStartMessage>
+
+// FUNCTION: 0x007FD3F0 MessageFactoryRegistry::RegisterText<ResetMessage>
+
+// FUNCTION: 0x007FD4B0 MessageFactoryRegistry::RegisterText<CharGenEndMessage>
+
+// FUNCTION: 0x007FD570 MessageFactoryRegistry::RegisterText<CharGenAssignAttributeMessage>
+
+// FUNCTION: 0x007FD630 MessageFactoryRegistry::RegisterText<CharGenAssignAbilityMessage>
+
+// FUNCTION: 0x007FD6F0 MessageFactoryRegistry::RegisterText<AutoLevelUpMessage>
+
+// FUNCTION: 0x007FD7B0 MessageFactoryRegistry::RegisterText<LoadSeededCharactersMessage>
+
+// FUNCTION: 0x007FD870 MessageFactoryRegistry::RegisterText<UpdatePaperDollFromSeededCharacterMessage>
+
 namespace GUI
 {
 // FUNCTION: 0x007FD930
@@ -393,19 +409,3 @@ void GUICharGenBase::Close()
     GUIScene::Close();
 }
 } // namespace GUI
-
-// FUNCTION: 0x007FD330 MessageFactoryRegistry::RegisterText<CharGenStartMessage>
-
-// FUNCTION: 0x007FD3F0 MessageFactoryRegistry::RegisterText<ResetMessage>
-
-// FUNCTION: 0x007FD4B0 MessageFactoryRegistry::RegisterText<CharGenEndMessage>
-
-// FUNCTION: 0x007FD570 MessageFactoryRegistry::RegisterText<CharGenAssignAttributeMessage>
-
-// FUNCTION: 0x007FD630 MessageFactoryRegistry::RegisterText<CharGenAssignAbilityMessage>
-
-// FUNCTION: 0x007FD6F0 MessageFactoryRegistry::RegisterText<AutoLevelUpMessage>
-
-// FUNCTION: 0x007FD7B0 MessageFactoryRegistry::RegisterText<LoadSeededCharactersMessage>
-
-// FUNCTION: 0x007FD870 MessageFactoryRegistry::RegisterText<UpdatePaperDollFromSeededCharacterMessage>

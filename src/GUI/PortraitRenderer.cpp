@@ -101,6 +101,17 @@ static __forceinline Vector3f Cartesian(const Math::Vector4f &point)
     return Vector3f(inverseW * point.x, point.y * inverseW, inverseW * point.z);
 }
 
+struct __declspec(align(16)) AlignedVector3 : Vector3
+{
+    float pad;
+    __forceinline AlignedVector3()
+    {
+    }
+    __forceinline AlignedVector3(float x_, float y_, float z_) : Vector3(x_, y_, z_)
+    {
+    }
+};
+
 // FUNCTION: 0x007F3130
 void PortraitRenderer::PlaceCamera(float pitch, float facing, float distance, float verticalOffset,
                                    float horizontalOffset, float lightX, float lightY, float lightZ)
@@ -155,16 +166,6 @@ void PortraitRenderer::PlaceCamera(float pitch, float facing, float distance, fl
     }
 
     {
-        struct __declspec(align(16)) AlignedVector3 : Vector3
-        {
-            float pad;
-            __forceinline AlignedVector3()
-            {
-            }
-            __forceinline AlignedVector3(float x_, float y_, float z_) : Vector3(x_, y_, z_)
-            {
-            }
-        };
         float sine, cosine;
         Vector3f position;
         position.x = 0.0;

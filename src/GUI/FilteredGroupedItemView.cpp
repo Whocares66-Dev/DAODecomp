@@ -245,13 +245,13 @@ FilteredGroupedItemView::FilteredGroupedItemView(void *itemSource)
 inline DAO_IMPLEMENT_CLASS_INFO(FilteredGroupedItemView, SmartData::SmartObject::StaticClassInfo());
 
 // FUNCTION: 0x007FB1A0
-Messages::ClassInfo *FilteredGroupedItemView::GetClassInfo()
+inline Messages::ClassInfo *FilteredGroupedItemView::GetClassInfo()
 {
     return StaticClassInfo();
 }
 
 // FUNCTION: 0x007FB1B0
-void FilteredGroupedItemView::RegisterClass()
+inline void FilteredGroupedItemView::RegisterClass()
 {
     Messages::ClassInfo *info = StaticClassInfo();
     if (info->id == -1)

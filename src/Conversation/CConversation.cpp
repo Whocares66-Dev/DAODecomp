@@ -4,6 +4,7 @@
 // CConversation.cpp (named by the exe's .\CConversation.cpp log string): the original translation unit of the object
 // 0x007EED30..0x007F2FF0 (tools/tu_map.py), functions in exe order (tools/tu_restore.py).
 
+#include "PCH/CorePCH.h"
 #include "Gff4/Block.h"
 #include "ConversationFile.h"
 #include "Gff4/StructReader.h"
@@ -1199,6 +1200,7 @@ bool Conversation::IsLineAvailable(unsigned int line)
     return underLimit;
 }
 
+// FUNCTION: 0x007F0E80 ECBase::ECDynArray<Conversation::Participant>::RemoveAt
 template <>
 inline __declspec(noinline) void ECBase::ECDynArray<Conversation::Participant>::RemoveAt(unsigned int index);
 
@@ -1364,7 +1366,6 @@ void Conversation::RemoveParticipant(unsigned int creatureId)
     }
 }
 
-// FUNCTION: 0x007F0E80
 template <> inline __declspec(noinline) void ECBase::ECDynArray<Conversation::Participant>::RemoveAt(unsigned int index)
 {
     typedef std::vector<Conversation::Participant>::iterator It;

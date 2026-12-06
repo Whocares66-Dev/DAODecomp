@@ -51,8 +51,8 @@ void LookAt::PartConfig::Load(C2DASource *gdaTable, unsigned int rowId)
     *p8 = pmin;
     float pmax = (float)(*p9 * k);
     *p9 = pmax;
-    *p2 = (float)cos((float)((float)(*p2 * k) * 0.5));
-    *p3 = (float)cos((float)((float)(*p3 * k) * 0.5));
+    *p2 = cosf((float)((float)(*p2 * k) * 0.5));
+    *p3 = cosf((float)((float)(*p3 * k) * 0.5));
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
     *p4 = MIN(MAX(y, 0.0f), ymax);
@@ -71,20 +71,20 @@ void __cdecl LookAt::ApplyDegreeTuning()
     {
         LookAt::s_partConfigs[0].minSpeed = LookAt::s_limitsRadians[0] * 0.017453279346227646;
         LookAt::s_partConfigs[0].maxSpeed = LookAt::s_limitsRadians[1] * 0.017453279346227646;
-        LookAt::s_partConfigs[0].slowCos = cos((float)(LookAt::s_limitsRadians[2] * 0.017453279346227646 * 0.5));
-        LookAt::s_partConfigs[0].fastCos = cos((float)(LookAt::s_limitsRadians[3] * 0.017453279346227646 * 0.5));
+        LookAt::s_partConfigs[0].slowCos = cosf((float)(LookAt::s_limitsRadians[2] * 0.017453279346227646 * 0.5));
+        LookAt::s_partConfigs[0].fastCos = cosf((float)(LookAt::s_limitsRadians[3] * 0.017453279346227646 * 0.5));
         LookAt::s_partConfigs[0].maxAllowedYaw = LookAt::s_limitsRadians[4] * 0.017453279346227646;
         LookAt::s_partConfigs[0].maxAllowedPitch = LookAt::s_limitsRadians[5] * 0.017453279346227646;
         LookAt::s_partConfigs[1].minSpeed = LookAt::s_limitsRadians[6] * 0.017453279346227646;
         LookAt::s_partConfigs[1].maxSpeed = LookAt::s_limitsRadians[7] * 0.017453279346227646;
-        LookAt::s_partConfigs[1].slowCos = cos((float)(LookAt::s_limitsRadians[8] * 0.017453279346227646 * 0.5));
-        LookAt::s_partConfigs[1].fastCos = cos((float)(LookAt::s_limitsRadians[9] * 0.017453279346227646 * 0.5));
+        LookAt::s_partConfigs[1].slowCos = cosf((float)(LookAt::s_limitsRadians[8] * 0.017453279346227646 * 0.5));
+        LookAt::s_partConfigs[1].fastCos = cosf((float)(LookAt::s_limitsRadians[9] * 0.017453279346227646 * 0.5));
         LookAt::s_partConfigs[1].maxAllowedYaw = LookAt::s_limitsRadians[10] * 0.017453279346227646;
         LookAt::s_partConfigs[1].maxAllowedPitch = LookAt::s_limitsRadians[11] * 0.017453279346227646;
         LookAt::s_partConfigs[2].minSpeed = LookAt::s_limitsRadians[12] * 0.017453279346227646;
         LookAt::s_partConfigs[2].maxSpeed = LookAt::s_limitsRadians[13] * 0.017453279346227646;
-        LookAt::s_partConfigs[2].slowCos = cos((float)(LookAt::s_limitsRadians[14] * 0.017453279346227646 * 0.5));
-        LookAt::s_partConfigs[2].fastCos = cos((float)(LookAt::s_limitsRadians[15] * 0.017453279346227646 * 0.5));
+        LookAt::s_partConfigs[2].slowCos = cosf((float)(LookAt::s_limitsRadians[14] * 0.017453279346227646 * 0.5));
+        LookAt::s_partConfigs[2].fastCos = cosf((float)(LookAt::s_limitsRadians[15] * 0.017453279346227646 * 0.5));
         LookAt::s_partConfigs[2].maxAllowedYaw = LookAt::s_limitsRadians[16] * 0.017453279346227646;
         LookAt::s_partConfigs[2].maxAllowedPitch = LookAt::s_limitsRadians[17] * 0.017453279346227646;
     }
