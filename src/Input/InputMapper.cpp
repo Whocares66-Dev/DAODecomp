@@ -2,21 +2,11 @@
 // (tools/tu_restore.py).
 
 #include "PCH/CorePCH.h"
-#include "InputMapper.h"
 #include "MapWithDescriptor.h"
 #include "InputWord.h"
-#include "InputCode.h"
 #include "Input/DeviceStates.h"
 #include "MessageRegistry.h"
 #include "RawInputMessage.h"
-#include "InputNames.h"
-#include "CRules.h"
-#include "GdaStore.h"
-#include "C2DASource.h"
-#include "LocString.h"
-#include "WStringMap.h"
-#include "ECBase/ECString.h"
-#include "ECBase/ECList.h"
 #include "InputModes.h"
 #include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
@@ -52,13 +42,10 @@ static __forceinline const unsigned int *KeyWordPtr(const InputMapper::KeyWord &
     return &kw.word;
 }
 
-#include "ECInput/Event.h"
-#include "Messages/Message.h"
-
 // FUNCTION: 0x0087B970
 int InputMapper::IsKeyValidForEntry(unsigned index, unsigned *key)
 {
-    Entry &entry = *texts.GetOrDefault(index);
+    Entry &entry = texts[index];
     if (*key != 0)
     {
         unsigned state = entry.state;
@@ -117,7 +104,7 @@ void InputMapper::CollectMessages(ECBase::ECList<unsigned int> *entries, std::ve
     entries->GetFirst(&it);
     while (it.second)
     {
-        ECBase::ECString text(texts.GetOrDefault(CurrentIndex(entries, &it))->text);
+        ECBase::ECString text(texts[CurrentIndex(entries, &it)].text);
         if (InputModes::Get()->AllowsText(text))
         {
             Messages::Message *message = Messages::FromBindingText(text);
@@ -210,11 +197,11 @@ __forceinline void InputMapper::DispatchMapped(ECBase::ECDynArray<ECInput::Event
 {
     for (unsigned int i = 0; i < events.size(); ++i)
     {
-        KeyWord key = events.GetOrDefault(i)->GetKeyWord();
+        KeyWord key = events[i].GetKeyWord();
         if (byKeyWithModifiers.entries.find(key) != byKeyWithModifiers.entries.end())
             CollectMessages(&byKeyWithModifiers.entries[key], &messages);
 
-        KeyWord unmodified = events.GetOrDefault(i)->GetKeyWord().StripModifiers();
+        KeyWord unmodified = events[i].GetKeyWord().StripModifiers();
         if (byKeyWithoutModifiers.entries.find(unmodified) != byKeyWithoutModifiers.entries.end())
             CollectMessages(&byKeyWithoutModifiers.entries[unmodified], &messages);
     }
@@ -238,7 +225,7 @@ void InputMapper::Dispatch()
         static RawInputMessage s_rawInputMessage;
         for (unsigned int i = 0; i < events.size(); ++i)
         {
-            s_rawInputMessage.inputWord = events.GetOrDefault(i)->GetKeyWord().word;
+            s_rawInputMessage.inputWord = events[i].GetKeyWord().word;
             Messages::Send(&s_rawInputMessage, receiver);
         }
     }

@@ -5,18 +5,9 @@
 #ifndef WIN32
 #define WIN32
 #endif
-#include <windows.h>
-#include <fmod.hpp>
-#include <fmod_event.hpp>
-#include <math.h>
-#include <new>
 
 #include "EclipsePrivate/CContentBank.h"
 #include "EclipsePrivate/CMusicThemeContent.h"
-#include "EclipsePrivate/ReverbChannelGroup.h"
-#include "ECBase/ECDynArray.h"
-#include "ECMemory/Pools.h"
-#include <memory>
 
 typedef Map<int, ECBase::ECDynArray<int> *>::Tree OwnedVectorTree;
 typedef Map<int, int>::Tree IntTree;

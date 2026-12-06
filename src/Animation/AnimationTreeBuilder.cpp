@@ -1,13 +1,9 @@
-// The original translation unit of the object 0x008169F0..0x00818680 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x008169F0..0x00818490 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
 #include "PCH/AnimationPCH.h"
 #include "Animation/AnimationTreeBuilder.h"
-#include "Gff4/FlatFile.h"
 #include "Gff4/FlatRef.h"
-#include <stdlib.h>
-#include <string.h>
-#include <wchar.h>
 #include <intrin.h>
 
 template __declspec(noinline) void std::vector<Animation::AnimationTreeBuilder::Node>::resize(
@@ -21,33 +17,8 @@ template __declspec(noinline) void std::vector<unsigned int>::resize(unsigned in
 template __forceinline void std::vector<Animation::AnimationTreeBuilder::Node>::push_back(
     const Animation::AnimationTreeBuilder::Node &);
 
-#include "Animation/KeyTrack.h"
-
-typedef Animation::Animation AnimationController;
-
-extern "C" void *memcpy(void *dst, const void *src, size_t count);
-
-__forceinline float FastRecip(float x)
-{
-    float rc;
-    _mm_store_ss(&rc, _mm_rcp_ss(_mm_load_ss(&x)));
-    rc = (float)(rc * (2.0 - rc * x));
-    return rc;
-}
-
-#include "Animation/ModelAnimationNode.h"
-#include <xmmintrin.h>
-#include "Quaternion.h"
-
 namespace Animation
 {
-void __cdecl DecodeRotation32(unsigned int packed, float *out);
-
-void __cdecl DecodeRotation48(unsigned short *packed, float *out);
-
-void __cdecl DecodeRotation64(unsigned __int64 packed, float *out);
-
-typedef Animation::KeyTrack KeyTrack;
 
 // FUNCTION: 0x008169F0
 AnimationTreeBuilder::Node::Node(const Node &other) : name(other.name), text(other.text)
@@ -322,69 +293,6 @@ bool AnimationTreeBuilder::WriteGff(void **outData, unsigned int *outSize, unsig
 }
 
 } // namespace Animation
-
-// From src/Animation/0x00818490_Animation_KeyTrack_FindKeyPair.cpp
-// FUNCTION: 0x00818490
-void AnimationController::KeyTrack::FindKeyPair(void *key0, void *key1, float *blend, unsigned short time,
-                                                unsigned short *cache)
-{
-    unsigned short idx = *cache;
-    unsigned short *p7 = Key(idx);
-    unsigned short *p5 = Key((idx + 1) % (unsigned int)count);
-    int sd = (int)time - (int)*p7;
-    if ((0x7fff < abs(sd)) ^ (sd < 0))
-    {
-        if (time > *p7)
-        {
-            idx = (unsigned short)(count - 1);
-            p5 = p7;
-            p7 = Key(idx);
-        }
-        while (idx > 0 && *p7 > time)
-        {
-            --idx;
-            p5 = p7;
-            p7 = Key(idx);
-        }
-    }
-    else
-    {
-        if (time < *p7)
-        {
-            p5 = p7;
-            p7 = (unsigned short *)data;
-            idx = 0;
-        }
-        while ((int)(idx + 1) < count && *p7 < time)
-        {
-            ++idx;
-            p5 = p7;
-            p7 = Key(idx);
-        }
-    }
-    float b = (float)((int)time - (int)*p5) * FastRecip((float)((int)*p7 - (int)*p5));
-    memcpy(key0, p5 + 1, stride - 2);
-    memcpy(key1, p7 + 1, stride - 2);
-    *blend = b;
-    *cache = idx;
-}
-
-// FUNCTION: 0x00818630
-void *Animation::ModelAnimationNode::GetKeys()
-{
-    return &keyTrack;
-}
-
-// From
-// src/Animation/0x00818640_Animation_ModelAnimationNode_GetMemoryFootprint.cpp
-// FUNCTION: 0x00818640
-void Animation::ModelAnimationNode::GetMemoryFootprint(int *bytes, int *other)
-{
-    *bytes = 0;
-    *other = 0;
-    *bytes = *bytes + 0x20;
-    *bytes = *bytes + wcslen(name) * 2;
-}
 
 // FUNCTION: 0x006285F0 ECBase::ECDynArray<unsigned int>::Back
 

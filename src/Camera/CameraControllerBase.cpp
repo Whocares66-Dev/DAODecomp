@@ -3,19 +3,12 @@
 
 #include "Angle.h"
 #include "CameraRig.h"
-#include "CCCreature.h"
 #include "CCModule.h"
-#include "CGameObject.h"
 #include "CClientExoApp.h"
-#include "CClientOptions.h"
 #include "EclipseGame.h"
 #include "Input.h"
 #include "Rect.h"
-#include "Math/Vector3.h"
-#include "Math/Vector4f.h"
 #include "TutorialControl.h"
-#include <intrin.h>
-#include <math.h>
 
 extern const double g_cameraYawOffsetDegrees = 270.0;
 

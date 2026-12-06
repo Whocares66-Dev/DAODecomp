@@ -7,20 +7,13 @@
 // its strings, shader pointers and stream array with no unwind frame.
 #include "PCH/GraphicsPCH.h"
 #include "BinkVideo.h"
-#include "Graphics/GraphicsDriver.h"
-#include "Graphics/MaterialShader.h"
 #include "Graphics/MaterialShaderManager.h"
 #include "Graphics/MaterialPixelShader.h"
 #include "Graphics/MaterialVertexShader.h"
 #include "GraphicsStructures/VertexElement.h"
 #include "Renderer/VertexStreamList.h"
-#include "ECBase/ECString.h"
-#include "ECBase/ECDynArray.h"
 #include "Graphics/Texture2D.h"
 #include "D3DDriver/D3DVertexStreamDriver.h"
-#include "Multithreading/SynchSafePointer.h"
-#include <windows.h>
-#include <string.h>
 
 typedef Multithreading::SynchSafePointer<Graphics::MaterialShader> ShaderPointer;
 
@@ -69,9 +62,7 @@ int s_noAlphaPsCbplane;
 } // namespace BinkVideo
 
 #include "PCH/CorePCH.h"
-#include "Multithreading/ScopedLock.h"
 #include "Multithreading/SynchSafeDeleteQueue.h"
-#include "Multithreading/SynchSafePointerListBase.h"
 
 // From src/Video/0x004D68D0_BinkVideo_DestroyPlaneTextures.cpp
 // FUNCTION: 0x004D68D0

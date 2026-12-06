@@ -2,18 +2,9 @@
 // (tools/tu_restore.py).
 
 #include "PCH/AnimationPCH.h"
-#include <math.h>
-#include <xmmintrin.h>
-#include "SyncAlign.h"
-#include "CCCreature.h"
 #include "CAppearance.h"
 #include "CClientExoApp.h"
-#include "AnimBase.h"
 #include "AnimModelLods.h"
-#include "CRules.h"
-#include "GraphicsStructures/Object.h"
-#include "Graphics/IBaseObject.h"
-#include "ECBase/ECString.h"
 #include "GraphicsStructures/ObjectNode.h"
 
 template <> unsigned int SmartData::Attribute<unsigned int>::Get() const throw();

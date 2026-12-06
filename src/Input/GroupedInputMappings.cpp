@@ -3,7 +3,6 @@
 
 #include "PCH/CorePCH.h"
 #include "Input.h"
-#include <windows.h>
 #include "Eclipse/GroupedInputMappings.h"
 #include "InputWord.h"
 #include "InputMapper.h"
@@ -15,7 +14,6 @@ extern Input *g_input;
 #include "EnableKeyRemappingMessage.h"
 #include "IniFile.h"
 #include "RawInputMessage.h"
-#include "LocString.h"
 #include "MessageRegistry.h"
 #include "OnlineFeatures.h"
 #include "SmartData/TokenManager.h"
@@ -28,7 +26,6 @@ inline IniFile::~IniFile()
 }
 
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#include "Messages/Private/MessageHandler.h"
 
 Eclipse::GroupedInputMappings *g_groupedInputMappings;
 
@@ -36,12 +33,8 @@ inline Messages::Private::MessageHandler::MessageHandler()
 {
 }
 
-#include <string.h>
 #include "MapWithDescriptor.h"
-#include "ECBase/ECDynArray.h"
-#include "ECBase/ECString.h"
 #include "D3DDriver/ShaderMember.h"
-#include "ECBase/ECDynArrayOps.h"
 
 using namespace ECBase;
 
@@ -591,13 +584,13 @@ bool Eclipse::GroupedInputMappings::GroupedInputs::IsKeyValid(unsigned int *key)
     for (; i < firstKeyMappings.size(); i++)
     {
         unsigned char r;
-        if ((*firstKeyMappings.GetOrDefault(i)).isMapper)
+        if (firstKeyMappings[i].isMapper)
         {
-            r = InputMapper::Get()->IsKeyValidForEntry((*firstKeyMappings.GetOrDefault(i)).mappingIndex, key);
+            r = InputMapper::Get()->IsKeyValidForEntry(firstKeyMappings[i].mappingIndex, key);
         }
         else
         {
-            r = Input::Get()->IsKeyValidForBinding(&(*firstKeyMappings.GetOrDefault(i)).inputIndex, key);
+            r = Input::Get()->IsKeyValidForBinding(&firstKeyMappings[i].inputIndex, key);
         }
         if (anyMappingValid)
         {
@@ -612,13 +605,13 @@ bool Eclipse::GroupedInputMappings::GroupedInputs::IsKeyValid(unsigned int *key)
     for (; i < secondKeyMappings.size(); i++)
     {
         unsigned char r;
-        if ((*secondKeyMappings.GetOrDefault(i)).isMapper)
+        if (secondKeyMappings[i].isMapper)
         {
-            r = InputMapper::Get()->IsKeyValidForEntry((*secondKeyMappings.GetOrDefault(i)).mappingIndex, key);
+            r = InputMapper::Get()->IsKeyValidForEntry(secondKeyMappings[i].mappingIndex, key);
         }
         else
         {
-            r = Input::Get()->IsKeyValidForBinding(&(*secondKeyMappings.GetOrDefault(i)).inputIndex, key);
+            r = Input::Get()->IsKeyValidForBinding(&secondKeyMappings[i].inputIndex, key);
         }
         if (anyMappingValid)
         {
@@ -675,12 +668,12 @@ ECBase::ECString Eclipse::GroupedInputMappings::TakeKey(int *key)
         do
         {
             int word;
-            if (*(*actions.GetOrDefault(i))->GetKeyWord(&word, slot) == *key)
+            if (*actions[i]->GetKeyWord(&word, slot) == *key)
             {
                 InputWord none;
                 none.value = 0;
-                (*actions.GetOrDefault(i))->SetKey(none, slot);
-                result = (*actions.GetOrDefault(i))->GetName();
+                actions[i]->SetKey(none, slot);
+                result = actions[i]->GetName();
             }
             ++slot;
         } while (slot <= 1);
@@ -697,9 +690,9 @@ void Eclipse::GroupedInputMappings::ClearKeys()
     {
         InputWord none;
         none.value = 0;
-        (*actions.GetOrDefault(i))->SetKey(none, 0);
+        actions[i]->SetKey(none, 0);
         none.value = 0;
-        (*actions.GetOrDefault(i))->SetKey(none, 1);
+        actions[i]->SetKey(none, 1);
         ++i;
     }
     attrMap.NotifyObservers();
@@ -972,7 +965,7 @@ Eclipse::GroupedInputMappings::~GroupedInputMappings()
 }
 
 // FUNCTION: 0x00894B70
-Messages::ClassInfo *Eclipse::GroupedInputMappings::GetClassInfo()
+inline Messages::ClassInfo *Eclipse::GroupedInputMappings::GetClassInfo()
 {
     return StaticClassInfo();
 }
@@ -1128,30 +1121,30 @@ void Eclipse::GroupedInputMappings::LoadFromConfig(const ECBase::ECString &fileN
     IniFile ini;
     for (unsigned int i = 0; i < actions.size(); ++i)
     {
-        if (!(*actions.GetOrDefault(i))->hiddenFromIni)
+        if (!actions[i]->hiddenFromIni)
         {
             ECBase::ECString val0(L"");
             ECBase::ECString val1(L"");
             unsigned int missing = 0;
-            if (ini.ReadIniString(val0, fileName, L"Key Bindings", (*actions.GetOrDefault(i))->GetName() + L"_0"))
+            if (ini.ReadIniString(val0, fileName, L"Key Bindings", actions[i]->GetName() + L"_0"))
             {
                 TakeKey((int *)InputWord().Parse(&val0));
-                (*actions.GetOrDefault(i))->SetKey(*reinterpret_cast<InputWord *>(InputWord().Parse(&val0)), 0);
+                actions[i]->SetKey(*reinterpret_cast<InputWord *>(InputWord().Parse(&val0)), 0);
             }
             else
             {
                 missing = 1;
             }
-            if (ini.ReadIniString(val1, fileName, L"Key Bindings", (*actions.GetOrDefault(i))->GetName() + L"_1"))
+            if (ini.ReadIniString(val1, fileName, L"Key Bindings", actions[i]->GetName() + L"_1"))
             {
                 TakeKey((int *)InputWord().Parse(&val1));
-                (*actions.GetOrDefault(i))->SetKey(*reinterpret_cast<InputWord *>(InputWord().Parse(&val1)), 1);
+                actions[i]->SetKey(*reinterpret_cast<InputWord *>(InputWord().Parse(&val1)), 1);
             }
             else
             {
                 missing |= 2;
             }
-            GroupedInputs *g = *actions.GetOrDefault(i);
+            GroupedInputs *g = actions[i];
             g->keysToSave = missing;
         }
     }
@@ -1164,26 +1157,24 @@ void Eclipse::GroupedInputMappings::SaveToConfig(const ECBase::ECString &fileNam
     bool wrote = false;
     for (unsigned int i = 0; i < actions.size(); ++i)
     {
-        if (!(*actions.GetOrDefault(i))->hiddenFromIni)
+        if (!actions[i]->hiddenFromIni)
         {
             InputWord key0;
-            (*actions.GetOrDefault(i))->GetKeyWord((int *)&key0, 0);
+            actions[i]->GetKeyWord((int *)&key0, 0);
             InputWord key1;
-            (*actions.GetOrDefault(i))->GetKeyWord((int *)&key1, 1);
-            unsigned int keys = (*actions.GetOrDefault(i))->keysToSave;
+            actions[i]->GetKeyWord((int *)&key1, 1);
+            unsigned int keys = actions[i]->keysToSave;
             if (keys & 1)
             {
-                ini.WriteIniString(key0.ToIniText(), fileName, L"Key Bindings",
-                                   (*actions.GetOrDefault(i))->GetName() + L"_0");
+                ini.WriteIniString(key0.ToIniText(), fileName, L"Key Bindings", actions[i]->GetName() + L"_0");
                 wrote = true;
             }
             if (keys & 2)
             {
-                ini.WriteIniString(key1.ToIniText(), fileName, L"Key Bindings",
-                                   (*actions.GetOrDefault(i))->GetName() + L"_1");
+                ini.WriteIniString(key1.ToIniText(), fileName, L"Key Bindings", actions[i]->GetName() + L"_1");
                 wrote = true;
             }
-            (*actions.GetOrDefault(i))->keysToSave = 0;
+            actions[i]->keysToSave = 0;
         }
     }
     if (EclipseGame::Get() != 0 && wrote)

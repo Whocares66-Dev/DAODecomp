@@ -3,22 +3,12 @@
 #define NOMINMAX
 #endif
 
-#include <limits>
-#include "ECBase/ECDynArray.h"
-
 // The executable calls the vector's resize and cleanup out of line.
 template __declspec(noinline) void std::vector<unsigned int>::resize(size_type);
 
 #include "AnimBaseWield.h"
 #include "AnimModelLods.h"
-#include "CRules.h"
-#include "ECBase/ECString.h"
-#include "Graphics/IBaseObject.h"
-#include "Graphics/IRenderableNode.h"
 #include "Graphics/ISceneInstance.h"
-#include "Graphics/MaterialObjectInstance.h"
-#include "GraphicsStructures/Object.h"
-#include "GraphicsStructures/ObjectNode.h"
 #include "GraphicsStructures/ObjectNodeWeapontrail.h"
 #include "Physics/PhysicsObject.h"
 

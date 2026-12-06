@@ -5,22 +5,13 @@
 #include "CameraRig.h"
 #include "Angle.h"
 #include "CameraControllerExplore.h"
-#include "CameraRigBehaviour.h"
 #include "CameraRigShake.h"
-#include "CCObject.h"
 #include "CClientExoApp.h"
-#include "CGameObject.h"
 #include "CutscenePlayer.h"
 #include "GameModeController.h"
 #include "Math/CollisionOutputParameter.h"
-#include "Math/Float4.h"
-#include "Math/Vector3.h"
-#include "Math/Vector3f.h"
 #include "Math/VectorUA4f.h"
-#include "Quaternion.h"
 #include "World.h"
-#include <math.h>
-#include <xmmintrin.h>
 
 namespace ECBase
 {

@@ -1,16 +1,6 @@
 #include "PCH/AnimationPCH.h"
 #include "Animation/KeyTrack.h"
 #include "Math/Vector4f.h"
-#include "Math/VectorUA4f.h"
-#include "CRules.h"
-#include <math.h>
-#include <stdlib.h>
-#include <xmmintrin.h>
-#include "ECBase/ECDynArray.h"
-#include "ECBase/ECString.h"
-#include "Graphics/IRenderableNode.h"
-#include <vector>
-#include <algorithm>
 
 // FUNCTION: 0x00466F10
 template <> void *ECBase::ECDynArray<Graphics::IRenderableNode *>::GetAt(unsigned int index)

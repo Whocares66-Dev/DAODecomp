@@ -1,8 +1,5 @@
 #include "PCH/AnimationPCH.h"
-#include "Animation/KeyTrack.h"
 #include "Animation/ModelAnimationNode.h"
-#include "Math/Float4.h"
-#include <xmmintrin.h>
 
 typedef Animation::Animation AnimationController;
 

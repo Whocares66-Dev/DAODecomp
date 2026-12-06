@@ -5,22 +5,10 @@
 #include "FacialAnimation/FacialAnimationPlayer.h"
 #include "FacialAnimation/IFaceAnimatable.h"
 #include "FacialAnimation/FacialAnimationBlueprint.h"
-#include "OC3Ent/Face/FxFaceGraphNodeUserProperty.h"
 #include "OC3Ent/Face/FxActor.h"
-#include "OC3Ent/Face/FxActorInstance.h"
 #include "SoundEventInstance.h"
 #include "FacialAnimation/IFaceAnimatableNode.h"
-#include "OC3Ent/Face/FxCompiledFaceGraph.h"
-#include "OC3Ent/Face/FxMasterBoneListEntry.h"
-#include "ECBase/ECDynArray.h"
-#include "Math/Float4.h"
-#include "Math/Vector3.h"
-#include "Math/Vector4f.h"
-#include "Math/VectorUA4f.h"
 #include "Quaternion.h"
-#include <stdlib.h>
-#include <math.h>
-#include <xmmintrin.h>
 
 namespace
 {
@@ -56,9 +44,6 @@ __forceinline void Copy4(float *d, const float *s)
 }
 
 } // namespace
-
-#include "OC3Ent/Face/FxAnimSet.h"
-#include "FacialAnimation/FacialAnimationPlayer/PoseVector.h"
 
 // From
 // src/Animation/0x0084E750_FacialAnimation_FacialAnimationPlayer_SetAnimatable.cpp
@@ -635,7 +620,7 @@ FacialAnimation::FacialAnimationPlayer::FacialAnimationPlayer()
 }
 
 // FUNCTION: 0x00850AE0
-int *FacialAnimation::FacialAnimationPlayer::GetString_BC()
+inline int *FacialAnimation::FacialAnimationPlayer::GetString_BC()
 {
     return (int *)(&poseRootName);
 }

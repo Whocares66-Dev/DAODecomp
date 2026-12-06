@@ -1,12 +1,9 @@
 #include "PCH/AudioPCH.h"
 #include "SoundProjectMap.h"
-#include "SoundManager.h"
 #include "EclipsePrivate/CContentBank.h"
-#include "EclipsePrivate/CContentRenderer.h"
 
 typedef EclipsePrivate::CContentBank SoundProject;
 
-#include <stddef.h>
 namespace
 {
 typedef SoundProjectMap StdLayoutClass0;

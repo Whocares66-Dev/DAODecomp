@@ -6,8 +6,6 @@
 #include "AnimBase.h"
 #include "CameraRig.h"
 #include "CommandParameterBlock.h"
-#include "Math/Vector3.h"
-#include "Math/Vector4f.h"
 
 // FUNCTION: 0x0069F5E0
 void SoundEmitter::SetPosition(const Math::Vector4f *pos)

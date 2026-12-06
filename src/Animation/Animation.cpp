@@ -4,15 +4,9 @@
 #include "PCH/AnimationPCH.h"
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
-#include "Animation/KeyTrack.h"
-#include "Animation/BlendNode.h"
-#include "OutTrack.h"
 #include "Animation/ModelAnimationNode.h"
-#include "Math/Float4.h"
-#include "Math/VectorUA4f.h"
 #include "Math/PointUA4f.h"
 #include "Quaternion.h"
-#include <stdlib.h>
 
 typedef Animation::Animation AnimationController;
 
@@ -69,16 +63,6 @@ __forceinline Math::Vector4f *ScaleFloat4(const Math::Vector4f *v, void *out, co
 }
 
 } // namespace
-
-#include "Math/Vector4f.h"
-#include <xmmintrin.h>
-#include <math.h>
-#include "CRules.h"
-#include "ECBase/ECDynArray.h"
-#include "ECBase/ECString.h"
-#include "Graphics/IRenderableNode.h"
-#include <vector>
-#include <algorithm>
 
 extern float g_lookDistanceLimitsSquared[4];
 

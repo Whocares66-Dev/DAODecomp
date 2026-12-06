@@ -2,23 +2,13 @@
 #include "GameModeFlyCam.h"
 #include "CClientExoApp.h"
 #include "MapWithDescriptor.h"
-#include "GameMode.h"
 #include "CameraRig.h"
 #include "Input.h"
-#include "Quaternion.h"
 #include "InputModes.h"
 #include "EclipseGame.h"
-#include "Eclipse/IPlatform.h"
 #include "Eclipse/IGraphicsInternal.h"
 #include "Graphics/ISceneInstance.h"
-#include "Graphics/ICamera.h"
-#include "Math/Vector3.h"
-#include "Math/Vector4f.h"
-#include <math.h>
-#include <xmmintrin.h>
-#include <intrin.h>
 #pragma intrinsic(_ReadWriteBarrier)
-#include "NoWinClassMacros.h"
 
 extern const float g_minPitchDegrees = -90.0f;
 

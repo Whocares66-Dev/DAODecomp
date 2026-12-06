@@ -2,9 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "PCH/CorePCH.h"
-#include <new>
 #include "MapWithDescriptor.h"
-#include "LocString.h"
 #include "ECInput/RawInputWin32.h"
 #include "CClientOptions.h"
 #include "Eclipse/PlatformWin32.h"
@@ -86,10 +84,6 @@ __forceinline Eclipse::IPlatform *GameWindow(const EclipseGame *game)
 {
     return game->platform;
 }
-
-#include "ECInput/Event.h"
-#include "InputMapper.h"
-#include "Messages/Message.h"
 
 // FUNCTION: 0x0087DD90 ECInput::IRawInput::~IRawInput
 

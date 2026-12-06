@@ -6,23 +6,7 @@
 #include "Animation/AnimationTask.h"
 #include "Animation/RandomWaveController.h"
 #include "GraphicsStructures/Object.h"
-#include "Animation/ModelAnimation.h"
 #include "Animation/ModelAnimationNode.h"
-#include "Clip.h"
-#include "ECBase/ECDynArray.h"
-#include "Gff4/Field.h"
-#include "Gff4/FieldIds.h"
-#include "Gff4/GenericRef.h"
-#include "Gff4/ImageView.h"
-#include "Gff4/StructReader.h"
-#include "Gff4/TemplateView.h"
-#include "GraphicsStructures/ExportValue.h"
-#include "MovementAnimController.h"
-#include <wchar.h>
-#include <stdlib.h>
-#include <xmmintrin.h>
-#include "Animation/KeyTrack.h"
-#include "Quaternion.h"
 
 namespace Animation
 {

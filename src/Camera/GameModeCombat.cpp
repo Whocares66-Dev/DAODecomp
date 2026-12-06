@@ -1,11 +1,9 @@
 #include "PCH/GamePCH.h"
 #include "GameModeCombat.h"
+#include "CClientExoApp.h"
 #include "MapWithDescriptor.h"
-#include "GameModeExplore.h"
 #include "InputModes.h"
-#include "ECBase/ECString.h"
 #include "SmartData/TokenManager.h"
-#include "NoWinClassMacros.h"
 
 Messages::ClassInfo GameModeCombat::s_classInfo = {-1, 0};
 

@@ -2,7 +2,6 @@
 // (tools/tu_restore.py).
 
 #include "PCH/AnimationPCH.h"
-#include "Resources.h"
 #include "AnimModelLod.h"
 #include "GraphicsStructures/GraphicsStructuresManager.h"
 #include "Graphics/MaterialObjectManager.h"
@@ -45,7 +44,7 @@ bool AnimModelLod::Entry::PollResources()
         unsigned count = resources.size();
         while (nextResourceIndex < count)
         {
-            if (resources.GetOrDefault(nextResourceIndex)->State() == 1)
+            if (resources[nextResourceIndex].State() == 1)
                 return false;
             ++nextResourceIndex;
         }

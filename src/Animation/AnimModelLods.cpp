@@ -5,16 +5,10 @@
 #include <limits>
 #include "AnimModelLods.h"
 #include "AnimModelLod.h"
-#include "Resources.h"
-#include <string.h>
-#include "Physics/ISimulatable.h"
 #include "Eclipse/IGraphicsInternal.h"
-#include "Graphics.h"
 #include "LodManager.h"
-#include "GraphicsStructures/Object.h"
 #include "Graphics/ISceneInstance.h"
 #include "VfxManager.h"
-#include "ILodRecycler.h"
 
 __forceinline bool IsFlag1(const AnimModelLod *lod)
 {
@@ -48,8 +42,6 @@ static __forceinline void ClearLodMap(AnimModelLods *self, AnimModelLods::ModelM
 
 #include "ECResMan/DeleteSourceTask.h"
 #include "ModelDeleteTask.h"
-#include "Graphics/IBaseObject.h"
-#include "Multithreading/ThreadManager.h"
 #include "Animation/KeyedEntryList.h"
 
 namespace Multithreading

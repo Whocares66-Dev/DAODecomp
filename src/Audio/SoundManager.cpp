@@ -8,42 +8,19 @@
 #include <limits>
 #include "SoundManager.h"
 #include "EclipsePrivate/CContentRenderer_FMOD.h"
-#include "Math/Vector3.h"
 #include "Quaternion.h"
 #include "CRules.h"
-#include "GdaStore.h"
-#include "C2DASource.h"
-#include <windows.h>
-#include "ECBase/ECString.h"
 #include "SoundEventInstance.h"
 #include "SoundEmitter.h"
-#include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
 #include "EclipsePrivate/CContentBank.h"
-#include "SoundProjectMap.h"
-#include <stdlib.h>
-#include <vector>
-#include "WStringMap.h"
-#include <map>
-#include <string>
-#include <math.h>
-#include <algorithm>
 #include "MusicController.h"
 #include "SoundPlayParams.h"
 #include "EclipsePrivate/CContent_FMOD.h"
 #include "SoundDuck.h"
-#include <new>
 #include "ECResMan/ResMan.h"
-#include "EclipsePrivate/CContent.h"
-#include "EclipsePrivate/CContentRenderer.h"
-#include "ECBase/ECDynArray.h"
-#include <stddef.h>
-#include <string.h>
-#include "ECBase/ECDynArrayOps.h"
 #include "MusicThemeWrapper.h"
-#include "EclipsePrivate/CMusicThemeContent.h"
 #include "EclipsePrivate/CMusicThemeContent_FMOD.h"
-#include <xmmintrin.h>
 
 extern const wchar_t *g_voiceCategoryNames[4];
 
@@ -93,7 +70,7 @@ typedef ECBase::ECDynArray<SoundEventInstance *> InstanceVec;
 
 static __forceinline SoundEventInstance *At(InstanceVec *v, unsigned i)
 {
-    return *v->GetOrDefault(i);
+    return (*v)[i];
 }
 
 static __forceinline unsigned Size(InstanceVec *v)
@@ -1419,7 +1396,7 @@ void SoundEmitter::SetReverbPresetName(const ECBase::ECString &name)
 {
     unsigned count = instances.size();
     for (unsigned i = 0; i < count; ++i)
-        (*instances.GetOrDefault(i))->SetReverbPresetName(name);
+        instances[i]->SetReverbPresetName(name);
     reverbPreset = name;
 }
 
@@ -1429,7 +1406,7 @@ void SoundEmitter::FlushTransformToInstances()
     unsigned count = instances.size();
     for (unsigned i = 0; i < count; ++i)
     {
-        SoundEventInstance *instance = *instances.GetOrDefault(i);
+        SoundEventInstance *instance = instances[i];
         if (instance && dirty)
         {
             instance->Set3DPosition(&position);
@@ -1655,7 +1632,7 @@ unsigned char SoundManager::AddSoundSetEntries(const ECBase::ECString &project, 
     }
     for (unsigned int i = 0; i < entries->size(); i++)
     {
-        const int entry = *entries->GetOrDefault(i);
+        const int entry = (*entries)[i];
         if (entry != last)
         {
             list->push_back(entry);
@@ -1791,7 +1768,7 @@ unsigned char SoundEventInstance::UpdateDucks(float dt)
     unsigned count = ducks.size();
     for (unsigned i = 0; i < count; ++i)
     {
-        SoundDuck *d = *ducks.GetOrDefault(i);
+        SoundDuck *d = ducks[i];
         if (d != 0)
         {
             d->Update(dt);
@@ -1818,10 +1795,10 @@ void SoundEventInstance::OnStop()
 {
     unsigned n = ducks.size();
     for (unsigned i = 0; i < n; ++i)
-        (*ducks.GetOrDefault(i))->OnStop();
+        ducks[i]->OnStop();
     unsigned m = pauseCategories.size();
     for (unsigned j = 0; j < m; ++j)
-        SoundManager::Get()->SetCategoryPaused(*pauseCategories.GetOrDefault(j), false);
+        SoundManager::Get()->SetCategoryPaused(pauseCategories[j], false);
     pauseCategories.Clear(false);
 }
 
@@ -1916,7 +1893,7 @@ void SoundEmitter::StopAllInstances()
     unsigned count = instances.size();
     for (unsigned i = 0; i < count; ++i)
     {
-        SoundEventInstance *instance = *instances.GetOrDefault(i);
+        SoundEventInstance *instance = instances[i];
         if (instance)
         {
             instance->Stop(0);
@@ -2084,7 +2061,7 @@ void SoundManager::StopAllEmitters()
     unsigned count = emitters.size();
     for (unsigned i = 0; i < count; ++i)
     {
-        SoundEmitter *e = *emitters.GetOrDefault(i);
+        SoundEmitter *e = emitters[i];
         if (e)
             e->StopAllInstances();
     }
@@ -2098,10 +2075,10 @@ void SoundManager::StopByPath(ECBase::ECString *path)
     for (unsigned int i = 0; i < count; ++i)
     {
         ECBase::ECString name;
-        (*liveInstances.GetOrDefault(i))->GetEventPath(&name);
+        liveInstances[i]->GetEventPath(&name);
         if (name == *path)
         {
-            (*liveInstances.GetOrDefault(i))->Stop(false);
+            liveInstances[i]->Stop(false);
         }
     }
 }
@@ -3280,7 +3257,7 @@ void SoundManager::UpdateDucking(float dt)
     unsigned int n = liveInstances.size();
     for (unsigned int i = 0; i < n; i++)
     {
-        SoundEventInstance **p = liveInstances.GetOrDefault(i);
+        SoundEventInstance **p = &liveInstances[i];
         if (*p)
             (*p)->UpdateDucks(dt);
     }

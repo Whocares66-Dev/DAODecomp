@@ -6,16 +6,8 @@
 #define WIN32
 #endif
 #include <limits>
-#include "EclipsePrivate/CContentRenderer.h"
-#include <windows.h>
-#include <string.h>
 #include <fmod.hpp>
-#include <fmod_event.hpp>
-#include "ECBase/ECString.h"
-#include "ECLog.h"
-#include "EngineServices.h"
 #include "EclipsePrivate/CContentRenderer_FMOD.h"
-#include "Settings.h"
 #include "EclipsePrivate/CContent.h"
 
 FMOD::System *g_fmodSystem;

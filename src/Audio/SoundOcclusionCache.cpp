@@ -3,13 +3,7 @@
 #include "CClientExoApp.h"
 #include "CCPlaceable.h"
 #include "CRules.h"
-#include "GdaStore.h"
-#include "C2DASource.h"
-#include "Math/Vector3.h"
 #include "World.h"
-#include "Math/Vector4f.h"
-#include <xmmintrin.h>
-#include <math.h>
 
 // FUNCTION: 0x00A2C560
 void SoundOcclusionCache::Invalidate()

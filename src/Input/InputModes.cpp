@@ -4,11 +4,8 @@
 // as such: their code comes from the templates, this file only instantiates
 // them.
 #include "PCH/CorePCH.h"
-#include <map>
 #include "MapWithDescriptor.h"
-#include "LocString.h"
 #include "InputModes.h"
-#include "InputModeGroup.h"
 
 InputModes *g_inputModes;
 

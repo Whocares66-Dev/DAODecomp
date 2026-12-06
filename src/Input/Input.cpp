@@ -4,21 +4,14 @@
 #include "PCH/CorePCH.h"
 #include "Input.h"
 #include "MapWithDescriptor.h"
-#include "InputModeGroup.h"
-#include "Input/DeviceStates.h"
-#include "Input/StateAnswer.h"
-#include <windows.h>
 #include "InputModes.h"
 #include "Eclipse/GroupedInputMappings.h"
 #include "InputWord.h"
-#include "InputMapper.h"
 #include "CClientOptions.h"
 #include "CRules.h"
-#include "CCCreature.h"
 #include "CCParty.h"
 #include "CodexEntry.h"
 #include "CreatureAbilities.h"
-#include "GameModeExplore.h"
 
 Input *g_input;
 
@@ -26,17 +19,10 @@ extern CClientOptions *g_ClientOptions;
 
 extern CRules *g_rules;
 
-#include "LocString.h"
 #define INPUTWORD_SET_MOUSE(obj, val)                                                                                  \
     ((obj).SetMouse(&static_cast<const unsigned int &>(static_cast<unsigned int>(val))))
 #define INPUTWORD_SET_KEYBOARD(obj, val)                                                                               \
     ((obj).SetKeyboard(&static_cast<const unsigned int &>(static_cast<unsigned int>(val))))
-#include "Quaternion.h"
-#include "ECMemory/Pools.h"
-#include "dao_vc8_intrin.h"
-#include <string.h>
-#include <stdlib.h>
-#include <wchar.h>
 
 MapWithDescriptor DAT_00c35a34((LocString()));
 MapWithDescriptor DAT_00c35a6c((LocString()));

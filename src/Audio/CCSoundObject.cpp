@@ -1,32 +1,13 @@
 #include "PCH/GamePCH.h"
 #define DAO_GFF4_GETSTRINGBYID_NOALIAS
 #include "SoundEventInstance.h"
-#include "CCSoundObject.h"
 #include "CCSoundObjectPannable.h"
 #include "CCTriggerAudioVolume.h"
-#include "ResRef.h"
-#include "Math/Vector3.h"
-#include "Math/Vector4f.h"
-#include <intrin.h>
-#include <xmmintrin.h>
-#include <math.h>
-#include <stdlib.h>
 #include "SoundManager.h"
 #include "CCArea.h"
 #include "Gff4/BlockRef.h"
-#include <string>
-#include <vector>
-#include "CCObject.h"
 #include "CClientExoApp.h"
-#include "AIMaster.h"
-#include "dao_vc8_intrin.h"
-#include "Gff4/TypeWord.h"
-#include "EffectMatcherVector.h"
-#include <string.h>
 #include "Gff4/RootedFile.h"
-#include "Gff4/Template.h"
-#include "ECBase/ECString.h"
-#include "CResGFF.h"
 #include "CCModule.h"
 
 extern const unsigned char DAT_00B59404;

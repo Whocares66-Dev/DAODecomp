@@ -1,10 +1,23 @@
 #include "PCH/AnimationPCH.h"
 #include "Multithreading/ThreadManager.h"
 #include "Core/Vector.h"
-#include "Graphics/IBaseObject.h"
 #include "Graphics/IAnimatable.h"
 #include "Animation/AnimationTask.h"
 #include "Animation/AnimSceneManagerDefault.h"
+
+// FUNCTION: 0x00810D30
+void Animation::AnimSceneManagerDefault::OnObjectEvent(void *object, int kind)
+{
+    switch (kind)
+    {
+    case 1:
+        RemoveObject(object);
+        break;
+    case 2:
+        AddObject(object);
+        break;
+    }
+}
 
 // From
 // src/Animation/0x00810D60_Animation_AnimSceneManagerDefault_BeginUpdate.cpp
@@ -61,20 +74,6 @@ void Animation::AnimSceneManagerDefault::RemoveObject(void *object)
         unsigned int value = (unsigned int)id->GetAnimationTask();
         Core::Vector *vec = reinterpret_cast<Core::Vector *>(&taskGroup.tasks);
         vec->VectorRemoveValueUnordered(value);
-    }
-}
-
-// the exe folds this body with Graphics::ISceneSubManager::OnObjectEvent (0x00810D30)
-void Animation::AnimSceneManagerDefault::OnObjectEvent(void *object, int kind)
-{
-    switch (kind)
-    {
-    case 1:
-        RemoveObject(object);
-        break;
-    case 2:
-        AddObject(object);
-        break;
     }
 }
 
