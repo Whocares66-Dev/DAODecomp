@@ -11,14 +11,6 @@ namespace NXU
 const char *EnumToString(NxSphericalJointFlag value);
 }
 
-// Validates the joint descriptor and its actor and frame parameters.
-// FUNCTION: 0x00830ED0 NxPointInPlaneJointDesc::isValid
-bool Emit_NxPointInPlaneJointDesc()
-{
-    NxPointInPlaneJointDesc desc;
-    return desc.isValid();
-}
-
 struct GlobalContext
 {
     void *data;
