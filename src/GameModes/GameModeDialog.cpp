@@ -161,6 +161,21 @@ extern CRules *g_rules;
 
 extern ECBase::ECString g_emptyString;
 
+template <> unsigned int SmartData::Attribute<unsigned int>::Get() const throw();
+template <> int SmartData::Attribute<int>::Get() const throw();
+template <> bool SmartData::Attribute<bool>::Get() const throw();
+template <> ECBase::ECString *SmartData::Attribute<ECBase::ECString>::GetValueAddress();
+template <> bool *SmartData::Attribute<bool>::GetValueAddress();
+template <> SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup>::~Attribute();
+template <> SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup>::Attribute(const ECBase::ECString &);
+template <> SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup>::Attribute(const Attribute &);
+template <> SmartData::Attribute<int, SmartData::NoMemberLookup>::~Attribute();
+template <> SmartData::Attribute<int, SmartData::NoMemberLookup>::Attribute(const int &) throw();
+template <> SmartData::Attribute<int, SmartData::NoMemberLookup>::Attribute(const Attribute &) throw();
+template <> SmartData::Attribute<bool, SmartData::NoMemberLookup>::~Attribute();
+template <> SmartData::Attribute<bool, SmartData::NoMemberLookup>::Attribute(const bool &) throw();
+template <> SmartData::Attribute<bool, SmartData::NoMemberLookup>::Attribute(const Attribute &) throw();
+
 typedef ECBase::ECList<unsigned int>::Cursor HostileCursor;
 
 template __declspec(noinline) HostileCursor::pair();
@@ -178,6 +193,8 @@ MapWithDescriptor DAT_00c34e88((LocString()));
 // FUNCTION: 0x00AD6F50 `dynamic atexit destructor for 'DAT_00c34ec0''
 MapWithDescriptor DAT_00c34ec0((LocString()));
 
+// FUNCTION: 0x00AD0F90 `dynamic initializer for 's_depthOfFieldEffectName''
+// FUNCTION: 0x00AD6ED0 `dynamic atexit destructor for 's_depthOfFieldEffectName''
 static ECBase::ECString s_depthOfFieldEffectName(L"da_dof");
 
 inline Messages::Private::MessageHandler::MessageHandler()
@@ -1386,18 +1403,23 @@ void GameModeDialog::AddKeptCreature(unsigned int creatureId)
 
 // FUNCTION: 0x0068F9D0 SmartData::Attribute<ECBase::ECDynArray<Response*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
+namespace
+{
+struct DepthOfFieldSetup
+{
+    ECBase::ECDynArray<Renderer::FrameBufferEffect *> effects;
+    float value;
+    GameModeDialog *owner;
+    __forceinline DepthOfFieldSetup(GameModeDialog *p) : effects((owner = p, 0))
+    {
+    }
+};
+} // namespace
+
 // FUNCTION: 0x0068FA70
 void GameModeDialog::InitDepthOfField()
 {
-    struct DepthOfFieldSetup
-    {
-        ECBase::ECDynArray<Renderer::FrameBufferEffect *> effects;
-        float value;
-        GameModeDialog *owner;
-        __forceinline DepthOfFieldSetup(GameModeDialog *p) : effects((owner = p, 0))
-        {
-        }
-    } setup(this);
+    DepthOfFieldSetup setup(this);
     if (Renderer::LoadFrameBufferEffects(s_depthOfFieldEffectName, &setup.effects) != 0)
     {
         depthOfFieldEffect = setup.effects[0];
@@ -1969,6 +1991,10 @@ bool GameModeDialog::ShouldUpdateLod()
 }
 
 // Startup-constructed DOF parameter strings adjacent to s_depthOfFieldEffectName (0x00C34F14, 0x00C34F30).
+// FUNCTION: 0x00AD0FB0 `dynamic initializer for 's_conversationDofParameters''
+// FUNCTION: 0x00AD6EE0 `dynamic atexit destructor for 's_conversationDofParameters''
 static ECBase::ECString s_conversationDofParameters(L"conversation_dof_parameters");
 
+// FUNCTION: 0x00AD0FD0 `dynamic initializer for 's_conversationDofValues''
+// FUNCTION: 0x00AD6EF0 `dynamic atexit destructor for 's_conversationDofValues''
 static ECBase::ECString s_conversationDofValues(L"conversation_dof_values");

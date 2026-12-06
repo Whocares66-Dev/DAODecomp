@@ -1,4 +1,4 @@
-// Pure Bucket A SmartData cluster 0x007218C0..0x007275C0 (17 fns, span 0x5D00).
+// Pure Bucket A SmartData cluster 0x00726680..0x007275C0 (16 fns, span 0xF40).
 #include "PCH/DataPCH.h"
 #include "SmartData/TokenPath.h"
 #include "SmartData/Attribute.h"
@@ -1770,15 +1770,6 @@ void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<PartyPickerEntry 
 
 typedef SmartData::Attribute<AttributeMembers, SmartData::NamedMemberLookup> AttributeTable;
 
-// FUNCTION: 0x007218C0
-template <>
-inline __declspec(noinline) SmartData::Attribute<
-    ECBase::ECDynArray<SmartData::Attribute<bool, SmartData::NoMemberLookup> >,
-    SmartData::IndexedMemberLookup>::Attribute(const Attribute &other)
-    : InternalStorage<ECBase::ECDynArray<SmartData::Attribute<bool, SmartData::NoMemberLookup> > >(other.value)
-{
-}
-
 // FUNCTION: 0x00726680
 template <>
 inline __declspec(noinline) SmartData::Attribute<ECBase::ECDynArray<GUI::Ingredient *>,
@@ -1973,12 +1964,6 @@ void ConstructPointerArrayIterator25(void *storage)
 
 void EmitSmartDataCraftingSpecializations(void *p)
 {
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<bool, SmartData::NoMemberLookup> >,
-                                     SmartData::IndexedMemberLookup>
-            EmitAttrT_296;
-        new (p) EmitAttrT_296(*static_cast<const EmitAttrT_296 *>(0));
-    }
     {
         typedef SmartData::Attribute<ECBase::ECDynArray<GUI::Ingredient *>, SmartData::IndexedPointerMemberLookup>
             EmitAttrT_297;

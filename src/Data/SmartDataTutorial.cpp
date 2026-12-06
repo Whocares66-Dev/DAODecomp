@@ -1,4 +1,4 @@
-// Pure Bucket A SmartData cluster 0x00693720..0x00696950 (12 fns, span 0x3230).
+// Pure Bucket A SmartData cluster 0x00693720..0x00693C90 (7 fns, span 0x570).
 #include "PCH/DataPCH.h"
 #include "SmartData/TokenPath.h"
 #include "SmartData/Attribute.h"
@@ -1843,50 +1843,6 @@ inline __declspec(noinline) SmartData::Attribute<
 {
 }
 
-// FUNCTION: 0x00696730
-template <>
-inline __declspec(noinline) ExternalStringAttribute *ExternalStringAttribute::Set(const ECBase::ECString &value)
-{
-    if (this->value->operator!=((ECBase::ECString *)&value))
-    {
-        *this->value = value;
-        this->TailCallNotifyObservers(this);
-    }
-    return this;
-}
-
-// From src/Data/0x00696760_SmartData_Attribute_SetFromText.cpp
-// FUNCTION: 0x00696760
-template <> inline __declspec(noinline) void ExternalStringAttribute::SetFromText(void *text)
-{
-    ECBase::ECString local(*Get());
-    local = *(ECBase::ECString *)text;
-    Set(local);
-}
-
-// FUNCTION: 0x00696800
-template <> inline __declspec(noinline) void *ExternalStringAttribute::GetTextInto(void *out)
-{
-    *(ECBase::ECString *)out = *Get();
-    return out;
-}
-
-// FUNCTION: 0x00696820
-template <> inline __declspec(noinline) ECBase::ECString ExternalStringAttribute::GetText()
-{
-    ECBase::ECString result;
-    result = *Get();
-    return result;
-}
-
-// FUNCTION: 0x00696950
-template <>
-inline
-    __declspec(noinline) SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::ExternalStorage,
-                                              SmartData::ObserverNotification>::~Attribute()
-{
-}
-
 namespace SmartData
 {
 template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<Response *> >::IsValid()
@@ -1931,37 +1887,9 @@ void EmitSmartDataTutorialSpecializations(void *p)
         new (p) EmitAttrT_165(*static_cast<const EmitAttrT_165 *>(0));
     }
     {
-        typedef ExternalStringAttribute EmitAttrT_166;
-        static_cast<EmitAttrT_166 *>(p)->EmitAttrT_166::Set(*static_cast<const ECBase::ECString *>(0));
-    }
-    {
-        typedef ExternalStringAttribute EmitAttrT_167;
-        static_cast<EmitAttrT_167 *>(p)->EmitAttrT_167::GetTextInto(static_cast<void *>(0));
-    }
-    {
-        typedef ExternalStringAttribute EmitAttrT_168;
-        static_cast<EmitAttrT_168 *>(p)->EmitAttrT_168::GetText();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::ExternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_169;
-        static_cast<EmitAttrT_169 *>(p)->EmitAttrT_169::~Attribute();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::ExternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_365;
-        new (p) EmitAttrT_365(*static_cast<const EmitAttrT_365 *>(0));
-    }
-    {
         typedef SmartData::Attribute<ECBase::ECDynArray<Tutorial *>, SmartData::IndexedPointerMemberLookup,
                                      SmartData::InternalStorage, SmartData::ObserverNotification>
             EmitAttrT_16;
         static_cast<EmitAttrT_16 *>(p)->EmitAttrT_16::CreateMemberIterator();
-    }
-    {
-        typedef ExternalStringAttribute EmitAttrT_17;
-        static_cast<EmitAttrT_17 *>(p)->EmitAttrT_17::SetFromText(static_cast<void *>(0));
     }
 }

@@ -1,4 +1,4 @@
-// Pure Bucket A SmartData cluster 0x0061C110..0x00621F60 (10 fns, span 0x5E50).
+// Pure Bucket A SmartData cluster 0x0061C110..0x0061CB60 (7 fns, span 0xA50).
 #include "PCH/DataPCH.h"
 #include "SmartData/TokenPath.h"
 #include "SmartData/Attribute.h"
@@ -1841,31 +1841,6 @@ inline __declspec(noinline) SmartData::Attribute<
 {
 }
 
-// FUNCTION: 0x00621ED0
-template <>
-inline __declspec(noinline) SmartData::Attribute<int, SmartData::NoMemberLookup> &SmartData::Attribute<
-    int, SmartData::NoMemberLookup>::operator+=(int amount)
-{
-    Set(Get() + amount);
-    return *this;
-}
-
-// FUNCTION: 0x00621F20
-template <>
-inline __declspec(noinline) SmartData::Attribute<
-    GUI::GUICommunityFeatures::GUIAchievementInfo *,
-    SmartData::PointerMemberLookup>::Attribute(GUI::GUICommunityFeatures::GUIAchievementInfo *const &value) throw()
-    : InternalStorage<GUI::GUICommunityFeatures::GUIAchievementInfo *>(value)
-{
-}
-
-// FUNCTION: 0x00621F60
-template <>
-inline __declspec(noinline) SmartData::Attribute<GUI::GUICommunityFeatures::GUIAchievementInfo *,
-                                                 SmartData::PointerMemberLookup>::~Attribute()
-{
-}
-
 namespace SmartData
 {
 template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUIISOEntry *> >::IsValid()
@@ -1905,29 +1880,5 @@ void EmitSmartDataISOEntrySpecializations(void *p)
         typedef SmartData::Attribute<ECBase::ECDynArray<GUIISOEntry *>, SmartData::IndexedPointerMemberLookup>
             EmitAttrT_99;
         new (p) EmitAttrT_99(*static_cast<const EmitAttrT_99 *>(0));
-    }
-    {
-        typedef SmartData::Attribute<int, SmartData::NoMemberLookup> EmitAttrT_100;
-        static_cast<EmitAttrT_100 *>(p)->EmitAttrT_100::operator+=(static_cast<int>(0));
-    }
-    {
-        typedef SmartData::Attribute<GUI::GUICommunityFeatures::GUIAchievementInfo *, SmartData::PointerMemberLookup>
-            EmitAttrT_101;
-        new (p) EmitAttrT_101(*static_cast<GUI::GUICommunityFeatures::GUIAchievementInfo *const *>(0));
-    }
-    {
-        typedef SmartData::Attribute<GUI::GUICommunityFeatures::GUIAchievementInfo *, SmartData::PointerMemberLookup>
-            EmitAttrT_102;
-        static_cast<EmitAttrT_102 *>(p)->EmitAttrT_102::~Attribute();
-    }
-    {
-        typedef SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_36;
-        static_cast<EmitAttrT_36 *>(p)->EmitAttrT_36::GetTextInto(static_cast<void *>(0));
-    }
-    {
-        typedef SmartData::Attribute<int, SmartData::NoMemberLookup> EmitAttrT_IntAddAssign;
-        static_cast<EmitAttrT_IntAddAssign *>(p)->EmitAttrT_IntAddAssign::operator+=(0);
     }
 }

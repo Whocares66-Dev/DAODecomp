@@ -212,6 +212,24 @@ void LookAt::ApplyPart(PartLookAtController *p, unsigned char flag, float dt, fl
     }
 }
 
+namespace
+{
+struct RotationInputs
+{
+    __declspec(align(16)) Quaternion rotation;
+    __declspec(align(16)) Vector3 direction;
+};
+
+struct __declspec(align(16)) LookAtEyesWorkspace
+{
+    Quaternion rot;
+    Math::Vector4f target;
+    Quaternion offset;
+};
+} // namespace
+
+template <> unsigned int SmartData::Attribute<unsigned int>::Get() const throw();
+
 __forceinline void *operator new(unsigned int, Quaternion *p)
 {
     return p;
@@ -224,11 +242,7 @@ void LookAt::RecomputeTargetRotation()
     {
         if (hasTarget != 0)
         {
-            struct RotationInputs
-            {
-                __declspec(align(16)) Quaternion rotation;
-                __declspec(align(16)) Vector3 direction;
-            } inputs;
+            RotationInputs inputs;
             Quaternion &rotation = inputs.rotation;
             Vector3 &dir = inputs.direction;
             _mm_store_ps(&rotation.x, _mm_sub_ps(targetPosition.v, eyePosition.v));
@@ -635,12 +649,7 @@ void LookAt::Update(float dt)
     }
 
     Math::Vector4f pos;
-    struct __declspec(align(16))
-    {
-        Quaternion rot;
-        Math::Vector4f target;
-        Quaternion offset;
-    } eyes;
+    LookAtEyesWorkspace eyes;
     Quaternion &rot = eyes.rot;
     Math::Vector4f &target = eyes.target;
     Quaternion &offset = eyes.offset;
@@ -762,4 +771,5 @@ void LookAt::Update(float dt)
     Apply(dt, false);
 }
 
+// FUNCTION: 0x00AD1570 `dynamic initializer for 'LookAt::s_modelEyeRotation''
 Quaternion LookAt::s_modelEyeRotation = Quaternion::FromYawPitchRoll(-180.0f, 0.0f, -90.0f);

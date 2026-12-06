@@ -67,6 +67,13 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 extern LodManager g_lodManager;
 extern CClientOptions *g_ClientOptions;
 
+template <> int SmartData::Attribute<int>::Get() const throw();
+template <> ECBase::ECString *SmartData::Attribute<ECBase::ECString>::GetValueAddress();
+template <> SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup>::~Attribute();
+template <> SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup>::Attribute(const ECBase::ECString &);
+template <> SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup>::Attribute(const Attribute &);
+template <> SmartData::Attribute<int, SmartData::NoMemberLookup>::~Attribute();
+
 Messages::ClassInfo GameModeCutscene::s_classInfo = {-1, 0};
 
 inline Messages::Private::MessageHandler::MessageHandler()
