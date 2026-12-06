@@ -7070,9 +7070,22 @@ static FeslClubFieldDesc s_feslClubFields[] = {
     {"Club.ClubAttrib", 2},
 };
 
-// Unreferenced service legacy-command records ({"", 0, 0}) and NULL-terminated pointer tables:
+// Unreferenced service legacy-command records ({"", 0, 0}), NULL-terminated pointer tables,
+// and matching per-service command-table init guards (GOG .bss 0x00C1D9EE..0x00C1DA03):
 // asso (5), blob (11; slots 7..9 are DAT_00BF172C/1738/1744), club (17; slot 7 is DAT_00BF17C8),
 // xmsg (8), fdbk (2), fpla table (3), httpget (4), pnow (5), pres (4), fltr (2), recp (7).
+bool s_assoCommandsInitialized;
+bool s_blobCommandsInitialized;
+bool s_clubCommandsInitialized;
+bool s_xmsgCommandsInitialized;
+bool s_fdbkCommandsInitialized;
+bool s_fplaCommandsInitialized;
+bool s_httpgetCommandsInitialized;
+bool s_pnowCommandsInitialized;
+bool s_presCommandsInitialized;
+bool s_fltrCommandsInitialized;
+bool s_recpCommandsInitialized;
+
 static Fesl::LegacyCommand s_assoCommands[5] = {
     {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0},
 };
