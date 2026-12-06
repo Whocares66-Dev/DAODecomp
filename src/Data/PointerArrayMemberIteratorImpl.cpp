@@ -4,39 +4,6 @@
 #include "ECBase/ECDynArray.h"
 
 // From
-// src/Data/0x004AB9F0_SmartData_PointerArrayMemberIteratorImpl_GetValue.cpp
-// FUNCTION: 0x004AB9F0
-template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PRCInstalledContent *> >::GetValue()
-{
-    PRCInstalledContent *obj = *(PRCInstalledContent **)view->GetOrDefault(index);
-    if (obj != 0)
-        return (char *)obj + 0x1c;
-    return 0;
-}
-
-// From
-// src/Data/0x004ABB80_SmartData_PointerArrayMemberIteratorImpl_GetValue.cpp
-// FUNCTION: 0x004ABB80
-template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PRCDownloadingContent *> >::GetValue()
-{
-    PRCDownloadingContent **p = view->GetOrDefault(index);
-    if (*p != 0)
-        return (void *)((char *)*p + 0x1c);
-    return (void *)0;
-}
-
-// From
-// src/Data/0x004ABD10_SmartData_PointerArrayMemberIteratorImpl_GetValue.cpp
-// FUNCTION: 0x004ABD10
-template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PRCOffer *> >::GetValue()
-{
-    PRCOffer **p = view->GetOrDefault(index);
-    if (*p != 0)
-        return (void *)((char *)*p + 0x1c);
-    return (void *)0;
-}
-
-// From
 // src/Data/0x005D84F0_SmartData_PointerArrayMemberIteratorImpl_GetValue.cpp
 // FUNCTION: 0x005D84F0
 template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ModuleInfo *> >::GetValue()
@@ -168,17 +135,6 @@ template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<P
 }
 
 // From
-// src/Data/0x0068EE10_SmartData_PointerArrayMemberIteratorImpl_GetValue.cpp
-// FUNCTION: 0x0068EE10
-template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<Response *> >::GetValue()
-{
-    Response **p = view->GetOrDefault(index);
-    if (*p != 0)
-        return (void *)((char *)*p + 0x1c);
-    return (void *)0;
-}
-
-// From
 // src/Data/0x00693870_SmartData_PointerArrayMemberIteratorImpl_GetValue.cpp
 // FUNCTION: 0x00693870
 template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<Tutorial *> >::GetValue()
@@ -225,28 +181,6 @@ template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<C
 template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<EffectGUIInfo *> >::GetValue()
 {
     EffectGUIInfo **p = view->GetOrDefault(index);
-    if (*p != 0)
-        return (void *)((char *)*p + 0x1c);
-    return (void *)0;
-}
-
-// From
-// src/Data/0x006CD940_SmartData_PointerArrayMemberIteratorImpl_GetValue.cpp
-// FUNCTION: 0x006CD940
-template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<SaveFileInfo *> >::GetValue()
-{
-    SaveFileInfo **p = view->GetOrDefault(index);
-    if (*p != 0)
-        return (void *)((char *)*p + 0x1c);
-    return (void *)0;
-}
-
-// From
-// src/Data/0x006CDB00_SmartData_PointerArrayMemberIteratorImpl_GetValue.cpp
-// FUNCTION: 0x006CDB00
-template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<HeroInfo *> >::GetValue()
-{
-    HeroInfo **p = view->GetOrDefault(index);
     if (*p != 0)
         return (void *)((char *)*p + 0x1c);
     return (void *)0;

@@ -89,49 +89,53 @@ class GameModeDialog : public GameMode
     bool TakeReply(int index);                                                // 0x0068D8F0
     bool HandleMessage_SkipDialogMessage(const ::SkipDialogMessage &message); // 0x0068DC10
 
-    ConversationData conversationData;                                               // +0x84
-    ObjectId speakerId;                                                              // +0x16C structs.csv
-    ObjectId ownerId;                                                                // +0x170 structs.csv
-    int shownLine;                                                                   // +0x174
-    int unk178;                                                                      // +0x178
-    int unk17C;                                                                      // +0x17C
-    Math::Vector4f savedCameraPosition;                                              // +0x180
-    Quaternion savedCameraOrientation;                                               // +0x190
-    float savedCameraFov;                                                            // +0x1A0
-    ECBase::ECDynArray<unsigned int> offeredReplies;                                 // +0x1A4 structs.csv
-    bool continueWaitsForClick;                                                      // +0x1B4
-    char unk1B5;                                                                     // +0x1B5
-    char unk1B6;                                                                     // +0x1B6
-    char unk1B7;                                                                     // +0x1B7
-    ECBase::ECDynArray<unsigned int> deactivatedHostiles;                            // +0x1B8 structs.csv
-    Conversation *conversation;                                                      // +0x1C8
-    Conversation *pendingConversation;                                               // +0x1CC
-    ECBase::ECString conversationName;                                               // +0x1D0
-    ECBase::ECString soundProjectName;                                               // +0x1EC
-    CutscenePlayer *lineCutscene;                                                    // +0x208
-    bool lineHasCut;                                                                 // +0x20C
-    bool forced;                                                                     // +0x20D
-    char unk20E;                                                                     // +0x20E
-    char unk20F;                                                                     // +0x20F
-    Math::Vector4f cameraPosition210;                                                // +0x210
-    Quaternion cameraOrientation220;                                                 // +0x220
-    float f230;                                                                      // +0x230
-    char f234;                                                                       // +0x234
-    bool wasPaused;                                                                  // +0x235
-    char unk236;                                                                     // +0x236
-    char unk237;                                                                     // +0x237
-    ECBase::ECString areaResRef;                                                     // +0x238
-    int queuedReply;                                                                 // +0x254
-    float inputLockout;                                                              // +0x258
-    ECBase::ECHashMap<unsigned, unsigned, ECBase::ECHashParams<unsigned> > idMap25C; // +0x25C
-    ECBase::ECHashMap<unsigned, unsigned, ECBase::ECHashParams<unsigned> > idMap28C; // +0x28C
-    bool finished;                                                                   // +0x2BC
-    bool guiShown;                                                                   // +0x2BD
-    bool began;                                                                      // +0x2BE
-    unsigned char unk2BF;                                                            // +0x2BF
-    int npcLine;                                                                     // +0x2C0
-    float lineTimer;                                                                 // +0x2C4
-    bool revertAnim;                                                                 // +0x2C8
+    ConversationData conversationData;                    // +0x84
+    ObjectId speakerId;                                   // +0x16C structs.csv
+    ObjectId ownerId;                                     // +0x170 structs.csv
+    int shownLine;                                        // +0x174
+    int unk178;                                           // +0x178
+    int unk17C;                                           // +0x17C
+    Math::Vector4f savedCameraPosition;                   // +0x180
+    Quaternion savedCameraOrientation;                    // +0x190
+    float savedCameraFov;                                 // +0x1A0
+    ECBase::ECDynArray<unsigned int> offeredReplies;      // +0x1A4 structs.csv
+    bool continueWaitsForClick;                           // +0x1B4
+    char unk1B5;                                          // +0x1B5
+    char unk1B6;                                          // +0x1B6
+    char unk1B7;                                          // +0x1B7
+    ECBase::ECDynArray<unsigned int> deactivatedHostiles; // +0x1B8 structs.csv
+    Conversation *conversation;                           // +0x1C8
+    Conversation *pendingConversation;                    // +0x1CC
+    ECBase::ECString conversationName;                    // +0x1D0
+    ECBase::ECString soundProjectName;                    // +0x1EC
+    CutscenePlayer *lineCutscene;                         // +0x208
+    bool lineHasCut;                                      // +0x20C
+    bool forced;                                          // +0x20D
+    char unk20E;                                          // +0x20E
+    char unk20F;                                          // +0x20F
+    Math::Vector4f cameraPosition210;                     // +0x210
+    Quaternion cameraOrientation220;                      // +0x220
+    float f230;                                           // +0x230
+    char f234;                                            // +0x234
+    bool wasPaused;                                       // +0x235
+    char unk236;                                          // +0x236
+    char unk237;                                          // +0x237
+    ECBase::ECString areaResRef;                          // +0x238
+    int queuedReply;                                      // +0x254
+    float inputLockout;                                   // +0x258
+    // Unused 8-byte-entry hash maps (only default/copy-constructed and destroyed in DAOrigins.exe).
+    // Must not be ECHashMap<unsigned, unsigned>, which collides with Gff4::FlatFile::RefMap
+    // (instantiated in Bucket B by Morph.cpp -> 0x00A2B6A0); GOG binds GameModeDialog's maps to
+    // Bucket A 0x00749F20 / 0x006FEAB0 / 0x0068F300, folded with CAmbientDialogManager::entries.
+    ECBase::ECHashMap<unsigned, int, ECBase::ECHashParams<unsigned> > idMap25C; // +0x25C
+    ECBase::ECHashMap<unsigned, int, ECBase::ECHashParams<unsigned> > idMap28C; // +0x28C
+    bool finished;                                                              // +0x2BC
+    bool guiShown;                                                              // +0x2BD
+    bool began;                                                                 // +0x2BE
+    unsigned char unk2BF;                                                       // +0x2BF
+    int npcLine;                                                                // +0x2C0
+    float lineTimer;                                                            // +0x2C4
+    bool revertAnim;                                                            // +0x2C8
     bool cancelFade; // +0x2C9 (StopVoice cancel-fade arg; lineSkippedOnce is the skipped flag)
     char unk2CA;     // +0x2CA
     char unk2CB;     // +0x2CB

@@ -168,6 +168,19 @@ typedef ECBase::ECList<unsigned int>::Cursor HostileCursor;
 
 template __declspec(noinline) HostileCursor::pair();
 
+// FUNCTION: 0x00AD0ED0 `dynamic initializer for 'DAT_00c34e18''
+// FUNCTION: 0x00AD6F20 `dynamic atexit destructor for 'DAT_00c34e18''
+MapWithDescriptor DAT_00c34e18((LocString()));
+// FUNCTION: 0x00AD0F00 `dynamic initializer for 'DAT_00c34e50''
+// FUNCTION: 0x00AD6F30 `dynamic atexit destructor for 'DAT_00c34e50''
+MapWithDescriptor DAT_00c34e50((LocString()));
+// FUNCTION: 0x00AD0F30 `dynamic initializer for 'DAT_00c34e88''
+// FUNCTION: 0x00AD6F40 `dynamic atexit destructor for 'DAT_00c34e88''
+MapWithDescriptor DAT_00c34e88((LocString()));
+// FUNCTION: 0x00AD0F60 `dynamic initializer for 'DAT_00c34ec0''
+// FUNCTION: 0x00AD6F50 `dynamic atexit destructor for 'DAT_00c34ec0''
+MapWithDescriptor DAT_00c34ec0((LocString()));
+
 static ECBase::ECString s_depthOfFieldEffectName(L"da_dof");
 
 inline Messages::Private::MessageHandler::MessageHandler()
@@ -1193,9 +1206,28 @@ void GameModeDialog::ShowLine(unsigned int speaker, int line)
 
 // FUNCTION: 0x0068ECC0 SmartData::Attribute<ECBase::ECDynArray<Response*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 
+// FUNCTION: 0x0068ED40
+template <>
+void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<Response *> >::GetMemberName(
+    ECBase::ECDynArray<Response *> *array, unsigned int index)
+{
+    static ECBase::ECString s_name;
+    s_name.IntToWide(index);
+    return &s_name;
+}
+
 // FUNCTION: 0x0068EDC0 SmartData::Attribute<ECBase::ECDynArray<Response*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
 
 // FUNCTION: 0x0068EDE0 SmartData::Attribute<ECBase::ECDynArray<Response*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
+
+// FUNCTION: 0x0068EE10
+template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<Response *> >::GetValue()
+{
+    Response **p = view->GetOrDefault(index);
+    if (*p != 0)
+        return (void *)((char *)*p + 0x1c);
+    return (void *)0;
+}
 
 // FUNCTION: 0x0068EE70 ConversationData::~ConversationData
 void EmitConversationDataDestructor(ConversationData *object)
@@ -2484,18 +2516,6 @@ bool GameModeCutscene::ShouldUpdateLod()
     return !player->IsPlaying();
 }
 
-// FUNCTION: 0x00AD0ED0 `dynamic initializer for 'DAT_00c34e18''
-// FUNCTION: 0x00AD6F20 `dynamic atexit destructor for 'DAT_00c34e18''
-MapWithDescriptor DAT_00c34e18((LocString()));
-// FUNCTION: 0x00AD0F00 `dynamic initializer for 'DAT_00c34e50''
-// FUNCTION: 0x00AD6F30 `dynamic atexit destructor for 'DAT_00c34e50''
-MapWithDescriptor DAT_00c34e50((LocString()));
-// FUNCTION: 0x00AD0F30 `dynamic initializer for 'DAT_00c34e88''
-// FUNCTION: 0x00AD6F40 `dynamic atexit destructor for 'DAT_00c34e88''
-MapWithDescriptor DAT_00c34e88((LocString()));
-// FUNCTION: 0x00AD0F60 `dynamic initializer for 'DAT_00c34ec0''
-// FUNCTION: 0x00AD6F50 `dynamic atexit destructor for 'DAT_00c34ec0''
-MapWithDescriptor DAT_00c34ec0((LocString()));
 // FUNCTION: 0x00AD0FF0 `dynamic initializer for 'DAT_00c34f54''
 // FUNCTION: 0x00AD6F60 `dynamic atexit destructor for 'DAT_00c34f54''
 MapWithDescriptor DAT_00c34f54((LocString()));

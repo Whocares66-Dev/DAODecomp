@@ -1,6 +1,7 @@
 #include "PCH/DataPCH.h"
 #include "SmartData/TokenPath.h"
 #include "SmartData/Attribute.h"
+#include "SmartData/AttributeFormatters.h"
 
 template <> inline __declspec(noinline) SmartData::Attribute<unsigned int, SmartData::NoMemberLookup>::~Attribute();
 
@@ -51,6 +52,19 @@ inline __declspec(noinline) SmartData::Attribute<unsigned int, SmartData::NoMemb
 template <> inline __declspec(noinline) float SmartData::Attribute<float>::Get() const throw()
 {
     return this->value;
+}
+
+template <>
+__declspec(noinline) inline unsigned int SmartData::Attribute<unsigned int, ExplicitObjectIDMemberLookup>::Get() const
+    throw()
+{
+    return value;
+}
+
+template <>
+__declspec(noinline) inline unsigned int SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::Get() const throw()
+{
+    return value;
 }
 
 extern ECBase::ECString g_emptyString;
@@ -1614,125 +1628,32 @@ SmartData::Attribute<ECBase::ECDynArray<GUI::HighlightInfo *>, SmartData::Indexe
         const ECBase::ECDynArray<GUI::HighlightInfo *> &value);
 
 // the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<unsigned char, SmartData::NoMemberLookup,
-                                                       SmartData::InternalStorage,
-                                                       SmartData::ObserverNotification>::CreateMemberIterator()
-{
-    return 0;
-}
 
 // the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<short, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                                       SmartData::ObserverNotification>::CreateMemberIterator()
-{
-    return 0;
-}
 
 // the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<unsigned short, SmartData::NoMemberLookup,
-                                                       SmartData::InternalStorage,
-                                                       SmartData::ObserverNotification>::CreateMemberIterator()
-{
-    return 0;
-}
 
 // the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                                       SmartData::ObserverNotification>::CreateMemberIterator()
-{
-    return 0;
-}
 
 // the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<unsigned int, ExplicitObjectIDMemberLookup,
-                                                       SmartData::InternalStorage,
-                                                       SmartData::ObserverNotification>::CreateMemberIterator()
-{
-    return 0;
-}
 
 // the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<unsigned int, SmartData::NoMemberLookup,
-                                                       SmartData::InternalStorage,
-                                                       SmartData::ObserverNotification>::CreateMemberIterator()
-{
-    return 0;
-}
 
 // the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                                       SmartData::ObserverNotification>::CreateMemberIterator()
-{
-    return 0;
-}
 
 // the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<CCCreature *, SmartData::NoMemberLookup,
-                                                       SmartData::InternalStorage,
-                                                       SmartData::ObserverNotification>::CreateMemberIterator()
-{
-    return 0;
-}
 
 // the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<ECBase::ECDynArray<int>, SmartData::NoMemberLookup,
-                                                       SmartData::InternalStorage,
-                                                       SmartData::ObserverNotification>::CreateMemberIterator()
-{
-    return 0;
-}
 
 // the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<ECBase::ECDynArray<ECBase::ECString>, SmartData::NoMemberLookup,
-                                                       SmartData::InternalStorage,
-                                                       SmartData::ObserverNotification>::CreateMemberIterator()
-{
-    return 0;
-}
 
 // the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup,
-                                                       SmartData::ExternalStorage,
-                                                       SmartData::ObserverNotification>::CreateMemberIterator()
-{
-    return 0;
-}
 
 // the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup,
-                                                       SmartData::InternalStorage,
-                                                       SmartData::ObserverNotification>::CreateMemberIterator()
-{
-    return 0;
-}
 
 // the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<TlkString, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                                       SmartData::ObserverNotification>::CreateMemberIterator()
-{
-    return 0;
-}
 
 // the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                                       SmartData::ObserverNotification>::CreateMemberIterator()
-{
-    return 0;
-}
 
 // The member table's slots the exe shares with other identical functions (0x004137C0, 0x007268D0, 0x0083A430,
 // 0x0096BDF0, 0x006EF100).
@@ -1744,698 +1665,158 @@ int AttributeTable::GetMemberCount()
 }
 
 // the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) int SmartData::Attribute<unsigned char, SmartData::NoMemberLookup,
-                                                     SmartData::InternalStorage,
-                                                     SmartData::ObserverNotification>::GetMemberCount()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) int SmartData::Attribute<short, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                                     SmartData::ObserverNotification>::GetMemberCount()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) int SmartData::Attribute<unsigned short, SmartData::NoMemberLookup,
-                                                     SmartData::InternalStorage,
-                                                     SmartData::ObserverNotification>::GetMemberCount()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) int SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                                     SmartData::ObserverNotification>::GetMemberCount()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) int SmartData::Attribute<unsigned int, ExplicitObjectIDMemberLookup,
-                                                     SmartData::InternalStorage,
-                                                     SmartData::ObserverNotification>::GetMemberCount()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) int SmartData::Attribute<unsigned int, SmartData::NoMemberLookup,
-                                                     SmartData::InternalStorage,
-                                                     SmartData::ObserverNotification>::GetMemberCount()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) int SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                                     SmartData::ObserverNotification>::GetMemberCount()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) int SmartData::Attribute<CCCreature *, SmartData::NoMemberLookup,
-                                                     SmartData::InternalStorage,
-                                                     SmartData::ObserverNotification>::GetMemberCount()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) int SmartData::Attribute<ECBase::ECDynArray<int>, SmartData::NoMemberLookup,
-                                                     SmartData::InternalStorage,
-                                                     SmartData::ObserverNotification>::GetMemberCount()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) int SmartData::Attribute<ECBase::ECDynArray<ECBase::ECString>, SmartData::NoMemberLookup,
-                                                     SmartData::InternalStorage,
-                                                     SmartData::ObserverNotification>::GetMemberCount()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) int SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup,
-                                                     SmartData::ExternalStorage,
-                                                     SmartData::ObserverNotification>::GetMemberCount()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) int SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup,
-                                                     SmartData::InternalStorage,
-                                                     SmartData::ObserverNotification>::GetMemberCount()
-{
-    return 0;
-}
 
 // the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) int SmartData::Attribute<TlkString, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                                     SmartData::ObserverNotification>::GetMemberCount()
-{
-    return 0;
-}
-
+
+// the exe folds this trivial body with 0x004137B0
+
+// the exe folds this trivial body with 0x004137B0
+
+// the exe folds this trivial body with 0x004137B0
+
+// the exe folds this trivial body with 0x004137B0
+
+// the exe folds this trivial body with 0x004137B0
+
+// the exe folds this trivial body with 0x004137B0
+
+// the exe folds this trivial body with 0x004137B0
+
+// the exe folds this trivial body with 0x004137B0
+
+// the exe folds this trivial body with 0x004137B0
+
+// the exe folds this trivial body with 0x004137B0
+
+// the exe folds this trivial body with 0x004137B0
+
+// the exe folds this trivial body with 0x004137B0
+
+// the exe folds this trivial body with 0x004137B0
+
+// the exe folds this trivial body with 0x004137B0
+
+// the exe folds this trivial body with 0x004137B0
+
+// the exe folds this trivial body with 0x004137B0
+
+// the exe folds this trivial body with 0x004137B0
+
+// the exe folds this trivial body with 0x004137B0
+
+// the exe folds this trivial body with 0x004137B0
+
+// the exe folds this trivial body with 0x004137B0
+
+// the exe folds this trivial body with 0x004137B0
+
+// the exe folds this trivial body with 0x004137B0
+
+// the exe folds this trivial body with 0x004137B0
+
+// the exe folds this trivial body with 0x004137B0
+
+// the exe folds this trivial body with 0x004137B0
+
+// the exe folds this trivial body with 0x004137B0
+
+// the exe folds this trivial body with 0x004137B0
+
+// the exe folds this trivial body with 0x004137B0
+
+// the exe folds this trivial body with 0x004137B0
+
+// the exe folds this trivial body with 0x004137B0
+
+// the exe folds this trivial body with 0x004137B0
+
+// the exe folds this trivial body with 0x004137B0
+
+// the exe folds this trivial body with 0x004137B0
+
+// the exe folds this trivial body with 0x004137B0
+
+// the exe folds this trivial body with 0x004137B0
+
+// the exe folds this trivial body with 0x004137B0
+
+// the exe folds this trivial body with 0x004137B0
+
+// the exe folds this trivial body with 0x004137B0
+
+// the exe folds this trivial body with 0x004137B0
+
+// the exe folds this trivial body with 0x004137B0
+
+// the exe folds this trivial body with 0x004137B0
+
+// the exe folds this trivial body with 0x004137B0
+
+// the exe folds this trivial body with 0x004137B0
+
+// the exe folds this trivial body with 0x004137B0
+
+// the exe folds this trivial body with 0x004137B0
+
+// the exe folds this trivial body with 0x004137B0
+
+// the exe folds this trivial body with 0x004137B0
+
+// the exe folds this trivial body with 0x004137B0
+
+// the exe folds this trivial body with 0x004137B0
+
+// the exe folds this trivial body with 0x004137B0
+
+// the exe folds this trivial body with 0x004137B0
+
+// the exe folds this trivial body with 0x004137B0
+
+// the exe folds this trivial body with 0x004137B0
+
+// the exe folds this trivial body with 0x004137B0
+
+// the exe folds this trivial body with 0x004137B0
+
+// the exe folds this trivial body with 0x004137B0
+
+// the exe folds this trivial body with 0x004137B0
+
+// the exe folds this trivial body with 0x004137B0
+
+// the exe folds this trivial body with 0x004137B0
+
+// the exe folds this trivial body with 0x004137B0
+
+// the exe folds this trivial body with 0x004137B0
+
+// the exe folds this trivial body with 0x004137B0
+
+// the exe folds this trivial body with 0x004137B0
+
+// the exe folds this trivial body with 0x004137B0
+
+// the exe folds this trivial body with 0x004137B0
+
+// the exe folds this trivial body with 0x004137B0
+
+// the exe folds this trivial body with 0x004137B0
+
+// the exe folds this trivial body with 0x004137B0
+
+// the exe folds this trivial body with 0x004137B0
+
+// the exe folds this trivial body with 0x004137B0
+
+// the exe folds this trivial body with 0x004137B0
+
+// the exe folds this trivial body with 0x004137B0
+
+// the exe folds this trivial body with 0x004137B0
+
 // the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) int SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                                     SmartData::ObserverNotification>::GetMemberCount()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<
-    unsigned char, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::GetOwner()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<short, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                                       SmartData::ObserverNotification>::GetOwner()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<
-    unsigned short, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::GetOwner()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                                       SmartData::ObserverNotification>::GetOwner()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<
-    unsigned int, ExplicitObjectIDMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::GetOwner()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<
-    unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::GetOwner()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                                       SmartData::ObserverNotification>::GetOwner()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<Backpack *, SmartData::IndexedPointerMemberLookup,
-                                                       SmartData::InternalStorage,
-                                                       SmartData::ObserverNotification>::GetOwner()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<
-    CCCreature *, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::GetOwner()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<Equipment *, SmartData::IndexedPointerMemberLookup,
-                                                       SmartData::InternalStorage,
-                                                       SmartData::ObserverNotification>::GetOwner()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<FilteredGroupedItemView *, SmartData::IndexedPointerMemberLookup,
-                                                       SmartData::InternalStorage,
-                                                       SmartData::ObserverNotification>::GetOwner()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<Inventory *, SmartData::IndexedPointerMemberLookup,
-                                                       SmartData::InternalStorage,
-                                                       SmartData::ObserverNotification>::GetOwner()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<ItemRepository *, SmartData::IndexedPointerMemberLookup,
-                                                       SmartData::InternalStorage,
-                                                       SmartData::ObserverNotification>::GetOwner()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<PlotItems *, SmartData::IndexedPointerMemberLookup,
-                                                       SmartData::InternalStorage,
-                                                       SmartData::ObserverNotification>::GetOwner()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<ECBase::ECDynArray<int>, SmartData::NoMemberLookup,
-                                                       SmartData::InternalStorage,
-                                                       SmartData::ObserverNotification>::GetOwner()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<ECBase::ECDynArray<unsigned int>, ObjectIDArrayMemberLookup,
-                                                       SmartData::InternalStorage,
-                                                       SmartData::ObserverNotification>::GetOwner()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<
-    ECBase::ECDynArray<GUI::AppearanceSlider<float> *>, SmartData::IndexedPointerMemberLookup,
-    SmartData::InternalStorage, SmartData::ObserverNotification>::GetOwner()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<
-    ECBase::ECDynArray<AbilityGUIInfo *>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-    SmartData::ObserverNotification>::GetOwner()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<
-    ECBase::ECDynArray<AbilityInstance *>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-    SmartData::ObserverNotification>::GetOwner()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<
-    ECBase::ECDynArray<Alert *>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-    SmartData::ObserverNotification>::GetOwner()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<
-    ECBase::ECDynArray<GUI::AppearanceSliderGroup *>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-    SmartData::ObserverNotification>::GetOwner()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<
-    ECBase::ECDynArray<ArmyInfo *>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-    SmartData::ObserverNotification>::GetOwner()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<
-    ECBase::ECDynArray<CCCreature *>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-    SmartData::ObserverNotification>::GetOwner()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<
-    ECBase::ECDynArray<CCObject *>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-    SmartData::ObserverNotification>::GetOwner()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<
-    ECBase::ECDynArray<CCWayPoint *>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-    SmartData::ObserverNotification>::GetOwner()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<
-    ECBase::ECDynArray<CCreatureAttribute *>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-    SmartData::ObserverNotification>::GetOwner()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<
-    ECBase::ECDynArray<GUI::ChampionshipScoreboardEntry *>, SmartData::IndexedPointerMemberLookup,
-    SmartData::InternalStorage, SmartData::ObserverNotification>::GetOwner()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<
-    ECBase::ECDynArray<ChanterEntry *>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-    SmartData::ObserverNotification>::GetOwner()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<
-    ECBase::ECDynArray<GUI::GUIPaperdoll::CharData *>, SmartData::IndexedPointerMemberLookup,
-    SmartData::InternalStorage, SmartData::ObserverNotification>::GetOwner()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<
-    ECBase::ECDynArray<ClassRank *>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-    SmartData::ObserverNotification>::GetOwner()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<
-    ECBase::ECDynArray<CodexEntry *>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-    SmartData::ObserverNotification>::GetOwner()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<
-    ECBase::ECDynArray<CodexGroup *>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-    SmartData::ObserverNotification>::GetOwner()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<
-    ECBase::ECDynArray<ConversationLine *>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-    SmartData::ObserverNotification>::GetOwner()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<
-    ECBase::ECDynArray<ConversationRecord *>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-    SmartData::ObserverNotification>::GetOwner()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<
-    ECBase::ECDynArray<EffectGUIInfo *>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-    SmartData::ObserverNotification>::GetOwner()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<
-    ECBase::ECDynArray<GUIISOEntry *>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-    SmartData::ObserverNotification>::GetOwner()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<
-    ECBase::ECDynArray<GUI::GUIScreenshotInfo *>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-    SmartData::ObserverNotification>::GetOwner()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<
-    ECBase::ECDynArray<GUI::GeneralScoreboardEntry *>, SmartData::IndexedPointerMemberLookup,
-    SmartData::InternalStorage, SmartData::ObserverNotification>::GetOwner()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<
-    ECBase::ECDynArray<HeroInfo *>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-    SmartData::ObserverNotification>::GetOwner()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<
-    ECBase::ECDynArray<GUI::HighlightInfo *>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-    SmartData::ObserverNotification>::GetOwner()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<
-    ECBase::ECDynArray<GUI::Ingredient *>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-    SmartData::ObserverNotification>::GetOwner()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<
-    ECBase::ECDynArray<JournalEntry *>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-    SmartData::ObserverNotification>::GetOwner()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<
-    ECBase::ECDynArray<MapLocation *>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-    SmartData::ObserverNotification>::GetOwner()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<
-    ECBase::ECDynArray<MapTravelPoint *>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-    SmartData::ObserverNotification>::GetOwner()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<
-    ECBase::ECDynArray<ModuleInfo *>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-    SmartData::ObserverNotification>::GetOwner()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<
-    ECBase::ECDynArray<PRCDownloadingContent *>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-    SmartData::ObserverNotification>::GetOwner()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<
-    ECBase::ECDynArray<PRCInstalledContent *>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-    SmartData::ObserverNotification>::GetOwner()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<
-    ECBase::ECDynArray<PRCOffer *>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-    SmartData::ObserverNotification>::GetOwner()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<
-    ECBase::ECDynArray<PartyMemberApproval *>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-    SmartData::ObserverNotification>::GetOwner()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<
-    ECBase::ECDynArray<PartyPickerEntry *>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-    SmartData::ObserverNotification>::GetOwner()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<
-    ECBase::ECDynArray<PartyTacticEntry *>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-    SmartData::ObserverNotification>::GetOwner()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<
-    ECBase::ECDynArray<PlotGroup *>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-    SmartData::ObserverNotification>::GetOwner()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<
-    ECBase::ECDynArray<PlotTip *>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-    SmartData::ObserverNotification>::GetOwner()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<
-    ECBase::ECDynArray<GUI::Recipe *>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-    SmartData::ObserverNotification>::GetOwner()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<
-    ECBase::ECDynArray<Response *>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-    SmartData::ObserverNotification>::GetOwner()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<
-    ECBase::ECDynArray<SaveFileInfo *>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-    SmartData::ObserverNotification>::GetOwner()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<
-    ECBase::ECDynArray<GUI::TournamentScoreboardEntry *>, SmartData::IndexedPointerMemberLookup,
-    SmartData::InternalStorage, SmartData::ObserverNotification>::GetOwner()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<
-    ECBase::ECDynArray<Tutorial *>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-    SmartData::ObserverNotification>::GetOwner()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<
-    ECBase::ECDynArray<GUI::GUICommunityFeatures::tagFilterData *>, SmartData::IndexedPointerMemberLookup,
-    SmartData::InternalStorage, SmartData::ObserverNotification>::GetOwner()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<
-    ECBase::ECDynArray<SmartData::Attribute<short, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                            SmartData::ObserverNotification> >,
-    SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::GetOwner()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<
-    ECBase::ECDynArray<SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                            SmartData::ObserverNotification> >,
-    SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::GetOwner()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<
-    ECBase::ECDynArray<SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                            SmartData::ObserverNotification> >,
-    SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::GetOwner()
-{
-    return 0;
-}
-
-// FUNCTION: 0x005C6280 SmartData::Attribute<ECBase::ECHashMap<unsigned int,SmartData::IAttribute *,ECBase::ECHashParams<unsigned int> >,SmartData::NamedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SmartData[::IAttribute]::GetTypeTag
 
 // The folded body at 0x005D8530 (annotated in src/App/CClientExoApp.cpp); this unit calls it for <void *>.
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<
-    ECBase::ECDynArray<void *>, SmartData::IndexedPointerMemberLookup>::FindMember(unsigned int index)
-{
-    ECBase::ECDynArray<void *> *arr = GetValueAddress();
-    if (index < arr->InlineSize())
-    {
-        void *&element = (*arr)[index];
-        if (element != 0)
-        {
-            return (void *)((char *)element + 0x1c);
-        }
-        return (void *)0;
-    }
-    return (void *)&SmartData::g_nullAttribute;
-}
 
 // FUNCTION: 0x005DDE30
 template <>
@@ -3866,8 +3247,6 @@ inline __declspec(noinline) void *SmartData::Attribute<GUI::DragData *, SmartDat
     return out;
 }
 
-// FUNCTION: 0x006CD820 SmartData::Attribute<ECBase::ECHashMap<unsigned int,SmartData::IAttribute *,ECBase::ECHashParams<unsigned int> >,SmartData::NamedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SmartData[::IAttribute]::SetFromAttribute
-
 // FUNCTION: 0x006EAFE0
 template <>
 inline __declspec(noinline) SmartData::Attribute<unsigned short, SmartData::NoMemberLookup>::Attribute(
@@ -3925,7 +3304,7 @@ inline __declspec(noinline) SmartData::Attribute<ChanterBoard *, SmartData::Poin
 {
 }
 
-// FUNCTION: 0x006EB1D0 SmartData::Attribute<ECBase::ECHashMap<unsigned int,SmartData::IAttribute *,ECBase::ECHashParams<unsigned int> >,SmartData::NamedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SmartData[::IAttribute]::NotifyObservers
+// FUNCTION: 0x006EB1D0 SmartData::Attribute<ChanterBoard *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::NotifyObservers
 
 // FUNCTION: 0x006EB1F0
 template <>
@@ -5623,2470 +5002,600 @@ Messages::Observable *AttributeTable::GetObservable()
 }
 
 // the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<
-    ECBase::ECDynArray<SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                            SmartData::ObserverNotification> >,
-    SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::GetOwner()
-{
-    return 0;
-}
 
 // the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<
-    ECBase::ECDynArray<SmartData::Attribute<AbilityInstance *, SmartData::PointerMemberLookup,
-                                            SmartData::InternalStorage, SmartData::ObserverNotification> >,
-    SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::GetOwner()
-{
-    return 0;
-}
 
 // the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<
-    ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                            SmartData::ObserverNotification> >,
-    SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::GetOwner()
-{
-    return 0;
-}
 
 // the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<
-    ECBase::ECDynArray<SmartData::Attribute<TlkString, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                            SmartData::ObserverNotification> >,
-    SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::GetOwner()
-{
-    return 0;
-}
 
 // the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<
-    ECBase::ECDynArray<SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                            SmartData::ObserverNotification> >,
-    SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::GetOwner()
-{
-    return 0;
-}
 
 // the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<ECBase::ECDynArray<ECBase::ECString>, SmartData::NoMemberLookup,
-                                                       SmartData::InternalStorage,
-                                                       SmartData::ObserverNotification>::GetOwner()
-{
-    return 0;
-}
 
 // the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup,
-                                                       SmartData::ExternalStorage,
-                                                       SmartData::ObserverNotification>::GetOwner()
-{
-    return 0;
-}
 
 // the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup,
-                                                       SmartData::InternalStorage,
-                                                       SmartData::ObserverNotification>::GetOwner()
-{
-    return 0;
-}
 
 // the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<TlkString, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                                       SmartData::ObserverNotification>::GetOwner()
-{
-    return 0;
-}
 
 // the exe folds this trivial body with 0x004137B0
-template <>
-inline __declspec(noinline) void *SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                                       SmartData::ObserverNotification>::GetOwner()
-{
-    return 0;
-}
 
 // the exe folds this trivial body with 0x005BDCF0
-template <>
-inline __declspec(noinline) void SmartData::Attribute<unsigned char, SmartData::NoMemberLookup,
-                                                      SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::RefreshData()
-{
-}
 
 // the exe folds this trivial body with 0x005BDCF0
-template <>
-inline __declspec(noinline) void SmartData::Attribute<short, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::RefreshData()
-{
-}
 
 // the exe folds this trivial body with 0x005BDCF0
-template <>
-inline __declspec(noinline) void SmartData::Attribute<unsigned short, SmartData::NoMemberLookup,
-                                                      SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::RefreshData()
-{
-}
 
 // the exe folds this trivial body with 0x005BDCF0
-template <>
-inline __declspec(noinline) void SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::RefreshData()
-{
-}
 
 // the exe folds this trivial body with 0x005BDCF0
-template <>
-inline __declspec(noinline) void SmartData::Attribute<unsigned int, ExplicitObjectIDMemberLookup,
-                                                      SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::RefreshData()
-{
-}
 
 // the exe folds this trivial body with 0x005BDCF0
-template <>
-inline __declspec(noinline) void SmartData::Attribute<
-    unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::RefreshData()
-{
-}
 
 // the exe folds this trivial body with 0x005BDCF0
-template <>
-inline __declspec(noinline) void SmartData::Attribute<unsigned int, ObjectIDMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::RefreshData()
-{
-}
 
 // the exe folds this trivial body with 0x005BDCF0
-template <>
-inline __declspec(noinline) void SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage,
-                                                      SmartData::ObserverNotification>::RefreshData()
-{
-}
 
 // the exe folds this trivial body with 0x005BDCF0
-template <>
-inline __declspec(noinline) void SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::RefreshData()
-{
-}
 
 // the exe folds this trivial body with 0x005BDCF0
-template <>
-inline __declspec(noinline) void SmartData::Attribute<Ability *, SmartData::PointerMemberLookup,
-                                                      SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::RefreshData()
-{
-}
 
 // the exe folds this trivial body with 0x005BDCF0
-template <>
-inline __declspec(noinline) void SmartData::Attribute<AbilityInstance *, SmartData::PointerMemberLookup,
-                                                      SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::RefreshData()
-{
-}
 
 // the exe folds this trivial body with 0x005BDCF0
-template <>
-inline __declspec(noinline) void SmartData::Attribute<Backpack *, SmartData::IndexedPointerMemberLookup,
-                                                      SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::RefreshData()
-{
-}
 
 // the exe folds this trivial body with 0x005BDCF0
-template <>
-inline __declspec(noinline) void SmartData::Attribute<
-    CCCreature *, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::RefreshData()
-{
-}
 
 // the exe folds this trivial body with 0x005BDCF0
-template <>
-inline __declspec(noinline) void SmartData::Attribute<CCCreature *, SmartData::PointerMemberLookup,
-                                                      SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::RefreshData()
-{
-}
 
 // the exe folds this trivial body with 0x005BDCF0
-template <>
-inline __declspec(noinline) void SmartData::Attribute<CCCreatureStats *, SmartData::PointerMemberLookup,
-                                                      SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::RefreshData()
-{
-}
 
 // the exe folds this trivial body with 0x005BDCF0
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ChanterBoard *, SmartData::PointerMemberLookup,
-                                                      SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::RefreshData()
-{
-}
 
 // the exe folds this trivial body with 0x005BDCF0
-template <>
-inline __declspec(noinline) void SmartData::Attribute<GUI::DragData *, SmartData::PointerMemberLookup,
-                                                      SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::RefreshData()
-{
-}
 
 // the exe folds this trivial body with 0x005BDCF0
-template <>
-inline __declspec(noinline) void SmartData::Attribute<Equipment *, SmartData::IndexedPointerMemberLookup,
-                                                      SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::RefreshData()
-{
-}
 
 // the exe folds this trivial body with 0x005BDCF0
-template <>
-inline __declspec(noinline) void SmartData::Attribute<FilteredGroupedItemView *, SmartData::IndexedPointerMemberLookup,
-                                                      SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::RefreshData()
-{
-}
 
 // the exe folds this trivial body with 0x005BDCF0
-template <>
-inline __declspec(noinline) void SmartData::Attribute<GUI::GUICommunityFeatures::GUIAchievementInfo *,
-                                                      SmartData::PointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::RefreshData()
-{
-}
 
 // the exe folds this trivial body with 0x005BDCF0
-template <>
-inline __declspec(noinline) void SmartData::Attribute<Inventory *, SmartData::IndexedPointerMemberLookup,
-                                                      SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::RefreshData()
-{
-}
 
 // the exe folds this trivial body with 0x005BDCF0
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ItemRepository *, SmartData::IndexedPointerMemberLookup,
-                                                      SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::RefreshData()
-{
-}
 
 // the exe folds this trivial body with 0x005BDCF0
-template <>
-inline __declspec(noinline) void SmartData::Attribute<JournalEntry *, SmartData::PointerMemberLookup,
-                                                      SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::RefreshData()
-{
-}
 
 // the exe folds this trivial body with 0x005BDCF0
-template <>
-inline __declspec(noinline) void SmartData::Attribute<MapLocation *, SmartData::PointerMemberLookup,
-                                                      SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::RefreshData()
-{
-}
 
 // the exe folds this trivial body with 0x005BDCF0
-template <>
-inline __declspec(noinline) void SmartData::Attribute<MapObject *, SmartData::PointerMemberLookup,
-                                                      SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::RefreshData()
-{
-}
 
 // the exe folds this trivial body with 0x005BDCF0
-template <>
-inline __declspec(noinline) void SmartData::Attribute<
-    Money *, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::RefreshData()
-{
-}
 
 // the exe folds this trivial body with 0x005BDCF0
-template <>
-inline __declspec(noinline) void SmartData::Attribute<PartyTactics *, SmartData::PointerMemberLookup,
-                                                      SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::RefreshData()
-{
-}
 
 // the exe folds this trivial body with 0x005BDCF0
-template <>
-inline __declspec(noinline) void SmartData::Attribute<PlotItems *, SmartData::IndexedPointerMemberLookup,
-                                                      SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::RefreshData()
-{
-}
 
 // the exe folds this trivial body with 0x005BDCF0
-template <>
-inline __declspec(noinline) void SmartData::Attribute<PortraitProperties *, SmartData::PointerMemberLookup,
-                                                      SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::RefreshData()
-{
-}
 
 // the exe folds this trivial body with 0x005BDCF0
-template <>
-inline __declspec(noinline) void SmartData::Attribute<SmartData::SmartObject *, SmartData::PointerMemberLookup,
-                                                      SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::RefreshData()
-{
-}
 
 // the exe folds this trivial body with 0x005BDCF0
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<int>, SmartData::NoMemberLookup,
-                                                      SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::RefreshData()
-{
-}
 
 // the exe folds this trivial body with 0x005BDCF0
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<unsigned int>, ObjectIDArrayMemberLookup,
-                                                      SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::RefreshData()
-{
-}
 
 // the exe folds this trivial body with 0x005BDCF0
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<GUI::AppearanceSlider<float> *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::RefreshData()
-{
-}
 
 // the exe folds this trivial body with 0x005BDCF0
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<AbilityGUIInfo *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::RefreshData()
-{
-}
 
 // the exe folds this trivial body with 0x005BDCF0
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<AbilityInstance *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::RefreshData()
-{
-}
 
 // the exe folds this trivial body with 0x005BDCF0
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<Alert *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::RefreshData()
-{
-}
 
 // the exe folds this trivial body with 0x005BDCF0
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<GUI::AppearanceSliderGroup *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::RefreshData()
-{
-}
 
 // the exe folds this trivial body with 0x005BDCF0
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<ArmyInfo *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::RefreshData()
-{
-}
 
 // the exe folds this trivial body with 0x005BDCF0
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<CCCreature *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::RefreshData()
-{
-}
 
 // the exe folds this trivial body with 0x005BDCF0
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<CCObject *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::RefreshData()
-{
-}
 
 // the exe folds this trivial body with 0x005BDCF0
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<CCWayPoint *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::RefreshData()
-{
-}
 
 // the exe folds this trivial body with 0x005BDCF0
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<CCreatureAttribute *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::RefreshData()
-{
-}
 
 // the exe folds this trivial body with 0x005BDCF0
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<GUI::ChampionshipScoreboardEntry *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::RefreshData()
-{
-}
 
 // the exe folds this trivial body with 0x005BDCF0
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<ChanterEntry *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::RefreshData()
-{
-}
 
 // the exe folds this trivial body with 0x005BDCF0
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<GUI::GUIPaperdoll::CharData *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::RefreshData()
-{
-}
 
 // the exe folds this trivial body with 0x005BDCF0
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<ClassRank *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::RefreshData()
-{
-}
 
 // the exe folds this trivial body with 0x005BDCF0
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<CodexEntry *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::RefreshData()
-{
-}
 
 // the exe folds this trivial body with 0x005BDCF0
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<CodexGroup *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::RefreshData()
-{
-}
 
 // the exe folds this trivial body with 0x005BDCF0
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<ConversationLine *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::RefreshData()
-{
-}
 
 // the exe folds this trivial body with 0x005BDCF0
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<ConversationRecord *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::RefreshData()
-{
-}
 
 // the exe folds this trivial body with 0x005BDCF0
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<EffectGUIInfo *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::RefreshData()
-{
-}
 
 // the exe folds this trivial body with 0x005BDCF0
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<GUIISOEntry *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::RefreshData()
-{
-}
 
 // the exe folds this trivial body with 0x005BDCF0
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<GUI::GUIScreenshotInfo *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::RefreshData()
-{
-}
 
 // the exe folds this trivial body with 0x005BDCF0
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<GUI::GeneralScoreboardEntry *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::RefreshData()
-{
-}
 
 // the exe folds this trivial body with 0x005BDCF0
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<HeroInfo *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::RefreshData()
-{
-}
 
 // the exe folds this trivial body with 0x005BDCF0
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<GUI::HighlightInfo *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::RefreshData()
-{
-}
 
 // the exe folds this trivial body with 0x005BDCF0
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<GUI::Ingredient *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::RefreshData()
-{
-}
 
 // the exe folds this trivial body with 0x005BDCF0
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<JournalEntry *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::RefreshData()
-{
-}
 
 // the exe folds this trivial body with 0x005BDCF0
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<MapLocation *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::RefreshData()
-{
-}
 
 // the exe folds this trivial body with 0x005BDCF0
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<MapTravelPoint *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::RefreshData()
-{
-}
 
 // the exe folds this trivial body with 0x005BDCF0
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<ModuleInfo *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::RefreshData()
-{
-}
 
 // the exe folds this trivial body with 0x005BDCF0
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<PRCDownloadingContent *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::RefreshData()
-{
-}
 
 // the exe folds this trivial body with 0x005BDCF0
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<PRCInstalledContent *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::RefreshData()
-{
-}
 
 // the exe folds this trivial body with 0x005BDCF0
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<PRCOffer *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::RefreshData()
-{
-}
 
 // the exe folds this trivial body with 0x005BDCF0
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<PartyMemberApproval *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::RefreshData()
-{
-}
 
 // the exe folds this trivial body with 0x005BDCF0
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<PartyPickerEntry *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::RefreshData()
-{
-}
-
+
+// the exe folds this trivial body with 0x005BDCF0
+
+// the exe folds this trivial body with 0x005BDCF0
+
+// the exe folds this trivial body with 0x005BDCF0
+
+// the exe folds this trivial body with 0x005BDCF0
+
+// the exe folds this trivial body with 0x005BDCF0
+
+// the exe folds this trivial body with 0x005BDCF0
+
+// the exe folds this trivial body with 0x005BDCF0
+
+// the exe folds this trivial body with 0x005BDCF0
+
+// the exe folds this trivial body with 0x005BDCF0
+
+// the exe folds this trivial body with 0x005BDCF0
+
+// the exe folds this trivial body with 0x005BDCF0
+
+// the exe folds this trivial body with 0x005BDCF0
+
+// the exe folds this trivial body with 0x005BDCF0
+
+// the exe folds this trivial body with 0x005BDCF0
+
+// the exe folds this trivial body with 0x005BDCF0
+
+// the exe folds this trivial body with 0x005BDCF0
+
 // the exe folds this trivial body with 0x005BDCF0
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<PartyTacticEntry *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::RefreshData()
-{
-}
-
-// the exe folds this trivial body with 0x005BDCF0
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<PlotGroup *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::RefreshData()
-{
-}
-
-// the exe folds this trivial body with 0x005BDCF0
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<PlotTip *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::RefreshData()
-{
-}
-
-// the exe folds this trivial body with 0x005BDCF0
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<GUI::Recipe *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::RefreshData()
-{
-}
-
-// the exe folds this trivial body with 0x005BDCF0
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<Response *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::RefreshData()
-{
-}
-
-// the exe folds this trivial body with 0x005BDCF0
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<SaveFileInfo *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::RefreshData()
-{
-}
-
-// the exe folds this trivial body with 0x005BDCF0
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<GUI::TournamentScoreboardEntry *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::RefreshData()
-{
-}
-
-// the exe folds this trivial body with 0x005BDCF0
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<Tutorial *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::RefreshData()
-{
-}
-
-// the exe folds this trivial body with 0x005BDCF0
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<GUI::GUICommunityFeatures::tagFilterData *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::RefreshData()
-{
-}
-
-// the exe folds this trivial body with 0x005BDCF0
-template <>
-inline __declspec(noinline) void SmartData::Attribute<
-    ECBase::ECDynArray<SmartData::Attribute<short, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                            SmartData::ObserverNotification> >,
-    SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::RefreshData()
-{
-}
-
-// the exe folds this trivial body with 0x005BDCF0
-template <>
-inline __declspec(noinline) void SmartData::Attribute<
-    ECBase::ECDynArray<SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                            SmartData::ObserverNotification> >,
-    SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::RefreshData()
-{
-}
-
-// the exe folds this trivial body with 0x005BDCF0
-template <>
-inline __declspec(noinline) void SmartData::Attribute<
-    ECBase::ECDynArray<SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                            SmartData::ObserverNotification> >,
-    SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::RefreshData()
-{
-}
-
-// the exe folds this trivial body with 0x005BDCF0
-template <>
-inline __declspec(noinline) void SmartData::Attribute<
-    ECBase::ECDynArray<SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                            SmartData::ObserverNotification> >,
-    SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::RefreshData()
-{
-}
-
-// the exe folds this trivial body with 0x005BDCF0
-template <>
-inline __declspec(noinline) void SmartData::Attribute<
-    ECBase::ECDynArray<SmartData::Attribute<AbilityInstance *, SmartData::PointerMemberLookup,
-                                            SmartData::InternalStorage, SmartData::ObserverNotification> >,
-    SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::RefreshData()
-{
-}
-
-// the exe folds this trivial body with 0x005BDCF0
-template <>
-inline __declspec(noinline) void SmartData::Attribute<
-    ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                            SmartData::ObserverNotification> >,
-    SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::RefreshData()
-{
-}
-
-// the exe folds this trivial body with 0x005BDCF0
-template <>
-inline __declspec(noinline) void SmartData::Attribute<
-    ECBase::ECDynArray<SmartData::Attribute<TlkString, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                            SmartData::ObserverNotification> >,
-    SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::RefreshData()
-{
-}
-
-// the exe folds this trivial body with 0x005BDCF0
-template <>
-inline __declspec(noinline) void SmartData::Attribute<
-    ECBase::ECDynArray<SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                            SmartData::ObserverNotification> >,
-    SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::RefreshData()
-{
-}
-
-// the exe folds this trivial body with 0x005BDCF0
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<ECBase::ECString>, SmartData::NoMemberLookup,
-                                                      SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::RefreshData()
-{
-}
-
-// the exe folds this trivial body with 0x005BDCF0
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup,
-                                                      SmartData::ExternalStorage,
-                                                      SmartData::ObserverNotification>::RefreshData()
-{
-}
-
-// the exe folds this trivial body with 0x005BDCF0
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup,
-                                                      SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::RefreshData()
-{
-}
-
-// the exe folds this trivial body with 0x005BDCF0
-template <>
-inline __declspec(noinline) void SmartData::Attribute<TlkString, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::RefreshData()
-{
-}
-
-// the exe folds this trivial body with 0x005BDCF0
-template <>
-inline __declspec(noinline) void SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::RefreshData()
-{
-}
-
-// the exe folds this trivial body with 0x005C5E80
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<
-    unsigned char, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::vf20()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x005C5E80
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<short, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::vf20()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x005C5E80
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<
-    unsigned short, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::vf20()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x005C5E80
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::vf20()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x005C5E80
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<
-    unsigned int, ExplicitObjectIDMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::vf20()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x005C5E80
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<
-    unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::vf20()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x005C5E80
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<unsigned int, ObjectIDMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::vf20()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x005C5E80
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage,
-                                                      SmartData::ObserverNotification>::vf20()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x005C5E80
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::vf20()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x005C5E80
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<
-    Ability *, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::vf20()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x005C5E80
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<AbilityInstance *, SmartData::PointerMemberLookup,
-                                                      SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::vf20()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x005C5E80
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<Backpack *, SmartData::IndexedPointerMemberLookup,
-                                                      SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::vf20()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x005C5E80
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<
-    CCCreature *, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::vf20()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x005C5E80
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<
-    CCCreature *, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::vf20()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x005C5E80
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<CCCreatureStats *, SmartData::PointerMemberLookup,
-                                                      SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::vf20()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x005C5E80
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<
-    ChanterBoard *, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::vf20()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x005C5E80
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<GUI::DragData *, SmartData::PointerMemberLookup,
-                                                      SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::vf20()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x005C5E80
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<Equipment *, SmartData::IndexedPointerMemberLookup,
-                                                      SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::vf20()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x005C5E80
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<FilteredGroupedItemView *, SmartData::IndexedPointerMemberLookup,
-                                                      SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::vf20()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x005C5E80
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<GUI::GUICommunityFeatures::GUIAchievementInfo *,
-                                                      SmartData::PointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::vf20()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x005C5E80
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<Inventory *, SmartData::IndexedPointerMemberLookup,
-                                                      SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::vf20()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x005C5E80
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<ItemRepository *, SmartData::IndexedPointerMemberLookup,
-                                                      SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::vf20()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x005C5E80
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<
-    JournalEntry *, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::vf20()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x005C5E80
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<
-    MapLocation *, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::vf20()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x005C5E80
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<
-    MapObject *, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::vf20()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x005C5E80
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<
-    Money *, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::vf20()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x005C5E80
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<
-    PartyTactics *, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::vf20()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x005C5E80
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<PlotItems *, SmartData::IndexedPointerMemberLookup,
-                                                      SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::vf20()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x005C5E80
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<PortraitProperties *, SmartData::PointerMemberLookup,
-                                                      SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::vf20()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x005C5E80
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<SmartData::SmartObject *, SmartData::PointerMemberLookup,
-                                                      SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::vf20()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x005C5E80
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<ECBase::ECDynArray<int>, SmartData::NoMemberLookup,
-                                                      SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::vf20()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x005C5E80
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<ECBase::ECDynArray<unsigned int>, ObjectIDArrayMemberLookup,
-                                                      SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::vf20()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x005C5E80
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<ECBase::ECDynArray<GUI::AppearanceSlider<float> *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::vf20()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x005C5E80
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<ECBase::ECDynArray<AbilityGUIInfo *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::vf20()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x005C5E80
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<ECBase::ECDynArray<AbilityInstance *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::vf20()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x005C5E80
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<ECBase::ECDynArray<Alert *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::vf20()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x005C5E80
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<ECBase::ECDynArray<GUI::AppearanceSliderGroup *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::vf20()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x005C5E80
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<ECBase::ECDynArray<ArmyInfo *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::vf20()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x005C5E80
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<ECBase::ECDynArray<CCCreature *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::vf20()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x005C5E80
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<ECBase::ECDynArray<CCObject *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::vf20()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x005C5E80
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<ECBase::ECDynArray<CCWayPoint *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::vf20()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x005C5E80
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<ECBase::ECDynArray<CCreatureAttribute *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::vf20()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x005C5E80
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<ECBase::ECDynArray<GUI::ChampionshipScoreboardEntry *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::vf20()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x005C5E80
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<ECBase::ECDynArray<ChanterEntry *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::vf20()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x005C5E80
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<ECBase::ECDynArray<GUI::GUIPaperdoll::CharData *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::vf20()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x005C5E80
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<ECBase::ECDynArray<ClassRank *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::vf20()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x005C5E80
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<ECBase::ECDynArray<CodexEntry *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::vf20()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x005C5E80
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<ECBase::ECDynArray<CodexGroup *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::vf20()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x005C5E80
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<ECBase::ECDynArray<ConversationLine *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::vf20()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x005C5E80
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<ECBase::ECDynArray<ConversationRecord *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::vf20()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x005C5E80
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<ECBase::ECDynArray<EffectGUIInfo *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::vf20()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x005C5E80
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<ECBase::ECDynArray<GUIISOEntry *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::vf20()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x005C5E80
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<ECBase::ECDynArray<GUI::GUIScreenshotInfo *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::vf20()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x005C5E80
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<ECBase::ECDynArray<GUI::GeneralScoreboardEntry *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::vf20()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x005C5E80
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<ECBase::ECDynArray<HeroInfo *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::vf20()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x005C5E80
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<ECBase::ECDynArray<GUI::HighlightInfo *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::vf20()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x005C5E80
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<ECBase::ECDynArray<GUI::Ingredient *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::vf20()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x005C5E80
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<ECBase::ECDynArray<JournalEntry *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::vf20()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x005C5E80
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<ECBase::ECDynArray<MapLocation *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::vf20()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x005C5E80
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<ECBase::ECDynArray<MapTravelPoint *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::vf20()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x005C5E80
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<ECBase::ECDynArray<ModuleInfo *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::vf20()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x005C5E80
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<ECBase::ECDynArray<PRCDownloadingContent *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::vf20()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x005C5E80
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<ECBase::ECDynArray<PRCInstalledContent *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::vf20()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x005C5E80
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<ECBase::ECDynArray<PRCOffer *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::vf20()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x005C5E80
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<ECBase::ECDynArray<PartyMemberApproval *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::vf20()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x005C5E80
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<ECBase::ECDynArray<PartyPickerEntry *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::vf20()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x005C5E80
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<ECBase::ECDynArray<PartyTacticEntry *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::vf20()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x005C5E80
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<ECBase::ECDynArray<PlotGroup *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::vf20()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x005C5E80
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<ECBase::ECDynArray<PlotTip *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::vf20()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x005C5E80
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<ECBase::ECDynArray<GUI::Recipe *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::vf20()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x005C5E80
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<ECBase::ECDynArray<Response *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::vf20()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x005C5E80
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<ECBase::ECDynArray<SaveFileInfo *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::vf20()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x005C5E80
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<ECBase::ECDynArray<GUI::TournamentScoreboardEntry *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::vf20()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x005C5E80
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<ECBase::ECDynArray<Tutorial *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::vf20()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x005C5E80
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<ECBase::ECDynArray<GUI::GUICommunityFeatures::tagFilterData *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::vf20()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x005C5E80
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<
-    ECBase::ECDynArray<SmartData::Attribute<short, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                            SmartData::ObserverNotification> >,
-    SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::vf20()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x005C5E80
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<
-    ECBase::ECDynArray<SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                            SmartData::ObserverNotification> >,
-    SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::vf20()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x005C5E80
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<
-    ECBase::ECDynArray<SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                            SmartData::ObserverNotification> >,
-    SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::vf20()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x005C5E80
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<
-    ECBase::ECDynArray<SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                            SmartData::ObserverNotification> >,
-    SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::vf20()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x005C5E80
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<
-    ECBase::ECDynArray<SmartData::Attribute<AbilityInstance *, SmartData::PointerMemberLookup,
-                                            SmartData::InternalStorage, SmartData::ObserverNotification> >,
-    SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::vf20()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x005C5E80
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<
-    ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                            SmartData::ObserverNotification> >,
-    SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::vf20()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x005C5E80
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<
-    ECBase::ECDynArray<SmartData::Attribute<TlkString, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                            SmartData::ObserverNotification> >,
-    SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::vf20()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x005C5E80
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<
-    ECBase::ECDynArray<SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                            SmartData::ObserverNotification> >,
-    SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::vf20()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x005C5E80
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<ECBase::ECDynArray<ECBase::ECString>, SmartData::NoMemberLookup,
-                                                      SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::vf20()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x005C5E80
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<
-    ECBase::ECString, SmartData::NoMemberLookup, SmartData::ExternalStorage, SmartData::ObserverNotification>::vf20()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x005C5E80
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<
-    ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::vf20()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x005C5E80
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<TlkString, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::vf20()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x005C5E80
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::vf20()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with 0x00738C90
-template <>
-inline __declspec(noinline) void SmartData::Attribute<unsigned char, SmartData::NoMemberLookup,
-                                                      SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::SetMemberName(void *,
-                                                                                                      unsigned int)
-{
-}
-
-// the exe folds this trivial body with 0x00738C90
-template <>
-inline __declspec(noinline) void SmartData::Attribute<short, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::SetMemberName(void *,
-                                                                                                      unsigned int)
-{
-}
-
-// the exe folds this trivial body with 0x00738C90
-template <>
-inline __declspec(noinline) void SmartData::Attribute<unsigned short, SmartData::NoMemberLookup,
-                                                      SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::SetMemberName(void *,
-                                                                                                      unsigned int)
-{
-}
-
-// the exe folds this trivial body with 0x00738C90
-template <>
-inline __declspec(noinline) void SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::SetMemberName(void *,
-                                                                                                      unsigned int)
-{
-}
-
-// the exe folds this trivial body with 0x00738C90
-template <>
-inline __declspec(noinline) void SmartData::Attribute<unsigned int, ExplicitObjectIDMemberLookup,
-                                                      SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::SetMemberName(void *,
-                                                                                                      unsigned int)
-{
-}
-
-// the exe folds this trivial body with 0x00738C90
-template <>
-inline __declspec(noinline) void SmartData::Attribute<unsigned int, SmartData::NoMemberLookup,
-                                                      SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::SetMemberName(void *,
-                                                                                                      unsigned int)
-{
-}
-
-// the exe folds this trivial body with 0x00738C90
-template <>
-inline __declspec(noinline) void SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage,
-                                                      SmartData::ObserverNotification>::SetMemberName(void *,
-                                                                                                      unsigned int)
-{
-}
-
-// the exe folds this trivial body with 0x00738C90
-template <>
-inline __declspec(noinline) void SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::SetMemberName(void *,
-                                                                                                      unsigned int)
-{
-}
-
-// the exe folds this trivial body with 0x00738C90
-template <>
-inline __declspec(noinline) void SmartData::Attribute<Backpack *, SmartData::IndexedPointerMemberLookup,
-                                                      SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::SetMemberName(void *,
-                                                                                                      unsigned int)
-{
-}
-
-// the exe folds this trivial body with 0x00738C90
-template <>
-inline __declspec(noinline) void SmartData::Attribute<CCCreature *, SmartData::NoMemberLookup,
-                                                      SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::SetMemberName(void *,
-                                                                                                      unsigned int)
-{
-}
-
-// the exe folds this trivial body with 0x00738C90
-template <>
-inline __declspec(noinline) void SmartData::Attribute<Equipment *, SmartData::IndexedPointerMemberLookup,
-                                                      SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::SetMemberName(void *,
-                                                                                                      unsigned int)
-{
-}
-
-// the exe folds this trivial body with 0x00738C90
-template <>
-inline __declspec(noinline) void SmartData::Attribute<FilteredGroupedItemView *, SmartData::IndexedPointerMemberLookup,
-                                                      SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::SetMemberName(void *,
-                                                                                                      unsigned int)
-{
-}
-
-// the exe folds this trivial body with 0x00738C90
-template <>
-inline __declspec(noinline) void SmartData::Attribute<Inventory *, SmartData::IndexedPointerMemberLookup,
-                                                      SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::SetMemberName(void *,
-                                                                                                      unsigned int)
-{
-}
-
-// the exe folds this trivial body with 0x00738C90
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ItemRepository *, SmartData::IndexedPointerMemberLookup,
-                                                      SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::SetMemberName(void *,
-                                                                                                      unsigned int)
-{
-}
-
-// the exe folds this trivial body with 0x00738C90
-template <>
-inline __declspec(noinline) void SmartData::Attribute<PlotItems *, SmartData::IndexedPointerMemberLookup,
-                                                      SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::SetMemberName(void *,
-                                                                                                      unsigned int)
-{
-}
-
-// the exe folds this trivial body with 0x00738C90
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<int>, SmartData::NoMemberLookup,
-                                                      SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::SetMemberName(void *,
-                                                                                                      unsigned int)
-{
-}
-
-// the exe folds this trivial body with 0x00738C90
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<unsigned int>, ObjectIDArrayMemberLookup,
-                                                      SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::SetMemberName(void *,
-                                                                                                      unsigned int)
-{
-}
-
-// the exe folds this trivial body with 0x00738C90
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<GUI::AppearanceSlider<float> *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::SetMemberName(void *,
-                                                                                                      unsigned int)
-{
-}
-
-// the exe folds this trivial body with 0x00738C90
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<AbilityGUIInfo *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::SetMemberName(void *,
-                                                                                                      unsigned int)
-{
-}
-
-// the exe folds this trivial body with 0x00738C90
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<AbilityInstance *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::SetMemberName(void *,
-                                                                                                      unsigned int)
-{
-}
-
-// the exe folds this trivial body with 0x00738C90
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<Alert *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::SetMemberName(void *,
-                                                                                                      unsigned int)
-{
-}
-
-// the exe folds this trivial body with 0x00738C90
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<GUI::AppearanceSliderGroup *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::SetMemberName(void *,
-                                                                                                      unsigned int)
-{
-}
-
-// the exe folds this trivial body with 0x00738C90
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<ArmyInfo *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::SetMemberName(void *,
-                                                                                                      unsigned int)
-{
-}
-
-// the exe folds this trivial body with 0x00738C90
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<CCCreature *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::SetMemberName(void *,
-                                                                                                      unsigned int)
-{
-}
-
-// the exe folds this trivial body with 0x00738C90
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<CCObject *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::SetMemberName(void *,
-                                                                                                      unsigned int)
-{
-}
-
-// the exe folds this trivial body with 0x00738C90
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<CCWayPoint *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::SetMemberName(void *,
-                                                                                                      unsigned int)
-{
-}
-
-// the exe folds this trivial body with 0x00738C90
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<CCreatureAttribute *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::SetMemberName(void *,
-                                                                                                      unsigned int)
-{
-}
-
-// the exe folds this trivial body with 0x00738C90
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<GUI::ChampionshipScoreboardEntry *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::SetMemberName(void *,
-                                                                                                      unsigned int)
-{
-}
-
-// the exe folds this trivial body with 0x00738C90
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<ChanterEntry *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::SetMemberName(void *,
-                                                                                                      unsigned int)
-{
-}
-
-// the exe folds this trivial body with 0x00738C90
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<GUI::GUIPaperdoll::CharData *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::SetMemberName(void *,
-                                                                                                      unsigned int)
-{
-}
-
-// the exe folds this trivial body with 0x00738C90
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<ClassRank *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::SetMemberName(void *,
-                                                                                                      unsigned int)
-{
-}
-
-// the exe folds this trivial body with 0x00738C90
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<CodexEntry *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::SetMemberName(void *,
-                                                                                                      unsigned int)
-{
-}
-
-// the exe folds this trivial body with 0x00738C90
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<CodexGroup *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::SetMemberName(void *,
-                                                                                                      unsigned int)
-{
-}
-
-// the exe folds this trivial body with 0x00738C90
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<ConversationLine *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::SetMemberName(void *,
-                                                                                                      unsigned int)
-{
-}
-
-// the exe folds this trivial body with 0x00738C90
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<ConversationRecord *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::SetMemberName(void *,
-                                                                                                      unsigned int)
-{
-}
-
-// the exe folds this trivial body with 0x00738C90
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<EffectGUIInfo *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::SetMemberName(void *,
-                                                                                                      unsigned int)
-{
-}
-
-// the exe folds this trivial body with 0x00738C90
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<GUIISOEntry *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::SetMemberName(void *,
-                                                                                                      unsigned int)
-{
-}
-
-// the exe folds this trivial body with 0x00738C90
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<GUI::GUIScreenshotInfo *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::SetMemberName(void *,
-                                                                                                      unsigned int)
-{
-}
-
-// the exe folds this trivial body with 0x00738C90
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<GUI::GeneralScoreboardEntry *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::SetMemberName(void *,
-                                                                                                      unsigned int)
-{
-}
-
-// the exe folds this trivial body with 0x00738C90
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<HeroInfo *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::SetMemberName(void *,
-                                                                                                      unsigned int)
-{
-}
-
-// the exe folds this trivial body with 0x00738C90
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<GUI::HighlightInfo *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::SetMemberName(void *,
-                                                                                                      unsigned int)
-{
-}
-
-// the exe folds this trivial body with 0x00738C90
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<GUI::Ingredient *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::SetMemberName(void *,
-                                                                                                      unsigned int)
-{
-}
-
-// the exe folds this trivial body with 0x00738C90
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<JournalEntry *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::SetMemberName(void *,
-                                                                                                      unsigned int)
-{
-}
-
-// the exe folds this trivial body with 0x00738C90
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<MapLocation *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::SetMemberName(void *,
-                                                                                                      unsigned int)
-{
-}
-
-// the exe folds this trivial body with 0x00738C90
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<MapTravelPoint *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::SetMemberName(void *,
-                                                                                                      unsigned int)
-{
-}
-
-// the exe folds this trivial body with 0x00738C90
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<ModuleInfo *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::SetMemberName(void *,
-                                                                                                      unsigned int)
-{
-}
-
-// the exe folds this trivial body with 0x00738C90
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<PRCDownloadingContent *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::SetMemberName(void *,
-                                                                                                      unsigned int)
-{
-}
-
-// the exe folds this trivial body with 0x00738C90
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<PRCInstalledContent *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::SetMemberName(void *,
-                                                                                                      unsigned int)
-{
-}
-
-// the exe folds this trivial body with 0x00738C90
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<PRCOffer *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::SetMemberName(void *,
-                                                                                                      unsigned int)
-{
-}
-
-// the exe folds this trivial body with 0x00738C90
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<PartyMemberApproval *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::SetMemberName(void *,
-                                                                                                      unsigned int)
-{
-}
-
-// the exe folds this trivial body with 0x00738C90
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<PartyPickerEntry *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::SetMemberName(void *,
-                                                                                                      unsigned int)
-{
-}
-
-// the exe folds this trivial body with 0x00738C90
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<PartyTacticEntry *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::SetMemberName(void *,
-                                                                                                      unsigned int)
-{
-}
-
-// the exe folds this trivial body with 0x00738C90
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<PlotGroup *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::SetMemberName(void *,
-                                                                                                      unsigned int)
-{
-}
-
-// the exe folds this trivial body with 0x00738C90
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<PlotTip *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::SetMemberName(void *,
-                                                                                                      unsigned int)
-{
-}
-
-// the exe folds this trivial body with 0x00738C90
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<GUI::Recipe *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::SetMemberName(void *,
-                                                                                                      unsigned int)
-{
-}
-
-// the exe folds this trivial body with 0x00738C90
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<Response *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::SetMemberName(void *,
-                                                                                                      unsigned int)
-{
-}
-
-// the exe folds this trivial body with 0x00738C90
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<SaveFileInfo *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::SetMemberName(void *,
-                                                                                                      unsigned int)
-{
-}
-
-// the exe folds this trivial body with 0x00738C90
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<GUI::TournamentScoreboardEntry *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::SetMemberName(void *,
-                                                                                                      unsigned int)
-{
-}
-
-// the exe folds this trivial body with 0x00738C90
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<Tutorial *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::SetMemberName(void *,
-                                                                                                      unsigned int)
-{
-}
-
-// the exe folds this trivial body with 0x00738C90
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<GUI::GUICommunityFeatures::tagFilterData *>,
-                                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::SetMemberName(void *,
-                                                                                                      unsigned int)
-{
-}
-
-// the exe folds this trivial body with 0x00738C90
-template <>
-inline __declspec(noinline) void SmartData::Attribute<
-    ECBase::ECDynArray<SmartData::Attribute<short, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                            SmartData::ObserverNotification> >,
-    SmartData::IndexedMemberLookup, SmartData::InternalStorage,
-    SmartData::ObserverNotification>::SetMemberName(void *, unsigned int)
-{
-}
-
-// the exe folds this trivial body with 0x00738C90
-template <>
-inline __declspec(noinline) void SmartData::Attribute<
-    ECBase::ECDynArray<SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                            SmartData::ObserverNotification> >,
-    SmartData::IndexedMemberLookup, SmartData::InternalStorage,
-    SmartData::ObserverNotification>::SetMemberName(void *, unsigned int)
-{
-}
-
-// the exe folds this trivial body with 0x00738C90
-template <>
-inline __declspec(noinline) void SmartData::Attribute<
-    ECBase::ECDynArray<SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                            SmartData::ObserverNotification> >,
-    SmartData::IndexedMemberLookup, SmartData::InternalStorage,
-    SmartData::ObserverNotification>::SetMemberName(void *, unsigned int)
-{
-}
-
-// the exe folds this trivial body with 0x00738C90
-template <>
-inline __declspec(noinline) void SmartData::Attribute<
-    ECBase::ECDynArray<SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                            SmartData::ObserverNotification> >,
-    SmartData::IndexedMemberLookup, SmartData::InternalStorage,
-    SmartData::ObserverNotification>::SetMemberName(void *, unsigned int)
-{
-}
-
-// the exe folds this trivial body with 0x00738C90
-template <>
-inline __declspec(noinline) void SmartData::Attribute<
-    ECBase::ECDynArray<SmartData::Attribute<AbilityInstance *, SmartData::PointerMemberLookup,
-                                            SmartData::InternalStorage, SmartData::ObserverNotification> >,
-    SmartData::IndexedMemberLookup, SmartData::InternalStorage,
-    SmartData::ObserverNotification>::SetMemberName(void *, unsigned int)
-{
-}
-
-// the exe folds this trivial body with 0x00738C90
-template <>
-inline __declspec(noinline) void SmartData::Attribute<
-    ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                            SmartData::ObserverNotification> >,
-    SmartData::IndexedMemberLookup, SmartData::InternalStorage,
-    SmartData::ObserverNotification>::SetMemberName(void *, unsigned int)
-{
-}
-
-// the exe folds this trivial body with 0x00738C90
-template <>
-inline __declspec(noinline) void SmartData::Attribute<
-    ECBase::ECDynArray<SmartData::Attribute<TlkString, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                            SmartData::ObserverNotification> >,
-    SmartData::IndexedMemberLookup, SmartData::InternalStorage,
-    SmartData::ObserverNotification>::SetMemberName(void *, unsigned int)
-{
-}
-
-// the exe folds this trivial body with 0x00738C90
-template <>
-inline __declspec(noinline) void SmartData::Attribute<
-    ECBase::ECDynArray<SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                            SmartData::ObserverNotification> >,
-    SmartData::IndexedMemberLookup, SmartData::InternalStorage,
-    SmartData::ObserverNotification>::SetMemberName(void *, unsigned int)
-{
-}
-
-// the exe folds this trivial body with 0x00738C90
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<ECBase::ECString>, SmartData::NoMemberLookup,
-                                                      SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::SetMemberName(void *,
-                                                                                                      unsigned int)
-{
-}
-
-// the exe folds this trivial body with 0x00738C90
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup,
-                                                      SmartData::ExternalStorage,
-                                                      SmartData::ObserverNotification>::SetMemberName(void *,
-                                                                                                      unsigned int)
-{
-}
-
-// the exe folds this trivial body with 0x00738C90
-template <>
-inline __declspec(noinline) void SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup,
-                                                      SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::SetMemberName(void *,
-                                                                                                      unsigned int)
-{
-}
-
-// the exe folds this trivial body with 0x00738C90
-template <>
-inline __declspec(noinline) void SmartData::Attribute<TlkString, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::SetMemberName(void *,
-                                                                                                      unsigned int)
-{
-}
-
-// the exe folds this trivial body with 0x00738C90
-template <>
-inline __declspec(noinline) void SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::SetMemberName(void *,
-                                                                                                      unsigned int)
-{
-}
+
+// the exe folds this trivial body with 0x005BDCF0
+
+// the exe folds this trivial body with 0x005BDCF0
+
+// the exe folds this trivial body with 0x005BDCF0
+
+// the exe folds this trivial body with 0x005BDCF0
+
+// the exe folds this trivial body with 0x005BDCF0
+
+// the exe folds this trivial body with 0x005C5E80
+
+// the exe folds this trivial body with 0x005C5E80
+
+// the exe folds this trivial body with 0x005C5E80
+
+// the exe folds this trivial body with 0x005C5E80
+
+// the exe folds this trivial body with 0x005C5E80
+
+// the exe folds this trivial body with 0x005C5E80
+
+// the exe folds this trivial body with 0x005C5E80
+
+// the exe folds this trivial body with 0x005C5E80
+
+// the exe folds this trivial body with 0x005C5E80
+
+// the exe folds this trivial body with 0x005C5E80
+
+// the exe folds this trivial body with 0x005C5E80
+
+// the exe folds this trivial body with 0x005C5E80
+
+// the exe folds this trivial body with 0x005C5E80
+
+// the exe folds this trivial body with 0x005C5E80
+
+// the exe folds this trivial body with 0x005C5E80
+
+// the exe folds this trivial body with 0x005C5E80
+
+// the exe folds this trivial body with 0x005C5E80
+
+// the exe folds this trivial body with 0x005C5E80
+
+// the exe folds this trivial body with 0x005C5E80
+
+// the exe folds this trivial body with 0x005C5E80
+
+// the exe folds this trivial body with 0x005C5E80
+
+// the exe folds this trivial body with 0x005C5E80
+
+// the exe folds this trivial body with 0x005C5E80
+
+// the exe folds this trivial body with 0x005C5E80
+
+// the exe folds this trivial body with 0x005C5E80
+
+// the exe folds this trivial body with 0x005C5E80
+
+// the exe folds this trivial body with 0x005C5E80
+
+// the exe folds this trivial body with 0x005C5E80
+
+// the exe folds this trivial body with 0x005C5E80
+
+// the exe folds this trivial body with 0x005C5E80
+
+// the exe folds this trivial body with 0x005C5E80
+
+// the exe folds this trivial body with 0x005C5E80
+
+// the exe folds this trivial body with 0x005C5E80
+
+// the exe folds this trivial body with 0x005C5E80
+
+// the exe folds this trivial body with 0x005C5E80
+
+// the exe folds this trivial body with 0x005C5E80
+
+// the exe folds this trivial body with 0x005C5E80
+
+// the exe folds this trivial body with 0x005C5E80
+
+// the exe folds this trivial body with 0x005C5E80
+
+// the exe folds this trivial body with 0x005C5E80
+
+// the exe folds this trivial body with 0x005C5E80
+
+// the exe folds this trivial body with 0x005C5E80
+
+// the exe folds this trivial body with 0x005C5E80
+
+// the exe folds this trivial body with 0x005C5E80
+
+// the exe folds this trivial body with 0x005C5E80
+
+// the exe folds this trivial body with 0x005C5E80
+
+// the exe folds this trivial body with 0x005C5E80
+
+// the exe folds this trivial body with 0x005C5E80
+
+// the exe folds this trivial body with 0x005C5E80
+
+// the exe folds this trivial body with 0x005C5E80
+
+// the exe folds this trivial body with 0x005C5E80
+
+// the exe folds this trivial body with 0x005C5E80
+
+// the exe folds this trivial body with 0x005C5E80
+
+// the exe folds this trivial body with 0x005C5E80
+
+// the exe folds this trivial body with 0x005C5E80
+
+// the exe folds this trivial body with 0x005C5E80
+
+// the exe folds this trivial body with 0x005C5E80
+
+// the exe folds this trivial body with 0x005C5E80
+
+// the exe folds this trivial body with 0x005C5E80
+
+// the exe folds this trivial body with 0x005C5E80
+
+// the exe folds this trivial body with 0x005C5E80
+
+// the exe folds this trivial body with 0x005C5E80
+
+// the exe folds this trivial body with 0x005C5E80
+
+// the exe folds this trivial body with 0x005C5E80
+
+// the exe folds this trivial body with 0x005C5E80
+
+// the exe folds this trivial body with 0x005C5E80
+
+// the exe folds this trivial body with 0x005C5E80
+
+// the exe folds this trivial body with 0x005C5E80
+
+// the exe folds this trivial body with 0x005C5E80
+
+// the exe folds this trivial body with 0x005C5E80
+
+// the exe folds this trivial body with 0x005C5E80
+
+// the exe folds this trivial body with 0x005C5E80
+
+// the exe folds this trivial body with 0x005C5E80
+
+// the exe folds this trivial body with 0x005C5E80
+
+// the exe folds this trivial body with 0x005C5E80
+
+// the exe folds this trivial body with 0x005C5E80
+
+// the exe folds this trivial body with 0x005C5E80
+
+// the exe folds this trivial body with 0x005C5E80
+
+// the exe folds this trivial body with 0x005C5E80
+
+// the exe folds this trivial body with 0x005C5E80
+
+// the exe folds this trivial body with 0x005C5E80
+
+// the exe folds this trivial body with 0x005C5E80
+
+// the exe folds this trivial body with 0x005C5E80
+
+// the exe folds this trivial body with 0x005C5E80
+
+// the exe folds this trivial body with 0x005C5E80
+
+// the exe folds this trivial body with 0x005C5E80
+
+// the exe folds this trivial body with 0x005C5E80
+
+// the exe folds this trivial body with 0x005C5E80
+
+// the exe folds this trivial body with 0x00738C90
+
+// the exe folds this trivial body with 0x00738C90
+
+// the exe folds this trivial body with 0x00738C90
+
+// the exe folds this trivial body with 0x00738C90
+
+// the exe folds this trivial body with 0x00738C90
+
+// the exe folds this trivial body with 0x00738C90
+
+// the exe folds this trivial body with 0x00738C90
+
+// the exe folds this trivial body with 0x00738C90
+
+// the exe folds this trivial body with 0x00738C90
+
+// the exe folds this trivial body with 0x00738C90
+
+// the exe folds this trivial body with 0x00738C90
+
+// the exe folds this trivial body with 0x00738C90
+
+// the exe folds this trivial body with 0x00738C90
+
+// the exe folds this trivial body with 0x00738C90
+
+// the exe folds this trivial body with 0x00738C90
+
+// the exe folds this trivial body with 0x00738C90
+
+// the exe folds this trivial body with 0x00738C90
+
+// the exe folds this trivial body with 0x00738C90
+
+// the exe folds this trivial body with 0x00738C90
+
+// the exe folds this trivial body with 0x00738C90
+
+// the exe folds this trivial body with 0x00738C90
+
+// the exe folds this trivial body with 0x00738C90
+
+// the exe folds this trivial body with 0x00738C90
+
+// the exe folds this trivial body with 0x00738C90
+
+// the exe folds this trivial body with 0x00738C90
+
+// the exe folds this trivial body with 0x00738C90
+
+// the exe folds this trivial body with 0x00738C90
+
+// the exe folds this trivial body with 0x00738C90
+
+// the exe folds this trivial body with 0x00738C90
+
+// the exe folds this trivial body with 0x00738C90
+
+// the exe folds this trivial body with 0x00738C90
+
+// the exe folds this trivial body with 0x00738C90
+
+// the exe folds this trivial body with 0x00738C90
+
+// the exe folds this trivial body with 0x00738C90
+
+// the exe folds this trivial body with 0x00738C90
+
+// the exe folds this trivial body with 0x00738C90
+
+// the exe folds this trivial body with 0x00738C90
+
+// the exe folds this trivial body with 0x00738C90
+
+// the exe folds this trivial body with 0x00738C90
+
+// the exe folds this trivial body with 0x00738C90
+
+// the exe folds this trivial body with 0x00738C90
+
+// the exe folds this trivial body with 0x00738C90
+
+// the exe folds this trivial body with 0x00738C90
+
+// the exe folds this trivial body with 0x00738C90
+
+// the exe folds this trivial body with 0x00738C90
+
+// the exe folds this trivial body with 0x00738C90
+
+// the exe folds this trivial body with 0x00738C90
+
+// the exe folds this trivial body with 0x00738C90
+
+// the exe folds this trivial body with 0x00738C90
+
+// the exe folds this trivial body with 0x00738C90
+
+// the exe folds this trivial body with 0x00738C90
+
+// the exe folds this trivial body with 0x00738C90
+
+// the exe folds this trivial body with 0x00738C90
+
+// the exe folds this trivial body with 0x00738C90
+
+// the exe folds this trivial body with 0x00738C90
+
+// the exe folds this trivial body with 0x00738C90
+
+// the exe folds this trivial body with 0x00738C90
+
+// the exe folds this trivial body with 0x00738C90
+
+// the exe folds this trivial body with 0x00738C90
+
+// the exe folds this trivial body with 0x00738C90
+
+// the exe folds this trivial body with 0x00738C90
+
+// the exe folds this trivial body with 0x00738C90
+
+// the exe folds this trivial body with 0x00738C90
+
+// the exe folds this trivial body with 0x00738C90
+
+// the exe folds this trivial body with 0x00738C90
+
+// the exe folds this trivial body with 0x00738C90
+
+// the exe folds this trivial body with 0x00738C90
+
+// the exe folds this trivial body with 0x00738C90
+
+// the exe folds this trivial body with 0x00738C90
+
+// the exe folds this trivial body with 0x00738C90
+
+// the exe folds this trivial body with 0x00738C90
+
+// the exe folds this trivial body with 0x00738C90
+
+// the exe folds this trivial body with 0x00738C90
 
 // the exe folds this trivial body with 0x0091FC50
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<unsigned char, SmartData::NoMemberLookup,
-                                                      SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::HasMember(unsigned int)
-{
-    return 0;
-}
 
 // the exe folds this trivial body with 0x0091FC50
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<short, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::HasMember(unsigned int)
-{
-    return 0;
-}
 
 // the exe folds this trivial body with 0x0091FC50
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<unsigned short, SmartData::NoMemberLookup,
-                                                      SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::HasMember(unsigned int)
-{
-    return 0;
-}
 
 // the exe folds this trivial body with 0x0091FC50
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::HasMember(unsigned int)
-{
-    return 0;
-}
 
 // the exe folds this trivial body with 0x0091FC50
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<unsigned int, SmartData::NoMemberLookup,
-                                                      SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::HasMember(unsigned int)
-{
-    return 0;
-}
 
 // the exe folds this trivial body with 0x0091FC50
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::HasMember(unsigned int)
-{
-    return 0;
-}
 
 // the exe folds this trivial body with 0x0091FC50
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<CCCreature *, SmartData::NoMemberLookup,
-                                                      SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::HasMember(unsigned int)
-{
-    return 0;
-}
 
 // the exe folds this trivial body with 0x0091FC50
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<ECBase::ECDynArray<int>, SmartData::NoMemberLookup,
-                                                      SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::HasMember(unsigned int)
-{
-    return 0;
-}
 
 // the exe folds this trivial body with 0x0091FC50
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<ECBase::ECDynArray<ECBase::ECString>, SmartData::NoMemberLookup,
-                                                      SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::HasMember(unsigned int)
-{
-    return 0;
-}
 
 // the exe folds this trivial body with 0x0091FC50
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup,
-                                                      SmartData::ExternalStorage,
-                                                      SmartData::ObserverNotification>::HasMember(unsigned int)
-{
-    return 0;
-}
 
 // the exe folds this trivial body with 0x0091FC50
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup,
-                                                      SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::HasMember(unsigned int)
-{
-    return 0;
-}
 
 // the exe folds this trivial body with 0x0091FC50
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<TlkString, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::HasMember(unsigned int)
-{
-    return 0;
-}
 
 // the exe folds this trivial body with 0x0091FC50
-template <>
-inline __declspec(noinline) bool SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification>::HasMember(unsigned int)
-{
-    return 0;
-}
 
 // the exe folds this trivial body with 0x009BD510
-template <>
-inline __declspec(noinline) unsigned int SmartData::Attribute<unsigned char, SmartData::NoMemberLookup,
-                                                              SmartData::InternalStorage,
-                                                              SmartData::ObserverNotification>::GetMemberId(void *)
-{
-    return 0;
-}
 
 // the exe folds this trivial body with 0x009BD510
-template <>
-inline __declspec(noinline) unsigned int SmartData::Attribute<
-    short, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::GetMemberId(void *)
-{
-    return 0;
-}
 
 // the exe folds this trivial body with 0x009BD510
-template <>
-inline __declspec(noinline) unsigned int SmartData::Attribute<unsigned short, SmartData::NoMemberLookup,
-                                                              SmartData::InternalStorage,
-                                                              SmartData::ObserverNotification>::GetMemberId(void *)
-{
-    return 0;
-}
 
 // the exe folds this trivial body with 0x009BD510
-template <>
-inline __declspec(noinline) unsigned int SmartData::Attribute<
-    int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::GetMemberId(void *)
-{
-    return 0;
-}
 
 // the exe folds this trivial body with 0x009BD510
-template <>
-inline __declspec(noinline) unsigned int SmartData::Attribute<unsigned int, SmartData::NoMemberLookup,
-                                                              SmartData::InternalStorage,
-                                                              SmartData::ObserverNotification>::GetMemberId(void *)
-{
-    return 0;
-}
 
 // the exe folds this trivial body with 0x009BD510
-template <>
-inline __declspec(noinline) unsigned int SmartData::Attribute<
-    float, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::GetMemberId(void *)
-{
-    return 0;
-}
 
 // the exe folds this trivial body with 0x009BD510
-template <>
-inline __declspec(noinline) unsigned int SmartData::Attribute<CCCreature *, SmartData::NoMemberLookup,
-                                                              SmartData::InternalStorage,
-                                                              SmartData::ObserverNotification>::GetMemberId(void *)
-{
-    return 0;
-}
 
 // the exe folds this trivial body with 0x009BD510
-template <>
-inline __declspec(noinline) unsigned int SmartData::Attribute<ECBase::ECDynArray<int>, SmartData::NoMemberLookup,
-                                                              SmartData::InternalStorage,
-                                                              SmartData::ObserverNotification>::GetMemberId(void *)
-{
-    return 0;
-}
 
 // the exe folds this trivial body with 0x009BD510
-template <>
-inline __declspec(noinline) unsigned int SmartData::Attribute<ECBase::ECDynArray<ECBase::ECString>,
-                                                              SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                                              SmartData::ObserverNotification>::GetMemberId(void *)
-{
-    return 0;
-}
 
 // the exe folds this trivial body with 0x009BD510
-template <>
-inline __declspec(noinline) unsigned int SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup,
-                                                              SmartData::ExternalStorage,
-                                                              SmartData::ObserverNotification>::GetMemberId(void *)
-{
-    return 0;
-}
 
 // the exe folds this trivial body with 0x009BD510
-template <>
-inline __declspec(noinline) unsigned int SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup,
-                                                              SmartData::InternalStorage,
-                                                              SmartData::ObserverNotification>::GetMemberId(void *)
-{
-    return 0;
-}
 
 // the exe folds this trivial body with 0x009BD510
-template <>
-inline __declspec(noinline) unsigned int SmartData::Attribute<TlkString, SmartData::NoMemberLookup,
-                                                              SmartData::InternalStorage,
-                                                              SmartData::ObserverNotification>::GetMemberId(void *)
-{
-    return 0;
-}
 
 // the exe folds this trivial body with 0x009BD510
-template <>
-inline __declspec(noinline) unsigned int SmartData::Attribute<
-    bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::GetMemberId(void *)
+
+// Folded with 0x00613AB0 in DAOrigins.exe (133B).
+template <> ECBase::ECString SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::GetText()
 {
-    return 0;
+    ECBase::ECString result;
+    unsigned int value = Get();
+    FormatUIntToWString(&value, &result);
+    return result;
 }
 
-// FUNCTION: 0x00895130
-SmartData::Attribute<AttributeMembers, SmartData::NamedMemberLookup>::Attribute(const Attribute &other)
-    : InternalStorage<AttributeMembers>(other.value)
+// FUNCTION: 0x00613AB0
+template <>
+inline __declspec(noinline) ECBase::ECString SmartData::Attribute<unsigned int, ExplicitObjectIDMemberLookup>::GetText()
 {
+    ECBase::ECString result;
+    unsigned int value = Get();
+    FormatUIntToWString(&value, &result);
+    return result;
 }
 
 void EmitDataAttributeSpecializations(void *p)
 {
+    {
+        typedef SmartData::Attribute<unsigned int, ExplicitObjectIDMemberLookup> EmitAttrT_ExplicitGetText;
+        static_cast<EmitAttrT_ExplicitGetText *>(p)->EmitAttrT_ExplicitGetText::GetText();
+    }
     {
         typedef SmartData::Attribute<unsigned int, ObjectIDMemberLookup> EmitAttrT_90;
         new (p) EmitAttrT_90(*static_cast<const unsigned int *>(0));
@@ -8105,14 +5614,6 @@ void EmitDataAttributeSpecializations(void *p)
         new (p) EmitAttrT_155(*static_cast<ECBase::ECDynArray<CCCreature *> const *>(0));
     }
     {
-        typedef SmartData::Attribute<float> EmitAttrT_1;
-        static_cast<EmitAttrT_1 *>(p)->EmitAttrT_1::Get();
-    }
-    {
-        typedef SmartData::Attribute<int, SmartData::NoMemberLookup> EmitAttrT_10;
-        static_cast<EmitAttrT_10 *>(p)->EmitAttrT_10::SetFromText(static_cast<void *>(0));
-    }
-    {
         typedef SmartData::Attribute<AbilityInstance *, SmartData::PointerMemberLookup> EmitAttrT_18;
         static_cast<EmitAttrT_18 *>(p)->EmitAttrT_18::~Attribute();
     }
@@ -8126,20 +5627,8 @@ void EmitDataAttributeSpecializations(void *p)
         static_cast<EmitAttrT_49 *>(p)->EmitAttrT_49::Get();
     }
     {
-        typedef SmartData::Attribute<ECBase::ECDynArray<void *>, SmartData::IndexedPointerMemberLookup> EmitAttrT_55;
-        static_cast<EmitAttrT_55 *>(p)->EmitAttrT_55::FindMember(static_cast<unsigned int>(0));
-    }
-    {
-        typedef TlkAttribute EmitAttrT_63;
-        new (p) EmitAttrT_63(*static_cast<const LocString *>(0));
-    }
-    {
         typedef SmartData::Attribute<TlkString, SmartData::NoMemberLookup> EmitAttrT_65;
         static_cast<EmitAttrT_65 *>(p)->EmitAttrT_65::GetTextInto(static_cast<void *>(0));
-    }
-    {
-        typedef SmartData::Attribute<SmartData::StringArray, SmartData::IndexedMemberLookup> EmitAttrT_72;
-        static_cast<EmitAttrT_72 *>(p)->EmitAttrT_72::CreateMemberIterator();
     }
     {
         typedef SmartData::Attribute<GUI::DragData *, SmartData::PointerMemberLookup> EmitAttrT_87;
@@ -9542,2361 +7031,10 @@ void EmitDataAttributeSpecializations(void *p)
         new (p) EmitAttrT_403(*static_cast<ECBase::ECDynArray<MapTravelPoint *> const *>(0));
     }
     {
-        typedef TlkAttribute EmitAttrT_404;
-        static_cast<EmitAttrT_404 *>(p)->EmitAttrT_404::GetText();
-    }
-    {
         typedef SmartData::Attribute<ECBase::ECDynArray<GUI::HighlightInfo *>, SmartData::IndexedPointerMemberLookup>
             EmitAttrT_406;
         static_cast<EmitAttrT_406 *>(p)->EmitAttrT_406::Set(
             *static_cast<const ECBase::ECDynArray<GUI::HighlightInfo *> *>(0));
-    }
-    {
-        typedef SmartData::Attribute<unsigned char, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_407;
-        static_cast<EmitAttrT_407 *>(p)->EmitAttrT_407::CreateMemberIterator();
-    }
-    {
-        typedef SmartData::Attribute<short, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_408;
-        static_cast<EmitAttrT_408 *>(p)->EmitAttrT_408::CreateMemberIterator();
-    }
-    {
-        typedef SmartData::Attribute<unsigned short, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_409;
-        static_cast<EmitAttrT_409 *>(p)->EmitAttrT_409::CreateMemberIterator();
-    }
-    {
-        typedef SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_410;
-        static_cast<EmitAttrT_410 *>(p)->EmitAttrT_410::CreateMemberIterator();
-    }
-    {
-        typedef SmartData::Attribute<unsigned int, ExplicitObjectIDMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_411;
-        static_cast<EmitAttrT_411 *>(p)->EmitAttrT_411::CreateMemberIterator();
-    }
-    {
-        typedef SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_412;
-        static_cast<EmitAttrT_412 *>(p)->EmitAttrT_412::CreateMemberIterator();
-    }
-    {
-        typedef SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_413;
-        static_cast<EmitAttrT_413 *>(p)->EmitAttrT_413::CreateMemberIterator();
-    }
-    {
-        typedef SmartData::Attribute<CCCreature *, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_414;
-        static_cast<EmitAttrT_414 *>(p)->EmitAttrT_414::CreateMemberIterator();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<int>, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_415;
-        static_cast<EmitAttrT_415 *>(p)->EmitAttrT_415::CreateMemberIterator();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<ECBase::ECString>, SmartData::NoMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_416;
-        static_cast<EmitAttrT_416 *>(p)->EmitAttrT_416::CreateMemberIterator();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::ExternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_417;
-        static_cast<EmitAttrT_417 *>(p)->EmitAttrT_417::CreateMemberIterator();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_418;
-        static_cast<EmitAttrT_418 *>(p)->EmitAttrT_418::CreateMemberIterator();
-    }
-    {
-        typedef SmartData::Attribute<TlkString, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_419;
-        static_cast<EmitAttrT_419 *>(p)->EmitAttrT_419::CreateMemberIterator();
-    }
-    {
-        typedef SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_420;
-        static_cast<EmitAttrT_420 *>(p)->EmitAttrT_420::CreateMemberIterator();
-    }
-    {
-        typedef SmartData::Attribute<unsigned char, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_421;
-        static_cast<EmitAttrT_421 *>(p)->EmitAttrT_421::GetMemberCount();
-    }
-    {
-        typedef SmartData::Attribute<short, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_422;
-        static_cast<EmitAttrT_422 *>(p)->EmitAttrT_422::GetMemberCount();
-    }
-    {
-        typedef SmartData::Attribute<unsigned short, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_423;
-        static_cast<EmitAttrT_423 *>(p)->EmitAttrT_423::GetMemberCount();
-    }
-    {
-        typedef SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_424;
-        static_cast<EmitAttrT_424 *>(p)->EmitAttrT_424::GetMemberCount();
-    }
-    {
-        typedef SmartData::Attribute<unsigned int, ExplicitObjectIDMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_425;
-        static_cast<EmitAttrT_425 *>(p)->EmitAttrT_425::GetMemberCount();
-    }
-    {
-        typedef SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_426;
-        static_cast<EmitAttrT_426 *>(p)->EmitAttrT_426::GetMemberCount();
-    }
-    {
-        typedef SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_427;
-        static_cast<EmitAttrT_427 *>(p)->EmitAttrT_427::GetMemberCount();
-    }
-    {
-        typedef SmartData::Attribute<CCCreature *, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_428;
-        static_cast<EmitAttrT_428 *>(p)->EmitAttrT_428::GetMemberCount();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<int>, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_429;
-        static_cast<EmitAttrT_429 *>(p)->EmitAttrT_429::GetMemberCount();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<ECBase::ECString>, SmartData::NoMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_430;
-        static_cast<EmitAttrT_430 *>(p)->EmitAttrT_430::GetMemberCount();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::ExternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_431;
-        static_cast<EmitAttrT_431 *>(p)->EmitAttrT_431::GetMemberCount();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_432;
-        static_cast<EmitAttrT_432 *>(p)->EmitAttrT_432::GetMemberCount();
-    }
-    {
-        typedef SmartData::Attribute<TlkString, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_433;
-        static_cast<EmitAttrT_433 *>(p)->EmitAttrT_433::GetMemberCount();
-    }
-    {
-        typedef SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_434;
-        static_cast<EmitAttrT_434 *>(p)->EmitAttrT_434::GetMemberCount();
-    }
-    {
-        typedef SmartData::Attribute<unsigned char, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_435;
-        static_cast<EmitAttrT_435 *>(p)->EmitAttrT_435::GetOwner();
-    }
-    {
-        typedef SmartData::Attribute<short, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_436;
-        static_cast<EmitAttrT_436 *>(p)->EmitAttrT_436::GetOwner();
-    }
-    {
-        typedef SmartData::Attribute<unsigned short, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_437;
-        static_cast<EmitAttrT_437 *>(p)->EmitAttrT_437::GetOwner();
-    }
-    {
-        typedef SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_438;
-        static_cast<EmitAttrT_438 *>(p)->EmitAttrT_438::GetOwner();
-    }
-    {
-        typedef SmartData::Attribute<unsigned int, ExplicitObjectIDMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_439;
-        static_cast<EmitAttrT_439 *>(p)->EmitAttrT_439::GetOwner();
-    }
-    {
-        typedef SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_440;
-        static_cast<EmitAttrT_440 *>(p)->EmitAttrT_440::GetOwner();
-    }
-    {
-        typedef SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_441;
-        static_cast<EmitAttrT_441 *>(p)->EmitAttrT_441::GetOwner();
-    }
-    {
-        typedef SmartData::Attribute<Backpack *, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_442;
-        static_cast<EmitAttrT_442 *>(p)->EmitAttrT_442::GetOwner();
-    }
-    {
-        typedef SmartData::Attribute<CCCreature *, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_443;
-        static_cast<EmitAttrT_443 *>(p)->EmitAttrT_443::GetOwner();
-    }
-    {
-        typedef SmartData::Attribute<Equipment *, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_444;
-        static_cast<EmitAttrT_444 *>(p)->EmitAttrT_444::GetOwner();
-    }
-    {
-        typedef SmartData::Attribute<FilteredGroupedItemView *, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_445;
-        static_cast<EmitAttrT_445 *>(p)->EmitAttrT_445::GetOwner();
-    }
-    {
-        typedef SmartData::Attribute<Inventory *, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_446;
-        static_cast<EmitAttrT_446 *>(p)->EmitAttrT_446::GetOwner();
-    }
-    {
-        typedef SmartData::Attribute<ItemRepository *, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_447;
-        static_cast<EmitAttrT_447 *>(p)->EmitAttrT_447::GetOwner();
-    }
-    {
-        typedef SmartData::Attribute<PlotItems *, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_448;
-        static_cast<EmitAttrT_448 *>(p)->EmitAttrT_448::GetOwner();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<int>, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_449;
-        static_cast<EmitAttrT_449 *>(p)->EmitAttrT_449::GetOwner();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<unsigned int>, ObjectIDArrayMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_450;
-        static_cast<EmitAttrT_450 *>(p)->EmitAttrT_450::GetOwner();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<GUI::AppearanceSlider<float> *>,
-                                     SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_451;
-        static_cast<EmitAttrT_451 *>(p)->EmitAttrT_451::GetOwner();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<AbilityGUIInfo *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_452;
-        static_cast<EmitAttrT_452 *>(p)->EmitAttrT_452::GetOwner();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<AbilityInstance *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_453;
-        static_cast<EmitAttrT_453 *>(p)->EmitAttrT_453::GetOwner();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<Alert *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_454;
-        static_cast<EmitAttrT_454 *>(p)->EmitAttrT_454::GetOwner();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<GUI::AppearanceSliderGroup *>,
-                                     SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_455;
-        static_cast<EmitAttrT_455 *>(p)->EmitAttrT_455::GetOwner();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<ArmyInfo *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_456;
-        static_cast<EmitAttrT_456 *>(p)->EmitAttrT_456::GetOwner();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<CCCreature *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_457;
-        static_cast<EmitAttrT_457 *>(p)->EmitAttrT_457::GetOwner();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<CCObject *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_458;
-        static_cast<EmitAttrT_458 *>(p)->EmitAttrT_458::GetOwner();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<CCWayPoint *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_459;
-        static_cast<EmitAttrT_459 *>(p)->EmitAttrT_459::GetOwner();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<CCreatureAttribute *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_460;
-        static_cast<EmitAttrT_460 *>(p)->EmitAttrT_460::GetOwner();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<GUI::ChampionshipScoreboardEntry *>,
-                                     SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_461;
-        static_cast<EmitAttrT_461 *>(p)->EmitAttrT_461::GetOwner();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<ChanterEntry *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_462;
-        static_cast<EmitAttrT_462 *>(p)->EmitAttrT_462::GetOwner();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<GUI::GUIPaperdoll::CharData *>,
-                                     SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_463;
-        static_cast<EmitAttrT_463 *>(p)->EmitAttrT_463::GetOwner();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<ClassRank *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_464;
-        static_cast<EmitAttrT_464 *>(p)->EmitAttrT_464::GetOwner();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<CodexEntry *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_465;
-        static_cast<EmitAttrT_465 *>(p)->EmitAttrT_465::GetOwner();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<CodexGroup *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_466;
-        static_cast<EmitAttrT_466 *>(p)->EmitAttrT_466::GetOwner();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<ConversationLine *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_467;
-        static_cast<EmitAttrT_467 *>(p)->EmitAttrT_467::GetOwner();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<ConversationRecord *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_468;
-        static_cast<EmitAttrT_468 *>(p)->EmitAttrT_468::GetOwner();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<EffectGUIInfo *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_469;
-        static_cast<EmitAttrT_469 *>(p)->EmitAttrT_469::GetOwner();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<GUIISOEntry *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_470;
-        static_cast<EmitAttrT_470 *>(p)->EmitAttrT_470::GetOwner();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<GUI::GUIScreenshotInfo *>,
-                                     SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_471;
-        static_cast<EmitAttrT_471 *>(p)->EmitAttrT_471::GetOwner();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<GUI::GeneralScoreboardEntry *>,
-                                     SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_472;
-        static_cast<EmitAttrT_472 *>(p)->EmitAttrT_472::GetOwner();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<HeroInfo *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_473;
-        static_cast<EmitAttrT_473 *>(p)->EmitAttrT_473::GetOwner();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<GUI::HighlightInfo *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_474;
-        static_cast<EmitAttrT_474 *>(p)->EmitAttrT_474::GetOwner();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<GUI::Ingredient *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_475;
-        static_cast<EmitAttrT_475 *>(p)->EmitAttrT_475::GetOwner();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<JournalEntry *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_476;
-        static_cast<EmitAttrT_476 *>(p)->EmitAttrT_476::GetOwner();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<MapLocation *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_477;
-        static_cast<EmitAttrT_477 *>(p)->EmitAttrT_477::GetOwner();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<MapTravelPoint *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_478;
-        static_cast<EmitAttrT_478 *>(p)->EmitAttrT_478::GetOwner();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<ModuleInfo *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_479;
-        static_cast<EmitAttrT_479 *>(p)->EmitAttrT_479::GetOwner();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<PRCDownloadingContent *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_480;
-        static_cast<EmitAttrT_480 *>(p)->EmitAttrT_480::GetOwner();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<PRCInstalledContent *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_481;
-        static_cast<EmitAttrT_481 *>(p)->EmitAttrT_481::GetOwner();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<PRCOffer *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_482;
-        static_cast<EmitAttrT_482 *>(p)->EmitAttrT_482::GetOwner();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<PartyMemberApproval *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_483;
-        static_cast<EmitAttrT_483 *>(p)->EmitAttrT_483::GetOwner();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<PartyPickerEntry *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_484;
-        static_cast<EmitAttrT_484 *>(p)->EmitAttrT_484::GetOwner();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<PartyTacticEntry *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_485;
-        static_cast<EmitAttrT_485 *>(p)->EmitAttrT_485::GetOwner();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<PlotGroup *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_486;
-        static_cast<EmitAttrT_486 *>(p)->EmitAttrT_486::GetOwner();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<PlotTip *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_487;
-        static_cast<EmitAttrT_487 *>(p)->EmitAttrT_487::GetOwner();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<GUI::Recipe *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_488;
-        static_cast<EmitAttrT_488 *>(p)->EmitAttrT_488::GetOwner();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<Response *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_489;
-        static_cast<EmitAttrT_489 *>(p)->EmitAttrT_489::GetOwner();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<SaveFileInfo *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_490;
-        static_cast<EmitAttrT_490 *>(p)->EmitAttrT_490::GetOwner();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<GUI::TournamentScoreboardEntry *>,
-                                     SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_491;
-        static_cast<EmitAttrT_491 *>(p)->EmitAttrT_491::GetOwner();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<Tutorial *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_492;
-        static_cast<EmitAttrT_492 *>(p)->EmitAttrT_492::GetOwner();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<GUI::GUICommunityFeatures::tagFilterData *>,
-                                     SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_493;
-        static_cast<EmitAttrT_493 *>(p)->EmitAttrT_493::GetOwner();
-    }
-    {
-        typedef SmartData::Attribute<
-            ECBase::ECDynArray<SmartData::Attribute<short, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                                    SmartData::ObserverNotification> >,
-            SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_494;
-        static_cast<EmitAttrT_494 *>(p)->EmitAttrT_494::GetOwner();
-    }
-    {
-        typedef SmartData::Attribute<
-            ECBase::ECDynArray<SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                                    SmartData::ObserverNotification> >,
-            SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_495;
-        static_cast<EmitAttrT_495 *>(p)->EmitAttrT_495::GetOwner();
-    }
-    {
-        typedef SmartData::Attribute<
-            ECBase::ECDynArray<SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                                    SmartData::ObserverNotification> >,
-            SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_496;
-        static_cast<EmitAttrT_496 *>(p)->EmitAttrT_496::GetOwner();
-    }
-    {
-        typedef SmartData::Attribute<
-            ECBase::ECDynArray<SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                                    SmartData::ObserverNotification> >,
-            SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_497;
-        static_cast<EmitAttrT_497 *>(p)->EmitAttrT_497::GetOwner();
-    }
-    {
-        typedef SmartData::Attribute<
-            ECBase::ECDynArray<SmartData::Attribute<AbilityInstance *, SmartData::PointerMemberLookup,
-                                                    SmartData::InternalStorage, SmartData::ObserverNotification> >,
-            SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_498;
-        static_cast<EmitAttrT_498 *>(p)->EmitAttrT_498::GetOwner();
-    }
-    {
-        typedef SmartData::Attribute<
-            ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup,
-                                                    SmartData::InternalStorage, SmartData::ObserverNotification> >,
-            SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_499;
-        static_cast<EmitAttrT_499 *>(p)->EmitAttrT_499::GetOwner();
-    }
-    {
-        typedef SmartData::Attribute<
-            ECBase::ECDynArray<SmartData::Attribute<TlkString, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                                    SmartData::ObserverNotification> >,
-            SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_500;
-        static_cast<EmitAttrT_500 *>(p)->EmitAttrT_500::GetOwner();
-    }
-    {
-        typedef SmartData::Attribute<
-            ECBase::ECDynArray<SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                                    SmartData::ObserverNotification> >,
-            SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_501;
-        static_cast<EmitAttrT_501 *>(p)->EmitAttrT_501::GetOwner();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<ECBase::ECString>, SmartData::NoMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_502;
-        static_cast<EmitAttrT_502 *>(p)->EmitAttrT_502::GetOwner();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::ExternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_503;
-        static_cast<EmitAttrT_503 *>(p)->EmitAttrT_503::GetOwner();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_504;
-        static_cast<EmitAttrT_504 *>(p)->EmitAttrT_504::GetOwner();
-    }
-    {
-        typedef SmartData::Attribute<TlkString, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_505;
-        static_cast<EmitAttrT_505 *>(p)->EmitAttrT_505::GetOwner();
-    }
-    {
-        typedef SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_506;
-        static_cast<EmitAttrT_506 *>(p)->EmitAttrT_506::GetOwner();
-    }
-    {
-        typedef SmartData::Attribute<unsigned char, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_507;
-        static_cast<EmitAttrT_507 *>(p)->EmitAttrT_507::RefreshData();
-    }
-    {
-        typedef SmartData::Attribute<short, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_508;
-        static_cast<EmitAttrT_508 *>(p)->EmitAttrT_508::RefreshData();
-    }
-    {
-        typedef SmartData::Attribute<unsigned short, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_509;
-        static_cast<EmitAttrT_509 *>(p)->EmitAttrT_509::RefreshData();
-    }
-    {
-        typedef SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_510;
-        static_cast<EmitAttrT_510 *>(p)->EmitAttrT_510::RefreshData();
-    }
-    {
-        typedef SmartData::Attribute<unsigned int, ExplicitObjectIDMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_511;
-        static_cast<EmitAttrT_511 *>(p)->EmitAttrT_511::RefreshData();
-    }
-    {
-        typedef SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_512;
-        static_cast<EmitAttrT_512 *>(p)->EmitAttrT_512::RefreshData();
-    }
-    {
-        typedef SmartData::Attribute<unsigned int, ObjectIDMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_513;
-        static_cast<EmitAttrT_513 *>(p)->EmitAttrT_513::RefreshData();
-    }
-    {
-        typedef SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_514;
-        static_cast<EmitAttrT_514 *>(p)->EmitAttrT_514::RefreshData();
-    }
-    {
-        typedef SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_515;
-        static_cast<EmitAttrT_515 *>(p)->EmitAttrT_515::RefreshData();
-    }
-    {
-        typedef SmartData::Attribute<Ability *, SmartData::PointerMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_516;
-        static_cast<EmitAttrT_516 *>(p)->EmitAttrT_516::RefreshData();
-    }
-    {
-        typedef SmartData::Attribute<AbilityInstance *, SmartData::PointerMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_517;
-        static_cast<EmitAttrT_517 *>(p)->EmitAttrT_517::RefreshData();
-    }
-    {
-        typedef SmartData::Attribute<Backpack *, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_518;
-        static_cast<EmitAttrT_518 *>(p)->EmitAttrT_518::RefreshData();
-    }
-    {
-        typedef SmartData::Attribute<CCCreature *, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_519;
-        static_cast<EmitAttrT_519 *>(p)->EmitAttrT_519::RefreshData();
-    }
-    {
-        typedef SmartData::Attribute<CCCreature *, SmartData::PointerMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_520;
-        static_cast<EmitAttrT_520 *>(p)->EmitAttrT_520::RefreshData();
-    }
-    {
-        typedef SmartData::Attribute<CCCreatureStats *, SmartData::PointerMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_521;
-        static_cast<EmitAttrT_521 *>(p)->EmitAttrT_521::RefreshData();
-    }
-    {
-        typedef SmartData::Attribute<ChanterBoard *, SmartData::PointerMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_522;
-        static_cast<EmitAttrT_522 *>(p)->EmitAttrT_522::RefreshData();
-    }
-    {
-        typedef SmartData::Attribute<GUI::DragData *, SmartData::PointerMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_523;
-        static_cast<EmitAttrT_523 *>(p)->EmitAttrT_523::RefreshData();
-    }
-    {
-        typedef SmartData::Attribute<Equipment *, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_524;
-        static_cast<EmitAttrT_524 *>(p)->EmitAttrT_524::RefreshData();
-    }
-    {
-        typedef SmartData::Attribute<FilteredGroupedItemView *, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_525;
-        static_cast<EmitAttrT_525 *>(p)->EmitAttrT_525::RefreshData();
-    }
-    {
-        typedef SmartData::Attribute<GUI::GUICommunityFeatures::GUIAchievementInfo *, SmartData::PointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_526;
-        static_cast<EmitAttrT_526 *>(p)->EmitAttrT_526::RefreshData();
-    }
-    {
-        typedef SmartData::Attribute<Inventory *, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_527;
-        static_cast<EmitAttrT_527 *>(p)->EmitAttrT_527::RefreshData();
-    }
-    {
-        typedef SmartData::Attribute<ItemRepository *, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_528;
-        static_cast<EmitAttrT_528 *>(p)->EmitAttrT_528::RefreshData();
-    }
-    {
-        typedef SmartData::Attribute<JournalEntry *, SmartData::PointerMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_529;
-        static_cast<EmitAttrT_529 *>(p)->EmitAttrT_529::RefreshData();
-    }
-    {
-        typedef SmartData::Attribute<MapLocation *, SmartData::PointerMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_530;
-        static_cast<EmitAttrT_530 *>(p)->EmitAttrT_530::RefreshData();
-    }
-    {
-        typedef SmartData::Attribute<MapObject *, SmartData::PointerMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_531;
-        static_cast<EmitAttrT_531 *>(p)->EmitAttrT_531::RefreshData();
-    }
-    {
-        typedef SmartData::Attribute<Money *, SmartData::PointerMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_532;
-        static_cast<EmitAttrT_532 *>(p)->EmitAttrT_532::RefreshData();
-    }
-    {
-        typedef SmartData::Attribute<PartyTactics *, SmartData::PointerMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_533;
-        static_cast<EmitAttrT_533 *>(p)->EmitAttrT_533::RefreshData();
-    }
-    {
-        typedef SmartData::Attribute<PlotItems *, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_534;
-        static_cast<EmitAttrT_534 *>(p)->EmitAttrT_534::RefreshData();
-    }
-    {
-        typedef SmartData::Attribute<PortraitProperties *, SmartData::PointerMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_535;
-        static_cast<EmitAttrT_535 *>(p)->EmitAttrT_535::RefreshData();
-    }
-    {
-        typedef SmartData::Attribute<SmartData::SmartObject *, SmartData::PointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_536;
-        static_cast<EmitAttrT_536 *>(p)->EmitAttrT_536::RefreshData();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<int>, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_537;
-        static_cast<EmitAttrT_537 *>(p)->EmitAttrT_537::RefreshData();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<unsigned int>, ObjectIDArrayMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_538;
-        static_cast<EmitAttrT_538 *>(p)->EmitAttrT_538::RefreshData();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<GUI::AppearanceSlider<float> *>,
-                                     SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_539;
-        static_cast<EmitAttrT_539 *>(p)->EmitAttrT_539::RefreshData();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<AbilityGUIInfo *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_540;
-        static_cast<EmitAttrT_540 *>(p)->EmitAttrT_540::RefreshData();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<AbilityInstance *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_541;
-        static_cast<EmitAttrT_541 *>(p)->EmitAttrT_541::RefreshData();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<Alert *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_542;
-        static_cast<EmitAttrT_542 *>(p)->EmitAttrT_542::RefreshData();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<GUI::AppearanceSliderGroup *>,
-                                     SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_543;
-        static_cast<EmitAttrT_543 *>(p)->EmitAttrT_543::RefreshData();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<ArmyInfo *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_544;
-        static_cast<EmitAttrT_544 *>(p)->EmitAttrT_544::RefreshData();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<CCCreature *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_545;
-        static_cast<EmitAttrT_545 *>(p)->EmitAttrT_545::RefreshData();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<CCObject *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_546;
-        static_cast<EmitAttrT_546 *>(p)->EmitAttrT_546::RefreshData();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<CCWayPoint *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_547;
-        static_cast<EmitAttrT_547 *>(p)->EmitAttrT_547::RefreshData();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<CCreatureAttribute *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_548;
-        static_cast<EmitAttrT_548 *>(p)->EmitAttrT_548::RefreshData();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<GUI::ChampionshipScoreboardEntry *>,
-                                     SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_549;
-        static_cast<EmitAttrT_549 *>(p)->EmitAttrT_549::RefreshData();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<ChanterEntry *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_550;
-        static_cast<EmitAttrT_550 *>(p)->EmitAttrT_550::RefreshData();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<GUI::GUIPaperdoll::CharData *>,
-                                     SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_551;
-        static_cast<EmitAttrT_551 *>(p)->EmitAttrT_551::RefreshData();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<ClassRank *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_552;
-        static_cast<EmitAttrT_552 *>(p)->EmitAttrT_552::RefreshData();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<CodexEntry *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_553;
-        static_cast<EmitAttrT_553 *>(p)->EmitAttrT_553::RefreshData();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<CodexGroup *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_554;
-        static_cast<EmitAttrT_554 *>(p)->EmitAttrT_554::RefreshData();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<ConversationLine *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_555;
-        static_cast<EmitAttrT_555 *>(p)->EmitAttrT_555::RefreshData();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<ConversationRecord *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_556;
-        static_cast<EmitAttrT_556 *>(p)->EmitAttrT_556::RefreshData();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<EffectGUIInfo *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_557;
-        static_cast<EmitAttrT_557 *>(p)->EmitAttrT_557::RefreshData();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<GUIISOEntry *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_558;
-        static_cast<EmitAttrT_558 *>(p)->EmitAttrT_558::RefreshData();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<GUI::GUIScreenshotInfo *>,
-                                     SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_559;
-        static_cast<EmitAttrT_559 *>(p)->EmitAttrT_559::RefreshData();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<GUI::GeneralScoreboardEntry *>,
-                                     SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_560;
-        static_cast<EmitAttrT_560 *>(p)->EmitAttrT_560::RefreshData();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<HeroInfo *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_561;
-        static_cast<EmitAttrT_561 *>(p)->EmitAttrT_561::RefreshData();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<GUI::HighlightInfo *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_562;
-        static_cast<EmitAttrT_562 *>(p)->EmitAttrT_562::RefreshData();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<GUI::Ingredient *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_563;
-        static_cast<EmitAttrT_563 *>(p)->EmitAttrT_563::RefreshData();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<JournalEntry *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_564;
-        static_cast<EmitAttrT_564 *>(p)->EmitAttrT_564::RefreshData();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<MapLocation *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_565;
-        static_cast<EmitAttrT_565 *>(p)->EmitAttrT_565::RefreshData();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<MapTravelPoint *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_566;
-        static_cast<EmitAttrT_566 *>(p)->EmitAttrT_566::RefreshData();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<ModuleInfo *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_567;
-        static_cast<EmitAttrT_567 *>(p)->EmitAttrT_567::RefreshData();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<PRCDownloadingContent *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_568;
-        static_cast<EmitAttrT_568 *>(p)->EmitAttrT_568::RefreshData();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<PRCInstalledContent *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_569;
-        static_cast<EmitAttrT_569 *>(p)->EmitAttrT_569::RefreshData();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<PRCOffer *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_570;
-        static_cast<EmitAttrT_570 *>(p)->EmitAttrT_570::RefreshData();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<PartyMemberApproval *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_571;
-        static_cast<EmitAttrT_571 *>(p)->EmitAttrT_571::RefreshData();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<PartyPickerEntry *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_572;
-        static_cast<EmitAttrT_572 *>(p)->EmitAttrT_572::RefreshData();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<PartyTacticEntry *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_573;
-        static_cast<EmitAttrT_573 *>(p)->EmitAttrT_573::RefreshData();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<PlotGroup *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_574;
-        static_cast<EmitAttrT_574 *>(p)->EmitAttrT_574::RefreshData();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<PlotTip *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_575;
-        static_cast<EmitAttrT_575 *>(p)->EmitAttrT_575::RefreshData();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<GUI::Recipe *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_576;
-        static_cast<EmitAttrT_576 *>(p)->EmitAttrT_576::RefreshData();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<Response *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_577;
-        static_cast<EmitAttrT_577 *>(p)->EmitAttrT_577::RefreshData();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<SaveFileInfo *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_578;
-        static_cast<EmitAttrT_578 *>(p)->EmitAttrT_578::RefreshData();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<GUI::TournamentScoreboardEntry *>,
-                                     SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_579;
-        static_cast<EmitAttrT_579 *>(p)->EmitAttrT_579::RefreshData();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<Tutorial *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_580;
-        static_cast<EmitAttrT_580 *>(p)->EmitAttrT_580::RefreshData();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<GUI::GUICommunityFeatures::tagFilterData *>,
-                                     SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_581;
-        static_cast<EmitAttrT_581 *>(p)->EmitAttrT_581::RefreshData();
-    }
-    {
-        typedef SmartData::Attribute<
-            ECBase::ECDynArray<SmartData::Attribute<short, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                                    SmartData::ObserverNotification> >,
-            SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_582;
-        static_cast<EmitAttrT_582 *>(p)->EmitAttrT_582::RefreshData();
-    }
-    {
-        typedef SmartData::Attribute<
-            ECBase::ECDynArray<SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                                    SmartData::ObserverNotification> >,
-            SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_583;
-        static_cast<EmitAttrT_583 *>(p)->EmitAttrT_583::RefreshData();
-    }
-    {
-        typedef SmartData::Attribute<
-            ECBase::ECDynArray<SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                                    SmartData::ObserverNotification> >,
-            SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_584;
-        static_cast<EmitAttrT_584 *>(p)->EmitAttrT_584::RefreshData();
-    }
-    {
-        typedef SmartData::Attribute<
-            ECBase::ECDynArray<SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                                    SmartData::ObserverNotification> >,
-            SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_585;
-        static_cast<EmitAttrT_585 *>(p)->EmitAttrT_585::RefreshData();
-    }
-    {
-        typedef SmartData::Attribute<
-            ECBase::ECDynArray<SmartData::Attribute<AbilityInstance *, SmartData::PointerMemberLookup,
-                                                    SmartData::InternalStorage, SmartData::ObserverNotification> >,
-            SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_586;
-        static_cast<EmitAttrT_586 *>(p)->EmitAttrT_586::RefreshData();
-    }
-    {
-        typedef SmartData::Attribute<
-            ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup,
-                                                    SmartData::InternalStorage, SmartData::ObserverNotification> >,
-            SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_587;
-        static_cast<EmitAttrT_587 *>(p)->EmitAttrT_587::RefreshData();
-    }
-    {
-        typedef SmartData::Attribute<
-            ECBase::ECDynArray<SmartData::Attribute<TlkString, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                                    SmartData::ObserverNotification> >,
-            SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_588;
-        static_cast<EmitAttrT_588 *>(p)->EmitAttrT_588::RefreshData();
-    }
-    {
-        typedef SmartData::Attribute<
-            ECBase::ECDynArray<SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                                    SmartData::ObserverNotification> >,
-            SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_589;
-        static_cast<EmitAttrT_589 *>(p)->EmitAttrT_589::RefreshData();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<ECBase::ECString>, SmartData::NoMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_590;
-        static_cast<EmitAttrT_590 *>(p)->EmitAttrT_590::RefreshData();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::ExternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_591;
-        static_cast<EmitAttrT_591 *>(p)->EmitAttrT_591::RefreshData();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_592;
-        static_cast<EmitAttrT_592 *>(p)->EmitAttrT_592::RefreshData();
-    }
-    {
-        typedef SmartData::Attribute<TlkString, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_593;
-        static_cast<EmitAttrT_593 *>(p)->EmitAttrT_593::RefreshData();
-    }
-    {
-        typedef SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_594;
-        static_cast<EmitAttrT_594 *>(p)->EmitAttrT_594::RefreshData();
-    }
-    {
-        typedef SmartData::Attribute<unsigned char, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_595;
-        static_cast<EmitAttrT_595 *>(p)->EmitAttrT_595::vf20();
-    }
-    {
-        typedef SmartData::Attribute<short, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_596;
-        static_cast<EmitAttrT_596 *>(p)->EmitAttrT_596::vf20();
-    }
-    {
-        typedef SmartData::Attribute<unsigned short, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_597;
-        static_cast<EmitAttrT_597 *>(p)->EmitAttrT_597::vf20();
-    }
-    {
-        typedef SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_598;
-        static_cast<EmitAttrT_598 *>(p)->EmitAttrT_598::vf20();
-    }
-    {
-        typedef SmartData::Attribute<unsigned int, ExplicitObjectIDMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_599;
-        static_cast<EmitAttrT_599 *>(p)->EmitAttrT_599::vf20();
-    }
-    {
-        typedef SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_600;
-        static_cast<EmitAttrT_600 *>(p)->EmitAttrT_600::vf20();
-    }
-    {
-        typedef SmartData::Attribute<unsigned int, ObjectIDMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_601;
-        static_cast<EmitAttrT_601 *>(p)->EmitAttrT_601::vf20();
-    }
-    {
-        typedef SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_602;
-        static_cast<EmitAttrT_602 *>(p)->EmitAttrT_602::vf20();
-    }
-    {
-        typedef SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_603;
-        static_cast<EmitAttrT_603 *>(p)->EmitAttrT_603::vf20();
-    }
-    {
-        typedef SmartData::Attribute<Ability *, SmartData::PointerMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_604;
-        static_cast<EmitAttrT_604 *>(p)->EmitAttrT_604::vf20();
-    }
-    {
-        typedef SmartData::Attribute<AbilityInstance *, SmartData::PointerMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_605;
-        static_cast<EmitAttrT_605 *>(p)->EmitAttrT_605::vf20();
-    }
-    {
-        typedef SmartData::Attribute<Backpack *, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_606;
-        static_cast<EmitAttrT_606 *>(p)->EmitAttrT_606::vf20();
-    }
-    {
-        typedef SmartData::Attribute<CCCreature *, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_607;
-        static_cast<EmitAttrT_607 *>(p)->EmitAttrT_607::vf20();
-    }
-    {
-        typedef SmartData::Attribute<CCCreature *, SmartData::PointerMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_608;
-        static_cast<EmitAttrT_608 *>(p)->EmitAttrT_608::vf20();
-    }
-    {
-        typedef SmartData::Attribute<CCCreatureStats *, SmartData::PointerMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_609;
-        static_cast<EmitAttrT_609 *>(p)->EmitAttrT_609::vf20();
-    }
-    {
-        typedef SmartData::Attribute<ChanterBoard *, SmartData::PointerMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_610;
-        static_cast<EmitAttrT_610 *>(p)->EmitAttrT_610::vf20();
-    }
-    {
-        typedef SmartData::Attribute<GUI::DragData *, SmartData::PointerMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_611;
-        static_cast<EmitAttrT_611 *>(p)->EmitAttrT_611::vf20();
-    }
-    {
-        typedef SmartData::Attribute<Equipment *, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_612;
-        static_cast<EmitAttrT_612 *>(p)->EmitAttrT_612::vf20();
-    }
-    {
-        typedef SmartData::Attribute<FilteredGroupedItemView *, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_613;
-        static_cast<EmitAttrT_613 *>(p)->EmitAttrT_613::vf20();
-    }
-    {
-        typedef SmartData::Attribute<GUI::GUICommunityFeatures::GUIAchievementInfo *, SmartData::PointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_614;
-        static_cast<EmitAttrT_614 *>(p)->EmitAttrT_614::vf20();
-    }
-    {
-        typedef SmartData::Attribute<Inventory *, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_615;
-        static_cast<EmitAttrT_615 *>(p)->EmitAttrT_615::vf20();
-    }
-    {
-        typedef SmartData::Attribute<ItemRepository *, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_616;
-        static_cast<EmitAttrT_616 *>(p)->EmitAttrT_616::vf20();
-    }
-    {
-        typedef SmartData::Attribute<JournalEntry *, SmartData::PointerMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_617;
-        static_cast<EmitAttrT_617 *>(p)->EmitAttrT_617::vf20();
-    }
-    {
-        typedef SmartData::Attribute<MapLocation *, SmartData::PointerMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_618;
-        static_cast<EmitAttrT_618 *>(p)->EmitAttrT_618::vf20();
-    }
-    {
-        typedef SmartData::Attribute<MapObject *, SmartData::PointerMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_619;
-        static_cast<EmitAttrT_619 *>(p)->EmitAttrT_619::vf20();
-    }
-    {
-        typedef SmartData::Attribute<Money *, SmartData::PointerMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_620;
-        static_cast<EmitAttrT_620 *>(p)->EmitAttrT_620::vf20();
-    }
-    {
-        typedef SmartData::Attribute<PartyTactics *, SmartData::PointerMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_621;
-        static_cast<EmitAttrT_621 *>(p)->EmitAttrT_621::vf20();
-    }
-    {
-        typedef SmartData::Attribute<PlotItems *, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_622;
-        static_cast<EmitAttrT_622 *>(p)->EmitAttrT_622::vf20();
-    }
-    {
-        typedef SmartData::Attribute<PortraitProperties *, SmartData::PointerMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_623;
-        static_cast<EmitAttrT_623 *>(p)->EmitAttrT_623::vf20();
-    }
-    {
-        typedef SmartData::Attribute<SmartData::SmartObject *, SmartData::PointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_624;
-        static_cast<EmitAttrT_624 *>(p)->EmitAttrT_624::vf20();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<int>, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_625;
-        static_cast<EmitAttrT_625 *>(p)->EmitAttrT_625::vf20();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<unsigned int>, ObjectIDArrayMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_626;
-        static_cast<EmitAttrT_626 *>(p)->EmitAttrT_626::vf20();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<GUI::AppearanceSlider<float> *>,
-                                     SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_627;
-        static_cast<EmitAttrT_627 *>(p)->EmitAttrT_627::vf20();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<AbilityGUIInfo *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_628;
-        static_cast<EmitAttrT_628 *>(p)->EmitAttrT_628::vf20();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<AbilityInstance *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_629;
-        static_cast<EmitAttrT_629 *>(p)->EmitAttrT_629::vf20();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<Alert *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_630;
-        static_cast<EmitAttrT_630 *>(p)->EmitAttrT_630::vf20();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<GUI::AppearanceSliderGroup *>,
-                                     SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_631;
-        static_cast<EmitAttrT_631 *>(p)->EmitAttrT_631::vf20();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<ArmyInfo *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_632;
-        static_cast<EmitAttrT_632 *>(p)->EmitAttrT_632::vf20();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<CCCreature *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_633;
-        static_cast<EmitAttrT_633 *>(p)->EmitAttrT_633::vf20();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<CCObject *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_634;
-        static_cast<EmitAttrT_634 *>(p)->EmitAttrT_634::vf20();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<CCWayPoint *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_635;
-        static_cast<EmitAttrT_635 *>(p)->EmitAttrT_635::vf20();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<CCreatureAttribute *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_636;
-        static_cast<EmitAttrT_636 *>(p)->EmitAttrT_636::vf20();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<GUI::ChampionshipScoreboardEntry *>,
-                                     SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_637;
-        static_cast<EmitAttrT_637 *>(p)->EmitAttrT_637::vf20();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<ChanterEntry *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_638;
-        static_cast<EmitAttrT_638 *>(p)->EmitAttrT_638::vf20();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<GUI::GUIPaperdoll::CharData *>,
-                                     SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_639;
-        static_cast<EmitAttrT_639 *>(p)->EmitAttrT_639::vf20();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<ClassRank *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_640;
-        static_cast<EmitAttrT_640 *>(p)->EmitAttrT_640::vf20();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<CodexEntry *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_641;
-        static_cast<EmitAttrT_641 *>(p)->EmitAttrT_641::vf20();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<CodexGroup *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_642;
-        static_cast<EmitAttrT_642 *>(p)->EmitAttrT_642::vf20();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<ConversationLine *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_643;
-        static_cast<EmitAttrT_643 *>(p)->EmitAttrT_643::vf20();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<ConversationRecord *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_644;
-        static_cast<EmitAttrT_644 *>(p)->EmitAttrT_644::vf20();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<EffectGUIInfo *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_645;
-        static_cast<EmitAttrT_645 *>(p)->EmitAttrT_645::vf20();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<GUIISOEntry *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_646;
-        static_cast<EmitAttrT_646 *>(p)->EmitAttrT_646::vf20();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<GUI::GUIScreenshotInfo *>,
-                                     SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_647;
-        static_cast<EmitAttrT_647 *>(p)->EmitAttrT_647::vf20();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<GUI::GeneralScoreboardEntry *>,
-                                     SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_648;
-        static_cast<EmitAttrT_648 *>(p)->EmitAttrT_648::vf20();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<HeroInfo *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_649;
-        static_cast<EmitAttrT_649 *>(p)->EmitAttrT_649::vf20();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<GUI::HighlightInfo *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_650;
-        static_cast<EmitAttrT_650 *>(p)->EmitAttrT_650::vf20();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<GUI::Ingredient *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_651;
-        static_cast<EmitAttrT_651 *>(p)->EmitAttrT_651::vf20();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<JournalEntry *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_652;
-        static_cast<EmitAttrT_652 *>(p)->EmitAttrT_652::vf20();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<MapLocation *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_653;
-        static_cast<EmitAttrT_653 *>(p)->EmitAttrT_653::vf20();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<MapTravelPoint *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_654;
-        static_cast<EmitAttrT_654 *>(p)->EmitAttrT_654::vf20();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<ModuleInfo *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_655;
-        static_cast<EmitAttrT_655 *>(p)->EmitAttrT_655::vf20();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<PRCDownloadingContent *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_656;
-        static_cast<EmitAttrT_656 *>(p)->EmitAttrT_656::vf20();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<PRCInstalledContent *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_657;
-        static_cast<EmitAttrT_657 *>(p)->EmitAttrT_657::vf20();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<PRCOffer *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_658;
-        static_cast<EmitAttrT_658 *>(p)->EmitAttrT_658::vf20();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<PartyMemberApproval *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_659;
-        static_cast<EmitAttrT_659 *>(p)->EmitAttrT_659::vf20();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<PartyPickerEntry *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_660;
-        static_cast<EmitAttrT_660 *>(p)->EmitAttrT_660::vf20();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<PartyTacticEntry *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_661;
-        static_cast<EmitAttrT_661 *>(p)->EmitAttrT_661::vf20();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<PlotGroup *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_662;
-        static_cast<EmitAttrT_662 *>(p)->EmitAttrT_662::vf20();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<PlotTip *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_663;
-        static_cast<EmitAttrT_663 *>(p)->EmitAttrT_663::vf20();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<GUI::Recipe *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_664;
-        static_cast<EmitAttrT_664 *>(p)->EmitAttrT_664::vf20();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<Response *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_665;
-        static_cast<EmitAttrT_665 *>(p)->EmitAttrT_665::vf20();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<SaveFileInfo *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_666;
-        static_cast<EmitAttrT_666 *>(p)->EmitAttrT_666::vf20();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<GUI::TournamentScoreboardEntry *>,
-                                     SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_667;
-        static_cast<EmitAttrT_667 *>(p)->EmitAttrT_667::vf20();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<Tutorial *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_668;
-        static_cast<EmitAttrT_668 *>(p)->EmitAttrT_668::vf20();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<GUI::GUICommunityFeatures::tagFilterData *>,
-                                     SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_669;
-        static_cast<EmitAttrT_669 *>(p)->EmitAttrT_669::vf20();
-    }
-    {
-        typedef SmartData::Attribute<
-            ECBase::ECDynArray<SmartData::Attribute<short, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                                    SmartData::ObserverNotification> >,
-            SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_670;
-        static_cast<EmitAttrT_670 *>(p)->EmitAttrT_670::vf20();
-    }
-    {
-        typedef SmartData::Attribute<
-            ECBase::ECDynArray<SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                                    SmartData::ObserverNotification> >,
-            SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_671;
-        static_cast<EmitAttrT_671 *>(p)->EmitAttrT_671::vf20();
-    }
-    {
-        typedef SmartData::Attribute<
-            ECBase::ECDynArray<SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                                    SmartData::ObserverNotification> >,
-            SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_672;
-        static_cast<EmitAttrT_672 *>(p)->EmitAttrT_672::vf20();
-    }
-    {
-        typedef SmartData::Attribute<
-            ECBase::ECDynArray<SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                                    SmartData::ObserverNotification> >,
-            SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_673;
-        static_cast<EmitAttrT_673 *>(p)->EmitAttrT_673::vf20();
-    }
-    {
-        typedef SmartData::Attribute<
-            ECBase::ECDynArray<SmartData::Attribute<AbilityInstance *, SmartData::PointerMemberLookup,
-                                                    SmartData::InternalStorage, SmartData::ObserverNotification> >,
-            SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_674;
-        static_cast<EmitAttrT_674 *>(p)->EmitAttrT_674::vf20();
-    }
-    {
-        typedef SmartData::Attribute<
-            ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup,
-                                                    SmartData::InternalStorage, SmartData::ObserverNotification> >,
-            SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_675;
-        static_cast<EmitAttrT_675 *>(p)->EmitAttrT_675::vf20();
-    }
-    {
-        typedef SmartData::Attribute<
-            ECBase::ECDynArray<SmartData::Attribute<TlkString, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                                    SmartData::ObserverNotification> >,
-            SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_676;
-        static_cast<EmitAttrT_676 *>(p)->EmitAttrT_676::vf20();
-    }
-    {
-        typedef SmartData::Attribute<
-            ECBase::ECDynArray<SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                                    SmartData::ObserverNotification> >,
-            SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_677;
-        static_cast<EmitAttrT_677 *>(p)->EmitAttrT_677::vf20();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<ECBase::ECString>, SmartData::NoMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_678;
-        static_cast<EmitAttrT_678 *>(p)->EmitAttrT_678::vf20();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::ExternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_679;
-        static_cast<EmitAttrT_679 *>(p)->EmitAttrT_679::vf20();
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_680;
-        static_cast<EmitAttrT_680 *>(p)->EmitAttrT_680::vf20();
-    }
-    {
-        typedef SmartData::Attribute<TlkString, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_681;
-        static_cast<EmitAttrT_681 *>(p)->EmitAttrT_681::vf20();
-    }
-    {
-        typedef SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_682;
-        static_cast<EmitAttrT_682 *>(p)->EmitAttrT_682::vf20();
-    }
-    {
-        typedef SmartData::Attribute<unsigned char, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_683;
-        static_cast<EmitAttrT_683 *>(p)->EmitAttrT_683::SetMemberName(static_cast<void *>(0),
-                                                                      static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<short, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_684;
-        static_cast<EmitAttrT_684 *>(p)->EmitAttrT_684::SetMemberName(static_cast<void *>(0),
-                                                                      static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<unsigned short, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_685;
-        static_cast<EmitAttrT_685 *>(p)->EmitAttrT_685::SetMemberName(static_cast<void *>(0),
-                                                                      static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_686;
-        static_cast<EmitAttrT_686 *>(p)->EmitAttrT_686::SetMemberName(static_cast<void *>(0),
-                                                                      static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<unsigned int, ExplicitObjectIDMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_687;
-        static_cast<EmitAttrT_687 *>(p)->EmitAttrT_687::SetMemberName(static_cast<void *>(0),
-                                                                      static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_688;
-        static_cast<EmitAttrT_688 *>(p)->EmitAttrT_688::SetMemberName(static_cast<void *>(0),
-                                                                      static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_689;
-        static_cast<EmitAttrT_689 *>(p)->EmitAttrT_689::SetMemberName(static_cast<void *>(0),
-                                                                      static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_690;
-        static_cast<EmitAttrT_690 *>(p)->EmitAttrT_690::SetMemberName(static_cast<void *>(0),
-                                                                      static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<Backpack *, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_691;
-        static_cast<EmitAttrT_691 *>(p)->EmitAttrT_691::SetMemberName(static_cast<void *>(0),
-                                                                      static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<CCCreature *, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_692;
-        static_cast<EmitAttrT_692 *>(p)->EmitAttrT_692::SetMemberName(static_cast<void *>(0),
-                                                                      static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<Equipment *, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_693;
-        static_cast<EmitAttrT_693 *>(p)->EmitAttrT_693::SetMemberName(static_cast<void *>(0),
-                                                                      static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<FilteredGroupedItemView *, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_694;
-        static_cast<EmitAttrT_694 *>(p)->EmitAttrT_694::SetMemberName(static_cast<void *>(0),
-                                                                      static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<Inventory *, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_695;
-        static_cast<EmitAttrT_695 *>(p)->EmitAttrT_695::SetMemberName(static_cast<void *>(0),
-                                                                      static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<ItemRepository *, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_696;
-        static_cast<EmitAttrT_696 *>(p)->EmitAttrT_696::SetMemberName(static_cast<void *>(0),
-                                                                      static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<PlotItems *, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_697;
-        static_cast<EmitAttrT_697 *>(p)->EmitAttrT_697::SetMemberName(static_cast<void *>(0),
-                                                                      static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<int>, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_698;
-        static_cast<EmitAttrT_698 *>(p)->EmitAttrT_698::SetMemberName(static_cast<void *>(0),
-                                                                      static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<unsigned int>, ObjectIDArrayMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_699;
-        static_cast<EmitAttrT_699 *>(p)->EmitAttrT_699::SetMemberName(static_cast<void *>(0),
-                                                                      static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<GUI::AppearanceSlider<float> *>,
-                                     SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_700;
-        static_cast<EmitAttrT_700 *>(p)->EmitAttrT_700::SetMemberName(static_cast<void *>(0),
-                                                                      static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<AbilityGUIInfo *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_701;
-        static_cast<EmitAttrT_701 *>(p)->EmitAttrT_701::SetMemberName(static_cast<void *>(0),
-                                                                      static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<AbilityInstance *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_702;
-        static_cast<EmitAttrT_702 *>(p)->EmitAttrT_702::SetMemberName(static_cast<void *>(0),
-                                                                      static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<Alert *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_703;
-        static_cast<EmitAttrT_703 *>(p)->EmitAttrT_703::SetMemberName(static_cast<void *>(0),
-                                                                      static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<GUI::AppearanceSliderGroup *>,
-                                     SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_704;
-        static_cast<EmitAttrT_704 *>(p)->EmitAttrT_704::SetMemberName(static_cast<void *>(0),
-                                                                      static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<ArmyInfo *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_705;
-        static_cast<EmitAttrT_705 *>(p)->EmitAttrT_705::SetMemberName(static_cast<void *>(0),
-                                                                      static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<CCCreature *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_706;
-        static_cast<EmitAttrT_706 *>(p)->EmitAttrT_706::SetMemberName(static_cast<void *>(0),
-                                                                      static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<CCObject *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_707;
-        static_cast<EmitAttrT_707 *>(p)->EmitAttrT_707::SetMemberName(static_cast<void *>(0),
-                                                                      static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<CCWayPoint *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_708;
-        static_cast<EmitAttrT_708 *>(p)->EmitAttrT_708::SetMemberName(static_cast<void *>(0),
-                                                                      static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<CCreatureAttribute *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_709;
-        static_cast<EmitAttrT_709 *>(p)->EmitAttrT_709::SetMemberName(static_cast<void *>(0),
-                                                                      static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<GUI::ChampionshipScoreboardEntry *>,
-                                     SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_710;
-        static_cast<EmitAttrT_710 *>(p)->EmitAttrT_710::SetMemberName(static_cast<void *>(0),
-                                                                      static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<ChanterEntry *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_711;
-        static_cast<EmitAttrT_711 *>(p)->EmitAttrT_711::SetMemberName(static_cast<void *>(0),
-                                                                      static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<GUI::GUIPaperdoll::CharData *>,
-                                     SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_712;
-        static_cast<EmitAttrT_712 *>(p)->EmitAttrT_712::SetMemberName(static_cast<void *>(0),
-                                                                      static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<ClassRank *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_713;
-        static_cast<EmitAttrT_713 *>(p)->EmitAttrT_713::SetMemberName(static_cast<void *>(0),
-                                                                      static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<CodexEntry *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_714;
-        static_cast<EmitAttrT_714 *>(p)->EmitAttrT_714::SetMemberName(static_cast<void *>(0),
-                                                                      static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<CodexGroup *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_715;
-        static_cast<EmitAttrT_715 *>(p)->EmitAttrT_715::SetMemberName(static_cast<void *>(0),
-                                                                      static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<ConversationLine *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_716;
-        static_cast<EmitAttrT_716 *>(p)->EmitAttrT_716::SetMemberName(static_cast<void *>(0),
-                                                                      static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<ConversationRecord *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_717;
-        static_cast<EmitAttrT_717 *>(p)->EmitAttrT_717::SetMemberName(static_cast<void *>(0),
-                                                                      static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<EffectGUIInfo *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_718;
-        static_cast<EmitAttrT_718 *>(p)->EmitAttrT_718::SetMemberName(static_cast<void *>(0),
-                                                                      static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<GUIISOEntry *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_719;
-        static_cast<EmitAttrT_719 *>(p)->EmitAttrT_719::SetMemberName(static_cast<void *>(0),
-                                                                      static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<GUI::GUIScreenshotInfo *>,
-                                     SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_720;
-        static_cast<EmitAttrT_720 *>(p)->EmitAttrT_720::SetMemberName(static_cast<void *>(0),
-                                                                      static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<GUI::GeneralScoreboardEntry *>,
-                                     SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_721;
-        static_cast<EmitAttrT_721 *>(p)->EmitAttrT_721::SetMemberName(static_cast<void *>(0),
-                                                                      static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<HeroInfo *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_722;
-        static_cast<EmitAttrT_722 *>(p)->EmitAttrT_722::SetMemberName(static_cast<void *>(0),
-                                                                      static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<GUI::HighlightInfo *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_723;
-        static_cast<EmitAttrT_723 *>(p)->EmitAttrT_723::SetMemberName(static_cast<void *>(0),
-                                                                      static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<GUI::Ingredient *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_724;
-        static_cast<EmitAttrT_724 *>(p)->EmitAttrT_724::SetMemberName(static_cast<void *>(0),
-                                                                      static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<JournalEntry *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_725;
-        static_cast<EmitAttrT_725 *>(p)->EmitAttrT_725::SetMemberName(static_cast<void *>(0),
-                                                                      static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<MapLocation *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_726;
-        static_cast<EmitAttrT_726 *>(p)->EmitAttrT_726::SetMemberName(static_cast<void *>(0),
-                                                                      static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<MapTravelPoint *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_727;
-        static_cast<EmitAttrT_727 *>(p)->EmitAttrT_727::SetMemberName(static_cast<void *>(0),
-                                                                      static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<ModuleInfo *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_728;
-        static_cast<EmitAttrT_728 *>(p)->EmitAttrT_728::SetMemberName(static_cast<void *>(0),
-                                                                      static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<PRCDownloadingContent *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_729;
-        static_cast<EmitAttrT_729 *>(p)->EmitAttrT_729::SetMemberName(static_cast<void *>(0),
-                                                                      static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<PRCInstalledContent *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_730;
-        static_cast<EmitAttrT_730 *>(p)->EmitAttrT_730::SetMemberName(static_cast<void *>(0),
-                                                                      static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<PRCOffer *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_731;
-        static_cast<EmitAttrT_731 *>(p)->EmitAttrT_731::SetMemberName(static_cast<void *>(0),
-                                                                      static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<PartyMemberApproval *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_732;
-        static_cast<EmitAttrT_732 *>(p)->EmitAttrT_732::SetMemberName(static_cast<void *>(0),
-                                                                      static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<PartyPickerEntry *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_733;
-        static_cast<EmitAttrT_733 *>(p)->EmitAttrT_733::SetMemberName(static_cast<void *>(0),
-                                                                      static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<PartyTacticEntry *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_734;
-        static_cast<EmitAttrT_734 *>(p)->EmitAttrT_734::SetMemberName(static_cast<void *>(0),
-                                                                      static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<PlotGroup *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_735;
-        static_cast<EmitAttrT_735 *>(p)->EmitAttrT_735::SetMemberName(static_cast<void *>(0),
-                                                                      static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<PlotTip *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_736;
-        static_cast<EmitAttrT_736 *>(p)->EmitAttrT_736::SetMemberName(static_cast<void *>(0),
-                                                                      static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<GUI::Recipe *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_737;
-        static_cast<EmitAttrT_737 *>(p)->EmitAttrT_737::SetMemberName(static_cast<void *>(0),
-                                                                      static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<Response *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_738;
-        static_cast<EmitAttrT_738 *>(p)->EmitAttrT_738::SetMemberName(static_cast<void *>(0),
-                                                                      static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<SaveFileInfo *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_739;
-        static_cast<EmitAttrT_739 *>(p)->EmitAttrT_739::SetMemberName(static_cast<void *>(0),
-                                                                      static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<GUI::TournamentScoreboardEntry *>,
-                                     SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_740;
-        static_cast<EmitAttrT_740 *>(p)->EmitAttrT_740::SetMemberName(static_cast<void *>(0),
-                                                                      static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<Tutorial *>, SmartData::IndexedPointerMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_741;
-        static_cast<EmitAttrT_741 *>(p)->EmitAttrT_741::SetMemberName(static_cast<void *>(0),
-                                                                      static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<GUI::GUICommunityFeatures::tagFilterData *>,
-                                     SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_742;
-        static_cast<EmitAttrT_742 *>(p)->EmitAttrT_742::SetMemberName(static_cast<void *>(0),
-                                                                      static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<ECBase::ECString>, SmartData::NoMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_743;
-        static_cast<EmitAttrT_743 *>(p)->EmitAttrT_743::SetMemberName(static_cast<void *>(0),
-                                                                      static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::ExternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_744;
-        static_cast<EmitAttrT_744 *>(p)->EmitAttrT_744::SetMemberName(static_cast<void *>(0),
-                                                                      static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_745;
-        static_cast<EmitAttrT_745 *>(p)->EmitAttrT_745::SetMemberName(static_cast<void *>(0),
-                                                                      static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<TlkString, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_746;
-        static_cast<EmitAttrT_746 *>(p)->EmitAttrT_746::SetMemberName(static_cast<void *>(0),
-                                                                      static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_747;
-        static_cast<EmitAttrT_747 *>(p)->EmitAttrT_747::SetMemberName(static_cast<void *>(0),
-                                                                      static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<unsigned char, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_748;
-        static_cast<EmitAttrT_748 *>(p)->EmitAttrT_748::HasMember(static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<short, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_749;
-        static_cast<EmitAttrT_749 *>(p)->EmitAttrT_749::HasMember(static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<unsigned short, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_750;
-        static_cast<EmitAttrT_750 *>(p)->EmitAttrT_750::HasMember(static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_751;
-        static_cast<EmitAttrT_751 *>(p)->EmitAttrT_751::HasMember(static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_752;
-        static_cast<EmitAttrT_752 *>(p)->EmitAttrT_752::HasMember(static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_753;
-        static_cast<EmitAttrT_753 *>(p)->EmitAttrT_753::HasMember(static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<CCCreature *, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_754;
-        static_cast<EmitAttrT_754 *>(p)->EmitAttrT_754::HasMember(static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<int>, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_755;
-        static_cast<EmitAttrT_755 *>(p)->EmitAttrT_755::HasMember(static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<ECBase::ECString>, SmartData::NoMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_756;
-        static_cast<EmitAttrT_756 *>(p)->EmitAttrT_756::HasMember(static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::ExternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_757;
-        static_cast<EmitAttrT_757 *>(p)->EmitAttrT_757::HasMember(static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_758;
-        static_cast<EmitAttrT_758 *>(p)->EmitAttrT_758::HasMember(static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<TlkString, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_759;
-        static_cast<EmitAttrT_759 *>(p)->EmitAttrT_759::HasMember(static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_760;
-        static_cast<EmitAttrT_760 *>(p)->EmitAttrT_760::HasMember(static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<unsigned char, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_761;
-        static_cast<EmitAttrT_761 *>(p)->EmitAttrT_761::GetMemberId(static_cast<void *>(0));
-    }
-    {
-        typedef SmartData::Attribute<short, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_762;
-        static_cast<EmitAttrT_762 *>(p)->EmitAttrT_762::GetMemberId(static_cast<void *>(0));
-    }
-    {
-        typedef SmartData::Attribute<unsigned short, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_763;
-        static_cast<EmitAttrT_763 *>(p)->EmitAttrT_763::GetMemberId(static_cast<void *>(0));
-    }
-    {
-        typedef SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_764;
-        static_cast<EmitAttrT_764 *>(p)->EmitAttrT_764::GetMemberId(static_cast<void *>(0));
-    }
-    {
-        typedef SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_765;
-        static_cast<EmitAttrT_765 *>(p)->EmitAttrT_765::GetMemberId(static_cast<void *>(0));
-    }
-    {
-        typedef SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_766;
-        static_cast<EmitAttrT_766 *>(p)->EmitAttrT_766::GetMemberId(static_cast<void *>(0));
-    }
-    {
-        typedef SmartData::Attribute<CCCreature *, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_767;
-        static_cast<EmitAttrT_767 *>(p)->EmitAttrT_767::GetMemberId(static_cast<void *>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<int>, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_768;
-        static_cast<EmitAttrT_768 *>(p)->EmitAttrT_768::GetMemberId(static_cast<void *>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECDynArray<ECBase::ECString>, SmartData::NoMemberLookup,
-                                     SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_769;
-        static_cast<EmitAttrT_769 *>(p)->EmitAttrT_769::GetMemberId(static_cast<void *>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::ExternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_770;
-        static_cast<EmitAttrT_770 *>(p)->EmitAttrT_770::GetMemberId(static_cast<void *>(0));
-    }
-    {
-        typedef SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_771;
-        static_cast<EmitAttrT_771 *>(p)->EmitAttrT_771::GetMemberId(static_cast<void *>(0));
-    }
-    {
-        typedef SmartData::Attribute<TlkString, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_772;
-        static_cast<EmitAttrT_772 *>(p)->EmitAttrT_772::GetMemberId(static_cast<void *>(0));
-    }
-    {
-        typedef SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>
-            EmitAttrT_773;
-        static_cast<EmitAttrT_773 *>(p)->EmitAttrT_773::GetMemberId(static_cast<void *>(0));
     }
     {
         typedef SmartData::Attribute<
@@ -11911,10 +7049,6 @@ void EmitDataAttributeSpecializations(void *p)
     {
         typedef ObjectIDAttribute EmitAttrT_775;
         static_cast<EmitAttrT_775 *>(p)->EmitAttrT_775::~Attribute();
-    }
-    {
-        typedef ObjectIDAttribute EmitAttrT_776;
-        new (p) EmitAttrT_776(*static_cast<const EmitAttrT_776 *>(0));
     }
     {
         typedef SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage,
@@ -11935,78 +7069,6 @@ void EmitDataAttributeSpecializations(void *p)
         static_cast<EmitAttrT_779 *>(p)->EmitAttrT_779::GetMemberName(static_cast<unsigned int>(0));
     }
     {
-        typedef SmartData::Attribute<
-            ECBase::ECDynArray<SmartData::Attribute<short, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                                    SmartData::ObserverNotification> >,
-            SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_780;
-        static_cast<EmitAttrT_780 *>(p)->EmitAttrT_780::SetMemberName(static_cast<void *>(0),
-                                                                      static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<
-            ECBase::ECDynArray<SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                                    SmartData::ObserverNotification> >,
-            SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_781;
-        static_cast<EmitAttrT_781 *>(p)->EmitAttrT_781::SetMemberName(static_cast<void *>(0),
-                                                                      static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<
-            ECBase::ECDynArray<SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                                    SmartData::ObserverNotification> >,
-            SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_782;
-        static_cast<EmitAttrT_782 *>(p)->EmitAttrT_782::SetMemberName(static_cast<void *>(0),
-                                                                      static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<
-            ECBase::ECDynArray<SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                                    SmartData::ObserverNotification> >,
-            SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_783;
-        static_cast<EmitAttrT_783 *>(p)->EmitAttrT_783::SetMemberName(static_cast<void *>(0),
-                                                                      static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<
-            ECBase::ECDynArray<SmartData::Attribute<AbilityInstance *, SmartData::PointerMemberLookup,
-                                                    SmartData::InternalStorage, SmartData::ObserverNotification> >,
-            SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_784;
-        static_cast<EmitAttrT_784 *>(p)->EmitAttrT_784::SetMemberName(static_cast<void *>(0),
-                                                                      static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<
-            ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup,
-                                                    SmartData::InternalStorage, SmartData::ObserverNotification> >,
-            SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_785;
-        static_cast<EmitAttrT_785 *>(p)->EmitAttrT_785::SetMemberName(static_cast<void *>(0),
-                                                                      static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<
-            ECBase::ECDynArray<SmartData::Attribute<TlkString, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                                    SmartData::ObserverNotification> >,
-            SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_786;
-        static_cast<EmitAttrT_786 *>(p)->EmitAttrT_786::SetMemberName(static_cast<void *>(0),
-                                                                      static_cast<unsigned int>(0));
-    }
-    {
-        typedef SmartData::Attribute<
-            ECBase::ECDynArray<SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                                    SmartData::ObserverNotification> >,
-            SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>
-            EmitAttrT_787;
-        static_cast<EmitAttrT_787 *>(p)->EmitAttrT_787::SetMemberName(static_cast<void *>(0),
-                                                                      static_cast<unsigned int>(0));
-    }
-    {
         typedef SmartData::Attribute<ECBase::ECDynArray<GUI::GUIScreenshotInfo *>,
                                      SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
                                      SmartData::ObserverNotification>
@@ -12014,9 +7076,5 @@ void EmitDataAttributeSpecializations(void *p)
         ECBase::ECDynArray<GUI::GUIScreenshotInfo *> *(EmitAttrT_788::*volatile fn)() =
             &EmitAttrT_788::GetValueAddressForChange;
         (void)fn;
-    }
-    {
-        typedef std::vector<SmartData::Attribute<AbilityInstance *, SmartData::PointerMemberLookup> > EmitAttrT_789;
-        *static_cast<EmitAttrT_789 *>(p) = *static_cast<const EmitAttrT_789 *>(p);
     }
 }

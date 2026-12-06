@@ -36,16 +36,6 @@ template <class T> void ValueToString(T *value, ECBase::ECString *outString)
 }
 
 } // namespace SmartData
-// FUNCTION: 0x004A06C0 SmartData::StringToValue<short>
-template void __cdecl SmartData::StringToValue<short>(const ECBase::ECString &text, short *value);
-
-// From src/Data/0x004A0770_SmartData_ValueToString.cpp
-// FUNCTION: 0x004A0770 SmartData::ValueToString<short>
-template void SmartData::ValueToString<short>(short *value, ECBase::ECString *outString);
-
-// From
-// src/Data/0x004AB920_SmartData_IndexedPointerMemberLookup_GetMemberName.cpp
-class PRCInstalledContent;
 
 // From
 // src/Data/0x00631BB0_SmartData_IndexedPointerMemberLookup_GetMemberName.cpp
@@ -126,18 +116,6 @@ class PRCOffer;
 template <>
 void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<PRCOffer *> >::GetMemberName(
     ECBase::ECDynArray<PRCOffer *> *array, unsigned int index);
-
-// From
-// src/Data/0x004ABAB0_SmartData_IndexedPointerMemberLookup_GetMemberName.cpp
-class PRCDownloadingContent;
-
-template <>
-void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<PRCDownloadingContent *> >::GetMemberName(
-    ECBase::ECDynArray<PRCDownloadingContent *> *array, unsigned int index);
-
-template <>
-void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<PRCInstalledContent *> >::GetMemberName(
-    ECBase::ECDynArray<PRCInstalledContent *> *array, unsigned int index);
 
 // From
 // src/Data/0x00632360_SmartData_IndexedPointerMemberLookup_GetMemberName.cpp
@@ -347,56 +325,9 @@ template <>
 void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<PartyMemberApproval *> >::GetMemberName(
     ECBase::ECDynArray<PartyMemberApproval *> *array, unsigned int index);
 
-template <>
-__declspec(noinline) inline short SmartData::Attribute<short, SmartData::NoMemberLookup>::Get() const throw()
-{
-    return value;
-}
-
-// From src/Data/0x004A1D90_SmartData_Attribute_GetText.cpp
-// FUNCTION: 0x004A1D90
-template <>
-inline __declspec(noinline) ECBase::ECString SmartData::Attribute<short, SmartData::NoMemberLookup>::GetText()
-{
-    ECBase::ECString result;
-    short value = Get();
-    SmartData::ValueToString<short>(&value, &result);
-    return result;
-}
-
-// FUNCTION: 0x004AB920
-template <>
-void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<PRCInstalledContent *> >::GetMemberName(
-    ECBase::ECDynArray<PRCInstalledContent *> *array, unsigned int index)
-{
-    static ECBase::ECString s_name;
-    s_name.IntToWide(index);
-    return &s_name;
-}
-
-// FUNCTION: 0x004ABAB0
-template <>
-void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<PRCDownloadingContent *> >::GetMemberName(
-    ECBase::ECDynArray<PRCDownloadingContent *> *array, unsigned int index)
-{
-    static ECBase::ECString s_name;
-    s_name.IntToWide(index);
-    return &s_name;
-}
-
 // From
 // src/Data/0x005D6400_SmartData_ExplicitObjectIDMemberLookup_GetMemberName.cpp
 extern "C" int __cdecl atexit(void(__cdecl *func)(void));
-
-// FUNCTION: 0x004ABC40
-template <>
-void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<PRCOffer *> >::GetMemberName(
-    ECBase::ECDynArray<PRCOffer *> *array, unsigned int index)
-{
-    static ECBase::ECString s_name;
-    s_name.IntToWide(index);
-    return &s_name;
-}
 
 // FUNCTION: 0x005D6400
 template <> void *ExplicitObjectIDMemberLookup<unsigned int>::GetMemberName(void *array, unsigned int index)
@@ -526,16 +457,6 @@ void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<PartyMemberApprov
     return &s_name;
 }
 
-// FUNCTION: 0x0068ED40
-template <>
-void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<Response *> >::GetMemberName(
-    ECBase::ECDynArray<Response *> *array, unsigned int index)
-{
-    static ECBase::ECString s_name;
-    s_name.IntToWide(index);
-    return &s_name;
-}
-
 // From src/Data/0x0069FC20_SmartData_operator.cpp
 typedef SmartData::Attribute<short, SmartData::NoMemberLookup, SmartData::InternalStorage,
                              SmartData::ObserverNotification>
@@ -604,26 +525,6 @@ void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<ClassRank *> >::G
 template <>
 void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<EffectGUIInfo *> >::GetMemberName(
     ECBase::ECDynArray<EffectGUIInfo *> *array, unsigned int index)
-{
-    static ECBase::ECString s_name;
-    s_name.IntToWide(index);
-    return &s_name;
-}
-
-// FUNCTION: 0x006CD870
-template <>
-void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<SaveFileInfo *> >::GetMemberName(
-    ECBase::ECDynArray<SaveFileInfo *> *array, unsigned int index)
-{
-    static ECBase::ECString s_name;
-    s_name.IntToWide(index);
-    return &s_name;
-}
-
-// FUNCTION: 0x006CDA80
-template <>
-void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<HeroInfo *> >::GetMemberName(
-    ECBase::ECDynArray<HeroInfo *> *array, unsigned int index)
 {
     static ECBase::ECString s_name;
     s_name.IntToWide(index);
@@ -780,9 +681,4 @@ void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<GUI::Championship
     static ECBase::ECString s_name;
     s_name.IntToWide(index);
     return &s_name;
-}
-
-void EmitAttributeShortGetText(SmartData::Attribute<short, SmartData::NoMemberLookup> *a)
-{
-    a->SmartData::Attribute<short, SmartData::NoMemberLookup>::GetText();
 }
