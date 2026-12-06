@@ -1,5 +1,7 @@
 // Original translation unit of Renderer.obj (0x00458E90..0x0045AFC0).
 
+#include "PCH/GraphicsPCH.h"
+#include <limits>
 #include <windows.h>
 #include <vector>
 #include "ECBase/ECString.h"
@@ -59,6 +61,18 @@ int g_textureQuality = 1;
 bool g_lowEndHardwareMode;
 unsigned int g_multisampleLimit;
 unsigned int g_multisampleRequest;
+
+namespace
+{
+float DAT_00c1eb70 = std::numeric_limits<float>::infinity();
+double DAT_00c1eb68 = std::numeric_limits<double>::infinity();
+} // namespace
+
+// FUNCTION: 0x00ACE680 `dynamic initializer for 'DAT_00c1eb70''
+// FUNCTION: 0x00ACE690 `dynamic initializer for 'DAT_00c1eb68''
+
+ECBase::ECString Renderer::Renderer::s_physicsMaterialName(L"Physics.mao");
+ECBase::ECString Renderer::Renderer::s_physicsSemanticName(L"Default");
 
 void __cdecl SetTextureQuality(int level);
 void __cdecl SetGraphicsDetailLevel(int level);

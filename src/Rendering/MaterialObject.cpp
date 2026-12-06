@@ -69,7 +69,6 @@ IXMLParser *__cdecl CreateXMLParser(void *buffer, unsigned int length);
 void __cdecl DestroyXMLParser(IXMLParser *parser);
 
 } // namespace XMLParser2
-
 // folded with CLCDBase's 0x004FE8F0
 const ECBase::ECString &Graphics::MaterialObject::GetName()
 {
@@ -112,6 +111,62 @@ __forceinline bool validateMaterial(Graphics::Material *m)
     return *(volatile bool *)&m->isValid;
 }
 
+template <> Map<unsigned int, Math::Float4>::Map(Math::Float4 value);
+
+template <> Map<unsigned int, Math::Float4>::Iterator Map<unsigned int, Math::Float4>::Find(const unsigned int &key);
+
+template <>
+inline __declspec(noinline) Map<unsigned int, ECBase::ECDynArray<Math::VectorUA4f> >::Map(
+    ECBase::ECDynArray<Math::VectorUA4f> value)
+{
+    defaultValue = value;
+}
+
+template <>
+inline __declspec(noinline) Map<unsigned int, ECBase::ECDynArray<Math::VectorUA4f> > &Map<
+    unsigned int, ECBase::ECDynArray<Math::VectorUA4f> >::
+operator=(const Map<unsigned int, ECBase::ECDynArray<Math::VectorUA4f> > &other)
+{
+    if (this != &other)
+    {
+        entries = other.entries;
+        key = other.key;
+        defaultValue = other.defaultValue;
+    }
+    return *this;
+}
+
+// Find's body is visible here, as the original unit's template gave it (one
+// folded out-of-line body for 4-byte keys and values, 0x004FF140): the caller
+// keeps the found node in a register across the call only so.
+template <class K, class V> typename Map<K, V>::Iterator Map<K, V>::Find(const K &key)
+{
+    Iterator result;
+    typename Tree::iterator found(entries.find(key));
+    const typename Tree::iterator end(entries.end());
+    if (found != end)
+    {
+        result.valid = true;
+        result.it = found;
+    }
+    return result;
+}
+
+template <>
+inline __declspec(noinline) __declspec(noalias) TextureMap::Iterator TextureMap::Find(const unsigned int &key)
+{
+    Iterator result;
+    Tree::iterator found = entries.find(key);
+    if (found != entries.end())
+    {
+        result.valid = true;
+        result.it = found;
+    }
+    return result;
+}
+
+// FUNCTION: 0x004FE8F0 Graphics::MaterialObject::GetName
+
 // From src/Rendering/0x004FE900_Graphics_MaterialObject_GetResourceContext.cpp
 // FUNCTION: 0x004FE900
 int Graphics::MaterialObject::GetResourceContext()
@@ -119,16 +174,16 @@ int Graphics::MaterialObject::GetResourceContext()
     return materialId;
 }
 
+unsigned int Graphics::MaterialObject::s_nextId;
+
+int Graphics::Material::s_nextSerial;
+
 // From src/Rendering/0x004FE910_Graphics_MaterialObject_GetDeclaredTextures.cpp
 // FUNCTION: 0x004FE910
 ECBase::ECDynArray<Graphics::MaterialTextureDeclaration> *Graphics::MaterialObject::GetDeclaredTextures()
 {
     return &declaredTextures;
 }
-
-unsigned int Graphics::MaterialObject::s_nextId;
-
-int Graphics::Material::s_nextSerial;
 
 // FUNCTION: 0x004FE920
 bool Graphics::MaterialObject::IsValid()
@@ -190,6 +245,19 @@ void Graphics::MaterialObject::CollectResourceFootprint(void *collector)
             ++scan.it;
         } while (scan.it != static_cast<const TextureMap::Tree &>(textureDefaults).end() && scan.valid);
     }
+}
+
+// FUNCTION: 0x004FF0E0
+template <> Map<unsigned int, RefHandle>::Iterator Map<unsigned int, RefHandle>::Find(const unsigned int &key)
+{
+    Iterator result;
+    Tree::iterator found = entries.find(key);
+    if (found != entries.end())
+    {
+        result.valid = true;
+        result.it = found;
+    }
+    return result;
 }
 
 // FUNCTION: 0x004FF140
@@ -274,6 +342,8 @@ bool Graphics::MaterialObject::HasMatrixParameter(void *name)
     return matrixDefaults.TryFind(id).valid;
 }
 
+typedef Map<unsigned int, ECBase::ECDynArray<Math::VectorUA4f> > VectorArrayDefaults;
+
 // From src/Rendering/0x004FF470_Graphics_MaterialObject_GetMemoryFootprint.cpp
 // FUNCTION: 0x004FF470
 void Graphics::MaterialObject::GetMemoryFootprint(int *size, int *video_size)
@@ -329,21 +399,10 @@ void Graphics::MaterialObject::GetMemoryFootprint(int *size, int *video_size)
     *size += declaredTextures.capacity() * sizeof(MaterialTextureDeclaration);
 }
 
-// Find's body is visible here, as the original unit's template gave it (one
-// folded out-of-line body for 4-byte keys and values, 0x004FF140): the caller
-// keeps the found node in a register across the call only so.
-template <class K, class V> typename Map<K, V>::Iterator Map<K, V>::Find(const K &key)
-{
-    Iterator result;
-    typename Tree::iterator found(entries.find(key));
-    const typename Tree::iterator end(entries.end());
-    if (found != end)
-    {
-        result.valid = true;
-        result.it = found;
-    }
-    return result;
-}
+// From src/Rendering/0x00500DF0_Graphics_MaterialObject_AddTextureRequest.cpp
+extern Eclipse::IGraphicsInternal *g_graphics;
+
+extern ECBase::ECString g_defaultMissingTextureName;
 
 // From
 // src/Rendering/0x004FF730_Graphics_MaterialObject_FindVector4ArrayParameter.cpp
@@ -355,8 +414,6 @@ ECBase::ECDynArray<Math::VectorUA4f> *Graphics::MaterialObject::FindVector4Array
     Map<unsigned int, ECBase::ECDynArray<Math::VectorUA4f> >::Iterator found = vector4ArrayDefaults.Find(id);
     return found.valid ? vector4ArrayDefaults.ValuePtr(found) : 0;
 }
-
-typedef Map<unsigned int, ECBase::ECDynArray<Math::VectorUA4f> > VectorArrayDefaults;
 
 // FUNCTION: 0x004FF7A0
 void Graphics::MaterialObject::ProvideParameter(ParameterRequest *request, void *passBlock)
@@ -420,10 +477,25 @@ void Graphics::MaterialObject::ProvideParameter(ParameterRequest *request, void 
     parameter->SetValue(value, size, passBlock);
 }
 
-// From src/Rendering/0x00500DF0_Graphics_MaterialObject_AddTextureRequest.cpp
-extern Eclipse::IGraphicsInternal *g_graphics;
+// FUNCTION: 0x00500A30 ECBase::ECDynArray<Graphics::MaterialTextureDeclaration>::operator=
 
-extern ECBase::ECString g_defaultMissingTextureName;
+// FUNCTION: 0x00500BB0 ECBase::ECDynArray<Graphics::MaterialTextureDeclaration>::ECDynArray<Graphics::MaterialTextureDeclaration>
+
+template <> bool std::vector<Multithreading::SynchSafePointer<void> *>::empty() const;
+
+// FUNCTION: 0x00500D30
+template <> Multithreading::SynchSafePointerList<Graphics::MaterialObject>::~SynchSafePointerList()
+{
+    Multithreading::SynchSafePointerList<Graphics::MaterialObject> *self = this;
+    Multithreading::ScopedLock lock(&self->mutex, false);
+    lock.Lock(-1);
+    ECBase::ECDynArray<Multithreading::SynchSafePointer<void> *> *v = &self->holders;
+    while (!v->empty())
+    {
+        ((Multithreading::SynchSafePointer<Graphics::MaterialObject> *)v->Back())->operator=(0);
+        v = &self->holders;
+    }
+}
 
 // FUNCTION: 0x00500DF0
 void Graphics::MaterialObject::AddTextureRequest(const ECBase::ECString &name, const ECBase::ECString &resource_name)
@@ -490,6 +562,12 @@ void Graphics::MaterialObject::SetMatrixParameter(void *name, void *matrix)
 // FUNCTION: 0x005010F0 Map<unsigned int,Math::Float4>::Map
 template <> __declspec(noinline) Map<unsigned int, Math::Float4>::Map(Math::Float4 value) : defaultValue(value)
 {
+}
+
+// FUNCTION: 0x005014C0
+template <> Multithreading::SynchSafePointerList<Graphics::MaterialObject>::SynchSafePointerList()
+{
+    this->strongCount = 0;
 }
 
 // FUNCTION: 0x00501540
@@ -559,27 +637,6 @@ void Graphics::MaterialObject::ClearParameters()
     declaredTextures.Clear(false);
 }
 
-template <>
-inline __declspec(noinline) Map<unsigned int, ECBase::ECDynArray<Math::VectorUA4f> >::Map(
-    ECBase::ECDynArray<Math::VectorUA4f> value)
-{
-    defaultValue = value;
-}
-
-template <>
-inline __declspec(noinline) Map<unsigned int, ECBase::ECDynArray<Math::VectorUA4f> > &Map<
-    unsigned int, ECBase::ECDynArray<Math::VectorUA4f> >::
-operator=(const Map<unsigned int, ECBase::ECDynArray<Math::VectorUA4f> > &other)
-{
-    if (this != &other)
-    {
-        entries = other.entries;
-        key = other.key;
-        defaultValue = other.defaultValue;
-    }
-    return *this;
-}
-
 // From src/Rendering/0x00502220_Graphics_MaterialObject_MaterialObject.cpp
 // FUNCTION: 0x00502220
 Graphics::MaterialObject::MaterialObject(void *resource_context)
@@ -611,6 +668,22 @@ void Graphics::MaterialObject::SetVector4ArrayParameter(void *name, void *array)
     MaterialParameterNames *names = MaterialParameterNames::Get();
     name = (void *)names->GetOrAddId(name);
     vector4ArrayDefaults.entries[(unsigned int &)name] = *(ECBase::ECDynArray<Math::VectorUA4f> *)array;
+}
+
+// FUNCTION: 0x00ACF1B0 `dynamic initializer for 's_missingMaterialTag''
+// FUNCTION: 0x00AD5AB0 `dynamic atexit destructor for 's_missingMaterialTag''
+
+template __declspec(noinline) void std::vector<Math::VectorUA4f>::resize(size_type newSize);
+
+// folded in the exe with 0x0042F940
+unsigned int Graphics::MaterialObject::GetSemantic()
+{
+    return semantic;
+}
+
+// folded in the exe with Stub::NoOp (0x005BDCF0)
+Graphics::TechniquePassState::~TechniquePassState()
+{
 }
 
 // FUNCTION: 0x005027B0
@@ -815,74 +888,4 @@ void Graphics::MaterialObject::Load()
     delete loaded;
 
     ApplyMaterialDefaults();
-}
-
-// FUNCTION: 0x00ACF1B0 `dynamic initializer for 's_missingMaterialTag''
-// FUNCTION: 0x00AD5AB0 `dynamic atexit destructor for 's_missingMaterialTag''
-
-template __declspec(noinline) void std::vector<Math::VectorUA4f>::resize(size_type newSize);
-
-// folded in the exe with 0x0042F940
-unsigned int Graphics::MaterialObject::GetSemantic()
-{
-    return semantic;
-}
-
-// folded in the exe with Stub::NoOp (0x005BDCF0)
-Graphics::TechniquePassState::~TechniquePassState()
-{
-}
-
-template <>
-inline __declspec(noinline) __declspec(noalias) TextureMap::Iterator TextureMap::Find(const unsigned int &key)
-{
-    Iterator result;
-    Tree::iterator found = entries.find(key);
-    if (found != entries.end())
-    {
-        result.valid = true;
-        result.it = found;
-    }
-    return result;
-}
-
-// FUNCTION: 0x00500A30 ECBase::ECDynArray<Graphics::MaterialTextureDeclaration>::operator=
-
-// FUNCTION: 0x00500BB0 ECBase::ECDynArray<Graphics::MaterialTextureDeclaration>::ECDynArray<Graphics::MaterialTextureDeclaration>
-
-// FUNCTION: 0x004FE8F0 Graphics::MaterialObject::GetName
-
-// FUNCTION: 0x004FF0E0
-template <> Map<unsigned int, RefHandle>::Iterator Map<unsigned int, RefHandle>::Find(const unsigned int &key)
-{
-    Iterator result;
-    Tree::iterator found = entries.find(key);
-    if (found != entries.end())
-    {
-        result.valid = true;
-        result.it = found;
-    }
-    return result;
-}
-
-template <> bool std::vector<Multithreading::SynchSafePointer<void> *>::empty() const;
-
-// FUNCTION: 0x00500D30
-template <> Multithreading::SynchSafePointerList<Graphics::MaterialObject>::~SynchSafePointerList()
-{
-    Multithreading::SynchSafePointerList<Graphics::MaterialObject> *self = this;
-    Multithreading::ScopedLock lock(&self->mutex, false);
-    lock.Lock(-1);
-    ECBase::ECDynArray<Multithreading::SynchSafePointer<void> *> *v = &self->holders;
-    while (!v->empty())
-    {
-        ((Multithreading::SynchSafePointer<Graphics::MaterialObject> *)v->Back())->operator=(0);
-        v = &self->holders;
-    }
-}
-
-// FUNCTION: 0x005014C0
-template <> Multithreading::SynchSafePointerList<Graphics::MaterialObject>::SynchSafePointerList()
-{
-    this->strongCount = 0;
 }

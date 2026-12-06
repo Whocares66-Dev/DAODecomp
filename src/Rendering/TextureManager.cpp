@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00844ED0..0x008477B0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GraphicsPCH.h"
 #include <limits>
 #include <math.h>
 #include "dao_vc8_intrin.h"

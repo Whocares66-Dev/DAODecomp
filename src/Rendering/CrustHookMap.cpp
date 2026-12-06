@@ -1,3 +1,4 @@
+#include "PCH/GraphicsPCH.h"
 #include "GraphicsStructures/CrustHookMap.h"
 #include <vector>
 #include <intrin.h>

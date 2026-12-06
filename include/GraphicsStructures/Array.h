@@ -131,6 +131,7 @@ template <> Array<Splat>::Array(unsigned int n);
 template <> Array<Splat>::~Array();
 template <> void Array<Splat>::SetCapacity(unsigned int n);
 template <> void Array<Splat>::SetSize(unsigned int n);
+template <> Splat &Array<Splat>::operator[](unsigned int index);
 
 template <> Array<SpriteParticle>::Array(unsigned int n);
 template <> Array<SpriteParticle>::~Array();

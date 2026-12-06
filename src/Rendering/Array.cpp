@@ -3,6 +3,7 @@
 #include "ECMemory/ECMemory.h"
 #include "GraphicsStructures/Splat.h"
 #include "Math/Vector3f.h"
+#include "Math/Vector4f.h"
 #include <string.h>
 #include <xmmintrin.h>
 

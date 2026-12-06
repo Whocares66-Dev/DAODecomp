@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x0046F080..0x00472490 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GraphicsPCH.h"
 #include "Renderer/SOSemanticOverride.h"
 #include "Renderer/SOMaterialSort.h"
 #include "Renderer/SOSMStartPartition.h"

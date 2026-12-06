@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00A23F50..0x00A25240 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GraphicsPCH.h"
 #include "Renderer/CShadowCasterCuller.h"
 #include "Renderer/ICameraInternal.h"
 #include "Renderer/LightManagerDefault.h"

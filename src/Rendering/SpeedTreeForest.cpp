@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x0052C070..0x00537710 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GraphicsPCH.h"
 #ifndef WIN32
 #define WIN32
 #endif

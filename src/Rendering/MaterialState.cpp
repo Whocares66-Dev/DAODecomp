@@ -87,14 +87,13 @@ struct ShaderBuffer;
 extern ShaderBuffer s_shaderBuffer;
 
 } // namespace ShadowMaps
-
 } // namespace Renderer
 
 namespace GraphicsStructures
 {
 class SpeedTreeInstance;
 
-}
+} // namespace GraphicsStructures
 
 namespace SpeedTree
 {
@@ -104,7 +103,6 @@ void __cdecl GetInstanceLeafAngles(GraphicsStructures::SpeedTreeInstance *instan
 void __cdecl GetInstanceWindMatrices(void *instance, void **outData, unsigned int *outSize);
 
 } // namespace SpeedTree
-
 extern unsigned char g_depthPassColorWrite;
 
 namespace Renderer
@@ -116,7 +114,6 @@ void *__cdecl GetNearPartition();
 void *__cdecl GetFarPartition();
 
 } // namespace ShadowMaps
-
 void *__cdecl GetPreallocatedResource(int index);
 
 void *__cdecl GetColorCurveTextureRef();
@@ -130,7 +127,6 @@ template __declspec(noinline) void vector<Math::Float4>::resize(size_type count)
 template __declspec(noinline) void vector<Graphics::MaterialSamplerState>::resize(size_type count);
 
 } // namespace std
-
 template <> ECBase::ECDynArray<Graphics::MaterialSamplerState>::ECDynArray(unsigned int count);
 
 struct __declspec(align(16)) MatrixStorage
@@ -146,8 +142,7 @@ namespace Multithreading
 {
 unsigned int GetCurrentThreadId();
 
-}
-
+} // namespace Multithreading
 extern unsigned int g_graphicsThreadId;
 
 extern bool g_multiProcessorMode;
@@ -212,7 +207,6 @@ IXMLParser *__cdecl CreateXMLParser(void *buffer, unsigned int length);
 void __cdecl DestroyXMLParser(IXMLParser *parser);
 
 } // namespace XMLParser2
-
 // Out of line in the exe for this element (0x004F8DC0), defined after
 // ProvideVector4Parameter, its caller.
 template <> void *ECBase::ECDynArray<Graphics::IAnimatableNode *>::At(unsigned int n);
@@ -735,6 +729,14 @@ void Graphics::MaterialState::GetMemoryFootprint(int *main, int *other)
     *main = *main + dc * 8 + sc * 0x44;
 }
 
+template <> bool std::vector<Multithreading::SynchSafePointer<void> *>::empty() const;
+
+template <> Multithreading::SynchSafePointerList<Graphics::MaterialState>::~SynchSafePointerList();
+
+template <> Multithreading::SynchSafePointerList<Graphics::MaterialState>::SynchSafePointerList();
+
+// FUNCTION: 0x004FA180 ECBase::ECDynArray<Multithreading::SynchSafePointer<void>* >::Back
+
 // From
 // src/Core/0x004FA1E0_Multithreading_SynchSafePointerListBase_SynchSafePointerListBase.cpp
 // FUNCTION: 0x004FA1E0
@@ -752,6 +754,18 @@ inline bool Multithreading::SynchSafePointerListBase::IsUnreferenced() const
     return false;
 }
 
+static __forceinline Graphics::MaterialStateMap &AssignSamplerIndices(Graphics::MaterialStateMap &dest,
+                                                                      const Graphics::MaterialStateMap &source)
+{
+    if (&dest != &source)
+    {
+        dest.values = source.values;
+        dest.defaultKey = source.defaultKey;
+        dest.defaultValue = source.defaultValue;
+    }
+    return dest;
+}
+
 // FUNCTION: 0x004FA270
 Graphics::DeviceStatePair *Graphics::MaterialState::FindDeviceState(int state)
 {
@@ -765,18 +779,6 @@ Graphics::DeviceStatePair *Graphics::MaterialState::FindDeviceState(int state)
         }
     }
     return 0;
-}
-
-static __forceinline Graphics::MaterialStateMap &AssignSamplerIndices(Graphics::MaterialStateMap &dest,
-                                                                      const Graphics::MaterialStateMap &source)
-{
-    if (&dest != &source)
-    {
-        dest.values = source.values;
-        dest.defaultKey = source.defaultKey;
-        dest.defaultValue = source.defaultValue;
-    }
-    return dest;
 }
 
 // FUNCTION: 0x004FA350
@@ -853,7 +855,28 @@ void Graphics::MaterialState::CreateDeviceStates(void *material)
     word50 = static_cast<unsigned short>(mask);
 }
 
+// FUNCTION: 0x004FA600
+template <> Multithreading::SynchSafePointerList<Graphics::MaterialState>::SynchSafePointerList()
+{
+    strongCount = 0;
+}
+
 // FUNCTION: 0x004FA650 Graphics::MaterialStateEntry::MaterialStateEntry
+
+// FUNCTION: 0x004FA7A0
+template <> Multithreading::SynchSafePointerList<Graphics::MaterialState>::~SynchSafePointerList()
+{
+    Multithreading::SynchSafePointerList<Graphics::MaterialState> *self = this;
+    Multithreading::ScopedLock lock(&self->mutex, false);
+    lock.Lock(-1);
+    ECBase::ECDynArray<Multithreading::SynchSafePointer<void> *> *v = &self->holders;
+    while (!v->empty())
+    {
+        ((Multithreading::SynchSafePointer<Graphics::MaterialState> *)v->Back())->operator=(0);
+        v = &self->holders;
+    }
+}
+
 // FUNCTION: 0x004FA860 Graphics::MaterialStateEntry::~MaterialStateEntry
 
 // From src/Rendering/0x004FA8C0_Graphics_MaterialState_SetMaterialObject.cpp
@@ -890,16 +913,16 @@ inline __declspec(noinline) ECBase::ECDynArray<Graphics::MaterialSamplerState>::
     }
 }
 
-ECBase::ECString *Graphics::MaterialState::GetName()
-{
-    return &name;
-}
-
 __forceinline wchar_t ResourceNameCharAt(const ECBase::ECString &name, unsigned i)
 {
     if (i <= name.GetLength())
         return name.textref()[i];
     return 0;
+}
+
+ECBase::ECString *Graphics::MaterialState::GetName()
+{
+    return &name;
 }
 
 // From src/Rendering/0x004FB6B0_Graphics_MaterialState_MaterialState.cpp
@@ -913,6 +936,19 @@ Graphics::MaterialState::MaterialState(void *device)
     s_nextId++;
     self = this;
     word50 = 0;
+}
+
+unsigned int Graphics::MaterialState::s_nextId;
+
+// folded in the exe with Graphics::MaterialBuilderTemp::SetName (0x0050C500)
+void Graphics::MaterialState::SetName(const ECBase::ECString &value)
+{
+    name = value;
+}
+
+// folded in the exe with Stub::NoOp (0x005BDCF0)
+void Graphics::MaterialState::Finalize()
+{
 }
 
 // From src/Rendering/0x004FB7E0_Graphics_MaterialState_MaterialState.cpp
@@ -958,40 +994,3 @@ void Graphics::MaterialState::Clone(void *into)
     copy.Get()->samplerStates = samplerStates;
     copy.Get()->self.MakeWeak();
 }
-
-unsigned int Graphics::MaterialState::s_nextId;
-
-// folded in the exe with Graphics::MaterialBuilderTemp::SetName (0x0050C500)
-void Graphics::MaterialState::SetName(const ECBase::ECString &value)
-{
-    name = value;
-}
-
-// folded in the exe with Stub::NoOp (0x005BDCF0)
-void Graphics::MaterialState::Finalize()
-{
-}
-
-template <> bool std::vector<Multithreading::SynchSafePointer<void> *>::empty() const;
-
-// FUNCTION: 0x004FA600
-template <> Multithreading::SynchSafePointerList<Graphics::MaterialState>::SynchSafePointerList()
-{
-    strongCount = 0;
-}
-
-// FUNCTION: 0x004FA7A0
-template <> Multithreading::SynchSafePointerList<Graphics::MaterialState>::~SynchSafePointerList()
-{
-    Multithreading::SynchSafePointerList<Graphics::MaterialState> *self = this;
-    Multithreading::ScopedLock lock(&self->mutex, false);
-    lock.Lock(-1);
-    ECBase::ECDynArray<Multithreading::SynchSafePointer<void> *> *v = &self->holders;
-    while (!v->empty())
-    {
-        ((Multithreading::SynchSafePointer<Graphics::MaterialState> *)v->Back())->operator=(0);
-        v = &self->holders;
-    }
-}
-
-// FUNCTION: 0x004FA180 ECBase::ECDynArray<Multithreading::SynchSafePointer<void>* >::Back

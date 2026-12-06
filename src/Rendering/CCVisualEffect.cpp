@@ -4,6 +4,7 @@
 // The original translation unit of the object 0x007E9860..0x007EAE20 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GraphicsPCH.h"
 #include "CClientExoApp.h"
 #include "CClientOptions.h"
 #include "CCParty.h"
