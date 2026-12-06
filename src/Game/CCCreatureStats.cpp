@@ -96,11 +96,6 @@ __declspec(noinline) StringMap<int, ECBase::ECString>::Map::size_type StringMap<
 }
 
 template <>
-stdext::hash_map<ECBase::ECString, int>::size_type stdext::_Hash<stdext::_Hmap_traits<
-    ECBase::ECString, int, stdext::hash_compare<ECBase::ECString, std::less<ECBase::ECString> >,
-    std::allocator<std::pair<const ECBase::ECString, int> >, false> >::erase(const ECBase::ECString &key);
-
-template <>
 inline __declspec(noinline) Equipment *SmartData::Attribute<Equipment *, SmartData::IndexedPointerMemberLookup>::Get()
     const throw()
 {

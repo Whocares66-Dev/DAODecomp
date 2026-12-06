@@ -5,6 +5,7 @@
 #include "CClientExoApp.h"
 #include "CScriptEvent.h"
 #include "GUI/DialogBoxClosedMessage.h"
+#include "IGUISystem.h"
 #include "MessageRegistry.h"
 #include "Messages/MessageFactoryRegistry.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
@@ -13,11 +14,6 @@
 #include "SmartData/TokenManager.h"
 
 extern CClientExoApp *g_clientExoApp;
-
-namespace Messages
-{
-bool Send(void *param_1, void *param_2);
-}
 
 inline Messages::Private::MessageHandler::MessageHandler()
 {
