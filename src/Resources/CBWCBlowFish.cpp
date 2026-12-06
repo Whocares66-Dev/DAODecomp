@@ -1,18 +1,12 @@
 // The original translation unit of the object 0x004EF090..0x004F2510 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
-#include "PCH/ResourcesPCH.h"
+#include "PCH/CorePCH.h"
 #include "CBWCBlowFish.h"
 #include "CBWCBlowFish/Block.h"
 #include "dao_vc8_intrin.h"
 #include <stdlib.h>
 #include <string.h>
-
-// The byte conversion preserves ECX for the out-of-line round function.
-__declspec(noinline) unsigned char CBWCBlowFish::FUN_004E2060(unsigned int word)
-{
-    return static_cast<unsigned char>(word);
-}
 
 // FUNCTION: 0x004EF090
 CBWCBlowFish::Block::Block(unsigned int a, unsigned int b)
@@ -245,6 +239,12 @@ int CBWCBlowFish::GetDecryptedSize(unsigned int size, unsigned int *out)
 }
 
 // Both block routines keep this in ECX across the calls to F.
+// The byte conversion preserves ECX for the out-of-line round function.
+__declspec(noinline) unsigned char CBWCBlowFish::FUN_004E2060(unsigned int word)
+{
+    return static_cast<unsigned char>(word);
+}
+
 // FUNCTION: 0x004F1F00
 __declspec(noinline) unsigned int CBWCBlowFish::F(unsigned int word)
 {

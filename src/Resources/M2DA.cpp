@@ -1,7 +1,8 @@
 // The original translation unit of the object 0x004EBB60..0x004ECDD0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
-#include "PCH/ResourcesPCH.h"
+#include "PCH/CorePCH.h"
+#include "ECBase/ECList.h"
 #include "C2DASource.h"
 #include "M2DA.h"
 
@@ -22,18 +23,6 @@ template <class T> __forceinline void ECDynArrayResize(std::vector<T> &v, unsign
 }
 
 } // namespace ECBase
-
-// Folded with Physics::PhysicsActor::GetUnk40 (0x00875210).
-unsigned int M2DA::GetColumnCount()
-{
-    return static_cast<unsigned int>(columnCount);
-}
-
-// Folded with Fesl::GameManagerParametersImpl::GetDemanglerType (0x00424040).
-int M2DA::vf14()
-{
-    return rowCount;
-}
 
 #include <string.h>
 #include "ECBase/ECDynArray.h"
@@ -705,6 +694,38 @@ int M2DA::AddMatchingParts(ECBase::ECList<ECBase::ECString> *resourceList, bool 
         return count;
     }
     return -1;
+}
+
+// FUNCTION: 0x004ECD50
+bool C2DASource::GetIntByRowIndex(int rowIndex, unsigned int columnHash, int *out)
+{
+    int columnIndex = FindColumn(columnHash);
+    if (columnIndex != -1)
+        return GetIntByIndices(rowIndex, columnIndex, out);
+    return false;
+}
+
+// FUNCTION: 0x004ECD90
+bool C2DASource::GetBoolByRowIndex(int rowIndex, unsigned int columnHash, unsigned char *out)
+{
+    int columnIndex = FindColumn(columnHash);
+    if (columnIndex != -1)
+    {
+        return GetBoolByIndices(rowIndex, columnIndex, out);
+    }
+    return false;
+}
+
+// Folded with Physics::PhysicsActor::GetUnk40 (0x00875210).
+unsigned int M2DA::GetColumnCount()
+{
+    return static_cast<unsigned int>(columnCount);
+}
+
+// Folded with Fesl::GameManagerParametersImpl::GetDemanglerType (0x00424040).
+int M2DA::vf14()
+{
+    return rowCount;
 }
 
 // the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)

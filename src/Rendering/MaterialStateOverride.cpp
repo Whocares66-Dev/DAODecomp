@@ -2,76 +2,9 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GraphicsPCH.h"
-#include "Graphics/MaterialState.h"
 #include "Graphics/MaterialStateOverride.h"
 #include "Graphics/MaterialObjectInstance.h"
-#include "Graphics/MaterialSemantic.h"
-#include "Graphics/MaterialTechnique.h"
-
-// From src/Rendering/0x004F25B0_Graphics_MaterialStateOverride_IsIdle.cpp
-
-#include "Graphics/MaterialParam.h"
-#include "Graphics/MaterialObject.h"
-#include "Graphics/Texture.h"
-#include <intrin.h>
-#include "Graphics/TextureParameterMap.h"
-#include "Graphics/IMemoryFootprint.h"
-#include "Graphics/MaterialParameterBlock.h"
-#include "Graphics/MaterialObjectManager.h"
-#include "Graphics/MaterialParameterNames.h"
-#include <string.h>
-#include "dao_vc8_intrin.h"
-#include "Eclipse/IGraphicsInternal.h"
-#include "ECBase/ECString.h"
 #include "Math/VectorUA4f.h"
-#include "Math/Matrix4x4f.h"
-#include "TexManager/TextureManager.h"
-#include <wchar.h>
-#include "MaterialObjectRef.h"
-
-namespace
-{
-typedef Graphics::MaterialObjectInstance MaterialInstance;
-
-typedef ECBase::ECDynArray<Math::VectorUA4f> Vector4Array;
-
-} // namespace
-
-template <>
-__forceinline MaterialInstance::ParameterAccessByValue<Math::VectorUA4f>::ParameterAccessByValue(const void *src)
-    : value(src)
-{
-}
-
-template <>
-__forceinline MaterialInstance::ParameterAccessByValue<Vector4Array>::ParameterAccessByValue(const void *src)
-    : value(*static_cast<const Vector4Array *>(src))
-{
-}
-
-#pragma intrinsic(_ReadWriteBarrier)
-
-namespace Graphics
-{
-__forceinline bool AdvanceShaderInstance(MaterialObjectInstance *&p)
-{
-    MaterialObjectInstance *n = p->inst44;
-    if (!n)
-        return false;
-    p = n;
-    return true;
-}
-
-} // namespace Graphics
-
-// The declarations' out-of-range element (destroyed by 0x00491460, the folded ~MaterialTextureDeclaration, which no
-// unit defines under its name): instantiated where that destructor is defined.
-extern template Graphics::MaterialTextureDeclaration
-    ECBase::ECDynArray<Graphics::MaterialTextureDeclaration>::s_default;
-
-extern ECBase::ECString DAT_00c303a4;
-
-extern Eclipse::IGraphicsInternal *g_graphics;
 
 // FUNCTION: 0x004F25A0
 void Graphics::MaterialStateOverride::SetInstance(MaterialObjectInstance *owner)
