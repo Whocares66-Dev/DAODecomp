@@ -3233,7 +3233,7 @@ CCObject::~CCObject()
 }
 
 // FUNCTION: 0x00699560
-template <> void ECBase::ECDynArray<AnimationEvent *>::DeleteAll(bool release)
+template <> inline void ECBase::ECDynArray<AnimationEvent *>::DeleteAll(bool release)
 {
     const size_t count = size();
     for (size_t i = 0; i < count; ++i)
