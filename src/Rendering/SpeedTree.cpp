@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GamePCH.h"
+#include "GUI/GUIPaperdoll.h"
 #include "SpeedTree.h"
 #include "CClientExoApp.h"
 #include "CSpeedTreeRT.h"

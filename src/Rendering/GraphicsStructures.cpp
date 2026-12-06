@@ -1402,5 +1402,3 @@ void AdvanceFrameStamp()
 }
 
 } // namespace GraphicsStructures
-
-ECBase::ECString DAT_00C31D8C(L".mor");

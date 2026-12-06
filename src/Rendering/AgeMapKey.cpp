@@ -1,7 +1,6 @@
 // The original translation unit of the object 0x0053EB80..0x00542610 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
-#include "PCH/GraphicsPCH.h"
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
@@ -68,6 +67,22 @@ template <> inline __declspec(noinline) Vector3 &Array<Vector3>::operator[](unsi
 }
 
 } // namespace GraphicsStructures
+
+static __forceinline GraphicsStructures::TriangleIndices16 &AtOrDefault(
+    ECBase::ECDynArray<GraphicsStructures::TriangleIndices16> &a, unsigned int n)
+{
+    if (n < a.InlineSize())
+        return a.CheckedAt(n);
+    return ECBase::ECDynArray<GraphicsStructures::TriangleIndices16>::s_default;
+}
+
+static __forceinline GraphicsStructures::Dependency *&AtOrDefault(
+    ECBase::ECDynArray<GraphicsStructures::Dependency *> &a, unsigned int n)
+{
+    if (n < a.InlineSize())
+        return a.CheckedAt(n);
+    return ECBase::ECDynArray<GraphicsStructures::Dependency *>::s_default;
+}
 
 namespace Physics
 {
@@ -399,9 +414,9 @@ void GraphicsStructures::SpawnVolumeMesh::Sample(Vector3 *position, Vector3 *nor
         Vector3f sc, sb, sa;
         unsigned count = tris.size();
         unsigned idx = Rand15Spawn(g_randomState) % count;
-        unsigned ia = tris[idx].i0;
-        unsigned ib = tris[idx].i1;
-        unsigned ic = tris[idx].i2;
+        unsigned ia = AtOrDefault(tris, idx).i0;
+        unsigned ib = AtOrDefault(tris, idx).i1;
+        unsigned ic = AtOrDefault(tris, idx).i2;
         Math::Vector4f *a = &verts[ia];
         Math::Vector4f *b = &verts[ib];
         Math::Vector4f *c = &verts[ic];
@@ -674,7 +689,7 @@ void GraphicsStructures::ObjectNodeEmitter::UpdateParentTransform()
         {
             if (i >= size)
                 break;
-            Dependency *dep = (*deps)[i];
+            Dependency *dep = AtOrDefault(*deps, i);
             if (dep && dep->IsObjectAttachment() && dep->targetNode)
             {
                 parent = dep->targetNode;
