@@ -1217,6 +1217,8 @@ class CD3DEnumeration;
 // FUNCTION: 0x00867670 ECBase::ECDynArray<enum _D3DMULTISAMPLE_TYPE>::ECDynArray
 template ECBase::ECDynArray<D3DMULTISAMPLE_TYPE>::ECDynArray(const ECDynArray &);
 
+// FUNCTION: 0x008676D0 ECBase::ECDynArray<Graphics::DisplayModeEntry>::ECDynArray
+
 namespace D3DDriver
 {
 static __forceinline D3DMULTISAMPLE_TYPE &SampleAt(std::vector<D3DMULTISAMPLE_TYPE> &samples, unsigned int index)
