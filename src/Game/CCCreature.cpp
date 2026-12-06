@@ -30,6 +30,7 @@
 #include "CCParty.h"
 #include "CreatureAbilities.h"
 #include "CodexEntry.h"
+#include "CClientOptions.h"
 #include "NoWinClassMacros.h"
 #define NOMINMAX
 #define FADE_MAX(x) ((x) > 0.0f ? (x) : 0.0f)
@@ -232,12 +233,22 @@ extern const float DAT_00B0F280; // 1.426f: min party-member controller height s
 
 extern const double DAT_00B0FEE0; // 1.426 (double): min party-member controller height comparison threshold
 
-// CCCreature tuning constants in .rdata (0x00B0F270..0x00B0F27C; 0x00B0F264/68/6C/80/84 are in
-// ScriptingConstants.cpp and GameConstants.cpp). External linkage keeps the non-COMDAT .rdata block intact.
+// CCCreature tuning constants in .rdata (0x00B0F270..0x00B0F2AC; 0x00B0F264/68/6C/80/84 are in
+// ScriptingConstants.cpp and GameConstants.cpp; 0x00B0F2A4 is Math::EPSILON). External linkage keeps
+// the non-COMDAT .rdata block intact.
 extern const float kCreatureExtentStep = 0.1f; // 0x00B0F270
 extern const float DAT_00B0F274 = -9.81f;      // 0x00B0F274 (CCCreature::UpdateController::s_gravity)
 extern const float DAT_00B0F278 = 0.001f;      // 0x00B0F278 (CCCreature::UpdateController::s_minMoveDistance)
 extern const float DAT_00B0F27C = 0.6f;        // 0x00B0F27C (PortraitProperties::PortraitProperties::s_defaultDistance)
+extern const float kCreatureThrottleMaxStep = 1.0f;  // 0x00B0F288
+extern const float kCreatureThrottleDefault = 0.5f;  // 0x00B0F28C (ThrottleUpdate default interval)
+extern const float kCreatureThrottleLod0 = 0.1f;     // 0x00B0F290 (ThrottleUpdate LOD 0 interval)
+extern const float kCreatureThrottleLod2 = 0.2f;     // 0x00B0F294 (ThrottleUpdate LOD 2 interval)
+extern const float kCreatureMapIconSnapDist = 10.0f; // 0x00B0F298 (UpdateMapIconPosition snap threshold)
+extern const float kCreatureMapIconMaxSpeed = 10.0f; // 0x00B0F29C (UpdateMapIconPosition paused/max speed)
+extern const float kCreatureMapIconMinSpeed = 5.0f;  // 0x00B0F2A0 (UpdateMapIconPosition base speed)
+extern const float kCreatureTuningSixty = 60.0f;     // 0x00B0F2A8
+extern const float kCreatureTuningHalf = 0.5f;       // 0x00B0F2AC
 
 int __cdecl rand();
 

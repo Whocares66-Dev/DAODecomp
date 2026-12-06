@@ -1,5 +1,6 @@
 #include "PCH/OnlinePCH.h"
 #include <limits>
+#include "ATL/statreg.h"
 #include "HttpManager.h"
 #include "ECBase/ECString.h"
 #include "EclipseGame.h"

@@ -2,6 +2,10 @@
 // (tools/tu_restore.py).
 
 #include "PCH/CorePCH.h"
+#include "CCParty.h"
+#include "CreatureAbilities.h"
+#include "CodexEntry.h"
+#include "CClientOptions.h"
 #include "CCCreature.h"
 #include "CCCombatData.h"
 #include "CClientExoApp.h"

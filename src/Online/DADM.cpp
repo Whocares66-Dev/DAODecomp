@@ -6,6 +6,7 @@
 #include "AddInsManager.h"
 #include "DADM/PacketBuffer.h"
 #include "ECResMan/ResMan.h"
+#include "Gff4/FlatFile.h"
 
 extern "C" void *__cdecl memcpy(void *dst, const void *src, size_t count);
 

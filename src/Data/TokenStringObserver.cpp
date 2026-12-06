@@ -1,5 +1,4 @@
 #include "PCH/DataPCH.h"
-#include <limits>
 #include "Messages/Message.h"
 #include "SmartData/NullAttribute.h"
 #include "SmartData/TokenManager.h"
@@ -27,20 +26,11 @@ typedef std::vector<SmartData::TokenPath> TokenPaths;
 
 bool SmartData::TokenStringObserver::s_updateEnabled = true;
 
-float DAT_00c32620 = std::numeric_limits<float>::infinity();
-
-double DAT_00c32618 = std::numeric_limits<double>::infinity();
-
 ECBase::ECDynArray<void *> SmartData::TokenStringObserver::s_all(0);
 
-// Built at startup (0x00AD00E0) right after SmartData::TokenStringObserver::s_all (0x00C32628).
-ECBase::ECString s_emptyTokenValue;
-
-// FUNCTION: 0x00AD00A0 `dynamic initializer for 'DAT_00c32620''
-// FUNCTION: 0x00AD00B0 `dynamic initializer for 'DAT_00c32618''
 // FUNCTION: 0x00AD00C0 `dynamic initializer for 'SmartData::TokenStringObserver::s_all''
-// FUNCTION: 0x00AD00E0 `dynamic initializer for 's_emptyTokenValue''
-// FUNCTION: 0x00AD6300 `dynamic atexit destructor for 's_emptyTokenValue''
+// FUNCTION: 0x00AD00E0 `dynamic initializer for 'ECBase::ECDynArray<SmartData::TokenPath>::s_default''
+// FUNCTION: 0x00AD6300 `dynamic atexit destructor for 'ECBase::ECDynArray<SmartData::TokenPath>::s_default''
 // FUNCTION: 0x00AD6310 `dynamic atexit destructor for 'SmartData::TokenStringObserver::s_all''
 
 // FUNCTION: 0x005C7550

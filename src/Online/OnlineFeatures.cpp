@@ -4,6 +4,7 @@
 #include "PCH/OnlinePCH.h"
 #define DAO_DEFINE_ACHIEVEMENT_DEFAULT
 #include <limits>
+#include "ATL/statreg.h"
 
 float DAT_00c2398c = std::numeric_limits<float>::infinity();
 double DAT_00c23990 = std::numeric_limits<double>::infinity();
@@ -21,6 +22,7 @@ class ErfSource;
 #include "Online/HttpRequest.h"
 #include "GUI/GUICommunityFeatures.h"
 #include "Gff4/BlockRef.h"
+#include "Gff4/FlatFile.h"
 #include "Gff4/RootedFile.h"
 #include "Gff4/Template.h"
 #include "CClientExoApp.h"
