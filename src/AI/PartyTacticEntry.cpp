@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x007ACCA0..0x007B1650 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/AIPCH.h"
 #define DAO_GFF4_GETSTRINGBYID_NOALIAS
 #include "ECBase/ECDynArray.h"
 
@@ -102,7 +103,7 @@ template <> inline __declspec(noinline) ECBase::ECDynArray<TacticArray>::ECDynAr
 {
     if (count > 0)
     {
-        ECDynArrayResizeDefault(*this, count);
+        this->resize(count, TacticArray());
     }
 }
 
@@ -812,9 +813,9 @@ void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<PartyTacticEntry 
 // FUNCTION: 0x007AEA70
 template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PartyTacticEntry *> >::GetValue()
 {
-    PartyTacticEntry **p = view->GetOrDefault(index);
-    if (*p != 0)
-        return (void *)((char *)*p + 0x1c);
+    PartyTacticEntry *p = (*view)[index];
+    if (p != 0)
+        return (void *)((char *)p + 0x1c);
     return (void *)0;
 }
 

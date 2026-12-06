@@ -120,6 +120,8 @@ template __declspec(noinline) void std::list<unsigned int>::push_back(const unsi
 
 int CCTriggerAudioVolume::s_dataClass;
 
+// FUNCTION: 0x00745230 Core::ListQueue<unsigned int>::ListRemoveValue
+
 // FUNCTION: 0x00798DB0
 void CCTrigger::Update()
 {
@@ -1441,5 +1443,3 @@ void __cdecl CCTriggerAudioVolume::RegisterSaveStruct(void *registry)
     CCTriggerAudioVolume::DefineSaveStruct(&buf, registry);
     CCTriggerAudioVolume::s_dataClass = ((Gff4::RootedFile *)registry)->AddTemplate(&buf);
 }
-
-// FUNCTION: 0x00745230 Core::ListQueue<unsigned int>::ListRemoveValue
