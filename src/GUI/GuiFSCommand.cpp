@@ -4,6 +4,7 @@
 #include "PCH/GamePCH.h"
 #include "PlayMovieMessage.h"
 #include "MapWithDescriptor.h"
+#include "Messages/DataStream.h"
 #include "StopMovieMessage.h"
 #include "PushGUIScreenMessage.h"
 
@@ -13,10 +14,8 @@ unsigned int PushGUIScreenMessage::GetType::s_guard;
 
 #include "CCModule.h"
 #include "CClientExoApp.h"
-#include "CRules.h"
 #include "EclipseGame.h"
 #include "OnlineFeatures.h"
-#include "WorldDatabase.h"
 #include "GuiFSCommand.h"
 #include "GUI/ScaleformManager.h"
 #include "GUI/GUIManager.h"

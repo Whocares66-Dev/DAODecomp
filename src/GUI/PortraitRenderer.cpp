@@ -9,7 +9,6 @@
 #include "AnimModelLods.h"
 #include "CAppearance.h"
 #include "CClientExoApp.h"
-#include "CRules.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "GraphicsStructures/SceneCamera.h"
 #include "SaveGame.h"
@@ -70,11 +69,6 @@ template <> GraphicsStructures::Morph *Multithreading::SynchSafePointer<Graphics
 
 #include "Graphics/IRenderableNode.h"
 
-static __forceinline void *TemplateResourceAddress(const CResRef &resource)
-{
-    return const_cast<CResRef *>(&resource);
-}
-
 extern CClientOptions *g_ClientOptions;
 
 namespace GraphicsStructures
@@ -88,40 +82,6 @@ template __declspec(noinline) void std::vector<ECBase::ECString>::resize(size_ty
 template __declspec(noinline) void std::vector<TintBlock>::push_back(const TintBlock &value);
 
 Graphics::IRenderableNode *FindEquipmentPartNode(CAppearance *app, AnimBase *model, unsigned char part);
-
-static __forceinline void SetNodeHidden(Graphics::IRenderableNode *node, bool hidden)
-{
-    unsigned int oldFlags = node->flags;
-    if (hidden)
-        node->flags |= 0x400;
-    else
-        node->flags &= ~0x400;
-    if (node->flags != oldFlags)
-        node->SyncUmbraProperties(oldFlags);
-}
-
-static __forceinline void SetMorphNamed(CAppearance *appearance, const ECBase::ECString &name)
-{
-    appearance->SetMorphName(&name);
-}
-
-#include "TwoDimArrayCache.h"
-
-typedef TwoDimArrayCache::Entry *EntryPtr;
-
-typedef stdext::_Hash<stdext::_Hmap_traits<int, EntryPtr, ECBase::ECHashParams<int>,
-                                           std::allocator<std::pair<const int, EntryPtr> >, false> >
-    EntryHash;
-
-// The exe calls these list and hash members out of line.
-
-namespace std
-{
-template __declspec(noinline) EntryPtr &list<EntryPtr>::front(); // 0x00697BF0
-
-template __declspec(noinline) void list<EntryPtr>::push_back(const EntryPtr &value); // 0x00698C30
-
-} // namespace std
 
 // FUNCTION: 0x007F3120
 void PortraitRenderer::UpdateGraphicsObject()

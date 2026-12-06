@@ -1,17 +1,12 @@
 #include "PCH/GUIPCH.h"
 #include "GUI/GUICharacterRecord.h"
-#include "GUI/GUIScene.h"
 #include "GUI/GUIPaperdoll.h"
 #include "GUI/DragonAgeGUISystem.h"
 #include "GUI/ScaleformManager.h"
 #include "AIMaster.h"
 #include "CClientExoApp.h"
-#include "CCCreature.h"
 #include "CCModule.h"
 #include "CScriptEvent.h"
-#include "ECBase/ECString.h"
-#include "SmartData/Attribute.h"
-#include "SmartData/SmartObject.h"
 #include "SmartData/TokenManager.h"
 
 extern GUI::ScaleformManager *g_scaleformManager;
@@ -169,17 +164,17 @@ SmartData::SmartObject *GUI::GUICharacterRecord::Clone()
     return new GUICharacterRecord(*this);
 }
 
+// FUNCTION: 0x00735950
+template <>
+SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage,
+                     SmartData::ObserverNotification>::Attribute(const float &) throw()
+{
+}
+
 // FUNCTION: 0x0073C440
 GUI::GUICharacterRecord::GUICharacterRecord()
     : GUIScene(L"CharacterRecord", L"CharacterRecord", 3, 10, 0), paperdoll(0), attr(0.0f)
 {
     SmartData::TokenManager::Get()->RegisterToken("GUICharacterRecord", this);
     RegisterRecordAttribute(this, &attr, "GameCompletionPercentage");
-}
-
-// FUNCTION: 0x00735950
-template <>
-SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage,
-                     SmartData::ObserverNotification>::Attribute(const float &) throw()
-{
 }

@@ -32,7 +32,3 @@ PartyPickerEntry::PartyPickerEntry()
 }
 
 // FUNCTION: 0x00630EA0 PartyPickerEntry::~PartyPickerEntry
-void EmitPartyPickerEntryDestructor(PartyPickerEntry *object)
-{
-    object->PartyPickerEntry::~PartyPickerEntry();
-}

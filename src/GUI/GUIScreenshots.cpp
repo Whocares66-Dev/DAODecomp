@@ -3,7 +3,9 @@
 
 #include "PCH/GUIPCH.h"
 #include "GUI/GUIScreenshots.h"
+#include "ECFileAccess/Aliases.h"
 #include "ECFileAccess/PNGFileAccess.h"
+#include "ECResMan/ResMan.h"
 #include "SelectNoneAllScreenshotsMessage.h"
 #include "MessageRegistry.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"

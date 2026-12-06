@@ -3,17 +3,11 @@
 
 #include "PCH/GamePCH.h"
 #include "ExploredAreaMap.h"
-#include "CCObject.h"
 #include "CClientExoApp.h"
 #include "Eclipse/IGraphicsInternal.h"
 #include "MinimapRefreshOperation.h"
-#include "dao_vc8_intrin.h"
-#include <string.h>
-#include "CClientOptions.h"
 #include "Journal.h"
 #include "MapNoteList.h"
-#include "CCWayPoint.h"
-#include "ECBase/ECDynArray.h"
 #pragma intrinsic(_ReadWriteBarrier)
 
 extern Eclipse::IGraphicsInternal *g_graphics;
@@ -22,24 +16,9 @@ void *__cdecl GetFullMapScene();
 
 extern CClientOptions *g_ClientOptions;
 
-#include "MinimapRenderOperation.h"
 #include "GUI/GUIMap.h"
-#include <windows.h>
-#include "ECBase/ECString.h"
-#include "C2DASource.h"
-#include <wchar.h>
-#include <stdarg.h>
-#include <xstring>
-#include "CRules.h"
 #include "GUI/GUISystem.h"
-#include "GUI/ScaleformManager.h"
-#include "GuiMovie.h"
-#include "gfx/GFxPlayer.h"
-#include "ECResMan/ResMan.h"
 #include "Game/ScriptConstants.h"
-#include "Gff4/FieldIds.h"
-#include <xmmintrin.h>
-#include "GUI/TournamentScoreboardEntry.h"
 #include "GUI/GUIMain.h"
 
 // From src/GUI/0x004CA960_Crc32.cpp
@@ -336,11 +315,6 @@ ECBase::ECString ExpandDesignerTag(const ECBase::ECString &tag);
 // Keep the character-search call out of line while inlining the public
 // accessors below.
 #pragma inline_depth(0)
-
-__forceinline unsigned FindTagEnd(const ECBase::ECString *s, unsigned i)
-{
-    return s->find(L'>', i);
-}
 
 #pragma inline_depth(8)
 

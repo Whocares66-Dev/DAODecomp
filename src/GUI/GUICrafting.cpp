@@ -240,10 +240,6 @@ GUI::Ingredient::Ingredient(const ECBase::ECString &name, int count)
 }
 
 // FUNCTION: 0x00726200 GUI::Ingredient::~Ingredient
-void EmitIngredientDestructor(GUI::Ingredient *object)
-{
-    object->GUI::Ingredient::~Ingredient();
-}
 
 // FUNCTION: 0x007262D0
 bool GUI::GUICrafting::HandleMessage_CountIngredientsMessage(const ::CountIngredientsMessage &message)

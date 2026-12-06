@@ -4,99 +4,31 @@
 // Asks Math/VectorUA4f.h and GUI/HeadPreset.h for the constructors that leave a vector unwritten.
 #include "PCH/GUIPCH.h"
 #include "GraphicsStructures/GraphicsStructuresManager.h"
-#include "Graphics/GraphicsDriver.h"
 #include "GUI/GUIPaperdoll.h"
-#include "AnimBase.h"
-#include "AnimBaseWield.h"
 #include "AnimModelLods.h"
-#include "CameraRig.h"
-#include "CAppearance.h"
-#include "CCArea.h"
-#include "CCCreature.h"
-#include "CCCreatureStats.h"
-#include "CCModule.h"
 #include "CCParty.h"
-#include "CCWayPoint.h"
 #include "CClientExoApp.h"
 #include "CRules.h"
-#include "CharGenAssignAbilityMessage.h"
-#include "CharGenAssignAttributeMessage.h"
-#include "CharGenSelectBackgroundMessage.h"
-#include "CharGenSelectClassMessage.h"
-#include "CharGenSelectGenderMessage.h"
-#include "CharGenSelectRaceMessage.h"
-#include "ECBase/ECString.h"
-#include "ECFileAccess/Aliases.h"
-#include "ECResMan/ResMan.h"
-#include "Eclipse/IGraphicsInternal.h"
-#include "EclipseGame.h"
-#include "EquipmentChangedMessage.h"
 #include "GameModeController.h"
 #include "Gff4/BlockRef.h"
-#include "Gff4/ImageView.h"
 #include "Gff4/StructReader.h"
 #include "Gff4/FieldIds.h"
 #include "Game/ScriptConstants.h"
-#include "Graphics/IBaseObject.h"
-#include "Graphics/ISceneInstance.h"
-#include "Graphics/RenderTarget.h"
 #include "GraphicsStructures/Morph.h"
-#include "GraphicsStructures/Object.h"
 #include "GraphicsStructures/SceneCamera.h"
 #include "GUI/CharGenMorphConfig.h"
 #include "GUI/ComposeMorphTask.h"
-#include "GUI/DragonAgeGUISystem.h"
 #include "GUI/GUICharGen.h"
-#include "GUI/GUIScene.h"
-#include "GUI/IPaperdollLister.h"
 #include "GUI/MorphMatParamList.h"
 #include "GUI/MorphMatVecParamList.h"
 #include "GUI/MorphTextureParamList.h"
-#include "GuiMovie.h"
-#include "IGUISystem.h"
-#include "LoadSeededCharactersMessage.h"
 #include "LodManager.h"
-#include "MessageRegistry.h"
-#include "Messages/MessageFactoryRegistry.h"
-#include "Messages/MessageReceiver.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#include "Messages/Private/MessageHandler.h"
-#include "PortraitProperties.h"
-#include "PortraitRenderer.h"
-#include "Renderer/ClearColor.h"
-#include "Renderer/ShaderParameter.h"
 #include "Renderer/Renderer.h"
-#include "Resources.h"
-#include "RotatePaperdollCameraMessage.h"
-#include "RotatePaperdollLeftMessage.h"
-#include "RotatePaperdollRightMessage.h"
 #include "SaveGame.h"
-#include "SetCameraPresetMessage.h"
-#include "SharedCharacterStage.h"
-#include "SmartData/TokenManager.h"
-#include "TexManager/TextureManager.h"
-#include "UpdatePaperDollFromSeededCharacterMessage.h"
-#include "UpdatePortraitMessage.h"
-#include "VfxManager.h"
 #include "WideStringStream.h"
-#include <math.h>
-#include <stdlib.h>
-#include <string.h>
-#include <xmmintrin.h>
-#include "ECBase/ECList.h"
-#include "ECFileAccess/DirectoryEntry.h"
-#include "Gff4/Field.h"
-#include "Gff4/ListReader.h"
-#include "Gff4/TemplateView.h"
-#include "Math/Vector4f.h"
-#include "Math/VectorUA4f.h"
-#include <windows.h>
-#include "Gff4/FlatFile.h"
-#include "Gff4/FlatRef.h"
 #include "Gff4/FlatListRef.h"
 #include "GraphicsStructures/ObjectBlueprint.h"
-#include <stdio.h>
-#include "ECBase/ECDynArrayOps.h"
 
 const float GUI::GUIPaperdoll::s_initialCameraPitch = -10.0f;
 
@@ -190,244 +122,11 @@ AllocPaperdollHandler()
     return 0;
 }
 
-static __forceinline const ECBase::ECString *AsECStringPtr(const ECBase::ECString &s)
-{
-    return &s;
-}
-
-struct ClearColorInit : Renderer::ClearColor
-{
-    __forceinline ClearColorInit(float r_, float g_, float b_, float a_)
-    {
-        r = r_;
-        g = g_;
-        b = b_;
-        a = a_;
-    }
-};
-
-static __forceinline const wchar_t *FindAliasCStr(const ECBase::ECString &key)
-{
-    return ECFileAccess::Aliases::Get()->Find(key).c_str();
-}
-
-static __forceinline GUI::GUIPaperdoll::Command *&CommandAt0(ECBase::ECDynArray<GUI::GUIPaperdoll::Command *> &cmds)
-{
-    if (cmds.RawFirst() == 0 || cmds.InlineSize() == 0)
-        return ECBase::ECDynArray<GUI::GUIPaperdoll::Command *>::s_default;
-    if (!(cmds.InlineSize() > 0))
-        _invalid_parameter_noinfo();
-    return *cmds.RawFirst();
-}
-
-// The token object of that name is cleared: the name is the caller's temporary.
-static __forceinline void ClearToken(const ECBase::ECString &name)
-{
-    SmartData::TokenManager *tm = SmartData::TokenManager::Get();
-    tm->ClearObject(tm->tokens.GetMemberId((void *)&name));
-}
-
-static __forceinline void CopyQuat(Quaternion *d, const Quaternion *s)
-{
-    d->x = s->x;
-    d->y = s->y;
-    d->z = s->z;
-    d->w = s->w;
-}
-
-static __forceinline Vector3 *QuaternionGetXAxis(Quaternion &q, Vector3 *out)
-{
-    return q.GetXAxis(out);
-}
-
-static __forceinline int RandMod(int n)
-{
-    return rand() % n;
-}
-
-static __forceinline unsigned int RandModU(unsigned int n)
-{
-    return (unsigned int)rand() % n;
-}
-
-static __forceinline const ECBase::ECString *CameraNamePtr(const ECBase::ECString &name)
-{
-    return &name;
-}
-
-static __forceinline void SetRendererFlag7C(Renderer::Renderer *r, bool enabled)
-{
-    r->flag7C = enabled;
-}
-
-static __forceinline void SetSceneRenderer(Graphics::ISceneInstance *s, Renderer::Renderer *r)
-{
-    s->offscreenTarget = r;
-}
-
-static __forceinline const wchar_t *FolderCStr(const CClientExoApp *app)
-{
-    const SaveGame &sg = *app->saveGame;
-    return sg.characterFolderName.c_str();
-}
-
-static __forceinline void SetPaperdollSceneFlag8C(GUI::GUIPaperdoll *p, bool b)
-{
-    Graphics::ISceneInstance *s = p->p84;
-    s->forceSeparateAlphaBlend = b;
-}
-
-static __forceinline CAppearance *GetCreatureAppearance(CCCreature *c)
-{
-    return c->appearance;
-}
-
 static __forceinline SmartData::Attribute<CCCreatureStats *, SmartData::PointerMemberLookup> *GetCreatureStats(
     CCCreature *c)
 {
     return &c->stats;
 }
-
-static __forceinline CCCreature *&PaperdollCreatureAt(unsigned int i)
-{
-    if (i < g_paperdollCreatures.size())
-        return g_paperdollCreatures.ElementAt(i);
-    return ECBase::ECDynArray<CCCreature *>::s_default;
-}
-
-template __declspec(noinline) CCCreature *&ECBase::ECDynArray<CCCreature *>::operator[](unsigned int);
-
-template <class T> static __forceinline void RegisterTokenObject(const ECBase::ECString &name, T *object)
-{
-    SmartData::TokenManager *tm = SmartData::TokenManager::Get();
-    unsigned hash = Crc32Wide((void *)name.c_str(), (int)name.size());
-    tm->SetObject(hash, object);
-    tm->tokens.SetMemberName((void *)&name, hash);
-}
-
-template <class T> static __forceinline void RegisterMessageText(const ECBase::ECString &name)
-{
-    MessageFactoryRegistry::Get()->RegisterText<T>(name);
-}
-
-typedef ECBase::ECList<ECFileAccess::DirectoryEntry> DirectoryList;
-
-__forceinline ECFileAccess::DirectoryEntry::DirectoryEntry() : lastWriteTime(0), fileSize(0), isDirectory(false)
-{
-}
-
-template <>
-inline __declspec(noinline) std::pair<std::list<ECFileAccess::DirectoryEntry>::iterator, bool>::pair()
-    : first(), second()
-{
-}
-
-template <> inline __declspec(noinline) ECFileAccess::DirectoryEntry *DirectoryList::front(Cursor *cursor)
-{
-    if (empty())
-    {
-        cursor->second = false;
-        return &defaultValue;
-    }
-    cursor->first = begin();
-    cursor->second = true;
-    return &*cursor->first;
-}
-
-template <> inline __declspec(noinline) ECFileAccess::DirectoryEntry *DirectoryList::GetNext(Cursor *cursor)
-{
-    if (cursor->second)
-    {
-        ++cursor->first;
-        if (cursor->first == end())
-        {
-            cursor->second = false;
-        }
-        else
-        {
-            return &*cursor->first;
-        }
-    }
-    return &defaultValue;
-}
-
-template __declspec(noinline) std::list<ECFileAccess::DirectoryEntry>::size_type std::list<
-    ECFileAccess::DirectoryEntry>::size() const;
-
-namespace ECFileAccess
-{
-bool FindFiles(const ECBase::ECString &directory, const ECBase::ECString &pattern, DirectoryList &files, bool sort);
-
-}
-
-static __forceinline void AddSeededSource(const ECBase::ECString &name)
-{
-    ECResMan::Manager()->AddSource(&name, false, 40000, 0, 0, 1, 0);
-}
-
-typedef GUI::GUIPaperdoll::CharData SeededCharacter;
-
-static __forceinline void AppendCharacter(ECBase::ECDynArray<SeededCharacter *> &characters, SeededCharacter *character)
-{
-    characters.push_back(character);
-}
-
-static __forceinline Math::Vector4f &CopyCameraVector(Math::Vector4f &to, const Math::Vector4f &from)
-{
-    to.v = from.v;
-    return to;
-}
-
-static __forceinline bool HasCreatureTag(ECBase::ECString &tag, const wchar_t *name)
-{
-    return tag == name;
-}
-
-static __forceinline float BoundsExtent(const Math::Vector4f &from, const Math::Vector4f &to,
-                                        Math::Vector4f &difference, Vector3 &xyz)
-{
-    return Vector3::Magnitude(
-        *static_cast<Vector3 *>(xyz.FromHomogeneous(Math::Vector4f::SubHomogeneous(&difference, &from, &to))));
-}
-
-static __forceinline void ScaleCameraAxis(Math::Vector4f *__restrict out, const Vector3 *__restrict axis,
-                                          const float scale)
-{
-    out->x = scale * axis->x;
-    out->y = scale * axis->y;
-    out->z = scale * axis->z;
-}
-
-// inline, not forced: the original stores the height to the stack and reloads it
-// before the multiply, and the SubHomogeneous argument registers follow from that
-static inline float AppearanceHeight(const CAppearance *appearance)
-{
-    return appearance->height;
-}
-
-static __forceinline void CopyXYZ(Math::Vector4f &dest, const Math::Vector4f &src)
-{
-    dest.x = src.x;
-    dest.y = src.y;
-    dest.z = src.z;
-}
-
-#include "LocString.h"
-#include "CClientOptions.h"
-#include "Eclipse/GroupedInputMappings.h"
-#include "C2DASource.h"
-#include <wchar.h>
-#include <stdarg.h>
-#include <xstring>
-#include "GUI/GUISystem.h"
-#include "GUI/ScaleformManager.h"
-#include "gfx/GFxPlayer.h"
-#include "ECBase/ECDynArray.h"
-#include "GUI/HighlightInfo.h"
-#include "GUI/TournamentScoreboardEntry.h"
-#include "LockerUploadRequest.h"
-#include "OnlineFeatures.h"
-#include "PopupData.h"
 
 // From src/GUI/0x004CA960_Crc32.cpp
 // Candidate for 0x004CA960 Crc32.
@@ -447,13 +146,6 @@ extern unsigned s_rimCount;
 void ReleaseRims();
 
 } // namespace CharGen
-
-ECBase::ECString ExpandDesignerTag(const ECBase::ECString &tag);
-
-__forceinline unsigned FindTagEnd(const ECBase::ECString *s, unsigned i)
-{
-    return s->find(L'>', i);
-}
 
 ECBase::ECString __cdecl ExpandDesignerTag(const ECBase::ECString &tag);
 
@@ -513,12 +205,8 @@ class __declspec(novtable) ComposeMorphTask;
 
 }
 
-#include <vector>
-
 template __declspec(noinline) std::vector<GUI::HeadPreset::Texture> &std::vector<GUI::HeadPreset::Texture>::operator=(
     const std::vector<GUI::HeadPreset::Texture> &);
-
-#include "WStringArray.h"
 
 void __stdcall __ehvec_ctor(void *ptr, unsigned int size, int count, void(__thiscall *ctor)(void *),
                             void(__thiscall *dtor)(void *));

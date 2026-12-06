@@ -34,10 +34,6 @@ GUI::ChampionshipScoreboardEntry::ChampionshipScoreboardEntry()
 // From
 // src/GUI/0x0072C4E0_GUI_ChampionshipScoreboardEntry_ChampionshipScoreboardEntry.cpp
 // FUNCTION: 0x0072C4E0 GUI::ChampionshipScoreboardEntry::~ChampionshipScoreboardEntry
-void EmitChampionshipScoreboardEntryDestructor(GUI::ChampionshipScoreboardEntry *object)
-{
-    object->GUI::ChampionshipScoreboardEntry::~ChampionshipScoreboardEntry();
-}
 
 // FUNCTION: 0x0072C890
 GUI::GUIChampionshipScoreboard::GUIChampionshipScoreboard()

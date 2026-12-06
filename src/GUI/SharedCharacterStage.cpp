@@ -1,8 +1,6 @@
 #include "PCH/GamePCH.h"
 #include "SharedCharacterStage.h"
 #include "CClientExoApp.h"
-#include "CResRef.h"
-#include "Math/Vector4f.h"
 #include "ModuleResourceManager.h"
 
 extern CClientExoApp *g_clientExoApp;
