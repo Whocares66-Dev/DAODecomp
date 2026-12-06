@@ -6828,3 +6828,9 @@ PooledVfx CCArea::s_emptyPooledVfx = PooledVfx();
 // FUNCTION: 0x00AD6EA0 `dynamic atexit destructor for 'DAT_00c34c10''
 // FUNCTION: 0x00AD6EB0 `dynamic atexit destructor for 'DAT_00c34c48''
 // FUNCTION: 0x00AD6EC0 `dynamic atexit destructor for 'DAT_00c34c80''
+
+// FUNCTION: 0x006827E0 ECBase::ECDynArray<PooledVfx>::ECDynArray<PooledVfx>
+
+// FUNCTION: 0x006872A0 MessageFactoryRegistry::RegisterText<OnMinimapScaleChangedMessage>
+
+// FUNCTION: 0x006889D0 Map<RoomDoorKey,ECBase::ECDynArray<unsigned int> >::Map<RoomDoorKey,ECBase::ECDynArray<unsigned int> >

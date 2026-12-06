@@ -108,6 +108,8 @@ unsigned int CharGenUpdateBeardMessage::GetType::s_guard;
 #include "SaveLoadProxy.h"
 #include "SmartData/CustomPolicyHelpers/MemberGetterFunctor.h"
 #include "SmartData/CustomPolicyHelpers/MemberSetterFunctor.h"
+#include "SmartData/AttributeFormatters.h"
+#include "String/String.h"
 #include "TlkString.h"
 #include <intrin.h>
 
@@ -2932,3 +2934,307 @@ GUI::GUICharGen::GUICharGen()
 // FUNCTION: 0x0073AE20 MessageFactoryRegistry::RegisterText<CharGenUploadInfoMessage>
 
 // FUNCTION: 0x0073AEE0 MessageFactoryRegistry::RegisterText<CharGenSaveInfoMessage>
+
+// FUNCTION: 0x00736040
+template <> float SmartData::CustomPolicyHelpers::MemberGetterFunctor<float, GUI::GUIPaperdoll>::Call()
+{
+    struct TypedFunctor
+    {
+        void *vtable;
+        GUI::GUIPaperdoll *object;
+        float (GUI::GUIPaperdoll::*member)();
+    };
+    union {
+        MemberGetterFunctor *self;
+        TypedFunctor *typed;
+    } view;
+    view.self = this;
+    return (view.typed->object->*view.typed->member)();
+}
+
+// FUNCTION: 0x00736050
+template <> void SmartData::CustomPolicyHelpers::MemberSetterFunctor<float, GUI::GUIPaperdoll>::Call(float value)
+{
+    fn((char *)obj + adj, value);
+}
+
+// FUNCTION: 0x007380A0
+template <>
+void *SmartData::CustomPolicyHelpers::MemberGetterFunctor<float, GUI::GUIPaperdoll>::Create(GUI::GUIPaperdoll *object,
+                                                                                            void *function, int adjust)
+{
+    SmartData::CustomPolicyHelpers::MemberGetterFunctor<float, GUI::GUIPaperdoll> *p =
+        (SmartData::CustomPolicyHelpers::MemberGetterFunctor<float, GUI::GUIPaperdoll> *)::operator new(0x10);
+    if (p != 0)
+    {
+        p->SmartData::CustomPolicyHelpers::MemberGetterFunctor<float, GUI::GUIPaperdoll>::MemberGetterFunctor(
+            object, function, adjust);
+        return p;
+    }
+    return 0;
+}
+
+// FUNCTION: 0x007380D0
+template <>
+void *SmartData::CustomPolicyHelpers::MemberSetterFunctor<float, GUI::GUIPaperdoll>::Create(void *object,
+                                                                                            void *function, int adjust)
+{
+    typedef SmartData::CustomPolicyHelpers::MemberSetterFunctor<float, GUI::GUIPaperdoll> T;
+    T *p = (T *)::operator new(0x10);
+    if (p != 0)
+    {
+        new (p) T(object, function, adjust);
+        return p;
+    }
+    return 0;
+}
+
+extern ECBase::ECString g_emptyString;
+std::wistream &__cdecl FUN_004D29F0(std::wistream &stream, unsigned char &value);
+
+namespace SmartData
+{
+// FUNCTION: 0x0073AFA0
+void ConvertBoolFromString(void *text, unsigned char *out)
+{
+    std::wstringstream stream;
+    static_cast<const ECBase::ECString *>(text)->WriteTo(stream);
+    FUN_004D29F0(stream, *out);
+}
+
+// FUNCTION: 0x0073B050
+void __cdecl ConvertBoolToString(const unsigned char *value, ECBase::ECString *outString)
+{
+    std::wstringstream ss;
+    ss << (long)*value;
+    outString->Assign(ss.str().c_str());
+}
+} // namespace SmartData
+
+// FUNCTION: 0x00735820 SmartData::Attribute<unsigned char,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+
+// FUNCTION: 0x00735860 SmartData::Attribute<unsigned char,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
+
+// FUNCTION: 0x007358C0 SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Set
+
+// FUNCTION: 0x007358E0 SmartData::Attribute<unsigned char,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetNumber
+
+// FUNCTION: 0x00735900 SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetFromAttribute
+
+// FUNCTION: 0x00735990 SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::CustomStorage,SmartData::ObserverNotification>::~Attribute
+
+// FUNCTION: 0x007359F0
+template <>
+float SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage,
+                           SmartData::ObserverNotification>::Get() const throw()
+{
+    return getter->Call();
+}
+
+// FUNCTION: 0x00735A00
+template <>
+SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage, SmartData::ObserverNotification> *
+SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage, SmartData::ObserverNotification>::Set(
+    float value)
+{
+    if (getter->Call() != value)
+    {
+        setter->Call(value);
+        this->TailCallNotifyObservers(this);
+    }
+    return this;
+}
+
+// FUNCTION: 0x00735A50
+template <>
+double SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage,
+                            SmartData::ObserverNotification>::GetNumber()
+{
+    return Get();
+}
+
+// FUNCTION: 0x00735A60
+template <>
+bool SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage,
+                          SmartData::ObserverNotification>::SetFromAttribute(void *other)
+{
+    Attribute *attribute = static_cast<Attribute *>(other);
+    int *type = attribute->GetTypeTag();
+    if (GetTypeTag() == type)
+    {
+        Set(attribute->Get());
+        return true;
+    }
+    return false;
+}
+
+// FUNCTION: 0x00735AB0
+template <>
+bool SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage,
+                          SmartData::ObserverNotification>::HasMember(unsigned int)
+{
+    Get();
+    return false;
+}
+
+// FUNCTION: 0x00735AC0
+template <>
+unsigned int SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage,
+                                  SmartData::ObserverNotification>::GetMemberId(void *)
+{
+    Get();
+    return 0;
+}
+
+// FUNCTION: 0x00735AD0
+template <>
+void *SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage,
+                           SmartData::ObserverNotification>::GetMemberName(unsigned int key)
+{
+    Get();
+    return &g_emptyString;
+}
+
+// FUNCTION: 0x00735AE0
+template <>
+int SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage,
+                         SmartData::ObserverNotification>::GetMemberCount()
+{
+    getter->Call();
+    return 0;
+}
+
+// FUNCTION: 0x00738C10 SmartData::Attribute<ECBase::ECDynArray<GUI::AppearanceSliderGroup *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
+
+// FUNCTION: 0x00738CA0
+template <>
+void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<GUI::AppearanceSliderGroup *> >::GetMemberName(
+    ECBase::ECDynArray<GUI::AppearanceSliderGroup *> *, unsigned int index)
+{
+    static ECBase::ECString s_name;
+    s_name.IntToWide(index);
+    return &s_name;
+}
+
+// FUNCTION: 0x00738D20 SmartData::Attribute<ECBase::ECDynArray<GUI::AppearanceSliderGroup *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
+
+// FUNCTION: 0x00738D40 SmartData::Attribute<ECBase::ECDynArray<GUI::AppearanceSliderGroup *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
+
+// FUNCTION: 0x00738D70
+template <>
+void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::AppearanceSliderGroup *> >::GetValue()
+{
+    GUI::AppearanceSliderGroup **p = view->GetOrDefault(index);
+    if (*p != 0)
+        return (void *)((char *)*p + 0x1c);
+    return (void *)0;
+}
+
+// FUNCTION: 0x00738EA0 SmartData::Attribute<ECBase::ECDynArray<GUI::AppearanceSlider<float> *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
+
+// FUNCTION: 0x00738F20
+template <>
+void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<GUI::AppearanceSlider<float> *> >::GetMemberName(
+    ECBase::ECDynArray<GUI::AppearanceSlider<float> *> *, unsigned int index)
+{
+    static ECBase::ECString s_name;
+    s_name.IntToWide(index);
+    return &s_name;
+}
+
+// FUNCTION: 0x00738FA0 SmartData::Attribute<ECBase::ECDynArray<GUI::AppearanceSlider<float> *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
+
+// FUNCTION: 0x00738FC0 SmartData::Attribute<ECBase::ECDynArray<GUI::AppearanceSlider<float> *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
+
+// FUNCTION: 0x00738FF0
+template <>
+void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::AppearanceSlider<float> *> >::GetValue()
+{
+    GUI::AppearanceSlider<float> **p = view->GetOrDefault(index);
+    if (*p != 0)
+        return (void *)((char *)*p + 0x1c);
+    return (void *)0;
+}
+
+// FUNCTION: 0x007395C0 SmartData::Attribute<ECBase::ECDynArray<GUI::AppearanceSliderGroup *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+
+// FUNCTION: 0x00739640 SmartData::Attribute<ECBase::ECDynArray<GUI::AppearanceSlider<float> *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+
+// FUNCTION: 0x007398D0 SmartData::Attribute<ECBase::ECDynArray<GUI::AppearanceSliderGroup *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+
+// FUNCTION: 0x00739950 SmartData::Attribute<ECBase::ECDynArray<GUI::AppearanceSlider<float> *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+
+// FUNCTION: 0x0073B200 SmartData::Attribute<unsigned char,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetFromText
+
+// FUNCTION: 0x0073B240 SmartData::Attribute<unsigned char,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetTextInto
+
+// FUNCTION: 0x0073B270
+template <>
+inline __declspec(noinline) ECBase::ECString SmartData::Attribute<unsigned char, SmartData::NoMemberLookup>::GetText()
+{
+    ECBase::ECString text;
+    unsigned char value = Get();
+    SmartData::ConvertBoolToString(&value, &text);
+    return text;
+}
+
+// FUNCTION: 0x0073B300
+template <>
+void SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage,
+                          SmartData::ObserverNotification>::SetFromText(void *text)
+{
+    float value = Get();
+    String::ToFloat(*static_cast<const ECBase::ECString *>(text), &value);
+    Set(value);
+}
+
+// FUNCTION: 0x0073B340
+template <>
+void *SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage,
+                           SmartData::ObserverNotification>::GetTextInto(void *out)
+{
+    float v = Get();
+    String::FromFloat(&v, static_cast<ECBase::ECString *>(out));
+    return out;
+}
+
+// FUNCTION: 0x0073B370
+template <>
+ECBase::ECString SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage,
+                                      SmartData::ObserverNotification>::GetText()
+{
+    char buffer[8];
+    *buffer = 0;
+    ECBase::ECString text;
+    float value = Get();
+    String::FromFloat(&value, &text);
+    return text;
+}
+
+template <>
+void *SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage,
+                           SmartData::ObserverNotification>::CreateMemberIterator()
+{
+    getter->Call();
+    return 0;
+}
+
+template <>
+void *SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage,
+                           SmartData::ObserverNotification>::GetOwner()
+{
+    getter->Call();
+    return 0;
+}
+
+namespace SmartData
+{
+template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::AppearanceSlider<float> *> >::IsValid()
+{
+    return index >= 0 && index < (int)view->size();
+}
+template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::AppearanceSliderGroup *> >::IsValid()
+{
+    return index >= 0 && index < (int)view->size();
+}
+} // namespace SmartData

@@ -10,3 +10,5 @@ template void __cdecl ECBase::ECDynArray<ECBase::ECString>::Reset(int, void *);
 
 // FUNCTION: 0x004ACB30 ECBase::ECDynArray<unsigned int>::Reset
 template void __cdecl ECBase::ECDynArray<unsigned int>::Reset(int, void *);
+
+// FUNCTION: 0x00541980 ECBase::ECDynArray<unsigned int>::operator=

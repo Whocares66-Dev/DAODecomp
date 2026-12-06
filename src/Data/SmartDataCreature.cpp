@@ -2060,6 +2060,35 @@ void ConstructPointerArrayIterator44(void *storage)
     new (storage) SmartData::PointerArrayMemberIteratorImpl<Equipment>;
 }
 
+// FUNCTION: 0x0073F840
+template <>
+inline __declspec(noinline) bool SmartData::Attribute<Equipment *, SmartData::IndexedPointerMemberLookup>::HasMember(
+    unsigned int index)
+{
+    ItemLocation *location = Get();
+    const int found = location != 0 ? static_cast<int>(index < static_cast<unsigned int>(location->CountItems())) : 0;
+    bool result;
+    memcpy(&result, &found, sizeof(result));
+    return result;
+}
+
+// FUNCTION: 0x0073FA20
+template <>
+inline __declspec(noinline) void *SmartData::Attribute<Equipment *, SmartData::IndexedPointerMemberLookup>::FindMember(
+    unsigned int index)
+{
+    ItemLocation *loc = *GetValueAddress();
+    if (loc != 0)
+    {
+        unsigned int count = (unsigned int)loc->CountItems();
+        if (index < count)
+        {
+            return loc->GetItemAttributeByIndex(index);
+        }
+    }
+    return &SmartData::g_nullAttribute;
+}
+
 void EmitSmartDataCreatureSpecializations(void *p)
 {
     {

@@ -1905,3 +1905,7 @@ ECBase::ECString DAT_00c2b0a8(L"paperdoll");
 // FUNCTION: 0x00ACE9C0 `dynamic initializer for 'DAT_00c2b08c''
 // FUNCTION: 0x00AD5610 `dynamic atexit destructor for 'DAT_00c2b08c''
 ECBase::ECString DAT_00c2b08c(L"player");
+
+// FUNCTION: 0x004780F0 ECBase::ECDynArray<OnlineRec24>::At
+
+// FUNCTION: 0x00478140 ECBase::ECDynArray<AddInItem>::At

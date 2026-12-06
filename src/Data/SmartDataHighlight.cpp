@@ -2043,3 +2043,28 @@ void EmitSmartDataHighlightSpecializations(void *p)
         static_cast<EmitAttrT_775 *>(p)->EmitAttrT_775::~Attribute();
     }
 }
+
+// FUNCTION: 0x006FDEE0
+template <>
+inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<GUI::HighlightInfo *>,
+                                                      SmartData::IndexedPointerMemberLookup>::SetFromText(void *text)
+{
+    T local(*GetValueAddress());
+    GUI::ResetDynArray((int)text, &local);
+    Set(local);
+}
+
+// FUNCTION: 0x00726AC0
+template <>
+inline __declspec(noinline) SmartData::Attribute<ECBase::ECDynArray<GUI::HighlightInfo *>,
+                                                 SmartData::IndexedPointerMemberLookup> *
+SmartData::Attribute<ECBase::ECDynArray<GUI::HighlightInfo *>, SmartData::IndexedPointerMemberLookup>::Set(
+    const ECBase::ECDynArray<GUI::HighlightInfo *> &value)
+{
+    if (this->value != value)
+    {
+        this->value = value;
+        this->TailCallNotifyObservers(this);
+    }
+    return this;
+}

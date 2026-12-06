@@ -46,6 +46,52 @@ template <> ECBase::ECString SmartData::Attribute<Backpack *, SmartData::Indexed
 template <> ECBase::ECString SmartData::Attribute<Money *, SmartData::PointerMemberLookup>::GetText();
 template <> ECBase::ECString SmartData::Attribute<PlotItems *, SmartData::IndexedPointerMemberLookup>::GetText();
 
+// FUNCTION: 0x0073FC10
+template <>
+inline __declspec(noinline) void *SmartData::Attribute<Backpack *, SmartData::IndexedPointerMemberLookup,
+                                                       SmartData::InternalStorage,
+                                                       SmartData::ObserverNotification>::CreateMemberIterator()
+{
+    Backpack *c = this->value;
+    if (c != 0)
+    {
+        void *p = ::operator new(0xc);
+        if (p != 0)
+        {
+            SmartData::PointerArrayMemberIteratorImpl<Backpack> *iterator =
+                static_cast<SmartData::PointerArrayMemberIteratorImpl<Backpack> *>(p);
+            iterator->view = static_cast<Backpack *>(c);
+            new (p) SmartData::PointerArrayMemberIteratorImpl<Backpack>;
+            iterator->index = 0;
+            return iterator;
+        }
+    }
+    return 0;
+}
+
+// FUNCTION: 0x0073FC40
+template <>
+inline __declspec(noinline) void *SmartData::Attribute<PlotItems *, SmartData::IndexedPointerMemberLookup,
+                                                       SmartData::InternalStorage,
+                                                       SmartData::ObserverNotification>::CreateMemberIterator()
+{
+    PlotItems *v = value;
+    if (v != 0)
+    {
+        SmartData::PointerArrayMemberIteratorImpl<PlotItems> *result =
+            static_cast<SmartData::PointerArrayMemberIteratorImpl<PlotItems> *>(
+                ::operator new(sizeof(SmartData::PointerArrayMemberIteratorImpl<PlotItems>)));
+        if (result != 0)
+        {
+            result->view = v;
+            new (result) SmartData::PointerArrayMemberIteratorImpl<PlotItems>;
+            result->index = 0;
+            return result;
+        }
+    }
+    return 0;
+}
+
 template <>
 inline __declspec(noinline) RecipeArray *SmartData::Attribute<RecipeArray,
                                                               SmartData::IndexedMemberLookup>::GetValueAddress()
@@ -458,3 +504,92 @@ void Inventory::RemoveItem(CCItem *)
 }
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
+
+// FUNCTION: 0x0073F7F0 SmartData::Attribute<Backpack *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+
+// FUNCTION: 0x0073F820 SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetFromText
+
+// FUNCTION: 0x0073F870
+template <> void *SmartData::IndexedPointerMemberLookup<Backpack *>::GetMemberName(Backpack *, unsigned int index)
+{
+    static ECBase::ECString s_name;
+    s_name.IntToWide(index);
+    return &s_name;
+}
+
+// FUNCTION: 0x0073F8F0
+template <> bool SmartData::PointerArrayMemberIteratorImpl<Equipment>::IsValid()
+{
+    return index >= 0 && index < location->CountItems();
+}
+
+// FUNCTION: 0x0073F920 SmartData::Attribute<PlotItems *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+
+// FUNCTION: 0x0073F960
+template <> void *SmartData::IndexedPointerMemberLookup<PlotItems *>::GetMemberName(PlotItems *, unsigned int index)
+{
+    static ECBase::ECString s_name;
+    s_name.IntToWide(index);
+    return &s_name;
+}
+
+// FUNCTION: 0x0073F9E0 SmartData::Attribute<Money *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+
+// FUNCTION: 0x0073FA50 SmartData::Attribute<Backpack *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
+
+// FUNCTION: 0x0073FAB0 SmartData::Attribute<Backpack *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
+
+// FUNCTION: 0x0073FAD0 SmartData::Attribute<PlotItems *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
+
+// FUNCTION: 0x0073FB30 SmartData::Attribute<PlotItems *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
+
+// FUNCTION: 0x0073FB50 SmartData::Attribute<Money *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
+
+namespace SmartData
+{
+template <> bool PointerArrayMemberIteratorImpl<Backpack>::IsValid()
+{
+    return index >= 0 && index < location->CountItems();
+}
+template <> void *PointerArrayMemberIteratorImpl<Backpack>::GetValue()
+{
+    return location->GetItemAttributeByIndex(index);
+}
+template <> bool PointerArrayMemberIteratorImpl<Inventory>::IsValid()
+{
+    return index >= 0 && index < location->CountItems();
+}
+template <> void *PointerArrayMemberIteratorImpl<Inventory>::GetValue()
+{
+    return location->GetItemAttributeByIndex(index);
+}
+template <> bool PointerArrayMemberIteratorImpl<PlotItems>::IsValid()
+{
+    return index >= 0 && index < location->CountItems();
+}
+template <> void *PointerArrayMemberIteratorImpl<PlotItems>::GetValue()
+{
+    return location->GetItemAttributeByIndex(index);
+}
+} // namespace SmartData
+
+template <> ECBase::ECString SmartData::Attribute<Backpack *, SmartData::IndexedPointerMemberLookup>::GetText()
+{
+    ECBase::ECString result;
+    ECBase::ECString::AssignInt(reinterpret_cast<int>(Get()), &result);
+    return result;
+}
+
+template <> ECBase::ECString SmartData::Attribute<Money *, SmartData::PointerMemberLookup>::GetText()
+{
+    ECBase::ECString result;
+    ECBase::ECString::AssignInt(reinterpret_cast<int>(Get()), &result);
+    return result;
+}
+
+template <> ECBase::ECString SmartData::Attribute<PlotItems *, SmartData::IndexedPointerMemberLookup>::GetText()
+{
+    ECBase::ECString result;
+    ECBase::ECString::AssignInt(reinterpret_cast<int>(Get()), &result);
+    return result;
+}
