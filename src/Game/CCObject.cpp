@@ -3136,97 +3136,19 @@ CCObject::CCObject(unsigned char objectType, int objectId)
     manualPlacement = 0;
 }
 
-// From src/Game/0x00699EB0_CCObject_SetFacingAngle.cpp
-// FUNCTION: 0x00699EB0
-void CCObject::SetFacingAngle(float angle)
-{
-    __declspec(align(16)) float v[3];
-    float c;
-    float s;
-    float rad = (float)(-angle * 0.017453279346227646);
-    DAO_SinCos(rad, &s, &c);
-    v[0] = s;
-    v[1] = c;
-    v[2] = 0.0f;
-    SetOrientation((const __m128 *)v);
-}
-
-// From src/Game/0x00699F20_CCObject_CallAttributeVfunction15.cpp
-// FUNCTION: 0x00699F20
-unsigned char CCObject::GetObjectType()
-{
-    return (unsigned char)(int)GetTypeTag();
-}
-
-// From src/Game/0x00699F30_CCObject_PlayAnimation.cpp
-// FUNCTION: 0x00699F30
-void CCObject::PlayAnimation(unsigned int animId)
-{
-    Play(animId, 1.0f, -2.0f, 1);
-}
-
-// From src/Game/0x00699F60_CCObject_SetFadeScale.cpp
-// FUNCTION: 0x00699F60
-void CCObject::SetFadeScale(float value)
-{
-    fadeScale = value;
-}
-
-// From src/Game/0x00699F80_CCObject_ForScript_SetLocName.cpp
-// FUNCTION: 0x00699F80
-void CCObject::ForScript_SetLocName(const LocString &locName)
-{
-    nameAttribute.Set(locName);
-}
-
-// From src/Game/0x00699FA0_CCObject_IsActive.cpp
-// FUNCTION: 0x00699FA0
-bool CCObject::IsActive()
-{
-    return active != 0 && deactivationPending == 0;
-}
-
-// From src/Game/0x00699FC0_CCObject_SetAILevel.cpp
-// FUNCTION: 0x00699FC0
-void CCObject::SetAILevel(int level)
-{
-    aiLevel = level;
-}
-
-// From src/Game/0x00699FD0_CCObject_ForScript_SetPlot.cpp
-// FUNCTION: 0x00699FD0
-void CCObject::ForScript_SetPlot(unsigned char p)
-{
-    plot = p;
-}
-
-// From src/Game/0x00699FE0_CCObject_ForScript_Engine_SetImmortal.cpp
-// FUNCTION: 0x00699FE0
-void CCObject::ForScript_Engine_SetImmortal(int param_1)
-{
-    immortal = param_1;
-}
-
-// From src/Game/0x00699FF0_CCObject_ForScript_SetGroupId.cpp
-// FUNCTION: 0x00699FF0
-void CCObject::ForScript_SetGroupId(int param_1)
-{
-    groupId = param_1;
-}
-
-// From src/Game/0x0069A000_CCObject_GetAnimation.cpp
-// FUNCTION: 0x0069A000
-AnimBase *CCObject::GetAnimation()
-{
-    return animBase;
-}
-
-// From src/Game/0x0069A010_CCObject_EndManualPlacement.cpp
-// FUNCTION: 0x0069A010
-void CCObject::EndManualPlacement()
-{
-    this->manualPlacement = 0;
-}
+// Header-defined inline virtuals of CCObject (emitted after CCObject::CCObject vftable store).
+// FUNCTION: 0x00699EB0 CCObject::SetFacingAngle
+// FUNCTION: 0x00699F20 CCObject::GetObjectType
+// FUNCTION: 0x00699F30 CCObject::PlayAnimation
+// FUNCTION: 0x00699F60 CCObject::SetFadeScale
+// FUNCTION: 0x00699F80 CCObject::ForScript_SetLocName
+// FUNCTION: 0x00699FA0 CCObject::IsActive
+// FUNCTION: 0x00699FC0 CCObject::SetAILevel
+// FUNCTION: 0x00699FD0 CCObject::ForScript_SetPlot
+// FUNCTION: 0x00699FE0 CCObject::ForScript_Engine_SetImmortal
+// FUNCTION: 0x00699FF0 CCObject::ForScript_SetGroupId
+// FUNCTION: 0x0069A000 CCObject::GetAnimation
+// FUNCTION: 0x0069A010 CCObject::EndManualPlacement
 
 // From src/Game/0x0069A020_CCObject_GetObjectInteractive.cpp
 // FUNCTION: 0x0069A020
@@ -3235,29 +3157,9 @@ unsigned char CCObject::GetObjectInteractive()
     return interactive;
 }
 
-// From src/Game/0x0069A030_CCObject_GetHeight.cpp
-// FUNCTION: 0x0069A030
-float CCObject::GetHeight(bool a0)
-{
-    return 0.0f;
-}
-
-// From src/Game/0x0069A090_CCObject_GetStrikePoint.cpp
-// FUNCTION: 0x0069A090
-Math::Vector4f *CCObject::GetStrikePoint(Math::Vector4f *__restrict out, int unused)
-{
-    out->x = position.x;
-    out->y = position.y;
-    out->z = position.z;
-    return out;
-}
-
-// From src/Game/0x0069A0C0_CCObject_GetObjectTimer.cpp
-// FUNCTION: 0x0069A0C0
-void *CCObject::GetObjectTimer()
-{
-    return objectTimer;
-}
+// FUNCTION: 0x0069A030 CCObject::GetHeight
+// FUNCTION: 0x0069A090 CCObject::GetStrikePoint
+// FUNCTION: 0x0069A0C0 CCObject::GetObjectTimer
 
 // FUNCTION: 0x0069A0D0
 Graphics::MaterialPass *Graphics::MaterialPassTemp::GetPass()
@@ -3265,35 +3167,10 @@ Graphics::MaterialPass *Graphics::MaterialPassTemp::GetPass()
     return pass;
 }
 
-// From src/Game/0x0069A0E0_CCObject_MeleeRingSpot.cpp
-// FUNCTION: 0x0069A0E0
-unsigned char CCObject::MeleeRingSpot(unsigned int attackerId, Math::Vector4f *out, float space, bool claim, int flag)
-{
-    __m128 v = *(__m128 *)&position;
-    out->v = v;
-    return 1;
-}
-
-// The virtual slot 67: a jmp to GetCurrentModel (CCObject's table and 15 subclasses' hold it).
-// FUNCTION: 0x0069A100
-void *CCObject::GetModelObject()
-{
-    return GetCurrentModel();
-}
-
-// From src/Game/0x0069A110_CCObject_SetMouseOver.cpp
-// FUNCTION: 0x0069A110
-void CCObject::SetMouseOver(int value)
-{
-    mouseOver = (unsigned char)value;
-    UpdateGlow();
-}
-
-// FUNCTION: 0x0069A130
-void CCObject::RunEventScript(int event_id)
-{
-    RunEventScript(reinterpret_cast<CScriptEvent *&>(event_id));
-}
+// FUNCTION: 0x0069A0E0 CCObject::MeleeRingSpot
+// FUNCTION: 0x0069A100 CCObject::GetModelObject
+// FUNCTION: 0x0069A110 CCObject::SetMouseOver
+// FUNCTION: 0x0069A130 CCObject::RunEventScript
 
 // FUNCTION: 0x0069A140
 CCObject::~CCObject()

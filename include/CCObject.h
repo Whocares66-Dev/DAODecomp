@@ -13,6 +13,7 @@
 #include "ResRef.h"
 #include "ScriptVariableTable.h"
 #include "Core/ListQueue.h"
+#include "dao_x87.h"
 #include <stddef.h>
 #include <list>
 #include <set>
@@ -498,3 +499,118 @@ typedef char CCObject_aiLevel_at_0x2B0[offsetof(CCObject, aiLevel) == 0x2B0 ? 1 
 typedef char CCObject_plot_at_0x2C4[offsetof(CCObject, plot) == 0x2C4 ? 1 : -1];
 typedef char CCObject_previousCommand_at_0x2C8[offsetof(CCObject, previousCommand) == 0x2C8 ? 1 : -1];
 typedef char CCObject_size_0x440[sizeof(CCObject) == 0x440 ? 1 : -1];
+
+inline void *CCObject::AsEffectsHolder()
+{
+    return static_cast<SEffectsHolder *>(this);
+}
+
+inline void CCObject::SetFacingAngle(float angle)
+{
+    __declspec(align(16)) float v[3];
+    float c;
+    float s;
+    float rad = (float)(-angle * 0.017453279346227646);
+    DAO_SinCos(rad, &s, &c);
+    v[0] = s;
+    v[1] = c;
+    v[2] = 0.0f;
+    SetOrientation((const __m128 *)v);
+}
+
+inline unsigned char CCObject::GetObjectType()
+{
+    return (unsigned char)(int)GetTypeTag();
+}
+
+inline void CCObject::PlayAnimation(unsigned int animId)
+{
+    Play(animId, 1.0f, -2.0f, 1);
+}
+
+inline void CCObject::SetFadeScale(float value)
+{
+    fadeScale = value;
+}
+
+inline void CCObject::ForScript_SetLocName(const LocString &locName)
+{
+    nameAttribute.Set(locName);
+}
+
+inline bool CCObject::IsActive()
+{
+    return active != 0 && deactivationPending == 0;
+}
+
+inline void CCObject::SetAILevel(int level)
+{
+    aiLevel = level;
+}
+
+inline void CCObject::ForScript_SetPlot(unsigned char p)
+{
+    plot = p;
+}
+
+inline void CCObject::ForScript_Engine_SetImmortal(int param_1)
+{
+    immortal = param_1;
+}
+
+inline void CCObject::ForScript_SetGroupId(int param_1)
+{
+    groupId = param_1;
+}
+
+inline AnimBase *CCObject::GetAnimation()
+{
+    return animBase;
+}
+
+inline void CCObject::EndManualPlacement()
+{
+    this->manualPlacement = 0;
+}
+
+inline float CCObject::GetHeight(bool a0)
+{
+    return 0.0f;
+}
+
+inline Math::Vector4f *CCObject::GetStrikePoint(Math::Vector4f *__restrict out, int unused)
+{
+    out->x = position.x;
+    out->y = position.y;
+    out->z = position.z;
+    return out;
+}
+
+inline void *CCObject::GetObjectTimer()
+{
+    return objectTimer;
+}
+
+inline unsigned char CCObject::MeleeRingSpot(unsigned int attackerId, Math::Vector4f *out, float space, bool claim,
+                                             int flag)
+{
+    __m128 v = *(__m128 *)&position;
+    out->v = v;
+    return 1;
+}
+
+inline void *CCObject::GetModelObject()
+{
+    return GetCurrentModel();
+}
+
+inline void CCObject::SetMouseOver(int value)
+{
+    mouseOver = (unsigned char)value;
+    UpdateGlow();
+}
+
+inline void CCObject::RunEventScript(int event_id)
+{
+    RunEventScript(reinterpret_cast<CScriptEvent *&>(event_id));
+}
