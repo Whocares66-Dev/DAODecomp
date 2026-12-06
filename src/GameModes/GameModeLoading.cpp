@@ -791,30 +791,6 @@ bool GameModeLoading::UseWorldMapAsScreen()
     return false;
 }
 
-// From src/GameModes/0x006C60F0_GameModeLoading_BeginFade.cpp
-// FUNCTION: 0x006C60F0
-void GameModeLoading::BeginFade()
-{
-    CameraControllerBase *cam = g_clientExoApp->gameModeController->cameraController;
-    unsigned int id = g_clientExoApp->GetControlledCreatureId();
-    cam->SetTarget(id);
-    cam->resetPending = 1;
-    cam->SyncZoomToScene();
-    cam->Update(65505.0f);
-    cameraRig->Update(65505.0f);
-    CCObject *obj = (CCObject *)GetControlledCreature();
-    if (obj != 0)
-    {
-        obj->UpdateRoom();
-        CCArea *area = obj->GetArea();
-        if (area != 0)
-        {
-            area->SetFocusObject(obj->room);
-        }
-    }
-    g_clientExoApp->guiSystem->vf130();
-}
-
 // From src/GameModes/0x006C6190_GameModeLoading_RegisterClass.cpp
 // FUNCTION: 0x006C6190
 void GameModeLoading::RegisterClass()
@@ -911,6 +887,30 @@ bool GameModeLoading::SetLoadKind(unsigned short kind)
         return false;
     }
     return true;
+}
+
+// From src/GameModes/0x006C60F0_GameModeLoading_BeginFade.cpp
+// FUNCTION: 0x006C60F0
+void GameModeLoading::BeginFade()
+{
+    CameraControllerBase *cam = g_clientExoApp->gameModeController->cameraController;
+    unsigned int id = g_clientExoApp->GetControlledCreatureId();
+    cam->SetTarget(id);
+    cam->resetPending = 1;
+    cam->SyncZoomToScene();
+    cam->Update(65505.0f);
+    cameraRig->Update(65505.0f);
+    CCObject *obj = (CCObject *)GetControlledCreature();
+    if (obj != 0)
+    {
+        obj->UpdateRoom();
+        CCArea *area = obj->GetArea();
+        if (area != 0)
+        {
+            area->SetFocusObject(obj->room);
+        }
+    }
+    g_clientExoApp->guiSystem->vf130();
 }
 
 // From src/GameModes/0x006C6520_GameModeLoading_Worker.cpp

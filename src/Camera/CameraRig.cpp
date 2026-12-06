@@ -304,17 +304,18 @@ bool CameraRig::UpdatePositionBlend(float dt, CameraRigBehaviour *b)
     return false;
 }
 
+struct RawQuat
+{
+    float x, y, z, w;
+    __forceinline Quaternion *AsQuat()
+    {
+        return reinterpret_cast<Quaternion *>(this);
+    }
+};
+
 // FUNCTION: 0x006C2680
 bool CameraRig::UpdateRotationBlend(float dt, CameraRigBehaviour *src)
 {
-    struct RawQuat
-    {
-        float x, y, z, w;
-        __forceinline Quaternion *AsQuat()
-        {
-            return reinterpret_cast<Quaternion *>(this);
-        }
-    };
     bool reverse = src->easeOrObject != 0;
     RawQuat from;
     from.x = src->targetOrientation.x;
