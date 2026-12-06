@@ -225,7 +225,7 @@ static __forceinline void AddFieldInline(Gff4::Template &t, unsigned int id, uns
 
 extern CRules *g_rules;
 extern Eclipse::IGraphicsInternal *g_graphics;
-extern std::vector<ECBase::ECString> g_resourceSourceSkipNames;
+extern ECBase::ECDynArray<ECBase::ECString> g_resourceSourceSkipNames;
 extern CClientOptions *g_ClientOptions;
 
 static __forceinline void CopyOrientation(Quaternion &out, const Quaternion &orientation)

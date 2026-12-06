@@ -218,7 +218,7 @@ extern OnlineFeatures g_onlineFeatures;
 
 extern EngineServices *g_services;
 
-extern std::vector<ECBase::ECString> g_resourceSourceSkipNames;
+extern ECBase::ECDynArray<ECBase::ECString> g_resourceSourceSkipNames;
 
 extern const double DAT_00ADE210;
 

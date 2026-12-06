@@ -95,6 +95,13 @@ float g_framesPerSecond = 100.0f;
 
 float g_soundCpuUsage = 100.0f;
 
+const wchar_t *Resources::s_coreRimNames[4] = {L"global.rim", L"designerscripts.rim", L"guiglobal.rim",
+                                               L"globalvfx.rim"};
+
+int Resources::s_coreRimTags[4] = {5, 5, 2, 12};
+
+unsigned Resources::s_coreRimCount = 4;
+
 #include <direct.h>
 #include <shlobj.h>
 #include <wctype.h>
@@ -114,6 +121,8 @@ MapWithDescriptor DAT_00c1d158((LocString()));
 
 MapWithDescriptor DAT_00c1d0e8((LocString()));
 
+ECBase::ECDynArray<ECBase::ECString> g_resourceSourceSkipNames(0);
+
 ECBase::ECDynArray<unsigned int> DAT_00c1d1a4(0);
 
 extern Eclipse::IGraphicsInternal *g_graphics;
@@ -125,8 +134,6 @@ OnlineFeatures g_onlineFeatures;
 extern EngineServices *g_services;
 
 CClientOptions *g_ClientOptions;
-
-extern std::vector<ECBase::ECString> g_resourceSourceSkipNames;
 
 extern const double DAT_00ADE210;
 
@@ -140,9 +147,9 @@ extern float g_shadowRangeOverrideSq;
 
 namespace SpeedTree
 {
-float s_lodNearDistanceSq = 400.0f;
+extern float s_lodNearDistanceSq;
 
-float s_lodFarDistanceSq = 3600.0f;
+extern float s_lodFarDistanceSq;
 
 } // namespace SpeedTree
 
@@ -2613,5 +2620,7 @@ void SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute 
 // FUNCTION: 0x00AD5240 `dynamic atexit destructor for 'DAT_00c1d158''
 // FUNCTION: 0x00ACE190 `dynamic initializer for 'DAT_00c1d0e8''
 // FUNCTION: 0x00AD5250 `dynamic atexit destructor for 'DAT_00c1d0e8''
+// FUNCTION: 0x00ACE1C0 `dynamic initializer for 'g_resourceSourceSkipNames''
+// FUNCTION: 0x00AD5210 `dynamic atexit destructor for 'g_resourceSourceSkipNames''
 // FUNCTION: 0x00ACE1E0 `dynamic initializer for 'DAT_00c1d1a4''
 // FUNCTION: 0x00AD5200 `dynamic atexit destructor for 'DAT_00c1d1a4''

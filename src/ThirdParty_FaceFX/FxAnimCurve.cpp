@@ -1,4 +1,3 @@
-#include "PCH/FaceFXPCH.h"
 #include <intrin.h>
 #include <new>
 #include "OC3Ent/Face/FxAnimCurve.h"
@@ -20,9 +19,6 @@ template <class T> static __forceinline void SwapStorage(T *&left, T *&right)
     _WriteBarrier();
     right = saved;
 }
-
-extern const float DAT_00AF0D18, DAT_00B35794;
-extern const double DAT_00B0EC48, DAT_00B57368;
 
 extern FxClass *g_fxNamedObjectClass;
 FxObject *FUN_00A171C0();
@@ -106,8 +102,8 @@ float FxAnimCurve::EvaluateAt(float time)
 // FUNCTION: 0x00A16BF0
 void FxAnimCurve::GetRange(float *minimum, float *maximum)
 {
-    *minimum = DAT_00AF0D18;
-    *maximum = DAT_00B35794;
+    *minimum = 3.402823466e+38f;
+    *maximum = 1.175494351e-38f;
     if (keys.count <= 0)
     {
     }
@@ -116,7 +112,7 @@ void FxAnimCurve::GetRange(float *minimum, float *maximum)
         *maximum = keys.data[keys.count - 1].time;
         *minimum = keys.data[0].time;
     }
-    if (*minimum == DAT_00B0EC48 && *maximum == DAT_00B57368)
+    if (3.4028234663852886e+38 == *minimum && 1.1754943508222875e-38 == *maximum)
     {
         *minimum = 0.0f;
         *maximum = 0.0f;
