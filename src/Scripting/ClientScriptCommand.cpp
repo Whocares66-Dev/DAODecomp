@@ -275,15 +275,6 @@ extern CVirtualMachine *g_VirtualMachine;
 // Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
 template __declspec(noinline) void std::vector<unsigned int>::resize(size_type);
 
-// Out of line in the exe (the folded getter 0x0053CC40); its body is visible to
-// the unit, so the ability id stays in edi across the calls.
-template <>
-inline __declspec(noinline) CCCreatureStats *SmartData::Attribute<CCCreatureStats *,
-                                                                  SmartData::PointerMemberLookup>::Get() const throw()
-{
-    return this->value;
-}
-
 extern const int DAT_00B5940C;
 
 extern ECBase::ECString g_emptyString;
