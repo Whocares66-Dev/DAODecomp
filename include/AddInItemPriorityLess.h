@@ -11,8 +11,5 @@
 class AddInItemPriorityLess
 {
   public:
-    bool operator()(AddInItem lhs, AddInItem rhs) // 0x0049CFE0
-    {
-        return lhs.priority < rhs.priority;
-    }
+    bool operator()(AddInItem lhs, AddInItem rhs); // 0x0049CFE0
 };

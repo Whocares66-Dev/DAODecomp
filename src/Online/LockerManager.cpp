@@ -48,7 +48,6 @@ void FUN_00A1D850(LockerApiRef *ref);
 int FUN_00A1DF70(LockerApiRef *ref);
 
 } // namespace DirtySDK
-
 extern LockerManager *g_lockerManager;
 
 extern const unsigned int DAT_00AF0448;
@@ -130,7 +129,6 @@ typedef char StdOffset0_isPublic[offsetof(StdLayoutClass0, isPublic) == 0x65 ? 1
 typedef char StdOffset0_silent[offsetof(StdLayoutClass0, silent) == 0x66 ? 1 : -1];
 
 } // namespace
-
 #include <windows.h>
 #include "ECBase/ECDynArray.h"
 
@@ -516,6 +514,10 @@ bool LockerManager::StartNextDelete()
     return false;
 }
 
+// FUNCTION: 0x00492AC0 ECBase::ECDynArray<LockerUploadRequest>::RemoveAt
+
+// FUNCTION: 0x00492B80 ECBase::ECDynArray<LockerDownloadRequest>::RemoveAt
+
 // FUNCTION: 0x00493280
 bool LockerManager::StartDownload()
 {
@@ -581,6 +583,9 @@ bool LockerManager::StartDownload()
     return true;
 }
 
+// From src/Online/0x004940A0_LockerManager_LockerManager.cpp
+LockerManager *g_lockerManager;
+
 // FUNCTION: 0x00493850
 void LockerManager::FinishDownload(void *locker, int result)
 {
@@ -597,10 +602,27 @@ void LockerManager::FinishDownload(void *locker, int result)
     currentOperation = 0;
 }
 
+static __forceinline LockerUploadRequest &FirstUpload(ECBase::ECDynArray<LockerUploadRequest> &requests)
+{
+    if (requests.InlineSize() != 0)
+    {
+        return requests.CheckedAt(0);
+    }
+    return ECBase::ECDynArray<LockerUploadRequest>::s_default;
+}
+
 // FUNCTION: 0x00493F20 std::vector<LockerUploadRequest>::push_back
 
-// From src/Online/0x004940A0_LockerManager_LockerManager.cpp
-LockerManager *g_lockerManager;
+static __forceinline LockerUploadRequest &QueuedUploadAt(ECBase::ECDynArray<LockerUploadRequest> &requests,
+                                                         unsigned int i)
+{
+    if (i < requests.InlineSize())
+    {
+        _ReadWriteBarrier();
+        return requests.RawFirst()[i];
+    }
+    return ECBase::ECDynArray<LockerUploadRequest>::s_default;
+}
 
 // FUNCTION: 0x004940A0
 LockerManager::LockerManager()
@@ -620,15 +642,6 @@ LockerManager::LockerManager()
     currentOperation = 0;
     directoryReceived = false;
     cleanupQueued = false;
-}
-
-static __forceinline LockerUploadRequest &FirstUpload(ECBase::ECDynArray<LockerUploadRequest> &requests)
-{
-    if (requests.InlineSize() != 0)
-    {
-        return requests.CheckedAt(0);
-    }
-    return ECBase::ECDynArray<LockerUploadRequest>::s_default;
 }
 
 // FUNCTION: 0x00494230
@@ -652,17 +665,6 @@ void LockerManager::ClearQueues()
     }
     while (downloadQueue.size())
         downloadQueue.RemoveAt(0);
-}
-
-static __forceinline LockerUploadRequest &QueuedUploadAt(ECBase::ECDynArray<LockerUploadRequest> &requests,
-                                                         unsigned int i)
-{
-    if (i < requests.InlineSize())
-    {
-        _ReadWriteBarrier();
-        return requests.RawFirst()[i];
-    }
-    return ECBase::ECDynArray<LockerUploadRequest>::s_default;
 }
 
 // FUNCTION: 0x00494400
@@ -954,6 +956,32 @@ bool LockerManager::StartUpload()
     return true;
 }
 
+ECFileAccess::JPGFileAccess::ExifTemplate ECFileAccess::JPGFileAccess::s_exifTemplate = {
+    {0xFF, 0xD8},
+    {0xFF, 0xE1},
+    {0, 0},
+    {'E', 'x', 'i', 'f', 0, 0},
+    {'I', 'I'},
+    0x2A,
+    8,
+    2,
+    0x131,
+    2,
+    0,
+    0x26,
+    0x8769,
+    4,
+    1,
+    0,
+    0,
+    1,
+    0x927C,
+    7,
+    0,
+    0,
+    0,
+    {'U', 'N', 'I', 'C', 'O', 'D', 'E', 0}};
+
 // FUNCTION: 0x004954D0
 int LockerManager::QueueCleanup(DirtySDK::LockerApiRef **locker)
 {
@@ -1044,32 +1072,6 @@ ECFileAccess::JPGFileAccess::~JPGFileAccess()
 {
     imageText.map.clear();
 }
-
-ECFileAccess::JPGFileAccess::ExifTemplate ECFileAccess::JPGFileAccess::s_exifTemplate = {
-    {0xFF, 0xD8},
-    {0xFF, 0xE1},
-    {0, 0},
-    {'E', 'x', 'i', 'f', 0, 0},
-    {'I', 'I'},
-    0x2A,
-    8,
-    2,
-    0x131,
-    2,
-    0,
-    0x26,
-    0x8769,
-    4,
-    1,
-    0,
-    0,
-    1,
-    0x927C,
-    7,
-    0,
-    0,
-    0,
-    {'U', 'N', 'I', 'C', 'O', 'D', 'E', 0}};
 
 // FUNCTION: 0x00495A50
 void LockerManager::Disconnect()
@@ -1436,34 +1438,6 @@ void LockerManager::LockerCallback(DirtySDK::LockerApiRef *handle, int event, Di
     }
 }
 
-// FUNCTION: 0x00496F90
-void __cdecl LockerManager::StaticLockerCallback(DirtySDK::LockerApiRef *handle, int event,
-                                                 DirtySDK::LockerFile *fileName, void *locker)
-{
-    g_lockerManager->LockerCallback(handle, event, fileName, locker);
-}
-
-// From src/Online/0x00496FB0_LockerManager_LockerManager.cpp
-// FUNCTION: 0x00496FB0
-LockerManager::~LockerManager()
-{
-    Disconnect();
-    Fesl::TxnPacket *p = download2924;
-    if (p != 0)
-    {
-        p->~TxnPacket();
-        ::operator delete(p);
-        download2924 = 0;
-    }
-    p = download2928;
-    if (p != 0)
-    {
-        p->~TxnPacket();
-        ::operator delete(p);
-        download2928 = 0;
-    }
-}
-
 // Character storage preserves the original /GS local ordering.
 class PopupStorage
 {
@@ -1511,6 +1485,49 @@ void FUN_00A1D890(LockerApiRef *record, const char *first, const char *second);
 void FUN_00A1D8D0(LockerApiRef *p, const char *persona, const char *game);
 
 } // namespace DirtySDK
+// FUNCTION: 0x00496F90
+void __cdecl LockerManager::StaticLockerCallback(DirtySDK::LockerApiRef *handle, int event,
+                                                 DirtySDK::LockerFile *fileName, void *locker)
+{
+    g_lockerManager->LockerCallback(handle, event, fileName, locker);
+}
+
+float DAT_00c2afbc = std::numeric_limits<float>::infinity();
+
+double DAT_00c2afc0 = std::numeric_limits<double>::infinity();
+
+// FUNCTION: 0x00ACE920 `dynamic initializer for 'DAT_00c2afbc''
+
+// FUNCTION: 0x00ACE930 `dynamic initializer for 'DAT_00c2afc0''
+
+// FUNCTION: 0x00ACE940 `dynamic initializer for 'ECBase::ECDynArray<LockerUploadRequest>::s_default''
+
+// FUNCTION: 0x00ACE960 `dynamic initializer for 'ECBase::ECDynArray<LockerDownloadRequest>::s_default''
+
+// FUNCTION: 0x00AD55E0 `dynamic atexit destructor for 'ECBase::ECDynArray<LockerDownloadRequest>::s_default''
+
+// FUNCTION: 0x00AD55F0 `dynamic atexit destructor for 'ECBase::ECDynArray<LockerUploadRequest>::s_default''
+
+// From src/Online/0x00496FB0_LockerManager_LockerManager.cpp
+// FUNCTION: 0x00496FB0
+LockerManager::~LockerManager()
+{
+    Disconnect();
+    Fesl::TxnPacket *p = download2924;
+    if (p != 0)
+    {
+        p->~TxnPacket();
+        ::operator delete(p);
+        download2924 = 0;
+    }
+    p = download2928;
+    if (p != 0)
+    {
+        p->~TxnPacket();
+        ::operator delete(p);
+        download2928 = 0;
+    }
+}
 
 // FUNCTION: 0x004970A0
 bool LockerManager::Connect()
@@ -1561,17 +1578,3 @@ bool LockerManager::Connect()
     DirtySDK::FUN_00A1D8D0(lockerApi, name24, buf);
     return true;
 }
-
-float DAT_00c2afbc = std::numeric_limits<float>::infinity();
-double DAT_00c2afc0 = std::numeric_limits<double>::infinity();
-
-// FUNCTION: 0x00ACE920 `dynamic initializer for 'DAT_00c2afbc''
-// FUNCTION: 0x00ACE930 `dynamic initializer for 'DAT_00c2afc0''
-// FUNCTION: 0x00ACE940 `dynamic initializer for 'ECBase::ECDynArray<LockerUploadRequest>::s_default''
-// FUNCTION: 0x00ACE960 `dynamic initializer for 'ECBase::ECDynArray<LockerDownloadRequest>::s_default''
-// FUNCTION: 0x00AD55E0 `dynamic atexit destructor for 'ECBase::ECDynArray<LockerDownloadRequest>::s_default''
-// FUNCTION: 0x00AD55F0 `dynamic atexit destructor for 'ECBase::ECDynArray<LockerUploadRequest>::s_default''
-
-// FUNCTION: 0x00492AC0 ECBase::ECDynArray<LockerUploadRequest>::RemoveAt
-
-// FUNCTION: 0x00492B80 ECBase::ECDynArray<LockerDownloadRequest>::RemoveAt

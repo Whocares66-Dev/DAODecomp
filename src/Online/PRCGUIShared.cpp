@@ -44,17 +44,17 @@ inline Messages::Private::MessageHandler::MessageHandler()
 {
 }
 
-template <class Handler, class Guard, class Info>
-static __forceinline void RegisterPRCHandler(MessageRegistry *registry, Guard &guard, Info &info)
-{
-    Handler *handler = new Handler;
-    if ((guard & 1) == 0)
-    {
-        guard |= 1;
-        info.parent = &Messages::Message::s_classInfo;
-    }
-    registry->Register(PRCGUIShared::StaticClassInfo(), &info, handler);
-}
+#define REGISTER_PRC_HANDLER(Handler, registry, guard, info)                                                           \
+    do                                                                                                                 \
+    {                                                                                                                  \
+        Handler *handler = new Handler;                                                                                \
+        if (((guard) & 1) == 0)                                                                                        \
+        {                                                                                                              \
+            (guard) |= 1;                                                                                              \
+            (info).parent = &Messages::Message::s_classInfo;                                                           \
+        }                                                                                                              \
+        (registry)->Register(PRCGUIShared::StaticClassInfo(), &(info), handler);                                       \
+    } while (0)
 
 Messages::ClassInfo RefreshBalanceAndEntitlementsMessage::s_classInfo = {-1, 0};
 
@@ -209,6 +209,27 @@ bool PRCGUIShared::ShowInstallContentPopup()
         }
     }
     return result;
+}
+
+// FUNCTION: 0x004B2DF0
+void __fastcall DADM::ShowDownloadFailedPopup(PRCGUIShared *)
+{
+    PopupData popup;
+
+    popup.first.SetStringId(0x61484);
+    *(volatile char *)&popup.showInputBox = 0;
+    popup.locs28[0].SetStringId(0x4f76b);
+    ((ECBase::ECString &)popup.slots[0]).Assign(L"PRCGUIShared.OpenTechnicalHelp");
+    popup.locs28[1].SetStringId(0x4f76c);
+    ((ECBase::ECString &)popup.slots[1]).Assign(L"GUI.DialogBoxClosed");
+    if (g_clientExoApp != 0)
+    {
+        GUI::DragonAgeGUISystem *gui = (GUI::DragonAgeGUISystem *)(g_clientExoApp->guiSystem);
+        if (gui != 0)
+        {
+            gui->ShowPopup(&popup);
+        }
+    }
 }
 
 // From src/Messaging/0x004B2EF0_RefreshBalanceAndEntitlementsMessage_Create.cpp
@@ -453,9 +474,9 @@ template <> inline RefreshBalanceAndEntitlementsHandler::MemberFunctionMessageHa
 // FUNCTION: 0x004B3CB0
 void __fastcall PRCGUIShared::RegisterHandler_RefreshBalanceAndEntitlementsMessage(MessageRegistry *registry)
 {
-    RegisterPRCHandler<RefreshBalanceAndEntitlementsHandler>(registry,
-                                                             RefreshBalanceAndEntitlementsMessage::GetType::s_guard,
-                                                             RefreshBalanceAndEntitlementsMessage::s_classInfo);
+    REGISTER_PRC_HANDLER(RefreshBalanceAndEntitlementsHandler, registry,
+                         RefreshBalanceAndEntitlementsMessage::GetType::s_guard,
+                         RefreshBalanceAndEntitlementsMessage::s_classInfo);
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<PRCGUIShared, InstallContentMessage,
@@ -470,8 +491,8 @@ template <> inline InstallContentHandler::MemberFunctionMessageHandler()
 // FUNCTION: 0x004B3D10
 void __fastcall PRCGUIShared::RegisterHandler_InstallContentMessage(MessageRegistry *registry)
 {
-    RegisterPRCHandler<InstallContentHandler>(registry, InstallContentMessage::GetType::s_guard,
-                                              InstallContentMessage::s_classInfo);
+    REGISTER_PRC_HANDLER(InstallContentHandler, registry, InstallContentMessage::GetType::s_guard,
+                         InstallContentMessage::s_classInfo);
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<PRCGUIShared, DisplayInformationDialogMessage,
@@ -486,8 +507,8 @@ template <> inline DisplayInformationDialogHandler::MemberFunctionMessageHandler
 // FUNCTION: 0x004B3D70
 void __fastcall PRCGUIShared::RegisterHandler_DisplayInformationDialogMessage(MessageRegistry *registry)
 {
-    RegisterPRCHandler<DisplayInformationDialogHandler>(registry, DisplayInformationDialogMessage::GetType::s_guard,
-                                                        DisplayInformationDialogMessage::s_classInfo);
+    REGISTER_PRC_HANDLER(DisplayInformationDialogHandler, registry, DisplayInformationDialogMessage::GetType::s_guard,
+                         DisplayInformationDialogMessage::s_classInfo);
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<PRCGUIShared, OpenTechnicalHelpMessage,
@@ -502,8 +523,8 @@ template <> inline OpenTechnicalHelpHandler::MemberFunctionMessageHandler()
 // FUNCTION: 0x004B3DD0
 void __fastcall PRCGUIShared::RegisterHandler_OpenTechnicalHelpMessage(MessageRegistry *registry)
 {
-    RegisterPRCHandler<OpenTechnicalHelpHandler>(registry, OpenTechnicalHelpMessage::GetType::s_guard,
-                                                 OpenTechnicalHelpMessage::s_classInfo);
+    REGISTER_PRC_HANDLER(OpenTechnicalHelpHandler, registry, OpenTechnicalHelpMessage::GetType::s_guard,
+                         OpenTechnicalHelpMessage::s_classInfo);
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<PRCGUIShared, UpdateGameMessage, &PRCGUIShared::HandleMessage>
@@ -517,8 +538,8 @@ template <> inline UpdateGameHandler::MemberFunctionMessageHandler()
 // FUNCTION: 0x004B3E30
 void __fastcall PRCGUIShared::RegisterHandler_UpdateGameMessage(MessageRegistry *registry)
 {
-    RegisterPRCHandler<UpdateGameHandler>(registry, UpdateGameMessage::GetType::s_guard,
-                                          UpdateGameMessage::s_classInfo);
+    REGISTER_PRC_HANDLER(UpdateGameHandler, registry, UpdateGameMessage::GetType::s_guard,
+                         UpdateGameMessage::s_classInfo);
 }
 
 // FUNCTION: 0x004B3E90
@@ -578,8 +599,8 @@ template <> inline RetryDownloadOrInstallHandler::MemberFunctionMessageHandler()
 // FUNCTION: 0x004B3F90
 void __fastcall PRCGUIShared::RegisterHandler_RetryDownloadOrInstallMessage(MessageRegistry *registry)
 {
-    RegisterPRCHandler<RetryDownloadOrInstallHandler>(registry, RetryDownloadOrInstallMessage::GetType::s_guard,
-                                                      RetryDownloadOrInstallMessage::s_classInfo);
+    REGISTER_PRC_HANDLER(RetryDownloadOrInstallHandler, registry, RetryDownloadOrInstallMessage::GetType::s_guard,
+                         RetryDownloadOrInstallMessage::s_classInfo);
 }
 
 // FUNCTION: 0x004B3FF0
@@ -670,8 +691,8 @@ template <> inline SetOfferSeenHandler::MemberFunctionMessageHandler()
 // FUNCTION: 0x004B43C0
 void __fastcall PRCGUIShared::RegisterHandler_SetOfferSeenMessage(MessageRegistry *registry)
 {
-    RegisterPRCHandler<SetOfferSeenHandler>(registry, SetOfferSeenMessage::GetType::s_guard,
-                                            SetOfferSeenMessage::s_classInfo);
+    REGISTER_PRC_HANDLER(SetOfferSeenHandler, registry, SetOfferSeenMessage::GetType::s_guard,
+                         SetOfferSeenMessage::s_classInfo);
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<PRCGUIShared, SetAddInSeenMessage, &PRCGUIShared::HandleMessage>
@@ -685,8 +706,8 @@ template <> inline SetAddInSeenHandler::MemberFunctionMessageHandler()
 // FUNCTION: 0x004B4420
 void __fastcall PRCGUIShared::RegisterHandler_SetAddInSeenMessage(MessageRegistry *registry)
 {
-    RegisterPRCHandler<SetAddInSeenHandler>(registry, SetAddInSeenMessage::GetType::s_guard,
-                                            SetAddInSeenMessage::s_classInfo);
+    REGISTER_PRC_HANDLER(SetAddInSeenHandler, registry, SetAddInSeenMessage::GetType::s_guard,
+                         SetAddInSeenMessage::s_classInfo);
 }
 
 // FUNCTION: 0x004B4480
@@ -762,26 +783,11 @@ template <> inline BuyDownloadHandler::MemberFunctionMessageHandler()
     SetHandlerFn(&PRCGUIShared::HandleMessage_BuyDownloadMessage);
 }
 
-// FUNCTION: 0x004B4DC0
-void PRCGUIShared::RegisterMessageHandlers()
-{
-    // The registration methods receive the registry in ECX.
-    RegisterHandler_RefreshBalanceAndEntitlementsMessage(MessageRegistry::Get());
-    RegisterHandler_BuyDownloadMessage(MessageRegistry::Get());
-    RegisterHandler_InstallContentMessage(MessageRegistry::Get());
-    RegisterHandler_DisplayInformationDialogMessage(MessageRegistry::Get());
-    RegisterHandler_RetryDownloadOrInstallMessage(MessageRegistry::Get());
-    RegisterHandler_OpenTechnicalHelpMessage(MessageRegistry::Get());
-    RegisterHandler_SetOfferSeenMessage(MessageRegistry::Get());
-    RegisterHandler_SetAddInSeenMessage(MessageRegistry::Get());
-    RegisterHandler_UpdateGameMessage(MessageRegistry::Get());
-}
-
 // FUNCTION: 0x004B46A0
 void __fastcall PRCGUIShared::RegisterHandler_BuyDownloadMessage(MessageRegistry *registry)
 {
-    RegisterPRCHandler<BuyDownloadHandler>(registry, BuyDownloadMessage::GetType::s_guard,
-                                           BuyDownloadMessage::s_classInfo);
+    REGISTER_PRC_HANDLER(BuyDownloadHandler, registry, BuyDownloadMessage::GetType::s_guard,
+                         BuyDownloadMessage::s_classInfo);
 }
 
 // FUNCTION: 0x004B4700 MessageFactoryRegistry::RegisterText<RefreshBalanceAndEntitlementsMessage>
@@ -801,6 +807,21 @@ void __fastcall PRCGUIShared::RegisterHandler_BuyDownloadMessage(MessageRegistry
 // FUNCTION: 0x004B4C40 MessageFactoryRegistry::RegisterText<SetAddInSeenMessage>
 
 // FUNCTION: 0x004B4D00 MessageFactoryRegistry::RegisterText<UpdateGameMessage>
+
+// FUNCTION: 0x004B4DC0
+void PRCGUIShared::RegisterMessageHandlers()
+{
+    // The registration methods receive the registry in ECX.
+    RegisterHandler_RefreshBalanceAndEntitlementsMessage(MessageRegistry::Get());
+    RegisterHandler_BuyDownloadMessage(MessageRegistry::Get());
+    RegisterHandler_InstallContentMessage(MessageRegistry::Get());
+    RegisterHandler_DisplayInformationDialogMessage(MessageRegistry::Get());
+    RegisterHandler_RetryDownloadOrInstallMessage(MessageRegistry::Get());
+    RegisterHandler_OpenTechnicalHelpMessage(MessageRegistry::Get());
+    RegisterHandler_SetOfferSeenMessage(MessageRegistry::Get());
+    RegisterHandler_SetAddInSeenMessage(MessageRegistry::Get());
+    RegisterHandler_UpdateGameMessage(MessageRegistry::Get());
+}
 
 // FUNCTION: 0x004B4E30
 void PRCGUIShared::RegisterClass()
@@ -840,7 +861,9 @@ PRCGUIShared::PRCGUIShared()
 }
 
 float DAT_00c2b570 = std::numeric_limits<float>::infinity();
+
 double DAT_00c2b568 = std::numeric_limits<double>::infinity();
 
 // FUNCTION: 0x00ACEBB0 `dynamic initializer for 'DAT_00c2b570''
+
 // FUNCTION: 0x00ACEBC0 `dynamic initializer for 'DAT_00c2b568''
