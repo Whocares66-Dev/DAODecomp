@@ -5,13 +5,10 @@
 #include <limits>
 #define DAO_FORCEINLINE_NAMEVALUEMAP_DTOR
 #include "Online/HttpRequest.h"
-#include <windows.h>
 #include "OnlineFeatures.h"
 #include "AddInsManager.h"
-#include "AddInRecord.h"
 #include "CClientOptions.h"
 #include "EclipseGame.h"
-#include "ECBase/ECDynArrayOps.h"
 
 extern ECBase::ECString g_emptyString;
 

@@ -2,12 +2,8 @@
 // (tools/tu_restore.py).
 
 #include "PCH/OnlinePCH.h"
-#define DAO_DEFINE_ACHIEVEMENT_DEFAULT
 #include <limits>
 #include "DADM/PacketBuffer.h"
-#include "ECBase/ECString.h"
-#include <new>
-#include <stddef.h>
 
 extern "C" void *__cdecl memcpy(void *dst, const void *src, size_t count);
 
@@ -37,27 +33,16 @@ typedef char StdOffset0_consumed[offsetof(StdLayoutClass0, consumed) == 0xC ? 1 
 #include "OfferManager.h"
 #include "Offer.h"
 #include "ContentManager.h"
-#include "AddInsManager.h"
-#include "PRCDownloadingContent.h"
-#include "ECResMan/ResMan.h"
 #include "EngineServices.h"
 #include "ECLog.h"
-#include "Online/HttpRequest.h"
 #include "GameModeController.h"
-#include <windows.h>
 #include <shlobj.h>
-#include <stdlib.h>
-#include <string.h>
-#include "dao_vc8_intrin.h"
 
 bool IsLogSuppressed();
 
-#include <string>
-#include <vector>
 #include "PopupData.h"
 #include "GUI/DragonAgeGUISystem.h"
 #include <tinyxml.h>
-#include "ECBase/ECDynArrayOps.h"
 #pragma intrinsic(_ReadWriteBarrier)
 
 namespace ECResMan
@@ -82,11 +67,7 @@ __forceinline DWORD ClampPort(DWORD x, DWORD lo, DWORD hi)
 
 extern CClientExoApp *g_clientExoApp;
 
-#include "IGUISystem.h"
-#include <intrin.h>
 #include "PRCGUIShared.h"
-#include "LocString.h"
-#include "ECBase/ECDynArray.h"
 
 extern ECBase::ECString g_emptyString;
 
@@ -652,9 +633,9 @@ bool DADM::Initialize(bool a, bool b, bool c, bool d, bool e)
 // FUNCTION: 0x004A5980
 void DADM::UpdateContentProgress(bool isNew, int index)
 {
-    if (*contentEntries.GetOrDefault(index) != 0)
+    if (contentEntries[index] != 0)
     {
-        if ((*contentEntries.GetOrDefault(index))->isKnownOffer != 0)
+        if (contentEntries[index]->isKnownOffer != 0)
             return;
     }
     if (EclipseGame::Get() != 0)
@@ -663,13 +644,12 @@ void DADM::UpdateContentProgress(bool isNew, int index)
         if (cm != 0)
         {
             int status = 3;
-            float ratio = (float)(*contentEntries.GetOrDefault(index))->progress /
-                          (float)(*contentEntries.GetOrDefault(index))->progressTotal;
+            float ratio = (float)contentEntries[index]->progress / (float)contentEntries[index]->progressTotal;
             int percent = (int)(ratio * 100.0);
             if (percent >= 100)
                 status = 2;
-            cm->UpdateDownloadProgress(&(*contentEntries.GetOrDefault(index))->name24, status, percent,
-                                       (*contentEntries.GetOrDefault(index))->requestId, true, true);
+            cm->UpdateDownloadProgress(&contentEntries[index]->name24, status, percent,
+                                       contentEntries[index]->requestId, true, true);
         }
     }
 }
@@ -722,10 +702,9 @@ void DADM::RestartToInstall()
         EclipseGame::Get()->hasPendingUpdate = 1;
         for (unsigned int i = 0; i < messages.InlineSize(); ++i)
         {
-            if (*messages.GetOrDefault(i) != 0 && (*messages.GetOrDefault(i))->state == 0xc)
+            if (messages[i] != 0 && messages[i]->state == 0xc)
             {
-                ECBase::ECString::Format(&restartArgs, L"%s %d", restartArgs.c_str(),
-                                         (*messages.GetOrDefault(i))->requestId);
+                ECBase::ECString::Format(&restartArgs, L"%s %d", restartArgs.c_str(), messages[i]->requestId);
             }
         }
         EclipseGame *game = EclipseGame::Get();
@@ -854,7 +833,7 @@ int DADM::CountMessagesOfKind(int kind, bool onlyUnknown)
     return count;
 }
 
-// FUNCTION: 0x004A62E0 ECBase::ECDynArray<unsigned int>::RemoveAt
+// FUNCTION: 0x004A62E0 ECBase::ECDynArray<DADM::ContentEntry *>::RemoveAt
 
 // From src/Online/0x004A63D0_DADM_RemoveContentEntry.cpp
 // FUNCTION: 0x004A63D0
@@ -867,7 +846,7 @@ void DADM::RemoveContentEntry(int requestId, int kind)
         {
             if ((*contentEntries.GetOrDefault(i))->requestId == requestId)
             {
-                ((ECBase::ECDynArray<unsigned int> *)&contentEntries)->RemoveAt(i);
+                contentEntries.RemoveAt(i);
                 break;
             }
             ++i;
@@ -880,17 +859,17 @@ void DADM::RemoveContentEntry(int requestId, int kind)
                 AttrDownloading *field = &cm->field_0xA4;
                 ECBase::ECDynArray<PRCDownloadingContent *> *arr = field->GetValueAddress();
                 unsigned j = 0;
-                if (((std::vector<unsigned int> *)arr)->size() > 0)
+                if (arr->size() > 0)
                 {
                     do
                     {
                         if ((*arr->GetOrDefault(j))->a0d0.Get() == requestId)
                         {
-                            ((ECBase::ECDynArray<unsigned int> *)arr)->RemoveAt(j);
+                            arr->RemoveAt(j);
                             break;
                         }
                         ++j;
-                    } while (j < ((std::vector<unsigned int> *)arr)->size());
+                    } while (j < arr->size());
                 }
                 field->NotifyObservers();
             }
@@ -1057,7 +1036,7 @@ void DADM::ClearMessageEntries()
             messages[i] = 0;
         }
     }
-    reinterpret_cast<ECBase::ECDynArray<unsigned int> *>(&messages)->Clear(false);
+    messages.ClearStorage(false);
     if (EclipseGame::Get() != 0)
     {
         OnlineFeatures *f = EclipseGame::Get()->GetOnlineFeatures();

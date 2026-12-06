@@ -309,7 +309,7 @@ class OnlineFeatures : public Fesl::ConnectionListener,
     char pad_00EE[2];                                  // +0x00EE
     Online::TextTable textTable;                       // +0x00F0
     ECBase::ECDynArray<int> vec11C;                    // +0x011C
-    ECBase::ECDynArray<unsigned int> vec12C;           // +0x012C
+    ECBase::ECDynArray<int> vec12C;                    // +0x012C
     unsigned char awardsReceived;                      // +0x013C
     char pad_013D[3];                                  // +0x013D
     OnlineAchievementDefTable definitions;             // +0x0140..+0x6B80
@@ -346,7 +346,7 @@ class OnlineFeatures : public Fesl::ConnectionListener,
     unsigned char offlineAchievementsInitialized;      // +0x6EEC
     char pad_6EED[3];                                  // +0x6EED
     ECBase::ECDynArray<Achievement> vec6EF0;           // +0x6EF0
-    ECBase::ECDynArray<unsigned int> vec6F00;          // +0x6F00
+    ECBase::ECDynArray<int> vec6F00;                   // +0x6F00
     Gff4::RootedFile *file6F10;                        // +0x6F10
 };
 
