@@ -339,8 +339,11 @@ ECBase::ECDynArray<Graphics::MaterialPass *> *Graphics::MaterialTechnique::GetPa
 namespace Graphics
 {
 // From src/Rendering/0x0050FCA0_Graphics_TemplateShaderParam_GetValueSize.cpp
-// FUNCTION: 0x0050FCA0 Graphics::TemplateShaderParam<Math::Matrix4x4f>::GetValueSize
-template unsigned int Graphics::TemplateShaderParam<Math::Matrix4x4f>::GetValueSize();
+// FUNCTION: 0x0050FCA0
+template <> unsigned int Graphics::TemplateShaderParam<Math::Matrix4x4f>::GetValueSize()
+{
+    return sizeof(Math::Matrix4x4f);
+}
 
 // FUNCTION: 0x0050FCB0
 template <> void TemplateShaderParam<Math::Matrix4x4f>::SetValue(const void *data, unsigned int, void *block)
@@ -497,8 +500,11 @@ void Graphics::MaterialParamRef::SetValue(const void *data, unsigned size, void 
 namespace Graphics
 {
 // From src/Rendering/0x00510020_Graphics_TemplateShaderParam_Apply.cpp
-// FUNCTION: 0x00510020 Graphics::TemplateShaderParam<float>::Apply
-template bool Graphics::TemplateShaderParam<float>::Apply(void *vs, void *ps, void *unknown, void *driver);
+// FUNCTION: 0x00510020
+template <> bool Graphics::TemplateShaderParam<float>::Apply(void *vs, void *ps, void *unknown, void *driver)
+{
+    return true;
+}
 
 } // namespace Graphics
 
@@ -513,7 +519,7 @@ Graphics::MaterialParamVector4Array::MaterialParamVector4Array(const void *name)
 // From
 // src/Rendering/0x00510090_Graphics_MaterialParamVector4ArrayRef_SetValue.cpp
 // FUNCTION: 0x00510090
-inline void Graphics::MaterialParamVector4ArrayRef::SetValue(const void *data, unsigned int size, void *block)
+void Graphics::MaterialParamVector4ArrayRef::SetValue(const void *data, unsigned int size, void *block)
 {
     ((Graphics::MaterialParameterBlock *)block)->WriteParameter(this, (void *)data, size);
 }
@@ -616,7 +622,7 @@ template <class T> void TemplateShaderParamRef<T>::vf2C(T *value)
 }
 
 // FUNCTION: 0x005103C0
-template <> inline void TemplateShaderParamRef<float>::GetMemoryFootprint(int *own, int *children)
+template <> void TemplateShaderParamRef<float>::GetMemoryFootprint(int *own, int *children)
 {
     int baseSize;
     int baseChildren;
@@ -627,10 +633,14 @@ template <> inline void TemplateShaderParamRef<float>::GetMemoryFootprint(int *o
     *children += baseChildren;
 }
 
-// FUNCTION: 0x00510400 Graphics::TemplateShaderParamRef<Math::Vector4f>::vf2C
+// FUNCTION: 0x00510400
+template <> void TemplateShaderParamRef<Math::Vector4f>::vf2C(Math::Vector4f *value)
+{
+    ref = value;
+}
 
 // FUNCTION: 0x00510410
-template <> inline void TemplateShaderParamRef<Math::Vector4f>::GetMemoryFootprint(int *own, int *children)
+template <> void TemplateShaderParamRef<Math::Vector4f>::GetMemoryFootprint(int *own, int *children)
 {
     int baseSize;
     int baseChildren;

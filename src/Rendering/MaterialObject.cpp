@@ -113,8 +113,6 @@ __forceinline bool validateMaterial(Graphics::Material *m)
 
 template <> Map<unsigned int, Math::Float4>::Map(Math::Float4 value);
 
-template <> Map<unsigned int, Math::Float4>::Iterator Map<unsigned int, Math::Float4>::Find(const unsigned int &key);
-
 template <>
 inline __declspec(noinline) Map<unsigned int, ECBase::ECDynArray<Math::VectorUA4f> >::Map(
     ECBase::ECDynArray<Math::VectorUA4f> value)
@@ -260,19 +258,7 @@ template <> Map<unsigned int, RefHandle>::Iterator Map<unsigned int, RefHandle>:
     return result;
 }
 
-// FUNCTION: 0x004FF140
-template <> Map<unsigned int, Math::Float4>::Iterator Map<unsigned int, Math::Float4>::Find(const unsigned int &key)
-{
-    Iterator result;
-    Tree::iterator found(entries.find(key));
-    const Tree::iterator end(entries.end());
-    if (found != end)
-    {
-        result.valid = true;
-        result.it = found;
-    }
-    return result;
-}
+// FUNCTION: 0x004FF140 Map<unsigned int,Math::Float4>::Find
 
 // FUNCTION: 0x004FF220
 const Multithreading::SynchSafePointer<Graphics::Texture> &Graphics::MaterialObject::GetTextureParameter(

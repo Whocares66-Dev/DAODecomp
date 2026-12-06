@@ -31,11 +31,6 @@ static __forceinline float RsqrtEstimate(float x)
     return r;
 }
 
-template <class T> __forceinline T *RangeEnd(ECBase::ECDynArray<T> &v)
-{
-    return v.size() != 0 ? &*(v.end() - 1) + 1 : 0;
-}
-
 // ILight's light name: the node's own name (this is the ILight at +0x180).
 // FUNCTION: 0x0053C850
 void *GraphicsStructures::ObjectNodeLight::GetLightName()
@@ -392,7 +387,7 @@ void GraphicsStructures::ObjectNodeLight::SetRoom(void *roomArg)
     roomId = id;
     room = r;
     ECBase::ECDynArray<ObjectNode *> &nodes = children;
-    for (ObjectNode **it = nodes.Begin(); it != RangeEnd(nodes); ++it)
+    for (ObjectNode **it = nodes.Begin(); it != nodes.End(); ++it)
         (*it)->SetRoom(r);
 }
 

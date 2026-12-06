@@ -15,6 +15,22 @@ typedef IdMap<ECBase::ECString, unsigned int>::Map ParameterNameHash;
 template <> ParameterIdHash::iterator ParameterIdHash::_Mybase::lower_bound(const ECBase::ECString &);
 template <> unsigned int &ParameterIdHash::operator[](const ECBase::ECString &);
 
+// The 12-byte result holds a checked hash iterator and a separate validity flag.
+// FUNCTION: 0x00506730
+template <>
+IdMap<ECBase::ECString, unsigned int>::Cursor IdMap<ECBase::ECString, unsigned int>::Find(const unsigned int &id)
+{
+    Cursor result;
+    ParameterNameHash::iterator entry;
+    entry = map.find(id);
+    if (entry != map.end())
+    {
+        result.second = true;
+        result.first = entry;
+    }
+    return result;
+}
+
 // This StringMap lookup returns the checked iterator and a separate found flag.
 // Keep its body visible so VC8 can keep the iterator fields across validation
 // calls.
@@ -25,22 +41,6 @@ inline __declspec(noinline) StringMap<unsigned int, ECBase::ECString>::Cursor St
     Cursor result;
     ParameterIdHash::iterator entry;
     entry = map.find(name);
-    if (entry != map.end())
-    {
-        result.second = true;
-        result.first = entry;
-    }
-    return result;
-}
-
-// The 12-byte result holds a checked hash iterator and a separate validity flag.
-// FUNCTION: 0x00506730
-template <>
-IdMap<ECBase::ECString, unsigned int>::Cursor IdMap<ECBase::ECString, unsigned int>::Find(const unsigned int &id)
-{
-    Cursor result;
-    ParameterNameHash::iterator entry;
-    entry = map.find(id);
     if (entry != map.end())
     {
         result.second = true;
@@ -74,6 +74,17 @@ void *Graphics::MaterialParameterNames::GetName(unsigned int id)
 
 // FUNCTION: 0x00506A00
 Graphics::MaterialParameterNames::~MaterialParameterNames()
+{
+}
+
+template <>
+ECBase::ECHashMap<unsigned int, ECBase::ECString>::ECHashMap(ECBase::ECString value)
+    : defaultKey(0), defaultValue(value)
+{
+}
+
+// FUNCTION: 0x00506BD0 IdMap<ECBase::ECString, unsigned int>::IdMap
+template <> IdMap<ECBase::ECString, unsigned int>::IdMap(ECBase::ECString value) : unk28(0), defaultValue(value)
 {
 }
 
@@ -119,15 +130,4 @@ bool Graphics::MaterialTechnique::IsValid()
 std::wstring *Graphics::MaterialTechnique::GetName()
 {
     return &name;
-}
-
-// FUNCTION: 0x00506BD0 IdMap<ECBase::ECString, unsigned int>::IdMap
-template <> IdMap<ECBase::ECString, unsigned int>::IdMap(ECBase::ECString value) : unk28(0), defaultValue(value)
-{
-}
-
-template <>
-ECBase::ECHashMap<unsigned int, ECBase::ECString>::ECHashMap(ECBase::ECString value)
-    : defaultKey(0), defaultValue(value)
-{
 }

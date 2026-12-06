@@ -3,6 +3,8 @@
 
 #include "PCH/GraphicsPCH.h"
 #include <limits>
+#include "Math/Vector3f.h"
+#include "Math/Matrix4x4f.h"
 #include "Graphics/Material.h"
 #include "Graphics/MaterialSemantic.h"
 #include "Graphics/MaterialTechnique.h"
@@ -221,6 +223,9 @@ void Graphics::Material::DeleteSemantics()
     this->isValid = true;
 }
 
+// FUNCTION: 0x00503670 Multithreading::SynchSafePointerList<Graphics::Material>::SynchSafePointerList
+// FUNCTION: 0x005036C0 Multithreading::SynchSafePointerList<Graphics::Material>::~SynchSafePointerList
+
 // FUNCTION: 0x00503780
 Graphics::Material::Material() : Multithreading::SynchSafePointerListBase(), defaultSemantic(0)
 {
@@ -268,22 +273,20 @@ bool Graphics::Material::IsValid()
 
 template <> bool std::vector<Multithreading::SynchSafePointer<void> *>::empty() const;
 
-// FUNCTION: 0x00503670
-template <> Multithreading::SynchSafePointerList<Graphics::Material>::SynchSafePointerList()
+template <class T> Multithreading::SynchSafePointerList<T>::SynchSafePointerList()
 {
     this->strongCount = 0;
 }
 
-// FUNCTION: 0x005036C0
-template <> Multithreading::SynchSafePointerList<Graphics::Material>::~SynchSafePointerList()
+template <class T> Multithreading::SynchSafePointerList<T>::~SynchSafePointerList()
 {
-    Multithreading::SynchSafePointerList<Graphics::Material> *self = this;
+    Multithreading::SynchSafePointerList<T> *self = this;
     Multithreading::ScopedLock lock(&self->mutex, false);
     lock.Lock(-1);
     ECBase::ECDynArray<Multithreading::SynchSafePointer<void> *> *v = &self->holders;
     while (!v->empty())
     {
-        ((Multithreading::SynchSafePointer<Graphics::Material> *)v->Back())->operator=(0);
+        ((Multithreading::SynchSafePointer<T> *)v->Back())->operator=(0);
         v = &self->holders;
     }
 }
