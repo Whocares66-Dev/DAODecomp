@@ -142,6 +142,53 @@ static __forceinline void SetWasUberRaw(Alert *alert, unsigned int value)
     reinterpret_cast<SmartData::Attribute<unsigned int> &>(alert->wasUber).Set(value);
 }
 
+namespace
+{
+template <class T> struct PointerArrayAccess
+{
+    static __forceinline void *Get(T *v, unsigned int i)
+    {
+        return SmartData::IndexedPointerObjectTraits<T>::GetAt(v, i);
+    }
+    static __forceinline int Size(T *v)
+    {
+        return SmartData::IndexedPointerObjectTraits<T>::Count(v);
+    }
+};
+
+template <class E> struct PointerArrayAccess<ECBase::ECDynArray<E> >
+{
+    static __forceinline void *Get(ECBase::ECDynArray<E> *v, unsigned int i)
+    {
+        E *p = v->GetOrDefault(i);
+        if (*p != 0)
+            return static_cast<SmartData::IAttribute *>(*p);
+        return (void *)0;
+    }
+    static __forceinline int Size(ECBase::ECDynArray<E> *v)
+    {
+        return (int)v->size();
+    }
+};
+} // namespace
+
+template <class A> void *SmartData::IndexedPointerMemberLookup<A>::GetMemberName(A *array, unsigned int index)
+{
+    static ECBase::ECString s_name;
+    s_name.IntToWide(index);
+    return &s_name;
+}
+
+template <class T> void *SmartData::PointerArrayMemberIteratorImpl<T>::GetValue()
+{
+    return PointerArrayAccess<T>::Get(view, index);
+}
+
+template <class T> bool SmartData::PointerArrayMemberIteratorImpl<T>::IsValid()
+{
+    return index >= 0 && index < PointerArrayAccess<T>::Size(view);
+}
+
 // From src/GUI/0x00627D50_Alert_SetQuest.cpp
 // FUNCTION: 0x00627D50
 void Alert::SetQuest(const ECBase::ECString &questResRef, const ECBase::ECString &questName, bool questCompleted)
@@ -824,32 +871,12 @@ void Notifications::HideUberAlert()
 
 // FUNCTION: 0x006287C0 SmartData::Attribute<ECBase::ECDynArray<Alert *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 
-// FUNCTION: 0x00628840
-template <>
-void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<Alert *> >::GetMemberName(
-    ECBase::ECDynArray<Alert *> *array, unsigned int index)
-{
-    static ECBase::ECString s_name;
-    s_name.IntToWide(index);
-    return &s_name;
-}
+// FUNCTION: 0x00628840 SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<Alert *> >::GetMemberName
 
 // FUNCTION: 0x006288C0 SmartData::Attribute<ECBase::ECDynArray<Alert *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
 
-// FUNCTION: 0x006288E0
-template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<Alert *> >::GetValue()
-{
-    Alert **p = view->GetOrDefault(index);
-    if (*p != 0)
-        return (void *)((char *)*p + 0x1c);
-    return (void *)0;
-}
+// FUNCTION: 0x006288E0 SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<Alert *> >::GetValue
 
 // FUNCTION: 0x00628920 SmartData::Attribute<ECBase::ECDynArray<Alert *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
 
 // FUNCTION: 0x00628A90 SmartData::Attribute<ECBase::ECDynArray<Alert *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
-
-template <> bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<Alert *> >::IsValid()
-{
-    return index >= 0 && index < (int)view->size();
-}

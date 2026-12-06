@@ -1581,7 +1581,7 @@ float GUI::GUIPaperdoll::GetMorphTargetWeight(const ECBase::ECString &name)
     if (idx < 0)
         return 0.0f;
     HeadPreset *h = morphRecipe;
-    return h->weights.GetOrDefault((unsigned)idx)->weight;
+    return h->weights[(unsigned)idx].weight;
 }
 
 // FUNCTION: 0x007FF680
@@ -3259,165 +3259,122 @@ static __forceinline unsigned int ReadDwordField(Gff4::StructReader &reader, uns
     return reader.ReadDword(field, &defaultValue);
 }
 
-// FUNCTION: 0x0080AB80
-void GUI::GUIPaperdoll::LoadHeadPresetByName(const ECBase::ECString *key)
+// FUNCTION: 0x00807D10
+void GUI::GUIPaperdoll::SetMorphTargetWeight(const ECBase::ECString &name, float weight, bool add)
 {
-    Resources name = Resources::Find(*(ECBase::ECString *)key, DAT_00AF046C);
-    if (name.resource == 0)
-        return;
+    if (!name.empty())
     {
-        unsigned size = (unsigned)name.Size();
-        void *data = name.Data();
-        Gff4::ImageView view;
-        view.data = data;
-        view.size = size;
-        if (data != 0 && size > 0x1c && *(int *)data == 0x20464647 && ((int *)data)[1] == 0x302e3456)
+        int index = FindMorphTarget(name);
+        if (index < 0)
         {
-            int reader[4];
-            view.GetRootStructReader(reader);
-            LoadHeadPresetFile(reader, true);
+            HeadPreset::ModelWeight mw;
+            mw.weight = 0.0f;
+            mw.handle = GetGraphicsStructures()->FindObjectBlueprint((void *)&name);
+            if (!mw.handle.target)
+            {
+                mw.handle = GetGraphicsStructures()->LoadObjectBlueprint((void *)&name);
+                if (!mw.handle.target)
+                    return;
+            }
+            HeadPreset *data = morphRecipe;
+            index = (int)data->weights.InlineSize();
+            data->weights.push_back(mw);
+        }
+        HeadPreset::ModelWeight *p = static_cast<HeadPreset::ModelWeight *>(morphRecipe->weights.At((unsigned)index));
+        if (add)
+        {
+            p = (HeadPreset::ModelWeight *)&p->weight;
+            *(float *)p += weight;
+        }
+        else
+        {
+            p->weight = weight;
+        }
+        HeadPreset::ModelWeight *q = &morphRecipe->weights[(unsigned)index];
+        if (q->weight > -0.0010000000474974513f)
+        {
+            HeadPreset::ModelWeight *r =
+                static_cast<HeadPreset::ModelWeight *>(morphRecipe->weights.At((unsigned)index));
+            if (r->weight < 0.0010000000474974513f)
+            {
+                morphRecipe->weights.RemoveAt((unsigned)index);
+            }
         }
     }
 }
 
-// FUNCTION: 0x00809F50
-void GUI::GUIPaperdoll::LoadHeadPresetFile(void *structReader, bool applyRaceRule)
+// FUNCTION: 0x00807F10
+void GUI::GUIPaperdoll::SetSliderTargetWeight(const ECBase::ECString &name, float value, bool positive_side, int mesh,
+                                              bool keep)
 {
-    typedef ECBase::ECString (Gff4::StructReader::ListPointer::*ReadStringElement)(unsigned int) const;
-    const ReadStringElement readString = reinterpret_cast<ReadStringElement>(&Gff4::ListReader::GetElement);
-    Gff4::StructReader *file = static_cast<Gff4::StructReader *>(structReader);
-
+    if (positive_side)
     {
-        Gff4::StructReader::ListPointer names;
-        file->MakeListReader(&names, file->GetTemplateView().FindFieldById(Gff4::FieldId::MorphParts));
-        const bool valid = names.data != 0 && names.offset != ~0u;
-        if (valid)
+        if (value < 0.0f)
         {
-            // The loop condition reads the list words again on every pass. Without the
-            // barrier VC8 carries the words of the validity test into the first pass as
-            // two register candidates; they are counted in the loop's header and latch
-            // blocks and reverse the colouring order of `this`, the reader and the index.
-            _ReadWriteBarrier();
-            for (unsigned int i = 0; i < StringCount(names, valid); ++i)
-                morphRecipe->names[i] = (names.*readString)(i);
+            value = 0.0f;
         }
     }
+    else if (value > 0.0f)
     {
-        Gff4::StructReader::ListPointer names2;
-        file->MakeListReader(&names2, file->GetTemplateView().FindFieldById(Gff4::FieldId::MorphTintFileNames));
-        const bool valid2 = names2.data != 0 && names2.offset != ~0u;
-        if (valid2)
-        {
-            _ReadWriteBarrier(); // as above
-            for (unsigned int i = 0; i < StringCount(names2, valid2); ++i)
-            {
-                if ((names2.*readString)(i).size() > 0)
-                    morphRecipe->names2[i] = (names2.*readString)(i);
-            }
-        }
+        value = 0.0f;
+    }
+    else
+    {
+        value = -value;
     }
 
-    Gff4::ListReader morphs =
-        ReadPaperdollList(file, file->GetTemplateView().FindFieldById(Gff4::FieldId::MorphModelParams));
-    if (morphs.first != 0)
+    const wchar_t *s;
+    switch (mesh)
     {
-        for (unsigned int i = 0; i < StructCount(morphs); ++i)
-        {
-            Gff4::StructReader element = morphs.GetStructElement(i);
-            if (element.dataPtr != 0)
-            {
-                float fallback = 0.0f;
-                SetMorphTargetWeight(element.ReadWStringById(Gff4::FieldId::MorphModelName, ECBase::ECString()),
-                                     ReadFloatField(element, Gff4::FieldId::MorphModelValue, &fallback), false);
-            }
-        }
+    case 1:
+        s = L"UH_UEM_BASa_0";
+        break;
+    case 2:
+        s = L"UH_ULM_BASa_0";
+        break;
+    default:
+        s = L"UH_UHM_BASa_0";
+        break;
     }
 
-    Gff4::ListReader values =
-        ReadPaperdollList(file, file->GetTemplateView().FindFieldById(Gff4::FieldId::MorphMatParams));
-    if (values.first != 0)
+    if (!keep)
     {
-        for (unsigned int i = 0; i < StructCount(values); ++i)
-        {
-            Gff4::StructReader element = values.GetStructElement(i);
-            if (element.dataPtr != 0)
-            {
-                HeadPreset::MaterialValue value;
-                value.name = element.ReadWStringById(Gff4::FieldId::MorphMatNodeName, ECBase::ECString());
-                value.value = element.ReadWStringById(Gff4::FieldId::MorphMatParamName, ECBase::ECString());
-                value.component = ReadDwordField(element, Gff4::FieldId::MorphMatParamIndex, 0);
-                value.weight = ReadFloatField(element, Gff4::FieldId::MorphMatParamValue, 0.0f);
-                ECBase::ECDynArray<HeadPreset::MaterialValue> &entries = morphRecipe->values;
-                entries.push_back(value);
-            }
-        }
+        CopyTargetWeight(this, s, name);
     }
 
-    Gff4::ListReader vectors =
-        ReadPaperdollList(file, file->GetTemplateView().FindFieldById(Gff4::FieldId::MorphMatVecParams));
-    if (vectors.first != 0)
-    {
-        for (unsigned int i = 0; i < StructCount(vectors); ++i)
-        {
-            Gff4::StructReader element = vectors.GetStructElement(i);
-            if (element.dataPtr != 0)
-            {
-                HeadPreset::MaterialVector vector(Math::VectorUA4f::Uninitialized);
-                vector.material = element.ReadWStringById(Gff4::FieldId::MorphMatNodeName, ECBase::ECString());
-                vector.parameter = element.ReadWStringById(Gff4::FieldId::MorphMatParamName, ECBase::ECString());
-                vector.component = ReadDwordField(element, Gff4::FieldId::MorphMatParamIndex, 0);
-                Math::Vector4f fallback(0.0f, 0.0f, 0.0f, 1.0f);
-                Math::Vector4f read;
-                element.ReadFloatVector4(
-                    &read, element.GetTemplateView().FindFieldById(Gff4::FieldId::MorphMatParamVector), &fallback.x);
-                vector.vector.Math::VectorUA4f::VectorUA4f(read);
-                ECBase::ECDynArray<HeadPreset::MaterialVector> &entries = morphRecipe->materials;
-                entries.push_back(vector);
-            }
-        }
-    }
-
-    Gff4::ListReader textures =
-        ReadPaperdollList(file, file->GetTemplateView().FindFieldById(Gff4::FieldId::MorphTextures));
-    if (textures.first != 0)
-    {
-        for (unsigned int i = 0; i < StructCount(textures); ++i)
-        {
-            Gff4::StructReader element = textures.GetStructElement(i);
-            if (element.dataPtr != 0)
-            {
-                HeadPreset::Texture texture;
-                texture.part = element.ReadWStringById(Gff4::FieldId::MorphTexNodeName, ECBase::ECString());
-                texture.parameter = element.ReadWStringById(Gff4::FieldId::MorphTexParamName, ECBase::ECString());
-                texture.texture = element.ReadWStringById(Gff4::FieldId::MorphTexName, ECBase::ECString());
-                ECBase::ECDynArray<HeadPreset::Texture> &entries = morphRecipe->textures;
-                entries.push_back(texture);
-            }
-        }
-    }
-
-    BuildTattooList(&tattoos);
-    if (applyRaceRule && ((sourceCreature->stats.Get()->GetBackground() == 1 && sourceCreature->GetRacialType() == 2) ||
-                          (sourceCreature->stats.Get()->GetBackground() == 2 && sourceCreature->GetRacialType() == 1)))
-    {
-        flagD8 = 1;
-        SetTattoo(1.0f);
-        flagD8 = 0;
-    }
+    SetMorphTargetWeight(s, -value, true);
+    SetMorphTargetWeight(name, value, false);
 }
 
-// FUNCTION: 0x0080AB30
-void GUI::GUIPaperdoll::KeepNonSliderTargets()
+// FUNCTION: 0x00808040
+void GUI::GUIPaperdoll::ResetMorphEditor()
 {
-    struct
+    if (morphRecipe)
     {
-        float first;
-        int rest[49];
-    } vals;
-    vals.first = 0.0f;
-    memset(vals.rest, 0, 0xc4);
-    ApplySliderValues(&vals, false);
-    vec1E8 = morphRecipe->weights;
+        delete morphRecipe;
+    }
+    morphRecipe = new HeadPreset();
+    morphRecipe->names.resize(6);
+    morphRecipe->names2.resize(12);
+    memset(&mouthHeight, 0, 200);
+    eyeShadowIntensity = 1.0f;
+    blushIntensity = 1.0f;
+    lipIntensity = 1.0f;
+    tattooIntensity = 1.0f;
+    flagD8 = 1;
+    eyebrows = -1.0f;
+    eyebrowColor = -1.0f;
+    SetTattooColor(0.0f);
+    flagD8 = 0;
+    SetMorphTargetWeight(L"UH_UEM_BASa_0", 0.0f, true);
+    SetMorphTargetWeight(L"UH_ULM_BASa_0", 0.0f, true);
+    SetMorphTargetWeight(L"UH_UHM_BASa_0", 0.0f, true);
+    SetMorphMaterialVector(L"FaceM1", L"mml_vTattooParameters", 1, Math::VectorUA4f(1.0f, 1.0f, 1.0f, 1.0f));
+    SetMorphMaterialVector(L"FaceM1", L"mml_vTattooParameters", 2, Math::VectorUA4f(1.0f, 1.0f, 1.0f, 1.0f));
+    SetMorphMaterialVector(L"FaceM1", L"mml_vTattooParameters", 3, Math::VectorUA4f(1.0f, 1.0f, 1.0f, 1.0f));
+    SetMorphMaterialVector(L"FaceM1", L"mml_vTattooParameters", 4, Math::VectorUA4f(1.0f, 1.0f, 1.0f, 1.0f));
+    SetMorphMaterialVector(L"FaceM1", L"g_vFacialHairColour", 0, Math::VectorUA4f(0.08f, 0.04f, 0.05f, 1.0f));
+    SetMorphMaterialFloat(L"FaceM1", L"g_vFacialHairWeights", 4, 0.0f);
 }
 
 // FUNCTION: 0x00808510
@@ -3568,124 +3525,6 @@ void GUI::GUIPaperdoll::ApplySliderValues(void *values, bool keep)
     SetSliderTargetWeight(L"UH_NEC_03a_0", sliders[33], true, 0, keep);
 }
 
-// FUNCTION: 0x00807F10
-void GUI::GUIPaperdoll::SetSliderTargetWeight(const ECBase::ECString &name, float value, bool positive_side, int mesh,
-                                              bool keep)
-{
-    if (positive_side)
-    {
-        if (value < 0.0f)
-        {
-            value = 0.0f;
-        }
-    }
-    else if (value > 0.0f)
-    {
-        value = 0.0f;
-    }
-    else
-    {
-        value = -value;
-    }
-
-    const wchar_t *s;
-    switch (mesh)
-    {
-    case 1:
-        s = L"UH_UEM_BASa_0";
-        break;
-    case 2:
-        s = L"UH_ULM_BASa_0";
-        break;
-    default:
-        s = L"UH_UHM_BASa_0";
-        break;
-    }
-
-    if (!keep)
-    {
-        CopyTargetWeight(this, s, name);
-    }
-
-    SetMorphTargetWeight(s, -value, true);
-    SetMorphTargetWeight(name, value, false);
-}
-
-// FUNCTION: 0x00807D10
-void GUI::GUIPaperdoll::SetMorphTargetWeight(const ECBase::ECString &name, float weight, bool add)
-{
-    if (!name.empty())
-    {
-        int index = FindMorphTarget(name);
-        if (index < 0)
-        {
-            HeadPreset::ModelWeight mw;
-            mw.weight = 0.0f;
-            mw.handle = GetGraphicsStructures()->FindObjectBlueprint((void *)&name);
-            if (!mw.handle.target)
-            {
-                mw.handle = GetGraphicsStructures()->LoadObjectBlueprint((void *)&name);
-                if (!mw.handle.target)
-                    return;
-            }
-            HeadPreset *data = morphRecipe;
-            index = (int)data->weights.InlineSize();
-            data->weights.push_back(mw);
-        }
-        HeadPreset::ModelWeight *p = static_cast<HeadPreset::ModelWeight *>(morphRecipe->weights.At((unsigned)index));
-        if (add)
-        {
-            p = (HeadPreset::ModelWeight *)&p->weight;
-            *(float *)p += weight;
-        }
-        else
-        {
-            p->weight = weight;
-        }
-        HeadPreset::ModelWeight *q = morphRecipe->weights.GetOrDefault((unsigned)index);
-        if (q->weight > -0.0010000000474974513f)
-        {
-            HeadPreset::ModelWeight *r =
-                static_cast<HeadPreset::ModelWeight *>(morphRecipe->weights.At((unsigned)index));
-            if (r->weight < 0.0010000000474974513f)
-            {
-                morphRecipe->weights.RemoveAt((unsigned)index);
-            }
-        }
-    }
-}
-
-// FUNCTION: 0x00808040
-void GUI::GUIPaperdoll::ResetMorphEditor()
-{
-    if (morphRecipe)
-    {
-        delete morphRecipe;
-    }
-    morphRecipe = new HeadPreset();
-    morphRecipe->names.resize(6);
-    morphRecipe->names2.resize(12);
-    memset(&mouthHeight, 0, 200);
-    eyeShadowIntensity = 1.0f;
-    blushIntensity = 1.0f;
-    lipIntensity = 1.0f;
-    tattooIntensity = 1.0f;
-    flagD8 = 1;
-    eyebrows = -1.0f;
-    eyebrowColor = -1.0f;
-    SetTattooColor(0.0f);
-    flagD8 = 0;
-    SetMorphTargetWeight(L"UH_UEM_BASa_0", 0.0f, true);
-    SetMorphTargetWeight(L"UH_ULM_BASa_0", 0.0f, true);
-    SetMorphTargetWeight(L"UH_UHM_BASa_0", 0.0f, true);
-    SetMorphMaterialVector(L"FaceM1", L"mml_vTattooParameters", 1, Math::VectorUA4f(1.0f, 1.0f, 1.0f, 1.0f));
-    SetMorphMaterialVector(L"FaceM1", L"mml_vTattooParameters", 2, Math::VectorUA4f(1.0f, 1.0f, 1.0f, 1.0f));
-    SetMorphMaterialVector(L"FaceM1", L"mml_vTattooParameters", 3, Math::VectorUA4f(1.0f, 1.0f, 1.0f, 1.0f));
-    SetMorphMaterialVector(L"FaceM1", L"mml_vTattooParameters", 4, Math::VectorUA4f(1.0f, 1.0f, 1.0f, 1.0f));
-    SetMorphMaterialVector(L"FaceM1", L"g_vFacialHairColour", 0, Math::VectorUA4f(0.08f, 0.04f, 0.05f, 1.0f));
-    SetMorphMaterialFloat(L"FaceM1", L"g_vFacialHairWeights", 4, 0.0f);
-}
-
 // FUNCTION: 0x00809980
 void GUI::GUIPaperdoll::BuildMorphRecipe(HeadPreset *recipe)
 {
@@ -3805,6 +3644,167 @@ void GUI::GUIPaperdoll::BuildAndApplyHeadMorph(int unused)
         GraphicsStructures::Object *x = static_cast<GraphicsStructures::Object *>(mo);
         x->SetPlaceXYZ(&creaturePosition.x);
         x->SetOrientation(&creatureOrientation);
+    }
+}
+
+// FUNCTION: 0x00809F50
+void GUI::GUIPaperdoll::LoadHeadPresetFile(void *structReader, bool applyRaceRule)
+{
+    typedef ECBase::ECString (Gff4::StructReader::ListPointer::*ReadStringElement)(unsigned int) const;
+    const ReadStringElement readString = reinterpret_cast<ReadStringElement>(&Gff4::ListReader::GetElement);
+    Gff4::StructReader *file = static_cast<Gff4::StructReader *>(structReader);
+
+    {
+        Gff4::StructReader::ListPointer names;
+        file->MakeListReader(&names, file->GetTemplateView().FindFieldById(Gff4::FieldId::MorphParts));
+        const bool valid = names.data != 0 && names.offset != ~0u;
+        if (valid)
+        {
+            // The loop condition reads the list words again on every pass. Without the
+            // barrier VC8 carries the words of the validity test into the first pass as
+            // two register candidates; they are counted in the loop's header and latch
+            // blocks and reverse the colouring order of `this`, the reader and the index.
+            _ReadWriteBarrier();
+            for (unsigned int i = 0; i < StringCount(names, valid); ++i)
+                morphRecipe->names[i] = (names.*readString)(i);
+        }
+    }
+    {
+        Gff4::StructReader::ListPointer names2;
+        file->MakeListReader(&names2, file->GetTemplateView().FindFieldById(Gff4::FieldId::MorphTintFileNames));
+        const bool valid2 = names2.data != 0 && names2.offset != ~0u;
+        if (valid2)
+        {
+            _ReadWriteBarrier(); // as above
+            for (unsigned int i = 0; i < StringCount(names2, valid2); ++i)
+            {
+                if ((names2.*readString)(i).size() > 0)
+                    morphRecipe->names2[i] = (names2.*readString)(i);
+            }
+        }
+    }
+
+    Gff4::ListReader morphs =
+        ReadPaperdollList(file, file->GetTemplateView().FindFieldById(Gff4::FieldId::MorphModelParams));
+    if (morphs.first != 0)
+    {
+        for (unsigned int i = 0; i < StructCount(morphs); ++i)
+        {
+            Gff4::StructReader element = morphs.GetStructElement(i);
+            if (element.dataPtr != 0)
+            {
+                float fallback = 0.0f;
+                SetMorphTargetWeight(element.ReadWStringById(Gff4::FieldId::MorphModelName, ECBase::ECString()),
+                                     ReadFloatField(element, Gff4::FieldId::MorphModelValue, &fallback), false);
+            }
+        }
+    }
+
+    Gff4::ListReader values =
+        ReadPaperdollList(file, file->GetTemplateView().FindFieldById(Gff4::FieldId::MorphMatParams));
+    if (values.first != 0)
+    {
+        for (unsigned int i = 0; i < StructCount(values); ++i)
+        {
+            Gff4::StructReader element = values.GetStructElement(i);
+            if (element.dataPtr != 0)
+            {
+                HeadPreset::MaterialValue value;
+                value.name = element.ReadWStringById(Gff4::FieldId::MorphMatNodeName, ECBase::ECString());
+                value.value = element.ReadWStringById(Gff4::FieldId::MorphMatParamName, ECBase::ECString());
+                value.component = ReadDwordField(element, Gff4::FieldId::MorphMatParamIndex, 0);
+                value.weight = ReadFloatField(element, Gff4::FieldId::MorphMatParamValue, 0.0f);
+                ECBase::ECDynArray<HeadPreset::MaterialValue> &entries = morphRecipe->values;
+                entries.push_back(value);
+            }
+        }
+    }
+
+    Gff4::ListReader vectors =
+        ReadPaperdollList(file, file->GetTemplateView().FindFieldById(Gff4::FieldId::MorphMatVecParams));
+    if (vectors.first != 0)
+    {
+        for (unsigned int i = 0; i < StructCount(vectors); ++i)
+        {
+            Gff4::StructReader element = vectors.GetStructElement(i);
+            if (element.dataPtr != 0)
+            {
+                HeadPreset::MaterialVector vector(Math::VectorUA4f::Uninitialized);
+                vector.material = element.ReadWStringById(Gff4::FieldId::MorphMatNodeName, ECBase::ECString());
+                vector.parameter = element.ReadWStringById(Gff4::FieldId::MorphMatParamName, ECBase::ECString());
+                vector.component = ReadDwordField(element, Gff4::FieldId::MorphMatParamIndex, 0);
+                Math::Vector4f fallback(0.0f, 0.0f, 0.0f, 1.0f);
+                Math::Vector4f read;
+                element.ReadFloatVector4(
+                    &read, element.GetTemplateView().FindFieldById(Gff4::FieldId::MorphMatParamVector), &fallback.x);
+                vector.vector.Math::VectorUA4f::VectorUA4f(read);
+                ECBase::ECDynArray<HeadPreset::MaterialVector> &entries = morphRecipe->materials;
+                entries.push_back(vector);
+            }
+        }
+    }
+
+    Gff4::ListReader textures =
+        ReadPaperdollList(file, file->GetTemplateView().FindFieldById(Gff4::FieldId::MorphTextures));
+    if (textures.first != 0)
+    {
+        for (unsigned int i = 0; i < StructCount(textures); ++i)
+        {
+            Gff4::StructReader element = textures.GetStructElement(i);
+            if (element.dataPtr != 0)
+            {
+                HeadPreset::Texture texture;
+                texture.part = element.ReadWStringById(Gff4::FieldId::MorphTexNodeName, ECBase::ECString());
+                texture.parameter = element.ReadWStringById(Gff4::FieldId::MorphTexParamName, ECBase::ECString());
+                texture.texture = element.ReadWStringById(Gff4::FieldId::MorphTexName, ECBase::ECString());
+                ECBase::ECDynArray<HeadPreset::Texture> &entries = morphRecipe->textures;
+                entries.push_back(texture);
+            }
+        }
+    }
+
+    BuildTattooList(&tattoos);
+    if (applyRaceRule && ((sourceCreature->stats.Get()->GetBackground() == 1 && sourceCreature->GetRacialType() == 2) ||
+                          (sourceCreature->stats.Get()->GetBackground() == 2 && sourceCreature->GetRacialType() == 1)))
+    {
+        flagD8 = 1;
+        SetTattoo(1.0f);
+        flagD8 = 0;
+    }
+}
+
+// FUNCTION: 0x0080AB30
+void GUI::GUIPaperdoll::KeepNonSliderTargets()
+{
+    struct
+    {
+        float first;
+        int rest[49];
+    } vals;
+    vals.first = 0.0f;
+    memset(vals.rest, 0, 0xc4);
+    ApplySliderValues(&vals, false);
+    vec1E8 = morphRecipe->weights;
+}
+
+// FUNCTION: 0x0080AB80
+void GUI::GUIPaperdoll::LoadHeadPresetByName(const ECBase::ECString *key)
+{
+    Resources name = Resources::Find(*(ECBase::ECString *)key, DAT_00AF046C);
+    if (name.resource == 0)
+        return;
+    {
+        unsigned size = (unsigned)name.Size();
+        void *data = name.Data();
+        Gff4::ImageView view;
+        view.data = data;
+        view.size = size;
+        if (data != 0 && size > 0x1c && *(int *)data == 0x20464647 && ((int *)data)[1] == 0x302e3456)
+        {
+            int reader[4];
+            view.GetRootStructReader(reader);
+            LoadHeadPresetFile(reader, true);
+        }
     }
 }
 

@@ -35,6 +35,50 @@ GUI::ChampionshipScoreboardEntry::ChampionshipScoreboardEntry()
 // src/GUI/0x0072C4E0_GUI_ChampionshipScoreboardEntry_ChampionshipScoreboardEntry.cpp
 // FUNCTION: 0x0072C4E0 GUI::ChampionshipScoreboardEntry::~ChampionshipScoreboardEntry
 
+// FUNCTION: 0x0072C580 SmartData::Attribute<ECBase::ECDynArray<GUI::ChampionshipScoreboardEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
+
+// FUNCTION: 0x0072C600 SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<GUI::ChampionshipScoreboardEntry *> >::GetMemberName
+template <class A> void *SmartData::IndexedPointerMemberLookup<A>::GetMemberName(A *array, unsigned int index)
+{
+    static ECBase::ECString s_name;
+    s_name.IntToWide(index);
+    return &s_name;
+}
+
+// FUNCTION: 0x0072C680 SmartData::Attribute<ECBase::ECDynArray<GUI::ChampionshipScoreboardEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
+
+// FUNCTION: 0x0072C6A0 SmartData::Attribute<ECBase::ECDynArray<GUI::ChampionshipScoreboardEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
+
+namespace
+{
+template <class T> struct PointerArrayAccess
+{
+    static __forceinline void *Get(T *v, unsigned int i)
+    {
+        return SmartData::IndexedPointerObjectTraits<T>::GetAt(v, i);
+    }
+};
+
+template <class E> struct PointerArrayAccess<ECBase::ECDynArray<E> >
+{
+    static __forceinline void *Get(ECBase::ECDynArray<E> *v, unsigned int i)
+    {
+        E *p = v->GetOrDefault(i);
+        if (*p != 0)
+            return static_cast<SmartData::IAttribute *>(*p);
+        return (void *)0;
+    }
+};
+} // namespace
+
+// FUNCTION: 0x0072C6D0 SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::ChampionshipScoreboardEntry *> >::GetValue
+template <class T> void *SmartData::PointerArrayMemberIteratorImpl<T>::GetValue()
+{
+    return PointerArrayAccess<T>::Get(view, index);
+}
+
+// FUNCTION: 0x0072C810 SmartData::Attribute<ECBase::ECDynArray<GUI::ChampionshipScoreboardEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+
 // FUNCTION: 0x0072C890
 GUI::GUIChampionshipScoreboard::GUIChampionshipScoreboard()
     : GUIScene(L"ChampionshipScoreboard", L"ChampionshipScoreboard", 5, 0, 0),
@@ -50,25 +94,11 @@ GUI::GUIChampionshipScoreboard::GUIChampionshipScoreboard()
     AddNamedMember(L"Entries", &GUIChampionshipScoreboard_data);
 }
 
-// FUNCTION: 0x0072CB40
-Messages::ClassInfo *GUI::GUIChampionshipScoreboard::GetClassInfo()
-{
-    return StaticClassInfo();
-}
+// FUNCTION: 0x0072CB40 GUI::GUIChampionshipScoreboard::GetClassInfo
 
-// The executable leaves the return value unspecified when the class is already
-// registered.
-// FUNCTION: 0x0072CB70
-void GUI::GUIChampionshipScoreboard::RegisterClass()
-{
-    if (StaticClassInfo()->id == -1)
-    {
-        if (static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)()->id == -1)
-        {
-            SmartData::SmartObject::RegisterClass();
-        }
-    }
-}
+// FUNCTION: 0x0072CB70 GUI::GUIChampionshipScoreboard::RegisterClass
+
+// FUNCTION: 0x0072CBB0 SmartData::Attribute<ECBase::ECDynArray<GUI::ChampionshipScoreboardEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
 // FUNCTION: 0x0072CC30
 GUI::GUIChampionshipScoreboard::GUIChampionshipScoreboard(const GUIChampionshipScoreboard &other)
@@ -87,36 +117,6 @@ SmartData::SmartObject *GUI::GUIChampionshipScoreboard::Clone()
 {
     return new GUIChampionshipScoreboard(*this);
 }
-
-// FUNCTION: 0x0072C580 SmartData::Attribute<ECBase::ECDynArray<GUI::ChampionshipScoreboardEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
-
-// FUNCTION: 0x0072C600
-template <>
-void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<GUI::ChampionshipScoreboardEntry *> >::GetMemberName(
-    ECBase::ECDynArray<GUI::ChampionshipScoreboardEntry *> *array, unsigned int index)
-{
-    static ECBase::ECString s_name;
-    s_name.IntToWide(index);
-    return &s_name;
-}
-
-// FUNCTION: 0x0072C680 SmartData::Attribute<ECBase::ECDynArray<GUI::ChampionshipScoreboardEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
-
-// FUNCTION: 0x0072C6A0 SmartData::Attribute<ECBase::ECDynArray<GUI::ChampionshipScoreboardEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
-
-// FUNCTION: 0x0072C6D0
-template <>
-void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::ChampionshipScoreboardEntry *> >::GetValue()
-{
-    GUI::ChampionshipScoreboardEntry **p = view->GetOrDefault(index);
-    if (*p != 0)
-        return (void *)((char *)*p + 0x1c);
-    return (void *)0;
-}
-
-// FUNCTION: 0x0072C810 SmartData::Attribute<ECBase::ECDynArray<GUI::ChampionshipScoreboardEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
-
-// FUNCTION: 0x0072CBB0 SmartData::Attribute<ECBase::ECDynArray<GUI::ChampionshipScoreboardEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
 template <>
 bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::ChampionshipScoreboardEntry *> >::IsValid()

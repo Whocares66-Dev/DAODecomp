@@ -22,59 +22,15 @@
 #include "CharGenSelectLevelupClassMessage.h"
 #include "SmartData/TokenManager.h"
 #include "ECBase/ECString.h"
-#include "GUI/GUICharGen.h"
-#include "GUI/GUIPaperdoll.h"
 #include "Messages/DataStream.h"
 
 inline Messages::Private::MessageHandler::MessageHandler()
 {
 }
 
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICharGenBase, ResetMessage,
-                                                        &GUI::GUICharGenBase::HandleMessage>
-    ResetHandler;
-
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICharGenBase, CharGenEndMessage,
-                                                        &GUI::GUICharGenBase::HandleMessage>
-    CharGenEndHandler;
-
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICharGenBase, CharGenAssignAbilityMessage,
-                                                        &GUI::GUICharGenBase::HandleMessage>
-    AbilityHandler;
-
-template <> inline ResetHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(static_cast<bool (GUI::GUICharGenBase::*)(const ResetMessage &)>(&GUI::GUICharGenBase::HandleMessage));
-}
-
-template <> inline CharGenEndHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(
-        static_cast<bool (GUI::GUICharGenBase::*)(const CharGenEndMessage &)>(&GUI::GUICharGenBase::HandleMessage));
-}
-
-template <> inline AbilityHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(static_cast<bool (GUI::GUICharGenBase::*)(const CharGenAssignAbilityMessage &)>(
-        &GUI::GUICharGenBase::HandleMessage));
-}
-
-namespace GUI
-{
-// The inherited declaration returns int, but this override leaves EAX
-// unspecified.
-
-}
-
 Messages::ClassInfo CharGenSelectLevelupClassMessage::s_classInfo = {-1, 0};
 
 unsigned int CharGenSelectLevelupClassMessage::GetType::s_guard;
-
-namespace GUI
-{
-void __fastcall WriteHeroStatsXml(GUIPaperdoll *paperdoll);
-
-}
 
 Messages::ClassInfo GUI::GUILevelUp::s_classInfo = {-1, 0};
 
@@ -108,31 +64,6 @@ static __forceinline void LinkGameMessage(unsigned int &guard, Messages::ClassIn
         }
         info.parent = &Messages::GameMessage::s_classInfo;
     }
-}
-
-#include "GUI/IPaperdollLister.h"
-
-namespace Online
-{
-void __cdecl UploadCharacterInfo(bool silent);
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICharGen, ImportHeroMessage,
-                                                        &GUI::GUICharGen::HandleMessage>
-    ImportHeroHandler;
-
-template <> inline ImportHeroHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUICharGen::HandleMessage_ImportHeroMessage);
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICharGen, CharGenStartAppearanceSceneMessage,
-                                                        &GUI::GUICharGen::HandleMessage>
-    CharGenStartAppearanceHandler;
-
-template <> inline CharGenStartAppearanceHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUICharGen::HandleMessage_CharGenStartAppearanceSceneMessage);
 }
 
 namespace GUI
@@ -324,8 +255,6 @@ SmartData::SmartObject *GUICharGenBase::Clone()
 {
     return new GUICharGenBase(*this);
 }
-
-void __fastcall WriteHeroStatsXml(GUIPaperdoll *paperdoll);
 
 // FUNCTION: 0x00734080
 SmartData::SmartObject *GUILevelUp::Clone()

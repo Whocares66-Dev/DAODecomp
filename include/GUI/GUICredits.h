@@ -23,12 +23,24 @@ class GUICredits : public GUI::GUIScene
 {
   public:
     DAO_DECLARE_CLASS_INFO_MEMBER(static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)())
-    virtual Messages::ClassInfo *GetClassInfo(); // override slot 0, 0x0071F790
-    virtual SmartData::SmartObject *Clone();     // override slot 1, 0x0071F8F0
-    virtual void RegisterClass();                // override slot 2, 0x0071F7C0
-    virtual ~GUICredits();                       // override slot 4, 0x0071F960
-    virtual void OnShow();                       // override slot 5, 0x0071FBC0
-    virtual void Close();                        // override slot 6, 0x0071F620
+    virtual Messages::ClassInfo *GetClassInfo() // override slot 0, 0x0071F790
+    {
+        return StaticClassInfo();
+    }
+    virtual SmartData::SmartObject *Clone(); // override slot 1, 0x0071F8F0
+    virtual void RegisterClass()             // override slot 2, 0x0071F7C0
+    {
+        if (StaticClassInfo()->id == -1)
+        {
+            if (static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)()->id == -1)
+            {
+                SmartData::SmartObject::RegisterClass();
+            }
+        }
+    }
+    virtual ~GUICredits(); // override slot 4, 0x0071F960
+    virtual void OnShow(); // override slot 5, 0x0071FBC0
+    virtual void Close();  // override slot 6, 0x0071F620
     // virtual ~GUICredits();  // override slot 2 of the table at +8, 0x0071F760
     // (not declared: secondary table) virtual ~GUICredits();  // override slot 1
     // of the table at +28, 0x0071F770 (not declared: secondary table) virtual

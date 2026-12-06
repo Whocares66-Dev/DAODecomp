@@ -2043,21 +2043,10 @@ GUI::ScaleformManager::ScaleformManager()
 }
 
 // From src/GUI/0x00517BF0_GUI_ScaleformManager_GetClassInfo.cpp
-// FUNCTION: 0x00517BF0
-Messages::ClassInfo *GUI::ScaleformManager::GetClassInfo()
-{
-    return StaticClassInfo();
-}
+// FUNCTION: 0x00517BF0 GUI::ScaleformManager::GetClassInfo
 
 // From src/GUI/0x00517C20_GUI_ScaleformManager_RegisterClass.cpp
-// FUNCTION: 0x00517C20
-void GUI::ScaleformManager::RegisterClass()
-{
-    if (StaticClassInfo()->id == -1)
-    {
-        GUI::ScaleformManager::RegisterMessageHandlers();
-    }
-}
+// FUNCTION: 0x00517C20 GUI::ScaleformManager::RegisterClass
 
 // FUNCTION: 0x00517C50
 GUI::ScaleformManager::ScaleformManager(const ScaleformManager &other)

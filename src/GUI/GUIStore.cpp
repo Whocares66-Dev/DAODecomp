@@ -218,11 +218,7 @@ GUI::GUIStore::~GUIStore()
 {
 }
 
-// FUNCTION: 0x00729650
-Messages::ClassInfo *GUI::GUIStore::GetClassInfo()
-{
-    return StaticClassInfo();
-}
+// FUNCTION: 0x00729650 GUI::GUIStore::GetClassInfo
 
 // FUNCTION: 0x007296B0
 void GUI::GUIStore::OnShow()

@@ -93,24 +93,10 @@ GUI::GUICharacterRecord::~GUICharacterRecord()
     delete paperdoll;
 }
 
-// FUNCTION: 0x0073C110
-Messages::ClassInfo *GUI::GUICharacterRecord::GetClassInfo()
-{
-    return StaticClassInfo();
-}
+// FUNCTION: 0x0073C110 GUI::GUICharacterRecord::GetClassInfo
 
 // The executable leaves EAX unspecified when the class is already registered.
-// FUNCTION: 0x0073C140
-void GUI::GUICharacterRecord::RegisterClass()
-{
-    if (StaticClassInfo()->id == -1)
-    {
-        if (static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)()->id == -1)
-        {
-            SmartData::SmartObject::RegisterClass();
-        }
-    }
-}
+// FUNCTION: 0x0073C140 GUI::GUICharacterRecord::RegisterClass
 
 // FUNCTION: 0x0073C180
 GUI::GUICharacterRecord::GUICharacterRecord(const GUICharacterRecord &other)

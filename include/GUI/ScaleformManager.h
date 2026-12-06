@@ -59,12 +59,21 @@ class ScaleformManager : public Messages::MessageReceiver
     GImageInfoBase *LoadImage(const char *purl);     // 0x00516A20
     ScaleformManager();                              // 0x00517790
     ScaleformManager(const ScaleformManager &other); // 0x00517C50
-    virtual Messages::ClassInfo *GetClassInfo();     // slot 0, 0x00517BF0
-    virtual Messages::MessageReceiver *Clone();      // slot 1, 0x005182D0
-    virtual void RegisterClass();                    // slot 2, 0x00517C20
-    virtual void RegisterMessageHandlers();          // slot 3, 0x005166C0
-    virtual ~ScaleformManager();                     // slot 4, 0x00518340 (deleting)
-    void DeliverAllTokens(bool paused);              // 0x00511CA0
+    virtual Messages::ClassInfo *GetClassInfo()      // slot 0, 0x00517BF0
+    {
+        return StaticClassInfo();
+    }
+    virtual Messages::MessageReceiver *Clone(); // slot 1, 0x005182D0
+    virtual void RegisterClass()                // slot 2, 0x00517C20
+    {
+        if (StaticClassInfo()->id == -1)
+        {
+            GUI::ScaleformManager::RegisterMessageHandlers();
+        }
+    }
+    virtual void RegisterMessageHandlers(); // slot 3, 0x005166C0
+    virtual ~ScaleformManager();            // slot 4, 0x00518340 (deleting)
+    void DeliverAllTokens(bool paused);     // 0x00511CA0
     // No this: StopMovie's call at 0x00511959 sets no ecx and pops its one
     // argument (add esp,4 at 0x0051195E).
     static int *MouseToViewport(int *pos); // 0x00510850

@@ -30,27 +30,13 @@ GUI::GUIDeath::~GUIDeath()
 Messages::ClassInfo GUI::GUIDeath::s_classInfo = {-1, 0};
 
 // From src/GUI/0x0072E370_GUI_GUIDeath_GetClassInfo.cpp
-// FUNCTION: 0x0072E370
-Messages::ClassInfo *GUI::GUIDeath::GetClassInfo()
-{
-    return StaticClassInfo();
-}
+// FUNCTION: 0x0072E370 GUI::GUIDeath::GetClassInfo
 
 // From src/GUI/0x0072E3A0_GUI_GUIDeath_RegisterClass.cpp
 // The executable leaves the return value unspecified when the class is already
 // registered.
 
-// FUNCTION: 0x0072E3A0
-void GUI::GUIDeath::RegisterClass()
-{
-    if (StaticClassInfo()->id == -1)
-    {
-        if (static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)()->id == -1)
-        {
-            SmartData::SmartObject::RegisterClass();
-        }
-    }
-}
+// FUNCTION: 0x0072E3A0 GUI::GUIDeath::RegisterClass
 
 // FUNCTION: 0x0072E3E0
 GUI::GUIDeath::GUIDeath(const GUIDeath &other) : GUIScene(other), deathHint(other.deathHint)

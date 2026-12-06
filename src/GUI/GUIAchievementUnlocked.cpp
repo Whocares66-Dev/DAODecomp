@@ -71,24 +71,10 @@ GUI::GUIAchievementUnlocked::GUIAchievementUnlocked(const ECBase::ECString &titl
 }
 
 // From src/GUI/0x00707A20_GUI_GUIAchievementUnlocked_GetClassInfo.cpp
-// FUNCTION: 0x00707A20
-Messages::ClassInfo *GUI::GUIAchievementUnlocked::GetClassInfo()
-{
-    return StaticClassInfo();
-}
+// FUNCTION: 0x00707A20 GUI::GUIAchievementUnlocked::GetClassInfo
 
 // From src/GUI/0x00707A50_GUI_GUIAchievementUnlocked_RegisterClass.cpp
-// FUNCTION: 0x00707A50
-void GUI::GUIAchievementUnlocked::RegisterClass()
-{
-    if (StaticClassInfo()->id == -1)
-    {
-        if (static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)()->id == -1)
-        {
-            SmartData::SmartObject::RegisterClass();
-        }
-    }
-}
+// FUNCTION: 0x00707A50 GUI::GUIAchievementUnlocked::RegisterClass
 
 // From src/GUI/0x00707A90_GUI_GUIAchievementUnlocked_GUIAchievementUnlocked.cpp
 // FUNCTION: 0x00707A90

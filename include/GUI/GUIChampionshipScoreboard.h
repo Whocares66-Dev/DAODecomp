@@ -28,10 +28,22 @@ class GUIChampionshipScoreboard : public GUI::GUIScene
 {
   public:
     DAO_DECLARE_CLASS_INFO_MEMBER(static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)())
-    virtual Messages::ClassInfo *GetClassInfo(); // override slot 0, 0x0072CB40
-    virtual SmartData::SmartObject *Clone();     // override slot 1, 0x0072CD40
-    virtual void RegisterClass();                // override slot 2, 0x0072CB70
-    virtual ~GUIChampionshipScoreboard();        // override slot 4, 0x0072CDB0
+    virtual Messages::ClassInfo *GetClassInfo() // override slot 0, 0x0072CB40
+    {
+        return StaticClassInfo();
+    }
+    virtual SmartData::SmartObject *Clone(); // override slot 1, 0x0072CD40
+    virtual void RegisterClass()             // override slot 2, 0x0072CB70
+    {
+        if (StaticClassInfo()->id == -1)
+        {
+            if (static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)()->id == -1)
+            {
+                SmartData::SmartObject::RegisterClass();
+            }
+        }
+    }
+    virtual ~GUIChampionshipScoreboard(); // override slot 4, 0x0072CDB0
     // virtual ~GUIChampionshipScoreboard();  // override slot 2 of the table at
     // +8, 0x0072CB30 (not declared: secondary table) virtual
     // ~GUIChampionshipScoreboard();  // override slot 1 of the table at +28,

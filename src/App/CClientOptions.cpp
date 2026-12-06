@@ -99,15 +99,6 @@ void __cdecl SetTextureQuality(int level);
 #undef CreateDirectory
 #endif
 
-// FUNCTION: 0x005DDE30
-template <> inline void *SmartData::Attribute<TlkString, SmartData::NoMemberLookup>::GetTextInto(void *out)
-{
-    LocString *loc = (LocString *)this->GetValueAddress();
-    void *text = loc->GetText();
-    ((ECBase::ECString *)out)->operator=(*(ECBase::ECString *)text);
-    return out;
-}
-
 namespace SmartData
 {
 template <>
@@ -119,11 +110,6 @@ bool operator== <ECBase::ECString, NoMemberLookup, InternalStorage, ObserverNoti
 
 namespace ECBase
 {
-template <> __forceinline void ECDynArrayResizeDefault(std::vector<unsigned int> &v, unsigned int n)
-{
-    v.resize(n);
-}
-
 template <>
 __forceinline void ECDynArrayResizeDefault(
     std::vector<SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup> > &v, unsigned int n)
@@ -168,27 +154,6 @@ static __forceinline void RegisterGroupTab(CClientOptions &options, int group)
 {
     options.tabs[group] = new SmartData::SmartObject();
     options.AddNamedMember(CClientOptions::s_groupNames[group], options.tabs[group]);
-}
-
-template <>
-inline __declspec(noinline) SmartData::Attribute<int>::Attribute(const int &value) throw() : InternalStorage<int>(value)
-{
-}
-
-template <>
-inline __declspec(noinline) SmartData::Attribute<bool>::Attribute(const bool &value) throw()
-    : InternalStorage<bool>(value)
-{
-}
-
-template <> inline __declspec(noinline) bool *SmartData::Attribute<bool>::GetValueAddress()
-{
-    return &value;
-}
-
-template <> inline __declspec(noinline) int *SmartData::Attribute<int>::GetValueAddress()
-{
-    return &value;
 }
 
 template <>
@@ -359,6 +324,15 @@ float CClientOptions::GetGamma()
 
 // FUNCTION: 0x005DDD70 SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetFromText
 
+// FUNCTION: 0x005DDE30
+template <> inline void *SmartData::Attribute<TlkString, SmartData::NoMemberLookup>::GetTextInto(void *out)
+{
+    LocString *loc = (LocString *)this->GetValueAddress();
+    void *text = loc->GetText();
+    ((ECBase::ECString *)out)->operator=(*(ECBase::ECString *)text);
+    return out;
+}
+
 // FUNCTION: 0x005DDE50 SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetText
 
 // FUNCTION: 0x005DDEF0 SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
@@ -527,7 +501,7 @@ void CClientOptions::ApplyVideoSelections()
         {
             i = refreshRateIndex.Get();
             int *e;
-            e = refreshRates.GetOrDefault(i);
+            e = &refreshRates[i];
             refreshRate.Set(*e);
         }
     }
@@ -539,7 +513,7 @@ void CClientOptions::ApplyVideoSelections()
         {
             _ReadWriteBarrier();
             i = antialiasIndex.Get();
-            SmartData::Attribute<int> *e = arr->GetOrDefault(i);
+            SmartData::Attribute<int> *e = &(*arr)[i];
             antialiasingLevel = *e;
             Renderer::SetMultisampleRequest(antialiasingLevel.Get());
         }
@@ -551,7 +525,7 @@ void CClientOptions::ApplyVideoSelections()
         {
             i = anisotropicIndex.Get();
             int *e;
-            e = anisotropicLevels.GetOrDefault(i);
+            e = &anisotropicLevels[i];
             anisotropicFilteringLevel.Set(*e);
         }
     }
@@ -589,8 +563,8 @@ static __forceinline void FindOptionPair(ECBase::ECDynArray<SmartData::SmartObje
                                          const ECBase::ECString &name, const ECBase::ECString &savedName,
                                          SmartData::IAttribute *&saved, SmartData::IAttribute *&current)
 {
-    saved = (*g_ClientOptionsSaved->tabs.GetOrDefault(tab))->FindMemberByName(savedName);
-    current = (*tabs->GetOrDefault(tab))->FindMemberByName(name);
+    saved = g_ClientOptionsSaved->tabs[tab]->FindMemberByName(savedName);
+    current = (*tabs)[tab]->FindMemberByName(name);
 }
 
 static __forceinline void FindOptionPairInit(ECBase::ECDynArray<SmartData::SmartObject *> *own, unsigned int tab,
@@ -598,9 +572,9 @@ static __forceinline void FindOptionPairInit(ECBase::ECDynArray<SmartData::Smart
                                              SmartData::IAttribute *&saved, SmartData::IAttribute *&current,
                                              ECBase::ECDynArray<SmartData::SmartObject *> *&tabs)
 {
-    saved = (*g_ClientOptionsSaved->tabs.GetOrDefault(tab))->FindMemberByName(savedName);
+    saved = g_ClientOptionsSaved->tabs[tab]->FindMemberByName(savedName);
     tabs = own;
-    current = (*tabs->GetOrDefault(tab))->FindMemberByName(name);
+    current = (*tabs)[tab]->FindMemberByName(name);
 }
 
 static __forceinline void FindOptionPairAt(ECBase::ECDynArray<SmartData::SmartObject *> *tabs, unsigned int tab,
@@ -679,6 +653,10 @@ void *SmartData::ArrayMemberIteratorImpl<
 // FUNCTION: 0x005E0890 ECBase::ECDynArray<SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>>::operator==
 
 // FUNCTION: 0x005E0F00 ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>>::operator=
+
+// FUNCTION: 0x005E1070 std::vector<SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>,std::allocator<SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> > >::resize
+
+// FUNCTION: 0x005E1310 ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::ECDynArray<SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >
 
 // FUNCTION: 0x005E1370
 void CClientOptions::ApplyChangedOptions()
@@ -759,7 +737,15 @@ void CClientOptions::ApplyChangedOptions()
 
 // From src/App/0x005E3980_CClientOptions_BuildRefreshRateChoices.cpp
 
+// FUNCTION: 0x005E34E0 ECBase::ECDynArray<SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::ECDynArray<SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >
+
 // FUNCTION: 0x005E3540 ECBase::ECDynArray<SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>>::operator=
+
+// FUNCTION: 0x005E3560 ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::ECDynArray<SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >
+
+// FUNCTION: 0x005E35D0 ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::Clear
+
+// FUNCTION: 0x005E36C0 ECBase::ECDynArray<std::pair<int,int> >::ECDynArray<std::pair<int,int> >
 
 // FUNCTION: 0x005E3720 ECBase::ECDynArray<?>::Clear
 
@@ -832,6 +818,8 @@ static __forceinline bool MatchesAspectRatio(float ratio, float target)
 }
 
 // FUNCTION: 0x005E3C10 SmartData::ArrayFromText<ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>>>
+
+// FUNCTION: 0x005E3D00 ECBase::ECDynArray<SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::ECDynArray<SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >
 
 // FUNCTION: 0x005E3D80 ECBase::ECDynArray<SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>>::Clear
 
@@ -1077,6 +1065,15 @@ void CClientOptions::RevertAll()
 // FUNCTION: 0x005E60A0 SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetFromText
 
 // FUNCTION: 0x005E60E0 SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetTextInto
+
+// FUNCTION: 0x005E6110
+template <> ECBase::ECString SmartData::Attribute<float, SmartData::NoMemberLookup>::GetText()
+{
+    ECBase::ECString text;
+    float value = Get();
+    String::FromFloat(&value, &text);
+    return text;
+}
 
 // FUNCTION: 0x005E61A0
 bool CClientOptions::HandleMessage_RestoreDefaultsMessage(const RestoreDefaultsMessage &msg)
@@ -1350,6 +1347,8 @@ void CClientOptions::RegisterMessageHandlers()
     self->RegisterHandler_RestoreDefaultsMessage();
 }
 
+// FUNCTION: 0x005E7D10 ECBase::ECDynArray<ECBase::ECDynArray<ECBase::ECString> >::ECDynArray<ECBase::ECDynArray<ECBase::ECString> >
+
 // FUNCTION: 0x005E7D80 std::vector<ECBase::ECDynArray<ECBase::ECString>>::resize
 
 // This override leaves the return register as set by its last call.
@@ -1555,29 +1554,4 @@ Graphics::DisplayModeEntry ECBase::ECDynArray<Graphics::DisplayModeEntry>::s_def
 // FUNCTION: 0x00AD6460 `dynamic atexit destructor for 'DAT_00c329b4''
 // FUNCTION: 0x00AD6470 `dynamic atexit destructor for 'DAT_00c329ec''
 
-// FUNCTION: 0x005E1070 std::vector<SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>,std::allocator<SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> > >::resize
-
-// FUNCTION: 0x005E1310 ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::ECDynArray<SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >
-
-// FUNCTION: 0x005E34E0 ECBase::ECDynArray<SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::ECDynArray<SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >
-
-// FUNCTION: 0x005E3560 ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::ECDynArray<SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >
-
-// FUNCTION: 0x005E35D0 ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::Clear
-
-// FUNCTION: 0x005E36C0 ECBase::ECDynArray<std::pair<int,int> >::ECDynArray<std::pair<int,int> >
-
-// FUNCTION: 0x005E3D00 ECBase::ECDynArray<SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::ECDynArray<SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >
-
-// FUNCTION: 0x005E7D10 ECBase::ECDynArray<ECBase::ECDynArray<ECBase::ECString> >::ECDynArray<ECBase::ECDynArray<ECBase::ECString> >
-
 // FUNCTION: 0x0062BBC0 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::FindMember
-
-// FUNCTION: 0x005E6110
-template <> ECBase::ECString SmartData::Attribute<float, SmartData::NoMemberLookup>::GetText()
-{
-    ECBase::ECString text;
-    float value = Get();
-    String::FromFloat(&value, &text);
-    return text;
-}

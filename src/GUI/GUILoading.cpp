@@ -192,23 +192,9 @@ GUI::GUILoading::~GUILoading()
 }
 
 // From src/GUI/0x00728620_GUI_GUILoading_GetClassInfo.cpp
-// FUNCTION: 0x00728620
-Messages::ClassInfo *GUI::GUILoading::GetClassInfo()
-{
-    return StaticClassInfo();
-}
+// FUNCTION: 0x00728620 GUI::GUILoading::GetClassInfo
 
-// FUNCTION: 0x00728650
-void GUI::GUILoading::RegisterClass()
-{
-    if (StaticClassInfo()->id == -1)
-    {
-        if (static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)()->id == -1)
-        {
-            SmartData::SmartObject::RegisterClass();
-        }
-    }
-}
+// FUNCTION: 0x00728650 GUI::GUILoading::RegisterClass
 
 // FUNCTION: 0x00728690
 GUI::GUILoading::GUILoading(const GUILoading &other) : GUIScene(other), GUILoading_data(other.GUILoading_data)
