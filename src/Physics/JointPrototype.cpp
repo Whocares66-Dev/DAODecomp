@@ -337,17 +337,11 @@ RevoluteJointPrototype::RevoluteJointPrototype() : spring(0.0f, 0.0f, 0.0f)
     projectionAngle = 0.0872f;
 }
 
-// FUNCTION: 0x008323E0
+// FUNCTION: 0x008323E0 Physics::RevoluteJointPrototype::GetMemoryFootprint
+// (Folded with ShapePrototype::GetMemoryFootprint in exe.)
 void ShapePrototype::GetMemoryFootprint(int *size, int *other)
 {
     *size = 0xe0;
-    *other = 0;
-}
-
-// Folded with ShapePrototype::GetMemoryFootprint at 0x008323E0.
-void RevoluteJointPrototype::GetMemoryFootprint(int *size, int *other)
-{
-    *size = sizeof(*this);
     *other = 0;
 }
 
@@ -373,12 +367,7 @@ D6JointPrototype::D6JointPrototype()
     gearRatio = 1.0f;
 }
 
-// FUNCTION: 0x00832650
-void D6JointPrototype::GetMemoryFootprint(int *size, int *other)
-{
-    *size = sizeof(*this);
-    *other = 0;
-}
+// FUNCTION: 0x00832650 Physics::D6JointPrototype::GetMemoryFootprint
 
 // Emitted by VC8 with the vftable.
 // FUNCTION: 0x00832670 Physics::D6JointPrototype::`scalar deleting destructor'
@@ -409,12 +398,7 @@ DistanceJointPrototype::DistanceJointPrototype() : maxDistance(0.0f), minDistanc
     flags = 0;
 }
 
-// FUNCTION: 0x00832880
-void DistanceJointPrototype::GetMemoryFootprint(int *size, int *other)
-{
-    *size = sizeof(*this);
-    *other = 0;
-}
+// FUNCTION: 0x00832880 Physics::DistanceJointPrototype::GetMemoryFootprint
 
 // FUNCTION: 0x008328A0 Physics::DistanceJointPrototype::`scalar deleting destructor'
 
@@ -454,12 +438,7 @@ SphericalJointPrototype::SphericalJointPrototype() : swingAxis(0.0f, 0.0f, 1.0f)
     projectionMode = 0;
 }
 
-// FUNCTION: 0x00832AD0
-void SphericalJointPrototype::GetMemoryFootprint(int *size, int *extra)
-{
-    *size = sizeof(*this);
-    *extra = 0;
-}
+// FUNCTION: 0x00832AD0 Physics::SphericalJointPrototype::GetMemoryFootprint
 
 // FUNCTION: 0x00832AF0 Physics::SphericalJointPrototype::`scalar deleting destructor'
 

@@ -850,7 +850,6 @@ template <> __forceinline void ECDynArrayResizeDefault(std::vector<Math::Collisi
 #include "ScriptVariableKey.h"
 #include <cstring>
 
-// FUNCTION: 0x007D67E0 Core::Vector::VectorReserveIfLarger<EC::Cutscene::Actor::ClipRecord>
 template <class T> void Core::Vector::VectorReserveIfLarger(unsigned int size)
 {
     std::vector<T> &items = *reinterpret_cast<std::vector<T> *>(this);
@@ -2665,7 +2664,7 @@ bool CutscenePlayer::IsObjectBound(unsigned int objectId)
     unsigned int count = bindRecords.size();
     for (unsigned int i = 0; i < count; ++i)
     {
-        const BindRecord *record = (const BindRecord *)bindRecords.GetOrDefault(i);
+        const BindRecord *record = &bindRecords[i];
         if (record->objectId == objectId)
             return true;
     }
@@ -2893,7 +2892,7 @@ void EC::Cutscene::Actor::SetLightRadius(float radius)
         unsigned n = c->size();
         for (unsigned i = 0; i < n; ++i)
         {
-            GraphicsStructures::ILight *p = *c->GetOrDefault(i);
+            GraphicsStructures::ILight *p = (*c)[i];
             if (p->vf10() == 1)
                 ((GraphicsStructures::ObjectNodePointLight *)((char *)p - 0x180))->SetRadius(radius);
         }
@@ -2910,7 +2909,7 @@ void EC::Cutscene::Actor::SetLightColor(const float *rgba)
         unsigned n = c->size();
         for (unsigned i = 0; i < n; ++i)
         {
-            GraphicsStructures::ILight *p = *c->GetOrDefault(i);
+            GraphicsStructures::ILight *p = (*c)[i];
             if (p->vf10() == 1)
                 ((GraphicsStructures::ObjectNodePointLight *)((char *)p - 0x180))->SetColor(rgba);
         }
@@ -2927,7 +2926,7 @@ void EC::Cutscene::Actor::SetLightIntensity(float intensity)
         unsigned n = c->size();
         for (unsigned i = 0; i < n; ++i)
         {
-            GraphicsStructures::ILight *p = *c->GetOrDefault(i);
+            GraphicsStructures::ILight *p = (*c)[i];
             if (p->vf10() == 1)
                 ((GraphicsStructures::ObjectNodePointLight *)((char *)p - 0x180))->SetIntensity(intensity);
         }
@@ -4710,6 +4709,10 @@ void EC::Cutscene::Actor::UpdatePose(float t)
 }
 
 // From src/Conversation/0x007D7080_CutscenePlayer_BindRecord_BindRecord.cpp
+// FUNCTION: 0x007D67E0 Core::Vector::VectorReserveIfLarger<EC::Cutscene::Actor::ClipRecord>
+
+// FUNCTION: 0x007D6E40 ECBase::ECDynArray<EC::Cutscene::Actor::ClipRecord>::ECDynArray<EC::Cutscene::Actor::ClipRecord>
+
 // FUNCTION: 0x007D7080
 CutscenePlayer::BindRecord::BindRecord(const BindRecord *src)
     : objectId(src->objectId), position(src->position), facing(src->facing), finalPos(src->finalPos),
@@ -4790,6 +4793,8 @@ static __forceinline void ScaleConversationTurn(float factor, const Math::Vector
     offset.y = factor * turn.y;
     offset.z = factor * turn.z;
 }
+
+// FUNCTION: 0x007D7940 ECBase::ECDynArray<EC::Cutscene::Actor::BlendGadRecord>::ECDynArray<EC::Cutscene::Actor::BlendGadRecord>
 
 // FUNCTION: 0x007D79C0 ECBase::ECDynArray<EC::Cutscene::Actor::BlendGadRecord>::Clear
 
@@ -8535,10 +8540,6 @@ bool CutscenePlayer::Update(float dt)
         g_clientExoApp->guiSystem->ShowScene(0x21);
     return true;
 }
-
-// FUNCTION: 0x007D6E40 ECBase::ECDynArray<EC::Cutscene::Actor::ClipRecord>::ECDynArray<EC::Cutscene::Actor::ClipRecord>
-
-// FUNCTION: 0x007D7940 ECBase::ECDynArray<EC::Cutscene::Actor::BlendGadRecord>::ECDynArray<EC::Cutscene::Actor::BlendGadRecord>
 
 // Folded by /OPT:ICF with std::pair<ECBase::ECString, ECBase::ECString>::pair (0x005B6E30).
 EC::Cutscene::Actor::ClipRecord::ClipRecord()

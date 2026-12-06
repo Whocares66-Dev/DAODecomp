@@ -44,4 +44,11 @@ template <class T>
 inline PhysicsNxActorVariableSet<T>::PhysicsNxActorVariableSet() : nxActor(0), moveGlobalPose(false), muteErrors(false)
 {
 }
+
+class PhysicsNxActorVariableSet_Unknown16 : public IPhysicsVariableSet
+{
+  public:
+    NxActor *nxActor;
+    unsigned int payload[2];
+};
 } // namespace Physics

@@ -16,10 +16,14 @@ struct D6JointPrototype : public JointPrototype
     virtual ~D6JointPrototype()
     {
     } // 0x00832670, scalar deleting destructor
-    virtual void GetMemoryFootprint(int *size, int *other); // 0x00832650
-    virtual void *CreateJoint(ActorRef *a, ActorRef *b);    // 0x008362B0
-    virtual D6JointPrototype *Clone();                      // 0x00832D80
-    unsigned int GetFlags();                                // 0x00830D00
+    virtual void GetMemoryFootprint(int *size, int *other) // 0x00832650
+    {
+        *size = sizeof(*this);
+        *other = 0;
+    }
+    virtual void *CreateJoint(ActorRef *a, ActorRef *b); // 0x008362B0
+    virtual D6JointPrototype *Clone();                   // 0x00832D80
+    unsigned int GetFlags();                             // 0x00830D00
 
   private:
     struct SoftLimit

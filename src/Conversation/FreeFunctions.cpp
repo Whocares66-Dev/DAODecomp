@@ -2,35 +2,14 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GamePCH.h"
-#include "CRules.h"
-#include "AIEventList.h"
-#include "PlaceableStateTable.h"
-#include "PooledList.h"
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
-#include "MessageRegistry.h"
-#include "ConversationData.h"
-#include "AmbientDialogEntry.h"
-#include "CAmbientDialogManager.h"
-#include <xmmintrin.h>
-#include "Gff4/StructReader.h"
-#include "Quaternion.h"
-#include "Stage.h"
-#include "Resources.h"
-#include "EclipseGame.h"
-#include "Gff4/ImageView.h"
-#include "ResourceHandle.h"
-#include "ECBase/ECDynArray.h"
-#include "CutscenePlayer.h"
-#include "Map.h"
 
 // From src/Conversation/0x00A3C030_CutsceneShake_FillRandom.cpp
 // Candidate for 0x00A3C030 CutsceneShake_FillRandom.
 
 int __cdecl rand();
-
-typedef Map<int, ECBase::ECDynArray<void *> *> TeamMap;
 
 static __forceinline void Accumulate(float *dest, double value)
 {
@@ -207,75 +186,4 @@ void CutsceneShake_MakeNoise(float start, float stop, unsigned int seed, float f
     }
     *count = n;
     *table = out;
-}
-
-// From src/Conversation/0x006903A0_ConversationData_RegisterClass.cpp
-
-// From src/Conversation/0x007D2170_Stage_GetBounds.cpp
-
-__declspec(align(16)) struct BoundsVec4
-{
-    float x, y, z, w;
-};
-
-// From src/Conversation/0x007E26E0_CutscenePlayer_CutscenePlayer.cpp
-
-extern float g_shadowRangeOverrideSq;
-
-extern const unsigned int DAT_00AF046C;
-
-class CCArea;
-
-class Conversation;
-
-namespace Gff4
-{
-class StructReader;
-
-}
-
-namespace Graphics
-{
-class ISceneInstance;
-
-}
-
-namespace EC
-{
-namespace Cutscene
-{
-class Actor;
-
-class Curve;
-
-} // namespace Cutscene
-
-} // namespace EC
-
-// Initialize the position components without changing the homogeneous
-// component.
-__forceinline float InitializePosition(Math::Vector4f &position)
-{
-    position.x = 0;
-    position.y = 0;
-    position.z = 0;
-    return 0;
-}
-
-static __forceinline void ClearActions(Gff4::ListPtr &actions)
-{
-    actions.list = 0;
-    actions.block = 0;
-    actions.imageSize = 0;
-}
-
-struct GffImageSpan
-{
-    unsigned int *data;
-    unsigned int size;
-};
-
-__forceinline bool ValidImage(const GffImageSpan &image)
-{
-    return image.data && image.size > 0x1c && image.data[0] == 0x20464647 && image.data[1] == 0x302e3456;
 }

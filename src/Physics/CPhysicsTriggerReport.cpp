@@ -53,62 +53,6 @@ void *__cdecl GetControllerUser(NxActor *actor);
 
 } // namespace Physics
 
-#include "SoundManager.h"
-#include "SoundPlayParams.h"
-#include "CCVisualEffect.h"
-#include "AnimBaseVFX.h"
-#include "AnimModelLods.h"
-#include "CRules.h"
-#include "SoundEventInstance.h"
-#include "VisualEffectCache.h"
-
-extern CRules *g_rules;
-
-extern VisualEffectCache g_visualEffectCache;
-
-#include "AnimBase.h"
-#include "FixedArray.h"
-#include "Graphics/IBaseObject.h"
-#include "ECBase/ECDynArray.h"
-
-bool IsLogSuppressed();
-
-extern ECBase::ECString g_emptyWString;
-
-namespace
-{
-typedef VisualEffectCache::VisualEffectEntry VisualEffectCacheEntry;
-
-__forceinline ECBase::ECString &ArrayElement(WStringArray &array, unsigned index)
-{
-    if (index >= array.count)
-    {
-        return g_emptyWString;
-    }
-    return array.items[index];
-}
-
-__forceinline float &ArrayElement(FixedArray<float> &array, unsigned index)
-{
-    if (index >= array.count)
-    {
-        return FixedArray<float>::s_default;
-    }
-    return static_cast<float *>(array.data)[index];
-}
-
-__forceinline const wchar_t *StringChars(const ECBase::ECString &text)
-{
-    return text.c_str();
-}
-
-__forceinline Graphics::IBaseObject *CurrentModel(AnimBase *anim)
-{
-    return anim->modelLods->currentModel;
-}
-
-} // namespace
-
 // From src/Physics/0x007E96B0_CPhysicsTriggerReport_OnTrigger.cpp
 // FUNCTION: 0x007E96B0
 void CPhysicsTriggerReport::OnTrigger(TriggerObj *a, unsigned char flags, TriggerObj *b, unsigned char c,

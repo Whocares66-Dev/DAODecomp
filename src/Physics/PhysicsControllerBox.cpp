@@ -143,16 +143,6 @@ Physics::PhysicsControllerCapsule::~PhysicsControllerCapsule()
 }
 
 // From
-// src/Physics/0x008381A0_Physics_PhysicsControllerBox_PhysicsControllerBox.cpp
-// FUNCTION: 0x008381A0
-Physics::PhysicsControllerBox::PhysicsControllerBox(PhysicsScene *scene, ::NxController *controller)
-    : scene(scene), controller(controller), collidingDown(true), collidingSides(false), collidingUp(false),
-      collisionEnabled(true)
-{
-    *(int *)controller->getUserData() = (int)this;
-}
-
-// From
 // src/Physics/0x00837D60_Physics_PhysicsControllerCapsule_PhysicsControllerCapsule.cpp
 // FUNCTION: 0x00837D60
 Physics::PhysicsControllerCapsule::PhysicsControllerCapsule(PhysicsScene *s, IPhysicsControllerShape *sh)
@@ -333,6 +323,16 @@ void Physics::PhysicsControllerCapsule::SetGroupsMask(unsigned int mask)
     mgr = PhysicsManager::Get();
     mgr->Unlock();
     s->mutex.Unlock();
+}
+
+// From
+// src/Physics/0x008381A0_Physics_PhysicsControllerBox_PhysicsControllerBox.cpp
+// FUNCTION: 0x008381A0
+Physics::PhysicsControllerBox::PhysicsControllerBox(PhysicsScene *scene, ::NxController *controller)
+    : scene(scene), controller(controller), collidingDown(true), collidingSides(false), collidingUp(false),
+      collisionEnabled(true)
+{
+    *(int *)controller->getUserData() = (int)this;
 }
 
 // From

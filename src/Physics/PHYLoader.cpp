@@ -114,15 +114,6 @@ unsigned int __cdecl GetVertexStride(VertexElement *elements);
 
 #include <string.h>
 #include "Math/PointUA4f.h"
-#include "SmartData/Attribute.h"
-#include "GroupHostility.h"
-#include "Journal.h"
-#include "ArmyControl.h"
-#include "CAmbientDialogManager.h"
-#include "ScriptVariableTable.h"
-#include "CGameObject.h"
-#include "MapObject.h"
-#include "SaveSchema.h"
 #include "Endian.h"
 #include "Gff4/Template.h"
 #include "Gff4/TypeWord.h"

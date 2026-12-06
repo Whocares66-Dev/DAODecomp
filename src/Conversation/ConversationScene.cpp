@@ -20,7 +20,6 @@
 #include "AIMaster.h"
 #include "AnimBase.h"
 #include "LookAt.h"
-#include "MovementController.h"
 #include "ObjectTimer.h"
 #include "SEffectsHolder.h"
 #include "ScriptVariableTable.h"
@@ -31,8 +30,6 @@
 #include <intrin.h>
 #include "Game/ScriptConstants.h"
 #include "SmartData/Attribute.h"
-#include "SmartData/SmartObject.h"
-#include "Quaternion.h"
 
 static __forceinline int GetLocalIntHelper(ScriptVariableTable *sb, unsigned int index)
 {

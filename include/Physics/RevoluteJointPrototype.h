@@ -12,10 +12,14 @@ class RevoluteJointPrototype : public JointPrototype
     virtual ~RevoluteJointPrototype()
     {
     } // 0x00832400 (scalar deleting destructor)
-    virtual void GetMemoryFootprint(int *size, int *other); // 0x008323E0 (folded)
-    virtual void *CreateJoint(ActorRef *a, ActorRef *b);    // 0x00834230
-    virtual RevoluteJointPrototype *Clone();                // 0x00833370
-    unsigned int GetFlags();                                // 0x00830D20
+    virtual void GetMemoryFootprint(int *size, int *other) // 0x008323E0 (folded)
+    {
+        *size = sizeof(*this);
+        *other = 0;
+    }
+    virtual void *CreateJoint(ActorRef *a, ActorRef *b); // 0x00834230
+    virtual RevoluteJointPrototype *Clone();             // 0x00833370
+    unsigned int GetFlags();                             // 0x00830D20
 
   private:
     struct Limit

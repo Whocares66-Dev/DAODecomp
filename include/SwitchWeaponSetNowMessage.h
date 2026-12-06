@@ -8,10 +8,6 @@ class SwitchWeaponSetNowMessage : public Messages::GameMessage
     {
         weaponSet = 0;
     }
-    SwitchWeaponSetNowMessage(const SwitchWeaponSetNowMessage &other) : Messages::GameMessage(other)
-    {
-        weaponSet = other.weaponSet;
-    }
     virtual void *GetType();
     virtual void *Clone();
     virtual void InitType();
