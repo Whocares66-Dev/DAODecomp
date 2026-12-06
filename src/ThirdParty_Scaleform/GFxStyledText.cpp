@@ -32,10 +32,6 @@ GFxTextParagraph::TextBuffer::~TextBuffer()
 }
 
 // FUNCTION: 0x00984F40 GFxStyledText::NewLineStr
-const char *(GFxStyledText::*EmitNewLineStr())() const
-{
-    return &GFxStyledText::NewLineStr;
-}
 
 // FUNCTION: 0x00984F60
 GFxTextParagraph::TextBuffer::TextBuffer(const TextBuffer &oArg, GFxTextAllocator *allocatorArg)

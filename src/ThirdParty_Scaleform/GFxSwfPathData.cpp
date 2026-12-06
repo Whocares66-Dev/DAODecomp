@@ -329,11 +329,6 @@ inline __declspec(noinline) void GFxSwfPathData::EdgesIterator::GetMoveXY(Float 
     }
 }
 
-void (GFxSwfPathData::EdgesIterator::*EmitGFxSwfPathData_GetMoveXY())(Float *, Float *)
-{
-    return &GFxSwfPathData::EdgesIterator::GetMoveXY;
-}
-
 // FUNCTION: 0x00945840
 void GFxSwfPathData::EdgesIterator::GetEdge(Edge *out, bool midpoint)
 {

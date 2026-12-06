@@ -854,12 +854,6 @@ void GFxFontData::ReadCodeTable(GFxStream *inArg)
     }
 }
 
-GFxString EmitCharRangeQuickSort(GTL::garray<GFxCharRange> &ranges)
-{
-    GAlg::QuickSort(ranges, GFxCharRangeLess());
-    return GFx_FormatCharRanges(ranges);
-}
-
 // FUNCTION: 0x009638E0
 Float GFxFontData::GetKerningAdjustment(UInt lastCodeArg, UInt codeArg) const
 {

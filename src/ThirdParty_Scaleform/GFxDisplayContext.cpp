@@ -88,13 +88,6 @@ GFxDisplayContext::GFxDisplayContext(const GFxSharedState *pstate, GFxResourceWe
 }
 
 // FUNCTION: 0x009D6AB0 GFxFilterDesc::operator=
-static void Emit_GFxFilterDesc_Assign(GFxFilterDesc *dst, const GFxFilterDesc &src)
-{
-    *dst = src;
-}
-
-__declspec(selectany) void (*keep_GFxFilterDesc_Assign)(GFxFilterDesc *,
-                                                        const GFxFilterDesc &) = Emit_GFxFilterDesc_Assign;
 
 static __forceinline UInt8 GFx_ReadFixed16As44(GFxStream *pin)
 {

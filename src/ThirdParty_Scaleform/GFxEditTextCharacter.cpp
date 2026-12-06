@@ -224,10 +224,6 @@ UPInt gfc_wcslen(const wchar_t *text)
 // FUNCTION: 0x0091F910 GASString::~GASString
 
 // FUNCTION: 0x0091F920 GASString::operator==
-bool (GASString::*CompareActionString())(const char *) const
-{
-    return &GASString::operator==;
-}
 
 // FUNCTION: 0x0091F970 GASString::AssignNode
 
@@ -240,16 +236,8 @@ bool (GASString::*CompareActionString())(const char *) const
 // FUNCTION: 0x0091F9F0 GASValue::SetBool
 
 // FUNCTION: 0x0091FA10 GASEnvironment::CreateConstString
-GASString (GASEnvironment::*MakeConstActionString())(const char *) const
-{
-    return &GASEnvironment::CreateConstString;
-}
 
 // FUNCTION: 0x0091FA50 GASEnvironment::CreateString
-GASString (GASEnvironment::*MakeActionString())(const GFxString &) const
-{
-    return &GASEnvironment::CreateString;
-}
 
 // FUNCTION: 0x0091FA80 GASStringContext::CreateConstString
 
@@ -409,6 +397,12 @@ void GFxTextClipboard::SetText(const wchar_t *textArg, UPInt lenArg)
 {
     ReleaseStyledText();
     SetPlainText(textArg, lenArg);
+}
+
+// 0x00920030 in the exe: folded with Graphics::MaterialArtVector4f::GetValuePointer (annotated there).
+const GFxWStringBuffer &GFxTextClipboard::GetText() const
+{
+    return PlainText;
 }
 
 // FUNCTION: 0x00920040
@@ -3038,10 +3032,6 @@ GASTextFieldObject::~GASTextFieldObject()
 }
 
 // FUNCTION: 0x00929AF0 GASString::CompareBuiltIn_CaseCheck
-bool (GASString::*CompareActionBuiltin())(const GASString &, bool) const
-{
-    return &GASString::CompareBuiltIn_CaseCheck;
-}
 
 // FUNCTION: 0x00929B40
 GASObject *GASTextFieldCtorFunction::CreateNewObject(GASEnvironment *penv) const
@@ -3222,16 +3212,8 @@ void GFxTextFilter::UpdateShadowOffset()
 // FUNCTION: 0x0092A650 GFxASCharacter::GeomDataType::GeomDataType
 
 // FUNCTION: 0x0092A6A0 GASEnvironment::CreateString
-GASString (GASEnvironment::*MakeActionStringFromBytes())(const char *) const
-{
-    return &GASEnvironment::CreateString;
-}
 
 // FUNCTION: 0x0092A6D0 GASStringContext::CompareConstString_CaseCheck
-bool (GASStringContext::*CompareContextConstant())(const GASString &, const char *)
-{
-    return &GASStringContext::CompareConstString_CaseCheck;
-}
 
 // FUNCTION: 0x0092A760 GFxTextDocView::GetBlurX
 

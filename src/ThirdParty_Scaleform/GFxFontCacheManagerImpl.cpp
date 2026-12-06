@@ -99,10 +99,6 @@ void GFxFontCacheManagerImpl::UnlockAllGlyphs()
 }
 
 // FUNCTION: 0x00972E30 GFxGlyphRasterCache::VerifyGlyphAndSendBack
-bool (GFxGlyphRasterCache::*EmitVerifyGlyphAndSendBack())(const GFxGlyphParam &, GFxGlyphNode *)
-{
-    return &GFxGlyphRasterCache::VerifyGlyphAndSendBack;
-}
 
 GFxFontCacheManager::GFxFontCacheManager(const TextureConfig &configArg, bool enableDynamicCacheArg)
     : GFxState(State_FontCacheManager), DynamicCacheEnabled(enableDynamicCacheArg), MaxRasterScale(1),
@@ -851,14 +847,6 @@ void GFxFontCacheManagerImpl::InitTextures(GRenderer *renArg)
 #ifndef GFC_NO_GLYPH_CACHE
     Cache.InitTextures(renArg);
 #endif
-}
-
-// Force out-of-line emission of inline
-// GFxTextLineBuffer::GlyphEntry::GetAdvance (previously triggered by
-// fillBatchPackage).
-SInt (GFxTextLineBuffer::GlyphEntry::*EmitGetAdvance())() const
-{
-    return &GFxTextLineBuffer::GlyphEntry::GetAdvance;
 }
 
 // Collects glyph textures and builds clipped bitmap batches for text and shadows.

@@ -13,10 +13,6 @@ template ptrdiff_t GASStringHash<GFxMovieRoot::StickyVarNode *>::container::find
     const GASString &, size_t) const;
 
 // From src/ThirdParty_Scaleform/0x0097DB20_FUN_0097DB20.cpp
-void (GFxMovieRoot::*EmitMovieRootGetDragState())(GFxMovieRoot::DragState *)
-{
-    return &GFxMovieRoot::GetDragState;
-}
 
 // Adds a copy of an event-handler node to the set behind
 // GFxASCharacter::EventHandlers (used when the hash is copied).
