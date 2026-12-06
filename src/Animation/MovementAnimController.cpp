@@ -7,32 +7,9 @@
 namespace std
 {
 // out of line in the exe (0x004C3F90)
-template
-    __declspec(noinline) void basic_string<wchar_t, char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::resize(
-        size_type);
+template <> void basic_string<wchar_t, char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::resize(size_type);
 
 } // namespace std
-__forceinline unsigned int SelectDirectionalStart(MovementAnimController *self, float &yaw,
-                                                  const float &s_straightStartMaxDegrees,
-                                                  const float &s_halfTurnStartMinDegrees)
-{
-    float angle = Vector3::AngleBetween((Vector3 *)&self->data.input[1], (Vector3 *)&self->data.input[3]);
-    bool odd = (self->data.moveFlags >> 2) & 1;
-    bool running = self->IsRunSpeed(self->data.targetSpeed);
-    if (s_straightStartMaxDegrees > angle)
-        return running ? 0x54 : 0x55;
-    if (s_halfTurnStartMinDegrees > angle)
-    {
-        yaw = angle / 90.0;
-        if (odd)
-            return (running ? 0x5c : 0x5e);
-        return (running ? 0x5b : 0x5d);
-    }
-    yaw = angle / 180.0;
-    if (odd)
-        return (running ? 0x58 : 0x5a);
-    return (running ? 0x57 : 0x59);
-}
 
 static __forceinline void SetBlankAnimation(MovementAnimController *self, int animId, float blend,
                                             const ECBase::ECString &name, const ECBase::ECString &treeName)
@@ -730,6 +707,28 @@ void MovementAnimController::EnterStop()
     }
     EndTransition();
     data.nextStopClip = 0;
+}
+
+__forceinline unsigned int SelectDirectionalStart(MovementAnimController *self, float &yaw,
+                                                  const float &s_straightStartMaxDegrees,
+                                                  const float &s_halfTurnStartMinDegrees)
+{
+    float angle = Vector3::AngleBetween((Vector3 *)&self->data.input[1], (Vector3 *)&self->data.input[3]);
+    bool odd = (self->data.moveFlags >> 2) & 1;
+    bool running = self->IsRunSpeed(self->data.targetSpeed);
+    if (s_straightStartMaxDegrees > angle)
+        return running ? 0x54 : 0x55;
+    if (s_halfTurnStartMinDegrees > angle)
+    {
+        yaw = angle / 90.0;
+        if (odd)
+            return (running ? 0x5c : 0x5e);
+        return (running ? 0x5b : 0x5d);
+    }
+    yaw = angle / 180.0;
+    if (odd)
+        return (running ? 0x58 : 0x5a);
+    return (running ? 0x57 : 0x59);
 }
 
 // From src/Animation/0x00A6AE30_MovementAnimController_EnterStart.cpp

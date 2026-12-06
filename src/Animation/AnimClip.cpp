@@ -3,6 +3,7 @@
 
 #include "PCH/AnimationPCH.h"
 #include "AnimClip.h"
+#include "Math/Vector3f.h"
 #include "Gff4/ListReader.h"
 #include "Gff4/StructReader.h"
 

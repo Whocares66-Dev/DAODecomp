@@ -1,18 +1,20 @@
 // The original translation unit of the object 0x00A27950..0x00A28440 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
-#include "PCH/GUIPCH.h"
+#include "PCH/GraphicsPCH.h"
 #include "Renderer/GTextureD3D9Impl.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "Graphics.h"
 #include "Graphics/GraphicsDriver.h"
 #include "Graphics/LockedRect.h"
+#include "Graphics/Texture.h"
 #include "Graphics/Texture2D.h"
 #include "Graphics/TextureInternal.h"
 #include <string.h>
 #include "Renderer/ScaleformRenderer.h"
-#include "SmartData/Attribute.h"
 #include "TexManager/TextureManager.h"
+
+template <> void *Multithreading::SynchSafePointer<void>::Get();
 
 void __cdecl SoftwareResample(void *dst, int dstWidth, int dstHeight, int dstPitch, void *src, int srcWidth,
                               int srcHeight, int srcPitch, int bytesPerPixel);
@@ -25,8 +27,6 @@ void __cdecl MipDownsample2xA8(int *width, int *height, unsigned char *pixels);
 
 namespace
 {
-typedef SmartData::Attribute<void *> TextureAttribute;
-
 __forceinline void RemoveTextureNode(GRendererNode *node)
 {
     reinterpret_cast<GRendererNode *>(node->pPrev)->pNext = node->pNext;
@@ -52,6 +52,8 @@ void __stdcall ResampleImage(unsigned char *dst, int dstWidth, int dstHeight, in
                              int srcWidth, int srcHeight, int srcPitch, int mode);
 
 // FUNCTION: 0x00A27970
+template <> void *Multithreading::SynchSafePointer<void>::Get();
+
 void __cdecl SoftwareResample(void *dst, int dstWidth, int dstHeight, int dstPitch, void *src, int srcWidth,
                               int srcHeight, int srcPitch, int bytesPerPixel)
 {
@@ -152,12 +154,12 @@ bool Renderer::GTextureD3D9Impl::InitTextureFromResource(void *textureHandle, in
     }
     Multithreading::SynchSafePointer<void> &handle =
         *static_cast<Multithreading::SynchSafePointer<void> *>(textureHandle);
-    if (handle.IsValid())
+    if (handle.target != 0)
     {
         width = newWidth;
         height = newHeight;
         resource = handle;
-        d3dTexture = static_cast<TextureAttribute *>(handle.Get())->Get();
+        d3dTexture = static_cast<Graphics::Texture *>(handle.Get())->GetNativeTexture();
     }
     CallOnChange(0);
     return true;
@@ -387,12 +389,12 @@ bool Renderer::GTextureD3D9Impl::InitTextureFromFile(const char *filename, int t
     }
     resource = reinterpret_cast<const Multithreading::SynchSafePointer<void> &>(
         TexManager::TextureManager::Get()->Load(ECBase::ECString(filename), 1, 0));
-    if (resource.IsValid())
+    if (resource.target != 0)
     {
-        if (static_cast<TextureAttribute *>(resource.Get())->Get() != 0)
+        if (static_cast<Graphics::Texture *>(resource.Get())->GetNativeTexture() != 0)
         {
-            Graphics::TextureInternal *texture =
-                static_cast<Graphics::TextureInternal *>(static_cast<TextureAttribute *>(resource.Get())->Get());
+            Graphics::TextureInternal *texture = static_cast<Graphics::TextureInternal *>(
+                static_cast<Graphics::Texture *>(resource.Get())->GetNativeTexture());
             d3dTexture = texture;
             width = targetWidth;
             height = targetHeight;

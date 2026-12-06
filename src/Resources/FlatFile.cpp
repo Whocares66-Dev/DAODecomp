@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00A2A3F0..0x00A2C4F0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/ResourcesPCH.h"
 #include "Endian.h"
 #include "Gff4/Field.h"
 #include "Gff4/FlatFile.h"

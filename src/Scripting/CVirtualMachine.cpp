@@ -38,6 +38,9 @@ template __declspec(noinline) ECBase::PoolString::~basic_string();
 
 }
 
+// Stray COMDAT annotation (owned by earlier TU in exe):
+// FUNCTION: 0x0052E7E0 ECBase::ECDynArray<float >::At
+
 template <class T> static __forceinline size_t InlineVectorSize(const std::vector<T> *v)
 {
     return (VC8VectorFirst(*v) == 0 ? 0 : VC8VectorLast(*v) - VC8VectorFirst(*v));
@@ -156,6 +159,12 @@ __forceinline int WriteTypedArrayElement(CVirtualMachineStack *stack, ScriptArra
 struct WStringBox
 {
     ECBase::ECString str;
+    WStringBox()
+    {
+    }
+    WStringBox(const WStringBox &other) : str(other.str)
+    {
+    }
 };
 
 extern const unsigned int DAT_00AF046C;
@@ -412,6 +421,43 @@ void CVirtualMachine::SetCommandImplementer(CVirtualMachineCmdImplementer *imple
     {
         implementer->InitializeCommands();
     }
+}
+
+template <>
+__forceinline ScriptArrayRef<ScriptArray::IntArray>::ScriptArrayRef(const ScriptArrayRef &other)
+    : elements(other.elements), refCount(other.refCount)
+{
+    ++*refCount;
+}
+template <>
+__forceinline ScriptArrayRef<ScriptArray::FloatArray>::ScriptArrayRef(const ScriptArrayRef &other)
+    : elements(other.elements), refCount(other.refCount)
+{
+    ++*refCount;
+}
+template <>
+__forceinline ScriptArrayRef<ScriptArray::ObjectArray>::ScriptArrayRef(const ScriptArrayRef &other)
+    : elements(other.elements), refCount(other.refCount)
+{
+    ++*refCount;
+}
+template <>
+__forceinline ScriptArrayRef<ScriptArray::StringArray>::ScriptArrayRef(const ScriptArrayRef &other)
+    : elements(other.elements), refCount(other.refCount)
+{
+    ++*refCount;
+}
+template <>
+__forceinline ScriptArrayRef<ScriptArray::ResourceArray>::ScriptArrayRef(const ScriptArrayRef &other)
+    : elements(other.elements), refCount(other.refCount)
+{
+    ++*refCount;
+}
+template <>
+__forceinline ScriptArrayRef<ScriptArray::StructureArray>::ScriptArrayRef(const ScriptArrayRef &other)
+    : elements(other.elements), refCount(other.refCount)
+{
+    ++*refCount;
 }
 
 // FUNCTION: 0x00A2D260
@@ -719,6 +765,10 @@ void CVirtualMachine::RunDebugSession(void *programCounter)
 }
 
 // From src/Scripting/0x00A2DB10_ScriptStackValue_ScriptStackValue.cpp
+// FUNCTION: 0x00A2DA80 ECBase::ECDynArray<char>::At
+// FUNCTION: 0x00A2DAB0 ECBase::ECDynArray<std::basic_string<wchar_t,std::char_traits<wchar_t>,ECMemory::StringAllocator<wchar_t> > *>::At
+// FUNCTION: 0x00A2DAE0 ECBase::ECDynArray<ECBase::ECString *>::At
+
 // FUNCTION: 0x00A2DB10
 void ScriptStackValue::Init(int tag, void *source, CVirtualMachineStack *ownerStack)
 {
@@ -868,6 +918,8 @@ ScriptArray::ScriptArray(int structureType, const StructureArray *source)
     structures = new ScriptArrayRef<StructureArray>(new StructureArray(*source));
 }
 
+// FUNCTION: 0x00A2E710 ECBase::ECDynArray<ECBase::ECString *>::DeleteAll
+
 // FUNCTION: 0x00A2E830
 ScriptArray::~ScriptArray()
 {
@@ -996,6 +1048,8 @@ void ScriptCache::Preload(ECBase::ECString *name)
 }
 
 // From src/Scripting/0x00A2F140_CVirtualMachine_StackPushNewArray.cpp
+// FUNCTION: 0x00A2F130 ECBase::ECDynArray<Resources>::Clear
+
 // FUNCTION: 0x00A2F140
 int CVirtualMachine::StackPushNewArray(int arrayType)
 {
@@ -3032,15 +3086,3 @@ ScriptVariableNames *CVirtualMachine::GetDword_0x0()
 {
     return variableNames;
 }
-
-// FUNCTION: 0x0052E7E0 ECBase::ECDynArray<float >::At
-
-// FUNCTION: 0x00A2DA80 ECBase::ECDynArray<char>::At
-
-// FUNCTION: 0x00A2DAB0 ECBase::ECDynArray<std::basic_string<wchar_t,std::char_traits<wchar_t>,ECMemory::StringAllocator<wchar_t> > *>::At
-
-// FUNCTION: 0x00A2DAE0 ECBase::ECDynArray<ECBase::ECString *>::At
-
-// FUNCTION: 0x00A2E710 ECBase::ECDynArray<ECBase::ECString *>::DeleteAll
-
-// FUNCTION: 0x00A2F130 ECBase::ECDynArray<Resources>::Clear

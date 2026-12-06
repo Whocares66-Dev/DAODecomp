@@ -3,7 +3,7 @@
 // (GOG boundary: immediately after CGameObject.obj at 0x00A582E0, immediately before
 // RIMTreeManager::SendRimLoaded at 0x00A583F0 in src/Resources/RIMTree.cpp).
 
-#include "PCH/GamePCH.h"
+#include "PCH/CorePCH.h"
 #include "ECBase/ECString.h"
 #include "RimLoadedMessage.h"
 #include "RimUnloadedMessage.h"

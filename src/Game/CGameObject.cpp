@@ -1,6 +1,6 @@
 // The original translation unit of the object 0x00A57F70..0x00A58300 (tools/tu_map.py), functions in exe order.
 
-#include "PCH/GamePCH.h"
+#include "PCH/CorePCH.h"
 #include "CGameObject.h"
 #include "EC/GameObjectProxy.h"
 #include "CGameObjectArray.h"
@@ -25,6 +25,13 @@ extern const unsigned char DAT_00B59407 = 0x12;
 extern const unsigned char DAT_00B59408 = 0x13;
 extern const bool DAT_00B59409 = false;
 extern const int DAT_00B5940C = -1;
+
+template <>
+int SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
+                         SmartData::ObserverNotification>::Get() const throw();
+template <>
+unsigned int SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage,
+                                  SmartData::ObserverNotification>::Get() const throw();
 
 // From src/Game/0x00A57F70_CGameObject_GetDebugString.cpp
 // FUNCTION: 0x00A57F70

@@ -30,6 +30,10 @@
 extern ECBase::ECString g_emptyString;
 
 // Externally defined container specializations (reduces redundant COMDATs and fixes COFF wave order).
+namespace std
+{
+template <> void basic_string<wchar_t, char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::resize(size_type);
+}
 template <> int ECBase::ECDynArray<ECBase::ECString>::IndexOf(const ECBase::ECString &);
 template <> bool ECBase::ECDynArray<ECBase::ECString>::Contains(const ECBase::ECString &);
 template <> ECBase::ECDynArray<ECBase::ECString>::ECDynArray(unsigned int);
@@ -48,14 +52,6 @@ static __forceinline int NodeLength(const ECBase::ECString &tree, AnimBase *self
     int r = (int)(node->GetClipLength((ECBase::ECString *)name, &tree) * 1000.0);
     return r;
 }
-
-static __forceinline void SetNamedAnimation(AnimBase *self, int animId, float blend, const ECBase::ECString &name,
-                                            const ECBase::ECString &treeName)
-{
-    self->SetCurrentAnimation(animId, 1.0f, blend, 0.0f, (void *)&name, (void *)&treeName, true);
-}
-
-template __declspec(noinline) void ECBase::PoolString::resize(ECBase::PoolString::size_type);
 
 static __forceinline void SetVector4Array(Graphics::IRenderableNode *node, const ECBase::ECString &name, void *values)
 {
@@ -1896,6 +1892,12 @@ void AnimBase::SetCurrentAnimation(int animId, float speed, float blend, float s
     this->blend = blend;
     SetNextAnimationIfNotLooping(animId);
     PlayCurrentAnimation(startOffset, startRootMotion);
+}
+
+static __forceinline void SetNamedAnimation(AnimBase *self, int animId, float blend, const ECBase::ECString &name,
+                                            const ECBase::ECString &treeName)
+{
+    self->SetCurrentAnimation(animId, 1.0f, blend, 0.0f, (void *)&name, (void *)&treeName, true);
 }
 
 // From src/Animation/0x00A5FDA0_AnimBase_ReapplyCurrentAnimation.cpp

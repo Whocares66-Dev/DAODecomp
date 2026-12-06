@@ -2,6 +2,7 @@
 #include "Renderer/PerspectiveCamera.h"
 #include "Graphics/ICamera.h"
 #include "Renderer/ICameraInternal.h"
+#include "Math/Vector3f.h"
 #include <Math/Plane.h>
 #include <xmmintrin.h>
 #include "EclipseGame.h"

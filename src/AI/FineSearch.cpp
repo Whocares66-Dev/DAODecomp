@@ -7,6 +7,7 @@
 #include "Pathfinding/FineSearchBase.h"
 #include "Pathfinding/SearchEnvironment.h"
 #include "Pathfinding/Grid.h"
+#include "Math/Vector3f.h"
 #include "EC/ITimer.h"
 #include <stddef.h>
 

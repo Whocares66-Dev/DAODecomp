@@ -817,7 +817,8 @@ int Pathfinding::Pathfinder::CutCornersInWindow(Path *state, Path *path, float s
 int Pathfinding::Pathfinder::CornerPass(Path *s, Path **holder)
 {
     int before = RangeCount((*holder)->waypoints);
-    int more = CutCornersInWindow(s, *holder, 1.5f, (unsigned char *)&more);
+    static const float s_cutCornerSize = 1.5f;
+    int more = CutCornersInWindow(s, *holder, s_cutCornerSize, (unsigned char *)&more);
     s->cornerPassCount = s->cornerPassCount + 1;
     s->smoothedThroughIndex = s->smoothedThroughIndex + (RangeCount((*holder)->waypoints) - before);
     s->collapseEndIndex = s->collapseEndIndex + (RangeCount((*holder)->waypoints) - before);
