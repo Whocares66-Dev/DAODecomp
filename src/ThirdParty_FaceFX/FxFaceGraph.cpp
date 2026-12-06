@@ -233,13 +233,20 @@ void FxFaceGraph::Relink(bool clear)
     }
 }
 
+template <> inline FxArray<FxFaceGraphNodeHashEntry>::FxArray(DefaultConstruct)
+{
+    data = 0;
+    capacity = 0;
+    count = 0;
+}
+
 // FUNCTION: 0x00A15960
 void DestroyNodeGroups(FxFaceGraphNodeGroup *first, FxFaceGraphNodeGroup *last)
 {
     for (; first != last; ++first)
     {
         if (first)
-            first->~FxFaceGraphNodeGroup();
+            first->FxFaceGraphNodeGroup::~FxFaceGraphNodeGroup();
     }
 }
 
@@ -349,7 +356,7 @@ void FxArray<FxUnknown_00A09060::Entry>::DestroyRange16(FxUnknown_00A09060::Entr
 {
     for (; first != end; ++first)
         if (first)
-            first->~Entry();
+            first->FxUnknown_00A09060::Entry::~Entry();
 }
 
 // FUNCTION: 0x00A15EE0

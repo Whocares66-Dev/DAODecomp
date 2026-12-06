@@ -424,6 +424,20 @@ void FxCompiledFaceGraph::Update(float time, FxArray<FxChannelNodeState> *states
     *updated = true;
 }
 
+static inline void SwapUserPropPtr(FxFaceGraphNodeUserProperty *&a, FxFaceGraphNodeUserProperty *&b)
+{
+    FxFaceGraphNodeUserProperty *tmp = a;
+    a = b;
+    b = tmp;
+}
+
+static inline void SwapCompiledUint(unsigned int &a, unsigned int &b)
+{
+    unsigned int tmp = a;
+    a = b;
+    b = tmp;
+}
+
 // FUNCTION: 0x00A1A6E0
 template <> void FxArray<FxFaceGraphNodeUserProperty>::Reserve(unsigned int n)
 {
@@ -437,9 +451,9 @@ template <> void FxArray<FxFaceGraphNodeUserProperty>::Reserve(unsigned int n)
             new (destination) FxFaceGraphNodeUserProperty(*source);
             ++pending.count;
         }
-        FxSwap(data, pending.data);
-        FxSwap(capacity, pending.capacity);
-        FxSwap(count, pending.count);
+        SwapUserPropPtr(data, pending.data);
+        SwapCompiledUint(capacity, pending.capacity);
+        SwapCompiledUint(count, pending.count);
     }
 }
 
@@ -754,6 +768,13 @@ template <> void FxArray<FxCompiledFaceGraphLink>::Clear()
     data = 0;
     count = 0;
     capacity = 0;
+}
+
+template <> inline FxArray<FxCompiledFaceGraphLink>::FxArray(DefaultConstruct)
+{
+    data = 0;
+    capacity = 0;
+    count = 0;
 }
 
 // FUNCTION: 0x00A1B290

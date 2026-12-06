@@ -323,6 +323,20 @@ int FxActorInstance::Tick(double time, float position)
     return result;
 }
 
+static inline void SwapChannelPtr(FxChannelNodeState *&a, FxChannelNodeState *&b)
+{
+    FxChannelNodeState *tmp = a;
+    a = b;
+    b = tmp;
+}
+
+static inline void SwapChannelUint(unsigned int &a, unsigned int &b)
+{
+    unsigned int tmp = a;
+    a = b;
+    b = tmp;
+}
+
 // FUNCTION: 0x00A0BE50
 template <> void FxArray<FxChannelNodeState>::Reserve(unsigned int newCapacity)
 {
@@ -335,9 +349,9 @@ template <> void FxArray<FxChannelNodeState>::Reserve(unsigned int newCapacity)
             FxChannelNodeState *destination = pending.data + pending.count;
             new (destination) FxChannelNodeState(*source);
         }
-        FxSwap(data, pending.data);
-        FxSwap(capacity, pending.capacity);
-        FxSwap(count, pending.count);
+        SwapChannelPtr(data, pending.data);
+        SwapChannelUint(capacity, pending.capacity);
+        SwapChannelUint(count, pending.count);
     }
 }
 
@@ -355,9 +369,9 @@ template <> void FxArray<FxChannelNodeState>::PushBack(const FxChannelNodeState 
         }
         new (replacement.data + replacement.count) FxChannelNodeState(item);
         ++replacement.count;
-        FxSwap(data, replacement.data);
-        FxSwap(capacity, replacement.capacity);
-        FxSwap(count, replacement.count);
+        SwapChannelPtr(data, replacement.data);
+        SwapChannelUint(capacity, replacement.capacity);
+        SwapChannelUint(count, replacement.count);
     }
     else
     {

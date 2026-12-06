@@ -250,43 +250,6 @@ void CClientExoApp::DestroyInstance()
     }
 }
 
-template <>
-inline __declspec(noinline) std::pair<std::list<ECFileAccess::DirectoryEntry>::iterator, bool>::pair()
-    : first(), second()
-{
-}
-
-typedef ECBase::ECList<ECFileAccess::DirectoryEntry> AppDirectoryList;
-
-template <> inline __declspec(noinline) ECFileAccess::DirectoryEntry *AppDirectoryList::front(Cursor *cursor)
-{
-    if (empty())
-    {
-        cursor->second = false;
-        return &defaultValue;
-    }
-    cursor->first = begin();
-    cursor->second = true;
-    return &*cursor->first;
-}
-
-template <> inline __declspec(noinline) ECFileAccess::DirectoryEntry *AppDirectoryList::GetNext(Cursor *cursor)
-{
-    if (cursor->second)
-    {
-        ++cursor->first;
-        if (cursor->first == end())
-        {
-            cursor->second = false;
-        }
-        else
-        {
-            return &*cursor->first;
-        }
-    }
-    return &defaultValue;
-}
-
 // FUNCTION: 0x005D44F0
 bool CClientExoApp::InitializeGUISounds()
 {
@@ -349,7 +312,7 @@ void CClientExoApp::NewSaveGame()
     SaveGame *old = saveGame;
     if (old != 0)
     {
-        old->~SaveGame();
+        old->SaveGame::~SaveGame();
         ::operator delete(old);
         saveGame = 0;
     }
@@ -364,7 +327,7 @@ void CClientExoApp::DeleteSaveGame()
     SaveGame *sg = saveGame;
     if (sg != 0)
     {
-        sg->~SaveGame();
+        sg->SaveGame::~SaveGame();
         ::operator delete(sg);
         saveGame = 0;
     }
@@ -465,9 +428,11 @@ int CClientExoApp::LoadModuleResources(const ECBase::ECString & /*moduleName*/)
 // FUNCTION: 0x005D5290
 int CClientExoApp::UnloadModuleResources()
 {
-    if (this->graphicsDriver != 0)
+    GraphicsDriver *gd = this->graphicsDriver;
+    if (gd != 0)
     {
-        delete this->graphicsDriver;
+        gd->GraphicsDriver::~GraphicsDriver();
+        ::operator delete(gd);
         this->graphicsDriver = 0;
     }
     CProjectileManager *pm = this->projectileManager;
@@ -808,127 +773,6 @@ void *CClientExoApp::GetAreaOfEffectObjectById(unsigned int id)
     if (r == DAT_00B59409 && obj != 0 && obj->objectType == DAT_00B59401)
     {
         return obj->AsAreaOfEffectObject();
-    }
-    return 0;
-}
-
-// From src/App/0x005D5BE0_CClientExoApp_GetObjectById.cpp
-// FUNCTION: 0x005D5BE0
-CCObject *CClientExoApp::GetObjectById(unsigned int id)
-{
-    CGameObject *obj = 0;
-    unsigned char r = objectArray->GetGameObject(id, (int *)&obj);
-    if (r == DAT_00B59409 && obj != 0)
-    {
-        return obj->AsObject();
-    }
-    return 0;
-}
-
-// From src/App/0x005D5C20_CClientExoApp_GetItemPossessorById.cpp
-// FUNCTION: 0x005D5C20
-ItemPossessor *CClientExoApp::GetItemPossessorById(unsigned int id)
-{
-    CGameObject *obj = 0;
-    unsigned char r = objectArray->GetGameObject(id, (int *)&obj);
-    if (r == DAT_00B59409 && obj != 0)
-    {
-        return static_cast<ItemPossessor *>(obj->GetItemContainer());
-    }
-    return 0;
-}
-
-// From src/App/0x005D5C60_CClientExoApp_GetWayPointById.cpp
-// FUNCTION: 0x005D5C60
-void *CClientExoApp::GetWayPointById(unsigned int id)
-{
-    CGameObject *obj = 0;
-    unsigned char r = objectArray->GetGameObject(id, (int *)&obj);
-    if (r == DAT_00B59409 && obj != 0)
-    {
-        return obj->AsWayPoint();
-    }
-    return 0;
-}
-
-// From src/App/0x005D5CA0_CClientExoApp_GetControlledCreatureId.cpp
-// FUNCTION: 0x005D5CA0
-int CClientExoApp::GetControlledCreatureId()
-{
-    if (player != 0)
-    {
-        return player->controlledId;
-    }
-    return -1;
-}
-
-// From src/App/0x005D5CC0_CClientExoApp_GetControlledCreature.cpp
-// FUNCTION: 0x005D5CC0
-CCCreature *CClientExoApp::GetControlledCreature()
-{
-    return GetCreatureById(GetControlledCreatureId());
-}
-
-// From src/App/0x005D5CD0_CClientExoApp_GetControlledCreatureAreaId.cpp
-// FUNCTION: 0x005D5CD0
-unsigned int CClientExoApp::GetControlledCreatureAreaId()
-{
-    unsigned int r = 0xffffffff;
-    CCCreature *c = GetControlledCreature();
-    if (c != 0)
-    {
-        r = c->areaId;
-    }
-    return r;
-}
-
-// From src/App/0x005D5CF0_CClientExoApp_BuildModuleFolder.cpp
-// FUNCTION: 0x005D5CF0
-ECBase::ECString CClientExoApp::BuildModuleFolder(const ECBase::ECString &alias, int module)
-{
-    ECBase::ECString result;
-    ModuleResourceManager *m = moduleResourceManager;
-    if (m != 0)
-    {
-        result = BuildModulePath(m->loadedModuleName, module);
-        if (alias != L"")
-        {
-            result.append(ECFileAccess::Aliases::Get()->Find(alias));
-        }
-        else
-        {
-            result.append(L"\\");
-        }
-    }
-    return result;
-}
-
-// From src/App/0x005D5E70_CClientExoApp_GetGameMode.cpp
-// FUNCTION: 0x005D5E70
-int CClientExoApp::GetGameMode()
-{
-    if (gameModeController != 0)
-    {
-        return gameModeController->GetGameMode();
-    }
-    return -1;
-}
-
-// From src/App/0x005D5E90_CClientExoApp_SetGameMode.cpp
-// FUNCTION: 0x005D5E90
-void CClientExoApp::SetGameMode(int mode, int force, void *data)
-{
-    gameModeController->SetGameMode(mode, force, static_cast<GameModeData *>(data));
-}
-
-// From src/App/0x005D5EA0_CClientExoApp_GetLoadingData.cpp
-// FUNCTION: 0x005D5EA0
-void *CClientExoApp::GetLoadingData()
-{
-    GameModeLoading *info = static_cast<GameModeLoading *>(gameModeController->modes[9]);
-    if (info != 0)
-    {
-        return info->state;
     }
     return 0;
 }
@@ -1385,8 +1229,7 @@ void CClientExoApp::UnloadModule()
     GroupHostility *gh = groupHostility;
     if (gh != 0)
     {
-        gh->~GroupHostility();
-        ::operator delete(gh);
+        delete gh;
         groupHostility = 0;
     }
     if (GetLoadingData() != 0)
@@ -1466,22 +1309,6 @@ void CClientExoApp::RemakeTreeBounds()
 }
 
 // From src/App/0x005D6C40_CClientExoApp_RaiseModulePresave.cpp
-// FUNCTION: 0x005D7FC0
-bool CClientExoApp::BeginSave(int slot, int kind, void *name, unsigned int flag)
-{
-    if (saveGame == 0)
-    {
-        NewSaveGame();
-    }
-    *reinterpret_cast<unsigned __int64 *>(saveGame) = Clock::Microseconds();
-    RaiseModulePresave();
-    void *data = new GameModeLoadingData(3, slot, kind, name, (void *)flag);
-    SetGameMode(9, 1, data);
-    return true;
-}
-
-// From src/App/0x005D81C0_CClientExoApp_SetTimeScale.cpp
-
 // FUNCTION: 0x005D6C40
 void CClientExoApp::RaiseModulePresave()
 {
@@ -1502,6 +1329,148 @@ void CClientExoApp::RaiseModulePresave()
     }
 }
 
+// FUNCTION: 0x005D7010
+template <>
+void *SmartData::Attribute<unsigned int, ExplicitObjectIDMemberLookup, SmartData::InternalStorage,
+                           SmartData::ObserverNotification>::FindMember(unsigned int id)
+{
+    CCObject *object = g_clientExoApp->GetObjectById(id);
+    if (object != 0)
+    {
+        return static_cast<IAttribute *>(object);
+    }
+    return &SmartData::g_nullAttribute;
+}
+
+// FUNCTION: 0x005D7040
+template <>
+bool SmartData::Attribute<unsigned int, ExplicitObjectIDMemberLookup, SmartData::InternalStorage,
+                          SmartData::ObserverNotification>::HasMember(unsigned int id)
+{
+    return g_clientExoApp->GetObjectById(id) != 0;
+}
+
+// From src/App/0x005D5BE0_CClientExoApp_GetObjectById.cpp
+// FUNCTION: 0x005D5BE0
+CCObject *CClientExoApp::GetObjectById(unsigned int id)
+{
+    CGameObject *obj = 0;
+    unsigned char r = objectArray->GetGameObject(id, (int *)&obj);
+    if (r == DAT_00B59409 && obj != 0)
+    {
+        return obj->AsObject();
+    }
+    return 0;
+}
+
+// From src/App/0x005D5C20_CClientExoApp_GetItemPossessorById.cpp
+// FUNCTION: 0x005D5C20
+ItemPossessor *CClientExoApp::GetItemPossessorById(unsigned int id)
+{
+    CGameObject *obj = 0;
+    unsigned char r = objectArray->GetGameObject(id, (int *)&obj);
+    if (r == DAT_00B59409 && obj != 0)
+    {
+        return static_cast<ItemPossessor *>(obj->GetItemContainer());
+    }
+    return 0;
+}
+
+// From src/App/0x005D5C60_CClientExoApp_GetWayPointById.cpp
+// FUNCTION: 0x005D5C60
+void *CClientExoApp::GetWayPointById(unsigned int id)
+{
+    CGameObject *obj = 0;
+    unsigned char r = objectArray->GetGameObject(id, (int *)&obj);
+    if (r == DAT_00B59409 && obj != 0)
+    {
+        return obj->AsWayPoint();
+    }
+    return 0;
+}
+
+// From src/App/0x005D5CA0_CClientExoApp_GetControlledCreatureId.cpp
+// FUNCTION: 0x005D5CA0
+int CClientExoApp::GetControlledCreatureId()
+{
+    if (player != 0)
+    {
+        return player->controlledId;
+    }
+    return -1;
+}
+
+// From src/App/0x005D5CC0_CClientExoApp_GetControlledCreature.cpp
+// FUNCTION: 0x005D5CC0
+CCCreature *CClientExoApp::GetControlledCreature()
+{
+    return GetCreatureById(GetControlledCreatureId());
+}
+
+// From src/App/0x005D5CD0_CClientExoApp_GetControlledCreatureAreaId.cpp
+// FUNCTION: 0x005D5CD0
+unsigned int CClientExoApp::GetControlledCreatureAreaId()
+{
+    unsigned int r = 0xffffffff;
+    CCCreature *c = GetControlledCreature();
+    if (c != 0)
+    {
+        r = c->areaId;
+    }
+    return r;
+}
+
+// From src/App/0x005D5CF0_CClientExoApp_BuildModuleFolder.cpp
+// FUNCTION: 0x005D5CF0
+ECBase::ECString CClientExoApp::BuildModuleFolder(const ECBase::ECString &alias, int module)
+{
+    ECBase::ECString result;
+    ModuleResourceManager *m = moduleResourceManager;
+    if (m != 0)
+    {
+        result = BuildModulePath(m->loadedModuleName, module);
+        if (alias != L"")
+        {
+            result.append(ECFileAccess::Aliases::Get()->Find(alias));
+        }
+        else
+        {
+            result.append(L"\\");
+        }
+    }
+    return result;
+}
+
+// From src/App/0x005D5E70_CClientExoApp_GetGameMode.cpp
+// FUNCTION: 0x005D5E70
+int CClientExoApp::GetGameMode()
+{
+    if (gameModeController != 0)
+    {
+        return gameModeController->GetGameMode();
+    }
+    return -1;
+}
+
+// From src/App/0x005D5E90_CClientExoApp_SetGameMode.cpp
+// FUNCTION: 0x005D5E90
+void CClientExoApp::SetGameMode(int mode, int force, void *data)
+{
+    gameModeController->SetGameMode(mode, force, static_cast<GameModeData *>(data));
+}
+
+// From src/App/0x005D5EA0_CClientExoApp_GetLoadingData.cpp
+// FUNCTION: 0x005D5EA0
+void *CClientExoApp::GetLoadingData()
+{
+    GameModeLoading *info = static_cast<GameModeLoading *>(gameModeController->modes[9]);
+    if (info != 0)
+    {
+        return info->state;
+    }
+    return 0;
+}
+
 // From src/App/0x005D6D10_CClientExoApp_RefreshAreaCreatureLightSubsets.cpp
 // FUNCTION: 0x005D6D90
 ModuleInfo::ModuleInfo(const ECBase::ECString &name, const ECBase::ECString &displayName,
@@ -1516,7 +1485,43 @@ ModuleInfo::ModuleInfo(const ECBase::ECString &name, const ECBase::ECString &dis
 // From src/World/0x005D6F90_ModuleInfo_ModuleInfo.cpp
 // FUNCTION: 0x005D6F90 ModuleInfo::~ModuleInfo
 
+template <>
+inline __declspec(noinline) std::pair<std::list<ECFileAccess::DirectoryEntry>::iterator, bool>::pair()
+    : first(), second()
+{
+}
+
+typedef ECBase::ECList<ECFileAccess::DirectoryEntry> AppDirectoryList;
+
 // FUNCTION: 0x005D7080 ECBase::ECList<?>::front
+template <> inline __declspec(noinline) ECFileAccess::DirectoryEntry *AppDirectoryList::front(Cursor *cursor)
+{
+    if (empty())
+    {
+        cursor->second = false;
+        return &defaultValue;
+    }
+    cursor->first = begin();
+    cursor->second = true;
+    return &*cursor->first;
+}
+
+template <> inline __declspec(noinline) ECFileAccess::DirectoryEntry *AppDirectoryList::GetNext(Cursor *cursor)
+{
+    if (cursor->second)
+    {
+        ++cursor->first;
+        if (cursor->first == end())
+        {
+            cursor->second = false;
+        }
+        else
+        {
+            return &*cursor->first;
+        }
+    }
+    return &defaultValue;
+}
 
 // From src/App/0x005D7180_CClientExoApp_ShutdownGame.cpp
 // FUNCTION: 0x005D7840
@@ -1626,6 +1631,21 @@ ModuleInfo *CClientExoApp::LoadModuleInfoFromCif(const ECBase::ECString &path, E
 }
 
 // From src/App/0x005D7FC0_CClientExoApp_BeginSave.cpp
+// FUNCTION: 0x005D7FC0
+bool CClientExoApp::BeginSave(int slot, int kind, void *name, unsigned int flag)
+{
+    if (saveGame == 0)
+    {
+        NewSaveGame();
+    }
+    *reinterpret_cast<unsigned __int64 *>(saveGame) = Clock::Microseconds();
+    RaiseModulePresave();
+    void *data = new GameModeLoadingData(3, slot, kind, name, (void *)flag);
+    SetGameMode(9, 1, data);
+    return true;
+}
+
+// From src/App/0x005D81C0_CClientExoApp_SetTimeScale.cpp
 // FUNCTION: 0x005D81C0
 void CClientExoApp::SetTimeScale(float target, float duration, unsigned int id)
 {
@@ -1722,7 +1742,6 @@ CClientExoApp::~CClientExoApp()
 // From src/App/0x005D94E0_CClientExoApp_GetClassInfo.cpp
 // FUNCTION: 0x005D9540 SmartData::Attribute<ECBase::ECDynArray<ModuleInfo*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
-// From src/App/0x005D95C0_CClientExoApp_LoadModule.cpp
 // FUNCTION: 0x005DC3A0
 void CClientExoApp::RegisterClass()
 {
@@ -1889,9 +1908,7 @@ void CClientExoApp::ReturnToStartMenu(int showCredits)
     }
 }
 
-// From
-// src/App/0x005DD5A0_CClientExoApp_PlayStartupMoviesOrReturnToStartMenu.cpp
-
+// From src/App/0x005D95C0_CClientExoApp_LoadModule.cpp
 // FUNCTION: 0x005D95C0
 int CClientExoApp::LoadModule(ECBase::ECString name, unsigned int a8)
 {
@@ -2482,7 +2499,6 @@ SmartData::SmartObject *CClientExoApp::Clone()
 // FUNCTION: 0x005DC2C0 MessageFactoryRegistry::RegisterText<LoadModuleSkipUnauthorizedMessage>
 
 // FUNCTION: 0x005DCCA0 ECBase::ECDynArray<AddInRecord>::ECDynArray
-template ECBase::ECDynArray<AddInRecord>::ECDynArray(const ECDynArray &);
 
 // FUNCTION: 0x005DCD00
 void CClientExoApp::RefreshModuleInfoList(void *moduleInfoList)
@@ -2554,7 +2570,6 @@ void CClientExoApp::RefreshModuleInfoList(void *moduleInfoList)
     }
 }
 
-// From src/App/0x005DD310_CClientExoApp_ReturnToStartMenu.cpp
 extern const unsigned char DAT_00B588D6;
 
 // FUNCTION: 0x00AD01C0 `dynamic initializer for 'DAT_00c327f0''
@@ -2565,27 +2580,6 @@ int DAT_00c327f0 = DAT_00B588D6;
 SmartData::Attribute<unsigned int, ExplicitObjectIDMemberLookup> CClientExoApp::s_objectsRoot;
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
-
-// FUNCTION: 0x005D7010
-template <>
-void *SmartData::Attribute<unsigned int, ExplicitObjectIDMemberLookup, SmartData::InternalStorage,
-                           SmartData::ObserverNotification>::FindMember(unsigned int id)
-{
-    CCObject *object = g_clientExoApp->GetObjectById(id);
-    if (object != 0)
-    {
-        return static_cast<IAttribute *>(object);
-    }
-    return &SmartData::g_nullAttribute;
-}
-
-// FUNCTION: 0x005D7040
-template <>
-bool SmartData::Attribute<unsigned int, ExplicitObjectIDMemberLookup, SmartData::InternalStorage,
-                          SmartData::ObserverNotification>::HasMember(unsigned int id)
-{
-    return g_clientExoApp->GetObjectById(id) != 0;
-}
 
 // FUNCTION: 0x005D8420
 template <>

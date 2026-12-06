@@ -115,9 +115,13 @@ void FUN_00A0A210()
 {
     if (!FxActor::actorList)
     {
-        FxActor::actorList = static_cast<FxList<FxActor *> *>(FxAlloc(sizeof(FxList<FxActor *>)));
-        if (FxActor::actorList)
-            new (FxActor::actorList) FxList<FxActor *>;
+        FxList<FxActor *> *list = static_cast<FxList<FxActor *> *>(FxAlloc(sizeof(FxList<FxActor *>)));
+        FxActor::actorList = list;
+        if (list)
+        {
+            list->head = 0;
+            list->count = 0;
+        }
     }
 }
 
@@ -216,6 +220,18 @@ template <> void FxList<FxActorInstance *>::PushBack(FxActorInstance *const &val
     ++count;
 }
 
+static inline void SerializeAnimGroup(FxAnimGroup *element, FxArchive &arc)
+{
+    element->Serialize(arc);
+}
+
+static inline void SwapActorUint(unsigned int &a, unsigned int &b)
+{
+    unsigned int tmp = a;
+    a = b;
+    b = tmp;
+}
+
 // FUNCTION: 0x00A0A390
 template <> FxArchive &FxArray<FxAnimGroup>::Serialize(FxArchive &arc)
 {
@@ -231,7 +247,7 @@ template <> FxArchive &FxArray<FxAnimGroup>::Serialize(FxArchive &arc)
     if (saving)
     {
         for (unsigned int i = 0; i < length; ++i)
-            SerializeArrayElement(data + i, arc);
+            SerializeAnimGroup(data + i, arc);
     }
     if (!saving)
     {
@@ -253,7 +269,7 @@ template <> FxArchive &FxArray<FxAnimGroup>::Serialize(FxArchive &arc)
         data = pending.data;
         _WriteBarrier();
         pending.data = oldData;
-        FxSwap(capacity, pending.capacity);
+        SwapActorUint(capacity, pending.capacity);
         unsigned int oldCount = count;
         count = length;
         pending.count = oldCount;
@@ -261,39 +277,7 @@ template <> FxArchive &FxArray<FxAnimGroup>::Serialize(FxArchive &arc)
     return arc;
 }
 
-// FUNCTION: 0x00A0A4F0
-FxAnimGroupList::Iterator FxAnimGroupList::Insert(const FxAnimGroup &group, Iterator position)
-{
-    FxAnimGroupNode *node = static_cast<FxAnimGroupNode *>(FxAlloc(sizeof(FxAnimGroupNode)));
-    FxAnimGroupNode *previous = position.node->prev;
-    {
-        FxAnimGroupNode copy(group, position.node, previous);
-        FxAnimGroupNode::CopyConstruct(node, copy);
-    }
-    node->prev->next = node;
-    node->next->prev = node;
-    _ReadWriteBarrier();
-    ++count;
-    return Iterator(node);
-}
-
-// FUNCTION: 0x00A0A5A0
-template <> void FxList<FxActor *>::RemoveAll()
-{
-    if (head)
-    {
-        FxListNode<FxActor *> *node = head->next;
-        while (node != head)
-        {
-            FxListNode<FxActor *> *old = node;
-            node = node->next;
-            FxFree(old, sizeof(*old));
-        }
-        FxFree(head, sizeof(*head));
-        head = 0;
-        count = 0;
-    }
-}
+template <> void FxList<FxActor *>::RemoveAll();
 
 // FUNCTION: 0x00A0A5F0 OC3Ent::Face::FxArray<OC3Ent::Face::FxAnimGroup>::~FxArray
 
@@ -336,6 +320,30 @@ bool FxActor::AddActor(FxActor *actor)
         return true;
     }
     return false;
+}
+
+static __forceinline void DestroyActors(FxList<FxActor *> *actors)
+{
+    if (actors)
+    {
+        actors->RemoveAll();
+        if (actors->head)
+        {
+            FxFree(actors->head, sizeof(*actors->head));
+            actors->head = 0;
+        }
+    }
+    FxFree(FxActor::actorList, sizeof(*actors));
+    FxActor::actorList = 0;
+}
+
+void FUN_00A0A7A0();
+
+// FUNCTION: 0x00A0B4D0
+void FUN_00A0B4D0()
+{
+    FUN_00A0A7A0();
+    DestroyActors(FxActor::actorList);
 }
 
 // FUNCTION: 0x00A0A7A0
@@ -420,6 +428,40 @@ bool FxActor::MountAnimSet(const FxAnimSet &animSet, int *result)
     if (result)
         *result = 0;
     return false;
+}
+
+// FUNCTION: 0x00A0A4F0
+FxAnimGroupList::Iterator FxAnimGroupList::Insert(const FxAnimGroup &group, Iterator position)
+{
+    FxAnimGroupNode *node = static_cast<FxAnimGroupNode *>(FxAlloc(sizeof(FxAnimGroupNode)));
+    FxAnimGroupNode *previous = position.node->prev;
+    {
+        FxAnimGroupNode copy(group, position.node, previous);
+        FxAnimGroupNode::CopyConstruct(node, copy);
+    }
+    node->prev->next = node;
+    node->next->prev = node;
+    _ReadWriteBarrier();
+    ++count;
+    return Iterator(node);
+}
+
+// FUNCTION: 0x00A0A5A0
+template <> void FxList<FxActor *>::RemoveAll()
+{
+    if (head)
+    {
+        FxListNode<FxActor *> *node = head->next;
+        while (node != head)
+        {
+            FxListNode<FxActor *> *old = node;
+            node = node->next;
+            FxFree(old, sizeof(*old));
+        }
+        FxFree(head, sizeof(*head));
+        head = 0;
+        count = 0;
+    }
 }
 
 // FUNCTION: 0x00A0AAF0
@@ -544,7 +586,7 @@ void FxActor::Serialize(FxArchive &arc)
 // FUNCTION: 0x00A0AEF0
 void __fastcall DestroyAnimGroupList(FxAnimGroupList *list)
 {
-    list->~FxAnimGroupList();
+    list->FxAnimGroupList::~FxAnimGroupList();
 }
 
 // FUNCTION: 0x00A0AF20
@@ -600,13 +642,33 @@ found:
     {
         it->prev->next = it->next;
         it->next->prev = it->prev;
-        it->~FxAnimGroupNode();
+        it->FxAnimGroupNode::~FxAnimGroupNode();
         FxFree(it, sizeof(FxAnimGroupNode));
         --animGroupList.count;
     }
     if (result)
         *result = 3;
     return true;
+}
+
+FxClass *FUN_00A0B410();
+
+// FUNCTION: 0x00A0B520
+FxClass *FxActor::vf00()
+{
+    FxClass *type = g_fxActorClass;
+    if (!type)
+        g_fxActorClass = type = FUN_00A0B410();
+    return type;
+}
+
+// FUNCTION: 0x00A0B540
+void FxActor::vf04()
+{
+    FxClass *type = g_fxActorClass;
+    if (!type)
+        g_fxActorClass = type = FUN_00A0B410();
+    type->GetCurrentVersion();
 }
 
 // FUNCTION: 0x00A0B3A0
@@ -626,46 +688,6 @@ FxClass *FUN_00A0B410()
 
 // Emitted with the FxActor vftable.
 // FUNCTION: 0x00A0B4A0 OC3Ent::Face::FxActor::`scalar deleting destructor'
-
-static __forceinline void DestroyActors(FxList<FxActor *> *actors)
-{
-    if (actors)
-    {
-        actors->RemoveAll();
-        if (actors->head)
-        {
-            FxFree(actors->head, sizeof(*actors->head));
-            actors->head = 0;
-        }
-    }
-    FxFree(FxActor::actorList, sizeof(*actors));
-    FxActor::actorList = 0;
-}
-
-// FUNCTION: 0x00A0B4D0
-void FUN_00A0B4D0()
-{
-    FUN_00A0A7A0();
-    DestroyActors(FxActor::actorList);
-}
-
-// FUNCTION: 0x00A0B520
-FxClass *FxActor::vf00()
-{
-    FxClass *type = g_fxActorClass;
-    if (!type)
-        g_fxActorClass = type = FUN_00A0B410();
-    return type;
-}
-
-// FUNCTION: 0x00A0B540
-void FxActor::vf04()
-{
-    FxClass *type = g_fxActorClass;
-    if (!type)
-        g_fxActorClass = type = FUN_00A0B410();
-    type->GetCurrentVersion();
-}
 
 } // namespace Face
 } // namespace OC3Ent

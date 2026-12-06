@@ -1,4 +1,4 @@
-#include "OC3Ent/Face/FxCompiledFaceGraph.h"
+#include <new>
 
 namespace OC3Ent
 {

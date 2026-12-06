@@ -375,6 +375,13 @@ void FxFaceGraphNode::AddUserProperty(const FxFaceGraphNodeUserProperty &propert
         userProperties.PushBack(property);
 }
 
+template <> inline FxArray<FxFaceGraphNode *>::FxArray(unsigned int length)
+{
+    data = length ? static_cast<FxFaceGraphNode **>(FxAlloc(length * sizeof(FxFaceGraphNode *))) : 0;
+    capacity = length;
+    count = 0;
+}
+
 // FUNCTION: 0x00A14790
 FxFaceGraphNode::FxFaceGraphNode()
     : hasBeenVisited(false), minVal(0.0f), maxVal(1.0f), inputOp(0), links(0u), nodes(0u), flag34(true),

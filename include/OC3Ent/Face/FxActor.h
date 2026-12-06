@@ -65,7 +65,7 @@ class FxAnimGroupList
         Clear();
         if (head)
         {
-            head->~FxAnimGroupNode();
+            head->FxAnimGroupNode::~FxAnimGroupNode();
             FxFree(head, sizeof(FxAnimGroupNode));
             head = 0;
         }

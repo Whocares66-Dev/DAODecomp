@@ -11,29 +11,6 @@ namespace Face
 FxClass *g_fxAnimSetClass;
 extern FxClass *g_fxNamedObjectClass;
 
-// FUNCTION: 0x00A0B640
-void FxAnimSet::Serialize(FxArchive &arc)
-{
-    FxNamedObject::Serialize(arc);
-    arc.SerializeClassVersion("FxAnimSet", 0, 0);
-    arc << owningActorName << animGroup;
-}
-
-// FUNCTION: 0x00A0B680
-FxObject *FUN_00A0B680()
-{
-    return new FxAnimSet;
-}
-
-// FUNCTION: 0x00A0B6F0
-FxClass *FUN_00A0B6F0()
-{
-    return new FxClass("FxAnimSet", 0,
-                       g_fxNamedObjectClass ? g_fxNamedObjectClass
-                                            : (g_fxNamedObjectClass = FxNamedObject::ConstructClassDesc()),
-                       sizeof(FxAnimSet), FUN_00A0B680);
-}
-
 // FUNCTION: 0x00A0B560
 FxAnimSet::FxAnimSet()
 {
@@ -44,7 +21,17 @@ FxAnimSet::~FxAnimSet()
 {
 }
 
+// FUNCTION: 0x00A0B640
+void FxAnimSet::Serialize(FxArchive &arc)
+{
+    FxNamedObject::Serialize(arc);
+    arc.SerializeClassVersion("FxAnimSet", 0, 0);
+    arc << owningActorName << animGroup;
+}
+
 // FUNCTION: 0x00A0B780 OC3Ent::Face::FxAnimSet::`scalar deleting destructor'
+
+FxClass *FUN_00A0B6F0();
 
 // FUNCTION: 0x00A0B7A0
 FxClass *FxAnimSet::vf00()
@@ -62,6 +49,21 @@ void FxAnimSet::vf04()
     if (!type)
         g_fxAnimSetClass = type = FUN_00A0B6F0();
     type->GetCurrentVersion();
+}
+
+// FUNCTION: 0x00A0B680
+FxObject *FUN_00A0B680()
+{
+    return new FxAnimSet;
+}
+
+// FUNCTION: 0x00A0B6F0
+FxClass *FUN_00A0B6F0()
+{
+    return new FxClass("FxAnimSet", 0,
+                       g_fxNamedObjectClass ? g_fxNamedObjectClass
+                                            : (g_fxNamedObjectClass = FxNamedObject::ConstructClassDesc()),
+                       sizeof(FxAnimSet), FUN_00A0B680);
 }
 
 // Folded with Stub::GetAddress_0xC at 0x00403C70.

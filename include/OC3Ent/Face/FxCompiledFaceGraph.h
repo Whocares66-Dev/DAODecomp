@@ -8,6 +8,8 @@
 #include "OC3Ent/Face/FxString.h"
 #include "OC3Ent/Face/FxName.h"
 
+#include "OC3Ent/Face/FxFaceGraphHashEntries.h"
+
 namespace OC3Ent
 {
 namespace Face
@@ -141,32 +143,6 @@ struct FxCompiledNodeType
     int type;
     const char *name;
     FxObject *(*create)(); // the node class's create function (none for the two engine-side node types)
-};
-
-struct FxCompiledHashEntry
-{
-    __forceinline FxCompiledHashEntry()
-    {
-    }
-    __forceinline FxCompiledHashEntry(const FxString &k, const unsigned int &v)
-        : key(k, FxString::CopyBuffer()), value(v)
-    {
-    }
-    FxString key;
-    unsigned int value;
-};
-
-struct FxCompiledHashBucket
-{
-    FxCompiledHashEntry *data;
-    unsigned int capacity;
-    unsigned int count;
-
-    explicit FxCompiledHashBucket(unsigned int = 0) : data(0), capacity(0), count(0) // closure 0x00A09440
-    {
-    }
-    ~FxCompiledHashBucket();                                             // 0x00A09450
-    __declspec(noalias) void PushBack(const FxCompiledHashEntry &entry); // 0x00A15D40
 };
 
 struct FxCompiledFaceGraphHash : public FxHashTable

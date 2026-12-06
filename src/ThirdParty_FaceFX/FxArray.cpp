@@ -6,8 +6,7 @@
 //   FxCompiledFaceGraph.cpp / FxFaceGraph.cpp they change the hashes' Insert (0x00A16010 keeps esi = 0 across the
 //   append), which then no longer fold.
 #include "OC3Ent/Face/FxBone.h"
-#include "OC3Ent/Face/FxCompiledFaceGraph.h"
-#include "OC3Ent/Face/FxFaceGraph.h"
+#include "OC3Ent/Face/FxFaceGraphHashEntries.h"
 #include "OC3Ent/Face/FxUnknown_00A09060.h"
 #include <new>
 
