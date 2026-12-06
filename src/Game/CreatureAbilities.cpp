@@ -160,6 +160,20 @@ static __forceinline std::vector<AbilityInstance *>::size_type AbilityInstanceVe
     __pragma(inline_depth(255)) return n;
 }
 
+template __declspec(noinline) void std::list<Destroyer::DestroyerHelperBase *>::push_back(
+    Destroyer::DestroyerHelperBase *const &);
+
+namespace Destroyer
+{
+// FUNCTION: 0x0062A100
+template <class T> void DestroyerHelper<T>::Destroy()
+{
+    delete instance;
+}
+} // namespace Destroyer
+
+template class Destroyer::DestroyerHelper<AbilityInstance>;
+
 // FUNCTION: 0x0062A1B0
 void AbilityInstance::ReadItemDisplay(AbilityInstance *instance, ResRef *itemTemplate)
 {
@@ -856,6 +870,20 @@ void AbilityTreeNode::FreeChildren(char keepBuffer)
         nodes.resize(0, 0);
     }
 }
+
+namespace Destroyer
+{
+__forceinline void Add(std::list<DestroyerHelperBase *> *helpers, DestroyerHelperBase *helper)
+{
+    helpers->push_back(helper);
+}
+
+// FUNCTION: 0x0062CF10
+void __fastcall AddAbilityInstance(std::list<DestroyerHelperBase *> *helpers, void *, AbilityInstance *instance)
+{
+    Add(helpers, new DestroyerHelper<AbilityInstance>(instance));
+}
+} // namespace Destroyer
 
 // FUNCTION: 0x0062CF60
 void CreatureAbilities::RemoveAbility(int abilityId, int type, void *tag)
