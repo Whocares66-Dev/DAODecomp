@@ -21,70 +21,32 @@ extern CClientOptions *g_ClientOptions;
 
 extern CRules *g_rules;
 
-// The executable calls this instantiation out of line.
-template __declspec(noinline) void std::list<unsigned int>::push_back(const unsigned int &);
-
-template __declspec(noinline) __declspec(noalias) std::pair<std::list<unsigned int>::iterator, bool>::pair();
-
-template <> __declspec(noalias) unsigned int *ECBase::ECList<unsigned int>::GetFirst(Cursor *cursor);
-
-template <> __declspec(noalias) unsigned int *ECBase::ECList<unsigned int>::GetNext_0xC(Cursor *cursor);
-
-static __forceinline unsigned int &CurrentBindingIndex(Input::BindingList *list,
-                                                       const Input::BindingList::Cursor *__restrict cursor)
-{
-    if (cursor->second)
-        return *cursor->first;
-    return list->defaultValue;
-}
-
 #include "LocString.h"
 #define INPUTWORD_SET_MOUSE(obj, val)                                                                                  \
     ((obj).SetMouse(&static_cast<const unsigned int &>(static_cast<unsigned int>(val))))
 #define INPUTWORD_SET_KEYBOARD(obj, val)                                                                               \
     ((obj).SetKeyboard(&static_cast<const unsigned int &>(static_cast<unsigned int>(val))))
 #include "Gff4/Block.h"
-#include "CBWCBlowFish/Block.h"
-#include "Data/StructAccessor.h"
-#include "Gff4/File.h"
 #include "Quaternion.h"
-#include "Map.h"
 #include "ECMemory/Pools.h"
 #include "dao_vc8_intrin.h"
 #include <string.h>
 #include <stdlib.h>
 #include <wchar.h>
 
-// GFF4 primitive field type codes (low 16 bits of a type word).
+MapWithDescriptor DAT_00c35a34((LocString()));
+MapWithDescriptor DAT_00c35a6c((LocString()));
+MapWithDescriptor DAT_00c35aa4((LocString()));
+MapWithDescriptor DAT_00c35adc((LocString()));
 
-namespace
-{
-enum FieldTypeCode
-{
-    kFieldTypeString = 14
-};
-
-} // namespace
-
-namespace Data
-{
-float __cdecl ReadFloatAtOffset(void *buffer, unsigned int offset);
-
-}
-
-namespace Gff4
-{
-ECBase::ECString __cdecl ReadChildString(void *block, unsigned int offset);
-
-void *__cdecl CopyFloatVector4At(void *out, void *data, int offset);
-
-void *__cdecl CopyVector3(void *out, void *block, unsigned int offset);
-
-unsigned int __cdecl ReadUint32(void *block, unsigned int offset);
-
-} // namespace Gff4
-
-template __declspec(noinline) Map<unsigned int, Gff4::Block *>::Map(Gff4::Block *); // 0x004DC000
+// FUNCTION: 0x00AD17C0 `dynamic initializer for 'DAT_00c35a34''
+// FUNCTION: 0x00AD17F0 `dynamic initializer for 'DAT_00c35a6c''
+// FUNCTION: 0x00AD1820 `dynamic initializer for 'DAT_00c35aa4''
+// FUNCTION: 0x00AD1850 `dynamic initializer for 'DAT_00c35adc''
+// FUNCTION: 0x00AD72C0 `dynamic atexit destructor for 'DAT_00c35a34''
+// FUNCTION: 0x00AD72D0 `dynamic atexit destructor for 'DAT_00c35a6c''
+// FUNCTION: 0x00AD72E0 `dynamic atexit destructor for 'DAT_00c35aa4''
+// FUNCTION: 0x00AD72F0 `dynamic atexit destructor for 'DAT_00c35adc''
 
 // FUNCTION: 0x006DC880
 void Input::AllowModes(const ECBase::ECString &text, const ECBase::ECString *names, unsigned int count)
@@ -1088,58 +1050,8 @@ void Input::ResetKeys()
     }
 }
 
-typedef ECBase::ECHashMap<int, Input::BindingList>::Base InputBindingMap;
-
-typedef stdext::_Hmap_traits<int, Input::BindingList, InputBindingMap::key_compare, InputBindingMap::allocator_type,
-                             false>
-    InputBindingMapTraits;
-
-// Folded ICF bodies for unsigned int list/queue operations (0x004DF670, 0x0071C190, 0x007D7B80).
-template <> inline __declspec(noinline) unsigned int *ECBase::ECList<unsigned int>::GetFirst(Cursor *cursor)
-{
-    if (empty())
-    {
-        cursor->second = false;
-        return &defaultValue;
-    }
-    cursor->first = begin();
-    cursor->second = true;
-    return &*cursor->first;
-}
-
-template <> inline __declspec(noinline) unsigned int *ECBase::ECList<unsigned int>::GetNext_0xC(Cursor *cursor)
-{
-    if (cursor->second)
-    {
-        ++cursor->first;
-        if (cursor->first == end())
-        {
-            cursor->second = false;
-        }
-        else
-        {
-            return &*cursor->first;
-        }
-    }
-    return &defaultValue;
-}
-
 // FUNCTION: 0x006EACE0
 void Gff4::Block::WriteUInt16(unsigned int offset, unsigned short *value)
 {
     *(unsigned short *)((unsigned char *)this->data + offset) = *value;
 }
-
-MapWithDescriptor DAT_00c35a34((LocString()));
-MapWithDescriptor DAT_00c35a6c((LocString()));
-MapWithDescriptor DAT_00c35aa4((LocString()));
-MapWithDescriptor DAT_00c35adc((LocString()));
-
-// FUNCTION: 0x00AD17C0 `dynamic initializer for 'DAT_00c35a34''
-// FUNCTION: 0x00AD17F0 `dynamic initializer for 'DAT_00c35a6c''
-// FUNCTION: 0x00AD1820 `dynamic initializer for 'DAT_00c35aa4''
-// FUNCTION: 0x00AD1850 `dynamic initializer for 'DAT_00c35adc''
-// FUNCTION: 0x00AD72C0 `dynamic atexit destructor for 'DAT_00c35a34''
-// FUNCTION: 0x00AD72D0 `dynamic atexit destructor for 'DAT_00c35a6c''
-// FUNCTION: 0x00AD72E0 `dynamic atexit destructor for 'DAT_00c35aa4''
-// FUNCTION: 0x00AD72F0 `dynamic atexit destructor for 'DAT_00c35adc''

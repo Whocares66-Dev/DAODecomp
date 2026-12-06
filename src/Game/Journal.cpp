@@ -2606,6 +2606,7 @@ PlotDestinationMap::~PlotDestinationMap()
 {
 }
 
+// FUNCTION: 0x006F4CD0 MessageFactoryRegistry::RegisterText<SetActiveQuestMessage>
 // FUNCTION: 0x006F6350
 Journal::Journal()
     : plotList(ECBase::ECDynArray<JournalEntry *>(0)), completedPlots(ECBase::ECDynArray<JournalEntry *>(0)),
