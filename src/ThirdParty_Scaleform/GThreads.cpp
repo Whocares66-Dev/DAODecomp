@@ -852,12 +852,6 @@ GWaitable *GSemaphore::CreateWaitableIncrement(SInt count)
     return new GSemaphoreWaitableIncrement(this, count);
 }
 
-// The exe folds this with GSemaphore::GetAcquireInterface (0x00417280).
-GAcquireInterface *GSemaphoreWaitableIncrement::GetAcquireInterface()
-{
-    return this;
-}
-
 // FUNCTION: 0x00507270
 bool GEvent::IsSignaled() const
 {

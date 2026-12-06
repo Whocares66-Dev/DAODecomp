@@ -231,27 +231,7 @@ GFILEFile *FUN_0041CA90(const char *path, int flags, int permissions)
     return new GFILEFile(path, flags, permissions);
 }
 
-// Shared ICF stubs (0x0041F050, 0x00522FE0, 0x009601A0, 0x00916BC0, 0x0041BD20).
-const char *GFILEFile::GetFilePath()
-{
-    return Name;
-}
-
-SInt64 GFILEFile::LGetLength()
-{
-    return GetLength();
-}
-
-SInt GFILEFile::GetErrorCode()
-{
-    return ErrorCode;
-}
-
-SInt64 GFILEFile::LSeek(SInt64 offset, SInt origin)
-{
-    return Seek(SInt(offset), origin);
-}
-
+// Shared ICF stub (0x0041BD20, folded with GBufferedFile::CopyFromStream).
 SInt GFILEFile::CopyFromStream(GFile *stream, SInt count)
 {
     UByte buffer[0x4000];
