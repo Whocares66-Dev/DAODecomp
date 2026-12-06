@@ -23,17 +23,6 @@ static __forceinline GPtr<GASArrayObject> NewArray(GASEnvironment *env, const GA
     return *static_cast<GASArrayObject *>(env->OperatorNew(env->GetGC()->pGlobal, name));
 }
 
-GASArraySortOnFunctor::GASArraySortOnFunctor(GASObjectInterface *pThis, const GTL::garray_cc<GASString> &fieldArray,
-                                             const GTL::garray<int> &flagsArray, GASEnvironment *env, const GFxLog *log)
-    : This(pThis), FieldArray(&fieldArray), Env(env), LogPtr(log)
-{
-    FunctorArray.resize(flagsArray.size());
-    for (UPInt i = 0; i < FunctorArray.size(); ++i)
-    {
-        FunctorArray[i] = GASArraySortFunctor(pThis, flagsArray[i], GASFunctionRef(), env, log);
-    }
-}
-
 // FUNCTION: 0x009B5D80
 GASRecursionGuard::~GASRecursionGuard()
 {
@@ -302,8 +291,6 @@ const char *GASArrayObject::GetTextValue(GASEnvironment *pEnv) const
 
 // Copying a GASArraySortOnFunctor (sortOn) copies its per-field comparators.
 // FUNCTION: 0x009B6780 std::garray_base<GASArraySortFunctor,std::garray<GASArraySortFunctor> >::operator=
-template void GTL::garray_base<GASArraySortFunctor, GTL::garray<GASArraySortFunctor> >::operator=(
-    const GTL::garray_base<GASArraySortFunctor, GTL::garray<GASArraySortFunctor> > &);
 
 // FUNCTION: 0x009B67F0
 void GASArrayObject::Resize(int newSize)
@@ -735,7 +722,17 @@ int GASArraySortFunctor::Compare(const GASValue *aArg, const GASValue *bArg) con
     return 0;
 }
 
-// FUNCTION: 0x009B7790 GASArraySortOnFunctor::GASArraySortOnFunctor
+// FUNCTION: 0x009B7790
+GASArraySortOnFunctor::GASArraySortOnFunctor(GASObjectInterface *pThis, const GTL::garray_cc<GASString> &fieldArray,
+                                             const GTL::garray<int> &flagsArray, GASEnvironment *env, const GFxLog *log)
+    : This(pThis), FieldArray(&fieldArray), Env(env), LogPtr(log)
+{
+    FunctorArray.resize(flagsArray.size());
+    for (UPInt i = 0; i < FunctorArray.size(); ++i)
+    {
+        FunctorArray[i] = GASArraySortFunctor(pThis, flagsArray[i], GASFunctionRef(), env, log);
+    }
+}
 
 // FUNCTION: 0x009B7880
 int GASArraySortOnFunctor::Compare(const GASValue *a, const GASValue *b) const

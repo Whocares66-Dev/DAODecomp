@@ -850,7 +850,6 @@ bool operator==(GFxTextStyleKey a, GFxTextStyleKey b)
 }
 
 // FUNCTION: 0x009A9BA0 std::garray<GFxCSSValue<char> >::resize_impl
-template void GTL::garray<GFxCSSValue<char> >::resize_impl(UPInt);
 
 // FUNCTION: 0x009A9C50 std::ghash_node<GFxTextStyleKey,GFxTextStyle *,GFxTextStyleKey::HashFunctor>::operator==
 template bool GFxTextStyleNode::operator== <GFxTextStyleKey>(const GFxTextStyleKey &) const;
@@ -860,8 +859,6 @@ template void GTL::ghashset_entry<GFxTextStyleNode, GFxTextStyleNode::node_hashf
 
 // Applies a display mode (inline, block or none) to each style.
 // FUNCTION: 0x009A9CE0 std::ghashset_entry<GFxTextStyleKey>::ghashset_entry
-template GTL::ghashset_entry<GFxTextStyleNode, GFxTextStyleNode::node_hashf>::ghashset_entry(
-    const GTL::ghashset_entry<GFxTextStyleNode, GFxTextStyleNode::node_hashf> &);
 
 // FUNCTION: 0x009A9D20
 template <>

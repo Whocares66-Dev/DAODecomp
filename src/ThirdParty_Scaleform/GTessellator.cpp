@@ -553,15 +553,12 @@ template <class ElementsArray> struct GTessBaseLineIterator
 // FUNCTION: 0x009E4AF0 GPodBVector<GTessellator::BaseLineType,4>::allocateBlock
 
 // FUNCTION: 0x009E4B60 GPodBVector<GTessellator::MonotoneType,6>::allocateBlock
-template void GPodBVector<GTessellator::MonotoneType, 6>::allocateBlock(unsigned);
 
 // FUNCTION: 0x009E4BD0 GPodBVector<GTessellator::MonoVertexType,10>::allocateBlock
-template void GPodBVector<GTessellator::MonoVertexType, 10>::allocateBlock(unsigned);
 
 // FUNCTION: 0x009E4C40 GPodBVector<unsigned int,8>::allocateBlock
 
 // FUNCTION: 0x009E4CB0 GPodBVector<GTessellator::TriangleType,10>::allocateBlock
-template void GPodBVector<GTessellator::TriangleType, 10>::allocateBlock(unsigned);
 
 // FUNCTION: 0x009E4D20 GAlg::InsertionSort<GPodBVector<GTessellator::IntersectionType,6>,bool (__cdecl*)(GTessellator::IntersectionType const &,GTessellator::IntersectionType const &)>
 

@@ -51,7 +51,6 @@ Float GSTDCALL GFxFontPackParams::GetTextureGlyphMaxHeight(const GFxFontResource
 // FUNCTION: 0x00979600 GFxFontGlyphPacker::GlyphInfo::GlyphInfo
 
 // FUNCTION: 0x00979670 GPodBVector<GRectPacker::RectType,8>::allocateBlock
-template void GPodBVector<GRectPacker::RectType, 8>::allocateBlock(unsigned);
 
 // FUNCTION: 0x009796E0 std::garray<GFxFontGlyphPacker::GlyphInfo>::resize_impl
 // FUNCTION: 0x00979750 std::ghash_set::set_raw_capacity
@@ -149,7 +148,6 @@ void GFxFontGlyphPacker::generateTextures(GTL::garray<GlyphInfo> *glyphs, UInt n
 }
 
 // FUNCTION: 0x00979F00 GPodBVector<GRectPacker::RectType,8>::add
-template void GPodBVector<GRectPacker::RectType, 8>::add(const GRectPacker::RectType &);
 
 // FUNCTION: 0x00979F50 std::ghash_set::add
 

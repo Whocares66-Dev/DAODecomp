@@ -83,7 +83,6 @@ void GFxGlyphFitter::computeBounds()
 }
 
 // FUNCTION: 0x009F1100 GPodBVector<GFxGlyphFitter::VertexType,6>::allocateBlock
-template void GPodBVector<GFxGlyphFitter::VertexType>::allocateBlock(unsigned);
 
 // FUNCTION: 0x009F1170
 void GFxGlyphFitter::detectEvents(FitDir dirArg)
@@ -161,7 +160,6 @@ void GFxGlyphFitter::detectEvents(FitDir dirArg)
 }
 
 // FUNCTION: 0x009F13B0 GPodBVector<GFxGlyphFitter::VertexType,6>::add
-template void GPodBVector<GFxGlyphFitter::VertexType>::add(const GFxGlyphFitter::VertexType &);
 
 // FUNCTION: 0x009F13E0
 void GFxGlyphFitter::MoveTo(int xArg, int yArg)

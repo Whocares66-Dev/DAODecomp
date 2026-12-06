@@ -1000,13 +1000,6 @@ void FUN_00945EC0(float x0, float y0, float x1, float y1, float x2, float y2, fl
 
 static const float g_gfxDefaultCurveError = 100.0f;
 
-#pragma inline_depth(0)
-GRenderer::FillTexture *EmitGRenderer_FillTextureCtor(void *mem)
-{
-    return ::new (mem) GRenderer::FillTexture();
-}
-
-#pragma inline_depth()
 // FUNCTION: 0x00945FA0
 void GFxShapeCharacterDef::ApplyScale9Grid(GCompoundShape *shapeArg, const GFxScale9GridInfo &sgArg)
 {
@@ -3790,7 +3783,7 @@ GFxShapeNoStyles::GFxShapeNoStyles(UInt pageSize) : PathAllocator(pageSize), Pat
 }
 
 // FUNCTION: 0x0094C3B0
-const UByte *GFxShapeNoStyles::vf16() const
+inline const UByte *GFxShapeNoStyles::vf16() const
 {
     return reinterpret_cast<const UByte *>(&Paths);
 }
@@ -4022,7 +4015,7 @@ GFxPathPacker::GFxPathPacker()
 }
 
 // FUNCTION: 0x0094CA80
-bool GFxConstShapeNoStyles::DefPointTestLocal(const GPointF &pt, bool testShape, const GFxCharacter *pinst) const
+inline bool GFxConstShapeNoStyles::DefPointTestLocal(const GPointF &pt, bool testShape, const GFxCharacter *pinst) const
 {
     return PointTestLocal(pt, testShape, pinst);
 }
@@ -4030,7 +4023,7 @@ bool GFxConstShapeNoStyles::DefPointTestLocal(const GPointF &pt, bool testShape,
 // Virtual slot 3 thunk of GFxShapeNoStyles forwarding to
 // GFxShapeNoStyles::DefPointTestLocal (0x0094C720).
 // FUNCTION: 0x0094CA90
-bool GFxShapeNoStyles::DefPointTestLocal(const GPointF &pt, bool testShape, const GFxCharacter *pinst) const
+inline bool GFxShapeNoStyles::DefPointTestLocal(const GPointF &pt, bool testShape, const GFxCharacter *pinst) const
 {
     return PointTestLocal(pt, testShape, pinst);
 }
@@ -4050,7 +4043,7 @@ GFxConstShapeWithStyles::GFxConstShapeWithStyles() throw()
 }
 
 // FUNCTION: 0x0094CAF0
-const GFxFillStyle *GFxConstShapeWithStyles::vf10_00944580(UInt *count) const
+inline const GFxFillStyle *GFxConstShapeWithStyles::vf10_00944580(UInt *count) const
 {
     *count = FillStylesNum;
     return pFillStyles;
@@ -4060,15 +4053,15 @@ const GFxFillStyle *GFxConstShapeWithStyles::vf10_00944580(UInt *count) const
 #pragma intrinsic(_ReadWriteBarrier)
 
 // FUNCTION: 0x0094CB00
-const GFxLineStyle *GFxConstShapeWithStyles::vf11_00944580(UInt *count) const
+inline const GFxLineStyle *GFxConstShapeWithStyles::vf11_00944580(UInt *count) const
 {
     *count = LineStylesNum;
     return pLineStyles;
 }
 
 // FUNCTION: 0x0094CB10
-void GFxConstShapeWithStyles::vf13_00944590(const GFxFillStyle **fills, UInt *fillCount, const GFxLineStyle **lines,
-                                            UInt *lineCount) const
+inline void GFxConstShapeWithStyles::vf13_00944590(const GFxFillStyle **fills, UInt *fillCount,
+                                                   const GFxLineStyle **lines, UInt *lineCount) const
 {
     *fills = pFillStyles;
     *fillCount = FillStylesNum;
@@ -4077,7 +4070,7 @@ void GFxConstShapeWithStyles::vf13_00944590(const GFxFillStyle **fills, UInt *fi
 }
 
 // FUNCTION: 0x0094CB40
-void GFxConstShapeWithStyles::vf12_009445C0(GFxDisplayParams *params) const
+inline void GFxConstShapeWithStyles::vf12_009445C0(GFxDisplayParams *params) const
 {
     params->pFillStyles = pFillStyles;
     params->pLineStyles = pLineStyles;
@@ -4086,13 +4079,13 @@ void GFxConstShapeWithStyles::vf12_009445C0(GFxDisplayParams *params) const
 }
 
 // FUNCTION: 0x0094CB60
-void GFxConstShapeWithStyles::vf14_00455850(Float value)
+inline void GFxConstShapeWithStyles::vf14_00455850(Float value)
 {
     MaxStrokeExtent = value;
 }
 
 // FUNCTION: 0x0094CB70
-void GFxConstShapeWithStyles::vf01_00948970(GRectF *__restrict out) const
+inline void GFxConstShapeWithStyles::vf01_00948970(GRectF *__restrict out) const
 {
     out->Left = RectBound.Left;
     out->Top = RectBound.Top;
@@ -4101,13 +4094,13 @@ void GFxConstShapeWithStyles::vf01_00948970(GRectF *__restrict out) const
 }
 
 // FUNCTION: 0x0094CB90
-void GFxConstShapeWithStyles::vf02_00455850(const GRectF *in)
+inline void GFxConstShapeWithStyles::vf02_00455850(const GRectF *in)
 {
     RectBound = *in;
 }
 
 // FUNCTION: 0x0094CBD0
-void *GFxConstShapeWithStyles::vf09_004137B0()
+inline void *GFxConstShapeWithStyles::vf09_004137B0()
 {
     if (!pCachedMeshesS9g)
         pCachedMeshesS9g = new GTL::garray<GFxMeshSet *>;
@@ -4169,19 +4162,19 @@ GFxShapeWithStyles::GFxShapeWithStyles(UInt pageSize)
 }
 
 // FUNCTION: 0x0094CD90
-void GFxShapeWithStyles::vf14_00455850(Float amount)
+inline void GFxShapeWithStyles::vf14_00455850(Float amount)
 {
     MaxStrokeExtent = amount;
 }
 
 // FUNCTION: 0x0094CDA0
-Float GFxShapeWithStyles::vf15_00948960() const
+inline Float GFxShapeWithStyles::vf15_00948960() const
 {
     return MaxStrokeExtent;
 }
 
 // FUNCTION: 0x0094CDB0
-const GFxFillStyle *GFxShapeWithStyles::vf10_00944580(UInt *count) const
+inline const GFxFillStyle *GFxShapeWithStyles::vf10_00944580(UInt *count) const
 {
     *count = FillStyles.size();
     return FillStyles.size() > 0 ? &FillStyles[0] : 0;
@@ -4194,15 +4187,15 @@ UInt GFxShapeCharacterDef::GetVersion() const
 }
 
 // FUNCTION: 0x0094CDD0
-const GFxLineStyle *GFxShapeWithStyles::vf11_00944580(UInt *count) const
+inline const GFxLineStyle *GFxShapeWithStyles::vf11_00944580(UInt *count) const
 {
     *count = LineStyles.size();
     return LineStyles.size() > 0 ? &LineStyles[0] : 0;
 }
 
 // FUNCTION: 0x0094CDF0
-void GFxShapeWithStyles::vf13_00944590(const GFxFillStyle **fills, UInt *fillCount, const GFxLineStyle **lines,
-                                       UInt *lineCount) const
+inline void GFxShapeWithStyles::vf13_00944590(const GFxFillStyle **fills, UInt *fillCount, const GFxLineStyle **lines,
+                                              UInt *lineCount) const
 {
     *fillCount = FillStyles.size();
     *lineCount = LineStyles.size();
@@ -4211,7 +4204,7 @@ void GFxShapeWithStyles::vf13_00944590(const GFxFillStyle **fills, UInt *fillCou
 }
 
 // FUNCTION: 0x0094CE40
-void GFxShapeWithStyles::vf12_009445C0(GFxDisplayParams *params) const
+inline void GFxShapeWithStyles::vf12_009445C0(GFxDisplayParams *params) const
 {
     params->FillStylesNum = (UInt)FillStyles.size();
     params->LineStylesNum = (UInt)LineStyles.size();
@@ -4220,7 +4213,7 @@ void GFxShapeWithStyles::vf12_009445C0(GFxDisplayParams *params) const
 }
 
 // FUNCTION: 0x0094CE80
-void GFxShapeWithStyles::vf01_00948970(GRectF *__restrict out) const
+inline void GFxShapeWithStyles::vf01_00948970(GRectF *__restrict out) const
 {
     out->Left = RectBound.Left;
     out->Top = RectBound.Top;
@@ -4229,7 +4222,7 @@ void GFxShapeWithStyles::vf01_00948970(GRectF *__restrict out) const
 }
 
 // FUNCTION: 0x0094CEB0
-void GFxShapeWithStyles::vf02_00455850(const GRectF *in)
+inline void GFxShapeWithStyles::vf02_00455850(const GRectF *in)
 {
     RectBound = *in;
 }
@@ -4241,7 +4234,7 @@ void FUN_0094D0E0(void *arrayArg);
 void __cdecl FUN_0094D0E0(void *);
 
 // FUNCTION: 0x0094CEF0
-void *GFxShapeWithStyles::vf09_004137B0()
+inline void *GFxShapeWithStyles::vf09_004137B0()
 {
     if (!pCachedMeshesS9g)
         pCachedMeshesS9g = new GTL::garray<GFxMeshSet *>;
@@ -4362,7 +4355,7 @@ GFxShapeWithStyles::~GFxShapeWithStyles()
 // FUNCTION: 0x0094D280 GFxShapeWithStyles::`scalar deleting destructor'
 
 // FUNCTION: 0x00A55CB0
-Float GFxConstShapeWithStyles::vf15_00948960() const
+inline Float GFxConstShapeWithStyles::vf15_00948960() const
 {
     return MaxStrokeExtent;
 }

@@ -121,7 +121,7 @@ GFxStaticTextCharacter::GFxStaticTextCharacter(GFxStaticTextCharacterDef *pdef, 
 // FUNCTION: 0x00943A50 GFxTextFieldParam::LoadFromTextFilter
 
 // FUNCTION: 0x00943AB0
-void GFxStaticTextCharacter::AdvanceFrame(bool nextFrame, Float)
+inline void GFxStaticTextCharacter::AdvanceFrame(bool nextFrame, Float)
 {
     if (nextFrame)
         Flags |= 2;
@@ -130,7 +130,7 @@ void GFxStaticTextCharacter::AdvanceFrame(bool nextFrame, Float)
 }
 
 // FUNCTION: 0x00943AE0
-void GFxStaticTextCharacter::SetFilters(const GFxTextFilter &f)
+inline void GFxStaticTextCharacter::SetFilters(const GFxTextFilter &f)
 {
     Filter = f;
 }
@@ -142,7 +142,7 @@ void GFxStaticTextCharacter::SetFilters(const GFxTextFilter &f)
 // Draws static text when its transformed bounds are visible or rendering is forced.
 // From src/ThirdParty_Scaleform/0x00943B80_FUN_00943B80.cpp
 // FUNCTION: 0x00943B80
-void GFxStaticTextCharacter::Display(GFxDisplayContext &context)
+inline void GFxStaticTextCharacter::Display(GFxDisplayContext &context)
 {
     GFxStaticTextCharacterDef *pdef = static_cast<GFxStaticTextCharacterDef *>(pDef);
     UInt32 paramStorage[sizeof(GFxTextFieldParam) / sizeof(UInt32)];

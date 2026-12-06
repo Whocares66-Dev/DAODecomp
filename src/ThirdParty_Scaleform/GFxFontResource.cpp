@@ -698,7 +698,7 @@ GFxFontResource::~GFxFontResource()
 
 // From src/ThirdParty_Scaleform/0x0095EB70_FUN_0095EB70.cpp
 // FUNCTION: 0x0095EB70
-size_t GFxSystemFontResourceKeyInterface::GetHashCode(GFxResourceKey::KeyHandle hdata) const
+inline size_t GFxSystemFontResourceKeyInterface::GetHashCode(GFxResourceKey::KeyHandle hdata) const
 {
     unsigned param_1 = (unsigned)hdata;
     unsigned mask = **(unsigned **)(param_1 + 0x14) & 0x7fffffff;
@@ -1415,17 +1415,16 @@ template <> void GFxCompactedFont<GPodVector<UByte> >::GlyphReader::ReadEdge(SIn
         pos = edgePos;
 }
 
+// FUNCTION: 0x00960CE0 std::ghash_set::set_raw_capacity
+
+// FUNCTION: 0x00960E10 std::ghash_set<std::ghash_node<unsigned short,unsigned short,std::gidentity_hash<unsigned short> >,std::ghash_node<unsigned short,unsigned short,std::gidentity_hash<unsigned short> >::node_hashf,std::ghash_node<unsigned short,unsigned short,std::gidentity_hash<unsigned short> >::node_althashf,std::ghashset_entry<std::ghash_node<unsigned short,unsigned short,std::gidentity_hash<unsigned short> >,std::ghash_node<unsigned short,unsigned short,std::gidentity_hash<unsigned short> >::node_hashf> >::find_index_core<unsigned short>
+
+// FUNCTION: 0x00960E70
 GImageInfoBase *GFxTextureGlyph::GetImageInfo(const GFxResourceBinding *bindingArg) const
 {
     GFxImageResource *imageResVar = (*bindingArg)[pImage];
     return imageResVar ? imageResVar->GetImageInfo() : 0;
 }
-
-// FUNCTION: 0x00960CE0 std::ghash_set::set_raw_capacity
-
-// FUNCTION: 0x00960E10 std::ghash_set<std::ghash_node<unsigned short,unsigned short,std::gidentity_hash<unsigned short> >,std::ghash_node<unsigned short,unsigned short,std::gidentity_hash<unsigned short> >::node_hashf,std::ghash_node<unsigned short,unsigned short,std::gidentity_hash<unsigned short> >::node_althashf,std::ghashset_entry<std::ghash_node<unsigned short,unsigned short,std::gidentity_hash<unsigned short> >,std::ghash_node<unsigned short,unsigned short,std::gidentity_hash<unsigned short> >::node_hashf> >::find_index_core<unsigned short>
-
-// FUNCTION: 0x00960E70 GFxTextureGlyph::GetImageInfo
 
 // FUNCTION: 0x00960ED0
 GFxFontDataCompactedSwf::GFxFontDataCompactedSwf() : Container(256), CompactedFont(Container), GlyphCount(0)
@@ -1678,19 +1677,6 @@ void GFxTextureGlyphData::VisitTextureGlyphs(TextureGlyphVisitor *visitorArg)
         visitorArg->Visit((UInt)iVar, &TextureGlyphs[iVar]);
 }
 
-void GFxTextureGlyphData::AddTexture(GFxResourceId textureIdArg, GFxImageResource *imageResArg)
-{
-    GFxResourcePtr<GFxImageResource> resVar = imageResArg;
-    GlyphsTextures.set(textureIdArg, resVar);
-}
-
-void GFxTextureGlyphData::AddTexture(GFxResourceId textureIdArg, const GFxResourceHandle &rhArg)
-{
-    GFxResourcePtr<GFxImageResource> resVar;
-    resVar.SetFromHandle(rhArg);
-    GlyphsTextures.set(textureIdArg, resVar);
-}
-
 void GFxTextureGlyphData::VisitTextures(TexturesVisitor *visitorArg, GFxResourceBinding *bindingArg)
 {
     GASSERT(visitorArg);
@@ -1702,11 +1688,6 @@ void GFxTextureGlyphData::VisitTextures(TexturesVisitor *visitorArg, GFxResource
         GASSERT(resVar->GetResourceType() == GFxResource::RT_Image);
         visitorArg->Visit(iterVar->first, (GFxImageResource *)resVar);
     }
-}
-
-bool EmitSystemFontResourceKeyEq(GFxSystemFontResourceKey &a, GFxSystemFontResourceKey &b)
-{
-    return a == b;
 }
 
 bool GFxFont::IsCJK(UInt16 codeArg)
@@ -2609,8 +2590,19 @@ void GFxFontResource::RemoveDisposeHandler(DisposeHandler *handlerArg)
     }
 }
 
-// FUNCTION: 0x00964CA0 GFxTextureGlyphData::AddTexture
+// FUNCTION: 0x00964CA0
+void GFxTextureGlyphData::AddTexture(GFxResourceId textureIdArg, GFxImageResource *imageResArg)
+{
+    GFxResourcePtr<GFxImageResource> resVar = imageResArg;
+    GlyphsTextures.set(textureIdArg, resVar);
+}
 
-// FUNCTION: 0x00964D00 GFxTextureGlyphData::AddTexture
+// FUNCTION: 0x00964D00
+void GFxTextureGlyphData::AddTexture(GFxResourceId textureIdArg, const GFxResourceHandle &rhArg)
+{
+    GFxResourcePtr<GFxImageResource> resVar;
+    resVar.SetFromHandle(rhArg);
+    GlyphsTextures.set(textureIdArg, resVar);
+}
 
 // FUNCTION: 0x00AD9090 `GFxTextureGlyphData::GetTextureGlyph'::`5'::`dynamic atexit destructor for 'dummyTextureGlyph''
