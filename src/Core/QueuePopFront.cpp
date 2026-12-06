@@ -39,7 +39,5 @@ template GraphicsStructures::ObjectNode *Core::ListQueue<GraphicsStructures::Obj
 template GraphicsStructures::ObjectNodeBlueprint *Core::ListQueue<
     GraphicsStructures::ObjectNodeBlueprint *>::PopFront();
 
-template unsigned int Core::ListQueue<unsigned int>::PopFront();
-
 // FUNCTION: 0x005671E0 Core::ListQueue<?>::PopFront
 template CAIEvent *Core::ListQueue<CAIEvent *>::PopFront();

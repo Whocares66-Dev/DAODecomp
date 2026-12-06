@@ -6836,3 +6836,29 @@ PooledVfx CCArea::s_emptyPooledVfx = PooledVfx();
 // FUNCTION: 0x006872A0 MessageFactoryRegistry::RegisterText<OnMinimapScaleChangedMessage>
 
 // FUNCTION: 0x006889D0 Map<RoomDoorKey,ECBase::ECDynArray<unsigned int> >::Map<RoomDoorKey,ECBase::ECDynArray<unsigned int> >
+
+// FUNCTION: 0x00680000 StringMap<int,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t> > >::FindOrDefault
+template int *StringMap<int>::FindOrDefault(const std::wstring &);
+
+// FUNCTION: 0x006807B0 Core::Vector::VectorReserveIfLarger<unsigned char>
+template <class T> void Core::Vector::VectorReserveIfLarger(unsigned int size)
+{
+    std::vector<T> &items = *reinterpret_cast<std::vector<T> *>(this);
+    if (size > items.size())
+    {
+        items.reserve(size);
+    }
+}
+template void Core::Vector::VectorReserveIfLarger<unsigned char>(unsigned int);
+
+// FUNCTION: 0x00680DE0
+template <> void Map<int, ECBase::ECDynArray<void *> *>::MapEraseDeleteVector(const int &key)
+{
+    Tree::iterator found;
+    found = entries.find(key);
+    if (found != entries.end())
+    {
+        delete found->second;
+        entries.erase(found);
+    }
+}

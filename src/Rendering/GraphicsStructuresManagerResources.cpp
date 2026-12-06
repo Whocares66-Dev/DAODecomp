@@ -647,3 +647,17 @@ void *GraphicsStructures::GraphicsStructuresManager::CreateMergeObjectDirect(voi
 // FUNCTION: 0x00574D70 ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint>>::Back
 
 // FUNCTION: 0x00574CB0 ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructures::Mesh>>::Back
+
+// FUNCTION: 0x00572810 Multithreading::SynchSafePointer<GraphicsStructures::Morph>::MakeStrong
+template <> void Multithreading::SynchSafePointer<GraphicsStructures::Morph>::MakeStrong()
+{
+    if (weak == true)
+    {
+        GraphicsStructures::Morph *t = target;
+        weak = false;
+        if (t != 0)
+        {
+            t->AcquireStrong();
+        }
+    }
+}

@@ -5,6 +5,8 @@
 #include "Graphics/Material.h"
 #include "Graphics/MaterialSemantic.h"
 #include "Graphics/MaterialTechnique.h"
+#include "Multithreading/ScopedLock.h"
+#include "Multithreading/SynchSafePointerList.h"
 
 // the folded zero-initialising constructor 0x005389F0
 Graphics::TechniquePassState::TechniquePassState()
@@ -263,4 +265,26 @@ Graphics::MaterialSemantic *Graphics::Material::GetDefaultSemantic()
 bool Graphics::Material::IsValid()
 {
     return isValid;
+}
+
+template <> bool std::vector<Multithreading::SynchSafePointer<void> *>::empty() const;
+
+// FUNCTION: 0x00503670
+template <> Multithreading::SynchSafePointerList<Graphics::Material>::SynchSafePointerList()
+{
+    this->strongCount = 0;
+}
+
+// FUNCTION: 0x005036C0
+template <> Multithreading::SynchSafePointerList<Graphics::Material>::~SynchSafePointerList()
+{
+    Multithreading::SynchSafePointerList<Graphics::Material> *self = this;
+    Multithreading::ScopedLock lock(&self->mutex, false);
+    lock.Lock(-1);
+    ECBase::ECDynArray<Multithreading::SynchSafePointer<void> *> *v = &self->holders;
+    while (!v->empty())
+    {
+        ((Multithreading::SynchSafePointer<Graphics::Material> *)v->Back())->operator=(0);
+        v = &self->holders;
+    }
 }

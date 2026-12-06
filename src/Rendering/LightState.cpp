@@ -20,6 +20,11 @@
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
 #include <stddef.h>
+#include "Renderer/LightGroup.h"
+#include "Renderer/LightList.h"
+#include <vector>
+#include "General/SafePointerList.h"
+#include "General/SafePointer.h"
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
@@ -69,10 +74,6 @@ static __forceinline Math::Vector4f *LightRegister(Math::Vector4f *const &base, 
 {
     return base + index;
 }
-
-#include "Renderer/LightGroup.h"
-#include "Renderer/LightList.h"
-#include <vector>
 
 template <>
 inline __declspec(noinline) Renderer::ObjectNodeLightReference *General::SafePointer<
@@ -541,3 +542,28 @@ Renderer::LightState::LightState()
 }
 
 float Renderer::LightState::s_fadeRate = 4.0f;
+
+// FUNCTION: 0x0046A5C0
+template <> int General::SafePointerList<Renderer::ObjectNodeLightReference>::ReleaseStrongReference()
+{
+    int count = --strongCount;
+    if (count == 0)
+    {
+        delete this;
+        return 0;
+    }
+    return count;
+}
+
+// FUNCTION: 0x0046A5E0 General::SafePointer<Renderer::ObjectNodeLightReference>::MakeWeak
+template <> void General::SafePointer<Renderer::ObjectNodeLightReference>::MakeWeak()
+{
+    if (weak == 0)
+    {
+        weak = 1;
+        if (target != 0)
+            target->ReleaseStrongReference();
+    }
+}
+
+template bool std::vector<General::SafePointer<Renderer::ObjectNodeLightReference> *>::empty() const;

@@ -345,3 +345,131 @@ ShaderPointer Graphics::MaterialShaderManager::GetVertexShader(const ECBase::ECS
     }
     return LoadVertexShader(shaderName, 0);
 }
+
+// FUNCTION: 0x004D7310 Multithreading::SynchSafePointer<Graphics::MaterialVertexShader>::Release
+template <> void Multithreading::SynchSafePointer<Graphics::MaterialVertexShader>::Release()
+{
+    Graphics::MaterialVertexShader *t = target;
+    if (t != 0)
+        t->RemoveHolder((unsigned int)this, weak);
+    target = 0;
+}
+
+template <> Multithreading::SynchSafePointer<Graphics::MaterialVertexShader>::~SynchSafePointer()
+{
+    Graphics::MaterialVertexShader *t = target;
+    if (t != 0)
+        t->RemoveHolder((unsigned int)this, weak);
+    target = 0;
+}
+
+// FUNCTION: 0x004D7420 Multithreading::SynchSafePointer<Graphics::MaterialVertexShader>::SynchSafePointer
+template <> Multithreading::SynchSafePointer<Graphics::MaterialVertexShader>::SynchSafePointer(void *object)
+{
+    target = static_cast<Graphics::MaterialVertexShader *>(object);
+    weak = false;
+    if (target != 0)
+        target->AddHolder(this, false);
+}
+
+template <> Multithreading::SynchSafePointer<Graphics::MaterialPixelShader>::SynchSafePointer(void *object)
+{
+    target = static_cast<Graphics::MaterialPixelShader *>(object);
+    weak = false;
+    if (target != 0)
+        target->AddHolder(this, false);
+}
+
+// FUNCTION: 0x004D7450 Multithreading::SynchSafePointer<Graphics::MaterialVertexShader>::operator=
+template <>
+Multithreading::SynchSafePointer<Graphics::MaterialVertexShader> &Multithreading::SynchSafePointer<
+    Graphics::MaterialVertexShader>::operator=(Graphics::MaterialVertexShader *object)
+{
+    if (target != object)
+    {
+        if (target != 0)
+            target->RemoveHolder((unsigned int)this, weak);
+        target = object;
+        weak = false;
+        if (object != 0)
+            object->AddHolder(this, false);
+    }
+    return *this;
+}
+
+// FUNCTION: 0x004D74A0
+template <>
+Multithreading::SynchSafePointer<Graphics::MaterialVertexShader> &Multithreading::SynchSafePointer<
+    Graphics::MaterialVertexShader>::operator=(const SynchSafePointer &other)
+{
+    if (target != other.target)
+    {
+        if (target != 0)
+        {
+            target->RemoveHolder((unsigned int)this, weak);
+        }
+        target = other.target;
+        weak = other.weak;
+        if (target != 0)
+        {
+            target->AddHolder(this, weak);
+        }
+    }
+    return *this;
+}
+
+template <>
+Multithreading::SynchSafePointer<Graphics::MaterialPixelShader> &Multithreading::SynchSafePointer<
+    Graphics::MaterialPixelShader>::operator=(const SynchSafePointer &other)
+{
+    if (target != other.target)
+    {
+        if (target != 0)
+        {
+            target->RemoveHolder((unsigned int)this, weak);
+        }
+        target = other.target;
+        weak = other.weak;
+        if (target != 0)
+        {
+            target->AddHolder(this, weak);
+        }
+    }
+    return *this;
+}
+
+// FUNCTION: 0x004FD430 Multithreading::SynchSafePointer<Graphics::MaterialVertexShader>::MakeWeak
+template <> void Multithreading::SynchSafePointer<Graphics::MaterialVertexShader>::MakeWeak()
+{
+    if (!weak)
+    {
+        weak = true;
+        if (target != 0)
+            target->ReleaseStrong();
+    }
+}
+
+// FUNCTION: 0x004FD450 Multithreading::SynchSafePointer<Graphics::MaterialVertexShader>::MakeStrong
+template <> void Multithreading::SynchSafePointer<Graphics::MaterialVertexShader>::MakeStrong()
+{
+    if (weak == true)
+    {
+        Graphics::MaterialVertexShader *t = target;
+        weak = false;
+        if (t != 0)
+            t->AcquireStrong();
+    }
+}
+
+// FUNCTION: 0x004FD610 Multithreading::SynchSafePointer<Graphics::MaterialVertexShader>::CopyFrom
+template <>
+void Multithreading::SynchSafePointer<Graphics::MaterialVertexShader>::CopyFrom(const SynchSafePointer &other)
+{
+    if (this != &other)
+    {
+        target = other.target;
+        weak = other.weak;
+        if (target != 0)
+            target->AddHolder(this, weak);
+    }
+}

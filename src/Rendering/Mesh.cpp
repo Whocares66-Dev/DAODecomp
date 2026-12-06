@@ -6,6 +6,8 @@
 #include "GraphicsStructures/MeshChunk.h"
 #include "D3DDriver/D3DIndexStreamDriver.h"
 #include "D3DDriver/D3DVertexStreamDriver.h"
+#include "Multithreading/ScopedLock.h"
+#include "Multithreading/SynchSafePointerList.h"
 
 // FUNCTION: 0x00555280
 void GraphicsStructures::Mesh::CollectResourceFootprint(Graphics::MemoryFootprintTally *tally)
@@ -117,4 +119,26 @@ void GraphicsStructures::Mesh::SetDeviceBuffer0(Graphics::RenderStream *stream)
 ECBase::ECString *GraphicsStructures::Mesh::GetName()
 {
     return &name;
+}
+
+template <> bool std::vector<Multithreading::SynchSafePointer<void> *>::empty() const;
+
+// FUNCTION: 0x005554D0
+template <> Multithreading::SynchSafePointerList<GraphicsStructures::Mesh>::~SynchSafePointerList()
+{
+    Multithreading::SynchSafePointerList<GraphicsStructures::Mesh> *self = this;
+    Multithreading::ScopedLock lock(&self->mutex, false);
+    lock.Lock(-1);
+    ECBase::ECDynArray<Multithreading::SynchSafePointer<void> *> *v = &self->holders;
+    while (!v->empty())
+    {
+        ((Multithreading::SynchSafePointer<GraphicsStructures::Mesh> *)v->Back())->operator=(0);
+        v = &self->holders;
+    }
+}
+
+// FUNCTION: 0x00555670
+template <> Multithreading::SynchSafePointerList<GraphicsStructures::Mesh>::SynchSafePointerList()
+{
+    this->strongCount = 0;
 }

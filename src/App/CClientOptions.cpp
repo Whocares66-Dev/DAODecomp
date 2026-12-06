@@ -114,6 +114,9 @@ void __cdecl SetTextureQuality(int level);
 #include "WStringMap.h"
 
 #include <windows.h>
+#include <sstream>
+#include "SmartData/AttributeFormatters.h"
+#include "String/String.h"
 #ifdef CreateDirectory
 #undef CreateDirectory
 #endif
@@ -1602,4 +1605,13 @@ void *SmartData::ArrayMemberIteratorImpl<
 template <> void *ECBase::ECDynArray<SmartData::Attribute<int, SmartData::NoMemberLookup> >::At(unsigned int index)
 {
     return index < size() ? &(*this)[index] : &s_default;
+}
+
+// FUNCTION: 0x005E6110
+template <> ECBase::ECString SmartData::Attribute<float, SmartData::NoMemberLookup>::GetText()
+{
+    ECBase::ECString text;
+    float value = Get();
+    String::FromFloat(&value, &text);
+    return text;
 }

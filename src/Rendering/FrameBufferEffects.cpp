@@ -22,6 +22,7 @@
 #include "Renderer/ICameraInternal.h"
 #include "Renderer/VertexStreamList.h"
 #include "Renderer/Renderer.h"
+#include "GraphicsStructures/Morph.h"
 
 #undef FindResource
 
@@ -1523,3 +1524,35 @@ void *__cdecl GetSharedTarget(void *name)
     return &s_sharedTargets.map[*static_cast<const ECBase::ECString *>(name)];
 }
 } // namespace Renderer
+
+// FUNCTION: 0x00455B30
+template <> FixedArray<unsigned int>::FixedArray(unsigned int count)
+{
+    data = 0;
+    this->count = count;
+    if (count > 0)
+    {
+        data = new unsigned int[count]();
+    }
+}
+
+// FUNCTION: 0x00458420 Multithreading::SynchSafePointer<GraphicsStructures::Morph>::operator=
+template <>
+Multithreading::SynchSafePointer<GraphicsStructures::Morph> &Multithreading::SynchSafePointer<
+    GraphicsStructures::Morph>::operator=(GraphicsStructures::Morph *object)
+{
+    if (target != object)
+    {
+        if (target != 0)
+        {
+            target->Remove((unsigned int)this, weak);
+        }
+        target = object;
+        weak = false;
+        if (object != 0)
+        {
+            static_cast<const GraphicsStructures::Morph *>(object)->AddHolder(this, false);
+        }
+    }
+    return *this;
+}

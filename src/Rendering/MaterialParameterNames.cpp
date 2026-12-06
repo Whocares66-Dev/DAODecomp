@@ -6,6 +6,8 @@
 #include "Graphics/MaterialParameterNames.h"
 #include "Graphics/MaterialTechnique.h"
 #include "Multithreading/ScopedLock.h"
+#include "IdMap.h"
+#include "ECBase/ECHashMap.h"
 
 typedef StringMap<unsigned int, ECBase::ECString>::Map ParameterIdHash;
 typedef IdMap<ECBase::ECString, unsigned int>::Map ParameterNameHash;
@@ -117,4 +119,15 @@ bool Graphics::MaterialTechnique::IsValid()
 std::wstring *Graphics::MaterialTechnique::GetName()
 {
     return &name;
+}
+
+// FUNCTION: 0x00506BD0 IdMap<ECBase::ECString, unsigned int>::IdMap
+template <> IdMap<ECBase::ECString, unsigned int>::IdMap(ECBase::ECString value) : unk28(0), defaultValue(value)
+{
+}
+
+template <>
+ECBase::ECHashMap<unsigned int, ECBase::ECString>::ECHashMap(ECBase::ECString value)
+    : defaultKey(0), defaultValue(value)
+{
 }
