@@ -10,6 +10,12 @@ namespace Fesl
 struct UserRecordEntry
 {
     UserRecordEntry(); // 0x00443450
+    UserRecordEntry &operator=(const UserRecordEntry &other)
+    {
+        user = other.user;
+        keys = other.keys;
+        return *this;
+    }
     UserInfoImpl user;
     UserKeySet keys;
 };

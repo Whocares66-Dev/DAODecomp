@@ -18,7 +18,10 @@ class PointerPoolNode : public PoolNode
     {
         value = const_cast<void *>(input);
     }
-    virtual void ReleaseValue(); // 0x00442930
+    virtual void ReleaseValue() // 0x00442930
+    {
+        value = 0;
+    }
 
   private:
     void *value;

@@ -38,16 +38,33 @@ class UserManagerImpl : public UserManager
     virtual UserInfo *FUN_00442770(const char *name);            // slot 7, 0x00442770
     virtual UserInfo *FUN_00442810(const unsigned *key);         // slot 8, 0x00442810
     virtual UserInfo *FUN_00442890(int value);                   // slot 9, 0x00442890
-    virtual void *GetCurrentUser();                              // slot 10, 0x004431A0
-    virtual char *FUN_004431F0();                                // slot 11, 0x004431F0
-    virtual __int64 vf30();                                      // slot 12, 0x00443200
+    virtual void *GetCurrentUser()                               // slot 10, 0x004431A0
+    {
+        return unk30;
+    }
+    virtual void vf38(__int64 *pairs, unsigned count, const int *values) // slot 14, 0x004431B0
+    {
+        vf34(pairs, count, 0, values);
+    }
+    virtual void vf40(const char **a, unsigned count, const int *values) // slot 16, 0x004431D0
+    {
+        vf3C(a, count, 0, values);
+    }
+    virtual char *FUN_004431F0() // slot 11, 0x004431F0
+    {
+        return unk34;
+    }
+    virtual __int64 vf30() // slot 12, 0x00443200
+    {
+        return unkB8;
+    }
     virtual void vf34(__int64 *pairs, unsigned count, int *keys,
                       const int *values);                                         // slot 13, 0x00443D00
-    virtual void vf38(__int64 *pairs, unsigned count, const int *values);         // slot 14, 0x004431B0
     virtual void vf3C(const char **a, unsigned count, int *b, const int *values); // slot 15, 0x00443E60
-    virtual void vf40(const char **a, unsigned count, const int *values);         // slot 16, 0x004431D0
     virtual void vf44(__int64 *a, unsigned count, const int *values);             // slot 17, 0x00443C70
-    virtual void vf48(int a, int b, int c);                                       // slot 18, 0x0048D0A0
+    virtual void vf48(int a, int b, int c)                                        // slot 18, 0x0048D0A0
+    {
+    }
     virtual void FUN_00443350(const unsigned char **packets,
                               unsigned count); // slot 19, 0x00443350
     virtual void FUN_004435B0(UserKey *key,
