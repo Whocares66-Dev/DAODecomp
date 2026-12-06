@@ -5,6 +5,7 @@
 #include "GraphicsStructures/EmitterParameters.h"
 #include "GraphicsStructures/EmitterUpdateTask.h"
 #include "Math/Vector3f.h"
+#include "Math/Matrix4x4f.h"
 #include <intrin.h>
 
 namespace Math
@@ -15,7 +16,9 @@ float FastSqrtNoRefine(float);
 
 extern const double g_randomScale15;
 
-extern const double g_particleGravity;
+extern const float kParticleGravity = -9.8f; // 0x00AFA644
+
+extern const double g_particleGravity = -9.8f; // 0x00AFA648
 
 extern const float DAT_00AFA650;
 

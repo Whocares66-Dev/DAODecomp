@@ -167,8 +167,6 @@ void GraphicsStructures::MeshParticle::Update(const EmitterUpdateContext *emitte
     }
 }
 
-const double g_particleGravity = -9.8f;
-
 // From src/Rendering/0x005AC9A0_GraphicsStructures_MeshParticle_InitRoll.cpp
 // FUNCTION: 0x005AC9A0
 void GraphicsStructures::MeshParticle::InitRoll(void *unused, const EmitterParams *params, float base, float range,

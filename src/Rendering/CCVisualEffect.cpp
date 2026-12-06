@@ -431,6 +431,8 @@ struct PhaseAnimation
     unsigned short animationId;
 };
 
+static const PhaseAnimation s_phaseAnimationTable[6] = {{0, 0}, {1, 500}, {2, 502}, {3, 501}, {4, 503}, {5, 0}};
+
 __forceinline bool HasAnimationNamed(const ECBase::ECString &name, CCVisualEffect *effect, unsigned short animationId)
 {
     return effect->GetAnimation()->HasAnimationById(animationId, const_cast<ECBase::ECString *>(&name));
@@ -627,7 +629,6 @@ bool CCVisualEffect::LoadFromRow(const VisualEffectParams &params, Graphics::IBa
 // FUNCTION: 0x007EAB50
 bool CCVisualEffect::SetPhase(int phase)
 {
-    static const PhaseAnimation s_phaseAnimationTable[6] = {{0, 0}, {1, 500}, {2, 502}, {3, 501}, {4, 503}, {5, 0}};
     bool result = false;
     unsigned short animationId = 0;
     unsigned int i = 6;

@@ -48,7 +48,7 @@ bool IsLogSuppressed();
 
 void __cdecl FUN_00542970(bool value); // 0x00542970, the setter for the graphics option at 0x00BF7B74
 
-unsigned char g_gameRenderingEnabled;
+extern unsigned char g_gameRenderingEnabled;
 
 extern ECBase::ECString g_emptyString;
 

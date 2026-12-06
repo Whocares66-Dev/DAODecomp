@@ -17,6 +17,9 @@ namespace GraphicsStructures
 class ILight
 {
   public:
+    ILight()
+    {
+    }
     virtual ~ILight()
     {
     } // 0x0053CAD0

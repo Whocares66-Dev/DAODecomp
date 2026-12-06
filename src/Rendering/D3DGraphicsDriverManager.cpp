@@ -1,3 +1,4 @@
+#include "PCH/GraphicsPCH.h"
 #include <limits>
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "D3DDriver/D3DGraphicsCapabilitiesDriverManager.h"
