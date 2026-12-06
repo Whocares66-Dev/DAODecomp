@@ -906,7 +906,7 @@ void GUI::GUILogin::Close()
             if (EclipseGame::Get()->GetOnlineFeatures()->storeAvailable != 0)
             {
                 EclipseGame *game = EclipseGame::Get();
-                PRCGUIShared *target = game->GetOnlineFeatures()->contentManager2;
+                PRCGUIShared *target = game->GetOnlineFeatures()->prcGuiShared;
                 if (target != 0)
                 {
                     BuyDownloadMessage message;

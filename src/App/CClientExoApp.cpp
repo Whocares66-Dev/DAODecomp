@@ -1704,9 +1704,9 @@ int CClientExoApp::LoadModule(ECBase::ECString name, unsigned int a8)
         if (&features->dadm != 0 && !features->dadm.LastContentOperationSucceeded())
         {
             OnlineFeatures *features2 = EclipseGame::Get()->GetOnlineFeatures();
-            if (features2->contentManager2 != 0)
+            if (features2->prcGuiShared != 0)
             {
-                features2->contentManager2->ShowDialogBoxOk(0x62a7d);
+                features2->prcGuiShared->ShowDialogBoxOk(0x62a7d);
             }
             return 0;
         }
