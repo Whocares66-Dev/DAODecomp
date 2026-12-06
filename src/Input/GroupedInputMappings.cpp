@@ -1070,6 +1070,14 @@ void Eclipse::GroupedInputMappings::RegisterHandler_RawInputMessage()
     AsRegistry(this)->Register(StaticClassInfo(), &RawInputMessage::s_classInfo, handler);
 }
 
+// FUNCTION: 0x00895130
+SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int> >,
+                     SmartData::NamedMemberLookup>::Attribute(const Attribute &other)
+    : InternalStorage<ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int> > >(
+          other.value)
+{
+}
+
 // FUNCTION: 0x008951B0
 Eclipse::GroupedInputMappings::GroupedInputMappings(const GroupedInputMappings &other)
     : SmartData::SmartObject(other), attrMap(other.attrMap), attrString(other.attrString), name(other.name),
@@ -1208,11 +1216,3 @@ MapWithDescriptor DAT_00c3ba4c((LocString()));
 // FUNCTION: 0x00AD4390 `dynamic initializer for 'DAT_00c3ba84''
 // FUNCTION: 0x00AD8F50 `dynamic atexit destructor for 'DAT_00c3ba84''
 MapWithDescriptor DAT_00c3ba84((LocString()));
-
-// FUNCTION: 0x00895130
-SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int> >,
-                     SmartData::NamedMemberLookup>::Attribute(const Attribute &other)
-    : InternalStorage<ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int> > >(
-          other.value)
-{
-}
