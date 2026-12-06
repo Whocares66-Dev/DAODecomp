@@ -47,6 +47,15 @@ void GUI::GUIDebugOptions::Close()
     g_ClientOptions->HandleMessage_CommitOptionsMessage(msg);
 }
 
+// The float attribute's type tag (the address library files this under another attribute type): the
+// address of an .rdata constant. OnShow calls it.
+// FUNCTION: 0x0072A510
+template <> inline __declspec(noinline) int *SmartData::Attribute<float>::GetTypeTag()
+{
+    extern const int DAT_00B190A4;
+    return const_cast<int *>(&DAT_00B190A4);
+}
+
 // From src/Data/0x0072A590_SmartData_IAttribute_RemoveMember.cpp
 // FUNCTION: 0x0072A590
 void SmartData::IAttribute::RemoveMember(unsigned int key)
