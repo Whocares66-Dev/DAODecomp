@@ -13126,3 +13126,93 @@ int TxnPacket::GetStatus() const
 }
 
 } // namespace Fesl
+
+ServiceHubImpl *DAT_00C1D9E4 = 0;
+
+bool DAT_00C1D9FE;
+
+// FUNCTION: 0x005CF910
+Fesl::SystemService *ServiceHubImpl::GetService6()
+{
+    return static_cast<Fesl::SystemService *>(services[6]);
+}
+
+// FUNCTION: 0x00844F90
+void *ServiceHubImpl::GetService16()
+{
+    return services[16];
+}
+
+// FUNCTION: 0x00844FA0
+void *ServiceHubImpl::GetService13()
+{
+    return services[13];
+}
+
+// FUNCTION: 0x00866CA0
+void *ServiceHubImpl::GetService8()
+{
+    return services[8];
+}
+
+// FUNCTION: 0x0086E100
+void *ServiceHubImpl::GetService10()
+{
+    return services[10];
+}
+
+// Folded service/manager getters on ServiceHubImpl (vftable 0x00AE4968).
+void *ServiceHubImpl::GetService1()
+{
+    return services[1];
+}
+
+void *ServiceHubImpl::GetService3()
+{
+    return services[5];
+}
+
+void *ServiceHubImpl::GetService4()
+{
+    return services[4];
+}
+
+void *ServiceHubImpl::GetService5()
+{
+    return services[3];
+}
+
+void *ServiceHubImpl::GetService11()
+{
+    return services[11];
+}
+
+void *ServiceHubImpl::GetService12()
+{
+    return services[12];
+}
+
+void *ServiceHubImpl::GetService15()
+{
+    return services[18];
+}
+
+void *ServiceHubImpl::GetService18()
+{
+    return services[15];
+}
+
+void *ServiceHubImpl::GetManager0()
+{
+    return managers[0];
+}
+
+void *ServiceHubImpl::GetManager2()
+{
+    return managers[2];
+}
+
+void *ServiceHubImpl::GetManager7()
+{
+    return managers[7];
+}

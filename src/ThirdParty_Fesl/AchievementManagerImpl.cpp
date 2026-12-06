@@ -77,7 +77,9 @@ template <> eastl::string &eastl::string::assign(const char *, const char *);
 typedef Fesl::GroupMap GroupMap;
 
 template <> GroupMap::insert_return_type GroupMap::insert(const value_type &);
+
 template <> GroupMap::iterator GroupMap::insert(const_iterator, const value_type &);
+
 template <> GroupMap::mapped_type &GroupMap::operator[](const key_type &);
 
 template <> inline Fesl::GroupMap::iterator Fesl::GroupMap::find(const eastl::string &key)
@@ -160,7 +162,6 @@ int(__cdecl *PTR_FUN_00BF1E0C)(const AchievementHistoryEntry *, const Achievemen
 AwardHistoryList::Compare DAT_00BF1E10 = reinterpret_cast<AwardHistoryList::Compare>(::FUN_00437500);
 
 } // namespace Fesl
-
 extern int(__cdecl *DAT_00BF1E08)(const Fesl::AchievementAward *, const Fesl::AchievementAward *);
 
 Fesl::AchievementGroupList::Compare DAT_00BF1E04 = reinterpret_cast<Fesl::AchievementGroupList::Compare>(FUN_004373A0);
@@ -292,7 +293,6 @@ static __forceinline void SetAwardIndex(AchievementAward &award, int i)
 }
 
 } // namespace Fesl
-
 // The award types instantiated above emit the base deleting destructor.
 
 #include "Fesl/FeslUnknown_00429F00.h"
@@ -378,11 +378,6 @@ static __forceinline void AssignText(char (&text)[32], const char *source)
         strncpy(text, source, sizeof(text));
 }
 
-namespace Fesl
-{
-
-} // namespace Fesl
-
 #include <intrin.h>
 #include "Fesl/Collection.h"
 #include "Fesl/FeslUnknown_00438300.h"
@@ -437,7 +432,6 @@ static __forceinline void AppendGroupEntries(GroupMap::iterator group,
 }
 
 } // namespace Fesl
-
 int FUN_0041E7B0(int, int, const char *);
 
 struct AchievementManagerCallbacks : Fesl::AchievementManagerImpl
@@ -447,7 +441,6 @@ struct AchievementManagerCallbacks : Fesl::AchievementManagerImpl
 
 namespace Fesl
 {
-
 static __forceinline AchievementDefinitionEntry *FindDefinition(GroupMap &groups, const char *key)
 {
     GroupMap::iterator it = groups.begin();
@@ -462,7 +455,6 @@ static __forceinline AchievementDefinitionEntry *FindDefinition(GroupMap &groups
 }
 
 } // namespace Fesl
-
 #include <EASTL/utility.h>
 #include <iosfwd>
 
@@ -492,112 +484,7 @@ typedef Fesl::GroupMap::value_compare GroupCompare;
 
 #include <stdlib.h>
 
-// FUNCTION: 0x00437E70 eastl::insertion_sort
-// FUNCTION: 0x00438140 eastl::rbtree<Fesl::AchievementGrant *>::rbtree
-// FUNCTION: 0x004381C0 eastl::rbtree<Fesl::AchievementGrant *>::find
-// FUNCTION: 0x004384C0 eastl::ListBase<Fesl::AchievementHistoryEntry, eastl::allocator>::DoClear
-// FUNCTION: 0x00438500 eastl::ListBase<Fesl::AwardHistoryRecord>::DoClear
-// FUNCTION: 0x00438530 eastl::ListBase<Fesl::FeslDateTime>::DoClear
-// FUNCTION: 0x00438560 eastl::list<Fesl::AwardHistoryRecord>::DoInsert
-// FUNCTION: 0x004385C0 GetError
-// FUNCTION: 0x00438600 eastl::rbtree<Fesl::AchievementGrant *, ...>::DoNukeSubtree
-// FUNCTION: 0x00438690 eastl::pair<eastl::basic_string<char>, eastl::basic_string<char>>::pair
-// FUNCTION: 0x004386F0 eastl::list<Fesl::AchievementHistoryEntry>::erase
-// FUNCTION: 0x00438740 eastl::list<Fesl::AchievementHistoryEntry>::DoInsert
-// FUNCTION: 0x004387A0 eastl::list<Fesl::AwardHistoryRecord, eastl::allocator>::erase
-// FUNCTION: 0x00438A30 eastl::uninitialized_copy_impl<eastl::generic_iterator<eastl::pair<eastl::basic_string<char>, eastl::basic_string<char>> *>>
-// FUNCTION: 0x00438AC0 eastl::uninitialized_copy_impl<eastl::generic_iterator<eastl::basic_string<char> *>>
-// FUNCTION: 0x00438B20 eastl::copy_backward_impl<0, eastl::random_access_iterator_tag>::do_copy<eastl::basic_string<char> *>
-// FUNCTION: 0x00438B60 eastl::copy_backward_impl<0, eastl::random_access_iterator_tag>::do_copy<eastl::pair<eastl::basic_string<char>, eastl::basic_string<char>> *>
-// FUNCTION: 0x00438BD0 eastl::copy_impl<0, eastl::random_access_iterator_tag>::do_copy<eastl::pair<eastl::basic_string<char>, eastl::basic_string<char>> *>
-// FUNCTION: 0x00438D90 eastl::pair<eastl::basic_string<char>, eastl::basic_string<char>>::pair
-// FUNCTION: 0x00438DF0 eastl::list<Fesl::AchievementHistoryEntry>::operator=
-// FUNCTION: 0x00438E60 eastl::list<Fesl::AwardHistoryRecord>::operator=
-// FUNCTION: 0x00438ED0 eastl::vector<eastl::pair<eastl::basic_string<char>, eastl::basic_string<char>>>::DoDestroyValues
-// FUNCTION: 0x00438F30 eastl::ListBase<eastl::basic_string<char>>::DoClear
-// FUNCTION: 0x00439420 eastl::fixed_map<Fesl::AchievementGrant *,int,50,1,eastl::less<Fesl::AchievementGrant *>,eastl::allocator>::fixed_map
-// FUNCTION: 0x00439D00 eastl::vector<eastl::pair<eastl::basic_string<char>, eastl::basic_string<char>>>::reserve
-// FUNCTION: 0x00437190 Fesl::AchievementAwardBase::`scalar deleting destructor'
-// FUNCTION: 0x00438F80 Fesl::AchievementHistoryList::`scalar deleting destructor'
-
-// FUNCTION: 0x0043A570
-inline Fesl::AchievementDefinitionEntry::AchievementDefinitionEntry()
-{
-    *key = 0;
-    points = -1;
-    awardIndex = -1;
-    count = 0;
-    binary = false;
-}
-
-// FUNCTION: 0x0043A630 eastl::insertion_sort<eastl::ListIterator<Fesl::AchievementGrant, ...>>
-
-// FUNCTION: 0x0043A770 eastl::insertion_sort
-
-// FUNCTION: 0x0043A8C0 eastl::ListBase<Fesl::AchievementGrant, eastl::allocator>::DoClear
-
-// FUNCTION: 0x0043A900 eastl::ListBase<Fesl::AchievementAward, eastl::allocator>::DoClear
-
-// FUNCTION: 0x0043A9E0 eastl::vector<eastl::basic_string<char>>::DoInsertValue
-
-// FUNCTION: 0x0043AB40 eastl::list<Fesl::AchievementGrant,eastl::allocator>::DoInsert<eastl::ListIterator<Fesl::AchievementGrant,Fesl::AchievementGrant const *,Fesl::AchievementGrant const &> >
-
-// FUNCTION: 0x0043ABA0 eastl::rbtree<Fesl::AchievementGrant *,eastl::pair<Fesl::AchievementGrant * const,int>,eastl::less<Fesl::AchievementGrant *>,eastl::fixed_node_pool<24,50,4,0,1,eastl::allocator>,eastl::use_first<eastl::pair<Fesl::AchievementGrant * const,int> >,1,1>::DoInsertValue
-
-// FUNCTION: 0x0043AC60 eastl::vector<eastl::pair<eastl::basic_string<char>, eastl::basic_string<char>>>::DoInsertValue
-
-// FUNCTION: 0x0043ADA0 eastl::vector<eastl::pair<eastl::basic_string<char>, eastl::basic_string<char>>>::DoAssignFromIterator
-
-// FUNCTION: 0x0043B260 eastl::vector<eastl::pair<eastl::basic_string<char>, eastl::basic_string<char>>>::insert
-
-// FUNCTION: 0x0043B340 eastl::list<Fesl::AchievementGrant>::erase
-
-// FUNCTION: 0x0043C030 eastl::list<Fesl::AchievementGrant>::operator=
-
-// FUNCTION: 0x0043CB70 eastl::uninitialized_copy_impl
-
-// FUNCTION: 0x0043EE20 eastl::insertion_sort<eastl::ListIterator<Fesl::AchievementGroup, ...>>
-
-// FUNCTION: 0x0043F110 eastl::ListBase<Fesl::AchievementGroup, eastl::allocator>::DoClear
-
-// FUNCTION: 0x0043F250 eastl::vector<eastl::pair<eastl::basic_string<char>, Fesl::AchievementGroupEntry>>::DoDestroyValues
-
-// FUNCTION: 0x0043F290 eastl::vector<eastl::pair<eastl::basic_string<char>, Fesl::AchievementDefinitionEntry>>::DoRealloc
-
-// FUNCTION: 0x0043FD80 eastl::vector<eastl::pair<eastl::basic_string<char>, Fesl::AchievementDefinitionEntry>>::operator=
-
-// FUNCTION: 0x0043FEE0 eastl::vector<eastl::pair<eastl::basic_string<char>, Fesl::AchievementDefinitionEntry>>::DoInsertValue
-
-// FUNCTION: 0x004406F0 eastl::vector<eastl::pair<eastl::basic_string<char>, Fesl::AchievementDefinitionEntry>>::insert
-
-// FUNCTION: 0x00440910 eastl::pair<eastl::basic_string<char,eastl::allocator>,Fesl::AchievementGroupEntry>::pair
-
-// FUNCTION: 0x00440950 eastl::pair<eastl::basic_string<char,eastl::allocator>,Fesl::AchievementGroupEntry>::operator=
-
-// FUNCTION: 0x004409A0 eastl::uninitialized_copy_impl<eastl::generic_iterator<eastl::pair<eastl::basic_string<char,eastl::allocator>,Fesl::AchievementGroupEntry> *,void>,eastl::generic_iterator<eastl::pair<eastl::basic_string<char,eastl::allocator>,Fesl::AchievementGroupEntry> *,void> >
-
-// FUNCTION: 0x00440AD0 eastl::copy_backward_impl<0,std::random_access_iterator_tag>::do_copy<eastl::pair<eastl::basic_string<char,eastl::allocator>,Fesl::AchievementGroupEntry> *,eastl::pair<eastl::basic_string<char,eastl::allocator>,Fesl::AchievementGroupEntry> *>
-
-// FUNCTION: 0x00440E60 eastl::vector<eastl::pair<eastl::basic_string<char>, Fesl::AchievementGroupEntry>>::DoInsertValue
-
-// FUNCTION: 0x00440FA0 eastl::vector<eastl::pair<eastl::basic_string<char>, Fesl::AchievementGroupEntry>>::insert
-
-// FUNCTION: 0x00440760
-inline Fesl::AchievementGroupEntry::AchievementGroupEntry(const AchievementGroupEntry &other) : AttributedRecord(other)
-{
-    indexed = other.indexed;
-    entries = other.entries;
-}
-
-typedef void(__thiscall *ServiceCall)(Fesl::AchievementService *, Fesl::TxnPacket *,
-                                      const Fesl::AchievementService::Owner *, const char **, unsigned,
-                                      const Fesl::AchievementService::Source *);
-
-typedef Fesl::GroupMap::value_type GroupEntry;
-
 template <> eastl::pair<DefinitionMap::iterator, bool> DefinitionMap::insert(const DefinitionMap::value_type &);
-
-void __fastcall FUN_00441010(Fesl::AchievementManagerImpl *);
 
 // FUNCTION: 0x00436E80
 bool FUN_00436E80()
@@ -623,8 +510,7 @@ namespace Fesl
 {
 // FUNCTION: 0x00436F10 Fesl::AchievementGrantBase::`scalar deleting destructor'
 
-}
-
+} // namespace Fesl
 // FUNCTION: 0x00436F30
 bool Fesl::AchievementGrant::IsOffline()
 {
@@ -670,13 +556,14 @@ void AchievementGroup::vf14()
 }
 
 } // namespace Fesl
-
 // FUNCTION: 0x00437150
 void Fesl::AchievementGroup::vf1C()
 {
     for (int i = 0; i < (int)awards.Count(); ++i)
         awards.At(i)->vf2C();
 }
+
+// FUNCTION: 0x00437190 Fesl::AchievementAwardBase::`scalar deleting destructor'
 
 // FUNCTION: 0x004371B0
 bool Fesl::AchievementAward::FUN_004371B0()
@@ -789,22 +676,6 @@ void FeslData::SetField(int type, char *value)
     }
 }
 
-static __forceinline ErrorMapBase *InitMapped(ErrorMapBase *self, int *v)
-{
-    *v = 0;
-    return self;
-}
-
-namespace Fesl
-{
-// Whether the connection manager reports state 5 or 4 (asked anew each time).
-static __forceinline bool IsOnline()
-{
-    return FUN_0041E260() && (FUN_0041E260()->GetConnectionState() == 5 || FUN_0041E260()->GetConnectionState() == 4);
-}
-
-} // namespace Fesl
-
 // From src/ThirdParty_Fesl/0x00437630_FUN_00437630.cpp
 // FUNCTION: 0x00437630
 int Fesl::AchievementManagerImpl::PrimarySlot20() const
@@ -877,7 +748,6 @@ void AchievementManagerImpl::PrimarySlot5C(const AchievementService::Owner *owne
 }
 
 } // namespace Fesl
-
 // FUNCTION: 0x00437870
 void Fesl::AchievementManagerImpl::PrimarySlot60(const AchievementService::Owner *owner, const char **names,
                                                  unsigned count)
@@ -949,65 +819,6 @@ Fesl::AwardHistoryRecord &Fesl::AwardHistoryRecord::operator=(const AwardHistory
 void __cdecl FUN_00437B40(Fesl::MemberCallback *callback, int status, int value)
 {
     callback->storage.method(callback->receiver, status, value);
-}
-
-static __forceinline int TranslateError(int code)
-{
-    Fesl::AchievementManagerImpl *lookup = static_cast<Fesl::AchievementManagerImpl *>(DAT_00C1D9E4->GetManager0());
-    return lookup->TranslateError(code);
-}
-
-static __forceinline void NotifyHistoryResult(void *self, unsigned status)
-{
-    Fesl::AchievementManagerImpl *service = static_cast<Fesl::AchievementManagerImpl *>(DAT_00C1D9E4->GetManager0());
-    unsigned code = service->TranslateError(status);
-    Fesl::AchievementManagerImpl *notify = static_cast<Fesl::AchievementManagerImpl *>(DAT_00C1D9E4->GetManager0());
-    notify->callbacks.Notify2(
-        (Fesl::ListenerList::Callback2)Fesl::ListenerSlot(&Fesl::AchievementManagerListener::vf0C), (int)self, code);
-}
-
-static __forceinline void CopyEntryCount(int &out, Fesl::AchievementDefinitionEntry *entry)
-{
-    if (entry)
-        out = entry->count;
-}
-
-static __forceinline Fesl::MemberCallback AwardCallback(Fesl::AchievementGrant *award, AwardCompletion method)
-{
-    Fesl::MemberCallback callback;
-    callback.Init(::FUN_00437B40, award, &method, sizeof(method));
-    return callback;
-}
-
-static __forceinline Fesl::MemberCallback GroupCallback(Fesl::AchievementGroup *group, GroupCompletion method)
-{
-    Fesl::MemberCallback callback;
-    callback.Init(::FUN_00437B40, group, &method, sizeof(method));
-    return callback;
-}
-
-static __forceinline void QueueAwardFailure(Fesl::AchievementAward *self, int code)
-{
-    TransactorImpl *p = static_cast<Fesl::AchievementService *>(DAT_00C1D9E4->GetService1())->vf00();
-    p->QueueMemberError(TranslateError(code), self, &Fesl::AchievementAward::FUN_0043E640, 0);
-}
-
-static __forceinline bool SendAwardEntry(Fesl::AchievementAward *self, Fesl::AchievementDefinitionEntry *item)
-{
-    if (!item)
-        return false;
-    char buffer[256];
-    Fesl::TxnPacket fields(buffer, 256);
-    const char *value = item->key;
-    Fesl::AchievementManagerImpl *lookup = static_cast<Fesl::AchievementManagerImpl *>(DAT_00C1D9E4->GetManager0());
-    Fesl::AchievementService *service = static_cast<Fesl::AchievementService *>(DAT_00C1D9E4->GetService1());
-    // Preserve the slot address across GetClient(), then read the function.
-    ServiceCall &operation = (*reinterpret_cast<ServiceCall **>(service))[11];
-    operation(service, &fields, &self->owner, &value, 1, lookup->GetClient());
-    static_cast<Fesl::AchievementService *>(DAT_00C1D9E4->GetService1())
-        ->vf00()
-        ->SendToMember(&fields, self, &Fesl::AchievementAward::FUN_0043E640, 0, 10000);
-    return true;
 }
 
 // FUNCTION: 0x00437BB0
@@ -1141,6 +952,8 @@ void Fesl::ListenerList::Notify2(Callback2 callback, int a, int b)
     --dispatchDepth;
 }
 
+// FUNCTION: 0x00437E70 eastl::insertion_sort
+
 // FUNCTION: 0x00437F20 eastl::insertion_sort
 
 // FUNCTION: 0x00438090
@@ -1172,6 +985,10 @@ void Fesl::ListenerList::Notify3(Callback3 callback, int a, int b, int c)
         callback(extraEntry, a, b, c);
     --dispatchDepth;
 }
+
+// FUNCTION: 0x00438140 eastl::rbtree<Fesl::AchievementGrant *>::rbtree
+
+// FUNCTION: 0x004381C0 eastl::rbtree<Fesl::AchievementGrant *>::find
 
 // FUNCTION: 0x00438210
 template <> bool eastl::operator<(const eastl::string &a, const eastl::string &b)
@@ -1207,7 +1024,6 @@ AchievementGrant *AchievementGrantList::Find(const char *name)
 }
 
 } // namespace Fesl
-
 // FUNCTION: 0x00438300
 Fesl::AchievementAward *Fesl::AchievementAwardList::FindOwned(const char *name, __int64 id)
 {
@@ -1252,12 +1068,33 @@ template void TransactorImpl::SendToMember<Fesl::AchievementGrant>(Fesl::TxnPack
                                                                                                     int),
                                                                    void *, unsigned);
 
-template __declspec(noinline) void TransactorImpl::QueueMemberError<Fesl::AchievementAward>(
-    int, Fesl::AchievementAward *, void (Fesl::AchievementAward::*)(Fesl::TxnPacket *, int), unsigned);
+// FUNCTION: 0x004384C0 eastl::ListBase<Fesl::AchievementHistoryEntry, eastl::allocator>::DoClear
 
-template __declspec(noinline) void TransactorImpl::SendToMember<Fesl::AchievementAward>(
-    Fesl::TxnPacket *, Fesl::AchievementAward *, void (Fesl::AchievementAward::*)(Fesl::TxnPacket *, int), void *,
-    unsigned);
+// FUNCTION: 0x00438500 eastl::ListBase<Fesl::AwardHistoryRecord>::DoClear
+
+// FUNCTION: 0x00438530 eastl::ListBase<Fesl::FeslDateTime>::DoClear
+
+// FUNCTION: 0x00438560 eastl::list<Fesl::AwardHistoryRecord>::DoInsert
+
+// FUNCTION: 0x004385C0 GetError
+
+// FUNCTION: 0x00438600 eastl::rbtree<Fesl::AchievementGrant *, ...>::DoNukeSubtree
+
+// FUNCTION: 0x00438690 eastl::pair<eastl::basic_string<char>, eastl::basic_string<char>>::pair
+
+typedef void(__thiscall *ServiceCall)(Fesl::AchievementService *, Fesl::TxnPacket *,
+                                      const Fesl::AchievementService::Owner *, const char **, unsigned,
+                                      const Fesl::AchievementService::Source *);
+
+typedef Fesl::GroupMap::value_type GroupEntry;
+
+void __fastcall FUN_00441010(Fesl::AchievementManagerImpl *);
+
+// FUNCTION: 0x004386F0 eastl::list<Fesl::AchievementHistoryEntry>::erase
+
+// FUNCTION: 0x00438740 eastl::list<Fesl::AchievementHistoryEntry>::DoInsert
+
+// FUNCTION: 0x004387A0 eastl::list<Fesl::AwardHistoryRecord, eastl::allocator>::erase
 
 // FUNCTION: 0x004387F0
 template <>
@@ -1365,6 +1202,31 @@ GroupIterator eastl::lower_bound(GroupIterator first, GroupIterator last, const 
     return first;
 }
 
+// FUNCTION: 0x00438A30 eastl::uninitialized_copy_impl<eastl::generic_iterator<eastl::pair<eastl::basic_string<char>, eastl::basic_string<char>> *>>
+
+// FUNCTION: 0x00438AC0 eastl::uninitialized_copy_impl<eastl::generic_iterator<eastl::basic_string<char> *>>
+
+// FUNCTION: 0x00438B20 eastl::copy_backward_impl<0, eastl::random_access_iterator_tag>::do_copy<eastl::basic_string<char> *>
+
+// FUNCTION: 0x00438B60 eastl::copy_backward_impl<0, eastl::random_access_iterator_tag>::do_copy<eastl::pair<eastl::basic_string<char>, eastl::basic_string<char>> *>
+
+// FUNCTION: 0x00438BD0 eastl::copy_impl<0, eastl::random_access_iterator_tag>::do_copy<eastl::pair<eastl::basic_string<char>, eastl::basic_string<char>> *>
+
+static __forceinline int TranslateError(int code)
+{
+    Fesl::AchievementManagerImpl *lookup = static_cast<Fesl::AchievementManagerImpl *>(DAT_00C1D9E4->GetManager0());
+    return lookup->TranslateError(code);
+}
+
+static __forceinline void NotifyHistoryResult(void *self, unsigned status)
+{
+    Fesl::AchievementManagerImpl *service = static_cast<Fesl::AchievementManagerImpl *>(DAT_00C1D9E4->GetManager0());
+    unsigned code = service->TranslateError(status);
+    Fesl::AchievementManagerImpl *notify = static_cast<Fesl::AchievementManagerImpl *>(DAT_00C1D9E4->GetManager0());
+    notify->callbacks.Notify2(
+        (Fesl::ListenerList::Callback2)Fesl::ListenerSlot(&Fesl::AchievementManagerListener::vf0C), (int)self, code);
+}
+
 // FUNCTION: 0x00438C30
 void FeslObjectImpl::FUN_00438C30(Fesl::TxnPacket *owner, int unused)
 {
@@ -1408,16 +1270,33 @@ AchievementGrant *AchievementGrantList::At(int index)
     return 0;
 }
 
-static __forceinline AchievementDefinitionEntry *FindAward(AchievementManagerImpl &manager, const char *name,
-                                                           const char *group)
+} // namespace Fesl
+// FUNCTION: 0x00438D90 eastl::pair<eastl::basic_string<char>, eastl::basic_string<char>>::pair
+
+// FUNCTION: 0x00438DF0 eastl::list<Fesl::AchievementHistoryEntry>::operator=
+
+// FUNCTION: 0x00438E60 eastl::list<Fesl::AwardHistoryRecord>::operator=
+
+// FUNCTION: 0x00438ED0 eastl::vector<eastl::pair<eastl::basic_string<char>, eastl::basic_string<char>>>::DoDestroyValues
+
+static __forceinline ErrorMapBase *InitMapped(ErrorMapBase *self, int *v)
 {
-    AchievementGroupEntry *entries = manager.FindGroup(group);
-    if (!entries)
-        return 0;
-    return entries->FindEntry(name);
+    *v = 0;
+    return self;
+}
+
+namespace Fesl
+{
+// Whether the connection manager reports state 5 or 4 (asked anew each time).
+static __forceinline bool IsOnline()
+{
+    return FUN_0041E260() && (FUN_0041E260()->GetConnectionState() == 5 || FUN_0041E260()->GetConnectionState() == 4);
 }
 
 } // namespace Fesl
+// FUNCTION: 0x00438F30 eastl::ListBase<eastl::basic_string<char>>::DoClear
+
+// FUNCTION: 0x00438F80 Fesl::AchievementHistoryList::`scalar deleting destructor'
 
 // FUNCTION: 0x00438FB0 Fesl::AchievementGrant::~AchievementGrant
 
@@ -1505,13 +1384,6 @@ void Fesl::AchievementGroup::FUN_00439160(Fesl::TxnPacket *owner, int unused)
 
 namespace Fesl
 {
-static __forceinline void Notify(void (AchievementManagerListener::*callback)(AchievementAward *, int),
-                                 AchievementAward *award, int result)
-{
-    AchievementManagerImpl *manager = GetAchievementManager();
-    manager->callbacks.Notify2(callback, award, result);
-}
-
 // Empties the history.
 // FUNCTION: 0x00439330
 void AchievementAward::vf34()
@@ -1520,7 +1392,6 @@ void AchievementAward::vf34()
 }
 
 } // namespace Fesl
-
 // FUNCTION: 0x00439350
 void Fesl::AchievementAward::vf2C(AchievementService::DateRange *range)
 {
@@ -1535,20 +1406,57 @@ void Fesl::AchievementAward::vf2C(AchievementService::DateRange *range)
     service->SendWithCallback(&fields, MemberCallback(FUN_00437B40, this, &method, sizeof(method)), 0, 10000);
 }
 
-namespace Fesl
+static __forceinline void CopyEntryCount(int &out, Fesl::AchievementDefinitionEntry *entry)
 {
-static __forceinline void CopyName(char *out, const char *name)
-{
-    if (!name)
-        out[0] = 0;
-    else
-        strncpy(out, name, 32);
+    if (entry)
+        out = entry->count;
 }
 
+static __forceinline Fesl::MemberCallback AwardCallback(Fesl::AchievementGrant *award, AwardCompletion method)
+{
+    Fesl::MemberCallback callback;
+    callback.Init(::FUN_00437B40, award, &method, sizeof(method));
+    return callback;
+}
+
+static __forceinline Fesl::MemberCallback GroupCallback(Fesl::AchievementGroup *group, GroupCompletion method)
+{
+    Fesl::MemberCallback callback;
+    callback.Init(::FUN_00437B40, group, &method, sizeof(method));
+    return callback;
+}
+
+static __forceinline void QueueAwardFailure(Fesl::AchievementAward *self, int code)
+{
+    TransactorImpl *p = static_cast<Fesl::AchievementService *>(DAT_00C1D9E4->GetService1())->vf00();
+    p->QueueMemberError(TranslateError(code), self, &Fesl::AchievementAward::FUN_0043E640, 0);
+}
+
+static __forceinline bool SendAwardEntry(Fesl::AchievementAward *self, Fesl::AchievementDefinitionEntry *item)
+{
+    if (!item)
+        return false;
+    char buffer[256];
+    Fesl::TxnPacket fields(buffer, 256);
+    const char *value = item->key;
+    Fesl::AchievementManagerImpl *lookup = static_cast<Fesl::AchievementManagerImpl *>(DAT_00C1D9E4->GetManager0());
+    Fesl::AchievementService *service = static_cast<Fesl::AchievementService *>(DAT_00C1D9E4->GetService1());
+    // Preserve the slot address across GetClient(), then read the function.
+    ServiceCall &operation = (*reinterpret_cast<ServiceCall **>(service))[11];
+    operation(service, &fields, &self->owner, &value, 1, lookup->GetClient());
+    static_cast<Fesl::AchievementService *>(DAT_00C1D9E4->GetService1())
+        ->vf00()
+        ->SendToMember(&fields, self, &Fesl::AchievementAward::FUN_0043E640, 0, 10000);
+    return true;
+}
+
+// FUNCTION: 0x00439420 eastl::fixed_map<Fesl::AchievementGrant *,int,50,1,eastl::less<Fesl::AchievementGrant *>,eastl::allocator>::fixed_map
+
+namespace Fesl
+{
 // FUNCTION: 0x00439480 Fesl::AchievementAward::AchievementAward
 
 } // namespace Fesl
-
 // From src/ThirdParty_Fesl/0x00439520_FUN_00439520.cpp
 // Inserts a node into the tree, taking storage from its free list when
 // available.
@@ -1680,7 +1588,6 @@ namespace Fesl
 // FUNCTION: 0x00439BC0 Fesl::AchievementDefinitionEntry::~AchievementDefinitionEntry
 
 } // namespace Fesl
-
 // FUNCTION: 0x00439C00
 Fesl::AchievementGroupEntry *Fesl::AchievementManagerImpl::FindGroup(const char *group)
 {
@@ -1690,6 +1597,8 @@ Fesl::AchievementGroupEntry *Fesl::AchievementManagerImpl::FindGroup(const char 
         return 0;
     return &it->second;
 }
+
+// FUNCTION: 0x00439D00 eastl::vector<eastl::pair<eastl::basic_string<char>, eastl::basic_string<char>>>::reserve
 
 // Copies the achievement record, including its timestamp and linked entries.
 // FUNCTION: 0x00439DA0 Fesl::AchievementGrant::AchievementGrant
@@ -1707,6 +1616,13 @@ Fesl::AchievementGrant &Fesl::AchievementGrant::operator=(const AchievementGrant
     history.values = other.history.values;
     return *this;
 }
+
+template __declspec(noinline) void TransactorImpl::QueueMemberError<Fesl::AchievementAward>(
+    int, Fesl::AchievementAward *, void (Fesl::AchievementAward::*)(Fesl::TxnPacket *, int), unsigned);
+
+template __declspec(noinline) void TransactorImpl::SendToMember<Fesl::AchievementAward>(
+    Fesl::TxnPacket *, Fesl::AchievementAward *, void (Fesl::AchievementAward::*)(Fesl::TxnPacket *, int), void *,
+    unsigned);
 
 // FUNCTION: 0x00439EF0
 Fesl::AchievementAward &Fesl::AchievementAward::operator=(const AchievementAward &other)
@@ -1758,8 +1674,16 @@ bool AchievementGrant::vf14()
     return false;
 }
 
-} // namespace Fesl
+static __forceinline AchievementDefinitionEntry *FindAward(AchievementManagerImpl &manager, const char *name,
+                                                           const char *group)
+{
+    AchievementGroupEntry *entries = manager.FindGroup(group);
+    if (!entries)
+        return 0;
+    return entries->FindEntry(name);
+}
 
+} // namespace Fesl
 // FUNCTION: 0x0043A0D0
 void Fesl::AchievementGrant::FUN_0043A0D0()
 {
@@ -1854,6 +1778,13 @@ int AchievementAward::vf0C()
     return index;
 }
 
+static __forceinline void Notify(void (AchievementManagerListener::*callback)(AchievementAward *, int),
+                                 AchievementAward *award, int result)
+{
+    AchievementManagerImpl *manager = GetAchievementManager();
+    manager->callbacks.Notify2(callback, award, result);
+}
+
 // One attribute of the current definition.
 // FUNCTION: 0x0043A370
 bool AchievementAward::vf14(const char *key, char *out, unsigned size)
@@ -1867,18 +1798,6 @@ bool AchievementAward::vf14(const char *key, char *out, unsigned size)
         int current = vf0C();
         index = current;
         return group->GetEntryAttribute(current, key, out, size);
-    }
-    return false;
-}
-
-// One attribute of the group (folded with FeslUnknown_00437050::vf10, 0x0043A200).
-bool AchievementAward::vf1C(const char *key, char *out, unsigned size)
-{
-    if (IsOnline())
-    {
-        AchievementGroupEntry *group = GetAchievementManager()->FindGroup(name);
-        if (group)
-            return group->GetAttribute(key, out, size);
     }
     return false;
 }
@@ -1897,8 +1816,15 @@ bool AchievementAward::vf18(int i, const char *key, char *out, unsigned size)
     return false;
 }
 
-} // namespace Fesl
+static __forceinline void CopyName(char *out, const char *name)
+{
+    if (!name)
+        out[0] = 0;
+    else
+        strncpy(out, name, 32);
+}
 
+} // namespace Fesl
 // FUNCTION: 0x0043A470
 void Fesl::AchievementAward::SetIndex(int value)
 {
@@ -1912,14 +1838,41 @@ namespace Fesl
 {
 // FUNCTION: 0x0043A4C0 Fesl::AttributedRecord::`scalar deleting destructor'
 
-}
-
+} // namespace Fesl
 // FUNCTION: 0x0043A510
 void FeslRecord::FUN_0043A510()
 {
     value.Fesl::AchievementDefinitionEntry::~AchievementDefinitionEntry();
     key.~basic_string();
 }
+
+// FUNCTION: 0x0043A570
+inline Fesl::AchievementDefinitionEntry::AchievementDefinitionEntry()
+{
+    *key = 0;
+    points = -1;
+    awardIndex = -1;
+    count = 0;
+    binary = false;
+}
+
+// FUNCTION: 0x0043A630 eastl::insertion_sort<eastl::ListIterator<Fesl::AchievementGrant, ...>>
+
+// FUNCTION: 0x0043A770 eastl::insertion_sort
+
+// FUNCTION: 0x0043A8C0 eastl::ListBase<Fesl::AchievementGrant, eastl::allocator>::DoClear
+
+// FUNCTION: 0x0043A900 eastl::ListBase<Fesl::AchievementAward, eastl::allocator>::DoClear
+
+// FUNCTION: 0x0043A9E0 eastl::vector<eastl::basic_string<char>>::DoInsertValue
+
+// FUNCTION: 0x0043AB40 eastl::list<Fesl::AchievementGrant,eastl::allocator>::DoInsert<eastl::ListIterator<Fesl::AchievementGrant,Fesl::AchievementGrant const *,Fesl::AchievementGrant const &> >
+
+// FUNCTION: 0x0043ABA0 eastl::rbtree<Fesl::AchievementGrant *,eastl::pair<Fesl::AchievementGrant * const,int>,eastl::less<Fesl::AchievementGrant *>,eastl::fixed_node_pool<24,50,4,0,1,eastl::allocator>,eastl::use_first<eastl::pair<Fesl::AchievementGrant * const,int> >,1,1>::DoInsertValue
+
+// FUNCTION: 0x0043AC60 eastl::vector<eastl::pair<eastl::basic_string<char>, eastl::basic_string<char>>>::DoInsertValue
+
+// FUNCTION: 0x0043ADA0 eastl::vector<eastl::pair<eastl::basic_string<char>, eastl::basic_string<char>>>::DoAssignFromIterator
 
 // FUNCTION: 0x0043AEA0
 int Fesl::AchievementGrant::vf18()
@@ -2009,6 +1962,7 @@ void AchievementManagerImpl::FUN_0043AF50(TxnPacket *response, int)
 }
 
 } // namespace Fesl
+// FUNCTION: 0x0043B260 eastl::vector<eastl::pair<eastl::basic_string<char>, eastl::basic_string<char>>>::insert
 
 // FUNCTION: 0x0043B2C0
 void __stdcall FUN_0043B2C0(FeslRecord *first, FeslRecord *last)
@@ -2016,6 +1970,8 @@ void __stdcall FUN_0043B2C0(FeslRecord *first, FeslRecord *last)
     for (; first < last; ++first)
         first->~FeslRecord();
 }
+
+// FUNCTION: 0x0043B340 eastl::list<Fesl::AchievementGrant>::erase
 
 namespace Fesl
 {
@@ -2033,7 +1989,6 @@ void AchievementManagerImpl::FUN_0043B390()
 }
 
 } // namespace Fesl
-
 // FUNCTION: 0x0043B620
 void *Fesl::AchievementManagerImpl::PrimarySlot2C(const char *name)
 {
@@ -2090,76 +2045,6 @@ void AchievementManagerImpl::FUN_0043B6F0()
 }
 
 } // namespace Fesl
-
-void *FUN_0041E210(size_t);
-
-struct InlineString : eastl::string
-{
-    __forceinline explicit InlineString(const char *src) : eastl::string(src)
-    {
-    }
-    __forceinline const char *Begin() const
-    {
-        return mpBegin;
-    }
-    __forceinline const char *End() const
-    {
-        return mpEnd;
-    }
-    __forceinline const eastl::allocator &Alloc() const
-    {
-        return mAllocator;
-    }
-};
-
-struct InlineStringCopy
-{
-    char *mpBegin;
-    char *mpEnd;
-    char *mpCapacity;
-    eastl::allocator mAllocator;
-
-    __forceinline explicit InlineStringCopy(const InlineString &other)
-        : mpBegin(0), mpEnd(0), mpCapacity(0), mAllocator(other.Alloc())
-    {
-        const char *copyEnd = other.End();
-        const char *copyBegin = other.Begin();
-        size_t len = static_cast<size_t>(copyEnd - copyBegin) + 1;
-        if (len > 1)
-        {
-            mpBegin = static_cast<char *>(mAllocator.allocate(len, 0));
-            mpEnd = mpBegin;
-            mpCapacity = mpBegin + len;
-        }
-        else
-        {
-            mpBegin = reinterpret_cast<char *>(&eastl::gEmptyString);
-            mpEnd = mpBegin;
-            mpCapacity = mpBegin + 1;
-        }
-        char *dst = mpBegin;
-        memmove(dst, copyBegin, static_cast<size_t>(copyEnd - copyBegin));
-        mpEnd = dst + (copyEnd - copyBegin);
-        *mpEnd = 0;
-    }
-};
-
-struct InlineStringVector : StringVector
-{
-    __forceinline void PushInline(const InlineString &s)
-    {
-        if (mpEnd < mpCapacity)
-        {
-            eastl::string *p = mpEnd++;
-            new (p) InlineStringCopy(s);
-        }
-        else
-        {
-            DoInsertValue(mpEnd, s);
-        }
-    }
-};
-
 // FUNCTION: 0x0043B8F0
 void *Fesl::AchievementManagerImpl::PrimarySlot30()
 {
@@ -2231,6 +2116,21 @@ void Fesl::AchievementManagerImpl::FUN_0043B9A0(Fesl::TxnPacket *input, int unus
     }
 }
 
+namespace Fesl
+{
+// One attribute of the group (folded with FeslUnknown_00437050::vf10, 0x0043A200).
+bool AchievementAward::vf1C(const char *key, char *out, unsigned size)
+{
+    if (IsOnline())
+    {
+        AchievementGroupEntry *group = GetAchievementManager()->FindGroup(name);
+        if (group)
+            return group->GetAttribute(key, out, size);
+    }
+    return false;
+}
+
+} // namespace Fesl
 // Copies response achievements into the pending list and queues completion.
 // From src/ThirdParty_Fesl/0x0043BBD0_FUN_0043BBD0.cpp
 // FUNCTION: 0x0043BBD0
@@ -2337,21 +2237,13 @@ template <> AttributeMap::insert_return_type AttributeMap::insert(const value_ty
     return insert_return_type(base_type::insert(node, value), true);
 }
 
+// FUNCTION: 0x0043C030 eastl::list<Fesl::AchievementGrant>::operator=
+
 namespace Fesl
 {
 // FUNCTION: 0x0043C0A0 Fesl::AchievementGrantList::`scalar deleting destructor'
 
-// The dispatcher stores the x86 virtual member thunk as a single function pointer.
-template <class Method> static __forceinline ListenerList::Callback3 ListenerCallback(Method method)
-{
-    typedef char SingleWordMethod[sizeof(Method) == sizeof(ListenerList::Callback3) ? 1 : -1];
-    ListenerList::Callback3 dispatch;
-    memcpy(&dispatch, &method, sizeof(dispatch));
-    return dispatch;
-}
-
 } // namespace Fesl
-
 // FUNCTION: 0x0043C0D0 Fesl::AchievementAwardList::`scalar deleting destructor'
 
 // FUNCTION: 0x0043C100
@@ -2408,71 +2300,74 @@ Fesl::AchievementDefinitionEntry &Fesl::AchievementDefinitionEntry::operator=(co
     return *this;
 }
 
-static __forceinline void backward(void **first, void **last, void **dest)
-{
-    int bytes = reinterpret_cast<char *>(last) - reinterpret_cast<char *>(first);
-    memmove(dest - (last - first), first, bytes);
-}
+void *FUN_0041E210(size_t);
 
-int Fesl::AchievementManagerImpl::vf30()
+struct InlineString : eastl::string
 {
-    return 0;
-}
+    __forceinline explicit InlineString(const char *src) : eastl::string(src)
+    {
+    }
+    __forceinline const char *Begin() const
+    {
+        return mpBegin;
+    }
+    __forceinline const char *End() const
+    {
+        return mpEnd;
+    }
+    __forceinline const eastl::allocator &Alloc() const
+    {
+        return mAllocator;
+    }
+};
 
-int Fesl::AchievementManagerImpl::vf2C()
+struct InlineStringCopy
 {
-    return error;
-}
+    char *mpBegin;
+    char *mpEnd;
+    char *mpCapacity;
+    eastl::allocator mAllocator;
 
-int Fesl::AchievementManagerImpl::vf28()
-{
-    return 0;
-}
+    __forceinline explicit InlineStringCopy(const InlineString &other)
+        : mpBegin(0), mpEnd(0), mpCapacity(0), mAllocator(other.Alloc())
+    {
+        const char *copyEnd = other.End();
+        const char *copyBegin = other.Begin();
+        size_t len = static_cast<size_t>(copyEnd - copyBegin) + 1;
+        if (len > 1)
+        {
+            mpBegin = static_cast<char *>(mAllocator.allocate(len, 0));
+            mpEnd = mpBegin;
+            mpCapacity = mpBegin + len;
+        }
+        else
+        {
+            mpBegin = reinterpret_cast<char *>(&eastl::gEmptyString);
+            mpEnd = mpBegin;
+            mpCapacity = mpBegin + 1;
+        }
+        char *dst = mpBegin;
+        memmove(dst, copyBegin, static_cast<size_t>(copyEnd - copyBegin));
+        mpEnd = dst + (copyEnd - copyBegin);
+        *mpEnd = 0;
+    }
+};
 
-int Fesl::AchievementManagerImpl::vf24()
+struct InlineStringVector : StringVector
 {
-    return state;
-}
-
-void Fesl::AchievementManagerImpl::vf20(unsigned)
-{
-}
-
-void Fesl::AchievementManagerImpl::vf1C()
-{
-}
-
-void Fesl::AchievementManagerImpl::vf14()
-{
-}
-
-void Fesl::AchievementManagerImpl::vf0C()
-{
-}
-
-void Fesl::AchievementManagerImpl::vf08(int)
-{
-}
-
-void Fesl::AchievementManagerImpl::Idle(int)
-{
-}
-
-void *Fesl::AchievementManagerImpl::PrimarySlot4C()
-{
-    return &ownedAwards;
-}
-
-void *Fesl::AchievementManagerImpl::PrimarySlot40()
-{
-    return &ownedGrants;
-}
-
-// Folded virtual methods on Fesl::AchievementManagerImpl.
-int Fesl::AchievementManagerImpl::GetStatus() const
-{
-    return lastStatus;
-}
+    __forceinline void PushInline(const InlineString &s)
+    {
+        if (mpEnd < mpCapacity)
+        {
+            eastl::string *p = mpEnd++;
+            new (p) InlineStringCopy(s);
+        }
+        else
+        {
+            DoInsertValue(mpEnd, s);
+        }
+    }
+};
 
 // FUNCTION: 0x0043C480
 void Fesl::AchievementManagerImpl::CollectOfflineGroupNames(const char ***out, unsigned *count)
@@ -2571,6 +2466,12 @@ void Fesl::AchievementManagerImpl::PrimarySlot3C(const void *owners, unsigned co
     }
 }
 
+// Folded virtual methods on Fesl::AchievementManagerImpl.
+int Fesl::AchievementManagerImpl::GetStatus() const
+{
+    return lastStatus;
+}
+
 // FUNCTION: 0x0043C940
 void Fesl::AchievementManagerImpl::FUN_0043C940(TxnPacket *input, AchievementGrantList *handler)
 {
@@ -2631,14 +2532,10 @@ void Fesl::AchievementManagerImpl::FUN_0043C940(TxnPacket *input, AchievementGra
 
 // FUNCTION: 0x0043CB30 eastl::pair<eastl::basic_string<char, eastl::allocator>, Fesl::AchievementDefinitionEntry>::pair
 
+// FUNCTION: 0x0043CB70 eastl::uninitialized_copy_impl
+
 namespace
 {
-void EmitPairCopyCtor(DefinitionPair *dst, const DefinitionPair &src)
-{
-    new (dst) DefinitionPair(src);
-    new (dst + 1) DefinitionPair(src);
-}
-
 static __forceinline void CopyDefinition(Fesl::AchievementDefinitionEntry *output,
                                          const Fesl::AchievementDefinitionEntry *input)
 {
@@ -2652,7 +2549,6 @@ static __forceinline void CopyDefinition(Fesl::AchievementDefinitionEntry *outpu
 }
 
 } // namespace
-
 // FUNCTION: 0x0043CBE0 eastl::copy_impl<0,std::random_access_iterator_tag>::do_copy<eastl::pair<eastl::basic_string<char,eastl::allocator>,Fesl::AchievementDefinitionEntry> *,eastl::pair<eastl::basic_string<char,eastl::allocator>,Fesl::AchievementDefinitionEntry> *>
 template <>
 template <>
@@ -2690,6 +2586,18 @@ DefinitionPair *eastl::copy_backward_impl<false, EASTL_ITC_NS::random_access_ite
     return dest;
 }
 
+namespace Fesl
+{
+// The dispatcher stores the x86 virtual member thunk as a single function pointer.
+template <class Method> static __forceinline ListenerList::Callback3 ListenerCallback(Method method)
+{
+    typedef char SingleWordMethod[sizeof(Method) == sizeof(ListenerList::Callback3) ? 1 : -1];
+    ListenerList::Callback3 dispatch;
+    memcpy(&dispatch, &method, sizeof(dispatch));
+    return dispatch;
+}
+
+} // namespace Fesl
 // FUNCTION: 0x0043CD40
 bool FUN_0043CD40(Fesl::AchievementGroup a, Fesl::AchievementGroup b) throw()
 {
@@ -2722,8 +2630,7 @@ namespace Fesl
 {
 // FUNCTION: 0x0043CEF0 Fesl::AchievementGroupEntry::`scalar deleting destructor'
 
-}
-
+} // namespace Fesl
 // FUNCTION: 0x0043CF10
 void Fesl::AchievementGroupEntry::UpdateEntry(const Fesl::AchievementDefinitionEntry *input)
 {
@@ -2746,6 +2653,66 @@ void Fesl::AchievementManagerImpl::UpsertEntry(const AchievementDefinitionEntry 
     GroupMap::iterator it = groups.find(key);
     if (it != groups.end())
         it->second.UpdateEntry(&entry);
+}
+
+static __forceinline void backward(void **first, void **last, void **dest)
+{
+    int bytes = reinterpret_cast<char *>(last) - reinterpret_cast<char *>(first);
+    memmove(dest - (last - first), first, bytes);
+}
+
+int Fesl::AchievementManagerImpl::vf30()
+{
+    return 0;
+}
+
+int Fesl::AchievementManagerImpl::vf2C()
+{
+    return error;
+}
+
+int Fesl::AchievementManagerImpl::vf28()
+{
+    return 0;
+}
+
+int Fesl::AchievementManagerImpl::vf24()
+{
+    return state;
+}
+
+void Fesl::AchievementManagerImpl::vf20(unsigned)
+{
+}
+
+void Fesl::AchievementManagerImpl::vf1C()
+{
+}
+
+void Fesl::AchievementManagerImpl::vf14()
+{
+}
+
+void Fesl::AchievementManagerImpl::vf0C()
+{
+}
+
+void Fesl::AchievementManagerImpl::vf08(int)
+{
+}
+
+void Fesl::AchievementManagerImpl::Idle(int)
+{
+}
+
+void *Fesl::AchievementManagerImpl::PrimarySlot4C()
+{
+    return &ownedAwards;
+}
+
+void *Fesl::AchievementManagerImpl::PrimarySlot40()
+{
+    return &ownedGrants;
 }
 
 namespace Fesl
@@ -3020,6 +2987,20 @@ int AchievementGrant::FUN_0043E0C0(AchievementDefinitionEntry *definition)
     return -710;
 }
 
+} // namespace Fesl
+
+namespace
+{
+void EmitPairCopyCtor(DefinitionPair *dst, const DefinitionPair &src)
+{
+    new (dst) DefinitionPair(src);
+    new (dst + 1) DefinitionPair(src);
+}
+
+} // namespace
+
+namespace Fesl
+{
 // Updates the granted achievement's count and date, then notifies listeners.
 // FUNCTION: 0x0043E110
 void AchievementGrant::FUN_0043E110(TxnPacket *input, int)
@@ -3225,20 +3206,7 @@ void AchievementAward::FUN_0043E640(TxnPacket *input, int)
     Notify(&AchievementManagerListener::vf08, this, result);
 }
 
-const char *AchievementAward::GetName() const
-{
-    return name;
-}
-
 } // namespace Fesl
-
-// Folded fixed_map<AchievementAward*, int, 50> helpers (0x00439420, 0x00438600).
-typedef Fesl::AwardResultMapImpl<Fesl::AchievementAward>::Map IndexedAwardErrorMap;
-
-template IndexedAwardErrorMap::fixed_map();
-
-template void IndexedAwardErrorTree::DoNukeSubtree(IndexedAwardErrorTree::node_type *);
-
 // FUNCTION: 0x0043E780
 int Fesl::AchievementManagerImpl::PrimarySlot14(char *data, int size)
 {
@@ -3276,6 +3244,11 @@ int Fesl::AchievementManagerImpl::PrimarySlot14(char *data, int size)
 
 namespace Fesl
 {
+const char *AchievementAward::GetName() const
+{
+    return name;
+}
+
 // Collects local achievement records and reports or submits the request.
 // FUNCTION: 0x0043E900
 void AchievementManagerImpl::PrimarySlot54(const AchievementService::Owner *owner, const char **names, unsigned count)
@@ -3351,6 +3324,17 @@ void AchievementManagerImpl::PrimarySlot54(const AchievementService::Owner *owne
     }
 }
 
+} // namespace Fesl
+// FUNCTION: 0x0043EE20 eastl::insertion_sort<eastl::ListIterator<Fesl::AchievementGroup, ...>>
+
+// FUNCTION: 0x0043F110 eastl::ListBase<Fesl::AchievementGroup, eastl::allocator>::DoClear
+
+// FUNCTION: 0x0043F250 eastl::vector<eastl::pair<eastl::basic_string<char>, Fesl::AchievementGroupEntry>>::DoDestroyValues
+
+// FUNCTION: 0x0043F290 eastl::vector<eastl::pair<eastl::basic_string<char>, Fesl::AchievementDefinitionEntry>>::DoRealloc
+
+namespace Fesl
+{
 // Grants the award: online by a request (offline-granted awards first through FUN_0043E0C0), offline through the
 // definition; the listeners hear OnAwardGranted on failure.
 // FUNCTION: 0x0043F2E0
@@ -3433,7 +3417,6 @@ void AchievementGrant::vf34()
 }
 
 } // namespace Fesl
-
 // FUNCTION: 0x0043F720
 void Fesl::AchievementAward::vf24()
 {
@@ -3514,67 +3497,9 @@ void Fesl::AchievementGroupList::Sort(Compare p)
 
 namespace Fesl
 {
-AchievementAward *AchievementAwardList::Find(const char *name)
-{
-    if (!name || !*name)
-        return 0;
-    for (eastl::list<AchievementAward>::iterator it = values.begin(); it != values.end(); ++it)
-    {
-        if (strcmp(name, it->GetName()) == 0)
-            return &*it;
-    }
-    return 0;
-}
-
-AchievementAward *AchievementAwardList::At(int index)
-{
-    if (index >= 0 && (unsigned)index < values.size())
-    {
-        eastl::list<AchievementAward>::iterator it = values.begin();
-        if (index > 0)
-        {
-            int n = index;
-            do
-                ++it;
-            while (--n);
-        }
-        return &*it;
-    }
-    return 0;
-}
-
 unsigned AchievementAwardList::Count() const
 {
     return values.size();
-}
-
-AchievementGroup *AchievementGroupList::Find(const char *name)
-{
-    if (!name || !*name)
-        return 0;
-    for (eastl::list<AchievementGroup>::iterator it = values.begin(); it != values.end(); ++it)
-    {
-        if (strcmp(name, it->GetName()) == 0)
-            return &*it;
-    }
-    return 0;
-}
-
-AchievementGroup *AchievementGroupList::At(int index)
-{
-    if (index >= 0 && (unsigned)index < values.size())
-    {
-        eastl::list<AchievementGroup>::iterator it = values.begin();
-        if (index > 0)
-        {
-            int n = index;
-            do
-                ++it;
-            while (--n);
-        }
-        return &*it;
-    }
-    return 0;
 }
 
 unsigned AchievementGroupList::Count() const
@@ -3582,43 +3507,9 @@ unsigned AchievementGroupList::Count() const
     return values.size();
 }
 
-AchievementHistoryEntry *AchievementHistoryList::At(int index)
-{
-    if (index >= 0 && (unsigned)index < values.size())
-    {
-        eastl::list<AchievementHistoryEntry>::iterator it = values.begin();
-        if (index > 0)
-        {
-            int n = index;
-            do
-                ++it;
-            while (--n);
-        }
-        return &*it;
-    }
-    return 0;
-}
-
 unsigned AchievementHistoryList::Count() const
 {
     return values.size();
-}
-
-AwardHistoryRecord *AwardHistoryList::At(int index)
-{
-    if (index >= 0 && (unsigned)index < values.size())
-    {
-        eastl::list<AwardHistoryRecord>::iterator it = values.begin();
-        if (index > 0)
-        {
-            int n = index;
-            do
-                ++it;
-            while (--n);
-        }
-        return &*it;
-    }
-    return 0;
 }
 
 unsigned AwardHistoryList::Count() const
@@ -3633,7 +3524,6 @@ unsigned AchievementGrantList::Count() const
 }
 
 } // namespace Fesl
-
 // Rebuilds the achievement groups from the current records.
 // From src/ThirdParty_Fesl/0x0043FB30_FUN_0043FB30.cpp
 // FUNCTION: 0x0043FB30
@@ -3664,6 +3554,13 @@ void *Fesl::AchievementManagerImpl::PrimarySlot24()
     return &groupList;
 }
 
+// Folded fixed_map<AchievementAward*, int, 50> helpers (0x00439420, 0x00438600).
+typedef Fesl::AwardResultMapImpl<Fesl::AchievementAward>::Map IndexedAwardErrorMap;
+
+template IndexedAwardErrorMap::fixed_map();
+
+template void IndexedAwardErrorTree::DoNukeSubtree(IndexedAwardErrorTree::node_type *);
+
 // FUNCTION: 0x0043FD30
 void *Fesl::AchievementManagerImpl::PrimarySlot28(const char *s)
 {
@@ -3675,6 +3572,10 @@ void *Fesl::AchievementManagerImpl::PrimarySlot28(const char *s)
     }
     return 0;
 }
+
+// FUNCTION: 0x0043FD80 eastl::vector<eastl::pair<eastl::basic_string<char>, Fesl::AchievementDefinitionEntry>>::operator=
+
+// FUNCTION: 0x0043FEE0 eastl::vector<eastl::pair<eastl::basic_string<char>, Fesl::AchievementDefinitionEntry>>::DoInsertValue
 
 // FUNCTION: 0x00440040 Fesl::AchievementGroupList::`scalar deleting destructor'
 
@@ -3715,6 +3616,101 @@ void Fesl::AchievementManagerImpl::PrimarySlot10()
     FUN_00437C20(0);
 }
 
+namespace Fesl
+{
+AchievementAward *AchievementAwardList::Find(const char *name)
+{
+    if (!name || !*name)
+        return 0;
+    for (eastl::list<AchievementAward>::iterator it = values.begin(); it != values.end(); ++it)
+    {
+        if (strcmp(name, it->GetName()) == 0)
+            return &*it;
+    }
+    return 0;
+}
+
+AchievementAward *AchievementAwardList::At(int index)
+{
+    if (index >= 0 && (unsigned)index < values.size())
+    {
+        eastl::list<AchievementAward>::iterator it = values.begin();
+        if (index > 0)
+        {
+            int n = index;
+            do
+                ++it;
+            while (--n);
+        }
+        return &*it;
+    }
+    return 0;
+}
+
+AchievementGroup *AchievementGroupList::Find(const char *name)
+{
+    if (!name || !*name)
+        return 0;
+    for (eastl::list<AchievementGroup>::iterator it = values.begin(); it != values.end(); ++it)
+    {
+        if (strcmp(name, it->GetName()) == 0)
+            return &*it;
+    }
+    return 0;
+}
+
+AchievementGroup *AchievementGroupList::At(int index)
+{
+    if (index >= 0 && (unsigned)index < values.size())
+    {
+        eastl::list<AchievementGroup>::iterator it = values.begin();
+        if (index > 0)
+        {
+            int n = index;
+            do
+                ++it;
+            while (--n);
+        }
+        return &*it;
+    }
+    return 0;
+}
+
+AchievementHistoryEntry *AchievementHistoryList::At(int index)
+{
+    if (index >= 0 && (unsigned)index < values.size())
+    {
+        eastl::list<AchievementHistoryEntry>::iterator it = values.begin();
+        if (index > 0)
+        {
+            int n = index;
+            do
+                ++it;
+            while (--n);
+        }
+        return &*it;
+    }
+    return 0;
+}
+
+AwardHistoryRecord *AwardHistoryList::At(int index)
+{
+    if (index >= 0 && (unsigned)index < values.size())
+    {
+        eastl::list<AwardHistoryRecord>::iterator it = values.begin();
+        if (index > 0)
+        {
+            int n = index;
+            do
+                ++it;
+            while (--n);
+        }
+        return &*it;
+    }
+    return 0;
+}
+
+} // namespace Fesl
 // FUNCTION: 0x00440280 eastl::vector<void *,eastl::fixed_vector_allocator<4,8,4,0,1,eastl::allocator> >::DoInsertValue
 
 // Registers an entry once, reusing a vacant slot when no dispatch is active.
@@ -3811,6 +3807,15 @@ void Fesl::AchievementManagerImpl::FUN_00440600(const char ***out, int *count)
     *out = result;
 }
 
+// FUNCTION: 0x004406F0 eastl::vector<eastl::pair<eastl::basic_string<char>, Fesl::AchievementDefinitionEntry>>::insert
+
+// FUNCTION: 0x00440760
+inline Fesl::AchievementGroupEntry::AchievementGroupEntry(const AchievementGroupEntry &other) : AttributedRecord(other)
+{
+    indexed = other.indexed;
+    entries = other.entries;
+}
+
 // FUNCTION: 0x004407C0
 void Fesl::AchievementGroupEntry::PruneInactiveEntries()
 {
@@ -3837,6 +3842,12 @@ template <> eastl::pair<DefinitionIterator, bool> DefinitionMap::insert(const De
         return eastl::pair<DefinitionIterator, bool>(it, false);
     return eastl::pair<DefinitionIterator, bool>(base_type::insert(it, value), true);
 }
+
+// FUNCTION: 0x00440910 eastl::pair<eastl::basic_string<char,eastl::allocator>,Fesl::AchievementGroupEntry>::pair
+
+// FUNCTION: 0x00440950 eastl::pair<eastl::basic_string<char,eastl::allocator>,Fesl::AchievementGroupEntry>::operator=
+
+// FUNCTION: 0x004409A0 eastl::uninitialized_copy_impl<eastl::generic_iterator<eastl::pair<eastl::basic_string<char,eastl::allocator>,Fesl::AchievementGroupEntry> *,void>,eastl::generic_iterator<eastl::pair<eastl::basic_string<char,eastl::allocator>,Fesl::AchievementGroupEntry> *,void> >
 
 // FUNCTION: 0x00440A60 eastl::copy_impl<0,std::random_access_iterator_tag>::do_copy<eastl::pair<eastl::basic_string<char,eastl::allocator>,Fesl::AchievementGroupEntry> *,eastl::pair<eastl::basic_string<char,eastl::allocator>,Fesl::AchievementGroupEntry> *>
 template <>
@@ -3865,6 +3876,8 @@ GroupPair *eastl::copy_impl<false, EASTL_ITC_NS::random_access_iterator_tag>::do
     }
     return dst;
 }
+
+// FUNCTION: 0x00440AD0 eastl::copy_backward_impl<0,std::random_access_iterator_tag>::do_copy<eastl::pair<eastl::basic_string<char,eastl::allocator>,Fesl::AchievementGroupEntry> *,eastl::pair<eastl::basic_string<char,eastl::allocator>,Fesl::AchievementGroupEntry> *>
 
 namespace Fesl
 {
@@ -3898,7 +3911,6 @@ void *AchievementGroup::vf0C()
 }
 
 } // namespace Fesl
-
 // From src/ThirdParty_Fesl/0x00440D80_FUN_00440D80.cpp
 // FUNCTION: 0x00440D80
 void Fesl::AchievementGroupEntry::InsertEntry(const AchievementDefinitionEntry &value)
@@ -3906,6 +3918,10 @@ void Fesl::AchievementGroupEntry::InsertEntry(const AchievementDefinitionEntry &
     eastl::string key(value.key);
     entries.insert(DefinitionMap::value_type(key, value));
 }
+
+// FUNCTION: 0x00440E60 eastl::vector<eastl::pair<eastl::basic_string<char>, Fesl::AchievementGroupEntry>>::DoInsertValue
+
+// FUNCTION: 0x00440FA0 eastl::vector<eastl::pair<eastl::basic_string<char>, Fesl::AchievementGroupEntry>>::insert
 
 // FUNCTION: 0x00441010
 void __fastcall FUN_00441010(Fesl::AchievementManagerImpl *s)
@@ -4153,7 +4169,6 @@ int AchievementManagerImpl::FUN_004419B0(const AchievementManagerParameters::Off
 }
 
 } // namespace Fesl
-
 #pragma pointers_to_members(full_generality, multiple_inheritance)
 
 // FUNCTION: 0x00441B90
@@ -4215,7 +4230,6 @@ void AchievementManagerImpl::vf04()
 }
 
 } // namespace Fesl
-
 // FUNCTION: 0x00441FE0
 void Fesl::AchievementManagerImpl::FUN_00441FE0()
 {
@@ -4252,7 +4266,6 @@ void AchievementManagerImpl::FUN_00442090(TxnPacket *response, int)
 extern LegacyCommand g_achiCmdAchievementStatusChange;
 
 } // namespace Fesl
-
 static __forceinline void RegisterStatusHandler(Fesl::Transactor *t,
                                                 void (Fesl::Transactor::*)(Fesl::HandlerKey *, const int *, int),
                                                 Fesl::LegacyCommand *cmd, const Fesl::MemberCallback &cb)

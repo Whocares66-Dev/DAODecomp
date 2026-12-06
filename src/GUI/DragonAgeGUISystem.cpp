@@ -31,8 +31,7 @@ namespace Messages
 {
 extern int s_classInfo[1];
 
-}
-
+} // namespace Messages
 Messages::ClassInfo RotatePaperdollRightMessage::s_classInfo = {-1, 0};
 
 unsigned int RotatePaperdollRightMessage::GetType::s_guard;
@@ -251,8 +250,7 @@ namespace Messages
 {
 bool Send(Message *message, MessageReceiver *receiver);
 
-}
-
+} // namespace Messages
 bool __fastcall OpenWebPage(OnlineFeatures *self, ECBase::ECString url); // 0x004796B0
 
 __forceinline void SendOnlineTelemetryLiteral(int a, int b, const ECBase::ECString &s, int d)
@@ -331,7 +329,6 @@ __declspec(noinline) float *__fastcall WorldToMapPosition(DragonAgeGUISystem *sy
                                                           float y);
 
 } // namespace GUI
-
 class Archive
 {
   public:
@@ -353,7 +350,6 @@ __forceinline void RegisterMember(SmartData::IAttribute *attributes, const ECBas
 }
 
 } // namespace
-
 #include "WStringMap.h"
 #include "gfx/GFxPlayer.h"
 #include "Messages/GFxValueDataStream.h"
@@ -1847,8 +1843,7 @@ namespace GUI
 {
 class __declspec(novtable) InvokeCallbackMessage;
 
-}
-
+} // namespace GUI
 // From src/GUI/0x006082A0_GUI_InvokeCallbackMessage_InvokeCallbackMessage.cpp
 // FUNCTION: 0x006082A0
 GUI::InvokeCallbackMessage::~InvokeCallbackMessage()
@@ -3928,9 +3923,7 @@ bool MessageHandler::Handle(void *receiver, void *message)
 }
 
 } // namespace Private
-
 } // namespace Messages
-
 // From src/GUI/0x0060C4A0_GUI_InvokeCallbackMessage_Clone.cpp
 // FUNCTION: 0x0060C4A0
 void *GUI::InvokeCallbackMessage::Clone()
@@ -4126,7 +4119,6 @@ __declspec(noinline) float *__fastcall WorldToMapPosition(DragonAgeGUISystem *, 
 }
 
 } // namespace GUI
-
 // From
 // src/GUI/0x0060CB10_GUI_DragonAgeGUISystem_RegisterHandler_SetFullScreenGUIMessage.cpp
 // FUNCTION: 0x0060CB10
@@ -4354,9 +4346,7 @@ inline MemberFunctionMessageHandler<GUI::DragonAgeGUISystem, GUI::ShowJournalGUI
 }
 
 } // namespace Private
-
 } // namespace Messages
-
 // FUNCTION: 0x0060CFA0
 void GUI::DragonAgeGUISystem::RegisterHandler_ShowJournalGUIMessage()
 {
@@ -4384,9 +4374,7 @@ inline MemberFunctionMessageHandler<GUI::DragonAgeGUISystem, GUI::HideJournalGUI
 }
 
 } // namespace Private
-
 } // namespace Messages
-
 // FUNCTION: 0x0060D030
 void GUI::DragonAgeGUISystem::RegisterHandler_HideJournalGUIMessage()
 {
@@ -4602,9 +4590,7 @@ template <> __forceinline Handler_0x0060D4F0::MemberFunctionMessageHandler()
 }
 
 } // namespace Private
-
 } // namespace Messages
-
 // FUNCTION: 0x0060D4F0
 void GUI::DragonAgeGUISystem::RegisterHandler_GoToQuestMessage()
 {
@@ -5984,23 +5970,6 @@ template <> inline Handler_0x00613820::MemberFunctionMessageHandler()
         &GUI::DragonAgeGUISystem::HandleMessage));
 }
 
-// FUNCTION: 0x00613820
-void GUI::DragonAgeGUISystem::RegisterHandler_DisplayLastFullScreenGUIMessage()
-{
-    Handler_0x00613820 *h = new Handler_0x00613820;
-    if ((DisplayLastFullScreenGUIMessage::GetType::s_guard & 1) == 0)
-    {
-        DisplayLastFullScreenGUIMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        DisplayLastFullScreenGUIMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &DisplayLastFullScreenGUIMessage::s_classInfo, h);
-}
-
 // From
 // src/GUI/0x006138D0_GUI_DragonAgeGUISystem_RegisterHandler_CycleFullScreenGUIRightMessage.cpp
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem, CycleFullScreenGUIRightMessage,
@@ -6011,24 +5980,6 @@ template <> inline Handler_0x006138D0::MemberFunctionMessageHandler()
 {
     SetHandlerFn(static_cast<bool (GUI::DragonAgeGUISystem::*)(const CycleFullScreenGUIRightMessage &)>(
         &GUI::DragonAgeGUISystem::HandleMessage));
-}
-
-// FUNCTION: 0x006138D0
-void GUI::DragonAgeGUISystem::RegisterHandler_CycleFullScreenGUIRightMessage()
-{
-    Handler_0x006138D0 *h = new Handler_0x006138D0;
-    if ((CycleFullScreenGUIRightMessage::GetType::s_guard & 1) == 0)
-    {
-        CycleFullScreenGUIRightMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        CycleFullScreenGUIRightMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    reinterpret_cast<MessageRegistry *>(this)->Register(StaticClassInfo(), &CycleFullScreenGUIRightMessage::s_classInfo,
-                                                        h);
 }
 
 // From
@@ -6043,79 +5994,6 @@ template <> inline Handler_0x00613980::MemberFunctionMessageHandler()
         &GUI::DragonAgeGUISystem::HandleMessage));
 }
 
-// FUNCTION: 0x00613980
-void GUI::DragonAgeGUISystem::RegisterHandler_CycleFullScreenGUILeftMessage()
-{
-    Handler_0x00613980 *h = new Handler_0x00613980;
-    if ((CycleFullScreenGUILeftMessage::GetType::s_guard & 1) == 0)
-    {
-        CycleFullScreenGUILeftMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        CycleFullScreenGUILeftMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &CycleFullScreenGUILeftMessage::s_classInfo, h);
-}
-
-// From
-// src/GUI/0x00611780_GUI_DragonAgeGUISystem_HandleMessage_DisplayLastFullScreenGUIMessage.cpp
-// FUNCTION: 0x00611780
-bool GUI::DragonAgeGUISystem::HandleMessage(const ::DisplayLastFullScreenGUIMessage &message_)
-{
-    int message = (int)&message_;
-    g_clientExoApp->SetGameMode(ScriptConst::GM_GUI, 0, 0);
-    ShowOnlyFullScreen(lastRingFullScreen);
-    return true;
-}
-
-// From
-// src/GUI/0x006117B0_GUI_DragonAgeGUISystem_HandleMessage_CycleFullScreenGUILeftMessage.cpp
-// FUNCTION: 0x006117B0
-bool GUI::DragonAgeGUISystem::HandleMessage(const ::CycleFullScreenGUILeftMessage &message)
-{
-    if (fullScreens.size() == 1)
-    {
-        int idx = fullScreenRing.IndexOf(fullScreens[0]);
-        if (idx != -1)
-        {
-            unsigned int r = (fullScreenRing.size() + (unsigned int)idx - 1U) % fullScreenRing.size();
-            ShowOnlyFullScreen(fullScreenRing[r]);
-        }
-    }
-    return true;
-}
-
-// From
-// src/GUI/0x00611890_GUI_DragonAgeGUISystem_HandleMessage_CycleFullScreenGUIRightMessage.cpp
-// FUNCTION: 0x00611890
-bool GUI::DragonAgeGUISystem::HandleMessage(const ::CycleFullScreenGUIRightMessage &message)
-{
-    if (fullScreens.size() == 1)
-    {
-        int idx = fullScreenRing.IndexOf(fullScreens[0]);
-        if (idx != -1)
-        {
-            unsigned int r = ((unsigned int)idx + 1U) % fullScreenRing.size();
-            ShowOnlyFullScreen(fullScreenRing[r]);
-        }
-    }
-    return true;
-}
-
-// From src/GUI/0x00611740_GUI_DragonAgeGUISystem_ShowOnlyFullScreen.cpp
-// FUNCTION: 0x00611740
-void GUI::DragonAgeGUISystem::ShowOnlyFullScreen(int sceneId)
-{
-    while (!fullScreens.empty())
-    {
-        PopFullScreen();
-    }
-    ShowAndPushScene(sceneId);
-}
-
 // From
 // src/GUI/0x00611600_GUI_DragonAgeGUISystem_RegisterHandler_PushGUIScreenMessage.cpp
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem, PushGUIScreenMessage,
@@ -6126,33 +6004,6 @@ template <> inline Handler_0x00611600::MemberFunctionMessageHandler()
 {
     *(bool(GUI::DragonAgeGUISystem::**)(const PushGUIScreenMessage &)) & handlerFn =
         &GUI::DragonAgeGUISystem::HandleMessage;
-}
-
-// FUNCTION: 0x00611600
-void GUI::DragonAgeGUISystem::RegisterHandler_PushGUIScreenMessage()
-{
-    Handler_0x00611600 *raw = (Handler_0x00611600 *)::operator new(0x10);
-    Handler_0x00611600 *h;
-    if (raw)
-    {
-        raw->Handler_0x00611600::MemberFunctionMessageHandler();
-        h = raw;
-    }
-    else
-    {
-        h = 0;
-    }
-    if ((PushGUIScreenMessage::GetType::s_guard & 1) == 0)
-    {
-        PushGUIScreenMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        PushGUIScreenMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &PushGUIScreenMessage::s_classInfo, h);
 }
 
 // From src/GUI/0x00610CE0_GUI_DragonAgeGUISystem_ShowAndPushScene.cpp
@@ -6263,11 +6114,146 @@ void GUI::DragonAgeGUISystem::UpdateSharedMapCreatures(int sceneId, void *creatu
     timer = 0;
 }
 
+// FUNCTION: 0x00611600
+void GUI::DragonAgeGUISystem::RegisterHandler_PushGUIScreenMessage()
+{
+    Handler_0x00611600 *raw = (Handler_0x00611600 *)::operator new(0x10);
+    Handler_0x00611600 *h;
+    if (raw)
+    {
+        raw->Handler_0x00611600::MemberFunctionMessageHandler();
+        h = raw;
+    }
+    else
+    {
+        h = 0;
+    }
+    if ((PushGUIScreenMessage::GetType::s_guard & 1) == 0)
+    {
+        PushGUIScreenMessage::GetType::s_guard |= 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard |= 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        PushGUIScreenMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &PushGUIScreenMessage::s_classInfo, h);
+}
+
 // From src/GUI/0x006116B0_GUI_DragonAgeGUISystem_Clone.cpp
 // FUNCTION: 0x006116B0
 SmartData::SmartObject *GUI::DragonAgeGUISystem::Clone()
 {
     return new DragonAgeGUISystem(*this);
+}
+
+// From src/GUI/0x00611740_GUI_DragonAgeGUISystem_ShowOnlyFullScreen.cpp
+// FUNCTION: 0x00611740
+void GUI::DragonAgeGUISystem::ShowOnlyFullScreen(int sceneId)
+{
+    while (!fullScreens.empty())
+    {
+        PopFullScreen();
+    }
+    ShowAndPushScene(sceneId);
+}
+
+// From
+// src/GUI/0x00611780_GUI_DragonAgeGUISystem_HandleMessage_DisplayLastFullScreenGUIMessage.cpp
+// FUNCTION: 0x00611780
+bool GUI::DragonAgeGUISystem::HandleMessage(const ::DisplayLastFullScreenGUIMessage &message_)
+{
+    int message = (int)&message_;
+    g_clientExoApp->SetGameMode(ScriptConst::GM_GUI, 0, 0);
+    ShowOnlyFullScreen(lastRingFullScreen);
+    return true;
+}
+
+// From
+// src/GUI/0x006117B0_GUI_DragonAgeGUISystem_HandleMessage_CycleFullScreenGUILeftMessage.cpp
+// FUNCTION: 0x006117B0
+bool GUI::DragonAgeGUISystem::HandleMessage(const ::CycleFullScreenGUILeftMessage &message)
+{
+    if (fullScreens.size() == 1)
+    {
+        int idx = fullScreenRing.IndexOf(fullScreens[0]);
+        if (idx != -1)
+        {
+            unsigned int r = (fullScreenRing.size() + (unsigned int)idx - 1U) % fullScreenRing.size();
+            ShowOnlyFullScreen(fullScreenRing[r]);
+        }
+    }
+    return true;
+}
+
+// From
+// src/GUI/0x00611890_GUI_DragonAgeGUISystem_HandleMessage_CycleFullScreenGUIRightMessage.cpp
+// FUNCTION: 0x00611890
+bool GUI::DragonAgeGUISystem::HandleMessage(const ::CycleFullScreenGUIRightMessage &message)
+{
+    if (fullScreens.size() == 1)
+    {
+        int idx = fullScreenRing.IndexOf(fullScreens[0]);
+        if (idx != -1)
+        {
+            unsigned int r = ((unsigned int)idx + 1U) % fullScreenRing.size();
+            ShowOnlyFullScreen(fullScreenRing[r]);
+        }
+    }
+    return true;
+}
+
+// FUNCTION: 0x00613820
+void GUI::DragonAgeGUISystem::RegisterHandler_DisplayLastFullScreenGUIMessage()
+{
+    Handler_0x00613820 *h = new Handler_0x00613820;
+    if ((DisplayLastFullScreenGUIMessage::GetType::s_guard & 1) == 0)
+    {
+        DisplayLastFullScreenGUIMessage::GetType::s_guard |= 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard |= 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        DisplayLastFullScreenGUIMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &DisplayLastFullScreenGUIMessage::s_classInfo, h);
+}
+
+// FUNCTION: 0x006138D0
+void GUI::DragonAgeGUISystem::RegisterHandler_CycleFullScreenGUIRightMessage()
+{
+    Handler_0x006138D0 *h = new Handler_0x006138D0;
+    if ((CycleFullScreenGUIRightMessage::GetType::s_guard & 1) == 0)
+    {
+        CycleFullScreenGUIRightMessage::GetType::s_guard |= 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard |= 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        CycleFullScreenGUIRightMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    reinterpret_cast<MessageRegistry *>(this)->Register(StaticClassInfo(), &CycleFullScreenGUIRightMessage::s_classInfo,
+                                                        h);
+}
+
+// FUNCTION: 0x00613980
+void GUI::DragonAgeGUISystem::RegisterHandler_CycleFullScreenGUILeftMessage()
+{
+    Handler_0x00613980 *h = new Handler_0x00613980;
+    if ((CycleFullScreenGUILeftMessage::GetType::s_guard & 1) == 0)
+    {
+        CycleFullScreenGUILeftMessage::GetType::s_guard |= 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard |= 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        CycleFullScreenGUILeftMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &CycleFullScreenGUILeftMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x00613A30
@@ -6288,7 +6274,6 @@ BindingTextRegistry *GetBindingTextRegistry();
 void __cdecl RegisterMessageName(int typeId, const ECBase::ECString &name);
 
 } // namespace Messages
-
 static __forceinline Messages::ClassInfo *InlineInvokeCallbackGetType()
 {
     if ((GUI::InvokeCallbackMessage::GetType::s_guard & 1) == 0)
@@ -6567,15 +6552,25 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::GoToForumsMessage &)
 }
 
 MapWithDescriptor DAT_00c33848((LocString()));
+
 MapWithDescriptor DAT_00c33880((LocString()));
+
 MapWithDescriptor DAT_00c338b8((LocString()));
+
 MapWithDescriptor DAT_00c338f0((LocString()));
 
 // FUNCTION: 0x00AD04A0 `dynamic initializer for 'DAT_00c33848''
+
 // FUNCTION: 0x00AD04D0 `dynamic initializer for 'DAT_00c33880''
+
 // FUNCTION: 0x00AD0500 `dynamic initializer for 'DAT_00c338b8''
+
 // FUNCTION: 0x00AD0530 `dynamic initializer for 'DAT_00c338f0''
+
 // FUNCTION: 0x00AD67D0 `dynamic atexit destructor for 'DAT_00c33848''
+
 // FUNCTION: 0x00AD67E0 `dynamic atexit destructor for 'DAT_00c33880''
+
 // FUNCTION: 0x00AD67F0 `dynamic atexit destructor for 'DAT_00c338b8''
+
 // FUNCTION: 0x00AD6800 `dynamic atexit destructor for 'DAT_00c338f0''
