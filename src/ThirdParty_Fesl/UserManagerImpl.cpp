@@ -290,45 +290,9 @@ void PoolNodeList::Append(void *value, bool release)
     }
 }
 
-// FUNCTION: 0x00442970
-UserInfoImpl &UserInfoImpl::operator=(const UserInfoImpl &source)
-{
-    for (int i = 0; i < 128; ++i)
-        name[i] = source.name[i];
-    userId = source.userId;
-    sessionIdLow = source.sessionIdLow;
-    sessionIdHigh = source.sessionIdHigh;
-    sequenceId = source.sequenceId;
-    for (int j = 0; j < 12; ++j)
-        flags[j] = source.flags[j];
-    flags[12] = source.flags[12];
-    externalId = source.externalId;
-    hasExternalId = source.hasExternalId;
-    memcpy(data, source.data, sizeof(data));
-    active = source.active;
-    return *this;
-}
+// FUNCTION: 0x00442970 Fesl::UserInfoImpl::operator=
 
-// Resets the buffer pointers to the inline storage.
-// FUNCTION: 0x00442DD0
-InlinePtrVector *InlinePtrVector::Reset()
-{
-    void *empty = 0;
-    Allocator initialAllocator;
-    initialAllocator.Init(empty);
-    void **begin = inlineStorage;
-    first = static_cast<void **>(empty);
-    last = static_cast<void **>(empty);
-    limit = static_cast<void **>(empty);
-    Allocator *target = &allocator;
-    initialAllocator.storage = begin;
-    target->Init(&initialAllocator);
-    target->storage = initialAllocator.storage;
-    last = begin;
-    first = begin;
-    limit = begin + 8;
-    return this;
-}
+// FUNCTION: 0x00442DD0 eastl::fixed_vector<void *,8,1,eastl::allocator>::fixed_vector<void *,8,1,eastl::allocator>
 
 // Clears both pools before their destructors run.
 // FUNCTION: 0x00443210

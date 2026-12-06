@@ -1129,9 +1129,9 @@ int Fesl::AchievementManagerImpl::PrimarySlot1C() const
 // FUNCTION: 0x00437E20
 void Fesl::ListenerList::Notify2(Callback2 callback, int a, int b)
 {
-    void **end = entries.last;
+    void **end = entries.end();
     ++dispatchDepth;
-    for (void **entry = entries.first; entry != end; ++entry)
+    for (void **entry = entries.begin(); entry != end; ++entry)
     {
         if (*entry)
             callback(*entry, a, b);
@@ -1146,9 +1146,9 @@ void Fesl::ListenerList::Notify2(Callback2 callback, int a, int b)
 // FUNCTION: 0x00438090
 void Fesl::ListenerList::Notify1(Callback1 callback, int arg)
 {
-    void **end = entries.last;
+    void **end = entries.end();
     ++dispatchDepth;
-    for (void **entry = entries.first; entry != end; ++entry)
+    for (void **entry = entries.begin(); entry != end; ++entry)
     {
         if (*entry)
             callback(*entry, arg);
@@ -1161,9 +1161,9 @@ void Fesl::ListenerList::Notify1(Callback1 callback, int arg)
 // FUNCTION: 0x004380E0
 void Fesl::ListenerList::Notify3(Callback3 callback, int a, int b, int c)
 {
-    void **end = entries.last;
+    void **end = entries.end();
     ++dispatchDepth;
-    for (void **entry = entries.first; entry != end; ++entry)
+    for (void **entry = entries.begin(); entry != end; ++entry)
     {
         if (*entry)
             callback(*entry, a, b, c);
@@ -3327,8 +3327,8 @@ void AchievementManagerImpl::PrimarySlot54(const AchievementService::Owner *owne
         typedef void (AchievementManagerListener::*Notify)(AchievementGrantList *, int, AwardResults *);
         Notify notify = &AchievementManagerListener::OnAchievementListReceived;
         ++callbacks.dispatchDepth;
-        void **end = callbacks.entries.last;
-        for (void **it = callbacks.entries.first; it != end; ++it)
+        void **end = callbacks.entries.end();
+        for (void **it = callbacks.entries.begin(); it != end; ++it)
             if (*it)
                 (static_cast<AchievementManagerListener *>(*it)->*notify)(list, 0, &results);
         if (callbacks.extraEntry)
@@ -3694,8 +3694,8 @@ Fesl::AchievementManagerImpl::AchievementManagerImpl(ServiceHubImpl *hub)
 // FUNCTION: 0x00440240
 void Fesl::AchievementManagerImpl::RemoveListener(AchievementManagerListener *listener)
 {
-    void **p = callbacks.entries.first;
-    void **end = callbacks.entries.last;
+    void **p = callbacks.entries.begin();
+    void **end = callbacks.entries.end();
     if (p == end)
         return;
     do
@@ -3715,53 +3715,15 @@ void Fesl::AchievementManagerImpl::PrimarySlot10()
     FUN_00437C20(0);
 }
 
-// FUNCTION: 0x00440280
-void Fesl::InlinePtrVector::Insert(void **pos, void *const &value)
-{
-    void **curLast = last;
-    if (curLast != limit)
-    {
-        void *const *source = &value;
-        if (&value >= pos && &value < curLast)
-            source = &value + 1;
-        if (curLast)
-            *curLast = curLast[-1];
-        backward(pos, last - 1, last);
-        *pos = *source;
-        ++last;
-    }
-    else
-    {
-        int count = curLast - first;
-        int capacity;
-        if (count != 0)
-            capacity = count + count;
-        else
-            capacity = 1;
-        void **dst = capacity ? static_cast<void **>(
-                                    reinterpret_cast<Fesl::ContainerAllocator *>(&allocator)->Allocate(capacity * 4, 0))
-                              : 0;
-        int n = reinterpret_cast<char *>(pos) - reinterpret_cast<char *>(first);
-        void **p = static_cast<void **>(memmove(dst, first, n)) + (n >> 2);
-        if (p)
-            *p = value;
-        n = reinterpret_cast<char *>(last) - reinterpret_cast<char *>(pos);
-        void **finish = static_cast<void **>(memmove(p + 1, pos, n)) + (n >> 2);
-        if (first)
-            allocator.Release(first, limit);
-        first = dst;
-        last = finish;
-        limit = dst + capacity;
-    }
-}
+// FUNCTION: 0x00440280 eastl::vector<void *,eastl::fixed_vector_allocator<4,8,4,0,1,eastl::allocator> >::DoInsertValue
 
 // Registers an entry once, reusing a vacant slot when no dispatch is active.
 // FUNCTION: 0x00440390
 void Fesl::ListenerList::Add(void *value)
 {
     void *const entry = value;
-    void **slot = entries.first;
-    void **cursor = entries.last;
+    void **slot = entries.begin();
+    void **cursor = entries.end();
     while (slot != cursor)
     {
         if (*slot == entry)
@@ -3778,31 +3740,20 @@ void Fesl::ListenerList::Add(void *value)
         // edx and takes ecx: the exe's `mov ecx,edx` before the loop. Reusing `cursor` as the scan cursor keeps
         // the copy from being propagated away.
         if (cursor) // HACK(0x00440390): phantom test
-            cursor = array->first;
+            cursor = array->begin();
         else // HACK(0x00440390): identical arm
-            cursor = array->first;
+            cursor = array->begin();
         for (; cursor != end; ++cursor)
         {
             if (!*cursor)
-                goto fillSlot;
+            {
+                *cursor = entry;
+                return;
+            }
         }
     }
 
-append:
-    cursor = array->last;
-    if (cursor < array->limit)
-    {
-        array->last = cursor + 1;
-        if (cursor)
-        {
-        fillSlot:
-            *cursor = entry;
-        }
-    }
-    else
-    {
-        array->Insert(cursor, value);
-    }
+    array->push_back(value);
 }
 
 // FUNCTION: 0x00440400
