@@ -19,15 +19,6 @@ static __forceinline bool HasClip(PartLookAtController &part, const ECBase::ECSt
                                        const_cast<ECBase::ECString *>(&name));
 }
 
-// From src/Animation/0x0069FC90_PartLookAtController_PartLookAtController.cpp
-// FUNCTION: 0x0069FC90 PartLookAtController::~PartLookAtController
-#pragma inline_depth(0)
-void dao_emit_PartLookAtController_dtor(PartLookAtController *p)
-{
-    p->PartLookAtController::~PartLookAtController();
-}
-#pragma inline_depth()
-
 // From src/Animation/0x007F53C0_PartLookAtController_NormalizedToClipTime.cpp
 // FUNCTION: 0x007F53C0
 float PartLookAtController::NormalizedToClipTime(float u)

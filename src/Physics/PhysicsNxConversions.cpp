@@ -350,6 +350,19 @@ unsigned int __cdecl Physics::FromNxTriggerFlags(unsigned int *flags)
     return r;
 }
 
+// NxEffectorDesc's inline virtuals and NxSpringAndDamperEffectorDesc's vftable sit here, between
+// FromNxTriggerFlags and Vector4f::Copy, though their only users in the exe are NxuStream2's (the
+// unwind funclet 0x00AC7105 of 0x008C2C78, the vftable reference at 0x008C5D97): this object built a
+// spring-and-damper effector descriptor in a function the link removed (/OPT:REF), and its COMDATs came
+// first in link order. That function's body is not in the exe; this one stands for it.
+// FUNCTION: 0x00837750 NxEffectorDesc::setToDefault
+// FUNCTION: 0x00837760 NxEffectorDesc::~NxEffectorDesc
+bool Emit_NxSpringAndDamperEffectorDesc()
+{
+    NxSpringAndDamperEffectorDesc desc;
+    return desc.isValid();
+}
+
 // From src/Core/0x008377B0_Math_Vector4f_Copy.cpp
 // FUNCTION: 0x008377B0
 Math::Vector4f *Math::Vector4f::Copy(Math::Vector4f *__restrict dst, const Math::Vector4f *__restrict src)

@@ -1800,6 +1800,10 @@ SubActionProgress *CCObject::GetOrCreateSubActionProgress()
     return 0;
 }
 
+// This unit emits PartLookAtController's vftable and its virtual destructor (LookAt's constructors' unwind
+// funclets call it).
+// FUNCTION: 0x0069FC90 PartLookAtController::~PartLookAtController
+
 // FUNCTION: 0x0069FE20
 CCCreatureStats *CCCreature::GetStats()
 {

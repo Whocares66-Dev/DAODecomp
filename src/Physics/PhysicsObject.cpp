@@ -270,6 +270,9 @@ template <class T> static __forceinline T *OrientationEnd(ECBase::ECDynArray<T> 
 
 void __cdecl operator delete(void *) throw();
 
+// The evA/evB unwind funclets of onTrigger (0x00838EB0) call it out of line.
+// FUNCTION: 0x00838DD0 Physics::TriggerEventObj::~TriggerEventObj
+
 // From src/Physics/0x00838E80_Physics_TriggerEventObjImp_GetActorUserData.cpp
 // FUNCTION: 0x00838E80
 void *Physics::TriggerEventObjImp::GetActorUserData()
@@ -296,10 +299,6 @@ Physics::PhysicsTrigger *Physics::PhysicsTrigger::ScalarDelete(unsigned char fla
 
 namespace Physics
 {
-inline TriggerEventObj::~TriggerEventObj()
-{
-}
-
 unsigned int __cdecl FromNxTriggerFlags(unsigned int *);
 
 class TriggerShape
