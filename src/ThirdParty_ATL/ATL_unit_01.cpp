@@ -15,7 +15,7 @@ extern const wchar_t *const szDelete = L"Delete";
 
 __declspec(noreturn) void __cdecl AtlThrowImpl(int hr);
 
-template <class T> __declspec(noinline) void AtlConvAllocMemory(T **buffer, int length, T *fixedBuffer, int fixedLength)
+template <class T> void AtlConvAllocMemory(T **buffer, int length, T *fixedBuffer, int fixedLength)
 {
     if (!buffer)
         AtlThrowImpl(E_INVALIDARG);
@@ -63,7 +63,7 @@ namespace ATL
 {
 void __cdecl AtlThrowLastWin32();
 
-template <int N> __declspec(noinline) void CW2AEX<N>::Init(const wchar_t *text, unsigned int codePage)
+template <int N> void CW2AEX<N>::Init(const wchar_t *text, unsigned int codePage)
 {
     if (!text)
     {

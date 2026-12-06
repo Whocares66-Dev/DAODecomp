@@ -1006,7 +1006,7 @@ void CameraRig::ReleaseAllBehaviours()
     {
         behaviourPool.Release(&(*arr)[i]);
     }
-    ((ECBase::ECDynArray<unsigned int> *)arr)->Clear(false);
+    arr->Clear(false);
 }
 
 // FUNCTION: 0x006C3E80
