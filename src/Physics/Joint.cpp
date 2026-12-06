@@ -54,6 +54,13 @@ class JointBody
     virtual void SetOwner(void *owner);
 };
 
+#pragma inline_depth(0)
+void DestroyIPhysicsJointInPlace(IPhysicsJoint *joint)
+{
+    joint->IPhysicsJoint::~IPhysicsJoint();
+}
+#pragma inline_depth()
+
 } // namespace Physics
 void *__cdecl operator new(unsigned int);
 
@@ -63,13 +70,6 @@ void __cdecl operator delete(void *) throw();
 
 namespace Physics
 {
-#pragma inline_depth(0)
-void DestroyIPhysicsJointInPlace(IPhysicsJoint *joint)
-{
-    joint->IPhysicsJoint::~IPhysicsJoint();
-}
-#pragma inline_depth()
-
 // NxJointDesc's inline virtuals, emitted with its vftable (SetProperty's joint
 // descriptors).
 // FUNCTION: 0x008316D0 NxJointDesc::setToDefault
