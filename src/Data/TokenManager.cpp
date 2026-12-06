@@ -1,7 +1,9 @@
 // The original translation unit of the object 0x005C5F70..0x005C81D0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
+// No project PCH here: inline functions from a precompiled header are listed after this unit's own functions
+// and defer every caller by a pass; the exe's order has them at their definitions (dev/compiler_tips.md,
+// "Function emission order inside an object").
 
-#include "PCH/DataPCH.h"
 #include "SmartData/TokenManager.h"
 #include "SmartData/Attribute.h"
 #include "SmartData/MemberIterator.h"

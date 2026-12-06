@@ -1208,6 +1208,20 @@ def analyze_map(
         top_shift_jumps_by_abs=top_jumps_by_abs,
         top_shift_jumps_by_va=top_jumps_by_va,
         first_shift_jumps_by_va=first_jumps_by_va,
+        # every plain object's in-file order counts (tools/emit_order.py picks its units from these)
+        per_object=[
+            dict(
+                src=r["src"],
+                linked_fns=r["linked_fns"],
+                in_file_oob=r["in_file_oob"],
+                coff_wave_oob=r["coff_wave_oob"],
+                src_oob=r["src_oob"],
+                is_centralized_template=r["is_centralized_template"],
+                is_multi_tu=r["is_multi_tu"],
+                is_stray=r["is_stray"],
+            )
+            for r in sorted(obj_records, key=lambda r: r["src"])
+        ],
     )
 
 
