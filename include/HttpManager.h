@@ -19,7 +19,9 @@ class HttpRequest;
 class HttpRecord
 {
   public:
-    HttpRecord();
+    HttpRecord() : isPost(false), type(0)
+    {
+    }
     unsigned char isPost;     // +0x00
     unsigned type;            // +0x04
     ECBase::ECString body;    // +0x08: the query string (GET) or the posted body (POST)

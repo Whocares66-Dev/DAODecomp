@@ -2,7 +2,17 @@
 // (tools/tu_restore.py).
 
 #define DAO_DEFINE_ACHIEVEMENT_DEFAULT
+#define DAO_FORCEINLINE_NAMEVALUEMAP_DTOR
 #include <limits>
+
+#pragma bss_seg(push, ".bss$inf1")
+static float DAT_00c2398c = std::numeric_limits<float>::infinity();
+#pragma bss_seg(pop)
+
+#pragma bss_seg(push, ".bss$inf2")
+static double DAT_00c23990 = std::numeric_limits<double>::infinity();
+#pragma bss_seg(pop)
+
 #include "ECBase/ECDynArray.h"
 
 namespace ECResMan
@@ -76,7 +86,6 @@ void OnlineDebugOutput(int, const char *);
 #include "Game/ScriptConstants.h"
 #include "Gff4/FieldIds.h"
 #include "IniFile.h"
-#pragma hdrstop
 
 // The section owns a list whose fallback is passed to its constructor by value.
 template <> inline ListDefault::pair() : first(), second(ECBase::ECString())
@@ -798,10 +807,7 @@ MessageRegistry *MessageRegistry::Get()
     return g_messageRegistry;
 }
 
-// FUNCTION: 0x00474130
-Online::HttpRecord::HttpRecord() : isPost(false), type(0)
-{
-}
+// FUNCTION: 0x00474130 Online::HttpRecord::HttpRecord
 
 // From src/Online/0x00474190_Online_EntitlementInfo_EntitlementInfo.cpp
 // FUNCTION: 0x00474190
@@ -1537,13 +1543,10 @@ typedef std::_Range_checked_iterator_tag CheckedTag;
 // FUNCTION: 0x00475170 Online::EntitlementInfo::EntitlementInfo
 
 // FUNCTION: 0x004752A0 std::_Allocate<OnlineRec84>
-template OnlineRec84 *std::_Allocate<OnlineRec84>(unsigned int, OnlineRec84 *);
 
 // FUNCTION: 0x00475300 std::_Allocate<Online::DatedRecord>
-template Online::DatedRecord *std::_Allocate<Online::DatedRecord>(unsigned int, Online::DatedRecord *);
 
 // FUNCTION: 0x00475360 std::_Allocate<OnlineFeatures::Achievement>
-template AchievementT *std::_Allocate<AchievementT>(unsigned int, AchievementT *);
 
 // FUNCTION: 0x004753C0
 ECBase::ECString __cdecl Gff4::ReadChildString(void *block, unsigned int offset)
@@ -1586,33 +1589,18 @@ OnlineFeatures::Achievement &OnlineFeatures::Achievement::operator=(const Online
 }
 
 // FUNCTION: 0x00475570 std::_Copy_opt<OnlineRec84*,OnlineRec84*,std::forward_iterator_tag>
-template OnlineRec84 *std::_Copy_opt<OnlineRec84 *, OnlineRec84 *>(OnlineRec84 *, OnlineRec84 *, OnlineRec84 *,
-                                                                   ForwardTag, NonscalarTag, CheckedTag);
 
 // FUNCTION: 0x004755C0 std::_Copy_opt<OnlineFeatures::Achievement*,OnlineFeatures::Achievement*,std::forward_iterator_tag>
-template AchievementT *std::_Copy_opt<AchievementT *, AchievementT *>(AchievementT *, AchievementT *, AchievementT *,
-                                                                      ForwardTag, NonscalarTag, CheckedTag);
 
 // FUNCTION: 0x004756E0 std::_Copy_backward_opt<Online::HttpRecord*,Online::HttpRecord*>
-template Online::HttpRecord *std::_Copy_backward_opt<Online::HttpRecord *, Online::HttpRecord *>(
-    Online::HttpRecord *, Online::HttpRecord *, Online::HttpRecord *, ForwardTag, NonscalarTag, CheckedTag);
 
 // FUNCTION: 0x00475730 std::_Copy_backward_opt<OnlineRec24*,OnlineRec24*>
-template OnlineRec24 *std::_Copy_backward_opt<OnlineRec24 *, OnlineRec24 *>(OnlineRec24 *, OnlineRec24 *, OnlineRec24 *,
-                                                                            ForwardTag, NonscalarTag, CheckedTag);
 
 // FUNCTION: 0x00475780 std::_Copy_backward_opt<PrereqItem*,PrereqItem*>
-template PrereqItem *std::_Copy_backward_opt<PrereqItem *, PrereqItem *>(PrereqItem *, PrereqItem *, PrereqItem *,
-                                                                         ForwardTag, NonscalarTag, CheckedTag);
 
 // FUNCTION: 0x004757D0 std::_Copy_backward_opt<OnlineRec84*,OnlineRec84*>
-template OnlineRec84 *std::_Copy_backward_opt<OnlineRec84 *, OnlineRec84 *>(OnlineRec84 *, OnlineRec84 *, OnlineRec84 *,
-                                                                            ForwardTag, NonscalarTag, CheckedTag);
 
 // FUNCTION: 0x00475820 std::_Copy_backward_opt<OnlineFeatures::Achievement*,OnlineFeatures::Achievement*>
-template AchievementT *std::_Copy_backward_opt<AchievementT *, AchievementT *>(AchievementT *, AchievementT *,
-                                                                               AchievementT *, ForwardTag, NonscalarTag,
-                                                                               CheckedTag);
 
 // FUNCTION: 0x00475930
 void Gff4::Block::SetStringPtr(unsigned int offset, wchar_t **str)
@@ -2234,7 +2222,6 @@ void OnlineFeatures::SetCurrentAccountName(const ECBase::ECString &name)
 // FUNCTION: 0x00478230 SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetNumber
 
 // FUNCTION: 0x00478240 ECBase::ECDynArray<OnlineFeatures::Achievement>::At
-template void *ECBase::ECDynArray<OnlineFeatures::Achievement>::At(unsigned int n);
 
 // FUNCTION: 0x004782A0 ECBase::ECDynArray<?>::At
 
@@ -2341,16 +2328,10 @@ unsigned int ReadUint32(void *block, unsigned int offset)
 } // namespace Gff4
 
 // FUNCTION: 0x004785F0 std::_Copy_opt<OnlineRec84*,OnlineRec84*>
-template OnlineRec84 *std::_Copy_opt<OnlineRec84 *, OnlineRec84 *>(OnlineRec84 *, OnlineRec84 *, OnlineRec84 *,
-                                                                   RandomTag, NonscalarTag, CheckedTag);
 
 // FUNCTION: 0x00478650 std::_Copy_opt<OnlineFeatures::Achievement*,OnlineFeatures::Achievement*>
-template AchievementT *std::_Copy_opt<AchievementT *, AchievementT *>(AchievementT *, AchievementT *, AchievementT *,
-                                                                      RandomTag, NonscalarTag, CheckedTag);
 
 // FUNCTION: 0x004787D0 std::_Uninit_copy<OnlineRec84*,OnlineRec84*>
-template OnlineRec84 *std::_Uninit_copy<OnlineRec84 *, OnlineRec84 *>(OnlineRec84 *, OnlineRec84 *, OnlineRec84 *,
-                                                                      NonscalarTag, CheckedTag);
 
 // FUNCTION: 0x00478A40
 void Gff4::Block::SetString(unsigned int field, std::wstring *text)
@@ -2767,30 +2748,19 @@ void OnlineFeatures::RegisterHandler_ReConnectMessage()
     ((MessageRegistry *)this)->Register(StaticClassInfo(), &ReConnectMessage::s_classInfo, handler);
 }
 
-// FUNCTION: 0x00479B90 std::copy<OnlineRec84*,OnlineRec84*>
-template OnlineRec84 *std::copy<OnlineRec84 *, OnlineRec84 *>(OnlineRec84 *, OnlineRec84 *, OnlineRec84 *);
+// FUNCTION: 0x00479B90 stdext::unchecked_copy<OnlineRec84*,OnlineRec84*>
 
-// FUNCTION: 0x00479BC0 std::copy<OnlineFeatures::Achievement*,OnlineFeatures::Achievement*>
-template AchievementT *std::copy<AchievementT *, AchievementT *>(AchievementT *, AchievementT *, AchievementT *);
+// FUNCTION: 0x00479BC0 stdext::unchecked_copy<OnlineFeatures::Achievement*,OnlineFeatures::Achievement*>
 
 // FUNCTION: 0x00479D10 std::fill<OnlineFeatures::Achievement*,OnlineFeatures::Achievement>
-template void std::fill<AchievementT *, AchievementT>(AchievementT *, AchievementT *, const AchievementT &);
 
 // FUNCTION: 0x00479D40 std::_Uninit_fill_n<OnlineRec84*,unsigned int,OnlineRec84>
-template void std::_Uninit_fill_n<OnlineRec84 *, unsigned int, OnlineRec84>(OnlineRec84 *, unsigned int,
-                                                                            const OnlineRec84 &, NonscalarTag,
-                                                                            CheckedTag);
 
 // FUNCTION: 0x00479D80 std::_Uninit_copy<OnlineFeatures::Achievement*,OnlineFeatures::Achievement*>
-template AchievementT *std::_Uninit_copy<AchievementT *, AchievementT *>(AchievementT *, AchievementT *, AchievementT *,
-                                                                         NonscalarTag, CheckedTag);
 
 // FUNCTION: 0x0047A110 std::_Uninit_copy<PrereqItem*,PrereqItem*>
-template PrereqItem *std::_Uninit_copy<PrereqItem *, PrereqItem *>(PrereqItem *, PrereqItem *, PrereqItem *,
-                                                                   NonscalarTag, CheckedTag);
 
 // FUNCTION: 0x0047A1B0 std::_Uninit_copy<PRCItem*,PRCItem*>
-template PRCItem *std::_Uninit_copy<PRCItem *, PRCItem *>(PRCItem *, PRCItem *, PRCItem *, NonscalarTag, CheckedTag);
 
 // FUNCTION: 0x0047A260
 void OnlineFeatures::ClearAchievementStatus(int index)
@@ -4411,10 +4381,8 @@ void OnlineFeatures::RegisterMessageHandlers()
 }
 
 // FUNCTION: 0x0047FDE0 std::vector<OnlineRec84>::_Ufill
-template OnlineRec84 *std::vector<OnlineRec84>::_Ufill(OnlineRec84 *, unsigned int, const OnlineRec84 &);
 
 // FUNCTION: 0x0047FE20 std::vector<OnlineRec84>::erase
-template std::vector<OnlineRec84>::iterator std::vector<OnlineRec84>::erase(std::vector<OnlineRec84>::iterator);
 
 // FUNCTION: 0x0047FF00
 void OnlineFeatures::SendHardwareTelemetry()
@@ -4655,34 +4623,22 @@ bool OnlineFeatures::ForScript_GetOnlineStatistic(ECBase::ECString name, int fla
 }
 
 // FUNCTION: 0x00480C90 std::vector<OnlineFeatures::Achievement>::_Destroy
-template void std::vector<AchievementT>::_Destroy(AchievementT *, AchievementT *);
 
 // FUNCTION: 0x00480CC0 std::vector<OnlineFeatures::Achievement>::_Tidy
-template void std::vector<AchievementT>::_Tidy();
 
 // FUNCTION: 0x00480D50 std::vector<OnlineFeatures::Achievement>::erase
-template std::vector<AchievementT>::iterator std::vector<AchievementT>::erase(std::vector<AchievementT>::iterator);
 
 // FUNCTION: 0x00480DD0 std::vector<Online::HttpRecord>::_Ufill
-template Online::HttpRecord *std::vector<Online::HttpRecord>::_Ufill(Online::HttpRecord *, unsigned int,
-                                                                     const Online::HttpRecord &);
 
 // FUNCTION: 0x00480E50 std::vector<PrereqItem>::_Ufill
-template PrereqItem *std::vector<PrereqItem>::_Ufill(PrereqItem *, unsigned int, const PrereqItem &);
 
 // FUNCTION: 0x00480E90 std::vector<PRCItem>::_Ufill
-template PRCItem *std::vector<PRCItem>::_Ufill(PRCItem *, unsigned int, const PRCItem &);
 
 // FUNCTION: 0x00480ED0 std::vector<OnlineFeatures::Achievement>::_Ufill
-template AchievementT *std::vector<AchievementT>::_Ufill(AchievementT *, unsigned int, const AchievementT &);
 
 // FUNCTION: 0x00480F10 std::vector<Online::HttpRecord>::_Ucopy
-template Online::HttpRecord *std::vector<Online::HttpRecord>::_Ucopy<Online::HttpRecord *>(Online::HttpRecord *,
-                                                                                           Online::HttpRecord *,
-                                                                                           Online::HttpRecord *);
 
 // FUNCTION: 0x00480F40 std::vector<OnlineRec24>::_Ucopy
-template OnlineRec24 *std::vector<OnlineRec24>::_Ucopy<OnlineRec24 *>(OnlineRec24 *, OnlineRec24 *, OnlineRec24 *);
 
 // FUNCTION: 0x00480FB0
 void OnlineFeatures::OnLoginFailed(int code, int arg1, int arg2)
@@ -4774,8 +4730,7 @@ unsigned char OnlineFeatures::LoadProfileFile(ECFileAccess::FileAccess *file, in
     return 0;
 }
 
-// FUNCTION: 0x00481B20 std::vector<PrereqItem>::_Ucopy
-template PrereqItem *std::vector<PrereqItem>::_Ucopy<PrereqItem *>(PrereqItem *, PrereqItem *, PrereqItem *);
+// FUNCTION: 0x00481B20 std::vector<PrereqItem>::_Umove
 
 #ifdef DeleteFile
 #undef DeleteFile
@@ -4833,20 +4788,14 @@ bool OnlineFeatures::LoadProfile()
 // FUNCTION: 0x00482290 ECBase::ECDynArray<OnlineRec24>::RemoveAt
 
 // FUNCTION: 0x004824E0 std::vector<OnlineRec84>::_Buy
-template bool std::vector<OnlineRec84>::_Buy(unsigned int);
 
 // FUNCTION: 0x00482530 std::vector<Online::DatedRecord>::_Buy
-template bool std::vector<Online::DatedRecord>::_Buy(unsigned int);
 
 // FUNCTION: 0x00482580 std::vector<OnlineFeatures::Achievement>::_Buy
-template bool std::vector<AchievementT>::_Buy(unsigned int);
 
 // FUNCTION: 0x004841D0 std::vector<OnlineRec84>::insert
-template std::vector<OnlineRec84>::iterator std::vector<OnlineRec84>::insert(std::vector<OnlineRec84>::iterator,
-                                                                             const OnlineRec84 &);
 
 // FUNCTION: 0x00484280 std::vector<OnlineFeatures::Achievement>::resize
-template void std::vector<AchievementT>::resize(unsigned int, AchievementT);
 
 // FUNCTION: 0x004844D0
 AddInItem::~AddInItem()
@@ -4855,6 +4804,11 @@ AddInItem::~AddInItem()
 
 // FUNCTION: 0x00484600
 AddInRecord::~AddInRecord()
+{
+}
+
+// FUNCTION: 0x004847A0
+XMLParser2::XMLAttributes::~XMLAttributes()
 {
 }
 
@@ -6021,10 +5975,7 @@ void __cdecl FormatBoolToWString(bool *value, void *out)
     static_cast<ECBase::ECString *>(out)->Assign(stream.str().c_str());
 }
 
-// FUNCTION: 0x004895E0 std::copy<Online::DatedRecord*,Online::DatedRecord*>
-template Online::DatedRecord *std::copy<Online::DatedRecord *, Online::DatedRecord *>(Online::DatedRecord *,
-                                                                                      Online::DatedRecord *,
-                                                                                      Online::DatedRecord *);
+// FUNCTION: 0x004895E0 stdext::unchecked_copy<Online::DatedRecord*,Online::DatedRecord*>
 
 // From src/Online/0x004B1CB0_Online_HttpRequest_BuildHeaders.cpp
 // FUNCTION: 0x00489640
@@ -6911,7 +6862,6 @@ void OnlineFeatures::OnAchievementListReceived(Fesl::AchievementGrantList *list,
 }
 
 // FUNCTION: 0x0048C870 std::vector<Online::DatedRecord>::_Tidy
-template void std::vector<Online::DatedRecord>::_Tidy();
 
 // FUNCTION: 0x0048C9B0
 void OnlineFeatures::CancelLogin()
@@ -6948,14 +6898,10 @@ __declspec(noinline) void OnlineFeatures::RegisterClass()
 }
 
 // FUNCTION: 0x0048D590 std::vector<OnlineRec84>::clear
-template void std::vector<OnlineRec84>::clear();
 
 // FUNCTION: 0x0048DE90 ECBase::ECDynArray<OnlineRec84>::ECDynArray
-template ECBase::ECDynArray<OnlineRec84>::ECDynArray(const ECBase::ECDynArray<OnlineRec84> &);
 
 // FUNCTION: 0x0048DEF0 ECBase::ECDynArray<OnlineFeatures::Achievement>::ECDynArray
-template ECBase::ECDynArray<OnlineFeatures::Achievement>::ECDynArray(
-    const ECBase::ECDynArray<OnlineFeatures::Achievement> &);
 
 // FUNCTION: 0x0048E6D0 std::deque<unsigned int>::deque
 
@@ -6985,10 +6931,8 @@ DADM::DADM(const DADM &other)
 }
 
 // FUNCTION: 0x0048EA50 std::vector<Online::DatedRecord>::clear
-template void std::vector<Online::DatedRecord>::clear();
 
 // FUNCTION: 0x0048EC20 ECBase::ECDynArray<Online::DatedRecord>::ECDynArray
-template ECBase::ECDynArray<Online::DatedRecord>::ECDynArray(const ECBase::ECDynArray<Online::DatedRecord> &);
 
 // FUNCTION: 0x0048EC80
 OnlineFeatures::OnlineFeatures(const OnlineFeatures &other)
@@ -7147,13 +7091,15 @@ void OnlineFeatures::vf34(void *, int, void *)
 {
 }
 
-#pragma bss_seg(push, ".bss$inf1")
-static float DAT_00c2398c = std::numeric_limits<float>::infinity();
-#pragma bss_seg(pop)
-
-#pragma bss_seg(push, ".bss$inf2")
-static double DAT_00c23990 = std::numeric_limits<double>::infinity();
-#pragma bss_seg(pop)
-
 // FUNCTION: 0x00ACE7C0 `dynamic initializer for 'DAT_00c2398c''
 // FUNCTION: 0x00ACE7D0 `dynamic initializer for 'DAT_00c23990''
+// FUNCTION: 0x00ACE800 `dynamic initializer for 'ECBase::ECDynArray<OnlineRec24>::s_default''
+// FUNCTION: 0x00ACE820 `dynamic initializer for 'ECBase::ECDynArray<AddInItem>::s_default''
+// FUNCTION: 0x00ACE860 `dynamic initializer for 'ECBase::ECDynArray<OnlineFeatures::Achievement>::s_default''
+// FUNCTION: 0x00ACE880 `dynamic initializer for 'ECBase::ECDynArray<AddInRecord>::s_default''
+// FUNCTION: 0x00AD5520 `dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD5530 `dynamic atexit destructor for 'ECBase::ECDynArray<OnlineFeatures::Achievement>::s_default''
+// FUNCTION: 0x00AD5540 `dynamic atexit destructor for 'ECBase::ECDynArray<OnlineRec24>::s_default''
+// FUNCTION: 0x00AD5550 `dynamic atexit destructor for 'ECBase::ECDynArray<AddInRecord>::s_default''
+// FUNCTION: 0x00AD5560 `dynamic atexit destructor for 'ECBase::ECDynArray<AddInItem>::s_default''
+// FUNCTION: 0x00AD5570 `dynamic atexit destructor for 's_instance''

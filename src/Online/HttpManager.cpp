@@ -40,13 +40,12 @@ void HttpManager::CreateSession()
 template <> void ECBase::ECDynArray<Online::HttpRecord>::RemoveAt(unsigned int index);
 
 // This element type's element-or-default access: out of line in the exe, with
-// HttpManager's code (HttpManager.h declares the specialization). Defined after
-// Update, its caller, which calls it rather than inlining it.
+// HttpManager's code (HttpManager.h declares the specialization).
 // FUNCTION: 0x0048F780
 template <> __declspec(noinline) Online::HttpRecord &ECBase::ECDynArray<Online::HttpRecord>::operator[](unsigned int n)
 {
     if (n < this->size())
-        return CheckedAt(n);
+        return std::vector<Online::HttpRecord>::operator[](n);
     return s_default;
 }
 
@@ -434,3 +433,5 @@ static double DAT_00c2af60 = std::numeric_limits<double>::infinity();
 
 // FUNCTION: 0x00ACE8A0 `dynamic initializer for 'DAT_00c2af68''
 // FUNCTION: 0x00ACE8B0 `dynamic initializer for 'DAT_00c2af60''
+// FUNCTION: 0x00ACE8C0 `dynamic initializer for 'ECBase::ECDynArray<Online::HttpRecord>::s_default''
+// FUNCTION: 0x00AD55D0 `dynamic atexit destructor for 'ECBase::ECDynArray<Online::HttpRecord>::s_default''
