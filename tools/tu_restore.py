@@ -33,7 +33,12 @@ of its functions belong to, then its other keys), else <MainClass>_<FirstFunctio
 other objects; never an address, never _Rest. A restore refuses when it would create a holding file. A file left
 without annotated functions is deleted (a _Rest or 0x file dissolves). --file F restores every object with functions in
 F in one step (address order), so F dissolves. A unit restored with --end (its first line records the range) counts
-as one object. Steps are planned in memory and written together; --check covers every file written.
+as one object (a first line whose file does not hold most of the range's functions is ignored). Steps are planned in
+memory and written together; --check covers every file written.
+Dynamic initializers and atexit destructors (.text$x/$yc/$yd, 0x00A6E9A0 up) belong to the file that defines their
+globals: they move with a file that dissolves and keep their place among its functions.
+Environment: TU_ONLY_DIRS=Rendering,Video moves only functions of those src folders (parallel restores split by
+folder); TU_SKIP_FILES=src/A.cpp,src/B.cpp leaves those files' functions where they are.
 
 usage: python tools/tu_restore.py plan [0xSTART ...] [--all] [--json OUT]
        python tools/tu_restore.py restore 0xSTART [--name src/Sub/Name.cpp] [--check] [--revert-on-fail] [--dry]
@@ -589,9 +594,11 @@ UNIT_HEAD = re.compile(
 )
 
 
-def load_objects():
+def load_objects(idx=None):
     """tu_map's objects, in address order. A unit restored with --end (one original object that tu_map cut in
-    several; its file's first line records the range) is one object."""
+    several; its file's first line records the range) is one object. With idx (src_index()), a header whose file
+    does not hold most of the annotated functions of its range is not a restored unit (a copied or stale first
+    line) and is ignored."""
     m = json.loads(TU_MAP.read_text(encoding="utf-8"))
     objs = sorted(
         ((int(o["start"], 16), int(o["end"], 16), o) for o in m["objects"]),
@@ -603,6 +610,11 @@ def load_objects():
         if not mm:
             continue
         s, e = int(mm.group(1), 16), int(mm.group(2), 16)
+        if idx is not None:
+            rel = p.relative_to(REPO).as_posix()
+            ranged = [f for a, f in idx.items() if s <= a < e]
+            if 2 * sum(1 for f in ranged if f == rel) <= len(ranged):
+                continue
         inside = [o for o in objs if s <= o[0] and o[1] <= e]
         if len(inside) < 2 or inside[0][0] != s or inside[-1][1] != e:
             continue
@@ -624,6 +636,9 @@ def engine(f):
     return not f.split("/")[1].startswith("ThirdParty_")
 
 
+LATE_SECTIONS = 0x00A6E9A0  # .text$x, then .text$yc and .text$yd (dev/layout.md)
+
+
 def plan_object(start, end, idx, obj=None):
     files = collections.OrderedDict()
     for a in sorted(x for x in idx if start <= x < end):
@@ -643,6 +658,14 @@ def plan_object(start, end, idx, obj=None):
             # library code (its own flags, its own unit) that sits among the object's functions: it stays
             res["stay"].append(
                 dict(file=f, address="0x%08X" % min(addrs), why="third-party")
+            )
+            continue
+        only = os.environ.get("TU_ONLY_DIRS")
+        skip = os.environ.get("TU_SKIP_FILES", "").split(",")
+        if (only and f.split("/")[1] not in only.split(",")) or f in skip:
+            # a folder another restore owns (parallel restores split by folder): its functions stay where they are
+            res["stay"].append(
+                dict(file=f, address="0x%08X" % min(addrs), why="outside TU_ONLY_DIRS or in TU_SKIP_FILES")
             )
             continue
         try:
@@ -682,6 +705,17 @@ def plan_object(start, end, idx, obj=None):
                 )
                 continue
             mv.append(min(a))
+        # .text$x/$yc/$yd functions (dynamic initializers, atexit destructors) sit outside every object's extent:
+        # they belong to the file that defines their globals, so they go along when the whole file moves
+        late = [min(p[3]) for p in pieces if p[0] == "func" and min(p[3]) >= LATE_SECTIONS]
+        if late and mv:
+            early = {min(p[3]) for p in pieces if p[0] == "func" and min(p[3]) < LATE_SECTIONS}
+            if early <= set(mv):
+                mv += late
+            else:
+                res["stay"] += [
+                    dict(file=f, address="0x%08X" % x, why="late section") for x in late
+                ]
         res["files"].append(
             dict(file=f, functions=len(addrs), file_functions=total, moving=len(mv))
         )
@@ -884,6 +918,19 @@ def merge(plan, target, late=False):
                     f,
                 )
             )
+    # a .text$x/$yc/$yd function (a dynamic initializer: it defines its global where it stands) keeps its place
+    # among its file's functions: right before the next one, else right after the previous one
+    for f in files:
+        mine = [i for i, x in enumerate(funcs) if x[4] == f and x[3]]
+        for k, i in enumerate(mine):
+            if funcs[i][0] < LATE_SECTIONS:
+                continue
+            after = [funcs[j][0] for j in mine[k + 1 :] if funcs[j][0] < LATE_SECTIONS]
+            before = [funcs[j][0] for j in mine[:k] if funcs[j][0] < LATE_SECTIONS]
+            if after:
+                funcs[i] = (after[0] - 0.25,) + funcs[i][1:]
+            elif before:
+                funcs[i] = (before[-1] + 0.25,) + funcs[i][1:]
     funcs.sort(key=lambda x: x[0])
 
     def keep(sc, u, fold, f):
@@ -1340,7 +1387,7 @@ def restore_object(ob, idx, objects, name=None, late=False):
         own = {int(m["address"], 16) for m in plan["move"]}
         groups, who = collections.OrderedDict(), {}
         for kind, _scope, _text, a in parse(REPO / target):
-            if kind == "func" and min(a) not in own:
+            if kind == "func" and min(a) not in own and min(a) < LATE_SECTIONS:
                 ob2 = object_at(objects, min(a))
                 key = ob2[0] if ob2 else None
                 who[key] = ob2
@@ -1675,7 +1722,8 @@ def main():
     )
     t.add_argument("--json", default=str(REPO / "build" / "tu" / "restore-trial.json"))
     args = ap.parse_args()
-    objects, idx = load_objects(), src_index()
+    idx = src_index()
+    objects = load_objects(idx)
     if args.cmd == "trial":
         return trial(args, objects, idx)
     if args.cmd == "restore":

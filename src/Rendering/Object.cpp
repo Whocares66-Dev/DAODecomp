@@ -64,6 +64,7 @@
 #include "GraphicsStructures/ObjectNodeEmitterBlueprint.h"
 #include "MaterialObjectRef.h"
 #include "FacialAnimation/FacialAnimationManager.h"
+#include "FacialAnimation/FacialAnimationPlayer.h"
 #include "GraphicsStructures/PhysicsNodeFunctor.h"
 #include <wchar.h>
 #include <intrin.h>
@@ -123,8 +124,6 @@ __forceinline void CopyRotation(float *dest, const Math::Float4 &src)
 }
 
 } // namespace
-// FUNCTION: 0x0046C760 std::vector<GraphicsStructures::EmitterAttachmentShape>::_Tidy
-
 namespace Animation
 {
 class ModelAnimationTree;
@@ -167,6 +166,25 @@ template <> __forceinline ECBase::ECList<GraphicsStructures::ObjectNode *>::~ECL
 template <> inline __declspec(noinline) void std::vector<GraphicsStructures::ObjectNode *>::resize(size_type _Newsize)
 {
     resize(_Newsize, 0);
+}
+
+// From
+// src/Rendering/0x00542630_GraphicsStructures_RemoteMaterial_GetChannelField.cpp
+// FUNCTION: 0x00542630
+void *GraphicsStructures::RemoteMaterial::GetChannelField(int id)
+{
+    void *result = 0;
+    switch (id)
+    {
+    case 0x21:
+        return this;
+    case 0x22:
+        return &this->fresnelFalloff;
+    case 0x23:
+        result = &this->alpha;
+        break;
+    }
+    return result;
 }
 
 // FUNCTION: 0x00542660
@@ -848,6 +866,37 @@ void DestroyObjectAttachDependencyForVtable(GraphicsStructures::ObjectAttachDepe
     dependency->GraphicsStructures::ObjectAttachDependency::~ObjectAttachDependency();
 }
 
+// From
+// src/Rendering/0x00542F20_GraphicsStructures_NodeAttachDependency_RemoveFromFollower.cpp
+// FUNCTION: 0x00542F20
+void GraphicsStructures::NodeAttachDependency::RemoveFromFollower()
+{
+    if (followerNode != 0)
+    {
+        followerNode->ClearAttachDependency();
+    }
+}
+
+// Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.
+bool GraphicsStructures::Dependency::IsObjectAttachment()
+{
+    return false;
+}
+
+// From
+// src/Rendering/0x00542F70_GraphicsStructures_RemoteMaterial_RemoteMaterial.cpp
+// FUNCTION: 0x00542F70
+GraphicsStructures::RemoteMaterial::RemoteMaterial(GraphicsStructures::Object *ownerObject,
+                                                   const ECBase::ECString &decalName, const Math::Vector4f &tint,
+                                                   float fresnelFalloff, bool invertFresnel, float alpha)
+    : tint(tint), decalName(decalName)
+{
+    this->fresnelFalloff = fresnelFalloff;
+    this->alpha = alpha;
+    this->invertFresnel = invertFresnel;
+    this->owner = ownerObject;
+}
+
 // From src/Rendering/0x00542FC0_GraphicsStructures_Object_GetModelName.cpp
 // FUNCTION: 0x00542FC0
 const void *GraphicsStructures::Object::GetModelName()
@@ -1065,6 +1114,46 @@ static __forceinline Vector3f TriggerSegmentDirection(const Math::Vector4f &delt
     return Vector3::Normalized(input);
 }
 
+__forceinline void LoadVector3(Math::Vector4f &v, const void *p)
+{
+    if (!p)
+        memset((void *)&v, 0, 12);
+    else
+        memcpy((void *)&v, p, 12);
+}
+
+// From
+// src/Rendering/0x00543750_GraphicsStructures_TriggerSubObject_TriggerSubObject.cpp
+// FUNCTION: 0x00543750
+GraphicsStructures::TriggerSubObject::TriggerSubObject(const void *srcPoints, const void *srcCorners,
+                                                       unsigned int pointCount, unsigned int cornerCount)
+    : triangleCorners(0), points(0)
+{
+    triangleCorners.SetSize(cornerCount);
+    points.SetSize(pointCount);
+    for (int i = 0; i < (int)cornerCount; ++i)
+    {
+        Math::Vector4f v;
+        LoadVector3(v, &((const Math::Vector4f *)srcCorners)[i]);
+        *reinterpret_cast<__m128 *>(&triangleCorners[i]) = *reinterpret_cast<const __m128 *>(&v);
+    }
+    for (int i = 0; i < (int)pointCount; ++i)
+    {
+        Math::Vector4f v;
+        LoadVector3(v, &((const Math::Vector4f *)srcPoints)[i]);
+        *reinterpret_cast<__m128 *>(&points[i]) = *reinterpret_cast<const __m128 *>(&v);
+    }
+    collision.SetFromPoints(const_cast<void *>(srcPoints), 0x10, pointCount);
+}
+
+// From
+// src/Rendering/0x005438E0_GraphicsStructures_TriggerSubObject_TriggerSubObject.cpp
+// FUNCTION: 0x005438E0
+GraphicsStructures::TriggerSubObject::~TriggerSubObject() throw()
+{
+    _ReadWriteBarrier();
+}
+
 // FUNCTION: 0x00543910
 unsigned char GraphicsStructures::Object::FindTriggerVertexNearSegment(void *startPtr, void *endPtr,
                                                                        int *outVertexIndex, void *outHit)
@@ -1204,6 +1293,17 @@ void GraphicsStructures::Object::SetCrustFollowedObject(void *target)
 {
     if (crustMap != 0 && target != 0)
         crustMap->followedObject = static_cast<Object *>(target);
+}
+
+// From
+// src/Rendering/0x00543D90_GraphicsStructures_TriggerSubObject_GetMemoryFootprint.cpp
+// FUNCTION: 0x00543D90
+void GraphicsStructures::TriggerSubObject::GetMemoryFootprint(int *systemBytes, int *otherBytes)
+{
+    *systemBytes = 0;
+    *otherBytes = 0;
+    *systemBytes += 0x160;
+    *systemBytes = (points.size + triangleCorners.size) * 0x10 + *systemBytes;
 }
 
 // From src/Rendering/0x00543DC0_GraphicsStructures_Object_GetFaceFXActor.cpp
@@ -3842,6 +3942,83 @@ unsigned int GraphicsStructures::Object::GetUsePointCount()
         usePointsBuilt = true;
     }
     return usePointNodes.InlineSize();
+}
+
+static __forceinline bool BindFacialBone(FacialAnimation::FacialAnimationPlayer *player,
+                                         GraphicsStructures::ObjectNode *node, int level)
+{
+    FacialAnimation::IFaceAnimatableNode *faceNode = node;
+    return player->BindBone(node->GetName(), faceNode, level);
+}
+
+// FUNCTION: 0x0054BCC0
+bool GraphicsStructures::Object::SetFacialAnimationPlayer(FacialAnimation::FacialAnimationPlayer *player)
+{
+    if (facialAnimationPlayer)
+    {
+        facialAnimationPlayer->UnbindBones();
+        FacialAnimation::FacialAnimationManager::Get()->DestroyPlayer(facialAnimationPlayer);
+    }
+    facialAnimationPlayer = player;
+
+    ObjectNode *poseRoot = FindRootNodeByName(reinterpret_cast<const ECBase::ECString *>(player->GetString_BC()));
+    player->SetPoseStore(static_cast<FacialAnimation::IFaceAnimatableNode *>(poseRoot));
+
+    Core::ListQueue<ObjectNode *> queue(0);
+    ObjectNode *neck = FindRootNodeByName(static_cast<const ECBase::ECString *>(GetNeckNodeName()));
+    if (!neck)
+        return false;
+
+    for (ObjectNode **it = neck->children.Begin(); it != neck->children.End(); ++it)
+        queue.push_back(*it);
+
+    bool result = false;
+    ObjectNode *head = 0;
+    ObjectNode *node = queue.PopFront();
+    while (node)
+    {
+        result |= BindFacialBone(player, node, 0);
+        for (ObjectNode **it = node->children.Begin(); it != node->children.End(); ++it)
+        {
+            if (!head && *static_cast<ECBase::ECString *>((*it)->GetName()) ==
+                             *static_cast<const ECBase::ECString *>(GetHeadBaseNodeName()))
+                head = *it;
+            else
+                queue.push_back(*it);
+        }
+        node = queue.PopFront();
+    }
+
+    ObjectNode *mouth = 0;
+    if (head)
+    {
+        ClearObjectNodeQueue(queue);
+        queue.push_back(head);
+        while ((node = queue.PopFront()) != 0)
+        {
+            result |= BindFacialBone(player, node, 1);
+            for (ObjectNode **it = node->children.Begin(); it != node->children.End(); ++it)
+            {
+                if (!mouth && *static_cast<ECBase::ECString *>((*it)->GetName()) ==
+                                  *static_cast<const ECBase::ECString *>(GetMouthBaseNodeName()))
+                    mouth = *it;
+                else
+                    queue.push_back(*it);
+            }
+        }
+        if (mouth)
+        {
+            ClearObjectNodeQueue(queue);
+            queue.push_back(mouth);
+            while ((node = queue.PopFront()) != 0)
+            {
+                result |= BindFacialBone(player, node, 2);
+                for (ObjectNode **it = node->children.Begin(); it != node->children.End(); ++it)
+                    queue.push_back(*it);
+            }
+        }
+    }
+    return result;
 }
 
 // From
