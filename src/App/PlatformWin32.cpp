@@ -1,10 +1,13 @@
-// The original translation unit of the object 0x00413870..0x00416D60 (tools/tu_map.py), functions in exe order
-// (tools/tu_restore.py).
+// The original translation unit of the object 0x00413870..0x00416AC0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py). WinMain (0x00416AD0) is a separate object (src/App/WinMain.cpp), proven by GOG .CRT$XCU
+// (4 MapWithDescriptor initializers + 12 zero slots here, vs 2 infinity initializers + 2 zero slots in WinMain.cpp)
+// and by PlatformWin32::`scalar deleting destructor' (0x00416AA0) preceding std::string::c_str (0x00416AC0) + WinMain.
 
 #include "PCH/AppPCH.h"
-#include <limits>
 #include "Eclipse/SplashScreen.h"
 #include "Eclipse/PlatformWin32.h"
+#include "LocString.h"
+#include "MapWithDescriptor.h"
 #include <string.h>
 #include "CClientOptions.h"
 #include "CpuFeatures.h"
@@ -49,6 +52,14 @@ extern CClientOptions *g_ClientOptions;
 extern Eclipse::IGraphicsInternal *g_graphics;
 
 extern Eclipse::IPlatform *g_platform;
+
+MapWithDescriptor DAT_00c1d2b8((LocString()));
+
+MapWithDescriptor DAT_00c1d2f0((LocString()));
+
+MapWithDescriptor DAT_00c1d328((LocString()));
+
+MapWithDescriptor DAT_00c1d360((LocString()));
 
 Eclipse::SplashScreen g_splashScreen;
 
@@ -1126,11 +1137,7 @@ Eclipse::PlatformWin32::PlatformWin32(void *hInstance, void *arg2, int nCmdShow)
 {
 }
 
-// FUNCTION: 0x004169A0
-bool Eclipse::PlatformWin32::IsWindowActive()
-{
-    return windowActive;
-}
+// FUNCTION: 0x004169A0 Eclipse::PlatformWin32::IsWindowActive
 
 // FUNCTION: 0x004169B0
 Eclipse::PlatformWin32::~PlatformWin32()
@@ -1147,71 +1154,3 @@ void *Eclipse::PlatformWin32::vf10()
 {
     return mainWindow;
 }
-
-// FUNCTION: 0x00416AD0
-int __stdcall WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int nShowCmd)
-{
-    unsigned int restart;
-    int result;
-    result = -1;
-    restart = 0;
-    int hasUpdate = 0;
-    ECBase::ECString updateArgs(L"");
-    wchar_t exePath[MAX_PATH] = {0};
-    wchar_t exeDir[MAX_PATH] = {0};
-    GetModuleFileNameW(0, exePath, sizeof(exePath) - 1);
-    wcsncpy(exeDir, exePath, wcsrchr(exePath, L'\\') - exePath);
-    exeDir[wcslen(exeDir)] = 0;
-    SetCurrentDirectoryW(exeDir);
-
-    SECURITY_ATTRIBUTES security;
-    memset(&security, 0, sizeof(security));
-    security.nLength = sizeof(security);
-    HANDLE mutex = CreateMutexW(&security, FALSE, L"dragonage");
-    if (mutex != 0 && WaitForSingleObjectEx(mutex, 0, FALSE) == 0)
-    {
-        Eclipse::PlatformWin32 *platform =
-            new Eclipse::PlatformWin32(hInstance, LoadIconW(hInstance, MAKEINTRESOURCEW(106)), nShowCmd);
-        if (platform != 0)
-        {
-            if (Multithreading::ThreadManager::Create())
-            {
-                EclipseGame *game = static_cast<EclipseGame *>(EclipseGame::Create(platform));
-                if (game != 0)
-                {
-                    result = game->Run(&ECBase::ECString(lpCmdLine));
-                    hasUpdate = game->hasPendingUpdate;
-                    restart = game->restartRequested;
-                    if (hasUpdate != 0)
-                        updateArgs = game->str1C4;
-                    EclipseGame::Destroy();
-                }
-                Multithreading::ThreadManager::Destroy();
-            }
-            delete platform;
-        }
-        CloseHandle(mutex);
-        if (restart != 0)
-        {
-            if (hasUpdate != 0)
-            {
-                _execl("DAUpdater.exe", "DAUpdater.exe", updateArgs.ToNarrow().c_str(), 0);
-            }
-            else
-                _execl("DragonAge.exe", "DragonAge.exe", "-autoload", 0);
-        }
-        return result;
-    }
-    return -1;
-}
-
-#pragma bss_seg(push, ".bss$inf1")
-static float DAT_00c1d3d8 = std::numeric_limits<float>::infinity();
-#pragma bss_seg(pop)
-
-#pragma bss_seg(push, ".bss$inf2")
-static double DAT_00c1d3d0 = std::numeric_limits<double>::infinity();
-#pragma bss_seg(pop)
-
-// FUNCTION: 0x00ACE380 `dynamic initializer for 'DAT_00c1d3d8''
-// FUNCTION: 0x00ACE390 `dynamic initializer for 'DAT_00c1d3d0''

@@ -11,7 +11,11 @@ class Task
     virtual ~Task()
     {
     }
-    virtual void RunInline();
+    // 0x00401C70: inline; the first object using a task class (EclipseGame_Main) emits it.
+    virtual void RunInline()
+    {
+        Execute(1000.0f);
+    }
     virtual int Execute(float dt) = 0;
     virtual Task *RemoveFromQueue(void *owner);
     virtual int GetStageCount()
