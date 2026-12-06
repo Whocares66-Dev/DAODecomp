@@ -3,16 +3,6 @@
 #include "GFxFontManagerStates.h"
 #include "gfx/GFxMovieDef.h"
 
-// From src/ThirdParty_Scaleform/0x00990800_FUN_00990800.cpp
-// FUNCTION: 0x00990800 GFxFontManager::CreateFontHandle
-GFxFontHandle *GFxFontManager::CreateFontHandle(const char *fontNameArg, bool boldArg, bool italicArg, bool deviceArg,
-                                                bool allowListOfFonts, FontSearchPathInfo *psearchInfo)
-{
-    UInt matchFontFlagsVar = ((boldArg) ? GFxFont::FF_Bold : 0) | ((italicArg) ? GFxFont::FF_Italic : 0) |
-                             ((deviceArg) ? GFxFont::FF_DeviceFont : 0);
-    return CreateFontHandle(fontNameArg, matchFontFlagsVar, allowListOfFonts, psearchInfo);
-}
-
 extern const char *g_gfxFontStyleNone;
 
 extern const char *g_gfxFontStyleBold;

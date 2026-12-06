@@ -69,11 +69,16 @@ struct GFxTextDocViewVScrollAccessor : public GFxTextDocView
     }
 };
 
-// FUNCTION: 0x00979560 std::garray_base<GFxTextHighlightDesc,std::garray<GFxTextHighlightDesc> >::reserve
+// FUNCTION: 0x00990800 GFxFontManager::CreateFontHandle
+GFxFontHandle *GFxFontManager::CreateFontHandle(const char *fontNameArg, bool boldArg, bool italicArg, bool deviceArg,
+                                                bool allowListOfFonts, FontSearchPathInfo *psearchInfo)
+{
+    UInt matchFontFlagsVar = ((boldArg) ? GFxFont::FF_Bold : 0) | ((italicArg) ? GFxFont::FF_Italic : 0) |
+                             ((deviceArg) ? GFxFont::FF_DeviceFont : 0);
+    return CreateFontHandle(fontNameArg, matchFontFlagsVar, allowListOfFonts, psearchInfo);
+}
 
 // Out-of-line copies of inline members this unit compiles:
-// FUNCTION: 0x00985180 std::garray_base<ParagraphPtrWrapper>::iterator::IsFinished
-
 // FUNCTION: 0x00990940 GFxTextLineBuffer::Line::GetNonNegLeading
 
 // FUNCTION: 0x00990970 GFxTextLineBuffer::Line::GetHeight
@@ -85,6 +90,8 @@ struct GFxTextDocViewVScrollAccessor : public GFxTextDocView
 // FUNCTION: 0x009909F0 GFxTextParagraphFormat::IsCenterAlignment
 
 // FUNCTION: 0x00990A10 GFxImageSubstCmp::Comparator::StrCompare
+
+// FUNCTION: 0x00991E40 GFxTextFormat::GetFontHandle
 
 // FUNCTION: 0x00990A90
 void GFxTextDocView::DocumentText::OnParagraphRemoving(const GFxTextParagraph &araArg)

@@ -7,12 +7,6 @@
 
 GFxFontResourceCreator g_gfxFontResourceCreator; // the font resources' creator
 
-// FUNCTION: 0x009101C0 GFxLoadProcess::ReadU32
-UInt32 (GFxLoadProcess::*ReadSwfUInt32())()
-{
-    return &GFxLoadProcess::ReadU32;
-}
-
 // FUNCTION: 0x0091DA40
 void GFxLoadProcess::ReadRgbaTag(GColor *color, GFxTagType tagType)
 {
@@ -282,9 +276,3 @@ GFxLoadProcess::~GFxLoadProcess()
 }
 
 // FUNCTION: 0x009362F0 std::garray_base<GASExecuteTag *,std::garray<GASExecuteTag *> >::clear
-
-// FUNCTION: 0x009CE190 GFxLoadProcess::ReadU16
-UInt16 (GFxLoadProcess::*ReadSwfUInt16())()
-{
-    return &GFxLoadProcess::ReadU16;
-}

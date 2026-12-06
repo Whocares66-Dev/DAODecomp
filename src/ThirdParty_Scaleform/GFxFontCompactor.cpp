@@ -17,6 +17,12 @@ static __forceinline void GrowBounds(int *minX, int *minY, int *maxX, int *maxY,
 
 extern bool GFxPairLess(const GFxFontCompactor::KerningPairType &a, const GFxFontCompactor::KerningPairType &b);
 
+// FUNCTION: 0x009D78F0 std::ghash_set<GFxFontCompactor::ContourKeyType,GFxFontCompactor::ContourKeyType,GFxFontCompactor::ContourKeyType,std::ghashset_cached_entry<GFxFontCompactor::ContourKeyType,GFxFontCompactor::ContourKeyType> >::clear
+
+// FUNCTION: 0x009D7930 GPodBVector<GFxFontCompactor::ContourType,6>::allocateBlock
+
+// FUNCTION: 0x009D79A0 GPodBVector<unsigned char,12>::allocateBlock
+
 // From src/ThirdParty_Scaleform/0x009D7110_FUN_009D7110.cpp
 // FUNCTION: 0x009D7110
 bool GFxPairLess(const GFxFontCompactor::KerningPairType &a, const GFxFontCompactor::KerningPairType &b)

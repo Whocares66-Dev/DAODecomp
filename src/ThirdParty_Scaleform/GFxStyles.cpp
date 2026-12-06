@@ -31,6 +31,8 @@ GFxFillStyle::GFxFillStyle(const GFxFillStyle &otherArg)
     *this = otherArg;
 }
 
+// FUNCTION: 0x009CE190 GFxLoadProcess::ReadU16
+
 // FUNCTION: 0x009CE1E0
 void GFxGradientRecord::Read(GFxLoadProcess *pArg, GFxTagType tagTypeArg)
 {

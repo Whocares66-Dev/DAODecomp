@@ -9,8 +9,6 @@
 
 // Generates packed alpha font texture images and populates texture glyphs.
 
-// FUNCTION: 0x00911BC0 GFxTextureGlyphData::GFxTextureGlyphData
-
 // FUNCTION: 0x009793E0
 void GFxFontGlyphPacker::rasterizeGlyph(GImage *texImage, GlyphInfo *gi)
 {
@@ -44,6 +42,8 @@ Float GSTDCALL GFxFontPackParams::GetTextureGlyphMaxHeight(const GFxFontResource
     f->GetTextureConfig(&conf);
     return (Float)(conf.NominalSize * 0.6666666666666666);
 }
+
+// FUNCTION: 0x00979560 std::garray_base<GFxFontGlyphPacker::GlyphInfo,std::garray<GFxFontGlyphPacker::GlyphInfo> >::reserve
 
 // FUNCTION: 0x00979600 GFxFontGlyphPacker::GlyphInfo::GlyphInfo
 

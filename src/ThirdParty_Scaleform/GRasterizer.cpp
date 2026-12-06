@@ -3,6 +3,8 @@
 
 // FUNCTION: 0x009E1690 GRasterizer::cellXLess
 
+// FUNCTION: 0x009E1890 GPodBVector<GRasterizer::Cell,10>::allocateBlock
+
 // FUNCTION: 0x009E16B0
 void GRasterizer::MoveTo(GCoordType xArg, GCoordType yArg)
 {

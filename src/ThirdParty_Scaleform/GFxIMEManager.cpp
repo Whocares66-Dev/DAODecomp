@@ -356,3 +356,9 @@ bool GFxIMEManager::ShowStatusWindow()
 void GFxIMEManager::OnMouseUp(GFxMovieView *, int, GFxASCharacter *)
 {
 }
+
+// FUNCTION: 0x009AEAE0 std::ghash_set<std::ghash_node<GFxString,GASMovieClipLoader::ProgressDesc,GFxString::NoCaseHashFunctor>,std::ghash_node<GFxString,GASMovieClipLoader::ProgressDesc,GFxString::NoCaseHashFunctor>::node_hashf,std::ghash_node<GFxString,GASMovieClipLoader::ProgressDesc,GFxString::NoCaseHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GFxString,GASMovieClipLoader::ProgressDesc,GFxString::NoCaseHashFunctor>,std::ghash_node<GFxString,GASMovieClipLoader::ProgressDesc,GFxString::NoCaseHashFunctor>::node_hashf> >::clear
+
+// FUNCTION: 0x009AEB50 GASMovieClipLoader::~GASMovieClipLoader
+
+// FUNCTION: 0x009AEBB0 GASMovieClipLoader::GetObjectType

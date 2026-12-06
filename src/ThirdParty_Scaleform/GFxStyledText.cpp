@@ -23,7 +23,21 @@ GFxTextParagraph *GFxTextAllocator::AllocateParagraph(const GFxTextParagraph &sr
     return new GFxTextParagraph(srcParaArg, this);
 }
 
+// FUNCTION: 0x00984E60 GFxTextFormat::SetAlpha
+
 // FUNCTION: 0x00984E80 GFxTextParagraphFormat::IsBullet
+
+// FUNCTION: 0x00985180 std::garray_base<GFxStyledText::ParagraphPtrWrapper,std::garray<GFxStyledText::ParagraphPtrWrapper> >::iterator::IsFinished
+
+// FUNCTION: 0x00985A50 GFxTextFormat::SetLetterSpacing
+
+// FUNCTION: 0x00985A80 GFxTextFormat::SetFontSize
+
+// FUNCTION: 0x00985B10 GFxTextFormat::SetImageDesc
+
+// FUNCTION: 0x00985B50 GFxTextFormat::GetImageDesc
+
+// FUNCTION: 0x00989810 GFxTextFormat::GFxTextFormat
 
 GFxTextParagraph::TextBuffer::~TextBuffer()
 {
