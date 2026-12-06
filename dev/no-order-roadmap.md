@@ -612,3 +612,41 @@ carries the annotation 0x00917480 (`Stub::ReturnOne_4`, a Scaleform fold survivo
 (0x005EDB60) belongs to `AddInsManager.cpp`; `GameModeData.cpp` (0x005D4A50, 0x005D4AB0) to `CClientExoApp`'s object.
 Template-static counts of package A (k*c zero slots) are not changed: which headers the original units included to
 reach their `ECDynArray<Attribute<X>>::s_default` sets is not shown by anything but the count.
+
+## 14. Progress: the `0x00401DB0..0x00401ED0` COMDATs belong to the `EclipseGame` object (w22, 2026-12-05)
+
+`src/GUI/IGUISystem.cpp` was not an original unit: its `MakeIGUISystem` (`new IGUISystem()`, annotated as `~IGUISystem`)
+existed only to emit the vftable, and pulled in the `Attribute<int>`/`Attribute<ECString>` vtables with all their
+virtuals (`+1,376 B` at `0x00401E90`). Evidence that the six functions are COMDATs of the `EclipseGame` object:
+`~IGUISystem` is inline (expanded in `GUISystem`'s destructor `0x00524880`; `0x00401E20` is called only by the GUI
+constructors' unwind funclets `0x00A81A63..`), the deleting destructor is the IGUISystem/NullGUISystem vftable slot, and
+`EclipseGame` constructs both (`IGUISystem::Clone` `0x00402B90`, `new NullGUISystem` at `0x0040647B`); LocString's
+implicit assignment is emitted by the same unit. `StaticClassIdPtr` is inline but never expanded: `GetClassInfo` jumps
+to it and `RegisterClass` `0x00402C10` keeps `ecx` across the call, which a same-unit non-inline body would not give
+(tried: defining it in `EclipseGame_Main.cpp` loses `RegisterClass`). `UpdateSplashScreenTask::Execute` `0x00401ED0`
+(the task `InitializeGraphics` starts at `0x0040E8CE`; its loop flag `g_splashScreenActive` is defined in the unit) is
+the next function of the same object.
+
+- `IGUISystem.h`: `StaticClassIdPtr` (`__declspec(noinline)`), `GetClassInfo` and `SceneIdByName` inline in the class;
+  `StaticClassIdPtr` defined first (VC8 emits a class's inline members in definition order; defined last it lands
+  just before the deleting destructor, out of class just after it).
+- `EclipseGame_Main.cpp`: name-only annotations for `0x00401DB0..0x00401E90`, `UpdateSplashScreenTask::Execute` moved
+  in; `IGUISystem.cpp` and `UpdateSplashScreenTask.cpp` (and their emit helpers) deleted.
+- `tools/link/no_order_audit.py` now links the project PCH objects (`pch_manifest.json`), as `pure_link` does.
+
+| Metric (smart_non_stray) | before | after |
+|---|---:|---:|
+| jump at `0x00401E90` | `+1,376 B` | gone (`0x00401DB0..0x00401ED0` move in lockstep at `+256..+288 B`) |
+| shift at `0x00401F30` (`EclipseGame::Get`) | `+1,328 B` | `+256 B` |
+| exact prefix (all / annotated) | 7 fns, 192 B / 4 | 10 fns, 384 B / 5 (`_Allocate<char>` now folds out of `DAThreadManager`, as in GOG: an ICF tie-break, not a source fix) |
+| exact VAs / in_order / runs>=16 | 13 / 17,320 / 3,994 | 24 / 17,342 / 4,120 |
+
+Measured on this branch's plain build, with a measurement-only object for `std::list<void *>::_Incsize`/`insert`
+(appended last): no unit defines them on this base (`STL_unit_01.cpp` declares them `extern template`; `ClientAIMaster`,
+which used to emit them, is `/Yu AIPCH` now), so both the audit link and `measure_link` (`name_splits` 5: the known 3 plus
+these 2 undefined) miss them. Still open in the object: `LocString::operator=` lands after `EclipseGame::Get` (exe: before
+`Execute`); the unit's `locale` COMDATs (`_Incref`, `_Decref`, `~locale`, `getloc`) and `~IAttribute` land ahead of
+`StaticClassIdPtr` (`+384 B` at `0x00401D80`); `RequestExit` (`EclipseGame.cpp`), `DirectoryEntry::DirectoryEntry`,
+`Task::RunInline`, `~LocString`, `~IObservable`, the Scaleform closures (`TaskRunInline.cpp`) and `~IAttribute`
+(`Attribute.cpp`) at `0x00401BD0..0x00401DA0` look like the same object's leading COMDATs (the `-48 B` at `0x00401C50` is
+`TaskRunInline.cpp` putting `~IObservable` and the Scaleform COMDATs ahead of `RunInline`).

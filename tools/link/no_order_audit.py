@@ -1457,7 +1457,14 @@ def main():
     srcs = sorted(s for s, r in plain.items() if r.get("ok") and s in obj_by_src)
     src_set = set(srcs)
     extra_objs = [o for s, o in sorted(obj_by_src.items()) if s not in src_set]
-    funcs = [f for f in M.annotated_functions(plain) if f[0] in src_set]
+    # The project PCH objects (tools/pch_build.py) hold what the /Yu units no longer emit themselves; pure_link
+    # links them too (pure_link.collect_pch_objects), else their COMDATs stay unresolved.
+    import pch_build  # noqa: E402
+
+    extra_objs += pch_build.collect_pch_objects(
+        manifest_path.parent / "pch_manifest.json", root=L.ROOT, require_exists=True
+    )
+    funcs =[f for f in M.annotated_functions(plain) if f[0] in src_set]
     del plain
 
     ex = layout.exe_text()
