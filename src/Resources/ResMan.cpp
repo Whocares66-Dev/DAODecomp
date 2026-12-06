@@ -78,45 +78,9 @@ typedef char StdOffset0_mutex[offsetof(StdLayoutClass0, mutex) == 0x6C ? 1 : -1]
 
 #include "ECResMan.h"
 #include <windows.h>
-#include "Graphics/ISceneInstance.h"
 #include <vector>
-#include "EclipseGame.h"
-#include "CClientOptions.h"
 
 extern ECBase::ECString g_emptyString;
-
-#include "Eclipse/IGraphicsInternal.h"
-#include "GraphicsStructures/GraphicsStructuresManager.h"
-#include "AddInsManager.h"
-#include "OnlineFeatures.h"
-#include "OfferManager.h"
-#include "GdaStore.h"
-#include "CRules.h"
-#include "CSAreaList.h"
-#include "CCModule.h"
-#include "CClientExoApp.h"
-#include "TexManager/TextureManager.h"
-
-extern CRules *g_rules;
-
-extern Eclipse::IGraphicsInternal *g_graphics;
-
-static __forceinline void CopyOrientation(Quaternion &out, const Quaternion &orientation)
-{
-    out.x = orientation.x;
-    out.y = orientation.y;
-    out.z = orientation.z;
-    out.w = orientation.w;
-}
-
-extern std::vector<ECBase::ECString> g_resourceSourceSkipNames;
-
-extern CClientOptions *g_ClientOptions;
-
-static __forceinline void AddNamedSource(const ECBase::ECString &name, unsigned flag, int priority, void *skip, int p6)
-{
-    ECResMan::Manager()->AddSource(&name, flag, priority, skip, 0, p6, 0);
-}
 
 #include "ECResMan/RimMap.h"
 

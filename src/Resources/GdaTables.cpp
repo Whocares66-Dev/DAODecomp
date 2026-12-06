@@ -35,6 +35,7 @@ extern CRules *g_rules;
 
 unsigned char g_animNamesLoaded;
 
+extern const float DAT_00c32758 = std::numeric_limits<float>::infinity();
 extern const double DAT_00c32708 = std::numeric_limits<double>::infinity();
 
 extern ECBase::ECString g_emptyString;
@@ -43,8 +44,11 @@ typedef IdMap<ECBase::ECString>::Map AnimNameMap;
 
 namespace GdaTables
 {
+// FUNCTION: 0x00AD0120 GdaTables::`dynamic initializer for 's_animNameById''
+// FUNCTION: 0x00AD6320 GdaTables::`dynamic atexit destructor for 's_animNameById''
 IdMap<ECBase::ECString> s_animNameById;
 
+// FUNCTION: 0x00AD0150 GdaTables::`dynamic initializer for 's_animIdByName''
 StringMap<int, ECBase::ECString> s_animIdByName;
 
 } // namespace GdaTables
@@ -343,8 +347,6 @@ template <class T, class K> unsigned char IdMap<T, K>::Insert(K *key, const T &n
 }
 
 template unsigned char IdMap<ECBase::ECString, int>::Insert(int *, const ECBase::ECString &);
-
-extern const float DAT_00c32758 = std::numeric_limits<float>::infinity();
 
 // FUNCTION: 0x00AD0100 `dynamic initializer for 'DAT_00c32758''
 // FUNCTION: 0x00AD0110 `dynamic initializer for 'DAT_00c32708''

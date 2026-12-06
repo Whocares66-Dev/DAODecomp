@@ -138,14 +138,15 @@ template __declspec(noinline) std::pair<std::list<CAIEvent *>::iterator, bool>::
 template __declspec(noinline) void std::list<CAIEvent *>::push_back(CAIEvent *const &);
 template __declspec(noinline) void std::list<CAIEvent *>::push_front(CAIEvent *const &);
 
-template <class T>
-inline __declspec(noinline) typename ECBase::ECList<T>::Cursor ClientAIMaster::InsertListElementAfter(
-    const T &value, const typename ECBase::ECList<T>::Cursor &position)
+// FUNCTION: 0x00649CF0
+template <>
+ECBase::ECList<CAIEvent *>::Cursor ClientAIMaster::InsertListElementAfter<CAIEvent *>(
+    CAIEvent *const &value, const ECBase::ECList<CAIEvent *>::Cursor &position)
 {
     // This specialization family receives the queue address in ecx.
-    typedef ECBase::ECList<T> List;
+    typedef ECBase::ECList<CAIEvent *> List;
     List &list = reinterpret_cast<List &>(*this);
-    typename List::Cursor result;
+    List::Cursor result;
     if (position.second)
     {
         result.first = position.first;
@@ -161,12 +162,9 @@ done:
     return result;
 }
 
-// FUNCTION: 0x00649CF0 ClientAIMaster::InsertListElementAfter<CAIEvent *>
-
-// FUNCTION: 0x00649DB0 ECBase::ECList<CAIEvent *>::Insert
-template <class T>
-inline __declspec(noinline) typename ECBase::ECList<T>::Cursor ECBase::ECList<T>::Insert(const T &value,
-                                                                                         const Cursor &position)
+// FUNCTION: 0x00649DB0
+template <>
+ECBase::ECList<CAIEvent *>::Cursor ECBase::ECList<CAIEvent *>::Insert(CAIEvent *const &value, const Cursor &position)
 {
     Cursor result;
     if (position.second)

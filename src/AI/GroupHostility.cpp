@@ -37,65 +37,12 @@ __forceinline void *operator new(size_t, void *storage, InPlace) throw()
 
 template __declspec(noinline) void std::vector<HostilityRow *>::resize(size_type count);
 
-#include "CVirtualMachine.h"
-#include "EC/WorldTimer.h"
-#include "AIEventList.h"
 #include "CCArea.h"
 #include "CCModule.h"
-#include "CAIEvent.h"
-#include "PooledList.h"
 #undef _interlockedbittestandset
 #undef _interlockedbittestandreset
-#include "CSCommandHandler.h"
-#include "CSSubActionHandler.h"
-#include "EffectsManager.h"
 #include "ECBase/ECString.h"
 #include "CCObject.h"
-
-class CVirtualMachineScript;
-
-extern CVirtualMachine *g_pVirtualMachine;
-
-class DeletableObject
-{
-  public:
-    virtual void Release(int freeMemory);
-};
-
-class AIEvent;
-
-class AIEvent
-{
-  public:
-    virtual void Release(int freeMemory);
-    int dueDay;
-    int dueMilliseconds;
-    int callerId;
-    int objectId;
-    int type;
-    void **data;
-};
-
-namespace Clock
-{
-unsigned __int64 Microseconds();
-
-}
-
-inline Container12::~Container12()
-{
-    reinterpret_cast<PooledList *>(this)->~PooledList();
-}
-
-__forceinline AIEventList::~AIEventList()
-{
-}
-
-namespace World_Update
-{
-extern const int s_phaseBudgetsMicroseconds[5];
-
-}
 
 typedef void(__thiscall *VF)(void *);
 

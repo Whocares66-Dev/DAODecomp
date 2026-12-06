@@ -1,21 +1,32 @@
 #include "PCH/ResourcesPCH.h"
-#include "Gff4/StructReader.h"
-#include "LocString.h"
 #include "Gff4/Field.h"
 #include "Gff4/ImageView.h"
-#include "Gff4/ListReader.h"
-#include "Gff4/ValueRef.h"
-#include <string>
-#include <intrin.h>
-#include <xmmintrin.h>
-typedef std::wstring WideString;
+#include "Gff4/StructReader.h"
 
-namespace Gff4
+// FUNCTION: 0x004E4300
+inline __declspec(noinline) unsigned Gff4::StructReader::ReadDword(void *field, unsigned *value)
 {
+    if (field)
+    {
+        unsigned buf[2];
+        StructReader *s = this;
+        unsigned *q = s->GetQword_0x0(buf);
+        ImageHeader *image = reinterpret_cast<ImageHeader *>(*q);
+        char *data = reinterpret_cast<char *>(image) + image->dataBase;
+        return ReadDwordAt(data, static_cast<Field *>(field)->offset + static_cast<unsigned int>(dataPtr - data));
+    }
+    return *value;
+}
 
-} // namespace Gff4
+// FUNCTION: 0x004E4430
+unsigned int Gff4::StructReader::ReadDwordById(unsigned int fieldId, unsigned int *value)
+{
+    Gff4::TemplateView buf;
+    Field *field = GetTemplateView(&buf)->FindFieldById(fieldId);
+    return ReadDword(field, value);
+}
 
-// The by-value overload: the same code, folded with the one above by the linker (/OPT:ICF).
+// The by-value overload: the same code, folded with GetTemplateView(void *) by the linker (/OPT:ICF).
 Gff4::TemplateView Gff4::StructReader::GetTemplateView()
 {
     struct Q

@@ -1386,8 +1386,11 @@ CResGFF::CResGFF(unsigned short resType, const ECBase::ECString &fileType, ResRe
     }
 }
 
+// FUNCTION: 0x00AD4810 `dynamic initializer for 'g_messageNamesById''
+// FUNCTION: 0x00AD9350 `dynamic atexit destructor for 'g_messageNamesById''
 IdMap<ECBase::ECString> g_messageNamesById;
 
+// FUNCTION: 0x00AD4840 `dynamic initializer for 'g_messageIdsByName''
 StringMap<int, ECBase::ECString> g_messageIdsByName(0);
 
 // FUNCTION: 0x00A37E10

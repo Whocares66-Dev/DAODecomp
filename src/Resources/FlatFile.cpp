@@ -342,6 +342,14 @@ Gff4::TemplateView *Gff4::FlatRef::GetTemplateView(void *out)
     return static_cast<TemplateView *>(out);
 }
 
+// The by-value overload: the same code, folded with FlatRef::GetTemplateView(void *) by the linker (/OPT:ICF).
+Gff4::TemplateView Gff4::FlatRef::GetTemplateView()
+{
+    TemplateView view;
+    file->GetTemplateView(&view, index);
+    return view;
+}
+
 // From src/Resources/0x00A2AEB0_Gff4_FlatFile_GetRefAtOffset.cpp
 // FUNCTION: 0x00A2AEB0
 Gff4::FlatRef *Gff4::FlatFile::GetRefAtOffset(FlatRef *out, unsigned int offset)

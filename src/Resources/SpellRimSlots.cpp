@@ -14,20 +14,12 @@
 #include "ECBase/ECDynArray.h"
 #include "WStringMap.h"
 #include "Graphics/IBaseObject.h"
-#include "CCArea.h"
-#include "SharedCharacterStage.h"
-#include "CClientExoApp.h"
-#include "EC/ChunkManager.h"
-#include "IRoomLayout.h"
-#include "Math/Vector4f.h"
 #include "RimRefCount.h"
 #include "CCObject.h"
 #include "FormPackage.h"
 #include <algorithm>
 
 template __declspec(noinline) int &std::map<ECBase::ECString, int>::operator[](const ECBase::ECString &);
-
-extern CClientExoApp *g_clientExoApp;
 
 #undef Yield
 
@@ -167,6 +159,8 @@ void *KeyedEntryList::TakeByKey(unsigned key, unsigned *extra)
     return 0;
 }
 
+// FUNCTION: 0x00AD18A0 `dynamic initializer for 'g_rimRefCounts''
+// FUNCTION: 0x00AD7440 `dynamic atexit destructor for 'g_rimRefCounts''
 WStringMap<int> g_rimRefCounts(0);
 
 static __forceinline const ECBase::ECString &RimKey(const WStringMap<int> &m, const WStringMap<int>::Iterator &i)
@@ -346,57 +340,11 @@ void __cdecl SpellRimSlots::OnScriptEvent(void *event)
     }
 }
 
-// NOTE: 0x00707020 and 0x00707040 are actually SharedCharacterStage methods
-// (accessing SharedCharacterStage::previousActiveArea at +0x6E8, past
-// sizeof(CCArea) == 0x6E8); kept on CCArea to match DAOAddressLibrary.
-// FUNCTION: 0x00707020
-void CCArea::RestorePreviousActive()
-{
-    sceneActive = 0;
-    CCArea *prev = static_cast<SharedCharacterStage *>(this)->previousActiveArea;
-    if (prev != 0)
-    {
-        prev->SetSceneActive(true);
-    }
-}
-
-// FUNCTION: 0x00707040
-void CCArea::ActivateSavingPrevious()
-{
-    static_cast<SharedCharacterStage *>(this)->previousActiveArea = g_clientExoApp->GetControlledCreatureArea();
-    SetSceneActive(true);
-    Math::Vector4f p;
-    p.x = 0.0f;
-    p.y = 0.0f;
-    p.z = 0.0f;
-    sceneActive = 1;
-    void *object = (void *)RoomAt(&p);
-    SetFocusObject(object);
-    EC::ChunkManager *cm = chunkManager_658;
-    if (cm != 0)
-    {
-        int index = 0;
-        unsigned int count = cm->GetRoomCount();
-        if ((int)count > 0)
-        {
-            do
-            {
-                IRoomLayout *room = cm->GetRoomAtIndex(index);
-                if (room != 0)
-                {
-                    room->SetSeen(1, 0);
-                }
-                index = index + 1;
-                count = cm->GetRoomCount();
-            } while (index < (int)count);
-        }
-    }
-}
-
 // FUNCTION: 0x00AD18C0 `dynamic initializer for 'KeyedEntryList::s_entries''
 // FUNCTION: 0x00AD7430 `dynamic atexit destructor for 'KeyedEntryList::s_entries''
 KeyedEntryList KeyedEntryList::s_entries;
 
+// FUNCTION: 0x00AD18E0 FormPackage::`dynamic initializer for 's_slots''
 FormSlot FormPackage::s_slots[9] = {
     {0x186F0, L"GolemForm.rim", L"", false},
     {0x186F1, L"MouseForm.rim", L"", false},
