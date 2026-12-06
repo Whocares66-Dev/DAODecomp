@@ -22,6 +22,20 @@ void CLCDText::SetFontFaceName(const wchar_t *name)
     }
 }
 
+// From src/ThirdParty_LogitechLCD/0x0089AFB0_CLCDText_GetVExtent.cpp
+// FUNCTION: 0x0089AFB0
+SIZE &CLCDText::GetVExtent()
+{
+    return m_sizeVExtent;
+}
+
+// From src/ThirdParty_LogitechLCD/0x0089AFC0_CLCDText_GetHExtent.cpp
+// FUNCTION: 0x0089AFC0
+SIZE &CLCDText::GetHExtent()
+{
+    return m_sizeHExtent;
+}
+
 // FUNCTION: 0x0089AFF0
 const wchar_t *CLCDText::GetText()
 {

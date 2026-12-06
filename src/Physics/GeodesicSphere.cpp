@@ -7,13 +7,11 @@
 
 #include "PCH/PhysicsPCH.h"
 #include "GeodesicSphere.h"
-#include "ECMemory/ECMemory.h"
 #include "ECBase/ECDynArray.h"
 #include "Math/Vector3.h"
 #include <math.h>
 #include <string.h>
 #include <xmmintrin.h>
-#include <vector>
 
 // Literal temporaries use integer storage to preserve VC8's original /GS
 // classification.

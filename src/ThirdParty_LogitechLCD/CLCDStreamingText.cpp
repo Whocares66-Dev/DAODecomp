@@ -7,6 +7,13 @@
 #include <wchar.h>
 #pragma hdrstop
 
+// From src/ThirdParty_LogitechLCD/0x00899E10_CLCDStreamingText_Show.cpp
+// FUNCTION: 0x00899E10
+void CLCDStreamingText::Show(BOOL bShow)
+{
+    CLCDCollection::Show(bShow);
+}
+
 // Recreates the font with a replacement face name.
 // FUNCTION: 0x00899E40
 void CLCDStreamingText::SetFontFaceName(const wchar_t *name)
@@ -59,6 +66,13 @@ void CLCDStreamingText::SetScrollDelay(int delayMs)
     scrollDelayMs = delayMs;
 }
 
+// From src/ThirdParty_LogitechLCD/0x0089A000_FUN_0089A000.cpp
+// FUNCTION: 0x0089A000
+void CLCDStreamingText::OnUpdate(DWORD tickCount)
+{
+    elapsedUpdateMs = tickCount - lastUpdateTick;
+}
+
 // FUNCTION: 0x0089A230
 void CLCDStreamingText::RemoveAllText()
 {
@@ -79,6 +93,32 @@ void CLCDStreamingText::SetScrollSpeed(int speed)
 void CLCDStreamingText::SetScrollStep(int step)
 {
     scrollStepPixels = step;
+}
+
+// From src/ThirdParty_LogitechLCD/0x0089A440_FUN_0089A440.cpp
+// FUNCTION: 0x0089A440
+CLCDStreamingText::~CLCDStreamingText()
+{
+    RemoveAllText();
+    if (m_hFont)
+    {
+        DeleteObject(m_hFont);
+        m_hFont = 0;
+    }
+}
+
+// Own members +0x40..+0x5F are not touched here (the strings sit at +0x60 and
+// +0x7C, the font and alignment at +0x98/+0x9C). Initializes the streaming text and its
+// spacing.
+// From src/ThirdParty_LogitechLCD/0x0089A530_FUN_0089A530.cpp
+// FUNCTION: 0x0089A530
+CLCDStreamingText::CLCDStreamingText()
+{
+    text.erase(text.begin(), text.end());
+    gapText.erase(gapText.begin(), gapText.end());
+    gapText.assign(L"   ", 3);
+    m_hFont = 0;
+    textAlignment = 0;
 }
 
 // FUNCTION: 0x0089A700

@@ -258,6 +258,8 @@ void CLCDOutput::OnClosingDevice(int)
     }
 }
 
+// FUNCTION: 0x00898B90 std::allocator<CLCDManager *>::allocate
+
 // FUNCTION: 0x00898BE0
 HRESULT CLCDOutput::Draw()
 {
@@ -371,6 +373,8 @@ HRESULT CLCDOutput::Initialize()
 }
 
 // FUNCTION: 0x00898FA0 CLCDOutput::`scalar deleting destructor'
+
+// FUNCTION: 0x00899030 std::vector<CLCDManager *>::_Insert_n
 
 // FUNCTION: 0x00899310
 CLCDOutput::CLCDOutput()

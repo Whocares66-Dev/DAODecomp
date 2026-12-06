@@ -49,6 +49,16 @@ NxVec3 __cdecl Physics::ToNxVec3(const float *v)
     return NxVec3(v[0], v[1], v[2]);
 }
 
+namespace Physics
+{
+// Overload returning Vector3f (FromNxVec3): identical 25-byte body to Physics::ToNxVec3(const float *) (0x00837A40)
+// so /OPT:ICF folds them together right at 0x00837A40.
+Vector3f __cdecl ToNxVec3(const NxVec3 &v)
+{
+    return Vector3f(v.x, v.y, v.z);
+}
+} // namespace Physics
+
 // FUNCTION: 0x00837A60
 double *__cdecl Physics::ToNxExtendedVec3(double *out, const float *in)
 {
@@ -127,13 +137,3 @@ void EC::WDObject::SetId(unsigned int id)
 void EC::WDObject::vf00()
 {
 }
-
-namespace Physics
-{
-// Overload returning Vector3f (FromNxVec3): identical 25-byte body to Physics::ToNxVec3(const float *) (0x00837A40)
-// so /OPT:ICF folds them together.
-Vector3f __cdecl ToNxVec3(const NxVec3 &v)
-{
-    return Vector3f(v.x, v.y, v.z);
-}
-} // namespace Physics
