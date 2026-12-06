@@ -1496,10 +1496,6 @@ CursorTarget::CursorTarget() : attr(0), center(0, 0, 0), direction(0, 0, 0)
 }
 
 // FUNCTION: 0x0070C5A0 GameModeExplore::GameModeExplore
-GameModeExplore *EmitCopy(const GameModeExplore &other)
-{
-    return new GameModeExplore(other);
-}
 
 // From src/GameModes/0x0070C770_CursorTarget_CursorTarget.cpp
 // FUNCTION: 0x0070C770

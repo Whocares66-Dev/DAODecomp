@@ -84,20 +84,6 @@ template <> SmartData::Attribute<TlkString, SmartData::NoMemberLookup>::Attribut
 template <> ECBase::ECString SmartData::Attribute<ChanterBoard *, SmartData::PointerMemberLookup>::GetText();
 template <> ECBase::ECString SmartData::Attribute<JournalEntry *, SmartData::PointerMemberLookup>::GetText();
 
-// Memberwise assignment (0x006ED4B0); visible inline here so _Copy_opt (0x006ED520)
-// inlines it and unchecked_copy (0x006EF3C0) / vector::erase (0x006EFF60) /
-// vector::operator= (0x006F0FC0) match the exe.
-template <>
-inline SmartData::Attribute<TlkString, SmartData::NoMemberLookup> &SmartData::Attribute<
-    TlkString, SmartData::NoMemberLookup>::operator=(const Attribute &other)
-{
-    const TlkString *value = &other ? &other.value : 0;
-    value->CopyTo(&this->value);
-    const ObserverNotification *notification = &other ? &other : 0;
-    observers = notification->observers;
-    return *this;
-}
-
 Messages::ClassInfo Journal::s_classInfo = {-1, 0};
 
 extern "C" void _ReadBarrier(void);
@@ -130,137 +116,8 @@ inline __declspec(noinline) ECBase::ECDynArray<CodexEntry *> *SmartData::Attribu
     return &this->value;
 }
 
-struct CodexEntryNameLess
-{
-    char unused;
-    CodexEntryNameLess() : unused(0)
-    {
-    }
-    bool operator()(CodexEntry *const &a, CodexEntry *const &b) const;
-};
-
-__forceinline bool CodexEntryNameLess::operator()(CodexEntry *const &a, CodexEntry *const &b) const
-{
-    const ECBase::ECString &y = *b->resRef.GetValueAddress();
-    const ECBase::ECString &x = *a->resRef.GetValueAddress();
-    return x < y;
-}
-
 inline Messages::Private::MessageHandler::MessageHandler()
 {
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<Journal, AcceptChantersQuestMessage, &Journal::HandleMessage>
-    AcceptChantersQuestHandler;
-
-template <> inline AcceptChantersQuestHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&Journal::HandleMessage_AcceptChantersQuestMessage);
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<Journal, MarkAllCodexAsReadMessage, &Journal::HandleMessage>
-    MarkAllCodexAsReadHandler;
-
-template <> inline MarkAllCodexAsReadHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&Journal::HandleMessage_MarkAllCodexAsReadMessage);
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<Journal, MarkCodexAsReadMessage, &Journal::HandleMessage>
-    MarkCodexAsReadHandler;
-
-template <> inline MarkCodexAsReadHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&Journal::HandleMessage_MarkCodexAsReadMessage);
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<Journal, ClearChanterBoardMessage, &Journal::HandleMessage>
-    ClearChanterBoardHandler;
-
-template <> inline ClearChanterBoardHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&Journal::HandleMessage_ClearChanterBoardMessage);
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<Journal, SetActiveQuestMessage, &Journal::HandleMessage>
-    SetActiveQuestHandler;
-
-template <> inline SetActiveQuestHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&Journal::HandleMessage_SetActiveQuestMessage);
-}
-
-static __forceinline void AddFieldInline(Gff4::Template &t, unsigned int id, unsigned int v)
-{
-    t.AddField(id, Gff4::FieldType(v));
-}
-
-static __forceinline void RegisterTokenObject(const ECBase::ECString &name, Journal *object)
-{
-    SmartData::TokenManager *t = SmartData::TokenManager::Get();
-    unsigned int key = Crc32Wide(name.c_str(), (int)name.size());
-    t->SetObject(key, object);
-    static_cast<SmartData::IAttribute *>(&t->tokens)->SetMemberName(const_cast<ECBase::ECString *>(&name), key);
-}
-
-static __forceinline void RegisterNamedMember(Journal *self, const ECBase::ECString &name, SmartData::IAttribute *attr)
-{
-    unsigned int h = Crc32Wide(name.c_str(), (int)name.size());
-    static_cast<SmartData::IAttribute *>(self)->AddMember(h, attr);
-    static_cast<SmartData::IAttribute *>(self)->SetMemberName(const_cast<ECBase::ECString *>(&name), h);
-}
-
-static __forceinline void ClearTokenObject(const ECBase::ECString &name)
-{
-    SmartData::TokenManager *tm = SmartData::TokenManager::Get();
-    unsigned int hash =
-        static_cast<SmartData::IAttribute *>(&tm->tokens)->GetMemberId(const_cast<ECBase::ECString *>(&name));
-    tm->ClearObject(hash);
-}
-
-static __forceinline void AppendConversationLine(ECBase::ECDynArray<ConversationRecord *> *arr, ConversationLine *line)
-{
-    ConversationRecord **p;
-    unsigned int m;
-    if (arr->RawFirst() == 0 || (m = static_cast<unsigned int>(arr->RawLast() - arr->RawFirst())) == 0)
-    {
-        p = &ECBase::ECDynArray<ConversationRecord *>::s_default;
-    }
-    else
-    {
-        if (m <= 0)
-        {
-            _invalid_parameter_noinfo();
-        }
-        p = arr->RawFirst();
-    }
-    ECBase::ECDynArray<ConversationLine *> *vec = (*p)->attr.GetValueAddress();
-    vec->push_back(line);
-}
-
-template <class Attr> static __forceinline void AppendCodexEntry(Attr &attr, CodexEntry *entry)
-{
-    CodexEntry *saved = entry;
-    ECBase::ECDynArray<CodexEntry *> *array = attr.GetValueAddress();
-    if (array->InlineSize() < array->capacity())
-    {
-        CodexEntry **dest = array->RawLast();
-        *dest = saved;
-        array->RawLastRef() = dest + 1;
-    }
-    else
-    {
-        array->insert(array->end(), entry);
-    }
-    attr.NotifyObservers();
-}
-
-static __forceinline ECBase::ECDynArray<ConversationRecord *> *InsertConversationRecord(Journal *self,
-                                                                                        ConversationRecord *r)
-{
-    ECBase::ECDynArray<ConversationRecord *> *a = self->conversations.GetValueAddressForChange();
-    a->InsertAt(r, 0);
-    return a;
 }
 
 template <class T> struct ArrayBounds
@@ -595,6 +452,16 @@ void Journal::SetStoryText(LocString *tlkString)
     storyText.hasText = tlkString->hasText;
     storyText.isLiteral = tlkString->isLiteral;
 }
+
+// FUNCTION: 0x006EAFE0 SmartData::Attribute<unsigned short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+// FUNCTION: 0x006EB030 SmartData::Attribute<unsigned short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
+// FUNCTION: 0x006EB090 SmartData::Attribute<unsigned short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetNumber
+// FUNCTION: 0x006EB0B0 SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetFromAttribute
+// FUNCTION: 0x006EB100 SmartData::Attribute<JournalEntry *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+// FUNCTION: 0x006EB140 SmartData::Attribute<JournalEntry *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
+// FUNCTION: 0x006EB1A0 SmartData::Attribute<ChanterBoard *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+// FUNCTION: 0x006EB1D0 SmartData::Attribute<ChanterBoard *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::NotifyObservers
+// FUNCTION: 0x006EB1F0 SmartData::Attribute<ChanterBoard *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 
 // From src/Resources/0x006EB250_Gff4_BlockRef_SetUInt16.cpp
 // FUNCTION: 0x006EB250
@@ -1122,6 +989,14 @@ ConversationLine::ConversationLine(unsigned int line_strref)
     AddNamedMember(L"Player", &attr78);
 }
 
+typedef Messages::Private::MemberFunctionMessageHandler<Journal, AcceptChantersQuestMessage, &Journal::HandleMessage>
+    AcceptChantersQuestHandler;
+
+template <> inline AcceptChantersQuestHandler::MemberFunctionMessageHandler()
+{
+    SetHandlerFn(&Journal::HandleMessage_AcceptChantersQuestMessage);
+}
+
 // FUNCTION: 0x006ED380
 void Journal::RegisterHandler_AcceptChantersQuestMessage()
 {
@@ -1137,6 +1012,21 @@ void Journal::RegisterHandler_AcceptChantersQuestMessage()
         AcceptChantersQuestMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
     AsRegistry(this)->Register(StaticClassInfo(), &AcceptChantersQuestMessage::s_classInfo, h);
+}
+
+// Memberwise assignment (0x006ED4B0); visible inline here so _Copy_opt (0x006ED520)
+// inlines it and unchecked_copy (0x006EF3C0) / vector::erase (0x006EFF60) /
+// vector::operator= (0x006F0FC0) match the exe.
+// FUNCTION: 0x006ED4B0 SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::operator=
+template <>
+inline SmartData::Attribute<TlkString, SmartData::NoMemberLookup> &SmartData::Attribute<
+    TlkString, SmartData::NoMemberLookup>::operator=(const Attribute &other)
+{
+    const TlkString *value = &other ? &other.value : 0;
+    value->CopyTo(&this->value);
+    const ObserverNotification *notification = &other ? &other : 0;
+    observers = notification->observers;
+    return *this;
 }
 
 // FUNCTION: 0x006ED620
@@ -1454,6 +1344,14 @@ int Journal::GetCodexGroup(ECBase::ECString *entry)
     return result;
 }
 
+typedef Messages::Private::MemberFunctionMessageHandler<Journal, MarkAllCodexAsReadMessage, &Journal::HandleMessage>
+    MarkAllCodexAsReadHandler;
+
+template <> inline MarkAllCodexAsReadHandler::MemberFunctionMessageHandler()
+{
+    SetHandlerFn(&Journal::HandleMessage_MarkAllCodexAsReadMessage);
+}
+
 // FUNCTION: 0x006EE550
 void Journal::RegisterHandler_MarkAllCodexAsReadMessage()
 {
@@ -1499,22 +1397,24 @@ void __fastcall Vector_RemoveValue(std::vector<ECBase::ECString> *self, int, con
     self->erase(std::remove(self->begin(), self->end(), *value), self->end());
 }
 
-// FUNCTION: 0x006EEC00
-template <>
-void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<JournalEntry *> >::GetMemberName(
-    ECBase::ECDynArray<JournalEntry *> *array, unsigned int index)
+template <class A> void *SmartData::IndexedPointerMemberLookup<A>::GetMemberName(A *array, unsigned int index)
 {
+    (void)array;
     static ECBase::ECString s_name;
     s_name.IntToWide(index);
     return &s_name;
 }
 
+// FUNCTION: 0x006EEB80 SmartData::Attribute<ECBase::ECDynArray<JournalEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
+// FUNCTION: 0x006EEC00 SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<JournalEntry *> >::GetMemberName
+// FUNCTION: 0x006EEC80 SmartData::Attribute<ECBase::ECDynArray<JournalEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
+// FUNCTION: 0x006EECA0 SmartData::Attribute<ECBase::ECDynArray<JournalEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
 // FUNCTION: 0x006EECD0
 template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<JournalEntry *> >::GetValue()
 {
     JournalEntry **p = view->GetOrDefault(index);
     if (*p != 0)
-        return (void *)((char *)*p + 0x1c);
+        return static_cast<SmartData::IAttribute *>(*p);
     return (void *)0;
 }
 template <> bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<JournalEntry *> >::IsValid()
@@ -1522,22 +1422,16 @@ template <> bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<Jo
     return index >= 0 && index < (int)view->size();
 }
 
-// FUNCTION: 0x006EED90
-template <>
-void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<PlotGroup *> >::GetMemberName(
-    ECBase::ECDynArray<PlotGroup *> *array, unsigned int index)
-{
-    static ECBase::ECString s_name;
-    s_name.IntToWide(index);
-    return &s_name;
-}
-
+// FUNCTION: 0x006EED10 SmartData::Attribute<ECBase::ECDynArray<PlotGroup *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
+// FUNCTION: 0x006EED90 SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<PlotGroup *> >::GetMemberName
+// FUNCTION: 0x006EEE10 SmartData::Attribute<ECBase::ECDynArray<PlotGroup *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
+// FUNCTION: 0x006EEE30 SmartData::Attribute<ECBase::ECDynArray<PlotGroup *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
 // FUNCTION: 0x006EEE60
 template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PlotGroup *> >::GetValue()
 {
     PlotGroup **p = view->GetOrDefault(index);
     if (*p != 0)
-        return (void *)((char *)*p + 0x1c);
+        return static_cast<SmartData::IAttribute *>(*p);
     return (void *)0;
 }
 template <> bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PlotGroup *> >::IsValid()
@@ -1545,22 +1439,16 @@ template <> bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<Pl
     return index >= 0 && index < (int)view->size();
 }
 
-// FUNCTION: 0x006EEF20
-template <>
-void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<CodexGroup *> >::GetMemberName(
-    ECBase::ECDynArray<CodexGroup *> *array, unsigned int index)
-{
-    static ECBase::ECString s_name;
-    s_name.IntToWide(index);
-    return &s_name;
-}
-
+// FUNCTION: 0x006EEEA0 SmartData::Attribute<ECBase::ECDynArray<CodexGroup *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
+// FUNCTION: 0x006EEF20 SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<CodexGroup *> >::GetMemberName
+// FUNCTION: 0x006EEFA0 SmartData::Attribute<ECBase::ECDynArray<CodexGroup *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
+// FUNCTION: 0x006EEFC0 SmartData::Attribute<ECBase::ECDynArray<CodexGroup *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
 // FUNCTION: 0x006EEFF0
 template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<CodexGroup *> >::GetValue()
 {
     CodexGroup **p = view->GetOrDefault(index);
     if (*p != 0)
-        return (void *)((char *)*p + 0x1c);
+        return static_cast<SmartData::IAttribute *>(*p);
     return (void *)0;
 }
 template <> bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<CodexGroup *> >::IsValid()
@@ -1568,27 +1456,30 @@ template <> bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<Co
     return index >= 0 && index < (int)view->size();
 }
 
-// FUNCTION: 0x006EF120
-template <>
-void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<ConversationRecord *> >::GetMemberName(
-    ECBase::ECDynArray<ConversationRecord *> *array, unsigned int index)
-{
-    static ECBase::ECString s_name;
-    s_name.IntToWide(index);
-    return &s_name;
-}
-
+// FUNCTION: 0x006EF030 ECBase::ECDynArray<ConversationRecord *>::GetLast
+// FUNCTION: 0x006EF090 SmartData::Attribute<ECBase::ECDynArray<ConversationRecord *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
+// FUNCTION: 0x006EF120 SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<ConversationRecord *> >::GetMemberName
+// FUNCTION: 0x006EF1A0 SmartData::Attribute<ECBase::ECDynArray<ConversationRecord *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
+// FUNCTION: 0x006EF1C0 SmartData::Attribute<ECBase::ECDynArray<ConversationRecord *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
 // FUNCTION: 0x006EF1F0
 template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ConversationRecord *> >::GetValue()
 {
     ConversationRecord **p = view->GetOrDefault(index);
     if (*p != 0)
-        return (void *)((char *)*p + 0x1c);
+        return static_cast<SmartData::IAttribute *>(*p);
     return (void *)0;
 }
 template <> bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ConversationRecord *> >::IsValid()
 {
     return index >= 0 && index < (int)view->size();
+}
+
+typedef Messages::Private::MemberFunctionMessageHandler<Journal, MarkCodexAsReadMessage, &Journal::HandleMessage>
+    MarkCodexAsReadHandler;
+
+template <> inline MarkCodexAsReadHandler::MemberFunctionMessageHandler()
+{
+    SetHandlerFn(&Journal::HandleMessage_MarkCodexAsReadMessage);
 }
 
 // FUNCTION: 0x006EF340
@@ -1630,22 +1521,16 @@ unsigned char Journal::RemovePlot(const ECBase::ECString &plotResRef)
     return removed;
 }
 
-// FUNCTION: 0x006EF770
-template <>
-void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<ChanterEntry *> >::GetMemberName(
-    ECBase::ECDynArray<ChanterEntry *> *array, unsigned int index)
-{
-    static ECBase::ECString s_name;
-    s_name.IntToWide(index);
-    return &s_name;
-}
-
+// FUNCTION: 0x006EF6F0 SmartData::Attribute<ECBase::ECDynArray<ChanterEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
+// FUNCTION: 0x006EF770 SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<ChanterEntry *> >::GetMemberName
+// FUNCTION: 0x006EF7F0 SmartData::Attribute<ECBase::ECDynArray<ChanterEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
+// FUNCTION: 0x006EF810 SmartData::Attribute<ECBase::ECDynArray<ChanterEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
 // FUNCTION: 0x006EF840
 template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ChanterEntry *> >::GetValue()
 {
     ChanterEntry **p = view->GetOrDefault(index);
     if (*p != 0)
-        return (void *)((char *)*p + 0x1c);
+        return static_cast<SmartData::IAttribute *>(*p);
     return (void *)0;
 }
 template <> bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ChanterEntry *> >::IsValid()
@@ -1653,22 +1538,16 @@ template <> bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<Ch
     return index >= 0 && index < (int)view->size();
 }
 
-// FUNCTION: 0x006EF900
-template <>
-void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<CodexEntry *> >::GetMemberName(
-    ECBase::ECDynArray<CodexEntry *> *array, unsigned int index)
-{
-    static ECBase::ECString s_name;
-    s_name.IntToWide(index);
-    return &s_name;
-}
-
+// FUNCTION: 0x006EF880 SmartData::Attribute<ECBase::ECDynArray<CodexEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
+// FUNCTION: 0x006EF900 SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<CodexEntry *> >::GetMemberName
+// FUNCTION: 0x006EF980 SmartData::Attribute<ECBase::ECDynArray<CodexEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
+// FUNCTION: 0x006EF9A0 SmartData::Attribute<ECBase::ECDynArray<CodexEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
 // FUNCTION: 0x006EF9D0
 template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<CodexEntry *> >::GetValue()
 {
     CodexEntry **p = view->GetOrDefault(index);
     if (*p != 0)
-        return (void *)((char *)*p + 0x1c);
+        return static_cast<SmartData::IAttribute *>(*p);
     return (void *)0;
 }
 template <> bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<CodexEntry *> >::IsValid()
@@ -1676,22 +1555,16 @@ template <> bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<Co
     return index >= 0 && index < (int)view->size();
 }
 
-// FUNCTION: 0x006EFA90
-template <>
-void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<ConversationLine *> >::GetMemberName(
-    ECBase::ECDynArray<ConversationLine *> *array, unsigned int index)
-{
-    static ECBase::ECString s_name;
-    s_name.IntToWide(index);
-    return &s_name;
-}
-
+// FUNCTION: 0x006EFA10 SmartData::Attribute<ECBase::ECDynArray<ConversationLine *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
+// FUNCTION: 0x006EFA90 SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<ConversationLine *> >::GetMemberName
+// FUNCTION: 0x006EFB10 SmartData::Attribute<ECBase::ECDynArray<ConversationLine *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
+// FUNCTION: 0x006EFB30 SmartData::Attribute<ECBase::ECDynArray<ConversationLine *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
 // FUNCTION: 0x006EFB60
 template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ConversationLine *> >::GetValue()
 {
     ConversationLine **p = view->GetOrDefault(index);
     if (*p != 0)
-        return (void *)((char *)*p + 0x1c);
+        return static_cast<SmartData::IAttribute *>(*p);
     return (void *)0;
 }
 template <> bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ConversationLine *> >::IsValid()
@@ -1699,22 +1572,16 @@ template <> bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<Co
     return index >= 0 && index < (int)view->size();
 }
 
-// FUNCTION: 0x006EFC20
-template <>
-void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<CCObject *> >::GetMemberName(
-    ECBase::ECDynArray<CCObject *> *array, unsigned int index)
-{
-    static ECBase::ECString s_name;
-    s_name.IntToWide(index);
-    return &s_name;
-}
-
+// FUNCTION: 0x006EFBA0 SmartData::Attribute<ECBase::ECDynArray<CCObject *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
+// FUNCTION: 0x006EFC20 SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<CCObject *> >::GetMemberName
+// FUNCTION: 0x006EFCA0 SmartData::Attribute<ECBase::ECDynArray<CCObject *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
+// FUNCTION: 0x006EFCC0 SmartData::Attribute<ECBase::ECDynArray<CCObject *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
 // FUNCTION: 0x006EFCF0
 template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<CCObject *> >::GetValue()
 {
     CCObject **p = view->GetOrDefault(index);
     if (*p != 0)
-        return (void *)((char *)*p + 0x34);
+        return static_cast<SmartData::IAttribute *>(*p);
     return (void *)0;
 }
 template <> bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<CCObject *> >::IsValid()
@@ -1722,22 +1589,16 @@ template <> bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<CC
     return index >= 0 && index < (int)view->size();
 }
 
-// FUNCTION: 0x006EFDB0
-template <>
-void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<PlotTip *> >::GetMemberName(
-    ECBase::ECDynArray<PlotTip *> *array, unsigned int index)
-{
-    static ECBase::ECString s_name;
-    s_name.IntToWide(index);
-    return &s_name;
-}
-
+// FUNCTION: 0x006EFD30 SmartData::Attribute<ECBase::ECDynArray<PlotTip *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
+// FUNCTION: 0x006EFDB0 SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<PlotTip *> >::GetMemberName
+// FUNCTION: 0x006EFE30 SmartData::Attribute<ECBase::ECDynArray<PlotTip *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
+// FUNCTION: 0x006EFE50 SmartData::Attribute<ECBase::ECDynArray<PlotTip *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
 // FUNCTION: 0x006EFE80
 template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PlotTip *> >::GetValue()
 {
     PlotTip **p = view->GetOrDefault(index);
     if (*p != 0)
-        return (void *)((char *)*p + 0x1c);
+        return static_cast<SmartData::IAttribute *>(*p);
     return (void *)0;
 }
 template <> bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PlotTip *> >::IsValid()
@@ -1762,21 +1623,30 @@ Journal::MapFindResult<ECBase::ECString, ECBase::ECDynArray<ECBase::ECString> > 
     return out;
 }
 
-// FUNCTION: 0x006F0D80
-template <>
-bool SmartData::ArrayMemberIteratorImpl<
-    ECBase::ECDynArray<SmartData::Attribute<TlkString, SmartData::NoMemberLookup> > >::IsValid()
+template <class T> bool SmartData::ArrayMemberIteratorImpl<T>::IsValid()
 {
     return index >= 0 && index < (int)container->size();
 }
 
-// FUNCTION: 0x006F0E70
-template <>
-void *SmartData::ArrayMemberIteratorImpl<
-    ECBase::ECDynArray<SmartData::Attribute<TlkString, SmartData::NoMemberLookup> > >::GetValue()
+template <class T> void *SmartData::ArrayMemberIteratorImpl<T>::GetValue()
 {
     return (void *)&(*container)[index];
 }
+
+// FUNCTION: 0x006F0BD0 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
+// FUNCTION: 0x006F0C40 SmartData::operator==<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>
+// FUNCTION: 0x006F0D30 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
+// FUNCTION: 0x006F0D50 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
+// FUNCTION: 0x006F0D80 SmartData::ArrayMemberIteratorImpl<ECBase::ECDynArray<SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> > >::IsValid
+// FUNCTION: 0x006F0DC0 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::FindMember
+// FUNCTION: 0x006F0E10 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::HasMember
+// FUNCTION: 0x006F0E50 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberCount
+// FUNCTION: 0x006F0E70 SmartData::ArrayMemberIteratorImpl<ECBase::ECDynArray<SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> > >::GetValue
+// FUNCTION: 0x006F0F30 std::operator==<SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>,std::allocator<SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> > >
+// FUNCTION: 0x006F0FE0 ECBase::ECDynArray<SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::operator==
+// FUNCTION: 0x006F1000 ECBase::ECDynArray<SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::operator!=
+// FUNCTION: 0x006F11F0 ECBase::ECDynArray<SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::ECDynArray
+// FUNCTION: 0x006F1250 ECBase::ECDynArray<SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::operator=
 
 // FUNCTION: 0x006F12C0
 template <>
@@ -1805,7 +1675,19 @@ namespace ECBase
 // Defined out of line in src/Core/ECDynArray_AttrTlkString.cpp (0x006F12C0).
 template <> void ECDynArray<SmartData::Attribute<TlkString> >::Resize(unsigned int count);
 
+// FUNCTION: 0x006F15E0 SmartData::Attribute<ECBase::ECDynArray<ChanterEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 // FUNCTION: 0x006F1660 ECBase::ECDynArray<Attribute<TlkString> >::ECDynArray
+// FUNCTION: 0x006F16D0 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+// FUNCTION: 0x006F1750 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Set
+// FUNCTION: 0x006F1790 SmartData::Attribute<ECBase::ECDynArray<CodexEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+// FUNCTION: 0x006F1810 SmartData::Attribute<ECBase::ECDynArray<ConversationLine *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+// FUNCTION: 0x006F1890 SmartData::Attribute<ECBase::ECDynArray<JournalEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+// FUNCTION: 0x006F1910 SmartData::Attribute<ECBase::ECDynArray<PlotGroup *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+// FUNCTION: 0x006F1990 SmartData::Attribute<ECBase::ECDynArray<CodexGroup *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+// FUNCTION: 0x006F1A10 SmartData::Attribute<ECBase::ECDynArray<CCObject *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+// FUNCTION: 0x006F1A90 SmartData::Attribute<ECBase::ECDynArray<PlotTip *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+// FUNCTION: 0x006F1B10 SmartData::Attribute<ECBase::ECDynArray<ConversationRecord *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+// FUNCTION: 0x006F1B90 SmartData::ArrayFromText<ECBase::ECDynArray<SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> > >
 
 template <> __forceinline void ECDynArrayResizeDefault(std::vector<Attribute<TlkString> > &v, unsigned int n)
 {
@@ -2015,6 +1897,26 @@ void Journal::AddConversationLine(unsigned int speaker_name_strref, unsigned int
     }
 }
 
+static __forceinline void AppendConversationLine(ECBase::ECDynArray<ConversationRecord *> *arr, ConversationLine *line)
+{
+    ConversationRecord **p;
+    unsigned int m;
+    if (arr->RawFirst() == 0 || (m = static_cast<unsigned int>(arr->RawLast() - arr->RawFirst())) == 0)
+    {
+        p = &ECBase::ECDynArray<ConversationRecord *>::s_default;
+    }
+    else
+    {
+        if (m <= 0)
+        {
+            _invalid_parameter_noinfo();
+        }
+        p = arr->RawFirst();
+    }
+    ECBase::ECDynArray<ConversationLine *> *vec = (*p)->attr.GetValueAddress();
+    vec->push_back(line);
+}
+
 // FUNCTION: 0x006F26B0
 void Journal::AddPlayerConversationLine(unsigned int line_strref)
 {
@@ -2126,12 +2028,19 @@ ConversationRecord::~ConversationRecord()
     attr.GetValueAddress()->DestroyAll(0);
 }
 
+// FUNCTION: 0x006F39D0 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetFromText
+
 // FUNCTION: 0x006F3BC0
 bool Journal::HandleMessage_ClearChanterBoardMessage(const ClearChanterBoardMessage &message)
 {
     (void)message;
     ClearChanterBoard();
     return true;
+}
+
+static __forceinline void AddFieldInline(Gff4::Template &t, unsigned int id, unsigned int v)
+{
+    t.AddField(id, Gff4::FieldType(v));
 }
 
 // FUNCTION: 0x006F3BD0
@@ -2203,6 +2112,23 @@ void Journal::SetActivePlot(ECBase::ECString *plotResRef)
     }
     RebuildPlotDestinations();
     attr->NotifyObservers();
+}
+
+template <class Attr> static __forceinline void AppendCodexEntry(Attr &attr, CodexEntry *entry)
+{
+    CodexEntry *saved = entry;
+    ECBase::ECDynArray<CodexEntry *> *array = attr.GetValueAddress();
+    if (array->InlineSize() < array->capacity())
+    {
+        CodexEntry **dest = array->RawLast();
+        *dest = saved;
+        array->RawLastRef() = dest + 1;
+    }
+    else
+    {
+        array->insert(array->end(), entry);
+    }
+    attr.NotifyObservers();
 }
 
 // FUNCTION: 0x006F4150
@@ -2416,6 +2342,14 @@ void Journal::BuildChanterBoard(int requestedBoardId)
     }
 }
 
+static __forceinline ECBase::ECDynArray<ConversationRecord *> *InsertConversationRecord(Journal *self,
+                                                                                        ConversationRecord *r)
+{
+    ECBase::ECDynArray<ConversationRecord *> *a = self->conversations.GetValueAddressForChange();
+    a->InsertAt(r, 0);
+    return a;
+}
+
 // FUNCTION: 0x006F4A40
 void Journal::BeginConversationRecord()
 {
@@ -2437,6 +2371,8 @@ void Journal::BeginConversationRecord()
     }
 }
 
+// FUNCTION: 0x006F4CD0 MessageFactoryRegistry::RegisterText<SetActiveQuestMessage>
+
 // From src/Core/0x006F4D90_Convert_StringToUint16.cpp
 // FUNCTION: 0x006F4D90
 void Convert::StringToUint16(const ECBase::ECString &text, unsigned short *value)
@@ -2453,6 +2389,14 @@ void Convert::Uint16ToString(unsigned short *value, ECBase::ECString *outString)
     std::wstringstream ss;
     ss << *value;
     outString->Assign(ss.str().c_str());
+}
+
+typedef Messages::Private::MemberFunctionMessageHandler<Journal, ClearChanterBoardMessage, &Journal::HandleMessage>
+    ClearChanterBoardHandler;
+
+template <> inline ClearChanterBoardHandler::MemberFunctionMessageHandler()
+{
+    SetHandlerFn(&Journal::HandleMessage_ClearChanterBoardMessage);
 }
 
 // FUNCTION: 0x006F4F30
@@ -2656,6 +2600,22 @@ void Journal::CompletePlot(const ECBase::ECString &resref, bool fireEvent)
     }
 }
 
+struct CodexEntryNameLess
+{
+    char unused;
+    CodexEntryNameLess() : unused(0)
+    {
+    }
+    bool operator()(CodexEntry *const &a, CodexEntry *const &b) const;
+};
+
+__forceinline bool CodexEntryNameLess::operator()(CodexEntry *const &a, CodexEntry *const &b) const
+{
+    const ECBase::ECString &y = *b->resRef.GetValueAddress();
+    const ECBase::ECString &x = *a->resRef.GetValueAddress();
+    return x < y;
+}
+
 // FUNCTION: 0x006F5750
 void Journal::SortCodexEntries()
 {
@@ -2734,6 +2694,9 @@ void Journal::RemovePlotDestination(ECBase::ECString *tag, ECBase::ECString *plo
     RebuildPlotDestinations();
 }
 
+// FUNCTION: 0x006F5C20 SmartData::Attribute<unsigned short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetFromText
+// FUNCTION: 0x006F5C60 SmartData::Attribute<unsigned short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetTextInto
+
 // FUNCTION: 0x006F5C90
 template <>
 inline __declspec(noinline) ECBase::ECString SmartData::Attribute<unsigned short, SmartData::NoMemberLookup>::GetText()
@@ -2742,6 +2705,14 @@ inline __declspec(noinline) ECBase::ECString SmartData::Attribute<unsigned short
     unsigned short value = Get();
     Convert::Uint16ToString(&value, &text);
     return text;
+}
+
+typedef Messages::Private::MemberFunctionMessageHandler<Journal, SetActiveQuestMessage, &Journal::HandleMessage>
+    SetActiveQuestHandler;
+
+template <> inline SetActiveQuestHandler::MemberFunctionMessageHandler()
+{
+    SetHandlerFn(&Journal::HandleMessage_SetActiveQuestMessage);
 }
 
 // FUNCTION: 0x006F5D20
@@ -2862,7 +2833,21 @@ PlotDestinationMap::~PlotDestinationMap()
 {
 }
 
-// FUNCTION: 0x006F4CD0 MessageFactoryRegistry::RegisterText<SetActiveQuestMessage>
+static __forceinline void RegisterTokenObject(const ECBase::ECString &name, Journal *object)
+{
+    SmartData::TokenManager *t = SmartData::TokenManager::Get();
+    unsigned int key = Crc32Wide(name.c_str(), (int)name.size());
+    t->SetObject(key, object);
+    static_cast<SmartData::IAttribute *>(&t->tokens)->SetMemberName(const_cast<ECBase::ECString *>(&name), key);
+}
+
+static __forceinline void RegisterNamedMember(Journal *self, const ECBase::ECString &name, SmartData::IAttribute *attr)
+{
+    unsigned int h = Crc32Wide(name.c_str(), (int)name.size());
+    static_cast<SmartData::IAttribute *>(self)->AddMember(h, attr);
+    static_cast<SmartData::IAttribute *>(self)->SetMemberName(const_cast<ECBase::ECString *>(&name), h);
+}
+
 // FUNCTION: 0x006F6350
 Journal::Journal()
     : plotList(ECBase::ECDynArray<JournalEntry *>(0)), completedPlots(ECBase::ECDynArray<JournalEntry *>(0)),
@@ -2914,6 +2899,23 @@ inline Messages::ClassInfo *Journal::GetClassInfo()
 {
     return StaticClassInfo();
 }
+
+static __forceinline void ClearTokenObject(const ECBase::ECString &name)
+{
+    SmartData::TokenManager *tm = SmartData::TokenManager::Get();
+    unsigned int hash =
+        static_cast<SmartData::IAttribute *>(&tm->tokens)->GetMemberId(const_cast<ECBase::ECString *>(&name));
+    tm->ClearObject(hash);
+}
+
+// FUNCTION: 0x006F6B40 SmartData::Attribute<JournalEntry *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+// FUNCTION: 0x006F6B70 SmartData::Attribute<ChanterBoard *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+// FUNCTION: 0x006F6BA0 SmartData::Attribute<ECBase::ECDynArray<JournalEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+// FUNCTION: 0x006F6C20 SmartData::Attribute<ECBase::ECDynArray<PlotGroup *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+// FUNCTION: 0x006F6CA0 SmartData::Attribute<ECBase::ECDynArray<CodexGroup *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+// FUNCTION: 0x006F6D20 SmartData::Attribute<ECBase::ECDynArray<CCObject *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+// FUNCTION: 0x006F6DA0 SmartData::Attribute<ECBase::ECDynArray<PlotTip *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+// FUNCTION: 0x006F6E20 SmartData::Attribute<ECBase::ECDynArray<ConversationRecord *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
 // FUNCTION: 0x006F7070
 Journal::~Journal()
@@ -3241,86 +3243,6 @@ SmartData::SmartObject *Journal::Clone()
 {
     return new Journal(*this);
 }
-
-// FUNCTION: 0x006EAFE0 SmartData::Attribute<unsigned short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
-// FUNCTION: 0x006EB030 SmartData::Attribute<unsigned short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
-// FUNCTION: 0x006EB090 SmartData::Attribute<unsigned short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetNumber
-// FUNCTION: 0x006EB0B0 SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetFromAttribute
-// FUNCTION: 0x006EB100 SmartData::Attribute<JournalEntry *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
-// FUNCTION: 0x006EB140 SmartData::Attribute<JournalEntry *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
-// FUNCTION: 0x006EB1A0 SmartData::Attribute<ChanterBoard *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
-// FUNCTION: 0x006EB1D0 SmartData::Attribute<ChanterBoard *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::NotifyObservers
-// FUNCTION: 0x006EB1F0 SmartData::Attribute<ChanterBoard *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
-
-// FUNCTION: 0x006ED4B0 SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::operator=
-
-// FUNCTION: 0x006EEB80 SmartData::Attribute<ECBase::ECDynArray<JournalEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
-// FUNCTION: 0x006EEC80 SmartData::Attribute<ECBase::ECDynArray<JournalEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
-// FUNCTION: 0x006EECA0 SmartData::Attribute<ECBase::ECDynArray<JournalEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
-// FUNCTION: 0x006EED10 SmartData::Attribute<ECBase::ECDynArray<PlotGroup *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
-// FUNCTION: 0x006EEE10 SmartData::Attribute<ECBase::ECDynArray<PlotGroup *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
-// FUNCTION: 0x006EEE30 SmartData::Attribute<ECBase::ECDynArray<PlotGroup *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
-// FUNCTION: 0x006EEEA0 SmartData::Attribute<ECBase::ECDynArray<CodexGroup *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
-// FUNCTION: 0x006EEFA0 SmartData::Attribute<ECBase::ECDynArray<CodexGroup *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
-// FUNCTION: 0x006EEFC0 SmartData::Attribute<ECBase::ECDynArray<CodexGroup *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
-// FUNCTION: 0x006EF030 ECBase::ECDynArray<ConversationRecord *>::GetLast
-// FUNCTION: 0x006EF090 SmartData::Attribute<ECBase::ECDynArray<ConversationRecord *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
-// FUNCTION: 0x006EF1A0 SmartData::Attribute<ECBase::ECDynArray<ConversationRecord *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
-// FUNCTION: 0x006EF1C0 SmartData::Attribute<ECBase::ECDynArray<ConversationRecord *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
-// FUNCTION: 0x006EF6F0 SmartData::Attribute<ECBase::ECDynArray<ChanterEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
-// FUNCTION: 0x006EF7F0 SmartData::Attribute<ECBase::ECDynArray<ChanterEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
-// FUNCTION: 0x006EF810 SmartData::Attribute<ECBase::ECDynArray<ChanterEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
-// FUNCTION: 0x006EF880 SmartData::Attribute<ECBase::ECDynArray<CodexEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
-// FUNCTION: 0x006EF980 SmartData::Attribute<ECBase::ECDynArray<CodexEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
-// FUNCTION: 0x006EF9A0 SmartData::Attribute<ECBase::ECDynArray<CodexEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
-// FUNCTION: 0x006EFA10 SmartData::Attribute<ECBase::ECDynArray<ConversationLine *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
-// FUNCTION: 0x006EFB10 SmartData::Attribute<ECBase::ECDynArray<ConversationLine *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
-// FUNCTION: 0x006EFB30 SmartData::Attribute<ECBase::ECDynArray<ConversationLine *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
-// FUNCTION: 0x006EFBA0 SmartData::Attribute<ECBase::ECDynArray<CCObject *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
-// FUNCTION: 0x006EFCA0 SmartData::Attribute<ECBase::ECDynArray<CCObject *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
-// FUNCTION: 0x006EFCC0 SmartData::Attribute<ECBase::ECDynArray<CCObject *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
-// FUNCTION: 0x006EFD30 SmartData::Attribute<ECBase::ECDynArray<PlotTip *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
-// FUNCTION: 0x006EFE30 SmartData::Attribute<ECBase::ECDynArray<PlotTip *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
-// FUNCTION: 0x006EFE50 SmartData::Attribute<ECBase::ECDynArray<PlotTip *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
-
-// FUNCTION: 0x006F0BD0 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
-// FUNCTION: 0x006F0C40 SmartData::operator==<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>
-// FUNCTION: 0x006F0D30 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
-// FUNCTION: 0x006F0D50 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
-
-// FUNCTION: 0x006F0DC0 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::FindMember
-// FUNCTION: 0x006F0E10 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::HasMember
-// FUNCTION: 0x006F0E50 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberCount
-
-// FUNCTION: 0x006F0F30 std::operator==<SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>,std::allocator<SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> > >
-// FUNCTION: 0x006F0FE0 ECBase::ECDynArray<SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::operator==
-// FUNCTION: 0x006F1000 ECBase::ECDynArray<SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::operator!=
-// FUNCTION: 0x006F11F0 ECBase::ECDynArray<SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::ECDynArray
-// FUNCTION: 0x006F1250 ECBase::ECDynArray<SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::operator=
-
-// FUNCTION: 0x006F15E0 SmartData::Attribute<ECBase::ECDynArray<ChanterEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
-// FUNCTION: 0x006F16D0 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
-// FUNCTION: 0x006F1750 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Set
-// FUNCTION: 0x006F1790 SmartData::Attribute<ECBase::ECDynArray<CodexEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
-// FUNCTION: 0x006F1810 SmartData::Attribute<ECBase::ECDynArray<ConversationLine *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
-// FUNCTION: 0x006F1890 SmartData::Attribute<ECBase::ECDynArray<JournalEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
-// FUNCTION: 0x006F1910 SmartData::Attribute<ECBase::ECDynArray<PlotGroup *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
-// FUNCTION: 0x006F1990 SmartData::Attribute<ECBase::ECDynArray<CodexGroup *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
-// FUNCTION: 0x006F1A10 SmartData::Attribute<ECBase::ECDynArray<CCObject *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
-// FUNCTION: 0x006F1A90 SmartData::Attribute<ECBase::ECDynArray<PlotTip *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
-// FUNCTION: 0x006F1B10 SmartData::Attribute<ECBase::ECDynArray<ConversationRecord *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
-// FUNCTION: 0x006F1B90 SmartData::ArrayFromText<ECBase::ECDynArray<SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> > >
-// FUNCTION: 0x006F39D0 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetFromText
-// FUNCTION: 0x006F5C20 SmartData::Attribute<unsigned short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetFromText
-// FUNCTION: 0x006F5C60 SmartData::Attribute<unsigned short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetTextInto
-// FUNCTION: 0x006F6B40 SmartData::Attribute<JournalEntry *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
-// FUNCTION: 0x006F6B70 SmartData::Attribute<ChanterBoard *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
-// FUNCTION: 0x006F6BA0 SmartData::Attribute<ECBase::ECDynArray<JournalEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
-// FUNCTION: 0x006F6C20 SmartData::Attribute<ECBase::ECDynArray<PlotGroup *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
-// FUNCTION: 0x006F6CA0 SmartData::Attribute<ECBase::ECDynArray<CodexGroup *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
-// FUNCTION: 0x006F6D20 SmartData::Attribute<ECBase::ECDynArray<CCObject *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
-// FUNCTION: 0x006F6DA0 SmartData::Attribute<ECBase::ECDynArray<PlotTip *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
-// FUNCTION: 0x006F6E20 SmartData::Attribute<ECBase::ECDynArray<ConversationRecord *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
 template <> ECBase::ECString SmartData::Attribute<ChanterBoard *, SmartData::PointerMemberLookup>::GetText()
 {
