@@ -1,14 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "gfx/GStandardAllocator.h"
 
-// The default allocator instance (0x00C1D430; its GLock at +0x550). Its atexit
-// destructor and GAllocator's scalar deleting destructor are compiler-made;
-// they belong with the GMemory unit (0x00419160..0x00419240) when that unit is
-// restored.
-// FUNCTION: 0x00419160 GAllocator::`scalar deleting destructor'
-// FUNCTION: 0x00AD52E0 `dynamic atexit destructor for 'GDefaultAllocatorInstance''
-GStandardAllocator GDefaultAllocatorInstance;
-
 // FUNCTION: 0x0041A9E0
 void *GAllocator::AllocAligned(UPInt size, UPInt align, UPInt extra)
 {
