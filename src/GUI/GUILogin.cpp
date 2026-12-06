@@ -42,8 +42,10 @@ unsigned int ErrorResultMessage::GetType::s_guard;
 #undef GetClassInfo
 #undef RegisterClass
 
-template __declspec(noinline) void std::basic_string<wchar_t, std::char_traits<wchar_t>,
-                                                     ECMemory::StringAllocator<wchar_t> >::resize(size_type count);
+template <>
+void std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::resize(
+    size_type count);
+template <> SmartData::Attribute<ECBase::ECString>::Attribute(const ECBase::ECString &);
 
 inline Messages::Private::MessageHandler::MessageHandler()
 {

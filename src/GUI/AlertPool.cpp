@@ -2,6 +2,17 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GUIPCH.h"
+#include "SmartData/Attribute.h"
+#include "SmartData/ObjectIDMemberLookup.h"
+
+template <> int ECBase::ECDynArray<unsigned int>::IndexOf(const unsigned int &);
+template <> SmartData::Attribute<unsigned int>::Attribute(const unsigned int &) throw();
+template <> SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::Attribute(const unsigned int &) throw();
+template <> SmartData::Attribute<ECBase::ECString>::Attribute(const ECBase::ECString &);
+template <> SmartData::Attribute<bool>::Attribute(const bool &) throw();
+template <> SmartData::Attribute<int>::Attribute(const int &) throw();
+template <> SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::~Attribute();
+
 #include "Notifications.h"
 #include "Alert.h"
 #include "Ability.h"

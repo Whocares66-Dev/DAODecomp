@@ -98,6 +98,13 @@ static __forceinline bool TakeObject(CRoom *room, unsigned int i, Graphics::IBas
     return available;
 }
 
+static __forceinline unsigned int &RoomVisAt(ECBase::ECDynArray<unsigned int> &v, unsigned int n)
+{
+    if (n < v.InlineSize())
+        return v.CheckedAt(n);
+    return ECBase::ECDynArray<unsigned int>::s_default;
+}
+
 // Keep indexed access inline when Unload calls vector::size out of line.
 static __forceinline GraphicsStructures::Object *&RoomObjectAt(
     ECBase::ECDynArray<GraphicsStructures::Object *> &objects, unsigned int index)
@@ -229,7 +236,7 @@ bool CRoom::CanSeeRoom(int roomNumber)
     {
         for (int i = 0; i < static_cast<int>(visibilityList.size()); ++i)
         {
-            if (visibilityList[i] == static_cast<unsigned int>(roomNumber))
+            if (RoomVisAt(visibilityList, static_cast<unsigned int>(i)) == static_cast<unsigned int>(roomNumber))
             {
                 found = true;
                 break;

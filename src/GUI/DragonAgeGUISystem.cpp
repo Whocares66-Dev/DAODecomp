@@ -6147,6 +6147,10 @@ MapWithDescriptor DAT_00c338b8((LocString()));
 
 MapWithDescriptor DAT_00c338f0((LocString()));
 
+// Non-GUI COMDAT strays (GOG copies live in src/Game/CCCreatureTextHelpers.cpp and src/Game/ArmyControl.cpp):
+// FUNCTION: 0x006BFAE0 SmartData::Attribute<GUI::DragData *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetTextInto
+// FUNCTION: 0x006FDEE0 SmartData::Attribute<ECBase::ECDynArray<GUI::HighlightInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetFromText
+
 // FUNCTION: 0x00AD04A0 `dynamic initializer for 'DAT_00c33848''
 
 // FUNCTION: 0x00AD04D0 `dynamic initializer for 'DAT_00c33880''
@@ -6162,7 +6166,3 @@ MapWithDescriptor DAT_00c338f0((LocString()));
 // FUNCTION: 0x00AD67F0 `dynamic atexit destructor for 'DAT_00c338b8''
 
 // FUNCTION: 0x00AD6800 `dynamic atexit destructor for 'DAT_00c338f0''
-
-// Non-GUI COMDAT strays (GOG copies live in src/Game/CCCreatureTextHelpers.cpp and src/Game/ArmyControl.cpp):
-// FUNCTION: 0x006BFAE0 SmartData::Attribute<GUI::DragData *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetTextInto
-// FUNCTION: 0x006FDEE0 SmartData::Attribute<ECBase::ECDynArray<GUI::HighlightInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetFromText
