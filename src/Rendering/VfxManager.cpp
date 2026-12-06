@@ -66,8 +66,6 @@ static __forceinline int EffectPhase(const CCVisualEffect *effect)
 
 template __declspec(noinline) void std::vector<CCVisualEffect *>::resize(size_type n);
 
-template __declspec(noinline) std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
-
 #include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
 #include "CCVisualEffect.h"
@@ -371,14 +369,9 @@ remove:
 template <> ChunkPool<CCVisualEffect>::~ChunkPool()
 {
     ReleaseAll();
-    unsigned int i = 0;
-    if (((std::vector<unsigned int> *)this)->size() > 0)
+    for (unsigned int i = 0; i < chunks.size(); ++i)
     {
-        do
-        {
-            ::operator delete(chunks[i]);
-            ++i;
-        } while (i < ((std::vector<unsigned int> *)this)->size());
+        ::operator delete(chunks[i]);
     }
 }
 

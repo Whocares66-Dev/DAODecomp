@@ -158,8 +158,6 @@ template <> inline __declspec(noinline) std::pair<std::list<SubAction *>::iterat
 {
 }
 
-template __declspec(noinline) std::list<SubAction *>::size_type std::list<SubAction *>::size() const;
-
 #include "CameraRig.h"
 #include "AbilityChains.h"
 #include "Animation/AnimationManager.h"
@@ -261,8 +259,6 @@ class CCParty;
 class WorldMap;
 
 class Journal;
-
-template __declspec(noinline) bool std::vector<unsigned int>::empty() const;
 
 class CCModule;
 
@@ -1694,6 +1690,12 @@ int SubAction::Read(Gff4::BlockRef *gffStruct)
     return true;
 }
 
+template <class T> static __forceinline typename std::list<T>::size_type CallListSize(const std::list<T> *v)
+{
+    __pragma(inline_depth(0)) typename std::list<T>::size_type n = v->size();
+    __pragma(inline_depth(255)) return n;
+}
+
 // FUNCTION: 0x00745110
 void CurrentActionQueue::Write(void *gffStruct)
 {
@@ -1721,7 +1723,7 @@ void CurrentActionQueue::Write(void *gffStruct)
     target->GetStructListField(&list, 0x415a);
     if (list.block != 0)
     {
-        unsigned int count = subActions.size();
+        unsigned int count = CallListSize(&subActions);
         list.ResizeList(count);
         if (!subActions.empty())
         {
@@ -2057,12 +2059,6 @@ CSCommandHandler::~CSCommandHandler()
     pool.ReleaseAll();
 }
 
-namespace std
-{
-template __declspec(noinline) list<unsigned int>::size_type list<unsigned int>::size() const;
-
-}
-
 // FUNCTION: 0x00745D70
 void CSCommandHandler::ReleaseLookAtAndProjectiles(CCCreature *creature)
 {
@@ -2070,13 +2066,13 @@ void CSCommandHandler::ReleaseLookAtAndProjectiles(CCCreature *creature)
     lookAt->shotLoaded = 0;
     std::list<unsigned int> *queue = creature->GetProjectileQueue();
     unsigned int i = 0;
-    unsigned int n = queue->size();
+    unsigned int n = CallListSize(queue);
     while (i < n)
     {
         unsigned int id = ((CCObject *)queue)->ListPopFront();
         ((SmartData::IAttribute *)g_clientExoApp->projectileManager)->CallVirtualSlot0(id);
         i = i + 1;
-        n = queue->size();
+        n = CallListSize(queue);
     }
 }
 

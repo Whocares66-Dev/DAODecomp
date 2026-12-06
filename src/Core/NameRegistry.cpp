@@ -215,8 +215,6 @@ void __stdcall __ehvec_dtor(void *ptr, unsigned int size, int count, void(__this
 
 template __declspec(noinline) void std::vector<int>::push_back(const int &);
 
-template __declspec(noinline) std::list<void *>::size_type std::list<void *>::size() const;
-
 extern CClientExoApp *g_clientExoApp;
 
 int __cdecl rand();
@@ -418,8 +416,6 @@ __forceinline float TiltAbs(float v)
 {
     return fabsf(v);
 }
-
-template __declspec(noinline) bool std::vector<CCItem *>::empty() const;
 
 #include "NameRegistry/Bucket.h"
 #include "NameRegistry/EntryBC.h"

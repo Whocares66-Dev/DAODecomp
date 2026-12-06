@@ -20,8 +20,6 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 
 void *__cdecl GetFullMapScene();
 
-template __declspec(noinline) std::vector<CCWayPoint *>::size_type std::vector<CCWayPoint *>::size() const;
-
 extern CClientOptions *g_ClientOptions;
 
 #include "MinimapRenderOperation.h"
@@ -477,31 +475,26 @@ void ExploredAreaMap::UpdateMapNoteVisibility()
     typedef SmartData::Attribute<ECBase::ECDynArray<CCWayPoint *> > MapNotesAttribute;
     MapNotesAttribute *mapNotes = static_cast<MapNotesAttribute *>(MapNoteList::GetMapNotes());
     ECBase::ECDynArray<CCWayPoint *> *v = mapNotes->GetValueAddress();
-    unsigned int i = 0;
-    if ((unsigned int)v->size() > 0)
+    for (unsigned int i = 0; i < v->size(); ++i)
     {
-        do
+        CCWayPoint **p;
+        CCWayPoint **first = v->RawFirst();
+        if (first != 0 && i < v->InlineSize())
         {
-            CCWayPoint **p;
-            CCWayPoint **first = v->RawFirst();
-            if (first != 0 && i < v->InlineSize())
-            {
-                p = &v->CheckedAt(i);
-            }
-            else
-            {
-                p = &ECBase::ECDynArray<CCWayPoint *>::s_default;
-            }
-            unsigned int id = (*p)->CGameObject_data.Get();
-            UpdateMapNoteVisible(id);
-            i = i + 1;
-        } while (i < (unsigned int)v->size());
+            p = &v->CheckedAt(i);
+        }
+        else
+        {
+            p = &ECBase::ECDynArray<CCWayPoint *>::s_default;
+        }
+        unsigned int id = (*p)->CGameObject_data.Get();
+        UpdateMapNoteVisible(id);
     }
     Journal *__restrict journal = g_clientExoApp->GetJournal();
     if (journal != 0)
     {
         int giverCount = journal->GetPlotGiverCount();
-        i = 0;
+        unsigned int i = 0;
         for (; (int)i < giverCount; ++i)
         {
             unsigned int objectId = journal->GetPlotGiverId(i);

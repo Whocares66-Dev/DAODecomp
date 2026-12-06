@@ -68,10 +68,6 @@ static __forceinline void SetNamedAnimation(AnimBase *self, int animId, float bl
 
 template __declspec(noinline) void ECBase::PoolString::resize(ECBase::PoolString::size_type);
 
-// (removed noinline on vector<ECString>::size() which poisoned vector<ECString>::push_back/resize COMDATs)
-
-template __declspec(noinline) std::vector<TintBlock>::size_type std::vector<TintBlock>::size() const;
-
 static __forceinline void SetVector4Array(Graphics::IRenderableNode *node, const ECBase::ECString &name, void *values)
 {
     static_cast<Graphics::MaterialObjectInstance *>(node->GetMaterialInstance())
@@ -1103,6 +1099,12 @@ bool AnimBase::RemoveAllTrees()
     return result;
 }
 
+static __forceinline std::vector<TintBlock>::size_type CallTintBlockSize(const std::vector<TintBlock> *v)
+{
+    __pragma(inline_depth(0)) std::vector<TintBlock>::size_type n = v->size();
+    __pragma(inline_depth(255)) return n;
+}
+
 static __forceinline TintBlock *OverrideAtChest(ECBase::ECDynArray<TintBlock> *vec, const volatile unsigned int &i,
                                                 unsigned int offset)
 {
@@ -1146,7 +1148,7 @@ bool AnimBase::ApplyMaterialOverrides(std::vector<TintBlock> *overrides)
     {
         ECBase::ECDynArray<TintBlock> *vec = static_cast<ECBase::ECDynArray<TintBlock> *>(overrides);
         unsigned int i = 0;
-        if (i < vec->size())
+        if (i < CallTintBlockSize(vec))
         {
             unsigned int offset = 0;
             do
@@ -1181,7 +1183,7 @@ bool AnimBase::ApplyMaterialOverrides(std::vector<TintBlock> *overrides)
                 }
                 offset += sizeof(TintBlock);
                 i++;
-            } while (i < vec->size());
+            } while (i < CallTintBlockSize(vec));
         }
     }
     return true;

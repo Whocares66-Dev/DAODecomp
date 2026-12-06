@@ -71,8 +71,6 @@ static __forceinline float CubicCoordinate(const float points[4][2], unsigned in
 #include "GameModeController.h"
 #include "GameModeMovie.h"
 
-template __declspec(noinline) bool std::vector<float>::empty() const;
-
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 extern Eclipse::IGraphicsInternal *g_graphics;
@@ -144,15 +142,6 @@ class AnimBaseWield;
 bool EquipWeaponModel(unsigned char slot, CAppearance *app, AnimBaseWield *wield, volatile unsigned id);
 
 bool BuildAppearanceModel(CAppearance *appearance, AnimBase *entity, bool mode, unsigned id);
-
-template <>
-inline __declspec(noinline) std::vector<Math::CollisionOutputParameter>::size_type std::vector<
-    Math::CollisionOutputParameter>::size() const
-{
-    return (_Myfirst == 0 ? 0 : _Mylast - _Myfirst);
-}
-
-template __declspec(noinline) std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
 
 #pragma inline_depth(0)
 
@@ -5451,6 +5440,12 @@ Elem16 &Elem16::operator=(const Elem16 &other)
     return *this;
 }
 
+template <class T> static __forceinline bool CallVectorEmpty(const std::vector<T> *v)
+{
+    __pragma(inline_depth(0)) bool b = v->empty();
+    __pragma(inline_depth()) return b;
+}
+
 // FUNCTION: 0x007DA0F0
 void CutscenePlayer::CollectStepTimes(float prevTime, std::vector<float> &outTimes)
 {
@@ -5458,7 +5453,7 @@ void CutscenePlayer::CollectStepTimes(float prevTime, std::vector<float> &outTim
         actors[i]->CollectStepTimes(clock - prevTime, clock, outTimes);
     std::sort(outTimes.begin(), outTimes.end(), std::less<float>());
 
-    bool append = outTimes.empty();
+    bool append = CallVectorEmpty(&outTimes);
     if (append)
     {
         if (append)
@@ -7266,14 +7261,9 @@ EC::Cutscene::Actor::Actor(Gff4::StructReader *r, CutscenePlayer *p)
 EC::Cutscene::Actor::~Actor()
 {
     ECBase::ECDynArray<unsigned int> crust(crustActorIds);
-    unsigned int i = 0;
-    if (crust.size() > 0)
+    for (unsigned int i = 0; i < crust.size(); ++i)
     {
-        do
-        {
-            DetachCrust(GetActorIdOf(this), CrustAt(crust, i));
-            i = i + 1;
-        } while (i < crust.size());
+        DetachCrust(GetActorIdOf(this), CrustAt(crust, i));
     }
     if (crustApplied != 0 && crustTarget != -1)
     {

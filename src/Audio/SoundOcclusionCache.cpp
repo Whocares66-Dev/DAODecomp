@@ -84,19 +84,6 @@ SoundOcclusionCache::SoundOcclusionCache() : hits(0)
 // Out of line (0x0046C760, folded): known not to throw, so each exit path
 // calls it without an unwind-state store.
 
-// Out of line in the exe (0x0067D390, one folded body for every 4-byte
-// element), but its body is visible in this unit: the caller keeps the
-// distance array's start in a register across the calls in the scan loop.
-template <> inline __declspec(noinline) std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const
-{
-    return this->_Myfirst == 0 ? 0 : (size_type)(this->_Mylast - this->_Myfirst);
-}
-
-static __forceinline unsigned int DistanceCount(const ECBase::ECDynArray<float> &a)
-{
-    return reinterpret_cast<const std::vector<unsigned int> *>(&a)->size();
-}
-
 // The out-of-range hit (0x00BF9CB0), the pattern of ECDynArray::operator[].
 extern Math::CollisionOutputParameter g_collisionOutputParameter;
 static __forceinline Math::CollisionOutputParameter &HitAt(ECBase::ECDynArray<Math::CollisionOutputParameter> &hits,
@@ -177,7 +164,7 @@ unsigned char SoundOcclusionCache::Query(float *from, float *to, float *outValue
                 pos.CopyXYZ(xyz);
                 factor = pos.Dot(pos);
                 factor = sqrtf(factor);
-                for (unsigned j = 0; j < DistanceCount(distances); ++j)
+                for (unsigned j = 0; j < distances.size(); ++j)
                 {
                     if (fabs(factor - distances[j]) < 0.5f)
                     {
