@@ -1690,6 +1690,8 @@ void CClientExoApp::ReleaseTimeScale(unsigned int id)
 
 // FUNCTION: 0x005D8530 SmartData::Attribute<ECBase::ECDynArray<?*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::FindMember
 
+// FUNCTION: 0x005D8BB0 AddInRecord::operator=
+
 // From src/App/0x005D8E50_CClientExoApp_ResetTimeScale.cpp
 // FUNCTION: 0x005D8E50
 void CClientExoApp::ResetTimeScale()
@@ -1723,6 +1725,8 @@ static __forceinline ECBase::ECString *Extension(const ECBase::ECString &extensi
 }
 
 // FUNCTION: 0x005D8E80 SmartData::Attribute<ECBase::ECDynArray<ModuleInfo*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+
+// FUNCTION: 0x005D8FD0 AddInRecord::AddInRecord
 
 // From src/App/0x005D9340_CClientExoApp_CClientExoApp.cpp
 // FUNCTION: 0x005D9340

@@ -893,11 +893,7 @@ AddInXmlEntry::~AddInXmlEntry()
 {
 }
 
-// FUNCTION: 0x005F2170
-bool __stdcall AddInRecord::Less(AddInRecord a, AddInRecord b)
-{
-    return a.sortKey < b.sortKey;
-}
+// FUNCTION: 0x005F2170 AddInRecordPriorityLess::operator()
 
 // FUNCTION: 0x005F26E0
 AddInXmlEntry &AddInXmlEntry::operator=(const AddInXmlEntry &other)

@@ -7141,6 +7141,16 @@ static FeslClubFieldDesc s_feslClubFields[] = {
     {"Club.ClubAttrib", 2},
 };
 
+} // namespace
+
+// EA FESL locale codes table (GOG .data 0x00BF1238..0x00BF1293, .rdata 0x00AE0CE0..0x00AE0D58).
+const char *g_localeCodes[23] = {"en_US", "en_UK", "zh_CN", "zh_TW", "cs", "da", "nl", "fi",
+                                 "fr_FR", "de",    "el",    "hu",    "it", "ja", "ko", "no",
+                                 "pl",    "pt_PT", "pt_BR", "ru",    "es", "sv", "th"};
+
+namespace
+{
+
 // Unreferenced service legacy-command records ({"", 0, 0}), NULL-terminated pointer tables,
 // and matching per-service command-table init guards (GOG .bss 0x00C1D9EE..0x00C1DA03):
 // asso (5), blob (11; slots 7..9 are DAT_00BF172C/1738/1744), club (17; slot 7 is DAT_00BF17C8),

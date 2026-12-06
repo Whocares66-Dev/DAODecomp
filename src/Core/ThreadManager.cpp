@@ -25,6 +25,8 @@ void Yield();
 
 }
 
+unsigned int g_renderThreadId;
+
 Multithreading::ThreadManager *g_threadManager;
 
 extern "C" char *__cdecl _strdup(const char *);

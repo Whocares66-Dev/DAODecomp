@@ -107,9 +107,7 @@ extern AddInsManager g_addInsManager;
 
 extern ECBase::ECString g_emptyString;
 
-const char *g_localeCodes[24] = {"en_US", "en_UK", "zh_CN", "zh_TW", "cs", "da", "nl", "fi",
-                                 "fr_FR", "de",    "el",    "hu",    "it", "ja", "ko", "no",
-                                 "pl",    "pt_PT", "pt_BR", "ru",    "es", "sv", "th", "fpla"};
+extern const char *g_localeCodes[];
 
 extern const unsigned int DAT_00AF0440;
 
@@ -4425,10 +4423,7 @@ AddInItem::~AddInItem()
 {
 }
 
-// FUNCTION: 0x00484600
-AddInRecord::~AddInRecord()
-{
-}
+// FUNCTION: 0x00484600 AddInRecord::~AddInRecord
 
 // FUNCTION: 0x004847A0 Online::NameValueMap::~NameValueMap
 // (emitted as COMDAT via Online::HttpRequest::~HttpRequest)
