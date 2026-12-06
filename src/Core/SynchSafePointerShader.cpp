@@ -36,3 +36,23 @@ Multithreading::SynchSafePointer<Graphics::MaterialVertexShader> &Multithreading
     }
     return *this;
 }
+
+template <>
+Multithreading::SynchSafePointer<Graphics::MaterialPixelShader> &Multithreading::SynchSafePointer<
+    Graphics::MaterialPixelShader>::operator=(const SynchSafePointer &other)
+{
+    if (target != other.target)
+    {
+        if (target != 0)
+        {
+            target->RemoveHolder((unsigned int)this, weak);
+        }
+        target = other.target;
+        weak = other.weak;
+        if (target != 0)
+        {
+            target->AddHolder(this, weak);
+        }
+    }
+    return *this;
+}

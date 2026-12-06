@@ -79,7 +79,7 @@ template <> void Array<Vector3>::SetSize(unsigned int n)
     {
         if (data != 0)
         {
-            ECMemory::Free(data);
+            delete[] data;
             data = 0;
             capacity = 0;
             size = 0;
@@ -186,7 +186,7 @@ template <> void Array<Vector3f>::SetSize(unsigned int n)
     {
         if (data != 0)
         {
-            ECMemory::Free(data);
+            delete[] data;
             data = 0;
             capacity = 0;
             size = 0;
