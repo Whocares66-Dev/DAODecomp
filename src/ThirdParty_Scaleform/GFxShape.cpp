@@ -297,6 +297,8 @@ static UInt GFx_ReadUInt(const UByte *pArg, UInt szArg)
 static const UByte s_bitCountToBytes[33] = {0, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2,
                                             3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4};
 
+static const UInt s_pathSFactorTable[] = {0, 1, 2, 4};
+
 // Reads an unsigned integer of the given bit width from a bitstream context.
 // FUNCTION: 0x00944A30
 static UInt FUN_00944A30(GFxStreamContext *ctx, UInt bitcount)
@@ -1419,9 +1421,8 @@ GFxPathData::EdgesIterator::EdgesIterator(const GFxPathData::PathsIterator &athI
             EdgesCount = 0;
             return;
         }
-        static const UInt pathSFactorTable[] = {0, 1, 2, 4};
         const UByte *alignedVar = GFx_AlignedPtr(pPath + 1, athSizeTypeVar);
-        alignedVar = GFx_AlignedPtr(alignedVar + pathSFactorTable[athSizeTypeVar] * 3, vertexSFactorVar);
+        alignedVar = GFx_AlignedPtr(alignedVar + s_pathSFactorTable[athSizeTypeVar] * 3, vertexSFactorVar);
         EdgesCount = (flagsVar & GFxPathConsts::PathEdgesCountMask) >> GFxPathConsts::PathEdgesCountShift;
         if (vertexSFactorVar == 2)
         {
@@ -1524,9 +1525,8 @@ void GFxPathData::PathsIterator::SkipComplex()
             ++CurPathsPtr;
             return;
         }
-        static const UInt pathSFactorTable[] = {0, 1, 2, 4};
         const UByte *alignedVar = GFx_AlignedPtr(CurPathsPtr + 1, athSizeTypeVar);
-        alignedVar = GFx_AlignedPtr(alignedVar + pathSFactorTable[athSizeTypeVar] * 3, vertexSFactorVar);
+        alignedVar = GFx_AlignedPtr(alignedVar + s_pathSFactorTable[athSizeTypeVar] * 3, vertexSFactorVar);
         edgesCountVar = (flagsVar & GFxPathConsts::PathEdgesCountMask) >> GFxPathConsts::PathEdgesCountShift;
         if (vertexSFactorVar == 2)
         {

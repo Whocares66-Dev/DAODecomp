@@ -1856,24 +1856,6 @@ void GSTDCALL GFx_DefineEditTextLoader(GFxLoadProcess *load, const GFxTagInfo &t
         definition->Release();
 }
 
-// FUNCTION: 0x009249B0
-GFxEditTextCharacterDef::GFxEditTextCharacterDef()
-    : FontId(0), TextHeight(1.0f), MaxLength(0), LeftMargin(0), RightMargin(0), Indent(0), Leading(0)
-{
-    Flags = 0;
-    Alignment = ALIGN_LEFT;
-    Color.SetRed(0);
-    Color.SetGreen(0);
-    Color.SetBlue(0);
-    Color.SetAlpha(255);
-    static_cast<volatile Float &>(TextRect.Left) = 0;
-    static_cast<volatile Float &>(TextRect.Top) = 0;
-    Float zero = 0;
-    Float end = zero + zero;
-    TextRect.Right = end;
-    TextRect.Bottom = end;
-}
-
 // FUNCTION: 0x00924AF0
 void GASTextFieldProto::getCharBoundaries(const GASFnCall &fn)
 {
@@ -2522,12 +2504,6 @@ void GFxEditTextCharacter::CommitCompositionString(const wchar_t *pstr, UPInt le
         pDocument->GetEditorKit()->SetCursorPos(newCursorPos, false);
         NotifyChanged();
     }
-}
-
-// From src/ThirdParty_Scaleform/0x009276F0_FUN_009276F0.cpp
-// FUNCTION: 0x009276F0
-GFxTextKeyMap::GFxTextKeyMap() : GFxState(GFxState::State_TextKeyMap)
-{
 }
 
 // FUNCTION: 0x00927730 GRangeDataArray<GFxEditTextCharacter::CSSHolder::UrlZone>::SetRange
@@ -3187,6 +3163,30 @@ GFxEditTextCharacter::GFxEditTextCharacter(GFxEditTextCharacterDef *def, GFxMovi
     UpdateTextFromVariable();
 
     pDocument->Format();
+}
+
+// From src/ThirdParty_Scaleform/0x009276F0_FUN_009276F0.cpp
+// FUNCTION: 0x009276F0
+GFxTextKeyMap::GFxTextKeyMap() : GFxState(GFxState::State_TextKeyMap)
+{
+}
+
+// FUNCTION: 0x009249B0
+GFxEditTextCharacterDef::GFxEditTextCharacterDef()
+    : FontId(0), TextHeight(1.0f), MaxLength(0), LeftMargin(0), RightMargin(0), Indent(0), Leading(0)
+{
+    Flags = 0;
+    Alignment = ALIGN_LEFT;
+    Color.SetRed(0);
+    Color.SetGreen(0);
+    Color.SetBlue(0);
+    Color.SetAlpha(255);
+    static_cast<volatile Float &>(TextRect.Left) = 0;
+    static_cast<volatile Float &>(TextRect.Top) = 0;
+    Float zero = 0;
+    Float end = zero + zero;
+    TextRect.Right = end;
+    TextRect.Bottom = end;
 }
 
 // FUNCTION: 0x008CED90 GASTextFieldObject::GetObjectType

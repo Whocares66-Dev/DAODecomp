@@ -14,60 +14,54 @@ struct NumberConstant
 
 extern const NumberConstant g_gasNumberConstants[];
 
+static const UByte s_gasNumberNaN[8] = {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xF8, 0xFF};
+static const UByte s_gasNumberPosInf[8] = {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xF0, 0x7F};
+static const UByte s_gasNumberNegInf[8] = {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xF0, 0xFF};
+static const UByte s_gasNumberMinValue[8] = {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x10, 0x00};
+static const UByte s_gasNumberMaxValue[8] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xEF, 0x7F};
+static const UByte s_gasNumberNegZero[8] = {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x80};
+static const UByte s_gasNumberPosZero[8] = {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
+
 // FUNCTION: 0x009B29C0
 GASNumber GASNumberUtil::NaN()
 {
-    static const union {
-        UInt64 I;
-        Double D;
-    } u = {GUINT64(0xFFF8000000000000)};
-    return u.D;
+    return *static_cast<const Double *>(static_cast<const void *>(s_gasNumberNaN));
 }
 
 // FUNCTION: 0x009B29D0
 GASNumber GASNumberUtil::POSITIVE_INFINITY()
 {
-    static const union {
-        UInt64 I;
-        Double D;
-    } u = {GUINT64(0x7FF0000000000000)};
-    return u.D;
+    return *static_cast<const Double *>(static_cast<const void *>(s_gasNumberPosInf));
 }
 
 // FUNCTION: 0x009B29E0
 GASNumber GASNumberUtil::NEGATIVE_INFINITY()
 {
-    static const union {
-        UInt64 I;
-        Double D;
-    } u = {GUINT64(0xFFF0000000000000)};
-    return u.D;
+    return *static_cast<const Double *>(static_cast<const void *>(s_gasNumberNegInf));
 }
 
 // FUNCTION: 0x009B29F0
 GASNumber GASNumberUtil::MIN_VALUE()
 {
-    return DBL_MIN;
+    return *static_cast<const Double *>(static_cast<const void *>(s_gasNumberMinValue));
 }
 
 // FUNCTION: 0x009B2A00
 GASNumber GASNumberUtil::MAX_VALUE()
 {
-    return DBL_MAX;
+    return *static_cast<const Double *>(static_cast<const void *>(s_gasNumberMaxValue));
 }
 
 // FUNCTION: 0x009B2A10
 bool GASNumberUtil::IsPOSITIVE_ZERO(GASNumber value)
 {
-    static const UInt64 g_gasNumberNegZeroBits = 0ULL;
-    return memcmp(&value, &g_gasNumberNegZeroBits, sizeof(value)) == 0;
+    return memcmp(&value, s_gasNumberPosZero, sizeof(value)) == 0;
 }
 
 // FUNCTION: 0x009B2AB0
 bool GASNumberUtil::IsNEGATIVE_ZERO(GASNumber value)
 {
-    static const UInt64 g_gasNumberPosInfBits = 0x8000000000000000ULL;
-    return memcmp(&value, &g_gasNumberPosInfBits, sizeof(value)) == 0;
+    return memcmp(&value, s_gasNumberNegZero, sizeof(value)) == 0;
 }
 
 // FUNCTION: 0x009B2B50

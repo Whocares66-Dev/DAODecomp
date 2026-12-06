@@ -181,7 +181,14 @@ template <> GASPrototype<GASObject>::GASPrototype(GASStringContext *psc, GASObje
 // FUNCTION: 0x00980F50 GWeakPtr<GFxMovieRoot>::operator GPtr<GFxMovieRoot>
 
 // From src/ThirdParty_Scaleform/0x00980FA0_FUN_00980FA0.cpp
-// FUNCTION: 0x00980FA0 GASEnvironment::CallTop
+// FUNCTION: 0x00980FA0
+GASValue GASEnvironment::CallTop(int offArg) const
+{
+    if (CallStack.TopIndex() < (UInt)offArg)
+        return GASValue(GASValue::NULLTYPE);
+    else
+        return GASValue(CallStack.Top(offArg)->GetPtr());
+}
 
 // From src/ThirdParty_Scaleform/0x00981020_FUN_00981020.cpp
 // FUNCTION: 0x00981020
