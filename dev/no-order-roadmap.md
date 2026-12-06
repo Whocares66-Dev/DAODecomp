@@ -783,3 +783,129 @@ counts carry noise; the local lockstep count is the cleaner signal.
   `KeyedEntryList::s_entries`, `FormPackage::s_slots`); FormPackage.cpp (Game) belongs to it too.
 - Emitters replaced by natural definers: 0x00827140 (`_Hash::insert` of PhysicsScene's material table), 0x00830ED0,
   0x00820EA0, 0x00820F10, 0x00819920; verification factories and `g_triggerReportForVtable` removed.
+
+## 18. Progress: Rendering/Video units, and what VC8's emission order depends on (w22-tu-render, 2026-12-05)
+
+**Units restored.** `Object` (0x00542610..0x0054FEE0) took its four Rendering fragments (`RemoteMaterial`,
+`NodeAttachDependency`, `TriggerSubObject`, `ObjectFacialAnim`: 7 functions at their exe places, 228/228 bar the known
+x87 `GetSnapToPointPosition`); the vector `_Tidy` fold at 0x0046C760 is annotated in `SubmissionQueueProgram.cpp`, whose
+object it sits in, as the instance that unit emits (`std::vector<void *>::_Tidy`). `EclipseUmbraCommander`
+(0x0045AFE0..0x0045D080, proven by the World pass) took ValueRef.cpp's 0x0045AFE0..0x0045C190 and the object's `.bss`
+block 0x00C1EBF0..0x00C1EC00 with `g_viewState`'s initializer/atexit pair. `tools/tu_restore.py restore --check
+--revert-on-fail` (with `TU_ONLY_DIRS=Rendering,Video`) ran over the scope's 41 remaining objects: `BinkVideo`,
+`MaterialObject`, `D3DPixelShader` put in exe order and `MaterialState`'s leading high-confidence object
+0x004F85D0..0x004F93A0 (`Graphics::Provide*Parameter`) split into its own unit; the rest were in order or refused
+(medium-confidence single-function files, functions bound for `src/Core`, annotations inside definitions in
+`SpeedTreeLibrary.cpp`/`ObjectNodeEmitterSpriteLinked.cpp`, `MaterialParameterNames` 0x00506870 and `LodManager`
+losing matches). Folds annotated where their object emits them: 0x00597CF0 `NxTriangleMeshShapeDesc::isValid` in
+`XMLToGff4Converter.cpp` (its `Emit_` helper deleted), 0x008676D0 in `D3DGraphicsDriverManager.cpp` as its
+`ECDynArray<DisplayModeEntry>(unsigned)` (same bytes). `Object.cpp`'s `ObjectAttachDependency` vftable helper is gone
+(the constructor emits the vftable and deleting destructor).
+
+**Still separate, by cause.**
+- `ObjectNodeLookup.cpp` (6 `Object` members): its functions call `ECDynArray<T*>::Begin/End` and
+  `vector::empty` out of line (explicit `noinline` instantiations); `Object.cpp`'s functions inline the same members.
+  One unit cannot have both: the original's source shape for these calls is not known yet.
+- `~XMLToGff4Converter` 0x0057A550 sits in `ConstructMorphMergeObjectTask`'s object (its only caller is
+  `LoadObjectBlueprint` 0x0057A6F0 there): defined in that unit it inlines its member vectors' destructors and calls
+  `~ECString` where the exe calls `vector<void*>::_Tidy` and `~wstring`, so it compiles right only with
+  `XMLToGff4Converter.cpp`'s declarations. Probably an implicit (header) destructor in the original.
+- `SpeedTreeForest`: `SpeedTreeInstanceLod.cpp`/`SpeedTreeLibrary.cpp` are interleaved with it, but
+  `SpeedTreeLibrary.cpp` has an annotation inside a definition (line 43) and several fragments are kept apart on purpose
+  (`SEPARATE_FILES`, EH nothrow inference).
+- `D3DDriver_Funcs.cpp` + `D3DTextureVolume.cpp` (0x00874A60): merged, 0x00875690 stops matching.
+- `MaterialPassTemp::GetState` 0x0054F890 (`MaterialBuilderXML2.cpp`) is an ICF survivor in `Object`'s range: the
+  `Object` getter it folds with is not identified.
+- Not `RenderContext`: 0x004662A0 (`NullCommander::~NullCommander`, the local class of
+  `EclipseUmbraScene::BuildSceneDatabase`) and 0x004662D0 (`Matrix4x4f::Inverse`, only caller 0x00466CDC in
+  `EclipseUmbraScene`) open the `EclipseUmbraScene` object; `tu_map` cut it at 0x00466820. `Inverse` belongs in
+  `EclipseUmbraScene.cpp`, not `RenderContext.cpp`.
+
+**VC8's function emission order (measured with `cl` 14.00.50727.762, /O2 /Ob1 /Gy).** The order of `.text`
+COMDATs in an object is not source order. One pass over the functions in source order compiles a function only when
+everything it references in the unit is already compiled; the others wait. Templates (class template members,
+function templates, and member functions of local classes) are never ready in that pass: their bodies are
+instantiated after it, and every function that calls or inlines one waits for them. Then waves: the pending
+instantiations first, then the waiting functions in source order, each compiled when its in-unit references are
+(callers of a waiting function wait in turn). Explicit instantiation, a PCH, `#pragma` switches, namespaces, `/Z7`,
+`/Ob0`..`/Ob2` and unit size change none of this. So within an object the exe's order is `pass 1` then the waves,
+each in source order, and a function the exe has among pass-1 functions cannot have used a template in the original.
+Example: `CCArea::ReadStoreList` 0x0067AC00 is in pass 1 in the exe but waits in ours, because our body declares
+local structs with constructors (local-class members are template-like). The `vc8_wave` counts in §4/§6 measure these
+source-shape differences, not definition order: they shrink by rewriting such functions, not by moving them.
+
+**Measured** (`no_order_audit.py --strategies smart_non_stray`; the base link has two unresolved `std::list<void*>`
+members referenced by `STL_unit_01.cpp`, so these runs add `/FORCE:UNRESOLVED`):
+
+| smart_non_stray | base (1b2a5ec9b1) | after this pass |
+|---|---:|---:|
+| exact VAs / in_order | 14 / 17,326 | 12 / 17,322 |
+| runs>=16 (annotated / combined) | 4,169 / 5,680 | 4,006 / 5,399 |
+| misplaced_rank objs / stray objs | 1,534 / 173 | 1,366 / 171 |
+| src_oob / icf-comdat | 147 / 605 | 143 / 607 |
+| leading COMDATs | 163 / 14,976 B | 146 / 12,352 B |
+
+The run losses come from link.exe's ICF survivor choices, which move with any change to the object set (the first
+object's `_Allocate<char>`, `std::bad_alloc` and string COMDATs already change place when the four small `Object`
+fragments disappear); the same build with only the 0x0046C760 annotation moved back gives 10 / 17,311 / 4,092.
+Measuring link before and after: 25,223 identical, 16 equivalent, 9 differs (the known x87 functions), name_splits 5
+(the base's).
+
+## 19. Progress: Core / Data / App units and emit helpers (w23, 2026-12-05)
+
+Script restores: `tu_restore.py plan --all` has one in-scope object it can merge (`Console` 0x00840B00, `Console.cpp` +
+`ConsoleString.cpp`); rejected: `ConsoleString.cpp` was split out of `Console.cpp` by `e9ec27d3b1` to fix the data
+order (`data_compare`), so tu_map's grouping is the wrong one there. Every other multi-file object with Core/Data/App
+files moves functions into or out of other folders' files (listed below).
+
+Moved by hand (each file daochecked, every function still matches):
+
+- `CClientExoApp::StaticClassInfo` 0x005D4A50 and `~GameModeData` 0x005D4AB0 (`src/GameModes/GameModeData.cpp`, deleted)
+  into `CClientExoApp.cpp`. StaticClassInfo must stay `inline __declspec(noinline)`: a plain same-unit body drops
+  `RegisterClass`'s `mov ecx, esi` (as for `IGUISystem::StaticClassIdPtr`, §14). `~GameModeData` is emitted by the unit
+  that defines GameModeData's out-of-line virtuals (`FreeContents`, `vf18`); `CreateGameModeDataForVtable` is gone.
+  In the exe its only references are `GameModeLoadingData`'s unwind funclets (0x00AA3840..).
+- `swprintf` 0x004C0330 (the counted inline of `<swprintf.inl>`, static in every unit; other units' copies fold into it)
+  and `WideEqualNoCase` 0x004C0350 (only callers: ECString's no-case compares) lead the ECString object, not
+  EngineServices' (`LaunchProcess` 0x004C0260 is EngineServices' last function): moved into `ECString.cpp`, the
+  `dao_emit_swprintf_counted` wrapper is gone.
+- `ECDynArray<pair<int,int>>::IndexOf` 0x005DF7E0 and `vector<ECDynArray<ECString>>::resize` 0x005E7D80: their callers
+  (`BuildResolutionChoices`, the constructor 0x005E7DD0) are in `CClientOptions.cpp`, which already emitted both. The
+  annotations moved there; the copy in `App/FreeFunctions.cpp` (+ `EmitAppFreeFunctionsIndexOf`) and
+  `CClientOptionsCtor.cpp` are gone.
+- `ECMemory::AllocateInPool` 0x00413700 now uses the real `PoolScope` (the local `PoolIdGuard` class was a copy): its
+  unwind funclet 0x00A701D0 is what makes the object emit `~PoolScope` 0x004136F0, so `dao_emit_PoolScope_dtor` is gone.
+- Helpers that emitted nothing the unit is annotated for, dropped: `dao_emit_RegisterToken` (TokenManager; RegisterToken
+  is ValueRef's), `g_vector3MagnitudeEntry` (Vector3.cpp), `g_emit_Vector4f_Distance`, `g_emit_AABB_assign`,
+  `g_emit_CollisionObject_assign` (targets annotated in Vector3f.cpp / ShadowMaps.cpp), and AttributeLinkDefs' copy of
+  `Attribute<ECHashMap, NamedMemberLookup>::GetValueAddress` (TokenManager.cpp emits it from its own calls).
+
+Where the remaining Core/Data/App emit helpers' code really comes from (the real user is in another folder or an owned
+template file; a funclet parent is found through the unwind map -> FuncInfo -> handler stub -> `push` in the prologue):
+
+| helper (file) | exe function | its object / real user |
+|---|---|---|
+| `g_matrix4x4fCopyAssignmentEntry`, `ConstructAABB` (AABB_Matrix4x4f), `DestroyCollisionObject`, `dao_emit_Plane_dtor` (CollisionObject), `dao_emit_Vector3f_default`, `g_vector3MagnitudeEntry`, `g_vector4fDistanceEntry` (Vector3f) | 0x00451950..0x00451CD0 | ShadowMaps' object (0x00451790..0x004523B0+): the COMDATs sit between `ShadowMaps::ReleaseCommander` and `Partition::Reset`; `~CollisionObject`/`~Plane` are called from `Partition`'s ctor/dtor funclets. The three Core files are fragments of `src/Rendering/ShadowMaps.cpp`, which already defines most of them |
+| Sphere ctor/`Set`/`operator=` (Sphere.cpp) | 0x004D4F40.. | out-of-line functions of the Sphere object (21 callers call them): plain definitions once `SpeedTreeForest.cpp`'s unannotated inline copies are gone (a plain definition next to them is LNK2005) |
+| `g_emit_ECString_At` (Core.cpp) | 0x004560F0 | FrameBufferEffects' object |
+| `g_emit_ECStringPair_At` (CoreStringPairArray) | 0x005B7170 | SoundManager's object |
+| `dao_emit_DeletingMap_SceneMap_DeleteAll` | 0x0062B530 | CreatureAbilities/CCParty object (`AbilityChains::Clear`) |
+| ECListTraversal: `dao_emit_DirectoryEntry_GetNext`, GetPrev, GetNext_0xC | 0x00406030, 0x006AD400, 0x0071C190 | EclipseGame (`FindLanguageEntry`), CCCreature, CCCreatureStats objects |
+| `g_emit_ArrayVector3_Index` / `g_emit_ArrayPointUA4f_PushBack` | 0x0053DD20 / 0x00A5A0B0 | ObjectNodeEmitter (`SpawnSplat`) / CDataArrays (`ReadFromSave`; the whole of `GraphicsVectorArray.cpp` is that object's) |
+| `g_emit_UIntPtrMap_FindValue` (Map.cpp) | 0x0051F4F0 | GuiFSCommand's object |
+| `dao_emit_INetLayer_dtor` (NameRegistry) | 0x00A32B20 | `CNetLayer` ctor/dtor funclets (0x00ACAED0, 0x00ACAF60) |
+| StringMap / StringMap_B / StringMapMorphParameters / WStringMap specs | 0x005CB3F0.., 0x0056DE00.., 0x0084A7D0, 0x004601F0, 0x004F6EB0 | GdaTables, Morph, TexturePool, FrameBufferEffect, MaterialSemantic objects |
+| `EmitAttributeFloatGetText` | 0x005E6110 | CClientOptions (its `Attribute<float>` ctor emits the vftable): GetText alone in CClientOptions.cpp differs by 2 swapped movs; needs SetFromText/GetTextInto 0x005E60A0/0x005E60E0 (Attribute.cpp) with it and Attribute.h's body-less specialisations gone |
+| `g_emit_IntegerToECString` (TokenManager) | 0x005C7350 | its user in the object is `Attribute<AbilityInstance*>::GetTextInto` 0x005C7450 (Data/TemplateInstantiations.cpp) |
+| `g_emitAttrUIntArrayGetValueAddressForChange` | 0x00403C70 | EclipseGame object |
+| `EmitFreeFunctionAttrGetTexts` (Data/FreeFunctions) | 0x004A1CA0, 0x004B1BF0, 0x00613AB0 | OfferManager, ContentManager, DragonAgeGUISystem objects |
+| `EmitAttributeUCharGetText` (SmartData_Funcs) | 0x0073B270 | GUICharGen's object (with `ConvertBoolFromString`/`ToString` 0x0073AFA0/0x0073B050) |
+
+Measured (`no_order_audit.py --strategies smart_non_stray`, libobjs of `claude/w21-noorder-libs`; the base
+`43b51eae5a` link has LNK2005s between `World/CCAreaPathing.cpp` and `Game/CCObjectPath.cpp`/`Game/FreeFunctions.cpp`
+and an unresolved `CreaturePoolRef::Ensure` from the World merge, so both links ran with `/FORCE` added to a local copy
+of the tool): exact 60 -> 22 (56 / 18 accidental crossings), in_order 17,356 -> 17,354, runs>=16 4,186 -> 4,214,
+combined runs>=16 5,607 -> 5,680, prefix unchanged (7 fns / 192 B). measure_link: 25,234 identical, 17 equivalent,
+0 differ; name_splits 1 (baseline 1); its 4 LNK4006 are the base's CCAreaPathing duplicates. The moved functions'
+shifts follow the upstream drift; `~PoolScope`'s kept ICF copy moved out of IPlatform's object (identical forceinline
+copies in other units: a link-wide tie-break).

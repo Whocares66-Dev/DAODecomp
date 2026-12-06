@@ -173,8 +173,6 @@ void Console::Console::SetFont(void *font)
     this->font = font;
 }
 
-void EmitAppFreeFunctionsIndexOf(ECBase::ECDynArray<std::pair<int, int> > *arr, const std::pair<int, int> &val);
-
 // FUNCTION: 0x00840D40
 int Console::Console::GetLineHeight()
 {

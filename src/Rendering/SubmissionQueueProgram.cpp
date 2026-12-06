@@ -81,6 +81,8 @@ void Renderer::SubmissionQueueProgram::SetActiveList(unsigned which)
     }
 }
 
+// FUNCTION: 0x0046C760 std::vector<void *>::_Tidy
+
 // From src/Rendering/0x0046C790_Renderer_SQObject_GetClasses.cpp
 // FUNCTION: 0x0046C790
 void Renderer::SQObject::GetClasses(unsigned int *count, void ***data)
