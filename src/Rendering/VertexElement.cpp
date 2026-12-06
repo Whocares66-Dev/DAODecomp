@@ -177,3 +177,5 @@ GraphicsStructures::VertexElement *__cdecl GraphicsStructures::GroupVertexElemen
     delete[] elements;
     return out;
 }
+
+// FUNCTION: 0x0053B060 ECBase::ECDynArray<unsigned int>::ECDynArray<unsigned int>

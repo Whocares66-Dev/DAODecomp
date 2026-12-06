@@ -107,6 +107,7 @@ GraphicsStructures::Mesh::Mesh(int flag)
 {
 }
 
+// FUNCTION: 0x005552B0
 void GraphicsStructures::Mesh::SetDeviceBuffer0(Graphics::RenderStream *stream)
 {
     deviceBuffer0 = stream;

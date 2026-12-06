@@ -1743,3 +1743,5 @@ void ScriptVariableTable::ReadFromSave(Gff4::BlockRef *save, int create, bool fl
 }
 
 // FUNCTION: 0x0062A150 ECBase::ECDynArray<std::pair<unsigned int,unsigned int> >::IsEmpty
+
+// FUNCTION: 0x00546870 ECBase::ECDynArray<ScriptVariable>::GetSize

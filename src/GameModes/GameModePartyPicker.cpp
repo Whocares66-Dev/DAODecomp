@@ -1862,3 +1862,5 @@ MapWithDescriptor DAT_00c3752c((LocString()));
 // FUNCTION: 0x00AD29B0 `dynamic initializer for 'DAT_00c37564''
 // FUNCTION: 0x00AD7D30 `dynamic atexit destructor for 'DAT_00c37564''
 MapWithDescriptor DAT_00c37564((LocString()));
+
+// FUNCTION: 0x00403C70 SmartData::Attribute<ECBase::ECDynArray<unsigned int>,ObjectIDArrayMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetValueAddressForChange

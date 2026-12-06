@@ -528,3 +528,5 @@ void GUI::GUISystem::vf14C()
 void GUI::GUISystem::vf150(int, int)
 {
 }
+
+// FUNCTION: 0x0086B9A0 ECBase::ECDynArray<int>::Clear

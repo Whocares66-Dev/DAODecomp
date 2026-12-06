@@ -1160,3 +1160,5 @@ bool ECResMan::ResMan::LoadRim(ECBase::ECString *name, bool async, void *a, void
 __declspec(noinline) void ECResMan::ResMan::NotifyResourceChanged(const ECBase::ECString *)
 {
 }
+
+// FUNCTION: 0x005CB3F0 StringMap<Core::ListQueue<ECResMan::ResourceSource *> *,ECBase::ECString>::StringMap<Core::ListQueue<ECResMan::ResourceSource *> *,ECBase::ECString>

@@ -853,3 +853,5 @@ inline __declspec(noinline) __declspec(noalias) TextureMap::Iterator TextureMap:
 // FUNCTION: 0x00500A30 ECBase::ECDynArray<Graphics::MaterialTextureDeclaration>::operator=
 
 // FUNCTION: 0x00500BB0 ECBase::ECDynArray<Graphics::MaterialTextureDeclaration>::ECDynArray<Graphics::MaterialTextureDeclaration>
+
+// FUNCTION: 0x004FE8F0 Graphics::MaterialObject::GetName

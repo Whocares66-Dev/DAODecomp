@@ -3030,3 +3030,13 @@ ScriptVariableNames *CVirtualMachine::GetDword_0x0()
 }
 
 // FUNCTION: 0x0052E7E0 ECBase::ECDynArray<float >::At
+
+// FUNCTION: 0x00A2DA80 ECBase::ECDynArray<char>::At
+
+// FUNCTION: 0x00A2DAB0 ECBase::ECDynArray<std::basic_string<wchar_t,std::char_traits<wchar_t>,ECMemory::StringAllocator<wchar_t> > *>::At
+
+// FUNCTION: 0x00A2DAE0 ECBase::ECDynArray<ECBase::ECString *>::At
+
+// FUNCTION: 0x00A2E710 ECBase::ECDynArray<ECBase::ECString *>::DeleteAll
+
+// FUNCTION: 0x00A2F130 ECBase::ECDynArray<Resources>::Clear

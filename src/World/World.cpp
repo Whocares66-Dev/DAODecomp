@@ -448,3 +448,5 @@ MapWithDescriptor DAT_00c3486c((LocString()));
 // FUNCTION: 0x00AD6D30 `dynamic atexit destructor for 'DAT_00c3486c''
 
 // FUNCTION: 0x00648F90 ECBase::ECDynArray<Math::CollisionOutputParameter>::Reserve
+
+// FUNCTION: 0x0063C4B0 ECBase::ECDynArray<unsigned int>::IndexOf

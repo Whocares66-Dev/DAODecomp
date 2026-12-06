@@ -578,3 +578,5 @@ inline __declspec(noinline) void *&stdext::hash_map<ECBase::ECString, void *>::o
 }
 
 // FUNCTION: 0x004560F0 ECBase::ECDynArray<ECBase::ECString>::At
+
+// FUNCTION: 0x004A68B0 ECBase::ECDynArray<ECBase::ECString>::Clear

@@ -591,3 +591,5 @@ void CCObject::AddSubAction(int a, CDataArrays *b, int front, unsigned char c, i
 }
 
 // FUNCTION: 0x0073C620 ECBase::ECDynArray<SubAction *>::GetAt
+
+// FUNCTION: 0x0071C190 ECBase::ECList<Command *>::GetNext_0xC

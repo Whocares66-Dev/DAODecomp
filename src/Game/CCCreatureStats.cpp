@@ -2695,3 +2695,5 @@ int CCCreatureStats::LoadFromTemplate(CResGFF *gff, unsigned int *structure, uns
 const unsigned int CCCreatureStats::s_abilityListFieldIds[4] = {16306, 16305, 16307, 0xffffffff};
 
 const unsigned char CCCreatureStats::s_abilityListEnabled[4] = {1, 1, 1};
+
+// FUNCTION: 0x00538ED0 ECBase::ECList<CooldownEntry *>::Contains

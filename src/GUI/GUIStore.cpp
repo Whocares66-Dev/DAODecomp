@@ -2,20 +2,8 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GUIPCH.h"
-#include "GUI/DragonAgeGUISystem.h"
 #include "CClientExoApp.h"
 #include "ECBase/ECString.h"
-#include "PopupData.h"
-#include "Graphics/IRenderableNode.h"
-#include "CCArea.h"
-#include "Messages/MessageFactoryRegistry.h"
-#include "GraphicsStructures/Object.h"
-#include "GraphicsStructures/ObjectNodeEmitter.h"
-#include "VfxManager.h"
-#include "CCVisualEffect.h"
-#include "CCCreature.h"
-#include "CAppearance.h"
-#include "CRules.h"
 #include "GUI/GUIStore.h"
 #include "SmartData/TokenManager.h"
 #include "Backpack.h"
@@ -40,54 +28,6 @@
 // Defined in src/Game/CCCreatureTextHelpers.cpp (folds with 0x006BFB00).
 template <>
 ECBase::ECString SmartData::Attribute<FilteredGroupedItemView *, SmartData::IndexedPointerMemberLookup>::GetText();
-
-// From src/GUI/0x005108E0_GUI_InstallScaleformAllocators.cpp
-// Candidate for 0x005108E0 GUI::InstallScaleformAllocators. Check: python
-// tools/daocheck.py <this file>
-
-namespace GMemory
-{
-void __stdcall SetAllocator(void *allocator);
-
-void __stdcall SetDebugAllocator(void *allocator);
-
-void __stdcall SetSystemAllocator(void *allocator);
-
-} // namespace GMemory
-
-namespace GUI
-{
-class ScaleformMemoryAllocator;
-
-extern ScaleformMemoryAllocator g_scaleformAllocator;
-
-class ScaleformDebugMemoryAllocator;
-
-extern ScaleformDebugMemoryAllocator g_scaleformDebugAllocator;
-
-class PrintToConsoleMessage;
-
-class PrintToLogMessage;
-
-class PrintToLogWindowMessage;
-
-class RunConsoleCommandMessage;
-
-class RunClientScriptMessage;
-
-class RunScriptMessage;
-
-class SetCursorMessage;
-
-} // namespace GUI
-
-extern CRules *g_rules;
-
-namespace GUI
-{
-void CopyEquipmentToPaperCreature(GraphicsStructures::Object *, GraphicsStructures::Object *, CCCreature *);
-
-}
 
 #undef GetObject // Keep the engine method name after windows.h.
 

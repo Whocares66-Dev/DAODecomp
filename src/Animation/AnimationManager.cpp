@@ -776,3 +776,7 @@ double DAT_00c39598 = std::numeric_limits<double>::infinity();
 
 // FUNCTION: 0x00AD8950 `Animation::AnimationManager::FindTree'::`2'::`dynamic atexit destructor for 's_keyString''
 // FUNCTION: 0x00AD8960 `Animation::AnimationManager::FindAnimation'::`2'::`dynamic atexit destructor for 's_keyString''
+
+// FUNCTION: 0x00458A20 WStringMap<Multithreading::SynchSafePointer<Animation::AnimationTree> >::~WStringMap<Multithreading::SynchSafePointer<Animation::AnimationTree> >
+
+// FUNCTION: 0x0062ABC0 ECBase::ECList<void *>::erase

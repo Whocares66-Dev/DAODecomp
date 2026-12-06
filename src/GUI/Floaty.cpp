@@ -725,3 +725,5 @@ void Floaty::SetIcon(const std::wstring *)
 void Floaty::OnSignalDamage(void *)
 {
 }
+
+// FUNCTION: 0x0053CC40 SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::ExternalStorage,SmartData::ObserverNotification>::Get

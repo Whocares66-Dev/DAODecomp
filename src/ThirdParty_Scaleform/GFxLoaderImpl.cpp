@@ -931,3 +931,5 @@ GFxLoaderImpl::GFxLoaderImpl(GFxResourceLib *pownerLib)
         pSharedState->SetTextKeyMap(GPtr<GFxTextKeyMap>(*(new GFxTextKeyMap)->InitWindowsKeyMap()));
     }
 }
+
+// FUNCTION: 0x00511010 GFxLogBase<GFxLog>::`scalar deleting destructor'

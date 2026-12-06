@@ -586,3 +586,5 @@ void *Graphics::MaterialPassStateArray::GetDword_0x0()
 {
     return data;
 }
+
+// FUNCTION: 0x004F25A0 Graphics::MaterialStateOverride::SetInstance

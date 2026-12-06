@@ -1444,3 +1444,5 @@ void __cdecl CCTriggerAudioVolume::RegisterSaveStruct(void *registry)
     CCTriggerAudioVolume::DefineSaveStruct(&buf, registry);
     CCTriggerAudioVolume::s_dataClass = ((Gff4::RootedFile *)registry)->AddTemplate(&buf);
 }
+
+// FUNCTION: 0x00745230 Core::ListQueue<unsigned int>::ListRemoveValue

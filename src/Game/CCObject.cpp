@@ -3906,3 +3906,5 @@ MapWithDescriptor DAT_00c35308((LocString()));
 // FUNCTION: 0x00AD7050 `dynamic atexit destructor for 'DAT_00c35298''
 // FUNCTION: 0x00AD7060 `dynamic atexit destructor for 'DAT_00c352d0''
 // FUNCTION: 0x00AD7070 `dynamic atexit destructor for 'DAT_00c35308''
+
+// FUNCTION: 0x004E9640 ECBase::ECDynArray<void *>::RemoveValue

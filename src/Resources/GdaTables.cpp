@@ -350,3 +350,5 @@ template unsigned char IdMap<ECBase::ECString, int>::Insert(int *, const ECBase:
 
 // FUNCTION: 0x00AD0100 `dynamic initializer for 'DAT_00c32758''
 // FUNCTION: 0x00AD0110 `dynamic initializer for 'DAT_00c32708''
+
+// FUNCTION: 0x005CB460 StringMap<int,ECBase::ECString>::Insert
