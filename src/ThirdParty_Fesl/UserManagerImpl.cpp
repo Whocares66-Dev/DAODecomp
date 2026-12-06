@@ -1,18 +1,24 @@
+// The original translation unit of the object 0x00442230..0x00443FC0 (Fesl user manager), functions in exe order
+// (dev/translation-units.md section 6: one of the library's own objects, after the achievement object).
+
 // FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
+#include "Fesl/FeslUnknown_00422490.h"
+#include "Fesl/FeslUnknown_004425C0.h"
+#include "Fesl/FeslUnknown_00442930.h"
+#include "Fesl/FeslUnknown_00443A90.h"
+#include <new>
+#pragma inline_depth(0)
+#include "Fesl/FeslUnknown_004424B0.h"
+#pragma inline_depth()
 #include "Fesl/UserManagerImpl.h"
 #include "Fesl/AllocatorImpl.h"
 #include "Fesl/FeslUnknown_0041E270.h"
-#include "Fesl/FeslUnknown_00422490.h"
 #include "Fesl/FeslUnknown_00442250.h"
 #include "Fesl/FeslUnknown_004422B0.h"
-#include "Fesl/FeslUnknown_004424B0.h"
-#include "Fesl/FeslUnknown_004425C0.h"
-#include "Fesl/FeslUnknown_00442930.h"
 #include "Fesl/FeslUnknown_00442940.h"
 #include "Fesl/FeslUnknown_00442B40.h"
 #include "Fesl/FeslUnknown_00442DD0.h"
 #include "Fesl/FeslUnknown_00443450.h"
-#include "Fesl/FeslUnknown_00443A90.h"
 #include "Fesl/ListenerList.h"
 #include "Fesl/ListenerSlot.h"
 #include "Fesl/TxnPacket.h"
@@ -20,7 +26,6 @@
 #include "Fesl/UserInfoRecord.h"
 #include "Fesl/UserManagerListener.h"
 #include <intrin.h>
-#include <new>
 #include <string.h>
 #include "Fesl/ConnectionManagerImpl.h"
 #include "Fesl/AchievementManagerImpl.h"
@@ -110,19 +115,7 @@ template <> void eastl::string::RangeInitialize(const char *, const char *);
 
 template <> eastl::pair<DefinitionMap::iterator, bool> DefinitionMap::insert(const DefinitionMap::value_type &);
 
-template <> void eastl::ListBase<Fesl::AchievementGrant, eastl::allocator>::DoClear();
-
-template <> void eastl::ListBase<Fesl::AchievementAward, eastl::allocator>::DoClear();
-
-template <> void eastl::ListBase<Fesl::AchievementGroup, eastl::allocator>::DoClear();
-
-template <> void eastl::ListBase<eastl::string, eastl::allocator>::DoClear();
-
-template <> void eastl::ListBase<Fesl::FeslDateTime, eastl::allocator>::DoClear();
-
 void __fastcall FUN_00441010(Fesl::AchievementManagerImpl *);
-
-ServiceHubImpl *FUN_0041E250();
 
 namespace Fesl
 {
@@ -178,6 +171,33 @@ static __forceinline PoolNode *TakeFreeNode(UserCallbackList *list)
     return node;
 }
 
+} // namespace Fesl
+
+struct FeslU04Entry
+{
+    int key, unk;
+    __int64 pair;
+};
+
+// Placement construction emits the node interface's deleting destructor.
+// FUNCTION: 0x00422490 Fesl::PoolNode::`scalar deleting destructor'
+// FUNCTION: 0x00442950 Fesl::PointerPoolNode::`scalar deleting destructor'
+
+#pragma inline_depth(0)
+
+// FUNCTION: 0x00442230 Fesl::UserKey::`scalar deleting destructor'
+// FUNCTION: 0x004424B0 Fesl::UserKey::UserKey
+// FUNCTION: 0x004424E0 Fesl::UserKey::~UserKey
+void EmitUserKey(void *p, __int64 a, __int64 b)
+{
+    Fesl::UserKey *k = new (p) Fesl::UserKey(a, b);
+    k->~UserKey();
+}
+
+#pragma inline_depth()
+
+namespace Fesl
+{
 // FUNCTION: 0x00442250
 UserKeySet::Iterator UserKeySet::Find(const UserKey &key)
 {
@@ -230,7 +250,9 @@ TempIdSet::TempIdSet(const ContainerAllocator &allocator) : sentinel(), count(0)
 }
 
 } // namespace Fesl
+
 #pragma inline_depth(0)
+
 // FUNCTION: 0x00442330
 void Fesl::UserKeySet::FUN_00442330(FeslTreeNode *node)
 {
@@ -245,6 +267,7 @@ void Fesl::UserKeySet::FUN_00442330(FeslTreeNode *node)
 }
 
 #pragma inline_depth()
+
 // FUNCTION: 0x00442370
 Fesl::UserKeySet::Iterator Fesl::UserKeySet::FUN_00442370(FeslTreeNode *parent, const UserKey &key, bool forceRight)
 {
@@ -468,6 +491,7 @@ void CallbackPoolNode::ReleaseValue()
 }
 
 } // namespace Fesl
+
 // From src/ThirdParty_Fesl/0x00442970_FUN_00442970.cpp
 // Copies the populated fields of an object.
 // FUNCTION: 0x00442970
@@ -493,6 +517,18 @@ namespace Fesl
 {
 // FUNCTION: 0x00442A50 Fesl::PoolNodeList::`scalar deleting destructor'
 
+}
+
+// FUNCTION: 0x00442A80
+Fesl::PoolNode *Fesl::PoolNodeList::CreateNodes(unsigned count)
+{
+    if (ownsValues)
+        return AllocateNodes<PointerPoolNode>(pool, count);
+    return AllocateNodes<RecordPoolNode>(pool, count);
+}
+
+namespace Fesl
+{
 // FUNCTION: 0x00442B40
 PoolNode *UserCallbackList::CreateNodes(unsigned count)
 {
@@ -632,6 +668,7 @@ InlinePtrVector *InlinePtrVector::Reset()
 }
 
 } // namespace Fesl
+
 struct FeslTreeCopyHelper
 {
     char pad[0x18];
@@ -672,6 +709,40 @@ int Fesl::UserKeySet::Erase(const UserKey &key)
         return 1;
     }
     return 0;
+}
+
+// Copies a tree branch and links its nodes to their new parents.
+// From src/ThirdParty_Fesl/0x00442EE0_FUN_00442EE0.cpp
+// FUNCTION: 0x00442EE0
+FeslTreeNode *Fesl::UserKeySet::FUN_00442EE0(FeslTreeNode *srcNode, FeslTreeNode *parentNode)
+{
+    Node *src = static_cast<Node *>(srcNode);
+    Node *parent = static_cast<Node *>(parentNode);
+    Node *root = reinterpret_cast<FeslTreeCopyHelper *>(this)->CloneNode(src, parent);
+    if (src->mpNodeRight)
+        root->mpNodeRight = FUN_00442EE0(src->mpNodeRight, root);
+    Node *p = static_cast<Node *>(src->mpNodeLeft);
+    Node *prev = root;
+    if (p)
+    {
+        do
+        {
+            Node *n = static_cast<Node *>(allocator.Allocate(sizeof(Node), 0));
+            UserKey *value = &n->value;
+            if (value)
+                new (value) UserKey(p->value);
+            n->mpNodeRight = 0;
+            n->mpNodeLeft = 0;
+            n->mpNodeParent = prev;
+            n->mColor = p->mColor;
+            prev->mpNodeLeft = n;
+            if (p->mpNodeRight)
+                n->mpNodeRight = FUN_00442EE0(p->mpNodeRight, n);
+            p = static_cast<Node *>(p->mpNodeLeft);
+            prev = n;
+        } while (p);
+    }
+    return root;
 }
 
 // FUNCTION: 0x00442F90
@@ -821,6 +892,7 @@ void UserManagerImpl::FUN_004432C0(UserKey *value, UserInfo *entry)
 }
 
 } // namespace Fesl
+
 // FUNCTION: 0x00443350
 void Fesl::UserManagerImpl::FUN_00443350(const unsigned char **packets, unsigned count)
 {
@@ -866,6 +938,7 @@ UserKeySet &UserKeySet::operator=(const UserKeySet &other)
 }
 
 } // namespace Fesl
+
 // FUNCTION: 0x00443450
 Fesl::UserRecordEntry::UserRecordEntry()
 {
@@ -893,6 +966,7 @@ UserKeySet::UserKeySet(const UserKeySet &other) : sentinel(), count(0), allocato
 }
 
 } // namespace Fesl
+
 // FUNCTION: 0x00443550
 Fesl::UserManagerImpl *FUN_00443550(ServiceHubImpl *hub)
 {
@@ -906,7 +980,8 @@ namespace Fesl
 {
 // FUNCTION: 0x00443580 Fesl::UserManagerImpl::`scalar deleting destructor'
 
-} // namespace Fesl
+}
+
 // From src/ThirdParty_Fesl/0x004435B0_FUN_004435B0.cpp
 // Adds every listed owner whose tree holds the value to the given set.
 // FUNCTION: 0x004435B0
@@ -1103,6 +1178,7 @@ void UserManagerImpl::FUN_004438B0(TxnPacket *response, int)
 }
 
 } // namespace Fesl
+
 // FUNCTION: 0x00443A90
 void Fesl::RecordPoolNode::ReleaseValue()
 {
@@ -1138,6 +1214,7 @@ UserInfo *UserManagerImpl::vf04(UserKey *value, __int64 id, const char *name, fl
 }
 
 } // namespace Fesl
+
 #pragma pointers_to_members(full_generality, multiple_inheritance)
 
 // FUNCTION: 0x00443B80
@@ -1181,6 +1258,51 @@ void Fesl::UserManagerImpl::vf44(__int64 *a, unsigned count, const int *values)
     static_cast<AccountService *>(FUN_0041E250()->GetService0())->vf28(&src, 0, 0, 0, 0, a, count);
     FUN_00443B80(&src, values);
     Fesl::Allocator::GetInstance()->vf08_Free(p, 2);
+}
+
+// Submits a list of pairs, optionally with keys, using temporary allocated
+// storage.
+// From src/ThirdParty_Fesl/0x00443D00_FUN_00443D00.cpp
+// FUNCTION: 0x00443D00
+void Fesl::UserManagerImpl::vf34(__int64 *pairs, unsigned count, int *keys, const int *values)
+{
+    int fieldsStorage[sizeof(TxnPacket) / sizeof(int)];
+    TxnPacket *fields = reinterpret_cast<TxnPacket *>(fieldsStorage);
+    if (!keys)
+    {
+        unsigned size = (count + 8) * 32;
+        char *buffer = static_cast<char *>(Fesl::Allocator::GetInstance()->vf07_Allocate(size, 2));
+        new (fields) TxnPacket(buffer, size);
+        static_cast<AccountService *>(FUN_0041E250()->GetService0())->vf28(fields, pairs, count, 0, 0, 0, 0);
+        FUN_00443B80(fields, values);
+        Fesl::Allocator::GetInstance()->vf08_Free(buffer, 2);
+    }
+    else
+    {
+        unsigned size = (count + 9) * 32;
+        char *buffer = static_cast<char *>(Fesl::Allocator::GetInstance()->vf07_Allocate(size, 2));
+        new (fields) TxnPacket(buffer, size);
+        FeslU04Entry *entries =
+            static_cast<FeslU04Entry *>(Fesl::Allocator::GetInstance()->vf07_Allocate(count * 16, 2));
+        unsigned i = 0;
+        if (i < count)
+        {
+            FeslU04Entry *entry = entries;
+            do
+            {
+                entry->key = keys[i];
+                entry->pair = pairs[i];
+                ++i;
+                ++entry;
+            } while (i < count);
+        }
+        static_cast<AccountService *>(FUN_0041E250()->GetService0())
+            ->vf24(fields, reinterpret_cast<unsigned *>(entries), count, 0, 0);
+        FUN_00443B80(fields, values);
+        Fesl::Allocator::GetInstance()->vf08_Free(entries, 2);
+        Fesl::Allocator::GetInstance()->vf08_Free(buffer, 2);
+    }
+    fields->~TxnPacket();
 }
 
 // From src/ThirdParty_Fesl/0x00443E60_FUN_00443E60.cpp
