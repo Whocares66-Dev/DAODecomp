@@ -4527,7 +4527,7 @@ int CVirtualMachineCommands::ReceiveFromDebugger(void *buffer, void *length)
 // FUNCTION: 0x00653650
 int ScriptCommand::PRINTRESOURCE(int, int)
 {
-    ECBase::ECString name;
+    CScriptEvent::ResourceName name;
     int value;
     if (g_pVirtualMachine->StackPopResource(&name) == 0)
         return VMError::StackUnderflow;
@@ -6386,7 +6386,7 @@ int ScriptCommand::GETLOCALRESOURCE(int, int)
     unsigned int keyStorage[2];
     ScriptVariableKey &key = *(ScriptVariableKey *)keyStorage;
     ECBase::ECString name;
-    ECBase::ECString result;
+    CScriptEvent::ResourceName result;
     if (g_pVirtualMachine->StackPopObject(&id) == 0)
         return Scripting::VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopString(&name) == 0)
@@ -7080,7 +7080,7 @@ int ScriptCommand::GETEVENTRESOURCE(int, int)
 {
     CScriptEvent *ev;
     int idx;
-    ECBase::ECString s;
+    CScriptEvent::ResourceName s;
     if (g_pVirtualMachine->StackPopEngineStructure(0, (void **)&ev) == 0)
         return Scripting::VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopInteger(&idx) == 0)
@@ -7107,7 +7107,7 @@ int ScriptCommand::SETEVENTRESOURCE(int, int)
 {
     CScriptEvent *backend;
     int idx;
-    ECBase::ECString s;
+    CScriptEvent::ResourceName s;
     if (g_pVirtualMachine->StackPopEngineStructure(0, (void **)&backend) == 0)
         return Scripting::VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopInteger(&idx) == 0)
