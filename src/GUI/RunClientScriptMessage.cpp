@@ -4,7 +4,6 @@
 #include "PCH/GUIPCH.h"
 #include "GUI/RunClientScriptMessage.h"
 #include "Messages/DataStream.h"
-
 #include "GUI/RunScriptMessage.h"
 #include "GUI/PrintToConsoleMessage.h"
 
@@ -20,6 +19,20 @@ extern ECBase::ECString g_emptyString;
 Messages::ClassInfo GUI::SetCursorMessage::s_classInfo = {-1, 0};
 
 unsigned int GUI::SetCursorMessage::GetType::s_guard;
+
+#include "GUI/DragonAgeGUISystem.h"
+#include "CClientExoApp.h"
+#include "PopupData.h"
+#include "Graphics/IRenderableNode.h"
+#include "CCArea.h"
+#include "Messages/MessageFactoryRegistry.h"
+#include "GraphicsStructures/Object.h"
+#include "GraphicsStructures/ObjectNodeEmitter.h"
+#include "VfxManager.h"
+#include "CCVisualEffect.h"
+#include "CCCreature.h"
+#include "CAppearance.h"
+#include "CRules.h"
 
 // From src/GUI/0x005252A0_GUI_RunClientScriptMessage_RunClientScriptMessage.cpp
 // FUNCTION: 0x005252A0
@@ -46,6 +59,26 @@ GUI::RunScriptMessage::RunScriptMessage()
 // FUNCTION: 0x005253D0
 GUI::RunScriptMessage::RunScriptMessage(const RunScriptMessage &other) : GUIMessage(other), scriptText(other.scriptText)
 {
+}
+
+// From src/GUI/0x00525440_GUI_SetCursorMessage_SetCursorMessage.cpp
+// FUNCTION: 0x00525440
+GUI::SetCursorMessage::SetCursorMessage()
+{
+}
+
+// From
+// src/GUI/0x005254A0_GUI_SetCursorMessage_SetCursorMessage_constSetCursorMessage.cpp
+// FUNCTION: 0x005254A0
+GUI::SetCursorMessage::SetCursorMessage(const SetCursorMessage &other) : Messages::Message(other), text(other.text)
+{
+}
+
+// From src/GUI/0x00525510_GUI_PrintToConsoleMessage_Create.cpp
+// FUNCTION: 0x00525510
+void *GUI::PrintToConsoleMessage::Create()
+{
+    return new GUI::PrintToConsoleMessage(g_emptyString, 2, 5.0f);
 }
 
 // Read: the exe folds this body with GUI::GoToCodexMessage::Read (0x006092D0)
