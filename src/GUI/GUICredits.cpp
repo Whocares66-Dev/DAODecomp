@@ -21,6 +21,23 @@ extern template __declspec(noinline) std::wstring::~basic_string();
 extern CClientOptions *g_ClientOptions;
 extern const unsigned int DAT_00AF046C;
 
+template <>
+SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
+                     SmartData::ObserverNotification>::~Attribute();
+template <>
+SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
+                     SmartData::ObserverNotification>::
+    Attribute(const SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
+                                         SmartData::ObserverNotification> &);
+template <>
+SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage,
+                     SmartData::ObserverNotification>::~Attribute();
+template <>
+SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage,
+                     SmartData::ObserverNotification>::
+    Attribute(const SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage,
+                                         SmartData::ObserverNotification> &);
+
 // FUNCTION: 0x0071F620
 void GUI::GUICredits::Close()
 {
@@ -48,23 +65,26 @@ GUI::GUICredits::GUICredits(const GUICredits &other)
 {
 }
 
+template <>
+inline const wchar_t *std::basic_string<wchar_t, std::char_traits<wchar_t>, std::allocator<wchar_t> >::c_str() const
+{
+    return (_BUF_SIZE <= _Myres ? _Bx._Ptr : _Bx._Buf);
+}
+
+template <>
+inline std::basic_string<wchar_t, std::char_traits<wchar_t>, std::allocator<wchar_t> >::size_type std::basic_string<
+    wchar_t, std::char_traits<wchar_t>, std::allocator<wchar_t> >::size() const
+{
+    return _Mysize;
+}
+
 // FUNCTION: 0x0071F8B0
 unsigned GUI::GUICredits::CountNewlines(std::wstring *text)
 {
-    int *w = (int *)text;
-    const wchar_t *s;
-    if ((unsigned)w[6] >= 8)
-    {
-        s = (const wchar_t *)w[1];
-    }
-    else
-    {
-        s = (const wchar_t *)&w[1];
-    }
+    const wchar_t *s = text->c_str();
     unsigned r = 0;
     unsigned i = 0;
-    unsigned n = (unsigned)w[5];
-    n = n - 1;
+    unsigned n = (unsigned)text->size() - 1;
     if (n != 0)
     {
         do

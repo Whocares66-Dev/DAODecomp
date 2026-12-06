@@ -385,6 +385,20 @@ template <> int SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<GUI::Re
 
 // FUNCTION: 0x007269C0 SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::Recipe *> >::GetValue
 
+template <>
+inline SmartData::InternalStorage<ECBase::ECDynArray<GUI::Ingredient *> >::InternalStorage(
+    const ECBase::ECDynArray<GUI::Ingredient *> &initialValue)
+    : value(initialValue)
+{
+}
+
+template <>
+inline SmartData::InternalStorage<ECBase::ECDynArray<GUI::Recipe *> >::InternalStorage(
+    const ECBase::ECDynArray<GUI::Recipe *> &initialValue)
+    : value(initialValue)
+{
+}
+
 // FUNCTION: 0x00726A40 SmartData::Attribute<ECBase::ECDynArray<GUI::Ingredient *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
 // FUNCTION: 0x00726AC0 SmartData::Attribute<ECBase::ECDynArray<GUI::Ingredient *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Set

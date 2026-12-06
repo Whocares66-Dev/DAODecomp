@@ -2,6 +2,14 @@
 #include "GUI/GUIMain.h"
 #include "SmartData/TokenManager.h"
 
+template <>
+SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage,
+                     SmartData::ObserverNotification>::~Attribute();
+template <>
+SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::
+    Attribute(const SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage,
+                                         SmartData::ObserverNotification> &);
+
 namespace GUI
 {
 Messages::ClassInfo GUIMain::s_classInfo = {-1, 0};

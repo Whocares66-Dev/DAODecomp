@@ -45,6 +45,19 @@ extern GUI::ScaleformManager *g_scaleformManager;
 
 typedef SmartData::Attribute<FilteredGroupedItemView *, SmartData::IndexedPointerMemberLookup> ItemViewAttribute;
 
+template <>
+ECBase::ECString *SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
+                                       SmartData::ObserverNotification>::GetValueAddress();
+template <>
+SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
+                     SmartData::ObserverNotification>::~Attribute();
+template <>
+SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::
+    Attribute(const SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
+                                         SmartData::ObserverNotification> &);
+template <> ItemViewAttribute::~Attribute();
+template <> ItemViewAttribute::Attribute(const ItemViewAttribute &);
+
 template <> inline __declspec(noinline) FilteredGroupedItemView **ItemViewAttribute::GetValueAddress()
 {
     return &value;
@@ -230,6 +243,13 @@ void GUI::GUIInventory::OnShow()
             paperdoll->SetMode(0);
         }
     }
+}
+
+template <> inline unsigned int &ECBase::ECDynArray<unsigned int>::operator[](unsigned int n)
+{
+    if (n < InlineSize())
+        return CheckedAt(n);
+    return s_default;
 }
 
 // FUNCTION: 0x007315E0
@@ -619,6 +639,14 @@ void GUI::GUIInventory::RegisterClass()
     }
 }
 
+// FUNCTION: 0x00732280 MessageFactoryRegistry::RegisterText<PartyBackpackChangedMessage>
+// FUNCTION: 0x00732340 MessageFactoryRegistry::RegisterText<PartyPlotItemsChangedMessage>
+// FUNCTION: 0x00732400 MessageFactoryRegistry::RegisterText<ContainerChangedMessage>
+// FUNCTION: 0x007324C0 MessageFactoryRegistry::RegisterText<SelectedGUICharacterChangedMessage>
+// FUNCTION: 0x00732580 MessageFactoryRegistry::RegisterText<SetItemListFilterMessage>
+// FUNCTION: 0x00732640 MessageFactoryRegistry::RegisterText<ClearNewlyAcquiredFlagMessage>
+// FUNCTION: 0x00732700 MessageFactoryRegistry::RegisterText<SetBackpackSortMessage>
+
 // FUNCTION: 0x007327C0
 GUI::GUIInventory::GUIInventory(const GUIInventory &other)
     : GUIScene(other), paperdoll(other.paperdoll), n0C4(other.n0C4), n110(other.n110), n15C(other.n15C),
@@ -668,17 +696,3 @@ GUI::GUIInventory::GUIInventory()
     MessageFactoryRegistry::Get()->RegisterText<SetBackpackSortMessage>(L"SetBackpackSortMessage");
     heroSelected = 0;
 }
-
-// FUNCTION: 0x00732280 MessageFactoryRegistry::RegisterText<PartyBackpackChangedMessage>
-
-// FUNCTION: 0x00732340 MessageFactoryRegistry::RegisterText<PartyPlotItemsChangedMessage>
-
-// FUNCTION: 0x00732400 MessageFactoryRegistry::RegisterText<ContainerChangedMessage>
-
-// FUNCTION: 0x007324C0 MessageFactoryRegistry::RegisterText<SelectedGUICharacterChangedMessage>
-
-// FUNCTION: 0x00732580 MessageFactoryRegistry::RegisterText<SetItemListFilterMessage>
-
-// FUNCTION: 0x00732640 MessageFactoryRegistry::RegisterText<ClearNewlyAcquiredFlagMessage>
-
-// FUNCTION: 0x00732700 MessageFactoryRegistry::RegisterText<SetBackpackSortMessage>

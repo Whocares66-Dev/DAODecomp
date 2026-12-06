@@ -31,6 +31,13 @@ static __forceinline void RegisterRecordAttribute(SmartData::IAttribute *attribu
     attributes->SetMemberName(const_cast<ECBase::ECString *>(&name), hash);
 }
 
+// FUNCTION: 0x00735950
+template <>
+SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage,
+                     SmartData::ObserverNotification>::Attribute(const float &) throw()
+{
+}
+
 // FUNCTION: 0x0073BF30
 void GUI::GUICharacterRecord::Close()
 {
@@ -148,13 +155,6 @@ void GUI::GUICharacterRecord::OnShow()
 SmartData::SmartObject *GUI::GUICharacterRecord::Clone()
 {
     return new GUICharacterRecord(*this);
-}
-
-// FUNCTION: 0x00735950
-template <>
-SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage,
-                     SmartData::ObserverNotification>::Attribute(const float &) throw()
-{
 }
 
 // FUNCTION: 0x0073C440

@@ -73,6 +73,13 @@ template <class T> void *SmartData::PointerArrayMemberIteratorImpl<T>::GetValue(
     return PointerArrayAccess<T>::Get(view, index);
 }
 
+template <>
+inline SmartData::InternalStorage<ECBase::ECDynArray<GUI::GeneralScoreboardEntry *> >::InternalStorage(
+    const ECBase::ECDynArray<GUI::GeneralScoreboardEntry *> &initialValue)
+    : value(initialValue)
+{
+}
+
 // FUNCTION: 0x0072D3C0 SmartData::Attribute<ECBase::ECDynArray<GUI::GeneralScoreboardEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
 // FUNCTION: 0x0072D440

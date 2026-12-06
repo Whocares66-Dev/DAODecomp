@@ -15,29 +15,21 @@ inline Messages::Private::MessageHandler::MessageHandler()
 {
 }
 
-namespace Messages
-{
-namespace Private
-{
-// Use the specialization emitted by MemberFunctionMessageHandler.cpp.
-typedef MemberFunctionMessageHandler<GUI::GUIFadeToBlackLoading, FadeCompleteMessage,
-                                     &GUI::GUIFadeToBlackLoading::HandleMessage>
-    FadeHandler;
-
-template <> inline FadeHandler::MemberFunctionMessageHandler()
-{
-    typedef bool (GUI::GUIFadeToBlackLoading::*Callback)(const FadeCompleteMessage &);
-    Callback callback = &GUI::GUIFadeToBlackLoading::HandleMessage_FadeCompleteMessage;
-    memcpy(&handlerFn, &callback, sizeof(callback));
-}
-
-} // namespace Private
-
-} // namespace Messages
-
 #include "GUI/GUICustomLoading.h"
 #include "ECBase/ECString.h"
 #include "GUI/GUILoading.h"
+
+template <>
+SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
+                     SmartData::ObserverNotification>::~Attribute();
+template <>
+SmartData::Attribute<TlkString, SmartData::NoMemberLookup, SmartData::InternalStorage,
+                     SmartData::ObserverNotification>::~Attribute();
+template <>
+SmartData::Attribute<TlkString, SmartData::NoMemberLookup, SmartData::InternalStorage,
+                     SmartData::ObserverNotification>::
+    Attribute(const SmartData::Attribute<TlkString, SmartData::NoMemberLookup, SmartData::InternalStorage,
+                                         SmartData::ObserverNotification> &);
 
 Messages::ClassInfo FadeCompleteMessage::s_classInfo = {-1, 0};
 
@@ -86,6 +78,25 @@ bool GUI::GUIFadeToBlackLoading::HandleMessage_FadeCompleteMessage(const FadeCom
     fadeComplete = true;
     return true;
 }
+
+namespace Messages
+{
+namespace Private
+{
+typedef MemberFunctionMessageHandler<GUI::GUIFadeToBlackLoading, FadeCompleteMessage,
+                                     &GUI::GUIFadeToBlackLoading::HandleMessage>
+    FadeHandler;
+
+template <> inline FadeHandler::MemberFunctionMessageHandler()
+{
+    typedef bool (GUI::GUIFadeToBlackLoading::*Callback)(const FadeCompleteMessage &);
+    Callback callback = &GUI::GUIFadeToBlackLoading::HandleMessage_FadeCompleteMessage;
+    memcpy(&handlerFn, &callback, sizeof(callback));
+}
+
+} // namespace Private
+
+} // namespace Messages
 
 // FUNCTION: 0x007281C0
 void GUI::GUIFadeToBlackLoading::OnShow()
@@ -313,6 +324,8 @@ void GUI::GUIFadeToBlackLoading::RegisterClass()
     }
 }
 
+// FUNCTION: 0x00728E10 MessageFactoryRegistry::RegisterText<FadeCompleteMessage>
+
 // FUNCTION: 0x00728ED0
 GUI::GUIFadeToBlackLoading::GUIFadeToBlackLoading() : GUIScene(L"FadeToBlackLoading", L"load_fade", 8, 0, 0)
 {
@@ -321,5 +334,3 @@ GUI::GUIFadeToBlackLoading::GUIFadeToBlackLoading() : GUIScene(L"FadeToBlackLoad
     SmartData::TokenManager::Get()->RegisterToken(L"GUIFadeToBlackLoading", this);
     MessageFactoryRegistry::Get()->RegisterText<FadeCompleteMessage>(L"FadeCompleteMessage");
 }
-
-// FUNCTION: 0x00728E10 MessageFactoryRegistry::RegisterText<FadeCompleteMessage>

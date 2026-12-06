@@ -48,6 +48,13 @@ extern "C" void _ReadWriteBarrier();
 extern "C" void _ReadBarrier();
 #pragma intrinsic(_ReadBarrier)
 
+template <> inline unsigned int &ECBase::ECDynArray<unsigned int>::operator[](unsigned int n)
+{
+    if (n < InlineSize())
+        return CheckedAt(n);
+    return s_default;
+}
+
 static __forceinline int Minimum(int a, int b)
 {
     return a < b ? (_ReadWriteBarrier(), a) : (_ReadWriteBarrier(), b);

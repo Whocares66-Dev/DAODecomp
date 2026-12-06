@@ -84,59 +84,33 @@ Messages::ClassInfo GUIPRCDialogResultMessage::s_classInfo = {-1, 0};
 
 unsigned int GUIPRCDialogResultMessage::GetType::s_guard;
 
+template <>
+ECBase::ECString *SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
+                                       SmartData::ObserverNotification>::GetValueAddress();
+
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIContentManager, AddInDetailsMessage,
                                                         &GUI::GUIContentManager::HandleMessage>
     Handler_0x00723B20;
-
-template <> inline Handler_0x00723B20::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUIContentManager::HandleMessage_AddInDetailsMessage);
-}
 
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIContentManager, AddInEnableMessage,
                                                         &GUI::GUIContentManager::HandleMessage>
     Handler_0x00723BA0;
 
-template <> inline Handler_0x00723BA0::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUIContentManager::HandleMessage_AddInEnableMessage);
-}
-
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIContentManager, AddInDisableMessage,
                                                         &GUI::GUIContentManager::HandleMessage>
     Handler_0x00723C20;
-
-template <> inline Handler_0x00723C20::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUIContentManager::HandleMessage_AddInDisableMessage);
-}
 
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIContentManager, AddInStatusMessage,
                                                         &GUI::GUIContentManager::HandleMessage>
     Handler_0x00723CA0;
 
-template <> inline Handler_0x00723CA0::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUIContentManager::HandleMessage_AddInStatusMessage);
-}
-
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIContentManager, GoToRedeemCodeMessage,
                                                         &GUI::GUIContentManager::HandleMessage>
     Handler_0x00723D20;
 
-template <> inline Handler_0x00723D20::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUIContentManager::HandleMessage_GoToRedeemCodeMessage);
-}
-
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIContentManager, GUIPRCDialogResultMessage,
                                                         &GUI::GUIContentManager::HandleMessage>
     Handler_0x00723DA0;
-
-template <> inline Handler_0x00723DA0::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUIContentManager::HandleMessage_GUIPRCDialogResultMessage);
-}
 
 #pragma warning(disable : 4716)
 
@@ -649,6 +623,48 @@ bool GUI::GUIContentManager::HandleMessage_GoToRedeemCodeMessage(const ::GoToRed
         }
     }
     return true;
+}
+
+template <> inline Handler_0x00723B20::MemberFunctionMessageHandler()
+{
+    bool (GUI::GUIContentManager::*cb)(const AddInDetailsMessage &) =
+        &GUI::GUIContentManager::HandleMessage_AddInDetailsMessage;
+    memcpy(&handlerFn, &cb, sizeof(cb));
+}
+
+template <> inline Handler_0x00723BA0::MemberFunctionMessageHandler()
+{
+    bool (GUI::GUIContentManager::*cb)(const AddInEnableMessage &) =
+        &GUI::GUIContentManager::HandleMessage_AddInEnableMessage;
+    memcpy(&handlerFn, &cb, sizeof(cb));
+}
+
+template <> inline Handler_0x00723C20::MemberFunctionMessageHandler()
+{
+    bool (GUI::GUIContentManager::*cb)(const AddInDisableMessage &) =
+        &GUI::GUIContentManager::HandleMessage_AddInDisableMessage;
+    memcpy(&handlerFn, &cb, sizeof(cb));
+}
+
+template <> inline Handler_0x00723CA0::MemberFunctionMessageHandler()
+{
+    bool (GUI::GUIContentManager::*cb)(const AddInStatusMessage &) =
+        &GUI::GUIContentManager::HandleMessage_AddInStatusMessage;
+    memcpy(&handlerFn, &cb, sizeof(cb));
+}
+
+template <> inline Handler_0x00723D20::MemberFunctionMessageHandler()
+{
+    bool (GUI::GUIContentManager::*cb)(const GoToRedeemCodeMessage &) =
+        &GUI::GUIContentManager::HandleMessage_GoToRedeemCodeMessage;
+    memcpy(&handlerFn, &cb, sizeof(cb));
+}
+
+template <> inline Handler_0x00723DA0::MemberFunctionMessageHandler()
+{
+    bool (GUI::GUIContentManager::*cb)(const GUIPRCDialogResultMessage &) =
+        &GUI::GUIContentManager::HandleMessage_GUIPRCDialogResultMessage;
+    memcpy(&handlerFn, &cb, sizeof(cb));
 }
 
 // FUNCTION: 0x00723B20

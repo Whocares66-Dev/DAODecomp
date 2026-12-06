@@ -24,8 +24,20 @@ extern GUI::ScaleformManager *g_scaleformManager;
 
 Messages::ClassInfo GUI::GUIDebugOptions::s_classInfo = {-1, 0};
 
+template <>
+inline SmartData::InternalStorage<ECBase::ECDynArray<unsigned int> >::InternalStorage(
+    const ECBase::ECDynArray<unsigned int> &initialValue)
+    : value(initialValue)
+{
+}
+
 inline Messages::Private::MessageHandler::MessageHandler()
 {
+}
+
+bool GUI::GUIDebugOptions::HandleMessage(const TestMessage &)
+{
+    return true;
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIDebugOptions, TestMessage,
@@ -34,12 +46,8 @@ typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIDebugOptions, Te
 
 template <> inline TestHandler::MemberFunctionMessageHandler()
 {
-    SetHandlerFn(&GUI::GUIDebugOptions::HandleMessage);
-}
-
-bool GUI::GUIDebugOptions::HandleMessage(const TestMessage &)
-{
-    return true;
+    bool (GUI::GUIDebugOptions::*cb)(const TestMessage &) = &GUI::GUIDebugOptions::HandleMessage;
+    memcpy(&handlerFn, &cb, sizeof(cb));
 }
 
 // FUNCTION: 0x0072A470

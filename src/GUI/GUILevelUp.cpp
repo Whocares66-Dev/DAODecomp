@@ -34,6 +34,10 @@ unsigned int CharGenSelectLevelupClassMessage::GetType::s_guard;
 
 Messages::ClassInfo GUI::GUILevelUp::s_classInfo = {-1, 0};
 
+template <>
+unsigned int SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage,
+                                  SmartData::ObserverNotification>::Get() const throw();
+
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILevelUp, CharGenStartMessage,
                                                         &GUI::GUILevelUp::HandleMessage>
     StartHandler;
@@ -41,16 +45,6 @@ typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILevelUp, CharGen
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILevelUp, CharGenSelectLevelupClassMessage,
                                                         &GUI::GUILevelUp::HandleMessage>
     SelectClassHandler;
-
-template <> inline StartHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUILevelUp::HandleMessage_CharGenStartMessage);
-}
-
-template <> inline SelectClassHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUILevelUp::HandleMessage_CharGenSelectLevelupClassMessage);
-}
 
 static __forceinline void LinkGameMessage(unsigned int &guard, Messages::ClassInfo &info)
 {
@@ -231,6 +225,23 @@ bool GUILevelUp::HandleMessage_CharGenSelectLevelupClassMessage(const CharGenSel
     return true;
 }
 
+} // namespace GUI
+
+template <> inline StartHandler::MemberFunctionMessageHandler()
+{
+    bool (GUI::GUILevelUp::*cb)(const CharGenStartMessage &) = &GUI::GUILevelUp::HandleMessage_CharGenStartMessage;
+    memcpy(&handlerFn, &cb, sizeof(cb));
+}
+
+template <> inline SelectClassHandler::MemberFunctionMessageHandler()
+{
+    bool (GUI::GUILevelUp::*cb)(const CharGenSelectLevelupClassMessage &) =
+        &GUI::GUILevelUp::HandleMessage_CharGenSelectLevelupClassMessage;
+    memcpy(&handlerFn, &cb, sizeof(cb));
+}
+
+namespace GUI
+{
 // FUNCTION: 0x00733E90
 void GUILevelUp::RegisterHandler_CharGenStartMessage()
 {
@@ -283,6 +294,8 @@ void GUILevelUp::RegisterClass()
     }
 }
 
+// FUNCTION: 0x00734170 MessageFactoryRegistry::RegisterText<CharGenSelectLevelupClassMessage>
+
 // FUNCTION: 0x00734230
 GUILevelUp::GUILevelUp() : GUICharGenBase(L"LevelUp", 8)
 {
@@ -291,5 +304,3 @@ GUILevelUp::GUILevelUp() : GUICharGenBase(L"LevelUp", 8)
 }
 
 } // namespace GUI
-
-// FUNCTION: 0x00734170 MessageFactoryRegistry::RegisterText<CharGenSelectLevelupClassMessage>

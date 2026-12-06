@@ -16,7 +16,7 @@ void *PartyPlotItemsChangedMessage::GetType()
     if ((PartyPlotItemsChangedMessage::GetType::s_guard & 1) == 0)
     {
         PartyPlotItemsChangedMessage::GetType::s_guard = PartyPlotItemsChangedMessage::GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
+        Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
     }
     return &s_classInfo;
 }
@@ -35,7 +35,7 @@ void PartyPlotItemsChangedMessage::InitType()
     if ((GetType::s_guard & 1) == 0)
     {
         GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
+        Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
     }
 }
 
