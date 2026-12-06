@@ -3,6 +3,9 @@
 class CBWCBase
 {
   public:
+    CBWCBase()
+    {
+    }
     virtual int SetKey(void *key, unsigned int length, unsigned char *status) = 0;
     virtual int SetState(void *data, unsigned int length) = 0;
     virtual int GetStateSize(unsigned int *out) = 0;

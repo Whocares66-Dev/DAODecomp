@@ -278,8 +278,11 @@ void AddInsManager::Unlock()
         ReleaseMutex(addInsXmlMutex);
 }
 
-// FUNCTION: 0x005EDB60 std::vector<AddInXmlEntry>::size
-template std::vector<AddInXmlEntry>::size_type std::vector<AddInXmlEntry>::size() const;
+// FUNCTION: 0x005EDB60
+template <> std::vector<AddInXmlEntry>::size_type std::vector<AddInXmlEntry>::size() const
+{
+    return _Myfirst == 0 ? 0 : _Mylast - _Myfirst;
+}
 
 // FUNCTION: 0x005EDDE0
 void AddInRecord::CheckGameVersion()
@@ -445,12 +448,10 @@ AddInRecord *AddInsManager::Find(const ECBase::ECString &uid)
             {
                 break;
             }
-            // Reload the first entry after checking the array bounds.
-            AddInRecord *entry =
-                i < InlineSize() ? static_cast<AddInRecord *volatile &>(RawFirstRef()) + i : &s_default;
+            AddInRecord *entry = &(*this)[i];
             if (entry->w1c.EqualsNoCase(uid))
             {
-                result = i < InlineSize() ? static_cast<AddInRecord *volatile &>(RawFirstRef()) + i : &s_default;
+                result = &(*this)[i];
             }
             ++i;
         } while (i < GetCount());
@@ -1316,6 +1317,8 @@ bool AddInsManager::ApplyChanges()
     return true;
 }
 
+template <> void ECBase::ECDynArray<ECBase::ECString>::Clear(bool);
+
 // FUNCTION: 0x005F5B10
 int AddInsManager::ClassifyAddInFiles(ECBase::ECDynArray<ECBase::ECString> *out1,
                                       ECBase::ECDynArray<ECBase::ECString> *out2,
@@ -1692,7 +1695,19 @@ AddInsManager::~AddInsManager()
 
 // FUNCTION: 0x005F8D50 ECBase::ECDynArray<AddInRecord>::Clear
 
-// FUNCTION: 0x005F8ED0 ECBase::ECDynArray<AddInXmlEntry>::Clear
+// FUNCTION: 0x005F8ED0
+template <> void ECBase::ECDynArray<AddInXmlEntry>::Clear(bool release)
+{
+    if (release)
+    {
+        clear();
+        std::vector<AddInXmlEntry>().swap(*this);
+    }
+    else if (InlineSize() != 0)
+    {
+        resize(0);
+    }
+}
 
 // FUNCTION: 0x005F8FD0
 AddInsManager::AddInsManager() : ECBase::ECDynArray<AddInRecord>(0), records10(0), entries20(0)

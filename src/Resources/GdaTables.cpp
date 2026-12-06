@@ -220,7 +220,11 @@ bool __cdecl GdaTables::ComputeSyncPlacement(int table, int row, float *partnerP
     return ok;
 }
 
-// FUNCTION: 0x005CAA60 IdMap<ECBase::ECString, int>::Contains
+// FUNCTION: 0x005CAA60
+template <> bool IdMap<ECBase::ECString, int>::Contains(const int &id)
+{
+    return !map.empty() && map.find(id) != map.end();
+}
 
 static __forceinline int HasAnimNameKey(int key)
 {
@@ -228,7 +232,7 @@ static __forceinline int HasAnimNameKey(int key)
     if (!names.empty())
     {
         AnimNameMap::iterator end = names.end();
-        AnimNameMap::iterator found = names.lower_bound(key);
+        AnimNameMap::iterator found = names.find(key);
         if (found != end)
         {
             return 1;
