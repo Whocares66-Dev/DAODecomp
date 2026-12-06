@@ -191,25 +191,16 @@ typedef Messages::Private::MemberFunctionMessageHandler<Store, OpenStoreMessage,
 typedef Messages::Private::MemberFunctionMessageHandler<Store, CloseStoreMessage, &Store::HandleMessage>
     CloseStoreHandler;
 
-template <> inline BuyItemHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&Store::HandleMessage_BuyItemMessage);
-}
+template <> inline BuyItemHandler::MemberFunctionMessageHandler();
 
-template <> inline SellItemHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&Store::HandleMessage_SellItemMessage);
-}
+template <> inline SellItemHandler::MemberFunctionMessageHandler();
 
 template <> inline OpenStoreHandler::MemberFunctionMessageHandler()
 {
     SetHandlerFn(&Store::HandleMessage_OpenStoreMessage);
 }
 
-template <> inline CloseStoreHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&Store::HandleMessage_CloseStoreMessage);
-}
+template <> inline CloseStoreHandler::MemberFunctionMessageHandler();
 
 template __declspec(noinline) std::vector<CCItem *>::iterator std::vector<CCItem *>::insert(iterator, CCItem *const &);
 
@@ -651,14 +642,6 @@ bool Store::SellItem(CCCreature *creature, CCItem *item, int count)
     return false;
 }
 
-// FUNCTION: 0x007EC4F0
-Store::Store(const Store &source)
-    : CCObject(source), ItemPossessor(source), inventory(source.inventory), markUp(source.markUp),
-      markDown(source.markDown), money(source.money), maxBuyPrice(source.maxBuyPrice), willNotBuy(source.willNotBuy),
-      willOnlyBuy(source.willOnlyBuy)
-{
-}
-
 // From src/Save/0x007EC600_SaveSchema_MakeSTO1Template.cpp
 // FUNCTION: 0x007EC600
 unsigned int __cdecl SaveSchema::MakeSTO1Template(void *schema)
@@ -834,6 +817,11 @@ bool Store::BuyItem(CCCreature *creature, CCItem *item, int count)
     return false;
 }
 
+template <> inline SellItemHandler::MemberFunctionMessageHandler()
+{
+    SetHandlerFn(&Store::HandleMessage_SellItemMessage);
+}
+
 // FUNCTION: 0x007ED210
 void Store::RegisterHandler_SellItemMessage()
 {
@@ -852,6 +840,11 @@ void Store::RegisterHandler_SellItemMessage()
         SellItemMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     ((MessageRegistry *)this)->Register(StaticClassInfo(), &SellItemMessage::s_classInfo, h);
+}
+
+template <> inline CloseStoreHandler::MemberFunctionMessageHandler()
+{
+    SetHandlerFn(&Store::HandleMessage_CloseStoreMessage);
 }
 
 // FUNCTION: 0x007ED270
@@ -878,6 +871,14 @@ void Store::RegisterHandler_CloseStoreMessage()
 Store *Store::Clone()
 {
     return new Store(*this);
+}
+
+// FUNCTION: 0x007EC4F0
+Store::Store(const Store &source)
+    : CCObject(source), ItemPossessor(source), inventory(source.inventory), markUp(source.markUp),
+      markDown(source.markDown), money(source.money), maxBuyPrice(source.maxBuyPrice), willNotBuy(source.willNotBuy),
+      willOnlyBuy(source.willOnlyBuy)
+{
 }
 
 // FUNCTION: 0x007ED340
@@ -934,6 +935,11 @@ bool Store::HandleMessage_BuyItemMessage(const ::BuyItemMessage &message)
     }
     inventory.NotifyObservers();
     return result;
+}
+
+template <> inline BuyItemHandler::MemberFunctionMessageHandler()
+{
+    SetHandlerFn(&Store::HandleMessage_BuyItemMessage);
 }
 
 // FUNCTION: 0x007ED770
@@ -1021,14 +1027,14 @@ void Store::vf1C4()
 }
 
 // FUNCTION: 0x00AD3490 `dynamic initializer for 'DAT_00c38f74''
-// FUNCTION: 0x00AD8830 `dynamic atexit destructor for 'DAT_00c38f74''
-MapWithDescriptor DAT_00c38f74((LocString()));
 // FUNCTION: 0x00AD34C0 `dynamic initializer for 'DAT_00c38fac''
-// FUNCTION: 0x00AD8840 `dynamic atexit destructor for 'DAT_00c38fac''
-MapWithDescriptor DAT_00c38fac((LocString()));
 // FUNCTION: 0x00AD34F0 `dynamic initializer for 'DAT_00c38fe4''
-// FUNCTION: 0x00AD8850 `dynamic atexit destructor for 'DAT_00c38fe4''
-MapWithDescriptor DAT_00c38fe4((LocString()));
 // FUNCTION: 0x00AD3520 `dynamic initializer for 'DAT_00c3901c''
-// FUNCTION: 0x00AD8860 `dynamic atexit destructor for 'DAT_00c3901c''
+MapWithDescriptor DAT_00c38f74((LocString()));
+MapWithDescriptor DAT_00c38fac((LocString()));
+MapWithDescriptor DAT_00c38fe4((LocString()));
 MapWithDescriptor DAT_00c3901c((LocString()));
+// FUNCTION: 0x00AD8830 `dynamic atexit destructor for 'DAT_00c38f74''
+// FUNCTION: 0x00AD8840 `dynamic atexit destructor for 'DAT_00c38fac''
+// FUNCTION: 0x00AD8850 `dynamic atexit destructor for 'DAT_00c38fe4''
+// FUNCTION: 0x00AD8860 `dynamic atexit destructor for 'DAT_00c3901c''
