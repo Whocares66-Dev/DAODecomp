@@ -40,26 +40,7 @@ template <> inline GWeakPtr<GFxASCharacter>::operator GPtr<GFxASCharacter>()
 #include "gfx/GFxFunction.h"
 #include "gfx/GFxObjectProto.h"
 
-template <>
-inline __declspec(noinline) void GTL::ghash_set<GFxSharedStateImpl::StatePtr,
-                                                GFxSharedStateImpl::StatePtrHashOp>::check_expand()
-{
-    if (pTable == NULL)
-    {
-        set_raw_capacity(GFC_HASH_MIN_SIZE);
-    }
-    else if (pTable->EntryCount * 5 > (pTable->SizeMask + 1) * 4)
-    {
-        set_raw_capacity((pTable->SizeMask + 1) * 2);
-    }
-}
-
 bool FUN_0090C600(GFxString *path);
-
-typedef GTL::ghash<GFxEventId, GTL::garray<GASValue>, GFxEventIdHashFunctor>::container GFxEventHandlerSet;
-
-// The exe calls check_expand out of line here (0x0097F560, defined in GFxASCharacter.cpp).
-template <> void GFxEventHandlerSet::check_expand();
 
 #include "gfx/GFxConstShapeWithStyles.h"
 #include "gfx/GCompoundShape.h"
@@ -2312,7 +2293,6 @@ template void GASStringHash<GFxMovieRoot::StickyVarNode *>::container::remove_al
 // FUNCTION: 0x00953840 std::ghashset_entry::ghashset_entry
 
 // FUNCTION: 0x00953890 std::ghash_set<GFxMovieRoot::StickyVarNode>::set_raw_capacity
-template void GASStringHash<GFxMovieRoot::StickyVarNode *>::container::set_raw_capacity(size_t);
 
 GFxMovieDef *GFxMovieRoot::GetMovieDef() const
 {
@@ -2819,9 +2799,6 @@ bool IsCharacterKeyboardFocused(const GFxMovieRoot &root, const GFxASCharacter *
 #pragma inline_depth()
 // From src/ThirdParty_Scaleform/0x00955160_FUN_00955160.cpp
 // FUNCTION: 0x00955160 std::ghash_set<std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>::node_hashf,std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>::node_hashf> >::add<std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor> >
-template void GASStringHash<GFxMovieRoot::StickyVarNode *>::container::add<
-    GTL::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor> >(
-    const GTL::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor> &, size_t);
 
 // FUNCTION: 0x009552A0 GFxLoadQueueEntryMT::`scalar deleting destructor'
 
@@ -2996,9 +2973,6 @@ void GFxMovieRoot::AddTopmostLevelCharacter(GFxCharacter *pch)
 
 // From src/ThirdParty_Scaleform/0x00955C70_FUN_00955C70.cpp
 // FUNCTION: 0x00955C70 std::ghash_set<std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>::node_hashf,std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>::node_hashf> >::add<std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>::node_ref>
-template void GASStringHash<GFxMovieRoot::StickyVarNode *>::container::add<
-    GTL::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_ref>(
-    const GTL::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_ref &, size_t);
 
 // FUNCTION: 0x00955E30
 void GFxMovieRoot::LoadVars(GFxLoadQueueEntry *pentry, GFxLoadStates *pls, const GFxString &data, SInt fileLen)

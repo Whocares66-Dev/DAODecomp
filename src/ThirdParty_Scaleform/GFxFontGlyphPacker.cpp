@@ -52,7 +52,6 @@ template void GPodBVector<GRectPacker::RectType, 8>::allocateBlock(unsigned);
 
 // FUNCTION: 0x009796E0 std::garray<GFxFontGlyphPacker::GlyphInfo>::resize_impl
 // FUNCTION: 0x00979750 std::ghash_set::set_raw_capacity
-template void GFxFontGlyphPacker::GlyphGeometryHashType::container::set_raw_capacity(size_t);
 
 // FUNCTION: 0x009798A0 std::ghash_set<std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey,unsigned int,GFxFontGlyphPacker::GlyphGeometryKey>,std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey,unsigned int,GFxFontGlyphPacker::GlyphGeometryKey>::node_hashf,std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey,unsigned int,GFxFontGlyphPacker::GlyphGeometryKey>::node_althashf,std::ghashset_entry<std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey,unsigned int,GFxFontGlyphPacker::GlyphGeometryKey>,std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey,unsigned int,GFxFontGlyphPacker::GlyphGeometryKey>::node_hashf> >::find_index_core<GFxFontGlyphPacker::GlyphGeometryKey>
 
@@ -150,9 +149,6 @@ void GFxFontGlyphPacker::generateTextures(GTL::garray<GlyphInfo> *glyphs, UInt n
 template void GPodBVector<GRectPacker::RectType, 8>::add(const GRectPacker::RectType &);
 
 // FUNCTION: 0x00979F50 std::ghash_set::add
-template void GFxFontGlyphPacker::GlyphGeometryHashType::container::add<
-    GTL::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, UInt, GFxFontGlyphPacker::GlyphGeometryKey> >(
-    const GTL::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, UInt, GFxFontGlyphPacker::GlyphGeometryKey> &, size_t);
 
 // From src/ThirdParty_Scaleform/0x0097A0B0_FUN_0097A0B0.cpp
 // FUNCTION: 0x0097A0B0 GRectPacker::AddRect
@@ -253,10 +249,6 @@ UInt GFxFontGlyphPacker::packGlyphRects(GTL::garray<GlyphInfo> *glyphs)
 // FUNCTION: 0x0097A6B0 std::garray_base<GFxFontGlyphPacker::GlyphInfo,std::garray<GFxFontGlyphPacker::GlyphInfo> >::push_back
 
 // FUNCTION: 0x0097A6E0 std::ghash_set::add<node_ref>
-template void GFxFontGlyphPacker::GlyphGeometryHashType::container::add<
-    GTL::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, UInt, GFxFontGlyphPacker::GlyphGeometryKey>::node_ref>(
-    const GTL::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, UInt, GFxFontGlyphPacker::GlyphGeometryKey>::node_ref &,
-    size_t);
 
 // FUNCTION: 0x0097A850 std::ghash<GFxFontGlyphPacker::GlyphGeometryKey,unsigned int,GFxFontGlyphPacker::GlyphGeometryKey,std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey,unsigned int,GFxFontGlyphPacker::GlyphGeometryKey>,std::ghashset_cached_entry<GFxFontGlyphPacker::GlyphGeometryKey,GFxFontGlyphPacker::GlyphGeometryKey> >::get
 

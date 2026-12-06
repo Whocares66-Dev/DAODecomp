@@ -178,14 +178,6 @@ static __forceinline UInt HashFormatWords(const UInt (&words)[4], UInt size)
     return hash;
 }
 
-struct Val8
-{
-    int unk0;
-    GPtr<GRefCountBaseImpl> unk4;
-};
-
-typedef GASStringHash<Val8> MyHash;
-
 #include "GFxTextKeyMap.h"
 
 class GFxASCharacter;
@@ -2490,12 +2482,7 @@ GFxTextKeyMap *GFxTextKeyMap::InitWindowsKeyMap()
 // FUNCTION: 0x00927130 GRangeDataArray<GFxEditTextCharacter::CSSHolder::UrlZone>::Iterator::Remove
 
 // From src/ThirdParty_Scaleform/0x009272E0_FUN_009272E0.cpp
-// FUNCTION: 0x009272E0 std::ghash_set<std::ghash_node<GASString,Val8,GASStringHashFunctor>,std::ghash_node<GASString,Val8,GASStringHashFunctor>::node_hashf,std::ghash_node<GASString,Val8,GASStringHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GASString,Val8,GASStringHashFunctor>,std::ghash_node<GASString,Val8,GASStringHashFunctor>::node_hashf> >::add<std::ghash_node<GASString,Val8,GASStringHashFunctor> >
-void Emit_009272E0(MyHash *h, const GASString &k, const Val8 &v)
-{
-    h->add(k, v);
-    h->set_capacity(16);
-}
+// FUNCTION: 0x009272E0 std::ghash_set<std::ghash_node<GASString,GASLazyClassFactory,GASStringHashFunctor>,std::ghash_node<GASString,GASLazyClassFactory,GASStringHashFunctor>::node_hashf,std::ghash_node<GASString,GASLazyClassFactory,GASStringHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GASString,GASLazyClassFactory,GASStringHashFunctor>,std::ghash_node<GASString,GASLazyClassFactory,GASStringHashFunctor>::node_hashf> >::add<std::ghash_node<GASString,GASLazyClassFactory,GASStringHashFunctor> >
 
 // FUNCTION: 0x00927410 GASEnvironment::Drop1
 

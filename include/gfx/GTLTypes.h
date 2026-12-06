@@ -1027,7 +1027,7 @@ class ghash_set
         return pTable == NULL ? 0 : (UPInt)pTable->EntryCount;
     }
 
-    GINLINE void check_expand()
+    inline void check_expand()
     {
         if (pTable == NULL)
         {

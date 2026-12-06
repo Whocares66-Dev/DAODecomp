@@ -354,7 +354,6 @@ void GASObject::VisitMembers(GASStringContext *psc, MemberVisitor *pvisitor, UIn
 
 // GASObject's watchpoints (GASStringHash<Watchpoint>).
 // FUNCTION: 0x0099BFB0 std::ghash_set<std::ghash_node<GASString,GASObject::Watchpoint,GASStringHashFunctor> >::set_raw_capacity
-template void GASObject::WatchpointHash::container::set_raw_capacity(size_t);
 
 // FUNCTION: 0x0099C120 std::ghash_set<std::ghash_node<GASString,GASMember,GASStringHashFunctor>,std::ghash_node<GASString,GASMember,GASStringHashFunctor>::node_hashf,std::ghash_node<GASString,GASMember,GASStringHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GASString,GASMember,GASStringHashFunctor>,std::ghash_node<GASString,GASMember,GASStringHashFunctor>::node_hashf> >::add<std::ghash_node<GASString,GASMember,GASStringHashFunctor> >
 
@@ -367,7 +366,6 @@ template bool GTL::ghash_uncached<GASString, GASMember, GASStringHashFunctor>::b
 // FUNCTION: 0x0099C2F0 std::ghash_set<std::ghash_node<GASString,GASMember,GASStringHashFunctor>,std::ghash_node<GASString,GASMember,GASStringHashFunctor>::node_hashf,std::ghash_node<GASString,GASMember,GASStringHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GASString,GASMember,GASStringHashFunctor>,std::ghash_node<GASString,GASMember,GASStringHashFunctor>::node_hashf> >::add<std::ghash_node<GASString,GASMember,GASStringHashFunctor>::node_ref>
 
 // FUNCTION: 0x0099C470 std::ghash_set::add
-template void WatchpointHashContainer::add<WatchpointHashNode>(const WatchpointHashNode &, size_t);
 
 // FUNCTION: 0x0099C5A0
 bool GASObject::GetMemberRaw(GASStringContext *psc, const GASString &name, GASValue *val)
@@ -480,9 +478,6 @@ template void GASObject::MemberHash::container::set<
 extern const GASNameFunction g_gasObjectFunctionTable[];
 
 // FUNCTION: 0x0099CA40 std::ghash_set::add
-template void GASObject::WatchpointHash::container::add<
-    GTL::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_ref>(
-    const GTL::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_ref &, size_t);
 
 // FUNCTION: 0x0099CBE0
 GASObject::GASObject(GASStringContext *psc) : pWatchpoints(0), ArePropertiesSet(false)

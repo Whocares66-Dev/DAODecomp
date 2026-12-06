@@ -17,20 +17,6 @@
 
 typedef GTL::garray_base<GPtr<GFxMovieDefImpl>, GTL::garray<GPtr<GFxMovieDefImpl> > > GFxMovieDefImplPtrArrayBase;
 
-template <>
-inline __declspec(noinline) void GTL::ghash_set<GFxSharedStateImpl::StatePtr,
-                                                GFxSharedStateImpl::StatePtrHashOp>::check_expand()
-{
-    if (pTable == NULL)
-    {
-        set_raw_capacity(GFC_HASH_MIN_SIZE);
-    }
-    else if (pTable->EntryCount * 5 > (pTable->SizeMask + 1) * 4)
-    {
-        set_raw_capacity((pTable->SizeMask + 1) * 2);
-    }
-}
-
 typedef GTL::ghash_uncached<GFxResourceId, GFxResourceHandle, GFxResourceId::HashOp>::container MovieResourceSet;
 
 typedef GTL::ghash_node<GFxResourceId, GFxResourceHandle, GFxResourceId::HashOp> MovieResourceNode;
@@ -929,20 +915,6 @@ template ptrdiff_t MovieResourceSet::find_index_core<GFxResourceId>(const GFxRes
 template ptrdiff_t MovieExportTable::container::find_index_core<GFxResourceId>(const GFxResourceId &, size_t) const;
 
 template ptrdiff_t MovieExportTable::container::find_index_alt<GFxResourceId>(const GFxResourceId &) const;
-
-template void MovieResourceSet::set_raw_capacity(size_t);
-
-template void MovieExportTable::container::set_raw_capacity(size_t);
-
-template void MovieResourceSet::add<MovieResourceNode>(const MovieResourceNode &, size_t);
-
-template void MovieResourceSet::add<MovieResourceNode::node_ref>(const MovieResourceNode::node_ref &, size_t);
-
-template void MovieExportTable::container::add<MovieExportNode>(const MovieExportNode &, size_t);
-
-template void MovieExportTable::container::add<MovieExportNode::node_ref>(const MovieExportNode::node_ref &, size_t);
-
-template void MovieExportTable::container::set<MovieExportNode::node_ref>(const MovieExportNode::node_ref &);
 
 // FUNCTION: 0x00918430
 GFxMovieDefImpl::~GFxMovieDefImpl()

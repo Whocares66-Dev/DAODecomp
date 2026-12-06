@@ -221,18 +221,14 @@ template void GAlg::QuickSort<GPodBVector<GFxFontCompactor::KerningPairType, 6>,
 // The contour and glyph key hashes have the same layout; the linker keeps
 // one add for both.
 // FUNCTION: 0x009D7F40 std::ghash_set<GFxFontCompactor::ContourKeyType>::add
-template void GFxFontCompactor::ContourHashType::add<GFxFontCompactor::ContourKeyType>(
-    const GFxFontCompactor::ContourKeyType &, size_t);
 
 // Inserts a two-byte value into a chained hash table.
 // From src/ThirdParty_Scaleform/0x009D8080_FUN_009D8080.cpp
 // FUNCTION: 0x009D8080 std::ghash_set<unsigned short>::add
-template void GTL::ghash_set<UInt16>::add<UInt16>(const UInt16 &, size_t);
 
 // Hash-table lookup: walks the chain of entries starting at slot idx.
 // From src/ThirdParty_Scaleform/0x009D8190_FUN_009D8190.cpp
 // FUNCTION: 0x009D8190 std::ghash_set<unsigned short>::find_index_core
-template SPInt GTL::ghash_set<UInt16>::find_index_core<UInt16>(const UInt16 &, size_t) const;
 
 // From src/ThirdParty_Scaleform/0x009D81E0_FUN_009D81E0.cpp
 // FUNCTION: 0x009D81E0
@@ -296,7 +292,6 @@ void GFxFontCompactor::SetFontMetrics(int ascent, int descent, int leading)
 // Hashes two bytes in reverse order and inserts into the U16 hash table.
 // From src/ThirdParty_Scaleform/0x009D83A0_FUN_009D83A0.cpp
 // FUNCTION: 0x009D83A0 std::ghash_set<unsigned short>::add
-template void GTL::ghash_set<UInt16>::add(const UInt16 &);
 
 // FUNCTION: 0x009D83D0 std::ghash_set<unsigned short>::find_index<unsigned short>
 
@@ -304,7 +299,6 @@ template void GTL::ghash_set<UInt16>::add(const UInt16 &);
 // FUNCTION: 0x009D86C0 std::ghash_set<GFxFontCompactor::ContourKeyType,GFxFontCompactor::ContourKeyType,GFxFontCompactor::ContourKeyType,std::ghashset_cached_entry<GFxFontCompactor::ContourKeyType,GFxFontCompactor::ContourKeyType> >::find_index_core<GFxFontCompactor::ContourKeyType>
 // FUNCTION: 0x009D9A30 std::ghash_set<GFxFontCompactor::GlyphKeyType,GFxFontCompactor::GlyphKeyType,GFxFontCompactor::GlyphKeyType,std::ghashset_cached_entry<GFxFontCompactor::GlyphKeyType,GFxFontCompactor::GlyphKeyType> >::find_index_core<GFxFontCompactor::GlyphKeyType>
 // FUNCTION: 0x009D8570 std::ghash_set<unsigned short>::set_raw_capacity
-template void GTL::ghash_set<UInt16>::set_raw_capacity(size_t);
 
 // FUNCTION: 0x009D8730
 GFxFontCompactor::GFxFontCompactor(ContainerType *container) : Encoder(*container), Decoder(*container)

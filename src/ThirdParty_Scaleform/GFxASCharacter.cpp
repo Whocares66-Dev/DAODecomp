@@ -1381,8 +1381,6 @@ bool (GASStringHash<SByte>::*EmitGASStringHashGetCaseCheck())(const GASString &,
 // GASStringHash<SByte> (GASGlobalContext::StandardMemberMap's type): inserts a
 // key and value with their hash.
 // FUNCTION: 0x0097EB00 std::ghash_set::add
-template void GASStringHash<SByte>::container::add<GTL::ghash_node<GASString, SByte, GASStringHashFunctor>::node_ref>(
-    const GTL::ghash_node<GASString, SByte, GASStringHashFunctor>::node_ref &, size_t);
 
 // FUNCTION: 0x0097EC80 std::ghashset_entry<std::ghash_node<GFxEventId,std::garray<GASValue>,GFxEventIdHashFunctor>,std::ghash_node<GFxEventId,std::garray<GASValue>,GFxEventIdHashFunctor>::node_hashf>::ghashset_entry<std::ghash_node<GFxEventId,std::garray<GASValue>,GFxEventIdHashFunctor>,std::ghash_node<GFxEventId,std::garray<GASValue>,GFxEventIdHashFunctor>::node_hashf>
 
@@ -1649,9 +1647,6 @@ Record g_gfxStandardMemberTable[] = {{"_x", 0, true},
 // FUNCTION: 0x0097F560 std::ghash_set<std::ghash_node<GFxEventId,std::garray<GASValue>,GFxEventIdHashFunctor>,std::ghash_node<GFxEventId,std::garray<GASValue>,GFxEventIdHashFunctor>::node_hashf,std::ghash_node<GFxEventId,std::garray<GASValue>,GFxEventIdHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GFxEventId,std::garray<GASValue>,GFxEventIdHashFunctor>,std::ghash_node<GFxEventId,std::garray<GASValue>,GFxEventIdHashFunctor>::node_hashf> >::check_expand
 
 // FUNCTION: 0x0097F5A0 std::ghash_set::add
-template void EventHandlersHash::container::add<
-    GTL::ghash_node<GFxEventId, GTL::garray<GASValue>, GFxEventIdHashFunctor>::node_ref>(
-    const GTL::ghash_node<GFxEventId, GTL::garray<GASValue>, GFxEventIdHashFunctor>::node_ref &, size_t);
 
 // FUNCTION: 0x0097F7A0
 GFxASCharacter::GFxASCharacter(GFxMovieDefImpl *pbindingDefImpl, GFxASCharacter *pparent, GFxResourceId id)

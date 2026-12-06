@@ -145,7 +145,6 @@ bool operator==(GASStringNode *nodeArg, const GASStringKey &strArg)
 bool operator==(GASStringNode *node, const GASStringKey &key);
 
 // FUNCTION: 0x0097FED0 std::ghash_set<GASStringKey>::find_index_core
-template ptrdiff_t GASStringNodeHash::base_class::find_index_core<GASStringKey>(const GASStringKey &, size_t) const;
 
 // FUNCTION: 0x0097FF40 GASStringManager::FreeStringNode
 
@@ -160,13 +159,10 @@ void GASStringManager::SetLeakReportLog(GFxLog *logArg, const char *filenameArg)
 
 // From src/ThirdParty_Scaleform/0x0097FFD0_FUN_0097FFD0.cpp
 // FUNCTION: 0x0097FFD0 std::ghash_set::remove_alt
-template void GASStringNodeHash::base_class::remove_alt<GASStringNode *>(GASStringNode *const &);
 
 // FUNCTION: 0x00980080 std::ghash_set::add
-template void GASStringNodeHash::base_class::add<GASStringNode *>(GASStringNode *const &, size_t);
 
 // FUNCTION: 0x00980180 std::ghash_set<GASStringNode>::set_raw_capacity
-template void GASStringNodeHash::base_class::set_raw_capacity(size_t);
 
 // FUNCTION: 0x009802B0
 void GASStringNode::ReleaseNode()

@@ -20,8 +20,6 @@ const char *GFxResourceLib::ResourceSlot::GetError() const
 
 // From src/ThirdParty_Scaleform/0x0090B250_FUN_0090B250.cpp
 // FUNCTION: 0x0090B250 std::ghash_set::find_index_core
-template ptrdiff_t GTL::ghash_set<GFxResourceWeakLib::ResourceNode, GFxResourceWeakLib::ResourceNode::HashOp>::
-    find_index_core<GFxResourceKey>(const GFxResourceKey &, size_t) const;
 
 // FUNCTION: 0x0090B2B0 std::ghash_set<GFxResource *,GFxResourceLib::GFxResourcePtrHashFunc,GFxResourceLib::GFxResourcePtrHashFunc,std::ghashset_entry<GFxResource *,GFxResourceLib::GFxResourcePtrHashFunc> >::find_index_core<GFxResource *>
 
@@ -47,15 +45,8 @@ GFxResourceLib::ResourceSlot::ResourceSlot(GFxResourceWeakLib *plib, const GFxRe
 
 // From src/ThirdParty_Scaleform/0x0090B620_FUN_0090B620.cpp
 // FUNCTION: 0x0090B620 std::ghash_set::add
-template void GTL::ghash_set<
-    GFxResource *, GFxResourceLib::GFxResourcePtrHashFunc, GFxResourceLib::GFxResourcePtrHashFunc,
-    GTL::ghashset_entry<GFxResource *, GFxResourceLib::GFxResourcePtrHashFunc> >::add<GFxResource *>(GFxResource *const
-                                                                                                         &,
-                                                                                                     size_t);
 
 // FUNCTION: 0x0090B720 remove_alt
-template void GTL::ghash_set<GFxResource *, GFxResourceLib::GFxResourcePtrHashFunc>::remove_alt<GFxResource *>(
-    GFxResource *const &);
 
 // Shares 0x00419120 with GRefCountImpl_AddRefThreadSafe via /OPT:ICF.
 void GFxResource::AddRef()
@@ -119,8 +110,6 @@ GFxResource *GFxResourceLib::BindHandle::WaitForResolve()
 
 // From src/ThirdParty_Scaleform/0x0090BA30_FUN_0090BA30.cpp
 // FUNCTION: 0x0090BA30 std::ghash_set<GFxResourceWeakLib::ResourceNode,GFxResourceWeakLib::ResourceNode::HashOp,GFxResourceWeakLib::ResourceNode::HashOp,std::ghashset_cached_entry<GFxResourceWeakLib::ResourceNode,GFxResourceWeakLib::ResourceNode::HashOp> >::set_raw_capacity
-template void GTL::ghash_set<GFxResourceWeakLib::ResourceNode,
-                             GFxResourceWeakLib::ResourceNode::HashOp>::set_raw_capacity(size_t);
 
 // FUNCTION: 0x0090BB60
 void GFxResource::Release()
