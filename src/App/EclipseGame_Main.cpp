@@ -1581,7 +1581,7 @@ bool EclipseGame::ShutdownInput()
 // FUNCTION: 0x00407230 SmartData::Attribute<ECBase::ECHashMap<unsigned int,SmartData::IAttribute *,ECBase::ECHashParams<unsigned int> >,SmartData::NamedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SmartData[::IAttribute]::HasMember
 
 // FUNCTION: 0x00407290
-void *SmartData::Attribute<
+inline void *SmartData::Attribute<
     ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int> >,
     SmartData::NamedMemberLookup>::CreateMemberIterator()
 {
