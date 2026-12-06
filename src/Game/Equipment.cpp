@@ -3,10 +3,7 @@
 
 #include "PCH/GamePCH.h"
 #include "Equipment.h"
-#include "CCCreature.h"
-#include "CreatureAbilities.h"
 #include "CClientOptions.h"
-#include "CodexEntry.h"
 #include "Gff4/BlockRef.h"
 #include "Gff4/Template.h"
 #include "CCItem.h"
@@ -151,8 +148,6 @@ static __forceinline ItemLocation *EqSet1Arg(Equipment *eq)
     }
     return (ItemLocation *)&ECBase::ECDynArray<EquipmentSet>::s_default;
 }
-
-ECBase::ECDynArray<void *> DirtyFlaggable::s_registry;
 
 // FUNCTION: 0x007970D0
 bool Equipment::CanAdd(CCItem *item, const ItemLocationKey &location)

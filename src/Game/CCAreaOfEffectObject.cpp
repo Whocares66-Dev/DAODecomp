@@ -58,6 +58,20 @@ static __forceinline void *AsAbilityArg(const unsigned int &abilityId)
     return reinterpret_cast<void *>(abilityId);
 }
 
+#include "Gff4/BlockRef.h"
+#include "Gff4/FieldIds.h"
+
+struct __declspec(align(16)) AlignedVec4
+{
+    union {
+        struct
+        {
+            float x, y, z, w;
+        };
+        __m128 v;
+    };
+};
+
 static __forceinline Math::Vector4f Difference(const Math::Vector4f &a, const Math::Vector4f &b)
 {
     Math::Vector4f result;
@@ -65,101 +79,7 @@ static __forceinline Math::Vector4f Difference(const Math::Vector4f &a, const Ma
     return result;
 }
 
-#include "LodManager.h"
-#include "CVirtualMachine.h"
-#include "VfxManager.h"
-#include "SubActionPool.h"
-#include "Eclipse/IGraphicsInternal.h"
-
-extern Eclipse::IGraphicsInternal *g_graphics;
-
-extern CClientOptions *g_ClientOptions;
-
-extern const unsigned char DAT_00B59407;
-
-extern unsigned char g_objectGlowEnabled;
-
-#include "WideStringStream.h"
-#include "Gff4/FieldIds.h"
-
-template __declspec(noinline)
-WideStringStream &WideStringStream::operator<< <unsigned long>(unsigned long); // 0x00705A30
-
-namespace
-{
-class ScopedVisualEffectParams : public VisualEffectParams
-{
-  public:
-    ScopedVisualEffectParams()
-    {
-        f0 = 0;
-        owner = -1;
-        scale = 1.0f;
-        tint = 0;
-    }
-    ~ScopedVisualEffectParams()
-    {
-        ReleaseTint();
-    }
-};
-
-} // namespace
-
-extern "C" void __cdecl _invalid_parameter_noinfo();
-
-namespace Lod
-{
-unsigned char __cdecl IsModelLevelAtMost2(void *object);
-
-}
-
-extern LodManager g_lodManager;
-
-typedef ECBase::ECList<Command *>::Cursor CommandCursor;
-
-namespace std
-{
-template __declspec(noinline) void list<unsigned int>::pop_front();
-
-} // namespace std
-
-bool IsLogSuppressed();
-
-namespace std
-{
-template __declspec(noinline) void list<SubAction *>::push_front(SubAction *const &);
-
-template __declspec(noinline) void list<SubAction *>::push_back(SubAction *const &);
-
-} // namespace std
-
-void *operator new(unsigned int size);
-
-void operator delete(void *p);
-
 extern CClientExoApp *g_clientExoApp;
-
-extern CVirtualMachine *g_pVirtualMachine;
-
-extern "C" __declspec(noalias) void __cdecl _invalid_parameter_noinfo();
-
-extern ECBase::ECString g_emptyString;
-
-template __declspec(noinline) __declspec(noalias) std::pair<std::list<Command *>::iterator, bool>::pair();
-
-template <> __declspec(noalias) Command **ECBase::ECList<Command *>::GetFirst(Cursor *cursor);
-
-template <> __declspec(noalias) Command **ECBase::ECList<Command *>::GetNext_0xC(Cursor *cursor);
-
-static __forceinline Command *&ReadCurrentCommand(Core::ListQueue<Command *> &queue,
-                                                  const ECBase::ECList<Command *>::Cursor *__restrict position)
-{
-    if (position->second)
-    {
-        return *position->first;
-    }
-    return queue.defaultValue;
-}
 
 // FUNCTION: 0x007E45E0
 void CCAreaOfEffectObject::FreeStateBuffers()
@@ -216,12 +136,13 @@ void CCAreaOfEffectObject::SetCreatorId(unsigned int creatorId)
 // FUNCTION: 0x007E4730
 void CCAreaOfEffectObject::CornerFromLocal(__m128 *base, const Quaternion *q, float x, float y, __m128 *out)
 {
-    Math::Vector4f v;
-    Math::Vector4f r;
+    AlignedVec4 v;
+    AlignedVec4 r;
     v.x = x;
     v.y = y;
     v.z = 0.0f;
-    Math::Vector4f *rot = Quaternion::RotateVector(&r, q, &AsVector3(v));
+    AlignedVec4 *rot = reinterpret_cast<AlignedVec4 *>(
+        Quaternion::RotateVector(reinterpret_cast<Vector3 *>(&r), q, reinterpret_cast<const Vector3 *>(&v)));
     __m128 sum = _mm_add_ps(*base, rot->v);
     *out = sum;
 }

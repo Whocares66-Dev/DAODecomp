@@ -1,26 +1,11 @@
 #include "PCH/GamePCH.h"
 #include "CreatureAbilities.h"
-#include "AbilityInstance.h"
-#include "SmartData/Attribute.h"
-#include "ECBase/ECString.h"
 #include "CClientExoApp.h"
-#include "CCCreature.h"
-#include "CCCreatureStats.h"
 #include "CCModule.h"
-#include "C2DASource.h"
-#include "CRules.h"
-#include "GdaStore.h"
 #include "Gff4/BlockRef.h"
-#include "Gff4/Block.h"
-#include "Gff4/Field.h"
-#include "Gff4/File.h"
-#include "Gff4/TemplateView.h"
-#include "Gff4/TypeWord.h"
 #include "Gff4/RootedFile.h"
-#include "Gff4/Template.h"
 #include "ItemTemplate.h"
 #include "QuickslotEntry.h"
-#include "Ability.h"
 #include "GuiAbilityRecords.h"
 #include "CCItem.h"
 #include "AbilityChains.h"
@@ -65,11 +50,7 @@ static __forceinline const wchar_t &characterOrTerminator(const ECString &text, 
 
 int GetAbilityType(unsigned int abilityId, int flag);
 
-#include "AbilityGUIInfo.h"
-#include "AbilityTreeNode.h"
-#include "Core/ListQueue.h"
 #include "DeletingMap.h"
-#include "ResRef.h"
 
 int __cdecl GetAbilityType(unsigned int ability, int hint);
 
@@ -141,6 +122,54 @@ QuickslotEntry::QuickslotEntry() : abilityId(0)
     flag68 = true;
 }
 
+static __forceinline unsigned int GetGff4FieldOffset(const Gff4::Field *field)
+{
+    return field->offset;
+}
+
+// FUNCTION: 0x0062A040
+void Gff4::Block::WriteByte(unsigned int offset, unsigned char *value)
+{
+    ((unsigned char *)data)[offset] = *value;
+}
+
+// FUNCTION: 0x0062A060
+void *__cdecl Gff4::Block::GetBlockData(void *file, unsigned int offset)
+{
+    const Block *block = static_cast<const Block *>(file);
+    const Block *child = 0;
+    if (block->FindChild(offset, &child))
+    {
+        return (char *)child->data + 4;
+    }
+    return 0;
+}
+
+// FUNCTION: 0x0062A090
+void Gff4::BlockRef::SetInt8(unsigned int fieldId, char *value)
+{
+    Gff4::TemplateView view;
+    block->file->GetTemplateViewRef(&view, offset);
+    Gff4::Field *field = static_cast<Gff4::Field *>(view.FindFieldById(fieldId));
+    if (field != 0)
+    {
+        unsigned int t = field->typeWord;
+        bool neg = ((t >> 31) & 1) != 0;
+        if (neg)
+            return;
+        bool f29 = ((t >> 29) & 1) != 0;
+        if (f29)
+            return;
+        bool f30 = ((t >> 30) & 1) != 0;
+        if (f30)
+            return;
+        if ((t & 0xffff) == 1)
+        {
+            block->WriteByte(GetGff4FieldOffset(field) + blockOffset, (unsigned char *)value);
+        }
+    }
+}
+
 static __forceinline std::vector<AbilityInstance *>::size_type AbilityInstanceVectorSize(
     const ECBase::ECDynArray<AbilityInstance *> *v)
 {
@@ -162,6 +191,25 @@ template <class T> void DestroyerHelper<T>::Destroy()
 
 template class Destroyer::DestroyerHelper<AbilityInstance>;
 
+// FUNCTION: 0x0062A120 SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>
+
+// FUNCTION: 0x0062A180
+void *Gff4::Block::GetBlockDataChecked(unsigned int offset, TypeWord typeWord)
+{
+    if (offset + 4 <= this->size)
+    {
+        return GetBlockData(this, offset);
+    }
+    return 0;
+}
+
+// FUNCTION: 0x0062A1A0
+unsigned char Gff4::Block::ReadByte(void *file, unsigned int offset)
+{
+    Gff4::Block *block = (Gff4::Block *)file;
+    return ((unsigned char *)block->data)[offset];
+}
+
 // FUNCTION: 0x0062A1B0
 void AbilityInstance::ReadItemDisplay(AbilityInstance *instance, ResRef *itemTemplate)
 {
@@ -170,6 +218,20 @@ void AbilityInstance::ReadItemDisplay(AbilityInstance *instance, ResRef *itemTem
     ItemTemplate::ReadDisplay(*reinterpret_cast<const CResRef *>(itemTemplate),
                               instance->sourceItemName.GetValueAddress(), instance->itemIcon.GetValueAddress(),
                               &description, &abilityId);
+}
+
+// FUNCTION: 0x0062A260
+const wchar_t *Gff4::BlockRef::GetWideStringPointer(unsigned int fieldId, const wchar_t *const &defaultValue)
+{
+    Gff4::TemplateView view;
+    block->file->GetTemplateViewRef(&view, offset);
+    Gff4::Field *field = static_cast<Gff4::Field *>(view.FindFieldById(fieldId));
+    if (field != 0)
+    {
+        return static_cast<const wchar_t *>(block->GetBlockDataChecked(
+            blockOffset + GetGff4FieldOffset(field), reinterpret_cast<const TypeWord &>(field->typeWord)));
+    }
+    return defaultValue;
 }
 
 // FUNCTION: 0x0062A300
@@ -331,6 +393,20 @@ bool CreatureAbilities::CanUseItem(int abilityId, CCCreature *creature, ECString
     return result;
 }
 
+// FUNCTION: 0x0062AB60
+unsigned char Gff4::BlockRef::GetUInt8(unsigned int fieldId, unsigned char *defaultValue)
+{
+    Gff4::TemplateView view;
+    block->file->GetTemplateViewRef(&view, offset);
+    Gff4::Field *field = static_cast<Gff4::Field *>(view.FindFieldById(fieldId));
+    if (field != 0)
+    {
+        return block->ReadByteChecked(blockOffset + GetGff4FieldOffset(field),
+                                      reinterpret_cast<const TypeWord &>(field->typeWord));
+    }
+    return *defaultValue;
+}
+
 // FUNCTION: 0x0062ACA0
 bool CreatureAbilities::HasQuickslotFor(int abilityId, ECBase::ECString *itemTag)
 {
@@ -464,6 +540,10 @@ void __fastcall CreatureAbilities::DeleteAndClearMap<int, QuickslotEntry *>(std:
 
 static __declspec(noinline) void __fastcall EraseQuickslot(QuickbarMap *bar, void *, const int &key);
 
+// FUNCTION: 0x0062B0C0 ECBase::ECDynArray<QueuedAbility>::Contains
+
+// FUNCTION: 0x0062B140 ECBase::ECDynArray<QueuedAbility>::IndexOf
+
 // FUNCTION: 0x0062B1E0
 void CreatureAbilities::SaveQuickbars(Gff4::BlockRef *saveStruct)
 {
@@ -544,6 +624,67 @@ struct QuickbarSlots : QuickbarMap
 
 // The out-of-line DeleteAll AbilityChains::Clear (0x0062DA80) calls on g_guiAbilityRecords.
 // FUNCTION: 0x0062B530 DeletingMap<unsigned int,Ability *>::DeleteAll
+
+// FUNCTION: 0x0062B630 SmartData::Attribute<ECBase::ECDynArray<AbilityInstance *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
+
+// FUNCTION: 0x0062B6B0
+template <>
+void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<AbilityInstance *> >::GetMemberName(
+    ECBase::ECDynArray<AbilityInstance *> *array, unsigned int index)
+{
+    static ECBase::ECString s_name;
+    s_name.IntToWide(index);
+    return &s_name;
+}
+
+// FUNCTION: 0x0062B730 SmartData::Attribute<ECBase::ECDynArray<AbilityInstance *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
+
+// FUNCTION: 0x0062B750
+template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<AbilityInstance *> >::GetValue()
+{
+    AbilityInstance *p = (*view)[index];
+    if (p != 0)
+        return (void *)((char *)p + 0x1c);
+    return (void *)0;
+}
+
+// FUNCTION: 0x0062B790 SmartData::Attribute<ECBase::ECDynArray<AbilityInstance *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
+// FUNCTION: 0x0062B7C0 SmartData::Attribute<ECBase::ECDynArray<AbilityGUIInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
+
+// FUNCTION: 0x0062B840
+template <>
+void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<AbilityGUIInfo *> >::GetMemberName(
+    ECBase::ECDynArray<AbilityGUIInfo *> *array, unsigned int index)
+{
+    static ECBase::ECString s_name;
+    s_name.IntToWide(index);
+    return &s_name;
+}
+
+// FUNCTION: 0x0062B8C0 SmartData::Attribute<ECBase::ECDynArray<AbilityGUIInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
+// FUNCTION: 0x0062B8E0 SmartData::Attribute<ECBase::ECDynArray<AbilityGUIInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
+
+// FUNCTION: 0x0062B910
+template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<AbilityGUIInfo *> >::GetValue()
+{
+    AbilityGUIInfo *p = (*view)[index];
+    if (p != 0)
+        return (void *)((char *)p + 0x1c);
+    return (void *)0;
+}
+
+// FUNCTION: 0x0062B9E0 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
+// FUNCTION: 0x0062BA50 SmartData::operator==<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>
+// FUNCTION: 0x0062BB40 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
+// FUNCTION: 0x0062BB60 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
+
+// FUNCTION: 0x0062BB90
+template <>
+void *SmartData::ArrayMemberIteratorImpl<
+    ECBase::ECDynArray<SmartData::Attribute<AbilityInstance *, SmartData::PointerMemberLookup> > >::GetValue()
+{
+    return (void *)&(*container)[index];
+}
 
 // FUNCTION: 0x0062BFA0
 void CreatureAbilities::RemoveQuickslotsFor(int abilityId, ECString *itemTag)
@@ -837,6 +978,10 @@ unsigned int GuiAbilityRecords::FindPrereqRoot(unsigned int abilityId, int maxSt
 }
 
 // From src/Core/0x0062CDF0_AbilityTreeNode_FreeChildren.cpp
+// FUNCTION: 0x0062CD70 ECBase::ECDynArray<SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::ECDynArray<SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >
+
+// FUNCTION: 0x0062CDD0 ECBase::ECDynArray<SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::operator=
+
 // FUNCTION: 0x0062CDF0
 void AbilityTreeNode::FreeChildren(char keepBuffer)
 {
@@ -910,6 +1055,14 @@ void AbilityTreeNode::DestroyChildren()
     }
     FreeChildren(0);
 }
+
+// FUNCTION: 0x0062D060 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+// FUNCTION: 0x0062D0E0 ECBase::ECDynArray<SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::ECDynArray
+// FUNCTION: 0x0062D160 ECBase::ECDynArray<SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::Resize
+// FUNCTION: 0x0062D1A0 SmartData::Attribute<ECBase::ECDynArray<AbilityInstance *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+// FUNCTION: 0x0062D220 SmartData::Attribute<ECBase::ECDynArray<AbilityGUIInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+// FUNCTION: 0x0062D2A0 ECBase::ECDynArray<QueuedAbility>::ECDynArray<QueuedAbility>
+// FUNCTION: 0x0062D310 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Set
 
 // FUNCTION: 0x0062D380
 CreatureAbilities::~CreatureAbilities()
@@ -1260,6 +1413,8 @@ void AbilityChains::Build()
 
 typedef ECBase::ECDynArray<QueuedAbility> ChainEntries;
 
+// FUNCTION: 0x0062E250 SmartData::ArrayFromText<ECBase::ECDynArray<SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> > >
+
 // FUNCTION: 0x0062E2C0
 ChainEntries AbilityChains::CollectEntriesNotIn(ChainEntries *list, ChainEntries *previous)
 {
@@ -1291,6 +1446,8 @@ static __forceinline ECBase::ECString *QueuedItemTag(unsigned int itemId)
     }
     return tag;
 }
+
+// FUNCTION: 0x0062E3D0 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetFromText
 
 // FUNCTION: 0x0062E460
 CreatureAbilities::CreatureAbilities()
@@ -1407,183 +1564,6 @@ void AbilityChains::Find(CCCreatureStats *stats, int kind, int mask)
 }
 
 unsigned char AbilityChains::s_built;
-
-static __forceinline unsigned int GetGff4FieldOffset(const Gff4::Field *field)
-{
-    return field->offset;
-}
-
-// FUNCTION: 0x0062A040
-void Gff4::Block::WriteByte(unsigned int offset, unsigned char *value)
-{
-    ((unsigned char *)data)[offset] = *value;
-}
-
-// FUNCTION: 0x0062A060
-void *__cdecl Gff4::Block::GetBlockData(void *file, unsigned int offset)
-{
-    const Block *block = static_cast<const Block *>(file);
-    const Block *child = 0;
-    if (block->FindChild(offset, &child))
-    {
-        return (char *)child->data + 4;
-    }
-    return 0;
-}
-
-// FUNCTION: 0x0062A090
-void Gff4::BlockRef::SetInt8(unsigned int fieldId, char *value)
-{
-    Gff4::TemplateView view;
-    block->file->GetTemplateViewRef(&view, offset);
-    Gff4::Field *field = static_cast<Gff4::Field *>(view.FindFieldById(fieldId));
-    if (field != 0)
-    {
-        unsigned int t = field->typeWord;
-        bool neg = ((t >> 31) & 1) != 0;
-        if (neg)
-            return;
-        bool f29 = ((t >> 29) & 1) != 0;
-        if (f29)
-            return;
-        bool f30 = ((t >> 30) & 1) != 0;
-        if (f30)
-            return;
-        if ((t & 0xffff) == 1)
-        {
-            block->WriteByte(GetGff4FieldOffset(field) + blockOffset, (unsigned char *)value);
-        }
-    }
-}
-
-// FUNCTION: 0x0062A180
-void *Gff4::Block::GetBlockDataChecked(unsigned int offset, TypeWord typeWord)
-{
-    if (offset + 4 <= this->size)
-    {
-        return GetBlockData(this, offset);
-    }
-    return 0;
-}
-
-// FUNCTION: 0x0062A1A0
-unsigned char Gff4::Block::ReadByte(void *file, unsigned int offset)
-{
-    Gff4::Block *block = (Gff4::Block *)file;
-    return ((unsigned char *)block->data)[offset];
-}
-
-// FUNCTION: 0x0062A260
-const wchar_t *Gff4::BlockRef::GetWideStringPointer(unsigned int fieldId, const wchar_t *const &defaultValue)
-{
-    Gff4::TemplateView view;
-    block->file->GetTemplateViewRef(&view, offset);
-    Gff4::Field *field = static_cast<Gff4::Field *>(view.FindFieldById(fieldId));
-    if (field != 0)
-    {
-        return static_cast<const wchar_t *>(block->GetBlockDataChecked(
-            blockOffset + GetGff4FieldOffset(field), reinterpret_cast<const TypeWord &>(field->typeWord)));
-    }
-    return defaultValue;
-}
-
-// FUNCTION: 0x0062AB60
-unsigned char Gff4::BlockRef::GetUInt8(unsigned int fieldId, unsigned char *defaultValue)
-{
-    Gff4::TemplateView view;
-    block->file->GetTemplateViewRef(&view, offset);
-    Gff4::Field *field = static_cast<Gff4::Field *>(view.FindFieldById(fieldId));
-    if (field != 0)
-    {
-        return block->ReadByteChecked(blockOffset + GetGff4FieldOffset(field),
-                                      reinterpret_cast<const TypeWord &>(field->typeWord));
-    }
-    return *defaultValue;
-}
-
-// FUNCTION: 0x0062E250 SmartData::ArrayFromText<ECBase::ECDynArray<SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> > >
-
-// FUNCTION: 0x0062CD70 ECBase::ECDynArray<SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::ECDynArray<SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >
-
-// FUNCTION: 0x0062CDD0 ECBase::ECDynArray<SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::operator=
-
-// FUNCTION: 0x0062D160 ECBase::ECDynArray<SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::Resize
-
-// FUNCTION: 0x0062D2A0 ECBase::ECDynArray<QueuedAbility>::ECDynArray<QueuedAbility>
-
-// FUNCTION: 0x0062B0C0 ECBase::ECDynArray<QueuedAbility>::Contains
-
-// FUNCTION: 0x0062B140 ECBase::ECDynArray<QueuedAbility>::IndexOf
-
-// FUNCTION: 0x0062A120 SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>
-
-// FUNCTION: 0x0062B630 SmartData::Attribute<ECBase::ECDynArray<AbilityInstance *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
-
-// FUNCTION: 0x0062B6B0
-template <>
-void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<AbilityInstance *> >::GetMemberName(
-    ECBase::ECDynArray<AbilityInstance *> *array, unsigned int index)
-{
-    static ECBase::ECString s_name;
-    s_name.IntToWide(index);
-    return &s_name;
-}
-
-// FUNCTION: 0x0062B730 SmartData::Attribute<ECBase::ECDynArray<AbilityInstance *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
-
-// FUNCTION: 0x0062B750
-template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<AbilityInstance *> >::GetValue()
-{
-    AbilityInstance **p = view->GetOrDefault(index);
-    if (*p != 0)
-        return (void *)((char *)*p + 0x1c);
-    return (void *)0;
-}
-
-// FUNCTION: 0x0062B790 SmartData::Attribute<ECBase::ECDynArray<AbilityInstance *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
-// FUNCTION: 0x0062B7C0 SmartData::Attribute<ECBase::ECDynArray<AbilityGUIInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
-
-// FUNCTION: 0x0062B840
-template <>
-void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<AbilityGUIInfo *> >::GetMemberName(
-    ECBase::ECDynArray<AbilityGUIInfo *> *array, unsigned int index)
-{
-    static ECBase::ECString s_name;
-    s_name.IntToWide(index);
-    return &s_name;
-}
-
-// FUNCTION: 0x0062B8C0 SmartData::Attribute<ECBase::ECDynArray<AbilityGUIInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
-// FUNCTION: 0x0062B8E0 SmartData::Attribute<ECBase::ECDynArray<AbilityGUIInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
-
-// FUNCTION: 0x0062B910
-template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<AbilityGUIInfo *> >::GetValue()
-{
-    AbilityGUIInfo **p = view->GetOrDefault(index);
-    if (*p != 0)
-        return (void *)((char *)*p + 0x1c);
-    return (void *)0;
-}
-
-// FUNCTION: 0x0062B9E0 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
-// FUNCTION: 0x0062BA50 SmartData::operator==<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>
-// FUNCTION: 0x0062BB40 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
-// FUNCTION: 0x0062BB60 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
-
-// FUNCTION: 0x0062BB90
-template <>
-void *SmartData::ArrayMemberIteratorImpl<
-    ECBase::ECDynArray<SmartData::Attribute<AbilityInstance *, SmartData::PointerMemberLookup> > >::GetValue()
-{
-    return (void *)&(*container)[index];
-}
-
-// FUNCTION: 0x0062D060 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
-// FUNCTION: 0x0062D0E0 ECBase::ECDynArray<SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::ECDynArray
-// FUNCTION: 0x0062D1A0 SmartData::Attribute<ECBase::ECDynArray<AbilityInstance *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
-// FUNCTION: 0x0062D220 SmartData::Attribute<ECBase::ECDynArray<AbilityGUIInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
-// FUNCTION: 0x0062D310 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Set
-// FUNCTION: 0x0062E3D0 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetFromText
 
 namespace SmartData
 {

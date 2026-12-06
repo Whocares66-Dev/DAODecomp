@@ -3,29 +3,15 @@
 
 #include "PCH/GamePCH.h"
 #include "ArmyControl.h"
-#include <string.h>
-#include <vector>
-#include "ArmyInfo.h"
 #include "AIMaster.h"
-#include "CCCreature.h"
 #include "CClientExoApp.h"
-#include "CRules.h"
-#include "C2DASource.h"
 #include "CScriptEvent.h"
-#include "Core/Vector.h"
-#include "ECBase/ECDynArray.h"
-#include "ECBase/ECString.h"
 #include "Gff4/BlockRef.h"
 #include "Gff4/RootedFile.h"
-#include "Gff4/Template.h"
 #include "MessageRegistry.h"
-#include "Messages/Private/MessageHandler.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #include "SmartData/TokenManager.h"
 #include "UsePlotActionMessage.h"
-#include "SmartData/Attribute.h"
-#include "SmartData/SmartObject.h"
-#include <string>
 
 Messages::ClassInfo ArmyControl::s_classInfo = {-1, 0};
 
@@ -123,6 +109,8 @@ inline __declspec(noinline) Messages::ClassInfo *ArmyControl::StaticClassInfo()
 {
     DAO_CLASS_INFO_BODY(SmartData::SmartObject::StaticClassInfo())
 }
+
+// FUNCTION: 0x006FC420 ECBase::ECDynArray<ArmyInfo *>::operator[]
 
 // FUNCTION: 0x006FC450
 void ArmyControl::ForScript_SetPlotActionsEnabled(bool value)
@@ -474,6 +462,33 @@ void ArmyControl::ForScript_SetPlotActionState(unsigned int id, int value)
     self->NotifyObservers();
 }
 
+// FUNCTION: 0x006FD350 SmartData::Attribute<ECBase::ECDynArray<ArmyInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
+
+// FUNCTION: 0x006FD3D0
+template <>
+void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<ArmyInfo *> >::GetMemberName(
+    ECBase::ECDynArray<ArmyInfo *> *array, unsigned int index)
+{
+    static ECBase::ECString s_name;
+    s_name.IntToWide(index);
+    return &s_name;
+}
+
+// FUNCTION: 0x006FD450
+template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ArmyInfo *> >::GetValue()
+{
+    ArmyInfo *p = (*view)[index];
+    if (p != 0)
+        return (void *)((char *)p + 0x1c);
+    return (void *)0;
+}
+
+// FUNCTION: 0x006FD490 SmartData::Attribute<ECBase::ECDynArray<ArmyInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
+
+// FUNCTION: 0x006FD4B0 SmartData::Attribute<ECBase::ECDynArray<ArmyInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
+
+// FUNCTION: 0x006FD500 SmartData::Attribute<ECBase::ECDynArray<ArmyInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+
 // FUNCTION: 0x006FD580
 ArmyControl::ArmyControl()
     : armyInfos(0), armies(ECBase::ECDynArray<ArmyInfo *>(0)), actionSet(0), enabled(true), newActionSet(false)
@@ -502,6 +517,8 @@ inline void ArmyControl::RegisterClass()
         ArmyControl::RegisterMessageHandlers();
     }
 }
+
+// FUNCTION: 0x006FD8E0 SmartData::Attribute<ECBase::ECDynArray<ArmyInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
 // FUNCTION: 0x006FD960
 ArmyControl::ArmyControl(const ArmyControl &other)
@@ -651,37 +668,6 @@ unsigned int __cdecl ArmyControl::SaveSchema(Gff4::RootedFile *builder)
     AddSaveField(local, 0x41cb, (unsigned int)v | 0xc0000000);
     return builder->AddTemplate(&local);
 }
-
-// FUNCTION: 0x006FC420 ECBase::ECDynArray<ArmyInfo *>::operator[]
-
-// FUNCTION: 0x006FD350 SmartData::Attribute<ECBase::ECDynArray<ArmyInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
-
-// FUNCTION: 0x006FD3D0
-template <>
-void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<ArmyInfo *> >::GetMemberName(
-    ECBase::ECDynArray<ArmyInfo *> *array, unsigned int index)
-{
-    static ECBase::ECString s_name;
-    s_name.IntToWide(index);
-    return &s_name;
-}
-
-// FUNCTION: 0x006FD450
-template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ArmyInfo *> >::GetValue()
-{
-    ArmyInfo **p = view->GetOrDefault(index);
-    if (*p != 0)
-        return (void *)((char *)*p + 0x1c);
-    return (void *)0;
-}
-
-// FUNCTION: 0x006FD490 SmartData::Attribute<ECBase::ECDynArray<ArmyInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
-
-// FUNCTION: 0x006FD4B0 SmartData::Attribute<ECBase::ECDynArray<ArmyInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
-
-// FUNCTION: 0x006FD500 SmartData::Attribute<ECBase::ECDynArray<ArmyInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
-
-// FUNCTION: 0x006FD8E0 SmartData::Attribute<ECBase::ECDynArray<ArmyInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
 template <> bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ArmyInfo *> >::IsValid()
 {
