@@ -1005,27 +1005,14 @@ OnlineFeatures *EclipseGame::GetOnlineFeatures()
 }
 
 // From src/Messaging/0x00402A90_Messages_MessageObserver_RegisterClass.cpp
-// FUNCTION: 0x00402A90
-void Messages::MessageObserver::RegisterClass()
-{
-    SmartData::MessageObserverClassInfo();
-}
+// FUNCTION: 0x00402A90 Messages::MessageObserver::RegisterClass
 
 // FUNCTION: 0x00402AB0 GMatrix2D::Swap
 
 // From src/Data/0x00402B30_SmartData_SmartObject_RegisterClass.cpp
 // Inlines StaticClassInfo() and the guarded link in
 // MessageObserver::RegisterClass (0x00402A90).
-// FUNCTION: 0x00402B30
-void SmartData::SmartObject::RegisterClass()
-{
-    if (StaticClassInfo()->id == -1)
-    {
-        MessageObserverClassInfo();
-    }
-}
-
-Messages::ClassInfo IGUISystem::s_classInfo = {-1, 0};
+// FUNCTION: 0x00402B30 SmartData::SmartObject::RegisterClass
 
 // FUNCTION: 0x00402B90
 SmartData::SmartObject *IGUISystem::Clone()

@@ -2,8 +2,6 @@
 #include "Messages/MessageObserver.h"
 #include "SmartData/SmartObject.h"
 
-Messages::ClassInfo Messages::MessageObserver::s_classInfo = {-1, 0};
-
 namespace Messages
 {
 class Message;
@@ -34,7 +32,7 @@ void Messages::MessageObserver::OnNotify(void *message)
 // FUNCTION: 0x004C5170
 Messages::ClassInfo *Messages::MessageObserver::GetClassInfo()
 {
-    return SmartData::MessageObserverClassInfo();
+    return StaticClassInfo();
 }
 
 // From

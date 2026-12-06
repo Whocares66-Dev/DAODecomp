@@ -1,13 +1,17 @@
 #pragma once
 #include "NoWinClassMacros.h"
+#include "Messages/ClassInfo.h"
 
 namespace Messages
 {
-struct ClassInfo;
-
 class MessageReceiver
 {
   public:
+    static ClassInfo *StaticClassInfo()
+    {
+        static ClassInfo s_classInfo = {-1, 0};
+        return &s_classInfo;
+    }
     MessageReceiver();
     MessageReceiver(const MessageReceiver &source);
     virtual ClassInfo *GetClassInfo();
@@ -16,7 +20,6 @@ class MessageReceiver
     virtual void RegisterMessageHandlers();
     virtual ~MessageReceiver();
     void CallInitMessageReceiver();
-    static ClassInfo s_classInfo;
     bool enabled;
 };
 } // namespace Messages

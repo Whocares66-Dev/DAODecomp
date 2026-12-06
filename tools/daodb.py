@@ -567,9 +567,17 @@ def names_agree(symbol, address):
         or t["name"].startswith("Stub::")
     ):
         return None  # unnamed, or folded code named for what it does (any source name may be right)
+    parts = strip_templates(_norm(d)).split("::")
     want = strip_templates(_norm(t["name"])).split("::")[-2:]
-    got = strip_templates(_norm(d)).split("::")[-2:]
+    got = parts[-2:]
     if want == got:
+        return True
+    if (
+        len(parts) >= 3
+        and parts[-1] == "s_classInfo"
+        and parts[-2] in ("StaticClassInfo", "StaticClassIdPtr")
+        and [parts[-3], parts[-1]] == want
+    ):
         return True
     if (
         got[-1] == "operator"
