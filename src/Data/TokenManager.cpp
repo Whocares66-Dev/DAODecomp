@@ -54,15 +54,6 @@ extern NullAttribute g_nullAttribute;
 } // namespace SmartData
 extern ECBase::ECString g_emptyString;
 
-// FUNCTION: 0x00AD0040 `dynamic initializer for 'SmartData::TokenManager::s_openBracket''
-// FUNCTION: 0x00AD0060 `dynamic initializer for 'SmartData::TokenManager::s_closeBracket''
-// FUNCTION: 0x00AD0080 `dynamic initializer for 'SmartData::TokenManager::s_name''
-// FUNCTION: 0x00AD00A0 `dynamic initializer for 'DAT_00c32620''
-// FUNCTION: 0x00AD00B0 `dynamic initializer for 'DAT_00c32618''
-// FUNCTION: 0x00AD62D0 `dynamic atexit destructor for 'SmartData::TokenManager::s_openBracket''
-// FUNCTION: 0x00AD62E0 `dynamic atexit destructor for 'SmartData::TokenManager::s_closeBracket''
-// FUNCTION: 0x00AD62F0 `dynamic atexit destructor for 'SmartData::TokenManager::s_name''
-
 // From src/Data/0x005C5F70_SmartData_TokenManager_SetRoot.cpp
 // FUNCTION: 0x005C5F70
 void SmartData::TokenManager::SetRoot(unsigned int key, void *attribute)
@@ -356,3 +347,12 @@ SmartData::TokenManager::TokenManager()
 {
     lookups.push_back(&tokens);
 }
+
+// FUNCTION: 0x00AD0040 `dynamic initializer for 'SmartData::TokenManager::s_openBracket''
+// FUNCTION: 0x00AD0060 `dynamic initializer for 'SmartData::TokenManager::s_closeBracket''
+// FUNCTION: 0x00AD0080 `dynamic initializer for 'SmartData::TokenManager::s_name''
+// FUNCTION: 0x00AD00A0 `dynamic initializer for 'DAT_00c32620''
+// FUNCTION: 0x00AD00B0 `dynamic initializer for 'DAT_00c32618''
+// FUNCTION: 0x00AD62D0 `dynamic atexit destructor for 'SmartData::TokenManager::s_openBracket''
+// FUNCTION: 0x00AD62E0 `dynamic atexit destructor for 'SmartData::TokenManager::s_closeBracket''
+// FUNCTION: 0x00AD62F0 `dynamic atexit destructor for 'SmartData::TokenManager::s_name''

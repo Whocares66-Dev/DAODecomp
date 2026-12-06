@@ -1,4 +1,6 @@
 #include "PCH/DataPCH.h"
+#include "Math/Vector3f.h"
+#include "Math/Matrix4x4f.h"
 #include "Messages/Message.h"
 #include "SmartData/NullAttribute.h"
 #include "SmartData/TokenManager.h"
@@ -27,11 +29,6 @@ typedef std::vector<SmartData::TokenPath> TokenPaths;
 bool SmartData::TokenStringObserver::s_updateEnabled = true;
 
 ECBase::ECDynArray<void *> SmartData::TokenStringObserver::s_all(0);
-
-// FUNCTION: 0x00AD00C0 `dynamic initializer for 'SmartData::TokenStringObserver::s_all''
-// FUNCTION: 0x00AD00E0 `dynamic initializer for 'ECBase::ECDynArray<SmartData::TokenPath>::s_default''
-// FUNCTION: 0x00AD6300 `dynamic atexit destructor for 'ECBase::ECDynArray<SmartData::TokenPath>::s_default''
-// FUNCTION: 0x00AD6310 `dynamic atexit destructor for 'SmartData::TokenStringObserver::s_all''
 
 // FUNCTION: 0x005C7550
 void SmartData::TokenStringObserver::OnNotify(void *attribute)
@@ -75,6 +72,8 @@ SmartData::TokenStringNotifier::~TokenStringNotifier()
 }
 
 // FUNCTION: 0x005C7860 ECBase::ECDynArray<SmartData::TokenPath>::~ECDynArray
+
+// FUNCTION: 0x005C79A0 ECBase::ECDynArray<SmartData::TokenPath>::ECDynArray<SmartData::TokenPath>
 
 // FUNCTION: 0x005C7A20
 SmartData::TokenStringObserver::TokenStringObserver(void *path, float delayTime)
@@ -174,4 +173,7 @@ void SmartData::TokenStringObserver::Update(float dt)
     dirty = false;
 }
 
-// FUNCTION: 0x005C79A0 ECBase::ECDynArray<SmartData::TokenPath>::ECDynArray<SmartData::TokenPath>
+// FUNCTION: 0x00AD00C0 `dynamic initializer for 'SmartData::TokenStringObserver::s_all''
+// FUNCTION: 0x00AD00E0 `dynamic initializer for 'ECBase::ECDynArray<SmartData::TokenPath>::s_default''
+// FUNCTION: 0x00AD6300 `dynamic atexit destructor for 'ECBase::ECDynArray<SmartData::TokenPath>::s_default''
+// FUNCTION: 0x00AD6310 `dynamic atexit destructor for 'SmartData::TokenStringObserver::s_all''

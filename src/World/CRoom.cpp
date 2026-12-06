@@ -259,6 +259,9 @@ void CRoom::Show(bool shown)
     this->shown = shown;
 }
 
+// FUNCTION: 0x005D2480 ECBase::ECDynArray<int >::GetRange
+template void ECBase::ECDynArray<int>::GetRange(int **, int **);
+
 // FUNCTION: 0x005D2800
 void CRoom::ApplyDarknessLevel(float level)
 {
@@ -950,7 +953,3 @@ bool CRoom::IsLoaded()
 {
     return true;
 }
-
-// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
-// FUNCTION: 0x005D2480 ECBase::ECDynArray<int >::GetRange
-template void ECBase::ECDynArray<int>::GetRange(int **, int **);

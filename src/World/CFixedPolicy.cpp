@@ -7,8 +7,3 @@ void CFixedPolicy::Decide(Layout *layout, EC::ChunkViewer *viewer, Chunk *chunk,
 {
     *outState = fixedState;
 }
-
-CFixedPolicy *CreateCFixedPolicyForVerification()
-{
-    return new CFixedPolicy;
-}
