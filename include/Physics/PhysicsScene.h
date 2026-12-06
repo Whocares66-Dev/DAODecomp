@@ -55,16 +55,11 @@ template <class T> class PhysicsNxActorVariableSet;
 template <class T> class PhysicsNxClothVariableSet;
 class PhysicsNxActorVariableSet_Unknown16;
 // one entry of the filter-ops stack: PushFilterOps 0x0082A150 pushes its three
-// NxFilterOp arguments. Its destructor is user-declared and empty: the scene
-// destructor frees its scratch array of them with __ehvec_dtor over the folded
-// no-op (0x005BDCF0) before operator delete
+// NxFilterOp arguments.
 struct FilterOps
 {
     int op0, op1, op2;
     FilterOps() : op0(0), op1(0), op2(0)
-    {
-    }
-    ~FilterOps()
     {
     }
 };

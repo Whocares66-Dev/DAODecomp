@@ -14,7 +14,7 @@ namespace Animation
 class AnimationTreeBuilder : public XMLParser2::XMLBuilderBase
 {
   public:
-    // The element stride in NodeVector::At is 0x4C.
+    // The element stride in ECDynArray<Node>::At is 0x4C.
     struct Node
     {
         Node();                  // 0x00816AD0
@@ -27,29 +27,6 @@ class AnimationTreeBuilder : public XMLParser2::XMLBuilderBase
         unsigned int firstChildIndex;
         unsigned int childCount;
         unsigned int parentIndex;
-    };
-    // The two NodeVectors are 0x10 bytes apart in the builder constructor.
-    class NodeVector : public std::vector<Node>
-    {
-      public:
-        NodeVector(unsigned int count);  // 0x00817A00
-        Node *At(unsigned int i);        // 0x00816BA0
-        Node *Back();                    // 0x00816FE0
-        void PushBack(const Node &node); // 0x00817960
-        void Resize(unsigned int count); // 0x00817A70
-        static Node s_default;           // 0x00C39780
-
-        __forceinline unsigned int Count() const
-        {
-            return size();
-        }
-
-        __forceinline Node &AtOrDefault(unsigned int i)
-        {
-            if (i < size())
-                return (*this)[i];
-            return s_default;
-        }
     };
     virtual void LinkParents();      // new slot 7, 0x00816DA0
     virtual ~AnimationTreeBuilder(); // 0x008176F0; slot 0 deleting destructor
@@ -76,8 +53,8 @@ class AnimationTreeBuilder : public XMLParser2::XMLBuilderBase
     bool WriteGff(void **outData, unsigned int *outSize,
                   unsigned int platform); // 0x008183A0
 
-    NodeVector nodesA;                            // +0x8
-    NodeVector nodesB;                            // +0x18
+    ECBase::ECDynArray<Node> nodesA;              // +0x8
+    ECBase::ECDynArray<Node> nodesB;              // +0x18
     ECBase::ECDynArray<unsigned int> nodeIndices; // +0x28
     ECBase::ECString text;                        // +0x38
     int xmlElementKind;                           // +0x54
@@ -87,9 +64,6 @@ class AnimationTreeBuilder : public XMLParser2::XMLBuilderBase
 };
 } // namespace Animation
 typedef char Animation__AnimationTreeBuilder_Node_size[sizeof(Animation::AnimationTreeBuilder::Node) == 0x4C ? 1 : -1];
-typedef char Animation__AnimationTreeBuilder_NodeVector_size[sizeof(Animation::AnimationTreeBuilder::NodeVector) == 0x10
-                                                                 ? 1
-                                                                 : -1];
 typedef char
     Animation__AnimationTreeBuilder_off_nodesA[offsetof(Animation::AnimationTreeBuilder, nodesA) == 0x8 ? 1 : -1];
 typedef char

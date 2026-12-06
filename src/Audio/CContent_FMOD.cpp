@@ -24,6 +24,11 @@
 
 extern FMOD::System *g_fmodSystem;
 
+template <class T> T &WStringMap<T>::GetFoundValue(const FindResult &result)
+{
+    return result.found ? result.it->second : defaultValue;
+}
+
 FMOD::EventSystem *g_fmodEventSystem;
 
 unsigned char g_fmodUp;
@@ -3172,6 +3177,8 @@ void EclipsePrivate::CMusicThemeContent_FMOD::UpdateVolumeAndPitch(float param_1
         return;
     }
 }
+
+// FUNCTION: 0x005C3FC0 WStringMap<EclipsePrivate::CategoryData *>::ClearAndDeleteValues
 
 // From src/Audio/0x005C4060_EclipsePrivate_CMusicThemeContent_FMOD_Restart.cpp
 // FUNCTION: 0x005C4060

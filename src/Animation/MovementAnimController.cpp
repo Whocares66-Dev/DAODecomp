@@ -71,10 +71,6 @@ extern const float DAT_00B59A70;
 
 extern const float DAT_00B59A6C;
 
-static float DAT_00c4c59c = std::numeric_limits<float>::infinity();
-
-// FUNCTION: 0x00AD4DD0 `dynamic initializer for 'DAT_00c4c59c''
-
 // The blend parameters and blend-node names (dynamic initialisers 0x00AD4DE0..0x00AD4FA0).
 ECBase::ECString MovementAnimController::s_paramMotion(L"Motion");
 

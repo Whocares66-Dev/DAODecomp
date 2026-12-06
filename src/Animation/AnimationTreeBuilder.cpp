@@ -9,13 +9,9 @@
 template __declspec(noinline) void std::vector<Animation::AnimationTreeBuilder::Node>::resize(
     unsigned int, Animation::AnimationTreeBuilder::Node);
 
-template __declspec(noinline) std::vector<Animation::AnimationTreeBuilder::Node>::~vector();
-
 template __declspec(noinline) void std::vector<unsigned int>::resize(unsigned int);
 
-// NodeVector::PushBack inlines the VC8 implementation.
-template __forceinline void std::vector<Animation::AnimationTreeBuilder::Node>::push_back(
-    const Animation::AnimationTreeBuilder::Node &);
+// FUNCTION: 0x006285F0 ECBase::ECDynArray<unsigned int>::Back
 
 namespace Animation
 {
@@ -40,37 +36,23 @@ inline AnimationTreeBuilder::Node::Node()
     parentIndex = -1;
 }
 
-// FUNCTION: 0x00AD3670 `dynamic initializer for 'Animation::AnimationTreeBuilder::NodeVector::s_default''
-// FUNCTION: 0x00AD89A0 `dynamic atexit destructor for 'Animation::AnimationTreeBuilder::NodeVector::s_default''
-AnimationTreeBuilder::Node AnimationTreeBuilder::NodeVector::s_default;
-
-// FUNCTION: 0x00816BA0
-AnimationTreeBuilder::Node *AnimationTreeBuilder::NodeVector::At(unsigned int i)
-{
-    if (i < size())
-        return &(*this)[i];
-    return &s_default;
-}
+// FUNCTION: 0x00816BA0 ECBase::ECDynArray<Animation::AnimationTreeBuilder::Node>::At
 
 // FUNCTION: 0x00816DA0
 void AnimationTreeBuilder::LinkParents()
 {
     for (int i = 0; (unsigned int)i < nodesA.size(); ++i)
     {
-        for (int j = 0; (unsigned int)j < nodesA.AtOrDefault(i).childCount; ++j)
+        for (int j = 0; (unsigned int)j < nodesA[i].childCount; ++j)
         {
-            nodesA.AtOrDefault(nodesA.AtOrDefault(i).firstChildIndex + j).parentIndex = i;
+            nodesA[nodesA[i].firstChildIndex + j].parentIndex = i;
         }
     }
 }
 
-// FUNCTION: 0x00816FE0
-AnimationTreeBuilder::Node *AnimationTreeBuilder::NodeVector::Back()
-{
-    if (size() != 0)
-        return &back();
-    return &s_default;
-}
+// FUNCTION: 0x00816FE0 ECBase::ECDynArray<Animation::AnimationTreeBuilder::Node>::Back
+
+// FUNCTION: 0x008170B0 ECBase::ECHashMap<unsigned int,unsigned int,ECBase::ECHashParams<unsigned int> >::Find
 
 // FUNCTION: 0x00817120
 void AnimationTreeBuilder::ParseAttributes(unsigned short **attrs)
@@ -81,16 +63,16 @@ void AnimationTreeBuilder::ParseAttributes(unsigned short **attrs)
         while (attrs[i] != 0)
         {
             if (wcscmp(L"Name", (const wchar_t *)attrs[i]) == 0)
-                nodesB.Back()->name.Assign((const wchar_t *)attrs[i + 1]);
+                nodesB.Back().name.Assign((const wchar_t *)attrs[i + 1]);
             if (wcscmp(L"Animation", (const wchar_t *)attrs[i]) == 0)
-                nodesB.Back()->text.Assign((const wchar_t *)attrs[i + 1]);
+                nodesB.Back().text.Assign((const wchar_t *)attrs[i + 1]);
             if (wcscmp(L"StartWeight", (const wchar_t *)attrs[i]) == 0)
-                nodesB.Back()->startWeight = (float)wcstod((const wchar_t *)attrs[i + 1], 0);
+                nodesB.Back().startWeight = (float)wcstod((const wchar_t *)attrs[i + 1], 0);
             if (wcscmp(L"NoLoop", (const wchar_t *)attrs[i]) == 0)
             {
                 short first = (short)*attrs[i + 1];
                 if (first == L'T' || first == L't')
-                    nodesB.Back()->playbackFlags |= 1;
+                    nodesB.Back().playbackFlags |= 1;
             }
             i += 2;
         }
@@ -111,24 +93,11 @@ AnimationTreeBuilder::~AnimationTreeBuilder()
 {
 }
 
-// FUNCTION: 0x00817960
-void AnimationTreeBuilder::NodeVector::PushBack(const Node &node)
-{
-    push_back(node);
-}
+// FUNCTION: 0x00817960 std::vector<Animation::AnimationTreeBuilder::Node>::push_back
 
-// FUNCTION: 0x00817A00
-AnimationTreeBuilder::NodeVector::NodeVector(unsigned int count)
-{
-    if (count > 0)
-        resize(count, Node());
-}
+// FUNCTION: 0x00817A00 ECBase::ECDynArray<Animation::AnimationTreeBuilder::Node>::ECDynArray
 
-// FUNCTION: 0x00817A70
-void AnimationTreeBuilder::NodeVector::Resize(unsigned int count)
-{
-    resize(count, Node());
-}
+// FUNCTION: 0x00817A70 ECBase::ECDynArray<Animation::AnimationTreeBuilder::Node>::Resize
 
 // FUNCTION: 0x00817AA0
 AnimationTreeBuilder::AnimationTreeBuilder(XMLParser2::IXMLParser *parser)
@@ -152,16 +121,16 @@ void AnimationTreeBuilder::StartElement(unsigned short *name, unsigned short **a
     }
     if (wcscmp((const wchar_t *)name, L"AnimationNode") == 0)
     {
-        NodeVector &nodes = nodesB;
+        ECBase::ECDynArray<Node> &nodes = nodesB;
         xmlElementKind = 4;
-        int count = nodes.Count();
+        int count = nodes.size();
         unsigned int idx = count;
         _ReadWriteBarrier();
         nodeIndices.push_back(idx);
-        int count2 = nodes.Count();
+        int count2 = nodes.size();
         nodes.Resize(count2 + 1);
-        Node *back = nodes.Back();
-        back->parentIndex = -1;
+        Node &back = nodes.Back();
+        back.parentIndex = -1;
     }
 parse:
     ParseAttributes(attrs);
@@ -175,7 +144,7 @@ void AnimationTreeBuilder::EndElement(unsigned short *name)
     {
         if (wcscmp((const wchar_t *)name, L"AnimationTree") == 0)
         {
-            nodesA.PushBack(*nodesB.Back());
+            nodesA.push_back(nodesB.Back());
             nodesB.Resize(0);
         }
         else
@@ -184,18 +153,18 @@ void AnimationTreeBuilder::EndElement(unsigned short *name)
             {
                 unsigned int i = nodeIndices.Back();
                 nodeIndices.resize(nodeIndices.size() - 1);
-                NodeVector *a = &nodesA;
+                ECBase::ECDynArray<Node> *a = &nodesA;
                 unsigned int m = a->size();
-                NodeVector *b = &self->nodesB;
-                b->At(i)->firstChildIndex = m;
-                while (b->Count() - 1 > i)
+                ECBase::ECDynArray<Node> *b = &self->nodesB;
+                static_cast<Node *>(b->At(i))->firstChildIndex = m;
+                while (b->InlineSize() - 1 > i)
                 {
-                    a->PushBack(*b->Back());
-                    b->Resize(b->Count() - 1);
-                    ++b->AtOrDefault(i).childCount;
+                    a->push_back(b->Back());
+                    b->Resize(b->InlineSize() - 1);
+                    ++(*b)[i].childCount;
                 }
-                if (b->At(i)->childCount == 0)
-                    b->At(i)->firstChildIndex = 0;
+                if (static_cast<Node *>(b->At(i))->childCount == 0)
+                    static_cast<Node *>(b->At(i))->firstChildIndex = 0;
             }
             return;
         }
@@ -264,7 +233,7 @@ bool AnimationTreeBuilder::FillGff(Gff4::FlatFile *flatFile)
     Gff4::FlatRef array = GetStructListRef(flatFile, arrayOffset);
     for (unsigned i = 0; i < nodesA.size(); ++i)
     {
-        Node &n = nodesA.AtOrDefault(i);
+        Node &n = nodesA[i];
         Gff4::FlatRef ref = GetStructListElement(array, i);
         SetStringField(ref, 0xfb8, n.name);
         SetStringField(ref, 0xfb9, n.text);
@@ -294,6 +263,6 @@ bool AnimationTreeBuilder::WriteGff(void **outData, unsigned int *outSize, unsig
 
 } // namespace Animation
 
-// FUNCTION: 0x006285F0 ECBase::ECDynArray<unsigned int>::Back
+// FUNCTION: 0x00AD3670 `dynamic initializer for 'ECBase::ECDynArray<Animation::AnimationTreeBuilder::Node>::s_default''
 
-// FUNCTION: 0x008170B0 ECBase::ECHashMap<unsigned int,unsigned int,ECBase::ECHashParams<unsigned int> >::Find
+// FUNCTION: 0x00AD89A0 `dynamic atexit destructor for 'ECBase::ECDynArray<Animation::AnimationTreeBuilder::Node>::s_default''
