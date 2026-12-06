@@ -1,16 +1,10 @@
-// The original translation unit of the object 0x00694210..0x00694CD0 (tools/tu_map.py), functions in exe order
-// (tools/tu_restore.py).
+// The original translation unit of the object 0x00694210..0x00694C40 (tools/tu_map.py), functions in exe order.
 
 #include "PCH/GamePCH.h"
 #include "GameMode.h"
 #include "MapWithDescriptor.h"
-#include "TutorialControl.h"
+#include "LocString.h"
 #include "GameModeData.h"
-#include "GameModeFlyCam.h"
-#include "Eclipse/IGraphicsInternal.h"
-#include "Graphics/ISceneInstance.h"
-#include "Graphics/ICamera.h"
-#include "CCCreature.h"
 #include "CCModule.h"
 #include "CClientExoApp.h"
 #include "NextPageMessage.h"
@@ -19,21 +13,11 @@
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #include "PrevPageMessage.h"
 #include "CameraRig.h"
+#include "CameraControllerExplore.h"
 #include "GameModeController.h"
 #include "LodManager.h"
-#include "PlayerSteering.h"
 #include <windows.h>
 #include "InputModes.h"
-#include "Messages/MessageReceiver.h"
-#include "Messages/Observer.h"
-#include "Messages/MessageObserver.h"
-#include "Messages/Observable.h"
-#include "SmartData/IAttribute.h"
-#include "SmartData/ObserverNotification.h"
-#include "SmartData/Attribute.h"
-#include "SmartData/SmartObject.h"
-#include "ECBase/ECHashParams.h"
-#include "ECBase/ECHashMap.h"
 #include "ECBase/ECString.h"
 #include "EclipseGame.h"
 #include "OnlineFeatures.h"
@@ -42,7 +26,9 @@
 #include "CAmbientDialogManager.h"
 #include "SmartData/TokenManager.h"
 #include "Eclipse/IPlatform.h"
+#include "IGUISystem.h"
 #include "GUI/DragonAgeGUISystem.h"
+#include "TutorialControl.h"
 
 Messages::ClassInfo GameMode::s_classInfo = {-1, 0};
 
@@ -63,10 +49,6 @@ static __forceinline void DeactivateInputMode(int slotIndex, const ECBase::ECStr
     int slot = slotIndex;
     InputModes::Get()->Deactivate(&slot, name);
 }
-
-extern Eclipse::IGraphicsInternal *g_graphics;
-
-extern const float g_cameraFarClipDistance;
 
 inline Messages::Private::MessageHandler::MessageHandler()
 {
@@ -115,96 +97,6 @@ static __forceinline void ClearTokenObject(const ECBase::ECString &name)
     SmartData::TokenManager *manager = SmartData::TokenManager::Get();
     manager->ClearObject(manager->tokens.GetMemberId(const_cast<ECBase::ECString *>(&name)));
 }
-
-#undef CreateDirectory
-#include <time.h>
-#include <new>
-#include "ECMemory/ECMemory.h"
-#include "Console/Console.h"
-#include "InputMapper.h"
-#include "SpellRimSlots.h"
-#include "GameModeCombat.h"
-#include "GameModeDead.h"
-#include "GameModeCutscene.h"
-#include "GameModeFixed.h"
-#include "GameModeGUI.h"
-#include "GameModePregame.h"
-#include "GameModeLoading.h"
-#include "GameModeMovie.h"
-#include "GameModePartyPicker.h"
-#include "IGUISystem.h"
-#include "ClientAIMaster.h"
-#include "AIMaster.h"
-#include "Math/SineFade.h"
-#include "Messages/GameMessage.h"
-#include "Messages/Message.h"
-#include "ShutDownToStartMenuMessage.h"
-#include "GameModeCharGen.h"
-#include "GUI/GUIMessage.h"
-#include "OpenConsoleMessage.h"
-#include "PauseMessage.h"
-#include "UnpauseMessage.h"
-#include "UserTogglePauseMessage.h"
-#include "SaveGameMessage.h"
-#include "LoadGameMessage.h"
-#include "SelectNextCharacterMessage.h"
-#include "SelectPreviousCharacterMessage.h"
-#include "RawInputMessage.h"
-#include "SetGameModeMessage.h"
-#include "TakeScreenshotMessage.h"
-#include "CameraControllerExplore.h"
-#include "CCArea.h"
-#include "CCPlaceable.h"
-#include "CScriptEvent.h"
-#include "ECBase/ECDynArray.h"
-#include "Eclipse/GroupedInputMappings.h"
-#include "ECFileAccess/Aliases.h"
-#include "ECFileAccess/ImageTextInfo.h"
-#include "LocString.h"
-#include "SaveGame.h"
-#include "CCParty.h"
-#include "CCCreatureStats.h"
-#include "DateTimeLocalization.h"
-#include "Renderer/ShaderParameter.h"
-
-bool IsLogSuppressed();
-
-// The request queue as the engine array it is used as (the header declares the
-// std::vector it derives from).
-typedef ECBase::ECDynArray<GameModeRequest> RequestArray;
-
-// Out of line in the exe: the queue's sized constructor (the constructor) and
-// its release (the destructor).
-template __declspec(noinline) std::vector<GameModeRequest>::vector(size_type count);
-
-template __declspec(noinline) std::vector<GameModeRequest>::~vector();
-
-static __forceinline void PushInputMode(const ECBase::ECString &name)
-{
-    InputModes::Get()->Push(&name);
-}
-
-extern const unsigned short DAT_00AF02C0;
-
-typedef Messages::Private::MemberFunctionMessageHandler<GameModeController, Messages::GameMessage,
-                                                        &GameModeController::HandleMessage>
-    Handler;
-
-template <> inline Handler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GameModeController::HandleMessage_GameMessage);
-}
-
-static __forceinline void ClearToken(const ECBase::ECString &name)
-{
-    SmartData::TokenManager *manager = SmartData::TokenManager::Get();
-    SmartData::IAttribute *tokens = &manager->tokens;
-    manager->ClearObject(tokens->GetMemberId(const_cast<ECBase::ECString *>(&name)));
-}
-
-#include "AnimationEvent.h"
-#include "GdaTables.h"
-#include "AnimationRequest.h"
 
 // FUNCTION: 0x00694210
 GameMode::GameMode(int arg1, void *camera)
@@ -573,25 +465,6 @@ void GameMode::GetCameraPose(void *, void *)
 bool GameMode::SetLoadKind(unsigned short)
 {
     return false;
-}
-
-// From src/Animation/0x00694C40_AnimationEvent_GetAnimationId.cpp
-// FUNCTION: 0x00694C40
-int AnimationEvent::GetAnimationId()
-{
-    return GdaTables::GetAnimId(this->name18);
-}
-
-// From src/Game/0x00694CB0_AnimationRequest_AnimationRequest.cpp
-// FUNCTION: 0x00694CB0
-AnimationRequest::AnimationRequest()
-{
-    speed = 1.0f;
-    state = 0;
-    animId = 0;
-    durationMs = 0;
-    flag = 0;
-    counter = 0;
 }
 
 // FUNCTION: 0x00AD1170 `dynamic initializer for 'DAT_00c35174''

@@ -1,5 +1,4 @@
-// The original translation unit of the object 0x00679670..0x0067A050 (tools/tu_map.py), functions in exe order
-// (tools/tu_restore.py).
+// The original translation unit of the object 0x00679670..0x00679FB0 (tools/tu_map.py), functions in exe order.
 
 #include "PCH/GamePCH.h"
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
@@ -357,26 +356,4 @@ void CProjectileManager::AddProjectile(CProjectile *projectile, CCArea *area)
             StartProjectile(projectile, area);
         }
     }
-}
-
-// From src/Core/0x00679FB0_Vector3_Length2D.cpp
-// FUNCTION: 0x00679FB0
-float Vector3::Length2D(float *v)
-{
-    __declspec(align(16)) Vector3 t(v[0], v[1], 0.0f);
-    return sqrtf(t.Dot(t));
-}
-
-// From src/Core/0x0067A000_Math_Vector4f_Distance2D.cpp
-// FUNCTION: 0x0067A000
-float Math::Vector4f::Distance2D(const Vector4f *a, const Vector4f *b)
-{
-    __m128 va = _mm_load_ps(&a->x);
-    __m128 vb = _mm_load_ps(&b->x);
-    __m128 d = _mm_sub_ps(va, vb);
-    __declspec(align(16)) float r[4];
-    _mm_store_ps(r, d);
-    float zero = 0.0f;
-    float s = (r[0] * r[0] + r[1] * r[1]) + zero * zero;
-    return (float)sqrt(s);
 }
