@@ -97,7 +97,7 @@ Multithreading::TaskGroup::~TaskGroup()
 }
 
 // FUNCTION: 0x004D7E30
-const wchar_t *Multithreading::TaskGroup::GetName()
+inline const wchar_t *Multithreading::TaskGroup::GetName()
 {
     return L"TaskGroup";
 }
@@ -114,7 +114,7 @@ int Multithreading::TaskGroup::GetStageCount()
 }
 
 // FUNCTION: 0x004D7E60
-Multithreading::Task *Multithreading::TaskGroup::RemoveFromQueue(void *owner)
+inline Multithreading::Task *Multithreading::TaskGroup::RemoveFromQueue(void *owner)
 {
     TaskQueue *queue = static_cast<TaskQueue *>(owner);
     if (nextTaskIndex.Get() < 0)

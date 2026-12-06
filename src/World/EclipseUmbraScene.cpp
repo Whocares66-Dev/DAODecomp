@@ -103,15 +103,7 @@ static __forceinline SceneObjectList *GetSceneObjects(Graphics::ISceneInstance *
     return static_cast<SceneObjectList *>(scene->GetObjects());
 }
 
-static __forceinline void SetRenderableFlags(Graphics::IRenderableNode *node, unsigned int flags)
-{
-    unsigned int oldFlags = node->flags;
-    node->flags = flags;
-    if (flags != oldFlags)
-    {
-        node->SyncUmbraProperties(oldFlags);
-    }
-}
+static __forceinline void SetRenderableFlags(Graphics::IRenderableNode *node, unsigned int flags);
 
 // The local class's destructor, out of line: a jump into the imported Umbra::Commander::~Commander.
 // FUNCTION: 0x004662A0 NullCommander::~NullCommander
@@ -363,6 +355,40 @@ void EclipseUmbraScene::ReleaseUmbraBinding(UmbraBinding *binding)
     }
 }
 
+// FUNCTION: 0x00466930
+bool EclipseUmbraScene::ApplyCutoffToMesh(GraphicsStructures::ObjectNodeMesh *meshNode)
+{
+    __assume(meshNode != 0);
+    Graphics::IRenderableNode *node = meshNode;
+    Graphics::MaterialObjectInstance *material =
+        static_cast<Graphics::MaterialObjectInstance *>(node->GetMaterialInstance());
+    Graphics::MaterialStateOverride *overrideState = &material->stateOverride;
+    SetRenderableFlags(node, node->flags & ~1u);
+    if (cutoff >= 1.0f)
+    {
+        return false;
+    }
+    if (cutoff <= 0.0f)
+    {
+        SetRenderableFlags(node, node->flags | 1u);
+        return true;
+    }
+    if (!overrideState->SetMaterialOpacity(0, cutoff))
+    {
+        if (!overrideState->IsIdle())
+        {
+            return false;
+        }
+        overrideState->Reset(0);
+        overrideState->AddState(0xb, 1);
+        overrideState->AddState(5, 0xc);
+        overrideState->AddState(6, 0xd);
+        overrideState->SetMaterialOpacity(0, cutoff);
+    }
+    SetRenderableFlags(node, node->flags | 1u);
+    return false;
+}
+
 static __forceinline void SetSceneRow(Math::Matrix4x4f &matrix, unsigned row, float x, float y, float z, float w)
 {
     Math::Vector4f values(x, y, z, w);
@@ -487,38 +513,14 @@ bool EclipseUmbraScene::ApplyCutoffToNode(Graphics::IRenderableNode *node)
     return false;
 }
 
-// FUNCTION: 0x00466930
-bool EclipseUmbraScene::ApplyCutoffToMesh(GraphicsStructures::ObjectNodeMesh *meshNode)
+static __forceinline void SetRenderableFlags(Graphics::IRenderableNode *node, unsigned int flags)
 {
-    __assume(meshNode != 0);
-    Graphics::IRenderableNode *node = meshNode;
-    Graphics::MaterialObjectInstance *material =
-        static_cast<Graphics::MaterialObjectInstance *>(node->GetMaterialInstance());
-    Graphics::MaterialStateOverride *overrideState = &material->stateOverride;
-    SetRenderableFlags(node, node->flags & ~1u);
-    if (cutoff >= 1.0f)
+    unsigned int oldFlags = node->flags;
+    node->flags = flags;
+    if (flags != oldFlags)
     {
-        return false;
+        node->SyncUmbraProperties(oldFlags);
     }
-    if (cutoff <= 0.0f)
-    {
-        SetRenderableFlags(node, node->flags | 1u);
-        return true;
-    }
-    if (!overrideState->SetMaterialOpacity(0, cutoff))
-    {
-        if (!overrideState->IsIdle())
-        {
-            return false;
-        }
-        overrideState->Reset(0);
-        overrideState->AddState(0xb, 1);
-        overrideState->AddState(5, 0xc);
-        overrideState->AddState(6, 0xd);
-        overrideState->SetMaterialOpacity(0, cutoff);
-    }
-    SetRenderableFlags(node, node->flags | 1u);
-    return false;
 }
 
 static __forceinline void ClearList(EclipseUmbraScene *scene, SceneObjectList *list, SceneObjectList::Cursor *cursor,
