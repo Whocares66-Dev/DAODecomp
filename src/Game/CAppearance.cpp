@@ -237,11 +237,6 @@ inline Resources::~Resources()
 
 extern const unsigned int DAT_00AF046C;
 
-template <> inline __declspec(noinline) std::vector<unsigned>::size_type std::vector<unsigned>::size() const
-{
-    return this->_Myfirst == 0 ? 0 : (size_type)(this->_Mylast - this->_Myfirst);
-}
-
 #include "SaveGame.h"
 #include "Gff4/Block.h"
 #include "Gff4/Field.h"

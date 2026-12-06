@@ -544,12 +544,6 @@ template <> inline ECBase::ECDynArray<void *>::~ECDynArray()
 {
 }
 
-template __declspec(noinline) std::vector<int>::size_type std::vector<int>::size() const;
-static inline unsigned int OutOfLineSize(const ECBase::ECDynArray<void *> &v)
-{
-    return reinterpret_cast<const std::vector<int> &>(v).size();
-}
-
 // FUNCTION: 0x00849C50 ECBase::ECDynArray<TexManager::TextureLoadTask *>::operator[]
 template __declspec(noinline) TexManager::TextureLoadTask *const &ECBase::ECDynArray<
     TexManager::TextureLoadTask *>::operator[](unsigned int) const;
@@ -594,14 +588,9 @@ template <> void ChunkPool<TexManager::TextureLoadTask>::ReleaseAll()
 template <> ChunkPool<TexManager::TextureLoadTask>::~ChunkPool()
 {
     ReleaseAll();
-    unsigned int i = 0;
-    if (OutOfLineSize(chunks) > 0)
+    for (unsigned int i = 0; i < chunks.size(); ++i)
     {
-        do
-        {
-            ::operator delete(*chunks.GetOrDefault(i));
-            ++i;
-        } while (i < OutOfLineSize(chunks));
+        ::operator delete(*chunks.GetOrDefault(i));
     }
 }
 

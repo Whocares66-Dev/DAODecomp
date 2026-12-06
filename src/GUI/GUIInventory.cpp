@@ -42,8 +42,6 @@
 
 Messages::ClassInfo GUI::GUIInventory::s_classInfo = {-1, 0};
 
-template __declspec(noinline) std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
-
 namespace GUI
 {
 void __fastcall WriteHeroStatsXml(GUIPaperdoll *p);
@@ -371,27 +369,22 @@ void GUI::GUIInventory::Close()
     {
         CCParty *party = g_clientExoApp->GetParty();
         ECBase::ECDynArray<unsigned int> *ids = &party->activePartyIds;
-        unsigned int i = 0;
-        if (party->activePartyIds.size() > 0)
+        for (unsigned int i = 0; i < ids->size(); ++i)
         {
-            do
+            CCCreature *c = g_clientExoApp->GetCreatureById(party->activePartyIds[i]);
+            if (c != 0)
             {
-                CCCreature *c = g_clientExoApp->GetCreatureById((*ids)[i]);
-                if (c != 0)
+                SmartData::Attribute<Equipment *, SmartData::IndexedPointerMemberLookup> *eqa = &c->equipment;
+                Equipment *eq = eqa->Get();
+                CCItem *a = eq->slots.ItemIn(0);
+                eq = eqa->Get();
+                CCItem *b = eq->slots.ItemIn(1);
+                if (b != 0 && b->GetBaseItemType() != 3 && a == 0)
                 {
-                    SmartData::Attribute<Equipment *, SmartData::IndexedPointerMemberLookup> *eqa = &c->equipment;
-                    Equipment *eq = eqa->Get();
-                    CCItem *a = eq->slots.ItemIn(0);
-                    eq = eqa->Get();
-                    CCItem *b = eq->slots.ItemIn(1);
-                    if (b != 0 && b->GetBaseItemType() != 3 && a == 0)
-                    {
-                        c->Unequip(b);
-                        c->Equip(b, 0, -1);
-                    }
+                    c->Unequip(b);
+                    c->Equip(b, 0, -1);
                 }
-                ++i;
-            } while (i < party->activePartyIds.size());
+            }
         }
     }
     isContainer.Set(false);

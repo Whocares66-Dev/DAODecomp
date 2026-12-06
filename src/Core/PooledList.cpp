@@ -7,9 +7,6 @@
 #include "PooledListNodePool.h"
 #include "ECBase/ECDynArrayOps.h"
 
-// Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
-template __declspec(noinline) std::vector<void *>::size_type std::vector<void *>::size() const;
-
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 // From src/Core/0x00A37E40_PooledList_GetNodeValue.cpp
@@ -173,14 +170,9 @@ void *PooledList::PopFront()
 PooledListNodePool::~PooledListNodePool()
 {
     FreeAll();
-    unsigned int i = 0;
-    if (nodes.size() > 0)
+    for (unsigned int i = 0; i < nodes.size(); ++i)
     {
-        do
-        {
-            ::operator delete(nodes[i]);
-            ++i;
-        } while (i < nodes.size());
+        ::operator delete(nodes[i]);
     }
 }
 

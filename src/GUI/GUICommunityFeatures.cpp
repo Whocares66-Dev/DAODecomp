@@ -89,8 +89,6 @@ template <>
 ECBase::ECString SmartData::Attribute<GUI::GUICommunityFeatures::GUIAchievementInfo *,
                                       SmartData::PointerMemberLookup>::GetText();
 
-template __declspec(noinline) std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
-
 template <>
 inline __declspec(noinline) ECBase::ECDynArray<GUI::GUIScreenshotInfo *> *SmartData::Attribute<
     ECBase::ECDynArray<GUI::GUIScreenshotInfo *>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
@@ -1264,7 +1262,6 @@ bool GUI::GUICommunityFeatures::HandleMessage_UploadSelectedScreenshotsMessage(
     {
         LockerUploadRequest req;
         ECBase::ECDynArray<GUIScreenshotInfo *> *v = attr128.GetValueAddress();
-        std::vector<unsigned int> *raw = reinterpret_cast<std::vector<unsigned int> *>(v);
         if (EclipseGame::Get())
         {
             LockerManager *lm = EclipseGame::Get()->GetOnlineFeatures()->lockerManager;
@@ -1273,18 +1270,13 @@ bool GUI::GUICommunityFeatures::HandleMessage_UploadSelectedScreenshotsMessage(
                 if (EclipseGame::Get()->GetOnlineFeatures()->storeAvailable == 1)
                 {
                     int count = 0;
-                    unsigned int i = 0;
-                    if (raw->size() > 0)
+                    for (unsigned int i = 0; i < v->size(); ++i)
                     {
-                        do
+                        GUIScreenshotInfo *info = (*v)[i];
+                        if (info && info->attr1b8.Get() == true)
                         {
-                            GUIScreenshotInfo *info = (*v)[i];
-                            if (info && info->attr1b8.Get() == true)
-                            {
-                                count = count + 1;
-                            }
-                            i = i + 1;
-                        } while (i < raw->size());
+                            count = count + 1;
+                        }
                     }
                     if (lm->lockerFileCount + count > lm->maxLockerFiles)
                     {
@@ -1294,28 +1286,22 @@ bool GUI::GUICommunityFeatures::HandleMessage_UploadSelectedScreenshotsMessage(
                 }
             }
         }
-        unsigned int j = 0;
-        if (raw->size() > 0)
+        for (unsigned int j = 0; j < v->size(); ++j)
         {
-            do
+            GUIScreenshotInfo *info = (*v)[j];
+            if (info && info->attr1b8.Get() == true)
             {
-                GUIScreenshotInfo *info = (*v)[j];
-                if (info && info->attr1b8.Get() == true)
+                req.fileName = *info->a58.GetValueAddress();
+                req.category = UploadCategoryOf(info->category);
+                req.description = *info->aa8.GetValueAddress();
+                req.overwrite = true;
+                if (EclipseGame::Get())
                 {
-                    req.fileName = *info->a58.GetValueAddress();
-                    req.category = UploadCategoryOf(info->category);
-                    req.description = *info->aa8.GetValueAddress();
-                    req.overwrite = true;
-                    if (EclipseGame::Get())
-                    {
-                        ScopedECString tag(req.fileName, 15);
-                        EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x50534352, tag.ptr(),
-                                                                                     0);
-                        EclipseGame::Get()->GetOnlineFeatures()->QueueLockerUpload(req);
-                    }
+                    ScopedECString tag(req.fileName, 15);
+                    EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x50534352, tag.ptr(), 0);
+                    EclipseGame::Get()->GetOnlineFeatures()->QueueLockerUpload(req);
                 }
-                j = j + 1;
-            } while (j < raw->size());
+            }
         }
         return true;
     }
@@ -1661,29 +1647,24 @@ bool GUI::GUICommunityFeatures::HandleMessage_RetrieveAchievementListMessage(
         {
             attr0f8.Set(0);
             achievementIds.Clear(false);
-            unsigned int index = 0;
-            if (index < rawList->size())
+            for (unsigned int index = 0; index < list->size(); ++index)
             {
-                do
+                OnlineFeatures::Achievement *s = (*list)[index];
+                if (s != 0)
                 {
-                    OnlineFeatures::Achievement *s = (*list)[index];
-                    if (s != 0)
+                    s = (*list)[index];
+                    if (s->isDefaultGroup == 1)
                     {
                         s = (*list)[index];
-                        if (s->isDefaultGroup == 1)
+                        if (s->requiredCount != -1)
                         {
-                            s = (*list)[index];
-                            if (s->requiredCount != -1)
-                            {
-                                attr0f8 += 1;
-                                OnlineFeatures::Achievement *r =
-                                    *static_cast<OnlineFeatures::Achievement **>(list->At(index));
-                                achievementIds.push_back(*reinterpret_cast<const unsigned int *>(&r->id));
-                            }
+                            attr0f8 += 1;
+                            OnlineFeatures::Achievement *r =
+                                *static_cast<OnlineFeatures::Achievement **>(list->At(index));
+                            achievementIds.push_back(*reinterpret_cast<const unsigned int *>(&r->id));
                         }
                     }
-                    index = index + 1;
-                } while (index < rawList->size());
+                }
             }
             return true;
         }

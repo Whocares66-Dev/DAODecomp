@@ -85,15 +85,7 @@ class AnimBaseWield;
 bool EquipWeaponModel(unsigned int slot, CAppearance *app, AnimBaseWield *wield, volatile unsigned id);
 bool BuildAppearanceModel(CAppearance *appearance, AnimBase *entity, bool mode, unsigned id);
 
-template <>
-inline __declspec(noinline) std::vector<Math::CollisionOutputParameter>::size_type std::vector<
-    Math::CollisionOutputParameter>::size() const
-{
-    return (_Myfirst == 0 ? 0 : _Mylast - _Myfirst);
-}
-
 template __declspec(noinline) std::vector<unsigned int>::vector(std::vector<unsigned int>::size_type);
-template __declspec(noinline) std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
 template __declspec(noinline) std::vector<EC::Cutscene::Actor::ClipRecord>::~vector();
 template <> __forceinline ECBase::ECDynArray<EC::Cutscene::Actor::ClipRecord>::~ECDynArray()
 {

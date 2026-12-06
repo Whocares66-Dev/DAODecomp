@@ -370,8 +370,6 @@ void MapObject::SaveToStruct(void *writer)
 }
 
 // From src/World/0x007C63C0_MapObject_RegisterObjects.cpp
-template __declspec(noinline) std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
-
 // FUNCTION: 0x007C63C0
 void MapObject::RegisterObjects()
 {
@@ -379,17 +377,11 @@ void MapObject::RegisterObjects()
     this->CGameObject_data.Set(arr->AddObject(this->CGameObject_data.Get(), (GameObject *)this));
     int objId = (int)this->CGameObject_data.Get();
     g_clientExoApp->GetModule()->SetNamedSlot(tag.GetValueAddress(), objId);
-    // the library's one out-of-line size, folded for every vector of words
-    std::vector<unsigned int> *vec = (std::vector<unsigned int> *)locations.GetValueAddress();
-    unsigned int i = 0;
-    if (vec->size() > 0)
+    ECBase::ECDynArray<MapLocation *> *vec = locations.GetValueAddress();
+    for (unsigned int i = 0; i < vec->size(); ++i)
     {
-        do
-        {
-            MapLocation **p = ((ECBase::ECDynArray<MapLocation *> *)vec)->GetOrDefault(i);
-            (*p)->RegisterObject((int)this->CGameObject_data.Get());
-            ++i;
-        } while (i < vec->size());
+        MapLocation **p = vec->GetOrDefault(i);
+        (*p)->RegisterObject((int)this->CGameObject_data.Get());
     }
 }
 

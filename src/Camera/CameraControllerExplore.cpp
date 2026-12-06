@@ -195,10 +195,6 @@ template <> inline __declspec(noinline) void std::vector<ActivePartyMember *>::p
         insert(end(), _Val);
 }
 
-// The executable calls this VC8 vector member out of line.
-template __declspec(noinline) std::vector<ActivePartyMember *>::size_type std::vector<ActivePartyMember *>::size()
-    const;
-
 template <> __declspec(noinline) ECBase::ECDynArray<ActivePartyMember *>::~ECDynArray();
 
 // Inline here: the ground plane below is destroyed with no call; only the unwind
@@ -1912,20 +1908,15 @@ void CameraControllerExplore::KeepInView(CCObject *leader, PartyMembers *partyLi
             marginY = (int)((float)rect.bottom * s_keepInViewMarginFraction);
         }
         PartyMembers &party = *partyList;
-        unsigned int i = 0;
-        if (party.size() > i)
+        for (unsigned int i = 0; i < party.size(); ++i)
         {
-            do
+            if (party[i]->selected)
             {
-                if (party[i]->selected)
+                if (!IsObjectOnScreen(party[i]->creature, 0, marginX, marginY))
                 {
-                    if (!IsObjectOnScreen(party[i]->creature, 0, marginX, marginY))
-                    {
-                        goto offscreen;
-                    }
+                    goto offscreen;
                 }
-                i = i + 1;
-            } while (i < party.size());
+            }
         }
         goto add;
     }

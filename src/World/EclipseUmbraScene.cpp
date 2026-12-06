@@ -40,8 +40,6 @@ template __declspec(noinline) std::pair<std::list<GraphicsStructures::Object *>:
 
 template __declspec(noinline) bool std::vector<Graphics::IRenderableNode *>::empty() const;
 
-template __declspec(noinline) RenderableNodes::size_type std::vector<Graphics::IRenderableNode *>::size() const;
-
 extern Eclipse::IGraphicsInternal *g_graphics;
 
 extern const double DAT_00AE7D48;
@@ -820,16 +818,11 @@ void EclipseUmbraScene::RemoveObject(Graphics::IBaseObject *objectInterface)
         return;
     }
     RenderableNodes *nodes = object->GetRenderableNodes();
-    unsigned int index = 0;
-    if (nodes->size() > 0)
+    for (unsigned int index = 0; index < nodes->size(); ++index)
     {
-        do
-        {
-            Graphics::IRenderableNode **entry =
-                index < nodes->InlineSize() ? &nodes->CheckedAt(index) : &RenderableNodes::s_default;
-            RemoveNode(*entry);
-            ++index;
-        } while (index < nodes->size());
+        Graphics::IRenderableNode **entry =
+            index < nodes->InlineSize() ? &nodes->CheckedAt(index) : &RenderableNodes::s_default;
+        RemoveNode(*entry);
     }
 }
 

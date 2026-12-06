@@ -31,8 +31,6 @@
 #include <intrin.h>
 #include <math.h>
 
-template __declspec(noinline) std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
-
 template <> inline __declspec(noinline) unsigned int SmartData::Attribute<unsigned int>::Get() const throw()
 {
     return this->value;
@@ -920,29 +918,22 @@ void CCAreaOfEffectObject::GetCreaturesInside(void *outIds)
     CCArea *area = this->GetArea();
     if (area != 0)
     {
-        unsigned int i = 0;
         ECBase::ECDynArray<unsigned int> &ids = area->creatures;
-        unsigned int count = ids.size();
-        if (count > 0)
+        for (unsigned int i = 0; i < ids.size(); ++i)
         {
-            do
+            CCCreature *c = g_clientExoApp->GetCreatureById(ids[i]);
+            if (c != 0)
             {
-                CCCreature *c = g_clientExoApp->GetCreatureById(ids[i]);
-                if (c != 0)
+                const unsigned int trigger = CGameObject_data.Get();
+                const bool inside = c->IsInsideTriggerOrAOE(trigger);
+                if (inside)
                 {
-                    const unsigned int trigger = CGameObject_data.Get();
-                    const bool inside = c->IsInsideTriggerOrAOE(trigger);
-                    if (inside)
-                    {
-                        void *value = reinterpret_cast<void *>(c->CGameObject_data.Get());
-                        std::vector<void *> *out =
-                            static_cast<std::vector<void *> *>(*static_cast<void *volatile *>(&outIds));
-                        out->push_back(value);
-                    }
+                    void *value = reinterpret_cast<void *>(c->CGameObject_data.Get());
+                    std::vector<void *> *out =
+                        static_cast<std::vector<void *> *>(*static_cast<void *volatile *>(&outIds));
+                    out->push_back(value);
                 }
-                i = i + 1;
-                count = ids.size();
-            } while (i < count);
+            }
         }
     }
 }

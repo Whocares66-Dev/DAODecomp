@@ -4,7 +4,12 @@
 #include "ECBase/ECString.h"
 
 class CCCreature;
-template __declspec(noinline) std::vector<CCCreature *>::size_type std::vector<CCCreature *>::size() const;
+
+template <class T> static __forceinline typename std::vector<T>::size_type CallVectorSize(const std::vector<T> *v)
+{
+    __pragma(inline_depth(0)) typename std::vector<T>::size_type n = v->size();
+    __pragma(inline_depth()) return n;
+}
 
 #include <math.h>
 #include <new>
@@ -953,7 +958,7 @@ void CCArea::CreaturesInTheWay(CCCreature *creature, const Math::Vector4f *pos, 
     Math::Vector4f end = Add(*pos, Math::Vector4f(dir.x * radius, lateralX, dir.z * radius));
     float otherRadius;
     unsigned i = 0;
-    if (i < out->size())
+    if (i < CallVectorSize(out))
     {
         do
         {
@@ -996,6 +1001,6 @@ void CCArea::CreaturesInTheWay(CCCreature *creature, const Math::Vector4f *pos, 
                 out->RemoveValue(other);
                 --i;
             }
-        } while (++i < out->size());
+        } while (++i < CallVectorSize(out));
     }
 }

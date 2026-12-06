@@ -78,7 +78,6 @@ template __declspec(noinline) void std::vector<Physics::PhysicsNxActorVariableSe
 template __declspec(noinline) void std::vector<Physics::PhysicsNxActorVariableSet<NxQuat> *>::resize(size_type);
 template __declspec(noinline) void std::vector<Physics::PhysicsNxActorVariableSet<NxVec3> *>::resize(size_type);
 template __declspec(noinline) void std::vector<Physics::PhysicsNxClothVariableSet<float> *>::resize(size_type);
-template __declspec(noinline) std::vector<void *>::size_type std::vector<void *>::size() const;
 
 namespace Physics
 {
@@ -116,14 +115,9 @@ template <class T> void VariableSetPool<T>::ReleaseAll()
 template <class T> VariableSetPool<T>::~VariableSetPool()
 {
     ReleaseAll();
-    unsigned int i = 0;
-    if (blocks.size() > 0)
+    for (unsigned int i = 0; i < blocks.size(); ++i)
     {
-        do
-        {
-            ::operator delete(blocks[i]);
-            ++i;
-        } while (i < blocks.size());
+        ::operator delete(blocks[i]);
     }
 }
 

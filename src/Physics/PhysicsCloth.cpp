@@ -13,11 +13,6 @@ namespace Physics
 class __declspec(novtable) IPhysicsCloth;
 }
 
-namespace std
-{
-template __declspec(noinline) vector<Physics::PhysicsActor *>::size_type vector<Physics::PhysicsActor *>::size() const;
-}
-
 // the PhysX groups mask built from the description's bits (a plain 16-byte
 // value; copied through Vector4f::Copy)
 struct GroupMaskVector : NxGroupsMask
@@ -242,40 +237,33 @@ void Physics::PhysicsCloth::AttachToShapes()
             if (e->type == 1)
             {
                 ECBase::ECDynArray<PhysicsActor *> *actors = &self->physicsObject->actors;
-                std::vector<PhysicsActor *> *vec = actors;
-                unsigned j = 0;
-                unsigned n = vec->size();
-                if (n > 0)
+                for (unsigned j = 0; j < actors->size(); ++j)
                 {
-                    do
+                    Physics::PhysicsActor **pa = &(*actors)[j];
+                    NxActor *actor = (*pa)->GetNxActor(0);
+                    int iter = 1;
+                    while (actor != 0)
                     {
-                        Physics::PhysicsActor **pa = &(*actors)[j];
-                        NxActor *actor = (*pa)->GetNxActor(0);
-                        int iter = 1;
-                        while (actor != 0)
+                        unsigned k = 0;
+                        if (actor->getNbShapes() > 0)
                         {
-                            unsigned k = 0;
-                            if (actor->getNbShapes() > 0)
+                            unsigned cnt;
+                            do
                             {
-                                unsigned cnt;
-                                do
-                                {
-                                    NxShape *const *arr = actor->getShapes();
-                                    NxShape *p1 = arr[k];
-                                    self->nxCloth->attachToShape(p1, e->attachmentFlags);
-                                    NxGroupsMask flags1 = p1->getGroupsMask();
-                                    flags1.bits0 |= 0x800000;
-                                    p1->setGroupsMask(flags1);
-                                    ++k;
-                                    cnt = actor->getNbShapes();
-                                } while (k < cnt);
-                            }
-                            PhysicsActor **el = &(*actors)[j];
-                            actor = (*el)->GetNxActor(iter);
-                            iter = iter + 1;
+                                NxShape *const *arr = actor->getShapes();
+                                NxShape *p1 = arr[k];
+                                self->nxCloth->attachToShape(p1, e->attachmentFlags);
+                                NxGroupsMask flags1 = p1->getGroupsMask();
+                                flags1.bits0 |= 0x800000;
+                                p1->setGroupsMask(flags1);
+                                ++k;
+                                cnt = actor->getNbShapes();
+                            } while (k < cnt);
                         }
-                        ++j;
-                    } while (j < (unsigned)vec->size());
+                        PhysicsActor **el = &(*actors)[j];
+                        actor = (*el)->GetNxActor(iter);
+                        iter = iter + 1;
+                    }
                 }
             }
             else

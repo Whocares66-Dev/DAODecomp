@@ -97,8 +97,6 @@ class DeathRemoveMatchers : public EffectMatcherVector
 
 template __declspec(noinline) bool std::vector<void *>::empty() const;
 
-template __declspec(noinline) std::vector<unsigned>::size_type std::vector<unsigned>::size() const;
-
 class EffectIndices : public std::vector<unsigned>
 {
   public:
