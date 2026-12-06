@@ -14,24 +14,6 @@
 #include <ostream>
 #include <xmmintrin.h>
 
-#define MIN(a, b) ((a) < (b) ? (a) : (b))
-#define MAX(a, b) ((a) > (b) ? (a) : (b))
-
-static __forceinline float Len2(Vector3 v)
-{
-    return v.y * v.y + v.x * v.x + v.z * v.z;
-}
-
-__forceinline void Multiply(volatile float &out, const volatile float &a, float b)
-{
-    out = a * b;
-}
-
-__forceinline Math::Float4 MakeZero() throw()
-{
-    return Math::Float4(0.0f, 0.0f, 0.0f, 0.0f);
-}
-
 // From src/Core/0x004D4580_Vector3_CopyXYZ.cpp
 // FUNCTION: 0x004D4580
 void *Vector3::CopyXYZ(void *src)
@@ -185,18 +167,19 @@ Math::Vector4f *__cdecl Math::Vector4f::DivideXYZ(Vector4f *out, const Vector4f 
 // FUNCTION: 0x004D4880
 int __cdecl Math::VectorUA4f::EqualsHomogeneous(void *a, void *b)
 {
-    __declspec(align(16)) Vector4f v[2];
-    v[0].x = ((float *)a)[0];
-    v[0].y = ((float *)a)[1];
-    v[0].z = ((float *)a)[2];
-    v[0].w = ((float *)a)[3];
-    v[1].x = ((float *)b)[0];
-    v[1].y = ((float *)b)[1];
-    v[1].z = ((float *)b)[2];
-    v[1].w = ((float *)b)[3];
-    v[0].NormalizeW();
-    v[1].NormalizeW();
-    if (v[0].x == v[1].x && v[0].y == v[1].y && v[0].z == v[1].z && v[0].w == v[1].w)
+    __declspec(align(16)) Vector4f v1;
+    __declspec(align(16)) Vector4f v0;
+    v0.x = ((float *)a)[0];
+    v0.y = ((float *)a)[1];
+    v0.z = ((float *)a)[2];
+    v0.w = ((float *)a)[3];
+    v1.x = ((float *)b)[0];
+    v1.y = ((float *)b)[1];
+    v1.z = ((float *)b)[2];
+    v1.w = ((float *)b)[3];
+    v0.NormalizeW();
+    v1.NormalizeW();
+    if (v0.x == v1.x && v0.y == v1.y && v0.z == v1.z && v0.w == v1.w)
     {
         return 1;
     }
@@ -400,6 +383,20 @@ Math::VectorUA4f *Math::VectorUA4f::DivideByW()
     return this;
 }
 
+// folded in the exe with Math::VectorUA4f::VectorUA4f (0x004D4DD0)
+__declspec(noinline) Math::Float4::Float4(float x_, float y_, float z_, float w_)
+{
+    x = x_;
+    y = y_;
+    z = z_;
+    w = w_;
+}
+
+__forceinline Math::Float4 MakeZero() throw()
+{
+    return Math::Float4(0.0f, 0.0f, 0.0f, 0.0f);
+}
+
 // From src/Core/0x004D4E50_Math_Vector4f_Zero.cpp
 // FUNCTION: 0x004D4E50
 const Math::Float4 *__cdecl Math::Float4::Zero()
@@ -425,15 +422,6 @@ Math::Float4 &Math::Float4::operator=(const Float4 &other)
     *(int *)&z = p[2];
     *(int *)&w = p[3];
     return *this;
-}
-
-// folded in the exe with Math::VectorUA4f::VectorUA4f (0x004D4DD0)
-__declspec(noinline) Math::Float4::Float4(float x_, float y_, float z_, float w_)
-{
-    x = x_;
-    y = y_;
-    z = z_;
-    w = w_;
 }
 
 // FUNCTION: 0x004D4E90

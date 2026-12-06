@@ -16,6 +16,7 @@
 #include <list>
 #include <hash_map>
 
+#include "dao_vc8_intrin.h"
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECHashParams.h"
