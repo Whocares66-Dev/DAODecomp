@@ -57,7 +57,79 @@ ALL_STRATEGIES = (
     "smart_non_stray_16k",
     "non_tmpl_smart",
     "static_libs",
+    "real_libs",
+    "simplified_5libs",
 )
+MAIN_5_OBJS = (
+    "src/Core/DAThreadManager.cpp",
+    "src/App/EclipseGame_Main.cpp",
+    "src/App/IPlatform.cpp",
+    "src/App/PlatformWin32.cpp",
+    "src/App/WinMain.cpp",
+)
+# Authentic BioWare VS2005 .vcproj VA boundaries (dev/pch-project-map.md §2,
+# dev/real-static-lib-linking.md). Used by `real_libs` (all 25 projects) and
+# `simplified_5libs` (5 late projects 21..25 replacing 300 single-file micro-.libs).
+VCPROJ_LIB_RANGES = (
+    ("01_Scaleform_Core", 0x00416D60, 0x0041CAD0),
+    ("02_Fesl", 0x0041CAD0, 0x00443FC0),
+    ("03_DirtySDK_Core", 0x00443FC0, 0x00451780),
+    ("04_Renderer_Umbra_Video", 0x00451780, 0x00474000),
+    ("05_Online_Messages", 0x00474000, 0x004B50F0),
+    ("06_Resources_ECBase", 0x004B50F0, 0x004F2510),
+    ("07_Graphics_Material", 0x004F2510, 0x00510800),
+    ("08_GUI_Engine", 0x00510800, 0x0052BB00),
+    ("09_GraphicsStructures", 0x0052BB00, 0x005B5E70),
+    ("10_Audio_SmartData", 0x005B5E70, 0x005C81D0),
+    ("11_World_Options", 0x005C81D0, 0x00600000),
+    ("12_Game_GUI_Msg1", 0x00600000, 0x00630000),
+    ("13_Game_Gameplay", 0x00630000, 0x00710000),
+    ("14_Game_GUI_Msg2", 0x00710000, 0x00785000),
+    ("15_Game_Conv_Cutscene", 0x00785000, 0x0080E280),
+    ("16_Animation_Physics", 0x0080E280, 0x00845000),
+    ("17_TexMgr_FacialAnim", 0x00845000, 0x00860000),
+    ("18_D3DDriver", 0x00860000, 0x0087E000),
+    ("19_ECInput", 0x0087E000, 0x00897440),
+    ("20_LogitechLCD_ATL", 0x00897440, 0x0090A570),
+    ("21_Scaleform_GFx", 0x0090A570, 0x009F4800),
+    ("22_FaceFX_DirtyLate_GPU", 0x009F4800, 0x00A1C780),
+    ("23_LateEngine_Net_GFF", 0x00A1C780, 0x00A454D0),
+    ("24_Pathfinding", 0x00A454D0, 0x00A55C80),
+    ("25_LateEngine_Anim_FX", 0x00A55C80, 0x00A6E9A0),
+)
+LATE_5_VCPROJ_LIBS = (
+    "21_Scaleform_GFx",
+    "22_FaceFX_DirtyLate_GPU",
+    "23_LateEngine_Net_GFF",
+    "24_Pathfinding",
+    "25_LateEngine_Anim_FX",
+)
+IMPORT_STAGE1_WIN32 = (
+    "winmm.lib",
+    "netapi32.lib",
+    "version.lib",
+    "kernel32.lib",
+    "user32.lib",
+    "gdi32.lib",
+    "advapi32.lib",
+    "shell32.lib",
+    "psapi.lib",
+)
+IMPORT_STAGE2_MIDDLEWARE = (
+    "fmod_event.lib",
+    "fmodex.lib",
+    "dinput8.lib",
+    "dxguid.lib",
+    "d3dx9.lib",
+    "d3d9.lib",
+    "ws2_32.lib",
+    "nxcharacter.lib",
+    "nxcooking.lib",
+    "physxloader.lib",
+    "speedtreert.lib",
+    "binkw32.lib",
+)
+IMPORT_STAGE4_TAIL = ("ole32.lib", "oleaut32.lib")
 MAIN_EXE_OBJS = frozenset(
     {
         "DAThreadManager.cpp.obj",
@@ -234,7 +306,7 @@ def compute_strategy_keys(strategy, srcs, funcs, ex):
             keys[s] = smart_non_stray_key(addrs)
         elif strategy == "smart_non_stray_4k":
             keys[s] = smart_non_stray_key(addrs, gap=0x4000)
-        elif strategy in ("smart_non_stray_16k", "static_libs"):
+        elif strategy in ("smart_non_stray_16k", "static_libs", "real_libs", "simplified_5libs"):
             keys[s] = smart_non_stray_key(addrs, gap=0x10000)
         elif strategy == "non_tmpl_smart":
             nt = sorted(set(by_main_nontmpl.get(s, ())))
@@ -1208,6 +1280,234 @@ def pack_static_libs(strat_dir, order_tokens, keys, lib_rows, obj_by_src, extra_
         built_libs.append(lib_path)
 
     return main_loose + built_libs + lib_member_paths + list(extra_objs)
+
+
+def _vcproj_bucket_for_src(src, key_va, text_x):
+    """Map a non-Main plain source path to its authentic BioWare VS2005 .vcproj library."""
+    if src.startswith("src/ThirdParty_Scaleform/"):
+        return "01_Scaleform_Core" if (key_va is not None and key_va < 0x0041CAD0) else "21_Scaleform_GFx"
+    if src.startswith("src/ThirdParty_Fesl/"):
+        return "02_Fesl"
+    if src.startswith("src/ThirdParty_DirtySDK/"):
+        return "03_DirtySDK_Core" if (key_va is not None and key_va < 0x00451780) else "22_FaceFX_DirtyLate_GPU"
+    if src.startswith("src/ThirdParty_FaceFX/"):
+        return "17_TexMgr_FacialAnim" if (key_va is not None and key_va < 0x00860000) else "22_FaceFX_DirtyLate_GPU"
+    if src.startswith(("src/ThirdParty_AMDMultiGPU/", "src/ThirdParty_NVAPI/")):
+        return "22_FaceFX_DirtyLate_GPU"
+    if src.startswith(("src/ThirdParty_LogitechLCD/", "src/ThirdParty_ATL/")):
+        return "20_LogitechLCD_ATL"
+    if src.startswith(("src/ThirdParty_zlib/", "src/ThirdParty_PhysX/")):
+        return "16_Animation_Physics"
+    if src.startswith("src/ThirdParty_SpeedTree/"):
+        return "09_GraphicsStructures"
+    if src == "build/generated/keys.cpp":
+        return "05_Online_Messages"
+    if key_va is not None and key_va < text_x:
+        for nm, lo, hi in VCPROJ_LIB_RANGES:
+            if lo <= key_va < hi:
+                if nm in (
+                    "01_Scaleform_Core",
+                    "02_Fesl",
+                    "03_DirtySDK_Core",
+                    "21_Scaleform_GFx",
+                    "22_FaceFX_DirtyLate_GPU",
+                ):
+                    break
+                return nm
+    sub = src.split("/")[1] if src.startswith("src/") else src
+    return {
+        "App": "11_World_Options",
+        "Core": "06_Resources_ECBase",
+        "Rendering": "09_GraphicsStructures",
+        "Online": "05_Online_Messages",
+        "Resources": "06_Resources_ECBase",
+        "GUI": "12_Game_GUI_Msg1",
+        "Messaging": "14_Game_GUI_Msg2",
+        "Audio": "10_Audio_SmartData",
+        "Data": "10_Audio_SmartData",
+        "World": "11_World_Options",
+        "Game": "13_Game_Gameplay",
+        "GameModes": "13_Game_Gameplay",
+        "Camera": "13_Game_Gameplay",
+        "Conversation": "15_Game_Conv_Cutscene",
+        "Save": "13_Game_Gameplay",
+        "Scripting": "13_Game_Gameplay",
+        "Tools": "13_Game_Gameplay",
+        "Animation": "16_Animation_Physics",
+        "Physics": "16_Animation_Physics",
+        "Input": "19_ECInput",
+        "Network": "23_LateEngine_Net_GFF",
+        "AI": "24_Pathfinding",
+        "Video": "04_Renderer_Umbra_Video",
+    }.get(sub, "06_Resources_ECBase")
+
+
+def _pack_vcproj_libs(lib_dir, groups, jobs):
+    """Pack [(name, [Path, ...])] into VC8 static .libs via lib.exe in parallel."""
+    lib_dir.mkdir(parents=True, exist_ok=True)
+    lib_exe = L.MSVC / "VC" / "Bin" / "lib.exe"
+    env = L.link_env(lib_dir)
+
+    def _one(item):
+        nm, paths = item
+        lib_path = lib_dir / f"{nm}.lib"
+        rsp_path = lib_dir / f"{nm}.rsp"
+        rsp_lines = ["/NOLOGO", f"/OUT:{lib_path}"] + [str(p) for p in paths]
+        rsp_path.write_text(
+            "\n".join(f'"{x}"' if " " in x else x for x in rsp_lines) + "\n",
+            encoding="utf-8",
+        )
+        proc = subprocess.run(
+            [str(lib_exe), f"@{rsp_path}"],
+            env=env,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if proc.returncode != 0:
+            raise SystemExit(
+                f"no_order_audit: lib.exe failed for {nm}.lib:\n{proc.stdout}\n{proc.stderr}"
+            )
+        return nm, lib_path
+
+    non_empty = [(nm, paths) for nm, paths in groups if paths]
+    out = {}
+    with ThreadPoolExecutor(min(jobs, 12, max(1, len(non_empty)))) as pool:
+        for nm, lp in pool.map(_one, non_empty):
+            out[nm] = lp
+    return out
+
+
+def build_real_libs_link_inputs(
+    strategy,
+    strat_dir,
+    order_tokens,
+    keys,
+    obj_by_src,
+    extra_objs,
+    tp_libs,
+    libs,
+    ex,
+    jobs,
+):
+    """Build simplified real-static-.lib link inputs (ZERO extracted CRT/3p libobjs, ZERO 300 micro-.libs):
+
+    - `real_libs`: Authentic BioWare VS2005 25-.vcproj static .libs + GOG 4-stage import-lib order
+      (Stage 1 winmm/netapi32/version right after DirtySDK, Stage 2 middleware after explicit
+      libcpmt.lib/libcmt.lib, Stage 3 umbra.lib before Late Engine, Stage 4 ole32/oleaut32).
+    - `simplified_5libs`: Loose pre-Pass-B plain .objs in smart_non_stray_16k + data order +
+      native 3p/CRT .libs + Pass A+B imports + ONLY 5 real late static .libs (Scaleform_GFx,
+      FaceFX_DirtyLate_GPU, LateEngine_Net_GFF, Pathfinding, LateEngine_Anim_FX) + umbra.lib.
+    """
+    tp_by_key = {p.stem.split("-")[0].lower(): p for p in tp_libs}
+    lib_by_name = {}
+    for lib in libs:
+        lib_by_name.setdefault(Path(str(lib)).name.lower(), lib)
+
+    stage1 = [lib_by_name[n] for n in IMPORT_STAGE1_WIN32 if n in lib_by_name]
+    stage2 = [lib_by_name[n] for n in IMPORT_STAGE2_MIDDLEWARE if n in lib_by_name]
+    stage3 = [lib_by_name[n] for n in IMPORT_PASS_C if n in lib_by_name]
+    stage4 = [lib_by_name[n] for n in IMPORT_STAGE4_TAIL if n in lib_by_name]
+    explicit_tp_names = {p.name.lower() for p in tp_libs}
+    placed = (
+        set(IMPORT_STAGE1_WIN32)
+        | set(IMPORT_STAGE2_MIDDLEWARE)
+        | set(IMPORT_PASS_C)
+        | set(IMPORT_STAGE4_TAIL)
+        | IMPORT_SKIP_LIBS
+        | explicit_tp_names
+    )
+    other_sys = [lib for lib in libs if Path(str(lib)).name.lower() not in placed]
+
+    plain_tokens = [tok for tok in order_tokens if tok in obj_by_src]
+    main5_set = set(MAIN_5_OBJS)
+    text_x = ex["text_x"]
+
+    by_proj = collections.defaultdict(list)
+    for tok in plain_tokens:
+        if tok in main5_set:
+            continue
+        by_proj[_vcproj_bucket_for_src(tok, keys.get(tok), text_x)].append(obj_by_src[tok])
+
+    if strategy == "simplified_5libs":
+        late_libs = _pack_vcproj_libs(
+            strat_dir / "late5_libs",
+            [(nm, by_proj[nm]) for nm in LATE_5_VCPROJ_LIBS],
+            jobs,
+        )
+        late_paths = {p for nm in LATE_5_VCPROJ_LIBS for p in by_proj[nm]}
+        pre_paths = [obj_by_src[tok] for tok in plain_tokens if obj_by_src[tok] not in late_paths]
+        inputs = (
+            pre_paths
+            + list(extra_objs)
+            + [
+                tp_by_key["tinyxml"],
+                tp_by_key["zlib"],
+                tp_by_key["expat"],
+                tp_by_key["nxustream2"],
+                "libcpmt.lib",
+                "libcmt.lib",
+            ]
+            + stage1
+            + stage2
+            + [late_libs["21_Scaleform_GFx"], tp_by_key["libjpeg"], late_libs["22_FaceFX_DirtyLate_GPU"]]
+            + stage3
+            + [
+                late_libs["23_LateEngine_Net_GFF"],
+                late_libs["24_Pathfinding"],
+                late_libs["25_LateEngine_Anim_FX"],
+            ]
+        )
+        return inputs, stage4 + other_sys
+
+    # `real_libs`: full 25-.vcproj authentic VS2005 static library layout
+    proj_libs = _pack_vcproj_libs(
+        strat_dir / "vcproj_libs",
+        [(nm, by_proj[nm]) for nm, _, _ in VCPROJ_LIB_RANGES],
+        jobs,
+    )
+    main5_paths = [obj_by_src[s] for s in MAIN_5_OBJS if s in obj_by_src]
+    inputs = (
+        main5_paths
+        + list(extra_objs)
+        + [proj_libs[nm] for nm in ("01_Scaleform_Core", "02_Fesl", "03_DirtySDK_Core") if nm in proj_libs]
+        + stage1
+        + [proj_libs[nm] for nm in ("04_Renderer_Umbra_Video", "05_Online_Messages") if nm in proj_libs]
+        + [tp_by_key["tinyxml"]]
+        + [
+            proj_libs[nm]
+            for nm in (
+                "06_Resources_ECBase",
+                "07_Graphics_Material",
+                "08_GUI_Engine",
+                "09_GraphicsStructures",
+                "10_Audio_SmartData",
+                "11_World_Options",
+                "12_Game_GUI_Msg1",
+                "13_Game_Gameplay",
+                "14_Game_GUI_Msg2",
+                "15_Game_Conv_Cutscene",
+                "16_Animation_Physics",
+            )
+            if nm in proj_libs
+        ]
+        + [tp_by_key["zlib"]]
+        + ([proj_libs["17_TexMgr_FacialAnim"]] if "17_TexMgr_FacialAnim" in proj_libs else [])
+        + [tp_by_key["expat"]]
+        + [proj_libs[nm] for nm in ("18_D3DDriver", "19_ECInput", "20_LogitechLCD_ATL") if nm in proj_libs]
+        + [tp_by_key["nxustream2"], "libcpmt.lib", "libcmt.lib"]
+        + stage2
+        + ([proj_libs["21_Scaleform_GFx"]] if "21_Scaleform_GFx" in proj_libs else [])
+        + [tp_by_key["libjpeg"]]
+        + ([proj_libs["22_FaceFX_DirtyLate_GPU"]] if "22_FaceFX_DirtyLate_GPU" in proj_libs else [])
+        + stage3
+        + [
+            proj_libs[nm]
+            for nm in ("23_LateEngine_Net_GFF", "24_Pathfinding", "25_LateEngine_Anim_FX")
+            if nm in proj_libs
+        ]
+    )
+    return inputs, stage4 + other_sys
 
 
 # ---------------------------------------------------------------------------- read-only libobjs loader
@@ -2724,6 +3024,20 @@ def main():
             print(f"[no-order-audit] packing subsystem .libs for '{strat}'...", flush=True)
             link_inputs = pack_static_libs(
                 strat_dir, order_tokens, strat_keys, lib_rows, obj_by_src, extra_objs
+            )
+        elif strat in ("real_libs", "simplified_5libs"):
+            print(f"[no-order-audit] packing VC8 static .libs for '{strat}'...", flush=True)
+            link_inputs, link_libs = build_real_libs_link_inputs(
+                strat,
+                strat_dir,
+                order_tokens,
+                strat_keys,
+                obj_by_src,
+                extra_objs,
+                tp_libs,
+                libs,
+                ex,
+                args.jobs,
             )
         elif use_import_order:
             link_inputs, link_libs = build_staged_import_link_inputs(
