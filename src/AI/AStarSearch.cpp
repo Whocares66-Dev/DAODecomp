@@ -35,12 +35,16 @@ static __forceinline Pathfinding::AStarSearch::Node CopyAStarNode(const Pathfind
     return copy;
 }
 
+// A* heap index sentinels in .rdata (0x00B59330..0x00B59334).
+extern const unsigned int kAStarClosedHeapIndex = 0xFFFF;    // 0x00B59330
+extern const unsigned int kAStarUnvisitedHeapIndex = 0xFFFE; // 0x00B59334
+
 // the default Node stores 0xFFFE in its word before the map's constructor (0x00A53020); the map's own
 // default value (operator[] 0x00A52B20) has a zero word
 static __forceinline Pathfinding::AStarSearch::Node DefaultAStarNode()
 {
     Pathfinding::AStarSearch::Node node;
-    node.heapIndex = 0xfffe;
+    node.heapIndex = static_cast<unsigned short>(kAStarUnvisitedHeapIndex);
     return node;
 }
 
@@ -63,10 +67,10 @@ int Pathfinding::AStarSearch::NodeState(Quad *out)
 {
     unsigned key = out->id;
     Node node = *nodes.Find(key);
-    if (node.heapIndex != 0xfffe)
+    if (node.heapIndex != kAStarUnvisitedHeapIndex)
     {
         memcpy(out, &node, sizeof(*out));
-        return node.heapIndex == 0xffff;
+        return node.heapIndex == kAStarClosedHeapIndex;
     }
     return 2;
 }

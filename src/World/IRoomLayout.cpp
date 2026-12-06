@@ -1,3 +1,4 @@
+#include "PCH/WorldPCH.h"
 #include "TreeInstanceArray.h"
 #include "TreeInstance.h"
 #include "IRoomLayout.h"

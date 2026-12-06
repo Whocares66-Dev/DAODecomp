@@ -1,6 +1,7 @@
 #include "PCH/AnimationPCH.h"
 #include <limits>
 #include "AnimBaseHead.h"
+#include "Math/Matrix4x4f.h"
 #include "Math/Matrix4x4fArray.h"
 
 static float DAT_00c4c59c = std::numeric_limits<float>::infinity();

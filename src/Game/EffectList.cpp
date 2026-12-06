@@ -372,6 +372,21 @@ void EffectsHolder::CollectEffects(void *pattern, EffectMatcherVector *matchers,
     }
 }
 
+namespace
+{
+struct InvalidEffectPattern
+{
+    EffectMatcherVector matchers;
+    __forceinline InvalidEffectPattern(EffectMatcher &rule) : matchers(0)
+    {
+        rule.fn = reinterpret_cast<void *>(&EffectMatcher::InvalidWordIs);
+        rule.arg = 1;
+        rule.flag = false;
+        matchers.push_back(rule);
+    }
+};
+} // namespace
+
 // FUNCTION: 0x00A64E20
 void EffectList::WriteToSave(Gff4::BlockRef *saveStruct)
 {
@@ -384,17 +399,6 @@ void EffectList::WriteToSave(Gff4::BlockRef *saveStruct)
 
     ECBase::ECDynArray<CGameEffect *> invalidEffects;
     {
-        struct InvalidEffectPattern
-        {
-            EffectMatcherVector matchers;
-            __forceinline InvalidEffectPattern(EffectMatcher &rule) : matchers(0)
-            {
-                rule.fn = reinterpret_cast<void *>(&EffectMatcher::InvalidWordIs);
-                rule.arg = 1;
-                rule.flag = false;
-                matchers.push_back(rule);
-            }
-        };
         EffectMatcher invalid;
         InvalidEffectPattern pattern(invalid);
         CollectEffectsMatchingPattern(&invalidEffects, &pattern.matchers);

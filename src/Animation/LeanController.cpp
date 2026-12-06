@@ -1,5 +1,6 @@
 #include "PCH/AnimationPCH.h"
 #include "LeanController.h"
+#include "Math/Vector3f.h"
 #include <intrin.h>
 #include <math.h>
 

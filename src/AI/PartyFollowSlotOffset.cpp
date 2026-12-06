@@ -2,6 +2,7 @@
 #include "PartyFollow.h"
 #include "AnimClip.h"
 #include "Math/Vector3.h"
+#include "Math/Vector3f.h"
 #include "Quaternion.h"
 #include <math.h>
 #include <xmmintrin.h>

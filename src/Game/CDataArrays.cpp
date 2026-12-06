@@ -1,7 +1,7 @@
 // The original translation unit of the object 0x00A59E10..0x00A5C7F0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
-#include "PCH/GamePCH.h"
+#include "PCH/CorePCH.h"
 #include "Gff4/FieldIds.h"
 #include "Math/Vector3f.h"
 #include "Quaternion.h"
@@ -24,6 +24,16 @@
 using ECBase::ECDynArray;
 
 using ECBase::ECString;
+
+// Externally defined container members (keeps callers in pass 1).
+template <> void *ECBase::ECDynArray<int>::At(unsigned int);
+template <> void *ECBase::ECDynArray<float>::At(unsigned int);
+template <> void *ECBase::ECDynArray<unsigned int>::At(unsigned int);
+template <> void *ECBase::ECDynArray<ECBase::ECString>::At(unsigned int);
+template <> void ECBase::ECDynArray<int>::Clear(bool);
+template <> void ECBase::ECDynArray<float>::Clear(bool);
+template <> void ECBase::ECDynArray<unsigned int>::Clear(bool);
+template <> void ECBase::ECDynArray<ECBase::ECString>::Clear(bool);
 
 // The exe calls these template members out of line.
 template __declspec(noinline) void std::vector<int>::resize(size_type count);
@@ -127,6 +137,23 @@ int CDataArrays::NotEquals(const CDataArrays *other)
     return !result;
 }
 
+namespace GraphicsStructures
+{
+// FUNCTION: 0x00A59E50
+template <> Array<Vector3f> &Array<Vector3f>::operator=(const Array &other)
+{
+    size = other.size;
+    capacity = other.capacity;
+    if (data != 0)
+    {
+        delete[] data;
+    }
+    memcpy((void *)(data = new Vector3f[other.capacity]), other.data, size * sizeof(*data));
+    return *this;
+}
+
+} // namespace GraphicsStructures
+
 // Folded with GraphicsStructures::Array<Vector3f>::operator= (0x00A59E50).
 template <>
 GraphicsStructures::Array<Math::Vector4f> &GraphicsStructures::Array<Math::Vector4f>::operator=(const Array &other)
@@ -164,6 +191,28 @@ template <> GraphicsStructures::Array<Math::PointUA4f>::~Array()
     delete[] data;
 }
 
+// From src/Rendering/0x00A59FB0_GraphicsStructures_Array_SetCapacity.cpp
+// FUNCTION: 0x00A59FB0
+template <> void GraphicsStructures::Array<Math::PointUA4f>::SetCapacity(unsigned int n)
+{
+    Math::PointUA4f *old = data;
+    capacity = n;
+    data = new Math::PointUA4f[n];
+    for (unsigned int i = 0; i < size; ++i)
+    {
+        float *d = &data[i].x;
+        float *s = &old[i].x;
+        d[0] = s[0];
+        d[1] = s[1];
+        d[2] = s[2];
+        d[3] = s[3];
+    }
+    if (old != 0)
+    {
+        delete[] old;
+    }
+}
+
 // FUNCTION: 0x00A5A0B0
 template <>
 inline __declspec(noinline) void GraphicsStructures::Array<Math::PointUA4f>::PushBack(const Math::PointUA4f &value)
@@ -179,6 +228,22 @@ inline __declspec(noinline) void GraphicsStructures::Array<Math::PointUA4f>::Pus
     dest->y = value.y;
     dest->z = value.z;
     dest->w = value.w;
+}
+
+// From src/Rendering/0x00A5A140_GraphicsStructures_Array_operator.cpp
+// FUNCTION: 0x00A5A140
+template <>
+GraphicsStructures::Array<Math::PointUA4f> &GraphicsStructures::Array<Math::PointUA4f>::operator=(const Array &other)
+{
+    size = other.size;
+    capacity = other.capacity;
+    if (data != 0)
+    {
+        delete[] data;
+    }
+    data = new Math::PointUA4f[other.capacity];
+    memcpy((void *)data, other.data, size << 4);
+    return *this;
 }
 
 // FUNCTION: 0x00A5A220
@@ -339,6 +404,22 @@ template <> GraphicsStructures::Array<Math::PointUA4f>::Array(const Array &other
     data = 0;
     *this = other;
 }
+
+namespace GraphicsStructures
+{
+// FUNCTION: 0x00A5A860
+template <> Array<Math::PointUA4f>::Array(unsigned int n)
+{
+    size = 0;
+    capacity = 0;
+    data = 0;
+    if (n != 0)
+    {
+        SetCapacity(n);
+    }
+}
+
+} // namespace GraphicsStructures
 
 // From src/Resources/0x00A5A890_Gff4_BlockRef_SetListElementFloat.cpp
 // FUNCTION: 0x00A5A890
@@ -1015,74 +1096,3 @@ unsigned int CDataArrays::DefineSaveStruct(void *templateSet)
     AddSaveField(schema, 0x4107, 0x8000000d);
     return static_cast<Gff4::RootedFile *>(templateSet)->AddTemplate(&schema);
 }
-
-namespace GraphicsStructures
-{
-// FUNCTION: 0x00A59E50
-template <> Array<Vector3f> &Array<Vector3f>::operator=(const Array &other)
-{
-    size = other.size;
-    capacity = other.capacity;
-    if (data != 0)
-    {
-        delete[] data;
-    }
-    memcpy((void *)(data = new Vector3f[other.capacity]), other.data, size * sizeof(*data));
-    return *this;
-}
-
-} // namespace GraphicsStructures
-
-// From src/Rendering/0x00A59FB0_GraphicsStructures_Array_SetCapacity.cpp
-// FUNCTION: 0x00A59FB0
-template <> void GraphicsStructures::Array<Math::PointUA4f>::SetCapacity(unsigned int n)
-{
-    Math::PointUA4f *old = data;
-    capacity = n;
-    data = new Math::PointUA4f[n];
-    for (unsigned int i = 0; i < size; ++i)
-    {
-        float *d = &data[i].x;
-        float *s = &old[i].x;
-        d[0] = s[0];
-        d[1] = s[1];
-        d[2] = s[2];
-        d[3] = s[3];
-    }
-    if (old != 0)
-    {
-        delete[] old;
-    }
-}
-
-// From src/Rendering/0x00A5A140_GraphicsStructures_Array_operator.cpp
-// FUNCTION: 0x00A5A140
-template <>
-GraphicsStructures::Array<Math::PointUA4f> &GraphicsStructures::Array<Math::PointUA4f>::operator=(const Array &other)
-{
-    size = other.size;
-    capacity = other.capacity;
-    if (data != 0)
-    {
-        delete[] data;
-    }
-    data = new Math::PointUA4f[other.capacity];
-    memcpy((void *)data, other.data, size << 4);
-    return *this;
-}
-
-namespace GraphicsStructures
-{
-// FUNCTION: 0x00A5A860
-template <> Array<Math::PointUA4f>::Array(unsigned int n)
-{
-    size = 0;
-    capacity = 0;
-    data = 0;
-    if (n != 0)
-    {
-        SetCapacity(n);
-    }
-}
-
-} // namespace GraphicsStructures

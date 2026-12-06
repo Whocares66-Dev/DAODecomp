@@ -11,6 +11,7 @@
 #include "Graphics/ISceneInstance.h"
 #include "Physics/IPhysicsScene.h"
 #include "Math/CollisionOutputParameter.h"
+#include "Gff4/FlatFile.h"
 #include <limits>
 
 namespace ECBase

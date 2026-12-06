@@ -1,7 +1,7 @@
 // The original translation unit of the object 0x00A3BE40..0x00A3C9E0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
-#include "PCH/GamePCH.h"
+#include "PCH/CorePCH.h"
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
@@ -39,7 +39,7 @@ void __cdecl CutsceneShake_FillRandom(float *out, int count)
 // FUNCTION: 0x00A3C0C0
 float __cdecl CutsceneShake_CosineInterpolate(float a, float b, float x)
 {
-    x = (float)cos((float)(x * 3.1415927410125732));
+    x = (float)cos((double)(float)(x * 3.1415927410125732));
     double f = (1.0 - x) * 0.5;
     return (float)(f * b + a * (1.0 - f));
 }

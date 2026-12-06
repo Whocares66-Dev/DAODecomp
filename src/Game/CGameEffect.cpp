@@ -1,4 +1,4 @@
-#include "PCH/GamePCH.h"
+#include "PCH/CorePCH.h"
 #include "CGameEffect.h"
 #include "CRules.h"
 #include "Gff4/RootedFile.h"
@@ -81,6 +81,12 @@ CGameEffect::CGameEffect(int type)
         id = NextEffectId();
         ReadEffectRow();
     }
+}
+
+// Folded with Pathfinding::FineSearch::HeapSize (0x00A53690).
+int CGameEffect::GetAnimation()
+{
+    return animation;
 }
 
 // FUNCTION: 0x00A65380
@@ -301,9 +307,3 @@ unsigned int __cdecl CGameEffect::DefineSaveStruct(void *templateSet)
 }
 
 int CGameEffect::s_nextEffectId = 1;
-
-// Folded with Pathfinding::FineSearch::HeapSize (0x00A53690).
-int CGameEffect::GetAnimation()
-{
-    return animation;
-}

@@ -22,6 +22,10 @@ template <> FixedArray<unsigned>::~FixedArray() throw();
 #include <math.h>
 #include <xmmintrin.h>
 
+// SpeedTree wind constants in .rdata (0x00B59354..0x00B59358; flanked by PI at 0x00B59350 and EPSILON at 0x00B5935C).
+extern const float kSpeedTreeRadToDeg = 57.295780181884766f; // 0x00B59354
+extern const float kSpeedTreeUnitScale = 1.0f;               // 0x00B59358
+
 namespace Gff4
 {
 static __forceinline float ReadFloatId(StructReader &reader, unsigned id, float *value, void *view)
@@ -264,7 +268,7 @@ Math::Matrix4x4fUA::Matrix4x4fUA()
 void Math::Matrix4x4fUA::RotateAxis(float angleDegrees, float x, float y, float z)
 {
     float c;
-    DAO_SinCos((float)(angleDegrees / 57.295780181884766), &angleDegrees, &c);
+    DAO_SinCos((float)(angleDegrees / (double)kSpeedTreeRadToDeg), &angleDegrees, &c);
     float s = angleDegrees;
     float t = (float)(1.0 - c);
     Floats()[0] = t * x * x + c;
