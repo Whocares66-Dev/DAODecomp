@@ -11,6 +11,8 @@ using namespace Animation;
 #include "Animation/AnimationManager.h"
 #include "Animation/AnimationTree.h"
 #include "Animation/BlendNode.h"
+#include "Multithreading/ScopedLock.h"
+#include "Multithreading/SynchSafePointerList.h"
 #pragma intrinsic(_ReadBarrier)
 #pragma intrinsic(_ReadWriteBarrier)
 
@@ -322,6 +324,34 @@ bool Animation::AnimationTree::GetNodeNames(ECBase::ECDynArray<const wchar_t *> 
     return true;
 }
 
+// the exe calls empty out of line (0x0086BEE0, one folded body)
+template __declspec(noinline) bool std::vector<Multithreading::SynchSafePointer<void> *>::empty() const;
+
+// From
+// src/Core/0x00812F20_Multithreading_SynchSafePointerList_SynchSafePointerList.cpp
+// FUNCTION: 0x00812F20 Multithreading::SynchSafePointerList<Animation::AnimationTree>::SynchSafePointerList
+template <class T> Multithreading::SynchSafePointerList<T>::SynchSafePointerList()
+{
+    strongCount = 0;
+}
+
+// From
+// src/Core/0x00812F70_Multithreading_SynchSafePointerList_SynchSafePointerList.cpp
+// FUNCTION: 0x00812F70 Multithreading::SynchSafePointerList<Animation::AnimationTree>::~SynchSafePointerList
+template <class T> Multithreading::SynchSafePointerList<T>::~SynchSafePointerList()
+{
+    Multithreading::SynchSafePointerList<T> *self = this;
+    Multithreading::ScopedLock lock(&self->mutex, false);
+    lock.Lock(-1);
+    ECBase::ECDynArray<Multithreading::SynchSafePointer<void> *> *v = &self->holders;
+    while (!v->empty())
+    {
+        Multithreading::SynchSafePointer<void> **p = &v->Back();
+        ((Multithreading::SynchSafePointer<T> *)*p)->operator=(0);
+        v = &self->holders;
+    }
+}
+
 // From src/Animation/0x00813030_Animation_AnimationTree_AnimationTree.cpp
 // FUNCTION: 0x00813030
 Animation::AnimationTree::~AnimationTree()
@@ -421,7 +451,7 @@ void ModelAnimationTree::ResizeEntries(unsigned int count)
 
 // From src/Animation/0x00813510_Animation_AnimationTree_CreateInstance.cpp
 // FUNCTION: 0x00813510
-inline void *Animation::AnimationTree::CreateInstance()
+void *Animation::AnimationTree::CreateInstance()
 {
     Animation::ModelAnimationTree *tree = new Animation::ModelAnimationTree();
     ECBase::ECDynArray<Animation::ModelAnimationTree::Entry> *entries =

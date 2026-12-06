@@ -5,6 +5,8 @@
 #include "Animation/AnimationTask.h"
 #include "Animation/AnimSceneManagerDefault.h"
 
+// FUNCTION: 0x0046DCB0 Core::Vector::VectorRemoveValueUnordered<unsigned int>
+
 // FUNCTION: 0x00810D30
 void Animation::AnimSceneManagerDefault::OnObjectEvent(void *object, int kind)
 {
@@ -76,5 +78,3 @@ void Animation::AnimSceneManagerDefault::RemoveObject(void *object)
         vec->VectorRemoveValueUnordered(value);
     }
 }
-
-// FUNCTION: 0x0046DCB0 Core::Vector::VectorRemoveValueUnordered<unsigned int>

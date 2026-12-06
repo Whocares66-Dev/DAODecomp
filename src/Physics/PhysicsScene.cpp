@@ -1,5 +1,6 @@
 // Physics::PhysicsScene's source file: the object at 0x00820EA0..0x0082FF70 in
 // the exe, its functions in ascending exe address order.
+#include "PCH/PhysicsPCH.h"
 #ifndef WIN32
 #define WIN32
 #endif
@@ -468,6 +469,11 @@ template <> inline ECBase::ECDynArray<Physics::Contact>::~ECDynArray()
 }
 
 template __declspec(noinline) __declspec(noalias) void std::vector<NxShapeDesc *>::push_back(NxShapeDesc *const &_Val);
+
+template <class T> void DefaultSet<T>::Insert(const T *value)
+{
+    set.insert(*value);
+}
 
 template <>
 unsigned int Physics::PhysicsScene::PhysicsEntityReport<NxSweepQueryHit>::GetObjectId(NxSweepQueryHit entity);

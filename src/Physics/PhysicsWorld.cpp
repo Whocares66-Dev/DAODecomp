@@ -19,8 +19,6 @@
 
 void operator delete(void *) throw();
 
-extern const float g_physicsGravityZ = -9.8f;
-
 __forceinline void AddScene(std::vector<unsigned int> &v, const unsigned int &value, NxScene *sdk,
                             Physics::PhysicsScene *scene)
 {
@@ -156,7 +154,7 @@ Physics::PhysicsScene *Physics::PhysicsWorld::CreateScene(int flag)
         NxSceneDesc desc;
         desc.gravity.x = 0.0f;
         desc.gravity.y = 0.0f;
-        desc.gravity.z = g_physicsGravityZ;
+        desc.gravity.z = -9.8f;
         desc.maxTimestep = s_maxTimestepSeconds;
         desc.maxIter = 1;
         desc.flags = 0x40;

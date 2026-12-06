@@ -313,17 +313,17 @@ SphericalJoint *SphericalJoint::ScalarDelete(unsigned char flags)
     return this;
 }
 
-// FUNCTION: 0x00832270
-JointPrototype::JointPrototype(const ECBase::ECString &n)
-    : maxForce(s_infinity), maxTorque(s_infinity), collisionEnabled(true), name(n)
+// FUNCTION: 0x00832170
+JointPrototype::JointPrototype() : maxForce(s_infinity), maxTorque(s_infinity), collisionEnabled(true)
 {
     localAxisA = localAxisB = JointVec3(1.0f, 0.0f, 0.0f);
     localNormalA = localNormalB = JointVec3(0.0f, 0.0f, 1.0f);
     localAnchorA = localAnchorB = JointVec3(0.0f, 0.0f, 0.0f);
 }
 
-// FUNCTION: 0x00832170
-JointPrototype::JointPrototype() : maxForce(s_infinity), maxTorque(s_infinity), collisionEnabled(true)
+// FUNCTION: 0x00832270
+JointPrototype::JointPrototype(const ECBase::ECString &n)
+    : maxForce(s_infinity), maxTorque(s_infinity), collisionEnabled(true), name(n)
 {
     localAxisA = localAxisB = JointVec3(1.0f, 0.0f, 0.0f);
     localNormalA = localNormalB = JointVec3(0.0f, 0.0f, 1.0f);

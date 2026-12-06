@@ -139,23 +139,15 @@ template <class T> struct RangeIterator
         if (!(a && a->RawFirst() <= p && p <= a->RawLast()))
             _invalid_parameter_noinfo();
     }
-    __forceinline RangeIterator &operator+=(int n)
-    {
-        if (!owner)
-            _invalid_parameter_noinfo();
-        if (!(ptr + n <= owner->RawLast() && ptr + n >= owner->RawFirst()))
-            _invalid_parameter_noinfo();
-        ptr += n;
-        return *this;
-    }
-    __forceinline RangeIterator &operator-=(int n)
-    {
-        return *this += -n;
-    }
     __forceinline RangeIterator operator-(int n) const
     {
         RangeIterator tmp = *this;
-        return tmp -= n;
+        if (!tmp.owner)
+            _invalid_parameter_noinfo();
+        if (!(tmp.ptr - n <= tmp.owner->RawLast() && tmp.ptr - n >= tmp.owner->RawFirst()))
+            _invalid_parameter_noinfo();
+        tmp.ptr -= n;
+        return tmp;
     }
     __forceinline T &operator*() const
     {
