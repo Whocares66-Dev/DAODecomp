@@ -27,9 +27,6 @@
 #include "ECBase/ECDynArray.h"
 #include "WStringMap.h"
 
-// The exe calls std::list<void*>::push_back out of line (AddEvent 0x0080EFF0).
-template <> void std::list<void *>::push_back(void *const &);
-
 class AnimationEvent;
 
 namespace Animation

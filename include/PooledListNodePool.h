@@ -10,12 +10,6 @@ struct PooledListNode
     void *owner;
 };
 
-// Out of line in the exe (one folded body each); the pool's own element access
-// stays inline.
-template <> std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
-template <> std::vector<void *>::size_type std::vector<void *>::size() const;
-template <> void std::vector<PooledListNode *>::resize(size_type);
-
 class PooledListNodePool
 {
   public:

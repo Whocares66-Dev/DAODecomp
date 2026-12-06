@@ -18,8 +18,6 @@ class IRenderableNode;
 #include "Quaternion.h"
 #include <string>
 
-template <> std::basic_string<wchar_t>::~basic_string(); // 0x004C0DB0
-
 namespace GraphicsStructures
 {
 class ObjectNodeEmitterBlueprint;

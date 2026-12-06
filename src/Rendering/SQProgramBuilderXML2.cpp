@@ -6,6 +6,9 @@
 #include "XMLParser2/XMLBuilderBase.h"
 #include "Renderer/SubmissionQueueProgram.h"
 
+// Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
+template __declspec(noinline) void std::list<int>::push_back(const int &);
+
 extern ECBase::ECString g_emptyString;
 template __declspec(noinline) std::pair<std::list<int>::iterator, bool>::pair();
 // Companion headers retain std::wstring layouts; these call sites use pool
@@ -321,6 +324,7 @@ Renderer::SQProgramBuilderXML2::SQProgramBuilderXML2(void *parser, void *program
 }
 
 // From src/Rendering/0x00472BC0_Renderer_SQProgramBuilderXML2_StartElement.cpp
+// NONMATCHING: 14 bytes differ; the two AddGroup result stores to group (+0xC) come before the independent reload of attrs (exe: after)
 // FUNCTION: 0x00472BC0
 void Renderer::SQProgramBuilderXML2::StartElement(unsigned short *name, unsigned short **attrs)
 {
@@ -439,6 +443,7 @@ void *Renderer::SQProgramBuilderXML2::MakeAffinityDirective(int kind, wchar_t *t
 }
 
 // From src/Rendering/0x00472F60_Renderer_SQProgramBuilderXML2_ParseForce.cpp
+// NONMATCHING: 4 bytes differ; the first wcstok pushes ebx instead of esi, both zero on that path
 // FUNCTION: 0x00472F60
 void Renderer::SQProgramBuilderXML2::ParseForce(wchar_t *text)
 {

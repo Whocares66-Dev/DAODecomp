@@ -274,6 +274,9 @@ extern CVirtualMachine *g_VirtualMachine;
 #include "WorldMap.h"
 #include <intrin.h>
 
+// Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
+template __declspec(noinline) void std::vector<unsigned int>::resize(size_type);
+
 // Out of line in the exe (the folded getter 0x0053CC40); its body is visible to
 // the unit, so the ability id stays in edi across the calls.
 template <>

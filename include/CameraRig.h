@@ -6,12 +6,6 @@
 #include "ECBase/ECDynArray.h"
 #include "ChunkPool.h"
 #include "CameraRigBehaviour.h"
-template <> std::vector<void *>::~vector() throw();
-template <> std::vector<unsigned int>::~vector() throw();
-template <> void std::vector<void *>::push_back(void *const &);
-template <> void std::vector<unsigned int>::resize(size_type);
-template <> void std::vector<int>::resize(size_type);
-template <> std::vector<void *>::size_type std::vector<void *>::size() const;
 #include "Map.h"
 #include "Quaternion.h"
 #include <stddef.h>

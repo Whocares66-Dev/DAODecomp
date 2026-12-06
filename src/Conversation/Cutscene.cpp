@@ -888,6 +888,9 @@ static __forceinline void Place(EC::Cutscene::Actor *a, const Math::Vector4f &v,
 #include "CAmbientDialogManager.h"
 #include "ResourceHandle.h"
 
+// Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
+template __declspec(noinline) void std::list<void *>::push_back(void *const &);
+
 namespace ECBase
 {
 template <> __forceinline void ECDynArrayResizeDefault(std::vector<Math::CollisionOutputParameter> &v, unsigned int n)

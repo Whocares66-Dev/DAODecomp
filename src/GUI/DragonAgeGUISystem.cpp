@@ -304,6 +304,9 @@ __forceinline void RegisterMember(SmartData::IAttribute *attributes, const ECBas
 #include "SmartData/IAttribute.h"
 #include <deque>
 
+// Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
+template __declspec(noinline) void std::vector<unsigned int>::resize(size_type);
+
 // Preserve the calls made by the executable's VC8 hash_map subscript.
 template __declspec(noinline) MessageFactoryEntries::iterator MessageFactoryEntries::_Mybase::lower_bound(
     const unsigned int &);

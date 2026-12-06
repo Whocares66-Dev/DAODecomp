@@ -473,6 +473,9 @@ static __forceinline const wchar_t &LastPathCharacter(const ECBase::ECString &pa
 #include "CRules.h"
 #include "CSAreaList.h"
 
+// Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
+template __declspec(noinline) void std::list<void *>::push_back(void *const &);
+
 extern CRules *g_rules;
 
 static __forceinline void CopyOrientation(Quaternion &out, const Quaternion &orientation)

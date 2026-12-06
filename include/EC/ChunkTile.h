@@ -6,9 +6,6 @@
 #include "FloatRamp.h"
 #include <new>
 #include "ECBase/ECDynArray.h"
-// out of line in the exe: the model's node list is read through size() and
-// written through push_back
-template <> std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
 #include "Multithreading/Event.h"
 #include "Math/SineFade.h"
 #include "EC/ModelPlacement.h"

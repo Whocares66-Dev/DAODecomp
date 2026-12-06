@@ -1,6 +1,9 @@
 #include "PCH/ResourcesPCH.h"
 #include "XMLParser2/SimpleXMLBuilder.h"
 
+// Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
+template __declspec(noinline) bool std::vector<ECBase::ECString>::empty() const;
+
 namespace XMLParser2
 {
 void __cdecl DestroyXMLParser(IXMLParser *parser); // 0x00851640

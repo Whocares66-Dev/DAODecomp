@@ -7,12 +7,6 @@
 #include "ChunkPool.h"
 #include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
-template <> std::vector<void *>::~vector() throw();
-template <> std::vector<unsigned int>::~vector() throw();
-template <> void std::vector<void *>::push_back(void *const &);
-template <> void std::vector<unsigned int>::resize(size_type);
-template <> void std::vector<int>::resize(size_type);
-template <> std::vector<void *>::size_type std::vector<void *>::size() const;
 
 // The 8-byte pool constructor is inlined into LockedQueue's constructor.
 template <>

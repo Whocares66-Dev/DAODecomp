@@ -5,13 +5,9 @@
 #include <string>
 #include <vector>
 
-// These VC8 operations are called out of line in the executable.
-template <> std::basic_string<wchar_t>::~basic_string();
 // Spell the SDK type directly: legacy callers also declare their own
 // std::wstring.
 typedef std::basic_string<wchar_t> NameRegistryString;
-
-template <> void std::vector<void *>::_Tidy() throw();
 struct Item
 {
     int pad[47];

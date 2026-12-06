@@ -5,6 +5,7 @@
 
 #define NOMINMAX
 
+#include "VC8StringOperations.h"
 #include "NameRegistry.h"
 
 // Only the destructor needs the complete block and its Bucket array.
@@ -60,7 +61,6 @@ void __stdcall __ehvec_dtor(void *ptr, unsigned int size, int count, void(__this
 #include "SmartData/Attribute.h"
 #include "AnimBase.h"
 #include "CResRef.h"
-#include "VC8StringOperations.h"
 #include "CSCommandHandler.h"
 #include "OnlineFeatures.h"
 #include "CNetLayer.h"
@@ -426,6 +426,9 @@ template __declspec(noinline) bool std::vector<CCItem *>::empty() const;
 #include "Resources.h"
 #include "NameRegistry/Node.h"
 #include "INetLayer.h"
+
+// Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
+template __declspec(noinline) void std::vector<void *>::_Tidy();
 
 // From src/Core/0x00A32240_NameRegistry_Entry44_Entry44.cpp
 // FUNCTION: 0x00A32240

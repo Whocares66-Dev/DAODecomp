@@ -95,6 +95,9 @@ class StagePlaceArgs : public VisualEffectParams
 
 #include "Messages/DataStream.h"
 
+// Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
+template __declspec(noinline) void std::vector<unsigned int>::resize(size_type);
+
 template <class T> template <class Pred> void ECBase::ECDynArray<T>::Sort(const Pred &pred)
 {
     std::sort(this->begin(), this->end(), pred);

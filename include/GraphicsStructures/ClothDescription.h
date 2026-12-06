@@ -7,12 +7,8 @@
 #include "ECBase/ECDynArray.h"
 #include <vector>
 #include <stddef.h>
-namespace GraphicsStructures
-{
-class ClothAttachment;
-}
+#include "GraphicsStructures/ClothAttachment.h"
 template <> ECBase::ECDynArray<GraphicsStructures::ClothAttachment>::ECDynArray(unsigned int);
-template <> void std::vector<GraphicsStructures::ClothAttachment>::_Tidy();
 template <> __forceinline ECBase::ECDynArray<GraphicsStructures::ClothAttachment>::~ECDynArray()
 {
 }

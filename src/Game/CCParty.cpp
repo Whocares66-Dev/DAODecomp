@@ -80,6 +80,9 @@
 #include "CCreatureAttribute.h"
 #include "ECBase/ECDynArrayOps.h"
 
+// Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
+template __declspec(noinline) void std::vector<unsigned int>::resize(size_type);
+
 Messages::ClassInfo CCParty::s_classInfo = {-1, 0};
 
 #pragma intrinsic(_ReadWriteBarrier)

@@ -280,6 +280,10 @@
 #include "RootMotion.h"
 #include <sstream>
 #include "GUI/DragData.h"
+
+// Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
+template __declspec(noinline) std::vector<void *>::size_type std::vector<void *>::size() const;
+template __declspec(noinline) void std::vector<void *>::_Tidy();
 typedef unsigned long DWORD;
 extern "C" unsigned long __stdcall GetTickCount();
 

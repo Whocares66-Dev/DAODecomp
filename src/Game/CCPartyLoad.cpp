@@ -14,6 +14,9 @@
 #include "Gff4/BlockRef.h"
 #include "Gff4/FieldIds.h"
 
+// Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
+template __declspec(noinline) void std::vector<unsigned int>::resize(size_type);
+
 extern CClientExoApp *g_clientExoApp;
 extern unsigned int g_inventoryFlags;
 

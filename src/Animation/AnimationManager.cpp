@@ -27,6 +27,9 @@
 #include "Renderer/LightManagerDefault.h"
 #include "Renderer/EmitterManager.h"
 
+// Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
+template __declspec(noinline) void std::list<void *>::push_back(void *const &);
+
 namespace XMLParser2
 {
 IXMLParser *__cdecl CreateXMLParser(void *buffer, unsigned int length);

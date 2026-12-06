@@ -5,9 +5,6 @@
 
 typedef Messages::Private::MessageHandler RegistryHandler;
 
-// The executable calls this VC8 vector operation out of line.
-template <> void std::vector<RegistryHandler *>::resize(size_type);
-
 // Each stored row is an ECBase::ECDynArray<MessageHandler *>. GetSlot receives that array in ECX.
 typedef ECBase::ECDynArray<RegistryHandler *> RegistrySlots;
 
