@@ -33,8 +33,7 @@ of its functions belong to, then its other keys), else <MainClass>_<FirstFunctio
 other objects; never an address, never _Rest. A restore refuses when it would create a holding file. A file left
 without annotated functions is deleted (a _Rest or 0x file dissolves). --file F restores every object with functions in
 F in one step (address order), so F dissolves. A unit restored with --end (its first line records the range) counts
-as one object (a first line whose file does not hold most of the range's functions is ignored). Steps are planned in
-memory and written together; --check covers every file written.
+as one object. Steps are planned in memory and written together; --check covers every file written.
 Dynamic initializers and atexit destructors (.text$x/$yc/$yd, 0x00A6E9A0 up) belong to the file that defines their
 globals: they move with a file that dissolves and keep their place among its functions.
 Environment: TU_ONLY_DIRS=Rendering,Video moves only functions of those src folders (parallel restores split by
@@ -594,27 +593,35 @@ UNIT_HEAD = re.compile(
 )
 
 
-def load_objects(idx=None):
+def load_objects():
     """tu_map's objects, in address order. A unit restored with --end (one original object that tu_map cut in
-    several; its file's first line records the range) is one object. With idx (src_index()), a header whose file
-    does not hold most of the annotated functions of its range is not a restored unit (a copied or stale first
-    line) and is ignored."""
+    several; its file's first line records the range) is one object."""
     m = json.loads(TU_MAP.read_text(encoding="utf-8"))
     objs = sorted(
         ((int(o["start"], 16), int(o["end"], 16), o) for o in m["objects"]),
         key=lambda o: o[0],
     )
+    idx = None
     for p in SRC.rglob("*.cpp"):
         with p.open(encoding="utf-8", errors="replace") as fh:
             mm = UNIT_HEAD.match(fh.readline())
         if not mm:
             continue
         s, e = int(mm.group(1), 16), int(mm.group(2), 16)
-        if idx is not None:
-            rel = p.relative_to(REPO).as_posix()
-            ranged = [f for a, f in idx.items() if s <= a < e]
-            if 2 * sum(1 for f in ranged if f == rel) <= len(ranged):
-                continue
+        # a head line is only a claim: honour it when the file holds most of the annotated functions in its range
+        # (a stale or wrong range, e.g. a file later merged from several objects, would swallow other files' objects)
+        if idx is None:
+            idx = src_index()
+        rel = p.relative_to(REPO).as_posix()
+        in_range = [f for a, f in idx.items() if s <= a < e]
+        own = sum(1 for f in in_range if f == rel)
+        if own * 2 <= len(in_range):
+            print(
+                "ignored head range of %s: 0x%08X..0x%08X holds %d of its %d annotated functions"
+                % (rel, s, e, own, len(in_range)),
+                file=sys.stderr,
+            )
+            continue
         inside = [o for o in objs if s <= o[0] and o[1] <= e]
         if len(inside) < 2 or inside[0][0] != s or inside[-1][1] != e:
             continue
@@ -713,9 +720,7 @@ def plan_object(start, end, idx, obj=None):
             if early <= set(mv):
                 mv += late
             else:
-                res["stay"] += [
-                    dict(file=f, address="0x%08X" % x, why="late section") for x in late
-                ]
+                res["stay"] += [dict(file=f, address="0x%08X" % x, why="late section") for x in late]
         res["files"].append(
             dict(file=f, functions=len(addrs), file_functions=total, moving=len(mv))
         )
@@ -1722,8 +1727,7 @@ def main():
     )
     t.add_argument("--json", default=str(REPO / "build" / "tu" / "restore-trial.json"))
     args = ap.parse_args()
-    idx = src_index()
-    objects = load_objects(idx)
+    objects, idx = load_objects(), src_index()
     if args.cmd == "trial":
         return trial(args, objects, idx)
     if args.cmd == "restore":
