@@ -122,7 +122,7 @@ int GraphicsStructures::ObjectNodeBlueprint::GetTreeSize(int arg)
     unsigned i = 0;
     while (i < children.size())
     {
-        total += (*children.GetOrDefault(i))->GetTreeSize(arg);
+        total += children[i]->GetTreeSize(arg);
         ++i;
     }
     return total;
@@ -135,7 +135,7 @@ int GraphicsStructures::ObjectNodeBlueprint::GetFilteredTreeSize()
     if (!IsBone())
         size = GetNodeSize();
     for (unsigned int i = 0; i < children.size(); ++i)
-        size += (*children.GetOrDefault(i))->GetFilteredTreeSize();
+        size += children[i]->GetFilteredTreeSize();
     return size;
 }
 
@@ -218,9 +218,8 @@ void GraphicsStructures::ObjectNodeBlueprint::ComputeBindMatrices(const Math::Ve
     unsigned n = children.size();
     for (unsigned i = 0; i < n; i++)
     {
-        (*(ObjectNodeBlueprint **)children.GetOrDefault(i))
-            ->ComputeBindMatrices(*reinterpret_cast<const Math::VectorUA4f *>(&local_80),
-                                  *reinterpret_cast<const Vector3 *>(&local_70));
+        children[i]->ComputeBindMatrices(*reinterpret_cast<const Math::VectorUA4f *>(&local_80),
+                                         *reinterpret_cast<const Vector3 *>(&local_70));
     }
 }
 

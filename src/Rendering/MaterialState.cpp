@@ -729,8 +729,8 @@ void Graphics::MaterialState::GetMemoryFootprint(int *main, int *other)
     *other = 0;
     *main += GetListByteSize() + 0x9c;
     *main = *main + name.size() * 2;
-    int dc = deviceStates.InlineSize();
-    int sc = samplerStates.InlineSize();
+    int dc = deviceStates.size();
+    int sc = samplerStates.size();
     *main = *main + dc * 8 + sc * 0x44;
 }
 
