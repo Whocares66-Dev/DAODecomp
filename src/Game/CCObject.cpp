@@ -7,6 +7,7 @@
 
 #define NOMINMAX
 #include "CCObject.h"
+#include "MapWithDescriptor.h"
 #include "CResGFF.h"
 #include "CResRef.h"
 #include "CCCreature.h"
@@ -4019,3 +4020,16 @@ void CCObject::vfC0()
 __declspec(noinline) void CCObject::OnCommandCleared()
 {
 }
+
+// FUNCTION: 0x00AD1230 `dynamic initializer for 'DAT_00c35260''
+// FUNCTION: 0x00AD7040 `dynamic atexit destructor for 'DAT_00c35260''
+MapWithDescriptor DAT_00c35260((LocString()));
+// FUNCTION: 0x00AD1260 `dynamic initializer for 'DAT_00c35298''
+// FUNCTION: 0x00AD7050 `dynamic atexit destructor for 'DAT_00c35298''
+MapWithDescriptor DAT_00c35298((LocString()));
+// FUNCTION: 0x00AD1290 `dynamic initializer for 'DAT_00c352d0''
+// FUNCTION: 0x00AD7060 `dynamic atexit destructor for 'DAT_00c352d0''
+MapWithDescriptor DAT_00c352d0((LocString()));
+// FUNCTION: 0x00AD12C0 `dynamic initializer for 'DAT_00c35308''
+// FUNCTION: 0x00AD7070 `dynamic atexit destructor for 'DAT_00c35308''
+MapWithDescriptor DAT_00c35308((LocString()));

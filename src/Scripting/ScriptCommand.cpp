@@ -13833,8 +13833,22 @@ static __forceinline const unsigned &EffectObjectId(ECBase::ECDynArray<unsigned>
     return ECBase::ECDynArray<unsigned>::s_default;
 }
 
-template <class T>
-static __forceinline void DescribeNumericFields(ECBase::ECDynArray<T> *fields, const wchar_t *labelFormat,
+static __forceinline void DescribeNumericFields(ECBase::ECDynArray<int> *fields, const wchar_t *labelFormat,
+                                                const wchar_t *valueFormat, int *count, void **labels, void **values)
+{
+    for (unsigned index = 0; index < fields->size(); ++index)
+    {
+        ECString *label = new ECString;
+        ECString *value = new ECString;
+        ECString::Format(label, labelFormat, index);
+        ECString::Format(value, valueFormat, (*fields)[index]);
+        labels[*count] = label;
+        values[*count] = value;
+        ++*count;
+    }
+}
+
+static __forceinline void DescribeNumericFields(ECBase::ECDynArray<float> *fields, const wchar_t *labelFormat,
                                                 const wchar_t *valueFormat, int *count, void **labels, void **values)
 {
     for (unsigned index = 0; index < fields->size(); ++index)

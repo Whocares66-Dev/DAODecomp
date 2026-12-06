@@ -3,6 +3,7 @@
 
 // Store: a merchant (CCObject + ItemPossessor), 0x007EB340..0x007ED830.
 #include "PCH/GamePCH.h"
+#include "MapWithDescriptor.h"
 #include "CResGFF.h"
 #include "Messages/MessageFactoryRegistry.h"
 #include "dao_vc8_intrin.h"
@@ -1018,3 +1019,16 @@ int Store::vf1C0(int, int)
 void Store::vf1C4()
 {
 }
+
+// FUNCTION: 0x00AD3490 `dynamic initializer for 'DAT_00c38f74''
+// FUNCTION: 0x00AD8830 `dynamic atexit destructor for 'DAT_00c38f74''
+MapWithDescriptor DAT_00c38f74((LocString()));
+// FUNCTION: 0x00AD34C0 `dynamic initializer for 'DAT_00c38fac''
+// FUNCTION: 0x00AD8840 `dynamic atexit destructor for 'DAT_00c38fac''
+MapWithDescriptor DAT_00c38fac((LocString()));
+// FUNCTION: 0x00AD34F0 `dynamic initializer for 'DAT_00c38fe4''
+// FUNCTION: 0x00AD8850 `dynamic atexit destructor for 'DAT_00c38fe4''
+MapWithDescriptor DAT_00c38fe4((LocString()));
+// FUNCTION: 0x00AD3520 `dynamic initializer for 'DAT_00c3901c''
+// FUNCTION: 0x00AD8860 `dynamic atexit destructor for 'DAT_00c3901c''
+MapWithDescriptor DAT_00c3901c((LocString()));
