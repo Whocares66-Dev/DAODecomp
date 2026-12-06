@@ -34,11 +34,9 @@ class GuiMovieSet
 };
 } // namespace Eclipse
 
-#ifndef ECLIPSE_GUI_MOVIE_SET_NOINLINE_DESTRUCTOR
 inline Eclipse::GuiMovieSet::~GuiMovieSet()
 {
 }
-#endif
 
 template <> class DefaultSet<GuiMovieEntry> : public Eclipse::GuiMovieSet
 {
