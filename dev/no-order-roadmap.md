@@ -650,3 +650,45 @@ these 2 undefined) miss them. Still open in the object: `LocString::operator=` l
 `Task::RunInline`, `~LocString`, `~IObservable`, the Scaleform closures (`TaskRunInline.cpp`) and `~IAttribute`
 (`Attribute.cpp`) at `0x00401BD0..0x00401DA0` look like the same object's leading COMDATs (the `-48 B` at `0x00401C50` is
 `TaskRunInline.cpp` putting `~IObservable` and the Scaleform COMDATs ahead of `RunInline`).
+
+## 11. Progress: EclipseGame tail and holding-file members emitted by their objects (w22, 2026-12-05)
+
+- **EclipseGame object.** `ECHashMap::Insert` 0x00413100 and the member table attribute's out-of-line members
+  (`AddMember`..`RemoveMember` 0x00413370..0x00413630, `CreateMemberIterator` 0x00407290, `FindMember`/`GetMemberName`
+  0x00408240/0x00408260, `NamedMemberLookup::FindMember`/`GetMemberName` 0x004072F0/0x00407350) and
+  `Attribute<int>::SetFromText`/`GetTextInto` are defined in `EclipseGame_Main.cpp` in exe order (the object emits
+  `NullGUISystem`'s and `Attribute<int>`'s vftables, which reference them; `IGUISystem`'s vftable is emitted earlier
+  but the exe has none of them there, so the original's earlier unit did not see their bodies). `MapMemberIteratorImpl`'s
+  members are out-of-line template bodies in their header; `_Hash::_Copy`, the table's `GetText`/`GetMemberId`/
+  `HasMember` and the `Attribute<ECString>`/`<int>` members carry name-only annotations on the unit's natural instances.
+- **Holding files, by script.** For every annotated function of a holding file (`Attribute.cpp`, `ECDynArray*.cpp`,
+  `Data/Core TemplateInstantiations.cpp`, `MessageFactoryRegistry.cpp`, ...) inside a `tu_map` object owned by an
+  engine file, a name-only annotation was tried in the owner and daochecked: 218 of 367 compile in the owner from
+  its own use with the exe's bytes. Their specializations, explicit instantiations and forced-emission blocks left
+  the holding files (`MapMemberIteratorImpl.cpp`, `ECDynArray_Pathfinding.cpp`, `ECDynArray_RimTree.cpp`,
+  `Scripting/ECDynArray.cpp` emptied and deleted). Kept: instances whose owner emits another template argument of a
+  folded body that other units call by its own name (`StringMap<VectorUA4f>::Find` 0x004C5BF0, `FindMember<void*>`
+  0x005D8530 body). In the pure link 47 of the moved functions now sit in their GOG object (138 already did; 39
+  are still won by an earlier non-owner that also uses them, e.g. `ECDynArray<int>::At` in `ObjectNodeLight`).
+- **Pure link fix.** `STL_unit_01`'s `extern template` left `list<void*>::_Incsize`/`insert` undefined (LNK1120 on the
+  base); addr-parity's merge settled it with the `push_back` instantiation.
+
+| Metric (smart_non_stray; base `1b2a5ec9b1` + that link fix) | before | after (`888331c06c`) |
+|---|---:|---:|
+| exact VAs / in_order / runs>=16 | 10 / 17,322 / 4,161 | 22 / 17,397 / 3,988 |
+| misplaced_rank objs | 1,489 | 1,559 |
+| top-30 shift-jump sum \|delta\| | 581,440 B | 570,544 B |
+| Attribute.cpp lump jump | +31,184 B (0x006C21C0) | +17,200 B (0x006F87A0) |
+| Main/Core/App net shift | -4,064 B | -192 B |
+| leading COMDATs | 166 / 15,696 B | 153 / 13,168 B |
+
+runs>=16 and misplaced_rank got worse through link order alone: the holding objects' `smart_non_stray` keys moved
+(`Data/TemplateInstantiations.cpp` rank 748 -> 834, `Attribute.cpp` 768 -> 781) and their remaining lumps now split
+runs elsewhere. After merging addr-parity (`43b51eae5a`) and splitting `Core/Math.cpp` into its six objects: exact
+14, in_order 17,422, runs>=16 4,295, misplaced_rank 1,449; measuring link 25,235 identical / 17 equivalent / 0 differ,
+name_splits 0, no duplicates.
+
+Next: the 39 still-misplaced moved functions (the early non-owner's use is the source shape to check); the EclipseGame
+object's leading COMDATs 0x00401BD0..0x00401DB0 (`RequestExit`, `DirectoryEntry`, `TaskRunInline.cpp`'s cluster,
+`~IAttribute` still annotated in `Attribute.cpp`); `Attribute.cpp`'s remaining 331 functions sit mostly in Game/GUI
+objects.
