@@ -1,9 +1,9 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
+#include "gfx/GFxButtonCharacter.h"
 #include "gfx/GFxPlayerImpl.h"
 #include "gfx/GFxButton.h"
 #include "gfx/GFxSprite.h"
 #include "gfx/GFxAction.h"
-#include "gfx/GFxButtonCharacter.h"
 #include "gfx/GFxMovieDef.h"
 #include "gfx/GFxRectangle.h"
 #include "gfx/GFxDisplayContext.h"

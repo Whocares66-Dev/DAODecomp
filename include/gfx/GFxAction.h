@@ -402,7 +402,7 @@ class GASEnvironment : public GFxLogBase<GASEnvironment>, public GNewOverrideBas
         }
     };
 
-    typedef GTL::ghash_uncached<const void *, RecursionDescr, GTL::gidentity_hash<const void *> > RecursionGuardHash;
+    typedef GTL::ghash<const void *, RecursionDescr, GTL::gidentity_hash<const void *> > RecursionGuardHash;
 
     GTL::garray<RecursionGuardHash> RecursionGuards;
     GTL::garray<GASUnknown_00934B50> unkB4;

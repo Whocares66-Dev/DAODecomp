@@ -273,28 +273,15 @@ GFxTextIMEStyle *GASTextFieldObject::GetIMECompositionStringStyles()
 
 // FUNCTION: 0x0091FD20 GFxASCharacter::SetDisplayCallback
 
-// FUNCTION: 0x0091FD40
-void GFxASCharacter::DoDisplayCallback()
-{
-    if (pDisplayCallback)
-        pDisplayCallback(DisplayCallbackUserPtr);
-}
+// FUNCTION: 0x0091FD40 GFxASCharacter::DoDisplayCallback
 
 // FUNCTION: 0x0091FD60 GFxASCharacter::SetMemberRaw
 
 // FUNCTION: 0x0091FD90 GFxASCharacter::GetMemberRaw
 
-// FUNCTION: 0x0091FDC0
-void GFxASCharacter::SetStateChangeFlags(UInt8 flags)
-{
-    StateChangeFlags = flags;
-}
+// FUNCTION: 0x0091FDC0 GFxASCharacter::SetStateChangeFlags
 
-// FUNCTION: 0x0091FDD0
-UInt8 GFxASCharacter::GetStateChangeFlags()
-{
-    return StateChangeFlags;
-}
+// FUNCTION: 0x0091FDD0 GFxASCharacter::GetStateChangeFlags
 
 // FUNCTION: 0x0091FDE0
 // Tests for infinities and NaNs by checking the binary64 exponent.

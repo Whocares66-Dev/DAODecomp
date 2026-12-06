@@ -398,12 +398,6 @@ void GFxTextDocView::PreDisplay(GFxDisplayContext &contextArg, const Matrix &mat
         GetEditorKit()->PreDisplay(contextArg, matArg, cxArg);
 }
 
-// FUNCTION: 0x009913E0
-bool GFxTextDocView::IsReadOnly() const
-{
-    return !HasEditorKit() || GetEditorKit()->IsReadOnly();
-}
-
 // FUNCTION: 0x00991400
 void GFxTextDocView::SetFontScaleFactor(Float fArg)
 {
@@ -527,18 +521,6 @@ unsigned __fastcall FUN_009917C0(GFxTextDocView *self)
     return (unsigned)value;
 }
 
-// FUNCTION: 0x00991880
-UInt GFxTextDocView::GetMaxHScroll()
-{
-
-    if (IsReformatReq())
-    {
-        Format();
-        ClearReformatReq();
-    }
-    return GetMaxHScrollValue();
-}
-
 // FUNCTION: 0x009918A0
 UInt GFxTextDocView::GetMaxVScroll()
 {
@@ -586,6 +568,12 @@ UInt GFxTextDocView::GetMaxVScroll()
         }
     }
     return MaxVScroll;
+}
+
+// FUNCTION: 0x009913E0
+bool GFxTextDocView::IsReadOnly() const
+{
+    return !HasEditorKit() || GetEditorKit()->IsReadOnly();
 }
 
 // FUNCTION: 0x00991A30 std::garray<GFxTextHighlightDesc>::resize_impl
@@ -721,6 +709,18 @@ void GFxTextDocView::SetViewRect(const GRectF &rectArg, UseType utArg)
             }
         }
     }
+}
+
+// FUNCTION: 0x00991880
+UInt GFxTextDocView::GetMaxHScroll()
+{
+
+    if (IsReformatReq())
+    {
+        Format();
+        ClearReformatReq();
+    }
+    return GetMaxHScrollValue();
 }
 
 // FUNCTION: 0x00992100 GFxLineCursor::GFxLineCursor

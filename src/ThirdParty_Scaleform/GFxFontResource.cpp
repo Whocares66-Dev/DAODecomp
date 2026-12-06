@@ -1522,40 +1522,6 @@ template <> UInt GFxCompactedFont<GPodBVector<UByte, 12> >::AcquireFont(UInt sta
     return pos + NumKerningPairs * 6 - startPos;
 }
 
-// FUNCTION: 0x009613D0
-template <> UInt GFxCompactedFont<GPodVector<UByte> >::AcquireFont(UInt startPos)
-{
-    if (Decoder.Data->size() < startPos + 15)
-        return 0;
-
-    UInt nameLen = 0;
-    while ((*Decoder.Data)[startPos + nameLen])
-        ++nameLen;
-    Name.allocate(nameLen + 1);
-    for (UInt i = 0; i < Name.size(); ++i)
-        Name[i] = (*Decoder.Data)[startPos + i];
-
-    UInt pos = startPos + Name.size();
-    Flags = Decoder.ReadUInt16fixlen(pos);
-    pos += 2;
-    NominalSize = Decoder.ReadUInt16fixlen(pos);
-    pos += 2;
-    Ascent = Float(Decoder.ReadSInt16fixlen(pos));
-    pos += 2;
-    Descent = Float(Decoder.ReadSInt16fixlen(pos));
-    pos += 2;
-    Leading = Float(Decoder.ReadSInt16fixlen(pos));
-    pos += 2;
-    NumGlyphs = Decoder.ReadUInt32fixlen(pos);
-    pos += 4;
-    pos += Decoder.ReadUInt32fixlen(pos) + 4;
-    GlyphTableOffset = pos;
-    pos += NumGlyphs * 8;
-    pos += Decoder.ReadUInt30(pos, &NumKerningPairs);
-    KerningTablePos = pos;
-    return pos + NumKerningPairs * 6 - startPos;
-}
-
 // FUNCTION: 0x00961570
 static GRectF *ScaleGlyphBounds(const GFxFontDataCompactedSwf *font, UInt glyphIndex, GRectF *prect)
 {
@@ -1750,6 +1716,40 @@ void GFxFontDataCompactedGfx::Read(GFxLoadProcess *load, const GFxTagInfo &tag)
     Flags = CompactedFont.GetFontFlags();
     if (buf)
         GFREE(buf);
+}
+
+// FUNCTION: 0x009613D0
+template <> UInt GFxCompactedFont<GPodVector<UByte> >::AcquireFont(UInt startPos)
+{
+    if (Decoder.Data->size() < startPos + 15)
+        return 0;
+
+    UInt nameLen = 0;
+    while ((*Decoder.Data)[startPos + nameLen])
+        ++nameLen;
+    Name.allocate(nameLen + 1);
+    for (UInt i = 0; i < Name.size(); ++i)
+        Name[i] = (*Decoder.Data)[startPos + i];
+
+    UInt pos = startPos + Name.size();
+    Flags = Decoder.ReadUInt16fixlen(pos);
+    pos += 2;
+    NominalSize = Decoder.ReadUInt16fixlen(pos);
+    pos += 2;
+    Ascent = Float(Decoder.ReadSInt16fixlen(pos));
+    pos += 2;
+    Descent = Float(Decoder.ReadSInt16fixlen(pos));
+    pos += 2;
+    Leading = Float(Decoder.ReadSInt16fixlen(pos));
+    pos += 2;
+    NumGlyphs = Decoder.ReadUInt32fixlen(pos);
+    pos += 4;
+    pos += Decoder.ReadUInt32fixlen(pos) + 4;
+    GlyphTableOffset = pos;
+    pos += NumGlyphs * 8;
+    pos += Decoder.ReadUInt30(pos, &NumKerningPairs);
+    KerningTablePos = pos;
+    return pos + NumKerningPairs * 6 - startPos;
 }
 
 // FUNCTION: 0x00961B70
@@ -2606,3 +2606,5 @@ void GFxTextureGlyphData::AddTexture(GFxResourceId textureIdArg, const GFxResour
 }
 
 // FUNCTION: 0x00AD9090 `GFxTextureGlyphData::GetTextureGlyph'::`5'::`dynamic atexit destructor for 'dummyTextureGlyph''
+
+// FUNCTION: 0x0095EB50 GFxSystemFontResourceKeyInterface::Release

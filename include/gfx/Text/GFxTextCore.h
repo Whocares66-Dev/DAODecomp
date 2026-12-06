@@ -542,7 +542,7 @@ class GFxTextParagraphFormat : public GRefCountBase<GFxTextParagraphFormat>
           LeftMargin(srcArg.LeftMargin), RightMargin(srcArg.RightMargin), Align(srcArg.Align), Display(srcArg.Display),
           Bullet(srcArg.Bullet), PresentMask(srcArg.PresentMask)
     {
-        CopyTabStops(srcArg.pTabStops);
+        SetTabStopsArray(srcArg.pTabStops);
     }
     ~GFxTextParagraphFormat()
     {
@@ -764,7 +764,7 @@ class GFxTextParagraphFormat : public GRefCountBase<GFxTextParagraphFormat>
     void AllocTabStops(UInt num);
     void FreeTabStops();
     bool TabStopsEqual(const UInt *psrcTabStops) const;
-    void CopyTabStops(const UInt *psrcTabStops);
+    void SetTabStopsArray(const UInt *psrcTabStops);
 };
 
 typedef GFxTextFormatPtrWrapper<GFxTextParagraphFormat> GFxTextParagraphFormatPtr;

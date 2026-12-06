@@ -32,7 +32,10 @@ class GFxShapeCharacterDef : public GFxShapeBaseCharacterDef
     // deleting destructor and ~GFxMorphCharacterDef (0x0095DC80) inline it
     // (the shape member's destructor) without storing this class's vftable.
     // slot 1 (0x00910080) is inherited.
-    virtual UInt GetResourceTypeCode() const; // slot 2, 0x009106F0
+    virtual UInt GetResourceTypeCode() const // slot 2, 0x009106F0
+    {
+        return MakeTypeCode(RT_ShapeDef);
+    }
     virtual void Display(GFxDisplayContext &context,
                          GFxCharacter *inst); // slot 3, 0x0094D0C0
     virtual bool DefPointTestLocal(const GPointF &pt, bool testShape = 0,
@@ -45,7 +48,10 @@ class GFxShapeCharacterDef : public GFxShapeBaseCharacterDef
 
     // Slots 9..20 forward to the member's virtual slots and functions (the
     // library leaves them unnamed).
-    virtual void vf09_00910930(const GRectF *in); // shape slot 2
+    virtual void vf09_00910930(const GRectF *in) // shape slot 2
+    {
+        shape.vf02_00455850(in);
+    }
     virtual void vf10_0094C4C0(Float masterScale,
                                const GFxRenderConfig &config); // calls 0x0094A830(value, arg, 100.0f), ret 8
     virtual void vf11_00948CD0(GRectF *out) const;             // tail jump 0x009482B0
@@ -56,9 +62,18 @@ class GFxShapeCharacterDef : public GFxShapeBaseCharacterDef
     virtual GFxShapeWithStyles *vf15_00818630();                         // Stub::GetAddress_0x10
     virtual const GFxShapeWithStyles *vf16_00818630() const;             // Stub::GetAddress_0x10
     virtual void *vf17_00945EB0() const;                                 // shape slot 19 (path iterator)
-    virtual const UByte *vf18_00910940() const;                          // shape slot 16
-    virtual UInt vf19_00910950() const;                                  // shape slot 17
-    virtual void vf20_00910960(UInt *a, UInt *b) const;                  // shape slot 18
+    virtual const UByte *vf18_00910940() const                           // shape slot 16
+    {
+        return shape.vf16();
+    }
+    virtual UInt vf19_00910950() const // shape slot 17
+    {
+        return shape.vf17();
+    }
+    virtual void vf20_00910960(UInt *a, UInt *b) const // shape slot 18
+    {
+        shape.vf18(a, b);
+    }
 
     // 0x0094D0A0 forwards to the member's 0x0094CF30.
     void SetToImage(GFxImageResource *image, bool bilinear);

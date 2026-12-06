@@ -264,7 +264,7 @@ done:
     return result;
 }
 
-// FUNCTION: 0x009185E0
+// ICF-folded with GFxMovieDefImpl::GetSharedImpl (0x009185E0).
 GFxSharedState *GFxLoader::GetSharedImpl() const
 {
     return pImpl;

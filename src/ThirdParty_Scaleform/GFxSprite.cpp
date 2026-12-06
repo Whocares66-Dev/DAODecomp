@@ -426,16 +426,6 @@ GFxSprite *GFxSprite::GetMask() const
     return NULL;
 }
 
-// FUNCTION: 0x00965490
-void GFxSprite::SetMaskOwner(GFxSprite *maskOwnerArg)
-{
-    if (GetMask())
-        SetMask(NULL);
-
-    SetUsedAsMask((maskOwnerArg != NULL) ? true : false);
-    pMaskOwner = maskOwnerArg;
-}
-
 // FUNCTION: 0x009654D0
 GFxSprite *GFxSprite::GetMaskOwner() const
 {
@@ -802,37 +792,6 @@ void GFxSprite::IncrementFrameAndCheckForLoop()
     }
 }
 
-// FUNCTION: 0x00965DE0
-void GFxSprite::ExecuteInitActionFrameTags(UInt frameArg)
-{
-
-    if (InitActionsExecuted[frameArg] == false)
-    {
-
-        GPtr<GFxSprite> thisPtrVar(this);
-
-        bool markFrameAsVisitedVar = false;
-
-        GFxTimelineDef::Frame initActionsFrameVar;
-
-        if (pDef->GetInitActions(&initActionsFrameVar, frameArg) && initActionsFrameVar.GetTagCount() > 0)
-        {
-
-            for (UInt iVar = 0; iVar < initActionsFrameVar.GetTagCount(); iVar++)
-            {
-                GASExecuteTag *eVar = initActionsFrameVar.GetTag(iVar);
-                eVar->Execute(this);
-            }
-            markFrameAsVisitedVar = true;
-        }
-        if (markFrameAsVisitedVar)
-        {
-
-            InitActionsExecuted[frameArg] = true;
-        }
-    }
-}
-
 // FUNCTION: 0x00965E70
 void GFxSprite::ExecuteImportedInitActions(GFxMovieDef *sourceMovieArg)
 {
@@ -1102,6 +1061,16 @@ void GFxSprite::SetMask(GFxSprite *maskSpriteArg)
     SetDirtyFlag();
 }
 
+// FUNCTION: 0x00965490
+void GFxSprite::SetMaskOwner(GFxSprite *maskOwnerArg)
+{
+    if (GetMask())
+        SetMask(NULL);
+
+    SetUsedAsMask((maskOwnerArg != NULL) ? true : false);
+    pMaskOwner = maskOwnerArg;
+}
+
 // FUNCTION: 0x00966680
 void GFxSprite::PropagateScale9GridExists()
 {
@@ -1245,16 +1214,6 @@ void GFxSprite::CurveTo(Float cxArg, Float cyArg, Float axArg, Float ayArg)
     InvalidatePointTestCache();
 }
 
-// FUNCTION: 0x00966B30
-bool GFxSprite::AcquirePath(bool newShapeFlagArg)
-{
-    if (!pDrawingAPI)
-        pDrawingAPI = *new GFxDrawingContext;
-    SetDirtyFlag();
-    InvalidatePointTestCache();
-    return pDrawingAPI->AcquirePath(newShapeFlagArg);
-}
-
 // Resolves the sprite serving as this instance's hit area.
 // Stores the flag and passes it to every character of the display list.
 // FUNCTION: 0x00966BA0
@@ -1333,23 +1292,6 @@ void GFx_SpriteCurveTo(const GASFnCall &fnArg)
     }
 }
 
-// FUNCTION: 0x00966E00
-bool GASMovieClipObject::ActsAsButton() const
-{
-    if ((DynButtonHandlerCount != 0) || HasButtonHandlers)
-        return true;
-    for (GASObject *protoVar = pProto; protoVar != 0; protoVar = protoVar->Get__proto__())
-    {
-        if (pProto->GetObjectType() == Object_MovieClipObject)
-        {
-
-            GASMovieClipProto *rotoVar = static_cast<GASMovieClipProto *>(protoVar);
-            return rotoVar->ActsAsButton();
-        }
-    }
-    return false;
-}
-
 // FUNCTION: 0x00966E50 GFxLogBase<GFxCharacter>::LogError
 
 // FUNCTION: 0x00966E90 GFxLogBase<GFxCharacter>::LogWarning
@@ -1361,27 +1303,6 @@ bool GASMovieClipObject::ActsAsButton() const
 // Runs the tags of one frame: state-only (no actions) when seeking, skipping
 // the remove tags when asked.
 // FUNCTION: 0x00966FA0 GFxMovieRoot::IsKeyboardFocused
-
-// FUNCTION: 0x00966FD0
-void GFxSprite::ExecuteFrameTags(UInt frame, bool stateOnly, bool keepRemoveTags, GFxActionPriority::Priority prio)
-{
-    GPtr<GFxSprite> self(this);
-    if (frame >= GetLoadingFrame())
-        return;
-
-    ExecuteInitActionFrameTags(frame);
-    const Frame tags = pDef->GetPlaylist(frame);
-    for (UInt i = 0; i < tags.GetTagCount(); i++)
-    {
-        GASExecuteTag *tag = tags.GetTag(i);
-        if (keepRemoveTags && tag->IsRemoveTag())
-            continue;
-        if (stateOnly)
-            tag->ExecuteState(this);
-        else
-            tag->ExecuteWithPriority(this, prio);
-    }
-}
 
 // FUNCTION: 0x00967090
 void GFxSprite::AddActionBuffer(GASActionBuffer *aArg, GFxActionPriority::Priority rioArg)
@@ -2298,6 +2219,32 @@ void GFxSprite::MoveTo(Float xArg, Float yArg)
     pDrawingAPI->MoveTo(PixelsToTwips(xArg), PixelsToTwips(yArg));
     InvalidatePointTestCache();
 }
+// FUNCTION: 0x00966B30
+bool GFxSprite::AcquirePath(bool newShapeFlagArg)
+{
+    if (!pDrawingAPI)
+        pDrawingAPI = *new GFxDrawingContext;
+    SetDirtyFlag();
+    InvalidatePointTestCache();
+    return pDrawingAPI->AcquirePath(newShapeFlagArg);
+}
+
+// FUNCTION: 0x00966E00
+bool GASMovieClipObject::ActsAsButton() const
+{
+    if ((DynButtonHandlerCount != 0) || HasButtonHandlers)
+        return true;
+    for (GASObject *protoVar = pProto; protoVar != 0; protoVar = protoVar->Get__proto__())
+    {
+        if (pProto->GetObjectType() == Object_MovieClipObject)
+        {
+
+            GASMovieClipProto *rotoVar = static_cast<GASMovieClipProto *>(protoVar);
+            return rotoVar->ActsAsButton();
+        }
+    }
+    return false;
+}
 
 // FUNCTION: 0x009692A0
 void GFx_SpriteBeginFill(const GASFnCall &fnArg)
@@ -2892,6 +2839,57 @@ void GFxSprite::AdvanceFrame(bool nextFrameArg, Float framePosArg)
         pRoot->ActionQueue.SetInsertEntry(GFxMovieRoot::AP_InitClip, saveInitClipPosVar);
     if (saveActionPosVar != childActionPosVar)
         pRoot->ActionQueue.SetInsertEntry(GFxMovieRoot::AP_Frame, saveActionPosVar);
+}
+// FUNCTION: 0x00966FD0
+void GFxSprite::ExecuteFrameTags(UInt frame, bool stateOnly, bool keepRemoveTags, GFxActionPriority::Priority prio)
+{
+    GPtr<GFxSprite> self(this);
+    if (frame >= GetLoadingFrame())
+        return;
+
+    ExecuteInitActionFrameTags(frame);
+    const Frame tags = pDef->GetPlaylist(frame);
+    for (UInt i = 0; i < tags.GetTagCount(); i++)
+    {
+        GASExecuteTag *tag = tags.GetTag(i);
+        if (keepRemoveTags && tag->IsRemoveTag())
+            continue;
+        if (stateOnly)
+            tag->ExecuteState(this);
+        else
+            tag->ExecuteWithPriority(this, prio);
+    }
+}
+
+// FUNCTION: 0x00965DE0
+void GFxSprite::ExecuteInitActionFrameTags(UInt frameArg)
+{
+
+    if (InitActionsExecuted[frameArg] == false)
+    {
+
+        GPtr<GFxSprite> thisPtrVar(this);
+
+        bool markFrameAsVisitedVar = false;
+
+        GFxTimelineDef::Frame initActionsFrameVar;
+
+        if (pDef->GetInitActions(&initActionsFrameVar, frameArg) && initActionsFrameVar.GetTagCount() > 0)
+        {
+
+            for (UInt iVar = 0; iVar < initActionsFrameVar.GetTagCount(); iVar++)
+            {
+                GASExecuteTag *eVar = initActionsFrameVar.GetTag(iVar);
+                eVar->Execute(this);
+            }
+            markFrameAsVisitedVar = true;
+        }
+        if (markFrameAsVisitedVar)
+        {
+
+            InitActionsExecuted[frameArg] = true;
+        }
+    }
 }
 
 // FUNCTION: 0x0096AD00

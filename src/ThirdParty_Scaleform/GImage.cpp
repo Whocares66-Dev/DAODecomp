@@ -910,27 +910,3 @@ GImage *GImage::ReadDDS(GFile *inArg)
 
     return imageVar;
 }
-
-// FUNCTION: 0x009738F0 std::garray_base<GColor>::Clear
-template <> inline __declspec(noinline) void GTL::garray_base<GColor, GTL::garray<GColor> >::Clear()
-{
-    const UPInt bufferSize = BufferSize;
-    const UPInt policy = bufferSize >> Buffer_PolicyShift;
-    Size_ = 0;
-    if (!(policy ? ((static_cast<UByte>(policy >> 1) & 1) &&
-                    (bufferSize & ~(UPInt(Buffer_PolicyMask) << Buffer_PolicyShift)) > 0) ||
-                       (policy & Buffer_NoClear)
-                 : false))
-    {
-        BufferSize = bufferSize & (UPInt(Buffer_PolicyMask) << Buffer_PolicyShift);
-        if (Buffer)
-            GMemory::Free(Buffer);
-        Buffer = 0;
-    }
-    else if (Buffer)
-    {
-        GMemory::Free(Buffer);
-    }
-}
-
-// FUNCTION: 0x00985E80 std::garray_base<GColor,std::garray<GColor> >::reserve

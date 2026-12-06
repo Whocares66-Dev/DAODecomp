@@ -27,7 +27,10 @@ class GFxConstShapeCharacterDef : public GFxShapeBaseCharacterDef
 
     // slot 0 (the scalar deleting destructor 0x00910970) is the implicit destructor;
     // slot 1 (0x00910080) is inherited.
-    virtual UInt GetResourceTypeCode() const; // slot 2, 0x009106F0 (shared)
+    virtual UInt GetResourceTypeCode() const // slot 2, 0x009106F0 (shared)
+    {
+        return MakeTypeCode(RT_ShapeDef);
+    }
     virtual void Display(GFxDisplayContext &context,
                          GFxCharacter *inst); // slot 3, 0x0094D0C0 (shared)
     virtual bool DefPointTestLocal(const GPointF &pt, bool testShape = 0,
@@ -40,7 +43,10 @@ class GFxConstShapeCharacterDef : public GFxShapeBaseCharacterDef
 
     // Slots 9..20 forward to the member (the library leaves them unnamed; the
     // names follow GFxShapeCharacterDef's).
-    virtual void vf09_00910930(const GRectF *in);                                 // shared
+    virtual void vf09_00910930(const GRectF *in) // shared
+    {
+        shape.vf02_00455850(in);
+    }
     virtual void vf10_0094C510(Float masterScale, const GFxRenderConfig &config); // 0x0094C510
     virtual void vf11_0094A470(GRectF *out) const;                                // 0x0094A470
     virtual void vf12_0094C4F0(GCompoundShape *cs, Float tolerance);              // 0x0094C4F0
@@ -49,9 +55,18 @@ class GFxConstShapeCharacterDef : public GFxShapeBaseCharacterDef
     virtual GFxConstShapeWithStyles *vf15_00818630();                             // Stub::GetAddress_0x10
     virtual const GFxConstShapeWithStyles *vf16_00818630() const;                 // Stub::GetAddress_0x10
     virtual void *vf17_00945EB0() const;                                          // 0x00945EB0 (shared)
-    virtual const UByte *vf18_00910940() const;                                   // 0x00910940 (shared)
-    virtual UInt vf19_00910950() const;                                           // shared
-    virtual void vf20_00910960(UInt *a, UInt *b) const;                           // shared
+    virtual const UByte *vf18_00910940() const                                    // 0x00910940 (shared)
+    {
+        return shape.vf16();
+    }
+    virtual UInt vf19_00910950() const // shared
+    {
+        return shape.vf17();
+    }
+    virtual void vf20_00910960(UInt *a, UInt *b) const // shared
+    {
+        shape.vf18(a, b);
+    }
 
     GFxConstShapeWithStyles shape; // +0x10
 };

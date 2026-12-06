@@ -9,18 +9,6 @@
 class GImageBase;
 class GImage;
 
-// The game's array of colours: its destructor is inline and calls the
-// out-of-line Clear (0x009738F0): size to 0, then free unless the policy bits
-// keep the buffer.
-namespace GTL
-{
-template <> void garray_base<GColor, garray<GColor> >::Clear();
-template <> inline garray_base<GColor, garray<GColor> >::~garray_base()
-{
-    Clear();
-}
-} // namespace GTL
-
 class GFile;
 class GJPEGInput;
 

@@ -23,8 +23,6 @@
 
 // === FROM GFxMesh.cpp ===
 
-// FUNCTION: 0x00946FD0 std::garray_base<GMatrix2D,std::garray<GMatrix2D> >::reserve
-
 // From src/ThirdParty_Scaleform/0x009D0730_FUN_009D0730.cpp
 // FUNCTION: 0x009D0730
 void GFxMesh::SetEdgeAAStyles(UInt count, UInt style0, UInt style1, UInt style2)

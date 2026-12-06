@@ -863,5 +863,3 @@ bool GEvent::IsSignaled() const
 {
     return State;
 }
-
-// FUNCTION: 0x00933B10 std::garray_base<GWaitable::HandlerStruct,std::garray<GWaitable::HandlerStruct> >::reserve
