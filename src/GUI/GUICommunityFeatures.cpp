@@ -10,6 +10,7 @@
 #include "ECFileAccess/JPGFileAccess.h"
 #include "SmartData/TokenManager.h"
 #include "CClientExoApp.h"
+#include "CClientOptions.h"
 #include "EclipseGame.h"
 #include "LockerManager.h"
 #include "PopupData.h"

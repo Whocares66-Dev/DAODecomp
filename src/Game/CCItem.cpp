@@ -9,6 +9,7 @@
 #include "CodexEntry.h"
 #include "CRules.h"
 #include "CClientExoApp.h"
+#include "CClientOptions.h"
 #include "AIMaster.h"
 #include "Clock.h"
 #include "ObjectTimer.h"

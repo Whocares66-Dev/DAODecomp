@@ -15,6 +15,7 @@
 #include "CAppearance.h"
 #include "CTlkTable.h"
 #include "CClientExoApp.h"
+#include "CClientOptions.h"
 #include "CGameObjectArray.h"
 #include "CScriptEvent.h"
 #include "AIMaster.h"

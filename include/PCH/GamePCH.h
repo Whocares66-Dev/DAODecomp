@@ -33,6 +33,7 @@
 #include "CCParty.h"
 #include "CreatureAbilities.h"
 #include "CodexEntry.h"
+#include "CClientOptions.h"
 #include "NoWinClassMacros.h"
 #ifdef CreateFile
 #undef CreateFile

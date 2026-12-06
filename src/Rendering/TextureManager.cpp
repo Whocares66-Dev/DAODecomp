@@ -40,6 +40,7 @@
 #include "Multithreading/SynchSafePointer.h"
 #include "Resources.h"
 #include "CClientExoApp.h"
+#include "CClientOptions.h"
 
 template <> void std::vector<void *>::push_back(void *const &);
 
