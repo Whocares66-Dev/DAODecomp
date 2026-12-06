@@ -299,32 +299,6 @@ bool World::SweepCapsuleNearest(HitResult *out, const void *from, const void *to
     return false;
 }
 
-extern "C" void __cdecl _invalid_parameter_noinfo();
-
-__forceinline void PositionXYZ(Vector3 &out, const Math::CollisionOutputParameter &hit)
-{
-    out.x = hit.volatilePointX;
-    out.y = hit.volatilePointY;
-    out.z = hit.volatilePointZ;
-}
-
-__forceinline unsigned int HitsSize(const ECBase::ECDynArray<Math::CollisionOutputParameter> &hits,
-                                    bool &missingStorage)
-{
-    if (hits.RawFirst())
-    {
-        missingStorage = false;
-        return (unsigned int)(hits.RawLast() - hits.RawFirst());
-    }
-    missingStorage = true;
-    return 0;
-}
-
-__forceinline void Add(__m128 *out, const __m128 *__restrict position, const __m128 *__restrict offset)
-{
-    *out = _mm_add_ps(*position, *offset);
-}
-
 // From src/World/0x006493E0_World_OverlapSphereNearest.cpp
 // FUNCTION: 0x006493E0
 bool World::OverlapSphereNearest(HitResult *outPos, const void *center, float radius, unsigned int mask)
@@ -333,67 +307,62 @@ bool World::OverlapSphereNearest(HitResult *outPos, const void *center, float ra
     Physics::IPhysicsScene *scene = CurrentScene();
     if (scene)
     {
-        struct SphereQuery
-        {
-            ECBase::ECDynArray<Math::CollisionOutputParameter> hits;
-            Math::Vector4f delta;
-            __forceinline SphereQuery() : hits(0)
-            {
-            }
-            __forceinline ~SphereQuery()
-            {
-            }
-        } query;
-        ECBase::ECDynArray<Math::CollisionOutputParameter> &hits = query.hits;
-        Math::Vector4f &delta = query.delta;
+        ECBase::ECDynArray<Math::CollisionOutputParameter> hits(0);
         if (scene->OverlapSphere(&hits, &centre->x, radius, mask, 0))
         {
-            Math::CollisionOutputParameter *firstHit =
-                hits.InlineSize() != 0 ? &hits.CheckedAt(0) : &g_collisionOutputParameter;
-            Vector3 tmp;
-            Math::Vector4f position, candidatePoint, normal;
-            float bestDistance;
-            tmp.x = firstHit->pointX;
-            tmp.y = firstHit->pointY;
-            tmp.z = firstHit->pointZ;
-            reinterpret_cast<Vector3 *>(&delta)->CopyXYZ(&tmp);
-            bestDistance = Math::Vector4f::Distance(delta, *centre);
-
             unsigned int nearest = 0;
-            unsigned int i = 1;
-            bool missingStorage;
-            while (i < HitsSize(hits, missingStorage))
+            float bestDistance;
             {
-                Math::CollisionOutputParameter *candidate =
-                    i < hits.InlineSize() ? &hits.CheckedAt(i) : &g_collisionOutputParameter;
-                PositionXYZ(tmp, *candidate);
-                reinterpret_cast<Vector3 *>(&candidatePoint)->CopyXYZ(&tmp);
+                Math::CollisionOutputParameter &firstHit = HitAt(hits, 0);
+                Math::Vector4f position;
+                Vector3 xyz;
+                xyz.x = firstHit.pointX;
+                xyz.y = firstHit.pointY;
+                xyz.z = firstHit.pointZ;
+                reinterpret_cast<Vector3 *>(&position)->CopyXYZ(&xyz);
+                bestDistance = Math::Vector4f::Distance(position, *centre);
+            }
+            for (unsigned int i = 1; i < hits.InlineSize(); ++i)
+            {
+                Math::CollisionOutputParameter &candidate = HitAt(hits, i);
+                Math::Vector4f candidatePoint;
+                Vector3 xyz;
+                xyz.x = candidate.pointX;
+                xyz.y = candidate.pointY;
+                xyz.z = candidate.pointZ;
+                reinterpret_cast<Vector3 *>(&candidatePoint)->CopyXYZ(&xyz);
+                Math::Vector4f delta;
                 delta.v = _mm_sub_ps(candidatePoint.v, centre->v);
-                float distance = (float)sqrt(delta.x * delta.x + delta.y * delta.y + delta.z * delta.z);
+                float dx = delta.x, dy = delta.y, dz = delta.z;
+                float distance = sqrtf(dy * dy + dx * dx + dz * dz);
                 if (distance < bestDistance)
                 {
                     nearest = i;
                     bestDistance = distance;
                 }
-                ++i;
             }
-
-            Math::CollisionOutputParameter *hit =
-                !missingStorage && nearest < (unsigned int)(hits.RawLast() - hits.RawFirst())
-                    ? hits.RawFirst() + nearest
-                    : &g_collisionOutputParameter;
-            tmp.x = hit->pointX;
-            tmp.y = hit->pointY;
-            tmp.z = hit->pointZ;
-            reinterpret_cast<Vector3 *>(&position)->CopyXYZ(&tmp);
-            tmp.x = hit->normalX;
-            tmp.y = hit->normalY;
-            tmp.z = hit->normalZ;
-            reinterpret_cast<Vector3 *>(&normal)->CopyXYZ(&tmp);
-            query.delta.Vector4f::Vector4f(normal.x * radius, normal.y * radius, normal.z * radius);
-            *(__m128 *)outPos = _mm_add_ps(position.v, query.delta.v);
-            ClassifyHit(outPos, hit);
-            outPos->isWalkable = (char)(~((unsigned int)hit->volatileCollisionMask >> 24) & 1);
+            Math::CollisionOutputParameter &hit = HitAt(hits, nearest);
+            Math::Vector4f position;
+            Math::Vector4f normal;
+            {
+                Vector3 xyz;
+                xyz.x = hit.pointX;
+                xyz.y = hit.pointY;
+                xyz.z = hit.pointZ;
+                reinterpret_cast<Vector3 *>(&position)->CopyXYZ(&xyz);
+            }
+            {
+                Vector3 xyz;
+                xyz.x = hit.normalX;
+                xyz.y = hit.normalY;
+                xyz.z = hit.normalZ;
+                reinterpret_cast<Vector3 *>(&normal)->CopyXYZ(&xyz);
+            }
+            Math::Vector4f offset(normal.x * radius, normal.y * radius, normal.z * radius);
+            *reinterpret_cast<__m128 *>(outPos) = _mm_add_ps(position.v, offset.v);
+            ClassifyHit(outPos, &hit);
+            unsigned int flags = hit.collisionMask;
+            outPos->isWalkable = static_cast<char>(~(flags >> 24) & 1);
             return true;
         }
     }

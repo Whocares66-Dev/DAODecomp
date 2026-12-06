@@ -8,25 +8,37 @@
 #include "AddInRecord.h"
 #include "DADM/PacketBuffer.h"
 #include "HttpManager.h"
+#include "LockerUploadRequest.h"
 #include "LockerDownloadRequest.h"
 #include "Offer.h"
 #include "Online/DatedRecord.h"
 #include "PRCDownloadingContent.h"
 
+class PRCInstalledContent;
 class PRCOffer;
+
+// FUNCTION: 0x004780F0 ECBase::ECDynArray<OnlineRec24>::At
+template void *ECBase::ECDynArray<OnlineRec24>::At(unsigned int);
+
+// FUNCTION: 0x00478140 ECBase::ECDynArray<AddInItem>::At
+template void *ECBase::ECDynArray<AddInItem>::At(unsigned int);
+
+// FUNCTION: 0x00492AC0 ECBase::ECDynArray<LockerUploadRequest>::RemoveAt
+template void ECBase::ECDynArray<LockerUploadRequest>::RemoveAt(unsigned int);
 
 // FUNCTION: 0x00492B80 ECBase::ECDynArray<LockerDownloadRequest >::RemoveAt
 template void ECBase::ECDynArray<LockerDownloadRequest>::RemoveAt(unsigned int);
 
+// FUNCTION: 0x00498440 ECBase::ECDynArray<Offer>::At
+template const void *ECBase::ECDynArray<Offer>::At(unsigned int) const;
+
 // FUNCTION: 0x00498490
-template <> inline __declspec(noinline) void *ECBase::ECDynArray<Offer>::At(unsigned int index)
+template <> __declspec(noinline) void *ECBase::ECDynArray<Offer>::At(unsigned int index)
 {
     if (index < size())
         return &(*this)[index];
     return &s_default;
 }
-extern __declspec(selectany) void *(ECBase::ECDynArray<Offer>::*const g_emit_Offer_At)(unsigned int) =
-    &ECBase::ECDynArray<Offer>::At;
 
 // FUNCTION: 0x004A6790
 template <> void ECBase::ECDynArray<DADM::MessageEntry *>::Clear(bool release)
@@ -47,6 +59,9 @@ template <> void ECBase::ECDynArray<DADM::MessageEntry *>::Clear(bool release)
     }
 }
 
+// FUNCTION: 0x004A9810 ECBase::ECDynArray<PRCInstalledContent*>::At
+template void *ECBase::ECDynArray<PRCInstalledContent *>::At(unsigned int);
+
 // FUNCTION: 0x004A9840 ECBase::ECDynArray<PRCDownloadingContent* >::At
 template void *ECBase::ECDynArray<PRCDownloadingContent *>::At(unsigned int);
 
@@ -54,7 +69,7 @@ template void *ECBase::ECDynArray<PRCDownloadingContent *>::At(unsigned int);
 template void *ECBase::ECDynArray<PRCOffer *>::At(unsigned int);
 
 // FUNCTION: 0x004AA9A0
-template <> inline __declspec(noinline) const void *ECBase::ECDynArray<AddInItem>::At(unsigned int index) const
+template <> __declspec(noinline) const void *ECBase::ECDynArray<AddInItem>::At(unsigned int index) const
 {
     const AddInItem *result;
     if (index < InlineSize())
@@ -69,5 +84,3 @@ template <> inline __declspec(noinline) const void *ECBase::ECDynArray<AddInItem
     }
     return result;
 }
-extern __declspec(selectany) const void *(ECBase::ECDynArray<AddInItem>::*const g_emit_AddInItem_ConstAt)(
-    unsigned int) const = &ECBase::ECDynArray<AddInItem>::At;
