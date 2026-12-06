@@ -20,13 +20,27 @@ FxBonePoseNode::~FxBonePoseNode()
 {
 }
 
+static inline void SwapBonePtr(FxBone *&a, FxBone *&b)
+{
+    FxBone *tmp = a;
+    a = b;
+    b = tmp;
+}
+
+static inline void SwapBonePoseUint(unsigned &a, unsigned &b)
+{
+    unsigned tmp = a;
+    a = b;
+    b = tmp;
+}
+
 // FUNCTION: 0x00A14F20
 template <> FxArray<FxBone> &FxArray<FxBone>::operator=(const FxArray &other)
 {
     FxArray temporary(other);
-    FxSwap(data, temporary.data);
-    FxSwap(capacity, temporary.capacity);
-    FxSwap(count, temporary.count);
+    SwapBonePtr(data, temporary.data);
+    SwapBonePoseUint(capacity, temporary.capacity);
+    SwapBonePoseUint(count, temporary.count);
     return *this;
 }
 

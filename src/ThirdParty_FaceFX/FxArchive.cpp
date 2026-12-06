@@ -587,13 +587,46 @@ void FxArchive::NameDirectory::InternNames()
     }
 }
 
+template <> inline FxArray<FxArchive *>::FxArray(unsigned int length)
+{
+    data = length == 0 ? 0 : static_cast<FxArchive **>(FxAlloc(length * sizeof(*data)));
+    capacity = length;
+    count = 0;
+}
+
+static inline void ConstructArchiveRegistry(FxArray<FxArchive *> *p)
+{
+    new (p) FxArray<FxArchive *>(0u);
+}
+
+template <> inline FxArray<FxArchive::ClassVersion>::FxArray(DefaultConstruct)
+{
+    data = 0;
+    capacity = 0;
+    count = 0;
+}
+
+template <> inline FxArray<FxArchive::Directory::ObjectReference *>::FxArray(DefaultConstruct)
+{
+    data = 0;
+    capacity = 0;
+    count = 0;
+}
+
+template <> inline FxArray<FxObject *>::FxArray(DefaultConstruct)
+{
+    data = 0;
+    capacity = 0;
+    count = 0;
+}
+
 // FUNCTION: 0x00A0E830
 void FUN_00A0E830()
 {
     if (!g_fxArchiveRegistry)
     {
         g_fxArchiveRegistry = static_cast<FxArray<FxArchive *> *>(FxAlloc(sizeof(*g_fxArchiveRegistry)));
-        FxConstruct(g_fxArchiveRegistry);
+        ConstructArchiveRegistry(g_fxArchiveRegistry);
     }
 }
 

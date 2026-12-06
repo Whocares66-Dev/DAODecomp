@@ -92,7 +92,7 @@ template <> void FxArray<FxString>::DestroyRange(FxString *first, FxString *last
     {
         if (first != 0)
         {
-            first->~FxString();
+            first->FxString::~FxString();
         }
     }
 }
@@ -109,6 +109,20 @@ template <> FxArray<FxString>::FxArray(const FxArray &other) : FxArrayStorage<Fx
     }
 }
 
+static inline void SwapFxStringPtr(FxString *&a, FxString *&b)
+{
+    FxString *tmp = a;
+    a = b;
+    b = tmp;
+}
+
+static inline void SwapPropUint(unsigned int &a, unsigned int &b)
+{
+    unsigned int tmp = a;
+    a = b;
+    b = tmp;
+}
+
 // FUNCTION: 0x00A134E0
 template <> void FxArray<FxString>::Reserve(unsigned n)
 {
@@ -122,9 +136,9 @@ template <> void FxArray<FxString>::Reserve(unsigned n)
             new (destination) FxString(source);
             ++temp.length;
         }
-        FxSwap(data, temp.data);
-        FxSwap(capacity, temp.size);
-        FxSwap(count, temp.length);
+        SwapFxStringPtr(data, temp.data);
+        SwapPropUint(capacity, temp.size);
+        SwapPropUint(count, temp.length);
     }
 }
 
@@ -144,9 +158,9 @@ template <> void FxArray<FxString>::PushBack(const FxString &value)
         }
         ::ConstructAtFxString(replacement.data + replacement.count, value);
         ++replacement.count;
-        FxSwap(data, replacement.data);
-        FxSwap(capacity, replacement.capacity);
-        FxSwap(count, replacement.count);
+        SwapFxStringPtr(data, replacement.data);
+        SwapPropUint(capacity, replacement.capacity);
+        SwapPropUint(count, replacement.count);
     }
     else
     {
@@ -183,9 +197,9 @@ template <> FxArchive &FxArray<FxString>::Serialize(FxArchive &archive)
             item->Serialize(ar);
         }
         replacement.count = length;
-        FxSwap(data, replacement.data);
-        FxSwap(capacity, replacement.capacity);
-        FxSwap(count, replacement.count);
+        SwapFxStringPtr(data, replacement.data);
+        SwapPropUint(capacity, replacement.capacity);
+        SwapPropUint(count, replacement.count);
     }
     return *ar;
 }
@@ -226,6 +240,13 @@ template <> FxArray<FxString> &FxArray<FxString>::operator=(const FxArray &sourc
     local.count = oldCount;
     local.data = oldData;
     return *this;
+}
+
+template <> inline FxArray<FxString>::FxArray(DefaultConstruct)
+{
+    data = 0;
+    capacity = 0;
+    count = 0;
 }
 
 // FUNCTION: 0x00A13B00

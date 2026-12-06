@@ -66,6 +66,20 @@ template <> void FxArray<FxMasterBonePose>::Reserve(unsigned n)
     }
 }
 
+static inline void SwapPosePtr(FxMasterBonePose *&a, FxMasterBonePose *&b)
+{
+    FxMasterBonePose *tmp = a;
+    a = b;
+    b = tmp;
+}
+
+static inline void SwapUint(unsigned &a, unsigned &b)
+{
+    unsigned tmp = a;
+    a = b;
+    b = tmp;
+}
+
 // Appends a bone pose, growing and copying the backing storage when full.
 // FUNCTION: 0x00A18930
 template <> void FxArray<FxMasterBonePose>::PushBack(const FxMasterBonePose &value)
@@ -83,9 +97,9 @@ template <> void FxArray<FxMasterBonePose>::PushBack(const FxMasterBonePose &val
         }
         ConstructMasterBonePose(replacement.data + replacement.count, &value);
         ++replacement.count;
-        FxSwap(data, replacement.data);
-        FxSwap(capacity, replacement.capacity);
-        FxSwap(count, replacement.count);
+        SwapPosePtr(data, replacement.data);
+        SwapUint(capacity, replacement.capacity);
+        SwapUint(count, replacement.count);
     }
     else
     {
@@ -390,7 +404,7 @@ void DestroyMasterBoneEntries(FxMasterBoneListEntry *first, FxMasterBoneListEntr
     for (; first != end; ++first)
     {
         if (first)
-            first->~FxMasterBoneListEntry();
+            first->FxMasterBoneListEntry::~FxMasterBoneListEntry();
     }
 }
 

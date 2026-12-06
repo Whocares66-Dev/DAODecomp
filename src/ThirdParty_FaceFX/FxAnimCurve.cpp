@@ -36,19 +36,24 @@ void FUN_00A16840(FxAnimCurve::Key *p)
     new (p) FxAnimCurve::Key;
 }
 
+static inline FxAnimCurve::Key &BackKey(FxArray<FxAnimCurve::Key> &arr)
+{
+    return arr.data[arr.count - 1];
+}
+
 // Evaluates a keyed curve at a given time.
 // FUNCTION: 0x00A16890
 float FxAnimCurve::EvaluateAt(float time)
 {
     float result = 0.0f;
-    unsigned num = keys.Length();
+    unsigned num = keys.count;
     if (num > 0)
     {
         Key *k = keys.data;
         if (time <= k[0].GetTime())
             result = k[0].value;
-        else if (time >= keys.Back().GetTime())
-            result = keys.Back().value;
+        else if (time >= BackKey(keys).GetTime())
+            result = BackKey(keys).value;
         else if (num == 1)
             result = k[0].value;
         else
@@ -57,25 +62,25 @@ float FxAnimCurve::EvaluateAt(float time)
             _ReadWriteBarrier();
             Key a, b;
             unsigned cached = cachedKeyIndex;
-            unsigned numKeys = keys.Length();
+            unsigned numKeys = keys.count;
             unsigned i = 0;
             unsigned end = numKeys - 1;
-            if (cached != -1 && keys[cached].GetTime() <= time)
+            if (cached != -1 && keys.data[cached].GetTime() <= time)
                 i = cached;
             for (; i < end; ++i)
             {
-                if (keys[i].GetTime() <= time && time < keys[i + 1].GetTime())
+                if (keys.data[i].GetTime() <= time && time < keys.data[i + 1].GetTime())
                     break;
             }
             if (i != end)
             {
-                a = keys[i];
-                b = keys[i + 1];
+                a = keys.data[i];
+                b = keys.data[i + 1];
             }
             else
             {
-                a = keys[i - 1];
-                b = keys[i];
+                a = keys.data[i - 1];
+                b = keys.data[i];
             }
             cachedKeyIndex = i;
             if (interpolationType == 0)

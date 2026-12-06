@@ -166,6 +166,18 @@ template <> FxArray<FxAnimCurve>::FxArray(const FxArray &other) : FxArrayStorage
     }
 }
 
+static inline void SerializeAnimCurve(FxAnimCurve *element, FxArchive &arc)
+{
+    element->Serialize(arc);
+}
+
+static inline void SwapAnimUint(unsigned int &a, unsigned int &b)
+{
+    unsigned int tmp = a;
+    a = b;
+    b = tmp;
+}
+
 // FUNCTION: 0x00A0CA90
 template <> FxArchive &FxArray<FxAnimCurve>::Serialize(FxArchive &arc)
 {
@@ -180,7 +192,7 @@ template <> FxArchive &FxArray<FxAnimCurve>::Serialize(FxArchive &arc)
     if (saving)
     {
         for (unsigned int i = 0; i < length; ++i)
-            SerializeCurve(data + i, arc);
+            SerializeAnimCurve(data + i, arc);
     }
     if (!saving)
     {
@@ -202,7 +214,7 @@ template <> FxArchive &FxArray<FxAnimCurve>::Serialize(FxArchive &arc)
         data = pending.data;
         _WriteBarrier();
         pending.data = oldData;
-        FxSwap(capacity, pending.capacity);
+        SwapAnimUint(capacity, pending.capacity);
         unsigned int oldCount = count;
         count = length;
         pending.count = oldCount;
@@ -420,6 +432,13 @@ template <> void FxArray<unsigned>::PushBack(const unsigned &value)
             *p = value;
         ++count;
     }
+}
+
+template <> inline FxArray<unsigned int>::FxArray(DefaultConstruct)
+{
+    data = 0;
+    capacity = 0;
+    count = 0;
 }
 
 // FUNCTION: 0x00A0D330

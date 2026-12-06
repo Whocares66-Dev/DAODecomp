@@ -7,9 +7,9 @@ namespace OC3Ent
 namespace Face
 {
 
-template <class T> static __forceinline void FxConstruct(T *where)
+static inline void FxConstructClassArray(FxArray<FxClass *> *where)
 {
-    new (where) T(0u);
+    new (where) FxArray<FxClass *>(0u);
 }
 
 static __forceinline void DestroyClassArray(FxArray<FxClass *> *array)
@@ -100,7 +100,7 @@ void FUN_00A0DD00()
     if (!g_fxClassRegistry)
     {
         g_fxClassRegistry = static_cast<FxArray<FxClass *> *>(FxAlloc(sizeof(*g_fxClassRegistry)));
-        FxConstruct(g_fxClassRegistry);
+        FxConstructClassArray(g_fxClassRegistry);
         g_fxClassRegistry->Reserve(64);
     }
 }

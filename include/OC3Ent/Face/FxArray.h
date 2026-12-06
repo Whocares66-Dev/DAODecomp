@@ -40,6 +40,12 @@ template <class T> struct FxArrayStorage : public FxArrayFields<T>
     }
 };
 
+struct FxChannelNodeState;
+
+template <> struct FxArrayStorage<FxChannelNodeState> : public FxArrayFields<FxChannelNodeState>
+{
+};
+
 template <> struct FxArrayStorage<FxString> : public FxArrayFields<FxString>
 {
     __forceinline FxArrayStorage()

@@ -31,6 +31,7 @@ __forceinline ECFileAccess::DirectoryEntry::DirectoryEntry() : lastWriteTime(0),
 #include "Messages/IObservable.h"
 #include "gfx/GThreads.h"
 #include "gfx/GImage.h"
+#include "gfx/GMatrix2D.h"
 #include "SmartData/IAttribute.h"
 #include "ECLog.h"
 #include "EngineServices.h"
@@ -2422,16 +2423,35 @@ void EclipseGame::RemoveQueuedSceneObjects()
     vec1F8.Clear(false);
 }
 
-// FUNCTION: 0x00411340
-MapWithDescriptor::~MapWithDescriptor()
-{
-}
-
 // FUNCTION: 0x00411280
 MapWithDescriptor::MapWithDescriptor(LocString d)
 {
     descriptor = d;
 }
+
+// FUNCTION: 0x00411340
+MapWithDescriptor::~MapWithDescriptor()
+{
+}
+
+namespace String
+{
+// FUNCTION: 0x00413170
+void __cdecl TextToInt(const ECBase::ECString &text, int *value)
+{
+    std::wstringstream stream;
+    text.WriteTo(stream);
+    stream >> *value;
+}
+
+// FUNCTION: 0x00413220
+void __cdecl IntToText(int *value, ECBase::ECString *out)
+{
+    std::wstringstream stream(std::ios_base::in | std::ios_base::out);
+    stream.operator<<(static_cast<long>(*value));
+    out->Assign(stream.str().c_str());
+}
+} // namespace String
 
 // FUNCTION: 0x00413310
 int Eclipse::UpdateTask::Execute(float step)
@@ -2472,55 +2492,11 @@ void SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute 
         .TryInsert(&k, *static_cast<ECBase::ECString *>(name));
 }
 
-// FUNCTION: 0x00413550
-void *SmartData::Attribute<
-    ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int> >,
-    SmartData::NamedMemberLookup>::Set(void *input)
-{
-    const ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashParams<unsigned int> > &members =
-        *static_cast<const ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashParams<unsigned int> > *>(input);
-    if (value != members)
-    {
-        value.Base::operator=(members);
-        this->TailCallNotifyObservers(this);
-    }
-    return this;
-}
-
-// FUNCTION: 0x004134C0
-void SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int> >,
-                          SmartData::NamedMemberLookup>::
-    MembersFromString(void *, ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashParams<unsigned int> > *out)
-{
-    ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashParams<unsigned int> > members;
-    // Copy the table contents and preserve the destination map's defaults.
-    out->Base::operator=(members);
-}
-
 // FUNCTION: 0x00412E20
 unsigned char HashMapUIntToString::TryInsert(unsigned int *key, const ECBase::ECString &text)
 {
     return insert(value_type(*key, text)).second;
 }
-
-namespace String
-{
-// FUNCTION: 0x00413170
-void __cdecl TextToInt(const ECBase::ECString &text, int *value)
-{
-    std::wstringstream stream;
-    text.WriteTo(stream);
-    stream >> *value;
-}
-
-// FUNCTION: 0x00413220
-void __cdecl IntToText(int *value, ECBase::ECString *out)
-{
-    std::wstringstream stream(std::ios_base::in | std::ios_base::out);
-    stream.operator<<(static_cast<long>(*value));
-    out->Assign(stream.str().c_str());
-}
-} // namespace String
 
 // The member table's insert: its one caller is AddMember 0x00413370 below.
 // FUNCTION: 0x00413100 ECBase::ECHashMap<unsigned int,SmartData::IAttribute*,ECBase::ECHashParams<unsigned int>>::Insert
@@ -2565,6 +2541,31 @@ template <> ECBase::ECString SmartData::Attribute<int, SmartData::NoMemberLookup
     int value = Get();
     String::IntToText(&value, &text);
     return text;
+}
+
+// FUNCTION: 0x004134C0
+void SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int> >,
+                          SmartData::NamedMemberLookup>::
+    MembersFromString(void *, ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashParams<unsigned int> > *out)
+{
+    ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashParams<unsigned int> > members;
+    // Copy the table contents and preserve the destination map's defaults.
+    out->Base::operator=(members);
+}
+
+// FUNCTION: 0x00413550
+void *SmartData::Attribute<
+    ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int> >,
+    SmartData::NamedMemberLookup>::Set(void *input)
+{
+    const ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashParams<unsigned int> > &members =
+        *static_cast<const ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashParams<unsigned int> > *>(input);
+    if (value != members)
+    {
+        value.Base::operator=(members);
+        this->TailCallNotifyObservers(this);
+    }
+    return this;
 }
 
 // FUNCTION: 0x00413590

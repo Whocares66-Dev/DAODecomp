@@ -3,7 +3,6 @@
 #include "OC3Ent/Face/FxArchive.h"
 #include "OC3Ent/Face/FxClass.h"
 #include "OC3Ent/Face/FxDataContainer.h"
-#include "OC3Ent/Face/FxAnimCurve.h"
 
 namespace OC3Ent
 {
@@ -67,11 +66,6 @@ FxDataContainer::FxDataContainer() : userData(0)
 
 // Folded with Stub::CopyDword at 0x00A12A40.
 FxDataContainer::FxDataContainer(const FxDataContainer &other) : userData(other.userData)
-{
-}
-
-// Folded with Stub::NoOp at 0x005BDCF0.
-FxAnimCurve::Key::~Key()
 {
 }
 

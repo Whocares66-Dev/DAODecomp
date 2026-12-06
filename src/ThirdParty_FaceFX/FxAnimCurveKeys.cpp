@@ -55,5 +55,10 @@ FxArchive &FUN_00A1C620(FxArchive &arc, float *values)
     return arc;
 }
 
+// Folded with Stub::NoOp at 0x005BDCF0.
+FxAnimCurve::Key::~Key()
+{
+}
+
 } // namespace Face
 } // namespace OC3Ent

@@ -5,6 +5,8 @@
 #include "OC3Ent/Face/FxArray.h"
 #include "OC3Ent/Face/FxHashTable.h"
 
+#include "OC3Ent/Face/FxFaceGraphHashEntries.h"
+
 namespace OC3Ent
 {
 namespace Face
@@ -29,21 +31,6 @@ struct FxFaceGraphNodeGroup
     void Clear();                        // 0x00A15730
     bool AddNode(FxFaceGraphNode *node); // 0x00A15760
 };
-
-struct FxFaceGraphNodeHashEntry
-{
-    __forceinline FxFaceGraphNodeHashEntry()
-    {
-    }
-    __forceinline FxFaceGraphNodeHashEntry(const FxString &s, FxFaceGraphNode *const &n)
-        : name(s, FxString::CopyBuffer()), node(n)
-    {
-    }
-    FxString name;
-    FxFaceGraphNode *node;
-};
-
-template <> __declspec(noalias) void FxArray<FxFaceGraphNodeHashEntry>::PushBack(const FxFaceGraphNodeHashEntry &entry);
 
 struct FxFaceGraphNodeHash : public FxHashTable
 {
