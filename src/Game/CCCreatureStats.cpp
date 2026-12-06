@@ -90,7 +90,7 @@ template <class T> void ECBase::ECDynArray<T>::append(const ECDynArray *other)
 
 // The array has no destructor work beyond the vector's out-of-line cleanup.
 
-template __declspec(noinline) void std::vector<Elem8>::push_back(const Elem8 &value);
+template __declspec(noinline) void std::vector<QueuedAbility>::push_back(const QueuedAbility &value);
 
 template __declspec(noinline) std::pair<std::list<Command *>::iterator, bool>::pair();
 
@@ -2136,7 +2136,7 @@ void CCCreatureStats::RefreshQueuedAbilities()
 {
     if (creatureAbilities != 0)
     {
-        ECBase::ECDynArray<Elem8> list(0);
+        ECBase::ECDynArray<QueuedAbility> list(0);
         CCCreature *c = creature;
         if (c != 0)
         {
@@ -2148,9 +2148,9 @@ void CCCreatureStats::RefreshQueuedAbilities()
             {
                 if (cur != 0 && cur->type == 0x19)
                 {
-                    Elem8 q;
-                    q.first = cur->data->GetInteger(0);
-                    q.second = cur->data->GetObject(1);
+                    QueuedAbility q;
+                    q.abilityId = cur->data->GetInteger(0);
+                    q.itemId = cur->data->GetObject(1);
                     list.push_back(q);
                 }
                 node = st->GetPrev(&p);
@@ -2159,9 +2159,9 @@ void CCCreatureStats::RefreshQueuedAbilities()
             Command *cmd = creature->GetCurrentCommand();
             if (cmd != 0 && cmd->type == 0x19)
             {
-                Elem8 q;
-                q.first = cmd->data->GetInteger(0);
-                q.second = cmd->data->GetObject(1);
+                QueuedAbility q;
+                q.abilityId = cmd->data->GetInteger(0);
+                q.itemId = cmd->data->GetObject(1);
                 list.push_back(q);
             }
         }

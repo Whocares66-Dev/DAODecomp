@@ -12,7 +12,6 @@
 #include "ConversationRecord.h"
 #include "CreatureProperty.h"
 #include "EC/Cutscene/Actor.h"
-#include "Elem8.h"
 #include "GUI/GUIPaperdoll.h"
 #include "GUI/GUIScreenshotInfo.h"
 #include "GUI/HeadPreset.h"
@@ -28,6 +27,7 @@
 #include "Multithreading/Thread.h"
 #include "PartyMemberRecord.h"
 #include "PrereqItem.h"
+#include "QueuedAbility.h"
 #include "Resources.h"
 #include "SaveGame.h"
 #include "SmartData/Attribute.h"
@@ -217,44 +217,11 @@ template unsigned int &ECBase::ECDynArray<unsigned int>::Back();
 // FUNCTION: 0x0062A150 ECBase::ECDynArray<std::pair<unsigned int,unsigned int> >::IsEmpty
 template bool ECBase::ECDynArray<IdPair>::IsEmpty();
 
-namespace
-{
-class IdPairMatches
-{
-  public:
-    __forceinline explicit IdPairMatches(const IdPair &value) : value(value)
-    {
-    }
-    __forceinline bool operator()(const IdPair &entry) const
-    {
-        return entry.second == value.second && entry.first == value.first;
-    }
+// FUNCTION: 0x0062B0C0 ECBase::ECDynArray<QueuedAbility>::Contains
+template bool ECBase::ECDynArray<QueuedAbility>::Contains(const QueuedAbility &);
 
-  private:
-    const IdPair &value;
-};
-} // namespace
-
-// FUNCTION: 0x0062B0C0
-template <> inline __declspec(noinline) bool ECBase::ECDynArray<IdPair>::Contains(const IdPair &value)
-{
-    return std::find_if(begin(), end(), IdPairMatches(value)) != end();
-}
-extern __declspec(selectany) bool (ECBase::ECDynArray<IdPair>::*const g_emit_IdPair_Contains)(const IdPair &) =
-    &ECBase::ECDynArray<IdPair>::Contains;
-
-// FUNCTION: 0x0062B140
-template <> inline __declspec(noinline) int ECBase::ECDynArray<IdPair>::IndexOf(const IdPair &value)
-{
-    std::vector<IdPair>::iterator it = std::find_if(begin(), end(), IdPairMatches(value));
-    if (it == end())
-    {
-        return -1;
-    }
-    return it - begin();
-}
-extern __declspec(selectany) int (ECBase::ECDynArray<IdPair>::*const g_emit_IdPair_IndexOf)(const IdPair &) =
-    &ECBase::ECDynArray<IdPair>::IndexOf;
+// FUNCTION: 0x0062B140 ECBase::ECDynArray<QueuedAbility>::IndexOf
+template int ECBase::ECDynArray<QueuedAbility>::IndexOf(const QueuedAbility &);
 
 // FUNCTION: 0x0062CD70 ECBase::ECDynArray<SmartData::Attribute<AbilityInstance*,SmartData::PointerMemberLookup> >::ECDynArray
 template ECBase::ECDynArray<AbilityAttribute>::ECDynArray(const ECBase::ECDynArray<AbilityAttribute> &);
@@ -269,23 +236,8 @@ template ECBase::ECDynArray<AbilityAttribute>::ECDynArray(unsigned int);
 // FUNCTION: 0x0062D160 ECBase::ECDynArray<SmartData::Attribute<AbilityInstance*,SmartData::PointerMemberLookup> >::Resize
 template void ECBase::ECDynArray<AbilityAttribute>::Resize(unsigned int);
 
-// From src/Core/0x0062D2A0_ECBase_ECDynArray_ECDynArray.cpp
-// FUNCTION: 0x0062D2A0
-// The (ability, item) entries of AbilityChains::CollectEntriesNotIn, CreatureAbilities' queued abilities and
-// CCCreatureStats::RefreshQueuedAbilities; the default entry is AbilityChains::s_outOfRangeEntry's {0, -1}.
-template <> inline __declspec(noinline) ECBase::ECDynArray<Elem8>::ECDynArray(unsigned int count)
-{
-    if (count > 0)
-    {
-        Elem8 value(0, 0xffffffff);
-        resize(count, value);
-    }
-}
-
-void dao_emit_ECDynArray_Elem8_ctor(ECBase::ECDynArray<Elem8> *p, unsigned int count)
-{
-    p->ECBase::ECDynArray<Elem8>::ECDynArray(count);
-}
+// FUNCTION: 0x0062D2A0 ECBase::ECDynArray<QueuedAbility>::ECDynArray
+template ECBase::ECDynArray<QueuedAbility>::ECDynArray(unsigned int);
 
 // FUNCTION: 0x0062F560 ECBase::ECDynArray<CCCreature* >::operator[]
 template __declspec(noinline) CCCreature *&ECBase::ECDynArray<CCCreature *>::operator[](unsigned int);

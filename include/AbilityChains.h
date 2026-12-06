@@ -1,5 +1,5 @@
 #pragma once
-#include "Elem8.h"
+#include "QueuedAbility.h"
 
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECList.h"
@@ -22,9 +22,9 @@ typedef SmartData::Attribute<ECBase::ECDynArray<AbilityGUIInfo *>, SmartData::In
 class AbilityChains : public AbilityTreeNode
 {
   public:
-    static Elem8 s_outOfRangeEntry; // 0x00BFF9E4
-    static ECBase::ECDynArray<Elem8> CollectEntriesNotIn(ECBase::ECDynArray<Elem8> *list,
-                                                         ECBase::ECDynArray<Elem8> *previous); // 0x0062E2C0
+    static ECBase::ECDynArray<QueuedAbility> CollectEntriesNotIn(
+        ECBase::ECDynArray<QueuedAbility> *list,
+        ECBase::ECDynArray<QueuedAbility> *previous); // 0x0062E2C0
     AbilityInstance *CreateAbilityInstance(unsigned int abilityId, int hint, const ECBase::ECString &itemTag,
                                            ResRef *resRef); // 0x0062D960
     AbilityChains *CreateNode(Ability *ability);            // 0x0062DAB0

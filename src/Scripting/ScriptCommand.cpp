@@ -770,7 +770,7 @@ template <class T> void ECBase::ECDynArray<T>::append(const ECDynArray *other)
 
 // The array has no destructor work beyond the vector's out-of-line cleanup.
 
-template __declspec(noinline) void std::vector<Elem8>::push_back(const Elem8 &value);
+template __declspec(noinline) void std::vector<QueuedAbility>::push_back(const QueuedAbility &value);
 
 template __declspec(noinline) std::pair<std::list<Command *>::iterator, bool>::pair();
 
