@@ -160,3 +160,6 @@ void *__cdecl FromNxMat34(void *outMatrix, void *nxMat34);
 template __declspec(noinline) Physics::MaterialPrototype *&stdext::hash_map<
     unsigned int, Physics::MaterialPrototype *, ECBase::ECHashParams<unsigned int> >::operator[](const unsigned int
                                                                                                      &key);
+
+// The table's insert, called by operator[] above.
+// FUNCTION: 0x00827140 stdext::_Hash::insert
