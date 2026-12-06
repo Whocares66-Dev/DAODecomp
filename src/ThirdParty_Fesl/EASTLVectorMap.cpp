@@ -1,4 +1,4 @@
-// FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
+// FLAGS: /O2 /Ob2 /Oy /GS- /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
 #include "Fesl/FeslUnknown_0043C330.h"
 
 typedef Fesl::GroupMap GroupMap;
@@ -81,9 +81,6 @@ template <> AttributeMap::insert_return_type AttributeMap::insert(const value_ty
         return insert_return_type(node, false);
     return insert_return_type(base_type::insert(node, value), true);
 }
-
-// FUNCTION: 0x0043FD80 eastl::vector<eastl::pair<eastl::basic_string<char>, Fesl::AchievementDefinitionEntry>>::operator=
-template EntryVector &EntryVector::operator=(const EntryVector &);
 
 // FUNCTION: 0x004408B0
 template <> eastl::pair<EntryIterator, bool> EntryMap::insert(const EntryPair &value)

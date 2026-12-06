@@ -1,4 +1,4 @@
-// FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
+// FLAGS: /O2 /Ob2 /Oy /GS- /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
 #include "Fesl/Debug.h"
 #include "TransactorImpl.h"
 #include "Fesl/TxnPacket.h"
@@ -95,52 +95,4 @@ inline void *Fesl::IntrusiveList::Append(unsigned bytes)
     ++count;
     tail = node;
     return node + 1;
-}
-
-// Handles a request timeout and dispatches its callback if present.
-// FUNCTION: 0x00429F00
-void TransactorImpl::FUN_00429F00(Fesl::PendingTransaction *transaction, int status)
-{
-    if (transaction)
-    {
-        if (transaction->response)
-        {
-            DAT_00C1D9E8->Printf(0, "TID %i --- timeout of Block request\n", transaction->id);
-            transaction->response->SetStatus(status);
-            transaction->state = 2;
-            return;
-        }
-        if (transaction->callback.dispatch ? 1 : (int)transaction->callback.storage.words[0])
-        {
-            {
-                char buffer[0x100];
-                Fesl::TxnPacket fields(buffer, 0x100);
-                DAT_00C1D9E8->Printf(0, "TID %i --- timeout of Nonblock request\n", transaction->id);
-                transactionTransport->vf04(&fields, transaction->id);
-                fields.SetStatus(status);
-                transaction->Invoke(&fields);
-            }
-            FUN_00425060(transaction);
-            return;
-        }
-        DAT_00C1D9E8->Printf(0, "TID %i --- ignored timeout\n", transaction->id);
-        FUN_00425060(transaction);
-    }
-}
-
-// FUNCTION: 0x0042A320
-int *Fesl::IntVector::FUN_0042A320(int count)
-{
-    if (count != 0)
-    {
-        unsigned int size = count * sizeof(int);
-        if (DAT_00C1D9E0 == 0)
-        {
-            printf("no FESL allocator defined\n");
-        }
-        if (DAT_00C1D9E0 != 0)
-            return static_cast<int *>(DAT_00C1D9E0->vf07_Allocate(size, 0));
-        return static_cast<int *>(malloc(size));
-    }
-    return 0;
 }

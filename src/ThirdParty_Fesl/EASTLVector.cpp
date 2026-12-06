@@ -1,4 +1,4 @@
-// FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
+// FLAGS: /O2 /Ob2 /Oy /GS- /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
 #include "Fesl/FeslUnknown_0043C330.h"
 #include <EASTL/memory.h>
 #include <EASTL/vector.h>
@@ -70,22 +70,8 @@ inline __declspec(noinline) AttributeCursor eastl::uninitialized_copy_impl(Attri
 
 template <> Definitions &Definitions::operator=(const Definitions &);
 
-// FUNCTION: 0x00439D00 eastl::vector<eastl::pair<eastl::basic_string<char>, eastl::basic_string<char>>>::reserve
-template void AttributeVector::reserve(AttributeVector::size_type);
-
-// FUNCTION: 0x0043A9E0 eastl::vector<eastl::basic_string<char>>::DoInsertValue
-template void StringVector::DoInsertValue(StringVector::iterator, const StringVector::value_type &);
-
 // FUNCTION: 0x0043AC60 eastl::vector<eastl::pair<eastl::basic_string<char>, eastl::basic_string<char>>>::DoInsertValue
 template void AttributeVector::DoInsertValue(AttributeVector::iterator, const AttributePair &);
-
-// FUNCTION: 0x0043ADA0 eastl::vector<eastl::pair<eastl::basic_string<char>, eastl::basic_string<char>>>::DoAssignFromIterator
-template void AttributeVector::DoAssignFromIterator<const AttributePair *>(const AttributePair *, const AttributePair *,
-                                                                           EASTL_ITC_NS::random_access_iterator_tag);
-
-// FUNCTION: 0x0043F290 eastl::vector<eastl::pair<eastl::basic_string<char>, Fesl::AchievementDefinitionEntry>>::DoRealloc
-template Definitions::pointer Definitions::DoRealloc<Definitions::pointer>(Definitions::size_type, Definitions::pointer,
-                                                                           Definitions::pointer);
 
 // FUNCTION: 0x0043FEE0 eastl::vector<eastl::pair<eastl::basic_string<char>, Fesl::AchievementDefinitionEntry>>::DoInsertValue
 template void Definitions::DoInsertValue(Definitions::iterator, const Def &);

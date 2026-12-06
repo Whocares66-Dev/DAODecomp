@@ -167,6 +167,35 @@ Findings since (the services, the connection states, the achievement classes):
   multiple_inheritance)`; the listener walks (`ListenerList`) take one-word ones. An overload set is laid out in
   reverse declaration order in the vftable.
 
+The library's objects (w23, restored: `FeslCore.cpp`, `ConnectionManagerImpl.cpp`, `TagArchive.cpp`,
+`AchievementManagerImpl.cpp`, `UserManagerImpl.cpp`):
+
+| Object | Range | Evidence |
+|---|---|---|
+| core | 0x0041CAD0..0x00431160 | `.data` 0x00BF1000..0x00BF1DEC after one `_bad_alloc_Message` marker: TXN tables, `g_plasmaGlobalCrit`, the three static transports, the debug flag (their code order is the reverse of their data order, so separate objects are impossible); `.CRT$XCU` order chunk/location tables, crit, transports |
+| connection | 0x00431160..0x00436A50 | starts with its own interface deleting destructors; the core calls forward into it, it calls forward into the user object |
+| TagArchive | 0x00436A50..0x00436E80 | called forward only by core functions (framework parameters, tag-field reader) |
+| achievement | 0x00436E80..0x00442230 | marker 0x00BF1DFC and its data 0x00BF1E00..0x00BF1E14; core's registration calls its factory forward |
+| user | 0x00442230..0x00443FC0 | marker 0x00BF1E18 and the Plasma list names 0x00BF1E1C..; the connection object calls `UpdateUserInfo` forward |
+
+- Every VC8 `<exception>` user defines `static const char *_bad_alloc_Message` in `.data` first: in a non-PCH library each
+  object's `.data` run starts with a pointer to "bad allocation". Nine such markers lie in the Fesl `.data`
+  (0x00BF1000, 0x00BF1DF0..0x00BF1DFC, 0x00BF1E18, 0x00BF1E2C..0x00BF1E34); three belong to objects whose code
+  `/OPT:REF` removed entirely (the matchmaking strings at 0x00BF1E38..).
+- Within one object, callees precede callers (1,933 of 2,023 in-band calls go backwards); a forward call to a non-template
+  function marks a boundary. Forward calls to `ListenerList` walks and small stubs are ICF keepers, not evidence.
+- Flags: the core, connection and achievement objects are `/O2 /Ob2 /GS- /GR- /DEASTL_USER_DEFINED_ALLOCATOR`: every one
+  of their files matches under it (FeslDate needs neither `/GR` nor `/EHsc`: the RTTI vftable at 0x00AE8840 is the
+  engine's copy, chosen by `select largest`). The user object is `/Ob1` (under `/Ob2` `UserKeySet::Find`/`Insert`
+  expand `UserKey::operator<`, which the exe calls).
+- In one `/Ob2` unit, header-inline functions must be `inline` again: an ordinary definition earlier in the unit gives
+  its callers register knowledge the exe's callers did not have (the service factories keep the object in `edx` across
+  the command-table builder; `OnPacket` reuses `ecx`). Members the exe expands at some sites and calls at others are
+  plain `inline` (or plain functions); `__forceinline` copies and `inline __declspec(noinline)` forms from the per-class
+  files go, except where every exe call site is out of line (`TransactorImpl::FUN_004209F0`).
+- So the 0x004216B0 note above is superseded: the command tables are in the core object; the factories' registers came
+  from the builders being ordinary functions instead of inline ones.
+
 Open: the connection state handlers' reply code and the state machine core (0x00434..0x00436), the achievement and
 user managers' EASTL containers (0x00437..0x00443) and the remaining request builders are still free functions over
 private structs in fragment files; each is rewritten as the class's member against the real types and daochecked.

@@ -1,4 +1,4 @@
-// FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
+// FLAGS: /O2 /Ob2 /Oy /GS- /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
 #include "Fesl/AchievementManagerImpl.h"
 #include "Fesl/AchievementService.h"
 #include "Fesl/ConnectionManagerImpl.h"
@@ -37,27 +37,6 @@ template <> eastl::pair<DefinitionMap::iterator, bool> DefinitionMap::insert(con
 
 void __fastcall FUN_00441010(Fesl::AchievementManagerImpl *);
 
-// From src/ThirdParty_Fesl/0x00440450_FUN_00440450.cpp
-// FUNCTION: 0x00440450
-Fesl::AchievementManagerImpl::~AchievementManagerImpl()
-{
-    DAT_00C1D9E4->RemoveListener(this);
-    DAT_00C1DA20->RemoveStateListener(this);
-    lastStatus = 0;
-    unk3C = 0;
-    unk40 = 0;
-}
-
-// From src/ThirdParty_Fesl/0x00440760_FUN_00440760.cpp
-// Copies the base and the embedded vector map.
-// FUNCTION: 0x00440760
-inline __declspec(noinline) Fesl::AchievementGroupEntry::AchievementGroupEntry(const AchievementGroupEntry &other)
-    : AttributedRecord(other)
-{
-    indexed = other.indexed;
-    entries = other.entries;
-}
-
 void EmitAchievementGroupEntryCopyCtor(void *p, const Fesl::AchievementGroupEntry &other)
 {
     new (p) Fesl::AchievementGroupEntry(other);
@@ -67,29 +46,3 @@ void EmitAchievementGroupEntryCopyCtor(void *p, const Fesl::AchievementGroupEntr
 // FUNCTION: 0x00440AD0 eastl::copy_backward_impl<0,std::random_access_iterator_tag>::do_copy<eastl::pair<eastl::basic_string<char,eastl::allocator>,Fesl::AchievementGroupEntry> *,eastl::pair<eastl::basic_string<char,eastl::allocator>,Fesl::AchievementGroupEntry> *>
 template GroupEntry *eastl::copy_backward_impl<false, std::random_access_iterator_tag>::do_copy<
     GroupEntry *, GroupEntry *>(GroupEntry *, GroupEntry *, GroupEntry *);
-
-// From src/ThirdParty_Fesl/0x00440D80_FUN_00440D80.cpp
-// FUNCTION: 0x00440D80
-void Fesl::AchievementGroupEntry::InsertEntry(const AchievementDefinitionEntry &value)
-{
-    eastl::string key(value.key);
-    entries.insert(DefinitionMap::value_type(key, value));
-}
-
-// From src/ThirdParty_Fesl/0x004411A0_FUN_004411A0.cpp
-// FUNCTION: 0x004411A0
-void Fesl::AchievementManagerImpl::vf18()
-{
-    ownedGrants.values.clear();
-    ownedAwards.values.clear();
-    groupList.values.clear();
-    granted.values.clear();
-    awards.values.clear();
-    names.clear();
-    dates.clear();
-    TransactorImpl *ctx = static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())->vf00();
-    if (ctx)
-        ctx->CancelByOwner(this);
-    FUN_00441010(this);
-    state = 2;
-}
