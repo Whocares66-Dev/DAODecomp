@@ -117,7 +117,88 @@ static __forceinline GraphicsStructures::StreamDataXMLBuilder **LookupStream(
     return &arr.s_default;
 }
 
+static __forceinline void *MakeMaterial(void *p)
+{
+    void *materialObject;
+    if (p == 0)
+        materialObject = 0;
+    else
+        materialObject = new Graphics::MaterialObject(p);
+    return materialObject;
+}
+
 // FUNCTION: 0x005567E0 ECBase::ECDynArray<float>::Clear
+
+// From
+// src/Rendering/0x00587BD0_GraphicsStructures_MorphBuilderXML_MorphBuilderXML.cpp
+// FUNCTION: 0x00587BD0
+GraphicsStructures::MorphBuilderXML::MorphBuilderXML(void *owner) : morph(0), owner(owner), unk18(0)
+{
+}
+
+// From
+// src/Rendering/0x00587C00_GraphicsStructures_MorphBuilderXML_MorphBuilderXML.cpp
+// FUNCTION: 0x00587C00
+GraphicsStructures::MorphBuilderXML::~MorphBuilderXML()
+{
+    morph = 0;
+    unk18 = 0;
+}
+
+// From
+// src/Rendering/0x00587C20_GraphicsStructures_MorphBuilderXML_TakeMorph.cpp
+// FUNCTION: 0x00587C20
+void *GraphicsStructures::MorphBuilderXML::TakeMorph()
+{
+    void *p = morph;
+    morph = 0;
+    unk18 = 0;
+    return p;
+}
+
+// From
+// src/Rendering/0x00587C30_GraphicsStructures_MaterialObjectInstancePropertiesBuilder_MaterialObjectInstanc.cpp
+// FUNCTION: 0x00587C30
+GraphicsStructures::MaterialObjectInstancePropertiesBuilder::MaterialObjectInstancePropertiesBuilder(
+    void *makeMaterialObject)
+    : builder((void *)0, (void *)(materialObject = (int)MakeMaterial(makeMaterialObject)))
+{
+}
+
+// From
+// src/Rendering/0x00587CD0_GraphicsStructures_MaterialObjectInstancePropertiesBuilder_ReadAttributes.cpp
+// FUNCTION: 0x00587CD0
+void GraphicsStructures::MaterialObjectInstancePropertiesBuilder::ReadAttributes(void *attributeMap)
+{
+    StartChildElement(L"MaterialObject", attributeMap);
+}
+
+// From
+// src/Rendering/0x00587CF0_GraphicsStructures_MaterialObjectInstancePropertiesBuilder_EndElement.cpp
+// FUNCTION: 0x00587CF0
+void GraphicsStructures::MaterialObjectInstancePropertiesBuilder::EndElement(const wchar_t *name)
+{
+    if (materialObject != 0)
+    {
+        if (_wcsicmp(name, L"MaterialObjectParameters") == 0)
+        {
+            builder.EndElement((unsigned short *)L"MaterialObject");
+            return;
+        }
+        builder.EndElement((unsigned short *)name);
+    }
+}
+
+// From src/Resources/0x00587D30_Gff4_ListReader_IsValid.cpp
+// FUNCTION: 0x00587D30
+int Gff4::ListReader::IsValid()
+{
+    if (listAddress != 0 && imageAddress != -1)
+    {
+        return 1;
+    }
+    return 0;
+}
 
 // From
 // src/Rendering/0x00587D50_GraphicsStructures_MorphPartXMLBuilder_MorphPartXMLBuilder.cpp

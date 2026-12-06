@@ -1387,6 +1387,17 @@ void SoundManager::UnregisterInstance(SoundEventInstance *instance)
     }
 }
 
+// FUNCTION: 0x005B7BC0
+template <> void WStringMap<EclipsePrivate::CContentBank *>::ClearAndDeleteValues()
+{
+    Map &entries = map;
+    for (Map::iterator it = entries.begin(); it != entries.end(); ++it)
+    {
+        delete it->second;
+    }
+    entries.clear();
+}
+
 // From src/Audio/0x005B80B0_SoundManager_GetProjectGroupProperty.cpp
 // FUNCTION: 0x005B8060
 template <class T> T WStringMap<T>::FindValue(const ECBase::ECString &key)
@@ -1413,6 +1424,12 @@ bool SoundManager::GetProjectGroupProperty(const ECBase::ECString &project, ECBa
         }
     }
     return false;
+}
+
+// FUNCTION: 0x005B8120
+static void __fastcall ClearAndDeleteSoundProjectsInner(WStringMap<EclipsePrivate::CContentBank *> *projects)
+{
+    projects->ClearAndDeleteValues();
 }
 
 // From src/Audio/0x005B8630_SoundManager_UnloadProject.cpp
@@ -1448,6 +1465,12 @@ unsigned char SoundProjectMap::UnloadProject(void *name, unsigned char force)
         return 1;
     }
     return 0;
+}
+
+// FUNCTION: 0x005B8330
+static void __fastcall ClearAndDeleteSoundProjects(WStringMap<EclipsePrivate::CContentBank *> *projects)
+{
+    ClearAndDeleteSoundProjectsInner(projects);
 }
 
 // FUNCTION: 0x005B8630
@@ -1555,7 +1578,7 @@ SoundProjectMap::SoundProjectMap() : map(0)
 // FUNCTION: 0x005B8B50
 SoundProjectMap::~SoundProjectMap()
 {
-    map.ClearAndDeleteValues();
+    ClearAndDeleteSoundProjects(&map);
 }
 
 // FUNCTION: 0x005B8BB0

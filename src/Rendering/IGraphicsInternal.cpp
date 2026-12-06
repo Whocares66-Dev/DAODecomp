@@ -61,7 +61,7 @@ extern const double g_aspectRatioSixteenByNine = 1.7777778f;
 
 GUI::ScaleformManager *g_scaleformManager;
 
-extern bool g_multiProcessorMode;
+bool g_multiProcessorMode;
 
 bool g_fullscreen;
 

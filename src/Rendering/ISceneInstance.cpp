@@ -94,9 +94,9 @@ __forceinline void SetColor(float *dst, const Color4 &src)
     dst[2] = src.z;
 }
 
-extern __m128 g_fogOverrideColor;
+__m128 g_fogOverrideColor;
 
-extern float g_fogOverrideIntensity, g_fogOverrideCap, g_fogOverrideZenith;
+float g_fogOverrideIntensity, g_fogOverrideCap, g_fogOverrideZenith;
 
 struct SkyMatrix
 {
