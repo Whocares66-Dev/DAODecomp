@@ -1,16 +1,8 @@
-#include "PCH/GamePCH.h"
+#include "PCH/CorePCH.h"
 #include "SaveSchema.h"
-#include "CCCreatureStats.h"
 #include "CCObject.h"
-#include "Command.h"
-#include "CurrentActionQueue.h"
-#include "Equipment.h"
 #include "Gff4/RootedFile.h"
 #include "Gff4/Template.h"
-#include "Inventory.h"
-#include "ListItemLocation.h"
-#include "PartyTactics.h"
-#include "SaveGame.h"
 
 static __forceinline void AddField(Gff4::Template *builder, unsigned int id, unsigned int value)
 {

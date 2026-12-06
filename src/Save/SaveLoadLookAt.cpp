@@ -1,25 +1,14 @@
 // The original translation unit of the object 0x006C9E40..0x006CB32F (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
-#include "PCH/GamePCH.h"
-#include "LookAt.h"
-#include <xmmintrin.h>
-#include "Quaternion.h"
-#include "Math/VectorUA4f.h"
-#include "Math/Vector3.h"
-#include "CCObject.h"
+#include "PCH/CorePCH.h"
 #include "CCCreature.h"
 #include "CCCombatData.h"
 #include "CClientExoApp.h"
 #include "CProjectile.h"
-#include "Graphics/IAnimatableNode.h"
 #include "GraphicsStructures/Object.h"
 #include "LookAt/AimInfo.h"
-#include "Math/Vector4f.h"
-#include <math.h>
-#include "LookAt/PartConfig.h"
 #include "CRules.h"
-#include "PartLookAtController.h"
 
 extern CRules *g_rules;
 

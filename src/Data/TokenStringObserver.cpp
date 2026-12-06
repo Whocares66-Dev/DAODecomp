@@ -1,13 +1,9 @@
+#include "PCH/DataPCH.h"
 #include <limits>
-#include "SmartData/TokenStringObserver.h"
 #include "Messages/Message.h"
-#include "Messages/Observer.h"
-#include "SmartData/IAttribute.h"
 #include "SmartData/NullAttribute.h"
 #include "SmartData/TokenManager.h"
-#include "SmartData/TokenPath.h"
 #include "SmartData/TokenStringNotifier.h"
-#include "ECBase/ECDynArray.h"
 
 namespace Messages
 {
