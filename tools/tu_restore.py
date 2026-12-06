@@ -75,7 +75,9 @@ from consolidate import mask  # noqa: E402  (comments and literals blanked, same
 REPO = HERE.parent
 SRC = REPO / "src"
 INCLUDE = REPO / "include"
-TU_MAP = REPO / "build" / "tu" / "map.json"
+# TU_MAP overrides the object map (e.g. build/tu/map_proven.json from tools/tu_bounds.py: only proven objects);
+# a relative path is taken from the repository root
+TU_MAP = REPO / os.environ.get("TU_MAP", "build/tu/map.json")
 PLAIN = REPO / "build" / "link" / "plain" / "manifest.json"
 FUNC = re.compile(r"^[ \t]*//[ \t]*FUNCTION:[ \t]*(0x[0-9A-Fa-f]+)", re.M)
 SWITCH = re.compile(r"^[ \t]*#[ \t]*(define|undef|pragma)\b")
