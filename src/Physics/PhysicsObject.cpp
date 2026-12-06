@@ -265,64 +265,6 @@ template <class T> static __forceinline T *OrientationEnd(ECBase::ECDynArray<T> 
 
 } // namespace Physics
 
-#include "Physics/PhysicsTrigger.h"
-#include "Physics/PhysicsTriggerReport.h"
-
-void __cdecl operator delete(void *) throw();
-
-// The evA/evB unwind funclets of onTrigger (0x00838EB0) call it out of line.
-// FUNCTION: 0x00838DD0 Physics::TriggerEventObj::~TriggerEventObj
-
-// From src/Physics/0x00838E80_Physics_TriggerEventObjImp_GetActorUserData.cpp
-// FUNCTION: 0x00838E80
-void *Physics::TriggerEventObjImp::GetActorUserData()
-{
-    if (actor != 0)
-    {
-        return actor->userData;
-    }
-    return 0;
-}
-
-// From
-// src/Physics/0x00838E90_Physics_PhysicsTrigger_scalardeletingdestructor.cpp
-// FUNCTION: 0x00838E90
-Physics::PhysicsTrigger *Physics::PhysicsTrigger::ScalarDelete(unsigned char flags)
-{
-    this->PhysicsTrigger::~PhysicsTrigger();
-    if (flags & 1)
-        operator delete(this);
-    return this;
-}
-
-// From src/Physics/0x00838EB0_Physics_PhysicsTriggerReport_onTrigger.cpp
-
-namespace Physics
-{
-unsigned int __cdecl FromNxTriggerFlags(unsigned int *);
-
-class TriggerShape
-{
-  public:
-    virtual void vf00();
-    virtual void vf04(TriggerEventObjImp *, unsigned int, TriggerEventObjImp *, unsigned int, unsigned int);
-};
-
-} // namespace Physics
-
-// FUNCTION: 0x00838EB0
-void Physics::PhysicsTriggerReport::onTrigger(NxShape &a, NxShape &b, NxTriggerFlag flags)
-{
-    if (handler)
-    {
-        TriggerEventObjImp evA, evB;
-        evA.shape = &a;
-        evB.shape = &b;
-        unsigned int f = FromNxTriggerFlags((unsigned int *)&flags);
-        ((TriggerShape *)handler)->vf04(&evA, a.getGroupsMask().bits0, &evB, b.getGroupsMask().bits0, f);
-    }
-}
-
 // From src/Physics/0x00838FF0_Physics_PhysicsObject_HasActorsOrCloths.cpp
 // FUNCTION: 0x00838FF0
 int Physics::PhysicsObject::HasActorsOrCloths()
