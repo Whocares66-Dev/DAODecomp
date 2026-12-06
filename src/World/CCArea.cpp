@@ -1334,6 +1334,9 @@ typedef Map<RoomDoorKey, RoomIds> DoorMap;
 // Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
 template __declspec(noinline) std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
 
+// Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
+template __declspec(noinline) std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
+
 typedef Messages::Private::MemberFunctionMessageHandler<ConversationData, SelectResponseMessage,
                                                         &ConversationData::HandleMessage>
     SelectResponseHandler;
@@ -2831,10 +2834,6 @@ template <> inline MinimapScaleHandler::MemberFunctionMessageHandler()
 }
 
 // FUNCTION: 0x0067D390 std::vector<unsigned int>::size
-template <> inline __declspec(noinline) std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const
-{
-    return _Myfirst == 0 ? 0 : _Mylast - _Myfirst;
-}
 
 // FUNCTION: 0x0067D3B0
 void CCArea::RegisterHandler_OnMinimapScaleChangedMessage()

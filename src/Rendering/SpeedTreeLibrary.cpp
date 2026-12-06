@@ -32,8 +32,6 @@ template <class T> static __forceinline T *VectorData(std::vector<T> &values)
     return 0;
 }
 
-namespace GraphicsStructures
-{
 // FUNCTION: 0x004E1D40 std::basic_stringstream<char,std::char_traits<char>,std::allocator<char>>::~basic_stringstream
 
 // FUNCTION: 0x004E2500 std::operator<<
