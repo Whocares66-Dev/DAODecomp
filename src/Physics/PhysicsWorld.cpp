@@ -2,6 +2,12 @@
 
 #include "PCH/PhysicsPCH.h"
 #include "Physics/IPhysicsWorld.h"
+#define NOMINMAX
+#include <windows.h>
+#ifndef WIN32
+#define WIN32
+#endif
+#include <NxPhysics.h>
 #include "Physics/PhysicsWorld.h"
 #include "Physics/PhysicsScene.h"
 #include "Physics/PhysicsManager.h"

@@ -54,7 +54,6 @@ extern GraphicsStructures::ParticleVertexPool *g_particleTangentVertexPool;
 #include "Animation/AnimationTree.h"
 #include "GraphicsStructures/ObjectNodeBlueprint.h"
 #include "Physics/ShapePrototype.h"
-#include "Physics/PhysicsScene.h"
 #include "Core/ListQueue.h"
 #include "dao_vc8_intrin.h"
 #include "Graphics/IRenderable.h"

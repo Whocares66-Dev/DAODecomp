@@ -44,7 +44,6 @@
 #include "Math/Vector3.h"
 #include "Math/Vector3f.h"
 #include <math.h>
-#include <NxPhysics.h>
 #include "Math/Vector4f.h"
 #include <xmmintrin.h>
 #include "ECMemory/ECMemory.h"

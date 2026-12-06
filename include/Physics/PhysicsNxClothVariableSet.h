@@ -1,11 +1,6 @@
 #pragma once
-#ifndef WIN32
-#define WIN32
-#endif
-#pragma include_alias("NxMat34.h", "../../foundation/include/NxMat34.h")
-#include <cloth/NxCloth.h>
-
 class NxActor;
+class NxCloth;
 
 namespace Physics
 {

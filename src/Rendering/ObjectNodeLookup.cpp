@@ -1,10 +1,6 @@
 #include "PCH/GraphicsPCH.h"
 #include <intrin.h>
 #pragma intrinsic(_ReadWriteBarrier)
-#ifndef WIN32
-#define WIN32
-#endif
-#include <NxPhysics.h>
 #include "GraphicsStructures/Object.h"
 #include "GraphicsStructures/ObjectNode.h"
 #include "GraphicsStructures/ObjectNodeEmitter.h"

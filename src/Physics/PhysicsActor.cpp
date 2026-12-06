@@ -44,7 +44,13 @@ typedef char StdOffset0_name[offsetof(StdLayoutClass0, name) == 0x3C ? 1 : -1];
 #pragma include_alias(                                                                                                 \
     "NxMat34.h",                                                                                                       \
     "C:/toolchains/physx281/PFiles/NVIDIA Corporation/NVIDIA PhysX SDK/v2.8.1/SDKs/Foundation/include/NxMat34.h")
+#pragma push_macro("min")
+#pragma push_macro("max")
+#undef min
+#undef max
 #include <NxPhysics.h>
+#pragma pop_macro("max")
+#pragma pop_macro("min")
 #include "Physics/ShapePrototype.h"
 #include "Physics/MeshShapePrototype.h"
 #include "Physics/JointPrototype.h"
