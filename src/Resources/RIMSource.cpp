@@ -879,6 +879,7 @@ inline __declspec(noinline) void ECResMan::ResourceMap::Advance(Cursor &cursor)
     Next(cursor);
 }
 
+// FUNCTION: 0x00ACEC70 `dynamic initializer for 'ECResMan::RIMSource::s_infinity''
 float ECResMan::RIMSource::s_infinity = std::numeric_limits<float>::infinity();
 
 // the exe folds this trivial body with bytes b802000000c3 (0x004CCAE0)
@@ -909,11 +910,4 @@ bool ECResMan::RIMSource::vf28(int)
 bool ECResMan::RIMSource::Add(void *, unsigned int)
 {
     return 0;
-}
-
-// From src/Resources/0x004CEB90_Resource_SetName.cpp
-// FUNCTION: 0x004CEB90
-void Resource::SetName(ECBase::ECString *n)
-{
-    name = n->ToLowerAscii();
 }

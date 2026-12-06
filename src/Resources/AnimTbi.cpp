@@ -143,4 +143,6 @@ void AnimTbi::Release()
     }
 }
 
+// FUNCTION: 0x00AD4DB0 `dynamic initializer for 'AnimTbi::s_cache''
+// FUNCTION: 0x00AD94E0 `dynamic atexit destructor for 'AnimTbi::s_cache''
 WStringMap<AnimTbi *> AnimTbi::s_cache(0);

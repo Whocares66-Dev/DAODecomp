@@ -39,4 +39,6 @@ void Resource::RegisterProcessor(const void *extension, void *processor)
     }
 }
 
+// FUNCTION: 0x00ACED70 `dynamic initializer for 'Resource::s_processors''
+// FUNCTION: 0x00AD5870 `dynamic atexit destructor for 'Resource::s_processors''
 WStringMap<ResourceProcessor *> Resource::s_processors(0);

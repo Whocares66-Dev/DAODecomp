@@ -61,6 +61,12 @@ static __forceinline bool FolderEndsWith(ECBase::ECString &folder, const ECBase:
 
 #include "ECResMan/ResourceSource.h"
 
+// FUNCTION: 0x004CEB90
+void Resource::SetName(ECBase::ECString *n)
+{
+    name = n->ToLowerAscii();
+}
+
 // From src/Resources/0x004CEC00_ECResMan_DirectorySource_RequestRead.cpp
 // FUNCTION: 0x004CEC00
 bool ECResMan::DirectorySource::RequestRead(Resource *resource, unsigned int a, unsigned int b, bool wait)

@@ -1,40 +1,8 @@
 #include "PCH/ResourcesPCH.h"
 #include "Resources.h"
-#include "EclipseGame.h"
 #include "CClientExoApp.h"
-#include "ECResMan/ResourceSource.h"
+#include "ECFileAccess/Aliases.h"
 
-void ProfileLoadTag(int);
-
-#include <stddef.h>
-namespace
-{
-typedef Resources StdLayoutClass0;
-typedef char StdOffset0_resource[offsetof(StdLayoutClass0, resource) == 0x0 ? 1 : -1];
-} // namespace
-
-// Literal temporaries use integer storage to preserve VC8's original /GS
-// classification.
-class ResourceStringTemporary
-{
-    int storage[7];
-
-  public:
-    __forceinline ResourceStringTemporary(const wchar_t *const &text)
-    {
-        reinterpret_cast<ECBase::ECString *>(storage)->ECBase::ECString::ECString(text);
-    }
-    __forceinline ~ResourceStringTemporary()
-    {
-        reinterpret_cast<ECBase::ECString *>(storage)->ECBase::ECString::~ECString();
-    }
-    __forceinline ECBase::ECString *operator&()
-    {
-        return reinterpret_cast<ECBase::ECString *>(storage);
-    }
-};
-
-// From src/Resources/0x005D5DD0_Resources_BuildPackageFolder.cpp
 // FUNCTION: 0x005D5DD0
 ECBase::ECString CClientExoApp::BuildPackageFolder(const ECBase::ECString &package, const ECBase::ECString &alias)
 {
@@ -54,4 +22,16 @@ unsigned Resources::s_coreRimCount = 4;
 // folded in the exe with Stub::ClearDword_0x0 (0x00451780)
 __declspec(noinline) ResourceSlot::ResourceSlot() throw() : ptr(0)
 {
+}
+
+// Folded default constructor (0x00451780): initializes resource to null.
+Resources::Resources()
+{
+    resource = 0;
+}
+
+// Folded with every other "store the argument at [this]" constructor (0x008C9290).
+Resources::Resources(Resource *raw)
+{
+    resource = raw;
 }

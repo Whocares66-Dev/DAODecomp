@@ -36,35 +36,13 @@ int M2DA::vf14()
 }
 
 #include <string.h>
-#include "Math/PointUA4f.h"
-#include "SmartData/Attribute.h"
-#include "GroupHostility.h"
-#include "Journal.h"
-#include "ArmyControl.h"
-#include "CAmbientDialogManager.h"
-#include "ScriptVariableTable.h"
-#include "CGameObject.h"
-#include "MapObject.h"
-#include "SaveSchema.h"
-#include "Endian.h"
 #include "ECBase/ECDynArray.h"
 #include "Gff4/Field.h"
-#include "Gff4/Template.h"
-#include "Gff4/TypeWord.h"
-#include "Gff4/Block.h"
 #include "Gff4/TemplateView.h"
-#include "Gff4/File.h"
-#include "Gff4/RootedFile.h"
-#include "StringTable.h"
 #include "ECBase/ECString.h"
-#include "Gff4/FieldIds.h"
-#include "LocString.h"
 #include "Gff4/ImageView.h"
 #include "Gff4/ListReader.h"
-#include "Gff4/ValueRef.h"
 #include <string>
-#include <intrin.h>
-#include <xmmintrin.h>
 
 typedef std::wstring WideString;
 
@@ -786,28 +764,6 @@ bool M2DA::GetIntByRowIndex(int rowIndex, unsigned int columnHash, int *out)
 }
 
 bool M2DA::GetBoolByRowIndex(int rowIndex, unsigned int columnHash, unsigned char *out)
-{
-    int columnIndex = FindColumn(columnHash);
-    if (columnIndex != -1)
-    {
-        return GetBoolByIndices(rowIndex, columnIndex, out);
-    }
-    return false;
-}
-
-// From src/Resources/0x004ECD50_C2DASource_GetIntByRowIndex.cpp
-// FUNCTION: 0x004ECD50
-bool C2DASource::GetIntByRowIndex(int rowIndex, unsigned int columnHash, int *out)
-{
-    int columnIndex = FindColumn(columnHash);
-    if (columnIndex != -1)
-        return GetIntByIndices(rowIndex, columnIndex, out);
-    return false;
-}
-
-// From src/Resources/0x004ECD90_C2DASource_GetBoolByRowIndex.cpp
-// FUNCTION: 0x004ECD90
-bool C2DASource::GetBoolByRowIndex(int rowIndex, unsigned int columnHash, unsigned char *out)
 {
     int columnIndex = FindColumn(columnHash);
     if (columnIndex != -1)

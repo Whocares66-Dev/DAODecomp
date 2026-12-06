@@ -13,9 +13,11 @@
 #include "Multithreading/ScopedLock.h"
 #include "ECMemory/PoolScope.h"
 
-static double DAT_00c301e8 = std::numeric_limits<double>::infinity();
-static float DAT_00c301f0 = std::numeric_limits<float>::infinity();
+extern const float DAT_00c301f0 = std::numeric_limits<float>::infinity();
+extern const double DAT_00c301e8 = std::numeric_limits<double>::infinity();
 
+// FUNCTION: 0x00ACEE50 `dynamic initializer for 'ECResMan::ReadRequestTask::s_taskPool''
+// FUNCTION: 0x00AD58D0 `dynamic atexit destructor for 'ECResMan::ReadRequestTask::s_taskPool''
 ECResMan::TaskPool ECResMan::ReadRequestTask::s_taskPool(4);
 
 extern const unsigned int DAT_00AF0444;
