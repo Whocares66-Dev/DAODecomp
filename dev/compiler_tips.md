@@ -241,3 +241,63 @@ Two checks after deleting one: the member's instance can differ by unit (`std::v
 - 0x00583640 / 0x00583960 (`ObjectNodeEmitterMesh::Render` / `RenderPasses`), 0x00550860: commutative x87 operand order follows the function's symbol count (period 8): a body shared through a `__forceinline` helper taking `self` differs from the same body written on `this`, and two copies of one body can need a different number of named locals. Two instances of one class template member are a strong check: the right source matches both at once.
 - 0x00550860: scalars whose address a callee received (`&scaleX`) are reloaded after later stores through pointers only when they are declared outside the loop; declared inside it VC8 keeps them on the x87 stack.
 - A member called on each particle that only one particle type implements (`PhysicsSpriteParticle::SetActorRadius` at the end of each quad) shows up in one instance only: compare both instances' call lists before calling a template body done.
+
+## Function emission order inside an object (VC8 SP1 c1/c2, /O2 /Ob1 /Gy) (2026-12-05)
+
+The order of an object's `.text` COMDATs (its section table, = the order the plain link lays them out without
+`/ORDER`). Each rule was proven on minimal units compiled the project's way (`daocheck.compile_unit`, default
+flags); `tools/emit_order.py` implements the model and checks it against real objects.
+
+**c2: passes over c1's list.** c2 walks the list c1 hands it, in passes. A function is emitted when every function
+it references is already emitted (in an earlier pass, or earlier in this pass); otherwise it waits for the next
+pass. `a1; c3 (calls b2); b2; d4 (calls a1); e5 (calls c3); f6` comes out `a1 b2 d4 f6 | c3 | e5`.
+- *References* are direct calls and address references from the function's own section, its EH funclets, and its
+  static local data (`static FP t[] = { &f }`), **counted before inlining**: a callee that gets inlined still has to
+  be compiled first, so it defers its caller although no call is left in the object. Every referenced inline
+  function is also emitted as a COMDAT even where all its calls were inlined (`/OPT:REF` drops it later).
+- *Cycles:* a reference is ignored when it is a back edge of a depth-first walk that starts from the list's
+  functions in reverse list order and follows each function's references in code order. Mutual `a<->b` (list
+  `a, b`) gives `a b`; add a later caller `u -> a` and it gives `b a u`; `u -> b` gives `a b u`. Exact on 110 random
+  call graphs of 8-20 functions with cycles (scratch); starting the walk from the front, or following references
+  backwards, fails 7 and 3 of 20.
+- Nothing else counts: function size, `static`, `__declspec(noinline)`, `/Z7`, `/Zi`, `/Gm`, `/Ob2`, `/Os`, `/Ox`
+  leave the order alone (`/Gy-` puts everything in one section).
+
+**c1: the list.**
+- A function with a body is listed at its definition, in translation-unit order (headers where they are
+  included; an in-class body at its class). Header inline functions are processed there even when nothing calls
+  them, and what they need is generated there.
+- **Precompiled part:** a function defined in the part compiled into the PCH (the project `PCH/<X>PCH.h`, or
+  everything before `#pragma hdrstop`) is not listed at its definition but at the end, after the template
+  instances, in definition order. So every caller of an inline function from a precompiled header waits one pass:
+  the same unit with `#pragma hdrstop` after `#include "p1.h"` emits `m0 m1 m2 m3 | hsmall HS::get HS::big | f1 f2 f3`,
+  without it `hsmall HS::get HS::big m0 f1 m1 f2 m2 f3 m3`. Which headers a unit precompiles is part of its source.
+- An implicitly defined special member (default/copy constructor, destructor, `operator=`) is listed right after
+  the first function whose body needs it, and that function waits a pass (`f(P*,P*) { *p = *q; }` emits after
+  `P::operator=`). A member of a local class goes right after its function. A function-local static with a
+  destructor gets its `atexit` destructor (`.text$yd`) right after the function, which therefore waits a pass.
+- Template instances come last: first the in-class member bodies of class templates that ordinary code used (by
+  class instantiation, then declaration order), then c1's instantiation queue (out-of-class members grouped by class
+  in declaration order, function templates by first use, instances needed only by instances after them). The
+  unoptimised compile (`/Od /Ob0`) lists them in the same order, which is what the tool reads.
+- In place (ordinary functions): a full explicit specialisation `template <> void f<long>(long) {}`, the members of
+  an explicitly specialised class `template <> struct C<short> { ... }`, in-class bodies of non-template classes
+  (also of a class deriving from a template, or one written per type by a macro). At the end (instances): an
+  explicit instantiation definition `template void f<int>(int);` and a hidden friend defined in a class template.
+- So a template-looking COMDAT between ordinary functions in the exe (e.g. CCArea's `vector<unsigned>::size`
+  0x0067D390) is the tail of a pass, and the ordinary functions after it waited for it or for another member of that
+  tail, often through an inlined call that leaves nothing in their bytes.
+
+**Virtual functions.** In-class virtual bodies (not the destructor) and an implicit virtual destructor have no
+list position: they are emitted right after the first *emitted* function that references the class's vftable
+(`V(); V(int)` with `V()` deferred: the bodies follow `V(int)`), in declaration order. The scalar/vector deleting
+destructor of a class with a user-declared destructor is listed right after the first function (in source order)
+that references the vftable, an in-class virtual destructor just before it; with an implicit destructor it is
+listed at the end. A deleting destructor is never emitted before its vftable.
+
+**Using it.** Source order can only push a function to a later pass, never earlier; a function the exe emits
+earlier than we do waits in ours for something the original did not wait for: a helper that is an instance, an
+implicit member or a precompiled inline here but was an ordinary function defined before it there.
+`python tools/emit_order.py <unit>` prints our order, the model's, the exe's addresses, and the model's what-if
+for candidate edits (take the unit's headers out of the PCH, define a callee earlier, make an instance an ordinary
+function before its user), alone and combined.
