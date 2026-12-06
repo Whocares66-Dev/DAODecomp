@@ -25,8 +25,6 @@ template <> void TeamMap::MapEraseDeleteVector(const int &key);
 
 template <> void SoundSetMap::ClearMapOfOwnedVectors();
 
-template <> void *&Map<unsigned int, void *>::FindValue(const unsigned int &key);
-
 template <> FloatArray &FloatArrayMap::operator[](const unsigned int &key);
 
 template <> HandleMap::Iterator HandleMap::Find(const unsigned int &key);
@@ -102,23 +100,12 @@ template <> FloatArray &FloatArrayMap::operator[](const unsigned int &key)
     return entries[key];
 }
 
-extern __declspec(selectany) void *&(Map<unsigned int, void *>::*const g_emit_UIntPtrMap_FindValue)(
-    const unsigned int &) = &Map<unsigned int, void *>::FindValue;
-
 // FUNCTION: 0x00519230
 template <> void Map<unsigned int, GUI::ScaleformTokenObserver *>::DeleteValues()
 {
     for (Tree::iterator it = entries.begin(); it != entries.end(); ++it)
         delete it->second;
     entries.clear();
-}
-
-// FUNCTION: 0x0051F4F0
-template <> inline __declspec(noinline) void *&Map<unsigned int, void *>::FindValue(const unsigned int &key)
-{
-    Tree::iterator found;
-    found = entries.find(key);
-    return found != entries.end() ? found->second : defaultValue;
 }
 
 // FUNCTION: 0x005BDF30

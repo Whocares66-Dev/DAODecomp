@@ -1284,6 +1284,9 @@ void GuiFSCommand::ReplaceDesignerTags(GuiMovie *movie, const char *text)
     movie->SetFSCommandReturnValue(GFxValue(s.c_str()));
 }
 
+// The command table's lookup, emitted for DispatchFSCommand (DispatchExternalInterface's copy folds into it).
+// FUNCTION: 0x0051F4F0 Map<unsigned int,void (__cdecl*)(void *,int)>::FindValue
+
 // From src/GUI/0x0051F5F0_GuiCommands_DispatchFSCommand.cpp
 // FUNCTION: 0x0051F5F0
 void GuiCommands::DispatchFSCommand(void *id, char *name, int arg)
