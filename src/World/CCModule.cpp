@@ -83,7 +83,6 @@ template <> void std::vector<unsigned int>::push_back(const unsigned int &);
 #include "Gff4/ListReader.h"
 #include "ECResMan.h"
 #include "ECResMan/ResMan.h"
-#include "CClientOptions.h"
 #include "RimLoadedMessage.h"
 #include "Messages/DataStream.h"
 #include "Graphics/ISceneInstance.h"
@@ -230,7 +229,6 @@ static __forceinline void AddFieldInline(Gff4::Template &t, unsigned int id, uns
 extern CRules *g_rules;
 extern Eclipse::IGraphicsInternal *g_graphics;
 extern ECBase::ECDynArray<ECBase::ECString> g_resourceSourceSkipNames;
-extern CClientOptions *g_ClientOptions;
 
 static __forceinline void CopyOrientation(Quaternion &out, const Quaternion &orientation)
 {
@@ -335,6 +333,8 @@ CCArea *CCModule::CurrentArea()
     }
     return area;
 }
+
+// FUNCTION: 0x005FE5E0 ECBase::ECDynArray<TagIndexEntry >::At
 
 // From src/Resources/0x005FE630_Gff4_BlockRef_SetVector3.cpp
 // FUNCTION: 0x005FE630
@@ -902,6 +902,8 @@ bool CCModule::IsEventEnabled(unsigned int eventType)
     return disabledEvents.count(*(int *)&eventType) == 0;
 }
 
+// FUNCTION: 0x005FFEF0 ECBase::ECDynArray<TagIndexEntry>::RemoveAt
+
 // From src/World/0x00600270_CCModule_RemoveNamedSlot.cpp
 // FUNCTION: 0x00600270
 int CCModule::RemoveNamedSlot(ECBase::ECString *tag, unsigned objectId)
@@ -934,6 +936,8 @@ int CCModule::RemoveNamedSlot(ECBase::ECString *tag, unsigned objectId)
     }
     return 0;
 }
+
+// FUNCTION: 0x006003E0 WStringMap<int>::GetOrDefault
 
 // From src/World/0x00600A40_CCModule_ForScript_DoAreaTransition.cpp
 // FUNCTION: 0x00600A40
@@ -1039,6 +1043,7 @@ void CCModule::GetObjectsInAreaByTag(ECBase::ECString *tag, CCArea *area, std::v
 
 namespace ECBase
 {
+// FUNCTION: 0x00601B10 ECBase::ECDynArray<TagIndexEntry>::InsertAt
 // FUNCTION: 0x00601BA0 ECBase::ECDynArray<Gff4::ListReader>::ECDynArray
 // the default element is all zero words
 
@@ -2069,13 +2074,5 @@ CCWayPoint *CGameObject::AsWayPoint()
 
 // FUNCTION: 0x00AD0420 `dynamic initializer for 'ECBase::ECDynArray<TagIndexEntry>::s_default''
 // FUNCTION: 0x00AD0460 `dynamic initializer for 'ECBase::ECDynArray<WStringMap<int> >::s_default''
-// FUNCTION: 0x00AD64D0 `dynamic atexit destructor for 'ECBase::ECDynArray<WStringMap<int> >::s_default''
 // FUNCTION: 0x00AD0480 `dynamic initializer for 'ECBase::ECDynArray<Resources>::s_default''
-
-// FUNCTION: 0x005FE5E0 ECBase::ECDynArray<TagIndexEntry >::At
-
-// FUNCTION: 0x005FFEF0 ECBase::ECDynArray<TagIndexEntry>::RemoveAt
-
-// FUNCTION: 0x00601B10 ECBase::ECDynArray<TagIndexEntry>::InsertAt
-
-// FUNCTION: 0x006003E0 WStringMap<int>::GetOrDefault
+// FUNCTION: 0x00AD64D0 `dynamic atexit destructor for 'ECBase::ECDynArray<WStringMap<int> >::s_default''

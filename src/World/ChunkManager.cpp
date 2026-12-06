@@ -584,6 +584,7 @@ void *IAreaLayout::FindRoomById(int id)
 // The fixed array's destructor (a jump to Core::PointerArray::Free); the linker folds every instantiation's copy into
 // this one.
 // FUNCTION: 0x005C8CA0 FixedArray<IRoomLayout *>::~FixedArray
+// FUNCTION: 0x005C8CB0 ECBase::ECDynArray<EC::ChunkViewer *>::At
 template FixedArray<IRoomLayout *>::~FixedArray();
 
 // From src/World/0x005C8CE0_EC_RoomBounds_RoomBounds.cpp
@@ -1138,5 +1139,3 @@ unsigned int EC::ChunkManager::GetTreeControllerCount()
 {
     return i84;
 }
-
-// FUNCTION: 0x005C8CB0 ECBase::ECDynArray<EC::ChunkViewer *>::At
