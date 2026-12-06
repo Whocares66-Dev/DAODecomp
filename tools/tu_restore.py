@@ -1574,6 +1574,12 @@ def restore_object(ob, idx, objects, name=None, late=False, keep_head=False):
                     % (target, other[0], ", ".join(class_names(other[2])))
                 )
                 continue
+            only = os.environ.get("TU_ONLY_DIRS")
+            if only and dest.split("/")[1] not in only.split(","):
+                rep["problems"].append(
+                    "%s: the functions of object 0x%08X would go to %s, outside TU_ONLY_DIRS" % (target, other[0], dest)
+                )
+                continue
             move_to(dest, {target: addrs}, other, idx, late, rep)
         if rep["problems"]:
             return rep
