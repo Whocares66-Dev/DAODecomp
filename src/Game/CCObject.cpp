@@ -35,6 +35,7 @@
 #include "ClientAIMaster.h"
 #include "VisualEffectParams.h"
 #include "GameModeDialogData.h"
+#include "CutscenePlayer.h"
 #include "ObjectTimer.h"
 #include "LodManager.h"
 #include "AnimationRequest.h"

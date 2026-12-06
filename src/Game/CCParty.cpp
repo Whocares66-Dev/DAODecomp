@@ -3923,6 +3923,16 @@ MapWithDescriptor DAT_00c34384((LocString()));
 
 // FUNCTION: 0x00631910 SmartData::Attribute<ECBase::ECDynArray<unsigned int>,ObjectIDArrayMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 
+// FUNCTION: 0x00631990
+template <>
+void *ObjectIDArrayMemberLookup<ECBase::ECDynArray<unsigned int> >::GetMemberName(ECBase::ECDynArray<unsigned int> *,
+                                                                                  unsigned int index)
+{
+    static ECBase::ECString s_name;
+    s_name.IntToWide(index);
+    return &s_name;
+}
+
 // FUNCTION: 0x00631A10
 template <>
 void *SmartData::Attribute<ECBase::ECDynArray<unsigned int>, ObjectIDArrayMemberLookup>::GetMemberName(unsigned int key)
@@ -3940,6 +3950,37 @@ void *SmartData::Attribute<ECBase::ECDynArray<unsigned int>, ObjectIDArrayMember
         return new (mem) ObjectIDArrayIteratorImpl((ECBase::ECDynArray<unsigned int> *)((char *)this + 0xc));
     }
     return 0;
+}
+
+// FUNCTION: 0x00631A60
+void *ObjectIDArrayIteratorImpl::GetValue()
+{
+    CCObject *o = g_clientExoApp->GetObjectById((*arr)[index]);
+    if (o != 0)
+    {
+        return (char *)o + 0x34;
+    }
+    return &SmartData::g_nullAttribute;
+}
+
+ObjectIDArrayIteratorImpl::ObjectIDArrayIteratorImpl()
+{
+}
+
+// The exe's slots 1-3 are the shared stubs (0x007268B0, 0x007267D0, 0x007B51E0): the linker folds these.
+void ObjectIDArrayIteratorImpl::MoveNext()
+{
+    ++index;
+}
+
+bool ObjectIDArrayIteratorImpl::IsValid()
+{
+    return index >= 0 && index < (int)arr->size();
+}
+
+unsigned int ObjectIDArrayIteratorImpl::GetKey()
+{
+    return index;
 }
 
 // FUNCTION: 0x00631AB0

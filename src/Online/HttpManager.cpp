@@ -5,6 +5,7 @@
 #include "EclipseGame.h"
 #include "Online/HttpRequest.h"
 #include "OnlineFeatures.h"
+#include "GameModePregame.h"
 #include "DirtySDK/ProtoHttp.h"
 
 void OnlineDebugOutput(int, const char *);

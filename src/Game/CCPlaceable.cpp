@@ -38,6 +38,7 @@
 #include "PlaceableStateTable.h"
 #include "SoundManager.h"
 #include "FloatyLayer.h"
+#include "CutscenePlayer.h"
 #include "ObjectTimer.h"
 #include "EclipseGame.h"
 #include "LodManager.h"
@@ -707,8 +708,6 @@ static __forceinline void CopyXYZ(Math::Vector4f &dst, const Math::Vector4f &src
     dst.y = src.y;
     dst.z = src.z;
 }
-
-// FUNCTION: 0x00610060 ECBase::ECDynArray<unsigned int>::Resize
 
 // FUNCTION: 0x0074BB10
 void CCPlaceable::SetFacingAngle(float angle)
