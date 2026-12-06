@@ -9,9 +9,6 @@
 #include "ECLog.h"
 #include "EngineServices.h"
 #include "Graphics.h"
-#include "Multithreading/ThreadManager.h"
-#include "Multithreading/Task.h"
-#include "Multithreading/TaskQueue.h"
 #include "Gff4/Template.h"
 #undef Yield
 #pragma hdrstop
@@ -22,34 +19,7 @@ extern unsigned int g_renderThreadId;
 
 extern unsigned int g_streamingThreadId;
 
-inline Multithreading::TaskQueueVector::TaskQueueVector(unsigned int count) : ECBase::ECDynArray<TaskQueue *>(count)
-{
-}
-
-__forceinline Multithreading::TaskQueueVector::~TaskQueueVector()
-{
-}
-
-namespace Multithreading
-{
-void Yield();
-
-}
-
 extern Multithreading::ThreadManager *g_threadManager;
-
-extern "C" char *__cdecl _strdup(const char *);
-
-void *__cdecl memset(void *, int, unsigned int);
-
-inline Multithreading::TaskQueue *&Multithreading::TaskQueueVector::FirstOrDefault()
-{
-    if (size() > 0)
-        return ElementAt(0);
-    return ECBase::ECDynArray<TaskQueue *>::s_default;
-}
-
-extern unsigned int g_renderThreadId;
 
 // From src/Core/0x004017D0_Eclipse_DAThreadManager_Initialize.cpp
 

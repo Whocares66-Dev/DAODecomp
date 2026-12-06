@@ -64,19 +64,6 @@ void __cdecl operator delete[](void *memory) throw()
     ECMemory::Free(memory);
 }
 
-// From src/Core/0x0053DEF0_RandomUnitFloat.cpp
-// Candidate for 0x0053DEF0 RandomUnitFloat. Check: python tools/daocheck.py
-// <this file>
-
-extern unsigned int g_randomState;
-
-// From src/Core/0x007CD860_GetDoubleAtOffset.cpp
-// Candidate for 0x007CD860 GetDoubleAtOffset. Check: python tools/daocheck.py
-// <this file> Put the declarations it needs above (classes, callees, globals),
-// then the function.
-
-// From src/Core/0x0070A9B0_Rect_ContainsPointWithMargin.cpp
-
 // From src/Core/0x004136D0_ECMemory_AllocateSwapped.cpp
 // FUNCTION: 0x004136D0
 void *__cdecl ECMemory::AllocateSwapped(int poolId, unsigned int size)
