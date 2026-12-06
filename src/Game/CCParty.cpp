@@ -167,88 +167,6 @@ struct __declspec(align(16)) WouldBeVec4
     float f[4];
 };
 
-typedef Messages::Private::MemberFunctionMessageHandler<CCParty, ToggleHoldPartyMessage, &CCParty::HandleMessage>
-    ToggleHoldPartyHandler;
-
-template <> inline ToggleHoldPartyHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&CCParty::HandleMessage_ToggleHoldPartyMessage);
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<CCParty, HideAlertMessage, &CCParty::HandleMessage>
-    HideAlertHandler;
-
-template <> inline HideAlertHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&CCParty::HandleMessage_HideAlertMessage);
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<CCParty, HideUberAlertMessage, &CCParty::HandleMessage>
-    HideUberAlertHandler;
-
-template <> inline HideUberAlertHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&CCParty::HandleMessage_HideUberAlertMessage);
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<CCParty, ToggleRunWalkMessage, &CCParty::HandleMessage>
-    ToggleRunWalkHandler;
-
-template <> inline ToggleRunWalkHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&CCParty::HandleMessage_ToggleRunWalkMessage);
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<CCParty, SelectNextCharacterMessage, &CCParty::HandleMessage>
-    SelectNextCharacterHandler;
-
-template <> inline SelectNextCharacterHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&CCParty::HandleMessage_SelectNextCharacterMessage);
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<CCParty, SelectPreviousCharacterMessage,
-                                                        &CCParty::HandleMessage>
-    SelectPreviousCharacterHandler;
-
-template <> inline SelectPreviousCharacterHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&CCParty::HandleMessage_SelectPreviousCharacterMessage);
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<CCParty, ToggleFullPartySelectMessage, &CCParty::HandleMessage>
-    ToggleFullPartySelectHandler;
-
-template <> inline ToggleFullPartySelectHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&CCParty::HandleMessage_ToggleFullPartySelectMessage);
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<CCParty, ApplyPartyPickerChangesMessage,
-                                                        &CCParty::HandleMessage>
-    ApplyPartyPickerChangesHandler;
-
-template <> inline ApplyPartyPickerChangesHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&CCParty::HandleMessage_ApplyPartyPickerChangesMessage);
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<CCParty, SelectCharacterMessage, &CCParty::HandleMessage>
-    SelectCharacterHandler;
-
-template <> inline SelectCharacterHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&CCParty::HandleMessage_SelectCharacterMessage);
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<CCParty, SelectPartyMemberIndexMessage, &CCParty::HandleMessage>
-    SelectPartyMemberIndexHandler;
-
-template <> inline SelectPartyMemberIndexHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&CCParty::HandleMessage_SelectPartyMemberIndexMessage);
-}
-
 // These callers use the folded, out-of-line array accessor. Keeping the body
 // opaque preserves the separate reads of attributes across calls.
 template <class T, template <class> class Lookup>
@@ -1137,6 +1055,38 @@ PartyMemberApproval::PartyMemberApproval() : objectId(0u), approval(0), desc(Loc
     AddNamedMember(L"ObjectID", &objectId);
     AddNamedMember(L"Approval", &approval);
     AddNamedMember(L"Desc", &desc);
+}
+
+typedef Messages::Private::MemberFunctionMessageHandler<CCParty, ToggleHoldPartyMessage, &CCParty::HandleMessage>
+    ToggleHoldPartyHandler;
+
+template <> inline ToggleHoldPartyHandler::MemberFunctionMessageHandler()
+{
+    SetHandlerFn(&CCParty::HandleMessage_ToggleHoldPartyMessage);
+}
+
+typedef Messages::Private::MemberFunctionMessageHandler<CCParty, HideAlertMessage, &CCParty::HandleMessage>
+    HideAlertHandler;
+
+template <> inline HideAlertHandler::MemberFunctionMessageHandler()
+{
+    SetHandlerFn(&CCParty::HandleMessage_HideAlertMessage);
+}
+
+typedef Messages::Private::MemberFunctionMessageHandler<CCParty, HideUberAlertMessage, &CCParty::HandleMessage>
+    HideUberAlertHandler;
+
+template <> inline HideUberAlertHandler::MemberFunctionMessageHandler()
+{
+    SetHandlerFn(&CCParty::HandleMessage_HideUberAlertMessage);
+}
+
+typedef Messages::Private::MemberFunctionMessageHandler<CCParty, ToggleRunWalkMessage, &CCParty::HandleMessage>
+    ToggleRunWalkHandler;
+
+template <> inline ToggleRunWalkHandler::MemberFunctionMessageHandler()
+{
+    SetHandlerFn(&CCParty::HandleMessage_ToggleRunWalkMessage);
 }
 
 // FUNCTION: 0x00630790 PartyMemberApproval::~PartyMemberApproval
@@ -3337,6 +3287,40 @@ void CCParty::ForScript_RestoreFollowerInventory(CCCreature *follower, CCPlaceab
     }
 }
 
+typedef Messages::Private::MemberFunctionMessageHandler<CCParty, SelectNextCharacterMessage, &CCParty::HandleMessage>
+    SelectNextCharacterHandler;
+
+template <> inline SelectNextCharacterHandler::MemberFunctionMessageHandler()
+{
+    SetHandlerFn(&CCParty::HandleMessage_SelectNextCharacterMessage);
+}
+
+typedef Messages::Private::MemberFunctionMessageHandler<CCParty, SelectPreviousCharacterMessage,
+                                                        &CCParty::HandleMessage>
+    SelectPreviousCharacterHandler;
+
+template <> inline SelectPreviousCharacterHandler::MemberFunctionMessageHandler()
+{
+    SetHandlerFn(&CCParty::HandleMessage_SelectPreviousCharacterMessage);
+}
+
+typedef Messages::Private::MemberFunctionMessageHandler<CCParty, ToggleFullPartySelectMessage, &CCParty::HandleMessage>
+    ToggleFullPartySelectHandler;
+
+template <> inline ToggleFullPartySelectHandler::MemberFunctionMessageHandler()
+{
+    SetHandlerFn(&CCParty::HandleMessage_ToggleFullPartySelectMessage);
+}
+
+typedef Messages::Private::MemberFunctionMessageHandler<CCParty, ApplyPartyPickerChangesMessage,
+                                                        &CCParty::HandleMessage>
+    ApplyPartyPickerChangesHandler;
+
+template <> inline ApplyPartyPickerChangesHandler::MemberFunctionMessageHandler()
+{
+    SetHandlerFn(&CCParty::HandleMessage_ApplyPartyPickerChangesMessage);
+}
+
 // FUNCTION: 0x006396B0
 void CCParty::RegisterHandler_SelectNextCharacterMessage()
 {
@@ -3626,6 +3610,22 @@ int CCParty::AddToPool(unsigned int id, int state)
 CCParty *CCParty::Clone()
 {
     return new CCParty(*this);
+}
+
+typedef Messages::Private::MemberFunctionMessageHandler<CCParty, SelectCharacterMessage, &CCParty::HandleMessage>
+    SelectCharacterHandler;
+
+template <> inline SelectCharacterHandler::MemberFunctionMessageHandler()
+{
+    SetHandlerFn(&CCParty::HandleMessage_SelectCharacterMessage);
+}
+
+typedef Messages::Private::MemberFunctionMessageHandler<CCParty, SelectPartyMemberIndexMessage, &CCParty::HandleMessage>
+    SelectPartyMemberIndexHandler;
+
+template <> inline SelectPartyMemberIndexHandler::MemberFunctionMessageHandler()
+{
+    SetHandlerFn(&CCParty::HandleMessage_SelectPartyMemberIndexMessage);
 }
 
 // FUNCTION: 0x0063A2B0

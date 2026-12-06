@@ -10,6 +10,7 @@
 #include "Core/ListQueue.h"
 #include "Math/VectorUA4f.h"
 #include "Multithreading/Mutex.h"
+#include "Multithreading/ScopedLock.h"
 #include "EC/ITimer.h"
 
 class AddInsManager;
@@ -41,11 +42,17 @@ class EclipseGame
     void DispatchInput();                          // 0x004025B0
     bool LaunchDebugServer();                      // 0x004027F0
 
-    int Run(void *commandLine);                                  // 0x00410D30
-    bool Update();                                               // 0x00412EB0
-    void FrameStep();                                            // 0x004025C0
-    bool UpdateRenderTimer();                                    // 0x00402690
-    void RequestExit(int exitCode);                              // 0x00401BD0
+    int Run(void *commandLine);    // 0x00410D30
+    bool Update();                 // 0x00412EB0
+    void FrameStep();              // 0x004025C0
+    bool UpdateRenderTimer();      // 0x00402690
+    void RequestExit(int exitCode) // 0x00401BD0
+    {
+        Multithreading::ScopedLock lock(&mutex90, false);
+        lock.Lock(-1);
+        exitCodeField = exitCode;
+        exitRequested = 1;
+    }
     void Restart(bool restart);                                  // 0x00403E30
     void Shutdown();                                             // 0x004031F0
     bool IsConsoleEnabled();                                     // 0x0054F810 (folded getter)

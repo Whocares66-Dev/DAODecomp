@@ -4,27 +4,14 @@
 #include "PCH/GamePCH.h"
 #include "GameMode.h"
 #include "MapWithDescriptor.h"
-#include "TutorialControl.h"
 #include "GameModeData.h"
-#include "GameModeFlyCam.h"
 #include "Eclipse/IGraphicsInternal.h"
-#include "Graphics/ISceneInstance.h"
-#include "Graphics/ICamera.h"
-#include "CCCreature.h"
-#include "CCModule.h"
 #include "CClientExoApp.h"
-#include "NextPageMessage.h"
 #include "MessageRegistry.h"
 #include "Messages/Private/MessageHandler.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#include "PrevPageMessage.h"
 #include "CameraRig.h"
 #include "GameModeController.h"
-#include "LodManager.h"
-#include "GameModeDialog.h"
-#include "GameModeExplore.h"
-#include "PlayerSteering.h"
-#include <windows.h>
 #include "InputModes.h"
 #include "Messages/MessageReceiver.h"
 #include "Messages/Observer.h"
@@ -48,18 +35,10 @@ bool operator== <ECBase::ECString, NoMemberLookup, InternalStorage, ObserverNoti
 #include "ECBase/ECHashMap.h"
 #include "ECBase/ECString.h"
 #include "EclipseGame.h"
-#include "OnlineFeatures.h"
-#include "Input.h"
 #include "SaveLoadProxy.h"
-#include "CAmbientDialogManager.h"
 #include "SmartData/TokenManager.h"
-#include "Eclipse/IPlatform.h"
 #include "GUI/DragonAgeGUISystem.h"
 #undef GameModeData
-
-extern LodManager g_lodManager;
-
-void *GetControlledCreature();
 
 static __forceinline void ActivateInputMode(int slotIndex, const ECBase::ECString &name)
 {
@@ -73,61 +52,13 @@ static __forceinline void DeactivateInputMode(const ECBase::ECString &name)
     static_cast<InputModes *>(InputModes::Get())->Deactivate(&slot, name);
 }
 
-__forceinline void DeactivateInputMode(int slotIndex, const ECBase::ECString &name)
-{
-    int slot = slotIndex;
-    static_cast<InputModes *>(InputModes::Get())->Deactivate(&slot, name);
-}
-
 extern Eclipse::IGraphicsInternal *g_graphics;
-
-extern const float g_cameraFarClipDistance;
 
 inline Messages::Private::MessageHandler::MessageHandler()
 {
 }
 
-class GameModeController;
-
-class CameraRig;
-
 extern CClientExoApp *g_clientExoApp;
-
-static __forceinline void SetCursorText(IGUISystem *gui, const ECBase::ECString &text)
-{
-    gui->SetCursor(const_cast<ECBase::ECString *>(&text));
-}
-
-static __forceinline int GetLastAxisX(const GameMode *mode)
-{
-    return mode->lastAxis.x;
-}
-
-static __forceinline int GetLastAxisY(const GameMode *mode)
-{
-    return mode->lastAxis.y;
-}
-
-// the exe calls the import thunk 0x0041E870 directly (no dllimport)
-extern "C" DWORD __stdcall GetTickCount();
-
-static __forceinline Eclipse::IPlatform *GetPlatform(EclipseGame *game)
-{
-    return game->platform;
-}
-
-static __forceinline void SetPlatformCursor(const ECBase::ECString &name)
-{
-    GetPlatform(EclipseGame::Get())->SetCursorByName(const_cast<ECBase::ECString *>(&name));
-}
-
-// The token manager's object is cleared by name: the name is the caller's
-// temporary.
-static __forceinline void ClearTokenObject(const ECBase::ECString &name)
-{
-    SmartData::TokenManager *tm = SmartData::TokenManager::Get();
-    tm->ClearObject(tm->tokens.GetMemberId(const_cast<ECBase::ECString *>(&name)));
-}
 
 #include "GameModePregame.h"
 #include "AddInsManager.h"
@@ -184,31 +115,6 @@ static __forceinline void AppendCredit(CreditEntries *entries, const ECBase::ECS
 {
     entries->push_back(text);
 }
-
-static __forceinline void AppendCreditsFile(ECBase::ECDynArray<ECBase::ECString> *files, const ECBase::ECString &name)
-{
-    files->push_back(GameModePregame::MakeCreditsFileName(name));
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<GameModePregame, ShowCreditsMessage,
-                                                        &GameModePregame::HandleMessage>
-    ShowCreditsHandler;
-
-template <> inline ShowCreditsHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GameModePregame::HandleMessage_ShowCreditsMessage);
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<GameModePregame, RefreshCreditEntriesMessage,
-                                                        &GameModePregame::HandleMessage>
-    RefreshCreditsHandler;
-
-template <> inline RefreshCreditsHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GameModePregame::HandleMessage_RefreshCreditEntriesMessage);
-}
-
-#include "PCH/GUIPCH.h"
 
 // FUNCTION: 0x0064CA30
 bool GameModePregame::AcceptData(void *data)
@@ -392,6 +298,15 @@ bool GameModePregame::HandleMessage_ShowCreditsMessage(ShowCreditsData *message)
     return true;
 }
 
+typedef Messages::Private::MemberFunctionMessageHandler<GameModePregame, ShowCreditsMessage,
+                                                        &GameModePregame::HandleMessage>
+    ShowCreditsHandler;
+
+template <> inline ShowCreditsHandler::MemberFunctionMessageHandler()
+{
+    SetHandlerFn(&GameModePregame::HandleMessage_ShowCreditsMessage);
+}
+
 // FUNCTION: 0x0064D0F0
 void GameModePregame::RegisterHandler_ShowCreditsMessage()
 {
@@ -530,6 +445,11 @@ SmartData::SmartObject *GameModePregame::Clone()
     return new GameModePregame(*this);
 }
 
+static __forceinline void AppendCreditsFile(ECBase::ECDynArray<ECBase::ECString> *files, const ECBase::ECString &name)
+{
+    files->push_back(GameModePregame::MakeCreditsFileName(name));
+}
+
 // FUNCTION: 0x0064D7A0
 bool GameModePregame::HandleMessage_RefreshCreditEntriesMessage(const RefreshCreditEntriesMessage &)
 {
@@ -554,6 +474,15 @@ bool GameModePregame::HandleMessage_RefreshCreditEntriesMessage(const RefreshCre
         }
     }
     return true;
+}
+
+typedef Messages::Private::MemberFunctionMessageHandler<GameModePregame, RefreshCreditEntriesMessage,
+                                                        &GameModePregame::HandleMessage>
+    RefreshCreditsHandler;
+
+template <> inline RefreshCreditsHandler::MemberFunctionMessageHandler()
+{
+    SetHandlerFn(&GameModePregame::HandleMessage_RefreshCreditEntriesMessage);
 }
 
 // FUNCTION: 0x0064DAA0

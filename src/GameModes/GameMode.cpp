@@ -404,6 +404,17 @@ void __fastcall GameModeController::RequestCameraReset(GameMode *)
     g_clientExoApp->gameModeController->cameraController->resetPending = true;
 }
 
+// Both handlers only return true: the linker folded them into Stub::ReturnTrue_4 (0x00722AE0).
+bool GameMode::HandleMessage_NextPageMessage(void *message)
+{
+    return true;
+}
+
+bool GameMode::HandleMessage_PrevPageMessage(void *message)
+{
+    return true;
+}
+
 // From src/GameModes/0x006949E0_GameMode_RegisterHandler_NextPageMessage.cpp
 // FUNCTION: 0x006949E0
 void GameMode::RegisterHandler_NextPageMessage()
@@ -506,17 +517,6 @@ void GameMode::RegisterMessageHandlers()
 }
 
 const float GameMode::s_idleCursorSeconds = 3.0f;
-
-// Both handlers only return true: the linker folded them into Stub::ReturnTrue_4 (0x00722AE0).
-bool GameMode::HandleMessage_NextPageMessage(void *message)
-{
-    return true;
-}
-
-bool GameMode::HandleMessage_PrevPageMessage(void *message)
-{
-    return true;
-}
 
 // the exe folds these trivial bodies with Stub::ReturnTrue (0x004137C0)
 bool GameMode::RunsWorld()
