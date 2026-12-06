@@ -5622,84 +5622,84 @@ GUI::DragonAgeGUISystem::DragonAgeGUISystem(const DragonAgeGUISystem &other)
 
 // From src/GUI/0x00610820_GUI_DragonAgeGUISystem_ShowStartMenu.cpp
 // FUNCTION: 0x00610820
-void GUI::DragonAgeGUISystem::ShowStartMenu()
+inline void GUI::DragonAgeGUISystem::ShowStartMenu()
 {
     ShowScene(ScriptConst::GUI_START_MENU);
 }
 
 // From src/GUI/0x00610830_GUI_DragonAgeGUISystem_CloseStartMenu.cpp
 // FUNCTION: 0x00610830
-void GUI::DragonAgeGUISystem::CloseStartMenu()
+inline void GUI::DragonAgeGUISystem::CloseStartMenu()
 {
     CloseScene(ScriptConst::GUI_START_MENU);
 }
 
 // From src/GUI/0x00610840_GUI_DragonAgeGUISystem_ShowLoading.cpp
 // FUNCTION: 0x00610840
-void GUI::DragonAgeGUISystem::ShowLoading()
+inline void GUI::DragonAgeGUISystem::ShowLoading()
 {
     ShowScene(ScriptConst::GUI_LOADING);
 }
 
 // From src/GUI/0x00610850_GUI_DragonAgeGUISystem_CloseLoading.cpp
 // FUNCTION: 0x00610850
-void GUI::DragonAgeGUISystem::CloseLoading()
+inline void GUI::DragonAgeGUISystem::CloseLoading()
 {
     CloseScene(ScriptConst::GUI_LOADING);
 }
 
 // From src/GUI/0x00610860_GUI_DragonAgeGUISystem_ShowConversation.cpp
 // FUNCTION: 0x00610860
-void GUI::DragonAgeGUISystem::ShowConversation()
+inline void GUI::DragonAgeGUISystem::ShowConversation()
 {
     ShowScene(ScriptConst::GUI_CONVERSATION);
 }
 
 // From src/GUI/0x00610870_GUI_DragonAgeGUISystem_CloseConversation.cpp
 // FUNCTION: 0x00610870
-void GUI::DragonAgeGUISystem::CloseConversation()
+inline void GUI::DragonAgeGUISystem::CloseConversation()
 {
     CloseScene(ScriptConst::GUI_CONVERSATION);
 }
 
 // From src/GUI/0x00610880_GUI_DragonAgeGUISystem_ShowSlideshow.cpp
 // FUNCTION: 0x00610880
-void GUI::DragonAgeGUISystem::ShowSlideshow()
+inline void GUI::DragonAgeGUISystem::ShowSlideshow()
 {
     ShowScene(ScriptConst::GUI_SLIDESHOW);
 }
 
 // From src/GUI/0x00610890_GUI_DragonAgeGUISystem_CloseSlideshow.cpp
 // FUNCTION: 0x00610890
-void GUI::DragonAgeGUISystem::CloseSlideshow()
+inline void GUI::DragonAgeGUISystem::CloseSlideshow()
 {
     CloseScene(ScriptConst::GUI_SLIDESHOW);
 }
 
 // From src/GUI/0x006108A0_GUI_DragonAgeGUISystem_ShowCutscene.cpp
 // FUNCTION: 0x006108A0
-void GUI::DragonAgeGUISystem::ShowCutscene()
+inline void GUI::DragonAgeGUISystem::ShowCutscene()
 {
     ShowScene(ScriptConst::GUI_CUTSCENE);
 }
 
 // From src/GUI/0x006108B0_GUI_DragonAgeGUISystem_CloseCutscene.cpp
 // FUNCTION: 0x006108B0
-void GUI::DragonAgeGUISystem::CloseCutscene()
+inline void GUI::DragonAgeGUISystem::CloseCutscene()
 {
     CloseScene(ScriptConst::GUI_CUTSCENE);
 }
 
 // From src/GUI/0x006108C0_GUI_DragonAgeGUISystem_ShowContextMenu.cpp
 // FUNCTION: 0x006108C0
-void GUI::DragonAgeGUISystem::ShowContextMenu()
+inline void GUI::DragonAgeGUISystem::ShowContextMenu()
 {
     ShowScene(ScriptConst::GUI_CONTEXT_MENU);
 }
 
 // From src/GUI/0x006108D0_GUI_DragonAgeGUISystem_CloseContextMenu.cpp
 // FUNCTION: 0x006108D0
-void GUI::DragonAgeGUISystem::CloseContextMenu()
+inline void GUI::DragonAgeGUISystem::CloseContextMenu()
 {
     CloseScene(ScriptConst::GUI_CONTEXT_MENU);
 }
@@ -5709,7 +5709,7 @@ void GUI::DragonAgeGUISystem::CloseContextMenu()
 // by EVENT_TYPE_GUI_OPENED for the inventory's container view.
 // From src/GUI/0x006108E0_GUI_DragonAgeGUISystem_ShowSceneId2.cpp
 // FUNCTION: 0x006108E0
-void GUI::DragonAgeGUISystem::ShowSceneId2()
+inline void GUI::DragonAgeGUISystem::ShowSceneId2()
 {
     ShowScene(ScriptConst::GUI_CONTAINER_INVENTORY);
 }
@@ -5717,231 +5717,231 @@ void GUI::DragonAgeGUISystem::ShowSceneId2()
 // See ShowSceneId2 above: GUI_CONTAINER_INVENTORY (2) is never registered, so this is a no-op.
 // From src/GUI/0x006108F0_GUI_DragonAgeGUISystem_CloseSceneId2.cpp
 // FUNCTION: 0x006108F0
-void GUI::DragonAgeGUISystem::CloseSceneId2()
+inline void GUI::DragonAgeGUISystem::CloseSceneId2()
 {
     CloseScene(ScriptConst::GUI_CONTAINER_INVENTORY);
 }
 
 // From src/GUI/0x00610900_GUI_DragonAgeGUISystem_ShowInventory.cpp
 // FUNCTION: 0x00610900
-void GUI::DragonAgeGUISystem::ShowInventory()
+inline void GUI::DragonAgeGUISystem::ShowInventory()
 {
     ShowScene(ScriptConst::GUI_INVENTORY);
 }
 
 // From src/GUI/0x00610910_GUI_DragonAgeGUISystem_CloseInventory.cpp
 // FUNCTION: 0x00610910
-void GUI::DragonAgeGUISystem::CloseInventory()
+inline void GUI::DragonAgeGUISystem::CloseInventory()
 {
     CloseScene(ScriptConst::GUI_INVENTORY);
 }
 
 // From src/GUI/0x00610920_GUI_DragonAgeGUISystem_ShowJournal.cpp
 // FUNCTION: 0x00610920
-void GUI::DragonAgeGUISystem::ShowJournal()
+inline void GUI::DragonAgeGUISystem::ShowJournal()
 {
     ShowScene(ScriptConst::GUI_JOURNAL);
 }
 
 // From src/GUI/0x00610930_GUI_DragonAgeGUISystem_CloseJournal.cpp
 // FUNCTION: 0x00610930
-void GUI::DragonAgeGUISystem::CloseJournal()
+inline void GUI::DragonAgeGUISystem::CloseJournal()
 {
     CloseScene(ScriptConst::GUI_JOURNAL);
 }
 
 // From src/GUI/0x00610940_GUI_DragonAgeGUISystem_ShowSpellsTalents.cpp
 // FUNCTION: 0x00610940
-void GUI::DragonAgeGUISystem::ShowSpellsTalents()
+inline void GUI::DragonAgeGUISystem::ShowSpellsTalents()
 {
     ShowScene(ScriptConst::GUI_SPELLS_TALENTS);
 }
 
 // From src/GUI/0x00610950_GUI_DragonAgeGUISystem_CloseSpellsTalents.cpp
 // FUNCTION: 0x00610950
-void GUI::DragonAgeGUISystem::CloseSpellsTalents()
+inline void GUI::DragonAgeGUISystem::CloseSpellsTalents()
 {
     CloseScene(ScriptConst::GUI_SPELLS_TALENTS);
 }
 
 // From src/GUI/0x00610960_GUI_DragonAgeGUISystem_ShowSkills.cpp
 // FUNCTION: 0x00610960
-void GUI::DragonAgeGUISystem::ShowSkills()
+inline void GUI::DragonAgeGUISystem::ShowSkills()
 {
     ShowScene(ScriptConst::GUI_SKILLS);
 }
 
 // From src/GUI/0x00610970_GUI_DragonAgeGUISystem_CloseSkills.cpp
 // FUNCTION: 0x00610970
-void GUI::DragonAgeGUISystem::CloseSkills()
+inline void GUI::DragonAgeGUISystem::CloseSkills()
 {
     CloseScene(ScriptConst::GUI_SKILLS);
 }
 
 // From src/GUI/0x00610980_GUI_DragonAgeGUISystem_ShowOptions.cpp
 // FUNCTION: 0x00610980
-void GUI::DragonAgeGUISystem::ShowOptions()
+inline void GUI::DragonAgeGUISystem::ShowOptions()
 {
     ShowScene(ScriptConst::GUI_OPTIONS);
 }
 
 // From src/GUI/0x00610990_GUI_DragonAgeGUISystem_CloseOptions.cpp
 // FUNCTION: 0x00610990
-void GUI::DragonAgeGUISystem::CloseOptions()
+inline void GUI::DragonAgeGUISystem::CloseOptions()
 {
     CloseScene(ScriptConst::GUI_OPTIONS);
 }
 
 // From src/GUI/0x006109A0_GUI_DragonAgeGUISystem_ShowMap.cpp
 // FUNCTION: 0x006109A0
-void GUI::DragonAgeGUISystem::ShowMap()
+inline void GUI::DragonAgeGUISystem::ShowMap()
 {
     ShowScene(ScriptConst::GUI_MAP);
 }
 
 // From src/GUI/0x006109B0_GUI_DragonAgeGUISystem_CloseMap.cpp
 // FUNCTION: 0x006109B0
-void GUI::DragonAgeGUISystem::CloseMap()
+inline void GUI::DragonAgeGUISystem::CloseMap()
 {
     CloseScene(ScriptConst::GUI_MAP);
 }
 
 // From src/GUI/0x006109C0_GUI_DragonAgeGUISystem_ShowWorldMap.cpp
 // FUNCTION: 0x006109C0
-void GUI::DragonAgeGUISystem::ShowWorldMap()
+inline void GUI::DragonAgeGUISystem::ShowWorldMap()
 {
     ShowScene(ScriptConst::GUI_WORLD_MAP);
 }
 
 // From src/GUI/0x006109D0_GUI_DragonAgeGUISystem_CloseWorldMap.cpp
 // FUNCTION: 0x006109D0
-void GUI::DragonAgeGUISystem::CloseWorldMap()
+inline void GUI::DragonAgeGUISystem::CloseWorldMap()
 {
     CloseScene(ScriptConst::GUI_WORLD_MAP);
 }
 
 // From src/GUI/0x006109E0_GUI_DragonAgeGUISystem_ShowFadeMap.cpp
 // FUNCTION: 0x006109E0
-void GUI::DragonAgeGUISystem::ShowFadeMap()
+inline void GUI::DragonAgeGUISystem::ShowFadeMap()
 {
     ShowScene(ScriptConst::GUI_FADE_MAP);
 }
 
 // From src/GUI/0x006109F0_GUI_DragonAgeGUISystem_CloseFadeMap.cpp
 // FUNCTION: 0x006109F0
-void __thiscall GUI::DragonAgeGUISystem::CloseFadeMap()
+inline void __thiscall GUI::DragonAgeGUISystem::CloseFadeMap()
 {
     CloseScene(ScriptConst::GUI_FADE_MAP);
 }
 
 // From src/GUI/0x00610A00_GUI_DragonAgeGUISystem_ShowCharacterRecord.cpp
 // FUNCTION: 0x00610A00
-void GUI::DragonAgeGUISystem::ShowCharacterRecord()
+inline void GUI::DragonAgeGUISystem::ShowCharacterRecord()
 {
     ShowScene(ScriptConst::GUI_CHARACTER_RECORD);
 }
 
 // From src/GUI/0x00610A10_GUI_DragonAgeGUISystem_CloseCharacterRecord.cpp
 // FUNCTION: 0x00610A10
-void GUI::DragonAgeGUISystem::CloseCharacterRecord()
+inline void GUI::DragonAgeGUISystem::CloseCharacterRecord()
 {
     CloseScene(ScriptConst::GUI_CHARACTER_RECORD);
 }
 
 // From src/GUI/0x00610A20_GUI_DragonAgeGUISystem_ShowCharGen.cpp
 // FUNCTION: 0x00610A20
-void GUI::DragonAgeGUISystem::ShowCharGen()
+inline void GUI::DragonAgeGUISystem::ShowCharGen()
 {
     ShowScene(ScriptConst::GUI_CHAR_GEN);
 }
 
 // From src/GUI/0x00610A30_GUI_DragonAgeGUISystem_CloseCharGen.cpp
 // FUNCTION: 0x00610A30
-void GUI::DragonAgeGUISystem::CloseCharGen()
+inline void GUI::DragonAgeGUISystem::CloseCharGen()
 {
     CloseScene(ScriptConst::GUI_CHAR_GEN);
 }
 
 // From src/GUI/0x00610A40_GUI_DragonAgeGUISystem_ShowLevelUp.cpp
 // FUNCTION: 0x00610A40
-void GUI::DragonAgeGUISystem::ShowLevelUp()
+inline void GUI::DragonAgeGUISystem::ShowLevelUp()
 {
     ShowScene(ScriptConst::GUI_LEVEL_UP);
 }
 
 // From src/GUI/0x00610A50_GUI_DragonAgeGUISystem_CloseLevelUp.cpp
 // FUNCTION: 0x00610A50
-void GUI::DragonAgeGUISystem::CloseLevelUp()
+inline void GUI::DragonAgeGUISystem::CloseLevelUp()
 {
     CloseScene(ScriptConst::GUI_LEVEL_UP);
 }
 
 // From src/GUI/0x00610A60_GUI_DragonAgeGUISystem_ShowChanters.cpp
 // FUNCTION: 0x00610A60
-void GUI::DragonAgeGUISystem::ShowChanters()
+inline void GUI::DragonAgeGUISystem::ShowChanters()
 {
     ShowScene(ScriptConst::GUI_CHANTERS);
 }
 
 // From src/GUI/0x00610A70_GUI_DragonAgeGUISystem_CloseChanters.cpp
 // FUNCTION: 0x00610A70
-void GUI::DragonAgeGUISystem::CloseChanters()
+inline void GUI::DragonAgeGUISystem::CloseChanters()
 {
     CloseScene(ScriptConst::GUI_CHANTERS);
 }
 
 // From src/GUI/0x00610A80_GUI_DragonAgeGUISystem_ShowDeathScreen.cpp
 // FUNCTION: 0x00610A80
-void GUI::DragonAgeGUISystem::ShowDeathScreen()
+inline void GUI::DragonAgeGUISystem::ShowDeathScreen()
 {
     ShowScene(ScriptConst::GUI_DEATH_SCREEN);
 }
 
 // From src/GUI/0x00610A90_GUI_DragonAgeGUISystem_CloseDeathScreen.cpp
 // FUNCTION: 0x00610A90
-bool GUI::DragonAgeGUISystem::CloseDeathScreen()
+inline bool GUI::DragonAgeGUISystem::CloseDeathScreen()
 {
     return CloseScene(ScriptConst::GUI_DEATH_SCREEN);
 }
 
 // From src/GUI/0x00610AA0_GUI_DragonAgeGUISystem_ShowTactics.cpp
 // FUNCTION: 0x00610AA0
-bool GUI::DragonAgeGUISystem::ShowTactics()
+inline bool GUI::DragonAgeGUISystem::ShowTactics()
 {
     return ShowScene(ScriptConst::GUI_TACTICS);
 }
 
 // From src/GUI/0x00610AB0_GUI_DragonAgeGUISystem_CloseTactics.cpp
 // FUNCTION: 0x00610AB0
-bool GUI::DragonAgeGUISystem::CloseTactics()
+inline bool GUI::DragonAgeGUISystem::CloseTactics()
 {
     return CloseScene(ScriptConst::GUI_TACTICS);
 }
 
 // From src/GUI/0x00610AC0_GUI_DragonAgeGUISystem_ShowPartyPicker.cpp
 // FUNCTION: 0x00610AC0
-bool GUI::DragonAgeGUISystem::ShowPartyPicker()
+inline bool GUI::DragonAgeGUISystem::ShowPartyPicker()
 {
     return ShowScene(ScriptConst::GUI_PARTY_PICKER);
 }
 
 // From src/GUI/0x00610AD0_GUI_DragonAgeGUISystem_ClosePartyPicker.cpp
 // FUNCTION: 0x00610AD0
-bool GUI::DragonAgeGUISystem::ClosePartyPicker()
+inline bool GUI::DragonAgeGUISystem::ClosePartyPicker()
 {
     return CloseScene(ScriptConst::GUI_PARTY_PICKER);
 }
 
 // From src/GUI/0x00610B10_GUI_DragonAgeGUISystem_GetClassInfo.cpp
 // FUNCTION: 0x00610B10
-Messages::ClassInfo *GUI::DragonAgeGUISystem::GetClassInfo()
+inline Messages::ClassInfo *GUI::DragonAgeGUISystem::GetClassInfo()
 {
     return StaticClassInfo();
 }
 
 // From src/GUI/0x00610B50_GUI_DragonAgeGUISystem_GetShowBookBack.cpp
 // FUNCTION: 0x00610B50
-bool GUI::DragonAgeGUISystem::GetShowBookBack()
+inline bool GUI::DragonAgeGUISystem::GetShowBookBack()
 {
     return attr268.Get();
 }
