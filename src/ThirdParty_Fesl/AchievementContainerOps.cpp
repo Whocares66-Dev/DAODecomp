@@ -1,4 +1,4 @@
-// FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
+// FLAGS: /O2 /Ob2 /Oy /GS- /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
 #include "Fesl/FeslDateTime.h"
 #include "Fesl/FeslUnknown_00436F30.h"
 #include "Fesl/FeslUnknown_00437050.h"
@@ -127,8 +127,6 @@ template <>
 AttributeIterator eastl::lower_bound(AttributeIterator first, AttributeIterator last, const eastl::string &value,
                                      AttributeMap::value_compare);
 
-// FUNCTION: 0x00438690 eastl::pair<eastl::basic_string<char>, eastl::basic_string<char>>::pair
-
 // FUNCTION: 0x004387F0
 template <>
 AttributeIterator eastl::lower_bound(AttributeIterator first, AttributeIterator last, const eastl::string &value,
@@ -235,18 +233,6 @@ GroupIterator eastl::lower_bound(GroupIterator first, GroupIterator last, const 
     return first;
 }
 
-// FUNCTION: 0x00438A30 eastl::uninitialized_copy_impl<eastl::generic_iterator<eastl::pair<eastl::basic_string<char>, eastl::basic_string<char>> *>>
-template AttributeCursor eastl::uninitialized_copy_impl(AttributeCursor, AttributeCursor, AttributeCursor,
-                                                        eastl::false_type);
-
-// FUNCTION: 0x00438AC0 eastl::uninitialized_copy_impl<eastl::generic_iterator<eastl::basic_string<char> *>>
-template StringIterator eastl::uninitialized_copy_impl(StringIterator, StringIterator, StringIterator,
-                                                       eastl::false_type);
-
-// FUNCTION: 0x00438B20 eastl::copy_backward_impl<0, eastl::random_access_iterator_tag>::do_copy<eastl::basic_string<char> *>
-template eastl::string *eastl::copy_backward_impl<false, EASTL_ITC_NS::random_access_iterator_tag>::do_copy(
-    eastl::string *, eastl::string *, eastl::string *);
-
 // FUNCTION: 0x00438B60 eastl::copy_backward_impl<0, eastl::random_access_iterator_tag>::do_copy<eastl::pair<eastl::basic_string<char>, eastl::basic_string<char>> *>
 template Attribute *eastl::copy_backward_impl<false, EASTL_ITC_NS::random_access_iterator_tag>::do_copy(Attribute *,
                                                                                                         Attribute *,
@@ -255,38 +241,6 @@ template Attribute *eastl::copy_backward_impl<false, EASTL_ITC_NS::random_access
 // FUNCTION: 0x00438BD0 eastl::copy_impl<0, eastl::random_access_iterator_tag>::do_copy<eastl::pair<eastl::basic_string<char>, eastl::basic_string<char>> *>
 template Attribute *eastl::copy_impl<false, EASTL_ITC_NS::random_access_iterator_tag>::do_copy(Attribute *, Attribute *,
                                                                                                Attribute *);
-
-// FUNCTION: 0x00438D90 eastl::pair<eastl::basic_string<char>, eastl::basic_string<char>>::pair
-template Attribute::pair(const eastl::string &, const eastl::string &);
-
-// FUNCTION: 0x00438DF0 eastl::list<Fesl::AchievementHistoryEntry>::operator=
-template HistoryList &HistoryList::operator=(const HistoryList &);
-
-// FUNCTION: 0x00438E60 eastl::list<Fesl::AwardHistoryRecord>::operator=
-template RecordList &RecordList::operator=(const RecordList &);
-
-// FUNCTION: 0x00438ED0 eastl::vector<eastl::pair<eastl::basic_string<char>, eastl::basic_string<char>>>::DoDestroyValues
-template void AttributeVector::DoDestroyValues(AttributeVector::pointer, AttributeVector::pointer);
-
-// FUNCTION: 0x00439420 eastl::fixed_map<Fesl::AchievementGrant *,int,50,1,eastl::less<Fesl::AchievementGrant *>,eastl::allocator>::fixed_map
-template ErrorMap::fixed_map();
-
-// FUNCTION: 0x0043C030 eastl::list<Fesl::AchievementGrant>::operator=
-template AwardList &AwardList::operator=(const AwardList &);
-
-// FUNCTION: 0x0043CB30 eastl::pair<eastl::basic_string<char, eastl::allocator>, Fesl::AchievementDefinitionEntry>::pair
-
-namespace
-{
-void EmitPairCopyCtor(DefinitionPair *dst, const DefinitionPair &src)
-{
-    new (dst) DefinitionPair(src);
-    new (dst + 1) DefinitionPair(src);
-}
-
-} // namespace
-// FUNCTION: 0x0043CB70 eastl::uninitialized_copy_impl
-template DefIterator eastl::uninitialized_copy_impl(DefIterator, DefIterator, DefIterator, eastl::false_type);
 
 static __forceinline void CopyDefinition(Fesl::AchievementDefinitionEntry *output,
                                          const Fesl::AchievementDefinitionEntry *input)
@@ -336,9 +290,6 @@ DefinitionPair *eastl::copy_backward_impl<false, EASTL_ITC_NS::random_access_ite
     }
     return dest;
 }
-
-// FUNCTION: 0x0043F250 eastl::vector<eastl::pair<eastl::basic_string<char>, Fesl::AchievementGroupEntry>>::DoDestroyValues
-template void GroupVector::DoDestroyValues(GroupVector::pointer, GroupVector::pointer);
 
 namespace Fesl
 {
