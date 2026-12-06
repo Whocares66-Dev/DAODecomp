@@ -3939,6 +3939,9 @@ inline __declspec(noinline) Gff4::ListReader Gff4::StructReader::ReadList(void *
     return out;
 }
 
+extern __declspec(selectany) Gff4::ListReader (Gff4::StructReader::*const g_emit_StructReader_ReadListByVal)(void *) =
+    &Gff4::StructReader::ReadList;
+
 // Inline variant used by LoadHeadPresetFile (0x00809F50).
 static __forceinline Gff4::ListReader ReadPaperdollList(Gff4::StructReader *reader, void *valueRef)
 {
