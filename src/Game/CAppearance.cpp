@@ -3,25 +3,18 @@
 
 #include "PCH/GamePCH.h"
 #include "GraphicsStructures/Morph.h"
-#include "TintBlock.h"
 #include "CAppearance.h"
 
 template <> GraphicsStructures::Morph *Multithreading::SynchSafePointer<GraphicsStructures::Morph>::Get();
 
 #include "AnimBase.h"
-#include "C2DASource.h"
 #include "CResGFF.h"
 #include "Gff4/BlockRef.h"
 #include "CCItem.h"
 #include "CClientOptions.h"
-#include "CRules.h"
-#include "ECBase/ECDynArray.h"
 #include "Graphics/IRenderableNode.h"
 #include "GraphicsStructures/GraphicsStructuresManager.h"
 #include "TintFile.h"
-#include <math.h>
-#include <string.h>
-#include "CCCreature.h"
 
 extern CRules *g_rules;
 
@@ -61,7 +54,6 @@ __declspec(noinline) void CAppearance::SetBodyTintMask(int value)
     bodyTintMask = value;
 }
 
-#include "ECBase/ECHashParams.h"
 #include "TwoDimArrayCache.h"
 
 typedef TwoDimArrayCache::Entry *EntryPtr;
@@ -130,12 +122,6 @@ static __forceinline void SetEmptyHeraldry(AnimBase *sink, const ECBase::ECStrin
     sink->SetHeraldryMap(0, const_cast<ECBase::ECString *>(&name));
 }
 
-#include <ctype.h>
-#include <stdio.h>
-#include <stdlib.h>
-#include <wchar.h>
-#include <hash_map>
-#include "ECBase/ECString.h"
 #include "GraphicsStructures/StreamDataXMLBuilder.h"
 
 template <> std::wistream &std::wistream::get(wchar_t &ch);
@@ -203,18 +189,11 @@ __forceinline const XMLBuilder &InitializeXMLBuilder(XMLBuilder *builder)
 
 } // namespace GraphicsStructures
 
-#include "Math/Float4.h"
-
 template <> inline ECBase::ECDynArray<Math::VectorUA4f>::~ECDynArray()
 {
 }
 
 #include "AppearanceCache.h"
-#include "GdaStore.h"
-#include "Resources.h"
-#include "Gff4/ImageView.h"
-#include "Gff4/StructReader.h"
-#include "Math/Vector4f.h"
 #include "GraphicsStructures/ZeroVector4.h"
 
 inline Resources::~Resources()
@@ -225,16 +204,7 @@ inline Resources::~Resources()
 extern const unsigned int DAT_00AF046C;
 
 #include "SaveGame.h"
-#include "Gff4/Block.h"
-#include "Gff4/Field.h"
-#include "Gff4/File.h"
 #include "Gff4/FieldIds.h"
-#include "CreatureProperty.h"
-#include "Inventory.h"
-#include "Money.h"
-#include "Equipment.h"
-#include "ItemIteratorHandle.h"
-#include <time.h>
 
 template <> __forceinline ECBase::PoolCharString::~basic_string()
 {
@@ -250,139 +220,13 @@ static __forceinline void SetStringById(Gff4::BlockRef &ref, unsigned int id, co
     ref.SetStringById(id, const_cast<ECBase::ECString *>(&value));
 }
 
-static __forceinline void SetText(BlockRef &item, unsigned field, const ECString &value)
-{
-    item.SetStringById(field, const_cast<ECString *>(&value));
-}
-
-static __forceinline void SetInt32(Gff4::BlockRef &ref, unsigned int id, const int &value)
-{
-    ref.SetInt32(id, const_cast<int *>(&value));
-}
-
-static __forceinline void SetInt(BlockRef &item, unsigned field, int value)
-{
-    int v = value;
-    item.SetInt32(field, &v);
-}
-
 static __forceinline void SetUInt(BlockRef &item, unsigned field, unsigned value)
 {
     unsigned v = value;
     item.SetUInt32(field, &v);
 }
 
-static __forceinline BlockRef AppendEntry(BlockRef &list)
-{
-    BlockRef added, entry;
-    list.AppendStructListElement(&added);
-    list.GetStructListElement(&entry, list.GetListCount() - 1);
-    return entry;
-}
-
-static __forceinline float PropertyValue(CreatureProperties &properties, unsigned id, bool current)
-{
-    float value;
-    if (id < properties.size() && properties[id] != 0)
-        value = current ? (*static_cast<CreatureProperty **>(properties.At(id)))->GetCurrent()
-                        : (*static_cast<CreatureProperty **>(properties.At(id)))->GetTotal();
-    else
-        value = 0.0f;
-    return value;
-}
-
-static __forceinline void SetUInt64(BlockRef &item, unsigned field, const unsigned __int64 &value)
-{
-    item.SetUInt64(field, const_cast<unsigned __int64 *>(&value));
-}
-
-static __forceinline SmartData::Attribute<Money *, SmartData::PointerMemberLookup> &GetMoneyAttribute(CCCreature *c)
-{
-    return c->inventory.Get()->money;
-}
-
-static __forceinline int GetMoneyTotal(Money *m)
-{
-    return m->total.Get();
-}
-
-static __forceinline void AdvanceItem(ItemIteratorHandle &it)
-{
-    if (it.handle)
-        it.handle->Next();
-}
-
-static __forceinline bool IsStoredItem(CCItem *item, ECBase::ECDynArray<unsigned> &storedIds)
-{
-    for (unsigned i = 0; i < storedIds.size(); ++i)
-    {
-        unsigned id = item->CGameObject_data.Get();
-        if (id == storedIds[i])
-            return true;
-    }
-    return false;
-}
-
 #include "Gff4/RootedFile.h"
-#include <new>
-#include <vector>
-#include "Gff4/Template.h"
-#include "ECBase/ECList.h"
-#include "ECFileAccess/DirectoryEntry.h"
-#include "ECFileAccess/FileAccess.h"
-#include <tinyxml.h>
-#ifdef CreateFile
-#undef CreateFile
-#endif
-#ifdef CreateMetaFile
-#undef CreateMetaFile
-#endif
-
-namespace
-{
-enum SaveKind
-{
-    ManualSave = 0,
-    AutoSave = 1,
-    QuickSave = 2,
-    PostCampaignSave = 3,
-};
-
-} // namespace
-
-extern "C" void _ReadWriteBarrier();
-
-namespace ECFileAccess
-{
-bool __cdecl CreateDirectory(const ECBase::ECString &path, bool recursive);
-
-bool __cdecl FindFiles(const ECBase::ECString &path, const ECBase::ECString &pattern,
-                       ECBase::ECList<DirectoryEntry> &files, bool sort);
-
-} // namespace ECFileAccess
-
-extern ECBase::ECString g_emptyString;
-
-extern unsigned int g_scriptVarTemplateSVI1;
-
-extern unsigned int g_scriptVarTemplateSVF1;
-
-extern unsigned int g_scriptVarTemplateSVS1;
-
-extern unsigned int g_scriptVarTemplateSVO1;
-
-extern unsigned int g_scriptVarTemplateSVR1;
-
-// the cursor of ECList::front is built by a call (0x005389F0)
-template __declspec(noinline) std::pair<std::list<ECFileAccess::DirectoryEntry>::iterator, bool>::pair();
-
-extern "C" __int64 __cdecl _time64(__int64 *timer);
-
-static __forceinline void AddMetaField(Gff4::Template &t, unsigned id, unsigned k)
-{
-    t.AddField(id, k);
-}
-
 static __forceinline void AddFieldInline(Gff4::Template &tmpl, unsigned int id, unsigned int value)
 {
     tmpl.AddField(id, Gff4::FieldType(value));
@@ -392,51 +236,6 @@ static __forceinline void Field(Gff4::Template &t, unsigned int id)
 {
     t.AddField(id, Gff4::FieldType(0xe));
 }
-
-__forceinline ECFileAccess::DirectoryEntry::DirectoryEntry() : lastWriteTime(0), fileSize(0), isDirectory(false)
-{
-}
-
-template <> ECFileAccess::DirectoryEntry &ECBase::ECList<ECFileAccess::DirectoryEntry>::front();
-
-template __declspec(noinline) void std::list<ECFileAccess::DirectoryEntry>::clear();
-
-namespace Gff4
-{
-unsigned int __cdecl DefineModuleStruct(RootedFile *file);
-
-unsigned int __cdecl DefinePlayerStruct(void *builder);
-
-} // namespace Gff4
-
-#include "CreatureProperties.h"
-#include <intrin.h>
-
-namespace ECBase
-{
-template <> __forceinline void ECDynArrayResizeDefault(std::vector<unsigned short> &v, unsigned int n)
-{
-    v.resize(n);
-}
-
-} // namespace ECBase
-
-extern const double DAT_00ADE210;
-
-static __forceinline void AddSaveField(Gff4::Template *saveTemplate, unsigned int id)
-{
-    saveTemplate->AddField(id, Gff4::FieldType(0xa000ffff));
-}
-
-// The out-of-line element accessor (ECDynArray<CreatureProperty*>::At
-// 0x00642E20), dereferenced.
-static __forceinline CreatureProperty *PropertyAt(ECBase::ECDynArray<CreatureProperty *> &properties,
-                                                  unsigned int index)
-{
-    return *static_cast<CreatureProperty **>(properties.At(index));
-}
-
-#include "TwoDimArrayCache/Entry.h"
 
 // FUNCTION: 0x00424090
 __declspec(noinline) void CAppearance::SetUnk54(unsigned int value)
@@ -782,9 +581,6 @@ bool CAppearance::HeadPartName(ECBase::ECString *out, unsigned char part)
     out->Assign(L"");
     return false;
 }
-
-// Compile the helper in the two call contexts used by CopyNeckTintToBody.
-void EmitCopyTintBlockToTintMaskColors(Graphics::IRenderableNode **nodes, unsigned int count, TintBlock *tintBlock);
 
 // FUNCTION: 0x007481A0
 void __thiscall TintBlock::CopyColors(void *, TintBlock *d, TintBlock *s)
@@ -1361,11 +1157,19 @@ bool TintFile::Load(TintBlock *block, ECBase::ECString *name)
             view.size = size;
             if (view.IsValid())
             {
+                struct Float4Buf
+                {
+                    float x, y, z, w;
+                };
+                struct __declspec(align(16)) Vec4Buf
+                {
+                    float x, y, z, w;
+                };
                 struct Locals
                 {
                     Gff4::StructReader reader;
-                    Math::Float4 one;
-                    Math::Vector4f out;
+                    Float4Buf one;
+                    Vec4Buf out;
                 } locals;
                 view.GetRootStructReader(&locals.reader);
 

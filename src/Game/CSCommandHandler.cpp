@@ -2,17 +2,12 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GamePCH.h"
-#include "Command.h"
 #include "CSCommandHandler.h"
 #include "CCItem.h"
 #include "CClientExoApp.h"
-#include "CResGFF.h"
 #undef GetObject // windows.h (through CResGFF.h's Resources.h) maps it to
                  // GetObjectA; the member is CDataArrays::GetObject
-#include "LocString.h"
-#include "Gff4/Template.h"
 #include "Gff4/RootedFile.h"
-#include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
 
 extern CRules *g_rules;
@@ -22,7 +17,6 @@ static __forceinline void AddSaveField(Gff4::Template &t, unsigned int id, unsig
     t.AddField(id, Gff4::FieldType(word));
 }
 
-#include "SubAction.h"
 #include "CCPlaceable.h"
 #include "CCArea.h"
 #include "CCCombatData.h"
@@ -35,7 +29,6 @@ static __forceinline void AddSaveField(Gff4::Template &t, unsigned int id, unsig
 #include "GroupHostility.h"
 #include "GdaTables.h"
 #include "LookAt.h"
-#include "CProjectileManager.h"
 #include "GameModeController.h"
 #include "CameraControllerExplore.h"
 #include "WideStringStream.h"
@@ -795,7 +788,10 @@ int CSCommandHandler::InteractStart(Command *command, CCObject *volatile ownerAr
         CClientExoApp *app = g_clientExoApp;
         unsigned int id = data->GetObject(0);
         CCPlaceable *pl = app->GetPlaceableById(id);
-        Math::Vector4f position, facing;
+        struct __declspec(align(16)) Vec4Buf
+        {
+            float x, y, z, w;
+        } position, facing;
         position.x = 0.0f;
         position.y = 0.0f;
         position.z = 0.0f;
@@ -811,16 +807,17 @@ int CSCommandHandler::InteractStart(Command *command, CCObject *volatile ownerAr
         }
         if (placed)
         {
-            float distance = Math::Vector4f::Distance2D(&position, &object->position);
+            float distance =
+                Math::Vector4f::Distance2D(reinterpret_cast<const Math::Vector4f *>(&position), &object->position);
             if ((double)distance > (double)object->PersonalSpace())
             {
                 CDataArrays *a = new CDataArrays();
                 a->SetFloat(0, 0.1f);
                 a->SetFloat(1, 0.0f);
-                a->SetVector(0, &position);
+                a->SetVector(0, reinterpret_cast<Math::Vector4f *>(&position));
                 object->AddSubAction(0x0e, a, 0, 0, 0);
                 CDataArrays *b = new CDataArrays();
-                b->SetVector(0, &facing);
+                b->SetVector(0, reinterpret_cast<Math::Vector4f *>(&facing));
                 object->AddSubAction(0x2a, b, 0, 0, 0);
             }
             goto copyAction;

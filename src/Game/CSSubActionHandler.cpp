@@ -62,17 +62,23 @@ extern CRules *g_rules;
 
 extern const float DAT_00B21168;
 
+struct __declspec(align(16)) AlignedVec4
+{
+    union {
+        struct
+        {
+            float x, y, z, w;
+        };
+        __m128 v;
+    };
+};
+
 // Local stack-frame and vector layout helpers (not game classes)
 struct __declspec(align(16)) JumpVectors
 {
-    Math::Vector4f facing, pos, outPos, d;
-    Math::Vector4f scaleDefault, normalPlaceable, scaleCreature, nearest;
-    Math::Vector4f normalCreature, normalDefault;
-};
-
-struct __declspec(align(16)) AlignedVec4
-{
-    float x, y, z, w;
+    AlignedVec4 facing, pos, outPos, d;
+    AlignedVec4 scaleDefault, normalPlaceable, scaleCreature, nearest;
+    AlignedVec4 normalCreature, normalDefault;
 };
 
 struct PlainVec3
@@ -121,12 +127,12 @@ struct ClipArgs
     int rowId;           // 0x0c
     unsigned char zeroB; // 0x10
     unsigned char p11, p12, p13;
-    float f2;                                 // 0x14
-    float f0;                                 // 0x18
-    int pad1C;                                // 0x1c
-    __declspec(align(16)) Math::Vector4f vec; // 0x20
-    unsigned char b1;                         // 0x30
-    unsigned char b2;                         // 0x31
+    float f2;                              // 0x14
+    float f0;                              // 0x18
+    int pad1C;                             // 0x1c
+    __declspec(align(16)) AlignedVec4 vec; // 0x20
+    unsigned char b1;                      // 0x30
+    unsigned char b2;                      // 0x31
     unsigned char p32, p33;
     int reserved34; // 0x34
     float zf;       // 0x38
@@ -377,115 +383,10 @@ static inline double MaxD(double a, double b)
 class CCParty;
 
 #include "CSCommandHandler.h"
-#include "LodManager.h"
-#include "CVirtualMachine.h"
-#include "VfxManager.h"
-#include "Eclipse/IGraphicsInternal.h"
-
-extern Eclipse::IGraphicsInternal *g_graphics;
-
-extern CClientOptions *g_ClientOptions;
-
-extern const unsigned char DAT_00B59407;
-
-extern unsigned char g_objectGlowEnabled;
-
-#include "WideStringStream.h"
-
-template __declspec(noinline)
-WideStringStream &WideStringStream::operator<< <unsigned long>(unsigned long); // 0x00705A30
-
-namespace
-{
-class ScopedVisualEffectParams : public VisualEffectParams
-{
-  public:
-    ScopedVisualEffectParams()
-    {
-        f0 = 0;
-        owner = -1;
-        scale = 1.0f;
-        tint = 0;
-    }
-    ~ScopedVisualEffectParams()
-    {
-        ReleaseTint();
-    }
-};
-
-} // namespace
-
-extern "C" void __cdecl _invalid_parameter_noinfo();
-
-namespace Lod
-{
-unsigned char __cdecl IsModelLevelAtMost2(void *object);
-
-}
-
-extern LodManager g_lodManager;
-
-typedef ECBase::ECList<Command *>::Cursor CommandCursor;
-
-namespace std
-{
-template __declspec(noinline) void list<unsigned int>::pop_front();
-
-} // namespace std
-
-bool IsLogSuppressed();
-
-namespace std
-{
-template __declspec(noinline) void list<SubAction *>::push_front(SubAction *const &);
-
-template __declspec(noinline) void list<SubAction *>::push_back(SubAction *const &);
-
-} // namespace std
-
-void *operator new(unsigned int size);
-
-void operator delete(void *p);
 
 extern CClientExoApp *g_clientExoApp;
 
-extern CVirtualMachine *g_pVirtualMachine;
-
 extern "C" __declspec(noalias) void __cdecl _invalid_parameter_noinfo();
-
-extern ECBase::ECString g_emptyString;
-
-template __declspec(noinline) __declspec(noalias) std::pair<std::list<Command *>::iterator, bool>::pair();
-
-template <> __declspec(noalias) Command **ECBase::ECList<Command *>::GetFirst(Cursor *cursor);
-
-template <> __declspec(noalias) Command **ECBase::ECList<Command *>::GetNext_0xC(Cursor *cursor);
-
-static __forceinline Command *&ReadCurrentCommand(Core::ListQueue<Command *> &queue,
-                                                  const ECBase::ECList<Command *>::Cursor *__restrict position)
-{
-    if (position->second)
-    {
-        return *position->first;
-    }
-    return queue.defaultValue;
-}
-
-template <class T> __forceinline void DeleteAndClear(T *&ptr)
-{
-    if (ptr)
-    {
-        delete ptr;
-        ptr = 0;
-    }
-}
-
-__forceinline int MaxInt(int a, int b)
-{
-    return a < b ? b : a;
-}
-
-template __declspec(noinline) std::pair<std::list<SubAction *>::iterator, bool>::pair();
 
 typedef std::map<unsigned int, std::pair<unsigned int, unsigned int> > CombatPickMap;
 
@@ -802,7 +703,7 @@ inline __declspec(noinline) int MovementController::HasAlternatePath()
 // FUNCTION: 0x007A23C0
 void MovementController::SetDesiredDirection(void *vector)
 {
-    Math::Float4 tmp;
+    AlignedVec4 tmp;
     __m128 *p = (__m128 *)Vector3::Normalized((Vector3 *)&tmp, (const Vector3 *)vector);
     _mm_store_ps((float *)&movementDirection, *p);
 }
@@ -1754,7 +1655,8 @@ int CSSubActionHandler::JumpToObject(SubAction *subAction, CCObject *owner)
         v.outPos.x = 0.0f;
         v.outPos.y = 0.0f;
         v.outPos.z = 0.0f;
-        int ok = area->GetSafeLocation(&v.pos, 5.0f, creature->Movement(), 0, &v.outPos, true, 1, 0.0f);
+        int ok = area->GetSafeLocation(reinterpret_cast<Math::Vector4f *>(&v.pos), 5.0f, creature->Movement(), 0,
+                                       reinterpret_cast<Math::Vector4f *>(&v.outPos), true, 1, 0.0f);
         if (ok != 1)
             return -1;
         ((EffectsHolder *)(SEffectsHolder *)creature)->RemoveSyncEffects();
@@ -1762,9 +1664,10 @@ int CSSubActionHandler::JumpToObject(SubAction *subAction, CCObject *owner)
         creature->syncAlign.StopPartnerRate();
         if (area == creature->GetArea())
         {
-            creature->SetPosition(&v.outPos, false);
+            creature->SetPosition(reinterpret_cast<Math::Vector4f *>(&v.outPos), false);
             creature->SetOrientation((const __m128 *)&v.facing);
-            creature->ReattachAreasOfEffect(&v.outPos, area->CGameObject_data.Get());
+            creature->ReattachAreasOfEffect(reinterpret_cast<Math::Vector4f *>(&v.outPos),
+                                            area->CGameObject_data.Get());
             return 1;
         }
         CCPlayer *player = g_clientExoApp->player;
@@ -1791,7 +1694,7 @@ int CSSubActionHandler::JumpToObject(SubAction *subAction, CCObject *owner)
                 return -1;
             }
         }
-        creature->SetLocation(area, &v.outPos, 0);
+        creature->SetLocation(area, reinterpret_cast<Math::Vector4f *>(&v.outPos), 0);
         return 1;
     }
     return -3;
@@ -2397,11 +2300,7 @@ bool CSSubActionHandler::ChooseAwayGoal(CCArea *area, CCCreature *creature, Math
     static unsigned int s_randomSeed;
     const Math::Vector4f &position = creature->position;
     int rightAngle;
-    __declspec(align(16)) struct
-    {
-        Vector3 v;
-        float w;
-    } direction;
+    AlignedVec4 direction;
     {
         // Flat direction from the place to the creature; standing on the place,
         // start from a random angle instead.
@@ -2419,7 +2318,7 @@ bool CSSubActionHandler::ChooseAwayGoal(CCArea *area, CCCreature *creature, Math
             int random = (int)(s_randomSeed >> 16 & 0x7fff);
             rightAngle = random - random / 720 * 720 - 360;
         }
-        Vector3::Normalized(&direction.v, (const Vector3 *)&away);
+        Vector3::Normalized(reinterpret_cast<Vector3 *>(&direction), (const Vector3 *)&away);
     }
 
     MovementPath *path = creature->Movement();
@@ -2445,16 +2344,14 @@ bool CSSubActionHandler::ChooseAwayGoal(CCArea *area, CCCreature *creature, Math
     for (int angle = random - random / 20 * 20 - 10; angle <= 170; angle += step)
     {
         {
-            __declspec(align(16)) struct
-            {
-                Vector3 v;
-                float w;
-            } rotatedBuf;
-            Vector3::RotateAboutAxis(&rotatedBuf.v, &direction.v, reinterpret_cast<const Vector3 *>(&Vector3f::UnitZ()),
+            AlignedVec4 rotatedBuf;
+            Vector3::RotateAboutAxis(reinterpret_cast<Vector3 *>(&rotatedBuf),
+                                     reinterpret_cast<const Vector3 *>(&direction),
+                                     reinterpret_cast<const Vector3 *>(&Vector3f::UnitZ()),
                                      (float)((rightAngle + angle) * 0.017453279346227646));
             Math::Vector4f point;
             point.v = (Vector3f(place->v) +
-                       Vector3f(rotatedBuf.v.x * distance, rotatedBuf.v.y * distance, rotatedBuf.v.z * distance))
+                       Vector3f(rotatedBuf.x * distance, rotatedBuf.y * distance, rotatedBuf.z * distance))
                           .simd;
             if (path->IsFree(&point, areaId, 0, relaxed))
             {
@@ -2478,16 +2375,14 @@ bool CSSubActionHandler::ChooseAwayGoal(CCArea *area, CCCreature *creature, Math
         }
         if (angle > 5)
         {
-            __declspec(align(16)) struct
-            {
-                Vector3 v;
-                float w;
-            } rotatedBuf;
-            Vector3::RotateAboutAxis(&rotatedBuf.v, &direction.v, reinterpret_cast<const Vector3 *>(&Vector3f::UnitZ()),
+            AlignedVec4 rotatedBuf;
+            Vector3::RotateAboutAxis(reinterpret_cast<Vector3 *>(&rotatedBuf),
+                                     reinterpret_cast<const Vector3 *>(&direction),
+                                     reinterpret_cast<const Vector3 *>(&Vector3f::UnitZ()),
                                      (float)((leftAngle - angle) * 0.017453279346227646));
             Math::Vector4f point;
             point.v = (Vector3f(place->v) +
-                       Vector3f(rotatedBuf.v.x * distance, rotatedBuf.v.y * distance, rotatedBuf.v.z * distance))
+                       Vector3f(rotatedBuf.x * distance, rotatedBuf.y * distance, rotatedBuf.z * distance))
                           .simd;
             if (path->IsFree(&point, areaId, 0, relaxed))
             {
@@ -2597,13 +2492,9 @@ void __cdecl CSSubActionHandler::ComputeClipPlacement(void *actor, void *clipReq
                     q = Quaternion::FromYawPitchRoll(-angleTarget, 0.0f, 0.0f);
                     turn = angleAttack;
                 }
-                __declspec(align(16)) struct
-                {
-                    Vector3 v;
-                    float w;
-                } rotated;
-                Quaternion::RotateVector(&rotated.v, &q, (const Vector3 *)&facing);
-                Vector3f scaled(rotated.v.x * distance, rotated.v.y * distance, rotated.v.z * distance);
+                AlignedVec4 rotated;
+                Quaternion::RotateVector(reinterpret_cast<Vector3 *>(&rotated), &q, (const Vector3 *)&facing);
+                Vector3f scaled(rotated.x * distance, rotated.y * distance, rotated.z * distance);
                 outPos = Vector3f(_mm_add_ps(pos.simd, scaled.simd));
                 out->hasTargetPosition = true;
                 out->targetYaw = VecToAngle(-facing) + turn;
@@ -2647,14 +2538,11 @@ void __cdecl CSSubActionHandler::ComputeClipPlacement(void *actor, void *clipReq
     }
     if (clip->f2 > 0.000001f)
     {
-        __declspec(align(16)) struct
-        {
-            Vector3 v;
-            float w;
-        } r;
-        Quaternion::RotateVector(&r.v, &Quaternion::FromYawPitchRoll(out->targetYaw, 0.0f, 0.0f), Vector3::UnitY());
+        AlignedVec4 r;
+        Quaternion::RotateVector(reinterpret_cast<Vector3 *>(&r),
+                                 &Quaternion::FromYawPitchRoll(out->targetYaw, 0.0f, 0.0f), Vector3::UnitY());
         float d = clip->f2;
-        outPos = outPos - Vector3f(r.v.x * d, r.v.y * d, d * r.v.z);
+        outPos = outPos - Vector3f(r.x * d, r.y * d, d * r.z);
         out->hasTargetPosition = true;
     }
     if (clip->zeroB != 0)

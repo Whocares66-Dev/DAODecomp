@@ -2,47 +2,11 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GamePCH.h"
-#include "WeaponSetRecord.h"
-#include "CombatTreeSetRecord.h"
 #include "CCCombatData.h"
 #include "CClientExoApp.h"
 #include "CCItem.h"
-#include "CCObject.h"
-#include "CGameEffect.h"
-#include "Equipment.h"
 #include "StringPairEntry.h"
-#include "ThreatEntry.h"
-#include "ECBase/ECDynArrayOps.h"
 // Script backend entry points on their owning classes.
-#include "ECBase/ECDynArray.h"
-#include "ECBase/ECString.h"
-#include "CAppearance.h"
-#include "CCCreature.h"
-#include "CCCreatureStats.h"
-#include "CCPlayer.h"
-#include "CItem.h"
-#include "CommandParameterBlock.h"
-#include "CRules.h"
-#include "CScriptLocation.h"
-#include "Command.h"
-#include "CooldownEntry.h"
-#include "CooldownManager.h"
-#include "CreatureAbilities.h"
-#include "EclipseGame.h"
-#include "GUI/GUILoading.h"
-#include "MessageRegistry.h"
-#include "OnlineFeatures.h"
-#include "QuickslotEntry.h"
-#include "ScriptVariableTable.h"
-#include "SetFullScreenGUIMessage.h"
-#include "SlotItemLocation.h"
-#include "WorldMap.h"
-#include <intrin.h>
-#include <xmmintrin.h>
-#include "SmartData/Attribute.h"
-#include "CCParty.h"
-#include "CVirtualMachine.h"
-#include "ClientScriptCommand.h"
 #pragma intrinsic(_ReadWriteBarrier)
 
 extern const int DAT_00B5940C;

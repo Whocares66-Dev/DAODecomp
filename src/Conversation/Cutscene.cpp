@@ -6,7 +6,6 @@
 #include "PCH/GamePCH.h"
 #include "EC/Cutscene/Actor/ClipRecord.h"
 #include "Bezier.h"
-#include <math.h>
 
 static __forceinline float CubicCoordinate(const float points[4][2], unsigned int coordinate, float s)
 {
@@ -20,46 +19,17 @@ static __forceinline float CubicCoordinate(const float points[4][2], unsigned in
 }
 
 #include "Renderer/LightManagerDefault.h"
-#include "SmartData/Attribute.h"
 #include "CProjectileManager.h"
-#include "CutscenePlayer.h"
-#include <vector>
-#include <algorithm>
-#include <functional>
-#include <xmmintrin.h>
-#include <intrin.h>
 #pragma intrinsic(_WriteBarrier)
-#include "Core/Vector.h"
-#include "Core/ListQueue.h"
-#include "Map.h"
-#include "ECBase/ECDynArray.h"
-#include "ECBase/ECString.h"
-#include "EC/Cutscene/Actor.h"
-#include "EC/Cutscene/Actor/Action.h"
-#include "EC/Cutscene/Curve.h"
+#pragma intrinsic(fabs)
 #include "EC/ChunkManager.h"
 #include "Gff4/GenericRef.h"
 #include "Conversation.h"
-#include "Resources.h"
 #include "SoundManager.h"
 #include "MusicController.h"
 #include "Stage.h"
-#include "Quaternion.h"
-#include "Math/Vector3.h"
-#include "Math/Vector4f.h"
-#include "CGameObject.h"
-#include "CCObject.h"
-#include "CCCreature.h"
-#include "CCParty.h"
 #include "CCArea.h"
 #include "CClientExoApp.h"
-#include "Eclipse/IGraphicsInternal.h"
-#include "Graphics/ISceneInstance.h"
-#include "Graphics/ICamera.h"
-#include "Graphics/IBaseObject.h"
-#include "Graphics/IAnimatable.h"
-#include "Graphics/IRenderable.h"
-#include "GraphicsStructures/Object.h"
 #include "EclipseGame.h"
 #include "LodManager.h"
 #include "IGUISystem.h"
@@ -103,26 +73,11 @@ extern const unsigned int DAT_00AF046C;
 #include "EC/Cutscene/Actor/ActionSpeakLine.h"
 #include "EC/Cutscene/Actor/ActionTogglePhysics.h"
 #include "CRoom.h"
-#include "AnimBase.h"
 #include "AnimModelLods.h"
 #include "Animation/AnimationTree.h"
 #include "GraphicsStructures/ObjectNodePointLight.h"
-#include "FacialAnimation/IFaceAnimatable.h"
-#include "FacialAnimation/FacialAnimationPlayer.h"
 #include "Physics/IPhysicsScene.h"
 #include "Pathfinding/World.h"
-#include "Math/CollisionOutputParameter.h"
-#include "Math/VectorUA4f.h"
-#include "Gff4/Field.h"
-#include "Gff4/TemplateView.h"
-#include "Gff4/StructReader.h"
-#include "LookAt.h"
-#include "CRules.h"
-#include "CAppearance.h"
-#include "SoundEmitter.h"
-#include "WStringMap.h"
-#include <list>
-#include <map>
 #pragma intrinsic(_ReadWriteBarrier)
 
 extern CClientExoApp *g_clientExoApp;
@@ -339,8 +294,6 @@ __forceinline EC::Cutscene::Actor::Action *&ECBase::ECDynArray<EC::Cutscene::Act
 
 void operator delete(void *p);
 
-#include <stddef.h>
-
 namespace
 {
 typedef EC::Cutscene::Actor::ActionSound StdLayoutPlayMovie;
@@ -408,9 +361,6 @@ class TemplateRef
 
 } // namespace Gff4
 
-#include "SoundEventInstance.h"
-#include "WStringArray.h"
-
 void __stdcall __ehvec_ctor(void *ptr, unsigned int size, int count, void(__thiscall *ctor)(void *),
                             void(__thiscall *dtor)(void *));
 
@@ -420,8 +370,6 @@ void operator delete[](void *p);
 
 void __stdcall __ehvec_dtor(void *ptr, unsigned int size, int count, void(__thiscall *dtor)(void *));
 
-#include "ECMemory/ECMemory.h"
-#include <new>
 #include "ECLog.h"
 #include "EngineServices.h"
 #include "FacialAnimation/FacialAnimationManager.h"
@@ -481,10 +429,6 @@ typedef char StdOffset0_loc68[offsetof(StdLayoutClass2, loc68) == 0x68 ? 1 : -1]
 
 } // namespace
 
-#include "Gff4/ImageView.h"
-#include "Gff4/ListReader.h"
-#include <string>
-
 typedef std::wstring WideString;
 
 namespace Gff4
@@ -495,15 +439,11 @@ __declspec(noinline) float ReadFloat(void *base, int fieldOffset);
 
 } // namespace Gff4
 
-#include "DoubleArray.h"
-
 namespace ECMemory
 {
 void __cdecl Free(void *p);
 
 }
-
-#include "Core/PointerArray.h"
 
 typedef std::vector<float *> NoiseVector;
 
@@ -556,8 +496,6 @@ static __forceinline void Sample(Math::Vector4f &v, EC::Cutscene::Curve *&x, EC:
     v.z = c;
 }
 
-#include "FixedArray.h"
-
 extern ECBase::ECString g_emptyWString;
 
 struct __declspec(align(16)) Quad
@@ -565,10 +503,9 @@ struct __declspec(align(16)) Quad
     float x, y, z, w;
 };
 
-struct __declspec(align(16)) QuatPair
+struct UnalignedQuad
 {
-    float x[4];
-    float y[4];
+    float x, y, z, w;
 };
 
 namespace Gff4
@@ -648,9 +585,6 @@ class CCParty;
 
 class CClientExoApp;
 
-#include <fvec.h>
-#include <wchar.h>
-
 static __forceinline Gff4::ListReader GetList(Gff4::StructReader &reader, Gff4::Field *field)
 {
     Gff4::ListReader result;
@@ -693,20 +627,10 @@ __forceinline Gff4::ListReader GetList(Gff4::StructReader *reader, Gff4::Field *
     return r;
 }
 
-#include <stdlib.h>
-
 // From src/Conversation/0x00A3C030_CutsceneShake_FillRandom.cpp
 // Candidate for 0x00A3C030 CutsceneShake_FillRandom.
 
 int __cdecl rand();
-
-#include <string.h>
-
-static __forceinline void Accumulate(float *dest, double value)
-{
-    value += *dest;
-    *dest = static_cast<float>(value);
-}
 
 namespace EC
 {
@@ -730,7 +654,6 @@ void __cdecl _invalid_parameter_noinfo();
 #include "Renderer/FBEclipseResource.h"
 #include "Renderer/FBFloat32Resource.h"
 #include "Renderer/FBVector4fResource.h"
-#include "Renderer/FrameBufferEffect.h"
 #undef FindResource
 #pragma intrinsic(_ReadBarrier)
 
@@ -826,9 +749,6 @@ static __forceinline void Place(EC::Cutscene::Actor *a, const Math::Vector4f &v,
     a->SetStagePlace(&v, flag);
 }
 
-#include "EC/Cutscene/ActorMember168Core.h"
-#include "EC/Cutscene/ActorMember168.h"
-
 // Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
 template __declspec(noinline) void std::list<void *>::push_back(void *const &);
 
@@ -842,13 +762,6 @@ template <> __forceinline void ECDynArrayResizeDefault(std::vector<Math::Collisi
 } // namespace ECBase
 
 #include "CCModule.h"
-#include "Gff4/Block.h"
-#include "Gff4/ListPtr.h"
-#include "LocString.h"
-#include "SEffectsHolder.h"
-#include "ScriptVariableTable.h"
-#include "ScriptVariableKey.h"
-#include <cstring>
 
 template <class T> void Core::Vector::VectorReserveIfLarger(unsigned int size)
 {
@@ -871,8 +784,6 @@ template <class T> T *__fastcall VectorBackOrDefault(std::vector<T> *times);
 
 // The tag's character at i, or its terminator when the tag is shorter (the same clamp as
 // ECString::_Ptr_at_clamped 0x00403E00).
-
-template __declspec(noinline) void std::vector<EC::Cutscene::Curve *>::resize(unsigned int);
 
 extern const unsigned int DAT_00AF0468;
 
@@ -1069,30 +980,6 @@ static __forceinline ParameterValue *ParamAtTarget(ECBase::ECDynArray<ParameterV
     return &ECBase::ECDynArray<ParameterValue>::s_default;
 }
 
-typedef Map<int, ECBase::ECDynArray<void *> *> TeamMap;
-
-inline void PushBackUnique(ECBase::ECDynArray<unsigned int> &v, unsigned int value)
-{
-    if (v.IndexOf(value) == -1)
-        v.push_back(value);
-}
-
-__forceinline int GetLocalIntHelper(ScriptVariableTable *sb, unsigned int index)
-{
-    int key[2] = {0, (int)index};
-    return sb->ForScript_GetLocalInt((const ScriptVariableKey *)key);
-}
-
-__forceinline SmartData::Attribute<unsigned int, ObjectIDMemberLookup> *GetPartyLeader(CCParty *party)
-{
-    return &party->leader;
-}
-
-__forceinline bool ContainsUInt(ECBase::ECDynArray<unsigned int> &v, unsigned int value)
-{
-    return v.VectorContains(value);
-}
-
 // From src/Conversation/0x007CCD70_EC_Cutscene_Actor_ClipRecord_ClipRecord.cpp
 // FUNCTION: 0x007CCD70
 EC::Cutscene::Actor::ClipRecord::ClipRecord(const ECBase::ECString &n, const ECBase::ECString &clipName, float start,
@@ -1116,7 +1003,7 @@ float __cdecl Bezier::SolveParameter(const float points[4][2], float t)
         ++iterations;
         mid = (hi - lo) * 0.5 + lo;
         float err = CubicCoordinate(points, 0, mid) - t;
-        if (fabsf(err) <= 1e-05f)
+        if ((float)fabs((double)err) <= 1e-05f)
         {
             break;
         }
@@ -1355,7 +1242,7 @@ void EC::Cutscene::Actor::ActionPlayAnimation::Reset()
 // FUNCTION: 0x007CD360
 void EC::Cutscene::Actor::ActionPlayAnimation::ResetAppliedGad()
 {
-    __declspec(align(16)) Math::Vector4f zero;
+    Quad zero;
     zero.x = 0.0f;
     zero.y = 0.0f;
     zero.z = 0.0f;
@@ -1390,12 +1277,15 @@ void EC::Cutscene::Actor::ActionSetFog::Reset()
 // FUNCTION: 0x007CD400
 void SoundEmitter::SetFromRotation(const Quaternion *quat)
 {
-    __declspec(align(16)) Vector3 up(0.0f, 1.0f, 0.0f);
-    Math::Vector4f r;
-    Quaternion::RotateVector(&r, quat, &up);
+    Quad up;
+    up.x = 0.0f;
+    up.y = 1.0f;
+    up.z = 0.0f;
+    Quad r;
+    Quaternion::RotateVector(reinterpret_cast<Vector3 *>(&r), quat, reinterpret_cast<const Vector3 *>(&up));
     if (Vector3::NotEquals(reinterpret_cast<const Vector3 *>(&direction), reinterpret_cast<const Vector3 *>(&r)))
     {
-        direction.v = r.v;
+        direction.v = *(__m128 *)&r;
         dirty = 1;
     }
 }
@@ -2322,19 +2212,22 @@ void EC::Cutscene::Actor::SetModelPlace(Math::Vector4f *arg, unsigned char store
 float *EC::Cutscene::Actor::GetStageLocalPosition(float *out)
 {
     const Math::Vector4f *st = &player->stagePosition;
-    Quaternion inv;
+    Quad inv;
     const Math::Vector4f *pos = &static_cast<const Math::Vector4f &>(GetPosition());
-    Math::Vector4f diff;
+    Quad diff;
     _mm_store_ps(&diff.x, _mm_sub_ps(pos->v, _mm_load_ps(&st->x)));
-    Quaternion::RotateVector((Vector3 *)out, player->stageOrientation.Conjugate(&inv), (const Vector3 *)&diff);
+    Quaternion::RotateVector((Vector3 *)out, player->stageOrientation.Conjugate(reinterpret_cast<Quaternion *>(&inv)),
+                             (const Vector3 *)&diff);
     return out;
 }
 
 // FUNCTION: 0x007CF6B0
 void EC::Cutscene::Actor::SetStageLocalOrientation(const Quaternion &orientation, bool storeBase)
 {
-    Quaternion product;
-    SetOrientation(*Quaternion::Multiply(&product, player->stageOrientation, orientation), storeBase);
+    UnalignedQuad product;
+    SetOrientation(
+        *Quaternion::Multiply(reinterpret_cast<Quaternion *>(&product), player->stageOrientation, orientation),
+        storeBase);
 }
 
 // FUNCTION: 0x007CF6F0
@@ -3056,8 +2949,9 @@ void EC::Cutscene::Actor::ActionPlayAnimation::UndoAppliedGad()
             *(__m128 *)&local40 = _mm_sub_ps(*(__m128 *)pfVar1, gad.v);
             actor->SetStagePlace((const Math::Vector4f *)&local40, 0);
         }
-        Quaternion product;
-        actor->SetStageLocalOrientation(*Quaternion::Multiply(&product, actor->GetStageLocalOrientation(),
+        UnalignedQuad product;
+        actor->SetStageLocalOrientation(*Quaternion::Multiply(reinterpret_cast<Quaternion *>(&product),
+                                                              actor->GetStageLocalOrientation(),
                                                               *appliedGadRotation.Conjugate((Quaternion *)&local30)),
                                         false);
         ResetAppliedGad();
@@ -3146,11 +3040,11 @@ void EC::Cutscene::Actor::ActionDrawWeapon::Reset()
 // FUNCTION: 0x007D1280
 void EC::Cutscene::Actor::ActionAutoAdjustHeight::Update(float dt, float tLocal)
 {
-    Math::Vector4f tmp;
+    Quad tmp;
     float *p = this->actor->GetStageLocalPosition(&tmp.x);
-    Math::Vector4f r;
+    Quad r;
     _mm_store_ps(&r.x, _mm_add_ps(*(__m128 *)&this->data.field_0x30, *(__m128 *)p));
-    this->actor->SetStagePlace(&r, 0);
+    this->actor->SetStagePlace(reinterpret_cast<const Math::Vector4f *>(&r), 0);
 }
 
 // From src/Conversation/0x007D18A0_Stage_GetPlaceCount.cpp
@@ -4818,13 +4712,13 @@ char CutscenePlayer::AreResourcesLoaded()
     unsigned int index = 0;
     while (index < preloads.size())
     {
-        if (preloads.GetOrDefault(index)->State() != 2)
+        if (preloads[index].State() != 2)
         {
             if ((flags & 1) == 0)
             {
                 return 0;
             }
-            if (!Resources::WaitLoaded(preloads.GetOrDefault(index)))
+            if (!Resources::WaitLoaded(&preloads[index]))
             {
                 preloads.SwapRemoveAt(index);
                 state = 6;
@@ -5509,7 +5403,7 @@ void EC::Cutscene::Actor::Advance(float dt, float t, bool flag)
 {
     animationWeightSum = 0.0f;
     hasClipTravelTransform = 0;
-    __declspec(align(16)) Math::Vector4f zero;
+    Quad zero;
     *(volatile float *)&zero.x = 0.0f;
     zero.y = 0.0f;
     zero.z = 0.0f;
