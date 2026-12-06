@@ -718,6 +718,7 @@ int D3DDriver::D3DTextureVolume::GetWidth()
 }
 
 // folded in the exe with NxConvexForceFieldShapeDesc::isValid (0x008A4B30)
+// FUNCTION: 0x008A4B30
 bool D3DDriver::D3DTextureCubeMap::HasDeviceTexture()
 {
     return deviceTexture ? true : false;

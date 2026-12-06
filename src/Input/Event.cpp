@@ -48,7 +48,7 @@ template <> inline __declspec(noinline) void ECBase::ECDynArray<Messages::Messag
     }
 }
 
-// FUNCTION: 0x008A4B30
+// Folded in the exe with NxConvexForceFieldShapeDesc::isValid (0x008A4B30).
 bool Renderer::GTextureD3D9Impl::IsDataValid() const
 {
     return d3dTexture ? true : false;

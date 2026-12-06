@@ -280,11 +280,6 @@ void Physics::PhysicsActor::SetUnk1C(void *value)
     node = static_cast<ISimulatableNode *>(value);
 }
 
-int Physics::PhysicsActor::GetUnk48()
-{
-    return unk48;
-}
-
 int Physics::PhysicsActor::Slot32()
 {
     return unk44;
@@ -853,18 +848,24 @@ Physics::PhysicsActor::PhysicsActor(int a, int b)
 }
 
 // FUNCTION: 0x0081F0D0
-bool Physics::PhysicsActor::IsKinematic()
+inline bool Physics::PhysicsActor::IsKinematic()
 {
     return unk40 == 1;
 }
 
 // FUNCTION: 0x0081F0E0
-bool Physics::PhysicsActor::IsStatic()
+inline bool Physics::PhysicsActor::IsStatic()
 {
     return unk40 == 2;
 }
 
 // FUNCTION: 0x0081F0F0
+inline int Physics::PhysicsActor::GetUnk48()
+{
+    return unk48;
+}
+
+// Folded with Physics::PhysicsActor::GetUnk48 (0x0081F0F0).
 int D3DDriver::D3DTexture2D::GetHeight()
 {
     return height;

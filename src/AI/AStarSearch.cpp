@@ -44,8 +44,6 @@ static __forceinline Pathfinding::AStarSearch::Node DefaultAStarNode()
     return node;
 }
 
-// FUNCTION: 0x0082BD10 clear
-
 // The heap sift routines pass an empty comparison functor in ECX.
 // FUNCTION: 0x00A52350
 __declspec(noinline) bool Pathfinding::AStarSearch::IsWorse::operator()(const Pathfinding::AStarSearch::Node &a,

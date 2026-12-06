@@ -89,7 +89,8 @@ void *Graphics::ISceneInstance::GetCamera()
 
 // From
 // src/Rendering/0x0086E110_D3DDriver_D3DGraphicsCapabilitiesDriver_Initialize.cpp
-// Built at startup (0x00AD3BF0).
+// FUNCTION: 0x00AD3BF0 `dynamic initializer for 's_adapterDescription''
+// FUNCTION: 0x00AD8C20 `dynamic atexit destructor for 's_adapterDescription''
 static ECBase::ECString s_adapterDescription;
 
 // FUNCTION: 0x0086E110

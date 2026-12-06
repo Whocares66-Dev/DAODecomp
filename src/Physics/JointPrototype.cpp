@@ -53,8 +53,6 @@ namespace nx_header_workaround
 
 void __cdecl operator delete(void *) throw();
 
-extern const float DAT_00B2740C;
-
 __forceinline void CopyMatrix(Math::Matrix4x4f *d, const Math::Matrix4x4f *s)
 {
     d->row[0] = s->row[0];
@@ -95,9 +93,6 @@ static __forceinline PhysicsActor *AsPhysicsActor(ActorRef *ref)
 }
 
 #define ToNxSpringDesc(ptr) (reinterpret_cast<const NxSpringDesc &>(ToNxVec3(ptr)))
-
-// Startup-constructed empty string preceding Physics::s_infinity (0x00C39AB4; init 0x00AD3810, atexit 0x00AD8A70).
-static ECBase::ECString s_physicsDefaultName;
 
 static const float s_infinity = std::numeric_limits<float>::infinity();
 
@@ -371,11 +366,11 @@ D6JointPrototype::D6JointPrototype()
     : xMotion(2), yMotion(2), zMotion(2), swing1Motion(2), swing2Motion(2), twistMotion(2),
       driveOrientation((InitializeDrives(this, false), true))
 {
-    static_cast<volatile int &>(projectionMode) = 0;
-    static_cast<volatile float &>(projectionDistance) = 0.1f;
-    static_cast<volatile int &>(field_0x1C0) = -1;
-    static_cast<volatile float &>(projectionAngle) = DAT_00B2740C;
-    static_cast<volatile float &>(gearRatio) = 1.0f;
+    projectionMode = 0;
+    projectionDistance = 0.1f;
+    field_0x1C0 = -1;
+    projectionAngle = 0.0872f;
+    gearRatio = 1.0f;
 }
 
 // FUNCTION: 0x00832650
@@ -395,7 +390,8 @@ D6JointPrototype::D6JointPrototype(const ECBase::ECString &name)
     static_cast<volatile int &>(xMotion) = 2;
     static_cast<volatile float &>(projectionDistance) = 0.1f;
     static_cast<volatile int &>(yMotion) = 2;
-    double limit = DAT_00B2740C;
+    _ReadWriteBarrier();
+    double limit = 0.0872f;
     static_cast<volatile int &>(zMotion) = 2;
     static_cast<volatile float &>(projectionAngle) = static_cast<float>(limit);
     static_cast<volatile int &>(swing1Motion) = 2;

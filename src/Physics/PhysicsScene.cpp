@@ -2321,6 +2321,8 @@ namespace Physics
 // The material table's operator[], out of line (CreateMaterial).
 // FUNCTION: 0x0082BC80 stdext::hash_map<unsigned int,Physics::MaterialPrototype *>::operator[]
 
+// FUNCTION: 0x0082BD10 stdext::_Hash<stdext::_Hmap_traits<unsigned int,Physics::MaterialPrototype *,ECBase::ECHashParams<unsigned int>,std::allocator<std::pair<unsigned int const ,Physics::MaterialPrototype *> >,0> >::clear
+
 // FUNCTION: 0x0082BE50 Physics::VariableSetPool<PhysicsNxActorVariableSet<NxMat34>>::VariableSetPool
 
 // FUNCTION: 0x0082BEE0 Physics::VariableSetPool<PhysicsNxActorVariableSet<NxMat34>>::Acquire
@@ -2751,31 +2753,31 @@ Physics::PhysicsScene::~PhysicsScene()
 }
 
 // FUNCTION: 0x0082D7B0
-void Physics::PhysicsScene::EnableSimulation()
+inline void Physics::PhysicsScene::EnableSimulation()
 {
     simulationEnabled = true;
 }
 
 // FUNCTION: 0x0082D7C0
-void Physics::PhysicsScene::DisableSimulation()
+inline void Physics::PhysicsScene::DisableSimulation()
 {
     simulationEnabled = false;
 }
 
 // FUNCTION: 0x0082D7D0
-bool Physics::PhysicsScene::IsSimulationEnabled()
+inline bool Physics::PhysicsScene::IsSimulationEnabled()
 {
     return simulationEnabled;
 }
 
 // FUNCTION: 0x0082D7E0
-bool Physics::PhysicsScene::IsStaticPhysicsLoaded()
+inline bool Physics::PhysicsScene::IsStaticPhysicsLoaded()
 {
     return staticPhysicsLoaded;
 }
 
 // FUNCTION: 0x0082D7F0
-void Physics::PhysicsScene::Step()
+inline void Physics::PhysicsScene::Step()
 {
     Simulate();
     FetchResults();
@@ -3403,8 +3405,8 @@ Physics::PhysicsActorPairFiltering Physics::PhysicsScene::s_actorPairFiltering;
 Physics::VariableSetPool<Physics::PhysicsNxActorVariableSet<NxMat34> > Physics::PhysicsScene::s_nxMat34VariableSetPool(
     30);
 
-Physics::VariableSetPool<Physics::PhysicsNxClothVariableSet<float> > Physics::PhysicsScene::
-    s_nxClothFloatVariableSetPool(30);
+Physics::VariableSetPool<Physics::PhysicsNxActorVariableSet<NxQuat> > Physics::PhysicsScene::s_nxQuatVariableSetPool(
+    30);
 
 Physics::VariableSetPool<Physics::PhysicsNxActorVariableSet<NxVec3> > Physics::PhysicsScene::s_nxVec3VariableSetPool(
     30);
@@ -3412,8 +3414,8 @@ Physics::VariableSetPool<Physics::PhysicsNxActorVariableSet<NxVec3> > Physics::P
 Physics::VariableSetPool<Physics::PhysicsNxActorVariableSet_Unknown16> Physics::PhysicsScene::
     s_nxUnknown16VariableSetPool(30);
 
-Physics::VariableSetPool<Physics::PhysicsNxActorVariableSet<NxQuat> > Physics::PhysicsScene::s_nxQuatVariableSetPool(
-    30);
+Physics::VariableSetPool<Physics::PhysicsNxClothVariableSet<float> > Physics::PhysicsScene::
+    s_nxClothFloatVariableSetPool(30);
 
 // FUNCTION: 0x0082FA20
 bool Physics::PhysicsScene::SweepBox(void *hitsPtr, const float *startPtr, const float *endPtr, float height,

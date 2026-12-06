@@ -2006,6 +2006,8 @@ inline __declspec(noinline) void Gff4::BlockRef::SetUInt32(unsigned int fieldId,
     }
 }
 
+// FUNCTION: 0x004785A0 Messages::Private::MemberFunctionMessageHandler<OnlineFeatures,ReConnectMessage>::Handle
+
 namespace Gff4
 {
 // FUNCTION: 0x004785E0
