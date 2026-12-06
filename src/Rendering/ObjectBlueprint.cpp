@@ -1,7 +1,6 @@
 // The original translation unit of the object 0x00565F10..0x00568BB0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
-#include "PCH/GraphicsPCH.h"
 #include "GraphicsStructures/ObjectBlueprint.h"
 #include "GraphicsStructures/ObjectNodeBlueprint.h"
 #include "GraphicsStructures/ObjectNode.h"

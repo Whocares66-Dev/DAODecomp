@@ -60,7 +60,6 @@ __forceinline ECFileAccess::DirectoryEntry::DirectoryEntry() : lastWriteTime(0),
 #include "Messages/Observer.h"
 #include "Messages/MessageReceiver.h"
 #include "GUI/GUIScene.h"
-#include "FilteredGroupedItemView.h"
 #include "ECInput/RawInputWin32.h"
 
 bool IsLogSuppressed();
@@ -96,11 +95,7 @@ MapWithDescriptor DAT_00c1d120((LocString()));
 
 MapWithDescriptor DAT_00c1d158((LocString()));
 
-#pragma bss_seg(push, ".bss$eg0")
-
 static ECBase::ECDynArray<unsigned int> s_eclipseGameUnusedIds(0);
-
-#pragma bss_seg(pop)
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 

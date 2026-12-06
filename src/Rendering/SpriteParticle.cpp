@@ -1,7 +1,6 @@
 // The original translation unit of the object 0x0057BD40..0x0057CB20 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
-#include "PCH/GraphicsPCH.h"
 #include "GraphicsStructures/SpriteParticle.h"
 #include "GraphicsStructures/EmitterParameters.h"
 #include "GraphicsStructures/EmitterUpdateTask.h"

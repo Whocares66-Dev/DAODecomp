@@ -22,7 +22,6 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 #include <intrin.h>
 #include "Graphics/MaterialObjectManager.h"
 #include "Graphics/MaterialManager.h"
-#include "CClientExoApp.h"
 #include "Math/Vector4f.h"
 #include <xmmintrin.h>
 #include "Math/Matrix4x4f.h"

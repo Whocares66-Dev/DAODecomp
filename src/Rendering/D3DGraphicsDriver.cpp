@@ -62,7 +62,6 @@
 #include "GraphicsStructures/StreamDataXMLBuilder.h"
 #include <stddef.h>
 #include "IntLimits.h"
-#include "CClientExoApp.h"
 #include "Console/Console.h"
 #include "EC/WorldTimer.h"
 #include "ECMemory/Pools.h"

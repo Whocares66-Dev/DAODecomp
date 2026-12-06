@@ -1,6 +1,5 @@
 // The original translation unit of the object 0x00596940..0x005AB8F0 (XMLToGff4Converter).
 
-#include "PCH/GraphicsPCH.h"
 #ifndef WIN32
 #define WIN32
 #endif
