@@ -25,6 +25,7 @@ usage:
 import argparse
 import bisect
 import collections
+import hashlib
 import json
 import os
 import re
@@ -32,7 +33,7 @@ import struct
 import subprocess
 import sys
 import time
-from concurrent.futures import ProcessPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -94,6 +95,46 @@ SCN_CODE = 0x20
 SCN_COMDAT = 0x1000
 DAT_VA_RX = re.compile(r"DAT_([0-9A-Fa-f]{8})\b")
 EXTRA_DATA_LIBS = ("dxguid.lib", "dinput8.lib")
+
+# GOG DAOrigins.exe import-library link stages (forensically mapped from GOG .text
+# FF 25 [IAT] thunk clusters, dinput8/dxguid .text/.rdata tables, and .idata$2):
+#   - Pass A+B (0x009090A6..0x0090A566, right before Scaleform GJPEGUtil @ 0x0090A570):
+#     winmm..psapi (GOG .idata$2 indices 0..8) + fmod_event, fmodex, dinput8
+#     (c_dfDIMouse2 176B + c_dfDIKeyboard 4096B + DirectInput8Create 6B), dxguid
+#     (128B .rdata), d3dx9, d3d9, ws2_32, NxCharacter, NxCooking, PhysXLoader,
+#     SpeedTreeRT, binkw32 (GOG .idata$2 indices 9..19).
+#   - Pass C (0x00A1C66C..0x00A1C774, right before Late Engine LockerApi @ 0x00A1C780):
+#     umbra.lib (44 thunks = 264B, GOG .idata$2 index 20).
+#   - Pass D (trailing): ole32, oleaut32 (indices 21..22) + remaining static/system libs
+#     (excluding wsock32.lib, which GOG never imports and which otherwise hijacks late
+#     __WSAFDIsSet from ws2_32.lib).
+PASS_B_CUTOFF_VA = 0x0090A570
+PASS_C_CUTOFF_VA = 0x00A1C780
+IMPORT_PASS_AB = (
+    "winmm.lib",
+    "netapi32.lib",
+    "version.lib",
+    "kernel32.lib",
+    "user32.lib",
+    "gdi32.lib",
+    "advapi32.lib",
+    "shell32.lib",
+    "psapi.lib",
+    "fmod_event.lib",
+    "fmodex.lib",
+    "dinput8.lib",
+    "dxguid.lib",
+    "d3dx9.lib",
+    "d3d9.lib",
+    "ws2_32.lib",
+    "nxcharacter.lib",
+    "nxcooking.lib",
+    "physxloader.lib",
+    "speedtreert.lib",
+    "binkw32.lib",
+)
+IMPORT_PASS_C = ("umbra.lib",)
+IMPORT_SKIP_LIBS = frozenset({"wsock32.lib"})
 
 REGIONS = [
     (0x00401000, 0x00416D60, "Main/Core/App"),
@@ -556,7 +597,9 @@ def _compute_obj_data_anchors(
     return r_anchor, d_anchor
 
 
-def build_data_placement_context(plain_objs, lib_rows, tp_libs, out_dir, jobs, use_members=True):
+def build_data_placement_context(
+    plain_objs, lib_rows, tp_libs, out_dir, jobs, use_members=True, use_import_order=True
+):
     """Scan plain_objs + lib_rows once to build GOG .rdata/.data anchors and extract
     referenced data-only library members (pure .obj order, zero /ORDER or /INCLUDE)."""
     t0 = time.time()
@@ -580,16 +623,20 @@ def build_data_placement_context(plain_objs, lib_rows, tp_libs, out_dir, jobs, u
         all_defs |= info["defs"]
         all_undefs |= info["undefs"]
 
-    # Discover & extract referenced data-only library members (no LNK2005 collisions)
+    # Discover & extract referenced data-only library members (no LNK2005 collisions).
+    # When staged import-library ordering is active, dinput8.lib and dxguid.lib sit at
+    # their exact GOG Pass B position and emit c_dfDIMouse2 / c_dfDIKeyboard / GUIDs
+    # naturally, so do not extract them as separate loose objects.
     data_lib_items = []
     if use_members:
         search_libs = list(PL._member_libs(tp_libs))
-        for extra_name in EXTRA_DATA_LIBS:
-            for d in L.lib_dirs():
-                cand = d / extra_name
-                if cand.is_file():
-                    search_libs.append(cand)
-                    break
+        if not use_import_order:
+            for extra_name in EXTRA_DATA_LIBS:
+                for d in L.lib_dirs():
+                    cand = d / extra_name
+                    if cand.is_file():
+                        search_libs.append(cand)
+                        break
 
         sym_to_member = {}
         member_meta = {}
@@ -711,6 +758,16 @@ def build_data_placement_context(plain_objs, lib_rows, tp_libs, out_dir, jobs, u
             allow_named_defs=True,
         )
 
+    sym_info = {
+        p.resolve(): (info["defs"], info["undefs"])
+        for p, info in info_by_path.items()
+        if info is not None
+    }
+    for item in data_lib_items:
+        info = item.get("info")
+        if info is not None:
+            sym_info[Path(item["path"]).resolve()] = (info["defs"], info["undefs"])
+
     dt = time.time() - t0
     print(
         f"[no-order-audit] data placement index built in {dt:.1f}s "
@@ -722,6 +779,7 @@ def build_data_placement_context(plain_objs, lib_rows, tp_libs, out_dir, jobs, u
         code_anchors=code_anchors,
         data_only_anchors=data_only_anchors,
         data_lib_items=data_lib_items,
+        sym_info=sym_info,
     )
 
 
@@ -894,6 +952,181 @@ def build_object_order(
         Path(s) if s in lib_token_set else obj_by_src[s] for s in order
     ] + list(extra_objs)
     return order, ordered_paths, keys
+
+
+def _scan_coff_defs_undefs(obj_path):
+    """Return (ext_defs, ext_undefs) for one COFF object (fallback when not in data_ctx)."""
+    try:
+        c = Coff(obj_path)
+    except Exception:  # noqa: BLE001
+        return set(), set()
+    defs, undefs = set(), set()
+    for sym in c.symbols.values():
+        if sym["storage"] == 2:
+            if sym["section"] > 0:
+                defs.add(sym["name"])
+            elif sym["section"] == 0:
+                undefs.add(sym["name"])
+    return defs, undefs
+
+
+def build_staged_import_link_inputs(
+    out_dir,
+    order_tokens,
+    ordered_paths,
+    extra_objs,
+    libs,
+    keys,
+    lib_rows,
+    ex,
+    data_ctx,
+    jobs,
+):
+    """Interleave GOG import libraries at their exact .text/.idata command-line stages.
+
+    VC8 link.exe always loads all loose .obj inputs before searching any .lib archive, so
+    import thunks from .lib files placed after loose .obj files would otherwise all spill
+    to the tail of .text (0x00A6E900) instead of GOG's Pass B (0x009090A6..0x0090A566)
+    and Pass C (0x00A1C66C..0x00A1C774) gaps. Packing the post-Pass-B (Scaleform+libjpeg
+    +FaceFX) and post-Pass-C (Late Engine) objects into cached 1-member VC8 .lib archives
+    via lib.exe (zero /ORDER, zero /INCLUDE, zero /FORCE, zero COFF rewrites) lets link.exe
+    emit Pass A+B imports + dinput8/dxguid naturally before Scaleform, umbra.lib naturally
+    before Late Engine, and trailing ws2_32 (__WSAFDIsSet) + ole32/oleaut32 at the tail.
+    """
+    n_ord = len(order_tokens)
+    ord_paths = list(ordered_paths[:n_ord])
+    mkeys = {r["path"]: r["key"] for r in lib_rows}
+    text_x = ex["text_x"]
+
+    def _tok_va(tok):
+        if tok in mkeys:
+            return mkeys[tok]
+        return keys.get(tok)
+
+    idx_b = next(
+        (
+            i
+            for i, tok in enumerate(order_tokens)
+            if (va := _tok_va(tok)) is not None and PASS_B_CUTOFF_VA <= va < text_x
+        ),
+        None,
+    )
+    if idx_b is None:
+        return ordered_paths, libs
+    idx_c = next(
+        (
+            i
+            for i in range(idx_b, n_ord)
+            if (va := _tok_va(order_tokens[i])) is not None and PASS_C_CUTOFF_VA <= va < text_x
+        ),
+        n_ord,
+    )
+
+    pre_objs = ord_paths[:idx_b]
+    sf_objs = ord_paths[idx_b:idx_c]
+    late_objs = ord_paths[idx_c:]
+    extra_list = list(extra_objs)
+
+    # Reuse COFF defs/undefs already scanned by build_data_placement_context; scan only missing paths.
+    sym_map = dict(data_ctx.get("sym_info", {})) if data_ctx is not None else {}
+    all_objs = pre_objs + extra_list + sf_objs + late_objs
+    missing = sorted({Path(p).resolve() for p in all_objs if Path(p).resolve() not in sym_map})
+    if missing:
+        with ProcessPoolExecutor(jobs) as pool:
+            for p, du in zip(missing, pool.map(_scan_coff_defs_undefs, missing, chunksize=16)):
+                sym_map[p] = du
+
+    # Pack post-boundary objects into cached 1-member VC8 .lib archives via lib.exe.
+    ulib_dir = out_dir / "stage_ulibs"
+    ulib_dir.mkdir(parents=True, exist_ok=True)
+    lib_exe = L.MSVC / "VC" / "Bin" / "lib.exe"
+    env_pack = L.link_env(ulib_dir)
+
+    def _pack_one(obj_path):
+        p = Path(obj_path).resolve()
+        st = p.stat()
+        key = f"{p}|{st.st_size}|{st.st_mtime_ns}".encode("utf-8")
+        digest = hashlib.md5(key).hexdigest()[:10]
+        lp = ulib_dir / f"{digest}_{p.stem}.lib"
+        if not lp.is_file():
+            tmp_lp = ulib_dir / f"{digest}_{p.stem}.{os.getpid()}.tmp.lib"
+            proc = subprocess.run(
+                [str(lib_exe), "/NOLOGO", f"/OUT:{tmp_lp}", str(p)],
+                env=env_pack,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            if proc.returncode != 0:
+                raise SystemExit(
+                    f"no_order_audit: lib.exe failed for {p}:\n{proc.stdout}\n{proc.stderr}"
+                )
+            os.replace(tmp_lp, lp)
+        return lp
+
+    pack_targets = sf_objs + late_objs
+    with ThreadPoolExecutor(min(jobs, 16)) as pool:
+        packed = list(pool.map(_pack_one, pack_targets))
+    sf_libs = packed[: len(sf_objs)]
+    late_libs = packed[len(sf_objs) :]
+
+    # Order each stage's 1-member .libs using pass-1 demand closure so a backward-referenced
+    # unit (e.g. AStarSearch called by Pathfinder) is emitted once right after its first
+    # caller instead of being skipped on Pass 1 and dumped at the very end of .text.
+    cur_defs = set()
+    cur_undefs = set()
+    for p in pre_objs + extra_list:
+        d, u = sym_map.get(Path(p).resolve(), (set(), set()))
+        cur_defs |= d
+        cur_undefs |= u
+    cur_undefs -= cur_defs
+
+    def _emit_stage(stage_objs, stage_libs):
+        nonlocal cur_defs, cur_undefs
+        out = []
+        deferred = []
+        for o, lp in zip(stage_objs, stage_libs, strict=True):
+            d, u = sym_map.get(Path(o).resolve(), (set(), set()))
+            if d & cur_undefs:
+                out.append(lp)
+                cur_defs |= d
+                cur_undefs = (cur_undefs | u) - cur_defs
+                while True:
+                    pulled_any = False
+                    still = []
+                    for slp, sd, su in deferred:
+                        if sd & cur_undefs:
+                            out.append(slp)
+                            cur_defs |= sd
+                            cur_undefs = (cur_undefs | su) - cur_defs
+                            pulled_any = True
+                        else:
+                            still.append((slp, sd, su))
+                    deferred = still
+                    if not pulled_any:
+                        break
+            else:
+                deferred.append((lp, d, u))
+        for slp, _sd, _su in deferred:
+            out.append(slp)
+        return out
+
+    sf_emitted = _emit_stage(sf_objs, sf_libs)
+    late_emitted = _emit_stage(late_objs, late_libs)
+
+    # Partition libs into GOG Pass A+B, Pass C, and trailing Pass D (omitting wsock32.lib).
+    lib_by_name = {}
+    for lib in libs:
+        lib_by_name.setdefault(Path(str(lib)).name.lower(), lib)
+    pass_ab = [lib_by_name[n] for n in IMPORT_PASS_AB if n in lib_by_name]
+    pass_c = [lib_by_name[n] for n in IMPORT_PASS_C if n in lib_by_name]
+    placed = set(IMPORT_PASS_AB) | set(IMPORT_PASS_C) | IMPORT_SKIP_LIBS
+    pass_d = [lib for lib in libs if Path(str(lib)).name.lower() not in placed]
+
+    staged_inputs = (
+        pre_objs + extra_list + pass_ab + sf_emitted + pass_c + late_emitted
+    )
+    return staged_inputs, pass_d
 
 
 def pack_static_libs(strat_dir, order_tokens, keys, lib_rows, obj_by_src, extra_objs):
@@ -2282,6 +2515,11 @@ def main():
         help="disable .rdata/.data timeline placement for data-only plain objs and lib members",
     )
     ap.add_argument(
+        "--no-import-order",
+        action="store_true",
+        help="disable GOG import-library stage placement (dump all import .libs at tail)",
+    )
+    ap.add_argument(
         "--no-include",
         action="store_true",
         help="omit all /INCLUDE:<sym> flags (now the default clean zero-/INCLUDE mode)",
@@ -2435,11 +2673,18 @@ def main():
         flush=True,
     )
 
+    use_import_order = not args.no_import_order
     data_ctx = (
         None
         if args.no_data_order
         else build_data_placement_context(
-            plain_objs, lib_rows, tp_libs, out_dir, args.jobs, use_members=not args.no_members
+            plain_objs,
+            lib_rows,
+            tp_libs,
+            out_dir,
+            args.jobs,
+            use_members=not args.no_members,
+            use_import_order=use_import_order,
         )
     )
 
@@ -2451,16 +2696,30 @@ def main():
         )
         strat_dir = out_dir / strat
         link_inputs = ordered_paths
+        link_libs = libs
         if strat == "static_libs":
             print(f"[no-order-audit] packing subsystem .libs for '{strat}'...", flush=True)
             link_inputs = pack_static_libs(
                 strat_dir, order_tokens, strat_keys, lib_rows, obj_by_src, extra_objs
             )
+        elif use_import_order:
+            link_inputs, link_libs = build_staged_import_link_inputs(
+                out_dir,
+                order_tokens,
+                ordered_paths,
+                extra_objs,
+                libs,
+                strat_keys,
+                lib_rows,
+                ex,
+                data_ctx,
+                args.jobs,
+            )
         print(f"[no-order-audit] linking strategy '{strat}' (NO /ORDER)...", flush=True)
         exe_path, map_path, dt = run_no_order_link(
             strat_dir,
             link_inputs,
-            libs,
+            link_libs,
             facts,
             include_syms,
             use_debug=not args.no_debug,
@@ -2537,6 +2796,7 @@ def main():
         libobjs_dir=str(libobjs_dir) if libobjs_dir else None,
         manifest=str(manifest_path),
         use_members=not args.no_members,
+        use_import_order=use_import_order,
         use_include=bool(include_syms),
         include_mode=include_mode,
         legacy_flags=args.legacy_flags,
