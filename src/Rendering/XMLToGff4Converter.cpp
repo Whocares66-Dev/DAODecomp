@@ -29,6 +29,10 @@
 #include "Physics/PhysicsManager.h"
 #include "Gff4/FlatFile.h"
 
+// External COMDAT owned by GUIPaperdollScene.cpp.
+typedef std::list<std::pair<const unsigned int, unsigned int> > FlatFileRefList;
+template <> void FlatFileRefList::_Insert(FlatFileRefList::iterator, const FlatFileRefList::value_type &);
+
 inline __declspec(noinline) int Gff4::FlatFile::AddString(void *name)
 {
     wchar_t *s = *(wchar_t **)name;

@@ -1077,6 +1077,7 @@ inline Graphics::IBaseObject *GraphicsStructures::ObjectNodeEmitter::GetOwnerObj
 
 namespace ECBase
 {
+// FUNCTION: 0x005419A0 ECBase::ECDynArray<GraphicsStructures::AgeMapKey>::ECDynArray<GraphicsStructures::AgeMapKey>
 // FUNCTION: 0x00541A10 ECBase::ECDynArray<GraphicsStructures::EmitterAttachmentShape>::ECDynArray
 
 template <> __forceinline void ECDynArrayResizeDefault(std::vector<AttachmentShape> &v, unsigned int n)
@@ -1084,6 +1085,8 @@ template <> __forceinline void ECDynArrayResizeDefault(std::vector<AttachmentSha
     v.resize(n);
 }
 } // namespace ECBase
+
+// FUNCTION: 0x00541AA0 ECBase::ECDynArray<GraphicsStructures::EmitterAttachmentShape>::ResizeZeroFilled
 
 // FUNCTION: 0x00541AE0
 GraphicsStructures::EmitterSplatParameters::EmitterSplatParameters() : colourMultiplier(0.0f, 0.0f, 0.0f, 0.0f)
@@ -1319,7 +1322,3 @@ Graphics::IRenderableNode *GraphicsStructures::ObjectNodeEmitter::vf2C()
 {
     return this;
 }
-
-// FUNCTION: 0x005419A0 ECBase::ECDynArray<GraphicsStructures::AgeMapKey>::ECDynArray<GraphicsStructures::AgeMapKey>
-
-// FUNCTION: 0x00541AA0 ECBase::ECDynArray<GraphicsStructures::EmitterAttachmentShape>::ResizeZeroFilled

@@ -4022,6 +4022,11 @@ void SpeedTreeForest::DrawModels(void *context)
 }
 
 } // namespace GraphicsStructures
+// External COMDAT owned by CContentBank.cpp.
+typedef std::_Tree<std::_Tmap_traits<int, int, std::less<int>, std::allocator<std::pair<const int, int> >, false> >
+    IntIntTree;
+template <> IntIntTree::iterator IntIntTree::erase(IntIntTree::iterator, IntIntTree::iterator);
+
 // FUNCTION: 0x00533880
 template <> inline __declspec(noinline) bool Map<int, int>::Insert(const int &key, const int &value)
 {
@@ -4993,7 +4998,8 @@ bool SpeedTreeForest::Cull(Renderer::ICuller *culler)
                     instance->SetVisible(true);
                     if (fade)
                     {
-                        g_fadedTreeInstances.Add(instance);
+                        SpeedTreeInstance *faded = instance;
+                        g_fadedTreeInstances.push_back(faded);
                     }
                     groups[i]->anyVisible = 1;
                     any = true;

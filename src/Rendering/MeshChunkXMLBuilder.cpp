@@ -215,6 +215,16 @@ static __forceinline int AddUniqueTemplate(ECBase::ECDynArray<Template> &templat
 #include "WideStringStream.h"
 
 template <> std::wistream &std::wistream::get(wchar_t &ch);
+// External COMDATs owned by EclipseGame_Main.cpp, WideStringStream.cpp, ScaleformAtlasReader.cpp,
+// Journal.cpp, InputStringDataStream.cpp, GUIPaperdollScene.cpp, and HttpRequest.cpp.
+template <> std::wistream &std::wistream::operator>>(int &);
+template <> std::wistream &std::wistream::operator>>(unsigned int &);
+template <> std::wistream &std::wistream::operator>>(short &);
+template <> std::wistream &std::wistream::operator>>(unsigned short &);
+template <> std::wistream &std::wistream::operator>>(float &);
+template <>
+std::pair<Gff4::FlatFile::RefMap::_Mybase::iterator, bool> Gff4::FlatFile::RefMap::_Mybase::insert(
+    const Gff4::FlatFile::RefMap::_Mybase::value_type &);
 
 namespace Math
 {
@@ -223,6 +233,9 @@ unsigned short *__cdecl FloatsToHalfFloats(unsigned short *, const float *, unsi
 }
 
 typedef stdext::hash_map<ECBase::ECString, ECBase::ECString, ECBase::ECHashParams<ECBase::ECString> > StreamAttrMap;
+template <>
+std::pair<StreamAttrMap::_Mybase::iterator, bool> StreamAttrMap::_Mybase::insert(
+    const StreamAttrMap::_Mybase::value_type &);
 
 namespace GraphicsStructures
 {
@@ -596,6 +609,7 @@ bool GraphicsStructures::MeshChunkXMLBuilder::EndChildElement(const wchar_t *nam
 }
 
 // FUNCTION: 0x0057F970 XMLParser2::IBuilder::~IBuilder
+// FUNCTION: 0x0057F980 ECBase::ECDynArray<GraphicsStructures::XMLBuilder *>::At
 
 // From src/Resources/0x0057F9B0_Gff4_FlatRef_GetFieldRefById.cpp
 // FUNCTION: 0x0057F9B0
@@ -1660,14 +1674,6 @@ void GraphicsStructures::MeshChunkXMLBuilder::Finish()
     s3.c += indexCount;
 }
 
-// FUNCTION: 0x005831F0
-GraphicsStructures::MeshBuilderXML2::MeshBuilderXML2(XMLParser2::IXMLParser *parser, void *device)
-    : XMLParser2::XMLBuilderBase(parser), field8(0), device(device), field14(false), field1C(0), field2C(false),
-      field30(0), field34(0), field38(0), field3C(0), field40(0), mesh(0x4853454d, 0x312e3056), field_F0(0)
-{
-    DefineMeshTemplates();
-}
-
 // FUNCTION: 0x00582CD0
 void GraphicsStructures::MeshBuilderXML2::DefineMeshTemplates()
 {
@@ -1723,6 +1729,14 @@ void GraphicsStructures::MeshBuilderXML2::DefineMeshTemplates()
     mesh.SetRootTemplate(&root);
 }
 
+// FUNCTION: 0x005831F0
+GraphicsStructures::MeshBuilderXML2::MeshBuilderXML2(XMLParser2::IXMLParser *parser, void *device)
+    : XMLParser2::XMLBuilderBase(parser), field8(0), device(device), field14(false), field1C(0), field2C(false),
+      field30(0), field34(0), field38(0), field3C(0), field40(0), mesh(0x4853454d, 0x312e3056), field_F0(0)
+{
+    DefineMeshTemplates();
+}
+
 // Built at startup (0x00ACFB40..0x00ACFD20; atexit destructors 0x00AD6040..0x00AD6130).
 ECBase::ECString s_meshGffExtension(L".gff");
 ECBase::ECString s_vertexDataTag(L"VertexData");
@@ -1773,5 +1787,3 @@ ECBase::ECString s_vertexDeclsTag(L"VertexDecls");
 // FUNCTION: 0x00AD6120 `dynamic atexit destructor for 's_addlInstancedTag''
 // FUNCTION: 0x00ACFD20 `dynamic initializer for 's_vertexDeclsTag''
 // FUNCTION: 0x00AD6130 `dynamic atexit destructor for 's_vertexDeclsTag''
-
-// FUNCTION: 0x0057F980 ECBase::ECDynArray<GraphicsStructures::XMLBuilder *>::At
