@@ -1709,9 +1709,6 @@ template <> inline __declspec(noinline) void ECBase::ECDynArray<AddInRecord>::Cl
     }
 }
 
-extern __declspec(selectany) void (ECBase::ECDynArray<AddInRecord>::*const g_emit_AddInRecord_Clear)(bool) =
-    &ECBase::ECDynArray<AddInRecord>::Clear;
-
 // FUNCTION: 0x005F8FD0
 AddInsManager::AddInsManager() : ECBase::ECDynArray<AddInRecord>(0), records10(0), entries20(0)
 {
