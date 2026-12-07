@@ -4626,10 +4626,6 @@ template <> ECBase::ECString SmartData::Attribute<unsigned int, ObjectIDMemberLo
 
 namespace Messages
 {
-// "Receiver.Path MessageName args": the receiver the token path names and the
-// message the rest of the text builds.
-PostedMessage FromCallbackText(const ECBase::ECString &text);
-
 BindingTextRegistry *GetBindingTextRegistry();
 
 void __cdecl RegisterMessageName(int typeId, const ECBase::ECString &name);
