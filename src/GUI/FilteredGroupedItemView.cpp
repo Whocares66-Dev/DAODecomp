@@ -16,6 +16,7 @@
 #include "ItemFilterCrafting.h"
 #include "CCParty.h"
 #include "ItemIteratorHandle.h"
+namespace Messages { class Observer; }
 
 
 extern CClientOptions *g_ClientOptions;
@@ -132,9 +133,9 @@ int FilteredGroupedItemView::GetEntryCount()
     return entries.RawLast() - first;
 }
 
-static inline void CallBaseNoOp(void *self, void *arg)
+static inline void CallBaseNoOp(Messages::Observer *self, void *arg)
 {
-    static_cast<Messages::Observer *>(self)->Messages::Observer::OnNotifierDestroyed(arg);
+    self->Messages::Observer::OnNotifierDestroyed(arg);
 }
 
 // FUNCTION: 0x007F89E0

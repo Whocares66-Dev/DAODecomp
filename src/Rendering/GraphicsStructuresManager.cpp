@@ -87,7 +87,7 @@ void TriangulatePolygon(ECBase::ECDynArray<unsigned int> *indices, Array<Math::V
 
 void *CreateSphereDeviceMesh(const Math::Vector4f *centre, float radius, int segments);
 
-void __cdecl ApplyLightmapsOrTextureVariant(void *object, void *lightmaps, ECBase::ECString *variant);
+void __cdecl ApplyLightmapsOrTextureVariant(Graphics::IBaseObject *object, void *lightmaps, ECBase::ECString *variant);
 
 Graphics::Batch *__cdecl CreateBoxDeviceMesh(float *corner0, float *corner1);
 
@@ -155,7 +155,7 @@ namespace Renderer
 {
 namespace ShadowMaps
 {
-void *__cdecl GetCurrentPartition();
+char *__cdecl GetCurrentPartition();
 
 struct ShaderBuffer;
 

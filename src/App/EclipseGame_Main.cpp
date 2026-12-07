@@ -424,6 +424,7 @@ static const wchar_t &LastPathCharacter(const ECBase::ECString &path)
 #include "ECResMan/ErfSource.h"
 #include "ECResMan/RIMSource.h"
 #include <sstream>
+class Rect;
 
 // Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
 template __declspec(noinline) void std::list<void *>::push_back(void *const &);
@@ -937,7 +938,7 @@ const wchar_t *Eclipse::ShutdownTask::GetName()
 }
 
 // FUNCTION: 0x004027C0
-void *EclipseGame::GetClientRect(void *out)
+Rect *EclipseGame::GetClientRect(Rect *out)
 {
     platform->GetClientRect((int *)(out));
     return out;
@@ -2530,10 +2531,10 @@ void SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute 
 // FUNCTION: 0x00413550
 void *SmartData::Attribute<
     ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int> >,
-    SmartData::NamedMemberLookup>::Set(void *input)
+    SmartData::NamedMemberLookup>::Set(ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int> > *input)
 {
     const ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashParams<unsigned int> > &members =
-        *static_cast<const ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashParams<unsigned int> > *>(input);
+        *input;
     if (value != members)
     {
         value.Base::operator=(members);

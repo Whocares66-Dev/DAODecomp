@@ -574,15 +574,15 @@ bool Renderer::SOMaterialSort::Less::operator()(SQObject *a, SQObject *b) const
 }
 
 // FUNCTION: 0x00470920
-bool Renderer::SubmissionStage::AcceptsNode(void *item)
+bool Renderer::SubmissionStage::AcceptsNode(Graphics::IRenderableNode *item)
 {
-    if (static_cast<Graphics::IRenderableNode *>(item)->GetMaterialInstance())
+    if (item->GetMaterialInstance())
     {
         IAffinityDirective **first = CheckedData(items0);
         unsigned count = items0.size();
         for (unsigned i = 0; i < count; ++i)
         {
-            if (first[i]->Matches(static_cast<Graphics::IRenderableNode *>(item)))
+            if (first[i]->Matches(item))
                 return true;
         }
     }

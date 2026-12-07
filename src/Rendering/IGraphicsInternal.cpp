@@ -227,7 +227,7 @@ namespace Renderer
 {
 namespace ShadowMaps
 {
-void *__cdecl GetCurrentPartition();
+char *__cdecl GetCurrentPartition();
 
 struct ShaderBuffer;
 
@@ -508,9 +508,9 @@ void Eclipse::UpdateAndRenderLoadingGUITask::WaitUntilFinished()
 // FUNCTION: 0x005272F0
 void Eclipse::IGraphicsInternal::ApplySceneLightQuality(Graphics::ISceneInstance *scene)
 {
-    void *manager = scene->GetManager(1);
+    Renderer::LightManagerDefault *manager = scene->GetManager(1);
     if (manager != 0)
-        ((Renderer::LightManagerDefault *)manager)->ApplyQuality();
+        manager->ApplyQuality();
 }
 
 // FUNCTION: 0x00527310
@@ -618,9 +618,9 @@ void Eclipse::IGraphicsInternal::DestroyScene(Graphics::ISceneInstance *scene)
 }
 
 // FUNCTION: 0x005275C0
-void *Eclipse::IGraphicsInternal::CreateModelNodeFromFile(ECBase::ECString *name, ECBase::ECString *a2, Graphics::IBaseObject *a3, int a4, int a5, int a6)
+Graphics::IBaseObject *Eclipse::IGraphicsInternal::CreateModelNodeFromFile(ECBase::ECString *name, ECBase::ECString *a2, Graphics::IBaseObject *a3, int a4, int a5, int a6)
 {
-    void *result;
+    Graphics::IBaseObject *result;
     if (g_streamingThreadId != (unsigned int)-1 && Multithreading::GetCurrentThreadId() == g_streamingThreadId)
     {
         result = GraphicsStructures::GraphicsStructuresManager::Get()->CreateCrustObjectDirect(
@@ -1041,11 +1041,11 @@ Graphics::IBaseObject *Eclipse::IGraphicsInternal::CreateModelNode(const ECBase:
 }
 
 // FUNCTION: 0x00527F90
-void Eclipse::IGraphicsInternal::RequestScreenshot(void *request, bool deferred, bool hideInterfaceArg)
+void Eclipse::IGraphicsInternal::RequestScreenshot(Renderer::ShaderParameter *request, bool deferred, bool hideInterfaceArg)
 {
     if (deferred || hideInterfaceArg)
     {
-        const Renderer::ShaderParameter &screenshot = *static_cast<const Renderer::ShaderParameter *>(request);
+        const Renderer::ShaderParameter &screenshot = *request;
         screenshotName = screenshot.name;
         f148 = screenshot.imageFormat;
         f14C = screenshot.captureMode;
@@ -1056,7 +1056,7 @@ void Eclipse::IGraphicsInternal::RequestScreenshot(void *request, bool deferred,
     {
         Renderer::Renderer *r = renderer;
         if (r != 0)
-            r->QueueScreenshot(*static_cast<const Renderer::ShaderParameter *>(request));
+            r->QueueScreenshot(*request);
     }
 }
 
@@ -1113,7 +1113,7 @@ GuiMovieRef::GuiMovieRef(GPtr<GFxMovieView> view) : movie(view)
 }
 
 // FUNCTION: 0x00528170
-void *Eclipse::IGraphicsInternal::CreateModelNodeFromNames(void *names, const ECBase::ECString *a2, int a3, int a4, int a5)
+Graphics::IBaseObject *Eclipse::IGraphicsInternal::CreateModelNodeFromNames(void *names, const ECBase::ECString *a2, int a3, int a4, int a5)
 {
     ECBase::ECDynArray<ECBase::ECString> *nameList = (ECBase::ECDynArray<ECBase::ECString> *)names;
     if (IsLogSuppressed())
@@ -1124,7 +1124,7 @@ void *Eclipse::IGraphicsInternal::CreateModelNodeFromNames(void *names, const EC
             combined = ((combined + L"[") + (*nameList)[i]) + L"] ";
         }
     }
-    void *result;
+    Graphics::IBaseObject *result;
     if (g_streamingThreadId != (unsigned int)-1 && Multithreading::GetCurrentThreadId() == g_streamingThreadId)
     {
         GraphicsStructures::GraphicsStructuresManager *mgr = GraphicsStructures::GraphicsStructuresManager::Get();

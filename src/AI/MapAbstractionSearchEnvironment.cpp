@@ -365,7 +365,7 @@ void Pathfinding::World::StampCreature(bool lift, float *position, float radius,
 
 // From src/AI/0x00A46CC0_Pathfinding_World_StampPatch.cpp
 // FUNCTION: 0x00A46CC0
-void Pathfinding::World::StampPatch(int a1, unsigned int areaId, Math::Vector4f *position, void *facing, Pathfinding::Grid *extra,
+void Pathfinding::World::StampPatch(int a1, unsigned int areaId, Math::Vector4f *position, Vector3 *facing, Pathfinding::Grid *extra,
                                     int mode)
 {
     float *pv = &position->x;
@@ -380,7 +380,7 @@ void Pathfinding::World::StampPatch(int a1, unsigned int areaId, Math::Vector4f 
         return;
     }
     Quaternion dir(0.0f, 0.0f, 0.0f, 1.0f);
-    dir = Quaternion::FromTo(Vector3::UnitY(), static_cast<Vector3 *>(facing));
+    dir = Quaternion::FromTo(Vector3::UnitY(), facing);
     int outer = 0;
     if (extra->columns > 0)
     {
@@ -430,7 +430,7 @@ void Pathfinding::World::StampPatch(int a1, unsigned int areaId, Math::Vector4f 
 
 // From src/AI/0x00A46E60_Pathfinding_World_StampPlaceablePatch.cpp
 // FUNCTION: 0x00A46E60
-void Pathfinding::World::StampPlaceablePatch(int a1, int areaId, Math::Vector4f *position, void *orientation, void *patch,
+void Pathfinding::World::StampPlaceablePatch(int a1, int areaId, Math::Vector4f *position, Vector3 *orientation, void *patch,
                                              int mode)
 {
     float *pv = &position->x;
@@ -450,7 +450,7 @@ void Pathfinding::World::StampPlaceablePatch(int a1, int areaId, Math::Vector4f 
     q.y = 0;
     q.z = 0;
     q.w = 1;
-    q = Quaternion::FromTo(Vector3::UnitY(), static_cast<Vector3 *>(orientation));
+    q = Quaternion::FromTo(Vector3::UnitY(), orientation);
 
     Grid *patchGrid = (Grid *)patch;
     int j = 0;

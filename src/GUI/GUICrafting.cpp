@@ -333,9 +333,9 @@ template <class T> void *SmartData::PointerArrayMemberIteratorImpl<T>::GetValue(
 // FUNCTION: 0x00726840 SmartData::Attribute<ECBase::ECDynArray<GUI::Recipe *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 
 // FUNCTION: 0x007268E0
-template <> int SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<GUI::Recipe *> >::GetMemberId(void *name)
+template <> int SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<GUI::Recipe *> >::GetMemberId(ECBase::ECString *name)
 {
-    return static_cast<ECBase::ECString *>(name)->WideToLongSigned();
+    return name->WideToLongSigned();
 }
 
 // FUNCTION: 0x007268F0 SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<GUI::Recipe *> >::GetMemberName

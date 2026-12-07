@@ -192,7 +192,7 @@ void CCVisualEffect::AIUpdate(float dt)
         if (anim != 0 && pos.x == 0.0f && pos.y == 0.0f)
         {
             Math::Vector4f modelPosition;
-            pos.v = static_cast<Math::Vector4f *>(anim->GetPosition(&modelPosition))->v;
+            pos.v = anim->GetPosition(&modelPosition)->v;
         }
         durationSound->Set3DPosition(&pos);
     }
@@ -473,8 +473,8 @@ void CCVisualEffect::PlayPhaseSound(int phase)
     AnimBase *anim = static_cast<SEffectsHolder &>(*this).GetAnimation();
     if (anim != 0 && pos.x == 0.0f && pos.y == 0.0f)
     {
-        void *p = anim->GetPosition(&animationPosition);
-        pos.v = static_cast<Math::Vector4f *>(p)->v;
+        Math::Vector4f *p = anim->GetPosition(&animationPosition);
+        pos.v = p->v;
     }
     switch (phase)
     {

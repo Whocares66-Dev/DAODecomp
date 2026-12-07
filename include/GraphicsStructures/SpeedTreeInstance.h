@@ -73,7 +73,7 @@ class SpeedTreeInstance : public Physics::ISimulatable
                                                          GraphicsStructures::Object::GetSimulatableUserData
                                                        */
     virtual bool AttachToPhysicsScene(Physics::IPhysicsScene *scene);   // override slot 4, matched, 0x00531E90
-    virtual bool DetachFromPhysicsScene(void *scene); // override slot 5, matched, 0x0052E350
+    virtual bool DetachFromPhysicsScene(Physics::IPhysicsScene *scene); // override slot 5, matched, 0x0052E350
     virtual Physics::ISimulatableNode *FindSimulatableNodeByName(
         const ECBase::ECString *name);                 // override slot 6, matched, 0x0052E150
     virtual void vf1C(unsigned int value);             /* override slot 7, not yet matched */
@@ -89,7 +89,7 @@ class SpeedTreeInstance : public Physics::ISimulatable
                             GraphicsStructures::Object::GetPhysicsDescriptionNames
                           */
     void SetLod(float lod);
-    void WriteBillboardLod(void *vertices);
+    void WriteBillboardLod(float *vertices);
     void GetKindLod(int kind, int *level, float *alpha, int slot);
     bool IsActive();
     bool IsVisible();
@@ -106,7 +106,7 @@ class SpeedTreeInstance : public Physics::ISimulatable
     void SetPosition(float *position);
     void SetOrientation(Quaternion *quaternion);
     void SetScale(float scale);
-    void BuildBillboardData(void *out, unsigned short id);
+    void BuildBillboardData(Math::VectorUA4f *out, unsigned short id);
     SpeedTreeInstance(SpeedTreeModel *model, int id);
     static unsigned int s_windCounter;
     CSpeedWind *ownedBuffer; // +0x4

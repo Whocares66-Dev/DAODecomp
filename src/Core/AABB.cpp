@@ -84,7 +84,7 @@ void Math::AABB::UpdateCenter()
 
 // From src/Core/0x004D2B90_Math_AABB_AABB.cpp
 // FUNCTION: 0x004D2B90
-Math::AABB::AABB(void *points, unsigned int count) throw()
+Math::AABB::AABB(float *points, unsigned int count) throw()
     : min(0.0f, 0.0f, 0.0f), max(0.0f, 0.0f, 0.0f), center(0.0f, 0.0f, 0.0f)
 {
     min.x = 9.999999944957273e+32f;
@@ -95,7 +95,7 @@ Math::AABB::AABB(void *points, unsigned int count) throw()
     max.z = -9.999999944957273e+32f;
     if (count > 0)
     {
-        float *p = (float *)points + 2;
+        float *p = points + 2;
         unsigned int n = count;
         do
         {
@@ -240,7 +240,7 @@ void Math::AABB::GetCenter(void *out)
 
 // From src/Core/0x004D3000_Math_AABB_SetFromPoints.cpp
 // FUNCTION: 0x004D3000
-void Math::AABB::SetFromPoints(void *points, unsigned int stride, unsigned int count)
+void Math::AABB::SetFromPoints(char *points, unsigned int stride, unsigned int count)
 {
     Vector4f mn;
     mn.x = s_infinity;
@@ -264,7 +264,7 @@ void Math::AABB::SetFromPoints(void *points, unsigned int stride, unsigned int c
 
     if (count > 0)
     {
-        float *p = (float *)((char *)points + 8);
+        float *p = (float *)(points + 8);
         unsigned int remaining = count;
         do
         {
@@ -309,7 +309,7 @@ void Math::AABB::SetFromPoints(void *points, unsigned int stride, unsigned int c
 namespace Math
 {
 // FUNCTION: 0x004D31C0
-bool AABB::IntersectSegment(void *from, void *to, void *hit, void *params, void *p5)
+bool AABB::IntersectSegment(float *from, void *to, void *hit, char *params, void *p5)
 {
     struct
     {
@@ -318,9 +318,9 @@ bool AABB::IntersectSegment(void *from, void *to, void *hit, void *params, void 
         Vec4 c;
     } v;
     Vector4f p;
-    p.x = ((float *)from)[0];
-    p.y = ((float *)from)[1];
-    p.z = ((float *)from)[2];
+    p.x = from[0];
+    p.y = from[1];
+    p.z = from[2];
     p.w = 1.0f;
 
     Matrix4x4f::MultiplyVector4(&v.a.x, (float *)&matrices[16], &p.x);
@@ -354,7 +354,7 @@ bool AABB::IntersectSegment(void *from, void *to, void *hit, void *params, void 
         p.w = result[3];
         p.NormalizeW();
         *(__m128 *)hit = *(__m128 *)&p;
-        if (params == 0 || ((char *)params)[6] != 1)
+        if (params == 0 || params[6] != 1)
         {
             *(__m128 *)to = *(__m128 *)&p;
         }

@@ -167,7 +167,7 @@ GraphicsStructures::MaterialObjectInstancePropertiesBuilder::MaterialObjectInsta
 // From
 // src/Rendering/0x00587CD0_GraphicsStructures_MaterialObjectInstancePropertiesBuilder_ReadAttributes.cpp
 // FUNCTION: 0x00587CD0
-void GraphicsStructures::MaterialObjectInstancePropertiesBuilder::ReadAttributes(void *attributeMap)
+void GraphicsStructures::MaterialObjectInstancePropertiesBuilder::ReadAttributes(AttrList *attributeMap)
 {
     StartChildElement(L"MaterialObject", attributeMap);
 }
@@ -225,9 +225,9 @@ GraphicsStructures::MaterialObjectInstancePropertiesBuilder::~MaterialObjectInst
 namespace Gff4
 {
 // FUNCTION: 0x00587F00
-inline __declspec(noinline) float *CopyFloatVector3(float *__restrict dst, const void *base, int offset)
+inline __declspec(noinline) float *CopyFloatVector3(float *__restrict dst, const char *base, int offset)
 {
-    const char *b = (const char *)base;
+    const char *b = base;
     dst[0] = *(const float *)(b + offset);
     dst[1] = *(const float *)(b + offset + 4);
     dst[2] = *(const float *)(b + offset + 8);
@@ -328,7 +328,7 @@ extern __declspec(selectany) Math::Vector4f *(Gff4::StructReader::*const g_emit_
 // src/Rendering/0x005882D0_GraphicsStructures_MaterialObjectInstancePropertiesBuilder_StartChildElement.cpp
 // FUNCTION: 0x005882D0
 void *GraphicsStructures::MaterialObjectInstancePropertiesBuilder::StartChildElement(const wchar_t *name,
-                                                                                     void *attributeMap)
+                                                                                     AttrList *attributeMap)
 {
     if (materialObject != 0)
     {
@@ -478,7 +478,7 @@ void GraphicsStructures::MorphNodeXMLBuilder::EndElement(const wchar_t *unused)
                 {
                     int offset = s->GetStride() * k;
                     memcpy((char *)data + nodeInfo.vertexDeclaration[j].offset + dst,
-                           (char *)s->GetColumnCount() + offset, s->GetStride());
+                           s->GetColumnCount() + offset, s->GetStride());
                     ++k;
                     dst += total;
                 } while (k < s->GetElementCount());
@@ -699,7 +699,7 @@ bool GraphicsStructures::MorphNodeXMLBuilder::ReadNode(Gff4::StructReader *reade
 }
 
 // FUNCTION: 0x005890F0
-void *GraphicsStructures::MorphBuilderXML::StartChildElement(const wchar_t *name, void *attributeMap)
+void *GraphicsStructures::MorphBuilderXML::StartChildElement(const wchar_t *name, AttrList *attributeMap)
 {
     if (_wcsicmp(name, L"Morph") == 0)
     {
@@ -749,7 +749,7 @@ void *GraphicsStructures::MorphBuilderXML::StartChildElement(const wchar_t *name
 }
 
 // FUNCTION: 0x005892C0
-void *GraphicsStructures::MorphNodeXMLBuilder::StartChildElement(const wchar_t *name, void *attributeMap)
+void *GraphicsStructures::MorphNodeXMLBuilder::StartChildElement(const wchar_t *name, AttrList *attributeMap)
 {
     XMLParser3000::XMLNodeBuilder *obj = 0;
     if (_wcsicmp(name, L"Data") == 0)
@@ -1036,7 +1036,7 @@ bool GraphicsStructures::MorphBuilderXML::Load(const Resources *resourceHandle)
 // From
 // src/Rendering/0x00589B70_GraphicsStructures_MorphBuilderXML_ReadAttributes.cpp
 // FUNCTION: 0x00589B70
-void GraphicsStructures::MorphBuilderXML::ReadAttributes(void *attributeMap)
+void GraphicsStructures::MorphBuilderXML::ReadAttributes(AttrList *attributeMap)
 {
     morph = new GraphicsStructures::Morph(owner);
     if (morph == 0)
@@ -1054,13 +1054,13 @@ void GraphicsStructures::MorphBuilderXML::ReadAttributes(void *attributeMap)
 }
 
 // FUNCTION: 0x00589C70
-void GraphicsStructures::MorphPartXMLBuilder::ReadAttributes(void *attributeMap)
+void GraphicsStructures::MorphPartXMLBuilder::ReadAttributes(AttrList *attributeMap)
 {
     morphName = (*static_cast<AttributeMap *>(attributeMap))[g_morphNameAttribute];
 }
 
 // FUNCTION: 0x00589C90
-void GraphicsStructures::MorphNodeXMLBuilder::ReadAttributes(void *attributeMap)
+void GraphicsStructures::MorphNodeXMLBuilder::ReadAttributes(AttrList *attributeMap)
 {
     typedef stdext::hash_map<ECBase::ECString, ECBase::ECString, ECBase::ECHashParams<ECBase::ECString> > AttrMap;
     morphName = (*static_cast<AttrMap *>(attributeMap))[g_morphNameAttribute];

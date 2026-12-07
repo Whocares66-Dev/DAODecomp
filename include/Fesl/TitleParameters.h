@@ -1,4 +1,5 @@
 #pragma once
+namespace Fesl { class TitleInfoImpl; }
 
 namespace Fesl
 {
@@ -11,7 +12,7 @@ class TitleParameters
     TitleParameters()
     {
     }
-    virtual void *GetTitleInfo() = 0;
+    virtual Fesl::TitleInfoImpl *GetTitleInfo() = 0;
     virtual const void *GetTitleInfo() const = 0;
     virtual void *GetServerInfo() = 0;
     virtual const void *GetServerInfo() const = 0;

@@ -76,7 +76,7 @@ namespace Renderer
 {
 namespace ShadowMaps
 {
-void *__cdecl GetCurrentPartition();
+char *__cdecl GetCurrentPartition();
 
 struct ShaderBuffer;
 
@@ -215,7 +215,7 @@ bool __cdecl Graphics::ProvideMatrixParameter(int usageId, Renderer::RenderConte
         local2d0 = *Math::Matrix4x4f::Multiply(
             &temps[6], (Math::Matrix4x4f *)renderContext->GetViewMatrix(),
             (Math::Matrix4x4f *)renderContext->partMatrix);
-        local310 = *(Math::Matrix4x4f *)Math::Matrix4x4f::GetIdentity();
+        local310 = *Math::Matrix4x4f::GetIdentity();
         local310.row0.w = local2d0.row0.w;
         local310.row1.w = local2d0.row1.w;
         local310.row2.w = local2d0.row2.w;
@@ -443,10 +443,10 @@ bool __cdecl Graphics::ProvideBufferParameter(int usage, bool flag, Renderer::Re
                                          outData, outSize);
         return true;
     case 0x16: {
-        void *pvVar3 = Renderer::ShadowMaps::GetCurrentPartition();
+        char *pvVar3 = Renderer::ShadowMaps::GetCurrentPartition();
         if (pvVar3 != 0)
         {
-            *outData = (char *)pvVar3 + 0x40;
+            *outData = pvVar3 + 0x40;
             *outSize = 0x40;
             return true;
         }

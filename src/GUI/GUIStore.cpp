@@ -228,7 +228,7 @@ static inline void ClearStoreToken(const ECBase::ECString &name)
     manager->ClearObject(manager->tokens.GetMemberId((void *)&name));
 }
 
-static inline void *NotifierPath(const ECBase::ECString &path)
+static inline ECBase::ECString *NotifierPath(const ECBase::ECString &path)
 {
     return const_cast<ECBase::ECString *>(&path);
 }

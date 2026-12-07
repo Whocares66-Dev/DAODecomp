@@ -831,9 +831,9 @@ void AnimBase::SetColorAlpha(float a)
 
 // From src/Animation/0x00A5D7A0_AnimBase_SetColor.cpp
 // FUNCTION: 0x00A5D7A0
-void AnimBase::SetColor(void *vec4)
+void AnimBase::SetColor(float *vec4)
 {
-    if (Math::VectorUA4f::NotEquals4(static_cast<float *>(vec4), &color.x))
+    if (Math::VectorUA4f::NotEquals4(vec4, &color.x))
     {
         color.Math::VectorUA4f::VectorUA4f(vec4);
         Graphics::IBaseObject *model = modelLods->currentModel;
@@ -944,7 +944,7 @@ static __forceinline void CopyNormalizedVector4f(Math::Vector4f *__restrict out,
 
 // From src/Animation/0x00A5D9B0_AnimBase_GetPosition.cpp
 // FUNCTION: 0x00A5D9B0
-void *AnimBase::GetPosition(Math::Vector4f *outPosition)
+Math::Vector4f *AnimBase::GetPosition(Math::Vector4f *outPosition)
 {
     Math::Vector4f *__restrict out = outPosition;
     AnimModelLods *lods = modelLods;
@@ -1016,7 +1016,7 @@ bool AnimBase::PlayVoice(const ECBase::ECString &faceAnim, const ECBase::ECStrin
             offset.z = 1.8f;
             Math::Vector4f cur;
             Math::Vector4f pos;
-            pos.v = _mm_add_ps(static_cast<Math::Vector4f *>(GetPosition(&cur))->v, offset.v);
+            pos.v = _mm_add_ps(GetPosition(&cur)->v, offset.v);
             voiceEmitter->SetPosition(&pos);
         }
     }

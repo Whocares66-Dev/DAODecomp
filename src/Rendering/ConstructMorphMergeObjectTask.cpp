@@ -159,7 +159,7 @@ void TriangulatePolygon(ECBase::ECDynArray<unsigned int> *indices, Array<Math::V
 
 Graphics::Batch *CreateSphereDeviceMesh(const Math::Vector4f *centre, float radius, int segments);
 
-void __cdecl ApplyLightmapsOrTextureVariant(void *object, void *lightmaps, ECBase::ECString *variant);
+void __cdecl ApplyLightmapsOrTextureVariant(Graphics::IBaseObject *object, void *lightmaps, ECBase::ECString *variant);
 
 Graphics::Batch *__cdecl CreateBoxDeviceMesh(float *corner0, float *corner1);
 
@@ -640,9 +640,9 @@ template <> Array<Math::Point4f>::Array(unsigned int n)
 namespace GraphicsStructures
 {
 // FUNCTION: 0x00573380
-void ApplyLightmapsOrTextureVariant(void *object, void *lightmaps, ECBase::ECString *variant)
+void ApplyLightmapsOrTextureVariant(Graphics::IBaseObject *object, void *lightmaps, ECBase::ECString *variant)
 {
-    Graphics::IBaseObject *target = static_cast<Graphics::IBaseObject *>(object);
+    Graphics::IBaseObject *target = object;
     ECBase::ECDynArray<LightmapRecord> *records = static_cast<ECBase::ECDynArray<LightmapRecord> *>(lightmaps);
     if (records && !LightmapRecordsEmpty(records))
     {
@@ -663,7 +663,7 @@ static inline bool MorphParseSucceeded(bool value)
 
 // From src/Rendering/0x005733C0_GraphicsStructures_GraphicsStructuresManager_CreateCrustObject.cpp
 // FUNCTION: 0x005733C0
-void *GraphicsStructures::GraphicsStructuresManager::CreateCrustObject(ECBase::ECString *name, ECBase::ECString *name2, Graphics::IBaseObject * a3, int a4, int a5,
+Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateCrustObject(ECBase::ECString *name, ECBase::ECString *name2, Graphics::IBaseObject * a3, int a4, int a5,
                                                                        int a6)
 {
     Graphics::IBaseObject *target = a3;
@@ -744,7 +744,7 @@ template <> void Array<Array<Math::Point4f> >::SetCapacity(unsigned int n)
 } // namespace GraphicsStructures
 
 // FUNCTION: 0x00573880
-void GraphicsStructures::GraphicsStructuresManager::ApplyLightmapToExistingModel(void *object, void *block, int a3,
+void GraphicsStructures::GraphicsStructuresManager::ApplyLightmapToExistingModel(Graphics::IBaseObject *object, void *block, int a3,
                                                                                  int pool)
 {
     ECMemory::PoolScope scope(pool);
@@ -888,8 +888,7 @@ void *GraphicsStructures::GraphicsStructuresManager::CreateMergeObjectWithMorph(
         return 0;
     }
     Morph *data = morph.Get();
-    Graphics::IBaseObject *p = static_cast<Graphics::IBaseObject *>(
-        CreateMergeObject(&data->partNames, *a, b, c, d));
+    Graphics::IBaseObject *p = CreateMergeObject(&data->partNames, *a, b, c, d);
     if (p != 0)
     {
         p->SetMorph(&morph, 0);
@@ -1014,7 +1013,7 @@ GraphicsStructures::DependencyList::~DependencyList()
 }
 
 // FUNCTION: 0x005771B0
-void *GraphicsStructures::GraphicsStructuresManager::CreateMergeObject(void *a, const ECBase::ECString &name, int c,
+Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateMergeObject(void *a, const ECBase::ECString &name, int c,
                                                                        int d, int e)
 {
     if (Multithreading::GetCurrentThreadId() != g_graphicsThreadId)
@@ -1026,7 +1025,7 @@ void *GraphicsStructures::GraphicsStructuresManager::CreateMergeObject(void *a, 
                      ECMemory::GetCurrentPoolId(), c, d, e);
         Multithreading::ThreadManager::Get()->QueueTask((Multithreading::Task *)&s_task, 0);
         s_doneEvent.Wait(0xffffffff);
-        return (void *)s_task.constructedObject;
+        return s_task.constructedObject;
     }
     return this->CreateMergeObjectDirect(a, &name, GetMaxInt(), ECMemory::GetCurrentPoolId(), c, d, e);
 }
@@ -1057,7 +1056,7 @@ void GraphicsStructures::ConstructObjectTask::Reset(Multithreading::Event *event
 // FUNCTION: 0x00577550
 GraphicsStructures::ConstructLightmapForExistingModelTask::ConstructLightmapForExistingModelTask(Multithreading::Event *existingObject,
                                                                                                  void *event,
-                                                                                                 void *params, int word,
+                                                                                                 Graphics::IBaseObject *params, int word,
                                                                                                  int pool)
     : GraphicsStructures::ConstructObjectTask(existingObject, event, word, pool)
 {

@@ -81,7 +81,7 @@ Graphics::IMemoryFootprint *Physics::ControllerUserSlot::GetUserObject()
 }
 
 // FUNCTION: 0x00838DE0
-Physics::PhysicsTrigger::PhysicsTrigger(int p)
+Physics::PhysicsTrigger::PhysicsTrigger(Physics::IPhysicsTrigger * p)
 {
     unk4 = p;
 }
@@ -90,7 +90,7 @@ Physics::PhysicsTrigger::PhysicsTrigger(int p)
 // FUNCTION: 0x00838E00
 Physics::PhysicsTrigger::~PhysicsTrigger()
 {
-    delete (Physics::IPhysicsTrigger *)unk4;
+    delete unk4;
 }
 
 namespace Physics

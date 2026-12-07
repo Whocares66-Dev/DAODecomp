@@ -205,6 +205,8 @@ static inline int AddUniqueTemplate(ECBase::ECDynArray<Template> &templates, con
 } // namespace Gff4
 
 #include "WideStringStream.h"
+struct AttrList;
+namespace Graphics { class RenderStream; }
 
 template <> std::wistream &std::wistream::get(wchar_t &ch);
 // External COMDATs owned by EclipseGame_Main.cpp, WideStringStream.cpp, ScaleformAtlasReader.cpp,
@@ -296,13 +298,13 @@ float *__cdecl ConvertFloat16ToFloat32(float *out, unsigned short *in, unsigned 
 
 // The extra-stream arrays use the out-of-line vector cleanup in this unit.
 
-inline Math::Sphere::Sphere(const void *point, const void *r) : center()
+inline Math::Sphere::Sphere(const void *point, const float *r) : center()
 {
     const float *xyz = static_cast<const float *>(point);
     center.x = xyz[0];
     center.y = xyz[1];
     center.z = xyz[2];
-    radius = *static_cast<const float *>(r);
+    radius = *r;
 }
 
 typedef std::vector<GraphicsStructures::StreamDataXMLBuilder *>::iterator StreamIterator;
@@ -315,7 +317,7 @@ static inline GraphicsStructures::StreamDataXMLBuilder *StreamAt(const StreamIte
 // From
 // src/Rendering/0x0057F410_GraphicsStructures_MeshChunkXMLBuilder_StartChildElement.cpp
 // FUNCTION: 0x0057F410
-void *GraphicsStructures::MeshChunkXMLBuilder::StartChildElement(const wchar_t *name, void *attrs)
+void *GraphicsStructures::MeshChunkXMLBuilder::StartChildElement(const wchar_t *name, AttrList *attrs)
 {
     if (_wcsicmp(name, L"Data") == 0)
     {
@@ -816,11 +818,11 @@ int __cdecl ParseIndexList(const wchar_t *text, int indexType, void *out)
 }
 
 // FUNCTION: 0x00580410
-int __cdecl ParseVertexD3DColor(void *text, void *out)
+int __cdecl ParseVertexD3DColor(wchar_t *text, unsigned int *out)
 {
     WideStringStream ss;
     ss.stream.clear();
-    ss.stream << (const wchar_t *)text;
+    ss.stream << text;
     int count = 0;
     for (;;)
     {
@@ -847,17 +849,17 @@ int __cdecl ParseVertexD3DColor(void *text, void *out)
         unsigned int ir = DAO_FloatToInt(r);
         unsigned int ig = DAO_FloatToInt(g);
         unsigned int ib = DAO_FloatToInt(b);
-        ((unsigned int *)out)[count] = (((((ir & 0xff) | (ia << 8)) << 8) | (ig & 0xff)) << 8) | (ib & 0xff);
+        out[count] = (((((ir & 0xff) | (ia << 8)) << 8) | (ig & 0xff)) << 8) | (ib & 0xff);
         count++;
     }
 }
 
 // FUNCTION: 0x005805A0
-int __cdecl ParseVertexUDec3(void *text, void *out)
+int __cdecl ParseVertexUDec3(wchar_t *text, int *out)
 {
     WideStringStream ss;
     ss.stream.clear();
-    ss.stream << (const wchar_t *)text;
+    ss.stream << text;
     int count = 0;
     for (;;)
     {
@@ -879,13 +881,13 @@ int __cdecl ParseVertexUDec3(void *text, void *out)
         ss.stream >> p;
         ss.stream >> q;
         ss.stream >> r;
-        ((int *)out)[count] = ((((r & 0x3ff) << 10) | (q & 0x3ff)) << 10) | (p & 0x3ff);
+        out[count] = ((((r & 0x3ff) << 10) | (q & 0x3ff)) << 10) | (p & 0x3ff);
         count++;
     }
 }
 
 // FUNCTION: 0x00580720
-int __cdecl ParseVertexFloat16(const wchar_t *text, void *out, int count)
+int __cdecl ParseVertexFloat16(const wchar_t *text, unsigned short *out, int count)
 {
     int n;
     WideStringStream ss;
@@ -911,7 +913,7 @@ int __cdecl ParseVertexFloat16(const wchar_t *text, void *out, int count)
         int bytes;
         if (i > 0)
         {
-            unsigned short *p = static_cast<unsigned short *>(out);
+            unsigned short *p = out;
             do
             {
                 float value;
@@ -932,7 +934,7 @@ int __cdecl ParseVertexFloat16(const wchar_t *text, void *out, int count)
 }
 
 // FUNCTION: 0x00580890
-int __cdecl ParseVertexInt16(const wchar_t *text, void *out, int count)
+int __cdecl ParseVertexInt16(const wchar_t *text, short *out, int count)
 {
     int n;
     WideStringStream ss;
@@ -958,7 +960,7 @@ int __cdecl ParseVertexInt16(const wchar_t *text, void *out, int count)
         int bytes;
         if (i > 0)
         {
-            short *p = static_cast<short *>(out);
+            short *p = out;
             do
             {
                 short value;
@@ -978,11 +980,11 @@ int __cdecl ParseVertexInt16(const wchar_t *text, void *out, int count)
 }
 
 // FUNCTION: 0x005809F0
-int __cdecl ParseVertexByte4(void *text, void *out)
+int __cdecl ParseVertexByte4(wchar_t *text, unsigned char *out)
 {
     WideStringStream ss;
     ss.stream.clear();
-    ss.stream << (const wchar_t *)text;
+    ss.stream << text;
     int count = 0;
     for (;;)
     {
@@ -1000,7 +1002,7 @@ int __cdecl ParseVertexByte4(void *text, void *out)
         {
             unsigned short v;
             ss.stream >> v;
-            ((unsigned char *)out)[count * 4 + i] = (unsigned char)v;
+            out[count * 4 + i] = (unsigned char)v;
             i++;
         } while (i < 4);
         count++;
@@ -1028,7 +1030,7 @@ void GraphicsStructures::MeshXMLBuilder::WriteVertexAndIndexData(const void *a1,
 // From
 // src/Rendering/0x00580BE0_GraphicsStructures_MeshChunkXMLBuilder_ReadAttributes.cpp
 // FUNCTION: 0x00580BE0
-void GraphicsStructures::MeshChunkXMLBuilder::ReadAttributes(void *attributeMap)
+void GraphicsStructures::MeshChunkXMLBuilder::ReadAttributes(AttrList *attributeMap)
 {
     AttributeMap &map = *(AttributeMap *)attributeMap;
     ECBase::ECString value;
@@ -1294,8 +1296,8 @@ void GraphicsStructures::MeshXMLBuilder::Finish()
                                 static_cast<const unsigned &>(indexBytes), submitFlag);
         if (model.Get()->driver)
         {
-            void *vb = model.Get()->driver->CreateVertexStream(vertices, vertexBytes, 2, 1, submitFlag, 0);
-            model.Get()->deviceBuffer0 = static_cast<Graphics::RenderStream *>(vb);
+            Graphics::RenderStream *vb = model.Get()->driver->CreateVertexStream(vertices, vertexBytes, 2, 1, submitFlag, 0);
+            model.Get()->deviceBuffer0 = vb;
             if (indexBytes > 0)
             {
                 Graphics::GraphicsDriver *__restrict driver = model.Get()->driver;
@@ -1533,7 +1535,7 @@ void GraphicsStructures::MeshChunkXMLBuilder::Finish()
                 if (isMain)
                 {
                     memcpy(buf58 + elements[declIdx].offset + v * vertexStride,
-                           (char *)StreamAt(it)->GetColumnCount() + v * StreamAt(it)->GetStride(),
+                           StreamAt(it)->GetColumnCount() + v * StreamAt(it)->GetStride(),
                            StreamAt(it)->GetStride());
                     if (elements[declIdx].usage == 0)
                     {
@@ -1541,7 +1543,7 @@ void GraphicsStructures::MeshChunkXMLBuilder::Finish()
                         if (elements[declIdx].type == 3 || elements[declIdx].type == 2)
                         {
                             const float *xyz = reinterpret_cast<const float *>(
-                                reinterpret_cast<const char *>(StreamAt(it)->GetColumnCount()) +
+                                StreamAt(it)->GetColumnCount() +
                                 v * StreamAt(it)->GetStride());
                             Math::Vector4f tmp;
                             if (!xyz)
@@ -1557,7 +1559,7 @@ void GraphicsStructures::MeshChunkXMLBuilder::Finish()
                         else if (elements[declIdx].type == 0x10)
                         {
                             ConvertFloat16ToFloat32(&pos.x,
-                                                    (unsigned short *)((char *)StreamAt(it)->GetColumnCount() +
+                                                    (unsigned short *)(StreamAt(it)->GetColumnCount() +
                                                                        v * StreamAt(it)->GetStride()),
                                                     3);
                         }
@@ -1579,7 +1581,7 @@ void GraphicsStructures::MeshChunkXMLBuilder::Finish()
                 else
                 {
                     memcpy(extraBufs[elements[declIdx].stream - 1] + v * StreamAt(it)->GetStride(),
-                           (char *)StreamAt(it)->GetColumnCount() + v * StreamAt(it)->GetStride(),
+                           StreamAt(it)->GetColumnCount() + v * StreamAt(it)->GetStride(),
                            StreamAt(it)->GetStride());
                 }
             }

@@ -81,8 +81,7 @@ bool ECResMan::DirectorySource::RequestRead(Resource *resource, unsigned int a, 
             if (!closed && open)
             {
                 Multithreading::Task *task = b;
-                task = static_cast<Multithreading::Task *>(
-                    ECResMan::ReadRequestTask::CreateForPath(&path, a, 0, task));
+                task = ECResMan::ReadRequestTask::CreateForPath(&path, a, 0, task);
                 Multithreading::Task *req = resource->GetReadRequest();
                 if (wait)
                 {

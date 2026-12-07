@@ -10,6 +10,7 @@ class MemoryFootprintTally;
 // A slot marked "signature not settled" has a placeholder signature until its
 // function is decompiled.
 #include "Graphics/IMemoryFootprint.h"
+class IRoomLayout;
 namespace Graphics { class IAnimatableNode; }
 
 struct Vector3;
@@ -108,7 +109,7 @@ class IBaseObject : public IMemoryFootprint
     virtual bool HasTriggerSubObject() = 0;               // slot 34, 0x00542950
     virtual void SetKinematic() = 0;                      // slot 35, 0x005428B0
     virtual void SetDynamic() = 0;                        // slot 36, 0x005428D0
-    virtual void SetRoom(void *newRoom) = 0;              // slot 37, 0x00548D50
+    virtual void SetRoom(IRoomLayout *newRoom) = 0;              // slot 37, 0x00548D50
     virtual void SetRoomId(int roomId) = 0;               // slot 38, 0x00548DD0
     virtual void SetFlagBits(unsigned int bits) = 0;      // slot 39, 0x00549640
     virtual void ClearFlagBits(unsigned int bits) = 0;    // slot 40, 0x00549660
@@ -131,7 +132,7 @@ class IBaseObject : public IMemoryFootprint
                                   bool highLod) = 0; // slot 50, 0x0054A2E0
     virtual bool ClearMorph() = 0;                   // slot 51, 0x0054ECA0
     virtual bool AddMorphTargets(const ECBase::ECString *name,
-                                 void *preset) = 0;             // slot 52, 0x0054EE40
+                                 GUI::HeadPreset *preset) = 0;             // slot 52, 0x0054EE40
     virtual int BindEmittersToPhysics(IBaseObject *object) = 0; // slot 53, 0x0054DD80 (ret 4; AttachToObjectNode
                                                                 // passes the attached object as IBaseObject, with
                                                                 // the null-checked conversion)
@@ -164,7 +165,7 @@ class IBaseObject : public IMemoryFootprint
     virtual void SetTintColor(const Vector3 *src) = 0;            // slot 67, 0x00546920
     virtual void SetTintAlpha(const float *alpha) = 0;   // slot 68, 0x00546970
     virtual void SetVariationTint(const void *tint) = 0; // slot 69, 0x00546700
-    virtual void slot70(int) = 0;                        // slot 70, 0x00455850 (signature not settled)
+    virtual void slot70(float *) = 0;                        // slot 70, 0x00455850 (signature not settled)
     virtual unsigned GetSnapToPointCount() = 0;          // slot 71, 0x0054BAC0
     virtual void GetSnapToPointPosition(float *out, unsigned int index) = 0;                // slot 72, 0x00547E10
     virtual void GetSnapToPointRotation(float *out, unsigned int index) = 0;                // slot 73, 0x00547EF0

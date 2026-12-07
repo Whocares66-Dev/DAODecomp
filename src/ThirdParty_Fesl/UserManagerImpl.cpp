@@ -582,7 +582,7 @@ namespace Fesl
 void UserManagerImpl::vf44(__int64 *a, unsigned count, const int *values)
 {
     int size = (count + 8) * 32;
-    char *p = static_cast<char *>(Fesl::Allocator::GetInstance()->vf07_Allocate(size, 2));
+    char *p = Fesl::Allocator::GetInstance()->vf07_Allocate(size, 2);
     TxnPacket src(p, size);
     static_cast<AccountService *>(FUN_0041E250()->GetService0())->vf28(&src, 0, 0, 0, 0, a, count);
     FUN_00443B80(&src, values);
@@ -599,7 +599,7 @@ void UserManagerImpl::vf34(__int64 *pairs, unsigned count, int *keys, const int 
     if (!keys)
     {
         unsigned size = (count + 8) * 32;
-        char *buffer = static_cast<char *>(Fesl::Allocator::GetInstance()->vf07_Allocate(size, 2));
+        char *buffer = Fesl::Allocator::GetInstance()->vf07_Allocate(size, 2);
         new (fields) TxnPacket(buffer, size);
         static_cast<AccountService *>(FUN_0041E250()->GetService0())->vf28(fields, pairs, count, 0, 0, 0, 0);
         FUN_00443B80(fields, values);
@@ -608,7 +608,7 @@ void UserManagerImpl::vf34(__int64 *pairs, unsigned count, int *keys, const int 
     else
     {
         unsigned size = (count + 9) * 32;
-        char *buffer = static_cast<char *>(Fesl::Allocator::GetInstance()->vf07_Allocate(size, 2));
+        char *buffer = Fesl::Allocator::GetInstance()->vf07_Allocate(size, 2);
         new (fields) TxnPacket(buffer, size);
         FeslU04Entry *entries =
             static_cast<FeslU04Entry *>(Fesl::Allocator::GetInstance()->vf07_Allocate(count * 16, 2));
@@ -643,7 +643,7 @@ void UserManagerImpl::vf3C(const char **a, unsigned count, int *b, const int *va
     if (!b)
     {
         unsigned size = count * 0x50 + 0x100;
-        mem = static_cast<char *>(Fesl::Allocator::GetInstance()->vf07_Allocate(size, 2));
+        mem = Fesl::Allocator::GetInstance()->vf07_Allocate(size, 2);
         new (fields) TxnPacket(mem, size);
         static_cast<AccountService *>(FUN_0041E250()->GetService0())->vf28(fields, 0, 0, a, count, 0, 0);
         FUN_00443B80(fields, values);
@@ -651,7 +651,7 @@ void UserManagerImpl::vf3C(const char **a, unsigned count, int *b, const int *va
     else
     {
         unsigned size = count * 0x70 + 0x100;
-        mem = static_cast<char *>(Fesl::Allocator::GetInstance()->vf07_Allocate(size, 2));
+        mem = Fesl::Allocator::GetInstance()->vf07_Allocate(size, 2);
         new (fields) TxnPacket(mem, size);
         UserNamePair *pairs = static_cast<UserNamePair *>(Fesl::Allocator::GetInstance()->vf07_Allocate(count * 8, 2));
         for (unsigned i = 0; i < count; i++)

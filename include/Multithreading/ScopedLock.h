@@ -7,7 +7,7 @@ namespace Multithreading
 class ScopedLock
 {
   public:
-    ScopedLock(void *mutex, bool lockNow);
+    ScopedLock(Multithreading::Mutex *mutex, bool lockNow);
     ~ScopedLock();
     bool Lock(int timeout);
     bool Unlock();
