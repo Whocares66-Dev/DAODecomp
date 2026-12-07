@@ -141,11 +141,7 @@ int Graphics::MaterialShader::GetSerial() const
     return serial;
 }
 
-// FUNCTION: 0x004FCED0
-template <> Multithreading::SynchSafePointerList<Graphics::MaterialPixelShader>::SynchSafePointerList()
-{
-    this->strongCount = 0;
-}
+// FUNCTION: 0x004FCED0 Multithreading::SynchSafePointerList<Graphics::MaterialPixelShader>::SynchSafePointerList
 
 // From
 // src/Rendering/0x004FCF50_Graphics_MaterialPixelShader_MaterialPixelShader.cpp

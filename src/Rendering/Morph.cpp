@@ -854,11 +854,7 @@ StringMap<GraphicsStructures::Morph::NodeInfo, ECBase::ECString>::StringMap(Grap
 
 template <> bool std::vector<Multithreading::SynchSafePointer<void> *>::empty() const;
 
-// FUNCTION: 0x0056B110
-template <> Multithreading::SynchSafePointerList<GraphicsStructures::Morph>::SynchSafePointerList()
-{
-    this->strongCount = 0;
-}
+// FUNCTION: 0x0056B110 Multithreading::SynchSafePointerList<GraphicsStructures::Morph>::SynchSafePointerList
 
 // From src/Resources/0x0056B160_Gff4_FlatFile_AppendArray.cpp
 // FUNCTION: 0x0056B160
