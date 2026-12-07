@@ -126,7 +126,7 @@ static __forceinline Graphics::TextureVolume *CreateVolume(Graphics::GraphicsDri
 }
 
 // FUNCTION: 0x0084AE70
-__declspec(noinline) bool __cdecl TexManager::DDS::IsDXT1(const void *ddspf)
+bool __cdecl TexManager::DDS::IsDXT1(const void *ddspf)
 {
     const unsigned char *p = (const unsigned char *)ddspf;
     if ((p[4] & 4) != 0 && *(const int *)(p + 8) == 0x31545844)
@@ -135,7 +135,7 @@ __declspec(noinline) bool __cdecl TexManager::DDS::IsDXT1(const void *ddspf)
 }
 
 // FUNCTION: 0x0084AE90
-__declspec(noinline) bool __cdecl TexManager::DDS::IsDXT3(const void *ddspf)
+bool __cdecl TexManager::DDS::IsDXT3(const void *ddspf)
 {
     const unsigned char *p = (const unsigned char *)ddspf;
     if ((p[4] & 4) != 0 && *(const unsigned int *)(p + 8) == 0x33545844)
@@ -144,7 +144,7 @@ __declspec(noinline) bool __cdecl TexManager::DDS::IsDXT3(const void *ddspf)
 }
 
 // FUNCTION: 0x0084AEB0
-__declspec(noinline) bool __cdecl TexManager::DDS::IsDXT5(const void *ddspf)
+bool __cdecl TexManager::DDS::IsDXT5(const void *ddspf)
 {
     const unsigned char *p = (const unsigned char *)ddspf;
     if ((p[4] & 4) != 0 && *(const int *)(p + 8) == 0x35545844)
@@ -153,7 +153,7 @@ __declspec(noinline) bool __cdecl TexManager::DDS::IsDXT5(const void *ddspf)
 }
 
 // FUNCTION: 0x0084AED0
-__declspec(noinline) bool __cdecl TexManager::DDS::IsATI2(const void *ddspf)
+bool __cdecl TexManager::DDS::IsATI2(const void *ddspf)
 {
     const unsigned char *p = (const unsigned char *)ddspf;
     if ((p[4] & 4) != 0 && *(const int *)(p + 8) == 0x32495441)
@@ -162,7 +162,7 @@ __declspec(noinline) bool __cdecl TexManager::DDS::IsATI2(const void *ddspf)
 }
 
 // FUNCTION: 0x0084AEF0
-__declspec(noinline) bool __cdecl TexManager::DDS::IsCompressedFormatId(unsigned int formatId)
+bool __cdecl TexManager::DDS::IsCompressedFormatId(unsigned int formatId)
 {
     if (formatId == 0 || formatId == 1 || formatId == 2 || formatId == 9)
         return true;
@@ -170,7 +170,7 @@ __declspec(noinline) bool __cdecl TexManager::DDS::IsCompressedFormatId(unsigned
 }
 
 // FUNCTION: 0x0084AF10
-__declspec(noinline) bool __cdecl TexManager::DDS::IsA8R8G8B8(const void *ddspf)
+bool __cdecl TexManager::DDS::IsA8R8G8B8(const void *ddspf)
 {
     const unsigned char *p = (const unsigned char *)ddspf;
     if ((*(const unsigned int *)(p + 4) & 0x40) != 0 && (*(const unsigned int *)(p + 4) & 1) != 0 &&
@@ -181,7 +181,7 @@ __declspec(noinline) bool __cdecl TexManager::DDS::IsA8R8G8B8(const void *ddspf)
 }
 
 // FUNCTION: 0x0084AF60
-__declspec(noinline) bool __cdecl TexManager::DDS::IsR8G8B8(const void *ddspf)
+bool __cdecl TexManager::DDS::IsR8G8B8(const void *ddspf)
 {
     const unsigned char *p = (const unsigned char *)ddspf;
     if ((*(const unsigned int *)(p + 4) & 0x40) != 0 && (*(const unsigned int *)(p + 4) & 1) == 0 &&
@@ -192,7 +192,7 @@ __declspec(noinline) bool __cdecl TexManager::DDS::IsR8G8B8(const void *ddspf)
 }
 
 // FUNCTION: 0x0084AFA0
-__declspec(noinline) bool __cdecl TexManager::DDS::IsX8R8G8B8(const void *ddspf)
+bool __cdecl TexManager::DDS::IsX8R8G8B8(const void *ddspf)
 {
     const unsigned int *p = (const unsigned int *)ddspf;
     if ((p[1] & 0x40) != 0 && (p[1] & 1) == 0 && p[3] == 0x20 && p[4] == 0xff0000 && p[5] == 0xff00 && p[6] == 0xff)
@@ -201,7 +201,7 @@ __declspec(noinline) bool __cdecl TexManager::DDS::IsX8R8G8B8(const void *ddspf)
 }
 
 // FUNCTION: 0x0084AFE0
-__declspec(noinline) bool __cdecl TexManager::DDS::IsA4R4G4B4(const void *ddspf)
+bool __cdecl TexManager::DDS::IsA4R4G4B4(const void *ddspf)
 {
     const unsigned int *p = (const unsigned int *)ddspf;
     if ((p[1] & 0x40) != 0 && (p[1] & 1) != 0 && p[3] == 0x10 && p[4] == 0xf00 && p[5] == 0xf0 && p[6] == 0xf &&
@@ -211,7 +211,7 @@ __declspec(noinline) bool __cdecl TexManager::DDS::IsA4R4G4B4(const void *ddspf)
 }
 
 // FUNCTION: 0x0084B020
-__declspec(noinline) bool __cdecl TexManager::DDS::IsFloatFourCC(const void *ddspf)
+bool __cdecl TexManager::DDS::IsFloatFourCC(const void *ddspf)
 {
     const unsigned char *p = (const unsigned char *)ddspf;
     if ((p[4] & 4) != 0 && (p[8] & 0x71) != 0)
@@ -220,7 +220,7 @@ __declspec(noinline) bool __cdecl TexManager::DDS::IsFloatFourCC(const void *dds
 }
 
 // FUNCTION: 0x0084B040
-__declspec(noinline) bool __cdecl TexManager::DDS::IsL8(const void *ddspf)
+bool __cdecl TexManager::DDS::IsL8(const void *ddspf)
 {
     const int *p = (const int *)ddspf;
     if (p[3] == 8 && p[4] == 0xff && p[5] == 0 && p[6] == 0)
@@ -229,7 +229,7 @@ __declspec(noinline) bool __cdecl TexManager::DDS::IsL8(const void *ddspf)
 }
 
 // FUNCTION: 0x0084B070
-__declspec(noinline) bool __cdecl TexManager::DDS::IsCubeMap(const unsigned int *caps)
+bool __cdecl TexManager::DDS::IsCubeMap(const unsigned int *caps)
 {
     if ((caps[0] & 8) != 0)
     {
@@ -242,7 +242,7 @@ __declspec(noinline) bool __cdecl TexManager::DDS::IsCubeMap(const unsigned int 
 }
 
 // FUNCTION: 0x0084B0C0
-__declspec(noinline) bool __cdecl TexManager::DDS::IsVolume(const unsigned char *ddsHeader)
+bool __cdecl TexManager::DDS::IsVolume(const unsigned char *ddsHeader)
 {
     const unsigned int *p = (const unsigned int *)ddsHeader;
     if ((p[0x70 / 4] & 0x200000) != 0 && p[0x18 / 4] > 0)
@@ -523,7 +523,7 @@ Graphics::TextureCubeMap *TexManager::CreateCubeTextureFromDDS(const DDSFileHead
 
 // FUNCTION: 0x0084B630
 Graphics::TextureVolume *TexManager::CreateVolumeTextureFromDDS(const DDSFileHeader *header, const void *data,
-                                                                Graphics::GraphicsDriver *volatile device,
+                                                                Graphics::GraphicsDriver *device,
                                                                 const DDSFormat *format, int arg5)
 {
     unsigned width = header->width;
@@ -551,7 +551,7 @@ Graphics::TextureVolume *TexManager::CreateVolumeTextureFromDDS(const DDSFileHea
 
     const unsigned char *src = reinterpret_cast<const unsigned char *>(header) + 0x80;
     unsigned &level = reinterpret_cast<unsigned &>(const_cast<Graphics::GraphicsDriver *&>(device));
-    static_cast<volatile unsigned &>(level) = 0;
+    static_cast<unsigned &>(level) = 0;
     unsigned nextLevel = 0;
     if (nextLevel < levels)
     {
@@ -586,8 +586,8 @@ Graphics::TextureVolume *TexManager::CreateVolumeTextureFromDDS(const DDSFileHea
                 depth = 1;
             src += byteCount;
             byteCount = depth * height * width * format->dstBpp;
-            nextLevel = static_cast<volatile unsigned &>(level) + 1;
-            static_cast<volatile unsigned &>(level) = nextLevel;
+            nextLevel = static_cast<unsigned &>(level) + 1;
+            static_cast<unsigned &>(level) = nextLevel;
         } while (nextLevel < levels);
         return texture;
     }
@@ -762,7 +762,7 @@ void *TexManager::CreateCompressedVolumeTextureFromDDS(const DDSFileHeader *head
     unsigned byteCount = CompressedVolumeSize(width, height, checkedDepth, format);
     const unsigned char *src =
         reinterpret_cast<const unsigned char *>(header) + sizeof(header->magic) + sizeof(DDSURFACEDESC2);
-    Graphics::TextureVolume *created = CreateVolume(static_cast<Graphics::GraphicsDriver *const volatile &>(device),
+    Graphics::TextureVolume *created = CreateVolume(static_cast<Graphics::GraphicsDriver *const &>(device),
                                                     width, height, &depth, levels, format);
     Graphics::TextureVolume *texture = created;
     if (!created)
@@ -793,7 +793,6 @@ void *TexManager::CreateCompressedVolumeTextureFromDDS(const DDSFileHeader *head
                 width = 1;
             unsigned halfHeight = height >> 1;
             height = halfHeight;
-            _ReadWriteBarrier();
             if (!halfHeight)
                 height = 1;
             unsigned halfDepth = depth >> 1;

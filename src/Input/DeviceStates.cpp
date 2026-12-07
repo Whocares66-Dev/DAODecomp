@@ -82,9 +82,6 @@ Input::DeviceStates::DeviceStates() : ECBase::ECList<ECInput::Event>(ECInput::Ev
     AddRawInputDevice();
 }
 
-int Input::DeviceStates::s_nextDeviceIndex;
-unsigned Input::DeviceStates::s_rawInputDeviceIndex;
-
 float DAT_00c3b430 = std::numeric_limits<float>::infinity();
 double DAT_00c3b348 = std::numeric_limits<double>::infinity();
 

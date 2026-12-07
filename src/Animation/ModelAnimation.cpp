@@ -556,11 +556,6 @@ void Animation::ModelAnimation::BindTracks(const ECBase::ECDynArray<GraphicsStru
 template <> bool std::vector<Multithreading::SynchSafePointer<void> *>::empty() const;
 
 // FUNCTION: 0x00816660 Multithreading::SynchSafePointerList<Animation::ModelAnimation>::SynchSafePointerList
-template <class T> Multithreading::SynchSafePointerList<T>::SynchSafePointerList()
-{
-    this->strongCount = 0;
-}
-
 // FUNCTION: 0x008166B0 Multithreading::SynchSafePointerList<Animation::ModelAnimation>::~SynchSafePointerList
 template <class T> Multithreading::SynchSafePointerList<T>::~SynchSafePointerList()
 {

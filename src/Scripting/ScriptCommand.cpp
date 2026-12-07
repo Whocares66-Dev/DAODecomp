@@ -285,6 +285,8 @@ void *ECBase::ECDynArray<
 #include "KDCreatureNode.h"
 #include "Core/ListQueue.h"
 
+unsigned int DisplayFloatyMessage::GetType::s_guard;
+
 // Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
 template __declspec(noinline) void std::vector<unsigned int>::resize(size_type);
 template __declspec(noinline) void std::vector<int>::resize(size_type);
@@ -1989,8 +1991,6 @@ static __forceinline ThreatEntry MakeDefaultThreatEntry()
     entry.proximity = 0.0;
     return entry;
 }
-
-unsigned int GUI::InvokeCallbackMessage::GetType::s_guard;
 
 template __declspec(noinline) void std::vector<Command *>::resize(size_type n); // 0x0063D330
 

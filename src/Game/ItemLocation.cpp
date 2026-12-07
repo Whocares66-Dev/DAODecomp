@@ -148,7 +148,7 @@ bool ItemLocation::CanRemove(CCItem *item)
 }
 
 // FUNCTION: 0x007612E0
-inline __declspec(noinline) ItemLocationKey ItemLocation::FindItemLocationOrInvalid(CCItem *item)
+inline ItemLocationKey ItemLocation::FindItemLocationOrInvalid(CCItem *item)
 {
     struct
     {
@@ -628,7 +628,7 @@ void ItemLocation::AddItemListToSchema(Gff4::Template *schema, Gff4::RootedFile 
 }
 
 // From src/Game/0x007626C0_ItemLocation_LoadItemList.cpp
-template __declspec(noinline) bool std::vector<void *>::empty() const; // the exe calls it out of line (0x0086BEE0)
+template bool std::vector<void *>::empty() const; // the exe calls it out of line (0x0086BEE0)
 
 static __forceinline int LoadTemplateName(CCItem *item, const ECBase::ECString &name)
 {
@@ -824,7 +824,7 @@ void ItemLocation::OnItemRemoved(void *)
 }
 
 // folded in the exe with Stub::SetDword_0x4 (0x00837BF0)
-__declspec(noinline) void ItemLocation::SetOwnerId(unsigned int id)
+void ItemLocation::SetOwnerId(unsigned int id)
 {
     ownerId = id;
 }

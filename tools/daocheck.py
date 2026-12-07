@@ -261,6 +261,12 @@ def listing_procs(asm, src):
     """[(symbol, demangled, first source line in src)] from the /FAs listing."""
     procs, cur, curfile = [], None, None
     main = Path(src).resolve().as_posix().lower()
+    # a unity unit (daodb.unity_expand): lines of its fragments count at their place in the expanded text
+    _, origin, frag = daodb.unity_expand(src)
+    flat = {}
+    if frag:
+        for i, (f, n) in enumerate(origin):
+            flat[(f.as_posix().lower(), n)] = i + 1
     for line in Path(asm).read_text(errors="replace").splitlines():
         m = re.match(
             r"^(\S+)\s+PROC(?:\s+NEAR)?\s*(?:;\s*(.*?))?(?:, COMDAT)?\s*$", line
@@ -278,14 +284,14 @@ def listing_procs(asm, src):
             m
             and cur is not None
             and cur[2] is None
-            and (curfile is None or curfile == main)
+            and (curfile is None or curfile == main or (curfile, int(m.group(1))) in flat)
         ):
-            cur[2] = int(m.group(1))
+            cur[2] = flat.get((curfile or main, int(m.group(1))), int(m.group(1)))
     return procs
 
 
 def map_annotations(src, procs):
-    lines = Path(src).read_text(errors="replace").splitlines()
+    lines = daodb.unity_expand(src)[0]
     annots = [
         (i + 1, int(m.group(1), 16), m.group(2).strip())
         for i, line in enumerate(lines)
@@ -1039,7 +1045,7 @@ def debug_info_bucket(src, text=None):
     if rel and rel in files:
         return files[rel]
     if text is None:
-        text = p.read_text(encoding="utf-8", errors="replace")
+        text = chr(10).join(daodb.unity_expand(p)[0])
     addrs = sorted(
         {
             int(m.group(1), 16)
@@ -1099,6 +1105,8 @@ def main(*, record_attempt=False):
     ap.add_argument("--keep", help="folder to keep unit.obj and unit.asm in")
     args = ap.parse_args()
     src = Path(args.source).resolve()
+    if daodb.unity_owner(src) is not None:  # a fragment is checked as part of its unit
+        src = daodb.unity_owner(src)
     pe = Pe(daodb.EXE)
     # compile inside the repository (build/out/tmp), not %TEMP%: the repository is excluded from the virus scanner,
     # and the scanner reading every unit.obj/unit.asm cost an eighth of the CPU with 128 agents (2026-11-19)
@@ -1142,7 +1150,7 @@ def _run_check(args, src, pe, work, *, record_attempt=False):
         print("NOT FOUND " + e)
     # NONMATCHING functions (tools/nonmatching.py): the registry is read only for a file that has a marker
     nm_marks, nm_problems = nonmatching.markers(
-        src.read_text(encoding="utf-8", errors="replace"), ANNOT
+        chr(10).join(daodb.unity_expand(src)[0]), ANNOT
     )
     nm_rows = nonmatching.registry()[0] if nm_marks else {}
     if nm_problems and not args.json:

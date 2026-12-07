@@ -1,11 +1,8 @@
 // Constants the exe keeps in .rdata and loads from memory (defined here, away from their users, so the compiler does
 // not fold them).
-extern const float DAT_00ADEF18 = 60.0f;
 extern const double DAT_00AE7118 = 0.0010000000474974513;
-extern const float DAT_00AE7538 = 1.5f;
 extern const bool DAT_00AF1111 = true;
 extern const float DAT_00B03B08 = 2.5f;
-extern const double DAT_00B03BE8 = 1.5;
 extern const double DAT_00B1BD60 = 2.5;
 extern const float DAT_00B21168 = 1e-06f;
 extern const double DAT_00B0FEE0 = 1.426f;

@@ -743,7 +743,6 @@ void Graphics::MaterialState::GetMemoryFootprint(int *main, int *other)
 template <> bool std::vector<Multithreading::SynchSafePointer<void> *>::empty() const;
 
 
-
 // FUNCTION: 0x004FA180 ECBase::ECDynArray<Multithreading::SynchSafePointer<void>* >::Back
 
 // From
@@ -864,11 +863,7 @@ void Graphics::MaterialState::CreateDeviceStates(void *material)
     word50 = static_cast<unsigned short>(mask);
 }
 
-// FUNCTION: 0x004FA600
-template <> Multithreading::SynchSafePointerList<Graphics::MaterialState>::SynchSafePointerList()
-{
-    strongCount = 0;
-}
+// FUNCTION: 0x004FA600 Multithreading::SynchSafePointerList<Graphics::MaterialState>::SynchSafePointerList
 
 // FUNCTION: 0x004FA650 Graphics::MaterialStateEntry::MaterialStateEntry
 

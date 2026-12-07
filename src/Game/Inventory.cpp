@@ -41,10 +41,6 @@ typedef ECBase::ECDynArray<RecipeAttr> RecipeArray;
 extern CRules *g_rules;
 
 // out of line in the exe
-template <> __declspec(noalias) RecipeAttr::Attribute(const int &value) throw();
-template <>
-SmartData::Attribute<RecipeArray, SmartData::IndexedMemberLookup, SmartData::InternalStorage,
-                     SmartData::ObserverNotification>::Attribute(const RecipeArray &);
 
 static __forceinline bool IsPartyInventory(unsigned int owner)
 {

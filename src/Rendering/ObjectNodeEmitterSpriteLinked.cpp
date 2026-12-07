@@ -24,37 +24,17 @@
 
 namespace GraphicsStructures
 {
-template <>
-ObjectNodeEmitterSpriteLinked<SpriteParticle>::ObjectNodeEmitterSpriteLinked(Object *owner,
-                                                                             ObjectNodeBlueprint *blueprint);
 
-template <>
-ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>::ObjectNodeEmitterSpriteLinked(Object *owner,
-                                                                                    ObjectNodeBlueprint *blueprint);
 
-template <> void ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>::UpdateParticles(void *context, float dt);
 
-template <> void ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>::RemoveOldestParticle(unsigned int index);
 
-template <>
-void ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>::SpawnParticle(void *position, void *direction,
-                                                                         void *updateContext, bool directionGiven);
 
-template <> void ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>::Clear();
 
-template <> void ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>::UnregisterPhysics(void *physicsWorld);
 
-template <> void ObjectNodeEmitterSpriteLinked<SpriteParticle>::UpdateParticles(void *context, float dt);
 
-template <> void ObjectNodeEmitterSpriteLinked<SpriteParticle>::RemoveOldestParticle(unsigned int index);
 
-template <>
-void ObjectNodeEmitterSpriteLinked<SpriteParticle>::SpawnParticle(void *position, void *direction, void *updateContext,
-                                                                  bool directionGiven);
 
-template <> void ObjectNodeEmitterSpriteLinked<SpriteParticle>::Clear();
 
-template <> void ObjectNodeEmitterSpriteLinked<SpriteParticle>::UnregisterPhysics(void *physicsWorld);
 
 template <class T> unsigned int ObjectNodeEmitterSpriteLinked<T>::GetParticleCount()
 {

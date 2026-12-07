@@ -121,11 +121,7 @@ void Graphics::Texture::ReleaseNative()
 
 template <> bool std::vector<Multithreading::SynchSafePointer<void> *>::empty() const;
 
-// FUNCTION: 0x0053C0C0
-template <> Multithreading::SynchSafePointerList<Graphics::Texture>::SynchSafePointerList()
-{
-    this->strongCount = 0;
-}
+// FUNCTION: 0x0053C0C0 Multithreading::SynchSafePointerList<Graphics::Texture>::SynchSafePointerList
 
 // FUNCTION: 0x0053C110
 template <> Multithreading::SynchSafePointerList<Graphics::Texture>::~SynchSafePointerList()

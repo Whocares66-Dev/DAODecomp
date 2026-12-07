@@ -6,7 +6,6 @@
 
 // These scalar constructors copy the initial value without letting its address
 // escape.
-template <> __declspec(noalias) SmartData::Attribute<int>::Attribute(const int &) throw();
 
 // FUNCTION: 0x00759FA0
 void AbilityInstance::ResetAttributes()

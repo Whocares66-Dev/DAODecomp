@@ -227,9 +227,7 @@ bool GraphicsStructures::ObjectNodeEmitter::UnlockSplatBuffer()
 
 namespace GraphicsStructures
 {
-template <> Array<Vector3>::~Array() throw();
 
-template <> Array<Vector3f>::~Array() throw();
 
 } // namespace GraphicsStructures
 

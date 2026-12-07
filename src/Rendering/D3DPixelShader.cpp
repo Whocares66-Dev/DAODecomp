@@ -14,7 +14,6 @@
 #include "Graphics/Shader.h"
 #include <d3d9.h>
 
-template <> ECBase::ECDynArray<unsigned char>::ECDynArray(unsigned int count);
 
 namespace ECBase
 {
@@ -304,7 +303,7 @@ inline D3DDriver::ShaderParameter::~ShaderParameter()
 template __declspec(noinline) void std::vector<D3DDriver::ShaderConstant>::_Tidy();
 
 // FUNCTION: 0x00872710 std::_Destroy_range<D3DDriver::ShaderParameter,std::allocator<D3DDriver::ShaderParameter>>
-template __declspec(noinline) void std::_Destroy_range<D3DDriver::ShaderParameter,
+template void std::_Destroy_range<D3DDriver::ShaderParameter,
                                                        std::allocator<D3DDriver::ShaderParameter> >(
     D3DDriver::ShaderParameter *, D3DDriver::ShaderParameter *, std::allocator<D3DDriver::ShaderParameter> &,
     std::_Nonscalar_ptr_iterator_tag);

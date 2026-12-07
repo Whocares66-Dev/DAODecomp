@@ -84,8 +84,6 @@ extern CClientExoApp *g_clientExoApp;
 
 extern CRules *g_rules;
 
-extern const double DAT_00ADE210;
-
 class AnimBaseWield;
 
 bool EquipWeaponModel(unsigned char slot, CAppearance *app, AnimBaseWield *wield, volatile unsigned id);
@@ -4579,7 +4577,7 @@ void EC::Cutscene::Actor::UpdatePose(float t)
         AnimBase *entity;
         if (followerEntryFound && (entity = GetEntity()) != 0)
         {
-            float w = (1 < animationWeightSum ? 1 : animationWeightSum) < DAT_00ADE210
+            float w = 0.0 > (1 < animationWeightSum ? 1 : animationWeightSum)
                           ? 0.0f
                           : (1 < animationWeightSum ? 1 : animationWeightSum);
             entity->SetRootWeightById(1, 1.0f - w, -1.0f);

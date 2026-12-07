@@ -548,13 +548,11 @@ void CCAreaOfEffectObject::RemoveFromArea()
                         }
                         grid->RemovePlaceableCounter((int)v >> 16, v & 0xffff);
                     }
-                    _ReadWriteBarrier();
                     this->areaId = (unsigned int)-1;
                     return;
                 }
             }
         }
-        _ReadWriteBarrier();
         this->areaId = (unsigned int)-1;
         return;
     }

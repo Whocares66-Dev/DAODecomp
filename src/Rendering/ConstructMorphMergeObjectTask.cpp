@@ -153,7 +153,7 @@ Graphics::Batch *CreateSphereDeviceMesh(const Math::Vector4f *centre, float radi
 
 void __cdecl ApplyLightmapsOrTextureVariant(void *object, void *lightmaps, void *variant);
 
-Graphics::Batch *__cdecl CreateBoxDeviceMesh(void *volatile corner0, void *corner1);
+Graphics::Batch *__cdecl CreateBoxDeviceMesh(void *corner0, void *corner1);
 
 } // namespace GraphicsStructures
 
@@ -253,7 +253,7 @@ RigidBodyPrototype *__cdecl MakeBoxBodyPrototype(const Vector3f *halfExtents, co
 
 // Round each scaled coordinate to float before passing it to the physics
 // prototype.
-static __forceinline Vector3f HalfOf(__m128 v)
+static Vector3f HalfOf(__m128 v)
 {
     float *p = (float *)&v;
     float a = p[0] * 0.5;
@@ -266,7 +266,7 @@ static __forceinline Vector3f HalfOf(__m128 v)
     return r;
 }
 
-static __forceinline void __fastcall SetShapeOwner(Physics::ShapePrototype *shape, int owner)
+static void __fastcall SetShapeOwner(Physics::ShapePrototype *shape, int owner)
 {
     shape->collisionMask = owner;
 }
@@ -277,7 +277,7 @@ struct ShapeRange
     Physics::ShapePrototype **last;
 };
 
-static __forceinline ShapeRange GetShapes(ECBase::ECDynArray<Physics::ShapePrototype *> *shapes)
+static ShapeRange GetShapes(ECBase::ECDynArray<Physics::ShapePrototype *> *shapes)
 {
     Physics::ShapePrototype **first;
     Physics::ShapePrototype **last;
@@ -296,14 +296,14 @@ extern float s_primitivePointSize;
 
 // the vector's first element or 0, with the checked iterator's tests inline
 // (the exe's code)
-template <class V> __forceinline typename V::value_type *PrimitiveData(V *v)
+template <class V> typename V::value_type *PrimitiveData(V *v)
 {
     if (v->size() > 0)
         return &*v->begin();
     return 0;
 }
 
-template __declspec(noinline) void std::vector<unsigned>::resize(unsigned);
+template void std::vector<unsigned>::resize(unsigned);
 
 namespace GraphicsStructures
 {
@@ -574,7 +574,7 @@ struct SphereCount
     int value;
 };
 
-static __forceinline SphereCount SphereDoubleCount(int count)
+static SphereCount SphereDoubleCount(int count)
 {
     SphereCount result = {count * 2};
     return result;
@@ -584,20 +584,20 @@ void __cdecl SetNodeTreeFloatParameter(ObjectNode *node, const ECBase::ECString 
 
 void __cdecl SetNodeTreeParameter(ObjectNode *node, void *name, void *value);
 
-static __forceinline void SetNamedFloat(const ECBase::ECString &name, Graphics::IBaseObject *object, float value)
+static void SetNamedFloat(const ECBase::ECString &name, Graphics::IBaseObject *object, float value)
 {
     Object *owner = static_cast<Object *>(object);
     ObjectNode *node = owner->rootNode;
     SetNodeTreeFloatParameter(node, name, value);
 }
 
-static __forceinline void SetNamedParameter(const ECBase::ECString &name, Graphics::IBaseObject *object, void *value)
+static void SetNamedParameter(const ECBase::ECString &name, Graphics::IBaseObject *object, void *value)
 {
     Object *owner = static_cast<Object *>(object);
     SetNodeTreeParameter(owner->rootNode, const_cast<ECBase::ECString *>(&name), value);
 }
 
-static __forceinline unsigned int PackColorComponents(float a, float r, float g, float b)
+static unsigned int PackColorComponents(float a, float r, float g, float b)
 {
     int ia = DAO_FloatToInt(a);
     int ir = DAO_FloatToInt(r);
@@ -606,8 +606,6 @@ static __forceinline unsigned int PackColorComponents(float a, float r, float g,
     return ((((ir & 0xff) | (ia << 8)) << 8 | (ig & 0xff)) << 8) | (ib & 0xff);
 }
 
-#pragma optimize("y", off)
-#pragma optimize("y", on)
 
 } // namespace GraphicsStructures
 
@@ -687,7 +685,6 @@ bool __stdcall ReadNodeBoundingBox(Gff4::StructReader *reader, Multithreading::S
 
 }
 
-#pragma auto_inline(on)
 
 namespace Renderer
 {
@@ -713,7 +710,7 @@ extern PartitionDescription *s_partitionDescriptions;
 
 } // namespace Renderer
 
-static __forceinline ECBase::ECString *EffectName(const ECBase::ECString &name)
+static ECBase::ECString *EffectName(const ECBase::ECString &name)
 {
     return const_cast<ECBase::ECString *>(&name);
 }
@@ -948,7 +945,6 @@ GraphicsStructures::ConstructMergeObjectTask::~ConstructMergeObjectTask()
 
 // FUNCTION: 0x00576E90 GraphicsStructures::ObjectParams::ObjectParams
 // FUNCTION: 0x00576F40 GraphicsStructures::ObjectParams::operator=
-template __declspec(noinline) void std::vector<Renderer::LightStateOwner *>::resize(size_type);
 
 namespace GraphicsStructures
 {
@@ -1494,7 +1490,7 @@ void GraphicsStructures::GraphicsStructuresManager::CloseMeshXml(void *stream)
 // The entry at 0x005794E0 receives the manager and tail-calls its embedded
 // pool.
 // FUNCTION: 0x005794E0
-__declspec(noinline) Renderer::LightState *GraphicsStructures::GraphicsStructuresManager::AcquireLightState()
+Renderer::LightState *GraphicsStructures::GraphicsStructuresManager::AcquireLightState()
 {
     return lightStatePool.AcquireAndInit();
 }
@@ -2083,7 +2079,6 @@ void *GraphicsStructures::GraphicsStructuresManager::CreateMergeObjectDirect(voi
     ECBase::ECDynArray<Multithreading::SynchSafePointer<ObjectBlueprint> > parts(0);
     Multithreading::SynchSafePointer<ObjectBlueprint> cur(0);
     const unsigned n = names->size();
-    _ReadWriteBarrier();
     for (unsigned j = 0; j < n; ++j)
     {
         cur = FindObjectBlueprint(const_cast<ECBase::ECString *>(&(*names)[j]));
