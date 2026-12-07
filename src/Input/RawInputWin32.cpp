@@ -114,6 +114,16 @@ ECBase::ECString *GraphicsStructures::ObjectNodeEmitterBlueprint::GetSemanticNam
     return &wsB;
 }
 
+const ECBase::ECDynArray<ECInput::TypedCharacter> &ECInput::RawInputWin32::GetTypedCharacters() const
+{
+    return typedCharacters;
+}
+
+const ECBase::ECDynArray<ECInput::WindowKeyEvent> &ECInput::RawInputWin32::GetWindowKeyEvents() const
+{
+    return windowKeyEvents;
+}
+
 // FUNCTION: 0x0087DE50
 bool ECInput::RawInputWin32::IsScancodeDown(int *scancode)
 {
