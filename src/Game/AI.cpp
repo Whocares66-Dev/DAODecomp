@@ -158,21 +158,13 @@ done:
     return result;
 }
 
-__declspec(align(16)) struct AlignedVec4
-{
-    float x;
-    float y;
-    float z;
-    float w;
-};
-
 // FUNCTION: 0x007C4B80
 bool MovementPath::IsGoalFarFromCameraFocus(MovementPath *movementPath)
 {
     MovementPath *p = movementPath;
     if (p->parameters->modelLodLevel > 2)
     {
-        AlignedVec4 pos;
+        Math::Vector4f pos;
         pos.x = p->goalPosition.x;
         pos.y = p->goalPosition.y;
         pos.z = p->goalPosition.z;
