@@ -48,6 +48,18 @@
 #include "Input/DeviceStates.h"
 #include "ECInput/RawInputWin32.h"
 
+unsigned int GUICursorLeftButtonDblClickMessage::GetType::s_guard;
+unsigned int GUICursorLeftButtonDownMessage::GetType::s_guard;
+unsigned int GUICursorLeftButtonUpMessage::GetType::s_guard;
+unsigned int GUICursorMiddleButtonDblClickMessage::GetType::s_guard;
+unsigned int GUICursorMiddleButtonDownMessage::GetType::s_guard;
+unsigned int GUICursorMiddleButtonUpMessage::GetType::s_guard;
+unsigned int GUICursorRightButtonDblClickMessage::GetType::s_guard;
+unsigned int GUICursorRightButtonDownMessage::GetType::s_guard;
+unsigned int GUICursorRightButtonUpMessage::GetType::s_guard;
+unsigned int GUICursorScrollDownMessage::GetType::s_guard;
+unsigned int GUICursorScrollUpMessage::GetType::s_guard;
+
 namespace GUI
 {
 class __single_inheritance ScaleformManager;

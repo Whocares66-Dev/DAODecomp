@@ -81,6 +81,9 @@ extern CClientExoApp *g_clientExoApp;
 #include "IGUISystem.h"
 #include "GUI/GUICredits.h"
 
+unsigned int RefreshCreditEntriesMessage::GetType::s_guard;
+unsigned int ShowCreditsMessage::GetType::s_guard;
+
 namespace ECBase
 {
 template <>

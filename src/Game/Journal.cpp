@@ -396,6 +396,11 @@ void Uint16ToString(unsigned short *value, ECBase::ECString *outString);
 #include "IGUISystem.h"
 #include "GUI/GUILoading.h"
 
+unsigned int AcceptChantersQuestMessage::GetType::s_guard;
+unsigned int ClearChanterBoardMessage::GetType::s_guard;
+unsigned int MarkAllCodexAsReadMessage::GetType::s_guard;
+unsigned int MarkCodexAsReadMessage::GetType::s_guard;
+
 unsigned short g_plotGroupLastId = 65535;
 
 template <> inline __declspec(noinline) unsigned short SmartData::Attribute<unsigned short>::Get() const throw()
