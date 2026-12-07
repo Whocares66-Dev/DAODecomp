@@ -3,7 +3,7 @@
 #include "OC3Ent/Face/FxAnimSet.h"
 #include "OC3Ent/Face/FxArchive.h"
 #include "OC3Ent/Face/FxClass.h"
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 
 namespace OC3Ent
 {

@@ -15,7 +15,7 @@ template __declspec(noinline) std::pair<std::list<int>::iterator, bool>::pair();
 // strings.
 __forceinline void SetName(Renderer::SubmissionGroup *group, const ECBase::ECString &name)
 {
-    reinterpret_cast<ECBase::ECString &>(group->name) = name;
+    group->name = name;
 }
 namespace Graphics
 {
@@ -188,7 +188,7 @@ void Renderer::SQProgramBuilderXML2::SelectStage(wchar_t *name)
             {
                 SubmissionStage *added = group->AddClass();
                 stage = added;
-                reinterpret_cast<ECBase::ECString *>(&added->name50)->Assign(name);
+                added->name50.Assign(name);
                 return;
             }
             stage = found;

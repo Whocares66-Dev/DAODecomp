@@ -26,12 +26,6 @@ unsigned int AddInDetailsMessage::GetType::s_guard;
 #include "GoToRedeemCodeMessage.h"
 #include "GUIPRCDialogResultMessage.h"
 
-namespace Messages
-{
-bool Send(void *message, void *receiver);
-
-}
-
 inline Messages::Private::MessageHandler::MessageHandler()
 {
 }
@@ -91,36 +85,35 @@ ECBase::ECString *SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLook
 #pragma warning(disable : 4716)
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x007749C0)
-void AddInEnableMessage::Read(void *stream)
+void AddInEnableMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadUInt32(&contentIndex);
+    stream->ReadUInt32(&contentIndex);
 }
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x007749C0)
-void AddInDisableMessage::Read(void *stream)
+void AddInDisableMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadUInt32(&contentIndex);
+    stream->ReadUInt32(&contentIndex);
 }
 
 // Read: the exe folds this body with GUI::GoToCodexMessage::Read (0x006092D0)
-void AddInStatusMessage::Read(void *stream)
+void AddInStatusMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadString(&name);
+    stream->ReadString(&name);
 }
 
 // the exe folds this body with 0x00609010
-void GUIPRCDialogResultMessage::Read(void *stream)
+void GUIPRCDialogResultMessage::Read(Messages::DataStream *input)
 {
-    Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
     input->ReadInt32(&dialogChoice);
     input->ReadInt32(&contentIndex);
 }
 
 // Read: the exe has one body for every message that reads a single string; the linker folds this with
 // GUI::GoToCodexMessage::Read (0x006092D0), the only copy the address library names.
-void AddInDetailsMessage::Read(void *stream)
+void AddInDetailsMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadString(&name);
+    stream->ReadString(&name);
 }
 
 // the exe folds this trivial body with Stub::ReturnTrue_4 (0x00722AE0)
@@ -231,7 +224,7 @@ void *GUIPRCDialogResultMessage::Create()
 }
 
 // FUNCTION: 0x00722E00
-void *GoToRedeemCodeMessage::GetType()
+void *GoToRedeemCodeMessage::GetType() const
 {
     if ((GetType::s_guard & 1) == 0)
     {
@@ -268,7 +261,7 @@ void *GoToRedeemCodeMessage::GetName()
 }
 
 // FUNCTION: 0x00722F30
-void *AddInEnableMessage::GetType()
+void *AddInEnableMessage::GetType() const
 {
     if ((GetType::s_guard & 1) == 0)
     {
@@ -305,7 +298,7 @@ void *AddInEnableMessage::GetName()
 }
 
 // FUNCTION: 0x00723060
-void *AddInDisableMessage::GetType()
+void *AddInDisableMessage::GetType() const
 {
     if ((AddInDisableMessage::GetType::s_guard & 1) == 0)
     {
@@ -342,7 +335,7 @@ void *AddInDisableMessage::GetName()
 }
 
 // FUNCTION: 0x00723190
-void *AddInDetailsMessage::GetType()
+void *AddInDetailsMessage::GetType() const
 {
     if ((AddInDetailsMessage::GetType::s_guard & 1) == 0)
     {
@@ -379,7 +372,7 @@ void *AddInDetailsMessage::GetName()
 }
 
 // FUNCTION: 0x007232E0
-void *AddInStatusMessage::GetType()
+void *AddInStatusMessage::GetType() const
 {
     if ((AddInStatusMessage::GetType::s_guard & 1) == 0)
     {
@@ -416,7 +409,7 @@ void *AddInStatusMessage::GetName()
 }
 
 // FUNCTION: 0x00723410
-void *GUIPRCDialogResultMessage::GetType()
+void *GUIPRCDialogResultMessage::GetType() const
 {
     if ((GUIPRCDialogResultMessage::GetType::s_guard & 1) == 0)
     {
@@ -482,7 +475,7 @@ bool GUI::GUIContentManager::HandleMessage(const ::AddInEnableMessage &message)
         ContentManager *cm = online->contentManager;
         if (cm != 0)
         {
-            unsigned int id = ((GUIContentManager *)cm)->ContentIdAt(message.contentIndex);
+            unsigned int id = cm->ContentIdAt(message.contentIndex);
             if (id != 0)
             {
                 PRCInstalledContent *content = reinterpret_cast<PRCInstalledContent *>(id);
@@ -494,7 +487,7 @@ bool GUI::GUIContentManager::HandleMessage(const ::AddInEnableMessage &message)
                         ECBase::ECString command(L"PRCContentManager.GUIPRCDialogResult 1 ");
                         command.append((unsigned long)message.contentIndex);
                         popup.first.SetStringId(0x590bc);
-                        *(unsigned char *)&popup.showInputBox = 0;
+                        popup.showInputBox = 0;
                         popup.locs28[0].SetStringId(0x4f76c);
                         popup.slots[0].Assign(L"PRCContentManager.GUIPRCDialogResult");
                         popup.locs28[1].SetStringId(0x590bd);
@@ -528,7 +521,7 @@ bool GUI::GUIContentManager::HandleMessage(const ::AddInDisableMessage &message)
         ContentManager *cm = online->contentManager;
         if (cm != 0)
         {
-            unsigned int id = ((GUIContentManager *)cm)->ContentIdAt(message.contentIndex);
+            unsigned int id = cm->ContentIdAt(message.contentIndex);
             if (id != 0)
             {
                 PRCInstalledContent *content = reinterpret_cast<PRCInstalledContent *>(id);
@@ -540,7 +533,7 @@ bool GUI::GUIContentManager::HandleMessage(const ::AddInDisableMessage &message)
                         ECBase::ECString command(L"PRCContentManager.GUIPRCDialogResult 2 ");
                         command.append((unsigned long)message.contentIndex);
                         popup.first.SetStringId(0x590be);
-                        *(unsigned char *)&popup.showInputBox = 0;
+                        popup.showInputBox = 0;
                         popup.locs28[0].SetStringId(0x4f76c);
                         popup.slots[0].Assign(L"PRCContentManager.GUIPRCDialogResult");
                         popup.locs28[1].SetStringId(0x590bd);
@@ -567,11 +560,11 @@ bool GUI::GUIContentManager::HandleMessage(const ::AddInDisableMessage &message)
 // FUNCTION: 0x007239C0
 bool GUI::GUIContentManager::HandleMessage(const ::GUIPRCDialogResultMessage &message)
 {
-    void *sys = g_clientExoApp->guiSystem;
+    IGUISystem *sys = g_clientExoApp->guiSystem;
     if (sys != 0)
     {
         GUI::DialogBoxClosedMessage closed;
-        Messages::Send(&closed, static_cast<Messages::MessageReceiver *>(sys));
+        Messages::Send(&closed, sys);
     }
     unsigned int id = 0;
     if (EclipseGame::Get() != 0)
@@ -579,7 +572,7 @@ bool GUI::GUIContentManager::HandleMessage(const ::GUIPRCDialogResultMessage &me
         OnlineFeatures *online = EclipseGame::Get()->GetOnlineFeatures();
         if (online->contentManager != 0)
         {
-            id = ((GUIContentManager *)online->contentManager)->ContentIdAt(message.contentIndex);
+            id = online->contentManager->ContentIdAt(message.contentIndex);
         }
     }
     int choice = message.dialogChoice;
@@ -612,7 +605,7 @@ bool GUI::GUIContentManager::HandleMessage(const ::GoToRedeemCodeMessage &messag
     if (EclipseGame::Get() != 0)
     {
         OnlineFeatures *online = EclipseGame::Get()->GetOnlineFeatures();
-        GUIContentManager *cm = (GUIContentManager *)online->contentManager;
+        ContentManager *cm = online->contentManager;
         if (cm != 0)
         {
             cm->OpenRedeemCodePage();

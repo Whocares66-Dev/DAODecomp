@@ -1780,7 +1780,7 @@ void CCCreatureStats::UpdateQuickbarUsable()
     {
         return;
     }
-    GUI::DragonAgeGUISystem *gui = (GUI::DragonAgeGUISystem *)g_clientExoApp->guiSystem;
+    GUI::DragonAgeGUISystem *gui = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
     g_clientExoApp->GetParty();
     int controlled;
     if (g_clientExoApp == 0)

@@ -73,9 +73,9 @@ DependencyEntry GraphicsStructures::DependencyList::FindNoCase(const ECBase::ECS
 }
 
 // FUNCTION: 0x005AC3D0
-bool GraphicsStructures::DependencyList::Load(const void *name)
+bool GraphicsStructures::DependencyList::Load(const ECBase::ECString &name)
 {
-    Resources resource = Resources::Find(*(const ECBase::ECString *)name, DAT_00AF046C);
+    Resources resource = Resources::Find(name, DAT_00AF046C);
     unsigned int i = 0;
     if (resource.resource == 0)
         return false;
@@ -86,7 +86,7 @@ bool GraphicsStructures::DependencyList::Load(const void *name)
         img.size = size;
         Gff4::StructReader root;
         img.GetRootStructReader(&root);
-        Gff4::Field *f = (Gff4::Field *)root.GetTemplateView().FindFieldById(0x61a8);
+        Gff4::Field *f = root.GetTemplateView().FindFieldById(0x61a8);
         Gff4::ListReader list = ReadList(root, f);
         unsigned int count = list.first ? *(unsigned int *)list.first : 0;
         _ReadWriteBarrier();
@@ -97,9 +97,9 @@ bool GraphicsStructures::DependencyList::Load(const void *name)
             {
                 Gff4::StructReader elemStorage = list.GetStructElement(i);
                 Gff4::StructReader &elem = (Gff4::StructReader &)elemStorage;
-                Gff4::Field *f2 = (Gff4::Field *)elem.GetTemplateView().FindFieldById(0x61a9);
+                Gff4::Field *f2 = elem.GetTemplateView().FindFieldById(0x61a9);
                 const wchar_t *key = (const wchar_t *)elem.ReadStringPtr(f2, &defaultKey);
-                Gff4::Field *f3 = (Gff4::Field *)elem.GetTemplateView().FindFieldById(0x61aa);
+                Gff4::Field *f3 = elem.GetTemplateView().FindFieldById(0x61aa);
                 Gff4::StructReader::ListPointer pair;
                 elem.MakeListReader(&pair, f3);
                 DependencyEntry *__restrict e = &dependencies[key];

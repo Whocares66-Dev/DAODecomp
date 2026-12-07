@@ -8,7 +8,7 @@
 #include "Math/Vector3.h"
 #include "Quaternion.h"
 #include <math.h>
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 
 template <class T> static __forceinline void SetVector(T &out, float x, float y, float z, float w)
 {

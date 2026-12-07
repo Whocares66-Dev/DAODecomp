@@ -24,6 +24,7 @@ class ITimer;
 
 namespace Physics
 {
+class MemoryStream;
 class PhysicsWorld;
 class PhysicsScene;
 
@@ -70,9 +71,9 @@ class PhysicsManager : public IPhysicsManager
     void ReleaseTriangleMesh(NxTriangleMesh *mesh);   // 0x008186C0
     void ReleaseConvexMesh(NxConvexMesh *mesh);       // 0x008186D0
     void ReleaseClothMesh(NxClothMesh *mesh);         // 0x008186E0
-    NxTriangleMesh *CreateTriangleMesh(void *stream); // 0x00818D60
-    NxConvexMesh *CreateConvexMesh(void *stream);     // 0x00818DC0
-    NxClothMesh *CreateClothMesh(void *streamHolder); // 0x00818E20
+    NxTriangleMesh *CreateTriangleMesh(MemoryStream *stream); // 0x00818D60
+    NxConvexMesh *CreateConvexMesh(MemoryStream *stream);     // 0x00818DC0
+    NxClothMesh *CreateClothMesh(MemoryStream *streamHolder); // 0x00818E20
 
     Multithreading::Mutex mutex;    // +0x04 (constructor 0x004CB280 with 1, 7), 0x20 bytes
     NxFoundationSDK *foundationSdk; // +0x24: set to NxGetFoundationSDK() in Initialize

@@ -157,12 +157,14 @@ void GraphicsStructures::ObjectNodeMesh::GetMemoryFootprint(int *a, int *b)
 {
     int *pa = a;
     int *pb = b;
+    int baseA;
+    int baseB;
     *pa = 0;
     *pb = 0;
     *pa += 0x1d0;
-    ObjectNode::GetMemoryFootprint((int *)&a, (int *)&b);
-    *pa += (int)a;
-    *pb += (int)b;
+    ObjectNode::GetMemoryFootprint(&baseA, &baseB);
+    *pa += baseA;
+    *pb += baseB;
 }
 
 namespace GraphicsStructures
@@ -1227,7 +1229,7 @@ void *GraphicsStructures::ObjectNodeMesh::GetName()
 
 } // namespace GraphicsStructures
 // the exe folds this trivial body with Stub::ReturnTrue (0x004137C0)
-bool GraphicsStructures::ObjectNodeMesh::slot0F()
+bool GraphicsStructures::ObjectNodeMesh::IsMultiPass()
 {
     return 1;
 }

@@ -8,7 +8,7 @@
 #include "GraphicsStructures/EmitterUpdateTask.h"
 #include "Math/Vector3f.h"
 #include "Math/Matrix4x4f.h"
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 
 namespace Math
 {

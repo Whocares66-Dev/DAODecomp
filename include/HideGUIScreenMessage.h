@@ -8,10 +8,10 @@ class HideGUIScreenMessage : public Messages::GameMessage
     HideGUIScreenMessage();
     HideGUIScreenMessage(const ECBase::ECString &screenName);
     HideGUIScreenMessage(const HideGUIScreenMessage &other);
-    virtual void *GetType();
+    virtual void *GetType() const;
     virtual void *Clone();
     virtual void InitType();
-    virtual void Read(void *stream);
+    virtual void Read(Messages::DataStream *stream);
     virtual void *GetName();
     virtual void vf1C(int, int);
     virtual void vf20(int, int, int, int);

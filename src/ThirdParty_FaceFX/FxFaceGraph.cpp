@@ -5,7 +5,6 @@
 #include "OC3Ent/Face/FxArrayBaseCopy.h"
 #include "OC3Ent/Face/FxCompiledFaceGraph.h"
 #include "OC3Ent/Face/FxUnknown_00A09060.h"
-#include <intrin.h>
 #include <new>
 #include <string.h>
 

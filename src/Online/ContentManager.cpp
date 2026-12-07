@@ -2,6 +2,7 @@
 #include "Math/MathEpsilon.h"
 #define DAO_DEFINE_ACHIEVEMENT_DEFAULT
 #include <limits>
+#include "MessageRegistry.h"
 
 // File-scope constants in .rdata (0x00AED66C..0x00AED67F).
 // External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
@@ -136,11 +137,6 @@ extern NullAttribute g_nullAttribute;
 
 } // namespace SmartData
 
-namespace Messages
-{
-bool Send(void *message, void *receiver);
-
-} // namespace Messages
 inline Messages::Private::MessageHandler::MessageHandler()
 {
 }
@@ -239,7 +235,7 @@ void ContentManager::SetWalletBalance(int value)
 }
 
 // FUNCTION: 0x004A9570
-bool GUI::GUIContentManager::OpenRedeemCodePage()
+bool ContentManager::OpenRedeemCodePage()
 {
     ECBase::ECString url(*LocString(0x5b996).GetText());
     ECBase::ECString token(L"");
@@ -524,10 +520,10 @@ void *SmartData::IAttribute::FindMember(unsigned int token)
 }
 
 // FUNCTION: 0x004AAA40
-unsigned GUI::GUIContentManager::ContentIdAt(unsigned index)
+unsigned ContentManager::ContentIdAt(unsigned index)
 {
     unsigned result = 0;
-    ContentArray *a = reinterpret_cast<ContentManager *>(this)->field_0x88.GetValueAddress();
+    ContentArray *a = field_0x88.GetValueAddress();
     if (index < a->InlineSize())
     {
         if (index < a->InlineSize())

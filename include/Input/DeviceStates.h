@@ -10,6 +10,10 @@
 #include "ECBase/ECDynArray.h"
 #include "ECInput/IRawInput.h"
 #include "ECInput/Event.h"
+namespace ECInput
+{
+class RawInputWin32;
+}
 
 class Input::DeviceStates : public ECBase::ECList<ECInput::Event>
 {

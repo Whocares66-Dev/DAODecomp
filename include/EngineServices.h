@@ -23,7 +23,7 @@ class EngineServices
     static void InitHooks();                                  // 0x005BDCF0 (folded no-op)
     EngineServices();                                         // 0x004C0050
     static EngineServices *Get();                                       // 0x004BFFC0
-    static int GetBuildVersion();                             // 0x004BFFA0
+    static BuildVersion *GetBuildVersion();                             // 0x004BFFA0
     bool GetByte_0xE4();                                      // 0x004BFF90
     static ECLog *GetLog();                                    // 0x004BFFD0
     __int64 GetMicroseconds();                                // 0x004BFF40

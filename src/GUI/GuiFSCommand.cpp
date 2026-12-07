@@ -38,13 +38,6 @@ unsigned int PushGUIScreenMessage::GetType::s_guard;
 extern CRules *g_rules;
 
 
-namespace Messages
-{
-// 0x00524BE0: the message a callback's text names, with its receiver
-PostedMessage __cdecl FromCallbackText(const ECBase::ECString &text);
-
-} // namespace Messages
-
 // 0x0051C580, a free function (no header declares it yet): the cell at (row,
 // column) as text
 void Gui_Get2DACellAsString(C2DASource *table, ECBase::ECString *out, int row, int column);
@@ -62,12 +55,6 @@ inline unsigned int HashLower(const ECBase::ECString &s)
 }
 
 extern GUI::ScaleformManager *g_scaleformManager;
-
-namespace Messages
-{
-void Post(void *message, void *receiver);
-
-}
 
 class GuiCursorHost
 {
@@ -175,7 +162,7 @@ PushGUIScreenMessage::PushGUIScreenMessage(const ECBase::ECString &text) : name(
 
 // From src/Messaging/0x0051B260_PushGUIScreenMessage_GetType.cpp
 // FUNCTION: 0x0051B260
-void *PushGUIScreenMessage::GetType()
+void *PushGUIScreenMessage::GetType() const
 {
     if ((PushGUIScreenMessage::GetType::s_guard & 1) == 0)
     {
@@ -546,7 +533,7 @@ void GuiExternal::SendMessage(GuiMovie *movie, const GFxValue *args, unsigned co
 
 // From src/Messaging/0x0051C890_PlayMovieMessage_GetType.cpp
 // FUNCTION: 0x0051C890
-void *PlayMovieMessage::GetType()
+void *PlayMovieMessage::GetType() const
 {
     if ((GetType::s_guard & 1) == 0)
     {
@@ -583,14 +570,14 @@ void *PlayMovieMessage::GetName()
 }
 
 // Read: the exe folds this body with GUI::GoToCodexMessage::Read (0x006092D0)
-void PlayMovieMessage::Read(void *stream)
+void PlayMovieMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadString(&movieName);
+    stream->ReadString(&movieName);
 }
 
 // From src/Messaging/0x0051C9E0_StopMovieMessage_GetType.cpp
 // FUNCTION: 0x0051C9E0
-void *StopMovieMessage::GetType()
+void *StopMovieMessage::GetType() const
 {
     if ((StopMovieMessage::GetType::s_guard & 1) == 0)
     {
@@ -627,9 +614,9 @@ void *StopMovieMessage::GetName()
 }
 
 // Read: the exe folds this body with GUI::GoToCodexMessage::Read (0x006092D0)
-void StopMovieMessage::Read(void *stream)
+void StopMovieMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadString(&text);
+    stream->ReadString(&text);
 }
 
 // From src/Messaging/0x0051CB10_PushGUIScreenMessage_Clone.cpp

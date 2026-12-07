@@ -11,7 +11,7 @@ namespace Cutscene
 class Actor::ActionDrawWeapon : public Actor::Action
 {
   public:
-    ActionDrawWeapon(void *gffStruct, void *actor);
+    ActionDrawWeapon(Gff4::StructReader *gffStruct, Actor *actor);
     virtual void Update(float dt, float tLocal);
     virtual void Reset();
     void AttachSlot(unsigned int slot, unsigned int columnHash);

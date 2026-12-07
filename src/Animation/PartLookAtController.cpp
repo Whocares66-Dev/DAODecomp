@@ -1,4 +1,5 @@
 #include "PCH/AnimationPCH.h"
+#include "dao_vc8_intrin.h"
 #include "AnimBase.h"
 #include "LookAt.h"
 

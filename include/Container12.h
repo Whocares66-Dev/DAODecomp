@@ -1,22 +1,13 @@
 #pragma once
 
-struct Inner
-{
-    unsigned int a;
-    unsigned int b;
-    unsigned int c;
-    Inner()
-    {
-        b = 0;
-        a = 0;
-        c = 0;
-    }
-};
+class PooledList;
 
+// The handle to a pooled list: one pointer to the 12-byte list (head, tail, count), allocated by the constructor
+// (0x0067A850).
 class Container12
 {
   public:
     Container12();
     ~Container12();
-    Inner *data; // +0x0
+    PooledList *data; // +0x0
 };

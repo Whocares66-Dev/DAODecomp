@@ -12,7 +12,7 @@ class GameObjectProxy : public WDObject
     GameObjectProxy(int id);
     virtual ~GameObjectProxy();
     virtual GameObjectProxy *vf1C();
-    virtual void GetTypeName(void *outString);
+    virtual void GetTypeName(ECBase::ECString *outString);
     void SetObject(void *obj);
     TypedObject *unkC;
 };
