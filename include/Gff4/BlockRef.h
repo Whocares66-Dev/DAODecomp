@@ -124,7 +124,7 @@ class BlockRef
     void NewStructBlock(unsigned int structType);                  // 0x004DD940
 
     // references
-    Handle *ResolveStruct(Handle *out); // 0x00642D10
+    BlockRef *ResolveStruct(BlockRef *out); // 0x00642D10
     Handle ResolveReference();          // 0x00643220
     void AllocateReferenced();          // 0x00642D90
     bool IsReferenceNull();             // 0x00642DC0

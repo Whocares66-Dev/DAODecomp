@@ -322,9 +322,9 @@ void AIMaster::WriteEventQueue(void *saveRef)
     void *node;
     int elem[2];
     int out[2];
-    Gff4::Handle rec;
+    Gff4::BlockRef rec;
     Gff4::BlockRef list;
-    Gff4::Handle handle;
+    Gff4::BlockRef handle;
     unsigned int index;
     ((Gff4::BlockRef *)saveRef)->GetGenericListField(&list, 0x40f6);
     index = 0;
@@ -334,7 +334,7 @@ void AIMaster::WriteEventQueue(void *saveRef)
         AIEventList *q = &eventQueue;
         rec.block = 0;
         rec.blockOffset = 0;
-        rec.typeWord = 0;
+        rec.offset = 0;
         unsigned int n = q->GetCount();
         list.ResizeList(n);
         node = q->GetFrontNode();
@@ -348,7 +348,7 @@ void AIMaster::WriteEventQueue(void *saveRef)
             {
                 unsigned int t = ev->GetSaveStructType();
                 ((Gff4::BlockRef *)&elem)->NewStructBlock(t);
-                Gff4::Handle resolved;
+                Gff4::BlockRef resolved;
                 rec = *((Gff4::BlockRef *)&elem)->ResolveStruct(&resolved);
                 if (rec.block != 0)
                 {
@@ -367,14 +367,14 @@ int AIMaster::Load(Gff4::BlockRef *save)
 {
     int elem[2];
     int elemOut[2];
-    Gff4::Handle handle;
+    Gff4::BlockRef handle;
     Gff4::BlockRef list;
 
     save->GetGenericListField(&list, 0x40f6);
     elem[0] = 0;
     handle.block = 0;
     handle.blockOffset = 0;
-    handle.typeWord = 0;
+    handle.offset = 0;
     unsigned int count = list.GetListCount();
     unsigned int index = 0;
     if (count > 0)
@@ -386,12 +386,12 @@ int AIMaster::Load(Gff4::BlockRef *save)
             elem[1] = p[1];
             if (elem[0] != 0)
             {
-                Gff4::Handle resolved;
+                Gff4::BlockRef resolved;
                 handle = *((Gff4::BlockRef *)elem)->ResolveStruct(&resolved);
                 if (handle.block != 0)
                 {
                     CAIEvent *ev = new CAIEvent();
-                    int ok = ev->ReadFromSave((Gff4::BlockRef *)&handle);
+                    int ok = ev->ReadFromSave(&handle);
                     if (ok == 0)
                     {
                         delete ev;

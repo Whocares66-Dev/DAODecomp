@@ -424,7 +424,7 @@ void CSAreaList::PrepareSaveStructs()
                 genericList.GetGenericListElement(genericBuf, start + i);
                 BlockRef &element = reinterpret_cast<BlockRef &>(genericBuf);
                 element.NewStructBlock(reinterpret_cast<unsigned int>(SaveGame::s_areaTemplate));
-                Gff4::Handle handle;
+                Gff4::BlockRef handle;
                 CopyRef(record, element.ResolveStruct(&handle));
             }
             else if (structList.block)

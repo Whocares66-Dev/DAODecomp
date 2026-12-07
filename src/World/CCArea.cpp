@@ -4175,7 +4175,7 @@ static __forceinline void WriteObjectList(Gff4::BlockRef &field, ECBase::ECDynAr
         field.ResizeList(objects.InlineSize());
         for (unsigned i = 0; i < objects.InlineSize(); ++i)
         {
-            Gff4::Handle item;
+            Gff4::BlockRef item;
             current = *static_cast<Gff4::BlockRef *>(field.GetStructListElement(&item, i));
             if (current.block)
                 objects[i]->SaveToStruct(&current);
@@ -4271,8 +4271,8 @@ void CCArea::WriteToSave()
                 {
                     Gff4::BlockRef &ref = reinterpret_cast<Gff4::BlockRef &>(generic);
                     ref.NewStructBlock(triggerObjects[i]->GetDataClass());
-                    Gff4::Handle item;
-                    current = *static_cast<Gff4::BlockRef *>(static_cast<void *>(ref.ResolveStruct(&item)));
+                    Gff4::BlockRef item;
+                    current = *ref.ResolveStruct(&item);
                     if (current.block)
                         triggerObjects[i]->SaveToStruct(&current);
                 }
@@ -5691,11 +5691,11 @@ int CCArea::ReadTriggerList(void *areStruct, void *saveStructPtr)
                     generic = GetGenericElem(genericList, index);
                     if (generic.block)
                     {
-                        Gff4::Handle resolved;
-                        Gff4::Handle *value = reinterpret_cast<Gff4::BlockRef &>(generic).ResolveStruct(&resolved);
+                        Gff4::BlockRef resolved;
+                        Gff4::BlockRef *value = reinterpret_cast<Gff4::BlockRef &>(generic).ResolveStruct(&resolved);
                         record.block = value->block;
                         record.blockOffset = value->blockOffset;
-                        record.offset = value->typeWord.value;
+                        record.offset = value->offset;
                     }
                 }
                 else
