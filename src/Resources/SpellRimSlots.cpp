@@ -31,7 +31,7 @@ void __cdecl Yield();
 
 namespace RimRefCount
 {
-void __cdecl Release(void *name);
+void __cdecl Release(ECBase::ECString *name);
 }
 
 // FUNCTION: 0x00706360
@@ -235,9 +235,9 @@ void RimRefCount::Acquire(ECBase::ECString *name)
 }
 
 // FUNCTION: 0x00706D90
-void RimRefCount::Release(void *name)
+void RimRefCount::Release(ECBase::ECString *name)
 {
-    const ECBase::ECString &rimName = *static_cast<const ECBase::ECString *>(name);
+    const ECBase::ECString &rimName = *name;
     if (g_rimRefCounts.map[rimName] > 0)
     {
         --g_rimRefCounts.map[rimName];

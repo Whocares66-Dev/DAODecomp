@@ -6,5 +6,5 @@ namespace ECBase { class ECString; }
 namespace RimRefCount
 {
 void Acquire(ECBase::ECString *name); // 0x00706D50
-void Release(void *name); // 0x00706D90
+void Release(ECBase::ECString *name); // 0x00706D90
 } // namespace RimRefCount
