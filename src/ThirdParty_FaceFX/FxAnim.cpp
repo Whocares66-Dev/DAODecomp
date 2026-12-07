@@ -18,7 +18,7 @@ extern FxClass *g_fxNamedObjectClass;
 
 void ConstructAtFxAnimCurve(FxAnimCurve *curve);
 
-template <class T> static __forceinline void SerializeCurve(T *element, FxArchive &archive)
+template <class T> static void SerializeCurve(T *element, FxArchive &archive)
 {
     element->Serialize(archive);
 }
@@ -36,7 +36,7 @@ FxArrayStorage<FxAnimCurve>::~FxArrayStorage()
     capacity = 0;
 }
 
-template <> __forceinline FxArray<FxAnimCurve>::FxArray(unsigned int length) : FxArrayStorage<FxAnimCurve>(length)
+template <> FxArray<FxAnimCurve>::FxArray(unsigned int length) : FxArrayStorage<FxAnimCurve>(length)
 {
 }
 
@@ -254,7 +254,7 @@ template <> void FxArray<FxAnim::NamedValue>::Clear()
 }
 
 template <>
-__forceinline FxArray<FxAnim::NamedValue>::FxArray(unsigned int reserve) : FxArrayStorage<FxAnim::NamedValue>(reserve)
+FxArray<FxAnim::NamedValue>::FxArray(unsigned int reserve) : FxArrayStorage<FxAnim::NamedValue>(reserve)
 {
 }
 

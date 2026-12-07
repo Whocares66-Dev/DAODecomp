@@ -11,7 +11,7 @@ namespace OC3Ent
 namespace Face
 {
 
-template <> __forceinline FxArray<FxChannelNodeState>::FxArray(unsigned int length)
+template <> FxArray<FxChannelNodeState>::FxArray(unsigned int length)
 {
     capacity = length;
     if (length == 0)

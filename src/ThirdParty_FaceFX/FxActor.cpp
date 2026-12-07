@@ -10,7 +10,7 @@ namespace OC3Ent
 namespace Face
 {
 
-template <> __forceinline FxArray<FxAnimGroup>::FxArray(unsigned int length)
+template <> FxArray<FxAnimGroup>::FxArray(unsigned int length)
 {
     if (length == 0)
         data = 0;

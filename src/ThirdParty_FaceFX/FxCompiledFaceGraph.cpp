@@ -585,7 +585,7 @@ void FUN_00A1AB80(FxCompiledFaceGraphLink *first, FxCompiledFaceGraphLink *end)
     }
 }
 
-__forceinline FxArrayStorage<FxCompiledFaceGraphLink>::~FxArrayStorage()
+FxArrayStorage<FxCompiledFaceGraphLink>::~FxArrayStorage()
 {
     FUN_00A1AB80(data, data + count);
     FxFree(data, capacity * sizeof(*data));
@@ -594,7 +594,7 @@ __forceinline FxArrayStorage<FxCompiledFaceGraphLink>::~FxArrayStorage()
     capacity = 0;
 }
 
-template <> __forceinline FxArray<FxCompiledFaceGraphLink>::~FxArray()
+template <> FxArray<FxCompiledFaceGraphLink>::~FxArray()
 {
 }
 
@@ -928,7 +928,7 @@ void FUN_00A1B9C0(FxCompiledFaceGraphNode *storage)
     new (storage) FxCompiledFaceGraphNode;
 }
 
-template <> __forceinline FxArray<FxCompiledFaceGraphNode>::FxArray(unsigned int length)
+template <> FxArray<FxCompiledFaceGraphNode>::FxArray(unsigned int length)
 {
     if (length == 0)
         data = 0;

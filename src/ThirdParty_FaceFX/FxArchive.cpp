@@ -11,7 +11,7 @@ namespace OC3Ent
 {
 namespace Face
 {
-template <class T> static __forceinline void FxConstruct(T *where)
+template <class T> static void FxConstruct(T *where)
 {
     new (where) T(0u);
 }
