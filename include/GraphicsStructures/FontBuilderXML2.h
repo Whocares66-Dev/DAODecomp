@@ -2,7 +2,10 @@
 #include "XMLParser2/IBuilder.h"
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
-struct ParserFactory;
+namespace XMLParser2
+{
+class IXMLParser;
+}
 namespace GraphicsStructures
 {
 class Font;
@@ -16,7 +19,7 @@ class FontBuilderXML2 : public XMLParser2::IBuilder
     virtual void CharacterData(const wchar_t *text, int count);
     virtual void ReadAttributes(const wchar_t **attrs);
     virtual void *TakeResult();
-    FontBuilderXML2(ParserFactory *parserFactory, void *sink);
+    FontBuilderXML2(XMLParser2::IXMLParser *xmlParser, void *sink);
 
     Font *font;
     ECBase::ECDynArray<ECBase::ECString> items;

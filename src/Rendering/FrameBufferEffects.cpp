@@ -25,6 +25,7 @@
 #include "Renderer/ICameraInternal.h"
 #include "Renderer/VertexStreamList.h"
 #include "Renderer/Renderer.h"
+#include "D3DDriver/D3DVertexStreamDriver.h"
 #include "GraphicsStructures/Morph.h"
 
 #undef FindResource
@@ -86,7 +87,7 @@ ECBase::ECDynArray<Renderer::FBEffectRequest *> *Renderer::s_pendingFBEffectRequ
 int Renderer::FrameBufferEffects::s_mainHeight;
 int Renderer::FrameBufferEffects::s_mainWidth;
 Renderer::FBRenderTargetResource **Renderer::FrameBufferEffects::s_preallocatedResources;
-void *Renderer::FrameBufferEffects::s_fullScreenQuadVertexBuffer;
+Graphics::RenderStream *Renderer::FrameBufferEffects::s_fullScreenQuadVertexBuffer;
 float Renderer::g_effectDeltaTime;
 unsigned char Renderer::g_readCinematicsElements;
 unsigned char Renderer::FrameBufferEffects::s_started;
@@ -439,11 +440,10 @@ void __cdecl BindMainRenderTarget(unsigned char flag)
 } // namespace Renderer
 
 // FUNCTION: 0x00456040
-void ::Renderer::FrameBufferEffects::DrawFilterQuad(void *filterP, void *semanticP)
+void ::Renderer::FrameBufferEffects::DrawFilterQuad(void *filterP, Graphics::MaterialSemantic *semantic)
 {
     static Graphics::Batch *s_overrideQuad;
     FrameBufferFilter *filter = static_cast<FrameBufferFilter *>(filterP);
-    Graphics::MaterialSemantic *semantic = (Graphics::MaterialSemantic *)semanticP;
     if (filter != 0)
     {
         if (semantic != 0)
@@ -894,9 +894,9 @@ struct FrameBufferEffectLayerLess
 // FUNCTION: 0x00457060 std::_Sort<Renderer::FrameBufferEffect * *,int>
 
 // FUNCTION: 0x00457150
-int __cdecl Renderer::FBEclipseResource::IsRegistered(void *key)
+int __cdecl Renderer::FBEclipseResource::IsRegistered(ECBase::ECString *key)
 {
-    return s_sharedTargets.map.find(*static_cast<const ECBase::ECString *>(key)) != s_sharedTargets.map.end();
+    return s_sharedTargets.map.find(*key) != s_sharedTargets.map.end();
 }
 
 // FUNCTION: 0x00457250
@@ -930,10 +930,10 @@ void ::Renderer::FrameBufferEffects::Sort()
 }
 
 // FUNCTION: 0x00457330
-unsigned int ::Renderer::FrameBufferEffects::LoadAndAdd(void *name, bool enabled)
+unsigned int ::Renderer::FrameBufferEffects::LoadAndAdd(ECBase::ECString *name, bool enabled)
 {
     ECBase::ECDynArray< ::Renderer::FrameBufferEffect *> local(0);
-    unsigned int count = LoadFrameBufferEffects(*static_cast<const ECBase::ECString *>(name), &local);
+    unsigned int count = LoadFrameBufferEffects(*name, &local);
     if (count != 0)
     {
         bool en = enabled;
@@ -1174,9 +1174,8 @@ void Renderer::CreateFullScreenQuad()
 }
 
 // FUNCTION: 0x00457DF0
-Renderer::FrameBufferEffect *Renderer::LoadFBEffectFromGFF(void *gffStruct)
+Renderer::FrameBufferEffect *Renderer::LoadFBEffectFromGFF(Gff4::StructReader *reader)
 {
-    Gff4::StructReader *reader = static_cast<Gff4::StructReader *>(gffStruct);
     FrameBufferEffect *effect = 0;
     unsigned int index = 0;
     unsigned int noString;
@@ -1470,10 +1469,10 @@ void ::Renderer::FrameBufferEffects::CreatePreallocatedResource()
 namespace Renderer
 {
 // FUNCTION: 0x00458990
-void FrameBufferEffects::SetAreaColorCurve(void *name)
+void FrameBufferEffects::SetAreaColorCurve(ECBase::ECString *name)
 {
     reinterpret_cast<Multithreading::SynchSafePointer<Graphics::Texture> &>(g_areaColorCurveTexture)
-        .operator=(TexManager::TextureManager::Get()->Load(*static_cast<const ECBase::ECString *>(name), 1, 0));
+        .operator=(TexManager::TextureManager::Get()->Load(*name, 1, 0));
 }
 
 // FUNCTION: 0x00458A10
@@ -1486,11 +1485,11 @@ void FrameBufferEffects::ClearAreaColorCurve(void)
 // FUNCTION: 0x00458A20 WStringMap<Multithreading::SynchSafePointer<int> >::~WStringMap<Multithreading::SynchSafePointer<int> >
 
 // FUNCTION: 0x00458B10
-void ::Renderer::FrameBufferEffects::Startup(void *device, void *initialEffects)
+void ::Renderer::FrameBufferEffects::Startup(Graphics::GraphicsDriver *device, ECBase::ECString *initialEffects)
 {
     if (s_started == 0)
     {
-        s_driver = (Graphics::GraphicsDriver *)device;
+        s_driver = device;
         g_renderTargetMutex.Lock(-1);
         s_boundTargets.Resize(5);
         Graphics::RenderTarget **slot = s_boundTargets.count <= 0 ? &FixedArray<Graphics::RenderTarget *>::s_default

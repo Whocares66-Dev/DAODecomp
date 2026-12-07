@@ -15,6 +15,10 @@ class NxActor;
 class NxShape;
 class NxShapeDesc;
 struct Vector3f;
+namespace GraphicsStructures
+{
+class PhysicsSpriteParticle;
+}
 namespace Physics
 {
 class PhysicsScene;

@@ -8970,7 +8970,7 @@ int ScriptCommand::GETITEMPOSSESSEDBY(int, int)
         ItemPossessor *p = (ItemPossessor *)g_clientExoApp->GetItemPossessorById(id);
         if (p != 0)
         {
-            void *r = p->FindItemByTag(&s);
+            CCItem *r = p->FindItemByTag(&s);
             if (r != 0)
             {
                 SmartData::Attribute<void *, SmartData::NoMemberLookup, SmartData::InternalStorage,
