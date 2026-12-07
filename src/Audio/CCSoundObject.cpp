@@ -453,7 +453,7 @@ void CCSoundObjectPannable::AIUpdate(float seconds)
                     Math::Vector4f diff;
                     _mm_store_ps((float *)&diff, _mm_sub_ps(*(__m128 *)&listener, _mm_load_ps((float *)&d)));
                     eventInstance->Set3DOrientation(
-                        (const Math::Vector4f *)Vector3::Normalized((Vector3 *)&n, (Vector3 *)&diff));
+                        (const Math::Vector4f *)Vector3::Normalized(&n, &diff));
                     positionUpdateTimer = s_placedRearmSeconds;
                 }
             }

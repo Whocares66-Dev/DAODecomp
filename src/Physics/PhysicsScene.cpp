@@ -702,7 +702,7 @@ float Physics::RaycastReportAll::AngleToSphereEdgeDegrees(const Math::Vector4f *
     v.z = nn->z * distance;
     *(__m128 *)&v = _mm_sub_ps(_mm_add_ps(pv, *(__m128 *)&v), *(const __m128 *)start);
     Vector3 *nd2 = Vector3::Normalized((Vector3 *)&n, (const Vector3 *)&dir);
-    return Vector3::AngleBetweenUnitDegrees(Vector3::Normalized((Vector3 *)&dir, (const Vector3 *)&v), nd2);
+    return Vector3::AngleBetweenUnitDegrees(Vector3::Normalized(&dir, &v), nd2);
 }
 
 // FUNCTION: 0x008221F0 NxUserRaycastReport::`scalar deleting destructor'

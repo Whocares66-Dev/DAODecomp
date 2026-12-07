@@ -430,7 +430,7 @@ void MovementController::SetDesiredFacing(float *dir)
         v.x = dir[0];
         v.y = dir[1];
         v.z = 0.0f;
-        *(__m128 *)&desiredFacing = *(__m128 *)Vector3::Normalized((Vector3 *)&n, (const Vector3 *)&v);
+        *(__m128 *)&desiredFacing = *(__m128 *)Vector3::Normalized(&n, &v);
         float dot = DotPairFacing(&facing, &facing);
         if (dot <= kMovementFacingEpsilon ||
             Vector3::AngleBetween((const Vector3 *)&desiredFacing, (const Vector3 *)&facing) > (double)0.999999f)
@@ -707,7 +707,7 @@ bool MovementController::AdvanceAlongPath(CCArea *, float step, Vec *position, V
             Vec *point = (Vec *)GetNextWaypoint(&delta);
             // Exe quirk: subtracts currentDirection rather than currentPosition on the first-waypoint branch.
             waypoint.v = _mm_sub_ps(point->v, _mm_load_ps(&currentDirection.x));
-            currentDirection.v = ((Vec *)Vector3::Normalized((Vector3 *)&result, (Vector3 *)&waypoint))->v;
+            currentDirection.v = ((Vec *)Vector3::Normalized(&result, &waypoint))->v;
             blend = 1.0f;
         }
 
@@ -729,13 +729,13 @@ bool MovementController::AdvanceAlongPath(CCArea *, float step, Vec *position, V
             if (distance > 0.0f)
             {
                 Vec *displacement = (Vec *)Vector3::Scale3(
-                    &delta, (float *)Vector3::Normalized((Vector3 *)&result, (Vector3 *)&delta), travelDistance);
+                    &delta, (float *)Vector3::Normalized(&result, &delta), travelDistance);
                 currentPosition.v = _mm_add_ps(displacement->v, currentPosition.v);
                 if (distance < 0.5f && path->NextWaypoint() < count - 1)
                 {
                     Vec *point = (Vec *)GetWaypoint(&result, path->NextWaypoint() + 1);
                     waypoint.v = _mm_sub_ps(point->v, _mm_load_ps(&position->x));
-                    heading = ((Vec *)Vector3::Normalized((Vector3 *)&delta, (Vector3 *)&waypoint))->v;
+                    heading = ((Vec *)Vector3::Normalized(&delta, &waypoint))->v;
                     static_cast<volatile bool &>(finished) = false;
                 }
                 else
@@ -746,7 +746,7 @@ bool MovementController::AdvanceAlongPath(CCArea *, float step, Vec *position, V
                     __m128 current = waypoint.v;
                     _ReadBarrier();
                     waypoint.v = _mm_sub_ps(current, heading);
-                    heading = ((Vec *)Vector3::Normalized((Vector3 *)&result, (Vector3 *)&waypoint))->v;
+                    heading = ((Vec *)Vector3::Normalized(&result, &waypoint))->v;
                     static_cast<volatile bool &>(finished) = false;
                 }
             }
@@ -764,7 +764,7 @@ bool MovementController::AdvanceAlongPath(CCArea *, float step, Vec *position, V
             Vec *point = (Vec *)GetNextWaypoint(&result);
             currentDirection.v = _mm_sub_ps(point->v, position->v);
             currentDirection.z = 0.0f;
-            heading = ((Vec *)Vector3::Normalized((Vector3 *)&result, (Vector3 *)&currentDirection))->v;
+            heading = ((Vec *)Vector3::Normalized(&result, &currentDirection))->v;
         }
     }
     else
@@ -781,7 +781,7 @@ bool MovementController::AdvanceAlongPath(CCArea *, float step, Vec *position, V
     ScaleXYZ(&waypoint, &movementDirection, 1.0f - blend);
     outputDirection->v = waypoint.v;
     waypoint.v = _mm_add_ps(_mm_load_ps(&waypoint.x), blendedHeading);
-    outputDirection->v = ((Vec *)Vector3::Normalized((Vector3 *)&result, (Vector3 *)&waypoint))->v;
+    outputDirection->v = ((Vec *)Vector3::Normalized(&result, &waypoint))->v;
     return static_cast<volatile bool &>(finished);
 }
 
@@ -829,7 +829,7 @@ void MovementController::FollowPath(MovementUpdate *p)
         bool moving = AdvanceAlongPath(p->area, frame.step, &frame.a, &frame.b);
         *(__m128 *)&p->position = *(__m128 *)&frame.a;
         _mm_store_ps((float *)&movementDirection,
-                     _mm_load_ps((float *)Vector3::Normalized((Vector3 *)&frame.a, (const Vector3 *)&frame.b)));
+                     _mm_load_ps((float *)Vector3::Normalized(&frame.a, &frame.b)));
         if (hasMoveTarget)
         {
             DirectionToTarget(&frame.a, p);

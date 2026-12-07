@@ -414,7 +414,7 @@ Quaternion *__cdecl Quaternion::FromDirectionZUp(Quaternion *out, const Math::Ve
     zdown.z = -1.0f;
     zdown.w = 0.0f;
     Math::Vector4f::Cross(&cross, &zdown, dir);
-    Vector3::Normalized((Vector3 *)&zdown, (Vector3 *)&cross);
+    Vector3::Normalized(&zdown, &cross);
     volatile float dot = -dir->z;
     float ang = (float)acos((double)dot);
     q->FromAxisAngle(&zdown.x, ang);

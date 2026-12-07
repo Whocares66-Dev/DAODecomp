@@ -188,7 +188,7 @@ bool RootMotion::Update(Math::Vector4f *outPos, Math::Vector4f *outOrient, int d
                 if (mag > 0.000001f)
                 {
 
-                    Math::Vector4f *nn = (Math::Vector4f *)Vector3::Normalized((Vector3 *)&temp, (const Vector3 *)&d);
+                    Math::Vector4f *nn = (Math::Vector4f *)Vector3::Normalized(&temp, &d);
 
                     *(__m128 *)&d = *(__m128 *)nn;
                     float s = mag * ratio;
