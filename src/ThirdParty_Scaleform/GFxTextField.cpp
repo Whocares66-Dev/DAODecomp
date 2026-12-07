@@ -181,6 +181,8 @@ class GFxASCharacter;
 #include "gfx/GFxButton.h"
 #include "gfx/GFxButtonCharacter.h"
 
+// FUNCTION: 0x008CED90 GASTextFieldObject::GetObjectType
+
 // FUNCTION: 0x0091F890
 int gfc_stricmp(const char *dest, const char *src)
 {
@@ -245,19 +247,6 @@ UPInt gfc_wcslen(const wchar_t *text)
 
 // FUNCTION: 0x0091FC70 GFxCharacter::PropagateKeyEvent
 
-GFxTextIMEStyle *GASTextFieldObject::GetIMECompositionStringStyles()
-{
-    if (pIMECompositionStringStyles)
-        return pIMECompositionStringStyles;
-    GASObject *protoVar = Get__proto__();
-    if (protoVar && protoVar->GetObjectType() == GASObject::Object_TextFieldASObject)
-    {
-        GASTextFieldObject *textprotoVar = static_cast<GASTextFieldObject *>(protoVar);
-        return textprotoVar->GetIMECompositionStringStyles();
-    }
-    return NULL;
-}
-
 // FUNCTION: 0x0091FC80 GFxASCharacter::IsUsedAsMask
 
 // FUNCTION: 0x0091FC90 GFxASCharacter::SetBlendMode
@@ -282,8 +271,8 @@ GFxTextIMEStyle *GASTextFieldObject::GetIMECompositionStringStyles()
 
 // FUNCTION: 0x0091FDD0 GFxASCharacter::GetStateChangeFlags
 
-// FUNCTION: 0x0091FDE0
 // Tests for infinities and NaNs by checking the binary64 exponent.
+// FUNCTION: 0x0091FDE0
 int FUN_0091FDE0(double number)
 {
     union {
@@ -388,6 +377,10 @@ void GFxTextClipboard::SetTextAndStyledText(const wchar_t *textArg, UPInt lenArg
 // FUNCTION: 0x009200A0 GASPrototype<GASTextFieldObject,GASEnvironment>::SetConstructor
 
 // FUNCTION: 0x00920110 PixelsToTwips<float>
+
+// FUNCTION: 0x00920130 TwipsToPixels<double>
+
+// FUNCTION: 0x00920140 PixelsToTwips<double>
 
 // FUNCTION: 0x00920150 std::find_lower_bound<KeyMapEntryComparator>
 
@@ -1189,7 +1182,19 @@ UInt32 GFxEditTextCharacter::GetSelectedBackgroundColor() const
     return 0xFF000000u;
 }
 
-// FUNCTION: 0x00922390 GASTextFieldObject::GetIMECompositionStringStyles
+// FUNCTION: 0x00922390
+GFxTextIMEStyle *GASTextFieldObject::GetIMECompositionStringStyles()
+{
+    if (pIMECompositionStringStyles)
+        return pIMECompositionStringStyles;
+    GASObject *protoVar = Get__proto__();
+    if (protoVar && protoVar->GetObjectType() == GASObject::Object_TextFieldASObject)
+    {
+        GASTextFieldObject *textprotoVar = static_cast<GASTextFieldObject *>(protoVar);
+        return textprotoVar->GetIMECompositionStringStyles();
+    }
+    return NULL;
+}
 
 // FUNCTION: 0x009223C0 GFxTextHighlightInfo::operator=
 
@@ -1828,9 +1833,13 @@ void GASTextFieldProto::GetIMECompositionStringStyle(const GASFnCall &fnArg)
 
 // FUNCTION: 0x009243E0 std::garray<GFxTextKeyMap::KeyMapEntry>::resize_impl
 
+// FUNCTION: 0x00924480 std::ghashset_entry<std::ghash_node<GASString,GASMember,GASStringHashFunctor>,std::ghash_node<GASString,GASMember,GASStringHashFunctor>::node_hashf>::clear
+
 // FUNCTION: 0x009244B0 std::garray<GFxTextDocView::ImageSubstitutor::Element>::resize_impl
 
 // FUNCTION: 0x00924580 std::garray<GWeakPtr<GASObject> >::resize_impl
+
+// FUNCTION: 0x00924650 std::ghashset_entry<std::ghash_node<GFxString,GPtr<GFxTextImageDesc>,GFxString::NoCaseHashFunctor>>::ghashset_entry
 
 // FUNCTION: 0x00924690 std::ghash_set<std::ghash_node<GFxString,GPtr<GFxTextImageDesc>,GFxString::NoCaseHashFunctor>,std::ghash_node<GFxString,GPtr<GFxTextImageDesc>,GFxString::NoCaseHashFunctor>::node_hashf,std::ghash_node<GFxString,GPtr<GFxTextImageDesc>,GFxString::NoCaseHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GFxString,GPtr<GFxTextImageDesc>,GFxString::NoCaseHashFunctor>,std::ghash_node<GFxString,GPtr<GFxTextImageDesc>,GFxString::NoCaseHashFunctor>::node_hashf> >::find_index_core<std::ghash_node<GFxString,GPtr<GFxTextImageDesc>,GFxString::NoCaseHashFunctor>::node_ref>
 
@@ -1854,6 +1863,24 @@ void GSTDCALL GFx_DefineEditTextLoader(GFxLoadProcess *load, const GFxTagInfo &t
     load->AddResource(GFxResourceId(id), definition);
     if (definition)
         definition->Release();
+}
+
+// FUNCTION: 0x009249B0
+GFxEditTextCharacterDef::GFxEditTextCharacterDef()
+    : FontId(0), TextHeight(1.0f), MaxLength(0), LeftMargin(0), RightMargin(0), Indent(0), Leading(0)
+{
+    Flags = 0;
+    Alignment = ALIGN_LEFT;
+    Color.SetRed(0);
+    Color.SetGreen(0);
+    Color.SetBlue(0);
+    Color.SetAlpha(255);
+    static_cast<volatile Float &>(TextRect.Left) = 0;
+    static_cast<volatile Float &>(TextRect.Top) = 0;
+    Float zero = 0;
+    Float end = zero + zero;
+    TextRect.Right = end;
+    TextRect.Bottom = end;
 }
 
 // FUNCTION: 0x00924AF0
@@ -2446,6 +2473,8 @@ GFxTextKeyMap *GFxTextKeyMap::InitWindowsKeyMap()
 
 // FUNCTION: 0x00927130 GRangeDataArray<GFxEditTextCharacter::CSSHolder::UrlZone>::Iterator::Remove
 
+// FUNCTION: 0x00927150 std::ghash_set<enum GASBuiltinType,GPtr<GASObject> >::add<std::ghash_node<enum GASBuiltinType,GPtr<GASObject> > >
+
 // From src/ThirdParty_Scaleform/0x009272E0_FUN_009272E0.cpp
 // FUNCTION: 0x009272E0 std::ghash_set<std::ghash_node<GASString,GASLazyClassFactory,GASStringHashFunctor>,std::ghash_node<GASString,GASLazyClassFactory,GASStringHashFunctor>::node_hashf,std::ghash_node<GASString,GASLazyClassFactory,GASStringHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GASString,GASLazyClassFactory,GASStringHashFunctor>,std::ghash_node<GASString,GASLazyClassFactory,GASStringHashFunctor>::node_hashf> >::add<std::ghash_node<GASString,GASLazyClassFactory,GASStringHashFunctor> >
 
@@ -2506,6 +2535,12 @@ void GFxEditTextCharacter::CommitCompositionString(const wchar_t *pstr, UPInt le
     }
 }
 
+// From src/ThirdParty_Scaleform/0x009276F0_FUN_009276F0.cpp
+// FUNCTION: 0x009276F0
+GFxTextKeyMap::GFxTextKeyMap() : GFxState(GFxState::State_TextKeyMap)
+{
+}
+
 // FUNCTION: 0x00927730 GRangeDataArray<GFxEditTextCharacter::CSSHolder::UrlZone>::SetRange
 
 // FUNCTION: 0x00927B10 std::ghash_set::add
@@ -2558,7 +2593,6 @@ void GFxEditTextCharacter::TextDocumentListener::Editor_OnChanged(GFxTextEditorK
 
 // FUNCTION: 0x009282A0 GRangeDataArray<GFxEditTextCharacter::CSSHolder::UrlZone>::SetRange
 
-// FUNCTION: 0x00924650 std::ghashset_entry<std::ghash_node<GFxString,GPtr<GFxTextImageDesc>,GFxString::NoCaseHashFunctor>>::ghashset_entry
 // FUNCTION: 0x00928310 std::ghash_set<std::ghash_node<GFxString,GPtr<GFxTextImageDesc>,GFxString::NoCaseHashFunctor>>::add<std::ghash_node<GFxString,GPtr<GFxTextImageDesc>,GFxString::NoCaseHashFunctor>::node_ref>
 // FUNCTION: 0x009284E0 GFxTextDocView::CreateImageSubstitutor
 
@@ -3164,37 +3198,3 @@ GFxEditTextCharacter::GFxEditTextCharacter(GFxEditTextCharacterDef *def, GFxMovi
 
     pDocument->Format();
 }
-
-// From src/ThirdParty_Scaleform/0x009276F0_FUN_009276F0.cpp
-// FUNCTION: 0x009276F0
-GFxTextKeyMap::GFxTextKeyMap() : GFxState(GFxState::State_TextKeyMap)
-{
-}
-
-// FUNCTION: 0x009249B0
-GFxEditTextCharacterDef::GFxEditTextCharacterDef()
-    : FontId(0), TextHeight(1.0f), MaxLength(0), LeftMargin(0), RightMargin(0), Indent(0), Leading(0)
-{
-    Flags = 0;
-    Alignment = ALIGN_LEFT;
-    Color.SetRed(0);
-    Color.SetGreen(0);
-    Color.SetBlue(0);
-    Color.SetAlpha(255);
-    static_cast<volatile Float &>(TextRect.Left) = 0;
-    static_cast<volatile Float &>(TextRect.Top) = 0;
-    Float zero = 0;
-    Float end = zero + zero;
-    TextRect.Right = end;
-    TextRect.Bottom = end;
-}
-
-// FUNCTION: 0x008CED90 GASTextFieldObject::GetObjectType
-
-// FUNCTION: 0x00920130 TwipsToPixels<double>
-
-// FUNCTION: 0x00920140 PixelsToTwips<double>
-
-// FUNCTION: 0x00924480 std::ghashset_entry<std::ghash_node<GASString,GASMember,GASStringHashFunctor>,std::ghash_node<GASString,GASMember,GASStringHashFunctor>::node_hashf>::clear
-
-// FUNCTION: 0x00927150 std::ghash_set<enum GASBuiltinType,GPtr<GASObject> >::add<std::ghash_node<enum GASBuiltinType,GPtr<GASObject> > >

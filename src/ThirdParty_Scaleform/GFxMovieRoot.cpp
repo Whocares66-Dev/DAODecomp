@@ -832,6 +832,51 @@ struct GFxTestStreamState : public GFxState
     virtual void SetParameter(const char *name, const char *val);
 };
 
+// FUNCTION: 0x00952150
+void GFxMouseState::SetActiveEntity(GFxASCharacter *pent)
+{
+    PrevTopmostEntity = TopmostEntity;
+    PrevTopmostEntityIsNull = TopmostEntityIsNull;
+    TopmostEntity = pent;
+    TopmostEntityIsNull = (pent == 0);
+}
+
+// Nothing is drawn unless some level is visible; the log is cached for the
+// duration of the frame.
+// FUNCTION: 0x009525C0
+void GFxMovieRoot::Display()
+{
+    if (!pLevel0Movie)
+        return;
+    bool visible = false;
+    UInt i;
+    for (i = 0; i < MovieLevels.size(); ++i)
+    {
+        if (MovieLevels[i].pSprite->GetVisible())
+        {
+            visible = true;
+            break;
+        }
+    }
+    if (!visible)
+        return;
+
+    GFxDisplayContext context(pSharedState, pLevel0Def->GetWeakLib(), &pLevel0Def->GetResourceBinding(),
+                              GetPixelScale(), ViewportMatrix);
+    if (!context.GetRenderConfig() || !context.GetRenderer())
+        return;
+    CachedLogFlag = true;
+    pCachedLog = context.pLog;
+    context.GetRenderer()->BeginDisplay(BackgroundColor, Viewport, VisibleFrameRect.Left, VisibleFrameRect.Right,
+                                        VisibleFrameRect.Top, VisibleFrameRect.Bottom);
+    for (i = 0; i < MovieLevels.size(); ++i)
+        MovieLevels[i].pSprite->Display(context);
+    DisplayTopmostLevelCharacters(context);
+    DisplayFocusRect(context);
+    context.GetRenderer()->EndDisplay();
+    CachedLogFlag = false;
+}
+
 // FUNCTION: 0x0094EB40
 void GFxMovieRoot::DisplayTopmostLevelCharacters(GFxDisplayContext &context) const
 {
@@ -1000,6 +1045,8 @@ GFxInputEventsQueue::GFxInputEventsQueue()
 
 // FUNCTION: 0x0094F160 std::ghashset_entry<std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>::node_hashf>::ghashset_entry<std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>::node_hashf>
 
+// FUNCTION: 0x0094F180 GAlg::SwapElements<GPtr<GFxASCharacter> >
+
 // The two orders FillTabableArray sorts the tab stops in (a static instance of
 // each is passed to GAlg::QuickSort).
 struct GFxTabIndexSortFunctor
@@ -1121,6 +1168,12 @@ GFxLoadXMLTask::GFxLoadXMLTask(GFxLoadStates *pls, const GFxString &level0Path, 
 
 #pragma intrinsic(_ReadWriteBarrier)
 
+// Identical to GFxLoadCSSTask::IsDone (0x0094FA40); the linker folds the two.
+bool GFxLoadXMLTask::IsDone() const
+{
+    return GAtomicOps<UInt32>::Load_Acquire(&Done) == 1;
+}
+
 // FUNCTION: 0x0094F8B0
 bool GFxLoadQueueEntryMT_LoadXML::LoadFinished()
 {
@@ -1150,7 +1203,7 @@ GFxLoadCSSTask::GFxLoadCSSTask(GFxLoadStates *pls, const GFxString &level0Path, 
 // FUNCTION: 0x0094FA20 GFxLoadXMLTask::`scalar deleting destructor'
 
 // FUNCTION: 0x0094FA40
-bool GFxLoadXMLTask::IsDone() const
+bool GFxLoadCSSTask::IsDone() const
 {
     return GAtomicOps<UInt32>::Load_Acquire(&Done) == 1;
 }
@@ -1768,7 +1821,6 @@ template void GTL::ghashset_entry<
 
 // FUNCTION: 0x00951910 std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>::~ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>
 
-// FUNCTION: 0x0094F180 GAlg::SwapElements<GPtr<GFxASCharacter> >
 // FUNCTION: 0x00951960 GAlg::QuickSort<std::garray<GPtr<GFxASCharacter> >,GFxTabIndexSortFunctor>
 // FUNCTION: 0x00951CA0 GAlg::QuickSort<std::garray<GPtr<GFxASCharacter> >,GFxAutoTabSortFunctor>
 static GFxTabIndexSortFunctor TabIndexOrder;
@@ -1784,15 +1836,6 @@ static GFxTabIndexSortFunctor TabIndexOrder;
 GFxMovieDefImpl *GFxMoviePreloadTask::GetMoiveDefImpl()
 {
     return pDefImpl;
-}
-
-// FUNCTION: 0x00952150
-void GFxMouseState::SetActiveEntity(GFxASCharacter *pent)
-{
-    PrevTopmostEntity = TopmostEntity;
-    PrevTopmostEntityIsNull = TopmostEntityIsNull;
-    TopmostEntity = pent;
-    TopmostEntityIsNull = (pent == 0);
 }
 
 // FUNCTION: 0x009521F0
@@ -1835,12 +1878,6 @@ void GFxLoadXMLTask::Execute()
     GAtomicOps<UInt32>::Exchange_Sync(&Done, 1);
 }
 
-// Identical to GFxLoadXMLTask::IsDone; the linker folds the two into 0x0094FA40, annotated there.
-bool GFxLoadCSSTask::IsDone() const
-{
-    return GAtomicOps<UInt32>::Load_Acquire(&Done) == 1;
-}
-
 // FUNCTION: 0x009524F0
 void GFxLoadCSSTask::Execute()
 {
@@ -1852,42 +1889,6 @@ void GFxLoadCSSTask::Execute()
 }
 
 static GFxAutoTabSortFunctor AutoTabOrder;
-
-// Nothing is drawn unless some level is visible; the log is cached for the
-// duration of the frame.
-// FUNCTION: 0x009525C0
-void GFxMovieRoot::Display()
-{
-    if (!pLevel0Movie)
-        return;
-    bool visible = false;
-    UInt i;
-    for (i = 0; i < MovieLevels.size(); ++i)
-    {
-        if (MovieLevels[i].pSprite->GetVisible())
-        {
-            visible = true;
-            break;
-        }
-    }
-    if (!visible)
-        return;
-
-    GFxDisplayContext context(pSharedState, pLevel0Def->GetWeakLib(), &pLevel0Def->GetResourceBinding(),
-                              GetPixelScale(), ViewportMatrix);
-    if (!context.GetRenderConfig() || !context.GetRenderer())
-        return;
-    CachedLogFlag = true;
-    pCachedLog = context.pLog;
-    context.GetRenderer()->BeginDisplay(BackgroundColor, Viewport, VisibleFrameRect.Left, VisibleFrameRect.Right,
-                                        VisibleFrameRect.Top, VisibleFrameRect.Bottom);
-    for (i = 0; i < MovieLevels.size(); ++i)
-        MovieLevels[i].pSprite->Display(context);
-    DisplayTopmostLevelCharacters(context);
-    DisplayFocusRect(context);
-    context.GetRenderer()->EndDisplay();
-    CachedLogFlag = false;
-}
 
 // FUNCTION: 0x00952740
 void GFxMovieRoot::FillTabableArray()
