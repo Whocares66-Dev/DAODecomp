@@ -16964,24 +16964,6 @@ __declspec(align(16)) struct Vector3 : ::Vector3
 
 typedef RaycastWalk::Vector3 SegmentVector;
 
-struct Pos3
-{
-    float x, y, z;
-};
-
-struct HitInfo
-{
-    int pad0;
-    unsigned flags; // +4
-    Pos3 pos;       // +8
-    Pos3 normal;    // +0x14
-    int collisionMask;
-    Physics::ISimulatable *ownerSimulatable; // +0x24
-    int pad28[6];
-    int hitFlag;
-    int surfaceFlag;
-};
-
 __forceinline Math::CollisionOutputParameter *GetHit(ECBase::ECDynArray<Math::CollisionOutputParameter> &hits,
                                                      unsigned i)
 {

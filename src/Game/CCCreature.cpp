@@ -5048,10 +5048,8 @@ void CCCreature::SnapToGround(float *position)
             a0.y = 0;
             a0.z = 0;
             start.z = h + fVar1;
-            // CCArea.h declares the hit record as HitInfo; the caller's is a
-            // CWalkHitInfo
             unsigned char r =
-                GetArea()->RaycastAllSegmentWalk(&this->position.v, &start.v, &a80.v, &a0.v, (HitInfo *)&hit);
+                GetArea()->RaycastAllSegmentWalk(&this->position.v, &start.v, &a80.v, &a0.v, &hit);
             if (r == 0)
             {
                 position[2] = fVar1;

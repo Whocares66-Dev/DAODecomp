@@ -145,6 +145,7 @@ void ProfileLoadTag(int);
 #include "CGameEffect.h"
 #include "CResARE.h"
 #include "CCPlaceable.h"
+#include "CWalkHitInfo.h"
 #include "Store.h"
 #include "Gff4/TemplateView.h"
 #include "Gff4/Field.h"
@@ -458,24 +459,6 @@ __declspec(align(16)) struct Vector3 : ::Vector3
 
 } // namespace RaycastWalk
 typedef RaycastWalk::Vector3 SegmentVector;
-
-struct Pos3
-{
-    float x, y, z;
-};
-
-struct HitInfo
-{
-    int pad0;
-    unsigned flags; // +4
-    Pos3 pos;       // +8
-    Pos3 normal;    // +0x14
-    int collisionMask;
-    Physics::ISimulatable *ownerSimulatable; // +0x24
-    int pad28[6];
-    int hitFlag;
-    int surfaceFlag;
-};
 
 __forceinline Math::CollisionOutputParameter *GetHit(ECBase::ECDynArray<Math::CollisionOutputParameter> &hits,
                                                      unsigned i)
@@ -4475,7 +4458,7 @@ void CCArea::GetDoorsBetweenRooms(unsigned int roomA, unsigned int roomB, std::v
 }
 
 // FUNCTION: 0x006851D0
-bool CCArea::RaycastAllSegmentWalk(__m128 *a, __m128 *b, __m128 *outA, __m128 *outB, HitInfo *info)
+bool CCArea::RaycastAllSegmentWalk(__m128 *a, __m128 *b, __m128 *outA, __m128 *outB, CWalkHitInfo *info)
 {
     *outA = *a;
     *outB = *b;
@@ -4492,7 +4475,7 @@ bool CCArea::RaycastAllSegmentWalk(__m128 *a, __m128 *b, __m128 *outA, __m128 *o
         unsigned count = hits.Count();
         unsigned idx = count - 1;
         Math::CollisionOutputParameter *p = GetHit(hits, 0);
-        Pos3 tmp;
+        Math::CollisionOutputParameter::Point3 tmp;
         SegmentVector &vv = frame.vv;
         SegmentVector *v = &vv;
         tmp.x = p->pointX;
@@ -4525,26 +4508,26 @@ bool CCArea::RaycastAllSegmentWalk(__m128 *a, __m128 *b, __m128 *outA, __m128 *o
             tmp.y = e->pointY;
             tmp.z = e->pointZ;
             v->CopyXYZ(&tmp);
-            info->pos.x = v->x;
-            info->pos.y = v->y;
-            info->pos.z = v->z;
-            *(volatile unsigned *)&info->flags |= 1;
+            info->pointX = v->x;
+            info->pointY = v->y;
+            info->pointZ = v->z;
+            info->volatileWrittenFields |= 1;
             e = static_cast<Math::CollisionOutputParameter *>(hits.At(0));
             tmp.x = e->normalX;
             tmp.y = e->normalY;
             tmp.z = e->normalZ;
             v->CopyXYZ(&tmp);
-            info->normal.x = v->x;
-            info->normal.y = v->y;
-            info->normal.z = v->z;
-            *(volatile unsigned *)&info->flags |= 2;
+            info->normalX = v->x;
+            info->normalY = v->y;
+            info->normalZ = v->z;
+            info->volatileWrittenFields |= 2;
             info->collisionMask = static_cast<Math::CollisionOutputParameter *>(hits.At(0))->collisionMask;
-            info->flags |= 4;
+            info->writtenFields |= 4;
             Physics::ISimulatable *value = static_cast<Math::CollisionOutputParameter *>(hits.At(0))->ownerSimulatable;
-            info->flags |= 8;
+            info->writtenFields |= 8;
             info->ownerSimulatable = value;
-            info->hitFlag = 1;
-            info->surfaceFlag = 1;
+            info->unk40 = 1;
+            info->unk44 = 1;
         }
         return false;
     }
@@ -4666,7 +4649,7 @@ float CCArea::GroundHeight(void *position, void *found, void *outPoint)
 
 // FUNCTION: 0x00685790
 int CCArea::WalkSegment(const Vector3 &start, const Vector3 &end, float height,
-                        Math::CollisionOutputParameter *collision)
+                        CWalkHitInfo *collision)
 {
     SegPoint firstHit;
     SegPoint hit;
@@ -4708,7 +4691,7 @@ int CCArea::WalkSegment(const Vector3 &start, const Vector3 &end, float height,
             target.z = clearance + pos.z;
         }
         if (!RaycastAllSegmentWalk((__m128 *)&pos, (__m128 *)&target, (__m128 *)&firstHit, (__m128 *)&hit,
-                                   (HitInfo *)collision))
+                                   collision))
         {
             result = -1;
             break;
@@ -4723,7 +4706,7 @@ int CCArea::WalkSegment(const Vector3 &start, const Vector3 &end, float height,
 
 // FUNCTION: 0x00685920
 int CCArea::WalkLine(const Vector3 &start, const Vector3 &end, const float &width, float height,
-                     Math::CollisionOutputParameter *collision)
+                     CWalkHitInfo *collision)
 {
     struct Work
     {
@@ -4732,7 +4715,7 @@ int CCArea::WalkLine(const Vector3 &start, const Vector3 &end, const float &widt
             const float *width;
             float scale;
         };
-        Math::CollisionOutputParameter *collision;
+        CWalkHitInfo *collision;
         __declspec(align(16)) SegPoint perpendicular, direction, temporary;
 
         static __forceinline SegPoint &Add(SegPoint &out, const Vector3 &a, __m128 b)
@@ -4757,7 +4740,7 @@ int CCArea::WalkLine(const Vector3 &start, const Vector3 &end, const float &widt
             direction.z = 0.0f;
             _mm_store_ps(&direction.x, _mm_load_ps(&Vector3::Normalized(&temporary, &direction)->x));
         }
-        __forceinline Work(const float *w, Math::CollisionOutputParameter *c) : width(w), collision(c)
+        __forceinline Work(const float *w, CWalkHitInfo *c) : width(w), collision(c)
         {
         }
     };

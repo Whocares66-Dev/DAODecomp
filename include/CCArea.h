@@ -56,7 +56,7 @@ struct CreatureTreeEntry
     int flags;                  // +0x04
 };
 class EventListenerEntry;
-struct HitInfo;
+class CWalkHitInfo;
 class KDCreatureList;
 class KDCreatureNode;
 // An element of CCArea::pooledVfx: 12 bytes (StopVfxByKey 0x0067D110 divides
@@ -274,7 +274,7 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
                              std::vector<CGameObject *> *out);             // 0x0073F0E0
     void RaiseAreaLoadSpecialEvent(CCPlayer *player, unsigned char saved); // 0x0067F1C0
     bool RaycastAllSegmentWalk(__m128 *a, __m128 *b, __m128 *outA, __m128 *outB,
-                               HitInfo *info); // 0x006851D0
+                               CWalkHitInfo *info); // 0x006851D0
     int ReadAreaEffectList(void *areStruct,
                            Gff4::BlockRef *saveStructPtr); // 0x0067E0D0
     int ReadAreaFields(unsigned *are_gff);                 // 0x00682A70
@@ -342,11 +342,11 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     void UpdateTriggersAtListener(void *position); // 0x00682020
     void VisitCreatures_NoOp();                    // 0x0073D710
     int WalkLine(const Vector3 &start, const Vector3 &end, const float &width, float height,
-                 Math::CollisionOutputParameter *collision); // 0x00685920
+                 CWalkHitInfo *collision); // 0x00685920
     bool WalkRoomsForSight(Room *roomp, Room *originRoom,
                            unsigned int targetRoomId); // 0x00686A70
     int WalkSegment(const Vector3 &start, const Vector3 &end, float height,
-                    Math::CollisionOutputParameter *collision); // 0x00685790
+                    CWalkHitInfo *collision); // 0x00685790
     struct StageEntry
     {
         struct Float3
