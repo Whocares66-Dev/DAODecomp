@@ -414,7 +414,6 @@ SphericalJointPrototype::SphericalJointPrototype(const ECBase::ECString &name)
 {
     flags = 0;
     swingAxis = JointVec3(0.0f, 0.0f, 1.0f);
-    _ReadWriteBarrier();
     projectionMode = 0;
 }
 

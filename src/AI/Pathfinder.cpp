@@ -1187,7 +1187,6 @@ int Pathfinding::Pathfinder::Step(void *startPosition, void *goalPosition, Path 
 
     if (count % 2 != 0 || search->routeSearchDone)
     {
-        _ReadWriteBarrier();
         if ((const unsigned int &)smoothingAllowed != 0u)
         {
             if (!static_cast<unsigned char>(ShouldCollapseTail(search, holder)))

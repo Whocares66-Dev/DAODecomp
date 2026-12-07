@@ -2432,7 +2432,6 @@ void CCItem::ApplyProperties(CCObject *wearer, CCObject *outer_item)
     {
         ECBase::ECDynArray<unsigned int> *rs = runeSlots.GetValueAddress();
         unsigned int *first = rs->RawFirst();
-        _ReadBarrier();
         unsigned int &id = (j < (first == 0 ? 0u : (unsigned int)(rs->RawLast() - first)))
                                ? (_ReadBarrier(), first[j])
                                : ECBase::ECDynArray<unsigned int>::s_default;
