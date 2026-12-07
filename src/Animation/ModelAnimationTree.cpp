@@ -821,8 +821,8 @@ void ModelAnimationTree::CollectActiveClips(ECBase::ECDynArray<BlendTreeNode> *n
                     if (first + 2 >= activeNodeIndices.size())
                     {
                         float childWeight = entry.tween.currentWeight;
-                        static_cast<BlendTreeNode *>(normal->At(first + base))->weight = childWeight;
-                        *static_cast<unsigned *>(activeNodeIndices.At(first)) = i;
+                        normal->At(first + base)->weight = childWeight;
+                        *activeNodeIndices.At(first) = i;
                     }
                     else
                         keepSingleChild = true;

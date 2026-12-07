@@ -540,7 +540,7 @@ bool LockerManager::StartDownload()
         return false;
     }
 
-    LockerDownloadRequest request(*static_cast<LockerDownloadRequest *>(downloadQueue.At(0)));
+    LockerDownloadRequest request(*downloadQueue.At(0));
     LockerDirectory *directory = static_cast<LockerDirectory *>(DirtySDK::LockerApiGetDirectory(lockerApi));
     if (directory == 0)
     {
@@ -731,7 +731,7 @@ bool LockerManager::StartUpload()
             currentOperation = 0;
             return false;
         }
-        req = *(LockerUploadRequest *)uploadQueue.At(0);
+        req = *uploadQueue.At(0);
     }
 
     if (currentOperation != 0 || !directoryReceived || transferFile != 0)
@@ -1255,7 +1255,7 @@ void LockerManager::LockerCallback(DirtySDK::LockerApiRef *handle, int event, Di
             Multithreading::ScopedLock lock(&uploadQueueMutex, true);
             if (currentOperation == 4)
             {
-                if (uploadQueue.size() > 0 && ((LockerUploadRequest *)uploadQueue.At(0))->silent != 0)
+                if (uploadQueue.size() > 0 && (uploadQueue.At(0))->silent != 0)
                 {
                     show = false;
                 }
@@ -1347,7 +1347,7 @@ void LockerManager::LockerCallback(DirtySDK::LockerApiRef *handle, int event, Di
                 bool show = true;
                 {
                     Multithreading::ScopedLock lock(&uploadQueueMutex, true);
-                    if (uploadQueue.size() > 0 && ((LockerUploadRequest *)uploadQueue.At(0))->silent != 0)
+                    if (uploadQueue.size() > 0 && (uploadQueue.At(0))->silent != 0)
                     {
                         show = false;
                     }

@@ -559,7 +559,7 @@ void GameModePartyPicker::DeselectEntry(StageEntry *entry)
         }
         if (entry->slot >= 0 && entry->slot < 4)
         {
-            *(unsigned int *)selectedPartyMember.GetValueAddress()->At(entry->slot) = 0xffffffff;
+            *selectedPartyMember.GetValueAddress()->At(entry->slot) = 0xffffffff;
             selectedPartyMember.NotifyObservers();
         }
         entry->slot = -1;

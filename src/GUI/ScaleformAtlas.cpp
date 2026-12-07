@@ -37,7 +37,7 @@ GUI::AtlasInfo GUI::ScaleformAtlas::Find(const ECBase::ECString &name)
     AtlasInfo r;
     if (e->index != -1)
     {
-        r.texture = *static_cast<ECBase::ECString *>(textureNames.At(e->index));
+        r.texture = *textureNames.At(e->index);
         r.u0 = e->u0;
         r.v0 = e->v0;
         r.u1 = e->u1;

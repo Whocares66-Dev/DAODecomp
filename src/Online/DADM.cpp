@@ -1096,7 +1096,7 @@ static __forceinline void ReadOffer(DADM &service, DADM::OfferEntry *entry, TiXm
             {
                 for (unsigned i = 0; i < items->GetCount(); ++i)
                 {
-                    if (static_cast<AddInItem *>(items->At(i))->w38 == entry->second)
+                    if (items->At(i)->w38 == entry->second)
                         return;
                 }
             }
@@ -1232,7 +1232,7 @@ void DADM::ApplyInstalledContent(bool apply, bool success)
                 {
                     do
                     {
-                        AddInRecord *rec = static_cast<AddInRecord *>(arr->At(index));
+                        AddInRecord *rec = arr->At(index);
                         if (rec->b177 == 0)
                         {
                             OnlineFeatures *of2 = EclipseGame::Get()->GetOnlineFeatures();
@@ -1673,7 +1673,7 @@ void DADM::StartQueuedInstalls()
                 return;
             if (ECResMan::Manager()->sweepSuspendCount > 0)
                 return;
-            RequestInstall(*(void **)messages.At(index));
+            RequestInstall(*messages.At(index));
         }
     }
 }
@@ -1709,8 +1709,8 @@ static __forceinline void QueueStoreOffer(DADM *manager, ECBase::ECString region
                                           ECBase::ECString &name, bool flag)
 {
     manager->AddOfferRequest(
-        &region, const_cast<ECBase::ECString *>(&static_cast<const Offer *>(offers->At(index))->contentId),
-        const_cast<ECBase::ECString *>(&static_cast<const Offer *>(offers->At(index))->version), &name, flag);
+        &region, const_cast<ECBase::ECString *>(&offers->At(index)->contentId),
+        const_cast<ECBase::ECString *>(&offers->At(index)->version), &name, flag);
 }
 
 // From src/Online/0x004A8610_DADM_RetryDownload.cpp
@@ -1755,7 +1755,7 @@ bool DADM::ProcessPacket()
             unsigned int i = 0;
             while (i < contentEntries.InlineSize())
             {
-                if (contentEntries[i] && (*static_cast<ContentEntry **>(contentEntries.At(i)))->requestId == requestId)
+                if (contentEntries[i] && (*contentEntries.At(i))->requestId == requestId)
                 {
                     index = i;
                     break;
@@ -1874,25 +1874,25 @@ void DADM::AddRequestsForStoreOffers()
     for (unsigned int index = 0; index < offersList->size(); ++index)
     {
         bool flag = true;
-        unsigned char available = static_cast<const Offer *>(offersList->At(index))->isOlderThanADay;
+        unsigned char available = offersList->At(index)->isOlderThanADay;
         bool notAvailable = available == 0;
         if ((available && !autoDownloadOldEntitlements) || (notAvailable && !autoDownloadNewEntitlements))
             flag = false;
 
-        if (IsOfferAvailable(const_cast<Offer *>(static_cast<const Offer *>(offersList->At(index)))))
+        if (IsOfferAvailable(const_cast<Offer *>(offersList->At(index))))
         {
             ECBase::ECDynArray<ECBase::ECString> parts(0);
-            const_cast<Offer *>(static_cast<const Offer *>(offersList->At(index)))
+            const_cast<Offer *>(offersList->At(index))
                 ->downloadUrl.Split((void *)L"##", &parts);
             if (parts.RawFirst())
             {
                 int count = parts.RawLast() - parts.RawFirst();
                 if ((unsigned int)count >= 1)
                 {
-                    ECBase::ECString name(*static_cast<ECBase::ECString *>(parts.At(count - 1)));
+                    ECBase::ECString name(*parts.At(count - 1));
                     parts.Clear(false);
                     name.Split((void *)L"?", &parts);
-                    name = *static_cast<ECBase::ECString *>(parts.At(0));
+                    name = *parts.At(0);
                     QueueStoreOffer(this, L"dragonage_na", offersList, index, name, flag);
                 }
             }

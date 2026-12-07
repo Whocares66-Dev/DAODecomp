@@ -1418,7 +1418,7 @@ int EffectsManager::ApplyEffect(SEffectsHolder *holder, CGameEffect *effect)
                 unsigned count = effects.size();
                 for (unsigned index = 0; index < count; ++index)
                 {
-                    CGameEffect *other = *static_cast<CGameEffect **>(effects.At(index));
+                    CGameEffect *other = *effects.At(index);
                     if (count)
                         _ReadWriteBarrier();
                     else

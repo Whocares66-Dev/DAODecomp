@@ -1172,8 +1172,8 @@ void AnimBase::SwapTreesIfOutOfOrder(ECBase::ECString *a, ECBase::ECString *b)
     int index2 = treeNames.IndexOf(*b);
     if (index >= 0 && index2 >= 0 && index > index2)
     {
-        *static_cast<ECBase::ECString *>(treeNames.At(index2)) = *a;
-        *static_cast<ECBase::ECString *>(treeNames.At(index)) = *b;
+        *treeNames.At(index2) = *a;
+        *treeNames.At(index) = *b;
     }
 }
 
@@ -2135,7 +2135,7 @@ bool AnimBase::StopClipGroup(void *clips)
         Graphics::IAnimatable *m = model->AsAnimatable();
         if (m != 0)
         {
-            void *tree = FindTreeNameForClip(static_cast<const ECBase::ECString *>(v->At(0)));
+            void *tree = FindTreeNameForClip(v->At(0));
             if (tree != 0)
             {
                 result = m->StopAnimationNodes(tree, v);
@@ -2255,7 +2255,7 @@ static __forceinline void SetHeraldryTexture(const ECBase::ECString &name,
                                              ECBase::ECDynArray<Graphics::IRenderableNode *> &list, unsigned int index,
                                              void *texture)
 {
-    Graphics::IRenderableNode **p = static_cast<Graphics::IRenderableNode **>(list.At(index));
+    Graphics::IRenderableNode **p = list.At(index);
     static_cast<Graphics::MaterialObjectInstance *>((*p)->GetMaterialInstance())
         ->SetTextureParameter(name, *static_cast<const ECBase::ECString *>(texture));
 }
@@ -2620,9 +2620,9 @@ bool AnimBase::AddTree(const ECBase::ECString &tree, unsigned int flags)
                             ECBase::ECString clip;
                             for (unsigned i = 0; i < clips.InlineSize(); ++i)
                             {
-                                clip = *static_cast<ECBase::ECString *>(clips.At(i));
+                                clip = *clips.At(i);
                                 clip.resize(clip.size() - 4);
-                                unsigned hash = GdaTables::GetAnimId(*static_cast<ECBase::ECString *>(names.At(i)));
+                                unsigned hash = GdaTables::GetAnimId(*names.At(i));
                                 if (loadGad)
                                     result &= this->CacheClipGad(&cache->gadByRow, clip, hash);
                                 if (loadEvents)

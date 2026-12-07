@@ -242,7 +242,7 @@ template <> __forceinline ECBase::ECDynArray<GroundHit>::~ECDynArray()
 {
 }
 
-template <> void *ECBase::ECDynArray<GroundHit>::At(unsigned int index);
+template <> GroundHit *ECBase::ECDynArray<GroundHit>::At(unsigned int index);
 
 static __forceinline GroundHit &GroundHitAt(ECBase::ECDynArray<GroundHit> &hits, unsigned index)
 {
@@ -1265,7 +1265,7 @@ struct __declspec(align(16)) QuatCrossVec
 
 typedef std::pair<ECBase::ECString, ECBase::ECString> MinimapLink;
 
-template <> void *ECBase::ECDynArray<MinimapLink>::At(unsigned int index);
+template <> MinimapLink *ECBase::ECDynArray<MinimapLink>::At(unsigned int index);
 
 template <class T> bool WStringMap<T>::Contains(const ECBase::ECString &key)
 {
@@ -3389,7 +3389,7 @@ int CCArea::ResortObjectByX(CGameObject *object)
         float x = moving->AsObject()->position.x;
         int next = index + 1;
         CCObject *neighbor;
-        if (next != count && (!(neighbor = GetCCObjectById(*static_cast<unsigned int *>(objectIds.At(next)))) ||
+        if (next != count && (!(neighbor = GetCCObjectById(*objectIds.At(next))) ||
                               !(neighbor->position.x >= x)))
         {
             do
@@ -3408,7 +3408,7 @@ int CCArea::ResortObjectByX(CGameObject *object)
         else if (index != 0)
         {
             int previous = index - 1;
-            neighbor = GetCCObjectById(*static_cast<unsigned int *>(objectIds.At(previous)));
+            neighbor = GetCCObjectById(*objectIds.At(previous));
             if (!neighbor || !(neighbor->position.x <= x))
             {
                 do
@@ -4415,7 +4415,7 @@ ECBase::ECDynArray<unsigned int> CCArea::GetNearestObjects(CCObject *source, int
             if ((*ids)[center] == sourceId)
                 break;
         }
-        if (center < static_cast<int>(ids->InlineSize()) && *static_cast<unsigned int *>(ids->At(center)) == sourceId)
+        if (center < static_cast<int>(ids->InlineSize()) && *ids->At(center) == sourceId)
         {
             if (includeSource &&
                 ObjectPassesSearchFilter(source, typeMask, tag, group, source, hostility, living, perceived))
@@ -4455,7 +4455,7 @@ ECBase::ECDynArray<unsigned int> CCArea::GetNearestObjects(CCObject *source, int
                         if (static_cast<int>(distances.InlineSize()) >= count)
                         {
                             double xDistance = dx;
-                            if (xDistance * xDistance > *static_cast<float *>(distances.At(count - 1)))
+                            if (xDistance * xDistance > *distances.At(count - 1))
                             {
                                 int step = abs(offset);
                                 if (offset > 0)
@@ -4545,7 +4545,7 @@ ECBase::ECDynArray<unsigned int> CCArea::GetNearestObjectsToLocation(Vector3 *po
                     if (static_cast<int>(distances.InlineSize()) >= maxCount)
                     {
                         double xDistance = dx;
-                        if (xDistance * xDistance > *static_cast<float *>(distances.At(maxCount - 1)))
+                        if (xDistance * xDistance > *distances.At(maxCount - 1))
                         {
                             int step = abs(offset);
                             if (offset > 0)
@@ -4656,7 +4656,7 @@ bool CCArea::RaycastAllSegmentWalk(__m128 *a, __m128 *b, __m128 *outA, __m128 *o
 
         if (info != 0)
         {
-            Math::CollisionOutputParameter *e = static_cast<Math::CollisionOutputParameter *>(hits.At(0));
+            Math::CollisionOutputParameter *e = hits.At(0);
             tmp.x = e->pointX;
             tmp.y = e->pointY;
             tmp.z = e->pointZ;
@@ -4665,7 +4665,7 @@ bool CCArea::RaycastAllSegmentWalk(__m128 *a, __m128 *b, __m128 *outA, __m128 *o
             info->pos.y = v->y;
             info->pos.z = v->z;
             *(volatile unsigned *)&info->flags |= 1;
-            e = static_cast<Math::CollisionOutputParameter *>(hits.At(0));
+            e = hits.At(0);
             tmp.x = e->normalX;
             tmp.y = e->normalY;
             tmp.z = e->normalZ;
@@ -4674,9 +4674,9 @@ bool CCArea::RaycastAllSegmentWalk(__m128 *a, __m128 *b, __m128 *outA, __m128 *o
             info->normal.y = v->y;
             info->normal.z = v->z;
             *(volatile unsigned *)&info->flags |= 2;
-            info->collisionMask = static_cast<Math::CollisionOutputParameter *>(hits.At(0))->collisionMask;
+            info->collisionMask = hits.At(0)->collisionMask;
             info->flags |= 4;
-            Physics::ISimulatable *value = static_cast<Math::CollisionOutputParameter *>(hits.At(0))->ownerSimulatable;
+            Physics::ISimulatable *value = hits.At(0)->ownerSimulatable;
             info->flags |= 8;
             info->ownerSimulatable = value;
             info->hitFlag = 1;
@@ -6655,7 +6655,7 @@ int CCArea::Load()
             }
             else if (links[linkIdx].second.EqualsNoCase(areaName))
             {
-                MinimapLink *linkPair = static_cast<MinimapLink *>(links.At(linkIdx));
+                MinimapLink *linkPair = links.At(linkIdx);
                 other = linkPair->first;
             }
             else

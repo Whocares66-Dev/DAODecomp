@@ -2614,7 +2614,7 @@ void CCObject::DeliverEventScript(CScriptEvent *&ev, ECBase::ECString *name)
                         do
                         {
                             CClientExoApp *app = g_clientExoApp;
-                            CGameObject *obj = app->GetGameObjectById(*(int *)vec->At(i));
+                            CGameObject *obj = app->GetGameObjectById(*vec->At(i));
                             if (obj != 0 && IsEventEnabled(ScriptConst::EVENT_TYPE_LISTENER) == 1)
                             {
                                 tmp = new CScriptEvent();

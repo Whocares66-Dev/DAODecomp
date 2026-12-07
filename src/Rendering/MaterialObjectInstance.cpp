@@ -290,7 +290,7 @@ void Graphics::MaterialObjectInstance::SetInstanceOverride(void *instance, int c
 }
 
 // FUNCTION: 0x004F28A0 ECBase::ECDynArray<Math::VectorUA4f>::At
-template void *ECBase::ECDynArray<Math::VectorUA4f>::At(unsigned int n);
+template Math::VectorUA4f *ECBase::ECDynArray<Math::VectorUA4f>::At(unsigned int n);
 
 // The providers' virtuals: each instance folds with a shared body in the exe (Get: Stub::GetDword_0x4
 // 0x00A222A0 by reference, Stub::GetAddress_0x4 0x006EF100 or Stub::GetAddress_0x10 0x00818630 by value;

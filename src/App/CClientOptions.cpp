@@ -559,8 +559,8 @@ static __forceinline void FindOptionPairAt(ECBase::ECDynArray<SmartData::SmartOb
                                            const ECBase::ECString &name, const ECBase::ECString &savedName,
                                            SmartData::IAttribute *&saved, SmartData::IAttribute *&current)
 {
-    saved = (*static_cast<SmartData::SmartObject **>(g_ClientOptionsSaved->tabs.At(tab)))->FindMemberByName(savedName);
-    current = (*static_cast<SmartData::SmartObject **>(tabs->At(tab)))->FindMemberByName(name);
+    saved = (*g_ClientOptionsSaved->tabs.At(tab))->FindMemberByName(savedName);
+    current = (*tabs->At(tab))->FindMemberByName(name);
 }
 
 // Keep both option texts alive until the end of the condition.
@@ -611,7 +611,7 @@ void *SmartData::ArrayMemberIteratorImpl<
 // FUNCTION: 0x005E0620 SmartData::IndexedMemberLookup<ECBase::ECDynArray<SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>>>::GetMemberName
 
 // FUNCTION: 0x005E06A0
-template <> void *ECBase::ECDynArray<SmartData::Attribute<int, SmartData::NoMemberLookup> >::At(unsigned int index)
+template <> SmartData::Attribute<int, SmartData::NoMemberLookup> *ECBase::ECDynArray<SmartData::Attribute<int, SmartData::NoMemberLookup> >::At(unsigned int index)
 {
     return index < size() ? &(*this)[index] : &s_default;
 }
@@ -1109,10 +1109,10 @@ bool CClientOptions::ApplyIniVersionDefaults()
         }
         if (attr58.Get() < 0x3ec)
         {
-            ((SmartData::Attribute<ECBase::ECString> *)startupMovies.GetAt(1))
+            (startupMovies.GetAt(1))
                 ->GetValueAddress()
                 ->Assign(L"dragon_age_main.bik");
-            ((SmartData::Attribute<ECBase::ECString> *)startupMovies.GetAt(2))->GetValueAddress()->Assign(L"");
+            (startupMovies.GetAt(2))->GetValueAddress()->Assign(L"");
         }
         if (attr58.Get() <= 0x3eb)
         {
@@ -1402,21 +1402,21 @@ CClientOptions::CClientOptions()
 
     typedef SmartData::Attribute<ECBase::ECString> MovieAttribute;
     startupMovies.Resize(10);
-    static_cast<MovieAttribute *>(startupMovies.GetAt(0))->GetValueAddress()->Assign(L"dragon_age_ea_logo.bik");
-    static_cast<MovieAttribute *>(startupMovies.GetAt(1))->GetValueAddress()->Assign(L"dragon_age_main.bik");
-    static_cast<MovieAttribute *>(startupMovies.GetAt(2))->GetValueAddress()->Assign(L"");
-    static_cast<MovieAttribute *>(startupMovies.GetAt(3))->GetValueAddress()->Assign(L"");
-    static_cast<MovieAttribute *>(startupMovies.GetAt(4))->GetValueAddress()->Assign(L"");
-    static_cast<MovieAttribute *>(startupMovies.GetAt(5))->GetValueAddress()->Assign(L"");
-    static_cast<MovieAttribute *>(startupMovies.GetAt(6))->GetValueAddress()->Assign(L"");
-    static_cast<MovieAttribute *>(startupMovies.GetAt(7))->GetValueAddress()->Assign(L"");
-    static_cast<MovieAttribute *>(startupMovies.GetAt(8))->GetValueAddress()->Assign(L"");
-    static_cast<MovieAttribute *>(startupMovies.GetAt(9))->GetValueAddress()->Assign(L"");
+    startupMovies.GetAt(0)->GetValueAddress()->Assign(L"dragon_age_ea_logo.bik");
+    startupMovies.GetAt(1)->GetValueAddress()->Assign(L"dragon_age_main.bik");
+    startupMovies.GetAt(2)->GetValueAddress()->Assign(L"");
+    startupMovies.GetAt(3)->GetValueAddress()->Assign(L"");
+    startupMovies.GetAt(4)->GetValueAddress()->Assign(L"");
+    startupMovies.GetAt(5)->GetValueAddress()->Assign(L"");
+    startupMovies.GetAt(6)->GetValueAddress()->Assign(L"");
+    startupMovies.GetAt(7)->GetValueAddress()->Assign(L"");
+    startupMovies.GetAt(8)->GetValueAddress()->Assign(L"");
+    startupMovies.GetAt(9)->GetValueAddress()->Assign(L"");
 
     for (unsigned int i = 0; i < startupMovies.size(); ++i)
     {
         tabs[5]->AddNamedMember(ECBase::ECString((unsigned long)i, (const wchar_t *)0),
-                                static_cast<MovieAttribute *>(startupMovies.GetAt(i)));
+                                startupMovies.GetAt(i));
         v874[5].push_back(ECBase::ECString((unsigned long)i, (const wchar_t *)0));
     }
 

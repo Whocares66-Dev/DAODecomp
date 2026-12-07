@@ -7293,19 +7293,19 @@ void __cdecl ApplyTattooTintParameters(AnimBase *model, const ECBase::ECString *
             int n = ((char *)arr->RawLast() - (char *)arr->RawFirst()) >> 4;
             if ((unsigned)n > 1)
             {
-                static_cast<Math::VectorUA4f *>(arr->At(1))->Math::VectorUA4f::VectorUA4f(&tintBlock->Colour(3));
+                arr->At(1)->Math::VectorUA4f::VectorUA4f(&tintBlock->Colour(3));
             }
             if ((unsigned)n > 2)
             {
-                static_cast<Math::VectorUA4f *>(arr->At(2))->Math::VectorUA4f::VectorUA4f(&tintBlock->Colour(4));
+                arr->At(2)->Math::VectorUA4f::VectorUA4f(&tintBlock->Colour(4));
             }
             if ((unsigned)n > 3)
             {
-                static_cast<Math::VectorUA4f *>(arr->At(3))->Math::VectorUA4f::VectorUA4f(&tintBlock->Colour(5));
+                arr->At(3)->Math::VectorUA4f::VectorUA4f(&tintBlock->Colour(5));
             }
             if ((unsigned)n > 4)
             {
-                static_cast<Math::VectorUA4f *>(arr->At(4))->Math::VectorUA4f::VectorUA4f(&tintBlock->Colour(2));
+                arr->At(4)->Math::VectorUA4f::VectorUA4f(&tintBlock->Colour(2));
             }
         }
     }
@@ -8099,7 +8099,7 @@ bool CCCreature::MeetsItemRequirement(CCItem *item, int index)
 }
 
 // Defined out of line in src/App/CClientOptions.cpp (0x005E06A0).
-template <> void *ECBase::ECDynArray<SmartData::Attribute<int> >::At(unsigned int);
+template <> SmartData::Attribute<int> *ECBase::ECDynArray<SmartData::Attribute<int> >::At(unsigned int);
 
 // FUNCTION: 0x006ACF60
 bool CCCreature::MeetsItemPropertyCondition(CCItem *item, unsigned int propertyIndex)
@@ -8116,7 +8116,7 @@ bool CCCreature::MeetsItemPropertyCondition(CCItem *item, unsigned int propertyI
             {
                 itemConditionResult = 0;
                 ECBase::ECString script;
-                table->GetStringByRowId(static_cast<SmartData::Attribute<int> *>(props->At(propertyIndex))->Get(),
+                table->GetStringByRowId(props->At(propertyIndex)->Get(),
                                         0x75784cde, &script);
                 unsigned int id = CGameObject_data.Get();
                 CScriptEvent *ev = new CScriptEvent();
@@ -8124,7 +8124,7 @@ bool CCCreature::MeetsItemPropertyCondition(CCItem *item, unsigned int propertyI
                 ev->creator = id;
                 ev->SetObject(0, obj->CGameObject_data.Get());
                 ev->SetObject(1, id);
-                ev->SetInteger(0, static_cast<SmartData::Attribute<int> *>(props->At(propertyIndex))->Get());
+                ev->SetInteger(0, props->At(propertyIndex)->Get());
                 DeliverNamedEvent(this, ev, script.c_str());
                 return itemConditionResult == 1;
             }
@@ -9941,7 +9941,7 @@ int CCCreature::ReattachAreasOfEffect(const Math::Vector4f *position, unsigned i
                 if (obj != 0)
                 {
                     obj->ReattachToOwner(area, position);
-                    local.FindOrAppend(*(unsigned int *)ownedAreasOfEffect.At(index));
+                    local.FindOrAppend(*ownedAreasOfEffect.At(index));
                 }
             }
         }
@@ -10699,7 +10699,7 @@ bool CCCreature::PlayAnimationEventSound(void *animEvent)
             if (useSurfaceInstance)
             {
                 SoundEventInstance *inst = new SoundEventInstance;
-                if (inst->Resolve(*static_cast<const ECBase::ECString *>(paths.At(index)), false, false, 0))
+                if (inst->Resolve(*paths.At(index), false, false, 0))
                 {
                     {
                         ECBase::ECString parameterName(L"walk/run");
@@ -12665,11 +12665,11 @@ void CCCreature::RefreshPoolMemberState()
             if ((outVec.Count()) == 1)
             {
                 unsigned int id = CGameObject_data.Get();
-                void **slot = static_cast<void **>(outVec.At(0));
+                void **slot = outVec.At(0);
                 if ((unsigned int)((CDataArrays *)*slot)->GetObject(0) == id)
                 {
                     isSummonedCreature.Set(false);
-                    summonedCreatureId.Set(((CDataArrays *)*static_cast<void **>(outVec.At(0)))->GetObject(1));
+                    summonedCreatureId.Set(((CDataArrays *)*outVec.At(0))->GetObject(1));
                 }
                 else
                 {

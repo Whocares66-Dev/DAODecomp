@@ -529,8 +529,8 @@ bool GameModeDialog::HandleMessage_SelectResponseMessage(const ::SelectResponseM
         return false;
     bool take =
         offeredReplies.size() > (unsigned)message.responseIndex && !continueWaitsForClick &&
-        (*(int *)offeredReplies.At(message.responseIndex) == -1 ||
-         conversation->GetLineLocString(*(unsigned int *)offeredReplies.At(message.responseIndex)).GetText()->empty());
+        (*offeredReplies.At(message.responseIndex) == -1 ||
+         conversation->GetLineLocString(*offeredReplies.At(message.responseIndex)).GetText()->empty());
     if (!take)
     {
         bool ok = QueueReply(message.responseIndex);
@@ -803,7 +803,7 @@ bool GameModeDialog::TakeReply(int index)
                 ECLog::Log(
                     static_cast<ECLog *>(EngineServices::GetLog()), L".\\GameModeDialog.cpp", 0x310, 0x2b,
                     L"RESREF: %ls CHOSE: %ls", conversation->GetResRef().c_str(),
-                    conversation->GetLineLocString(*static_cast<int *>(offeredReplies.At(index))).GetText()->c_str());
+                    conversation->GetLineLocString(*offeredReplies.At(index)).GetText()->c_str());
             }
             LocString line = conversation->GetLineLocString(offeredReplies[index]);
             if (line.GetText()->size() > 0)
@@ -847,8 +847,8 @@ bool GameModeDialog::HandleMessage_SkipDialogMessage(const ::SkipDialogMessage &
     }
     ECBase::ECDynArray<unsigned int> *replies = &offeredReplies;
     bool take =
-        replies->size() && (*static_cast<int *>(replies->At(0)) == -1 ||
-                            conversation->GetLineLocString(*static_cast<int *>(replies->At(0))).GetText()->size() == 0);
+        replies->size() && (*replies->At(0) == -1 ||
+                            conversation->GetLineLocString(*replies->At(0)).GetText()->size() == 0);
     if (take)
         return TakeReply(0);
     cancelFade = false;
@@ -924,8 +924,8 @@ void GameModeDialog::Update(float dt)
                 if (lineCutscene->IsFinished())
                 {
                     if (CanTakeFinishedCutReply(this) && offeredReplies.size() == 1 && !continueWaitsForClick &&
-                        (*static_cast<unsigned *>(offeredReplies.At(0)) == -1 ||
-                         conversation->GetLineLocString(*static_cast<unsigned *>(offeredReplies.At(0)))
+                        (*offeredReplies.At(0) == -1 ||
+                         conversation->GetLineLocString(*offeredReplies.At(0))
                                  .GetText()
                                  ->size() == 0))
                     {
@@ -941,8 +941,8 @@ void GameModeDialog::Update(float dt)
         {
             bool empty =
                 offeredReplies.Count() == 1 &&
-                (*static_cast<unsigned *>(offeredReplies.At(0)) == -1 ||
-                 conversation->GetLineLocString(*static_cast<unsigned *>(offeredReplies.At(0))).GetText()->size() == 0);
+                (*offeredReplies.At(0) == -1 ||
+                 conversation->GetLineLocString(*offeredReplies.At(0)).GetText()->size() == 0);
             if (empty)
             {
                 if (IsSpeakerVoiceFinished(this))

@@ -3498,8 +3498,7 @@ void *GraphicsStructures::Object::FindCrustHookNode(int hookId)
         CrustHookMap::NodeList *arr = (CrustHookMap::NodeList *)*slot;
         if (arr != 0 && arr->RawFirst() != 0 && (unsigned)(arr->RawLast() - arr->RawFirst()) > 0)
         {
-            void **elem = (void **)arr->At(0);
-            return *elem;
+            return *arr->At(0);
         }
     }
     return 0;

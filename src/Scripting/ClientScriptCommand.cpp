@@ -4244,7 +4244,7 @@ int ClientScriptCommand::GETNEARESTOBJECTBYTAG(int commandId, int argumentCount)
     }
     ids.resize(n);
     for (int i = 0; i < n; ++i)
-        *(unsigned int *)ids.At(i) = *(unsigned int *)objects.At(i);
+        *ids.At(i) = *objects.At(i);
     ScriptArray *result = new ScriptArray(&ids);
     if (!g_VirtualMachine->StackPushArray(result))
         return VMError::StackOverflow;

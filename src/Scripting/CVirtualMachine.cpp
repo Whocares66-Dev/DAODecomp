@@ -64,7 +64,7 @@ __forceinline int WriteTypedArrayElement(CVirtualMachineStack *stack, ScriptArra
         if (elements != 0)
         {
             GrowArrayForElement(*elements, element);
-            *static_cast<int *>(elements->At(element)) = stack->values[valueIndex];
+            *elements->At(element) = stack->values[valueIndex];
         }
         break;
     }
@@ -73,7 +73,7 @@ __forceinline int WriteTypedArrayElement(CVirtualMachineStack *stack, ScriptArra
         if (elements != 0)
         {
             GrowArrayForElement(*elements, element);
-            *static_cast<float *>(elements->At(element)) = reinterpret_cast<const float *>(stack->values)[valueIndex];
+            *elements->At(element) = reinterpret_cast<const float *>(stack->values)[valueIndex];
         }
         break;
     }
@@ -82,7 +82,7 @@ __forceinline int WriteTypedArrayElement(CVirtualMachineStack *stack, ScriptArra
         if (elements != 0)
         {
             GrowArrayForElement(*elements, element);
-            *static_cast<unsigned int *>(elements->At(element)) = static_cast<unsigned int>(stack->values[valueIndex]);
+            *elements->At(element) = static_cast<unsigned int>(stack->values[valueIndex]);
         }
         break;
     }
@@ -93,17 +93,17 @@ __forceinline int WriteTypedArrayElement(CVirtualMachineStack *stack, ScriptArra
             ECBase::PoolString *newValue =
                 new ECBase::PoolString(*reinterpret_cast<const ECBase::PoolString *>(stack->values[valueIndex]));
             GrowArrayForElement(*elements, element);
-            if (*static_cast<ECBase::PoolString **>(elements->At(element)) != 0)
+            if (*elements->At(element) != 0)
             {
-                ECBase::PoolString *old = *static_cast<ECBase::PoolString **>(elements->At(element));
+                ECBase::PoolString *old = *elements->At(element);
                 if (old != 0)
                 {
                     old->ECBase::PoolString::~basic_string();
                     ::operator delete(old);
                 }
-                *static_cast<ECBase::PoolString **>(elements->At(element)) = 0;
+                *elements->At(element) = 0;
             }
-            *static_cast<ECBase::PoolString **>(elements->At(element)) = newValue;
+            *elements->At(element) = newValue;
         }
         break;
     }
@@ -114,17 +114,17 @@ __forceinline int WriteTypedArrayElement(CVirtualMachineStack *stack, ScriptArra
             ECBase::ECString *newValue =
                 new ECBase::ECString(*reinterpret_cast<const ECBase::PoolString *>(stack->values[valueIndex]));
             GrowArrayForElement(*elements, element);
-            if (*static_cast<ECBase::ECString **>(elements->At(element)) != 0)
+            if (*elements->At(element) != 0)
             {
-                ECBase::PoolString *old = *static_cast<ECBase::ECString **>(elements->At(element));
+                ECBase::PoolString *old = *elements->At(element);
                 if (old != 0)
                 {
                     old->ECBase::PoolString::~basic_string();
                     ::operator delete(old);
                 }
-                *static_cast<ECBase::ECString **>(elements->At(element)) = 0;
+                *elements->At(element) = 0;
             }
-            *static_cast<ECBase::ECString **>(elements->At(element)) = newValue;
+            *elements->At(element) = newValue;
         }
         break;
     }
@@ -145,7 +145,7 @@ __forceinline int WriteTypedArrayElement(CVirtualMachineStack *stack, ScriptArra
             void *copiedValue = implementer->CopyGameDefinedStructure(
                 elementType - 0x10, reinterpret_cast<void *>(savedValues[valueIndex]));
             GrowArrayForElement(*elements, element);
-            *static_cast<void **>(elements->At(element)) = copiedValue;
+            *elements->At(element) = copiedValue;
         }
         break;
     }
@@ -1404,26 +1404,26 @@ int CVirtualMachineStack::ReadArrayElement(int arrayCell, int destinationCell, u
                 case 3: {
                     ScriptArray::IntArray *v = arr->GetIntVector();
                     if (v && elementIndex < v->size())
-                        values[destinationCell] = *(int *)v->At(elementIndex);
+                        values[destinationCell] = *v->At(elementIndex);
                     break;
                 }
                 case 4: {
                     ScriptArray::FloatArray *v = arr->GetFloatVector();
                     if (v && elementIndex < v->size())
-                        ((float *)values)[destinationCell] = *(float *)v->At(elementIndex);
+                        ((float *)values)[destinationCell] = *v->At(elementIndex);
                     break;
                 }
                 case 6: {
                     ScriptArray::ObjectArray *v = arr->GetObjectVector();
                     if (v && elementIndex < v->size())
-                        values[destinationCell] = *(unsigned int *)v->At(elementIndex);
+                        values[destinationCell] = *v->At(elementIndex);
                     break;
                 }
                 case 5: {
                     ScriptArray::StringArray *v = arr->GetStringVector();
                     if (v && elementIndex < v->size())
                     {
-                        ECBase::PoolString *s = new ECBase::PoolString(**(ECBase::PoolString **)v->At(elementIndex));
+                        ECBase::PoolString *s = new ECBase::PoolString(**v->At(elementIndex));
                         ((ECBase::PoolString **)values)[destinationCell] = s;
                         break;
                     }
@@ -1435,7 +1435,7 @@ int CVirtualMachineStack::ReadArrayElement(int arrayCell, int destinationCell, u
                     if (v && elementIndex < v->size())
                     {
                         ((ECBase::PoolString **)values)[destinationCell] = new ECBase::ECString(
-                            static_cast<const ECBase::PoolString &>(**(ECBase::ECString **)v->At(elementIndex)));
+                            static_cast<const ECBase::PoolString &>(**v->At(elementIndex)));
                         break;
                     }
                     ((ECBase::ECString **)values)[destinationCell] = new ECBase::ECString("");
@@ -1791,10 +1791,10 @@ int CVirtualMachine::RunScriptChunk(int *pc, void *code, int codeSize, int *extr
                 int i = 0;
                 for (; i < len; i++)
                 {
-                    *(char *)stringScratch.At(i) = codeBytes[*pc + 4 + i];
+                    *stringScratch.At(i) = codeBytes[*pc + 4 + i];
                 }
-                *(char *)stringScratch.At(len) = 0;
-                ECBase::ECString str((const char *)stringScratch.At(0));
+                *stringScratch.At(len) = 0;
+                ECBase::ECString str(stringScratch.At(0));
                 int ok;
                 if (subtype == Scripting::ScriptType::String)
                 {

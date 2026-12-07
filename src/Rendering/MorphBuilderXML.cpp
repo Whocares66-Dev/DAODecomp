@@ -437,7 +437,7 @@ void GraphicsStructures::MorphNodeXMLBuilder::EndElement(const wchar_t *unused)
         nodeInfo.Release(owner);
         return;
     }
-    nodeInfo.vertexCount = (*(StreamDataXMLBuilder **)list.At(0))->GetElementCount();
+    nodeInfo.vertexCount = (*list.At(0))->GetElementCount();
     int total = 0;
     unsigned int i = 0;
     for (; i < list.InlineSize(); ++i)

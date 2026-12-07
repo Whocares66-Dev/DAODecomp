@@ -630,7 +630,7 @@ void *Gff4::FlatRef::GetStructListElement(void *out, unsigned int index)
 }
 
 // FUNCTION: 0x00569410 ECBase::ECDynArray<Math::VectorUA4f>::GetAt
-template <> inline __declspec(noinline) void *ECBase::ECDynArray<Math::VectorUA4f>::GetAt(unsigned int index)
+template <> inline __declspec(noinline) Math::VectorUA4f *ECBase::ECDynArray<Math::VectorUA4f>::GetAt(unsigned int index)
 {
     return index < size() ? &(*this)[index] : &s_default;
 }

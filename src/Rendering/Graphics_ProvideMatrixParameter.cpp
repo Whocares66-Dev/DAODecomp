@@ -541,7 +541,7 @@ fail:
 // The element, or s_default past the end: out of line in the exe for this
 // element type, with Graphics' code.
 // FUNCTION: 0x004F8DC0
-template <> __declspec(noinline) void *ECBase::ECDynArray<Graphics::IAnimatableNode *>::At(unsigned int n)
+template <> __declspec(noinline) Graphics::IAnimatableNode **ECBase::ECDynArray<Graphics::IAnimatableNode *>::At(unsigned int n)
 {
     if (n < this->size())
         return &std::vector<Graphics::IAnimatableNode *>::operator[](n);
@@ -587,7 +587,7 @@ bool __cdecl Graphics::ProvideVector4Parameter(int usageId, void *renderContext,
         volatile int savedIndex = uVar3;
         if (valid)
         {
-            Graphics::IAnimatableNode **piVar4 = (Graphics::IAnimatableNode **)h->boneNodes.At(uVar3);
+            Graphics::IAnimatableNode **piVar4 = h->boneNodes.At(uVar3);
             if (*piVar4 != 0)
             {
                 (*piVar4)->GetWorldTranslation(&v.x);

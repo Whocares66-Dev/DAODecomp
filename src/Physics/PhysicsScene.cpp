@@ -375,10 +375,10 @@ DefaultSet<Physics::PhysicsActor *>::Iterator DefaultSet<Physics::PhysicsActor *
     Physics::PhysicsActor *const &key);
 
 // Forward declarations for template specializations defined in GOG order below.
-template <> void *ECBase::ECDynArray<Physics::PhysicsNxActorVariableSet<NxMat34> *>::At(unsigned int);
-template <> void *ECBase::ECDynArray<Physics::PhysicsNxActorVariableSet<NxQuat> *>::At(unsigned int);
-template <> void *ECBase::ECDynArray<Physics::PhysicsNxActorVariableSet<NxVec3> *>::At(unsigned int);
-template <> void *ECBase::ECDynArray<Physics::PhysicsNxClothVariableSet<float> *>::At(unsigned int);
+template <> Physics::PhysicsNxActorVariableSet<NxMat34> **ECBase::ECDynArray<Physics::PhysicsNxActorVariableSet<NxMat34> *>::At(unsigned int);
+template <> Physics::PhysicsNxActorVariableSet<NxQuat> **ECBase::ECDynArray<Physics::PhysicsNxActorVariableSet<NxQuat> *>::At(unsigned int);
+template <> Physics::PhysicsNxActorVariableSet<NxVec3> **ECBase::ECDynArray<Physics::PhysicsNxActorVariableSet<NxVec3> *>::At(unsigned int);
+template <> Physics::PhysicsNxClothVariableSet<float> **ECBase::ECDynArray<Physics::PhysicsNxClothVariableSet<float> *>::At(unsigned int);
 template <> void ECBase::ECDynArray<NxActor *>::RemoveValue(NxActor *const &);
 template <> void ECBase::ECDynArray<NxTriangleMesh *>::RemoveValue(NxTriangleMesh *const &);
 template <> void ECBase::ECDynArray<NxSweepQueryHit>::Clear(bool release);
@@ -804,7 +804,7 @@ void Physics::PhysicsScene::AddRadialImpulse(const float *position, float magnit
 }
 
 #define DEFINE_VSP_AT(T)                                                                                               \
-    template <> void *ECBase::ECDynArray<T *>::At(unsigned int n)                                                      \
+    template <> T **ECBase::ECDynArray<T *>::At(unsigned int n)                                                      \
     {                                                                                                                  \
         if (n < this->size())                                                                                          \
             return &std::vector<T *>::operator[](n);                                                                   \

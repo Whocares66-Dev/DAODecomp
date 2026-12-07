@@ -386,8 +386,8 @@ void FacialAnimation::FacialAnimationPlayer::ApplyPose(double time, float weight
                 }
                 if (resetPose)
                 {
-                    static_cast<Math::VectorUA4f *>(weights->GetAt(0))->Set(0.0f, 0.0f, 0.0f, 0.0f);
-                    static_cast<Math::VectorUA4f *>(weights->GetAt(1))->Set(0.0f, 0.0f, 0.0f, 0.0f);
+                    weights->GetAt(0)->Set(0.0f, 0.0f, 0.0f, 0.0f);
+                    weights->GetAt(1)->Set(0.0f, 0.0f, 0.0f, 0.0f);
                 }
                 else
                 {
@@ -403,25 +403,25 @@ void FacialAnimation::FacialAnimationPlayer::ApplyPose(double time, float weight
                             {
                             case 0: {
                                 FxCompiledFaceGraphNode *n = &compiled->nodes.data[i];
-                                Math::VectorUA4f *dst = static_cast<Math::VectorUA4f *>(weights->GetAt(d.quot));
+                                Math::VectorUA4f *dst = weights->GetAt(d.quot);
                                 dst->x = n->finalValue;
                                 break;
                             }
                             case 1: {
                                 FxCompiledFaceGraphNode *n = &compiled->nodes.data[i];
-                                Math::VectorUA4f *dst = static_cast<Math::VectorUA4f *>(weights->GetAt(d.quot));
+                                Math::VectorUA4f *dst = weights->GetAt(d.quot);
                                 dst->y = n->finalValue;
                                 break;
                             }
                             case 2: {
                                 FxCompiledFaceGraphNode *n = &compiled->nodes.data[i];
-                                Math::VectorUA4f *dst = static_cast<Math::VectorUA4f *>(weights->GetAt(d.quot));
+                                Math::VectorUA4f *dst = weights->GetAt(d.quot);
                                 dst->z = n->finalValue;
                                 break;
                             }
                             case 3: {
                                 FxCompiledFaceGraphNode *n = &compiled->nodes.data[i];
-                                Math::VectorUA4f *dst = static_cast<Math::VectorUA4f *>(weights->GetAt(d.quot));
+                                Math::VectorUA4f *dst = weights->GetAt(d.quot);
                                 dst->w = n->finalValue;
                                 break;
                             }

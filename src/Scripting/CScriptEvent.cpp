@@ -112,7 +112,7 @@ CGameEffect *CScriptEvent::GetIntegerAt(unsigned int index)
 {
     ECBase::ECDynArray<void *> *values = attachedPointers;
     if (values && index < values->Count())
-        return *static_cast<CGameEffect **>(values->At(index));
+        return static_cast<CGameEffect *>(*values->At(index));
     return 0;
 }
 

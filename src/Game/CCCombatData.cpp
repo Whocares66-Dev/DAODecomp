@@ -215,8 +215,8 @@ void CCCombatData::StoreImpactEffect(CGameEffect *effect)
         {
             if (impactEffects[0])
             {
-                delete *static_cast<CGameEffect **>(impactEffects.At(0));
-                *static_cast<CGameEffect **>(impactEffects.At(0)) = 0;
+                delete *impactEffects.At(0);
+                *impactEffects.At(0) = 0;
             }
             impactEffects.RemoveAt(0);
         }

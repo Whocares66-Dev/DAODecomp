@@ -737,10 +737,10 @@ bool Graphics::MaterialObject::ApplyParamDefaults(ECBase::ECDynArray<Graphics::M
             {
                 if (param->IsDefault())
                 {
-                    ECBase::ECDynArray<Math::VectorUA4f> *values = static_cast<ECBase::ECDynArray<Math::VectorUA4f> *>(
+                    ECBase::ECDynArray<Math::Float4> *values = static_cast<ECBase::ECDynArray<Math::Float4> *>(
                         static_cast<MaterialArtVector4f *>(param)->GetValuePointer());
                     if (values->Count() == 1)
-                        SetVector4Parameter(name, *static_cast<const Math::Float4 *>(values->At(0)));
+                        SetVector4Parameter(name, *values->At(0));
                     else
                         SetVector4Parameter(name, Math::Float4(0, 0, 0, 0));
                 }

@@ -248,7 +248,7 @@ static __forceinline void AddSaveField(Gff4::Template *saveTemplate, unsigned in
 static __forceinline CreatureProperty *PropertyAt(ECBase::ECDynArray<CreatureProperty *> &properties,
                                                   unsigned int index)
 {
-    return *static_cast<CreatureProperty **>(properties.At(index));
+    return *properties.At(index);
 }
 
 extern AppearanceCache g_appearanceCache;

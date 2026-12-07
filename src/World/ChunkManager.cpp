@@ -799,7 +799,7 @@ void EC::ChunkManager::SetViewer(ChunkViewer *viewer)
         next.x = viewer->position.x;
         next.y = viewer->position.y;
         next.z = viewer->position.z;
-        const Math::Vector4f *oldPosition = &(*static_cast<ChunkViewer **>(viewers.At(0)))->position;
+        const Math::Vector4f *oldPosition = &(*viewers.At(0))->position;
         previous.x = oldPosition->x;
         previous.y = oldPosition->y;
         previous.z = oldPosition->z;

@@ -2354,7 +2354,7 @@ int CClientExoApp::LoadModule(ECBase::ECString name, unsigned int a8)
                     for (unsigned int i = 0; i < v288.size(); ++i)
                     {
                         text.append(L"\n");
-                        text.append(*static_cast<ECBase::ECString *>(v288.At(i)));
+                        text.append(*v288.At(i));
                     }
                     popup.locs28[0].AssignText(*LocString(0x4f76b).GetText());
                     popup.slots[0].Assign(L"GUI.DialogBoxClosed");
@@ -2368,7 +2368,7 @@ int CClientExoApp::LoadModule(ECBase::ECString name, unsigned int a8)
                         for (unsigned int i = 0; i < v278.size(); ++i)
                         {
                             text.append(L"\n");
-                            text.append(*static_cast<ECBase::ECString *>(v278.At(i)));
+                            text.append(*v278.At(i));
                         }
                     }
                     else
@@ -2377,7 +2377,7 @@ int CClientExoApp::LoadModule(ECBase::ECString name, unsigned int a8)
                         for (unsigned int i = 0; i < v258.size(); ++i)
                         {
                             text.append(L"\n");
-                            text.append(*static_cast<ECBase::ECString *>(v258.At(i)));
+                            text.append(*v258.At(i));
                         }
                         ECBase::ECString cmd;
                         ECBase::ECString::Format(&cmd, L"CClientExoApp.GUIDialogResult 1 0");
@@ -2409,11 +2409,11 @@ int CClientExoApp::LoadModule(ECBase::ECString name, unsigned int a8)
             AddInsManager *addIns = EclipseGame::Get()->GetAddInManager();
             for (unsigned int i = 0; i < addIns->GetCount(); ++i)
             {
-                if (static_cast<AddInRecord *>(addIns->At(i))->w00.ToLowerAscii() == name.ToLowerAscii() &&
-                    static_cast<AddInRecord *>(addIns->At(i))->b15e != 0 &&
-                    static_cast<AddInRecord *>(addIns->At(i))->b15f == 0)
+                if (addIns->At(i)->w00.ToLowerAscii() == name.ToLowerAscii() &&
+                    addIns->At(i)->b15e != 0 &&
+                    addIns->At(i)->b15f == 0)
                 {
-                    unauthList.append(L"\n" + static_cast<AddInRecord *>(addIns->At(i))->w38);
+                    unauthList.append(L"\n" + addIns->At(i)->w38);
                 }
             }
             if (!unauthList.empty())

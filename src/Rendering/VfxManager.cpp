@@ -433,7 +433,7 @@ void VfxManager::DestroyEffect(CCVisualEffect *effect)
         }
         if (cache->InlineSize() >= self->keptCap)
         {
-            KeptEffect *entry = static_cast<KeptEffect *>(cache->At(oldestIndex));
+            KeptEffect *entry = cache->At(oldestIndex);
             self->pool.Release(&entry->second);
             entry->first = tick;
             entry->second = destroyed;
@@ -882,7 +882,7 @@ void VfxManager::DuplicateAttachedEffects(GraphicsStructures::Object *fromObject
                                     value.ReleaseTint();
                                 }
                             } params;
-                            CCVisualEffect *effect = *static_cast<CCVisualEffect **>(effects.At(index));
+                            CCVisualEffect *effect = *effects.At(index);
                             params.value.f0 = effect->row;
                             params.value.owner = newOwner;
                             Graphics::IBaseObject *target = toObject;

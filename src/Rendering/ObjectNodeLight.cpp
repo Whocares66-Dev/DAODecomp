@@ -410,7 +410,7 @@ bool ObjectNodeLight::PassesRoomTest(int roomId)
                 return false;
             if (count == 1)
             {
-                if (*(int *)list.At(0) == -1)
+                if (*list.At(0) == -1)
                     return true;
             }
             return list.VectorContains(roomId) ? true : false;

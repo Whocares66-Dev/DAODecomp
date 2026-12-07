@@ -1894,7 +1894,7 @@ void GameModeLoading::UpdateLightLoading()
                             do
                             {
                                 CClientExoApp *app = g_clientExoApp;
-                                unsigned int *p = (unsigned int *)ids->At(index);
+                                unsigned int *p = ids->At(index);
                                 CCObject *obj = app->GetObjectById(*p);
                                 if (obj != 0)
                                 {
@@ -2004,7 +2004,7 @@ void GameModeLoading::UpdateAreaListSwap()
                 for (; i < ids->size(); ++i)
                 {
                     CClientExoApp *app = g_clientExoApp;
-                    CCObject *obj = app->GetObjectById(*(unsigned *)ids->At(i));
+                    CCObject *obj = app->GetObjectById(*ids->At(i));
                     if (obj)
                     {
                         count += obj->ShouldShowInteractiveEffect();

@@ -2423,7 +2423,7 @@ World::RaycastHit *GameModeExplore::PickUnderCursor()
                 if (party->selectedIds.size() == 1)
                 {
                     int id = creature->CGameObject_data.Get();
-                    if (*(unsigned int *)party->selectedIds.At(0) == (unsigned int)id &&
+                    if (*party->selectedIds.At(0) == (unsigned int)id &&
                         !g_clientExoApp->gameModeController->cameraController->vf3C() && !g_abilityTargeting.attr.Get())
                         continue;
                 }

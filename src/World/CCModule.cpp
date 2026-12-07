@@ -352,7 +352,7 @@ CCArea *CCModule::CurrentArea()
 }
 
 // FUNCTION: 0x005FE5E0
-template <> inline void *ECBase::ECDynArray<TagIndexEntry>::At(unsigned int n)
+template <> inline TagIndexEntry *ECBase::ECDynArray<TagIndexEntry>::At(unsigned int n)
 {
     if (n < (this->_Myfirst == 0 ? 0u : (unsigned int)(this->_Mylast - this->_Myfirst)))
     {
@@ -740,7 +740,7 @@ int CCModule::ForScript_GetObjectByTag(ECBase::ECString *tag, int offset)
     {
         if (((ECBase::ECString *)&s)->operator==((const wchar_t *)&DynArrayGetNoCheck(tagIndex, idx)))
         {
-            return ((TagIndexEntry *)tagIndex.At(idx))->objectId;
+            return (tagIndex.At(idx))->objectId;
         }
     }
     return -1;
@@ -766,7 +766,7 @@ int CCModule::GetObjectIdByTag(ECBase::ECString *tag, unsigned objectType, unsig
             objectType == ((CGameObject *)obj)->objectType)
         {
             if (!(unsigned &)skipLeft)
-                return ((TagIndexEntry *)tagIndex.At(index))->objectId;
+                return (tagIndex.At(index))->objectId;
             --(unsigned &)skipLeft;
         }
     }

@@ -1571,7 +1571,7 @@ ECBase::ECString CAppearance::PartModelName(unsigned int partIndex, int head, bo
             unsigned count = names->InlineSize();
             if (part < count)
             {
-                name = *static_cast<ECBase::ECString *>(names->At(part));
+                name = *names->At(part);
                 if (name.EndsWithNoCase(L"_0", 2) || name.EndsWithNoCase(L"_1", 2) || name.EndsWithNoCase(L"_2", 2) ||
                     name.EndsWithNoCase(L"_3", 2))
                     name.resize(name.size() - 2);
@@ -1658,7 +1658,7 @@ bool CAppearance::HeadModels(ECBase::ECDynArray<ECBase::ECString> *names, bool f
         }
         ECString::Format(&model, L"%s%s", prefix.c_str(), suffix.c_str());
         if (fixed)
-            *static_cast<ECString *>(names->At(4)) = model;
+            *names->At(4) = model;
         else
             names->push_back(model);
     }
@@ -1691,7 +1691,7 @@ bool CAppearance::HeadModels(ECBase::ECDynArray<ECBase::ECString> *names, bool f
         if (model.size())
         {
             if (fixed)
-                *static_cast<ECString *>(names->At(1)) = model;
+                *names->At(1) = model;
             else
                 names->push_back(model);
         }
@@ -1702,7 +1702,7 @@ bool CAppearance::HeadModels(ECBase::ECDynArray<ECBase::ECString> *names, bool f
         if (model.size())
         {
             if (fixed)
-                *static_cast<ECString *>(names->At(1)) = model;
+                *names->At(1) = model;
             else
                 names->push_back(model);
         }
@@ -1710,7 +1710,7 @@ bool CAppearance::HeadModels(ECBase::ECDynArray<ECBase::ECString> *names, bool f
         if (model.size())
         {
             if (fixed)
-                *static_cast<ECString *>(names->At(0)) = model;
+                *names->At(0) = model;
             else
                 names->InsertAt(model, 0);
         }
@@ -1718,7 +1718,7 @@ bool CAppearance::HeadModels(ECBase::ECDynArray<ECBase::ECString> *names, bool f
         if (model.size())
         {
             if (fixed)
-                *static_cast<ECString *>(names->At(3)) = model;
+                *names->At(3) = model;
             else
                 names->push_back(model);
         }
@@ -1728,7 +1728,7 @@ bool CAppearance::HeadModels(ECBase::ECDynArray<ECBase::ECString> *names, bool f
             if (model.size())
             {
                 if (fixed)
-                    *static_cast<ECString *>(names->At(2)) = model;
+                    *names->At(2) = model;
                 else
                     names->push_back(model);
             }
@@ -1737,7 +1737,7 @@ bool CAppearance::HeadModels(ECBase::ECDynArray<ECBase::ECString> *names, bool f
         if (model.size())
         {
             if (fixed)
-                *static_cast<ECString *>(names->At(5)) = model;
+                *names->At(5) = model;
             else
                 names->push_back(model);
         }

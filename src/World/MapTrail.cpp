@@ -48,7 +48,7 @@ bool MapTrail::GetPoint(unsigned int index, void *outPoint)
         ECBase::ECDynArray<MapTrailPoint> *arr = &points;
         if (index < (unsigned int)arr->size())
         {
-            MapTrailPoint *p = (MapTrailPoint *)arr->At(index);
+            MapTrailPoint *p = arr->At(index);
             MapTrailPoint *out = (MapTrailPoint *)outPoint;
             out->x = p->x;
             out->y = p->y;

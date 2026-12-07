@@ -156,15 +156,15 @@ void AnimationTreeBuilder::EndElement(unsigned short *name)
                 ECBase::ECDynArray<Node> *a = &nodesA;
                 unsigned int m = a->size();
                 ECBase::ECDynArray<Node> *b = &self->nodesB;
-                static_cast<Node *>(b->At(i))->firstChildIndex = m;
+                b->At(i)->firstChildIndex = m;
                 while (b->InlineSize() - 1 > i)
                 {
                     a->push_back(b->Back());
                     b->Resize(b->InlineSize() - 1);
                     ++(*b)[i].childCount;
                 }
-                if (static_cast<Node *>(b->At(i))->childCount == 0)
-                    static_cast<Node *>(b->At(i))->firstChildIndex = 0;
+                if (b->At(i)->childCount == 0)
+                    b->At(i)->firstChildIndex = 0;
             }
             return;
         }

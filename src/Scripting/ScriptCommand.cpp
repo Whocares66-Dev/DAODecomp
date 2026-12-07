@@ -51,7 +51,7 @@ void std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAlloc
 #include "ECBase/ECDynArray.h"
 class CreatureProperty;
 template <>
-void *ECBase::ECDynArray<
+std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> > **ECBase::ECDynArray<
     std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> > *>::At(unsigned int);
 #include "CCArea.h"
 #include "CCModule.h"
@@ -1503,7 +1503,7 @@ static __forceinline void AddSaveField(Gff4::Template *saveTemplate, unsigned in
 static __forceinline CreatureProperty *PropertyAt(ECBase::ECDynArray<CreatureProperty *> &properties,
                                                   unsigned int index)
 {
-    return *static_cast<CreatureProperty **>(properties.At(index));
+    return *properties.At(index);
 }
 
 static __forceinline int StackPushString(const ECBase::ECString &s)
@@ -1698,7 +1698,7 @@ class CraftingMessageScope
 
 static __forceinline unsigned int FirstObjectId(ECBase::ECDynArray<unsigned int> &objects) throw()
 {
-    return *static_cast<unsigned int *>(objects.At(0));
+    return *objects.At(0);
 }
 
 static __forceinline void AddSaveField(Gff4::Template &schema, unsigned int id, unsigned int value)
@@ -16492,8 +16492,8 @@ int ScriptCommand::LOADCUTSCENE(int, int)
                     ScriptArray::ObjectArray *objs = arrays[1]->GetObjectVector();
                     for (unsigned int i = 0; i < n; ++i)
                     {
-                        ECBase::ECString s(**(ECBase::ECString **)strs->At(i));
-                        int id = *(int *)objs->At(i);
+                        ECBase::ECString s(**strs->At(i));
+                        int id = *objs->At(i);
                         CutscenePlayer *player = cd->player4;
                         player->BindObjectIdToActorByTag(s, id, true);
                     }
@@ -18408,7 +18408,7 @@ int ScriptCommand::FilterOrGetObjectsInShape(int command, int argc)
             do
             {
                 CClientExoApp *app = g_clientExoApp;
-                CCObject *obj = app->GetObjectById(*(unsigned int *)objects->At(index));
+                CCObject *obj = app->GetObjectById(*objects->At(index));
                 char keep = 0;
                 if (obj && (unsigned char)obj->IsActive() && obj->IsOfTypeMask(mask) &&
                     (!alive || !obj->ForScript_IsDead()))
@@ -18506,7 +18506,7 @@ int ScriptCommand::GETCREATURESINMELEERING(int, int argc)
             while (index < bodies.InlineSize())
             {
                 GroupHostility *hostility = g_clientExoApp->groupHostility;
-                if (hostility->ForScript_IsObjectHostile(objectId, *static_cast<unsigned int *>(bodies.At(index))) == 0)
+                if (hostility->ForScript_IsObjectHostile(objectId, *bodies.At(index)) == 0)
                     bodies.RemoveAt(index);
                 else
                     ++index;
@@ -18618,7 +18618,7 @@ int ScriptCommand::GetNearestObjects(int command, int argc)
     }
     result.resize(n);
     for (int i = 0; i < n; ++i)
-        *(unsigned int *)result.At(i) = *(unsigned int *)found.At(i);
+        *result.At(i) = *found.At(i);
 
     ScriptArray *array = new ScriptArray(&result);
     if (!g_pVirtualMachine->StackPushArray(array))
@@ -18859,11 +18859,11 @@ int ScriptCommand::APPLYEFFECTONPARTY(int, int)
             for (unsigned int i = 0; i < ids.InlineSize(); ++i)
             {
                 CClientExoApp *app = g_clientExoApp;
-                CCObject *obj = app->GetObjectById(*(unsigned int *)ids.At(i));
+                CCObject *obj = app->GetObjectById(*ids.At(i));
                 if (obj != 0)
                 {
                     IsLogSuppressed();
-                    if ((unsigned int)creatorId != *(unsigned int *)ids.At(i) || excludeCreator == 0)
+                    if ((unsigned int)creatorId != *ids.At(i) || excludeCreator == 0)
                     {
                         CGameEffect *copy = new CGameEffect(*effect);
                         obj->AddEffect(copy);
@@ -19194,7 +19194,7 @@ int ScriptCommand::COMMANDMOVETOMULTILOCATIONS(int, int)
     if (g_pVirtualMachine->StackPopArray(&arr) == 0)
         return Scripting::VMError::StackUnderflow;
     int b;
-    ECBase::ECDynArray<void *> *elems;
+    ECBase::ECDynArray<float *> *elems;
     int a;
     if (g_pVirtualMachine->StackPopInteger(&a) == 0)
         return Scripting::VMError::StackUnderflow;
@@ -19205,7 +19205,7 @@ int ScriptCommand::COMMANDMOVETOMULTILOCATIONS(int, int)
         return Scripting::VMError::StackUnderflow;
 
     int count = arr->Size();
-    elems = (ECBase::ECDynArray<void *> *)arr->GetStructureVector();
+    elems = (ECBase::ECDynArray<float *> *)arr->GetStructureVector();
     AIMaster *master = g_clientExoApp->aiMaster;
     CSCommandHandler *handler = master->commandHandler;
     Command *cmd = 0;
@@ -19218,7 +19218,7 @@ int ScriptCommand::COMMANDMOVETOMULTILOCATIONS(int, int)
         current->data = data;
         for (int i = 0; i < count; ++i)
         {
-            float *p = *static_cast<float **>(elems->At(i));
+            float *p = *elems->At(i);
             if (p != 0)
             {
                 Math::Vector4f v;
@@ -19316,7 +19316,7 @@ int ScriptCommand::CREATEITEMONOBJECT(int, int argc)
                 for (unsigned int i = 0; i < bc.size(); ++i)
                 {
                     bool interactive = args[3] != 0;
-                    CCItem **e = static_cast<CCItem **>(bc.At(i));
+                    CCItem **e = bc.At(i);
                     (*e)->droppable = interactive;
                 }
                 unsigned int bits = 0x10;

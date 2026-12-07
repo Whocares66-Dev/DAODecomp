@@ -7282,7 +7282,7 @@ static __forceinline void InitStageCamera(EC::Cutscene::Actor::ActionJumpToCamer
                 if (actions[index]->type == 0x19)
                 {
                     EC::Cutscene::Actor::Action *action =
-                        *static_cast<EC::Cutscene::Actor::Action **>(actions.At(index));
+                        *actions.At(index);
                     const ECBase::ECString &place =
                         static_cast<EC::Cutscene::Actor::ActionJumpToPlace *>(action)->field_0x28;
                     self->name = PLAYER_STAGE(self->actor->player)->GetPlaceDefaultCamera(place);

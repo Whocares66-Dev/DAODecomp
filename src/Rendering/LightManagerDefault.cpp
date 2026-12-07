@@ -495,7 +495,7 @@ void *Renderer::LightManagerDefault::LightSubsetOf(void *renderable)
 }
 
 // FUNCTION: 0x004622F0
-template <> void *ECBase::ECDynArray<Renderer::LightReference>::At(unsigned int index)
+template <> Renderer::LightReference *ECBase::ECDynArray<Renderer::LightReference>::At(unsigned int index)
 {
     if (RawFirst() != 0 && index < InlineSize())
         return &CheckedAt(index);
@@ -1226,7 +1226,7 @@ void Renderer::LightManagerDefault::ChooseForMoving(Graphics::IRenderableNode **
         p3->z == 0.0f)
     {
         General::SafePointer<ObjectNodeLightReference> *handle =
-            static_cast<General::SafePointer<ObjectNodeLightReference> *>(figureStatic.references.At(1));
+            figureStatic.references.At(1);
         GraphicsStructures::ObjectNodePointLight *light =
             (GraphicsStructures::ObjectNodePointLight *)handle->Get()->node;
         Math::Vector4f position;

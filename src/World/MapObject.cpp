@@ -81,7 +81,7 @@ template <class T> static __forceinline T *TrailAt(ECBase::ECDynArray<T> &array,
 // The library names this MapObject::VectorAtOrEmpty; it is the array's
 // out-of-line At for MapTrail elements.
 // FUNCTION: 0x007C5510
-template <> void *ECBase::ECDynArray<MapTrail>::At(unsigned int index)
+template <> MapTrail *ECBase::ECDynArray<MapTrail>::At(unsigned int index)
 {
     if (index < this->size())
     {
@@ -155,7 +155,7 @@ bool MapPathSearch::TryGetResultTrail(unsigned int index, unsigned int *out)
     bool result = false;
     if (out != 0 && index < resultTrails.InlineSize())
     {
-        *out = *static_cast<unsigned int *>(resultTrails.At(index));
+        *out = *resultTrails.At(index);
         result = true;
     }
     return result;
@@ -601,7 +601,7 @@ bool MapObject::GetTrail(unsigned int index, void *outTrail)
         {
             if (index < v->InlineSize())
             {
-                ((MapTrail *)outTrail)->operator=(*static_cast<MapTrail *>(v->At(index)));
+                ((MapTrail *)outTrail)->operator=(*v->At(index));
                 result = true;
             }
         }
