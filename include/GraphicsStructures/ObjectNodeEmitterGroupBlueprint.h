@@ -1,4 +1,5 @@
 #pragma once
+namespace Graphics { class GraphicsDriver; }
 namespace Graphics
 {
 class MemoryFootprintTally;
@@ -34,7 +35,7 @@ class ObjectNodeEmitterGroupBlueprint : public ObjectNodeBlueprint
     virtual void GetMemoryFootprint(int *size, int *extra); // 0x005B3340
     virtual ObjectNode *Instantiate(char **cursor, void *auxiliary, Object *owner, Object *target,
                                     ObjectBlueprint *objectBlueprint,
-                                    int *readerWord);       // 0x005B34B0
+                                    Graphics::GraphicsDriver *readerWord);       // 0x005B34B0
     virtual unsigned GetNodeSize();                         // 0x005B3330
     virtual void AttachToObject(void *a1, GraphicsStructures::ObjectNode *groupNode); // slot 6, 0x005B3400
     static void *__cdecl ConstructNode(void *memory, GraphicsStructures::Object *a,

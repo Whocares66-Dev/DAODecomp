@@ -1,4 +1,5 @@
 #pragma once
+namespace Graphics { class GraphicsDriver; }
 // GraphicsStructures::ObjectNodePointLight, 0x1C0 bytes (structs.csv): its
 // colour, radius, intensity, brightness and flicker after ObjectNodeLight
 // (0x1A0).
@@ -32,7 +33,7 @@ class ObjectNodePointLightBlueprint : public ObjectNodeBlueprint
                                     int *outSecondBytes); // 0x0055F1E0
     virtual ObjectNode *Instantiate(char **cursor, void *context, Object *owner, Object *crustTarget,
                                     ObjectBlueprint *objectBlueprint,
-                                    int *readerWord); // 0x0055FAC0
+                                    Graphics::GraphicsDriver *readerWord); // 0x0055FAC0
     virtual unsigned GetNodeSize();                   // 0x0055F3E0
     virtual unsigned char GetUseVariationTint();      // 0x0055F3F0
     static void *__cdecl ConstructNode(void *memory, void *owner,

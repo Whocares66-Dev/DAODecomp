@@ -1751,7 +1751,7 @@ bool GraphicsStructures::ModelHierarchyReader::ReadClothAttachmentList(Gff4::Str
 }
 
 // FUNCTION: 0x00590C80
-GraphicsStructures::ModelHierarchyReader::ModelHierarchyReader(int * arg) : unk20(arg)
+GraphicsStructures::ModelHierarchyReader::ModelHierarchyReader(Graphics::GraphicsDriver *arg) : unk20(arg)
 {
 }
 

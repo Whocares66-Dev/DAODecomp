@@ -1,4 +1,5 @@
 #pragma once
+namespace Graphics { class GraphicsDriver; }
 // GraphicsStructures::ModelHierarchyReader: the GFF4 model-hierarchy reader, a
 // stack local of the model loaders (never allocated): 0x2C bytes. In
 // 0x0057A870's frame the two reader slots are 0x2C apart (ECX = ESP+0x44 at
@@ -52,7 +53,7 @@ class ModelHierarchyReader
         kNodeEmitterSplatParams = 30
     };
 
-    ModelHierarchyReader(int * arg);                                 // 0x00590C80
+    ModelHierarchyReader(Graphics::GraphicsDriver *arg);                                 // 0x00590C80
     ~ModelHierarchyReader();                                                // 0x00576060
     ObjectBlueprint *ReadObjectBlueprint(Gff4::StructReader *structReader); // 0x00595E90
     bool ReadGff4(const void *image, unsigned int size);                    // 0x00596830
@@ -115,7 +116,7 @@ class ModelHierarchyReader
 
     ECBase::ECDynArray<ECBase::ECString> names;                  // +0x0 (0x10 bytes)
     ECBase::ECDynArray<NodeType> fieldIds;                       // +0x10 (0x10 bytes)
-    int * unk20;                                                   // +0x20: the constructor's argument
+    Graphics::GraphicsDriver *unk20;                                                   // +0x20: the constructor's argument
     Multithreading::SynchSafePointer<ObjectBlueprint> blueprint; // +0x24 (8 bytes)
 };
 } // namespace GraphicsStructures
