@@ -3004,7 +3004,7 @@ bool GUI::GUICharGen::HandleMessage_CharGenStartAppearanceSceneMessage(int *msg)
 template <> inline CharGenStartAppearanceHandler::MemberFunctionMessageHandler()
 {
     bool (GUI::GUICharGen::*cb)(int *) = &GUI::GUICharGen::HandleMessage_CharGenStartAppearanceSceneMessage;
-    memcpy(&handlerFn, &cb, sizeof(cb));
+    SetHandlerFn(cb);
 }
 
 // FUNCTION: 0x0073A560

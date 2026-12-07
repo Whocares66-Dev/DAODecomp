@@ -143,120 +143,32 @@ class GameModeExplore : public GameMode
     int AttackTargetById(int id);                 // 0x0070C970
     void BeginDragSelect();                       // 0x0070BDB0
     void BeginScriptTargeting(int a0, float a1, float a2, int a3, int a4, int a5,
-                              ECBase::ECString a6);                    // 0x0070BB70
-    void BeginTargeting(int ability, int caster, int item);            // 0x0070BA30
-    bool CanMoveTo(void *param);                                       // 0x0070C840
-    void CastCursorRay();                                              // 0x0070B590
-    void CheckTargeting();                                             // 0x00711E80
-    void ClearAllGlow();                                               // 0x0070D410
-    void ClearCursorLookTarget();                                      // 0x0070BF00
-    void EndTargeting();                                               // 0x007113F0
-    void FlagSteeringReset();                                          // 0x0070AB00
-    bool ForwardMessageToParty(void *message);                         // 0x0070B9E0
-    bool HandleMessage_SelectHostileUnderCursorMessage(void *message); // 0x00712DE0
-    bool HandleMessage_ToggleTacticalCameraMessage(void *message);     // 0x00722AE0
-    GameModeExplore(int a, void *b);                                   // 0x00713920
-    int GetHostileTargetOfCreature(void *creature);                    // 0x0070F2F0
-    int GetHostileTargetOfCreatureId(int id);                          // 0x00710B60
+                              ECBase::ECString a6);         // 0x0070BB70
+    void BeginTargeting(int ability, int caster, int item); // 0x0070BA30
+    bool CanMoveTo(void *param);                            // 0x0070C840
+    void CastCursorRay();                                   // 0x0070B590
+    void CheckTargeting();                                  // 0x00711E80
+    void ClearAllGlow();                                    // 0x0070D410
+    void ClearCursorLookTarget();                           // 0x0070BF00
+    void EndTargeting();                                    // 0x007113F0
+    void FlagSteeringReset();                               // 0x0070AB00
+    GameModeExplore(int a, void *b);                        // 0x00713920
+    int GetHostileTargetOfCreature(void *creature);         // 0x0070F2F0
+    int GetHostileTargetOfCreatureId(int id);               // 0x00710B60
     static void GetObjectCursorName(CCObject *volatile obj,
-                                    ECBase::ECString *out);                                               // 0x0070CDA0
-    static int GetPrimaryActionKind(void *param_1);                                                       // 0x0070CAD0
-    static int GetSecondaryActionKind(void *object);                                                      // 0x0070CC50
-    int GetTargetingStartObjectId();                                                                      // 0x0070C7D0
-    bool HandleMessage_ActivateAnalogTargetModeMessage(const ::ActivateAnalogTargetModeMessage &message); // 0x0070D680
-    bool HandleMessage_ActivateLinearTargetModeMessage(void *message); // body uses the raw parameter  // 0x0070D650
-    bool HandleMessage_CameraZoomInMessage(const ::CameraZoomInMessage &message);   // 0x0070BD70
-    bool HandleMessage_CameraZoomOutMessage(const ::CameraZoomOutMessage &message); // 0x0070BD90
-    bool HandleMessage_CancelAbilityTargetingMessage(void *message); // body uses the raw parameter  // 0x00711AC0
-    bool HandleMessage_CenterOnMainPartyMemberMessage(const ::CenterOnMainPartyMemberMessage &message); // 0x0070C0E0
-    bool HandleMessage_CenterOnObjectMessage(const ::CenterOnObjectMessage &message);                   // 0x0070C140
-    bool HandleMessage_CenterOnObjectUnderCursorMessage(
-        const ::CenterOnObjectUnderCursorMessage &message);                                 // 0x0070C100
-    bool HandleMessage_DisableObjectGlowMessage(const ::DisableObjectGlowMessage &message); // 0x0070D6C0
-    bool HandleMessage_EnableObjectGlowMessage(const ::EnableObjectGlowMessage &message);   // 0x0070D6A0
-    bool HandleMessage_FocusCameraOnObject(const ::FocusCameraOnObject &message);           // 0x0070B9B0
-    bool HandleMessage_HideAllFloatiesMessage(const ::HideAllFloatiesMessage &message);     // 0x0070AAE0
-    bool HandleMessage_MoveCharacterToLocationMessage(void *message); // body uses the raw parameter  // 0x0070C9A0
-    bool HandleMessage_PerformAbilityMessage(
-        PerformAbilityMessage *message);                             // body uses the raw parameter  // 0x00711B50
-    bool HandleMessage_PerformAbilityOnPlayerMessage(void *message); // body uses the raw parameter  // 0x00711940
-    bool HandleMessage_PerformAbilityOnSelectedTargetMessage(
-        void *message); // body uses the raw parameter  // 0x00711A00
-    bool HandleMessage_PerformAbilityOnTargetUnderCursorMessage(
-        void *message);                                                    // body uses the raw parameter  // 0x007116C0
-    bool HandleMessage_PerformDefaultActionOnTargetMessage(void *message); // body uses the raw parameter  // 0x00713350
-    bool HandleMessage_PerformPrimaryActionOnTargetUnderCursorMessage(
-        void *message); // body uses the raw parameter  // 0x007132B0
-    bool HandleMessage_PerformSecondaryActionOnTargetMessage(
-        void *message); // body uses the raw parameter  // 0x00713390
-    bool HandleMessage_PerformSecondaryActionOnTargetUnderCursorMessage(
-        void *message); // body uses the raw parameter  // 0x00713300
-    bool HandleMessage_PerformUseObjectMessage(const ::PerformUseObjectMessage &message); // 0x0070BC60
-    bool HandleMessage_PreMoveCharacterToLocationMessage(
-        const ::PreMoveCharacterToLocationMessage &message);           // 0x0070AAF0
-    bool HandleMessage_SelectNextCreatureTargetMessage(void *message); // body uses the raw parameter  // 0x0070EE10
-    bool HandleMessage_SelectNextHostileTargetMessage(const ::SelectNextHostileTargetMessage &message); // 0x0070F400
-    bool HandleMessage_SelectNextUsableObjectMessage(void *message); // body uses the raw parameter  // 0x0070F500
-    bool HandleMessage_SelectPartyMemberUnderCursorMessage(
-        const ::SelectPartyMemberUnderCursorMessage &message);             // 0x0070C0B0
-    bool HandleMessage_SelectPreviousCreatureTargetMessage(void *message); // body uses the raw parameter  // 0x0070EE90
-    bool HandleMessage_SelectPreviousHostileTargetMessage(
-        const ::SelectPreviousHostileTargetMessage &message);            // 0x0070F480
-    bool HandleMessage_SelectPreviousUsableObjectMessage(void *message); // body uses the raw parameter  // 0x0070F580
-    bool HandleMessage_SetQuickslotMessage(const ::SetQuickslotMessage &message);       // 0x0070BE30
-    bool HandleMessage_ShowAllFloatiesMessage(const ::ShowAllFloatiesMessage &message); // 0x0070AAD0
-    bool HandleMessage_TeleportPlayerMessage(const ::TeleportPlayerMessage &message);   // 0x0070EF10
-    static int __cdecl IsCreatureTargetCandidate(void *creature);                       // 0x0070BFA0
-    static int __cdecl IsHostileTargetCandidate(void *object);                          // 0x0070EF20
-    static int __cdecl IsUsableObjectCandidate(void *obj);                              // 0x0070EFA0
-    void MarkAimedArea();                                                               // 0x00710B90
-    int MoveTo(int id, const Math::Vector4f *dest, int mode);                           // 0x0070BE80
-    bool PerformActionOnTarget(void *target, int kind, int flag);                       // 0x00712830
-    World::RaycastHit *PickUnderCursor();                                               // 0x0070EAA0
-    void RebuildDragSelection(ECBase::ECDynArray<unsigned int> *list);                  // 0x007121E0
-    void RefreshObjectGlow();                                                           // 0x0070D2B0
-    void RegisterHandler_ActivateAnalogTargetModeMessage();                             // 0x0070E600
-    void RegisterHandler_ActivateLinearTargetModeMessage();                             // 0x0070E570
-    void RegisterHandler_CameraZoomInMessage();                                         // 0x0070DD00
-    void RegisterHandler_CameraZoomOutMessage();                                        // 0x0070DD90
-    void RegisterHandler_CancelAbilityTargetingMessage();                               // 0x00712150
-    void RegisterHandler_CenterOnMainPartyMemberMessage();                              // 0x0070E330
-    void RegisterHandler_CenterOnObjectMessage();                                       // 0x0070E450
-    void RegisterHandler_CenterOnObjectUnderCursorMessage();                            // 0x0070E3C0
-    void RegisterHandler_DisableObjectGlowMessage();                                    // 0x0070E720
-    void RegisterHandler_EnableObjectGlowMessage();                                     // 0x0070E690
-    void RegisterHandler_FocusCameraOnObject();                                         // 0x0070D9A0
-    void RegisterHandler_HideAllFloatiesMessage();                                      // 0x0070DC70
-    void RegisterHandler_MoveCharacterToLocationMessage();                              // 0x0070DEB0
-    void RegisterHandler_PerformAbilityMessage();                                       // 0x00711F10
-    void RegisterHandler_PerformAbilityOnPlayerMessage();                               // 0x00711FA0
-    void RegisterHandler_PerformAbilityOnSelectedTargetMessage();                       // 0x007120C0
-    void RegisterHandler_PerformAbilityOnTargetUnderCursorMessage();                    // 0x00712030
-    void RegisterHandler_PerformDefaultActionOnTargetMessage();                         // 0x007135B0
-    void RegisterHandler_PerformPrimaryActionOnTargetUnderCursorMessage();              // 0x00713490
-    void RegisterHandler_PerformSecondaryActionOnTargetMessage();                       // 0x00713640
-    void RegisterHandler_PerformSecondaryActionOnTargetUnderCursorMessage();            // 0x00713520
-    void RegisterHandler_PerformUseObjectMessage();                                     // 0x0070DB50
-    void RegisterHandler_PreMoveCharacterToLocationMessage();                           // 0x0070DE20
-    void RegisterHandler_SelectHostileUnderCursorMessage();                             // 0x00712F00
-    void RegisterHandler_SelectNextCharacterMessage();                                  // 0x0070DA30
-    void RegisterHandler_SelectNextCreatureTargetMessage();                             // 0x0070F0C0
-    void RegisterHandler_SelectNextHostileTargetMessage();                              // 0x00710920
-    void RegisterHandler_SelectNextUsableObjectMessage();                               // 0x00710A40
-    void RegisterHandler_SelectPartyMemberIndexMessage();                               // 0x0070E060
-    void RegisterHandler_SelectPartyMemberUnderCursorMessage();                         // 0x0070E210
-    void RegisterHandler_SelectPreviousCharacterMessage();                              // 0x0070DAC0
-    void RegisterHandler_SelectPreviousCreatureTargetMessage();                         // 0x0070F150
-    void RegisterHandler_SelectPreviousHostileTargetMessage();                          // 0x007109B0
-    void RegisterHandler_SelectPreviousUsableObjectMessage();                           // 0x00710AD0
-    void RegisterHandler_SetQuickslotMessage();                                         // 0x0070E4E0
-    void RegisterHandler_ShowAllFloatiesMessage();                                      // 0x0070DBE0
-    void RegisterHandler_ShowPartyPickerMessage();                                      // 0x0070E2A0
-    void RegisterHandler_TeleportPlayerMessage();                                       // 0x0070F1E0
-    void RegisterHandler_ToggleFullPartySelectMessage();                                // 0x0070E0F0
-    void RegisterHandler_ToggleHoldPartyMessage();                                      // 0x0070E180
-    void RegisterHandler_ToggleRunWalkMessage();                                        // 0x0070DF40
-    void RegisterHandler_ToggleTacticalCameraMessage();                                 // 0x0070DFD0
+                                    ECBase::ECString *out);            // 0x0070CDA0
+    static int GetPrimaryActionKind(void *param_1);                    // 0x0070CAD0
+    static int GetSecondaryActionKind(void *object);                   // 0x0070CC50
+    int GetTargetingStartObjectId();                                   // 0x0070C7D0
+    static int __cdecl IsCreatureTargetCandidate(void *creature);      // 0x0070BFA0
+    static int __cdecl IsHostileTargetCandidate(void *object);         // 0x0070EF20
+    static int __cdecl IsUsableObjectCandidate(void *obj);             // 0x0070EFA0
+    void MarkAimedArea();                                              // 0x00710B90
+    int MoveTo(int id, const Math::Vector4f *dest, int mode);          // 0x0070BE80
+    bool PerformActionOnTarget(void *target, int kind, int flag);      // 0x00712830
+    World::RaycastHit *PickUnderCursor();                              // 0x0070EAA0
+    void RebuildDragSelection(ECBase::ECDynArray<unsigned int> *list); // 0x007121E0
+    void RefreshObjectGlow();                                          // 0x0070D2B0
     void SetDragSelectHighlight(ECBase::ECDynArray<unsigned int> *param_1,
                                 unsigned char param_2); // 0x0070C900
     void SetHoverObject(int param_1);                   // 0x0070C040
@@ -305,6 +217,7 @@ class GameModeExplore : public GameMode
     // (Messages/Private/MemberFunctionMessageHandler.h); the registrations in the
     // sources use the library-named HandleMessage_<Message> members.
   public:
+    using GameMode::HandleMessage;
     bool HandleMessage(const ::ActivateAnalogTargetModeMessage &message);
     bool HandleMessage(const ::ActivateLinearTargetModeMessage &message);
     bool HandleMessage(const ::CameraZoomInMessage &message);
@@ -341,7 +254,6 @@ class GameModeExplore : public GameMode
     bool HandleMessage(const ::SelectPreviousUsableObjectMessage &message);
     bool HandleMessage(const ::SetQuickslotMessage &message);
     bool HandleMessage(const ::ShowAllFloatiesMessage &message);
-    bool HandleMessage(const ::ShowPartyPickerMessage &message);
     bool HandleMessage(const ::TeleportPlayerMessage &message);
     bool HandleMessage(const ::ToggleFullPartySelectMessage &message);
     bool HandleMessage(const ::ToggleHoldPartyMessage &message);

@@ -725,51 +725,6 @@ template <> inline ECBase::ECDynArray<GUI::HeadPreset::MaterialValue>::~ECDynArr
 
 using namespace GUI;
 
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIPaperdoll, RotatePaperdollLeftMessage,
-                                                        &GUI::GUIPaperdoll::HandleMessage>
-    RotatePaperdollLeftHandler;
-
-template <> inline RotatePaperdollLeftHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUIPaperdoll::HandleMessage_RotatePaperdollLeftMessage);
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIPaperdoll, RotatePaperdollRightMessage,
-                                                        &GUI::GUIPaperdoll::HandleMessage>
-    RotatePaperdollRightHandler;
-
-template <> inline RotatePaperdollRightHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUIPaperdoll::HandleMessage_RotatePaperdollRightMessage);
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIPaperdoll, RotatePaperdollCameraMessage,
-                                                        &GUI::GUIPaperdoll::HandleMessage>
-    RotatePaperdollCameraHandler;
-
-template <> inline RotatePaperdollCameraHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUIPaperdoll::HandleMessage_RotatePaperdollCameraMessage);
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIPaperdoll, SetCameraPresetMessage,
-                                                        &GUI::GUIPaperdoll::HandleMessage>
-    SetCameraPresetHandler;
-
-template <> inline SetCameraPresetHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUIPaperdoll::HandleMessage_SetCameraPresetMessage);
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIPaperdoll, CharGenAssignAttributeMessage,
-                                                        &GUI::GUIPaperdoll::HandleMessage>
-    CharGenAssignAttributeHandler;
-
-template <> inline CharGenAssignAttributeHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUIPaperdoll::HandleMessage_CharGenAssignAttributeMessage);
-}
-
 namespace
 {
 template <class T> T ReadValueAt(void *data, unsigned int offset);
@@ -785,50 +740,6 @@ template <> __forceinline float ReadValueAt<float>(void *data, unsigned int offs
 }
 
 } // namespace
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIPaperdoll, EquipmentChangedMessage,
-                                                        &GUI::GUIPaperdoll::HandleMessage>
-    EquipmentChangedHandler;
-
-template <> inline EquipmentChangedHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUIPaperdoll::HandleMessage_EquipmentChangedMessage);
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIPaperdoll, CharGenAssignAbilityMessage,
-                                                        &GUI::GUIPaperdoll::HandleMessage>
-    CharGenAssignAbilityHandler;
-
-template <> inline CharGenAssignAbilityHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUIPaperdoll::HandleMessage_CharGenAssignAbilityMessage);
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIPaperdoll, LoadSeededCharactersMessage,
-                                                        &GUI::GUIPaperdoll::HandleMessage>
-    LoadSeededCharactersHandler;
-
-template <> inline LoadSeededCharactersHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUIPaperdoll::HandleMessage_LoadSeededCharactersMessage);
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIPaperdoll, UpdatePaperDollFromSeededCharacterMessage,
-                                                        &GUI::GUIPaperdoll::HandleMessage>
-    UpdatePaperDollFromSeededCharacterHandler;
-
-template <> inline UpdatePaperDollFromSeededCharacterHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUIPaperdoll::HandleMessage_UpdatePaperDollFromSeededCharacterMessage);
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIPaperdoll, UpdatePortraitMessage,
-                                                        &GUI::GUIPaperdoll::HandleMessage>
-    UpdatePortraitHandler;
-
-template <> inline UpdatePortraitHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUIPaperdoll::HandleMessage_UpdatePortraitMessage);
-}
 
 // FUNCTION: 0x007B1650 GUI::GUIPaperdoll::Command::~Command
 void ForceCommandDestructor(GUI::GUIPaperdoll::Command *c)
@@ -1072,7 +983,7 @@ void GUI::GUIPaperdoll::SetOrientation(float *quaternion)
 }
 
 // FUNCTION: 0x007B2310
-bool GUI::GUIPaperdoll::HandleMessage_RotatePaperdollLeftMessage(void *msg)
+bool GUI::GUIPaperdoll::HandleMessage(const RotatePaperdollLeftMessage &msg)
 {
     float scale = (float)g_graphics->sceneTime;
     float angle = (float)(scale * rotationSpeed * 0.0010000000474974513);
@@ -1088,7 +999,7 @@ bool GUI::GUIPaperdoll::HandleMessage_RotatePaperdollLeftMessage(void *msg)
 }
 
 // FUNCTION: 0x007B23A0
-bool GUI::GUIPaperdoll::HandleMessage_RotatePaperdollRightMessage(void *msg)
+bool GUI::GUIPaperdoll::HandleMessage(const RotatePaperdollRightMessage &msg)
 {
     float a = (float)g_graphics->sceneTime;
     Quaternion *quat = &creatureOrientation;
@@ -1104,9 +1015,8 @@ bool GUI::GUIPaperdoll::HandleMessage_RotatePaperdollRightMessage(void *msg)
 }
 
 // FUNCTION: 0x007B2430
-bool GUI::GUIPaperdoll::HandleMessage_RotatePaperdollCameraMessage(void *msg)
+bool GUI::GUIPaperdoll::HandleMessage(const RotatePaperdollCameraMessage &msg)
 {
-    float *m = (float *)msg;
     if (cameraBlendActive != 0)
     {
         cameraBlendActive = 0;
@@ -1117,12 +1027,12 @@ bool GUI::GUIPaperdoll::HandleMessage_RotatePaperdollCameraMessage(void *msg)
     __declspec(align(16)) Quaternion tail2;
     __declspec(align(16)) Quaternion local50;
     Quaternion *r =
-        Quaternion::Multiply(&local50, creatureOrientation, Quaternion::FromYawPitchRoll(-m[1], 0.0f, 0.0f));
+        Quaternion::Multiply(&local50, creatureOrientation, Quaternion::FromYawPitchRoll(-msg.yawDelta, 0.0f, 0.0f));
     CopyQuat(&creatureOrientation, r);
     SetOrientation(&creatureOrientation.x);
     if (attr144.Get() == 1)
     {
-        float local54 = m[2];
+        float local54 = msg.pitchDelta;
         if (-60.0 > local54 + cameraPitch)
         {
             local54 = (float)(-60.0 - cameraPitch);
@@ -1394,45 +1304,6 @@ void UploadCharacterInfo(bool silent)
 }
 
 } // namespace Online
-// FUNCTION: 0x007B3310
-void GUI::GUIPaperdoll::RegisterHandler_RotatePaperdollLeftMessage()
-{
-    RotatePaperdollLeftHandler *h = new RotatePaperdollLeftHandler;
-    if ((RotatePaperdollLeftMessage::GetType::s_guard & 1) == 0)
-    {
-        RotatePaperdollLeftMessage::GetType::s_guard |= 1;
-        RotatePaperdollLeftMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &RotatePaperdollLeftMessage::s_classInfo, h);
-}
-
-// FUNCTION: 0x007B3390
-void GUI::GUIPaperdoll::RegisterHandler_RotatePaperdollRightMessage()
-{
-    RotatePaperdollRightHandler *h = new RotatePaperdollRightHandler;
-    if ((RotatePaperdollRightMessage::GetType::s_guard & 1) == 0)
-    {
-        RotatePaperdollRightMessage::GetType::s_guard |= 1;
-        RotatePaperdollRightMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &RotatePaperdollRightMessage::s_classInfo, h);
-}
-
-// FUNCTION: 0x007B3410
-void GUI::GUIPaperdoll::RegisterHandler_RotatePaperdollCameraMessage()
-{
-    RotatePaperdollCameraHandler *h = new RotatePaperdollCameraHandler;
-    if ((RotatePaperdollCameraMessage::GetType::s_guard & 1) == 0)
-    {
-        RotatePaperdollCameraMessage::GetType::s_guard |= 1;
-        RotatePaperdollCameraMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &RotatePaperdollCameraMessage::s_classInfo, h);
-}
-
 // The head-morph map's members, emitted for g_paperdollHeadMorphByCreature.
 // FUNCTION: 0x007B38A0
 void GUI::GUIPaperdoll::UpdateCamera(int preset)
@@ -1697,28 +1568,15 @@ void GUI::GUIPaperdoll::LoadHeadFromCharFile(void *fileName)
 }
 
 // FUNCTION: 0x007B49B0
-bool GUI::GUIPaperdoll::HandleMessage_SetCameraPresetMessage(const ::SetCameraPresetMessage *msg)
+bool GUI::GUIPaperdoll::HandleMessage(const SetCameraPresetMessage &msg)
 {
-    UpdateCamera(msg->cameraPreset);
+    UpdateCamera(msg.cameraPreset);
     return true;
 }
 
 // FUNCTION: 0x007B49D0 Map<unsigned int,Multithreading::SynchSafePointer<GraphicsStructures::Morph> >::GetOrDefault
 
 // FUNCTION: 0x007B4A60 ECBase::ECDynArray<SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::IndexOf
-
-// FUNCTION: 0x007B4AF0
-void GUI::GUIPaperdoll::RegisterHandler_SetCameraPresetMessage()
-{
-    SetCameraPresetHandler *h = new SetCameraPresetHandler;
-    if ((SetCameraPresetMessage::GetType::s_guard & 1) == 0)
-    {
-        SetCameraPresetMessage::GetType::s_guard |= 1;
-        SetCameraPresetMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &SetCameraPresetMessage::s_classInfo, h);
-}
 
 inline Resources::~Resources()
 {
@@ -2017,23 +1875,23 @@ operator=(const ECBase::ECDynArray<SmartData::Attribute<float, SmartData::NoMemb
 // FUNCTION: 0x007B6FD0 GUI::GUIPaperdoll::CharData::~CharData
 
 // FUNCTION: 0x007B70C0
-bool GUI::GUIPaperdoll::HandleMessage_CharGenAssignAttributeMessage(const CharGenAssignAttributeMessage *msg)
+bool GUI::GUIPaperdoll::HandleMessage(const CharGenAssignAttributeMessage &msg)
 {
     typedef Map<unsigned int, unsigned int> AttributeMap;
     AttributeMap::Iterator lookup;
     {
-        AttributeMap::Iterator tmp = tree.TryFind(msg->attributeId);
+        AttributeMap::Iterator tmp = tree.TryFind(msg.attributeId);
         lookup = tmp;
     }
     if (!lookup.valid)
     {
-        std::pair<const unsigned int, unsigned int> entry(msg->attributeId, msg->attributeDelta);
+        std::pair<const unsigned int, unsigned int> entry(msg.attributeId, msg.attributeDelta);
         tree.entries.insert(entry);
         return true;
     }
     AttributeMap::Tree::iterator &it = lookup.it;
     unsigned int &assigned = it->second;
-    assigned = msg->attributeDelta + it->second;
+    assigned = msg.attributeDelta + it->second;
     if (!it->second)
         tree.entries.erase(it);
     return true;
@@ -2048,24 +1906,6 @@ bool GUI::GUIPaperdoll::HandleMessage_CharGenAssignAttributeMessage(const CharGe
 // FUNCTION: 0x007B7860 SmartData::Attribute<ECBase::ECDynArray<GUI::GUIPaperdoll::CharData *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
 // FUNCTION: 0x007B7960 SmartData::ArrayFromText<ECBase::ECDynArray<SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> > >
-
-// FUNCTION: 0x007B79D0
-void GUI::GUIPaperdoll::RegisterHandler_CharGenAssignAttributeMessage()
-{
-    CharGenAssignAttributeHandler *h = new CharGenAssignAttributeHandler;
-    if ((CharGenAssignAttributeMessage::GetType::s_guard & 1) == 0)
-    {
-        CharGenAssignAttributeMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        CharGenAssignAttributeMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &CharGenAssignAttributeMessage::s_classInfo, h);
-}
 
 // From src/GUI/0x007B7A60_GUI_GUIPaperdoll_CharData_CharData.cpp
 // FUNCTION: 0x007B7A60
@@ -2201,7 +2041,7 @@ void GUI::GUIPaperdoll::RefreshSourceCreature()
 }
 
 // FUNCTION: 0x007B8880
-bool GUI::GUIPaperdoll::HandleMessage_EquipmentChangedMessage(void *msg)
+bool GUI::GUIPaperdoll::HandleMessage(const EquipmentChangedMessage &msg)
 {
     typedef SmartData::Attribute<unsigned int, ObjectIDMemberLookup, SmartData::InternalStorage,
                                  SmartData::ObserverNotification>
@@ -2235,9 +2075,9 @@ bool GUI::GUIPaperdoll::HandleMessage_EquipmentChangedMessage(void *msg)
 }
 
 // FUNCTION: 0x007B8900
-bool GUI::GUIPaperdoll::HandleMessage_CharGenAssignAbilityMessage(void *param_1)
+bool GUI::GUIPaperdoll::HandleMessage(const CharGenAssignAbilityMessage &param_1)
 {
-    int *abilityId = &static_cast<CharGenAssignAbilityMessage *>(param_1)->abilityId;
+    const int *abilityId = &param_1.abilityId;
     if (*abilityId < 0)
     {
         vecF0.RemoveValue(-*abilityId);
@@ -2618,43 +2458,12 @@ static __forceinline bool TryGetAttributeElement(Gff4::FlatFile &file, unsigned 
     return true;
 }
 
-// FUNCTION: 0x007BAF70
-void GUI::GUIPaperdoll::RegisterHandler_EquipmentChangedMessage()
-{
-    EquipmentChangedHandler *h = new EquipmentChangedHandler;
-    if ((EquipmentChangedMessage::GetType::s_guard & 1) == 0)
-    {
-        EquipmentChangedMessage::GetType::s_guard |= 1;
-        EquipmentChangedMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &EquipmentChangedMessage::s_classInfo, h);
-}
-
 // The exe shares these with other identical folded functions (0x005C5E80, 0x005BDCF0).
 bool IsLogSuppressed();
 
 void ProfileLoadTag(int);
 
 void OnlineDebugOutput(int, const char *);
-
-// FUNCTION: 0x007BAFF0
-void GUI::GUIPaperdoll::RegisterHandler_CharGenAssignAbilityMessage()
-{
-    CharGenAssignAbilityHandler *h = new CharGenAssignAbilityHandler;
-    if ((CharGenAssignAbilityMessage::GetType::s_guard & 1) == 0)
-    {
-        CharGenAssignAbilityMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        CharGenAssignAbilityMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &CharGenAssignAbilityMessage::s_classInfo, h);
-}
 
 // FUNCTION: 0x007BB080
 void GUI::GUIPaperdoll::ShutdownInstance()
@@ -2663,7 +2472,7 @@ void GUI::GUIPaperdoll::ShutdownInstance()
 }
 
 // FUNCTION: 0x007BB090
-bool GUI::GUIPaperdoll::HandleMessage_LoadSeededCharactersMessage(void *)
+bool GUI::GUIPaperdoll::HandleMessage(const LoadSeededCharactersMessage &message)
 {
     ECBase::ECDynArray<CharData *> *characters = attr100.GetValueAddress();
     characters->DestroyAll(false);
@@ -2693,11 +2502,11 @@ bool GUI::GUIPaperdoll::HandleMessage_LoadSeededCharactersMessage(void *)
 }
 
 // FUNCTION: 0x007BB3A0
-bool GUI::GUIPaperdoll::HandleMessage_UpdatePaperDollFromSeededCharacterMessage(void *msg)
+bool GUI::GUIPaperdoll::HandleMessage(const UpdatePaperDollFromSeededCharacterMessage &msg)
 {
     ECBase::ECDynArray<CharData *> *seeded = attr100.GetValueAddress();
     GUICharGen *cg;
-    if (((unsigned int *)msg)[1] < seeded->size())
+    if (msg.characterIndex < seeded->size())
     {
         IGUISystem *gs = g_clientExoApp->guiSystem;
         cg = dynamic_cast<GUICharGen *>(gs->Scene(1));
@@ -2709,7 +2518,7 @@ bool GUI::GUIPaperdoll::HandleMessage_UpdatePaperDollFromSeededCharacterMessage(
                 ECResMan::Manager()->AddSource(&name, false, 40000, 0, 0, 1, 0);
             }
             GUIPaperdoll::ReadCharFile(
-                (*static_cast<CharData **>(seeded->At(((unsigned int *)msg)[1])))->a130.GetValueAddress(), &charData);
+                (*static_cast<CharData **>(seeded->At(msg.characterIndex)))->a130.GetValueAddress(), &charData);
             CharGenSelectGenderMessage gender;
             gender.genderId = charData.a58.Get();
             GUIPaperdoll *p = cg->paperdoll110;
@@ -2748,43 +2557,43 @@ bool GUI::GUIPaperdoll::HandleMessage_UpdatePaperDollFromSeededCharacterMessage(
 
             GUIPaperdoll *pd = cg->paperdoll110;
             pd->LoadHeadFromCharFile(
-                (*static_cast<CharData **>(seeded->At(((unsigned int *)msg)[1])))->a130.GetValueAddress());
+                (*static_cast<CharData **>(seeded->At(msg.characterIndex)))->a130.GetValueAddress());
 
             ECBase::ECDynArray<SmartData::Attribute<float> > *attrs = charData.a114.GetValueAddress();
             if (attrs->RawFirst() != 0 && attrs->size() >= 7)
             {
                 this->SetPortraitLookUpDown(
-                    ((SmartData::Attribute<float> *)(*static_cast<CharData **>(seeded->At(((unsigned int *)msg)[1])))
+                    ((SmartData::Attribute<float> *)(*static_cast<CharData **>(seeded->At(msg.characterIndex)))
                          ->a114.GetValueAddress()
                          ->At(0))
                         ->Get());
                 this->SetPortraitTurnLeftRight(
-                    ((SmartData::Attribute<float> *)(*static_cast<CharData **>(seeded->At(((unsigned int *)msg)[1])))
+                    ((SmartData::Attribute<float> *)(*static_cast<CharData **>(seeded->At(msg.characterIndex)))
                          ->a114.GetValueAddress()
                          ->At(1))
                         ->Get());
                 this->SetPortraitCameraDistance(
-                    ((SmartData::Attribute<float> *)(*static_cast<CharData **>(seeded->At(((unsigned int *)msg)[1])))
+                    ((SmartData::Attribute<float> *)(*static_cast<CharData **>(seeded->At(msg.characterIndex)))
                          ->a114.GetValueAddress()
                          ->At(2))
                         ->Get());
                 this->SetPortraitMoveLeftRight(
-                    ((SmartData::Attribute<float> *)(*static_cast<CharData **>(seeded->At(((unsigned int *)msg)[1])))
+                    ((SmartData::Attribute<float> *)(*static_cast<CharData **>(seeded->At(msg.characterIndex)))
                          ->a114.GetValueAddress()
                          ->At(3))
                         ->Get());
                 this->SetPortraitMoveUpDown(
-                    ((SmartData::Attribute<float> *)(*static_cast<CharData **>(seeded->At(((unsigned int *)msg)[1])))
+                    ((SmartData::Attribute<float> *)(*static_cast<CharData **>(seeded->At(msg.characterIndex)))
                          ->a114.GetValueAddress()
                          ->At(4))
                         ->Get());
                 this->SetPortraitBackground(
-                    ((SmartData::Attribute<float> *)(*static_cast<CharData **>(seeded->At(((unsigned int *)msg)[1])))
+                    ((SmartData::Attribute<float> *)(*static_cast<CharData **>(seeded->At(msg.characterIndex)))
                          ->a114.GetValueAddress()
                          ->At(5))
                         ->Get());
                 this->SetPortraitExpression(
-                    ((SmartData::Attribute<float> *)(*static_cast<CharData **>(seeded->At(((unsigned int *)msg)[1])))
+                    ((SmartData::Attribute<float> *)(*static_cast<CharData **>(seeded->At(msg.characterIndex)))
                          ->a114.GetValueAddress()
                          ->At(6))
                         ->Get());
@@ -2855,33 +2664,6 @@ void GUI::GUIPaperdoll::Setup()
 // FUNCTION: 0x007BBC70 std::_Tree<std::_Tmap_traits<unsigned int,Multithreading::SynchSafePointer<GraphicsStructures::Morph> > >::erase
 
 // FUNCTION: 0x007BBD40 MessageFactoryRegistry::RegisterText<SetCameraPresetMessage>
-
-// FUNCTION: 0x007BBE00
-void GUI::GUIPaperdoll::RegisterHandler_LoadSeededCharactersMessage()
-{
-    LoadSeededCharactersHandler *h = new LoadSeededCharactersHandler;
-    if ((LoadSeededCharactersMessage::GetType::s_guard & 1) == 0)
-    {
-        LoadSeededCharactersMessage::GetType::s_guard |= 1;
-        LoadSeededCharactersMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &LoadSeededCharactersMessage::s_classInfo, h);
-}
-
-// FUNCTION: 0x007BBE80
-void GUI::GUIPaperdoll::RegisterHandler_UpdatePaperDollFromSeededCharacterMessage()
-{
-    UpdatePaperDollFromSeededCharacterHandler *h = new UpdatePaperDollFromSeededCharacterHandler;
-    if ((UpdatePaperDollFromSeededCharacterMessage::GetType::s_guard & 1) == 0)
-    {
-        UpdatePaperDollFromSeededCharacterMessage::GetType::s_guard |= 1;
-        UpdatePaperDollFromSeededCharacterMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo,
-                                                        &UpdatePaperDollFromSeededCharacterMessage::s_classInfo, h);
-}
 
 // FUNCTION: 0x007BBF80
 void GUI::GUIPaperdoll::SetTextureHandle(Multithreading::SynchSafePointer<int> handlePtr)
@@ -3024,7 +2806,7 @@ void GUI::GUIPaperdoll::BindToMovie(void *movie)
 }
 
 // FUNCTION: 0x007BC6C0
-bool GUI::GUIPaperdoll::HandleMessage_UpdatePortraitMessage(void *msg)
+bool GUI::GUIPaperdoll::HandleMessage(const UpdatePortraitMessage &msg)
 {
     if (flagD9)
     {
@@ -3064,19 +2846,6 @@ void GUI::GUIPaperdoll::Shutdown()
     CharGen::ReleaseRims();
 }
 
-// FUNCTION: 0x007BC8E0
-void GUI::GUIPaperdoll::RegisterHandler_UpdatePortraitMessage()
-{
-    UpdatePortraitHandler *h = new UpdatePortraitHandler;
-    if ((UpdatePortraitMessage::GetType::s_guard & 1) == 0)
-    {
-        UpdatePortraitMessage::GetType::s_guard |= 1;
-        UpdatePortraitMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &UpdatePortraitMessage::s_classInfo, h);
-}
-
 // FUNCTION: 0x007BCAA0
 GUI::GUIPaperdoll::~GUIPaperdoll()
 {
@@ -3113,28 +2882,49 @@ void GUI::GUIPaperdoll::RegisterTokens()
 }
 
 // FUNCTION: 0x007BD640
+// FUNCTION: 0x007B3310 MessageRegistry::RegisterHandler<GUI::GUIPaperdoll,RotatePaperdollLeftMessage,{GUI::GUIPaperdoll::HandleMessage,0}>
+
+// FUNCTION: 0x007B3390 MessageRegistry::RegisterHandler<GUI::GUIPaperdoll,RotatePaperdollRightMessage,{GUI::GUIPaperdoll::HandleMessage,0}>
+
+// FUNCTION: 0x007B3410 MessageRegistry::RegisterHandler<GUI::GUIPaperdoll,RotatePaperdollCameraMessage,{GUI::GUIPaperdoll::HandleMessage,0}>
+
+// FUNCTION: 0x007B4AF0 MessageRegistry::RegisterHandler<GUI::GUIPaperdoll,SetCameraPresetMessage,{GUI::GUIPaperdoll::HandleMessage,0}>
+
+// FUNCTION: 0x007B79D0 MessageRegistry::RegisterHandler<GUI::GUIPaperdoll,CharGenAssignAttributeMessage,{GUI::GUIPaperdoll::HandleMessage,0}>
+
+// FUNCTION: 0x007BAF70 MessageRegistry::RegisterHandler<GUI::GUIPaperdoll,EquipmentChangedMessage,{GUI::GUIPaperdoll::HandleMessage,0}>
+
+// FUNCTION: 0x007BAFF0 MessageRegistry::RegisterHandler<GUI::GUIPaperdoll,CharGenAssignAbilityMessage,{GUI::GUIPaperdoll::HandleMessage,0}>
+
+// FUNCTION: 0x007BBE00 MessageRegistry::RegisterHandler<GUI::GUIPaperdoll,LoadSeededCharactersMessage,{GUI::GUIPaperdoll::HandleMessage,0}>
+
+// FUNCTION: 0x007BBE80 MessageRegistry::RegisterHandler<GUI::GUIPaperdoll,UpdatePaperDollFromSeededCharacterMessage,{GUI::GUIPaperdoll::HandleMessage,0}>
+
+// FUNCTION: 0x007BC8E0 MessageRegistry::RegisterHandler<GUI::GUIPaperdoll,UpdatePortraitMessage,{GUI::GUIPaperdoll::HandleMessage,0}>
+
 void GUI::GUIPaperdoll::RegisterMessageHandlers()
 {
-    GUIPaperdoll *self = (GUIPaperdoll *)MessageRegistry::Get();
-    self->RegisterHandler_EquipmentChangedMessage();
-    self = (GUIPaperdoll *)MessageRegistry::Get();
-    self->RegisterHandler_RotatePaperdollLeftMessage();
-    self = (GUIPaperdoll *)MessageRegistry::Get();
-    self->RegisterHandler_RotatePaperdollRightMessage();
-    self = (GUIPaperdoll *)MessageRegistry::Get();
-    self->RegisterHandler_RotatePaperdollCameraMessage();
-    self = (GUIPaperdoll *)MessageRegistry::Get();
-    self->RegisterHandler_SetCameraPresetMessage();
-    self = (GUIPaperdoll *)MessageRegistry::Get();
-    self->RegisterHandler_UpdatePortraitMessage();
-    self = (GUIPaperdoll *)MessageRegistry::Get();
-    self->RegisterHandler_CharGenAssignAttributeMessage();
-    self = (GUIPaperdoll *)MessageRegistry::Get();
-    self->RegisterHandler_CharGenAssignAbilityMessage();
-    self = (GUIPaperdoll *)MessageRegistry::Get();
-    self->RegisterHandler_LoadSeededCharactersMessage();
-    self = (GUIPaperdoll *)MessageRegistry::Get();
-    self->RegisterHandler_UpdatePaperDollFromSeededCharacterMessage();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::GUIPaperdoll, EquipmentChangedMessage, &GUI::GUIPaperdoll::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::GUIPaperdoll, RotatePaperdollLeftMessage, &GUI::GUIPaperdoll::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::GUIPaperdoll, RotatePaperdollRightMessage, &GUI::GUIPaperdoll::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::GUIPaperdoll, RotatePaperdollCameraMessage, &GUI::GUIPaperdoll::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::GUIPaperdoll, SetCameraPresetMessage, &GUI::GUIPaperdoll::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::GUIPaperdoll, UpdatePortraitMessage, &GUI::GUIPaperdoll::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::GUIPaperdoll, CharGenAssignAttributeMessage, &GUI::GUIPaperdoll::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::GUIPaperdoll, CharGenAssignAbilityMessage, &GUI::GUIPaperdoll::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::GUIPaperdoll, LoadSeededCharactersMessage, &GUI::GUIPaperdoll::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::GUIPaperdoll, UpdatePaperDollFromSeededCharacterMessage,
+                          &GUI::GUIPaperdoll::HandleMessage>();
 }
 
 // FUNCTION: 0x007BD6C0 Map<unsigned int,Multithreading::SynchSafePointer<GraphicsStructures::Morph> >::Map

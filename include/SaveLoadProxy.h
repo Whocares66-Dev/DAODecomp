@@ -113,17 +113,6 @@ class SaveLoadProxy : public SmartData::SmartObject
     bool HandleMessage(const ::SaveKeyFrameMessage &message);           // 0x006CB370
     bool HandleMessage(const ::SelectHeroMessage &message);             // 0x006D1790
     bool HandleMessage(const ::SetSaveLoadModeMessage &message);        // 0x006D1C40
-    void RegisterHandler_DeleteHeroMessage();                           // 0x006D1530
-    void RegisterHandler_DeleteSaveGameMessage();                       // 0x006D1B40
-    void RegisterHandler_LoadExternalSaveMessage();                     // 0x006CBD70
-    void RegisterHandler_LoadGameMessage();                             // 0x006D2100
-    void RegisterHandler_RefreshHeroesForImportMessage();               // 0x006D14B0
-    void RegisterHandler_RefreshHeroesMessage();                        // 0x006D1430
-    void RegisterHandler_ResumeGameMessage();                           // 0x006D1AC0
-    void RegisterHandler_SaveGameMessage();                             // 0x006D2080
-    void RegisterHandler_SaveKeyFrameMessage();                         // 0x006CBDF0
-    void RegisterHandler_SelectHeroMessage();                           // 0x006D1BC0
-    void RegisterHandler_SetSaveLoadModeMessage();                      // 0x006D2000
 
     bool savingAllowed;                                    // +0x58: 0x00694BB0 in GameMode::Enter
     SmartData::Attribute<bool> savingEnabled;              // +0x5C: "SavingEnabled" (0x006D2291)

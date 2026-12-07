@@ -4564,7 +4564,7 @@ int ScriptCommand::TAKESCREENSHOT(int, int argc)
         msg.screenshotType = text;
         msg.storyEventIdText = name;
         GameModeController *gm = g_clientExoApp->gameModeController;
-        gm->HandleMessage_TakeScreenshotMessage(msg);
+        gm->HandleMessage(msg);
         if (g_ClientOptions->autoScreenshotsNotification.Get() && g_clientExoApp->GetParty() != 0)
         {
             LocString *alert;
@@ -5008,7 +5008,7 @@ int ScriptCommand::ADDITEMSUBITEM(int, int)
         AttachRuneToItemMessage msg;
         msg.slotIndex = val;
         msg.runeItemId = obj2;
-        item->HandleMessage_AttachRuneToItemMessage(&msg);
+        item->HandleMessage(msg);
     }
     return 0;
 }
@@ -5028,7 +5028,7 @@ int ScriptCommand::REMOVEITEMSUBITEM(int, int)
     {
         DetachRuneFromItemMessage msg;
         msg.slotIndex = rune;
-        item->HandleMessage_DetachRuneFromItemMessage(&msg);
+        item->HandleMessage(msg);
     }
     return 0;
 }

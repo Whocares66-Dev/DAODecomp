@@ -45,11 +45,6 @@ class GUIScreenshots : public GUI::GUIScene
     void SaveChangedDescriptions();              // 0x00720CD0
     GUIScreenshots();                            // 0x007223C0
     GUIScreenshots(const GUIScreenshots &other); // 0x00721A20
-    bool HandleMessage_SelectNoneAllScreenshotsMessage(const ::SelectNoneAllScreenshotsMessage &message); // 0x007213B0
-    bool HandleMessage_UploadScreenshotsMessage(const ::UploadScreenshotsMessage &message);               // 0x007210E0
-    void RegisterHandler_DeleteScreenshotsMessage();                                                      // 0x007214E0
-    void RegisterHandler_SelectNoneAllScreenshotsMessage();                                               // 0x00721460
-    void RegisterHandler_UploadScreenshotsMessage();                                                      // 0x00721560
 
     SmartData::Attribute<
         ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
@@ -82,8 +77,6 @@ class GUIScreenshots : public GUI::GUIScene
         SmartData::ObserverNotification>
         listE;    // +0x130
     bool flag14C; // +0x14C
-
-    bool HandleMessage_DeleteScreenshotsMessage(const ::DeleteScreenshotsMessage &message); // 0x00720F50
 
     // Overloads the handler templates are named by
     // (Messages/Private/MemberFunctionMessageHandler.h); the registrations in the

@@ -297,12 +297,6 @@ void CClientOptions::ApplyAudioOptions()
     SoundManager::Get()->ApplyVolumeOptions(&options);
 }
 
-typedef bool (CClientOptions::*RestoreDefaultsMethod)(const RestoreDefaultsMessage &);
-
-typedef Messages::Private::MemberFunctionMessageHandler<CClientOptions, RestoreDefaultsMessage,
-                                                        &CClientOptions::HandleMessage>
-    RestoreDefaultsHandler;
-
 // FUNCTION: 0x005DDB00
 float CClientOptions::GetGamma()
 {
@@ -350,7 +344,7 @@ template <> inline void *SmartData::Attribute<TlkString, SmartData::NoMemberLook
 static inline void RefreshAudioOptions(CClientOptions *self);
 
 // FUNCTION: 0x005DE180
-bool CClientOptions::HandleMessage_SetClientOptionMessage(const ::SetClientOptionMessage &message)
+bool CClientOptions::HandleMessage(const ::SetClientOptionMessage &message)
 {
     ::SetClientOptionMessage *msg = const_cast< ::SetClientOptionMessage *>(&message);
     ECBase::ECString *name = &msg->name;
@@ -433,34 +427,7 @@ void CClientOptions::SaveGroupToIni(unsigned int group, IniFile *ini)
         Input::SaveKeyBindings();
 }
 
-template <>
-inline Messages::Private::MemberFunctionMessageHandler<CClientOptions, SetClientOptionMessage,
-                                                       &CClientOptions::HandleMessage>::MemberFunctionMessageHandler()
-{
-    // The handler stores the function word and receiver adjustment together.
-    typedef bool (CClientOptions::*Handler)(const SetClientOptionMessage &);
-    *reinterpret_cast<Handler *>(&handlerFn) = &CClientOptions::HandleMessage_SetClientOptionMessage;
-}
-
-// FUNCTION: 0x005DE8A0
-void CClientOptions::RegisterHandler_SetClientOptionMessage()
-{
-    Messages::Private::MemberFunctionMessageHandler<CClientOptions, SetClientOptionMessage,
-                                                    &CClientOptions::HandleMessage> *h =
-        new Messages::Private::MemberFunctionMessageHandler<CClientOptions, SetClientOptionMessage,
-                                                            &CClientOptions::HandleMessage>();
-    if ((SetClientOptionMessage::GetType::s_guard & 1) == 0)
-    {
-        SetClientOptionMessage::GetType::s_guard = SetClientOptionMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        SetClientOptionMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &SetClientOptionMessage::s_classInfo, h);
-}
+// FUNCTION: 0x005DE8A0 MessageRegistry::RegisterHandler<CClientOptions,SetClientOptionMessage,{CClientOptions::HandleMessage,0}>
 
 // FUNCTION: 0x005DEC10
 void CClientOptions::SendOptionTelemetry(unsigned int tab, ECBase::ECString *name, unsigned int id)
@@ -1092,41 +1059,13 @@ template <> ECBase::ECString SmartData::Attribute<float, SmartData::NoMemberLook
 }
 
 // FUNCTION: 0x005E61A0
-bool CClientOptions::HandleMessage_RestoreDefaultsMessage(const RestoreDefaultsMessage &msg)
+bool CClientOptions::HandleMessage(const RestoreDefaultsMessage &msg)
 {
     RestoreTabDefaults(msg.tabIndex);
     return true;
 }
 
-template <> inline RestoreDefaultsHandler::MemberFunctionMessageHandler()
-{
-    // The receiver method occupies handlerFn and its adjacent this adjustment.
-    RestoreDefaultsMethod method = &CClientOptions::HandleMessage_RestoreDefaultsMessage;
-    *reinterpret_cast<RestoreDefaultsMethod *>(&handlerFn) = method;
-}
-
-// FUNCTION: 0x005E6200
-void CClientOptions::RegisterHandler_RestoreDefaultsMessage()
-{
-    RestoreDefaultsHandler *h = new RestoreDefaultsHandler;
-    if ((RestoreDefaultsMessage::GetType::s_guard & 1) == 0)
-    {
-        RestoreDefaultsMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        RestoreDefaultsMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    reinterpret_cast<MessageRegistry *>(this)->Register(StaticClassInfo(), &RestoreDefaultsMessage::s_classInfo, h);
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<CClientOptions, CommitOptionsMessage,
-                                                        &CClientOptions::HandleMessage>
-    CommitHandler;
-
-typedef bool (CClientOptions::*CommitMethod)(const CommitOptionsMessage &);
+// FUNCTION: 0x005E6200 MessageRegistry::RegisterHandler<CClientOptions,RestoreDefaultsMessage,{CClientOptions::HandleMessage,0}>
 
 // FUNCTION: 0x005E6280
 void CClientOptions::SaveToDragonAgeIni()
@@ -1228,7 +1167,7 @@ static __forceinline void SendTelemetry(CClientOptions *options, unsigned int ta
 }
 
 // FUNCTION: 0x005E6B60
-bool CClientOptions::HandleMessage_CommitOptionsMessage(const CommitOptionsMessage &)
+bool CClientOptions::HandleMessage(const CommitOptionsMessage &)
 {
     SaveToDragonAgeIni();
     ApplyChangedOptions();
@@ -1328,29 +1267,7 @@ CClientOptions::CClientOptions(const CClientOptions &other)
     videoSettingsLoaded = other.videoSettingsLoaded;
 }
 
-template <> inline CommitHandler::MemberFunctionMessageHandler()
-{
-    CommitMethod fn = &CClientOptions::HandleMessage_CommitOptionsMessage;
-    // The VC8 member pointer fills handlerFn and the adjacent this adjustment.
-    *reinterpret_cast<CommitMethod *>(&handlerFn) = fn;
-}
-
-// FUNCTION: 0x005E7BF0
-void CClientOptions::RegisterHandler_CommitOptionsMessage()
-{
-    CommitHandler *h = new CommitHandler;
-    if ((CommitOptionsMessage::GetType::s_guard & 1) == 0)
-    {
-        CommitOptionsMessage::GetType::s_guard = CommitOptionsMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        CommitOptionsMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(CClientOptions::StaticClassInfo(), &CommitOptionsMessage::s_classInfo, h);
-}
+// FUNCTION: 0x005E7BF0 MessageRegistry::RegisterHandler<CClientOptions,CommitOptionsMessage,{CClientOptions::HandleMessage,0}>
 
 // FUNCTION: 0x005E7C70
 SmartData::SmartObject *CClientOptions::Clone()
@@ -1361,12 +1278,9 @@ SmartData::SmartObject *CClientOptions::Clone()
 // FUNCTION: 0x005E7CE0
 void CClientOptions::RegisterMessageHandlers()
 {
-    CClientOptions *self = (CClientOptions *)MessageRegistry::Get();
-    self->RegisterHandler_SetClientOptionMessage();
-    self = (CClientOptions *)MessageRegistry::Get();
-    self->RegisterHandler_CommitOptionsMessage();
-    self = (CClientOptions *)MessageRegistry::Get();
-    self->RegisterHandler_RestoreDefaultsMessage();
+    MessageRegistry::Get()->RegisterHandler<CClientOptions, SetClientOptionMessage, &CClientOptions::HandleMessage>();
+    MessageRegistry::Get()->RegisterHandler<CClientOptions, CommitOptionsMessage, &CClientOptions::HandleMessage>();
+    MessageRegistry::Get()->RegisterHandler<CClientOptions, RestoreDefaultsMessage, &CClientOptions::HandleMessage>();
 }
 
 // FUNCTION: 0x005E7D10 ECBase::ECDynArray<ECBase::ECDynArray<ECBase::ECString> >::ECDynArray<ECBase::ECDynArray<ECBase::ECString> >

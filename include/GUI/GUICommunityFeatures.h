@@ -107,49 +107,23 @@ class GUICommunityFeatures : public GUI::GUIScene
         ShotFilter filter; // +0x80
     };
     DAO_DECLARE_CLASS_INFO_MEMBER(static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)())
-    virtual Messages::ClassInfo *GetClassInfo();             // override slot 0, 0x00624FA0
-    virtual SmartData::SmartObject *Clone();                 // override slot 1, 0x006257A0
-    virtual void RegisterClass();                            // override slot 2, 0x00627D00
-    virtual void RegisterMessageHandlers();                  // override slot 3, 0x00627C70
-    virtual ~GUICommunityFeatures();                         // override slot 4, 0x00625810
-    virtual void OnShow();                                   // override slot 5, 0x00625390
-    virtual void Close();                                    // override slot 6, 0x00627370
-    virtual void RefreshData();                              // override slot 20 of the table at +28, 0x00625830
-    void ApplyFilter(int filter);                            // 0x00623880
-    void ClearScreenshots();                                 // 0x006256E0
-    GUICommunityFeatures(const GUICommunityFeatures &other); // 0x00625100
-    GUICommunityFeatures();                                  // 0x006273A0
-    bool HandleMessage_ClearAchievementStatusMessage(const ::ClearAchievementStatusMessage &message); // 0x00622010
-    bool HandleMessage_DeleteSelectedScreenshotsMessage(
-        const ::DeleteSelectedScreenshotsMessage &message);                                             // 0x00621DA0
-    bool HandleMessage_FilterScreenshotListMessage(const ::FilterScreenshotListMessage &message);       // 0x00624850
-    bool HandleMessage_GUICanDeleteSSMessage(const ::GUICanDeleteSSMessage &message);                   // 0x00623780
-    bool HandleMessage_LoadScreenshotInfoMessage(const ::LoadScreenshotInfoMessage &message);           // 0x006268B0
-    bool HandleMessage_RetrieveAchievementInfoMessage(const ::RetrieveAchievementInfoMessage &message); // 0x006246F0
-    bool HandleMessage_RetrieveAchievementListMessage(const ::RetrieveAchievementListMessage &message); // 0x00625270
-    bool HandleMessage_RetrieveScreenshotListMessage(const ::RetrieveScreenshotListMessage &message);   // 0x00620900
-    bool HandleMessage_ScreenshotInfoChangedMessage(const ::ScreenshotInfoChangedMessage &message);     // 0x00626890
-    bool HandleMessage_SelectScreenshotMessage(const ::SelectScreenshotMessage &message);               // 0x00623240
-    bool HandleMessage_UnselectAllScreenshotsMessage(const ::UnselectAllScreenshotsMessage &message);   // 0x00623310
-    bool HandleMessage_UploadSelectedScreenshotsMessage(
-        const ::UploadSelectedScreenshotsMessage &message);         // 0x006233B0
+    virtual Messages::ClassInfo *GetClassInfo();                    // override slot 0, 0x00624FA0
+    virtual SmartData::SmartObject *Clone();                        // override slot 1, 0x006257A0
+    virtual void RegisterClass();                                   // override slot 2, 0x00627D00
+    virtual void RegisterMessageHandlers();                         // override slot 3, 0x00627C70
+    virtual ~GUICommunityFeatures();                                // override slot 4, 0x00625810
+    virtual void OnShow();                                          // override slot 5, 0x00625390
+    virtual void Close();                                           // override slot 6, 0x00627370
+    virtual void RefreshData();                                     // override slot 20 of the table at +28, 0x00625830
+    void ApplyFilter(int filter);                                   // 0x00623880
+    void ClearScreenshots();                                        // 0x006256E0
+    GUICommunityFeatures(const GUICommunityFeatures &other);        // 0x00625100
+    GUICommunityFeatures();                                         // 0x006273A0
     static bool __cdecl IsAchievementShot(GUIScreenshotInfo *info); // 0x00620980
     static bool __cdecl IsPlayerShot(GUIScreenshotInfo *info);      // 0x006209A0
     static bool __cdecl IsStoryShot(GUIScreenshotInfo *info);       // 0x006209B0
     void ReadPendingScreenshot();                                   // 0x00626D00
     void ReadScreenshotInfoAt(int index);                           // 0x006264D0
-    void RegisterHandler_ClearAchievementStatusMessage();           // 0x006221D0
-    void RegisterHandler_DeleteSelectedScreenshotsMessage();        // 0x006222D0
-    void RegisterHandler_FilterScreenshotListMessage();             // 0x006248F0
-    void RegisterHandler_GUICanDeleteSSMessage();                   // 0x00623B40
-    void RegisterHandler_LoadScreenshotInfoMessage();               // 0x006272F0
-    void RegisterHandler_RetrieveAchievementInfoMessage();          // 0x00624870
-    void RegisterHandler_RetrieveAchievementListMessage();          // 0x00625720
-    void RegisterHandler_RetrieveScreenshotListMessage();           // 0x00622250
-    void RegisterHandler_ScreenshotInfoChangedMessage();            // 0x00627270
-    void RegisterHandler_SelectScreenshotMessage();                 // 0x006239C0
-    void RegisterHandler_UnselectAllScreenshotsMessage();           // 0x00623AC0
-    void RegisterHandler_UploadSelectedScreenshotsMessage();        // 0x00623A40
     void SaveChangedScreenshotInfo();                               // 0x00626850
     wchar_t *ScreenshotFolderOf(int type);                          // 0x00620940
     void UpdateAchievementText();                                   // 0x006220A0

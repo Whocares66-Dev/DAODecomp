@@ -609,18 +609,6 @@ inline Messages::Private::MessageHandler::MessageHandler()
 {
 }
 
-typedef Messages::Private::MemberFunctionMessageHandler<OnlineFeatures, ReConnectMessage,
-                                                        &OnlineFeatures::HandleMessage>
-    ReConnectHandler;
-
-static __forceinline ReConnectHandler *ConstructReConnectHandler(void *storage,
-                                                                 bool (OnlineFeatures::*fn)(const ReConnectMessage &))
-{
-    ReConnectHandler *h = new (storage) ReConnectHandler();
-    h->SetHandlerFn(fn);
-    return h;
-}
-
 // FUNCTION: 0x00474290
 OnlineFeatures::Achievement::Achievement()
 {
@@ -2251,25 +2239,7 @@ unsigned char Gff4::Block::ReadByteChecked(unsigned int offset, TypeWord typeWor
     return 0;
 }
 
-// FUNCTION: 0x00479AD0
-void OnlineFeatures::RegisterHandler_ReConnectMessage()
-{
-    ReConnectHandler *handler = (ReConnectHandler *)::operator new(0x10);
-    if (handler)
-    {
-        handler = ConstructReConnectHandler(handler, &OnlineFeatures::HandleMessage);
-    }
-    else
-    {
-        handler = 0;
-    }
-    if ((ReConnectMessage::GetType::s_guard & 1) == 0)
-    {
-        ReConnectMessage::GetType::s_guard = ReConnectMessage::GetType::s_guard | 1;
-        ReConnectMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &ReConnectMessage::s_classInfo, handler);
-}
+// FUNCTION: 0x00479AD0 MessageRegistry::RegisterHandler<OnlineFeatures,ReConnectMessage,{OnlineFeatures::HandleMessage,0}>
 
 // FUNCTION: 0x00479B90 stdext::unchecked_copy<OnlineRec84*,OnlineRec84*>
 
@@ -3964,8 +3934,7 @@ void OnlineFeatures::OnStatisticReceived(void *result, void *userData)
 // FUNCTION: 0x0047FC70
 void OnlineFeatures::RegisterMessageHandlers()
 {
-    OnlineFeatures *self = (OnlineFeatures *)MessageRegistry::Get();
-    self->RegisterHandler_ReConnectMessage();
+    MessageRegistry::Get()->RegisterHandler<OnlineFeatures, ReConnectMessage, &OnlineFeatures::HandleMessage>();
 }
 
 // FUNCTION: 0x0047FDE0 std::vector<OnlineRec84>::_Ufill
