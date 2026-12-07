@@ -24,19 +24,6 @@
 #include "Math/Vector4f.h"
 #include <xmmintrin.h>
 
-void operator delete(void *p) throw();
-
-class CVirtualMachine;
-
-void *__cdecl memcpy(void *dst, const void *src, unsigned int count);
-
-void __cdecl Free(void *p);
-
-namespace std
-{
-
-}
-
 template <class T> static inline size_t InlineVectorSize(const std::vector<T> *v)
 {
     return (VC8VectorFirst(*v) == 0 ? 0 : VC8VectorLast(*v) - VC8VectorFirst(*v));
