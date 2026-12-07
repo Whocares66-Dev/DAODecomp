@@ -862,11 +862,6 @@ __forceinline void ClearNamedTokenObject(const ECBase::ECString &name)
     tm->ClearObject(tm->tokens.GetMemberId((void *)&name));
 }
 
-__forceinline int LoadModelByRef(CCPlaceable *p, const ECBase::ECString &name, unsigned int param_2)
-{
-    return p->LoadModel((void *)&name, (void *)param_2);
-}
-
 __forceinline unsigned short GetPlaceableAppearance(const CCPlaceable *p)
 {
     return p->appearance;
