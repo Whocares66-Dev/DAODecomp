@@ -1224,9 +1224,9 @@ known yet.
 
 Not done (evidence): `vector<Elem8>::operator=` 0x004E7DE0 is `ECDynArray<ScriptVariableNames::Member>::operator=`,
 called from `_Copy_opt`/`_Copy_backward_opt`/`fill<Slot*>` (0x004E7E00, 0x004E7E40, 0x004E8200) of
-`vector<ScriptVariableNames::Slot>`; neither `NameEntryPool.cpp` nor `ScriptVariableNames.cpp` instantiates those (the
-NameEntryPool and ScriptVariableNames objects are probably one unit: the `ECDynArray<Slot>` chain 0x004E7AD0..0x004E7EF0
-sits between them). `CCCreatureStats` + `CooldownEntry` still lose 11 functions merged. ECListTraversal's
+`vector<ScriptVariableNames::Slot>`. The entry-pool destructor at 0x004E7A20 and constructor at 0x004E8350 operate on
+the same startup object at 0x00C30178. `CCCreatureStats` +
+`CooldownEntry` still lose 11 functions merged. ECListTraversal's
 `GetPrev`/`GetNext_0xC<Command*>` and `ECList<unsigned>::front` need `ECList.h` to carry the bodies (users declare body-less
 `__declspec(noalias)` specializations). `ChunkPoolRecord8.cpp` (CCCreature's) carries its own body-less `std::vector`
 declarations, which would change CCCreature's code.

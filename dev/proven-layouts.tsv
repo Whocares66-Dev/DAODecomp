@@ -215,8 +215,8 @@ class	offset	width	type	field	files	used_in_bodies	example_file	role
 <unnamed-tag>	0x0	4	unsigned int	u	1	1	src/Conversation/ActionHeadtracking.cpp	used
 <unnamed-tag>	0x0	16	?	rot	1	1	src/Conversation/ActionLinkToActor.cpp	used
 <unnamed-tag>	0x0	0	?	b177	7	1	src/Core/0x004782A0_ECBase_ECDynArray_At.cpp	used
-<unnamed-tag>	0x0	0	?	buckets	3	1	src/Core/0x004E79D0_NameEntryPool_ReleaseAllEntries.cpp	used
-<unnamed-tag>	0x0	16384	?	names	3	1	src/Core/0x004E79D0_NameEntryPool_ReleaseAllEntries.cpp	used
+<unnamed-tag>	0x0	0	?	buckets	3	1	src/Scripting/ScriptVariableNames.cpp	used
+<unnamed-tag>	0x0	16384	?	names	3	1	src/Scripting/ScriptVariableNames.cpp	used
 <unnamed-tag>	0x0	0	__m128	m	3	1	src/Core/0x004EE610_Geometry_ProjectOnLine.cpp	used
 <unnamed-tag>	0x0	0	?	intTarget	10	1	src/Core/0x00544C60_ECBase_ECDynArray_At.cpp	used
 <unnamed-tag>	0x0	2	?	a	1	1	src/Core/0x00620680_DateTimeLocalization_FormatNumber.cpp	used
@@ -7764,10 +7764,10 @@ class	offset	width	type	field	files	used_in_bodies	example_file	role
 ?$map@IUwstring@std@@	0x8	4	int	unk8	1	0	src/Online/0x0048E7D0_Online_TextTable_TextTable_constOnline_TextTable.cpp	used
 ?$map@IV?$SynchSafePointer@H@Multithreading@@	0x4	4	?	head	1	0	src/Rendering/TextureParameterMap.cpp	base-of-matched
 ?$map@IV?$SynchSafePointer@H@Multithreading@@	0x8	4	?	size	1	0	src/Rendering/TextureParameterMap.cpp	base-of-matched
-?$map@IVVectorUA4f@Math@@	0x0	4	?	unk0	4	0	src/Core/0x004E79D0_NameEntryPool_ReleaseAllEntries.cpp	used
-?$map@IVVectorUA4f@Math@@	0x4	4	?	head	4	0	src/Core/0x004E79D0_NameEntryPool_ReleaseAllEntries.cpp	used
-?$map@IVVectorUA4f@Math@@	0x8	4	?	count	4	0	src/Core/0x004E79D0_NameEntryPool_ReleaseAllEntries.cpp	used
-?$map@IVVectorUA4f@Math@@	0xC	4	?	unkC	4	0	src/Core/0x004E79D0_NameEntryPool_ReleaseAllEntries.cpp	used
+?$map@IVVectorUA4f@Math@@	0x0	4	?	unk0	4	0	src/Scripting/ScriptVariableNames.cpp	used
+?$map@IVVectorUA4f@Math@@	0x4	4	?	head	4	0	src/Scripting/ScriptVariableNames.cpp	used
+?$map@IVVectorUA4f@Math@@	0x8	4	?	count	4	0	src/Scripting/ScriptVariableNames.cpp	used
+?$map@IVVectorUA4f@Math@@	0xC	4	?	unkC	4	0	src/Scripting/ScriptVariableNames.cpp	used
 ?$map@UECString@ECBase@@U?$ECDynArray@UECString@ECBase@@@2@	0x0	4	?	unk0	2	0	src/Game/0x006F8320_Journal_Journal_constJournal.cpp	used
 ?$map@UECString@ECBase@@U?$ECDynArray@UECString@ECBase@@@2@	0x4	4	?	head	2	0	src/Game/0x006F8320_Journal_Journal_constJournal.cpp	used
 ?$map@UECString@ECBase@@U?$ECDynArray@UECString@ECBase@@@2@	0x8	4	?	size	2	0	src/Game/0x006F8320_Journal_Journal_constJournal.cpp	used
@@ -8515,10 +8515,10 @@ class	offset	width	type	field	files	used_in_bodies	example_file	role
 ?$vector@PAUD3DDeviceCombo@@	0x4	4	T*	first	1	0	src/Rendering/0x0086D560_D3DDeviceInfo_D3DDeviceInfo.cpp	used
 ?$vector@PAUD3DDeviceCombo@@	0x8	4	T*	last	1	0	src/Rendering/0x0086D560_D3DDeviceInfo_D3DDeviceInfo.cpp	used
 ?$vector@PAUD3DDeviceCombo@@	0xC	4	T*	end	1	0	src/Rendering/0x0086D560_D3DDeviceInfo_D3DDeviceInfo.cpp	used
-?$vector@PAUEntry@ScriptVariableNames@@	0x0	4	?	unk0	4	0	src/Core/0x004E79D0_NameEntryPool_ReleaseAllEntries.cpp	used
-?$vector@PAUEntry@ScriptVariableNames@@	0x4	4	?	first	4	1	src/Core/0x004E79D0_NameEntryPool_ReleaseAllEntries.cpp	used
-?$vector@PAUEntry@ScriptVariableNames@@	0x8	4	?	last	4	0	src/Core/0x004E79D0_NameEntryPool_ReleaseAllEntries.cpp	used
-?$vector@PAUEntry@ScriptVariableNames@@	0xC	4	?	end	3	0	src/Core/0x004E79D0_NameEntryPool_ReleaseAllEntries.cpp	used
+?$vector@PAUEntry@ScriptVariableNames@@	0x0	4	?	unk0	4	0	src/Scripting/ScriptVariableNames.cpp	used
+?$vector@PAUEntry@ScriptVariableNames@@	0x4	4	?	first	4	1	src/Scripting/ScriptVariableNames.cpp	used
+?$vector@PAUEntry@ScriptVariableNames@@	0x8	4	?	last	4	0	src/Scripting/ScriptVariableNames.cpp	used
+?$vector@PAUEntry@ScriptVariableNames@@	0xC	4	?	end	3	0	src/Scripting/ScriptVariableNames.cpp	used
 ?$vector@PAUEntry@ScriptVariableNames@@	0xC	4	?	capacity	1	0	src/GUI/0x007F4440_PortraitRenderer_RefreshClone.cpp	used
 ?$vector@PAUEventListenerEntry@@	0x0	4	?	first	1	0	src/Game/0x00697350_CCObject_FindEventEntry.cpp	used
 ?$vector@PAUEventListenerEntry@@	0x4	4	?	last	1	0	src/Game/0x00697350_CCObject_FindEventEntry.cpp	used
@@ -8862,10 +8862,10 @@ class	offset	width	type	field	files	used_in_bodies	example_file	role
 ?$vector@PAVEffectGUIInfo@@V?$allocator@PAVEffectGUIInfo@@@std@@	0x4	4	?	_Myfirst	1	1	src/Game/0x006BCF50_CCCreature_UpdateAbilityEffectStatus.cpp	used
 ?$vector@PAVEffectGUIInfo@@V?$allocator@PAVEffectGUIInfo@@@std@@	0x8	4	using std::vector<T>::	_Mylast	1	1	src/Game/0x006BCF50_CCCreature_UpdateAbilityEffectStatus.cpp	used
 ?$vector@PAVEffectGUIInfo@@V?$allocator@PAVEffectGUIInfo@@@std@@	0xC	4	?	_Myend	1	0	src/Game/0x006BCF50_CCCreature_UpdateAbilityEffectStatus.cpp	used
-?$vector@PAVEntry@ScriptVariableNames@@	0x0	4	?	unk0	1	0	src/Core/0x004E78B0_NameEntryPool_ReleaseEntry.cpp	used
-?$vector@PAVEntry@ScriptVariableNames@@	0x4	4	T*	first	1	0	src/Core/0x004E78B0_NameEntryPool_ReleaseEntry.cpp	used
-?$vector@PAVEntry@ScriptVariableNames@@	0x8	4	T*	last	1	0	src/Core/0x004E78B0_NameEntryPool_ReleaseEntry.cpp	used
-?$vector@PAVEntry@ScriptVariableNames@@	0xC	4	T*	end_	1	0	src/Core/0x004E78B0_NameEntryPool_ReleaseEntry.cpp	used
+?$vector@PAVEntry@ScriptVariableNames@@	0x0	4	?	unk0	1	0	src/Scripting/ScriptVariableNames.cpp	used
+?$vector@PAVEntry@ScriptVariableNames@@	0x4	4	T*	first	1	0	src/Scripting/ScriptVariableNames.cpp	used
+?$vector@PAVEntry@ScriptVariableNames@@	0x8	4	T*	last	1	0	src/Scripting/ScriptVariableNames.cpp	used
+?$vector@PAVEntry@ScriptVariableNames@@	0xC	4	T*	end_	1	0	src/Scripting/ScriptVariableNames.cpp	used
 ?$vector@PAVErfSource@ECResMan@@	0x4	4	T*	_Myfirst	1	0	src/Online/0x004885D0_OnlineFeatures_UnlockPendingErfSources.cpp	used
 ?$vector@PAVErfSource@ECResMan@@	0x8	4	T*	_Mylast	1	0	src/Online/0x004885D0_OnlineFeatures_UnlockPendingErfSources.cpp	used
 ?$vector@PAVErfSource@ECResMan@@	0xC	4	T*	_Myend	1	0	src/Online/0x004885D0_OnlineFeatures_UnlockPendingErfSources.cpp	used
@@ -24818,7 +24818,7 @@ Elem12A	0x8	1	char	c	1	1	src/Core/0x00541A10_ECBase_ECDynArray_ECDynArray.cpp	us
 Elem12A	0x8	1	unsigned char	c	1	0	src/Core/0x0054CB50_ECBase_ECDynArray_Clear.cpp	used
 Elem12A	0x9	3	char	d	1	1	src/Core/0x00541A10_ECBase_ECDynArray_ECDynArray.cpp	used
 Elem12A	0x9	3	unsigned char	d	1	0	src/Core/0x0054CB50_ECBase_ECDynArray_Clear.cpp	used
-Elem14	0x0	20	?	data	4	0	src/Core/0x004E79D0_NameEntryPool_ReleaseAllEntries.cpp	used
+Elem14	0x0	20	?	data	4	0	src/Scripting/ScriptVariableNames.cpp	used
 Elem16	0x0	12	?	list0	1	1	src/Core/Elem16.cpp	own
 Elem16	0x0	12	?	list0	5	1	src/ThirdParty_Scaleform/0x00924FF0_FUN_00924FF0.cpp	used
 Elem16	0xC	4	?	d	1	1	src/Core/Elem16.cpp	own
@@ -24826,7 +24826,7 @@ Elem16	0xC	4	?	d	5	1	src/ThirdParty_Scaleform/0x00924FF0_FUN_00924FF0.cpp	used
 Elem16	0x10	4	?	d_10	1	0	src/Core/Elem16.cpp	own
 Elem16	0x10	4	?	d_10	5	0	src/ThirdParty_Scaleform/0x00924FF0_FUN_00924FF0.cpp	used
 Elem20	0x0	8	Pair	ab	1	1	src/ThirdParty_Scaleform/0x009265F0_FUN_009265F0.cpp	used
-Elem20	0x0	20	?	data	4	0	src/Core/0x004E79D0_NameEntryPool_ReleaseAllEntries.cpp	used
+Elem20	0x0	20	?	data	4	0	src/Scripting/ScriptVariableNames.cpp	used
 Elem20	0x0	32	?	data	1	0	src/ThirdParty_Fesl/0x0043CE70_FUN_0043CE70.cpp	used
 Elem20	0x8	4	RefObj*	ref	1	1	src/ThirdParty_Scaleform/0x009265F0_FUN_009265F0.cpp	used
 Elem20	0xC	4	int	d	1	1	src/ThirdParty_Scaleform/0x009265F0_FUN_009265F0.cpp	used
@@ -24990,7 +24990,7 @@ Entries	0x14	4	?	count	1	0	src/ThirdParty_Scaleform/0x00983430_FUN_00983430.cpp	
 Entropy	0x0	4	?	unk0	1	0	src/ThirdParty_libjpeg/0x009F9990_FUN_009F9990.cpp	used
 Entropy	0x4	4	?	decode	2	2	src/ThirdParty_libjpeg/0x009F9990_FUN_009F9990.cpp	used
 Entry	0x0	4	?	next	71	65	src/ThirdParty_Scaleform/0x0090B250_FUN_0090B250.cpp	used
-Entry	0x0	4	?	unk0	59	21	src/Core/0x004E79D0_NameEntryPool_ReleaseAllEntries.cpp	used
+Entry	0x0	4	?	unk0	59	21	src/Scripting/ScriptVariableNames.cpp	used
 Entry	0x0	4	int	next	21	20	src/ThirdParty_Scaleform/0x0090BA30_FUN_0090BA30.cpp	used
 Entry	0x0	4	?	key	23	18	src/ThirdParty_Fesl/0x0042A1B0_FUN_0042A1B0.cpp	used
 Entry	0x0	4	?	a	72	16	src/ThirdParty_FaceFX/0x00A0B9E0_FUN_00A0B9E0.cpp	used
@@ -25076,7 +25076,7 @@ Entry	0x0	4	Container*	unk0	1	1	src/ThirdParty_Scaleform/0x009E3900_FUN_009E3900
 Entry	0x0	4	Storage*	unk0	1	1	src/ThirdParty_Scaleform/0x009E4E50_FUN_009E4E50.cpp	used
 Entry	0x0	4	Key	key	1	1	src/ThirdParty_Scaleform/GFxResourceWeakLib.cpp	used
 Entry	0x0	4	int	a	1	0	src/Animation/0x005ABB60_Animation_FindNoCase.cpp	used
-Entry	0x0	4	?	unk0	1	0	src/Core/Entry.cpp	own
+Entry	0x0	4	?	unk0	1	0	src/Scripting/ScriptVariableNames.cpp	own
 Entry	0x0	24	Callbacks	callbacks	1	0	src/ThirdParty_Fesl/0x00427EC0_FUN_00427EC0.cpp	used
 Entry	0x0	40	?	unk0	1	0	src/ThirdParty_Fesl/0x00437C80_FUN_00437C80.cpp	used
 Entry	0x0	136	?	data	2	0	src/ThirdParty_Fesl/0x0043A1C0_FUN_0043A1C0.cpp	used
@@ -25138,7 +25138,7 @@ Entry	0x4	4	unsigned	unk4	2	2	src/ThirdParty_Scaleform/0x0098C160_FUN_0098C160.c
 Entry	0x4	8	Value	value	2	2	src/ThirdParty_Scaleform/0x00993BF0_FUN_00993BF0.cpp	used
 Entry	0x4	4	char[1]	text	2	2	src/ThirdParty_Scaleform/0x009A9220_FUN_009A9220.cpp	used
 Entry	0x4	4	?	count	3	2	src/ThirdParty_Scaleform/0x009D9E80_FUN_009D9E80.cpp	used
-Entry	0x4	4	?	id	3	1	src/Core/0x004E79D0_NameEntryPool_ReleaseAllEntries.cpp	used
+Entry	0x4	4	?	id	3	1	src/Scripting/ScriptVariableNames.cpp	used
 Entry	0x4	68	?	ref	5	1	src/Game/0x007A3C80_CSSubActionHandler_JumpToObject.cpp	used
 Entry	0x4	4	?	key	1	1	src/Game/AppearanceEntry.cpp	base-of-matched
 Entry	0x4	4	unsigned int	state	1	1	src/Input/0x0087D480_InputMapper_AddEntry.cpp	used
@@ -25201,7 +25201,7 @@ Entry	0x4	16	?	value	1	1	src/ThirdParty_Scaleform/0x009DED20_FUN_009DED20.cpp	us
 Entry	0x4	16	const unsigned&	value	1	1	src/ThirdParty_Scaleform/0x009DF1C0_FUN_009DF1C0.cpp	used
 Entry	0x4	4	Entry*	next	1	1	src/ThirdParty_Scaleform/0x009E6D30_FUN_009E6D30.cpp	used
 Entry	0x4	4	int	b	1	0	src/Animation/0x005ABB60_Animation_FindNoCase.cpp	used
-Entry	0x4	4	?	id	1	0	src/Core/Entry.cpp	own
+Entry	0x4	4	?	id	1	0	src/Scripting/ScriptVariableNames.cpp	own
 Entry	0x4	4	?	unk	3	0	src/ThirdParty_Fesl/0x00443D00_FUN_00443D00.cpp	used
 Entry	0x4	4	unsigned	hash	2	0	src/ThirdParty_Scaleform/0x0090BA30_FUN_0090BA30.cpp	used
 Entry	0x4	20	int[5]	unk4	1	0	src/ThirdParty_Scaleform/0x00933AC0_FUN_00933AC0.cpp	used
@@ -25240,7 +25240,7 @@ Entry	0x8	4	?	kind	3	2	src/ThirdParty_Scaleform/0x009A9190_FUN_009A9190.cpp	used
 Entry	0x8	4	?	z	2	2	src/ThirdParty_Scaleform/0x009D5140_FUN_009D5140.cpp	used
 Entry	0x8	4	?	object	2	2	src/ThirdParty_Scaleform/0x009D86C0_FUN_009D86C0.cpp	used
 Entry	0x8	4	?	color	2	2	src/ThirdParty_Scaleform/0x009EC010_FUN_009EC010.cpp	used
-Entry	0x8	4	?	nameCRC	3	1	src/Core/0x004E79D0_NameEntryPool_ReleaseAllEntries.cpp	used
+Entry	0x8	4	?	nameCRC	3	1	src/Scripting/ScriptVariableNames.cpp	used
 Entry	0x8	0	?	refCount	14	1	src/Game/0x006A51C0_CCCreature_GetSyncTreeName.cpp	used
 Entry	0x8	28	?	text	3	1	src/Input/0x0087B970_InputMapper_IsKeyValidForEntry.cpp	used
 Entry	0x8	28	std::wstring	text	1	1	src/Input/0x0087D480_InputMapper_AddEntry.cpp	used
@@ -25283,7 +25283,7 @@ Entry	0x8	20	?	list	1	1	src/ThirdParty_Scaleform/0x009DD630_FUN_009DD630.cpp	use
 Entry	0x8	4	?	vtable	1	1	src/ThirdParty_Scaleform/0x009DFED0_FUN_009DFED0.cpp	used
 Entry	0x8	16	?	q	1	1	src/ThirdParty_Scaleform/0x009E0030_FUN_009E0030.cpp	used
 Entry	0x8	4	?	slope	1	1	src/ThirdParty_Scaleform/0x009E6000_FUN_009E6000.cpp	used
-Entry	0x8	4	?	nameCRC	1	0	src/Core/Entry.cpp	own
+Entry	0x8	4	?	nameCRC	1	0	src/Scripting/ScriptVariableNames.cpp	own
 Entry	0x8	4	?	referenceCount	18	0	src/Game/0x006A51C0_CCCreature_GetSyncTreeName.cpp	used
 Entry	0x8	4	?	referenceCount	3	0	src/Game/AppearanceEntry.cpp	base-of-matched
 Entry	0x8	0	?	refCount	2	0	src/Game/ProjectileEntry.cpp	base-of-matched
@@ -25314,7 +25314,7 @@ Entry	0xC	4	?	resource	2	2	src/ThirdParty_Scaleform/0x00919070_FUN_00919070.cpp	
 Entry	0xC	4	int	refs	2	2	src/ThirdParty_Scaleform/0x009B5C80_FUN_009B5C80.cpp	used
 Entry	0xC	4	?	w	2	2	src/ThirdParty_Scaleform/0x009D5140_FUN_009D5140.cpp	used
 Entry	0xC	4	?	start	2	2	src/ThirdParty_Scaleform/0x009DC0B0_FUN_009DC0B0.cpp	used
-Entry	0xC	28	?	name	1	1	src/Core/Entry.cpp	own
+Entry	0xC	28	?	name	1	1	src/Scripting/ScriptVariableNames.cpp	own
 Entry	0xC	28	wchar_t*	name	1	1	src/Scripting/ScriptVariableKey.cpp	used
 Entry	0xC	4	?	result	1	1	src/ThirdParty_FaceFX/0x00A09060_FUN_00A09060.cpp	used
 Entry	0xC	2	?	id	1	1	src/ThirdParty_FaceFX/0x00A0EA20_FUN_00A0EA20.cpp	used
@@ -25342,7 +25342,7 @@ Entry	0xC	1	?	unkC	1	1	src/ThirdParty_Scaleform/0x009B3B70_FUN_009B3B70.cpp	used
 Entry	0xC	4	?	adjustedStart	1	1	src/ThirdParty_Scaleform/0x009DBF30_FUN_009DBF30.cpp	used
 Entry	0xC	4	Entry*	rowNext	1	1	src/ThirdParty_Scaleform/0x009DF610_FUN_009DF610.cpp	used
 Entry	0xC	4	?	lo	1	1	src/ThirdParty_Scaleform/0x009E7FD0_FUN_009E7FD0.cpp	used
-Entry	0xC	28	?	name	3	0	src/Core/0x004E79D0_NameEntryPool_ReleaseAllEntries.cpp	used
+Entry	0xC	28	?	name	3	0	src/Scripting/ScriptVariableNames.cpp	used
 Entry	0xC	4	unsigned short	unk0C	1	0	src/ThirdParty_FaceFX/0x00A0EE60_FUN_00A0EE60.cpp	used
 Entry	0xC	4	?	unk0C	1	0	src/ThirdParty_FaceFX/0x00A1AB10_FUN_00A1AB10.cpp	used
 Entry	0xC	4	int	unkC	2	0	src/ThirdParty_Scaleform/0x0090DD60_FUN_0090DD60.cpp	used
@@ -25472,12 +25472,12 @@ Entry	0x26	2	?	unk26	1	1	src/ThirdParty_Scaleform/0x009DD2C0_FUN_009DD2C0.cpp	us
 Entry	0x26	2	unsigned short texture, x, width,	unk26	1	0	src/ThirdParty_Scaleform/0x009DF610_FUN_009DF610.cpp	used
 Entry	0x28	4	?	unk28	3	3	src/ThirdParty_FaceFX/0x00A0B9E0_FUN_00A0B9E0.cpp	used
 Entry	0x28	36	?	name	2	2	src/ThirdParty_Fesl/0x0043B390_FUN_0043B390.cpp	used
-Entry	0x28	4	?	next	3	1	src/Core/0x004E79D0_NameEntryPool_ReleaseAllEntries.cpp	used
+Entry	0x28	4	?	next	3	1	src/Scripting/ScriptVariableNames.cpp	used
 Entry	0x28	36	?	unk28	1	1	src/ThirdParty_Fesl/0x00437C80_FUN_00437C80.cpp	used
 Entry	0x28	4	?	value28	1	1	src/ThirdParty_PhysX/0x008BC7E0_FUN_008BC7E0.cpp	used
 Entry	0x28	4	?	value	1	1	src/ThirdParty_Scaleform/0x00991B80_FUN_00991B80.cpp	used
 Entry	0x28	4	?	object	1	1	src/ThirdParty_Scaleform/0x009936E0_FUN_009936E0.cpp	used
-Entry	0x28	4	?	next	1	0	src/Core/Entry.cpp	own
+Entry	0x28	4	?	next	1	0	src/Scripting/ScriptVariableNames.cpp	own
 Entry	0x28	20	?	rest	1	0	src/ThirdParty_Scaleform/0x009F3530_FUN_009F3530.cpp	used
 Entry	0x2C	1	?	length	2	2	src/ThirdParty_Scaleform/0x00991630_FUN_00991630.cpp	used
 Entry	0x2C	1	?	unk2c	1	1	src/ThirdParty_FaceFX/0x00A0B9E0_FUN_00A0B9E0.cpp	used
@@ -45028,7 +45028,7 @@ ManagerWstring	0x18	4	?	capacity	1	0	src/Rendering/0x0052D870_GraphicsStructures
 Map	0x0	12	std::_Tree<unsigned int, Math::VectorUA4f>	map	2	1	src/Core/0x00501F00_Map_Map.cpp	own
 Map	0x0	16	?	map	1	1	src/Core/0x007BD6C0_Map_Map.cpp	own
 Map	0x0	20	?	unk0	2	0	src/Audio/0x005B8890_SoundManager_PickRandomSoundSetEntry.cpp	used
-Map	0x0	16	?	values	4	0	src/Core/0x004E79D0_NameEntryPool_ReleaseAllEntries.cpp	used
+Map	0x0	16	?	values	4	0	src/Scripting/ScriptVariableNames.cpp	used
 Map	0x0	4	int	unk0	6	0	src/Core/0x00501790_Map__Copy_nodes.cpp	own
 Map	0x0	4	int	unk0	3	0	src/Core/0x00502610_Map_operator.cpp	used
 Map	0x4	4	void*	head	3	3	src/Core/0x00501CC0_Map__Tidy.cpp	own
@@ -45044,7 +45044,7 @@ Map	0x10	4	std::vector<void*>	defaultValue	1	1	src/Core/0x00501FA0_Map_Map.cpp	o
 Map	0x10	16	ECBase::ECDynArray<Math::VectorUA4f>	defaultValue	1	1	src/Core/0x005026F0_Map_operator.cpp	used
 Map	0x10	4	DefaultHandle	defaultValue	1	1	src/Core/0x007BD6C0_Map_Map.cpp	own
 Map	0x10	16	int[4]	defaultValue	1	1	src/Rendering/0x005010F0_Map_Map.cpp	own
-Map	0x10	16	?	others	4	0	src/Core/0x004E79D0_NameEntryPool_ReleaseAllEntries.cpp	used
+Map	0x10	16	?	others	4	0	src/Scripting/ScriptVariableNames.cpp	used
 Map	0x10	4	int	defaultValue	1	0	src/Core/0x0050B4D0_Map_ValueOrDefault.cpp	own
 Map	0x10	4	Multithreading::SynchSafePointer	sync	1	0	src/Core/0x007BD760_Map_Map.cpp	own
 Map::It	0x0	4	?	c	1	0	src/Game/0x00A3B1A0_CombatAnimTable_CombatAnimTable.cpp	used
@@ -47254,13 +47254,13 @@ NameBuf	0x18	4	?	cap	1	0	src/Audio/0x005C4910_EclipsePrivate_CContentRenderer_FM
 NameEntry	0x0	4	?	name	1	1	src/ThirdParty_FaceFX/0x00A19AC0_FUN_00A19AC0.cpp	used
 NameEntry	0x4	4	?	unk4	1	0	src/ThirdParty_FaceFX/0x00A19AC0_FUN_00A19AC0.cpp	used
 NameEntry	0x8	4	?	unk8	1	0	src/ThirdParty_FaceFX/0x00A19AC0_FUN_00A19AC0.cpp	used
-NameEntryPool	0x0	16	?	blocks	1	1	src/Core/0x004E7A20_NameEntryPool_NameEntryPool.cpp	own
-NameEntryPool	0x10	16	std::vector<ScriptVariableNames::Entry*>	slots	2	2	src/Core/0x004E78B0_NameEntryPool_ReleaseEntry.cpp	own
-NameEntryPool	0x10	16	std::vector<void*>	names	1	0	src/Core/0x004E7A20_NameEntryPool_NameEntryPool.cpp	own
-NameEntryPool	0x20	4	unsigned int	inUse	2	2	src/Core/0x004E78B0_NameEntryPool_ReleaseEntry.cpp	own
-NameEntryPool	0x20	4	unsigned	inUse	1	0	src/Core/0x004E7A20_NameEntryPool_NameEntryPool.cpp	own
-NameEntryPool	0x24	32	Multithreading::Mutex	mutex	2	1	src/Core/0x004E78B0_NameEntryPool_ReleaseEntry.cpp	own
-NameEntryPool	0x24	32	char[0x20]	mutex	1	0	src/Core/0x004E79D0_NameEntryPool_ReleaseAllEntries.cpp	own
+NameEntryPool	0x0	16	?	blocks	1	1	src/Scripting/ScriptVariableNames.cpp	own
+NameEntryPool	0x10	16	std::vector<ScriptVariableNames::Entry*>	slots	2	2	src/Scripting/ScriptVariableNames.cpp	own
+NameEntryPool	0x10	16	std::vector<void*>	names	1	0	src/Scripting/ScriptVariableNames.cpp	own
+NameEntryPool	0x20	4	unsigned int	inUse	2	2	src/Scripting/ScriptVariableNames.cpp	own
+NameEntryPool	0x20	4	unsigned	inUse	1	0	src/Scripting/ScriptVariableNames.cpp	own
+NameEntryPool	0x24	32	Multithreading::Mutex	mutex	2	1	src/Scripting/ScriptVariableNames.cpp	own
+NameEntryPool	0x24	32	char[0x20]	mutex	1	0	src/Scripting/ScriptVariableNames.cpp	own
 NameHolder	0x0	28	std::wstring	s	1	1	src/GUI/0x0051C760_GuiExternal_FilterKeyboardInput.cpp	used
 NameHolder	0x0	4	OC3Ent::Face::FxName*	name	1	0	src/ThirdParty_FaceFX/0x00A11170_FUN_00A11170.cpp	used
 NameHolder	0x4	28	std::wstring	name	1	1	src/GameModes/0x006DC040_GameModeMovie_Finish.cpp	used
@@ -56848,12 +56848,12 @@ ScriptVariableKey	0x0	4	?	table	2	1	src/Game/0x00751410_CCPlaceable_OnAnimEventP
 ScriptVariableKey	0x0	4	?	table	1	1	src/Scripting/ScriptVariableKey.cpp	own
 ScriptVariableKey	0x4	4	?	mode	2	1	src/Game/0x00751410_CCPlaceable_OnAnimEventProjectileLoad.cpp	used
 ScriptVariableKey	0x4	4	?	mode	1	1	src/Scripting/ScriptVariableKey.cpp	own
-ScriptVariableNames	0x0	16	?	entries	5	1	src/Core/0x004E79D0_NameEntryPool_ReleaseAllEntries.cpp	used
-ScriptVariableNames	0x10	0	?	buckets	4	1	src/Core/0x004E79D0_NameEntryPool_ReleaseAllEntries.cpp	used
-ScriptVariableNames	0x10	16384	?	names	4	1	src/Core/0x004E79D0_NameEntryPool_ReleaseAllEntries.cpp	used
-ScriptVariableNames	0x4010	4	?	unk4010	4	0	src/Core/0x004E79D0_NameEntryPool_ReleaseAllEntries.cpp	used
-ScriptVariableNames	0x4014	32	?	group	4	0	src/Core/0x004E79D0_NameEntryPool_ReleaseAllEntries.cpp	used
-ScriptVariableNames::Entry	0xC	28	std::wstring	name	1	0	src/Core/0x004E78B0_NameEntryPool_ReleaseEntry.cpp	used
+ScriptVariableNames	0x0	16	?	entries	5	1	src/Scripting/ScriptVariableNames.cpp	used
+ScriptVariableNames	0x10	0	?	buckets	4	1	src/Scripting/ScriptVariableNames.cpp	used
+ScriptVariableNames	0x10	16384	?	names	4	1	src/Scripting/ScriptVariableNames.cpp	used
+ScriptVariableNames	0x4010	4	?	unk4010	4	0	src/Scripting/ScriptVariableNames.cpp	used
+ScriptVariableNames	0x4014	32	?	group	4	0	src/Scripting/ScriptVariableNames.cpp	used
+ScriptVariableNames::Entry	0xC	28	std::wstring	name	1	0	src/Scripting/ScriptVariableNames.cpp	used
 ScriptVariableTable	0x0	212	?	unk0	1	0	src/Game/0x00699670_CCObject_CCObject.cpp	used
 ScriptVars	0x0	208	?	elems	1	0	src/Game/0x007515D0_CCObject_CCObject_constCCObject.cpp	used
 ScriptVars	0xD0	4	int	field_0xd0	1	0	src/Game/0x007515D0_CCObject_CCObject_constCCObject.cpp	used
@@ -70549,7 +70549,7 @@ netent	0x0	4	?	n_name	2292	0	src/AI/0x00649A40_ClientAIMaster_ClientAIMaster.cpp
 netent	0x4	4	?	n_aliases	2292	0	src/AI/0x00649A40_ClientAIMaster_ClientAIMaster.cpp	used
 netent	0x8	4	?	n_addrtype	2292	0	src/AI/0x00649A40_ClientAIMaster_ClientAIMaster.cpp	used
 netent	0xC	4	?	n_net	2292	0	src/AI/0x00649A40_ClientAIMaster_ClientAIMaster.cpp	used
-node	0x0	4	?	next	4	1	src/Core/0x004E79D0_NameEntryPool_ReleaseAllEntries.cpp	used
+node	0x0	4	?	next	4	1	src/Scripting/ScriptVariableNames.cpp	used
 node	0x0	4	?	first	2	1	src/Online/0x0048CE60_OnlineFeatures_OnlineFeatures.cpp	used
 pcmwaveformat_tag	0x0	14	?	wf	2292	0	src/AI/0x00649A40_ClientAIMaster_ClientAIMaster.cpp	used
 pcmwaveformat_tag	0xE	2	?	wBitsPerSample	2292	0	src/AI/0x00649A40_ClientAIMaster_ClientAIMaster.cpp	used
@@ -75938,7 +75938,7 @@ wstring	0xC	4	?	c	1	0	src/Messaging/AddInStatusMessage.cpp	used
 wstring	0x10	4	?	size	4	2	src/Messaging/ShowItemExamineMessage.cpp	used
 wstring	0x10	4	?	unk10	7	0	src/GameModes/0x006C5200_GameModeLoading_ReleaseGraphicsCaches.cpp	used
 wstring	0x14	4	?	size	506	63	src/AI/0x007AD190_PartyTactics_RegisterHandler_DirtyPresetMessage.cpp	used
-wstring	0x14	4	?	length	44	9	src/Core/0x004E79D0_NameEntryPool_ReleaseAllEntries.cpp	used
+wstring	0x14	4	?	length	44	9	src/Scripting/ScriptVariableNames.cpp	used
 wstring	0x14	4	unsigned int	size	4	3	src/Animation/0x00A39430_AnimClip_AnimClip.cpp	used
 wstring	0x14	4	int	size	10	2	src/Audio/0x005BE390_FMODFileSeekCallback.cpp	used
 wstring	0x14	4	?	unk14	16	1	src/AI/0x00760980_PartyFollow_ShouldMove.cpp	used
