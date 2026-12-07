@@ -47,7 +47,7 @@ struct __declspec(align(16)) AlignedWaypoint
     Vector3 point;
     __forceinline explicit AlignedWaypoint(Vector3 &source)
     {
-        point.CopyXYZ(&source);
+        point.CopyXYZ(&source.x);
     }
     __forceinline const float *Coordinates() const
     {
