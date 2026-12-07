@@ -72,7 +72,7 @@ int ScriptDebugger::ReadInt(int *pos, unsigned int *out)
     {
         unsigned int b2 = *(const unsigned short *)(buf08 + *pos + 2) & 0xff;
         unsigned int v = b2;
-        v += ((unsigned int)(int)((signed char *)buf08)[*pos + 1]) << 8;
+        v += ((unsigned int)(int)static_cast<signed char>(buf08[*pos + 1])) << 8;
         v = (v << 8) + buf08[*pos + 3];
         v = (v << 8) + buf08[*pos + 4];
         *out = v;
@@ -86,12 +86,12 @@ int ScriptDebugger::ReadInt(int *pos, unsigned int *out)
 int ScriptDebugger::ReadString(int *pos, ECBase::ECString *out)
 {
     int result = 0;
-    if (((char *)buf08)[*pos] == 's')
+    if (static_cast<char>(buf08[*pos]) == 's')
     {
-        unsigned length = static_cast<unsigned>(((char *)buf08)[*pos + 1]);
-        length = (length << 8) + (((char *)buf08)[*pos + 2] & 0xff);
-        length = (length << 8) + (((char *)buf08)[*pos + 3] & 0xff);
-        length = (length << 8) + (((char *)buf08)[*pos + 4] & 0xff);
+        unsigned length = static_cast<unsigned>(static_cast<char>(buf08[*pos + 1]));
+        length = (length << 8) + (static_cast<char>(buf08[*pos + 2]) & 0xff);
+        length = (length << 8) + (static_cast<char>(buf08[*pos + 3]) & 0xff);
+        length = (length << 8) + (static_cast<char>(buf08[*pos + 4]) & 0xff);
         *pos += 5;
         ECBase::ECString &(ECBase::ECString::*copy)(const ECBase::ECString &) = &ECBase::ECString::operator=;
         (out->*copy)(ECBase::ECString((char *)buf08 + *pos, length));
@@ -1409,19 +1409,19 @@ int ScriptDebugger::ResumeExecution(unsigned int mode)
 int ScriptDebugger::ProcessCommand(int *pos)
 {
     int offset = *pos;
-    if (((char *)buf08)[*pos] == 'D')
+    if (static_cast<char>(buf08[*pos]) == 'D')
     {
-        if (((char *)buf08)[*pos + 1] == '0' && ((char *)buf08)[*pos + 2] == 'X' && ((char *)buf08)[*pos + 3] == 'e')
+        if (static_cast<char>(buf08[*pos + 1]) == '0' && static_cast<char>(buf08[*pos + 2]) == 'X' && static_cast<char>(buf08[*pos + 3]) == 'e')
         {
             *pos += 4;
             return 0;
         }
-        if (((char *)buf08)[*pos + 1] == '2' && ((char *)buf08)[*pos + 2] == 'F')
+        if (static_cast<char>(buf08[*pos + 1]) == '2' && static_cast<char>(buf08[*pos + 2]) == 'F')
         {
             *pos += 3;
             _ReadWriteBarrier();
             unsigned int frame;
-            if (ReadInt(pos, &frame) == 1 && ((char *)buf08)[*pos] == 'e')
+            if (ReadInt(pos, &frame) == 1 && static_cast<char>(buf08[*pos]) == 'e')
             {
                 *pos = *pos + 1;
                 _ReadWriteBarrier();
@@ -1430,11 +1430,11 @@ int ScriptDebugger::ProcessCommand(int *pos)
             }
         }
         offset = *pos;
-        if (((char *)buf08)[offset + 1] == '3' && ((char *)buf08)[offset + 2] == 'F')
+        if (static_cast<char>(buf08[offset + 1]) == '3' && static_cast<char>(buf08[offset + 2]) == 'F')
         {
             *pos = offset + 3;
             ECBase::ECString s;
-            if (ReadString(pos, &s) == 1 && ((char *)buf08)[*pos] == 'e')
+            if (ReadString(pos, &s) == 1 && static_cast<char>(buf08[*pos]) == 'e')
             {
                 *pos = *pos + 1;
                 ToggleExpanded(s);
