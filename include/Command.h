@@ -26,7 +26,7 @@ class Command
     Command();
     Command(const Command &source);
     Command *CopyFrom(const Command *source);
-    void FreeData();
+    ~Command();
     void SetSequence(unsigned short sequence);
     void SetType(unsigned char t);
     int operator==(const Command &other) const;

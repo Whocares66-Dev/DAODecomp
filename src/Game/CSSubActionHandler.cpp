@@ -3216,29 +3216,7 @@ int CSSubActionHandler::Execute(void *owner, SubAction *subAction)
     return result;
 }
 
-// FUNCTION: 0x007A73F0
-template <> void ChunkPool<SubAction>::ReleaseAll()
-{
-    unsigned int i = 0;
-    if (usedCount > 0)
-    {
-        do
-        {
-            SubAction **ref;
-            if (i < records.Count())
-            {
-                ref = records.RawFirst() + i;
-            }
-            else
-            {
-                ref = &ECBase::ECDynArray<SubAction *>::s_default;
-            }
-            Release(ref);
-            ++i;
-        } while (i < usedCount);
-    }
-    usedCount = 0;
-}
+// FUNCTION: 0x007A73F0 ChunkPool<SubAction>::ReleaseAll
 
 int __cdecl GetAbilityType(unsigned int ability, int hint);
 
@@ -3347,15 +3325,7 @@ int CSSubActionHandler::UseAbility(SubAction *subAction, CCObject *owner)
 }
 
 // From src/Game/0x007A7840_SubActionPool_SubActionPool.cpp
-// FUNCTION: 0x007A7840
-template <> ChunkPool<SubAction>::~ChunkPool()
-{
-    ReleaseAll();
-    for (unsigned int i = 0; i < chunks.size(); ++i)
-    {
-        ::operator delete(chunks[i]);
-    }
-}
+// FUNCTION: 0x007A7840 ChunkPool<SubAction>::~ChunkPool
 
 // FUNCTION: 0x007A78F0
 int CSSubActionHandler::UseObject(SubAction *subAction, CCObject *owner)
@@ -4047,14 +4017,7 @@ int CSSubActionHandler::MoveUpdate(CCCreature *__restrict creature, CDataArrays 
 }
 
 // From src/Game/0x007A98C0_SubActionPool_SubActionPool.cpp
-// FUNCTION: 0x007A98C0
-template <> ChunkPool<SubAction>::ChunkPool(unsigned int count) : chunks(0), records(0), usedCount(0), mutex(false, 0)
-{
-    if (count > 0)
-    {
-        Grow(count);
-    }
-}
+// FUNCTION: 0x007A98C0 ChunkPool<SubAction>::ChunkPool
 
 // FUNCTION: 0x007A99B0
 int CSSubActionHandler::MoveToLocation(SubAction *subAction, CCObject *owner)

@@ -4,7 +4,6 @@
 #include "PCH/WorldPCH.h"
 #include "SmartData/Attribute.h"
 
-template <> ECBase::ECString *SmartData::Attribute<ECBase::ECString>::GetValueAddress();
 
 #include "dao_vc8_intrin.h"
 #include <windows.h>

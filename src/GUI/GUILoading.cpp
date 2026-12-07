@@ -73,7 +73,7 @@ GUI::GUIFadeToBlackLoading::~GUIFadeToBlackLoading()
 }
 
 // FUNCTION: 0x007281B0
-bool GUI::GUIFadeToBlackLoading::HandleMessage_FadeCompleteMessage(const FadeCompleteMessage &)
+bool GUI::GUIFadeToBlackLoading::HandleMessage(const FadeCompleteMessage &)
 {
     fadeComplete = true;
     return true;
@@ -83,16 +83,6 @@ namespace Messages
 {
 namespace Private
 {
-typedef MemberFunctionMessageHandler<GUI::GUIFadeToBlackLoading, FadeCompleteMessage,
-                                     &GUI::GUIFadeToBlackLoading::HandleMessage>
-    FadeHandler;
-
-template <> inline FadeHandler::MemberFunctionMessageHandler()
-{
-    typedef bool (GUI::GUIFadeToBlackLoading::*Callback)(const FadeCompleteMessage &);
-    Callback callback = &GUI::GUIFadeToBlackLoading::HandleMessage_FadeCompleteMessage;
-    memcpy(&handlerFn, &callback, sizeof(callback));
-}
 
 } // namespace Private
 
@@ -237,23 +227,6 @@ GUI::GUICustomLoading::~GUICustomLoading()
 {
 }
 
-// FUNCTION: 0x007287C0
-void GUI::GUIFadeToBlackLoading::RegisterHandler_FadeCompleteMessage()
-{
-    Messages::Private::FadeHandler *handler = new Messages::Private::FadeHandler;
-    if ((FadeCompleteMessage::GetType::s_guard & 1) == 0)
-    {
-        FadeCompleteMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        FadeCompleteMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    reinterpret_cast<MessageRegistry *>(this)->Register(StaticClassInfo(), &FadeCompleteMessage::s_classInfo, handler);
-}
-
 // FUNCTION: 0x00728850
 SmartData::SmartObject *GUI::GUILoading::Clone()
 {
@@ -305,10 +278,13 @@ GUI::GUICustomLoading::GUICustomLoading()
 }
 
 // FUNCTION: 0x00728DB0
+// FUNCTION: 0x007287C0 MessageRegistry::RegisterHandler<GUI::GUIFadeToBlackLoading,FadeCompleteMessage,{GUI::GUIFadeToBlackLoading::HandleMessage,0}>
+
 void GUI::GUIFadeToBlackLoading::RegisterMessageHandlers()
 {
-    GUIFadeToBlackLoading *self = reinterpret_cast<GUIFadeToBlackLoading *>(MessageRegistry::Get());
-    self->RegisterHandler_FadeCompleteMessage();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::GUIFadeToBlackLoading, FadeCompleteMessage,
+                          &GUI::GUIFadeToBlackLoading::HandleMessage>();
 }
 
 // FUNCTION: 0x00728DC0

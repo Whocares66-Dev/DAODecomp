@@ -209,11 +209,6 @@ typedef ImageTextMap::Map::_Mybase ImageTextTree;
 // FUNCTION: 0x004E2F50 std::_Tree<ECBase::ECString>::find
 template ImageTextTree::iterator ImageTextTree::find(const key_type &key);
 
-template <> inline __declspec(noinline) bool SmartData::Attribute<bool>::Get() const throw()
-{
-    return this->value;
-}
-
 // The image-text lookup adds a found flag to the checked tree iterator.
 // FUNCTION: 0x004E2FD0 WStringMap<ECBase::ECString>::Find
 template ImageTextMap::FindResult ImageTextMap::Find(const ECBase::ECString &key);

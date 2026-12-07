@@ -429,11 +429,6 @@ static __forceinline void AssignStored(PartyStoredItem &to, StoredValue from)
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
 
-template <> inline __declspec(noinline) bool SmartData::Attribute<bool>::Get() const throw()
-{
-    return this->value;
-}
-
 struct InventoryFlagsLoadGuard
 {
     unsigned int saved;

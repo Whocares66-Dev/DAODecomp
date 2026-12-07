@@ -105,15 +105,6 @@ inline Messages::Private::MessageHandler::MessageHandler()
 {
 }
 
-typedef Messages::Private::MemberFunctionMessageHandler<GameModeController, Messages::GameMessage,
-                                                        &GameModeController::HandleMessage>
-    Handler;
-
-template <> inline Handler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GameModeController::HandleMessage_GameMessage);
-}
-
 static __forceinline void ClearToken(const ECBase::ECString &name)
 {
     SmartData::TokenManager *manager = SmartData::TokenManager::Get();
@@ -139,9 +130,9 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 
 // From src/GameModes/0x0063FE70_GameModeController_HandleMessage_RawInputMessage.cpp
 // FUNCTION: 0x0063FE70
-void GameModeController::HandleMessage_RawInputMessage(void *msg)
+bool GameModeController::HandleMessage(const RawInputMessage &msg)
 {
-    Messages::Send(static_cast<Messages::Message *>(msg), Eclipse::GroupedInputMappings::Get());
+    return Messages::Send(const_cast<RawInputMessage *>(&msg), Eclipse::GroupedInputMappings::Get());
 }
 
 // From src/Messaging/0x0063FE90_UserTogglePauseMessage_GetType.cpp
@@ -239,7 +230,7 @@ bool GameModeController::IsLoading()
 // From
 // src/GameModes/0x00640080_GameModeController_HandleMessage_GameMessage.cpp
 // FUNCTION: 0x00640080
-bool GameModeController::HandleMessage_GameMessage(const ::Messages::GameMessage &messageRef)
+bool GameModeController::HandleMessage(const ::Messages::GameMessage &messageRef)
 {
     Messages::Message *msg = const_cast<Messages::Message *>(static_cast<const Messages::Message *>(&messageRef));
     IGUISystem *gui = g_clientExoApp->guiSystem;
@@ -256,7 +247,14 @@ bool GameModeController::HandleMessage_GameMessage(const ::Messages::GameMessage
 }
 
 // FUNCTION: 0x006400C0
-bool GameModeCharGen::HandleMessage_ExitToStartMenuMessage(const ::ExitToStartMenuMessage &)
+bool GameModeCharGen::HandleMessage(const ::ExitToStartMenuMessage &)
+{
+    g_clientExoApp->ReturnToStartMenu(0);
+    return true;
+}
+
+// identical body: the linker folds it with GameModeCharGen's handler above (0x006400C0)
+bool GameModeController::HandleMessage(const ::ShutDownToStartMenuMessage &)
 {
     g_clientExoApp->ReturnToStartMenu(0);
     return true;
@@ -270,7 +268,7 @@ bool GameModeCharGen::RunsWorld()
 
 // From src/GameModes/0x006400E0_GameModeController_HandleMessage_GUIMessage.cpp
 // FUNCTION: 0x006400E0
-bool GameModeController::HandleMessage_GUIMessage(const ::GUI::GUIMessage &message)
+bool GameModeController::HandleMessage(const ::GUI::GUIMessage &message)
 {
     IGUISystem *gui = g_clientExoApp->guiSystem;
     return Messages::Send((Messages::Message *)&message, (Messages::MessageReceiver *)gui);
@@ -279,7 +277,7 @@ bool GameModeController::HandleMessage_GUIMessage(const ::GUI::GUIMessage &messa
 // From
 // src/GameModes/0x00640100_GameModeController_HandleMessage_PauseMessage.cpp
 // FUNCTION: 0x00640100
-bool GameModeController::HandleMessage_PauseMessage(const ::PauseMessage &message)
+bool GameModeController::HandleMessage(const ::PauseMessage &message)
 {
     g_clientExoApp->SetPaused(true, false);
     return true;
@@ -288,7 +286,7 @@ bool GameModeController::HandleMessage_PauseMessage(const ::PauseMessage &messag
 // From
 // src/GameModes/0x00640120_GameModeController_HandleMessage_UnpauseMessage.cpp
 // FUNCTION: 0x00640120
-bool GameModeController::HandleMessage_UnpauseMessage(const ::UnpauseMessage &message)
+bool GameModeController::HandleMessage(const ::UnpauseMessage &message)
 {
     g_clientExoApp->SetPaused(0, 0);
     return true;
@@ -297,7 +295,14 @@ bool GameModeController::HandleMessage_UnpauseMessage(const ::UnpauseMessage &me
 // From
 // src/GameModes/0x00640140_GameModeController_HandleMessage_LoadGameMessage.cpp
 // FUNCTION: 0x00640140
-bool GameModeController::HandleMessage_LoadGameMessage(const ::LoadGameMessage &message)
+bool GameModeController::HandleMessage(const ::LoadGameMessage &message)
+{
+    SaveLoadProxy *proxy = g_clientExoApp->saveLoadProxy;
+    return Messages::Send((Messages::Message *)&message, (Messages::MessageReceiver *)proxy);
+}
+
+// identical body: folded with the handler above (0x00640140)
+bool GameModeController::HandleMessage(const ::SaveGameMessage &message)
 {
     SaveLoadProxy *proxy = g_clientExoApp->saveLoadProxy;
     return Messages::Send((Messages::Message *)&message, (Messages::MessageReceiver *)proxy);
@@ -306,7 +311,18 @@ bool GameModeController::HandleMessage_LoadGameMessage(const ::LoadGameMessage &
 // From
 // src/GameModes/0x00640160_GameModeController_HandleMessage_SelectNextCharacterMessage.cpp
 // FUNCTION: 0x00640160
-bool GameModeController::HandleMessage_SelectNextCharacterMessage(const ::SelectNextCharacterMessage &message)
+bool GameModeController::HandleMessage(const ::SelectNextCharacterMessage &message)
+{
+    bool handled = Messages::Send((Messages::Message *)&message, (Messages::MessageReceiver *)currentModeObject);
+    if (handled || currentModeObject == 0)
+    {
+        return handled;
+    }
+    return Messages::Send((Messages::Message *)&message, (Messages::MessageReceiver *)g_clientExoApp->GetGUISystem());
+}
+
+// identical body: folded with the handler above (0x00640160)
+bool GameModeController::HandleMessage(const ::SelectPreviousCharacterMessage &message)
 {
     bool handled = Messages::Send((Messages::Message *)&message, (Messages::MessageReceiver *)currentModeObject);
     if (handled || currentModeObject == 0)
@@ -319,9 +335,8 @@ bool GameModeController::HandleMessage_SelectNextCharacterMessage(const ::Select
 // From
 // src/GameModes/0x006401A0_GameModeController_HandleMessage_OpenConsoleMessage.cpp
 // FUNCTION: 0x006401A0
-bool GameModeController::HandleMessage_OpenConsoleMessage(void *message_)
+bool GameModeController::HandleMessage(const OpenConsoleMessage &message)
 {
-    const ::OpenConsoleMessage &message = *(const ::OpenConsoleMessage *)message_;
     if (EclipseGame::Get() != 0)
     {
         if (EclipseGame::Get()->IsConsoleEnabled() == false)
@@ -418,7 +433,7 @@ bool GameModeController::HasLoadingRequest()
 // From
 // src/GameModes/0x006403C0_GameModeController_HandleMessage_UserTogglePauseMessage.cpp
 // FUNCTION: 0x006403C0
-bool GameModeController::HandleMessage_UserTogglePauseMessage(void *msg)
+bool GameModeController::HandleMessage(const UserTogglePauseMessage &msg)
 {
     CClientExoApp *app = g_clientExoApp;
     app->SetPaused(!app->pausedFlag.Get(), true);
@@ -483,323 +498,6 @@ void GameModeController::ShowRoofsForScene(bool restore)
                 placeable->UpdateDoorCollision(collision);
         }
     }
-}
-
-// From
-// src/GameModes/0x006404F0_GameModeController_RegisterHandler_GameMessage.cpp
-// FUNCTION: 0x006404F0
-void GameModeController::RegisterHandler_GameMessage()
-{
-    Handler *h = new Handler();
-    if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-    {
-        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &Messages::GameMessage::s_classInfo, h);
-}
-
-// From
-// src/GameModes/0x00640550_GameModeController_RegisterHandler_ShutDownToStartMenuMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GameModeController, ShutDownToStartMenuMessage,
-                                                        &GameModeController::HandleMessage>
-    Handler_0x00640550;
-
-template <> inline Handler_0x00640550::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GameModeCharGen::HandleMessage_ExitToStartMenuMessage);
-}
-
-// FUNCTION: 0x00640550
-void GameModeController::RegisterHandler_ShutDownToStartMenuMessage()
-{
-    Handler_0x00640550 *h = new Handler_0x00640550();
-    if ((ShutDownToStartMenuMessage::GetType::s_guard & 1) == 0)
-    {
-        ShutDownToStartMenuMessage::GetType::s_guard = ShutDownToStartMenuMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        ShutDownToStartMenuMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &ShutDownToStartMenuMessage::s_classInfo, h);
-}
-
-// From
-// src/GameModes/0x006405D0_GameModeController_RegisterHandler_GUIMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GameModeController, GUI::GUIMessage,
-                                                        &GameModeController::HandleMessage>
-    Handler_0x006405D0;
-
-template <> inline Handler_0x006405D0::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GameModeController::HandleMessage_GUIMessage);
-}
-
-// FUNCTION: 0x006405D0
-void GameModeController::RegisterHandler_GUIMessage()
-{
-    Handler_0x006405D0 *h = new Handler_0x006405D0();
-    if ((GUI::GUIMessage::GetType::s_guard & 1) == 0)
-    {
-        GUI::GUIMessage::GetType::s_guard = GUI::GUIMessage::GetType::s_guard | 1;
-        GUI::GUIMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &GUI::GUIMessage::s_classInfo, h);
-}
-
-// From
-// src/GameModes/0x00640630_GameModeController_RegisterHandler_OpenConsoleMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GameModeController, OpenConsoleMessage,
-                                                        &GameModeController::HandleMessage>
-    Handler_0x00640630;
-
-template <> inline Handler_0x00640630::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GameModeController::HandleMessage_OpenConsoleMessage);
-}
-
-// FUNCTION: 0x00640630
-void GameModeController::RegisterHandler_OpenConsoleMessage()
-{
-    Handler_0x00640630 *h = new Handler_0x00640630();
-    if ((OpenConsoleMessage::GetType::s_guard & 1) == 0)
-    {
-        OpenConsoleMessage::GetType::s_guard = OpenConsoleMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        OpenConsoleMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &OpenConsoleMessage::s_classInfo, h);
-}
-
-// From
-// src/GameModes/0x006406B0_GameModeController_RegisterHandler_PauseMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GameModeController, PauseMessage,
-                                                        &GameModeController::HandleMessage>
-    Handler_0x006406B0;
-
-template <> inline Handler_0x006406B0::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GameModeController::HandleMessage_PauseMessage);
-}
-
-// FUNCTION: 0x006406B0
-void GameModeController::RegisterHandler_PauseMessage()
-{
-    Handler_0x006406B0 *h = new Handler_0x006406B0();
-    if ((PauseMessage::GetType::s_guard & 1) == 0)
-    {
-        PauseMessage::GetType::s_guard = PauseMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        PauseMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &PauseMessage::s_classInfo, h);
-}
-
-// From
-// src/GameModes/0x00640730_GameModeController_RegisterHandler_UnpauseMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GameModeController, UnpauseMessage,
-                                                        &GameModeController::HandleMessage>
-    Handler_0x00640730;
-
-template <> inline Handler_0x00640730::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GameModeController::HandleMessage_UnpauseMessage);
-}
-
-// FUNCTION: 0x00640730
-void GameModeController::RegisterHandler_UnpauseMessage()
-{
-    Handler_0x00640730 *h = new Handler_0x00640730();
-    if ((UnpauseMessage::GetType::s_guard & 1) == 0)
-    {
-        UnpauseMessage::GetType::s_guard = UnpauseMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        UnpauseMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &UnpauseMessage::s_classInfo, h);
-}
-
-// From
-// src/GameModes/0x006407B0_GameModeController_RegisterHandler_UserTogglePauseMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GameModeController, UserTogglePauseMessage,
-                                                        &GameModeController::HandleMessage>
-    Handler_0x006407B0;
-
-template <> inline Handler_0x006407B0::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GameModeController::HandleMessage_UserTogglePauseMessage);
-}
-
-// FUNCTION: 0x006407B0
-void GameModeController::RegisterHandler_UserTogglePauseMessage()
-{
-    Handler_0x006407B0 *h = new Handler_0x006407B0();
-    if ((UserTogglePauseMessage::GetType::s_guard & 1) == 0)
-    {
-        UserTogglePauseMessage::GetType::s_guard = UserTogglePauseMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        UserTogglePauseMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &UserTogglePauseMessage::s_classInfo, h);
-}
-
-// From
-// src/GameModes/0x00640830_GameModeController_RegisterHandler_SaveGameMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GameModeController, SaveGameMessage,
-                                                        &GameModeController::HandleMessage>
-    Handler_0x00640830;
-
-template <> inline Handler_0x00640830::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GameModeController::HandleMessage_LoadGameMessage);
-}
-
-// FUNCTION: 0x00640830
-void GameModeController::RegisterHandler_SaveGameMessage()
-{
-    Handler_0x00640830 *h = new Handler_0x00640830();
-    if ((SaveGameMessage::GetType::s_guard & 1) == 0)
-    {
-        SaveGameMessage::GetType::s_guard = SaveGameMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        SaveGameMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &SaveGameMessage::s_classInfo, h);
-}
-
-// From
-// src/GameModes/0x006408B0_GameModeController_RegisterHandler_LoadGameMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GameModeController, LoadGameMessage,
-                                                        &GameModeController::HandleMessage>
-    Handler_0x006408B0;
-
-template <> inline Handler_0x006408B0::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GameModeController::HandleMessage_LoadGameMessage);
-}
-
-// FUNCTION: 0x006408B0
-void GameModeController::RegisterHandler_LoadGameMessage()
-{
-    Handler_0x006408B0 *h = new Handler_0x006408B0();
-    if ((LoadGameMessage::GetType::s_guard & 1) == 0)
-    {
-        LoadGameMessage::GetType::s_guard = LoadGameMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        LoadGameMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &LoadGameMessage::s_classInfo, h);
-}
-
-// From
-// src/GameModes/0x00640930_GameModeController_RegisterHandler_SelectNextCharacterMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GameModeController, SelectNextCharacterMessage,
-                                                        &GameModeController::HandleMessage>
-    Handler_0x00640930;
-
-template <> inline Handler_0x00640930::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GameModeController::HandleMessage_SelectNextCharacterMessage);
-}
-
-// FUNCTION: 0x00640930
-void GameModeController::RegisterHandler_SelectNextCharacterMessage()
-{
-    Handler_0x00640930 *h = new Handler_0x00640930();
-    if ((SelectNextCharacterMessage::GetType::s_guard & 1) == 0)
-    {
-        SelectNextCharacterMessage::GetType::s_guard = SelectNextCharacterMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        SelectNextCharacterMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &SelectNextCharacterMessage::s_classInfo, h);
-}
-
-// From
-// src/GameModes/0x006409B0_GameModeController_RegisterHandler_SelectPreviousCharacterMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GameModeController, SelectPreviousCharacterMessage,
-                                                        &GameModeController::HandleMessage>
-    Handler_0x006409B0;
-
-template <> inline Handler_0x006409B0::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GameModeController::HandleMessage_SelectNextCharacterMessage);
-}
-
-// FUNCTION: 0x006409B0
-void GameModeController::RegisterHandler_SelectPreviousCharacterMessage()
-{
-    Handler_0x006409B0 *h = new Handler_0x006409B0();
-    if ((SelectPreviousCharacterMessage::GetType::s_guard & 1) == 0)
-    {
-        SelectPreviousCharacterMessage::GetType::s_guard = SelectPreviousCharacterMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        SelectPreviousCharacterMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &SelectPreviousCharacterMessage::s_classInfo, h);
-}
-
-// From
-// src/GameModes/0x00640A30_GameModeController_RegisterHandler_RawInputMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GameModeController, RawInputMessage,
-                                                        &GameModeController::HandleMessage>
-    Handler_0x00640A30;
-
-template <> inline Handler_0x00640A30::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GameModeController::HandleMessage_RawInputMessage);
-}
-
-// FUNCTION: 0x00640A30
-void GameModeController::RegisterHandler_RawInputMessage()
-{
-    Handler_0x00640A30 *h = new Handler_0x00640A30();
-    if ((RawInputMessage::GetType::s_guard & 1) == 0)
-    {
-        RawInputMessage::GetType::s_guard = RawInputMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        RawInputMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &RawInputMessage::s_classInfo, h);
 }
 
 // From src/GameModes/0x00640B50_GameModeController_GameModeController.cpp
@@ -1070,7 +768,7 @@ void GameModeController::SetGameMode(int mode, int force, GameModeData *data)
 // From
 // src/GameModes/0x006416E0_GameModeController_HandleMessage_SetGameModeMessage.cpp
 // FUNCTION: 0x006416E0
-bool GameModeController::HandleMessage_SetGameModeMessage(const ::SetGameModeMessage &messageRef)
+bool GameModeController::HandleMessage(const ::SetGameModeMessage &messageRef)
 {
     SetGameMode(messageRef.gameMode, 0, 0);
     return true;
@@ -1107,34 +805,6 @@ void GameModeController::ClearRequests()
 SmartData::SmartObject *GameModeController::Clone()
 {
     return new GameModeController(*this);
-}
-
-// From
-// src/GameModes/0x006417F0_GameModeController_RegisterHandler_SetGameModeMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GameModeController, SetGameModeMessage,
-                                                        &GameModeController::HandleMessage>
-    Handler_0x006417F0;
-
-template <> inline Handler_0x006417F0::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GameModeController::HandleMessage_SetGameModeMessage);
-}
-
-// FUNCTION: 0x006417F0
-void GameModeController::RegisterHandler_SetGameModeMessage()
-{
-    Handler_0x006417F0 *h = new Handler_0x006417F0();
-    if ((SetGameModeMessage::GetType::s_guard & 1) == 0)
-    {
-        SetGameModeMessage::GetType::s_guard = SetGameModeMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        SetGameModeMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &SetGameModeMessage::s_classInfo, h);
 }
 
 // A game mode's number, read through an inline accessor.
@@ -1382,7 +1052,7 @@ static __forceinline const ECBase::ECString &FindAlias(const ECBase::ECString &k
 }
 
 // FUNCTION: 0x00642050
-bool GameModeController::HandleMessage_TakeScreenshotMessage(const TakeScreenshotMessage &msg)
+bool GameModeController::HandleMessage(const TakeScreenshotMessage &msg)
 {
     unsigned event = 0;
     ECBase::ECString path(FindAlias(L"SCREENSHOTS_USER"));
@@ -1461,66 +1131,60 @@ bool GameModeController::HandleMessage_TakeScreenshotMessage(const TakeScreensho
     return true;
 }
 
-// From
-// src/GameModes/0x00642A50_GameModeController_RegisterHandler_TakeScreenshotMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GameModeController, TakeScreenshotMessage,
-                                                        &GameModeController::HandleMessage>
-    Handler_0x00642A50;
-
-template <> inline Handler_0x00642A50::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GameModeController::HandleMessage_TakeScreenshotMessage);
-}
-
-// FUNCTION: 0x00642A50
-void GameModeController::RegisterHandler_TakeScreenshotMessage()
-{
-    Handler_0x00642A50 *h = new Handler_0x00642A50();
-    if ((TakeScreenshotMessage::GetType::s_guard & 1) == 0)
-    {
-        TakeScreenshotMessage::GetType::s_guard = TakeScreenshotMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        TakeScreenshotMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &TakeScreenshotMessage::s_classInfo, h);
-}
-
 // From src/GameModes/0x00642AD0_GameModeController_RegisterMessageHandlers.cpp
 // FUNCTION: 0x00642AD0
+// FUNCTION: 0x006404F0 MessageRegistry::RegisterHandler<GameModeController,Messages::GameMessage,{GameModeController::HandleMessage,0}>
+
+// FUNCTION: 0x00640550 MessageRegistry::RegisterHandler<GameModeController,ShutDownToStartMenuMessage,{GameModeController::HandleMessage,0}>
+
+// FUNCTION: 0x006405D0 MessageRegistry::RegisterHandler<GameModeController,GUI::GUIMessage,{GameModeController::HandleMessage,0}>
+
+// FUNCTION: 0x00640630 MessageRegistry::RegisterHandler<GameModeController,OpenConsoleMessage,{GameModeController::HandleMessage,0}>
+
+// FUNCTION: 0x006406B0 MessageRegistry::RegisterHandler<GameModeController,PauseMessage,{GameModeController::HandleMessage,0}>
+
+// FUNCTION: 0x00640730 MessageRegistry::RegisterHandler<GameModeController,UnpauseMessage,{GameModeController::HandleMessage,0}>
+
+// FUNCTION: 0x006407B0 MessageRegistry::RegisterHandler<GameModeController,UserTogglePauseMessage,{GameModeController::HandleMessage,0}>
+
+// FUNCTION: 0x00640830 MessageRegistry::RegisterHandler<GameModeController,SaveGameMessage,{GameModeController::HandleMessage,0}>
+
+// FUNCTION: 0x006408B0 MessageRegistry::RegisterHandler<GameModeController,LoadGameMessage,{GameModeController::HandleMessage,0}>
+
+// FUNCTION: 0x00640930 MessageRegistry::RegisterHandler<GameModeController,SelectNextCharacterMessage,{GameModeController::HandleMessage,0}>
+
+// FUNCTION: 0x006409B0 MessageRegistry::RegisterHandler<GameModeController,SelectPreviousCharacterMessage,{GameModeController::HandleMessage,0}>
+
+// FUNCTION: 0x00640A30 MessageRegistry::RegisterHandler<GameModeController,RawInputMessage,{GameModeController::HandleMessage,0}>
+
+// FUNCTION: 0x006417F0 MessageRegistry::RegisterHandler<GameModeController,SetGameModeMessage,{GameModeController::HandleMessage,0}>
+
+// FUNCTION: 0x00642A50 MessageRegistry::RegisterHandler<GameModeController,TakeScreenshotMessage,{GameModeController::HandleMessage,0}>
+
 void GameModeController::RegisterMessageHandlers()
 {
-    GameModeController *self = (GameModeController *)MessageRegistry::Get();
-    self->RegisterHandler_GameMessage();
-    self = (GameModeController *)MessageRegistry::Get();
-    self->RegisterHandler_ShutDownToStartMenuMessage();
-    self = (GameModeController *)MessageRegistry::Get();
-    self->RegisterHandler_GUIMessage();
-    self = (GameModeController *)MessageRegistry::Get();
-    self->RegisterHandler_SetGameModeMessage();
-    self = (GameModeController *)MessageRegistry::Get();
-    self->RegisterHandler_TakeScreenshotMessage();
-    self = (GameModeController *)MessageRegistry::Get();
-    self->RegisterHandler_OpenConsoleMessage();
-    self = (GameModeController *)MessageRegistry::Get();
-    self->RegisterHandler_PauseMessage();
-    self = (GameModeController *)MessageRegistry::Get();
-    self->RegisterHandler_UnpauseMessage();
-    self = (GameModeController *)MessageRegistry::Get();
-    self->RegisterHandler_UserTogglePauseMessage();
-    self = (GameModeController *)MessageRegistry::Get();
-    self->RegisterHandler_SaveGameMessage();
-    self = (GameModeController *)MessageRegistry::Get();
-    self->RegisterHandler_LoadGameMessage();
-    self = (GameModeController *)MessageRegistry::Get();
-    self->RegisterHandler_SelectNextCharacterMessage();
-    self = (GameModeController *)MessageRegistry::Get();
-    self->RegisterHandler_SelectPreviousCharacterMessage();
-    self = (GameModeController *)MessageRegistry::Get();
-    self->RegisterHandler_RawInputMessage();
+    MessageRegistry::Get()
+        ->RegisterHandler<GameModeController, Messages::GameMessage, &GameModeController::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GameModeController, ShutDownToStartMenuMessage, &GameModeController::HandleMessage>();
+    MessageRegistry::Get()->RegisterHandler<GameModeController, GUI::GUIMessage, &GameModeController::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GameModeController, SetGameModeMessage, &GameModeController::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GameModeController, TakeScreenshotMessage, &GameModeController::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GameModeController, OpenConsoleMessage, &GameModeController::HandleMessage>();
+    MessageRegistry::Get()->RegisterHandler<GameModeController, PauseMessage, &GameModeController::HandleMessage>();
+    MessageRegistry::Get()->RegisterHandler<GameModeController, UnpauseMessage, &GameModeController::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GameModeController, UserTogglePauseMessage, &GameModeController::HandleMessage>();
+    MessageRegistry::Get()->RegisterHandler<GameModeController, SaveGameMessage, &GameModeController::HandleMessage>();
+    MessageRegistry::Get()->RegisterHandler<GameModeController, LoadGameMessage, &GameModeController::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GameModeController, SelectNextCharacterMessage, &GameModeController::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GameModeController, SelectPreviousCharacterMessage, &GameModeController::HandleMessage>();
+    MessageRegistry::Get()->RegisterHandler<GameModeController, RawInputMessage, &GameModeController::HandleMessage>();
 }
 
 // From src/GameModes/0x00642B80_GameModeController_RegisterClass.cpp

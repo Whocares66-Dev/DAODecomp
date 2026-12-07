@@ -39,7 +39,6 @@ float __cdecl SineEaseLookup(float t);
 // These template members are called out of line in the executable.
 typedef Map<unsigned int, float>::Tree NearFadeEntries;
 
-template <> std::vector<void *>::size_type std::vector<void *>::size() const;
 template __declspec(noinline) void std::vector<CameraRigBehaviour *>::resize(size_type);
 
 extern const float g_defaultFieldOfView = 1.5707964f;
@@ -973,61 +972,9 @@ bool CameraRig::IsFadedObject(const unsigned int &id)
     return entries.find(id) != end;
 }
 
-namespace
-{
-template <class T> __forceinline T *ChunkPoolRecordAt(ECBase::ECDynArray<T> &records, unsigned int i)
-{
-    if (i < records.InlineSize())
-        return &records.CheckedAt(i);
-    return &ECBase::ECDynArray<T>::s_default;
-}
+// FUNCTION: 0x006C37F0 ChunkPool<CameraRigBehaviour>::Release
 
-__forceinline void ChunkPoolRecordAtOffset(ECBase::ECDynArray<CameraRigBehaviour *> &records, unsigned int idx,
-                                           const volatile unsigned int &off, CameraRigBehaviour **&result)
-{
-    if (idx < records.InlineSize())
-    {
-        result = records.RawFirst();
-        _ReadWriteBarrier();
-        result = (CameraRigBehaviour **)((char *)result + off);
-    }
-    else
-    {
-        result = &ECBase::ECDynArray<CameraRigBehaviour *>::s_default;
-    }
-}
-} // namespace
-
-// FUNCTION: 0x006C37F0
-template <class T> void ChunkPool<T>::Release(T **value)
-{
-    Multithreading::ScopedLock lock(&mutex, false);
-    lock.Lock(-1);
-    unsigned int idx = records.IndexOf(*value);
-    if (idx == (unsigned int)-1)
-        return;
-    if (idx >= usedCount)
-        return;
-    --usedCount;
-    *ChunkPoolRecordAt(records, idx) = *ChunkPoolRecordAt(records, usedCount);
-    *ChunkPoolRecordAt(records, usedCount) = *value;
-    *value = 0;
-}
-
-// FUNCTION: 0x006C3910
-template <class T> void ChunkPool<T>::ReleaseAll()
-{
-    unsigned int i = 0;
-    if (usedCount > 0)
-    {
-        do
-        {
-            Release(ChunkPoolRecordAt(records, i));
-            ++i;
-        } while (i < usedCount);
-    }
-    usedCount = 0;
-}
+// FUNCTION: 0x006C3910 ChunkPool<CameraRigBehaviour>::ReleaseAll
 
 // From src/Camera/0x006C3960_CameraRig_RemoveBehaviour.cpp
 // FUNCTION: 0x006C3960
@@ -1048,88 +995,11 @@ void CameraRig::RemoveBehaviour(int kind, int key)
     }
 }
 
-// FUNCTION: 0x006C3A30
-template <class T> ChunkPool<T>::~ChunkPool()
-{
-    ReleaseAll();
-    unsigned int i = 0;
-    if (chunks.size() > 0)
-    {
-        do
-        {
-            ::operator delete(chunks[i]);
-            ++i;
-        } while (i < chunks.size());
-    }
-}
+// FUNCTION: 0x006C3A30 ChunkPool<CameraRigBehaviour>::~ChunkPool
 
-// FUNCTION: 0x006C3AE0
-template <> bool ChunkPool<CameraRigBehaviour>::Grow(unsigned int n)
-{
-    unsigned int cnt = n;
-    if (cnt <= 1)
-    {
-        cnt = 1;
-    }
-    void *p = ::operator new(cnt * 160);
-    if (p == 0)
-    {
-        return false;
-    }
-    n = (unsigned int)p;
-    chunks.push_back(reinterpret_cast<void *const &>(n));
-    ECBase::ECDynArray<CameraRigBehaviour *> *list = &records;
-    unsigned int idx = list->size();
-    list->resize(idx + cnt);
-    if (cnt > 0)
-    {
-        n = idx * 4;
-        do
-        {
-            CameraRigBehaviour **slot;
-            ChunkPoolRecordAtOffset(*list, idx, n, slot);
-            _ReadWriteBarrier();
-            n = n + 4;
-            *slot = (CameraRigBehaviour *)p;
-            idx = idx + 1;
-            p = (char *)p + 160;
-            cnt = cnt - 1;
-        } while (cnt != 0);
-    }
-    return true;
-}
+// FUNCTION: 0x006C3AE0 ChunkPool<CameraRigBehaviour>::Grow
 
-// FUNCTION: 0x006C3B90
-template <> CameraRigBehaviour *ChunkPool<CameraRigBehaviour>::Acquire()
-{
-    CameraRigBehaviour *result = 0;
-    Multithreading::ScopedLock lock(&mutex, false);
-    if (lock.Lock(-1))
-    {
-        unsigned int count = records.size();
-        unsigned int idx = usedCount;
-        if (idx < count)
-        {
-            usedCount = idx + 1;
-            result = *ChunkPoolRecordAt(records, idx);
-        }
-        else
-        {
-            if (count <= 1)
-            {
-                count = 1;
-            }
-            if (Grow(count))
-            {
-                idx = usedCount;
-                usedCount = idx + 1;
-                result = *static_cast<CameraRigBehaviour **>(records.At(idx));
-            }
-        }
-        lock.Unlock();
-    }
-    return result;
-}
+// FUNCTION: 0x006C3B90 ChunkPool<CameraRigBehaviour>::Acquire
 
 // From src/Camera/0x006C3C80_CameraRig_SetNearFadeTarget.cpp
 // FUNCTION: 0x006C3C80
@@ -1161,26 +1031,9 @@ void CameraRig::ReleaseAllBehaviours()
     arr->Clear(false);
 }
 
-// FUNCTION: 0x006C3DD0
-template <>
-ChunkPool<CameraRigBehaviour>::ChunkPool(unsigned int count) : chunks(0), records(0), usedCount(0), mutex(false, 0)
-{
-    if (count > 0)
-    {
-        Grow(count);
-    }
-}
+// FUNCTION: 0x006C3DD0 ChunkPool<CameraRigBehaviour>::ChunkPool
 
-// FUNCTION: 0x006C3E60
-template <> CameraRigBehaviour *ChunkPool<CameraRigBehaviour>::AcquireAndInit()
-{
-    CameraRigBehaviour *obj = Acquire();
-    if (obj != 0)
-    {
-        new (obj) CameraRigBehaviour();
-    }
-    return obj;
-}
+// FUNCTION: 0x006C3E60 ChunkPool<CameraRigBehaviour>::AcquireAndInit
 
 // FUNCTION: 0x006C3E80
 CameraRig::CameraRig()

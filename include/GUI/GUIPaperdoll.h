@@ -212,47 +212,27 @@ class GUIPaperdoll : public SmartData::SmartObject
     virtual void RegisterMessageHandlers();      // override slot 3, 0x007BD640
     virtual ~GUIPaperdoll();                     // override slot 4, 0x007BCAA0
 
-    void RefreshTokens();                                                                       // 0x007B1720
-    void UnregisterToken();                                                                     // 0x007B21B0
-    void RemovePaperCreature();                                                                 // 0x007B2230
-    void SetOrientation(float *quaternion);                                                     // 0x007B22A0
-    bool HandleMessage_RotatePaperdollLeftMessage(void *msg);                                   // 0x007B2310
-    bool HandleMessage_RotatePaperdollRightMessage(void *msg);                                  // 0x007B23A0
-    bool HandleMessage_RotatePaperdollCameraMessage(void *msg);                                 // 0x007B2430
-    void UpdateCharacterPortrait();                                                             // 0x007B2AF0
-    void SetModelParts3And4Flag(bool flag);                                                     // 0x007B2D80
-    void RegisterHandler_RotatePaperdollLeftMessage();                                          // 0x007B3310
-    void RegisterHandler_RotatePaperdollRightMessage();                                         // 0x007B3390
-    void RegisterHandler_RotatePaperdollCameraMessage();                                        // 0x007B3410
-    void LoadHeadFromCharFile(void *fileName);                                                  // 0x007B4210
-    bool HandleMessage_SetCameraPresetMessage(const ::SetCameraPresetMessage *msg);             // 0x007B49B0
-    void RegisterHandler_SetCameraPresetMessage();                                              // 0x007B4AF0
-    void Update(float dt);                                                                      // 0x007B4BB0
-    bool HandleMessage_CharGenAssignAttributeMessage(const CharGenAssignAttributeMessage *msg); // 0x007B70C0
-    void RegisterHandler_CharGenAssignAttributeMessage();                                       // 0x007B79D0
-    void Refresh(void *hero, bool loadPreset, bool noPoseSync);                                 // 0x007B8470
-    void RefreshSourceCreature();                                                               // 0x007B8870
-    bool HandleMessage_EquipmentChangedMessage(void *msg);                                      // 0x007B8880
-    bool HandleMessage_CharGenAssignAbilityMessage(void *param_1);                              // 0x007B8900
-    void Teardown();                                                                            // 0x007B8D10
-    void RegisterHandler_EquipmentChangedMessage();                                             // 0x007BAF70
-    void RegisterHandler_CharGenAssignAbilityMessage();                                         // 0x007BAFF0
+    void RefreshTokens();                                       // 0x007B1720
+    void UnregisterToken();                                     // 0x007B21B0
+    void RemovePaperCreature();                                 // 0x007B2230
+    void SetOrientation(float *quaternion);                     // 0x007B22A0
+    void UpdateCharacterPortrait();                             // 0x007B2AF0
+    void SetModelParts3And4Flag(bool flag);                     // 0x007B2D80
+    void LoadHeadFromCharFile(void *fileName);                  // 0x007B4210
+    void Update(float dt);                                      // 0x007B4BB0
+    void Refresh(void *hero, bool loadPreset, bool noPoseSync); // 0x007B8470
+    void RefreshSourceCreature();                               // 0x007B8870
+    void Teardown();                                            // 0x007B8D10
     // 0x007BB080 is an instance Shutdown() that tail-calls Teardown(); the
     // address library gives both 0x007BB080 and static 0x007BC7B0 the name
     // GUI::GUIPaperdoll::Shutdown, which C++ cannot overload in one class.
     void ShutdownInstance();
-    bool HandleMessage_LoadSeededCharactersMessage(void *msg);                                  // 0x007BB090
-    bool HandleMessage_UpdatePaperDollFromSeededCharacterMessage(void *msg);                    // 0x007BB3A0
     void Setup();                                                                               // 0x007BB890
-    void RegisterHandler_LoadSeededCharactersMessage();                                         // 0x007BBE00
-    void RegisterHandler_UpdatePaperDollFromSeededCharacterMessage();                           // 0x007BBE80
     void SetTextureHandle(Multithreading::SynchSafePointer<int> handlePtr);                     // 0x007BBF80
     void SetMode(int mode);                                                                     // 0x007BBFF0
     void SetCreature(CCCreature *source, bool loadHeadPreset, bool useCachedCreature, int arg); // 0x007BC110
     void BindToMovie(void *movie);                                                              // 0x007BC600
-    bool HandleMessage_UpdatePortraitMessage(void *msg);                                        // 0x007BC6C0
     static void Shutdown();                                                                     // 0x007BC7B0
-    void RegisterHandler_UpdatePortraitMessage();                                               // 0x007BC8E0
     void RegisterTokens();                                                                      // 0x007BD030
     void UpdateCharGenScreenshot();                                                             // 0x007C0190
     void WriteCharFile(const ECBase::ECString &path);                                           // 0x007BE490

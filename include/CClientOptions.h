@@ -53,18 +53,12 @@ class CClientOptions : public SmartData::SmartObject
     void CopyToSaved(bool rebuildVideoModes);                 // 0x005E4880
     float GetGamma();                                         // 0x005DDB00
     ECBase::ECString &GetStartupMovie(unsigned int index);    // 0x006DBFE0
-    bool HandleMessage_CommitOptionsMessage(const ::CommitOptionsMessage &message);     // 0x005E6B60
-    bool HandleMessage_RestoreDefaultsMessage(const ::RestoreDefaultsMessage &message); // 0x005E61A0
-    bool HandleMessage_SetClientOptionMessage(const ::SetClientOptionMessage &message); // 0x005DE180
-    bool LoadGroupFromIni(unsigned int group, IniFile *ini);                            // 0x005DE2B0
-    void LoadFromDragonAgeIni();                                                        // 0x005E6600
-    void RegisterHandler_CommitOptionsMessage();                                        // 0x005E7BF0
-    void RegisterHandler_RestoreDefaultsMessage();                                      // 0x005E6200
-    void RegisterHandler_SetClientOptionMessage();                                      // 0x005DE8A0
-    void RestoreTabDefaults(unsigned int tab);                                          // 0x005E5F40
-    void RevertAll();                                                                   // 0x005E5F60
-    void SaveGroupToIni(unsigned int group, IniFile *ini);                              // 0x005DE5B0
-    void SaveToDragonAgeIni();                                                          // 0x005E6280
+    bool LoadGroupFromIni(unsigned int group, IniFile *ini);  // 0x005DE2B0
+    void LoadFromDragonAgeIni();                              // 0x005E6600
+    void RestoreTabDefaults(unsigned int tab);                // 0x005E5F40
+    void RevertAll();                                         // 0x005E5F60
+    void SaveGroupToIni(unsigned int group, IniFile *ini);    // 0x005DE5B0
+    void SaveToDragonAgeIni();                                // 0x005E6280
     void SendOptionTelemetry(unsigned int tab, ECBase::ECString *name,
                              unsigned int id); // 0x005DEC10
 

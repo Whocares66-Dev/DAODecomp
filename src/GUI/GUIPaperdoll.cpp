@@ -110,22 +110,6 @@ template __declspec(noinline) void std::vector<ECBase::ECString>::resize(unsigne
 template <>
 ECBase::ECDynArray<GUI::HeadPreset::ModelWeight>::ECDynArray(const ECBase::ECDynArray<GUI::HeadPreset::ModelWeight> &);
 
-// Helper for RegisterHandler_* message handler construction.
-template <class Msg, bool (GUI::GUIPaperdoll::*Handler)(const Msg &), class MemberFn, MemberFn Callback>
-static __forceinline Messages::Private::MemberFunctionMessageHandler<GUI::GUIPaperdoll, Msg, Handler> *
-AllocPaperdollHandler()
-{
-    typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIPaperdoll, Msg, Handler> HandlerType;
-    HandlerType *h = static_cast<HandlerType *>(::operator new(sizeof(HandlerType)));
-    if (h)
-    {
-        h->HandlerType::MemberFunctionMessageHandler();
-        h->SetHandlerFn(Callback);
-        return h;
-    }
-    return 0;
-}
-
 static __forceinline SmartData::Attribute<CCCreatureStats *, SmartData::PointerMemberLookup> *GetCreatureStats(
     CCCreature *c)
 {

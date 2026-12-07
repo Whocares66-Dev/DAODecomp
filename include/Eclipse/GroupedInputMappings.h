@@ -104,12 +104,6 @@ class GroupedInputMappings : public SmartData::SmartObject
     void ClearKeys();                                                                       // 0x00893D70
     GroupedInputs *GetAction(ECBase::ECString key);                                         // 0x00894630
     void *GetKeyText(const ECBase::ECString &name);                                         // 0x00894710
-    bool HandleMessage_DisableKeyRemappingMessage(void *msg);                               // 0x00894880
-    bool HandleMessage_EnableKeyRemappingMessage(void *msg);                                // 0x008947F0
-    bool HandleRawInput(unsigned int param);                                                // 0x00894ED0
-    void RegisterHandler_DisableKeyRemappingMessage();                                      // 0x00894970
-    void RegisterHandler_EnableKeyRemappingMessage();                                       // 0x008948F0
-    void RegisterHandler_RawInputMessage();                                                 // 0x00895090
     bool SetKey(const ECBase::ECString &key, unsigned int *id, int value,
                 bool flag);                                // 0x00894CC0
     void LoadFromConfig(const ECBase::ECString &fileName); // 0x00895580

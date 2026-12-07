@@ -9,7 +9,7 @@ class SubAction
 {
   public:
     SubAction();
-    void FreeData();
+    ~SubAction();
     float GetProgress();
     int Read(Gff4::BlockRef *gffStruct); // 0x00744FC0
     void Write(Gff4::BlockRef *structRef);

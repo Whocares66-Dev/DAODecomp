@@ -122,23 +122,6 @@ class ScaleformManager : public Messages::MessageReceiver
     void StopAllMovies();                                      // 0x005151F0
     void StartDragging(void *movie);                           // 0x005159A0
     void StopDragging(void *movie);                            // 0x005129F0
-    bool HandleMessage_GUICursorLeftButtonDblClickMessage(
-        const ::GUICursorLeftButtonDblClickMessage &message);                                           // 0x00512980
-    bool HandleMessage_GUICursorLeftButtonDownMessage(const ::GUICursorLeftButtonDownMessage &message); // 0x00512960
-    bool HandleMessage_GUICursorLeftButtonUpMessage(const ::GUICursorLeftButtonUpMessage &message);     // 0x00512970
-    bool HandleMessage_GUICursorMiddleButtonDblClickMessage(
-        const ::GUICursorMiddleButtonDblClickMessage &message); // 0x005129E0
-    bool HandleMessage_GUICursorMiddleButtonDownMessage(
-        const ::GUICursorMiddleButtonDownMessage &message);                                             // 0x005129C0
-    bool HandleMessage_GUICursorMiddleButtonUpMessage(const ::GUICursorMiddleButtonUpMessage &message); // 0x005129D0
-    bool HandleMessage_GUICursorRightButtonDblClickMessage(
-        const ::GUICursorRightButtonDblClickMessage &message);                                            // 0x005129B0
-    bool HandleMessage_GUICursorRightButtonDownMessage(const ::GUICursorRightButtonDownMessage &message); // 0x00512990
-    bool HandleMessage_GUICursorRightButtonUpMessage(const ::GUICursorRightButtonUpMessage &message);     // 0x005129A0
-    bool HandleMessage_GUICursorScrollDownMessage(const ::GUICursorScrollDownMessage &message);           // 0x005126F0
-    bool HandleMessage_GUICursorScrollUpMessage(const ::GUICursorScrollUpMessage &message);               // 0x005125E0
-    bool HandleMessage_PlayMovieMessage(const ::PlayMovieMessage &message);                               // 0x00514C70
-    bool HandleMessage_StopMovieMessage(const ::StopMovieMessage &message);                               // 0x00511A50
     static void __fastcall RegisterHandler_GUICursorLeftButtonDblClickMessage(
         ::MessageRegistry *registry);                                                                   // 0x00512EB0
     static void __fastcall RegisterHandler_GUICursorLeftButtonDownMessage(::MessageRegistry *registry); // 0x00512E20

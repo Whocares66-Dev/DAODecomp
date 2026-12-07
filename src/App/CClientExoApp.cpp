@@ -49,7 +49,6 @@
 #endif
 #include "CClientExoApp.h"
 #include "CCParty.h"
-#include "CreatureAbilities.h"
 #include "GUI/DragonAgeGUISystem.h"
 #include "GameModeController.h"
 #include "CCPlayer.h"
@@ -82,8 +81,6 @@
 #include "World.h"
 #include <time.h>
 #include "GraphicsDriver.h"
-#include "Gff4/FlatFile.h"
-#include "Journal.h"
 
 // External COMDATs owned by GroupHostility.cpp, AIMaster.cpp, OfferManager.cpp,
 // and AddInsManager.cpp.
@@ -154,18 +151,6 @@ static __forceinline void StopPauseDucking(const ECBase::ECString &path)
 
 inline Messages::Private::MessageHandler::MessageHandler()
 {
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler< ::CClientExoApp, LoadModuleSkipUnauthorizedMessage,
-                                                         &::CClientExoApp::HandleMessage>
-    SkipUnauthorizedHandler;
-
-inline SkipUnauthorizedHandler *ConstructSkipUnauthorizedHandler(
-    void *storage, bool (CClientExoApp::*fn)(const LoadModuleSkipUnauthorizedMessage &))
-{
-    SkipUnauthorizedHandler *h = new (storage) SkipUnauthorizedHandler();
-    h->SetHandlerFn(fn);
-    return h;
 }
 
 extern const unsigned char DAT_00B593FA;
@@ -248,17 +233,6 @@ struct ListenerFrame
     Math::Vector4f vel;
     Math::Vector4f pos;
 };
-
-typedef Messages::Private::MemberFunctionMessageHandler< ::CClientExoApp, GUIDialogResultMessage,
-                                                         &::CClientExoApp::HandleMessage>
-    DialogHandler;
-
-inline DialogHandler *ConstructHandler(void *storage, bool (CClientExoApp::*fn)(const GUIDialogResultMessage &))
-{
-    DialogHandler *h = new (storage) DialogHandler();
-    h->SetHandlerFn(fn);
-    return h;
-}
 
 // From src/App/0x005D42C0_CClientExoApp_DestroyInstance.cpp
 
@@ -2594,7 +2568,7 @@ bool CClientExoApp::LoadGameFromFile(ECBase::ECString *path)
 }
 
 // FUNCTION: 0x005DAA30
-bool CClientExoApp::HandleMessage_GUIDialogResultMessage(const GUIDialogResultMessage &message)
+bool CClientExoApp::HandleMessage(const GUIDialogResultMessage &message)
 {
     IGUISystem *gui = g_clientExoApp->guiSystem;
     if (gui != 0)
@@ -2647,7 +2621,7 @@ bool CClientExoApp::HandleMessage_GUIDialogResultMessage(const GUIDialogResultMe
 // From
 // src/App/0x005DAD90_CClientExoApp_HandleMessage_LoadModuleSkipUnauthorizedMessage.cpp
 // FUNCTION: 0x005DAD90
-bool CClientExoApp::HandleMessage_LoadModuleSkipUnauthorizedMessage(const ::LoadModuleSkipUnauthorizedMessage &message)
+bool CClientExoApp::HandleMessage(const ::LoadModuleSkipUnauthorizedMessage &message)
 {
     IGUISystem *gui = g_clientExoApp->guiSystem;
     if (gui != 0)
@@ -2700,31 +2674,7 @@ CClientExoApp::CClientExoApp(const CClientExoApp &o)
 
 // FUNCTION: 0x005DB4C0 SmartData::Attribute<ECBase::ECDynArray<ModuleInfo*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetFromText
 
-// From
-// src/App/0x005DB540_CClientExoApp_RegisterHandler_GUIDialogResultMessage.cpp
-// FUNCTION: 0x005DB540
-void CClientExoApp::RegisterHandler_GUIDialogResultMessage()
-{
-    typedef Messages::Private::MemberFunctionMessageHandler< ::CClientExoApp, GUIDialogResultMessage,
-                                                             &::CClientExoApp::HandleMessage>
-        H;
-    H *h = (H *)::operator new(0x10);
-    if (h != 0)
-    {
-        h = ConstructHandler(h, &CClientExoApp::HandleMessage_GUIDialogResultMessage);
-    }
-    else
-    {
-        h = 0;
-    }
-    if (!(GUIDialogResultMessage::GetType::s_guard & 1))
-    {
-        GUIDialogResultMessage::GetType::s_guard |= 1;
-        GUIDialogResultMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    MessageRegistry *r = (MessageRegistry *)this;
-    r->Register(CClientExoApp::StaticClassInfo(), &GUIDialogResultMessage::s_classInfo, h);
-}
+// FUNCTION: 0x005DB540 MessageRegistry::RegisterHandler<CClientExoApp,GUIDialogResultMessage,{CClientExoApp::HandleMessage,0}>
 
 namespace ECFileAccess
 {
@@ -2751,28 +2701,7 @@ static __forceinline void AppendModule(ECBase::ECDynArray<ModuleInfo *> *modules
     modules->push_back(module);
 }
 
-// From
-// src/App/0x005DB5A0_CClientExoApp_RegisterHandler_LoadModuleSkipUnauthorizedMessage.cpp
-// FUNCTION: 0x005DB5A0
-void CClientExoApp::RegisterHandler_LoadModuleSkipUnauthorizedMessage()
-{
-    SkipUnauthorizedHandler *h = (SkipUnauthorizedHandler *)::operator new(0x10);
-    if (h != 0)
-    {
-        h = ConstructSkipUnauthorizedHandler(h, &CClientExoApp::HandleMessage_LoadModuleSkipUnauthorizedMessage);
-    }
-    else
-    {
-        h = 0;
-    }
-    if ((LoadModuleSkipUnauthorizedMessage::GetType::s_guard & 1) == 0)
-    {
-        LoadModuleSkipUnauthorizedMessage::GetType::s_guard |= 1;
-        LoadModuleSkipUnauthorizedMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    MessageRegistry *reg = (MessageRegistry *)this;
-    reg->Register(StaticClassInfo(), &LoadModuleSkipUnauthorizedMessage::s_classInfo, h);
-}
+// FUNCTION: 0x005DB5A0 MessageRegistry::RegisterHandler<CClientExoApp,LoadModuleSkipUnauthorizedMessage,{CClientExoApp::HandleMessage,0}>
 
 // FUNCTION: 0x005DB6E0
 ModuleResourceManager::ModuleResourceManager() : packageNames(0)
@@ -2882,10 +2811,9 @@ SmartData::SmartObject *CClientExoApp::Clone()
 // FUNCTION: 0x005DC380
 void CClientExoApp::RegisterMessageHandlers()
 {
-    CClientExoApp *self = (CClientExoApp *)MessageRegistry::Get();
-    self->RegisterHandler_GUIDialogResultMessage();
-    self = (CClientExoApp *)MessageRegistry::Get();
-    self->RegisterHandler_LoadModuleSkipUnauthorizedMessage();
+    MessageRegistry::Get()->RegisterHandler<CClientExoApp, GUIDialogResultMessage, &CClientExoApp::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<CClientExoApp, LoadModuleSkipUnauthorizedMessage, &CClientExoApp::HandleMessage>();
 }
 
 // FUNCTION: 0x005DC3A0

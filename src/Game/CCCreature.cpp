@@ -3165,10 +3165,10 @@ bool CCCreature::HeadTransform(float *out)
 
 // From src/Game/0x006A1FD0_CCCreature_HandleMessage_AcquireAllItemsMessage.cpp
 // FUNCTION: 0x006A1FD0
-unsigned char CCCreature::HandleMessage_AcquireAllItemsMessage(AcquireAllItemsMessage *msg)
+bool CCCreature::HandleMessage(const AcquireAllItemsMessage &msg)
 {
     InventoryFlagsGuard guard;
-    ItemMove move = MoveAllItemsIn(msg->sourceId);
+    ItemMove move = MoveAllItemsIn(msg.sourceId);
     if (!move.success)
     {
         Messages::Send(
@@ -4624,18 +4624,7 @@ void Gff4::BlockRef::SetSint16(unsigned int fieldId, void *value)
 // FUNCTION: 0x006A4BC0 SmartData::Attribute<PartyTactics *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 // FUNCTION: 0x006A4C20 SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::AddMember
 
-namespace Messages
-{
-namespace Private
-{
-// FUNCTION: 0x006A4CF0
-bool MessageHandler::Handle_GameObjectReceiver(void *receiver, void *message)
-{
-    char *p = receiver ? (char *)receiver - 0x18 : 0;
-    return (((Target *)(p + adjust))->*handlerFn)(message);
-}
-} // namespace Private
-} // namespace Messages
+// FUNCTION: 0x006A4CF0 Messages::Private::MemberFunctionMessageHandler<CCCreature,AcquireAllItemsMessage,{CCCreature::HandleMessage,0}>::Handle
 
 // FUNCTION: 0x006A4D50
 unsigned short Gff4::Block::ReadUInt16(void *file, int offset)
@@ -5636,9 +5625,9 @@ void CCCreature::UpdateCoarseSelectionActor()
 }
 
 // FUNCTION: 0x006A70E0
-bool CCCreature::HandleMessage_AcquireItemMessage(AcquireItemMessage *msg)
+bool CCCreature::HandleMessage(const AcquireItemMessage &msg)
 {
-    CCItem *item = g_clientExoApp->GetItemById(msg->itemId);
+    CCItem *item = g_clientExoApp->GetItemById(msg.itemId);
     if (item != 0)
     {
         GUI::GUIManager::Get()->PlayGUISound(0x12, L"Click");
@@ -5663,9 +5652,9 @@ bool CCCreature::HandleMessage_AcquireItemMessage(AcquireItemMessage *msg)
 }
 
 // FUNCTION: 0x006A72E0
-bool CCCreature::HandleMessage_DropItemMessage(unsigned int *msg)
+bool CCCreature::HandleMessage(const DropItemMessage &msg)
 {
-    CCItem *item = static_cast<CCItem *>(g_clientExoApp->GetItemById(msg[1]));
+    CCItem *item = static_cast<CCItem *>(g_clientExoApp->GetItemById(msg.itemId));
     if (item != 0)
     {
         InventoryFlagScope scope(0x400);
@@ -5686,7 +5675,7 @@ bool CCCreature::HandleMessage_DropItemMessage(unsigned int *msg)
 
 // From src/Game/0x006A73E0_CCCreature_HandleMessage_DisplayFloatyMessage.cpp
 // FUNCTION: 0x006A73E0
-bool CCCreature::HandleMessage_DisplayFloatyMessage(DisplayFloatyMessage *msg)
+bool CCCreature::HandleMessage(const DisplayFloatyMessage &msg)
 {
     CCParty *party = g_clientExoApp->GetParty();
     if (party == 0)
@@ -5694,10 +5683,11 @@ bool CCCreature::HandleMessage_DisplayFloatyMessage(DisplayFloatyMessage *msg)
         return false;
     }
     bool inParty = party->IsInParty(CGameObject_data.Get()) == 1;
-    int style = msg->style;
+    int style = msg.style;
     if (style != 1 && style != 2)
     {
-        FloatyLayer::Get()->AddMessageFloaty(this, &msg->text, style, msg->colour, msg->duration);
+        FloatyLayer::Get()->AddMessageFloaty(this, const_cast<ECBase::ECString *>(&msg.text), style, msg.colour,
+                                             msg.duration);
         return true;
     }
     CClientOptions *opts = g_ClientOptions;
@@ -5712,7 +5702,8 @@ bool CCCreature::HandleMessage_DisplayFloatyMessage(DisplayFloatyMessage *msg)
             return true;
         }
     }
-    FloatyLayer::Get()->AddMessageFloaty(this, &msg->text, style, msg->colour, msg->duration);
+    FloatyLayer::Get()->AddMessageFloaty(this, const_cast<ECBase::ECString *>(&msg.text), style, msg.colour,
+                                         msg.duration);
     return true;
 }
 
@@ -5724,9 +5715,9 @@ static __forceinline CCCreatureStats *QuickslotStats(
 }
 
 // FUNCTION: 0x006A74B0
-bool CCCreature::HandleMessage_SetQuickslotMessage(SetQuickslotMessage *m)
+bool CCCreature::HandleMessage(const SetQuickslotMessage &m)
 {
-    QuickslotStats(stats)->SetQuickslot(m->slotIndex, m->abilityId, m->itemTag, m->itemTemplateResRef);
+    QuickslotStats(stats)->SetQuickslot(m.slotIndex, m.abilityId, m.itemTag, m.itemTemplateResRef);
     stats.Get()->RebuildQuickbar();
     stats.Get()->UpdateQuickbarUsable();
     return true;
@@ -6849,153 +6840,6 @@ PortraitProperties::PortraitProperties() : portraitTint(0.0f)
     expressionTime = 0.0f;
 }
 
-// From src/GUI/0x006AA050_PortraitProperties_PortraitProperties.cpp
-// FUNCTION: 0x006AA050 PortraitProperties::~PortraitProperties
-// From src/Game/0x006AA0B0_CCCreature_RegisterHandler_AcquireItemMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<CCCreature, AcquireItemMessage, &CCCreature::HandleMessage>
-    AcquireItemMessageHandler;
-
-template <> inline AcquireItemMessageHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&CCCreature::HandleMessage_AcquireItemMessage);
-}
-
-// FUNCTION: 0x006AA0B0
-void CCCreature::RegisterHandler_AcquireItemMessage()
-{
-    AcquireItemMessageHandler *h = (AcquireItemMessageHandler *)::operator new(0x10);
-    if (h != 0)
-    {
-        new (h) AcquireItemMessageHandler();
-    }
-    else
-    {
-        h = 0;
-    }
-    if ((AcquireItemMessage::GetType::s_guard & 1) == 0)
-    {
-        AcquireItemMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        AcquireItemMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &AcquireItemMessage::s_classInfo, h);
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<CCCreature, AcquireAllItemsMessage, &CCCreature::HandleMessage>
-    AcquireAllItemsMessageHandler;
-
-template <> inline AcquireAllItemsMessageHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&CCCreature::HandleMessage_AcquireAllItemsMessage);
-}
-
-// FUNCTION: 0x006AA130
-void CCCreature::RegisterHandler_AcquireAllItemsMessage()
-{
-    AcquireAllItemsMessageHandler *handler = new AcquireAllItemsMessageHandler();
-    if ((AcquireAllItemsMessage::GetType::s_guard & 1) == 0)
-    {
-        AcquireAllItemsMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        AcquireAllItemsMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    reinterpret_cast<MessageRegistry *>(this)->Register(StaticClassInfo(), &AcquireAllItemsMessage::s_classInfo,
-                                                        handler);
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<CCCreature, DropItemMessage, &CCCreature::HandleMessage>
-    DropItemMessageHandler;
-
-template <> inline DropItemMessageHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&CCCreature::HandleMessage_DropItemMessage);
-}
-
-// FUNCTION: 0x006AA1B0
-void CCCreature::RegisterHandler_DropItemMessage()
-{
-    DropItemMessageHandler *handler = new DropItemMessageHandler();
-    if ((DropItemMessage::GetType::s_guard & 1) == 0)
-    {
-        DropItemMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        DropItemMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    reinterpret_cast<MessageRegistry *>(this)->Register(StaticClassInfo(), &DropItemMessage::s_classInfo, handler);
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<CCCreature, DisplayFloatyMessage, &CCCreature::HandleMessage>
-    DisplayFloatyMessageHandler;
-
-template <> inline DisplayFloatyMessageHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&CCCreature::HandleMessage_DisplayFloatyMessage);
-}
-
-// FUNCTION: 0x006AA230
-void CCCreature::RegisterHandler_DisplayFloatyMessage()
-{
-    DisplayFloatyMessageHandler *handler = new DisplayFloatyMessageHandler();
-    if ((DisplayFloatyMessage::GetType::s_guard & 1) == 0)
-    {
-        DisplayFloatyMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        DisplayFloatyMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    reinterpret_cast<MessageRegistry *>(this)->Register(StaticClassInfo(), &DisplayFloatyMessage::s_classInfo, handler);
-}
-
-// From src/Game/0x006AA2B0_CCCreature_RegisterHandler_SetQuickslotMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<CCCreature, SetQuickslotMessage, &CCCreature::HandleMessage>
-    QuickslotHandler;
-
-template <> inline QuickslotHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&CCCreature::HandleMessage_SetQuickslotMessage);
-}
-
-// FUNCTION: 0x006AA2B0
-void CCCreature::RegisterHandler_SetQuickslotMessage()
-{
-    QuickslotHandler *h = (QuickslotHandler *)::operator new(0x10);
-    if (h != 0)
-    {
-        new (h) QuickslotHandler();
-    }
-    else
-    {
-        h = 0;
-    }
-    if ((SetQuickslotMessage::GetType::s_guard & 1) == 0)
-    {
-        SetQuickslotMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        SetQuickslotMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    MessageRegistry *reg = (MessageRegistry *)this;
-    reg->Register(StaticClassInfo(), &SetQuickslotMessage::s_classInfo, h);
-}
-
 // FUNCTION: 0x006AA440
 bool CCCreature::PlaceInPartyFormation(CCCreature *controlled, float *arg)
 {
@@ -7499,7 +7343,7 @@ static __declspec(noinline) void CopyTintBlockToTintMaskColors(ECBase::ECDynArra
 
 // From src/Game/0x006AB380_CCCreature_HandleMessage_SwitchWeaponSetMessage.cpp
 // FUNCTION: 0x006AB380
-bool CCCreature::HandleMessage_SwitchWeaponSetMessage(void *message)
+bool CCCreature::HandleMessage(const SwitchWeaponSetMessage &message)
 {
     int type = GetCurrentCommandType();
     if (type == ScriptConst::COMMAND_TYPE_ATTACK || type == ScriptConst::COMMAND_TYPE_USE_ABILITY)
@@ -7513,10 +7357,10 @@ bool CCCreature::HandleMessage_SwitchWeaponSetMessage(void *message)
 }
 
 // FUNCTION: 0x006AB3C0
-bool CCCreature::HandleMessage_SwitchWeaponSetNowMessage(int unused)
+bool CCCreature::HandleMessage(const SwitchWeaponSetNowMessage &)
 {
     SwitchWeaponSetMessage msg;
-    return HandleMessage_SwitchWeaponSetMessage(&msg);
+    return HandleMessage(msg);
 }
 
 // From src/Game/0x006AB440_CCCreature_GetOrCreateSubActionProgress.cpp
@@ -8392,79 +8236,6 @@ unsigned short Gff4::BlockRef::GetUInt16(int fieldId, short *defaultValue)
     return *defaultValue;
 }
 
-// From
-// src/Game/0x006AD5F0_CCCreature_RegisterHandler_SwitchWeaponSetMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<CCCreature, SwitchWeaponSetMessage, &CCCreature::HandleMessage>
-    SwitchWeaponSetHandler;
-
-template <> inline SwitchWeaponSetHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&CCCreature::HandleMessage_SwitchWeaponSetMessage);
-}
-
-// FUNCTION: 0x006AD5F0
-void CCCreature::RegisterHandler_SwitchWeaponSetMessage()
-{
-    SwitchWeaponSetHandler *h;
-    void *mem = ::operator new(0x10);
-    if (mem != 0)
-    {
-        h = new (mem) SwitchWeaponSetHandler();
-    }
-    else
-    {
-        h = 0;
-    }
-    if ((SwitchWeaponSetMessage::GetType::s_guard & 1) == 0)
-    {
-        SwitchWeaponSetMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        SwitchWeaponSetMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &SwitchWeaponSetMessage::s_classInfo, h);
-}
-
-// From
-// src/Game/0x006AD670_CCCreature_RegisterHandler_SwitchWeaponSetNowMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<CCCreature, SwitchWeaponSetNowMessage,
-                                                        &CCCreature::HandleMessage>
-    SwitchWeaponSetNowHandler;
-
-template <> inline SwitchWeaponSetNowHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&CCCreature::HandleMessage_SwitchWeaponSetNowMessage);
-}
-
-// FUNCTION: 0x006AD670
-void CCCreature::RegisterHandler_SwitchWeaponSetNowMessage()
-{
-    SwitchWeaponSetNowHandler *h = (SwitchWeaponSetNowHandler *)::operator new(0x10);
-    if (h != 0)
-    {
-        new (h) SwitchWeaponSetNowHandler();
-    }
-    else
-    {
-        h = 0;
-    }
-    if ((SwitchWeaponSetNowMessage::GetType::s_guard & 1) == 0)
-    {
-        SwitchWeaponSetNowMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        SwitchWeaponSetNowMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    MessageRegistry *reg = (MessageRegistry *)this;
-    reg->Register(StaticClassInfo(), &SwitchWeaponSetNowMessage::s_classInfo, h);
-}
-
 // From src/Game/0x006AD8F0_CCCreature_UpdateMovementSoundState.cpp
 // FUNCTION: 0x006AD8F0
 void CCCreature::UpdateMovementSoundState(float dt)
@@ -9008,28 +8779,7 @@ void CCItem::ReleaseReservation(unsigned int creatureId)
     reservations.RemoveValue(creatureId);
 }
 
-static inline ChunkRecord8 **ChunkPoolRecordAt(ECBase::ECDynArray<ChunkRecord8 *> &records, unsigned int i)
-{
-    if (i < records.InlineSize())
-        return &records.CheckedAt(i);
-    return &ECBase::ECDynArray<ChunkRecord8 *>::s_default;
-}
-
-// FUNCTION: 0x006AEC30
-template <> void ChunkPool<ChunkRecord8>::Release(ChunkRecord8 **value)
-{
-    Multithreading::ScopedLock lock(&mutex, false);
-    lock.Lock(-1);
-    unsigned int idx = records.IndexOf(*value);
-    if (idx == (unsigned int)-1)
-        return;
-    if (idx >= usedCount)
-        return;
-    --usedCount;
-    *ChunkPoolRecordAt(records, idx) = *ChunkPoolRecordAt(records, usedCount);
-    *ChunkPoolRecordAt(records, usedCount) = *value;
-    *value = 0;
-}
+// FUNCTION: 0x006AEC30 ChunkPool<ChunkRecord8>::Release
 
 // FUNCTION: 0x006AED50 SmartData::Attribute<ECBase::ECDynArray<CCreatureAttribute *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 
@@ -9119,20 +8869,7 @@ template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<EffectGUIInfo
 }
 } // namespace SmartData
 
-// FUNCTION: 0x006AF390
-template <> void ChunkPool<ChunkRecord8>::ReleaseAll()
-{
-    unsigned int i = 0;
-    if (usedCount > 0)
-    {
-        do
-        {
-            Release(ChunkPoolRecordAt(records, i));
-            ++i;
-        } while (i < usedCount);
-    }
-    usedCount = 0;
-}
+// FUNCTION: 0x006AF390 ChunkPool<ChunkRecord8>::ReleaseAll
 
 // 0x007572D0 CCItem::ReadFields left standalone: address library misnames
 // 0x00756510 as std::vector::ReserveIfLarger.
@@ -9269,15 +9006,7 @@ bool CCCreature::CanEquipItemInSlot(CCItem *item, int slot, unsigned char *reaso
     return false;
 }
 
-// FUNCTION: 0x006AF790
-template <> inline __declspec(noinline) ChunkPool<ChunkRecord8>::~ChunkPool()
-{
-    ReleaseAll();
-    for (unsigned int i = 0; i < chunks.size(); ++i)
-    {
-        ::operator delete(chunks[i]);
-    }
-}
+// FUNCTION: 0x006AF790 ChunkPool<ChunkRecord8>::~ChunkPool
 
 // FUNCTION: 0x006AFA40
 unsigned char CCCreature::RaiseProjectileLaunched(void *eventRecord)
@@ -9401,60 +9130,23 @@ template <> bool ArrayMemberIteratorImpl<ECBase::ECDynArray<Attribute<short, NoM
 // FUNCTION: 0x006B02F0 ECBase::ECDynArray<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::operator!=
 
 // FUNCTION: 0x006B0980
-bool CCCreature::HandleMessage_ShowAbilityHeaderMessage(AbilityMessage *msg)
+bool CCCreature::HandleMessage(const ShowAbilityHeaderMessage &m)
 {
-    const ShowAbilityHeaderMessage *m = reinterpret_cast<const ShowAbilityHeaderMessage *>(msg);
-    if (m->abilityType == 3)
+    if (m.abilityType == 3)
     {
-        SmartData::Attribute<short> attr(m->abilityHeaderId);
+        SmartData::Attribute<short> attr(m.abilityHeaderId);
         static_cast<MinimizedAbilityHeaderList *>(
             static_cast<std::vector<AbilityHeader> *>(minimizedSkillHeaders.GetValueAddress()))
             ->Remove(attr);
     }
     else
     {
-        SmartData::Attribute<short> attr(m->abilityHeaderId);
+        SmartData::Attribute<short> attr(m.abilityHeaderId);
         static_cast<MinimizedAbilityHeaderList *>(
             static_cast<std::vector<AbilityHeader> *>(minimizedTalentHeaders.GetValueAddress()))
             ->Remove(attr);
     }
     return true;
-}
-
-// From
-// src/Game/0x006B0E90_CCCreature_RegisterHandler_ShowAbilityHeaderMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<CCCreature, ShowAbilityHeaderMessage,
-                                                        &CCCreature::HandleMessage>
-    ShowAbilityHeaderHandler;
-
-template <> inline ShowAbilityHeaderHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&CCCreature::HandleMessage_ShowAbilityHeaderMessage);
-}
-
-// FUNCTION: 0x006B0E90
-void CCCreature::RegisterHandler_ShowAbilityHeaderMessage()
-{
-    ShowAbilityHeaderHandler *h = (ShowAbilityHeaderHandler *)::operator new(0x10);
-    if (h != 0)
-    {
-        new (h) ShowAbilityHeaderHandler();
-    }
-    else
-    {
-        h = 0;
-    }
-    if ((ShowAbilityHeaderMessage::GetType::s_guard & 1) == 0)
-    {
-        ShowAbilityHeaderMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        ShowAbilityHeaderMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(CCCreature::StaticClassInfo(), &ShowAbilityHeaderMessage::s_classInfo, h);
 }
 
 // From src/Game/0x006B0F10_CCCreatureMember9A4_CCCreatureMember9A4.cpp (the
@@ -10423,24 +10115,7 @@ template __declspec(noinline) std::pair<CCCreature::SoundSetMap::iterator, bool>
 
 // FUNCTION: 0x006B3F80 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Set
 
-// FUNCTION: 0x006B3FC0
-template <> bool ChunkPool<ChunkRecord8>::Grow(unsigned int count)
-{
-    unsigned int n = count > 1 ? count : 1;
-    char *chunk = (char *)::operator new(n * sizeof(ChunkRecord8));
-    if (chunk == 0)
-    {
-        return false;
-    }
-    chunks.push_back((void *)chunk);
-    unsigned int used = records.size();
-    records.Resize(used + n);
-    for (unsigned int i = 0; i < n; ++i, chunk = (char *)chunk + sizeof(ChunkRecord8))
-    {
-        records[used + i] = (ChunkRecord8 *)chunk;
-    }
-    return true;
-}
+// FUNCTION: 0x006B3FC0 ChunkPool<ChunkRecord8>::Grow
 
 // FUNCTION: 0x006B4070
 void CCCreature::InitMembers()
@@ -11596,19 +11271,18 @@ void CCCreature::RebuildPhysicsAtPosition()
 }
 
 // FUNCTION: 0x006B7590
-bool CCCreature::HandleMessage_PlaySoundSetEntryMessage(PlaySoundSetEntryMessage *msg)
+bool CCCreature::HandleMessage(const PlaySoundSetEntryMessage &msg)
 {
-    PlaySoundSet(msg->soundSetId, 1.0f, 0);
+    PlaySoundSet(msg.soundSetId, 1.0f, 0);
     return true;
 }
 
 // FUNCTION: 0x006B75B0
-bool CCCreature::HandleMessage_HideAbilityHeaderMessage(int msg)
+bool CCCreature::HandleMessage(const HideAbilityHeaderMessage &m)
 {
-    const HideAbilityHeaderMessage *m = reinterpret_cast<const HideAbilityHeaderMessage *>(msg);
-    if (m->abilityType == 3)
+    if (m.abilityType == 3)
     {
-        SmartData::Attribute<short> attr(*reinterpret_cast<const short *>(&m->abilityHeaderId));
+        SmartData::Attribute<short> attr(*reinterpret_cast<const short *>(&m.abilityHeaderId));
         ECBase::ECDynArray<SmartData::Attribute<short> > *list = minimizedSkillHeaders.GetValueAddress();
         if (static_cast<MinimizedAbilityHeaderList *>(static_cast<std::vector<AbilityHeader> *>(list))
                 ->IndexOf(&attr) == -1)
@@ -11616,7 +11290,7 @@ bool CCCreature::HandleMessage_HideAbilityHeaderMessage(int msg)
     }
     else
     {
-        SmartData::Attribute<short> attr(*reinterpret_cast<const short *>(&m->abilityHeaderId));
+        SmartData::Attribute<short> attr(*reinterpret_cast<const short *>(&m.abilityHeaderId));
         ECBase::ECDynArray<SmartData::Attribute<short> > *list = minimizedTalentHeaders.GetValueAddress();
         if (static_cast<MinimizedAbilityHeaderList *>(static_cast<std::vector<AbilityHeader> *>(list))
                 ->IndexOf(&attr) == -1)
@@ -12580,61 +12254,7 @@ CCCreature::LockedQueue::LockedQueue(unsigned int capacity) : ChunkPool<ChunkRec
 {
 }
 
-typedef Messages::Private::MemberFunctionMessageHandler<CCCreature, PlaySoundSetEntryMessage,
-                                                        &CCCreature::HandleMessage>
-    PlaySoundSetEntryMessageHandler;
-
-template <> inline PlaySoundSetEntryMessageHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&CCCreature::HandleMessage_PlaySoundSetEntryMessage);
-}
-
 // FUNCTION: 0x006B9D40 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetFromText
-
-// FUNCTION: 0x006B9DD0
-void CCCreature::RegisterHandler_PlaySoundSetEntryMessage()
-{
-    PlaySoundSetEntryMessageHandler *handler = new PlaySoundSetEntryMessageHandler();
-    if ((PlaySoundSetEntryMessage::GetType::s_guard & 1) == 0)
-    {
-        PlaySoundSetEntryMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        PlaySoundSetEntryMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    reinterpret_cast<MessageRegistry *>(this)->Register(StaticClassInfo(), &PlaySoundSetEntryMessage::s_classInfo,
-                                                        handler);
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<CCCreature, HideAbilityHeaderMessage,
-                                                        &CCCreature::HandleMessage>
-    HideAbilityHeaderMessageHandler;
-
-template <> inline HideAbilityHeaderMessageHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&CCCreature::HandleMessage_HideAbilityHeaderMessage);
-}
-
-// FUNCTION: 0x006B9E50
-void CCCreature::RegisterHandler_HideAbilityHeaderMessage()
-{
-    HideAbilityHeaderMessageHandler *handler = new HideAbilityHeaderMessageHandler();
-    if ((HideAbilityHeaderMessage::GetType::s_guard & 1) == 0)
-    {
-        HideAbilityHeaderMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        HideAbilityHeaderMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    reinterpret_cast<MessageRegistry *>(this)->Register(StaticClassInfo(), &HideAbilityHeaderMessage::s_classInfo,
-                                                        handler);
-}
 
 // FUNCTION: 0x006B9ED0
 CCCreature::CCCreature(int id, int a, int b)
@@ -13108,7 +12728,7 @@ void CCCreature::SetGhost(int ghost)
 }
 
 // FUNCTION: 0x006BC050
-bool CCCreature::HandleMessage_UnequipItemMessage(const UnequipItemMessage &msg)
+bool CCCreature::HandleMessage(const UnequipItemMessage &msg)
 {
     CCItem *item = g_clientExoApp->GetItemById(msg.itemId);
     if (item != 0)
@@ -13503,14 +13123,6 @@ int CCCreature::GetSummonEffectObject()
     return result;
 }
 
-typedef Messages::Private::MemberFunctionMessageHandler<CCCreature, UnequipItemMessage, &CCCreature::HandleMessage>
-    UnequipItemMessageHandler;
-
-template <> inline UnequipItemMessageHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&CCCreature::HandleMessage_UnequipItemMessage);
-}
-
 // FUNCTION: 0x006BCF50
 void CCCreature::UpdateAbilityEffectStatus()
 {
@@ -13602,23 +13214,6 @@ void CCCreature::ForScript_SetSoundSet(void *nameArg, int flag)
 CCCreature *CCCreature::Clone()
 {
     return new CCCreature(*this);
-}
-
-// FUNCTION: 0x006BD420
-void CCCreature::RegisterHandler_UnequipItemMessage()
-{
-    UnequipItemMessageHandler *handler = new UnequipItemMessageHandler();
-    if ((UnequipItemMessage::GetType::s_guard & 1) == 0)
-    {
-        UnequipItemMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        UnequipItemMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    reinterpret_cast<MessageRegistry *>(this)->Register(StaticClassInfo(), &UnequipItemMessage::s_classInfo, handler);
 }
 
 // The compiler emits this covariant return adjuster for SmartData::SmartObject::Clone
@@ -13880,7 +13475,7 @@ bool CCCreature::BuildModel(CAppearance *input, char update, unsigned char rebui
 }
 
 // FUNCTION: 0x006BE330
-bool CCCreature::HandleMessage_EquipItemMessage(const EquipItemMessage &msg)
+bool CCCreature::HandleMessage(const EquipItemMessage &msg)
 {
     CCItem *item = (CCItem *)g_clientExoApp->GetItemById(msg.itemId);
     if (item != 0)
@@ -13926,7 +13521,7 @@ bool CCCreature::HandleMessage_EquipItemMessage(const EquipItemMessage &msg)
 }
 
 // FUNCTION: 0x006BE480
-bool CCCreature::HandleMessage_SetSoundSetMessage(const SetSoundSetMessage &msg)
+bool CCCreature::HandleMessage(const SetSoundSetMessage &msg)
 {
     ForScript_SetSoundSet(&const_cast<ECBase::ECString &>(msg.name), 0);
     soundSetName_988 = msg.name;
@@ -14541,56 +14136,6 @@ template <> ECBase::ECString SmartData::Attribute<GUI::DragData *, SmartData::Po
     return result;
 }
 
-typedef Messages::Private::MemberFunctionMessageHandler<CCCreature, EquipItemMessage, &CCCreature::HandleMessage>
-    EquipItemMessageHandler;
-
-template <> inline EquipItemMessageHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&CCCreature::HandleMessage_EquipItemMessage);
-}
-
-// FUNCTION: 0x006BFB80
-void CCCreature::RegisterHandler_EquipItemMessage()
-{
-    EquipItemMessageHandler *handler = new EquipItemMessageHandler();
-    if ((EquipItemMessage::GetType::s_guard & 1) == 0)
-    {
-        EquipItemMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        EquipItemMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    reinterpret_cast<MessageRegistry *>(this)->Register(StaticClassInfo(), &EquipItemMessage::s_classInfo, handler);
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<CCCreature, SetSoundSetMessage, &CCCreature::HandleMessage>
-    SetSoundSetMessageHandler;
-
-template <> inline SetSoundSetMessageHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&CCCreature::HandleMessage_SetSoundSetMessage);
-}
-
-// FUNCTION: 0x006BFC00
-void CCCreature::RegisterHandler_SetSoundSetMessage()
-{
-    SetSoundSetMessageHandler *handler = new SetSoundSetMessageHandler();
-    if ((SetSoundSetMessage::GetType::s_guard & 1) == 0)
-    {
-        SetSoundSetMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        SetSoundSetMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    reinterpret_cast<MessageRegistry *>(this)->Register(StaticClassInfo(), &SetSoundSetMessage::s_classInfo, handler);
-}
-
 // From src/Game/0x006BFC80_CCCreature_OnAnimEventDeathblowDieMerge.cpp
 // FUNCTION: 0x006BFC80
 bool CCCreature::OnAnimEventDeathblowDieMerge(void *animEvent)
@@ -15016,34 +14561,47 @@ bool BuildAppearanceModel(CAppearance *appearance, AnimBase *anim, bool mode, un
 }
 
 // FUNCTION: 0x006C1310
+// FUNCTION: 0x006AA0B0 MessageRegistry::RegisterHandler<CCCreature,AcquireItemMessage,{CCCreature::HandleMessage,0}>
+
+// FUNCTION: 0x006AA130 MessageRegistry::RegisterHandler<CCCreature,AcquireAllItemsMessage,{CCCreature::HandleMessage,0}>
+
+// FUNCTION: 0x006AA1B0 MessageRegistry::RegisterHandler<CCCreature,DropItemMessage,{CCCreature::HandleMessage,0}>
+
+// FUNCTION: 0x006AA230 MessageRegistry::RegisterHandler<CCCreature,DisplayFloatyMessage,{CCCreature::HandleMessage,0}>
+
+// FUNCTION: 0x006AA2B0 MessageRegistry::RegisterHandler<CCCreature,SetQuickslotMessage,{CCCreature::HandleMessage,0}>
+
+// FUNCTION: 0x006AD5F0 MessageRegistry::RegisterHandler<CCCreature,SwitchWeaponSetMessage,{CCCreature::HandleMessage,0}>
+
+// FUNCTION: 0x006AD670 MessageRegistry::RegisterHandler<CCCreature,SwitchWeaponSetNowMessage,{CCCreature::HandleMessage,0}>
+
+// FUNCTION: 0x006B0E90 MessageRegistry::RegisterHandler<CCCreature,ShowAbilityHeaderMessage,{CCCreature::HandleMessage,0}>
+
+// FUNCTION: 0x006B9DD0 MessageRegistry::RegisterHandler<CCCreature,PlaySoundSetEntryMessage,{CCCreature::HandleMessage,0}>
+
+// FUNCTION: 0x006B9E50 MessageRegistry::RegisterHandler<CCCreature,HideAbilityHeaderMessage,{CCCreature::HandleMessage,0}>
+
+// FUNCTION: 0x006BD420 MessageRegistry::RegisterHandler<CCCreature,UnequipItemMessage,{CCCreature::HandleMessage,0}>
+
+// FUNCTION: 0x006BFB80 MessageRegistry::RegisterHandler<CCCreature,EquipItemMessage,{CCCreature::HandleMessage,0}>
+
+// FUNCTION: 0x006BFC00 MessageRegistry::RegisterHandler<CCCreature,SetSoundSetMessage,{CCCreature::HandleMessage,0}>
+
 void CCCreature::RegisterMessageHandlers()
 {
-    CCCreature *self = (CCCreature *)MessageRegistry::Get();
-    self->RegisterHandler_AcquireItemMessage();
-    self = (CCCreature *)MessageRegistry::Get();
-    self->RegisterHandler_AcquireAllItemsMessage();
-    self = (CCCreature *)MessageRegistry::Get();
-    self->RegisterHandler_DropItemMessage();
-    self = (CCCreature *)MessageRegistry::Get();
-    self->RegisterHandler_EquipItemMessage();
-    self = (CCCreature *)MessageRegistry::Get();
-    self->RegisterHandler_UnequipItemMessage();
-    self = (CCCreature *)MessageRegistry::Get();
-    self->RegisterHandler_SwitchWeaponSetMessage();
-    self = (CCCreature *)MessageRegistry::Get();
-    self->RegisterHandler_SwitchWeaponSetNowMessage();
-    self = (CCCreature *)MessageRegistry::Get();
-    self->RegisterHandler_DisplayFloatyMessage();
-    self = (CCCreature *)MessageRegistry::Get();
-    self->RegisterHandler_SetQuickslotMessage();
-    self = (CCCreature *)MessageRegistry::Get();
-    self->RegisterHandler_SetSoundSetMessage();
-    self = (CCCreature *)MessageRegistry::Get();
-    self->RegisterHandler_PlaySoundSetEntryMessage();
-    self = (CCCreature *)MessageRegistry::Get();
-    self->RegisterHandler_HideAbilityHeaderMessage();
-    self = (CCCreature *)MessageRegistry::Get();
-    self->RegisterHandler_ShowAbilityHeaderMessage();
+    MessageRegistry::Get()->RegisterHandler<CCCreature, AcquireItemMessage, &CCCreature::HandleMessage>();
+    MessageRegistry::Get()->RegisterHandler<CCCreature, AcquireAllItemsMessage, &CCCreature::HandleMessage>();
+    MessageRegistry::Get()->RegisterHandler<CCCreature, DropItemMessage, &CCCreature::HandleMessage>();
+    MessageRegistry::Get()->RegisterHandler<CCCreature, EquipItemMessage, &CCCreature::HandleMessage>();
+    MessageRegistry::Get()->RegisterHandler<CCCreature, UnequipItemMessage, &CCCreature::HandleMessage>();
+    MessageRegistry::Get()->RegisterHandler<CCCreature, SwitchWeaponSetMessage, &CCCreature::HandleMessage>();
+    MessageRegistry::Get()->RegisterHandler<CCCreature, SwitchWeaponSetNowMessage, &CCCreature::HandleMessage>();
+    MessageRegistry::Get()->RegisterHandler<CCCreature, DisplayFloatyMessage, &CCCreature::HandleMessage>();
+    MessageRegistry::Get()->RegisterHandler<CCCreature, SetQuickslotMessage, &CCCreature::HandleMessage>();
+    MessageRegistry::Get()->RegisterHandler<CCCreature, SetSoundSetMessage, &CCCreature::HandleMessage>();
+    MessageRegistry::Get()->RegisterHandler<CCCreature, PlaySoundSetEntryMessage, &CCCreature::HandleMessage>();
+    MessageRegistry::Get()->RegisterHandler<CCCreature, HideAbilityHeaderMessage, &CCCreature::HandleMessage>();
+    MessageRegistry::Get()->RegisterHandler<CCCreature, ShowAbilityHeaderMessage, &CCCreature::HandleMessage>();
 }
 
 // FUNCTION: 0x006C13B0

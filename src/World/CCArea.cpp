@@ -1088,23 +1088,6 @@ __declspec(align(16)) struct Quat4
 };
 
 } // namespace
-typedef Messages::Private::MemberFunctionMessageHandler<CCPlaceable, DisplayFloatyMessage, &CCPlaceable::HandleMessage>
-    DisplayFloatyHandler;
-
-template <> inline DisplayFloatyHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(static_cast<bool (CCPlaceable::*)(const DisplayFloatyMessage &)>(&CCPlaceable::HandleMessage));
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<CCPlaceable, InventoryClosedMessage,
-                                                        &CCPlaceable::HandleMessage>
-    InventoryClosedHandler;
-
-template <> inline InventoryClosedHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(static_cast<bool (CCPlaceable::*)(const InventoryClosedMessage &)>(&CCPlaceable::HandleMessage));
-}
-
 __forceinline float Abs(float v)
 {
     return (float)fabs(v);
@@ -2204,19 +2187,7 @@ void Gff4::BlockRef::SetListElementDword(int index, int *value)
     }
 }
 
-namespace Messages
-{
-namespace Private
-{
-// FUNCTION: 0x0067BC60
-bool MessageHandler::Handle_CCAreaReceiver(void *receiver, void *message)
-{
-    char *r = receiver ? (char *)receiver - 0xd4 : 0;
-    return (((Target *)(r + adjust))->*handlerFn)(message);
-}
-
-} // namespace Private
-} // namespace Messages
+// FUNCTION: 0x0067BC60 Messages::Private::MemberFunctionMessageHandler<CCArea,OnMinimapScaleChangedMessage,{CCArea::HandleMessage,0}>::Handle
 // Read: the exe folds this body with Messages::Message::Read_* (0x00734520)
 void OnMinimapScaleChangedMessage::Read(void *stream)
 {
