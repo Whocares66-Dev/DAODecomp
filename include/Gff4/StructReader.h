@@ -36,9 +36,9 @@ ECBase::ECString __cdecl ReadStringAt(void *base, unsigned int offset);
 ECBase::ECString __cdecl ReadWString(void *base, int fieldOffset);
 __declspec(noinline) float ReadFloat(void *base, int fieldOffset);
 unsigned char ReadByte(void *base, int fieldOffset);
-void *__cdecl CopyFloatVector4At(void *out, char *data, int offset);
-float *CopyFloatVector3(float *__restrict dst, const char *base, int offset);
-void *__cdecl ReadFloatVector4At(void *out, char *data, int offset);
+void *__cdecl CopyFloatVector4At(void *out, void *data, int offset);
+float *CopyFloatVector3(float *__restrict dst, const void *base, int offset);
+void *__cdecl ReadFloatVector4At(void *out, void *data, int offset);
 void *__cdecl ReadMatrix4At(void *out, unsigned char *base, int offset);
 void *__cdecl ReadVector4At(void *out, unsigned char *base, int offset);
 
@@ -56,17 +56,17 @@ class StructReader
     StructReader(int base, int size, int data) : image((FileHeader *)base), imageSize(size), dataPtr((char *)data)
     {
     }
-    StructReader(char * base, int size, int type, int data)
+    StructReader(int base, int size, int type, int data)
         : image((FileHeader *)base), imageSize(size), typeIndex(type), dataPtr((char *)data)
     {
     }
-    StructReader(void *base, unsigned int size, unsigned int type, char *data); // 0x004D50E0
-    StructReader(unsigned int size, unsigned int type, char * base, char * data)
+    StructReader(void *base, unsigned int size, unsigned int type, void *data); // 0x004D50E0
+    StructReader(unsigned int size, unsigned int type, unsigned int base, unsigned int data)
     {
         imageSize = size;
         typeIndex = type;
         image = (FileHeader *)base;
-        dataPtr = data;
+        dataPtr = (char *)data;
         if (data > base + size || data <= base)
         {
             image = 0;
@@ -119,7 +119,7 @@ class StructReader
     };
     __declspec(noalias) ListPointer *MakeListReader(ListPointer *out, Field *field);
     ListPointer *GetListReaderById(ListPointer *out, unsigned int id);
-    Math::Vector4f *ReadFloatVector4ById(Math::Vector4f *out, unsigned int id, float *defaultValue);                    // 0x0057E790
+    Math::Vector4f *ReadFloatVector4ById(void *out, unsigned int id, float *defaultValue);                    // 0x0057E790
     __declspec(noalias) Math::Vector4f *ReadFloatVector4ById(void *out, unsigned int id, void *defaultValue); // 0x00589D70
     Math::Vector4f *ReadFloatVector3(Math::Vector4f *out, const Field *field, const float *defaultValue);
     Math::Vector4f *ReadFloatVector3(Math::Vector4f *out, const Field *field,

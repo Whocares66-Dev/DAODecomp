@@ -46,7 +46,7 @@ void SwapMatrix4x4fArray(void *data, int count)
 } // namespace Gff4
 
 // FUNCTION: 0x004D33C0
-Math::Matrix4x4f *Math::Matrix4x4f::GetZero(void)
+void *Math::Matrix4x4f::GetZero(void)
 {
     __declspec(align(16)) static float s_zero[16];
     static int s_guard;

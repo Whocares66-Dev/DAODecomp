@@ -85,8 +85,7 @@ SmartData::TokenStringObserver::TokenStringObserver(ECBase::ECString *path, floa
     finalAttribute = 0;
     reserved38 = -1;
     singlePath = true;
-    path = this;
-    s_all.push_back(path);
+    s_all.push_back(this);
     g_tokenStringObserverFlag = 1;
 }
 

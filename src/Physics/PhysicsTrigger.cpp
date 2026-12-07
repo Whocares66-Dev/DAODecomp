@@ -81,7 +81,7 @@ Graphics::IMemoryFootprint *Physics::ControllerUserSlot::GetUserObject()
 }
 
 // FUNCTION: 0x00838DE0
-Physics::PhysicsTrigger::PhysicsTrigger(Physics::IPhysicsTrigger * p)
+Physics::PhysicsTrigger::PhysicsTrigger(Physics::PhysicsActor *p)
 {
     unk4 = p;
 }

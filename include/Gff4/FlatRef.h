@@ -88,7 +88,7 @@ class FlatRef
     void *GetFieldRef(void *, void *);
     void *GetDataPtr();
     void SetGenericRef(void *, unsigned int, unsigned int);
-    void SetGenericRef(unsigned int *, TypeWord, unsigned int);
+    void SetGenericRef(void *, TypeWord, unsigned int);
     void SetStructRefField(FieldRef *, FlatRef *);
 };
 } // namespace Gff4

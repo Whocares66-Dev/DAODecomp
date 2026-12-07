@@ -24,7 +24,7 @@ float *Vector3::CopyXYZ(const void *src)
     x = s[0];
     y = s[1];
     z = s[2];
-    return this;
+    return &x;
 }
 
 // From src/Core/0x004D45A0_Vector3_FromVector4Homogeneous.cpp
@@ -272,10 +272,10 @@ Vector3f __cdecl Vector3::ToSpherical(const Math::Vector4f *v)
 
 // From src/Core/0x004D4B80_Vector3_AngleBetweenUnit.cpp
 // FUNCTION: 0x004D4B80
-float __cdecl Vector3::AngleBetweenUnit(Vector3 *a, Vector3 *b)
+float __cdecl Vector3::AngleBetweenUnit(void *a, void *b)
 {
-    Vector3 *va = a;
-    Vector3 *vb = b;
+    Vector3 *va = (Vector3 *)a;
+    Vector3 *vb = (Vector3 *)b;
     float dot = va->y * vb->y + va->x * vb->x + va->z * vb->z;
     float ad = fabsf(dot);
     if (ad >= 1.0f)
@@ -287,7 +287,7 @@ float __cdecl Vector3::AngleBetweenUnit(Vector3 *a, Vector3 *b)
 
 // From src/Core/0x004D4BF0_Vector3_AngleBetweenUnitDegrees.cpp
 // FUNCTION: 0x004D4BF0
-float Vector3::AngleBetweenUnitDegrees(Vector3 *a, Vector3 *b)
+float Vector3::AngleBetweenUnitDegrees(void *a, void *b)
 {
     return (float)(AngleBetweenUnit(a, b) * 57.29582595825195);
 }

@@ -3,9 +3,9 @@
 
 // From src/Core/0x004E9930_Endian_SwapUInt64.cpp
 // FUNCTION: 0x004E9930
-void Endian::SwapUInt64(unsigned long long *p)
+void Endian::SwapUInt64(void *p)
 {
-    unsigned __int64 &v = *p;
+    unsigned __int64 &v = *(unsigned __int64 *)p;
     unsigned __int64 l = ((((((v << 16) | (v & 0xff00ULL)) << 16) | (v & 0xff0000ULL)) << 16) | (v & 0xff000000ULL))
                          << 8;
     unsigned __int64 r = (unsigned __int64)((unsigned char *)p)[7] | ((v >> 40) & 0xff00ULL) |
@@ -22,17 +22,17 @@ void Endian::SwapUInt32(void *p)
 }
 
 // FUNCTION: 0x004E9A10
-void Endian::SwapUInt16(unsigned short *p)
+void Endian::SwapUInt16(void *p)
 {
     char *b = (char *)p;
     unsigned short v = b[1] & 0xff;
     v |= (b[0] & 0xff) << 8;
-    *p = v;
+    *(unsigned short *)p = v;
 }
 
 // From src/Core/0x004E9A20_Endian_SwapUInt64Array.cpp
 // FUNCTION: 0x004E9A20
-void Endian::SwapUInt64Array(unsigned long long *p, int count)
+void Endian::SwapUInt64Array(void *p, int count)
 {
     if (count > 0)
     {
@@ -46,13 +46,13 @@ void Endian::SwapUInt64Array(unsigned long long *p, int count)
 }
 
 // FUNCTION: 0x004E9A50
-void Endian::SwapQWordArray(unsigned long long *p, int count)
+void Endian::SwapQWordArray(void *p, int count)
 {
     SwapUInt64Array(p, count);
 }
 
 // Folded with Endian::SwapQWordArray (0x004E9A50).
-void Endian::SwapDoubleArray(unsigned long long *p, int count)
+void Endian::SwapDoubleArray(void *p, int count)
 {
     SwapUInt64Array(p, count);
 }
