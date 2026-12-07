@@ -83,7 +83,7 @@ class ISceneInstance
     ISceneSubManager *GetManager(int);
     bool IsActive();
     void ClearDrawFlag();
-    void SetFocusObject(IRoomLayout *);
+    void SetFocusObject(unsigned);
     bool ObjectLacksFlag0x100(IBaseObject *, void *);
     void SetObjectDetached(IBaseObject *, int);
     void SetCutoff(float, bool);

@@ -4860,8 +4860,8 @@ KDCreatureBranch *CCArea::BuildCreatureTreeNode(CCArea *self, KDCreatureList *a,
         KDCreatureList L5;
         KDCreatureList L6;
         KDCreatureList::SplitAtMiddle(list, flag, &L1, &L2);
-        void *c1;
-        void *c2;
+        IKDNode *c1;
+        IKDNode *c2;
         float fv;
         if (flag == 1)
         {
@@ -5637,7 +5637,7 @@ void CCArea::ReadFromSave(unsigned int *areStruct, Gff4::BlockRef *save)
     ScriptVariableTable *vt = &variableTable;
     if (vt != 0)
     {
-        vt->ReadFromGff3(this, (unsigned int)areStruct, 1, false);
+        vt->ReadFromGff3(this, areStruct, 1, false);
         vt->ReadFromSave(save, 0, true);
         unsigned int key[2] = {0, 2};
         areaId = vt->ForScript_GetLocalInt((const ScriptVariableKey *)key);
