@@ -100,7 +100,7 @@ int ModelAnimationTree::FindNode(const wchar_t *nameKey)
 }
 
 // FUNCTION: 0x00813740
-bool ModelAnimationTree::SetWeight(wchar_t *node, float target, float blend)
+bool ModelAnimationTree::SetWeight(const wchar_t *node, float target, float blend)
 {
     int idx = FindNode(node);
     WeightTween *tw = 0;
@@ -121,7 +121,7 @@ bool ModelAnimationTree::SetWeight(wchar_t *node, float target, float blend)
 }
 
 // FUNCTION: 0x008137E0
-bool ModelAnimationTree::SetWeightEased(wchar_t *name, float target, float blend)
+bool ModelAnimationTree::SetWeightEased(const wchar_t *name, float target, float blend)
 {
     int idx = FindNode(name);
     WeightTween *tw = 0;
@@ -142,7 +142,7 @@ bool ModelAnimationTree::SetWeightEased(wchar_t *name, float target, float blend
 }
 
 // FUNCTION: 0x00813860
-bool ModelAnimationTree::SetWeightCurve(wchar_t *node, float *curve, bool fadeIn)
+bool ModelAnimationTree::SetWeightCurve(const wchar_t *node, float *curve, bool fadeIn)
 {
     int idx = FindNode(node);
     Entry *e = idx == -1 ? 0
@@ -156,7 +156,7 @@ bool ModelAnimationTree::SetWeightCurve(wchar_t *node, float *curve, bool fadeIn
 }
 
 // FUNCTION: 0x008138D0
-bool ModelAnimationTree::SetNotifyTime(wchar_t *name, float seconds)
+bool ModelAnimationTree::SetNotifyTime(const wchar_t *name, float seconds)
 {
     bool ok = false;
     int index = FindNode(name);
@@ -204,7 +204,7 @@ unsigned char ModelAnimationTree::IsActive(int index)
 }
 
 // FUNCTION: 0x00813A00
-bool ModelAnimationTree::StopNode(wchar_t *name)
+bool ModelAnimationTree::StopNode(const wchar_t *name)
 {
     int idx = FindNode(name);
     if (idx != -1)
@@ -233,7 +233,7 @@ bool ModelAnimationTree::StopNode(wchar_t *name)
 }
 
 // FUNCTION: 0x00813A80
-bool ModelAnimationTree::SetSpeed(wchar_t *name, float speed)
+bool ModelAnimationTree::SetSpeed(const wchar_t *name, float speed)
 {
     int idx = FindNode(name);
     if (idx != -1)
@@ -258,7 +258,7 @@ bool ModelAnimationTree::SetSpeed(wchar_t *name, float speed)
 }
 
 // FUNCTION: 0x00813B00
-bool ModelAnimationTree::Seek(wchar_t *name, float seconds, bool fireEvents)
+bool ModelAnimationTree::Seek(const wchar_t *name, float seconds, bool fireEvents)
 {
     int idx = FindNode(name);
     AnimationTree::Node *records = treeDefinition.Get()->nodes;
@@ -291,7 +291,7 @@ bool ModelAnimationTree::Seek(wchar_t *name, float seconds, bool fireEvents)
 }
 
 // FUNCTION: 0x00813C10
-float ModelAnimationTree::GetTime(wchar_t *name)
+float ModelAnimationTree::GetTime(const wchar_t *name)
 {
     float result = 0.0f;
     int idx = FindNode(name);
@@ -312,7 +312,7 @@ float ModelAnimationTree::GetTime(wchar_t *name)
 }
 
 // FUNCTION: 0x00813CA0
-bool ModelAnimationTree::IsLooping(wchar_t *name, bool *looping)
+bool ModelAnimationTree::IsLooping(const wchar_t *name, bool *looping)
 {
     bool found = false;
     int node = FindNode(name);
@@ -354,7 +354,7 @@ bool ModelAnimationTree::BindClip(void *clipHandle, ECBase::ECDynArray<GraphicsS
 }
 
 // FUNCTION: 0x00813D70
-bool ModelAnimationTree::PlayNode(wchar_t *node, float speed, float startTime)
+bool ModelAnimationTree::PlayNode(const wchar_t *node, float speed, float startTime)
 {
     int idx = FindNode(node);
     if (idx != -1)
@@ -392,7 +392,7 @@ bool ModelAnimationTree::PlayNode(wchar_t *node, float speed, float startTime)
 }
 
 // FUNCTION: 0x00813E60
-float ModelAnimationTree::GetClipLength(wchar_t *node)
+float ModelAnimationTree::GetClipLength(const wchar_t *node)
 {
     float result = -1.0f;
     int idx = FindNode(node);
@@ -427,7 +427,7 @@ static inline unsigned char ReadClipAdditive(ModelAnimationTree::Entry *entry)
 }
 
 // FUNCTION: 0x00813EE0
-bool ModelAnimationTree::IsAdditive(wchar_t *node, unsigned char *out)
+bool ModelAnimationTree::IsAdditive(const wchar_t *node, unsigned char *out)
 {
     bool result = false;
     int index = FindNode(node);
@@ -454,7 +454,7 @@ static inline unsigned char ReadClipOverride(ModelAnimationTree::Entry *entry)
 }
 
 // FUNCTION: 0x00813F70
-bool ModelAnimationTree::IsOverride(wchar_t *node, unsigned char *out)
+bool ModelAnimationTree::IsOverride(const wchar_t *node, unsigned char *out)
 {
     bool result = false;
     int index = FindNode(node);
@@ -482,7 +482,7 @@ int ModelAnimationTree::CountClips()
 }
 
 // FUNCTION: 0x00814080
-void *ModelAnimationTree::GetEntry(wchar_t *name)
+void *ModelAnimationTree::GetEntry(const wchar_t *name)
 {
     int idx = FindNode(name);
     if (idx != -1)
