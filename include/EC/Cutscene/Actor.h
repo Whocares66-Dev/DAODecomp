@@ -154,7 +154,7 @@ class __declspec(align(16)) Actor
     void ForceModelLevel(AnimBase *modelHolder);                        // 0x007CD160
     CAppearance *GetAppearanceRecord();                                 // 0x007CE5A0
     AnimBase *GetEntity();                                              // 0x007CF410
-    Quaternion *GetExtendedGadOrientation(Quaternion *outQuat);                     // 0x007D3A90
+    void *GetExtendedGadOrientation(void *outQuat);                     // 0x007D3A90
     FacialAnimation::FacialAnimationPlayer *GetFacialAnimationPlayer(); // 0x007CE3A0
     float GetHeight();                                                  // 0x007CE5E0
     LookAt *GetLookAt();                                                // 0x007CF730
@@ -164,12 +164,12 @@ class __declspec(align(16)) Actor
     Graphics::IBaseObject *GetModelHandle();                            // 0x007D0640
     void GetModelPlacement(float *position, float *rotation, float *third,
                            bool resetFirst);                // 0x007D07A0
-    float *GetOrientation(float *outQuaternion);              // 0x007CDEA0
+    void *GetOrientation(void *outQuaternion);              // 0x007CDEA0
     Math::Vector4f GetPosition();                           // 0x007CDD30
     Quaternion GetStageLocalOrientation();                  // 0x007CF6F0
     float *GetStageLocalOrientation(float *out);            // 0x007CF6F0
     float *GetStageLocalPosition(float *out);               // 0x007CF640
-    Vector3 *GetStagePlacePosition(Vector3 *out, ECBase::ECString *placeTag); // 0x007D3600
+    void *GetStagePlacePosition(void *out, ECBase::ECString *placeTag); // 0x007D3600
     bool HasHeadtrackingAction();                           // 0x007D09C0
     bool HasRealignContAt(float time);                      // 0x007D0A50
     void PlayOrUpdateAnimation(bool *playing, ECBase::ECString *treeName, ECBase::ECString *clipName, float clipTime,
