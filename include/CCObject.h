@@ -113,7 +113,7 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     virtual bool OnAnimationEvent(void *event, bool skip);
     virtual void vfBC(int);
     virtual void vfC0();
-    virtual void *GetObjectById(unsigned int objectId);
+    virtual CCObject *GetObjectById(unsigned int objectId);
     virtual void EventHandler(int event, int a, void *data, int b, int c);
     virtual unsigned char OnAnimEventAnimationDone(void *eventRecord);
     virtual bool FadeOutFinishedAnimation(void *event);
@@ -314,7 +314,7 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     void RestoreLodState();                                                                     // 0x006952C0
     void ResumeEffects();                                                                       // 0x006978F0
     int RunCurrentCommand(int a, int b, unsigned int dt);                                       // 0x0073CB60
-    void RunScriptWithEvent(void *scriptEvent, void *script);                                   // 0x00697310
+    void RunScriptWithEvent(CScriptEvent *scriptEvent, ECBase::ECString *script);                                   // 0x00697310
     void SaveLodState();                                                                        // 0x006952A0
     static void __cdecl SaveSchema_EffectList(void *schema,
                                               void *builder); // 0x00695290
@@ -326,14 +326,14 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
                                        int unused);         // 0x0069B760
     static void SaveSchema_Plot(void *builder, int unused); // 0x0069B740
     void SetEventEnabled(int event, int enable);            // 0x00698C00
-    void SetEventScript(void *name);                        // 0x00651A90
+    void SetEventScript(ECBase::ECString *name);                        // 0x00651A90
     void SetFade(float alpha, bool flag);                   // 0x00695060
     void SetMapNoteVisible(unsigned char visible);          // 0x00697970
     void SetModelFlag0x80(unsigned char set);               // 0x00695C90
-    void SetPreviousCommand(void *command);                 // 0x0073CB20
+    void SetPreviousCommand(Command *command);                 // 0x0073CB20
     void SetRoom(CRoom *r);                                 // 0x00695D10
     void SetSceneControlled(unsigned int scene);            // 0x00698E50
-    void SetTag(void *tag);                                 // 0x00696590
+    void SetTag(ECBase::ECString *tag);                                 // 0x00696590
     void SetUnavailableLevels(unsigned int mask);           // 0x00695220
     void SetVisibilityImmediate(unsigned char visible);     // 0x00695C20
     void SetVisibilityTarget(unsigned char visible);        // 0x00695C00

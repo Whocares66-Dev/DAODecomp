@@ -268,7 +268,7 @@ class CCCreature : public CCObject, public ItemPossessor
         std::vector<GraphicsStructures::Object *> *outVector); // slot 111, 0x006B7330 (CCObject's 0x0069A920 pushes
                                                                // into it with std::vector<GraphicsStructures::Object
                                                                // *>::push_back 0x0049D170)
-    virtual void SetTag(void *tag);                            // new slot 112, 0x006A2170 (ret 4: passes its
+    virtual void SetTag(ECBase::ECString *tag);                            // new slot 112, 0x006A2170 (ret 4: passes its
                                                                // argument on to CCObject::SetTag 0x00696590)
     virtual CCCreature *vf1C4()
     {
@@ -281,7 +281,7 @@ class CCCreature : public CCObject, public ItemPossessor
     virtual void ReleaseAnimationState();
     virtual int IsDead();
     virtual int LoadTemplate(void *resref, bool flag,
-                             void *tag);   // new slot 117, matched, 0x006A27B0
+                             ECBase::ECString *tag);   // new slot 117, matched, 0x006A27B0
     virtual void OnCreated(int gffStruct); // new slot 118, matched, 0x006C2010
     virtual void MarkEffectsDirty();
     virtual unsigned int GetDefaultEffectFlags(); // SEffectsHolder override slot 3, 0x006A9000
@@ -483,7 +483,7 @@ class CCCreature : public CCObject, public ItemPossessor
                            bool replaceInventory); // 0x006BCC30
     void LoadEquipmentLayout();                    // 0x006A3EB0
     int LoadTemplateAndFinish(void *resref, void *fields,
-                              void *tag); // 0x006A2900
+                              ECBase::ECString *tag); // 0x006A2900
     bool MakeAbilityCastSoundKey(void *eventString,
                                  unsigned int *key); // 0x006A5B00
     void MakeAmmunition(int ammoBaseItem, CCItem *launcher,

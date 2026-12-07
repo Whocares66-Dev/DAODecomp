@@ -3758,9 +3758,9 @@ int ScriptCommand::FB_SETEFFECTENABLED(int, int)
 
 // From src/Game/0x00651A90_CCObject_SetEventScript.cpp
 // FUNCTION: 0x00651A90
-void CCObject::SetEventScript(void *name)
+void CCObject::SetEventScript(ECBase::ECString *name)
 {
-    eventScriptName = *(ECBase::ECString *)name;
+    eventScriptName = *name;
     eventScriptSet = 1;
 }
 

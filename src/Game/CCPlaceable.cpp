@@ -246,12 +246,6 @@ inline __declspec(noinline) ItemRepository **SmartData::Attribute<
 
 namespace
 {
-struct TagRec
-{
-    int pad0[5];
-    int length;
-};
-
 struct TemplateText
 {
     ECBase::ECString value;
@@ -672,7 +666,7 @@ void CCPlaceable::SetFacingAngle(float angle)
 // FUNCTION: 0x0074BB30
 int CCPlaceable::InitFromTemplate(void *a, int b, int c)
 {
-    if (LoadTemplate((ResRef *)a, false, (void *)c) != 0)
+    if (LoadTemplate((ResRef *)a, false, (ECBase::ECString *)c) != 0)
     {
         FinishLoad((unsigned int)b);
         return 1;
@@ -864,7 +858,7 @@ template <> Math::Vector4f *FixedArray<Math::Vector4f>::At(unsigned int index) c
 }
 
 // FUNCTION: 0x0074BFB0
-int CCPlaceable::LoadTemplate(ResRef *resref, bool flag, void *tag)
+int CCPlaceable::LoadTemplate(ResRef *resref, bool flag, ECBase::ECString *tag)
 {
     CExoGFF *gff = new CExoGFF(resref, 0x7fc);
     if (gff->loaded == 0)
@@ -882,7 +876,7 @@ int CCPlaceable::LoadTemplate(ResRef *resref, bool flag, void *tag)
     wsA = TemplateText(text);
     this->ReadFields(gff, &root, flag ? 9u : 1u);
     delete gff;
-    if (tag != 0 && ((TagRec *)tag)->length != 0)
+    if (tag != 0 && tag->size() != 0)
     {
         this->SetTag(tag);
     }
@@ -2094,7 +2088,7 @@ unsigned int CCPlaceable::LoadFromAreaInstance(CResGFF *gff, unsigned int *struc
             .CopyLowered(reinterpret_cast<const CResRef &>(
                 gff->ReadFieldCResRef(structHandle, (char *)"TemplateResRef", &success, CResRef(""))));
         if (success)
-            result = LoadTemplate(&templateRef, false, (void *)param5);
+            result = LoadTemplate(&templateRef, false, (ECBase::ECString *)param5);
         if (CResRef(reinterpret_cast<const CResRef &>(gff->ref68)).IsNotEqual(&templateRef))
             result |= ReadFields(gff, structHandle, 2);
         else
@@ -2108,7 +2102,7 @@ unsigned int CCPlaceable::LoadFromAreaInstance(CResGFF *gff, unsigned int *struc
         unsigned int defaultValue = 0;
         reinterpret_cast<CResRef &>(templateRef)
             .CopyLowered(CResRef(blockRef->GetStringById(3, *(const ECBase::ECString *)&defaultValue)));
-        result = LoadTemplate(&templateRef, true, (void *)param5);
+        result = LoadTemplate(&templateRef, true, (ECBase::ECString *)param5);
         result |= LoadFromStruct(blockRef);
     }
 done:

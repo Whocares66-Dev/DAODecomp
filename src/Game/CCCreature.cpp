@@ -3189,7 +3189,7 @@ void CCCreature::ResetRootMotion()
 
 // From src/Game/0x006A2170_CCCreature_SetTag.cpp
 // FUNCTION: 0x006A2170
-void CCCreature::SetTag(void *tagValue)
+void CCCreature::SetTag(ECBase::ECString *tagValue)
 {
     CCObject::SetTag(tagValue);
     tag.Set(tagText);
@@ -3400,7 +3400,7 @@ void CCCreature::ChooseAmbientIdle()
 
 // From src/Game/0x006A27B0_CCCreature_LoadTemplate.cpp
 // FUNCTION: 0x006A27B0
-int CCCreature::LoadTemplate(void *resref, bool flag, void *tag)
+int CCCreature::LoadTemplate(void *resref, bool flag, ECBase::ECString *tag)
 {
     CExoGFF *gff = new CExoGFF(resref, 0x7eb);
     if (gff->loaded == 0)
@@ -3419,7 +3419,7 @@ int CCCreature::LoadTemplate(void *resref, bool flag, void *tag)
         ECBase::ECString converted(text);
         wsA = converted;
     }
-    if (tag != 0 && static_cast<ECBase::ECString *>(tag)->size() != 0)
+    if (tag != 0 && tag->size() != 0)
     {
         this->SetTag(tag);
     }
@@ -3429,7 +3429,7 @@ int CCCreature::LoadTemplate(void *resref, bool flag, void *tag)
 
 // From src/Game/0x006A2900_CCCreature_LoadTemplateAndFinish.cpp
 // FUNCTION: 0x006A2900
-int CCCreature::LoadTemplateAndFinish(void *resref, void *fields, void *tag)
+int CCCreature::LoadTemplateAndFinish(void *resref, void *fields, ECBase::ECString *tag)
 {
     bool saved = modelBuildAllowed;
     modelBuildAllowed = false;

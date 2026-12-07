@@ -1150,7 +1150,7 @@ void CCObject::SetVisibilityImmediate(unsigned char visible)
 
 // From src/Game/0x00695C80_CCObject_GetObjectById.cpp
 // FUNCTION: 0x00695C80
-void *CCObject::GetObjectById(unsigned int objectId)
+CCObject *CCObject::GetObjectById(unsigned int objectId)
 {
     return g_clientExoApp->GetObjectById(objectId);
 }
@@ -1460,13 +1460,13 @@ void CCObject::ReplayEffectAnimation(unsigned char playPause)
 
 // From src/Game/0x00696590_CCObject_SetTag.cpp
 // FUNCTION: 0x00696590
-void CCObject::SetTag(void *tag)
+void CCObject::SetTag(ECBase::ECString *tag)
 {
     CCCreature *creature = GetCreature();
-    bool isPlayer = ((ECBase::ECString *)tag)->operator==(L"player");
+    bool isPlayer = tag->operator==(L"player");
     if (!isPlayer || (creature != 0 && creature->charType == 1))
     {
-        tagText = *(ECBase::ECString *)tag;
+        tagText = *tag;
     }
 }
 
@@ -1899,12 +1899,12 @@ CastRecord *AttackRecordList::GetCastRecord()
 }
 
 // FUNCTION: 0x00697310
-void CCObject::RunScriptWithEvent(void *scriptEvent, void *script)
+void CCObject::RunScriptWithEvent(CScriptEvent *scriptEvent, ECBase::ECString *script)
 {
     CScriptEvent *prev = currentScriptEvent;
-    currentScriptEvent = (CScriptEvent *)scriptEvent;
-    g_pVirtualMachine->RunScript((ECBase::ECString *)(script), CGameObject_data.Get(), 1,
-                                 ((CScriptEvent *)scriptEvent)->type);
+    currentScriptEvent = scriptEvent;
+    g_pVirtualMachine->RunScript(script, CGameObject_data.Get(), 1,
+                                 scriptEvent->type);
     currentScriptEvent = prev;
 }
 

@@ -206,7 +206,7 @@ __forceinline CResRef MakeResRef(const ECBase::ECString *name)
 
 __forceinline CCItem *CreateItemFromTemplate(const CResRef &rr, const ECBase::ECString &empty)
 {
-    return CCItem::CreateFromTemplate((void *)&rr, (void *)&empty);
+    return CCItem::CreateFromTemplate((void *)&rr, const_cast<ECBase::ECString *>(&empty));
 }
 
 using ECBase::ECString;
@@ -1146,9 +1146,9 @@ void CCItem::SumPropertyPower(int propertyId, int *sum, char includeRunes)
 }
 
 // FUNCTION: 0x00755820
-int CCItem::LoadTemplate(void *resref, bool flag, void *tagInfo)
+int CCItem::LoadTemplate(void *resref, bool flag, ECBase::ECString *tagInfo)
 {
-    ECBase::ECString *tag = static_cast<ECBase::ECString *>(tagInfo);
+    ECBase::ECString *tag = tagInfo;
     if (tag != 0 && tag->size() != 0)
         SetTag(tag);
     ECBase::ECString name;
@@ -1805,12 +1805,12 @@ void CCItem::RemovePropertyEffects(CCObject *creature, unsigned index)
 }
 
 // FUNCTION: 0x00757EB0
-CCItem *CCItem::CreateFromTemplate(void *resref, void *tagStruct)
+CCItem *CCItem::CreateFromTemplate(void *resref, ECBase::ECString *tagStruct)
 {
     CCItem *obj = new CCItem(-1, 0);
     if (obj->LoadTemplate(resref, false, 0))
     {
-        if (static_cast<ECBase::ECString *>(tagStruct)->size() != 0)
+        if (tagStruct->size() != 0)
         {
             int attr;
             CCModule *module = g_clientExoApp->GetModule();
@@ -2295,7 +2295,7 @@ void CCItem::ApplyProperty(CCObject *target, CCObject *item, int index)
 }
 
 // FUNCTION: 0x007595A0
-bool __cdecl CCItem::CreateItemsFromTemplate(void *resref, void *tag, int stackSize, std::vector<CCItem *> *outItems)
+bool __cdecl CCItem::CreateItemsFromTemplate(void *resref, ECBase::ECString *tag, int stackSize, std::vector<CCItem *> *outItems)
 {
     CCItem *item = CreateFromTemplate(resref, tag);
     {

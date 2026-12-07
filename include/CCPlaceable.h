@@ -106,7 +106,7 @@ class CCPlaceable : public CCObject, public ItemPossessor
     virtual void RegisterMessageHandlers();      // 0x00750AE0
     // own slots
     virtual int LoadTemplate(ResRef *resref, bool flag,
-                             void *tag);           // slot 112, 0x0074BFB0
+                             ECBase::ECString *tag);           // slot 112, 0x0074BFB0
     virtual void FinishLoad(unsigned int param_1); // slot 113, 0x007528D0
     virtual int *GetLocString_0x590();             // slot 114, 0x00750EF0
     virtual void SetLocString_0x590(void *record); // slot 115, 0x00750F00
