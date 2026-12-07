@@ -390,7 +390,7 @@ int SEffectsHolder::SyncPartner(CGameEffect *effect)
 }
 
 // FUNCTION: 0x0079F540
-void CGameObject::GetVisualParams(CGameEffect *self, VisualEffectParams *param_2, int *param_3)
+void SEffectsHolder::GetVisualParams(CGameEffect *self, VisualEffectParams *param_2, int *param_3)
 {
     CDataArrays *a = &self->engineParams;
     if (a->GetInteger(4) != 0)
@@ -557,7 +557,7 @@ void EffectsManager::FitDurationToVisual(SEffectsHolder *holder, CGameEffect *ef
     CCObject *obj = g_clientExoApp->GetObjectById(id);
     if (obj != 0 && obj->AsVisualEffect() != 0)
     {
-        CCVisualEffect *vis = reinterpret_cast<CCVisualEffect *>(obj->AsVisualEffect());
+        CCVisualEffect *vis = obj->AsVisualEffect();
         bool stop1 = vis->GetStopMode() == 1;
         int mode = effect->durationType;
         if (mode == ScriptConst::EFFECT_DURATION_TYPE_INSTANT)
@@ -616,9 +616,9 @@ void EffectsManager::StartEffectVisual(SEffectsHolder *holder, CGameEffect *effe
     {
         ScopedEffectVisualParams lp;
         int out;
-        ((CGameObject *)holder)->GetVisualParams(effect, &lp, &out);
+        holder->GetVisualParams(effect, &lp, &out);
         int h = effect->vfxHandle;
-        effect->vfxHandle = holder->CreateVisual((int)&lp, h, out, flag, 0);
+        effect->vfxHandle = holder->CreateVisual(&lp, h, out, flag, 0);
         SelectTopEffectVisual(holder, effect, true);
         return;
     }
@@ -804,7 +804,7 @@ int EffectsManager::ApplyAreaOfEffect(SEffectsHolder *holder, CGameEffect *effec
     Math::Vector4f orientation;
     if (effect != 0 && owner != 0)
     {
-        area = reinterpret_cast<CCArea *>(owner->AsArea());
+        area = owner->AsArea();
         position.x = 0.0f;
         position.y = 0.0f;
         position.z = 0.0f;
@@ -1159,7 +1159,7 @@ int EffectsManager::AgeEffect(SEffectsHolder *holder, CGameEffect *effect)
 skip:
     if (effect->durationType == ScriptConst::EFFECT_DURATION_TYPE_TEMPORARY && effect->started)
     {
-        ObjectTimer *p = (ObjectTimer *)holder->GetObjectTimer();
+        ObjectTimer *p = holder->GetObjectTimer();
         if (p != 0 && effect->started)
         {
             effect->AddElapsed(p->deltaMilliseconds);

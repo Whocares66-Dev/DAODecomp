@@ -37,7 +37,7 @@ struct D6JointPrototype : public JointPrototype
         volatile float forceLimit;
     };
 
-    static __forceinline void InitializeDrives(D6JointPrototype *__restrict prototype, bool named);
+    static inline void InitializeDrives(D6JointPrototype *__restrict prototype, bool named);
 
     int xMotion, yMotion, zMotion, swing1Motion, swing2Motion,
         twistMotion;                                                      // +0xA0

@@ -113,7 +113,7 @@ __declspec(align(16)) struct ContactVec4
 // FUNCTION: 0x0073D520
 float CCArea::GetGroundHeight(const float *position)
 {
-    return GroundHeight((void *)position, (void *)0, (void *)0);
+    return GroundHeight((const Math::Vector4f *)position, 0, 0);
 }
 
 // FUNCTION: 0x0073D540
@@ -347,11 +347,11 @@ bool CCArea::IsSegmentClearOfCreatures(float x0, float y0, float x1, float y1, v
 }
 
 // FUNCTION: 0x0073DE20
-float CCArea::GetGridHeightAt(void *position)
+float CCArea::GetGridHeightAt(const Math::Vector4f *position)
 {
     Pathfinding::World *world = g_clientExoApp->pathfindingWorld;
     int areaId = CGameObject_data.Get();
-    return world->GetCellHeight(areaId, position);
+    return world->GetCellHeight(areaId, &position->x);
 }
 
 // FUNCTION: 0x0073DE50
@@ -417,7 +417,7 @@ bool CCArea::FanSearch(const Math::Vector4f *start, const Vector3 *direction, fl
     float initialRadius = maxDistance >= radialStep ? radialStep : maxDistance;
     float y = start->y;
     float x = start->x;
-    float z = GetGridHeightAt((void *)start);
+    float z = GetGridHeightAt(start);
     Math::Vector4f origin;
     origin.x = x;
     origin.y = y;
@@ -896,7 +896,7 @@ void CCArea::ObjectsNearCreature(CGameObject *creature, float radius, bool filte
         }
     } wrapper(static_cast<CCObject *>(creature)->position, radius);
 
-    int room = RoomAt((float *)((char *)creature + 0x120));
+    int room = RoomAt(&static_cast<CCObject *>(creature)->position);
     if (room != 0)
     {
         Hdr *q = (Hdr *)(SpatialQuerySphere(room + 0x278, (Math::Sphere *)wrapper.storage));

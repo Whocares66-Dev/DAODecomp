@@ -60,7 +60,7 @@ class CVirtualMachine
     int RunLoadedScript(int param, char keep); // 0x00A31D00
     int RunScript(ECBase::ECString *script, int id, int valid,
                   int eventType);                             // 0x00A31E70
-    int RunScriptSituation(void **savedScript, int a, int b); // 0x00A320B0
+    int RunScriptSituation(CVirtualMachineScript *savedScript, int a, int b); // 0x00A320B0
 
     ScriptVariableNames *variableNames; // +0x0, zeroed by the constructor; the
                                         // key table of ScriptVariableKey

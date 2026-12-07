@@ -93,25 +93,15 @@ template <> void ECBase::ECDynArray<unsigned int>::RemoveValue(const unsigned in
 template <> TagIndexEntry ECBase::ECDynArray<TagIndexEntry>::s_default = TagIndexEntry();
 template <> WStringMap<int> ECBase::ECDynArray<WStringMap<int> >::s_default(0);
 
-template __declspec(noinline) void std::vector<TagIndexEntry>::resize(size_type);
+template void std::vector<TagIndexEntry>::resize(size_type);
 
 namespace ECBase
 {
-template <> __forceinline void ECDynArrayResizeDefault(std::vector<TagIndexEntry> &v, unsigned int n)
+template <> void ECDynArrayResizeDefault(std::vector<TagIndexEntry> &v, unsigned int n)
 {
     v.resize(n);
 }
 } // namespace ECBase
-
-template <>
-inline __declspec(noinline) void ECBase::ECDynArray<EventListenerEntry *>::InsertAt(EventListenerEntry *const &value,
-                                                                                    unsigned int index)
-{
-    if (index < this->size())
-        this->insert(this->begin() + index, value);
-    else
-        this->push_back(value);
-}
 
 // The exe inlines the release (PreloadCifResources 0x00602780).
 inline Resources::~Resources()
@@ -151,7 +141,7 @@ template <class T> static __forceinline bool DynArrayIsValid(const ECBase::ECDyn
 template <class T> static __forceinline unsigned VolatileDynSize(volatile ECBase::ECDynArray<T> *arr)
 {
     ECBase::ECDynArray<T> *nc = const_cast<ECBase::ECDynArray<T> *>(arr);
-    T *p = *static_cast<T *volatile *>(&nc->RawFirstRef());
+    T *p = *static_cast<T **>(&nc->RawFirstRef());
     return p ? (unsigned)(*static_cast<T *volatile *>(&nc->RawLastRef()) - p) : 0;
 }
 
@@ -222,7 +212,7 @@ static __forceinline void CopyOrientation(Quaternion &out, const Quaternion &ori
     out.w = orientation.w;
 }
 
-static __forceinline void AddNamedSource(const ECBase::ECString &name, unsigned flag, int priority, void *skip, int p6)
+static void AddNamedSource(const ECBase::ECString &name, unsigned flag, int priority, void *skip, int p6)
 {
     ECResMan::Manager()->AddSource(&name, flag, priority, skip, 0, p6, 0);
 }
@@ -287,10 +277,10 @@ int CCModule::LoadAreas()
 
 // From src/World/0x005FE240_CCModule_GetDebugString.cpp
 // FUNCTION: 0x005FE240
-void CCModule::GetDebugString(void *out)
+void CCModule::GetDebugString(ECBase::ECString *out)
 {
     CGameObject::GetDebugString(out);
-    *(ECBase::ECString *)out = ((ECBase::ECString *)out)->operator+(L" ResRef:") + name;
+    *out = out->operator+(L" ResRef:") + name;
 }
 
 // From src/Resources/0x005FE2E0_CResIFO_CResIFO.cpp
@@ -428,11 +418,6 @@ void CCModule::RunEventScript(CScriptEvent *ev, ECBase::ECString *script, bool f
     currentEvent = prev;
 }
 
-static __forceinline EventListener *AsEventListener(EventListenerEntry *entry)
-{
-    return reinterpret_cast<EventListener *>(entry);
-}
-
 static __forceinline CResRef *AsCResRef(ResRef &resRef)
 {
     return reinterpret_cast<CResRef *>(&resRef);
@@ -440,14 +425,14 @@ static __forceinline CResRef *AsCResRef(ResRef &resRef)
 
 // From src/World/0x005FE8A0_CCModule_FindEventListener.cpp
 // FUNCTION: 0x005FE8A0
-EventListenerEntry *CCModule::FindEventListener(unsigned int eventId)
+EventListener *CCModule::FindEventListener(unsigned int eventId)
 {
     for (unsigned int i = 0;; ++i)
     {
         if (!(i < eventListeners.size()))
             return 0;
-        EventListenerEntry *e = (*eventListeners.GetOrDefault(i));
-        if (e && AsEventListener(e)->eventType == (int)eventId)
+        EventListener *e = (*eventListeners.GetOrDefault(i));
+        if (e && e->eventType == (int)eventId)
             return e;
     }
 }
@@ -522,11 +507,11 @@ struct SavePlacementString;
 struct __declspec(align(4)) StringStorage
 {
     wchar_t words[sizeof(ECBase::ECString) / sizeof(wchar_t)];
-    __forceinline SavePlacementString *Ptr()
+    SavePlacementString *Ptr()
     {
         return reinterpret_cast<SavePlacementString *>(this);
     }
-    static __forceinline StringStorage *FromBuf(wchar_t *buf)
+    static StringStorage *FromBuf(wchar_t *buf)
     {
         return reinterpret_cast<StringStorage *>(buf);
     }
@@ -574,7 +559,7 @@ struct SavePlacementString : private ECBase::ECString
                                       StringStorage &tagStorage)
         : ECBase::ECString(module.areaList->GetResRef().ToCString())
     {
-        CCArea *area = reinterpret_cast<CCArea *>(obj->GetArea()->AsArea());
+        CCArea *area = obj->GetArea()->AsArea();
         tagStorage.Ptr()->SavePlacementString::SavePlacementString(area->tag, *this, campaign, obj);
         tagStorage.Ptr()->~SavePlacementString();
     }
@@ -788,13 +773,13 @@ void *Gff4::BlockRef::ReadVector3ById(void *out, unsigned int label, void *defau
 
 // From src/World/0x005FF850_CCModule_EventHandler.cpp
 // FUNCTION: 0x005FF850
-void CCModule::EventHandler(int type, int a2, void **p, int a4, int a5)
+void CCModule::EventHandler(int type, int a2, void *p, int a4, int a5)
 {
     if (type == 1)
     {
         if (p != 0)
         {
-            g_pVirtualMachine->RunScriptSituation(p, CGameObject_data.Get(), 1);
+            g_pVirtualMachine->RunScriptSituation(static_cast<CVirtualMachineScript *>(p), CGameObject_data.Get(), 1);
         }
     }
     else if (p != 0)
@@ -904,7 +889,7 @@ int CCModule::RemoveNamedSlot(ECBase::ECString *tag, unsigned objectId)
     }
 
     // Preserve the independent size and bounds reads emitted by the game.
-    volatile ECBase::ECDynArray<TagIndexEntry> *arr = &tagIndex;
+    ECBase::ECDynArray<TagIndexEntry> *arr = &tagIndex;
     for (; index < VolatileDynSize(arr); ++index)
     {
         if (VolatileDynAt(arr, index).objectId == (int)objectId)
@@ -1032,7 +1017,7 @@ namespace ECBase
 // FUNCTION: 0x00601BA0 ECBase::ECDynArray<Gff4::ListReader>::ECDynArray
 // the default element is all zero words
 
-template <> __forceinline void ECDynArrayResizeDefault(std::vector<WStringMap<int> > &v, unsigned int n)
+template <> void ECDynArrayResizeDefault(std::vector<WStringMap<int> > &v, unsigned int n)
 {
     v.resize(n, WStringMap<int>(0));
 }
@@ -1047,15 +1032,15 @@ template <> __forceinline void ECDynArrayResizeDefault(std::vector<Gff4::ListRea
 // FUNCTION: 0x00601D00
 void CCModule::RegisterEventListener(unsigned int listener, int eventType)
 {
-    EventListenerEntry *entry = FindEventListener(eventType);
+    EventListener *entry = FindEventListener(eventType);
     if (entry == 0)
     {
-        entry = reinterpret_cast<EventListenerEntry *>(new EventListener());
-        AsEventListener(entry)->eventType = eventType;
+        entry = new EventListener();
+        entry->eventType = eventType;
         for (unsigned int i = 0; i < eventListeners.size(); ++i)
         {
-            EventListenerEntry *cur = eventListeners[i];
-            if (cur != 0 && eventType < AsEventListener(cur)->eventType)
+            EventListener *cur = eventListeners[i];
+            if (cur != 0 && eventType < cur->eventType)
             {
                 eventListeners.InsertAt(entry, i);
                 goto done;
@@ -1064,7 +1049,7 @@ void CCModule::RegisterEventListener(unsigned int listener, int eventType)
         eventListeners.push_back(entry);
     }
 done:
-    AsEventListener(entry)->objects.push_back(listener);
+    entry->objects.push_back(listener);
 }
 
 static __forceinline void ReadListener(CCModule *self, EventListener *listener, unsigned &element)
@@ -1242,10 +1227,10 @@ struct ReloadModelLocals
     Quaternion orientation;
     ECBase::ECDynArray<GraphicsStructures::Object *> ids;
     void *key;
-    __forceinline ReloadModelLocals(void *p) : ids((key = p, 0))
+    ReloadModelLocals(void *p) : ids((key = p, 0))
     {
     }
-    __forceinline ~ReloadModelLocals()
+    ~ReloadModelLocals()
     {
     }
 };
@@ -1931,12 +1916,12 @@ int CCModule::Load()
 }
 
 // Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.
-int CGameObject::AsArea()
+CCArea *CGameObject::AsArea()
 {
     return 0;
 }
 
-int CGameObject::AsItem()
+CCItem *CGameObject::AsItem()
 {
     return 0;
 }
@@ -1951,12 +1936,12 @@ MapObject *CGameObject::AsMapObject()
     return 0;
 }
 
-int CGameObject::AsProjectile()
+CProjectile *CGameObject::AsProjectile()
 {
     return 0;
 }
 
-int CGameObject::AsVisualEffect()
+CCVisualEffect *CGameObject::AsVisualEffect()
 {
     return 0;
 }
@@ -1966,7 +1951,7 @@ CCCreature *CGameObject::GetCreature()
     return 0;
 }
 
-void *CGameObject::GetItemContainer()
+ItemPossessor *CGameObject::GetItemContainer()
 {
     return 0;
 }
@@ -2006,9 +1991,9 @@ CCPlaceable *CGameObject::AsPlaceable()
     return 0;
 }
 
-int CCModule::AsModule()
+CCModule *CCModule::AsModule()
 {
-    return (int)this;
+    return this;
 }
 
 CCObject *CGameObject::AsObject()
@@ -2021,7 +2006,7 @@ CCAreaOfEffectObject *CGameObject::AsAreaOfEffectObject()
     return 0;
 }
 
-void *CGameObject::AsEffectsHolder()
+SEffectsHolder *CGameObject::AsEffectsHolder()
 {
     return 0;
 }

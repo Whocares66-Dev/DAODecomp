@@ -897,7 +897,7 @@ void GameModePartyPicker::SetStageCamera()
 
     float distance = s_distanceNarrow;
     Graphics::ICamera *camera =
-        static_cast<Graphics::ICamera *>(static_cast<Graphics::ISceneInstance *>(stageScene)->GetCamera());
+        static_cast<Graphics::ISceneInstance *>(stageScene)->GetCamera();
     if (camera && camera->GetAspectRatio() >= 1.600000023841858)
         distance = s_distanceWide;
 
@@ -927,7 +927,7 @@ void GameModePartyPicker::SetStageCamera()
     PackedValue target;
     target.floats = _mm_add_ps(height.v, center.v);
     direction.v = DifferenceOfPackedPoints(target.doubles, origin.doubles);
-    direction.v = *(__m128 *)Vector3::Normalized((Vector3 *)&height, (Vector3 *)&direction);
+    direction.v = Vector3::Normalized(&height, &direction)->v;
 
     Quaternion q = Quaternion::FromYawPitchRoll(Vector3::ToAngle(*(Vector3 *)&direction),
                                                 Vector3::Elevation((Vector3 *)&direction), 0.0f);
@@ -1021,7 +1021,7 @@ GameModePartyPicker::StageEntry *GameModePartyPicker::PickEntryUnderCursor()
     World::RaycastHit *hits = query.hits;
     query.axis = 0x2b;
     Input::Get()->AxisPair(out, &query.axis);
-    Graphics::ICamera *q = static_cast<Graphics::ICamera *>(g_graphics->GetCurrentScene()->GetCamera());
+    Graphics::ICamera *q = g_graphics->GetCurrentScene()->GetCamera();
     if (out[0] <= -1)
         return 0;
     if (out[1] <= -1)

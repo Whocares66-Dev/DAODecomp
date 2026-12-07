@@ -631,7 +631,7 @@ CCModule *CClientExoApp::GetModule()
         objectArray->GetGameObject(moduleId, (int *)&obj);
         if (obj != 0)
         {
-            return reinterpret_cast<CCModule *>(obj->AsModule());
+            return obj->AsModule();
         }
     }
     return 0;
@@ -793,7 +793,7 @@ void CClientExoApp::SetWorldClocksStopped(bool paused)
         Graphics::ISceneInstance *scene = g->GetCurrentScene();
         if (scene != 0)
         {
-            Physics::IPhysicsScene *ps = (Physics::IPhysicsScene *)scene->GetPhysicsScene(0);
+            Physics::IPhysicsScene *ps = scene->GetPhysicsScene(0);
             if (ps != 0)
             {
                 if (paused)
@@ -908,7 +908,7 @@ CCItem *CClientExoApp::GetItemById(unsigned int id)
     unsigned char found = objectArray->GetGameObject(id, reinterpret_cast<int *>(&obj));
     if (found == DAT_00B59409 && obj != 0 && obj->objectType == DAT_00B593FD)
     {
-        return (CCItem *)(obj->AsItem());
+        return obj->AsItem();
     }
     return (CCItem *)(0);
 }
@@ -934,7 +934,7 @@ CCModule *CClientExoApp::GetModuleById(unsigned int id)
     unsigned char r = objectArray->GetGameObject(id, (int *)&obj);
     if (r == DAT_00B59409 && obj != 0 && obj->objectType == DAT_00B593FA)
     {
-        return reinterpret_cast<CCModule *>(obj->AsModule());
+        return obj->AsModule();
     }
     return 0;
 }
@@ -947,7 +947,7 @@ CCArea *CClientExoApp::GetAreaById(unsigned int id)
     unsigned char r = objectArray->GetGameObject(id, (int *)&obj);
     if (r == DAT_00B59409 && obj != 0 && obj->objectType == DAT_00B593FB)
     {
-        return reinterpret_cast<CCArea *>(obj->AsArea());
+        return obj->AsArea();
     }
     return 0;
 }
@@ -1012,7 +1012,7 @@ CProjectile *CClientExoApp::GetProjectileById(unsigned int id)
     unsigned char r = objectArray->GetGameObject(id, (int *)&obj);
     if (r == DAT_00B59409 && obj != 0 && obj->objectType == DAT_00B593FF)
     {
-        return reinterpret_cast<CProjectile *>(obj->AsProjectile());
+        return obj->AsProjectile();
     }
     return 0;
 }
@@ -1068,7 +1068,7 @@ ItemPossessor *CClientExoApp::GetItemPossessorById(unsigned int id)
     unsigned char r = objectArray->GetGameObject(id, (int *)&obj);
     if (r == DAT_00B59409 && obj != 0)
     {
-        return static_cast<ItemPossessor *>(obj->GetItemContainer());
+        return obj->GetItemContainer();
     }
     return 0;
 }
@@ -1828,7 +1828,7 @@ bool CClientExoApp::FrameUpdate()
         Quaternion conjugate;
         rotation = *rotation.Conjugate(&conjugate);
     }
-    Graphics::ICamera *renderer = static_cast<Graphics::ICamera *>(g_graphics->GetCurrentScene()->GetCamera());
+    Graphics::ICamera *renderer = g_graphics->GetCurrentScene()->GetCamera();
     if (renderer)
     {
         renderer->SetPositionOrientation(&pos.x, &rotation.x);

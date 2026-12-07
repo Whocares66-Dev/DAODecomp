@@ -13,7 +13,7 @@ namespace Pathfinding
 class Pathfinder
 {
   public:
-    __forceinline void BeginStep(EC::ITimer *clock, float limit)
+    inline void BeginStep(EC::ITimer *clock, float limit)
     {
         timer = clock;
         timeLimit = limit;

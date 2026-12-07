@@ -1108,7 +1108,7 @@ bool GameModeController::HandleMessage(const TakeScreenshotMessage &msg)
         Graphics::ISceneInstance *scene = g_graphics->GetCurrentScene();
         if (scene)
         {
-            Graphics::ICamera *camera = static_cast<Graphics::ICamera *>(scene->GetCamera());
+            Graphics::ICamera *camera = scene->GetCamera();
             if (camera)
                 aspect = camera->GetAspectRatio();
         }

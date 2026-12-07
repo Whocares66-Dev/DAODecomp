@@ -842,7 +842,7 @@ void *SetQuickslotMessage::Create()
 int __cdecl World::CompareHitsByCameraDistance(const void *a, const void *b)
 {
     Graphics::ISceneInstance *scene = g_graphics->GetCurrentScene();
-    Graphics::ICamera *camera = static_cast<Graphics::ICamera *>(scene->GetCamera());
+    Graphics::ICamera *camera = scene->GetCamera();
     if (camera != 0)
     {
         struct Vec4Pod
@@ -961,7 +961,7 @@ void GameModeExplore::CastCursorRay()
         return;
     }
     Graphics::ISceneInstance *s = g_graphics->GetCurrentScene();
-    Graphics::ICamera *p = static_cast<Graphics::ICamera *>(s->GetCamera());
+    Graphics::ICamera *p = s->GetCamera();
     if (p != 0)
     {
         struct Vec4Pod
@@ -2341,7 +2341,7 @@ World::RaycastHit *GameModeExplore::PickUnderCursor()
         World::RaycastHit *hit = &hits[i];
         if (hit->type == 1)
         {
-            int *room = (int *)area->RoomAt(hit);
+            int *room = (int *)area->RoomAt(&hit->position);
             if (room && room[0x40] == 0)
             {
                 if (above && !hit->isWalkable)
@@ -3652,7 +3652,7 @@ void GameModeExplore::RebuildDragSelection(ECBase::ECDynArray<unsigned int> *lis
     {
         CCParty *party = g_clientExoApp->GetParty();
         ECBase::ECDynArray<unsigned int> *ids = &party->activePartyIds;
-        Graphics::ICamera *__restrict camera = (Graphics::ICamera *)g_graphics->GetCurrentScene()->GetCamera();
+        Graphics::ICamera *__restrict camera = g_graphics->GetCurrentScene()->GetCamera();
         ECBase::ECDynArray<void *> sel(0);
         sel.ReserveIfAboveSize(9);
         for (unsigned int i = 0; i < ids->size(); ++i)

@@ -213,7 +213,7 @@ template <> inline __declspec(noinline) void FixedArray<IRoomLayout *>::Resize(u
 }
 
 // Slot 5: the exe shares this body with the other `return 0` functions (0x004137B0).
-void *IAreaLayout::GetLayoutChunk()
+IRoomLayout *IAreaLayout::GetLayoutChunk()
 {
     return 0;
 }
@@ -251,7 +251,7 @@ IRoomLayout *IAreaLayout::GetRoomAtIndex(int index)
 
 // From src/World/0x005CFAF0_IAreaLayout_GetRoomById.cpp
 // FUNCTION: 0x005CFAF0
-void *IAreaLayout::GetRoomById(int id)
+IRoomLayout *IAreaLayout::GetRoomById(int id)
 {
     unsigned int count = rooms.count;
     unsigned int i = 0;
@@ -938,7 +938,7 @@ void *IAreaLayout::RoomAt(Graphics::ISceneInstance *scene, const Math::Vector4f 
     void *room = 0;
     if (scene != 0)
     {
-        Physics::IPhysicsScene *ps = static_cast<Physics::IPhysicsScene *>(scene->GetPhysicsScene(0));
+        Physics::IPhysicsScene *ps = scene->GetPhysicsScene(0);
         if (ps != 0)
         {
             float tz = point->z;

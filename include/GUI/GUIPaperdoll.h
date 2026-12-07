@@ -220,7 +220,7 @@ class GUIPaperdoll : public SmartData::SmartObject
     void SetModelParts3And4Flag(bool flag);                     // 0x007B2D80
     void LoadHeadFromCharFile(void *fileName);                  // 0x007B4210
     void Update(float dt);                                      // 0x007B4BB0
-    void Refresh(void *hero, bool loadPreset, bool noPoseSync); // 0x007B8470
+    void Refresh(CCCreature *hero, bool loadPreset, bool noPoseSync); // 0x007B8470
     void RefreshSourceCreature();                               // 0x007B8870
     void Teardown();                                            // 0x007B8D10
     // 0x007BB080 is an instance Shutdown() that tail-calls Teardown(); the

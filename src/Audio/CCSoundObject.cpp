@@ -53,7 +53,7 @@ void CCSoundObject::Stop()
 }
 
 // FUNCTION: 0x007C2010
-void CCSoundObject::OnPositionChanged(void *position, int flag)
+void CCSoundObject::OnPositionChanged(const Math::Vector4f *position, int flag)
 {
     CCObject::OnPositionChanged(position, flag);
     if (eventInstance != 0)
@@ -310,13 +310,14 @@ int CCSoundObject::LoadFromAreaStruct(void *gff, void *gffStruct)
 
 // From src/Audio/0x007C2970_CCSoundObject_SaveToStruct.cpp
 // FUNCTION: 0x007C2970
-void CCSoundObject::SaveToStruct(void *saveStruct)
+void CCSoundObject::SaveToStruct(Gff4::BlockRef *saveStruct)
 {
-    Gff4::BlockRef *blk = (Gff4::BlockRef *)saveStruct;
+    Gff4::BlockRef *blk = saveStruct;
+    void *scratch;
     CCObject::SaveToStruct(saveStruct);
     blk->SetStringById(0x4204, &tagText);
-    saveStruct = (void *)(unsigned int)active;
-    blk->SetInt32(0x4205, &saveStruct);
+    scratch = (void *)(unsigned int)active;
+    blk->SetInt32(0x4205, &scratch);
     blk->SetStringById(0x4206, &sound);
     blk->SetFloat(0x4207, &position.x);
     blk->SetFloat(0x4208, &position.y);
@@ -324,8 +325,8 @@ void CCSoundObject::SaveToStruct(void *saveStruct)
     blk->SetFloat(0x420a, &orientation.x);
     blk->SetFloat(0x420b, &orientation.y);
     blk->SetFloat(0x420c, &orientation.z);
-    *(float *)&saveStruct = 1.0f;
-    blk->SetFloat(0x420d, (float *)&saveStruct);
+    *(float *)&scratch = 1.0f;
+    blk->SetFloat(0x420d, (float *)&scratch);
     blk->SetFloat(0x420e, &volume);
     blk->SetFloat(0x420f, &pitch);
     blk->SetInt32(0x4210, &fadeInMs);
@@ -335,8 +336,8 @@ void CCSoundObject::SaveToStruct(void *saveStruct)
     blk->SetFloat(0x4214, &coneOutside);
     blk->SetFloat(0x4215, &coneVolume);
     blk->SetInt32(0x4216, &priority);
-    saveStruct = (void *)(unsigned int)occludable;
-    blk->SetInt32(0x4217, &saveStruct);
+    scratch = (void *)(unsigned int)occludable;
+    blk->SetInt32(0x4217, &scratch);
 }
 
 // FUNCTION: 0x007C2B20
@@ -453,7 +454,7 @@ void CCSoundObjectPannable::AIUpdate(float seconds)
                     Math::Vector4f diff;
                     _mm_store_ps((float *)&diff, _mm_sub_ps(*(__m128 *)&listener, _mm_load_ps((float *)&d)));
                     eventInstance->Set3DOrientation(
-                        (const Math::Vector4f *)Vector3::Normalized((Vector3 *)&n, (Vector3 *)&diff));
+                        (const Math::Vector4f *)Vector3::Normalized(&n, &diff));
                     positionUpdateTimer = s_placedRearmSeconds;
                 }
             }

@@ -3,6 +3,8 @@
 #include "CGameEffect.h"
 
 class AnimBase;
+class VisualEffectParams;
+class ObjectTimer;
 class SEffectsHolder : public EffectsHolder
 {
   public:
@@ -14,7 +16,7 @@ class SEffectsHolder : public EffectsHolder
     virtual unsigned int Get() = 0;
     virtual unsigned char GetObjectType() = 0;
     virtual void RunEventScript(int event_id) = 0;
-    virtual void *GetObjectTimer() = 0;
+    virtual ObjectTimer *GetObjectTimer() = 0;
     virtual void PlayAnimation(unsigned int animId); /* new slot 12, not yet matched, named
                                                         after CCObject::PlayAnimation */
     virtual void MarkEffectsDirty();                 /* new slot 13, not yet matched, named after
@@ -22,7 +24,7 @@ class SEffectsHolder : public EffectsHolder
     virtual void SEffectsHolder_SetControllerInteractionCount(unsigned char count); // new slot 14
     virtual int CreateVisualForEffect(void *effect); /* new slot 15, not yet matched, named
                                                         after CCArea::CreateVisualForEffect */
-    virtual int CreateVisual(int a0, int a1, int a2, int a3,
+    virtual int CreateVisual(VisualEffectParams *a0, int a1, int a2, int a3,
                              int a4);                      // new slot 16, matched, 0x00689AA0
     virtual void RemoveVfx(int handle, int immediate);     /* new slot 17, not yet matched, named
                                                               after CCObject::RemoveVfx */
@@ -81,4 +83,5 @@ CCObject::GetModelLodLevel */
     bool IsHolderCreator(CGameEffect *effect); // 0x0079F4F0 (thiscall on the
                                                // SEffectsHolder subobject)
     int SyncPartner(CGameEffect *effect);      // 0x0079F510
+    void GetVisualParams(CGameEffect *effect, VisualEffectParams *params, int *out); // 0x0079F540 (this unread)
 };

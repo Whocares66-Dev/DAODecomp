@@ -51,17 +51,17 @@ class CCPlaceable : public CCObject, public ItemPossessor
     virtual ~CCPlaceable();                 // 0x00751160 (scalar deleting 0x007515B0)
 
     // overrides of CCObject's slots (CCPlaceable's table 0x00B1C084)
-    virtual void SaveToStruct(void *saveStruct); // slot 21, 0x0074D600
+    virtual void SaveToStruct(Gff4::BlockRef *saveStruct); // slot 21, 0x0074D600
     virtual int ReadFields(CResGFF *gff, unsigned int *gffStruct,
                            unsigned int flags); // slot 23, 0x00750370
     virtual Math::Vector4f *GetStrikePoint(Math::Vector4f *out,
                                            int unused); // slot 29, 0x0074D580
     virtual void SetFacingAngle(float angle);           // slot 30, 0x0074BB10
-    virtual void OnPositionChanged(void *position,
+    virtual void OnPositionChanged(const Math::Vector4f *position,
                                    int flag); // slot 31, 0x0074BB70
     virtual bool InMeleeReach(CCCreature *other,
                               Math::Vector4f *position); // slot 33, 0x0074D0A0
-    virtual int LoadFromStruct(void *saveStruct);        // slot 34, 0x0074FE30
+    virtual int LoadFromStruct(Gff4::BlockRef *saveStruct);        // slot 34, 0x0074FE30
     virtual bool ShouldShowInteractiveEffect();          // slot 37, 0x0074E940
     virtual unsigned char MeleeRingSpot(unsigned int attackerId, Math::Vector4f *out, float space, bool claim,
                                         int flag);         // slot 38, 0x0074F240
@@ -72,7 +72,7 @@ class CCPlaceable : public CCObject, public ItemPossessor
     virtual void PlayImpactSound(int weaponMaterial,
                                  int eventId); // slot 54, 0x0074C110
     virtual void OnAnimEventProjectileLoad();  // slot 60, 0x00751410
-    virtual void SetLocation(CCArea *area, void *position,
+    virtual void SetLocation(CCArea *area, const Math::Vector4f *position,
                              int flag);                          // slot 62, 0x00750B10
     void *GetNearestPointInList(void *out, void *position);      // 0x0074F650
     virtual void RemoveFromArea();                               // slot 63, 0x00750A60
@@ -107,7 +107,7 @@ class CCPlaceable : public CCObject, public ItemPossessor
     virtual void RegisterMessageHandlers();      // 0x00750AE0
     // own slots
     virtual int LoadTemplate(ResRef *resref, bool flag,
-                             void *tag);           // slot 112, 0x0074BFB0
+                             ECBase::ECString *tag);           // slot 112, 0x0074BFB0
     virtual void FinishLoad(unsigned int param_1); // slot 113, 0x007528D0
     virtual int *GetLocString_0x590();             // slot 114, 0x00750EF0
     virtual void SetLocString_0x590(void *record); // slot 115, 0x00750F00
@@ -123,7 +123,7 @@ class CCPlaceable : public CCObject, public ItemPossessor
     {
         return this;
     }
-    virtual void *GetItemContainer() // CGameObject slot 13: 0x00750EC0 (folded with Store's and CCCreature's)
+    virtual ItemPossessor *GetItemContainer() // CGameObject slot 13: 0x00750EC0 (folded with Store's and CCCreature's)
     {
         return static_cast<ItemPossessor *>(this);
     }
@@ -144,9 +144,9 @@ class CCPlaceable : public CCObject, public ItemPossessor
     bool HandleMessage(const ::DisplayFloatyMessage &message); // 0x0074BE30
     void PlayOpenContainerSound();                             // 0x0074C2B0
     void RefreshActionLabels(bool enabled);                    // 0x0074C760
-    void CacheBodyBagAppearanceType(void *creature);           // 0x0074CB30
-    void GetBodyBagModelName(void *out, void *creature);       // 0x0074CB80
-    float GetBodyBagPersonalSpace(void *creature);             // 0x0074CC30
+    void CacheBodyBagAppearanceType(CCCreature *creature);           // 0x0074CB30
+    void GetBodyBagModelName(ECBase::ECString *out, CCCreature *creature);       // 0x0074CB80
+    float GetBodyBagPersonalSpace(CCCreature *creature);             // 0x0074CC30
     int GetPatchUseSpot(const Math::Vector4f *target, Math::Vector4f *out, float radius, Math::Vector4f *first,
                         Math::Vector4f *second, float *distanceSquared); // 0x0074DFB0
     float GetModelTopHeight();                                           // 0x0074CC80
@@ -178,7 +178,7 @@ class CCPlaceable : public CCObject, public ItemPossessor
     void CollectNodePoints();                                // 0x00751EA0
     void OnModelReady(int failed);                           // 0x00751FB0
     int LoadModel(void *param_1, void *param_2);             // 0x00752600
-    void InitBodyBagFromCreature(void *creature);            // 0x007526F0
+    void InitBodyBagFromCreature(CCCreature *creature);            // 0x007526F0
 
     // own fields (the ItemPossessor sits at +0x440)
     SmartData::Attribute<bool> isPlaceable;          // +0x444 "IsPlaceable" (InitFields 0x0074EB02)

@@ -920,7 +920,7 @@ EC::ChunkManager::ChunkManager()
 }
 
 // FUNCTION: 0x005CA100
-inline void *EC::ChunkManager::GetLayoutChunk()
+inline IRoomLayout *EC::ChunkManager::GetLayoutChunk()
 {
     return layoutChunk;
 }
@@ -1008,7 +1008,7 @@ void EC::ChunkManager::Update()
         }
         else
         {
-            Graphics::ICamera *camera = static_cast<Graphics::ICamera *>(scene->GetCamera());
+            Graphics::ICamera *camera = scene->GetCamera();
             if (camera)
                 camera->GetPosition(&streamPoint.x);
         }

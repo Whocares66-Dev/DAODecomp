@@ -16,22 +16,22 @@ struct __declspec(align(16)) JointVec3
             float x, y, z, w;
         };
     };
-    __forceinline JointVec3() : x(0.0f), y(0.0f), z(0.0f)
+    inline JointVec3() : x(0.0f), y(0.0f), z(0.0f)
     {
     }
-    __forceinline JointVec3(float x_, float y_, float z_) : x(x_), y(y_), z(z_)
+    inline JointVec3(float x_, float y_, float z_) : x(x_), y(y_), z(z_)
     {
     }
-    __forceinline JointVec3 &operator=(const JointVec3 &o)
+    inline JointVec3 &operator=(const JointVec3 &o)
     {
         v = o.v;
         return *this;
     }
-    __forceinline operator const __m128 &() const
+    inline operator const __m128 &() const
     {
         return v;
     }
-    __forceinline operator __m128 &()
+    inline operator __m128 &()
     {
         return v;
     }

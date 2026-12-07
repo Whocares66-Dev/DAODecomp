@@ -59,7 +59,7 @@ class CCParty : public CGameObject, public SmartData::SmartObject, public ItemPo
     {
         return StaticClassInfo();
     }
-    virtual void *GetItemContainer()
+    virtual ItemPossessor *GetItemContainer()
     {
         return static_cast<ItemPossessor *>(this);
     }

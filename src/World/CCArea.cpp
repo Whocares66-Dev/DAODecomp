@@ -504,10 +504,6 @@ __declspec(align(16)) struct LosVec4
     }
 };
 
-class EventListenerEntry : public EventListener
-{
-};
-
 static __forceinline bool LoadPathfindGrid(CCArea *self, Pathfinding::World *world, Gff4::StructReader &reader,
                                            Gff4::Field *field, const ECBase::ECString &name);
 
@@ -1427,7 +1423,7 @@ int CCArea::ApplyEffectsAfterLoad()
     memcpy(&local.ref, (char *)this + 0x80, 0x41);
     ECBase::ECString name(((ResRef *)&local.ref)->ToCString());
     ((SEffectsHolder *)((char *)this + 0xCC))->ApplyAllEffects(0);
-    ((CGameObject *)this)->vf64();
+    vf64();
     return 1;
 }
 
@@ -1436,9 +1432,9 @@ int CCArea::CreateVisualForEffect(void *effect)
 {
     ScopedVisualEffectParams p;
     CGameEffect *obj = (CGameEffect *)effect;
-    reinterpret_cast<CGameObject *>((char *)this + 0xCC)->GetVisualParams(obj, &p, (int *)&effect);
+    GetVisualParams(obj, &p, (int *)&effect);
     int h = obj->vfxHandle;
-    return CreateVisual((int)&p, h, (int)effect, (int)obj->GetVector(0), (int)obj->GetVector(1));
+    return CreateVisual(&p, h, (int)effect, (int)obj->GetVector(0), (int)obj->GetVector(1));
 }
 
 struct ReadStoreRefs
@@ -1590,7 +1586,7 @@ CCObject *CCArea::GetCCObjectById(unsigned int objectId)
 }
 
 // FUNCTION: 0x0067AED0
-void CCArea::GetDebugString(void *outString)
+void CCArea::GetDebugString(ECBase::ECString *outString)
 {
 #pragma pack(push, 1)
     struct __declspec(align(1)) PodResRef
@@ -1599,7 +1595,7 @@ void CCArea::GetDebugString(void *outString)
         char last;
     };
 #pragma pack(pop)
-    ECBase::ECString *text = static_cast<ECBase::ECString *>(outString);
+    ECBase::ECString *text = outString;
     CGameObject::GetDebugString(text);
     PodResRef r = *reinterpret_cast<const PodResRef *>(&ref68);
     *text = (*text + L" ResRef:") + ECBase::ECString(reinterpret_cast<ResRef *>(&r)->ToCString());
@@ -1676,7 +1672,7 @@ void CCArea::LoadStaticPhysicsFile(void *position)
     {
         if (scene != 0)
         {
-            Physics::IPhysicsScene *physics = static_cast<Physics::IPhysicsScene *>(scene->GetPhysicsScene(0));
+            Physics::IPhysicsScene *physics = scene->GetPhysicsScene(0);
             if (physics != 0)
             {
                 cm = chunkManager_658;
@@ -1711,18 +1707,18 @@ void CCArea::UnloadRooms()
 }
 
 // FUNCTION: 0x0067B3A0
-int CCArea::RoomAt(void *point)
+int CCArea::RoomAt(const Math::Vector4f *point)
 {
     EC::ChunkManager *cm = chunkManager_658;
     if (cm != 0)
     {
-        return (int)cm->RoomAt(scene, static_cast<const Math::Vector4f *>(point));
+        return (int)cm->RoomAt(scene, point);
     }
     return 0;
 }
 
 // FUNCTION: 0x0067B3D0
-int CCArea::GetRoomIdAt(void *point)
+int CCArea::GetRoomIdAt(const Math::Vector4f *point)
 {
     int room = RoomAt(point);
     if (room != 0)
@@ -1747,13 +1743,13 @@ IRoomLayout *CCArea::GetRoomByIndex(int index)
 }
 
 // FUNCTION: 0x0067B430
-void *CCArea::GetRoomById(int id)
+IRoomLayout *CCArea::GetRoomById(int id)
 {
     EC::ChunkManager *cm = chunkManager_658;
     if (cm != 0)
     {
-        void *p = cm->GetLayoutChunk();
-        if (p != 0 && static_cast<IRoomLayout *>(cm->GetLayoutChunk())->roomId == id)
+        IRoomLayout *p = cm->GetLayoutChunk();
+        if (p != 0 && cm->GetLayoutChunk()->roomId == id)
             return cm->GetLayoutChunk();
         int index = 0;
         int count = cm->GetRoomCount();
@@ -2056,36 +2052,36 @@ void CCArea::RunEventScript(CScriptEvent *event, void *script)
     currentEvent = prev;
 }
 
-inline EventListenerEntry **EventListenerAt(ECBase::ECDynArray<EventListenerEntry *> &arr, unsigned int n)
+inline EventListener **EventListenerAt(ECBase::ECDynArray<EventListener *> &arr, unsigned int n)
 {
     if (arr.RawFirst() != 0 && n < arr.InlineSize())
     {
         return &arr.CheckedAt(n);
     }
-    return &ECBase::ECDynArray<EventListenerEntry *>::s_default;
+    return &ECBase::ECDynArray<EventListener *>::s_default;
 }
 
 // FUNCTION: 0x0067C010
-EventListenerEntry *CCArea::FindEventListenerEntry(unsigned int eventId)
+EventListener *CCArea::FindEventListener(unsigned int eventId)
 {
     for (unsigned int i = 0;; ++i)
     {
         if (!(i < eventListeners.InlineSize()))
             return 0;
-        EventListenerEntry *e = *EventListenerAt(eventListeners, i);
+        EventListener *e = *EventListenerAt(eventListeners, i);
         if (e && e->eventType == static_cast<int>(eventId))
             return e;
     }
 }
 
 // FUNCTION: 0x0067C070
-int CCArea::CreateVisual(int request, int a, int b, int c, int d)
+int CCArea::CreateVisual(VisualEffectParams *request, int a, int b, int c, int d)
 {
     if (!g_clientExoApp->GetModule())
         return -1;
 
-    ((int *)request)[1] = CGameObject_data.Get();
-    return VfxManager::Get()->Place(reinterpret_cast<VisualEffectParams *>(request), a, b,
+    request->owner = CGameObject_data.Get();
+    return VfxManager::Get()->Place(request, a, b,
                                     reinterpret_cast<const Math::Vector4f *>(c),
                                     reinterpret_cast<const Math::Vector4f *>(d), 0);
 }
@@ -2192,11 +2188,11 @@ void CCArea::SetSceneActive(bool active)
 
 template <class T> static __forceinline Physics::IPhysicsScene *GetLevelPhysicsScene(T *scene)
 {
-    return static_cast<Physics::IPhysicsScene *>(scene->GetPhysicsScene(0));
+    return scene->GetPhysicsScene(0);
 }
 
 // FUNCTION: 0x0067C3F0
-unsigned char CCArea::LineOfSight(void *from, void *to, Math::Vector4f *out, int ignoreId, int flags)
+unsigned char CCArea::LineOfSight(const Math::Vector4f *from, const Math::Vector4f *to, Math::Vector4f *out, int ignoreId, int flags)
 {
     int result = 0;
     if (scene != 0)
@@ -2243,7 +2239,7 @@ unsigned char CCArea::LineOfSight(void *from, void *to, Math::Vector4f *out, int
 }
 
 // FUNCTION: 0x0067C530
-bool CCArea::IsSegmentClear(void *from, void *to)
+bool CCArea::IsSegmentClear(const Math::Vector4f *from, const Math::Vector4f *to)
 {
     if (scene != 0)
     {
@@ -2279,7 +2275,7 @@ bool CCArea::LineOfSightRaised(float *from, float *to, int mask, float fromRaise
     b.z = to[2];
     b.z += toRaise;
     bool hit;
-    *reinterpret_cast<unsigned char *>(&hit) = LineOfSight((void *)&a, (void *)&b, (Math::Vector4f *)&out, mask, flags);
+    *reinterpret_cast<unsigned char *>(&hit) = LineOfSight((const Math::Vector4f *)&a, (const Math::Vector4f *)&b, (Math::Vector4f *)&out, mask, flags);
     out = out - *(LosVec4 *)to;
     float d = out.x * out.x + out.y * out.y + out.z * out.z;
     float dist = (float)sqrt((double)d);
@@ -2571,7 +2567,7 @@ bool CCArea::IsSegmentClearExceptMover(void *from, void *to, void *controller, b
     static const double s_segmentHeightOffset = 0.5000009999999975;
     if (scene != 0)
     {
-        Physics::IPhysicsScene *ps = static_cast<Physics::IPhysicsScene *>(scene->GetPhysicsScene(0));
+        Physics::IPhysicsScene *ps = scene->GetPhysicsScene(0);
         if (ps != 0)
         {
             SegPoint pts[2];
@@ -2711,7 +2707,7 @@ bool CCArea::LoadLevelPhysics(Resources *resource)
             GetLevelPhysicsScene(scene)->LoadEnvStatPhys(&root.GetStructField(field));
         }
     }
-    if (!static_cast<Physics::IPhysicsScene *>(scene->GetPhysicsScene(0))->IsStaticPhysicsLoaded())
+    if (!scene->GetPhysicsScene(0)->IsStaticPhysicsLoaded())
     {
         ECBase::ECString name = resource->GetName();
         unsigned int dot = name.find_last_of(L".", name.npos);
@@ -2720,7 +2716,7 @@ bool CCArea::LoadLevelPhysics(Resources *resource)
         Resources physics = Resources::Find(file, DAT_00AF046C);
         if (physics.resource)
         {
-            static_cast<Physics::IPhysicsScene *>(scene->GetPhysicsScene(0))->LoadStaticPhysics(physics.Data(), true);
+            scene->GetPhysicsScene(0)->LoadStaticPhysics(physics.Data(), true);
         }
     }
     return true;
@@ -3070,13 +3066,13 @@ RoomMask *KDCreatureBranch::GetNodeMasks(RoomMask *out, void *node)
 }
 
 // FUNCTION: 0x0067F180
-void CCArea::HandleEvent(int type, int a2, void **p, int a4, int a5)
+void CCArea::HandleEvent(int type, int a2, void *p, int a4, int a5)
 {
     if (type == 1)
     {
         if (p != 0)
         {
-            g_pVirtualMachine->RunScriptSituation(p, CGameObject_data.Get(), 1);
+            g_pVirtualMachine->RunScriptSituation(static_cast<CVirtualMachineScript *>(p), CGameObject_data.Get(), 1);
         }
     }
     else if (p != 0)
@@ -3101,7 +3097,7 @@ void CCArea::RaiseAreaLoadSpecialEvent(CCPlayer *player, unsigned char saved)
         {
             event->creator = creature->CGameObject_data.Get();
         }
-        HandleEvent(10, player->playerId, (void **)event, day, ms);
+        HandleEvent(10, player->playerId, event, day, ms);
     }
 }
 
@@ -3314,7 +3310,7 @@ void CCArea::RegisterMessageHandlers()
 // FUNCTION: 0x0067FAF0
 void CCArea::UnregisterEventListener(unsigned int listener_id, int event_id)
 {
-    void *pvVar1 = FindEventListenerEntry(event_id);
+    void *pvVar1 = FindEventListener(event_id);
     if (pvVar1 != 0)
     {
         event_id = listener_id;
@@ -3646,30 +3642,19 @@ ECBase::ECDynArray<std::pair<ECBase::ECString, ECBase::ECString> > CCModule::Get
     return linkedMiniMaps;
 }
 
-// Out of line in the exe (0x006F1340, 0x006CE860); their bodies are visible
-// here, as in the original unit.
-template <>
-inline __declspec(noinline) void std::vector<EventListenerEntry *>::push_back(EventListenerEntry *const &_Val)
-{
-    if (size() < capacity())
-        _Mylast = _Ufill(_Mylast, 1, _Val);
-    else
-        insert(end(), _Val);
-}
-
 // FUNCTION: 0x006827E0 ECBase::ECDynArray<PooledVfx>::ECDynArray<PooledVfx>
 
 // FUNCTION: 0x00682930
 void CCArea::RegisterEventListener(unsigned int listener, int eventType)
 {
-    EventListenerEntry *entry = FindEventListenerEntry(eventType);
+    EventListener *entry = FindEventListener(eventType);
     if (entry == 0)
     {
-        entry = static_cast<EventListenerEntry *>(new EventListener());
+        entry = new EventListener();
         entry->eventType = eventType;
         for (unsigned int i = 0; i < eventListeners.size(); ++i)
         {
-            EventListenerEntry *cur = eventListeners[i];
+            EventListener *cur = eventListeners[i];
             if (cur != 0 && eventType < cur->eventType)
             {
                 eventListeners.InsertAt(entry, i);
@@ -4464,7 +4449,7 @@ bool CCArea::RaycastAllSegmentWalk(__m128 *a, __m128 *b, __m128 *outA, __m128 *o
     *outB = *b;
     if (scene == 0)
         return true;
-    Physics::IPhysicsScene *ps = static_cast<Physics::IPhysicsScene *>(scene->GetPhysicsScene(0));
+    Physics::IPhysicsScene *ps = scene->GetPhysicsScene(0);
     if (ps == 0)
         return true;
     Frame frame;
@@ -4555,16 +4540,16 @@ static __forceinline bool HasCollisionBit(const GroundHit &hit, int bit)
 }
 
 // FUNCTION: 0x00685430
-float CCArea::GroundHeight(void *position, void *found, void *outPoint)
+float CCArea::GroundHeight(const Math::Vector4f *position, bool *found, void *outPoint)
 {
-    const Vector3 &pos = *static_cast<const Vector3 *>(position);
-    bool *hasGround = static_cast<bool *>(found);
+    const Math::Vector4f &pos = *position;
+    bool *hasGround = found;
     float result = pos.z;
     if (hasGround)
         *hasGround = false;
     if (scene)
     {
-        Physics::IPhysicsScene *physics = static_cast<Physics::IPhysicsScene *>(scene->GetPhysicsScene(0));
+        Physics::IPhysicsScene *physics = scene->GetPhysicsScene(0);
         if (physics)
         {
             Math::Vector4f origin;
@@ -4654,7 +4639,7 @@ int CCArea::WalkSegment(const Vector3 &start, const Vector3 &end, float height,
     SegPoint firstHit;
     SegPoint hit;
     SegPoint pos;
-    SegPoint target;
+    Math::Vector4f target;
     float clearance;
     int done = 0;
     bool found = done != 0;
@@ -4949,10 +4934,10 @@ struct ScopedPooledVfxParams : VisualEffectParams
 
 } // namespace
 // FUNCTION: 0x00685E50
-unsigned int CCArea::PlacePooledVfx(unsigned int owner, void *position, void *orientation)
+unsigned int CCArea::PlacePooledVfx(unsigned int owner, const Math::Vector4f *position, const Math::Vector4f *orientation)
 {
-    const Math::Vector4f *pos = static_cast<const Math::Vector4f *>(position);
-    const Math::Vector4f *dir = static_cast<const Math::Vector4f *>(orientation);
+    const Math::Vector4f *pos = position;
+    const Math::Vector4f *dir = orientation;
     for (unsigned i = 0; i < pooledVfx.size(); ++i)
     {
         if (PooledVfxEntry(pooledVfx, i).free)
@@ -4964,7 +4949,7 @@ unsigned int CCArea::PlacePooledVfx(unsigned int owner, void *position, void *or
             if (effect)
             {
                 effect->CCObject::SetPosition(pos, false);
-                effect->SetOrientation(static_cast<const __m128 *>(orientation));
+                effect->SetOrientation(&orientation->v);
                 effect->SetShownInRoom(true);
             }
             return handle;
@@ -5021,7 +5006,7 @@ CCObject *CCArea::CreateObjectFromTemplate(int type, ResRef *templateRef, const 
     {
         r->RestoreState();
         float y = position->y, x = position->x;
-        float z = GroundHeight((void *)position, 0, 0);
+        float z = GroundHeight(position, 0, 0);
         Math::Vector4f v;
         v.x = x;
         v.y = y;
@@ -5175,10 +5160,8 @@ void CCArea::RebuildReverbPresetList()
 // GFF struct), places it in the area and records its id in the area's reverb,
 // volume and trap lists.
 // FUNCTION: 0x00686A70
-bool CCArea::WalkRoomsForSight(Room *roomp, Room *originRoom, unsigned int targetRoomId)
+bool CCArea::WalkRoomsForSight(IRoomLayout *room, IRoomLayout *origin, unsigned int targetRoomId)
 {
-    IRoomLayout *room = reinterpret_cast<IRoomLayout *>(roomp);
-    IRoomLayout *origin = reinterpret_cast<IRoomLayout *>(originRoom);
     {
         unsigned int local = room->roomId;
         visitedRoomIds.push_back(local);
@@ -5216,10 +5199,10 @@ bool CCArea::WalkRoomsForSight(Room *roomp, Room *originRoom, unsigned int targe
                 {
                     return true;
                 }
-                Room *next = static_cast<Room *>(GetRoomById(doorRoom));
+                IRoomLayout *next = GetRoomById(doorRoom);
                 if (next != 0)
                 {
-                    if (WalkRoomsForSight(next, originRoom, targetRoomId))
+                    if (WalkRoomsForSight(next, origin, targetRoomId))
                     {
                         return true;
                     }
@@ -5482,7 +5465,7 @@ void CCArea::RemoveObjectFromTeam(CGameObject *object, int team)
 static __forceinline void LoadTrigger(CCArea *area, CCTrigger *trigger, CResGFF *gff, unsigned int *handle,
                                       Gff4::BlockRef *record, unsigned int &id)
 {
-    if (!trigger->Load(gff, handle, reinterpret_cast<int>(record)))
+    if (!trigger->Load(gff, handle, record))
     {
         delete trigger;
         return;
@@ -5584,7 +5567,7 @@ int CCArea::ReadTriggerList(void *areStruct, void *saveStructPtr)
 // FUNCTION: 0x00687EC0
 bool CCArea::RoomsConnectedForSight(IRoomLayout *visitor, unsigned int roomId)
 {
-    IRoomLayout *room = static_cast<IRoomLayout *>(GetRoomById(roomId));
+    IRoomLayout *room = GetRoomById(roomId);
     if (room != 0)
     {
         if (reinterpret_cast<std::vector<void *> *>(&room->connectivityList)->empty())
@@ -5596,7 +5579,7 @@ bool CCArea::RoomsConnectedForSight(IRoomLayout *visitor, unsigned int roomId)
         }
     }
     visitedRoomIds.Clear(false);
-    return WalkRoomsForSight(reinterpret_cast<Room *>(visitor), reinterpret_cast<Room *>(visitor), roomId);
+    return WalkRoomsForSight(visitor, visitor, roomId);
 }
 
 // From src/World/0x00687F20_NamedHashMap_ClearAndDeleteValues.cpp
@@ -5705,11 +5688,10 @@ void CCArea::ReadFromSave(unsigned int *areStruct, Gff4::BlockRef *save)
     CResGFF::GetList(&list, &saveStruct, "EventListeners");
     for (int idx = 0; idx < (int)CResGFF::GetListCount(&list); ++idx)
     {
-        std::vector<EventListener *> *listeners = reinterpret_cast<std::vector<EventListener *> *>(&eventListeners);
         CResGFF::GetListElement(&elem, &list.handle, idx);
         EventListener *listener = new EventListener();
         listener->ReadFromGff3(this, &elem);
-        listeners->push_back(listener);
+        eventListeners.push_back(listener);
     }
 
     Gff4::BlockRef *saveStructPtr = save;
@@ -5779,7 +5761,7 @@ void CCArea::RoomsSeen(ECBase::ECDynArray<int> *param_1)
         {
             do
             {
-                IRoomLayout *room = static_cast<IRoomLayout *>(self->GetRoomById((*param_1)[i]));
+                IRoomLayout *room = self->GetRoomById((*param_1)[i]);
                 if (room != 0)
                 {
                     unsigned int value = (*param_1)[i];
@@ -5959,7 +5941,7 @@ CCArea::CCArea(CResRef resref, int unused, unsigned id)
     {
         scene->SetPhysicsSimulationEnabled(true);
         physicsTriggerReport = new CPhysicsTriggerReport;
-        Physics::IPhysicsScene *physics = (Physics::IPhysicsScene *)scene->GetPhysicsScene(0);
+        Physics::IPhysicsScene *physics = scene->GetPhysicsScene(0);
         physics->SetTriggerReport((int)physicsTriggerReport);
         ECBase::ECString text;
         static_cast<ResRef *>(resref)->ToString(&text);
@@ -6011,13 +5993,13 @@ inline unsigned char CCArea::GetObjectType()
 }
 
 // FUNCTION: 0x006898E0
-inline void *CCArea::GetObjectTimer()
+inline ObjectTimer *CCArea::GetObjectTimer()
 {
     return objectTimer;
 }
 
 // FUNCTION: 0x006898F0
-inline void *CCArea::AsEffectsHolder()
+inline SEffectsHolder *CCArea::AsEffectsHolder()
 {
     return static_cast<SEffectsHolder *>(this);
 }
@@ -6038,7 +6020,7 @@ inline EffectList *CCArea::GetEffectList()
 }
 
 // FUNCTION: 0x00689AA0
-inline int SEffectsHolder::CreateVisual(int a0, int a1, int a2, int a3, int a4)
+inline int SEffectsHolder::CreateVisual(VisualEffectParams *a0, int a1, int a2, int a3, int a4)
 {
     return -1;
 }

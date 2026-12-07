@@ -754,7 +754,7 @@ unsigned int CCItem::GetRuneSlotCount()
 }
 
 // FUNCTION: 0x00753E70
-void *CCItem::GetModelObject()
+Graphics::IBaseObject *CCItem::GetModelObject()
 {
     if (wearerId == 0xffffffff)
     {
@@ -787,15 +787,15 @@ void *CCItem::GetModelObject()
     }
     if (slot != -1 && (anim->flags & 2) != 0)
     {
-        return (void *)anim->GetWeapon(slot);
+        return anim->GetWeapon(slot);
     }
     return creature->CCObject::GetCurrentModel();
 }
 
 // FUNCTION: 0x00754020
-void CCItem::SaveToStruct(void *saveBlock)
+void CCItem::SaveToStruct(Gff4::BlockRef *saveBlock)
 {
-    Gff4::BlockRef *block = static_cast<Gff4::BlockRef *>(saveBlock);
+    Gff4::BlockRef *block = saveBlock;
     if (!block->block)
         return;
     CCObject::SaveToStruct(block);
@@ -1145,9 +1145,9 @@ void CCItem::SumPropertyPower(int propertyId, int *sum, char includeRunes)
 }
 
 // FUNCTION: 0x00755820
-int CCItem::LoadTemplate(void *resref, bool flag, void *tagInfo)
+int CCItem::LoadTemplate(void *resref, bool flag, ECBase::ECString *tagInfo)
 {
-    ECBase::ECString *tag = static_cast<ECBase::ECString *>(tagInfo);
+    ECBase::ECString *tag = tagInfo;
     if (tag != 0 && tag->size() != 0)
         SetTag(tag);
     ECBase::ECString name;
@@ -1335,7 +1335,7 @@ bool CCItem::IgnoresRequirements()
 
 // FUNCTION: 0x00755EB0
 template <>
-inline __declspec(noinline) void ECBase::ECDynArray<SmartData::Attribute<int> >::RemoveAt(unsigned int index)
+inline void ECBase::ECDynArray<SmartData::Attribute<int> >::RemoveAt(unsigned int index)
 {
     if (this->RawFirst() && index < this->size())
     {
@@ -1817,7 +1817,7 @@ CCItem *CCItem::CreateFromTemplate(void *resref, void *tagStruct)
             attr = base->Get();
             CCObject *p = obj->AsObject();
             module->RemoveNamedSlot(&p->tagText, attr);
-            obj->SetTag(tagStruct);
+            obj->SetTag(static_cast<ECBase::ECString *>(tagStruct));
             attr = base->Get();
             p = obj->AsObject();
             module->SetNamedSlot(&p->tagText, attr);
@@ -1859,10 +1859,10 @@ void CCItem::BuildOnHitEvents(std::vector<CScriptEvent *> *param_1, unsigned int
             ev->SetObject(0, param_3);
             ev->SetInteger(0, rowId);
             ECBase::ECDynArray<SmartData::Attribute<int> > *arr2 =
-                ((CCItem *volatile &)self)->propertyPowers.GetValueAddress();
+                ((CCItem *&)self)->propertyPowers.GetValueAddress();
             int pw = (*arr2)[i].Get();
             ev->SetInteger(1, pw);
-            unsigned int obj = ((CCItem *volatile &)self)->CGameObject_data.Get();
+            unsigned int obj = ((CCItem *&)self)->CGameObject_data.Get();
             ev->SetObject(1, obj);
             ev->target = param_2[1];
             param_1->push_back(ev);
@@ -1904,9 +1904,9 @@ CCItem *CCItem::Clone()
 // FUNCTION: 0x00758330 CCItem::Clone
 
 // FUNCTION: 0x00758340
-int CCItem::LoadFromStruct(void *sourceArg)
+int CCItem::LoadFromStruct(Gff4::BlockRef *sourceArg)
 {
-    Gff4::BlockRef *source = (Gff4::BlockRef *)sourceArg;
+    Gff4::BlockRef *source = sourceArg;
     struct
     {
         union {
@@ -2281,7 +2281,7 @@ void CCItem::ApplyProperty(CCObject *target, CCObject *item, int index)
 }
 
 // FUNCTION: 0x007595A0
-bool __cdecl CCItem::CreateItemsFromTemplate(void *resref, void *tag, int stackSize, std::vector<CCItem *> *outItems)
+bool __cdecl CCItem::CreateItemsFromTemplate(void *resref, ECBase::ECString *tag, int stackSize, std::vector<CCItem *> *outItems)
 {
     CCItem *item = CreateFromTemplate(resref, tag);
     {

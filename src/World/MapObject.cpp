@@ -318,9 +318,9 @@ MapLocation *MapObject::FindPinByTag(const ECBase::ECString &tag)
 }
 
 // FUNCTION: 0x007C61B0
-void MapObject::SaveToStruct(void *writer)
+void MapObject::SaveToStruct(Gff4::BlockRef *writer)
 {
-    Gff4::BlockRef *block = static_cast<Gff4::BlockRef *>(writer);
+    Gff4::BlockRef *block = writer;
     if (!block->block)
         return;
     CGameObject::SaveToStruct(writer);

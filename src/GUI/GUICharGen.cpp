@@ -2262,9 +2262,6 @@ GUI::GUICharGen::GUICharGen(const GUICharGen &other)
 
 typedef GUI::GUIPaperdoll::SliderEntry AppearanceSliderEntry;
 
-template __declspec(noinline) std::vector<GUI::AppearanceSlider<float> *>::iterator std::vector<
-    GUI::AppearanceSlider<float> *>::insert(iterator, GUI::AppearanceSlider<float> *const &);
-
 namespace GUI
 {
 namespace AddAppearanceSlider
@@ -2450,7 +2447,7 @@ bool GUI::GUICharGen::HandleMessage(const ::CharGenStartAppearanceSceneMessage &
         {
             pd->sourceCreature->modelBuildAllowed = 0;
             Graphics::IBaseObject *model =
-                static_cast<Graphics::IBaseObject *>(paperdoll110->sourceCreature->CCObject::GetCurrentModel());
+                paperdoll110->sourceCreature->CCObject::GetCurrentModel();
             model->ClearMorph();
             CCCreature *creature = paperdoll110->sourceCreature;
             creature->appearance->ResetHead();

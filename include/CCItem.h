@@ -39,19 +39,19 @@ class CCItem : public CCObject, public CItem
     virtual ~CCItem();            // 0x00755F60 (scalar deleting 0x007564F0)
 
     // overrides of CCObject's slots (CCItem's table 0x00B1C61C)
-    virtual void SaveToStruct(void *saveBlock); // slot 21, 0x00754020
+    virtual void SaveToStruct(Gff4::BlockRef *saveBlock); // slot 21, 0x00754020
     virtual unsigned char LoadPlacementFromStruct(void *gff4Struct,
                                                   int b); // slot 22, 0x007545F0
     virtual int ReadFields(CResGFF *gff, unsigned int *gffStruct,
                            unsigned int flags);   // slot 23, 0x007572D0
-    virtual int LoadFromStruct(void *saveStruct); // slot 34, 0x00758340
+    virtual int LoadFromStruct(Gff4::BlockRef *saveStruct); // slot 34, 0x00758340
     virtual CCArea *GetArea();                    // slot 40, 0x00753030
     virtual void EventHandler(int event, int a, void *data, int b,
                               int c); // slot 50, 0x00753B10
-    virtual void *GetModelObject();   // slot 67, 0x00753E70
-    virtual int AsItem()              // CGameObject slot 5: Stub::ReturnThis 0x0079AF30
+    virtual Graphics::IBaseObject *GetModelObject();   // slot 67, 0x00753E70
+    virtual CCItem *AsItem()             // CGameObject slot 5: Stub::ReturnThis 0x0079AF30
     {
-        return (int)this;
+        return this;
     }
     virtual void RestoreState()
     {
@@ -68,7 +68,7 @@ class CCItem : public CCObject, public CItem
     virtual void SetBaseItem(unsigned short baseItem); // 0x00752B10
     // own slots
     virtual int LoadTemplate(void *resref, bool flag,
-                             void *tagInfo);            // slot 112, 0x00755820
+                             ECBase::ECString *tagInfo);            // slot 112, 0x00755820
     virtual int LoadModel(void *modelName, int unused); // slot 113, 0x007539B0
     virtual void ReleaseAnimation();                    // slot 114, 0x00752B80
     virtual void SetStackSize(int size);                // slot 115, 0x00752BA0
@@ -84,7 +84,7 @@ class CCItem : public CCObject, public CItem
                                    Gff4::RootedFile *file); // 0x007570F0
     static CCItem *CreateFromTemplate(void *resref,
                                       void *tagStruct); // 0x00757EB0
-    static bool __cdecl CreateItemsFromTemplate(void *resref, void *tag, int stackSize,
+    static bool __cdecl CreateItemsFromTemplate(void *resref, ECBase::ECString *tag, int stackSize,
                                                 std::vector<CCItem *> *outItems); // 0x007595A0
     static void RemoveAllEffectsCallback(CCItem *item);                             // 0x0069EC40
     static void ApplyAllEffectsCallback(CCItem *item);                              // 0x0069EC50
@@ -163,27 +163,27 @@ class CCItem : public CCObject, public CItem
     // register and stack-slot choices there match only with them): invSubgroup
     // 0x00757433, droppable 0x0075789D, CItem's tint 0x007575AE, heraldry
     // 0x00757587 and variation 0x0075750A
-    __forceinline int GetInvSubgroup() const
+    inline int GetInvSubgroup() const
     {
         return invSubgroup;
     }
-    __forceinline void SetInvSubgroup(int value)
+    inline void SetInvSubgroup(int value)
     {
         invSubgroup = value;
     }
-    __forceinline void SetDroppable(bool value)
+    inline void SetDroppable(bool value)
     {
         droppable = value;
     }
-    __forceinline int GetTintOverride() const
+    inline int GetTintOverride() const
     {
         return tintOverride;
     }
-    __forceinline unsigned char GetHeraldry() const
+    inline unsigned char GetHeraldry() const
     {
         return heraldry;
     }
-    __forceinline unsigned char GetVariation() const
+    inline unsigned char GetVariation() const
     {
         return variation;
     }

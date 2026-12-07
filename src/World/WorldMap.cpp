@@ -558,7 +558,7 @@ void WorldMap::RaisePostTransitionEvent()
     int a;
     unsigned int b;
     g_clientExoApp->worldTimer->WorldTime(&a, &b);
-    g_clientExoApp->GetModule()->EventHandler(10, target, (void **)(ev), a, b);
+    g_clientExoApp->GetModule()->EventHandler(10, target, ev, a, b);
 }
 
 // From src/World/0x00700990_WorldMap_StartTravelling.cpp
