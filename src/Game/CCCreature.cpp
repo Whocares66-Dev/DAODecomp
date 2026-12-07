@@ -1491,7 +1491,7 @@ int CCCreature::QueueStartConversation(int targetId, void *name, int a, ECBase::
     CDataArrays *arr = new CDataArrays();
     arr->SetObject(0, targetId);
     arr->SetString(0, b);
-    QueueNewCommand(ScriptConst::COMMAND_TYPE_START_CONVERSATION, (int)arr, (int)name, a, 0, -1, 1);
+    QueueNewCommand(ScriptConst::COMMAND_TYPE_START_CONVERSATION, arr, (int)name, a, 0, -1, 1);
     return 1;
 }
 
@@ -1507,7 +1507,7 @@ int CCCreature::QueueMoveToLocation(void *pos, int run, float f, int a, int b, i
     arr->SetInteger(0, b);
     arr->SetFlag(9, h);
     arr->SetFlag(0xc, i);
-    QueueNewCommand(ScriptConst::COMMAND_TYPE_MOVE_TO_LOCATION, (int)arr, c, d, e, g, 1);
+    QueueNewCommand(ScriptConst::COMMAND_TYPE_MOVE_TO_LOCATION, arr, c, d, e, g, 1);
     return 1;
 }
 
@@ -1881,8 +1881,8 @@ SubActionProgress *CCObject::GetOrCreateSubActionProgress()
 }
 
 // FUNCTION: 0x0069F990
-StringHandlePair::StringHandlePair(const ECBase::ECString &name, const void *handle)
-    : text(name), res(*(const Resources *)handle)
+StringHandlePair::StringHandlePair(const ECBase::ECString &name, const Resources *handle)
+    : text(name), res(*handle)
 {
 }
 
@@ -2677,9 +2677,10 @@ Graphics::IRenderableNode *FindEquipmentPartNode(CAppearance *app, AnimBase *obj
 
 // From src/Animation/0x006A1180_AnimBase_LoadAppearanceModels.cpp
 // FUNCTION: 0x006A1180
-bool AnimBase::LoadAppearanceModels(void *animBase, void *nameList, int mask, int unused, void *appearance)
+bool AnimBase::LoadAppearanceModels(AnimBase *animBase, ECBase::ECDynArray<ECBase::ECString> *nameList, int mask, int unused,
+                                    CAppearance *appearance)
 {
-    AnimBase *self = (AnimBase *)animBase;
+    AnimBase *self = animBase;
     void *g = 0;
     Math::Vector4f position;
     Math::Vector4f rotation;
@@ -2689,7 +2690,7 @@ bool AnimBase::LoadAppearanceModels(void *animBase, void *nameList, int mask, in
     key = 0xffffffff;
     if (appearance != 0)
     {
-        CAppearance *ap = static_cast<CAppearance *>(appearance);
+        CAppearance *ap = appearance;
         if (ap->originalAppearanceType == ap->appearanceType)
         {
             g = KeyedEntryList::TakeByKey(mask, &key);
@@ -2706,7 +2707,7 @@ bool AnimBase::LoadAppearanceModels(void *animBase, void *nameList, int mask, in
     position.x = 0.0f;
     position.y = 0.0f;
     position.z = 0.0f;
-    bool success = self->LoadModels(nameList, mask, mask, 2, &position.x, &rotation.x, unused, g);
+    bool success = self->LoadModels(nameList, mask, mask, 2, &position, &rotation.x, unused, g);
     result = success;
     if (g != 0 && key != 0xffffffff)
     {
@@ -2718,15 +2719,15 @@ bool AnimBase::LoadAppearanceModels(void *animBase, void *nameList, int mask, in
 
 // From src/Game/0x006A1240_LoadWeaponAndApplyTint.cpp
 // FUNCTION: 0x006A1240
-bool __cdecl LoadWeaponAndApplyTint(void *animBase, void *a2, void *tint, int slot, void *a5, void *a6)
+bool __cdecl LoadWeaponAndApplyTint(AnimBaseWield *animBase, ECBase::ECString *a2, TintBlock *tint, int slot, void *a5, void *a6)
 {
     bool r = false;
-    if (animBase != 0 && (((AnimBaseWield *)animBase)->flags & 2) != 0)
+    if (animBase != 0 && (animBase->flags & 2) != 0)
     {
-        r = ((AnimBaseWield *)animBase)->LoadWeapon(a2, slot, a5, a5, a6);
+        r = animBase->LoadWeapon(a2, slot, a5, a5, a6);
         if (r == true)
         {
-            ((AnimBaseWield *)animBase)->ApplyWeaponTint(tint, slot);
+            animBase->ApplyWeaponTint(tint, slot);
         }
     }
     return r;
@@ -2767,7 +2768,7 @@ bool AttachWeaponPart(AnimBaseWield *animation, CAppearance *appearance, unsigne
 // FUNCTION: 0x006A13C0
 bool __cdecl CAppearance::ApplyModelScale(const CAppearance *appearance, AnimBase *model)
 {
-    __declspec(align(16)) Vector3 v;
+    __declspec(align(16)) Math::Vector4f v;
     v.x = 0.0f;
     v.y = 0.0f;
     v.z = 0.0f;
@@ -2778,7 +2779,7 @@ bool __cdecl CAppearance::ApplyModelScale(const CAppearance *appearance, AnimBas
         {
             if (g_rules->GetFloat(2, appearance->GetAppearanceType(), 0x91a115e5, &v.z))
             {
-                model->ForwardAnimatable30(reinterpret_cast<int>(&v));
+                model->ForwardAnimatable30(&v);
                 return true;
             }
         }
@@ -4410,9 +4411,8 @@ void CCCreature::UpdateModelOnScreen()
 }
 
 // FUNCTION: 0x006A4360
-void EffectGUIInfo::SyncFromEffect(void *effect)
+void EffectGUIInfo::SyncFromEffect(CGameEffect *e)
 {
-    CGameEffect *e = (CGameEffect *)effect;
     a58.Set(e->abilityId);
     if (e->duration == 0)
     {
@@ -4546,9 +4546,8 @@ void Gff4::BlockRef::SetSint16(unsigned int fieldId, void *value)
 // FUNCTION: 0x006A4CF0 Messages::Private::MemberFunctionMessageHandler<CCCreature,AcquireAllItemsMessage,{CCCreature::HandleMessage,0}>::Handle
 
 // FUNCTION: 0x006A4D50
-unsigned short Gff4::Block::ReadUInt16(void *file, int offset)
+unsigned short Gff4::Block::ReadUInt16(Gff4::Block *block, int offset)
 {
-    Gff4::Block *block = (Gff4::Block *)file;
     return *(unsigned short *)((unsigned char *)block->data + offset);
 }
 
@@ -4577,7 +4576,7 @@ Math::Vector4f *CCCreature::GetStrikePoint(Math::Vector4f *out, const Math::Vect
 
 // From src/Game/0x006A4F00_CAppearance_LoadFromCreatureTemplate.cpp
 // FUNCTION: 0x006A4F00
-bool __cdecl CAppearance::LoadFromCreatureTemplate(CAppearance *appearance, void *resref)
+bool __cdecl CAppearance::LoadFromCreatureTemplate(CAppearance *appearance, ECBase::ECString *resref)
 {
     struct
     {
@@ -4786,16 +4785,16 @@ void CCCreature::UpdateVegetationSound(const float *position)
 {
     if (Audio::ShouldPlayMovementSound(this))
     {
-        __m128 pos;
-        pos.m128_f32[0] = this->position.x;
-        pos.m128_f32[1] = this->position.y;
-        pos.m128_f32[2] = this->position.z;
+        Math::Vector4f pos;
+        pos.x = this->position.x;
+        pos.y = this->position.y;
+        pos.z = this->position.z;
         if (position != 0)
         {
-            pos = *(const __m128 *)position;
+            pos.v = *(const __m128 *)position;
         }
         {
-            __m128 diff = _mm_sub_ps(vel9F0.v, pos);
+            __m128 diff = _mm_sub_ps(vel9F0.v, pos.v);
             float dist = diff.m128_f32[0] * diff.m128_f32[0] + diff.m128_f32[1] * diff.m128_f32[1] +
                          diff.m128_f32[2] * diff.m128_f32[2];
             if (dist > vegetationSoundDistance)
@@ -4813,7 +4812,7 @@ void CCCreature::UpdateVegetationSound(const float *position)
                         {
                             SoundManager::Get()->PlayOneShot(&s, &pos, false, 0);
                         }
-                        vel9F0.v = pos;
+                        vel9F0.v = pos.v;
                         int r = rand() % 100;
                         vegetationSoundDistance = (float)((double)r * 0.004f + 0.8f);
                     }
@@ -5382,7 +5381,7 @@ bool EquipWeaponModel(unsigned int slot, CAppearance *app, AnimBaseWield *wield,
 
 // From src/Game/0x006A6B90_CAppearance_UpdateHeadPartVisibility.cpp
 // FUNCTION: 0x006A6B90
-void CAppearance::UpdateHeadPartVisibility(void *appearance, void *model)
+void CAppearance::UpdateHeadPartVisibility(CAppearance *appearance, AnimBase *model)
 {
     if (appearance != 0 && model != 0)
     {
@@ -6074,7 +6073,7 @@ bool CCCreature::RecheckWeaponsDrawn(bool a, bool b)
         }
         CDataArrays *data = new CDataArrays();
         data->SetInteger(0, value);
-        QueueNewCommand(0x27, reinterpret_cast<int>(data), 0, 0, 0, 0, 0);
+        QueueNewCommand(0x27, data, 0, 0, 0, 0, 0);
     }
     return true;
 }
@@ -6790,7 +6789,7 @@ void CCCreature::UpdateSoundEmitters(float elapsed)
             if (static_cast<SEffectsHolder *>(this)->GetAnimation() != 0)
             {
                 *(__m128 *)&local = *(__m128 *)((AnimBaseWield *)static_cast<SEffectsHolder *>(this)->GetAnimation())
-                                         ->GetPosition(&buf.x);
+                                         ->GetPosition(&buf);
                 CCArea *area = GetArea();
                 if (area != 0)
                 {
@@ -7383,7 +7382,7 @@ void CCCreature::UpdateIdleTwitch()
             commandData = new CDataArrays();
             commandData->SetInteger(0, 0x6f);
             commandData->SetFlag(3, true);
-            QueueNewCommand(ScriptConst::COMMAND_TYPE_PLAY_ANIMATION, (int)commandData, 0, 0, 0, 0, 0);
+            QueueNewCommand(ScriptConst::COMMAND_TYPE_PLAY_ANIMATION, commandData, 0, 0, 0, 0, 0);
         }
 
         int animation = PickPauseTwitchAnimation();
@@ -7395,7 +7394,7 @@ void CCCreature::UpdateIdleTwitch()
             twitch->SetInteger(2, -1);
             twitch->SetFlag(4, true);
             twitch->SetFlag(7, true);
-            QueueNewCommand(ScriptConst::COMMAND_TYPE_PLAY_ANIMATION, (int)twitch, 0, 0, 0, 0, 0);
+            QueueNewCommand(ScriptConst::COMMAND_TYPE_PLAY_ANIMATION, twitch, 0, 0, 0, 0, 0);
 
             LookAt *look = GetLookAt();
             if (look)
@@ -7452,7 +7451,7 @@ void CCCreature::EnterCombat()
                 CDataArrays *arr = new CDataArrays();
                 arr->SetInteger(0, 1);
                 arr->SetInteger(1, delay);
-                QueueNewCommand(0x27, (int)arr, 0, 0, 0, 0, 0);
+                QueueNewCommand(0x27, arr, 0, 0, 0, 0, 0);
             }
             else if (movementController.state != 0)
             {
@@ -7471,7 +7470,7 @@ void CCCreature::EnterCombat()
             CDataArrays *arr = new CDataArrays();
             arr->SetInteger(0, 100);
             arr->SetInteger(3, 1);
-            QueueNewCommand(ScriptConst::COMMAND_TYPE_PLAY_ANIMATION, (int)arr, 1, 1, 0, -1, 1);
+            QueueNewCommand(ScriptConst::COMMAND_TYPE_PLAY_ANIMATION, arr, 1, 1, 0, -1, 1);
             return;
         }
     }
@@ -7518,7 +7517,7 @@ void CCCreature::LeaveCombat()
                 CDataArrays *arr = new CDataArrays();
                 arr->SetInteger(0, 0);
                 arr->SetInteger(1, delay);
-                QueueNewCommand(0x27, (int)arr, 0, 0, 0, 0, 0);
+                QueueNewCommand(0x27, arr, 0, 0, 0, 0, 0);
                 return;
             }
         }
@@ -7530,7 +7529,7 @@ void CCCreature::LeaveCombat()
             CDataArrays *arr = new CDataArrays();
             arr->SetInteger(0, 0x65);
             arr->SetInteger(3, 1);
-            QueueNewCommand(ScriptConst::COMMAND_TYPE_PLAY_ANIMATION, (int)arr, 1, 1, 0, -1, 1);
+            QueueNewCommand(ScriptConst::COMMAND_TYPE_PLAY_ANIMATION, arr, 1, 1, 0, -1, 1);
             return;
         }
     }
@@ -11334,7 +11333,7 @@ void __cdecl SaveSchema::AddCreatureCommonFields(Gff4::Template *builder, Gff4::
     AddField(builder, 0x404f, 0);
     AddField(builder, 0x3f97, 1);
     AddField(builder, 0x4055, 1);
-    Equipment::SaveSchema(builder, reinterpret_cast<int>(file));
+    Equipment::SaveSchema(builder, file);
     Inventory::SaveSchema(builder, file);
     Gff4::Template t(0x31525343);
     AddField(&t, 0x4051, 4);
@@ -11384,10 +11383,9 @@ void __cdecl SaveSchema::AddCRE1Fields(Gff4::Template *builder, Gff4::RootedFile
 
 // From src/Save/0x006B7F50_SaveSchema_MakeCRE1Template.cpp
 // FUNCTION: 0x006B7F50
-unsigned int __cdecl SaveSchema::MakeCRE1Template(void *writer)
+unsigned int __cdecl SaveSchema::MakeCRE1Template(Gff4::RootedFile *file)
 {
     Gff4::Template t(0x31455243);
-    Gff4::RootedFile *file = static_cast<Gff4::RootedFile *>(writer);
     AddCRE1Fields(&t, file);
     return file->AddTemplate(&t);
 }
@@ -11431,10 +11429,9 @@ void __cdecl SaveSchema::AddCRP1Fields(Gff4::Template *builder, Gff4::RootedFile
 
 // From src/Save/0x006B81C0_SaveSchema_MakeCRP1Template.cpp
 // FUNCTION: 0x006B81C0
-unsigned int __cdecl SaveSchema::MakeCRP1Template(void *writer)
+unsigned int __cdecl SaveSchema::MakeCRP1Template(Gff4::RootedFile *file)
 {
     Gff4::Template t(0x31505243);
-    Gff4::RootedFile *file = static_cast<Gff4::RootedFile *>(writer);
     AddCRP1Fields(&t, file);
     return file->AddTemplate(&t);
 }
