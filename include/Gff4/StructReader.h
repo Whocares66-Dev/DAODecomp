@@ -5,6 +5,7 @@
 namespace Math
 {
 class Vector4f;
+class Matrix4x4f;
 class VectorUA4f;
 class PointUA4f;
 } // namespace Math
@@ -24,6 +25,8 @@ namespace Gff4
 {
 class Field;
 class ListReader;
+class GenericRef;
+struct ListPtr;
 class ImageView;
 struct FileHeader;
 
@@ -78,7 +81,7 @@ class StructReader
     unsigned int GetFieldRawDword(Field *field);
     StructReader GetStructField(Field *field);
     void GetStructField(StructReader *out, Field *field);
-    void *GetValueRefById(void *out, unsigned int fieldId);
+    GenericRef *GetValueRefById(GenericRef *out, unsigned int fieldId);
     const wchar_t *ReadStringPtr(Field *field, void *defaultValue);
     const wchar_t *ReadStringById(unsigned int id, void *defaultString);
     ListReader ReadList(Field *field);
@@ -93,10 +96,10 @@ class StructReader
     ECBase::ECString ReadWStringById(unsigned int fieldId, const ECBase::ECString &fallback); // 0x004EC010
     __declspec(noalias) float ReadFloatById(unsigned int fieldId, float *defaultValue);
     unsigned char ReadByteById(unsigned int fieldId, unsigned char *defaultValue);
-    void *ReadStructById(void *out, unsigned int id);
+    StructReader *ReadStructById(StructReader *out, unsigned int id);
     StructReader ReadStructById(unsigned int id);
-    __declspec(noalias) void *ReadFloatVector4(void *out, Field *field, float *defaultValue);
-    void *ReadFloatVector4(void *out, Field *field, void *defaultValue);
+    __declspec(noalias) Math::Vector4f *ReadFloatVector4(Math::Vector4f *out, Field *field, float *defaultValue);
+    Math::Vector4f *ReadFloatVector4(Math::Vector4f *out, Field *field, void *defaultValue);
     // MakeListReader writes the start of the image data and the list's byte offset.
     struct ListPointer
     {
@@ -104,17 +107,17 @@ class StructReader
         unsigned int offset;
     };
     __declspec(noalias) ListPointer *MakeListReader(ListPointer *out, Field *field);
-    void *GetListReaderById(void *out, unsigned int id);
-    void *ReadFloatVector4ById(void *out, unsigned int id, float *defaultValue);                    // 0x0057E790
-    __declspec(noalias) void *ReadFloatVector4ById(void *out, unsigned int id, void *defaultValue); // 0x00589D70
-    void *ReadFloatVector3(void *out, const Field *field, const float *defaultValue);
+    ListPointer *GetListReaderById(ListPointer *out, unsigned int id);
+    Math::Vector4f *ReadFloatVector4ById(void *out, unsigned int id, float *defaultValue);                    // 0x0057E790
+    __declspec(noalias) Math::Vector4f *ReadFloatVector4ById(void *out, unsigned int id, void *defaultValue); // 0x00589D70
+    Math::Vector4f *ReadFloatVector3(Math::Vector4f *out, const Field *field, const float *defaultValue);
     Math::Vector4f *ReadFloatVector3(Math::Vector4f *out, const Field *field,
                                      const Math::Vector4f &fallback);              // 0x00587F20
-    void *ReadFloatVector3ById(void *out, int fieldId, const float *defaultValue); // 0x00588290
-    __declspec(noalias) void *GetListPtrById(void *__restrict out, unsigned int id);
-    void *ReadMatrix4(void *out, Field *field, void *defaultValue);
-    void *ReadVector4(void *out, Field *field, void *defaultValue);
-    __declspec(noalias) void *ReadVector4ById(void *out, unsigned int id, void *defaultValue); // 0x0058D060
+    Math::Vector4f *ReadFloatVector3ById(Math::Vector4f *out, int fieldId, const float *defaultValue); // 0x00588290
+    __declspec(noalias) ListPtr *GetListPtrById(ListPtr *__restrict out, unsigned int id);
+    Math::Matrix4x4f *ReadMatrix4(Math::Matrix4x4f *out, Field *field, const Math::Matrix4x4f *defaultValue);
+    Math::Vector4f *ReadVector4(Math::Vector4f *out, Field *field, const Math::Vector4f *defaultValue);
+    __declspec(noalias) Math::Vector4f *ReadVector4ById(Math::Vector4f *out, unsigned int id, const Math::Vector4f *defaultValue); // 0x0058D060
     LocString ReadLocalisedString(const Field *field, const LocString &defaultValue);
     LocString GetLocalisedString(unsigned int id, const LocString &defaultValue);
     double ReadDouble(Field *field, double *defaultValue);
