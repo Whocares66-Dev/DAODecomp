@@ -122,10 +122,10 @@ float Math::AABB::DistanceSquared(const Vector4f *p)
     Vector4f ext;
     Vector4f half;
     *(__m128 *)&sum = _mm_add_ps(*(__m128 *)&min, *(__m128 *)&max);
-    Vector3::DivideScalar(&center, &sum, 2.0f);
+    Vector3::DivideScalar(&center.x, &sum.x, 2.0f);
     *(__m128 *)&sum = _mm_sub_ps(*(__m128 *)p, *(__m128 *)&center);
     *(__m128 *)&ext = _mm_sub_ps(*(__m128 *)&max, *(__m128 *)&min);
-    Vector3::DivideScalar(&half, &ext, 2.0f);
+    Vector3::DivideScalar(&half.x, &ext.x, 2.0f);
     float t;
     if (sum.x > half.x)
     {

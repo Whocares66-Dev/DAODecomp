@@ -75,7 +75,7 @@ class StringPool : public Pool
     StringPool();
     virtual ~StringPool();
     virtual bool FormatArena();
-    virtual void *Allocate(unsigned int size, unsigned int tagB, unsigned int tagA, int alignShift);
+    virtual char *Allocate(unsigned int size, unsigned int tagB, unsigned int tagA, int alignShift);
     virtual void *Reallocate(void *ptr, unsigned int newSize);
     virtual void Free(void *ptr);
     virtual void DebugReport(unsigned int command, unsigned int arg1, unsigned int arg2, unsigned int arg3);
@@ -94,7 +94,7 @@ class BlockPool : public Pool
   public:
     BlockPool();
     virtual bool FormatArena();
-    virtual void *Allocate(unsigned int size, unsigned int tagB, unsigned int tagA, int alignShift);
+    virtual char *Allocate(unsigned int size, unsigned int tagB, unsigned int tagA, int alignShift);
     virtual void *Reallocate(void *ptr, unsigned int newSize);
     virtual void Free(void *ptr);
     virtual void DebugReport(unsigned int command, unsigned int arg1, unsigned int arg2, unsigned int arg3);

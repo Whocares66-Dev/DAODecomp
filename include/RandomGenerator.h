@@ -11,7 +11,7 @@ class RandomGenerator
     ~RandomGenerator();
     unsigned int Next();
     void Seed(unsigned int p1, unsigned int p2, unsigned int p3, unsigned int p4);
-    void AddEntropy(char *data, size_t count);
+    void AddEntropy(void *data, size_t count);
     unsigned int NextRange(unsigned int range)
     {
         return Next() % range;
