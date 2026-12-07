@@ -1,4 +1,4 @@
-// The original translation unit of ScriptVariableNames + ScriptVariableKey (0x004E7EF0..0x004E96B0).
+// Script variable keys, names, and their entry pool (0x004E7740..0x004E96B0).
 
 #include "PCH/ScriptingPCH.h"
 #include "ScriptVariableKey.h"
@@ -43,6 +43,84 @@ template ScriptVariableNames::Slot ECBase::ECDynArray<ScriptVariableNames::Slot>
 __forceinline unsigned StringCRC(ECBase::ECString *str, int n)
 {
     return Crc32Wide(const_cast<wchar_t *>(str->c_str()), n);
+}
+
+// FUNCTION: 0x004E7740
+bool ScriptVariableNames::Entry::NameEquals_wcharptr(unsigned short *text) const
+{
+    // ECString::operator==(const wchar_t*) is declared non-const in ECString.h
+    // (recorded for its owner).
+    return const_cast<ECBase::ECString &>(name) == (const wchar_t *)text;
+}
+
+// FUNCTION: 0x004E7750
+bool ScriptVariableNames::Entry::NameEquals_wstring(void *other)
+{
+    return name == *(ECBase::ECString *)other;
+}
+
+// Folded at 0x00403C70 in the executable.
+const ECBase::ECString &ScriptVariableNames::Entry::GetName() const
+{
+    return name;
+}
+
+// FUNCTION: 0x004E77E0
+bool ScriptVariableKey::NameEquals_wstring(ECBase::ECString *other)
+{
+    if (mode == 0 && table == 0)
+        return other->operator==(g_emptyString);
+    return (table ? table : &ScriptVariableNames::s_instance)->GetEntry(mode)->NameEquals_wstring(other);
+}
+
+// FUNCTION: 0x004E7850
+template <> inline __declspec(noinline) void *ECBase::ECDynArray<void *>::At(unsigned int index)
+{
+    if (index < InlineSize())
+        return &CheckedAt(index);
+    return &s_default;
+}
+extern __declspec(selectany) void *(ECBase::ECDynArray<void *>::*const g_emit_VoidPtr_At)(unsigned int) =
+    &ECBase::ECDynArray<void *>::At;
+
+// FUNCTION: 0x004E78B0
+void NameEntryPool::ReleaseEntry(ScriptVariableNames::Entry **p)
+{
+    Multithreading::ScopedLock lock(&mutex, false);
+    lock.Lock(-1);
+    unsigned int idx = slots.IndexOf(*p);
+    if (idx == 0xffffffff)
+        return;
+    if (idx >= inUse)
+        return;
+    (*p)->~Entry();
+    --inUse;
+    slots[idx] = slots[inUse];
+    slots[inUse] = *p;
+    *p = 0;
+}
+
+// FUNCTION: 0x004E79D0
+void NameEntryPool::ReleaseAllEntries()
+{
+    unsigned int i = 0;
+    if (inUse > 0)
+    {
+        do
+        {
+            ReleaseEntry(&slots[i]);
+            ++i;
+        } while (i < inUse);
+    }
+    inUse = 0;
+}
+
+// FUNCTION: 0x004E7A20
+NameEntryPool::~NameEntryPool()
+{
+    ReleaseAllEntries();
+    for (unsigned int i = 0; i < blocks.size(); ++i)
+        ::operator delete(blocks[i]);
 }
 
 // FUNCTION: 0x004E7E80 ECBase::ECDynArray<ScriptVariableNames::Member>::ECDynArray

@@ -61,7 +61,7 @@ Generated directly from GOG 1.05 `DAOrigins.exe` `.CRT$XC*` table (`3,103` slots
 | 2 | `372` | `0x00ACEFC0` | `Multithreading::SynchSafePointer<?>(0)` at `0x00C30430` | `src/Rendering/MaterialObjectInstance.cpp` | `1 + 8` | `+36 B` |
 | 3 | `2723` | `0x00AD37C0` | Empty-atexit static (`0x00AD8A10 ret`) | `src/Physics/PhysicsScene.cpp` | `1 + 8` | `+36 B` |
 | 4 | `307..309` | `0x00ACEBD0..0x00ACEC10` | 2x `ECDynArray<?>(0)` (`0x00C2BDC8/D8`) + `Core::ListQueue<?>(0)` (`0x00C2BDE8`) | `src/App/ECLog.cpp` (or unit before `EngineServices.cpp`) | `3 + 3` | `+24 B` |
-| 5 | `341` | `0x00ACEDF0` | `ECDynArray<Elem8>(0)` at `0x00C2C114` | `src/Core/NameEntryPool.cpp` | `1 + 3` | `+16 B` |
+| 5 | `341` | `0x00ACEDF0` | `ECDynArray<Elem8>(0)` at `0x00C2C114` | `src/Scripting/ScriptVariableNames.cpp` | `1 + 3` | `+16 B` |
 | 6 | `415` | `0x00ACF270` | `std::string` atexit at `0x00BF59EC` | `src/Rendering/MaterialPass.cpp` | `1 + 1` | `+8 B` |
 | 7 | `558, 560` | `0x00ACF760, 0x00ACF770` | 2x empty-atexit statics (`0x00AD5E00/5DF0 ret`) | `src/Rendering/Object.cpp` | `2 + 2` | `+16 B` |
 | 8 | `897..898` | `0x00AD05C0..0x00AD05E0` | `ECDynArray<?>(0)` (`0x00C33A9C`) + `ECDynArray<ECString>(0)` (`0x00C33AAC`) | `src/Messaging/MemberFunctionMessageHandler.cpp` | `2 + 0` | `+8 B` |
@@ -96,7 +96,7 @@ Generated directly from GOG 1.05 `DAOrigins.exe` `.CRT$XC*` table (`3,103` slots
 | 308 | `?` | 0 | `0x00ACEBF0` | `0x00AD5790` | `0x00C2BDD8` | `MISSING_STATIC_INIT` | `src/App/ECLog.cpp` | ECDynArray<?>(0) at 0x00C2BDD8 (same unit as slot 307) |
 | 309 | `?` | 3 | `0x00ACEC10` | `0x00AD57A0` | `0x00C2BDE8` | `MISSING_STATIC_INIT` | `src/App/ECLog.cpp` | Core::ListQueue<?>(0) at 0x00C2BDE8 (same unit as slot 307; +3 zeros = +12 B) |
 | 336 | `?` | 0 | `0x00ACEDB0` | `0x00AD5880` | `0x00C3015C` | `MISSING_STATIC_INIT` | `src/Scripting/ScriptVariableNames.cpp` | ECDynArray<?>(0) at 0x00C3015C (between ScriptVariableKey and ScriptVariableNames; DO NOT TOUCH src/Scripting/*) |
-| 341 | `?` | 3 | `0x00ACEDF0` | `0x00AD5890` | `0x00C2C114` | `MISSING_STATIC_INIT` | `src/Core/NameEntryPool.cpp` | ECDynArray<Elem8>(0) at 0x00C2C114 (+3 zeros = +12 B; between ScriptVariableNames and GuiMovie) |
+| 341 | `?` | 3 | `0x00ACEDF0` | `0x00AD5890` | `0x00C2C114` | `MISSING_STATIC_INIT` | `src/Scripting/ScriptVariableNames.cpp` | ECDynArray<Elem8>(0) at 0x00C2C114 (+3 zeros = +12 B; between ScriptVariableNames and GuiMovie) |
 | 372 | `?` | 8 | `0x00ACEFC0` | `0x00AD5980` | `0x00C30430` | `MISSING_STATIC_INIT` | `src/Rendering/MaterialObjectInstance.cpp` | Multithreading::SynchSafePointer<?>(0) at 0x00C30430 (+8 zeros = +32 B; MaterialObjectInstance.cpp) |
 | 382 | `?` | 0 | `0x00ACF000` | `0x00AD59B0` | `0x00C30918` | `ALREADY_IN_RIGHT_TU` | `src/Rendering/MaterialObjectManager.cpp` | s_defaultMaterialName L"Default_Miss01.mao" (0x00C30918; already in MaterialObjectManager.cpp, unannotated) |
 | 415 | `?` | 1 | `0x00ACF270` | `0x00AD5AD0` | `0x00BF59EC`, `0x00BF59FC`, `0x00BF5A00` | `MISSING_STATIC_INIT` | `src/Rendering/MaterialPass.cpp` | std::string atexit at 0x00BF59EC (+1 zero = +4 B; between MaterialPass and MaterialArtParameter) |
