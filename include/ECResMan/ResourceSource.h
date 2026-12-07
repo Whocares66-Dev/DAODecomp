@@ -54,7 +54,7 @@ class ResourceSource
     virtual bool Add(ECBase::ECString *resource, unsigned int a) = 0;
     virtual bool ListNames(NameList *names, ECBase::ECString *type, unsigned char loaded,
                            unsigned int unread); // 0x004E6A90
-    virtual bool Decrypt(void *bytes, unsigned int size);
+    virtual bool Decrypt(unsigned char *bytes, unsigned int size);
     virtual void Close(); // 0x004E6740
     virtual int GetSortRank() = 0;
 

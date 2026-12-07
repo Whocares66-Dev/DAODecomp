@@ -194,7 +194,7 @@ int ECResMan::ReadRequestTask::Execute(float param_1)
                 if (f->Seek((unsigned char)DAT_00AF0460, r->offset, 0) != 0xffffffff)
                 {
                     unsigned int size = r->fileSize;
-                    unsigned char *buf = ::operator new(size);
+                    unsigned char *buf = static_cast<unsigned char *>(::operator new(size));
                     r->bytes = buf;
                     if (buf != 0)
                     {

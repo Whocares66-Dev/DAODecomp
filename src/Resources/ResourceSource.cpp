@@ -43,7 +43,7 @@ bool ECResMan::ResourceSource::ReplaceBufferIfValid(Resource *resource, unsigned
 {
     if (resource != 0)
     {
-        return resource->ReplaceBuffer(a, b, (void *)c);
+        return resource->ReplaceBuffer(a, b, c);
     }
     return false;
 }
@@ -167,7 +167,7 @@ Resource *ECResMan::ResourceSource::Find(ECBase::ECString *name)
     {
         ECBase::ECString *key = name;
         void **p = (void **)map.Find(key);
-        result = *p;
+        result = static_cast<Resource *>(*p);
         if (result != 0 && result->length == 0)
         {
             result = 0;
