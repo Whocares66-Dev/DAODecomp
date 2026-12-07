@@ -1194,7 +1194,7 @@ bool AddInsManager::ApplyChanges()
                 if (!IsLogSuppressed() && EngineServices::Get())
                 {
                     ECBase::ECString *uid = &((AddInRecord *)At(i))->w1c;
-                    ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\AddInsManager.cpp", 206, 0x2e,
+                    ECLog::Log(EngineServices::GetLog(), L".\\AddInsManager.cpp", 206, 0x2e,
                                L"Enabled AddIn: %s.", uid->c_str());
                 }
 
@@ -1234,7 +1234,7 @@ bool AddInsManager::ApplyChanges()
             {
                 if (!IsLogSuppressed() && EngineServices::Get())
                 {
-                    ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\AddInsManager.cpp", 245, 0x2e,
+                    ECLog::Log(EngineServices::GetLog(), L".\\AddInsManager.cpp", 245, 0x2e,
                                L"Disabled AddIn: %s.", (*this)[i].w1c.c_str());
                 }
 
@@ -2050,7 +2050,7 @@ bool AddInsManager::LoadAddIns()
     }
     else if (!IsLogSuppressed() && EngineServices::Get())
     {
-        ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\AddInsManager.cpp", 0x4d9, 0x2e,
+        ECLog::Log(EngineServices::GetLog(), L".\\AddInsManager.cpp", 0x4d9, 0x2e,
                    L"LoadAddIns() : Unable to read file '%s'!", path.c_str());
     }
 

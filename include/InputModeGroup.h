@@ -24,12 +24,12 @@ class InputModeGroup
     TextSet barredText;              // +0x5c; total size 0x88
 
     void SetAllowAllText(bool);
-    bool AllowsInput(unsigned int *);
-    int BarsInput(unsigned int *);
+    bool AllowsInput(const int *);
+    int BarsInput(const int *);
     int AllowsText(const ECBase::ECString &);
     int BarsText(const ECBase::ECString &);
-    void AllowInput(const unsigned int &); // 0x0088F750
-    void BarInput(const unsigned int &);   // 0x0088F7B0
+    void AllowInput(const int &); // 0x0088F750
+    void BarInput(const int &);   // 0x0088F7B0
     void Allow(const ECBase::ECString &);
     void Bar(const ECBase::ECString &);
     InputModeGroup &operator=(const InputModeGroup &);

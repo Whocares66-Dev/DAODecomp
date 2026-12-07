@@ -1,4 +1,5 @@
 #pragma once
+#include "ECPrivate/Block.h"
 #include "Multithreading/Mutex.h"
 
 namespace ECPrivate
@@ -14,10 +15,10 @@ class Pool
     virtual void *Allocate(unsigned int size, unsigned int tagB, unsigned int tagA, int alignShift);
     virtual void *Reallocate(void *ptr, unsigned int newSize);
     virtual void Free(void *ptr);
-    virtual void *TakeFreeBlock(int size);
+    virtual Block *TakeFreeBlock(int size);
     virtual void DebugReport(unsigned int command, unsigned int arg1, unsigned int arg2, unsigned int arg3);
-    virtual void AddFreeBlock(void *block);
-    virtual void RemoveFreeBlock(void *block);
+    virtual void AddFreeBlock(Block *block);
+    virtual void RemoveFreeBlock(Block *block);
     virtual unsigned int GetLargestFreeBlock();
     virtual float GetFragmentation();
     virtual unsigned int GetUsedBytes();
@@ -28,11 +29,11 @@ class Pool
     virtual bool SetSubPoolGranule(unsigned int size);
     virtual int CreateSubPool(unsigned int size, unsigned int tagB, unsigned int tagA, void *name); // 0x004B9810
     virtual void DestroySubPool(unsigned int id);
-    unsigned int freeLists[20];
+    Block *freeLists[20];
     wchar_t name[64];
     int id;
     void *arena;
-    void *firstBlock;
+    Block *firstBlock;
     unsigned int arenaSize;
     unsigned int usableSize;
     unsigned int alignShift;
@@ -47,21 +48,25 @@ class Pool
 
     bool Initialize(int id, const wchar_t *name, void *a, unsigned int size, unsigned int c,
                     unsigned int allocationFallbackPolicy);
-    void *FindFit(void *block, unsigned int size,
+    Block *FindFit(Block *block, unsigned int size,
                   unsigned int align);                               // 0x004B9770
-    bool ExtractPrintableText(void *block, void *out, int maxChars); // 0x004B9C80
+    bool ExtractPrintableText(Block *block, wchar_t *out, int maxChars); // 0x004B9C80
     unsigned int GetBlockSize(void *ptr);
-    void *FindFreeBlock(int size, unsigned int align);
-    void *GetNextBlock(void *block);
-    void *GetPreviousBlock(void *block);
+    Block *FindFreeBlock(int size, unsigned int align);
+    Block *GetNextBlock(Block *block);
+    Block *GetPreviousBlock(Block *block);
     unsigned int GetRequestedSize(void *ptr);
-    void GrowBlock(void *block, int delta);
-    void InitBlock(void *block, unsigned int size, unsigned char alignShift, unsigned int requested, unsigned char used,
+    void GrowBlock(Block *block, int delta);
+    void InitBlock(Block *block, unsigned int size, unsigned char alignShift, unsigned int requested, unsigned char used,
                    int unused1, int unused2);
-    void PrintBlock(void *block, void *label);
-    void *AlignBlock(void *block, unsigned int shift);
-    void *SplitBlock(void *block, unsigned int newSize);
+    void PrintBlock(Block *block, const wchar_t *label);
+    Block *AlignBlock(Block *block, unsigned int shift);
+    Block *SplitBlock(Block *block, unsigned int newSize);
     unsigned int AlignedBlockSize(unsigned int address, unsigned int shift);
+    Block::Footer *GetFooter(Block *block);                                // 0x004B97F0
+    unsigned int GetFooterTag(Block *block);                               // 0x004B9880
+    bool TryMerge(Block *a, Block *b);                                     // 0x004B9A00
+    void SetFooter(Block *block, unsigned int size, unsigned int tag);     // 0x004B9A50
 };
 
 class StringPool : public Pool

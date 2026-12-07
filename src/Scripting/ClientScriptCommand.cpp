@@ -1843,9 +1843,9 @@ int ClientScriptCommand::GETARRAYSIZE(int commandId, int argumentCount)
          local.tag == ScriptType::EngineStructureArray + 4 || local.tag == ScriptType::EngineStructureArray + 5 ||
          local.tag == ScriptType::EngineStructureArray + 6 || local.tag == ScriptType::EngineStructureArray + 7 ||
          local.tag == ScriptType::EngineStructureArray + 8 || local.tag == ScriptType::EngineStructureArray + 9) &&
-        local.value != 0)
+        local.value.p != 0)
     {
-        value = ((ScriptArray *)local.value)->Size();
+        value = local.value.array->Size();
     }
     if (g_VirtualMachine->StackPushInteger(value) == 0)
         return VMError::StackOverflow;
@@ -3675,7 +3675,7 @@ void CClientVirtualMachineCommands::LogScriptOutput(void *message, int logChanne
     IsLogSuppressed();
     if (EngineServices::Get() != 0)
     {
-        ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\cvirtualmachinecommands.cpp", 0x55c, 0x13, L"%ls",
+        ECLog::Log(EngineServices::GetLog(), L".\\cvirtualmachinecommands.cpp", 0x55c, 0x13, L"%ls",
                    text.c_str());
     }
 }

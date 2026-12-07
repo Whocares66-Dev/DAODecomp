@@ -770,7 +770,7 @@ bool GameModeDialog::TakeReply(int index)
         if (offeredReplies[index] == -1)
         {
             if (IsLogSuppressed())
-                ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\GameModeDialog.cpp", 0x307, 0x2b,
+                ECLog::Log(EngineServices::GetLog(), L".\\GameModeDialog.cpp", 0x307, 0x2b,
                            L"RESREF: %ls CHOSE: %ls", conversation->GetResRef().c_str(), L"");
         }
         else
@@ -778,7 +778,7 @@ bool GameModeDialog::TakeReply(int index)
             if (IsLogSuppressed())
             {
                 ECLog::Log(
-                    static_cast<ECLog *>(EngineServices::GetLog()), L".\\GameModeDialog.cpp", 0x310, 0x2b,
+                    EngineServices::GetLog(), L".\\GameModeDialog.cpp", 0x310, 0x2b,
                     L"RESREF: %ls CHOSE: %ls", conversation->GetResRef().c_str(),
                     conversation->GetLineLocString(*static_cast<int *>(offeredReplies.At(index))).GetText()->c_str());
             }
@@ -1151,7 +1151,7 @@ void GameModeDialog::ShowLine(unsigned int speaker, int line)
             display = *text.GetText();
             SetNPCLine(display, hasVoice);
             if (IsLogSuppressed())
-                ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\GameModeDialog.cpp", 0x54a, 0x2b,
+                ECLog::Log(EngineServices::GetLog(), L".\\GameModeDialog.cpp", 0x54a, 0x2b,
                            L"RESREF: %ls STATEMENT (%ls): %ls", conversation->GetResRef().c_str(), tag.c_str(),
                            text.GetText()->c_str());
         }
@@ -1582,7 +1582,7 @@ void GameModeDialog::AddResponse(int reply_index)
         ss.ResetWideStringStream(*text.GetText());
         conversationData.AddResponse(ss.str(), icon);
         if (IsLogSuppressed())
-            ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\GameModeDialog.cpp", 0x584, 0x2b,
+            ECLog::Log(EngineServices::GetLog(), L".\\GameModeDialog.cpp", 0x584, 0x2b,
                        L"RESREF: %ls REPLY: %ls", conversation->GetResRef().c_str(), ss.str().c_str());
     }
     else if (continueWaitsForClick)
