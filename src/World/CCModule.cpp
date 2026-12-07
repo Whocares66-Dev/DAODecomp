@@ -495,30 +495,6 @@ void *Gff4::Block::ReadVector3Checked(void *out, unsigned int offset, TypeWord t
     return out;
 }
 
-struct BlockChildMap : Map<unsigned int, Gff4::Block *>
-{
-    __declspec(noinline) void BeginInto(Iterator &first) const;
-
-    __declspec(noinline) Iterator Erase(Iterator &current)
-    {
-        Iterator next;
-        if (current.valid)
-        {
-            current.valid = false;
-            next.it = entries.erase(current.it);
-            if (next.it != entries.end())
-                next.valid = true;
-        }
-        return next;
-    }
-};
-
-template <class I> static __forceinline void AssignBlockMapIterator(I &dst, const I &src)
-{
-    dst.it = src.it;
-    dst.valid = src.valid;
-}
-
 // From src/Core/0x005FEAD0_ECBase_ECDynArray_GetCount.cpp
 // FUNCTION: 0x005FEAD0
 unsigned CSAreaList::GetEntryCount()

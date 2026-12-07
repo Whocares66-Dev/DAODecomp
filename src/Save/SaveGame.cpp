@@ -298,8 +298,6 @@ unsigned int __cdecl ReadUint32(void *block, unsigned int offset);
 
 } // namespace Gff4
 
-template __declspec(noinline) Map<unsigned int, Gff4::Block *>::Map(Gff4::Block *); // 0x004DC000
-
 __forceinline Messages::Private::MessageHandler::MessageHandler()
 {
 }

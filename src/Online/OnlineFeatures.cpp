@@ -254,7 +254,6 @@ void *__cdecl CopyVector3(void *out, void *block, unsigned int offset);
 unsigned int __cdecl ReadUint32(void *block, unsigned int offset);
 
 } // namespace Gff4
-template __declspec(noinline) Map<unsigned int, Gff4::Block *>::Map(Gff4::Block *); // 0x004DC000
 
 #include "Gff4/Field.h"
 #include "Gff4/TypeWord.h"
@@ -2153,30 +2152,6 @@ bool OnlineFeatures::HandleMessage(const ::ReConnectMessage &message)
 {
     BeginReconnect();
     return true;
-}
-
-struct BlockChildMap : Map<unsigned int, Gff4::Block *>
-{
-    __declspec(noinline) void BeginInto(Iterator &first) const;
-
-    __declspec(noinline) Iterator Erase(Iterator &current)
-    {
-        Iterator next;
-        if (current.valid)
-        {
-            current.valid = false;
-            next.it = entries.erase(current.it);
-            if (next.it != entries.end())
-                next.valid = true;
-        }
-        return next;
-    }
-};
-
-template <class I> static __forceinline void AssignBlockMapIterator(I &dst, const I &src)
-{
-    dst.it = src.it;
-    dst.valid = src.valid;
 }
 
 // FUNCTION: 0x00479620
