@@ -2411,7 +2411,7 @@ inline __declspec(noinline) void Gff4::Block::WriteUint32(unsigned int offset, c
 {
     memcpy(static_cast<unsigned char *>(data) + offset, value, sizeof(*value));
 }
-inline __declspec(noinline) void Gff4::BlockRef::SetInt32(unsigned int fieldId, unsigned int *value)
+inline __declspec(noinline) void Gff4::BlockRef::SetInt32(unsigned int fieldId, void *value)
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
@@ -2424,11 +2424,11 @@ inline __declspec(noinline) void Gff4::BlockRef::SetInt32(unsigned int fieldId, 
         bool b30 = ((w >> 0x1e) & 1) != 0;
         if (!neg && !b29 && !b30 && (w & 0xffff) == 5)
         {
-            block->WriteUint32(field->offset + blockOffset, value);
+            block->WriteUint32(field->offset + blockOffset, static_cast<const unsigned int *>(value));
         }
     }
 }
-inline __declspec(noinline) void Gff4::BlockRef::SetUInt32(unsigned int fieldId, unsigned int *value)
+inline __declspec(noinline) void Gff4::BlockRef::SetUInt32(unsigned int fieldId, void *value)
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
@@ -2447,7 +2447,7 @@ inline __declspec(noinline) void Gff4::BlockRef::SetUInt32(unsigned int fieldId,
             return;
         if ((flags & 0xffff) == 4)
         {
-            block->WriteUint32(field->offset + blockOffset, value);
+            block->WriteUint32(field->offset + blockOffset, static_cast<const unsigned int *>(value));
         }
     }
 }
