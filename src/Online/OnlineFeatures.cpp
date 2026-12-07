@@ -436,11 +436,11 @@ Online::EntitlementInfo::~EntitlementInfo()
 
 // From src/Resources/0x00474240_StringTable_GetStringAtOffset.cpp
 // FUNCTION: 0x00474240
-ECBase::ECString __cdecl StringTable::GetStringAtOffset(StringTable *blob, int offset)
+ECBase::ECString __cdecl StringTable::GetStringAtOffset(void *blob, int offset)
 {
     const wchar_t *s;
     if (offset != -1)
-        s = (const wchar_t *)((int)blob->data + 4 + offset);
+        s = (const wchar_t *)((int)static_cast<StringTable *>(blob)->data + 4 + offset);
     else
         s = L"";
     return ECBase::ECString(s);
@@ -902,9 +902,9 @@ void OnlineFeatures::OnAccountCreated(int a)
 }
 
 // FUNCTION: 0x004749F0
-void OnlineFeatures::OnPersonaNameSuggested(Fesl::TextListInterface *a, void *b)
+void OnlineFeatures::OnPersonaNameSuggested(void *a, void *b)
 {
-    Fesl::NameRequest request(a->GetAt(0), true, 0, 0);
+    Fesl::NameRequest request(static_cast<Fesl::TextListInterface *>(a)->GetAt(0), true, 0, 0);
     FUN_0041E260()->vf21(&request);
 }
 
@@ -4057,7 +4057,7 @@ void OnlineFeatures::OnAwardsRetrieved(int errorCode)
 }
 
 // FUNCTION: 0x00480FB0
-void OnlineFeatures::OnLoginFailed(int code, int arg1, wchar_t * arg2)
+void OnlineFeatures::OnLoginFailed(int code, int arg1, int arg2)
 {
     if (g_clientExoApp != 0)
     {
@@ -4067,7 +4067,7 @@ void OnlineFeatures::OnLoginFailed(int code, int arg1, wchar_t * arg2)
             GUI::GUILogin *login = static_cast<GUI::GUILogin *>(sys->Scene(ScriptConst::GUI_LOGIN));
             if (login != 0)
             {
-                login->ShowErrorResult(code, arg1, arg2);
+                login->ShowErrorResult(code, arg1, (const wchar_t *)arg2);
             }
         }
     }
@@ -4635,11 +4635,11 @@ void OnlineFeatures::Shutdown()
 }
 
 // FUNCTION: 0x00486640
-void OnlineFeatures::QueueGameRecord(char *first, char *second, int *value)
+void OnlineFeatures::QueueGameRecord(void *first, void *second, int *value)
 {
     OnlineRec84 rec;
-    rec.first.Set(first);
-    rec.second.Set(second);
+    rec.first.Set(static_cast<const char *>(first));
+    rec.second.Set(static_cast<const char *>(second));
     rec.value = *value;
     vec6CE8.push_back(rec);
 }
@@ -4748,7 +4748,7 @@ static inline void DiscardNarrow(const ECBase::ECString &msg)
 }
 
 // FUNCTION: 0x00486930
-void OnlineFeatures::OnTermsOfServiceReceived(char *text)
+void OnlineFeatures::OnTermsOfServiceReceived(void *text)
 {
     if (g_clientExoApp != 0)
     {
@@ -4760,7 +4760,7 @@ void OnlineFeatures::OnTermsOfServiceReceived(char *text)
                 static_cast<GUI::GUILogin *>(g_clientExoApp->guiSystem->Scene(ScriptConst::GUI_LOGIN));
             if (login != 0)
             {
-                login->SetTOSText(text);
+                login->SetTOSText(static_cast<char *>(text));
                 if (login->flag308)
                 {
                     vec11C.push_back(ScriptConst::GUI_LOGIN_NEW_ACCOUNT);
@@ -4774,7 +4774,7 @@ void OnlineFeatures::OnTermsOfServiceReceived(char *text)
 }
 
 // FUNCTION: 0x004869D0
-void OnlineFeatures::OnAuthFailed(int a, int b, wchar_t * c)
+void OnlineFeatures::OnAuthFailed(int a, int b, int c)
 {
     loggingIn.Set(false);
     if (g_clientExoApp != 0)
@@ -4785,7 +4785,7 @@ void OnlineFeatures::OnAuthFailed(int a, int b, wchar_t * c)
             GUI::GUILogin *login = static_cast<GUI::GUILogin *>(gs->Scene(ScriptConst::GUI_LOGIN));
             if (login != 0)
             {
-                login->ShowErrorResult(a, b, c);
+                login->ShowErrorResult(a, b, (const wchar_t *)c);
             }
         }
     }
@@ -5175,7 +5175,7 @@ static inline Fesl::FrameworkParametersImpl *Framework(Fesl::TitleParametersImpl
 
 static inline Fesl::TxnService *SummaryService()
 {
-    return FUN_0041E250()->GetService10();
+    return static_cast<Fesl::TxnService *>(FUN_0041E250()->GetService10());
 }
 
 static inline TransactorImpl *SummaryTransactor()
@@ -5508,11 +5508,11 @@ bool OnlineFeatures::CreateAccount(ECBase::ECString a, ECBase::ECString b, int d
 }
 
 // FUNCTION: 0x0048C040
-void OnlineFeatures::OnLoginSuccess(char *name)
+void OnlineFeatures::OnLoginSuccess(void *name)
 {
     if (name != 0)
     {
-        ECBase::ECString accountName(name);
+        ECBase::ECString accountName(static_cast<const char *>(name));
         SetCurrentAccountName(accountName);
     }
     SaveLogin();
@@ -6142,9 +6142,10 @@ void __fastcall DefineSaveprofileAchievementStructFields(void *context, Saveprof
 
 } // namespace Gff4
 // FUNCTION: 0x00487730
-void __cdecl OnlineFeatures::OnGameRecordCallback(Fesl::TxnPacket *response, OnlineFeatures *owner)
+void __cdecl OnlineFeatures::OnGameRecordCallback(void *packet, void *owner)
 {
-    OnlineFeatures *self = owner;
+    OnlineFeatures *self = static_cast<OnlineFeatures *>(owner);
+    Fesl::TxnPacket *response = static_cast<Fesl::TxnPacket *>(packet);
     if (response != 0)
     {
         if (!response->HasError())
