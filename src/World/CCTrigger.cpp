@@ -846,18 +846,18 @@ int CCTriggerAudioVolume::LoadSoundListFromSave(void *blockRef)
 
 // From src/Resources/0x0079A770_Gff4_BlockRef_GetListElementVector3.cpp
 // FUNCTION: 0x0079A770
-Math::Vector4f *Gff4::BlockRef::GetListElementVector3(float *out, unsigned int index)
+Math::Vector4f *Gff4::BlockRef::GetListElementVector3(Math::Vector4f *out, unsigned int index)
 {
     Gff4::Block *child = 0;
     if (block->FindChild(blockOffset, &child))
     {
         unsigned int size = block->file->GetTypeSizeFwd(TypeWord(offset));
-        child->ReadVector3Checked(out, size * index + 4, TypeWord(offset));
+        child->ReadVector3Checked(&out->x, size * index + 4, TypeWord(offset));
         return out;
     }
-    out[0] = 0.0f;
-    out[1] = 0.0f;
-    out[2] = 0.0f;
+    out->x = 0.0f;
+    out->y = 0.0f;
+    out->z = 0.0f;
     return out;
 }
 
@@ -893,7 +893,7 @@ int CCTrigger::LoadFromStruct(Gff4::BlockRef *saveStruct)
             for (int i = 0; i < this->pointCount; ++i)
             {
                 Math::Vector4f out;
-                local.GetListElementVector3(&out.x, i);
+                local.GetListElementVector3(&out, i);
                 *(__m128 *)&(*(Vector3f *volatile *)&this->points)[i] = _mm_add_ps(out.v, tmp.v);
                 this->outlineIndices[i] = i;
             }
@@ -1255,11 +1255,11 @@ void CCTrigger::SetLocation(CCArea *area, const Math::Vector4f *position, int fl
         {
             if (this->AsTriggerAudioVolume() == 0)
             {
-                CCArea *id = (void *)this->CGameObject_data.Get();
+                void *id = (void *)this->CGameObject_data.Get();
                 // pushed through the pointer vector's push_back (0x006F1340, emitted
                 // here): ChunkPool.h's out-of-line vector<unsigned int>::push_back
                 // declaration changes this frame
-                reinterpret_cast<std::vector<CCArea *> *>(&area->triggerAndAreaOfEffectIds)->push_back(id);
+                reinterpret_cast<std::vector<CCArea *> *>(&area->triggerAndAreaOfEffectIds)->push_back((CCArea *)id);
             }
         }
         int handled = this->spawnHandled;

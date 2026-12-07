@@ -647,7 +647,7 @@ void Graphics::ISceneInstance::GetWaterFogParameters(void **outData, int *outSiz
 // FUNCTION: 0x005380D0
 EC::ModelPlacement *EC::ModelPlacementArray::GetAt(int index)
 {
-    return (EC::ModelPlacement *)((char *)base + index * 0x140);
+    return base + index;
 }
 
 #pragma inline_depth(0)
@@ -1407,13 +1407,13 @@ void Graphics::ISceneInstance::RemoveLayoutObjects(IRoomLayout *roomLayout)
 {
     if (roomLayout != 0)
     {
-        ECBase::ECDynArray<GraphicsStructures::Object *> *vec = roomLayout->GetSceneObjectVector();
+        ECBase::ECDynArray<Graphics::IBaseObject *> *vec = roomLayout->GetSceneObjectVector();
         unsigned n = vec->size();
         for (unsigned i = 0; i < n; ++i)
         {
             if ((*vec)[i] != 0)
             {
-                RemoveObject(reinterpret_cast<IBaseObject *>((*vec)[i]), false);
+                RemoveObject((*vec)[i], false);
             }
         }
         vec->DeleteAll(false);
@@ -1428,10 +1428,9 @@ Graphics::ISceneInstance *__cdecl Graphics::ISceneInstance::Create(bool deferrin
 }
 
 // FUNCTION: 0x0053A510
-void Graphics::ISceneInstance::PlaceModelObject(IBaseObject *object, void *parent, void *placement)
+void Graphics::ISceneInstance::PlaceModelObject(IBaseObject *object, void *parent, EC::ModelPlacement *placement)
 {
     float *p = (float *)parent;
-    float *q = (float *)placement;
     Math::Vector4f pos;
     pos.x = p[8];
     pos.y = p[9];
@@ -1442,7 +1441,7 @@ void Graphics::ISceneInstance::PlaceModelObject(IBaseObject *object, void *paren
     rot.z = p[14];
     rot.w = p[15];
     __declspec(align(16)) Vector3 rv;
-    Vector3 *r = Quaternion::RotateVector(&rv, &rot, (Vector3 *)placement);
+    Vector3 *r = Quaternion::RotateVector(&rv, &rot, (Vector3 *)&placement->transform);
     *(__m128 *)&pos = _mm_add_ps(*(__m128 *)r, *(__m128 *)&pos);
     Math::Vector4f dest;
     dest.x = pos.x;
@@ -1451,18 +1450,18 @@ void Graphics::ISceneInstance::PlaceModelObject(IBaseObject *object, void *paren
     dest.w = 1.0f;
     object->SetPlaceTeleport(&dest);
     object->SetOrientation(Quaternion::Multiply((Quaternion *)&rv, rot,
-                                                *(Quaternion *)(q + 4))); // the exe reuses rv's slot as Multiply's out
-    if (q[8] > 0.0f)
-        object->SetUniformScale(q[8]);
+                                                *(Quaternion *)&placement->transform.orientationX)); // the exe reuses rv's slot as Multiply's out
+    if (placement->transform.scale > 0.0f)
+        object->SetUniformScale(placement->transform.scale);
     bool lacks = ObjectLacksFlag0x100(object, placement);
-    bool has = *(int *)(q + 14) != 0;
+    bool has = !placement->defaultAnimation.empty();
     if (lacks && !has)
         object->BakeStatic();
     else if (has)
     {
         Animation::AnimationManager *mgr = Animation::AnimationManager::Get();
         Multithreading::SynchSafePointer<Animation::AnimationTree> tree =
-            mgr->GetTree(*(ECBase::ECString *)(q + 16) + L".anb");
+            mgr->GetTree(placement->blendTreeName + L".anb");
         // IBaseObject slot 19 (0x0054F790, Object::AsAnimatable: lea eax,[ecx-8])
         // is not settled in IBaseObject.h
         typedef Graphics::IAnimatable *(__thiscall * AsAnimatableFn)(Graphics::IBaseObject *);
@@ -1473,12 +1472,12 @@ void Graphics::ISceneInstance::PlaceModelObject(IBaseObject *object, void *paren
         Graphics::IAnimatable *anim = 0;
         if (tree.target &&
             ((AddTreeFn)(*(void ***)(anim = ((AsAnimatableFn)(*(void ***)object)[19])(object)))[6])(anim, tree) &&
-            ((AsAnimatableFn)(*(void ***)object)[19])(object)->PlayAnimationNode((ECBase::ECString *)(q + 16), (ECBase::ECString *)(q + 9),
+            ((AsAnimatableFn)(*(void ***)object)[19])(object)->PlayAnimationNode(&placement->blendTreeName, &placement->defaultAnimation,
                                                                                  1.0f, 0.0f))
             ((AsAnimatableFn)(*(void ***)object)[19])(object)->SetAnimationNodeWeight(
-                (ECBase::ECString *)(q + 16), *(ECBase::ECString *)(q + 9), 1.0f, -1.0f);
+                &placement->blendTreeName, placement->defaultAnimation, 1.0f, -1.0f);
     }
-    unsigned char mode = *((unsigned char *)placement + 0x13c);
+    unsigned char mode = placement->cutAwayOverride;
     // IBaseObject slot 82 (0x00546650, Object::SetEnvModelCutAwayOverride) takes
     // a bool; not settled in IBaseObject.h
     typedef void(__thiscall * CutAwayFn)(Graphics::IBaseObject *, bool);
@@ -1486,7 +1485,7 @@ void Graphics::ISceneInstance::PlaceModelObject(IBaseObject *object, void *paren
         ((CutAwayFn)(*(void ***)object)[82])(object, false);
     else if (mode == 2)
         ((CutAwayFn)(*(void ***)object)[82])(object, true);
-    object->SetUserParametersOnNodes((char *)placement + 0x5c);
+    object->SetUserParametersOnNodes(&placement->overrides);
     object->SetRoom(parent);
     AddObject(object, true);
 }

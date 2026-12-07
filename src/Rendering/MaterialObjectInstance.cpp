@@ -409,7 +409,7 @@ void Graphics::MaterialObjectInstance::VisitResources(Graphics::MemoryFootprintT
                     (i.valid ? const_cast<Multithreading::SynchSafePointer<Graphics::Texture> &>(i.it->second)
                              : textureParameters.defaultValue.ptr)
                         .Get();
-                texture->CollectResourceFootprint((int)sink);
+                texture->CollectResourceFootprint(sink);
             }
             if (!i.valid)
                 break;

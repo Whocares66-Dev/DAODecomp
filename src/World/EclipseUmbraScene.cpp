@@ -856,7 +856,7 @@ EclipseUmbraScene::EclipseUmbraScene(Graphics::ISceneInstance *owner)
     center.z = 0.0f;
     center.y = 0.0f;
     center.x = 0.0f;
-    Umbra::Matrix4x4 transform = *static_cast<const Umbra::Matrix4x4 *>(Math::Matrix4x4f::GetIdentity());
+    Umbra::Matrix4x4 transform = *reinterpret_cast<const Umbra::Matrix4x4 *>(Math::Matrix4x4f::GetIdentity());
     camera->setCameraToCellMatrix(transform);
     cameraCell->setCellToWorldMatrix(transform);
     unitSphereModel = Umbra::SphereModel::create(AsUmbraVec3(center), 1.0f);

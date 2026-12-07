@@ -857,12 +857,12 @@ bool CCModule::ReadFromSave()
 // FUNCTION: 0x005FFD50
 void CCModule::UnregisterEventListener(void *listener, int eventId)
 {
-    char *pvVar1 = FindEventListener(eventId);
+    EventListener *pvVar1 = FindEventListener(eventId);
     if (pvVar1 != 0)
     {
         eventId = (int)listener;
-        reinterpret_cast<ECBase::ECDynArray<unsigned int> *>(pvVar1 + 4)
-            ->RemoveValue(reinterpret_cast<const unsigned int &>(eventId));
+        reinterpret_cast<ECBase::ECDynArray<unsigned int> &>(pvVar1->objects)
+            .RemoveValue(reinterpret_cast<const unsigned int &>(eventId));
     }
 }
 
@@ -1226,7 +1226,7 @@ struct ReloadModelLocals
 {
     int pad[3];
     Quaternion orientation;
-    ECBase::ECDynArray<GraphicsStructures::Object *> ids;
+    ECBase::ECDynArray<Graphics::IBaseObject *> ids;
     ECBase::ECString *key;
     ReloadModelLocals(ECBase::ECString *p) : ids((key = p, 0))
     {
@@ -1261,14 +1261,14 @@ unsigned char __stdcall ECResMan::ReloadModelInstances(ECBase::ECString *resourc
     for (int i = 0; i < count; ++i)
     {
         Graphics::IBaseObject *obj;
-        GraphicsStructures::Object **entry;
-        GraphicsStructures::Object **first = ctx.ids.RawFirst();
+        Graphics::IBaseObject **entry;
+        Graphics::IBaseObject **first = ctx.ids.RawFirst();
         unsigned size = first ? ctx.ids.RawLast() - first : 0;
         if ((unsigned)i < size)
             entry = first + i;
         else
-            entry = &ECBase::ECDynArray<GraphicsStructures::Object *>::s_default;
-        obj = reinterpret_cast<Graphics::IBaseObject *>(*entry);
+            entry = &ECBase::ECDynArray<Graphics::IBaseObject *>::s_default;
+        obj = *entry;
         pos = obj->GetPlace();
         CopyOrientation(col, obj->GetOrientation());
         name = *static_cast<const ECBase::ECString *>(obj->slot02());
@@ -1570,7 +1570,7 @@ static __forceinline unsigned int ListCount(const Gff4::ListReader &list)
     return list.first ? *list.first : 0;
 }
 
-static __forceinline char * ImageAddressOf(Gff4::FileHeader *header)
+static __forceinline unsigned int ImageAddressOf(Gff4::FileHeader *header)
 {
     return reinterpret_cast<unsigned int>(header);
 }

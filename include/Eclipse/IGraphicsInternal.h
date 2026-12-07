@@ -14,6 +14,8 @@ namespace Graphics { class Texture; }
 namespace ECFileAccess { class ImageTextInfo; }
 namespace Graphics { class IMoviePlayer; }
 namespace Renderer { class ShaderParameter; }
+namespace Renderer { struct ClearColor; }
+namespace Graphics { class MemoryFootprintTally; }
 class IExternalDeviceCaps;
 namespace Graphics { class ICamera; }
 namespace Renderer { class SubmissionQueueNULL; }
@@ -44,7 +46,7 @@ class IGraphicsInternal : public IGraphics
     IGraphicsInternal();
     virtual void EnableGameRendering();
     virtual bool StartRenderer(HWND__ * a, unsigned int b, unsigned int c, bool d, bool e, int f);
-    virtual bool ChangeDisplayMode(void *hwnd, int height, int width, bool fullscreen);
+    virtual bool ChangeDisplayMode(HWND__ *hwnd, int height, int width, bool fullscreen);
     virtual bool StopRenderer();
     virtual bool DestroyRegisteredObjects();
     virtual void ApplyLightQuality();
@@ -65,7 +67,7 @@ class IGraphicsInternal : public IGraphics
     virtual void UpdateFrame(bool stepWorld);
     virtual void RenderFrame(bool present);
     virtual void EndFrame(bool present);
-    virtual void PresentRect(void *a, void *b, void *c, void *d, HWND__ *e);
+    virtual void PresentRect(int a, int b, int c, int d, HWND__ *e);
     virtual Renderer::Renderer *GetRenderer();
     virtual void AdvanceApplicationTime(float dt);
     virtual void SetSceneTime(double time);
@@ -92,7 +94,7 @@ class IGraphicsInternal : public IGraphics
     virtual ECBase::ECString &SetString_0xD0(const ECBase::ECString &value);
     virtual IExternalDeviceCaps *GetDisplayEnumerator();
     virtual Graphics::IMoviePlayer *GetMoviePlayer();
-    virtual void ForwardToRenderers(void *x);
+    virtual void ForwardToRenderers(Graphics::MemoryFootprintTally *x);
     virtual Renderer::ScaleformRenderer *GetScaleformRenderer();
     virtual void AddGuiMovie(GPtr<GFxMovieView> view, int layer,
                              const Multithreading::SynchSafePointer<Graphics::Texture> &renderTarget); // 0x0052B490
@@ -101,7 +103,7 @@ class IGraphicsInternal : public IGraphics
     virtual bool GetFlag_0xCB();
     virtual void SetFlag_0xCB(bool value);
     virtual void ResetDevice();
-    virtual void SetClearColor(float *rgba);
+    virtual void SetClearColor(const Renderer::ClearColor *rgba);
     virtual void AddEndFrameTask(IGameRenderOperation *task);
     virtual void RemoveEndFrameTask(IGameRenderOperation *task);
     virtual void SetLoadingScreenRendering(bool on);
@@ -136,7 +138,7 @@ class IGraphicsInternal : public IGraphics
     static bool s_worldVisible;             // 0x00BF733F
     static GuiMovieEntry s_nullMixGuiMovie; // 0x00BF....
 
-    ECBase::ECDynArray<GraphicsStructures::Object *> objects; // +0x04
+    ECBase::ECDynArray<Graphics::IBaseObject *> objects; // +0x04
     bool pillarboxOn;                                    // +0x14
     char pad15[3];
     Multithreading::Mutex mutex18; // +0x18

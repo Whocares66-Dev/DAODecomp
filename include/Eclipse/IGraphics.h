@@ -10,6 +10,8 @@ namespace Graphics { class Texture; }
 #include "gfx/GRefCount.h"
 namespace Graphics { class IMoviePlayer; }
 namespace Renderer { class ShaderParameter; }
+namespace Renderer { struct ClearColor; }
+namespace Graphics { class MemoryFootprintTally; }
 class IExternalDeviceCaps;
 namespace Graphics { class ICamera; }
 #include <vector>
@@ -47,7 +49,7 @@ class IGraphics
   public:
     virtual void EnableGameRendering() = 0;
     virtual bool StartRenderer(HWND__ * a, unsigned int b, unsigned int c, bool d, bool e, int f) = 0;
-    virtual bool ChangeDisplayMode(void *hwnd, int height, int width, bool fullscreen) = 0;
+    virtual bool ChangeDisplayMode(HWND__ *hwnd, int height, int width, bool fullscreen) = 0;
     virtual bool StopRenderer() = 0;
     virtual bool DestroyRegisteredObjects() = 0;
     virtual void ApplyLightQuality() = 0;
@@ -68,7 +70,7 @@ class IGraphics
     virtual void UpdateFrame(bool stepWorld) = 0;
     virtual void RenderFrame(bool present) = 0;
     virtual void EndFrame(bool present) = 0;
-    virtual void PresentRect(void *a, void *b, void *c, void *d, HWND__ *e) = 0;
+    virtual void PresentRect(int a, int b, int c, int d, HWND__ *e) = 0;
     virtual Renderer::Renderer *GetRenderer() = 0;
     virtual void AdvanceApplicationTime(float dt) = 0;
     virtual void SetSceneTime(double time) = 0;
@@ -95,7 +97,7 @@ class IGraphics
     virtual ECBase::ECString &SetString_0xD0(const ECBase::ECString &value) = 0;
     virtual IExternalDeviceCaps *GetDisplayEnumerator() = 0;
     virtual Graphics::IMoviePlayer *GetMoviePlayer() = 0;
-    virtual void ForwardToRenderers(void *x) = 0;
+    virtual void ForwardToRenderers(Graphics::MemoryFootprintTally *x) = 0;
     virtual Renderer::ScaleformRenderer *GetScaleformRenderer() = 0;
     virtual void AddGuiMovie(GPtr<GFxMovieView> view, int layer,
                              const Multithreading::SynchSafePointer<Graphics::Texture> &renderTarget) = 0;
@@ -104,7 +106,7 @@ class IGraphics
     virtual bool GetFlag_0xCB() = 0;
     virtual void SetFlag_0xCB(bool value) = 0;
     virtual void ResetDevice() = 0;
-    virtual void SetClearColor(float *rgba) = 0;
+    virtual void SetClearColor(const Renderer::ClearColor *rgba) = 0;
     virtual void AddEndFrameTask(IGameRenderOperation *task) = 0;
     virtual void RemoveEndFrameTask(IGameRenderOperation *task) = 0;
     virtual void SetLoadingScreenRendering(bool on) = 0;
