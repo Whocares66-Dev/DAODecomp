@@ -314,8 +314,8 @@ bool G2DA::Load()
 {
     Gff4::StructReader root;
     Gff4::ImageView *view;
-    int list2[4];
-    int list1[4];
+    Gff4::ListReader list2;
+    Gff4::ListReader list1;
     if (loaded == 1)
         return true;
     {
@@ -336,10 +336,10 @@ bool G2DA::Load()
             return false;
         }
         view->GetRootStructReader(&root);
-        root.ReadListById(list1, 0x2713);
-        root.ReadListById(list2, 0x2712);
-        rowCount = list1[0] ? *(int *)list1[0] : 0;
-        columnCount = list2[0] ? *(int *)list2[0] : 0;
+        root.ReadListById(&list1, 0x2713);
+        root.ReadListById(&list2, 0x2712);
+        rowCount = list1.elements ? *list1.elements : 0;
+        columnCount = list2.elements ? *list2.elements : 0;
         loaded = 1;
         return true;
     }

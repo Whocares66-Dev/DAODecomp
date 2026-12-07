@@ -357,12 +357,15 @@ void ModuleResourceManager::LoadModuleResources(ECBase::ECString moduleName, boo
                 Gff4::ImageView view(res.Data(), size);
                 if ((unsigned char)((Gff4::StructReader *)&view)->HasGff4Header())
                 {
-                    unsigned int listStorage[2];
-                    Gff4::ListReader &list = *reinterpret_cast<Gff4::ListReader *>(listStorage);
+                    union {
+                        Gff4::StructReader::ListPointer pointer;
+                        unsigned int words[2];
+                    } listStorage;
+                    Gff4::ListReader &list = *reinterpret_cast<Gff4::ListReader *>(&listStorage);
                     {
                         Gff4::StructReader root;
                         static_cast<Gff4::StructReader *>(view.GetRootStructReader(&root))
-                            ->GetListReaderById(&list, 0x42E4);
+                            ->GetListReaderById(&listStorage.pointer, 0x42E4);
                     }
                     if ((unsigned char)list.IsValid())
                     {
@@ -374,8 +377,8 @@ void ModuleResourceManager::LoadModuleResources(ECBase::ECString moduleName, boo
                         ECBase::ECString texturesFolder;
                         ECBase::ECString patchTexturesFolder;
                         BuildTextureFolders(quality, texturesFolder, patchTexturesFolder);
-                        unsigned int listBase = listStorage[0];
-                        int fb = (int)listStorage[1];
+                        unsigned int listBase = listStorage.words[0];
+                        int fb = (int)listStorage.words[1];
                         for (unsigned i = 0; i < ListCount(list); i++)
                         {
                             ECBase::ECString pkg(Gff4::ReadStringPtrAt(list.base, fb + 4 + i * 4));

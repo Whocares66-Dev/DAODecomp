@@ -160,7 +160,7 @@ void *__cdecl ReadFloatVector4At(void *out, void *data, int offset)
 
 // From src/Resources/0x00589D00_Gff4_StructReader_ReadFloatVector4.cpp
 // FUNCTION: 0x00589D00
-void *Gff4::StructReader::ReadFloatVector4(void *out, Field *field, void *defaultValue)
+Math::Vector4f *Gff4::StructReader::ReadFloatVector4(Math::Vector4f *out, Field *field, void *defaultValue)
 {
     if (field != 0)
     {
@@ -172,16 +172,17 @@ void *Gff4::StructReader::ReadFloatVector4(void *out, Field *field, void *defaul
         ReadFloatVector4At(out, data, offset);
         return out;
     }
-    ((float *)out)[0] = ((float *)defaultValue)[0];
-    ((float *)out)[1] = ((float *)defaultValue)[1];
-    ((float *)out)[2] = ((float *)defaultValue)[2];
-    ((float *)out)[3] = ((float *)defaultValue)[3];
+    const float *def = (const float *)defaultValue;
+    out->x = def[0];
+    out->y = def[1];
+    out->z = def[2];
+    out->w = def[3];
     return out;
 }
 
 // From src/Resources/0x00589D70_Gff4_StructReader_ReadFloatVector4ById.cpp
 // FUNCTION: 0x00589D70
-void *Gff4::StructReader::ReadFloatVector4ById(void *out, unsigned int id, void *defaultValue)
+Math::Vector4f *Gff4::StructReader::ReadFloatVector4ById(Math::Vector4f *out, unsigned int id, void *defaultValue)
 {
     Gff4::TemplateView buf;
     ReadFloatVector4(out, GetTemplateView(&buf)->FindFieldById(id), defaultValue);
@@ -256,7 +257,7 @@ void GraphicsStructures::PHYLoader::ReadPHYShape(Gff4::StructReader *reader)
     Quaternion rotation;
     {
         Math::Vector4f defRot(0.0f, 0.0f, 0.0f, 1.0f);
-        reader->ReadFloatVector4ById(&rotation, 0x17ac, &defRot);
+        reader->ReadFloatVector4ById(reinterpret_cast<Math::Vector4f *>(&rotation), 0x17ac, &defRot);
     }
     ECBase::ECString materialName = reader->ReadWStringById(0x17ab, ECBase::ECString());
     const float volume = ReadPhyFloatField(reader, 0x1860, 0.0f);
@@ -308,10 +309,10 @@ void GraphicsStructures::PHYLoader::ReadPHYShape(Gff4::StructReader *reader)
     switch (type)
     {
     case 2: {
-        float dimensions[3];
+        Math::Vector4f dimensions;
         const Math::Vector4f fallback(0.0f, 0.0f, 0.0f);
-        shape.ReadFloatVector3ById(dimensions, 0x17b7, &fallback.x);
-        part->SetShapeBoxDimensions(dimensions[0], dimensions[1], dimensions[2]);
+        shape.ReadFloatVector3ById(&dimensions, 0x17b7, &fallback.x);
+        part->SetShapeBoxDimensions(dimensions.x, dimensions.y, dimensions.z);
         break;
     }
     case 3: {
@@ -413,13 +414,13 @@ void GraphicsStructures::PHYLoader::ReadPHYJoint(Gff4::StructReader *reader)
     {
         Gff4::TemplateView view;
         Math::Vector4f tmp;
-        reader->ReadFloatVector3(&tmp.x, reader->GetTemplateView(&view)->FindFieldById(0x17c1), &Vector3f::UnitX().x);
+        reader->ReadFloatVector3(&tmp, reader->GetTemplateView(&view)->FindFieldById(0x17c1), &Vector3f::UnitX().x);
         vec1.simd = tmp.v;
     }
     {
         Gff4::TemplateView view;
         Math::Vector4f tmp;
-        reader->ReadFloatVector3(&tmp.x, reader->GetTemplateView(&view)->FindFieldById(0x17c2), &Vector3f::UnitX().x);
+        reader->ReadFloatVector3(&tmp, reader->GetTemplateView(&view)->FindFieldById(0x17c2), &Vector3f::UnitX().x);
         vec2.simd = tmp.v;
     }
     part->SetJointLocalNormals(&vec1, &vec2);
@@ -427,13 +428,13 @@ void GraphicsStructures::PHYLoader::ReadPHYJoint(Gff4::StructReader *reader)
     {
         Gff4::TemplateView view;
         Math::Vector4f tmp;
-        reader->ReadFloatVector3(&tmp.x, reader->GetTemplateView(&view)->FindFieldById(0x17c3), &Vector3f::Zero().x);
+        reader->ReadFloatVector3(&tmp, reader->GetTemplateView(&view)->FindFieldById(0x17c3), &Vector3f::Zero().x);
         vec1.simd = tmp.v;
     }
     {
         Gff4::TemplateView view;
         Math::Vector4f tmp;
-        reader->ReadFloatVector3(&tmp.x, reader->GetTemplateView(&view)->FindFieldById(0x17c4), &Vector3f::Zero().x);
+        reader->ReadFloatVector3(&tmp, reader->GetTemplateView(&view)->FindFieldById(0x17c4), &Vector3f::Zero().x);
         vec2.simd = tmp.v;
     }
     part->SetJointLocalAnchors(&vec1, &vec2);
@@ -441,13 +442,13 @@ void GraphicsStructures::PHYLoader::ReadPHYJoint(Gff4::StructReader *reader)
     {
         Gff4::TemplateView view;
         Math::Vector4f tmp;
-        reader->ReadFloatVector3(&tmp.x, reader->GetTemplateView(&view)->FindFieldById(0x17c5), &Vector3f::UnitZ().x);
+        reader->ReadFloatVector3(&tmp, reader->GetTemplateView(&view)->FindFieldById(0x17c5), &Vector3f::UnitZ().x);
         vec1.simd = tmp.v;
     }
     {
         Gff4::TemplateView view;
         Math::Vector4f tmp;
-        reader->ReadFloatVector3(&tmp.x, reader->GetTemplateView(&view)->FindFieldById(0x17c6), &Vector3f::UnitZ().x);
+        reader->ReadFloatVector3(&tmp, reader->GetTemplateView(&view)->FindFieldById(0x17c6), &Vector3f::UnitZ().x);
         vec2.simd = tmp.v;
     }
     part->SetJointLocalAxes(&vec1, &vec2);
@@ -503,30 +504,30 @@ void GraphicsStructures::PHYLoader::ReadPHYJoint(Gff4::StructReader *reader)
         }
 
         Math::Vector4f tmp1;
-        part->SetD6LinearLimit(*static_cast<Math::Vector4f *>(jointData.ReadFloatVector4ById(
-            &tmp1, 0x17f1, const_cast<float *>(&GraphicsStructures::GetZeroVector4()->x))));
+        part->SetD6LinearLimit(*jointData.ReadFloatVector4ById(
+            &tmp1, 0x17f1, const_cast<float *>(&GraphicsStructures::GetZeroVector4()->x)));
 
         Math::Vector4f tmp2;
-        limitA = *static_cast<Math::Vector4f *>(jointData.ReadFloatVector4ById(
-            &tmp2, 0x17f2, const_cast<float *>(&GraphicsStructures::GetZeroVector4()->x)));
+        limitA = *jointData.ReadFloatVector4ById(
+            &tmp2, 0x17f2, const_cast<float *>(&GraphicsStructures::GetZeroVector4()->x));
         Math::Vector4f tmp3;
-        limitB = *static_cast<Math::Vector4f *>(jointData.ReadFloatVector4ById(
-            &tmp3, 0x17f3, const_cast<float *>(&GraphicsStructures::GetZeroVector4()->x)));
+        limitB = *jointData.ReadFloatVector4ById(
+            &tmp3, 0x17f3, const_cast<float *>(&GraphicsStructures::GetZeroVector4()->x));
         part->SetD6SwingLimits(&limitA.x, &limitB.x);
 
         Math::Vector4f tmp4;
-        limitA = *static_cast<Math::Vector4f *>(jointData.ReadFloatVector4ById(
-            &tmp4, 0x17f4, const_cast<float *>(&GraphicsStructures::GetZeroVector4()->x)));
+        limitA = *jointData.ReadFloatVector4ById(
+            &tmp4, 0x17f4, const_cast<float *>(&GraphicsStructures::GetZeroVector4()->x));
         Math::Vector4f tmp5;
-        limitB = *static_cast<Math::Vector4f *>(jointData.ReadFloatVector4ById(
-            &tmp5, 0x17f5, const_cast<float *>(&GraphicsStructures::GetZeroVector4()->x)));
+        limitB = *jointData.ReadFloatVector4ById(
+            &tmp5, 0x17f5, const_cast<float *>(&GraphicsStructures::GetZeroVector4()->x));
         part->SetD6TwistLimits(&limitA.x, &limitB.x);
 
         Math::Vector4f defOrient(0.0f, 0.0f, 0.0f, 1.0f);
         {
             Quaternion tmp;
-            part->SetD6DriveOrientation(
-                *static_cast<Quaternion *>(jointData.ReadFloatVector4ById(&tmp, 0x17f6, &defOrient)));
+            part->SetD6DriveOrientation(*reinterpret_cast<Quaternion *>(
+                jointData.ReadFloatVector4ById(reinterpret_cast<Math::Vector4f *>(&tmp), 0x17f6, &defOrient)));
         }
 
         uval = ReadUIntById(jointData, 0x17f7, 0);
@@ -681,7 +682,7 @@ void GraphicsStructures::PHYLoader::ReadPHYJoint(Gff4::StructReader *reader)
 
 // From src/Resources/0x0058B770_Gff4_StructReader_GetListPtrById.cpp
 // FUNCTION: 0x0058B770
-void *Gff4::StructReader::GetListPtrById(void *__restrict out, unsigned int id)
+Gff4::ListPtr *Gff4::StructReader::GetListPtrById(Gff4::ListPtr *__restrict out, unsigned int id)
 {
     Gff4::TemplateView buf;
     Field *f = GetTemplateView(&buf)->FindFieldById(id);
@@ -694,17 +695,15 @@ void *Gff4::StructReader::GetListPtrById(void *__restrict out, unsigned int id)
             FileHeader *h = image;
             char *sum = (char *)h + h->dataOffset;
             sum += idx;
-            unsigned int *o = (unsigned int *)out;
-            o[0] = (unsigned int)sum;
-            o[1] = (unsigned int)h;
-            o[2] = imageSize;
+            out->list = (const unsigned int *)sum;
+            out->block = (::Block *)h;
+            out->imageSize = imageSize;
             return out;
         }
     }
-    unsigned int *o = (unsigned int *)out;
-    o[0] = 0;
-    o[1] = 0;
-    o[2] = 0;
+    out->list = 0;
+    out->block = 0;
+    out->imageSize = 0;
     return out;
 }
 

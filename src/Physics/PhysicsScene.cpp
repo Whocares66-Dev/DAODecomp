@@ -829,22 +829,10 @@ void Physics::PhysicsScene::LoadEnvStatPhys(Gff4::StructReader *in)
 {
     if (g_ClientOptions->debugOptions.useOptimizedPhysics.Get())
     {
-        struct ListRef
-        {
-            char *a;
-            int b;
-            int c;
-            int d;
-            __forceinline void GetData(int &out) const
-            {
-                if (a != 0 && b != -1)
-                    out = (int)a + b + 4;
-            }
-        };
         union
         {
             Gff4::TemplateView view;
-            ListRef list;
+            Gff4::StructReader::ListPointer list;
         } ref;
         Gff4::Field *f1 = in->GetTemplateView(&ref.view)->FindFieldById(0xc26);
         if (f1 != 0)
@@ -856,7 +844,9 @@ void Physics::PhysicsScene::LoadEnvStatPhys(Gff4::StructReader *in)
                 Gff4::StructReader local10 = local20.GetStructField(f2);
                 int iVar4 = 0;
                 local10.GetListReaderById(&ref.list, 0xea1);
-                ref.list.GetData(iVar4);
+                int offset = ref.list.offset;
+                if (ref.list.data != 0 && offset != -1)
+                    iVar4 = (int)ref.list.data + offset + 4;
                 this->LoadStaticPhysics((void *)iVar4, false);
             }
         }

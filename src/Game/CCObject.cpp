@@ -2186,21 +2186,22 @@ void CCObject::OnPositionChanged(void *newPosition, int flag)
 unsigned char CCObject::LoadPlacementFromStruct(void *gff4Struct, int b)
 {
     Gff4::StructReader *reader = (Gff4::StructReader *)gff4Struct;
-    __declspec(align(16)) float local30[3];
     __declspec(align(16)) union
     {
         Gff4::TemplateView view;
         float local20[4];
     } scratch;
-    reader->ReadFloatVector3(local30, reader->GetTemplateView(&scratch.view)->FindFieldById(Gff4::FieldId::Position),
+    Math::Vector4f local30;
+    reader->ReadFloatVector3(&local30, reader->GetTemplateView(&scratch.view)->FindFieldById(Gff4::FieldId::Position),
                              &position.x);
-    SetPosition((const Math::Vector4f *)local30, false);
+    SetPosition(&local30, false);
     Quaternion *rot = &placementRotation;
-    float *pfVar1 = (float *)reader->ReadFloatVector4ById(scratch.local20, Gff4::FieldId::Orientation, rot);
-    rot->x = pfVar1[0];
-    rot->y = pfVar1[1];
-    rot->z = pfVar1[2];
-    rot->w = pfVar1[3];
+    Math::Vector4f *pfVar1 =
+        reader->ReadFloatVector4ById((Math::Vector4f *)scratch.local20, Gff4::FieldId::Orientation, rot);
+    rot->x = pfVar1->x;
+    rot->y = pfVar1->y;
+    rot->z = pfVar1->z;
+    rot->w = pfVar1->w;
     SetOrientation((const __m128 *)rot->GetYAxis((Vector3 *)scratch.local20));
     return 1;
 }
