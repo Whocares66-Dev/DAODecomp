@@ -44,37 +44,6 @@ inline Messages::Private::MessageHandler::MessageHandler()
 {
 }
 
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICharGenBase, ResetMessage,
-                                                        &GUI::GUICharGenBase::HandleMessage>
-    ResetHandler;
-
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICharGenBase, CharGenEndMessage,
-                                                        &GUI::GUICharGenBase::HandleMessage>
-    CharGenEndHandler;
-
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICharGenBase, CharGenAssignAbilityMessage,
-                                                        &GUI::GUICharGenBase::HandleMessage>
-    AbilityHandler;
-
-template <> inline ResetHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(static_cast<bool (GUI::GUICharGenBase::*)(const ResetMessage &)>(&GUI::GUICharGenBase::HandleMessage));
-}
-
-template <class MessageType, class Guard> static __forceinline void LinkGameMessageClass(Guard &guard)
-{
-    if ((guard & 1) == 0)
-    {
-        guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        MessageType::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-}
-
 template <class T> static __forceinline void RegisterMessageText(const ECBase::ECString &name)
 {
     MessageFactoryRegistry::Get()->RegisterText<T>(name);
@@ -88,10 +57,6 @@ namespace GUI
 #pragma warning(disable : 4716)
 
 } // namespace GUI
-
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICharGenBase, AutoLevelUpMessage,
-                                                        &GUI::GUICharGenBase::HandleMessage>
-    Handler;
 
 namespace GUI
 {
@@ -830,104 +795,17 @@ bool GUICharGenBase::HandleMessage(const AutoLevelUpMessage &message)
     return true;
 }
 
-// FUNCTION: 0x007FD010
-void GUICharGenBase::RegisterHandler_ResetMessage()
-{
-    ResetHandler *handler = new ResetHandler;
-    LinkGameMessageClass<ResetMessage>(ResetMessage::GetType::s_guard);
-    StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &ResetMessage::s_classInfo, handler);
-}
-
 } // namespace GUI
 
-template <> inline CharGenEndHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(
-        static_cast<bool (GUI::GUICharGenBase::*)(const CharGenEndMessage &)>(&GUI::GUICharGenBase::HandleMessage));
-}
+// FUNCTION: 0x007FD010 MessageRegistry::RegisterHandler<GUI::GUICharGenBase,ResetMessage,{GUI::GUICharGenBase::HandleMessage,0}>
 
-// FUNCTION: 0x007FD0A0
-void GUI::GUICharGenBase::RegisterHandler_CharGenEndMessage()
-{
-    CharGenEndHandler *handler = new CharGenEndHandler;
-    LinkGameMessageClass<CharGenEndMessage>(CharGenEndMessage::GetType::s_guard);
-    StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &CharGenEndMessage::s_classInfo, handler);
-}
+// FUNCTION: 0x007FD0A0 MessageRegistry::RegisterHandler<GUI::GUICharGenBase,CharGenEndMessage,{GUI::GUICharGenBase::HandleMessage,0}>
 
-// From
-// src/GUI/0x007FD130_GUI_GUICharGenBase_RegisterHandler_CharGenAssignAttributeMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICharGenBase, CharGenAssignAttributeMessage,
-                                                        &GUI::GUICharGenBase::HandleMessage>
-    AttributeHandler;
+// FUNCTION: 0x007FD130 MessageRegistry::RegisterHandler<GUI::GUICharGenBase,CharGenAssignAttributeMessage,{GUI::GUICharGenBase::HandleMessage,0}>
 
-template <> inline AttributeHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(static_cast<bool (GUI::GUICharGenBase::*)(const ::CharGenAssignAttributeMessage &message)>(
-        &GUI::GUICharGenBase::HandleMessage));
-}
+// FUNCTION: 0x007FD1C0 MessageRegistry::RegisterHandler<GUI::GUICharGenBase,CharGenAssignAbilityMessage,{GUI::GUICharGenBase::HandleMessage,0}>
 
-// FUNCTION: 0x007FD130
-void GUI::GUICharGenBase::RegisterHandler_CharGenAssignAttributeMessage()
-{
-    AttributeHandler *h = new AttributeHandler();
-    if ((CharGenAssignAttributeMessage::GetType::s_guard & 1) == 0)
-    {
-        CharGenAssignAttributeMessage::GetType::s_guard = CharGenAssignAttributeMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        CharGenAssignAttributeMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    StaticClassInfo();
-    MessageRegistry *reg = (MessageRegistry *)this;
-    reg->Register(&s_classInfo, &CharGenAssignAttributeMessage::s_classInfo, h);
-}
-
-template <> inline AbilityHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(static_cast<bool (GUI::GUICharGenBase::*)(const CharGenAssignAbilityMessage &)>(
-        &GUI::GUICharGenBase::HandleMessage));
-}
-
-// FUNCTION: 0x007FD1C0
-void GUI::GUICharGenBase::RegisterHandler_CharGenAssignAbilityMessage()
-{
-    AbilityHandler *handler = new AbilityHandler;
-    LinkGameMessageClass<CharGenAssignAbilityMessage>(CharGenAssignAbilityMessage::GetType::s_guard);
-    StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &CharGenAssignAbilityMessage::s_classInfo,
-                                                        handler);
-}
-
-template <> inline Handler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(static_cast<bool (GUI::GUICharGenBase::*)(const ::AutoLevelUpMessage &message)>(
-        &GUI::GUICharGenBase::HandleMessage));
-}
-
-// From
-// src/GUI/0x007FD250_GUI_GUICharGenBase_RegisterHandler_AutoLevelUpMessage.cpp
-// FUNCTION: 0x007FD250
-void GUI::GUICharGenBase::RegisterHandler_AutoLevelUpMessage()
-{
-    Handler *h = new Handler;
-    if ((AutoLevelUpMessage::GetType::s_guard & 1) == 0)
-    {
-        AutoLevelUpMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        AutoLevelUpMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &AutoLevelUpMessage::s_classInfo, h);
-}
+// FUNCTION: 0x007FD250 MessageRegistry::RegisterHandler<GUI::GUICharGenBase,AutoLevelUpMessage,{GUI::GUICharGenBase::HandleMessage,0}>
 
 // From src/GUI/0x007FD2E0_GUI_GUICharGenBase_RegisterMessageHandlers.cpp
 // FUNCTION: 0x007FD2E0
@@ -939,16 +817,16 @@ void GUI::GUICharGenBase::RegisterMessageHandlers()
         return;
     }
     s_registered = 1;
-    GUICharGenBase *self = (GUICharGenBase *)MessageRegistry::Get();
-    self->RegisterHandler_ResetMessage();
-    self = (GUICharGenBase *)MessageRegistry::Get();
-    self->RegisterHandler_CharGenEndMessage();
-    self = (GUICharGenBase *)MessageRegistry::Get();
-    self->RegisterHandler_CharGenAssignAttributeMessage();
-    self = (GUICharGenBase *)MessageRegistry::Get();
-    self->RegisterHandler_CharGenAssignAbilityMessage();
-    self = (GUICharGenBase *)MessageRegistry::Get();
-    self->RegisterHandler_AutoLevelUpMessage();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::GUICharGenBase, ResetMessage, &GUI::GUICharGenBase::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::GUICharGenBase, CharGenEndMessage, &GUI::GUICharGenBase::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::GUICharGenBase, CharGenAssignAttributeMessage, &GUI::GUICharGenBase::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::GUICharGenBase, CharGenAssignAbilityMessage, &GUI::GUICharGenBase::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::GUICharGenBase, AutoLevelUpMessage, &GUI::GUICharGenBase::HandleMessage>();
 }
 
 // FUNCTION: 0x007FD330 MessageFactoryRegistry::RegisterText<CharGenStartMessage>
