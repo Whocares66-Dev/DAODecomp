@@ -38,7 +38,7 @@ class MovementController
     int GetPathPointCount();                                   // 0x006A95D0
     void ClearMoveTarget();                                    // 0x00742D30
     int HasAlternatePath();                                    // 0x007A23A0
-    void SetDesiredDirection(Vector3 *vector);                    // 0x007A23C0
+    void SetDesiredDirection(Math::Vector4f *vector);                    // 0x007A23C0
     void SetMoveTarget(int targetId, bool flag);               // 0x007A3400
     void *GetWaypoint(Math::Vector4f *out, int index);                   // 0x00A62FD0
     void *GetNextWaypoint(Math::Vector4f *out);                          // 0x00A62FF0
