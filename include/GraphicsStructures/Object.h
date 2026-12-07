@@ -360,7 +360,7 @@ class Object : public Graphics::IAnimatable,
     void AppendEntryNames(std::vector<ECBase::ECString> *outNames); // 0x0054B600
     bool CollectNodes(void *filter,
                       std::vector<unsigned int> *outNodes);  // 0x0054B4A0 (the filter's class has no header yet)
-    void AddCrustNode(void *crustNode);                      // 0x0054EA50
+    void AddCrustNode(ObjectNodeCrust *crustNode);                      // 0x0054EA50
     void AddEmitterNode(ObjectNode *node);                   // 0x0054D7F0
     void AddLightNode(void *lightInterface);                 // 0x0054D7C0
     void AddRenderableNode(Graphics::IRenderableNode *node); // 0x0054D790 (ret 4: IndexOf, then push_back, on

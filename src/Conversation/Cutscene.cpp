@@ -467,8 +467,7 @@ __forceinline void *operator new(unsigned int, Gff4::StructReader *p)
 }
 
 #include "GraphicsStructures/CrustHookMap.h"
-
-typedef std::vector<void *> HookList;
+#include "GraphicsStructures/ObjectNodeCrust.h"
 
 struct TemplateViewHolder
 {
@@ -4167,12 +4166,12 @@ void Actor::ActionLinkToActor::Update(float dt, float tLocal)
                 GraphicsStructures::CrustHookMap *map = m->GetCrustMap();
                 if (map != 0)
                 {
-                    void **slot = map->FindSlot(field4C);
+                    GraphicsStructures::CrustHookMap::NodeList **slot = map->FindSlot(field4C);
                     if (*slot != 0)
                     {
-                        const HookList *hooks = static_cast<const HookList *>(*slot);
+                        const GraphicsStructures::CrustHookMap::NodeList *hooks = *slot;
                         GraphicsStructures::ObjectNode *h =
-                            static_cast<GraphicsStructures::ObjectNode *>(*hooks->begin());
+                            *hooks->begin();
                         name.operator=(*(ECBase::ECString *)h->GetName());
                     }
                 }

@@ -11,24 +11,6 @@
 #include "GraphicsStructures/Dependency.h"
 #include "Math/Matrix4x4f.h"
 
-class AttachDependency
-{
-  public:
-    virtual ~AttachDependency()
-    {
-    }
-};
-
-namespace GraphicsStructures
-{
-class AttachDependency
-{
-  public:
-    virtual ~AttachDependency();
-};
-
-} // namespace GraphicsStructures
-
 // From
 // src/Rendering/0x0057B820_GraphicsStructures_ObjectNodeCrust_ObjectNodeCrust.cpp
 

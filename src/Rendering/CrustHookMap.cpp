@@ -24,9 +24,9 @@ __forceinline const V &FindOrDefault(const Map<K, V> &map, const K &key,
 } // namespace
 // From src/Rendering/0x00562E00_GraphicsStructures_CrustHookMap_FindSlot.cpp
 // FUNCTION: 0x00562E00
-void **GraphicsStructures::CrustHookMap::FindSlot(unsigned int hookId)
+GraphicsStructures::CrustHookMap::NodeList **GraphicsStructures::CrustHookMap::FindSlot(unsigned int hookId)
 {
-    return reinterpret_cast<void **>(&hooks.FindValue(hookId));
+    return &hooks.FindValue(hookId);
 }
 
 // From
@@ -122,7 +122,7 @@ void GraphicsStructures::CrustHookMap::DetachObject(Object *childObject)
                     for (unsigned int i = 0; i < count; ++i)
                     {
                         ObjectNodeCrust *node = (*list)[i];
-                        Dependency *dep = reinterpret_cast<Dependency *>(node->GetAttachDependency());
+                        Dependency *dep = node->GetAttachDependency();
                         if (dep)
                         {
                             if (dep->targetNode)
@@ -155,16 +155,16 @@ template void NodeTree::_Erase(NodeTree::_Nodeptr);
 
 // From src/Rendering/0x00563450_GraphicsStructures_CrustHookMap_AddNode.cpp
 // FUNCTION: 0x00563450
-void GraphicsStructures::CrustHookMap::AddNode(void *node)
+void GraphicsStructures::CrustHookMap::AddNode(ObjectNodeCrust *node)
 {
-    int hookId = ((ObjectNodeCrust *)node)->GetHookID();
+    int hookId = node->GetHookID();
     NodeList *nodes = hooks.FindValue(hookId);
     if (nodes == 0)
     {
         nodes = new NodeList(0);
         hooks.entries.insert(Hooks::Tree::value_type(hookId, nodes));
     }
-    nodes->push_back(reinterpret_cast<ObjectNodeCrust *&>(node));
+    nodes->push_back(node);
 }
 
 template <> inline void GraphicsStructures::CrustHookMap::Hooks::ClearMapOfOwnedVectors()

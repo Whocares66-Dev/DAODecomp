@@ -3494,8 +3494,7 @@ void *GraphicsStructures::Object::FindCrustHookNode(int hookId)
 {
     if (crustMap != 0)
     {
-        void **slot = crustMap->FindSlot(hookId);
-        CrustHookMap::NodeList *arr = (CrustHookMap::NodeList *)*slot;
+        CrustHookMap::NodeList *arr = *crustMap->FindSlot(hookId);
         if (arr != 0 && arr->RawFirst() != 0 && (unsigned)(arr->RawLast() - arr->RawFirst()) > 0)
         {
             void **elem = (void **)arr->At(0);
@@ -3513,7 +3512,7 @@ GraphicsStructures::ObjectNodeCrust *GraphicsStructures::Object::FindCrustHookNo
 {
     if (crustMap)
     {
-        CrustNodes *nodes = static_cast<CrustNodes *>(*crustMap->FindSlot(hookId));
+        CrustNodes *nodes = *crustMap->FindSlot(hookId);
         if (nodes)
         {
             for (unsigned i = 0; i < nodes->size(); ++i)
@@ -4609,7 +4608,7 @@ bool GraphicsStructures::Object::BindCrustEmittersToPhysics(Object *effectObject
                     crust->CollectAttachmentEmitters(&nodes);
                     if (nodes.size() != 0)
                     {
-                        Dependency *dep = reinterpret_cast<Dependency *>(crust->GetAttachDependency());
+                        Dependency *dep = crust->GetAttachDependency();
                         if (dep != 0 && dep->IsAttachment() && dep->targetNode != 0)
                         {
                             ObjectNode *parent = dep->targetNode->parent;
@@ -5483,7 +5482,7 @@ bool GraphicsStructures::Object::AttachToPhysicsScene(void *physicsScene)
 }
 
 // FUNCTION: 0x0054EA50
-void GraphicsStructures::Object::AddCrustNode(void *crustNode)
+void GraphicsStructures::Object::AddCrustNode(ObjectNodeCrust *crustNode)
 {
     if (crustMap == 0)
     {
