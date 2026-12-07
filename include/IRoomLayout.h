@@ -123,7 +123,7 @@ class IRoomLayout
                                                // 0x005D2360); vftable 0x00B5875C has 32 slots
 
     void QueueFreeLevelMemory(int level);                  // 0x005D2230
-    void SetBounds(const void *first, const void *second); // 0x00A28650
+    void SetBounds(const Math::Vector4f *first, const Math::Vector4f *second); // 0x00A28650
     void ReadTreeInstances(Gff4::StructReader *reader);    // 0x00A28D50
     // Called with the layout in ecx (CExteriorChunk::LoadRml, LoadTileLevel; CRoom::LoadRml
     // 0x005D3750); the bodies do not read it.

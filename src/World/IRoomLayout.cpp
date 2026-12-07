@@ -384,7 +384,7 @@ void IRoomLayout::ReadTreeInstances(Gff4::StructReader *reader)
     Gff4::Field *field = reader->GetTemplateView(&listTemplate)->FindFieldById(0xd1a);
     reader->ReadList(&list, field);
     n = 0;
-    if (list.base != 0 && (n = *list.base) != 0 && treeInstances.count == 0)
+    if (list.base != 0 && (n = *(unsigned int *)list.base) != 0 && treeInstances.count == 0)
     {
         TreeInstanceArray *arr = &treeInstances;
         arr->Resize(n);
