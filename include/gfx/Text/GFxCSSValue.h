@@ -118,7 +118,7 @@ template <class Char> GFxCSSValue<Char> GFxCSSLexer<Char>::GetNextToken()
     {
         ++prevColumn;
         ++p;
-        unsigned *column = &prevColumn;
+        unsigned *column = &prevColumn; // HACK(0x009A8AC0): counting through a pointer keeps the column in memory
         while (p != end && *p != '"')
         {
             ++current.Length;
