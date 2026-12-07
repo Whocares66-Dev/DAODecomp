@@ -382,7 +382,7 @@ extern GUI::ScaleformManager *g_scaleformManager;
 static __forceinline GraphicsStructures::Object *GetEffectObject(CCVisualEffect *effect)
 {
     return static_cast<GraphicsStructures::Object *>(
-        static_cast<Graphics::IBaseObject *>(effect->CCObject::GetCurrentModel()));
+        effect->CCObject::GetCurrentModel());
 }
 
 template __declspec(noinline) void std::vector<CCVisualEffect *>::resize(unsigned int);
@@ -1529,7 +1529,7 @@ void GUI::GUIPaperdoll::LoadHeadFromCharFile(void *fileName)
         if (paperCreature.Get() && paperCreature.Get())
         {
             CCObject *o = paperCreature.Get();
-            Graphics::IBaseObject *model = (Graphics::IBaseObject *)o->CCObject::GetCurrentModel();
+            Graphics::IBaseObject *model = o->CCObject::GetCurrentModel();
             model->ClearMorph();
         }
         ResetMorphEditor();
@@ -1997,7 +1997,7 @@ void GUI::GUIPaperdoll::RefreshPaperCreature(CAppearance *appearance)
         paperCreature.Get()->ResetVisualState();
 
     GraphicsStructures::Object *previous = static_cast<GraphicsStructures::Object *>(
-        static_cast<Graphics::IBaseObject *>(paperCreature.Get()->CCObject::GetCurrentModel()));
+        paperCreature.Get()->CCObject::GetCurrentModel());
     if (previous)
         previous->ClearMorph();
 
@@ -2006,7 +2006,7 @@ void GUI::GUIPaperdoll::RefreshPaperCreature(CAppearance *appearance)
     paperCreature.Get()->LoadAppearance(reinterpret_cast<int>(appearance), false, false, true);
 
     GraphicsStructures::Object *model = static_cast<GraphicsStructures::Object *>(
-        static_cast<Graphics::IBaseObject *>(paperCreature.Get()->CCObject::GetCurrentModel()));
+        paperCreature.Get()->CCObject::GetCurrentModel());
     if (p84)
         model->DetachFromPhysicsScene(p84->GetPhysicsScene(0));
     {
@@ -2032,7 +2032,7 @@ void GUI::GUIPaperdoll::RefreshPaperCreature(CAppearance *appearance)
         sceneCreature->AddToScene(p84);
     }
     static_cast<GraphicsStructures::Object *>(
-        static_cast<Graphics::IBaseObject *>(paperCreature.Get()->CCObject::GetCurrentModel()))
+        paperCreature.Get()->CCObject::GetCurrentModel())
         ->SetFlagBits(0x2000);
     BuildTattooList(&tattoos);
 }
@@ -2136,7 +2136,7 @@ void GUI::CopyEquipmentToPaperCreature(GraphicsStructures::Object *src, Graphics
                             CCVisualEffect **p = i < effects.size() ? effects.RawFirst() + i
                                                                     : &ECBase::ECDynArray<CCVisualEffect *>::s_default;
                             Graphics::IBaseObject *model =
-                                static_cast<Graphics::IBaseObject *>((*p)->CCObject::GetCurrentModel());
+                                (*p)->CCObject::GetCurrentModel();
                             model->SetFlagBits(0x3020);
                             for (unsigned j = 0;; ++j)
                             {
@@ -3260,7 +3260,7 @@ void GUI::GUIPaperdoll::UpdateCharGenScreenshot()
             screenshotPaperdoll->p80->SetClearColor(ClearColorInit(0.0f, 0.0f, 0.0f, 0.0f));
         }
         CCObject *o = paperCreature.Get();
-        Graphics::IBaseObject *mo = (Graphics::IBaseObject *)o->CCObject::GetCurrentModel();
+        Graphics::IBaseObject *mo = o->CCObject::GetCurrentModel();
         GraphicsStructures::Object *model = static_cast<GraphicsStructures::Object *>(mo);
         CCCreature *o2 = paperCreature.Get();
         CAppearance *m = o2->appearance;

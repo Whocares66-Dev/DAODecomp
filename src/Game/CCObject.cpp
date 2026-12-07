@@ -970,7 +970,7 @@ unsigned char CCObject::OnAnimEventDetonateEmitter(void *eventRecord)
 
 // From src/Game/0x006958D0_CCObject_GetModelObject.cpp
 // FUNCTION: 0x006958D0
-void *CCObject::GetCurrentModel()
+Graphics::IBaseObject *CCObject::GetCurrentModel()
 {
     AnimBase *anim = GetAnimation();
     if (anim != 0)
@@ -1610,7 +1610,7 @@ void CCObject::ForScript_DestroyObject(int param_1)
 void CCObject::ClearModelStateMasks()
 {
     Graphics::IBaseObject *m =
-        static_cast<Graphics::IBaseObject *>(CCObject::GetCurrentModel()); // a direct call to 0x006958D0
+        CCObject::GetCurrentModel(); // a direct call to 0x006958D0
     if (m != 0)
     {
         Graphics::IAnimatable *p = m->AsAnimatable();
@@ -3429,7 +3429,7 @@ void CCObject::AppendModelObjects(std::vector<GraphicsStructures::Object *> *out
 {
     if (CCObject::GetCurrentModel())
     {
-        GraphicsStructures::Object *model = static_cast<GraphicsStructures::Object *>(CCObject::GetCurrentModel());
+        GraphicsStructures::Object *model = reinterpret_cast<GraphicsStructures::Object *>(CCObject::GetCurrentModel());
         outVector->push_back(model);
     }
 }

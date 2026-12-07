@@ -3630,7 +3630,7 @@ void GUI::GUIPaperdoll::BuildAndApplyHeadMorph(int unused)
     if (paperdollMode == 1)
     {
         CCCreature *o4 = paperCreature.Get();
-        Graphics::IBaseObject *mo = static_cast<Graphics::IBaseObject *>(o4->CCObject::GetCurrentModel());
+        Graphics::IBaseObject *mo = o4->CCObject::GetCurrentModel();
         GraphicsStructures::Object *x = static_cast<GraphicsStructures::Object *>(mo);
         x->SetPlaceXYZ(&creaturePosition.x);
         x->SetOrientation(&creatureOrientation);
@@ -3836,7 +3836,7 @@ void GUI::GUIPaperdoll::LoadHeadPreset(float preset, bool refresh, bool queue)
             if (paperCreature.Get() != 0)
             {
                 CCObject *o = paperCreature.Get();
-                Graphics::IBaseObject *m = static_cast<Graphics::IBaseObject *>(o->CCObject::GetCurrentModel());
+                Graphics::IBaseObject *m = o->CCObject::GetCurrentModel();
                 m->ClearMorph();
             }
         }

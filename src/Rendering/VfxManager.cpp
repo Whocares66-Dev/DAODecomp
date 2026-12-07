@@ -163,7 +163,7 @@ bool VfxManager::SyncEffectToOwner(CCVisualEffect *effect)
     }
     else
     {
-        Graphics::IBaseObject *model = static_cast<Graphics::IBaseObject *>(owner->GetModelObject());
+        Graphics::IBaseObject *model = owner->GetModelObject();
         if (model == 0)
         {
             return false;
@@ -189,7 +189,7 @@ bool VfxManager::AttachToOwnerModel(void *effect, unsigned int ownerId, void *ow
     CCObject *owner = g_clientExoApp->GetObjectById(ownerId);
     if (owner != 0)
     {
-        Graphics::IBaseObject *model = static_cast<Graphics::IBaseObject *>(owner->GetModelObject());
+        Graphics::IBaseObject *model = owner->GetModelObject();
         if (ownerModel != 0)
         {
             model = static_cast<Graphics::IBaseObject *>(ownerModel);
@@ -376,7 +376,7 @@ void VfxManager::DestroyEffect(CCVisualEffect *effect)
     CCObject *owner = g_clientExoApp->GetObjectById(EffectOwner(destroyed));
     if (owner != 0)
     {
-        Graphics::IBaseObject *model = static_cast<Graphics::IBaseObject *>(owner->GetModelObject());
+        Graphics::IBaseObject *model = owner->GetModelObject();
         if (model != 0)
         {
             AnimBase *animation = static_cast<SEffectsHolder &>(*destroyed).GetAnimation();
@@ -629,7 +629,7 @@ CCVisualEffect *VfxManager::CreateEffect(VisualEffectParams *descriptor, int hel
     if (owner)
     {
         if (usesModel && !target)
-            target = static_cast<Graphics::IBaseObject *>(owner->GetModelObject());
+            target = owner->GetModelObject();
         scale = owner->PersonalSpace();
     }
     if (!crustTarget)
@@ -756,8 +756,8 @@ void __stdcall VfxManager::ApplyRemoteMaterial(unsigned int effectHandle)
         CCObject *owner = g_clientExoApp->GetObjectById(EffectOwner(effect));
         if (owner != 0)
         {
-            Graphics::IBaseObject *model = static_cast<Graphics::IBaseObject *>(effect->GetModelObject());
-            Graphics::IBaseObject *ownerModel = static_cast<Graphics::IBaseObject *>(owner->GetModelObject());
+            Graphics::IBaseObject *model = effect->GetModelObject();
+            Graphics::IBaseObject *ownerModel = owner->GetModelObject();
             if (ownerModel != 0 && model != 0)
             {
                 ownerModel->OnObjectAttached(model);

@@ -1489,7 +1489,7 @@ void CCPlaceable::AIUpdate(float dt)
                 if (!(unsigned char)Math::IsWithinTolerance(darkness, roomDarkness, Math::EPSILON))
                 {
                     roomDarkness = darkness;
-                    Graphics::IBaseObject *model = (Graphics::IBaseObject *)CCObject::GetCurrentModel();
+                    Graphics::IBaseObject *model = CCObject::GetCurrentModel();
                     if (model != 0)
                         model->SetTintAlpha(&roomDarkness);
                 }

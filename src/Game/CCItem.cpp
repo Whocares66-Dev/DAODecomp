@@ -755,7 +755,7 @@ unsigned int CCItem::GetRuneSlotCount()
 }
 
 // FUNCTION: 0x00753E70
-void *CCItem::GetModelObject()
+Graphics::IBaseObject *CCItem::GetModelObject()
 {
     if (wearerId == 0xffffffff)
     {
@@ -788,7 +788,7 @@ void *CCItem::GetModelObject()
     }
     if (slot != -1 && (anim->flags & 2) != 0)
     {
-        return (void *)anim->GetWeapon(slot);
+        return anim->GetWeapon(slot);
     }
     return creature->CCObject::GetCurrentModel();
 }

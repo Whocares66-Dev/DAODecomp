@@ -3814,9 +3814,9 @@ void CCCreature::ApplyRootMotion(float dt)
     Math::Vector4f &modelA = model.position;
     Quaternion &modelB = model.rotation;
     Quaternion &angles = model.scratch;
-    Graphics::IBaseObject *mo = static_cast<Graphics::IBaseObject *>(CCObject::GetCurrentModel());
+    Graphics::IBaseObject *mo = CCObject::GetCurrentModel();
     new (&modelA) Math::Vector4f(mo->GetPlace());
-    mo = static_cast<Graphics::IBaseObject *>(CCObject::GetCurrentModel());
+    mo = CCObject::GetCurrentModel();
     new (&modelB) Quaternion(mo->GetOrientation());
     RootMotion *rm = &anim->rootMotion;
     ApplyRootMotionState motion;
@@ -3933,9 +3933,9 @@ void CCCreature::ApplyRootMotion(float dt)
     }
     if (bVar3)
     {
-        mo = static_cast<Graphics::IBaseObject *>(CCObject::GetCurrentModel());
+        mo = CCObject::GetCurrentModel();
         mo->SetPlace(&rot);
-        mo = static_cast<Graphics::IBaseObject *>(CCObject::GetCurrentModel());
+        mo = CCObject::GetCurrentModel();
         mo->SetOrientation(&qStack58);
         if (uVar6)
         {
@@ -4454,7 +4454,7 @@ int CCCreature::GetMinimapFlags()
 void CCCreature::UpdateModelOnScreen()
 {
     modelOnScreen = 0;
-    Graphics::IBaseObject *model = (Graphics::IBaseObject *)CCObject::GetCurrentModel();
+    Graphics::IBaseObject *model = CCObject::GetCurrentModel();
     if (model == 0)
     {
         return;
@@ -4474,7 +4474,7 @@ void CCCreature::UpdateModelOnScreen()
             {
                 return;
             }
-            Graphics::IBaseObject *m2 = (Graphics::IBaseObject *)obj->CCObject::GetCurrentModel();
+            Graphics::IBaseObject *m2 = obj->CCObject::GetCurrentModel();
             if (m2 == 0)
             {
                 return;

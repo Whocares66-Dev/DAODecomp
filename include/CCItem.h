@@ -47,7 +47,7 @@ class CCItem : public CCObject, public CItem
     virtual CCArea *GetArea();                    // slot 40, 0x00753030
     virtual void EventHandler(int event, int a, void *data, int b,
                               int c); // slot 50, 0x00753B10
-    virtual void *GetModelObject();   // slot 67, 0x00753E70
+    virtual Graphics::IBaseObject *GetModelObject();   // slot 67, 0x00753E70
     virtual CCItem *AsItem()             // CGameObject slot 5: Stub::ReturnThis 0x0079AF30
     {
         return this;
