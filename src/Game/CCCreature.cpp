@@ -6366,19 +6366,7 @@ void CCCreature::JoinPartyInventory(Inventory *partyInventory)
     Inventory *cur = inventory.Get();
     if (cur != partyInventory)
     {
-        struct FlagGuard
-        {
-            unsigned int saved;
-            __forceinline FlagGuard()
-            {
-                saved = g_inventoryFlags;
-                g_inventoryFlags |= 2;
-            }
-            __forceinline ~FlagGuard()
-            {
-                g_inventoryFlags = saved;
-            }
-        } guard;
+        InventoryFlagsGuard guard(2);
         ItemMove move = ItemLocation::MoveAllItems(cur, partyInventory);
         Money *m = cur->money.Get();
         int amount = m->total.Get();
@@ -7599,18 +7587,7 @@ int CCCreature::Load(CResGFF *templateReader, unsigned int *arg2, Gff4::BlockRef
     int success;
     if (saveStruct->block != 0)
     {
-        struct Guard
-        {
-            unsigned int saved;
-            __forceinline Guard() : saved(g_inventoryFlags)
-            {
-                g_inventoryFlags |= 2;
-            }
-            __forceinline ~Guard()
-            {
-                g_inventoryFlags = saved;
-            }
-        } guard;
+        InventoryFlagsGuard guard(2);
         void *defaultString = 0;
         ((CResRef *)&templateRes)
             ->CopyLowered(
