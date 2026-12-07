@@ -5366,15 +5366,16 @@ void EC::Cutscene::Actor::ActionPlayAnimation::ApplyGadStep(float tLocal, float 
                          ? 0
                          : *(unsigned int *)(gadPositionListOffset + gadPositionData);
     _ReadWriteBarrier();
-    AnimClip::SampleVectorKeys((float *)&vec, (void *)(gadPositionData + gadPositionListOffset + 4), v >> 2, tLocal);
+    AnimClip::SampleVectorKeys((float *)&vec, (AnimClip::VectorKey *)(gadPositionData + gadPositionListOffset + 4), v >> 2,
+                                 tLocal);
 
     unsigned int w = (gadRotationData == 0 || gadRotationListOffset == -1)
                          ? 0
                          : *(unsigned int *)(gadRotationListOffset + gadRotationData);
     Quad rot;
     AnimClip::SampleRotationKeys((float *)&rot,
-                                 *(unsigned char *volatile *)&gadRotationData +
-                                     *(volatile unsigned int *)&gadRotationListOffset + 4,
+                                 (AnimClip::RotationKey *)(*(unsigned char *volatile *)&gadRotationData +
+                                                           *(volatile unsigned int *)&gadRotationListOffset + 4),
                                  w / 5, tLocal);
 
     RotateGadDelta(&vec);
