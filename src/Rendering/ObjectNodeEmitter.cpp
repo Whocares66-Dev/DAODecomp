@@ -390,3 +390,5 @@ Vector3 *Vector3::RotateAboutAxis(Vector3 *__restrict out, const Vector3 *v, con
 void GraphicsStructures::ObjectNodeEmitter::vf94()
 {
 }
+
+extern const int DAT_00AF7EA0 = 5;

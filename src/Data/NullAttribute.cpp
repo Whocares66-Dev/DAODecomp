@@ -3,6 +3,8 @@
 
 extern ECBase::ECString g_emptyString;
 
+extern const int DAT_00AFFD3C = 0;
+
 // From src/Data/0x005C5E20_SmartData_NullAttribute_NullAttribute.cpp
 // FUNCTION: 0x005C5E20
 SmartData::NullAttribute::~NullAttribute()
