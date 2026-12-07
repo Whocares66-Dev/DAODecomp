@@ -23,14 +23,6 @@ void std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAlloc
 // Script command ID constants emitted at 0x00B06EAC..0x00B07BD8 (3,372 bytes, 843 u32s).
 
 #include "AutoLevelUpMessage.h"
-
-// From src/Messaging/0x0064DC30_AutoLevelUpMessage_AutoLevelUpMessage.cpp
-// FUNCTION: 0x0064DC30
-inline __declspec(noinline) AutoLevelUpMessage::AutoLevelUpMessage(int value)
-{
-    this->value = value;
-}
-
 #include "MapWithDescriptor.h"
 #include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
@@ -293,6 +285,14 @@ void *ECBase::ECDynArray<
 #include "EffectsManager.h"
 #include "KDCreatureNode.h"
 #include "Core/ListQueue.h"
+
+// From src/Messaging/0x0064DC30_AutoLevelUpMessage_AutoLevelUpMessage.cpp
+// FUNCTION: 0x0064DC30
+inline __declspec(noinline) AutoLevelUpMessage::AutoLevelUpMessage(int value)
+{
+    this->value = value;
+}
+
 
 unsigned int DisplayFloatyMessage::GetType::s_guard;
 
