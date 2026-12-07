@@ -80,11 +80,6 @@ template <> inline SetBackpackSortMessageHandler::MemberFunctionMessageHandler()
     SetHandlerFn(&GUI::GUIStore::HandleMessage_SetBackpackSortMessage);
 }
 
-template <> inline __declspec(noinline) FilteredGroupedItemView **GUI::GUIStore::ItemViewAttribute::GetValueAddress()
-{
-    return &value;
-}
-
 // FUNCTION: 0x00729030
 void *PartyBackpackChangedMessage::GetType()
 {
