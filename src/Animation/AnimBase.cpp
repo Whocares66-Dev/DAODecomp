@@ -2527,10 +2527,10 @@ bool AnimBase::SetFlaggedMeshValue(int value)
 }
 
 // FUNCTION: 0x00A61940
-inline bool AnimBase::AddTreeResource(Multithreading::SynchSafePointer<int> treeRef)
+inline bool AnimBase::AddTreeResource(Multithreading::SynchSafePointer<Animation::AnimationTree> treeRef)
 {
     Multithreading::ScopedLock lock(&mutex, true);
-    const wchar_t *s = reinterpret_cast<Animation::AnimationTree *>(treeRef.Get())->treeName;
+    const wchar_t *s = treeRef.Get()->treeName;
     bool missing = !treeNames.Contains(s);
     if (missing)
     {

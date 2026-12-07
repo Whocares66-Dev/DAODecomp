@@ -1838,7 +1838,7 @@ Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> GraphicsSt
                 result = reader.GetBlueprint();
                 if (result.target != 0 && hasPhy != 0)
                 {
-                    PHYLoader loader(*(Multithreading::SynchSafePointer<int> *)&result);
+                    PHYLoader loader(result);
                     loader.LoadPHY(phyData, phySize, 1);
                 }
             }
@@ -1854,7 +1854,7 @@ Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> GraphicsSt
             {
                 if (Multithreading::GetCurrentThreadId() != g_graphicsThreadId || g_vfxModelLoadInProgress == 0)
                 {
-                    PHYLoader loader(*(Multithreading::SynchSafePointer<int> *)&result);
+                    PHYLoader loader(result);
                     ECBase::ECString phyPath = path.Left(path.length() - 4) + s_phyExtension;
                     loader.LoadFromResource(&phyPath, 1);
                 }

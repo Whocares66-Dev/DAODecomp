@@ -16,6 +16,11 @@ class Morph;
 #include "ECBase/ECDynArray.h"
 #include "GraphicsStructures/ConstructMergeObjectTask.h"
 #include "GraphicsStructures/ConstructMorphMergeObjectTask.h"
+namespace GraphicsStructures
+{
+class Mesh;
+}
+
 class AnimModelLod : public ECBase::ECDynArray<void *>
 {
   public:
@@ -33,9 +38,9 @@ class AnimModelLod : public ECBase::ECDynArray<void *>
         void RequestResources();
         ECBase::ECString name;
         ECBase::ECDynArray<Resources> resources;
-        ECBase::ECDynArray<Multithreading::SynchSafePointer<int> > ptrs;
-        Multithreading::SynchSafePointer<int> ptrA;
-        Multithreading::SynchSafePointer<int> ptrB;
+        ECBase::ECDynArray<Multithreading::SynchSafePointer<Graphics::MaterialObject> > ptrs;
+        Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> ptrA;
+        Multithreading::SynchSafePointer<GraphicsStructures::Mesh> ptrB;
         unsigned int nextResourceIndex;
         bool resourcesReady;
     };

@@ -1,4 +1,5 @@
 #pragma once
+namespace Animation { class AnimationTree; }
 namespace FMOD { class Event; }
 #include <stddef.h>
 #include "RootMotion.h"
@@ -190,7 +191,7 @@ class AnimBase
     virtual bool SetBlendCurve(ECBase::ECString *name, float *curve, bool fadeIn, ECBase::ECString *treeName);
     virtual bool SetWeight(ECBase::ECString *name, float weight, float blend, ECBase::ECString *treeName);
     virtual bool AddTree(const ECBase::ECString &tree, unsigned int flags);
-    virtual bool AddTreeResource(Multithreading::SynchSafePointer<int> treeRef);
+    virtual bool AddTreeResource(Multithreading::SynchSafePointer<Animation::AnimationTree> treeRef);
     virtual bool RemoveTree(const ECBase::ECString *tree, unsigned int flags);
     virtual bool RemoveAllTrees();
     virtual void RequestModelLod(int lod, bool keep, bool async);

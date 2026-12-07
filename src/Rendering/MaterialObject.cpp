@@ -198,9 +198,9 @@ void Graphics::MaterialObject::SetSemantic(MaterialSemantic *sem)
 // FUNCTION: 0x004FEFD0
 void Graphics::MaterialObject::CollectResourceFootprint(Graphics::MemoryFootprintTally *collector)
 {
-    Multithreading::SynchSafePointer<int> *material = &handle;
+    Multithreading::SynchSafePointer<Material> *material = &handle;
     if (material->target)
-        reinterpret_cast<Material *>(material->Get())->VisitPassShaders(collector);
+        material->Get()->VisitPassShaders(collector);
     MaterialSemantic *materialSemantic = reinterpret_cast<MaterialSemantic *>(semantic);
     if (materialSemantic)
         materialSemantic->NotifyPasses(collector);
@@ -544,9 +544,9 @@ template <> __declspec(noinline) Map<unsigned int, Math::Float4>::Map(Math::Floa
 void Graphics::MaterialObject::SetMaterial(const ECBase::ECString &name)
 {
     MaterialManager *manager = MaterialManager::Get();
-    reinterpret_cast<MaterialHandle &>(handle) =
+    handle =
         manager->GetMaterial(const_cast<ECBase::ECString *>(&name), materialId);
-    Material *material = reinterpret_cast<MaterialHandle &>(handle).Get();
+    Material *material = handle.Get();
     semantic = reinterpret_cast<unsigned int>(material->GetDefaultSemantic());
 }
 
@@ -623,7 +623,7 @@ Graphics::MaterialObject::MaterialObject(Graphics::GraphicsDriver *resource_cont
       declaredTextures(0)
 {
     materialId = resource_context;
-    handle = (int *)0;
+    handle = static_cast<Material *>(0);
     field10 = 1;
     serial = s_nextId;
     ++s_nextId;
@@ -795,13 +795,13 @@ bool Graphics::MaterialObject::ApplyParamDefaults(ECBase::ECDynArray<Graphics::M
 // FUNCTION: 0x00502BB0
 bool Graphics::MaterialObject::ApplyMaterialDefaults()
 {
-    if (!handle.IsValid() || !((Material *)handle.Get())->IsValid())
+    if (!handle.IsValid() || !handle.Get()->IsValid())
     {
         field10 = false;
     }
     if (field10)
     {
-        ECBase::ECDynArray<MaterialSemantic *> *semantics = ((Material *)handle.Get())->GetSemantics();
+        ECBase::ECDynArray<MaterialSemantic *> *semantics = handle.Get()->GetSemantics();
         for (unsigned int i = semantics->Count(); i != 0;)
         {
             MaterialTechnique *technique = (MaterialTechnique *)(*semantics)[--i]->GetTechnique();

@@ -16,8 +16,8 @@ extern const unsigned int DAT_00AF0468;
 
 template __declspec(noinline) bool std::vector<Resources>::empty() const;
 
-template __declspec(noinline) void std::vector<Multithreading::SynchSafePointer<int> >::push_back(
-    const Multithreading::SynchSafePointer<int> &value);
+template __declspec(noinline) void std::vector<Multithreading::SynchSafePointer<Graphics::MaterialObject> >::push_back(
+    const Multithreading::SynchSafePointer<Graphics::MaterialObject> &value);
 
 #include "IntLimits.h"
 
@@ -148,7 +148,7 @@ void AnimModelLod::Entry::RequestResources()
     static ECBase::ECString s_mmhExtension(L".mmh");
 
     GraphicsStructures::GraphicsStructuresManager *mgr = GraphicsStructures::GraphicsStructuresManager::Get();
-    ptrA = reinterpret_cast<const Multithreading::SynchSafePointer<int> &>(mgr->FindObjectBlueprint(&name));
+    ptrA = mgr->FindObjectBlueprint(&name);
     if (ptrA.target == 0)
     {
         DependencyEntry found = mgr->dependencies.FindNoCase(name + s_mmhExtension);
@@ -169,14 +169,13 @@ void AnimModelLod::Entry::RequestResources()
                             Graphics::MaterialObjectManager::Get()->Find(&s_fileName);
                         if (h.target != 0)
                         {
-                            ptrs.push_back(reinterpret_cast<const Multithreading::SynchSafePointer<int> &>(h));
+                            ptrs.push_back(h);
                             continue;
                         }
                     }
                     else if (s_extension == s_mshExtension)
                     {
-                        ptrB =
-                            reinterpret_cast<const Multithreading::SynchSafePointer<int> &>(mgr->FindMesh(&s_fileName));
+                        ptrB = mgr->FindMesh(&s_fileName);
                         if (ptrB.target != 0)
                         {
                             continue;
