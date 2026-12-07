@@ -695,17 +695,22 @@ void GameModeDialog::MarkFinished()
 void *Conversation::GetLine(void *out, unsigned int index)
 {
     Gff4::StructReader root;
-    int buf[3];
+    Gff4::ListPtr buf;
     reinterpret_cast<Gff4::ImageView *>(this)->GetRootStructReader(&root);
-    int *list = (int *)root.GetListPtrById(buf, Gff4::FieldId::ConversationLineList);
+    Gff4::ListPtr *list = root.GetListPtrById(&buf, Gff4::FieldId::ConversationLineList);
     Gff4::GenericRef ref;
-    int ref2[4] = {list[1], list[2], 0, 0};
-    char *item = (char *)list[0] + index * 8;
-    int v = *(int *)(item + 8);
-    ref.block = (Gff4::Block *)ref2[0];
-    ref.typeIndex = *(unsigned short *)(item + 4);
+    struct
+    {
+        Gff4::Block *block;
+        unsigned int imageSize;
+        int pad[2];
+    } ref2 = {list->block, list->imageSize, {0, 0}};
+    const char *item = (const char *)list->list + index * 8;
+    int v = *(const int *)(item + 8);
+    ref.block = ref2.block;
+    ref.typeIndex = *(const unsigned short *)(item + 4);
     ref.a = v;
-    ref.imageSize = ref2[1];
+    ref.imageSize = ref2.imageSize;
     ref.GetStructReader(static_cast<Gff4::StructReader *>(out));
     return out;
 }
