@@ -150,10 +150,10 @@ void Attribute<TlkString, L, S, N>::NotifyObservers()
 }
 
 template <template <class> class L, template <class> class S, class N>
-void Attribute<TlkString, L, S, N>::SetFromText(void *text)
+void Attribute<TlkString, L, S, N>::SetFromText(const ECBase::ECString *text)
 {
     LocString local(*GetValueAddress());
-    local.SetText(*static_cast<const ECBase::ECString *>(text));
+    local.SetText(*text);
     Set(local);
 }
 

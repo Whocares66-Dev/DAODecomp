@@ -40,7 +40,7 @@ class IAttribute
 #else
     virtual void NotifyObservers() = 0;
 #endif
-    virtual void SetFromText(void *text) = 0;
+    virtual void SetFromText(const ECBase::ECString *text) = 0;
     virtual void *GetTextInto(void *outText) = 0;
     virtual ECBase::ECString GetText() = 0;
     virtual double GetNumber() = 0;

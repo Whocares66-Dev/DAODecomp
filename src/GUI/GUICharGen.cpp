@@ -2608,10 +2608,10 @@ std::wistream &__cdecl FUN_004D29F0(std::wistream &stream, unsigned char &value)
 namespace SmartData
 {
 // FUNCTION: 0x0073AFA0
-void ConvertBoolFromString(void *text, unsigned char *out)
+void ConvertBoolFromString(const ECBase::ECString *text, unsigned char *out)
 {
     std::wstringstream stream;
-    static_cast<const ECBase::ECString *>(text)->WriteTo(stream);
+    text->WriteTo(stream);
     FUN_004D29F0(stream, *out);
 }
 
@@ -2694,7 +2694,7 @@ void GUI::GUICharGen::RegisterMessageHandlers()
 // FUNCTION: 0x0073B200
 template <>
 inline void SmartData::Attribute<unsigned char, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                 SmartData::ObserverNotification>::SetFromText(void *text)
+                                 SmartData::ObserverNotification>::SetFromText(const ECBase::ECString *text)
 {
     unsigned char val = Get();
     SmartData::ConvertBoolFromString(text, &val);
@@ -2724,10 +2724,10 @@ inline __declspec(noinline) ECBase::ECString SmartData::Attribute<unsigned char,
 // FUNCTION: 0x0073B300
 template <>
 void SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage,
-                          SmartData::ObserverNotification>::SetFromText(void *text)
+                          SmartData::ObserverNotification>::SetFromText(const ECBase::ECString *text)
 {
     float value = Get();
-    String::ToFloat(*static_cast<const ECBase::ECString *>(text), &value);
+    String::ToFloat(*text, &value);
     Set(value);
 }
 
