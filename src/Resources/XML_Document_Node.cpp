@@ -158,9 +158,9 @@ void XML_Document_Node::AddAttribute(const ECBase::ECString *name, const ECBase:
 
 // From src/Resources/0x005B5B80_XML_Document_Node_ReadAttributes.cpp
 // FUNCTION: 0x005B5B80
-void XML_Document_Node::ReadAttributes(void *attributeList)
+void XML_Document_Node::ReadAttributes(AttrList *attributeList)
 {
-    AttrList *list = static_cast<AttrList *>(attributeList);
+    AttrList *list = attributeList;
     if (list->size)
     {
         AttrListBase &container = list->base;
@@ -184,7 +184,7 @@ void XML_Document_Node::ReadAttributes(void *attributeList)
 
 // From src/Resources/0x005B5BF0_XML_Document_Node_StartChildElement.cpp
 // FUNCTION: 0x005B5BF0
-void *XML_Document_Node::StartChildElement(const wchar_t *name, void *attributeList)
+void *XML_Document_Node::StartChildElement(const wchar_t *name, AttrList *attributeList)
 {
     XML_Document_Node *child = new XML_Document_Node();
     {

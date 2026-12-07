@@ -26,7 +26,7 @@ class GFxValueDataStream : public Messages::DataStream
     virtual void ReadInt16(short *out);  // override slot 11, matched, 0x00527160
     virtual void ReadUInt8(unsigned char *out);  // override slot 12, matched, 0x00527110
     virtual void ReadBool(bool *out);   // override slot 13, matched, 0x005270F0
-    void SetValues(void *values, unsigned int count);
+    void SetValues(char *values, unsigned int count);
     virtual void ReadLine(ECBase::ECString *out); // override slot 14; folded with ReadString in the exe
     GFxValueDataStream();
     struct Entry
@@ -55,5 +55,5 @@ namespace Messages
 class Message;
 // 0x00524D40: the message named name (the "Message" suffix added when missing), read from the
 // count GFxValues at values
-Message *FromGFxValues(const ECBase::ECString &name, void *values, unsigned int count);
+Message *FromGFxValues(const ECBase::ECString &name, char *values, unsigned int count);
 } // namespace Messages

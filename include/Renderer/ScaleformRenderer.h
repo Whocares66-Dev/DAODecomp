@@ -172,7 +172,7 @@ class ScaleformRenderer : public GRenderer
     int currentPixelShader;                               // +0x104
     VertexShaderRecord shaderSlotsB[5];                   // +0x108 (5 * 0x20)
     int currentShader;                                    // +0x1A8 (-1)
-    int deviceViewport;                                   // +0x1AC (the driver's slot 15 result)
+    D3DDriver::D3DViewport * deviceViewport;                                   // +0x1AC (the driver's slot 15 result)
     unsigned char unk1B0, unk1B1, unk1B2, unk1B3;         // +0x1B0..+0x1B3
     int stencilRef;                                       // +0x1B4
     int maxStencilRef;                                    // +0x1B8

@@ -267,7 +267,7 @@ float *Graphics::MaterialObject::FindFloatParameter(const ECBase::ECString *name
 }
 
 // FUNCTION: 0x004FF2C0
-void *Graphics::MaterialObject::FindVector4Parameter(const ECBase::ECString *name)
+Math::VectorUA4f *Graphics::MaterialObject::FindVector4Parameter(const ECBase::ECString *name)
 {
     MaterialParameterNames *names = MaterialParameterNames::Get();
     unsigned int id = names->FindId(name);

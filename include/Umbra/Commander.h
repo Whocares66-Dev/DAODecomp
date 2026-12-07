@@ -37,7 +37,7 @@ class Commander
     class Instance
     {
       public:
-        void *getUserPointer() const;
+        UserPointer *getUserPointer() const;
     };
     class Viewer
     {

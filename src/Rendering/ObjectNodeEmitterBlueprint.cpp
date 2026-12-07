@@ -506,8 +506,8 @@ GraphicsStructures::ObjectNodeEmitterBlueprint::ObjectNodeEmitterBlueprint()
       ribbonCycleLength(0), f2B4(0), i2B8(0), b2BC(0), meshParticleModel(0), defaultNormal(Vector3f::UnitZ()),
       defaultTangent(Vector3f::UnitX())
 {
-    *(Math::Matrix4x4f *)bindMatrix = *(const Math::Matrix4x4f *)Math::Matrix4x4f::GetIdentity();
-    *(Math::Matrix4x4f *)bindInverseMatrix = *(const Math::Matrix4x4f *)Math::Matrix4x4f::GetIdentity();
+    *(Math::Matrix4x4f *)bindMatrix = *Math::Matrix4x4f::GetIdentity();
+    *(Math::Matrix4x4f *)bindInverseMatrix = *Math::Matrix4x4f::GetIdentity();
     memset(&flags130, 0, 3);
 }
 

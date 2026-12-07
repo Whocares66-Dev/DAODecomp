@@ -860,9 +860,9 @@ void Renderer::ScaleformRenderer::DrawLineStrip(int baseVertexIndex, int lineCou
     }
 }
 
-static inline D3DDriver::D3DViewport *DeviceViewport(int p)
+static inline D3DDriver::D3DViewport *DeviceViewport(D3DDriver::D3DViewport * p)
 {
-    return reinterpret_cast<D3DDriver::D3DViewport *>(p);
+    return p;
 }
 
 static inline void CopyViewport(GViewport &d, const GViewport &a)

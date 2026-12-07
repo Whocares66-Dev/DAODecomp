@@ -568,9 +568,9 @@ void D3DDriver::D3DGraphicsDriver::DestroyShader(Graphics::Shader *shader_)
 }
 
 // FUNCTION: 0x00868D50
-void D3DDriver::D3DGraphicsDriver::SetVertexShaderConstantsFloat(int startRegister, void *data, int count)
+void D3DDriver::D3DGraphicsDriver::SetVertexShaderConstantsFloat(int startRegister, float *data, int count)
 {
-    device->SetVertexShaderConstantF(startRegister, (const float *)data, count);
+    device->SetVertexShaderConstantF(startRegister, data, count);
 }
 
 // FUNCTION: 0x00868D80
@@ -581,9 +581,9 @@ void D3DDriver::D3DGraphicsDriver::SetVertexShaderConstantsInt(int startRegister
 }
 
 // FUNCTION: 0x00868DB0
-void D3DDriver::D3DGraphicsDriver::SetPixelShaderConstantsFloat(int startRegister, void *data, int count)
+void D3DDriver::D3DGraphicsDriver::SetPixelShaderConstantsFloat(int startRegister, float *data, int count)
 {
-    device->SetPixelShaderConstantF(startRegister, (const float *)data, count);
+    device->SetPixelShaderConstantF(startRegister, data, count);
 }
 
 // FUNCTION: 0x00868DE0

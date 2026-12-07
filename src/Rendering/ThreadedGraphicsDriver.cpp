@@ -1368,7 +1368,7 @@ void ::Renderer::ThreadedGraphicsDriver::SetShaderParameterData(Graphics::Shader
 // From
 // src/Rendering/0x00A23A50_Renderer_ThreadedGraphicsDriver_SetVertexShaderConstantsFloat.cpp
 // FUNCTION: 0x00A23A50
-void ::Renderer::ThreadedGraphicsDriver::SetVertexShaderConstantsFloat(int startRegister, void *data, int count)
+void ::Renderer::ThreadedGraphicsDriver::SetVertexShaderConstantsFloat(int startRegister, float *data, int count)
 {
     ThreadedGraphicsDriver::SetShaderConstants(startRegister, (const void *)data, count, true, true);
 }
@@ -1384,7 +1384,7 @@ void ::Renderer::ThreadedGraphicsDriver::SetVertexShaderConstantsInt(int startRe
 // From
 // src/Rendering/0x00A23A90_Renderer_ThreadedGraphicsDriver_SetPixelShaderConstantsFloat.cpp
 // FUNCTION: 0x00A23A90
-void ::Renderer::ThreadedGraphicsDriver::SetPixelShaderConstantsFloat(int startRegister, void *data, int count)
+void ::Renderer::ThreadedGraphicsDriver::SetPixelShaderConstantsFloat(int startRegister, float *data, int count)
 {
     ThreadedGraphicsDriver::SetShaderConstants(startRegister, (const void *)data, count, false, true);
 }

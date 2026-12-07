@@ -141,7 +141,7 @@ float LodManager::BandDistance(CCObject *obj, bool flag)
         if (anim != 0)
         {
             Math::Vector4f position;
-            const Math::Vector4f *actualPosition = static_cast<const Math::Vector4f *>(anim->GetPosition(&position));
+            const Math::Vector4f *actualPosition = anim->GetPosition(&position);
             result = Math::Vector4f::Distance(origin, *actualPosition);
             if (!skipDistanceScale)
             {

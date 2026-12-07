@@ -523,11 +523,11 @@ void CRoom::Update(float seconds, void *layout)
 }
 
 // FUNCTION: 0x005D2F00
-void CRoom::Load(int index, void *layout, bool background)
+void CRoom::Load(int index, IAreaLayout *layout, bool background)
 {
     if (loadState != 0)
     {
-        ECBase::ECString::Format(&rimName, L"%ls_%i.rim", ((IAreaLayout *)layout)->layoutName.c_str(), roomId);
+        ECBase::ECString::Format(&rimName, L"%ls_%i.rim", layout->layoutName.c_str(), roomId);
         ECResMan::ResMan *mgr = ECResMan::Manager();
         bool loaded = (mgr->GetRimLoadState(&rimName) == 2);
         if (background)
@@ -570,12 +570,12 @@ void CRoom::Load(int index, void *layout, bool background)
             int count = (int)ResetPendingObjects();
             for (int i = 0; i < count; ++i)
             {
-                void *placement = ((EC::ModelPlacementArray *)GetModelPlacements())->GetAt(i);
+                char *placement = ((EC::ModelPlacementArray *)GetModelPlacements())->GetAt(i);
                 GraphicsStructures::GraphicsStructuresManager *gsm =
                     GraphicsStructures::GraphicsStructuresManager::Get();
                 if (modelHandles[i] == 0)
                 {
-                    modelHandles[i] = static_cast<Graphics::IBaseObject *>(gsm->CreateObject(reinterpret_cast<GraphicsStructures::ObjectParams *>((char *)placement + 0xb0)));
+                    modelHandles[i] = static_cast<Graphics::IBaseObject *>(gsm->CreateObject(reinterpret_cast<GraphicsStructures::ObjectParams *>(placement + 0xb0)));
                 }
             }
             modelHandles = 0;
@@ -791,9 +791,9 @@ template __declspec(noinline) void std::vector<GraphicsStructures::Object *>::re
 
 namespace Gff4
 {
-inline __declspec(noinline) float *CopyFloatVector3(float *__restrict dst, const void *base, int offset)
+inline __declspec(noinline) float *CopyFloatVector3(float *__restrict dst, const char *base, int offset)
 {
-    const float *src = reinterpret_cast<const float *>(static_cast<const char *>(base) + offset);
+    const float *src = reinterpret_cast<const float *>(base + offset);
     dst[0] = src[0];
     dst[1] = src[1];
     dst[2] = src[2];
@@ -831,9 +831,9 @@ inline __declspec(noinline) Math::Vector4f *Gff4::StructReader::ReadFloatVector3
 }
 
 // FUNCTION: 0x005D3750
-bool CRoom::LoadRml(const ResRef &filename, void *owner)
+bool CRoom::LoadRml(const ResRef &filename, EC::ChunkManager *owner)
 {
-    EC::ChunkManager *chunks = static_cast<EC::ChunkManager *>(owner);
+    EC::ChunkManager *chunks = owner;
     if (rmlLoaded)
         return true;
     if (!filename.IsNotEmpty())

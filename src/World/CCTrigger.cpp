@@ -148,10 +148,10 @@ static inline Math::Vector4f TriggerScale(const Math::Vector4f &v, float t)
 }
 
 // FUNCTION: 0x00798DE0
-int CCTrigger::GetNearestPointOnOutline(void *point, void *out)
+int CCTrigger::GetNearestPointOnOutline(void *point, Math::Vector4f *out)
 {
     const Math::Vector4f *__restrict query = static_cast<const Math::Vector4f *>(point);
-    Math::Vector4f *result = static_cast<Math::Vector4f *>(out);
+    Math::Vector4f *result = out;
     Math::Vector4f best(0.0f, 0.0f, 0.0f);
     float bestDistance = 10000.0f;
     // Exe quirk: compares against cachedQueryX/Y/Z, which GetNearestPointOnOutline never writes
@@ -488,18 +488,18 @@ void CCTriggerAudioMusicVolume::OnExit(bool controlled)
 // FUNCTION: 0x00799AD0
 int CCTriggerAudioMusicVolume::ReadFields(CResGFF *gff, unsigned int *gffStruct, unsigned int mode)
 {
-    void *structHandle = gffStruct;
-    enterState = ((CResGFF *)gff)->ReadFieldINT((unsigned int *)structHandle, "EnterState", (int *)&gffStruct, 0);
-    exitState = ((CResGFF *)gff)->ReadFieldINT((unsigned int *)structHandle, "ExitState", (int *)&gffStruct, 0);
+    unsigned int *structHandle = gffStruct;
+    enterState = ((CResGFF *)gff)->ReadFieldINT(structHandle, "EnterState", (int *)&gffStruct, 0);
+    exitState = ((CResGFF *)gff)->ReadFieldINT(structHandle, "ExitState", (int *)&gffStruct, 0);
     enterStateDelaySeconds =
-        (float)((CResGFF *)gff)->ReadFieldINT((unsigned int *)structHandle, "EnterStateDelay", (int *)&gffStruct, 0) *
+        (float)((CResGFF *)gff)->ReadFieldINT(structHandle, "EnterStateDelay", (int *)&gffStruct, 0) *
         0.0010000000474974513;
     exitStateDelaySeconds =
-        (float)((CResGFF *)gff)->ReadFieldINT((unsigned int *)structHandle, "ExitStateDelay", (int *)&gffStruct, 0) *
+        (float)((CResGFF *)gff)->ReadFieldINT(structHandle, "ExitStateDelay", (int *)&gffStruct, 0) *
         0.0010000000474974513;
     if (gffStruct != 0)
     {
-        if (CCTrigger::ReadFields(gff, (unsigned int *)structHandle, mode) != 0)
+        if (CCTrigger::ReadFields(gff, structHandle, mode) != 0)
         {
             return 1;
         }
@@ -846,7 +846,7 @@ int CCTriggerAudioVolume::LoadSoundListFromSave(void *blockRef)
 
 // From src/Resources/0x0079A770_Gff4_BlockRef_GetListElementVector3.cpp
 // FUNCTION: 0x0079A770
-void *Gff4::BlockRef::GetListElementVector3(float *out, unsigned int index)
+Math::Vector4f *Gff4::BlockRef::GetListElementVector3(float *out, unsigned int index)
 {
     Gff4::Block *child = 0;
     if (block->FindChild(blockOffset, &child))
@@ -1255,11 +1255,11 @@ void CCTrigger::SetLocation(CCArea *area, const Math::Vector4f *position, int fl
         {
             if (this->AsTriggerAudioVolume() == 0)
             {
-                void *id = (void *)this->CGameObject_data.Get();
+                CCArea *id = (void *)this->CGameObject_data.Get();
                 // pushed through the pointer vector's push_back (0x006F1340, emitted
                 // here): ChunkPool.h's out-of-line vector<unsigned int>::push_back
                 // declaration changes this frame
-                reinterpret_cast<std::vector<CCArea *> *>(&area->triggerAndAreaOfEffectIds)->push_back((CCArea *)id);
+                reinterpret_cast<std::vector<CCArea *> *>(&area->triggerAndAreaOfEffectIds)->push_back(id);
             }
         }
         int handled = this->spawnHandled;

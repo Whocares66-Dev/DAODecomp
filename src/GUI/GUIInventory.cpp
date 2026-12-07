@@ -787,9 +787,9 @@ SmartData::SmartObject *GUI::GUIInventory::Clone()
 }
 
 // The notifiers' token path: the caller's temporary string, passed by address.
-static __forceinline void *TokenPathArg(const ECBase::ECString &path)
+static __forceinline ECBase::ECString *TokenPathArg(const ECBase::ECString &path)
 {
-    return (void *)&path;
+    return &path;
 }
 
 // FUNCTION: 0x007329E0

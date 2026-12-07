@@ -128,9 +128,9 @@ class CNetLayer : public INetLayer
     int PurgeStaleEndpoints();                                   // 0x00A336D0
     int QueueFrame(int connection, int channel, void *frame, unsigned int length,
                    int flags); // 0x00A33370
-    int QueueFragmentedMessage(int target, void *data, unsigned int length,
+    int QueueFragmentedMessage(int target, unsigned char *data, unsigned int length,
                                unsigned int flags); // 0x00A349D0
-    int QueueOutgoingMessage(int target, void *data, unsigned int size,
+    int QueueOutgoingMessage(int target, unsigned char *data, unsigned int size,
                              unsigned int flags); // 0x00A33420
     int SendToEndpoint(int endpointId, void *data, unsigned int length, int kind,
                        int port);                               // 0x00A34730

@@ -30,8 +30,8 @@ class CameraRig
     bool GetCutsceneCameraView(void *outPosition, float *outOrientation,
                                float *outFov);                    // 0x006C2320
     float GetObjectFade(unsigned int objectId);                   // 0x006C2550
-    void *GetOrbitCentre(void *out);                              // 0x006C31A0
-    void *GetOrbitDirection(void *out);                           // 0x006C31F0
+    float *GetOrbitCentre(float *out);                              // 0x006C31A0
+    Math::Vector4f *GetOrbitDirection(Math::Vector4f *out);                           // 0x006C31F0
     float *GetOrbitPlace(float *out);                             // 0x006C3270
     float GetOrbitRadius(CameraRigBehaviour *orbitRecord);        // 0x006C2360
     Math::Vector4f *GetShakeOffset();                                    // 0x006C23E0

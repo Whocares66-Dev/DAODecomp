@@ -575,10 +575,10 @@ void AIMaster::UpdateObjects()
     }
     bool unlimited = g_clientExoApp->GetGameMode() == 9;
     Update(!unlimited);
-    void *area = g_clientExoApp->GetControlledCreatureArea();
+    CCArea *area = g_clientExoApp->GetControlledCreatureArea();
     if (area != 0)
     {
-        ((CCArea *)area)->RebuildCreatureTree();
+        area->RebuildCreatureTree();
     }
     int first;
     int carry = 0;

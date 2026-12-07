@@ -51,7 +51,7 @@ class Shader : public General::Token
     virtual int vf04() = 0;
     // Slots 2..9 are the same on the pixel and vertex shaders.
     virtual D3DDriver::ShaderParameter *GetParameterByName(const ECBase::PoolCharString &name) = 0; // 0x008740A0
-    virtual void SetParameterData(D3DDriver::ShaderParameter *parameter, const void *data, unsigned int size) = 0;
+    virtual void SetParameterData(D3DDriver::ShaderParameter *parameter, const unsigned int *data, unsigned int size) = 0;
     virtual void SetParameterBool(D3DDriver::ShaderParameter *parameter, bool value) = 0;
     virtual void SetParameterMatrix(D3DDriver::ShaderParameter *parameter, const float *data) = 0;
     virtual void SetParameterVector(D3DDriver::ShaderParameter *parameter, const float *data) = 0;

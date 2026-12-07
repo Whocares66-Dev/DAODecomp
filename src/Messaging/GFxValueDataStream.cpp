@@ -10,9 +10,9 @@ int _ftol2_sse();
 
 // From src/Messaging/0x00527080_Messages_GFxValueDataStream_SetValues.cpp
 // FUNCTION: 0x00527080
-void Messages::GFxValueDataStream::SetValues(void *values, unsigned int count)
+void Messages::GFxValueDataStream::SetValues(char *values, unsigned int count)
 {
-    this->values = static_cast<char *>(values);
+    this->values = values;
     this->count = count;
     index = 0;
 }

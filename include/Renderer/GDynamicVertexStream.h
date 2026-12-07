@@ -14,14 +14,14 @@ class GDynamicVertexStream
 {
   public:
     void CopyIndexedTriangles(void *dest, int baseVertex, int stride, int firstIndex, int triangleCount); // 0x00A26810
-    void DrawBitmaps(void *bitmapDescs, int start, int count);                                            // 0x00A26EC0
+    void DrawBitmaps(float *bitmapDescs, int start, int count);                                            // 0x00A26EC0
     void DrawIndexedPrimitive();                                                                          // 0x00A26BE0
     void DrawLineStrip(int lineCount);                                                                    // 0x00A26620
     GDynamicVertexStream();                                                                               // 0x00A26520
     bool Initialize();                                                                                    // 0x00A270E0
     void *LockIndices(int count);                                                                         // 0x00A26720
     void *LockVertices(volatile int count, int stride);                                                   // 0x00A26670
-    bool PrepareIndexedPrimitive(void *drawParams);                                                       // 0x00A26A70
+    bool PrepareIndexedPrimitive(int *drawParams);                                                       // 0x00A26A70
     void ResetSizes();                                                                                    // 0x00A26590
     void SetIndexData(void *indices, int count);                                                          // 0x00A26600
     void SetVertexData(void *vertices, int count, int format);                                            // 0x00A265B0

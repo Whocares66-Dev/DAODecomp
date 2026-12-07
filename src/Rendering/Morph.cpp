@@ -1304,7 +1304,7 @@ void Morph::NodeInfo::Write(Gff4::FlatRef *ref, const ECBase::ECString &name, co
         while (it.valid)
         {
             ECBase::ECString parameterName(*static_cast<const ECBase::ECString *>(names->GetName(vectors.Key(it))));
-            Math::VectorUA4f *value = static_cast<Math::VectorUA4f *>(material->FindVector4Parameter(&parameterName));
+            Math::VectorUA4f *value = material->FindVector4Parameter(&parameterName);
             if (value)
             {
                 // A single vector uses the same list format as an array parameter.
@@ -1676,9 +1676,9 @@ template <> NodeParameters::~StringMap()
 // FUNCTION: 0x00570AA0 StringMap<StringMap<ECBase::ECDynArray<Math::VectorUA4f>,ECBase::ECString>,ECBase::ECString>::Insert
 
 // FUNCTION: 0x00570B30
-void GraphicsStructures::Morph::ApplyMaterialParameters(const void *source)
+void GraphicsStructures::Morph::ApplyMaterialParameters(const GUI::HeadPreset *source)
 {
-    const GUI::HeadPreset *preset = static_cast<const GUI::HeadPreset *>(source);
+    const GUI::HeadPreset *preset = source;
     NodeParameters values(static_cast<const ParameterMap &>(ParameterMap(ParameterArray(0u))));
 
     for (unsigned i = 0; i < preset->values.size(); ++i)
@@ -1800,10 +1800,10 @@ float *GraphicsStructures::SpeedTreeForest::GetModelWorldMatrix()
 }
 
 // Identical 60B body to ::Animation::AddScaledVector3 (0x008110F0) so /OPT:ICF folds them together.
-void Animation::Animation::AddScaledVector3(void *dest, void *vec, float scale)
+void Animation::Animation::AddScaledVector3(Math::Vector4f *dest, Math::Vector4f *vec, float scale)
 {
-    const Math::Vector4f &source = *static_cast<const Math::Vector4f *>(vec);
+    const Math::Vector4f &source = *vec;
     Math::Vector4f scaled(source.x * scale, source.y * scale, source.z * scale);
-    Math::Vector4f *destination = static_cast<Math::Vector4f *>(dest);
+    Math::Vector4f *destination = dest;
     destination->v = _mm_add_ps(destination->v, scaled.v);
 }

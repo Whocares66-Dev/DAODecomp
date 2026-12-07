@@ -33,7 +33,7 @@ void CCArea::ActivateSavingPrevious()
     p.y = 0.0f;
     p.z = 0.0f;
     sceneActive = 1;
-    void *object = (void *)RoomAt(&p);
+    IRoomLayout *object = (void *)RoomAt(&p);
     SetFocusObject(object);
     EC::ChunkManager *cm = chunkManager_658;
     if (cm != 0)

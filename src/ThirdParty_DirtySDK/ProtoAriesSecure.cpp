@@ -29,11 +29,11 @@ int ProtoAriesSecureInit(ProtoAriesSecureState *state, const unsigned char *key)
 }
 
 // FUNCTION: 0x0044EE00
-void ProtoAriesSecureDecrypt(ProtoAriesSecureState *state, void *data, int length)
+void ProtoAriesSecureDecrypt(ProtoAriesSecureState *state, unsigned char *data, int length)
 {
     if (state->enabled != 0)
     {
-        CryptArc4Apply(&state->recv, (unsigned char *)data, length);
+        CryptArc4Apply(&state->recv, data, length);
         state->received = 1;
     }
 }
@@ -79,7 +79,7 @@ int ProtoAriesSecureGrow(ProtoAriesSecureState *secure, int length)
 }
 
 // FUNCTION: 0x0044EF90
-int ProtoAriesSecureSign(ProtoAriesSecureState *secure, const void *message, int capacity)
+int ProtoAriesSecureSign(ProtoAriesSecureState *secure, const char *message, int capacity)
 {
     unsigned int contextWords[sizeof(CryptMD5) / sizeof(unsigned int)];
     CryptMD5 &context = *(CryptMD5 *)contextWords;
@@ -90,7 +90,7 @@ int ProtoAriesSecureSign(ProtoAriesSecureState *secure, const void *message, int
             return -1;
         CryptMD5Init(&context);
         CryptMD5Update(&context, message, length);
-        CryptMD5Final(&context, (char *)message + length, 8);
+        CryptMD5Final(&context, message + length, 8);
     }
     return 0;
 }
