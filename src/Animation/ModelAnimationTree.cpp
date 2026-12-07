@@ -18,10 +18,6 @@ using namespace Animation;
 template __declspec(noinline) void std::vector<Animation::BlendTreeNode>::push_back(const Animation::BlendTreeNode &);
 template __declspec(noinline) std::vector<Animation::ModelAnimationTree::Entry>::~vector();
 
-// Externally defined STL/ECBase specializations (reduces redundant COMDATs).
-template <> void ECBase::ECDynArray<ECBase::ECString>::InsertAt(const ECBase::ECString &, unsigned int);
-template <> void ECBase::ECDynArray<unsigned int>::ReserveIfAboveSize(unsigned int);
-
 static __forceinline unsigned int EntryInlineSize(ModelAnimationTree *t)
 {
     return VC8VectorFirst(t->entries) == 0 ? 0 : (unsigned int)(VC8VectorLast(t->entries) - VC8VectorFirst(t->entries));
