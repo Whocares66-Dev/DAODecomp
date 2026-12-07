@@ -81,7 +81,7 @@ void __cdecl SelectDepthPath();
 
 void __cdecl BindMainRenderTarget(unsigned char flag);
 
-void __cdecl SetRenderTarget(void *, unsigned int);
+void __cdecl SetRenderTarget(Graphics::RenderTarget *view, unsigned int slot);
 
 void ShutdownUmbra();
 

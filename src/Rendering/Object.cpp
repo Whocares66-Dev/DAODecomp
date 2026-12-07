@@ -4850,7 +4850,7 @@ bool GraphicsStructures::Object::HasPhysicsNodes()
 
 namespace GraphicsStructures
 {
-void SetColor(Graphics::IBaseObject *object, void *color);
+void __cdecl SetColor(Graphics::IBaseObject *object, const Math::VectorUA4f *color);
 
 } // namespace GraphicsStructures
 // The world translation is the matrix's last column; the orientation comes
