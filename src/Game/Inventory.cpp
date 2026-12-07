@@ -148,6 +148,8 @@ void Inventory::SaveEmpty(Gff4::BlockRef *saveStruct)
 
 // FUNCTION: 0x0073F820 SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetFromText
 
+// FUNCTION: 0x0073F840 SmartData::Attribute<Backpack *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::HasMember
+
 // FUNCTION: 0x0073F870
 template <> void *SmartData::IndexedPointerMemberLookup<Backpack *>::GetMemberName(Backpack *, unsigned int index)
 {
@@ -173,6 +175,8 @@ template <> void *SmartData::IndexedPointerMemberLookup<PlotItems *>::GetMemberN
 }
 
 // FUNCTION: 0x0073F9E0 SmartData::Attribute<Money *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+
+// FUNCTION: 0x0073FA20 SmartData::Attribute<Backpack *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::FindMember
 
 // FUNCTION: 0x0073FA50 SmartData::Attribute<Backpack *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 
