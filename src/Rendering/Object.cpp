@@ -367,25 +367,25 @@ extern "C" void _ReadWriteBarrier();
 
 namespace GraphicsStructures
 {
-__forceinline void GetExportFootprint(ExportValue &value, unsigned *system, unsigned *other)
+__forceinline void GetExportFootprint(ExportValue &value, int *system, int *other)
 {
     Graphics::MaterialArtVector4f *material = reinterpret_cast<Graphics::MaterialArtVector4f *>(&value);
     switch (value.valueType)
     {
     case 0:
-        material->Graphics::MaterialArtVector4f::GetMemoryFootprint((int *)system, (int *)other);
+        material->Graphics::MaterialArtVector4f::GetMemoryFootprint(system, other);
         _ReadBarrier();
         break;
     case 1:
-        material->Graphics::MaterialArtVector4f::GetMemoryFootprint((int *)system, (int *)other);
+        material->Graphics::MaterialArtVector4f::GetMemoryFootprint(system, other);
         _WriteBarrier();
         break;
     case 2:
-        material->Graphics::MaterialArtVector4f::GetMemoryFootprint((int *)system, (int *)other);
+        material->Graphics::MaterialArtVector4f::GetMemoryFootprint(system, other);
         _ReadWriteBarrier();
         break;
     case 3:
-        material->Graphics::MaterialArtVector4f::GetMemoryFootprint((int *)system, (int *)other);
+        material->Graphics::MaterialArtVector4f::GetMemoryFootprint(system, other);
         break;
     }
 }
@@ -3593,7 +3593,7 @@ void GraphicsStructures::Object::GetMemoryFootprint(int *system, int *other)
     unsigned int *po = (unsigned *)other;
     unsigned int *ps = (unsigned *)system;
     unsigned count;
-    unsigned sys, oth;
+    int sys, oth;
     *ps = 0;
     *po = 0;
     *ps += 0x310;
@@ -3601,7 +3601,7 @@ void GraphicsStructures::Object::GetMemoryFootprint(int *system, int *other)
     *ps += textureVariant.size() * 2;
     if (rootNode != 0)
     {
-        rootNode->GetMemoryFootprint((int *)&sys, (int *)&oth);
+        rootNode->GetMemoryFootprint(&sys, &oth);
         *ps += sys;
         *po += oth;
     }
@@ -3610,14 +3610,14 @@ void GraphicsStructures::Object::GetMemoryFootprint(int *system, int *other)
         _ReadWriteBarrier();
         for (i = 0; i < count; ++i)
         {
-            animationTrees[i]->GetMemoryFootprint((int *)&sys, (int *)&oth);
+            animationTrees[i]->GetMemoryFootprint(&sys, &oth);
             *ps += sys;
             *po += oth;
         }
     }
     if (physicsObject != 0)
     {
-        physicsObject->GetMemoryFootprint((int *)&sys, (int *)&oth);
+        physicsObject->GetMemoryFootprint(&sys, &oth);
         *ps += sys;
         *po += oth;
     }
@@ -3645,14 +3645,14 @@ void GraphicsStructures::Object::GetMemoryFootprint(int *system, int *other)
         _ReadWriteBarrier();
         for (i = 0; i < count; ++i)
         {
-            dependencies[i]->GetMemoryFootprint((int *)&sys, (int *)&oth);
+            dependencies[i]->GetMemoryFootprint(&sys, &oth);
             *ps += sys;
             *po += oth;
         }
     }
     if (triggerSubObject != 0)
     {
-        triggerSubObject->GetMemoryFootprint((int *)&sys, (int *)&oth);
+        triggerSubObject->GetMemoryFootprint(&sys, &oth);
         *ps += sys;
         *po += oth;
     }
