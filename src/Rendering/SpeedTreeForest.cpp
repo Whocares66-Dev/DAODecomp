@@ -171,7 +171,6 @@ extern "C"
 #include "GraphicsStructures/Mesh.h"
 #include "Renderer/SOSMResetInvisibles.h"
 #include "Graphics/IRenderableNode.h"
-#include "MaterialObjectRef.h"
 #include "SpeedTree/DrawFadedInstances.h"
 #include <stddef.h>
 #include "Graphics/MaterialObject.h"
@@ -1534,37 +1533,6 @@ struct __declspec(align(16)) QuatCrossVec
 
 extern ECBase::ECString g_emptyString;
 
-namespace Graphics
-{
-class RenderObject
-{
-  public:
-    virtual void vf0();
-    virtual void vf1();
-    virtual void vf2();
-    virtual void vf3();
-    virtual void vf4();
-    virtual void vf5();
-    virtual MaterialObjectInstance *GetMaterialObjectInstance();
-};
-
-} // namespace Graphics
-
-namespace Renderer
-{
-class RenderObject
-{
-  public:
-    virtual void vf0();
-    virtual void vf1();
-    virtual void vf2();
-    virtual void vf3();
-    virtual void vf4();
-    virtual void vf5();
-    virtual MaterialObjectRef *GetMaterialObjectRef();
-};
-
-} // namespace Renderer
 struct Matrix44
 {
     float m[4][4];
@@ -3527,7 +3495,7 @@ bool GraphicsStructures::SpeedTreeInstance::AttachToPhysicsScene(void *scene)
 namespace GraphicsStructures
 {
 // FUNCTION: 0x00531F10
-void *SpeedTreeForest::GetMaterialInstance()
+Graphics::MaterialObjectInstance *SpeedTreeForest::GetMaterialInstance()
 {
     if (this->modelGroups.size() != 0)
     {

@@ -22,6 +22,7 @@ class VectorUA4f;
 namespace Graphics
 {
 class MaterialObject;
+class Material;
 class MaterialSemantic;
 class MaterialParameterBlock;
 class MaterialPass;
@@ -110,12 +111,16 @@ class MaterialObjectInstance : public IMemoryFootprint
                                     int *otherBytes);           // 0x004F2D80
     virtual bool Render(void *p1, void *p2, int instanceCount); // 0x004F5840
     virtual void VisitResources(void *sink);                    // 0x004F2C50
-    bool SelectSemantic(void *name);
+    ECBase::ECString &GetName();                                                     // 0x004F2710
+    Multithreading::SynchSafePointer<Material> *GetShaderPointer();                  // 0x004F2720
+    int GetMaterialSerial();                                                         // 0x004F2730
+    ECBase::ECDynArray<MaterialSemantic *> *GetSemantics();                          // 0x004F2790
+    bool SelectSemantic(void *name); // 0x004F2750
     void ApplyDeclaredTextures(const ECBase::ECString &infix);      // 0x004F6310
     void ApplyLightmapTexture(const wchar_t *name);                 // 0x004F64C0
     void SetSemanticOverride(void *material, int clearAfterRender); // 0x004F2810
     void SetInstanceOverride(void *instance, int clearAfterRender); // 0x004F2830
-    bool IsValid() const;
+    bool IsValid() const; // 0x004F2800
     MaterialSemantic *GetSemantic() const; // 0x0053CC40 (folded getter of +0xC)
     void *FindMaterialById(int id);        // 0x004F27D0 (its material's semantic by id: FindSemanticById)
     Multithreading::SynchSafePointer<MaterialObject> *GetMaterialObjectHandle(); // 0x006EF100

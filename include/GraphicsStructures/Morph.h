@@ -21,6 +21,7 @@ class WideStringStream;
 namespace Graphics
 {
 class MaterialObject;
+class MaterialObjectInstance;
 class VertexRenderStream;
 } // namespace Graphics
 namespace Gff4
@@ -73,7 +74,7 @@ class Morph : public virtual Multithreading::SynchSafePointerList<Morph>
         }
         virtual void GetMemoryFootprint(int *main, int *other); // 0x005690B0
         void VisitResources(void *visitor);                     // 0x00569110
-        void ApplyMaterialParams(void *material, bool flag);    // 0x005696E0
+        void ApplyMaterialParams(Graphics::MaterialObjectInstance *instance, bool flag);    // 0x005696E0
         void Release(void *manager);                            // 0x00569500 (~Morph passes its manager)
         void Write(Gff4::FlatRef *ref, const ECBase::ECString &name, const NodeTemplates &templates); // 0x0056CEF0
         void WriteXML(WideStringStream *stream,

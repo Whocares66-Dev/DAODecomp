@@ -77,13 +77,10 @@ void GraphicsStructures::ObjectNodeEmitterGroup::RenderPasses(void *a, void *pas
     unsigned count = emitters.size();
     for (unsigned i = 0; i < count; ++i)
     {
-        void *material = emitters[i]->GetMaterialInstance();
+        Graphics::MaterialObjectInstance *material = emitters[i]->GetMaterialInstance();
         if (material != 0)
         {
-            Graphics::MaterialTechnique *t =
-                (Graphics::MaterialTechnique *)((SmartData::Attribute<Graphics::MaterialSemantic *> *)material)
-                    ->Get()
-                    ->GetTechnique();
+            Graphics::MaterialTechnique *t = material->GetSemantic()->GetTechnique();
             void *r = t->GetPass((unsigned)c);
             if (r != 0)
             {
@@ -195,7 +192,7 @@ float *GraphicsStructures::ObjectNodeEmitterGroup::GetWorldMatrix()
     return worldMatrix.Floats();
 }
 
-void *GraphicsStructures::ObjectNodeEmitterGroup::GetMaterialInstance()
+Graphics::MaterialObjectInstance *GraphicsStructures::ObjectNodeEmitterGroup::GetMaterialInstance()
 {
     return materialInstance;
 }

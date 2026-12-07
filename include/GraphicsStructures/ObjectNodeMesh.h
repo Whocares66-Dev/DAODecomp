@@ -50,7 +50,7 @@ class ObjectNodeMesh : public ObjectNode, public Graphics::IRenderableNode, publ
     virtual int GetVertexCount();         // 0x00563790
     virtual float *GetWorldMatrix();      // 0x0055B430
     virtual float *GetModelWorldMatrix(); // 0x005B0EE0
-    virtual void *GetMaterialInstance();  // 0x0055B440
+    virtual Graphics::MaterialObjectInstance *GetMaterialInstance();  // 0x0055B440
     virtual unsigned char slot08();       // 0x0055B450 (byte1C8)
     virtual bool slot0F();                // 0x004137C0
     virtual bool SetVector4ArrayParameter(int name, void *array); // 0x00559F20

@@ -26,7 +26,6 @@
 #include "EclipseGame.h"
 #include "CClientExoApp.h"
 #include "CClientOptions.h"
-#include "MaterialObjectRef.h"
 #include "SpeedTree.h"
 #include "Renderer/ShadowMaps.h"
 #include "Renderer/ShaderParameter.h"
@@ -712,7 +711,7 @@ Renderer::Renderer::Renderer(Graphics::GraphicsDriver *dev, int a2, int a3, int 
                 static_cast<Graphics::MaterialObjectInstance *>(manager->CreateInstance(&s_physicsMaterialName));
             if (physicsDebugMaterial != 0)
             {
-                reinterpret_cast<MaterialObjectRef *>(physicsDebugMaterial)->SelectSemantic(&s_physicsSemanticName);
+                physicsDebugMaterial->SelectSemantic(&s_physicsSemanticName);
             }
             moviePlayer78 = new MoviePlayerInternal(device);
         }

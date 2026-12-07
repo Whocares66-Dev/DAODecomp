@@ -136,7 +136,7 @@ void GraphicsStructures::ObjectNodeMesh::RenderPasses(void *context, void *pass,
 // FUNCTION: 0x00559E10
 bool GraphicsStructures::ObjectNodeMesh::SetColor(void *value)
 {
-    Graphics::MaterialObjectInstance *m = (Graphics::MaterialObjectInstance *)GetMaterialInstance();
+    Graphics::MaterialObjectInstance *m = GetMaterialInstance();
     if (m != 0)
     {
         m->SetParameter(L"color", *(const Math::VectorUA4f *)value, false);
@@ -303,7 +303,7 @@ void GraphicsStructures::ObjectNodeMesh::CreateMaterialInstance(const ECBase::EC
         {
             owner->SetFlagBits(0x10000);
         }
-        void *found = static_cast<Graphics::MaterialObjectInstance *>(GetMaterialInstance())->FindSemantic(L"PSSM");
+        void *found = GetMaterialInstance()->FindSemantic(L"PSSM");
         if (found != 0)
         {
             Graphics::IRenderableNode *r = static_cast<Graphics::IRenderableNode *>(this);
@@ -898,7 +898,7 @@ float *ObjectNodeMesh::GetWorldMatrix()
 }
 
 // FUNCTION: 0x0055B440
-void *ObjectNodeMesh::GetMaterialInstance()
+Graphics::MaterialObjectInstance *ObjectNodeMesh::GetMaterialInstance()
 {
     return materialInstance;
 }

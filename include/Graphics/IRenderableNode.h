@@ -29,6 +29,7 @@ namespace Graphics
 {
 class IBaseObject;
 class IRenderable;
+class MaterialObjectInstance;
 
 class IRenderableNode
 {
@@ -39,7 +40,7 @@ class IRenderableNode
     virtual float *GetModelWorldMatrix() = 0; // 0x005B0EE0 (slot 0x0C)
     virtual void *GetName() = 0;              // 0x10
     virtual void Render(void *context) = 0;   // 0x14
-    virtual void *GetMaterialInstance() = 0;  // 0x0055B440 (slot 0x18)
+    virtual Graphics::MaterialObjectInstance *GetMaterialInstance() = 0;  // 0x0055B440 (slot 0x18)
     virtual int GetKind() = 0;                // 0x1C
     virtual unsigned char slot08();           // 0x20, base: ReturnFalse
     virtual bool SetTintColor(void *color);   // 0x24

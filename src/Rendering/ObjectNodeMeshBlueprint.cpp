@@ -273,7 +273,7 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeMeshBlueprint::Ins
 
         node->CreateMaterialInstance(&materialName);
         Graphics::MaterialObjectInstance *material =
-            static_cast<Graphics::MaterialObjectInstance *>(node->GetMaterialInstance());
+            node->GetMaterialInstance();
         if (material)
         {
             material->ApplyDeclaredTextures(L"");

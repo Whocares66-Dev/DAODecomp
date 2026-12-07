@@ -48,7 +48,7 @@ class SpeedTreeForest : public Graphics::IRenderableNode
     virtual float *GetModelWorldMatrix();                               // override slot 3, not yet matched
     virtual void *GetName();                                            // override slot 4, 0x00533050
     virtual void Render(void *renderContext);                           // override slot 5, 0x005370D0
-    virtual void *GetMaterialInstance();                                // override slot 6, 0x00531F10
+    virtual Graphics::MaterialObjectInstance *GetMaterialInstance();                                // override slot 6, 0x00531F10
     virtual int GetKind();                                              // override slot 7, not yet matched
     virtual unsigned char GetWorldBoundingSphere(Math::Sphere *sphere); // override slot 31, 0x0052CFD0
     virtual ~SpeedTreeForest(); // slot 34, scalar deleting destructor 0x00533340,

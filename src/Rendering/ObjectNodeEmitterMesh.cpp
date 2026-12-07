@@ -621,7 +621,7 @@ float *GraphicsStructures::ObjectNodeEmitter::GetWorldMatrix()
     return worldMatrix.Floats();
 }
 
-void *GraphicsStructures::ObjectNodeEmitter::GetMaterialInstance()
+Graphics::MaterialObjectInstance *GraphicsStructures::ObjectNodeEmitter::GetMaterialInstance()
 {
     return materialInstance;
 }

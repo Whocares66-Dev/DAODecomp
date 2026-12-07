@@ -570,7 +570,7 @@ float *GraphicsStructures::ObjectNodeWeapontrail::GetWorldMatrix()
     return reinterpret_cast<float *>(&worldMatrix);
 }
 
-void *GraphicsStructures::ObjectNodeWeapontrail::GetMaterialInstance()
+Graphics::MaterialObjectInstance *GraphicsStructures::ObjectNodeWeapontrail::GetMaterialInstance()
 {
     return materialInstance;
 }

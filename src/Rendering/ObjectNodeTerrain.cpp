@@ -33,7 +33,6 @@
 #include "Renderer/EclipseUmbraScene.h"
 #include "Renderer/VertexStreamList.h"
 #include "TexManager/TextureManager.h"
-#include "MaterialObjectRef.h"
 #include "ResourceHandle.h"
 #include <new>
 
@@ -118,7 +117,7 @@ void GraphicsStructures::ObjectNodeTerrain::Render(void *context)
 {
     if (mesh.target == 0)
         return;
-    if (!reinterpret_cast<MaterialObjectRef *>(materialInstance)->IsValid())
+    if (!materialInstance->IsValid())
         return;
     materialInstance->Render(GetDrawBatch(), context, instanceCount);
 }
@@ -656,7 +655,7 @@ float *GraphicsStructures::ObjectNodeTerrain::GetWorldMatrix()
     return reinterpret_cast<float *>(&worldMatrix);
 }
 
-void *GraphicsStructures::ObjectNodeTerrain::GetMaterialInstance()
+Graphics::MaterialObjectInstance *GraphicsStructures::ObjectNodeTerrain::GetMaterialInstance()
 {
     return materialInstance;
 }

@@ -693,9 +693,8 @@ void Morph::VisitResources(void *visitor)
 }
 
 // FUNCTION: 0x005696E0
-void Morph::NodeInfo::ApplyMaterialParams(void *materialInstance, bool remove)
+void Morph::NodeInfo::ApplyMaterialParams(Graphics::MaterialObjectInstance *instance, bool remove)
 {
-    Graphics::MaterialObjectInstance *instance = static_cast<Graphics::MaterialObjectInstance *>(materialInstance);
     if (!material || !instance)
         return;
     Graphics::MaterialParameterNames *names = Graphics::MaterialParameterNames::Get();

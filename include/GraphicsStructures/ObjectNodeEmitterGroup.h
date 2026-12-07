@@ -38,7 +38,7 @@ class ObjectNodeEmitterGroup : public ObjectNode, public Graphics::IRenderableNo
     virtual float *GetWorldMatrix();                         // 0x0055B430
     virtual float *GetModelWorldMatrix();                    // 0x005B0EE0
     virtual void Render(void *context);                      // 0x0053D520
-    virtual void *GetMaterialInstance();                     // 0x0055B440
+    virtual Graphics::MaterialObjectInstance *GetMaterialInstance();                     // 0x0055B440
     virtual Graphics::IBaseObject *GetOwnerObject();         // 0x00541610
     virtual void UpdateBonePalette();                        // 0x0053D5A0
     virtual void RenderPasses(void *a, void *pass, void *c); // 0x0053D660

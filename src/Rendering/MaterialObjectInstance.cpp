@@ -24,7 +24,6 @@
 #include "Math/Matrix4x4f.h"
 #include "TexManager/TextureManager.h"
 #include <wchar.h>
-#include "MaterialObjectRef.h"
 #include "Graphics/MaterialState.h"
 #include "Graphics/MaterialStateOverride.h"
 #include "Graphics/MaterialPassStateArray.h"
@@ -177,52 +176,45 @@ template Graphics::MaterialObjectInstance::IParameterValueProvider<
 // FUNCTION: 0x004F26B0 Graphics::MaterialTextureDeclaration::MaterialTextureDeclaration
 
 // FUNCTION: 0x004F2710
-void *MaterialObjectRef::GetName()
+ECBase::ECString &Graphics::MaterialObjectInstance::GetName()
 {
-    Graphics::MaterialObject *p =
-        reinterpret_cast<Multithreading::SynchSafePointer<Graphics::MaterialObject> *>(&unk4)->Get();
-    return const_cast<ECBase::ECString *>(&p->GetName());
+    return const_cast<ECBase::ECString &>(materialObject.Get()->GetName());
 }
 
 // FUNCTION: 0x004F2720
-void *MaterialObjectRef::GetShaderPointer()
+Multithreading::SynchSafePointer<Graphics::Material> *Graphics::MaterialObjectInstance::GetShaderPointer()
 {
-    return reinterpret_cast<Multithreading::SynchSafePointer<Graphics::MaterialObject> *>(&unk4)
-        ->Get()
-        ->GetMaterialHandle();
+    return materialObject.Get()->GetMaterialHandle();
 }
 
 // FUNCTION: 0x004F2730
-void MaterialObjectRef::CallShaderSlot3()
+int Graphics::MaterialObjectInstance::GetMaterialSerial()
 {
-    Graphics::MaterialObject *a =
-        reinterpret_cast<Multithreading::SynchSafePointer<Graphics::MaterialObject> *>(&unk4)->Get();
+    MaterialObject *a = materialObject.Get();
     Multithreading::SynchSafePointer<Graphics::Material> *b = a->GetMaterialHandle();
-    b->Get()->GetSerial();
+    return b->Get()->GetSerial();
 }
 
 // FUNCTION: 0x004F2750
-bool MaterialObjectRef::SelectSemantic(void *name)
+bool Graphics::MaterialObjectInstance::SelectSemantic(void *name)
 {
-    Graphics::MaterialObject *a =
-        reinterpret_cast<Multithreading::SynchSafePointer<Graphics::MaterialObject> *>(&unk4)->Get();
+    MaterialObject *a = materialObject.Get();
     Multithreading::SynchSafePointer<Graphics::Material> *b = a->GetMaterialHandle();
     void *r = b->Get()->FindSemanticByName(name);
     if (r != 0)
     {
-        unkResult = r;
+        semantic = static_cast<MaterialSemantic *>(r);
         return true;
     }
     return false;
 }
 
 // FUNCTION: 0x004F2790
-void MaterialObjectRef::CallShaderSlot4()
+ECBase::ECDynArray<Graphics::MaterialSemantic *> *Graphics::MaterialObjectInstance::GetSemantics()
 {
-    Graphics::MaterialObject *a =
-        reinterpret_cast<Multithreading::SynchSafePointer<Graphics::MaterialObject> *>(&unk4)->Get();
+    MaterialObject *a = materialObject.Get();
     Multithreading::SynchSafePointer<Graphics::Material> *b = a->GetMaterialHandle();
-    b->Get()->GetSemantics();
+    return b->Get()->GetSemantics();
 }
 
 // FUNCTION: 0x004F27B0
@@ -235,18 +227,17 @@ Graphics::MaterialSemantic *Graphics::MaterialObjectInstance::FindSemantic(const
 }
 
 // FUNCTION: 0x004F27D0
-void *MaterialObjectRef::FindMaterialById(int id)
+void *Graphics::MaterialObjectInstance::FindMaterialById(int id)
 {
-    Graphics::MaterialObject *a =
-        reinterpret_cast<Multithreading::SynchSafePointer<Graphics::MaterialObject> *>(&unk4)->Get();
+    MaterialObject *a = materialObject.Get();
     Multithreading::SynchSafePointer<Graphics::Material> *b = a->GetMaterialHandle();
     return b->Get()->FindSemanticById(id);
 }
 
 // FUNCTION: 0x004F2800
-bool MaterialObjectRef::IsValid() const
+bool Graphics::MaterialObjectInstance::IsValid() const
 {
-    return unk4 != 0;
+    return materialObject.target != 0;
 }
 
 // FUNCTION: 0x004F2810
@@ -375,10 +366,7 @@ void *Graphics::MaterialObjectInstance::CreateMatrixProvider(void *value, bool b
 // FUNCTION: 0x004F2B40
 bool Graphics::MaterialObjectInstance::HasSemanticAffinity(int affinity)
 {
-    typedef ECBase::ECDynArray<MaterialSemantic *> *(MaterialObjectRef::*GetSemantics)();
-    // The verified header says void, but the caller consumes the returned vector.
-    GetSemantics get = reinterpret_cast<GetSemantics>(&MaterialObjectRef::CallShaderSlot4);
-    ECBase::ECDynArray<MaterialSemantic *> *semantics = (reinterpret_cast<MaterialObjectRef *>(this)->*get)();
+    ECBase::ECDynArray<MaterialSemantic *> *semantics = GetSemantics();
     for (unsigned i = 0; i < semantics->size(); ++i)
     {
         if ((*semantics)[i]->GetId() == affinity)

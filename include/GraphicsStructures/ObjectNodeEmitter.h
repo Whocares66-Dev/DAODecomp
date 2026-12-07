@@ -83,7 +83,7 @@ class ObjectNodeEmitter : public ObjectNode, public Graphics::IRenderableNode
     virtual int GetVertexCount();                                 // 0x00563790
     virtual float *GetWorldMatrix();                              // 0x0055B430
     virtual float *GetModelWorldMatrix();                         // 0x005B0EE0
-    virtual void *GetMaterialInstance();                          // 0x0055B440
+    virtual Graphics::MaterialObjectInstance *GetMaterialInstance();                          // 0x0055B440
     virtual void SetUserParameters(void *);                       // 0x005413E0
     virtual void GetUserParamName(void *out);                     // 0x0053EE90
     virtual Graphics::IBaseObject *GetOwnerObject();              // 0x00541610

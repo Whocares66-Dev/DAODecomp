@@ -67,7 +67,6 @@ class ObjectNodeCrust;
 #include "Umbra/ReferenceCount.h"
 #include "GraphicsStructures/LightmapRecord.h"
 #include "GraphicsStructures/ObjectNodeEmitterBlueprint.h"
-#include "MaterialObjectRef.h"
 #include "FacialAnimation/FacialAnimationManager.h"
 #include "FacialAnimation/FacialAnimationPlayer.h"
 #include "GraphicsStructures/PhysicsNodeFunctor.h"
@@ -2449,7 +2448,7 @@ void GraphicsStructures::Object::SetLightmapOnMeshNodes(void *textures, const Ma
             continue;
         ObjectNodeMesh *mesh = static_cast<ObjectNodeMesh *>(NodeAt(renderableNodes, i));
         unsigned char has =
-            static_cast<Graphics::MaterialObjectInstance *>(mesh->GetMaterialInstance())->HasTextureParameters();
+            mesh->GetMaterialInstance()->HasTextureParameters();
         if (has && emptyName)
         {
             mesh->OverrideTextures(textures);
@@ -2683,7 +2682,7 @@ void GraphicsStructures::Object::ApplyRemoteMaterial(void *param)
             do
             {
                 Graphics::MaterialObjectInstance *mi =
-                    static_cast<Graphics::MaterialObjectInstance *>(NodeAt(renderableNodes, i)->GetMaterialInstance());
+                    NodeAt(renderableNodes, i)->GetMaterialInstance();
                 if (mi != 0)
                 {
                     bool has = mi->GetMaterialObjectHandle()->Get()->HasTextureParameter(
@@ -2715,7 +2714,7 @@ void GraphicsStructures::Object::RemoveRemoteMaterial(void *material)
         for (unsigned i = 0; i < count; ++i)
         {
             Graphics::MaterialObjectInstance *inst =
-                static_cast<Graphics::MaterialObjectInstance *>(NodeAt(renderableNodes, i)->GetMaterialInstance());
+                NodeAt(renderableNodes, i)->GetMaterialInstance();
             if (inst != 0)
             {
                 bool has = inst->GetMaterialObjectHandle()->Get()->HasTextureParameter(
@@ -3447,7 +3446,7 @@ bool GraphicsStructures::Object::GetTexturedMeshNames(wchar_t *out, unsigned int
             if (NodeAt(renderableNodes, i)->GetKind() == 1)
             {
                 ObjectNodeMesh *mesh = static_cast<ObjectNodeMesh *>(NodeAt(renderableNodes, i));
-                bool hasTex = static_cast<Graphics::MaterialObjectInstance *>(mesh->GetMaterialInstance())
+                bool hasTex = mesh->GetMaterialInstance()
                                   ->HasTextureParameters();
                 if (hasTex)
                 {
@@ -3832,7 +3831,7 @@ void GraphicsStructures::Object::ApplyLightmapRecords(ECBase::ECDynArray<Lightma
             if (node->GetKind() == 1)
             {
                 ObjectNodeMesh *mesh = static_cast<ObjectNodeMesh *>(node);
-                if (static_cast<Graphics::MaterialObjectInstance *>(mesh->GetMaterialInstance())
+                if (mesh->GetMaterialInstance()
                         ->HasTextureParameters())
                 {
                     ECBase::ECString *meshName = mesh->GetMeshName();
@@ -4812,19 +4811,18 @@ void GraphicsStructures::Object::ClearAnimationArrays()
 // From
 // src/Rendering/0x0054CCA0_GraphicsStructures_Object_FindMaterialInstancesByName.cpp
 // FUNCTION: 0x0054CCA0
-ECBase::ECDynArray<unsigned int> GraphicsStructures::Object::FindMaterialInstancesByName(void *name)
+ECBase::ECDynArray<Graphics::MaterialObjectInstance *> GraphicsStructures::Object::FindMaterialInstancesByName(
+    void *name)
 {
-    ECBase::ECDynArray<unsigned int> result;
+    ECBase::ECDynArray<Graphics::MaterialObjectInstance *> result;
     int count = renderableNodes.InlineSize();
     for (int i = 0; i < count; ++i)
     {
         Graphics::IRenderableNode **node = NodePtrAt(renderableNodes, i);
-        unsigned int inst = (unsigned int)(*node)->GetMaterialInstance();
+        Graphics::MaterialObjectInstance *inst = (*node)->GetMaterialInstance();
         if (inst != 0)
         {
-            void *sp = ((MaterialObjectRef *)inst)->GetShaderPointer();
-            Graphics::Material *material =
-                static_cast<Multithreading::SynchSafePointer<Graphics::Material> *>(sp)->Get();
+            Graphics::Material *material = inst->GetShaderPointer()->Get();
             ECBase::ECString *s = material->GetName();
             if (s->EqualsNoCase(*static_cast<ECBase::ECString *>(name)) == true)
             {
@@ -5383,13 +5381,13 @@ void GraphicsStructures::Object::TakeOverFrom(Object *source, bool takePhysics, 
         {
             Graphics::IRenderableNode *sourceNode = sourceNodes[i];
             Graphics::MaterialObjectInstance *sourceMaterial =
-                static_cast<Graphics::MaterialObjectInstance *>(sourceNode->GetMaterialInstance());
+                sourceNode->GetMaterialInstance();
             ECBase::ECString *name = static_cast<ECBase::ECString *>(sourceNode->GetName());
             for (unsigned int j = 0; j < destinationCount; ++j)
             {
                 Graphics::IRenderableNode *destinationNode = destinationNodes[j];
                 Graphics::MaterialObjectInstance *destinationMaterial =
-                    static_cast<Graphics::MaterialObjectInstance *>(destinationNode->GetMaterialInstance());
+                    destinationNode->GetMaterialInstance();
                 if (*name == *static_cast<ECBase::ECString *>(destinationNode->GetName()))
                 {
                     destinationMaterial->CopyParametersFrom(sourceMaterial);

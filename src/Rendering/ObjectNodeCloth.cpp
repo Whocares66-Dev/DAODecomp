@@ -882,7 +882,7 @@ int GraphicsStructures::ObjectNodeCloth::GetPrimitiveCount()
     return count;
 }
 
-void *GraphicsStructures::ObjectNodeCloth::GetMaterialInstance()
+Graphics::MaterialObjectInstance *GraphicsStructures::ObjectNodeCloth::GetMaterialInstance()
 {
     return materialInstance;
 }

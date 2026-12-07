@@ -27,7 +27,7 @@ class ObjectNodeWeapontrail : public GraphicsStructures::ObjectNode, public Grap
     virtual float *GetWorldMatrix();                         // 0x0055B430
     virtual float *GetModelWorldMatrix();                    // 0x005B0EE0
     virtual void Render(void *context);                      // 0x005B1840
-    virtual void *GetMaterialInstance();                     // 0x0055B440
+    virtual Graphics::MaterialObjectInstance *GetMaterialInstance();                     // 0x0055B440
     virtual Graphics::IBaseObject *GetOwnerObject();         // 0x00541610
     virtual void UpdateBonePalette();                        // 0x005B1820
     virtual void RenderPasses(void *context, void *pass,

@@ -55,7 +55,7 @@ static __forceinline int NodeLength(const ECBase::ECString &tree, AnimBase *self
 
 static __forceinline void SetVector4Array(Graphics::IRenderableNode *node, const ECBase::ECString &name, void *values)
 {
-    static_cast<Graphics::MaterialObjectInstance *>(node->GetMaterialInstance())
+    node->GetMaterialInstance()
         ->SetVector4ArrayParameter((ECBase::ECString *)&name, values, false);
 }
 
@@ -531,7 +531,7 @@ bool AnimBase::SetTintMask(void *meshName, void *texture)
             modelLods->currentModel->FindRenderableNodeByName((const ECBase::ECString *)meshName);
         if (node != 0)
         {
-            static_cast<Graphics::MaterialObjectInstance *>(node->GetMaterialInstance())
+            node->GetMaterialInstance()
                 ->SetTextureParameter(L"mml_tTintMask", *textureName);
         }
     }
@@ -2256,7 +2256,7 @@ static __forceinline void SetHeraldryTexture(const ECBase::ECString &name,
                                              void *texture)
 {
     Graphics::IRenderableNode **p = list.At(index);
-    static_cast<Graphics::MaterialObjectInstance *>((*p)->GetMaterialInstance())
+    (*p)->GetMaterialInstance()
         ->SetTextureParameter(name, *static_cast<const ECBase::ECString *>(texture));
 }
 
@@ -2295,7 +2295,7 @@ bool AnimBase::ResetGore()
         {
             Graphics::IRenderableNode *elem = list[i];
             Graphics::MaterialObjectInstance *mo =
-                static_cast<Graphics::MaterialObjectInstance *>(elem->GetMaterialInstance());
+                elem->GetMaterialInstance();
             if (mo != 0)
             {
                 mo->SetTextureParameter(L"mml_tGoreMap", L"Gore_Default");
@@ -2355,7 +2355,7 @@ bool AnimBase::ApplyModelOpacity(void *modelPtr, float opacity, bool flag)
             for (unsigned i = 0; i < count; ++i)
             {
                 Graphics::MaterialObjectInstance *mat =
-                    static_cast<Graphics::MaterialObjectInstance *>(list[i]->GetMaterialInstance());
+                    list[i]->GetMaterialInstance();
                 Graphics::MaterialStateOverride *state = &mat->stateOverride;
                 if (!state->SetMaterialOpacity(4, opacity))
                 {
@@ -2402,7 +2402,7 @@ bool AnimBase::ApplyModelOpacity(void *modelPtr, float opacity, bool flag)
             for (unsigned i = 0; i < count2; ++i)
             {
                 Graphics::MaterialObjectInstance *mat =
-                    static_cast<Graphics::MaterialObjectInstance *>(list[i]->GetMaterialInstance());
+                    list[i]->GetMaterialInstance();
                 mat->stateOverride.End();
                 Graphics::IRenderableNode *node = list[i];
                 unsigned old = node->flags;

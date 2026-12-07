@@ -6,7 +6,6 @@
 #include "Graphics/IRenderableNode.h"
 #include "Graphics/MaterialObjectInstance.h"
 #include "Graphics/MaterialSemantic.h"
-#include "MaterialObjectRef.h"
 #include "Renderer/ADAlways.h"
 #include "Renderer/ADAttributeAffinity.h"
 #include "Renderer/ADClassAffinity.h"
@@ -28,18 +27,6 @@ namespace ShadowMaps
 unsigned int __cdecl GetPartitionMask(int index);
 }
 } // namespace Renderer
-
-class ADNodeBase
-{
-  public:
-    virtual void vslot0();
-    virtual void vslot1();
-    virtual void vslot2();
-    virtual void vslot3();
-    virtual void vslot4();
-    virtual void vslot5();
-    virtual MaterialObjectRef *GetMaterial();
-};
 
 class ADNoShadowCastNode
 {
@@ -93,8 +80,7 @@ struct ADNodeInvisibleShadowCasterNode
 // FUNCTION: 0x0046E290
 bool Renderer::ADClassAffinity::Matches(void *node)
 {
-    Graphics::MaterialObjectInstance *m =
-        (Graphics::MaterialObjectInstance *)((Graphics::IRenderableNode *)node)->GetMaterialInstance();
+    Graphics::MaterialObjectInstance *m = ((Graphics::IRenderableNode *)node)->GetMaterialInstance();
     if (m != 0)
     {
         if ((m->GetCategories() & mask) != 0)
@@ -147,7 +133,7 @@ bool Renderer::ADAttributeAffinity::vf08()
 // FUNCTION: 0x0046E320
 bool Renderer::ADMaterialNameAffinity::Matches(void *node)
 {
-    char r = ((ECBase::ECString *)((ADNodeBase *)node)->GetMaterial()->GetName())->EqualsNoCase(name);
+    char r = ((Graphics::IRenderableNode *)node)->GetMaterialInstance()->GetName().EqualsNoCase(name);
     if (r == 1)
         return true;
     return false;
@@ -156,8 +142,7 @@ bool Renderer::ADMaterialNameAffinity::Matches(void *node)
 // FUNCTION: 0x0046E350
 bool Renderer::ADSemanticNameAffinity::Matches(void *node)
 {
-    Graphics::MaterialObjectInstance *m =
-        (Graphics::MaterialObjectInstance *)((Graphics::IRenderableNode *)node)->GetMaterialInstance();
+    Graphics::MaterialObjectInstance *m = ((Graphics::IRenderableNode *)node)->GetMaterialInstance();
     if (m->GetSemantic()->GetId() == unk4)
         return true;
     return false;
@@ -167,16 +152,14 @@ bool Renderer::ADSemanticNameAffinity::Matches(void *node)
 bool Renderer::ADIncludesSemanticAffinity::Matches(void *node)
 {
     bool result = false;
-    MaterialObjectRef *ref = ((ADNodeBase *)node)->GetMaterial();
+    Graphics::MaterialObjectInstance *ref = ((Graphics::IRenderableNode *)node)->GetMaterialInstance();
     if (ref != 0)
     {
-        typedef int (MaterialObjectRef::*SlotQuery)();
-        SlotQuery query = reinterpret_cast<SlotQuery>(&MaterialObjectRef::CallShaderSlot3);
-        int v = (ref->*query)();
+        int v = ref->GetMaterialSerial();
         if (v != cachedSlot)
         {
             cachedSlot = v;
-            cachedResult = ((Graphics::MaterialObjectInstance *)ref)->HasSemanticAffinity(affinity);
+            cachedResult = ref->HasSemanticAffinity(affinity);
         }
         result = cachedResult;
     }

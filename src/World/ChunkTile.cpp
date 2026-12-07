@@ -613,10 +613,10 @@ void ChunkTile::SetModelOpacity(void *model, float opacity, bool depthBias)
             do
             {
                 Graphics::IRenderableNode *node = (Graphics::IRenderableNode *)*NodeAt(nodes, index);
-                Graphics::MaterialObjectInstance *mi = (Graphics::MaterialObjectInstance *)node->GetMaterialInstance();
+                Graphics::MaterialObjectInstance *mi = node->GetMaterialInstance();
                 if (mi != 0 && node->GetKind() == 1)
                 {
-                    mi = (Graphics::MaterialObjectInstance *)node->GetMaterialInstance();
+                    mi = node->GetMaterialInstance();
                     Graphics::MaterialStateOverride *mso = &mi->stateOverride;
                     if (!mso->SetMaterialOpacity(5, opacity))
                     {
@@ -659,10 +659,10 @@ void ChunkTile::SetModelOpacity(void *model, float opacity, bool depthBias)
             do
             {
                 Graphics::IRenderableNode *node = (Graphics::IRenderableNode *)*NodeAt(nodes, i);
-                Graphics::MaterialObjectInstance *mi = (Graphics::MaterialObjectInstance *)node->GetMaterialInstance();
+                Graphics::MaterialObjectInstance *mi = node->GetMaterialInstance();
                 if (mi != 0 && node->GetKind() == 1)
                 {
-                    mi = (Graphics::MaterialObjectInstance *)node->GetMaterialInstance();
+                    mi = node->GetMaterialInstance();
                     Graphics::MaterialStateOverride *mso = &mi->stateOverride;
                     if (mso->mode == 5)
                     {

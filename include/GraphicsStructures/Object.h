@@ -158,7 +158,7 @@ class Object : public Graphics::IAnimatable,
                                                                          // 0x40, folded: lea eax,[ecx+0x40],
                                                                          // &blueprint)
     virtual void FindMaterialInstanceFromRoot(void *argument);           // slot 44, 0x00542660
-    virtual ECBase::ECDynArray<unsigned int> FindMaterialInstancesByName(void *name); // slot 45, 0x0054CCA0
+    virtual ECBase::ECDynArray<Graphics::MaterialObjectInstance *> FindMaterialInstancesByName(void *name); // slot 45, 0x0054CCA0
     virtual void ShowBoundsBox(bool show,
                                Graphics::ISceneInstance *scene);     // slot 46, 0x00545830
     virtual ECBase::ECDynArray<Object *> *GetBoundingShapeObjects(); // slot 47, 0x0054CE30 (returns

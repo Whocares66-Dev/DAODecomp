@@ -2706,14 +2706,14 @@ void __cdecl ApplyFacialHairColor(void *creature, void *model, void *name, void 
         static_cast<const ECBase::ECString *>(name));
     if (node != 0)
     {
-        void *v = static_cast<Graphics::MaterialObjectInstance *>(node->GetMaterialInstance())
+        void *v = node->GetMaterialInstance()
                       ->GetVector4Parameter((void *)&s_facialHairColourParamName);
         if (v != 0)
         {
             ((Math::VectorUA4f *)v)->Math::VectorUA4f::VectorUA4f(&static_cast<TintBlock *>(block)->Colour(3));
             return;
         }
-        static_cast<Graphics::MaterialObjectInstance *>(node->GetMaterialInstance())
+        node->GetMaterialInstance()
             ->SetParameter(s_facialHairColourParamName, static_cast<TintBlock *>(block)->Colour(3), false);
     }
 }
@@ -7286,7 +7286,7 @@ void __cdecl ApplyTattooTintParameters(AnimBase *model, const ECBase::ECString *
     if (node != 0)
     {
         ECBase::ECDynArray<Math::VectorUA4f> *arr = static_cast<ECBase::ECDynArray<Math::VectorUA4f> *>(
-            static_cast<Graphics::MaterialObjectInstance *>(node->GetMaterialInstance())
+            node->GetMaterialInstance()
                 ->GetVector4ArrayParameter(&s_tattooParametersParamName));
         if (arr != 0 && arr->RawFirst() != 0)
         {
@@ -9465,7 +9465,7 @@ bool CCCreature::ReapplyGoreThreshold(CAppearance *app)
                     for (int i = 0; i < count; ++i)
                     {
                         Graphics::MaterialObjectInstance *mo =
-                            static_cast<Graphics::MaterialObjectInstance *>(nodes[i]->GetMaterialInstance());
+                            nodes[i]->GetMaterialInstance();
                         if (mo != 0)
                         {
                             float gore = app->ForScript_GetCreatureGoreLevel();
@@ -9494,7 +9494,7 @@ static __forceinline void ApplyModelGoreToNodes(Graphics::IBaseObject *object, f
     {
         Graphics::IRenderableNode *node = nodes[i];
         Graphics::MaterialObjectInstance *mo =
-            static_cast<Graphics::MaterialObjectInstance *>(node->GetMaterialInstance());
+            node->GetMaterialInstance();
         if (mo != 0)
             SetModelGoreParameter(mo, L"mml_fGoreThreshold", goreLevel);
     }
@@ -11231,8 +11231,7 @@ void __cdecl CCCreature::CopyNeckTintToBody(CAppearance *appearance, AnimBase *a
             if (node != 0)
             {
                 ECBase::ECDynArray<Math::VectorUA4f> *value =
-                    (ECBase::ECDynArray<Math::VectorUA4f> *)((Graphics::MaterialObjectInstance *)
-                                                                 node->GetMaterialInstance())
+                    (ECBase::ECDynArray<Math::VectorUA4f> *)(node->GetMaterialInstance())
                         ->GetVector4ArrayParameter(&CCCreature::s_tintMaskColoursParamName);
                 if (value != 0)
                 {
@@ -11241,8 +11240,7 @@ void __cdecl CCCreature::CopyNeckTintToBody(CAppearance *appearance, AnimBase *a
                 else
                 {
                     ECBase::ECDynArray<Math::VectorUA4f> *defVal =
-                        (ECBase::ECDynArray<Math::VectorUA4f> *)((Graphics::MaterialObjectInstance *)
-                                                                     node->GetMaterialInstance())
+                        (ECBase::ECDynArray<Math::VectorUA4f> *)(node->GetMaterialInstance())
                             ->GetMaterialObject()
                             ->Get()
                             ->FindVector4ArrayParameter(&CCCreature::s_tintMaskColoursParamName);
@@ -11251,7 +11249,7 @@ void __cdecl CCCreature::CopyNeckTintToBody(CAppearance *appearance, AnimBase *a
                         ECBase::ECDynArray<Math::VectorUA4f> tmp(0);
                         tmp = *defVal;
                         CopyTintBlockToTintMaskColors(&tmp, tintBlock);
-                        ((Graphics::MaterialObjectInstance *)node->GetMaterialInstance())
+                        node->GetMaterialInstance()
                             ->SetVector4ArrayParameter(&CCCreature::s_tintMaskColoursParamName, &tmp, false);
                     }
                 }
