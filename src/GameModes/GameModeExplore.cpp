@@ -839,7 +839,7 @@ void *SetQuickslotMessage::Create()
 }
 
 // FUNCTION: 0x0070B1A0
-int __cdecl World::CompareHitsByCameraDistance(const Math::Vector4f *a, const Math::Vector4f *b)
+int __cdecl World::CompareHitsByCameraDistance(const void *a, const void *b)
 {
     Graphics::ISceneInstance *scene = g_graphics->GetCurrentScene();
     Graphics::ICamera *camera = scene->GetCamera();
@@ -861,10 +861,10 @@ int __cdecl World::CompareHitsByCameraDistance(const Math::Vector4f *a, const Ma
         position.z = 0.0f;
         camera->GetPosition(&position.x);
         Vec4Pod delta1;
-        delta1.v = _mm_sub_ps(a->v, position.v);
+        delta1.v = _mm_sub_ps(static_cast<const Math::Vector4f *>(a)->v, position.v);
         float d1 = delta1.y * delta1.y + delta1.x * delta1.x + delta1.z * delta1.z;
         Vec4Pod delta2;
-        delta2.v = _mm_sub_ps(b->v, position.v);
+        delta2.v = _mm_sub_ps(static_cast<const Math::Vector4f *>(b)->v, position.v);
         float d2 = delta2.y * delta2.y + delta2.x * delta2.x + delta2.z * delta2.z;
         if (d1 < d2)
         {
@@ -3436,7 +3436,7 @@ bool GameModeExplore::HandleMessage(const PerformAbilityOnSelectedTargetMessage 
             v.y = zero;
             v.z = zero;
             UseAbility(ability, g_abilityTargeting.caster, g_abilityTargeting.item, target->CGameObject_data.Get(),
-                       (int)&v);
+                       &v);
             return true;
         }
         if (g_abilityTargeting.scriptRequest != 0)

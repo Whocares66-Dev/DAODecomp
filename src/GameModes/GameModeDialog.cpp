@@ -1601,7 +1601,7 @@ void GameModeDialog::AddResponse(int reply_index)
 
 // A list element's reference, built in place as the call's temporary.
 static __forceinline void ReadListStruct(Gff4::StructReader *out, Gff4::FileHeader *image, unsigned int size,
-                                         int offset, char * type)
+                                         int offset, unsigned int type)
 {
     Gff4::GenericRef ref;
     ref.block = (Gff4::Block *)image;
