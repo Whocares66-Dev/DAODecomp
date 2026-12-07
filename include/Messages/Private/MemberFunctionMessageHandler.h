@@ -17,6 +17,8 @@
 #pragma pop_macro("HandleMessage")
 #include <Messages/Private/MessageHandler.h>
 #include "Messages/MessageReceiver.h"
+#include "Messages/GameMessage.h"
+#include "MessageRegistry.h"
 
 #pragma pointers_to_members(full_generality, multiple_inheritance)
 
@@ -558,3 +560,30 @@ bool MemberFunctionMessageHandler<Receiver, MessageType, Handler>::Handle(void *
 }
 } // namespace Private
 } // namespace Messages
+
+template <class Receiver, class MessageType, bool (Receiver::*Handler)(const MessageType &)>
+void MessageRegistry::RegisterHandler()
+{
+    typedef Messages::Private::MemberFunctionMessageHandler<Receiver, MessageType, Handler> HandlerType;
+    HandlerType *h = (HandlerType *)::operator new(0x10);
+    if (h != 0)
+    {
+        h->HandlerType::MemberFunctionMessageHandler();
+        h->SetHandlerFn(static_cast<bool (Receiver::*)(const MessageType &)>(Handler));
+    }
+    else
+    {
+        h = 0;
+    }
+    if ((MessageType::GetType::s_guard & 1) == 0)
+    {
+        MessageType::GetType::s_guard |= 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard |= 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        MessageType::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    Register(Receiver::StaticClassInfo(), &MessageType::s_classInfo, h);
+}

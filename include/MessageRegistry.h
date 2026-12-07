@@ -54,4 +54,8 @@ class MessageRegistry
     void Post(const Messages::PostedMessage &message); // 0x004D8C60: appends to posted deque
     void DeliverPosted();
     void Register(Messages::ClassInfo *receiverClass, Messages::ClassInfo *messageClass, RegistryHandler *handler);
+
+    // Registers `Handler` of receiver class `Receiver` for `MessageType` (defined in
+    // Messages/Private/MemberFunctionMessageHandler.h).
+    template <class Receiver, class MessageType, bool (Receiver::*Handler)(const MessageType &)> void RegisterHandler();
 };
