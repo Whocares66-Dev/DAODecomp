@@ -9,8 +9,6 @@ extern Renderer::RenderContext g_viewState;
 
 #include "Math/Vector3f.h"
 
-__declspec(align(16)) extern const float g_zeroMatrix4x4[16];
-
 // From src/Rendering/0x00465F20_Renderer_RenderContext_GetViewMatrix.cpp
 // FUNCTION: 0x00465F20
 int *Renderer::RenderContext::GetViewMatrix()
@@ -155,5 +153,3 @@ namespace Endian
 {
 void SwapUInt32Array(void *data, unsigned int count);
 }
-
-__declspec(align(16)) extern const float g_zeroMatrix4x4[16] = {};
