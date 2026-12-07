@@ -354,8 +354,8 @@ int ::Renderer::ThreadedGraphicsDriver::GetMaxAnisotropy()
     if (ring != 0)
     {
         ring->writeCursor = ring;
-        ring->readCursor = ring;
-        ring->bufferEnd = ring->commandBuffer + sizeof(ring->commandBuffer);
+        ring->readCursor = ring->commandBuffer;
+        ring->bufferEnd = ring->commandBuffer + sizeof(ring->commandBuffer) / sizeof(unsigned int);
         ring->freeBytes = 0x600000;
         ring->pendingCommands = 0;
     }
