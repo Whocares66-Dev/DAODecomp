@@ -253,7 +253,7 @@ void ScriptVariableNames::RegisterWellKnown()
 
 // The executable uses a void initializer with the key in ECX.
 // FUNCTION: 0x004E8750
-__declspec(noinline) void ScriptVariableKey::Init(void *tableArg, wchar_t *name, int modeArg)
+void ScriptVariableKey::Init(void *tableArg, wchar_t *name, int modeArg)
 {
     ScriptVariableKey *key = this;
     int length = wcslen(name);
