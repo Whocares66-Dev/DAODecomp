@@ -529,7 +529,7 @@ struct __declspec(align(16)) AlignedPoint
     Vector3 point;
     inline explicit AlignedPoint(Vector3 &source)
     {
-        point.CopyXYZ(&source);
+        point.CopyXYZ(&source.x);
     }
 };
 
