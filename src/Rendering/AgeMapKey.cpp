@@ -40,11 +40,23 @@ class NxShape;
 #include "GraphicsStructures/EmitterParameters.h"
 #include "Quaternion.h"
 #include <intrin.h>
+#include "GraphicsStructures/Array.h"
+namespace GraphicsStructures
+{
+// Called out of line here; the bodies live in the units that emit them.
+template <> Array<Vector3>::~Array() throw();
+template <> Array<Vector3f>::~Array() throw();
+template <> void Array<Vector3f>::SetCapacity(unsigned int n);
+template <> void Array<Vector3f>::SetSize(unsigned int n);
+template <> Array<Math::Vector4f>::Array(unsigned int initialCapacity);
+template <> Array<Math::Vector4f>::~Array();
+template <> void Array<Math::Vector4f>::SetCapacity(unsigned int n);
+template <> Math::Vector4f &Array<Math::Vector4f>::operator[](unsigned int index);
+} // namespace GraphicsStructures
 #include "GraphicsStructures/SpawnVolumeMesh.h"
 #include "Math/Vector4f.h"
 #include "GraphicsStructures/SpawnVolume.h"
 #include <vector>
-#include "GraphicsStructures/Array.h"
 #include "GraphicsStructures/TriangleIndices16.h"
 #include "Graphics/GraphicsDriver.h"
 #include "ECBase/ECDynArray.h"
@@ -70,11 +82,8 @@ __declspec(selectany) GraphicsStructures::TriangleIndices16
 
 namespace GraphicsStructures
 {
-// FUNCTION: 0x0053DD20
-template <> inline __declspec(noinline) Vector3 &Array<Vector3>::operator[](unsigned int index)
-{
-    return data[index];
-}
+// FUNCTION: 0x0053DD20 GraphicsStructures::Array<Vector3>::operator[]
+template __declspec(noinline) Vector3 &Array<Vector3>::operator[](unsigned int);
 
 } // namespace GraphicsStructures
 
@@ -759,14 +768,6 @@ void GraphicsStructures::ObjectNodeEmitter::RemoveAt(unsigned int index,
     }
     array->SetSize(n);
 }
-
-namespace GraphicsStructures
-{
-template <> Array<Vector3>::~Array() throw();
-
-template <> Array<Vector3f>::~Array() throw();
-
-} // namespace GraphicsStructures
 
 namespace
 {

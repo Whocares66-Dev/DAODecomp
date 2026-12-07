@@ -225,14 +225,6 @@ bool GraphicsStructures::ObjectNodeEmitter::UnlockSplatBuffer()
     return splatObject->vertexPool->Unlock();
 }
 
-namespace GraphicsStructures
-{
-template <> Array<Vector3>::~Array() throw();
-
-template <> Array<Vector3f>::~Array() throw();
-
-} // namespace GraphicsStructures
-
 namespace
 {
 __forceinline Vector3f Scaled(const Vector3f &axis, float factor)
@@ -287,12 +279,9 @@ void GraphicsStructures::ObjectNodeEmitter::FadeIn()
     }
 }
 
-// FUNCTION: 0x0053DD10
-template <>
-GraphicsStructures::Splat &GraphicsStructures::Array<GraphicsStructures::Splat>::operator[](unsigned int index)
-{
-    return data[index];
-}
+// FUNCTION: 0x0053DD10 GraphicsStructures::Array<GraphicsStructures::Splat>::operator[]
+template __declspec(noinline) GraphicsStructures::Splat &GraphicsStructures::Array<
+    GraphicsStructures::Splat>::operator[](unsigned int);
 
 // The header's inline UnitZW, emitted here out of line.
 // FUNCTION: 0x0053DD30 Math::Vector4f::UnitZW

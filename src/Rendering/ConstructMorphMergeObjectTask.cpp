@@ -1,6 +1,15 @@
 // Graphics structures tasks and resource management (0x00572810..0x0057B5A0).
 
 #include "PCH/GraphicsPCH.h"
+#include "GraphicsStructures/Array.h"
+
+namespace GraphicsStructures
+{
+template <> Array<Math::Vector4f>::Array(unsigned int initialCapacity);
+template <> Array<Math::Vector4f>::~Array();
+template <> void Array<Math::Vector4f>::SetCapacity(unsigned int n);
+template <> Math::Vector4f &Array<Math::Vector4f>::operator[](unsigned int index);
+} // namespace GraphicsStructures
 #include "GraphicsStructures/ConstructObjectTask.h"
 #include "GraphicsStructures/DependencyList.h"
 #include "Multithreading/Event.h"

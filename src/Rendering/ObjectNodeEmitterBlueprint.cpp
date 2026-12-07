@@ -555,13 +555,6 @@ inline __declspec(noinline) Math::Vector4f *Vector3::Normalized(Math::Vector4f *
 
 namespace GraphicsStructures
 {
-template <> Array<Math::Vector4f>::~Array() throw();
-
-template <> inline __declspec(noinline) Math::Vector4f &Array<Math::Vector4f>::operator[](unsigned int index)
-{
-    return data[index];
-}
-
 static __forceinline void CrossEdges(Math::Vector4f &faceOrVertexNormal, const Math::Vector4f &edgeCB,
                                      const Math::Vector4f &edgeAB)
 {
