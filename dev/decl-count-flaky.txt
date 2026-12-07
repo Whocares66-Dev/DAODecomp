@@ -7,6 +7,7 @@
 # See dev/linking.md (section 2) and dev/compiler_tips.md.
 
 0x00557590  GraphicsStructures::BuildPrimitiveBlueprint  # 4-byte load swap in first loop (mov edx,[esp+0x68] / mov edi,[esp+0x18]) triggered by any member count change in ECString.h
+0x005D1290  IAreaLayout::Load  # two independent stack loads ([esp+0x1c]/[esp+0x20]) swap at +0x672 (4 bytes); flipped when ECDynArray lost its invented s_default2 member (the original has one default per instantiation)
 0x00588A60  GraphicsStructures::MorphNodeXMLBuilder::ReadNode  # two independent stack loads ([esp+0x24]/[esp+0x28]) swap after GetListReaderById (3 bytes) when GraphicsDriver.h names Array<T> specializations; the typed LoadMeshFromXFile is the original declaration
 0x0093BF20  GASGlobalContext::GASGlobalContext  # tie between GFC_REFCOUNT_KEY1/KEY2 for edi in the new-expressions after +0x133 (46 bytes); outcome is a function of declaration number mod 64 (dev/linking.md)
 0x009700C0  GFxButtonCharacter::GFxButtonCharacter  # one independent load (mov esi,[esp+0x30]) scheduled 4 bytes later; set by the declaration number of GFxButtonCharacter.h's symbols mod 64 (dev/linking.md)
