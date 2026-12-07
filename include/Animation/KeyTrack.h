@@ -77,12 +77,12 @@ class Animation
     float *GetNeutralFloat();                                  // 0x00810E90
     void AccumulateWeightedVector4(void *accum, void *sample, float *totalWeight,
                                    float weight);              // 0x00810F40
-    void AddScaledVector4(void *dest, Math::Vector4f *vec, float scale); // 0x00810FE0
+    void AddScaledVector4(void *dest, void *vec, float scale); // 0x00810FE0
     void AccumulateWeightedVector3(void *accum, void *sample, float *totalWeight,
                                    float weight); // 0x00811030
     void *AccumulateWeightedRotation(void *accum, void *quat, float *totalWeight,
                                      float weight); // 0x00811130
-    void ComposeAdditiveRotation(void *dest, Quaternion *quat,
+    void ComposeAdditiveRotation(void *dest, void *quat,
                                  float weight); // 0x008111E0
     float *GetNeutralVector3();                 // 0x00811270
     float *GetNeutralVector4();                 // 0x008112A0

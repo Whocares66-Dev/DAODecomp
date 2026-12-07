@@ -60,7 +60,7 @@ class StructReader
         : image((FileHeader *)base), imageSize(size), typeIndex(type), dataPtr((char *)data)
     {
     }
-    StructReader(void *base, unsigned int size, unsigned int type, char *data); // 0x004D50E0
+    StructReader(void *base, unsigned int size, unsigned int type, void *data); // 0x004D50E0
     StructReader(unsigned int size, unsigned int type, unsigned int base, unsigned int data)
     {
         imageSize = size;

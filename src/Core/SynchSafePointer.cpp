@@ -388,7 +388,7 @@ SynchSafePointer<Graphics::MaterialShader> &SynchSafePointer<Graphics::MaterialS
 // Type-erased holders (SynchSafePointer<int>, SynchSafePointer<void>, SynchSafePointer<::ObjectNode>)
 // point to targets in the +0x04 vbptr family (Texture, Morph, AnimationTree, ObjectBlueprint, etc.),
 // all of which resolve their virtual SynchSafePointerListBase identically to Graphics::Texture.
-static inline Graphics::Texture *AsErasedTarget(Graphics::Texture *object)
+static inline Graphics::Texture *AsErasedTarget(void *object)
 {
     return object;
 }

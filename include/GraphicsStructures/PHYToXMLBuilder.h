@@ -8,7 +8,6 @@
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
 #include "GraphicsStructures/PHYBuilder.h"
-struct IUnknown;
 struct IXMLDOMDocument;
 struct IXMLDOMNode;
 struct IXMLDOMElement;
@@ -200,7 +199,7 @@ class PHYToXMLBuilder : public GraphicsStructures::PHYBuilder
     __declspec(noinline) bool SetAttribute(void *element, const wchar_t *name, const wchar_t *value);
     __declspec(noinline) const wchar_t *FormatVec3(const float *v);
     __declspec(noinline) const wchar_t *FormatVec4(const float *v);
-    __declspec(noinline) void PushNode(IUnknown *element);
+    __declspec(noinline) void PushNode(void *element);
     __declspec(noinline) int PopNode();
     PHYToXMLBuilder();
     IXMLDOMDocument *obj4;             // +0x4

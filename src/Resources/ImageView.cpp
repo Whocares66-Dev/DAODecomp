@@ -17,8 +17,8 @@ namespace Gff4
 } // namespace Gff4
 
 // FUNCTION: 0x004D50E0
-Gff4::StructReader::StructReader(void *base, unsigned int size, unsigned int type, char *data)
-    : image(static_cast<FileHeader *>(base)), imageSize(size), typeIndex(type), dataPtr(data)
+Gff4::StructReader::StructReader(void *base, unsigned int size, unsigned int type, void *data)
+    : image(static_cast<FileHeader *>(base)), imageSize(size), typeIndex(type), dataPtr(static_cast<char *>(data))
 {
     if (dataPtr > reinterpret_cast<char *>(image) + size || dataPtr <= reinterpret_cast<char *>(image))
     {

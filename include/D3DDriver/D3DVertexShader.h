@@ -18,7 +18,7 @@ class ShaderConstant;
 #ifndef __D3DX9CORE_H__
 struct ID3DXBuffer : IUnknown
 {
-    virtual unsigned long *__stdcall GetBufferPointer();
+    virtual void *__stdcall GetBufferPointer();
     virtual unsigned long __stdcall GetBufferSize();
 };
 #endif
@@ -52,7 +52,7 @@ class D3DVertexShader : public Graphics::VertexShader, private D3DResetable
     D3DVertexShader(const unsigned long *, IDirect3DDevice9 *, D3DGraphicsDriver *);
     virtual ~D3DVertexShader();
     virtual ShaderParameter *GetParameterByName(const ECBase::PoolCharString &);
-    virtual void SetParameterData(ShaderParameter *, const unsigned int *, unsigned int);
+    virtual void SetParameterData(ShaderParameter *, const void *, unsigned int);
     virtual void SetParameterBool(ShaderParameter *, bool);
     virtual void SetParameterMatrix(ShaderParameter *, const float *);
     virtual void SetParameterVector(ShaderParameter *, const float *);
@@ -63,9 +63,9 @@ class D3DVertexShader : public Graphics::VertexShader, private D3DResetable
     virtual ECBase::ECDynArray<ShaderConstant> *GetConstants();
     virtual void OnDeviceReset(IDirect3DDevice9 *);
     virtual void OnDeviceLost(int);
-    void SetFloatConstant(ShaderParameter *, const unsigned int *, unsigned int);
-    void SetIntConstant(ShaderParameter *, const unsigned int *, unsigned int);
-    void SetBoolConstant(ShaderParameter *, const unsigned int *, unsigned int);
+    void SetFloatConstant(ShaderParameter *, const void *, unsigned int);
+    void SetIntConstant(ShaderParameter *, const void *, unsigned int);
+    void SetBoolConstant(ShaderParameter *, const void *, unsigned int);
 
     ID3DXBuffer *compiledBytecode;
     IDirect3DVertexShader9 *shader;

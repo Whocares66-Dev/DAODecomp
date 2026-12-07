@@ -14,7 +14,7 @@ class GDynamicVertexStream
 {
   public:
     void CopyIndexedTriangles(void *dest, int baseVertex, int stride, int firstIndex, int triangleCount); // 0x00A26810
-    void DrawBitmaps(float *bitmapDescs, int start, int count);                                            // 0x00A26EC0
+    void DrawBitmaps(void *bitmapDescs, int start, int count);                                            // 0x00A26EC0
     void DrawIndexedPrimitive();                                                                          // 0x00A26BE0
     void DrawLineStrip(int lineCount);                                                                    // 0x00A26620
     GDynamicVertexStream();                                                                               // 0x00A26520

@@ -1096,9 +1096,9 @@ void GraphicsStructures::SpeedTreeInstance::SetLod(float lod)
 }
 
 // FUNCTION: 0x0052CE50
-__declspec(noinline) void GraphicsStructures::SpeedTreeInstance::WriteBillboardLod(float *vertices)
+__declspec(noinline) void GraphicsStructures::SpeedTreeInstance::WriteBillboardLod(void *vertices)
 {
-    float *v = vertices;
+    float *v = static_cast<float *>(vertices);
     v[0x1C / 4] = billboardFade;
     v[0x6C / 4] = billboardFade;
     v[0xBC / 4] = billboardFade;
@@ -3301,7 +3301,7 @@ void GraphicsStructures::SpeedTreeInstance::SetScale(float s)
 // From
 // src/Rendering/0x005318E0_GraphicsStructures_SpeedTreeInstance_BuildBillboardData.cpp
 // FUNCTION: 0x005318E0
-void GraphicsStructures::SpeedTreeInstance::BuildBillboardData(Math::VectorUA4f *out, unsigned short id)
+void GraphicsStructures::SpeedTreeInstance::BuildBillboardData(void *out, unsigned short id)
 {
     billboardId = id;
     model->FillBillboardInstance(this, out);
@@ -4282,7 +4282,7 @@ void SpeedTreeModel::WriteVertices(char *destBuffer, const CSpeedTreeRT::SGeomet
         {
             break;
         }
-        const char *source;
+        const void *source;
         unsigned int size;
         switch (ElementAt(*geom, e).usage)
         {

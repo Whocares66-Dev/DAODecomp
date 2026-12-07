@@ -12,9 +12,9 @@ class StringHandlePair
     struct ResourceStorage
     {
         Resource *resource;
-        static __forceinline void Construct(const Resources &other, Resources *storage)
+        static __forceinline void Construct(const Resources &other, void *storage)
         {
-            storage->Resources::Resources(other);
+            reinterpret_cast<Resources *>(storage)->Resources::Resources(other);
         }
         __forceinline ResourceStorage(const Resources &other)
         {

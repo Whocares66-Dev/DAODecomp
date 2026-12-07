@@ -30,7 +30,7 @@ class EffectsHolder
     unsigned int GetEffectsFlags();
     static void __cdecl AddEffectListField(Gff4::Template *, void *);
     static void __cdecl AddEffectList(Gff4::Template *, void *); // 0x0079F1E0
-    void CollectMatchingEffects(EffectIndices *, int, int, int, int, int);
+    void CollectMatchingEffects(void *, int, int, int, int, int);
     void CollectEffects(void *, EffectMatcherVector *, bool);
     void GetAbilityEffects(void *);
     unsigned char notify;

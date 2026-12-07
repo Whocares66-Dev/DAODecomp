@@ -83,7 +83,7 @@ LoadVFXTask::~LoadVFXTask()
 }
 
 // FUNCTION: 0x0079D410
-bool VfxManager::AddEffectToScene(CCObject *effect, Graphics::IBaseObject *ownerInterface)
+bool VfxManager::AddEffectToScene(void *effect, Graphics::IBaseObject *ownerInterface)
 {
     void *scene = g_graphics->GetCurrentScene();
     if (ownerInterface != 0)
@@ -119,7 +119,7 @@ bool VfxManager::AddEffectToScene(CCObject *effect, Graphics::IBaseObject *owner
     }
     if (scene != 0)
     {
-        effect->AddToScene(scene);
+        static_cast<CCObject *>(effect)->AddToScene(scene);
         return true;
     }
     return false;
@@ -186,7 +186,7 @@ bool VfxManager::SyncEffectToOwner(CCVisualEffect *effect)
 }
 
 // FUNCTION: 0x0079D690
-bool VfxManager::AttachToOwnerModel(CCObject *effect, unsigned int ownerId, Graphics::IBaseObject *ownerModel)
+bool VfxManager::AttachToOwnerModel(void *effect, unsigned int ownerId, Graphics::IBaseObject *ownerModel)
 {
     CCObject *owner = g_clientExoApp->GetObjectById(ownerId);
     if (owner != 0)
@@ -198,7 +198,7 @@ bool VfxManager::AttachToOwnerModel(CCObject *effect, unsigned int ownerId, Grap
         }
         if (model != 0)
         {
-            CCObject *effectObject = effect;
+            CCObject *effectObject = static_cast<CCObject *>(effect);
             __assume(effectObject != 0);
             AnimBase *animation = static_cast<SEffectsHolder *>(effectObject)->GetAnimation();
             Graphics::IBaseObject *effectModel = animation->modelLods->currentModel;
