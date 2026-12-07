@@ -474,8 +474,8 @@ void SaveLoadProxy::ReadMetaTimePlayed(Gff4::StructReader reader, void *dest)
     unsigned int local_14;
     Gff4::TemplateView local_10;
     local_14 = 0;
-    void *field = reader.GetTemplateView(&local_10)->FindFieldById(Gff4::FieldId::SavegameMetaTimePlayed);
-    int seconds = reader.ReadDword((unsigned int *)field, &local_14);
+    Gff4::Field *field = reader.GetTemplateView(&local_10)->FindFieldById(Gff4::FieldId::SavegameMetaTimePlayed);
+    int seconds = reader.ReadDword(field, &local_14);
     DateTimeLocalization::FormatElapsedTime(seconds, (ECBase::ECString *)dest);
 }
 
@@ -550,7 +550,7 @@ void SaveLoadProxy::ReadMetaClass(Gff4::StructReader reader, void *destLocString
     LocString *d;
     d = LocString().CopyTo((LocString *)destLocString);
     destLocString = 0;
-    void *field = reader.GetTemplateView(&buf)->FindFieldById(Gff4::FieldId::SavegameMetaClass);
+    Gff4::Field *field = reader.GetTemplateView(&buf)->FindFieldById(Gff4::FieldId::SavegameMetaClass);
     unsigned int value = reader.ReadDword(field, (unsigned int *)&destLocString);
     unsigned int *id = outClassId;
     *id = value;
@@ -611,18 +611,18 @@ void HeroInfo::ReadMetaBackground(Gff4::StructReader reader, LocString *dest)
     LocString *out = LocString().CopyTo(dest);
     char buffer[4];
     *(unsigned int *)buffer = 0;
-    void *field;
+    Gff4::Field *field;
     {
         Gff4::TemplateView view;
-        field = ((Gff4::TemplateView *)reader.GetTemplateView(&view))->FindFieldById(0x41a5);
+        field = reader.GetTemplateView(&view)->FindFieldById(0x41a5);
     }
-    int id1 = reader.ReadDword((unsigned int *)field, (unsigned int *)buffer);
+    int id1 = reader.ReadDword(field, (unsigned int *)buffer);
     *(unsigned int *)buffer = 0;
     {
         Gff4::TemplateView view;
-        field = ((Gff4::TemplateView *)reader.GetTemplateView(&view))->FindFieldById(0x41a6);
+        field = reader.GetTemplateView(&view)->FindFieldById(0x41a6);
     }
-    int rowId = reader.ReadDword((unsigned int *)field, (unsigned int *)buffer);
+    int rowId = reader.ReadDword(field, (unsigned int *)buffer);
     C2DASource *t1 = (C2DASource *)g_rules->gdaStore->FindTable(5);
     C2DASource *t2 = (C2DASource *)g_rules->gdaStore->FindTable(0xd2);
     if (t1 != 0 && t2 != 0)

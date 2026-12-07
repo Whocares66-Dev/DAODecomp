@@ -3200,9 +3200,8 @@ static __forceinline void CopyTargetWeight(GUI::GUIPaperdoll *doll, const ECBase
 }
 
 // Inline variant used by LoadHeadPresetFile (0x00809F50).
-static __forceinline Gff4::ListReader ReadPaperdollList(Gff4::StructReader *reader, void *valueRef)
+static __forceinline Gff4::ListReader ReadPaperdollList(Gff4::StructReader *reader, Gff4::Field *field)
 {
-    const Gff4::Field *field = static_cast<const Gff4::Field *>(valueRef);
     if (field)
     {
         int fieldOffset = field->offset;
@@ -3796,16 +3795,16 @@ void GUI::GUIPaperdoll::LoadHeadPresetByName(const ECBase::ECString *key)
 }
 
 // Matches 0x00456990 (86B) for external callers (e.g. MapTrail.cpp) of the by-value overload.
-Gff4::ListReader Gff4::StructReader::ReadList(void *valueRef)
+Gff4::ListReader Gff4::StructReader::ReadList(Gff4::Field *valueRef)
 {
     Gff4::ListReader out;
     if (valueRef != 0)
     {
-        int listOffset = *(const int *)(dataPtr + static_cast<const Gff4::Field *>(valueRef)->offset);
+        int listOffset = *(const int *)(dataPtr + valueRef->offset);
         if (listOffset != -1)
         {
             unsigned int elementType =
-                static_cast<unsigned short>(static_cast<const Gff4::Field *>(valueRef)->typeWord);
+                static_cast<unsigned short>(valueRef->typeWord);
             _ReadBarrier();
             Gff4::ImageHeader *img = this->image;
             unsigned int size = imageSize;

@@ -22,12 +22,6 @@ __forceinline Math::Vector4f AddKeyVectors(const Math::Vector4f &left, const Mat
     return sum;
 }
 
-struct GobListPointer
-{
-    char *data;
-    unsigned int offset;
-};
-
 __forceinline Vector3 *AsVector3(float *p)
 {
     return reinterpret_cast<Vector3 *>(p);
@@ -163,7 +157,7 @@ bool AnimClip::GetGobRotation(int timeMs, Quaternion *out)
     {
         union {
             Gff4::TemplateView templateView;
-            GobListPointer listPointer;
+            Gff4::StructReader::ListPointer listPointer;
         };
         Gff4::StructReader root;
         Gff4::ListReader list;
@@ -173,7 +167,7 @@ bool AnimClip::GetGobRotation(int timeMs, Quaternion *out)
         };
     } locals;
     Gff4::StructReader *sr = static_cast<Gff4::StructReader *>(GetRootStructReader(&locals.root));
-    void *field = sr->GetTemplateView(&locals.templateView)->FindFieldById(0xfa5);
+    Gff4::Field *field = sr->GetTemplateView(&locals.templateView)->FindFieldById(0xfa5);
     sr->ReadList(&locals.list, field);
 
     unsigned int i = 0;
@@ -235,9 +229,9 @@ bool AnimClip::GetGobTranslation(int timeMs, Vector3 *out)
                 continue;
         }
 
-        GobListPointer keys;
+        Gff4::StructReader::ListPointer keys;
         {
-            GobListPointer listPointer;
+            Gff4::StructReader::ListPointer listPointer;
             Gff4::TemplateView trackView;
             track.MakeListReader(&listPointer, track.GetTemplateView(&trackView)->FindFieldById(0xfa4));
             if (!listPointer.data || listPointer.offset == ~0u)
@@ -330,7 +324,7 @@ int AnimClip::GetLengthMs()
     Gff4::StructReader local20;
     Gff4::TemplateView local10;
     Gff4::StructReader *reader = static_cast<Gff4::StructReader *>(GetRootStructReader(&local20));
-    void *field = reader->GetTemplateView(&local10)->FindFieldById(0xfa9);
+    Gff4::Field *field = reader->GetTemplateView(&local10)->FindFieldById(0xfa9);
     return (int)(reader->ReadFloat(field, &local24) * 1000.0);
 }
 
@@ -341,7 +335,7 @@ bool AnimClip::HasGobAnim()
     Gff4::StructReader local_20;
     Gff4::TemplateView local_10;
     Gff4::StructReader *r = static_cast<Gff4::StructReader *>(GetRootStructReader(&local_20));
-    void *field = r->GetTemplateView(&local_10)->FindFieldById(0xfa8);
+    Gff4::Field *field = r->GetTemplateView(&local_10)->FindFieldById(0xfa8);
     unsigned char v = r->ReadByte(field, &local_21);
     return v != 0;
 }

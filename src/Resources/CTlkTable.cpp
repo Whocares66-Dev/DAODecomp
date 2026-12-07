@@ -88,7 +88,7 @@ void *RimUnloadedMessage::GetType()
 }
 
 // FUNCTION: 0x004E4300
-inline __declspec(noinline) unsigned Gff4::StructReader::ReadDword(void *field, unsigned *value)
+inline __declspec(noinline) unsigned Gff4::StructReader::ReadDword(Field *field, unsigned *value)
 {
     if (field)
     {
@@ -96,7 +96,7 @@ inline __declspec(noinline) unsigned Gff4::StructReader::ReadDword(void *field, 
         StructReader *s = this;
         ImageHeader *image = s->GetQword_0x0(&buf)->data;
         char *data = reinterpret_cast<char *>(image) + image->dataBase;
-        return ReadDwordAt(data, static_cast<Field *>(field)->offset + static_cast<unsigned int>(dataPtr - data));
+        return ReadDwordAt(data, field->offset + static_cast<unsigned int>(dataPtr - data));
     }
     return *value;
 }

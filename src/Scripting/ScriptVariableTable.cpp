@@ -1291,10 +1291,9 @@ void ScriptVariableTable::ReadFromListField17000(Gff4::StructReader *r, int crea
                     Gff4::TemplateView tv2;
                     Gff4::TemplateView tv1;
                     unsigned int tw;
-                    void *f1 = e.GetTemplateView(&tv1)->FindFieldById(Gff4::FieldId::ScriptVarTableType);
+                    Gff4::Field *f1 = e.GetTemplateView(&tv1)->FindFieldById(Gff4::FieldId::ScriptVarTableType);
                     unsigned char kind = e.ReadByte(f1, &def);
-                    Gff4::Field *f = static_cast<Gff4::Field *>(
-                        e.GetTemplateView(&tv2)->FindFieldById(Gff4::FieldId::ScriptVarTableValue));
+                    Gff4::Field *f = e.GetTemplateView(&tv2)->FindFieldById(Gff4::FieldId::ScriptVarTableValue);
                     unsigned int ty = *e.GetFieldTypeWord(&tw, f);
                     value.ref.offset = e.GetFieldRawDword(f);
                     value.ref.block = reinterpret_cast<Gff4::ValueBlock *>(e.image);

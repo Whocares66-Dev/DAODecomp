@@ -36,7 +36,7 @@ extern const unsigned char g_keySizeByTarget[12] = {0x00, 0x12, 0x06, 0x08, 0x0A
 static __forceinline double ReadDoubleAt(Gff4::StructReader *reader, int index, double def)
 {
     Gff4::TemplateView view;
-    void *field = reader->GetTemplateView(&view)->GetFieldByIndex(index);
+    Gff4::Field *field = reader->GetTemplateView(&view)->GetFieldByIndex(index);
     return reader->ReadDouble(field, &def);
 }
 
@@ -131,8 +131,8 @@ unsigned int Clip::EventKey::GetTarget()
         Gff4::TemplateView view;
     } lookup;
     lookup.defaultValue = 0;
-    void *field = GetTemplateView(&lookup.view)->GetFieldByIndex(2);
-    return ReadDword(static_cast<unsigned int *>(field), &lookup.defaultValue);
+    Gff4::Field *field = GetTemplateView(&lookup.view)->GetFieldByIndex(2);
+    return ReadDword(field, &lookup.defaultValue);
 }
 
 namespace
@@ -183,7 +183,7 @@ struct SampledEvent
         key.imageSize = element.imageSize;
         key.typeIndex = element.typeIndex;
         key.dataPtr = element.dataPtr;
-        void *field = key.GetTemplateView(&lookup.view)->GetFieldByIndex(0);
+        Gff4::Field *field = key.GetTemplateView(&lookup.view)->GetFieldByIndex(0);
         time = key.ReadDouble(field, &time);
     }
 

@@ -204,14 +204,14 @@ bool M2DA::GetBoolByRowId(int rowId, unsigned int columnHash, unsigned char *out
 
 // From src/Resources/0x004EBF00_Gff4_StructReader_ReadWString.cpp
 // FUNCTION: 0x004EBF00
-ECBase::ECString Gff4::StructReader::ReadWString(void *field, const ECBase::ECString &defaultText)
+ECBase::ECString Gff4::StructReader::ReadWString(Field *field, const ECBase::ECString &defaultText)
 {
     if (field != 0)
     {
         ImageView local;
         ImageHeader *q = GetQword_0x0(&local)->data;
         char *base = (char *)q + q->dataBase;
-        int off = ((Field *)field)->offset + (int)dataPtr - (int)base;
+        int off = field->offset + (int)dataPtr - (int)base;
         return Gff4::ReadWString(base, off);
     }
     return defaultText;
@@ -219,14 +219,14 @@ ECBase::ECString Gff4::StructReader::ReadWString(void *field, const ECBase::ECSt
 
 // From src/Resources/0x004EBF70_Gff4_StructReader_ReadFloat.cpp
 // FUNCTION: 0x004EBF70
-float Gff4::StructReader::ReadFloat(void *field, float *defaultValue)
+float Gff4::StructReader::ReadFloat(Field *field, float *defaultValue)
 {
     if (field != 0)
     {
         ImageView local;
         ImageHeader *obj = GetQword_0x0(&local)->data;
         int base = obj->dataBase + (int)obj;
-        int off = (int)dataPtr + ((Field *)field)->offset - base;
+        int off = (int)dataPtr + field->offset - base;
         return Gff4::ReadFloat((void *)base, off);
     }
     return *defaultValue;
@@ -234,7 +234,7 @@ float Gff4::StructReader::ReadFloat(void *field, float *defaultValue)
 
 // From src/Resources/0x004EBFC0_Gff4_StructReader_ReadByte.cpp
 // FUNCTION: 0x004EBFC0
-unsigned char Gff4::StructReader::ReadByte(void *field, unsigned char *defaultValue)
+unsigned char Gff4::StructReader::ReadByte(Field *field, unsigned char *defaultValue)
 {
     if (field != 0)
     {
@@ -242,7 +242,7 @@ unsigned char Gff4::StructReader::ReadByte(void *field, unsigned char *defaultVa
         StructReader *s = this;
         ImageView *q = s->GetQword_0x0(&buf);
         int b = q->data->dataBase + (int)q->data;
-        return Gff4::ReadByte((void *)b, ((int *)field)[2] + (int)dataPtr - b);
+        return Gff4::ReadByte((void *)b, field->offset + (int)dataPtr - b);
     }
     return *defaultValue;
 }

@@ -90,14 +90,14 @@ using GraphicsStructures::PHYLoader;
 // From src/Physics/0x0058B9A0_GraphicsStructures_PHYLoader_PHYLoader.cpp
 
 // Keep the standalone getter visible so VC8 can reuse the fallback slot between fields.
-inline __declspec(noinline) void *Gff4::StructReader::ReadStringPtr(void *field, void *fallback)
+inline __declspec(noinline) void *Gff4::StructReader::ReadStringPtr(Gff4::Field *field, void *fallback)
 {
     if (field)
     {
         Gff4::ImageView imageWords;
         Gff4::ImageHeader *header = GetQword_0x0(&imageWords)->data;
         char *base = reinterpret_cast<char *>(header) + header->dataBase;
-        return Gff4::ReadStringPtrAt(base, (dataPtr + static_cast<Gff4::Field *>(field)->offset) - base);
+        return Gff4::ReadStringPtrAt(base, (dataPtr + field->offset) - base);
     }
     return *static_cast<void **>(fallback);
 }
@@ -160,7 +160,7 @@ void *__cdecl ReadFloatVector4At(void *out, void *data, int offset)
 
 // From src/Resources/0x00589D00_Gff4_StructReader_ReadFloatVector4.cpp
 // FUNCTION: 0x00589D00
-void *Gff4::StructReader::ReadFloatVector4(void *out, void *field, void *defaultValue)
+void *Gff4::StructReader::ReadFloatVector4(void *out, Field *field, void *defaultValue)
 {
     if (field != 0)
     {
@@ -168,7 +168,7 @@ void *Gff4::StructReader::ReadFloatVector4(void *out, void *field, void *default
         Gff4::ImageHeader *p = GetQword_0x0(&buf)->data;
         char *base = reinterpret_cast<char *>(p);
         void *data = base + p->dataBase;
-        int offset = ((Field *)field)->offset + (int)dataPtr - (int)data;
+        int offset = field->offset + (int)dataPtr - (int)data;
         ReadFloatVector4At(out, data, offset);
         return out;
     }
@@ -357,14 +357,14 @@ namespace
 __forceinline unsigned int ReadUIntInl(Gff4::StructReader *r, unsigned int id, unsigned int def)
 {
     Gff4::TemplateView view;
-    void *f = r->GetTemplateView(&view)->FindFieldById(id);
+    Gff4::Field *f = r->GetTemplateView(&view)->FindFieldById(id);
     return r->ReadDword(f, &def);
 }
 
 __forceinline float ReadFloatInl(Gff4::StructReader *r, unsigned int id, const float &def)
 {
     Gff4::TemplateView view;
-    void *f = r->GetTemplateView(&view)->FindFieldById(id);
+    Gff4::Field *f = r->GetTemplateView(&view)->FindFieldById(id);
     return r->ReadFloat(f, const_cast<float *>(&def));
 }
 
@@ -457,7 +457,7 @@ void GraphicsStructures::PHYLoader::ReadPHYJoint(Gff4::StructReader *reader)
     {
         unsigned char collDef = 1;
         Gff4::TemplateView view;
-        void *f = reader->GetTemplateView(&view)->FindFieldById(0x17c9);
+        Gff4::Field *f = reader->GetTemplateView(&view)->FindFieldById(0x17c9);
         unsigned char collide = reader->ReadByte(f, &collDef);
         part->SetJointCollisionEnabled(collide != 0);
     }
@@ -837,7 +837,7 @@ bool GraphicsStructures::PHYLoader::ReadPHYRoot(Gff4::StructReader *reader)
     {
         state.volume = 0.0f;
         Gff4::TemplateView view;
-        void *field = reader->GetTemplateView(&view)->FindFieldById(0x185d);
+        Gff4::Field *field = reader->GetTemplateView(&view)->FindFieldById(0x185d);
         state.volume = reader->ReadFloat(field, &state.volume);
         part->SetObjectVolume(state.volume);
     }

@@ -467,11 +467,9 @@ void RIMTreeManager::RequestLoad(RIMTree *tree)
     }
 }
 
-inline __declspec(noinline) void *Gff4::StructReader::MakeListReader(void *out, void *valueRef)
+inline __declspec(noinline) Gff4::StructReader::ListPointer *Gff4::StructReader::MakeListReader(ListPointer *list, Field *field)
 {
     ImageView local;
-    Field *field = static_cast<Field *>(valueRef);
-    ListPointer *list = static_cast<ListPointer *>(out);
     if (field != 0)
     {
         unsigned int offset = *reinterpret_cast<unsigned int *>(dataPtr + field->offset);
@@ -481,12 +479,12 @@ inline __declspec(noinline) void *Gff4::StructReader::MakeListReader(void *out, 
             char *data = reinterpret_cast<char *>(header) + header->dataBase;
             list->offset = offset;
             list->data = data;
-            return out;
+            return list;
         }
     }
     list->data = 0;
     list->offset = ~0u;
-    return out;
+    return list;
 }
 
 // The executable calls the out-of-line resize at 0x00616F20.

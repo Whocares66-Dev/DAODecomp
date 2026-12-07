@@ -100,7 +100,7 @@ int AnimBase::ClipEventsEntry::GetEventTimeMs(int eventId)
             do
             {
                 local_30 = list->GetStructElement(i);
-                void *field = local_30.GetTemplateView().GetFieldByIndex(1);
+                Gff4::Field *field = local_30.GetTemplateView().GetFieldByIndex(1);
                 int id = local_30.ReadDword(field, &local_38.u[0]);
                 if (id == eventId)
                 {

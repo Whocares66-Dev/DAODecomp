@@ -1421,19 +1421,19 @@ bool __stdcall SaveGame::IsSupportedVersion(void *data, unsigned int size)
     if (root.dataPtr == 0)
         goto fail;
     {
-        void *fld = root.GetTemplateView(&tv)->FindFieldById(Gff4::FieldId::SavegameVersion);
-        Gff4::StructReader section = root.GetStructField(static_cast<Gff4::Field *>(fld));
+        Gff4::Field *fld = root.GetTemplateView(&tv)->FindFieldById(Gff4::FieldId::SavegameVersion);
+        Gff4::StructReader section = root.GetStructField(fld);
         if (section.dataPtr == 0)
             goto fail;
         {
             data = (void *)minVer;
-            void *f1 = section.GetTemplateView(&tv)->FindFieldById(Gff4::FieldId::SavegameBuildNumber);
-            minVer = section.ReadDword((unsigned int *)f1, (unsigned int *)&data);
+            Gff4::Field *f1 = section.GetTemplateView(&tv)->FindFieldById(Gff4::FieldId::SavegameBuildNumber);
+            minVer = section.ReadDword(f1, (unsigned int *)&data);
             data = (void *)0xffffffff;
-            void *f2 = section.GetTemplateView(&tv)->FindFieldById(Gff4::FieldId::SavegameSaveVersionInternal);
-            int r2 = section.ReadDword((unsigned int *)f2, (unsigned int *)&data);
+            Gff4::Field *f2 = section.GetTemplateView(&tv)->FindFieldById(Gff4::FieldId::SavegameSaveVersionInternal);
+            int r2 = section.ReadDword(f2, (unsigned int *)&data);
             *(unsigned char *)&data = 0;
-            void *f3 = section.GetTemplateView(&tv)->FindFieldById(Gff4::FieldId::SavegameCheatUsed);
+            Gff4::Field *f3 = section.GetTemplateView(&tv)->FindFieldById(Gff4::FieldId::SavegameCheatUsed);
             section.ReadByte(f3, (unsigned char *)&data);
             if (r2 == -1)
                 goto fail;
