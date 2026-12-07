@@ -91,7 +91,7 @@ class CCModule : public CGameObject, public CResIFO
     int Load();                                                     // 0x00605430
     int OnGameLoaded();                                             // 0x005FE900
     void OpenCampaignCif(const ECBase::ECString &name);             // 0x00603090
-    void PreloadCifResources(ECBase::ECString *name);                           // 0x00602780
+    void PreloadCifResources(const ECBase::ECString *name);                           // 0x00602780
     bool ReadFromSave();                                            // 0x005FF8B0
     void ReadRimTreesFromCifs(Gff4::StructReader *reader);                        // 0x005FF100
     void ReadScriptVariablesFromCifs();                             // 0x005FF010

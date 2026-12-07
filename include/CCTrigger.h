@@ -60,7 +60,7 @@ class CCTrigger : public CCObject
     void GetBoundingBox(float *minX, float *minY, float *maxX,
                         float *maxY);      // 0x00799010
     static void *__cdecl Create(int type); // 0x0067A690
-    static void __cdecl DefineSaveStruct(void *templ,
+    static void __cdecl DefineSaveStruct(Gff4::Template *templ,
                                          void *registry);   // 0x0079B840
     static void __cdecl RegisterSaveStruct(void *registry); // 0x0079BA40
     static int s_saveTemplate;                              // 0x00C3899C

@@ -155,7 +155,7 @@ float *__cdecl ToNxVec3FromVector4(float *dst, const float *vector4);
 
 NxMat34 __cdecl ToNxMat34(const float *src);
 
-void *__cdecl FromNxMat34(void *outMatrix, float *nxMat34);
+void *__cdecl FromNxMat34(void *outMatrix, void *nxMat34);
 
 } // namespace Physics
 
@@ -206,7 +206,7 @@ float *__cdecl ToNxVec3FromDoubles(float *dst, const double *src);
 
 NxVec3 __cdecl ToNxVec3(const float *src);
 
-void *__cdecl FromNxControllerShapeHit(MyHitOut *out, const NxControllerShapeHit *hit);
+void *__cdecl FromNxControllerShapeHit(void *out, const NxControllerShapeHit *hit);
 
 } // namespace Physics
 
@@ -474,9 +474,9 @@ NxMeshData __cdecl Physics::CopyNamedDesc(const void *src)
 }
 
 // FUNCTION: 0x00837970
-void *__cdecl Physics::FromNxControllerShapeHit(MyHitOut *outRaw, const NxControllerShapeHit *hit)
+void *__cdecl Physics::FromNxControllerShapeHit(void *outRaw, const NxControllerShapeHit *hit)
 {
-    MyHitOut *out = outRaw;
+    MyHitOut *out = static_cast<MyHitOut *>(outRaw);
     unsigned int *__restrict puVar5 = (unsigned int *)hit->controller->getUserData();
     out->worldPos.Zero();
     out->worldNormal.Zero();

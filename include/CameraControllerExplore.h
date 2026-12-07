@@ -58,7 +58,7 @@ class CameraControllerExplore : public CameraControllerBase
     Math::Vector4f *GetFocusOffset(Math::Vector4f *out);    // 0x0076EBB0
     float GetRoofCutoffHeight();                            // 0x0076FD30
     float GetViewBlend(int towardTactical);                 // 0x0076EAB0
-    bool IsHostileTargetInCentre(CCObject *leader,
+    bool IsHostileTargetInCentre(CCCreature *leader,
                                  PartyMembers *party); // 0x00770A10
     bool IsTacticalViewClear(bool wide);               // 0x0076F380
     bool PanClearsLevel(const Math::Vector4f *pos);    // 0x0076F420
@@ -66,7 +66,7 @@ class CameraControllerExplore : public CameraControllerBase
     void SetPitchFromZoom();                           // 0x0076F550
     void SetPitchLockForView();                        // 0x0076EA90
     void StepFocusEase(float dt, CCObject *target);    // 0x0076FB60
-    void TacticalStep(float dt, CCObject *target,
+    void TacticalStep(float dt, CCCreature *target,
                       PartyMembers *party); // 0x00771060
     void UpdateCollisionMode();             // 0x0076F0B0
     void UpdateFieldOfView();               // 0x0076F120
@@ -80,7 +80,7 @@ class CameraControllerExplore : public CameraControllerBase
     bool PartyInView(CCObject *obj, PartyMembers *party,
                      Math::Vector4f *offset);                     // 0x00770230
     void PullToParty(float dt, bool inView, PartyMembers *party); // 0x0076FDD0
-    void KeepInView(CCObject *leader, PartyMembers *party);       // 0x00770BB0
+    void KeepInView(CCCreature *leader, PartyMembers *party);       // 0x00770BB0
 
     struct PanInput
     {

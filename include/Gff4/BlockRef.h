@@ -148,7 +148,7 @@ class BlockRef
     float GetListElementFloat(unsigned int index);               // 0x00A5B2D0
     void SetListElementVector3(unsigned int index,
                                const float *vec3);               // 0x00799C30
-    Math::Vector4f *GetListElementVector3(float *out, unsigned int index); // 0x0079A770
+    void *GetListElementVector3(float *out, unsigned int index); // 0x0079A770
     void SetListElementVector4(unsigned int index,
                                const float *vec4);            // 0x00A5A960
     Quaternion GetListElementQuaternion(unsigned int index); // 0x00A5B330

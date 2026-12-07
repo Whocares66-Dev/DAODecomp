@@ -18,7 +18,7 @@ class Path : public PathBase
     unsigned char farGoal;
     bool wide; // copied into the search environment's bool (Setup 0x00A4D8E0)
     int GetPointCount();
-    float *GetWaypoint(int);
+    Vector3 *GetWaypoint(int);
     void SetWaypoint(float *, int);
     Math::Vector4f *GetBarredPosition();
     void RemoveWaypoint(int);

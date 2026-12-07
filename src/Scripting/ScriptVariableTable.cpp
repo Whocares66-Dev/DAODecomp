@@ -515,7 +515,7 @@ void ScriptVariableTable::WriteValueField(ScriptVariable *volatile record, Gff4:
     {
     case 1: {
         record = (ScriptVariable *)rec->value;
-        saveStruct->SetInt32(Gff4::FieldId::ScriptVarTableValue, (void *)&record);
+        saveStruct->SetInt32(Gff4::FieldId::ScriptVarTableValue, (unsigned int *)&record);
         return;
     }
     case 2:
@@ -524,7 +524,7 @@ void ScriptVariableTable::WriteValueField(ScriptVariable *volatile record, Gff4:
     case 4: {
         Gff4::BlockRef *save = (Gff4::BlockRef *volatile &)saveStruct;
         record = (ScriptVariable *)rec->value;
-        save->SetUInt32(Gff4::FieldId::ScriptVarTableValue, (void *)&record);
+        save->SetUInt32(Gff4::FieldId::ScriptVarTableValue, (unsigned int *)&record);
         return;
     }
     case 3:
