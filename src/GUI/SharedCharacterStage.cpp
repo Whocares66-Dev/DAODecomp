@@ -80,7 +80,7 @@ void SharedCharacterStage::GatherWaypoints()
     ECBase::ECDynArray<unsigned int> ids = objectIds;
     for (unsigned int i = 0; i < ids.size(); ++i)
     {
-        CCWayPoint *wp = static_cast<CCWayPoint *>(g_clientExoApp->GetWayPointById(ids[i]));
+        CCWayPoint *wp = g_clientExoApp->GetWayPointById(ids[i]);
         if (wp != 0)
         {
             objects.push_back(wp);

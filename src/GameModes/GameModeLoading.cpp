@@ -230,8 +230,6 @@ CClientExoApp *g_clientExoApp;
 
 extern ECBase::ECString g_emptyString;
 
-void *GetControlledCreature();
-
 extern "C" DWORD __stdcall GetTickCount();
 
 extern CTlkTable *g_tlkTable;
@@ -643,7 +641,7 @@ void GameModeLoading::SwitchToArrivalArea()
                 if (!arrivalPoint.waypointTag.empty())
                 {
                     int id = module->GetWaypointIdByTag(&arrivalPoint.waypointTag);
-                    CCWayPoint *wp = (CCWayPoint *)g_clientExoApp->GetWayPointById(id);
+                    CCWayPoint *wp = g_clientExoApp->GetWayPointById(id);
                     if (wp != 0)
                     {
                         *(__m128 *)&arrivalPoint.position = *(__m128 *)&wp->position;
@@ -901,7 +899,7 @@ void GameModeLoading::BeginFade()
     cam->SyncZoomToScene();
     cam->Update(65505.0f);
     cameraRig->Update(65505.0f);
-    CCObject *obj = (CCObject *)GetControlledCreature();
+    CCObject *obj = GetControlledCreature();
     if (obj != 0)
     {
         obj->UpdateRoom();
@@ -1219,7 +1217,7 @@ bool GameModeLoading::IsAnyObjectLoading()
 // FUNCTION: 0x006C6FD0
 void GameModeLoading::RegisterAreaToken()
 {
-    CCCreature *c = (CCCreature *)GetControlledCreature();
+    CCCreature *c = GetControlledCreature();
     if (c != 0)
     {
         CCArea *area = c->GetArea();
@@ -1268,8 +1266,8 @@ bool GameModeLoading::ReadArrivalPoint(ArrivalPoint *ap)
                     {
                         return false;
                     }
-                    CCWayPoint *wp = static_cast<CCWayPoint *>(g_clientExoApp->GetWayPointById(
-                        g_clientExoApp->GetModule()->GetWaypointIdByTag(&ap->waypointTag)));
+                    CCWayPoint *wp = g_clientExoApp->GetWayPointById(
+                        g_clientExoApp->GetModule()->GetWaypointIdByTag(&ap->waypointTag));
                     if (!ap->waypointTag.empty() && wp)
                     {
                         ap->position = wp->position;

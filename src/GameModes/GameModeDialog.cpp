@@ -148,8 +148,6 @@ bool IsLogSuppressed();
 #include "ECBase/ECHashParams.h"
 #pragma intrinsic(_ReadBarrier)
 
-void *__cdecl GetControlledCreature();
-
 namespace ECMemory
 {
 void __cdecl Free(void *p);
@@ -486,7 +484,7 @@ void *GameModeDialogData::Create(unsigned int ownerId, unsigned int targetId, EC
 }
 
 // FUNCTION: 0x0068CFA0
-void *GameModeDialog::GetHeroCreature()
+CCCreature *GameModeDialog::GetHeroCreature()
 {
     CClientExoApp *app = g_clientExoApp;
     if (app == 0)
@@ -551,13 +549,13 @@ bool ConversationData::HandleMessage_SelectResponseMessage(const SelectResponseM
 }
 
 // FUNCTION: 0x0068D270
-void *GameModeDialog::GetCameraPartner()
+CCCreature *GameModeDialog::GetCameraPartner()
 {
-    void *creature = GetControlledCreature();
+    CCCreature *creature = GetControlledCreature();
     bool useHero = true;
     if (creature != 0)
     {
-        if (static_cast<CGameObject *>(creature)->CGameObject_data.Get() != ownerId)
+        if (creature->CGameObject_data.Get() != ownerId)
         {
             useHero = false;
         }
@@ -607,7 +605,7 @@ void GameModeDialog::PlaceDialogueCamera()
     if (!obj)
         return;
     CCCreature *creature = obj->GetCreature();
-    CCObject *partner = static_cast<CCObject *>(GetCameraPartner());
+    CCObject *partner = GetCameraPartner();
     Math::Vector4f eye(0.0f, 0.0f, 0.0f);
     Math::Vector4f offset = MultiplyVectorDouble(obj->orientation, 0.8999999761581421);
     Math::Vector4f delta, planar;
@@ -680,7 +678,7 @@ void GameModeDialog::PlaceDialogueCamera()
 // FUNCTION: 0x0068D810
 void GameModeDialog::MarkFinished()
 {
-    CCObject *cam = (CCObject *)GetCameraPartner();
+    CCObject *cam = GetCameraPartner();
     if (cam != 0)
     {
         cam->SetFade(1.0f, false);
@@ -913,7 +911,7 @@ void GameModeDialog::Update(float dt)
     if (!finished)
     {
         inputLockout -= dt;
-        CCObject *partner = (CCObject *)GetCameraPartner();
+        CCObject *partner = GetCameraPartner();
         if (lineHasCut)
         {
             if (partner)
@@ -1074,7 +1072,7 @@ void GameModeDialog::ShowLine(unsigned int speaker, int line)
         {
             lineHasCut = false;
             conversation->AddParticipant(speaker);
-            CCCreature *partner = static_cast<CCCreature *>(GetCameraPartner());
+            CCCreature *partner = GetCameraPartner();
             if (partner)
                 conversation->AddParticipant(GetObjectId(partner));
             conversation->RemoveMarkedParticipants();
@@ -1143,7 +1141,7 @@ void GameModeDialog::ShowLine(unsigned int speaker, int line)
                     object->Play(animation, 1.0f, -2.0f, 1);
                 revertAnim = reinterpret_cast<ConversationLine *>(conversation)->GetRevertAnim(line);
                 tag = object->tagText;
-                CCObject *other = static_cast<CCObject *>(GetCameraPartner());
+                CCObject *other = GetCameraPartner();
                 if (other)
                 {
                     position.x = object->position.x;
@@ -1900,7 +1898,7 @@ bool GameModeDialog::BeginConversation()
     g_clientExoApp->GetJournal()->BeginConversationRecord();
     PlaceDialogueCamera();
 
-    CCCreature *controlled = static_cast<CCCreature *>(GetControlledCreature());
+    CCCreature *controlled = GetControlledCreature();
     if (controlled != 0)
     {
         MovementController *mc = &controlled->movementController;
@@ -1937,7 +1935,7 @@ bool GameModeDialog::BeginConversation()
     finished = false;
     began = true;
 
-    CCObject *partner = (CCObject *)GetCameraPartner();
+    CCObject *partner = GetCameraPartner();
     if (partner != 0)
     {
         CCCreature *speaker = g_clientExoApp->GetCreatureById(ownerId);
