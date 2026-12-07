@@ -432,8 +432,6 @@ static __forceinline unsigned char IsInsideAimedArea(CCObject *object, CursorTar
 
 Messages::ClassInfo SetQuickslotMessage::s_classInfo = {-1, 0};
 
-unsigned int SetQuickslotMessage::GetType::s_guard;
-
 // Use the template-view storage for the unaligned orientation between field
 // reads.
 inline void *operator new(size_t, Gff4::TemplateView *storage)

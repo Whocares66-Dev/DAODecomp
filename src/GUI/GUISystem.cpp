@@ -12,6 +12,8 @@
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #include "GraphicsStructures/SelectionBox.h"
 
+unsigned int GUI::SetCursorMessage::GetType::s_guard;
+
 Messages::ClassInfo GUI::GUISystem::s_classInfo = {-1, 0};
 // FUNCTION: 0x00ACF520 `dynamic initializer for 'GUI::GUISystem::s_name''
 // FUNCTION: 0x00AD5CD0 `dynamic atexit destructor for 'GUI::GUISystem::s_name''

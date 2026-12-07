@@ -104,6 +104,13 @@ template <> SmartData::Attribute<CCCreature *, SmartData::PointerMemberLookup>::
 #include "Messages/MessageFactoryRegistry.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 
+unsigned int ApplyPartyPickerChangesMessage::GetType::s_guard;
+unsigned int SelectCharacterMessage::GetType::s_guard;
+unsigned int SelectPartyMemberIndexMessage::GetType::s_guard;
+unsigned int ToggleFullPartySelectMessage::GetType::s_guard;
+unsigned int ToggleHoldPartyMessage::GetType::s_guard;
+unsigned int ToggleRunWalkMessage::GetType::s_guard;
+
 // Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
 template __declspec(noinline) void std::vector<unsigned int>::resize(size_type);
 

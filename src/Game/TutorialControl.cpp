@@ -20,6 +20,8 @@
 #include "PlotManager.h"
 #include "SmartData/TokenManager.h"
 
+unsigned int ConsumeTutorialMessage::GetType::s_guard;
+
 Messages::ClassInfo TutorialControl::s_classInfo = {-1, 0};
 
 extern CClientOptions *g_ClientOptions;

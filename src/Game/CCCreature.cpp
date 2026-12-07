@@ -238,6 +238,16 @@ template <> void std::list<unsigned int>::push_back(const unsigned int &);
 #include "GUI/DragData.h"
 #include <sstream>
 
+unsigned int AcquireAllItemsMessage::GetType::s_guard;
+unsigned int AcquireItemMessage::GetType::s_guard;
+unsigned int DropItemMessage::GetType::s_guard;
+unsigned int EquipItemMessage::GetType::s_guard;
+unsigned int HideAbilityHeaderMessage::GetType::s_guard;
+unsigned int SetQuickslotMessage::GetType::s_guard;
+unsigned int ShowAbilityHeaderMessage::GetType::s_guard;
+unsigned int SwitchWeaponSetNowMessage::GetType::s_guard;
+unsigned int UnequipItemMessage::GetType::s_guard;
+
 typedef unsigned long DWORD;
 extern "C" unsigned long __stdcall GetTickCount();
 

@@ -137,6 +137,9 @@ void __cdecl SetTextureQuality(int level);
 
 #include "SmartData/AttributeFormatters.h"
 #include "String/String.h"
+
+unsigned int RestoreDefaultsMessage::GetType::s_guard;
+unsigned int SetClientOptionMessage::GetType::s_guard;
 #ifdef CreateDirectory
 #undef CreateDirectory
 #endif

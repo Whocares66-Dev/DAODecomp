@@ -41,10 +41,17 @@ extern Eclipse::IPlatform *g_platform;
 
 extern Eclipse::SplashScreen g_splashScreen;
 
+int Input::DeviceStates::s_nextDeviceIndex;
+unsigned Input::DeviceStates::s_rawInputDeviceIndex;
+
 static __forceinline Renderer::EclipseUmbraScene *GetUmbraScene(Graphics::ISceneInstance *scene)
 {
     return scene->umbraScene;
 }
+
+Messages::ClassInfo Messages::GameMessage::s_classInfo = {-1, 0};
+
+unsigned int Messages::GameMessage::GetType::s_guard;
 
 Messages::ClassInfo CommitOptionsMessage::s_classInfo = {-1, 0};
 
