@@ -2,6 +2,8 @@
 // (tools/tu_restore.py).
 
 #include "PCH/WorldPCH.h"
+#include "Math/MathEpsilon.h"
+#include "Math/MathPi.h"
 #include "IntLimits.h"
 #include "CRoom.h"
 #include "Math/Vector3f.h"

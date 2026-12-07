@@ -1,6 +1,8 @@
 // Original translation unit of Renderer.obj (0x00458E90..0x0045AFC0).
 
 #include "PCH/GraphicsPCH.h"
+#include "Math/MathEpsilon.h"
+#include "Math/MathPi.h"
 #include <limits>
 #include <windows.h>
 #include <vector>

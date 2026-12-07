@@ -6,6 +6,7 @@
 #define FADE_MIN(x) ((x) < 1.0f ? (x) : 1.0f)
 
 #include "PCH/GamePCH.h"
+#include "Math/MathEpsilon.h"
 #ifdef GetObject
 #undef GetObject
 #endif

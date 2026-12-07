@@ -5,6 +5,8 @@
 // 0x00416AC0 + WinMain 0x00416AD0).
 
 #include "PCH/AppPCH.h"
+#include "Math/MathEpsilon.h"
+#include "Math/MathPi.h"
 #include <limits>
 #include "Eclipse/PlatformWin32.h"
 #include "EclipseGame.h"

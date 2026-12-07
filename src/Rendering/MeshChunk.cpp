@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GraphicsPCH.h"
+#include "Math/MathEpsilon.h"
 #include "GraphicsStructures/MeshChunk.h"
 
 // From

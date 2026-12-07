@@ -5,7 +5,6 @@
 #include <string.h>
 #include <math.h>
 #include <dao_x87.h>
-#include "Math/MathPi.h"
 
 namespace Math
 {

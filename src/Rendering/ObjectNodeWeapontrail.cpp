@@ -2,6 +2,8 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GraphicsPCH.h"
+#include "Math/MathEpsilon.h"
+#include "Math/MathPi.h"
 #include "Graphics/IRenderableNode.h"
 #include "ECBase/ECString.h"
 #include "Graphics/Batch.h"

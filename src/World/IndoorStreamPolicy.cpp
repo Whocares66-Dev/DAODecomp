@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "PCH/WorldPCH.h"
+#include "Math/MathEpsilon.h"
 #define LOCSTRING_COPY_CTOR
 #include "EC/IndoorStreamPolicy.h"
 #include "CClientExoApp.h"

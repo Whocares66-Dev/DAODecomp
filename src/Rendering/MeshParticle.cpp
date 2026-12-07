@@ -1,6 +1,8 @@
 // The original translation unit of the object 0x005AC5A0..0x005ACD50 (MeshParticle).
 
 #include "PCH/GraphicsPCH.h"
+#include "Math/MathEpsilon.h"
+#include "Math/MathPi.h"
 #include "Math/Vector3f.h"
 #include "GraphicsStructures/MeshParticle.h"
 #include "GraphicsStructures/EmitterParameters.h"

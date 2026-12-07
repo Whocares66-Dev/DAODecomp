@@ -19,4 +19,3 @@
 #include "ECBase/ECDynArray.h"
 #include "Multithreading/SynchSafePointer.h"
 #include "Graphics/GraphicsDriver.h"
-#include "Math/MathPi.h"

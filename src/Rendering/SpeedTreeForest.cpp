@@ -3,6 +3,7 @@
 
 #include "PCH/GraphicsPCH.h"
 #include "Math/MathEpsilon.h"
+#include "Math/MathPi.h"
 #ifndef WIN32
 #define WIN32
 #endif

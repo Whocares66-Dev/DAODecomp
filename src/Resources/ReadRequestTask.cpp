@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "PCH/ResourcesPCH.h"
+#include "Math/MathEpsilon.h"
 #include <limits>
 #include "IntLimits.h"
 #include "Multithreading/ThreadManager.h"
