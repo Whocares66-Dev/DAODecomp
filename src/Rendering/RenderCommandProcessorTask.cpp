@@ -194,7 +194,7 @@ void Renderer::RenderCommandProcessorTask::PlayCommand(GraphicsCommandRing *ring
     case CmdSetTexture: {
         unsigned a0 = Read<unsigned>(ring);
         unsigned a1 = Read<unsigned>(ring);
-        wrappedDriver->SetTexture((void *)a0, (int)a1);
+        wrappedDriver->SetTexture((Graphics::TextureInternal *)a0, (int)a1);
         break;
     }
     case CmdDrawBatch: {
@@ -203,7 +203,7 @@ void Renderer::RenderCommandProcessorTask::PlayCommand(GraphicsCommandRing *ring
         unsigned a2 = Read<unsigned>(ring);
         unsigned a3 = Read<unsigned>(ring);
         unsigned a4 = Read<unsigned>(ring);
-        wrappedDriver->DrawBatch((Graphics::Batch *)a0, (int)a3, (int)a4, (int)a1, (int)a2);
+        wrappedDriver->DrawBatch((Graphics::Batch *)a0, (int)a3, (int)a4, (int)a1, (Graphics::IndexRenderStream *)a2);
         break;
     }
     case CmdDrawBatchIndexedRange: {
@@ -218,7 +218,7 @@ void Renderer::RenderCommandProcessorTask::PlayCommand(GraphicsCommandRing *ring
         unsigned a8 = Read<unsigned>(ring);
         unsigned a9 = Read<unsigned>(ring);
         wrappedDriver->DrawBatchIndexedRange((int)a0, (int)a3, (int)a4, (int)a5, (int)a6, (int)a7, (int)a8, (int)a9,
-                                             (int)a1, (int)a2);
+                                             (int)a1, (Graphics::IndexRenderStream *)a2);
         break;
     }
     case CmdDrawBatchRange: {
@@ -229,7 +229,7 @@ void Renderer::RenderCommandProcessorTask::PlayCommand(GraphicsCommandRing *ring
         unsigned a4 = Read<unsigned>(ring);
         unsigned a5 = Read<unsigned>(ring);
         unsigned a6 = Read<unsigned>(ring);
-        wrappedDriver->DrawBatchRange((Graphics::Batch *)a0, (int)a3, (int)a4, (int)a5, (int)a6, (int)a1, (int)a2);
+        wrappedDriver->DrawBatchRange((Graphics::Batch *)a0, (int)a3, (int)a4, (int)a5, (int)a6, (int)a1, (Graphics::IndexRenderStream *)a2);
         break;
     }
     case CmdCopyBackBufferToSurface: {
@@ -300,16 +300,16 @@ void Renderer::RenderCommandProcessorTask::PlayCommand(GraphicsCommandRing *ring
         if (a3)
         {
             if (a4)
-                wrappedDriver->SetVertexShaderConstantsFloat((int)a0, (void *)a1, (int)a2);
+                wrappedDriver->SetVertexShaderConstantsFloat((int)a0, (float *)a1, (int)a2);
             else
-                wrappedDriver->SetVertexShaderConstantsInt((int)a0, (void *)a1, (int)a2);
+                wrappedDriver->SetVertexShaderConstantsInt((int)a0, (int *)a1, (int)a2);
         }
         else
         {
             if (a4)
-                wrappedDriver->SetPixelShaderConstantsFloat((int)a0, (void *)a1, (int)a2);
+                wrappedDriver->SetPixelShaderConstantsFloat((int)a0, (float *)a1, (int)a2);
             else
-                wrappedDriver->SetPixelShaderConstantsInt((int)a0, (void *)a1, (int)a2);
+                wrappedDriver->SetPixelShaderConstantsInt((int)a0, (int *)a1, (int)a2);
         }
         break;
     }
@@ -340,7 +340,7 @@ void Renderer::RenderCommandProcessorTask::PlayCommand(GraphicsCommandRing *ring
     }
     case CmdDestroyTexture: {
         unsigned a0 = Read<unsigned>(ring);
-        wrappedDriver->DestroyTexture((void *)a0);
+        wrappedDriver->DestroyTexture((Graphics::TextureInternal *)a0);
         break;
     }
     case CmdDestroyRenderTarget: {

@@ -153,7 +153,7 @@ float ModelAnimationTree::Entry::GetClipLength()
 }
 
 // FUNCTION: 0x00811D10
-void Animation::ModelAnimationTree::Entry::FireEvents(void *sink, wchar_t *nodeName, unsigned int flags, double dt)
+void Animation::ModelAnimationTree::Entry::FireEvents(void *sink, const wchar_t *nodeName, unsigned int flags, double dt)
 {
     if (!IsValid())
         return;

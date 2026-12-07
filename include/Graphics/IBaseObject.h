@@ -135,7 +135,7 @@ class IBaseObject : public IMemoryFootprint
     virtual int BindEmittersToPhysics(IBaseObject *object) = 0; // slot 53, 0x0054DD80 (ret 4; AttachToObjectNode
                                                                 // passes the attached object as IBaseObject, with
                                                                 // the null-checked conversion)
-    virtual void UnbindEmittersFromPhysics(GraphicsStructures::Object *effectInterface) = 0; // slot 54, 0x0054E0C0
+    virtual void UnbindEmittersFromPhysics(Graphics::IBaseObject *effectInterface) = 0; // slot 54, 0x0054E0C0
     virtual bool AttachEffectObject(Graphics::IBaseObject *effectObject) = 0;           // slot 55, 0x00543BD0
     virtual void DetachEffectObject(Graphics::IBaseObject *effectObject) = 0;           // slot 56, 0x00543CC0
     virtual void ReleaseDependents() = 0;                              // slot 57, 0x00549690

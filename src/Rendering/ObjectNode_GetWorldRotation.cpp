@@ -395,9 +395,8 @@ void GraphicsStructures::ObjectNode::CopyLocalTransformFrom(const ObjectNode *ot
 }
 
 // FUNCTION: 0x0055DFB0
-void GraphicsStructures::ObjectNode::GetWorldMatrix(float *outMatrix)
+void GraphicsStructures::ObjectNode::GetWorldMatrix(float *matrix16)
 {
-    float *matrix16 = outMatrix;
     owner->EnsureTransformsUpdated();
     __m128 *src = (__m128 *)((char *)this + 0x60);
     __m128 *out = (__m128 *)matrix16;
