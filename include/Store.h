@@ -34,12 +34,12 @@ class Store : public CCObject, public ItemPossessor
     virtual int LoadTemplate(const ResRef *resref, bool skipItems,
                              int unused);       // new slot 114, 0x007EB3A0
     virtual ~Store();                           // override slot 0, 0x007EBDB0
-    virtual void *GetItemContainer();           // override slot 13, 0x00750EC0
+    virtual ItemPossessor *GetItemContainer();           // override slot 13, 0x00750EC0
     virtual Store *AsStore();                   // override slot 20, 0x0079AF30 (returns this)
-    virtual void SaveToStruct(void *saveBlock); // override slot 21, 0x007EB510
+    virtual void SaveToStruct(Gff4::BlockRef *saveBlock); // override slot 21, 0x007EB510
     virtual int ReadFields(CResGFF *gff, unsigned int *gffStruct,
                            unsigned int flags);   // override slot 23, 0x007EBDD0
-    virtual int LoadFromStruct(void *saveStruct); // override slot 34, 0x007EC0B0
+    virtual int LoadFromStruct(Gff4::BlockRef *saveStruct); // override slot 34, 0x007EC0B0
     virtual void RestoreState();                  // override slot 86, 0x005BDCF0
     virtual void Update();                        // override slot 87, 0x005BDCF0
     virtual Messages::ClassInfo *GetClassInfo();  // override slot 0 of the table at +24, 0x007EBCE0

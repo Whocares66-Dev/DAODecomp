@@ -920,7 +920,7 @@ EC::ChunkManager::ChunkManager()
 }
 
 // FUNCTION: 0x005CA100
-inline void *EC::ChunkManager::GetLayoutChunk()
+inline IRoomLayout *EC::ChunkManager::GetLayoutChunk()
 {
     return layoutChunk;
 }

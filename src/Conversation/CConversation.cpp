@@ -2059,7 +2059,7 @@ void Conversation::BindObjectForScene(CCObject *object)
         }
         if (other != 0)
         {
-            Graphics::IBaseObject *m = (Graphics::IBaseObject *)other->CCObject::GetCurrentModel();
+            Graphics::IBaseObject *m = other->CCObject::GetCurrentModel();
             Graphics::IAnimatable *n = m->AsAnimatable();
             n->RemoveAllAnimationTrees();
             other->ForScript_ClearAllCommands(true, false);
@@ -2146,7 +2146,7 @@ void __cdecl Conversation::ReleaseObjectFromScene(CCObject *param_1)
                     pos.x = creature->position.x;
                     pos.y = creature->position.y;
                     pos.z = creature->position.z;
-                    creature->SnapToGround(&pos.x);
+                    creature->SnapToGround(&pos);
                     creature->SetPosition(&pos, false);
                 }
             }
@@ -2175,7 +2175,7 @@ void __cdecl Conversation::ReleaseObjectFromScene(CCObject *param_1)
                 AnimBase *ab = static_cast<SEffectsHolder *>(creature)->GetAnimation();
                 ab->SetModelVisibleFlag();
                 Graphics::IAnimatable *mp =
-                    ((Graphics::IBaseObject *)creature->CCObject::GetCurrentModel())->AsAnimatable();
+                    (creature->CCObject::GetCurrentModel())->AsAnimatable();
                 mp->UpdateAnimationNow();
             }
         }

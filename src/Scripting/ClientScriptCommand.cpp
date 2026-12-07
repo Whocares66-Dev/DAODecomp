@@ -64,6 +64,7 @@
 #include "ItemIteratorHandle.h"
 #include "ItemIteratorImpl.h"
 #include "EffectsHolder.h"
+#include "SEffectsHolder.h"
 #include "CScriptLocation.h"
 #include <new>
 #include "VC8StringOperations.h"
@@ -2103,12 +2104,12 @@ int ClientScriptCommand::GETLOCALSTRING(int commandId, int argumentCount)
     {
         if (obj->objectType == 4)
         {
-            CCArea *p = reinterpret_cast<CCArea *>(obj->AsArea());
+            CCArea *p = obj->AsArea();
             backend = &p->variableTable;
         }
         else if (obj->objectType == 3)
         {
-            CCModule *p = reinterpret_cast<CCModule *>(obj->AsModule());
+            CCModule *p = obj->AsModule();
             backend = &p->variableTable;
         }
         else if (obj->AsObject() != 0)
@@ -2188,12 +2189,12 @@ int ClientScriptCommand::SETLOCALSTRING(int commandId, int argumentCount)
     {
         if (obj->objectType == 4)
         {
-            CCArea *target = reinterpret_cast<CCArea *>(obj->AsArea());
+            CCArea *target = obj->AsArea();
             backend = &target->variableTable;
         }
         else if (obj->objectType == 3)
         {
-            CCModule *target = reinterpret_cast<CCModule *>(obj->AsModule());
+            CCModule *target = obj->AsModule();
             backend = &target->variableTable;
         }
         else if (obj->AsObject() != 0)
@@ -3006,9 +3007,9 @@ const wchar_t *__cdecl Command_RunScript(const wchar_t *commandLine)
         return L"FAILURE";
     if (g_clientExoApp->GetModule() == 0)
         return L"FAILURE";
-    if (reinterpret_cast<CCModule *>(g_clientExoApp->GetModule()->AsModule()) == 0)
+    if (g_clientExoApp->GetModule()->AsModule() == 0)
         return L"FAILURE";
-    if (&reinterpret_cast<CCModule *>(g_clientExoApp->GetModule()->AsModule())->variableTable == 0)
+    if (&g_clientExoApp->GetModule()->AsModule()->variableTable == 0)
         return L"FAILURE";
     {
         ECBase::ECString cmd(commandLine);
@@ -3048,7 +3049,7 @@ const wchar_t *__cdecl Command_RunScript(const wchar_t *commandLine)
             args.Assign(L"");
         }
         unsigned objectId = g_clientExoApp->player->controlledId;
-        CCModule *module = reinterpret_cast<CCModule *>(g_clientExoApp->GetModule()->AsModule());
+        CCModule *module = g_clientExoApp->GetModule()->AsModule();
         ScriptVariableTable *variables = &module->variableTable;
         if (variables != 0)
         {
@@ -4312,7 +4313,7 @@ int ClientScriptCommand::GETEFFECTS(int effectType, int argc)
     CGameObject *go = g_clientExoApp->GetGameObjectById(obj);
     EffectsHolder *holder = 0;
     if (go != 0)
-        holder = (EffectsHolder *)go->AsEffectsHolder();
+        holder = go->AsEffectsHolder();
     ScriptArray::StructureArray *vec = new ScriptArray::StructureArray();
     if (holder != 0)
         holder->CollectMatchingEffects(vec, type, creator, flag, effectId, durationType);

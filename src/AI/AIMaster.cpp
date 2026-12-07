@@ -277,7 +277,7 @@ void AIMaster::ProcessEvent(CAIEvent **ev)
     int y = e->callerId;
     int type = e->kind;
     ObjectId objectId = e->targetId;
-    void **p = static_cast<void **>(e->data);
+    void *p = e->data;
     delete e;
     *ev = 0;
     CGameObject *obj = (CGameObject *)g_clientExoApp->GetGameObjectById(objectId);
@@ -295,12 +295,12 @@ void AIMaster::ProcessEvent(CAIEvent **ev)
         }
         if (obj->objectType == 4)
         {
-            ((CCArea *)obj->AsArea())->HandleEvent(type, y, p, a4, a2);
+            (obj->AsArea())->HandleEvent(type, y, p, a4, a2);
             return;
         }
         if (obj->objectType == 3)
         {
-            ((CCModule *)obj->AsModule())->EventHandler(type, y, p, a4, a2);
+            (obj->AsModule())->EventHandler(type, y, p, a4, a2);
             return;
         }
     }
@@ -385,7 +385,7 @@ int AIMaster::Load(Gff4::BlockRef *save)
                 if (handle.block != 0)
                 {
                     CAIEvent *ev = new CAIEvent();
-                    int ok = ev->ReadFromSave((Gff4::BlockRef *)&handle);
+                    int ok = ev->ReadFromSave(&handle);
                     if (ok == 0)
                     {
                         delete ev;

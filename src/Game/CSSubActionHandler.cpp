@@ -71,11 +71,6 @@ struct __declspec(align(16)) JumpVectors
     Math::Vector4f normalCreature, normalDefault;
 };
 
-struct PlainVec3
-{
-    float x, y, z;
-};
-
 struct __declspec(align(16)) JumpLocals
 {
     Math::Vector4f out;
@@ -936,7 +931,7 @@ int CSSubActionHandler::GiveItem(SubAction *subAction, CCObject *owner)
         {
             if (owner->ForScript_IsDead() != 1 && item != 0)
             {
-                __declspec(align(16)) ItemPossessor *p = (ItemPossessor *)go->GetItemContainer();
+                __declspec(align(16)) ItemPossessor *p = go->GetItemContainer();
                 if (p != 0)
                 {
                     p->MoveItemIn(item);
@@ -959,7 +954,7 @@ int CSSubActionHandler::TakeItem(SubAction *subAction, CCObject *owner)
     {
         if (owner->ForScript_IsDead() != 1 && item != 0)
         {
-            ItemPossessor *p = (ItemPossessor *)owner->GetItemContainer();
+            ItemPossessor *p = owner->GetItemContainer();
             if (p != 0)
             {
                 p->MoveItemIn(item);
@@ -1258,7 +1253,7 @@ void __cdecl CSSubActionHandler::ApplyAnimationPlacement(CCCreature *creature, i
         CCCreature *iVar = creature->GetCreature();
         if (iVar != 0)
         {
-            __declspec(align(16)) PlainVec3 v;
+            Math::Vector4f v;
             v.x = 0.0f;
             v.y = 0.0f;
             v.z = 0.0f;
@@ -1632,7 +1627,7 @@ int CSSubActionHandler::JumpToObject(SubAction *subAction, CCObject *owner)
         v.outPos.y = 0.0f;
         v.outPos.z = 0.0f;
         int ok = area->GetSafeLocation(reinterpret_cast<Math::Vector4f *>(&v.pos), 5.0f, creature->Movement(), 0,
-                                       reinterpret_cast<Math::Vector4f *>(&v.outPos), true, 1, 0.0f);
+                                       &v.outPos, true, 1, 0.0f);
         if (ok != 1)
             return -1;
         ((EffectsHolder *)(SEffectsHolder *)creature)->RemoveSyncEffects();
@@ -1640,9 +1635,9 @@ int CSSubActionHandler::JumpToObject(SubAction *subAction, CCObject *owner)
         creature->syncAlign.StopPartnerRate();
         if (area == creature->GetArea())
         {
-            creature->SetPosition(reinterpret_cast<Math::Vector4f *>(&v.outPos), false);
+            creature->SetPosition(&v.outPos, false);
             creature->SetOrientation((const __m128 *)&v.facing);
-            creature->ReattachAreasOfEffect(reinterpret_cast<Math::Vector4f *>(&v.outPos),
+            creature->ReattachAreasOfEffect(&v.outPos,
                                             area->CGameObject_data.Get());
             return 1;
         }
@@ -1670,7 +1665,7 @@ int CSSubActionHandler::JumpToObject(SubAction *subAction, CCObject *owner)
                 return -1;
             }
         }
-        creature->SetLocation(area, reinterpret_cast<Math::Vector4f *>(&v.outPos), 0);
+        creature->SetLocation(area, &v.outPos, 0);
         return 1;
     }
     return -3;
@@ -2703,7 +2698,7 @@ int CSSubActionHandler::ShotPending(SubAction *subAction, CCObject *owner)
     }
     else
     {
-        *(int *)creature->GetMainHandAttackRecord() = mode;
+        creature->GetMainHandAttackRecord()->result = mode;
     }
     if (ready)
     {

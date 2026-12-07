@@ -308,7 +308,7 @@ int ClientAIMaster::AddEventDeltaTime(int days, int ms, int caller, int target, 
 void ClientAIMaster::Update()
 {
     int a4, a8, target, kind, t;
-    void **payload;
+    void *payload;
     timer->Update();
     float dt = (float)(unsigned int)timer->deltaMilliseconds * 0.001f;
     if (g_clientExoApp->worldClocksStopped)
@@ -331,7 +331,7 @@ void ClientAIMaster::Update()
                 t = ev->callerId;
                 kind = ev->kind;
                 target = ev->targetId;
-                payload = (void **)ev->data;
+                payload = ev->data;
                 delete ev;
                 CGameObject *obj = g_clientExoApp->GetGameObjectById(target);
                 // CGameObject slot 6: the object as a CCObject (CCObject's is the
@@ -347,7 +347,7 @@ void ClientAIMaster::Update()
                 }
                 else if (target == -1 && kind == 1 && payload != 0)
                 {
-                    g_VirtualMachine->RunScriptSituation((void **)payload, -1, 0);
+                    g_VirtualMachine->RunScriptSituation(static_cast<CVirtualMachineScript *>(payload), -1, 0);
                     continue;
                 }
                 DiscardDelayedPayload(kind, payload);

@@ -181,7 +181,7 @@ static __forceinline void AddField(Gff4::Template *builder, unsigned int id, uns
 }
 
 // Folded with FixedArray<unsigned int>::Resize (0x007CB2F0).
-template <> inline __declspec(noinline) void FixedArray<AttackRecord *>::Resize(unsigned int count)
+template <> inline void FixedArray<AttackRecord *>::Resize(unsigned int count)
 {
     if (count > 0)
     {
@@ -244,10 +244,10 @@ void CCObject::SetOrientation(const __m128 *v)
 
 // From src/Game/0x00694D10_CCObject_GetDebugString.cpp
 // FUNCTION: 0x00694D10
-void CCObject::GetDebugString(void *outName)
+void CCObject::GetDebugString(ECBase::ECString *outName)
 {
     CGameObject::GetDebugString(outName);
-    ECBase::ECString &out = *(ECBase::ECString *)outName;
+    ECBase::ECString &out = *outName;
     out = out + L" Tag:" + tagText;
 }
 
@@ -464,7 +464,7 @@ CCArea *CCObject::Area()
     {
         // CGameObject slot 2: the object as an area (CCArea's is the folded
         // return-this 0x0079AF30)
-        return (CCArea *)static_cast<CGameObject *>(area)->AsArea();
+        return static_cast<CGameObject *>(area)->AsArea();
     }
     return 0;
 }
@@ -662,13 +662,13 @@ bool __stdcall EffectMatcher::DurationTypeIs(CGameEffect *effect, int type)
 // FUNCTION: 0x00695420
 void CastRecord::Reset()
 {
-    *(volatile int *)&ability = 0;
-    *(volatile int *)&targetId = -1;
-    *(volatile unsigned int *)&result = 0x80000000;
-    *(volatile int *)&impactCounter = 1;
+    *(int *)&ability = 0;
+    *(int *)&targetId = -1;
+    *(unsigned int *)&result = 0x80000000;
+    *(int *)&impactCounter = 1;
     *(volatile float *)&location.x = 0.0f;
-    *(volatile float *)&location.y = 0.0f;
-    *(volatile float *)&location.z = 0.0f;
+    *(float *)&location.y = 0.0f;
+    *(float *)&location.z = 0.0f;
     eventName = g_emptyString;
     itemId = 0xffffffff;
     targetHook = 0;
@@ -776,11 +776,6 @@ unsigned char CCObject::IsRootMotionClipHeld()
         return anim->rootMotion.clip != 0 ? 1 : 0;
     }
     return 0;
-}
-
-static __forceinline EventListener *AsEventListener(EventListenerEntry *entry)
-{
-    return reinterpret_cast<EventListener *>(entry);
 }
 
 // From src/Game/0x00695690_CCObject_GetAnimBaseField_0xBC.cpp
@@ -950,7 +945,7 @@ unsigned char CCObject::OnAnimEventDetonateEmitter(void *eventRecord)
 
 // From src/Game/0x006958D0_CCObject_GetModelObject.cpp
 // FUNCTION: 0x006958D0
-void *CCObject::GetCurrentModel()
+Graphics::IBaseObject *CCObject::GetCurrentModel()
 {
     AnimBase *anim = GetAnimation();
     if (anim != 0)
@@ -1090,7 +1085,7 @@ __forceinline void *operator new(unsigned int, Gff4::BlockRef *p)
     return p;
 }
 
-template <class T> static __forceinline typename std::list<T>::size_type CallListSize(const std::list<T> *v)
+template <class T> static typename std::list<T>::size_type CallListSize(const std::list<T> *v)
 {
     __pragma(inline_depth(0)) typename std::list<T>::size_type n = v->size();
     __pragma(inline_depth()) return n;
@@ -1130,7 +1125,7 @@ void CCObject::SetVisibilityImmediate(unsigned char visible)
 
 // From src/Game/0x00695C80_CCObject_GetObjectById.cpp
 // FUNCTION: 0x00695C80
-void *CCObject::GetObjectById(unsigned int objectId)
+CCObject *CCObject::GetObjectById(unsigned int objectId)
 {
     return g_clientExoApp->GetObjectById(objectId);
 }
@@ -1166,7 +1161,7 @@ CCArea *CCObject::GetArea()
         arr->GetGameObject(areaId, reinterpret_cast<int *>(&obj));
         if (obj != 0)
         {
-            return (CCArea *)obj->AsArea();
+            return obj->AsArea();
         }
     }
     return 0;
@@ -1252,9 +1247,9 @@ int CCObject::CreateVisualForEffect(void *effect)
     int out;
     // GetVisualParams does not use its this; the exe passes the SEffectsHolder
     // (+0x70) pointer it was called with, with no null test
-    reinterpret_cast<CGameObject *>(reinterpret_cast<char *>(this) + 0x70)->GetVisualParams(e, &p, &out);
+    GetVisualParams(e, &p, &out);
     int h = e->vfxHandle;
-    return CreateVisual((int)&p, h, out, 0, 0);
+    return CreateVisual(&p, h, out, 0, 0);
 }
 
 // From src/Game/0x00695F20_CCObject_QueueExecuteEffect.cpp
@@ -1439,13 +1434,13 @@ void CCObject::ReplayEffectAnimation(unsigned char playPause)
 
 // From src/Game/0x00696590_CCObject_SetTag.cpp
 // FUNCTION: 0x00696590
-void CCObject::SetTag(void *tag)
+void CCObject::SetTag(ECBase::ECString *tag)
 {
     CCCreature *creature = GetCreature();
-    bool isPlayer = ((ECBase::ECString *)tag)->operator==(L"player");
+    bool isPlayer = tag->operator==(L"player");
     if (!isPlayer || (creature != 0 && creature->charType == 1))
     {
-        tagText = *(ECBase::ECString *)tag;
+        tagText = *tag;
     }
 }
 
@@ -1488,13 +1483,13 @@ void CCObject::UpdateGlow()
 // FUNCTION: 0x00696690
 CastRecord::CastRecord() : location(0.0f, 0.0f, 0.0f)
 {
-    *(volatile int *)&ability = 0;
-    *(volatile unsigned int *)&targetId = 0xffffffff;
-    *(volatile int *)&result = (int)0x80000000;
-    *(volatile int *)&impactCounter = 1;
+    *(int *)&ability = 0;
+    *(unsigned int *)&targetId = 0xffffffff;
+    *(int *)&result = (int)0x80000000;
+    *(int *)&impactCounter = 1;
     *(volatile float *)&location.x = 0.0f;
-    *(volatile float *)&location.y = 0.0f;
-    *(volatile float *)&location.z = 0.0f;
+    *(float *)&location.y = 0.0f;
+    *(float *)&location.z = 0.0f;
     eventName = g_emptyString;
     itemId = 0xffffffff;
     targetHook = 0;
@@ -1502,7 +1497,7 @@ CastRecord::CastRecord() : location(0.0f, 0.0f, 0.0f)
 
 // FUNCTION: 0x00696730
 template <>
-inline __declspec(noinline) SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup,
+inline SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup,
                                                  SmartData::ExternalStorage, SmartData::ObserverNotification> *
 SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::ExternalStorage,
                      SmartData::ObserverNotification>::Set(const ECBase::ECString &value)
@@ -1589,7 +1584,7 @@ void CCObject::ForScript_DestroyObject(int param_1)
 void CCObject::ClearModelStateMasks()
 {
     Graphics::IBaseObject *m =
-        static_cast<Graphics::IBaseObject *>(CCObject::GetCurrentModel()); // a direct call to 0x006958D0
+        CCObject::GetCurrentModel(); // a direct call to 0x006958D0
     if (m != 0)
     {
         Graphics::IAnimatable *p = m->AsAnimatable();
@@ -1754,7 +1749,7 @@ void CCObject::ResetVisualState()
 
 // From src/Game/0x00696F90_CCObject_SetLocation.cpp
 // FUNCTION: 0x00696F90
-void CCObject::SetLocation(CCArea *area, void *position, int flag)
+void CCObject::SetLocation(CCArea *area, const Math::Vector4f *position, int flag)
 {
     CCArea *cur = Area();
     int removed = 0;
@@ -1765,7 +1760,7 @@ void CCObject::SetLocation(CCArea *area, void *position, int flag)
     }
     if (area != 0)
     {
-        SetPosition((const Math::Vector4f *)position, true);
+        SetPosition(position, true);
         if (removed == 1)
         {
             areaId = area->CGameObject_data.Get();
@@ -1878,23 +1873,23 @@ CastRecord *AttackRecordList::GetCastRecord()
 }
 
 // FUNCTION: 0x00697310
-void CCObject::RunScriptWithEvent(void *scriptEvent, void *script)
+void CCObject::RunScriptWithEvent(CScriptEvent *scriptEvent, void *script)
 {
     CScriptEvent *prev = currentScriptEvent;
-    currentScriptEvent = (CScriptEvent *)scriptEvent;
+    currentScriptEvent = scriptEvent;
     g_pVirtualMachine->RunScript((ECBase::ECString *)(script), CGameObject_data.Get(), 1,
-                                 ((CScriptEvent *)scriptEvent)->type);
+                                 scriptEvent->type);
     currentScriptEvent = prev;
 }
 
-// From src/Game/0x00697350_CCObject_FindEventEntry.cpp
+// From src/Game/0x00697350_CCObject_FindEventListener.cpp
 // FUNCTION: 0x00697350
-EventListenerEntry *CCObject::FindEventEntry(int eventType)
+EventListener *CCObject::FindEventListener(int eventType)
 {
     for (unsigned i = 0; i < eventListeners.size(); ++i)
     {
-        EventListenerEntry *e = eventListeners[i];
-        if (e && AsEventListener(e)->eventType == eventType)
+        EventListener *e = eventListeners[i];
+        if (e && e->eventType == eventType)
             return e;
     }
     return 0;
@@ -2020,14 +2015,14 @@ void CCObject::QueueEffectAnimation(CGameEffect *effect)
 
 // From src/Game/0x00697830_CCObject_CreateVisual.cpp
 // FUNCTION: 0x00697830
-int CCObject::CreateVisual(int a0, int a1, int a2, int a3, int a4)
+int CCObject::CreateVisual(VisualEffectParams *a0, int a1, int a2, int a3, int a4)
 {
     int result = a1;
     CCArea *area = GetArea();
     bool ok = HasAnimationModel() || AsItem() != 0;
     if (area != 0 && area->loadingFromSave == 0 && ok)
     {
-        VisualEffectParams *params = (VisualEffectParams *)a0;
+        VisualEffectParams *params = a0;
         params->owner = CGameObject_data.Get();
         result = VfxManager::Get()->Place(params, a1, a2, 0, 0, 0);
     }
@@ -2144,7 +2139,7 @@ Quaternion Gff4::Block::ReadQuaternionChecked(unsigned int offset, TypeWord type
 
 // From src/Game/0x00697AE0_CCObject_OnPositionChanged.cpp
 // FUNCTION: 0x00697AE0
-void CCObject::OnPositionChanged(void *newPosition, int flag)
+void CCObject::OnPositionChanged(const Math::Vector4f *newPosition, int flag)
 {
     MoveLinkedObjects();
     if (animBase != 0)
@@ -2291,9 +2286,9 @@ struct ProjectileQueue : Core::ListQueue<unsigned int>
 
 } // namespace
 // FUNCTION: 0x00697EE0
-void CCObject::SaveToStruct(void *p)
+void CCObject::SaveToStruct(Gff4::BlockRef *p)
 {
-    Gff4::BlockRef *out = static_cast<Gff4::BlockRef *>(p);
+    Gff4::BlockRef *out = p;
     // Optional fields share scratch storage once their previous values are saved.
     struct Scratch16
     {
@@ -2457,7 +2452,7 @@ void CCObject::SaveToStruct(void *p)
 // FUNCTION: 0x006983A0
 void CCObject::UnregisterEventListener(unsigned int listenerId, int eventType)
 {
-    void *entry = FindEventEntry(eventType);
+    void *entry = FindEventListener(eventType);
     if (entry != 0)
     {
         void *id = (void *)listenerId;
@@ -2588,7 +2583,7 @@ void CCObject::DeliverEventScript(CScriptEvent *&ev, ECBase::ECString *name)
             g_pVirtualMachine->RunScript(name, id, 1, type);
             SpellRimSlots::OnScriptEvent(ev);
             int listenerType = ev->type;
-            void *entry = FindEventEntry(listenerType);
+            void *entry = FindEventListener(listenerType);
             if (entry != 0)
             {
                 ECBase::ECDynArray<unsigned int> *vec = (ECBase::ECDynArray<unsigned int> *)((char *)entry + 4);
@@ -2615,14 +2610,14 @@ void CCObject::DeliverEventScript(CScriptEvent *&ev, ECBase::ECString *name)
                                 }
                                 else if (obj->typeId == 4)
                                 {
-                                    CCArea *a = (CCArea *)obj->AsArea();
+                                    CCArea *a = obj->AsArea();
                                     a->redirectedEvent = ev;
                                     a->RunAreaEventScript(tmp);
                                     a->redirectedEvent = 0;
                                 }
                                 else if (obj->typeId == 3)
                                 {
-                                    CCModule *m = (CCModule *)obj->AsModule();
+                                    CCModule *m = obj->AsModule();
                                     m->redirectedEvent = ev;
                                     m->RunEventScripts(tmp);
                                     m->redirectedEvent = 0;
@@ -2713,7 +2708,7 @@ void CCObject::EventHandler(int event, int a, void *data, int b, int c)
         void *d = data;
         if (d != 0)
         {
-            g_pVirtualMachine->RunScriptSituation((void **)d, CGameObject_data.Get(), event);
+            g_pVirtualMachine->RunScriptSituation(static_cast<CVirtualMachineScript *>(d), CGameObject_data.Get(), event);
             return;
         }
     }
@@ -2722,7 +2717,7 @@ void CCObject::EventHandler(int event, int a, void *data, int b, int c)
         void *d = data;
         if (d != 0)
         {
-            g_VirtualMachine->RunScriptSituation((void **)d, CGameObject_data.Get(), 1);
+            g_VirtualMachine->RunScriptSituation(static_cast<CVirtualMachineScript *>(d), CGameObject_data.Get(), 1);
             return;
         }
     }
@@ -2925,9 +2920,9 @@ void CCObject::SetSceneControlled(unsigned int scene)
 }
 
 // FUNCTION: 0x00698ED0
-int CCObject::LoadFromStruct(void *saveStruct)
+int CCObject::LoadFromStruct(Gff4::BlockRef *saveStruct)
 {
-    Gff4::BlockRef *s = static_cast<Gff4::BlockRef *>(saveStruct);
+    Gff4::BlockRef *s = saveStruct;
     if (s->block)
     {
         SetPosition(
@@ -3303,8 +3298,8 @@ CCObject::~CCObject()
     SetSceneControlled(0);
 }
 
-static __forceinline void ReadEventListener(ECBase::ECDynArray<EventListenerEntry *> &listeners, EventListener *reader,
-                                            EventListenerEntry *const &entry, CResGFF *gff, unsigned *item)
+static __forceinline void ReadEventListener(ECBase::ECDynArray<EventListener *> &listeners, EventListener *reader,
+                                            EventListener *const &entry, CResGFF *gff, unsigned *item)
 {
     reader->ReadFromGff3(gff, item);
     listeners.push_back(entry);
@@ -3415,7 +3410,7 @@ void CCObject::AppendModelObjects(std::vector<GraphicsStructures::Object *> *out
 {
     if (CCObject::GetCurrentModel())
     {
-        GraphicsStructures::Object *model = static_cast<GraphicsStructures::Object *>(CCObject::GetCurrentModel());
+        GraphicsStructures::Object *model = reinterpret_cast<GraphicsStructures::Object *>(CCObject::GetCurrentModel());
         outVector->push_back(model);
     }
 }
@@ -3570,7 +3565,7 @@ int CCObject::ReadFields(CResGFF *gff, unsigned *handle, unsigned flags)
     {
         gff->GetListElement(&item, &list, i);
         EventListener *listener = new EventListener;
-        ReadEventListener(eventListeners, listener, reinterpret_cast<EventListenerEntry *>(listener), gff, &item);
+        ReadEventListener(eventListeners, listener, listener, gff, &item);
     }
     lastHostileActor = gff->ReadFieldDWORD(handle, "LastHostileActor", &success, lastHostileActor);
     reactionOverrideSet = gff->ReadFieldBYTE(handle, "GroupOverridden", &success, (unsigned char)reactionOverrideSet);
@@ -3602,16 +3597,16 @@ int CCObject::ReadFields(CResGFF *gff, unsigned *handle, unsigned flags)
 // FUNCTION: 0x0069B270
 void CCObject::RegisterEventListener(unsigned int listenerId, int eventType)
 {
-    EventListenerEntry *entry = FindEventEntry(eventType);
+    EventListener *entry = FindEventListener(eventType);
     if (!entry)
     {
-        entry = (EventListenerEntry *)new EventListener();
-        AsEventListener(entry)->eventType = eventType;
+        entry = new EventListener();
+        entry->eventType = eventType;
         bool inserted = false;
         for (unsigned int i = 0; i < eventListeners.size(); ++i)
         {
-            EventListenerEntry *cur = *eventListeners.GetOrDefault(i);
-            if (cur && eventType < AsEventListener(cur)->eventType)
+            EventListener *cur = *eventListeners.GetOrDefault(i);
+            if (cur && eventType < cur->eventType)
             {
                 eventListeners.InsertAt(entry, i);
                 inserted = true;
@@ -3623,7 +3618,7 @@ void CCObject::RegisterEventListener(unsigned int listenerId, int eventType)
             eventListeners.push_back(entry);
         }
     }
-    AsEventListener(entry)->objects.push_back((int)listenerId);
+    entry->objects.push_back((int)listenerId);
 }
 
 // FUNCTION: 0x0069B3D0
@@ -3814,7 +3809,7 @@ void CCObject::vfC0()
 }
 
 // folded in the exe with Stub::NoOp (0x005BDCF0)
-__declspec(noinline) void CCObject::OnCommandCleared()
+void CCObject::OnCommandCleared()
 {
 }
 
@@ -3903,7 +3898,9 @@ void CCObject::AddInteractiveEffect()
             if (effect != 0)
             {
                 effect->durationType = 5;
-                int creatorId = CGameObject_data.Get();
+                int creatorId = ((SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
+                                                       SmartData::ObserverNotification> *)((char *)this + 4))
+                                    ->Get();
                 CGameEffect::SetCreatorFromObjectId(effect, creatorId);
                 AddEffect(effect);
             }

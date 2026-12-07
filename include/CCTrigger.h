@@ -25,11 +25,11 @@ class CCTrigger : public CCObject
     CCTrigger();          // 0x0079B0B0
     virtual ~CCTrigger(); // 0x0079ADD0 (deleting: 0x0079B070)
     // CCObject's slots CCTrigger overrides
-    virtual void SaveToStruct(void *saveBlock); // slot 21, 0x00799E10
+    virtual void SaveToStruct(Gff4::BlockRef *saveBlock); // slot 21, 0x00799E10
     virtual int ReadFields(CResGFF *gff, unsigned int *gffStruct,
                            unsigned int flags);   // slot 23, 0x007993C0
-    virtual int LoadFromStruct(void *saveStruct); // slot 34, 0x0079A7E0
-    virtual void SetLocation(CCArea *area, void *position,
+    virtual int LoadFromStruct(Gff4::BlockRef *saveStruct); // slot 34, 0x0079A7E0
+    virtual void SetLocation(CCArea *area, const Math::Vector4f *position,
                              int flag); // slot 62, 0x0079B6B0
     virtual void RemoveFromArea();      // slot 63, 0x0079ACF0
     virtual void RestoreState();        // slot 86, folded Stub::NoOp 0x005BDCF0
@@ -38,8 +38,8 @@ class CCTrigger : public CCObject
                                        unsigned char runNow); // slot 95, 0x00799850
     virtual int ContainsPoint(const float *point);            // slot 96, 0x00799130
     // CCTrigger's own slots
-    virtual int Load(void *gff, void *gffStruct,
-                     int mode); // slot 112, 0x0079A1D0
+    virtual int Load(CResGFF *gff, unsigned int *gffStruct,
+                     Gff4::BlockRef *mode); // slot 112, 0x0079A1D0
     virtual int LoadTemplate(const ResRef *templateStruct, bool flag,
                              int unused); // slot 113, 0x00799C80
     virtual int GetDataClass();           // slot 114, 0x0079AF20

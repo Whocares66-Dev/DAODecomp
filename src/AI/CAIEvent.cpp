@@ -73,7 +73,7 @@ void CAIEvent::WriteToSaveWithData(void *saveStruct)
     {
         Gff4::BlockRef local =
             static_cast<Gff4::BlockRef *>(saveStruct)->GetStructField(Gff4::FieldId::SavegameEventScript);
-        static_cast<CScriptEvent *>(data)->WriteToSave(&local);
+        scriptEvent->WriteToSave(&local);
     }
 }
 

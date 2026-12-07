@@ -7533,14 +7533,14 @@ CutscenePlayer::~CutscenePlayer()
                     if (placeable)
                     {
                         vectors.placePosition.CopyXYZ(&record.position);
-                        static_cast<Graphics::IBaseObject *>(placeable->CCObject::GetCurrentModel())
+                        placeable->CCObject::GetCurrentModel()
                             ->SetPlaceXYZ(&vectors.placePosition.x);
                         vectors.pitchFacing.CopyXYZ(&record.facing);
                         vectors.yawFacing.CopyXYZ(&record.facing);
-                        static_cast<Graphics::IBaseObject *>(placeable->CCObject::GetCurrentModel())
+                        placeable->CCObject::GetCurrentModel()
                             ->SetOrientation(&Quaternion::FromYawPitchRoll(
                                 Vector3::ToAngle(vectors.yawFacing), Vector3::Elevation(&vectors.pitchFacing), 0.0f));
-                        static_cast<Graphics::IBaseObject *>(placeable->CCObject::GetCurrentModel())
+                        placeable->CCObject::GetCurrentModel()
                             ->AsAnimatable()
                             ->RemoveAllAnimationTrees();
                         for (std::vector<ECBase::ECString>::iterator it = record.animationTreeNames.begin();
@@ -7550,7 +7550,7 @@ CutscenePlayer::~CutscenePlayer()
                             Multithreading::SynchSafePointer<Animation::AnimationTree> tree =
                                 manager->GetTree(*it + L".anb");
                             if (tree.target)
-                                static_cast<Graphics::IBaseObject *>(placeable->CCObject::GetCurrentModel())
+                                placeable->CCObject::GetCurrentModel()
                                     ->AsAnimatable()
                                     ->AddAnimationTree(tree);
                         }
@@ -7898,10 +7898,10 @@ bool CutscenePlayer::BindObjectToActor(int actorId, CCObject *object, bool putBa
                     if (obj->CCObject::GetCurrentModel() != 0)
                     {
                         Graphics::IRenderable *renderable =
-                            static_cast<Graphics::IBaseObject *>(obj->CCObject::GetCurrentModel())->AsRenderable();
+                            obj->CCObject::GetCurrentModel()->AsRenderable();
                         static_cast<GraphicsStructures::Object *>(renderable->GetAnimatable())
                             ->AppendEntryNames(&actor->bindRecord->animationTreeNames);
-                        actor->SetModel(static_cast<Graphics::IBaseObject *>(obj->CCObject::GetCurrentModel()), true);
+                        actor->SetModel(obj->CCObject::GetCurrentModel(), true);
                     }
                 }
                 actor->bindRecord->objectId = obj->CGameObject_data.Get();

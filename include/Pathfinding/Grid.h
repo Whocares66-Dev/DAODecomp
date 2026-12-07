@@ -31,7 +31,7 @@ class Grid
                         CCArea *area);                // 0x00A49B70
     int CellRingCounter(int row, int col);            // 0x00A49240
     unsigned char CellSoundData(int row, int column); // 0x00A49290
-    int ColumnOfPoint(float *point);                  // 0x00A49440
+    int ColumnOfPoint(const float *point);                  // 0x00A49440
     bool FindSubsetShift(unsigned int count, int rows, int columns,
                          int *outShift);     // 0x00A48FB0
     int GetLightSubset(int row, int column); // 0x00A49010
@@ -40,7 +40,7 @@ class Grid
     bool IsWalkableCell(int row, int column);         // 0x00A49C50
     void RemovePlaceableCounter(int row, int column); // 0x00A49110
     void RemoveRingCounter(int row, int column);      // 0x00A491F0
-    int RowOfPoint(float *point);                     // 0x00A49410
+    int RowOfPoint(const float *point);                     // 0x00A49410
     void SetAbstraction(void *mapAbstraction);        // 0x00A497C0
     void SetArrays(unsigned char *cells, short *heights, unsigned char *soundData, unsigned char *lightSubsets8,
                    unsigned short *lightSubsets16,

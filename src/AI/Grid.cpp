@@ -312,7 +312,7 @@ float *Pathfinding::Grid::CellCentreXY(float *out, int row, int column)
 
 // From src/AI/0x00A49410_Pathfinding_Grid_RowOfPoint.cpp
 // FUNCTION: 0x00A49410
-int Pathfinding::Grid::RowOfPoint(float *point)
+int Pathfinding::Grid::RowOfPoint(const float *point)
 {
     int row = (int)(((point[1] - cellPadding) - originY) / cellSize + 0.5);
     return row < 0 ? 0 : row;
@@ -320,7 +320,7 @@ int Pathfinding::Grid::RowOfPoint(float *point)
 
 // From src/AI/0x00A49440_Pathfinding_Grid_ColumnOfPoint.cpp
 // FUNCTION: 0x00A49440
-int Pathfinding::Grid::ColumnOfPoint(float *point)
+int Pathfinding::Grid::ColumnOfPoint(const float *point)
 {
     int col = (int)(((*point - cellPadding) - originX) / cellSize + 0.5);
     return col < 0 ? 0 : col;

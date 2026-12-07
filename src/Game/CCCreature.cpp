@@ -2099,14 +2099,14 @@ void CCCreature::SetEquippedItemsEffectsActive(bool active)
 
 // From src/Game/0x006A0160_CCCreature_GetMainHandAttackRecord.cpp
 // FUNCTION: 0x006A0160
-void *CCCreature::GetMainHandAttackRecord()
+AttackRecord *CCCreature::GetMainHandAttackRecord()
 {
     return attackRecords.Get(0);
 }
 
 // From src/Game/0x006A0170_CCCreature_GetOffHandAttackRecord.cpp
 // FUNCTION: 0x006A0170
-void *CCCreature::GetOffHandAttackRecord()
+AttackRecord *CCCreature::GetOffHandAttackRecord()
 {
     return attackRecords.Get(1);
 }
@@ -2200,7 +2200,7 @@ bool CCCreature::BuildAttackImpactSoundKey(void *event, void *key)
     unsigned int uVar5 = 0;
     unsigned int uVar4 = 0;
     unsigned int local = 0;
-    void *record;
+    AttackRecord *record;
     if (SwingIsMainHand(event))
     {
         record = GetMainHandAttackRecord();
@@ -2464,16 +2464,16 @@ LAB_006a0bff:
 
 // From src/Game/0x006A0CE0_CCCreature_ReserveAreaSlot.cpp
 // FUNCTION: 0x006A0CE0
-void CCCreature::ReserveAreaSlot(Math::Vector4f *a, const Vector3 &b)
+void CCCreature::ReserveAreaSlot(Math::Vector4f *a, const Math::Vector4f &b)
 {
     if (GetArea() != 0)
     {
         // CGameObject slot 2: the object as an area (CCArea's 0x0079AF30 returns
         // this)
-        CCArea *area = (CCArea *)static_cast<CGameObject *>(GetArea())->AsArea();
+        CCArea *area = static_cast<CGameObject *>(GetArea())->AsArea();
         if (area != 0)
         {
-            unsigned int v = area->PlacePooledVfx(CGameObject_data.Get(), (void *)a, (void *)&b);
+            unsigned int v = area->PlacePooledVfx(CGameObject_data.Get(), a, &b);
             pooledVfxHandle = v;
         }
     }
@@ -2489,7 +2489,7 @@ void CCCreature::ReleaseAreaSlot()
         {
             // CGameObject slot 2: the object as an area (CCArea's 0x0079AF30 returns
             // this)
-            CCArea *area = (CCArea *)static_cast<CGameObject *>(GetArea())->AsArea();
+            CCArea *area = static_cast<CGameObject *>(GetArea())->AsArea();
             if (area != 0)
             {
                 int key = CGameObject_data.Get();
@@ -3110,7 +3110,7 @@ void CCCreature::ResetRootMotion()
 
 // From src/Game/0x006A2170_CCCreature_SetTag.cpp
 // FUNCTION: 0x006A2170
-void CCCreature::SetTag(void *tagValue)
+void CCCreature::SetTag(ECBase::ECString *tagValue)
 {
     CCObject::SetTag(tagValue);
     tag.Set(tagText);
@@ -3321,7 +3321,7 @@ void CCCreature::ChooseAmbientIdle()
 
 // From src/Game/0x006A27B0_CCCreature_LoadTemplate.cpp
 // FUNCTION: 0x006A27B0
-int CCCreature::LoadTemplate(const ResRef *resref, bool flag, void *tag)
+int CCCreature::LoadTemplate(const ResRef *resref, bool flag, ECBase::ECString *tag)
 {
     CExoGFF *gff = new CExoGFF(resref, 0x7eb);
     if (gff->loaded == 0)
@@ -3340,7 +3340,7 @@ int CCCreature::LoadTemplate(const ResRef *resref, bool flag, void *tag)
         ECBase::ECString converted(text);
         wsA = converted;
     }
-    if (tag != 0 && static_cast<ECBase::ECString *>(tag)->size() != 0)
+    if (tag != 0 && tag->size() != 0)
     {
         this->SetTag(tag);
     }
@@ -3350,7 +3350,7 @@ int CCCreature::LoadTemplate(const ResRef *resref, bool flag, void *tag)
 
 // From src/Game/0x006A2900_CCCreature_LoadTemplateAndFinish.cpp
 // FUNCTION: 0x006A2900
-int CCCreature::LoadTemplateAndFinish(const ResRef *resref, void *fields, void *tag)
+int CCCreature::LoadTemplateAndFinish(const ResRef *resref, void *fields, ECBase::ECString *tag)
 {
     bool saved = modelBuildAllowed;
     modelBuildAllowed = false;
@@ -3735,9 +3735,9 @@ void CCCreature::ApplyRootMotion(float dt)
     Math::Vector4f &modelA = model.position;
     Quaternion &modelB = model.rotation;
     Quaternion &angles = model.scratch;
-    Graphics::IBaseObject *mo = static_cast<Graphics::IBaseObject *>(CCObject::GetCurrentModel());
+    Graphics::IBaseObject *mo = CCObject::GetCurrentModel();
     new (&modelA) Math::Vector4f(mo->GetPlace());
-    mo = static_cast<Graphics::IBaseObject *>(CCObject::GetCurrentModel());
+    mo = CCObject::GetCurrentModel();
     new (&modelB) Quaternion(mo->GetOrientation());
     RootMotion *rm = &anim->rootMotion;
     ApplyRootMotionState motion;
@@ -3854,9 +3854,9 @@ void CCCreature::ApplyRootMotion(float dt)
     }
     if (bVar3)
     {
-        mo = static_cast<Graphics::IBaseObject *>(CCObject::GetCurrentModel());
+        mo = CCObject::GetCurrentModel();
         mo->SetPlace(&rot);
-        mo = static_cast<Graphics::IBaseObject *>(CCObject::GetCurrentModel());
+        mo = CCObject::GetCurrentModel();
         mo->SetOrientation(&qStack58);
         if (uVar6)
         {
@@ -4281,15 +4281,15 @@ bool CCCreature::GetSwingResults(int *result, int *wieldMask)
 {
     unsigned mainType = 0;
     unsigned offType = 0;
-    void *mainRec = GetMainHandAttackRecord();
+    AttackRecord *mainRec = GetMainHandAttackRecord();
     if (mainRec != 0)
     {
-        mainType = *(int *)mainRec;
+        mainType = mainRec->result;
     }
-    void *offRec = GetOffHandAttackRecord();
+    AttackRecord *offRec = GetOffHandAttackRecord();
     if (offRec != 0)
     {
-        offType = *(int *)offRec;
+        offType = offRec->result;
     }
     if (mainType != 0 || offType != 0)
     {
@@ -4375,7 +4375,7 @@ int CCCreature::GetMinimapFlags()
 void CCCreature::UpdateModelOnScreen()
 {
     modelOnScreen = 0;
-    Graphics::IBaseObject *model = (Graphics::IBaseObject *)CCObject::GetCurrentModel();
+    Graphics::IBaseObject *model = CCObject::GetCurrentModel();
     if (model == 0)
     {
         return;
@@ -4395,7 +4395,7 @@ void CCCreature::UpdateModelOnScreen()
             {
                 return;
             }
-            Graphics::IBaseObject *m2 = (Graphics::IBaseObject *)obj->CCObject::GetCurrentModel();
+            Graphics::IBaseObject *m2 = obj->CCObject::GetCurrentModel();
             if (m2 == 0)
             {
                 return;
@@ -5022,24 +5022,24 @@ void CCCreature::DestroyMadeAmmo(int weaponSet)
 
 // From src/Game/0x006A5DE0_CCCreature_SnapToGround.cpp
 // FUNCTION: 0x006A5DE0
-void CCCreature::SnapToGround(float *position)
+void CCCreature::SnapToGround(Math::Vector4f *position)
 {
     if (GetArea() != 0)
     {
         RefreshGroundCache();
         float fVar1 = groundHeight;
         volatile float z = this->position.z;
-        position[2] = z;
-        position[2] = GetArea()->GroundHeight(position, 0, 0);
+        position->z = z;
+        position->z = GetArea()->GroundHeight(position, 0, 0);
         float h = GetHeight(0);
-        float diff = position[2] - fVar1;
+        float diff = position->z - fVar1;
         if (fabs(diff) > h)
         {
             CWalkHitInfo hit;
             Math::Vector4f a0;
             Math::Vector4f start;
-            start.x = position[0];
-            start.y = position[1];
+            start.x = position->x;
+            start.y = position->y;
             Math::Vector4f a80;
             a80.x = 0;
             a80.y = 0;
@@ -5052,7 +5052,7 @@ void CCCreature::SnapToGround(float *position)
                 GetArea()->RaycastAllSegmentWalk(&this->position.v, &start.v, &a80.v, &a0.v, &hit);
             if (r == 0)
             {
-                position[2] = fVar1;
+                position->z = fVar1;
             }
         }
     }
@@ -5151,7 +5151,7 @@ void CCCreature::OnAnimEventAttackImpact(void *event)
         if (s.Find(L"Left", 0) != -1)
             useMain = false;
     }
-    void *impact;
+    AttackRecord *impact;
     if (useMain)
         impact = GetMainHandAttackRecord();
     else
@@ -7079,7 +7079,7 @@ void CCCreature::SetCursorTargeted(bool targeted)
 
 // From src/Game/0x006AAE20_CCCreature_PlayMissEvadeReaction.cpp
 // FUNCTION: 0x006AAE20
-bool CCCreature::PlayMissEvadeReaction(void *event, void *handRecord)
+bool CCCreature::PlayMissEvadeReaction(void *event, AttackRecord *handRecord)
 {
     CCCreature *self = this;
     if (event == 0 || handRecord == 0 || *(int *)handRecord == 0)
@@ -7103,8 +7103,8 @@ bool CCCreature::PlayMissEvadeReaction(void *event, void *handRecord)
                 unsigned int target = data->attackTargetId;
                 if (target == CGameObject_data.Get() && !c->HasRangedWeapon())
                 {
-                    int mainType = *(int *)c->GetMainHandAttackRecord();
-                    int offType = *(int *)c->GetOffHandAttackRecord();
+                    int mainType = c->GetMainHandAttackRecord()->result;
+                    int offType = c->GetOffHandAttackRecord()->result;
                     bool a = (mainType == 3 || mainType == 0);
                     bool b = (offType == 3 || offType == 0);
                     if (a && b)
@@ -7147,7 +7147,7 @@ void CCCreature::OnAttackImpactReactionEvent(void *event)
         if (name.Find(L"Left", 0) != -1)
             useMain = false;
     }
-    void *handRecord;
+    AttackRecord *handRecord;
     if (useMain)
         handRecord = GetMainHandAttackRecord();
     else
@@ -7823,7 +7823,7 @@ void CCCreature::RefreshMeleeRing(unsigned int index)
                                  meleeRings.At(index)->PlaceMiddle(&firstCorner, &RingElement(places, i)->lowCorner))
                                  ->v;
                     int heightArea = areaId;
-                    high.z = world->GetCellHeight(heightArea, &high);
+                    high.z = world->GetCellHeight(heightArea, &high.x);
                     secondCorner.v = _mm_sub_ps(high.v, centre.v);
                     low.v = Vector3::Normalized(&geometry.normalized, &secondCorner)->v;
                     if (fabsf(Vector3::Elevation(reinterpret_cast<const Vector3 *>(&low))) > 60.0)
@@ -8566,11 +8566,11 @@ void CCCreature::UpdatePartyAreaSlot()
     struct Locals
     {
         Math::Vector4f pos;
-        Vector3 zero;
+        Math::Vector4f zero;
     };
     __declspec(align(16)) Locals loc;
     Math::Vector4f &pos = loc.pos;
-    Vector3 &zero = loc.zero;
+    Math::Vector4f &zero = loc.zero;
     pos.x = 0.0f;
     pos.y = 0.0f;
     pos.z = 0.0f;
@@ -9459,7 +9459,7 @@ void CCCreature::CreatePhysicsController(float a, float b)
     desc.radius = 1e-06f;
     desc.height = 1e-06f;
     desc.position.z += controllerCenterY;
-    CCArea *area = (CCArea *)static_cast<CGameObject *>(GetArea())->AsArea();
+    CCArea *area = static_cast<CGameObject *>(GetArea())->AsArea();
     Graphics::ISceneInstance *instance = area->scene;
     Physics::IPhysicsScene *scene = instance->GetPhysicsScene(0);
     physicsController = static_cast<Physics::PhysicsControllerCapsule *>(scene->CreateController(&desc));
@@ -9549,9 +9549,9 @@ static __forceinline void WriteByte(Gff4::BlockRef &block, unsigned field, unsig
 }
 
 // FUNCTION: 0x006B2470
-void CCCreature::SaveToStruct(void *saveBlock)
+void CCCreature::SaveToStruct(Gff4::BlockRef *saveBlock)
 {
-    Gff4::BlockRef &block = *static_cast<Gff4::BlockRef *>(saveBlock);
+    Gff4::BlockRef &block = *saveBlock;
     if (!block.block)
         return;
     CCObject::SaveToStruct(&block);
@@ -9774,7 +9774,7 @@ void CCCreature::SaveToStruct(void *saveBlock)
 
 // From src/Game/0x006B2F70_CCCreature_RefreshTriggerMembership.cpp
 // FUNCTION: 0x006B2F70
-int CCCreature::RefreshTriggerMembership(void *oldPos, void *newPos)
+int CCCreature::RefreshTriggerMembership(const Math::Vector4f *oldPos, const Math::Vector4f *newPos)
 {
     CCArea *area = Area();
     if (area == 0)
@@ -9787,7 +9787,7 @@ int CCCreature::RefreshTriggerMembership(void *oldPos, void *newPos)
     int gotAreas = 0;
     if (static_cast<unsigned char>(IsActive()) && !IsDead())
     {
-        gotAreas = area->GetAreasOfEffectAffecting(*static_cast<const Math::Vector4f *>(newPos), ids);
+        gotAreas = area->GetAreasOfEffectAffecting(*newPos, ids);
     }
     if (oldCount != 0 || gotAreas)
     {
@@ -10360,7 +10360,7 @@ void CCCreature::SetActive(unsigned char on)
 
 // From src/Game/0x006B5EF0_CCCreature_OnPositionChanged.cpp
 // FUNCTION: 0x006B5EF0
-void CCCreature::OnPositionChanged(void *oldPos, int flag)
+void CCCreature::OnPositionChanged(const Math::Vector4f *oldPos, int flag)
 {
     struct
     {
@@ -10678,12 +10678,12 @@ void CCCreature::UpdateController(float dt, const Math::Vector4f *pos)
             unsigned int out1c;
             float radius;
         };
-        Vec4Pod diff, gv;
+        Math::Vector4f diff, gv;
         union {
             double zd;
             Vec4Pod nb;
         };
-        Vec4Pod tmpO;
+        Math::Vector4f tmpO;
     } work;
     static unsigned char s_noControllerMove;
     if (physicsController != 0 && s_noControllerMove == 0)
@@ -10757,7 +10757,7 @@ void CCCreature::UpdateController(float dt, const Math::Vector4f *pos)
         if (GetArea()->WalkLine(*(const Vector3 *)&position, *(const Vector3 *)&work.diff, work.radius, GetHeight(0),
                                 0) == 1)
         {
-            SnapToGround(&work.diff.x);
+            SnapToGround(&work.diff);
             SetPosition((const Math::Vector4f *)&work.diff, false);
         }
     }
@@ -10765,7 +10765,7 @@ void CCCreature::UpdateController(float dt, const Math::Vector4f *pos)
 
 // From src/Game/0x006B6BC0_CCCreature_SetLocation.cpp
 // FUNCTION: 0x006B6BC0
-void CCCreature::SetLocation(CCArea *area, void *position, int flag)
+void CCCreature::SetLocation(CCArea *area, const Math::Vector4f *position, int flag)
 {
     if (area != 0)
     {
@@ -10801,7 +10801,7 @@ void CCCreature::SetLocation(CCArea *area, void *position, int flag)
         }
     }
     SetupMovementPath();
-    ReattachAreasOfEffect(static_cast<const Math::Vector4f *>(position), area->CGameObject_data.Get());
+    ReattachAreasOfEffect(position, area->CGameObject_data.Get());
     int id = CGameObject_data.Get();
     if (id == g_clientExoApp->GetControlledCreatureId())
     {
@@ -11015,11 +11015,11 @@ LAB_709f:
         if (flags.type == 1)
         {
             ar = proj->records.Get(0);
-            mh = static_cast<AttackRecord *>(GetMainHandAttackRecord());
+            mh = GetMainHandAttackRecord();
             ar->result = mh->result;
             ar->targetId = mh->targetId;
             ar->effectId = mh->effectId;
-            mh2 = static_cast<AttackRecord *>(GetMainHandAttackRecord());
+            mh2 = GetMainHandAttackRecord();
             mh2->targetId = -1;
             mh2->effectId = -1;
             mh2->result = 0;
@@ -11150,7 +11150,7 @@ void CCCreature::RebuildPhysicsAtPosition()
     p.x = position.x;
     p.y = position.y;
     p.z = position.z;
-    SnapToGround(&p.x);
+    SnapToGround(&p);
     CCObject::SetPosition(&p, false);
 }
 
@@ -11594,10 +11594,10 @@ void CCCreature::FindPerceptionNewcomers(CCArea *area, CRoom *room, bool, unsign
     query.entries = results->size() ? &*results->begin() : 0;
     struct
     {
-        __declspec(align(16)) Vector3 to, from;
+        __declspec(align(16)) Math::Vector4f to, from;
     } sight;
-    Vector3 &to = sight.to;
-    Vector3 &from = sight.from;
+    Math::Vector4f &to = sight.to;
+    Math::Vector4f &from = sight.from;
     from.x = position.x;
     from.y = position.y;
     from.z = position.z;
@@ -13542,9 +13542,9 @@ void CCCreature::Update()
 }
 
 // FUNCTION: 0x006BE980
-int CCCreature::LoadFromStruct(void *saveStruct)
+int CCCreature::LoadFromStruct(Gff4::BlockRef *saveStruct)
 {
-    Gff4::BlockRef *block = static_cast<Gff4::BlockRef *>(saveStruct);
+    Gff4::BlockRef *block = saveStruct;
     if (block->block)
     {
         SaveLoadProxy *proxy = g_clientExoApp->saveLoadProxy;

@@ -8,7 +8,7 @@ class CCWayPoint : public CCObject
   public:
     virtual ~CCWayPoint(); // 0x007C4420 (body); deleting destructor at 0x007C4950
     virtual CCWayPoint *AsWayPoint();
-    virtual void SaveToStruct(void *saveBlock);      // 0x007C3C30
+    virtual void SaveToStruct(Gff4::BlockRef *saveBlock);      // 0x007C3C30
     virtual void RequestAILevelUpdate(bool current); // 0x007C4910 (CCObject's slot 41)
     virtual int GetHealth();
     virtual void RestoreState(); /* override slot 86, not yet matched, named after

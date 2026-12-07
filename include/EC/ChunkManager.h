@@ -41,7 +41,7 @@ class ChunkManager : public IAreaLayout
 {
   public:
     virtual ~ChunkManager();                                 // override slot 0, 0x005CA570
-    virtual void *GetLayoutChunk();                          // override slot 5, 0x005CA100
+    virtual IRoomLayout *GetLayoutChunk();                          // override slot 5, 0x005CA100
     void AddPendingRoom(void *room);                         // 0x005C9A50
     void BuildRoomMasks();                                   // 0x005C87F0
     ChunkManager();                                          // 0x005C9FD0
