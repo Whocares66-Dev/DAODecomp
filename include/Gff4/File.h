@@ -41,7 +41,7 @@ class File
     struct EmptyHeader
     {
     };
-    explicit __forceinline File(EmptyHeader) : head(), templates(0)
+    explicit File(EmptyHeader) : head(), templates(0)
     {
     }
 

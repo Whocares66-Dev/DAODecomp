@@ -938,7 +938,7 @@ void *IAreaLayout::RoomAt(Graphics::ISceneInstance *scene, const Math::Vector4f 
     void *room = 0;
     if (scene != 0)
     {
-        Physics::IPhysicsScene *ps = static_cast<Physics::IPhysicsScene *>(scene->GetPhysicsScene(0));
+        Physics::IPhysicsScene *ps = scene->GetPhysicsScene(0);
         if (ps != 0)
         {
             float tz = point->z;

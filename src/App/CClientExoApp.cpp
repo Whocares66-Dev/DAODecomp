@@ -793,7 +793,7 @@ void CClientExoApp::SetWorldClocksStopped(bool paused)
         Graphics::ISceneInstance *scene = g->GetCurrentScene();
         if (scene != 0)
         {
-            Physics::IPhysicsScene *ps = (Physics::IPhysicsScene *)scene->GetPhysicsScene(0);
+            Physics::IPhysicsScene *ps = scene->GetPhysicsScene(0);
             if (ps != 0)
             {
                 if (paused)
@@ -1828,7 +1828,7 @@ bool CClientExoApp::FrameUpdate()
         Quaternion conjugate;
         rotation = *rotation.Conjugate(&conjugate);
     }
-    Graphics::ICamera *renderer = static_cast<Graphics::ICamera *>(g_graphics->GetCurrentScene()->GetCamera());
+    Graphics::ICamera *renderer = g_graphics->GetCurrentScene()->GetCamera();
     if (renderer)
     {
         renderer->SetPositionOrientation(&pos.x, &rotation.x);

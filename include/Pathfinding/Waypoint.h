@@ -18,13 +18,13 @@ namespace Pathfinding
 
 struct Waypoint : public ::Vector3
 {
-    __forceinline Waypoint()
+    inline Waypoint()
     {
     }
-    __forceinline Waypoint(float x_, float y_, float z_) : ::Vector3(x_, y_, z_)
+    inline Waypoint(float x_, float y_, float z_) : ::Vector3(x_, y_, z_)
     {
     }
-    __forceinline Waypoint &operator=(const Waypoint &o)
+    inline Waypoint &operator=(const Waypoint &o)
     {
         x = o.x;
         y = o.y;

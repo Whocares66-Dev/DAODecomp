@@ -393,7 +393,7 @@ void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>
     Graphics::ISceneInstance *scene = g_graphics->GetCurrentScene();
     if (scene)
     {
-        Graphics::ICamera *camera = static_cast<Graphics::ICamera *>(scene->GetCamera());
+        Graphics::ICamera *camera = scene->GetCamera();
         if (camera)
         {
             camera->GetForward(&forward.x);

@@ -39,7 +39,7 @@ class RootedFile : public File
     bool IsRootBlockValid(); // 0x004DB5B0: IsBlockSizeValid(rootBlock)
     File *pendingTemplates;
     Block *rootBlock;
-    __forceinline Block *&TakeRoot(Block **o)
+    Block *&TakeRoot(Block **o)
     {
         *o = 0;
         return rootBlock;

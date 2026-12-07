@@ -2185,7 +2185,7 @@ int CSSubActionHandler::TurnToward(CCObject *owner, CDataArrays *arrays, float *
 
         {
             Math::Vector4f tmp;
-            in.v = ((Math::Vector4f *)Vector3::Normalized((Vector3 *)&tmp, (const Vector3 *)&in))->v;
+            in.v = (Vector3::Normalized(&tmp, &in))->v;
         }
         double ang = Vector3::ToAngle(*(const Vector3 *)&in);
         float w = Angle::Wrap((float)(ang - Vector3::ToAngle(*(const Vector3 *)&owner->orientation)), -180.0f, 180.0f);
@@ -3347,7 +3347,7 @@ int CSSubActionHandler::UseObject(SubAction *subAction, CCObject *owner)
             __m128 actorPosition = _mm_load_ps(&actor->position.x);
             __m128 targetPosition = _mm_load_ps(&placeable->position.x);
             delta.v = _mm_sub_ps(actorPosition, targetPosition);
-            Vector3::Normalized((Vector3 *)&direction, (const Vector3 *)&delta);
+            Vector3::Normalized(&direction, &delta);
             int side = Vector3::Dot3(&placeable->orientation.x, &direction.x) >= 0.0f;
             event = new CScriptEvent;
             event->type = ScriptConst::EVENT_TYPE_USE;

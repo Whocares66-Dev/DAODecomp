@@ -1941,9 +1941,9 @@ GUI::GUIPaperdoll::CharData::CharData(const CharData &other)
 }
 
 // FUNCTION: 0x007B8470
-void GUI::GUIPaperdoll::Refresh(void *hero, bool loadPreset, bool noPoseSync)
+void GUI::GUIPaperdoll::Refresh(CCCreature *hero, bool loadPreset, bool noPoseSync)
 {
-    CCCreature *source = (CCCreature *)hero;
+    CCCreature *source = hero;
     creatureRequestId++;
     sourceCreature = source;
     if (hero != 0)
@@ -1970,8 +1970,8 @@ void GUI::GUIPaperdoll::Refresh(void *hero, bool loadPreset, bool noPoseSync)
             }
             commands.push_back(new CommandCreateMorph(creatureRequestId, source, this));
         }
-        hero = new CommandCreateCreature(creatureRequestId, source, this, loadPreset, noPoseSync);
-        commands.push_back((Command *)hero);
+        Command *command = new CommandCreateCreature(creatureRequestId, source, this, loadPreset, noPoseSync);
+        commands.push_back(command);
     }
 }
 

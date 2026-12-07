@@ -13,7 +13,7 @@ struct FlatListRef
     int offset;         // +0x4
     unsigned int index; // +0x8
 
-    __forceinline void GetElement(FlatRef &ref, unsigned int i, TemplateView &view)
+    void GetElement(FlatRef &ref, unsigned int i, TemplateView &view)
     {
         ref.Set(file, index, file->GetTemplateView(&view, index)->GetStructSize() * i + offset + 4);
     }

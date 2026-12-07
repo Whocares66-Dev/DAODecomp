@@ -640,7 +640,7 @@ void GameModeDialog::PlaceDialogueCamera()
     position.v = _mm_add_ps(base, delta.v);
     cameraRig->SetPosition(&position, seconds, easeKind);
     cameraRig->SetFOV(
-        (float)(40.0 / static_cast<Graphics::ICamera *>(g_graphics->GetCurrentScene()->GetCamera())->GetAspectRatio()),
+        (float)(40.0 / g_graphics->GetCurrentScene()->GetCamera()->GetAspectRatio()),
         seconds, easeKind);
     if (g_clientExoApp)
     {
@@ -1871,7 +1871,7 @@ bool GameModeDialog::BeginConversation()
             mc->HardStop();
             Math::Vector4f diff(_mm_sub_ps(partner->position.v, speaker->position.v));
             Math::Vector4f dir;
-            mc->SetDesiredFacing((float *)Vector3::Normalized((Vector3 *)&dir, (const Vector3 *)&diff));
+            mc->SetDesiredFacing((float *)Vector3::Normalized(&dir, &diff));
         }
         if (partner->GetArea() != 0 && partner->GetArea()->AsArea() != 0)
         {
