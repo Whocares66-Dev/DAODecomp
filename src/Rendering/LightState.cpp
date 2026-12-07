@@ -30,9 +30,11 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 
 extern ECBase::ECString g_defaultBlackCubemapName;
 
-unsigned char g_gameRenderingEnabled;
+void *Renderer::LightState::s_defaultIrradiancePtr;
 
 unsigned int g_materialApplyGeneration;
+
+unsigned char g_gameRenderingEnabled;
 
 static const int s_staticPositionRegisters[] = {0, 5, 7};
 static const int s_staticColourRegisters[] = {1, 6, 8};
@@ -583,8 +585,6 @@ namespace std
 {
 template __declspec(noinline) void vector<Math::Float4>::resize(unsigned int);
 }
-
-void *Renderer::LightState::s_defaultIrradiancePtr;
 
 ECBase::ECDynArray<Math::Float4> g_lightStateVec4Array13(0), g_lightStateVec4Array14(0);
 // FUNCTION: 0x00ACE780 `dynamic initializer for 'g_lightStateVec4Array13''

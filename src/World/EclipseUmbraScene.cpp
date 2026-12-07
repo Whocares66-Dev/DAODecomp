@@ -472,6 +472,19 @@ Umbra::OBBModel *EclipseUmbraScene::CreateObbModel(const Math::AABB &bounds)
     return Umbra::OBBModel::create(AsUmbraVec3(lowerBound), AsUmbraVec3(upperBound));
 }
 
+} // namespace Renderer
+
+// FUNCTION: 0x00466F10
+template <> void *ECBase::ECDynArray<Graphics::IRenderableNode *>::GetAt(unsigned int index)
+{
+    if (index < size())
+        return &std::vector<Graphics::IRenderableNode *>::operator[](index);
+    return &s_default;
+}
+
+namespace Renderer
+{
+
 // FUNCTION: 0x00466F40
 bool EclipseUmbraScene::ApplyCutoffToNode(Graphics::IRenderableNode *node)
 {

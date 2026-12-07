@@ -53,7 +53,9 @@ extern int g_graphicsDetailLevel;
 extern ECBase::ECString g_emptyString;
 extern Graphics::RenderTarget *g_mainRenderTarget;
 extern void _invalid_parameter_noinfo();
-extern void *g_pendingFBBind;
+static wchar_t s_buffer[128];
+static unsigned s_anonymousCount;
+void *g_pendingFBBind;
 
 void RemoveAutoClearTarget(void *target);
 
@@ -594,7 +596,6 @@ void Renderer::IFBGenericSurfaceResource::ReadBackBufferSize()
 // FUNCTION: 0x0045DA20
 int Renderer::IFBGenericSurfaceResource::ParseSize(const wchar_t *text, float *scale)
 {
-    static wchar_t s_buffer[128];
     static const wchar_t *s_sizeSeparators = L" \t/+*-";
     *scale = -1.0f;
     unsigned len = wcslen(text);
@@ -2011,8 +2012,6 @@ FrameBufferEffect *__cdecl FindFrameBufferEffect(ECBase::ECString *name);
 
 }
 
-void *g_pendingFBBind;
-
 namespace Renderer
 {
 // FUNCTION: 0x00460CE0
@@ -2483,7 +2482,6 @@ static __forceinline void AssignTargetCanon(Renderer::FBRenderTargetResource *se
 // FUNCTION: 0x00461C00
 bool Renderer::FBRenderTargetResource::Create()
 {
-    static unsigned s_anonymousCount;
     if (!(configurationFlags & 8))
     {
         if (configurationFlags & 0x10)
