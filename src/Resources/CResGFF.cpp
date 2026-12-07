@@ -867,10 +867,10 @@ copy:
 
 // From src/Resources/0x00A371F0_CResGFF_ReadFieldCExoString.cpp
 // FUNCTION: 0x00A371F0
-ECBase::ECString CResGFF::ReadFieldCExoString(void *structRef, const char *label, int *success,
+ECBase::ECString CResGFF::ReadFieldCExoString(unsigned int *structRef, const char *label, int *success,
                                               const ECBase::ECString &defaultValue)
 {
-    unsigned int *structHandle = *(void *volatile *)&structRef;
+    unsigned int *structHandle = *(unsigned int *volatile *)&structRef;
     if (structHandle != 0 && label != 0)
     {
         unsigned int idx = FindFieldIndex(structHandle, (char *)label);
