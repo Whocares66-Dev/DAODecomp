@@ -1399,27 +1399,27 @@ void GameModeLoading::PlaceParty()
 
 struct LoadingTreeName : ECBase::ECString
 {
-    __forceinline LoadingTreeName(const wchar_t *text) : ECBase::ECString(text)
+    inline LoadingTreeName(const wchar_t *text) : ECBase::ECString(text)
     {
     }
 };
 
-__forceinline CSAreaList *GetModuleAreaList(CCModule *m)
+inline CSAreaList *GetModuleAreaList(CCModule *m)
 {
     return m->areaList;
 }
 
-__forceinline EC::ITimer *GetGameClock(EclipseGame *g)
+inline EC::ITimer *GetGameClock(EclipseGame *g)
 {
     return g->timerB4;
 }
 
-__forceinline bool SetCurrentTreeStr(ModuleResourceManager *m, const ECBase::ECString &s)
+inline bool SetCurrentTreeStr(ModuleResourceManager *m, const ECBase::ECString &s)
 {
     return m->SetCurrentTree((void *)&s);
 }
 
-__forceinline ECBase::ECDynArray<unsigned int> &GetAreaObjectIds(CCArea *a)
+inline ECBase::ECDynArray<unsigned int> &GetAreaObjectIds(CCArea *a)
 {
     return a->objectIds;
 }

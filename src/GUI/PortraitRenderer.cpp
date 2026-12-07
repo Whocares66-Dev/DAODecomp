@@ -54,7 +54,7 @@ namespace
 {
 struct ClearColorValue : Renderer::ClearColor
 {
-    __forceinline ClearColorValue(float red, float green, float blue, float alpha)
+    inline ClearColorValue(float red, float green, float blue, float alpha)
     {
         r = red;
         g = green;
@@ -65,7 +65,6 @@ struct ClearColorValue : Renderer::ClearColor
 
 } // namespace
 
-template <> GraphicsStructures::Morph *Multithreading::SynchSafePointer<GraphicsStructures::Morph>::Get();
 
 #include "Graphics/IRenderableNode.h"
 
@@ -77,9 +76,9 @@ Multithreading::SynchSafePointer<Morph> CreateWithRenderDevice(ECBase::ECString 
 
 }
 
-template __declspec(noinline) void std::vector<ECBase::ECString>::resize(size_type count);
+template void std::vector<ECBase::ECString>::resize(size_type count);
 
-template __declspec(noinline) void std::vector<TintBlock>::push_back(const TintBlock &value);
+template void std::vector<TintBlock>::push_back(const TintBlock &value);
 
 Graphics::IRenderableNode *FindEquipmentPartNode(CAppearance *app, AnimBase *model, unsigned char part);
 
@@ -104,10 +103,10 @@ static __forceinline Vector3f Cartesian(const Math::Vector4f &point)
 struct __declspec(align(16)) AlignedVector3 : Vector3
 {
     float pad;
-    __forceinline AlignedVector3()
+    inline AlignedVector3()
     {
     }
-    __forceinline AlignedVector3(float x_, float y_, float z_) : Vector3(x_, y_, z_)
+    inline AlignedVector3(float x_, float y_, float z_) : Vector3(x_, y_, z_)
     {
     }
 };
