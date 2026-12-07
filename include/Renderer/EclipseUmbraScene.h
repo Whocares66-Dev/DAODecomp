@@ -5,6 +5,7 @@
 // destructor 0x004672D0, UpdateEmitters 0x00467380, RemoveNode 0x004675D0.
 #include "ECBase/ECDynArray.h"
 #include "Math/Vector4f.h"
+#include "Renderer/ICameraInternal.h"
 
 namespace Graphics
 {
