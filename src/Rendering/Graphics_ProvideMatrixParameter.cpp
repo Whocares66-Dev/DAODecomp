@@ -215,7 +215,7 @@ bool __cdecl Graphics::ProvideMatrixParameter(int usageId, Renderer::RenderConte
         local2d0 = *Math::Matrix4x4f::Multiply(
             &temps[6], (Math::Matrix4x4f *)renderContext->GetViewMatrix(),
             (Math::Matrix4x4f *)renderContext->partMatrix);
-        local310 = *Math::Matrix4x4f::GetIdentity();
+        local310 = *(Math::Matrix4x4f *)Math::Matrix4x4f::GetIdentity();
         local310.row0.w = local2d0.row0.w;
         local310.row1.w = local2d0.row1.w;
         local310.row2.w = local2d0.row2.w;
