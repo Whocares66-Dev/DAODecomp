@@ -4,7 +4,7 @@
 // matched files), 1 virtual slots own, 0 overrides.
 #include "Quaternion.h"
 #include <stddef.h>
-namespace LookAt { class PartConfig; }
+#include "LookAt.h"
 class AnimBase;
 
 class PartLookAtController
