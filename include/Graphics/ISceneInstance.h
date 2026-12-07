@@ -45,6 +45,7 @@ Graphics::ICamera *ResolveCamera(SceneNode *);
 void ClearAuxRenderTargets();
 void CacheFrameParameters();
 class ICameraInternal;
+class Renderer;
 } // namespace Renderer
 #include "Renderer/SubmissionQueue.h"
 #include "Graphics/ICamera.h"
