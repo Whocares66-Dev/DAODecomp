@@ -438,9 +438,9 @@ static __forceinline Gff4::RefOut GetGenericElem(Gff4::BlockRef &b, unsigned int
     return *static_cast<Gff4::RefOut *>(b.GetGenericListElement(out, i));
 }
 
-static __forceinline Gff4::StructReader &GetRootReader(Gff4::ImageView &img, unsigned int (&buf)[4])
+static __forceinline Gff4::StructReader &GetRootReader(Gff4::ImageView &img, Gff4::StructReader &buf)
 {
-    return *static_cast<Gff4::StructReader *>(img.GetRootStructReader(buf));
+    return *img.GetRootStructReader(&buf);
 }
 
 static __forceinline CCSoundObject *NewSound(int id)
@@ -2832,8 +2832,7 @@ unsigned char CCArea::LoadPathfindExport(Resources *resource)
         Gff4::StructReader reader;
         image.GetRootStructReader(&reader);
         Gff4::TemplateView tvBuf;
-        void *field =
-            ((Gff4::TemplateView *)reader.GetTemplateView(&tvBuf))->FindFieldById(Gff4::FieldId::EnvAreaPathfindExport);
+        void *field = reader.GetTemplateView(&tvBuf)->FindFieldById(Gff4::FieldId::EnvAreaPathfindExport);
         if (field != 0)
         {
             Pathfinding::World *world = g_clientExoApp->pathfindingWorld;
@@ -6018,8 +6017,8 @@ inline __declspec(noinline) Math::Vector4f *Gff4::StructReader::ReadFloatVector3
 {
     if (fieldRef != 0)
     {
-        unsigned int imageInfo[2];
-        Gff4::ImageHeader *header = reinterpret_cast<Gff4::ImageHeader *>(*GetQword_0x0(imageInfo));
+        Gff4::ImageView imageInfo;
+        Gff4::ImageHeader *header = GetQword_0x0(&imageInfo)->data;
         const Gff4::Field *field = static_cast<const Gff4::Field *>(fieldRef);
         const char *dataBase = reinterpret_cast<const char *>(header) + header->dataBase;
         int offset = dataPtr + field->offset - dataBase;
@@ -6580,21 +6579,21 @@ int CCArea::Load()
 
         Math::Vector4f vMin;
         {
-            unsigned int srBuf[4];
+            Gff4::StructReader srBuf;
             ReadMinimapVector(GetRootReader(img, srBuf), &vMin, Gff4::FieldId::EnvMinimapLowerLeftPoint,
                               Math::Vector4f(0.0f, 0.0f, 0.0f));
         }
         {
             Math::Vector4f vMax;
             {
-                unsigned int srBuf[4];
+                Gff4::StructReader srBuf;
                 ReadMinimapVector(GetRootReader(img, srBuf), &vMax, Gff4::FieldId::EnvMinimapUpperRightPoint,
                                   Math::Vector4f(0.0f, 0.0f, 0.0f));
             }
             {
                 Math::Vector4f vSize;
                 {
-                    unsigned int srBuf[4];
+                    Gff4::StructReader srBuf;
                     ReadMinimapVector(GetRootReader(img, srBuf), &vSize, Gff4::FieldId::EnvMinimapTextureMapCoords,
                                       Math::Vector4f(1.0f, 1.0f, 1.0f));
                 }

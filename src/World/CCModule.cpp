@@ -163,15 +163,6 @@ template <class T> static __forceinline T &VolatileDynAt(volatile ECBase::ECDynA
     return ECBase::ECDynArray<T>::s_default;
 }
 
-struct SmallImage
-{
-    unsigned char *data;
-    unsigned size;
-    SmallImage(void *d, unsigned s) : data((unsigned char *)d), size(s)
-    {
-    }
-};
-
 struct __declspec(align(16)) Align16
 {
     float x, y, z, w;
@@ -690,12 +681,11 @@ void CCModule::ReadRimTreesFromCifs(void *reader)
         mrm->ReadTree((Gff4::StructReader *)reader, 0);
     for (unsigned int i = 0; i < cifs.size(); ++i)
     {
-        SmallImage v(cifs.GetOrDefault(i)->Data(), cifs.GetOrDefault(i)->Size());
-        if (v.data != 0 && v.size > 0x1c && *(unsigned int *)v.data == 0x20464647 &&
-            ((unsigned int *)v.data)[1] == 0x302e3456)
+        Gff4::ImageView v(cifs.GetOrDefault(i)->Data(), cifs.GetOrDefault(i)->Size());
+        if (v.IsValid())
         {
             Gff4::StructReader buf;
-            ((Gff4::ImageView *)&v)->GetRootStructReader(&buf);
+            v.GetRootStructReader(&buf);
             ECBase::ECString name = cifs.GetOrDefault(i)->GetSourceName();
             name = name.CheckedSubstring(0, name.Find(L"\\", 0));
             mrm->ReadTree(&buf, &name);
@@ -1804,10 +1794,8 @@ static __forceinline Gff4::ListReader CampaignAreaRows(Gff4::StructReader &row)
 // FUNCTION: 0x00604E30
 void CCModule::LoadCampaignCif()
 {
-    Gff4::ImageView image;
     unsigned int size = res.Size();
-    image.data = res.Data();
-    image.size = size;
+    Gff4::ImageView image(res.Data(), size);
     if (!image.IsValid())
         return;
 

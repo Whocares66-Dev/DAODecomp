@@ -609,21 +609,24 @@ void EC::ModelPlacement::ReadLightmapAtlases(Gff4::StructReader *reader)
     {
         unsigned int name, path;
     } defaults;
-    __declspec(align(16)) int tv[4];
+    __declspec(align(16)) union {
+        Gff4::TemplateView view;
+        float vec[4];
+    } tv;
     count = 0;
-    void *f1 = reader->GetTemplateView(tv)->FindFieldById(0xbf5);
+    void *f1 = reader->GetTemplateView(&tv.view)->FindFieldById(0xbf5);
     objectParams.objectId = reader->ReadDword(f1, &count);
     count = 0;
-    void *f2 = reader->GetTemplateView(tv)->FindFieldById(0xbf7);
+    void *f2 = reader->GetTemplateView(&tv.view)->FindFieldById(0xbf7);
     ((ECBase::ECString *)&objectParams)->Assign(static_cast<const wchar_t *>(reader->ReadStringPtr(f2, &count)));
     count = 0;
-    void *f3 = reader->GetTemplateView(tv)->FindFieldById(0xcf8);
+    void *f3 = reader->GetTemplateView(&tv.view)->FindFieldById(0xcf8);
     objectParams.pool.Assign(static_cast<const wchar_t *>(reader->ReadStringPtr(f3, &count)));
     objectParams.word.Assign(L"");
     objectParams.groupsMask = 0;
     objectParams.name2.Assign(L"");
     Gff4::ListReader list;
-    reader->ReadList(&list, reader->GetTemplateView(tv)->FindFieldById(0xcfe));
+    reader->ReadList(&list, reader->GetTemplateView(&tv.view)->FindFieldById(0xcfe));
     unsigned int *p = list.first;
     if (p != 0)
     {
@@ -653,8 +656,8 @@ void EC::ModelPlacement::ReadLightmapAtlases(Gff4::StructReader *reader)
             Gff4::TemplateView viewb;
             void *fieldA = elem.GetTemplateView(&views.a)->FindFieldById(0xcfb);
             ECBase::ECString nameA(static_cast<const wchar_t *>(elem.ReadStringPtr(fieldA, &defaults.name)));
-            elem.ReadFloatVector4(tv, elem.GetTemplateView(&viewb)->FindFieldById(0xcfc), dflt);
-            Math::VectorUA4f v0(tv);
+            elem.ReadFloatVector4(tv.vec, elem.GetTemplateView(&viewb)->FindFieldById(0xcfc), dflt);
+            Math::VectorUA4f v0(tv.vec);
             void *fieldB = elem.GetTemplateView(&views.c)->FindFieldById(0xca3);
             __declspec(align(4)) ECBase::ECString nameB(
                 static_cast<const wchar_t *>(elem.ReadStringPtr(fieldB, &defaults.path)));
