@@ -16,10 +16,10 @@ namespace Pathfinding
 class Vector4f : public Math::Vector4f
 {
   public:
-    __forceinline Vector4f()
+    inline Vector4f()
     {
     }
-    __forceinline Vector4f(float x_, float y_, float z_) : Math::Vector4f(x_, y_, z_)
+    inline Vector4f(float x_, float y_, float z_) : Math::Vector4f(x_, y_, z_)
     {
     }
     __forceinline Vector4f &operator=(const Vector4f &o)
