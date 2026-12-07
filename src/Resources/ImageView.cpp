@@ -17,8 +17,8 @@ namespace Gff4
 } // namespace Gff4
 
 // FUNCTION: 0x004D50E0
-Gff4::StructReader::StructReader(void *base, unsigned int size, char * type, char *data)
-    : image(static_cast<FileHeader *>(base)), imageSize(size), typeIndex(type), dataPtr(data)
+Gff4::StructReader::StructReader(void *base, unsigned int size, unsigned int type, void *data)
+    : image(static_cast<FileHeader *>(base)), imageSize(size), typeIndex(type), dataPtr(static_cast<char *>(data))
 {
     if (dataPtr > reinterpret_cast<char *>(image) + size || dataPtr <= reinterpret_cast<char *>(image))
     {
@@ -105,7 +105,7 @@ Gff4::Field *Gff4::TemplateView::FindFieldById(unsigned int fieldId)
         int mid = (hi + lo) / 2;
         unsigned int *p = (unsigned int *)((char *)fields + mid * 12);
         if (imageBase != 0 && imageSize != 0 &&
-            (p > (unsigned int *)((char *)imageBase + imageSize) || p <= imageBase))
+            (p > (unsigned int *)((char *)imageBase + imageSize) || p <= (unsigned int *)imageBase))
             break;
         if (fieldId == *p)
             return reinterpret_cast<Field *>(p);
@@ -199,7 +199,7 @@ Gff4::StructReader *Gff4::ImageView::GetRootStructReader(StructReader *out)
 
 // From src/Resources/0x004D53A0_Gff4_ImageView_GetTemplateView.cpp
 // FUNCTION: 0x004D53A0
-Gff4::TemplateView *Gff4::ImageView::GetTemplateView(TemplateView *out, char * index)
+Gff4::TemplateView *Gff4::ImageView::GetTemplateView(TemplateView *out, unsigned int index)
 {
     unsigned int base = reinterpret_cast<unsigned int>(data);
     unsigned int p = base + (index << 4) + 0x1c;
