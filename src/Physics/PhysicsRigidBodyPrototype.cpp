@@ -1,4 +1,4 @@
-// ShapePrototype::Clone and RigidBodyPrototype methods (0x0081B930..0x0081C470).
+// ShapePrototype and RigidBodyPrototype methods (0x0081B280..0x0081C470, plus ICF-folded GetName 0x00439020).
 
 #include "PCH/PhysicsPCH.h"
 #include "Physics/BoxShapePrototype.h"
@@ -58,6 +58,13 @@ __forceinline void CopyMatrix(Math::Matrix4x4f *d, const Math::Matrix4x4f *s)
     d->row[1] = s->row[1];
     d->row[2] = s->row[2];
     d->row[3] = s->row[3];
+}
+
+// Folded in the exe with Stub::GetAddress_0x64 (0x00439020).
+// FUNCTION: 0x00439020
+const ECBase::ECString &Physics::RigidBodyPrototype::GetName() const
+{
+    return name;
 }
 
 // From src/Physics/0x0081B280_Physics_MeshShapePrototype_SetMesh.cpp
