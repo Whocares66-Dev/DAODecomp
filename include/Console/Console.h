@@ -69,7 +69,7 @@ class Console : public IConsole
     void ExpireStrings();                                                       // 0x008435F0
     void ExtendToCommonPrefix();                                                // 0x00841480
     void FindMatchingFunctions(ECBase::ECString *prefix);                       // 0x00843A00
-    static Console::Console *Get();                                                         // 0x008445D0
+    static Console *Get();                                                         // 0x008445D0
     void GetLineScreenPosition(int *outX, int *outY, int mode, int index,
                                float x);                  // 0x00840C20
     bool IsNotTraceCommand(const ECBase::ECString &text); // 0x00840FB0
