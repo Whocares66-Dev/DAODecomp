@@ -113,7 +113,6 @@ static __forceinline int ReadAppearanceInt(CResGFF *gff, unsigned int *handle, c
 template <class T> static __forceinline T Snapshot(const T &field)
 {
     T value = field;
-    _ReadWriteBarrier();
     return value;
 }
 
@@ -674,7 +673,6 @@ float CAppearance::ForScript_GetCreatureGoreLevel()
     return gore[0];
 }
 
-#pragma inline_depth(0)
 
 // From src/Game/0x00748550_CAppearance_EquipmentVariationTable.cpp
 // FUNCTION: 0x00748550
@@ -700,7 +698,6 @@ C2DASource *CAppearance::EquipmentVariationTable(unsigned int slot)
     return result;
 }
 
-#pragma inline_depth()
 
 // FUNCTION: 0x007485D0
 int CAppearance::GetSlotSoundMatType(unsigned int slot)
@@ -889,7 +886,6 @@ void *__cdecl CAppearance::ReadFromGff3(CAppearance *self, CResGFF *a, unsigned 
     v = ReadAppearanceInt(a, &handle, "BodyTint", (int *)&success, self->bodyTint);
     self->SetBodyTint(v);
     self->originalBodyTint = Snapshot(self->bodyTint);
-    _ReadWriteBarrier();
     self->originalBodyTintMask = Snapshot(self->bodyTintMask);
     v = ReadAppearanceInt(a, &handle, "SkinTint", (int *)&success, self->skinTint);
     self->SetSkinTint(v);

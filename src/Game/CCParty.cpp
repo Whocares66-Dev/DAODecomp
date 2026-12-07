@@ -328,7 +328,6 @@ extern const unsigned char DAT_00B59405;
 // the empty path.
 template <class T> static __forceinline unsigned int BarrierCount(ECBase::ECDynArray<T> &a)
 {
-    _ReadWriteBarrier();
     if (!a.RawFirstRef())
         return 0;
     return (unsigned int)(a.RawLastRef() - a.RawFirstRef());
@@ -338,7 +337,6 @@ template <class T> static __forceinline unsigned int BarrierCountFrom(const ECBa
 {
     if (!begin)
     {
-        _ReadWriteBarrier();
         return 0;
     }
     return (unsigned int)(a.RawLast() - begin);
@@ -551,7 +549,6 @@ int CCParty::ForScript_ShowDeathScreen(bool show)
     // Read the Set slot before adjusting this to the attribute subobject.
     SetDeathState *methods = *reinterpret_cast<SetDeathState **>(&capturedOnDeath);
     SetDeathState set = methods[21];
-    _ReadWriteBarrier();
     return reinterpret_cast<int>(set(&capturedOnDeath, show));
 }
 
@@ -1210,7 +1207,6 @@ unsigned int CCParty::GetCommonEffectFlags()
             unsigned int *q;
             if (_Myfirst != 0 && i < (unsigned int)(v->_Mylast - _Myfirst))
             {
-                _ReadWriteBarrier();
                 q = v->_Myfirst;
                 _ReadWriteBarrier();
                 q += i;
@@ -3108,7 +3104,6 @@ void CCParty::GetSelectionFiltered(unsigned int flags, std::vector<CCCreature *>
         {
             if (i < (p ? (unsigned int)(sel->RawLast() - p) : 0))
             {
-                _ReadWriteBarrier();
                 a = sel->RawFirst() + i;
             }
             else

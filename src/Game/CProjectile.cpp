@@ -1023,7 +1023,6 @@ CProjectile::CProjectile()
     CreateAnimBase(1);
 }
 
-#pragma inline_depth(1)
 
 // From src/Game/0x007E8600_CProjectile_CProjectile.cpp
 // FUNCTION: 0x007E8600
@@ -1045,7 +1044,6 @@ CProjectile::~CProjectile()
     ReleaseModelAndEffects();
 }
 
-#pragma inline_depth()
 
 // From src/Game/0x007E8700_CProjectile_Start.cpp
 // FUNCTION: 0x007E8700

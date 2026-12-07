@@ -763,7 +763,6 @@ bool CCPlaceable::CanGlow()
     return CCObject::CanGlow() ? true : false;
 }
 
-#pragma inline_depth(0)
 
 // FUNCTION: 0x0074BD00
 void CCPlaceable::SetGlow(int param_1)
@@ -794,7 +793,6 @@ void CCPlaceable::SetGlow(int param_1)
     }
 }
 
-#pragma inline_depth()
 
 // FUNCTION: 0x0074BD70
 void CCPlaceable::SetIsBodyBag(int flag)

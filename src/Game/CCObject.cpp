@@ -3242,9 +3242,7 @@ CCObject::~CCObject()
         if (ai != 0)
         {
             CSCommandHandler *handler = ai->commandHandler;
-            _ReadWriteBarrier();
             ChunkPool<Command> *pool = &handler->pool;
-            _ReadWriteBarrier();
             static_cast<CommandPool *>(pool)->ReleaseQueue(&commandQueue);
             if (previousCommand != 0)
             {
@@ -3600,7 +3598,6 @@ int CCObject::ReadFields(CResGFF *gff, unsigned *handle, unsigned flags)
     groupId = gff->ReadFieldDWORD(handle, "GroupId", &success, groupId);
     teamId = gff->ReadFieldINT(handle, "TeamId", &success, teamId);
     originalTeamId = teamId;
-    _ReadWriteBarrier();
     int level = aiLevel;
     level = gff->ReadFieldINT(handle, "AILevel", &success, level);
     if (success)
