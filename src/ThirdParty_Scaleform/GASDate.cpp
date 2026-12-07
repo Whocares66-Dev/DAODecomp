@@ -19,7 +19,6 @@ const char *g_gasDateMonthNames[12] = {"Jan", "Feb", "Mar", "Apr", "May", "Jun",
 
 extern const GASNameFunction g_gasDateFunctionTable[];
 
-unsigned int gfc_sprintf(char *buffer, unsigned int size, const char *format, ...);
 
 // FUNCTION: 0x009C0BF0
 const char *GASDate::GetTextValue(GASEnvironment *) const

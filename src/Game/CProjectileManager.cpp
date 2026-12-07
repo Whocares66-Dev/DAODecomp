@@ -15,7 +15,6 @@
 
 namespace Multithreading
 {
-unsigned int GetCurrentThreadId();
 
 }
 

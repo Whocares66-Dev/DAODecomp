@@ -81,6 +81,7 @@
 #include "World.h"
 #include <time.h>
 #include "GraphicsDriver.h"
+#include "GUI/GUIPaperdoll.h"
 class MapLocation;
 class CCObject;
 
@@ -1044,9 +1045,6 @@ CCAreaOfEffectObject *CClientExoApp::GetAreaOfEffectObjectById(unsigned int id)
     }
     return 0;
 }
-
-
-
 
 
 // From src/App/0x005D5BE0_CClientExoApp_GetObjectById.cpp
@@ -2066,9 +2064,6 @@ template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<M
 
 // FUNCTION: 0x005D8530 SmartData::Attribute<ECBase::ECDynArray<?*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::FindMember
 
-bool IsLogSuppressed();
-
-void ProfileLoadTag(int);
 
 static inline void LogInitializeStep(int line, const wchar_t *message)
 {

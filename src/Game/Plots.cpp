@@ -25,7 +25,6 @@ namespace LocalisedString
 {
 LocString __cdecl ReadGFF4(const void *base, int offset);
 
-LocString __cdecl ReadGFF4(const char *base, int offset);
 
 } // namespace LocalisedString
 

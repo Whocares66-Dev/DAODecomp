@@ -55,3 +55,14 @@ typedef char MapLocation_off_ownerMapId[offsetof(MapLocation, ownerMapId) == 0x7
 typedef char MapLocation_off_areaTag[offsetof(MapLocation, areaTag) == 0x158 ? 1 : -1];
 typedef char MapLocation_off_connections[offsetof(MapLocation, connections) == 0x1BC ? 1 : -1];
 typedef char MapLocation_size[sizeof(MapLocation) == 0x1CC ? 1 : -1];
+
+// Free functions defined in MapLocation.cpp, declared here once for all users.
+namespace Gff4
+{
+class RootedFile;
+} // namespace Gff4
+
+namespace Gff4
+{
+unsigned int DefineMapLocationStruct(RootedFile *);
+} // namespace Gff4

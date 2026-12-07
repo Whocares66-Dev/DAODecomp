@@ -78,6 +78,8 @@
 #include "Graphics/MaterialPassTemp.h"
 #include "SaveSchema.h"
 #include "Gff4/RootedFile.h"
+#include "AI.h"
+#include "GUI/GUIPaperdoll.h"
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
@@ -93,7 +95,6 @@ extern "C" void __cdecl _invalid_parameter_noinfo();
 
 namespace Lod
 {
-unsigned char __cdecl IsModelLevelAtMost2(CCObject *object);
 
 } // namespace Lod
 extern LodManager g_lodManager;
@@ -105,7 +106,6 @@ namespace std
 template __declspec(noinline) void list<unsigned int>::pop_front();
 
 } // namespace std
-bool IsLogSuppressed();
 
 void *operator new(unsigned int size);
 
@@ -142,7 +142,6 @@ template <class T> __forceinline void DeleteAndClear(T *&ptr)
 
 namespace Gff4
 {
-void *__cdecl CopyFloatVector4At(void *out, void *data, int offset);
 
 } // namespace Gff4
 static __forceinline unsigned int GetFieldOffset(const Gff4::Field *field)

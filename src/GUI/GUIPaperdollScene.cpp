@@ -9,6 +9,7 @@
 #include "GameModeController.h"
 #include "LodManager.h"
 #include "PortraitSettings.h"
+#include "GUIPaperdollScene.h"
 
 extern LodManager g_lodManager;
 
@@ -2456,11 +2457,7 @@ static inline bool TryGetAttributeElement(Gff4::FlatFile &file, unsigned offset,
 }
 
 // The exe shares these with other identical folded functions (0x005C5E80, 0x005BDCF0).
-bool IsLogSuppressed();
 
-void ProfileLoadTag(int);
-
-void OnlineDebugOutput(int, const char *);
 
 // FUNCTION: 0x007BB080
 void GUI::GUIPaperdoll::ShutdownInstance()

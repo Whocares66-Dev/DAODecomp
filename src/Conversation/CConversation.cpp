@@ -47,6 +47,7 @@
 #include "Graphics/IAnimatable.h"
 #include "dao_vc8_intrin.h"
 #include "SmartData/Attribute.h"
+#include "GUI/GUIPaperdoll.h"
 
 template __declspec(noinline) bool std::vector<unsigned int>::empty() const;
 
@@ -1953,7 +1954,6 @@ bool Conversation::Start()
 
 // 0x005C5E80 (xor al,al; ret) is an ICF-folded stub standing for both "logging enabled" and "logging suppressed" in
 // different callers.
-bool IsLogSuppressed();
 
 // From src/Conversation/0x007F2370_Conversation_PlayStartLine.cpp
 // FUNCTION: 0x007F2370

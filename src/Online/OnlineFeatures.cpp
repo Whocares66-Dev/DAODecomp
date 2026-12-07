@@ -5,6 +5,14 @@
 #include "Math/MathEpsilon.h"
 #define DAO_DEFINE_ACHIEVEMENT_DEFAULT
 #include <limits>
+#include "DateTimeLocalization.h"
+#include "DirtySDK/LockerApi.h"
+#include "FeslCore.h"
+#include "GUI/GUIPaperdoll.h"
+#include "MapLocation.h"
+#include "Math/Matrix4x4f.h"
+#include "OC3Ent/Face/FxMemoryAllocationPolicy.h"
+#include "WorldMap.h"
 
 // File-scope math constants in .rdata (0x00AE8810..0x00AE881B) preceding ATL statreg pointers.
 // External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
@@ -72,9 +80,6 @@ OnlineFeatures g_onlineFeatures;
 #include "LocString.h"
 #include "PopupData.h"
 
-bool IsLogSuppressed();
-
-void OnlineDebugOutput(int, const char *);
 
 #include "ReConnectMessage.h"
 #include "MessageRegistry.h"
@@ -125,7 +130,6 @@ bool __cdecl DeleteFile(const ECBase::ECString &path);
 } // namespace ECFileAccess
 extern const int DAT_00AF0454;
 
-ServiceHubImpl *FUN_0041E250();
 
 #include "Fesl/ConnectionManagerImpl.h"
 #include "Fesl/TextList.h"
@@ -153,13 +157,11 @@ namespace DirtySDK
 {
 struct LockerApiRef;
 
-void LockerApiAbort(LockerApiRef *p);
 
 } // namespace DirtySDK
 
 namespace DateTimeLocalization
 {
-void __cdecl FormatDate(unsigned __int64 time, ECBase::ECString *outString);
 
 } // namespace DateTimeLocalization
 template <> inline ECBase::ECDynArray<Online::DatedRecord>::~ECDynArray()
@@ -282,9 +284,6 @@ unsigned int __cdecl DefineMapTravelPointStruct(Gff4::RootedFile *builder);
 
 unsigned int __cdecl DefinePlayerStruct(Gff4::RootedFile *builder);
 
-unsigned int __cdecl DefineWorldMapStruct(RootedFile *file);
-
-unsigned int __cdecl DefineMapLocationStruct(RootedFile *file);
 
 unsigned int __cdecl DefineModuleStruct(RootedFile *file);
 
@@ -294,7 +293,6 @@ int __fastcall DefineSaveprofileAddinTokenStruct(void *context, SaveprofileFileA
 
 int __fastcall DefineSaveprofileOfferStruct(void *context, SaveprofileFileArg arg);
 
-void __cdecl SwapMatrix4x4fArray(void *data, int count);
 
 } // namespace Gff4
 static inline void AddFieldInline(Gff4::Template &t, unsigned int id, unsigned int value)
@@ -679,9 +677,7 @@ void ReConnectMessage::InitType()
 
 namespace ATL
 {
-__declspec(noreturn) void __cdecl AtlThrowImpl(int hr);
 
-__declspec(noreturn) void __cdecl AtlThrowImpl(int hr);
 
 } // namespace ATL
 template <> OnlineRec24 *ECBase::ECDynArray<OnlineRec24>::At(unsigned int n);
@@ -1005,7 +1001,6 @@ inline __declspec(noinline) void Gff4::Block::WriteUint32(unsigned int offset, c
 {
     *(unsigned int *)((unsigned char *)this->data + offset) = *value;
 }
-
 
 
 // FUNCTION: 0x00474E30 ATL::AtlConvAllocMemory<char>
@@ -5142,18 +5137,12 @@ namespace OC3Ent
 {
 namespace Face
 {
-void *__cdecl FUN_00A084C0(unsigned int size);
 
-void __cdecl FUN_00A084D0(void *p, size_t size);
 
 } // namespace Face
 } // namespace OC3Ent
 void __cdecl FUN_0042C040(Fesl::Allocator::AllocFn, Fesl::Allocator::FreeFn);
 
-void FUN_0042C2D0();
-
-Fesl::TitleParametersImpl *FUN_0042ECA0(const char *sku, const char *version, const char *clientString, int port,
-                                        int environment);
 
 extern ECString g_emptyString;
 
@@ -5161,7 +5150,6 @@ extern Fesl::LegacyCommand DAT_00BF19E4;
 
 struct FeslObject;
 
-int FUN_004310B0(FeslObject *);
 
 static inline Fesl::ServiceRegistrar *Registrar(Fesl::TitleParametersImpl *title)
 {

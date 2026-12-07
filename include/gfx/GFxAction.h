@@ -848,3 +848,8 @@ static inline int snprintf(char *out, int n, const char *fmt, ...)
 #endif
 
 #endif
+
+// Free functions defined in GFxAction.cpp, declared here once for all users.
+class GASFnCall;
+
+void EmptyNativeConstructor(const ::GASFnCall &);

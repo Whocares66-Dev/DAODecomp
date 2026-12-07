@@ -35,6 +35,10 @@
 #include "ECBase/ECString.h"
 #include "Animation/ProceduralController.h"
 #include "GraphicsStructures/ObjectNodeEmitter.h"
+#include "GUI/GUIPaperdoll.h"
+#include "Geometry.h"
+#include "GraphicsStructures.h"
+#include "Math/Math.h"
 namespace GraphicsStructures
 {
 class ObjectNodeCrust;
@@ -271,8 +275,6 @@ static __forceinline void Homog(const float *v, float *out)
 
 namespace Geometry
 {
-int __cdecl SegmentIntersectsPolygon(const Math::Vector4f *verts, int count, const Math::Vector4f *a,
-                                     const Math::Vector4f *b, Math::Vector4f *outPoint, Math::Vector4f *outNormal);
 
 } // namespace Geometry
 extern ECBase::ECString g_headBaseNodeName;
@@ -283,7 +285,6 @@ extern ECBase::ECString g_neckNodeName;
 
 namespace Math
 {
-float __cdecl FastSqrt(float);
 
 } // namespace Math
 __forceinline float LengthSquared(Math::Matrix4x4f::Row v)
@@ -306,8 +307,6 @@ __forceinline float Midpoint(float a, float b)
 
 namespace GraphicsStructures
 {
-Graphics::IBaseObject *CreateBoxPrimitive(const Math::Vector4f *corner, const Math::Vector4f *size, bool physics, int ownerId,
-                         bool flagA, bool flagB, float lifetime);
 
 } // namespace GraphicsStructures
 // Storage stays with the caller if construction throws. VC8 otherwise emits
@@ -328,9 +327,7 @@ __forceinline void *operator new(size_t, void *storage, InPlace) throw()
 
 namespace GraphicsStructures
 {
-void SetPrimitiveColor(const void *colour);
 
-void SetPrimitiveMaterialFlags(bool wireframe, bool flagB);
 
 } // namespace GraphicsStructures
 extern Eclipse::IGraphicsInternal *g_graphics;
@@ -344,8 +341,6 @@ __forceinline void SetVec3(float *out, float x, float y, float z)
 
 namespace Geometry
 {
-bool ClipSegmentToAABB(const Math::Vector4f *, const Math::Vector4f *, const Math::Vector4f *, const Math::Vector4f *,
-                       Math::Vector4f *, Math::Vector4f *);
 
 } // namespace Geometry
 extern "C" void *memcpy(void *dst, const void *src, unsigned int count);
@@ -4849,7 +4844,6 @@ bool GraphicsStructures::Object::HasPhysicsNodes()
 
 namespace GraphicsStructures
 {
-void __cdecl SetColor(Graphics::IBaseObject *object, const Math::VectorUA4f *color);
 
 } // namespace GraphicsStructures
 // The world translation is the matrix's last column; the orientation comes
@@ -5036,7 +5030,6 @@ void GraphicsStructures::Object::BuildClipLists(double)
     }
 }
 
-void ProfileLoadTag(int);
 
 // From
 // src/Rendering/0x0054D730_GraphicsStructures_Object_CreateNodePhysicsActors.cpp

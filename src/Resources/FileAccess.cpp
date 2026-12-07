@@ -4,6 +4,7 @@
 #include "PCH/ResourcesPCH.h"
 #include "ECFileAccess/FileAccess.h"
 #include "ECBase/ECString.h"
+#include "Clock.h"
 
 class EngineServices;
 
@@ -15,7 +16,6 @@ unsigned __int64 g_FileReadMicroseconds;
 
 namespace Clock
 {
-unsigned __int64 Microseconds();
 
 } // namespace Clock
 unsigned __int64 g_FileWriteBytes;

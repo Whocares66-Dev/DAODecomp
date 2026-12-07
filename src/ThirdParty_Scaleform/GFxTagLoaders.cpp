@@ -770,9 +770,6 @@ void GSTDCALL GFx_DefineBitsLossless2Loader(GFxLoadProcess *p, const GFxTagInfo 
     p->AddImageResource(GFxResourceId(bitmapCharacterId), pimage);
 }
 
-void GSTDCALL GFx_DefineEditTextLoader(GFxLoadProcess *load, const GFxTagInfo &tag);
-
-void GSTDCALL GFx_CSMTextSettings(GFxLoadProcess *load, const GFxTagInfo &);
 
 // 0x00C16DB0. Null slots reach the caller's unhandled-tag path.
 GFx_TagLoaderFunction GFx_SWF_TagLoaderTable[GFxTag_SWF_TagTableEnd] = {
@@ -863,7 +860,6 @@ GFx_TagLoaderFunction GFx_SWF_TagLoaderTable[GFxTag_SWF_TagTableEnd] = {
     GFx_DefineShapeMorphLoader,    // 84 DefineShapeMorph2
 };
 
-void GSTDCALL GFx_FontTextureInfoLoader(GFxLoadProcess *p, const GFxTagInfo &tagInfo);
 
 // 0x00C16F04, indexed from GFxTag_GFX_TagTableBegin.
 GFx_TagLoaderFunction GFx_GFX_TagLoaderTable[] = {

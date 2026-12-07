@@ -10,6 +10,7 @@
 #include "CreaturePropertyDerived.h"
 #include "ECBase/ECString.h"
 #include <stddef.h>
+#include "Math/Math.h"
 
 extern "C" wchar_t *__cdecl wcsncpy(wchar_t *, const wchar_t *, size_t);
 
@@ -133,7 +134,6 @@ inline void LookupValue(CreatureProperties &props, unsigned int id, float &out)
 
 namespace Math
 {
-float __cdecl Clamp(float value, float maximum, float minimum);
 
 }
 

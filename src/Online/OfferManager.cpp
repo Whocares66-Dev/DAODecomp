@@ -4,6 +4,7 @@
 #include "PCH/OnlinePCH.h"
 #include "Math/MathEpsilon.h"
 #include <limits>
+#include "GUI/GUIPaperdoll.h"
 
 // File-scope constants in .rdata (0x00AEC328..0x00AEC33B).
 // External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
@@ -42,7 +43,6 @@ void __cdecl ParseReleaseDate(ECBase::ECString &);
 #include "AddInsManager.h"
 #include "MD5.h"
 
-bool IsLogSuppressed();
 
 #include "CClientOptions.h"
 #include "EngineServices.h"

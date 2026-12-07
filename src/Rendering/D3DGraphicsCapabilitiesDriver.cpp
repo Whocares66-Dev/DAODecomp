@@ -8,8 +8,9 @@
 #include "EngineServices.h"
 #include "ECLog.h"
 #include "AMDMultiGPU.h"
+#include "GUI/GUIPaperdoll.h"
+#include "NVAPI_unit_01.h"
 
-bool IsLogSuppressed();
 
 namespace D3DDriver
 {
@@ -17,19 +18,6 @@ bool __cdecl NvapiStatusIsError(int status);
 
 }
 
-int __cdecl FUN_00A1E7A4(int status, char *buf);
-
-int __cdecl NvAPI_Initialize();
-
-int __cdecl FUN_00A1E870(void *dev, unsigned int id);
-
-int __cdecl FUN_00A1E7C8(void *buf, unsigned int *v);
-
-int __cdecl FUN_00A1E7C2(void *buf, unsigned int *v);
-
-int __cdecl FUN_00A1E86A(void *dev, void *s);
-
-int __cdecl FUN_00A1E948(void *dev, int *a, int *b, int *c);
 
 #define DAO_LOG(line, ...)                                                                                             \
     if (!IsLogSuppressed() && EngineServices::Get())                                                                   \

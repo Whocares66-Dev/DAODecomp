@@ -6,6 +6,11 @@
 #include "Math/MathEpsilon.h"
 #include "SmartData/Attribute.h"
 #include "SaveLoadProxy.h"
+#include "AI.h"
+#include "AreaObjectsIterator.h"
+#include "ECResMan.h"
+#include "GUIPaperdollScene.h"
+#include "SaveSchema.h"
 
 class CCCreature;
 
@@ -1244,7 +1249,6 @@ __declspec(align(16)) struct Vec3f
 
 int _ftol2_sse();
 
-void ForScript_PreloadCharGen();
 
 extern Renderer::FrameBufferEffects *g_currentFrameBufferEffects;
 
@@ -1296,9 +1300,6 @@ extern int g_timeBeforeDecay;
 
 #pragma intrinsic(_WriteBarrier)
 
-bool __cdecl IsObjectNearCameraFocus(CCObject *obj);
-
-unsigned char __cdecl IsObjectOnScreen(CCObject *object, const Math::Vector4f *offset, int marginX, int marginY);
 
 int __stdcall GetCreatureProperty(float *value);
 
@@ -1425,13 +1426,11 @@ extern ECBase::ECString g_emptyString;
 
 namespace ECResMan
 {
-bool IsValidResourceName(const ECBase::ECString &name, bool strictSingleDot);
 
 }
 
 namespace Items
 {
-unsigned int MaskToSlot(unsigned int mask);
 
 }
 
@@ -1489,7 +1488,6 @@ extern "C" void __cdecl _invalid_parameter_noinfo();
 
 namespace Lod
 {
-unsigned char __cdecl IsModelLevelAtMost2(CCObject *object);
 
 }
 
@@ -1497,7 +1495,6 @@ extern LodManager g_lodManager;
 
 typedef ECBase::ECList<Command *>::Cursor CommandCursor;
 
-bool IsLogSuppressed();
 
 void *operator new(unsigned int size);
 
@@ -1506,8 +1503,6 @@ void operator delete(void *p);
 extern CVirtualMachine *g_pVirtualMachine;
 
 extern "C" __declspec(noalias) void __cdecl _invalid_parameter_noinfo();
-
-
 
 
 static __forceinline Command *&ReadCurrentCommand(Core::ListQueue<Command *> &queue,
@@ -17003,13 +16998,7 @@ static __forceinline bool Within(float target, double hit)
 
 namespace SaveSchema
 {
-unsigned int __cdecl MakeCRE1Template(Gff4::RootedFile *a);
 
-unsigned int __cdecl MakeAOE1Template(void *a);
-
-void *__cdecl MakeWPT1Template(void *a);
-
-unsigned int __cdecl MakeSTO1Template(Gff4::RootedFile *a);
 
 } // namespace SaveSchema
 

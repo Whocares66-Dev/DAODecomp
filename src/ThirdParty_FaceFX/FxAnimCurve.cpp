@@ -3,13 +3,13 @@
 #include "OC3Ent/Face/FxAnimCurve.h"
 #include "OC3Ent/Face/FxArchive.h"
 #include "OC3Ent/Face/FxClass.h"
+#include "FxAnimCurveKeys.h"
 
 namespace OC3Ent
 {
 namespace Face
 {
 
-FxArchive &FUN_00A1C620(FxArchive &arc, float *values);
 
 template <class T> static inline void SwapStorage(T *&left, T *&right)
 {

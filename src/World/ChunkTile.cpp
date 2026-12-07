@@ -86,10 +86,11 @@
 #include "Core/Vector.h"
 #include "CCArea.h"
 #include "EC/ModelPlacementOverrides.h"
+#include "GraphicsStructures/ObjectNodePointLight.h"
+#include "Math/Math.h"
 
 namespace ECMemory
 {
-unsigned int __cdecl GetCurrentPoolId();
 
 }
 
@@ -121,7 +122,6 @@ template __declspec(noinline) void std::vector<int>::resize(unsigned int);
 
 namespace Multithreading
 {
-void Yield();
 
 }
 
@@ -157,7 +157,6 @@ typedef stdext::hash_map<RoomModelUse, int, RoomModelUseCompare> RoomModelCounts
 
 namespace Math
 {
-float __cdecl ReciprocalNR(float x);
 
 }
 
@@ -180,7 +179,6 @@ bool g_shadowPartitionActive;
 
 namespace Math
 {
-int __cdecl IsWithinTolerance(float a, float b, float tol);
 
 }
 
@@ -466,9 +464,7 @@ bool EC::CExteriorChunk::LoadDetailRim(int detail, bool blocking)
 
 namespace Math
 {
-float __cdecl FastSqrtNoRefine(float x);
 
-float __stdcall Lerp(float a, float b, float t);
 
 } // namespace Math
 

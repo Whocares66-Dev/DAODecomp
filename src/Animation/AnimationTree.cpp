@@ -44,7 +44,6 @@ extern "C" void __cdecl _invalid_parameter_noinfo();
 
 namespace Gff4
 {
-const wchar_t *ReadStringPtrAt(void *base, int offset);
 
 }
 

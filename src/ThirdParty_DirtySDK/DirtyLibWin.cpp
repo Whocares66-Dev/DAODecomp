@@ -5,8 +5,6 @@
 
 namespace DirtySDK
 {
-void NetIdleCall();
-void NetIdleReset();
 
 NetCrit g_netCrit = {0};
 NetCrit g_netIdleCrit = {0};

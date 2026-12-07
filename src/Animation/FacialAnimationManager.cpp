@@ -13,6 +13,7 @@
 #include "OC3Ent/Face/FxActor.h"
 #include "OC3Ent/Face/FxAnimSet.h"
 #include "OC3Ent/Face/FxMemoryAllocationPolicy.h"
+#include "FxSDK.h"
 
 extern const unsigned int DAT_00AF046C;
 
@@ -20,9 +21,7 @@ namespace OC3Ent
 {
 namespace Face
 {
-void FxSDKStartup(const FxMemoryAllocationPolicy *policy);
 
-void FxSDKShutdown();
 
 unsigned char __cdecl FxLoadFromMemory(FxObject *object, void *data, int size, void (*callback)(float), float interval);
 

@@ -14,6 +14,8 @@
 #include "Umbra/Matrix4x4.h"
 #include "Renderer/ShadowMaps.h"
 #include "Umbra/ReferenceCount.h"
+#include "ECMemory/Pools.h"
+#include "SpeedTree.h"
 
 namespace Renderer
 {
@@ -71,7 +73,6 @@ extern ECBase::ECString g_emptyString;
 
 namespace SpeedTree
 {
-void __cdecl SetLightDirection(const float *direction);
 
 }
 
@@ -214,7 +215,6 @@ namespace Renderer
 {
 namespace ShadowMaps
 {
-void __cdecl GetFrameStamp(int *out);
 
 }
 
@@ -242,7 +242,6 @@ extern void _invalid_parameter_noinfo();
 
 namespace ECMemory
 {
-unsigned int GetCurrentPoolId();
 
 }
 

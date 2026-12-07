@@ -14,12 +14,12 @@
 #include "Eclipse/IGraphicsInternal.h"
 #include "Math/Sphere.h"
 #include "Graphics/ISceneInstance.h"
+#include "Graphics.h"
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
 namespace Graphics
 {
-unsigned long long ParseMaterialCategories(const wchar_t *name);
 
 }
 

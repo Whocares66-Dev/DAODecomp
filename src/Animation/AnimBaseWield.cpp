@@ -12,13 +12,13 @@
 #include "Graphics/ISceneInstance.h"
 #include "GraphicsStructures/ObjectNodeWeapontrail.h"
 #include "Physics/PhysicsObject.h"
+#include "Math/Math.h"
 class TintBlock;
 
 extern CRules *g_rules;
 
 namespace Math
 {
-int IsWithinTolerance(float a, float b, float tolerance);
 }
 
 // the node lists' resize(n) is out of line
