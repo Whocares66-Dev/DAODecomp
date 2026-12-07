@@ -19,7 +19,7 @@ class ErfSource : public ResourceSource
                              bool wait);                  // slot 1, 0x004D0930
     virtual bool Empty(bool a, bool b);                   // slot 3, 0x004D0D70
     virtual bool Add(ECBase::ECString *resource, unsigned int a);     // slot 4
-    virtual bool Decrypt(void *bytes, unsigned int size); // slot 6, 0x004D0790
+    virtual bool Decrypt(unsigned char *bytes, unsigned int size); // slot 6, 0x004D0790
     virtual void Close();                                 // slot 7, 0x004D0EC0
     virtual int GetSortRank();                            // slot 8
 
