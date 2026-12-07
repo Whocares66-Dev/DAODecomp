@@ -3318,8 +3318,7 @@ bool CCArea::AddWaitingObjects()
         } while (i < count);
     }
     bool creatureMoved = false;
-    ECBase::ECDynArray<CCCreature *> *carr =
-        reinterpret_cast<ECBase::ECDynArray<CCCreature *> *>(&self->waitingCreatures);
+    ECBase::ECDynArray<CCCreature *> *carr = &self->waitingCreatures;
     i = 0;
     CCCreature **cv = carr->RawFirst();
     if (cv == 0)
@@ -4118,8 +4117,7 @@ int CCArea::ReadCreatureList(unsigned int *areStruct, Gff4::BlockRef *saveStruct
                                 else if (g_clientExoApp->GetParty()->IsInPartyPool(creature->CGameObject_data.Get()) ==
                                          0)
                                 {
-                                    reinterpret_cast<ECBase::ECDynArray<CCCreature *> &>(waitingCreatures)
-                                        .push_back(creature);
+                                    waitingCreatures.push_back(creature);
                                 }
                             }
                         }
@@ -4154,8 +4152,7 @@ int CCArea::ReadCreatureList(unsigned int *areStruct, Gff4::BlockRef *saveStruct
                             }
                             else
                             {
-                                reinterpret_cast<ECBase::ECDynArray<CCCreature *> &>(waitingCreatures)
-                                    .push_back(creature);
+                                waitingCreatures.push_back(creature);
                             }
                         }
                     }

@@ -78,7 +78,7 @@ class D3DUmbraRenderer : public Renderer::IUmbraRenderer
         {
         }
     };
-    D3DUmbraRenderer(void *device, void *driver);
+    D3DUmbraRenderer(IDirect3DDevice9 *device, D3DGraphicsDriver *driver);
     virtual ~D3DUmbraRenderer();
     virtual bool CreateQuery(int key);
     virtual void DestroyQuery(int key);
