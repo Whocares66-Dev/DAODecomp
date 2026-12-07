@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "PCH/CorePCH.h"
+#include "Math/MathEpsilon.h"
 #include "InputWord.h"
 #include "InputMapper.h"
 #include "InputNames.h"

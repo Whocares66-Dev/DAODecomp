@@ -1,6 +1,7 @@
 // Original translation unit of FrameBufferEffect.obj (0x0045D070..0x00461EA0).
 
 #include "PCH/GraphicsPCH.h"
+#include "Math/MathEpsilon.h"
 #include "WideStringStream.h"
 #include "Graphics/Texture.h"
 #include "Graphics/TextureInternal.h"

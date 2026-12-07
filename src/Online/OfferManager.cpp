@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "PCH/OnlinePCH.h"
+#include "Math/MathEpsilon.h"
 #include <limits>
 
 // File-scope constants in .rdata (0x00AEC328..0x00AEC33B).

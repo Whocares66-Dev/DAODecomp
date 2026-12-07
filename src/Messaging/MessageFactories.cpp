@@ -3,6 +3,7 @@
 // registrations, RegisterMessageFactories(), and Messages::FromBindingText()).
 
 #include "PCH/GUIPCH.h"
+#include "Math/MathEpsilon.h"
 #include "OpenConsoleMessage.h"
 #include "ECBase/ECString.h"
 #include "Messages/ClassInfo.h"

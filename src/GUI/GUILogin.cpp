@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GUIPCH.h"
+#include "Math/MathEpsilon.h"
 #include "ErrorResultMessage.h"
 #include "SetForwardingIdMessage.h"
 

@@ -1,6 +1,7 @@
 // Script variable keys, names, and their entry pool (0x004E7740..0x004E96B0).
 
 #include "PCH/ScriptingPCH.h"
+#include "Math/MathEpsilon.h"
 #include "ScriptVariableKey.h"
 #include "ScriptVariableNames.h"
 #include "NameEntryPool.h"

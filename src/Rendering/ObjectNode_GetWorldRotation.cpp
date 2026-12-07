@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GraphicsPCH.h"
+#include "Math/MathEpsilon.h"
 #include "IRoomLayout.h"
 #include "Math/Vector3f.h"
 #include "Graphics/GraphicsDriver.h"

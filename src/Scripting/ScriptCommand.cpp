@@ -2,6 +2,7 @@
 // 0x0064DC30 and 0x00653650), functions in exe order.
 
 #include "PCH/ScriptingPCH.h"
+#include "Math/MathEpsilon.h"
 #include "SmartData/Attribute.h"
 
 class CCCreature;

@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GraphicsPCH.h"
+#include "Math/MathEpsilon.h"
 #include "GraphicsStructures/ModelHierarchyReader.h"
 #include "Gff4/ImageView.h"
 #include "Gff4/StructReader.h"

@@ -3,6 +3,7 @@
 
 #define LOCSTRING_ASSIGN
 #include "PCH/CorePCH.h"
+#include "Math/MathEpsilon.h"
 #include "CRules.h"
 #include "CClientExoApp.h"
 #include "CClientOptions.h"

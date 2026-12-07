@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GamePCH.h"
+#include "Math/MathEpsilon.h"
 #include "MeleeRing.h"
 #include "MeleeRings.h"
 #include "CClientExoApp.h"

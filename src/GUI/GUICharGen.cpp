@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GUIPCH.h"
+#include "Math/MathEpsilon.h"
 #include "SmartData/Attribute.h"
 #include "Messages/MessageFactoryRegistry.h"
 
@@ -1972,7 +1973,7 @@ bool GUI::GUICharGen::HandleMessage_CharGenUpdateBeardMessage(const Messages::Ch
         ECBase::ECDynArray<AppearanceSlider<float> *> *h = attr134.GetValueAddress();
         AppearanceSlider<float> **p = &(*h)[idx];
         float v = (*p)->attr9c.Get();
-        if (v > 1e-6f)
+        if (v > Math::EPSILON)
         {
             ECBase::ECDynArray<AppearanceSliderGroup *> *h2 = attr118.GetValueAddress();
             GUI::AppearanceSliderGroup **g;

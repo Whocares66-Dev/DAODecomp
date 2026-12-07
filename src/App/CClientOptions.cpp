@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "PCH/AppPCH.h"
+#include "Math/MathEpsilon.h"
 
 namespace ECBase
 {

@@ -4,6 +4,7 @@
 // From
 // src/Conversation/0x007CE9A0_EC_Cutscene_Actor_ActionAnimateFace_Update.cpp
 #include "PCH/GamePCH.h"
+#include "Math/MathEpsilon.h"
 #include "EC/Cutscene/Actor/ClipRecord.h"
 #include "Bezier.h"
 

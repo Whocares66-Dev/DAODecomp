@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GraphicsPCH.h"
+#include "Math/MathEpsilon.h"
 #include "dao_vc8_intrin.h"
 #include "Math/AABB.h"
 #include "Math/Sphere.h"

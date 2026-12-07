@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include <limits>
+#include "Math/MathEpsilon.h"
 #include "ECBase/ECDynArray.h"
 #include "SmartData/Attribute.h"
 

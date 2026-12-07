@@ -1,5 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 #include "gfx/GMutex_AreadyLockedAcquireInterface.h"
+#include "Math/MathEpsilon.h"
 #include "gfx/GThreads.h"
 #include "gfx/GThreads_win32.h"
 
