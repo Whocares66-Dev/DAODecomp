@@ -983,32 +983,32 @@ void CSCommandHandler::SendCommandComplete(Command *command, CCObject *object)
         {
             obj = integers->GetObject(0);
         }
-        command = (Command *)new CScriptEvent();
-        ((CScriptEvent *)command)->type = ScriptConst::EVENT_TYPE_COMMAND_COMPLETE;
-        ((CScriptEvent *)command)->creator = creator;
-        ((CDataArrays *)command)->SetObject(0, creator);
-        ((CDataArrays *)command)->SetObject(1, obj);
-        ((CDataArrays *)command)->SetInteger(0, src->type);
-        ((CDataArrays *)command)->SetInteger(1, endResult);
+        CScriptEvent *ev = new CScriptEvent();
+        ev->type = ScriptConst::EVENT_TYPE_COMMAND_COMPLETE;
+        ev->creator = creator;
+        ev->SetObject(0, creator);
+        ev->SetObject(1, obj);
+        ev->SetInteger(0, src->type);
+        ev->SetInteger(1, endResult);
         if (src->type == ScriptConst::COMMAND_TYPE_USE_ABILITY)
         {
-            ((CDataArrays *)command)->SetInteger(2, integers->GetInteger(0));
+            ev->SetInteger(2, integers->GetInteger(0));
         }
         if (endResult == ScriptConst::COMMAND_FAILED_PATH_ACTION_REQUIRED)
         {
             CCCreature *c = object->GetCreature();
             if (c != 0)
             {
-                ((CDataArrays *)command)->SetObject(2, c->PathBlocker());
+                ev->SetObject(2, c->PathBlocker());
             }
         }
         if (endImmediate == 1)
         {
-            object->RunEventScript(*(CScriptEvent **)&command);
+            object->RunEventScript(ev);
         }
         else
         {
-            g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, attr->Get(), attr->Get(), 10, command);
+            g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, attr->Get(), attr->Get(), 10, ev);
         }
     }
 }

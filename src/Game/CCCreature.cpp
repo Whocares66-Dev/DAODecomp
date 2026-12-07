@@ -2570,14 +2570,14 @@ void CCCreature::ReleaseAreaSlot()
 
 // From src/Game/0x006A0DA0_Abilities_SetItemObjectForAbility.cpp
 // FUNCTION: 0x006A0DA0
-bool Abilities::SetItemObjectForAbility(void *data, int ability, int objectId, int index)
+bool Abilities::SetItemObjectForAbility(CDataArrays *data, int ability, int objectId, int index)
 {
     if (GetAbilityType(ability, 0) == 4)
     {
-        ((CDataArrays *)data)->SetObject(index, objectId);
+        data->SetObject(index, objectId);
         return true;
     }
-    ((CDataArrays *)data)->SetObject(index, -1);
+    data->SetObject(index, -1);
     return false;
 }
 
