@@ -300,43 +300,14 @@ void __fastcall GameModeController::RequestCameraReset(GameMode *)
 }
 
 // Both handlers only return true: the linker folded them into Stub::ReturnTrue_4 (0x00722AE0).
-bool GameMode::HandleMessage_NextPageMessage(void *message)
+bool GameMode::HandleMessage(const ::NextPageMessage &message)
 {
     return true;
 }
 
-bool GameMode::HandleMessage_PrevPageMessage(void *message)
+bool GameMode::HandleMessage(const ::PrevPageMessage &message)
 {
     return true;
-}
-
-// From src/GameModes/0x006949E0_GameMode_RegisterHandler_NextPageMessage.cpp
-// FUNCTION: 0x006949E0
-void GameMode::RegisterHandler_NextPageMessage()
-{
-    typedef Messages::Private::MemberFunctionMessageHandler<GameMode, NextPageMessage, &GameMode::HandleMessage>
-        Handler;
-    Handler *h = (Handler *)::operator new(sizeof(Handler));
-    if (h != 0)
-    {
-        h->Handler::MemberFunctionMessageHandler();
-        h->SetHandlerFn(&GameMode::HandleMessage_NextPageMessage);
-    }
-    else
-    {
-        h = 0;
-    }
-    if ((NextPageMessage::GetType::s_guard & 1) == 0)
-    {
-        NextPageMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        NextPageMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(GameMode::StaticClassInfo(), &NextPageMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x00694AE0
@@ -372,43 +343,16 @@ done:
     lastAxis.y = pair[1];
 }
 
+// FUNCTION: 0x006949E0 MessageRegistry::RegisterHandler<GameMode,NextPageMessage,{GameMode::HandleMessage,0}>
+
+// FUNCTION: 0x00694A60 MessageRegistry::RegisterHandler<GameMode,PrevPageMessage,{GameMode::HandleMessage,0}>
+
 // From src/GameModes/0x00694C20_GameMode_RegisterMessageHandlers.cpp
 // FUNCTION: 0x00694C20
 void GameMode::RegisterMessageHandlers()
 {
-    GameMode *self = (GameMode *)MessageRegistry::Get();
-    self->RegisterHandler_NextPageMessage();
-    self = (GameMode *)MessageRegistry::Get();
-    self->RegisterHandler_PrevPageMessage();
-}
-
-// From src/GameModes/0x00694A60_GameMode_RegisterHandler_PrevPageMessage.cpp
-// FUNCTION: 0x00694A60
-void GameMode::RegisterHandler_PrevPageMessage()
-{
-    typedef Messages::Private::MemberFunctionMessageHandler<GameMode, PrevPageMessage, &GameMode::HandleMessage>
-        Handler;
-    Handler *h = (Handler *)::operator new(0x10);
-    if (h != 0)
-    {
-        h->Handler::MemberFunctionMessageHandler();
-        h->SetHandlerFn(&GameMode::HandleMessage_PrevPageMessage);
-    }
-    else
-    {
-        h = 0;
-    }
-    if ((PrevPageMessage::GetType::s_guard & 1) == 0)
-    {
-        PrevPageMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        PrevPageMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(GameMode::StaticClassInfo(), &PrevPageMessage::s_classInfo, h);
+    MessageRegistry::Get()->RegisterHandler<GameMode, NextPageMessage, &GameMode::HandleMessage>();
+    MessageRegistry::Get()->RegisterHandler<GameMode, PrevPageMessage, &GameMode::HandleMessage>();
 }
 
 const float GameMode::s_idleCursorSeconds = 3.0f;
