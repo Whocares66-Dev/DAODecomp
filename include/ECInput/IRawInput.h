@@ -1,4 +1,5 @@
 #pragma once
+#include "Input/StateAnswer.h"
 
 namespace ECInput
 {
@@ -9,7 +10,7 @@ class IRawInput
     {
     }
     virtual void Poll(void *sink) = 0;
-    virtual void GetInputState(unsigned int *word, void *out) = 0;
+    virtual void GetInputState(unsigned int *word, Input::StateAnswer *out) = 0;
     virtual bool Acquire()
     {
         return true;

@@ -67,7 +67,7 @@ class RawInputWin32 : public IRawInput
     RawInputWin32();
     virtual ~RawInputWin32();
     virtual void Poll(void *sink);
-    virtual void GetInputState(unsigned int *word, void *out);
+    virtual void GetInputState(unsigned int *word, Input::StateAnswer *out);
     virtual bool Acquire();
     void SetPendingEvent(Event event) // 0x00413840
     {
@@ -82,7 +82,7 @@ class RawInputWin32 : public IRawInput
     unsigned int GetModifierMask();
     bool IsKeyDown(unsigned int *word);
     void IsKeyDownWithModifiers(unsigned int *word, Input::StateAnswer *answer);
-    void QueryMouseState(unsigned int *word, void *out);
+    void QueryMouseState(unsigned int *word, Input::StateAnswer *out);
     void AddTypedCharacter(TypedCharacter character);
     void QueueEvent(WindowKeyEvent event);
     // SendKeysAndText copies these buffers through the folded member-address getters.

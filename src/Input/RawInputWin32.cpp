@@ -236,12 +236,12 @@ void ECInput::RawInputWin32::IsKeyDownWithModifiers(unsigned int *word, Input::S
 }
 
 // FUNCTION: 0x0087E0E0
-void ECInput::RawInputWin32::QueryMouseState(unsigned int *word, void *out)
+void ECInput::RawInputWin32::QueryMouseState(unsigned int *word, Input::StateAnswer *out)
 {
     if (!mouseOk)
         return;
     InputWord *w = (InputWord *)word;
-    Input::StateAnswer *a = (Input::StateAnswer *)out;
+    Input::StateAnswer *a = out;
     unsigned int mask = GetModifierMask();
     if (w->GetCode() == 0x14)
     {
@@ -288,18 +288,18 @@ void ECInput::RawInputWin32::QueryMouseState(unsigned int *word, void *out)
 }
 
 // FUNCTION: 0x0087E350
-void ECInput::RawInputWin32::GetInputState(unsigned int *word, void *out)
+void ECInput::RawInputWin32::GetInputState(unsigned int *word, Input::StateAnswer *out)
 {
     switch (*word & 0xf0000000)
     {
     case 0x10000000:
-        IsKeyDownWithModifiers(word, (Input::StateAnswer *)out);
+        IsKeyDownWithModifiers(word, out);
         return;
     case 0x20000000:
         QueryMouseState(word, out);
         return;
     case 0x30000000:
-        QueryAxisState(word, (Input::StateAnswer *)out);
+        QueryAxisState(word, out);
         return;
     }
 }
