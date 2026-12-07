@@ -1470,7 +1470,7 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpri
               directionGiven);
         if (emitterBlueprint->flags130 & 1)
         {
-            p->CreatePhysicsActor(static_cast<Physics::PhysicsScene *>(owner->GetScene()->GetPhysicsScene(0)), this);
+            p->CreatePhysicsActor(owner->GetScene()->GetPhysicsScene(0), this);
         }
         p->InitOrientation(updateContext, &params, emitterBlueprint->initialRollBase,
                            emitterBlueprint->initialRollRange, &worldRotation);
@@ -1674,7 +1674,7 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParti
         if (emitterBlueprint->flags130 & 1)
         {
             static_cast<PhysicsSpriteParticle *>(p)->CreatePhysicsActor(
-                static_cast<Physics::PhysicsScene *>(owner->GetScene()->GetPhysicsScene(0)), this);
+                owner->GetScene()->GetPhysicsScene(0), this);
         }
         p->InitOrientation(updateContext, &params, emitterBlueprint->initialRollBase,
                            emitterBlueprint->initialRollRange, &worldRotation);
@@ -1725,7 +1725,7 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParti
         Graphics::ISceneInstance *scene = g_graphics->GetCurrentScene();
         if (scene)
         {
-            Graphics::ICamera *camera = static_cast<Graphics::ICamera *>(scene->GetCamera());
+            Graphics::ICamera *camera = scene->GetCamera();
             if (camera)
             {
                 camera->GetForward(&forward.x);
@@ -1889,7 +1889,7 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpri
         Graphics::ISceneInstance *scene = g_graphics->GetCurrentScene();
         if (scene)
         {
-            Graphics::ICamera *camera = static_cast<Graphics::ICamera *>(scene->GetCamera());
+            Graphics::ICamera *camera = scene->GetCamera();
             if (camera)
             {
                 camera->GetForward(&forward.x);

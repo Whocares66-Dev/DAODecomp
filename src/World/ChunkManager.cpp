@@ -1008,7 +1008,7 @@ void EC::ChunkManager::Update()
         }
         else
         {
-            Graphics::ICamera *camera = static_cast<Graphics::ICamera *>(scene->GetCamera());
+            Graphics::ICamera *camera = scene->GetCamera();
             if (camera)
                 camera->GetPosition(&streamPoint.x);
         }

@@ -418,7 +418,7 @@ float FloatyLayer::CalcNearScale(float distance)
 void FloatyLayer::WorldToStage(const float *worldPos, float *x, float *y, bool *onScreen)
 {
     Graphics::ISceneInstance *scene = g_graphics->GetCurrentScene();
-    Graphics::ICamera *camera = static_cast<Graphics::ICamera *>(scene->GetCamera());
+    Graphics::ICamera *camera = scene->GetCamera();
     if (camera != 0)
     {
         {

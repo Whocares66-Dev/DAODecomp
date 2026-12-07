@@ -9211,7 +9211,7 @@ void CCCreature::UpdateControllerExtents()
         CCArea *area = GetArea();
         if (area != 0 && area->scene != 0)
         {
-            scene = static_cast<Physics::IPhysicsScene *>(area->scene->GetPhysicsScene(0));
+            scene = area->scene->GetPhysicsScene(0);
             if (scene != 0)
             {
                 radius = initialRadius;
@@ -9324,7 +9324,7 @@ bool CCCreature::ControllerOverlaps(void *position)
             inst = area->scene;
         if (inst != 0)
         {
-            Physics::IPhysicsScene *scene = static_cast<Physics::IPhysicsScene *>(inst->GetPhysicsScene(0));
+            Physics::IPhysicsScene *scene = inst->GetPhysicsScene(0);
             if (scene != 0)
             {
                 float radius = ctrl->GetRadius();
@@ -9578,7 +9578,7 @@ void CCCreature::CreatePhysicsController(float a, float b)
     desc.position.z += controllerCenterY;
     CCArea *area = (CCArea *)static_cast<CGameObject *>(GetArea())->AsArea();
     Graphics::ISceneInstance *instance = area->scene;
-    Physics::IPhysicsScene *scene = static_cast<Physics::IPhysicsScene *>(instance->GetPhysicsScene(0));
+    Physics::IPhysicsScene *scene = instance->GetPhysicsScene(0);
     physicsController = static_cast<Physics::PhysicsControllerCapsule *>(scene->CreateController(&desc));
     physicsController->SetTrigger(1);
     physicsController->SetActorUserData(this);

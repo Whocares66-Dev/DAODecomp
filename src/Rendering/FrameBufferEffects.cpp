@@ -328,7 +328,7 @@ void *Gff4::StructReader::GetValueRefById(void *out, unsigned int fieldId)
 // FUNCTION: 0x00455D50
 void Renderer::CacheFrameParameters()
 {
-    Graphics::ICamera *cam = static_cast<Graphics::ICamera *>(g_graphics->GetCurrentScene()->GetCamera());
+    Graphics::ICamera *cam = g_graphics->GetCurrentScene()->GetCamera();
     if (cam != 0)
     {
         g_sceneFocalPlane = cam->GetFar();

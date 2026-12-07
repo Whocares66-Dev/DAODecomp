@@ -149,7 +149,7 @@ static __forceinline void SetClearFlags(Renderer::Renderer *renderer, const unsi
 
 static __forceinline Graphics::ICamera *SceneCameraOf(Graphics::ISceneInstance *scene)
 {
-    return static_cast<Graphics::ICamera *>(scene->GetCamera());
+    return scene->GetCamera();
 }
 
 static __forceinline Graphics::ISceneInstance *OverlaySceneOf(Graphics::ICamera *camera)
@@ -835,7 +835,7 @@ void Eclipse::IGraphicsInternal::SetWindowSize(int width, int height)
     field54 = height;
     if (scene58 != 0 && scene58->GetCamera() != 0)
     {
-        Graphics::ICamera *camera = static_cast<Graphics::ICamera *>(scene58->GetCamera());
+        Graphics::ICamera *camera = scene58->GetCamera();
         camera->SetViewport(0, 0, width, height);
     }
     static_cast<Console::Console *>(Console::Console::Get())->SetViewportHeight(height);

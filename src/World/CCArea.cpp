@@ -1825,7 +1825,7 @@ void CCArea::LoadStaticPhysicsFile(void *position)
     {
         if (scene != 0)
         {
-            Physics::IPhysicsScene *physics = static_cast<Physics::IPhysicsScene *>(scene->GetPhysicsScene(0));
+            Physics::IPhysicsScene *physics = scene->GetPhysicsScene(0);
             if (physics != 0)
             {
                 cm = chunkManager_658;
@@ -2341,7 +2341,7 @@ void CCArea::SetSceneActive(bool active)
 
 template <class T> static __forceinline Physics::IPhysicsScene *GetLevelPhysicsScene(T *scene)
 {
-    return static_cast<Physics::IPhysicsScene *>(scene->GetPhysicsScene(0));
+    return scene->GetPhysicsScene(0);
 }
 
 // FUNCTION: 0x0067C3F0
@@ -2720,7 +2720,7 @@ bool CCArea::IsSegmentClearExceptMover(void *from, void *to, void *controller, b
     static const double s_segmentHeightOffset = 0.5000009999999975;
     if (scene != 0)
     {
-        Physics::IPhysicsScene *ps = static_cast<Physics::IPhysicsScene *>(scene->GetPhysicsScene(0));
+        Physics::IPhysicsScene *ps = scene->GetPhysicsScene(0);
         if (ps != 0)
         {
             SegPoint pts[2];
@@ -2861,7 +2861,7 @@ bool CCArea::LoadLevelPhysics(Resources *resource)
             GetLevelPhysicsScene(scene)->LoadEnvStatPhys(&root.GetStructField(field));
         }
     }
-    if (!static_cast<Physics::IPhysicsScene *>(scene->GetPhysicsScene(0))->IsStaticPhysicsLoaded())
+    if (!scene->GetPhysicsScene(0)->IsStaticPhysicsLoaded())
     {
         ECBase::ECString name = resource->GetName();
         unsigned int dot = name.find_last_of(L".", name.npos);
@@ -2870,7 +2870,7 @@ bool CCArea::LoadLevelPhysics(Resources *resource)
         Resources physics = Resources::Find(file, DAT_00AF046C);
         if (physics.resource)
         {
-            static_cast<Physics::IPhysicsScene *>(scene->GetPhysicsScene(0))->LoadStaticPhysics(physics.Data(), true);
+            scene->GetPhysicsScene(0)->LoadStaticPhysics(physics.Data(), true);
         }
     }
     return true;
@@ -4617,7 +4617,7 @@ bool CCArea::RaycastAllSegmentWalk(__m128 *a, __m128 *b, __m128 *outA, __m128 *o
     *outB = *b;
     if (scene == 0)
         return true;
-    Physics::IPhysicsScene *ps = static_cast<Physics::IPhysicsScene *>(scene->GetPhysicsScene(0));
+    Physics::IPhysicsScene *ps = scene->GetPhysicsScene(0);
     if (ps == 0)
         return true;
     Frame frame;
@@ -4717,7 +4717,7 @@ float CCArea::GroundHeight(void *position, void *found, void *outPoint)
         *hasGround = false;
     if (scene)
     {
-        Physics::IPhysicsScene *physics = static_cast<Physics::IPhysicsScene *>(scene->GetPhysicsScene(0));
+        Physics::IPhysicsScene *physics = scene->GetPhysicsScene(0);
         if (physics)
         {
             Math::Vector4f origin;
@@ -6113,7 +6113,7 @@ CCArea::CCArea(CResRef resref, int unused, unsigned id)
     {
         scene->SetPhysicsSimulationEnabled(true);
         physicsTriggerReport = new CPhysicsTriggerReport;
-        Physics::IPhysicsScene *physics = (Physics::IPhysicsScene *)scene->GetPhysicsScene(0);
+        Physics::IPhysicsScene *physics = scene->GetPhysicsScene(0);
         physics->SetTriggerReport((int)physicsTriggerReport);
         ECBase::ECString text;
         static_cast<ResRef *>(resref)->ToString(&text);

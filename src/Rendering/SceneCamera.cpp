@@ -11,7 +11,7 @@ void GraphicsStructures::SceneCamera::SetViewport(int x, int y, int width, int h
     this->innerCamera->SetViewport(x, y, width, height);
     if (this->scene != 0)
     {
-        Graphics::ICamera *target = (Graphics::ICamera *)this->scene->GetCamera();
+        Graphics::ICamera *target = this->scene->GetCamera();
         if (target != 0)
         {
             target->SetViewport(x, y, width, height);
@@ -169,7 +169,7 @@ Graphics::ISceneInstance *GraphicsStructures::SceneCamera::CreateGuiScene()
 void GraphicsStructures::SceneCamera::SetScene(Graphics::ISceneInstance *scene)
 {
     this->scene = scene;
-    this->sceneCamera = (Graphics::ICamera *)scene->GetCamera();
+    this->sceneCamera = scene->GetCamera();
 }
 
 // From src/Rendering/0x00537A00_GraphicsStructures_SceneCamera_SceneCamera.cpp

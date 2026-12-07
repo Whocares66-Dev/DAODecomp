@@ -183,7 +183,7 @@ void ObjectNodeEmitterSpriteLinked<SpriteParticle>::SpawnParticle(void *position
         if (emitterBlueprint->flags130 & 1)
         {
             static_cast<PhysicsSpriteParticle *>(p)->CreatePhysicsActor(
-                static_cast<Physics::PhysicsScene *>(owner->GetScene()->GetPhysicsScene(0)), this);
+                owner->GetScene()->GetPhysicsScene(0), this);
         }
         unk524 = ring;
     }
@@ -314,7 +314,7 @@ void ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>::SpawnParticle(void *p
         worldMatrix.ToQuaternion(&q.x, (float)owner->GetScale());
         if ((emitterBlueprint->flags130 & 1) != 0)
         {
-            p->CreatePhysicsActor(static_cast<Physics::PhysicsScene *>(owner->GetScene()->GetPhysicsScene(0)), this);
+            p->CreatePhysicsActor(owner->GetScene()->GetPhysicsScene(0), this);
         }
         unk524 = next;
     }

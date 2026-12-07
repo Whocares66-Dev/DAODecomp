@@ -82,7 +82,7 @@ bool D3DDriver::D3DGraphicsCapabilitiesDriver::SupportsShaderModel(unsigned int 
 }
 
 // FUNCTION: 0x0086E0F0
-void *Graphics::ISceneInstance::GetCamera()
+Graphics::ICamera *Graphics::ISceneInstance::GetCamera()
 {
     return camera;
 }

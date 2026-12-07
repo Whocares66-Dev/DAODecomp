@@ -664,7 +664,7 @@ void GameModeDialog::PlaceDialogueCamera()
     position.v = _mm_add_ps(base, delta.v);
     cameraRig->SetPosition(&position, seconds, easeKind);
     cameraRig->SetFOV(
-        (float)(40.0 / static_cast<Graphics::ICamera *>(g_graphics->GetCurrentScene()->GetCamera())->GetAspectRatio()),
+        (float)(40.0 / g_graphics->GetCurrentScene()->GetCamera()->GetAspectRatio()),
         seconds, easeKind);
     if (g_clientExoApp)
     {

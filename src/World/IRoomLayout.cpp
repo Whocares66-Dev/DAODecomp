@@ -178,9 +178,9 @@ void IRoomLayout::EnsureFrameBufferEffects()
 }
 
 // FUNCTION: 0x00A285C0
-ECBase::ECDynArray<GraphicsStructures::Object *> *IRoomLayout::GetSceneObjectVector()
+ECBase::ECDynArray<Graphics::IBaseObject *> *IRoomLayout::GetSceneObjectVector()
 {
-    return (ECBase::ECDynArray<GraphicsStructures::Object *> *)(&sceneObjects);
+    return &sceneObjects;
 }
 
 // FUNCTION: 0x00A285D0
@@ -279,12 +279,12 @@ void TreeInstanceArray::Clear()
 }
 
 // FUNCTION: 0x00A28880
-void *IRoomLayout::GetSceneObject(unsigned int index)
+Graphics::IBaseObject *IRoomLayout::GetSceneObject(unsigned int index)
 {
-    GraphicsStructures::Object *result = 0;
+    Graphics::IBaseObject *result = 0;
     if (index < GetSceneObjectCount())
         result = sceneObjects[index];
-    return (void *)(result);
+    return result;
 }
 
 // FUNCTION: 0x00A288E0
@@ -523,8 +523,8 @@ inline void IRoomLayout::SetSeen(int state, int immediate)
 
 // The element at p, checked against the array's end as the exe has it inline: 0
 // when the array is empty.
-static __forceinline GraphicsStructures::Object **SceneObjectOrNull(
-    ECBase::ECDynArray<GraphicsStructures::Object *> &objects, GraphicsStructures::Object **p)
+static __forceinline Graphics::IBaseObject **SceneObjectOrNull(ECBase::ECDynArray<Graphics::IBaseObject *> &objects,
+                                                               Graphics::IBaseObject **p)
 {
     if ((p == 0 ? 0 : (unsigned int)(objects.RawLast() - p)) != 0)
     {
@@ -538,7 +538,7 @@ static __forceinline GraphicsStructures::Object **SceneObjectOrNull(
 }
 
 // FUNCTION: 0x00A29230
-void *IRoomLayout::GetSceneObjectsBegin()
+Graphics::IBaseObject **IRoomLayout::GetSceneObjectsBegin()
 {
     if (!sceneObjects.empty())
     {

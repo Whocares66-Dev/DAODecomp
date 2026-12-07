@@ -423,9 +423,9 @@ enum SamplerStateValueId
 #include "GraphicsStructures/Morph.h"
 
 // FUNCTION: 0x00537C60
-void Graphics::ISceneInstance::SetCamera(void *camera, bool ownsCamera, unsigned char setOwnership)
+void Graphics::ISceneInstance::SetCamera(ICamera *camera, bool ownsCamera, unsigned char setOwnership)
 {
-    this->camera = (ICamera *)camera;
+    this->camera = camera;
     if (setOwnership == 1)
     {
         this->ownsCamera = ownsCamera;
@@ -462,7 +462,7 @@ void Graphics::ISceneInstance::UpdateWind()
 }
 
 // FUNCTION: 0x00537D60
-void *Graphics::ISceneInstance::GetPhysicsScene(int unused)
+Physics::PhysicsScene *Graphics::ISceneInstance::GetPhysicsScene(int unused)
 {
     return physicsScene;
 }
@@ -522,13 +522,13 @@ void Graphics::ISceneInstance::DrawScene()
 }
 
 // FUNCTION: 0x00537E80
-void Graphics::ISceneInstance::BeginEmitterUpdate(void *frame)
+void Graphics::ISceneInstance::BeginEmitterUpdate(Renderer::ICameraInternal *frame)
 {
     emitterManager->BeginUpdate(this, frame);
 }
 
 // FUNCTION: 0x00537EA0
-void Graphics::ISceneInstance::BeginAnimationUpdate(void *frame)
+void Graphics::ISceneInstance::BeginAnimationUpdate(Renderer::ICameraInternal *frame)
 {
     animManager->BeginUpdate(this, frame);
 }
@@ -552,7 +552,7 @@ void Graphics::ISceneInstance::WaitAnimationUpdate()
 }
 
 // FUNCTION: 0x00537F00
-void *Graphics::ISceneInstance::GetManager(int kind)
+Graphics::ISceneSubManager *Graphics::ISceneInstance::GetManager(int kind)
 {
     switch (kind)
     {
@@ -595,9 +595,9 @@ void GameModeLoadingState::SetGameLoadStep(int step)
 }
 
 // FUNCTION: 0x00537F90
-bool Graphics::ISceneInstance::ObjectLacksFlag0x100(void *object, void *blueprint)
+bool Graphics::ISceneInstance::ObjectLacksFlag0x100(Graphics::IBaseObject *object, void *blueprint)
 {
-    unsigned int flags = ((Graphics::IBaseObject *)object)->GetFlags();
+    unsigned int flags = object->GetFlags();
     unsigned char hi = (unsigned char)(flags >> 8);
     unsigned char r = (unsigned char)(~hi & 1);
     return r;
@@ -824,7 +824,7 @@ void Graphics::ISceneInstance::SetPlayerPosition(const Math::Vector4f *position)
 }
 
 // FUNCTION: 0x005387D0
-void Graphics::ISceneInstance::GetPlayerPosition(void *outPosition)
+void Graphics::ISceneInstance::GetPlayerPosition(Math::Vector4f *outPosition)
 {
     *(__m128 *)outPosition = *(__m128 *)&playerPosition;
 }
@@ -1144,7 +1144,7 @@ void Graphics::ISceneInstance::UpdateSky()
 }
 
 // FUNCTION: 0x005395B0
-void Graphics::ISceneInstance::RemoveObject(void *param_1, bool flag)
+void Graphics::ISceneInstance::RemoveObject(Graphics::IBaseObject *param_1, bool flag)
 {
     if (param_1 == 0)
     {
@@ -1174,7 +1174,7 @@ void Graphics::ISceneInstance::RemoveObject(void *param_1, bool flag)
         obj->SetScene(0);
         if (flag)
         {
-            delete ((Graphics::IBaseObject *)param_1);
+            delete param_1;
         }
     }
 }
@@ -1196,7 +1196,7 @@ void Graphics::ISceneInstance::PrepareFrame()
 }
 
 // FUNCTION: 0x00539710
-void Graphics::ISceneInstance::OnObjectRemoved(void *objectInterface)
+void Graphics::ISceneInstance::OnObjectRemoved(Graphics::IBaseObject *objectInterface)
 {
     if (simple == 0)
     {
@@ -1208,8 +1208,8 @@ void Graphics::ISceneInstance::OnObjectRemoved(void *objectInterface)
         return;
     }
     void *object = objectInterface ? (char *)objectInterface - 8 : 0;
-    objectInterface = object ? (char *)object + 4 : 0;
-    reinterpret_cast<ECBase::ECDynArray<void *> &>(pendingObjects).RemoveValue(objectInterface);
+    void *renderable = object ? (char *)object + 4 : 0;
+    reinterpret_cast<ECBase::ECDynArray<void *> &>(pendingObjects).RemoveValue(renderable);
 }
 
 // FUNCTION: 0x005397A0
@@ -1410,7 +1410,7 @@ void Graphics::ISceneInstance::OnObjectAdded(IBaseObject *objectInterface)
 }
 
 // FUNCTION: 0x0053A3D0
-void Graphics::ISceneInstance::HandleObjectEvent(void *objectInterface, int event)
+void Graphics::ISceneInstance::HandleObjectEvent(Graphics::IBaseObject *objectInterface, int event)
 {
     switch (event)
     {
@@ -1418,7 +1418,7 @@ void Graphics::ISceneInstance::HandleObjectEvent(void *objectInterface, int even
         RemoveObject(objectInterface, 0);
         return;
     case 2:
-        AddObject((IBaseObject *)objectInterface, 1);
+        AddObject(objectInterface, 1);
         return;
     }
 }
@@ -1428,7 +1428,7 @@ void Graphics::ISceneInstance::RemoveLayoutObjects(IRoomLayout *roomLayout)
 {
     if (roomLayout != 0)
     {
-        ECBase::ECDynArray<GraphicsStructures::Object *> *vec = roomLayout->GetSceneObjectVector();
+        ECBase::ECDynArray<Graphics::IBaseObject *> *vec = roomLayout->GetSceneObjectVector();
         unsigned n = vec->size();
         for (unsigned i = 0; i < n; ++i)
         {

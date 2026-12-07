@@ -272,7 +272,7 @@ void GraphicsStructures::ObjectNodeCloth::UpdateWorldTransform(void *a, void *ma
     }
     if (physicsCloth->IsDynamic() || simulationEnabled)
     {
-        if (static_cast<Physics::IPhysicsScene *>(owner->GetScene()->GetPhysicsScene(0))->vfunction28())
+        if (owner->GetScene()->GetPhysicsScene(0)->vfunction28())
         {
             return;
         }
@@ -331,7 +331,7 @@ void GraphicsStructures::ObjectNodeCloth::Update()
         cameraOffset.x = 0.0f;
         cameraOffset.y = 0.0f;
         cameraOffset.z = 0.0f;
-        Graphics::ICamera *camera = static_cast<Graphics::ICamera *>(scene->GetCamera());
+        Graphics::ICamera *camera = scene->GetCamera();
         if (camera != 0)
         {
             camera->GetPosition(&cameraOffset.x);
@@ -367,7 +367,7 @@ void GraphicsStructures::ObjectNodeCloth::Update()
         return;
     }
 
-    if (!static_cast<Physics::IPhysicsScene *>(owner->GetScene()->GetPhysicsScene(0))->vfunction28())
+    if (!owner->GetScene()->GetPhysicsScene(0)->vfunction28())
     {
         simulationResultsPending = true;
         simulationEnabled = false;

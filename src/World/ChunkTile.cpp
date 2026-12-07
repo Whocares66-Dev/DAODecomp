@@ -95,11 +95,11 @@ unsigned int __cdecl GetCurrentPoolId();
 
 namespace EC
 {
-__forceinline void ReleaseModel(DetailModel *p)
+__forceinline void ReleaseModel(Graphics::IBaseObject *p)
 {
     if (p != 0)
     {
-        p->vslot0(1);
+        delete p;
     }
 }
 
@@ -552,7 +552,7 @@ void ChunkTile::RemoveOtherDetailModels(void *layout)
 {
     ChunkManager *lay = static_cast<ChunkManager *>(layout);
     int level = 0;
-    DetailModel **slot = detail;
+    Graphics::IBaseObject **slot = detail;
     for (; level < 2; ++level)
     {
         if (level != currentDetail && *slot != 0)
@@ -561,7 +561,7 @@ void ChunkTile::RemoveOtherDetailModels(void *layout)
             scene->RemoveObject(*slot, 0);
             if (*slot != 0)
             {
-                (*slot)->vslot0(1);
+                delete *slot;
             }
             *slot = 0;
             ownerChunk->ReleaseDetailRef(level);
@@ -682,7 +682,7 @@ void ChunkTile::SetModelOpacity(void *model, float opacity, bool depthBias)
 }
 
 // FUNCTION: 0x005CC9E0
-void ChunkTile::PlaceModel(DetailModel *model, void *layout, bool flag)
+void ChunkTile::PlaceModel(Graphics::IBaseObject *model, void *layout, bool flag)
 {
     if (detail[currentDetail] != 0 && detail[currentDetail] != model)
     {
@@ -697,7 +697,7 @@ void ChunkTile::PlaceModel(DetailModel *model, void *layout, bool flag)
         Graphics::ISceneInstance *scene = static_cast<ChunkManager *>(layout)->scene;
         if (!model->IsInScene(scene))
         {
-            scene->PlaceModelObject((Graphics::IBaseObject *)model, ownerChunk, (char *)this + currentDetail * 0x140);
+            scene->PlaceModelObject(model, ownerChunk, (char *)this + currentDetail * 0x140);
         }
         SetModelOpacity(model, 0.0f, false);
         if (model->GetFlags() & 0x400)
@@ -784,7 +784,7 @@ void ChunkTile::SetDetail(int d, void *layout, bool block)
         if (block == 1)
         {
             ReplaceModelResource(oldModel, &records[d]);
-            PlaceModel((DetailModel *)oldModel, layout, 0);
+            PlaceModel((Graphics::IBaseObject *)oldModel, layout, 0);
             return;
         }
         task = new GraphicsStructures::ConstructLightmapForExistingModelTask(
@@ -800,7 +800,7 @@ void ChunkTile::SetDetail(int d, void *layout, bool block)
         if (block == 1)
         {
             void *m = ModelPlacement::CreateObject(&records[d]);
-            PlaceModel((DetailModel *)m, layout, 0);
+            PlaceModel((Graphics::IBaseObject *)m, layout, 0);
             return;
         }
         task = (GraphicsStructures::ConstructLightmapForExistingModelTask *)new GraphicsStructures::ConstructObjectTask(
@@ -939,7 +939,7 @@ void ChunkTile::Update(float dt, void *pos, void *layout)
     {
         if (waitEvent.Wait(0))
         {
-            PlaceModel((DetailModel *)((Job *)task)->child, layout, 0);
+            PlaceModel((Graphics::IBaseObject *)((Job *)task)->child, layout, 0);
             delete task;
             task = 0;
         }
@@ -1193,7 +1193,7 @@ inline int EC::CExteriorChunk::GetModelPlacementCount()
 
 // From src/World/0x005CE3D0_EC_CExteriorChunk_GetSceneObject.cpp
 // FUNCTION: 0x005CE3D0
-inline void *EC::CExteriorChunk::GetSceneObject(unsigned int index)
+inline Graphics::IBaseObject *EC::CExteriorChunk::GetSceneObject(unsigned int index)
 {
     return sceneObjects[index];
 }
@@ -1206,7 +1206,7 @@ inline void EC::CExteriorChunk::Update(float dt, void *layout)
         cutoffFade = g_cutoffFade;
         collisionTreeForest->stamp = -1;
     }
-    ECBase::ECDynArray<GraphicsStructures::Object *> *objects = &sceneObjects;
+    ECBase::ECDynArray<Graphics::IBaseObject *> *objects = &sceneObjects;
     objects->Clear(false);
     Math::Vector4f position;
     position.v = static_cast<ChunkManager *>(layout)->streamPoint.v;
@@ -1397,11 +1397,11 @@ void EC::CExteriorChunk::LoadRml(ChunkManager *parent)
             }
 
             void *created = EC::ModelPlacement::CreateObject(&placement);
-            GraphicsStructures::Object *sceneObject = static_cast<GraphicsStructures::Object *>(created);
+            Graphics::IBaseObject *sceneObject = static_cast<Graphics::IBaseObject *>(created);
             if (created != 0)
             {
                 Graphics::ISceneInstance *scene = parent->scene;
-                scene->PlaceModelObject(static_cast<Graphics::IBaseObject *>(created), this, &placement);
+                scene->PlaceModelObject(sceneObject, this, &placement);
                 sceneObjects.push_back(sceneObject);
             }
         }

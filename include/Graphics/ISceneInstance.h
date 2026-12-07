@@ -24,6 +24,7 @@ class ISceneInstance;
 }
 #include "GraphicsStructures/Object.h"
 #include "Physics/ISimulatable.h"
+#include "Physics/PhysicsScene.h"
 
 namespace Physics
 {
@@ -54,41 +55,41 @@ class ISceneInstance
 {
   public:
     virtual void OnObjectAdded(IBaseObject *);
-    virtual void OnObjectRemoved(void *);
-    virtual void HandleObjectEvent(void *, int);
+    virtual void OnObjectRemoved(IBaseObject *);
+    virtual void HandleObjectEvent(IBaseObject *, int);
     ISceneInstance(bool);
     ~ISceneInstance();
     void SetName(const wchar_t *);
-    void SetCamera(void *, bool, unsigned char);
+    void SetCamera(ICamera *, bool, unsigned char);
     void EnableSpeedTreeWorld(bool);
     void UpdateWind();
-    void *GetPhysicsScene(int);
+    Physics::PhysicsScene *GetPhysicsScene(int);
     void CreatePhysicsScene();
     void SetPhysicsSimulationEnabled(bool);
     bool IsPhysicsSimulationEnabled();
     void DrawScene();
-    void BeginEmitterUpdate(void *);
-    void BeginAnimationUpdate(void *);
+    void BeginEmitterUpdate(Renderer::ICameraInternal *);
+    void BeginAnimationUpdate(Renderer::ICameraInternal *);
     void WaitEmitterUpdate();
     void WaitAnimationUpdate();
-    void *GetManager(int);
+    ISceneSubManager *GetManager(int);
     bool IsActive();
     void ClearDrawFlag();
     void SetFocusObject(unsigned);
-    bool ObjectLacksFlag0x100(void *, void *);
+    bool ObjectLacksFlag0x100(IBaseObject *, void *);
     void SetObjectDetached(IBaseObject *, int);
     void SetCutoff(float, bool);
     void GetWaterFogParameters(void **, int *);
     void CopyLayoutVector4ToGlobal();
     void SetPlayerPosition(const Math::Vector4f *);
-    void GetPlayerPosition(void *);
+    void GetPlayerPosition(Math::Vector4f *);
     void UpdatePhysics();
     void DetachAllObjects();
     void FinishDraw();
     void UpdateObjects();
-    void *GetCamera(); // 0x0086E0F0 (folded getter of +0xC0, camera)
+    ICamera *GetCamera(); // 0x0086E0F0 (folded getter of +0xC0, camera)
     void UpdateSky();
-    void RemoveObject(void *, bool);
+    void RemoveObject(IBaseObject *, bool);
     void PrepareFrame();
     void GetSkyParameters(void **, unsigned *);
     void GetFogParameters(void **, unsigned *);

@@ -387,7 +387,7 @@ void GameModeCutscene::Enter()
         Graphics::ISceneInstance *scene = graphics->GetCurrentScene();
         if (scene != 0)
         {
-            Physics::IPhysicsScene *phys = (Physics::IPhysicsScene *)scene->GetPhysicsScene(0);
+            Physics::IPhysicsScene *phys = scene->GetPhysicsScene(0);
             if (phys != 0)
             {
                 phys->Resume();

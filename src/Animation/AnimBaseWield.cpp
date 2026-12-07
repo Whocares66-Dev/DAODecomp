@@ -160,7 +160,7 @@ void AnimBaseWield::RemoveWeaponsFromScene()
             AnimModelLods *lod = *p;
             if (lod != 0 && lod->currentModel != 0)
             {
-                void *model = 0;
+                Graphics::IBaseObject *model = 0;
                 AnimModelLods *&other = *p;
                 if (other)
                     model = other->currentModel;
