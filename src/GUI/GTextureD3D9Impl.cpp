@@ -14,7 +14,6 @@
 #include "Renderer/ScaleformRenderer.h"
 #include "TexManager/TextureManager.h"
 
-template <> void *Multithreading::SynchSafePointer<void>::Get();
 
 void __cdecl SoftwareResample(void *dst, int dstWidth, int dstHeight, int dstPitch, void *src, int srcWidth,
                               int srcHeight, int srcPitch, int bytesPerPixel);
@@ -52,7 +51,6 @@ void __stdcall ResampleImage(unsigned char *dst, int dstWidth, int dstHeight, in
                              int srcWidth, int srcHeight, int srcPitch, int mode);
 
 // FUNCTION: 0x00A27970
-template <> void *Multithreading::SynchSafePointer<void>::Get();
 
 void __cdecl SoftwareResample(void *dst, int dstWidth, int dstHeight, int dstPitch, void *src, int srcWidth,
                               int srcHeight, int srcPitch, int bytesPerPixel)

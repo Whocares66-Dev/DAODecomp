@@ -27,7 +27,6 @@
 
 Messages::ClassInfo GUI::GUIMap::s_classInfo = {-1, 0};
 
-template <> Graphics::Texture *Multithreading::SynchSafePointer<Graphics::Texture>::Get();
 
 namespace Renderer
 {
