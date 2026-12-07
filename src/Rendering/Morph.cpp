@@ -846,7 +846,7 @@ StringMap<GraphicsStructures::Morph::NodeInfo, ECBase::ECString>::StringMap(Grap
 {
 }
 
-template __declspec(noinline) bool std::vector<Multithreading::SynchSafePointer<void> *>::empty() const;
+template <> bool std::vector<Multithreading::SynchSafePointer<void> *>::empty() const;
 
 // FUNCTION: 0x0056B110
 template <> Multithreading::SynchSafePointerList<GraphicsStructures::Morph>::SynchSafePointerList()

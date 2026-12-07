@@ -721,7 +721,7 @@ void Renderer::LightManagerDefault::BeginUpdate(void *unused1, void *unused2)
     levelStatic.RefreshBrightness();
 }
 
-template __declspec(noinline) bool std::vector<LightPointer *>::empty() const;
+template <> bool std::vector<LightPointer *>::empty() const;
 
 // FUNCTION: 0x004628A0
 template <>

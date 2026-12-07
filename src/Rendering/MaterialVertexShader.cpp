@@ -139,7 +139,7 @@ void Graphics::MaterialPixelShader::GetMemoryFootprint(int *total, int *video)
     *video += byteSize;
 }
 
-template __declspec(noinline) bool std::vector<Multithreading::SynchSafePointer<void> *>::empty() const;
+template <> bool std::vector<Multithreading::SynchSafePointer<void> *>::empty() const;
 
 // FUNCTION: 0x004FD160
 template <> Multithreading::SynchSafePointerList<Graphics::MaterialVertexShader>::~SynchSafePointerList()

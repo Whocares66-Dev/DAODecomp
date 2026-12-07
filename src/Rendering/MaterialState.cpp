@@ -740,7 +740,7 @@ void Graphics::MaterialState::GetMemoryFootprint(int *main, int *other)
     *main = *main + dc * 8 + sc * 0x44;
 }
 
-template __declspec(noinline) bool std::vector<Multithreading::SynchSafePointer<void> *>::empty() const;
+template <> bool std::vector<Multithreading::SynchSafePointer<void> *>::empty() const;
 
 
 

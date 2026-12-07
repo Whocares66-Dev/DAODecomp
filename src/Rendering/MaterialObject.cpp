@@ -455,7 +455,7 @@ void Graphics::MaterialObject::ProvideParameter(ParameterRequest *request, void 
 // FUNCTION: 0x00500BB0 ECBase::ECDynArray<Graphics::MaterialTextureDeclaration>::ECDynArray<Graphics::MaterialTextureDeclaration>
 // FUNCTION: 0x00500C20 ECBase::ECDynArray<Graphics::MaterialTextureDeclaration>::Clear
 
-template __declspec(noinline) bool std::vector<Multithreading::SynchSafePointer<void> *>::empty() const;
+template <> bool std::vector<Multithreading::SynchSafePointer<void> *>::empty() const;
 
 // FUNCTION: 0x00500D30
 template <> Multithreading::SynchSafePointerList<Graphics::MaterialObject>::~SynchSafePointerList()
