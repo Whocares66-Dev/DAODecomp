@@ -11,7 +11,7 @@ namespace OC3Ent
 {
 namespace Face
 {
-template <class T> static __forceinline void FxConstruct(T *where)
+template <class T> static void FxConstruct(T *where)
 {
     new (where) T(0u);
 }
@@ -26,7 +26,7 @@ FxString FUN_00A09FC0();
 
 FxArray<FxArchive *> *g_fxArchiveRegistry;
 
-static __forceinline void DestroyArchiveRegistry(FxArray<FxArchive *> *registry)
+static inline void DestroyArchiveRegistry(FxArray<FxArchive *> *registry)
 {
     if (registry)
     {
@@ -47,7 +47,7 @@ void FUN_00A0FDB0(bool);
 
 FxClass *FUN_00A0DBC0(const FxName &name);
 
-static __forceinline const char *ArchiveNameCString(FxString &text)
+static inline const char *ArchiveNameCString(FxString &text)
 {
     if (!text.buf.data)
     {
@@ -71,7 +71,7 @@ FxArchive &FUN_00A0E020(FxArchive &archive, unsigned int &value);
 
 FxArchive &FUN_00A0E0F0(FxArchive &archive, float &value);
 
-static __forceinline bool ArchiveIsSaving(const FxArchive &archive)
+static inline bool ArchiveIsSaving(const FxArchive &archive)
 {
     return archive.mode == 4 || archive.mode == 2 || archive.mode == 3;
 }
@@ -81,9 +81,8 @@ template <> void FxArray<FxObject *>::PushBack(FxObject *const &value)
     FxPushBackPointer(*this, value);
 }
 
-template <> inline FxArray<FxArchive::NameEntry>::~FxArray();
 
-template <> __forceinline FxArray<FxObject *>::~FxArray()
+template <> inline FxArray<FxObject *>::~FxArray()
 {
     FxFree(data, capacity * sizeof(*data));
     data = 0;
@@ -91,7 +90,7 @@ template <> __forceinline FxArray<FxObject *>::~FxArray()
     capacity = 0;
 }
 
-template <> __forceinline FxArray<FxArchive::Directory::ObjectReference *>::~FxArray()
+template <> inline FxArray<FxArchive::Directory::ObjectReference *>::~FxArray()
 {
     FxFree(data, capacity * sizeof(*data));
     data = 0;
@@ -99,18 +98,17 @@ template <> __forceinline FxArray<FxArchive::Directory::ObjectReference *>::~FxA
     capacity = 0;
 }
 
-template <> FxArchive &FxArray<FxArchive::NameEntry>::Serialize(FxArchive &stream);
 
 // Keep the bucket insertion and string buffer copy bodies visible to VC8.
 // It uses them to prove that the local entry does not escape.
 void FUN_00A1AB10(FxArchive::ClassVersion *first, FxArchive::ClassVersion *end);
 
-static __forceinline FxArchive::ClassVersion *AllocateClassVersions(const unsigned int &length)
+static inline FxArchive::ClassVersion *AllocateClassVersions(const unsigned int &length)
 {
     return !length ? 0 : static_cast<FxArchive::ClassVersion *>(FxAlloc(length * sizeof(FxArchive::ClassVersion)));
 }
 
-template <> __forceinline FxArray<FxArchive::ClassVersion>::FxArray(const unsigned int &length, ReserveStorage)
+template <> inline FxArray<FxArchive::ClassVersion>::FxArray(const unsigned int &length, ReserveStorage)
 {
     data = AllocateClassVersions(length);
     capacity = length;
@@ -118,7 +116,7 @@ template <> __forceinline FxArray<FxArchive::ClassVersion>::FxArray(const unsign
 }
 
 // Folds into FxArray<FxUnknown_00A09060::Entry>::~FxArray (0x00A09450, FxName's object).
-template <> __forceinline FxArray<FxArchive::ClassVersion>::~FxArray()
+template <> inline FxArray<FxArchive::ClassVersion>::~FxArray()
 {
     FUN_00A1AB10(data, data + count);
     FxFree(data, capacity * sizeof(*data));
@@ -493,7 +491,7 @@ template <> void FxArray<FxClass *>::PushBack(FxClass *const &value)
         FxClass **old = data;
         data = temp.data;
         unsigned oldCapacity = capacity;
-        (volatile unsigned &)capacity = temp.capacity;
+        capacity = temp.capacity;
         (volatile unsigned &)count = temp.count + 1;
         FxFree(old, oldCapacity * 4);
     }
@@ -664,7 +662,7 @@ void ConstructClassVersion(FxArchive::ClassVersion *destination, const FxArchive
     new (destination) FxArchive::ClassVersion(*source);
 }
 
-static __forceinline void ReadNameVersion(FxArchive &archive, VersionSlot &slot)
+static inline void ReadNameVersion(FxArchive &archive, VersionSlot &slot)
 {
     if (archive.version < 1700 && archive.IsLoading())
     {
@@ -746,15 +744,14 @@ template <> void FxArray<FxArchive::NameEntry>::PushBack(const FxArchive::NameEn
         FxArray tmp(capacity, n);
         for (; tmp.count < count; ++tmp.count)
         {
-            _ReadWriteBarrier();
             CopyArchiveNameEntry(&tmp.data[tmp.count], data[tmp.count]);
         }
         ConstructArchiveNameEntry(&tmp.data[tmp.count], value);
         FxArchive::NameEntry *p = data;
-        (FxArchive::NameEntry *volatile &)data = tmp.data;
+        data = tmp.data;
         (FxArchive::NameEntry *volatile &)tmp.data = p;
         unsigned c = capacity;
-        (unsigned volatile &)capacity = n;
+        capacity = n;
         (unsigned volatile &)tmp.capacity = c;
         unsigned s = count;
         count = tmp.count + 1;
@@ -772,7 +769,7 @@ template <> FxArchive &FxArray<FxArchive::NameEntry>::Serialize(FxArchive &strea
 {
     FxArchive *archive = &stream;
     VersionSlot i;
-    unsigned version = (volatile unsigned &)archive->version;
+    unsigned version = archive->version;
     if (version < 0x6a4 && (archive->mode == 0 || archive->mode == 1))
     {
         i.raw = 0;
@@ -1031,12 +1028,12 @@ void FxArchive::ClassVersions::Clear()
     for (unsigned int i = 0; i < 128; ++i)
     {
         FxArray<ClassVersion> &bucket = buckets[i];
-        ClassVersion *data = (ClassVersion *volatile &)bucket.data;
+        ClassVersion *data = bucket.data;
         (ClassVersion *volatile &)bucket.data = 0;
         unsigned int capacity = (volatile unsigned int &)bucket.capacity;
         (volatile unsigned int &)bucket.capacity = 0;
         unsigned int count = (volatile unsigned int &)bucket.count;
-        (volatile unsigned int &)bucket.count = 0;
+        (unsigned int &)bucket.count = 0;
         ClassVersion *end = data + count;
         for (ClassVersion *item = data; item != end; ++item)
             if (item)
@@ -1069,7 +1066,7 @@ FxArchive::ClassVersions::~ClassVersions()
     Clear();
 }
 
-__forceinline FxArchive::ClassVersions::ClassVersions() : count(0), removed(0), collisions(0), hits(0)
+inline FxArchive::ClassVersions::ClassVersions() : count(0), removed(0), collisions(0), hits(0)
 {
 }
 
@@ -1268,16 +1265,16 @@ void FUN_00A0FDB0(bool destroy)
         for (unsigned i = 0; i < count; ++i)
         {
             FxArchive *p;
-            if (a && (p = ((FxArchive * *volatile &)a->data)[i]) != 0)
+            if (a && (p = (a->data)[i]) != 0)
             {
                 p->DiscardObjects(destroy);
                 p->Close();
                 OC3Ent::Face::FxFree(p, sizeof(*p));
-                ((FxArchive * *volatile &)g_fxArchiveRegistry->data)[i] = 0;
+                (g_fxArchiveRegistry->data)[i] = 0;
                 a = g_fxArchiveRegistry;
             }
         }
-        FxArchive **p = (FxArchive * *volatile &)a->data;
+        FxArchive **p = a->data;
         (FxArchive * *volatile &)a->data = 0;
         unsigned n = (volatile unsigned int &)a->capacity;
         a->capacity = 0;

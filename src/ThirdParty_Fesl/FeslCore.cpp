@@ -1118,7 +1118,6 @@ extern LegacyCommand *g_achiCommandTable[];
 
 } // namespace Fesl
 
-extern const float DAT_00AE1998;
 
 extern Fesl::FeslHandlerNode *DAT_00BF149C[2];
 
@@ -1330,7 +1329,6 @@ void Fesl::AllocatorImpl::vf08_Free(void *p, int flags)
 void *__cdecl FUN_0041CDD0(unsigned size, const char *, int)
 {
     void *result = malloc(size);
-    _ReadWriteBarrier();
     return result;
 }
 
@@ -3370,7 +3368,6 @@ void TxnPacket::FUN_0041FB30()
     Chunk *node = first;
     if (node && node != last)
     {
-        _ReadWriteBarrier();
         while (node)
         {
             _ReadWriteBarrier();
@@ -3577,7 +3574,6 @@ namespace Fesl
 // FUNCTION: 0x0041FC90
 unsigned char TxnPacket::Delete(const char *key)
 {
-    _ReadWriteBarrier();
     Chunk *node = first;
     return node && node->RemoveFromChain(this, key);
 }
@@ -3684,7 +3680,6 @@ int __cdecl FUN_0041FEB0(unsigned char *buffer, int size, unsigned char *text)
             goto ready;
         *p++ = DAT_00bf1482;
         *p = 0;
-        _ReadWriteBarrier();
         end = p;
         output = p;
         goto found;
@@ -4100,7 +4095,6 @@ TransactorImpl::Slot *TransactorImpl::FUN_004209A0(Fesl::HandlerKey *value)
         Slot *record = slots;
         for (;;)
         {
-            _ReadWriteBarrier();
             if (!value || i >= limit)
                 break;
             if (record->used && value->Matches(record->key))
@@ -12495,7 +12489,6 @@ void Fesl::TitleParametersImpl::Init(const char *sku, const char *version, const
     flagsA &= ~8u;
 
     flagsB = 0;
-    _ReadWriteBarrier();
     flagsB |= 1;
     flagsB |= 2;
     flagsB |= 4;
@@ -12507,7 +12500,6 @@ void Fesl::TitleParametersImpl::Init(const char *sku, const char *version, const
     club.clubMemberAttributeCount = 0;
     club.clubMemberAttributes = 0;
     club.maxMyClubCount = 1;
-    _ReadWriteBarrier();
     gameManagerParameters.Reset();
 }
 
@@ -12990,7 +12982,7 @@ template <> void FeslTransactionVector::DoInsertValue(iterator position, const v
 Fesl::StateMachine::StateMachine()
 {
     table.growth.loadFactor = 1.0f;
-    table.growth.growthFactor = DAT_00AE1998;
+    table.growth.growthFactor = 2.0f;
     table.bucketCount = 1;
     table.buckets = DAT_00BF149C;
     table.count = 0;
@@ -13011,7 +13003,6 @@ void Fesl::StateMachine::RegisterHandler(unsigned key, StateHandler *handler)
     handler->key = key;
 }
 
-extern const float DAT_00AE1998 = 2.0f;
 
 // Deletes the notifier, clears the list, and destroys the transaction array.
 // From src/ThirdParty_Fesl/0x0042EFF0_FUN_0042EFF0.cpp
@@ -13631,7 +13622,6 @@ void ServiceHubImpl::FUN_00430100()
         {
             listeners[i] = q;
             void *result = FUN_004297C0(this);
-            _ReadWriteBarrier();
             services[18] = result;
         done:
             _ReadWriteBarrier();
@@ -13914,7 +13904,6 @@ int TransactorImpl::SendResponse(Fesl::TxnPacket *request)
         return -105;
     transactionTransport->vf04(request, request->GetUnk24());
     request->SetFlags(transactionTransport->vf18(request, 0, 0));
-    _ReadWriteBarrier();
     Fesl::TxnPacket *saved = request;
     (Fesl::TxnPacket *volatile &)request = 0;
     Fesl::NullLogger *logger = Fesl::NullLogger::GetInstance();
