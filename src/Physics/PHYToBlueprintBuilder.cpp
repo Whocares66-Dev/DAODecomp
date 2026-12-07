@@ -58,27 +58,27 @@ void __stdcall CopyJointSpringDesc(float *dest, float *src);
 } // namespace Physics
 
 // The joint under construction is the concrete prototype its type selects.
-static __forceinline Physics::D6JointPrototype *AsD6(Physics::JointPrototype *joint)
+static inline Physics::D6JointPrototype *AsD6(Physics::JointPrototype *joint)
 {
     return static_cast<Physics::D6JointPrototype *>(joint);
 }
 
-static __forceinline Physics::DistanceJointPrototype *AsDistance(Physics::JointPrototype *joint)
+static inline Physics::DistanceJointPrototype *AsDistance(Physics::JointPrototype *joint)
 {
     return static_cast<Physics::DistanceJointPrototype *>(joint);
 }
 
-static __forceinline Physics::PulleyJointPrototype *AsPulley(Physics::JointPrototype *joint)
+static inline Physics::PulleyJointPrototype *AsPulley(Physics::JointPrototype *joint)
 {
     return static_cast<Physics::PulleyJointPrototype *>(joint);
 }
 
-static __forceinline Physics::RevoluteJointPrototype *AsRevolute(Physics::JointPrototype *joint)
+static inline Physics::RevoluteJointPrototype *AsRevolute(Physics::JointPrototype *joint)
 {
     return static_cast<Physics::RevoluteJointPrototype *>(joint);
 }
 
-static __forceinline Physics::SphericalJointPrototype *AsSpherical(Physics::JointPrototype *joint)
+static inline Physics::SphericalJointPrototype *AsSpherical(Physics::JointPrototype *joint)
 {
     return static_cast<Physics::SphericalJointPrototype *>(joint);
 }
