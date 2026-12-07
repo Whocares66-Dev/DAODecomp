@@ -278,23 +278,23 @@ void *GraphicsStructures::ObjectNode::GetExportValue(int tag, unsigned char *out
         result = &this->localScale;
         break;
     case 4:
-        result = (char *)owner + 0x120;
+        result = &owner->orientation;
         flag = 1;
         break;
     case 5:
-        result = (char *)owner + 0x100;
+        result = &owner->place;
         flag = 1;
         break;
     case 0x1a:
-        result = (char *)owner + 0x5c;
+        result = &owner->scale;
         flag = 1;
         break;
     case 2:
-        result = (char *)owner + 0x140;
+        result = &owner->boundsMin;
         flag = 1;
         break;
     case 3:
-        result = (char *)owner + 0x150;
+        result = &owner->boundsMax;
         flag = 1;
         break;
     }
