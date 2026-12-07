@@ -12,6 +12,8 @@
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #include "GraphicsStructures/SelectionBox.h"
 
+unsigned int GUI::SetCursorMessage::GetType::s_guard;
+
 Messages::ClassInfo GUI::GUISystem::s_classInfo = {-1, 0};
 // FUNCTION: 0x00ACF520 `dynamic initializer for 'GUI::GUISystem::s_name''
 // FUNCTION: 0x00AD5CD0 `dynamic atexit destructor for 'GUI::GUISystem::s_name''
@@ -21,7 +23,7 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 
 typedef DeletingMap<int, GUI::GUIScene *> SceneMap;
 typedef SceneMap::Tree::_Mybase SceneTree;
-template __declspec(noinline) void SceneTree::_Erase(_Nodeptr);
+template void SceneTree::_Erase(_Nodeptr);
 
 template <>
 ECBase::ECString *SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
@@ -45,7 +47,7 @@ inline MemberFunctionMessageHandler<GUI::GUISystem, Messages::Message,
 } // namespace Private
 } // namespace Messages
 
-__forceinline Messages::ClassInfo *SetCursorType()
+inline Messages::ClassInfo *SetCursorType()
 {
     if ((GUI::SetCursorMessage::GetType::s_guard & 1) == 0)
     {

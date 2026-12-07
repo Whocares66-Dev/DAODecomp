@@ -81,11 +81,11 @@ struct TemplateName
 struct InventoryFlagGuard
 {
     unsigned int saved;
-    __forceinline explicit InventoryFlagGuard(unsigned int flags) : saved(g_inventoryFlags)
+    explicit InventoryFlagGuard(unsigned int flags) : saved(g_inventoryFlags)
     {
         g_inventoryFlags |= flags;
     }
-    __forceinline ~InventoryFlagGuard()
+    ~InventoryFlagGuard()
     {
         g_inventoryFlags = saved;
     }
@@ -129,11 +129,11 @@ __forceinline void AppendList(ECBase::ECDynArray<unsigned int> &vec, unsigned in
     else
     {
         unsigned int *last = vec.RawLast();
-        static_cast<unsigned int *volatile &>(where) = last;
+        static_cast<unsigned int *&>(where) = last;
         if (first > last)
         {
             _invalid_parameter_noinfo();
-            last = static_cast<unsigned int *volatile &>(where);
+            last = static_cast<unsigned int *&>(where);
         }
         std::vector<unsigned int>::iterator it;
         it._Mycont = &vec;
@@ -181,18 +181,14 @@ typedef Messages::Private::MemberFunctionMessageHandler<Store, OpenStoreMessage,
 typedef Messages::Private::MemberFunctionMessageHandler<Store, CloseStoreMessage, &Store::HandleMessage>
     CloseStoreHandler;
 
-template <> inline BuyItemHandler::MemberFunctionMessageHandler();
 
-template <> inline SellItemHandler::MemberFunctionMessageHandler();
 
 template <> inline OpenStoreHandler::MemberFunctionMessageHandler()
 {
     SetHandlerFn(&Store::HandleMessage_OpenStoreMessage);
 }
 
-template <> inline CloseStoreHandler::MemberFunctionMessageHandler();
 
-template __declspec(noinline) std::vector<CCItem *>::iterator std::vector<CCItem *>::insert(iterator, CCItem *const &);
 
 __forceinline void AppendItem(ECBase::ECDynArray<CCItem *> &vec, CCItem *const &value)
 {

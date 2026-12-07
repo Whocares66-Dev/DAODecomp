@@ -39,8 +39,6 @@ namespace GraphicsStructures
 {
 class ObjectNodeCrust;
 }
-// External std::_Tree COMDAT owned by CrustHookMap.cpp.
-template <> std::map<unsigned int, ECBase::ECDynArray<GraphicsStructures::ObjectNodeCrust *> *>::_Mybase::~_Tree();
 #include "GraphicsStructures/CrustHookMap.h"
 #include "GraphicsStructures/ObjectNodeCrust.h"
 #include "Quaternion.h"
@@ -85,13 +83,6 @@ template <> std::map<unsigned int, ECBase::ECDynArray<GraphicsStructures::Object
 #include "Gff4/FlatFile.h"
 #include <stdlib.h>
 
-template <>
-GraphicsStructures::ObjectBlueprint *Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint>::Get();
-template <> Animation::AnimationTree *Multithreading::SynchSafePointer<Animation::AnimationTree>::Get();
-// External std::vector COMDAT owned by AgeMapKey.cpp.
-template <>
-void std::vector<GraphicsStructures::EmitterAttachmentShape>::resize(size_type,
-                                                                     GraphicsStructures::EmitterAttachmentShape);
 
 ECBase::ECString GraphicsStructures::Object::s_rootBoneName(L"Root");
 

@@ -90,7 +90,7 @@ bool Plots::IsTutorialType(int entryType)
 
 // From src/Resources/0x0075BD30_LocalisedString_ReadGFF4.cpp
 // FUNCTION: 0x0075BD30
-LocString __cdecl LocalisedString::ReadGFF4(const void *base, volatile int offset)
+LocString __cdecl LocalisedString::ReadGFF4(const void *base, int offset)
 {
     const char *data = static_cast<const char *>(base);
     LocString result;
@@ -319,14 +319,14 @@ Gff4::StructReader Plots::GetFlagAssistStruct(unsigned int plotIndex, int flagId
 }
 
 // FUNCTION: 0x0075C390
-inline __declspec(noinline) const wchar_t *Plots::GetPlotGuid(unsigned int plotIndex)
+inline const wchar_t *Plots::GetPlotGuid(unsigned int plotIndex)
 {
     const wchar_t *defaultValue = 0;
     return ReadStructString(GetPlotStruct(plotIndex), 13007, &defaultValue);
 }
 
 // FUNCTION: 0x0075C3E0
-inline __declspec(noinline) const wchar_t *Plots::GetPlotTemplateResRef(unsigned int plotIndex)
+inline const wchar_t *Plots::GetPlotTemplateResRef(unsigned int plotIndex)
 {
     const wchar_t *defaultValue = 0;
     return ReadStructString(GetPlotStruct(plotIndex), 3, &defaultValue);
@@ -346,7 +346,7 @@ const wchar_t *Plots::GetPlotScript(unsigned int plotIndex)
 }
 
 // FUNCTION: 0x0075C510
-inline __declspec(noinline) unsigned int Plots::GetPlotEntryType(unsigned int plotIndex)
+inline unsigned int Plots::GetPlotEntryType(unsigned int plotIndex)
 {
     unsigned int defaultValue = 0;
     return ReadStructDword(GetPlotStruct(plotIndex), 13022, &defaultValue);

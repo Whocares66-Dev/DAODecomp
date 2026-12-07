@@ -63,7 +63,7 @@ void Messages::Observable::AddObserver(Observer *observer)
 }
 
 // FUNCTION: 0x00610000 ECBase::ECDynArray<Messages::Observer *>::ECDynArray
-template __declspec(noinline) ECBase::ECDynArray<Messages::Observer *>::ECDynArray(
+template ECBase::ECDynArray<Messages::Observer *>::ECDynArray(
     const ECBase::ECDynArray<Messages::Observer *> &);
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).

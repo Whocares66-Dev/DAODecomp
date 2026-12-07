@@ -289,11 +289,6 @@ bool Graphics::Material::IsValid()
 
 template <> bool std::vector<Multithreading::SynchSafePointer<void> *>::empty() const;
 
-template <class T> Multithreading::SynchSafePointerList<T>::SynchSafePointerList()
-{
-    this->strongCount = 0;
-}
-
 template <class T> Multithreading::SynchSafePointerList<T>::~SynchSafePointerList()
 {
     Multithreading::SynchSafePointerList<T> *self = this;

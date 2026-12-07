@@ -48,6 +48,18 @@
 #include "Input/DeviceStates.h"
 #include "ECInput/RawInputWin32.h"
 
+unsigned int GUICursorLeftButtonDblClickMessage::GetType::s_guard;
+unsigned int GUICursorLeftButtonDownMessage::GetType::s_guard;
+unsigned int GUICursorLeftButtonUpMessage::GetType::s_guard;
+unsigned int GUICursorMiddleButtonDblClickMessage::GetType::s_guard;
+unsigned int GUICursorMiddleButtonDownMessage::GetType::s_guard;
+unsigned int GUICursorMiddleButtonUpMessage::GetType::s_guard;
+unsigned int GUICursorRightButtonDblClickMessage::GetType::s_guard;
+unsigned int GUICursorRightButtonDownMessage::GetType::s_guard;
+unsigned int GUICursorRightButtonUpMessage::GetType::s_guard;
+unsigned int GUICursorScrollDownMessage::GetType::s_guard;
+unsigned int GUICursorScrollUpMessage::GetType::s_guard;
+
 namespace GUI
 {
 class __single_inheritance ScaleformManager;
@@ -119,7 +131,7 @@ template <> __declspec(noinline) std::pair<std::list<ECBase::ECString>::iterator
 {
 }
 
-__forceinline void ListXmlNames(ECResMan::NameList &names, const ECBase::ECString &ext)
+inline void ListXmlNames(ECResMan::NameList &names, const ECBase::ECString &ext)
 {
     ECResMan::Manager()->ListNames(&names, &g_emptyString, const_cast<ECBase::ECString *>(&ext), 0, &g_emptyString);
 }
@@ -155,12 +167,12 @@ static __forceinline GuiMovie *const &CurrentMovie(const DefaultSet<GuiMovie *> 
     return *s.defaultValue;
 }
 
-__forceinline void PushInputMode(const ECBase::ECString &name)
+inline void PushInputMode(const ECBase::ECString &name)
 {
     static_cast<InputModes *>(InputModes::Get())->Push(&name);
 }
 
-__forceinline void PopInputMode(const ECBase::ECString &name)
+inline void PopInputMode(const ECBase::ECString &name)
 {
     static_cast<InputModes *>(InputModes::Get())->Pop(name);
 }

@@ -59,6 +59,8 @@ bool IsLogSuppressed();
 #include "SmartData/TokenManager.h"
 #include "Animation/AnimationManager.h"
 #include <intrin.h>
+
+unsigned int SkipCutsceneMessage::GetType::s_guard;
 #pragma intrinsic(_ReadWriteBarrier)
 
 void *__cdecl GetControlledCreature();

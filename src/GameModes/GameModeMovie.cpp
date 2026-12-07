@@ -27,6 +27,8 @@
 #include "ECLog.h"
 #include "EngineServices.h"
 
+unsigned int SkipMovieMessage::GetType::s_guard;
+
 Messages::ClassInfo GameModeMovie::s_classInfo = {-1, 0};
 
 static __forceinline void PlayMovieDuckCue(const ECBase::ECString &cue)

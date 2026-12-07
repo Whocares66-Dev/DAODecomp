@@ -5,36 +5,6 @@
 #include "ECBase/ECDynArray.h"
 #include "SmartData/Attribute.h"
 
-template <> SmartData::Attribute<int>::Attribute(const int &) throw();
-
-template <> SmartData::Attribute<int>::~Attribute();
-
-template <> SmartData::Attribute<bool>::Attribute(const bool &) throw();
-
-template <> SmartData::Attribute<bool>::~Attribute();
-
-template <> SmartData::Attribute<unsigned int>::Attribute(const unsigned int &) throw();
-
-template <> SmartData::Attribute<unsigned int>::~Attribute();
-
-template <> SmartData::Attribute<ECBase::ECString>::Attribute(const ECBase::ECString &);
-
-template <> SmartData::Attribute<ECBase::ECString>::~Attribute();
-
-template <> void *ECBase::ECDynArray<unsigned int>::At(unsigned int);
-
-template <> void ECBase::ECDynArray<unsigned int>::Clear(bool);
-
-template <> ECBase::ECDynArray<unsigned int>::ECDynArray(unsigned int);
-
-template <> void std::vector<unsigned int>::push_back(const unsigned int &);
-
-template <> void *ECBase::ECDynArray<int>::At(unsigned int);
-
-template <> void ECBase::ECDynArray<int>::Clear(bool);
-
-template <> ECBase::ECDynArray<int>::ECDynArray(unsigned int);
-
 #include "CCItem.h"
 #include "CCModule.h"
 #include "CCParty.h"
@@ -126,8 +96,6 @@ inline __declspec(noinline) ECBase::ECDynArray<unsigned int> *SmartData::Attribu
 {
     return &this->value;
 }
-
-template <> TlkString *SmartData::Attribute<TlkString>::GetValueAddress();
 
 template <> inline __declspec(noinline) void std::vector<CCItem *>::push_back(CCItem *const &value)
 {
@@ -1485,7 +1453,6 @@ void CCItem::RemoveProperty(int propertyId)
         propertyVfxIds.RemoveAt(index);
         if (location)
         {
-            _ReadWriteBarrier();
             location->ReAddItem(this);
         }
         vf64();
@@ -1582,7 +1549,6 @@ bool CCItem::AddProperty(int propertyId, int power, int effectId, int vfxId)
         propertyVfxIds.push_back(vfxId);
         if (location)
         {
-            _ReadWriteBarrier();
             location->ReAddItem(this);
         }
         added = true;
@@ -2454,7 +2420,6 @@ bool CCItem::ApplyLastOnHitPropertyVfx(CCItem *outer_item)
     int propertyType;
     table = g_rules->gdaStore->FindTable(0x6b);
     propertyArray = properties.GetValueAddress();
-    _ReadWriteBarrier();
     ECBase::ECDynArray<SmartData::Attribute<int> > *savedProperties = propertyArray;
     int propertyCount = propertyArray->InlineSize();
     applied = false;
@@ -2472,7 +2437,6 @@ bool CCItem::ApplyLastOnHitPropertyVfx(CCItem *outer_item)
             {
             case 2: {
                 propertyArray = propertyPowers.GetValueAddress();
-                _ReadWriteBarrier();
                 int power = (*propertyArray)[index].Get();
                 _ReadWriteBarrier();
                 ApplyPropertyVfx(outer_item, index, propertyId, power);
@@ -2487,7 +2451,6 @@ bool CCItem::ApplyLastOnHitPropertyVfx(CCItem *outer_item)
     if (!applied)
     {
         ECBase::ECDynArray<unsigned int> *runeArray = runeSlots.GetValueAddress();
-        _ReadWriteBarrier();
         int runeCount = runeArray->InlineSize();
         unsigned int runeIndex = 0;
         for (; (int)runeIndex < runeCount && !applied;)

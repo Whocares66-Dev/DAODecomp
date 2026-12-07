@@ -49,14 +49,14 @@ namespace
 {
 struct ScopedEffectVisualParams : VisualEffectParams
 {
-    __forceinline ScopedEffectVisualParams()
+    ScopedEffectVisualParams()
     {
         scale = 1.0f;
         f0 = 0;
         owner = -1;
         tint = 0;
     }
-    __forceinline ~ScopedEffectVisualParams()
+    ~ScopedEffectVisualParams()
     {
         ReleaseTint();
     }
@@ -80,7 +80,7 @@ class DeathRemoveMatchers : public EffectMatcherVector
 class EffectIndices : public std::vector<unsigned>
 {
   public:
-    __forceinline unsigned &operator[](unsigned i)
+    unsigned &operator[](unsigned i)
     {
         unsigned count = _Myfirst ? unsigned(_Mylast - _Myfirst) : 0;
         if (i < count)
@@ -106,7 +106,7 @@ class MatcherPattern : public EffectMatcherVector
 class AbilityMatchers : public EffectMatcherVector
 {
   public:
-    __forceinline AbilityMatchers(EffectMatcher &r) : EffectMatcherVector(0)
+    AbilityMatchers(EffectMatcher &r) : EffectMatcherVector(0)
     {
         r.fn = (void *)&EffectMatcher::AbilityIs;
         r.arg = 0;
@@ -175,7 +175,7 @@ extern CRules *g_rules;
 
 bool IsLogSuppressed();
 
-static __forceinline void AddSaveField(Gff4::Template &schema, unsigned int id, unsigned int value)
+static void AddSaveField(Gff4::Template &schema, unsigned int id, unsigned int value)
 {
     schema.AddField(id, value);
 }
@@ -710,7 +710,7 @@ void SEffectsHolder::StartHeldVisualEffect(int effectId)
     }
 }
 
-template <class T> static __forceinline bool CallVectorEmpty(const std::vector<T> *v)
+template <class T> static bool CallVectorEmpty(const std::vector<T> *v)
 {
     __pragma(inline_depth(0)) bool b = v->empty();
     __pragma(inline_depth()) return b;

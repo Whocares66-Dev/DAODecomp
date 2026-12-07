@@ -207,7 +207,6 @@ static __forceinline bool EndChild(FBEffectBuilderXML2 &builder, wchar_t *elemen
             builder.effect->AddStage(builder.stage);
             builder.stage = 0;
             builder.PopState();
-            _ReadWriteBarrier();
             return true;
         }
     }
@@ -255,7 +254,6 @@ void Renderer::FBEffectBuilderXML2::OnEndElement(wchar_t *element)
         outVec->push_back(effect);
         effect = 0;
         PopState();
-        _ReadWriteBarrier();
         return;
     }
 

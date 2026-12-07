@@ -202,9 +202,9 @@ extern "C" void *memcpy(void *dst, const void *src, unsigned int count);
 
 // These VC8 instantiations are called out of line in the executable (the array
 // at +0x14C is an ECDynArray<void*>).
-template __declspec(noinline) std::vector<void *>::vector(std::vector<void *>::size_type);
+template std::vector<void *>::vector(std::vector<void *>::size_type);
 
-extern template __declspec(noinline) void std::vector<void *>::push_back(void *const &);
+extern template void std::vector<void *>::push_back(void *const &);
 
 __forceinline void Normalize(ECBase::ECString &path, const ECBase::ECString &from, const ECBase::ECString &to)
 {
@@ -313,7 +313,7 @@ typedef char StdOffset0_unk15D[offsetof(MusicThemeLayoutClass, pendingReturnToMa
 
 } // namespace
 
-static __forceinline void LogMusicWarning(const ECBase::ECString &)
+static void LogMusicWarning(const ECBase::ECString &)
 {
 }
 
@@ -2905,7 +2905,6 @@ bool EclipsePrivate::CContent_FMOD::IsAmbientVO(ECBase::ECString *param)
 {
     if (!g_fmodUp)
         return false;
-    _ReadWriteBarrier();
     ECBase::ECString *path = param;
     char *name;
     if (path->Find(L"/VO/", 0) > 0)

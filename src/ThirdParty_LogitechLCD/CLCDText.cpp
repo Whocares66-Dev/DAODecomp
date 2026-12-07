@@ -4,9 +4,6 @@
 #include <windows.h>
 #include <string.h>
 #include <wchar.h>
-#pragma intrinsic(_ReadWriteBarrier)
-
-extern "C" void _ReadWriteBarrier();
 
 // FUNCTION: 0x0089AE30
 void CLCDText::SetFontFaceName(const wchar_t *name)
@@ -56,7 +53,6 @@ CLCDText::~CLCDText()
 // FUNCTION: 0x0089B350
 CLCDText::CLCDText()
 {
-    _ReadWriteBarrier();
     m_nTextLength = 0;
     m_hFont = NULL;
     // VC8 implements clear() by erasing the checked iterator range.
@@ -66,7 +62,6 @@ CLCDText::CLCDText()
     ZeroMemory(&m_dtp, sizeof(m_dtp));
     m_dtp.cbSize = sizeof(m_dtp);
     m_nTextFormat = DT_LEFT | DT_NOPREFIX;
-    _ReadWriteBarrier();
     m_nTextAlignment = DT_LEFT;
     ZeroMemory(&m_sizeVExtent, sizeof(m_sizeVExtent));
     ZeroMemory(&m_sizeHExtent, sizeof(m_sizeHExtent));

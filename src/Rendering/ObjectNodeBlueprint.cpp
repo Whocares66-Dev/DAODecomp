@@ -51,14 +51,9 @@ template <class T, class K> typename StringMap<T, K>::Cursor StringMap<T, K>::Fi
     return r;
 }
 
-template <> __declspec(noinline) TargetMap::StringMap(TargetEntry value);
 
-template <> inline __declspec(noinline) TargetMap::~StringMap();
 
-template <> bool TargetMap::Insert(const ECBase::ECString &key, const TargetEntry &value);
 
-template <>
-StringMap<GraphicsStructures::Morph::NodeInfo, ECBase::ECString>::StringMap(GraphicsStructures::Morph::NodeInfo);
 
 #include "Multithreading/SynchSafeDeleteQueue.h"
 #include "Multithreading/Event.h"
@@ -441,9 +436,6 @@ void GraphicsStructures::ObjectNodeBlueprint::InitNode(void *ownerPointer, void 
     BindExportValues(owner, node);
 }
 
-template <>
-StringMap<GraphicsStructures::Morph::NodeInfo, ECBase::ECString>::Map::mapped_type &StringMap<
-    GraphicsStructures::Morph::NodeInfo, ECBase::ECString>::Map::operator[](const ECBase::ECString &);
 
 // FUNCTION: 0x00572290
 void GraphicsStructures::ObjectNodeBlueprint::ApplyMorph(void *morphHandle, const void *weights, char apply)

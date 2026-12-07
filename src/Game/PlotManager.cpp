@@ -122,7 +122,6 @@ bool PlotManager::GetPlotGuidByResRef(void *resRef, void *guidOut)
 
 extern "C" void _ReadWriteBarrier();
 
-#pragma intrinsic(_ReadWriteBarrier)
 
 template __declspec(noinline) std::vector<ECBase::ECString>::~vector();
 
@@ -156,7 +155,7 @@ template <> DefaultHashMap<ECBase::ECString, PlotEntry>::~DefaultHashMap()
 
 // The creature-pool dictionary's copy of the same destructor (CCArea).
 template <>
-inline __declspec(noinline) DefaultHashMap<ECBase::ECString, ECBase::ECDynArray<unsigned int> *>::~DefaultHashMap()
+inline DefaultHashMap<ECBase::ECString, ECBase::ECDynArray<unsigned int> *>::~DefaultHashMap()
 {
 }
 
@@ -285,7 +284,7 @@ template <> inline __declspec(noinline) ECBase::ECString *ECBase::ECList<ECBase:
     return &*cursor->first;
 }
 
-template <> inline __declspec(noinline) ECBase::ECString *ECBase::ECList<ECBase::ECString>::GetNext_0xC(Cursor *cursor)
+template <> inline ECBase::ECString *ECBase::ECList<ECBase::ECString>::GetNext_0xC(Cursor *cursor)
 {
     if (cursor->second)
     {

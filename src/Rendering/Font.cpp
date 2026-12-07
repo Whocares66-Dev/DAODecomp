@@ -80,10 +80,8 @@ void GraphicsStructures::Font::SetLeftOffset(int offset)
     glyphBatch->SetLeftOffset(offset);
 }
 
-#pragma inline_depth(0)
 // FUNCTION: 0x0053C420 Graphics::IFont::~IFont
 
-#pragma inline_depth()
 // From src/Rendering/0x0053C450_GraphicsStructures_Font_Font.cpp
 // FUNCTION: 0x0053C450
 GraphicsStructures::Font::~Font()
@@ -104,12 +102,12 @@ GraphicsStructures::Font::~Font()
 struct FontBuilderStorage
 {
     int storage[sizeof(GraphicsStructures::FontBuilderXML2) / sizeof(int)];
-    __forceinline FontBuilderStorage(void *parser, void *sink)
+    FontBuilderStorage(void *parser, void *sink)
     {
         ((GraphicsStructures::FontBuilderXML2 *)storage)
             ->GraphicsStructures::FontBuilderXML2::FontBuilderXML2(parser, sink);
     }
-    __forceinline ~FontBuilderStorage()
+    ~FontBuilderStorage()
     {
         ((GraphicsStructures::FontBuilderXML2 *)storage)->GraphicsStructures::FontBuilderXML2::~FontBuilderXML2();
     }
