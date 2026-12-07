@@ -46,7 +46,6 @@ class IActorHandle;
 #include "Physics/PhysicsControllerHitReport.h"
 #include <NxBoxController.h>
 namespace Graphics { class IMemoryFootprint; }
-struct MyHitOut;
 
 class NxControllerShapeHitAction
 {
@@ -67,7 +66,7 @@ namespace Physics
 {
 int __cdecl ToNxControllerAction(int *action);
 
-void *__cdecl FromNxControllerShapeHit(MyHitOut *out, const NxControllerShapeHit *hit);
+void *__cdecl FromNxControllerShapeHit(void *out, const NxControllerShapeHit *hit);
 
 unsigned long long __cdecl FromNxControllersHit(const NxControllersHit *hit);
 } // namespace Physics
