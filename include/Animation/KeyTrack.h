@@ -3,6 +3,8 @@
 #include <string.h>
 #include <stdlib.h>
 #include <xmmintrin.h>
+namespace Math { class Vector4f; }
+class Quaternion;
 
 namespace Animation
 {
@@ -45,7 +47,7 @@ class Animation
                                void *p7, unsigned int p8, int p9, int p10,
                                unsigned int p11); // 0x00544F30
     // 0x008110F0: ecx unread, but ApplyAdditiveVector3 keeps this for the call
-    void AddScaledVector3(void *dest, void *vec, float scale);
+    void AddScaledVector3(void *dest, Math::Vector4f *vec, float scale);
     // The track samplers run with a KeyTrack as this.
     float SampleFloatTrack(unsigned int time, unsigned short *cache, void *entry);              // 0x00811330
     void *SampleVector3Track(void *out, unsigned int time, unsigned short *cache, void *entry); // 0x00811A60
@@ -75,12 +77,12 @@ class Animation
     float *GetNeutralFloat();                                  // 0x00810E90
     void AccumulateWeightedVector4(void *accum, void *sample, float *totalWeight,
                                    float weight);              // 0x00810F40
-    void AddScaledVector4(void *dest, void *vec, float scale); // 0x00810FE0
+    void AddScaledVector4(void *dest, Math::Vector4f *vec, float scale); // 0x00810FE0
     void AccumulateWeightedVector3(void *accum, void *sample, float *totalWeight,
                                    float weight); // 0x00811030
     void *AccumulateWeightedRotation(void *accum, void *quat, float *totalWeight,
                                      float weight); // 0x00811130
-    void ComposeAdditiveRotation(void *dest, void *quat,
+    void ComposeAdditiveRotation(void *dest, Quaternion *quat,
                                  float weight); // 0x008111E0
     float *GetNeutralVector3();                 // 0x00811270
     float *GetNeutralVector4();                 // 0x008112A0

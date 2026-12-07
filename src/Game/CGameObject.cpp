@@ -106,7 +106,7 @@ unsigned int CGameObjectArray::AddObject(unsigned int id, GameObject *obj)
 bool CGameObjectArray::RemoveObject(unsigned int id, unsigned int *out)
 {
     *out = 0;
-    CGameObject *obj = static_cast<CGameObject *>(WorldDatabase::Get()->FindObject(id, true));
+    CGameObject *obj = WorldDatabase::Get()->FindObject(id, true);
     if (obj != 0)
     {
         SmartData::Attribute<int> *attr = reinterpret_cast<SmartData::Attribute<int> *>(obj->AsModule());
@@ -125,7 +125,7 @@ bool CGameObjectArray::RemoveObject(unsigned int id, unsigned int *out)
 bool CGameObjectArray::GetGameObject(unsigned int id, int *out)
 {
     *out = 0;
-    CGameObject *obj = static_cast<CGameObject *>(WorldDatabase::Get()->FindObject(id, true));
+    CGameObject *obj = WorldDatabase::Get()->FindObject(id, true);
     if (obj != 0)
     {
         SmartData::Attribute<int> *attr = reinterpret_cast<SmartData::Attribute<int> *>(obj->AsModule());

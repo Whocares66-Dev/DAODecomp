@@ -24,8 +24,8 @@ class ObjectNodeEmitterTarget : public GraphicsStructures::ObjectNode
         {
             GraphicsStructures::ObjectNode *child = children[i];
             void **slot = (*(void ***)child) + 17;
-            void *pv = worldMatrix.InverseScaled((float *)inv, (float *)sc);
-            Math::Matrix4x4f *m = Math::Matrix4x4f::Multiply(prod, &modelSpaceMatrix, (Math::Matrix4x4f *)pv);
+            Math::Matrix4x4f *pv = worldMatrix.InverseScaled((float *)inv, (float *)sc);
+            Math::Matrix4x4f *m = Math::Matrix4x4f::Multiply(prod, &modelSpaceMatrix, pv);
             typedef void(__thiscall * Uwt)(void *, void *, void *, void *);
             ((Uwt)(*slot))(child, &worldMatrix, &objectWorldMatrix, m);
         }

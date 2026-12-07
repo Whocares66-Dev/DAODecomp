@@ -272,10 +272,10 @@ Vector3f __cdecl Vector3::ToSpherical(const Math::Vector4f *v)
 
 // From src/Core/0x004D4B80_Vector3_AngleBetweenUnit.cpp
 // FUNCTION: 0x004D4B80
-float __cdecl Vector3::AngleBetweenUnit(void *a, void *b)
+float __cdecl Vector3::AngleBetweenUnit(Vector3 *a, Vector3 *b)
 {
-    Vector3 *va = (Vector3 *)a;
-    Vector3 *vb = (Vector3 *)b;
+    Vector3 *va = a;
+    Vector3 *vb = b;
     float dot = va->y * vb->y + va->x * vb->x + va->z * vb->z;
     float ad = fabsf(dot);
     if (ad >= 1.0f)
@@ -287,7 +287,7 @@ float __cdecl Vector3::AngleBetweenUnit(void *a, void *b)
 
 // From src/Core/0x004D4BF0_Vector3_AngleBetweenUnitDegrees.cpp
 // FUNCTION: 0x004D4BF0
-float Vector3::AngleBetweenUnitDegrees(void *a, void *b)
+float Vector3::AngleBetweenUnitDegrees(Vector3 *a, Vector3 *b)
 {
     return (float)(AngleBetweenUnit(a, b) * 57.29582595825195);
 }
@@ -317,7 +317,7 @@ float Vector3::AngleBetween(const Vector3 *a, const Vector3 *b)
 
 // From src/Core/0x004D4CC0_Vector3_SignedAngleBetweenRadians.cpp
 // FUNCTION: 0x004D4CC0
-float Vector3::SignedAngleBetweenRadians(void *a, void *b)
+float Vector3::SignedAngleBetweenRadians(Vector3 *a, Vector3 *b)
 {
     float result = AngleBetweenUnit(a, b);
     float *pa = (float *)a;
@@ -328,7 +328,7 @@ float Vector3::SignedAngleBetweenRadians(void *a, void *b)
 
 // From src/Core/0x004D4D10_Vector3_SignedAngleBetween.cpp
 // FUNCTION: 0x004D4D10
-float Vector3::SignedAngleBetween(void *a, void *b)
+float Vector3::SignedAngleBetween(Vector3 *a, Vector3 *b)
 {
     float r = SignedAngleBetweenRadians(a, b);
     return r * 57.29582595825195;

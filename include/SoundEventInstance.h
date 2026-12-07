@@ -81,7 +81,7 @@ class SoundEventInstance
     void SetOcclusion(float direct, float reverb);                  // 0x005B6A10
     FMOD::Event *GetEvent();                                               // 0x005B6A40
     bool GetEventProperties(void *out, bool fromEvent);             // 0x005B6A60
-    bool SetEventProperties(void *block);                           // 0x005B6AB0
+    bool SetEventProperties(EventProperties *block);                           // 0x005B6AB0
     bool ApplyMaxDistanceScale();                                   // 0x005B6AF0
     bool GetCategoryName(ECBase::ECString &outName);                // 0x005B6B30
     void SmoothOcclusion(float dt);                                 // 0x005B6EB0

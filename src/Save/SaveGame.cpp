@@ -1390,9 +1390,9 @@ extern const unsigned int DAT_00AF0444;
 extern const unsigned int DAT_00AF0458;
 
 // FUNCTION: 0x006454D0
-bool SaveGame::HasPcV40Header(const void *data, unsigned int size)
+bool SaveGame::HasPcV40Header(const unsigned int *data, unsigned int size)
 {
-    const unsigned int *p = (const unsigned int *)data;
+    const unsigned int *p = data;
     bool valid = p && size > 28 && p[0] == 0x20464647 && p[1] == 0x302e3456;
     if (!valid)
         return valid;

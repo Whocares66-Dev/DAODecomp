@@ -173,9 +173,9 @@ template <> inline void std::vector<void *>::_Tidy() throw()
 
 // From src/Rendering/0x0046CB00_Renderer_SubmissionQueueProgram_Classify.cpp
 // FUNCTION: 0x0046CB00
-void Renderer::SubmissionQueueProgram::Classify(void *obj)
+void Renderer::SubmissionQueueProgram::Classify(Graphics::IRenderableNode *obj)
 {
-    Graphics::IRenderableNode *o = static_cast<Graphics::IRenderableNode *>(obj);
+    Graphics::IRenderableNode *o = obj;
     o->items.Clear(false);
     unsigned count = activeList->size();
     SubmissionGroup **first = VectorData(*activeList);
@@ -189,9 +189,9 @@ void Renderer::SubmissionQueueProgram::Classify(void *obj)
 
 // From src/Rendering/0x0046CBB0_Renderer_SubmissionQueueProgram_Submit.cpp
 // FUNCTION: 0x0046CBB0
-void Renderer::SubmissionQueueProgram::Submit(void *obj)
+void Renderer::SubmissionQueueProgram::Submit(Graphics::IRenderableNode *obj)
 {
-    Graphics::IRenderableNode *o = static_cast<Graphics::IRenderableNode *>(obj);
+    Graphics::IRenderableNode *o = obj;
     if (o->stamp != version)
         Classify(obj);
     unsigned int n = (unsigned int)o->items.size();

@@ -62,9 +62,9 @@ class LookAt
     LookAt(CCCreature *creature); // 0x006CA690 (the creature; LookAt_FromModel
                                   // 0x006CA800 is the overload for a model)
     LookAt(AnimBase *model);      // 0x006CA800
-    __forceinline LookAt *LookAt_FromModel(void *model)
+    __forceinline LookAt *LookAt_FromModel(AnimBase *model)
     {
-        return ::new (this) LookAt(static_cast<AnimBase *>(model));
+        return ::new (this) LookAt(model);
     }
     void Disable();                                // 0x006C9E60
     void StartPartClips();                         // 0x006C9EF0

@@ -1794,9 +1794,9 @@ float *GraphicsStructures::SpeedTreeForest::GetModelWorldMatrix()
 }
 
 // Identical 60B body to ::Animation::AddScaledVector3 (0x008110F0) so /OPT:ICF folds them together.
-void Animation::Animation::AddScaledVector3(void *dest, void *vec, float scale)
+void Animation::Animation::AddScaledVector3(void *dest, Math::Vector4f *vec, float scale)
 {
-    const Math::Vector4f &source = *static_cast<const Math::Vector4f *>(vec);
+    const Math::Vector4f &source = *vec;
     Math::Vector4f scaled(source.x * scale, source.y * scale, source.z * scale);
     Math::Vector4f *destination = static_cast<Math::Vector4f *>(dest);
     destination->v = _mm_add_ps(destination->v, scaled.v);

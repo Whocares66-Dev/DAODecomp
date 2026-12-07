@@ -14,7 +14,7 @@ class TokenStringReplacer : public TokenStringObserver
     TokenStringReplacer(void *path, float period);
     virtual ~TokenStringReplacer();
     virtual void UpdateValue();
-    virtual void OnTokenChanged(void *value)
+    virtual void OnTokenChanged(ECBase::ECString *value)
     {
     }
     void RefreshText();

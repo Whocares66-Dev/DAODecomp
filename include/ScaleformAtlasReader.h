@@ -18,7 +18,7 @@ class ScaleformAtlasMap
 class ScaleformAtlasReader : public XMLParser2::SimpleXMLBuilder
 {
   public:
-    ScaleformAtlasReader(ECBase::ECString *xmlName, void *atlasTable,
+    ScaleformAtlasReader(ECBase::ECString *xmlName, ScaleformAtlasMap *atlasTable,
                          ECBase::ECDynArray<ECBase::ECString> *textureNames); // 0x005265E0
     virtual ~ScaleformAtlasReader();          // 0x00526620
     virtual void StartElement(const ECBase::ECString &elementName,

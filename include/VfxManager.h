@@ -29,12 +29,12 @@ class VfxManager
         CCVisualEffect *second;
     };
 
-    bool AddEffectToScene(void *effect,
+    bool AddEffectToScene(CCObject *effect,
                           Graphics::IBaseObject *ownerInterface); // 0x0079D410
     void StartCameraShake(int durationMs, float a, float b, float c,
                           float d);                 // 0x0079D4D0
     bool SyncEffectToOwner(CCVisualEffect *effect); // 0x0079D580
-    bool AttachToOwnerModel(void *effect, unsigned int ownerId,
+    bool AttachToOwnerModel(CCObject *effect, unsigned int ownerId,
                             Graphics::IBaseObject *ownerModel); // 0x0079D690
     CCVisualEffect *Find(unsigned int id);     // 0x0079D780
     void StartHeldEffect(unsigned int handle); // 0x0079D810

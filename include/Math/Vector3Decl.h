@@ -91,13 +91,13 @@ struct Vector3
     static void *FromSpherical(void *out, float r, float a, float b); // 0x004D4990
     static void *FromSphericalVector(void *out, void *v);             // 0x004D4A10
     static Vector3f __cdecl ToSpherical(const Math::Vector4f *v);     // 0x004D4A40
-    static float __cdecl AngleBetweenUnit(void *a, void *b);          // 0x004D4B80
-    static float AngleBetweenUnitDegrees(void *a, void *b);           // 0x004D4BF0
+    static float __cdecl AngleBetweenUnit(Vector3 *a, Vector3 *b);          // 0x004D4B80
+    static float AngleBetweenUnitDegrees(Vector3 *a, Vector3 *b);           // 0x004D4BF0
     static float __cdecl AngleBetweenRadians(const void *a,
                                              const void *b);       // 0x004D4C20
     static float AngleBetween(const Vector3 *a, const Vector3 *b); // 0x004D4C90
-    static float SignedAngleBetweenRadians(void *a, void *b);      // 0x004D4CC0
-    static float SignedAngleBetween(void *a, void *b);             // 0x004D4D10
+    static float SignedAngleBetweenRadians(Vector3 *a, Vector3 *b);      // 0x004D4CC0
+    static float SignedAngleBetween(Vector3 *a, Vector3 *b);             // 0x004D4D10
     static bool NotEquals(const Vector3 *a, const Vector3 *b);     // 0x004D4EF0
     static float LengthSquared2D(float *vec);                      // 0x004EADB0
     static float *FromAngle(float *out,
@@ -107,7 +107,7 @@ struct Vector3
     static float *Lerp(float *out, float *a, float *b, float t); // 0x005B0DB0
     static float Length2D(float *v);                             // 0x00679FB0
     bool IsZeroXYZ() const;                                      // 0x0062EA50
-    bool NotEquals3(void *other);                                // 0x00764500
+    bool NotEquals3(Vector3 *other);                                // 0x00764500
 
     // Inline helpers some callers use to order their stores (no out-of-line copy
     // in the exe):

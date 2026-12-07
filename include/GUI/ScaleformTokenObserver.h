@@ -18,7 +18,7 @@ class ScaleformTokenObserver : public SmartData::TokenStringReplacer
     ScaleformTokenObserver(GuiMovie *movie, ECBase::ECString *label, unsigned int id, ECBase::ECString *tokenPath,
                            ECBase::ECString *extra, float delay);
     virtual ~ScaleformTokenObserver();
-    virtual void OnTokenChanged(void *value);
+    virtual void OnTokenChanged(ECBase::ECString *value);
     void Rebind(const ECBase::ECString &label);
 
     GuiMovie *movie;

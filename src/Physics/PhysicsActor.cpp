@@ -76,7 +76,7 @@ class NxQuat;
 
 namespace Physics
 {
-void *__cdecl FromNxMat34(void *outMatrix, void *nxMat34);
+void *__cdecl FromNxMat34(void *outMatrix, float *nxMat34);
 
 NxVec3 ToNxVec3(const float *v);
 

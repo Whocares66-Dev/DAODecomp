@@ -276,7 +276,7 @@ class Attribute<ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashPara
     virtual Messages::Observable *GetObservable();
     // 0x00895130 copies the named member table.
     Attribute(const Attribute &other);
-    virtual void *Set(void *);
+    virtual void *Set(T *);
     // out of line: SetFromText 0x00413590 copies the map from the address it
     // returns (0x00403C70, this+0xC)
     ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashParams<unsigned int> > *GetValueAddress();

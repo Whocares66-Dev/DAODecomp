@@ -756,13 +756,13 @@ bool SoundEventInstance::GetEventProperties(void *out, bool fromEvent)
 }
 
 // FUNCTION: 0x005B6AB0
-bool SoundEventInstance::SetEventProperties(void *block)
+bool SoundEventInstance::SetEventProperties(EventProperties *block)
 {
     if (block)
     {
         if (cachedProperties == 0)
             cachedProperties = new EventProperties;
-        *cachedProperties = *static_cast<const EventProperties *>(block);
+        *cachedProperties = *block;
         return ApplyEventProperties();
     }
     return false;

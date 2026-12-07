@@ -462,7 +462,7 @@ void Renderer::GDynamicVertexStream::DrawIndexedPrimitive()
 }
 
 // FUNCTION: 0x00A26EC0
-void Renderer::GDynamicVertexStream::DrawBitmaps(void *bitmapDescs, int start, int count)
+void Renderer::GDynamicVertexStream::DrawBitmaps(float *bitmapDescs, int start, int count)
 {
     int n = 0;
     int k = 0;
@@ -480,7 +480,7 @@ void Renderer::GDynamicVertexStream::DrawBitmaps(void *bitmapDescs, int start, i
             k = 0;
             if (0 < n)
             {
-                float *s = (float *)bitmapDescs + (start + i) * 9 + 1;
+                float *s = bitmapDescs + (start + i) * 9 + 1;
                 float *o = (float *)verts + 7;
                 do
                 {
