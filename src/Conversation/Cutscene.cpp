@@ -3089,7 +3089,7 @@ void Stage::FindPlaceByTag(Gff4::StructReader *out, const wchar_t *tag)
             list.elementType = flags;
         }
     }
-    unsigned int count = list.listAddress ? *list.listAddress : 0;
+    unsigned int count = list.first ? *list.first : 0;
 
     unsigned int i = 0;
     if (count > 0)
@@ -3194,7 +3194,7 @@ void Stage::FindCameraByTag(void *out, const wchar_t *tag)
             local30.elementType = flags;
         }
     }
-    count = local30.listAddress ? *local30.listAddress : 0;
+    count = local30.first ? *local30.first : 0;
     idx = 0;
     if (idx < count)
     {
