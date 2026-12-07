@@ -41,7 +41,8 @@ struct ProtoUpnpRef
     int serviceIdx;               // +0x02C
     char statusText[0x80];        // +0x030
     char urlBase[0x40];           // +0x0B0
-    char padF0[0xBF];             // +0x0F0
+    char udn[0x40];               // +0x0F0
+    char deviceDesc[0x7F];        // +0x130
     unsigned char found;          // +0x1AF
     unsigned int extAddr;         // +0x1B0
     unsigned int mapClient;       // +0x1B4
@@ -312,16 +313,15 @@ static int ProtoUpnpCheckResponse(ProtoUpnpRef *ref)
 // FUNCTION: 0x0044A8C0
 int ProtoUpnpParseDeviceDescription(ProtoUpnpRef *ref)
 {
-    char *p = (char *)ref;
     const char *service;
     Buffer a, b, c;
     char *x = (char *)&a;
     char *y = (char *)&b;
     char *z = (char *)&c;
-    const char *xml = p + 0xf49;
+    const char *xml = ref->recvBuf;
     const char *node = XmlFind(xml, "root.URLBase");
     if (node)
-        XmlContentGetString(node, (unsigned char *)(p + 0xb0), 0x40, (const unsigned char *)"");
+        XmlContentGetString(node, (unsigned char *)ref->urlBase, 0x40, (const unsigned char *)"");
     node = XmlFind(xml, "root.device");
     while (node)
     {
@@ -329,10 +329,10 @@ int ProtoUpnpParseDeviceDescription(ProtoUpnpRef *ref)
         XmlContentGetString(type, (unsigned char *)x, 0x50, (const unsigned char *)"");
         if (ds_stristr((unsigned char *)x, (unsigned char *)"WANConnectionDevice"))
         {
-            memset(p + 0xf0, 0, 0x40);
+            memset(ref->udn, 0, 0x40);
             const char *v = XmlFind(type, "UDN");
             if (v)
-                XmlContentGetString(v, (unsigned char *)(p + 0xf0), 0x40, (const unsigned char *)"");
+                XmlContentGetString(v, (unsigned char *)ref->udn, 0x40, (const unsigned char *)"");
             memset(x, 0, 0x50);
             v = XmlFind(type, "manufacturer");
             if (v)
@@ -345,7 +345,7 @@ int ProtoUpnpParseDeviceDescription(ProtoUpnpRef *ref)
             v = XmlFind(type, "modelNumber");
             if (v)
                 XmlContentGetString(v, (unsigned char *)z, 0x50, (const unsigned char *)"");
-            ds_snzprintf(p + 0x130, 0x7f, "%s %s %s", x, y, z);
+            ds_snzprintf(ref->deviceDesc, 0x7f, "%s %s %s", x, y, z);
             break;
         }
         const char *next = XmlFind(node, ".deviceList.device");
@@ -365,27 +365,27 @@ int ProtoUpnpParseDeviceDescription(ProtoUpnpRef *ref)
             v = XmlFind(service, ".controlURL");
             if (v && XmlContentGetString(v, (unsigned char *)x, 0x50, (const unsigned char *)"") >= 0)
             {
-                char *entry = p + 0x1e4 + *(int *)(p + 0x1e0) * 0x140;
-                char *dst = entry + 0xc0;
+                ProtoUpnpService *entry = &ref->services[ref->serviceCount];
+                char *dst = entry->controlUrl;
                 memset(dst, 0, 0x80);
                 if (ds_strnicmp(x, "http", 4))
-                    ds_strnzcpy(dst, p + 0xb0, 0x80);
+                    ds_strnzcpy(dst, ref->urlBase, 0x80);
                 ds_strnzcat(dst, x, 0x80);
                 memset(x, 0, 0x50);
                 v = XmlFind(service, ".SCPDURL");
                 if (v)
                     XmlContentGetString(v, (unsigned char *)x, 0x50, (const unsigned char *)"");
-                dst = entry + 0x40;
+                dst = entry->scpdUrl;
                 memset(dst, 0, 0x80);
                 if (ds_strnicmp(x, "http", 4))
-                    ds_strnzcpy(dst, p + 0xb0, 0x80);
+                    ds_strnzcpy(dst, ref->urlBase, 0x80);
                 ds_strnzcat(dst, x, 0x80);
-                ds_strnzcpy(entry, y, 0x40);
-                ++*(int *)(p + 0x1e0);
+                ds_strnzcpy(entry->serviceType, y, 0x40);
+                ++ref->serviceCount;
             }
         }
     }
-    int count = *(int *)(p + 0x1e0);
+    int count = ref->serviceCount;
     return count > 0 ? 0 : -1;
 }
 
