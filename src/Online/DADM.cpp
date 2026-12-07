@@ -139,7 +139,7 @@ void DADM::PacketBuffer::ReadWChars(void *dest, unsigned int count)
 }
 
 // FUNCTION: 0x004A4A30
-__declspec(noinline) void DADM::PacketBuffer::WriteDword(unsigned int value)
+void DADM::PacketBuffer::WriteDword(unsigned int value)
 {
     *dwordCursor = value;
     dwordCursor += 1;
@@ -147,7 +147,7 @@ __declspec(noinline) void DADM::PacketBuffer::WriteDword(unsigned int value)
 }
 
 // FUNCTION: 0x004A4A50
-__declspec(noinline) void DADM::PacketBuffer::WriteByte(unsigned char value)
+void DADM::PacketBuffer::WriteByte(unsigned char value)
 {
     *cursor = value;
     cursor += 1;
@@ -788,7 +788,7 @@ bool __fastcall OfferManager::HasOffer(DADM *, OfferStringArg, OfferStringArg na
     return result;
 }
 
-__declspec(noinline) ECBase::ECDynArray<AddInItem> *OfferManager::GetAddInItems()
+ECBase::ECDynArray<AddInItem> *OfferManager::GetAddInItems()
 {
     return &addIns0;
 }
@@ -1236,7 +1236,6 @@ void DADM::ApplyInstalledContent(bool apply, bool success)
                         {
                             OnlineFeatures *of2 = EclipseGame::Get()->GetOnlineFeatures();
                             PRCGUIShared *t = of2->prcGuiShared;
-                            _ReadWriteBarrier();
                             if (t != 0)
                             {
                                 t->ShowDialogBoxOk(0x63591);

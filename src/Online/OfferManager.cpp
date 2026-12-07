@@ -443,7 +443,6 @@ bool Offer::ParseDate(SYSTEMTIME *systemTime)
 // FUNCTION: 0x00498D90
 bool AddInItem::IsComplete()
 {
-    _ReadWriteBarrier();
     if (!w38.empty())
     {
         if (presentationFlags != -1 && offerType != -1 && priority != -1 && price != -1)
@@ -1825,7 +1824,7 @@ void OfferManager::ReleaseAllOfferSources()
     sourcesReleased = 1;
 }
 
-__declspec(noinline) ECBase::ECDynArray<AddInItem *> *OfferManager::GetU30()
+ECBase::ECDynArray<AddInItem *> *OfferManager::GetU30()
 {
     return &u30;
 }
