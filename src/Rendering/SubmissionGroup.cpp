@@ -14,7 +14,6 @@
 
 namespace std
 {
-template <> basic_string<wchar_t>::~basic_string();
 
 }
 

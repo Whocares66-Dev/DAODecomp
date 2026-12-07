@@ -34,7 +34,6 @@ void __cdecl _invalid_parameter_noinfo();
 
 namespace std
 {
-template <> basic_string<wchar_t>::basic_string();
 
 }
 
