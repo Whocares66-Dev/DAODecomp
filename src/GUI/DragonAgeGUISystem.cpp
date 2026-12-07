@@ -1220,7 +1220,6 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::HideCharGenGUIMessage &
 // FUNCTION: 0x006067C0
 bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::HideContainerGUIMessage &message_)
 {
-    void *message = (void *)&message_;
     GUI::HideInventoryGUIMessage msg;
     return HandleMessage(msg);
 }
@@ -1251,7 +1250,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::GoToQuestMessage &messa
     {
         journal->GoToQuest(message.text, message.flag);
     }
-    Messages::Send(&SetFullScreenGUIMessage(L"Journal"), static_cast<Messages::MessageReceiver *>(this));
+    Messages::Send(&SetFullScreenGUIMessage(L"Journal"), this);
     return true;
 }
 
@@ -1265,7 +1264,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::GoToCodexMessage &messa
     {
         journal->GoToCodex(message.text);
     }
-    Messages::Send(&SetFullScreenGUIMessage(L"Journal"), static_cast<Messages::MessageReceiver *>(this));
+    Messages::Send(&SetFullScreenGUIMessage(L"Journal"), this);
     return true;
 }
 
@@ -1279,7 +1278,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::GoToJournalPRCTabMessag
     {
         journal->GoToJournalPRCTab(message.name);
     }
-    Messages::Send(&SetFullScreenGUIMessage(L"Journal"), static_cast<Messages::MessageReceiver *>(this));
+    Messages::Send(&SetFullScreenGUIMessage(L"Journal"), this);
     return true;
 }
 
@@ -1288,7 +1287,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::GoToJournalPRCTabMessag
 // FUNCTION: 0x00606A70
 bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::GoToItemMessage &message)
 {
-    Messages::Send(&SetFullScreenGUIMessage(L"Inventory"), static_cast<Messages::MessageReceiver *>(this));
+    Messages::Send(&SetFullScreenGUIMessage(L"Inventory"), this);
     return true;
 }
 
@@ -1405,18 +1404,18 @@ void GUI::DragonAgeGUISystem::HideHud()
 // FUNCTION: 0x00606DB0
 int GUI::DragonAgeGUISystem::IsFullScreenPanelShown()
 {
-    if (((GUIScene *)Scene(ScriptConst::GUI_CHARACTER_RECORD))->shown == false &&
-        ((GUIScene *)Scene(ScriptConst::GUI_LEVEL_UP))->shown == false &&
-        ((GUIScene *)Scene(ScriptConst::GUI_INVENTORY))->shown == false &&
-        ((GUIScene *)Scene(ScriptConst::GUI_JOURNAL))->shown == false &&
-        ((GUIScene *)Scene(ScriptConst::GUI_SPELLS_TALENTS))->shown == false &&
-        ((GUIScene *)Scene(ScriptConst::GUI_SKILLS))->shown == false &&
-        ((GUIScene *)Scene(ScriptConst::GUI_MAP))->shown == false &&
-        ((GUIScene *)Scene(ScriptConst::GUI_WORLD_MAP))->shown == false &&
-        ((GUIScene *)Scene(ScriptConst::GUI_CHANTERS))->shown == false &&
-        ((GUIScene *)Scene(ScriptConst::GUI_TACTICS))->shown == false &&
-        ((GUIScene *)Scene(ScriptConst::GUI_STORE))->shown == false &&
-        ((GUIScene *)Scene(ScriptConst::GUI_CRAFTING))->shown == false)
+    if (Scene(ScriptConst::GUI_CHARACTER_RECORD)->shown == false &&
+        Scene(ScriptConst::GUI_LEVEL_UP)->shown == false &&
+        Scene(ScriptConst::GUI_INVENTORY)->shown == false &&
+        Scene(ScriptConst::GUI_JOURNAL)->shown == false &&
+        Scene(ScriptConst::GUI_SPELLS_TALENTS)->shown == false &&
+        Scene(ScriptConst::GUI_SKILLS)->shown == false &&
+        Scene(ScriptConst::GUI_MAP)->shown == false &&
+        Scene(ScriptConst::GUI_WORLD_MAP)->shown == false &&
+        Scene(ScriptConst::GUI_CHANTERS)->shown == false &&
+        Scene(ScriptConst::GUI_TACTICS)->shown == false &&
+        Scene(ScriptConst::GUI_STORE)->shown == false &&
+        Scene(ScriptConst::GUI_CRAFTING)->shown == false)
         return 0;
     return 1;
 }
@@ -2941,7 +2940,6 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::ShowCraftingGUIMessage &mess
 // FUNCTION: 0x0060B3C0
 bool GUI::DragonAgeGUISystem::HandleMessage(const ::HideCraftingGUIMessage &message_)
 {
-    void *message = (void *)&message_;
     HideFullScreenGUIMessage local;
     HandleMessage(local);
     return true;
@@ -2955,7 +2953,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::GoToGuiWithFollowerMess
     if (g_clientExoApp->GetParty()->IsInPartyPool(message_.followerId))
     {
         SetFollowerForGui(message_.followerId);
-        Messages::Send(&SetFullScreenGUIMessage(message_.name), static_cast<Messages::MessageReceiver *>(this));
+        Messages::Send(&SetFullScreenGUIMessage(message_.name), this);
     }
     return true;
 }
@@ -3094,7 +3092,7 @@ bool GUI::DragonAgeGUISystem::ShowPendingDialogBox()
                 gm->SetScreen(ScriptConst::GUI_POPUP_LAYER);
         }
         GUI::ShowDialogBoxMessage msg;
-        Messages::Send(&msg, static_cast<Messages::MessageReceiver *>(this));
+        Messages::Send(&msg, this);
     }
     return result;
 }
@@ -3280,7 +3278,7 @@ template <> bool SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::HasMe
     unsigned int id = Get();
     CCObject *object = g_clientExoApp->GetObjectById(id);
     if (object != 0)
-        return static_cast<IAttribute *>(object)->HasMember(key);
+        return object->HasMember(key);
     return false;
 }
 
@@ -3290,7 +3288,7 @@ template <> void SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::AddMe
     CCObject *object = g_clientExoApp->GetObjectById(*GetValueAddress());
     if (object != 0)
     {
-        static_cast<SmartObject *>(object)->AddMember(id, static_cast<void *const volatile &>(member));
+        object->AddMember(id, static_cast<void *const volatile &>(member));
     }
     NotifyObservers();
 }

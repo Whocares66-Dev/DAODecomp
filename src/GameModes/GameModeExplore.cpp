@@ -513,7 +513,6 @@ void SelectPartyMemberIndexMessage::Read(void *stream)
 // FUNCTION: 0x0070AAD0
 bool GameModeExplore::HandleMessage(const ::ShowAllFloatiesMessage &messageRef)
 {
-    void *message = (void *)&messageRef;
     FloatyLayer *layer = FloatyLayer::Get();
     layer->hideAllFloaties = 0;
     return true;
@@ -522,7 +521,6 @@ bool GameModeExplore::HandleMessage(const ::ShowAllFloatiesMessage &messageRef)
 // FUNCTION: 0x0070AAE0
 bool GameModeExplore::HandleMessage(const ::HideAllFloatiesMessage &messageRef)
 {
-    void *message = (void *)&messageRef;
     FloatyLayer *layer = FloatyLayer::Get();
     layer->hideAllFloaties = 1;
     return true;
@@ -531,7 +529,6 @@ bool GameModeExplore::HandleMessage(const ::HideAllFloatiesMessage &messageRef)
 // FUNCTION: 0x0070AAF0
 bool GameModeExplore::HandleMessage(const ::PreMoveCharacterToLocationMessage &messageRef)
 {
-    void *message = (void *)&messageRef;
     return s_movePressed = true;
 }
 
@@ -1269,7 +1266,6 @@ void *SelectPartyMemberIndexMessage::GetName()
 // FUNCTION: 0x0070BD70
 bool GameModeExplore::HandleMessage(const ::CameraZoomInMessage &messageRef)
 {
-    void *message = (void *)&messageRef;
     g_clientExoApp->gameModeController->cameraController->AddWheelZoomIn();
     return true;
 }
@@ -1277,7 +1273,6 @@ bool GameModeExplore::HandleMessage(const ::CameraZoomInMessage &messageRef)
 // FUNCTION: 0x0070BD90
 bool GameModeExplore::HandleMessage(const ::CameraZoomOutMessage &messageRef)
 {
-    void *message = (void *)&messageRef;
     g_clientExoApp->gameModeController->cameraController->AddWheelZoomOut();
     return true;
 }
@@ -1288,7 +1283,7 @@ void GameModeExplore::BeginDragSelect()
     s_dragSelecting = true;
     s_dragBoxMoved = false;
     GraphicsStructures::SelectionBox *box =
-        (GraphicsStructures::SelectionBox *)g_clientExoApp->guiSystem->GetSelectionBox();
+        g_clientExoApp->guiSystem->GetSelectionBox();
     if (box != 0)
     {
         box->SetCorners(s_dragSelectStart, s_dragSelectStart);
@@ -1421,7 +1416,6 @@ bool GameModeExplore::HandleMessage(const ::SelectPartyMemberUnderCursorMessage 
 // FUNCTION: 0x0070C0E0
 bool GameModeExplore::HandleMessage(const ::CenterOnMainPartyMemberMessage &messageRef)
 {
-    void *message = (void *)&messageRef;
     CameraControllerExplore *cam = g_clientExoApp->gameModeController->cameraController;
     cam->SnapToTarget();
     return true;
@@ -1430,7 +1424,6 @@ bool GameModeExplore::HandleMessage(const ::CenterOnMainPartyMemberMessage &mess
 // FUNCTION: 0x0070C100
 bool GameModeExplore::HandleMessage(const ::CenterOnObjectUnderCursorMessage &messageRef)
 {
-    void *message = (void *)&messageRef;
     unsigned int id = cursorObject;
     g_clientExoApp->GetParty()->Select(id, false);
     CameraControllerExplore *cam = g_clientExoApp->gameModeController->cameraController;
@@ -2185,7 +2178,6 @@ bool GameModeExplore::HandleMessage(const ActivateLinearTargetModeMessage &messa
 // FUNCTION: 0x0070D680
 bool GameModeExplore::HandleMessage(const ::ActivateAnalogTargetModeMessage &messageRef)
 {
-    void *message = (void *)&messageRef;
     SelectTarget(GetTargetingStartObjectId());
     return true;
 }
@@ -2193,7 +2185,6 @@ bool GameModeExplore::HandleMessage(const ::ActivateAnalogTargetModeMessage &mes
 // FUNCTION: 0x0070D6A0
 bool GameModeExplore::HandleMessage(const ::EnableObjectGlowMessage &messageRef)
 {
-    void *message = (void *)&messageRef;
     g_objectGlowEnabled = 1;
     RefreshObjectGlow();
     return true;
@@ -2202,7 +2193,6 @@ bool GameModeExplore::HandleMessage(const ::EnableObjectGlowMessage &messageRef)
 // FUNCTION: 0x0070D6C0
 bool GameModeExplore::HandleMessage(const ::DisableObjectGlowMessage &messageRef)
 {
-    void *message = (void *)&messageRef;
     g_objectGlowEnabled = 0;
     RefreshObjectGlow();
     return true;
@@ -2490,7 +2480,6 @@ bool GameModeExplore::HandleMessage(const SelectPreviousCreatureTargetMessage &m
 // FUNCTION: 0x0070EF10
 bool GameModeExplore::HandleMessage(const ::TeleportPlayerMessage &messageRef)
 {
-    void *message = (void *)&messageRef;
     TeleportPlayerToCursor();
     return true;
 }
@@ -2656,9 +2645,8 @@ done:
 // FUNCTION: 0x0070F400
 bool GameModeExplore::HandleMessage(const ::SelectNextHostileTargetMessage &messageRef)
 {
-    void *message = (void *)&messageRef;
     AreaObjectsIterator it(g_selectedTarget, IsHostileTargetCandidate);
-    int t = ((TargetIterator *)&it)->StepSortedTarget(1);
+    int t = it.StepSortedTarget(1);
     SelectTarget(t);
     return true;
 }
@@ -2666,7 +2654,6 @@ bool GameModeExplore::HandleMessage(const ::SelectNextHostileTargetMessage &mess
 // FUNCTION: 0x0070F480
 bool GameModeExplore::HandleMessage(const ::SelectPreviousHostileTargetMessage &messageRef)
 {
-    void *message = (void *)&messageRef;
     AreaObjectsIterator it(g_selectedTarget, IsHostileTargetCandidate);
     int target = it.StepSortedTarget(-1);
     SelectTarget(target);
@@ -2686,7 +2673,7 @@ bool GameModeExplore::HandleMessage(const SelectNextUsableObjectMessage &message
 bool GameModeExplore::HandleMessage(const SelectPreviousUsableObjectMessage &message)
 {
     AreaObjectsIterator it(g_selectedTarget, &GameModeExplore::IsUsableObjectCandidate);
-    int id = ((TargetIterator *)&it)->StepSortedTarget(-1);
+    int id = it.StepSortedTarget(-1);
     SelectTarget(id);
     return true;
 }
@@ -3324,7 +3311,7 @@ void GameModeExplore::Leave(int arg)
         IGUISystem *gui = g_clientExoApp->guiSystem;
         if (gui != 0 && gui->GetSelectionBox() != 0)
         {
-            ((GraphicsStructures::SelectionBox *)g_clientExoApp->guiSystem->GetSelectionBox())->visible = false;
+            g_clientExoApp->guiSystem->GetSelectionBox()->visible = false;
         }
     }
     {
@@ -3737,7 +3724,7 @@ void GameModeExplore::RebuildDragSelection(ECBase::ECDynArray<unsigned int> *lis
 void GameModeExplore::UpdateDragSelect()
 {
     GraphicsStructures::SelectionBox *box =
-        (GraphicsStructures::SelectionBox *)g_clientExoApp->guiSystem->GetSelectionBox();
+        g_clientExoApp->guiSystem->GetSelectionBox();
     if (!box)
         return;
     CameraControllerBase *cc = g_clientExoApp->gameModeController->cameraController;

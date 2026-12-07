@@ -76,7 +76,7 @@ template <> inline __declspec(noinline) void ECBase::ECDynArray<Alert *>::Destro
         std::vector<Alert *>().swap(*this);
         return;
     }
-    this->resize(0, static_cast<Alert *>(0));
+    this->resize(0, 0);
 }
 
 // the element's slot at a byte offset, or the static default (inline in the
