@@ -14,7 +14,6 @@
 #include "Graphics/Shader.h"
 #include <d3d9.h>
 
-template <> ECBase::ECDynArray<unsigned char>::ECDynArray(unsigned int count);
 
 namespace ECBase
 {

@@ -26,7 +26,6 @@ double DAT_00c3a0c0 = std::numeric_limits<double>::infinity();
 // FUNCTION: 0x00AD3B90 `dynamic initializer for 'ECBase::ECDynArray<_D3DDISPLAYMODE>::s_default''
 template <> D3DDISPLAYMODE ECBase::ECDynArray<D3DDISPLAYMODE>::s_default = D3DDISPLAYMODE();
 
-template <> void ECBase::ECDynArray<DisplayModeEntry>::Clear(bool);
 
 template __declspec(noinline) __declspec(noalias) void std::vector<DisplayModeEntry>::push_back(
     const DisplayModeEntry &);
@@ -931,7 +930,6 @@ D3DGraphicsDriverManager::~D3DGraphicsDriverManager()
 }
 
 } // namespace D3DDriver
-template <> void ECBase::ECDynArray<DisplayModeEntry>::Clear(bool release);
 
 template <> inline __declspec(noinline) bool std::vector<D3DMULTISAMPLE_TYPE>::empty() const
 {

@@ -70,11 +70,7 @@ template <> inline __declspec(noinline) ECBase::ECDynArray<Renderer::FrameBuffer
 {
 }
 
-template <> Renderer::FrameBufferStage **ECBase::ECDynArray<Renderer::FrameBufferStage *>::DataOrNull();
 // Externally defined specializations (owned by GUIMap.cpp / ScreenFade.cpp).
-template <> Graphics::Texture *Multithreading::SynchSafePointer<Graphics::Texture>::Get();
-template <> void ECBase::ECDynArray<Renderer::FrameBufferEffect *>::RemoveAt(unsigned int);
-template <> ECBase::ECDynArray<Renderer::FrameBufferEffect *>::ECDynArray(unsigned int);
 
 template <>
 inline Renderer::FrameBufferStage *&ECBase::ECDynArray<Renderer::FrameBufferStage *>::operator[](unsigned int n)
@@ -2004,7 +2000,6 @@ bool __cdecl Renderer::FBParseCopy(FrameBufferFilter *filter, FrameBufferEffect 
 
 // Isolate legacy dependency declarations supplied by the consolidated headers.
 
-template <> __declspec(noalias) int ECBase::ECDynArray<unsigned int>::IndexOf(const unsigned int &);
 
 namespace Renderer
 {
