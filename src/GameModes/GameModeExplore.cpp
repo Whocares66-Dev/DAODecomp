@@ -1300,7 +1300,7 @@ void GameModeExplore::RetargetCamera()
 // FUNCTION: 0x0070BE30
 bool GameModeExplore::HandleMessage(const ::SetQuickslotMessage &messageRef)
 {
-    SetQuickslotMessage *msg = const_cast<SetQuickslotMessage *>(&messageRef);
+    const SetQuickslotMessage *msg = &messageRef;
     CCCreature *creature = g_clientExoApp->GetCreatureById(msg->creatureId);
     if (creature != 0)
     {

@@ -232,7 +232,7 @@ bool GameModeController::IsLoading()
 // FUNCTION: 0x00640080
 bool GameModeController::HandleMessage(const ::Messages::GameMessage &messageRef)
 {
-    Messages::Message *msg = const_cast<Messages::Message *>(static_cast<const Messages::Message *>(&messageRef));
+    const Messages::Message *msg = &messageRef;
     IGUISystem *gui = g_clientExoApp->guiSystem;
     bool handled = Messages::Send(msg, gui);
     if (!handled)
