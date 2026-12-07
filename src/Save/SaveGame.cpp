@@ -979,7 +979,7 @@ Gff4::BlockRef SaveGame::GetAreaStruct(const ECBase::ECString &areaName, bool cr
                 if (!refs.created.block)
                     goto missing;
                 reinterpret_cast<Gff4::BlockRef *>(&refs.created)
-                    ->NewStructBlock(reinterpret_cast<unsigned int>(s_areaTemplate));
+                    ->NewStructBlock((unsigned int)s_areaTemplate);
                 handle = reinterpret_cast<Gff4::BlockRef *>(&refs.created)->ResolveStruct(&refs.result);
                 typeWord = handle->typeWord;
             }

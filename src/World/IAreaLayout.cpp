@@ -388,7 +388,7 @@ struct __declspec(align(16)) AtmosphereReadWorkspace
     // The vector slots share storage with the views; a union cannot hold Math::Vector4f (user constructors).
     static Math::Vector4f *Vec(Quad *slot)
     {
-        return static_cast<Math::Vector4f *>(static_cast<void *>(slot));
+        return (Math::Vector4f *)slot;
     }
 };
 

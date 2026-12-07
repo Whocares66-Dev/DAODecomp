@@ -258,7 +258,7 @@ void GraphicsStructures::PHYLoader::ReadPHYShape(Gff4::StructReader *reader)
     Quaternion rotation;
     {
         Math::Vector4f defRot(0.0f, 0.0f, 0.0f, 1.0f);
-        reader->ReadFloatVector4ById(reinterpret_cast<Math::Vector4f *>(&rotation), 0x17ac, &defRot);
+        reader->ReadFloatVector4ById(&rotation, 0x17ac, &defRot);
     }
     ECBase::ECString materialName = reader->ReadWStringById(0x17ab, ECBase::ECString());
     const float volume = ReadPhyFloatField(reader, 0x1860, 0.0f);
@@ -528,7 +528,7 @@ void GraphicsStructures::PHYLoader::ReadPHYJoint(Gff4::StructReader *reader)
         {
             Quaternion tmp;
             part->SetD6DriveOrientation(*reinterpret_cast<Quaternion *>(
-                jointData.ReadFloatVector4ById(reinterpret_cast<Math::Vector4f *>(&tmp), 0x17f6, &defOrient)));
+                jointData.ReadFloatVector4ById(&tmp, 0x17f6, &defOrient)));
         }
 
         uval = ReadUIntById(jointData, 0x17f7, 0);

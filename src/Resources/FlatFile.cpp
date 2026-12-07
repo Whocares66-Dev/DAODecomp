@@ -80,13 +80,13 @@ namespace
 {
 inline unsigned int *FieldAt(const Gff4::ImageView &image, unsigned int offset)
 {
-    return reinterpret_cast<unsigned int *>(static_cast<char *>(static_cast<void *>(image.data)) + image.data->dataOffset + offset);
+    return reinterpret_cast<unsigned int *>((unsigned int)image.data + image.data->dataOffset + offset);
 }
 
 inline unsigned int *DataAt(const Gff4::ImageView &image, unsigned int offset)
 {
     int dataBase = image.data->dataOffset;
-    return reinterpret_cast<unsigned int *>(static_cast<char *>(static_cast<void *>(image.data)) + dataBase + offset);
+    return reinterpret_cast<unsigned int *>((unsigned int)image.data + dataBase + offset);
 }
 
 } // namespace
