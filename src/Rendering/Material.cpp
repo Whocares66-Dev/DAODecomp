@@ -287,7 +287,7 @@ bool Graphics::Material::IsValid()
     return isValid;
 }
 
-template <> bool std::vector<Multithreading::SynchSafePointer<void> *>::empty() const;
+template __declspec(noinline) bool std::vector<Multithreading::SynchSafePointer<void> *>::empty() const;
 
 template <class T> Multithreading::SynchSafePointerList<T>::SynchSafePointerList()
 {

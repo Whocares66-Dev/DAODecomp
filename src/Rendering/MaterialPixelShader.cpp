@@ -93,7 +93,7 @@ int MaterialShader::GetTechnique()
 } // namespace Graphics
 int Graphics::MaterialShader::s_nextSerial;
 
-template <> bool std::vector<Multithreading::SynchSafePointer<void> *>::empty() const;
+template __declspec(noinline) bool std::vector<Multithreading::SynchSafePointer<void> *>::empty() const;
 
 // FUNCTION: 0x004FCD60
 template <> Multithreading::SynchSafePointerList<Graphics::MaterialPixelShader>::~SynchSafePointerList()

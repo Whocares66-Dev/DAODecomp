@@ -98,7 +98,7 @@ void GraphicsStructures::Mesh::GetMemoryFootprint(int *firstTotal, int *secondTo
     }
 }
 
-template <> bool std::vector<Multithreading::SynchSafePointer<void> *>::empty() const;
+template __declspec(noinline) bool std::vector<Multithreading::SynchSafePointer<void> *>::empty() const;
 
 // FUNCTION: 0x005554D0
 template <> Multithreading::SynchSafePointerList<GraphicsStructures::Mesh>::~SynchSafePointerList()

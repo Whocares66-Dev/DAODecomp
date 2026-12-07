@@ -74,8 +74,8 @@ bool IsEnabled();
 #pragma intrinsic(_ReadWriteBarrier)
 
 // Externally defined specializations (owned by CCObject.cpp / IGraphicsInternal.cpp).
-template <> bool std::vector<void *>::empty() const;
-template <>
+template __declspec(noinline) bool std::vector<void *>::empty() const;
+template __declspec(noinline)
 void *SmartData::Attribute<void *, SmartData::NoMemberLookup, SmartData::InternalStorage,
                            SmartData::ObserverNotification>::Get() const;
 
