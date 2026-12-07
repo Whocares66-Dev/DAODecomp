@@ -594,7 +594,7 @@ bool CameraRig::UpdateOrbit(float dt, CameraRigBehaviour *record)
     newMeasuredPitch = spherical.z;
     measuredRadius = spherical.x;
     const Math::Vector4f *offset =
-        Vector3::FromSpherical(&delta, spherical.x, spherical.y, spherical.z);
+        static_cast<const Math::Vector4f *>(Vector3::FromSpherical(&delta, spherical.x, spherical.y, spherical.z));
     __m128 origin = _mm_load_ps(&centre.x);
     __m128 oldPosition = _mm_add_ps(_mm_load_ps(&offset->x), origin);
     float target = record->fromValue;
