@@ -2084,13 +2084,9 @@ int ClientScriptCommand::GUICALLFUNCTION(int commandId, int argumentCount)
 // FUNCTION: 0x006D6210
 int ClientScriptCommand::GETLOCALSTRING(int commandId, int argumentCount)
 {
-    // ScriptVariableKey_wstring initializes the key in place.
     struct
     {
-        union {
-            float fval;
-            int keyStorage[sizeof(ScriptVariableKey) / sizeof(int)];
-        };
+        float fval;
         int objectId;
     } locals;
     ECBase::ECString name;
@@ -2125,8 +2121,7 @@ int ClientScriptCommand::GETLOCALSTRING(int commandId, int argumentCount)
     {
         if (backend != 0)
         {
-            ScriptVariableKey &key = *(ScriptVariableKey *)locals.keyStorage;
-            key.ScriptVariableKey_wstring(g_VirtualMachine->GetDword_0x0(), &name, 1);
+            ScriptVariableKey key(g_VirtualMachine->GetDword_0x0(), &name, 1);
             ival = backend->ForScript_GetLocalInt(&key);
         }
         if (g_VirtualMachine->StackPushInteger(ival) == 0)
@@ -2136,8 +2131,7 @@ int ClientScriptCommand::GETLOCALSTRING(int commandId, int argumentCount)
     {
         if (backend != 0)
         {
-            ScriptVariableKey &key = *(ScriptVariableKey *)locals.keyStorage;
-            key.ScriptVariableKey_wstring(g_VirtualMachine->GetDword_0x0(), &name, 1);
+            ScriptVariableKey key(g_VirtualMachine->GetDword_0x0(), &name, 1);
             locals.fval = backend->ForScript_GetLocalFloat(&key);
         }
         if (g_VirtualMachine->StackPushFloat(locals.fval) == 0)
@@ -2147,8 +2141,7 @@ int ClientScriptCommand::GETLOCALSTRING(int commandId, int argumentCount)
     {
         if (backend != 0)
         {
-            ScriptVariableKey &key = *(ScriptVariableKey *)locals.keyStorage;
-            key.ScriptVariableKey_wstring(g_VirtualMachine->GetDword_0x0(), &name, 1);
+            ScriptVariableKey key(g_VirtualMachine->GetDword_0x0(), &name, 1);
             result = backend->ForScript_GetLocalString(&key);
         }
         if (g_VirtualMachine->StackPushString(&result) == 0)
@@ -2211,8 +2204,7 @@ int ClientScriptCommand::SETLOCALSTRING(int commandId, int argumentCount)
     {
         if (backend != 0)
         {
-            ScriptVariableKey key;
-            key.ScriptVariableKey_wstring(g_VirtualMachine->GetDword_0x0(), &name, 1);
+            ScriptVariableKey key(g_VirtualMachine->GetDword_0x0(), &name, 1);
             backend->ForScript_SetLocalInt(&key, intVal, 1, true);
         }
     }
@@ -2220,15 +2212,13 @@ int ClientScriptCommand::SETLOCALSTRING(int commandId, int argumentCount)
     {
         if (backend != 0)
         {
-            ScriptVariableKey key;
-            key.ScriptVariableKey_wstring(g_VirtualMachine->GetDword_0x0(), &name, 1);
+            ScriptVariableKey key(g_VirtualMachine->GetDword_0x0(), &name, 1);
             backend->ForScript_SetLocalFloat(&key, f, 1, true);
         }
     }
     else if (backend != 0)
     {
-        ScriptVariableKey key;
-        key.ScriptVariableKey_wstring(g_VirtualMachine->GetDword_0x0(), &name, 1);
+        ScriptVariableKey key(g_VirtualMachine->GetDword_0x0(), &name, 1);
         backend->ForScript_SetLocalString(&key, &value, 1, true);
     }
     return 0;

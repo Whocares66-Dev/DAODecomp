@@ -1694,15 +1694,6 @@ static __forceinline Vector3 *AsVector3(Math::Vector4f *v)
     return reinterpret_cast<Vector3 *>(v);
 }
 
-struct RawScriptVariableKey
-{
-    unsigned storage[sizeof(ScriptVariableKey) / sizeof(unsigned)];
-    __forceinline ScriptVariableKey &ref()
-    {
-        return *reinterpret_cast<ScriptVariableKey *>(storage);
-    }
-};
-
 // By-value 16-byte position helper: the argument copies decide the load order.
 struct PositionCopy
 {
@@ -5534,8 +5525,6 @@ int ScriptCommand::RESOURCETOSTRING(int, int)
 // FUNCTION: 0x00655FA0
 int ScriptCommand::GETLOCALINT(int, int)
 {
-    RawScriptVariableKey keyStorage;
-    ScriptVariableKey &key = keyStorage.ref();
     int objId;
     ECBase::ECString name;
 
@@ -5570,7 +5559,7 @@ int ScriptCommand::GETLOCALINT(int, int)
     int value = 0;
     if (backend != 0)
     {
-        key.ScriptVariableKey_wstring(g_pVirtualMachine->GetDword_0x0(), &name, 1);
+        ScriptVariableKey key(g_pVirtualMachine->GetDword_0x0(), &name, 1);
         value = backend->ForScript_GetLocalInt(&key);
     }
 
@@ -5618,9 +5607,7 @@ int ScriptCommand::SETLOCALINT(int, int)
         }
         if (b != 0)
         {
-            RawScriptVariableKey keyStorage;
-            ScriptVariableKey &key = keyStorage.ref();
-            key.ScriptVariableKey_wstring(g_pVirtualMachine->GetDword_0x0(), &name, 1);
+            ScriptVariableKey key(g_pVirtualMachine->GetDword_0x0(), &name, 1);
             b->ForScript_SetLocalInt(&key, value, 0, true);
         }
     }
@@ -5631,11 +5618,6 @@ int ScriptCommand::SETLOCALINT(int, int)
 // FUNCTION: 0x00656290
 int ScriptCommand::GETLOCALFLOAT(int, int)
 {
-    union {
-        ScriptVariableKey *alignment;
-        unsigned char bytes[sizeof(ScriptVariableKey)];
-    } keyStorage;
-    ScriptVariableKey &key = *reinterpret_cast<ScriptVariableKey *>(&keyStorage);
     float value;
     int objId;
     ECBase::ECString name;
@@ -5671,7 +5653,7 @@ int ScriptCommand::GETLOCALFLOAT(int, int)
     value = 0.0f;
     if (backend != 0)
     {
-        key.ScriptVariableKey_wstring(g_pVirtualMachine->GetDword_0x0(), &name, 1);
+        ScriptVariableKey key(g_pVirtualMachine->GetDword_0x0(), &name, 1);
         value = backend->ForScript_GetLocalFloat(&key);
     }
 
@@ -5722,9 +5704,8 @@ int ScriptCommand::SETLOCALFLOAT(int, int)
         }
         if (backend != 0)
         {
-            reinterpret_cast<ScriptVariableKey *>(key)->ScriptVariableKey_wstring(g_pVirtualMachine->GetDword_0x0(),
-                                                                                  &name, 1);
-            backend->ForScript_SetLocalFloat((const ScriptVariableKey *)&key, value, 0, true);
+            ScriptVariableKey key(g_pVirtualMachine->GetDword_0x0(), &name, 1);
+            backend->ForScript_SetLocalFloat(&key, value, 0, true);
         }
     }
     return 0;
@@ -5734,7 +5715,6 @@ int ScriptCommand::SETLOCALFLOAT(int, int)
 // FUNCTION: 0x00656590
 int ScriptCommand::GETLOCALSTRING(int, int)
 {
-    unsigned keyStorage[sizeof(ScriptVariableKey) / sizeof(unsigned)];
     ECBase::ECString args;
     ECBase::ECString result;
     int obj;
@@ -5765,9 +5745,8 @@ int ScriptCommand::GETLOCALSTRING(int, int)
         }
         if (sb != 0)
         {
-            reinterpret_cast<ScriptVariableKey *>(keyStorage)
-                ->ScriptVariableKey_wstring(g_pVirtualMachine->GetDword_0x0(), &args, 1);
-            result = sb->ForScript_GetLocalString(reinterpret_cast<const ScriptVariableKey *>(keyStorage));
+            ScriptVariableKey key(g_pVirtualMachine->GetDword_0x0(), &args, 1);
+            result = sb->ForScript_GetLocalString(&key);
         }
     }
 done:
@@ -5783,7 +5762,6 @@ int ScriptCommand::SETLOCALSTRING(int, int)
     ECBase::ECString name;
     ECBase::ECString value;
     int id;
-    RawScriptVariableKey keyStorage;
     if (g_pVirtualMachine->StackPopObject(&id) == 0)
         return Scripting::VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopString(&name) == 0)
@@ -5810,8 +5788,7 @@ int ScriptCommand::SETLOCALSTRING(int, int)
         }
         if (backend != 0)
         {
-            ScriptVariableKey &key = keyStorage.ref();
-            key.ScriptVariableKey_wstring(g_pVirtualMachine->GetDword_0x0(), &name, 1);
+            ScriptVariableKey key(g_pVirtualMachine->GetDword_0x0(), &name, 1);
             backend->ForScript_SetLocalString(&key, &value, 0, true);
         }
     }
@@ -5822,8 +5799,6 @@ int ScriptCommand::SETLOCALSTRING(int, int)
 // FUNCTION: 0x006568D0
 int ScriptCommand::GETLOCALOBJECT(int, int)
 {
-    unsigned int keyStorage[2];
-    ScriptVariableKey &key = *(ScriptVariableKey *)keyStorage;
     int value;
     int objId;
     ECBase::ECString name;
@@ -5859,7 +5834,7 @@ int ScriptCommand::GETLOCALOBJECT(int, int)
     value = -1;
     if (backend != 0)
     {
-        key.ScriptVariableKey_wstring(g_pVirtualMachine->GetDword_0x0(), &name, 1);
+        ScriptVariableKey key(g_pVirtualMachine->GetDword_0x0(), &name, 1);
         value = backend->ForScript_GetLocalObject(&key);
     }
 
@@ -5873,7 +5848,6 @@ int ScriptCommand::GETLOCALOBJECT(int, int)
 int ScriptCommand::SETLOCALOBJECT(int, int)
 {
     ECBase::ECString name;
-    unsigned int keyStorage[2];
     int id;
     int value;
     if (g_pVirtualMachine->StackPopObject(&id) == 0)
@@ -5908,8 +5882,7 @@ int ScriptCommand::SETLOCALOBJECT(int, int)
         }
         if (backend != 0)
         {
-            ScriptVariableKey &key = *(ScriptVariableKey *)keyStorage;
-            key.ScriptVariableKey_wstring(g_pVirtualMachine->GetDword_0x0(), &name, 1);
+            ScriptVariableKey key(g_pVirtualMachine->GetDword_0x0(), &name, 1);
             backend->ForScript_SetLocalObject(&key, value, 0, true);
         }
     }
@@ -5923,8 +5896,6 @@ int ScriptCommand::GETLOCALLOCATION(int, int)
     ECBase::ECString name;
     CScriptLocation *found = 0;
     int objId;
-    unsigned int keyStorage[2];
-    ScriptVariableKey &key = *(ScriptVariableKey *)keyStorage;
     if (g_pVirtualMachine->StackPopObject(&objId) == 0)
         return -639;
     if (g_pVirtualMachine->StackPopString(&name) == 0)
@@ -5947,7 +5918,7 @@ int ScriptCommand::GETLOCALLOCATION(int, int)
         }
         if (table != 0)
         {
-            key.ScriptVariableKey_wstring(g_pVirtualMachine->GetDword_0x0(), &name, 1);
+            ScriptVariableKey key(g_pVirtualMachine->GetDword_0x0(), &name, 1);
             found = table->ForScript_GetLocalLocation(&key);
         }
     }
@@ -5966,8 +5937,6 @@ int ScriptCommand::GETLOCALLOCATION(int, int)
 int ScriptCommand::SETLOCALLOCATION(int, int)
 {
     ECBase::ECString name;
-    unsigned keyStorage[sizeof(ScriptVariableKey) / sizeof(unsigned)];
-    ScriptVariableKey &key = *reinterpret_cast<ScriptVariableKey *>(keyStorage);
     int id;
     CScriptLocation *loc;
     if (g_pVirtualMachine->StackPopObject(&id) == 0)
@@ -6007,7 +5976,7 @@ int ScriptCommand::SETLOCALLOCATION(int, int)
 
         if (self != 0)
         {
-            key.ScriptVariableKey_wstring(g_pVirtualMachine->GetDword_0x0(), &name, 1);
+            ScriptVariableKey key(g_pVirtualMachine->GetDword_0x0(), &name, 1);
             self->ForScript_SetLocalLocation(&key, (CScriptLocation *)loc, 0, true);
         }
     }
@@ -6020,8 +5989,6 @@ int ScriptCommand::SETLOCALLOCATION(int, int)
 int ScriptCommand::GETLOCALPLAYER(int, int)
 {
     int id;
-    RawScriptVariableKey keyStorage;
-    ScriptVariableKey *key = &keyStorage.ref();
     ECBase::ECString name;
     if (g_pVirtualMachine->StackPopObject(&id) == 0)
         return Scripting::VMError::StackUnderflow;
@@ -6041,8 +6008,8 @@ int ScriptCommand::GETLOCALPLAYER(int, int)
     unsigned int result = 0xffffffff;
     if (backend != 0)
     {
-        key->ScriptVariableKey_wstring(g_pVirtualMachine->GetDword_0x0(), &name, 1);
-        result = backend->ForScript_GetLocalPlayer(key);
+        ScriptVariableKey key(g_pVirtualMachine->GetDword_0x0(), &name, 1);
+        result = backend->ForScript_GetLocalPlayer(&key);
     }
     // Exe quirk: pushes the player ID value cast to void *, whereas SETLOCALPLAYER pops an
     // int * and dereferences *structure; consistent only because CopyGameDefinedStructure
@@ -6059,8 +6026,6 @@ int ScriptCommand::SETLOCALPLAYER(int, int)
     ECBase::ECString name;
     int objectId;
     int *structure;
-    unsigned int keyStorage[2];
-    ScriptVariableKey &key = *(ScriptVariableKey *)keyStorage;
     if (g_pVirtualMachine->StackPopObject(&objectId) == 0)
         return -639;
     if (g_pVirtualMachine->StackPopString(&name) == 0)
@@ -6099,7 +6064,7 @@ int ScriptCommand::SETLOCALPLAYER(int, int)
         }
         if (sb != 0)
         {
-            key.ScriptVariableKey_wstring(g_pVirtualMachine->GetDword_0x0(), &name, 1);
+            ScriptVariableKey key(g_pVirtualMachine->GetDword_0x0(), &name, 1);
             sb->ForScript_SetLocalPlayer(&key, *structure, 0, true);
         }
     }
@@ -6113,8 +6078,6 @@ int ScriptCommand::GETLOCALEVENT(int, int)
 {
     ECBase::ECString name;
     int objId;
-    unsigned int keyStorage[2];
-    ScriptVariableKey &key = *(ScriptVariableKey *)keyStorage;
     CScriptEvent *b = 0;
     if (g_pVirtualMachine->StackPopObject((int *)&objId) == 0)
         return Scripting::VMError::StackUnderflow;
@@ -6143,7 +6106,7 @@ int ScriptCommand::GETLOCALEVENT(int, int)
         }
         if (sb != 0)
         {
-            key.ScriptVariableKey_wstring(g_pVirtualMachine->GetDword_0x0(), &name, 1);
+            ScriptVariableKey key(g_pVirtualMachine->GetDword_0x0(), &name, 1);
             b = sb->ForScript_GetLocalEvent(&key);
         }
     }
@@ -6194,9 +6157,7 @@ int ScriptCommand::SETLOCALEVENT(int, int)
         }
         if (backend != 0)
         {
-            unsigned int keyStorage[2];
-            ScriptVariableKey &key = *(ScriptVariableKey *)keyStorage;
-            key.ScriptVariableKey_wstring(g_pVirtualMachine->GetDword_0x0(), &name, 1);
+            ScriptVariableKey key(g_pVirtualMachine->GetDword_0x0(), &name, 1);
             backend->ForScript_SetLocalEvent(&key, (CScriptEvent *)(const CScriptEvent *)st, 0, true);
         }
     }
@@ -6213,8 +6174,6 @@ int ScriptCommand::GETLOCALCOMMAND(int, int)
 {
     int obj;
     ECBase::ECString name;
-    unsigned int keyStorage[2];
-    ScriptVariableKey &key = *(ScriptVariableKey *)keyStorage;
     ScriptVariableTable *sb = 0;
     Command *b = 0;
     if (g_pVirtualMachine->StackPopObject(&obj) == 0)
@@ -6243,7 +6202,7 @@ int ScriptCommand::GETLOCALCOMMAND(int, int)
         }
         if (sb != 0)
         {
-            key.ScriptVariableKey_wstring(g_pVirtualMachine->GetDword_0x0(), &name, 1);
+            ScriptVariableKey key(g_pVirtualMachine->GetDword_0x0(), &name, 1);
             b = sb->ForScript_GetLocalCommand(&key);
         }
     }
@@ -6258,8 +6217,6 @@ int ScriptCommand::GETLOCALEFFECT(int, int)
 {
     ECBase::ECString name;
     int objId;
-    unsigned int keyStorage[2];
-    ScriptVariableKey &key = *(ScriptVariableKey *)keyStorage;
     CGameEffect *b = 0;
     if (g_pVirtualMachine->StackPopObject((int *)&objId) == 0)
         return Scripting::VMError::StackUnderflow;
@@ -6288,7 +6245,7 @@ int ScriptCommand::GETLOCALEFFECT(int, int)
         }
         if (sb != 0)
         {
-            key.ScriptVariableKey_wstring(g_pVirtualMachine->GetDword_0x0(), &name, 1);
+            ScriptVariableKey key(g_pVirtualMachine->GetDword_0x0(), &name, 1);
             b = sb->ForScript_GetLocalEffect(&key);
         }
     }
@@ -6339,9 +6296,7 @@ int ScriptCommand::SETLOCALEFFECT(int, int)
         }
         if (backend != 0)
         {
-            unsigned int keyStorage[2];
-            ScriptVariableKey &key = *(ScriptVariableKey *)keyStorage;
-            key.ScriptVariableKey_wstring(g_pVirtualMachine->GetDword_0x0(), &name, 1);
+            ScriptVariableKey key(g_pVirtualMachine->GetDword_0x0(), &name, 1);
             backend->ForScript_SetLocalEffect(&key, st, 0, true);
         }
     }
@@ -6357,8 +6312,6 @@ int ScriptCommand::SETLOCALEFFECT(int, int)
 int ScriptCommand::GETLOCALRESOURCE(int, int)
 {
     int id;
-    unsigned int keyStorage[2];
-    ScriptVariableKey &key = *(ScriptVariableKey *)keyStorage;
     ECBase::ECString name;
     CScriptEvent::ResourceName result;
     if (g_pVirtualMachine->StackPopObject(&id) == 0)
@@ -6391,7 +6344,7 @@ int ScriptCommand::GETLOCALRESOURCE(int, int)
     }
     if (sb)
     {
-        key.ScriptVariableKey_wstring(g_pVirtualMachine->GetDword_0x0(), &name, 1);
+        ScriptVariableKey key(g_pVirtualMachine->GetDword_0x0(), &name, 1);
         result = sb->ForScript_GetLocalResource(&key);
     }
     if (g_pVirtualMachine->StackPushResource(&result) == 0)
@@ -6406,8 +6359,6 @@ int ScriptCommand::SETLOCALRESOURCE(int, int)
     int id;
     ECBase::ECString name;
     CScriptEvent::ResourceName res;
-    unsigned int keyStorage[sizeof(ScriptVariableKey) / sizeof(unsigned int)];
-    ScriptVariableKey &key = *(ScriptVariableKey *)keyStorage;
     if (g_pVirtualMachine->StackPopObject(&id) == 0)
         return Scripting::VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopString(&name) == 0)
@@ -6438,7 +6389,7 @@ int ScriptCommand::SETLOCALRESOURCE(int, int)
         }
         if (backend != 0)
         {
-            key.ScriptVariableKey_wstring(g_pVirtualMachine->GetDword_0x0(), &name, 1);
+            ScriptVariableKey key(g_pVirtualMachine->GetDword_0x0(), &name, 1);
             backend->ForScript_SetLocalResource(&key, &res, 0, true);
         }
     }
@@ -17268,9 +17219,7 @@ int ScriptCommand::SETLOCALCOMMAND(int, int)
         {
             // This header has no default constructor; the original key is
             // uninitialized storage.
-            RawScriptVariableKey keyStorage;
-            ScriptVariableKey &key = keyStorage.ref();
-            key.ScriptVariableKey_wstring(g_pVirtualMachine->GetDword_0x0(), &name, 1);
+            ScriptVariableKey key(g_pVirtualMachine->GetDword_0x0(), &name, 1);
             table->ForScript_SetLocalCommand(&key, cmd, 0, true);
         }
     }

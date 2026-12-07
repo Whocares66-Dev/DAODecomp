@@ -306,11 +306,10 @@ __declspec(noinline) void ScriptVariableKey::Init(void *tableArg, wchar_t *name,
 }
 
 // FUNCTION: 0x004E8960
-void *ScriptVariableKey::ScriptVariableKey_wstring(void *table, ECBase::ECString *name_wstring, int mode)
+ScriptVariableKey::ScriptVariableKey(void *table, ECBase::ECString *name_wstring, int mode)
 {
     wchar_t *name = const_cast<wchar_t *>(name_wstring->c_str());
     Init(table, name, mode);
-    return this;
 }
 
 // FUNCTION: 0x004E8EC0 ECBase::ECDynArray<ScriptVariableNames::Slot>::operator=
