@@ -759,7 +759,7 @@ void CNetLayerInternal::SetResolvedHost(hostent *hostent)
     resolveMutex.Unlock();
 }
 
-int * CNetLayerInternal::GetUdpSocket()
+unsigned int CNetLayerInternal::GetUdpSocket()
 {
     return sockets[3];
 }

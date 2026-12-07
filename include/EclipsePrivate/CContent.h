@@ -79,7 +79,7 @@ class CContent
         float maxDistance); /* new slot 28, not yet matched, named after
                                EclipsePrivate::CContent_FMOD::SetCustomRolloffMaxDistance
                              */
-    virtual bool GetParameterInfoByIndex(ECBase::ECString * index,
+    virtual bool GetParameterInfoByIndex(int index,
                                          ParamInfo *out); /* new slot 29, not yet matched, named after
                                                              EclipsePrivate::CContent_FMOD::GetParameterInfoByIndex */
     virtual bool SetParameterByIndex(int index,
@@ -87,7 +87,7 @@ class CContent
                                                                       EclipsePrivate::CContent_FMOD::SetParameterByIndex */
     virtual bool SetParameter(ECBase::ECString *name, float value, bool seek); /* new slot 31, not yet matched, named after
                                                                       EclipsePrivate::CContent_FMOD::SetParameter */
-    virtual ECBase::ECString * GetParameterIndex(ECBase::ECString *name);                     /* new slot 32, not yet matched, named after
+    virtual int GetParameterIndex(ECBase::ECString *name);                     /* new slot 32, not yet matched, named after
                                                                       EclipsePrivate::CContent_FMOD::GetParameterIndex */
     virtual bool GetProperty(ECBase::ECString *name, void *value); /* new slot 33, not yet matched, named after
                                                                       EclipsePrivate::CContent_FMOD::GetProperty */

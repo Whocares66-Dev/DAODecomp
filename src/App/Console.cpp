@@ -1048,7 +1048,7 @@ const wchar_t *ExecuteFile(const wchar_t *args)
     bool quiet;
     ECBase::ECString src(args);
     ECBase::ECDynArray<ECBase::ECString> parts(0);
-    src.Split((void *)L" ", &parts);
+    src.Split(L" ", &parts);
     {
         unsigned int n = parts.size();
         if (n != 0)

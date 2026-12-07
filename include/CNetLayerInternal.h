@@ -56,7 +56,7 @@ class CNetLayerInternal
     void BeginResolveHost(const ECBase::ECString &host);
     int ConnectTcpSocket(unsigned int index, ECBase::ECString *host, int port);
     void SetResolvedHost(hostent *hostent);
-    int * GetUdpSocket();         // folded getter of +0x10 (0x0041F050)
+    unsigned int GetUdpSocket();         // folded getter of +0x10 (0x0041F050)
     int winsockStarted;                  // +0x0
     unsigned int sockets[8];             // +0x4
     unsigned int udpPort;                // +0x24
