@@ -93,7 +93,6 @@ inline void GUI::GUIScene::OnNotify(void *message)
     }
 }
 
-template <> __declspec(noalias) SmartData::Attribute<bool>::Attribute(const bool &) throw();
 // FUNCTION: 0x00A55AC0
 GUI::GUIScene::GUIScene(const ECBase::ECString &name, const ECBase::ECString &file, int layer, unsigned int behaviour,
                         unsigned int flags)

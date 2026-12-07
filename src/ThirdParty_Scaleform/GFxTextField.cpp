@@ -126,8 +126,6 @@ GASNameFunction g_gasTextFieldCharacterFunctionTable[] = {{"getDepth", &GFxASCha
 
 typedef GTL::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor> WatchpointHashNode;
 
-template <> void WatchpointHashNode::operator=(const WatchpointHashNode::node_ref &source);
-
 #include "gfx/GFxFontManager.h"
 #include "GFxFontManagerStates.h"
 #include "GFxTextImageDesc.h"

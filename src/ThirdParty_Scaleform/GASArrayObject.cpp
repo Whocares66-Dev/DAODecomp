@@ -6,8 +6,6 @@
 #include <stdlib.h>
 #include <ctype.h>
 
-template <> void GASArrayObject::Sort<GASArraySortFunctor>(GASArraySortFunctor &sf);
-
 // FUNCTION: 0x009B5D70
 GASRecursionGuard::GASRecursionGuard(const GASArrayObject *pThis) : ThisPtr(pThis)
 {
@@ -76,8 +74,6 @@ void GASArrayObject::MakeDeepCopy()
             Elements[i] = new GASValue(*Elements[i]);
     }
 }
-
-template <> void GASArrayObject::Sort<GASArraySortOnFunctor>(GASArraySortOnFunctor &sf);
 
 // FUNCTION: 0x009B5F30
 const char *GASArrayObject::JoinToString(GASEnvironment *pEnv, const char *pDelimiter) const

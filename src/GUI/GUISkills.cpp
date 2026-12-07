@@ -13,7 +13,7 @@ Messages::ClassInfo GUISkills::s_classInfo = {-1, 0};
 
 namespace GUI
 {
-static __forceinline Messages::ClassInfo *SceneClassInfo()
+static Messages::ClassInfo *SceneClassInfo()
 {
     return static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)();
 }
@@ -21,7 +21,7 @@ static __forceinline Messages::ClassInfo *SceneClassInfo()
 
 namespace
 {
-__forceinline void RegisterMember(SmartData::IAttribute *attributes, const ECBase::ECString &name, void *member)
+inline void RegisterMember(SmartData::IAttribute *attributes, const ECBase::ECString &name, void *member)
 {
     const unsigned int key = Crc32Wide(name.c_str(), name.size());
     attributes->AddMember(key, member);
