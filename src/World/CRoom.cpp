@@ -27,6 +27,7 @@
 #include "Multithreading/ThreadManager.h"
 #include <hash_map>
 #include "CResRef.h"
+#include "ResRef.h"
 #include "Gff4/ImageView.h"
 #include "Gff4/FieldIds.h"
 #include "Gff4/StructReader.h"
@@ -41,7 +42,6 @@
 #include "ECBase/ECDynArrayOps.h"
 #include "FreeLODMemoryTask.h"
 #include "Quaternion.h"
-#include "ResRef.h"
 #include <math.h>
 
 bool CRoom::EnsurePoolId(int index)
@@ -160,9 +160,9 @@ int FreeLODMemoryTask::Execute(float unused)
 namespace EC
 {
 // FUNCTION: 0x005D1FF0
-void __cdecl GetRoomResourceSizes(int mode, ECBase::ECString *resourceName, bool, int *outSize, int *outGpuSize)
+void __cdecl GetRoomResourceSizes(int mode, void *resourceName, bool, int *outSize, int *outGpuSize)
 {
-    ECBase::ECString *name = resourceName;
+    ECBase::ECString *name = static_cast<ECBase::ECString *>(resourceName);
     int &size = *outSize;
     int &gpuSize = *outGpuSize;
     size = 0;
@@ -460,7 +460,8 @@ void CRoom::DiscardPendingObjects(void *layout)
         for (; task < end; ++task)
         {
             if (*task != 0)
-                delete (*static_cast<GraphicsStructures::ConstructObjectTask *volatile *>(task))->constructedObject;
+                delete static_cast<Graphics::IBaseObject *>(
+                    (*static_cast<GraphicsStructures::ConstructObjectTask *volatile *>(task))->constructedObject);
         }
     }
     DeleteObjectTasks();
@@ -503,7 +504,8 @@ void CRoom::Update(float seconds, void *layout)
             if (*task != 0)
                 SetModelHandle(
                     index,
-                    (*static_cast<GraphicsStructures::ConstructObjectTask *volatile *>(task))->constructedObject);
+                    static_cast<Graphics::IBaseObject *>(
+                        (*static_cast<GraphicsStructures::ConstructObjectTask *volatile *>(task))->constructedObject));
             else
                 SetModelHandle(index, 0);
             ++index;
@@ -516,11 +518,11 @@ void CRoom::Update(float seconds, void *layout)
 }
 
 // FUNCTION: 0x005D2F00
-void CRoom::Load(int index, IAreaLayout *layout, bool background)
+void CRoom::Load(int index, void *layout, bool background)
 {
     if (loadState != 0)
     {
-        ECBase::ECString::Format(&rimName, L"%ls_%i.rim", layout->layoutName.c_str(), roomId);
+        ECBase::ECString::Format(&rimName, L"%ls_%i.rim", ((IAreaLayout *)layout)->layoutName.c_str(), roomId);
         ECResMan::ResMan *mgr = ECResMan::Manager();
         bool loaded = (mgr->GetRimLoadState(&rimName) == 2);
         if (background)
@@ -539,7 +541,7 @@ void CRoom::Load(int index, IAreaLayout *layout, bool background)
                 loadState = 0;
                 int b = poolIds[index + 2];
                 int a = poolIds[index];
-                if (!mgr->LoadRim(&rimName, true, task, 0, -1, a, b))
+                if (!mgr->LoadRim(&rimName, true, (void *)task, 0, -1, a, b))
                 {
                     QueueObjectTasks();
                 }
@@ -563,12 +565,12 @@ void CRoom::Load(int index, IAreaLayout *layout, bool background)
             int count = (int)ResetPendingObjects();
             for (int i = 0; i < count; ++i)
             {
-                EC::ModelPlacement *placement = ((EC::ModelPlacementArray *)GetModelPlacements())->GetAt(i);
+                void *placement = ((EC::ModelPlacementArray *)GetModelPlacements())->GetAt(i);
                 GraphicsStructures::GraphicsStructuresManager *gsm =
                     GraphicsStructures::GraphicsStructuresManager::Get();
                 if (modelHandles[i] == 0)
                 {
-                    modelHandles[i] = gsm->CreateObject((char *)placement + 0xb0);
+                    modelHandles[i] = static_cast<Graphics::IBaseObject *>(gsm->CreateObject((char *)placement + 0xb0));
                 }
             }
             modelHandles = 0;
@@ -710,7 +712,7 @@ void CRoom::CountModelUses(void *counts)
             if (!name.empty())
             {
                 Graphics::IBaseObject *object =
-                    GraphicsStructures::GetManager()->CreateObject(params);
+                    static_cast<Graphics::IBaseObject *>(GraphicsStructures::GetManager()->CreateObject(params));
                 if (object != 0)
                 {
                     {
@@ -784,9 +786,9 @@ template __declspec(noinline) void std::vector<Graphics::IBaseObject *>::resize(
 
 namespace Gff4
 {
-inline __declspec(noinline) float *CopyFloatVector3(float *__restrict dst, const char *base, int offset)
+inline __declspec(noinline) float *CopyFloatVector3(float *__restrict dst, const void *base, int offset)
 {
-    const float *src = reinterpret_cast<const float *>(base + offset);
+    const float *src = reinterpret_cast<const float *>(static_cast<const char *>(base) + offset);
     dst[0] = src[0];
     dst[1] = src[1];
     dst[2] = src[2];
@@ -824,14 +826,14 @@ inline __declspec(noinline) Math::Vector4f *Gff4::StructReader::ReadFloatVector3
 }
 
 // FUNCTION: 0x005D3750
-bool CRoom::LoadRml(const CResRef &filename, EC::ChunkManager *owner)
+bool CRoom::LoadRml(const ResRef &filename, void *owner)
 {
-    EC::ChunkManager *chunks = owner;
+    EC::ChunkManager *chunks = static_cast<EC::ChunkManager *>(owner);
     if (rmlLoaded)
         return true;
     if (!filename.IsNotEmpty())
         return false;
-    ResRef *fileName = const_cast<CResRef &>(filename);
+    const ResRef *fileName = &filename;
     Gff4::ListReader placements;
     Resources res = Resources::Find(ECBase::ECString(fileName->ToCString()), DAT_00AF046C);
     if (!res.resource)
@@ -892,7 +894,7 @@ bool CRoom::LoadRml(const CResRef &filename, EC::ChunkManager *owner)
         for (unsigned int i = 0; i < count; ++i)
         {
             Gff4::StructReader item = placements.GetStructElement(i);
-            ReadModelPlacement(&item, modelPlacements.GetAt(i));
+            ReadModelPlacement(&item, static_cast<EC::ModelPlacement *>(modelPlacements.GetAt(i)));
         }
     }
     ECBase::ECDynArray<Graphics::IBaseObject *> *objects = GetSceneObjectVector();

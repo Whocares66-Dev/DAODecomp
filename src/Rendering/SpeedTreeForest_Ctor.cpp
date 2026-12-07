@@ -3,14 +3,14 @@
 #include "GraphicsStructures/SpeedTreeWorld.h"
 #include "Math/Matrix4x4f.h"
 
-static __forceinline void SetMin(Math::AABB &box, float v)
+static inline void SetMin(Math::AABB &box, float v)
 {
     box.min.x = v;
     box.min.y = v;
     box.min.z = v;
     box.UpdateCenter();
 }
-static __forceinline void SetMax(Math::AABB &box, float v)
+static inline void SetMax(Math::AABB &box, float v)
 {
     box.max.x = v;
     box.max.y = v;

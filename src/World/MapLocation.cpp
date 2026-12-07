@@ -27,7 +27,7 @@ enum FieldTypeCode
 extern const float kMapLocationFrameStep = 0.033333335f; // 0x00B24758
 extern const float kMapLocationZero = 0.0f;              // 0x00B24764
 
-static __forceinline void AddFieldInline(Gff4::Template &t, unsigned int id, unsigned int value)
+static inline void AddFieldInline(Gff4::Template &t, unsigned int id, unsigned int value)
 {
     t.AddField(id, Gff4::FieldType(value));
 }

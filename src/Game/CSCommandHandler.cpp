@@ -13,7 +13,7 @@
 
 extern CRules *g_rules;
 
-static __forceinline void AddSaveField(Gff4::Template &t, unsigned int id, unsigned int word)
+static inline void AddSaveField(Gff4::Template &t, unsigned int id, unsigned int word)
 {
     t.AddField(id, Gff4::FieldType(word));
 }
@@ -47,34 +47,34 @@ void __cdecl ReleaseForAbility(int ability);
 
 }
 
-static __forceinline CDataArrays *CommandData(Command *c)
+static inline CDataArrays *CommandData(Command *c)
 {
     return c->data;
 }
 
-static __forceinline CurrentActionQueue *GetCurrentActionQueue(CCObject *o)
+static inline CurrentActionQueue *GetCurrentActionQueue(CCObject *o)
 {
     return o->currentActionQueue;
 }
 
-static __forceinline void ClearCurrentActionQueue(CurrentActionQueue *q)
+static inline void ClearCurrentActionQueue(CurrentActionQueue *q)
 {
     q->command = 0;
 }
 
-static __forceinline void SetVector3(Vector3 &v, float a, float b, float c)
+static inline void SetVector3(Vector3 &v, float a, float b, float c)
 {
     v.x = a;
     v.y = b;
     v.z = c;
 }
 
-static __forceinline void SetAttackDuration(CCCombatData *d, int duration)
+static inline void SetAttackDuration(CCCombatData *d, int duration)
 {
     d->attackDuration = duration;
 }
 
-static __forceinline void SetAimLoopDuration(CCCombatData *d, int duration)
+static inline void SetAimLoopDuration(CCCombatData *d, int duration)
 {
     d->aimLoopDuration = duration;
 }
@@ -1380,7 +1380,7 @@ int SubAction::Read(Gff4::BlockRef *gffStruct)
     return true;
 }
 
-template <class T> static __forceinline typename std::list<T>::size_type CallListSize(const std::list<T> *v)
+template <class T> static inline typename std::list<T>::size_type CallListSize(const std::list<T> *v)
 {
     __pragma(inline_depth(0)) typename std::list<T>::size_type n = v->size();
     __pragma(inline_depth(255)) return n;
@@ -1463,33 +1463,33 @@ int CSCommandHandler::GetMovementMode(CCCreature *creature, unsigned int command
 
 extern const float DAT_00B0F268;
 
-static __forceinline float AppearanceRadius(const CCCreature *creature)
+static inline float AppearanceRadius(const CCCreature *creature)
 {
     return creature->appearance->radius;
 }
 
-static __forceinline void SetXYZ(Math::Vector4f &v, float x, float y, float z)
+static inline void SetXYZ(Math::Vector4f &v, float x, float y, float z)
 {
     v.x = x;
     v.y = y;
     v.z = z;
 }
 
-static __forceinline void InitXYZ(Math::Vector4f &v, const float &x, const float &y, const float &z)
+static inline void InitXYZ(Math::Vector4f &v, const float &x, const float &y, const float &z)
 {
     v.x = x;
     v.y = y;
     v.z = z;
 }
 
-static __forceinline Vector3 Scale3(const Math::Vector4f &v, const float &s)
+static inline Vector3 Scale3(const Math::Vector4f &v, const float &s)
 {
     float dx = v.x;
     float dy = v.y;
     return Vector3(dx * s, dy * s, v.z * s);
 }
 
-static __forceinline float LengthSquared(const Math::Vector4f &v)
+static inline float LengthSquared(const Math::Vector4f &v)
 {
     return v.x * v.x + v.y * v.y + v.z * v.z;
 }
@@ -1659,7 +1659,7 @@ CurrentActionQueue::CurrentActionQueue() : subActions(0)
     running = 0;
 }
 
-static __forceinline void ReleaseSubAction(CSSubActionHandler *handler, SubAction *action)
+static inline void ReleaseSubAction(CSSubActionHandler *handler, SubAction *action)
 {
     handler->pool.Release(&action);
 }
@@ -1745,12 +1745,12 @@ void CClientExoApp::AcquireTimeScale(unsigned int creatureId)
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
 
-static __forceinline void ReadAppearanceString(unsigned short row, ECBase::ECString *out)
+static inline void ReadAppearanceString(unsigned short row, ECBase::ECString *out)
 {
     g_rules->GetString(2, row, 0xdc9c928d, out);
 }
 
-static __forceinline void ReadAppearanceKind(unsigned short row, int *out)
+static inline void ReadAppearanceKind(unsigned short row, int *out)
 {
     g_rules->GetInt(2, row, 0x8a442afe, out);
 }
@@ -2275,7 +2275,7 @@ template <> inline __declspec(noinline) void std::list<SubAction *>::push_back(S
     _Insert(end(), _Val);
 }
 
-static __forceinline void ReleaseQueueSubAction(CSSubActionHandler *handler, SubAction *action)
+static inline void ReleaseQueueSubAction(CSSubActionHandler *handler, SubAction *action)
 {
     handler->pool.Release(&action);
 }

@@ -3,13 +3,13 @@
 
 unsigned int __cdecl gfc_sprintf(char *dst, unsigned int size, const char *format, ...);
 
-__forceinline unsigned char blend(float a, float b, float t)
+inline unsigned char blend(float a, float b, float t)
 {
     float v = a + t * (b - a);
     return (unsigned char)(int)(v + 0.5);
 }
 
-__forceinline float Minimum(float a, float b)
+inline float Minimum(float a, float b)
 {
     return a < b ? a : b;
 }

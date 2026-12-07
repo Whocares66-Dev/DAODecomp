@@ -34,27 +34,27 @@ namespace
 {
 using namespace Gff4;
 
-__forceinline unsigned ReadUInt(StructReader &r, unsigned id, const unsigned &def = 0)
+inline unsigned ReadUInt(StructReader &r, unsigned id, const unsigned &def = 0)
 {
     Field *f = r.GetTemplateView().FindFieldById(id);
     return r.ReadDword(f, const_cast<unsigned *>(&def));
 }
 
-__forceinline const wchar_t *ReadName(StructReader &r, unsigned id, const wchar_t *const &def = 0)
+inline const wchar_t *ReadName(StructReader &r, unsigned id, const wchar_t *const &def = 0)
 {
     Field *f = r.GetTemplateView().FindFieldById(id);
     return r.ReadStringPtr(f, const_cast<const wchar_t **>(&def));
 }
 
 // Convert a copy of the homogeneous vector to a point.
-__forceinline Math::Vector4f AsPoint(const Math::Vector4f &v)
+inline Math::Vector4f AsPoint(const Math::Vector4f &v)
 {
     Math::Vector4f p(v);
     p.NormalizeW();
     return p;
 }
 
-__forceinline Math::Vector4f ReadVector(StructReader &r, unsigned id, const Math::Vector4f &def)
+inline Math::Vector4f ReadVector(StructReader &r, unsigned id, const Math::Vector4f &def)
 {
     Math::Vector4f out;
     r.ReadFloatVector4(&out, r.GetTemplateView().FindFieldById(id), const_cast<float *>(&def.x));
@@ -205,14 +205,14 @@ bool GraphicsStructures::MeshBuilderGFF::ReadMeshChunk(Gff4::StructReader reader
 
 namespace GraphicsStructures
 {
-static __forceinline unsigned int ListCount(const Gff4::StructReader::ListPointer &list)
+static inline unsigned int ListCount(const Gff4::StructReader::ListPointer &list)
 {
     if (list.data && list.offset != ~0u)
         return *reinterpret_cast<const unsigned int *>(list.data + list.offset);
     return 0;
 }
 
-static __forceinline Gff4::ListReader ReadChunks(Gff4::StructReader &reader, Gff4::Field *field)
+static inline Gff4::ListReader ReadChunks(Gff4::StructReader &reader, Gff4::Field *field)
 {
     int offset;
     if (field && (offset = *reinterpret_cast<int *>(reader.dataPtr + field->offset)) != -1)

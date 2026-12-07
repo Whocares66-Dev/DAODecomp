@@ -40,7 +40,7 @@ class StaticVectorUA4f : public Math::VectorUA4f
 
 } // namespace
 
-__forceinline void *operator new(unsigned int, Math::Vector4f *storage)
+inline void *operator new(unsigned int, Math::Vector4f *storage)
 {
     return storage;
 }
@@ -53,7 +53,7 @@ extern const wchar_t DAT_00af0ca0[];
 
 extern const wchar_t DAT_00af0ca4[];
 
-__forceinline void Multiply(volatile float &out, const volatile float &a, float b)
+inline void Multiply(volatile float &out, const volatile float &a, float b)
 {
     out = a * b;
 }
@@ -273,14 +273,14 @@ float __cdecl FastAtan2(float a, float b)
 
 } // namespace Math
 
-static __forceinline float RotationDot(const Quaternion &a, const Quaternion &b)
+static inline float RotationDot(const Quaternion &a, const Quaternion &b)
 {
     const double ax = a.x;
     const double bw = b.w;
     return ax * b.x + a.y * b.y + a.z * b.z + a.w * bw;
 }
 
-static __forceinline void BlendRotations(Quaternion *out, const Quaternion *a, const Quaternion *b, float fromWeight,
+static inline void BlendRotations(Quaternion *out, const Quaternion *a, const Quaternion *b, float fromWeight,
                                          float toWeight)
 {
     const double aX = fromWeight * a->x;

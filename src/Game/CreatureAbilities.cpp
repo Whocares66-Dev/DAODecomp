@@ -1,4 +1,5 @@
 #include "PCH/GamePCH.h"
+#include "ResRef.h"
 #include "CreatureAbilities.h"
 #include "CClientExoApp.h"
 #include "CCModule.h"
@@ -31,17 +32,17 @@ void __fastcall AddAbilityInstance(std::list<DestroyerHelperBase *> *helpers, vo
 
 }
 
-static __forceinline C2DASource *FindTableByName(GdaStore *store, const ECString &name)
+static inline C2DASource *FindTableByName(GdaStore *store, const ECString &name)
 {
     return store->FindTableByName(const_cast<ECString *>(&name));
 }
 
-static __forceinline void SaveQuickbarString(Gff4::BlockRef &block, unsigned int field, const ECString &value)
+static inline void SaveQuickbarString(Gff4::BlockRef &block, unsigned int field, const ECString &value)
 {
     block.SetStringById(field, const_cast<ECString *>(&value));
 }
 
-static __forceinline const wchar_t &characterOrTerminator(const ECString &text, ECString::size_type index)
+static inline const wchar_t &characterOrTerminator(const ECString &text, ECString::size_type index)
 {
     if (index <= text.size())
         return text[index];
@@ -114,14 +115,13 @@ SmartData::Attribute<ECBase::ECDynArray<AbilityInstance *>, SmartData::IndexedPo
 }
 
 // FUNCTION: 0x00629FD0
-QuickslotEntry::QuickslotEntry() : abilityId(0)
+QuickslotEntry::QuickslotEntry() : abilityId(0), resRef("")
 {
-    resRef.FromCString("");
     errorReason = -1;
     flag68 = true;
 }
 
-static __forceinline unsigned int GetGff4FieldOffset(const Gff4::Field *field)
+static inline unsigned int GetGff4FieldOffset(const Gff4::Field *field)
 {
     return field->offset;
 }
@@ -169,7 +169,7 @@ void Gff4::BlockRef::SetInt8(unsigned int fieldId, char *value)
     }
 }
 
-static __forceinline std::vector<AbilityInstance *>::size_type AbilityInstanceVectorSize(
+static inline std::vector<AbilityInstance *>::size_type AbilityInstanceVectorSize(
     const ECBase::ECDynArray<AbilityInstance *> *v)
 {
     __pragma(inline_depth(0)) std::vector<AbilityInstance *>::size_type n = v->size();
@@ -212,11 +212,11 @@ unsigned char Gff4::Block::ReadByte(Gff4::Block *file, unsigned int offset)
 }
 
 // FUNCTION: 0x0062A1B0
-void AbilityInstance::ReadItemDisplay(AbilityInstance *instance, ResRef *itemTemplate)
+void AbilityInstance::ReadItemDisplay(AbilityInstance *instance, const ResRef *itemTemplate)
 {
     int abilityId;
     ECBase::ECString description;
-    ItemTemplate::ReadDisplay(*reinterpret_cast<const CResRef *>(itemTemplate),
+    ItemTemplate::ReadDisplay(*itemTemplate,
                               instance->sourceItemName.GetValueAddress(), instance->itemIcon.GetValueAddress(),
                               &description, &abilityId);
 }
@@ -578,7 +578,7 @@ void CreatureAbilities::SaveQuickbars(Gff4::BlockRef *saveStruct)
                     SaveQuickbarString(item, 0x3fb8, entry->name);
                     if (item.HasField(0x3fbf))
                     {
-                        SaveQuickbarString(item, 0x3fbf, ECString(static_cast<ResRef *>(entry->resRef)->ToCString()));
+                        SaveQuickbarString(item, 0x3fbf, ECString(entry->resRef.ToCString()));
                     }
                     if (item.HasField(0x3fcb))
                     {
@@ -1008,7 +1008,7 @@ void AbilityTreeNode::FreeChildren(char keepBuffer)
 
 namespace Destroyer
 {
-__forceinline void Add(std::list<DestroyerHelperBase *> *helpers, DestroyerHelperBase *helper)
+inline void Add(std::list<DestroyerHelperBase *> *helpers, DestroyerHelperBase *helper)
 {
     helpers->push_back(helper);
 }
@@ -1080,7 +1080,7 @@ CreatureAbilities::~CreatureAbilities()
         DeleteAndClearMap(quickbars[i].entries);
 }
 
-static __forceinline void AddCPS1FieldInline(Gff4::Template &t, unsigned int fieldId, unsigned int typeWord)
+static inline void AddCPS1FieldInline(Gff4::Template &t, unsigned int fieldId, unsigned int typeWord)
 {
     t.AddField(fieldId, Gff4::FieldType(typeWord));
 }
@@ -1116,7 +1116,7 @@ unsigned int CCCreatureStats::BuildCPS1Template(Gff4::RootedFile *file)
 
 // From src/Game/0x0062E680_CreatureAbilities_RebuildMovieQuickSlots.cpp
 // the slot vector's size() is an out-of-line call (0x005DE880) here without poisoning vector COMDATs.
-static __forceinline std::vector<CreatureAbilities::QuickslotAttribute>::size_type QuickslotVectorSize(
+static inline std::vector<CreatureAbilities::QuickslotAttribute>::size_type QuickslotVectorSize(
     const CreatureAbilities::QuickslotArray *v)
 {
     __pragma(inline_depth(0)) std::vector<CreatureAbilities::QuickslotAttribute>::size_type n = v->size();
@@ -1163,7 +1163,7 @@ void CreatureAbilities::AddOrUpdateInstance(int abilityId, int type, unsigned in
 
 // FUNCTION: 0x0062D960
 AbilityInstance *AbilityChains::CreateAbilityInstance(unsigned int abilityId, int hint, const ECBase::ECString &itemTag,
-                                                      ResRef *resRef)
+                                                      const ResRef *resRef)
 {
     AbilityInstance *result = 0;
     hint = GetAbilityType(abilityId, hint);
@@ -1184,7 +1184,7 @@ AbilityInstance *AbilityChains::CreateAbilityInstance(unsigned int abilityId, in
     return result;
 }
 
-__forceinline AbilityChains::AbilityChains(Ability *const &ability) : AbilityTreeNode(ability)
+inline AbilityChains::AbilityChains(Ability *const &ability) : AbilityTreeNode(ability)
 {
 }
 
@@ -1198,7 +1198,7 @@ void AbilityChains::Clear()
     s_built = 0;
 }
 
-static __forceinline Ability *&CurrentAbility(ECBase::ECList<Ability *> *list,
+static inline Ability *&CurrentAbility(ECBase::ECList<Ability *> *list,
                                               const ECBase::ECList<Ability *>::Cursor *__restrict cursor)
 {
     if (cursor->second)
@@ -1437,7 +1437,7 @@ ChainEntries AbilityChains::CollectEntriesNotIn(ChainEntries *list, ChainEntries
     return result;
 }
 
-static __forceinline ECBase::ECString *QueuedItemTag(unsigned int itemId)
+static inline ECBase::ECString *QueuedItemTag(unsigned int itemId)
 {
     ECBase::ECString *tag = 0;
     if (itemId != -1)
@@ -1492,7 +1492,7 @@ void CreatureAbilities::RebuildMovieQuickSlots()
                         if (e->resRef.IsNotEmpty())
                         {
                             value = reinterpret_cast<AbilityChains *>(this)->CreateAbilityInstance(
-                                e->abilityId, 0, e->name, reinterpret_cast<ResRef *>(&e->resRef));
+                                e->abilityId, 0, e->name, &e->resRef);
                         }
                     }
                 }

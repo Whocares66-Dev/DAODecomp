@@ -15,7 +15,7 @@ inline Container12::~Container12()
     reinterpret_cast<PooledList *>(this)->~PooledList();
 }
 
-static __forceinline PlaceableStateTable *FinishAcquire(PlaceableStateTable *table)
+static inline PlaceableStateTable *FinishAcquire(PlaceableStateTable *table)
 {
     if (table != 0)
         ++table->useCount;

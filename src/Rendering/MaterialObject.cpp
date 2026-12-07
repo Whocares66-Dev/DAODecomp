@@ -47,7 +47,7 @@ typedef Map<unsigned int, Multithreading::SynchSafePointer<int> > TextureMap;
 
 // TextureParameterMap has the same tree, default key and default handle as this
 // Map instantiation.
-static __forceinline TextureMap &AsTextureMap(Graphics::TextureParameterMap &textures)
+static inline TextureMap &AsTextureMap(Graphics::TextureParameterMap &textures)
 {
     return reinterpret_cast<TextureMap &>(textures);
 }
@@ -76,7 +76,7 @@ extern "C" void __cdecl _invalid_parameter_noinfo();
 
 // the exe calls push_back out of line (0x0049D170, one folded body for 4-byte
 // elements)
-__forceinline bool validateMaterial(Graphics::Material *m)
+inline bool validateMaterial(Graphics::Material *m)
 {
     int count = m->semantics.size();
     if (count == 0)

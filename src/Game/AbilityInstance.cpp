@@ -43,7 +43,7 @@ AbilityInstance::AbilityInstance()
     AddNamedMember(L"PendingActivation", &pendingActivation);
 }
 
-static __forceinline void RemoveNamedAttribute(SmartData::IAttribute *attributes, const ECBase::ECString &name)
+static inline void RemoveNamedAttribute(SmartData::IAttribute *attributes, const ECBase::ECString &name)
 {
     attributes->RemoveMember(attributes->GetMemberId(const_cast<ECBase::ECString *>(&name)));
 }

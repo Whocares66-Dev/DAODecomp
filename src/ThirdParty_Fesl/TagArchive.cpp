@@ -129,7 +129,7 @@ void Fesl::TagArchive::FUN_00436D30(const char *text, unsigned length)
 }
 
 // Reads a length prefix (0x00436C50) for the text readers.
-static __forceinline unsigned ReadLength(Fesl::TagArchive *archive)
+static inline unsigned ReadLength(Fesl::TagArchive *archive)
 {
     int length = 0;
     archive->ReadTaggedInt32(&length);

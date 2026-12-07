@@ -156,7 +156,7 @@ struct GFxGlyphHashTable
     GFxGlyphHashEntry entries[1];
 };
 
-static __forceinline unsigned HashGlyphKey(const GFxGlyphHashKey &k)
+static inline unsigned HashGlyphKey(const GFxGlyphHashKey &k)
 {
     return k.d ^ k.c ^ k.b ^ (k.a >> 6) ^ k.a;
 }
@@ -299,7 +299,7 @@ void GFxFontCacheManagerImpl::SetFauxItalicAngle(Float aArg)
     ItalicMtx = GMatrix2D::Shearing(0, -FauxItalicAngle);
 }
 
-static __forceinline UByte &HintedGlyphSizeByte(GFxShapeBase *shape)
+static inline UByte &HintedGlyphSizeByte(GFxShapeBase *shape)
 {
     return (&shape->Flags2C)[1];
 }
@@ -464,7 +464,7 @@ void __fastcall FUN_00973950(GFxGlyphHashTable **self, void *, const GFxGlyphHas
 
 // The game's GFxFontCacheManagerImpl is 0xA10 bytes, the SDK header's 0xA08:
 // the allocation is the game's size.
-static __forceinline GFxFontCacheManagerImpl *NewImpl()
+static inline GFxFontCacheManagerImpl *NewImpl()
 {
     void *memory = GMemory::Alloc(0xA10);
     return memory ? ::new (memory) GFxFontCacheManagerImpl() : 0;

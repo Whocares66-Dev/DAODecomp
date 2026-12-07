@@ -41,6 +41,7 @@
 #include "Math/Vector3.h"
 #include "Math/AABB.h"
 #include "CResRef.h"
+#include "ResRef.h"
 #include "RoomMask.h"
 #include "TreeInstanceArray.h"
 #include "ECBase/ECDynArray.h"
@@ -84,10 +85,10 @@ class IRoomLayout
     virtual ~IRoomLayout();                                         // slot 0, 0x00A29290 (body 0x00A290xx)
     virtual bool IsLoaded() = 0;                                    // slot 1 (CRoom: folded return true 0x004137C0)
     virtual void EnsureFrameBufferEffects();                        // slot 2, 0x00A28550
-    virtual bool LoadRml(const CResRef &filename, EC::ChunkManager *owner) = 0; // slot 3 (CRoom 0x005D3750)
+    virtual bool LoadRml(const ResRef &filename, void *owner) = 0; // slot 3 (CRoom 0x005D3750)
     virtual Graphics::IBaseObject *GetSceneObject(unsigned int index);               // slot 4, 0x00A28880
     virtual unsigned int GetSceneObjectCount();                     // slot 5, 0x00A28B30
-    virtual void Load(int index, IAreaLayout *layout,
+    virtual void Load(int index, void *layout,
                       bool background) = 0; // slot 6 (CRoom 0x005D2F00)
     virtual void SetState(int state, EC::ChunkManager *chunks,
                           int unused) = 0;                 // slot 7 (CRoom 0x005D31D0)
@@ -122,7 +123,7 @@ class IRoomLayout
                                                // 0x005D2360); vftable 0x00B5875C has 32 slots
 
     void QueueFreeLevelMemory(int level);                  // 0x005D2230
-    void SetBounds(const Math::Vector4f *first, const Math::Vector4f *second); // 0x00A28650
+    void SetBounds(const void *first, const void *second); // 0x00A28650
     void ReadTreeInstances(Gff4::StructReader *reader);    // 0x00A28D50
     // Called with the layout in ecx (CExteriorChunk::LoadRml, LoadTileLevel; CRoom::LoadRml
     // 0x005D3750); the bodies do not read it.
@@ -154,7 +155,7 @@ class IRoomLayout
     float fogMaxIntensity;                            // +0x68: stored from 0x00AE7BD8 (0x00A294EE)
     unsigned char dynShadowEnabled;                   // +0x6C: 1 in the constructor (0x00A294D8);
                                                       // LoadRml 0x005D3972 stores it
-    CResRef name;                                    // +0x6D: 0x41 bytes, constructed by 0x00A29E50 (lea ecx,[esi+0x6D]
+    ResRef name;                                     // +0x6D: 0x41 bytes, constructed by 0x00A29E50 (lea ecx,[esi+0x6D]
                                                      // at 0x00A29488); EC::ChunkManager::LoadInteriorRooms 0x005C9084
                                                      // lowers the room's name into it through CResRef::CopyLowered
     char pad_00AE[2];                                // +0xAE

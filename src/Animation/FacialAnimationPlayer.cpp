@@ -13,14 +13,14 @@ namespace ECBase { class ECString; }
 
 namespace
 {
-template <class T> __forceinline T ReadInput(const volatile T &input)
+template <class T> inline T ReadInput(const volatile T &input)
 {
     return input;
 }
 
 // BoneArray::At 0x0084E960, inlined at these call sites: out of range returns
 // the zeroed s_default.
-__forceinline FacialAnimation::FacialAnimationPlayer::PoseEntry *PoseAt(
+inline FacialAnimation::FacialAnimationPlayer::PoseEntry *PoseAt(
     ECBase::ECDynArray<FacialAnimation::FacialAnimationPlayer::PoseEntry> &a, unsigned int i)
 {
     if (i < a.size())
@@ -29,14 +29,14 @@ __forceinline FacialAnimation::FacialAnimationPlayer::PoseEntry *PoseAt(
 }
 
 // The pose entry's vector groups are assigned as units: one At for each side.
-__forceinline void Copy3(float *d, const float *s)
+inline void Copy3(float *d, const float *s)
 {
     d[0] = s[0];
     d[1] = s[1];
     d[2] = s[2];
 }
 
-__forceinline void Copy4(float *d, const float *s)
+inline void Copy4(float *d, const float *s)
 {
     d[0] = s[0];
     d[1] = s[1];
@@ -189,13 +189,13 @@ bool FacialAnimation::FacialAnimationPlayer::UnbindBones()
     return true;
 }
 
-static __forceinline void CopyWeights(Math::VectorUA4f &dst, const Math::VectorUA4f &src)
+static inline void CopyWeights(Math::VectorUA4f &dst, const Math::VectorUA4f &src)
 {
     dst.Math::VectorUA4f::VectorUA4f(&src);
 }
 
 // The player stores the snapshot in the four-float member used by StopAnimation.
-template <class T> static __forceinline void CopyWeights(Math::Float4 &dst, const T &src)
+template <class T> static inline void CopyWeights(Math::Float4 &dst, const T &src)
 {
     reinterpret_cast<Math::VectorUA4f *>(&dst)->Math::VectorUA4f::VectorUA4f(&src);
 }
@@ -262,17 +262,17 @@ using namespace OC3Ent::Face;
 
 typedef ECBase::ECDynArray<Math::VectorUA4f> PoseWeights;
 
-static __forceinline float FxSqr(float x)
+static inline float FxSqr(float x)
 {
     return (float)((double)x * (double)x);
 }
 
-static __forceinline float FxAcos(float x)
+static inline float FxAcos(float x)
 {
     return acosf(x);
 }
 
-static __forceinline float FxSin(float x)
+static inline float FxSin(float x)
 {
     return (float)sin((double)x);
 }
@@ -351,7 +351,7 @@ static __forceinline void BlendBonePoses(FxActor *actor, unsigned int weightCoun
 }
 
 // FaceFX is z-up and w-first; the engine swaps y/z and negates w.
-static __forceinline void ToEngineRotation(Quaternion &out, const FxQuat &in)
+static inline void ToEngineRotation(Quaternion &out, const FxQuat &in)
 {
     out.x = in.x;
     out.y = in.z;
@@ -359,7 +359,7 @@ static __forceinline void ToEngineRotation(Quaternion &out, const FxQuat &in)
     out.w = -in.w;
 }
 
-static __forceinline void ToEngineScale(Math::Vector4f &out, const FxVec3 &in)
+static inline void ToEngineScale(Math::Vector4f &out, const FxVec3 &in)
 {
     out.x = in.x;
     out.y = in.z;
@@ -604,7 +604,7 @@ void FacialAnimation::FacialAnimationPlayer::PoseVector::Clear(bool release)
     }
 }
 
-static __forceinline Math::VectorUA4f *AsVectorUA4f(Math::Float4 &v)
+static inline Math::VectorUA4f *AsVectorUA4f(Math::Float4 &v)
 {
     return reinterpret_cast<Math::VectorUA4f *>(&v);
 }
@@ -636,7 +636,7 @@ FacialAnimation::FacialAnimationPlayer::~FacialAnimationPlayer()
 }
 #pragma inline_depth()
 
-static __forceinline bool EqualNames(FxName &name, const FxName &other)
+static inline bool EqualNames(FxName &name, const FxName &other)
 {
     if (name.entry)
         return *name.entry == *other.entry;
@@ -865,17 +865,17 @@ bool FacialAnimation::FacialAnimationPlayer::Update(double now, unsigned char fl
     return true;
 }
 
-static __forceinline OC3Ent::Face::FxActor *BlueprintActor(const FacialAnimation::FacialAnimationBlueprint *blueprint)
+static inline OC3Ent::Face::FxActor *BlueprintActor(const FacialAnimation::FacialAnimationBlueprint *blueprint)
 {
     return blueprint->actor;
 }
 
-static __forceinline OC3Ent::Face::FxCompiledFaceGraphNode &GraphNode(OC3Ent::Face::FxActor *actor, unsigned i)
+static inline OC3Ent::Face::FxCompiledFaceGraphNode &GraphNode(OC3Ent::Face::FxActor *actor, unsigned i)
 {
     return actor->compiled.nodes.data[i];
 }
 
-static __forceinline const char *PropertyText(OC3Ent::Face::FxFaceGraphNodeUserProperty &p)
+static inline const char *PropertyText(OC3Ent::Face::FxFaceGraphNodeUserProperty &p)
 {
     return p.strings.data[0].GetData();
 }

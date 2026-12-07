@@ -1,4 +1,5 @@
 #pragma once
+class ResRef;
 #include "NoWinClassMacros.h"
 // CCItem: RTTI bases CCObject (+0) and CItem (+0x440, its own vftable
 // 0x00B1C4E4); sizeof 0x700 (structs.csv: operator new(0x700) in
@@ -12,8 +13,6 @@
 #include "ECBase/ECDynArray.h"
 #include "SmartData/ObjectIDArrayMemberLookup.h"
 #include <vector>
-namespace Gff4 { class StructReader; }
-class ResRef;
 
 class CResGFF;
 class CCCreature;
@@ -42,7 +41,7 @@ class CCItem : public CCObject, public CItem
 
     // overrides of CCObject's slots (CCItem's table 0x00B1C61C)
     virtual void SaveToStruct(Gff4::BlockRef *saveBlock); // slot 21, 0x00754020
-    virtual unsigned char LoadPlacementFromStruct(Gff4::StructReader *gff4Struct,
+    virtual unsigned char LoadPlacementFromStruct(void *gff4Struct,
                                                   int b); // slot 22, 0x007545F0
     virtual int ReadFields(CResGFF *gff, unsigned int *gffStruct,
                            unsigned int flags);   // slot 23, 0x007572D0
@@ -69,9 +68,9 @@ class CCItem : public CCObject, public CItem
     // CItem's slot 1 (table +0x440)
     virtual void SetBaseItem(unsigned short baseItem); // 0x00752B10
     // own slots
-    virtual int LoadTemplate(ResRef *resref, bool flag,
+    virtual int LoadTemplate(const ResRef *resref, bool flag,
                              ECBase::ECString *tagInfo);            // slot 112, 0x00755820
-    virtual int LoadModel(ECBase::ECString *modelName, int unused); // slot 113, 0x007539B0
+    virtual int LoadModel(void *modelName, int unused); // slot 113, 0x007539B0
     virtual void ReleaseAnimation();                    // slot 114, 0x00752B80
     virtual void SetStackSize(int size);                // slot 115, 0x00752BA0
     virtual int ReadEntryFields(CResGFF *gff,
@@ -84,9 +83,9 @@ class CCItem : public CCObject, public CItem
     } // 0x00752DC0
     static void __cdecl SaveSchema(Gff4::Template *schema,
                                    Gff4::RootedFile *file); // 0x007570F0
-    static CCItem *CreateFromTemplate(ResRef *resref,
-                                      ECBase::ECString *tagStruct); // 0x00757EB0
-    static bool __cdecl CreateItemsFromTemplate(ResRef *resref, ECBase::ECString *tag, int stackSize,
+    static CCItem *CreateFromTemplate(const ResRef *resref,
+                                      void *tagStruct); // 0x00757EB0
+    static bool __cdecl CreateItemsFromTemplate(const ResRef *resref, ECBase::ECString *tag, int stackSize,
                                                 std::vector<CCItem *> *outItems); // 0x007595A0
     static void RemoveAllEffectsCallback(CCItem *item);                             // 0x0069EC40
     static void ApplyAllEffectsCallback(CCItem *item);                              // 0x0069EC50
@@ -143,9 +142,9 @@ class CCItem : public CCObject, public CItem
     void RemovePropertyEffects(CCObject *creature, unsigned index); // 0x00757CF0
     void BuildOnHitEvents(std::vector<CScriptEvent *> *events, unsigned int *a,
                           unsigned int b);                 // 0x00757FC0
-    void QueueOnHitEvents(unsigned int * a, unsigned int b); // 0x00758180
+    void QueueOnHitEvents(unsigned int a, unsigned int b); // 0x00758180
     int CopyFrom(CCItem *src, int flag);                   // 0x007589D0
-    void ApplyPropertyVfx(CCItem *item, int index, unsigned int propertyId,
+    void ApplyPropertyVfx(void *item, int index, unsigned int propertyId,
                           int power);                                // 0x00758FD0
     void ApplyProperty(CCObject *target, CCObject *item, int index); // 0x00759190
     CCItem *SplitOff(int count);                                     // 0x00759740

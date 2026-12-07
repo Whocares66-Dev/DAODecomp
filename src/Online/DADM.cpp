@@ -73,7 +73,7 @@ inline StartDADMServiceTask::StartDADMServiceTask(DADM *service) : Multithreadin
     started = 0;
 }
 
-__forceinline DWORD ClampPort(DWORD x, DWORD lo, DWORD hi)
+inline DWORD ClampPort(DWORD x, DWORD lo, DWORD hi)
 {
     return (((x) > (lo) ? (x) : (lo)) < (hi) ? ((x) > (lo) ? (x) : (lo)) : (hi));
 }

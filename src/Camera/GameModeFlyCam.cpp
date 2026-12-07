@@ -20,39 +20,39 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 
 Messages::ClassInfo GameModeFlyCam::s_classInfo = {-1, 0};
 
-__forceinline void *operator new(unsigned int, Quaternion *p)
+inline void *operator new(unsigned int, Quaternion *p)
 {
     return p;
 }
 
-__forceinline float GetAxis(int key)
+inline float GetAxis(int key)
 {
     return Input::Get()->FloatValue(&key);
 }
 
-__forceinline int GetIntAxis(int key)
+inline int GetIntAxis(int key)
 {
     return Input::Get()->IntValue(&key);
 }
 
-__forceinline bool IsKeyDown(int key)
+inline bool IsKeyDown(int key)
 {
     return Input::Get()->IsDown(&key);
 }
 
-static __forceinline void ActivateInputMode(int slotIndex, const ECBase::ECString &name)
+static inline void ActivateInputMode(int slotIndex, const ECBase::ECString &name)
 {
     int slot = slotIndex;
     InputModes::Get()->Activate(&slot, name);
 }
 
-static __forceinline void DeactivateInputMode(int slotIndex, const ECBase::ECString &name)
+static inline void DeactivateInputMode(int slotIndex, const ECBase::ECString &name)
 {
     int slot = slotIndex;
     InputModes::Get()->Deactivate(&slot, name);
 }
 
-static __forceinline Eclipse::IPlatform *GetPlatform(EclipseGame *game)
+static inline Eclipse::IPlatform *GetPlatform(EclipseGame *game)
 {
     return game->platform;
 }

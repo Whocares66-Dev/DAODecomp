@@ -11,7 +11,7 @@
 
 extern ECBase::ECString g_emptyString;
 
-static __forceinline bool ResolveAlias(ECFileAccess::AliasNode *node, const ECBase::ECString &prefix,
+static inline bool ResolveAlias(ECFileAccess::AliasNode *node, const ECBase::ECString &prefix,
                                        ECBase::ECString &result)
 {
     for (; node; node = node->next)

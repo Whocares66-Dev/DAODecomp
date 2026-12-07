@@ -29,7 +29,7 @@ extern float s_unusedArgument;
 
 } // namespace Renderer
 
-static __forceinline void CopyBounds(Math::AABB &dest, Math::AABB *world)
+static inline void CopyBounds(Math::AABB &dest, Math::AABB *world)
 {
     dest.CollisionObject::operator=(*world);
     *(__m128 *)&dest.min = *(const __m128 *)&world->min;
@@ -194,15 +194,15 @@ inline void *operator new(unsigned int, void *p, int)
 template <class T> struct __declspec(align(16)) InPlace
 {
     unsigned words[sizeof(T) / sizeof(unsigned)];
-    __forceinline InPlace()
+    inline InPlace()
     {
         new (words, 0) T;
     }
-    __forceinline ~InPlace()
+    inline ~InPlace()
     {
         ((T *)words)->T::~T();
     }
-    __forceinline T &get()
+    inline T &get()
     {
         return *(T *)words;
     }
@@ -268,7 +268,7 @@ Math::Matrix4x4f s_lightViewMatrix(static_cast<const float *>(Math::Matrix4x4f::
 
 } // namespace Renderer
 
-static __forceinline ECBase::ECString *EffectName(const ECBase::ECString &name)
+static inline ECBase::ECString *EffectName(const ECBase::ECString &name)
 {
     return const_cast<ECBase::ECString *>(&name);
 }
@@ -986,17 +986,17 @@ unsigned char Renderer::ShadowMaps::Partition::SetUpLightCamera(void *arg)
 #undef PARTITION_MIN
 #undef PARTITION_MAX
 
-static __forceinline float RoundUp(float x)
+static inline float RoundUp(float x)
 {
     return (float)ceil(x);
 }
 
-static __forceinline float RoundDown(float x)
+static inline float RoundDown(float x)
 {
     return (float)floor(x);
 }
 
-static __forceinline void CopyAABB(Math::AABB &dst, const Math::AABB &src)
+static inline void CopyAABB(Math::AABB &dst, const Math::AABB &src)
 {
     dst.Math::CollisionObject::operator=(src);
     _mm_store_ps(&dst.min.x, _mm_load_ps(&src.min.x));
@@ -1618,12 +1618,12 @@ namespace Renderer
 {
 namespace ShadowMaps
 {
-static __forceinline void SetShadowWidth(FBRenderTargetResource *resource, int width)
+static inline void SetShadowWidth(FBRenderTargetResource *resource, int width)
 {
     resource->width = width;
 }
 
-static __forceinline void SetShadowHeight(FBRenderTargetResource *resource, int height)
+static inline void SetShadowHeight(FBRenderTargetResource *resource, int height)
 {
     resource->height = height;
 }

@@ -4,12 +4,12 @@
 
 namespace
 {
-template <class T> __forceinline T Min(T a, T b)
+template <class T> inline T Min(T a, T b)
 {
     return a < b ? a : b;
 }
 
-template <class T> __forceinline T Max(T a, T b)
+template <class T> inline T Max(T a, T b)
 {
     return a < b ? b : a;
 }
@@ -17,7 +17,7 @@ template <class T> __forceinline T Max(T a, T b)
 } // namespace
 // SetInverse needs this body in the same TU for VC8's register allocation.
 
-static __forceinline Float Lerp(Float a, Float b, Float t)
+static inline Float Lerp(Float a, Float b, Float t)
 {
     return a + (b - a) * t;
 }

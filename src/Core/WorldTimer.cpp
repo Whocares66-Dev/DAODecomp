@@ -2,7 +2,7 @@
 #include "Gff4/BlockRef.h"
 #include "EC/WorldTimer.h"
 #include "Gff4/RootedFile.h"
-__forceinline void AddFieldInline(Gff4::Template &t, unsigned int id, unsigned int v)
+inline void AddFieldInline(Gff4::Template &t, unsigned int id, unsigned int v)
 {
     t.AddField(id, Gff4::FieldType(v));
 }

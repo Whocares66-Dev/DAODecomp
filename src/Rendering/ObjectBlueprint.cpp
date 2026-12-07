@@ -58,7 +58,7 @@ Multithreading::SynchSafePointer<GraphicsStructures::Mesh> *GraphicsStructures::
     return &ECBase::ECDynArray<Multithreading::SynchSafePointer<Mesh> >::s_default;
 }
 
-static __forceinline const ECBase::ECString &GetMeshName(ECBase::ECDynArray<ECBase::ECString> &names, unsigned index);
+static inline const ECBase::ECString &GetMeshName(ECBase::ECDynArray<ECBase::ECString> &names, unsigned index);
 
 // FUNCTION: 0x00565F70
 void GraphicsStructures::ObjectBlueprint::GetMemoryFootprint(int *total, int *other)
@@ -85,7 +85,7 @@ void GraphicsStructures::ObjectBlueprint::GetMemoryFootprint(int *total, int *ot
     *other += rootOther;
 }
 
-static __forceinline const ECBase::ECString &GetMeshName(ECBase::ECDynArray<ECBase::ECString> &names, unsigned index)
+static inline const ECBase::ECString &GetMeshName(ECBase::ECDynArray<ECBase::ECString> &names, unsigned index)
 {
     ECBase::ECString *const volatile &first = names.RawFirstRef();
     const ECBase::ECString *start = first;
@@ -133,7 +133,7 @@ bool GraphicsStructures::ObjectBlueprint::ExpandObjectBounds(Object *object, cha
     return result;
 }
 
-static __forceinline GraphicsStructures::ExportValue &GetExportValueAt(GraphicsStructures::Object *object,
+static inline GraphicsStructures::ExportValue &GetExportValueAt(GraphicsStructures::Object *object,
                                                                        unsigned int idx)
 {
     if (idx < object->exportValues.InlineSize())
@@ -274,7 +274,7 @@ struct ExportCopySourceLess
 
 } // namespace GraphicsStructures
 
-static __forceinline Math::Vector4f NormalizedW(const Math::Vector4f &value)
+static inline Math::Vector4f NormalizedW(const Math::Vector4f &value)
 {
     Math::Vector4f copy(value);
     copy.NormalizeW();

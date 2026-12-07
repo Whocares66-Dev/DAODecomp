@@ -18,7 +18,6 @@
 #include "ECMemory/ECMemory.h"
 #include <string.h>
 #include <math.h>
-class GMatrix2D;
 
 bool g_scaleformVertexCacheEnabled;
 
@@ -273,7 +272,7 @@ void Renderer::ScaleformRenderer::FillStyle::SetCxform(const Cxform *cx)
     hasCxformAdd = true;
 }
 
-static __forceinline void SetTexgenRow(float *row, const float *src, const float &scale)
+static inline void SetTexgenRow(float *row, const float *src, const float &scale)
 {
     row[0] = scale * src[0];
     row[1] = src[1] * scale;
@@ -293,14 +292,14 @@ void Renderer::ScaleformRenderer::ApplyFillTexture(const FillTexture *fill, int 
         texture->d3dTexture = resource->GetNativeTexture();
     }
     Graphics::TextureInternal *native;
-    if (texture->d3dTexture && texture->d3dTexture->HasDeviceTexture())
+    if (texture->d3dTexture && static_cast<Graphics::TextureInternal *>(texture->d3dTexture)->HasDeviceTexture())
     {
-        native = texture->d3dTexture;
+        native = static_cast<Graphics::TextureInternal *>(texture->d3dTexture);
     }
     else
     {
         texture->CallRecreate();
-        native = texture->d3dTexture;
+        native = static_cast<Graphics::TextureInternal *>(texture->d3dTexture);
     }
     if (!native)
         return;
@@ -539,10 +538,10 @@ inline GRenderer::~GRenderer()
 
 // From src/GUI/0x00A20680_Renderer_ScaleformRenderer_ApplyMatrix.cpp
 // FUNCTION: 0x00A20680
-void Renderer::ScaleformRenderer::ApplyMatrix(GMatrix2D *mat)
+void Renderer::ScaleformRenderer::ApplyMatrix(void *mat)
 {
     GMatrix2D t(matrix);
-    t.Prepend(*mat);
+    t.Prepend(*(const GMatrix2D *)mat);
 
     float m[16];
     m[0] = t.M_[0][0];
@@ -583,7 +582,7 @@ void Renderer::ScaleformRenderer::LineStyleColor(GColor color)
 
 // From src/GUI/0x00A207D0_Renderer_ScaleformRenderer_SetVertexData.cpp
 // FUNCTION: 0x00A207D0
-void Renderer::ScaleformRenderer::SetVertexData(const char *vertices, int count, VertexFormat format,
+void Renderer::ScaleformRenderer::SetVertexData(const void *vertices, int count, VertexFormat format,
                                                 CacheProvider *cache)
 {
     stream.cachedVertexData = 0;
@@ -618,7 +617,7 @@ void Renderer::ScaleformRenderer::SetVertexData(const char *vertices, int count,
 
 // From src/GUI/0x00A208E0_Renderer_ScaleformRenderer_SetIndexData.cpp
 // FUNCTION: 0x00A208E0
-void Renderer::ScaleformRenderer::SetIndexData(const unsigned short *indices, int count, IndexFormat format, CacheProvider *cache)
+void Renderer::ScaleformRenderer::SetIndexData(const void *indices, int count, IndexFormat format, CacheProvider *cache)
 {
     if (format != Index_16)
         return;
@@ -645,7 +644,7 @@ void Renderer::ScaleformRenderer::DrawBitmaps(BitmapDesc *bitmaps, int listSize,
 {
     GTextureD3D9Impl *tex = (GTextureD3D9Impl *)texture;
     if (bitmaps != 0 && tex != 0 &&
-        ((tex->d3dTexture != 0 && tex->d3dTexture->HasDeviceTexture()) ||
+        ((tex->d3dTexture != 0 && ((Graphics::TextureInternal *)tex->d3dTexture)->HasDeviceTexture()) ||
          tex->CallRecreate()))
     {
         ApplyBlendMode(blendMode);
@@ -685,7 +684,7 @@ void Renderer::ScaleformRenderer::DrawBitmaps(BitmapDesc *bitmaps, int listSize,
         driver->SetSamplerState(0, 1, 2);
         stream.layoutIndex = 1;
         SetVertexShader(1);
-        ApplyMatrix(&m);
+        ApplyMatrix((void *)&m);
         stream.DrawBitmaps(bitmaps, startIndex, count);
         statTriangles += count * 2;
     }
@@ -861,7 +860,7 @@ void Renderer::ScaleformRenderer::DrawLineStrip(int baseVertexIndex, int lineCou
     }
 }
 
-static __forceinline void CopyViewport(GViewport &d, const GViewport &a)
+static inline void CopyViewport(GViewport &d, const GViewport &a)
 {
     d.BufferWidth = a.BufferWidth;
     d.BufferHeight = a.BufferHeight;
@@ -878,9 +877,9 @@ static __forceinline void CopyViewport(GViewport &d, const GViewport &a)
     d.AspectRatio = a.AspectRatio;
 }
 
-static __forceinline D3DDriver::D3DViewport *DeviceViewport(D3DDriver::D3DViewport * p)
+static inline D3DDriver::D3DViewport *DeviceViewport(int p)
 {
-    return p;
+    return reinterpret_cast<D3DDriver::D3DViewport *>(p);
 }
 
 // FUNCTION: 0x00A20F10
@@ -1173,7 +1172,7 @@ bool Renderer::ScaleformRenderer::LoadShaders()
     return true;
 }
 
-static __forceinline void ResetStream(Renderer::GDynamicVertexStream *stream)
+static inline void ResetStream(Renderer::GDynamicVertexStream *stream)
 {
     stream->layoutIndex = 0;
     stream->Initialize();
@@ -1183,7 +1182,7 @@ static __forceinline void ResetStream(Renderer::GDynamicVertexStream *stream)
 Renderer::ScaleformRenderer::ScaleformRenderer() : statTriangles(0), statLines(0), statPrimitives(0), unk238(0)
 {
     GRendererNode *head = &textures;
-    head->pPrev = head;
+    head->pPrev = reinterpret_cast<int>(head);
     head->pNext = head;
     useFixedViewport = 0;
     width = 0x400;

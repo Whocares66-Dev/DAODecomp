@@ -36,13 +36,13 @@ inline Messages::Private::MessageHandler::MessageHandler()
 {
 }
 
-static __forceinline void ActivateInputMode(int slotIndex, const ECBase::ECString &name)
+static inline void ActivateInputMode(int slotIndex, const ECBase::ECString &name)
 {
     int slot = slotIndex;
     InputModes::Get()->Activate(&slot, name);
 }
 
-static __forceinline void DeactivateInputMode(int slotIndex, const ECBase::ECString &name)
+static inline void DeactivateInputMode(int slotIndex, const ECBase::ECString &name)
 {
     int slot = slotIndex;
     InputModes::Get()->Deactivate(&slot, name);

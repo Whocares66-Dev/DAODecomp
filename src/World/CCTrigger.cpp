@@ -28,8 +28,8 @@
 #include "CScriptEvent.h"
 #include "ObjectTimer.h"
 #include "Clock.h"
-#include "ResRef.h"
 #include "CResRef.h"
+#include "ResRef.h"
 #include "CResGFF.h"
 #include "CExoGFF.h"
 #include "Gff4/Template.h"
@@ -55,7 +55,7 @@
 
 namespace SaveSchema
 {
-void __cdecl AddObjectEventScriptField(Gff4::Template *builder, void *arg);
+void __cdecl AddObjectEventScriptField(void *builder, void *arg);
 
 void __cdecl AddCommandListAndActionQueueFields(Gff4::Template *builder, void *arg);
 
@@ -73,10 +73,10 @@ class TriggerDefaultString : public ECBase::ECString
     }
 };
 
-class TriggerDefaultResRef : public CResRef
+class TriggerDefaultResRef : public ResRef
 {
   public:
-    TriggerDefaultResRef(char *s) : CResRef(s)
+    TriggerDefaultResRef(char *s) : ResRef(s)
     {
     }
 };
@@ -92,12 +92,12 @@ static __forceinline void AssignTemplateName(ECBase::ECString &destination, ECBa
 
 #include "PCH/AudioPCH.h"
 
-static __forceinline float LengthXYZ(const Math::Vector4f &v)
+static inline float LengthXYZ(const Math::Vector4f &v)
 {
     return (float)sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
 }
 
-static __forceinline float LengthXYZ(__m128 v)
+static inline float LengthXYZ(__m128 v)
 {
     Math::Vector4f t;
     t.v = v;
@@ -130,28 +130,28 @@ void CCTrigger::Update()
     this->StepCommands((int)t, (int)(t >> 32));
 }
 
-static __forceinline float TriggerDotXYZ(const Math::Vector4f &a, const Math::Vector4f &b)
+static inline float TriggerDotXYZ(const Math::Vector4f &a, const Math::Vector4f &b)
 {
     return a.y * b.y + b.x * a.x + a.z * b.z;
 }
 
-static __forceinline Math::Vector4f TriggerSubtract(const Math::Vector4f &a, const Math::Vector4f &b)
+static inline Math::Vector4f TriggerSubtract(const Math::Vector4f &a, const Math::Vector4f &b)
 {
     Math::Vector4f d;
     d.v = _mm_sub_ps(a.v, b.v);
     return d;
 }
 
-static __forceinline Math::Vector4f TriggerScale(const Math::Vector4f &v, float t)
+static inline Math::Vector4f TriggerScale(const Math::Vector4f &v, float t)
 {
     return Math::Vector4f(t * v.x, t * v.y, t * v.z);
 }
 
 // FUNCTION: 0x00798DE0
-int CCTrigger::GetNearestPointOnOutline(void *point, Math::Vector4f *out)
+int CCTrigger::GetNearestPointOnOutline(void *point, void *out)
 {
     const Math::Vector4f *__restrict query = static_cast<const Math::Vector4f *>(point);
-    Math::Vector4f *result = out;
+    Math::Vector4f *result = static_cast<Math::Vector4f *>(out);
     Math::Vector4f best(0.0f, 0.0f, 0.0f);
     float bestDistance = 10000.0f;
     // Exe quirk: compares against cachedQueryX/Y/Z, which GetNearestPointOnOutline never writes
@@ -325,7 +325,7 @@ void CCTriggerAudioMusicVolume::OnEnter(bool controlled)
     }
 }
 
-static __forceinline void SetTriggerTag(CCTrigger *trigger, const ECBase::ECString &tag)
+static inline void SetTriggerTag(CCTrigger *trigger, const ECBase::ECString &tag)
 {
     trigger->SetTag(const_cast<ECBase::ECString *>(&tag));
 }
@@ -488,18 +488,18 @@ void CCTriggerAudioMusicVolume::OnExit(bool controlled)
 // FUNCTION: 0x00799AD0
 int CCTriggerAudioMusicVolume::ReadFields(CResGFF *gff, unsigned int *gffStruct, unsigned int mode)
 {
-    unsigned int *structHandle = gffStruct;
-    enterState = ((CResGFF *)gff)->ReadFieldINT(structHandle, "EnterState", (int *)&gffStruct, 0);
-    exitState = ((CResGFF *)gff)->ReadFieldINT(structHandle, "ExitState", (int *)&gffStruct, 0);
+    void *structHandle = gffStruct;
+    enterState = ((CResGFF *)gff)->ReadFieldINT((unsigned int *)structHandle, "EnterState", (int *)&gffStruct, 0);
+    exitState = ((CResGFF *)gff)->ReadFieldINT((unsigned int *)structHandle, "ExitState", (int *)&gffStruct, 0);
     enterStateDelaySeconds =
-        (float)((CResGFF *)gff)->ReadFieldINT(structHandle, "EnterStateDelay", (int *)&gffStruct, 0) *
+        (float)((CResGFF *)gff)->ReadFieldINT((unsigned int *)structHandle, "EnterStateDelay", (int *)&gffStruct, 0) *
         0.0010000000474974513;
     exitStateDelaySeconds =
-        (float)((CResGFF *)gff)->ReadFieldINT(structHandle, "ExitStateDelay", (int *)&gffStruct, 0) *
+        (float)((CResGFF *)gff)->ReadFieldINT((unsigned int *)structHandle, "ExitStateDelay", (int *)&gffStruct, 0) *
         0.0010000000474974513;
     if (gffStruct != 0)
     {
-        if (CCTrigger::ReadFields(gff, structHandle, mode) != 0)
+        if (CCTrigger::ReadFields(gff, (unsigned int *)structHandle, mode) != 0)
         {
             return 1;
         }
@@ -508,13 +508,13 @@ int CCTriggerAudioMusicVolume::ReadFields(CResGFF *gff, unsigned int *gffStruct,
 }
 
 // FUNCTION: 0x00799B90
-void CCTriggerAudioVolume::WriteSoundListToSave(Gff4::BlockRef *blockRef)
+void CCTriggerAudioVolume::WriteSoundListToSave(void *blockRef)
 {
     Gff4::BlockRef list;
     Gff4::BlockRef elem;
     unsigned int index;
 
-    blockRef->GetStructListField(&list, 0x3eef);
+    ((Gff4::BlockRef *)blockRef)->GetStructListField(&list, 0x3eef);
     if (list.block != 0)
     {
         list.ResizeList(sounds.count);
@@ -556,7 +556,7 @@ void Gff4::BlockRef::SetListElementVector3(unsigned int index, const float *vec3
 }
 
 // FUNCTION: 0x00799C80
-int CCTrigger::LoadTemplate(ResRef *templateStruct, bool flag, int unused)
+int CCTrigger::LoadTemplate(const ResRef *templateStruct, bool flag, int unused)
 {
     unsigned int root;
     CExoGFF *gff = new CExoGFF(templateStruct, 0x7f0);
@@ -643,7 +643,7 @@ void CCTriggerAudioMusicVolume::SaveToStruct(Gff4::BlockRef *blockRef)
     blockRef->SetFloat(0x3ef4, &this->exitStateDelaySeconds);
 }
 
-static __forceinline unsigned int &SoundAt(FixedArray<unsigned int> &list, unsigned int i)
+static inline unsigned int &SoundAt(FixedArray<unsigned int> &list, unsigned int i)
 {
     if (i >= list.count)
         return FixedArray<unsigned int>::s_default;
@@ -704,9 +704,9 @@ int CCTrigger::Load(CResGFF *gff, unsigned int *gffStruct, Gff4::BlockRef *mode)
     this->vf68();
     if (mode->block != 0)
     {
-        ((CResRef *)&templateRef)
-            ->CopyLowered(CResRef(mode->GetStringById(3, TriggerDefaultString(L""))));
-        if (((CResRef *)&templateRef)->IsNotEmpty())
+        templateRef
+            .CopyLowered(CResRef(mode->GetStringById(3, TriggerDefaultString(L""))));
+        if (templateRef.IsNotEmpty())
         {
             result = this->LoadTemplate(&templateRef, true, 0);
         }
@@ -715,9 +715,9 @@ int CCTrigger::Load(CResGFF *gff, unsigned int *gffStruct, Gff4::BlockRef *mode)
     else if (gff != 0)
     {
         int success;
-        ((CResRef *)&templateRef)
-            ->CopyLowered(
-                (const CResRef &)gff
+        templateRef
+            .CopyLowered(
+                gff
                     ->ReadFieldCResRef(structHandle, (char *)"TemplateResRef", &success, TriggerDefaultResRef("")));
         if (success != 0)
         {
@@ -846,7 +846,7 @@ int CCTriggerAudioVolume::LoadSoundListFromSave(void *blockRef)
 
 // From src/Resources/0x0079A770_Gff4_BlockRef_GetListElementVector3.cpp
 // FUNCTION: 0x0079A770
-Math::Vector4f *Gff4::BlockRef::GetListElementVector3(float *out, unsigned int index)
+void *Gff4::BlockRef::GetListElementVector3(float *out, unsigned int index)
 {
     Gff4::Block *child = 0;
     if (block->FindChild(blockOffset, &child))
@@ -1255,11 +1255,11 @@ void CCTrigger::SetLocation(CCArea *area, const Math::Vector4f *position, int fl
         {
             if (this->AsTriggerAudioVolume() == 0)
             {
-                CCArea *id = (void *)this->CGameObject_data.Get();
+                void *id = (void *)this->CGameObject_data.Get();
                 // pushed through the pointer vector's push_back (0x006F1340, emitted
                 // here): ChunkPool.h's out-of-line vector<unsigned int>::push_back
                 // declaration changes this frame
-                reinterpret_cast<std::vector<CCArea *> *>(&area->triggerAndAreaOfEffectIds)->push_back(id);
+                reinterpret_cast<std::vector<CCArea *> *>(&area->triggerAndAreaOfEffectIds)->push_back((CCArea *)id);
             }
         }
         int handled = this->spawnHandled;
@@ -1325,28 +1325,28 @@ int CCTriggerAreaTransition::LoadFromStruct(Gff4::BlockRef *saveStruct)
 }
 
 // FUNCTION: 0x0079B840
-void CCTrigger::DefineSaveStruct(Gff4::Template *templ, void *registry)
+void CCTrigger::DefineSaveStruct(void *templ, void *registry)
 {
     CCObject::SaveSchema_IdTagPosition(templ, (int)registry);
     CCObject::SaveSchema_Orientation(templ, (int)registry);
     CCObject::SaveSchema_TemplateResRef(templ, (int)registry);
     CCObject::SaveSchema_Active(templ, (int)registry);
     SaveSchema::AddObjectEventScriptField(templ, registry);
-    SaveSchema::AddCommandListAndActionQueueFields(templ, registry);
+    SaveSchema::AddCommandListAndActionQueueFields((Gff4::Template *)templ, registry);
     CCObject::SaveSchema_ScriptVarTable(templ, (int)registry);
     typedef void (Gff4::Template::*FieldMethod)(unsigned int, Gff4::FieldType);
     typedef void (Gff4::Template::*SaveFieldMethod)(unsigned int, Gff4::FieldType);
     SaveFieldMethod addField = reinterpret_cast<SaveFieldMethod>(static_cast<FieldMethod>(&Gff4::Template::AddField));
-    (templ->*addField)(0x3ef0, Gff4::FieldType(5));
-    (templ->*addField)(0x3ee5, Gff4::FieldType(0x8000000a));
+    (((Gff4::Template *)templ)->*addField)(0x3ef0, Gff4::FieldType(5));
+    (((Gff4::Template *)templ)->*addField)(0x3ee5, Gff4::FieldType(0x8000000a));
 }
 
 // From src/World/0x0079B8B0_CCTriggerTrap_DefineSaveStruct.cpp
 // FUNCTION: 0x0079B8B0
-void CCTriggerTrap::DefineSaveStruct(Gff4::Template *templ, void *registry)
+void CCTriggerTrap::DefineSaveStruct(void *templ, void *registry)
 {
     CCTrigger::DefineSaveStruct(templ, registry);
-    Gff4::Template *t = templ;
+    Gff4::Template *t = (Gff4::Template *)templ;
     typedef void (Gff4::Template::*AddFieldMethod)(unsigned int, Gff4::FieldType);
     typedef void (Gff4::Template::*AddFieldArgumentMethod)(unsigned int, Gff4::FieldType);
     AddFieldArgumentMethod addField =
@@ -1360,36 +1360,36 @@ void CCTriggerTrap::DefineSaveStruct(Gff4::Template *templ, void *registry)
 
 // From src/World/0x0079B930_CCTriggerAreaTransition_DefineSaveStruct.cpp
 // FUNCTION: 0x0079B930
-void __cdecl CCTriggerAreaTransition::DefineSaveStruct(Gff4::Template *templ, void *registry)
+void __cdecl CCTriggerAreaTransition::DefineSaveStruct(void *templ, void *registry)
 {
     CCTrigger::DefineSaveStruct(templ, registry);
-    templ->AddField(0x3eee, Gff4::FieldType(5));
+    static_cast<Gff4::Template *>(templ)->AddField(0x3eee, Gff4::FieldType(5));
 }
 
 // From src/Audio/0x0079B960_CCTriggerAudioReverb_DefineSaveStruct.cpp
 // FUNCTION: 0x0079B960
-void CCTriggerAudioReverb::DefineSaveStruct(Gff4::Template *templ, void *registry)
+void CCTriggerAudioReverb::DefineSaveStruct(void *templ, void *registry)
 {
     CCTrigger::DefineSaveStruct(templ, registry);
-    templ->AddField(0x3eec, Gff4::FieldType(0xe));
+    ((Gff4::Template *)templ)->AddField(0x3eec, Gff4::FieldType(0xe));
 }
 
 // From src/Audio/0x0079B990_CCTriggerAudioMusicVolume_DefineSaveStruct.cpp
 // FUNCTION: 0x0079B990
-void __cdecl CCTriggerAudioMusicVolume::DefineSaveStruct(Gff4::Template *templ, void *registry)
+void __cdecl CCTriggerAudioMusicVolume::DefineSaveStruct(void *templ, void *registry)
 {
     CCTrigger::DefineSaveStruct(templ, registry);
-    templ->AddField(0x3ef1, Gff4::FieldType(5));
-    templ->AddField(0x3ef2, Gff4::FieldType(5));
-    templ->AddField(0x3ef3, Gff4::FieldType(8));
-    templ->AddField(0x3ef4, Gff4::FieldType(8));
+    ((Gff4::Template *)templ)->AddField(0x3ef1, Gff4::FieldType(5));
+    ((Gff4::Template *)templ)->AddField(0x3ef2, Gff4::FieldType(5));
+    ((Gff4::Template *)templ)->AddField(0x3ef3, Gff4::FieldType(8));
+    ((Gff4::Template *)templ)->AddField(0x3ef4, Gff4::FieldType(8));
 }
 
 // FUNCTION: 0x0079BA00
-void __cdecl CCTriggerAudioVolume::DefineSaveStruct(Gff4::Template *templ, void *registry)
+void __cdecl CCTriggerAudioVolume::DefineSaveStruct(void *templ, void *registry)
 {
     CCTriggerAudioReverb::DefineSaveStruct(templ, registry);
-    templ->AddField(0x3eef, Gff4::FieldType(CCSoundObject::SaveTemplate(registry) | 0xc0000000));
+    ((Gff4::Template *)templ)->AddField(0x3eef, Gff4::FieldType(CCSoundObject::SaveTemplate(registry) | 0xc0000000));
 }
 
 // FUNCTION: 0x0079BA40

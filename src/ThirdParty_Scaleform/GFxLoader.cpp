@@ -15,12 +15,12 @@
 #include "gfx/GFxRenderConfig.h"
 class GImageInfoBase;
 
-static __forceinline void ReleaseImage(GImage *image)
+static inline void ReleaseImage(GImage *image)
 {
     image->Release();
 }
 
-static __forceinline void AddImage(GImage *image)
+static inline void AddImage(GImage *image)
 {
     image->AddRef();
 }

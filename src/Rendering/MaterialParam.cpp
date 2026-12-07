@@ -46,7 +46,7 @@ template <class T> bool TemplateShaderParam<T>::Apply(VertexShader *vs, PixelSha
 
 namespace
 {
-__forceinline void CopyRange(const Graphics::MaterialParameterBlock *block, const unsigned short &offset,
+inline void CopyRange(const Graphics::MaterialParameterBlock *block, const unsigned short &offset,
                              const unsigned short &count, const void *data, unsigned int bytes)
 {
     memcpy(reinterpret_cast<void *>((offset << 4) + block->parameterOffset +

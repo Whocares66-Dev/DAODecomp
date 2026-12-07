@@ -127,7 +127,7 @@ void GZLibFileImpl::Reset()
     UserPos = 0;
 }
 
-__forceinline SInt GZLibFileImpl::InflateChunks(int bytes)
+inline SInt GZLibFileImpl::InflateChunks(int bytes)
 {
     for (;;)
     {
@@ -171,12 +171,12 @@ SInt GZLibFileImpl::InflateFromStream(void *dst, int bytes)
     return InflateChunks(bytes);
 }
 
-__forceinline int Min(int a, int b)
+inline int Min(int a, int b)
 {
     return a < b ? a : b;
 }
 
-__forceinline void GZLibFileImpl::SaveBacktrack(UByte *psrc, SInt bytesRead, SInt tailSpace)
+inline void GZLibFileImpl::SaveBacktrack(UByte *psrc, SInt bytesRead, SInt tailSpace)
 {
     int first = Min(tailSpace, bytesRead);
     if (first > 0)

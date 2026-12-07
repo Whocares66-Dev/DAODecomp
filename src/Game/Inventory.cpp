@@ -42,7 +42,7 @@ extern CRules *g_rules;
 
 // out of line in the exe
 
-static __forceinline bool IsPartyInventory(unsigned int owner)
+static inline bool IsPartyInventory(unsigned int owner)
 {
     CCParty *party = g_clientExoApp->GetParty();
     return owner == party->CGameObject_data.Get();
@@ -107,7 +107,7 @@ struct ItemLocationKeySlot
     ItemLocationKey *slot;
 };
 
-static __forceinline void *operator new(size_t, ItemLocationKeySlot dst)
+static inline void *operator new(size_t, ItemLocationKeySlot dst)
 {
     return dst.slot;
 }
@@ -257,7 +257,7 @@ CCItem *Inventory::CraftRecipe(int recipe)
                 {
                     int loaded;
                     {
-                        CResRef ref(name);
+                        ResRef ref(name);
                         loaded = item->LoadTemplate(&ref, false, 0);
                     }
                     if (!loaded)

@@ -38,14 +38,14 @@ struct PathVectorAccess : std::vector<unsigned>
     using std::vector<unsigned>::_Myend;
 };
 
-__forceinline unsigned pathSize(std::vector<unsigned> *path)
+inline unsigned pathSize(std::vector<unsigned> *path)
 {
     return static_cast<PathVectorAccess *>(path)->_Myfirst == 0
                ? 0
                : static_cast<PathVectorAccess *>(path)->_Mylast - static_cast<PathVectorAccess *>(path)->_Myfirst;
 }
 
-__forceinline unsigned pathCapacity(std::vector<unsigned> *path)
+inline unsigned pathCapacity(std::vector<unsigned> *path)
 {
     return static_cast<PathVectorAccess *>(path)->_Myfirst == 0
                ? 0
@@ -136,7 +136,7 @@ template <class T> struct VectorAccess : std::vector<T>
 
 } // namespace Pathfinding
 
-__forceinline unsigned clampCost(float cost)
+inline unsigned clampCost(float cost)
 {
     unsigned value = (unsigned)(cost * 2.0);
     if (value >= 4096)

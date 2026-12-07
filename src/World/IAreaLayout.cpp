@@ -56,7 +56,7 @@ template <> Map<int, int>::Tree::iterator Map<int, int>::Tree::find(const int &)
 // The rooms' element, or the static default past the end, as the layout's
 // members read it inline (the address library's
 // FixedArray<IRoomLayout*>::s_default 0x00C326EC)
-__forceinline IRoomLayout **RoomSlot(FixedArray<IRoomLayout *> &rooms, unsigned int i)
+inline IRoomLayout **RoomSlot(FixedArray<IRoomLayout *> &rooms, unsigned int i)
 {
     if (i >= rooms.count)
         return &FixedArray<IRoomLayout *>::s_default;
@@ -79,14 +79,14 @@ void GetRoomResourceSizes(int mode, ECBase::ECString *name, bool layoutChunk, in
 
 }
 
-static __forceinline IRoomLayout *&RoomRef(FixedArray<IRoomLayout *> &rooms, unsigned int i)
+static inline IRoomLayout *&RoomRef(FixedArray<IRoomLayout *> &rooms, unsigned int i)
 {
     if (i >= rooms.count)
         return FixedArray<IRoomLayout *>::s_default;
     return static_cast<IRoomLayout **>(rooms.data)[i];
 }
 
-static __forceinline Graphics::IBaseObject *CreateSkydome(const ECBase::ECString &modelName,
+static inline Graphics::IBaseObject *CreateSkydome(const ECBase::ECString &modelName,
                                                           const ECBase::ECString &objectName)
 {
     GraphicsStructures::GraphicsStructuresManager *manager = GraphicsStructures::GraphicsStructuresManager::Get();
@@ -108,7 +108,7 @@ typedef ResourceMap::_Mybase ResourceTree;
 
 int __cdecl rand();
 
-static __forceinline void Accumulate(float *dest, double value)
+static inline void Accumulate(float *dest, double value)
 {
     value += *dest;
     *dest = static_cast<float>(value);
@@ -179,7 +179,7 @@ inline __declspec(noinline) Math::CollisionOutputParameter *__cdecl std::_Copy_o
 
 namespace ECBase
 {
-template <> __forceinline void ECDynArrayResizeDefault(std::vector<Math::CollisionOutputParameter> &v, unsigned int n)
+template <> inline void ECDynArrayResizeDefault(std::vector<Math::CollisionOutputParameter> &v, unsigned int n)
 {
     v.resize(n);
 }
@@ -693,21 +693,21 @@ static __forceinline unsigned char ReadByteField(Gff4::StructReader &reader, uns
     return reader.ReadByte(field, &value);
 }
 
-static __forceinline unsigned int ReadDwordField(Gff4::StructReader &reader, unsigned int id)
+static inline unsigned int ReadDwordField(Gff4::StructReader &reader, unsigned int id)
 {
     unsigned int value = 0;
     Gff4::Field *field = reader.GetTemplateView().FindFieldById(id);
     return reader.ReadDword(field, &value);
 }
 
-static __forceinline float ReadFloatField(Gff4::StructReader &reader, unsigned int id)
+static inline float ReadFloatField(Gff4::StructReader &reader, unsigned int id)
 {
     float value = 0.0f;
     Gff4::Field *field = reader.GetTemplateView().FindFieldById(id);
     return reader.ReadFloat(field, &value);
 }
 
-static __forceinline float ReadFloatId(Gff4::StructReader &reader, unsigned int id)
+static inline float ReadFloatId(Gff4::StructReader &reader, unsigned int id)
 {
     float value = 0.0f;
     return reader.ReadFloatById(id, &value);
@@ -925,7 +925,7 @@ inline Math::CollisionOutputParameter *__cdecl std::_Copy_backward_opt<
 
 // The out-of-range hit of a raycast's result array (0x00BF9CB0; read inline,
 // like ECDynArray's default)
-__forceinline Math::CollisionOutputParameter &HitAt(ECBase::ECDynArray<Math::CollisionOutputParameter> &hits,
+inline Math::CollisionOutputParameter &HitAt(ECBase::ECDynArray<Math::CollisionOutputParameter> &hits,
                                                     unsigned int i)
 {
     if (i < hits.InlineSize())

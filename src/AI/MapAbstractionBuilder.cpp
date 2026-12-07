@@ -17,7 +17,7 @@ struct CellCoordinates
     int row, column;
 };
 
-static __forceinline CellCoordinates CellPosition(int side, int blockRow, int blockColumn, int cell)
+static inline CellCoordinates CellPosition(int side, int blockRow, int blockColumn, int cell)
 {
     CellCoordinates c;
     c.column = side * blockColumn + cell % side;
@@ -25,7 +25,7 @@ static __forceinline CellCoordinates CellPosition(int side, int blockRow, int bl
     return c;
 }
 
-static __forceinline unsigned char CellKindAt(Grid *grid, CellCoordinates c)
+static inline unsigned char CellKindAt(Grid *grid, CellCoordinates c)
 {
     return grid->CellKind(c.row, c.column);
 }
@@ -681,7 +681,7 @@ typedef std::vector<Block> EntryVec;
 
 } // namespace Pathfinding
 
-template <class T> static __forceinline typename std::vector<T>::size_type CallVectorSize(const std::vector<T> &v)
+template <class T> static inline typename std::vector<T>::size_type CallVectorSize(const std::vector<T> &v)
 {
     __pragma(inline_depth(0)) typename std::vector<T>::size_type n = v.size();
     __pragma(inline_depth()) return n;
@@ -689,19 +689,19 @@ template <class T> static __forceinline typename std::vector<T>::size_type CallV
 
 namespace Pathfinding
 {
-template <class T> __forceinline unsigned int ArraySize(const std::vector<T> &v)
+template <class T> inline unsigned int ArraySize(const std::vector<T> &v)
 {
     return Storage(v).first == 0 ? 0 : (unsigned int)(Storage(v).last - Storage(v).first);
 }
 
-template <class T> __forceinline T &ArrayAt(std::vector<T> &v, unsigned int i)
+template <class T> inline T &ArrayAt(std::vector<T> &v, unsigned int i)
 {
     if (!(i < ArraySize(v)))
         _invalid_parameter_noinfo();
     return Storage(v).first[i];
 }
 
-template <class T> __forceinline void ArrayPop(std::vector<T> &v)
+template <class T> inline void ArrayPop(std::vector<T> &v)
 {
     if (ArraySize(v) != 0)
         --Storage(v).last;

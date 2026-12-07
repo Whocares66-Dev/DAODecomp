@@ -28,7 +28,7 @@ template <> __declspec(noalias) LightPointer &LightPointer::operator=(const Ligh
 
 namespace Renderer
 {
-template <class T> static __forceinline T &AtOrEmpty(std::vector<T> &v, unsigned index)
+template <class T> static inline T &AtOrEmpty(std::vector<T> &v, unsigned index)
 {
     if (index < v.size())
     {
@@ -99,7 +99,7 @@ inline __declspec(noinline) Math::Vector4f *Vector3::Normalized(Math::Vector4f *
     return out;
 }
 
-__forceinline Math::Vector4f SunDirection(float x, float y, float z)
+inline Math::Vector4f SunDirection(float x, float y, float z)
 {
     Math::Vector4f v;
     v.x = x;
@@ -117,12 +117,12 @@ typedef LightVector *(__thiscall *GetLightsFn)(void *);
 
 typedef int(__thiscall *LightFn)(GraphicsStructures::ILight *);
 
-__forceinline int LightType(GraphicsStructures::ILight *p)
+inline int LightType(GraphicsStructures::ILight *p)
 {
     return ((LightFn *)(*(void ***)p))[4](p);
 }
 
-__forceinline int LightDomain(GraphicsStructures::ILight *p)
+inline int LightDomain(GraphicsStructures::ILight *p)
 {
     return ((LightFn *)(*(void ***)p))[5](p);
 }
@@ -209,7 +209,7 @@ extern unsigned int g_multisampleRequest;
 
 extern unsigned int g_multisampleLimit;
 
-static __forceinline Graphics::RenderTarget **BoundSlot(unsigned i)
+static inline Graphics::RenderTarget **BoundSlot(unsigned i)
 {
     if (!(i < Renderer::s_boundTargets.Size()))
     {
@@ -218,7 +218,7 @@ static __forceinline Graphics::RenderTarget **BoundSlot(unsigned i)
     return Renderer::s_boundTargets.Data() + i;
 }
 
-static __forceinline void InitializeClearColor(Renderer::ClearColor &color)
+static inline void InitializeClearColor(Renderer::ClearColor &color)
 {
     color.r = 0.0f;
     color.g = 0.0f;
@@ -481,7 +481,7 @@ template <> Renderer::LightReference *ECBase::ECDynArray<Renderer::LightReferenc
 
 // Keep the request header's original string layout isolated from the STL.
 
-template <class T> static __forceinline void AddUnique(ECBase::ECDynArray<T> *entries, const T &value)
+template <class T> static inline void AddUnique(ECBase::ECDynArray<T> *entries, const T &value)
 {
     if (entries->IndexOf(value) == -1)
         entries->push_back(value);

@@ -5,6 +5,7 @@
 // (tools/tu_restore.py).
 
 #include "PCH/ResourcesPCH.h"
+#include "ResRef.h"
 #include "dao_vc8_intrin.h"
 #include "CResGFF.h"
 #include "IdMap.h"
@@ -632,7 +633,7 @@ int CResGFF::GetList(unsigned int *outList, unsigned int *structHandle, char *la
     return 0;
 }
 
-static __forceinline unsigned int Count(unsigned int *handle, CResGFF *self, void **bytes)
+static inline unsigned int Count(unsigned int *handle, CResGFF *self, void **bytes)
 {
     if (handle)
     {
@@ -822,7 +823,7 @@ float CResGFF::ReadFieldFLOAT(unsigned int *structHandle, char *label, int *succ
 }
 
 // FUNCTION: 0x00A37130
-ResRef CResGFF::ReadFieldCResRef(void *structRef_, char *label, int *success, const CResRef &defaultValue)
+ResRef CResGFF::ReadFieldCResRef(void *structRef_, char *label, int *success, const ResRef &defaultValue)
 {
     unsigned int *structRef = static_cast<unsigned int *>(structRef_);
     if (structRef == 0 || label == 0)
@@ -861,7 +862,7 @@ ResRef CResGFF::ReadFieldCResRef(void *structRef_, char *label, int *success, co
         return ResRef((const char *)(p + 1), data.length);
     }
 copy:
-    return *reinterpret_cast<const ResRef *>(&defaultValue);
+    return defaultValue;
 }
 
 // From src/Resources/0x00A371F0_CResGFF_ReadFieldCExoString.cpp
@@ -1271,7 +1272,7 @@ extern const unsigned int DAT_00AF046C;
 const char *CResGFF::s_versionString = "V3.2";
 
 // FUNCTION: 0x00A37AB0
-CResGFF::CResGFF(unsigned short resType, const ECBase::ECString &fileType, ResRef *name)
+CResGFF::CResGFF(unsigned short resType, const ECBase::ECString &fileType, const ResRef *name)
 {
     int zero = 0;
     if (EngineServices::Get() != 0)
@@ -1306,7 +1307,7 @@ CResGFF::CResGFF(unsigned short resType, const ECBase::ECString &fileType, ResRe
     char *tag = fileTypeTag;
     *(unsigned int *)tag = 0x20202020;
     strncpy(tag, fileType.ToNarrow().c_str(), 3);
-    reinterpret_cast<CResRef &>(ref68).CopyLowered(*reinterpret_cast<const CResRef *>(name));
+    ref68.CopyLowered(*name);
     ECBase::ECString base(name->ToCString());
     if (!(char)ECFileAccess::Aliases::Get()->HasExtensionOfThree(&base))
     {

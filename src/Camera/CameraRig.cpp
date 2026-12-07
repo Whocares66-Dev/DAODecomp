@@ -17,7 +17,7 @@
 #include "dao_vc8_intrin.h"
 namespace ECBase
 {
-template <> __forceinline void ECDynArrayResizeDefault(std::vector<Math::CollisionOutputParameter> &v, unsigned int n)
+template <> inline void ECDynArrayResizeDefault(std::vector<Math::CollisionOutputParameter> &v, unsigned int n)
 {
     v.resize(n);
 }
@@ -49,7 +49,7 @@ extern const float kCameraRigSubstepSeconds = 0.015f; // 0x00B107E8
 const float CameraRig::s_defaultLimits[4] = {3.1241369247436523f, 0.017453279346227646f, 10.0f, 5.0f};
 extern const float kCameraRigZero = 0.0f;     // 0x00B10804
 
-static __forceinline float ZeroRawPos(float *raw)
+static inline float ZeroRawPos(float *raw)
 {
     raw[0] = 0.0f;
     raw[1] = 0.0f;
@@ -57,13 +57,13 @@ static __forceinline float ZeroRawPos(float *raw)
     return 0.0f;
 }
 
-static __forceinline Math::Vector4f &CopyPosition(Math::Vector4f &dest, const Math::Vector4f &source)
+static inline Math::Vector4f &CopyPosition(Math::Vector4f &dest, const Math::Vector4f &source)
 {
     dest.v = source.v;
     return dest;
 }
 
-static __forceinline CameraRigBehaviour *&BehaviourAt(ECBase::ECDynArray<CameraRigBehaviour *> &list,
+static inline CameraRigBehaviour *&BehaviourAt(ECBase::ECDynArray<CameraRigBehaviour *> &list,
                                                       unsigned int index)
 {
     if (index < list.size())
@@ -73,7 +73,7 @@ static __forceinline CameraRigBehaviour *&BehaviourAt(ECBase::ECDynArray<CameraR
     return ECBase::ECDynArray<CameraRigBehaviour *>::s_default;
 }
 
-static __forceinline Quaternion &AssignQuaternion(Quaternion &dst, const Quaternion &src)
+static inline Quaternion &AssignQuaternion(Quaternion &dst, const Quaternion &src)
 {
     dst.x = src.x;
     dst.y = src.y;
@@ -805,13 +805,13 @@ float *CameraRig::GetOrbitPlace(float *out)
     return out;
 }
 
-static __forceinline float PullInLength(__m128 v, Math::Vector4f &t)
+static inline float PullInLength(__m128 v, Math::Vector4f &t)
 {
     *(__m128 *)&t = v;
     return sqrtf(t.x * t.x + t.y * t.y + t.z * t.z);
 }
 
-static __forceinline void ScaleYZ(float *dst, const float *src, float s)
+static inline void ScaleYZ(float *dst, const float *src, float s)
 {
     dst[0] = src[0] * s;
     dst[1] = s * src[1];
@@ -1111,7 +1111,7 @@ CameraRig::~CameraRig()
     ReleaseAllBehaviours();
 }
 
-static __forceinline float ApproachFadeTarget(float current, float target, float step)
+static inline float ApproachFadeTarget(float current, float target, float step)
 {
     if (target < current)
         return target < current - step ? current - step : target;

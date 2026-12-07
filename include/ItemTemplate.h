@@ -8,6 +8,7 @@
 // when the template has it. Nothing in the exe creates an ItemTemplate or reads
 // a member through one, so it declares no data and has no size.
 #include "CResRef.h"
+#include "ResRef.h"
 #include "ECBase/ECString.h"
 
 class ItemTemplate
@@ -15,7 +16,7 @@ class ItemTemplate
   public:
     // Plain ret. Argument roles from the field names it reads and the order the
     // outputs are written.
-    static void __cdecl ReadDisplay(const CResRef &resourceName, ECBase::ECString *name, ECBase::ECString *icon,
+    static void __cdecl ReadDisplay(const ResRef &resourceName, ECBase::ECString *name, ECBase::ECString *icon,
                                     ECBase::ECString *description,
                                     int *abilityId); // 0x007532E0
 };

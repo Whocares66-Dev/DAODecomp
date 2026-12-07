@@ -170,12 +170,12 @@ static __forceinline void ApplyCategory(CategoryData *cat, const float *gain, co
 
 } // namespace EclipsePrivate
 
-static __forceinline bool ShouldAppendNewline(ECBase::ECString *outText, unsigned lines)
+static inline bool ShouldAppendNewline(ECBase::ECString *outText, unsigned lines)
 {
     return outText->length() / 100 > lines;
 }
 
-static __forceinline bool FmodSucceeded(int result)
+static inline bool FmodSucceeded(int result)
 {
     return result == FMOD_OK;
 }
@@ -211,7 +211,7 @@ template std::vector<void *>::vector(std::vector<void *>::size_type);
 
 extern template void std::vector<void *>::push_back(void *const &);
 
-__forceinline void Normalize(ECBase::ECString &path, const ECBase::ECString &from, const ECBase::ECString &to)
+inline void Normalize(ECBase::ECString &path, const ECBase::ECString &from, const ECBase::ECString &to)
 {
     path.ReplaceAll(const_cast<ECBase::ECString *>(&from), const_cast<ECBase::ECString *>(&to));
 }

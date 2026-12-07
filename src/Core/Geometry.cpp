@@ -14,13 +14,13 @@
 
 template <> Math::Vector4f FixedArray<Math::Vector4f>::s_default(0.0f, 0.0f, 0.0f, 0.0f);
 
-static __forceinline float LenSq2D(const __m128 &v)
+static inline float LenSq2D(const __m128 &v)
 {
     float dz = 0.0f;
     return v.m128_f32[0] * v.m128_f32[0] + v.m128_f32[1] * v.m128_f32[1] + dz * dz;
 }
 
-static __forceinline float Dot3(const Vector3f &a, const Vector3f &b, float offsetZ)
+static inline float Dot3(const Vector3f &a, const Vector3f &b, float offsetZ)
 {
     return a.y * b.y + a.x * b.x + offsetZ * b.z;
 }
@@ -38,7 +38,7 @@ bool SegmentIntersection2D(const Vec2f *p0, const Vec2f *p1, const Vec2f *q0, co
 
 }
 
-static __forceinline float Dot3(const Math::Vector4f &offset, const __m128 &direction, float offsetZ)
+static inline float Dot3(const Math::Vector4f &offset, const __m128 &direction, float offsetZ)
 {
     return offset.y * direction.m128_f32[1] + offset.x * direction.m128_f32[0] + offsetZ * direction.m128_f32[2];
 }
@@ -237,7 +237,7 @@ int Geometry::WithinRadius2D(const Math::Vector4f *a, float ra, const Math::Vect
 }
 
 // Which side of the edge start->end the point lies on (2D cross product).
-static __forceinline double SideOfEdge(const Math::Vector4f &point, const Math::Vector4f &start,
+static inline double SideOfEdge(const Math::Vector4f &point, const Math::Vector4f &start,
                                        const Math::Vector4f &end)
 {
     double first = end.y - start.y;

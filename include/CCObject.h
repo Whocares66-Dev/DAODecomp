@@ -10,6 +10,7 @@
 #include "SmartData/ExternalStorage.h"
 #include "TlkString.h"
 #include "Quaternion.h"
+#include "CResRef.h"
 #include "ResRef.h"
 #include "ScriptVariableTable.h"
 #include "Core/ListQueue.h"

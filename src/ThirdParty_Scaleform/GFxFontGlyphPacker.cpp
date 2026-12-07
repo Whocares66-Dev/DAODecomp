@@ -169,7 +169,7 @@ GFxFontGlyphPacker::GFxFontGlyphPacker(GFxFontPackParams *params, GFxImageCreato
 }
 
 #pragma inline_depth(0)
-static __forceinline void AddPackerRect(GRectPacker &packer, unsigned w, unsigned h, unsigned id)
+static inline void AddPackerRect(GRectPacker &packer, unsigned w, unsigned h, unsigned id)
 {
     packer.AddRect(w, h, id);
 }

@@ -111,12 +111,12 @@ static __forceinline void SetReturnValue(GuiMovie *movie, const GFxValue &value)
     movie->GetMovieView()->SetExternalInterfaceRetVal(value);
 }
 
-static __forceinline unsigned int GetObjectId(const GFxValue &arg)
+static inline unsigned int GetObjectId(const GFxValue &arg)
 {
     return (unsigned int)arg.GetNumber();
 }
 
-static __forceinline AbilityInstance *ResolveAbilityInstance(const SmartData::TokenPath &path)
+static inline AbilityInstance *ResolveAbilityInstance(const SmartData::TokenPath &path)
 {
     return static_cast<AbilityInstance *>(SmartData::TokenManager::Get()->ResolvePath(path, 0));
 }

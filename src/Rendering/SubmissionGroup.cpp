@@ -12,14 +12,14 @@
 // them conflicts with the queue program's matched string and array
 // declarations.
 
-__forceinline int Renderer::SubmissionGroup::SizeOf() const
+inline int Renderer::SubmissionGroup::SizeOf() const
 {
     return _Myfirst == 0 ? 0 : ((char *)_Mylast - (char *)_Myfirst) >> 2;
 }
 
 int __cdecl _wcsicmp(const wchar_t *, const wchar_t *);
 
-static __forceinline Renderer::ExclusionDirective **Data(std::vector<Renderer::ExclusionDirective *> &v)
+static inline Renderer::ExclusionDirective **Data(std::vector<Renderer::ExclusionDirective *> &v)
 {
     if (v.size() != 0)
         return &*v.begin();

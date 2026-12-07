@@ -14,7 +14,7 @@ unsigned int MeshParticleRandomSeed;
 
 }
 
-__forceinline float Dot(const Math::Vector4f &a, const Math::Vector4f &b)
+inline float Dot(const Math::Vector4f &a, const Math::Vector4f &b)
 {
     return a.y * b.y + a.x * b.x + a.z * b.z;
 }
@@ -23,19 +23,19 @@ extern const float DAT_00AFDD34;
 
 extern const double g_particleGravity;
 
-static __forceinline Vector3 *AsVector3(Math::Vector4f &v)
+static inline Vector3 *AsVector3(Math::Vector4f &v)
 {
     return reinterpret_cast<Vector3 *>(&v);
 }
 
-static __forceinline __m128 AddVectors(const Math::Vector4f &a, const Math::Vector4f &b)
+static inline __m128 AddVectors(const Math::Vector4f &a, const Math::Vector4f &b)
 {
     __m128 result = _mm_load_ps(&a.x);
     result = _mm_add_ps(result, b.v);
     return result;
 }
 
-static __forceinline float VectorLength(const Math::Vector4f &v)
+static inline float VectorLength(const Math::Vector4f &v)
 {
     double y = v.y;
     double x = v.x;
@@ -43,13 +43,13 @@ static __forceinline float VectorLength(const Math::Vector4f &v)
     return sqrtf(float(x * x + y * y + z * z));
 }
 
-static __forceinline const __m128 &RotateParticleVector(Math::Vector4f &out, const Quaternion &rotation,
+static inline const __m128 &RotateParticleVector(Math::Vector4f &out, const Quaternion &rotation,
                                                         Math::Vector4f &vector)
 {
     return *reinterpret_cast<const __m128 *>(Quaternion::RotateVector(AsVector3(out), &rotation, AsVector3(vector)));
 }
 
-static __forceinline Math::Vector4f ScaleXYZVal(const Math::Vector4f &v, float scale)
+static inline Math::Vector4f ScaleXYZVal(const Math::Vector4f &v, float scale)
 {
     Math::Vector4f out;
     out.x = v.x * scale;
@@ -208,7 +208,7 @@ void GraphicsStructures::MeshParticle::GetOrientation(float *outQuat, const floa
 }
 
 // The component pointers preserve the x87 operand load order.
-static __forceinline Math::Vector4f FirstSpreadAxis(const Math::Vector4f &direction, const Math::Vector4f &velocity,
+static inline Math::Vector4f FirstSpreadAxis(const Math::Vector4f &direction, const Math::Vector4f &velocity,
                                                     const float *directionZ, const float *velocityY,
                                                     const float *velocityZ)
 {
@@ -219,7 +219,7 @@ static __forceinline Math::Vector4f FirstSpreadAxis(const Math::Vector4f &direct
     return Math::Vector4f(axis.v);
 }
 
-static __forceinline Math::Vector4f CrossSpreadAxis(const Math::Vector4f &velocity, const Math::Vector4f &axis)
+static inline Math::Vector4f CrossSpreadAxis(const Math::Vector4f &velocity, const Math::Vector4f &axis)
 {
     Math::Vector4f cross;
     cross.x = velocity.y * axis.z - velocity.z * axis.y;

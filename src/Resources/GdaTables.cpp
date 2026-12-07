@@ -21,13 +21,13 @@ typedef PoolHash::_Myvec PoolHashBuckets;
 template __declspec(noinline) void PoolHashBuckets::_Construct_n(size_type, const value_type &);
 typedef stdext::_Hmap_traits<ECBase::ECString, AreaIdList *, PoolHash::key_compare, PoolHash::allocator_type, false>
     PoolHashTraits;
-template <> __forceinline PoolHashTraits::_Hmap_traits(const key_compare &)
+template <> inline PoolHashTraits::_Hmap_traits(const key_compare &)
 {
 }
 typedef StringMap<int, ECBase::ECString>::Map::_Mybase AnimIdHash;
 typedef stdext::_Hmap_traits<ECBase::ECString, int, AnimIdHash::key_compare, AnimIdHash::allocator_type, false>
     AnimIdHashTraits;
-template <> __forceinline AnimIdHashTraits::_Hmap_traits(const key_compare &) : comp()
+template <> inline AnimIdHashTraits::_Hmap_traits(const key_compare &) : comp()
 {
 }
 
@@ -296,7 +296,7 @@ void GdaTables::ClearAnimNames()
     }
 }
 
-static __forceinline bool ContainsAnimationName(const int &key)
+static inline bool ContainsAnimationName(const int &key)
 {
     return g_rules != 0 && GdaTables::s_animNameById.Contains(key);
 }

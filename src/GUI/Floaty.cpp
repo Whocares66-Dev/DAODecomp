@@ -28,7 +28,7 @@ template <> __declspec(noinline) std::basic_string<wchar_t>::~basic_string();
 
 // The exe pushes these IDs through the pointer-element push_back; the objects are the unsigned/int arrays
 // FloatyLayer reads (same layout).
-template <class P, class T> static __forceinline void PushAsPointer(ECBase::ECDynArray<T> &a, const T &value)
+template <class P, class T> static inline void PushAsPointer(ECBase::ECDynArray<T> &a, const T &value)
 {
     reinterpret_cast<ECBase::ECDynArray<P> &>(a).push_back(reinterpret_cast<P const &>(value));
 }
@@ -522,7 +522,7 @@ void DebugWorldSpaceTextFloaty::Update(float dt)
     }
 }
 
-static __forceinline float PropTotal(CCCreatureStats *st, unsigned int id)
+static inline float PropTotal(CCCreatureStats *st, unsigned int id)
 {
     CreatureProperties &p = st->properties;
     if (id < 1000 && id < p.InlineSize() && p[id])
@@ -537,7 +537,7 @@ static __forceinline float PropTotal(CCCreatureStats *st, unsigned int id)
     return 0.0f;
 }
 
-static __forceinline float PropCurrent(CCCreatureStats *st, unsigned int id)
+static inline float PropCurrent(CCCreatureStats *st, unsigned int id)
 {
     CreatureProperties &p = st->properties;
     if (id < 1000 && id < p.InlineSize() && p[id])

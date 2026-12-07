@@ -10,27 +10,27 @@
 #include "Geometry.h"
 #include "Math/Vector3.h"
 
-static __forceinline Math::Vector4f LineSum(const Math::Vector4f &a, const Math::Vector4f &b)
+static inline Math::Vector4f LineSum(const Math::Vector4f &a, const Math::Vector4f &b)
 {
     return Math::Vector4f(_mm_add_ps(a.v, b.v));
 }
 
-static __forceinline Math::Vector4f LineDifference(const Math::Vector4f &a, const Math::Vector4f &b)
+static inline Math::Vector4f LineDifference(const Math::Vector4f &a, const Math::Vector4f &b)
 {
     return Math::Vector4f(_mm_sub_ps(a.v, b.v));
 }
 
-static __forceinline float SquareLineComponent(float value)
+static inline float SquareLineComponent(float value)
 {
     return value * value;
 }
 
-static __forceinline float LineDot(const Math::Vector4f &a, const Math::Vector4f &b)
+static inline float LineDot(const Math::Vector4f &a, const Math::Vector4f &b)
 {
     return a.y * b.y + a.x * b.x + a.z * b.z;
 }
 
-static __forceinline float LineLengthSquared(const Math::Vector4f &v)
+static inline float LineLengthSquared(const Math::Vector4f &v)
 {
     return SquareLineComponent(v.y) + SquareLineComponent(v.x) + SquareLineComponent(v.z);
 }
@@ -38,23 +38,23 @@ static __forceinline float LineLengthSquared(const Math::Vector4f &v)
 #include <xmmintrin.h>
 #include "dao_vc8_intrin.h"
 
-static __forceinline float Dot3(const Vector3f &a, const Vector3f &b, float offsetZ)
+static inline float Dot3(const Vector3f &a, const Vector3f &b, float offsetZ)
 {
     return a.y * b.y + b.x * a.x + offsetZ * b.z;
 }
 
-static __forceinline float Dot3(const Math::Vector4f &offset, const __m128 &direction, float offsetZ)
+static inline float Dot3(const Math::Vector4f &offset, const __m128 &direction, float offsetZ)
 {
     return offset.y * direction.m128_f32[1] + offset.x * direction.m128_f32[0] + offsetZ * direction.m128_f32[2];
 }
 
 // A free add: the member operator+ changes the order NearestPointOnSegment loads its two subtractions in.
-static __forceinline Vector3f Sum(const Vector3f &a, const Vector3f &b)
+static inline Vector3f Sum(const Vector3f &a, const Vector3f &b)
 {
     return Vector3f(_mm_add_ps(a.simd, b.simd));
 }
 
-static __forceinline float Square(float v)
+static inline float Square(float v)
 {
     return v * v;
 }
@@ -64,7 +64,7 @@ static __forceinline float LengthSquared(const Vector3f &v)
     return Square(v.y) + Square(v.x) + Square(v.z);
 }
 
-static __forceinline float Range(float &t, const double &hi, const double &lo)
+static inline float Range(float &t, const double &hi, const double &lo)
 {
     if (hi < t)
         t = static_cast<float>(hi);

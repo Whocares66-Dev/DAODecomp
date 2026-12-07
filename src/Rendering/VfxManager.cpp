@@ -27,22 +27,22 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 
 extern "C" unsigned long __stdcall GetTickCount();
 
-static __forceinline unsigned int EffectOwner(CCVisualEffect *effect)
+static inline unsigned int EffectOwner(CCVisualEffect *effect)
 {
     return effect->owner;
 }
 
-static __forceinline unsigned int EffectCrustTarget(CCVisualEffect *effect)
+static inline unsigned int EffectCrustTarget(CCVisualEffect *effect)
 {
     return effect->crustTarget;
 }
 
-static __forceinline unsigned char EffectCrustBound(CCVisualEffect *effect)
+static inline unsigned char EffectCrustBound(CCVisualEffect *effect)
 {
     return effect->crustBound;
 }
 
-static __forceinline int EffectPhase(const CCVisualEffect *effect)
+static inline int EffectPhase(const CCVisualEffect *effect)
 {
     int phase;
     memcpy(&phase, &effect->phase, sizeof(phase));
@@ -57,7 +57,7 @@ namespace Graphics { class IBaseObject; }
 class CGameEffect;
 class CCObject;
 
-static __forceinline unsigned int EffectKey(const VisualEffectParams &params)
+static inline unsigned int EffectKey(const VisualEffectParams &params)
 {
     return params.f0;
 }

@@ -79,19 +79,19 @@ struct TemplateName
 
 // The public handle exposes only the destructor slot; traversal goes through
 // the implementation interface.
-__forceinline bool IteratorValid(const ItemIteratorHandle &it)
+inline bool IteratorValid(const ItemIteratorHandle &it)
 {
     ItemIteratorImpl *handle = it.handle;
     return handle && handle->IsValidBool();
 }
 
-__forceinline CCItem *IteratorCurrent(const ItemIteratorHandle &it)
+inline CCItem *IteratorCurrent(const ItemIteratorHandle &it)
 {
     ItemIteratorImpl *handle = it.handle;
     return handle ? handle->Current() : 0;
 }
 
-__forceinline void IteratorNext(const ItemIteratorHandle &it)
+inline void IteratorNext(const ItemIteratorHandle &it)
 {
     ItemIteratorImpl *handle = it.handle;
     if (handle)
@@ -128,7 +128,7 @@ __forceinline void AppendList(ECBase::ECDynArray<unsigned int> &vec, unsigned in
     }
 }
 
-__forceinline unsigned int ReadDword(Gff4::BlockRef *block, unsigned int id, unsigned int value)
+inline unsigned int ReadDword(Gff4::BlockRef *block, unsigned int id, unsigned int value)
 {
     return block->GetRawDword(id, &value);
 }
@@ -157,7 +157,7 @@ __forceinline void Append(ECBase::ECDynArray<unsigned int> &vec, const unsigned 
 
 } // namespace
 
-__forceinline void AppendItem(ECBase::ECDynArray<CCItem *> &vec, CCItem *const &value)
+inline void AppendItem(ECBase::ECDynArray<CCItem *> &vec, CCItem *const &value)
 {
     unsigned int size = vec.RawFirst() == 0 ? 0 : vec.RawLast() - vec.RawFirst();
     unsigned int cap = vec.RawFirst() == 0 ? 0 : vec.capacity();
@@ -184,7 +184,7 @@ __forceinline void AppendItem(ECBase::ECDynArray<CCItem *> &vec, CCItem *const &
 #include "Gff4/Template.h"
 #include "ListItemLocation.h"
 
-static __forceinline void AddField(Gff4::Template *builder, unsigned int id, unsigned int value)
+static inline void AddField(Gff4::Template *builder, unsigned int id, unsigned int value)
 {
     builder->AddField(id, Gff4::FieldType(value));
 }
@@ -216,7 +216,7 @@ void *CloseStoreMessage::Create()
 
 // From src/Messaging/0x007EB0C0_BuyItemMessage_GetType.cpp
 // FUNCTION: 0x007EB0C0
-Messages::ClassInfo *BuyItemMessage::GetType() const
+void *BuyItemMessage::GetType() const
 {
     if ((BuyItemMessage::GetType::s_guard & 1) == 0)
     {
@@ -254,7 +254,7 @@ void *BuyItemMessage::GetName()
 
 // From src/Messaging/0x007EB200_SellItemMessage_GetType.cpp
 // FUNCTION: 0x007EB200
-Messages::ClassInfo *SellItemMessage::GetType() const
+void *SellItemMessage::GetType() const
 {
     if ((GetType::s_guard & 1) == 0)
     {
@@ -302,7 +302,7 @@ void SellItemMessage::Read(Messages::DataStream *input)
 inline DAO_IMPLEMENT_CLASS_INFO(Store, SmartData::SmartObject::StaticClassInfo());
 
 // FUNCTION: 0x007EB3A0
-int Store::LoadTemplate(ResRef *resref, bool skipItems, int unused)
+int Store::LoadTemplate(const ResRef *resref, bool skipItems, int unused)
 {
     CExoGFF *gff = new CExoGFF(resref, 0x803);
     if (gff->loaded == 0)
@@ -324,9 +324,9 @@ int Store::LoadTemplate(ResRef *resref, bool skipItems, int unused)
 }
 
 // FUNCTION: 0x007EB4E0
-char *Store::FindItemByTag(ECBase::ECString *tag)
+void *Store::FindItemByTag(void *tag)
 {
-    return inventory.Get()->FindByTag(*tag);
+    return inventory.Get()->FindByTag(*(const ECBase::ECString *)tag);
 }
 
 // FUNCTION: 0x007EB500
@@ -407,7 +407,7 @@ unsigned int Store::LoadFromAreaStruct(CResGFF *gff, unsigned int *structHandle,
     {
         InventoryFlagsGuard guard(2);
         void *defaultValue = 0;
-        CResRef templateRef(blockRef->GetStringById(Gff4::FieldId::TemplateResRef,
+        ResRef templateRef(blockRef->GetStringById(Gff4::FieldId::TemplateResRef,
                                                     *reinterpret_cast<const ECBase::ECString *>(&defaultValue)));
         result = LoadTemplate(&templateRef, true, 0);
         if (result != 0)
@@ -415,8 +415,7 @@ unsigned int Store::LoadFromAreaStruct(CResGFF *gff, unsigned int *structHandle,
     }
     else
     {
-        CResRef defaultRef;
-        defaultRef.FromCString("");
+        ResRef defaultRef("");
         ResRef templateRef = gff->ReadFieldCResRef(structHandle, "TemplateResRef", &result, defaultRef);
         if (result != 0)
         {

@@ -17,13 +17,13 @@ typedef SmartData::Attribute<unsigned int, ObjectIDMemberLookup, SmartData::Inte
                              SmartData::ObserverNotification>
     SelectedCharAttribute;
 
-static __forceinline void ClearRecordToken(const ECBase::ECString &name)
+static inline void ClearRecordToken(const ECBase::ECString &name)
 {
     SmartData::TokenManager *tm = SmartData::TokenManager::Get();
     tm->ClearObject(tm->tokens.GetMemberId((void *)&name));
 }
 
-static __forceinline void RegisterRecordAttribute(SmartData::IAttribute *attributes, SmartData::IAttribute *member,
+static inline void RegisterRecordAttribute(SmartData::IAttribute *attributes, SmartData::IAttribute *member,
                                                   const ECBase::ECString &name)
 {
     unsigned int hash = Crc32Wide(name.c_str(), name.size());

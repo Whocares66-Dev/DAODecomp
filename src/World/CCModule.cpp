@@ -25,6 +25,7 @@ template <> void ECBase::ECDynArray<unsigned int>::RemoveValue(const unsigned in
 #include "AIMaster.h"
 #include "SharedCharacterStage.h"
 #include "CResRef.h"
+#include "ResRef.h"
 #include "Resources.h"
 #include "CScriptEvent.h"
 #include "CVirtualMachine.h"
@@ -246,7 +247,7 @@ void CCModule::DropAreaList()
 
 // From src/World/0x005FE170_CCModule_CreateAreaList.cpp
 // FUNCTION: 0x005FE170
-void CCModule::CreateAreaList(ResRef *name)
+void CCModule::CreateAreaList(const ResRef *name)
 {
     if (areaList == 0)
     {
@@ -285,7 +286,7 @@ void CCModule::GetDebugString(ECBase::ECString *out)
 
 // From src/Resources/0x005FE2E0_CResIFO_CResIFO.cpp
 // FUNCTION: 0x005FE2E0
-CResIFO::CResIFO(ResRef *arg) : CResGFF(0x7de, L"IFO ", arg)
+CResIFO::CResIFO(const ResRef *arg) : CResGFF(0x7de, L"IFO ", arg)
 {
     strncpy((char *)this + 0x58, "IFO ", 4);
 }
@@ -369,7 +370,7 @@ unsigned short ReadUInt16At(unsigned char *base, int offset);
 
 namespace GraphicsStructures
 {
-void *__cdecl ReadMatrix4x4(float *out, unsigned char *base, int offset);
+void *__cdecl ReadMatrix4x4(void *out, unsigned char *base, int offset);
 
 }
 
@@ -378,7 +379,7 @@ namespace Gff4
 // FUNCTION: 0x005FE6A0
 inline __declspec(noinline) void *CopyVector3(void *out, void *file, unsigned int offset)
 {
-    float *src = (float *)(static_cast<Block *>(file)->data + offset);
+    float *src = (float *)(static_cast<char *>(static_cast<Block *>(file)->data) + offset);
     float *dst = (float *)out;
     dst[0] = src[0];
     dst[1] = src[1];
@@ -420,7 +421,7 @@ void CCModule::RunEventScript(CScriptEvent *ev, ECBase::ECString *script, bool f
 
 static __forceinline CResRef *AsCResRef(ResRef &resRef)
 {
-    return reinterpret_cast<CResRef *>(&resRef);
+    return &resRef;
 }
 
 // From src/World/0x005FE8A0_CCModule_FindEventListener.cpp
@@ -752,7 +753,7 @@ void CCModule::ReleaseResources()
 
 // From src/Resources/0x005FF7A0_Gff4_BlockRef_ReadVector3ById.cpp
 // FUNCTION: 0x005FF7A0
-Math::Vector4f *Gff4::BlockRef::ReadVector3ById(Math::Vector4f *out, unsigned int label, float *defaultValue)
+void *Gff4::BlockRef::ReadVector3ById(void *out, unsigned int label, void *defaultValue)
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
@@ -764,7 +765,7 @@ Math::Vector4f *Gff4::BlockRef::ReadVector3ById(Math::Vector4f *out, unsigned in
         return out;
     }
     float *o = (float *)out;
-    float *d = defaultValue;
+    float *d = (float *)defaultValue;
     o[0] = d[0];
     o[1] = d[1];
     o[2] = d[2];
@@ -814,12 +815,12 @@ bool CCModule::ReadFromSave()
             v.x = 0.0f;
             v.y = 0.0f;
             v.z = 0.0f;
-            arrival.position = *saveStruct.ReadVector3ById(
+            arrival.position = *(Math::Vector4f *)saveStruct.ReadVector3ById(
                 &Math::Vector4f(), Gff4::FieldId::CampaignCIFEntryPosition, &v);
             v.x = 1.0f;
             v.y = 0.0f;
             v.z = 0.0f;
-            arrival.facing = *saveStruct.ReadVector3ById(
+            arrival.facing = *(Math::Vector4f *)saveStruct.ReadVector3ById(
                 &Math::Vector4f(), Gff4::FieldId::CampaignCIFEntryOrientation, &v);
             if (!saveStruct.IsFieldUnset(Gff4::FieldId::SavegameCreatureTimeBeforeDecay))
             {
@@ -856,11 +857,11 @@ bool CCModule::ReadFromSave()
 // FUNCTION: 0x005FFD50
 void CCModule::UnregisterEventListener(void *listener, int eventId)
 {
-    char *pvVar1 = FindEventListener(eventId);
+    void *pvVar1 = FindEventListener(eventId);
     if (pvVar1 != 0)
     {
         eventId = (int)listener;
-        reinterpret_cast<ECBase::ECDynArray<unsigned int> *>(pvVar1 + 4)
+        reinterpret_cast<ECBase::ECDynArray<unsigned int> *>((char *)pvVar1 + 4)
             ->RemoveValue(reinterpret_cast<const unsigned int &>(eventId));
     }
 }
@@ -1089,12 +1090,12 @@ int CCModule::LoadModuleIFO()
     }
 
     AsCResRef(startMovie)
-        ->CopyLowered((const CResRef &)ReadFieldCResRef(&root, "Mod_StartMovie", &success, CResRef("")));
+        ->CopyLowered(ReadFieldCResRef(&root, "Mod_StartMovie", &success, ResRef("")));
     ECBase::ECString modTag = ReadFieldCExoString(&root, "Mod_Tag", &success, L"");
     tag = modTag.ToIdentifier();
     AsCResRef(arrival.areaResRef)
-        ->CopyLowered((const CResRef &)ReadFieldCResRef(&root, "Mod_Entry_ArLst", &success, CResRef("")));
-    ResRef entryArea = ReadFieldCResRef(&root, "Mod_Entry_Area", &success, CResRef(""));
+        ->CopyLowered(ReadFieldCResRef(&root, "Mod_Entry_ArLst", &success, ResRef("")));
+    ResRef entryArea = ReadFieldCResRef(&root, "Mod_Entry_Area", &success, ResRef(""));
     entryArea.ToString(&arrival.areaTag);
 
     arrival.position.x = ReadFieldFLOAT(&root, "Mod_Entry_X", &success, 0.0f);
@@ -1125,10 +1126,10 @@ int CCModule::LoadModuleIFO()
         ReadListener(this, new EventListener, element);
     }
 
-    variableTable.ReadFromGff3((CResGFF *)this, &root, 1, false);
-    ResRef entryScript = ReadFieldCResRef(&root, "Mod_Entry_Script", &success, CResRef(""));
+    variableTable.ReadFromGff3((CResGFF *)this, (unsigned int)&root, 1, false);
+    ResRef entryScript = ReadFieldCResRef(&root, "Mod_Entry_Script", &success, ResRef(""));
     entryScript.ToString(&eventScriptName);
-    ResRef entryClientScript = ReadFieldCResRef(&root, "Mod_Entry_Client_Script", &success, CResRef(""));
+    ResRef entryClientScript = ReadFieldCResRef(&root, "Mod_Entry_Client_Script", &success, ResRef(""));
     entryClientScript.ToString(&clientEventScriptName);
 
     GetList(&list, &root, "Mod_CacheNSSList");
@@ -1136,7 +1137,7 @@ int CCModule::LoadModuleIFO()
     for (int k = 0; k < (int)GetListCount(&list); ++k)
     {
         GetListElement((unsigned *)&eventStruct, &list.handle, k);
-        ReadFieldCResRef((unsigned *)&eventStruct, "ResRef", &success, CResRef("")).ToString(&script);
+        ReadFieldCResRef((unsigned *)&eventStruct, "ResRef", &success, ResRef("")).ToString(&script);
         CVirtualMachine *vm = g_pVirtualMachine;
         ScriptCache *scriptCache = vm->scriptCache;
         scriptCache->Preload(&script);
@@ -1174,13 +1175,13 @@ int CCModule::SetNamedSlot(ECBase::ECString *a, int b)
 }
 
 // FUNCTION: 0x00602780
-void CCModule::PreloadCifResources(ECBase::ECString *name)
+void CCModule::PreloadCifResources(void *name)
 {
     ECBase::ECDynArray<ECBase::ECString> unused;
     if (EclipseGame::Get())
     {
         ECBase::ECDynArray<ECBase::ECString> names;
-        EclipseGame::Get()->GetAddInManager()->CollectEnabledAddInNames(*name, 1, names);
+        EclipseGame::Get()->GetAddInManager()->CollectEnabledAddInNames(*(ECBase::ECString *)name, 1, names);
         unsigned i = 0;
         while (i < names.size())
         {
@@ -1199,7 +1200,7 @@ void CCModule::PreloadCifResources(ECBase::ECString *name)
             ECBase::ECDynArray<ECBase::ECString> offers;
             OnlineFeatures *online = EclipseGame::Get()->GetOnlineFeatures();
             OfferManager *manager = online->offerMgr;
-            manager->GetAddInUidsForModule(name, true, &offers);
+            manager->GetAddInUidsForModule((ECBase::ECString *)name, true, &offers);
             for (unsigned i = 0; i < offers.size(); ++i)
             {
                 Resources r;
@@ -1226,8 +1227,8 @@ struct ReloadModelLocals
     int pad[3];
     Quaternion orientation;
     ECBase::ECDynArray<GraphicsStructures::Object *> ids;
-    ECBase::ECString *key;
-    ReloadModelLocals(ECBase::ECString *p) : ids((key = p, 0))
+    void *key;
+    ReloadModelLocals(void *p) : ids((key = p, 0))
     {
     }
     ~ReloadModelLocals()
@@ -1237,7 +1238,7 @@ struct ReloadModelLocals
 
 // From src/Resources/0x00602B70_ECResMan_ReloadModelInstances.cpp
 // FUNCTION: 0x00602B70
-unsigned char __stdcall ECResMan::ReloadModelInstances(ECBase::ECString *resource)
+unsigned char __stdcall ECResMan::ReloadModelInstances(void *resource)
 {
     ReloadModelLocals ctx(resource);
     if (!GraphicsStructures::GraphicsStructuresManager::Get()->FindObjectsByModelName(resource, &ctx.ids))
@@ -1270,13 +1271,14 @@ unsigned char __stdcall ECResMan::ReloadModelInstances(ECBase::ECString *resourc
         obj = reinterpret_cast<Graphics::IBaseObject *>(*entry);
         pos = obj->GetPlace();
         CopyOrientation(col, obj->GetOrientation());
-        name = *obj->slot02();
+        name = *static_cast<const ECBase::ECString *>(obj->slot02());
         if (scene)
             scene->RemoveObject(obj, false);
         GraphicsStructures::GraphicsStructuresManager::Get()->UnregisterObject(obj);
         delete obj;
-        Graphics::IBaseObject *n = GraphicsStructures::GraphicsStructuresManager::Get()->CreateObjectFromArgs(ctx.key, &name, -1, -1, 0,
-                                                                                       &g_emptyString, &g_emptyString);
+        Graphics::IBaseObject *n = static_cast<Graphics::IBaseObject *>(
+            GraphicsStructures::GraphicsStructuresManager::Get()->CreateObjectFromArgs(ctx.key, &name, -1, -1, 0,
+                                                                                       &g_emptyString, &g_emptyString));
         if (n)
         {
             n->SetPlace(&pos);
@@ -1338,7 +1340,7 @@ void CCModule::OpenCampaignCif(const ECBase::ECString &name)
         res.Release();
         res = Resources::FindNoWait(local2c, DAT_00AF0468);
     }
-    PreloadCifResources(&name);
+    PreloadCifResources((void *)&name);
 }
 
 // This call site passes the module in ECX. The shared implementation uses only
@@ -1515,7 +1517,7 @@ inline int CGameObject::ReadFields(CResGFF *gff, unsigned int *gffStruct, unsign
 // From src/World/0x00604410_CCModule_CCModule.cpp
 // FUNCTION: 0x00604410
 CCModule::CCModule(ECBase::ECString n)
-    : CGameObject(DAT_00B593FA, -1), CResIFO(static_cast<ResRef *>(CResRef("CAMPAIGN"))), hasCampaignCif(false),
+    : CGameObject(DAT_00B593FA, -1), CResIFO(&ResRef("CAMPAIGN")), hasCampaignCif(false),
       eventListeners(0), tagIndex(0), extraEventScriptNames(0), unk278(0), areaMap(-1), addInAreaMaps(0),
       unk30C(0, 0, 0), areaListReader(0, 0, 0, 0), unk32C(0), unk33C(-1), linkedMiniMaps(0), cifs(0), worldMap(0),
       journal(0), armyControl(0), field_0x498(0)
@@ -1568,7 +1570,7 @@ static __forceinline unsigned int ListCount(const Gff4::ListReader &list)
     return list.first ? *list.first : 0;
 }
 
-static __forceinline char * ImageAddressOf(Gff4::FileHeader *header)
+static __forceinline unsigned int ImageAddressOf(Gff4::FileHeader *header)
 {
     return reinterpret_cast<unsigned int>(header);
 }
@@ -1653,18 +1655,18 @@ void CCModule::ReadCifAreaLists()
             continue;
         Gff4::StructReader root;
         image.GetRootStructReader(&root);
-        CResRef eventScript(root.ReadWStringById(Gff4::FieldId::CampaignCIFEntryScript, ECBase::ECString()));
+        ResRef eventScript(root.ReadWStringById(Gff4::FieldId::CampaignCIFEntryScript, ECBase::ECString()));
         if (eventScript.IsNotEmpty())
         {
             ECBase::ECString name;
-            static_cast<ResRef *>(eventScript)->ToString(&name);
+            eventScript.ToString(&name);
             extraEventScriptNames.push_back(name);
         }
-        CResRef clientScript(root.ReadWStringById(Gff4::FieldId::CampaignCIFEntryClientScript, ECBase::ECString()));
+        ResRef clientScript(root.ReadWStringById(Gff4::FieldId::CampaignCIFEntryClientScript, ECBase::ECString()));
         if (clientScript.IsNotEmpty())
         {
             ECBase::ECString name;
-            static_cast<ResRef *>(clientScript)->ToString(&name);
+            clientScript.ToString(&name);
             unk278.push_back(name);
         }
         Gff4::StructReader area =
@@ -1784,10 +1786,10 @@ void CCModule::LoadCampaignCif()
     ReadScriptVariablesFromCifs();
     variableTable.ReadFromListField17000(&root, 1, false);
 
-    CResRef eventName(root.ReadWStringById(0x42d0, ECBase::ECString()));
-    static_cast<ResRef *>(eventName)->ToString(&eventScriptName);
-    CResRef clientEventName(root.ReadWStringById(0x42d1, ECBase::ECString()));
-    static_cast<ResRef *>(clientEventName)->ToString(&clientEventScriptName);
+    ResRef eventName(root.ReadWStringById(0x42d0, ECBase::ECString()));
+    eventName.ToString(&eventScriptName);
+    ResRef clientEventName(root.ReadWStringById(0x42d1, ECBase::ECString()));
+    clientEventName.ToString(&clientEventScriptName);
     if (idInfo)
     {
         ::operator delete(idInfo);
@@ -1955,7 +1957,7 @@ ItemPossessor *CGameObject::GetItemContainer()
     return 0;
 }
 
-unsigned char CGameObject::LoadPlacementFromStruct(Gff4::StructReader *, int)
+unsigned char CGameObject::LoadPlacementFromStruct(void *, int)
 {
     return true;
 }

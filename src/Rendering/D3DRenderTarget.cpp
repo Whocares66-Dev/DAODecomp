@@ -272,7 +272,7 @@ void D3DDriver::D3DRenderTarget::CreateCubeFaceTarget(IDirect3DDevice9 *device)
     colorSurface = surface;
 }
 
-static __forceinline IDirect3DDevice9 *GetD3DDevice(D3DDriver::D3DGraphicsDriver *driver)
+static inline IDirect3DDevice9 *GetD3DDevice(D3DDriver::D3DGraphicsDriver *driver)
 {
     return driver->device;
 }

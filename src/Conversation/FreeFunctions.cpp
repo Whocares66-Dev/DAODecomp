@@ -11,7 +11,7 @@
 
 int __cdecl rand();
 
-static __forceinline void Accumulate(float *dest, double value)
+static inline void Accumulate(float *dest, double value)
 {
     value += *dest;
     *dest = static_cast<float>(value);

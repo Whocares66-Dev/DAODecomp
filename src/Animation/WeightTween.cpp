@@ -1,7 +1,7 @@
 #include "PCH/AnimationPCH.h"
 #include "Animation/WeightTween.h"
 
-__forceinline float Abs(float x)
+inline float Abs(float x)
 {
     return (float)fabs(x);
 }

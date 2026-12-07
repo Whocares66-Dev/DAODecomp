@@ -57,14 +57,14 @@ static __forceinline float ClampLean(float value, float minimum, float maximum)
     return LEAN_MAX(minimum, LEAN_MIN(maximum, value));
 }
 
-static __forceinline float DotDirection(const Math::Vector4f &heading, const Math::Vector4f &direction)
+static inline float DotDirection(const Math::Vector4f &heading, const Math::Vector4f &direction)
 {
     // Preserve VC8's x87 component load order.
     const volatile float &directionX = direction.x;
     return float(directionX * heading.x + direction.y * heading.y + direction.z * heading.z);
 }
 
-static __forceinline __m128 CrossDirection(const Math::Vector4f &direction, const Math::Vector4f &heading)
+static inline __m128 CrossDirection(const Math::Vector4f &direction, const Math::Vector4f &heading)
 {
     Math::Vector4f cross;
     const volatile float &directionY = direction.y;

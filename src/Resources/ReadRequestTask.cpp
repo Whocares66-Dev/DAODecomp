@@ -45,7 +45,7 @@ inline PoolScope::~PoolScope()
 
 namespace ECResMan
 {
-__forceinline void ReleaseReadRequestTask(ReadRequestTask *task)
+inline void ReleaseReadRequestTask(ReadRequestTask *task)
 {
     ReadRequestTask *self = task;
     ReadRequestTask::s_taskPool.Release(&self);
@@ -60,7 +60,7 @@ template <> void std::vector<void *>::push_back(void *const &);
 
 template __declspec(noinline) void std::vector<ECResMan::ReadRequestTask *>::resize(size_type);
 
-static __forceinline ECResMan::ReadRequestTask **InlineAt(ECBase::ECDynArray<ECResMan::ReadRequestTask *> &arr,
+static inline ECResMan::ReadRequestTask **InlineAt(ECBase::ECDynArray<ECResMan::ReadRequestTask *> &arr,
                                                           unsigned int n)
 {
     if (n < arr.InlineSize())

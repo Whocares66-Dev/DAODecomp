@@ -21,7 +21,6 @@
 #include "Gff4/BlockRef.h"
 #include "Gff4/RootedFile.h"
 #include "Gff4/Template.h"
-class Command;
 
 class CVirtualMachineScript;
 
@@ -44,7 +43,7 @@ inline Container12::~Container12()
     reinterpret_cast<PooledList *>(this)->~PooledList();
 }
 
-__forceinline AIEventList::~AIEventList()
+inline AIEventList::~AIEventList()
 {
 }
 
@@ -61,13 +60,13 @@ extern "C" void __cdecl _invalid_parameter_noinfo();
 extern CClientExoApp *g_clientExoApp;
 
 // FUNCTION: 0x0064A500
-int AIMaster::StartCommand(CCObject *object, Command *command)
+int AIMaster::StartCommand(void *object, void *command)
 {
     return commandHandler->Start(object, command);
 }
 
 // FUNCTION: 0x0064A510
-int AIMaster::EndCommand(CCObject *object, Command *command, int result, int extra)
+int AIMaster::EndCommand(void *object, void *command, int result, int extra)
 {
     return commandHandler->End(object, command, result, extra);
 }
@@ -164,7 +163,7 @@ inline __declspec(noinline) void *AIEventList::PopFront()
 }
 
 // FUNCTION: 0x0064A630
-int AIMaster::AddEventNow(int param_1, int param_2, int param_3, int param_4, int param_5, CVirtualMachineScript *param_6)
+int AIMaster::AddEventNow(int param_1, int param_2, int param_3, int param_4, int param_5, void *param_6)
 {
     CAIEvent *node = new CAIEvent();
     node->dueDay = param_1;
@@ -197,7 +196,7 @@ int AIMaster::AddEventNow(int param_1, int param_2, int param_3, int param_4, in
 }
 
 // FUNCTION: 0x0064A740
-int AIMaster::AddEventLater(int day, int time, int param_3, int param_4, int param_5, CVirtualMachineScript *param_6)
+int AIMaster::AddEventLater(int day, int time, int param_3, int param_4, int param_5, void *param_6)
 {
     int inserted;
     CAIEvent *node = new CAIEvent();
@@ -450,7 +449,7 @@ void AIMaster::ClearEvents()
 
 // From src/AI/0x0064ACE0_AIMaster_AddEventDeltaTime.cpp
 // FUNCTION: 0x0064ACE0
-int AIMaster::AddEventDeltaTime(int days, int ms, int a3, int a4, int a5, CVirtualMachineScript *a6)
+int AIMaster::AddEventDeltaTime(int days, int ms, int a3, int a4, int a5, void *a6)
 {
     int outMs;
     int outDay;
@@ -469,7 +468,7 @@ int AIMaster::AddEventDeltaTime(int days, int ms, int a3, int a4, int a5, CVirtu
     return 0;
 }
 
-static __forceinline CAIEvent *InitNewEvent(CAIEvent *ev, ObjectId callerId, ObjectId targetId, int kind)
+static inline CAIEvent *InitNewEvent(CAIEvent *ev, ObjectId callerId, ObjectId targetId, int kind)
 {
     volatile CAIEvent *fields = ev;
     fields->dueDay = 0;
@@ -480,14 +479,14 @@ static __forceinline CAIEvent *InitNewEvent(CAIEvent *ev, ObjectId callerId, Obj
     return ev;
 }
 
-static __forceinline void SendNewEvent(AIMaster *self, CAIEvent *ev, CVirtualMachineScript *data)
+static inline void SendNewEvent(AIMaster *self, CAIEvent *ev, void *data)
 {
     ev->data = data;
     self->ProcessEvent(&ev);
 }
 
 // FUNCTION: 0x0064AD80
-int AIMaster::DeliverNow(ObjectId callerId, ObjectId targetId, int kind, CVirtualMachineScript *data)
+int AIMaster::DeliverNow(ObjectId callerId, ObjectId targetId, int kind, void *data)
 {
     SendNewEvent(this, InitNewEvent(new CAIEvent(), callerId, targetId, kind), data);
     return 1;
@@ -576,10 +575,10 @@ void AIMaster::UpdateObjects()
     }
     bool unlimited = g_clientExoApp->GetGameMode() == 9;
     Update(!unlimited);
-    CCArea *area = g_clientExoApp->GetControlledCreatureArea();
+    void *area = g_clientExoApp->GetControlledCreatureArea();
     if (area != 0)
     {
-        area->RebuildCreatureTree();
+        ((CCArea *)area)->RebuildCreatureTree();
     }
     int first;
     int carry = 0;
@@ -654,9 +653,9 @@ int AIMaster::LevelList::Remove(unsigned int objectId)
 }
 
 // FUNCTION: 0x0064B240
-int AIMaster::ClearAILevel(CCObject *object)
+int AIMaster::ClearAILevel(void *object)
 {
-    CCObject *obj = object;
+    CCObject *obj = (CCObject *)object;
     unsigned int level = obj->aiLevel;
     if (level <= 4)
     {
@@ -714,7 +713,7 @@ int AIMaster::SetAILevel(CCObject *object, unsigned int level)
     return r;
 }
 
-static __forceinline void AddTemplateField(Gff4::Template &t, unsigned int id, unsigned int type)
+static inline void AddTemplateField(Gff4::Template &t, unsigned int id, unsigned int type)
 {
     t.AddField(id, Gff4::FieldType(type));
 }
@@ -754,15 +753,15 @@ struct CreatureIdIterator
 {
     const void *container;
     unsigned int *ptr;
-    __forceinline CreatureIdIterator(unsigned int *p, const void *v) : ptr(p), container(v)
+    inline CreatureIdIterator(unsigned int *p, const void *v) : ptr(p), container(v)
     {
     }
-    __forceinline CreatureIdIterator &operator+=(int n)
+    inline CreatureIdIterator &operator+=(int n)
     {
         ptr += n;
         return *this;
     }
-    __forceinline CreatureIdIterator operator+(int n) const
+    inline CreatureIdIterator operator+(int n) const
     {
         CreatureIdIterator t = *this;
         return t += n;
@@ -771,7 +770,7 @@ struct CreatureIdIterator
 
 } // namespace
 
-static __forceinline unsigned int &CreatureIdAt(ECBase::ECDynArray<unsigned int> *v, unsigned int i)
+static inline unsigned int &CreatureIdAt(ECBase::ECDynArray<unsigned int> *v, unsigned int i)
 {
     if (i < v->InlineSize())
     {

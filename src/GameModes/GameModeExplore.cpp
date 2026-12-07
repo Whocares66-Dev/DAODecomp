@@ -199,7 +199,7 @@ inline Vector3 *Vector3::Normalized(Vector3 *__restrict out, const Vector3 *v)
     return out;
 }
 
-static __forceinline bool InputIsDown(Input *input, int key)
+static inline bool InputIsDown(Input *input, int key)
 {
     return input->IsDown(&key);
 }
@@ -208,12 +208,12 @@ static __forceinline bool InputIsDown(Input *input, int key)
 #define INPUT_AXIS_PAIR(inputPtr, outPtr, keyVal)                                                                      \
     ((inputPtr)->AxisPair((outPtr), &const_cast<int &>(static_cast<const int &>(keyVal))))
 
-static __forceinline bool IsCursorOverGUI(IGUISystem *gui)
+static inline bool IsCursorOverGUI(IGUISystem *gui)
 {
     return gui->MouseOverInterface();
 }
 
-static __forceinline bool IsCameraAboveRoofCutoffBool(CameraControllerExplore *cam)
+static inline bool IsCameraAboveRoofCutoffBool(CameraControllerExplore *cam)
 {
     return cam->IsCameraAboveRoofCutoff();
 }
@@ -224,47 +224,47 @@ static __forceinline bool IsObjectActive(CCObject *obj)
     return eh->IsActive() != 0;
 }
 
-static __forceinline bool IsObjectPickable(CCObject *obj)
+static inline bool IsObjectPickable(CCObject *obj)
 {
     return obj->IsPickable();
 }
 
 template __declspec(noinline) CCCreature *&ECBase::ECDynArray<CCCreature *>::operator[](unsigned int);
 
-static __forceinline CCCreature *&SelAt(ECBase::ECDynArray<CCCreature *> &v, unsigned int i)
+static inline CCCreature *&SelAt(ECBase::ECDynArray<CCCreature *> &v, unsigned int i)
 {
     if (i < v.InlineSize())
         return v.RawFirst()[i];
     return ECBase::ECDynArray<CCCreature *>::s_default;
 }
 
-static __forceinline bool IsObjectUsableNow(CCObject *obj)
+static inline bool IsObjectUsableNow(CCObject *obj)
 {
     return obj->IsUsableNow();
 }
 
-static __forceinline void SetGuiCursor(IGUISystem *gui, const ECBase::ECString &name)
+static inline void SetGuiCursor(IGUISystem *gui, const ECBase::ECString &name)
 {
     gui->SetCursor(const_cast<ECBase::ECString *>(&name));
 }
 
-static __forceinline void DisplayGuiStatus(IGUISystem *gui, const ECBase::ECString &msg, unsigned int colour)
+static inline void DisplayGuiStatus(IGUISystem *gui, const ECBase::ECString &msg, unsigned int colour)
 {
     gui->DisplayStatusMessage(const_cast<ECBase::ECString *>(&msg), colour);
 }
 
-static __forceinline void RemoveNamedMember(SmartData::IAttribute *attr, const ECBase::ECString &name)
+static inline void RemoveNamedMember(SmartData::IAttribute *attr, const ECBase::ECString &name)
 {
     attr->RemoveMember(attr->GetMemberId(const_cast<ECBase::ECString *>(&name)));
 }
 
-static __forceinline void ClearToken(const ECBase::ECString &name)
+static inline void ClearToken(const ECBase::ECString &name)
 {
     SmartData::TokenManager *tm = SmartData::TokenManager::Get();
     tm->ClearObject(((SmartData::IAttribute *)&tm->tokens)->GetMemberId(const_cast<ECBase::ECString *>(&name)));
 }
 
-template <class O> static __forceinline void RegisterTokenObject(const ECBase::ECString &name, O *object)
+template <class O> static inline void RegisterTokenObject(const ECBase::ECString &name, O *object)
 {
     SmartData::TokenManager *tm = SmartData::TokenManager::Get();
     unsigned int h = Crc32Wide((void *)name.c_str(), (int)name.size());
@@ -272,26 +272,26 @@ template <class O> static __forceinline void RegisterTokenObject(const ECBase::E
     ((SmartData::IAttribute *)&tm->tokens)->SetMemberName(const_cast<ECBase::ECString *>(&name), h);
 }
 
-static __forceinline void RegisterNamedMember(SmartData::IAttribute *attr, const ECBase::ECString &name, void *member)
+static inline void RegisterNamedMember(SmartData::IAttribute *attr, const ECBase::ECString &name, void *member)
 {
     unsigned int h = Crc32Wide((void *)name.c_str(), (int)name.size());
     attr->AddMember(h, member);
     attr->SetMemberName(const_cast<ECBase::ECString *>(&name), h);
 }
 
-template <class T> static __forceinline void RegisterMessageText(const ECBase::ECString &name)
+template <class T> static inline void RegisterMessageText(const ECBase::ECString &name)
 {
     MessageFactoryRegistry::Get()->RegisterText<T>(name);
 }
 
-static __forceinline void ActivateInputMode(int slotIndex, const ECBase::ECString &name)
+static inline void ActivateInputMode(int slotIndex, const ECBase::ECString &name)
 {
     int slot = slotIndex;
     InputModes::Get()->Activate(&slot, name);
 }
 
 // The slot and the name as the caller's temporaries (the name built first).
-static __forceinline void ActivateInputModeTemp(const int &slot, const ECBase::ECString &name)
+static inline void ActivateInputModeTemp(const int &slot, const ECBase::ECString &name)
 {
     InputModes::Get()->Activate(const_cast<int *>(&slot), name);
 }
@@ -302,34 +302,34 @@ static __forceinline void ActivateInputModeLocal(const ECBase::ECString &name)
     ActivateInputModeTemp(2, name);
 }
 
-static __forceinline void DeactivateInputMode(int slotIndex, const ECBase::ECString &name)
+static inline void DeactivateInputMode(int slotIndex, const ECBase::ECString &name)
 {
     int slot = slotIndex;
     InputModes::Get()->Deactivate(&slot, name);
 }
 
-static __forceinline void PushInputMode(const ECBase::ECString &name)
+static inline void PushInputMode(const ECBase::ECString &name)
 {
     InputModes::Get()->Push(&name);
 }
 
-static __forceinline void PopInputMode(const ECBase::ECString &name)
+static inline void PopInputMode(const ECBase::ECString &name)
 {
     InputModes::Get()->Pop(name);
 }
 
-static __forceinline bool IsGlowKeyDown()
+static inline bool IsGlowKeyDown()
 {
     int key = 0x2c;
     return Input::Get()->IsDown(&key);
 }
 
-static __forceinline int MinInt(int a, int b)
+static inline int MinInt(int a, int b)
 {
     return a < b ? a : b;
 }
 
-static __forceinline int MaxInt(int a, int b)
+static inline int MaxInt(int a, int b)
 {
     return a > b ? a : b;
 }
@@ -412,7 +412,7 @@ inline void *operator new(size_t, Gff4::TemplateView *storage)
     return storage;
 }
 
-template <> __forceinline ECBase::ECDynArray<Math::CollisionOutputParameter>::~ECDynArray()
+template <> inline ECBase::ECDynArray<Math::CollisionOutputParameter>::~ECDynArray()
 {
 }
 
@@ -904,7 +904,7 @@ int GameModeExplore::IsInTargetingMode()
 }
 
 // The key that shows the selection rings while held (virtual key 0x3a); the key code is passed by address.
-static __forceinline bool SelectionRingKeyDown()
+static inline bool SelectionRingKeyDown()
 {
     int key = 0x3a;
     return Input::Get()->IsDown(&key);
@@ -2015,7 +2015,7 @@ void GameModeExplore::UpdateInteractionMarkers()
     }
 }
 
-static __forceinline unsigned int *ClearGlowAt(ECBase::ECDynArray<unsigned int> *arr, unsigned int index)
+static inline unsigned int *ClearGlowAt(ECBase::ECDynArray<unsigned int> *arr, unsigned int index)
 {
     if (arr->RawFirst() != 0)
     {
@@ -2194,7 +2194,7 @@ inline AutoLevelUpMessage::AutoLevelUpMessage(int id) : value(id)
 {
 }
 
-static __forceinline SmartData::SmartObject *FindTokenObject(const ECBase::ECString &name)
+static inline SmartData::SmartObject *FindTokenObject(const ECBase::ECString &name)
 {
     SmartData::TokenManager *manager = SmartData::TokenManager::Get();
     return manager->GetObject(manager->tokens.GetMemberId(const_cast<ECBase::ECString *>(&name)));
@@ -3807,7 +3807,7 @@ extern ECBase::ECString g_partyPickerName;
 
 extern ECBase::ECString g_emptyString;
 
-static __forceinline unsigned int ObjectIdOf(CCObject *object)
+static inline unsigned int ObjectIdOf(CCObject *object)
 {
     return object->CGameObject_data.Get();
 }

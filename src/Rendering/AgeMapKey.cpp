@@ -89,7 +89,7 @@ namespace GraphicsStructures
 
 } // namespace GraphicsStructures
 
-static __forceinline GraphicsStructures::TriangleIndices16 &AtOrDefault(
+static inline GraphicsStructures::TriangleIndices16 &AtOrDefault(
     ECBase::ECDynArray<GraphicsStructures::TriangleIndices16> &a, unsigned int n)
 {
     if (n < a.InlineSize())
@@ -97,7 +97,7 @@ static __forceinline GraphicsStructures::TriangleIndices16 &AtOrDefault(
     return ECBase::ECDynArray<GraphicsStructures::TriangleIndices16>::s_default;
 }
 
-static __forceinline GraphicsStructures::Dependency *&AtOrDefault(
+static inline GraphicsStructures::Dependency *&AtOrDefault(
     ECBase::ECDynArray<GraphicsStructures::Dependency *> &a, unsigned int n)
 {
     if (n < a.InlineSize())
@@ -129,7 +129,7 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 
 namespace GraphicsStructures
 {
-__forceinline bool IsExpired(const Splat &splat)
+inline bool IsExpired(const Splat &splat)
 {
     if (splat.age < 0.0f)
         return true;
@@ -385,7 +385,7 @@ void GraphicsStructures::ObjectNodeEmitter::UpdateDistanceFade(float dt)
 
 // Preserve the out-of-line axis vector accessors used by InitOrientation.
 
-static __forceinline Vector3f ScaleSpawnVector(const Math::Vector4f *v, const float &s)
+static inline Vector3f ScaleSpawnVector(const Math::Vector4f *v, const float &s)
 {
     Vector3f r;
     r.x = s * v->x;
@@ -394,7 +394,7 @@ static __forceinline Vector3f ScaleSpawnVector(const Math::Vector4f *v, const fl
     return r;
 }
 
-static __forceinline unsigned Rand15Spawn(unsigned &s)
+static inline unsigned Rand15Spawn(unsigned &s)
 {
     s = s * 0x343fd + 0x269ec3;
     return (s >> 16) & 0x7fff;
@@ -637,7 +637,7 @@ GraphicsStructures::EmitterRenderData::~EmitterRenderData()
         delete second;
 }
 
-static __forceinline float SplatPercentLifeElapsed(const GraphicsStructures::Splat &particle)
+static inline float SplatPercentLifeElapsed(const GraphicsStructures::Splat &particle)
 {
     double fraction;
     if (particle.inverseLife == -1.0f)
@@ -756,18 +756,18 @@ void GraphicsStructures::ObjectNodeEmitter::RemoveAt(unsigned int index,
 
 namespace
 {
-__forceinline int Random15()
+inline int Random15()
 {
     g_randomState = g_randomState * 0x343fd + 0x269ec3;
     return (g_randomState >> 16) & 0x7fff;
 }
 
-__forceinline Vector3f Add(const Vector3f &a, const Vector3f &b)
+inline Vector3f Add(const Vector3f &a, const Vector3f &b)
 {
     return Vector3f(_mm_add_ps(a.simd, b.simd));
 }
 
-__forceinline Vector3f Negated(const Vector3f &a)
+inline Vector3f Negated(const Vector3f &a)
 {
     float x = -a.x;
     float y = -a.y;
@@ -775,7 +775,7 @@ __forceinline Vector3f Negated(const Vector3f &a)
     return Vector3f(x, y, z);
 }
 
-__forceinline Vector3f Scaled(const Vector3f &axis, float factor)
+inline Vector3f Scaled(const Vector3f &axis, float factor)
 {
     return Vector3f(axis.x * factor, axis.y * factor, axis.z * factor);
 }
@@ -784,7 +784,7 @@ __forceinline Vector3f Scaled(const Vector3f &axis, float factor)
 // columnOrigin and the scaled column step, as in the original frame). The
 // store keeps z, and with it y, in a float temporary until x has been
 // written, which is the order the original stores them in.
-__forceinline Vector3f RayPoint(const Vector3f &p, double dz)
+inline Vector3f RayPoint(const Vector3f &p, double dz)
 {
     float y = p.y;
     float z;
@@ -793,7 +793,7 @@ __forceinline Vector3f RayPoint(const Vector3f &p, double dz)
     return Vector3f(p.x, y, z);
 }
 
-__forceinline Vector3 &CopyVector3(Vector3 &dst, const Vector3 &src)
+inline Vector3 &CopyVector3(Vector3 &dst, const Vector3 &src)
 {
     dst.x = src.x;
     dst.y = src.y;
@@ -801,7 +801,7 @@ __forceinline Vector3 &CopyVector3(Vector3 &dst, const Vector3 &src)
     return dst;
 }
 
-__forceinline void IncludeHeight(float &maximum, float &difference, const Vector3 &center, const Vector3 &neighbor)
+inline void IncludeHeight(float &maximum, float &difference, const Vector3 &center, const Vector3 &neighbor)
 {
     difference = (float)fabs(neighbor.z - center.z);
     if (!(maximum > difference))
@@ -1066,7 +1066,7 @@ namespace ECBase
 // FUNCTION: 0x005419A0 ECBase::ECDynArray<GraphicsStructures::AgeMapKey>::ECDynArray<GraphicsStructures::AgeMapKey>
 // FUNCTION: 0x00541A10 ECBase::ECDynArray<GraphicsStructures::EmitterAttachmentShape>::ECDynArray
 
-template <> __forceinline void ECDynArrayResizeDefault(std::vector<AttachmentShape> &v, unsigned int n)
+template <> inline void ECDynArrayResizeDefault(std::vector<AttachmentShape> &v, unsigned int n)
 {
     v.resize(n);
 }

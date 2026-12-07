@@ -554,7 +554,7 @@ inline void GFxGenericCharacter::Display(GFxDisplayContext &context)
 
 // === FROM GFxGenericCharacter.cpp ===
 
-static __forceinline GFxSprite *GetHitAreaHolder(GFxSprite *sprite)
+static inline GFxSprite *GetHitAreaHolder(GFxSprite *sprite)
 {
     return reinterpret_cast<GFxSprite *const *>(sprite)[0x1C0 / sizeof(GFxSprite *)];
 }

@@ -17,7 +17,7 @@ namespace XMLParser3000 { class XMLNodeBuilder; }
 
 namespace ECBase
 {
-template <> __forceinline void ECDynArrayResizeDefault(std::vector<unsigned short> &v, unsigned int n)
+template <> inline void ECDynArrayResizeDefault(std::vector<unsigned short> &v, unsigned int n)
 {
     v.resize(n);
 }
@@ -325,12 +325,12 @@ void GraphicsStructures::XMLToGff4Converter::ParseFloatsText(const ECBase::ECStr
 
 extern ECBase::ECString g_emptyString;
 
-static __forceinline void SetCollisionFloat(Gff4::FlatRef *ref, unsigned int fieldId, const float &value)
+static inline void SetCollisionFloat(Gff4::FlatRef *ref, unsigned int fieldId, const float &value)
 {
     ref->SetFloatField(ref->GetTemplateView().FindFieldById(fieldId), &value);
 }
 
-static __forceinline void SetCollisionDword(Gff4::FlatRef *ref, unsigned int fieldId, const unsigned int &value)
+static inline void SetCollisionDword(Gff4::FlatRef *ref, unsigned int fieldId, const unsigned int &value)
 {
     ref->SetDwordField(ref->GetTemplateView().FindFieldById(fieldId), &value);
 }

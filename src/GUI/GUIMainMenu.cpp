@@ -13,7 +13,7 @@ Messages::ClassInfo GUIMainMenu::s_classInfo = {-1, 0};
 
 namespace GUI
 {
-static __forceinline Messages::ClassInfo *SceneClassInfo()
+static inline Messages::ClassInfo *SceneClassInfo()
 {
     return static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)();
 }

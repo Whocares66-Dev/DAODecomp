@@ -38,7 +38,7 @@ static __forceinline void RegisterNamedMember(ArmyControl *self, const ECBase::E
     static_cast<SmartData::IAttribute *>(self)->SetMemberName(const_cast<ECBase::ECString *>(&name), h);
 }
 
-static __forceinline void ClearTokenObject(const ECBase::ECString &name)
+static inline void ClearTokenObject(const ECBase::ECString &name)
 {
     SmartData::TokenManager *tm = SmartData::TokenManager::Get();
     unsigned int hash =
@@ -46,7 +46,7 @@ static __forceinline void ClearTokenObject(const ECBase::ECString &name)
     tm->ClearObject(hash);
 }
 
-static __forceinline void AddSaveField(Gff4::Template &t, unsigned int id, unsigned int v)
+static inline void AddSaveField(Gff4::Template &t, unsigned int id, unsigned int v)
 {
     t.AddField(id, Gff4::FieldType(v));
 }
@@ -54,18 +54,18 @@ static __forceinline void AddSaveField(Gff4::Template &t, unsigned int id, unsig
 // The army list as the exe's folded pointer-array bodies see it: the count and
 // the search are the out-of-line <unsigned int> instantiations (0x0067D390,
 // 0x008663A0), one body for every 4-byte element.
-static __forceinline unsigned int ArmyListCount(ECBase::ECDynArray<ArmyInfo *> *list)
+static inline unsigned int ArmyListCount(ECBase::ECDynArray<ArmyInfo *> *list)
 {
     return reinterpret_cast<std::vector<unsigned int> *>(list)->size();
 }
 
-static __forceinline bool ArmyListContains(ECBase::ECDynArray<ArmyInfo *> *list, ArmyInfo **value)
+static inline bool ArmyListContains(ECBase::ECDynArray<ArmyInfo *> *list, ArmyInfo **value)
 {
     return reinterpret_cast<ECBase::ECDynArray<unsigned int> *>(list)->VectorContains(
         *reinterpret_cast<unsigned int *>(value));
 }
 
-static __forceinline unsigned int ArmyListInlineCount(const ECBase::ECDynArray<ArmyInfo *> *list)
+static inline unsigned int ArmyListInlineCount(const ECBase::ECDynArray<ArmyInfo *> *list)
 {
     return list->RawFirst() ? (unsigned int)(list->RawLast() - list->RawFirst()) : 0;
 }
@@ -91,7 +91,7 @@ struct SaveTemplate : Gff4::Template
     }
 };
 
-__forceinline void AddFieldInline(SaveTemplate &local, unsigned int id, unsigned int v)
+inline void AddFieldInline(SaveTemplate &local, unsigned int id, unsigned int v)
 {
     local.get()->AddField(id, Gff4::FieldType(v));
 }
@@ -252,7 +252,7 @@ void ArmyControl::WriteToSave(Gff4::BlockRef *saveStruct)
 
 unsigned int Crc32Wide(const unsigned char *data, int length);
 
-static __forceinline unsigned int RegisterArmyMember(SmartData::IAttribute *object, const ECBase::ECString &name,
+static inline unsigned int RegisterArmyMember(SmartData::IAttribute *object, const ECBase::ECString &name,
                                                      SmartData::IAttribute *member)
 {
     unsigned int key = Crc32Wide(name.c_str(), name.size());

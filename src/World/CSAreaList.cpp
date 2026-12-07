@@ -1,4 +1,5 @@
 #include "PCH/WorldPCH.h"
+#include "ResRef.h"
 #include "ECBase/ECString.h"
 #include "CSAreaList.h"
 #include "CCArea.h"
@@ -49,7 +50,7 @@ template <class T> struct VectorAccess : std::vector<T>
 // FUNCTION: 0x005FE590 ECBase::ECDynArray<CSAreaList::Entry>::At
 
 // FUNCTION: 0x006FA260
-CResLST::CResLST(ResRef *arg) : CResGFF(0x814, L"LST ", arg)
+CResLST::CResLST(const ResRef *arg) : CResGFF(0x814, L"LST ", arg)
 {
     strncpy((char *)this + 0x58, "LST ", 4);
 }
@@ -276,7 +277,7 @@ int CSAreaList::LoadAreas()
         ECBase::ECString::Format(&msg, L"CSAreaList::LoadAreas() Trying to load an already loaded area! %i", id);
         return 0x12;
     }
-    area = new CCArea(reinterpret_cast<CResRef &>((entries.At(buildCursor))->ref), 0, id);
+    area = new CCArea(((Entry *)entries.At(buildCursor))->ref, 0, id);
     if (!area)
         return 0x12;
     if (!area->Load())
@@ -537,8 +538,7 @@ int CSAreaList::ReadAreas(void *)
             {
                 GetListElement(&element, &list, i);
                 entry.id = ReadFieldDWORD(&element, "Area_ID", &ok, -1);
-                CResRef *ref = (CResRef *)&entry.ref;
-                ref->CopyLowered((const CResRef &)ReadFieldCResRef(&element, "Area_Name", &ok, CResRef("")));
+                entry.ref.CopyLowered(ReadFieldCResRef(&element, "Area_Name", &ok, ResRef("")));
                 if (ok)
                     e.push_back(entry);
             }
@@ -558,7 +558,7 @@ int CSAreaList::ReadAreas(void *)
         {
             name = names.PopFront();
             name = name.CheckedSubstring(0u, name.rfind(L'.'));
-            ((CResRef *)&entry.ref)->SetFromWString(name);
+            entry.ref.SetFromWString(name);
             e.push_back(entry);
         }
     }

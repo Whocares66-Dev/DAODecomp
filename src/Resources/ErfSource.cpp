@@ -22,22 +22,22 @@ extern const unsigned char DAT_00AF0460;
 
 template __declspec(noinline) bool std::vector<Resource>::empty() const;
 
-static __forceinline unsigned int GetLength(const Resource *r)
+static inline unsigned int GetLength(const Resource *r)
 {
     return r->length;
 }
 
-static __forceinline unsigned int GetFileSize(const Resource *r)
+static inline unsigned int GetFileSize(const Resource *r)
 {
     return r->fileSize;
 }
 
-static __forceinline void SetLength(Resource *r, unsigned int n)
+static inline void SetLength(Resource *r, unsigned int n)
 {
     r->length = n;
 }
 
-static __forceinline void SetFileSize(Resource *r, unsigned int n)
+static inline void SetFileSize(Resource *r, unsigned int n)
 {
     r->fileSize = n;
 }
@@ -378,22 +378,22 @@ template <>
 std::pair<ECResMan::ResourceMap::iterator, bool> ECResMan::ResourceMap::_Mybase::insert(
     const ECResMan::ResourceMap::value_type &);
 
-static __forceinline bool TryInsert(ECResMan::ResourceMap &map, ECBase::ECString *key, Resource *value)
+static inline bool TryInsert(ECResMan::ResourceMap &map, ECBase::ECString *key, Resource *value)
 {
     return map.insert(ECResMan::ResourceMap::value_type(key, value)).second == 1;
 }
 
-static __forceinline void WriteOffset(Resource *resource, unsigned int value)
+static inline void WriteOffset(Resource *resource, unsigned int value)
 {
     resource->offset = value;
 }
 
-static __forceinline void WriteLength(Resource *resource, unsigned int value)
+static inline void WriteLength(Resource *resource, unsigned int value)
 {
     resource->length = value;
 }
 
-static __forceinline void WriteFileSize(Resource *resource, unsigned int value)
+static inline void WriteFileSize(Resource *resource, unsigned int value)
 {
     resource->fileSize = value;
 }

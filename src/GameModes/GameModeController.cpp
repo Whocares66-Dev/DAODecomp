@@ -94,7 +94,7 @@ typedef ECBase::ECDynArray<GameModeRequest> RequestArray;
 
 extern CClientExoApp *g_clientExoApp; // 0x00C327EC
 
-static __forceinline void PushInputMode(const ECBase::ECString &name)
+static inline void PushInputMode(const ECBase::ECString &name)
 {
     InputModes::Get()->Push(&name);
 }
@@ -105,7 +105,7 @@ inline Messages::Private::MessageHandler::MessageHandler()
 {
 }
 
-static __forceinline void ClearToken(const ECBase::ECString &name)
+static inline void ClearToken(const ECBase::ECString &name)
 {
     SmartData::TokenManager *manager = SmartData::TokenManager::Get();
     SmartData::IAttribute *tokens = &manager->tokens;
@@ -355,7 +355,7 @@ bool GameModeController::HandleMessage(const OpenConsoleMessage &message)
 // From src/GameModes/0x00640250_GameModeController_SetRoofFade.cpp
 // Starts the roof fade from a value towards target (inlined start of the eased
 // value).
-static __forceinline void StartRoofFade(Math::SineFade &fade, const float &from, float target, float length)
+static inline void StartRoofFade(Math::SineFade &fade, const float &from, float target, float length)
 {
     fade.from = from;
     fade.to = target;
@@ -442,7 +442,7 @@ bool GameModeController::HandleMessage(const UserTogglePauseMessage &msg)
 
 // From src/GameModes/0x006403F0_GameModeController_ShowRoofsForScene.cpp
 // Sets the roof fade to a value at once (a zero-length start).
-static __forceinline void SetRoofFadeNow(Math::SineFade &fade, float value)
+static inline void SetRoofFadeNow(Math::SineFade &fade, float value)
 {
     float initial = fade.current;
     fade.from = initial;
@@ -642,7 +642,7 @@ GameModeController::GameModeController(const GameModeController &other)
 // From src/GameModes/0x00641370_GameModeController_GameModeController.cpp
 // The base request's words (mode, the mode it was filed in, force, data) as the
 // constructor stores them, before the queue is built; the queue starts empty.
-static __forceinline unsigned int EmptyQueueAfterBaseRequest(GameModeRequest &request)
+static inline unsigned int EmptyQueueAfterBaseRequest(GameModeRequest &request)
 {
     request.mode = -1;
     request.filedInMode = -1;
@@ -672,22 +672,22 @@ GameModeController::GameModeController()
 
 // The request header still exposes its three scalar fields as an opaque byte
 // array.
-static __forceinline int &RequestMode(GameModeRequest &request)
+static inline int &RequestMode(GameModeRequest &request)
 {
     return request.mode;
 }
 
-static __forceinline int &RequestFiledInMode(GameModeRequest &request)
+static inline int &RequestFiledInMode(GameModeRequest &request)
 {
     return request.filedInMode;
 }
 
-static __forceinline int &RequestForce(GameModeRequest &request)
+static inline int &RequestForce(GameModeRequest &request)
 {
     return request.force;
 }
 
-static __forceinline void InitializeRequest(GameModeRequest &request)
+static inline void InitializeRequest(GameModeRequest &request)
 {
     RequestMode(request) = -1;
     RequestFiledInMode(request) = -1;
@@ -777,7 +777,7 @@ bool GameModeController::HandleMessage(const ::SetGameModeMessage &messageRef)
 // From src/GameModes/0x00641700_GameModeController_ClearRequests.cpp
 // The request's data released and cleared (GameModeRequest::FreeData, inlined
 // here).
-static __forceinline void FreeRequestData(GameModeRequest &request)
+static inline void FreeRequestData(GameModeRequest &request)
 {
     if (request.data)
     {
@@ -808,14 +808,14 @@ SmartData::SmartObject *GameModeController::Clone()
 }
 
 // A game mode's number, read through an inline accessor.
-static __forceinline int ModeNumberOf(const GameMode *mode)
+static inline int ModeNumberOf(const GameMode *mode)
 {
     return mode->modeNumber;
 }
 
 // The switched-to mode, the mode it was requested from and the force flag,
 // stored in that order.
-static __forceinline void SetSwitchFields(GameModeController *self, int mode, int filed, int force)
+static inline void SetSwitchFields(GameModeController *self, int mode, int filed, int force)
 {
     *(volatile int *)&self->currentMode = mode;
     *(volatile int *)&self->requestedFromMode = filed;
@@ -830,7 +830,7 @@ void __cdecl RegisterFactories();
 
 }
 
-static __forceinline void RegisterControllerToken(const ECBase::ECString &name, GameModeController *controller)
+static inline void RegisterControllerToken(const ECBase::ECString &name, GameModeController *controller)
 {
     SmartData::TokenManager *manager = SmartData::TokenManager::Get();
     unsigned hash = Crc32Wide(name.c_str(), name.size());
@@ -838,7 +838,7 @@ static __forceinline void RegisterControllerToken(const ECBase::ECString &name, 
     static_cast<SmartData::IAttribute &>(manager->tokens).SetMemberName(const_cast<ECBase::ECString *>(&name), hash);
 }
 
-static __forceinline void RegisterControllerMember(SmartData::IAttribute &owner, const ECBase::ECString &name,
+static inline void RegisterControllerMember(SmartData::IAttribute &owner, const ECBase::ECString &name,
                                                    void *member)
 {
     unsigned hash = Crc32Wide(name.c_str(), name.size());
@@ -1028,25 +1028,25 @@ bool __cdecl CreateDirectory(const ECBase::ECString &, bool);
 
 extern const ECBase::ECString g_screenshotJpgExtension(L".jpg");
 
-static __forceinline ECBase::ECString &AsECString(const ECBase::ECString &s)
+static inline ECBase::ECString &AsECString(const ECBase::ECString &s)
 {
     return const_cast<ECBase::ECString &>(s);
 }
 
-static __forceinline void SetLocalized(ECFileAccess::ImageTextInfo *info, const LocString &value,
+static inline void SetLocalized(ECFileAccess::ImageTextInfo *info, const LocString &value,
                                        const ECBase::ECString &key)
 {
     ECBase::ECString &dest = info->map[key];
     dest = *const_cast<LocString &>(value).GetText();
 }
 
-static __forceinline void SetText(ECFileAccess::ImageTextInfo *info, const ECBase::ECString &value,
+static inline void SetText(ECFileAccess::ImageTextInfo *info, const ECBase::ECString &value,
                                   const ECBase::ECString &key)
 {
     info->map[key] = value;
 }
 
-static __forceinline const ECBase::ECString &FindAlias(const ECBase::ECString &key)
+static inline const ECBase::ECString &FindAlias(const ECBase::ECString &key)
 {
     return ECFileAccess::Aliases::Get()->Find(key);
 }

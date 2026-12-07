@@ -47,12 +47,12 @@ struct SubmitDriver
 #include <dao_x87.h>
 #include <xmmintrin.h>
 
-static __forceinline float Len2(Vector3 v)
+static inline float Len2(Vector3 v)
 {
     return v.y * v.y + v.x * v.x + v.z * v.z;
 }
 
-__forceinline void Multiply(volatile float &out, const volatile float &a, float b)
+inline void Multiply(volatile float &out, const volatile float &a, float b)
 {
     out = a * b;
 }

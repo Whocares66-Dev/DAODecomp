@@ -78,13 +78,13 @@ typedef Map<unsigned int, Gff4::Block *> BlockMap;
 
 }
 
-static __forceinline unsigned int ReadOffsetAt(Gff4::Block *block, unsigned int key)
+static inline unsigned int ReadOffsetAt(Gff4::Block *block, unsigned int key)
 {
     return block->ReadUint32Checked(key, Gff4::TypeWord(4));
 }
 
 // the template's index, appended when no equal one is there
-static __forceinline unsigned int FindOrAppendTemplate(ECBase::ECDynArray<Gff4::Template> &templates,
+static inline unsigned int FindOrAppendTemplate(ECBase::ECDynArray<Gff4::Template> &templates,
                                                        const Gff4::Template *built)
 {
     unsigned int found = templates.IndexOf(*built);
@@ -96,7 +96,7 @@ static __forceinline unsigned int FindOrAppendTemplate(ECBase::ECDynArray<Gff4::
     return found;
 }
 
-static __forceinline void InitializeField(Gff4::Field &field, unsigned int id, unsigned int type, unsigned int offset)
+static inline void InitializeField(Gff4::Field &field, unsigned int id, unsigned int type, unsigned int offset)
 {
     memset(&field, 0, sizeof(field));
     field.label = id;
@@ -112,22 +112,22 @@ template <class T> struct VectorLayout
     T *end;
 };
 
-static __forceinline unsigned int GetFieldOffset(const Gff4::Field *field)
+static inline unsigned int GetFieldOffset(const Gff4::Field *field)
 {
     return field->offset;
 }
 
-static __forceinline unsigned int GetFieldOffset(const volatile Gff4::Field *field)
+static inline unsigned int GetFieldOffset(const volatile Gff4::Field *field)
 {
     return field->offset;
 }
 
-static __forceinline unsigned int AddOffset(unsigned int a, unsigned int b)
+static inline unsigned int AddOffset(unsigned int a, unsigned int b)
 {
     return a + b;
 }
 
-static __forceinline Gff4::File *PrepareListLayout(Gff4::Block *block, unsigned int &size, unsigned int &padding,
+static inline Gff4::File *PrepareListLayout(Gff4::Block *block, unsigned int &size, unsigned int &padding,
                                                    unsigned int &alignment)
 {
     Gff4::File *file = block->file;
@@ -135,7 +135,7 @@ static __forceinline Gff4::File *PrepareListLayout(Gff4::Block *block, unsigned 
     return file;
 }
 
-static __forceinline void SetStructListRef(Gff4::BlockRef *result, Gff4::Block *block, unsigned int offset,
+static inline void SetStructListRef(Gff4::BlockRef *result, Gff4::Block *block, unsigned int offset,
                                            unsigned int type)
 {
     result->blockOffset = offset;
@@ -145,7 +145,7 @@ static __forceinline void SetStructListRef(Gff4::BlockRef *result, Gff4::Block *
 
 using namespace Gff4;
 
-__forceinline bool IsGff4(const ImageView &view)
+inline bool IsGff4(const ImageView &view)
 {
     return view.data != 0 && view.size > 0x1c && *(const int *)view.data == 0x20464647 &&
            ((const int *)view.data)[1] == 0x302e3456;
@@ -157,12 +157,12 @@ inline __declspec(noinline) void Gff4::Block::WriteUint32(unsigned int offset, c
     *(unsigned int *)((unsigned char *)this->data + offset) = *value;
 }
 
-static __forceinline Gff4::TypeWord ElementType(const unsigned int &bits)
+static inline Gff4::TypeWord ElementType(const unsigned int &bits)
 {
     return Gff4::TypeWord(bits);
 }
 
-static __forceinline Gff4::TypeWord ElementType(const Gff4::TypeWord &list)
+static inline Gff4::TypeWord ElementType(const Gff4::TypeWord &list)
 {
     return Gff4::TypeWord(list.value & 0x7fffffff);
 }
@@ -580,14 +580,14 @@ Gff4::BlockRef *Gff4::BlockRef::GetGenericListElement(BlockRef *out, unsigned in
     return out;
 }
 
-static __forceinline const Gff4::Field *FieldsData(const ECBase::ECDynArray<Gff4::Field> &f)
+static inline const Gff4::Field *FieldsData(const ECBase::ECDynArray<Gff4::Field> &f)
 {
     if (!f.empty())
         return &*f.begin();
     return 0;
 }
 
-static __forceinline Gff4::TemplateView MakeTemplateView(Gff4::Template &entry)
+static inline Gff4::TemplateView MakeTemplateView(Gff4::Template &entry)
 {
     Gff4::TemplateView view;
     const std::vector<Gff4::Field> &v = entry.fields;
@@ -899,7 +899,7 @@ bool Gff4::Block::IsUnset(unsigned int offset, TypeWord typeWord)
     return true;
 }
 
-__forceinline bool Gff4::File::FieldOrder::operator()(const Field &a, const Field &b)
+inline bool Gff4::File::FieldOrder::operator()(const Field &a, const Field &b)
 {
     return file->FieldLess(a, b);
 }
@@ -1076,7 +1076,7 @@ bool Gff4::BlockRef::IsFieldUnset(unsigned int id)
     return true;
 }
 
-static __forceinline Gff4::TypeWord SelectListCountType(Gff4::Block *&selected, Gff4::Block *child)
+static inline Gff4::TypeWord SelectListCountType(Gff4::Block *&selected, Gff4::Block *child)
 {
     selected = child;
     return Gff4::TypeWord(4);
@@ -1302,7 +1302,7 @@ bool Gff4::Block::RemoveChild(unsigned int offset)
     return true;
 }
 
-template <class I> static __forceinline void AssignBlockMapIterator(I &dst, const I &src)
+template <class I> static inline void AssignBlockMapIterator(I &dst, const I &src)
 {
     dst.it = src.it;
     dst.valid = src.valid;
@@ -1371,7 +1371,7 @@ bool Gff4::Block::ResizeData(unsigned int newSize, unsigned int prefix, unsigned
     return true;
 }
 
-static __forceinline bool CheckShiftBounds(unsigned int pos, int delta, unsigned int size, unsigned int &end)
+static inline bool CheckShiftBounds(unsigned int pos, int delta, unsigned int size, unsigned int &end)
 {
     if (pos < size)
     {
@@ -1458,12 +1458,12 @@ enum TypeFlagBit
     ListBit = 31
 };
 
-static __forceinline unsigned char TypeFlag(unsigned int word, TypeFlagBit bit)
+static inline unsigned char TypeFlag(unsigned int word, TypeFlagBit bit)
 {
     return static_cast<unsigned char>(word >> bit) & 1;
 }
 
-static __forceinline unsigned TypeIndex(const Gff4::TypeWord &type)
+static inline unsigned TypeIndex(const Gff4::TypeWord &type)
 {
     return type.value & 0xffff;
 }
@@ -1581,25 +1581,25 @@ bool Gff4::File::ConvertToType(Block *block, File *sourceFile, TypeWord target, 
     return true;
 }
 
-static __forceinline unsigned char IsReferenceValue(unsigned word)
+static inline unsigned char IsReferenceValue(unsigned word)
 {
     return (unsigned char)(word >> 29) & 1;
 }
 
-static __forceinline unsigned char IsGenericValue(unsigned word)
+static inline unsigned char IsGenericValue(unsigned word)
 {
     if (IsReferenceValue(word) && (word & 0xffff) == 0xffff)
         return 1;
     return 0;
 }
 
-static __forceinline const Gff4::Field *FindCorrespondingField(Gff4::TemplateView &view, const Gff4::Field &field)
+static inline const Gff4::Field *FindCorrespondingField(Gff4::TemplateView &view, const Gff4::Field &field)
 {
     unsigned id = field.label;
     return view.FindFieldById(id);
 }
 
-static __forceinline unsigned AddFieldOffset(unsigned base, unsigned offset)
+static inline unsigned AddFieldOffset(unsigned base, unsigned offset)
 {
     unsigned result = base + offset;
     return result;
@@ -1894,7 +1894,7 @@ bool Gff4::RootedFile::Load(const void *volatile image, unsigned int size)
 
 namespace Gff4
 {
-static __forceinline int IsGenericRefWord(const TypeWord &type)
+static inline int IsGenericRefWord(const TypeWord &type)
 {
     bool flag = ((type.value >> 29) & 1) != 0;
     if (flag)
@@ -1906,27 +1906,27 @@ static __forceinline int IsGenericRefWord(const TypeWord &type)
     return 0;
 }
 
-static __forceinline unsigned char IsRefWord(const TypeWord &type)
+static inline unsigned char IsRefWord(const TypeWord &type)
 {
     return (unsigned char)((type.value >> 31) & 1);
 }
 
-static __forceinline unsigned char IsListWord(const TypeWord &type)
+static inline unsigned char IsListWord(const TypeWord &type)
 {
     return (unsigned char)((type.value >> 29) & 1);
 }
 
-static __forceinline TypeWord ReadFieldTypeWord(const Field *field)
+static inline TypeWord ReadFieldTypeWord(const Field *field)
 {
     return TypeWord(field->typeWord);
 }
 
-static __forceinline unsigned ReadFieldOffset(const Field *field, unsigned base)
+static inline unsigned ReadFieldOffset(const Field *field, unsigned base)
 {
     return base + field->offset;
 }
 
-static __forceinline File *ResetChildOut(File *self, Block *&out)
+static inline File *ResetChildOut(File *self, Block *&out)
 {
     out = 0;
     return self;

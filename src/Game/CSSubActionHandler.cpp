@@ -130,7 +130,7 @@ struct __declspec(align(16)) FlyLocation
     {
     }
     int area;
-    __forceinline void Set(const Math::Vector4f &p, const Math::Vector4f &d, int a)
+    inline void Set(const Math::Vector4f &p, const Math::Vector4f &d, int a)
     {
         pos.v = p.v;
         dir.v = d.v;
@@ -238,12 +238,12 @@ static __forceinline void InitializeCombatProgress(CSSubActionHandler *self, CSS
     self->combatAnimPicker.Load(0x68, &firstColumns, &secondColumns, &thirdColumns);
 }
 
-static __forceinline Abilities *AsAbilities(CCCreature *creature)
+static inline Abilities *AsAbilities(CCCreature *creature)
 {
     return reinterpret_cast<Abilities *>(creature);
 }
 
-static __forceinline Math::Vector4f operator-(const Math::Vector4f &a, const Math::Vector4f &b)
+static inline Math::Vector4f operator-(const Math::Vector4f &a, const Math::Vector4f &b)
 {
     Math::Vector4f r;
     r.v = _mm_sub_ps(a.v, b.v);
@@ -272,14 +272,14 @@ inline __declspec(noinline) Vector3 *Vector3::Normalized(Vector3 *__restrict out
     return out;
 }
 
-static __forceinline Math::Vector4f NormalizeSwingVec4(const Math::Vector4f &v)
+static inline Math::Vector4f NormalizeSwingVec4(const Math::Vector4f &v)
 {
     Math::Vector4f r;
     Vector3::Normalized((Vector3 *)&r, (const Vector3 *)&v);
     return r;
 }
 
-static __forceinline Math::Vector4f SubtractPoint(const Math::Vector4f &from, const Math::Vector4f &point)
+static inline Math::Vector4f SubtractPoint(const Math::Vector4f &from, const Math::Vector4f &point)
 {
     __m128 rhs = _mm_load_ps(&point.x);
     __m128 lhs = _mm_load_ps(&from.x);
@@ -289,7 +289,7 @@ static __forceinline Math::Vector4f SubtractPoint(const Math::Vector4f &from, co
     return r;
 }
 
-static __forceinline Math::Vector4f StrikeOffset(const Math::Vector4f &from, const Math::Vector4f &spot)
+static inline Math::Vector4f StrikeOffset(const Math::Vector4f &from, const Math::Vector4f &spot)
 {
     __m128 lhs = _mm_load_ps(&from.x);
     Math::Vector4f r;
@@ -297,12 +297,12 @@ static __forceinline Math::Vector4f StrikeOffset(const Math::Vector4f &from, con
     return r;
 }
 
-static __forceinline float MagnitudeSwingVec4(const Math::Vector4f &v)
+static inline float MagnitudeSwingVec4(const Math::Vector4f &v)
 {
     return Vector3::Magnitude(*(const Vector3 *)&v);
 }
 
-static __forceinline float AngleBetweenSwingVec4(const Vector3 *a, const Math::Vector4f &b)
+static inline float AngleBetweenSwingVec4(const Vector3 *a, const Math::Vector4f &b)
 {
     return Vector3::AngleBetween(a, (const Vector3 *)&b);
 }
@@ -313,25 +313,25 @@ float Wrap(float angle, float lo, float hi);
 
 }
 
-static __forceinline void SetVector3(Vector3 &v, float a, float b, float c)
+static inline void SetVector3(Vector3 &v, float a, float b, float c)
 {
     v.x = a;
     v.y = b;
     v.z = c;
 }
 
-static __forceinline Pathfinding::World *GetWorld(MovementPath *path)
+static inline Pathfinding::World *GetWorld(MovementPath *path)
 {
     return path->world;
 }
 
-static __forceinline float DotPairUpdateSpeed(const Math::Vector4f *a, const Math::Vector4f *b)
+static inline float DotPairUpdateSpeed(const Math::Vector4f *a, const Math::Vector4f *b)
 {
     float x = b->x;
     return a->y * b->y + x * a->x + a->z * b->z;
 }
 
-static __forceinline float DotPairFacing(const Math::Vector4f *a, const Math::Vector4f *b)
+static inline float DotPairFacing(const Math::Vector4f *a, const Math::Vector4f *b)
 {
     return a->y * b->y + a->x * b->x + a->z * b->z;
 }
@@ -351,7 +351,6 @@ static inline double MaxD(double a, double b)
 class CCParty;
 
 #include "CSCommandHandler.h"
-class CGameObject;
 
 float CSSubActionHandler::s_blockerProbeStepMax = 0.25f;
 static int s_reactBaseChance = 50;
@@ -391,15 +390,15 @@ __declspec(noinline) int SubAction::RemainingMs(SubAction *self)
 
 // From src/Game/0x007A1B00_CCObject_AddMoveToLocationSubAction.cpp
 // FUNCTION: 0x007A1B00
-int CCObject::AddMoveToLocationSubAction(CCObject *object, Math::Vector4f *position, unsigned char flag, float value, int a, int b)
+int CCObject::AddMoveToLocationSubAction(void *object, void *position, unsigned char flag, float value, int a, int b)
 {
     if (object != 0)
     {
         CDataArrays *p = new CDataArrays();
         p->SetFlag(1, *(int *)&flag);
         p->SetFloat(0, value);
-        p->SetVector(0, position);
-        object->AddSubAction(0xe, p, b, 0, 0);
+        p->SetVector(0, (Math::Vector4f *)position);
+        ((CCObject *)object)->AddSubAction(0xe, p, b, 0, 0);
         return 1;
     }
     return 0;
@@ -407,10 +406,10 @@ int CCObject::AddMoveToLocationSubAction(CCObject *object, Math::Vector4f *posit
 
 // From src/Game/0x007A1BD0_CCObject_AddApproachRangedSubAction.cpp
 // FUNCTION: 0x007A1BD0
-int CCObject::AddApproachRangedSubAction(CGameObject *owner, unsigned int targetId, int flag1, float f0, float f1, int unused,
+int CCObject::AddApproachRangedSubAction(void *owner, unsigned int targetId, int flag1, float f0, float f1, int unused,
                                          int front)
 {
-    CCObject *self = owner->GetCreature();
+    CCObject *self = static_cast<CGameObject *>(owner)->GetCreature();
     if (self != 0)
     {
         CDataArrays *arr = new CDataArrays();
@@ -426,13 +425,13 @@ int CCObject::AddApproachRangedSubAction(CGameObject *owner, unsigned int target
 
 // From src/Game/0x007A1CC0_CCObject_AddWaitSubAction.cpp
 // FUNCTION: 0x007A1CC0
-int CCObject::AddWaitSubAction(CCObject *owner, int delayMs, int front)
+int CCObject::AddWaitSubAction(void *owner, int delayMs, int front)
 {
     if (owner != 0)
     {
         CDataArrays *arr = new CDataArrays();
         arr->SetInteger(0, delayMs);
-        owner->AddSubAction(0x24, arr, front, 0, 0);
+        ((CCObject *)owner)->AddSubAction(0x24, arr, front, 0, 0);
         return 1;
     }
     return 0;
@@ -456,36 +455,36 @@ int CCObject::AddSubAction41(CCObject *owner, unsigned int targetId, float dista
 
 // RemainingMs (0x007A1AE0) is a CSSubActionHandler __thiscall in the exe (taking
 // `this` in ECX and `action` on the stack), but is declared on SubAction per DAOAddressLibrary.
-static __forceinline int CallRemainingMs(CSSubActionHandler *self, SubAction *action)
+static inline int CallRemainingMs(CSSubActionHandler *self, SubAction *action)
 {
     return reinterpret_cast<SubAction *>(self)->RemainingMs(action);
 }
 
 // These 4 __thiscall sub-action builders belong to CSSubActionHandler in the exe
 // (which passes `this` in ECX), but DAOAddressLibrary names them on CCObject.
-static __forceinline CCObject *AsSubActionHost(CSSubActionHandler *self)
+static inline CCObject *AsSubActionHost(CSSubActionHandler *self)
 {
     return reinterpret_cast<CCObject *>(self);
 }
 
-static __forceinline int CallAddSubAction41(CSSubActionHandler *self, CCObject *owner, unsigned int targetId, float f,
+static inline int CallAddSubAction41(CSSubActionHandler *self, CCObject *owner, unsigned int targetId, float f,
                                             int a, int b)
 {
     return AsSubActionHost(self)->AddSubAction41(owner, targetId, f, a, b);
 }
 
-static __forceinline int CallAddWaitSubAction(CSSubActionHandler *self, CCObject *owner, int delayMs, int front)
+static inline int CallAddWaitSubAction(CSSubActionHandler *self, void *owner, int delayMs, int front)
 {
     return AsSubActionHost(self)->AddWaitSubAction(owner, delayMs, front);
 }
 
-static __forceinline int CallAddApproachRangedSubAction(CSSubActionHandler *self, CGameObject *owner, unsigned int targetId,
+static inline int CallAddApproachRangedSubAction(CSSubActionHandler *self, void *owner, unsigned int targetId,
                                                         int flag1, float f0, float f1, int unused, int front)
 {
     return AsSubActionHost(self)->AddApproachRangedSubAction(owner, targetId, flag1, f0, f1, unused, front);
 }
 
-static __forceinline int CallAddMoveToLocationSubAction(CSSubActionHandler *self, CCObject *owner, Math::Vector4f *pos,
+static inline int CallAddMoveToLocationSubAction(CSSubActionHandler *self, void *owner, void *pos,
                                                         unsigned char flag, float value, int a, int b)
 {
     return AsSubActionHost(self)->AddMoveToLocationSubAction(owner, pos, flag, value, a, b);
@@ -683,10 +682,10 @@ inline __declspec(noinline) int MovementController::HasAlternatePath()
 }
 
 // FUNCTION: 0x007A23C0
-void MovementController::SetDesiredDirection(Vector3 *vector)
+void MovementController::SetDesiredDirection(void *vector)
 {
     Math::Vector4f tmp;
-    __m128 *p = (__m128 *)Vector3::Normalized((Vector3 *)&tmp, vector);
+    __m128 *p = (__m128 *)Vector3::Normalized((Vector3 *)&tmp, (const Vector3 *)vector);
     _mm_store_ps((float *)&movementDirection, *p);
 }
 
@@ -967,9 +966,9 @@ int CSSubActionHandler::TakeItem(SubAction *subAction, CCObject *owner)
 }
 
 // FUNCTION: 0x007A2AE0
-bool CSSubActionHandler::MoveBlockedByHoldPosition(CCCreature *creature)
+bool CSSubActionHandler::MoveBlockedByHoldPosition(void *creature)
 {
-    CCCreature *c = creature;
+    CCCreature *c = (CCCreature *)creature;
     unsigned int flags = ((EffectsHolder *)((char *)creature + 0x70))->GetEffectsFlags();
     if ((flags & 1) != 0)
     {
@@ -1171,7 +1170,7 @@ void CSSubActionHandler::StoreProgress(SubActionProgress *progress, SubAction *s
 }
 
 // FUNCTION: 0x007A3190
-int CSSubActionHandler::FilterMoveResult(CCCreature *creature, int result)
+int CSSubActionHandler::FilterMoveResult(void *creature, int result)
 {
     if (result == 0 || result == 2)
     {
@@ -1241,7 +1240,7 @@ Vector3 *CSSubActionHandler::PlainApproachGoal(Vector3 *out, CCArea *area, CCCre
 }
 
 // FUNCTION: 0x007A3370
-void __cdecl CSSubActionHandler::ApplyAnimationPlacement(CCCreature *creature, int ms, EffectBuf *placement)
+void __cdecl CSSubActionHandler::ApplyAnimationPlacement(CCCreature *creature, int ms, void *placement)
 {
     char *pl = (char *)placement;
     if (pl[1] != 0)
@@ -1383,7 +1382,7 @@ extern AppearanceCache g_appearanceCache;
 
 typedef ECBase::ECDynArray<CCCreature *> CreatureList;
 
-static __forceinline int BlockingPriority(CCCreature *creature)
+static inline int BlockingPriority(CCCreature *creature)
 {
     const unsigned appearanceType = creature->appearance->appearanceType;
     return static_cast<AppearanceCache::AppearanceEntry *>(g_appearanceCache.GetEntry(appearanceType))->iA4.v;
@@ -1562,7 +1561,7 @@ int CSSubActionHandler::JumpToObject(SubAction *subAction, CCObject *owner)
     {
         JumpVectors v;
         __m128 lhs, rhs, fv, posValue;
-        Vector3 *normalOut;
+        void *normalOut;
         v.pos.x = 0.0f;
         v.pos.y = 0.0f;
         v.pos.z = 0.0f;
@@ -1581,7 +1580,7 @@ int CSSubActionHandler::JumpToObject(SubAction *subAction, CCObject *owner)
             posValue = _mm_add_ps(lhs, rhs);
             v.pos.v = posValue;
             v.d.v = _mm_sub_ps(_mm_load_ps((float *)&target->position), posValue);
-            fv = *(__m128 *)Vector3::Normalized(normalOut, (const Vector3 *)&v.d);
+            fv = *(__m128 *)Vector3::Normalized((Vector3 *)normalOut, (const Vector3 *)&v.d);
             goto StoreLocation;
         case 13:
             v.pos.v = target->position.v;
@@ -1617,7 +1616,7 @@ int CSSubActionHandler::JumpToObject(SubAction *subAction, CCObject *owner)
         posValue = _mm_add_ps(lhs, rhs);
         v.pos.v = posValue;
         v.d.v = _mm_sub_ps(_mm_load_ps((float *)&target->position), posValue);
-        fv = *(__m128 *)Vector3::Normalized(normalOut, (const Vector3 *)&v.d);
+        fv = *(__m128 *)Vector3::Normalized((Vector3 *)normalOut, (const Vector3 *)&v.d);
     StoreLocation:
         v.facing.v = fv;
         CCArea *area = target->Area();
@@ -2021,11 +2020,11 @@ int __cdecl CSSubActionHandler::GetInteractionAnimation(unsigned int param1, cha
 
 // FUNCTION: 0x007A4D50
 void __cdecl CSSubActionHandler::PlayClipTimed(CCCreature *creature, SubAction *subAction, unsigned int value,
-                                               EffectBuf *out)
+                                               void *out)
 {
     int ms = creature->AnimationStepLength(value);
     ApplyAnimationPlacement(creature, ms, out);
-    EffectBuf *e = out;
+    EffectBuf *e = (EffectBuf *)out;
     float f;
     if (e->f24 < 0.01)
     {
@@ -2255,7 +2254,7 @@ int CSSubActionHandler::TurnToward(CCObject *owner, CDataArrays *arrays, float *
     return 0;
 }
 
-static __forceinline float VecToAngle(const Vector3f &v)
+static inline float VecToAngle(const Vector3f &v)
 {
     return Vector3::ToAngle(reinterpret_cast<const Vector3 &>(v));
 }
@@ -2419,11 +2418,11 @@ bool CSSubActionHandler::ApproachTargetValid(CCObject *target, CCCreature *creat
 // the angles and distance that place the actor around the partner; then the clip's fixed yaw (f0)
 // or target point (vec), its distance f2 (negative: to that distance from the point; positive:
 // back along the yaw) and, with zeroB, the ground height at the result.
-void __cdecl CSSubActionHandler::ComputeClipPlacement(CCObject *actor, void *clipRequest, AnimationPlacement *outPlacement)
+void __cdecl CSSubActionHandler::ComputeClipPlacement(void *actor, void *clipRequest, void *outPlacement)
 {
-    CCObject *const self = actor;
+    CCObject *const self = (CCObject *)actor;
     ClipArgs *clip = (ClipArgs *)clipRequest;
-    AnimationPlacement *out = outPlacement;
+    AnimationPlacement *out = (AnimationPlacement *)outPlacement;
     Vector3f &outPos = (Vector3f &)out->pos; // pos and positionW: one 16-aligned vector, moved with movaps
 
     { // its own scope: the duration shares its slot with angleAttack
@@ -2523,10 +2522,10 @@ void __cdecl CSSubActionHandler::ComputeClipPlacement(CCObject *actor, void *cli
 }
 
 // FUNCTION: 0x007A5E80
-int CSSubActionHandler::PlayClipOnce(SubAction *subAction, CCObject *creature, int value, int p4, unsigned char p5,
+int CSSubActionHandler::PlayClipOnce(void *subAction, void *creature, int value, int p4, unsigned char p5,
                                      unsigned char p6, unsigned char p7)
 {
-    SubAction *sa = subAction;
+    SubAction *sa = (SubAction *)subAction;
     CDataArrays *arrays = sa->data;
     int result = 0;
     if (arrays != 0)
@@ -2560,7 +2559,7 @@ int CSSubActionHandler::PlayClipOnce(SubAction *subAction, CCObject *creature, i
             placement.b28 = 0;
             CSSubActionHandler::ComputeClipPlacement(creature, &req, &placement);
             placement.b28 = p7;
-            CSSubActionHandler::PlayClipTimed((CCCreature *)(creature), subAction, value,
+            CSSubActionHandler::PlayClipTimed((CCCreature *)(creature), static_cast<SubAction *>(subAction), value,
                                               &placement);
         }
         if (sa->durationMs - sa->elapsedMs <= 0)
@@ -2973,7 +2972,7 @@ bool CSSubActionHandler::SetApproachGoal(CCCreature *creature, CDataArrays *arra
 }
 
 // FUNCTION: 0x007A6DA0
-void __cdecl CSSubActionHandler::SyncEffectPlacement(CCObject *self, CGameEffect *effect, AnimationPlacement *out)
+void __cdecl CSSubActionHandler::SyncEffectPlacement(CCObject *self, CGameEffect *effect, void *out)
 {
     ClipArgs a;
     a.zf = 0.0f;
@@ -3150,7 +3149,7 @@ void __cdecl CSSubActionHandler::PlayEffectOneShotPlaced(CCObject *self, SubActi
 }
 
 // FUNCTION: 0x007A7300
-int CSSubActionHandler::Execute(CCObject *owner, SubAction *subAction)
+int CSSubActionHandler::Execute(void *owner, SubAction *subAction)
 {
     int result = -1;
     if (subAction != 0 && owner != 0)
@@ -3158,7 +3157,7 @@ int CSSubActionHandler::Execute(CCObject *owner, SubAction *subAction)
         int id = subAction->type;
         if (handlers[id] != 0)
         {
-            SubActionProgress *st = owner->GetOrCreateSubActionProgress();
+            SubActionProgress *st = ((CCObject *)owner)->GetOrCreateSubActionProgress();
             if (st != 0 && subAction->elapsedMs == 0)
             {
                 if (st->subActionType == 0 || st->progress.Get() == 0.0f || st->progress.Get() == 1.0f ||
@@ -3172,7 +3171,7 @@ int CSSubActionHandler::Execute(CCObject *owner, SubAction *subAction)
                     st->interrupted = 1;
                 }
             }
-            result = (this->*handlers[id])(subAction, owner);
+            result = (this->*handlers[id])(subAction, (CCObject *)owner);
             if (st != 0 && progressTypes.VectorContains(static_cast<ProgressType>(id)) == true)
             {
                 StoreProgress(st, subAction, result);
@@ -3186,7 +3185,7 @@ int CSSubActionHandler::Execute(CCObject *owner, SubAction *subAction)
 
 int __cdecl GetAbilityType(unsigned int ability, int hint);
 
-static __forceinline void DeliverNamedEvent(CCObject *owner, CScriptEvent *&event, const ECBase::ECString &name)
+static inline void DeliverNamedEvent(CCObject *owner, CScriptEvent *&event, const ECBase::ECString &name)
 {
     owner->DeliverEventScript(event, const_cast<ECBase::ECString *>(&name));
 }
@@ -3370,12 +3369,12 @@ void CCItem::AddReservationIfAbsent(unsigned int id)
         reinterpret_cast<std::vector<void *> *>(&reservations)->push_back(reinterpret_cast<void *const &>(id));
 }
 
-static __forceinline CDataArrays *ActionData(SubAction *subAction)
+static inline CDataArrays *ActionData(SubAction *subAction)
 {
     return subAction->data;
 }
 
-static __forceinline void SetPendingItem(CCCreature *creature, CScriptEvent *event, int ability, int itemId)
+static inline void SetPendingItem(CCCreature *creature, CScriptEvent *event, int ability, int itemId)
 {
     AsAbilities(creature)->SetItemObjectForAbility(event, ability, itemId, 2);
 }
@@ -3567,7 +3566,7 @@ int CSSubActionHandler::Swing(SubAction *sa, CCObject *command)
 }
 
 // v *= s, through three named products
-static __forceinline void ScaleInPlace(Math::Vector4f &v, float s)
+static inline void ScaleInPlace(Math::Vector4f &v, float s)
 {
     const float sx = s * v.x;
     const float sy = s * v.y;
@@ -3723,12 +3722,12 @@ void __cdecl CSSubActionHandler::CreaturesInTheWayInCombat(CCCreature *creature,
     }
 }
 
-static __forceinline bool HasCombatState(const int &state)
+static inline bool HasCombatState(const int &state)
 {
     return state != 0;
 }
 
-static __forceinline const ObjectTimer &Timer(const CCCreature &creature)
+static inline const ObjectTimer &Timer(const CCCreature &creature)
 {
     return *creature.objectTimer;
 }
@@ -3745,7 +3744,7 @@ static __forceinline void UpdateApproach(CCCreature *creature, CDataArrays *data
         controller.ClearMoveTarget();
 }
 
-static __forceinline void UpdateIfHidden(MovementController &controller, MoveUpdateFrame &frame, CCCreature *creature)
+static inline void UpdateIfHidden(MovementController &controller, MoveUpdateFrame &frame, CCCreature *creature)
 {
     if (!controller.visible)
     {
@@ -3755,7 +3754,7 @@ static __forceinline void UpdateIfHidden(MovementController &controller, MoveUpd
     }
 }
 
-static __forceinline int GetMoveTargetId(const MovementController &controller)
+static inline int GetMoveTargetId(const MovementController &controller)
 {
     return controller.moveTargetId;
 }
@@ -3890,7 +3889,7 @@ int CSSubActionHandler::MoveUpdate(CCCreature *__restrict creature, CDataArrays 
         int waypoint = path->NextWaypoint();
         data->SetVector(2, &frame.position);
         data->SetInteger(0, waypoint);
-        Math::Vector4f *point = path->GetWaypoint(&vectors.delta, waypoint);
+        Math::Vector4f *point = static_cast<Math::Vector4f *>(path->GetWaypoint(&vectors.delta, waypoint));
         vectors.delta.v = _mm_sub_ps(point->v, creature->position.v);
         if (creature->IsInCombat())
         {

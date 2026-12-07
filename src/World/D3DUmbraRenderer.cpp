@@ -25,7 +25,7 @@ struct QIter
     QNode *ptr;
 };
 
-template <> __forceinline void std::vector<unsigned int>::push_back(const unsigned int &key)
+template <> inline void std::vector<unsigned int>::push_back(const unsigned int &key)
 {
     if (size() < capacity())
         _Mylast = _Ufill(_Mylast, 1, key);

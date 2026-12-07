@@ -17,7 +17,7 @@ namespace Face
 FxMemoryAllocationPolicy gAllocationPolicy(0, 0, 0, 0, 0);
 FxUnknown_00A084E0 gMemoryPools[16];
 
-static __forceinline void InitializePool(FxUnknown_00A084E0 &pool, unsigned int stride, unsigned char count)
+static inline void InitializePool(FxUnknown_00A084E0 &pool, unsigned int stride, unsigned char count)
 {
     pool.stride = stride;
     pool.count = count;
@@ -26,7 +26,7 @@ static __forceinline void InitializePool(FxUnknown_00A084E0 &pool, unsigned int 
     pool.head->Initialize(pool.stride, pool.count);
 }
 
-static __forceinline char *AllocateFromBlock(FxUnknown_00A08540 *block, unsigned int stride)
+static inline void *AllocateFromBlock(FxUnknown_00A08540 *block, unsigned int stride)
 {
     if (!block->freeCount)
         return 0;
@@ -36,7 +36,7 @@ static __forceinline char *AllocateFromBlock(FxUnknown_00A08540 *block, unsigned
     return result;
 }
 
-static __forceinline char *AllocateFromPool(FxUnknown_00A084E0 &pool)
+static __forceinline void *AllocateFromPool(FxUnknown_00A084E0 &pool)
 {
     FxUnknown_00A08540 *p = pool.head;
     FxUnknown_00A08540 *last = 0;
@@ -56,7 +56,7 @@ static __forceinline char *AllocateFromPool(FxUnknown_00A084E0 &pool)
     return AllocateFromBlock(p, pool.stride);
 }
 
-static __forceinline void LinkFreeElements(unsigned char *entry, unsigned int stride, unsigned char count)
+static inline void LinkFreeElements(unsigned char *entry, unsigned int stride, unsigned char count)
 {
     unsigned char i = 0;
     if (count)
@@ -157,7 +157,7 @@ void FUN_00A08590()
 }
 
 // FUNCTION: 0x00A085C0
-void __cdecl FxFree(unsigned char *p, unsigned size)
+void __cdecl FxFree(void *p, unsigned size)
 {
     if (p)
     {
@@ -179,14 +179,14 @@ void __cdecl FxFree(unsigned char *p, unsigned size)
             FxUnknown_00A08540 *node = pool->head;
             while (node)
             {
-                if (p >= node->data && p < node->data + span)
+                if ((unsigned char *)p >= node->data && (unsigned char *)p < node->data + span)
                     goto foundnode;
                 node = node->next;
             }
             node = 0;
         foundnode:
-            *p = node->first;
-            unsigned index = (p - node->data) / unit;
+            *(unsigned char *)p = node->first;
+            unsigned index = ((unsigned char *)p - node->data) / unit;
             ++node->freeCount;
             node->first = index;
             return;
@@ -243,7 +243,7 @@ void FUN_00A08650(const FxMemoryAllocationPolicy *policy)
 }
 
 // FUNCTION: 0x00A08AC0
-char *__cdecl FxAlloc(unsigned int size)
+void *__cdecl FxAlloc(unsigned int size)
 {
     if (gAllocationPolicy.useMemoryPools)
     {

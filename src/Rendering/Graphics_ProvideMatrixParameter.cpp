@@ -261,7 +261,7 @@ extern float g_fogOverrideCap;
 
 extern float g_fogOverrideZenith;
 
-__forceinline float *ConstAt0(std::vector<Math::Float4> &v)
+inline float *ConstAt0(std::vector<Math::Float4> &v)
 {
     ECBase::ECDynArray<Math::Float4> &a = static_cast<ECBase::ECDynArray<Math::Float4> &>(v);
     if (a.RawFirst() == 0 || a.RawLast() - a.RawFirst() == 0)
@@ -271,14 +271,14 @@ __forceinline float *ConstAt0(std::vector<Math::Float4> &v)
     return (float *)a.RawFirst();
 }
 
-__forceinline float *ConstAt1(std::vector<Math::Float4> &v)
+inline float *ConstAt1(std::vector<Math::Float4> &v)
 {
     ECBase::ECDynArray<Math::Float4> &a = static_cast<ECBase::ECDynArray<Math::Float4> &>(v);
     unsigned n = a.RawFirst() == 0 ? 0 : a.RawLast() - a.RawFirst();
     return n > 1 ? (float *)(a.RawFirst() + 1) : (float *)&ECBase::ECDynArray<Math::VectorUA4f>::s_default;
 }
 
-__forceinline Math::Float4 *Data(std::vector<Math::Float4> &v)
+inline Math::Float4 *Data(std::vector<Math::Float4> &v)
 {
     ECBase::ECDynArray<Math::Float4> &a = static_cast<ECBase::ECDynArray<Math::Float4> &>(v);
     unsigned n = a.RawFirst() == 0 ? 0 : a.RawLast() - a.RawFirst();

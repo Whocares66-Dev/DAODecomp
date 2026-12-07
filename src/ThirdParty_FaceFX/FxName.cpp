@@ -18,7 +18,7 @@ namespace Face
 FxList<FxRefString *> *g_fxNameList;
 FxUnknown_00A09060 g_fxNameHashTable;
 
-static __forceinline FxListNode<FxRefString *> *InsertName(FxList<FxRefString *> *list,
+static inline FxListNode<FxRefString *> *InsertName(FxList<FxRefString *> *list,
                                                            FxListNode<FxRefString *> *position, FxRefString *value)
 {
     FxListNode<FxRefString *> *node = static_cast<FxListNode<FxRefString *> *>(FxAlloc(sizeof(*node)));
@@ -99,7 +99,7 @@ template <> void FxList<FxRefString *>::RemoveAll(FxRefString *const &value)
 } // namespace Face
 } // namespace OC3Ent
 
-template <class T> __forceinline OC3Ent::Face::FxArrayBase<T>::FxArrayBase(const FxArrayBase &src, CopyContents)
+template <class T> inline OC3Ent::Face::FxArrayBase<T>::FxArrayBase(const FxArrayBase &src, CopyContents)
 {
     CopyFxStringBuffer(*this, src);
 }
@@ -188,7 +188,7 @@ namespace OC3Ent
 namespace Face
 {
 
-static __forceinline void SerializeBytes(FxArchive &archive, char *data, unsigned int length)
+static inline void SerializeBytes(FxArchive &archive, char *data, unsigned int length)
 {
     if (archive.active)
     {
@@ -199,7 +199,7 @@ static __forceinline void SerializeBytes(FxArchive &archive, char *data, unsigne
     }
 }
 
-template <class Char> static __forceinline void SaveCharacters(FxArchive &archive, Char *data, unsigned int length)
+template <class Char> static inline void SaveCharacters(FxArchive &archive, Char *data, unsigned int length)
 {
     if (sizeof(Char) > 1)
     {
@@ -310,7 +310,7 @@ void ConstructInternedNameEntry(FxUnknown_00A09060::Entry *storage, const FxUnkn
     new (storage) FxUnknown_00A09060::Entry(*source);
 }
 
-static __forceinline void AssignInternedName(FxUnknown_00A09060::Entry *destination,
+static inline void AssignInternedName(FxUnknown_00A09060::Entry *destination,
                                              const FxUnknown_00A09060::Entry *source)
 {
     if (destination != source)

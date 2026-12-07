@@ -27,7 +27,7 @@ template __declspec(noinline) void std::vector<Graphics::IRenderableNode *>::res
 
 // The parameter name is the caller's temporary, built before the material is
 // reached (no /GS buffer cookie).
-static __forceinline void SetHeraldryTexture(const ECBase::ECString &name,
+static inline void SetHeraldryTexture(const ECBase::ECString &name,
                                              ECBase::ECDynArray<Graphics::IRenderableNode *> &list, unsigned int i,
                                              const ECBase::ECString &heraldryMap)
 {

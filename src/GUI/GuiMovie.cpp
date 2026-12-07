@@ -30,7 +30,7 @@ template __declspec(noinline) void std::vector<int>::resize(size_type);
 
 template __declspec(noinline) void std::vector<GFxValue>::resize(unsigned int);
 
-static __forceinline GFxValue &BatchValueAt(ECBase::ECDynArray<GFxValue> &values, const unsigned &index,
+static inline GFxValue &BatchValueAt(ECBase::ECDynArray<GFxValue> &values, const unsigned &index,
                                             GFxValue &fallback)
 {
     if (index < values.InlineSize())

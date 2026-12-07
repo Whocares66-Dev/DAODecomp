@@ -222,7 +222,7 @@ void GUI::GUIPurchaseConfirm::RegisterClass()
     }
 }
 
-static __forceinline void RegisterPurchaseConfirmToken(const ECBase::ECString &name, GUI::GUIPurchaseConfirm *scene)
+static inline void RegisterPurchaseConfirmToken(const ECBase::ECString &name, GUI::GUIPurchaseConfirm *scene)
 {
     SmartData::TokenManager::Get()->RegisterToken(name, scene);
 }

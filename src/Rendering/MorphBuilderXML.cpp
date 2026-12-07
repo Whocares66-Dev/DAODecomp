@@ -29,7 +29,7 @@
 namespace XMLParser3000 { class XMLNodeBuilder; }
 namespace Graphics { class GraphicsDriver; }
 
-__forceinline void StoreVector(float *out, const float &x, const float &y, const float &z)
+inline void StoreVector(float *out, const float &x, const float &y, const float &z)
 {
     __declspec(align(16)) Math::Vector4f v;
     v.x = x;
@@ -84,7 +84,7 @@ struct AttrIterator
 
 typedef std::list<AttrMap::Entries::value_type> AttrList;
 
-template <class Node> static __forceinline AttrList::const_iterator First(Node *head, const AttrList *list)
+template <class Node> static inline AttrList::const_iterator First(Node *head, const AttrList *list)
 {
     // This is the embedded list of the attribute map already read by the caller.
     __assume(list != 0);
@@ -108,7 +108,7 @@ ECBase::ECString g_morphBuilderMorExtension(L".mor");
 
 ECBase::ECString g_morphNameAttribute(L"Name");
 
-static __forceinline GraphicsStructures::StreamDataXMLBuilder **LookupStream(
+static inline GraphicsStructures::StreamDataXMLBuilder **LookupStream(
     ECBase::ECDynArray<GraphicsStructures::StreamDataXMLBuilder *> &arr, unsigned int i)
 {
     if (i < arr.InlineSize())
@@ -543,41 +543,41 @@ unsigned int __cdecl GetVertexStride(VertexElement *elements);
 
 }
 
-static __forceinline const wchar_t *ReadNodeString(Gff4::StructReader *reader, unsigned int id, const wchar_t *fallback)
+static inline const wchar_t *ReadNodeString(Gff4::StructReader *reader, unsigned int id, const wchar_t *fallback)
 {
     Gff4::TemplateView view;
     Gff4::Field *field = reader->GetTemplateView(&view)->FindFieldById(id);
     return reader->ReadStringPtr(field, &fallback);
 }
 
-static __forceinline unsigned int ReadNodeDword(Gff4::StructReader *reader, unsigned int id, unsigned int fallback)
+static inline unsigned int ReadNodeDword(Gff4::StructReader *reader, unsigned int id, unsigned int fallback)
 {
     Gff4::TemplateView view;
     Gff4::Field *field = reader->GetTemplateView(&view)->FindFieldById(id);
     return reader->ReadDword(field, &fallback);
 }
 
-static __forceinline float ReadNodeFloat(Gff4::StructReader *reader, unsigned int id, float fallback)
+static inline float ReadNodeFloat(Gff4::StructReader *reader, unsigned int id, float fallback)
 {
     Gff4::TemplateView view;
     Gff4::Field *field = reader->GetTemplateView(&view)->FindFieldById(id);
     return reader->ReadFloat(field, &fallback);
 }
 
-static __forceinline void ReadNodeList(Gff4::StructReader *reader, Gff4::ListReader *list, unsigned int id)
+static inline void ReadNodeList(Gff4::StructReader *reader, Gff4::ListReader *list, unsigned int id)
 {
     Gff4::TemplateView view;
     reader->ReadList(list, reader->GetTemplateView(&view)->FindFieldById(id));
 }
 
-static __forceinline void ReadNodeListPointer(Gff4::StructReader *reader, Gff4::StructReader::ListPointer *list,
+static inline void ReadNodeListPointer(Gff4::StructReader *reader, Gff4::StructReader::ListPointer *list,
                                               unsigned int id)
 {
     Gff4::TemplateView view;
     reader->MakeListReader(list, reader->GetTemplateView(&view)->FindFieldById(id));
 }
 
-static __forceinline unsigned int ListCount(const Gff4::ListReader &list)
+static inline unsigned int ListCount(const Gff4::ListReader &list)
 {
     return list.first ? *list.first : 0;
 }
@@ -587,7 +587,7 @@ static __forceinline unsigned int ListCountAt(const char *data, unsigned int off
     return data && offset != ~0u ? *reinterpret_cast<const unsigned int *>(data + offset) : 0;
 }
 
-static __forceinline Vector3 ReadNodeTranslation(Gff4::StructReader *reader, unsigned int id)
+static inline Vector3 ReadNodeTranslation(Gff4::StructReader *reader, unsigned int id)
 {
     Math::Vector4f read;
     Math::Vector4f zero(0.0f, 0.0f, 0.0f);
@@ -600,7 +600,7 @@ static __forceinline Vector3 ReadNodeTranslation(Gff4::StructReader *reader, uns
     return result;
 }
 
-static __forceinline void AssignReadTranslation(Vector3 &out, const Vector3 &value)
+static inline void AssignReadTranslation(Vector3 &out, const Vector3 &value)
 {
     out.x = value.x;
     out.y = value.y;
@@ -805,7 +805,7 @@ void GraphicsStructures::TransformBuilder::ParseFloatList()
 
 namespace GraphicsStructures
 {
-static __forceinline unsigned StringListCount(const Gff4::StructReader::ListPointer &list, const char *base)
+static inline unsigned StringListCount(const Gff4::StructReader::ListPointer &list, const char *base)
 {
     if (!base || list.offset == ~0u)
         return 0;
@@ -814,19 +814,19 @@ static __forceinline unsigned StringListCount(const Gff4::StructReader::ListPoin
     return result;
 }
 
-static __forceinline unsigned NodeListCount(const Gff4::ListReader &list)
+static inline unsigned NodeListCount(const Gff4::ListReader &list)
 {
     return list.first ? *list.first : 0u;
 }
 
-static __forceinline int MorphListOffset(const Gff4::StructReader &reader, const Gff4::Field &field)
+static inline int MorphListOffset(const Gff4::StructReader &reader, const Gff4::Field &field)
 {
     int offset;
     memcpy(&offset, reader.dataPtr + field.offset, sizeof(offset));
     return offset;
 }
 
-static __forceinline void InitMorphNodeList(Gff4::ListReader &list, const Gff4::StructReader &reader,
+static inline void InitMorphNodeList(Gff4::ListReader &list, const Gff4::StructReader &reader,
                                             const Gff4::Field *field)
 {
     if (!field || MorphListOffset(reader, *field) == -1)
@@ -849,7 +849,7 @@ static __forceinline void InitMorphNodeList(Gff4::ListReader &list, const Gff4::
 
 // These two inlined calls preserve VC8's string-temporary layout and push_back
 // argument order in both name-list loops.
-static __forceinline void AppendMorphEntry(ECBase::ECDynArray<ECBase::ECString> &names, const ECBase::ECString &name)
+static inline void AppendMorphEntry(ECBase::ECDynArray<ECBase::ECString> &names, const ECBase::ECString &name)
 {
     names.push_back(name);
 }
@@ -863,7 +863,7 @@ static __forceinline void AppendMorphName(Morph *const &morph, ECBase::ECString 
         AppendMorphEntry(morph->partNames, entry);
 }
 
-static __forceinline Morph::NodeInfo &GetMorphNode(MorphNodeMap &nodes, const ECBase::ECString &name)
+static inline Morph::NodeInfo &GetMorphNode(MorphNodeMap &nodes, const ECBase::ECString &name)
 {
     return nodes[name];
 }

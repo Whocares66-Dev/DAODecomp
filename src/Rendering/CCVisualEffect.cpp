@@ -31,7 +31,7 @@ namespace
 {
 typedef VisualEffectCache::VisualEffectEntry VisualEffectCacheEntry;
 
-__forceinline ECBase::ECString &ArrayElement(WStringArray &array, unsigned index)
+inline ECBase::ECString &ArrayElement(WStringArray &array, unsigned index)
 {
     if (index >= array.count)
     {
@@ -40,7 +40,7 @@ __forceinline ECBase::ECString &ArrayElement(WStringArray &array, unsigned index
     return array.items[index];
 }
 
-__forceinline float &ArrayElement(FixedArray<float> &array, unsigned index)
+inline float &ArrayElement(FixedArray<float> &array, unsigned index)
 {
     if (index >= array.count)
     {
@@ -49,12 +49,12 @@ __forceinline float &ArrayElement(FixedArray<float> &array, unsigned index)
     return static_cast<float *>(array.data)[index];
 }
 
-__forceinline const wchar_t *StringChars(const ECBase::ECString &text)
+inline const wchar_t *StringChars(const ECBase::ECString &text)
 {
     return text.c_str();
 }
 
-__forceinline Graphics::IBaseObject *CurrentModel(AnimBase *anim)
+inline Graphics::IBaseObject *CurrentModel(AnimBase *anim)
 {
     return anim->modelLods->currentModel;
 }
@@ -441,7 +441,7 @@ struct PhaseAnimation
 
 static const PhaseAnimation s_phaseAnimationTable[6] = {{0, 0}, {1, 500}, {2, 502}, {3, 501}, {4, 503}, {5, 0}};
 
-__forceinline bool HasAnimationNamed(const ECBase::ECString &name, CCVisualEffect *effect, unsigned short animationId)
+inline bool HasAnimationNamed(const ECBase::ECString &name, CCVisualEffect *effect, unsigned short animationId)
 {
     return effect->GetAnimation()->HasAnimationById(animationId, const_cast<ECBase::ECString *>(&name));
 }

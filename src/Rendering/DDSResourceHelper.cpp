@@ -79,7 +79,7 @@ Graphics::TextureCubeMap *CreateCompressedCubeTextureFromDDS(const DDSFileHeader
 Graphics::TextureInternal *CreateCompressedVolumeTextureFromDDS(const DDSFileHeader *, const void *, Graphics::GraphicsDriver *,
                                            const DDSFormat *, int);
 
-static __forceinline unsigned MaxU(unsigned a, unsigned b)
+static inline unsigned MaxU(unsigned a, unsigned b)
 {
     return a > b ? a : b;
 }
@@ -117,7 +117,7 @@ static __forceinline unsigned CompressedVolumeSize(unsigned width, unsigned heig
     return (((x / format->blockDim * y) / format->blockDim * z) / format->blockDim) * format->dstBpp;
 }
 
-static __forceinline Graphics::TextureVolume *CreateVolume(Graphics::GraphicsDriver *device, unsigned width,
+static inline Graphics::TextureVolume *CreateVolume(Graphics::GraphicsDriver *device, unsigned width,
                                                            unsigned height, const unsigned *depth, unsigned levels,
                                                            const TexManager::DDSFormat *format)
 {
@@ -822,7 +822,7 @@ bool TexManager::DDSResourceHelper::InPlace()
 
 namespace TexManager
 {
-static __forceinline unsigned int CompressedSize(unsigned int width, const volatile unsigned int &storedHeight,
+static inline unsigned int CompressedSize(unsigned int width, const volatile unsigned int &storedHeight,
                                                  const DDSFormat *fmt)
 {
     unsigned int blockSize = fmt->blockDim;

@@ -17,7 +17,7 @@ extern CRules *g_rules;
 
 extern ECBase::ECString g_emptyString;
 
-static __forceinline void SetString(Gff4::BlockRef &block, unsigned int id, const ECBase::ECString &value)
+static inline void SetString(Gff4::BlockRef &block, unsigned int id, const ECBase::ECString &value)
 {
     block.SetStringById(id, const_cast<ECBase::ECString *>(&value));
 }
@@ -36,7 +36,7 @@ static __forceinline void SetString(Gff4::BlockRef &block, unsigned int id, cons
 #include "PartyTactics.h"
 #include "SaveGame.h"
 
-static __forceinline void AddField(Gff4::Template *builder, unsigned int id, unsigned int value)
+static inline void AddField(Gff4::Template *builder, unsigned int id, unsigned int value)
 {
     builder->AddField(id, Gff4::FieldType(value));
 }

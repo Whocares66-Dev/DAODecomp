@@ -21,7 +21,7 @@ template <class T> void ECBase::ECDynArray<T>::append(const ECDynArray *other)
 
 extern CRules *g_rules;
 
-template <class M> __forceinline ECBase::ECDynArray<int> *const &LookupRef(M &m, const int &k)
+template <class M> inline ECBase::ECDynArray<int> *const &LookupRef(M &m, const int &k)
 {
     typename M::Tree::const_iterator it = m.entries.find(k);
     return it != m.entries.end() ? it->second : m.defaultValue;

@@ -8,31 +8,31 @@ class CameraRig;
 
 Messages::ClassInfo GameModeCombat::s_classInfo = {-1, 0};
 
-static __forceinline void ActivateInputMode(const ECBase::ECString &name)
+static inline void ActivateInputMode(const ECBase::ECString &name)
 {
     int slot = 0;
     InputModes::Get()->Activate(&slot, name);
 }
 
-static __forceinline void DeactivateInputMode(int slotIndex, const ECBase::ECString &name)
+static inline void DeactivateInputMode(int slotIndex, const ECBase::ECString &name)
 {
     int slot = slotIndex;
     InputModes::Get()->Deactivate(&slot, name);
 }
 
-static __forceinline void ClearToken(const ECBase::ECString &name)
+static inline void ClearToken(const ECBase::ECString &name)
 {
     SmartData::TokenManager *manager = SmartData::TokenManager::Get();
     SmartData::IAttribute *tokens = &manager->tokens;
     manager->ClearObject(tokens->GetMemberId(const_cast<ECBase::ECString *>(&name)));
 }
 
-static __forceinline void RemoveNamedMember(SmartData::IAttribute *attr, const ECBase::ECString &name)
+static inline void RemoveNamedMember(SmartData::IAttribute *attr, const ECBase::ECString &name)
 {
     attr->RemoveMember(attr->GetMemberId(const_cast<ECBase::ECString *>(&name)));
 }
 
-template <class O> static __forceinline void RegisterTokenObject(const ECBase::ECString &name, O *object)
+template <class O> static inline void RegisterTokenObject(const ECBase::ECString &name, O *object)
 {
     SmartData::TokenManager *tm = SmartData::TokenManager::Get();
     unsigned int h = Crc32Wide((void *)name.c_str(), (int)name.size());

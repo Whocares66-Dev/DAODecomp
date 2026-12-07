@@ -8,7 +8,7 @@ extern const double DAT_00ADE210;
 
 ThreatEntry ThreatTable::s_outOfRangeEntry = {-1, 0.0f, 0.0f};
 
-static __forceinline float TotalThreat(const ThreatEntry &entry)
+static inline float TotalThreat(const ThreatEntry &entry)
 {
     return entry.threat + entry.proximity;
 }
@@ -18,7 +18,7 @@ inline bool ThreatTable::EntryLess::operator()(const ThreatEntry &left, const Th
     return TotalThreat(left) > TotalThreat(right);
 }
 
-static __forceinline ThreatEntry MakeDefaultThreatEntry()
+static inline ThreatEntry MakeDefaultThreatEntry()
 {
     ThreatEntry entry;
     entry.id = -1;
@@ -27,7 +27,7 @@ static __forceinline ThreatEntry MakeDefaultThreatEntry()
     return entry;
 }
 
-static __forceinline ThreatEntry *GetThreatEntryInline(std::vector<ThreatEntry> &entries, unsigned int index)
+static inline ThreatEntry *GetThreatEntryInline(std::vector<ThreatEntry> &entries, unsigned int index)
 {
     if (index < entries.size())
         return &entries[index];
@@ -118,7 +118,7 @@ void ThreatTable::ForScript_ClearEnemyThreat(unsigned int objectId)
     }
 }
 
-static __forceinline void SortChecked(ThreatEntry *first, ThreatEntry *last, ThreatTable::EntryLess pred)
+static inline void SortChecked(ThreatEntry *first, ThreatEntry *last, ThreatTable::EntryLess pred)
 {
     std::_Sort(first, last, last - first, pred);
 }
@@ -132,7 +132,7 @@ void ThreatTable::Sort(const EntryLess &comparer)
     SortChecked(first, last, comparer);
 }
 
-static __forceinline float PlanarDistance(__m128 difference, double z)
+static inline float PlanarDistance(__m128 difference, double z)
 {
     Math::Vector4f delta;
     delta.v = difference;

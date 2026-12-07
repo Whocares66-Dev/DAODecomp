@@ -32,7 +32,7 @@ namespace AppearanceCache { class AppearanceEntry; }
 
 namespace ECBase
 {
-template <> __forceinline void ECDynArrayResizeDefault(std::vector<unsigned short> &v, unsigned int n)
+template <> inline void ECDynArrayResizeDefault(std::vector<unsigned short> &v, unsigned int n)
 {
     v.resize(n);
 }
@@ -80,25 +80,25 @@ extern const unsigned int g_quickbarFieldIds[5];
 
 int GetAbilityType(unsigned int ability, int hint);
 
-static __forceinline void AddFieldInline(Gff4::Template &local, unsigned int id, unsigned int value)
+static inline void AddFieldInline(Gff4::Template &local, unsigned int id, unsigned int value)
 {
     local.AddField(id, Gff4::FieldType(value));
 }
 
-static __forceinline void UnregisterNamedMember(CCCreatureStats *self, const ECBase::ECString &name)
+static inline void UnregisterNamedMember(CCCreatureStats *self, const ECBase::ECString &name)
 {
     SmartData::IAttribute *table = self;
     table->RemoveMember(table->GetMemberId(const_cast<ECBase::ECString *>(&name)));
 }
 
-static __forceinline void RegisterNamedMember(SmartData::IAttribute &table, const ECBase::ECString &name, void *attr)
+static inline void RegisterNamedMember(SmartData::IAttribute &table, const ECBase::ECString &name, void *attr)
 {
     unsigned int crc = Crc32Wide(name.c_str(), name.size());
     table.AddMember(crc, attr);
     table.SetMemberName((void *)&name, crc);
 }
 
-static __forceinline CreatureProperty *const *PropPtr(ECBase::ECDynArray<CreatureProperty *> &props, unsigned int index)
+static inline CreatureProperty *const *PropPtr(ECBase::ECDynArray<CreatureProperty *> &props, unsigned int index)
 {
     if (index < props.InlineSize())
     {
@@ -107,7 +107,7 @@ static __forceinline CreatureProperty *const *PropPtr(ECBase::ECDynArray<Creatur
     return &ECBase::ECDynArray<CreatureProperty *>::s_default;
 }
 
-static __forceinline float LookupPropBase(CreatureProperties &props, unsigned int index)
+static inline float LookupPropBase(CreatureProperties &props, unsigned int index)
 {
     if (index < props.InlineSize())
     {
@@ -121,7 +121,7 @@ static __forceinline float LookupPropBase(CreatureProperties &props, unsigned in
     return 0.0f;
 }
 
-static __forceinline void StorePropBase(CreatureProperties &props, unsigned int index, float value)
+static inline void StorePropBase(CreatureProperties &props, unsigned int index, float value)
 {
     if (index < props.InlineSize())
     {
@@ -168,7 +168,7 @@ static __forceinline float InlineGetCurrent(CreatureProperties &props, unsigned 
     return 0.0f;
 }
 
-static __forceinline float InlineGetCurrentDirect(CreatureProperties &props, unsigned int id)
+static inline float InlineGetCurrentDirect(CreatureProperties &props, unsigned int id)
 {
     if (id < 1000 && id < props.InlineSize() && *PropPtr(props, id))
     {
@@ -206,17 +206,17 @@ static __forceinline float InlineGetModifier(CreatureProperties &props, unsigned
     return 0.0f;
 }
 
-static __forceinline float InlineSaveCurrent(CreatureProperties &props, unsigned int i)
+static inline float InlineSaveCurrent(CreatureProperties &props, unsigned int i)
 {
     return !(i < props.InlineSize()) || !*PropPtr(props, i) ? 0.0f : (*props.GetProperty(i))->GetCurrent();
 }
 
-static __forceinline float InlineSaveCurrentDirect(CreatureProperties &props, unsigned int i)
+static inline float InlineSaveCurrentDirect(CreatureProperties &props, unsigned int i)
 {
     return !(i < props.InlineSize()) || !*PropPtr(props, i) ? 0.0f : (*PropPtr(props, i))->GetCurrent();
 }
 
-static __forceinline C2DASource *FindAbilityTable(GdaStore *s)
+static inline C2DASource *FindAbilityTable(GdaStore *s)
 {
     return s->FindTable(1);
 }
@@ -239,14 +239,14 @@ static __forceinline void AdvanceQuickbarCursor(CCCreatureStats *stats, Map<int,
 // Save schema templates destroy the field array inline and call the vector
 // cleanup out of line.
 
-static __forceinline void AddSaveField(Gff4::Template *saveTemplate, unsigned int id)
+static inline void AddSaveField(Gff4::Template *saveTemplate, unsigned int id)
 {
     saveTemplate->AddField(id, Gff4::FieldType(0xa000ffff));
 }
 
 // The out-of-line element accessor (ECDynArray<CreatureProperty*>::At
 // 0x00642E20), dereferenced.
-static __forceinline CreatureProperty *PropertyAt(ECBase::ECDynArray<CreatureProperty *> &properties,
+static inline CreatureProperty *PropertyAt(ECBase::ECDynArray<CreatureProperty *> &properties,
                                                   unsigned int index)
 {
     return *properties.At(index);
@@ -318,7 +318,7 @@ template <> inline __declspec(noinline) ListCursor ECBase::ECList<CooldownEntry 
     return result;
 }
 
-static __forceinline CooldownEntry *&Current(Core::ListQueue<CooldownEntry *> &list, ListCursor &pos)
+static inline CooldownEntry *&Current(Core::ListQueue<CooldownEntry *> &list, ListCursor &pos)
 {
     if (pos.second)
     {
@@ -327,7 +327,7 @@ static __forceinline CooldownEntry *&Current(Core::ListQueue<CooldownEntry *> &l
     return list.defaultValue;
 }
 
-static __forceinline void AssignCursor(ListCursor &dst, const ListCursor &src)
+static inline void AssignCursor(ListCursor &dst, const ListCursor &src)
 {
     dst.first = src.first;
     dst.second = src.second;
@@ -2116,7 +2116,7 @@ typedef SmartData::Attribute<AttributeList, SmartData::IndexedPointerMemberLooku
 
 typedef SmartData::Attribute<float> FloatAttribute;
 
-static __forceinline void AppendAttribute(ListAttribute &list, CCreatureAttribute *attribute)
+static inline void AppendAttribute(ListAttribute &list, CCreatureAttribute *attribute)
 {
     AttributeList *values = list.GetValueAddress();
     values->push_back(attribute);

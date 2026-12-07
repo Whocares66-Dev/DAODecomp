@@ -182,15 +182,15 @@ void ECResMan::NameList::Splice(NameList *other)
     splice(end(), *other);
 }
 
-template <> __forceinline ECBase::ECList<ECBase::ECString>::~ECList()
+template <> inline ECBase::ECList<ECBase::ECString>::~ECList()
 {
 }
 
-__forceinline Core::ListQueue<ECBase::ECString>::~ListQueue()
+inline Core::ListQueue<ECBase::ECString>::~ListQueue()
 {
 }
 
-__forceinline Core::ListQueue<ECBase::ECString>::ListQueue(CopyFallback tag, const ECBase::ECString &value)
+inline Core::ListQueue<ECBase::ECString>::ListQueue(CopyFallback tag, const ECBase::ECString &value)
     : ECBase::ECList<ECBase::ECString>(tag, value)
 {
 }

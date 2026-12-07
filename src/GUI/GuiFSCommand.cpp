@@ -81,7 +81,7 @@ inline void PlayEvent(const ECBase::ECString &eventName)
 
 typedef std::vector<ECBase::ECString> GuiStringVector;
 
-static __forceinline void EraseGuiStrings(GuiStringVector &strings, GuiStringVector::iterator first,
+static inline void EraseGuiStrings(GuiStringVector &strings, GuiStringVector::iterator first,
                                           GuiStringVector::iterator last)
 {
     strings.erase(first, last);
@@ -114,7 +114,7 @@ static unsigned int GetObjectId(const GFxValue &arg)
 
 // the CRC of the narrowed name over the wide name's length: the narrow copy is
 // made before the length is read
-static __forceinline unsigned int HashName(const ECBase::PoolCharString &narrow, const ECBase::ECString &name)
+static inline unsigned int HashName(const ECBase::PoolCharString &narrow, const ECBase::ECString &name)
 {
     unsigned int length = name.length();
     return Crc32((const unsigned char *)narrow.c_str(), length);

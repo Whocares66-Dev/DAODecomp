@@ -164,7 +164,7 @@ Graphics::IBaseObject *KeyedEntryList::TakeByKey(unsigned key, unsigned *extra)
 // FUNCTION: 0x00AD7440 `dynamic atexit destructor for 'g_rimRefCounts''
 WStringMap<int> g_rimRefCounts(0);
 
-static __forceinline const ECBase::ECString &RimKey(const WStringMap<int> &m, const WStringMap<int>::Iterator &i)
+static inline const ECBase::ECString &RimKey(const WStringMap<int> &m, const WStringMap<int>::Iterator &i)
 {
     return i.valid ? i.it->first : m.name;
 }

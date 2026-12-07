@@ -335,7 +335,7 @@ GFxSWFProcessInfo::GFxSWFProcessInfo() throw() : Stream(0, 0, 0)
 {
 }
 
-__forceinline void ReadUInt32Inline(GFile *source, UInt32 &v)
+inline void ReadUInt32Inline(GFile *source, UInt32 &v)
 {
     v = 0;
     source->Read((UByte *)&v, 4);
@@ -635,7 +635,7 @@ GImageInfoBase *GFxLoaderImpl::CreateStaticUserImage()
 
 // === FROM GFxMovieImageLoadTask.cpp ===
 
-static __forceinline GImage *OpenImage(GFile *file, const GFxLoader::FileFormatType &type, GFxLog *log,
+static inline GImage *OpenImage(GFile *file, const GFxLoader::FileFormatType &type, GFxLog *log,
                                        GRefCountBaseImpl *jpeg, GRefCountBaseImpl *png)
 {
     return GFxImageCreator::LoadBuiltinImage(file, type, 1, log, reinterpret_cast<GFxJpegSupport *>(jpeg),

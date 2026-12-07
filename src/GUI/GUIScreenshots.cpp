@@ -113,7 +113,7 @@ extern const unsigned int DAT_00AF0448;
 
 extern const unsigned int DAT_00AF0458;
 
-static __forceinline const ECBase::ECString &FindAlias(const ECBase::ECString &name)
+static inline const ECBase::ECString &FindAlias(const ECBase::ECString &name)
 {
     return ECFileAccess::Aliases::Get()->Find(name);
 }
@@ -142,12 +142,12 @@ typedef ECBase::ECDynArray<
 
 Messages::ClassInfo GUI::GUIScreenshots::s_classInfo = {-1, 0};
 
-static __forceinline void AddScreenshotSource(const ECBase::ECString &name)
+static inline void AddScreenshotSource(const ECBase::ECString &name)
 {
     ECResMan::Manager()->AddSource(&name, false, 0x186a5, 0, 0, 0, 0);
 }
 
-static __forceinline void ReleaseScreenshotSource(const ECBase::ECString &name)
+static inline void ReleaseScreenshotSource(const ECBase::ECString &name)
 {
     ECResMan::Manager()->ReleaseSource(name);
 }

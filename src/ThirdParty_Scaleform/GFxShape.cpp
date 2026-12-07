@@ -614,12 +614,12 @@ void GFxSwfPathData::EdgesIterator::GetMoveXY(Float *px, Float *py)
     }
 }
 
-static __forceinline Float MinF(Float a, Float b)
+static inline Float MinF(Float a, Float b)
 {
     return a < b ? a : b;
 }
 
-static __forceinline Float MaxF(Float a, Float b)
+static inline Float MaxF(Float a, Float b)
 {
     return a > b ? a : b;
 }
@@ -632,13 +632,13 @@ static __forceinline void IncludePoint(GRectF *bounds, Float x, Float y)
     bounds->Bottom = MaxF(bounds->Bottom, y);
 }
 
-static __forceinline Float Extremum(Float start, Float control, Float end)
+static inline Float Extremum(Float start, Float control, Float end)
 {
     Float denominator = (Float)(2.0 * control - start - end);
     return denominator == 0.0f ? -1.0f : (control - start) / denominator;
 }
 
-static __forceinline Float Lerp(Float start, Float end, Float t)
+static inline Float Lerp(Float start, Float end, Float t)
 {
     return start + (end - start) * t;
 }
@@ -700,7 +700,7 @@ void GFxSwfPathData::EdgesIterator::GetEdge(Edge *out, bool midpoint)
 
 // === FROM GFxSwfPathData.cpp ===
 
-static __forceinline int HasShapeEdge(UByte record, UByte endOfShape, UByte edgeMask)
+static inline int HasShapeEdge(UByte record, UByte endOfShape, UByte edgeMask)
 {
     if (record == endOfShape)
         return 0;
@@ -1115,7 +1115,7 @@ UByte *GFxPathAllocator::AllocRawPath(UInt32 sizeInBytesArg)
     return AllocMemoryBlock(sizeInBytesArg, sizeInBytesArg);
 }
 
-static __forceinline UInt SignedCoordinateBits(SInt value)
+static inline UInt SignedCoordinateBits(SInt value)
 {
     return value == 0 ? 0 : (UInt(GTL::gabs(value)) << 1);
 }
@@ -3116,14 +3116,14 @@ void GFxConstShapeCharacterDef::Display(GFxDisplayContext &context, GFxCharacter
     shape.Display(context, inst);
 }
 
-static __forceinline unsigned SignedMagnitude(int v)
+static inline unsigned SignedMagnitude(int v)
 {
     if (v == 0)
         return 0;
     return (v < 0 ? -v : v) * 2;
 }
 
-static __forceinline unsigned char MaxByte(unsigned char a, unsigned char b)
+static inline unsigned char MaxByte(unsigned char a, unsigned char b)
 {
     return a >= b ? a : b;
 }

@@ -24,7 +24,7 @@
 #include "EclipseGame.h"
 #include "Multithreading/ScopedLock.h"
 #include "ECFileAccess/DirectoryEntry.h"
-__forceinline ECFileAccess::DirectoryEntry::DirectoryEntry() : lastWriteTime(0), fileSize(0), isDirectory(0)
+inline ECFileAccess::DirectoryEntry::DirectoryEntry() : lastWriteTime(0), fileSize(0), isDirectory(0)
 {
 }
 #include "Multithreading/Task.h"
@@ -177,7 +177,7 @@ bool __stdcall FindLanguageEntry(const ECBase::ECString *path, void *unused, ECB
 
 } // namespace ECFileAccess
 
-template <class MemFn, class FreeFn> static __forceinline MemFn AsEclipseGameMethod(FreeFn fn)
+template <class MemFn, class FreeFn> static inline MemFn AsEclipseGameMethod(FreeFn fn)
 {
     union {
         FreeFn f;
@@ -189,7 +189,7 @@ template <class MemFn, class FreeFn> static __forceinline MemFn AsEclipseGameMet
 
 void FUN_0042EBD0();
 
-static __forceinline const wchar_t &CharAtClamped(const ECBase::ECString &s, unsigned int idx)
+static inline const wchar_t &CharAtClamped(const ECBase::ECString &s, unsigned int idx)
 {
     if (idx <= s.length())
         return s[idx];
@@ -204,39 +204,39 @@ void *__cdecl CreateGraphics();
 
 } // namespace Eclipse
 
-static __forceinline wchar_t CommandLineCharAt(const ECBase::ECString *s, unsigned p)
+static inline wchar_t CommandLineCharAt(const ECBase::ECString *s, unsigned p)
 {
     if (p <= s->GetLength())
         return s->textref()[p];
     return 0;
 }
 
-static __forceinline void SetCameraViewport(Graphics::ICamera *camera, Eclipse::IGraphicsInternal *graphics)
+static inline void SetCameraViewport(Graphics::ICamera *camera, Eclipse::IGraphicsInternal *graphics)
 {
     camera->SetViewport(0, 0, graphics->vf40(), graphics->GetFrequency());
 }
 
-static __forceinline void ReleaseSourceByName(const ECBase::ECString &name)
+static inline void ReleaseSourceByName(const ECBase::ECString &name)
 {
     ECResMan::Manager()->ReleaseSource(name);
 }
 
-static __forceinline void RemoveAliasByName(const ECBase::ECString &name)
+static inline void RemoveAliasByName(const ECBase::ECString &name)
 {
     ECFileAccess::Aliases::Get()->Remove(const_cast<ECBase::ECString *>(&name));
 }
 
-static __forceinline void AddAlias(const ECBase::ECString &name, const ECBase::ECString &path)
+static inline void AddAlias(const ECBase::ECString &name, const ECBase::ECString &path)
 {
     ECFileAccess::Aliases::Get()->Add(const_cast<ECBase::ECString *>(&name), const_cast<ECBase::ECString *>(&path));
 }
 
-static __forceinline void AddTextureSource(const ECBase::ECString &name, int priority, int flags)
+static inline void AddTextureSource(const ECBase::ECString &name, int priority, int flags)
 {
     ECResMan::Manager()->AddSource(&name, 1, priority, &g_resourceSourceSkipNames, 0, flags, 0);
 }
 
-static __forceinline void ReleaseRimNamed(const ECBase::ECString &name)
+static inline void ReleaseRimNamed(const ECBase::ECString &name)
 {
     ECResMan::Manager()->ReleaseRim(name);
 }
@@ -253,13 +253,13 @@ extern const unsigned int DAT_00AF0444;
 
 extern const unsigned int DAT_00AF0458;
 
-static __forceinline void SetLogDirectory(const ECBase::ECString &logs)
+static inline void SetLogDirectory(const ECBase::ECString &logs)
 {
     const ECBase::ECString &path = ECFileAccess::Aliases::Get()->Find(logs);
     EngineServices::GetLog()->SetLogFolder(path);
 }
 
-static __forceinline void SetGameLogFile(const ECBase::ECString &name)
+static inline void SetGameLogFile(const ECBase::ECString &name)
 {
     EngineServices::GetLog()->SetLogFile(&name, 4, 65000);
 }
@@ -276,7 +276,7 @@ const wchar_t *__cdecl ExecuteFile(const wchar_t *args);
 
 }
 
-static __forceinline void AssignCommandText(ECBase::ECString &target, const ECBase::ECString &source)
+static inline void AssignCommandText(ECBase::ECString &target, const ECBase::ECString &source)
 {
     target = source;
 }
@@ -438,7 +438,7 @@ static void CopyOrientation(Quaternion &out, const Quaternion &orientation)
     out.w = orientation.w;
 }
 
-static __forceinline void AddNamedSource(const ECBase::ECString &name, unsigned flag, int priority, void *skip, int p6)
+static inline void AddNamedSource(const ECBase::ECString &name, unsigned flag, int priority, void *skip, int p6)
 {
     ECResMan::Manager()->AddSource(&name, flag, priority, skip, 0, p6, 0);
 }
@@ -770,12 +770,12 @@ bool EclipseGame::ShutdownGame()
     return true;
 }
 
-static __forceinline void LoadCoreRimByRef(const ECBase::ECString &name)
+static inline void LoadCoreRimByRef(const ECBase::ECString &name)
 {
     ECResMan::Manager()->LoadRim(const_cast<ECBase::ECString *>(&name), true, 0, 0, 0x186a4, -1, -1);
 }
 
-static __forceinline int GetCoreRimLoadStateByRef(const ECBase::ECString &name)
+static inline int GetCoreRimLoadStateByRef(const ECBase::ECString &name)
 {
     return ECResMan::Manager()->GetRimLoadState(const_cast<ECBase::ECString *>(&name));
 }
@@ -1496,7 +1496,7 @@ void EclipseGame::DestroyScene(Graphics::ISceneInstance *scene)
 
 // The frame timers as the constructor resets them, before the exit code
 // (0x0040DD6A..0x0040DD81).
-static __forceinline int ResetTimers(EclipseGame &game, double gameTime, double renderTime)
+static inline int ResetTimers(EclipseGame &game, double gameTime, double renderTime)
 {
     game.frameDeltaSeconds = static_cast<float>(gameTime);
     game.renderDeltaSeconds = static_cast<float>(renderTime);

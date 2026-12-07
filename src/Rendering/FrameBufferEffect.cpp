@@ -162,7 +162,7 @@ class FBITarget
     FBITargetSub *sub;
 };
 
-static __forceinline FrameBufferResource *ResolveTarget(FrameBufferResource *r)
+static inline FrameBufferResource *ResolveTarget(FrameBufferResource *r)
 {
     switch (r->kind)
     {
@@ -196,12 +196,12 @@ template <class T> struct LinkedStringOperation
     }
 };
 
-__forceinline Graphics::IViewport *GetViewport(Graphics::RenderTarget *s)
+inline Graphics::IViewport *GetViewport(Graphics::RenderTarget *s)
 {
     return s->viewport;
 }
 
-static __forceinline Renderer::FrameBufferEffect *&AtOrDefault(ECBase::ECDynArray<Renderer::FrameBufferEffect *> &a,
+static inline Renderer::FrameBufferEffect *&AtOrDefault(ECBase::ECDynArray<Renderer::FrameBufferEffect *> &a,
                                                                unsigned int n)
 {
     if (n < a.InlineSize())
@@ -1495,7 +1495,7 @@ typedef WStringMap<Renderer::FrameBufferResource *> RMap;
 
 // Begin with the empty case first (the branch order here: jne to the begin()
 // path).
-static __forceinline void BeginE(RMap &m, RMap::Iterator &it)
+static inline void BeginE(RMap &m, RMap::Iterator &it)
 {
     if (m.map.empty())
         it.valid = false;

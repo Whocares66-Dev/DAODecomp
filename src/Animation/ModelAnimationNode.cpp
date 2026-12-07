@@ -7,7 +7,7 @@ typedef Animation::Animation AnimationController;
 
 extern "C" void *memcpy(void *dst, const void *src, size_t count);
 
-static __forceinline float FastRecip(float x)
+static inline float FastRecip(float x)
 {
     float rc;
     _mm_store_ss(&rc, _mm_rcp_ss(_mm_load_ss(&x)));

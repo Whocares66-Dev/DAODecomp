@@ -27,7 +27,7 @@ Vector3f *GeodesicSphere::GetRandomVertex()
 }
 
 // The vertex array at +0x0: 16-byte, 16-aligned 3-vectors.
-static __forceinline __m128 *GeodesicSphere_Vertices(const GeodesicSphere *sphere)
+static inline __m128 *GeodesicSphere_Vertices(const GeodesicSphere *sphere)
 {
     return (__m128 *)sphere->vertices;
 }
@@ -48,7 +48,7 @@ unsigned int GeodesicSphere::AddUniqueVertex(Vector3 *point)
     return count++;
 }
 
-static __forceinline void GeodesicSphere_Half(Vector3 &r, const __m128 *base, int index)
+static inline void GeodesicSphere_Half(Vector3 &r, const __m128 *base, int index)
 {
     const Vector3 &v = *(const Vector3 *)&base[index];
     r.x = v.x * 0.5;
@@ -56,14 +56,14 @@ static __forceinline void GeodesicSphere_Half(Vector3 &r, const __m128 *base, in
     r.z = v.z * 0.5;
 }
 
-static __forceinline void GeodesicSphere_HalfByteOffset(Vector3 &r, const char *base, int offset)
+static inline void GeodesicSphere_HalfByteOffset(Vector3 &r, const char *base, int offset)
 {
     r.x = ((const Vector3 *)(base + offset))->x * 0.5;
     r.y = ((const Vector3 *)(base + offset))->y * 0.5;
     r.z = ((const Vector3 *)(base + offset))->z * 0.5;
 }
 
-static __forceinline __m128 GeodesicSphere_Add(const Vector3 &a, const Vector3 &b)
+static inline __m128 GeodesicSphere_Add(const Vector3 &a, const Vector3 &b)
 {
     return _mm_add_ps(*(const __m128 *)&a, *(const __m128 *)&b);
 }

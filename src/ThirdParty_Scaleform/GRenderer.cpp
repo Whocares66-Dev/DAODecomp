@@ -1,6 +1,6 @@
 #include "GRenderer.h"
 
-__forceinline float clamp(float x)
+inline float clamp(float x)
 {
     float y;
     if (x < 255.0)

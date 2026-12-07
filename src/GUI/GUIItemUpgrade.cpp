@@ -7,7 +7,7 @@
 #include "Equipment.h"
 #include "SmartData/TokenManager.h"
 
-static __forceinline void AppendOwner(ECBase::ECDynArray<unsigned int> *owners, const unsigned int &id)
+static inline void AppendOwner(ECBase::ECDynArray<unsigned int> *owners, const unsigned int &id)
 {
     if (owners->InlineSize() < owners->capacity())
     {

@@ -48,7 +48,7 @@ void __cdecl _invalid_parameter_noinfo();
 
 namespace Gff4
 {
-static __forceinline void InitializeField(Field &field, unsigned int id, unsigned int type, unsigned int offset)
+static inline void InitializeField(Field &field, unsigned int id, unsigned int type, unsigned int offset)
 {
     memset(&field, 0, sizeof(field));
     field.label = id;

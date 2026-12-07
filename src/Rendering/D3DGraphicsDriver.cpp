@@ -91,7 +91,7 @@ extern "C" HRESULT WINAPI D3DXCreateTextureFromFileInMemoryEx(IDirect3DDevice9 *
                                                               D3DCOLOR colorKey, _D3DXIMAGE_INFO *srcInfo,
                                                               PALETTEENTRY *palette, IDirect3DTexture9 **texture);
 
-static __forceinline unsigned int ToUsage(unsigned int flags)
+static inline unsigned int ToUsage(unsigned int flags)
 {
     unsigned int usage = ((flags & 1) << 1 | flags & 4) << 6 | flags & 2;
     usage *= 4;
@@ -99,7 +99,7 @@ static __forceinline unsigned int ToUsage(unsigned int flags)
     return usage;
 }
 
-static __forceinline int ConvertUsage(unsigned f, unsigned pool, unsigned &p)
+static inline int ConvertUsage(unsigned f, unsigned pool, unsigned &p)
 {
     int a = f & 1;
     a = a << 1;
@@ -112,7 +112,7 @@ static __forceinline int ConvertUsage(unsigned f, unsigned pool, unsigned &p)
     return a | ((f >> 3) & 1);
 }
 
-__forceinline unsigned ConvertUsage(unsigned f)
+inline unsigned ConvertUsage(unsigned f)
 {
     unsigned a = f & 1;
     a = a << 1;
@@ -1802,7 +1802,7 @@ static inline bool ReadVertexElement(const D3DVERTEXELEMENT9 *decl, unsigned int
     return element.Stream != 0xff || element.Type != D3DDECLTYPE_UNUSED;
 }
 
-static __forceinline const float *VertexFloats(const unsigned char *base, unsigned short offset)
+static inline const float *VertexFloats(const unsigned char *base, unsigned short offset)
 {
     return reinterpret_cast<const float *>(base + offset);
 }

@@ -22,7 +22,7 @@ struct AttrListBase
     AttrNode *head;
 };
 
-__forceinline AttrNode *FirstNode(AttrListBase *container)
+inline AttrNode *FirstNode(AttrListBase *container)
 {
     AttrNode *head;
     memcpy(&head, &container->head, sizeof(AttrNode *));
@@ -41,7 +41,7 @@ struct AttrIterator
     AttrListBase *container;
     AttrNode *node;
 
-    __forceinline ECBase::ECString &name()
+    inline ECBase::ECString &name()
     {
         if (!container)
             _invalid_parameter_noinfo();
@@ -50,7 +50,7 @@ struct AttrIterator
         return node->name;
     }
 
-    __forceinline ECBase::ECString &value()
+    inline ECBase::ECString &value()
     {
         if (!container)
             _invalid_parameter_noinfo();
@@ -59,14 +59,14 @@ struct AttrIterator
         return node->value;
     }
 
-    __forceinline void advance()
+    inline void advance()
     {
         if (node == container->head)
             _invalid_parameter_noinfo();
         node = node->next;
     }
 
-    __forceinline bool operator!=(const AttrIterator &other)
+    inline bool operator!=(const AttrIterator &other)
     {
         if (container != other.container)
             _invalid_parameter_noinfo();
@@ -87,7 +87,7 @@ typedef char StdOffset0_text[offsetof(StdLayoutClass0, text) == 0x4C ? 1 : -1];
 // The original appends the separator through an inline helper taking const
 // ECString&: the literal becomes an implicit-conversion temporary there (the
 // exe re-takes its address) and goes through append(const ECString&).
-static __forceinline void AppendSpace(ECBase::ECString &t, const ECBase::ECString &sp)
+static inline void AppendSpace(ECBase::ECString &t, const ECBase::ECString &sp)
 {
     t.append(sp);
 }

@@ -68,7 +68,7 @@ extern "C" void _ReadBarrier();
 
 #pragma intrinsic(_ReadBarrier)
 
-__forceinline AddInItem &PickElem(ECBase::ECDynArray<AddInItem> *a, AddInItem *first, unsigned int i)
+inline AddInItem &PickElem(ECBase::ECDynArray<AddInItem> *a, AddInItem *first, unsigned int i)
 {
     if (i < (first == 0 ? 0 : (unsigned int)(a->RawLast() - first)))
     {
@@ -78,7 +78,7 @@ __forceinline AddInItem &PickElem(ECBase::ECDynArray<AddInItem> *a, AddInItem *f
     return ECBase::ECDynArray<AddInItem>::s_default;
 }
 
-__forceinline AddInItem &PickValue(ECBase::ECDynArray<AddInItem> *a, AddInItem *first, unsigned int i)
+inline AddInItem &PickValue(ECBase::ECDynArray<AddInItem> *a, AddInItem *first, unsigned int i)
 {
     if (i < (first == 0 ? 0 : (unsigned int)(a->RawLast() - first)))
     {
@@ -90,7 +90,7 @@ __forceinline AddInItem &PickValue(ECBase::ECDynArray<AddInItem> *a, AddInItem *
 
 // From src/Online/0x00497A30_OfferManager_ReleaseOfferSource.cpp
 
-static __forceinline void ReplaceAllStr(ECBase::ECString &s, const ECBase::ECString &from, const ECBase::ECString &to)
+static inline void ReplaceAllStr(ECBase::ECString &s, const ECBase::ECString &from, const ECBase::ECString &to)
 {
     s.ReplaceAll(const_cast<ECBase::ECString *>(&from), const_cast<ECBase::ECString *>(&to));
 }
@@ -103,7 +103,7 @@ template <> inline Offer *ECBase::ECDynArray<Offer>::At(unsigned int);
 
 // the character's address, clamped to the terminator past the end
 // (std::wstring's checked element access)
-static __forceinline wchar_t *ClampedCharAt(ECBase::ECString *s, unsigned int i)
+static inline wchar_t *ClampedCharAt(ECBase::ECString *s, unsigned int i)
 {
     if (i <= s->size())
     {
@@ -115,7 +115,7 @@ static __forceinline wchar_t *ClampedCharAt(ECBase::ECString *s, unsigned int i)
 }
 
 // From src/Online/0x00497360_Offer_Offer.cpp
-static __forceinline ECBase::ECString *TelemetryText(const ECBase::ECString &text)
+static inline ECBase::ECString *TelemetryText(const ECBase::ECString &text)
 {
     return const_cast<ECBase::ECString *>(&text);
 }
@@ -302,7 +302,7 @@ void Offer::MarkStaleIfOlderThanADay()
     }
 }
 
-static __forceinline AddInItem &UncheckedGet(ECBase::ECDynArray<AddInItem> &arr, unsigned int i)
+static inline AddInItem &UncheckedGet(ECBase::ECDynArray<AddInItem> &arr, unsigned int i)
 {
     AddInItem *first = (AddInItem *volatile &)arr.RawFirstRef();
     unsigned int sz = first ? (unsigned int)(arr.RawLast() - first) : 0;
@@ -315,28 +315,28 @@ wchar_t *AddInItem::s_trimChars = L"\t\n ";
 
 // Out of line in ECString.cpp; declaring avoids an 8-pass std::basic_string::resize chain.
 
-static __forceinline AddInItem &AtIndex(ECBase::ECDynArray<AddInItem> &arr, unsigned int n)
+static inline AddInItem &AtIndex(ECBase::ECDynArray<AddInItem> &arr, unsigned int n)
 {
     if (arr.RawFirst() != 0 && n < arr.size())
         return arr.ElementAt(n);
     return ECBase::ECDynArray<AddInItem>::s_default;
 }
 
-static __forceinline AddInItem &CheckedOrDefault(ECBase::ECDynArray<AddInItem> &arr, unsigned int n)
+static inline AddInItem &CheckedOrDefault(ECBase::ECDynArray<AddInItem> &arr, unsigned int n)
 {
     if (n < arr.size())
         return arr.ElementAt(n);
     return ECBase::ECDynArray<AddInItem>::s_default;
 }
 
-static __forceinline Offer &CheckedOrDefaultOffer(ECBase::ECDynArray<Offer> &arr, unsigned int n)
+static inline Offer &CheckedOrDefaultOffer(ECBase::ECDynArray<Offer> &arr, unsigned int n)
 {
     if (n < arr.size())
         return arr.ElementAt(n);
     return ECBase::ECDynArray<Offer>::s_default;
 }
 
-static __forceinline const ECBase::ECString &FindAlias(const ECBase::ECString &name)
+static inline const ECBase::ECString &FindAlias(const ECBase::ECString &name)
 {
     return ECFileAccess::Aliases::Get()->Find(name);
 }

@@ -10,7 +10,7 @@
 #include "Graphics/Batch.h"
 #include "Graphics/GraphicsDriver.h"
 
-__forceinline int Limit(int count, int limit)
+inline int Limit(int count, int limit)
 {
     return count < limit ? count : limit;
 }
@@ -361,7 +361,7 @@ fail:
     return false;
 }
 
-static __forceinline int LimitBitmapVertices(int limit, int count)
+static inline int LimitBitmapVertices(int limit, int count)
 {
     return count < limit ? count : limit;
 }

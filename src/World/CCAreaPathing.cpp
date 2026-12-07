@@ -6,7 +6,7 @@
 
 class CCCreature;
 
-template <class T> static __forceinline typename std::vector<T>::size_type CallVectorSize(const std::vector<T> *v)
+template <class T> static inline typename std::vector<T>::size_type CallVectorSize(const std::vector<T> *v)
 {
     __pragma(inline_depth(0)) typename std::vector<T>::size_type n = v->size();
     __pragma(inline_depth()) return n;
@@ -55,12 +55,12 @@ template <> inline unsigned int &ECBase::ECDynArray<unsigned int>::operator[](un
     return s_default;
 }
 
-static __forceinline int Minimum(int a, int b)
+static inline int Minimum(int a, int b)
 {
     return a < b ? (_ReadWriteBarrier(), a) : (_ReadWriteBarrier(), b);
 }
 
-static __forceinline int RandomRange(int low, int high)
+static inline int RandomRange(int low, int high)
 {
     g_randomSymmetricSeed = g_randomSymmetricSeed * 0x343fd + 0x269ec3;
     int value = (int)(g_randomSymmetricSeed >> 16 & 0x7fff);
@@ -84,15 +84,15 @@ struct Hdr
     int unk;
     SpatialHitEntry *first;
     SpatialHitEntry *last;
-    __forceinline unsigned size() const
+    inline unsigned size() const
     {
         return first == 0 ? 0 : last - first;
     }
-    __forceinline bool empty() const
+    inline bool empty() const
     {
         return size() == 0;
     }
-    __forceinline SpatialHitEntry *data()
+    inline SpatialHitEntry *data()
     {
         if (empty())
             return 0;
@@ -215,13 +215,13 @@ inline __declspec(noinline) float Vector3::Magnitude(const Vector3 &v)
     return sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
 }
 
-static __forceinline Math::Vector4f Sub(const Math::Vector4f &a, const Math::Vector4f &b)
+static inline Math::Vector4f Sub(const Math::Vector4f &a, const Math::Vector4f &b)
 {
     Math::Vector4f d;
     d.v = _mm_sub_ps(a.v, b.v);
     return d;
 }
-static __forceinline float Magnitude(const Math::Vector4f &v)
+static inline float Magnitude(const Math::Vector4f &v)
 {
     return Vector3::Magnitude(*(const Vector3 *)&v);
 }
@@ -388,7 +388,7 @@ int CCArea::IsLocationSafe(Math::Vector4f *param_1, MovementPath *param_2, bool 
     return 0;
 }
 
-static __forceinline void RotateAboutUnitZ(Math::Vector4f &out, const Vector3f &v, float angle)
+static inline void RotateAboutUnitZ(Math::Vector4f &out, const Vector3f &v, float angle)
 {
     Vector3::RotateAboutAxis(reinterpret_cast<Vector3 *>(&out), reinterpret_cast<const Vector3 *>(&v),
                              reinterpret_cast<const Vector3 *>(&Vector3f::UnitZ()), angle);
@@ -701,13 +701,13 @@ int CCArea::NearestFree(const Math::Vector4f *pos, const Math::Vector4f *dir, fl
     }
 }
 
-static __forceinline Math::Vector4f Subtract(const Math::Vector4f &a, const Math::Vector4f &b)
+static inline Math::Vector4f Subtract(const Math::Vector4f &a, const Math::Vector4f &b)
 {
     Math::Vector4f t = a;
     t.v = _mm_sub_ps(a.v, b.v);
     return t;
 }
-static __forceinline Math::Vector4f FromXYZ(float x, float y, float z)
+static inline Math::Vector4f FromXYZ(float x, float y, float z)
 {
     Math::Vector4f t;
     t.x = x;
@@ -715,23 +715,23 @@ static __forceinline Math::Vector4f FromXYZ(float x, float y, float z)
     t.z = z;
     return t;
 }
-static __forceinline float InitScale(int &level, int value)
+static inline float InitScale(int &level, int value)
 {
     level = value;
     return 1.0f;
 }
-static __forceinline const ::Vector3 *AsVector3(const Math::Vector4f &v)
+static inline const ::Vector3 *AsVector3(const Math::Vector4f &v)
 {
     return (const ::Vector3 *)&v;
 }
 struct MoverAccess
 {
     Pathfinding::World *w;
-    __forceinline void SetMoverClass(bool v)
+    inline void SetMoverClass(bool v)
     {
         w->pathfinder.flag0C0 = v;
     }
-    __forceinline void SetMoverSize(float v)
+    inline void SetMoverSize(float v)
     {
         w->pathfinder.moverSize = v;
     }
@@ -890,7 +890,7 @@ void CCArea::ObjectsNearCreature(CGameObject *creature, float radius, bool filte
             Math::Sphere *sphere = new (storage) Math::Sphere(p);
             sphere->radius = r;
         }
-        __forceinline ~Wrapper()
+        inline ~Wrapper()
         {
             ((Math::Sphere *)storage)->Math::Sphere::~Sphere();
         }
@@ -924,27 +924,27 @@ void CCArea::ObjectsNearCreature(CGameObject *creature, float radius, bool filte
     }
 }
 
-static __forceinline Math::Vector4f FromSimd(__m128 v)
+static inline Math::Vector4f FromSimd(__m128 v)
 {
     Math::Vector4f r;
     r.v = v;
     return r;
 }
-static __forceinline Math::Vector4f Add(const Math::Vector4f &a, const Math::Vector4f &b)
+static inline Math::Vector4f Add(const Math::Vector4f &a, const Math::Vector4f &b)
 {
     return FromSimd(_mm_add_ps(_mm_load_ps(&a.x), b.v));
 }
-static __forceinline float Dot(const volatile Math::Vector4f &a, const Math::Vector4f &b)
+static inline float Dot(const volatile Math::Vector4f &a, const Math::Vector4f &b)
 {
     return a.x * b.x + a.y * b.y + a.z * b.z;
 }
-static __forceinline float LengthSquared2D(const Math::Vector4f &a)
+static inline float LengthSquared2D(const Math::Vector4f &a)
 {
     float zero = 0.0f;
     return a.x * a.x + a.y * a.y + zero * zero;
 }
 
-static __forceinline Math::Vector4f *SetEndpoint(Math::Vector4f &dst, const Math::Vector4f &src)
+static inline Math::Vector4f *SetEndpoint(Math::Vector4f &dst, const Math::Vector4f &src)
 {
     dst.v = src.v;
     return &dst;

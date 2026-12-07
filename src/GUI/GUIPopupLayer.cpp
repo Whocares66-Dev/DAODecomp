@@ -26,7 +26,7 @@ unsigned int ScriptDialogResultMessage::GetType::s_guard;
 Messages::ClassInfo GUI::GUIPopupLayer::s_classInfo = {-1, 0};
 
 template <class T, template <class> class Lookup>
-static __forceinline void SetPopupAttribute(SmartData::Attribute<T, Lookup> &attribute,
+static inline void SetPopupAttribute(SmartData::Attribute<T, Lookup> &attribute,
                                             typename SmartData::AttributeArg<T>::Type value)
 {
     attribute.Set(value);
@@ -217,12 +217,12 @@ inline void GUI::GUIPopupLayer::RegisterClass()
     }
 }
 
-static __forceinline void RegisterPopupToken(const ECBase::ECString &name, GUI::GUIPopupLayer *layer)
+static inline void RegisterPopupToken(const ECBase::ECString &name, GUI::GUIPopupLayer *layer)
 {
     SmartData::TokenManager::Get()->RegisterToken(name, layer);
 }
 
-static __forceinline void RegisterPopupResultMessage(const ECBase::ECString &name)
+static inline void RegisterPopupResultMessage(const ECBase::ECString &name)
 {
     MessageFactoryRegistry::Get()->RegisterText<ScriptDialogResultMessage>(name);
 }

@@ -13,7 +13,7 @@ extern ECBase::ECString g_emptyString;
 template __declspec(noinline) std::pair<std::list<int>::iterator, bool>::pair();
 // Companion headers retain std::wstring layouts; these call sites use pool
 // strings.
-__forceinline void SetName(Renderer::SubmissionGroup *group, const ECBase::ECString &name)
+inline void SetName(Renderer::SubmissionGroup *group, const ECBase::ECString &name)
 {
     group->name = name;
 }
@@ -202,7 +202,7 @@ void Renderer::SQProgramBuilderXML2::SelectStage(wchar_t *name)
     }
 }
 
-static __forceinline Renderer::SubmissionClass *AsClass(Renderer::SubmissionStage *s)
+static inline Renderer::SubmissionClass *AsClass(Renderer::SubmissionStage *s)
 {
     return reinterpret_cast<Renderer::SubmissionClass *>(s);
 }

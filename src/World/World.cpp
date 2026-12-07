@@ -26,7 +26,7 @@
 
 namespace ECBase
 {
-template <> __forceinline void ECDynArrayResizeDefault(std::vector<Math::CollisionOutputParameter> &v, unsigned int n)
+template <> inline void ECDynArrayResizeDefault(std::vector<Math::CollisionOutputParameter> &v, unsigned int n)
 {
     v.resize(n);
 }
@@ -37,24 +37,24 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 
 // Use the template-view storage for the unaligned orientation between field
 // reads.
-__forceinline void *operator new(size_t, Gff4::TemplateView *storage)
+inline void *operator new(size_t, Gff4::TemplateView *storage)
 {
     return storage;
 }
 
-static __forceinline bool HasBit(unsigned int flags, unsigned int bit)
+static inline bool HasBit(unsigned int flags, unsigned int bit)
 {
     return ((flags >> bit) & 1) ? true : false;
 }
 
-static __forceinline float DistanceSquared(const Math::Vector4f &point, const Math::Vector4f &camera)
+static inline float DistanceSquared(const Math::Vector4f &point, const Math::Vector4f &camera)
 {
     Math::Vector4f delta;
     delta.v = _mm_sub_ps(point.v, camera.v);
     return delta.y * delta.y + delta.x * delta.x + delta.z * delta.z;
 }
 
-static __forceinline float *ProjectablePosition(const Math::Vector4f &position)
+static inline float *ProjectablePosition(const Math::Vector4f &position)
 {
     return const_cast<float *>(&position.x);
 }
@@ -80,7 +80,7 @@ inline Math::CollisionOutputParameter::CollisionOutputParameter(Math::CollisionO
     f30 = 0.0f;
 }
 
-static __forceinline Math::CollisionOutputParameter &HitAt(ECBase::ECDynArray<Math::CollisionOutputParameter> &hits,
+static inline Math::CollisionOutputParameter &HitAt(ECBase::ECDynArray<Math::CollisionOutputParameter> &hits,
                                                            unsigned int index)
 {
     if (index < hits.InlineSize())

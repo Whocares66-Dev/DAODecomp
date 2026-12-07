@@ -82,7 +82,7 @@ enum InPlace
 
 } // namespace
 
-__forceinline void *operator new(size_t, void *storage, InPlace) throw()
+inline void *operator new(size_t, void *storage, InPlace) throw()
 {
     return storage;
 }
@@ -139,7 +139,7 @@ __forceinline float value3(CreatureProperties *cp, volatile float &v)
     return value(cp, 3, v);
 }
 
-__forceinline void LookupValue(CreatureProperties &props, unsigned int id, float &out)
+inline void LookupValue(CreatureProperties &props, unsigned int id, float &out)
 {
     CreatureProperty *const *e = &s_none;
     if (id < props.size())
@@ -727,7 +727,7 @@ void CreatureProperty::SetMinimumCurrent(float)
 
 namespace
 {
-__forceinline void AddSaveField(Gff4::Template *schema, unsigned int id, unsigned int word)
+inline void AddSaveField(Gff4::Template *schema, unsigned int id, unsigned int word)
 {
     schema->AddField(id, Gff4::FieldType(word));
 }

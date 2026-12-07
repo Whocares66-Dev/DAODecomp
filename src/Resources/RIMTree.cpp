@@ -34,7 +34,7 @@ typedef char StdOffset0_childTrees[offsetof(StdLayoutClass0, childTrees) == 0x50
 #include "Gff4/ListReader.h"
 #include "Gff4/ImageView.h"
 
-static __forceinline const ECBase::ECString &FindAlias(const ECBase::ECString &name)
+static inline const ECBase::ECString &FindAlias(const ECBase::ECString &name)
 {
     return ECFileAccess::Aliases::Get()->Find(name);
 }
@@ -490,7 +490,7 @@ inline __declspec(noinline) Gff4::StructReader::ListPointer *Gff4::StructReader:
 // The executable calls the out-of-line resize at 0x00616F20.
 template __declspec(noinline) void std::vector<ECBase::ECString>::resize(unsigned int);
 
-static __forceinline Gff4::ListReader ReadChildList(const Gff4::StructReader &reader, const Gff4::Field *field)
+static inline Gff4::ListReader ReadChildList(const Gff4::StructReader &reader, const Gff4::Field *field)
 {
     if (field)
     {
@@ -511,7 +511,7 @@ static __forceinline Gff4::ListReader ReadChildList(const Gff4::StructReader &re
     return Gff4::ListReader(0, 0, 0, 0xffffffffu);
 }
 
-static __forceinline void ReadRimChild(WStringMap<RIMTree *> &map, RIMTree *child, RIMTree *parent,
+static inline void ReadRimChild(WStringMap<RIMTree *> &map, RIMTree *child, RIMTree *parent,
                                        Gff4::StructReader &element)
 {
     RIMTree *value = child;

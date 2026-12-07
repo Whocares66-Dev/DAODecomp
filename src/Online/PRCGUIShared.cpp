@@ -43,7 +43,7 @@ extern CClientExoApp *g_clientExoApp;
 
 bool __fastcall OpenWebPage(OnlineFeatures *self, ECBase::ECString url); // 0x004796B0
 
-static __forceinline void ShowInformationDialog(PRCGUIShared *context, unsigned int stringId)
+static inline void ShowInformationDialog(PRCGUIShared *context, unsigned int stringId)
 {
     context->ShowDialogBoxOk(stringId);
 }
@@ -990,7 +990,7 @@ void PRCGUIShared::RegisterClass()
     }
 }
 
-static __forceinline void RegisterTokenObject(const ECBase::ECString &name, PRCGUIShared *object)
+static inline void RegisterTokenObject(const ECBase::ECString &name, PRCGUIShared *object)
 {
     SmartData::TokenManager::Get()->RegisterToken(name, object);
 }

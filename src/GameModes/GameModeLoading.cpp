@@ -19,6 +19,7 @@ bool IsLogSuppressed();
 #include "CCModule.h"
 #include "CCObject.h"
 #include "CResRef.h"
+#include "ResRef.h"
 #include "Gff4/StructReader.h"
 #include "Gff4/FlatFile.h"
 #include "CCParty.h"
@@ -337,7 +338,7 @@ void GameModeLoading::ReleaseGraphicsCaches()
 // FUNCTION: 0x006C52B0
 ArrivalPoint &ArrivalPoint::operator=(const ArrivalPoint &src)
 {
-    reinterpret_cast<CResRef *>(&areaResRef)->CopyLowered(*(const CResRef *)&src.areaResRef);
+    areaResRef.CopyLowered(src.areaResRef);
     areaTag = src.areaTag;
     waypointTag = src.waypointTag;
     flags7C = src.flags7C;
@@ -1245,7 +1246,7 @@ bool GameModeLoading::ReadArrivalPoint(ArrivalPoint *ap)
     {
         return false;
     }
-    CResRef *areaRef = reinterpret_cast<CResRef *>(&ap->areaResRef);
+    CResRef *areaRef = &ap->areaResRef;
     areaRef->SetFromWString(row.ReadWStringById(Gff4::FieldId::RimTreeNodeTag, ECBase::ECString()));
     ModuleResourceManager *mgr = g_clientExoApp->moduleResourceManager;
     if (mgr)
@@ -1423,23 +1424,23 @@ inline ECBase::ECDynArray<unsigned int> &GetAreaObjectIds(CCArea *a)
     return a->objectIds;
 }
 
-static __forceinline unsigned StartAreaLength(const EclipseGame &game)
+static inline unsigned StartAreaLength(const EclipseGame &game)
 {
     return game.str17C.GetLength();
 }
 
-static __forceinline bool HasStartupCutscene(const EclipseGame &game)
+static inline bool HasStartupCutscene(const EclipseGame &game)
 {
     return !game.str144.empty();
 }
 
-static __forceinline const ECBase::ECString &ModuleName(const GameModeLoadingState *s)
+static inline const ECBase::ECString &ModuleName(const GameModeLoadingState *s)
 {
     return s->moduleName;
 }
 
 // The flag is read as a bool (mov al / test al): the header types it as a byte.
-static __forceinline bool IsLoadedFromSave(const GameModeLoadingState *s)
+static inline bool IsLoadedFromSave(const GameModeLoadingState *s)
 {
     return reinterpret_cast<const bool &>(s->loadedFromSave);
 }
@@ -1614,7 +1615,7 @@ void GameModeLoading::UpdateGameLoad()
                     if (res.size())
                     {
                         ArrivalPoint point(module->arrival);
-                        reinterpret_cast<CResRef *>(&point.areaResRef)->SetFromWString(res);
+                        point.areaResRef.SetFromWString(res);
                         point.areaTag = tag;
                         point.position = position;
                         point.waypointTag = g_emptyString;
@@ -1631,7 +1632,7 @@ void GameModeLoading::UpdateGameLoad()
                 if (res.size())
                 {
                     ArrivalPoint point(module->arrival);
-                    reinterpret_cast<CResRef *>(&point.areaResRef)->SetFromWString(res);
+                    point.areaResRef.SetFromWString(res);
                     point.areaTag = tag;
                     point.waypointTag = g_emptyString;
                     module->arrival = point;
@@ -1689,7 +1690,7 @@ void GameModeLoading::UpdateGameLoad()
         {
             {
                 ECBase::ECString res = row.ReadWStringById(Gff4::FieldId::RimTreeNodeTag, ECBase::ECString());
-                CResRef *areaRef = reinterpret_cast<CResRef *>(&arrivalPoint.areaResRef);
+                CResRef *areaRef = &arrivalPoint.areaResRef;
                 if (areaRef->NotEqualsWString(&res))
                 {
                     areaRef->SetFromWString(res);
@@ -2169,12 +2170,12 @@ void GameModeLoading::UpdateAreaListSwap()
 done:;
 }
 
-static __forceinline unsigned CutsceneLength(const EclipseGame &game)
+static inline unsigned CutsceneLength(const EclipseGame &game)
 {
     return game.str144.GetLength();
 }
 
-static __forceinline void SetAreaEventType(CScriptEvent *event, unsigned char fromSave)
+static inline void SetAreaEventType(CScriptEvent *event, unsigned char fromSave)
 {
     event->type = fromSave == 1 ? ScriptConst::EVENT_TYPE_AREALOADSAVE_POSTLOADEXIT
                                 : ScriptConst::EVENT_TYPE_AREALOAD_POSTLOADEXIT;

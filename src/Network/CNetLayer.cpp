@@ -59,13 +59,13 @@ inline INetLayer::~INetLayer()
 {
 }
 
-static __forceinline unsigned int GetSessionEntryPingReply(CNetLayerSessionListEntry *entries, unsigned int i,
+static inline unsigned int GetSessionEntryPingReply(CNetLayerSessionListEntry *entries, unsigned int i,
                                                            unsigned int k)
 {
     return k < 4 ? entries[i].pingReplyTicks[k] : 0xffffffff;
 }
 
-static __forceinline unsigned int GetSessionEntryPingSend(CNetLayerSessionListEntry *entries, unsigned int i,
+static inline unsigned int GetSessionEntryPingSend(CNetLayerSessionListEntry *entries, unsigned int i,
                                                           unsigned int k)
 {
     return k < 4 ? entries[i].pingSendTicks[k] : 0xffffffff;
@@ -783,7 +783,7 @@ int CNetLayer::StartSession(ECBase::ECString *name, unsigned int maxPlayers)
     return 1;
 }
 
-static __forceinline bool StringNotEqual(ECBase::ECString &lhs, const ECBase::ECString &rhs)
+static inline bool StringNotEqual(ECBase::ECString &lhs, const ECBase::ECString &rhs)
 {
     return lhs.operator!=(const_cast<ECBase::ECString *>(&rhs));
 }

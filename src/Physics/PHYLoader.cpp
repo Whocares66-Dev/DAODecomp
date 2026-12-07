@@ -73,7 +73,7 @@ inline Resources::~Resources()
 
 namespace Gff4
 {
-__forceinline GenericRef MakeRef(Block *block, unsigned imageSize, unsigned offset, unsigned type)
+inline GenericRef MakeRef(Block *block, unsigned imageSize, unsigned offset, unsigned type)
 {
     GenericRef ref;
     ref.imageSize = imageSize;
@@ -189,7 +189,7 @@ Math::Vector4f *Gff4::StructReader::ReadFloatVector4ById(Math::Vector4f *out, un
     return result;
 }
 
-static __forceinline void ReadPhyListEntry(Gff4::GenericRef &ref, const Gff4::ListPtr &list, const unsigned *entry)
+static inline void ReadPhyListEntry(Gff4::GenericRef &ref, const Gff4::ListPtr &list, const unsigned *entry)
 {
     const unsigned offset = entry[1];
     _ReadBarrier();
@@ -199,19 +199,19 @@ static __forceinline void ReadPhyListEntry(Gff4::GenericRef &ref, const Gff4::Li
     ref.typeIndex = static_cast<unsigned short>(entry[0]);
 }
 
-static __forceinline float ReadPhyFloatField(Gff4::StructReader *reader, unsigned int id, float initial)
+static inline float ReadPhyFloatField(Gff4::StructReader *reader, unsigned int id, float initial)
 {
     Gff4::Field *field = reader->GetTemplateView().FindFieldById(id);
     return reader->ReadFloat(field, &initial);
 }
 
-static __forceinline unsigned int ReadPhyDwordField(Gff4::StructReader *reader, unsigned int id, unsigned int initial)
+static inline unsigned int ReadPhyDwordField(Gff4::StructReader *reader, unsigned int id, unsigned int initial)
 {
     Gff4::Field *field = reader->GetTemplateView().FindFieldById(id);
     return reader->ReadDword(field, &initial);
 }
 
-static __forceinline unsigned char ReadPhyByteField(Gff4::StructReader *reader, unsigned int id)
+static inline unsigned char ReadPhyByteField(Gff4::StructReader *reader, unsigned int id)
 {
     unsigned char initial = 0;
     Gff4::Field *field = reader->GetTemplateView().FindFieldById(id);
@@ -234,7 +234,7 @@ static __forceinline void ReadPhyCookedData(GraphicsStructures::PHYLoader *loade
     loader->part->SetShapeCookedData(stream);
 }
 
-static __forceinline void ReadStructFromRef(Gff4::GenericRef &ref, Gff4::StructReader &out)
+static inline void ReadStructFromRef(Gff4::GenericRef &ref, Gff4::StructReader &out)
 {
     ref.GetStructReader(&out);
 }
@@ -355,26 +355,26 @@ void GraphicsStructures::PHYLoader::ReadPHYShape(Gff4::StructReader *reader)
 
 namespace
 {
-__forceinline unsigned int ReadUIntInl(Gff4::StructReader *r, unsigned int id, unsigned int def)
+inline unsigned int ReadUIntInl(Gff4::StructReader *r, unsigned int id, unsigned int def)
 {
     Gff4::TemplateView view;
     Gff4::Field *f = r->GetTemplateView(&view)->FindFieldById(id);
     return r->ReadDword(f, &def);
 }
 
-__forceinline float ReadFloatInl(Gff4::StructReader *r, unsigned int id, const float &def)
+inline float ReadFloatInl(Gff4::StructReader *r, unsigned int id, const float &def)
 {
     Gff4::TemplateView view;
     Gff4::Field *f = r->GetTemplateView(&view)->FindFieldById(id);
     return r->ReadFloat(f, const_cast<float *>(&def));
 }
 
-__forceinline unsigned int ReadUIntById(Gff4::StructReader &r, unsigned int id, unsigned int def)
+inline unsigned int ReadUIntById(Gff4::StructReader &r, unsigned int id, unsigned int def)
 {
     return r.ReadDwordById(id, &def);
 }
 
-__forceinline float ReadFltById(Gff4::StructReader &r, unsigned int id, float def)
+inline float ReadFltById(Gff4::StructReader &r, unsigned int id, float def)
 {
     return r.ReadFloatById(id, &def);
 }
@@ -772,7 +772,7 @@ PHYLoader::~PHYLoader()
 
 } // namespace GraphicsStructures
 
-static __forceinline unsigned ReadPhyNodeCount(const unsigned *p)
+static inline unsigned ReadPhyNodeCount(const unsigned *p)
 {
     _ReadWriteBarrier();
     return *p;

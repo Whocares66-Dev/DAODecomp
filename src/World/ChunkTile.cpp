@@ -26,6 +26,7 @@
 #include "EC/ChunkTile.h"
 #include "EC/CExteriorChunk.h"
 #include "CResRef.h"
+#include "ResRef.h"
 #include "Resources.h"
 #include "Gff4/Field.h"
 #include "Gff4/ImageView.h"
@@ -78,7 +79,6 @@
 #include "Renderer/FrameBufferEffects.h"
 #include "ECMemory/Pools.h"
 #include "Quaternion.h"
-#include "ResRef.h"
 #include "Map.h"
 #include "WStringMap.h"
 #include "WorldDatabase.h"
@@ -86,7 +86,6 @@
 #include "Core/Vector.h"
 #include "CCArea.h"
 #include "EC/ModelPlacementOverrides.h"
-namespace Physics { class IPhysicsScene; }
 
 namespace ECMemory
 {
@@ -336,7 +335,7 @@ void EC::CExteriorChunk::BuildTreeForests(ChunkManager *mgr)
                     if (modelPtr != 0)
                     {
                         GraphicsStructures::SpeedTreeInstance *inst =
-                            modelPtr->CreateInstance();
+                            static_cast<GraphicsStructures::SpeedTreeInstance *>(modelPtr->CreateInstance());
                         Math::Vector4f rotated;
                         const Quaternion &rotation = reinterpret_cast<const Quaternion &>(rotationX);
                         Vector3 *rv = Quaternion::RotateVector(reinterpret_cast<Vector3 *>(&rotated), &rotation,
@@ -353,7 +352,7 @@ void EC::CExteriorChunk::BuildTreeForests(ChunkManager *mgr)
                         inst->SetDrawDistance(static_cast<signed char>(rec->drawDistance));
                         if (roomId != -3)
                         {
-                            Physics::IPhysicsScene *scene = mgr->scene->GetPhysicsScene(0);
+                            void *scene = mgr->scene->GetPhysicsScene(0);
                             inst->AttachToPhysicsScene(scene);
                         }
                         int ncol = modelPtr->GetNumCollisionObjects();
@@ -588,14 +587,14 @@ static __forceinline Graphics::IRenderableNode **NodeAt(ECBase::ECDynArray<Graph
 namespace EC
 {
 // FUNCTION: 0x005CC7D0
-void ChunkTile::SetModelOpacity(char *model, float opacity, bool depthBias)
+void ChunkTile::SetModelOpacity(void *model, float opacity, bool depthBias)
 {
     if (model == 0)
     {
         return;
     }
     ECBase::ECDynArray<Graphics::IRenderableNode *> *nodes =
-        reinterpret_cast<Graphics::IRenderable *>(model - 4)->GetRenderableNodes();
+        reinterpret_cast<Graphics::IRenderable *>(static_cast<char *>(model) - 4)->GetRenderableNodes();
     float bias;
     if (depthBias)
         bias = -9.999999747378752e-06f;
@@ -759,7 +758,7 @@ void ChunkTile::SetDetail(int d, void *layout, bool block)
     previousDetail = currentDetail;
     currentDetail = d;
     int old = previousDetail;
-    Graphics::IBaseObject *oldModel = detail[old];
+    void *oldModel = detail[old];
     (void)0;
     if (((int *)&records[d].objectParams)[5] == 0)
     {
@@ -785,7 +784,7 @@ void ChunkTile::SetDetail(int d, void *layout, bool block)
         if (block == 1)
         {
             ReplaceModelResource(oldModel, &records[d]);
-            PlaceModel(oldModel, layout, 0);
+            PlaceModel((Graphics::IBaseObject *)oldModel, layout, 0);
             return;
         }
         task = new GraphicsStructures::ConstructLightmapForExistingModelTask(
@@ -997,11 +996,11 @@ ChunkTile::~ChunkTile()
 }
 
 // FUNCTION: 0x005CD920
-void ChunkTile::CollectModels(ECBase::ECDynArray<unsigned int> *outVector)
+void ChunkTile::CollectModels(void *outVector)
 {
     if (!(distSq / radiusSq > 2500.0))
     {
-        ECBase::ECDynArray<unsigned int> *out = outVector;
+        ECBase::ECDynArray<unsigned int> *out = (ECBase::ECDynArray<unsigned int> *)outVector;
         unsigned int *p = slots;
         int i = 2;
         do
@@ -1312,8 +1311,8 @@ EC::ModelPlacement::ModelPlacement() : overrides(Math::VectorUA4f())
 
 // From src/World/0x005CE950_EC_ChunkTile_ChunkTile.cpp
 // FUNCTION: 0x005CE950
-EC::ChunkTile::ChunkTile(EC::CExteriorChunk *owner)
-    : ownerChunk(owner), boundsRadius(1.0f), radiusSq(1.0f), detailSwitchDistance(0.0f),
+EC::ChunkTile::ChunkTile(void *owner)
+    : ownerChunk((EC::CExteriorChunk *)owner), boundsRadius(1.0f), radiusSq(1.0f), detailSwitchDistance(0.0f),
       blockingDetailDistanceSq(0.0f), detailSwitchHysteresis(0.0f), unk2B4(0.0f), previousDetail(-1), currentDetail(-1),
       unk2E8(false), pendingModelJob(0), waitEvent(0, 0)
 {
@@ -1524,12 +1523,12 @@ static __forceinline float ReadFloatField(Gff4::StructReader &reader, unsigned i
 }
 
 // FUNCTION: 0x005CF030
-bool EC::CExteriorChunk::LoadTileLevel(int level, const CResRef &resource, ChunkManager *layout)
+bool EC::CExteriorChunk::LoadTileLevel(int level, const ResRef &resource, ChunkManager *layout)
 {
     bool hasTiles = !chunks.empty();
     if (!resource.IsNotEmpty())
         return false;
-    ResRef *name = const_cast<CResRef &>(resource);
+    const ResRef *name = &resource;
     Resources res = Resources::Find(ECBase::ECString(name->ToCString()), DAT_00AF046C);
     if (!res.resource)
         return false;
@@ -1634,7 +1633,8 @@ void EC::CExteriorChunk::CountModelUses(void *counts)
                 placement.operator=(tile->records[1]);
                 if (placement.objectParams.name.empty())
                 {
-                    Graphics::IBaseObject *object = GraphicsStructures::GraphicsStructuresManager::Get()->CreateObject(&placement.objectParams);
+                    Graphics::IBaseObject *object = static_cast<Graphics::IBaseObject *>(
+                        GraphicsStructures::GraphicsStructuresManager::Get()->CreateObject(&placement.objectParams));
                     if (object != 0)
                     {
                         {
@@ -1701,7 +1701,7 @@ EC::CExteriorChunk::CExteriorChunk(int id, int cellIndex, const ECBase::ECString
     }
 }
 
-void EC::CExteriorChunk::Load(int, IAreaLayout *, bool)
+void EC::CExteriorChunk::Load(int, void *, bool)
 {
 }
 
@@ -1720,7 +1720,7 @@ void EC::CExteriorChunk::SetSeen(int, int)
 
 // Folded with Stub::ReturnTrue_8 at 0x00821560.
 // FUNCTION: 0x00821560
-bool EC::CExteriorChunk::LoadRml(const CResRef &, EC::ChunkManager *)
+bool EC::CExteriorChunk::LoadRml(const ResRef &, void *)
 {
     return true;
 }

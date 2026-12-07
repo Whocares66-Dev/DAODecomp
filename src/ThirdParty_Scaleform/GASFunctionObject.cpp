@@ -433,7 +433,7 @@ inline GASObject *GASAsFunctionObject::CreateNewObject(GASEnvironment *penv) con
 // generated destructor, emitted via GASAsFunctionObject's vftable).
 // FUNCTION: 0x00981AE0 GASAsFunctionObject::~GASAsFunctionObject
 
-static __forceinline int MinInt(int a, int b)
+static inline int MinInt(int a, int b)
 {
     return a < b ? a : b;
 }

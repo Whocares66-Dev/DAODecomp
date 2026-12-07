@@ -118,7 +118,7 @@ extern LodManager g_lodManager;
 
 typedef ECBase::ECDynArray<GameModePartyPicker::StageEntry> StageEntryArray;
 
-template <> __forceinline std::vector<unsigned int>::~vector() throw()
+template <> inline std::vector<unsigned int>::~vector() throw()
 {
     _Tidy();
 }
@@ -127,7 +127,7 @@ template __declspec(noinline) GameModePartyPicker::StageEntry &StageEntryArray::
 
 namespace ECBase
 {
-template <> __forceinline void ECDynArrayResizeDefault(std::vector<GameModePartyPicker::StageEntry> &v, unsigned int n)
+template <> inline void ECDynArrayResizeDefault(std::vector<GameModePartyPicker::StageEntry> &v, unsigned int n)
 {
     v.resize(n);
 }
@@ -579,7 +579,7 @@ void CopyEquipmentToPaperCreature(GraphicsStructures::Object *source, GraphicsSt
 
 }
 
-static __forceinline GraphicsStructures::Object *EquipmentFromAnimation(AnimBase *animation)
+static inline GraphicsStructures::Object *EquipmentFromAnimation(AnimBase *animation)
 {
     return static_cast<GraphicsStructures::Object *>(animation->modelLods->currentModel);
 }
@@ -780,7 +780,7 @@ bool GameModePartyPicker::HandleMessage(const SubmitPartyChangesMessage &msg)
 // considered for registers (with `entry.state == 1` written directly the
 // constant 1, shared with `return true`, reserves ebx and the message and the
 // element offset swap ebx and ebp).
-template <class T> static __forceinline T FieldValue(const T &field)
+template <class T> static inline T FieldValue(const T &field)
 {
     T value;
     memcpy(&value, &field, sizeof(T));
@@ -834,7 +834,7 @@ union PackedValue {
     __m128 floats;
 };
 
-static __forceinline __m128 DifferenceOfPackedPoints(__m128d end, __m128d origin)
+static inline __m128 DifferenceOfPackedPoints(__m128d end, __m128d origin)
 {
     PackedValue a, b;
     a.doubles = origin;
@@ -845,7 +845,7 @@ static __forceinline __m128 DifferenceOfPackedPoints(__m128d end, __m128d origin
 // The count with the start read once through a volatile reference (the element
 // access reads it again), and the element by its start pointer when the index
 // is in range, else the static default (no checked access).
-static __forceinline unsigned int PickedCount(StageEntryArray &entries)
+static inline unsigned int PickedCount(StageEntryArray &entries)
 {
     GameModePartyPicker::StageEntry *first =
         static_cast<GameModePartyPicker::StageEntry *volatile &>(entries.RawFirstRef());
@@ -859,7 +859,7 @@ static __forceinline GameModePartyPicker::StageEntry &PickedEntry(StageEntryArra
     return StageEntryArray::s_default;
 }
 
-static __forceinline void SetVec(Math::Vector4f &v, float xx, float yy, float zz)
+static inline void SetVec(Math::Vector4f &v, float xx, float yy, float zz)
 {
     v.x = xx;
     v.y = yy;
@@ -1140,7 +1140,7 @@ void GameModePartyPicker::ReadEntryRows()
 // The token name is the caller's temporary, converted from the literal at the
 // call (no /GS buffer cookie, as the original): an inline helper taking const
 // ECString&.
-static __forceinline void ClearPartyPickerToken(const ECBase::ECString &name)
+static inline void ClearPartyPickerToken(const ECBase::ECString &name)
 {
     SmartData::TokenManager *tm = SmartData::TokenManager::Get();
     tm->ClearObject(tm->tokens.GetMemberId((void *)&name));
@@ -1223,7 +1223,7 @@ ECBase::ECDynArray<CCWayPoint *> SharedCharacterStage::GetObjectList()
     return objects;
 }
 
-static __forceinline void CopyStageVector(Math::Vector4f &destination, const Math::Vector4f *source)
+static inline void CopyStageVector(Math::Vector4f &destination, const Math::Vector4f *source)
 {
     destination.v = source->v;
 }
@@ -1375,13 +1375,13 @@ GameModePartyPicker::GameModePartyPicker(int a, CameraRig *b)
 // The input mode and sound category names are the caller's temporaries (no /GS
 // buffer cookie, as the original): inline helpers taking them by const
 // reference.
-static __forceinline void DeactivatePartyPickerInputMode(int slotIndex, const ECBase::ECString &name)
+static inline void DeactivatePartyPickerInputMode(int slotIndex, const ECBase::ECString &name)
 {
     int slot = slotIndex;
     InputModes::Get()->Deactivate(&slot, name);
 }
 
-static __forceinline void ResumeSoundCategory(const ECBase::ECString &name)
+static inline void ResumeSoundCategory(const ECBase::ECString &name)
 {
     SoundManager::Get()->SetCategoryPaused(name, false);
 }
@@ -1435,7 +1435,7 @@ inline __declspec(noinline) SmartData::Attribute<unsigned int, SmartData::NoMemb
 {
 }
 
-static __forceinline void AddUniqueLockedMember(ECBase::ECDynArray<SmartData::Attribute<unsigned> > &list,
+static inline void AddUniqueLockedMember(ECBase::ECDynArray<SmartData::Attribute<unsigned> > &list,
                                                 const SmartData::Attribute<unsigned> &value)
 {
     if (list.IndexOf(value) == -1)
@@ -1449,7 +1449,7 @@ static __forceinline void LockPartyMember(
     AddUniqueLockedMember(*members.GetValueAddress(), SmartData::Attribute<unsigned>(id));
 }
 
-static __forceinline void SetSelectedPartyMember(
+static inline void SetSelectedPartyMember(
     SmartData::Attribute<ECBase::ECDynArray<unsigned>, ObjectIDArrayMemberLookup> &members, int slot, unsigned id)
 {
     (*members.GetValueAddress())[slot] = id;
@@ -1627,7 +1627,7 @@ struct Pred
     }
 };
 
-static __forceinline void SortStageMarks(ECBase::ECDynArray<CCWayPoint *> &marks, Pred pred)
+static inline void SortStageMarks(ECBase::ECDynArray<CCWayPoint *> &marks, Pred pred)
 {
     CCWayPoint **first;
     CCWayPoint **last = std::_Checked_base(marks.end());
@@ -1635,7 +1635,7 @@ static __forceinline void SortStageMarks(ECBase::ECDynArray<CCWayPoint *> &marks
     std::_Sort(first, last, last - first, pred);
 }
 
-static __forceinline SharedCharacterStage *StageArea()
+static inline SharedCharacterStage *StageArea()
 {
     return static_cast<SharedCharacterStage *>(g_clientExoApp->GetModule()->overrideArea);
 }
@@ -1677,7 +1677,7 @@ void GameModePartyPicker::GatherStageMarks()
     SortStageMarks(v104, Pred());
 }
 
-static __forceinline void ActivatePartyPickerInputMode(const ECBase::ECString &name)
+static inline void ActivatePartyPickerInputMode(const ECBase::ECString &name)
 {
     int slot = 0;
     InputModes::Get()->Activate(&slot, name);

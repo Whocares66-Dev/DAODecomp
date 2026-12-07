@@ -270,7 +270,7 @@ CProjectileManager::CProjectileManager() : hitHooks(0), missHooks(0), result4Hoo
     InitTargetHookTables();
 }
 
-template <class T> static __forceinline typename std::list<T>::size_type CallListSize(const std::list<T> *v)
+template <class T> static inline typename std::list<T>::size_type CallListSize(const std::list<T> *v)
 {
     __pragma(inline_depth(0)) typename std::list<T>::size_type n = v->size();
     __pragma(inline_depth(255)) return n;

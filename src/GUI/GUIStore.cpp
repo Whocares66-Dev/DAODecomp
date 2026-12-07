@@ -41,7 +41,7 @@ inline Messages::Private::MessageHandler::MessageHandler()
 }
 
 // FUNCTION: 0x00729030
-Messages::ClassInfo *PartyBackpackChangedMessage::GetType() const
+void *PartyBackpackChangedMessage::GetType() const
 {
     if ((GetType::s_guard & 1) == 0)
     {
@@ -75,7 +75,7 @@ void *PartyBackpackChangedMessage::GetName()
 }
 
 // FUNCTION: 0x00729160
-Messages::ClassInfo *StoreChangedMessage::GetType() const
+void *StoreChangedMessage::GetType() const
 {
     if ((StoreChangedMessage::GetType::s_guard & 1) == 0)
     {
@@ -109,7 +109,7 @@ void *StoreChangedMessage::GetName()
 }
 
 // FUNCTION: 0x00729290
-Messages::ClassInfo *CloseStoreMessage::GetType() const
+void *CloseStoreMessage::GetType() const
 {
     if ((CloseStoreMessage::GetType::s_guard & 1) == 0)
     {
@@ -204,12 +204,12 @@ void *SmartData::IndexedPointerMemberLookup<FilteredGroupedItemView *>::GetMembe
     return &s_buffer;
 }
 
-static __forceinline Backpack *GetBackpack(Inventory *inventory)
+static inline Backpack *GetBackpack(Inventory *inventory)
 {
     return inventory->backpack.Get();
 }
 
-static __forceinline Store *FindStore(const ECBase::ECString &name)
+static inline Store *FindStore(const ECBase::ECString &name)
 {
     SmartData::TokenManager *manager = SmartData::TokenManager::Get();
     return static_cast<Store *>(manager->GetObject(manager->tokens.GetMemberId((void *)&name)));
@@ -222,13 +222,13 @@ static __forceinline void SendCloseStore(const ECBase::ECString &name)
     Messages::Send(&message, manager->GetObject(manager->tokens.GetMemberId((void *)&name)));
 }
 
-static __forceinline void ClearStoreToken(const ECBase::ECString &name)
+static inline void ClearStoreToken(const ECBase::ECString &name)
 {
     SmartData::TokenManager *manager = SmartData::TokenManager::Get();
     manager->ClearObject(manager->tokens.GetMemberId((void *)&name));
 }
 
-static __forceinline ECBase::ECString *NotifierPath(const ECBase::ECString &path)
+static inline void *NotifierPath(const ECBase::ECString &path)
 {
     return const_cast<ECBase::ECString *>(&path);
 }

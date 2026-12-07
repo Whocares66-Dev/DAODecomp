@@ -16,8 +16,6 @@
 #include "ItemFilterCrafting.h"
 #include "CCParty.h"
 #include "ItemIteratorHandle.h"
-class ItemLocation;
-namespace Messages { class Observer; }
 
 
 extern CClientOptions *g_ClientOptions;
@@ -34,7 +32,7 @@ template __declspec(noinline) FilterTree::iterator FilterTree::erase(FilterTree:
 
 Messages::ClassInfo FilteredGroupedItemView::s_classInfo = {-1, 0};
 
-static __forceinline void RegisterEntryMember(FilteredGroupedItemView::MemberTable *table, const ECBase::ECString &name,
+static inline void RegisterEntryMember(FilteredGroupedItemView::MemberTable *table, const ECBase::ECString &name,
                                               SmartData::IAttribute *member)
 {
     unsigned int key = Crc32Wide(name.c_str(), name.size());
@@ -108,7 +106,7 @@ FilteredGroupedItemView::Entry::Entry(const Entry &other)
     RegisterEntryMember(this, L"AbilityInstance", &abilityInstance);
 }
 
-static __forceinline AbilityInstance *const &EmptyAbility(unsigned int &itemId)
+static inline AbilityInstance *const &EmptyAbility(unsigned int &itemId)
 {
     // VC8 reuses the item argument's stack slot for the null ability reference.
     itemId = 0;
@@ -135,9 +133,9 @@ int FilteredGroupedItemView::GetEntryCount()
     return entries.RawLast() - first;
 }
 
-static __forceinline void CallBaseNoOp(Messages::Observer *self, void *arg)
+static inline void CallBaseNoOp(void *self, void *arg)
 {
-    self->Messages::Observer::OnNotifierDestroyed(arg);
+    static_cast<Messages::Observer *>(self)->Messages::Observer::OnNotifierDestroyed(arg);
 }
 
 // FUNCTION: 0x007F89E0
@@ -229,8 +227,8 @@ template ECBase::ECDynArray<ItemViewEntry>::ECDynArray(unsigned int);
 template void ECBase::ECDynArray<FilteredGroupedItemView::Entry>::Clear(bool);
 
 // FUNCTION: 0x007FAEB0
-FilteredGroupedItemView::FilteredGroupedItemView(ItemLocation *itemSource)
-    : itemSource(itemSource), activeFilter(0), entries(0), creatureId(0xffffffff)
+FilteredGroupedItemView::FilteredGroupedItemView(void *itemSource)
+    : itemSource(static_cast<ItemLocation *>(itemSource)), activeFilter(0), entries(0), creatureId(0xffffffff)
 {
     filters.entries.insert(FilterEntries::value_type(0, new ItemFilterAll()));
     filters.entries.insert(FilterEntries::value_type(1, new ItemFilterWeapons()));
@@ -277,7 +275,7 @@ FilteredGroupedItemView::~FilteredGroupedItemView()
     filters.DeleteValues();
 }
 
-static __forceinline bool IsKnownRecipe(CCItem *item)
+static inline bool IsKnownRecipe(CCItem *item)
 {
     if (item && item->baseItemId.Get() == 108 && g_clientExoApp->GetParty() && g_clientExoApp->GetParty()->inventory)
     {
@@ -341,7 +339,8 @@ void FilteredGroupedItemView::Refresh(ItemLocation *loc)
             SmartData::Attribute<AbilityInstance *, SmartData::PointerMemberLookup> &destination =
                 entries[entries.InlineSize() - 1].abilityInstance;
             int ability = item->abilityId.Get();
-            destination.Set(stats->GetAbilityGuiInfo(ability, reinterpret_cast<int>(&item->tagText)));
+            destination.Set(static_cast<AbilityInstance *>(
+                stats->GetAbilityGuiInfo(ability, reinterpret_cast<int>(&item->tagText))));
         }
         else
         {

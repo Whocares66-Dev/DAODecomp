@@ -1,7 +1,7 @@
 #include "PCH/AnimationPCH.h"
 #include "RootMotion.h"
 
-__forceinline void *operator new(unsigned int, Quaternion *p)
+inline void *operator new(unsigned int, Quaternion *p)
 {
     return p;
 }
@@ -12,7 +12,7 @@ extern const float DAT_00B59720;
 // arguments are evaluated right to left into the by-value parameters, and
 // reading them through pointer locals keeps that order (read directly, or
 // through an inline `*(__m128 *)&target` cast, the loads swap: score 5).
-static __forceinline __m128 SubtractPosition(__m128 target, __m128 start)
+static inline __m128 SubtractPosition(__m128 target, __m128 start)
 {
     const __m128 *targetValue = &target;
     const __m128 *startValue = &start;

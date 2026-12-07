@@ -19,12 +19,12 @@
 
 int g_debugPartyFollowFormation;
 
-static __forceinline int FollowerArea(const CCCreature &follower)
+static inline int FollowerArea(const CCCreature &follower)
 {
     return follower.areaId;
 }
 
-static __forceinline __m128 SubtractVector(__m128 left, __m128 right)
+static inline __m128 SubtractVector(__m128 left, __m128 right)
 {
     return _mm_sub_ps(left, right);
 }

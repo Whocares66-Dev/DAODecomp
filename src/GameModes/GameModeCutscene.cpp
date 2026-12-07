@@ -74,14 +74,14 @@ inline Messages::Private::MessageHandler::MessageHandler()
 
 // The names below are the caller's temporaries, built from the literals at the
 // call.
-static __forceinline void CopyCameraXYZ(float *dst, const Math::Vector4f &src)
+static inline void CopyCameraXYZ(float *dst, const Math::Vector4f &src)
 {
     dst[0] = src.x;
     dst[1] = src.y;
     dst[2] = src.z;
 }
 
-static __forceinline void CopyCameraOrientation(Quaternion &dst, const Quaternion &src)
+static inline void CopyCameraOrientation(Quaternion &dst, const Quaternion &src)
 {
     dst.x = src.x;
     dst.y = src.y;
@@ -89,7 +89,7 @@ static __forceinline void CopyCameraOrientation(Quaternion &dst, const Quaternio
     dst.w = src.w;
 }
 
-static __forceinline void ActivateCutsceneInputMode(const ECBase::ECString &name)
+static inline void ActivateCutsceneInputMode(const ECBase::ECString &name)
 {
     int slot = 0;
     InputModes::Get()->Activate(&slot, name);
@@ -280,13 +280,13 @@ GameModeCutscene::GameModeCutscene(const GameModeCutscene &other)
 {
 }
 
-static __forceinline void ClearToken(const ECBase::ECString &name)
+static inline void ClearToken(const ECBase::ECString &name)
 {
     SmartData::TokenManager *tm = SmartData::TokenManager::Get();
     tm->ClearObject(tm->tokens.GetMemberId(const_cast<ECBase::ECString *>(&name)));
 }
 
-static __forceinline void DeactivateMode(const ECBase::ECString &name)
+static inline void DeactivateMode(const ECBase::ECString &name)
 {
     int slot = 0;
     InputModes::Get()->Deactivate(&slot, name);

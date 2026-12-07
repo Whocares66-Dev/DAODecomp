@@ -15,7 +15,7 @@
 
 namespace ECBase
 {
-template <> __forceinline void ECDynArrayResizeDefault(std::vector<Math::CollisionOutputParameter> &v, unsigned int n)
+template <> inline void ECDynArrayResizeDefault(std::vector<Math::CollisionOutputParameter> &v, unsigned int n)
 {
     v.resize(n);
 }
@@ -30,17 +30,17 @@ using namespace Pathfinding;
 // Grid default constant in .rdata (0x00B5930C; 0x00B59308 is EPSILON from Vector3f.h).
 extern const float kGridDefaultClearance = 1.0f; // 0x00B5930C
 
-__forceinline unsigned int checkedBytes(unsigned char *first, unsigned char *last)
+inline unsigned int checkedBytes(unsigned char *first, unsigned char *last)
 {
     return first == 0 ? 0 : (unsigned int)(last - first);
 }
 
-__forceinline int checkedCount(Pathfinding::Block *first, Pathfinding::Block *last)
+inline int checkedCount(Pathfinding::Block *first, Pathfinding::Block *last)
 {
     return first == 0 ? 0 : int(last - first);
 }
 
-__forceinline short addBlock(int block, int delta)
+inline short addBlock(int block, int delta)
 {
     return (short)(block + delta);
 }
@@ -511,7 +511,7 @@ Pathfinding::Grid::~Grid()
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
-__forceinline Math::CollisionOutputParameter &HitAt(ECBase::ECDynArray<Math::CollisionOutputParameter> &hits,
+inline Math::CollisionOutputParameter &HitAt(ECBase::ECDynArray<Math::CollisionOutputParameter> &hits,
                                                     unsigned int i)
 {
     if (i < hits.InlineSize())
@@ -519,7 +519,7 @@ __forceinline Math::CollisionOutputParameter &HitAt(ECBase::ECDynArray<Math::Col
     return ECBase::ECDynArray<Math::CollisionOutputParameter>::s_default;
 }
 
-__forceinline bool HitBit(const Math::CollisionOutputParameter &h, int bit)
+inline bool HitBit(const Math::CollisionOutputParameter &h, int bit)
 {
     return (unsigned char)((unsigned)h.collisionMask >> bit) & 1;
 }
@@ -527,7 +527,7 @@ __forceinline bool HitBit(const Math::CollisionOutputParameter &h, int bit)
 struct __declspec(align(16)) AlignedPoint
 {
     Vector3 point;
-    __forceinline explicit AlignedPoint(Vector3 &source)
+    inline explicit AlignedPoint(Vector3 &source)
     {
         point.CopyXYZ(&source);
     }

@@ -23,7 +23,7 @@ struct TimerInit
     }
 };
 
-__forceinline void *operator new(unsigned int, CEzLcdPage *ptr)
+inline void *operator new(unsigned int, CEzLcdPage *ptr)
 {
     return ptr;
 }

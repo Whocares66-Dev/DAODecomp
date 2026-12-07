@@ -94,7 +94,7 @@ void GraphicsStructures::ObjectNodeEmitterGroup::RenderPasses(Renderer::RenderCo
     }
 }
 
-static __forceinline GraphicsStructures::ObjectNodeEmitter **FirstEmitter(
+static inline GraphicsStructures::ObjectNodeEmitter **FirstEmitter(
     ECBase::ECDynArray<GraphicsStructures::ObjectNodeEmitter *> &emitters)
 {
     if (emitters.InlineSize() > 0)

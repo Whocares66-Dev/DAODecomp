@@ -745,17 +745,17 @@ int CNetLayerWindow::QueueFrameSecondary(unsigned short frameBufferId)
     return 1;
 }
 
-static __forceinline CNetLayerBufferPool *GetBufferPool(CNetLayer *layer)
+static inline CNetLayerBufferPool *GetBufferPool(CNetLayer *layer)
 {
     return layer->bufferPool;
 }
 
-static __forceinline bool IsNextFrameReady(const CNetLayerWindow &window)
+static inline bool IsNextFrameReady(const CNetLayerWindow &window)
 {
     return window.e124[window.expectedRecvSeq % window.recvWindowSize] == 1;
 }
 
-static __forceinline unsigned short ReadSequence(const unsigned char (&bytes)[2])
+static inline unsigned short ReadSequence(const unsigned char (&bytes)[2])
 {
     return static_cast<unsigned short>((bytes[0] << 8) + bytes[1]);
 }

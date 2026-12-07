@@ -12,6 +12,7 @@
 #include <vector>
 #include "Resources.h"
 #include "ScriptVariableTable.h"
+#include "CResRef.h"
 #include "ResRef.h"
 #include "ArrivalPoint.h"
 #include "LocString.h"
@@ -62,7 +63,7 @@ class CCModule : public CGameObject, public CResIFO
     virtual CCModule *AsModule();
     virtual void GetDebugString(ECBase::ECString *outString);
     // matched methods not in the vtable listing above (exact signatures)
-    void CreateAreaList(ResRef *name);                               // 0x005FE170
+    void CreateAreaList(const ResRef *name);                               // 0x005FE170
     CCArea *CurrentArea();                                           // 0x005FE470
     void DropAreaList();                                             // 0x005FE140
     void EventHandler(int type, int a2, void *p, int a4, int a5);   // 0x005FF850

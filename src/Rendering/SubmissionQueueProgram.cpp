@@ -20,7 +20,7 @@
 #include "IRoomLayout.h"
 namespace Graphics { class IRenderableNode; }
 
-template <class T> __forceinline T *VectorData(std::vector<T> &v)
+template <class T> inline T *VectorData(std::vector<T> &v)
 {
     if (!v.empty())
         return &v.front();
@@ -33,7 +33,7 @@ void __cdecl _invalid_parameter_noinfo();
 // them conflicts with the queue program's matched string and array
 // declarations.
 
-__forceinline int Renderer::SubmissionGroup::SizeOf() const
+inline int Renderer::SubmissionGroup::SizeOf() const
 {
     return _Myfirst == 0 ? 0 : ((char *)_Mylast - (char *)_Myfirst) >> 2;
 }
@@ -349,20 +349,20 @@ inline ADMultiPassAffinity::ADMultiPassAffinity()
 {
 }
 
-__forceinline void InitializeAffinity(ADClassAffinity *p, int a, int b)
+inline void InitializeAffinity(ADClassAffinity *p, int a, int b)
 {
     new (p) ADClassAffinity;
     p->maskLow = b;
     p->maskHigh = a;
 }
 
-__forceinline void InitializeAffinity(ADAttributeAffinity *p, int a)
+inline void InitializeAffinity(ADAttributeAffinity *p, int a)
 {
     new (p) ADAttributeAffinity;
     p->attributeMask = a;
 }
 
-__forceinline void InitializeAffinity(ADMultiPassAffinity *p, unsigned char b)
+inline void InitializeAffinity(ADMultiPassAffinity *p, unsigned char b)
 {
     new (p) ADMultiPassAffinity;
     p->multiPass = b;

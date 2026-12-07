@@ -350,7 +350,7 @@ extern const double g_particleSubstepDivisor;
 extern const float g_particleSubstepSeconds;
 
 // The actor's first shape, or 0 when it has none.
-static __forceinline Physics::ShapeRef *FirstShape(Physics::PhysicsActor *actor)
+static inline Physics::ShapeRef *FirstShape(Physics::PhysicsActor *actor)
 {
     unsigned int count = actor->shapes.InlineSize();
     return count != 0 ? (0 < count ? actor->shapes.RawFirst() : &ECBase::ECDynArray<Physics::ShapeRef>::s_default) : 0;

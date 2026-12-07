@@ -1659,7 +1659,7 @@ int ClientScriptCommand::GETAREANAME(int commandId, int argumentCount)
         if (area != 0)
         {
             ResRef ref;
-            reinterpret_cast<CResRef *>(&ref)->CopyLowered(CResRef(*reinterpret_cast<const CResRef *>(&area->ref68)));
+            ref.CopyLowered(CResRef(area->ref68));
             char *text = ref.ToCString();
             result = text;
         }

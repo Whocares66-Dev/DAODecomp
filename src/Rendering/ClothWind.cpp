@@ -315,18 +315,18 @@ namespace GraphicsStructures
 extern unsigned int ClothWindRandomSeed;
 
 } // namespace GraphicsStructures
-static __forceinline unsigned int NextWindSeed(unsigned int seed)
+static inline unsigned int NextWindSeed(unsigned int seed)
 {
     return seed * 0x343FDU + 0x269EC3U;
 }
 
-static __forceinline float SignedWindSample(unsigned int seed)
+static inline float SignedWindSample(unsigned int seed)
 {
     const int sample = static_cast<int>((seed >> 16) & 0x7fff);
     return static_cast<float>(static_cast<float>(sample) * g_randomScale15 - 1.0);
 }
 
-static __forceinline void SetXYZ(Math::Vector4f &v, float x, float y, float z)
+static inline void SetXYZ(Math::Vector4f &v, float x, float y, float z)
 {
     v.x = x;
     v.y = y;

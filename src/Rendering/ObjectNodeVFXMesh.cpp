@@ -95,12 +95,12 @@ void GraphicsStructures::ObjectNodeMesh::OverrideTextures(wchar_t *name)
     materialInstance->ApplyLightmapTexture((name));
 }
 
-static __forceinline float GetRadius(const Math::Sphere &sphere)
+static inline float GetRadius(const Math::Sphere &sphere)
 {
     return sphere.radius;
 }
 
-static __forceinline const float *RadiusAddress(const float &radius)
+static inline const float *RadiusAddress(const float &radius)
 {
     return &radius;
 }
@@ -899,7 +899,7 @@ Graphics::MaterialObjectInstance *ObjectNodeMesh::GetMaterialInstance()
     return materialInstance;
 }
 
-static __forceinline void SetMeshStream(Renderer::VertexStreamEntry &entry, unsigned offset, unsigned stride,
+static inline void SetMeshStream(Renderer::VertexStreamEntry &entry, unsigned offset, unsigned stride,
                                         unsigned number, void *buffer)
 {
     entry.stream = buffer;
@@ -908,7 +908,7 @@ static __forceinline void SetMeshStream(Renderer::VertexStreamEntry &entry, unsi
     entry.stride = stride;
 }
 
-static __forceinline Graphics::Batch *BuildMeshBatch(Graphics::GraphicsDriver *driver, ObjectNodeMeshBlueprint *mesh,
+static inline Graphics::Batch *BuildMeshBatch(Graphics::GraphicsDriver *driver, ObjectNodeMeshBlueprint *mesh,
                                                      ECBase::ECDynArray<Renderer::VertexStreamEntry> &streams,
                                                      unsigned count, unsigned start, unsigned base, unsigned primitive,
                                                      VertexElement *volatile &declaration, unsigned vertices)
@@ -918,7 +918,7 @@ static __forceinline Graphics::Batch *BuildMeshBatch(Graphics::GraphicsDriver *d
 }
 
 } // namespace GraphicsStructures
-__forceinline Resources::~Resources()
+inline Resources::~Resources()
 {
     Release();
 }
@@ -932,7 +932,7 @@ IXMLParser *__cdecl CreateXMLParser(void *buffer, unsigned int length);
 void __cdecl DestroyXMLParser(IXMLParser *parser);
 
 } // namespace XMLParser2
-static __forceinline Graphics::Batch *BuildBatch(Graphics::GraphicsDriver *driver,
+static inline Graphics::Batch *BuildBatch(Graphics::GraphicsDriver *driver,
                                                  ECBase::ECDynArray<Renderer::VertexStreamEntry> &streams,
                                                  unsigned vertices, unsigned primitiveType, unsigned startIndex,
                                                  GraphicsStructures::VertexElement *elements)
@@ -940,7 +940,7 @@ static __forceinline Graphics::Batch *BuildBatch(Graphics::GraphicsDriver *drive
     return driver->CreateBatch(&streams, vertices, primitiveType, startIndex, elements, 1);
 }
 
-static __forceinline Graphics::Batch *BuildIndexedBatch(Graphics::GraphicsDriver *driver,
+static inline Graphics::Batch *BuildIndexedBatch(Graphics::GraphicsDriver *driver,
                                                         GraphicsStructures::ObjectNodeMeshBlueprint *bp,
                                                         ECBase::ECDynArray<Renderer::VertexStreamEntry> &streams,
                                                         unsigned count, unsigned primitiveType, unsigned baseVertex,

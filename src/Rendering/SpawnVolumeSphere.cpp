@@ -14,7 +14,7 @@
 
 extern unsigned g_randomState;
 
-static __forceinline float RandomUnitFloat()
+static inline float RandomUnitFloat()
 {
     g_randomState = g_randomState * 0x343fd + 0x269ec3;
     return (float)((float)(int)((g_randomState >> 16) & 0x7fff) * 3.0518509447574615e-05);
@@ -28,14 +28,14 @@ struct __declspec(align(16)) VectorStorage : Vector3
 
 } // namespace
 
-static __forceinline void Cross(Vector3 &result, float leftZ, float leftY, float leftX, const Vector3 &right)
+static inline void Cross(Vector3 &result, float leftZ, float leftY, float leftX, const Vector3 &right)
 {
     result.x = leftY * right.z - leftZ * right.y;
     result.y = leftZ * right.x - leftX * right.z;
     result.z = leftX * right.y - leftY * right.x;
 }
 
-static __forceinline unsigned NextRandom(unsigned state)
+static inline unsigned NextRandom(unsigned state)
 {
     state = state * 0x343fd + 0x269ec3;
     g_randomState = state;

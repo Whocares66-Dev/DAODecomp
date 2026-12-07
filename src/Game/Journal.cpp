@@ -107,7 +107,7 @@ extern CRules *g_rules;
 
 extern ECBase::ECString g_emptyString;
 
-template <class T> static __forceinline typename std::vector<T>::size_type CallVectorSize(const std::vector<T> *v)
+template <class T> static inline typename std::vector<T>::size_type CallVectorSize(const std::vector<T> *v)
 {
     __pragma(inline_depth(0)) typename std::vector<T>::size_type n = v->size();
     __pragma(inline_depth()) return n;
@@ -128,24 +128,24 @@ template <class T> struct ArrayBounds
 {
     T *first;
     T *last;
-    __forceinline ArrayBounds(const ArrayBounds &other) : first(other.first)
+    inline ArrayBounds(const ArrayBounds &other) : first(other.first)
     {
         if (first)
             last = other.last;
     }
 };
 
-static __forceinline MessageRegistry *AsRegistry(Journal *self)
+static inline MessageRegistry *AsRegistry(Journal *self)
 {
     return reinterpret_cast<MessageRegistry *>(self);
 }
 
-static __forceinline Journal *AsJournalRegistry()
+static inline Journal *AsJournalRegistry()
 {
     return reinterpret_cast<Journal *>(MessageRegistry::Get());
 }
 
-static __forceinline Journal *AsDestinationMap(PlotDestinationMap &map)
+static inline Journal *AsDestinationMap(PlotDestinationMap &map)
 {
     return reinterpret_cast<Journal *>(&map);
 }
@@ -157,7 +157,7 @@ template <class T> static __forceinline unsigned int UncheckedBoundsSize(const E
     return b.first ? static_cast<unsigned int>(b.last - b.first) : 0;
 }
 
-template <class T> static __forceinline T &UncheckedBoundsAt(const ECBase::ECDynArray<T> *arr, unsigned int i)
+template <class T> static inline T &UncheckedBoundsAt(const ECBase::ECDynArray<T> *arr, unsigned int i)
 {
     if (i < UncheckedBoundsSize(arr))
     {
@@ -168,12 +168,12 @@ template <class T> static __forceinline T &UncheckedBoundsAt(const ECBase::ECDyn
     return ECBase::ECDynArray<T>::s_default;
 }
 
-template <class T> static __forceinline T &AtRef(ECBase::ECDynArray<T> &a, unsigned int i)
+template <class T> static inline T &AtRef(ECBase::ECDynArray<T> &a, unsigned int i)
 {
     return (a.RawFirst() == 0 || !(i < a.InlineSize())) ? ECBase::ECDynArray<T>::s_default : a.RawFirst()[i];
 }
 
-static __forceinline unsigned ObjectIdOf(CCObject *object)
+static inline unsigned ObjectIdOf(CCObject *object)
 {
     return object->CGameObject_data.Get();
 }
@@ -184,28 +184,28 @@ static __forceinline unsigned ObjectIdOf(CCObject *object)
 #include "Quaternion.h"
 #include <xmmintrin.h>
 
-static __forceinline unsigned int GetFieldOffset(const Gff4::Field *field)
+static inline unsigned int GetFieldOffset(const Gff4::Field *field)
 {
     return field->offset;
 }
 
-static __forceinline unsigned int GetFieldOffset(const volatile Gff4::Field *field)
+static inline unsigned int GetFieldOffset(const volatile Gff4::Field *field)
 {
     return field->offset;
 }
 
-static __forceinline Gff4::Field *Find(Gff4::BlockRef *ref, Gff4::TemplateView *out, unsigned int id)
+static inline Gff4::Field *Find(Gff4::BlockRef *ref, Gff4::TemplateView *out, unsigned int id)
 {
     Gff4::File *file = ref->block->file;
     return file->GetTemplateViewRef(out, ref->offset)->FindFieldById(id);
 }
 
-static __forceinline unsigned int AddOffset(unsigned int a, unsigned int b)
+static inline unsigned int AddOffset(unsigned int a, unsigned int b)
 {
     return a + b;
 }
 
-static __forceinline Gff4::File *PrepareListLayout(Gff4::Block *block, unsigned int &size, unsigned int &padding,
+static inline Gff4::File *PrepareListLayout(Gff4::Block *block, unsigned int &size, unsigned int &padding,
                                                    unsigned int &alignment)
 {
     Gff4::File *file = block->file;
@@ -213,7 +213,7 @@ static __forceinline Gff4::File *PrepareListLayout(Gff4::Block *block, unsigned 
     return file;
 }
 
-static __forceinline void SetStructListRef(Gff4::BlockRef *result, Gff4::Block *block, unsigned int offset,
+static inline void SetStructListRef(Gff4::BlockRef *result, Gff4::Block *block, unsigned int offset,
                                            unsigned int type)
 {
     result->blockOffset = offset;
@@ -221,7 +221,7 @@ static __forceinline void SetStructListRef(Gff4::BlockRef *result, Gff4::Block *
     result->offset = type;
 }
 
-static __forceinline Gff4::TypeWord SelectListCountType(Gff4::Block *&selected, Gff4::Block *child)
+static inline Gff4::TypeWord SelectListCountType(Gff4::Block *&selected, Gff4::Block *child)
 {
     selected = child;
     return Gff4::TypeWord(4);
@@ -247,15 +247,15 @@ class PlotMemberName
     PlotMemberName &operator=(const PlotMemberName &);
 
   public:
-    __forceinline ECBase::ECString &get()
+    inline ECBase::ECString &get()
     {
         return *reinterpret_cast<ECBase::ECString *>(storage);
     }
-    __forceinline PlotMemberName(const wchar_t *text)
+    inline PlotMemberName(const wchar_t *text)
     {
         get().ECBase::ECString::ECString(text);
     }
-    __forceinline ~PlotMemberName()
+    inline ~PlotMemberName()
     {
         get().~ECString();
     }
@@ -323,7 +323,7 @@ extern float g_lookDistanceLimitsSquared[4];
 
 namespace
 {
-__forceinline float InverseRoot(float value)
+inline float InverseRoot(float value)
 {
     float result;
     _mm_store_ss(&result, _mm_rsqrt_ss(_mm_load_ss(&value)));
@@ -341,7 +341,7 @@ using ECBase::ECString;
 
 using SmartData::Attribute;
 
-static __forceinline void RegisterConversationLines(SmartData::SmartObject *object, const ECBase::ECString &name,
+static inline void RegisterConversationLines(SmartData::SmartObject *object, const ECBase::ECString &name,
                                                     SmartData::IAttribute *member)
 {
     unsigned key = Crc32Wide(name.c_str(), name.size());
@@ -375,7 +375,7 @@ template <> inline __declspec(noinline) unsigned short SmartData::Attribute<unsi
     return this->value;
 }
 
-template <class T> static __forceinline const T &NullDefault(void *const &slot)
+template <class T> static inline const T &NullDefault(void *const &slot)
 {
     return *reinterpret_cast<const T *>(&slot);
 }
@@ -1034,7 +1034,7 @@ void Journal::RefreshCodexUpdated()
     codexUpdated.NotifyObservers();
 }
 
-static __forceinline void SetJournalStringField(Gff4::BlockRef *ref, unsigned int id, const ECBase::ECString &value)
+static inline void SetJournalStringField(Gff4::BlockRef *ref, unsigned int id, const ECBase::ECString &value)
 {
     ref->SetStringById(id, const_cast<ECBase::ECString *>(&value));
 }
@@ -1597,7 +1597,7 @@ namespace ECBase
 // FUNCTION: 0x006F1B10 SmartData::Attribute<ECBase::ECDynArray<ConversationRecord *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 // FUNCTION: 0x006F1B90 SmartData::ArrayFromText<ECBase::ECDynArray<SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> > >
 
-template <> __forceinline void ECDynArrayResizeDefault(std::vector<Attribute<TlkString> > &v, unsigned int n)
+template <> inline void ECDynArrayResizeDefault(std::vector<Attribute<TlkString> > &v, unsigned int n)
 {
     static_cast<ECDynArray<Attribute<TlkString> > &>(v).Resize(n);
 }
@@ -1618,7 +1618,7 @@ void Journal::AddEntry(const ECBase::ECString &resRef, const LocString &name, co
     orphans.push_back(entry);
 }
 
-static __forceinline PlotGroup *AppendPlotGroup(
+static inline PlotGroup *AppendPlotGroup(
     SmartData::Attribute<ECBase::ECDynArray<PlotGroup *>, SmartData::IndexedPointerMemberLookup> &attr,
     PlotGroup *value)
 {
@@ -1805,7 +1805,7 @@ void Journal::AddConversationLine(unsigned int speaker_name_strref, unsigned int
     }
 }
 
-static __forceinline void AppendConversationLine(ECBase::ECDynArray<ConversationRecord *> *arr, ConversationLine *line)
+static inline void AppendConversationLine(ECBase::ECDynArray<ConversationRecord *> *arr, ConversationLine *line)
 {
     ConversationRecord **p;
     unsigned int m;
@@ -1946,7 +1946,7 @@ bool Journal::HandleMessage(const ClearChanterBoardMessage &message)
     return true;
 }
 
-static __forceinline void AddFieldInline(Gff4::Template &t, unsigned int id, unsigned int v)
+static inline void AddFieldInline(Gff4::Template &t, unsigned int id, unsigned int v)
 {
     t.AddField(id, Gff4::FieldType(v));
 }
@@ -2252,7 +2252,7 @@ void Journal::BuildChanterBoard(int requestedBoardId)
     }
 }
 
-static __forceinline ECBase::ECDynArray<ConversationRecord *> *InsertConversationRecord(Journal *self,
+static inline ECBase::ECDynArray<ConversationRecord *> *InsertConversationRecord(Journal *self,
                                                                                         ConversationRecord *r)
 {
     ECBase::ECDynArray<ConversationRecord *> *a = self->conversations.GetValueAddressForChange();
@@ -2309,7 +2309,7 @@ bool Journal::HandleMessage(const SetActiveQuestMessage &message)
     return true;
 }
 
-static __forceinline unsigned int JournalEntryCount(const ECBase::ECDynArray<JournalEntry *> &entries)
+static inline unsigned int JournalEntryCount(const ECBase::ECDynArray<JournalEntry *> &entries)
 {
     JournalEntry **first = entries.RawFirst();
     const ECBase::ECDynArray<JournalEntry *> *range = 0;
@@ -2402,13 +2402,13 @@ static __forceinline void AppendEntry(
     attr.NotifyObservers();
 }
 
-static __forceinline void SetBoolAttr(SmartData::Attribute<bool> &attr, bool value)
+static inline void SetBoolAttr(SmartData::Attribute<bool> &attr, bool value)
 {
     *attr.GetValueAddress() = value;
     attr.NotifyObservers();
 }
 
-static __forceinline void CallSetActivePlot(Journal *self, const ECBase::ECString &name)
+static inline void CallSetActivePlot(Journal *self, const ECBase::ECString &name)
 {
     self->SetActivePlot(const_cast<ECBase::ECString *>(&name));
 }
@@ -2485,7 +2485,7 @@ struct CodexEntryNameLess
     bool operator()(CodexEntry *const &a, CodexEntry *const &b) const;
 };
 
-__forceinline bool CodexEntryNameLess::operator()(CodexEntry *const &a, CodexEntry *const &b) const
+inline bool CodexEntryNameLess::operator()(CodexEntry *const &a, CodexEntry *const &b) const
 {
     const ECBase::ECString &y = *b->resRef.GetValueAddress();
     const ECBase::ECString &x = *a->resRef.GetValueAddress();
@@ -2689,7 +2689,7 @@ PlotDestinationMap::~PlotDestinationMap()
 {
 }
 
-static __forceinline void RegisterTokenObject(const ECBase::ECString &name, Journal *object)
+static inline void RegisterTokenObject(const ECBase::ECString &name, Journal *object)
 {
     SmartData::TokenManager *t = SmartData::TokenManager::Get();
     unsigned int key = Crc32Wide(name.c_str(), (int)name.size());
@@ -2756,7 +2756,7 @@ inline Messages::ClassInfo *Journal::GetClassInfo()
     return StaticClassInfo();
 }
 
-static __forceinline void ClearTokenObject(const ECBase::ECString &name)
+static inline void ClearTokenObject(const ECBase::ECString &name)
 {
     SmartData::TokenManager *tm = SmartData::TokenManager::Get();
     unsigned int hash =

@@ -55,7 +55,7 @@ enum FieldTypeCode
 };
 } // namespace
 
-static __forceinline void CopyElement(Gff4::BlockRef &destination, Gff4::BlockRef source)
+static inline void CopyElement(Gff4::BlockRef &destination, Gff4::BlockRef source)
 {
     destination.block = source.block;
     destination.blockOffset = source.blockOffset;
@@ -71,7 +71,7 @@ template <class T> class VectorAtOrEmpty
 
 template <class T> T VectorAtOrEmpty<T>::s_empty;
 
-template <class T> static __forceinline T *TrailAt(ECBase::ECDynArray<T> &array, unsigned int index)
+template <class T> static inline T *TrailAt(ECBase::ECDynArray<T> &array, unsigned int index)
 {
     if (index < array.InlineSize())
         return &array.CheckedAt(index);
@@ -194,7 +194,7 @@ inline __declspec(noinline) ECBase::ECDynArray<MapLocation *> *SmartData::Attrib
     return &this->value;
 }
 
-static __forceinline void AddFieldInline(Gff4::Template &t, unsigned int id, unsigned int v)
+static inline void AddFieldInline(Gff4::Template &t, unsigned int id, unsigned int v)
 {
     t.AddField(id, Gff4::FieldType(v));
 }
@@ -725,7 +725,7 @@ int MapObject::SaveTemplate(Gff4::RootedFile *rf)
 struct ZeroDefaultStr
 {
     void *p;
-    __forceinline ZeroDefaultStr() : p(0)
+    inline ZeroDefaultStr() : p(0)
     {
     }
 };
@@ -815,7 +815,7 @@ void MapObject::LoadFromSave(Gff4::BlockRef *save)
 
 // FUNCTION: 0x007C88F0 ECBase::ECDynArray<MapTrail>::Clear
 
-static __forceinline void RegisterLocationMember(MapObject *map, const ECBase::ECString &name, void *member,
+static inline void RegisterLocationMember(MapObject *map, const ECBase::ECString &name, void *member,
                                                  unsigned int &key)
 {
     key = Crc32Wide(name.c_str(), name.size());
@@ -845,7 +845,7 @@ extern CClientOptions *g_ClientOptions;
 
 extern CRules *g_rules;
 
-static __forceinline Gff4::ListReader ReadListField(Gff4::StructReader &root, Gff4::Field *field)
+static inline Gff4::ListReader ReadListField(Gff4::StructReader &root, Gff4::Field *field)
 {
     if (field)
     {
@@ -863,7 +863,7 @@ static __forceinline Gff4::ListReader ReadListField(Gff4::StructReader &root, Gf
     return Gff4::ListReader(0, 0, 0, -1);
 }
 
-static __forceinline Gff4::Field *FindField(Gff4::StructReader &root, unsigned id)
+static inline Gff4::Field *FindField(Gff4::StructReader &root, unsigned id)
 {
     Gff4::TemplateView view;
     return root.GetTemplateView(&view)->FindFieldById(id);
