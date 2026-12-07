@@ -29,6 +29,8 @@ namespace Physics
 {
 class PhysicsWorld;
 class PhysicsScene;
+class IPhysicsWorld;
+class IPhysicsScene;
 class PhysicsManager; // Physics/PhysicsManager.h
 } // namespace Physics
 #include "GraphicsStructures/SpeedTreeWorld.h"
@@ -135,8 +137,8 @@ class ISceneInstance
     ICamera *camera;
     unsigned char ownsCamera;
     char padc5[3];
-    Physics::PhysicsWorld *physicsManager;
-    Physics::PhysicsScene *physicsScene;
+    Physics::IPhysicsWorld *physicsManager;
+    Physics::IPhysicsScene *physicsScene;
     unsigned char simple;
     char padd1[3];
     Renderer::EclipseUmbraScene *umbraScene;

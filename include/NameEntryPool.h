@@ -13,7 +13,7 @@ class NameEntryPool
     explicit NameEntryPool(unsigned int count);        // 0x004E8350
     ~NameEntryPool();                                  // 0x004E7A20
     unsigned char Grow(unsigned int n);                // 0x004E8060
-    void *Allocate();                                  // 0x004E8110
+    ScriptVariableNames::Entry *Allocate();                                  // 0x004E8110
     ScriptVariableNames::Entry *AllocateEntry();       // 0x004E83E0
 
     ECBase::ECDynArray<void *> blocks;                      // +0x0

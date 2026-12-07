@@ -1,6 +1,5 @@
 // Consolidated Graphics::GraphicsDriver translation unit, functions in exe order (0x0041D430..0x0053ACD0).
 
-// MSVC 8's intrinsic declarations conflict with the Windows SDK prototypes.
 #include "PCH/GraphicsPCH.h"
 #include "Graphics/GraphicsDriver.h"
 #include "Graphics/SwapChain.h"
@@ -15,8 +14,6 @@
 #include "GraphicsStructures/FontGlyphBatch.h"
 #include <math.h>
 #include <string.h>
-#undef _interlockedbittestandreset
-#undef _interlockedbittestandset
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 

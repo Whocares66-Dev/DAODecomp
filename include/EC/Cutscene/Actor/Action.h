@@ -21,7 +21,7 @@ class Actor::Action
     virtual bool WantsSubsteps();
     virtual void OnBind();
     float EvalCurve(int curveIndex, float tLocal);
-    void LoadCurves(void *gffStruct);
+    void LoadCurves(Gff4::StructReader *gffStruct);
     float GetGroundDelta(void *placePosition);
     float start, stop;
     unsigned char type, category;

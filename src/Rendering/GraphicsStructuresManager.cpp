@@ -2,8 +2,6 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GraphicsPCH.h"
-#define _interlockedbittestandset sdk_interlockedbittestandset
-#define _interlockedbittestandreset sdk_interlockedbittestandreset
 #define Core FrameBufferCore
 #include "IntLimits.h"
 #include "ECBase/ECDynArray.h"
@@ -16,7 +14,7 @@ template <> __forceinline ECBase::ECDynArray<unsigned>::~ECDynArray()
 #include "Graphics/IBaseObject.h"
 #include "GraphicsStructures/IObjectNodeMesh.h"
 #include <fstream>
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #include "GraphicsStructures/Object.h"
 #include "GraphicsStructures/Array.h"
 #include "GraphicsStructures/Mesh.h"
@@ -126,8 +124,6 @@ extern ECBase::ECString g_mmhExtension;
 extern ECBase::ECString g_xmlExtension;
 
 #include <windows.h>
-#undef _interlockedbittestandset
-#undef _interlockedbittestandreset
 #include "Math/Matrix4x4f.h"
 #include "Math/Float4.h"
 #include "Renderer/RenderContext.h"
@@ -293,7 +289,7 @@ extern float g_triangulateInfinity;
 static __forceinline void LoadDependencies(GraphicsStructures::DependencyList &dependencies,
                                            const ECBase::ECString &file)
 {
-    dependencies.Load(&file);
+    dependencies.Load(file);
 }
 
 // FUNCTION: 0x005725D0

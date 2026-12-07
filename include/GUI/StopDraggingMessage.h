@@ -10,7 +10,7 @@ class StopDraggingMessage : public Messages::Message
     {
         cancelled = 0;
     }
-    virtual void *GetType()
+    virtual void *GetType() const
     {
         if ((GetType::s_guard & 1) == 0)
         {
@@ -36,7 +36,7 @@ class StopDraggingMessage : public Messages::Message
         static ECBase::ECString s_name(L"StopDraggingMessage");
         return &s_name;
     }
-    virtual void Read(void *stream);
+    virtual void Read(Messages::DataStream *stream);
     unsigned char cancelled;
     static void *Create();
     static Messages::ClassInfo s_classInfo;

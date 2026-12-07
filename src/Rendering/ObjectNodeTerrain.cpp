@@ -311,7 +311,7 @@ unsigned char Graphics::IRenderableNode::slot08()
 }
 
 // the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
-bool Graphics::IRenderableNode::slot0F()
+bool Graphics::IRenderableNode::IsMultiPass()
 {
     return 0;
 }
@@ -383,7 +383,7 @@ unsigned char Graphics::IRenderableNode::SetVectorParameter(void *, void *)
 }
 
 // folded in the exe with Stub::ClearDword_0x0 (0x00451780)
-__declspec(noinline) Graphics::IRenderableNode::Head::Head() throw() : unk4(0)
+__declspec(noinline) Graphics::IRenderableNode::Head::Head() throw() : partitionMask(0)
 {
 }
 

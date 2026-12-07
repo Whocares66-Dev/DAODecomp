@@ -285,7 +285,7 @@ void *GetControlledCreature()
 // FUNCTION: 0x006949A0
 void GameMode::ProcessGUIRequest()
 {
-    GUI::DragonAgeGUISystem *gui = (GUI::DragonAgeGUISystem *)(g_clientExoApp->guiSystem);
+    GUI::DragonAgeGUISystem *gui = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
     if (gui != 0)
     {
         gui->ShowPendingDialogBox();

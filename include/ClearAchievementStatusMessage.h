@@ -12,10 +12,10 @@ class ClearAchievementStatusMessage : public Messages::Message
         achievementIndex = other.achievementIndex;
     }
     virtual void *GetName();
-    virtual void *GetType();
+    virtual void *GetType() const;
     virtual void *Clone();
     virtual void InitType();
-    virtual void Read(void *stream);
+    virtual void Read(Messages::DataStream *stream);
     void *InitTypeX();
     static void *Create();
     static Messages::ClassInfo s_classInfo;

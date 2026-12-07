@@ -7,11 +7,7 @@
 #include "SmartData/NullAttribute.h"
 #include "SmartData/TokenManager.h"
 #include "SmartData/TokenStringNotifier.h"
-
-namespace Messages
-{
-bool Send(Message *message, MessageReceiver *receiver);
-} // namespace Messages
+#include "MessageRegistry.h"
 
 namespace SmartData
 {

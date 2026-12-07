@@ -132,9 +132,9 @@ void Pathfinding::AreaGridMap::Clear()
 }
 
 // FUNCTION: 0x00A486A0
-int Pathfinding::AreaGridMap::Find(int key)
+Pathfinding::AreaGridEntry *Pathfinding::AreaGridMap::Find(int key)
 {
-    return (int)FindValue(key);
+    return FindValue(key);
 }
 
 // FUNCTION: 0x00A486B0

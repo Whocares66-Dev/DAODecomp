@@ -1,7 +1,7 @@
 #include "OC3Ent/Face/FxArchive.h"
 #include "OC3Ent/Face/FxClass.h"
 #include "OC3Ent/Face/FxFaceGraphNode.h"
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #include <new>
 
 namespace OC3Ent
@@ -236,8 +236,8 @@ template <> FxArchive &FxArray<FxFaceGraphNodeLink>::Serialize(FxArchive &arc)
 {
     if (arc.GetArchiveVersion() < 1700 && arc.IsLoading())
     {
-        unsigned int version = 0;
-        arc.operator<<(reinterpret_cast<unsigned short &>(version));
+        unsigned short version = 0;
+        arc.operator<<(version);
     }
     unsigned int length = count;
     arc.operator<<(length);
@@ -280,8 +280,8 @@ template <> FxArchive &FxArray<FxFaceGraphNodeUserProperty>::Serialize(FxArchive
 {
     if (arc.GetArchiveVersion() < 1700 && arc.IsLoading())
     {
-        unsigned int version = 0;
-        arc.operator<<(reinterpret_cast<unsigned short &>(version));
+        unsigned short version = 0;
+        arc.operator<<(version);
     }
     unsigned int length = count;
     arc.operator<<(length);

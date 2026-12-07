@@ -45,7 +45,7 @@
 #include "SoundManager.h"
 #include "Graphics/IBaseObject.h"
 #include "Graphics/IAnimatable.h"
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #include "SmartData/Attribute.h"
 
 template __declspec(noinline) bool std::vector<unsigned int>::empty() const;

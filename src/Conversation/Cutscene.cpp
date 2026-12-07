@@ -449,8 +449,7 @@ __forceinline void *operator new(unsigned int, Gff4::StructReader *p)
 }
 
 #include "GraphicsStructures/CrustHookMap.h"
-
-typedef std::vector<void *> HookList;
+#include "GraphicsStructures/ObjectNodeCrust.h"
 
 class CCParty;
 
@@ -3070,7 +3069,7 @@ void Stage::FindPlaceByTag(void *out, const wchar_t *tag)
         view->GetRootStructReader(&root);
         Gff4::Field *field = root.GetTemplateView(&tmp)->FindFieldById(0x2af8);
         int iVar1 = 0;
-        if (field == 0 || (iVar1 = *(int *)(root.dataPtr + ((Gff4::Field *)field)->offset)) == -1)
+        if (field == 0 || (iVar1 = *(int *)(root.dataPtr + field->offset)) == -1)
         {
             list.listAddress = 0;
             list.imageAddress = 0;
@@ -3175,7 +3174,7 @@ void Stage::FindCameraByTag(void *out, const wchar_t *tag)
         view->GetRootStructReader(&root);
         Gff4::Field *field = root.GetTemplateView(&local10)->FindFieldById(0x2af9);
         int off = 0;
-        if (field == 0 || (off = *(int *)(root.dataPtr + ((Gff4::Field *)field)->offset)) == -1)
+        if (field == 0 || (off = *(int *)(root.dataPtr + field->offset)) == -1)
         {
             local30.listAddress = 0;
             local30.imageAddress = 0;
@@ -4122,12 +4121,12 @@ void Actor::ActionLinkToActor::Update(float dt, float tLocal)
                 GraphicsStructures::CrustHookMap *map = m->GetCrustMap();
                 if (map != 0)
                 {
-                    void **slot = map->FindSlot(field4C);
+                    GraphicsStructures::CrustHookMap::NodeList **slot = map->FindSlot(field4C);
                     if (*slot != 0)
                     {
-                        const HookList *hooks = static_cast<const HookList *>(*slot);
+                        const GraphicsStructures::CrustHookMap::NodeList *hooks = *slot;
                         GraphicsStructures::ObjectNode *h =
-                            static_cast<GraphicsStructures::ObjectNode *>(*hooks->begin());
+                            *hooks->begin();
                         name.operator=(*(ECBase::ECString *)h->GetName());
                     }
                 }
@@ -5223,8 +5222,8 @@ bool EC::Cutscene::Actor::TraceGroundHeight(float *position, float range)
 // From
 // src/Conversation/0x007DD0D0_EC_Cutscene_Actor_ActionAutoAdjustHeight_ActionAutoAdjustHeight.cpp
 // FUNCTION: 0x007DD0D0
-EC::Cutscene::Actor::ActionAutoAdjustHeight::ActionAutoAdjustHeight(void *gffStruct, void *actor)
-    : Action(static_cast<Gff4::StructReader *>(gffStruct), static_cast<Actor *>(actor))
+EC::Cutscene::Actor::ActionAutoAdjustHeight::ActionAutoAdjustHeight(Gff4::StructReader *gffStruct, Actor *actor)
+    : Action(gffStruct, actor)
 {
     if (g_clientExoApp != 0)
     {
@@ -5264,9 +5263,9 @@ void ConstructCutsceneAction(void *storage, Gff4::StructReader *reader, EC::Cuts
 
 // From src/Conversation/0x007D90A0_EC_Cutscene_Actor_Action_LoadCurves.cpp
 // FUNCTION: 0x007D90A0
-void EC::Cutscene::Actor::Action::LoadCurves(void *gffStruct)
+void EC::Cutscene::Actor::Action::LoadCurves(Gff4::StructReader *gffStruct)
 {
-    Gff4::StructReader *reader = (Gff4::StructReader *)gffStruct;
+    Gff4::StructReader *reader = gffStruct;
     Gff4::ListReader list;
     Gff4::TemplateView view;
     reader->ReadList(&list, reader->GetTemplateView(&view)->FindFieldById(0x14b7));
@@ -5716,16 +5715,16 @@ EC::Cutscene::Actor::ActionHeadtracking::ActionHeadtracking(Gff4::StructReader *
 // From
 // src/Conversation/0x007DA950_EC_Cutscene_Actor_ActionMoveSpline_ActionMoveSpline.cpp
 // FUNCTION: 0x007DA950
-EC::Cutscene::Actor::ActionMoveSpline::ActionMoveSpline(void *gffStruct, void *actor)
-    : EC::Cutscene::Actor::Action(static_cast<Gff4::StructReader *>(gffStruct), static_cast<Actor *>(actor))
+EC::Cutscene::Actor::ActionMoveSpline::ActionMoveSpline(Gff4::StructReader *gffStruct, Actor *actor)
+    : EC::Cutscene::Actor::Action(gffStruct, actor)
 {
 }
 
 // From
 // src/Conversation/0x007DA970_EC_Cutscene_Actor_ActionRotate_ActionRotate.cpp
 // FUNCTION: 0x007DA970
-EC::Cutscene::Actor::ActionRotate::ActionRotate(void *gffStruct, void *actor)
-    : EC::Cutscene::Actor::Action(static_cast<Gff4::StructReader *>(gffStruct), static_cast<Actor *>(actor))
+EC::Cutscene::Actor::ActionRotate::ActionRotate(Gff4::StructReader *gffStruct, Actor *actor)
+    : EC::Cutscene::Actor::Action(gffStruct, actor)
 {
 }
 
@@ -5763,32 +5762,32 @@ EC::Cutscene::Actor::ActionShake::ActionShake(Gff4::StructReader *reader, EC::Cu
 // From
 // src/Conversation/0x007DACA0_EC_Cutscene_Actor_ActionCameraFOV_ActionCameraFOV.cpp
 // FUNCTION: 0x007DACA0
-EC::Cutscene::Actor::ActionCameraFOV::ActionCameraFOV(void *gffStruct, void *actor)
-    : Action(static_cast<Gff4::StructReader *>(gffStruct), static_cast<Actor *>(actor))
+EC::Cutscene::Actor::ActionCameraFOV::ActionCameraFOV(Gff4::StructReader *gffStruct, Actor *actor)
+    : Action(gffStruct, actor)
 {
 }
 
 // From
 // src/Conversation/0x007DACC0_EC_Cutscene_Actor_ActionLightRadius_ActionLightRadius.cpp
 // FUNCTION: 0x007DACC0
-EC::Cutscene::Actor::ActionLightRadius::ActionLightRadius(void *gffStruct, void *actor)
-    : EC::Cutscene::Actor::Action(static_cast<Gff4::StructReader *>(gffStruct), static_cast<Actor *>(actor))
+EC::Cutscene::Actor::ActionLightRadius::ActionLightRadius(Gff4::StructReader *gffStruct, Actor *actor)
+    : EC::Cutscene::Actor::Action(gffStruct, actor)
 {
 }
 
 // From
 // src/Conversation/0x007DACE0_EC_Cutscene_Actor_ActionLightIntensity_ActionLightIntensity.cpp
 // FUNCTION: 0x007DACE0
-EC::Cutscene::Actor::ActionLightIntensity::ActionLightIntensity(void *gffStruct, void *actor)
-    : EC::Cutscene::Actor::Action(static_cast<Gff4::StructReader *>(gffStruct), static_cast<Actor *>(actor))
+EC::Cutscene::Actor::ActionLightIntensity::ActionLightIntensity(Gff4::StructReader *gffStruct, Actor *actor)
+    : EC::Cutscene::Actor::Action(gffStruct, actor)
 {
 }
 
 // From
 // src/Conversation/0x007DAD00_EC_Cutscene_Actor_ActionLightColor_ActionLightColor.cpp
 // FUNCTION: 0x007DAD00
-EC::Cutscene::Actor::ActionLightColor::ActionLightColor(void *gffStruct, void *actor)
-    : EC::Cutscene::Actor::Action(static_cast<Gff4::StructReader *>(gffStruct), static_cast<Actor *>(actor))
+EC::Cutscene::Actor::ActionLightColor::ActionLightColor(Gff4::StructReader *gffStruct, Actor *actor)
+    : EC::Cutscene::Actor::Action(gffStruct, actor)
 {
 }
 
@@ -5946,10 +5945,10 @@ EC::Cutscene::Actor::ActionLinkToActor::ActionLinkToActor(Gff4::StructReader *gf
 // From
 // src/Conversation/0x007DBA50_EC_Cutscene_Actor_ActionChangeVisibility_ActionChangeVisibility.cpp
 // FUNCTION: 0x007DBA50
-EC::Cutscene::Actor::ActionChangeVisibility::ActionChangeVisibility(void *gffStruct, void *actor)
-    : EC::Cutscene::Actor::Action(static_cast<Gff4::StructReader *>(gffStruct), static_cast<Actor *>(actor))
+EC::Cutscene::Actor::ActionChangeVisibility::ActionChangeVisibility(Gff4::StructReader *gffStruct, Actor *actor)
+    : EC::Cutscene::Actor::Action(gffStruct, actor)
 {
-    Gff4::StructReader *reader = (Gff4::StructReader *)gffStruct;
+    Gff4::StructReader *reader = gffStruct;
     Gff4::TemplateView buf;
     unsigned int dflt = 0;
     *(unsigned char *)&actor = 0;
@@ -6132,7 +6131,7 @@ bool EC::Cutscene::Actor::ActionSpeakLine::vf18()
 }
 
 // FUNCTION: 0x007DC450
-EC::Cutscene::Actor::ActionJumpToCamera::ActionJumpToCamera(void *reader, void *actor)
+EC::Cutscene::Actor::ActionJumpToCamera::ActionJumpToCamera(Gff4::StructReader *reader, void *actor)
     : EC::Cutscene::Actor::Action((Gff4::StructReader *)reader, (EC::Cutscene::Actor *)actor)
 {
     position.x = 0.0f;
@@ -6143,7 +6142,7 @@ EC::Cutscene::Actor::ActionJumpToCamera::ActionJumpToCamera(void *reader, void *
     orientation.z = 0.0f;
     orientation.w = 1.0f;
     actor = "";
-    Gff4::StructReader *r = (Gff4::StructReader *)reader;
+    Gff4::StructReader *r = reader;
     Gff4::TemplateView buf;
     Gff4::Field *fld = r->GetTemplateView(&buf)->FindFieldById(1);
     const wchar_t *s = r->ReadStringPtr(fld, &actor);
@@ -6257,11 +6256,11 @@ float EC::Cutscene::Actor::Action::GetGroundDelta(void *placePosition)
 }
 
 // FUNCTION: 0x007DC940
-EC::Cutscene::Actor::ActionMakeActiveCamera::ActionMakeActiveCamera(void *gffStruct, void *actor)
-    : Action(static_cast<Gff4::StructReader *>(gffStruct), static_cast<Actor *>(actor))
+EC::Cutscene::Actor::ActionMakeActiveCamera::ActionMakeActiveCamera(Gff4::StructReader *gffStruct, void *actor)
+    : Action(gffStruct, static_cast<Actor *>(actor))
 {
     Gff4::TemplateView buf;
-    Gff4::StructReader *reader = (Gff4::StructReader *)gffStruct;
+    Gff4::StructReader *reader = gffStruct;
     actor = (void *)0xffffffff;
     Gff4::Field *field = reader->GetTemplateView(&buf)->FindFieldById(0x15ea);
     this->field_0x28 = reader->ReadDword(field, (unsigned int *)&actor);
@@ -6270,11 +6269,11 @@ EC::Cutscene::Actor::ActionMakeActiveCamera::ActionMakeActiveCamera(void *gffStr
 // From
 // src/Conversation/0x007DC9D0_EC_Cutscene_Actor_ActionTogglePhysics_ActionTogglePhysics.cpp
 // FUNCTION: 0x007DC9D0
-EC::Cutscene::Actor::ActionTogglePhysics::ActionTogglePhysics(void *gffStruct, void *actor)
-    : Action(static_cast<Gff4::StructReader *>(gffStruct), static_cast<Actor *>(actor))
+EC::Cutscene::Actor::ActionTogglePhysics::ActionTogglePhysics(Gff4::StructReader *gffStruct, Actor *actor)
+    : Action(gffStruct, actor)
 {
     unsigned char defaultValue = 0;
-    Gff4::StructReader *reader = (Gff4::StructReader *)gffStruct;
+    Gff4::StructReader *reader = gffStruct;
     Gff4::TemplateView view;
     Gff4::Field *field = reader->GetTemplateView(&view)->FindFieldById(0x1644);
     unsigned char v = reader->ReadByte(field, (unsigned char *)&defaultValue);
@@ -6284,12 +6283,12 @@ EC::Cutscene::Actor::ActionTogglePhysics::ActionTogglePhysics(void *gffStruct, v
 // From
 // src/Conversation/0x007DCA60_EC_Cutscene_Actor_ActionSetGore_ActionSetGore.cpp
 // FUNCTION: 0x007DCA60
-EC::Cutscene::Actor::ActionSetGore::ActionSetGore(void *gffStruct, void *actor)
-    : Action(static_cast<Gff4::StructReader *>(gffStruct), static_cast<Actor *>(actor))
+EC::Cutscene::Actor::ActionSetGore::ActionSetGore(Gff4::StructReader *gffStruct, Actor *actor)
+    : Action(gffStruct, actor)
 {
     Gff4::TemplateView buf;
     float dflt = 0.0f;
-    Gff4::StructReader *reader = (Gff4::StructReader *)gffStruct;
+    Gff4::StructReader *reader = gffStruct;
     Gff4::Field *field = reader->GetTemplateView(&buf)->FindFieldById(0x1676);
     unk28 = reader->ReadFloat(field, &dflt);
 }
@@ -6297,8 +6296,8 @@ EC::Cutscene::Actor::ActionSetGore::ActionSetGore(void *gffStruct, void *actor)
 // From
 // src/Conversation/0x007DCAF0_EC_Cutscene_Actor_ActionSetFog_ActionSetFog.cpp
 // FUNCTION: 0x007DCAF0
-EC::Cutscene::Actor::ActionSetFog::ActionSetFog(void *gffStruct, void *actor)
-    : Action(static_cast<Gff4::StructReader *>(gffStruct), static_cast<Actor *>(actor))
+EC::Cutscene::Actor::ActionSetFog::ActionSetFog(Gff4::StructReader *gffStruct, Actor *actor)
+    : Action(gffStruct, actor)
 {
     __declspec(align(16)) struct Local
     {
@@ -6313,7 +6312,7 @@ EC::Cutscene::Actor::ActionSetFog::ActionSetFog(void *gffStruct, void *actor)
     } def;
     float d;
     unsigned char flag;
-    Gff4::StructReader *reader = (Gff4::StructReader *)gffStruct;
+    Gff4::StructReader *reader = gffStruct;
     flag = 0;
     Gff4::Field *field = reader->GetTemplateView(&local.vec)->FindFieldById(0xc60);
     field_0x28 = reader->ReadByte(field, &flag) != 0;
@@ -6336,7 +6335,7 @@ EC::Cutscene::Actor::ActionSetFog::ActionSetFog(void *gffStruct, void *actor)
 // From
 // src/Conversation/0x007DCC60_EC_Cutscene_Actor_ActionSkipMarker_ActionSkipMarker.cpp
 // FUNCTION: 0x007DCC60
-EC::Cutscene::Actor::ActionSkipMarker::ActionSkipMarker(void *gffStruct, Actor *actor)
+EC::Cutscene::Actor::ActionSkipMarker::ActionSkipMarker(Gff4::StructReader *gffStruct, Actor *actor)
     : EC::Cutscene::Actor::Action(static_cast<Gff4::StructReader *>(gffStruct), actor)
 {
     if (actor->player->runTime == 0.0f || actor->player->runTime > start)
@@ -6350,8 +6349,8 @@ EC::Cutscene::Actor::ActionSkipMarker::ActionSkipMarker(void *gffStruct, Actor *
 // From
 // src/Conversation/0x007DCD30_EC_Cutscene_Actor_ActionSnapToWalkmesh_ActionSnapToWalkmesh.cpp
 // FUNCTION: 0x007DCD30
-EC::Cutscene::Actor::ActionSnapToWalkmesh::ActionSnapToWalkmesh(void *gffStruct, void *actor)
-    : EC::Cutscene::Actor::Action(static_cast<Gff4::StructReader *>(gffStruct), static_cast<Actor *>(actor))
+EC::Cutscene::Actor::ActionSnapToWalkmesh::ActionSnapToWalkmesh(Gff4::StructReader *gffStruct, Actor *actor)
+    : EC::Cutscene::Actor::Action(gffStruct, actor)
 {
 }
 
@@ -6378,8 +6377,8 @@ void EC::Cutscene::Actor::ActionSnapToWalkmesh::Update(float dt, float tLocal)
 }
 
 // FUNCTION: 0x007DCE10
-EC::Cutscene::Actor::ActionOrientationFollowsCurve::ActionOrientationFollowsCurve(void *gffStruct, void *actor)
-    : Action(static_cast<Gff4::StructReader *>(gffStruct), static_cast<Actor *>(actor))
+EC::Cutscene::Actor::ActionOrientationFollowsCurve::ActionOrientationFollowsCurve(Gff4::StructReader *gffStruct, Actor *actor)
+    : Action(gffStruct, actor)
 {
 }
 
@@ -6388,11 +6387,11 @@ EC::Cutscene::Actor::ActionOrientationFollowsCurve::ActionOrientationFollowsCurv
 // From
 // src/Conversation/0x007DCE50_EC_Cutscene_Actor_ActionDrawWeapon_ActionDrawWeapon.cpp
 // FUNCTION: 0x007DCE50
-EC::Cutscene::Actor::ActionDrawWeapon::ActionDrawWeapon(void *gffStruct, void *actor)
-    : Action(static_cast<Gff4::StructReader *>(gffStruct), static_cast<Actor *>(actor))
+EC::Cutscene::Actor::ActionDrawWeapon::ActionDrawWeapon(Gff4::StructReader *gffStruct, Actor *actor)
+    : Action(gffStruct, actor)
 {
     Gff4::TemplateView view;
-    Gff4::StructReader *reader = (Gff4::StructReader *)gffStruct;
+    Gff4::StructReader *reader = gffStruct;
     unsigned char def = 0;
     Gff4::Field *f1 = reader->GetTemplateView(&view)->FindFieldById(0x1662);
     unsigned char a = reader->ReadByte(f1, &def);
@@ -6406,8 +6405,8 @@ EC::Cutscene::Actor::ActionDrawWeapon::ActionDrawWeapon(void *gffStruct, void *a
 // From
 // src/Conversation/0x007DCF20_EC_Cutscene_Actor_ActionPlayMovie_ActionPlayMovie.cpp
 // FUNCTION: 0x007DCF20
-EC::Cutscene::Actor::ActionPlayMovie::ActionPlayMovie(void *reader, void *actorArg)
-    : Action(static_cast<Gff4::StructReader *>(reader), static_cast<Actor *>(actorArg))
+EC::Cutscene::Actor::ActionPlayMovie::ActionPlayMovie(Gff4::StructReader *reader, void *actorArg)
+    : Action(reader, static_cast<Actor *>(actorArg))
 {
     actorArg = (void *)L"";
     {
@@ -6457,7 +6456,7 @@ EC::Cutscene::Actor::ActionAnimateFace::ActionAnimateFace(Gff4::StructReader *gf
     : Action(gffStruct, actor)
 {
 
-    Gff4::StructReader *reader = (Gff4::StructReader *)gffStruct;
+    Gff4::StructReader *reader = gffStruct;
     reader->GetLocalisedString(0x16, LocString()).CopyTo(&loc68);
     {
         unsigned long id = loc68.stringId;

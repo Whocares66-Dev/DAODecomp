@@ -2,8 +2,6 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GamePCH.h"
-#define _interlockedbittestandset _intrin_bittestandset
-#define _interlockedbittestandreset _intrin_bittestandreset
 #include "Gff4/BlockRef.h"
 #include "HostilityRow.h"
 
@@ -40,8 +38,6 @@ template __declspec(noinline) void std::vector<HostilityRow *>::resize(size_type
 
 #include "CCArea.h"
 #include "CCModule.h"
-#undef _interlockedbittestandset
-#undef _interlockedbittestandreset
 #include "ECBase/ECString.h"
 #include "CCObject.h"
 

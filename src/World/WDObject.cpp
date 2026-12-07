@@ -37,7 +37,7 @@ class TypedObject
     virtual void v54();
     virtual void v58();
     virtual void v5C();
-    virtual void GetTypeName(void *outString);
+    virtual void GetTypeName(ECBase::ECString *outString);
 };
 
 } // namespace EC
@@ -66,9 +66,9 @@ void EC::WDObject::DecrementRefCount()
 
 // From src/World/0x004EBA30_EC_WDObject_GetTypeName.cpp
 // FUNCTION: 0x004EBA30
-void EC::WDObject::GetTypeName(void *outString)
+void EC::WDObject::GetTypeName(ECBase::ECString *outString)
 {
-    ((ECBase::ECString *)outString)->Assign(L"Unknown Type");
+    outString->Assign(L"Unknown Type");
 }
 
 // From src/World/0x004EBA50_EC_GameObjectProxy_GameObjectProxy.cpp
@@ -86,14 +86,14 @@ EC::GameObjectProxy::~GameObjectProxy()
 
 // From src/World/0x004EBA80_EC_GameObjectProxy_GetTypeName.cpp
 // FUNCTION: 0x004EBA80
-void EC::GameObjectProxy::GetTypeName(void *outString)
+void EC::GameObjectProxy::GetTypeName(ECBase::ECString *outString)
 {
     if (unkC != 0)
     {
         unkC->GetTypeName(outString);
         return;
     }
-    ((ECBase::ECString *)outString)->Assign(L"No Game Object on Proxy");
+    outString->Assign(L"No Game Object on Proxy");
 }
 
 // From src/World/0x004EBAB0_EC_WDObject_HasId.cpp
@@ -105,9 +105,9 @@ bool EC::WDObject::HasId(int id)
 
 // From src/World/0x004EBAD0_EC_WDObject_IsIdLessThan.cpp
 // FUNCTION: 0x004EBAD0
-bool EC::WDObject::IsIdLessThan(void *other)
+bool EC::WDObject::IsIdLessThan(WDObject *other)
 {
-    unsigned otherKey = ((WDObject *)other)->GetId();
+    unsigned otherKey = other->GetId();
     unsigned myKey = GetId();
     return myKey < otherKey;
 }

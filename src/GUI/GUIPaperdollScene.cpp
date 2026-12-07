@@ -844,7 +844,7 @@ void *SetCameraPresetMessage::Create()
 // FUNCTION: 0x007B1CA0 SmartData::operator==<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>
 
 // FUNCTION: 0x007B1E10
-void *EquipmentChangedMessage::GetType()
+void *EquipmentChangedMessage::GetType() const
 {
     if ((GetType::s_guard & 1) == 0)
     {
@@ -878,7 +878,7 @@ void *EquipmentChangedMessage::GetName()
 }
 
 // FUNCTION: 0x007B1F40
-void *SetCameraPresetMessage::GetType()
+void *SetCameraPresetMessage::GetType() const
 {
     if ((SetCameraPresetMessage::GetType::s_guard & 1) == 0)
     {
@@ -913,9 +913,9 @@ void *SetCameraPresetMessage::GetName()
 }
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x00775B90)
-void SetCameraPresetMessage::Read(void *stream)
+void SetCameraPresetMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadInt32(&cameraPreset);
+    stream->ReadInt32(&cameraPreset);
 }
 
 // From
@@ -2527,7 +2527,7 @@ bool GUI::GUIPaperdoll::HandleMessage(const UpdatePaperDollFromSeededCharacterMe
             gender.creatureId = q->CGameObject_data.Get();
             gender.previousGenderId = 0;
             gender.rebuildPaperdoll = 0;
-            cg->HandleMessage_CharGenSelectGenderMessage((int *)&gender);
+            cg->HandleMessage(gender);
 
             CharGenSelectRaceMessage race;
             p = cg->paperdoll110;
@@ -2536,7 +2536,7 @@ bool GUI::GUIPaperdoll::HandleMessage(const UpdatePaperDollFromSeededCharacterMe
             race.raceId = charData.a68.Get();
             race.previousRaceId = 0;
             race.rebuildPaperdoll = 0;
-            cg->HandleMessage_CharGenSelectRaceMessage((int *)&race);
+            cg->HandleMessage(race);
 
             CharGenSelectClassMessage cls;
             p = cg->paperdoll110;
@@ -2545,7 +2545,7 @@ bool GUI::GUIPaperdoll::HandleMessage(const UpdatePaperDollFromSeededCharacterMe
             cls.classId = charData.a78.Get();
             cls.previousClassId = 0;
             cls.rebuildPaperdoll = 0;
-            cg->HandleMessage_CharGenSelectClassMessage((int *)&cls);
+            cg->HandleMessage(cls);
 
             CharGenSelectBackgroundMessage bg;
             p = cg->paperdoll110;
@@ -2554,7 +2554,7 @@ bool GUI::GUIPaperdoll::HandleMessage(const UpdatePaperDollFromSeededCharacterMe
             bg.backgroundId = charData.a88.Get();
             bg.previousBackgroundId = 0;
             bg.rebuildPaperdoll = 1;
-            cg->HandleMessage_CharGenSelectBackgroundMessage((int *)&bg);
+            cg->HandleMessage(bg);
 
             GUIPaperdoll *pd = cg->paperdoll110;
             pd->LoadHeadFromCharFile(

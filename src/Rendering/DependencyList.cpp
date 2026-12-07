@@ -73,9 +73,9 @@ DependencyEntry GraphicsStructures::DependencyList::FindNoCase(const ECBase::ECS
 }
 
 // FUNCTION: 0x005AC3D0
-bool GraphicsStructures::DependencyList::Load(const void *name)
+bool GraphicsStructures::DependencyList::Load(const ECBase::ECString &name)
 {
-    Resources resource = Resources::Find(*(const ECBase::ECString *)name, DAT_00AF046C);
+    Resources resource = Resources::Find(name, DAT_00AF046C);
     unsigned int i = 0;
     if (resource.resource == 0)
         return false;

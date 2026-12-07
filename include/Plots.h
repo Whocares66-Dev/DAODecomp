@@ -1,13 +1,14 @@
 #pragma once
 #include "ECBase/ECString.h"
 #include "LocString.h"
+#include "Gff4/ImageView.h"
 #include <stddef.h>
 namespace Gff4
 {
 class StructReader;
 }
 
-class Plots
+class Plots : public Gff4::ImageView
 {
   public:
     Gff4::StructReader *FindFlagStruct(Gff4::StructReader *out, unsigned int plotIndex,
@@ -52,11 +53,9 @@ class Plots
     Plots()
     {
     }
-    Plots(void *d, int s) : data(d), size(s)
+    Plots(void *d, int s) : Gff4::ImageView(d, s)
     {
     }
-    void *data; // +0x0
-    int size;   // +0x4
 };
 typedef char Plots_off_data[offsetof(Plots, data) == 0x0 ? 1 : -1];
 typedef char Plots_off_size[offsetof(Plots, size) == 0x4 ? 1 : -1];

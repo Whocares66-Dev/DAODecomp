@@ -660,8 +660,10 @@ class GASGlobalContext : public GRefCountBase<GASGlobalContext>, public GASStrin
 {
     GTL::ghash_uncached<GASBuiltinType, GPtr<GASObject> > Prototypes;
     GASStringHash<GASFunctionRef> RegisteredClasses;
-    GASStringHash<GASLazyClassFactory> LazyClasses;
+    mutable GASStringHash<GASLazyClassFactory> LazyClasses;
     GFxMovieRoot *pMovieRoot;
+
+    friend class GFxMovieRoot;
 
   public:
     GASObject *FlashGeomPackage;

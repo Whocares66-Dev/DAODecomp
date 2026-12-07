@@ -309,7 +309,7 @@ static __forceinline Renderer::FrameBufferResource *FindResourceByName(Renderer:
 
 #include "CSAreaList.h"
 #include <string>
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #include "CResIFO.h"
 #include "CResGFF.h"
 #include "SharedCharacterStage.h"
@@ -435,6 +435,7 @@ template <class T> static __forceinline unsigned int GetDword(T *b, unsigned int
 static __forceinline Gff4::RefOut GetGenericElem(Gff4::BlockRef &b, unsigned int i)
 {
     unsigned int out[2];
+    // The result is the first two words (block, blockOffset) of the out buffer.
     return *reinterpret_cast<Gff4::RefOut *>(b.GetGenericListElement(reinterpret_cast<Gff4::BlockRef *>(out), i));
 }
 
@@ -725,7 +726,6 @@ Messages::ClassInfo OnMinimapScaleChangedMessage::s_classInfo = {-1, 0};
 
 __declspec(selectany) unsigned int OnMinimapScaleChangedMessage::GetType::s_guard;
 
-#include "dao_vc8_intrin.h"
 #ifdef GetClassInfo
 #undef GetClassInfo
 #endif
@@ -805,12 +805,6 @@ namespace Geometry
 bool PointInPolygon2D(float *point, void *polygon);
 
 } // namespace Geometry
-
-namespace Messages
-{
-bool Send(Message *msg, void *receiver);
-
-} // namespace Messages
 
 namespace SaveSchema
 {
@@ -1485,7 +1479,7 @@ CResARE::CResARE(void *arg) : CResGFF(0x7dc, L"ARE ", (ResRef *)arg)
 
 // From src/Messaging/0x0067A570_OnMinimapScaleChangedMessage_GetType.cpp
 // FUNCTION: 0x0067A570
-void *OnMinimapScaleChangedMessage::GetType()
+void *OnMinimapScaleChangedMessage::GetType() const
 {
     if ((OnMinimapScaleChangedMessage::GetType::s_guard & 1) == 0)
     {
@@ -1546,7 +1540,7 @@ void *CCTrigger::Create(int type)
 // FUNCTION: 0x0067A850
 Container12::Container12()
 {
-    data = new Inner();
+    data = new PooledList();
 }
 
 // From src/Messaging/0x0067A880_OnMinimapScaleChangedMessage_Create.cpp
@@ -2189,9 +2183,9 @@ void Gff4::BlockRef::SetListElementDword(int index, int *value)
 
 // FUNCTION: 0x0067BC60 Messages::Private::MemberFunctionMessageHandler<CCArea,OnMinimapScaleChangedMessage,{CCArea::HandleMessage,0}>::Handle
 // Read: the exe folds this body with Messages::Message::Read_* (0x00734520)
-void OnMinimapScaleChangedMessage::Read(void *stream)
+void OnMinimapScaleChangedMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadFloat(&scale);
+    stream->ReadFloat(&scale);
 }
 
 // FUNCTION: 0x0067BFB0
@@ -3317,8 +3311,7 @@ bool CCArea::AddWaitingObjects()
         } while (i < count);
     }
     bool creatureMoved = false;
-    ECBase::ECDynArray<CCCreature *> *carr =
-        reinterpret_cast<ECBase::ECDynArray<CCCreature *> *>(&self->waitingCreatures);
+    ECBase::ECDynArray<CCCreature *> *carr = &self->waitingCreatures;
     i = 0;
     CCCreature **cv = carr->RawFirst();
     if (cv == 0)
@@ -3860,7 +3853,7 @@ int CCArea::ReadAreaFields(unsigned *are_gff)
             if (!expansion)
                 return 0;
             expansion->id = gff->ReadFieldINT(&element, "Expansion_ID", &success, 0);
-            static_cast<AIEventList *>(&expansions)->PushBack(expansion);
+            expansions.PushBack(expansion);
         }
     }
 
@@ -4117,8 +4110,7 @@ int CCArea::ReadCreatureList(unsigned int *areStruct, Gff4::BlockRef *saveStruct
                                 else if (g_clientExoApp->GetParty()->IsInPartyPool(creature->CGameObject_data.Get()) ==
                                          0)
                                 {
-                                    reinterpret_cast<ECBase::ECDynArray<CCCreature *> &>(waitingCreatures)
-                                        .push_back(creature);
+                                    waitingCreatures.push_back(creature);
                                 }
                             }
                         }
@@ -4153,8 +4145,7 @@ int CCArea::ReadCreatureList(unsigned int *areStruct, Gff4::BlockRef *saveStruct
                             }
                             else
                             {
-                                reinterpret_cast<ECBase::ECDynArray<CCCreature *> &>(waitingCreatures)
-                                    .push_back(creature);
+                                waitingCreatures.push_back(creature);
                             }
                         }
                     }
@@ -4338,7 +4329,7 @@ void CCArea::DestroyContents()
     DestroyAllMobileObjects();
     UnregisterFromWorld();
 
-    AIEventList *events = static_cast<AIEventList *>(&expansions);
+    AIEventList *events = &expansions;
     int empty;
     if (!events->IsEmpty())
     {

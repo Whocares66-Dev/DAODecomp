@@ -3,8 +3,6 @@
 
 // FLAGS: /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR /IC:/toolchains/dxsdk-nov2007/x/Include
 #include "PCH/GraphicsPCH.h"
-#include "dao_vc8_intrin.h"
-#include <intrin.h>
 #include <d3dx9.h>
 #include "D3DDriver/D3DGraphicsDriver.h"
 #include "CClientOptions.h"
@@ -1430,7 +1428,7 @@ Graphics::Batch *D3DDriver::D3DGraphicsDriver::CreateBatch(void *streamList, uns
     Graphics::VertexStreamMask mask;
     unsigned usage, texcoords;
     unsigned char colors;
-    int *declarationElements = static_cast<int *>(elements);
+    GraphicsStructures::VertexElement *declarationElements = static_cast<GraphicsStructures::VertexElement *>(elements);
     GraphicsStructures::GetVertexElementMasks(declarationElements, &usage, &texcoords, &colors);
     mask.SetUsage(usage);
     mask.SetTexCoords(texcoords);
@@ -1457,7 +1455,7 @@ Graphics::Batch *D3DDriver::D3DGraphicsDriver::CreateBatchWithPrimitive(void *st
     Graphics::VertexStreamMask mask;
     unsigned usage, texcoords;
     unsigned char colors;
-    int *declarationElements = static_cast<int *>(elements);
+    GraphicsStructures::VertexElement *declarationElements = static_cast<GraphicsStructures::VertexElement *>(elements);
     GraphicsStructures::GetVertexElementMasks(declarationElements, &usage, &texcoords, &colors);
     mask.SetUsage(usage);
     mask.SetTexCoords(texcoords);
@@ -1488,7 +1486,7 @@ Graphics::Batch *D3DDriver::D3DGraphicsDriver::CreateIndexedBatch(void *indexBuf
     Graphics::VertexStreamMask mask;
     unsigned usage, texcoords;
     unsigned char colors;
-    int *declarationElements = static_cast<int *>(elements);
+    GraphicsStructures::VertexElement *declarationElements = static_cast<GraphicsStructures::VertexElement *>(elements);
     GraphicsStructures::GetVertexElementMasks(declarationElements, &usage, &texcoords, &colors);
     mask.SetUsage(usage);
     mask.SetTexCoords(texcoords);

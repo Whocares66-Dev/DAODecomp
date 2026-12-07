@@ -6,7 +6,7 @@
 #include "Gff4/Field.h"
 #include "Gff4/ImageView.h"
 #include "Gff4/ListReader.h"
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #include "Gff4/TemplateView.h"
 #include "Gff4/Template.h"
 #include "Gff4/File.h"

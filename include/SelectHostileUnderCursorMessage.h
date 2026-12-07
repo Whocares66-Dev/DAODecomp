@@ -7,7 +7,7 @@ class SelectHostileUnderCursorMessage : public Messages::GameMessage
     SelectHostileUnderCursorMessage()
     {
     }
-    virtual void *GetType();
+    virtual void *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     virtual void *GetName();

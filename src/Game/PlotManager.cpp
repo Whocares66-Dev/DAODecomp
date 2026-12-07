@@ -300,7 +300,7 @@ template <> inline ECBase::ECString *ECBase::ECList<ECBase::ECString>::GetNext_0
 static __forceinline unsigned int PlotCount(Plots &plots)
 {
     __declspec(align(8)) Gff4::StructReader root;
-    reinterpret_cast<Gff4::ImageView &>(plots).GetRootStructReader(&root);
+    plots.GetRootStructReader(&root);
     __declspec(align(8)) Gff4::TemplateView view;
     Gff4::Field *field = root.GetTemplateView(&view)->FindFieldById(Gff4::FieldId::PlotPlots);
     if (!field)

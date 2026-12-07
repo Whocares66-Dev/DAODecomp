@@ -10,7 +10,7 @@ class GeodesicSphere
 {
   public:
     unsigned int AddUniqueVertex(Vector3 *point); // 0x00A3CA10
-    void *GetRandomVertex();                      // 0x00A3C9E0
+    Vector3f *GetRandomVertex();                  // 0x00A3C9E0
     void SubdivideTriangle(int i0, int i1, int i2,
                            void *outIndices); // 0x00A3CAF0
     GeodesicSphere(int levels);               // 0x00A3CD60
