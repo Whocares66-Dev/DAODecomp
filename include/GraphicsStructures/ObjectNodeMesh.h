@@ -95,7 +95,7 @@ class ObjectNodeMesh : public ObjectNode, public Graphics::IRenderableNode, publ
                                                                // Object::SetTextureVariant 0x005459E0 calls it
                                                                // per mesh node)
 
-    void OverrideTextures(wchar_t *textures);                               // 0x00559D60 (forwards to the material
+    void OverrideTextures(const wchar_t *textures);                               // 0x00559D60 (forwards to the material
                                                                          // instance at +0x150)
     void SetLightmapOffsetAndScale(const Math::VectorUA4f *offsetScale); // 0x00559D70 (forwards to the
                                                                          // material instance at +0x150)

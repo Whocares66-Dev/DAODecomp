@@ -4322,7 +4322,7 @@ void EC::Cutscene::Actor::DetachCrust(int hostActorId, int crustActorId)
         if (a != 0 && b != 0)
         {
             a->DetachEffectObject(b);
-            a->UnbindEmittersFromPhysics(reinterpret_cast<GraphicsStructures::Object *>(b));
+            a->UnbindEmittersFromPhysics(b);
             b->ClearFlagBits(1);
             crust->crustApplied = 0;
             crust->crustTarget = -1;

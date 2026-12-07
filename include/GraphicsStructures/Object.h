@@ -257,7 +257,7 @@ class Object : public Graphics::IAnimatable,
                                  GUI::HeadPreset *preset);                       // slot 52, 0x0054EE40
     virtual int BindEmittersToPhysics(Graphics::IBaseObject *object); // slot 53, 0x0054DD80 (ret 4; AttachToObjectNode
                                                                       // passes the attached object as IBaseObject)
-    virtual void UnbindEmittersFromPhysics(GraphicsStructures::Object *effectInterface);    // slot 54, 0x0054E0C0
+    virtual void UnbindEmittersFromPhysics(Graphics::IBaseObject *effectInterface);    // slot 54, 0x0054E0C0
     virtual bool AttachEffectObject(Graphics::IBaseObject *effectObject);              // slot 55, 0x00543BD0
     virtual void DetachEffectObject(Graphics::IBaseObject *effectObject);              // slot 56, 0x00543CC0
     virtual void ReleaseDependents();                                 // slot 57, 0x00549690
