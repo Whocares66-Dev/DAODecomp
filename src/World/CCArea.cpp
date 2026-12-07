@@ -1689,10 +1689,10 @@ IRoomLayout * CCArea::RoomAt(const Math::Vector4f *point)
 // FUNCTION: 0x0067B3D0
 int CCArea::GetRoomIdAt(const Math::Vector4f *point)
 {
-    int room = RoomAt(point);
+    IRoomLayout *room = RoomAt(point);
     if (room != 0)
     {
-        return *(int *)(room + 0x14);
+        return room->roomId;
     }
     return -1;
 }
@@ -2492,7 +2492,8 @@ inline CCArea::StageEntry *StageEntryAt(ECBase::ECDynArray<CCArea::StageEntry> &
 // FUNCTION: 0x0067CDD0
 void *CCArea::FindNearestNamedEntry(ECBase::ECString *name, float *position)
 {
-    float bestDist = FLT_MAX;char *nt bestIdx = -1;
+    float bestDist = FLT_MAX;
+    int bestIdx = -1;
     unsigned i = 0;
     ECBase::ECString *nm = name;
     float *pos = position;
@@ -2530,7 +2531,7 @@ void *CCArea::FindNearestNamedEntry(ECBase::ECString *name, float *position)
 }
 
 // FUNCTION: 0x0067CFA0
-bool CCArea::IsSegmentClearExceptMover(float *from, float *to, void *controller, bool excludeCreatures)
+bool CCArea::IsSegmentClearExceptMover(const Math::Vector4f *from, const Math::Vector4f *to, void *controller, bool excludeCreatures)
 {
     static const double s_segmentHeightOffset = 0.5000009999999975;
     if (scene != 0)
@@ -2541,12 +2542,12 @@ bool CCArea::IsSegmentClearExceptMover(float *from, float *to, void *controller,
             SegPoint pts[2];
             SegPoint &a = pts[0];
             SegPoint &b = pts[1];
-            a.x = from[0];
-            a.y = from[1];
-            a.z = from[2];
-            b.x = to[0];
-            b.y = to[1];
-            b.z = to[2];
+            a.x = from->x;
+            a.y = from->y;
+            a.z = from->z;
+            b.x = to->x;
+            b.y = to->y;
+            b.z = to->z;
             a.z = (float)(a.z + s_segmentHeightOffset);
             b.z = (float)(b.z + s_segmentHeightOffset);
             unsigned int mask = 0x2011124;
@@ -3172,7 +3173,7 @@ void CCArea::SetFocusObject(IRoomLayout *object)
 {
     if (scene != 0)
     {
-        scene->SetFocusObject((unsigned int)object);
+        scene->SetFocusObject(object);
         SelectFrameBufferEffects(object);
     }
 }
@@ -3278,11 +3279,11 @@ void CCArea::RegisterMessageHandlers()
 // FUNCTION: 0x0067FAF0
 void CCArea::UnregisterEventListener(unsigned int listener_id, int event_id)
 {
-    char *pvVar1 = FindEventListener(event_id);
+    EventListener *pvVar1 = FindEventListener(event_id);
     if (pvVar1 != 0)
     {
         event_id = listener_id;
-        ((ECBase::ECDynArray<int> *)(pvVar1 + 4))->RemoveValue(event_id);
+        pvVar1->objects.RemoveValue(event_id);
     }
 }
 

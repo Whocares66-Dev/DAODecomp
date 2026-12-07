@@ -48,8 +48,8 @@ class ChunkManager : public IAreaLayout
     void BuildRoomMasks();                                   // 0x005C87F0
     ChunkManager();                                          // 0x005C9FD0
     static void __cdecl ClearGlobalFlags(unsigned int bits); // 0x005C8420
-    Vector3 *GetRoomBoundsMax(Vector3 *outVec3, int roomId);       // 0x005D0D40
-    Vector3 *GetRoomBoundsMin(Vector3 *outVec3, int roomId);       // 0x005D0C80
+    void *GetRoomBoundsMax(void *outVec3, int roomId);       // 0x005D0D40
+    void *GetRoomBoundsMin(void *outVec3, int roomId);       // 0x005D0C80
     int GetRoomIdOfCell(int key);                            // 0x005D0E20
     ECBase::ECString &GetRoomName(int roomId);               // 0x005D0E00
     ECBase::ECString *GetTreeController(int index);                      // 0x005CF920

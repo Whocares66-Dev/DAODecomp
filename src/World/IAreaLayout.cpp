@@ -651,18 +651,18 @@ EC::RoomBounds &EC::RoomBoundsMap::MapFindValue(const int &key)
 }
 
 // FUNCTION: 0x005D0C80
-Vector3 *EC::ChunkManager::GetRoomBoundsMin(Vector3 *outVec3, int roomId)
+void *EC::ChunkManager::GetRoomBoundsMin(void *outVec3, int roomId)
 {
     RoomBounds rb = roomBounds.MapFindValue(roomId);
-    outVec3->CopyXYZ(&rb.minX);
+    static_cast<Vector3 *>(outVec3)->CopyXYZ(&rb.minX);
     return outVec3;
 }
 
 // FUNCTION: 0x005D0D40
-Vector3 *EC::ChunkManager::GetRoomBoundsMax(Vector3 *outVec3, int roomId)
+void *EC::ChunkManager::GetRoomBoundsMax(void *outVec3, int roomId)
 {
     RoomBounds rb = roomBounds.MapFindValue(roomId);
-    outVec3->CopyXYZ(&rb.maxX);
+    static_cast<Vector3 *>(outVec3)->CopyXYZ(&rb.maxX);
     return outVec3;
 }
 
@@ -713,6 +713,7 @@ static inline float ReadFloatId(Gff4::StructReader &reader, unsigned int id)
     return reader.ReadFloatById(id, &value);
 }
 
+// NONMATCHING: 4 bytes differ; declaration-count tie listed in dev/decl-count-flaky.txt (two independent stack loads ebx/eax at +0x672/+0x676 swap)
 // FUNCTION: 0x005D1290
 bool IAreaLayout::Load(ECBase::ECString *name, int arg2)
 {

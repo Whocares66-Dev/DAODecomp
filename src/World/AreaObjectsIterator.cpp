@@ -177,7 +177,7 @@ unsigned char IsObjectOnScreen(CCObject *object, const Math::Vector4f *offset, i
             int pt[2];
             pt[0] = sx;
             pt[1] = sy;
-            Math::Vector4f r;
+            Rect r;
             return EclipseGame::Get()->GetClientRect(&r)->ContainsPointWithMargin(pt, marginX, marginY);
         }
     }

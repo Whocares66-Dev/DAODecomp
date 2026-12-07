@@ -23,7 +23,6 @@
 #include "ECResMan/ResMan.h"
 #include "MusicThemeWrapper.h"
 #include "EclipsePrivate/CMusicThemeContent_FMOD.h"
-namespace SoundEventInstance { struct MusicTrack; }
 namespace EclipsePrivate { struct ParamInfo; }
 namespace FMOD { class Event; }
 
