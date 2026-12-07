@@ -13,8 +13,6 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 // External linkage keeps the non-COMDAT .rdata constant intact as in DAOrigins.exe.
 extern const float kCameraExplorePi = 3.1415927f; // 0x00B1D934
 
-extern const float g_cameraFarClipDistance;
-
 __forceinline void *operator new(unsigned int, Quaternion *p)
 {
     return p;

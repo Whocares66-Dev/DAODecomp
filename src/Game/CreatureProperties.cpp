@@ -114,8 +114,6 @@ template <> __forceinline void ECDynArrayResizeDefault(std::vector<unsigned shor
 
 extern CRules *g_rules;
 
-extern const double DAT_00ADE210;
-
 static __forceinline void AddSaveField(Gff4::Template *saveTemplate, unsigned int id)
 {
     saveTemplate->AddField(id, Gff4::FieldType(0xa000ffff));
@@ -244,8 +242,8 @@ void CreatureProperties::ResetToDefaults()
     {
         do
         {
-            float v1 = ((*this)[i]->minimum < DAT_00ADE210 ? 0.0f : (*this)[i]->minimum);
-            float v = v1 < (*this)[i]->maximum ? ((*this)[i]->minimum < DAT_00ADE210 ? 0.0f : (*this)[i]->minimum)
+            float v1 = (0.0 > (*this)[i]->minimum ? 0.0f : (*this)[i]->minimum);
+            float v = v1 < (*this)[i]->maximum ? (0.0 > (*this)[i]->minimum ? 0.0f : (*this)[i]->minimum)
                                                : (*this)[i]->maximum;
             (*this)[i]->SetBase(v);
             (*this)[i]->SetCurrent(v);

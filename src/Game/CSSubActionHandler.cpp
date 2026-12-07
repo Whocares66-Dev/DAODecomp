@@ -4128,10 +4128,6 @@ static __forceinline void ClearAlternate(MovementController &mc)
     mc.alternatePath = 0;
 }
 
-extern const float DAT_00AE7538;
-
-extern const double DAT_00B03BE8;
-
 // FUNCTION: 0x007A9BD0
 int CSSubActionHandler::MoveToMultiLocations(SubAction *subAction, CCObject *owner)
 {
@@ -4200,8 +4196,8 @@ int CSSubActionHandler::MoveToMultiLocations(SubAction *subAction, CCObject *own
         vectors.point.y = v->y;
         vectors.point.z = v->z;
         float distance = data->GetFloat(2);
-        if ((loop || current < count - 1) && distance < DAT_00B03BE8)
-            distance = DAT_00AE7538;
+        if ((loop || current < count - 1) && 1.5 > distance)
+            distance = 1.5f;
         bool reached = result != 0;
         if (reached || SubActions::WithinBand(&creature->position, &vectors.point, distance, 0.0f))
         {

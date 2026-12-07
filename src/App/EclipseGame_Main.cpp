@@ -144,8 +144,6 @@ CClientOptions *g_ClientOptions;
 
 extern const double DAT_00ADE210 = 0.0;
 
-extern const float g_cameraFarClipDistance = 4000.0f;
-
 extern unsigned char g_areaChunkQueueEmpty;
 
 extern unsigned char g_captureMovie;
@@ -375,8 +373,6 @@ extern AddInsManager g_addInsManager;
 extern OnlineFeatures g_onlineFeatures;
 
 extern CClientOptions *g_ClientOptions;
-
-extern const float g_cameraFarClipDistance;
 
 #include "SmartData/Attribute.h"
 #include "SmartData/MapMemberIteratorImpl.h"
@@ -889,7 +885,7 @@ void EclipseGame::FrameStep()
         return;
     float s = s_smoothedFps;
     s = s + frameDeltaSeconds * (1.0f / frameDeltaSeconds - s);
-    if (DAT_00ADE210 > (double)s)
+    if (0.0 > (double)s)
     {
         s_smoothedFps = 0.0f;
         return;
@@ -910,7 +906,7 @@ bool EclipseGame::UpdateRenderTimer()
     {
         tmp = g_framesPerSecond;
         tmp = tmp + renderDeltaSeconds * (1.0f / renderDeltaSeconds - tmp);
-        if (DAT_00ADE210 > tmp)
+        if (0.0 > tmp)
         {
             g_framesPerSecond = 0.0f;
         }
@@ -1774,7 +1770,7 @@ Graphics::ISceneInstance *EclipseGame::CreateScene(bool createGuiScene, bool arg
         else
             camera->SetScene(static_cast<Graphics::ISceneInstance *>(guiScene));
         camera->SetFieldOfView(1.25f);
-        camera->SetNearFar(0.15000000596046448f, g_cameraFarClipDistance);
+        camera->SetNearFar(0.15000000596046448f, 4000.0f);
         SetCameraViewport(camera, g_graphics);
     }
     else

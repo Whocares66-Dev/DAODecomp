@@ -397,8 +397,6 @@ inline Messages::Private::MessageHandler::MessageHandler()
 
 extern LodManager g_lodManager;
 
-extern const float g_cameraFarClipDistance;
-
 int Stub_ReturnTrue_4();
 
 class GameModeController;

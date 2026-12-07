@@ -1717,19 +1717,12 @@ void CCCreature::RefreshInputEffectGroups()
 }
 
 // From src/Game/0x0069F330_ClampReach60.cpp
-extern const float DAT_00ADEF18; // 60.0f: ranged attack reach cap
-
 // Caps a ranged attack's reach at 60.0f. Defined as a __thiscall member even
 // though it never reads `this`, matching the exe callers that load ecx.
 // FUNCTION: 0x0069F330
 float CCCreature::ClampReach60(float value)
 {
-    double d;
-    if (!(value < 60.0))
-        d = DAT_00ADEF18; // 60.0f
-    else
-        d = value;
-    return (float)d;
+    return value < 60.0 ? value : 60.0f;
 }
 
 // From src/Game/0x0069F360_CCCreature_SetDecayDelay.cpp
