@@ -197,24 +197,6 @@ void InputMapper::SetMappingValue(unsigned index, const void *inputWord)
     }
 }
 
-__forceinline void InputMapper::DispatchMapped(ECBase::ECDynArray<ECInput::Event> &events,
-                                               ECBase::ECDynArray<Messages::Message *> &messages)
-{
-    for (unsigned int i = 0; i < events.size(); ++i)
-    {
-        KeyWord key = events[i].GetKeyWord();
-        if (byKeyWithModifiers.entries.find(key) != byKeyWithModifiers.entries.end())
-            CollectMessages(&byKeyWithModifiers.entries[key], &messages);
-
-        KeyWord unmodified = events[i].GetKeyWord().StripModifiers();
-        if (byKeyWithoutModifiers.entries.find(unmodified) != byKeyWithoutModifiers.entries.end())
-            CollectMessages(&byKeyWithoutModifiers.entries[unmodified], &messages);
-    }
-    for (unsigned int i = 0; i < messages.size(); ++i)
-        Messages::Send(messages[i], receiver);
-    messages.DeleteAll(false);
-}
-
 // FUNCTION: 0x0087D690
 void InputMapper::Dispatch()
 {
@@ -223,7 +205,19 @@ void InputMapper::Dispatch()
     ECBase::ECDynArray<Messages::Message *> messages(0);
     if (!remapping)
     {
-        DispatchMapped(events, messages);
+        for (unsigned int i = 0; i < events.size(); ++i)
+        {
+            KeyWord key = events[i].GetKeyWord();
+            if (byKeyWithModifiers.entries.find(key) != byKeyWithModifiers.entries.end())
+                CollectMessages(&byKeyWithModifiers.entries[key], &messages);
+
+            KeyWord unmodified = events[i].GetKeyWord().StripModifiers();
+            if (byKeyWithoutModifiers.entries.find(unmodified) != byKeyWithoutModifiers.entries.end())
+                CollectMessages(&byKeyWithoutModifiers.entries[unmodified], &messages);
+        }
+        for (unsigned int i = 0; i < messages.size(); ++i)
+            Messages::Send(messages[i], receiver);
+        messages.DeleteAll(false);
     }
     else
     {
