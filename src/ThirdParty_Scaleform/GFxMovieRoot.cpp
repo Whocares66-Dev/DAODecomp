@@ -4867,7 +4867,7 @@ GFxMovieRoot::~GFxMovieRoot()
         delete pentry;
     }
 
-    *(GFxMovieRoot **)((UByte *)pGlobalContext.GetPtr() + 0x27C) = 0;
+    pGlobalContext->pMovieRoot = 0;
 
     delete pInvokeAliases;
 }
