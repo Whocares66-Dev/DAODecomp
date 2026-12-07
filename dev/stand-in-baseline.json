@@ -7,5 +7,5 @@
  "fnptr cast": 0,
  "reinterpret_cast": 2413,
  "duplicate local type": 231,
- "local overlay type": 126
+ "local overlay type": 125
 }
