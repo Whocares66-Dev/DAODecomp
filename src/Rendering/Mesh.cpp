@@ -1,7 +1,9 @@
 // The original translation unit of the object 0x005553D0..0x005557F0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
-#include "PCH/GraphicsPCH.h"
+#include "Math/MathEpsilon.h"
+#include "Math/MathPi.h"
+#include "Graphics/GraphicsDriver.h"
 #include <limits>
 #include "GraphicsStructures/Mesh.h"
 #include "GraphicsStructures/MeshChunk.h"

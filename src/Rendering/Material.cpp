@@ -1,7 +1,8 @@
 // The original translation unit of the object 0x00503140..0x00503950 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
-#include "PCH/GraphicsPCH.h"
+#include "Math/MathEpsilon.h"
+#include "Math/MathPi.h"
 #include <limits>
 #include "Graphics.h"
 #include "Math/Vector3f.h"

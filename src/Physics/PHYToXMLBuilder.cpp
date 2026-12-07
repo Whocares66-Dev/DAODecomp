@@ -1,4 +1,6 @@
 #include "PCH/PhysicsPCH.h"
+#include "Math/MathEpsilon.h"
+#include "Math/MathPi.h"
 #include "GraphicsStructures/PHYToXMLBuilder.h"
 #include "Physics/PhysicsManager.h"
 #ifndef WIN32
