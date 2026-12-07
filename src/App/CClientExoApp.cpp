@@ -2072,7 +2072,7 @@ void ProfileLoadTag(int);
 static __forceinline void LogInitializeStep(int line, const wchar_t *message)
 {
     if (!IsLogSuppressed() && EngineServices::Get())
-        ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\cexoapp.cpp", line, 0x16, message);
+        ECLog::Log(EngineServices::GetLog(), L".\\cexoapp.cpp", line, 0x16, message);
 }
 
 static __forceinline void RegisterTokenRoot(const ECBase::ECString &name, void *root)

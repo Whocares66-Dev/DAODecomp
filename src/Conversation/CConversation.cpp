@@ -1972,7 +1972,7 @@ bool Conversation::PlayStartLine()
         // suppressed" in different callers.
         if (IsLogSuppressed())
         {
-            ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\CConversation.cpp", 0x23c, 0x2b,
+            ECLog::Log(EngineServices::GetLog(), L".\\CConversation.cpp", 0x23c, 0x2b,
                        L"RESREF: %ls STARTING_DIALOG: Starting on line %i", GetResRef().c_str(), startLine);
         }
         return PlayLine(startLine);

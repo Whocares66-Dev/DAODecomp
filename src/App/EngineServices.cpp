@@ -83,7 +83,7 @@ void *EngineServices::Get()
 
 // From src/App/0x004BFFD0_EngineServices_GetLog.cpp
 // FUNCTION: 0x004BFFD0
-void *EngineServices::GetLog()
+ECLog *EngineServices::GetLog()
 {
     if (g_services != 0)
     {

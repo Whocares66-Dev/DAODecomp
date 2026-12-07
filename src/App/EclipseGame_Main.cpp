@@ -243,7 +243,7 @@ static __forceinline void ReleaseRimNamed(const ECBase::ECString &name)
 static __forceinline void LogShutdown(int line, unsigned short level, const wchar_t *message)
 {
     if (!IsLogSuppressed() && EngineServices::Get())
-        ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\ECWinApp.cpp", line, level, message);
+        ECLog::Log(EngineServices::GetLog(), L".\\ECWinApp.cpp", line, level, message);
 }
 
 extern ECBase::ECString g_emptyString;
@@ -255,12 +255,12 @@ extern const unsigned int DAT_00AF0458;
 static __forceinline void SetLogDirectory(const ECBase::ECString &logs)
 {
     const ECBase::ECString &path = ECFileAccess::Aliases::Get()->Find(logs);
-    static_cast<ECLog *>(EngineServices::GetLog())->SetLogFolder(path);
+    EngineServices::GetLog()->SetLogFolder(path);
 }
 
 static __forceinline void SetGameLogFile(const ECBase::ECString &name)
 {
-    static_cast<ECLog *>(EngineServices::GetLog())->SetLogFile(&name, 4, 65000);
+    EngineServices::GetLog()->SetLogFile(&name, 4, 65000);
 }
 
 unsigned char g_eclipseStartupFlag;
@@ -1112,7 +1112,7 @@ bool EclipseGame::InitializeGame()
     {
         if (EngineServices::Get() != 0)
         {
-            ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\ECWinApp.cpp", 0x58f, 0x16,
+            ECLog::Log(EngineServices::GetLog(), L".\\ECWinApp.cpp", 0x58f, 0x16,
                        L"Initialize - ClientApp Start Services");
         }
     }
@@ -1132,7 +1132,7 @@ bool EclipseGame::InitializeGame()
     }
     if (opts->debugOptions.suppressWarningPopups.Get() != 0)
     {
-        static_cast<ECLog *>(EngineServices::GetLog())->suppressWarningPopups = 1;
+        EngineServices::GetLog()->suppressWarningPopups = 1;
     }
     g_eclipseStartupFlag = 0;
     Console::ExecuteFile(L"Startup");
@@ -2141,7 +2141,7 @@ void EclipseGame::SetUpFileAliases()
             }
             else if (!IsLogSuppressed() && EngineServices::Get() != 0)
             {
-                ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\ECWinApp.cpp", 0x88d, 0,
+                ECLog::Log(EngineServices::GetLog(), L".\\ECWinApp.cpp", 0x88d, 0,
                            L"Could not find a valid folder for the VO language setting %s (as "
                            L"specified in DragonAge.ini) in path %s",
                            g_ClientOptions->attr140.GetValueAddress()->c_str(), voDir.c_str());
@@ -2174,7 +2174,7 @@ void EclipseGame::SetUpFileAliases()
         }
         else if (!IsLogSuppressed() && EngineServices::Get() != 0)
         {
-            ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\ECWinApp.cpp", 0x8b3, 0,
+            ECLog::Log(EngineServices::GetLog(), L".\\ECWinApp.cpp", 0x8b3, 0,
                        L"Could not find a valid file for the Locale language (Talk Tables) "
                        L"setting %s (as specified in DragonAge.ini) in path %s",
                        g_ClientOptions->attr118.GetValueAddress()->c_str(), tlkDir.c_str());
@@ -2242,7 +2242,7 @@ int Eclipse::InitializeTask::Execute(float dt)
     if (EclipseGame::Get()->Initialize() == true)
     {
         if (!IsLogSuppressed() && EngineServices::Get())
-            ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\ECWinApp.cpp", 0xc69, 0x16,
+            ECLog::Log(EngineServices::GetLog(), L".\\ECWinApp.cpp", 0xc69, 0x16,
                        L"Initialize - Initialization Complete");
         Multithreading::Task *task = new Eclipse::UpdateTask();
         Multithreading::ThreadManager::Get()->QueueTask(task, 0);
@@ -2254,7 +2254,7 @@ int Eclipse::InitializeTask::Execute(float dt)
     else
     {
         if (!IsLogSuppressed() && EngineServices::Get())
-            ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\ECWinApp.cpp", 0xc75, 0,
+            ECLog::Log(EngineServices::GetLog(), L".\\ECWinApp.cpp", 0xc75, 0,
                        L"Failed to Initialize Eclipse");
         Multithreading::ThreadManager::Get()->RequestShutdown();
         result = 5;
@@ -2293,7 +2293,7 @@ int EclipseGame::Run(void *commandLine)
     tm->StopWorkerThreads();
     if (EngineServices::Get() != 0)
     {
-        static_cast<ECLog *>(EngineServices::GetLog())->CloseLogFile();
+        EngineServices::GetLog()->CloseLogFile();
     }
     return exitCodeField;
 }
