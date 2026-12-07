@@ -140,11 +140,13 @@ static __forceinline float PlanarDistance(__m128 difference, double z)
     return static_cast<float>(sqrt(squared));
 }
 
+float ThreatTable::s_proximityMax = 100.0f;
+
+float ThreatTable::s_proximityRange = 60.0f;
+
 // FUNCTION: 0x00741AC0
 void ThreatTable::UpdateAndSort(float amount, const Vec4 *position)
 {
-    static float s_proximityRange = 60.0f;
-    static float s_proximityMax = 100.0f;
     const Vec4 *volatile pos = position;
     // VC8 emits calls for these loop checks while inlining size() in the entry
     // lookups.

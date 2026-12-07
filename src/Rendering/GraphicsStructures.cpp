@@ -108,12 +108,12 @@ Multithreading::SynchSafePointer<Morph> CreateWithRenderDevice(ECBase::ECString 
     return LoadMorph(name, device);
 }
 
+wchar_t s_materialNames[8][64] = {L"Primitive_D",     L"Primitive",       L"Primitive_WD", L"Primitive_W",
+                                  L"PrimitiveText_D", L"PrimitiveText",   L"PrimitiveText_D", L"PrimitiveText"};
+
 // FUNCTION: 0x00555860
 const wchar_t *GetPrimitiveMaterial(bool wireframe, bool noDepth, bool text)
 {
-    static wchar_t s_materialNames[8][64] = {L"Primitive_D",     L"Primitive",       L"Primitive_WD",
-                                             L"Primitive_W",     L"PrimitiveText_D", L"PrimitiveText",
-                                             L"PrimitiveText_D", L"PrimitiveText"};
     unsigned index = (unsigned)(text != false);
     index = (unsigned)(wireframe != false) + index * 2;
     index = (unsigned)(noDepth != false) + index * 2;
@@ -407,13 +407,14 @@ Graphics::Batch *__cdecl CreateSphereDeviceMesh(const Math::Vector4f *centre, fl
     return mesh;
 }
 
+unsigned short s_deviceBoxIndices[36] = {0, 2, 5, 0, 5, 3, 1, 7, 4, 1, 6, 7, 0, 6, 1, 0, 3, 6,
+                           2, 4, 7, 2, 7, 5, 0, 1, 4, 0, 4, 2, 3, 7, 6, 3, 5, 7};
+
 // FUNCTION: 0x00556A40
 Graphics::Batch *__cdecl CreateBoxDeviceMesh(void *corner0, void *corner1)
 {
     static float s_corners[24];
     static int s_guard;
-    static unsigned short s_boxIndices[36] = {0, 2, 5, 0, 5, 3, 1, 7, 4, 1, 6, 7, 0, 6, 1, 0, 3, 6,
-                                              2, 4, 7, 2, 7, 5, 0, 1, 4, 0, 4, 2, 3, 7, 6, 3, 5, 7};
     if ((s_guard & 1) == 0)
     {
         float *a = (float *)corner0;
@@ -461,7 +462,7 @@ Graphics::Batch *__cdecl CreateBoxDeviceMesh(void *corner0, void *corner1)
     src.stream = static_cast<D3DDriver::D3DVertexStreamDriver *>(vb);
     ECBase::ECDynArray<D3DDriver::VertexStreamBinding> streams(0);
     streams.push_back(src);
-    Graphics::RenderStream *ib = g_primitiveGraphicsDriver->CreateIndexStream(s_boxIndices, 0x48, 2, 0);
+    Graphics::RenderStream *ib = g_primitiveGraphicsDriver->CreateIndexStream(s_deviceBoxIndices, 0x48, 2, 0);
     g_primitiveBoxIndexBuffer = ib;
     Graphics::Batch *result =
         g_primitiveGraphicsDriver->CreateIndexedBatch(ib, &streams, 0x24, 0, 0, 0, 0, decl, 8, 0, 0);
@@ -995,13 +996,15 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreatePrimitiveMesh(in
     return result;
 }
 
+float s_boxVertices[24] = {0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f,
+                           1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f};
+
+unsigned short s_boxIndices[36] = {0, 2, 5, 0, 5, 3, 1, 7, 4, 1, 6, 7, 0, 6, 1, 0, 3, 6,
+                           2, 4, 7, 2, 7, 5, 0, 1, 4, 0, 4, 2, 3, 7, 6, 3, 5, 7};
+
 // FUNCTION: 0x00558AF0
 Multithreading::SynchSafePointer<ObjectBlueprint> CreateBoxMesh()
 {
-    static float s_boxVertices[24] = {0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f,
-                                      1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f};
-    static unsigned short s_boxIndices[36] = {0, 2, 5, 0, 5, 3, 1, 7, 4, 1, 6, 7, 0, 6, 1, 0, 3, 6,
-                                              2, 4, 7, 2, 7, 5, 0, 1, 4, 0, 4, 2, 3, 7, 6, 3, 5, 7};
     return CreatePrimitiveMesh(0, s_boxVertices, 8, s_boxIndices, 36);
 }
 

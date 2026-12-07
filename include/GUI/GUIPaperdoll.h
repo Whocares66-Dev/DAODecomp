@@ -411,6 +411,7 @@ class GUIPaperdoll : public SmartData::SmartObject
     static Multithreading::SynchSafePointer<GraphicsStructures::Morph> s_pendingHeadMorph;
     static const float s_initialCameraPitch;
     static float s_cameraBlendExtraSeconds;
+    static float s_cameraHeightOffset;
     static const float s_morphWeightThreshold;
 
     CCCreature *sourceCreature; // +0x58

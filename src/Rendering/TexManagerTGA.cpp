@@ -180,10 +180,11 @@ bool __cdecl TGA::Is32BitTrueColor(void *header)
     return false;
 }
 
+static const int s_formatInfo[5] = {3, 4, 4, 0, 0};
+
 // FUNCTION: 0x0084C490
 const void *__cdecl TGA::GetFormatInfo(void *header)
 {
-    static const int s_formatInfo[5] = {3, 4, 4, 0, 0};
     static const int s_formatInfo32[4] = {4, 4, 3, 0};
     if (Is24BitTrueColor(header))
     {

@@ -875,10 +875,11 @@ void EclipseGame::DispatchInput()
     InputMapper::Get()->Dispatch();
 }
 
+volatile float EclipseGame::s_smoothedFps;
+
 // FUNCTION: 0x004025C0
 void EclipseGame::FrameStep()
 {
-    static volatile float s_smoothedFps;
     timerB4->Update(captureFrameRate);
     frameDeltaSeconds = timerB4->GetDeltaSeconds();
     Animation::AnimationManager::Get()->Update(timerB4->GetTotalSeconds());

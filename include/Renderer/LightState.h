@@ -35,6 +35,7 @@ class LightState
     int pad20c;
     static float s_fadeRate;
     static void *s_defaultIrradiancePtr;
+    static __m128 s_irradiance[12];
     LightState();
     ~LightState();
     void Reset(int value);

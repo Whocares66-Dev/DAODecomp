@@ -256,12 +256,13 @@ bool __cdecl TexManager::DDS::IsVolume(const unsigned char *ddsHeader)
 
 namespace TexManager
 {
+static const unsigned int s_formatInfo[50] = {
+    0, 0x16, 4, 8, 8, 1, 0x18, 4, 0x10, 0x10, 2, 0x1A, 4, 0x10, 0x10, 9, 0x28, 4, 0x10, 0x10, 3, 3,   1, 4, 4,
+    4, 4,    1, 3, 4, 5, 4,    1, 4,    4,    6, 0x25, 1, 2,    2,    7, 0x21, 1, 8,    8,    8, 0xC, 1, 1, 1};
+
 // FUNCTION: 0x0084B0E0
 unsigned int *__cdecl DDS::GetFormatInfo(const void *pixelFormat)
 {
-    static const unsigned int s_formatInfo[50] = {
-        0, 0x16, 4, 8, 8, 1, 0x18, 4, 0x10, 0x10, 2, 0x1A, 4, 0x10, 0x10, 9, 0x28, 4, 0x10, 0x10, 3, 3,   1, 4, 4,
-        4, 4,    1, 3, 4, 5, 4,    1, 4,    4,    6, 0x25, 1, 2,    2,    7, 0x21, 1, 8,    8,    8, 0xC, 1, 1, 1};
     if (IsDXT1(pixelFormat))
     {
         return const_cast<unsigned int *>(s_formatInfo);

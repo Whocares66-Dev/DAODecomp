@@ -94,6 +94,9 @@ void __cdecl DateTimeLocalization::FormatElapsedTime(int seconds, ECString *outS
     ECString::Format(outString, outString->c_str(), secs);
 }
 
+static const unsigned s_monthNameStringIds[] = {0x52433, 0x52434, 0x52435, 0x52436, 0x52437, 0x52438,
+                                                0x52439, 0x5243a, 0x5243b, 0x5243c, 0x5243d, 0x5243e};
+
 // FUNCTION: 0x0061FFE0
 void __cdecl DateTimeLocalization::ApplyDateTimeFormat(unsigned long long time, ECString *formatInOut)
 {
@@ -118,8 +121,6 @@ void __cdecl DateTimeLocalization::ApplyDateTimeFormat(unsigned long long time, 
     ECString::Format(formatInOut, formatInOut->c_str(), day);
     ReplaceAll(*formatInOut, L"[mon]", L"%ls");
     {
-        static const unsigned s_monthNameStringIds[] = {0x52433, 0x52434, 0x52435, 0x52436, 0x52437, 0x52438,
-                                                        0x52439, 0x5243a, 0x5243b, 0x5243c, 0x5243d, 0x5243e};
         ECString::Format(formatInOut, formatInOut->c_str(), LocString(s_monthNameStringIds[month]).GetText()->c_str());
     }
     ReplaceAll(*formatInOut, L"[M]", L"%d");

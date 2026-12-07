@@ -539,10 +539,11 @@ namespace Physics
 
 // FUNCTION: 0x008219F0 NxBoxControllerDesc::isValid
 
+static const unsigned short s_collidingGroups[3] = {4, 1, 6};
+
 // FUNCTION: 0x00821A40
 void PhysicsActorPairFiltering::onActorPairs(NxActorPairFilter *pairs, NxU32 count)
 {
-    static const unsigned short s_collidingGroups[3] = {4, 1, 6};
     if ((unsigned int)count <= 0)
         return;
     {
@@ -2494,19 +2495,30 @@ void Physics::PhysicsScene::PopFilter()
     mp->Unlock();
 }
 
+static unsigned char s_applySdkParameters = 0;
+static float s_skinWidth = 0.05f;
+static float s_sleepLinVelSquared = 0.0225f;
+static float s_sleepAngVelSquared = 0.0196f;
+static float s_bounceThreshold = -0.2f;
+static float s_dynFrictScaling = 1.0f;
+static float s_staFrictScaling = 1.0f;
+static float s_sdkParam8 = 0;
+static float s_sdkParam68 = 0;
+static float s_sdkParam69 = 0;
+static float s_sdkParam73 = 0.001f;
+static float s_defaultMaterialValue24 = 0.5f;
+static float s_defaultMaterialValue14 = 0.5f;
+static float s_defaultMaterialValue1C = 0.5f;
+static float s_defaultMaterialValue34 = 0.5f;
+static float s_defaultMaterialValue2C = 0.5f;
+static Physics::StaticVec3 s_upVector = {0, 0, 1, 1};
+static float s_vectorScaleDivisor = 1.0f;
+static unsigned char s_enableSse = 0;
+
 // FUNCTION: 0x0082CCC0
 void Physics::PhysicsScene::Simulate()
 {
-    static unsigned char s_applySdkParameters = 0;
-    static float s_skinWidth = 0.05f, s_sleepLinVelSquared = 0.0225f, s_sleepAngVelSquared = 0.0196f,
-                 s_bounceThreshold = -0.2f, s_dynFrictScaling = 1.0f, s_staFrictScaling = 1.0f;
-    static float s_sdkParam8 = 0, s_sdkParam68 = 0, s_sdkParam69 = 0, s_sdkParam73 = 0.001f;
-    static float s_defaultMaterialValue24 = 0.5f, s_defaultMaterialValue14 = 0.5f, s_defaultMaterialValue1C = 0.5f,
-                 s_defaultMaterialValue34 = 0.5f, s_defaultMaterialValue2C = 0.5f;
-    static StaticVec3 s_upVector = {0, 0, 1, 1};
     // 0x00C1282C (immediately following s_upVector.z at 0x00C12828; likely the 4th component of {0,0,1,1} in the exe).
-    static float s_vectorScaleDivisor = 1.0f;
-    static unsigned char s_enableSse = 0;
     static const float s_minStepSeconds = 0.01666666753590107f;
     register int one = 1;
     if (s_applySdkParameters == one)

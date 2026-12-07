@@ -452,11 +452,14 @@ template <> inline __declspec(noinline) void FixedArray<std::pair<unsigned int, 
     }
 }
 
+static const unsigned int s_placesPerRing[1] = {40};
+
+const unsigned int s_ringTableIds[9] = {125, 126, 127, 128, 129, 130, 131, 132, 133};
+
 // From src/Game/0x007CB400_MeleeRing_BuildPlaces.cpp
 // FUNCTION: 0x007CB400
 void MeleeRing::BuildPlaces()
 {
-    static const unsigned int s_placesPerRing[1] = {40};
     unsigned int i = 0;
     ClampRadius();
     ValidateCountIndex();
@@ -650,11 +653,12 @@ void MeleeRing::MarkClaimMargin(int from, int to, unsigned int id)
     } while (i <= s_claimMarginPlaces);
 }
 
+unsigned int MeleeRing::s_markMarginPlaces = 1;
+
 // From src/Game/0x007CB920_MeleeRing_MarkMargin.cpp
 // FUNCTION: 0x007CB920
 void MeleeRing::MarkMargin(int low, int high, unsigned int id)
 {
-    static unsigned int s_markMarginPlaces = 1;
     unsigned int mx = s_markMarginPlaces;
     if (s_markMarginPlaces <= s_claimMarginPlaces)
         mx = s_claimMarginPlaces;
@@ -714,11 +718,12 @@ __forceinline Math::Vector4f MakeVector4f(__m128 v)
     return r;
 }
 
+float MeleeRing::s_standPointStepFraction = 0.1f;
+
 // FUNCTION: 0x007CBA90
 bool MeleeRing::StandPoint(Math::Vector4f *out, unsigned int index, unsigned int areaId, float dist, float den,
                            float space, bool nearOK)
 {
-    static float s_standPointStepFraction = 0.1f;
     Math::Vector4f *o = out;
     MeleeRing::Place **pp;
     if (index >= places.count)
