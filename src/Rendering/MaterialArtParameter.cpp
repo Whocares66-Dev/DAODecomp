@@ -305,7 +305,7 @@ float *Graphics::MaterialArtFloat::GetValuePointer()
 // folded in the exe with Stub::GetAddress_0x10 (0x00818630)
 float *Graphics::MaterialArtMatrix4x4f::GetValuePointer()
 {
-    return &matrix;
+    return matrix;
 }
 
 // folded in the exe with Stub::GetByte_0xC (0x00838210)
@@ -373,7 +373,7 @@ void Graphics::MaterialArtMatrix4x4f::SetDefault(ECBase::ECString *text)
 // parameters' unit (0x0050F070..); the library names this address for the
 // vector parameter's slot 9.
 // FUNCTION: 0x00920030
-ECBase::ECDynArray<Math::VectorUA4f> *Graphics::MaterialArtVector4f::GetValuePointer()
+ECBase::ECDynArray<Math::Float4> *Graphics::MaterialArtVector4f::GetValuePointer()
 {
     return &values;
 }

@@ -2,7 +2,7 @@
 #include "Graphics/MaterialArtParameter.h"
 #include "ECBase/ECDynArray.h"
 #include "Math/Float4.h"
-namespace Math { class VectorUA4f; }
+namespace Math { struct Float4; }
 
 namespace Graphics
 {
@@ -21,7 +21,7 @@ class MaterialArtVector4f : public MaterialArtParameter
     virtual int GetType();
     virtual void SetDefault(ECBase::ECString *text);
     virtual bool Validate();
-    virtual ECBase::ECDynArray<Math::VectorUA4f> *GetValuePointer();
+    virtual ECBase::ECDynArray<Math::Float4> *GetValuePointer();
 
     unsigned int count;                      // +0x10, the declared vector count
     ECBase::ECDynArray<Math::Float4> values; // +0x14
