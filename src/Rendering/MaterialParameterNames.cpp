@@ -1,10 +1,9 @@
-// The original translation unit of the object 0x00506730..0x00506E40, functions in exe order (tools/tu_restore.py).
+// The original translation unit of the object 0x00506730..0x00506E30, functions in exe order (tools/tu_restore.py).
 // tu_map starts it at 0x005067A0: 0x00506730 (IdMap::Find, hash_map<unsigned int, wstring>::find) is its first COMDAT;
 // GetName 0x00506870 only matches with that body in the same unit (moving it to MaterialPass.cpp loses GetName).
 
 #include "PCH/GraphicsPCH.h"
 #include "Graphics/MaterialParameterNames.h"
-#include "Graphics/MaterialTechnique.h"
 #include "Multithreading/ScopedLock.h"
 #include "IdMap.h"
 #include "ECBase/ECHashMap.h"
@@ -119,15 +118,3 @@ unsigned int Graphics::MaterialParameterNames::GetOrAddId(void *namePtr)
 unsigned int Graphics::MaterialParameterNames::s_nextId;
 
 Multithreading::Mutex Graphics::MaterialParameterNames::s_mutex(1, 0);
-
-// FUNCTION: 0x00506E30
-bool Graphics::MaterialTechnique::IsValid()
-{
-    return isValid;
-}
-
-// folded in the exe with Stub::GetAddress_0x4 (0x006EF100)
-std::wstring *Graphics::MaterialTechnique::GetName()
-{
-    return &name;
-}
