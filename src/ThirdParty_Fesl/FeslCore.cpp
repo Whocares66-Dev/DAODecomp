@@ -4627,13 +4627,13 @@ void eastl::RBTreeInsert(eastl::rbtree_node_base *node, eastl::rbtree_node_base 
 // FUNCTION: 0x004213E0
 void Fesl::MemberCallback::Invoke(TxnPacket *fields, int status)
 {
-    if (dispatch)
+    if (packetDispatch)
     {
-        dispatch(this, reinterpret_cast<int>(fields), status);
+        packetDispatch(this, fields, status);
         return;
     }
-    if (storage.plain)
-        storage.plain(reinterpret_cast<int>(fields), status);
+    if (storage.packetPlain)
+        storage.packetPlain(fields, status);
 }
 
 // FUNCTION: 0x00421420
