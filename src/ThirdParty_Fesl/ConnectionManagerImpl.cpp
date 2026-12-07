@@ -190,9 +190,6 @@ struct AccountErrorField
 // parameters, which share the by-value layout.
 typedef bool (ErrorQueue::*QueueCallback)(int code, Fesl::MemberCallback callback, void *context);
 
-extern "C" void _ReadWriteBarrier();
-
-#pragma intrinsic(_ReadWriteBarrier)
 
 // Folded with vf50 at 0x004322B0.
 void ConnectionStateHandler::vf54()
@@ -654,7 +651,6 @@ void Fesl::ConnectionStateMachine::SetAccountSession(const char *text, const cha
     ServiceHubImpl *hub = DAT_00C1D9E4;
     static_cast<UserManagerImpl *>(hub->GetManager5())->UpdateUserInfo(key, id, name);
     key->Key::~Key();
-    _ReadWriteBarrier();
 }
 
 #pragma inline_depth()
@@ -3211,7 +3207,6 @@ void Fesl::ConnectionState7::FUN_00435360(const char *nuid, const char *password
         if (info)
         {
             hasText = *info != 0;
-            _ReadWriteBarrier();
         }
         if (info && hasText)
             static_cast<AccountService *>(static_cast<ConnectionStateMachine *>(dispatcher)->hub->services[0])
