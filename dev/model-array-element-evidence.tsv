@@ -1,0 +1,17 @@
+default_address	function_address	function	instructions	element_type	what_the_function_does_with_the_element	class
+0x00C1D1F0	0x0053A400	RemoveLayoutObjects	0x0053A44F,0x0053A471	IBaseObject*	element loaded then passed unadjusted to 0x005395B0 (ISceneInstance::RemoveObject(IBaseObject*, flag))	IBaseObject
+0x00C1D1F0	0x0069A7A0	CCObject::ApplyShownInRoomFlag	0x0069A8A9,0x0069A8D9	IBaseObject*	element used as this for vtable slots +0x9C / +0xA0 (IBaseObject slots 39/40) with no adjust	IBaseObject
+0x00C1D1F0	0x00A28880	IRoomLayout::GetSceneObject	0x00A288C2	IBaseObject*	element returned as is (no adjust)	IBaseObject
+0x00C1D1F0	0x005CE3D0	GetSceneObject (ChunkTile/CRoom)	0x005CE402	IBaseObject*	element returned as is (no adjust)	IBaseObject
+0x00C1D1F0	0x00578780	GraphicsStructuresManager::FindObjectsByModelName	0x00578811,0x0057884C	IBaseObject*	element is this for vtable slot +0xC (IBaseObject::GetModelName) with no adjust; pushed unadjusted into the output array	IBaseObject
+0x00C1D1F0	0x005CE4C0	ChunkTile/CRoom::Unload	0x005CE662,0x005CE695	IBaseObject*	element passed unadjusted to 0x005395B0 (RemoveObject); element used as this for slot 0 (scalar deleting destructor) with no adjust	IBaseObject
+0x00C1D1F0	0x0054CE30	Object::GetBoundingShapeObjects	0x0054D17A,0x0054D1AF,0x0054D1E4	IBaseObject*	elements used as this for IBaseObject slots +0x10/+0x1C with no adjust; the one Object access (to reach the renderable at +4) first does ADD EAX,-8 with a null test, i.e. an explicit IBaseObject to Object conversion	IBaseObject (explicit downcast at the use)
+0x00C1D1F0	0x005738F0	GraphicsStructuresManager::FindByName	0x00573980,0x005739E5	IBaseObject*	element is this for IBaseObject slot +0x8 (slot02 GetModelName) with no adjust; element returned unadjusted	IBaseObject
+0x00C1D1F0	0x00573A00	GraphicsStructuresManager::GetMemoryFootprint	0x00573C3E,0x00573C65	IBaseObject*	element is this for IBaseObject slot +0x4 (GetMemoryFootprint) with no adjust	IBaseObject
+0x00C1D1F0	0x005D30E0	CRoom::Unload	0x005D311D,0x005D313F,0x005D316A	IBaseObject*	element is this for slot 0 (scalar deleting destructor) with no adjust; the slot is then zeroed	IBaseObject
+0x00C1D1F0	0x005D2970	CRoom::TakeInObjects	0x005D29D5,0x005D2A1D,0x005D2A69	IBaseObject*	element stored unadjusted into the scene-object array, then this for IBaseObject slot +0x94	IBaseObject
+0x00C1D1F0	0x00602B70	ReloadModelInstances	0x00602C79	IBaseObject*	element is this for IBaseObject slot +0x34 with no adjust	IBaseObject
+0x00C1D1F0	0x005D2360	CRoom::Show	0x005D23AD,0x005D23D3,0x005D2417,0x005D2440	IBaseObject*	element is this for IBaseObject slots +0x110 / +0x9C / +0xA0 with no adjust	IBaseObject
+0x00C1D1F0	0x00410F00	EclipseGame::RemoveQueuedSceneObjects	0x00410F4B	IBaseObject*	element passed unadjusted to 0x005395B0 (RemoveObject) after a slot +0x24 call	IBaseObject
+0x00C318D0	0x00547780	Object::DetachFromPhysicsScene	0x005477DB,0x005477E0	Object*	default of the attachedObjects array (this+0x88): element is converted with ADD EAX,8 (null-tested) to the IBaseObject sub-object before it is passed to UnbindEmittersFromPhysics	Object (explicit upcast +8)
+0x00C318D0	0x00547880	Object::ReleaseNodePhysicsActor	0x005478D0,0x005478D5	Object*	same as DetachFromPhysicsScene: element converted with ADD EAX,8 to the IBaseObject sub-object	Object (explicit upcast +8)

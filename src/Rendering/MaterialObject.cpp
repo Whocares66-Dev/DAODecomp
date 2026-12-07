@@ -223,7 +223,7 @@ void Graphics::MaterialObject::CollectResourceFootprint(Graphics::MemoryFootprin
                     reinterpret_cast<Texture *>(const_cast<Multithreading::SynchSafePointer<int> &>(
                                                     scan.valid ? scan.it->second : textureDefaults.defaultValue.ptr)
                                                     .Get());
-                texture->CollectResourceFootprint(reinterpret_cast<int>(collector));
+                texture->CollectResourceFootprint(collector);
             }
             if (!scan.valid)
                 break;

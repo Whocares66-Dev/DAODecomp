@@ -8,6 +8,7 @@ namespace Graphics
 {
 
 class NativeTexture;
+class MemoryFootprintTally;
 class TextureInternal;
 class Texture : public Multithreading::SynchSafePointerList<Texture>, public IMemoryFootprint
 {
@@ -15,7 +16,7 @@ class Texture : public Multithreading::SynchSafePointerList<Texture>, public IMe
     Texture();
     virtual ~Texture();
     virtual void GetMemoryFootprint(int *first, int *second);
-    virtual void CollectResourceFootprint(int arg);
+    virtual void CollectResourceFootprint(MemoryFootprintTally *tally);
     int GetType();
     void BindToStage(int stage, Graphics::GraphicsDriver *driver);
     void LockMutex();

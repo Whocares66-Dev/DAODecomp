@@ -3319,13 +3319,13 @@ void GraphicsStructures::Object::UpdateBoundsBoxAndExports(double unused)
 }
 
 // attachedObjects' first element as DetachFromPhysicsScene and
-// ReleaseNodePhysicsActor read it: the second default slot when empty
+// ReleaseNodePhysicsActor read it (an ECDynArray<Object *>, whose default is 0x00C318D0)
 static __forceinline GraphicsStructures::Object *&FirstAttachedObject(
     ECBase::ECDynArray<GraphicsStructures::Object *> &objects)
 {
     if (objects.InlineSize() != 0)
         return objects.CheckedAt(0);
-    return ECBase::ECDynArray<GraphicsStructures::Object *>::s_default2;
+    return ECBase::ECDynArray<GraphicsStructures::Object *>::s_default;
 }
 
 // FUNCTION: 0x00547780
@@ -4867,7 +4867,7 @@ static __forceinline void ReadPlacement(GraphicsStructures::ObjectNodeMesh *mesh
 }
 
 // FUNCTION: 0x0054CE30
-ECBase::ECDynArray<GraphicsStructures::Object *> *GraphicsStructures::Object::GetBoundingShapeObjects()
+ECBase::ECDynArray<Graphics::IBaseObject *> *GraphicsStructures::Object::GetBoundingShapeObjects()
 {
     ECBase::ECDynArray<Graphics::IRenderableNode *> *nodes = GetRenderableNodes();
     Graphics::IRenderableNode *const *data = nodes->GetData();
@@ -4892,14 +4892,12 @@ ECBase::ECDynArray<GraphicsStructures::Object *> *GraphicsStructures::Object::Ge
                     mesh->GetBounds(&sphere, &bounds);
                     ReadPlacement(mesh, this, place, orientation);
                     Graphics::IBaseObject *box = CreateBoxPrimitive(&bounds.min, &bounds.max, false, -1, false, false, 10.0f);
-                    // The array stores the IBaseObject subobject address.
-                    Object *shape = reinterpret_cast<Object *>(box);
                     Math::VectorUA4f color(1, 1, 1, 1);
                     SetColor(box, &color);
                     box->SetPlace(&place);
                     box->SetOrientation(&orientation);
                     static_cast<Object &>(*box).UpdateTransforms(0);
-                    boundingShapeObjects.push_back(shape);
+                    boundingShapeObjects.push_back(box);
                 }
             }
         }
@@ -4914,10 +4912,9 @@ ECBase::ECDynArray<GraphicsStructures::Object *> *GraphicsStructures::Object::Ge
                 if (mesh->GetMeshChunkFlag_0x1D0())
                 {
                     ReadPlacement(mesh, this, place, orientation);
-                    reinterpret_cast<Graphics::IBaseObject *>(boundingShapeObjects[i])->SetPlace(&place);
-                    reinterpret_cast<Graphics::IBaseObject *>(boundingShapeObjects[i])->SetOrientation(&orientation);
-                    static_cast<Object *>(reinterpret_cast<Graphics::IBaseObject *>(boundingShapeObjects[i]))
-                        ->UpdateTransforms(0);
+                    boundingShapeObjects[i]->SetPlace(&place);
+                    boundingShapeObjects[i]->SetOrientation(&orientation);
+                    static_cast<Object *>(boundingShapeObjects[i])->UpdateTransforms(0);
                 }
             }
         }

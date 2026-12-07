@@ -42,7 +42,7 @@ void GraphicsStructures::ObjectNodeLightProbeBlueprint::CollectResourceFootprint
     if (envMapHandle.target != 0)
     {
         Graphics::Texture *texture = envMapHandle.Get();
-        texture->CollectResourceFootprint(reinterpret_cast<int>(collector));
+        texture->CollectResourceFootprint(collector);
     }
 }
 

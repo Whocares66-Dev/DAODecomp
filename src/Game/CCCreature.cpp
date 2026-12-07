@@ -11052,15 +11052,15 @@ LAB_709f:
 }
 
 // FUNCTION: 0x006B7330
-void CCCreature::AppendModelObjects(std::vector<GraphicsStructures::Object *> *outVector)
+void CCCreature::AppendModelObjects(std::vector<Graphics::IBaseObject *> *outVector)
 {
     AnimBaseWield *anim = (AnimBaseWield *)GetAnimation();
     if (anim != 0)
     {
-        GraphicsStructures::Object *model;
+        Graphics::IBaseObject *model;
         if (anim->flags & 4)
         {
-            model = reinterpret_cast<GraphicsStructures::Object *>(anim->modelLods->currentModel);
+            model = anim->modelLods->currentModel;
             if (model != 0)
             {
                 outVector->push_back(model);
@@ -11069,8 +11069,7 @@ void CCCreature::AppendModelObjects(std::vector<GraphicsStructures::Object *> *o
             int count = 2;
             do
             {
-                GraphicsStructures::Object *weapon =
-                    reinterpret_cast<GraphicsStructures::Object *>(anim->GetWeapon(slot));
+                Graphics::IBaseObject *weapon = anim->GetWeapon(slot);
                 if (weapon != 0)
                 {
                     outVector->push_back(weapon);
@@ -11080,7 +11079,7 @@ void CCCreature::AppendModelObjects(std::vector<GraphicsStructures::Object *> *o
             } while (count != 0);
             return;
         }
-        model = reinterpret_cast<GraphicsStructures::Object *>(anim->modelLods->currentModel);
+        model = anim->modelLods->currentModel;
         if (model != 0)
         {
             outVector->push_back(model);

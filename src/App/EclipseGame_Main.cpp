@@ -423,6 +423,7 @@ static const wchar_t &LastPathCharacter(const ECBase::ECString &path)
 #include "ECResMan/DirectorySource.h"
 #include "ECResMan/ErfSource.h"
 #include "ECResMan/RIMSource.h"
+#include "Renderer/ClearColor.h"
 #include <sstream>
 class Rect;
 
@@ -1825,7 +1826,7 @@ bool EclipseGame::InitializeGraphics()
     char cVar2;
     CClientOptions *opts;
     bool b30;
-    float v[4];
+    Renderer::ClearColor v;
 
     GUI::InstallScaleformAllocators();
     cVar2 = platform->CreateMainWindow();
@@ -1872,19 +1873,19 @@ bool EclipseGame::InitializeGraphics()
         cVar2 = gfx->StartRenderer(uVar5, iStack44, iVar6, d410, b30, 0);
         if (unk198 != 0)
         {
-            v[0] = 0.0f;
-            v[1] = 0.0f;
-            v[2] = 1.0f;
-            v[3] = 1.0f;
-            g_graphics->SetClearColor(v);
+            v.r = 0.0f;
+            v.g = 0.0f;
+            v.b = 1.0f;
+            v.a = 1.0f;
+            g_graphics->SetClearColor(&v);
         }
         else if (f199 != 0)
         {
-            v[0] = 0.0f;
-            v[1] = 1.0f;
-            v[3] = 1.0f;
-            v[2] = 0.0f;
-            g_graphics->SetClearColor(v);
+            v.r = 0.0f;
+            v.g = 1.0f;
+            v.a = 1.0f;
+            v.b = 0.0f;
+            g_graphics->SetClearColor(&v);
         }
         if (cVar2 != 0)
         {
@@ -2296,10 +2297,10 @@ void EclipseGame::RemoveQueuedSceneObjects()
     int count = vec1F8.size();
     for (int i = 0; i < count; ++i)
     {
-        GraphicsStructures::Object *&slot = vec1F8[i];
+        Graphics::IBaseObject *&slot = vec1F8[i];
         Eclipse::IGraphicsInternal *graphics = g_graphics;
-        GraphicsStructures::Object *object = slot;
-        graphics->GetCurrentScene()->RemoveObject(reinterpret_cast<Graphics::IBaseObject *>(object), false);
+        Graphics::IBaseObject *object = slot;
+        graphics->GetCurrentScene()->RemoveObject(object, false);
         delete object;
     }
     vec1F8.Clear(false);
