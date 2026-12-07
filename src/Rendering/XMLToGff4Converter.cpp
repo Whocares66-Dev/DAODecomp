@@ -153,7 +153,7 @@ static __forceinline void SetByte_59DE20(Gff4::FlatRef *out, unsigned int id, co
 
 static __forceinline void SetVector_59DE20(Gff4::FlatRef *out, unsigned int id, const Math::Vector4f &v)
 {
-    out->SetVector4Field(reinterpret_cast<Gff4::FieldRef *>(GetField_59DE20(out, id)), &v.x);
+    out->SetVector4Field((Gff4::FieldRef *)GetField_59DE20(out, id), &v.x);
 }
 
 static __forceinline void SetFloatFieldByValue_599300(Gff4::FlatRef *ref, unsigned int id, float value)
