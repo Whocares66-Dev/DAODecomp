@@ -1384,7 +1384,7 @@ void CCObject::GetOffscreenIndicatorPosition(int *outX, int *outY)
     if (explore)
     {
         Math::Vector4f pivot;
-        const Vector3f *offset = reinterpret_cast<const Vector3f *>(explore->GetPivotOffset(&pivot.x));
+        const Vector3f *offset = reinterpret_cast<const Vector3f *>(explore->GetPivotOffset(&pivot));
         reinterpret_cast<Vector3f &>(center) = *offset + explore->GetFocus();
     }
 

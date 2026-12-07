@@ -161,7 +161,7 @@ void CameraControllerExplore::SetPitchLockForView()
 float CameraControllerExplore::GetViewBlend(int towardTactical)
 {
     float result = 0.0f;
-    float zoom = ((CameraControllerBase *)this)->Zoom();
+    float zoom = Zoom();
     if (towardTactical == 0)
     {
         if (zoom >= s_closeViewZoom)
@@ -339,7 +339,7 @@ bool CameraControllerExplore::IsPanDragging()
 // FUNCTION: 0x0076EFA0
 void CameraControllerExplore::ApplyOrbit()
 {
-    __declspec(align(16)) float pivot[4];
+    Math::Vector4f pivot;
     if (!rig->HasOrbit() || !rig->HasLookAt())
     {
         float orbitPitch = closePitch;
@@ -347,20 +347,20 @@ void CameraControllerExplore::ApplyOrbit()
         CameraRig *sceneRig = rig;
         float closeOrbitRadius = closeRadius;
         Math::Vector4f *focusPosition = &focus;
-        sceneRig->StartOrbit(0xffffffff, reinterpret_cast<Math::Vector4f *>(GetPivotOffset(pivot)), closeOrbitRadius,
+        sceneRig->StartOrbit(0xffffffff, GetPivotOffset(&pivot), closeOrbitRadius,
                              farOrbitRadius, orbitPitch, focusPosition);
         sceneRig = rig;
-        sceneRig->StartLookAt(0xffffffff, reinterpret_cast<__m128 *>(GetPivotOffset(pivot)), &focusPosition->v);
+        sceneRig->StartLookAt(0xffffffff, &GetPivotOffset(&pivot)->v, &focusPosition->v);
     }
     float orbitPitch = closePitch;
     float farOrbitRadius = farRadius;
     CameraRig *sceneRig = rig;
     float closeOrbitRadius = closeRadius;
     Math::Vector4f *focusPosition = &focus;
-    sceneRig->SetOrbit(reinterpret_cast<Math::Vector4f *>(GetPivotOffset(pivot)), closeOrbitRadius, farOrbitRadius,
+    sceneRig->SetOrbit(GetPivotOffset(&pivot), closeOrbitRadius, farOrbitRadius,
                        orbitPitch, focusPosition);
     sceneRig = rig;
-    sceneRig->SetLookAt(reinterpret_cast<const __m128 *>(GetPivotOffset(pivot)), &focusPosition->v);
+    sceneRig->SetLookAt(&GetPivotOffset(&pivot)->v, &focusPosition->v);
     rig->pullInReleaseAllowed = focusEase.active == 0;
 }
 
@@ -456,10 +456,10 @@ bool CameraControllerExplore::IsTacticalViewClear(bool wide)
         World *w = g_clientExoApp->world;
         if (!wide)
             return true;
-        float tmp[4];
-        float *pivot = GetPivotOffset(tmp);
+        Math::Vector4f tmp;
+        Math::Vector4f *pivot = GetPivotOffset(&tmp);
         float to[4];
-        _mm_store_ps(to, _mm_add_ps(focus.v, *(__m128 *)pivot));
+        _mm_store_ps(to, _mm_add_ps(focus.v, pivot->v));
         if (w->IsRayClear(pos, to, 0x20, 0.0f))
             return true;
     }
@@ -546,24 +546,24 @@ void CameraControllerExplore::UpdateRoofFade(bool immediate)
 }
 
 // FUNCTION: 0x0076F640
-float *CameraControllerExplore::GetPivotOffset(float *out)
+Math::Vector4f *CameraControllerExplore::GetPivotOffset(Math::Vector4f *out)
 {
-    float *__restrict position = out;
+    float *__restrict position = &out->x;
     position[0] = 0.0f;
     position[1] = 0.0f;
     position[2] = 0.0f;
-    __declspec(align(16)) float value[4];
+    Math::Vector4f value;
     if (heightRamp.active)
     {
-        value[0] = 0.0f;
-        value[1] = 0.0f;
-        value[2] = heightRamp.current;
-        _mm_store_ps(position, _mm_load_ps(value));
+        value.x = 0.0f;
+        value.y = 0.0f;
+        value.z = heightRamp.current;
+        _mm_store_ps(position, value.v);
     }
     else
     {
-        float *baseOffset = CameraControllerBase::GetPivotOffset(value);
-        _mm_store_ps(position, _mm_load_ps(baseOffset));
+        Math::Vector4f *baseOffset = CameraControllerBase::GetPivotOffset(&value);
+        _mm_store_ps(position, baseOffset->v);
     }
     float zoom = Zoom();
     if (zoom < s_closeViewZoom)
