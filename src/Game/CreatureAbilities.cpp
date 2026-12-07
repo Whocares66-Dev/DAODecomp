@@ -139,7 +139,7 @@ wchar_t *__cdecl Gff4::Block::GetBlockData(void *file, unsigned int offset)
     const Block *child = 0;
     if (block->FindChild(offset, &child))
     {
-        return child->data + 4;
+        return (wchar_t *)(child->data + 4);
     }
     return 0;
 }

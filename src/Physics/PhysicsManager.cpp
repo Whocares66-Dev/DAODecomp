@@ -6,6 +6,7 @@
 #define WIN32
 #endif
 #include "Physics/PhysicsManager.h"
+#include "Physics/ClothMeshPrototype.h"
 #pragma include_alias(                                                                                                 \
     "NxMat34.h",                                                                                                       \
     "C:/toolchains/physx281/PFiles/NVIDIA Corporation/NVIDIA PhysX SDK/v2.8.1/SDKs/Foundation/include/NxMat34.h")
@@ -497,22 +498,21 @@ bool Physics::PhysicsManager::CookConvexMesh(void *src, void *owner)
 }
 
 // FUNCTION: 0x008196F0
-bool Physics::PhysicsManager::CookClothMesh(int *src, void *owner)
+bool Physics::PhysicsManager::CookClothMesh(ClothMeshPrototype *s, void *owner)
 {
-    int *s = src;
     NxClothMeshDesc d;
-    d.numVertices = s[1];
-    d.numTriangles = s[2];
-    d.pointStrideBytes = s[3];
-    d.triangleStrideBytes = s[4] * 3;
-    d.points = reinterpret_cast<const void *>(s[5]);
-    d.triangles = reinterpret_cast<const void *>(s[6]);
-    d.flags = s[7];
-    d.vertexMassStrideBytes = s[8];
-    d.vertexFlagStrideBytes = s[9];
-    d.vertexMasses = reinterpret_cast<const void *>(s[10]);
-    d.vertexFlags = reinterpret_cast<const void *>(s[11]);
-    d.weldingDistance = *reinterpret_cast<float *>(&s[13]);
+    d.numVertices = s->numVertices;
+    d.numTriangles = s->numTriangles;
+    d.pointStrideBytes = s->pointStrideBytes;
+    d.triangleStrideBytes = s->triangleStrideBytes * 3;
+    d.points = s->points;
+    d.triangles = s->triangles;
+    d.flags = s->flags;
+    d.vertexMassStrideBytes = s->vertexMassStrideBytes;
+    d.vertexFlagStrideBytes = s->vertexFlagStrideBytes;
+    d.vertexMasses = s->vertexMasses;
+    d.vertexFlags = s->vertexFlags;
+    d.weldingDistance = s->weldingDistance;
     NxStream *stream = static_cast<MemoryStream *>(owner)->buffer.p;
     if (NxCookClothMesh(d, *stream))
         return true;
