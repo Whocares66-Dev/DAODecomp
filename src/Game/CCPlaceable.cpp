@@ -1721,7 +1721,6 @@ bool CCPlaceable::Covers(float *point)
 
 extern const double DAT_00B1BD60; // 2.5, used for the comparison
 
-extern const float DAT_00B03B08; // 2.5f, stored when clamped
 
 using Math::Vector4f;
 
@@ -1823,8 +1822,9 @@ int CCPlaceable::GetPatchUseSpot(const Vector4f *input, Vector4f *out, float rad
             if (!HasLosMask())
             {
                 float clamp = static_cast<float>(major * 3.0 * 0.25);
+                static const float s_maxExtra = 2.5f;
                 if (clamp > DAT_00B1BD60)
-                    extra = DAT_00B03B08;
+                    extra = s_maxExtra;
                 else
                     extra = clamp;
             }

@@ -253,13 +253,9 @@ inline __declspec(noinline) ECBase::ECHashMap<unsigned int, FollowerInfo>::size_
 
 extern CClientExoApp *g_clientExoApp;
 
-extern const float DAT_00B0F284; // 0.35f: min party-member personal-space radius stored in CreatePhysicsController
 
-extern const double DAT_00B0FED8; // 0.35 (double): min party-member personal-space radius comparison threshold
 
-extern const float DAT_00B0F280; // 1.426f: min party-member controller height stored in CreatePhysicsController
 
-extern const double DAT_00B0FEE0; // 1.426 (double): min party-member controller height comparison threshold
 
 // CCCreature tuning constants in .rdata (0x00B0F270..0x00B0F2AC; 0x00B0F268/6C/80/84 are in
 // GameConstants.cpp; 0x00B0F2A4 is Math::EPSILON). External linkage keeps
@@ -9887,10 +9883,12 @@ void CCCreature::CreatePhysicsController(float a, float b)
     float radius = appearance->radius;
     if (IsActivePartyMember())
     {
-        if (height < DAT_00B0FEE0) // 1.426
-            height = DAT_00B0F280; // 1.426f
-        if (radius < DAT_00B0FED8) // 0.35
-            radius = DAT_00B0F284; // 0.35f
+        static const float s_minHeight = 1.426f;
+        static const float s_minRadius = 0.35f;
+        if (1.4259999990463257 > height)
+            height = s_minHeight;
+        if (0.3499999940395355 > radius)
+            radius = s_minRadius;
     }
     float body = (float)(radius * 0.6000000238418579);
     float slope = (float)cos(1.0471967458724976) + 1e-06f;

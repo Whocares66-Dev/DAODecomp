@@ -41,7 +41,6 @@ extern const float kAreaPathingStepZLimit = 0.5f; // 0x00B1B7B4 (CCObject::Reque
 extern const float kAreaPathingWalkMargin = 0.5f; // 0x00B1B7B8
 extern const float kAreaPathingZero = 0.0f;       // 0x00B1B7BC
 
-extern const double DAT_00B1B7D0;
 unsigned int g_randomSymmetricSeed;
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
@@ -521,7 +520,7 @@ int CCArea::GetSafeLocation(const Math::Vector4f *position, float maxRadius, Mov
         World *world = static_cast<World *>(g_clientExoApp->world);
         if (world)
         {
-            float rr = path->parameters->radius > DAT_00B1B7D0 ? 0.15f : path->parameters->radius;
+            float rr = 0.15000000596046448 < path->parameters->radius ? 0.15f : path->parameters->radius;
             World::HitResult hit;
             Math::Vector4f offs;
             offs.x = 0.0f;
