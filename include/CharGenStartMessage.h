@@ -31,6 +31,6 @@ class CharGenStartMessage : public Messages::GameMessage
     {
         static unsigned int s_guard;
     };
-    int creatureId;
-    int isLevelUp;
+    unsigned int creatureId;
+    unsigned int isLevelUp;
 };

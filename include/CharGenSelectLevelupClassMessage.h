@@ -30,5 +30,5 @@ class CharGenSelectLevelupClassMessage : public Messages::GameMessage
     virtual void vf24(int, int);
     virtual void vf28(int);
     unsigned int creatureId;
-    int classId;
+    unsigned int classId;
 };
