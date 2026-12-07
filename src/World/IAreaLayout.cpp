@@ -386,13 +386,9 @@ struct __declspec(align(16)) AtmosphereReadWorkspace
     } a, b;
     Gff4::TemplateView view;
     // The vector slots share storage with the views; a union cannot hold Math::Vector4f (user constructors).
-    Math::Vector4f *A()
+    static Math::Vector4f *Vec(Quad *slot)
     {
-        return (Math::Vector4f *)&a.f;
-    }
-    Math::Vector4f *B()
-    {
-        return (Math::Vector4f *)&b.f;
+        return static_cast<Math::Vector4f *>(static_cast<void *>(slot));
     }
 };
 
@@ -427,8 +423,8 @@ void EC::ChunkManager::ReadAtmosphere(Gff4::StructReader *gff)
         zero = 0.0f;
         liveAtmosphere.m48 =
             (field = reader.GetTemplateView(&work.b.view)->FindFieldById(0x57fe), reader.ReadFloat(field, &zero));
-        Math::Vector4f &a = *work.A();
-        Math::Vector4f &b = *work.B();
+        Math::Vector4f &a = *work.Vec(&work.a.f);
+        Math::Vector4f &b = *work.Vec(&work.b.f);
         if (reader.GetTemplateView(&work.b.view)->FindFieldById(0x57f7))
         {
             a.x = 0;
@@ -450,8 +446,8 @@ void EC::ChunkManager::ReadAtmosphere(Gff4::StructReader *gff)
             liveAtmosphere.m4c = 1.0f;
         if (reader.GetTemplateView(&work.view)->FindFieldById(0x5801))
         {
-            Math::Vector4f &a = *work.B();
-            Math::Vector4f &b = *work.A();
+            Math::Vector4f &a = *work.Vec(&work.b.f);
+            Math::Vector4f &b = *work.Vec(&work.a.f);
             a.x = 0;
             a.y = 0;
             a.z = 0;
@@ -527,7 +523,7 @@ void EC::ChunkManager::ReadAtmosphere(Gff4::StructReader *gff)
     }
     if (needsFallbackColor)
     {
-        Math::Vector4f &color = *work.B();
+        Math::Vector4f &color = *work.Vec(&work.b.f);
         Math::Vector4f defaultColor;
         defaultColor.x = 0;
         defaultColor.y = 0;
@@ -552,8 +548,8 @@ void EC::ChunkManager::ReadAtmosphere(Gff4::StructReader *gff)
     field = gff->GetTemplateView(&work.view)->FindFieldById(0x5848);
     if (field)
     {
-        Math::Vector4f &a = *work.B();
-        Math::Vector4f &b = *work.A();
+        Math::Vector4f &a = *work.Vec(&work.b.f);
+        Math::Vector4f &b = *work.Vec(&work.a.f);
         Gff4::StructReader reader = gff->GetStructField(field);
         zero = 0.0f;
         liveAtmosphere.m54 =

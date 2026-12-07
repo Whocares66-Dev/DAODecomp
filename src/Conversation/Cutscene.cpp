@@ -3224,7 +3224,11 @@ void Stage::FindCameraByTag(void *out, const wchar_t *tag)
 char Stage::GetPlacePose(void *tag, float *position, float *orientation)
 {
     Gff4::StructReader local;
-    Gff4::TemplateView tmp;
+    // The view and the orientation result share one slot; a union cannot hold Math::Vector4f (user constructors).
+    union {
+        Gff4::TemplateView tmp;
+        float rotation[4];
+    };
     Math::Vector4f def;
     Math::Vector4f outv;
     FindPlaceByTag(&local, static_cast<const ECBase::ECString *>(tag)->c_str());
@@ -3239,11 +3243,11 @@ char Stage::GetPlacePose(void *tag, float *position, float *orientation)
         def.z = 0.0f;
         def.w = 1.0f;
         *(__m128 *)position = *(__m128 *)&outv;
-        float *p = (float *)local.ReadFloatVector4ById(&tmp, 5, (void *)&def);
-        orientation[0] = p[0];
-        orientation[1] = p[1];
-        orientation[2] = p[2];
-        orientation[3] = p[3];
+        Math::Vector4f *p = local.ReadFloatVector4ById((Math::Vector4f *)rotation, 5, &def);
+        orientation[0] = p->x;
+        orientation[1] = p->y;
+        orientation[2] = p->z;
+        orientation[3] = p->w;
         return 1;
     }
     return 0;
@@ -3277,22 +3281,6 @@ ECBase::ECString Stage::GetPlaceDefaultCamera(const ECBase::ECString &placeTag)
     return ECBase::ECString(L"");
 }
 
-__declspec(align(16)) struct BoundsVec4
-{
-    float x, y, z, w;
-};
-
-struct BoundsVec4u
-{
-    float x, y, z, w;
-    __forceinline BoundsVec4u()
-    {
-    }
-    __forceinline BoundsVec4u(float a, float b, float c) : x(a), y(b), z(c)
-    {
-    }
-};
-
 // FUNCTION: 0x007D1EA0
 bool Stage::GetCameraPose(const ECBase::ECString &tag, Math::Vector4f &position, Quaternion &orientation, float &fov,
                           ECBase::ECString &firstTag, ECBase::ECString &secondTag,
@@ -3314,8 +3302,13 @@ bool Stage::GetCameraPose(const ECBase::ECString &tag, Math::Vector4f &position,
             fallback.y = 0.0f;
             fallback.z = 0.0f;
             fallback.w = 1.0f;
+            // A 4-aligned slot (Math::Vector4f would be 16-aligned and move the frame).
             Quaternion ori;
-            orientation = *static_cast<Quaternion *>(camera.ReadFloatVector4ById(&ori, 5, &fallback));
+            Math::Vector4f *result = camera.ReadFloatVector4ById((Math::Vector4f *)&ori, 5, &fallback);
+            orientation.x = result->x;
+            orientation.y = result->y;
+            orientation.z = result->z;
+            orientation.w = result->w;
         }
         fov = CameraFloat(camera, 0x2afb, 0.0f);
         lookType = CameraByte(camera, 0x2b01, 0);
@@ -3404,15 +3397,14 @@ char Stage::GetBounds(float *stagePosition, const Quaternion *stageOrientation, 
     {
         do
         {
-            BoundsVec4u def(0.0f, 0.0f, 0.0f);
-            BoundsVec4u vec;
+            Math::Vector4f def(0.0f, 0.0f, 0.0f);
+            Math::Vector4f vec;
             Gff4::StructReader *sr = &GetPlaceAt(i);
             Gff4::TemplateView tv;
-            BoundsVec4 rot;
+            Math::Vector4f rot;
             sr->ReadFloatVector3(&vec, sr->GetTemplateView(&tv)->FindFieldById(4), &def.x);
-            BoundsVec4 *r =
-                (BoundsVec4 *)Quaternion::RotateVector((Vector3 *)&rot, stageOrientation, (const Vector3 *)&vec);
-            __m128 v = _mm_add_ps(*(__m128 *)r, *(__m128 *)stagePosition);
+            Math::Vector4f *r = Quaternion::RotateVector(&rot, stageOrientation, (const Vector3 *)&vec);
+            __m128 v = _mm_add_ps(_mm_load_ps(&r->x), *(__m128 *)stagePosition);
             *(__m128 *)outMin = _mm_min_ps(*(__m128 *)outMin, v);
             *(__m128 *)outMax = _mm_max_ps(*(__m128 *)outMax, v);
             ++i;
@@ -3424,15 +3416,14 @@ char Stage::GetBounds(float *stagePosition, const Quaternion *stageOrientation, 
     {
         do
         {
-            BoundsVec4u def(0.0f, 0.0f, 0.0f);
-            BoundsVec4u vec;
+            Math::Vector4f def(0.0f, 0.0f, 0.0f);
+            Math::Vector4f vec;
             Gff4::StructReader *sr = &GetCameraAt(i);
             Gff4::TemplateView tv;
-            BoundsVec4 rot;
+            Math::Vector4f rot;
             sr->ReadFloatVector3(&vec, sr->GetTemplateView(&tv)->FindFieldById(4), &def.x);
-            BoundsVec4 *r =
-                (BoundsVec4 *)Quaternion::RotateVector((Vector3 *)&rot, stageOrientation, (const Vector3 *)&vec);
-            __m128 v = _mm_add_ps(*(__m128 *)stagePosition, *(__m128 *)r);
+            Math::Vector4f *r = Quaternion::RotateVector(&rot, stageOrientation, (const Vector3 *)&vec);
+            __m128 v = _mm_add_ps(*(__m128 *)stagePosition, r->v);
             *(__m128 *)outMin = _mm_min_ps(*(__m128 *)outMin, v);
             *(__m128 *)outMax = _mm_max_ps(*(__m128 *)outMax, v);
             ++i;
@@ -6314,6 +6305,8 @@ EC::Cutscene::Actor::ActionSetFog::ActionSetFog(void *gffStruct, void *actor)
         Gff4::TemplateView vec;
         Gff4::TemplateView ref;
     } local;
+    // The vector result lands in the view slots; a union cannot hold Math::Vector4f (user constructors).
+    Math::Vector4f *vec = (Math::Vector4f *)&local;
     __declspec(align(16)) struct Vec3F
     {
         float x, y, z, w;
@@ -6327,8 +6320,8 @@ EC::Cutscene::Actor::ActionSetFog::ActionSetFog(void *gffStruct, void *actor)
     def.x = 0.0f;
     def.y = 0.0f;
     def.z = 0.0f;
-    reader->ReadFloatVector3(&local.vec, reader->GetTemplateView(&local.ref)->FindFieldById(0x5801), (float *)&def);
-    fog.value = *(__m128 *)&local.vec;
+    reader->ReadFloatVector3(vec, reader->GetTemplateView(&local.ref)->FindFieldById(0x5801), &def.x);
+    fog.value = vec->v;
     d = 0.0f;
     field = reader->GetTemplateView(&local.ref)->FindFieldById(0x5802);
     field_0x40 = reader->ReadFloat(field, &d);
@@ -6896,9 +6889,10 @@ void CutscenePlayer::Load(StructReader *reader, bool loadResources)
         Math::Vector4f position;
         reader->ReadFloatVector3(&position, FieldById(reader, 0x1396), &origin.x);
         lodOriginPos.v = position.v;
+        // A 4-aligned slot (Math::Vector4f would be 16-aligned and move the frame).
         Quaternion ori;
-        lodOriginOri = *static_cast<Quaternion *>(
-            reader->ReadFloatVector4ById(&ori, 0x1397, const_cast<Math::VectorUA4f *>(Math::VectorUA4f::UnitW())));
+        lodOriginOri = *(Quaternion *)reader->ReadFloatVector4ById(
+            (Math::Vector4f *)&ori, 0x1397, const_cast<Math::VectorUA4f *>(Math::VectorUA4f::UnitW()));
     }
     henchmanActions = ReadActionList(reader, 0x13bb);
     henchmanTag = reader->ReadWStringById(0x13ba, ECString());
@@ -6948,7 +6942,7 @@ EC::Cutscene::Actor::Actor(Gff4::StructReader *r, CutscenePlayer *p)
         union {
             float qdef[4];
             Gff4::TemplateView view2;
-            int list[3];
+            Gff4::ListPtr list;
         };
         union {
             float def[3];
@@ -6960,6 +6954,8 @@ EC::Cutscene::Actor::Actor(Gff4::StructReader *r, CutscenePlayer *p)
         };
     } locals;
     Gff4::StructReader &action = *reinterpret_cast<Gff4::StructReader *>(&locals.view);
+    // The vector result shares the view's slot; a union cannot hold Math::Vector4f (user constructors).
+    Math::Vector4f *out = (Math::Vector4f *)locals.out;
     {
         union {
             const wchar_t *s;
@@ -6993,31 +6989,31 @@ EC::Cutscene::Actor::Actor(Gff4::StructReader *r, CutscenePlayer *p)
         locals.def[0] = 0.0f;
         locals.def[1] = 0.0f;
         locals.def[2] = 0.0f;
-        r->ReadFloatVector3(locals.out, r->GetTemplateView(&locals.view2)->FindFieldById(0x145e), locals.def);
-        *(__m128 *)&originPos = *(__m128 *)locals.out;
+        r->ReadFloatVector3(out, r->GetTemplateView(&locals.view2)->FindFieldById(0x145e), locals.def);
+        *(__m128 *)&originPos = out->v;
         locals.qdef[0] = 0.0f;
         locals.qdef[1] = 0.0f;
         locals.qdef[2] = 0.0f;
         locals.qdef[3] = 1.0f;
-        float *__restrict q = (float *)r->ReadFloatVector4ById(locals.out, 0x145f, static_cast<void *>(locals.qdef));
-        originOri.x = q[0];
-        originOri.y = q[1];
-        originOri.z = q[2];
-        originOri.w = q[3];
+        Math::Vector4f *__restrict q = r->ReadFloatVector4ById(out, 0x145f, static_cast<void *>(locals.qdef));
+        originOri.x = q->x;
+        originOri.y = q->y;
+        originOri.z = q->z;
+        originOri.w = q->w;
         locals.def[0] = 0.0f;
         locals.def[1] = 0.0f;
         locals.def[2] = 0.0f;
-        r->ReadFloatVector3(locals.out, r->GetTemplateView(&locals.view2)->FindFieldById(0x1465), locals.def);
-        *(__m128 *)&finalPos = *(__m128 *)locals.out;
+        r->ReadFloatVector3(out, r->GetTemplateView(&locals.view2)->FindFieldById(0x1465), locals.def);
+        *(__m128 *)&finalPos = out->v;
         locals.qdef[0] = 0.0f;
         locals.qdef[1] = 0.0f;
         locals.qdef[2] = 0.0f;
         locals.qdef[3] = 1.0f;
-        q = (float *)r->ReadFloatVector4ById(locals.out, 0x1466, static_cast<void *>(locals.qdef));
-        finalOri.x = q[0];
-        finalOri.y = q[1];
-        finalOri.z = q[2];
-        finalOri.w = q[3];
+        q = r->ReadFloatVector4ById(out, 0x1466, static_cast<void *>(locals.qdef));
+        finalOri.x = q->x;
+        finalOri.y = q->y;
+        finalOri.z = q->z;
+        finalOri.w = q->w;
         d = (unsigned)-1;
         field = r->GetTemplateView(&locals.view)->FindFieldById(0x1459);
         cameraTarget = r->ReadDword(field, &d);
@@ -7054,7 +7050,7 @@ EC::Cutscene::Actor::Actor(Gff4::StructReader *r, CutscenePlayer *p)
         field = r->GetTemplateView(&locals.view)->FindFieldById(0x146a);
         modelScale = r->ReadFloat(field, &f);
 
-        r->GetListPtrById(locals.list, 0x1456);
+        r->GetListPtrById(&locals.list, 0x1456);
         lookAt = 0;
         hasHeadtrackingAction = false;
         headtrackingCacheValid = false;
@@ -7065,12 +7061,12 @@ EC::Cutscene::Actor::Actor(Gff4::StructReader *r, CutscenePlayer *p)
         movedThisStep = false;
         nextRealignTime = 0.0f;
         i = 0;
-        unsigned char *__restrict entry = (unsigned char *)(locals.list[0] + 4);
-        for (; i < (locals.list[0] ? *(unsigned *)locals.list[0] : 0); ++i, entry += 8)
+        unsigned char *__restrict entry = (unsigned char *)locals.list.list + 4;
+        for (; i < (locals.list.list ? *locals.list.list : 0); ++i, entry += 8)
         {
             unsigned offset = *(volatile unsigned *)(entry + 4);
-            locals.ref.block = (Gff4::Block *)locals.list[1];
-            locals.ref.imageSize = locals.list[2];
+            locals.ref.block = locals.list.block;
+            locals.ref.imageSize = locals.list.imageSize;
             locals.ref.a = offset;
             locals.ref.typeIndex = *(unsigned short *)entry;
             locals.ref.GetStructReader(&action);
