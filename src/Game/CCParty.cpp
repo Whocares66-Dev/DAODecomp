@@ -86,6 +86,7 @@ template <> std::vector<CCPartyBoolAttr> &std::vector<CCPartyBoolAttr>::operator
 #include "MessageRegistry.h"
 #include "Messages/MessageFactoryRegistry.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
+#include "GameModeController.h"
 
 unsigned int ApplyPartyPickerChangesMessage::GetType::s_guard;
 unsigned int SelectCharacterMessage::GetType::s_guard;
@@ -799,7 +800,7 @@ void CCParty::SetControlled(unsigned int id)
         {
             FocusMessageScope scope(id);
             FocusCameraOnObject &msg = scope.msg;
-            void *controller = g_clientExoApp->gameModeController;
+            Messages::MessageReceiver *controller = g_clientExoApp->gameModeController;
             Messages::Send(&msg, controller);
         }
     }

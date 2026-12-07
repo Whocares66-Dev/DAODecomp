@@ -337,7 +337,7 @@ void WorldMap::ForScript_ClosePrimaryWorldMap()
 void WorldMap::ForScript_OpenFadeMap()
 {
     SetFullScreenGUIMessage msg(L"FadeMap");
-    void *mode = g_clientExoApp->gameModeController;
+    Messages::MessageReceiver *mode = g_clientExoApp->gameModeController;
     Messages::Send(&msg, mode);
 }
 
