@@ -11,7 +11,6 @@ namespace OC3Ent
 namespace Face
 {
 
-template <> void FxArray<FxAnim::NamedValue>::Clear();
 
 FxClass *g_fxAnimClass;
 FxClass *g_fxAnimGroupClass;
@@ -19,13 +18,11 @@ extern FxClass *g_fxNamedObjectClass;
 
 void ConstructAtFxAnimCurve(FxAnimCurve *curve);
 
-template <class T> static __forceinline void SerializeCurve(T *element, FxArchive &archive)
+template <class T> static void SerializeCurve(T *element, FxArchive &archive)
 {
     element->Serialize(archive);
 }
 
-template <> inline FxArray<FxAnimCurve>::~FxArray();
-template <> void FxArray<FxAnimCurve>::Clear();
 
 FxArrayStorage<FxAnimCurve>::~FxArrayStorage()
 {
@@ -39,7 +36,7 @@ FxArrayStorage<FxAnimCurve>::~FxArrayStorage()
     capacity = 0;
 }
 
-template <> __forceinline FxArray<FxAnimCurve>::FxArray(unsigned int length) : FxArrayStorage<FxAnimCurve>(length)
+template <> FxArray<FxAnimCurve>::FxArray(unsigned int length) : FxArrayStorage<FxAnimCurve>(length)
 {
 }
 
@@ -257,7 +254,7 @@ template <> void FxArray<FxAnim::NamedValue>::Clear()
 }
 
 template <>
-__forceinline FxArray<FxAnim::NamedValue>::FxArray(unsigned int reserve) : FxArrayStorage<FxAnim::NamedValue>(reserve)
+FxArray<FxAnim::NamedValue>::FxArray(unsigned int reserve) : FxArrayStorage<FxAnim::NamedValue>(reserve)
 {
 }
 
@@ -273,7 +270,7 @@ template <> FxArray<FxAnimBoneWeight>::FxArray(const FxArray &other) : FxArraySt
     }
 }
 
-static __forceinline void SerializeBoneWeight(FxArchive &archive, FxAnim::NamedValue &bone)
+static inline void SerializeBoneWeight(FxArchive &archive, FxAnim::NamedValue &bone)
 {
     archive.SerializeClassVersion("FxAnimBoneWeight", 1, 0);
     (archive << bone.name).operator<<(bone.value);
@@ -378,7 +375,7 @@ FxAnim::FxAnim()
 
 // FUNCTION: 0x00A0D310 OC3Ent::Face::FxAnim::`scalar deleting destructor'
 
-template <> __forceinline FxArray<unsigned>::~FxArray()
+template <> inline FxArray<unsigned>::~FxArray()
 {
     FxFree(data, capacity * sizeof(*data));
     data = 0;
@@ -421,8 +418,8 @@ template <> void FxArray<unsigned>::PushBack(const unsigned &value)
         unsigned *old = data;
         data = storage;
         unsigned oldCapacity = capacity;
-        (volatile unsigned &)capacity = temp.capacity;
-        (volatile unsigned &)count = temp.count + 1;
+        capacity = temp.capacity;
+        count = temp.count + 1;
         FxFree(old, oldCapacity * 4);
     }
     else

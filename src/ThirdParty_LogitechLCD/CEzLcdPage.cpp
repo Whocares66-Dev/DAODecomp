@@ -5,8 +5,6 @@
 #include "CLCDText.h"
 #include <new>
 
-extern "C" void _ReadWriteBarrier();
-
 // Creates and configures a text object and adds it to the collection.
 // FUNCTION: 0x00897E10
 CLCDBase *CLCDCollection::AddText(int kind, int size, unsigned align, int width, int lines)
@@ -131,7 +129,6 @@ CEzLcdPage::CEzLcdPage(CEzLcd *parent, int width, int height)
 // FUNCTION: 0x008982C0
 CEzLcdPage::~CEzLcdPage()
 {
-    _ReadWriteBarrier();
     std::list<CLCDBase *>::iterator current = m_Objects.begin();
     while (current != m_Objects.end())
     {

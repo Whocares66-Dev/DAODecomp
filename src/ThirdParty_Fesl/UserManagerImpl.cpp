@@ -78,7 +78,6 @@ template <> inline UserInfoTree::node_type *UserInfoTree::DoAllocateNode()
     return (node_type *)mAllocator.allocate(sizeof(node_type));
 }
 
-#pragma intrinsic(_ReadWriteBarrier)
 
 struct UserNamePair
 {
@@ -150,7 +149,6 @@ void UserManagerImpl::SetCurrentUser(const char *source, unsigned __int64 id)
         *name = 0;
     else
         strncpy(name, source, 0x80);
-    _ReadWriteBarrier();
     unkB8 = id;
 }
 
@@ -443,7 +441,6 @@ void UserManagerImpl::vf10(UserKey *value, UserInfo *entry)
 void UserManagerImpl::UpdateUserInfo(UserKey *value, __int64 id, const char *name)
 {
     FUN_00443630(value, id, name);
-    _ReadWriteBarrier();
 }
 
 // Searches the user list for a matching user and key.

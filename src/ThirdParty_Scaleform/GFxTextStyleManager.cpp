@@ -171,120 +171,10 @@ template <> GFxCSSValue<char> GFxCSSLexer<char>::GetNextToken()
     return current;
 }
 
-template <> void TextStyleParserHandler<char>::OnEndRule(GTL::garray<GFxTextStyle *> *styles);
-
-template <> void TextStyleParserHandler<wchar_t>::OnDeclaration(Token *property, Tokens *values, Styles *styles);
-
-template <> void TextStyleParserHandler<char>::OnDeclaration(Token *property, Tokens *values, Styles *styles);
-
-template <>
-void TextStyleParserHandler<wchar_t>::ParseTextDecoration(GTL::garray<GFxTextStyle *> &styles,
-                                                          const GTL::garray<GFxCSSValue<wchar_t> > &tokens);
-
-template <>
-void TextStyleParserHandler<wchar_t>::ParseTextAlign(GTL::garray<GFxTextStyle *> &styles,
-                                                     const GTL::garray<GFxCSSValue<wchar_t> > &tokens);
-
-template <> void TextStyleParserHandler<wchar_t>::FUN_009AA4E0(Styles &styles, const Tokens &tokens);
-
-template <>
-void TextStyleParserHandler<wchar_t>::FUN_009AA400(GTL::garray<GFxTextStyle *> &styles,
-                                                   const GTL::garray<GFxCSSValue<wchar_t> > &tokens);
-
-template <>
-void TextStyleParserHandler<wchar_t>::FUN_009AA310(GTL::garray<GFxTextStyle *> &styles,
-                                                   const GTL::garray<GFxCSSValue<wchar_t> > &tokens);
-
-template <>
-void TextStyleParserHandler<char>::ParseTextDecoration(GTL::garray<GFxTextStyle *> &styles,
-                                                       const GTL::garray<GFxCSSValue<char> > &tokens);
-
-template <>
-void TextStyleParserHandler<char>::ParseTextAlign(GTL::garray<GFxTextStyle *> *styles,
-                                                  GTL::garray<GFxCSSValue<char> > *values);
-
-template <>
-void TextStyleParserHandler<char>::FUN_009A9FD0(GTL::garray<GFxTextStyle *> &styles,
-                                                const GTL::garray<GFxCSSValue<char> > &tokens);
-
-template <> void TextStyleParserHandler<char>::FUN_009A9EF0(Styles &styles, const Tokens &tokens);
-
-template <>
-void TextStyleParserHandler<char>::FUN_009A9E10(GTL::garray<GFxTextStyle *> &styles,
-                                                const GTL::garray<GFxCSSValue<char> > &tokens);
-
-template <>
-void TextStyleParserHandler<char>::FUN_009A9D20(GTL::garray<GFxTextStyle *> &styles,
-                                                const GTL::garray<GFxCSSValue<char> > &tokens);
-
-template <>
-void TextStyleParserHandler<wchar_t>::FUN_009A9A70(GTL::garray<GFxTextStyle *> &styles,
-                                                   const GTL::garray<GFxCSSValue<wchar_t> > &tokens);
-
-template <>
-void TextStyleParserHandler<wchar_t>::FUN_009A99C0(GTL::garray<GFxTextStyle *> &styles,
-                                                   const GTL::garray<GFxCSSValue<wchar_t> > &tokens);
-
-template <>
-void TextStyleParserHandler<wchar_t>::FUN_009A9910(GTL::garray<GFxTextStyle *> &styles,
-                                                   const GTL::garray<GFxCSSValue<wchar_t> > &tokens);
-
-template <>
-void TextStyleParserHandler<wchar_t>::FUN_009A9870(GTL::garray<GFxTextStyle *> &styles,
-                                                   const GTL::garray<GFxCSSValue<wchar_t> > &tokens);
-
-template <>
-void TextStyleParserHandler<wchar_t>::FUN_009A9650(GTL::garray<GFxTextStyle *> &styles,
-                                                   const GTL::garray<GFxCSSValue<wchar_t> > &tokens);
-
-template <>
-void TextStyleParserHandler<char>::FUN_009A95B0(GTL::garray<GFxTextStyle *> &styles,
-                                                const GTL::garray<GFxCSSValue<char> > &tokens);
-
-template <>
-void TextStyleParserHandler<char>::FUN_009A9500(GTL::garray<GFxTextStyle *> &styles,
-                                                const GTL::garray<GFxCSSValue<char> > &tokens);
-
-template <>
-void TextStyleParserHandler<char>::FUN_009A9450(GTL::garray<GFxTextStyle *> &styles,
-                                                const GTL::garray<GFxCSSValue<char> > &tokens);
-
-template <>
-void TextStyleParserHandler<char>::FUN_009A93B0(GTL::garray<GFxTextStyle *> &styles,
-                                                const GTL::garray<GFxCSSValue<char> > &tokens);
-
-template <> void TextStyleParserHandler<char>::FUN_009A9330(Styles &styles, const Tokens &tokens);
-
-template <>
-void TextStyleParserHandler<char>::FUN_009A9190(GTL::garray<GFxTextStyle *> &styles,
-                                                const GTL::garray<GFxCSSValue<char> > &tokens);
-
 template <> void TextStyleParserHandler<wchar_t>::OnEndRule(GTL::garray<GFxTextStyle *> *styles)
 {
     styles->clear();
 }
-
-template <> bool GFxTextStyleManager::ParseCSSImpl<char>(const char *buffer, UPInt len);
-
-template <> bool GFxTextStyleManager::ParseCSSImpl<wchar_t>(const wchar_t *buffer, UPInt len);
-
-template <> bool GFxTextStyleManager::ParseCSSImpl<wchar_t>(const wchar_t *buffer, UPInt len);
-
-template <>
-bool GFxCSSParser<char>::Parse(const char *text, UPInt length, CSSHandler<char> *handler,
-                               GTL::garray<GFxTextStyle *> *formats);
-
-template <>
-void TextStyleParserHandler<wchar_t>::FUN_009AA5C0(GTL::garray<GFxTextStyle *> &styles,
-                                                   const GTL::garray<GFxCSSValue<wchar_t> > &tokens);
-
-template <> void TextStyleParserHandler<wchar_t>::FUN_009A97F0(Styles &styles, const Tokens &tokens);
-
-template <>
-void TextStyleParserHandler<wchar_t>::FUN_009A96E0(GTL::garray<GFxTextStyle *> &styles,
-                                                   const GTL::garray<GFxCSSValue<wchar_t> > &tokens);
-
-template <> void TextStyleParserHandler<char>::FUN_009A9220(Styles &styles, const Tokens &tokens);
 
 typedef GFxCSSValue<wchar_t> Token;
 
@@ -1556,8 +1446,6 @@ enum TokenKind
 };
 
 typedef GTL::garray<GFxTextStyle *> Formats;
-
-template <> bool GFxTextStyleManager::ParseCSSImpl<char>(const char *buffer, UPInt len);
 
 // FUNCTION: 0x009AB2F0
 bool StyleParseState::Parse(const wchar_t *text, UPInt length, CSSHandler<wchar_t> *handler, Formats *formats)

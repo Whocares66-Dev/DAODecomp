@@ -18,7 +18,7 @@ int swprintf(wchar_t *buffer, const wchar_t *format, ...);
 
 int swprintf(wchar_t *, const wchar_t *, ...);
 
-template <> __declspec(noinline) void std::vector<void *>::resize(unsigned int);
+template <> void std::vector<void *>::resize(unsigned int);
 template <> void std::vector<void *>::push_back(void *const &);
 template <> void std::vector<void *>::_Tidy() throw();
 
