@@ -725,11 +725,6 @@ Eclipse::GroupedInputMappings::GroupedInputs::~GroupedInputs()
 
 namespace ECBase
 {
-template <> void ECDynArrayResizeDefault(std::vector<D3DDriver::ShaderMember> &v, unsigned int n)
-{
-    v.resize(n);
-}
-
 } // namespace ECBase
 
 template ECDynArray<D3DDriver::ShaderMember>::ECDynArray(unsigned int);
