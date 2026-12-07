@@ -1657,7 +1657,7 @@ Multithreading::SynchSafePointer<GraphicsStructures::Mesh> GraphicsStructures::G
 
 // FUNCTION: 0x00579D20
 Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> GraphicsStructures::GraphicsStructuresManager::
-    FindObjectBlueprint(ECBase::ECString *name)
+    FindObjectBlueprint(const ECBase::ECString *name)
 {
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
@@ -1813,7 +1813,7 @@ GraphicsStructures::XMLToGff4Converter::~XMLToGff4Converter()
 
 // FUNCTION: 0x0057A6F0
 Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> GraphicsStructures::GraphicsStructuresManager::
-    LoadObjectBlueprint(ECBase::ECString *name)
+    LoadObjectBlueprint(const ECBase::ECString *name)
 {
     ECBase::ECString lower = name->ToLowerAscii();
     const ECBase::ECString &ext = lower.find(g_mmhExtension, 0) != -1 ? g_emptyString : g_mmhExtension;
@@ -2085,9 +2085,9 @@ Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateMerg
     const unsigned n = names->size();
     for (unsigned j = 0; j < n; ++j)
     {
-        cur = FindObjectBlueprint(const_cast<ECBase::ECString *>(&(*names)[j]));
+        cur = FindObjectBlueprint(&(*names)[j]);
         if (cur.target == 0)
-            cur = LoadObjectBlueprint(const_cast<ECBase::ECString *>(&(*names)[j]));
+            cur = LoadObjectBlueprint(&(*names)[j]);
         if (cur.target != 0)
             parts.push_back(cur);
     }

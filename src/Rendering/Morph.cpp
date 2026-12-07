@@ -1557,7 +1557,7 @@ static __forceinline void StoreListString(StringListRef list, unsigned int i, co
 }
 
 // FUNCTION: 0x0056FA20
-unsigned char Morph::Write(unsigned int platformTag, void **outData, unsigned int *outSize)
+unsigned char Morph::Write(unsigned int platformTag, unsigned char **outData, unsigned int *outSize)
 {
     if (name.empty())
         return false;
@@ -1617,7 +1617,7 @@ unsigned char Morph::Write(unsigned int platformTag, void **outData, unsigned in
         *outData = 0;
     else
     {
-        *outData = ::operator new(size);
+        *outData = static_cast<unsigned char *>(::operator new(size));
         memcpy(*outData, image, size);
     }
     return true;

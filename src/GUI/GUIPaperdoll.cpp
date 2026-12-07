@@ -2232,8 +2232,7 @@ void GUI::GUIPaperdoll::CommitHeadMorph()
         } data;
         Multithreading::SynchSafePointer<GraphicsStructures::Morph> &sp = data.sp;
         CCObject *o = paperCreature.Get();
-        char *m = o->CCObject::GetCurrentModel();
-        GraphicsStructures::Object *mo = (GraphicsStructures::Object *)(m != 0 ? m - 8 : 0);
+        GraphicsStructures::Object *mo = static_cast<GraphicsStructures::Object *>(o->CCObject::GetCurrentModel());
         sp = *mo->GetMorphSafePointer();
         if (sp.target != 0)
         {
