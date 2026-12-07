@@ -31,33 +31,7 @@
 #include "TlkString.h"
 
 // Out-of-line specializations already defined in other plain .objs (verified in measure.map).
-template <> SmartData::Attribute<ECBase::ECString>::Attribute(const ECBase::ECString &);
-template <> SmartData::Attribute<bool>::Attribute(const bool &) throw();
-template <> SmartData::Attribute<bool>::Attribute(const Attribute &) throw();
-template <> SmartData::Attribute<TlkString>::Attribute(const LocString &);
-template <> SmartData::Attribute<unsigned int>::Attribute(const unsigned int &) throw();
-template <> SmartData::Attribute<int>::Attribute(const int &) throw();
-template <> SmartData::Attribute<unsigned int>::~Attribute();
-template <> SmartData::Attribute<bool>::~Attribute();
-template <> SmartData::Attribute<int>::~Attribute();
-template <> SmartData::Attribute<ECBase::ECString>::~Attribute();
-template <> SmartData::Attribute<TlkString>::~Attribute();
-template <> ECBase::ECDynArray<ECBase::ECString>::ECDynArray(unsigned int);
-template <> ECBase::ECDynArray<ECBase::ECString>::ECDynArray(const ECDynArray &);
 template <> ECBase::ECDynArray<ECBase::ECString> &ECBase::ECDynArray<ECBase::ECString>::operator=(const ECDynArray &);
-template <> void ECBase::ECDynArray<ECBase::ECString>::Vector_RemoveValue(const ECBase::ECString &);
-template <>
-std::vector<ECBase::ECString>::iterator std::remove<std::vector<ECBase::ECString>::iterator, ECBase::ECString>(
-    std::vector<ECBase::ECString>::iterator, std::vector<ECBase::ECString>::iterator, const ECBase::ECString &);
-template <>
-std::vector<ECBase::ECString>::iterator std::vector<ECBase::ECString>::erase(std::vector<ECBase::ECString>::iterator,
-                                                                             std::vector<ECBase::ECString>::iterator);
-template <> ECBase::ECDynArray<unsigned int>::ECDynArray(unsigned int);
-template <> ECBase::ECDynArray<unsigned int>::ECDynArray(const ECDynArray &);
-template <> ECBase::ECDynArray<unsigned int>::~ECDynArray() throw();
-template <> int ECBase::ECDynArray<unsigned int>::IndexOf(const unsigned int &);
-template <> void ECBase::ECDynArray<unsigned int>::RemoveValue(const unsigned int &);
-template <> void std::vector<unsigned int>::push_back(const unsigned int &);
 
 #include "CRules.h"
 #include "CCParty.h"
@@ -101,7 +75,6 @@ unsigned int SetActiveQuestMessage::GetType::s_guard;
 #include "SmartData/TokenManager.h"
 #include "Messages/MessageFactoryRegistry.h"
 typedef stdext::hash_map<unsigned int, Messages::MessageFactoryEntry> JournalMessageFactoryMap;
-template <> Messages::MessageFactoryEntry &JournalMessageFactoryMap::operator[](const unsigned int &);
 #include "MessageRegistry.h"
 #include "Messages/Private/MessageHandler.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
@@ -112,11 +85,8 @@ template <> Messages::MessageFactoryEntry &JournalMessageFactoryMap::operator[](
 #include "Gff4/BlockRef.h"
 
 // Defined out of line in src/Data/Attribute.cpp (0x006EB390, 152 bytes).
-template <> SmartData::Attribute<TlkString, SmartData::NoMemberLookup>::Attribute(const Attribute &);
 
 // Defined in src/Game/CCCreatureTextHelpers.cpp (folds with 0x006BFB00).
-template <> ECBase::ECString SmartData::Attribute<ChanterBoard *, SmartData::PointerMemberLookup>::GetText();
-template <> ECBase::ECString SmartData::Attribute<JournalEntry *, SmartData::PointerMemberLookup>::GetText();
 
 Messages::ClassInfo Journal::s_classInfo = {-1, 0};
 
@@ -380,9 +350,6 @@ static __forceinline void RegisterConversationLines(SmartData::SmartObject *obje
 }
 
 #include <sstream>
-template <> std::basic_stringstream<wchar_t>::basic_stringstream(std::ios_base::openmode);
-template <> std::basic_stringstream<wchar_t>::~basic_stringstream();
-template <> std::wstring std::basic_stringstream<wchar_t>::str() const;
 
 namespace Convert
 {
@@ -1690,7 +1657,6 @@ PlotGroup *Journal::FindGroup(const ECBase::ECString &name)
 namespace ECBase
 {
 // Defined out of line in src/Core/ECDynArray_AttrTlkString.cpp (0x006F12C0).
-template <> void ECDynArray<SmartData::Attribute<TlkString> >::Resize(unsigned int count);
 
 // FUNCTION: 0x006F15E0 SmartData::Attribute<ECBase::ECDynArray<ChanterEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 // FUNCTION: 0x006F1660 ECBase::ECDynArray<Attribute<TlkString> >::ECDynArray

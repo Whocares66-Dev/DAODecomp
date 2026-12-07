@@ -12,7 +12,6 @@
 #include "Gff4/TypeWord.h"
 #include "Gff4/Template.h"
 
-template <> void ECBase::ECDynArray<void *>::RemoveValue(void *const &value) throw();
 
 inline DirtyFlaggable::~DirtyFlaggable()
 {
