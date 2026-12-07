@@ -221,8 +221,6 @@ class MaterialPass;
 
 extern Graphics::MaterialPass *g_lastAppliedMaterialPass;
 
-unsigned char g_rendererSceneEnabled = 1;
-
 extern unsigned int g_multisampleRequest;
 
 extern unsigned int g_multisampleLimit;

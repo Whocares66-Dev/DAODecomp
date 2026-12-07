@@ -45,9 +45,9 @@ const int g_modelLodOrder[4][4] = {
     {3, 2, 1, 0},
 };
 
-float g_objectShowDistance = s_defaultShowDistance;
+float g_creatureShowDistance = 60.0f;
 
-extern float g_creatureShowDistance;
+float g_objectShowDistance = s_defaultShowDistance;
 
 // FUNCTION: 0x00AD06E0 `dynamic initializer for 's_sizeDivisor''
 static float s_sizeDivisor = sqrtf(s_humanRadius * s_humanRadius + s_humanHeight * s_humanHeight);

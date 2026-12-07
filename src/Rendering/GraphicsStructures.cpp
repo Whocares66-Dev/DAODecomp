@@ -73,8 +73,6 @@ float s_primitivePointSize = 100.0f;
 
 template __declspec(noinline) void std::vector<unsigned>::resize(unsigned);
 
-float g_creatureShowDistance = 60.0f;
-
 namespace GraphicsStructures
 {
 unsigned int ClothWindRandomSeed;
