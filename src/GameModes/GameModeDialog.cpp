@@ -180,24 +180,6 @@ inline Messages::Private::MessageHandler::MessageHandler()
 {
 }
 
-typedef Messages::Private::MemberFunctionMessageHandler<GameModeDialog, SelectResponseMessage,
-                                                        &GameModeDialog::HandleMessage>
-    SelectResponseHandler;
-
-template <> inline SelectResponseHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GameModeDialog::HandleMessage_SelectResponseMessage);
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<GameModeDialog, SkipDialogMessage,
-                                                        &GameModeDialog::HandleMessage>
-    Handler_0x0068F1F0;
-
-template <> inline Handler_0x0068F1F0::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GameModeDialog::HandleMessage_SkipDialogMessage);
-}
-
 static __forceinline void AssignLocString(LocString &dst, const LocString &src)
 {
     dst.resolved = src.resolved;
@@ -282,10 +264,6 @@ inline bool ContainsUInt(ECBase::ECDynArray<unsigned int> &v, unsigned int value
 {
     return v.VectorContains(value);
 }
-
-typedef Messages::Private::MemberFunctionMessageHandler<ConversationData, SelectResponseMessage,
-                                                        &ConversationData::HandleMessage>
-    ConversationSelectResponseHandler;
 
 Messages::ClassInfo ConversationData::s_classInfo = {-1, 0};
 
@@ -523,7 +501,7 @@ bool GameModeDialog::QueueReply(unsigned int index)
 }
 
 // FUNCTION: 0x0068D050
-bool GameModeDialog::HandleMessage_SelectResponseMessage(const ::SelectResponseMessage &message)
+bool GameModeDialog::HandleMessage(const ::SelectResponseMessage &message)
 {
     if (finished || !(inputLockout <= 0.0f))
         return false;
@@ -546,9 +524,9 @@ bool GameModeDialog::HandleMessage_SelectResponseMessage(const ::SelectResponseM
 }
 
 // FUNCTION: 0x0068D260
-bool ConversationData::HandleMessage_SelectResponseMessage(const SelectResponseMessage &message)
+bool ConversationData::HandleMessage(const SelectResponseMessage &message)
 {
-    return owner->HandleMessage_SelectResponseMessage(message);
+    return owner->HandleMessage(message);
 }
 
 // FUNCTION: 0x0068D270
@@ -820,7 +798,7 @@ bool GameModeDialog::TakeReply(int index)
 }
 
 // FUNCTION: 0x0068DC10
-bool GameModeDialog::HandleMessage_SkipDialogMessage(const ::SkipDialogMessage &message)
+bool GameModeDialog::HandleMessage(const ::SkipDialogMessage &message)
 {
     if (finished || !(inputLockout <= 0.0f))
         return false;
@@ -1238,47 +1216,15 @@ inline Messages::ClassInfo *GameModeDialog::GetClassInfo()
     return StaticClassInfo();
 }
 
-// FUNCTION: 0x0068F0F0
-inline void GameModeDialog::RegisterHandler_SelectResponseMessage()
-{
-    SelectResponseHandler *h = new SelectResponseHandler();
-    if ((SelectResponseMessage::GetType::s_guard & 1) == 0)
-    {
-        SelectResponseMessage::GetType::s_guard = SelectResponseMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        SelectResponseMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &SelectResponseMessage::s_classInfo, h);
-}
+// FUNCTION: 0x0068F0F0 MessageRegistry::RegisterHandler<GameModeDialog,SelectResponseMessage,{GameModeDialog::HandleMessage,0}>
 
-// FUNCTION: 0x0068F1F0
-inline void GameModeDialog::RegisterHandler_SkipDialogMessage()
-{
-    Handler_0x0068F1F0 *h = new Handler_0x0068F1F0();
-    if ((SkipDialogMessage::GetType::s_guard & 1) == 0)
-    {
-        SkipDialogMessage::GetType::s_guard = SkipDialogMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        SkipDialogMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &SkipDialogMessage::s_classInfo, h);
-}
+// FUNCTION: 0x0068F1F0 MessageRegistry::RegisterHandler<GameModeDialog,SkipDialogMessage,{GameModeDialog::HandleMessage,0}>
 
 // FUNCTION: 0x0068F280
 inline void GameModeDialog::RegisterMessageHandlers()
 {
-    GameModeDialog *self = (GameModeDialog *)MessageRegistry::Get();
-    self->RegisterHandler_SelectResponseMessage();
-    self = (GameModeDialog *)MessageRegistry::Get();
-    self->RegisterHandler_SkipDialogMessage();
+    MessageRegistry::Get()->RegisterHandler<GameModeDialog, SelectResponseMessage, &GameModeDialog::HandleMessage>();
+    MessageRegistry::Get()->RegisterHandler<GameModeDialog, SkipDialogMessage, &GameModeDialog::HandleMessage>();
 }
 
 // FUNCTION: 0x0068F2A0
@@ -1292,8 +1238,8 @@ inline void GameModeDialog::RegisterClass()
             SmartData::SmartObject::RegisterClass();
             GameMode::RegisterMessageHandlers();
         }
-        ((GameModeDialog *)MessageRegistry::Get())->RegisterHandler_SelectResponseMessage();
-        ((GameModeDialog *)MessageRegistry::Get())->RegisterHandler_SkipDialogMessage();
+        MessageRegistry::Get()->RegisterHandler<GameModeDialog, SelectResponseMessage, &GameModeDialog::HandleMessage>();
+        MessageRegistry::Get()->RegisterHandler<GameModeDialog, SkipDialogMessage, &GameModeDialog::HandleMessage>();
     }
 }
 
@@ -1570,39 +1516,12 @@ inline Messages::ClassInfo *ConversationData::GetClassInfo()
     return StaticClassInfo();
 }
 
-// FUNCTION: 0x00690310
-inline void ConversationData::RegisterHandler_SelectResponseMessage()
-{
-    ConversationSelectResponseHandler *handler =
-        (ConversationSelectResponseHandler *)::operator new(sizeof(ConversationSelectResponseHandler));
-    if (handler)
-    {
-        handler->ConversationSelectResponseHandler::MemberFunctionMessageHandler();
-        handler->SetHandlerFn(&ConversationData::HandleMessage_SelectResponseMessage);
-    }
-    else
-    {
-        handler = 0;
-    }
-    if ((SelectResponseMessage::GetType::s_guard & 1) == 0)
-    {
-        SelectResponseMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        SelectResponseMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    reinterpret_cast<MessageRegistry *>(this)->Register(StaticClassInfo(), &SelectResponseMessage::s_classInfo,
-                                                        handler);
-}
+// FUNCTION: 0x00690310 MessageRegistry::RegisterHandler<ConversationData,SelectResponseMessage,{ConversationData::HandleMessage,0}>
 
 // FUNCTION: 0x00690390
 inline void ConversationData::RegisterMessageHandlers()
 {
-    ConversationData *self = (ConversationData *)MessageRegistry::Get();
-    self->RegisterHandler_SelectResponseMessage();
+    MessageRegistry::Get()->RegisterHandler<ConversationData, SelectResponseMessage, &ConversationData::HandleMessage>();
 }
 
 // From src/Conversation/0x006903A0_ConversationData_RegisterClass.cpp
@@ -1613,7 +1532,7 @@ inline void ConversationData::RegisterClass()
     if (StaticClassInfo()->id == -1)
     {
         SmartData::SmartObject::RegisterClass();
-        ((ConversationData *)MessageRegistry::Get())->RegisterHandler_SelectResponseMessage();
+        MessageRegistry::Get()->RegisterHandler<ConversationData, SelectResponseMessage, &ConversationData::HandleMessage>();
     }
 }
 
