@@ -299,7 +299,7 @@ CCSoundObject::~CCSoundObject()
 // FUNCTION: 0x007C2880
 int CCSoundObject::LoadFromAreaStruct(void *gff, void *gffStruct)
 {
-    ResRef res;
+    CResRef res;
     int r = ReadFields((CResGFF *)gff, (unsigned int *)gffStruct, 2);
     int b = CGameObject_data.Get();
     g_clientExoApp->GetModule()->SetNamedSlot(&tagText, b);

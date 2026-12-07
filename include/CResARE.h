@@ -7,5 +7,5 @@
 class CResARE : public CResGFF
 {
   public:
-    CResARE(void *arg);
+    CResARE(const CResRef &arg);
 };

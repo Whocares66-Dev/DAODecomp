@@ -36,7 +36,6 @@
 #include "GameModeController.h"
 #include "GdaStore.h"
 #include "CResRef.h"
-#include "ResRef.h"
 #include "CCArea.h"
 #include "CCCombatData.h"
 #include "CAppearance.h"
@@ -348,9 +347,9 @@ static __forceinline float LookupCreaturePropTotal(CreatureProperties &props, un
     return 0.0f;
 }
 
-static __forceinline ResRef CopyResRef(const void *p)
+static __forceinline CResRef CopyResRef(const void *p)
 {
-    return *static_cast<const ResRef *>(p);
+    return *static_cast<const CResRef *>(p);
 }
 
 void *GetControlledCreature();
@@ -1662,8 +1661,8 @@ int ClientScriptCommand::GETAREANAME(int commandId, int argumentCount)
         CCArea *area = obj->Area();
         if (area != 0)
         {
-            ResRef ref;
-            reinterpret_cast<CResRef *>(&ref)->CopyLowered(CResRef(*reinterpret_cast<const CResRef *>(&area->ref68)));
+            CResRef ref;
+            ref.CopyLowered(CResRef(area->ref68));
             char *text = ref.ToCString();
             result = text;
         }

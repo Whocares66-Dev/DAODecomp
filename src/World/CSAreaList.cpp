@@ -49,7 +49,7 @@ template <class T> struct VectorAccess : std::vector<T>
 // FUNCTION: 0x005FE590 ECBase::ECDynArray<CSAreaList::Entry>::At
 
 // FUNCTION: 0x006FA260
-CResLST::CResLST(ResRef *arg) : CResGFF(0x814, L"LST ", arg)
+CResLST::CResLST(const CResRef &arg) : CResGFF(0x814, L"LST ", arg)
 {
     strncpy((char *)this + 0x58, "LST ", 4);
 }
@@ -276,7 +276,7 @@ int CSAreaList::LoadAreas()
         ECBase::ECString::Format(&msg, L"CSAreaList::LoadAreas() Trying to load an already loaded area! %i", id);
         return 0x12;
     }
-    area = new CCArea(reinterpret_cast<CResRef &>(((Entry *)entries.At(buildCursor))->ref), 0, id);
+    area = new CCArea(((Entry *)entries.At(buildCursor))->ref, 0, id);
     if (!area)
         return 0x12;
     if (!area->Load())
@@ -483,8 +483,8 @@ finished:
 
 // From src/World/0x006FBE50_CSAreaList_CSAreaList.cpp
 // FUNCTION: 0x006FBE50
-CSAreaList::CSAreaList(ResRef name)
-    : CResLST(&name), entries(0), updateCursor(0), buildCursor(0), prcScripts(0), prcScriptsRan(false)
+CSAreaList::CSAreaList(CResRef name)
+    : CResLST(name), entries(0), updateCursor(0), buildCursor(0), prcScripts(0), prcScriptsRan(false)
 {
 }
 
@@ -559,7 +559,7 @@ int CSAreaList::ReadAreas(void *)
         {
             name = names.PopFront();
             name = name.CheckedSubstring(0u, name.rfind(L'.'));
-            ((CResRef *)&entry.ref)->SetFromWString(name);
+            entry.ref.SetFromWString(name);
             e.push_back(entry);
         }
     }

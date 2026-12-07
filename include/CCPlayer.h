@@ -8,6 +8,7 @@
 #include "SmartData/SmartObject.h"
 #include <stddef.h>
 class CCCreature;
+class CResRef;
 class CCParty;
 namespace Gff4
 {
@@ -33,7 +34,7 @@ class CCPlayer : public SmartData::SmartObject
     int ForScript_GetPlayTime();                                    // 0x0069D340
     CCCreature *GetControlledCreature();                            // 0x0069D2E0
     unsigned int GetControlledCreatureAreaId();                     // 0x0069D320
-    unsigned int LoadCreatureFromTemplate(void *templateName, CCCreature *cr, Gff4::BlockRef *gffStruct,
+    unsigned int LoadCreatureFromTemplate(CResRef *templateName, CCCreature *cr, Gff4::BlockRef *gffStruct,
                                           int flag); // 0x0069D790
     int LoadFromSavegame(int arg);                   // 0x0069DBB0
     void RaiseEntryEvents(void *creature);           // 0x0069DA70

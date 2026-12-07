@@ -273,7 +273,7 @@ void CCModule::DropAreaList()
 
 // From src/World/0x005FE170_CCModule_CreateAreaList.cpp
 // FUNCTION: 0x005FE170
-void CCModule::CreateAreaList(ResRef *name)
+void CCModule::CreateAreaList(CResRef *name)
 {
     if (areaList == 0)
     {
@@ -312,7 +312,7 @@ void CCModule::GetDebugString(void *out)
 
 // From src/Resources/0x005FE2E0_CResIFO_CResIFO.cpp
 // FUNCTION: 0x005FE2E0
-CResIFO::CResIFO(ResRef *arg) : CResGFF(0x7de, L"IFO ", arg)
+CResIFO::CResIFO(const CResRef &arg) : CResGFF(0x7de, L"IFO ", arg)
 {
     strncpy((char *)this + 0x58, "IFO ", 4);
 }
@@ -450,9 +450,9 @@ static __forceinline EventListener *AsEventListener(EventListenerEntry *entry)
     return reinterpret_cast<EventListener *>(entry);
 }
 
-static __forceinline CResRef *AsCResRef(ResRef &resRef)
+static __forceinline CResRef *AsCResRef(CResRef &resRef)
 {
-    return reinterpret_cast<CResRef *>(&resRef);
+    return &resRef;
 }
 
 // From src/World/0x005FE8A0_CCModule_FindEventListener.cpp
@@ -1107,7 +1107,7 @@ int CCModule::LoadModuleIFO()
         char label[16];
     } list;
     ECBase::ECString unused;
-    ResRef ref;
+    CResRef ref;
     ECBase::ECString unused2;
 
     GetRootStruct(&root);
@@ -1127,7 +1127,7 @@ int CCModule::LoadModuleIFO()
     tag = modTag.ToIdentifier();
     AsCResRef(arrival.areaResRef)
         ->CopyLowered((const CResRef &)ReadFieldCResRef(&root, "Mod_Entry_ArLst", &success, CResRef("")));
-    ResRef entryArea = ReadFieldCResRef(&root, "Mod_Entry_Area", &success, CResRef(""));
+    CResRef entryArea = ReadFieldCResRef(&root, "Mod_Entry_Area", &success, CResRef(""));
     entryArea.ToString(&arrival.areaTag);
 
     arrival.position.x = ReadFieldFLOAT(&root, "Mod_Entry_X", &success, 0.0f);
@@ -1159,9 +1159,9 @@ int CCModule::LoadModuleIFO()
     }
 
     variableTable.ReadFromGff3((CResGFF *)this, (unsigned int)&root, 1, false);
-    ResRef entryScript = ReadFieldCResRef(&root, "Mod_Entry_Script", &success, CResRef(""));
+    CResRef entryScript = ReadFieldCResRef(&root, "Mod_Entry_Script", &success, CResRef(""));
     entryScript.ToString(&eventScriptName);
-    ResRef entryClientScript = ReadFieldCResRef(&root, "Mod_Entry_Client_Script", &success, CResRef(""));
+    CResRef entryClientScript = ReadFieldCResRef(&root, "Mod_Entry_Client_Script", &success, CResRef(""));
     entryClientScript.ToString(&clientEventScriptName);
 
     GetList(&list, &root, "Mod_CacheNSSList");
@@ -1549,7 +1549,7 @@ inline int CGameObject::ReadFields(CResGFF *gff, unsigned int *gffStruct, unsign
 // From src/World/0x00604410_CCModule_CCModule.cpp
 // FUNCTION: 0x00604410
 CCModule::CCModule(ECBase::ECString n)
-    : CGameObject(DAT_00B593FA, -1), CResIFO(static_cast<ResRef *>(CResRef("CAMPAIGN"))), hasCampaignCif(false),
+    : CGameObject(DAT_00B593FA, -1), CResIFO(CResRef("CAMPAIGN")), hasCampaignCif(false),
       eventListeners(0), tagIndex(0), extraEventScriptNames(0), unk278(0), areaMap(-1), addInAreaMaps(0),
       unk30C(0, 0, 0), areaListReader(0, 0, 0, 0), unk32C(0), unk33C(-1), linkedMiniMaps(0), cifs(0), worldMap(0),
       journal(0), armyControl(0), field_0x498(0)
@@ -1691,14 +1691,14 @@ void CCModule::ReadCifAreaLists()
         if (eventScript.IsNotEmpty())
         {
             ECBase::ECString name;
-            static_cast<ResRef *>(eventScript)->ToString(&name);
+            eventScript.ToString(&name);
             extraEventScriptNames.push_back(name);
         }
         CResRef clientScript(root.ReadWStringById(Gff4::FieldId::CampaignCIFEntryClientScript, ECBase::ECString()));
         if (clientScript.IsNotEmpty())
         {
             ECBase::ECString name;
-            static_cast<ResRef *>(clientScript)->ToString(&name);
+            clientScript.ToString(&name);
             unk278.push_back(name);
         }
         Gff4::StructReader area =
@@ -1821,9 +1821,9 @@ void CCModule::LoadCampaignCif()
     variableTable.ReadFromListField17000(&root, 1, false);
 
     CResRef eventName(root.ReadWStringById(0x42d0, ECBase::ECString()));
-    static_cast<ResRef *>(eventName)->ToString(&eventScriptName);
+    eventName.ToString(&eventScriptName);
     CResRef clientEventName(root.ReadWStringById(0x42d1, ECBase::ECString()));
-    static_cast<ResRef *>(clientEventName)->ToString(&clientEventScriptName);
+    clientEventName.ToString(&clientEventScriptName);
     if (idInfo)
     {
         ::operator delete(idInfo);
@@ -1868,7 +1868,7 @@ static __forceinline unsigned int CountModuleEvents(const std::set<int> &events,
 int CCModule::Load()
 {
     ECBase::ECString resourceName;
-    ResRef resourceRef;
+    CResRef resourceRef;
     ECBase::ECString formattedName;
 
     levelLoaded = 0;

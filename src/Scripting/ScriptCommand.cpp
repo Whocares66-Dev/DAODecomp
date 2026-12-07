@@ -94,10 +94,9 @@ void *ECBase::ECDynArray<
 #include "ItemMove.h"
 #include "GameModeDialogData.h"
 #include "CCParty.h"
-#include "ResRef.h"
+#include "CResRef.h"
 #include "Math/Vector4f.h"
 #include "Console/Console.h"
-#include "CResRef.h"
 #include "GameModeController.h"
 #include "PlotManager.h"
 #include "PartyTacticEntry.h"
@@ -1304,9 +1303,9 @@ __forceinline ScriptVariableTable *TableAt(int base, int offset)
     return (ScriptVariableTable *)(base + offset);
 }
 
-static __forceinline ResRef CopyResRef(const void *p)
+static __forceinline CResRef CopyResRef(const void *p)
 {
-    return *static_cast<const ResRef *>(p);
+    return *static_cast<const CResRef *>(p);
 }
 
 void __cdecl SetFacing(CCObject *object, Vector3 *facing);
@@ -7284,26 +7283,13 @@ int ScriptCommand::GETOBJECTBYTAG(int, int)
     return 0;
 }
 
-struct CreatePoolLocals
-{
-    char pad[3];
-    char name[0x41];
-    ECBase::ECString s;
-    __forceinline CreatePoolLocals()
-    {
-    }
-    __forceinline ~CreatePoolLocals()
-    {
-    }
-};
-
 // From src/Scripting/0x006598D0_ScriptCommand_CREATEPOOL.cpp
 // FUNCTION: 0x006598D0
 int ScriptCommand::CREATEPOOL(int, int)
 {
-    CreatePoolLocals locals;
+    ECBase::ECString resource;
     bool created = false;
-    if (g_pVirtualMachine->StackPopResource(&locals.s) == 0)
+    if (g_pVirtualMachine->StackPopResource(&resource) == 0)
         return Scripting::VMError::StackUnderflow;
     int size = 0;
     if (g_pVirtualMachine->StackPopInteger(&size) == 0)
@@ -7311,8 +7297,8 @@ int ScriptCommand::CREATEPOOL(int, int)
     CCArea *area = g_clientExoApp->GetControlledCreatureArea();
     if (area != 0)
     {
-        new (locals.name, CResRefPlace()) CResRef(locals.s);
-        created = area->CreatePool((ResRef *)locals.name, size);
+        CResRef name(resource);
+        created = area->CreatePool(&name, size);
     }
     if (g_pVirtualMachine->StackPushInteger(created) == 0)
         return Scripting::VMError::StackOverflow;
@@ -9576,7 +9562,7 @@ int ScriptCommand::HASCONVERSATION(int, int)
     CCObject *go = g_clientExoApp->GetObjectById(obj);
     if (go != 0)
     {
-        result = (reinterpret_cast<CResRef *>(&go->resRef)->IsNotEmpty() != 0);
+        result = (go->resRef.IsNotEmpty() != 0);
     }
     if (g_pVirtualMachine->StackPushInteger(result) != 0)
         return 0;
@@ -14480,7 +14466,7 @@ static inline void *CreateObjectAt(CCArea *area, int type, const CResRef &templa
     pos.x = location->position.x;
     pos.y = location->position.y;
     pos.z = location->position.z;
-    return area->CreateObject(type, (ResRef *)&templateRef, &pos);
+    return area->CreateObject(type, const_cast<CResRef *>(&templateRef), &pos);
 }
 
 // From src/Scripting/0x00669550_ScriptCommand_CREATEOBJECT.cpp
@@ -15576,8 +15562,8 @@ int ScriptCommand::SETQUICKSLOT(int, int argc)
     CCCreature *creature = g_clientExoApp->GetCreatureById(obj);
     if (creature != 0)
     {
-        ResRef r;
-        GetQuickslotStats(creature)->SetQuickslot(slot, ability, tag, *reinterpret_cast<CResRef *>(&r));
+        CResRef r;
+        GetQuickslotStats(creature)->SetQuickslot(slot, ability, tag, *&r);
     }
     return 0;
 }
@@ -16957,7 +16943,7 @@ struct LocalRes
     {
         int w[16];
         char tail;
-    } ref; // Unconstructed ResRef representation.
+    } ref; // Unconstructed CResRef representation.
 };
 
 #pragma pack(pop)
@@ -19311,7 +19297,7 @@ int ScriptCommand::CREATEITEMONOBJECT(int, int argc)
         if (p != 0)
         {
             ECBase::ECDynArray<CCItem *> bc(0);
-            if (CCItem::CreateItemsFromTemplate((void *)&static_cast<const CResRef &>(resName), &tag, args[0], &bc))
+            if (CCItem::CreateItemsFromTemplate(&CResRef(resName), &tag, args[0], &bc))
             {
                 for (unsigned int i = 0; i < bc.size(); ++i)
                 {

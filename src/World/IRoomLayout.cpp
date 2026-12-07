@@ -12,7 +12,7 @@
 #include "Gff4/ListReader.h"
 #include "Math/Vector3f.h"
 #include "Quaternion.h"
-#include "ResRef.h"
+#include "CResRef.h"
 #include <math.h>
 #include <string.h>
 #include <xmmintrin.h>
@@ -43,7 +43,6 @@ float *IRoomLayout::GetLayoutBoundsCenter(float *out)
 #include "Graphics/ISceneInstance.h"
 #include "GraphicsStructures/ConstructObjectTask.h"
 #include <hash_map>
-#include "CResRef.h"
 #include "Gff4/ImageView.h"
 #include "Gff4/FieldIds.h"
 #include "Gff4/TemplateView.h"
@@ -560,7 +559,7 @@ IRoomLayout::IRoomLayout()
       positionZ(0.0f), rotationX(0.0f), rotationY(0.0f), rotationZ(0.0f), rotationW(0.0f),
       dynShadowDirection(NegatedXYZ(Math::Vector4f::UnitZW())), fogColor(1.0f, 1.0f, 1.0f),
       fogMaxDistance((*(volatile unsigned char *)&dynShadowEnabled = 1, 500.0f)), fogMinDistance(0.0f),
-      fogMaxIntensity(0.1f), visibilityList((reinterpret_cast<ResRef *>(&name)->ResRef::ResRef(), 0)), lightVisList(0),
+      fogMaxIntensity(0.1f), visibilityList((name.CResRef::CResRef(), 0)), lightVisList(0),
       connectivityList(0), treeForestFlags(0), layoutBoundsCenter(reinterpret_cast<const Vector3 &>(Vector3f::Zero())),
       collisionTreeForest(0), plainTreeForest(0), treeInstances(0), bounds(), frameBufferEffects(0), loadState(3),
       requestedState(0), unk26C(0), rmlLoaded(0),

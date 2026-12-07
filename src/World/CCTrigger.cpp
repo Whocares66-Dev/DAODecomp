@@ -28,7 +28,6 @@
 #include "CScriptEvent.h"
 #include "ObjectTimer.h"
 #include "Clock.h"
-#include "ResRef.h"
 #include "CResRef.h"
 #include "CResGFF.h"
 #include "CExoGFF.h"
@@ -556,7 +555,7 @@ void Gff4::BlockRef::SetListElementVector3(unsigned int index, const float *vec3
 }
 
 // FUNCTION: 0x00799C80
-int CCTrigger::LoadTemplate(void *templateStruct, bool flag, int unused)
+int CCTrigger::LoadTemplate(CResRef *templateStruct, bool flag, int unused)
 {
     unsigned int root;
     CExoGFF *gff = new CExoGFF(templateStruct, 0x7f0);
@@ -565,12 +564,12 @@ int CCTrigger::LoadTemplate(void *templateStruct, bool flag, int unused)
         delete gff;
         ECBase::ECString msg;
         ECBase::ECString name;
-        ((ResRef *)templateStruct)->ToString(&name);
+        templateStruct->ToString(&name);
         ECBase::ECString::Format(&msg, L"Trigger template %s doesn't exist.\n", name.c_str());
         return 0;
     }
     gff->GetRootStruct(&root);
-    AssignTemplateName(wsA, ECBase::ECString(((ResRef *)templateStruct)->ToCString()));
+    AssignTemplateName(wsA, ECBase::ECString(templateStruct->ToCString()));
     this->ReadFields(gff, &root, flag ? 9u : 1u);
     delete gff;
     return 1;
@@ -698,14 +697,14 @@ int CCTriggerAudioVolume::ReadSoundList(CResGFF *gff, unsigned int *gffStruct)
 int CCTrigger::Load(void *gff, void *gffStruct, int mode)
 {
     unsigned int *structHandle = (unsigned int *)gffStruct;
-    ResRef templateRef;
+    CResRef templateRef;
     int result = 0;
     this->vf68();
     if (*(int *)mode != 0)
     {
-        ((CResRef *)&templateRef)
-            ->CopyLowered(CResRef(((Gff4::BlockRef *)mode)->GetStringById(3, TriggerDefaultString(L""))));
-        if (((CResRef *)&templateRef)->IsNotEmpty())
+        templateRef
+            .CopyLowered(CResRef(((Gff4::BlockRef *)mode)->GetStringById(3, TriggerDefaultString(L""))));
+        if (templateRef.IsNotEmpty())
         {
             result = this->LoadTemplate(&templateRef, true, 0);
         }
@@ -714,8 +713,8 @@ int CCTrigger::Load(void *gff, void *gffStruct, int mode)
     else if (gff != 0)
     {
         int success;
-        ((CResRef *)&templateRef)
-            ->CopyLowered(
+        templateRef
+            .CopyLowered(
                 (const CResRef &)((CResGFF *)gff)
                     ->ReadFieldCResRef(structHandle, (char *)"TemplateResRef", &success, TriggerDefaultResRef("")));
         if (success != 0)

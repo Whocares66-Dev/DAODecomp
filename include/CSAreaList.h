@@ -2,7 +2,6 @@
 #include <windows.h>
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
-#include "ResRef.h"
 #include "CResRef.h"
 // Resources.h's own declarations stay out: CResLST.h needs only its Resources
 // member.
@@ -19,7 +18,7 @@ class CCArea;
 class CSAreaList : public CResLST
 {
   public:
-    CSAreaList(ResRef name);
+    CSAreaList(CResRef name);
     virtual ~CSAreaList(); // vtable slot 0
     __forceinline void *GetLoadedData() const
     {
@@ -30,7 +29,7 @@ class CSAreaList : public CResLST
     struct Entry
     {
         unsigned id;
-        ResRef ref;
+        CResRef ref;
         __forceinline Entry() : id(-1)
         {
         }
@@ -54,7 +53,7 @@ class CSAreaList : public CResLST
     void PrepareSaveStructs();
     int CollectPRCScripts();
     int ReadAreas(void *);
-    __forceinline ResRef GetResRef() const
+    __forceinline CResRef GetResRef() const
     {
         return ref68;
     }

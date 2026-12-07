@@ -4,7 +4,6 @@
 #include "ECBase/ECString.h"
 #include "LocString.h"
 #include "Resources.h"
-#include "ResRef.h"
 #include "CResRef.h"
 
 // GFF resource reader/writer: sizeof 0xB4 (CExoGFF, its subclass, adds its
@@ -24,7 +23,7 @@ class CResGFF
     typedef char Label[16];
 
     CResGFF(unsigned short resType, const ECBase::ECString &fileType,
-            ResRef *name); // 0x00A37AB0
+            const CResRef &name); // 0x00A37AB0
     virtual ~CResGFF();    // slot 0, 0x0067B900 (deleting), body 0x00A36130
 
     static const char *s_versionString; // 0x00C1CBB4: "V3.2", the version the constructor requires
@@ -54,8 +53,8 @@ class CResGFF
     int loaded;
     int dataInResource;
     int selfDemanded;
-    ResRef ref68; // +0x68, 0x41 bytes
-    inline ResRef GetResRef() const
+    CResRef ref68; // +0x68, 0x41 bytes
+    inline CResRef GetResRef() const
     {
         return ref68;
     }
@@ -105,7 +104,7 @@ class CResGFF
                                      const LocString &defaultValue); // 0x00A37300
     ECBase::ECString ReadFieldCExoString(void *structRef, const char *label, int *success,
                                          const ECBase::ECString &defaultValue); // 0x00A371F0
-    ResRef ReadFieldCResRef(void *structRef, char *label, int *success,
+    CResRef ReadFieldCResRef(void *structRef, char *label, int *success,
                             const CResRef &defaultValue); // 0x00A37130
     unsigned int ReadFieldDWORD(void *structRef, char *label, int *success,
                                 unsigned int defaultValue); // 0x00A36FE0

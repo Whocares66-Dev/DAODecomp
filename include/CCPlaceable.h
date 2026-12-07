@@ -9,7 +9,7 @@
 #include "CCObject.h"
 #include "ItemPossessor.h"
 #include "TlkString.h"
-#include "ResRef.h"
+#include "CResRef.h"
 #include "Resources.h"
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
@@ -105,7 +105,7 @@ class CCPlaceable : public CCObject, public ItemPossessor
     virtual void RegisterClass();                // 0x00751140
     virtual void RegisterMessageHandlers();      // 0x00750AE0
     // own slots
-    virtual int LoadTemplate(ResRef *resref, bool flag,
+    virtual int LoadTemplate(CResRef *resref, bool flag,
                              void *tag);           // slot 112, 0x0074BFB0
     virtual void FinishLoad(unsigned int param_1); // slot 113, 0x007528D0
     virtual int *GetLocString_0x590();             // slot 114, 0x00750EF0
@@ -134,7 +134,7 @@ class CCPlaceable : public CCObject, public ItemPossessor
                                      int failed);              // 0x007520E0
     int BlocksSight();                                         // 0x0067A670
     bool IsInventoryEmpty();                                   // 0x006A4500
-    int InitFromTemplate(void *a, int b, int c);               // 0x0074BB30
+    int InitFromTemplate(CResRef *a, int b, int c);               // 0x0074BB30
     void ReleaseAnimationState();                              // 0x0074BB90
     bool DoorBlocks();                                         // 0x0074BCC0
     void SetIsBodyBag(int flag);                               // 0x0074BD70
@@ -185,8 +185,8 @@ class CCPlaceable : public CCObject, public ItemPossessor
     SmartData::Attribute<TlkString> primaryAction;   // +0x488 "PrimaryAction" (0x0074EBDA)
     SmartData::Attribute<TlkString> secondaryAction; // +0x4BC "SecondaryAction" (0x0074EC46)
     unsigned short appearance;                       // +0x4F0 (ReadFields 0x007507AD)
-    ResRef artMode;                                  // +0x4F2 (ReadFields 0x0075074A): 0x41 bytes
-    ResRef reservedResRef533;                        // +0x533 (CCPlaceable 0x00750E06): 0x41 bytes
+    CResRef artMode;                                  // +0x4F2 (ReadFields 0x0075074A): 0x41 bytes
+    CResRef reservedResRef533;                        // +0x533 (CCPlaceable 0x00750E06): 0x41 bytes
     ECBase::ECString keyName;                        // +0x574 "KeyName" (ReadFields 0x007504C1)
     LocString locString590;                          // +0x590 (slot 114 returns it)
     LocString locPopupText;                          // +0x5B8 "LocPopupText" (ReadFields 0x00750500)

@@ -206,7 +206,7 @@ __forceinline CResRef MakeResRef(const ECBase::ECString *name)
 
 __forceinline CCItem *CreateItemFromTemplate(const CResRef &rr, const ECBase::ECString &empty)
 {
-    return CCItem::CreateFromTemplate((void *)&rr, (void *)&empty);
+    return CCItem::CreateFromTemplate(const_cast<CResRef *>(&rr), (void *)&empty);
 }
 
 using ECBase::ECString;
@@ -512,7 +512,7 @@ void __cdecl ItemTemplate::ReadDisplay(const CResRef &resourceName, ECString *na
     ECString *p4 = description;
     ECString *p2 = name;
     int *p5 = abilityId;
-    CResGFF *self = new CExoGFF((void *)&resourceName, 0x7e9);
+    CResGFF *self = new CExoGFF(const_cast<CResRef *>(&resourceName), 0x7e9);
     if (self->loaded == 0 ? 0 : self->loaded)
     {
         unsigned int root;
@@ -590,15 +590,15 @@ int CCItem::ReadEntryFields(CResGFF *gff, unsigned int *structHandle)
 int CCItem::LoadFromListEntry(CResGFF *gff, unsigned int *entry)
 {
     int success = 0;
-    ResRef res1 = gff->ReadFieldCResRef(entry, "TemplateResRef", &success, CResRef(""));
+    CResRef res1 = gff->ReadFieldCResRef(entry, "TemplateResRef", &success, CResRef(""));
     if (success == 0)
     {
-        ((CResRef *)&res1)
-            ->CopyLowered(*(const CResRef *)&gff->ReadFieldCResRef(entry, "InventoryRes", &success, CResRef("")));
+        res1
+            .CopyLowered(gff->ReadFieldCResRef(entry, "InventoryRes", &success, CResRef("")));
         if (success == 0)
             goto fields;
     }
-    if (((CResRef *)&res1)->GetLength() > 0)
+    if (res1.GetLength() > 0)
     {
         int ok = LoadTemplate(&res1, false, 0);
         success = ok;
@@ -1146,13 +1146,13 @@ void CCItem::SumPropertyPower(int propertyId, int *sum, char includeRunes)
 }
 
 // FUNCTION: 0x00755820
-int CCItem::LoadTemplate(void *resref, bool flag, void *tagInfo)
+int CCItem::LoadTemplate(CResRef *resref, bool flag, void *tagInfo)
 {
     ECBase::ECString *tag = static_cast<ECBase::ECString *>(tagInfo);
     if (tag != 0 && tag->size() != 0)
         SetTag(tag);
     ECBase::ECString name;
-    static_cast<ResRef *>(resref)->ToString(&name);
+    resref->ToString(&name);
     if (!(char)ECFileAccess::Aliases::Get()->HasExtensionOfThree(&name))
     {
         name.append(L".");
@@ -1805,7 +1805,7 @@ void CCItem::RemovePropertyEffects(CCObject *creature, unsigned index)
 }
 
 // FUNCTION: 0x00757EB0
-CCItem *CCItem::CreateFromTemplate(void *resref, void *tagStruct)
+CCItem *CCItem::CreateFromTemplate(CResRef *resref, void *tagStruct)
 {
     CCItem *obj = new CCItem(-1, 0);
     if (obj->LoadTemplate(resref, false, 0))
@@ -2295,7 +2295,7 @@ void CCItem::ApplyProperty(CCObject *target, CCObject *item, int index)
 }
 
 // FUNCTION: 0x007595A0
-bool __cdecl CCItem::CreateItemsFromTemplate(void *resref, void *tag, int stackSize, std::vector<CCItem *> *outItems)
+bool __cdecl CCItem::CreateItemsFromTemplate(CResRef *resref, void *tag, int stackSize, std::vector<CCItem *> *outItems)
 {
     CCItem *item = CreateFromTemplate(resref, tag);
     {

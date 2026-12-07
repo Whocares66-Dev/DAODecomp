@@ -135,7 +135,7 @@ template <> Messages::MessageFactoryEntry &MessageFactoryEntries::operator[](con
 #include "Math/Vector4f.h"
 #include <string.h>
 #include <math.h>
-#include "ResRef.h"
+#include "CResRef.h"
 #include "SEffectsHolder.h"
 #include "VisualEffectParams.h"
 
@@ -313,7 +313,6 @@ static __forceinline Renderer::FrameBufferResource *FindResourceByName(Renderer:
 #include "CResIFO.h"
 #include "CResGFF.h"
 #include "SharedCharacterStage.h"
-#include "CResRef.h"
 #include "ScriptCache.h"
 #include "ArmyControl.h"
 #include "WorldMap.h"
@@ -365,22 +364,6 @@ template <class T> static __forceinline T *InlineGetOrDefault(ECBase::ECDynArray
     }
     return &ECBase::ECDynArray<T>::s_default;
 }
-
-#pragma pack(push, 1)
-
-struct LocalRes
-{
-    char a;
-    char b;
-    char c;
-    struct
-    {
-        int w[16];
-        char tail;
-    } ref; // Unconstructed ResRef representation.
-};
-
-#pragma pack(pop)
 
 namespace
 {
@@ -1474,7 +1457,7 @@ Bits4 RoomMask::FromIndex(int index)
 
 // From src/Resources/0x0067A4C0_CResARE_CResARE.cpp
 // FUNCTION: 0x0067A4C0
-CResARE::CResARE(void *arg) : CResGFF(0x7dc, L"ARE ", (ResRef *)arg)
+CResARE::CResARE(const CResRef &arg) : CResGFF(0x7dc, L"ARE ", arg)
 {
     strncpy(fileTypeTag, "ARE ", 4);
 }
@@ -1572,9 +1555,8 @@ Physics::IPhysicsTriggerReport *Physics::IPhysicsTriggerReport::DeletingDestruct
 // FUNCTION: 0x0067AA80
 int CCArea::ApplyEffectsAfterLoad()
 {
-    LocalRes local;
-    memcpy(&local.ref, (char *)this + 0x80, 0x41);
-    ECBase::ECString name(((ResRef *)&local.ref)->ToCString());
+    CResRef local = ref68;
+    ECBase::ECString name(local.ToCString());
     ((SEffectsHolder *)((char *)this + 0xCC))->ApplyAllEffects(0);
     ((CGameObject *)this)->vf64();
     return 1;
@@ -1741,16 +1723,9 @@ CCObject *CCArea::GetCCObjectById(unsigned int objectId)
 // FUNCTION: 0x0067AED0
 void CCArea::GetDebugString(void *outString)
 {
-#pragma pack(push, 1)
-    struct __declspec(align(1)) PodResRef
-    {
-        int pad[16];
-        char last;
-    };
-#pragma pack(pop)
     ECBase::ECString *text = static_cast<ECBase::ECString *>(outString);
     CGameObject::GetDebugString(text);
-    PodResRef r = *reinterpret_cast<const PodResRef *>(&ref68);
+    CResRef r = ref68;
     *text = (*text + L" ResRef:") + ECBase::ECString(reinterpret_cast<ResRef *>(&r)->ToCString());
 }
 
@@ -3907,7 +3882,7 @@ int CCArea::ReadAreaFields(unsigned *are_gff)
             entry.direction.y = direction.y;
             entry.direction.z = direction.z;
 
-            ResRef resource = gff->ReadFieldCResRef(&element, "TemplateResRef", &success, CResRef(""));
+            CResRef resource = gff->ReadFieldCResRef(&element, "TemplateResRef", &success, CResRef(""));
             resource.ToString(&entry.resource);
             entry.resource.append(L".stg");
             entry.tag = gff->ReadFieldCExoString(&element, "Tag", &success, L"");
@@ -5142,7 +5117,7 @@ unsigned int CCArea::PlacePooledVfx(unsigned int owner, void *position, void *or
 // FUNCTION: 0x00686080 WStringMap<float>::WStringMap
 
 // FUNCTION: 0x006861F0
-CCObject *CCArea::CreateObjectFromTemplate(int type, ResRef *templateRef, const Math::Vector4f *position)
+CCObject *CCArea::CreateObjectFromTemplate(int type, CResRef *templateRef, const Math::Vector4f *position)
 {
     int ok;
     CCObject *r = 0;
@@ -5475,7 +5450,7 @@ void CCArea::AddPooledObject(const ECBase::ECString &templateName, unsigned int 
 }
 
 // FUNCTION: 0x00687410
-bool CCArea::CreatePool(ResRef *name, unsigned int size)
+bool CCArea::CreatePool(CResRef *name, unsigned int size)
 {
     if (g_clientExoApp->GetGameMode() == ScriptConst::GM_LOADING && size != 0 && size <= 50)
     {
@@ -5511,7 +5486,7 @@ void CCArea::CreatePoolCreatures()
             {
                 if ((*ids)[i] == ~0u)
                 {
-                    CCObject *object = CreateObjectFromTemplate(6, resource, &position);
+                    CCObject *object = CreateObjectFromTemplate(6, &resource, &position);
                     if (object && object->GetCreature())
                     {
                         unsigned id = object->CGameObject_data.Get();
@@ -5555,7 +5530,7 @@ __forceinline void Add(__m128 *out, const __m128 *__restrict position, const __m
 }
 
 // FUNCTION: 0x00687830
-void *CCArea::CreateObject(int type, ResRef *templateRef, const Math::Vector4f *position)
+void *CCArea::CreateObject(int type, CResRef *templateRef, const Math::Vector4f *position)
 {
     unsigned int i = 0;
     const Math::Vector4f *pos = position;
@@ -6071,7 +6046,7 @@ static __forceinline SaveGame *CurrentSave()
 
 // FUNCTION: 0x00688CB0
 CCArea::CCArea(CResRef resref, int unused, unsigned id)
-    : CGameObject(4, id), CResARE(static_cast<ResRef *>(resref)), SEffectsHolder(), SmartData::SmartObject(),
+    : CGameObject(4, id), CResARE(resref), SEffectsHolder(), SmartData::SmartObject(),
       reverbStack(0), creaturePools(0), resRefAttribute(ECBase::ECString()), nameAttribute(ECBase::ECString()),
       minimapAttribute(ECBase::ECString()), northAttribute(0), minimapBottom(0.0f), minimapLeft(0.0f), minimapTop(0.0f),
       minimapRight(0.0f), minimapWidth(0.0f), minimapHeight(0.0f), minimapTexture(0), triggerAndAreaOfEffectIds(0),
@@ -6116,7 +6091,7 @@ CCArea::CCArea(CResRef resref, int unused, unsigned id)
         Physics::IPhysicsScene *physics = (Physics::IPhysicsScene *)scene->GetPhysicsScene(0);
         physics->SetTriggerReport((int)physicsTriggerReport);
         ECBase::ECString text;
-        static_cast<ResRef *>(resref)->ToString(&text);
+        resref.ToString(&text);
         scene->SetName(text.c_str());
     }
     roomsSeenDirty = 1;

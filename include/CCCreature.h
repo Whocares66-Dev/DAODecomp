@@ -280,7 +280,7 @@ class CCCreature : public CCObject, public ItemPossessor
     }
     virtual void ReleaseAnimationState();
     virtual int IsDead();
-    virtual int LoadTemplate(void *resref, bool flag,
+    virtual int LoadTemplate(CResRef *resref, bool flag,
                              void *tag);   // new slot 117, matched, 0x006A27B0
     virtual void OnCreated(int gffStruct); // new slot 118, matched, 0x006C2010
     virtual void MarkEffectsDirty();
@@ -482,7 +482,7 @@ class CCCreature : public CCObject, public ItemPossessor
     void LoadEquipItemList(CResGFF *gff, unsigned int *gffStruct,
                            bool replaceInventory); // 0x006BCC30
     void LoadEquipmentLayout();                    // 0x006A3EB0
-    int LoadTemplateAndFinish(void *resref, void *fields,
+    int LoadTemplateAndFinish(CResRef *resref, void *fields,
                               void *tag); // 0x006A2900
     bool MakeAbilityCastSoundKey(void *eventString,
                                  unsigned int *key); // 0x006A5B00

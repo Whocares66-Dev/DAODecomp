@@ -472,7 +472,7 @@ static __forceinline float TiltAbs(float v)
     return fabsf(v);
 }
 
-static __forceinline void *TemplateResourceAddress(const CResRef &resource)
+static __forceinline CResRef *TemplateResourceAddress(const CResRef &resource)
 {
     return const_cast<CResRef *>(&resource);
 }
@@ -2442,7 +2442,7 @@ void CCCreature::MakeAmmunition(int ammoBaseItem, CCItem *launcher, int weaponSe
         g_rules->GetString(6, item->GetBaseItem(), 0x575cb751, &str);
         if (!str.empty())
         {
-            item->LoadTemplate((void *)&static_cast<const CResRef &>(str), false, 0);
+            item->LoadTemplate(TemplateResourceAddress(str), false, 0);
         }
         int tableId;
         g_rules->GetInt(6, launcher->GetBaseItem(), 0x43b54707, &tableId);
@@ -3400,21 +3400,21 @@ void CCCreature::ChooseAmbientIdle()
 
 // From src/Game/0x006A27B0_CCCreature_LoadTemplate.cpp
 // FUNCTION: 0x006A27B0
-int CCCreature::LoadTemplate(void *resref, bool flag, void *tag)
+int CCCreature::LoadTemplate(CResRef *resref, bool flag, void *tag)
 {
     CExoGFF *gff = new CExoGFF(resref, 0x7eb);
     if (gff->loaded == 0)
     {
         delete gff;
         {
-            ECBase::ECString s(((ResRef *)resref)->ToCString());
+            ECBase::ECString s(resref->ToCString());
         }
         return 0;
     }
     unsigned int root;
     gff->GetRootStruct(&root);
     this->ReadFields(gff, &root, flag ? 9u : 1u);
-    const char *text = ((ResRef *)resref)->ToCString();
+    const char *text = resref->ToCString();
     {
         ECBase::ECString converted(text);
         wsA = converted;
@@ -3429,7 +3429,7 @@ int CCCreature::LoadTemplate(void *resref, bool flag, void *tag)
 
 // From src/Game/0x006A2900_CCCreature_LoadTemplateAndFinish.cpp
 // FUNCTION: 0x006A2900
-int CCCreature::LoadTemplateAndFinish(void *resref, void *fields, void *tag)
+int CCCreature::LoadTemplateAndFinish(CResRef *resref, void *fields, void *tag)
 {
     bool saved = modelBuildAllowed;
     modelBuildAllowed = false;
@@ -4691,10 +4691,10 @@ bool __cdecl CAppearance::LoadFromCreatureTemplate(CAppearance *appearance, void
                 if (gff->ReadFieldINT(&elem, "SetNumber", &success, -1) != 1)
                 {
                     slot = SlotOfInventorySlot((unsigned char)gff->GetStructType(&elem));
-                    ResRef slotRes = gff->ReadFieldCResRef(&elem, "TemplateResRef", &success, CResRef(""));
+                    CResRef slotRes = gff->ReadFieldCResRef(&elem, "TemplateResRef", &success, CResRef(""));
                     if (success != 0)
                     {
-                        if (item.CCItem::LoadTemplate((CResRef *)&slotRes, false, 0) && slot != 0xff)
+                        if (item.CCItem::LoadTemplate(&slotRes, false, 0) && slot != 0xff)
                         {
                             appearance->SetSlotBaseItem(slot, item.baseItemRow);
                             static_cast<CAppearance *volatile &>(appearance)->SetSlotVariation(slot, item.variation);
@@ -6651,7 +6651,7 @@ void CCCreature::ForScript_SpawnBodyBag(bool flag)
         CCPlaceable *obj;
         if (bodyBagId == none)
         {
-            obj = static_cast<CCPlaceable *>(area->CreateObject(10, resref, &position));
+            obj = static_cast<CCPlaceable *>(area->CreateObject(10, &resref, &position));
         }
         else
         {
@@ -7636,7 +7636,7 @@ int CCCreature::Load(CResGFF *templateReader, unsigned int *arg2, Gff4::BlockRef
 {
     bool savedAllowed = modelBuildAllowed;
     modelBuildAllowed = false;
-    ResRef templateRes;
+    CResRef templateRes;
     int result = 0;
     loading = saveStruct->block != 0;
     int success;
@@ -7655,8 +7655,8 @@ int CCCreature::Load(CResGFF *templateReader, unsigned int *arg2, Gff4::BlockRef
             }
         } guard;
         void *defaultString = 0;
-        ((CResRef *)&templateRes)
-            ->CopyLowered(
+        templateRes
+            .CopyLowered(
                 CResRef(saveStruct->GetStringById(3, *reinterpret_cast<const ECBase::ECString *>(&defaultString))));
         result = 1;
         if (LoadTemplate(&templateRes, true, 0) == 0 || LoadFromStruct(saveStruct) == 0)
@@ -7664,24 +7664,24 @@ int CCCreature::Load(CResGFF *templateReader, unsigned int *arg2, Gff4::BlockRef
     }
     else if (templateReader != 0)
     {
-        ((CResRef *)&templateRes)
-            ->CopyLowered(reinterpret_cast<const CResRef &>(
-                templateReader->ReadFieldCResRef(arg2, "TemplateResRef", &success, CResRef(""))));
-        if (success == 1 && ((CResRef *)&templateRes)->IsNotEqualNoCase("") != 0)
+        templateRes
+            .CopyLowered(
+                templateReader->ReadFieldCResRef(arg2, "TemplateResRef", &success, CResRef("")));
+        if (success == 1 && templateRes.IsNotEqualNoCase("") != 0)
         {
             result = LoadTemplate(&templateRes, false, 0);
             if (result != 0)
             {
-                if (CResRef(*(CResRef *)&templateReader->ref68).IsNotEqual(&templateRes) != 0)
+                if (CResRef(templateReader->ref68).IsNotEqual(&templateRes) != 0)
                     result = ReadFields(templateReader, arg2, 2);
             }
         }
     }
-    ResRef dialogRes = templateReader->ReadFieldCResRef(arg2, "DialogResRef", &success, CResRef(""));
-    CResRef &dialog = reinterpret_cast<CResRef &>(dialogRes);
+    CResRef dialogRes = templateReader->ReadFieldCResRef(arg2, "DialogResRef", &success, CResRef(""));
+    CResRef &dialog = dialogRes;
     if (success != 0)
     {
-        ((CResRef *)&resRef)->CopyLowered(dialog);
+        resRef.CopyLowered(dialog);
         dialogNotEmpty = dialog.IsNotEmpty() != 0;
     }
     modelBuildAllowed = savedAllowed;
@@ -14353,10 +14353,10 @@ int CCCreature::ReadFields(CResGFF *gff, unsigned int *structHandle, unsigned in
     combatantType = gff->ReadFieldINT(structHandle, "Combatant", &success, oldCombatant);
     if (gff->GetFieldType(structHandle, (unsigned int)"SoundSet", -1) == 0xb)
     {
-        ResRef ref = gff->ReadFieldCResRef(structHandle, "SoundSet", &success, CResRef(""));
+        CResRef ref = gff->ReadFieldCResRef(structHandle, "SoundSet", &success, CResRef(""));
         if (success != 0)
         {
-            if (((CResRef *)&ref)->IsNotEmpty())
+            if (ref.IsNotEmpty())
             {
                 ECBase::ECString name;
                 ref.ToString(&name);
@@ -14384,7 +14384,7 @@ int CCCreature::ReadFields(CResGFF *gff, unsigned int *structHandle, unsigned in
     stealthRadius = gff->ReadFieldFLOAT(structHandle, "StealthRadius", &success, stealthRadius);
     LoadEquipItemList(gff, structHandle, true);
     int dialogSuccess = 0;
-    ResRef dlgRes = gff->ReadFieldCResRef(structHandle, "DialogResRef", &dialogSuccess, (const CResRef &)resRef);
+    CResRef dlgRes = gff->ReadFieldCResRef(structHandle, "DialogResRef", &dialogSuccess, (const CResRef &)resRef);
     if (dialogSuccess != 0)
     {
         ((CResRef &)resRef).CopyLowered((const CResRef &)dlgRes);
@@ -14914,7 +14914,7 @@ int CCCreature::LoadAppearance(int a, int b, int c, int d)
 }
 
 // From src/Game/0x006C1E30_CCCreature_ForScript_LoadItemsFromTemplate.cpp
-static __forceinline void *LoadItemsResourceAddress(const CResRef &resource)
+static __forceinline CResRef *LoadItemsResourceAddress(const CResRef &resource)
 {
     return const_cast<CResRef *>(&resource);
 }

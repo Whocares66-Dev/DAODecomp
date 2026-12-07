@@ -1,18 +1,17 @@
 #pragma once
 
 #include "ECBase/ECString.h"
-#include "ResRef.h"
 
-// Resource reference: 0x41 bytes (ResRef::ResRef 0x00A29E50 stores the last
+// Resource reference: 0x41 bytes (CResRef::CResRef 0x00A29E50 stores the last
 // dword at +0x3D; CResRef::CopyLowered 0x00A2A090 copies 0x10 dwords and one
 // byte). The name is a NUL-terminated string of up to 0x20 characters at +0x21
-// (ResRef::name, ResRef::Set 0x00A29E70). 1-aligned: IRoomLayout holds one at
+// (CResRef::name, CResRef::Set 0x00A29E70). 1-aligned: IRoomLayout holds one at
 // +0x6D (0x00A29488 lea ecx,[esi+0x6d]).
 #pragma pack(push, 1)
 class CResRef
 {
   public:
-    // 0x41 bytes with character arrays (ResRef's layout: name at +0x21). /GS
+    // 0x41 bytes with character arrays (CResRef's layout: name at +0x21). /GS
     // treats a named local CResRef as a buffer and moves it up to the cookie,
     // above the function's strings (CCArea::CreatePoolCreatures 0x00687570: the
     // CResRef at esp+0xA4, above its two ECStrings at 0x6C and 0x88). A
@@ -25,9 +24,23 @@ class CResRef
     unsigned char unk20; // +0x20
     char name[0x20];     // +0x21
 
-    CResRef()
+    // 0x00A29E50: zeroes the name (+0x21..+0x40); IRoomLayout::name is
+    // constructed by it
+    CResRef();
+    CResRef(const char *name, unsigned char length)
     {
+        Set(name, length);
     }
+    // 0x00A29E70 (the same class: the 0x00A29E50..0x00A2A3D0 members are
+    // contiguous): copies up to `length` characters of name, clearing the rest
+    CResRef *Set(const char *name, unsigned char length);
+    // 0x00A29EE0: assigns the NUL-terminated name to the string
+    void ToString(ECBase::ECString *outString);
+    // 0x00A29F30
+    char *GetBuffer();
+    // 0x00A29F40: moves the name to the front of the object, terminates it
+    // there and returns the object as a C string
+    char *ToCString();
     __forceinline CResRef(const char *s)
     {
         FromCString((char *)s);
@@ -43,11 +56,6 @@ class CResRef
     // at 0x005C90BC the result of ECString::operator+ 0x004C3420)
     CResRef(const ECBase::ECString &name);
 
-    __forceinline operator ResRef *()
-    {
-        return reinterpret_cast<ResRef *>(this);
-    }
-
     // Signatures as the matched definitions declare them (classview.py over the
     // matched src/ files). returns int: its callers test eax
     // (CreatureAbilities::RebuildMovieQuickSlots 0x0062E680 +0xD5,
@@ -55,7 +63,7 @@ class CResRef
     int IsNotEmpty() const;           // 0x00A29F60
     unsigned char GetLength() const;  // 0x00A29F70
     int IsNotEqualNoCase(char *name); // 0x00A29F90
-    int Equals(void *other);          // 0x00A29FE0
+    int Equals(const CResRef *other);          // 0x00A29FE0
     // 0x00A2A090: ecx this, stack: the result then src, ret 8; lowers src's 0x20
     // name bytes into this (+0x21) and copies the 0x41 bytes of this to the
     // result, which it returns in eax: a CResRef returned by value.
@@ -76,7 +84,7 @@ class CResRef
     CResRef *FromWideCString(unsigned short *name); // 0x00A2A1E0
     // returns int: CCPlaceable::LoadFromAreaInstance 0x0074EFE0 tests eax after
     // the call (+0x102)
-    int IsNotEqual(void *other); // 0x00A2A200
+    int IsNotEqual(const CResRef *other); // 0x00A2A200
     // 0x00A2A220: the same shape (result first, ret 8): reads the string's size
     // +0x14, capacity +0x18 and buffer +4, lowers up to 0x20 characters into
     // this, returns a copy of this by value.

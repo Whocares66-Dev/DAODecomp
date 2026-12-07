@@ -246,7 +246,7 @@ CCPlayer::CCPlayer(void *arg) : party(0), controlledId(-1), playerId(0), attrFlo
 }
 
 // FUNCTION: 0x0069D790
-unsigned int CCPlayer::LoadCreatureFromTemplate(void *templateName, CCCreature *cr, Gff4::BlockRef *gffStruct, int flag)
+unsigned int CCPlayer::LoadCreatureFromTemplate(CResRef *templateName, CCCreature *cr, Gff4::BlockRef *gffStruct, int flag)
 {
     CExoGFF *reader = 0;
     unsigned int root;
@@ -269,8 +269,7 @@ unsigned int CCPlayer::LoadCreatureFromTemplate(void *templateName, CCCreature *
                 }
                 {
                     delete reader;
-                    ResRef *name = (ResRef *)templateName;
-                    char *text = name->ToCString();
+                    char *text = templateName->ToCString();
                     ECBase::ECString tmp(text);
                     cr->wsA = tmp;
                     cr->RestoreState();

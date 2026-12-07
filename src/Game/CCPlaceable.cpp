@@ -86,7 +86,6 @@ struct Command;
 #include "CResGFF.h"
 #include "CExoGFF.h"
 #include "CResRef.h"
-#include "ResRef.h"
 #include "Resources.h"
 #include "LocString.h"
 #include "ECBase/ECString.h"
@@ -670,9 +669,9 @@ void CCPlaceable::SetFacingAngle(float angle)
 }
 
 // FUNCTION: 0x0074BB30
-int CCPlaceable::InitFromTemplate(void *a, int b, int c)
+int CCPlaceable::InitFromTemplate(CResRef *a, int b, int c)
 {
-    if (LoadTemplate((ResRef *)a, false, (void *)c) != 0)
+    if (LoadTemplate(a, false, (void *)c) != 0)
     {
         FinishLoad((unsigned int)b);
         return 1;
@@ -864,7 +863,7 @@ template <> Math::Vector4f *FixedArray<Math::Vector4f>::At(unsigned int index) c
 }
 
 // FUNCTION: 0x0074BFB0
-int CCPlaceable::LoadTemplate(ResRef *resref, bool flag, void *tag)
+int CCPlaceable::LoadTemplate(CResRef *resref, bool flag, void *tag)
 {
     CExoGFF *gff = new CExoGFF(resref, 0x7fc);
     if (gff->loaded == 0)
@@ -2035,7 +2034,7 @@ void CCPlaceable::InitFields()
     reserved640 = 5;
     state = 0;
     baseType = ScriptConst::PLACEABLE_TYPE_INVALID;
-    reinterpret_cast<CResRef &>(artMode).SetFromWideCString(L"");
+    artMode.SetFromWideCString(L"");
     LocString().CopyTo(&locString590);
     LocString().CopyTo(&locPopupText);
     roomDarkness = 0.0f;
@@ -2085,16 +2084,16 @@ unsigned int CCPlaceable::LoadFromAreaInstance(CResGFF *gff, unsigned int *struc
                                                unsigned int param4, int param5)
 {
     int success;
-    ResRef templateRef;
+    CResRef templateRef;
     unsigned int result = 0;
     if (gff)
     {
-        reinterpret_cast<CResRef &>(templateRef)
-            .CopyLowered(reinterpret_cast<const CResRef &>(
-                gff->ReadFieldCResRef(structHandle, (char *)"TemplateResRef", &success, CResRef(""))));
+        templateRef
+            .CopyLowered(
+                gff->ReadFieldCResRef(structHandle, (char *)"TemplateResRef", &success, CResRef("")));
         if (success)
             result = LoadTemplate(&templateRef, false, (void *)param5);
-        if (CResRef(reinterpret_cast<const CResRef &>(gff->ref68)).IsNotEqual(&templateRef))
+        if (CResRef(gff->ref68).IsNotEqual(&templateRef))
             result |= ReadFields(gff, structHandle, 2);
         else
             result |= 1;
@@ -2105,7 +2104,7 @@ unsigned int CCPlaceable::LoadFromAreaInstance(CResGFF *gff, unsigned int *struc
             goto done;
         InventoryFlagsGuard guard;
         unsigned int defaultValue = 0;
-        reinterpret_cast<CResRef &>(templateRef)
+        templateRef
             .CopyLowered(CResRef(blockRef->GetStringById(3, *(const ECBase::ECString *)&defaultValue)));
         result = LoadTemplate(&templateRef, true, (void *)param5);
         result |= LoadFromStruct(blockRef);
@@ -2671,8 +2670,8 @@ int CCPlaceable::ReadFields(CResGFF *gff, unsigned int *h, unsigned int flags)
     isStatic = staticValue;
     if (staticValue == 1)
         ForScript_SetPlot(true);
-    reinterpret_cast<CResRef &>(artMode).CopyLowered(reinterpret_cast<const CResRef &>(
-        gff->ReadFieldCResRef(h, (char *)"ArtMode", &ok, reinterpret_cast<const CResRef &>(ResRef(artMode)))));
+    artMode.CopyLowered(
+        gff->ReadFieldCResRef(h, (char *)"ArtMode", &ok, CResRef(artMode)));
     appearance = (unsigned short)ReadDword(gff, h, "Appearance", &ok, appearance);
     pickLock = ReadInt(gff, h, "PickLock", &ok, pickLock);
     keyRequired = ReadByte(gff, h, "KeyRequired", &ok, keyRequired);

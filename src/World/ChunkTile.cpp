@@ -78,7 +78,6 @@
 #include "Renderer/FrameBufferEffects.h"
 #include "ECMemory/Pools.h"
 #include "Quaternion.h"
-#include "ResRef.h"
 #include "Map.h"
 #include "WStringMap.h"
 #include "WorldDatabase.h"
@@ -1518,7 +1517,7 @@ bool EC::CExteriorChunk::LoadTileLevel(int level, const CResRef &resource, Chunk
     bool hasTiles = !chunks.empty();
     if (!resource.IsNotEmpty())
         return false;
-    ResRef *name = const_cast<CResRef &>(resource);
+    CResRef *name = const_cast<CResRef *>(&resource);
     Resources res = Resources::Find(ECBase::ECString(name->ToCString()), DAT_00AF046C);
     if (!res.resource)
         return false;

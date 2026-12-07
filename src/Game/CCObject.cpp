@@ -3543,11 +3543,11 @@ int CCObject::ReadFields(CResGFF *gff, unsigned *handle, unsigned flags)
     int activeValue = gff->ReadFieldINT(handle, "Active", &success, 0);
     if (success)
         active = activeValue != 0;
-    ResRef temp = gff->ReadFieldCResRef(handle, "TemplateResRef", &success, CResRef(""));
+    CResRef temp = gff->ReadFieldCResRef(handle, "TemplateResRef", &success, CResRef(""));
     if (success)
         temp.ToString(&wsA);
-    ResRef event = gff->ReadFieldCResRef(handle, "EventScript", &success, CResRef(""));
-    if (success && reinterpret_cast<CResRef &>(event).GetLength())
+    CResRef event = gff->ReadFieldCResRef(handle, "EventScript", &success, CResRef(""));
+    if (success && event.GetLength())
     {
         ECBase::ECString s;
         event.ToString(&s);
@@ -3607,8 +3607,8 @@ int CCObject::ReadFields(CResGFF *gff, unsigned *handle, unsigned flags)
     effect.offset = 0;
     static_cast<SEffectsHolder *>(this)->ReadFromSave(gff, handle, &effect);
     scriptVariables.ReadFromGff3(gff, reinterpret_cast<unsigned int>(handle), 1, (flags & 1) != 1);
-    reinterpret_cast<CResRef &>(resRef).CopyLowered(reinterpret_cast<const CResRef &>(
-        gff->ReadFieldCResRef(handle, "Conversation", &success, reinterpret_cast<const CResRef &>(resRef))));
+    resRef.CopyLowered(
+        gff->ReadFieldCResRef(handle, "Conversation", &success, resRef));
     return result;
 }
 

@@ -12,7 +12,7 @@ class Ability;
 class AbilityGUIInfo;
 class AbilityInstance;
 class CCCreatureStats;
-class ResRef;
+class CResRef;
 
 typedef SmartData::Attribute<ECBase::ECDynArray<AbilityGUIInfo *>, SmartData::IndexedPointerMemberLookup>
     AbilityChainList;
@@ -26,7 +26,7 @@ class AbilityChains : public AbilityTreeNode
         ECBase::ECDynArray<QueuedAbility> *list,
         ECBase::ECDynArray<QueuedAbility> *previous); // 0x0062E2C0
     AbilityInstance *CreateAbilityInstance(unsigned int abilityId, int hint, const ECBase::ECString &itemTag,
-                                           ResRef *resRef); // 0x0062D960
+                                           CResRef *resRef); // 0x0062D960
     AbilityChains *CreateNode(Ability *ability);            // 0x0062DAB0
     void AddNodeRecursive(ECBase::ECList<Ability *> *list,
                           int depth);                                                                   // 0x0062DB40

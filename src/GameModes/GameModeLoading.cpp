@@ -338,7 +338,7 @@ void GameModeLoading::ReleaseGraphicsCaches()
 // FUNCTION: 0x006C52B0
 ArrivalPoint &ArrivalPoint::operator=(const ArrivalPoint &src)
 {
-    reinterpret_cast<CResRef *>(&areaResRef)->CopyLowered(*(const CResRef *)&src.areaResRef);
+    areaResRef.CopyLowered(src.areaResRef);
     areaTag = src.areaTag;
     waypointTag = src.waypointTag;
     flags7C = src.flags7C;
@@ -1246,7 +1246,7 @@ bool GameModeLoading::ReadArrivalPoint(ArrivalPoint *ap)
     {
         return false;
     }
-    CResRef *areaRef = reinterpret_cast<CResRef *>(&ap->areaResRef);
+    CResRef *areaRef = &ap->areaResRef;
     areaRef->SetFromWString(row.ReadWStringById(Gff4::FieldId::RimTreeNodeTag, ECBase::ECString()));
     ModuleResourceManager *mgr = g_clientExoApp->moduleResourceManager;
     if (mgr)
@@ -1615,7 +1615,7 @@ void GameModeLoading::UpdateGameLoad()
                     if (res.size())
                     {
                         ArrivalPoint point(module->arrival);
-                        reinterpret_cast<CResRef *>(&point.areaResRef)->SetFromWString(res);
+                        point.areaResRef.SetFromWString(res);
                         point.areaTag = tag;
                         point.position = position;
                         point.waypointTag = g_emptyString;
@@ -1632,7 +1632,7 @@ void GameModeLoading::UpdateGameLoad()
                 if (res.size())
                 {
                     ArrivalPoint point(module->arrival);
-                    reinterpret_cast<CResRef *>(&point.areaResRef)->SetFromWString(res);
+                    point.areaResRef.SetFromWString(res);
                     point.areaTag = tag;
                     point.waypointTag = g_emptyString;
                     module->arrival = point;
@@ -1690,7 +1690,7 @@ void GameModeLoading::UpdateGameLoad()
         {
             {
                 ECBase::ECString res = row.ReadWStringById(Gff4::FieldId::RimTreeNodeTag, ECBase::ECString());
-                CResRef *areaRef = reinterpret_cast<CResRef *>(&arrivalPoint.areaResRef);
+                CResRef *areaRef = &arrivalPoint.areaResRef;
                 if (areaRef->NotEqualsWString(&res))
                 {
                     areaRef->SetFromWString(res);
@@ -2327,7 +2327,7 @@ void GameModeLoading::AreaLoadSteps()
         }
         if (EclipseGame::Get())
         {
-            ResRef r = a->GetResRef();
+            CResRef r = a->GetResRef();
             ECBase::ECString name(r.ToCString());
             ECBase::ECString left = name.Left(15);
             ECBase::ECString right = name.CheckedSubstring(15u, ~0u);

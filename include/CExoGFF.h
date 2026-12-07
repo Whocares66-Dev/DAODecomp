@@ -8,7 +8,7 @@ class CExoGFF : public CResGFF
 {
   public:
     virtual ~CExoGFF(); // slot 0, 0x00A388D0
-    CExoGFF(void *, unsigned short);
+    CExoGFF(CResRef *filename, unsigned short);
     ECBase::ECString name; // +0xB4
     int unkD0;
     int unkD4; // allocation size 0xD8

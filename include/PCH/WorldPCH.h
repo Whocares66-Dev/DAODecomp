@@ -23,7 +23,6 @@
 #include "Core/ListQueue.h"
 #include "Math/Vector3.h"
 #include "Math/Float4.h"
-#include "ResRef.h"
 #include "CResRef.h"
 #include "Gff4/Field.h"
 #include "Gff4/ImageView.h"

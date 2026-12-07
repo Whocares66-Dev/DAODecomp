@@ -109,7 +109,7 @@ class ChunkManager;
 // 0x00687A8F calls ECDynArray<void*>::RemoveValue 0x004E9640 on one).
 typedef Map<int, ECBase::ECDynArray<void *> *> TeamMap;
 class OnMinimapScaleChangedMessage;
-#include "ResRef.h"
+#include "CResRef.h"
 class CResRef;
 
 class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public SmartData::SmartObject
@@ -170,11 +170,11 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     virtual void RegisterClass();                // SmartObject slot 2
     DAO_DECLARE_CLASS_INFO_OUT_OF_LINE()         // StaticClassInfo 0x0067A5E0
     // 0x0068C1E0: compiler-generated copy constructor CCArea(const CCArea&)
-    void *CreateObject(int type, ResRef *templateRef,
+    void *CreateObject(int type, CResRef *templateRef,
                        const Math::Vector4f *position); // 0x00687830
-    CCObject *CreateObjectFromTemplate(int type, ResRef *templateRef,
+    CCObject *CreateObjectFromTemplate(int type, CResRef *templateRef,
                                        const Math::Vector4f *position); // 0x006861F0
-    bool CreatePool(ResRef *name, unsigned int size);                   // 0x00687410
+    bool CreatePool(CResRef *name, unsigned int size);                   // 0x00687410
     void CreaturesInTheWay(CCCreature *creature, const Math::Vector4f *pos, bool filter,
                            ECBase::ECDynArray<CCCreature *> *out); // 0x0073F230 (filter passed on to
                                                                    // ObjectsNearCreature as pushed)

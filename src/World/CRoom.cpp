@@ -41,7 +41,6 @@
 #include "ECBase/ECDynArrayOps.h"
 #include "FreeLODMemoryTask.h"
 #include "Quaternion.h"
-#include "ResRef.h"
 #include <math.h>
 
 bool CRoom::EnsurePoolId(int index)
@@ -839,7 +838,7 @@ bool CRoom::LoadRml(const CResRef &filename, void *owner)
         return true;
     if (!filename.IsNotEmpty())
         return false;
-    ResRef *fileName = const_cast<CResRef &>(filename);
+    CResRef *fileName = const_cast<CResRef *>(&filename);
     Gff4::ListReader placements;
     Resources res = Resources::Find(ECBase::ECString(fileName->ToCString()), DAT_00AF046C);
     if (!res.resource)
