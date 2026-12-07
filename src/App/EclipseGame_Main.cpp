@@ -132,7 +132,7 @@ MapWithDescriptor DAT_00c1d0e8((LocString()));
 
 ECBase::ECDynArray<ECBase::ECString> g_resourceSourceSkipNames(0);
 
-ECBase::ECDynArray<int> DAT_00c1d1a4(0);
+ECBase::ECDynArray<unsigned int> DAT_00c1d1a4(0);
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 

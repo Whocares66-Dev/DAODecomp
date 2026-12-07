@@ -7,14 +7,6 @@
 
 WorldDatabase *g_worldDatabase;
 
-typedef stdext::_Hmap_traits<unsigned int, EC::WDObject *, ECBase::ECHashParams<unsigned int>,
-                             std::allocator<std::pair<const unsigned int, EC::WDObject *> >, false>
-    WorldObjectHashTraits;
-
-typedef stdext::_Hash<WorldObjectHashTraits> WorldObjectHash;
-
-template __forceinline void std::vector<unsigned int>::push_back(const unsigned int &value);
-
 // FUNCTION: 0x004C52E0
 WorldDatabase *WorldDatabase::CreateInstance()
 {
