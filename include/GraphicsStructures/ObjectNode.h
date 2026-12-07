@@ -145,7 +145,7 @@ class ObjectNode : public Graphics::IAnimatableNode,
                                            void *values); // 0x0055DCB0
     virtual void GetMemoryFootprint(int *, int *);
     void ReleaseDrawBatch();
-    void SetPhysicsActor(void *);
+    void SetPhysicsActor(Physics::PhysicsActor *);
     void *GetDrawBatch();
     void UpdateUmbraObjectBounds(void **);
     void *GetChild(unsigned);

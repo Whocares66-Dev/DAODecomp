@@ -250,15 +250,15 @@ void GraphicsStructures::ObjectNode::MarkPhysicsMoved()
 }
 
 // FUNCTION: 0x0055DBA0
-void GraphicsStructures::ObjectNode::SetPhysicsActor(void *actor)
+void GraphicsStructures::ObjectNode::SetPhysicsActor(Physics::PhysicsActor *actor)
 {
     if (physicsActor != 0)
     {
         owner->ReleaseNodePhysicsActor(physicsActor);
-        physicsActor = (Physics::PhysicsActor *)actor;
+        physicsActor = actor;
         return;
     }
-    physicsActor = (Physics::PhysicsActor *)actor;
+    physicsActor = actor;
 }
 
 // FUNCTION: 0x0055DBE0
@@ -534,7 +534,7 @@ void GraphicsStructures::ObjectNode::CreatePhysicsActors(void *physicsScene)
         unsigned char flags = ((OwnerSub *)((char *)owner + 8))->GetFlags();
         Physics::PhysicsObject *scene = (Physics::PhysicsObject *)physicsScene;
         bool flag = (flags & 0x40) > 0;
-        void *actor = scene->CreateActor((Physics::RigidBodyPrototype *)blueprint->physicsDescription,
+        Physics::PhysicsActor *actor = scene->CreateActor((Physics::RigidBodyPrototype *)blueprint->physicsDescription,
                                          *(const ECBase::ECString *)GetName(), flag);
         SetPhysicsActor(actor);
     }
@@ -553,13 +553,13 @@ void GraphicsStructures::ObjectNode::AttachPhysicsActors(void *physicsScene)
     PhysicsDescription *description = blueprint->physicsDescription;
     if (description)
     {
-        void *actor =
+        Physics::PhysicsActor *actor =
             ((Physics::PhysicsObject *)physicsScene)
                 ->FindActorByLooseName(reinterpret_cast<Physics::RigidBodyPrototype *>(description)->GetName());
         if (actor != 0)
         {
             SetPhysicsActor(actor);
-            ((Physics::PhysicsActor *)actor)->SetUnk1C(static_cast<Physics::ISimulatableNode *>(this));
+            actor->SetUnk1C(static_cast<Physics::ISimulatableNode *>(this));
         }
     }
 }
