@@ -20,7 +20,7 @@ class DataStream
     virtual void ReadInt4(int *out) = 0;
     virtual void ReadInt2(int *out) = 0;
     virtual void ReadString(void *out) = 0;
-    virtual void ReadWChar(void *out) = 0;
+    virtual void ReadWChar(wchar_t *out) = 0;
     virtual void ReadFloat(void *out) = 0;
     virtual void ReadUInt32(void *out) = 0;
     virtual void ReadInt32(void *out) = 0;

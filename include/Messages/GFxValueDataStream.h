@@ -17,7 +17,7 @@ class GFxValueDataStream : public Messages::DataStream
     virtual void ReadInt2(int *out);   /* override slot 4, not yet matched, named after
                                            Messages::InputStringDataStream::ReadInt2 */
     virtual void ReadString(void *out); // override slot 5, matched, 0x005270A0
-    virtual void ReadWChar(void *out);  /* override slot 6, not yet matched, named after
+    virtual void ReadWChar(wchar_t *out);  /* override slot 6, not yet matched, named after
                                            Messages::InputStringDataStream::ReadWChar */
     virtual void ReadFloat(void *out);  // override slot 7, matched, 0x00527260
     virtual void ReadUInt32(void *out); // override slot 8, matched, 0x00527210

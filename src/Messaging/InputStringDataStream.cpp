@@ -80,9 +80,9 @@ void InputStringDataStream::SetText(const ECBase::ECString &text)
 
 // From src/Messaging/0x004EA9E0_Messages_InputStringDataStream_ReadWChar.cpp
 // FUNCTION: 0x004EA9E0
-void InputStringDataStream::ReadWChar(void *out)
+void InputStringDataStream::ReadWChar(wchar_t *out)
 {
-    std::operator>>(InputStringDataStream_data, *(wchar_t *)out);
+    std::operator>>(InputStringDataStream_data, *out);
 }
 
 // From src/Messaging/0x004EAB70_Messages_InputStringDataStream_ReadString.cpp

@@ -19,7 +19,7 @@ class InputStringDataStream : public Messages::DataStream
     virtual void ReadInt4(int *out);           // override slot 3, matched, 0x004EA470
     virtual void ReadInt2(int *out);           // override slot 4, matched, 0x004EA450
     virtual void ReadString(void *out);         // override slot 5, matched, 0x004EAB70
-    virtual void ReadWChar(void *out);          // override slot 6, matched, 0x004EA9E0
+    virtual void ReadWChar(wchar_t *out);          // override slot 6, matched, 0x004EA9E0
     virtual void ReadFloat(void *out);          // override slot 7, matched, 0x004EAC50
     virtual void ReadUInt32(void *out);         // override slot 8, matched, 0x004EAC40
     virtual void ReadInt32(void *out);          // override slot 9, matched, 0x004EAC30
