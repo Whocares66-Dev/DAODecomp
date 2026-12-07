@@ -492,7 +492,7 @@ def build(kind, jobs, only, force, use_cache=True):
             row, reused = guarded_compile(fn, f, rel, out, work), False
         row["hash"] = h
         row["cached"] = reused
-        if cache_extra:
+        if pch_info and pch_info.get("bucket") == "B":
             row["pch_obj"] = pch_obj_id(pch_info)
         return rel, row
 
