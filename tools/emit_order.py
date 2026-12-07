@@ -345,6 +345,19 @@ class Sources:
                 self.cache[path] = []
         return self.cache[path]
 
+    def in_explicit_specialisation(self, where, cls):
+        """True when a member defined in-class at `where` belongs to `template <> class cls<args>` (an explicitly
+        specialised class: its members are ordinary functions in place, not instances)."""
+        if not where or not where[0]:
+            return False
+        ls = self.lines(where[0])
+        want = re.sub(r"\s+", "", cls)
+        for i in range(min(where[1], len(ls)) - 1, max(-1, where[1] - 600), -1):
+            m = re.match(r"\s*template\s*<\s*>\s*(?:class|struct)\s+(?:\w+\s+)*?([\w:]+\s*<.*)", ls[i])
+            if m and re.sub(r"\s+", "", m.group(1)).startswith(want):
+                return True
+        return False
+
     def text_before(self, where, n=4):
         if not where or not where[0]:
             return ""
@@ -387,9 +400,17 @@ def classify(unit, srcs):
             in_class = len(parts) >= 2 and not re.search(
                 r"::\s*" + re.escape(name).replace("\~", "~\s*") + r"\s*(<[^(]*>)?\s*\(", before + here
             )
-            if templated and not re.search(r"template\s*<\s*>", before):
+            # `inline Class::~Class()` defined out of class: still an inline body, bundled with its vftable
+            inline_def = re.search(
+                r"(?:inline|__inline|__forceinline)\s[^;{}]*::\s*" + re.escape(name).replace("\\~", "~\\s*") + r"\s*\(",
+                before + here,
+            )
+            spec_class = (
+                templated and in_class and len(parts) >= 2 and srcs.in_explicit_specialisation(where, parts[-2])
+            )
+            if templated and not spec_class and not re.search(r"template\s*<\s*>", before):
                 kinds[f] = "inst_in" if in_class else "inst"
-            elif f in vft_of and in_class:
+            elif f in vft_of and (in_class or inline_def):
                 kinds[f] = "vdt" if name.startswith("~") else "vin"
             else:
                 kinds[f] = "fn"
@@ -893,6 +914,12 @@ SELF_TESTS = {
     # passes: c3 waits for b2 (defined later), e5 for c3
     "passes.cpp": "void ext(int);\nvoid b2();\nvoid a1() { ext(1); }\nvoid c3() { b2(); ext(3); }\n"
     "void b2() { ext(2); }\nvoid d4() { a1(); ext(4); }\nvoid e5() { c3(); ext(5); }\nvoid f6() { ext(6); }\n",
+    # members of an explicitly specialised library class (numeric_limits<float>) are ordinary functions in place
+    "speclass.cpp": "#include <limits>\nextern void use(float);\nvoid f1() { use(1.0f); }\n"
+    "void f2() { use(std::numeric_limits<float>::infinity()); }\nvoid f3() { use(2.0f); }\n",
+    # a virtual destructor defined `inline` out of class is bundled with its vftable like an in-class body
+    "inlinevdt.cpp": "extern void use(int);\nstruct T { virtual inline ~T(); virtual int a(); T(); int x; };\n"
+    "inline T::~T() {}\nvoid m0() { use(1); }\nT::T() { x = 3; use(2); }\nint T::a() { return x; }\n",
     # cycles: the later caller decides which member of the cycle goes first
     "cycle.cpp": "void ext(int);\nvoid a(int);\nvoid b(int);\nvoid a(int n) { if (n) b(n - 1); ext(1); }\n"
     "void b(int n) { if (n) a(n - 1); ext(2); }\nvoid u(int n) { a(3); ext(5); }\n",
