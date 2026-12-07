@@ -5362,20 +5362,21 @@ EC::Cutscene::Actor::ActionShake::~ActionShake()
 void EC::Cutscene::Actor::ActionPlayAnimation::ApplyGadStep(float tLocal, float weight)
 {
     Quad vec;
-    unsigned int v = (gadPositionData == 0 || gadPositionListOffset == -1)
+    unsigned int v = (gadPosition.data == 0 || gadPosition.offset == -1)
                          ? 0
-                         : *(unsigned int *)(gadPositionListOffset + gadPositionData);
+                         : *Gff4::StructReader::ListPointer::HeaderAt(gadPosition.data, gadPosition.offset);
     _ReadWriteBarrier();
-    AnimClip::SampleVectorKeys((float *)&vec, (AnimClip::VectorKey *)(gadPositionData + gadPositionListOffset + 4), v >> 2,
+    AnimClip::SampleVectorKeys((float *)&vec, 
+                                 Gff4::StructReader::ListPointer::EntriesAt<AnimClip::VectorKey>(gadPosition.data, gadPosition.offset), v >> 2,
                                  tLocal);
 
-    unsigned int w = (gadRotationData == 0 || gadRotationListOffset == -1)
+    unsigned int w = (gadRotation.data == 0 || gadRotation.offset == -1)
                          ? 0
-                         : *(unsigned int *)(gadRotationListOffset + gadRotationData);
+                         : *Gff4::StructReader::ListPointer::HeaderAt(gadRotation.data, gadRotation.offset);
     Quad rot;
     AnimClip::SampleRotationKeys((float *)&rot,
-                                 (AnimClip::RotationKey *)(*(unsigned char *volatile *)&gadRotationData +
-                                                           *(volatile unsigned int *)&gadRotationListOffset + 4),
+                                 (AnimClip::RotationKey *)(*(char *volatile *)&gadRotation.data +
+                                                           *(volatile unsigned int *)&gadRotation.offset + 4),
                                  w / 5, tLocal);
 
     RotateGadDelta(&vec);
@@ -5493,26 +5494,26 @@ void EC::Cutscene::Actor::ActionPlayAnimation::Update(float dt, float tLocal)
 void EC::Cutscene::Actor::ActionPlayAnimation::AddExtendedGadAtEnd(float time)
 {
     int positionCount;
-    if (gadPositionData != 0 && (int)gadPositionListOffset != -1)
+    if (gadPosition.data != 0 && (int)gadPosition.offset != -1)
     {
-        positionCount = *(int *)(gadPositionData + gadPositionListOffset);
+        positionCount = *Gff4::StructReader::ListPointer::HeaderAt(gadPosition.data, gadPosition.offset);
     }
     else
     {
         positionCount = 0;
     }
     int positionStart = positionCount - 3;
-    float z = Gff4::ReadFloat((void *volatile &)gadPositionData, gadPositionListOffset + 4 + (positionStart + 2) * 4);
-    float y = Gff4::ReadFloat((void *)gadPositionData, gadPositionListOffset + 4 + (positionStart + 1) * 4);
+    float z = Gff4::ReadFloat((void *volatile &)gadPosition.data, gadPosition.offset + 4 + (positionStart + 2) * 4);
+    float y = Gff4::ReadFloat(gadPosition.data, gadPosition.offset + 4 + (positionStart + 1) * 4);
     AxisVector3 position;
-    position.x = Gff4::ReadFloat((void *)gadPositionData, gadPositionListOffset + 4 + positionStart * 4);
+    position.x = Gff4::ReadFloat(gadPosition.data, gadPosition.offset + 4 + positionStart * 4);
     position.y = y;
     position.z = z;
 
     int rotationCount;
-    if (gadRotationData != 0 && (int)gadRotationListOffset != -1)
+    if (gadRotation.data != 0 && (int)gadRotation.offset != -1)
     {
-        rotationCount = *(int *)(gadRotationData + gadRotationListOffset);
+        rotationCount = *Gff4::StructReader::ListPointer::HeaderAt(gadRotation.data, gadRotation.offset);
     }
     else
     {
@@ -5520,10 +5521,10 @@ void EC::Cutscene::Actor::ActionPlayAnimation::AddExtendedGadAtEnd(float time)
     }
     int rotationStart = rotationCount - 4;
     Quaternion rotation;
-    rotation.x = Gff4::ReadFloat((void *volatile &)gadRotationData, gadRotationListOffset + 4 + rotationStart * 4);
-    rotation.y = Gff4::ReadFloat((void *)gadRotationData, gadRotationListOffset + 4 + (rotationStart + 1) * 4);
-    rotation.z = Gff4::ReadFloat((void *)gadRotationData, gadRotationListOffset + 4 + (rotationStart + 2) * 4);
-    rotation.w = Gff4::ReadFloat((void *)gadRotationData, gadRotationListOffset + 4 + (rotationStart + 3) * 4);
+    rotation.x = Gff4::ReadFloat((void *volatile &)gadRotation.data, gadRotation.offset + 4 + rotationStart * 4);
+    rotation.y = Gff4::ReadFloat(gadRotation.data, gadRotation.offset + 4 + (rotationStart + 1) * 4);
+    rotation.z = Gff4::ReadFloat(gadRotation.data, gadRotation.offset + 4 + (rotationStart + 2) * 4);
+    rotation.w = Gff4::ReadFloat(gadRotation.data, gadRotation.offset + 4 + (rotationStart + 3) * 4);
 
     RotateGadDelta(&position);
     float endTime = blendsGad ? time : -1.0f;
@@ -5849,11 +5850,7 @@ EC::Cutscene::Actor::ActionPlayAnimation::ActionPlayAnimation(Gff4::StructReader
     union {
         double time;
         const wchar_t *name;
-        struct
-        {
-            unsigned char *data;
-            unsigned offset;
-        } listPtr;
+        Gff4::StructReader::ListPointer listPtr;
     } fallback;
     Gff4::ImageView image;
     Gff4::ListReader list;
@@ -5863,10 +5860,10 @@ EC::Cutscene::Actor::ActionPlayAnimation::ActionPlayAnimation(Gff4::StructReader
     appliedGadRotation.w = 1.0f;
     {
         const wchar_t *s = 0;
-        gadPositionData = 0;
-        gadPositionListOffset = (unsigned int)-1;
-        gadRotationData = 0;
-        gadRotationListOffset = (unsigned int)-1;
+        gadPosition.data = 0;
+        gadPosition.offset = (unsigned int)-1;
+        gadRotation.data = 0;
+        gadRotation.offset = (unsigned int)-1;
         clipTimeSampleData = 0;
         clipTimeSampleListOffset = -1;
         void *field = reader->GetTemplateView().FindFieldById(0x1518);
@@ -5890,14 +5887,14 @@ EC::Cutscene::Actor::ActionPlayAnimation::ActionPlayAnimation(Gff4::StructReader
     {
         void *field = reader->GetTemplateView().FindFieldById(0x1520);
         reader->MakeListReader(&fallback.listPtr, field);
-        gadPositionData = fallback.listPtr.data;
-        gadPositionListOffset = fallback.listPtr.offset;
+        gadPosition.data = fallback.listPtr.data;
+        gadPosition.offset = fallback.listPtr.offset;
     }
     {
         void *field = reader->GetTemplateView().FindFieldById(0x1521);
         reader->MakeListReader(&fallback.listPtr, field);
-        gadRotationData = fallback.listPtr.data;
-        gadRotationListOffset = fallback.listPtr.offset;
+        gadRotation.data = fallback.listPtr.data;
+        gadRotation.offset = fallback.listPtr.offset;
     }
     {
         void *field = reader->GetTemplateView().FindFieldById(0x1524);
