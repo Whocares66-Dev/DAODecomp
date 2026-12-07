@@ -1028,6 +1028,8 @@ template <> ECBase::ECString SmartData::Attribute<bool, SmartData::NoMemberLooku
 
 template <> ECBase::ECDynArray<OnlineRec84>::ECDynArray(unsigned int count);
 
+// FUNCTION: 0x00474E30 ATL::AtlConvAllocMemory<char>
+
 // FUNCTION: 0x00474F30 ECBase::ECDynArray<OnlineRec84>::GetCount
 template unsigned int ECBase::ECDynArray<OnlineRec84>::GetCount();
 
@@ -1732,6 +1734,9 @@ void OnlineFeatures::SetCurrentAccountName(const ECBase::ECString &name)
         accountName2 = name;
     }
 }
+
+// FUNCTION: 0x00477F40 ATL::CW2AEX<128>::~CW2AEX
+// FUNCTION: 0x00477F60 ATL::CW2AEX<128>::Init
 
 // FUNCTION: 0x004780F0 ECBase::ECDynArray<OnlineRec24>::At
 template <> inline void *ECBase::ECDynArray<OnlineRec24>::At(unsigned int n)
@@ -4847,6 +4852,8 @@ namespace Online
 DatedRecord::DatedRecord() : imageTextInfo(ECBase::ECString())
 {
 }
+
+// FUNCTION: 0x00486B10 Online::DatedRecord::~DatedRecord
 
 } // namespace Online
 // FUNCTION: 0x00486B80

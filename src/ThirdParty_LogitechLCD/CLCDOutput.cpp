@@ -375,6 +375,8 @@ HRESULT CLCDOutput::Initialize()
 
 // FUNCTION: 0x00899030 std::vector<CLCDManager *>::_Insert_n
 
+// FUNCTION: 0x00899280 std::vector<CLCDManager *>::insert
+
 // FUNCTION: 0x00899310
 CLCDOutput::CLCDOutput()
 {
@@ -389,6 +391,8 @@ CLCDOutput::CLCDOutput()
     m_deviceFamily = 7;
     m_reserved = 0;
 }
+
+// FUNCTION: 0x008993F0 std::vector<CLCDManager *>::push_back
 
 // FUNCTION: 0x00899460
 void CLCDOutput::AddScreen(CLCDManager *screen)

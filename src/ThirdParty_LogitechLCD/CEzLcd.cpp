@@ -341,7 +341,10 @@ int CEzLcd::AddNewPage()
 {
     CEzLcdPage *p = new CEzLcdPage(this, unk4, unk8);
     _ReadWriteBarrier();
-    AddPage(p, p);
+    CEzLcdPage *entry = p;
+    p->Initialize();
+    p->SetExpiration(-1);
+    pages.push_back(entry);
     int n = pages.size();
     unk2F8 = n;
     return n;
