@@ -21,8 +21,8 @@ class CharGenSelectClassMessage : public Messages::GameMessage
         static unsigned int s_guard;
     };
     unsigned int creatureId;
-    int previousClassId;
-    int classId;
-    int rebuildPaperdoll;
+    unsigned int previousClassId;
+    unsigned int classId;
+    unsigned int rebuildPaperdoll;
     static void *Create();
 };
