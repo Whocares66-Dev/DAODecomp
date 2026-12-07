@@ -1,6 +1,15 @@
 #pragma once
 #include "SmartData/Attribute.h"
 
+namespace Gff4
+{
+class BlockRef;
+}
+namespace ECBase
+{
+class ECString;
+}
+class ItemPossessor;
 class CCArea;
 class SEffectsHolder;
 class CCItem;
@@ -48,7 +57,7 @@ class CGameObject
                                                              has Stub::ReturnThis 0x0079AF30 here) */
     virtual CCWayPoint *AsWayPoint();                     /* slot 12: the object as a CCWayPoint, or 0 (its table
                                                      has Stub::ReturnThis 0x0079AF30 here) */
-    virtual void *GetItemContainer();                     /* new slot 13, not yet matched, named after
+    virtual ItemPossessor *GetItemContainer();                     /* new slot 13, not yet matched, named after
                                                              CCObject::GetItemContainer */
     virtual void *vf38();                                 /* new slot 14: 0 in every table (Stub::ReturnZero) */
     virtual SEffectsHolder *AsEffectsHolder();                      /* new slot 15, not yet matched, named after
@@ -66,12 +75,12 @@ class CGameObject
     // ScriptCommand::STORESETMARKDOWN 0x0065ABC0 calls it and sets
     // Store::markDown (+0x464)
     virtual Store *AsStore();
-    virtual void SaveToStruct(void *saveBlock);                             // new slot 21, matched, 0x00A582C0
+    virtual void SaveToStruct(Gff4::BlockRef *saveBlock);                             // new slot 21, matched, 0x00A582C0
     virtual unsigned char LoadPlacementFromStruct(void *gff4Struct, int b); /* new slot 22, not yet matched, named after
                                                                                CCObject::LoadPlacementFromStruct */
     virtual int ReadFields(CResGFF *gff, unsigned int *gffStruct,
                            unsigned int flags);   // new slot 23, matched, 0x006042C0
-    virtual void GetDebugString(void *outString); // new slot 24, matched, 0x00A57F70
+    virtual void GetDebugString(ECBase::ECString *outString); // new slot 24, matched, 0x00A57F70
     virtual void vf64();                          /* new slot 25, not yet matched */
     virtual void vf68();                          /* new slot 26, not yet matched */
     virtual void vf6C();                          /* new slot 27, not yet matched */

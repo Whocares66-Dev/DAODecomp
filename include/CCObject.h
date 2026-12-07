@@ -53,10 +53,10 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
                                      // SEffectsHolder)
     virtual unsigned char LoadPlacementFromStruct(void *gff4Struct,
                                                   int b); // slot 22, 0x00697B50
-    virtual void SaveToStruct(void *saveBlock);           // slot 21, 0x00697EE0
+    virtual void SaveToStruct(Gff4::BlockRef *saveBlock);           // slot 21, 0x00697EE0
     virtual int ReadFields(CResGFF *gff, unsigned int *gffStruct,
                            unsigned int flags);   // slot 23, 0x0069AAD0
-    virtual void GetDebugString(void *outString); // slot 24, 0x00694D10
+    virtual void GetDebugString(ECBase::ECString *outString); // slot 24, 0x00694D10
     // SEffectsHolder's slots CCObject overrides (table at +0x70, 0x00B1FDCC)
     virtual EffectList *vf04();                               // slot 1, 0x0069A0D0
     virtual EffectList *GetEffectList();                      // slot 2, 0x0069A0D0

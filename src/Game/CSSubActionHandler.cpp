@@ -963,7 +963,7 @@ int CSSubActionHandler::GiveItem(SubAction *subAction, CCObject *owner)
         {
             if (owner->ForScript_IsDead() != 1 && item != 0)
             {
-                __declspec(align(16)) ItemPossessor *p = (ItemPossessor *)go->GetItemContainer();
+                __declspec(align(16)) ItemPossessor *p = go->GetItemContainer();
                 if (p != 0)
                 {
                     p->MoveItemIn(item);
@@ -986,7 +986,7 @@ int CSSubActionHandler::TakeItem(SubAction *subAction, CCObject *owner)
     {
         if (owner->ForScript_IsDead() != 1 && item != 0)
         {
-            ItemPossessor *p = (ItemPossessor *)owner->GetItemContainer();
+            ItemPossessor *p = owner->GetItemContainer();
             if (p != 0)
             {
                 p->MoveItemIn(item);

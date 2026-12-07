@@ -311,29 +311,30 @@ void CCAreaOfEffectObject::Update()
 
 // From src/Game/0x007E4C70_CCAreaOfEffectObject_SaveToStruct.cpp
 // FUNCTION: 0x007E4C70
-void CCAreaOfEffectObject::SaveToStruct(void *saveStruct)
+void CCAreaOfEffectObject::SaveToStruct(Gff4::BlockRef *saveStruct)
 {
-    Gff4::BlockRef *this_00 = (Gff4::BlockRef *)saveStruct;
+    Gff4::BlockRef *this_00 = saveStruct;
+    void *scratch;
     CCObject::SaveToStruct(saveStruct);
     this_00->SetInt32(Gff4::FieldId::SavegameAOEID, &this->areaEffectId);
-    *(unsigned char *)&saveStruct = this->shape;
-    this_00->SetUInt8(Gff4::FieldId::SavegameAOEShape, &saveStruct);
+    *(unsigned char *)&scratch = this->shape;
+    this_00->SetUInt8(Gff4::FieldId::SavegameAOEShape, &scratch);
     this_00->SetFloat(Gff4::FieldId::SavegameAOERadius, &this->radius);
     this_00->SetFloat(Gff4::FieldId::SavegameAOEWidth, &this->width);
     this_00->SetFloat(Gff4::FieldId::SavegameAOELength, &this->length);
-    saveStruct = (void *)this->creatorId;
-    this_00->SetInt32(Gff4::FieldId::SavegameAOECreator, &saveStruct);
-    saveStruct = (void *)this->durationMs;
-    this_00->SetUInt32(Gff4::FieldId::SavegameAOEDuration, &saveStruct);
+    scratch = (void *)this->creatorId;
+    this_00->SetInt32(Gff4::FieldId::SavegameAOECreator, &scratch);
+    scratch = (void *)this->durationMs;
+    this_00->SetUInt32(Gff4::FieldId::SavegameAOEDuration, &scratch);
     this_00->SetUInt8(Gff4::FieldId::SavegameAOEDurationType, &this->durationType);
-    *(unsigned char *)&saveStruct = (unsigned char)this->placeAtOwnerPending;
-    this_00->SetUInt8(Gff4::FieldId::SavegameAOELinked, &saveStruct);
+    *(unsigned char *)&scratch = (unsigned char)this->placeAtOwnerPending;
+    this_00->SetUInt8(Gff4::FieldId::SavegameAOELinked, &scratch);
     this_00->SetInt32(Gff4::FieldId::SavegameAOEAbilityID, &this->abilityId);
     this_00->SetInt32(Gff4::FieldId::SavegameAOEFlags, &this->flags);
     if (this_00->HasField(Gff4::FieldId::SavegameAOEStationary))
     {
-        *(unsigned char *)&saveStruct = (unsigned char)this->stationary;
-        this_00->SetUInt8(Gff4::FieldId::SavegameAOEStationary, &saveStruct);
+        *(unsigned char *)&scratch = (unsigned char)this->stationary;
+        this_00->SetUInt8(Gff4::FieldId::SavegameAOEStationary, &scratch);
     }
 }
 

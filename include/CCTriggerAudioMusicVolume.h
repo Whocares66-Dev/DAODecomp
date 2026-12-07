@@ -10,7 +10,7 @@ class CCTriggerAudioMusicVolume : public CCTrigger
     virtual ~CCTriggerAudioMusicVolume()
     {
     }
-    virtual void SaveToStruct(void *saveBlock); // slot 21, 0x00799FA0
+    virtual void SaveToStruct(Gff4::BlockRef *saveBlock); // slot 21, 0x00799FA0
     virtual int ReadFields(CResGFF *gff, unsigned int *gffStruct,
                            unsigned int flags);   // slot 23, 0x00799AD0
     virtual int LoadFromStruct(void *saveStruct); // slot 34, 0x0079AAA0

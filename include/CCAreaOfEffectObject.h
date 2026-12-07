@@ -9,7 +9,7 @@ class CCAreaOfEffectObject : public CCObject
     virtual ~CCAreaOfEffectObject();                      // 0x007E5770 (deleting destructor in slot 0
                                                           // at 0x007E5930)
     virtual CCAreaOfEffectObject *AsAreaOfEffectObject(); // slot 3 (CGameObject), 0x0079AF30 (returns this)
-    virtual void SaveToStruct(void *saveStruct);          // override slot 21, matched, 0x007E4C70
+    virtual void SaveToStruct(Gff4::BlockRef *saveStruct);          // override slot 21, matched, 0x007E4C70
     virtual void OnPositionChanged(void *position,
                                    int flag); // override slot 31, matched, 0x007E64A0
     virtual void EventHandler(int event, int a, void *data, int b,

@@ -511,7 +511,7 @@ int CCTriggerAudioMusicVolume::ReadFields(CResGFF *gff, unsigned int *gffStruct,
 void CCTriggerAudioVolume::WriteSoundListToSave(void *blockRef)
 {
     Gff4::BlockRef list;
-    int elem[3];
+    Gff4::BlockRef elem;
     unsigned int index;
 
     ((Gff4::BlockRef *)blockRef)->GetStructListField(&list, 0x3eef);
@@ -523,7 +523,7 @@ void CCTriggerAudioVolume::WriteSoundListToSave(void *blockRef)
         {
             do
             {
-                list.GetStructListElement(elem, index);
+                list.GetStructListElement(&elem, index);
                 unsigned int *p;
                 if (index >= sounds.count)
                 {
@@ -536,7 +536,7 @@ void CCTriggerAudioVolume::WriteSoundListToSave(void *blockRef)
                 CCSoundObject *obj = g_clientExoApp->GetSoundObjectById(*p);
                 if (obj != 0)
                 {
-                    obj->SaveToStruct(elem);
+                    obj->SaveToStruct(&elem);
                 }
                 index = index + 1;
             } while (index < sounds.count);
@@ -577,13 +577,13 @@ int CCTrigger::LoadTemplate(void *templateStruct, bool flag, int unused)
 }
 
 // FUNCTION: 0x00799E10
-void CCTrigger::SaveToStruct(void *saveStruct)
+void CCTrigger::SaveToStruct(Gff4::BlockRef *saveStruct)
 {
     CCObject::SaveToStruct(saveStruct);
     int value = this->GetTriggerKind();
-    ((Gff4::BlockRef *)saveStruct)->SetInt32(0x3ef0, &value);
+    saveStruct->SetInt32(0x3ef0, &value);
     Gff4::BlockRef blk;
-    ((Gff4::BlockRef *)saveStruct)->GetStructFieldRef(&blk, 0x3ee5);
+    saveStruct->GetStructFieldRef(&blk, 0x3ee5);
     if (blk.block != 0 && this->points != 0)
     {
         Math::Vector4f origin;
@@ -608,38 +608,39 @@ void CCTrigger::SaveToStruct(void *saveStruct)
 
 // From src/World/0x00799EE0_CCTriggerTrap_SaveToStruct.cpp
 // FUNCTION: 0x00799EE0
-void CCTriggerTrap::SaveToStruct(void *saveStruct)
+void CCTriggerTrap::SaveToStruct(Gff4::BlockRef *saveStruct)
 {
-    Gff4::BlockRef *blk = (Gff4::BlockRef *)saveStruct;
+    Gff4::BlockRef *blk = saveStruct;
+    void *scratch;
     CCTrigger::SaveToStruct(saveStruct);
-    *(unsigned char *)&saveStruct = (unsigned char)trapDisarmable;
-    blk->SetUInt8(0x3ee8, &saveStruct);
-    *(unsigned char *)&saveStruct = (unsigned char)trapDetectable;
-    blk->SetUInt8(0x3ee7, &saveStruct);
+    *(unsigned char *)&scratch = (unsigned char)trapDisarmable;
+    blk->SetUInt8(0x3ee8, &scratch);
+    *(unsigned char *)&scratch = (unsigned char)trapDetectable;
+    blk->SetUInt8(0x3ee7, &scratch);
     blk->SetInt32(0x3ee9, &trapDetection);
     blk->SetInt32(0x3eea, &trapDisarm);
-    saveStruct = (void *)trapOwnerId;
-    blk->SetInt32(0x3eeb, &saveStruct);
+    scratch = (void *)trapOwnerId;
+    blk->SetInt32(0x3eeb, &scratch);
 }
 
 // From src/World/0x00799F70_CCTriggerAreaTransition_SaveToStruct.cpp
 // FUNCTION: 0x00799F70
-void CCTriggerAreaTransition::SaveToStruct(void *saveStruct)
+void CCTriggerAreaTransition::SaveToStruct(Gff4::BlockRef *saveStruct)
 {
     CCTrigger::SaveToStruct(saveStruct);
     unsigned int v = this->loadScreenId;
-    ((Gff4::BlockRef *)saveStruct)->SetInt32(0x3eee, &v);
+    saveStruct->SetInt32(0x3eee, &v);
 }
 
 // From src/Audio/0x00799FA0_CCTriggerAudioMusicVolume_SaveToStruct.cpp
 // FUNCTION: 0x00799FA0
-void CCTriggerAudioMusicVolume::SaveToStruct(void *blockRef)
+void CCTriggerAudioMusicVolume::SaveToStruct(Gff4::BlockRef *blockRef)
 {
     CCTrigger::SaveToStruct(blockRef);
-    ((Gff4::BlockRef *)blockRef)->SetInt32(0x3ef1, &this->enterState);
-    ((Gff4::BlockRef *)blockRef)->SetInt32(0x3ef2, &this->exitState);
-    ((Gff4::BlockRef *)blockRef)->SetFloat(0x3ef3, &this->enterStateDelaySeconds);
-    ((Gff4::BlockRef *)blockRef)->SetFloat(0x3ef4, &this->exitStateDelaySeconds);
+    blockRef->SetInt32(0x3ef1, &this->enterState);
+    blockRef->SetInt32(0x3ef2, &this->exitState);
+    blockRef->SetFloat(0x3ef3, &this->enterStateDelaySeconds);
+    blockRef->SetFloat(0x3ef4, &this->exitStateDelaySeconds);
 }
 
 static __forceinline unsigned int &SoundAt(FixedArray<unsigned int> &list, unsigned int i)
@@ -734,10 +735,10 @@ int CCTrigger::Load(void *gff, void *gffStruct, int mode)
 }
 
 // FUNCTION: 0x0079A450
-void CCTriggerAudioReverb::SaveToStruct(void *blockRef)
+void CCTriggerAudioReverb::SaveToStruct(Gff4::BlockRef *blockRef)
 {
     CCTrigger::SaveToStruct(blockRef);
-    ((Gff4::BlockRef *)blockRef)->SetStringById(0x3eec, &this->reverbString);
+    blockRef->SetStringById(0x3eec, &this->reverbString);
 }
 
 // FUNCTION: 0x0079A480
@@ -790,7 +791,7 @@ int CCTriggerAudioVolume::ReadFields(CResGFF *gff, unsigned int *gffStruct, unsi
 }
 
 // FUNCTION: 0x0079A600
-void CCTriggerAudioVolume::SaveToStruct(void *blockRef)
+void CCTriggerAudioVolume::SaveToStruct(Gff4::BlockRef *blockRef)
 {
     CCTriggerAudioReverb::SaveToStruct(blockRef);
     WriteSoundListToSave(blockRef);

@@ -264,10 +264,10 @@ void CCObject::SetOrientation(const __m128 *v)
 
 // From src/Game/0x00694D10_CCObject_GetDebugString.cpp
 // FUNCTION: 0x00694D10
-void CCObject::GetDebugString(void *outName)
+void CCObject::GetDebugString(ECBase::ECString *outName)
 {
     CGameObject::GetDebugString(outName);
-    ECBase::ECString &out = *(ECBase::ECString *)outName;
+    ECBase::ECString &out = *outName;
     out = out + L" Tag:" + tagText;
 }
 
@@ -2305,9 +2305,9 @@ struct ProjectileQueue : Core::ListQueue<unsigned int>
 
 } // namespace
 // FUNCTION: 0x00697EE0
-void CCObject::SaveToStruct(void *p)
+void CCObject::SaveToStruct(Gff4::BlockRef *p)
 {
-    Gff4::BlockRef *out = static_cast<Gff4::BlockRef *>(p);
+    Gff4::BlockRef *out = p;
     // Optional fields share scratch storage once their previous values are saved.
     struct Scratch16
     {

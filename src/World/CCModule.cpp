@@ -304,10 +304,10 @@ int CCModule::LoadAreas()
 
 // From src/World/0x005FE240_CCModule_GetDebugString.cpp
 // FUNCTION: 0x005FE240
-void CCModule::GetDebugString(void *out)
+void CCModule::GetDebugString(ECBase::ECString *out)
 {
     CGameObject::GetDebugString(out);
-    *(ECBase::ECString *)out = ((ECBase::ECString *)out)->operator+(L" ResRef:") + name;
+    *out = out->operator+(L" ResRef:") + name;
 }
 
 // From src/Resources/0x005FE2E0_CResIFO_CResIFO.cpp
@@ -1986,7 +1986,7 @@ CCCreature *CGameObject::GetCreature()
     return 0;
 }
 
-void *CGameObject::GetItemContainer()
+ItemPossessor *CGameObject::GetItemContainer()
 {
     return 0;
 }

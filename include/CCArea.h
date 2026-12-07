@@ -161,7 +161,7 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
         return this;
     }
     virtual SEffectsHolder *AsEffectsHolder();             // CGameObject slot 15
-    virtual void GetDebugString(void *);         // CGameObject slot 24
+    virtual void GetDebugString(ECBase::ECString *);         // CGameObject slot 24
     virtual EffectList *GetEffectList();         // EffectsHolder slot 2, 0x00689A90
     virtual unsigned int Get();                  // SEffectsHolder slot 8
     virtual void RunEventScript(int);            // SEffectsHolder slot 10

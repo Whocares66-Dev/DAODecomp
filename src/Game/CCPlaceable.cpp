@@ -1383,22 +1383,23 @@ Math::Vector4f *CCPlaceable::GetStrikePoint(Math::Vector4f *out, int unused)
 
 // From src/Game/0x0074D600_CCPlaceable_SaveToStruct.cpp
 // FUNCTION: 0x0074D600
-void CCPlaceable::SaveToStruct(void *saveStruct)
+void CCPlaceable::SaveToStruct(Gff4::BlockRef *saveStruct)
 {
-    Gff4::BlockRef *blk = (Gff4::BlockRef *)saveStruct;
+    Gff4::BlockRef *blk = saveStruct;
+    void *scratch;
     CCObject::SaveToStruct(saveStruct);
-    saveStruct = (void *)GetMaxHealth();
-    blk->SetInt32(Gff4::FieldId::SavegameObjectMaxHealth, &saveStruct);
-    saveStruct = (void *)GetHealth();
-    blk->SetInt32(Gff4::FieldId::SavegameObjectHealth, &saveStruct);
-    saveStruct = (void *)(unsigned int)state;
-    blk->SetUInt16(Gff4::FieldId::SavegameAreaPlaceableState, (unsigned short *)&saveStruct);
-    *(unsigned char *)&saveStruct = interactive;
-    blk->SetUInt8(Gff4::FieldId::SavegameAreaPlaceableUseable, &saveStruct);
-    *(unsigned char *)&saveStruct = isBodyBag != 0;
-    blk->SetUInt8(Gff4::FieldId::SavegameIsBodybag, &saveStruct);
-    saveStruct = (void *)lootableObjectId;
-    blk->SetUInt32(Gff4::FieldId::SavegameLootableObjectID, &saveStruct);
+    scratch = (void *)GetMaxHealth();
+    blk->SetInt32(Gff4::FieldId::SavegameObjectMaxHealth, &scratch);
+    scratch = (void *)GetHealth();
+    blk->SetInt32(Gff4::FieldId::SavegameObjectHealth, &scratch);
+    scratch = (void *)(unsigned int)state;
+    blk->SetUInt16(Gff4::FieldId::SavegameAreaPlaceableState, (unsigned short *)&scratch);
+    *(unsigned char *)&scratch = interactive;
+    blk->SetUInt8(Gff4::FieldId::SavegameAreaPlaceableUseable, &scratch);
+    *(unsigned char *)&scratch = isBodyBag != 0;
+    blk->SetUInt8(Gff4::FieldId::SavegameIsBodybag, &scratch);
+    scratch = (void *)lootableObjectId;
+    blk->SetUInt32(Gff4::FieldId::SavegameLootableObjectID, &scratch);
     if (blk->HasField(Gff4::FieldId::SavegameObjectRank))
     {
         blk->SetInt32(Gff4::FieldId::SavegameObjectRank, &treasureRank);
@@ -1417,8 +1418,8 @@ void CCPlaceable::SaveToStruct(void *saveStruct)
     }
     if (blk->HasField(Gff4::FieldId::SavegameIsPlotGiver))
     {
-        *(unsigned char *)&saveStruct = isPlotGiver;
-        blk->SetUInt8(Gff4::FieldId::SavegameIsPlotGiver, &saveStruct);
+        *(unsigned char *)&scratch = isPlotGiver;
+        blk->SetUInt8(Gff4::FieldId::SavegameIsPlotGiver, &scratch);
     }
     inventory.Get()->SaveItemList(blk, Gff4::FieldId::SavegameItems);
     blk->SetInt32(Gff4::FieldId::SavegameTeamID, &teamId);
@@ -1428,8 +1429,8 @@ void CCPlaceable::SaveToStruct(void *saveStruct)
     }
     if (blk->HasField(Gff4::FieldId::SavegameObjectTrapDetected))
     {
-        *(unsigned char *)&saveStruct = trapDetected;
-        blk->SetUInt8(Gff4::FieldId::SavegameObjectTrapDetected, &saveStruct);
+        *(unsigned char *)&scratch = trapDetected;
+        blk->SetUInt8(Gff4::FieldId::SavegameObjectTrapDetected, &scratch);
     }
     if (blk->HasField(Gff4::FieldId::SavegameObjectDCDetectCheck))
     {
@@ -2853,7 +2854,7 @@ inline Messages::ClassInfo *CCPlaceable::GetClassInfo()
 }
 
 // FUNCTION: 0x00750EC0
-void *Store::GetItemContainer()
+ItemPossessor *Store::GetItemContainer()
 {
     return static_cast<ItemPossessor *>(this);
 }

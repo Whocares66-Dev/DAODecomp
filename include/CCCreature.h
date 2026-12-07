@@ -192,11 +192,11 @@ class CCCreature : public CCObject, public ItemPossessor
     {
         return this;
     }
-    virtual void *GetItemContainer()
+    virtual ItemPossessor *GetItemContainer()
     {
         return static_cast<ItemPossessor *>(this);
     }
-    virtual void SaveToStruct(void *saveBlock);
+    virtual void SaveToStruct(Gff4::BlockRef *saveBlock);
     virtual int ReadFields(CResGFF *gff, unsigned int *gffStruct, unsigned int flags);
     virtual Math::Vector4f *GetStrikePoint(Math::Vector4f *out, int unused);
     virtual void OnPositionChanged(void *position, int flag);

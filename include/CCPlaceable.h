@@ -50,7 +50,7 @@ class CCPlaceable : public CCObject, public ItemPossessor
     virtual ~CCPlaceable();                 // 0x00751160 (scalar deleting 0x007515B0)
 
     // overrides of CCObject's slots (CCPlaceable's table 0x00B1C084)
-    virtual void SaveToStruct(void *saveStruct); // slot 21, 0x0074D600
+    virtual void SaveToStruct(Gff4::BlockRef *saveStruct); // slot 21, 0x0074D600
     virtual int ReadFields(CResGFF *gff, unsigned int *gffStruct,
                            unsigned int flags); // slot 23, 0x00750370
     virtual Math::Vector4f *GetStrikePoint(Math::Vector4f *out,
@@ -122,7 +122,7 @@ class CCPlaceable : public CCObject, public ItemPossessor
     {
         return this;
     }
-    virtual void *GetItemContainer() // CGameObject slot 13: 0x00750EC0 (folded with Store's and CCCreature's)
+    virtual ItemPossessor *GetItemContainer() // CGameObject slot 13: 0x00750EC0 (folded with Store's and CCCreature's)
     {
         return static_cast<ItemPossessor *>(this);
     }

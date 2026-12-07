@@ -53,7 +53,7 @@ class CCModule : public CGameObject, public CResIFO
     CCModule(ECBase::ECString name); // 0x00604410
     virtual ~CCModule();             // slot 0, 0x00604380
     virtual CCModule *AsModule();
-    virtual void GetDebugString(void *outString);
+    virtual void GetDebugString(ECBase::ECString *outString);
     // matched methods not in the vtable listing above (exact signatures)
     void CreateAreaList(ResRef *name);                               // 0x005FE170
     CCArea *CurrentArea();                                           // 0x005FE470

@@ -1069,7 +1069,7 @@ ItemPossessor *CClientExoApp::GetItemPossessorById(unsigned int id)
     unsigned char r = objectArray->GetGameObject(id, (int *)&obj);
     if (r == DAT_00B59409 && obj != 0)
     {
-        return static_cast<ItemPossessor *>(obj->GetItemContainer());
+        return obj->GetItemContainer();
     }
     return 0;
 }

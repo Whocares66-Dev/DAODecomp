@@ -1739,7 +1739,7 @@ CCObject *CCArea::GetCCObjectById(unsigned int objectId)
 }
 
 // FUNCTION: 0x0067AED0
-void CCArea::GetDebugString(void *outString)
+void CCArea::GetDebugString(ECBase::ECString *outString)
 {
 #pragma pack(push, 1)
     struct __declspec(align(1)) PodResRef
@@ -1748,7 +1748,7 @@ void CCArea::GetDebugString(void *outString)
         char last;
     };
 #pragma pack(pop)
-    ECBase::ECString *text = static_cast<ECBase::ECString *>(outString);
+    ECBase::ECString *text = outString;
     CGameObject::GetDebugString(text);
     PodResRef r = *reinterpret_cast<const PodResRef *>(&ref68);
     *text = (*text + L" ResRef:") + ECBase::ECString(reinterpret_cast<ResRef *>(&r)->ToCString());
@@ -4168,7 +4168,7 @@ int CCArea::ReadCreatureList(unsigned int *areStruct, Gff4::BlockRef *saveStruct
 
 template <class T>
 static __forceinline void WriteObjectList(Gff4::BlockRef &field, ECBase::ECDynArray<T *> &objects,
-                                          Gff4::Handle &current)
+                                          Gff4::BlockRef &current)
 {
     if (field.block)
     {
@@ -4176,7 +4176,7 @@ static __forceinline void WriteObjectList(Gff4::BlockRef &field, ECBase::ECDynAr
         for (unsigned i = 0; i < objects.InlineSize(); ++i)
         {
             Gff4::Handle item;
-            current = *static_cast<Gff4::Handle *>(field.GetStructListElement(&item, i));
+            current = *static_cast<Gff4::BlockRef *>(field.GetStructListElement(&item, i));
             if (current.block)
                 objects[i]->SaveToStruct(&current);
         }
@@ -4188,11 +4188,11 @@ void CCArea::WriteToSave()
 {
     ECBase::ECString name(GetResRef().ToCString());
     SaveGame *save = g_clientExoApp->saveGame;
-    Gff4::Handle current;
+    Gff4::BlockRef current;
     Gff4::BlockRef area = save->GetAreaStruct(name, false);
     current.block = 0;
     current.blockOffset = 0;
-    current.typeWord = 0;
+    current.offset = 0;
     if (area.block)
     {
         SEffectsHolder::WriteToSave(&area);
@@ -4272,7 +4272,7 @@ void CCArea::WriteToSave()
                     Gff4::BlockRef &ref = reinterpret_cast<Gff4::BlockRef &>(generic);
                     ref.NewStructBlock(triggerObjects[i]->GetDataClass());
                     Gff4::Handle item;
-                    current = *ref.ResolveStruct(&item);
+                    current = *static_cast<Gff4::BlockRef *>(static_cast<void *>(ref.ResolveStruct(&item)));
                     if (current.block)
                         triggerObjects[i]->SaveToStruct(&current);
                 }

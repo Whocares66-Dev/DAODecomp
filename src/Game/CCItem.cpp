@@ -794,9 +794,9 @@ void *CCItem::GetModelObject()
 }
 
 // FUNCTION: 0x00754020
-void CCItem::SaveToStruct(void *saveBlock)
+void CCItem::SaveToStruct(Gff4::BlockRef *saveBlock)
 {
-    Gff4::BlockRef *block = static_cast<Gff4::BlockRef *>(saveBlock);
+    Gff4::BlockRef *block = saveBlock;
     if (!block->block)
         return;
     CCObject::SaveToStruct(block);

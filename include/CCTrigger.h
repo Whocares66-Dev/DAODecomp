@@ -24,7 +24,7 @@ class CCTrigger : public CCObject
     CCTrigger();          // 0x0079B0B0
     virtual ~CCTrigger(); // 0x0079ADD0 (deleting: 0x0079B070)
     // CCObject's slots CCTrigger overrides
-    virtual void SaveToStruct(void *saveBlock); // slot 21, 0x00799E10
+    virtual void SaveToStruct(Gff4::BlockRef *saveBlock); // slot 21, 0x00799E10
     virtual int ReadFields(CResGFF *gff, unsigned int *gffStruct,
                            unsigned int flags);   // slot 23, 0x007993C0
     virtual int LoadFromStruct(void *saveStruct); // slot 34, 0x0079A7E0

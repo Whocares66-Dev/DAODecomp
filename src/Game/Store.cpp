@@ -351,9 +351,9 @@ ItemLocation *Store::GetItemLocation()
 }
 
 // FUNCTION: 0x007EB510
-void Store::SaveToStruct(void *saveBlock)
+void Store::SaveToStruct(Gff4::BlockRef *saveBlock)
 {
-    Gff4::BlockRef *block = (Gff4::BlockRef *)saveBlock;
+    Gff4::BlockRef *block = saveBlock;
     if (block->block != 0)
     {
         CCObject::SaveToStruct(block);

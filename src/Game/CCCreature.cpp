@@ -9666,9 +9666,9 @@ static __forceinline void WriteByte(Gff4::BlockRef &block, unsigned field, unsig
 }
 
 // FUNCTION: 0x006B2470
-void CCCreature::SaveToStruct(void *saveBlock)
+void CCCreature::SaveToStruct(Gff4::BlockRef *saveBlock)
 {
-    Gff4::BlockRef &block = *static_cast<Gff4::BlockRef *>(saveBlock);
+    Gff4::BlockRef &block = *saveBlock;
     if (!block.block)
         return;
     CCObject::SaveToStruct(&block);
