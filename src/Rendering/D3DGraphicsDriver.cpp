@@ -1,4 +1,4 @@
-// The original translation unit of the object 0x008681B0..0x0086CCA0 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x00867F80..0x0086CCA0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
 // FLAGS: /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR /IC:/toolchains/dxsdk-nov2007/x/Include
@@ -122,6 +122,44 @@ __forceinline unsigned ConvertUsage(unsigned f)
     a = a << 1;
     a = a << 1;
     return a | ((f >> 3) & 1);
+}
+
+// From
+// src/Rendering/0x00867FB0_D3DDriver_D3DGraphicsCapabilitiesDriver_D3DGraphicsCapabilitiesDriver.cpp
+// The base destructor, emitted here as the out-of-line copy the constructor's and destructor's unwind
+// funclets jump to.
+// FUNCTION: 0x00867F80 Graphics::GraphicsCapabilitiesDriver::~GraphicsCapabilitiesDriver
+
+// FUNCTION: 0x00867FB0
+D3DDriver::D3DGraphicsCapabilitiesDriver::D3DGraphicsCapabilitiesDriver(D3DGraphicsDriver *driver)
+    : D3DResetable(driver)
+{
+    capsInitialized = 0;
+}
+
+// FUNCTION: 0x00868040
+void D3DDriver::D3DResetable::ReleaseForReset(int unused)
+{
+    OnDeviceLost(unused);
+}
+
+// From src/Rendering/0x00868050_D3DDriver_D3DResetable_IsLost.cpp
+// FUNCTION: 0x00868050
+bool D3DDriver::D3DResetable::IsLost()
+{
+    return lost;
+}
+
+// From
+// src/Rendering/0x00868060_D3DDriver_D3DGraphicsCapabilitiesDriver_D3DGraphicsCapabilitiesDriver.cpp
+// FUNCTION: 0x00868060
+D3DDriver::D3DGraphicsCapabilitiesDriver::~D3DGraphicsCapabilitiesDriver()
+{
+}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void D3DDriver::D3DGraphicsCapabilitiesDriver::OnDeviceLost(int)
+{
 }
 
 // The base driver's destructor and LoadMeshFromXFile are inline in GraphicsDriver.h: the constructor's inlined base

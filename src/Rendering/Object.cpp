@@ -182,6 +182,15 @@ template <> inline __declspec(noinline) void std::vector<GraphicsStructures::Obj
 }
 
 // From
+// src/Physics/0x00542610_GraphicsStructures_PhysicsNodeFunctor_operator.cpp
+// FUNCTION: 0x00542610
+bool GraphicsStructures::PhysicsNodeFunctor::operator()(void *node)
+{
+    ObjectNode *n = static_cast<ObjectNode *>(node);
+    return n->GetPhysicsActor() != 0;
+}
+
+// From
 // src/Rendering/0x00542630_GraphicsStructures_RemoteMaterial_GetChannelField.cpp
 // FUNCTION: 0x00542630
 void *GraphicsStructures::RemoteMaterial::GetChannelField(int id)

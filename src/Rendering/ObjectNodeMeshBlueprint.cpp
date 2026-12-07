@@ -35,6 +35,24 @@ template <> __forceinline ECBase::ECDynArray<void *>::~ECDynArray()
 namespace GraphicsStructures
 {
 
+// From src/Rendering/0x0057CB20_GraphicsStructures_ObjectNodeMesh_Construct.cpp
+// FUNCTION: 0x0057CB20
+void *ObjectNodeMesh::Construct(void *where, void *owner, void *blueprint)
+{
+    return new (where) ObjectNodeMesh(owner, blueprint);
+}
+
+// FUNCTION: 0x0057CB80
+void *ObjectNodeVFXMesh::Construct(void *where, void *owner, void *blueprint)
+{
+    return new (where) ObjectNodeVFXMesh(owner, blueprint);
+}
+
+// FUNCTION: 0x0057CBE0
+ByteBuffer::ByteBuffer(size_t size) : ByteArray(size)
+{
+}
+
 static __forceinline void CollectTextureFootprint(Multithreading::SynchSafePointer<void> &texture, void *collector)
 {
     if (texture.IsValid())

@@ -10,6 +10,12 @@
 #include "Graphics/MemoryFootprintTally.h"
 #include "CCObject.h"
 #include "GraphicsStructures/SpawnVolumeMesh.h"
+#include "GraphicsStructures/TriangleIndices16.h"
+
+// FUNCTION: 0x00ACE770 `dynamic initializer for 'ECBase::ECDynArray<GraphicsStructures::TriangleIndices16>::s_default''
+template <>
+__declspec(selectany) GraphicsStructures::TriangleIndices16
+    ECBase::ECDynArray<GraphicsStructures::TriangleIndices16>::s_default = GraphicsStructures::TriangleIndices16();
 
 extern const int DAT_00AF7EA0;
 
@@ -135,6 +141,14 @@ void GraphicsStructures::ObjectNodeEmitterBlueprint::CollectResourceFootprint(vo
         meshParticleModel->CollectResourceFootprint(tally);
     }
     tally->flags = saved;
+}
+
+// From
+// src/Rendering/0x00560490_GraphicsStructures_SpawnVolumeMesh_GetTriangle.cpp
+// FUNCTION: 0x00560490
+GraphicsStructures::TriangleIndices16 *GraphicsStructures::SpawnVolumeMesh::GetTriangle(unsigned int index)
+{
+    return &tris[index];
 }
 
 // FUNCTION: 0x005604D0

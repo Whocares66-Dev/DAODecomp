@@ -8,7 +8,6 @@
 #include "VC8StringOperations.h"
 #include "GraphicsStructures/PHYToBlueprintBuilder.h"
 #include "GraphicsStructures/Object.h"
-#include "GraphicsStructures/ObjectNodeUsePoint.h"
 #include "Physics/ShapePrototype.h"
 #include "Physics/BoxShapePrototype.h"
 #include "Physics/CapsuleShapePrototype.h"
@@ -1257,10 +1256,4 @@ void GraphicsStructures::PHYToBlueprintBuilder::BeginRoot(void *wideName)
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void GraphicsStructures::PHYToBlueprintBuilder::SetShapeFadeable(bool)
 {
-}
-
-// FUNCTION: 0x005B0560
-int GraphicsStructures::ObjectNodeUsePoint::GetKind()
-{
-    return 15;
 }
