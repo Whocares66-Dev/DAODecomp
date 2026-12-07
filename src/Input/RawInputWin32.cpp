@@ -31,7 +31,7 @@ struct AxisTemps
     InputWord s;
 };
 
-__forceinline const unsigned int *AxisWord(AxisTemps &t, unsigned int axis)
+inline const unsigned int *AxisWord(AxisTemps &t, unsigned int axis)
 {
     t.w.MakeAxis(&axis);
     return (const unsigned int *)t.s.CopyDword(&t.w.value);
@@ -43,14 +43,14 @@ __forceinline const unsigned int *AxisWord(AxisTemps &t, unsigned int axis)
     else                                                                                                               \
         a->SetBool(false);
 
-__forceinline void AppendRelease(ECBase::ECDynArray<ECInput::Event> *out, const ECInput::Event &value)
+inline void AppendRelease(ECBase::ECDynArray<ECInput::Event> *out, const ECInput::Event &value)
 {
     out->push_back(value);
 }
 
 using namespace ECInput;
 
-__forceinline void AppendEvent(ECBase::ECDynArray<Event> *events, const Event &event)
+inline void AppendEvent(ECBase::ECDynArray<Event> *events, const Event &event)
 {
     events->push_back(event);
 }
@@ -82,7 +82,7 @@ extern "C" const _DIDATAFORMAT c_dfDIKeyboard;
 
 extern "C" const _DIDATAFORMAT c_dfDIMouse2;
 
-__forceinline Eclipse::IPlatform *GameWindow(const EclipseGame *game)
+inline Eclipse::IPlatform *GameWindow(const EclipseGame *game)
 {
     return game->platform;
 }
