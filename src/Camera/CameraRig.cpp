@@ -649,7 +649,8 @@ bool CameraRig::UpdateOrbit(float dt, CameraRigBehaviour *record)
     {
         targetSpherical.y = newYaw;
     }
-    const Math::Vector4f *finalOffset = Vector3::FromSpherical(&delta, targetSpherical.x, targetSpherical.y, targetSpherical.z);
+    const Math::Vector4f *finalOffset = static_cast<const Math::Vector4f *>(
+        Vector3::FromSpherical(&delta, targetSpherical.x, targetSpherical.y, targetSpherical.z));
     _mm_store_ps(&rawPosition.x, _mm_add_ps(_mm_load_ps(&finalOffset->x), centre.v));
     measuredYaw = newMeasuredYaw;
     yaw = newYaw;
