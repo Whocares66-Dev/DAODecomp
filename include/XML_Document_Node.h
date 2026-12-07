@@ -10,10 +10,10 @@ class XML_Document_Node : public XMLParser3000::XMLNodeBuilder
   public:
     XML_Document_Node();
     virtual ~XML_Document_Node();
-    virtual void ReadAttributes(AttrList *);
-    virtual void *StartChildElement(const wchar_t *, AttrList *);
+    virtual void ReadAttributes(void *);
+    virtual void *StartChildElement(const wchar_t *, void *);
     virtual bool EndChildElement(const wchar_t *, XMLParser3000::XMLNodeBuilder *, bool *);
-    virtual void AppendText(wchar_t *, int);
+    virtual void AppendText(void *, int);
     void AppendText(const wchar_t *, unsigned int);
     void *StartChildElement(wchar_t *, void *);
     void *GetName(void *);
