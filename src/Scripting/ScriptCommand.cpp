@@ -1247,7 +1247,7 @@ struct ECObject
 
 void ForScript_PreloadCharGen();
 
-Renderer::FrameBufferEffects *g_currentFrameBufferEffects;
+extern Renderer::FrameBufferEffects *g_currentFrameBufferEffects;
 
 extern CRules *g_rules;
 

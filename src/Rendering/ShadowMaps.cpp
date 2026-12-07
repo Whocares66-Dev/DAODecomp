@@ -69,7 +69,7 @@ Renderer::IPartitionUmbraCommander *g_pIPartitionUmbraCommander;
 
 extern int g_graphicsDetailLevel;
 
-extern float g_shadowRangeOverrideSq;
+float g_shadowRangeOverrideSq = -1.0f;
 
 extern ECBase::ECString g_emptyString;
 
@@ -158,7 +158,7 @@ ShaderBuffer s_shaderBuffer;
 
 } // namespace Renderer
 
-bool g_shadowPartitionActive;
+extern bool g_shadowPartitionActive;
 
 namespace Math
 {

@@ -686,7 +686,7 @@ template <class T> T *__fastcall VectorBackOrDefault(std::vector<T> *times);
 
 extern const unsigned int DAT_00AF0468;
 
-float g_shadowRangeOverrideSq = -1.0f;
+extern float g_shadowRangeOverrideSq;
 
 using ECBase::ECString;
 

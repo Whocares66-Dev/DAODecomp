@@ -103,7 +103,7 @@ void __cdecl SetMultisampleRequest(int level);
 
 }
 
-bool g_useVSync;
+extern bool g_useVSync;
 
 static __forceinline bool IsDifferent(const ECBase::ECString &value, const ECBase::ECString &other)
 {

@@ -88,6 +88,7 @@ void *Renderer::FrameBufferEffects::s_fullScreenQuadVertexBuffer;
 float Renderer::g_effectDeltaTime;
 unsigned char Renderer::g_readCinematicsElements;
 unsigned char Renderer::FrameBufferEffects::s_started;
+Renderer::FrameBufferEffects *g_currentFrameBufferEffects;
 bool g_frameEffectsEnabled;
 static unsigned char s_keepOverrideQuad;
 void *Renderer::FrameBufferEffects::s_fullScreenQuad;

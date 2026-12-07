@@ -64,6 +64,7 @@ float g_treeLodFactor = 1.0f;
 int g_textureQuality = 1;
 
 // Non-COMDAT .bss globals (VC8 lays out file-scope .bss in reverse order -> GOG 0x00C1EB48..0x00C1EB51)
+bool g_useVSync;
 bool g_lowEndHardwareMode;
 unsigned int g_multisampleLimit;
 unsigned int g_multisampleRequest;

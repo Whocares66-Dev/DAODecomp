@@ -177,7 +177,7 @@ extern bool g_inUmbraDepthPass;
 
 extern unsigned char g_depthPassColorWrite;
 
-extern bool g_shadowPartitionActive;
+bool g_shadowPartitionActive;
 
 namespace Math
 {
