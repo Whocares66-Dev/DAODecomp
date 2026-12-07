@@ -1,3 +1,4 @@
+// FLAGS: /O1 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include <windows.h>
 
 namespace ATL
@@ -6,8 +7,6 @@ typedef UINT(WINAPI *ACPFunction)();
 
 extern ACPFunction g_pfnGetConversionACP;
 
-#pragma optimize("sy", on)
-#pragma optimize("y", off)
 // Retrieves the current thread's ANSI code page, falling back to the system
 // code page.
 // From src/ThirdParty_ATL/0x00908DE8_FUN_00908DE8.cpp
@@ -38,9 +37,6 @@ UINT WINAPI FUN_00908E4D()
     return CP_THREAD_ACP;
 }
 
-#pragma optimize("", on)
-#pragma optimize("sy", on)
-#pragma optimize("y", off)
 // From src/ThirdParty_ATL/0x00908E51_ATL__AtlGetThreadACPThunk.cpp
 // FUNCTION: 0x00908E51
 UINT WINAPI _AtlGetThreadACPThunk()
@@ -55,7 +51,6 @@ UINT WINAPI _AtlGetThreadACPThunk()
 }
 
 } // namespace ATL
-#pragma optimize("", on)
 
 // The code-page getter the conversion helpers call: the thunk picks the platform's variant on first use.
 ATL::ACPFunction ATL::g_pfnGetConversionACP = ATL::_AtlGetThreadACPThunk;

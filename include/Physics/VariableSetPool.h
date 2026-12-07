@@ -27,6 +27,9 @@
 //   read ECDynArray<void*>::s_default).
 #include "ECBase/ECDynArray.h"
 #include "Multithreading/Mutex.h"
+#include "Multithreading/ScopedLock.h"
+#include "ECBase/ECDynArrayOps.h"
+#include <new>
 #include <stddef.h>
 
 namespace Physics
@@ -55,4 +58,116 @@ template <class T> class VariableSetPool
     unsigned int count;                // +0x20
     Multithreading::Mutex mutex;       // +0x24
 };
+
+template <class T> void VariableSetPool<T>::Release(T **item)
+{
+    Multithreading::ScopedLock lock(&mutex, false);
+    lock.Lock(-1);
+    unsigned int index = items.IndexOf(*item);
+    if (index == 0xffffffff)
+        return;
+    if (index >= count)
+        return;
+    (*item)->~T();
+    --count;
+    items[index] = items[count];
+    items[count] = *item;
+    *item = 0;
+}
+
+template <class T> void VariableSetPool<T>::ReleaseAll()
+{
+    unsigned int i = 0;
+    if (count > 0)
+    {
+        do
+        {
+            T **item = i < items.InlineSize() ? items.RawFirst() + i : &ECBase::ECDynArray<T *>::s_default;
+            Release(item);
+            ++i;
+        } while (i < count);
+    }
+    count = 0;
+}
+
+template <class T> VariableSetPool<T>::~VariableSetPool()
+{
+    ReleaseAll();
+    for (unsigned int i = 0; i < blocks.size(); ++i)
+    {
+        ::operator delete(blocks[i]);
+    }
+}
+
+template <class T> bool VariableSetPool<T>::Grow(unsigned int count)
+{
+    unsigned int n = count;
+    if (count <= 1)
+    {
+        n = 1;
+    }
+    T *p = static_cast<T *>(::operator new(n * sizeof(T)));
+    if (p == 0)
+    {
+        return false;
+    }
+    blocks.push_back(p);
+    unsigned int used = items.InlineSize();
+    items.resize(used + n);
+    for (unsigned int i = 0; i < n; ++i)
+    {
+        items[used + i] = &p[i];
+    }
+    return true;
+}
+
+template <class T> T *VariableSetPool<T>::Allocate()
+{
+    T *result = 0;
+    Multithreading::ScopedLock lock(&mutex, false);
+    if (lock.Lock(-1))
+    {
+        unsigned int size = items.InlineSize();
+        unsigned int idx = count;
+        if (idx < size)
+        {
+            count = idx + 1;
+            result = items[idx];
+        }
+        else
+        {
+            if (size <= 1)
+            {
+                size = 1;
+            }
+            if (Grow(size))
+            {
+                idx = count;
+                count = idx + 1;
+                result = *static_cast<T **>(items.At(idx));
+            }
+        }
+        lock.Unlock();
+    }
+    return result;
+}
+
+template <class T> T *VariableSetPool<T>::Acquire()
+{
+    T *p = Allocate();
+    if (p != 0)
+    {
+        new (p) T();
+    }
+    return p;
+}
+
+template <class T>
+VariableSetPool<T>::VariableSetPool(unsigned int capacity) : blocks(0), items(0), count(0), mutex(false, 0)
+{
+    if (capacity > 0)
+    {
+        Grow(capacity);
+    }
+}
 } // namespace Physics

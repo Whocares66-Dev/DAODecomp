@@ -2,7 +2,6 @@
 #include "GUI/GUITooltips.h"
 #include "SmartData/TokenManager.h"
 
-template <> __declspec(noalias) SmartData::Attribute<float>::Attribute(const float &) throw();
 
 // FUNCTION: 0x007252B0
 GUI::GUITooltips::~GUITooltips()

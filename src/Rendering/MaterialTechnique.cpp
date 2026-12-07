@@ -1,8 +1,4 @@
-// The original translation unit of the object 0x00506E40..0x00507270 (tools/tu_map.py), functions in exe order
-// (tools/tu_restore.py).
-
-// The original translation unit of the object 0x00506E40..0x00507270 (tools/tu_map.py), functions in exe order
-// (tools/tu_restore.py).
+// MaterialTechnique starts at 0x00506E30 with IsValid.
 
 #include "PCH/GraphicsPCH.h"
 #include <string>
@@ -39,6 +35,18 @@ typedef char StdOffset0_flag18[offsetof(StdLayoutClass0, flag18) == 0x18 ? 1 : -
 typedef char StdOffset0_unk1C[offsetof(StdLayoutClass0, unk1C) == 0x1C ? 1 : -1];
 
 } // namespace
+
+// FUNCTION: 0x00506E30
+bool Graphics::MaterialTechnique::IsValid()
+{
+    return isValid;
+}
+
+// folded in the exe with Stub::GetAddress_0x4 (0x006EF100)
+std::wstring *Graphics::MaterialTechnique::GetName()
+{
+    return &name;
+}
 
 // From src/Rendering/0x00506E40_Graphics_MaterialTechnique_ValidatePasses.cpp
 // FUNCTION: 0x00506E40

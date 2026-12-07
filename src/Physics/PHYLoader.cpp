@@ -19,10 +19,7 @@ extern "C" int __cdecl _wcsicmp(const wchar_t *string1, const wchar_t *string2);
 
 typedef stdext::hash_map<ECBase::ECString, GraphicsStructures::Morph::NodeInfo> MorphNodeMap;
 
-template <> GraphicsStructures::Morph::NodeInfo &MorphNodeMap::operator[](const ECBase::ECString &);
-
 typedef stdext::hash_map<ECBase::ECString, ECBase::ECString, ECBase::ECHashParams<ECBase::ECString> > PhyAttrMap;
-template <> ECBase::ECString &PhyAttrMap::operator[](const ECBase::ECString &);
 
 extern ECBase::ECString g_morphNameAttribute;
 
