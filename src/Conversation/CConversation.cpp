@@ -654,11 +654,11 @@ int Conversation::GetLineActionScriptParameter(unsigned int line)
 // FUNCTION: 0x007EFC30
 bool Conversation::LineHasCut(int line)
 {
-    int local20[4];
+    Gff4::GenericRef local20;
     int local10[4];
-    void *v = static_cast<Gff4::StructReader *>(GetLine(local10, line))
-                  ->GetValueRefById(local20, Gff4::FieldId::ConversationLineCut);
-    return static_cast<Gff4::ValueRef *>(v)->offset != -1;
+    Gff4::GenericRef *v = static_cast<Gff4::StructReader *>(GetLine(local10, line))
+                              ->GetValueRefById(&local20, Gff4::FieldId::ConversationLineCut);
+    return v->a != 0xFFFFFFFF;
 }
 
 // From src/Conversation/0x007EFC70_Conversation_IsLineSkip.cpp
@@ -680,15 +680,14 @@ void Conversation::GetLineCut(Gff4::StructReader *out, unsigned int line)
 {
     struct Bufs
     {
-        int valueOut[4];
+        Gff4::GenericRef valueOut;
         Gff4::TemplateView lineOut;
     } b;
     Gff4::StructReader sr;
     Gff4::TemplateView *lineOut = &b.lineOut;
-    int *valueOut = b.valueOut;
-    const Gff4::GenericRef *value =
-        static_cast<Gff4::GenericRef *>(static_cast<Gff4::StructReader *>(GetLine(lineOut, line))
-                                            ->GetValueRefById(valueOut, Gff4::FieldId::ConversationLineCut));
+    Gff4::GenericRef *valueOut = &b.valueOut;
+    const Gff4::GenericRef *value = static_cast<Gff4::StructReader *>(GetLine(lineOut, line))
+                                        ->GetValueRefById(valueOut, Gff4::FieldId::ConversationLineCut);
     ReadCutStruct(value, sr);
     if (sr.dataPtr != 0)
     {
@@ -712,10 +711,14 @@ void Conversation::GetLineCut(Gff4::StructReader *out, unsigned int line)
 const wchar_t *Conversation::GetLineCutResRef(unsigned int line)
 {
     Gff4::StructReader sr;
-    PlotTemps bufs;
+    struct
+    {
+        Gff4::GenericRef local20;
+        Gff4::TemplateView local10;
+    } bufs;
     const Gff4::GenericRef *value =
-        static_cast<Gff4::GenericRef *>(static_cast<Gff4::StructReader *>(GetLine(&bufs.local10, line))
-                                            ->GetValueRefById(&bufs.local20, Gff4::FieldId::ConversationLineCut));
+        static_cast<Gff4::StructReader *>(GetLine(&bufs.local10, line))
+            ->GetValueRefById(&bufs.local20, Gff4::FieldId::ConversationLineCut);
     ReadCutStruct(value, sr);
     if (sr.dataPtr != 0)
     {
@@ -807,12 +810,12 @@ int Conversation::GetLineActiveValueTag(unsigned int line, unsigned int index)
 int Conversation::GetLineCount()
 {
     Gff4::StructReader root;
-    int tmp[3];
+    Gff4::ListPtr tmp;
     dlgImage.GetRootStructReader(&root);
-    int *p = static_cast<int *>(root.GetListPtrById(tmp, Gff4::FieldId::ConversationLineList));
-    if (*p != 0)
+    Gff4::ListPtr *p = root.GetListPtrById(&tmp, Gff4::FieldId::ConversationLineList);
+    if (p->list != 0)
     {
-        return *(int *)*p;
+        return *p->list;
     }
     return 0;
 }
@@ -1667,9 +1670,8 @@ static __forceinline unsigned int LineValue(Gff4::ImageView &image, unsigned int
 {
     Gff4::StructReader reader;
     Gff4::GenericRef value;
-    return static_cast<Gff4::GenericRef *>(
-               static_cast<Gff4::StructReader *>(AsConversationView(&image)->GetLine(&reader, line))
-                   ->GetValueRefById(&value, id))
+    return static_cast<Gff4::StructReader *>(AsConversationView(&image)->GetLine(&reader, line))
+        ->GetValueRefById(&value, id)
         ->a;
 }
 
@@ -1903,12 +1905,15 @@ bool Conversation::Start()
         {
             struct
             {
-                Gff4::TemplateView tmp;
+                union {
+                    Gff4::TemplateView tmp;
+                    Gff4::ListPtr list;
+                };
                 Gff4::StructReader root;
             } b;
             image->GetRootStructReader(&b.root);
-            int *p = static_cast<int *>(b.root.GetListPtrById(&b.tmp, Gff4::FieldId::ConversationLineList));
-            unsigned int *head = *(unsigned int **)p;
+            Gff4::ListPtr *p = b.root.GetListPtrById(&b.list, Gff4::FieldId::ConversationLineList);
+            const unsigned int *head = p->list;
             unsigned int count = head ? *head : 0;
             unsigned int i = 0;
             if (i < count)
