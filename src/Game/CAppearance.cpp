@@ -124,8 +124,6 @@ static __forceinline void SetEmptyHeraldry(AnimBase *sink, const ECBase::ECStrin
 
 #include "GraphicsStructures/StreamDataXMLBuilder.h"
 
-template <> std::wistream &std::wistream::get(wchar_t &ch);
-
 namespace Math
 {
 unsigned short *__cdecl FloatsToHalfFloats(unsigned short *, const float *, unsigned int);
