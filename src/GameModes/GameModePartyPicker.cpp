@@ -12,6 +12,9 @@ Vector3 g_partyPickerMouseOverTint;
 
 #include "CCVisualEffect.h"
 #include "SmartData/Attribute.h"
+
+template <> void std::vector<unsigned int>::resize(size_type);
+template <> ECBase::ECDynArray<unsigned int>::ECDynArray(unsigned int);
 #include "VisualEffectParams.h"
 #include "SubmitPartyChangesMessage.h"
 #include "ECBase/ECString.h"
@@ -23,6 +26,8 @@ Vector3 g_partyPickerMouseOverTint;
 #include "CCParty.h"
 #include "GdaTables.h"
 #include "CCWayPoint.h"
+template <> ECBase::ECDynArray<CCWayPoint *>::ECDynArray(unsigned int);
+template <> void ECBase::ECDynArray<CCWayPoint *>::Clear(bool);
 #include "CCModule.h"
 #include "CRules.h"
 #include "CCArea.h"
@@ -96,9 +101,6 @@ class StagePlaceArgs : public VisualEffectParams
 
 #include "Messages/DataStream.h"
 
-// Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
-template __declspec(noinline) void std::vector<unsigned int>::resize(size_type);
-
 template <class T> template <class Pred> void ECBase::ECDynArray<T>::Sort(const Pred &pred)
 {
     std::sort(this->begin(), this->end(), pred);
@@ -162,6 +164,8 @@ inline unsigned int &ObjIdAt(ECBase::ECDynArray<unsigned int> &a, unsigned int n
 }
 
 extern CClientExoApp *g_clientExoApp;
+
+// FUNCTION: 0x00403C70 SmartData::Attribute<ECBase::ECDynArray<unsigned int>,ObjectIDArrayMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetValueAddressForChange
 
 // FUNCTION: 0x00765360
 GameModePartyPicker::StageEntry::StageEntry()
@@ -1007,6 +1011,79 @@ void GameModePartyPicker::SetStageCamera()
     cameraRig->SetOrientation(&q, 0.0f, false);
 }
 
+// FUNCTION: 0x00769750
+void GameModePartyPicker::RegisterMessageHandlers()
+{
+    GameModePartyPicker *self = (GameModePartyPicker *)MessageRegistry::Get();
+    self->RegisterHandler_SelectPartyMemberUnderCursorMessage();
+    self = (GameModePartyPicker *)MessageRegistry::Get();
+    self->RegisterHandler_SubmitPartyChangesMessage();
+    self = (GameModePartyPicker *)MessageRegistry::Get();
+    self->RegisterHandler_ExitPartyPickerMessage();
+    self = (GameModePartyPicker *)MessageRegistry::Get();
+    self->RegisterHandler_PanCameraLeftMessage();
+    self = (GameModePartyPicker *)MessageRegistry::Get();
+    self->RegisterHandler_PanCameraRightMessage();
+    self = (GameModePartyPicker *)MessageRegistry::Get();
+    self->RegisterHandler_UnselectPartyMemberMessage();
+    self = (GameModePartyPicker *)MessageRegistry::Get();
+    self->RegisterHandler_ClearPartyPickerMessage();
+}
+
+// From
+// src/GameModes/0x00768C10_GameModePartyPicker_RegisterHandler_SelectPartyMemberUnderCursorMessage.cpp
+typedef Messages::Private::MemberFunctionMessageHandler<GameModePartyPicker, SelectPartyMemberUnderCursorMessage,
+                                                        &GameModePartyPicker::HandleMessage>
+    Handler_0x00768C10;
+
+template <> inline Handler_0x00768C10::MemberFunctionMessageHandler()
+{
+    SetHandlerFn(&GameModePartyPicker::HandleMessage_SelectPartyMemberUnderCursorMessage);
+}
+
+// FUNCTION: 0x00768C10
+void GameModePartyPicker::RegisterHandler_SelectPartyMemberUnderCursorMessage()
+{
+    Handler_0x00768C10 *h = new Handler_0x00768C10();
+    if ((SelectPartyMemberUnderCursorMessage::GetType::s_guard & 1) == 0)
+    {
+        SelectPartyMemberUnderCursorMessage::GetType::s_guard =
+            SelectPartyMemberUnderCursorMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        SelectPartyMemberUnderCursorMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &SelectPartyMemberUnderCursorMessage::s_classInfo, h);
+}
+
+// FUNCTION: 0x00768AE0
+bool GameModePartyPicker::HandleMessage_SelectPartyMemberUnderCursorMessage(void *msg)
+{
+    if (showing || leaving)
+        return true;
+    if (g_clientExoApp->GetParty()->partyPickerGuiStatus.Get() != 2)
+        return true;
+    if (g_clientExoApp->guiSystem->MouseOverInterface())
+        return true;
+    StageEntry *entry = PickEntryUnderCursor();
+    if (entry == 0 || entry->isLeader)
+        return true;
+    switch (entry->state)
+    {
+    case 1:
+        DeselectEntry(entry);
+        break;
+    case 2:
+        SelectEntry(entry);
+        break;
+    }
+    RedrawMouseOverTint(entry);
+    return true;
+}
+
 // FUNCTION: 0x007675B0
 GameModePartyPicker::StageEntry *GameModePartyPicker::PickEntryUnderCursor()
 {
@@ -1232,80 +1309,7 @@ void GameModePartyPicker::RegisterHandler_ClearPartyPickerMessage()
     ((MessageRegistry *)this)->Register(StaticClassInfo(), &ClearPartyPickerMessage::s_classInfo, h);
 }
 
-// FUNCTION: 0x00768AE0
-bool GameModePartyPicker::HandleMessage_SelectPartyMemberUnderCursorMessage(void *msg)
-{
-    if (showing || leaving)
-        return true;
-    if (g_clientExoApp->GetParty()->partyPickerGuiStatus.Get() != 2)
-        return true;
-    if (g_clientExoApp->guiSystem->MouseOverInterface())
-        return true;
-    StageEntry *entry = PickEntryUnderCursor();
-    if (entry == 0 || entry->isLeader)
-        return true;
-    switch (entry->state)
-    {
-    case 1:
-        DeselectEntry(entry);
-        break;
-    case 2:
-        SelectEntry(entry);
-        break;
-    }
-    RedrawMouseOverTint(entry);
-    return true;
-}
-
 // FUNCTION: 0x00768B80 ECBase::ECDynArray<SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>>::IndexOf
-
-// From
-// src/GameModes/0x00768C10_GameModePartyPicker_RegisterHandler_SelectPartyMemberUnderCursorMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GameModePartyPicker, SelectPartyMemberUnderCursorMessage,
-                                                        &GameModePartyPicker::HandleMessage>
-    Handler_0x00768C10;
-
-template <> inline Handler_0x00768C10::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GameModePartyPicker::HandleMessage_SelectPartyMemberUnderCursorMessage);
-}
-
-// FUNCTION: 0x00768C10
-void GameModePartyPicker::RegisterHandler_SelectPartyMemberUnderCursorMessage()
-{
-    Handler_0x00768C10 *h = new Handler_0x00768C10();
-    if ((SelectPartyMemberUnderCursorMessage::GetType::s_guard & 1) == 0)
-    {
-        SelectPartyMemberUnderCursorMessage::GetType::s_guard =
-            SelectPartyMemberUnderCursorMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        SelectPartyMemberUnderCursorMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &SelectPartyMemberUnderCursorMessage::s_classInfo, h);
-}
-
-// FUNCTION: 0x00769750
-void GameModePartyPicker::RegisterMessageHandlers()
-{
-    GameModePartyPicker *self = (GameModePartyPicker *)MessageRegistry::Get();
-    self->RegisterHandler_SelectPartyMemberUnderCursorMessage();
-    self = (GameModePartyPicker *)MessageRegistry::Get();
-    self->RegisterHandler_SubmitPartyChangesMessage();
-    self = (GameModePartyPicker *)MessageRegistry::Get();
-    self->RegisterHandler_ExitPartyPickerMessage();
-    self = (GameModePartyPicker *)MessageRegistry::Get();
-    self->RegisterHandler_PanCameraLeftMessage();
-    self = (GameModePartyPicker *)MessageRegistry::Get();
-    self->RegisterHandler_PanCameraRightMessage();
-    self = (GameModePartyPicker *)MessageRegistry::Get();
-    self->RegisterHandler_UnselectPartyMemberMessage();
-    self = (GameModePartyPicker *)MessageRegistry::Get();
-    self->RegisterHandler_ClearPartyPickerMessage();
-}
 
 // The token name is the caller's temporary, converted from the literal at the
 // call (no /GS buffer cookie, as the original): an inline helper taking const
@@ -1908,8 +1912,6 @@ MapWithDescriptor DAT_00c3752c((LocString()));
 // FUNCTION: 0x00AD29B0 `dynamic initializer for 'DAT_00c37564''
 // FUNCTION: 0x00AD7D30 `dynamic atexit destructor for 'DAT_00c37564''
 MapWithDescriptor DAT_00c37564((LocString()));
-
-// FUNCTION: 0x00403C70 SmartData::Attribute<ECBase::ECDynArray<unsigned int>,ObjectIDArrayMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetValueAddressForChange
 
 template <>
 inline bool SmartData::ArrayMemberIteratorImpl<

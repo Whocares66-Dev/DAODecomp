@@ -20,6 +20,8 @@ template <> void std::vector<unsigned int>::push_back(const unsigned int &);
 #include "IGUISystem.h"
 #include "MessageRegistry.h"
 #include "Messages/MessageFactoryRegistry.h"
+typedef stdext::hash_map<unsigned int, Messages::MessageFactoryEntry> ExploreMessageFactoryMap;
+template <> void ExploreMessageFactoryMap::_Mylist::_Incsize(ExploreMessageFactoryMap::_Mylist::size_type);
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #include "SmartData/TokenManager.h"
 #include "ECMemory/ECMemory.h"
@@ -83,6 +85,9 @@ template <> void std::vector<unsigned int>::push_back(const unsigned int &);
 #include "ECBase/ECList.h"
 #include "ECStack.h"
 #include "SmartData/Attribute.h"
+template <> SmartData::Attribute<int>::Attribute(const int &) throw();
+template <> SmartData::Attribute<bool>::Attribute(const bool &) throw();
+template <> SmartData::Attribute<unsigned int>::Attribute(const unsigned int &) throw();
 #include "SmartData/IAttribute.h"
 #include "SmartData/SmartObject.h"
 #include "Messages/GameMessage.h"
@@ -513,6 +518,13 @@ void SelectPartyMemberIndexMessage::Read(void *stream)
     Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
     input->ReadUInt16(&partyMemberIndex);
     input->ReadBool(&toggleSelection);
+}
+
+// From src/Messaging/0x0070BC90_SelectPartyMemberIndexMessage_Clone.cpp
+// FUNCTION: 0x0070BC90
+void *SelectPartyMemberIndexMessage::Clone()
+{
+    return new SelectPartyMemberIndexMessage(*this);
 }
 
 // FUNCTION: 0x0070AAD0
@@ -1202,13 +1214,6 @@ bool GameModeExplore::HandleMessage_PerformUseObjectMessage(const ::PerformUseOb
     static_cast<Orders *>(g_clientExoApp->gameModeController->field_0xAC)
         ->UseObject(messageRef.actorId, messageRef.targetId, (unsigned short)messageRef.actionType);
     return true;
-}
-
-// From src/Messaging/0x0070BC90_SelectPartyMemberIndexMessage_Clone.cpp
-// FUNCTION: 0x0070BC90
-void *SelectPartyMemberIndexMessage::Clone()
-{
-    return new SelectPartyMemberIndexMessage(*this);
 }
 
 // From src/Messaging/0x0070BD00_SelectPartyMemberIndexMessage_GetName.cpp

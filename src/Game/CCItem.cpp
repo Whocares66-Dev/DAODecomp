@@ -2,6 +2,23 @@
 // (tools/tu_restore.py).
 
 #include <limits>
+#include "ECBase/ECDynArray.h"
+#include "SmartData/Attribute.h"
+template <> SmartData::Attribute<int>::Attribute(const int &) throw();
+template <> SmartData::Attribute<int>::~Attribute();
+template <> SmartData::Attribute<bool>::Attribute(const bool &) throw();
+template <> SmartData::Attribute<bool>::~Attribute();
+template <> SmartData::Attribute<unsigned int>::Attribute(const unsigned int &) throw();
+template <> SmartData::Attribute<unsigned int>::~Attribute();
+template <> SmartData::Attribute<ECBase::ECString>::Attribute(const ECBase::ECString &);
+template <> SmartData::Attribute<ECBase::ECString>::~Attribute();
+template <> void *ECBase::ECDynArray<unsigned int>::At(unsigned int);
+template <> void ECBase::ECDynArray<unsigned int>::Clear(bool);
+template <> ECBase::ECDynArray<unsigned int>::ECDynArray(unsigned int);
+template <> void std::vector<unsigned int>::push_back(const unsigned int &);
+template <> void *ECBase::ECDynArray<int>::At(unsigned int);
+template <> void ECBase::ECDynArray<int>::Clear(bool);
+template <> ECBase::ECDynArray<int>::ECDynArray(unsigned int);
 #include "CCItem.h"
 #include "CCModule.h"
 #include "CCParty.h"
@@ -244,6 +261,8 @@ static inline void AssignTemplateLocString(LocString &d, const LocString &s)
     d.hasText = s.hasText;
     d.isLiteral = s.isLiteral;
 }
+
+// FUNCTION: 0x00610060 ECBase::ECDynArray<unsigned int>::Resize
 
 // FUNCTION: 0x00752B10
 void CCItem::SetBaseItem(unsigned short baseItem)
@@ -1459,8 +1478,6 @@ void PropertyArrayReserve::ReserveIfLarger(unsigned int count)
         reserve(count);
     }
 }
-
-// FUNCTION: 0x00610060 ECBase::ECDynArray<unsigned int>::Resize
 
 // FUNCTION: 0x00756540
 void CCItem::SetMaterialType(int type)
