@@ -34,7 +34,7 @@ class CameraRig
     void *GetOrbitDirection(void *out);                           // 0x006C31F0
     float *GetOrbitPlace(float *out);                             // 0x006C3270
     float GetOrbitRadius(CameraRigBehaviour *orbitRecord);        // 0x006C2360
-    void *GetShakeOffset();                                       // 0x006C23E0
+    Math::Vector4f *GetShakeOffset();                                    // 0x006C23E0
     float GetYawDegrees();                                        // 0x006C21C0
     bool HasBehaviour(int kind, int key);                         // 0x006C29F0
     bool HasLookAt();                                             // 0x006C3250

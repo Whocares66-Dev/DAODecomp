@@ -65,10 +65,10 @@ class ECString : public PoolString
     size_type find_last_not_of(const wchar_t *chars, size_type offset = npos) const; // 0x004C1120
 
     unsigned long long ToInt64();                         // 0x004C0A10
-    bool EqualsNoCase(const ECString &other);             // 0x004C0A50
-    bool EqualsNoCase(const wchar_t *str);                // 0x004C0AA0
+    bool EqualsNoCase(const ECString &other) const;       // 0x004C0A50
+    bool EqualsNoCase(const wchar_t *str) const;          // 0x004C0AA0
     bool PrefixEqualsNoCase(ECString *other, unsigned n); // 0x004C0B00
-    bool EqualsNoCase(const wchar_t *s, unsigned count);  // 0x004C0B60
+    bool EqualsNoCase(const wchar_t *s, unsigned count) const; // 0x004C0B60
 
     bool operator==(const ECString &other); // 0x004C0DE0
     bool operator==(const wchar_t *text);   // 0x004C0E10

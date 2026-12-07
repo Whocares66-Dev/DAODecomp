@@ -1,4 +1,8 @@
 #pragma once
+namespace Graphics
+{
+class MemoryFootprintTally;
+}
 // Graphics::IBaseObject: GraphicsStructures::Object's third base (RTTI: at +8,
 // derived from IMemoryFootprint, which shares its vftable pointer). Slots 2-94
 // from Object's table for this base (0x00AF8434), named by the address library.
@@ -6,6 +10,7 @@
 // function is decompiled.
 #include "Graphics/IMemoryFootprint.h"
 
+struct Vector3;
 namespace Math
 {
 class Vector4f;
@@ -153,7 +158,7 @@ class IBaseObject : public IMemoryFootprint
     virtual bool AttachEmitterTargetToObjectNode(
         const ECBase::ECString *emitterNodeName, GraphicsStructures::Object *targetObject,
         GraphicsStructures::ObjectNode *targetNode) = 0; // slot 65, 0x00543660 (ret 0xC)
-    virtual void SetTintColor(void *src) = 0;            // slot 67, 0x00546920
+    virtual void SetTintColor(const Vector3 *src) = 0;            // slot 67, 0x00546920
     virtual void SetTintAlpha(const float *alpha) = 0;   // slot 68, 0x00546970
     virtual void SetVariationTint(const void *tint) = 0; // slot 69, 0x00546700
     virtual void slot70(int) = 0;                        // slot 70, 0x00455850 (signature not settled)
@@ -175,7 +180,7 @@ class IBaseObject : public IMemoryFootprint
     virtual void ReloadEmitterParameters() = 0;                                             // slot 86, 0x005483B0
     virtual void ResetRemoteMaterial() = 0;                                                 // slot 87, 0x00543EB0
     virtual void SetVfxMeshColorOnNodes(void *color) = 0;                                   // slot 88, 0x005465F0
-    virtual void CollectResourceFootprint(void *visitor) = 0;                               // slot 89, 0x00543E30
+    virtual void CollectResourceFootprint(Graphics::MemoryFootprintTally *visitor) = 0;                               // slot 89, 0x00543E30
     virtual unsigned int GetRenderableNodeCount() = 0;                                      // slot 90, 0x0054F940
     virtual int SumNodeBatchPrimitiveCounts() = 0;                                          // slot 91, 0x00546210
     virtual int SumNodeBatchVertexCounts() = 0;                                             // slot 92, 0x00546280

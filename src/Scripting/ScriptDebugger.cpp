@@ -17,24 +17,24 @@
 
 extern const unsigned int DAT_00AF046C;
 
-static __forceinline const wchar_t *WideChars(const ECBase::ECString &text)
+static inline const wchar_t *WideChars(const ECBase::ECString &text)
 {
     return text.c_str();
 }
 
-__forceinline void PutByte(unsigned char *const &buffer, const unsigned char &value, unsigned offset)
+inline void PutByte(unsigned char *const &buffer, const unsigned char &value, unsigned offset)
 {
     buffer[offset] = value;
 }
 
-__forceinline int PreviousFrame(int count)
+inline int PreviousFrame(int count)
 {
     return --count;
 }
 
 struct ScriptDebuggerResumeRecord
 {
-    __forceinline ScriptDebuggerResumeRecord() : flag(0), mode(0), unk08(0), unk0C(-1), dbg(0)
+    ScriptDebuggerResumeRecord() : flag(0), mode(0), unk08(0), unk0C(-1), dbg(0)
     {
     }
     int flag;
@@ -855,26 +855,12 @@ void ScriptDebugger::SendCallStack()
     }
 }
 
-static __forceinline void WriteInteger(unsigned char *const &buffer, int field, int number)
+static inline void WriteInteger(unsigned char *const &buffer, int field, int number)
 {
     buffer[field + 1] = static_cast<unsigned>(number) >> 24;
     buffer[field + 2] = number >> 16;
     buffer[field + 3] = number >> 8;
     buffer[field + 4] = number;
-}
-
-static __forceinline void SendChildren(ScriptDebugger *self, ECBase::ECString *id, ECBase::ECString **labels,
-                                       ECBase::ECString **values, int &count)
-{
-    for (int i = 0; i < count; ++i)
-    {
-        ECBase::ECString child;
-        ECBase::ECString::Format(&child, L"%s.%d", id->c_str(), i + 1);
-        ECBase::ECString childType(L"s");
-        self->SendVariable(&child, labels[i], values[i], &childType, -1);
-        delete labels[i];
-        delete values[i];
-    }
 }
 
 // FUNCTION: 0x00A3EDB0
@@ -995,7 +981,15 @@ void ScriptDebugger::SendVariable(ECBase::ECString *id, ECBase::ECString *name, 
                         CVirtualMachine *vm = owner;
                         vm->implementer->DescribeObject(objectId, &count, (void **)labels, (void **)values);
                     }
-                    SendChildren(this, id, labels, values, count);
+                    for (int i = 0; i < count; ++i)
+                    {
+                        ECBase::ECString child;
+                        ECBase::ECString::Format(&child, L"%s.%d", id->c_str(), i + 1);
+                        ECBase::ECString childType(L"s");
+                        SendVariable(&child, labels[i], values[i], &childType, -1);
+                        delete labels[i];
+                        delete values[i];
+                    }
                 }
             }
             else if (kind == 'e' && flagsB[slotIndex] == 1)
@@ -1004,7 +998,15 @@ void ScriptDebugger::SendVariable(ECBase::ECString *id, ECBase::ECString *name, 
                 WideCharToMultiByte(0, 0, type->c_str(), 3, tag3, 3, 0, 0);
                 owner->implementer->DescribeGameDefinedStructure(tag3[1] - '0', owner->stack.values[stackSlot].p,
                                                                  &count, (void **)labels, (void **)values);
-                SendChildren(this, id, labels, values, count);
+                for (int i = 0; i < count; ++i)
+                {
+                    ECBase::ECString child;
+                    ECBase::ECString::Format(&child, L"%s.%d", id->c_str(), i + 1);
+                    ECBase::ECString childType(L"s");
+                    SendVariable(&child, labels[i], values[i], &childType, -1);
+                    delete labels[i];
+                    delete values[i];
+                }
             }
             delete[] labels;
             delete[] values;
@@ -1033,17 +1035,17 @@ void ScriptDebugger::SendVariable(ECBase::ECString *id, ECBase::ECString *name, 
     }
 }
 
-static __forceinline CVirtualMachineCmdImplementer *GetCommandImplementer(CVirtualMachine *vm)
+static inline CVirtualMachineCmdImplementer *GetCommandImplementer(CVirtualMachine *vm)
 {
     return vm->implementer;
 }
 
-static __forceinline CVirtualMachine *GetVirtualMachine(ScriptDebugger *debugger)
+static inline CVirtualMachine *GetVirtualMachine(ScriptDebugger *debugger)
 {
     return debugger->owner;
 }
 
-static __forceinline int GetReturnDepth(CVirtualMachine *vm)
+static inline int GetReturnDepth(CVirtualMachine *vm)
 {
     return vm->returnDepth;
 }

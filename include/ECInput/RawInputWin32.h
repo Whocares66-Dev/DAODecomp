@@ -75,7 +75,7 @@ class RawInputWin32 : public IRawInput
         pendingEventSet = true;
     }
     void RefreshDeviceStates();
-    __declspec(noinline) bool IsScancodeDown(int *scancode);
+    bool IsScancodeDown(int *scancode);
     void QueryAxisState(InputWord *word, Input::StateAnswer *answer);
     void SetHeldCursorPoint(void *point);
     int IsModifierScancode(int *scancode);
@@ -86,14 +86,8 @@ class RawInputWin32 : public IRawInput
     void AddTypedCharacter(TypedCharacter character);
     void QueueEvent(WindowKeyEvent event);
     // SendKeysAndText copies these buffers through the folded member-address getters.
-    __declspec(noinline) const ECBase::ECDynArray<TypedCharacter> &GetTypedCharacters() const // 0x0053CBD0
-    {
-        return typedCharacters;
-    }
-    __declspec(noinline) const ECBase::ECDynArray<WindowKeyEvent> &GetWindowKeyEvents() const // 0x0087DE40
-    {
-        return windowKeyEvents;
-    }
+    const ECBase::ECDynArray<TypedCharacter> &GetTypedCharacters() const; // 0x0053CBD0
+    const ECBase::ECDynArray<WindowKeyEvent> &GetWindowKeyEvents() const; // 0x0087DE40
     void ClearTypedInput();
     void ReleaseHeldKeys(void *sink);
     void ReleaseHeldMouseButtons(ECBase::ECDynArray<Event> *events);

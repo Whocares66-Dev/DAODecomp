@@ -163,7 +163,7 @@ bool Pathfinding::Pathfinder::CanWalkStraight(const float *from, const float *to
     StraightWalkScratch temporary;
     StraightWalkScratch::Direction &delta = temporary.direction;
     *reinterpret_cast<__m128 *>(&delta) = _mm_sub_ps(toV.v, cur.v);
-    volatile float len = Length(delta);
+    float len = Length(delta);
     if (areaGrid == 0)
     {
         return false;
@@ -417,7 +417,7 @@ bool Pathfinding::Pathfinder::IsSmoothingDone(Path *pathSearch, Path **pathSearc
         Path *path = *pathSearchHolder;
         if (path->farGoal == 0)
         {
-            int n = (int)*static_cast<Pathfinding::Waypoint *volatile *>(&path->waypoints.RawFirstRef());
+            int n = (int)path->waypoints.RawFirstRef();
             if (n == 0)
                 n = 0;
             else
@@ -836,7 +836,6 @@ int Pathfinding::Pathfinder::CornerPass(Path *s, Path **holder)
     return 3;
 }
 
-template __declspec(noinline) const unsigned &std::vector<unsigned>::operator[](size_type) const;
 
 // FUNCTION: 0x00A4D1F0
 int Pathfinding::Pathfinder::RunLeg(Path *state, Path *path)
@@ -913,7 +912,7 @@ int Pathfinding::Pathfinder::RunLeg(Path *state, Path *path)
         return 5;
     }
     if (state->incompleteLegCount > 0)
-        env.field_0x8 = true;
+        env.ignoreCellPenalties = true;
     else if (path->wide)
         env.wide = true;
 
@@ -1182,13 +1181,12 @@ int Pathfinding::Pathfinder::Step(void *startPosition, void *goalPosition, Path 
         return ReplanLongRoute(goal, search);
 
     if (!NeedsSmoothing(search, holder))
-        return RunLeg(search, *static_cast<Path *volatile *>(holder));
+        return RunLeg(search, *holder);
     if (!static_cast<unsigned char>(CanCornerPass(search, holder)) && (const int &)smoothingAllowed != 0)
         return SmoothWindow(search, holder);
 
     if (count % 2 != 0 || search->routeSearchDone)
     {
-        _ReadWriteBarrier();
         if ((const unsigned int &)smoothingAllowed != 0u)
         {
             if (!static_cast<unsigned char>(ShouldCollapseTail(search, holder)))

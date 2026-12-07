@@ -45,3 +45,55 @@ class EffectMatcherVector : public ECBase::ECDynArray<EffectMatcher>
     void PushBackMatcher(void *testFunction, int value, bool flag); // 0x00672E70
     void Clear(bool release); // 0x00756700 (12-byte elements; CCItem::RemovePropertyEffects 0x00757DB4)
 };
+
+class MatcherPattern : public EffectMatcherVector
+{
+  public:
+    __forceinline MatcherPattern(EffectMatcher &m, void *f, int a, bool b) : EffectMatcherVector(0)
+    {
+        m.fn = f;
+        m.arg = a;
+        m.flag = b;
+        push_back(m);
+    }
+};
+
+struct IdMatchers : public EffectMatcherVector
+{
+    __forceinline IdMatchers(int effectId) : EffectMatcherVector(0)
+    {
+        push_back(EffectMatcher(effectId));
+    }
+};
+
+struct DeathEffectMatchers
+{
+    EffectMatcherVector matchers;
+    __forceinline DeathEffectMatchers() : matchers(0)
+    {
+        EffectMatcher desc;
+        desc.fn = (void *)EffectMatcher::DurationTypeIs;
+        desc.arg = 6;
+        desc.flag = 0;
+        matchers.push_back(desc);
+    }
+    ~DeathEffectMatchers() throw()
+    {
+    }
+};
+
+struct VisualEffectMatchers
+{
+    EffectMatcherVector matchers;
+    __forceinline VisualEffectMatchers() : matchers(0)
+    {
+        EffectMatcher matcher;
+        matcher.fn = (void *)EffectMatcher::InvalidWordIs;
+        matcher.arg = 0;
+        matcher.flag = false;
+        matchers.push_back(matcher);
+    }
+    ~VisualEffectMatchers()
+    {
+    }
+};

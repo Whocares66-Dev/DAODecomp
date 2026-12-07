@@ -7,10 +7,7 @@ namespace Renderer
 class SOMaterialObjectInstanceOverride : public ISubmissionOperation
 {
   public:
-    union {
-        void *instanceOverride;
-        ISubmissionOperation *subOperation;
-    };
+    Graphics::MaterialObjectInstance *instanceOverride;
     bool enabled;
     SOMaterialObjectInstanceOverride(const wchar_t *materialObject, const wchar_t *unused, const wchar_t *semantic);
     virtual ~SOMaterialObjectInstanceOverride();

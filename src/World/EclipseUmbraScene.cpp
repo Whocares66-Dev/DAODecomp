@@ -361,7 +361,7 @@ bool EclipseUmbraScene::ApplyCutoffToMesh(GraphicsStructures::ObjectNodeMesh *me
     __assume(meshNode != 0);
     Graphics::IRenderableNode *node = meshNode;
     Graphics::MaterialObjectInstance *material =
-        static_cast<Graphics::MaterialObjectInstance *>(node->GetMaterialInstance());
+        node->GetMaterialInstance();
     Graphics::MaterialStateOverride *overrideState = &material->stateOverride;
     SetRenderableFlags(node, node->flags & ~1u);
     if (cutoff >= 1.0f)
@@ -475,7 +475,7 @@ Umbra::OBBModel *EclipseUmbraScene::CreateObbModel(const Math::AABB &bounds)
 } // namespace Renderer
 
 // FUNCTION: 0x00466F10
-template <> void *ECBase::ECDynArray<Graphics::IRenderableNode *>::GetAt(unsigned int index)
+template <> Graphics::IRenderableNode **ECBase::ECDynArray<Graphics::IRenderableNode *>::GetAt(unsigned int index)
 {
     if (index < size())
         return &std::vector<Graphics::IRenderableNode *>::operator[](index);
@@ -922,10 +922,10 @@ void EclipseUmbraScene::AddNode(Graphics::IRenderableNode *node)
     case 1: {
         bool nonOpaque =
             node->GetMaterialInstance() &&
-            (static_cast<Graphics::MaterialObjectInstance *>(node->GetMaterialInstance())->GetCategories() &
+            (node->GetMaterialInstance()->GetCategories() &
              s_nonOpaquePassMask) != 0;
         bool excluded = node->GetMaterialInstance() &&
-                        (static_cast<Graphics::MaterialObjectInstance *>(node->GetMaterialInstance())->GetCategories() &
+                        (node->GetMaterialInstance()->GetCategories() &
                          gui3dMask) != 0;
         enabled = !(node->flags & 0x40) && !nonOpaque;
         GraphicsStructures::ObjectNodeMesh *mesh = static_cast<GraphicsStructures::ObjectNodeMesh *>(node);
@@ -1015,7 +1015,7 @@ void EclipseUmbraScene::AddNode(Graphics::IRenderableNode *node)
         object = Umbra::Object::create(unitSphereModel);
         if (node->GetOwnerRenderable() && (GetNodeOwner(node)->GetFlags() & 0x40) && node->GetBoundingSphere())
         {
-            Math::Sphere *sphere = static_cast<Math::Sphere *>(node->GetBoundingSphere());
+            Math::Sphere *sphere = node->GetBoundingSphere();
             Vector3f scale(GetRadius(sphere), GetRadius(sphere), GetRadius(sphere));
             Math::Matrix4x4f scaled;
             Math::Matrix4x4f::FromScale(scaled.m, &scale.x);
@@ -1123,7 +1123,7 @@ void EclipseUmbraScene::AddObject(Graphics::IBaseObject *objectInterface)
                 state.scene->AddNode(node);
             }
             Graphics::MaterialObjectInstance *material =
-                static_cast<Graphics::MaterialObjectInstance *>(node->GetMaterialInstance());
+                node->GetMaterialInstance();
             if (!(material->GetCategories() & s_nonOpaquePassMask))
             {
                 SetRenderableFlags(node, node->flags | 8);

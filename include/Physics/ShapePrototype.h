@@ -17,6 +17,12 @@ struct __declspec(align(16)) Vec4f
     Vec4f(const Vec4f &o) : x(o.x), y(o.y), z(o.z), w(o.w)
     {
     }
+    Vec4f &operator=(const Vec4f &other)
+    {
+        if (this != &other)
+            memcpy(this, &other, sizeof(*this));
+        return *this;
+    }
 };
 struct IntVec4
 {
@@ -41,7 +47,7 @@ class ShapePrototype : public Graphics::IMemoryFootprint
     virtual ShapePrototype *Clone();
     void SetPose(const IntVec4 &a, const Math::Vec4a &b);
     Math::Matrix4x4f *GetLocalPose(Math::Matrix4x4f *__restrict out);
-    void CopyCommonFieldsTo(void *dest);
+    void CopyCommonFieldsTo(ShapePrototype *dest);
     int kind;
     ECBase::ECString name8; // shape name
     int pad1[3];

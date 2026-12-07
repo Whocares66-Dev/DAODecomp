@@ -38,7 +38,7 @@ template __declspec(noinline) ECBase::PoolString::~basic_string();
 
 }
 
-template <class T> static __forceinline size_t InlineVectorSize(const std::vector<T> *v)
+template <class T> static inline size_t InlineVectorSize(const std::vector<T> *v)
 {
     return (VC8VectorFirst(*v) == 0 ? 0 : VC8VectorLast(*v) - VC8VectorFirst(*v));
 }
@@ -64,7 +64,7 @@ __forceinline int WriteTypedArrayElement(CVirtualMachineStack *stack, ScriptArra
         if (elements != 0)
         {
             GrowArrayForElement(*elements, element);
-            *static_cast<int *>(elements->At(element)) = stack->values[valueIndex].i;
+            *elements->At(element) = stack->values[valueIndex].i;
         }
         break;
     }
@@ -73,7 +73,7 @@ __forceinline int WriteTypedArrayElement(CVirtualMachineStack *stack, ScriptArra
         if (elements != 0)
         {
             GrowArrayForElement(*elements, element);
-            *static_cast<float *>(elements->At(element)) = stack->values[valueIndex].f;
+            *elements->At(element) = stack->values[valueIndex].f;
         }
         break;
     }
@@ -82,7 +82,7 @@ __forceinline int WriteTypedArrayElement(CVirtualMachineStack *stack, ScriptArra
         if (elements != 0)
         {
             GrowArrayForElement(*elements, element);
-            *static_cast<unsigned int *>(elements->At(element)) = stack->values[valueIndex].u;
+            *elements->At(element) = stack->values[valueIndex].u;
         }
         break;
     }
@@ -93,17 +93,17 @@ __forceinline int WriteTypedArrayElement(CVirtualMachineStack *stack, ScriptArra
             ECBase::PoolString *newValue =
                 new ECBase::PoolString(static_cast<const ECBase::PoolString &>(*stack->values[valueIndex].str));
             GrowArrayForElement(*elements, element);
-            if (*static_cast<ECBase::PoolString **>(elements->At(element)) != 0)
+            if (*elements->At(element) != 0)
             {
-                ECBase::PoolString *old = *static_cast<ECBase::PoolString **>(elements->At(element));
+                ECBase::PoolString *old = *elements->At(element);
                 if (old != 0)
                 {
                     old->ECBase::PoolString::~basic_string();
                     ::operator delete(old);
                 }
-                *static_cast<ECBase::PoolString **>(elements->At(element)) = 0;
+                *elements->At(element) = 0;
             }
-            *static_cast<ECBase::PoolString **>(elements->At(element)) = newValue;
+            *elements->At(element) = newValue;
         }
         break;
     }
@@ -114,17 +114,17 @@ __forceinline int WriteTypedArrayElement(CVirtualMachineStack *stack, ScriptArra
             ECBase::ECString *newValue =
                 new ECBase::ECString(static_cast<const ECBase::PoolString &>(*stack->values[valueIndex].str));
             GrowArrayForElement(*elements, element);
-            if (*static_cast<ECBase::ECString **>(elements->At(element)) != 0)
+            if (*elements->At(element) != 0)
             {
-                ECBase::PoolString *old = *static_cast<ECBase::ECString **>(elements->At(element));
+                ECBase::PoolString *old = *elements->At(element);
                 if (old != 0)
                 {
                     old->ECBase::PoolString::~basic_string();
                     ::operator delete(old);
                 }
-                *static_cast<ECBase::ECString **>(elements->At(element)) = 0;
+                *elements->At(element) = 0;
             }
-            *static_cast<ECBase::ECString **>(elements->At(element)) = newValue;
+            *elements->At(element) = newValue;
         }
         break;
     }
@@ -145,7 +145,7 @@ __forceinline int WriteTypedArrayElement(CVirtualMachineStack *stack, ScriptArra
             void *copiedValue = implementer->CopyGameDefinedStructure(
                 elementType - 0x10, savedValues[valueIndex].p);
             GrowArrayForElement(*elements, element);
-            *static_cast<void **>(elements->At(element)) = copiedValue;
+            *elements->At(element) = copiedValue;
         }
         break;
     }
@@ -166,12 +166,12 @@ struct WStringBox
 
 extern const unsigned int DAT_00AF046C;
 
-static __forceinline const wchar_t *StringData(const ECBase::ECString &s)
+static inline const wchar_t *StringData(const ECBase::ECString &s)
 {
     return s.c_str();
 }
 
-__forceinline Resources::~Resources()
+inline Resources::~Resources()
 {
     Release();
 }
@@ -421,37 +421,37 @@ void CVirtualMachine::SetCommandImplementer(CVirtualMachineCmdImplementer *imple
 }
 
 template <>
-__forceinline ScriptArrayRef<ScriptArray::IntArray>::ScriptArrayRef(const ScriptArrayRef &other)
+inline ScriptArrayRef<ScriptArray::IntArray>::ScriptArrayRef(const ScriptArrayRef &other)
     : elements(other.elements), refCount(other.refCount)
 {
     ++*refCount;
 }
 template <>
-__forceinline ScriptArrayRef<ScriptArray::FloatArray>::ScriptArrayRef(const ScriptArrayRef &other)
+inline ScriptArrayRef<ScriptArray::FloatArray>::ScriptArrayRef(const ScriptArrayRef &other)
     : elements(other.elements), refCount(other.refCount)
 {
     ++*refCount;
 }
 template <>
-__forceinline ScriptArrayRef<ScriptArray::ObjectArray>::ScriptArrayRef(const ScriptArrayRef &other)
+inline ScriptArrayRef<ScriptArray::ObjectArray>::ScriptArrayRef(const ScriptArrayRef &other)
     : elements(other.elements), refCount(other.refCount)
 {
     ++*refCount;
 }
 template <>
-__forceinline ScriptArrayRef<ScriptArray::StringArray>::ScriptArrayRef(const ScriptArrayRef &other)
+inline ScriptArrayRef<ScriptArray::StringArray>::ScriptArrayRef(const ScriptArrayRef &other)
     : elements(other.elements), refCount(other.refCount)
 {
     ++*refCount;
 }
 template <>
-__forceinline ScriptArrayRef<ScriptArray::ResourceArray>::ScriptArrayRef(const ScriptArrayRef &other)
+inline ScriptArrayRef<ScriptArray::ResourceArray>::ScriptArrayRef(const ScriptArrayRef &other)
     : elements(other.elements), refCount(other.refCount)
 {
     ++*refCount;
 }
 template <>
-__forceinline ScriptArrayRef<ScriptArray::StructureArray>::ScriptArrayRef(const ScriptArrayRef &other)
+inline ScriptArrayRef<ScriptArray::StructureArray>::ScriptArrayRef(const ScriptArrayRef &other)
     : elements(other.elements), refCount(other.refCount)
 {
     ++*refCount;
@@ -1404,26 +1404,26 @@ int CVirtualMachineStack::ReadArrayElement(int arrayCell, int destinationCell, u
                 case 3: {
                     ScriptArray::IntArray *v = arr->GetIntVector();
                     if (v && elementIndex < v->size())
-                        values[destinationCell].i = *(int *)v->At(elementIndex);
+                        values[destinationCell].i = *v->At(elementIndex);
                     break;
                 }
                 case 4: {
                     ScriptArray::FloatArray *v = arr->GetFloatVector();
                     if (v && elementIndex < v->size())
-                        values[destinationCell].f = *(float *)v->At(elementIndex);
+                        values[destinationCell].f = *v->At(elementIndex);
                     break;
                 }
                 case 6: {
                     ScriptArray::ObjectArray *v = arr->GetObjectVector();
                     if (v && elementIndex < v->size())
-                        values[destinationCell].u = *(unsigned int *)v->At(elementIndex);
+                        values[destinationCell].u = *v->At(elementIndex);
                     break;
                 }
                 case 5: {
                     ScriptArray::StringArray *v = arr->GetStringVector();
                     if (v && elementIndex < v->size())
                     {
-                        ECBase::PoolString *s = new ECBase::PoolString(**(ECBase::PoolString **)v->At(elementIndex));
+                        ECBase::PoolString *s = new ECBase::PoolString(**v->At(elementIndex));
                         values[destinationCell].p = s;
                         break;
                     }
@@ -1435,7 +1435,7 @@ int CVirtualMachineStack::ReadArrayElement(int arrayCell, int destinationCell, u
                     if (v && elementIndex < v->size())
                     {
                         values[destinationCell].str = new ECBase::ECString(
-                            static_cast<const ECBase::PoolString &>(**(ECBase::ECString **)v->At(elementIndex)));
+                            static_cast<const ECBase::PoolString &>(**v->At(elementIndex)));
                         break;
                     }
                     values[destinationCell].str = new ECBase::ECString("");
@@ -1678,18 +1678,18 @@ template <> inline __declspec(noinline) void ECBase::ECDynArray<char>::ReserveIf
         this->reserve(count);
 }
 
-static __forceinline const ResumeRecord &DebugResumeState(const int *state)
+static inline const ResumeRecord &DebugResumeState(const int *state)
 {
     return *reinterpret_cast<const ResumeRecord *>(state);
 }
 
-static __forceinline bool SingleStepping(const int *state)
+static inline bool SingleStepping(const int *state)
 {
     const ResumeRecord &step = DebugResumeState(state);
     return step.flag == 1 || step.mode == 1;
 }
 
-static __forceinline bool StopBeforeInstruction(int curPc, int *extra, int startLine, int startDepth,
+static inline bool StopBeforeInstruction(int curPc, int *extra, int startLine, int startDepth,
                                                 const CVirtualMachine &vm)
 {
     if (curPc == -1)
@@ -1792,10 +1792,10 @@ int CVirtualMachine::RunScriptChunk(int *pc, void *code, int codeSize, int *extr
                 int i = 0;
                 for (; i < len; i++)
                 {
-                    *(char *)stringScratch.At(i) = codeBytes[*pc + 4 + i];
+                    *stringScratch.At(i) = codeBytes[*pc + 4 + i];
                 }
-                *(char *)stringScratch.At(len) = 0;
-                ECBase::ECString str((const char *)stringScratch.At(0));
+                *stringScratch.At(len) = 0;
+                ECBase::ECString str(stringScratch.At(0));
                 int ok;
                 if (subtype == Scripting::ScriptType::String)
                 {

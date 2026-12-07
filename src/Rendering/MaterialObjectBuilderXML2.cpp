@@ -75,7 +75,7 @@ void Graphics::MaterialObjectBuilderXML2::EndElement(unsigned short *rawName)
     else if (p->EqualsNoCase(ECBase::ECString(L"Vector4f")))
     {
         if (f20 && f24)
-            materialObject->SetVector4Parameter(&s2c, *(const Math::Float4 *)vec);
+            materialObject->SetVector4Parameter(&s2c, *(const Math::VectorUA4f *)vec);
     }
     else if (p->EqualsNoCase(ECBase::ECString(L"Vector4fArray")))
     {
@@ -296,7 +296,7 @@ void Graphics::MaterialObjectBuilderXML2::ReadAttributes(const wchar_t **attribu
                     in >> v.y;
                     in >> v.z;
                     in >> v.w;
-                    v0c0.push_back(*(Math::Float4 *)&v);
+                    v0c0.push_back(v);
                 }
                 f25 = 1;
             }

@@ -38,22 +38,6 @@ class PRCInstalledContent;
 
 typedef ECBase::ECDynArray<PRCInstalledContent *> ContentArray;
 
-extern unsigned int g_inventoryFlags;
-
-class FlagGuard
-{
-  public:
-    unsigned int saved;
-    FlagGuard() : saved(g_inventoryFlags)
-    {
-        g_inventoryFlags = g_inventoryFlags | 0x46;
-    }
-    ~FlagGuard()
-    {
-        g_inventoryFlags = saved;
-    }
-};
-
 Messages::ClassInfo AddInEnableMessage::s_classInfo = {-1, 0};
 
 unsigned int AddInEnableMessage::GetType::s_guard;

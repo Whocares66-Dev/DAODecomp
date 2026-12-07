@@ -54,11 +54,6 @@ enum FieldTypeCode
 
 namespace Gff4
 {
-struct SaveprofileTemplateArg
-{
-    Template *builder;
-};
-
 struct SaveprofileFileArg
 {
     RootedFile *file;
@@ -66,7 +61,7 @@ struct SaveprofileFileArg
 
 int __fastcall DefineSaveprofileProfileStruct(void *context, void *, RootedFile *file);
 
-void *ReadStringPtrAt(void *base, int offset);
+const wchar_t *ReadStringPtrAt(void *base, int offset);
 
 int __fastcall DefineSaveprofileAchievementStruct(void *context, SaveprofileFileArg arg);
 

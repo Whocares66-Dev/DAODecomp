@@ -88,25 +88,6 @@ extern unsigned char g_objectGlowEnabled;
 
 extern CRules *g_rules;
 
-namespace
-{
-class ScopedVisualEffectParams : public VisualEffectParams
-{
-  public:
-    ScopedVisualEffectParams()
-    {
-        f0 = 0;
-        owner = -1;
-        scale = 1.0f;
-        tint = 0;
-    }
-    ~ScopedVisualEffectParams()
-    {
-        ReleaseTint();
-    }
-};
-
-} // namespace
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 namespace Lod
@@ -1348,10 +1329,9 @@ __forceinline void SetFrustumPlane(Math::Plane &plane, const Vector3f &corner, c
     Vector3f second;
     second = last - corner;
     first = next - corner;
-    plane.SetFromPointNormal(reinterpret_cast<const Math::Vector3 *>(&corner),
-                             reinterpret_cast<const Math::Vector3 *>(Vector3::Cross(
-                                 reinterpret_cast<Vector3 *>(&normal), reinterpret_cast<const Vector3 *>(&first),
-                                 reinterpret_cast<const Vector3 *>(&second))));
+    plane.SetFromPointNormal(reinterpret_cast<const Vector3 *>(&corner),
+                             Vector3::Cross(reinterpret_cast<Vector3 *>(&normal), reinterpret_cast<const Vector3 *>(&first),
+                                            reinterpret_cast<const Vector3 *>(&second)));
 }
 
 } // namespace
@@ -1397,7 +1377,7 @@ void CCObject::GetOffscreenIndicatorPosition(int *outX, int *outY)
 
     float nearestDistance = FLT_MAX;
     Vector3f nearestPoint;
-    const Math::Vector3 *rayStart = reinterpret_cast<const Math::Vector3 *>(&center);
+    const Vector3 *rayStart = reinterpret_cast<const Vector3 *>(&center);
     for (int i = 0; i < 4; ++i)
     {
         Vector3f intersection;
@@ -1405,8 +1385,8 @@ void CCObject::GetOffscreenIndicatorPosition(int *outX, int *outY)
         Math::Plane &plane = planes[i];
         if (plane.IntersectSegment(
                 rayStart,
-                static_cast<const Math::Vector3 *>(reinterpret_cast<Vector3 *>(&end)->FromHomogeneous(&world)),
-                reinterpret_cast<Math::Vector3 *>(&intersection), true))
+                static_cast<const Vector3 *>(reinterpret_cast<Vector3 *>(&end)->FromHomogeneous(&world)),
+                reinterpret_cast<Vector3 *>(&intersection), true))
         {
             float distance =
                 Math::Vector4f::DistanceSquared(&center, reinterpret_cast<const Math::Vector4f *>(&intersection));
@@ -2184,19 +2164,26 @@ void CCObject::OnPositionChanged(void *newPosition, int flag)
 unsigned char CCObject::LoadPlacementFromStruct(void *gff4Struct, int b)
 {
     Gff4::StructReader *reader = (Gff4::StructReader *)gff4Struct;
-    __declspec(align(16)) float local30[3];
-    __declspec(align(16)) float local20[4];
-    reader->ReadFloatVector3(
-        local30, ((Gff4::TemplateView *)reader->GetTemplateView(local20))->FindFieldById(Gff4::FieldId::Position),
-        &position.x);
-    SetPosition((const Math::Vector4f *)local30, false);
+    __declspec(align(16)) struct
+    {
+        Math::Vector4f local30;
+        union {
+            Gff4::TemplateView view;
+            float local20[4];
+        } scratch;
+    } l;
+    reader->ReadFloatVector3(&l.local30,
+                             reader->GetTemplateView(&l.scratch.view)->FindFieldById(Gff4::FieldId::Position),
+                             &position.x);
+    SetPosition(&l.local30, false);
     Quaternion *rot = &placementRotation;
-    float *pfVar1 = (float *)reader->ReadFloatVector4ById(local20, Gff4::FieldId::Orientation, rot);
-    rot->x = pfVar1[0];
-    rot->y = pfVar1[1];
-    rot->z = pfVar1[2];
-    rot->w = pfVar1[3];
-    SetOrientation((const __m128 *)rot->GetYAxis((Vector3 *)local20));
+    Math::Vector4f *pfVar1 =
+        reader->ReadFloatVector4ById(l.scratch.local20, Gff4::FieldId::Orientation, rot);
+    rot->x = pfVar1->x;
+    rot->y = pfVar1->y;
+    rot->z = pfVar1->z;
+    rot->w = pfVar1->w;
+    SetOrientation((const __m128 *)rot->GetYAxis((Vector3 *)l.scratch.local20));
     return 1;
 }
 
@@ -2374,10 +2361,10 @@ void CCObject::SaveToStruct(void *p)
     }
     if (out->HasField(Gff4::FieldId::SavegameObjectName))
     {
-        int *field = static_cast<int *>(out->GetField(Gff4::FieldId::SavegameObjectName));
+        Gff4::Field *field = out->GetField(Gff4::FieldId::SavegameObjectName);
         if (field)
         {
-            if (field[1] == 14)
+            if (field->typeWord == 14)
             {
                 LocString *s = nameAttribute.GetValueAddress();
                 if (s->isLiteral)
@@ -2612,7 +2599,7 @@ void CCObject::DeliverEventScript(CScriptEvent *&ev, ECBase::ECString *name)
                         do
                         {
                             CClientExoApp *app = g_clientExoApp;
-                            CGameObject *obj = app->GetGameObjectById(*(int *)vec->At(i));
+                            CGameObject *obj = app->GetGameObjectById(*vec->At(i));
                             if (obj != 0 && IsEventEnabled(ScriptConst::EVENT_TYPE_LISTENER) == 1)
                             {
                                 tmp = new CScriptEvent();
@@ -2991,7 +2978,7 @@ int CCObject::LoadFromStruct(void *saveStruct)
         }
         if (s->HasField(Gff4::FieldId::SavegameObjectName))
         {
-            Gff4::Field *field = static_cast<Gff4::Field *>(s->GetField(Gff4::FieldId::SavegameObjectName));
+            Gff4::Field *field = s->GetField(Gff4::FieldId::SavegameObjectName);
             if (field)
             {
                 if (field->typeWord == 14)
@@ -3748,19 +3735,6 @@ void CCObject::SaveSchema_Plot(void *builder, int unused)
 {
     static_cast<Gff4::Template *>(builder)->AddField(Gff4::FieldId::SavegameObjectPlot, Gff4::FieldType());
 }
-
-class MatcherPattern : public EffectMatcherVector
-{
-  public:
-    __forceinline MatcherPattern(EffectMatcher &matcher, void *predicate, int argument, bool flag)
-        : EffectMatcherVector(0)
-    {
-        matcher.fn = predicate;
-        matcher.arg = argument;
-        matcher.flag = flag;
-        push_back(matcher);
-    }
-};
 
 // From src/Game/0x0069B760_CCObject_SaveSchema_IsPlotGiver.cpp
 // FUNCTION: 0x0069B760

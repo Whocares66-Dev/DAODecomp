@@ -23,6 +23,7 @@ class ECString;
 namespace Gff4
 {
 class Block;
+class Field;
 
 // A generic reference read from a field (GetGenericRefField 0x004DA0C0): a
 // block and an offset, 8 bytes.
@@ -109,12 +110,12 @@ class BlockRef
 
     // fields and structs
     unsigned int GetStructLabel();             // 0x004D9F30
-    void *GetField(unsigned int id);           // 0x004D9F60
+    Field *GetField(unsigned int id);          // 0x004D9F60
     bool HasField(unsigned int id);            // 0x004D9F90
     bool IsFieldUnset(unsigned int id);        // 0x004DB240
     BlockRef GetStructField(unsigned fieldId); // 0x004D9FC0
-    void *GetStructFieldRef(void *outBlockRef,
-                            unsigned int fieldId);                 // 0x00A5A8E0
+    BlockRef *GetStructFieldRef(BlockRef *outBlockRef,
+                                unsigned int fieldId);                 // 0x00A5A8E0
     BlockRef *GetStructListField(BlockRef *out, unsigned int id);  // 0x004DA040
     RefOut GetGenericRefField(unsigned int fieldId);               // 0x004DA0C0
     BlockRef *GetGenericListField(BlockRef *out, unsigned int id); // 0x004DA130
@@ -124,7 +125,7 @@ class BlockRef
     void NewStructBlock(unsigned int structType);                  // 0x004DD940
 
     // references
-    Handle *ResolveStruct(Handle *out); // 0x00642D10
+    BlockRef *ResolveStruct(BlockRef *out); // 0x00642D10
     Handle ResolveReference();          // 0x00643220
     void AllocateReferenced();          // 0x00642D90
     bool IsReferenceNull();             // 0x00642DC0
@@ -134,9 +135,9 @@ class BlockRef
     unsigned int GetListCount();                                 // 0x004DB2A0
     void ResizeList(unsigned int count);                         // 0x004DD730
     bool RemoveListElement(unsigned int index);                  // 0x004DD810
-    void *AppendStructListElement(void *outRef);                 // 0x004DD910
-    void *GetStructListElement(void *out, unsigned int index);   // 0x004DB2E0
-    void *GetGenericListElement(void *out, unsigned int index);  // 0x004DA1C0
+    BlockRef *AppendStructListElement(BlockRef *outRef);              // 0x004DD910
+    BlockRef *GetStructListElement(BlockRef *out, unsigned int index); // 0x004DB2E0
+    BlockRef *GetGenericListElement(BlockRef *out, unsigned int index); // 0x004DA1C0
     RefOut GetGenericListElement(unsigned int index);            // 0x004DA1C0
     void SetListUInt8(unsigned int index, unsigned char *value); // 0x004782F0
     unsigned char GetListElementByte(int index);                 // 0x0047C940

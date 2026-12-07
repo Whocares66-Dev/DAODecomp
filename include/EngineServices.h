@@ -25,7 +25,7 @@ class EngineServices
     static EngineServices *Get();                                       // 0x004BFFC0
     static BuildVersion *GetBuildVersion();                             // 0x004BFFA0
     bool GetByte_0xE4();                                      // 0x004BFF90
-    static ECLog *GetLog();                                    // 0x004BFFD0
+    static ECLog *GetLog();                                  // 0x004BFFD0
     __int64 GetMicroseconds();                                // 0x004BFF40
     static RandomGenerator *GetRandomGenerator();                        // 0x004C0030
     void InitPerformanceFrequency();                          // 0x004BFF10

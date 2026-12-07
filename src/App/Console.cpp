@@ -32,7 +32,7 @@ extern "C" void _ReadWriteBarrier();
 
 #pragma intrinsic(_ReadWriteBarrier)
 
-static __forceinline wchar_t ConsoleCharAt(const ECBase::ECString &text, unsigned int i)
+static inline wchar_t ConsoleCharAt(const ECBase::ECString &text, unsigned int i)
 {
     unsigned int n = text.size();
     _ReadWriteBarrier();
@@ -41,13 +41,13 @@ static __forceinline wchar_t ConsoleCharAt(const ECBase::ECString &text, unsigne
     return text.c_str()[i];
 }
 
-static __forceinline const wchar_t *ConsoleText(const ECBase::ECString &text)
+static inline const wchar_t *ConsoleText(const ECBase::ECString &text)
 {
     const wchar_t *value = text.c_str();
     return value;
 }
 
-static __forceinline const wchar_t &CharAtSafe(const ECBase::ECString &s, unsigned int pos)
+static inline const wchar_t &CharAtSafe(const ECBase::ECString &s, unsigned int pos)
 {
     if (pos <= s.length())
         return s[pos];
@@ -62,7 +62,7 @@ extern const wchar_t g_consolePromptDelim[]; // "]"
 
 extern CVirtualMachine *g_pVirtualMachine;
 
-static __forceinline void CallPrintAt(Console::Console *self, const ECBase::ECString &text, int row, int fromBottom,
+static inline void CallPrintAt(Console::Console *self, const ECBase::ECString &text, int row, int fromBottom,
                                       float seconds)
 {
     self->PrintAt(const_cast<ECBase::ECString *>(&text), row, fromBottom, seconds);
@@ -75,7 +75,7 @@ void __cdecl ReloadChangedResources(bool flag);
 } // namespace ECResMan
 template __declspec(noinline) bool std::vector<Console::ConsoleString *>::empty() const;
 
-static __forceinline void BeginConsoleLines(Map<int, void *> &lines, Map<int, void *>::Iterator &it)
+static inline void BeginConsoleLines(Map<int, void *> &lines, Map<int, void *>::Iterator &it)
 {
     if (lines.entries.size() == 0)
     {
@@ -90,12 +90,6 @@ static __forceinline void BeginConsoleLines(Map<int, void *> &lines, Map<int, vo
 
 namespace Core
 {
-class QueueItem
-{
-  public:
-    virtual void Execute();
-};
-
 } // namespace Core
 // From src/App/0x00843F90_Console_Console_Console.cpp
 // FUNCTION: 0x00840B00 Console::IConsole::~IConsole
@@ -206,7 +200,7 @@ const ECBase::ECString &Console::Console::ExecuteStream(WideStringStream *stream
     return s_result;
 }
 
-static __forceinline const wchar_t &TraceChar(const ECBase::ECString &text, unsigned int index)
+static inline const wchar_t &TraceChar(const ECBase::ECString &text, unsigned int index)
 {
     if (!(index <= text.size()))
     {
@@ -303,14 +297,14 @@ void Console::Console::ExtendToCommonPrefix()
     } while (more);
 }
 
-static __forceinline const wchar_t &ClampedCharacter(const ECBase::ECString &text, unsigned index)
+static inline const wchar_t &ClampedCharacter(const ECBase::ECString &text, unsigned index)
 {
     if (index <= text.size())
         return text.c_str()[index];
     return text.c_str()[text.size()];
 }
 
-static __forceinline wchar_t ScanCharacter(const ECBase::ECString &text, unsigned index)
+static inline wchar_t ScanCharacter(const ECBase::ECString &text, unsigned index)
 {
     if (index <= text.size())
         return text[index];
@@ -437,7 +431,7 @@ void Console::Console::NavigateHistory(bool previous)
             return;
         }
     }
-    inputLine = *static_cast<ECBase::ECString *>(history.At(historyIndex));
+    inputLine = *history.At(historyIndex);
 }
 
 // From src/App/0x00841BF0_Console_Console_RemoveMessage.cpp
@@ -500,7 +494,7 @@ void Console::Console::DrawStrings()
             static_cast<Graphics::IFont *>(font)->DrawText(str->GetText(), x, y, str->GetColor());
         }
     }
-    static_cast<Graphics::IFont *>(font)->Flush(reinterpret_cast<void *>(unk7C));
+    static_cast<Graphics::IFont *>(font)->Flush(reinterpret_cast<Renderer::RenderContext *>(unk7C));
 }
 
 // FUNCTION: 0x00841FD0
@@ -546,7 +540,7 @@ const ECBase::ECString &Console::Console::RunCommandWithoutArguments(const ECBas
     return s_result;
 }
 
-static __forceinline unsigned FindWordLength(const ECBase::ECString &text, unsigned start)
+static inline unsigned FindWordLength(const ECBase::ECString &text, unsigned start)
 {
     return text.find_first_of(L" \t\n", start) - start;
 }
@@ -603,7 +597,7 @@ template <> inline ECBase::ECDynArray<ECBase::ECString>::~ECDynArray()
 {
 }
 
-static __forceinline unsigned int ConsoleLineCount(const ECBase::ECDynArray<ECBase::ECString> &lines)
+static inline unsigned int ConsoleLineCount(const ECBase::ECDynArray<ECBase::ECString> &lines)
 {
     const ECBase::ECString *first = lines.RawFirst();
     if (first == 0)
@@ -706,22 +700,6 @@ int Console::Console::PrintAt(ECBase::ECString *text, int row, int fromBottom, f
     return ConsoleLineCount(lines);
 }
 
-// A value parameter supplies the insertion slot; keep the result pointer across
-// vector calls.
-static __forceinline int StoreMessage(Console::Console *console, Console::ConsoleString *s, int x, int y,
-                                      float &seconds)
-{
-    Console::ConsoleString *saved = s;
-    Console::MessagePosition *p = new Console::MessagePosition(x, y);
-    *(unsigned int *)&seconds = (unsigned int)p;
-    Multithreading::ScopedLock lock(&console->mutex, false);
-    lock.Lock(-1);
-    reinterpret_cast<std::vector<unsigned int> *>(&console->messages)->push_back((unsigned int &)s);
-    reinterpret_cast<std::vector<unsigned int> *>(&console->messagePositions)->push_back((unsigned int &)seconds);
-    lock.Unlock();
-    return saved->GetId();
-}
-
 // From src/App/0x008434C0_Console_Console_AddMessage.cpp
 // FUNCTION: 0x008434C0
 int Console::Console::AddMessage(const ECBase::ECString &text, int x, int y, float seconds)
@@ -729,13 +707,19 @@ int Console::Console::AddMessage(const ECBase::ECString &text, int x, int y, flo
     if (text.empty())
         return -1;
     ConsoleString *s = new ConsoleString(text.c_str(), seconds);
-    return StoreMessage(this, s, x, y, seconds);
+    MessagePosition *p = new MessagePosition(x, y);
+    Multithreading::ScopedLock lock(&mutex, false);
+    lock.Lock(-1);
+    messages.push_back(s);
+    messagePositions.push_back(p);
+    lock.Unlock();
+    return s->GetId();
 }
 
 // Update calls both empty() instantiations out of line.
 template __declspec(noinline) bool std::vector<ECBase::ECString>::empty() const;
 
-static __forceinline void BeginStrings(Map<int, void *> &strings, Map<int, void *>::Iterator &it)
+static inline void BeginStrings(Map<int, void *> &strings, Map<int, void *>::Iterator &it)
 {
     if (strings.entries.size() == 0)
     {
@@ -957,7 +941,7 @@ void Console::Console::AutoComplete()
         {
             inputLine = inputLine.CheckedSubstring(0, pos);
             inputLine =
-                (inputLine + (*static_cast<ConsoleFunc **>(matchingFunctions.At(0)))->vf0C()) + ECBase::ECString(L" ");
+                (inputLine + (*matchingFunctions.At(0))->vf0C()) + ECBase::ECString(L" ");
         }
         else if (matchingFunctions.InlineSize() > 1)
         {
@@ -1072,7 +1056,7 @@ const wchar_t *ExecuteFile(const wchar_t *args)
             quiet = false;
             if (parts.size() > 1)
             {
-                ECBase::ECString arg(*static_cast<ECBase::ECString *>(parts.At(1)));
+                ECBase::ECString arg(*parts.At(1));
                 if (arg == L"-q")
                 {
                     quiet = true;

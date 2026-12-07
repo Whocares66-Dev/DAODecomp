@@ -305,17 +305,6 @@ __declspec(noinline) float *__fastcall WorldToMapPosition(DragonAgeGUISystem *sy
                                                           float y);
 
 } // namespace GUI
-class Archive
-{
-  public:
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual void Slot3();
-    virtual void Slot4();
-    virtual void Slot5(void *p);
-};
-
 namespace
 {
 inline void RegisterMember(SmartData::IAttribute *attributes, const ECBase::ECString &name, void *member)
@@ -3746,7 +3735,7 @@ void GUI::DragonAgeGUISystem::SelectAdjacentCharacter(int direction)
         }
     } while (true);
 
-    SetSelectedChar(*(unsigned int *)list->At(index));
+    SetSelectedChar(*list->At(index));
     GUIScene *scene = Scene(ScriptConst::GUI_CHARACTER_RECORD);
     if (scene != 0 && scene->shown && g_clientExoApp != 0 && g_clientExoApp->GetModule() != 0)
     {
@@ -3755,7 +3744,7 @@ void GUI::DragonAgeGUISystem::SelectAdjacentCharacter(int direction)
         CScriptEvent *ev = new CScriptEvent();
         ev->type = ScriptConst::EVENT_TYPE_CHAR_RECORD_OPENED;
         ev->creator = moduleId;
-        ev->SetObject(0, *(unsigned int *)list->At(index));
+        ev->SetObject(0, *list->At(index));
         AIMaster *ai = g_clientExoApp->aiMaster;
         if (ai != 0)
         {

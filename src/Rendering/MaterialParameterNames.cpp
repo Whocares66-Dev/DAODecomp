@@ -47,18 +47,18 @@ inline __declspec(noinline) StringMap<unsigned int, ECBase::ECString>::Cursor St
 }
 
 // FUNCTION: 0x005067A0
-unsigned int Graphics::MaterialParameterNames::FindId(void *name)
+unsigned int Graphics::MaterialParameterNames::FindId(const ECBase::ECString *name)
 {
     Multithreading::ScopedLock lock(&s_mutex, false);
     lock.Lock(-1);
-    Cursor result = Find(*static_cast<const ECBase::ECString *>(name));
+    Cursor result = Find(*name);
     if (result.second)
         return result.first->second;
     return 0xffffffff;
 }
 
 // FUNCTION: 0x00506870
-void *Graphics::MaterialParameterNames::GetName(unsigned int id)
+ECBase::ECString *Graphics::MaterialParameterNames::GetName(unsigned int id)
 {
     Multithreading::ScopedLock lock(&s_mutex, false);
     lock.Lock(-1);
@@ -98,9 +98,9 @@ Graphics::MaterialParameterNames *Graphics::MaterialParameterNames::Get()
 }
 
 // FUNCTION: 0x00506D40
-unsigned int Graphics::MaterialParameterNames::GetOrAddId(void *namePtr)
+unsigned int Graphics::MaterialParameterNames::GetOrAddId(const ECBase::ECString *namePtr)
 {
-    const ECBase::ECString &name = *static_cast<const ECBase::ECString *>(namePtr);
+    const ECBase::ECString &name = *namePtr;
     Multithreading::ScopedLock lock(&s_mutex, false);
     lock.Lock(-1);
     if (HasKey(name))

@@ -5,6 +5,7 @@
 namespace Math
 {
 class Vector4f;
+class Matrix4x4f;
 class VectorUA4f;
 class PointUA4f;
 } // namespace Math
@@ -24,9 +25,12 @@ namespace Gff4
 {
 class Field;
 class ListReader;
-struct ImageHeader;
+class GenericRef;
+struct ListPtr;
+class ImageView;
+struct FileHeader;
 
-__declspec(noinline) void *ReadStringPtrAt(void *base, int offset);
+__declspec(noinline) const wchar_t *ReadStringPtrAt(void *base, int offset);
 unsigned int ReadDwordAt(void *base, unsigned int offset);
 ECBase::ECString __cdecl ReadWString(void *base, int fieldOffset);
 __declspec(noinline) float ReadFloat(void *base, int fieldOffset);
@@ -40,7 +44,7 @@ void *__cdecl ReadVector4At(void *out, unsigned char *base, int offset);
 class StructReader
 {
   public:
-    ImageHeader *image;
+    FileHeader *image;
     unsigned int imageSize;
     unsigned int typeIndex;
     char *dataPtr;
@@ -48,11 +52,11 @@ class StructReader
     StructReader()
     {
     }
-    StructReader(int base, int size, int data) : image((ImageHeader *)base), imageSize(size), dataPtr((char *)data)
+    StructReader(int base, int size, int data) : image((FileHeader *)base), imageSize(size), dataPtr((char *)data)
     {
     }
     StructReader(int base, int size, int type, int data)
-        : image((ImageHeader *)base), imageSize(size), typeIndex(type), dataPtr((char *)data)
+        : image((FileHeader *)base), imageSize(size), typeIndex(type), dataPtr((char *)data)
     {
     }
     StructReader(void *base, unsigned int size, unsigned int type, void *data); // 0x004D50E0
@@ -60,7 +64,7 @@ class StructReader
     {
         imageSize = size;
         typeIndex = type;
-        image = (ImageHeader *)base;
+        image = (FileHeader *)base;
         dataPtr = (char *)data;
         if (data > base + size || data <= base)
         {
@@ -70,32 +74,32 @@ class StructReader
         }
     }
 
-    unsigned int *GetQword_0x0(unsigned int *out);
+    ImageView *GetQword_0x0(ImageView *out);
     TemplateView GetTemplateView();
-    TemplateView *GetTemplateView(void *out);
+    TemplateView *GetTemplateView(TemplateView *out);
     unsigned int *GetFieldTypeWord(unsigned int *out, Field *field);
     unsigned int GetFieldRawDword(Field *field);
     StructReader GetStructField(Field *field);
-    void GetStructField(void *out, void *field);
-    void *GetValueRefById(void *out, unsigned int fieldId);
-    void *ReadStringPtr(void *field, void *defaultValue);
-    void *ReadStringById(unsigned int id, void *defaultString);
-    ListReader ReadList(void *field);
-    void *ReadList(void *out, void *field);
+    void GetStructField(StructReader *out, Field *field);
+    GenericRef *GetValueRefById(GenericRef *out, unsigned int fieldId);
+    const wchar_t *ReadStringPtr(Field *field, void *defaultValue);
+    const wchar_t *ReadStringById(unsigned int id, void *defaultString);
+    ListReader ReadList(Field *field);
+    ListReader *ReadList(ListReader *out, Field *field);
     void *ReadListById(void *out, unsigned int fieldId);
     bool HasField(unsigned int fieldId);
-    unsigned int ReadDword(void *field, unsigned int *value);
+    unsigned int ReadDword(Field *field, unsigned int *value);
     __declspec(noalias) unsigned int ReadDwordById(unsigned int fieldId, unsigned int *value);
-    ECBase::ECString ReadWString(void *field, const ECBase::ECString &defaultText);
-    float ReadFloat(void *field, float *defaultValue);
-    unsigned char ReadByte(void *field, unsigned char *defaultValue);
+    ECBase::ECString ReadWString(Field *field, const ECBase::ECString &defaultText);
+    float ReadFloat(Field *field, float *defaultValue);
+    unsigned char ReadByte(Field *field, unsigned char *defaultValue);
     ECBase::ECString ReadWStringById(unsigned int fieldId, const ECBase::ECString &fallback); // 0x004EC010
     __declspec(noalias) float ReadFloatById(unsigned int fieldId, float *defaultValue);
     unsigned char ReadByteById(unsigned int fieldId, unsigned char *defaultValue);
-    void *ReadStructById(void *out, unsigned int id);
+    StructReader *ReadStructById(StructReader *out, unsigned int id);
     StructReader ReadStructById(unsigned int id);
-    __declspec(noalias) void *ReadFloatVector4(void *out, void *field, float *defaultValue);
-    void *ReadFloatVector4(void *out, void *field, void *defaultValue);
+    __declspec(noalias) Math::Vector4f *ReadFloatVector4(Math::Vector4f *out, Field *field, float *defaultValue);
+    Math::Vector4f *ReadFloatVector4(Math::Vector4f *out, Field *field, void *defaultValue);
     // MakeListReader writes the start of the image data and the list's byte offset.
     struct ListPointer
     {
@@ -112,21 +116,21 @@ class StructReader
             return (const T *)(HeaderAt(data, offset) + 1);
         }
     };
-    __declspec(noalias) void *MakeListReader(void *out, void *valueRef);
-    void *GetListReaderById(void *out, unsigned int id);
-    void *ReadFloatVector4ById(void *out, unsigned int id, float *defaultValue);                    // 0x0057E790
-    __declspec(noalias) void *ReadFloatVector4ById(void *out, unsigned int id, void *defaultValue); // 0x00589D70
-    void *ReadFloatVector3(void *out, const void *field, const float *defaultValue);
-    Math::Vector4f *ReadFloatVector3(Math::Vector4f *out, const void *field,
+    __declspec(noalias) ListPointer *MakeListReader(ListPointer *out, Field *field);
+    ListPointer *GetListReaderById(ListPointer *out, unsigned int id);
+    Math::Vector4f *ReadFloatVector4ById(void *out, unsigned int id, float *defaultValue);                    // 0x0057E790
+    __declspec(noalias) Math::Vector4f *ReadFloatVector4ById(void *out, unsigned int id, void *defaultValue); // 0x00589D70
+    Math::Vector4f *ReadFloatVector3(Math::Vector4f *out, const Field *field, const float *defaultValue);
+    Math::Vector4f *ReadFloatVector3(Math::Vector4f *out, const Field *field,
                                      const Math::Vector4f &fallback);              // 0x00587F20
-    void *ReadFloatVector3ById(void *out, int fieldId, const float *defaultValue); // 0x00588290
-    __declspec(noalias) void *GetListPtrById(void *__restrict out, unsigned int id);
-    void *ReadMatrix4(void *out, void *field, void *defaultValue);
-    void *ReadVector4(void *out, void *field, void *defaultValue);
+    Math::Vector4f *ReadFloatVector3ById(Math::Vector4f *out, int fieldId, const float *defaultValue); // 0x00588290
+    __declspec(noalias) ListPtr *GetListPtrById(ListPtr *__restrict out, unsigned int id);
+    Math::Matrix4x4f *ReadMatrix4(Math::Matrix4x4f *out, Field *field, const Math::Matrix4x4f *defaultValue);
+    void *ReadVector4(void *out, Field *field, void *defaultValue);
     __declspec(noalias) void *ReadVector4ById(void *out, unsigned int id, void *defaultValue); // 0x0058D060
-    LocString ReadLocalisedString(const void *field, const LocString &defaultValue);
+    LocString ReadLocalisedString(const Field *field, const LocString &defaultValue);
     LocString GetLocalisedString(unsigned int id, const LocString &defaultValue);
-    double ReadDouble(void *field, double *defaultValue);
+    double ReadDouble(Field *field, double *defaultValue);
     int HasGff4Header();
     int HasGff4Header() const;
 };

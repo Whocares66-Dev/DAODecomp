@@ -71,7 +71,7 @@ bool Graphics::MaterialTechnique::ValidatePasses()
 
 // From src/Rendering/0x00506EB0_Graphics_MaterialTechnique_GetPass.cpp
 // FUNCTION: 0x00506EB0
-void *Graphics::MaterialTechnique::GetPass(unsigned int index)
+Graphics::MaterialPass *Graphics::MaterialTechnique::GetPass(unsigned int index)
 {
     if (passes.size() <= index)
         return 0;

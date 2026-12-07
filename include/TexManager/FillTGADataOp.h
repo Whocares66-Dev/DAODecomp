@@ -6,8 +6,22 @@
 
 namespace TexManager
 {
-struct TGAHdr;
-struct TGAFmt;
+struct TGAHdr
+{
+    int prefix[3];
+    unsigned short width;
+    unsigned short height;
+    unsigned char bpp;
+    unsigned char desc;
+};
+
+struct TGAFmt
+{
+    int srcBpp;
+    int dstBpp;
+    int format;
+};
+
 class TGA
 {
   public:

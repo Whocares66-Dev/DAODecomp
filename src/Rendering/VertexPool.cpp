@@ -4,6 +4,8 @@
 #include "PCH/GraphicsPCH.h"
 #include "GraphicsStructures/VertexPool.h"
 #include "Graphics/GraphicsDriver.h"
+#include "D3DDriver/D3DVertexStreamDriver.h"
+#include "D3DDriver/D3DIndexStreamDriver.h"
 #include "GraphicsStructures/ParticleVertexPool.h"
 #include "Multithreading/ScopedLock.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
@@ -28,9 +30,9 @@ GraphicsStructures::VertexPool::~VertexPool()
 {
     Graphics::GraphicsDriver *d = Graphics::GetSubmitDriver();
     if (vertexBuffer != 0)
-        d->DestroyStream((Graphics::RenderStream *)vertexBuffer);
+        d->DestroyStream(vertexBuffer);
     if (indexBuffer != 0)
-        d->DestroyStream((Graphics::RenderStream *)indexBuffer);
+        d->DestroyStream(indexBuffer);
     vertexBuffer = 0;
     indexBuffer = 0;
 }
@@ -69,9 +71,9 @@ GraphicsStructures::ParticleVertexPool::ParticleVertexPool(unsigned int stride, 
         } while (uVar7 < this->mostQuadsPerAllocation * 4);
     }
     Graphics::GraphicsDriver *dev = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
-    vertexBuffer = reinterpret_cast<unsigned int>(
-        dev->CreateVertexStream(0, this->capacityQuads * this->vertexStride * 4, 3, 1, 0, 0));
-    indexBuffer = reinterpret_cast<unsigned int>(dev->CreateIndexStream(p, bytes, 2, 0));
+    vertexBuffer =
+        dev->CreateVertexStream(0, this->capacityQuads * this->vertexStride * 4, 3, 1, 0, 0);
+    indexBuffer = dev->CreateIndexStream(p, bytes, 2, 0);
     lockedVertices = 0;
     ::operator delete(p);
 }
@@ -82,8 +84,8 @@ GraphicsStructures::ParticleVertexPool::ParticleVertexPool(unsigned int stride, 
 GraphicsStructures::ParticleVertexPool::~ParticleVertexPool()
 {
     Graphics::GraphicsDriver *dev = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
-    dev->DestroyStream(reinterpret_cast<Graphics::RenderStream *>(vertexBuffer));
-    dev->DestroyStream(reinterpret_cast<Graphics::RenderStream *>(indexBuffer));
+    dev->DestroyStream(vertexBuffer);
+    dev->DestroyStream(indexBuffer);
     vertexBuffer = 0;
     indexBuffer = 0;
 }
@@ -93,7 +95,7 @@ GraphicsStructures::ParticleVertexPool::~ParticleVertexPool()
 void GraphicsStructures::ParticleVertexPool::Lock()
 {
     Graphics::GraphicsDriver *dev = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
-    lockedVertices = dev->LockBuffer(reinterpret_cast<void *>(vertexBuffer), 0, 0, 1);
+    lockedVertices = dev->LockBuffer(vertexBuffer, 0, 0, 1);
 }
 
 // From
@@ -104,7 +106,7 @@ bool GraphicsStructures::ParticleVertexPool::Unlock()
     if (lockedVertices != 0)
     {
         Graphics::GraphicsDriver *dev = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
-        dev->UnlockBuffer(reinterpret_cast<void *>(vertexBuffer));
+        dev->UnlockBuffer(vertexBuffer);
         unsigned int quads = quadsAsked;
         unsigned int cap = capacityQuads;
         lockedVertices = 0;
