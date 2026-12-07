@@ -1457,9 +1457,9 @@ void FUN_00A1D8D0(LockerApiRef *p, const char *persona, const char *game);
 } // namespace DirtySDK
 // FUNCTION: 0x00496F90
 void __cdecl LockerManager::StaticLockerCallback(DirtySDK::LockerApiRef *handle, int event,
-                                                 DirtySDK::LockerFile *fileName, LockerTransfer *locker)
+                                                 DirtySDK::LockerFile *fileName, void *locker)
 {
-    g_lockerManager->LockerCallback(handle, event, fileName, locker);
+    g_lockerManager->LockerCallback(handle, event, fileName, static_cast<LockerTransfer *>(locker));
 }
 
 float DAT_00c2afbc = std::numeric_limits<float>::infinity();
@@ -1525,10 +1525,10 @@ bool LockerManager::Connect()
         return false;
     }
     char *name = AS(AS(FUN_0041E250()->GetManager5())->vf28())->vf04();
-    FUN_0041E250()->vf54()->Format(buf);
+    reinterpret_cast<Fesl::DomainPartition *>(FUN_0041E250()->vf54())->Format(buf);
     strncpy(transfer.host64, FUN_0041E260()->vf26(), 0x80);
     strncpy(transfer.name24, name, 0x40);
-    wchar_t *pv;
+    void *pv;
     if (wname4.capacity() >= 8)
     {
         pv = *(void **)((char *)&wname4 + 4);
@@ -1537,7 +1537,7 @@ bool LockerManager::Connect()
     {
         pv = (char *)&wname4 + 4;
     }
-    ATL::CW2AEX<128> conv(pv);
+    ATL::CW2AEX<128> conv(static_cast<const wchar_t *>(pv));
     DirtySDK::LockerApiRef *h = DirtySDK::FUN_00A1D750(conv.m_psz, StaticLockerCallback, &transfer);
     transfer.api = h;
     transfer.currentFile = -1;

@@ -151,7 +151,7 @@ class ScaleformRenderer : public GRenderer
                                             // passes its Cxform at +0xC)
     void ApplyColor(GColor color);          // 0x00A203C0 (ret 4; FillStyle::Apply 0x00A20B83
                                             // copy-constructs the GColor in the argument slot)
-    void ApplyMatrix(GMatrix2D *matrix);         // 0x00A20680 (ret 4)
+    void ApplyMatrix(const GMatrix2D *matrix);         // 0x00A20680 (ret 4)
     void RefreshTextureHandles();           // 0x00A20550
     void ReleaseShaders();                  // 0x00A21800
     bool LoadShaders();                     // 0x00A21860

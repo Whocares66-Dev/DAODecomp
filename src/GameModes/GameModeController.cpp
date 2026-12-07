@@ -866,17 +866,17 @@ int GameModeController::Initialize(int startMode)
             modes[i] = 0;
         int selfInt = reinterpret_cast<int>(this);
         modes[0] = new GameModeExplore(selfInt, cameraRig);
-        modes[1] = new GameModeCombat(selfInt, reinterpret_cast<int>(cameraRig));
-        modes[2] = new GameModeDead(selfInt, reinterpret_cast<int>(cameraRig));
+        modes[1] = new GameModeCombat(selfInt, cameraRig);
+        modes[2] = new GameModeDead(selfInt, cameraRig);
         modes[4] = new GameModeDialog(selfInt, cameraRig);
         modes[5] = new GameModeCutscene(selfInt, cameraRig);
         modes[6] = new GameModeFlyCam(selfInt, cameraRig);
-        modes[7] = new GameModeFixed(selfInt, reinterpret_cast<int>(cameraRig));
+        modes[7] = new GameModeFixed(selfInt, cameraRig);
         modes[3] = new GameModeGUI(this, cameraRig);
         modes[8] = new GameModePregame(this, cameraRig);
         modes[9] = new GameModeLoading(selfInt, cameraRig);
         modes[10] = new GameModeMovie(this, cameraRig);
-        modes[11] = new GameModeCharGen(selfInt, reinterpret_cast<int>(cameraRig));
+        modes[11] = new GameModeCharGen(selfInt, cameraRig);
         modes[12] = new GameModePartyPicker(selfInt, cameraRig);
     }
     SetGameMode(0, 0, 0);

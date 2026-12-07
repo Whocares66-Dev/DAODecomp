@@ -104,7 +104,7 @@ class Morph : public virtual Multithreading::SynchSafePointerList<Morph>
     ObjectNodeBlueprint *FindBlueprintNode(const Multithreading::SynchSafePointer<ObjectBlueprint> &blueprintHandle,
                                            const ECBase::ECString &name); // 0x0056B400
     bool WriteXML(WideStringStream &stream);                              // 0x0056C6F0
-    unsigned char Write(unsigned int platformTag, void **outData,
+    unsigned char Write(unsigned int platformTag, unsigned char **outData,
                         unsigned int *outSize); // 0x0056FA20
     struct NodeTemplates
     {

@@ -107,7 +107,7 @@ class ScaleformManager : public Messages::MessageReceiver
     bool HasMovie(const ECBase::ECString &name);                      // 0x005117C0
     void HideMovie(const ECBase::ECString &name);                     // 0x00511990
     void RemoveMovie(const ECBase::ECString &name, bool alsoUnload);  // 0x005151C0
-    void CollectUnshownMovies(std::vector<unsigned int> *outVector);                       // 0x00515290
+    void CollectUnshownMovies(std::vector<GuiMovie *> *outVector);                       // 0x00515290
     void RemoveUnshownMovies();                                       // 0x00515320
     void MoviesUnderPoint(const int *point,
                           std::vector<GuiMovie *> &outVector); // 0x00515560

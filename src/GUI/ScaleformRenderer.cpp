@@ -538,10 +538,10 @@ inline GRenderer::~GRenderer()
 
 // From src/GUI/0x00A20680_Renderer_ScaleformRenderer_ApplyMatrix.cpp
 // FUNCTION: 0x00A20680
-void Renderer::ScaleformRenderer::ApplyMatrix(void *mat)
+void Renderer::ScaleformRenderer::ApplyMatrix(const GMatrix2D *mat)
 {
     GMatrix2D t(matrix);
-    t.Prepend(*(const GMatrix2D *)mat);
+    t.Prepend(*mat);
 
     float m[16];
     m[0] = t.M_[0][0];
@@ -684,7 +684,7 @@ void Renderer::ScaleformRenderer::DrawBitmaps(BitmapDesc *bitmaps, int listSize,
         driver->SetSamplerState(0, 1, 2);
         stream.layoutIndex = 1;
         SetVertexShader(1);
-        ApplyMatrix((void *)&m);
+        ApplyMatrix(&m);
         stream.DrawBitmaps(bitmaps, startIndex, count);
         statTriangles += count * 2;
     }
@@ -877,11 +877,6 @@ static inline void CopyViewport(GViewport &d, const GViewport &a)
     d.AspectRatio = a.AspectRatio;
 }
 
-static inline D3DDriver::D3DViewport *DeviceViewport(int p)
-{
-    return reinterpret_cast<D3DDriver::D3DViewport *>(p);
-}
-
 // FUNCTION: 0x00A20F10
 void Renderer::ScaleformRenderer::BeginDisplay(GColor backgroundColor, const GViewport &viewport, float x0, float x1,
                                                float y0, float y1)
@@ -957,7 +952,7 @@ void Renderer::ScaleformRenderer::BeginDisplay(GColor backgroundColor, const GVi
         if (v.ScissorTop + v.ScissorHeight > v.Top + v.Height)
             v.ScissorHeight = (v.Height - v.ScissorTop) + v.Top;
         if (!useFixedViewport)
-            DeviceViewport(deviceViewport)->Set(v.ScissorLeft, v.ScissorTop, v.ScissorWidth, v.ScissorHeight, 0, 0);
+            deviceViewport->Set(v.ScissorLeft, v.ScissorTop, v.ScissorWidth, v.ScissorHeight, 0, 0);
 
         double xscale = w / v.Width;
         bx0 = (v.ScissorLeft - v.Left) * xscale + bx0;
@@ -968,19 +963,19 @@ void Renderer::ScaleformRenderer::BeginDisplay(GColor backgroundColor, const GVi
     }
     else if (!useFixedViewport)
     {
-        DeviceViewport(deviceViewport)->Set(v.Left, v.Top, v.Width, v.Height, 0, 0);
+        deviceViewport->Set(v.Left, v.Top, v.Width, v.Height, 0, 0);
     }
     if (useFixedViewport)
-        DeviceViewport(deviceViewport)->Set(fixedViewportLeft, fixedViewportTop, this->width, this->height, 0, 0);
-    driver->ApplyViewport(DeviceViewport(deviceViewport));
+        deviceViewport->Set(fixedViewportLeft, fixedViewportTop, this->width, this->height, 0, 0);
+    driver->ApplyViewport(deviceViewport);
 
     matrix.SetIdentity();
     matrix.M_[0][0] = (float)(2.0 / w);
     matrix.M_[1][1] = (float)(-2.0 / h);
     float halfPixelX =
-        DeviceViewport(deviceViewport)->GetWidth() > 0 ? 1.0f / DeviceViewport(deviceViewport)->GetWidth() : 0.0f;
+        deviceViewport->GetWidth() > 0 ? 1.0f / deviceViewport->GetWidth() : 0.0f;
     float halfPixelY =
-        DeviceViewport(deviceViewport)->GetHeight() > 0 ? 1.0f / DeviceViewport(deviceViewport)->GetHeight() : 0.0f;
+        deviceViewport->GetHeight() > 0 ? 1.0f / deviceViewport->GetHeight() : 0.0f;
     double x = (volatile float &)bx0;
     matrix.M_[0][2] = -1.0 - x * matrix.M_[0][0] - halfPixelX;
     double m11 = (volatile float &)matrix.M_[1][1];
@@ -1182,7 +1177,7 @@ static inline void ResetStream(Renderer::GDynamicVertexStream *stream)
 Renderer::ScaleformRenderer::ScaleformRenderer() : statTriangles(0), statLines(0), statPrimitives(0), unk238(0)
 {
     GRendererNode *head = &textures;
-    head->pPrev = reinterpret_cast<int>(head);
+    head->pPrev = head;
     head->pNext = head;
     useFixedViewport = 0;
     width = 0x400;
@@ -1191,7 +1186,7 @@ Renderer::ScaleformRenderer::ScaleformRenderer() : statTriangles(0), statLines(0
     fixedViewportTop = 0;
     Graphics::GraphicsDriver *currentDriver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
     driver = currentDriver;
-    deviceViewport = reinterpret_cast<int>(currentDriver->CreateViewport());
+    deviceViewport = static_cast<D3DDriver::D3DViewport *>(currentDriver->CreateViewport());
     unk1B0 = 0;
     unk1B1 = 0;
     unk1B3 = 0;

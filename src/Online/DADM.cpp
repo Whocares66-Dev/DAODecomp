@@ -1371,12 +1371,12 @@ bool DADM::OpenHeartBeatSocket()
 
 // From src/Online/0x004A7AF0_DADM_RequestDownloadOf.cpp
 // FUNCTION: 0x004A7AF0
-void DADM::RequestDownloadOf(int *message)
+void DADM::RequestDownloadOf(MessageEntry *message)
 {
     if (message)
     {
         SetBusy();
-        bool ok = QueueCommand10(*message, (int)this);
+        bool ok = QueueCommand10(message->requestId, (int)this);
         if (!ok)
         {
             ClearBusy(0);
@@ -1881,7 +1881,7 @@ void DADM::AddRequestsForStoreOffers()
         {
             ECBase::ECDynArray<ECBase::ECString> parts(0);
             const_cast<Offer *>(offersList->At(index))
-                ->downloadUrl.Split((void *)L"##", &parts);
+                ->downloadUrl.Split(L"##", &parts);
             if (parts.RawFirst())
             {
                 int count = parts.RawLast() - parts.RawFirst();
@@ -1889,7 +1889,7 @@ void DADM::AddRequestsForStoreOffers()
                 {
                     ECBase::ECString name(*parts.At(count - 1));
                     parts.Clear(false);
-                    name.Split((void *)L"?", &parts);
+                    name.Split(L"?", &parts);
                     name = *parts.At(0);
                     QueueStoreOffer(this, L"dragonage_na", offersList, index, name, flag);
                 }

@@ -134,11 +134,11 @@ class GraphicsStructuresManager : public Graphics::IGraphicsStructuresManager
         ECBase::ECString *name,
         Graphics::GraphicsDriver *device); // slot 36, 0x0057ADA0 (ret 0xC): walks +0x48
     virtual Multithreading::SynchSafePointer<ObjectBlueprint> FindObjectBlueprint(
-        ECBase::ECString *name);                               // slot 37, 0x00579D20: walks +0x68
+        const ECBase::ECString *name);                               // slot 37, 0x00579D20: walks +0x68
     virtual void AddObjectBlueprint(void *handle); // slot 38, 0x0057B2D0 (ret 4):
                                                    // push_back on +0x68, MakeWeak
     virtual Multithreading::SynchSafePointer<ObjectBlueprint> LoadObjectBlueprint(
-        ECBase::ECString *name);                               // slot 39, 0x0057A6F0 (ret 8)
+        const ECBase::ECString *name);                               // slot 39, 0x0057A6F0 (ret 8)
     virtual void SetMaterialGlobalFlag(bool flag); // slot 40, 0x00572610 (ret 4): calls the free setter
                                                    // 0x00503120 (the library names this slot's target
                                                    // Graphics::SetMaterialGlobalFlag)

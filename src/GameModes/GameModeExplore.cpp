@@ -839,7 +839,7 @@ void *SetQuickslotMessage::Create()
 }
 
 // FUNCTION: 0x0070B1A0
-int __cdecl World::CompareHitsByCameraDistance(const Math::Vector4f *a, const Math::Vector4f *b)
+int __cdecl World::CompareHitsByCameraDistance(const void *a, const void *b)
 {
     Graphics::ISceneInstance *scene = g_graphics->GetCurrentScene();
     Graphics::ICamera *camera = scene->GetCamera();
@@ -861,10 +861,10 @@ int __cdecl World::CompareHitsByCameraDistance(const Math::Vector4f *a, const Ma
         position.z = 0.0f;
         camera->GetPosition(&position.x);
         Vec4Pod delta1;
-        delta1.v = _mm_sub_ps(a->v, position.v);
+        delta1.v = _mm_sub_ps(static_cast<const Math::Vector4f *>(a)->v, position.v);
         float d1 = delta1.y * delta1.y + delta1.x * delta1.x + delta1.z * delta1.z;
         Vec4Pod delta2;
-        delta2.v = _mm_sub_ps(b->v, position.v);
+        delta2.v = _mm_sub_ps(static_cast<const Math::Vector4f *>(b)->v, position.v);
         float d2 = delta2.y * delta2.y + delta2.x * delta2.x + delta2.z * delta2.z;
         if (d1 < d2)
         {
@@ -1324,9 +1324,9 @@ void GameModeExplore::ClearCursorLookTarget()
 }
 
 // FUNCTION: 0x0070BFA0
-int __cdecl GameModeExplore::IsCreatureTargetCandidate(CCObject *creature)
+int __cdecl GameModeExplore::IsCreatureTargetCandidate(void *creature)
 {
-    CCObject *c = creature;
+    CCObject *c = static_cast<CCObject *>(creature);
     float dist = World::DistanceToCamera(c);
     if (c->objectType == 6 && c->shownInRoom != 0)
     {
@@ -1334,7 +1334,7 @@ int __cdecl GameModeExplore::IsCreatureTargetCandidate(CCObject *creature)
         {
             if ((double)dist <= (double)s_targetRadius.Get())
             {
-                if (IsObjectOnScreen(creature, 0, 0, 0) != 0)
+                if (IsObjectOnScreen(c, 0, 0, 0) != 0)
                 {
                     return 1;
                 }
@@ -2071,7 +2071,7 @@ void GameModeExplore::TeleportPlayerToCursor()
     obj->syncAlign.StopPartnerRate();
     obj->ReplayEffectAnimation(1);
     obj->SetPosition(&pos, false);
-    obj->QueueJumpToLocation((Vector3f *)&pos, area->CGameObject_data.Get(), 0, 0, 0);
+    obj->QueueJumpToLocation(&pos, area->CGameObject_data.Get(), 0, 0, 0);
 }
 
 // FUNCTION: 0x0070D550
@@ -2275,7 +2275,7 @@ void GameModeExplore::Enter()
         CCArea *area = obj->GetArea();
         if (area != 0)
         {
-            IRoomLayout *room = obj->room;
+            CRoom *room = obj->room;
             area->SetFocusObject(room);
         }
     }
@@ -2449,8 +2449,9 @@ bool GameModeExplore::HandleMessage(const ::TeleportPlayerMessage &messageRef)
 }
 
 // FUNCTION: 0x0070EF20
-int __cdecl GameModeExplore::IsHostileTargetCandidate(CCObject *object)
+int __cdecl GameModeExplore::IsHostileTargetCandidate(void *candidate)
 {
+    CCObject *object = static_cast<CCObject *>(candidate);
     int kind = GetPrimaryActionKind(object);
     const float dist = World::DistanceToCamera(object);
     if (kind != 0 && object->shownInRoom != 0)
@@ -2472,8 +2473,9 @@ int __cdecl GameModeExplore::IsHostileTargetCandidate(CCObject *object)
 }
 
 // FUNCTION: 0x0070EFA0
-int __cdecl GameModeExplore::IsUsableObjectCandidate(CCObject *object)
+int __cdecl GameModeExplore::IsUsableObjectCandidate(void *candidate)
 {
+    CCObject *object = static_cast<CCObject *>(candidate);
     int kind = GetPrimaryActionKind(object);
     float dist = World::DistanceToCamera(object);
     if (kind != 0 && object->objectType != 6 && object->shownInRoom != 0)
@@ -3015,7 +3017,7 @@ inline Math::Sphere::Sphere(const void *position, const void *extent)
     center.x = c.x;
     center.y = c.y;
     center.z = c.z;
-    radius = *extent;
+    radius = *static_cast<const float *>(extent);
 }
 
 // FUNCTION: 0x00710B90
@@ -3403,12 +3405,12 @@ bool GameModeExplore::HandleMessage(const PerformAbilityOnPlayerMessage &message
         int ability = g_abilityTargeting.ability;
         if (ability != 0)
         {
-            Vector3f v;
+            Math::Vector4f v;
             v.x = 0.0f;
             v.y = 0.0f;
             v.z = 0.0f;
             UseAbility(ability, g_abilityTargeting.caster, g_abilityTargeting.item, obj->CGameObject_data.Get(),
-                       (int)&v);
+                       &v);
             return true;
         }
         if (g_abilityTargeting.scriptRequest != 0)
@@ -3431,12 +3433,12 @@ bool GameModeExplore::HandleMessage(const PerformAbilityOnSelectedTargetMessage 
         if (ability != 0)
         {
             float zero = 0.0f;
-            Vector3f v;
+            Math::Vector4f v;
             v.x = zero;
             v.y = zero;
             v.z = zero;
             UseAbility(ability, g_abilityTargeting.caster, g_abilityTargeting.item, target->CGameObject_data.Get(),
-                       (int)&v);
+                       &v);
             return true;
         }
         if (g_abilityTargeting.scriptRequest != 0)

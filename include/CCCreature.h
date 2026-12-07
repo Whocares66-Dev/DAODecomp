@@ -481,7 +481,7 @@ class CCCreature : public CCObject, public ItemPossessor
     void JoinPartyInventory(Inventory *partyInventory);                                          // 0x006A8C10
     void LeaveCombat();                                                                          // 0x006ABBF0
     int Load(CResGFF *templateReader, unsigned int *arg2, Gff4::BlockRef *saveStruct, int flag); // 0x006ABDC0
-    int LoadAppearance(int a, int b, int c, int d);                                              // 0x006C1E00
+    int LoadAppearance(CAppearance *a, int b, int c, int d);                                              // 0x006C1E00
     void LoadEquipItemList(CResGFF *gff, unsigned int *gffStruct,
                            bool replaceInventory); // 0x006BCC30
     void LoadEquipmentLayout();                    // 0x006A3EB0

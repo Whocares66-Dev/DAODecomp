@@ -1169,7 +1169,7 @@ GraphicsStructures::TriggerSubObject::TriggerSubObject(const Math::Vector4f *src
         LoadVector3(v, &srcPoints[i]);
         *reinterpret_cast<__m128 *>(&points[i]) = *reinterpret_cast<const __m128 *>(&v);
     }
-    collision.SetFromPoints(const_cast<Math::Vector4f *>(srcPoints), 0x10, pointCount);
+    collision.SetFromPoints((void *)srcPoints, 0x10, pointCount);
 }
 
 // From
@@ -3109,8 +3109,7 @@ bool GraphicsStructures::Object::SetAnimationNodeWeightCurve(const ECBase::ECStr
     Animation::ModelAnimationTree *tree = FindAnimationTree(*treeName);
     if (tree != 0)
     {
-        typedef bool(__thiscall * SetCurveFn)(Animation::ModelAnimationTree *, const void *, float *,
-                                              unsigned int);
+        typedef bool(__thiscall * SetCurveFn)(Animation::ModelAnimationTree *, const wchar_t *, float *, unsigned int);
         return (*reinterpret_cast<SetCurveFn **>(tree))[0x18 / 4](
             tree, nodeName->c_str(), a, b);
     }
@@ -3349,7 +3348,7 @@ bool GraphicsStructures::Object::DetachFromPhysicsScene(void *physicsScene)
         ObjectNodeEmitter *em = emitters[i];
         if (em->emitterBlueprint->flags130 & 1)
         {
-            em->UnregisterPhysics(static_cast<Physics::IPhysicsScene *>(physicsScene));
+            em->UnregisterPhysics((Physics::IPhysicsScene *)physicsScene);
         }
     }
     return true;
@@ -3906,7 +3905,7 @@ void GraphicsStructures::Object::SetRoom(void *newRoom)
         room = r;
         if (node != 0)
         {
-            node->SetRoom(static_cast<CRoom *>(r));
+            node->SetRoom((CRoom *)r);
         }
         GraphicsStructures::Dependency **volatile begin;
         GraphicsStructures::Dependency **volatile end;
@@ -4037,8 +4036,7 @@ bool GraphicsStructures::Object::UpdateTransforms(ECBase::ECDynArray<Graphics::I
         if (rootNode != 0)
         {
             Math::Matrix4x4f cell;
-            rootNode->UpdateWorldTransform(
-                &m, &m, (Math::Matrix4x4f *)((Math::Matrix4x4f *)&m)->InverseScaled((float *)&cell, &s.x));
+            rootNode->UpdateWorldTransform(&m, &m, (Math::Matrix4x4f *)((Math::Matrix4x4f *)&m)->InverseScaled((float *)&cell, &s.x));
         }
     }
 
@@ -4505,7 +4503,7 @@ bool GraphicsStructures::Object::ApplyMorphByName(const ECBase::ECString *morphN
     D3DDriver::D3DGraphicsDriverManager *driverManager = D3DDriver::D3DGraphicsDriverManager::Get();
     manager = GraphicsStructuresManager::Get();
     Multithreading::SynchSafePointer<Morph> morph =
-        Identity(manager)->FindOrLoadMorph(const_cast<ECBase::ECString *>(morphName), driverManager->GetCurrentDriver());
+        Identity(manager)->FindOrLoadMorph((ECBase::ECString *)morphName, driverManager->GetCurrentDriver());
     if (morph.target == 0)
     {
         return false;
@@ -5248,7 +5246,15 @@ void GraphicsStructures::Object::ClearDependents()
 // FUNCTION: 0x0054E0C0
 void GraphicsStructures::Object::UnbindEmittersFromPhysics(Graphics::IBaseObject *effectInterface)
 {
-    GraphicsStructures::Object *obj = static_cast<GraphicsStructures::Object *>(effectInterface);
+    GraphicsStructures::Object *obj;
+    if (effectInterface != 0)
+    {
+        obj = (GraphicsStructures::Object *)((char *)effectInterface - 8);
+    }
+    else
+    {
+        obj = 0;
+    }
     if (attachedObjects.VectorContains(obj))
     {
         attachedObjects.RemoveValue(obj);

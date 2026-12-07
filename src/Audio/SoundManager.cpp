@@ -2929,7 +2929,7 @@ void SoundManager::ApplyVolumeOptions(const SoundOptions *options)
 }
 
 // FUNCTION: 0x005BC7F0
-bool SoundManager::PlayOneShot(ECBase::ECString *path, void *pos, bool loadProject, SoundPlayParams *params)
+bool SoundManager::PlayOneShot(const ECBase::ECString *path, void *pos, bool loadProject, SoundPlayParams *params)
 {
     bool result = false;
     SoundEventInstance *inst = 0;
