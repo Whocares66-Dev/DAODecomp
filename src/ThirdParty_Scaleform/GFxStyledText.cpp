@@ -2,6 +2,26 @@
 #include "gfx/Text/GFxStyledText.h"
 #include "gfx/Text/GFxSGMLElementDesc.h"
 
+template <>
+void GTL::garray_base<GRangeData<GPtr<GFxTextFormat> >, GTL::garray<GRangeData<GPtr<GFxTextFormat> > > >::insert(
+    UPInt index, const GRangeData<GPtr<GFxTextFormat> > &val);
+
+template <>
+inline __declspec(noinline) void GTL::garray_base<
+    GFxStyledText::ParagraphPtrWrapper,
+    GFxStyledText::ParagraphArrayType>::insert(UPInt index, const GFxStyledText::ParagraphPtrWrapper &paragraph)
+{
+    GASSERT(index <= Size_);
+    resize(Size_ + 1);
+    if (index < Size_ - 1)
+        memmove((void *)(Buffer + index + 1), Buffer + index, sizeof(*Buffer) * (Size_ - 1 - index));
+    new (Buffer + index) GFxStyledText::ParagraphPtrWrapper(paragraph);
+}
+
+template <>
+void GTL::garray_base<GRangeData<GPtr<GFxTextFormat> >, GTL::garray<GRangeData<GPtr<GFxTextFormat> > > >::insert(
+    UPInt index, const GRangeData<GPtr<GFxTextFormat> > &val);
+
 // FUNCTION: 0x00984DB0 GFxTextHTMLImageTagDesc::operator==
 
 // FUNCTION: 0x00984E60 GFxTextFormat::SetAlpha
@@ -1430,6 +1450,14 @@ bool GFxStyledText::ParseHtmlImpl(const Char *phtml, UPInt htmlSize, GFxStyledTe
 
 // FUNCTION: 0x00987570 GFxSGMLParser<wchar_t>::ParseName
 
+template <>
+void GTL::garray_base<GRangeData<GPtr<GFxTextFormat> >, GTL::garray<GRangeData<GPtr<GFxTextFormat> > > >::insert(
+    UPInt index, const GRangeData<GPtr<GFxTextFormat> > &val);
+
+template <>
+void GTL::garray_base<GRangeData<GPtr<GFxTextFormat> >, GTL::garray<GRangeData<GPtr<GFxTextFormat> > > >::insert(
+    UPInt index, const GRangeData<GPtr<GFxTextFormat> > &val);
+
 // FUNCTION: 0x0098A030
 GFxTextFormat *GFxTextParagraph::GetTextFormatPtr(UPInt startPosArg) const
 {
@@ -2000,7 +2028,20 @@ void GFxStyledText::GetText(GFxWStringBuffer *pBufferArg) const
 
 // FUNCTION: 0x00989720 std::garray_base<GRangeData<GPtr<GFxTextFormat> >,std::garray<GRangeData<GPtr<GFxTextFormat> > > >::remove
 
+// From src/ThirdParty_Scaleform/0x00989790_FUN_00989790.cpp
 // FUNCTION: 0x00989790 std::garray_base<GRangeData<GPtr<GFxTextFormat> > >::insert
+template <>
+inline __declspec(noinline) void GTL::garray_base<
+    GRangeData<GPtr<GFxTextFormat> >,
+    GTL::garray<GRangeData<GPtr<GFxTextFormat> > > >::insert(UPInt index, const GRangeData<GPtr<GFxTextFormat> > &val)
+{
+    resize(Size_ + 1);
+    if (index < Size_ - 1)
+    {
+        memmove(Buffer + index + 1, Buffer + index, sizeof(GRangeData<GPtr<GFxTextFormat> >) * (Size_ - 1 - index));
+    }
+    GTL::gconstruct<GRangeData<GPtr<GFxTextFormat> > >(Buffer + index, val);
+}
 
 SPInt GFxTextParagraph::TextBuffer::StrChr(const wchar_t *textArg, UPInt lengthArg, wchar_t cArg)
 {
