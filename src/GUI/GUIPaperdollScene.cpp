@@ -2361,7 +2361,7 @@ inline __declspec(noinline) int Gff4::FlatFile::AddString(void *name)
     return result;
 }
 
-inline __declspec(noinline) void Gff4::FlatRef::SetDwordField(void *field, const unsigned int *v)
+inline __declspec(noinline) void Gff4::FlatRef::SetDwordField(Gff4::Field *field, const unsigned int *v)
 {
     if (field)
     {
@@ -2370,7 +2370,7 @@ inline __declspec(noinline) void Gff4::FlatRef::SetDwordField(void *field, const
     }
 }
 
-inline __declspec(noinline) void Gff4::FlatRef::SetByteField(void *fieldRef, const unsigned char *value)
+inline __declspec(noinline) void Gff4::FlatRef::SetByteField(Gff4::Field *fieldRef, const unsigned char *value)
 {
     if (fieldRef != 0)
     {

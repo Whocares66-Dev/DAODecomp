@@ -591,7 +591,7 @@ void Gff4::FlatRef::SetVector4Field(void *field, const float *v)
 
 // From src/Resources/0x005691A0_Gff4_FlatRef_SetDwordField.cpp
 // FUNCTION: 0x005691A0
-inline __declspec(noinline) void Gff4::FlatRef::SetDwordField(void *field, const unsigned int *v)
+inline __declspec(noinline) void Gff4::FlatRef::SetDwordField(Gff4::Field *field, const unsigned int *v)
 {
     if (field)
     {
@@ -602,7 +602,7 @@ inline __declspec(noinline) void Gff4::FlatRef::SetDwordField(void *field, const
 
 // From src/Resources/0x005691C0_Gff4_FlatRef_SetFloatField.cpp
 // FUNCTION: 0x005691C0
-inline __declspec(noinline) void Gff4::FlatRef::SetFloatField(void *field, const float *v)
+inline __declspec(noinline) void Gff4::FlatRef::SetFloatField(Gff4::Field *field, const float *v)
 {
     if (field != 0)
     {
@@ -1157,7 +1157,7 @@ void Gff4::FlatRef::SetStringElement(unsigned int index, void *text)
 
 namespace Gff4
 {
-static __forceinline void *FindField(FlatRef &ref, unsigned id)
+static __forceinline Field *FindField(FlatRef &ref, unsigned id)
 {
     TemplateView view;
     return ref.GetTemplateView(&view)->FindFieldById(id);

@@ -313,7 +313,7 @@ void Gff4::FlatRef::SetStructRefField(Gff4::FieldRef *field, Gff4::FlatRef *targ
 
 // From src/Resources/0x00A2AE90_Gff4_FlatRef_GetTemplateView.cpp
 // FUNCTION: 0x00A2AE90
-Gff4::TemplateView *Gff4::FlatRef::GetTemplateView(void *out)
+Gff4::TemplateView *Gff4::FlatRef::GetTemplateView(Gff4::TemplateView *out)
 {
     file->GetTemplateView(static_cast<TemplateView *>(out), index);
     return static_cast<TemplateView *>(out);
