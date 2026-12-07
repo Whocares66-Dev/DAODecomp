@@ -10148,7 +10148,7 @@ void FUN_00AD7FC0();
 
 int __cdecl atexit(void(__cdecl *func)(void));
 
-__forceinline void LinkGameMessageParent()
+void LinkGameMessageParent()
 {
     if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
     {
