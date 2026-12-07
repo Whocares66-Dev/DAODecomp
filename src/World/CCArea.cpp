@@ -650,46 +650,6 @@ Messages::ClassInfo CCArea::s_classInfo = {-1, 0};
 #include "EffectMatcherVector.h"
 #include "EffectsManager.h"
 
-struct VisualEffectMatchers
-{
-    EffectMatcherVector matchers;
-    __forceinline VisualEffectMatchers() : matchers(0)
-    {
-        EffectMatcher matcher;
-        matcher.fn = (void *)EffectMatcher::InvalidWordIs;
-        matcher.arg = 0;
-        matcher.flag = false;
-        matchers.push_back(matcher);
-    }
-    ~VisualEffectMatchers()
-    {
-    }
-};
-
-struct DeathEffectMatchers
-{
-    EffectMatcherVector matchers;
-    __forceinline DeathEffectMatchers() : matchers(0)
-    {
-        EffectMatcher desc;
-        desc.fn = (void *)EffectMatcher::DurationTypeIs;
-        desc.arg = 6;
-        desc.flag = 0;
-        matchers.push_back(desc);
-    }
-    ~DeathEffectMatchers() throw()
-    {
-    }
-};
-
-struct IdMatchers : public EffectMatcherVector
-{
-    __forceinline IdMatchers(int effectId) : EffectMatcherVector(0)
-    {
-        push_back(EffectMatcher(effectId));
-    }
-};
-
 Messages::ClassInfo OnMinimapScaleChangedMessage::s_classInfo = {-1, 0};
 
 __declspec(selectany) unsigned int OnMinimapScaleChangedMessage::GetType::s_guard;

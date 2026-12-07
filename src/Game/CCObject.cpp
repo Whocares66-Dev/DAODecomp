@@ -3731,19 +3731,6 @@ void CCObject::SaveSchema_Plot(void *builder, int unused)
     static_cast<Gff4::Template *>(builder)->AddField(Gff4::FieldId::SavegameObjectPlot, Gff4::FieldType());
 }
 
-class MatcherPattern : public EffectMatcherVector
-{
-  public:
-    __forceinline MatcherPattern(EffectMatcher &matcher, void *predicate, int argument, bool flag)
-        : EffectMatcherVector(0)
-    {
-        matcher.fn = predicate;
-        matcher.arg = argument;
-        matcher.flag = flag;
-        push_back(matcher);
-    }
-};
-
 // From src/Game/0x0069B760_CCObject_SaveSchema_IsPlotGiver.cpp
 // FUNCTION: 0x0069B760
 void CCObject::SaveSchema_IsPlotGiver(Gff4::Template *builder, int unused)
