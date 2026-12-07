@@ -1752,7 +1752,7 @@ void Gff4::BlockRef::SetListUInt8(unsigned int index, unsigned char *value)
 
 // From src/Resources/0x00478340_Gff4_BlockRef_SetUInt8.cpp
 // FUNCTION: 0x00478340
-void Gff4::BlockRef::SetUInt8(unsigned int fieldId, unsigned char *value)
+void Gff4::BlockRef::SetUInt8(unsigned int fieldId, void *value)
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
@@ -1771,13 +1771,13 @@ void Gff4::BlockRef::SetUInt8(unsigned int fieldId, unsigned char *value)
             return;
         if ((t & 0xffff) != 0)
             return;
-        block->WriteByte(GetFieldOffset(field) + blockOffset, value);
+        block->WriteByte(GetFieldOffset(field) + blockOffset, static_cast<unsigned char *>(value));
     }
 }
 
 // From src/Resources/0x004783B0_Gff4_BlockRef_SetInt32.cpp
 // FUNCTION: 0x004783B0
-inline void Gff4::BlockRef::SetInt32(unsigned int fieldId, unsigned int *value)
+inline void Gff4::BlockRef::SetInt32(unsigned int fieldId, void *value)
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
@@ -1790,14 +1790,14 @@ inline void Gff4::BlockRef::SetInt32(unsigned int fieldId, unsigned int *value)
         bool b30 = ((w >> 0x1e) & 1) != 0;
         if (!neg && !b29 && !b30 && (w & 0xffff) == 5)
         {
-            block->WriteUint32(GetFieldOffset(field) + blockOffset, value);
+            block->WriteUint32(GetFieldOffset(field) + blockOffset, static_cast<unsigned int *>(value));
         }
     }
 }
 
 // From src/Resources/0x00478420_Gff4_BlockRef_SetUInt32.cpp
 // FUNCTION: 0x00478420
-inline void Gff4::BlockRef::SetUInt32(unsigned int fieldId, unsigned int *value)
+inline void Gff4::BlockRef::SetUInt32(unsigned int fieldId, void *value)
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
@@ -1816,7 +1816,7 @@ inline void Gff4::BlockRef::SetUInt32(unsigned int fieldId, unsigned int *value)
             return;
         if ((flags & 0xffff) == 4)
         {
-            block->WriteUint32(GetFieldOffset(field) + blockOffset, value);
+            block->WriteUint32(GetFieldOffset(field) + blockOffset, static_cast<unsigned int *>(value));
         }
     }
 }
