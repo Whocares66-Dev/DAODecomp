@@ -187,7 +187,7 @@ bool RIMTree::UpdateUnload()
                     result = false;
                 else if (state == 0)
                 {
-                    ECBase::ECString path = GetRimPath(*static_cast<ECBase::ECString *>(names->At(i)));
+                    ECBase::ECString path = GetRimPath(*names->At(i));
                     ECResMan::Manager()->ReleaseSource(path);
                 }
             }
@@ -467,26 +467,24 @@ void RIMTreeManager::RequestLoad(RIMTree *tree)
     }
 }
 
-inline __declspec(noinline) void *Gff4::StructReader::MakeListReader(void *out, void *valueRef)
+inline __declspec(noinline) Gff4::StructReader::ListPointer *Gff4::StructReader::MakeListReader(ListPointer *list, Field *field)
 {
-    unsigned int local[2];
-    Field *field = static_cast<Field *>(valueRef);
-    ListPointer *list = static_cast<ListPointer *>(out);
+    ImageView local;
     if (field != 0)
     {
         unsigned int offset = *reinterpret_cast<unsigned int *>(dataPtr + field->offset);
         if (offset != ~0u)
         {
-            ImageHeader *header = *reinterpret_cast<ImageHeader **>(GetQword_0x0(local));
-            char *data = reinterpret_cast<char *>(header) + header->dataBase;
+            FileHeader *header = GetQword_0x0(&local)->data;
+            char *data = reinterpret_cast<char *>(header) + header->dataOffset;
             list->offset = offset;
             list->data = data;
-            return out;
+            return list;
         }
     }
     list->data = 0;
     list->offset = ~0u;
-    return out;
+    return list;
 }
 
 // The executable calls the out-of-line resize at 0x00616F20.
@@ -500,11 +498,11 @@ static __forceinline Gff4::ListReader ReadChildList(const Gff4::StructReader &re
         if (index != -1)
         {
             Gff4::ListReader result;
-            Gff4::ImageHeader *header = reader.image;
+            Gff4::FileHeader *header = reader.image;
             unsigned int imageAddress = reinterpret_cast<unsigned int>(header);
             unsigned int size = reader.imageSize;
             result.elementType = static_cast<unsigned short>(field->typeWord);
-            result.listAddress = imageAddress + header->dataBase + index;
+            result.listAddress = imageAddress + header->dataOffset + index;
             result.imageAddress = imageAddress;
             result.imageSize = size;
             return result;
@@ -559,7 +557,7 @@ void RIMTree::ReadFromStruct(Gff4::StructReader *reader, RIMTree *parentTree, co
         const int offset = names.offset;
         for (unsigned int i = 0; i < count; ++i)
             rimNames[i] =
-                ECBase::ECString(static_cast<const wchar_t *>(Gff4::ReadStringPtrAt(names.data, offset + (i + 1) * 4)));
+                ECBase::ECString(Gff4::ReadStringPtrAt(names.data, offset + (i + 1) * 4));
     }
 
     Gff4::ListReader list = ReadChildList(*reader, reader->GetTemplateView().FindFieldById(0xcdc));

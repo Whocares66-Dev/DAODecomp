@@ -53,14 +53,19 @@ class D3DGraphicsDriver : public Graphics::GraphicsDriver
     virtual Graphics::IndexRenderStream *CreateIndexStream(const void *initial, unsigned int size, unsigned int flags,
                                                            unsigned int formatIndex); // 0x0086A3F0
     virtual void DestroyStream(Graphics::RenderStream *stream);                       // 0x008688C0
-    virtual Graphics::Batch *CreateIndexedBatch(void *indexBuffer, void *streams, unsigned int indexCount,
-                                                unsigned int primitiveType, int p5, int p6, int p7, void *elements,
-                                                int vertexCount, int unused,
+    virtual Graphics::Batch *CreateIndexedBatch(Graphics::RenderStream *indexBuffer,
+                                                ECBase::ECDynArray<Renderer::VertexStreamEntry> *streams,
+                                                unsigned int indexCount, unsigned int primitiveType, int p5, int p6,
+                                                int p7, GraphicsStructures::VertexElement *elements, int vertexCount,
+                                                int unused,
                                                 bool alternateType); // 0x0086AB90
-    virtual Graphics::Batch *CreateBatch(void *streams, unsigned int vertexCount, unsigned int primitiveType,
-                                         unsigned int firstVertex, void *elements,
+    virtual Graphics::Batch *CreateBatch(ECBase::ECDynArray<Renderer::VertexStreamEntry> *streams,
+                                         unsigned int vertexCount, unsigned int primitiveType,
+                                         unsigned int firstVertex, GraphicsStructures::VertexElement *elements,
                                          int unused); // 0x0086A710
-    virtual Graphics::Batch *CreateBatchWithPrimitive(void *a1, int a2, int a3, int a4, int a5, void *a6,
+    virtual Graphics::Batch *CreateBatchWithPrimitive(ECBase::ECDynArray<Renderer::VertexStreamEntry> *streams,
+                                                      int count, int primitive, int a4, int firstVertex,
+                                                      GraphicsStructures::VertexElement *elements,
                                                       int a7); // 0x0086A950
     virtual void DestroyBatch(Graphics::Batch *batch);         // 0x00869960 (folded DeleteObject)
     virtual void DrawBatch(Graphics::Batch *batch, int p2, int p3, int p4,
@@ -75,9 +80,9 @@ class D3DGraphicsDriver : public Graphics::GraphicsDriver
     virtual Graphics::VertexShader *CreateVertexShaderFromSource(const ECBase::ECString &a, const ECBase::ECString &b,
                                                                  const ECBase::ECString &c); // 0x00868C60
     virtual Graphics::VertexShader *CreateVertexShaderFromBytecode(void *bytecode);          // 0x00868BD0
-    virtual void DestroyShader(void *shader);                                                // 0x00868D30
-    virtual void SetPixelShader(void *shader);                                               // 0x00868CF0
-    virtual void SetVertexShader(void *shader);                                              // 0x00868D10
+    virtual void DestroyShader(Graphics::Shader *shader);                                                // 0x00868D30
+    virtual void SetPixelShader(Graphics::Shader *shader);                                               // 0x00868CF0
+    virtual void SetVertexShader(Graphics::Shader *shader);                                              // 0x00868D10
     virtual void SetRenderState(int state,
                                 unsigned int value); // 0x00868E90
     virtual void SetSamplerStateUnchecked(int sampler, int state,
@@ -131,8 +136,8 @@ class D3DGraphicsDriver : public Graphics::GraphicsDriver
     virtual bool ResetDevice();                         // 0x0086B030
     virtual void *GetUmbraRenderer();                   // 0x00869CC0
     virtual void DestroyUmbraRenderer(void *renderer);  // 0x00869D40
-    virtual void SetGammaRamp(const int *red, const int *green,
-                              const int *blue); // 0x00869C30
+    virtual void SetGammaRamp(const unsigned short *red, const unsigned short *green,
+                              const unsigned short *blue); // 0x00869C30
     virtual void SetMaxAnisotropy(int value);   // 0x0086B510
     virtual int GetMaxAnisotropy();             // 0x0086B520
     virtual void FlushUmbraLines();             // 0x00869D70

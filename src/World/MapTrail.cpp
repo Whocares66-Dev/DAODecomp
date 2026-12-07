@@ -28,13 +28,13 @@ void MapTrailPoint::LoadFromResource(Gff4::StructReader *resourceStruct)
     Gff4::StructReader *reader = resourceStruct;
     unsigned int local14 = 0;
     Gff4::TemplateView buf;
-    void *field = ((Gff4::TemplateView *)reader->GetTemplateView(&buf))->FindFieldById(0x5dd2);
-    int v = reader->ReadDword((unsigned int *)field, &local14);
+    Gff4::Field *field = reader->GetTemplateView(&buf)->FindFieldById(0x5dd2);
+    int v = reader->ReadDword(field, &local14);
     x = (float)v;
 
     unsigned int local28 = 0;
-    field = ((Gff4::TemplateView *)reader->GetTemplateView(&buf))->FindFieldById(0x5dd3);
-    v = reader->ReadDword((unsigned int *)field, &local28);
+    field = reader->GetTemplateView(&buf)->FindFieldById(0x5dd3);
+    v = reader->ReadDword(field, &local28);
     y = (float)v;
 }
 
@@ -48,7 +48,7 @@ bool MapTrail::GetPoint(unsigned int index, void *outPoint)
         ECBase::ECDynArray<MapTrailPoint> *arr = &points;
         if (index < (unsigned int)arr->size())
         {
-            MapTrailPoint *p = (MapTrailPoint *)arr->At(index);
+            MapTrailPoint *p = arr->At(index);
             MapTrailPoint *out = (MapTrailPoint *)outPoint;
             out->x = p->x;
             out->y = p->y;

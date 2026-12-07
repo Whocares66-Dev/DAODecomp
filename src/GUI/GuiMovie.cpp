@@ -17,16 +17,12 @@ typedef StringMap<void *, ECBase::ECString>::Map::_Mybase VoidPtrStringHash;
 typedef stdext::_Hmap_traits<ECBase::ECString, void *, VoidPtrStringHash::key_compare,
                              VoidPtrStringHash::allocator_type, false>
     VoidPtrStringHashTraits;
-template <> __forceinline VoidPtrStringHashTraits::_Hmap_traits(const key_compare &) : comp()
+template <> inline VoidPtrStringHashTraits::_Hmap_traits(const key_compare &) : comp()
 {
 }
 
 template StringMap<void *, ECBase::ECString>::Map::iterator StringMap<
     void *, ECBase::ECString>::Map::_Mybase::lower_bound(const ECBase::ECString &);
-
-#pragma intrinsic(_ReadWriteBarrier)
-
-extern "C" void _ReadWriteBarrier();
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
@@ -359,7 +355,7 @@ void GuiMovie::QueueTokenValue(unsigned int id, ECBase::ECString *value)
         pendingTokenValues.push_back(*value);
         return;
     }
-    *(ECBase::ECString *)pendingTokenValues.At(index) = *value;
+    *pendingTokenValues.At(index) = *value;
 }
 
 // FUNCTION: 0x00519B00

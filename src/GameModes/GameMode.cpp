@@ -39,8 +39,6 @@ Messages::ClassInfo GameMode::s_classInfo = {-1, 0};
 
 extern LodManager g_lodManager;
 
-void *GetControlledCreature();
-
 static __forceinline void ActivateInputMode(int slotIndex, const ECBase::ECString &name)
 {
     int slot = slotIndex;
@@ -277,7 +275,7 @@ void GameMode::UpdateIdleCursor(float dt)
 }
 
 // FUNCTION: 0x00694990
-void *GetControlledCreature()
+CCCreature *GetControlledCreature()
 {
     return g_clientExoApp->GetControlledCreature();
 }

@@ -67,7 +67,7 @@ struct Vector3
     static Math::Vector4f *Normalized(Math::Vector4f *__restrict out, const Math::Vector4f *v); // 0x00451A30
     static Vector3 *__cdecl ProjectOnto(Vector3 *__restrict out, const Vector3 *a,
                                         const Vector3 *b); // 0x0076EA20
-    void *CopyXYZ(void *src);                              // 0x004D4580
+    void *CopyXYZ(const void *src);                              // 0x004D4580
     __forceinline float Dot(const Vector3 &o) const
     {
         return x * o.x + y * o.y + z * o.z;

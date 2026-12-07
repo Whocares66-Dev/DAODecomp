@@ -6,8 +6,8 @@ namespace Graphics
 class MaterialParamRef : public Graphics::MaterialParam
 {
   public:
-    virtual bool Apply(void *vs, void *ps, void *unknown,
-                       void *driver); // override slot 5, matched, 0x0050F910
+    virtual bool Apply(VertexShader *vs, PixelShader *ps, void *unknown,
+                       GraphicsDriver *driver); // override slot 5, matched, 0x0050F910
     virtual int GetType()
     {
         return 7;

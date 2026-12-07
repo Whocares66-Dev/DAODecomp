@@ -15,8 +15,6 @@
 #include "Math/VectorUA4f.h"
 #include "World.h"
 #include "dao_vc8_intrin.h"
-#pragma intrinsic(_ReadWriteBarrier)
-
 namespace ECBase
 {
 template <> __forceinline void ECDynArrayResizeDefault(std::vector<Math::CollisionOutputParameter> &v, unsigned int n)
@@ -177,7 +175,7 @@ bool CameraRig::StartShake(float frequencyX, float frequencyY, float amplitudeX,
 
 // From src/Camera/0x006C23E0_CameraRig_GetShakeOffset.cpp
 // FUNCTION: 0x006C23E0
-void *CameraRig::GetShakeOffset()
+Math::Vector4f *CameraRig::GetShakeOffset()
 {
     return &shake->offset;
 }

@@ -750,10 +750,6 @@ void GuiFSCommand::FormatFloat(GuiMovie *movie, const char *text)
 
 // From src/GUI/0x0051F110_ReplaceDesignerTags.cpp
 // CRules embeds an abbreviated C2DASource declaration.
-extern "C" void _ReadWriteBarrier();
-
-#pragma intrinsic(_ReadWriteBarrier)
-
 ECBase::ECString ExpandDesignerTag(const ECBase::ECString &tag);
 
 inline unsigned FindTagEnd(const ECBase::ECString *s, unsigned i)

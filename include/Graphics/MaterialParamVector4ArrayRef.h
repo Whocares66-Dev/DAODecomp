@@ -8,7 +8,7 @@ namespace Graphics
 class MaterialParamVector4ArrayRef : public Graphics::MaterialParamRef
 {
   public:
-    virtual bool Apply(void *a, void *b, void *c, void *device); /* override slot 5, not yet matched */
+    virtual bool Apply(VertexShader *a, PixelShader *b, void *c, GraphicsDriver *device); /* override slot 5, not yet matched */
     virtual int GetType();                                       /* override slot 6, not yet matched */
     virtual void SetValue(const void *data, unsigned int size,
                           void *block); // override slot 8, matched, 0x00510090

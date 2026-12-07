@@ -95,7 +95,7 @@ unsigned long long ECBase::ECString::ToInt64()
 
 // From src/Core/0x004C0A50_ECBase_ECString_EqualsNoCase.cpp
 // FUNCTION: 0x004C0A50
-bool ECBase::ECString::EqualsNoCase(const ECString &other)
+bool ECBase::ECString::EqualsNoCase(const ECString &other) const
 {
     unsigned n = size();
     if (n != (unsigned)other.size())
@@ -107,7 +107,7 @@ bool ECBase::ECString::EqualsNoCase(const ECString &other)
 
 // From src/Core/0x004C0AA0_ECBase_ECString_EqualsNoCase.cpp
 // FUNCTION: 0x004C0AA0
-bool ECBase::ECString::EqualsNoCase(const wchar_t *str)
+bool ECBase::ECString::EqualsNoCase(const wchar_t *str) const
 {
     if (str == 0)
         str = s_emptyChars;
@@ -141,7 +141,7 @@ bool ECBase::ECString::PrefixEqualsNoCase(ECString *other, unsigned n)
 // From
 // src/Core/0x004C0B60_ECBase_ECString_EqualsNoCase_constwchar_t_unsignedint.cpp
 // FUNCTION: 0x004C0B60
-bool ECBase::ECString::EqualsNoCase(const wchar_t *s, unsigned count)
+bool ECBase::ECString::EqualsNoCase(const wchar_t *s, unsigned count) const
 {
     if (!s)
         s = s_emptyChars;

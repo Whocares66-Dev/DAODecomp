@@ -9,8 +9,6 @@
 #include "RawInputMessage.h"
 #include "InputModes.h"
 #include "dao_vc8_intrin.h"
-#pragma intrinsic(_ReadWriteBarrier)
-
 InputMapper *g_inputMapper;
 
 // Out-of-line instances used by the executable.

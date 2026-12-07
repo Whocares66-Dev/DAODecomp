@@ -157,8 +157,7 @@ void AnimModelLod::Entry::RequestResources()
             unsigned int count = *Gff4::StructReader::ListPointer::HeaderAt(found.data, found.offset);
             for (unsigned int i = 0; i < count; ++i)
             {
-                const wchar_t *s =
-                    static_cast<const wchar_t *>(Gff4::ReadStringPtrAt(found.data, found.offset + 4 + i * 4));
+                const wchar_t *s = Gff4::ReadStringPtrAt(found.data, found.offset + 4 + i * 4);
                 s_fileName.Assign(s);
                 unsigned int dot = s_fileName.find(L'.', 0);
                 if (dot != (unsigned int)-1)

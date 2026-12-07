@@ -3,7 +3,6 @@
 #include <math.h>
 #include <xmmintrin.h>
 #include "dao_vc8_intrin.h"
-#pragma intrinsic(_ReadWriteBarrier)
 #include "EffectsHolder.h"
 class CCCreature;
 class PlayerSteering

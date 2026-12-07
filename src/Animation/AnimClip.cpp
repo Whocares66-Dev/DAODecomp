@@ -37,11 +37,6 @@ __forceinline void *operator new(unsigned int, Math::Vector4f *storage)
     return storage;
 }
 
-struct __declspec(align(16)) QuatCrossVec
-{
-    float x, y, z, w;
-};
-
 // From src/Core/0x004CB640_Quaternion_Multiply.cpp
 
 // FUNCTION: 0x00A38B50
@@ -167,7 +162,7 @@ bool AnimClip::GetGobRotation(int timeMs, Quaternion *out)
         };
     } locals;
     Gff4::StructReader *sr = static_cast<Gff4::StructReader *>(GetRootStructReader(&locals.root));
-    void *field = sr->GetTemplateView(&locals.templateView)->FindFieldById(0xfa5);
+    Gff4::Field *field = sr->GetTemplateView(&locals.templateView)->FindFieldById(0xfa5);
     sr->ReadList(&locals.list, field);
 
     unsigned int i = 0;
@@ -178,7 +173,7 @@ bool AnimClip::GetGobRotation(int timeMs, Quaternion *out)
         locals.root.Gff4::StructReader::StructReader(locals.list.GetStructElement(i));
         locals.listPointer.data = 0;
         field = locals.root.GetTemplateView(&locals.trackTemplateView)->FindFieldById(4000);
-        int r = wcscmp((wchar_t *)locals.root.ReadStringPtr(field, &locals.listPointer), L"gob_gobrotation");
+        int r = wcscmp(locals.root.ReadStringPtr(field, &locals.listPointer), L"gob_gobrotation");
         if (r == 0)
         {
             field = locals.root.GetTemplateView(&locals.trackTemplateView)->FindFieldById(0xfa4);
@@ -224,7 +219,7 @@ bool AnimClip::GetGobTranslation(int timeMs, Vector3 *out)
             const wchar_t *defaultName = 0;
             Gff4::TemplateView trackView;
             Gff4::Field *nameField = track.GetTemplateView(&trackView)->FindFieldById(0xfa0);
-            if (wcscmp(static_cast<const wchar_t *>(track.ReadStringPtr(nameField, &defaultName)),
+            if (wcscmp(track.ReadStringPtr(nameField, &defaultName),
                        L"gob_gobtranslation") != 0)
                 continue;
         }
@@ -315,7 +310,7 @@ float *__cdecl AnimClip::SampleVectorKeys(float *__restrict out, const VectorKey
 // FUNCTION: 0x00A38EA0
 __declspec(noinline) int Gff4::StructReader::HasGff4Header()
 {
-    return image != 0 && imageSize > 0x1c && image->words[0] == 0x20464647 && image->words[1] == 0x302e3456;
+    return image != 0 && imageSize > 0x1c && image->magic == 0x20464647 && image->version == 0x302e3456;
 }
 
 // FUNCTION: 0x00A38ED0
@@ -325,7 +320,7 @@ int AnimClip::GetLengthMs()
     Gff4::StructReader local20;
     Gff4::TemplateView local10;
     Gff4::StructReader *reader = static_cast<Gff4::StructReader *>(GetRootStructReader(&local20));
-    void *field = reader->GetTemplateView(&local10)->FindFieldById(0xfa9);
+    Gff4::Field *field = reader->GetTemplateView(&local10)->FindFieldById(0xfa9);
     return (int)(reader->ReadFloat(field, &local24) * 1000.0);
 }
 
@@ -336,7 +331,7 @@ bool AnimClip::HasGobAnim()
     Gff4::StructReader local_20;
     Gff4::TemplateView local_10;
     Gff4::StructReader *r = static_cast<Gff4::StructReader *>(GetRootStructReader(&local_20));
-    void *field = r->GetTemplateView(&local_10)->FindFieldById(0xfa8);
+    Gff4::Field *field = r->GetTemplateView(&local_10)->FindFieldById(0xfa8);
     unsigned char v = r->ReadByte(field, &local_21);
     return v != 0;
 }

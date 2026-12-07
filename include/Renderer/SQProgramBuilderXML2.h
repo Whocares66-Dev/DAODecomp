@@ -4,7 +4,6 @@
 #include <string.h>
 #include <wchar.h>
 #include "dao_vc8_intrin.h"
-#pragma intrinsic(_ReadWriteBarrier)
 #include "Core/ListQueue.h"
 #include "ECBase/ECString.h"
 #include "Renderer/ISubmissionOperation.h"

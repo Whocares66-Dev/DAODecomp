@@ -1557,7 +1557,7 @@ void Graphics::MaterialBuilderXML2::EndElement(unsigned short *name)
     if (child->GetKind() & 2)
     {
         child->Build();
-        MaterialBuilderTemp *parent = *static_cast<MaterialBuilderTemp **>(stack.At(stack.size() - 2));
+        MaterialBuilderTemp *parent = *stack.At(stack.size() - 2);
         if (parent->GetKind() & 1)
             ((MaterialTemp *)parent)->AddSemantic((unsigned)child);
         else
@@ -1567,7 +1567,7 @@ void Graphics::MaterialBuilderXML2::EndElement(unsigned short *name)
     if (child->GetKind() & 4)
     {
         child->Build();
-        MaterialBuilderTemp *parent = *static_cast<MaterialBuilderTemp **>(stack.At(stack.size() - 2));
+        MaterialBuilderTemp *parent = *stack.At(stack.size() - 2);
         if (parent->GetKind() & 2)
             ((MaterialSemanticTemp *)parent)->SetLogic(child);
         else if (parent->GetKind() & 4)
@@ -1580,7 +1580,7 @@ void Graphics::MaterialBuilderXML2::EndElement(unsigned short *name)
     {
         child->Build();
         {
-            MaterialBuilderTemp *parent = *static_cast<MaterialBuilderTemp **>(stack.At(stack.size() - 2));
+            MaterialBuilderTemp *parent = *stack.At(stack.size() - 2);
             if (parent->GetKind() & 4)
                 ((MaterialLogicTemp *)parent)
                     ->AddTestFlags(static_cast<MaterialLogicTestTemp *>(child)->GetTestFlags());
@@ -1593,7 +1593,7 @@ void Graphics::MaterialBuilderXML2::EndElement(unsigned short *name)
     if (child->GetKind() & 8)
     {
         child->Build();
-        MaterialBuilderTemp *parent = *static_cast<MaterialBuilderTemp **>(stack.At(stack.size() - 2));
+        MaterialBuilderTemp *parent = *stack.At(stack.size() - 2);
         if (parent->GetKind() & 4)
             ((MaterialLogicTemp *)parent)->SetTechnique(child);
         else
@@ -1603,7 +1603,7 @@ void Graphics::MaterialBuilderXML2::EndElement(unsigned short *name)
     if (child->GetKind() & 16)
     {
         child->Build();
-        MaterialBuilderTemp *parent = *static_cast<MaterialBuilderTemp **>(stack.At(stack.size() - 2));
+        MaterialBuilderTemp *parent = *stack.At(stack.size() - 2);
         if (parent->GetKind() & 8)
             ((MaterialTechniqueTemp *)parent)->AddPass((unsigned)child);
         else
@@ -1613,7 +1613,7 @@ void Graphics::MaterialBuilderXML2::EndElement(unsigned short *name)
     if (child->GetKind() & 32)
     {
         child->Build();
-        MaterialBuilderTemp *parent = *static_cast<MaterialBuilderTemp **>(stack.At(stack.size() - 2));
+        MaterialBuilderTemp *parent = *stack.At(stack.size() - 2);
         if (parent->GetKind() & 16)
         {
             if (((MaterialParamTemp *)child)->GetParam())
@@ -1634,7 +1634,7 @@ void Graphics::MaterialBuilderXML2::EndElement(unsigned short *name)
     if (child->GetKind() & 64)
     {
         child->Build();
-        MaterialBuilderTemp *parent = *static_cast<MaterialBuilderTemp **>(stack.At(stack.size() - 2));
+        MaterialBuilderTemp *parent = *stack.At(stack.size() - 2);
         if (parent->GetKind() & 16)
         {
             if (((MaterialInternalParamTemp *)child)->GetParam())
@@ -1655,7 +1655,7 @@ void Graphics::MaterialBuilderXML2::EndElement(unsigned short *name)
     if (child->GetKind() & 0x800)
     {
         child->Build();
-        MaterialBuilderTemp *parent = *static_cast<MaterialBuilderTemp **>(stack.At(stack.size() - 2));
+        MaterialBuilderTemp *parent = *stack.At(stack.size() - 2);
         if (parent->GetKind() & 16)
         {
             MaterialParam *p = static_cast<MaterialEffectParamTemp *>(child)->GetParam();
@@ -1671,7 +1671,7 @@ void Graphics::MaterialBuilderXML2::EndElement(unsigned short *name)
     if (child->GetKind() & 0x80)
     {
         child->Build();
-        MaterialBuilderTemp *parent = *static_cast<MaterialBuilderTemp **>(stack.At(stack.size() - 2));
+        MaterialBuilderTemp *parent = *stack.At(stack.size() - 2);
         if (parent->GetKind() & 16)
             ((MaterialPassTemp *)parent)
                 ->AddRequiredStream(*static_cast<MaterialRequiredStreamTemp *>(child)->GetName());
@@ -1681,7 +1681,7 @@ void Graphics::MaterialBuilderXML2::EndElement(unsigned short *name)
     if (child->GetKind() & 0x400)
     {
         child->Build();
-        MaterialBuilderTemp *parent = *static_cast<MaterialBuilderTemp **>(stack.At(stack.size() - 2));
+        MaterialBuilderTemp *parent = *stack.At(stack.size() - 2);
         if (parent->GetKind() & 16)
             ((MaterialPassTemp *)parent)->AddEffectStage(static_cast<MaterialEffectStageTemp *>(child)->name);
         delete child;
@@ -1690,7 +1690,7 @@ void Graphics::MaterialBuilderXML2::EndElement(unsigned short *name)
     if (child->GetKind() & 0x1000)
     {
         child->Build();
-        MaterialBuilderTemp *parent = *static_cast<MaterialBuilderTemp **>(stack.At(stack.size() - 2));
+        MaterialBuilderTemp *parent = *stack.At(stack.size() - 2);
         if (parent->GetKind() & 1)
         {
             MaterialBuilderTemp *entry = child;
@@ -1701,7 +1701,7 @@ void Graphics::MaterialBuilderXML2::EndElement(unsigned short *name)
     if (child->GetKind() & 0x2000)
     {
         child->Build();
-        MaterialBuilderTemp *parent = *static_cast<MaterialBuilderTemp **>(stack.At(stack.size() - 2));
+        MaterialBuilderTemp *parent = *stack.At(stack.size() - 2);
         if (parent->GetKind() & 16)
         {
             MaterialParamSetTemp *set =
@@ -1726,7 +1726,7 @@ void Graphics::MaterialBuilderXML2::EndElement(unsigned short *name)
         goto finish;
     }
     {
-        child = *static_cast<MaterialBuilderTemp **>(stack.At(stack.size() - 1));
+        child = *stack.At(stack.size() - 1);
         child->Build();
         delete child;
     }
@@ -1782,7 +1782,7 @@ void Graphics::MaterialBuilderXML2::StartElement(unsigned short *name, unsigned 
     {
         if (!stack.size())
             return;
-        if ((*(MaterialBuilderTemp **)stack.At(stack.size() - 1))->GetKind() & 1)
+        if ((*stack.At(stack.size() - 1))->GetKind() & 1)
             stack.Add(new MaterialSemanticTemp);
         else
             stack.Add(new MaterialUnknownTemp);
@@ -1791,7 +1791,7 @@ void Graphics::MaterialBuilderXML2::StartElement(unsigned short *name, unsigned 
     {
         if (!stack.size())
             return;
-        MaterialBuilderTemp *parent = *(MaterialBuilderTemp **)stack.At(stack.size() - 1);
+        MaterialBuilderTemp *parent = *stack.At(stack.size() - 1);
         if ((parent->GetKind() & 2) || (parent->GetKind() & 4))
             stack.Add(new MaterialLogicTemp);
         else
@@ -1801,7 +1801,7 @@ void Graphics::MaterialBuilderXML2::StartElement(unsigned short *name, unsigned 
     {
         if (!stack.size())
             return;
-        if ((*(MaterialBuilderTemp **)stack.At(stack.size() - 1))->GetKind() & 4)
+        if ((*stack.At(stack.size() - 1))->GetKind() & 4)
             stack.Add(new MaterialLogicTestTemp);
         else
             stack.Add(new MaterialUnknownTemp);
@@ -1810,7 +1810,7 @@ void Graphics::MaterialBuilderXML2::StartElement(unsigned short *name, unsigned 
     {
         if (!stack.size())
             return;
-        if ((*(MaterialBuilderTemp **)stack.At(stack.size() - 1))->GetKind() & 4)
+        if ((*stack.At(stack.size() - 1))->GetKind() & 4)
             stack.Add(new MaterialTechniqueTemp);
         else
             stack.Add(new MaterialUnknownTemp);
@@ -1819,7 +1819,7 @@ void Graphics::MaterialBuilderXML2::StartElement(unsigned short *name, unsigned 
     {
         if (!stack.size())
             return;
-        if ((*(MaterialBuilderTemp **)stack.At(stack.size() - 1))->GetKind() & 8)
+        if ((*stack.At(stack.size() - 1))->GetKind() & 8)
             stack.Add(new MaterialPassTemp);
         else
             stack.Add(new MaterialUnknownTemp);
@@ -1828,7 +1828,7 @@ void Graphics::MaterialBuilderXML2::StartElement(unsigned short *name, unsigned 
     {
         if (!stack.size())
             return;
-        if ((*(MaterialBuilderTemp **)stack.At(stack.size() - 1))->GetKind() & 0x1010)
+        if ((*stack.At(stack.size() - 1))->GetKind() & 0x1010)
             stack.Add(new MaterialParamTemp);
         else
             stack.Add(new MaterialUnknownTemp);
@@ -1837,7 +1837,7 @@ void Graphics::MaterialBuilderXML2::StartElement(unsigned short *name, unsigned 
     {
         if (!stack.size())
             return;
-        if ((*(MaterialBuilderTemp **)stack.At(stack.size() - 1))->GetKind() & 0x1010)
+        if ((*stack.At(stack.size() - 1))->GetKind() & 0x1010)
             stack.Add(new MaterialInternalParamTemp);
         else
             stack.Add(new MaterialUnknownTemp);
@@ -1846,7 +1846,7 @@ void Graphics::MaterialBuilderXML2::StartElement(unsigned short *name, unsigned 
     {
         if (!stack.size())
             return;
-        if ((*(MaterialBuilderTemp **)stack.At(stack.size() - 1))->GetKind() & 0x10)
+        if ((*stack.At(stack.size() - 1))->GetKind() & 0x10)
             stack.Add(new MaterialEffectParamTemp);
         else
             stack.Add(new MaterialUnknownTemp);
@@ -1855,7 +1855,7 @@ void Graphics::MaterialBuilderXML2::StartElement(unsigned short *name, unsigned 
     {
         if (!stack.size())
             return;
-        if ((*(MaterialBuilderTemp **)stack.At(stack.size() - 1))->GetKind() & 0x10)
+        if ((*stack.At(stack.size() - 1))->GetKind() & 0x10)
             stack.Add(new MaterialRequiredStreamTemp);
         else
             stack.Add(new MaterialUnknownTemp);
@@ -1864,7 +1864,7 @@ void Graphics::MaterialBuilderXML2::StartElement(unsigned short *name, unsigned 
     {
         if (!stack.size())
             goto read;
-        if ((*(MaterialBuilderTemp **)stack.At(stack.size() - 1))->GetKind() & 0x10)
+        if ((*stack.At(stack.size() - 1))->GetKind() & 0x10)
             stack.Add(new MaterialEffectStageTemp);
         else
             stack.Add(new MaterialUnknownTemp);
@@ -1873,7 +1873,7 @@ void Graphics::MaterialBuilderXML2::StartElement(unsigned short *name, unsigned 
     {
         if (!stack.size())
             goto read;
-        if ((*(MaterialBuilderTemp **)stack.At(stack.size() - 1))->GetKind() & 1)
+        if ((*stack.At(stack.size() - 1))->GetKind() & 1)
             stack.Add(new MaterialParamSetTemp);
         else
             stack.Add(new MaterialUnknownTemp);
@@ -1882,7 +1882,7 @@ void Graphics::MaterialBuilderXML2::StartElement(unsigned short *name, unsigned 
     {
         if (!stack.size())
             goto read;
-        if ((*(MaterialBuilderTemp **)stack.At(stack.size() - 1))->GetKind() & 0x10)
+        if ((*stack.At(stack.size() - 1))->GetKind() & 0x10)
             stack.Add(new MaterialParamSetRef);
         else
             stack.Add(new MaterialUnknownTemp);

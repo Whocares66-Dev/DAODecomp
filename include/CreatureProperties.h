@@ -12,7 +12,7 @@ class CreatureProperties : public ECBase::ECDynArray<CreatureProperty *>
     ~CreatureProperties(); // 0x00796A50
     __forceinline CreatureProperty **GetProperty(unsigned int index)
     {
-        return static_cast<CreatureProperty **>(At(index));
+        return At(index);
     }
     float GetTotal(unsigned int id);
     float GetBase(unsigned int id);                         // 0x006436B0

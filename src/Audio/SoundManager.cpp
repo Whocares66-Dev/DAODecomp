@@ -78,37 +78,6 @@ float __stdcall VolumeSliderToDecibels(float slider);
 
 }
 
-class Sub70
-{
-  public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4C();
-    virtual void vf50();
-    virtual void vf54();
-    virtual void vf58();
-    virtual void vf5C();
-    virtual void vf60();
-    virtual int vf64();
-};
-
 namespace Audio
 {
 unsigned char __cdecl ShouldPlayMovementSound(CCCreature *creature);
@@ -1127,7 +1096,7 @@ typedef std::pair<ECBase::ECString, ECBase::ECString> ProjectPair;
 
 // SyncProjects uses the same array element and default at 0x00C324BC.
 // FUNCTION: 0x005B7170
-template <> void *ECBase::ECDynArray<ProjectPair>::At(unsigned int index)
+template <> ProjectPair *ECBase::ECDynArray<ProjectPair>::At(unsigned int index)
 {
     return GetOrDefault(index);
 }
@@ -1519,7 +1488,7 @@ int SoundManager::PickRandomSoundSetEntry(const ECBase::ECString &project, int s
     if (count != 0)
     {
         unsigned int index = (unsigned int)rand() % count;
-        int entry = *(int *)entries->At(index);
+        int entry = *entries->At(index);
         entries->RemoveAt(index);
         bank->lastPlayed.entries[set] = entry;
         return entry;

@@ -37,7 +37,7 @@ unsigned int FadeCompleteMessage::GetType::s_guard;
 
 namespace
 {
-__forceinline void RegisterMember(SmartData::IAttribute *attributes, const ECBase::ECString &name, void *member)
+inline void RegisterMember(SmartData::IAttribute *attributes, const ECBase::ECString &name, void *member)
 {
     const unsigned int key = Crc32Wide(name.c_str(), name.size());
     attributes->AddMember(key, member);

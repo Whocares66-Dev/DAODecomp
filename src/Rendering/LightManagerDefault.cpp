@@ -6,6 +6,7 @@
 #define DAO_VECTOR4F_OUT_OF_LINE_ASSIGNMENT
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
+#include "IRoomLayout.h"
 #include "Renderer/LightSlot.h"
 #include "Renderer/ObjectNodeLightReference.h"
 #include "Renderer/Renderer.h"
@@ -63,19 +64,6 @@ static inline bool ContainsLightId(const FixedArray<int> &subset, int id)
 
 extern int g_graphicsDetailLevel;
 
-namespace Renderer
-{
-class FocusObject
-{
-  public:
-    int pad0[0x10];
-    float x, y, z, w;
-    int pad1[7];
-    unsigned char flag;
-};
-
-} // namespace Renderer
-
 struct SunVec4
 {
     float x, y, z, w;
@@ -119,11 +107,6 @@ __forceinline Math::Vector4f SunDirection(float x, float y, float z)
     v.w = 1.0f;
     return v;
 }
-
-__declspec(align(16)) struct Aligned4f
-{
-    float v[4];
-};
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
@@ -208,7 +191,8 @@ void *__cdecl CreateFrameBufferResource(const wchar_t *name, int kind);
 
 class ObjectNodeLightReference;
 
-void *__cdecl GetViewState();
+class RenderContext;
+RenderContext *__cdecl GetViewState();
 
 } // namespace Renderer
 
@@ -290,14 +274,6 @@ void InitUmbra(bool toolset);
 void ShutdownUmbra();
 
 typedef General::SafePointer<ObjectNodeLightReference> LightReference;
-
-struct LightSlotLess
-{
-    bool operator()(LightSlot *left, LightSlot *right) const
-    {
-        return LightList::LightBefore(left->light.Get()->node, right->light.Get()->node);
-    }
-};
 
 } // namespace Renderer
 
@@ -495,7 +471,7 @@ void *Renderer::LightManagerDefault::LightSubsetOf(Graphics::IRenderableNode *re
 }
 
 // FUNCTION: 0x004622F0
-template <> void *ECBase::ECDynArray<Renderer::LightReference>::At(unsigned int index)
+template <> Renderer::LightReference *ECBase::ECDynArray<Renderer::LightReference>::At(unsigned int index)
 {
     if (RawFirst() != 0 && index < InlineSize())
         return &CheckedAt(index);
@@ -546,15 +522,15 @@ void Renderer::LightManagerDefault::PrepareFrame()
         }
         if (lay->type == 2)
         {
-            FocusObject *f = (FocusObject *)s->focusObject;
-            if (f != 0 && f->flag != 0)
+            IRoomLayout *f = s->focusObject;
+            if (f != 0 && f->dynShadowEnabled != 0)
             {
                 Math::Vector4f pos;
                 Math::Vector4f focus;
-                focus.x = f->x;
-                focus.y = f->y;
-                focus.z = f->z;
-                focus.w = f->w;
+                focus.x = f->dynShadowDirection.x;
+                focus.y = f->dynShadowDirection.y;
+                focus.z = f->dynShadowDirection.z;
+                focus.w = f->dynShadowDirection.w;
                 pos.x = 0.0;
                 pos.y = 0.0;
                 pos.z = 0.0;
@@ -1226,7 +1202,7 @@ void Renderer::LightManagerDefault::ChooseForMoving(Graphics::IRenderableNode **
         p3->z == 0.0f)
     {
         General::SafePointer<ObjectNodeLightReference> *handle =
-            static_cast<General::SafePointer<ObjectNodeLightReference> *>(figureStatic.references.At(1));
+            figureStatic.references.At(1);
         GraphicsStructures::ObjectNodePointLight *light =
             (GraphicsStructures::ObjectNodePointLight *)handle->Get()->node;
         Math::Vector4f position;

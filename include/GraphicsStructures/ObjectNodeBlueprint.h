@@ -1,4 +1,8 @@
 #pragma once
+namespace Graphics
+{
+class MemoryFootprintTally;
+}
 #include "Graphics/IMemoryFootprint.h"
 #include "Math/Vector4f.h"
 #include "Math/VectorUA4f.h"
@@ -17,6 +21,10 @@ namespace Math
 class VectorUA4f;
 }
 class Vector3;
+namespace Physics
+{
+class RigidBodyPrototype;
+}
 namespace Graphics
 {
 class Batch;
@@ -29,7 +37,6 @@ class ObjectNode;
 class ObjectNodeClothBlueprint;
 class ObjectNodeMeshBlueprint;
 class MeshChunk;
-class PhysicsDescription;
 class __declspec(align(16)) ObjectNodeBlueprint : public Graphics::IMemoryFootprint
 {
   public:
@@ -63,7 +70,7 @@ class __declspec(align(16)) ObjectNodeBlueprint : public Graphics::IMemoryFootpr
                                                  // after its override
                                                  // GraphicsStructures::ObjectNodeMeshBlueprint::GetUseVariationTint
                                                  // at 0x0057CF00;
-    virtual void CollectResourceFootprint(void *collector); // new: slot 11 (+0x2C) of the table for
+    virtual void CollectResourceFootprint(Graphics::MemoryFootprintTally *collector); // new: slot 11 (+0x2C) of the table for
                                                             // Graphics::IMemoryFootprint at 0x00571520;
     virtual bool IsMesh();       // new: slot 12 (+0x30) of the table for Graphics::IMemoryFootprint at
                                  // 0x005C5E80; true only in ObjectNodeMeshBlueprint's table (folded return true);
@@ -173,7 +180,7 @@ class __declspec(align(16)) ObjectNodeBlueprint : public Graphics::IMemoryFootpr
     unsigned char soundMaterial; // +0x108
     char pad109[3];
     ECBase::ECDynArray<ModelExport> exportValues; // +0x10C
-    PhysicsDescription *physicsDescription;       // +0x11C (ObjectNode::CreatePhysicsActors)
+    Physics::RigidBodyPrototype *physicsDescription; // +0x11C (ObjectNode::CreatePhysicsActors)
     Graphics::Batch *drawBatch;                   // +0x120 (ObjectNode::GetDrawBatch)
     char pad124[0x130 - 0x124];
     ObjectNodeBlueprint(); // 0x00571ED0

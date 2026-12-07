@@ -32,7 +32,7 @@ class ShaderConstantTable
   public:
     unsigned int GetRegisterCount(int rows, unsigned int columns, int elements,
                                   unsigned int bytes);             // 0x0087A080
-    ShaderParameter *FindParameterByName(const std::string &name); // 0x0087A0A0
+    ShaderParameter *FindParameterByName(const ECBase::PoolCharString &name); // 0x0087A0A0
     bool ReadMembers(ID3DXConstantTable *table, const char *handle,
                      ShaderParameter *parameter); // 0x0087AE70
 

@@ -1,4 +1,8 @@
 #pragma once
+namespace Graphics
+{
+class MemoryFootprintTally;
+}
 // GraphicsStructures::ObjectNodeLightProbe, 0x1A0 bytes (structs.csv): no
 // members of its own after ObjectNodeLight.
 #include "GraphicsStructures/ObjectNodeLight.h"
@@ -50,7 +54,7 @@ class ObjectNodeLightProbeBlueprint : public ObjectNodeBlueprint
                                     int *outSecondBytes);                                           // 0x0055F790
     virtual ObjectNode *Instantiate(char **, void *, Object *, Object *, ObjectBlueprint *, int *); // 0x0055F910
     virtual unsigned GetNodeSize();                                                                 // 0x0055FA90
-    virtual void CollectResourceFootprint(void *collector);                                         // 0x0055F710
+    virtual void CollectResourceFootprint(Graphics::MemoryFootprintTally *collector);                                         // 0x0055F710
     static void *__cdecl ConstructNode(void *memory, void *owner,
                                        void *blueprint);              // 0x0055F2E0
     void ClearIrradiance();                                           // 0x0055F460

@@ -90,12 +90,6 @@ static inline void BeginConsoleLines(Map<int, void *> &lines, Map<int, void *>::
 
 namespace Core
 {
-class QueueItem
-{
-  public:
-    virtual void Execute();
-};
-
 } // namespace Core
 // From src/App/0x00843F90_Console_Console_Console.cpp
 // FUNCTION: 0x00840B00 Console::IConsole::~IConsole
@@ -437,7 +431,7 @@ void Console::Console::NavigateHistory(bool previous)
             return;
         }
     }
-    inputLine = *static_cast<ECBase::ECString *>(history.At(historyIndex));
+    inputLine = *history.At(historyIndex);
 }
 
 // From src/App/0x00841BF0_Console_Console_RemoveMessage.cpp
@@ -500,7 +494,7 @@ void Console::Console::DrawStrings()
             static_cast<Graphics::IFont *>(font)->DrawText(str->GetText(), x, y, str->GetColor());
         }
     }
-    static_cast<Graphics::IFont *>(font)->Flush(reinterpret_cast<void *>(unk7C));
+    static_cast<Graphics::IFont *>(font)->Flush(reinterpret_cast<Renderer::RenderContext *>(unk7C));
 }
 
 // FUNCTION: 0x00841FD0
@@ -947,7 +941,7 @@ void Console::Console::AutoComplete()
         {
             inputLine = inputLine.CheckedSubstring(0, pos);
             inputLine =
-                (inputLine + (*static_cast<ConsoleFunc **>(matchingFunctions.At(0)))->vf0C()) + ECBase::ECString(L" ");
+                (inputLine + (*matchingFunctions.At(0))->vf0C()) + ECBase::ECString(L" ");
         }
         else if (matchingFunctions.InlineSize() > 1)
         {
@@ -1062,7 +1056,7 @@ const wchar_t *ExecuteFile(const wchar_t *args)
             quiet = false;
             if (parts.size() > 1)
             {
-                ECBase::ECString arg(*static_cast<ECBase::ECString *>(parts.At(1)));
+                ECBase::ECString arg(*parts.At(1));
                 if (arg == L"-q")
                 {
                     quiet = true;

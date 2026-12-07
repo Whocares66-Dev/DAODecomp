@@ -1,4 +1,8 @@
 #pragma once
+namespace Graphics
+{
+class MemoryFootprintTally;
+}
 // GraphicsStructures::ObjectNodeMeshBlueprint: an ObjectNodeBlueprint (0x130)
 // for mesh / VFX mesh nodes. Size 0x1D0 (16-aligned; constructor 0x0057D7D0,
 // destructor 0x0057CDB0, Instantiate 0x0057D010). Vftable 0x00AFA65C.
@@ -13,6 +17,7 @@
 namespace Graphics
 {
 class RenderStream;
+class Texture;
 }
 
 namespace GraphicsStructures
@@ -37,7 +42,7 @@ class ObjectNodeMeshBlueprint : public ObjectNodeBlueprint
                             char apply);                                 // 0x0057D940
     virtual void CollectMaterialNames(std::vector<std::wstring> *names); // 0x0057CF30
     virtual unsigned char GetUseVariationTint();                         // 0x0057CF00
-    virtual void CollectResourceFootprint(void *collector);              // 0x0057CC70
+    virtual void CollectResourceFootprint(Graphics::MemoryFootprintTally *collector);              // 0x0057CC70
     virtual bool IsMesh() // slot 12: the exe's folded return true (0x004137C0)
     {
         return true;
@@ -60,11 +65,11 @@ class ObjectNodeMeshBlueprint : public ObjectNodeBlueprint
     unsigned int vertexCount;                            // +0x150
     unsigned int meshIndex;                              // +0x154
     ECBase::ECString materialName;                       // +0x158
-    Multithreading::SynchSafePointer<void> diffuseMap;   // +0x174
-    Multithreading::SynchSafePointer<void> normalMap;    // +0x17C
-    Multithreading::SynchSafePointer<void> specularMask; // +0x184
-    Multithreading::SynchSafePointer<void> tintMask;     // +0x18C
-    Multithreading::SynchSafePointer<void> heraldryMap;  // +0x194
+    Multithreading::SynchSafePointer<Graphics::Texture> diffuseMap;   // +0x174
+    Multithreading::SynchSafePointer<Graphics::Texture> normalMap;    // +0x17C
+    Multithreading::SynchSafePointer<Graphics::Texture> specularMask; // +0x184
+    Multithreading::SynchSafePointer<Graphics::Texture> tintMask;     // +0x18C
+    Multithreading::SynchSafePointer<Graphics::Texture> heraldryMap;  // +0x194
     Graphics::RenderStream *indexBuffer;                 // +0x19C
     Graphics::RenderStream *vertexBuffer;                // +0x1A0
     unsigned char castRuntimeShadow;                     // +0x1A4

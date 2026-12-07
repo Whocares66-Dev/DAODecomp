@@ -148,8 +148,6 @@ bool IsLogSuppressed();
 #include "ECBase/ECHashParams.h"
 #pragma intrinsic(_ReadBarrier)
 
-void *__cdecl GetControlledCreature();
-
 namespace ECMemory
 {
 void __cdecl Free(void *p);
@@ -242,9 +240,10 @@ inline void PushBackUnique(ECBase::ECDynArray<unsigned int> &v, unsigned int val
 inline unsigned char ReadLineAmbientHelper(Conversation *dlg, int line)
 {
     unsigned char defaultValue = 0;
-    int out1[4], out2[4];
-    Gff4::StructReader *reader = static_cast<Gff4::StructReader *>(dlg->GetLine(out1, line));
-    void *field = reader->GetTemplateView(out2)->FindFieldById(Gff4::FieldId::ConversationLineAmbient);
+    Gff4::StructReader out1;
+    Gff4::TemplateView out2;
+    Gff4::StructReader *reader = dlg->GetLine(&out1, line);
+    Gff4::Field *field = reader->GetTemplateView(&out2)->FindFieldById(Gff4::FieldId::ConversationLineAmbient);
     return reader->ReadByte(field, &defaultValue);
 }
 
@@ -464,7 +463,7 @@ void *GameModeDialogData::Create(unsigned int ownerId, unsigned int targetId, EC
 }
 
 // FUNCTION: 0x0068CFA0
-void *GameModeDialog::GetHeroCreature()
+CCCreature *GameModeDialog::GetHeroCreature()
 {
     CClientExoApp *app = g_clientExoApp;
     if (app == 0)
@@ -478,13 +477,13 @@ void *GameModeDialog::GetHeroCreature()
 
 // From src/Conversation/0x0068CFD0_Conversation_GetVOBank.cpp
 // FUNCTION: 0x0068CFD0
-void *Conversation::GetVOBank()
+const wchar_t *Conversation::GetVOBank()
 {
     void *defaultValue = L"";
     Gff4::StructReader root;
     Gff4::TemplateView tmp;
     dlgImage.GetRootStructReader(&root);
-    void *field = root.GetTemplateView(&tmp)->FindFieldById(Gff4::FieldId::ConversationVOBank);
+    Gff4::Field *field = root.GetTemplateView(&tmp)->FindFieldById(Gff4::FieldId::ConversationVOBank);
     return root.ReadStringPtr(field, &defaultValue);
 }
 
@@ -506,8 +505,8 @@ bool GameModeDialog::HandleMessage(const ::SelectResponseMessage &message)
         return false;
     bool take =
         offeredReplies.size() > (unsigned)message.responseIndex && !continueWaitsForClick &&
-        (*(int *)offeredReplies.At(message.responseIndex) == -1 ||
-         conversation->GetLineLocString(*(unsigned int *)offeredReplies.At(message.responseIndex)).GetText()->empty());
+        (*offeredReplies.At(message.responseIndex) == -1 ||
+         conversation->GetLineLocString(*offeredReplies.At(message.responseIndex)).GetText()->empty());
     if (!take)
     {
         bool ok = QueueReply(message.responseIndex);
@@ -529,13 +528,13 @@ bool ConversationData::HandleMessage(const SelectResponseMessage &message)
 }
 
 // FUNCTION: 0x0068D270
-void *GameModeDialog::GetCameraPartner()
+CCCreature *GameModeDialog::GetCameraPartner()
 {
-    void *creature = GetControlledCreature();
+    CCCreature *creature = GetControlledCreature();
     bool useHero = true;
     if (creature != 0)
     {
-        if (static_cast<CGameObject *>(creature)->CGameObject_data.Get() != ownerId)
+        if (creature->CGameObject_data.Get() != ownerId)
         {
             useHero = false;
         }
@@ -585,7 +584,7 @@ void GameModeDialog::PlaceDialogueCamera()
     if (!obj)
         return;
     CCCreature *creature = obj->GetCreature();
-    CCObject *partner = static_cast<CCObject *>(GetCameraPartner());
+    CCObject *partner = GetCameraPartner();
     Math::Vector4f eye(0.0f, 0.0f, 0.0f);
     Math::Vector4f offset = MultiplyVectorDouble(obj->orientation, 0.8999999761581421);
     Math::Vector4f delta, planar;
@@ -658,7 +657,7 @@ void GameModeDialog::PlaceDialogueCamera()
 // FUNCTION: 0x0068D810
 void GameModeDialog::MarkFinished()
 {
-    CCObject *cam = (CCObject *)GetCameraPartner();
+    CCObject *cam = GetCameraPartner();
     if (cam != 0)
     {
         cam->SetFade(1.0f, false);
@@ -668,21 +667,26 @@ void GameModeDialog::MarkFinished()
 
 // From src/Conversation/0x0068D840_Conversation_GetLine.cpp
 // FUNCTION: 0x0068D840
-void *Conversation::GetLine(void *out, unsigned int index)
+Gff4::StructReader *Conversation::GetLine(Gff4::StructReader *out, unsigned int index)
 {
     Gff4::StructReader root;
-    int buf[3];
+    Gff4::ListPtr buf;
     reinterpret_cast<Gff4::ImageView *>(this)->GetRootStructReader(&root);
-    int *list = (int *)root.GetListPtrById(buf, Gff4::FieldId::ConversationLineList);
+    Gff4::ListPtr *list = root.GetListPtrById(&buf, Gff4::FieldId::ConversationLineList);
     Gff4::GenericRef ref;
-    int ref2[4] = {list[1], list[2], 0, 0};
-    char *item = (char *)list[0] + index * 8;
-    int v = *(int *)(item + 8);
-    ref.block = (Gff4::Block *)ref2[0];
-    ref.typeIndex = *(unsigned short *)(item + 4);
+    struct
+    {
+        Gff4::Block *block;
+        unsigned int imageSize;
+        int pad[2];
+    } ref2 = {list->block, list->imageSize, {0, 0}};
+    const char *item = (const char *)list->list + index * 8;
+    int v = *(const int *)(item + 8);
+    ref.block = ref2.block;
+    ref.typeIndex = *(const unsigned short *)(item + 4);
     ref.a = v;
-    ref.imageSize = ref2[1];
-    ref.GetStructReader((unsigned int *)out);
+    ref.imageSize = ref2.imageSize;
+    ref.GetStructReader(out);
     return out;
 }
 
@@ -691,12 +695,11 @@ void *Conversation::GetLine(void *out, unsigned int index)
 bool Conversation::IsLineNoVOIngame(unsigned int lineIndex)
 {
     unsigned char flag = 0;
-    int local20[4];
+    Gff4::StructReader local20;
     Gff4::TemplateView local10;
     Gff4::StructReader *reader =
-        (Gff4::StructReader *)(reinterpret_cast<Conversation *>(&dlgImage.data)->GetLine(local20, lineIndex));
-    void *field = ((Gff4::TemplateView *)reader->GetTemplateView(&local10))
-                      ->FindFieldById(Gff4::FieldId::ConversationLineNoVOIngame);
+        reinterpret_cast<Conversation *>(&dlgImage.data)->GetLine(&local20, lineIndex);
+    Gff4::Field *field = reader->GetTemplateView(&local10)->FindFieldById(Gff4::FieldId::ConversationLineNoVOIngame);
     unsigned char v = reader->ReadByte(field, &flag);
     return v != 0;
 }
@@ -780,7 +783,7 @@ bool GameModeDialog::TakeReply(int index)
                 ECLog::Log(
                     EngineServices::GetLog(), L".\\GameModeDialog.cpp", 0x310, 0x2b,
                     L"RESREF: %ls CHOSE: %ls", conversation->GetResRef().c_str(),
-                    conversation->GetLineLocString(*static_cast<int *>(offeredReplies.At(index))).GetText()->c_str());
+                    conversation->GetLineLocString(*offeredReplies.At(index)).GetText()->c_str());
             }
             LocString line = conversation->GetLineLocString(offeredReplies[index]);
             if (line.GetText()->size() > 0)
@@ -824,8 +827,8 @@ bool GameModeDialog::HandleMessage(const ::SkipDialogMessage &message)
     }
     ECBase::ECDynArray<unsigned int> *replies = &offeredReplies;
     bool take =
-        replies->size() && (*static_cast<int *>(replies->At(0)) == -1 ||
-                            conversation->GetLineLocString(*static_cast<int *>(replies->At(0))).GetText()->size() == 0);
+        replies->size() && (*replies->At(0) == -1 ||
+                            conversation->GetLineLocString(*replies->At(0)).GetText()->size() == 0);
     if (take)
         return TakeReply(0);
     cancelFade = false;
@@ -891,7 +894,7 @@ void GameModeDialog::Update(float dt)
     if (!finished)
     {
         inputLockout -= dt;
-        CCObject *partner = (CCObject *)GetCameraPartner();
+        CCObject *partner = GetCameraPartner();
         if (lineHasCut)
         {
             if (partner)
@@ -901,8 +904,8 @@ void GameModeDialog::Update(float dt)
                 if (lineCutscene->IsFinished())
                 {
                     if (CanTakeFinishedCutReply(this) && offeredReplies.size() == 1 && !continueWaitsForClick &&
-                        (*static_cast<unsigned *>(offeredReplies.At(0)) == -1 ||
-                         conversation->GetLineLocString(*static_cast<unsigned *>(offeredReplies.At(0)))
+                        (*offeredReplies.At(0) == -1 ||
+                         conversation->GetLineLocString(*offeredReplies.At(0))
                                  .GetText()
                                  ->size() == 0))
                     {
@@ -918,8 +921,8 @@ void GameModeDialog::Update(float dt)
         {
             bool empty =
                 offeredReplies.Count() == 1 &&
-                (*static_cast<unsigned *>(offeredReplies.At(0)) == -1 ||
-                 conversation->GetLineLocString(*static_cast<unsigned *>(offeredReplies.At(0))).GetText()->size() == 0);
+                (*offeredReplies.At(0) == -1 ||
+                 conversation->GetLineLocString(*offeredReplies.At(0)).GetText()->size() == 0);
             if (empty)
             {
                 if (IsSpeakerVoiceFinished(this))
@@ -1052,7 +1055,7 @@ void GameModeDialog::ShowLine(unsigned int speaker, int line)
         {
             lineHasCut = false;
             conversation->AddParticipant(speaker);
-            CCCreature *partner = static_cast<CCCreature *>(GetCameraPartner());
+            CCCreature *partner = GetCameraPartner();
             if (partner)
                 conversation->AddParticipant(GetObjectId(partner));
             conversation->RemoveMarkedParticipants();
@@ -1101,7 +1104,7 @@ void GameModeDialog::ShowLine(unsigned int speaker, int line)
                 }
                 speakerName = *object->nameAttribute.GetValueAddress()->GetText();
                 ECBase::ECString faceAnim, faceGroup, eventPath;
-                ECBase::ECString bank((const wchar_t *)conversation->GetVOBank());
+                ECBase::ECString bank(conversation->GetVOBank());
                 faceAnim = bank;
                 Conversation::BuildVoiceOverName(text.stringId, bank, &eventPath, &faceGroup);
                 faceAnim = faceGroup;
@@ -1121,7 +1124,7 @@ void GameModeDialog::ShowLine(unsigned int speaker, int line)
                     object->Play(animation, 1.0f, -2.0f, 1);
                 revertAnim = reinterpret_cast<ConversationLine *>(conversation)->GetRevertAnim(line);
                 tag = object->tagText;
-                CCObject *other = static_cast<CCObject *>(GetCameraPartner());
+                CCObject *other = GetCameraPartner();
                 if (other)
                 {
                     position.x = object->position.x;
@@ -1597,7 +1600,7 @@ void GameModeDialog::AddResponse(int reply_index)
 }
 
 // A list element's reference, built in place as the call's temporary.
-static __forceinline void ReadListStruct(Gff4::StructReader *out, Gff4::ImageHeader *image, unsigned int size,
+static __forceinline void ReadListStruct(Gff4::StructReader *out, Gff4::FileHeader *image, unsigned int size,
                                          int offset, unsigned int type)
 {
     Gff4::GenericRef ref;
@@ -1605,7 +1608,7 @@ static __forceinline void ReadListStruct(Gff4::StructReader *out, Gff4::ImageHea
     ref.imageSize = size;
     ref.a = offset;
     ref.typeIndex = type;
-    ref.GetStructReader((unsigned int *)out);
+    ref.GetStructReader(out);
 }
 
 // FUNCTION: 0x00690B70
@@ -1637,7 +1640,7 @@ void GameModeDialog::ShowResponses(std::vector<unsigned int> *replies, bool cont
             Gff4::Field *field = root.GetTemplateView(&lineView)->FindFieldById(Gff4::FieldId::ConversationLineList);
             int ofs;
             const unsigned int *entries;
-            Gff4::ImageHeader *gImage;
+            Gff4::FileHeader *gImage;
             unsigned int gSize;
             if (field == 0 || (memcpy(&ofs, root.dataPtr + field->offset, sizeof(ofs)), ofs == -1))
             {
@@ -1647,7 +1650,7 @@ void GameModeDialog::ShowResponses(std::vector<unsigned int> *replies, bool cont
             }
             else
             {
-                const int dataBase = root.image->dataBase;
+                const int dataBase = root.image->dataOffset;
                 entries =
                     reinterpret_cast<const unsigned int *>(reinterpret_cast<const char *>(root.image) + ofs + dataBase);
                 gImage = root.image;
@@ -1819,7 +1822,7 @@ bool GameModeDialog::BeginConversation()
     g_clientExoApp->GetJournal()->BeginConversationRecord();
     PlaceDialogueCamera();
 
-    CCCreature *controlled = static_cast<CCCreature *>(GetControlledCreature());
+    CCCreature *controlled = GetControlledCreature();
     if (controlled != 0)
     {
         MovementController *mc = &controlled->movementController;
@@ -1856,7 +1859,7 @@ bool GameModeDialog::BeginConversation()
     finished = false;
     began = true;
 
-    CCObject *partner = (CCObject *)GetCameraPartner();
+    CCObject *partner = GetCameraPartner();
     if (partner != 0)
     {
         CCCreature *speaker = g_clientExoApp->GetCreatureById(ownerId);

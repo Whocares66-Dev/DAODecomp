@@ -50,7 +50,7 @@ class PhysicsObject : public Physics::IPhysicsObject
         const ECBase::ECString &name);      // new slot 4, matched, 0x008398F0
     virtual void ReleaseActor(void *actor); // new slot 5, matched, 0x00839BD0
     virtual void RemoveActor(void *actor);  // new slot 6, matched, 0x00839C00
-    virtual Physics::PhysicsCloth *CreateCloth(ClothDesc *desc, Physics::PhysicsCloth *arg2,
+    virtual Physics::PhysicsCloth *CreateCloth(ClothDesc *desc, const ECBase::ECString *nodeName,
                                                void *meshData); // new slot 7, matched, 0x00839F10
     virtual void ReleaseCloth(PhysicsCloth *cloth);             // new slot 8, matched, 0x00839C20
     virtual int HasActorsOrCloths();                            // new slot 9, matched, 0x00838FF0
