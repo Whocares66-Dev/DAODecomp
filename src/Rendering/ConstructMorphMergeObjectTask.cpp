@@ -1183,13 +1183,8 @@ void __cdecl TriangulatePolygon(ECBase::ECDynArray<unsigned int> *__restrict ind
 
 } // namespace GraphicsStructures
 
-template <class T> static inline int PtrAsInt(T *p)
-{
-    return reinterpret_cast<int>(p);
-}
-
 // FUNCTION: 0x00577B70
-void GraphicsStructures::GraphicsStructuresManager::ExportObjectMeshXml(void *modelName, ECBase::ECString *dir, ECBase::ECString *name)
+void GraphicsStructures::GraphicsStructuresManager::ExportObjectMeshXml(const ECBase::ECString *modelName, ECBase::ECString *dir, ECBase::ECString *name)
 {
     Array<Math::Point4f> a0(0);
     Array<Math::Point4f> a1(0);
@@ -1198,8 +1193,7 @@ void GraphicsStructures::GraphicsStructuresManager::ExportObjectMeshXml(void *mo
     Array<Array<Math::Point4f> > a4(0);
     ECBase::ECDynArray<unsigned int> indices(0);
     Graphics::GraphicsDriver *dev = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
-    dev->LoadMeshFromXFile(PtrAsInt(modelName), PtrAsInt(&a0), PtrAsInt(&a1), PtrAsInt(&a2), PtrAsInt(&a3),
-                           PtrAsInt(&a4), PtrAsInt(&indices));
+    dev->LoadMeshFromXFile(modelName, &a0, &a1, &a2, &a3, &a4, &indices);
     void *stream =
         OpenMeshXml(*dir, *name);
     WriteMeshGroupXml(stream, name, &a0, &a1, &a2, &a3, &a4, &indices);
@@ -1229,8 +1223,8 @@ GraphicsStructures::ConstructObjectTask::ConstructObjectTask()
 // From
 // src/Rendering/0x00578260_GraphicsStructures_ConstructObjectTask_ConstructObjectTask.cpp
 // FUNCTION: 0x00578260
-GraphicsStructures::ConstructObjectTask::ConstructObjectTask(Multithreading::Event *event, ECBase::ECString *name, ECBase::ECString *name2, int a, int b, int c,
-                                                             void *name3, void *variant, ECBase::ECString * word, ECBase::ECString * pool)
+GraphicsStructures::ConstructObjectTask::ConstructObjectTask(Multithreading::Event *event, const ECBase::ECString *name, const ECBase::ECString *name2, int a, int b, int c,
+                                                             void *name3, void *variant, const ECBase::ECString *word, const ECBase::ECString *pool)
     : ConstructTask(), unk1C(event)
 {
     unkAC = a;
