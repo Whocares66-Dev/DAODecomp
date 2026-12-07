@@ -98,7 +98,7 @@ Graphics::GraphicsDriver *Renderer::FrameBufferEffects::s_driver;
 // Dynamically initialized globals in exact GOG .text$yc order (0x00ACE510..0x00ACE660)
 namespace Renderer
 {
-FixedArray<unsigned int> s_boundTargets(0); // 0x00ACE510, .bss 0x00C1E8D0
+FixedArray<Graphics::RenderTarget *> s_boundTargets(0); // 0x00ACE510, .bss 0x00C1E8D0
 
 // FUNCTION: 0x00ACE530 Renderer::`dynamic initializer for 's_renderContext''
 // FUNCTION: 0x00AD5410 Renderer::`dynamic atexit destructor for 's_renderContext''
@@ -124,7 +124,7 @@ static __forceinline Graphics::RenderTarget **BoundSlot(unsigned i)
     {
         return &FixedArray<Graphics::RenderTarget *>::s_default;
     }
-    return reinterpret_cast<Graphics::RenderTarget **>(Renderer::s_boundTargets.data) + i;
+    return Renderer::s_boundTargets.Data() + i;
 }
 
 static __forceinline Graphics::RenderTarget **SlotRef(unsigned int slot)
@@ -132,7 +132,7 @@ static __forceinline Graphics::RenderTarget **SlotRef(unsigned int slot)
     Graphics::RenderTarget **p = &FixedArray<Graphics::RenderTarget *>::s_default;
     if (slot < (unsigned)Renderer::s_boundTargets.count)
     {
-        p = reinterpret_cast<Graphics::RenderTarget **>(Renderer::s_boundTargets.data) + slot;
+        p = Renderer::s_boundTargets.Data() + slot;
     }
     return p;
 }
@@ -351,7 +351,7 @@ void Renderer::SetRenderTarget(Graphics::RenderTarget *view, unsigned int slot)
             {
                 (*SlotRef(slot))->MarkUnbound();
             }
-            Graphics::GraphicsDriver *drv = (Graphics::GraphicsDriver *)Graphics::GetCurrentDriver();
+            Graphics::GraphicsDriver *drv = Graphics::GetCurrentDriver();
             Graphics::RenderTarget **w;
             if (slot >= (unsigned)s_boundTargets.count)
             {
@@ -359,7 +359,7 @@ void Renderer::SetRenderTarget(Graphics::RenderTarget *view, unsigned int slot)
             }
             else
             {
-                w = reinterpret_cast<Graphics::RenderTarget **>(s_boundTargets.data) + slot;
+                w = s_boundTargets.Data() + slot;
             }
             *w = view;
             lock.Unlock();
@@ -396,25 +396,25 @@ void __cdecl Renderer::ReleaseRenderTargets(unsigned char release)
 namespace Renderer
 {
 // FUNCTION: 0x00455F50
-void FrameBufferEffects::ForgetBoundTarget(void *target)
+void FrameBufferEffects::ForgetBoundTarget(Graphics::RenderTarget *target)
 {
     Multithreading::ScopedLock lock(&g_renderTargetMutex, false);
     unsigned int i = 0;
-    void **p = (void **)::Renderer::s_boundTargets.data;
-    void **base = (void **)::Renderer::s_boundTargets.data;
+    Graphics::RenderTarget **p = ::Renderer::s_boundTargets.Data();
+    Graphics::RenderTarget **base = ::Renderer::s_boundTargets.Data();
     for (; i < 5; ++i, ++p)
     {
-        void **cur = (void **)&FixedArray<Graphics::RenderTarget *>::s_default;
+        Graphics::RenderTarget **cur = &FixedArray<Graphics::RenderTarget *>::s_default;
         if (i < ::Renderer::s_boundTargets.count)
         {
             cur = p;
         }
         if (*cur == target)
         {
-            void **out;
+            Graphics::RenderTarget **out;
             if (i >= ::Renderer::s_boundTargets.count)
             {
-                out = (void **)&FixedArray<Graphics::RenderTarget *>::s_default;
+                out = &FixedArray<Graphics::RenderTarget *>::s_default;
             }
             else
             {
@@ -774,7 +774,7 @@ void ::Renderer::FrameBufferEffects::ClearTargets()
     FBRenderTargetResource **begin;
     FBRenderTargetResource **end;
     g_autoClearResources.GetRange(&begin, &end);
-    Graphics::GraphicsDriver *drv = (Graphics::GraphicsDriver *)Graphics::GetCurrentDriver();
+    Graphics::GraphicsDriver *drv = Graphics::GetCurrentDriver();
     ::Renderer::ClearColor c;
     c.r = 0.0f;
     c.g = 0.0f;
@@ -795,7 +795,7 @@ void ::Renderer::FrameBufferEffects::ClearTargets()
     Graphics::RenderTarget **slot = &FixedArray<Graphics::RenderTarget *>::s_default;
     if (::Renderer::s_boundTargets.count > 0)
     {
-        slot = (Graphics::RenderTarget **)::Renderer::s_boundTargets.data;
+        slot = ::Renderer::s_boundTargets.Data();
     }
     *slot = g_mainRenderTarget;
     drv->SetClearColor(c.r, c.g, c.b, c.a);
@@ -1506,19 +1506,19 @@ void ::Renderer::FrameBufferEffects::Startup(void *device, void *initialEffects)
         g_renderTargetMutex.Lock(-1);
         s_boundTargets.Resize(5);
         Graphics::RenderTarget **slot = s_boundTargets.count <= 0 ? &FixedArray<Graphics::RenderTarget *>::s_default
-                                                                  : (Graphics::RenderTarget **)s_boundTargets.data;
+                                                                  : s_boundTargets.Data();
         *slot = 0;
         slot = s_boundTargets.count <= 1 ? &FixedArray<Graphics::RenderTarget *>::s_default
-                                         : (Graphics::RenderTarget **)s_boundTargets.data + 1;
+                                         : s_boundTargets.Data() + 1;
         *slot = 0;
         slot = s_boundTargets.count <= 2 ? &FixedArray<Graphics::RenderTarget *>::s_default
-                                         : (Graphics::RenderTarget **)s_boundTargets.data + 2;
+                                         : s_boundTargets.Data() + 2;
         *slot = 0;
         slot = s_boundTargets.count <= 3 ? &FixedArray<Graphics::RenderTarget *>::s_default
-                                         : (Graphics::RenderTarget **)s_boundTargets.data + 3;
+                                         : s_boundTargets.Data() + 3;
         *slot = 0;
         slot = s_boundTargets.count <= 4 ? &FixedArray<Graphics::RenderTarget *>::s_default
-                                         : (Graphics::RenderTarget **)s_boundTargets.data + 4;
+                                         : s_boundTargets.Data() + 4;
         *slot = 0;
         g_renderTargetMutex.Unlock();
 

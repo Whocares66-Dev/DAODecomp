@@ -1087,7 +1087,7 @@ bool GUI::ScaleformManager::HandleMessage(const ::PlayMovieMessage &message)
 
 static __forceinline ECInput::RawInputWin32 *GetKeyboard()
 {
-    Input::DeviceStates *devices = static_cast<Input::DeviceStates *>(Input::DeviceStates::Get());
+    Input::DeviceStates *devices = Input::DeviceStates::Get();
     return static_cast<ECInput::RawInputWin32 *>(devices->GetRawInputDevice());
 }
 

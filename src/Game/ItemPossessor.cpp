@@ -24,10 +24,10 @@ ItemPossessor::~ItemPossessor()
 }
 
 // FUNCTION: 0x00763040
-ItemMove ItemPossessor::RemoveItemFromItsLocation(void *item, int count) throw()
+ItemMove ItemPossessor::RemoveItemFromItsLocation(CCItem *item, int count) throw()
 {
     void *volatile local = 0;
-    return ItemLocation::RemoveItemFromItsLocation((CCItem *)item, count);
+    return ItemLocation::RemoveItemFromItsLocation(item, count);
 }
 
 // From src/Game/0x00763070_ItemPossessor_TakeItemsByTag.cpp
@@ -56,22 +56,23 @@ int ItemPossessor::CountItemsByTag(void *tag)
 
 // From src/Game/0x00763100_ItemPossessor_RaiseInventoryAddedEvent.cpp
 // FUNCTION: 0x00763100
-void ItemPossessor::RaiseInventoryAddedEvent(void *item)
+void ItemPossessor::RaiseInventoryAddedEvent(void *item_)
 {
+    CCItem *item = static_cast<CCItem *>(item_);
     if (g_inventoryFlags & 2)
         return;
     unsigned int id = GetOwnerId();
-    CCObject *obj = (CCObject *)g_clientExoApp->GetObjectById(id);
+    CCObject *obj = g_clientExoApp->GetObjectById(id);
     if (obj == 0)
         return;
     if (obj->IsEventEnabled(6) != 1)
         return;
-    if (static_cast<CCItem *>(item)->defaultAmmo.Get())
+    if (item->defaultAmmo.Get())
         return;
     CScriptEvent *ev = new CScriptEvent();
     ev->type = 6;
     ev->creator = id;
-    ev->SetObject(0, ((SmartData::Attribute<unsigned int> *)((char *)item + 4))->Get());
+    ev->SetObject(0, item->CGameObject_data.Get());
     if ((g_inventoryFlags & 0x400) == 0)
     {
         ev->SetInteger(0, 0);
@@ -84,22 +85,23 @@ void ItemPossessor::RaiseInventoryAddedEvent(void *item)
 
 // From src/Game/0x00763240_ItemPossessor_RaiseInventoryRemovedEvent.cpp
 // FUNCTION: 0x00763240
-void ItemPossessor::RaiseInventoryRemovedEvent(void *item)
+void ItemPossessor::RaiseInventoryRemovedEvent(void *item_)
 {
+    CCItem *item = static_cast<CCItem *>(item_);
     if (g_inventoryFlags & 2)
         return;
     unsigned int id = GetOwnerId();
-    CCObject *obj = (CCObject *)g_clientExoApp->GetObjectById(id);
+    CCObject *obj = g_clientExoApp->GetObjectById(id);
     if (obj == 0)
         return;
     if (obj->IsEventEnabled(7) != 1)
         return;
-    if (static_cast<CCItem *>(item)->defaultAmmo.Get())
+    if (item->defaultAmmo.Get())
         return;
     CScriptEvent *ev = new CScriptEvent();
     ev->type = 7;
     ev->creator = id;
-    ev->SetObject(0, ((SmartData::Attribute<unsigned int> *)((char *)item + 4))->Get());
+    ev->SetObject(0, item->CGameObject_data.Get());
     ev->SetFlag(0, (g_inventoryFlags >> 5) & 1);
     if ((g_inventoryFlags & 0x400) == 0)
     {
@@ -132,8 +134,9 @@ void ItemPossessor::OnItemRemoved(void *item)
 
 // From src/Game/0x007633F0_ItemPossessor_MoveItemIn.cpp
 // FUNCTION: 0x007633F0
-ItemMove ItemPossessor::MoveItemIn(void *item)
+ItemMove ItemPossessor::MoveItemIn(void *item_)
 {
+    CCItem *item = static_cast<CCItem *>(item_);
     ItemMove r;
     ItemLocation *loc = GetItemLocation();
     if (loc != 0)

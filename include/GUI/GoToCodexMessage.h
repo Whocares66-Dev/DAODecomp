@@ -10,7 +10,7 @@ class GoToCodexMessage : public Messages::Message
   public:
     GoToCodexMessage();
     GoToCodexMessage(const GoToCodexMessage &other);
-    virtual void *GetType()
+    virtual void *GetType() const
     {
         if ((GetType::s_guard & 1) == 0)
         {
@@ -31,7 +31,7 @@ class GoToCodexMessage : public Messages::Message
             Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
         }
     }
-    virtual void Read(void *ar);
+    virtual void Read(Messages::DataStream *ar);
     virtual void *GetName()
     {
         static ECBase::ECString s_name(L"GoToCodexMessage");

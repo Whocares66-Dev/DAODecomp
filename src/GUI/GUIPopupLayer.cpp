@@ -67,7 +67,7 @@ void *ScriptDialogResultMessage::Create()
 }
 
 // FUNCTION: 0x00709100
-void *ScriptDialogResultMessage::GetType()
+void *ScriptDialogResultMessage::GetType() const
 {
     if ((GetType::s_guard & 1) == 0)
     {
@@ -94,11 +94,11 @@ void ScriptDialogResultMessage::InitType()
 }
 
 // FUNCTION: 0x007091D0
-void ScriptDialogResultMessage::Read(void *stream)
+void ScriptDialogResultMessage::Read(Messages::DataStream *stream)
 {
-    ((Messages::DataStream *)stream)->ReadInt32(&this->ScriptDialogResultMessage_data.dialogId);
-    ((Messages::DataStream *)stream)->ReadInt32(&this->ScriptDialogResultMessage_data.resultCode);
-    ((Messages::DataStream *)stream)->ReadInt32(&this->ScriptDialogResultMessage_data.targetObjectId);
+    stream->ReadInt32(&this->ScriptDialogResultMessage_data.dialogId);
+    stream->ReadInt32(&this->ScriptDialogResultMessage_data.resultCode);
+    stream->ReadInt32(&this->ScriptDialogResultMessage_data.targetObjectId);
 }
 
 // FUNCTION: 0x00709210

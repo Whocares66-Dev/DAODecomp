@@ -10,7 +10,7 @@ class TestSoundSetMessage : public Messages::Message
     {
         soundSetId = 0;
     }
-    virtual void *GetType()
+    virtual void *GetType() const
     {
         if ((GetType::s_guard & 1) == 0)
         {
@@ -31,7 +31,7 @@ class TestSoundSetMessage : public Messages::Message
             Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
         }
     }
-    virtual void Read(void *stream);
+    virtual void Read(Messages::DataStream *stream);
     virtual void *GetName()
     {
         static ECBase::ECString s_name(L"TestSoundSetMessage");

@@ -21,7 +21,7 @@ struct DistanceJointPrototype : public JointPrototype
     virtual JointPrototype *Clone();                     // 0x00833150
     unsigned int GetFlags();                             // 0x00830D30
 
-  private:
+  public:
     float maxDistance;
     float minDistance;
     Vector3 spring;

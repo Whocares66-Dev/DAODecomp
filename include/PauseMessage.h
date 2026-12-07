@@ -6,7 +6,7 @@ class PauseMessage : public Messages::GameMessage
     PauseMessage()
     {
     }
-    virtual void *GetType();
+    virtual void *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     virtual void *GetName();

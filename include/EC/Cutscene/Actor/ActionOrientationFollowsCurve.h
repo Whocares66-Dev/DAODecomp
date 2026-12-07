@@ -9,7 +9,7 @@ namespace Cutscene
 class Actor::ActionOrientationFollowsCurve : public Actor::Action
 {
   public:
-    ActionOrientationFollowsCurve(void *gffStruct, void *actor);
+    ActionOrientationFollowsCurve(Gff4::StructReader *gffStruct, Actor *actor);
     virtual void Update(float dt, float tLocal);
 };
 } // namespace Cutscene

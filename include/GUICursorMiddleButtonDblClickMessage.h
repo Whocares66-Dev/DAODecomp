@@ -8,7 +8,7 @@ class GUICursorMiddleButtonDblClickMessage : public Messages::GameMessage
     GUICursorMiddleButtonDblClickMessage()
     {
     }
-    virtual void *GetType();
+    virtual void *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     virtual void *GetName();

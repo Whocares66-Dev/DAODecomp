@@ -43,7 +43,7 @@ class CameraControllerExplore : public CameraControllerBase
     virtual void ResetBehind();                             // override slot 9, 0x00770FF0
     virtual ECBase::ECString GetModeName();                 // override slot 11, 0x0076EF20
     virtual Vector3f GetFocus() const;                      // override slot 12, 0x0076EC30
-    virtual float *GetPivotOffset(float *out);              // override slot 13, 0x0076F640
+    virtual Math::Vector4f *GetPivotOffset(Math::Vector4f *out);            // override slot 13, 0x0076F640
     virtual bool IsCameraAboveRoofCutoff();                 // override slot 14, 0x0076F6E0
     virtual bool vf3C();                                    // slot 15, folded with IsTacticalCamera (0076EF50)
     virtual bool vf44();                                    // slot 17, folded with IsTacticalCamera (0076EF50)

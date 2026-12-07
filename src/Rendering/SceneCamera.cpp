@@ -156,7 +156,7 @@ Renderer::SubmissionQueue *GraphicsStructures::SceneCamera::GetSubmissionQueue(i
 // FUNCTION: 0x005378E0
 Graphics::ISceneInstance *GraphicsStructures::SceneCamera::CreateGuiScene()
 {
-    this->sceneCamera = (Graphics::ICamera *)new Renderer::OrthogonalCamera(this->name + L"_GUI", 0);
+    this->sceneCamera = new Renderer::OrthogonalCamera(this->name + L"_GUI", 0);
     ((Renderer::OrthogonalCamera *)this->sceneCamera)->SetBounds(-1.0f, 1.0f, -1.0f, 1.0f, 1.0f, 50.0f);
     this->scene = Graphics::ISceneInstance::Create(true);
     this->scene->SetCamera(this->sceneCamera, false, true);
@@ -175,7 +175,7 @@ void GraphicsStructures::SceneCamera::SetScene(Graphics::ISceneInstance *scene)
 // From src/Rendering/0x00537A00_GraphicsStructures_SceneCamera_SceneCamera.cpp
 // FUNCTION: 0x00537A00
 GraphicsStructures::SceneCamera::SceneCamera(const ECBase::ECString *n, bool applyAspectCorrection, int orthogonal)
-    : name(*n), vec120(reinterpret_cast<const Vector3 &>(Vector3f::Zero()))
+    : name(*n), vec120((Vector3f::Zero()))
 {
     ownsScene = false;
     scene = 0;
@@ -183,10 +183,10 @@ GraphicsStructures::SceneCamera::SceneCamera(const ECBase::ECString *n, bool app
     switch (orthogonal)
     {
     case 1:
-        innerCamera = (Renderer::ICameraInternal *)new Renderer::OrthogonalCamera(n->operator+(L"_3d"), 1);
+        innerCamera = new Renderer::OrthogonalCamera(n->operator+(L"_3d"), 1);
         break;
     default:
-        innerCamera = (Renderer::ICameraInternal *)new Renderer::PerspectiveCamera(n->operator+(L"_3d"),
+        innerCamera = new Renderer::PerspectiveCamera(n->operator+(L"_3d"),
                                                                                    applyAspectCorrection, 1);
         break;
     }

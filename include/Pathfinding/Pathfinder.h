@@ -6,6 +6,10 @@
 
 namespace Pathfinding
 {
+class AreaGridEntry;
+}
+namespace Pathfinding
+{
 class Pathfinder
 {
   public:
@@ -61,7 +65,7 @@ class Pathfinder
     EC::ITimer *timer; // +0xCC
     float timeLimit;   // +0xD0
     float unkD4;       // +0xD4
-    void *areaGrid;    // +0xD8
+    AreaGridEntry *areaGrid;    // +0xD8
 
   private:
     static const float s_pathSmoothingSize;

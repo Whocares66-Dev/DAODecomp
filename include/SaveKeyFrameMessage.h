@@ -7,7 +7,7 @@ class SaveKeyFrameMessage : public Messages::GameMessage
     SaveKeyFrameMessage()
     {
     }
-    virtual void *GetType();
+    virtual void *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     virtual void *GetName();

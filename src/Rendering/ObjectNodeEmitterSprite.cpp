@@ -23,7 +23,7 @@
 #include "D3DDriver/D3DVertexStreamDriver.h"
 #include "D3DDriver/D3DIndexStreamDriver.h"
 #include "Renderer/VertexStreamList.h"
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #include "GraphicsStructures/SplatObject.h"
 #include "GraphicsStructures/SplatObjectVertexPool.h"
 #include "Graphics/MaterialSemantic.h"
@@ -142,14 +142,16 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParti
 template <>
 void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::GetMemoryFootprint(int *a, int *b)
 {
+    int baseFirst;
+    int baseSecond;
     int *pb = b;
     int *pa = a;
     *pa = 0;
     *pb = 0;
     *pa = *pa + 0x520;
-    ObjectNode::GetMemoryFootprint((int *)&a, (int *)&b);
-    *pa = *pa + (unsigned int)a;
-    *pb = *pb + (unsigned int)b;
+    ObjectNode::GetMemoryFootprint(&baseFirst, &baseSecond);
+    *pa = *pa + baseFirst;
+    *pb = *pb + baseSecond;
 }
 
 // FUNCTION: 0x00550090
@@ -277,14 +279,16 @@ template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::UpdateWo
 
 template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::GetMemoryFootprint(int *a, int *b)
 {
+    int baseFirst;
+    int baseSecond;
     int *pb = b;
     int *pa = a;
     *pa = 0;
     *pb = 0;
     *pa = *pa + 0x520;
-    ObjectNode::GetMemoryFootprint((int *)&a, (int *)&b);
-    *pa = *pa + (unsigned int)a;
-    *pb = *pb + (unsigned int)b;
+    ObjectNode::GetMemoryFootprint(&baseFirst, &baseSecond);
+    *pa = *pa + baseFirst;
+    *pb = *pb + baseSecond;
 }
 
 template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::Render(void *context)

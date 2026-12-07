@@ -24,6 +24,13 @@
 // name[0x42], its second argument at +0x84) and inserts it; FindTagIndex
 // 0x005FF370 binary-searches the names with wcscmp; RemoveAt 0x005FFEF0 steps
 // 0x88.
+struct ModuleIdInfo
+{
+    char id[32];
+    int creator;
+    unsigned version;
+};
+
 class TagIndexEntry
 {
   public:
@@ -74,7 +81,7 @@ class CCModule : public CGameObject, public CResIFO
     void GetObjectsInAreaByTag(ECBase::ECString *tag, CCArea *area,
                                std::vector<unsigned int> *out);     // 0x00601860
     ECBase::ECString GetPartyPicker();                              // 0x0062EE20
-    int GetWaypointIdByTag(void *tag);                              // 0x005FF890
+    int GetWaypointIdByTag(ECBase::ECString *tag);                              // 0x005FF890
     bool IsEventEnabled(unsigned int eventType);                    // 0x005FFE90
     int LoadAreas();                                                // 0x005FE230
     int LoadModuleIFO();                                            // 0x00601E40
@@ -85,13 +92,13 @@ class CCModule : public CGameObject, public CResIFO
     void OpenCampaignCif(const ECBase::ECString &name);             // 0x00603090
     void PreloadCifResources(void *name);                           // 0x00602780
     bool ReadFromSave();                                            // 0x005FF8B0
-    void ReadRimTreesFromCifs(void *reader);                        // 0x005FF100
+    void ReadRimTreesFromCifs(Gff4::StructReader *reader);                        // 0x005FF100
     void ReadScriptVariablesFromCifs();                             // 0x005FF010
     void ReleaseResources();                                        // 0x005FF740
     int RemoveNamedSlot(ECBase::ECString *tag, unsigned objectId);  // 0x00600270
     void RestoreStateOnAreas();                                     // 0x005FE460
-    void RunEventScript(CScriptEvent *ev, void *script, bool fire); // 0x005FE840
-    void RunEventScripts(void *event);                              // 0x005FEB00
+    void RunEventScript(CScriptEvent *ev, ECBase::ECString *script, bool fire); // 0x005FE840
+    void RunEventScripts(CScriptEvent *event);                              // 0x005FEB00
     void SetEventEnabled(int eventId, int bEnable);                 // 0x00601610
     int SetNamedSlot(ECBase::ECString *a, int b);                   // 0x00602650
     void SetSharedChar2DAName(ECBase::ECString name);               // 0x006523D0 (the 0x1C-byte
@@ -142,7 +149,7 @@ class CCModule : public CGameObject, public CResIFO
     CScriptEvent *redirectedEvent;       // +0x38C
     CScriptEvent *currentEvent;          // +0x390
     ScriptVariableTable variableTable;   // +0x394
-    void *idInfo;                        // +0x468
+    ModuleIdInfo *idInfo;                // +0x468
     Resources res;                       // +0x46C
     ECBase::ECDynArray<Resources> cifs;  // +0x470 (CCModule::Load 0x006054C0)
     int unk480;                          // +0x480

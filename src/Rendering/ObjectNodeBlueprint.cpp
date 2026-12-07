@@ -197,7 +197,7 @@ void GraphicsStructures::ObjectNodeBlueprint::ComputeBindMatrices(const Math::Ve
         (Vector3 *)&local_60, reinterpret_cast<const Quaternion *>(&parentRotation), (const Vector3 *)&translation);
     __m128 rot = *(__m128 *)pfVar4;
     __m128 pos = *reinterpret_cast<const __m128 *>(&parentPosition);
-    *(__m128 *)&local_70 = _mm_add_ps(pos, rot);
+    local_70.v = _mm_add_ps(pos, rot);
     Math::Matrix4x4f::FromQuaternionTranslation(bindMatrix, (float *)&local_80, (float *)&local_70);
     struct
     {

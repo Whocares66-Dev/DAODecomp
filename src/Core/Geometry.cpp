@@ -10,7 +10,7 @@
 #include "Geometry.h"
 #include "Math/Vector3.h"
 #include <xmmintrin.h>
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 
 template <> Math::Vector4f FixedArray<Math::Vector4f>::s_default(0.0f, 0.0f, 0.0f, 0.0f);
 

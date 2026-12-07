@@ -1,4 +1,5 @@
 #pragma once
+#include "dao_vc8_intrin.h"
 #include "OC3Ent/Face/FxString.h"
 // OC3Ent::Face::FxArray<T>: FaceFX's growable array, 12 bytes whatever T is, no
 // virtuals. Proven by the exe:
