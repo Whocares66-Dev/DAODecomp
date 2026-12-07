@@ -1501,26 +1501,6 @@ extern const unsigned char DAT_00B59407;
 
 extern unsigned char g_objectGlowEnabled;
 
-namespace
-{
-class ScopedVisualEffectParams : public VisualEffectParams
-{
-  public:
-    ScopedVisualEffectParams()
-    {
-        f0 = 0;
-        owner = -1;
-        scale = 1.0f;
-        tint = 0;
-    }
-    ~ScopedVisualEffectParams()
-    {
-        ReleaseTint();
-    }
-};
-
-} // namespace
-
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 namespace Lod
