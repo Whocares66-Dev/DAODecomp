@@ -29,7 +29,6 @@ template <> Math::Vector4f &Array<Math::Vector4f>::operator[](unsigned int index
 #include <fstream>
 #include <intrin.h>
 #include "GraphicsStructures/Object.h"
-#include "GraphicsStructures/Array.h"
 #include "GraphicsStructures/Mesh.h"
 #include "GraphicsStructures/Morph.h"
 #include "GraphicsStructures/ObjectBlueprint.h"
