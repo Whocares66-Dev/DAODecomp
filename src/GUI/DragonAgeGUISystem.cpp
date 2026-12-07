@@ -1250,7 +1250,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::GoToQuestMessage &messa
     {
         journal->GoToQuest(message.text, message.flag);
     }
-    Messages::Send(&SetFullScreenGUIMessage(L"Journal"), static_cast<Messages::MessageReceiver *>(this));
+    Messages::Send(&SetFullScreenGUIMessage(L"Journal"), this);
     return true;
 }
 
@@ -1264,7 +1264,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::GoToCodexMessage &messa
     {
         journal->GoToCodex(message.text);
     }
-    Messages::Send(&SetFullScreenGUIMessage(L"Journal"), static_cast<Messages::MessageReceiver *>(this));
+    Messages::Send(&SetFullScreenGUIMessage(L"Journal"), this);
     return true;
 }
 
@@ -1278,7 +1278,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::GoToJournalPRCTabMessag
     {
         journal->GoToJournalPRCTab(message.name);
     }
-    Messages::Send(&SetFullScreenGUIMessage(L"Journal"), static_cast<Messages::MessageReceiver *>(this));
+    Messages::Send(&SetFullScreenGUIMessage(L"Journal"), this);
     return true;
 }
 
@@ -1287,7 +1287,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::GoToJournalPRCTabMessag
 // FUNCTION: 0x00606A70
 bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::GoToItemMessage &message)
 {
-    Messages::Send(&SetFullScreenGUIMessage(L"Inventory"), static_cast<Messages::MessageReceiver *>(this));
+    Messages::Send(&SetFullScreenGUIMessage(L"Inventory"), this);
     return true;
 }
 
@@ -2953,7 +2953,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::GoToGuiWithFollowerMess
     if (g_clientExoApp->GetParty()->IsInPartyPool(message_.followerId))
     {
         SetFollowerForGui(message_.followerId);
-        Messages::Send(&SetFullScreenGUIMessage(message_.name), static_cast<Messages::MessageReceiver *>(this));
+        Messages::Send(&SetFullScreenGUIMessage(message_.name), this);
     }
     return true;
 }
@@ -3092,7 +3092,7 @@ bool GUI::DragonAgeGUISystem::ShowPendingDialogBox()
                 gm->SetScreen(ScriptConst::GUI_POPUP_LAYER);
         }
         GUI::ShowDialogBoxMessage msg;
-        Messages::Send(&msg, static_cast<Messages::MessageReceiver *>(this));
+        Messages::Send(&msg, this);
     }
     return result;
 }
@@ -3278,7 +3278,7 @@ template <> bool SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::HasMe
     unsigned int id = Get();
     CCObject *object = g_clientExoApp->GetObjectById(id);
     if (object != 0)
-        return static_cast<IAttribute *>(object)->HasMember(key);
+        return object->HasMember(key);
     return false;
 }
 
@@ -3288,7 +3288,7 @@ template <> void SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::AddMe
     CCObject *object = g_clientExoApp->GetObjectById(*GetValueAddress());
     if (object != 0)
     {
-        static_cast<SmartObject *>(object)->AddMember(id, static_cast<void *const volatile &>(member));
+        object->AddMember(id, static_cast<void *const volatile &>(member));
     }
     NotifyObservers();
 }
