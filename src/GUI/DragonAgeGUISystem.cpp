@@ -1331,10 +1331,11 @@ bool GUI::DragonAgeGUISystem::ShowPopup(void *popupData)
 // FUNCTION: 0x00606C40
 bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::ForceInventoryRefreshMessage &message_)
 {
-    GUI::GUIScene *p = Scene(ScriptConst::GUI_INVENTORY);
+    void *message = (void *)&message_;
+    void *p = Scene(ScriptConst::GUI_INVENTORY);
     if (p != 0)
     {
-        Messages::Send(const_cast< ::GUI::ForceInventoryRefreshMessage *>(&message_), p);
+        Messages::Send(static_cast<Messages::Message *>(message), static_cast<Messages::MessageReceiver *>(p));
     }
     return true;
 }
