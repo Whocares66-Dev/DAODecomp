@@ -38,7 +38,7 @@ void ClientAIMaster::DiscardDelayedPayload(int kind, void *payload)
         switch (kind)
         {
         case 1:
-            g_VirtualMachine->DeleteScript(static_cast<CVirtualMachineScript *>(payload));
+            g_VirtualMachine->DeleteScript((CVirtualMachineScript *)(payload));
             break;
         }
     }
