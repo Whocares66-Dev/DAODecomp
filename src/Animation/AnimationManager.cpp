@@ -274,9 +274,9 @@ static __forceinline const wchar_t *GffString(const char *base, int offset)
     return reinterpret_cast<const wchar_t *>(base + offset + sizeof(unsigned int));
 }
 
-static __forceinline bool SetConvertedImage(Gff4::ImageView &image, Gff4::FileHeader *data, unsigned int size, bool written)
+static __forceinline bool SetConvertedImage(Gff4::ImageView &image, void *data, unsigned int size, bool written)
 {
-    image.data = data;
+    image.data = static_cast<Gff4::FileHeader *>(data);
     image.size = size;
     if (written && static_cast<unsigned char>(reinterpret_cast<const Gff4::StructReader &>(image).HasGff4Header()))
         return true;
@@ -292,7 +292,7 @@ bool Animation::AnimationManager::ListTreeClips(const ECBase::ECString &treeName
     Names &nodes = *static_cast<Names *>(nodeNames);
     Names &clips = *static_cast<Names *>(clipNames);
     bool result = false;
-    Gff4::FileHeader *converted = 0;
+    void *converted = 0;
     unsigned int convertedSize = 0;
     Gff4::ImageView image;
     Gff4::StructReader root;
@@ -553,7 +553,7 @@ Multithreading::SynchSafePointer<Animation::AnimationTree> Animation::AnimationM
             if (parser->Parse())
             {
                 builder.AnimationTreeBuilder::LinkParents();
-                Gff4::FileHeader *outData = 0;
+                void *outData = 0;
                 unsigned int outSize = 0;
                 builder.WriteGff(&outData, &outSize, 0x20204350);
                 Gff4::ImageView view(outData, outSize);
@@ -586,7 +586,7 @@ Multithreading::SynchSafePointer<Animation::AnimationTree> Animation::AnimationM
     if (parser->Parse())
     {
         builder.AnimationTreeBuilder::LinkParents();
-        Gff4::FileHeader *data = 0;
+        void *data = 0;
         unsigned int length = 0;
         builder.WriteGff(&data, &length, 0x20204350);
         Gff4::ImageView view(data, length);

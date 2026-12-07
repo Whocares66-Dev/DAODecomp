@@ -249,13 +249,13 @@ bool AnimationTreeBuilder::FillGff(Gff4::FlatFile *flatFile)
 }
 
 // FUNCTION: 0x008183A0
-bool AnimationTreeBuilder::WriteGff(Gff4::FileHeader **outData, unsigned int *outSize, unsigned int platform)
+bool AnimationTreeBuilder::WriteGff(void **outData, unsigned int *outSize, unsigned int platform)
 {
     Gff4::FlatFile file(0x54424e41, 0x302e3156);
     unsigned char *local_c0;
     FillGff(&file);
     file.BuildImage(platform, &local_c0, (int *)outSize);
-    Gff4::FileHeader *dst = static_cast<Gff4::FileHeader *>(::operator new(*outSize));
+    void *dst = ::operator new(*outSize);
     *outData = dst;
     memcpy(dst, local_c0, *outSize);
     return true;

@@ -7,7 +7,6 @@
 namespace Gff4
 {
 class FlatFile;
-struct FileHeader;
 }
 
 namespace Animation
@@ -51,7 +50,7 @@ class AnimationTreeBuilder : public XMLParser2::XMLBuilderBase
     AnimationTreeBuilder(XMLParser2::IXMLParser *parser); // 0x00817AA0
     bool FillGff(Gff4::FlatFile *flatFile);               // 0x00817EB0
     void ParseAttributes(unsigned short **attrs);         // 0x00817120
-    bool WriteGff(Gff4::FileHeader **outData, unsigned int *outSize,
+    bool WriteGff(void **outData, unsigned int *outSize,
                   unsigned int platform); // 0x008183A0
 
     ECBase::ECDynArray<Node> nodesA;              // +0x8
