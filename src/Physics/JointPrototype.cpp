@@ -431,9 +431,8 @@ CylindricalJointPrototype::CylindricalJointPrototype(const ECBase::ECString &nam
 }
 
 // FUNCTION: 0x00832C70
-void JointPrototype::CopyCommonFieldsTo(void *dest)
+void JointPrototype::CopyCommonFieldsTo(JointPrototype *d)
 {
-    JointPrototype *d = static_cast<JointPrototype *>(dest);
     d->localAxisA = localAxisA;
     d->localAxisB = localAxisB;
     d->localNormalA = localNormalA;
