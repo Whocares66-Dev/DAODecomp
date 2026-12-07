@@ -31,11 +31,6 @@
 
 namespace Graphics
 {
-static wchar_t s_buffer[512];
-}
-
-namespace Graphics
-{
 unsigned long long ParseMaterialCategories(const wchar_t *text);
 
 }
@@ -324,6 +319,7 @@ unsigned long long __cdecl Graphics::ParseMaterialCategories(const wchar_t *list
     } r;
     r.p.lo = 0;
     r.p.hi = 0;
+    static wchar_t s_buffer[512];
     int n = wcslen(list);
     if ((unsigned)n >= 0x200)
         n = 0x1ff;
