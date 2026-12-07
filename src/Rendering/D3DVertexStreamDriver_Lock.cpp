@@ -90,7 +90,7 @@ void D3DDriver::D3DIndexStreamDriver::OnDeviceReset(IDirect3DDevice9 *target)
 
 // From src/Rendering/0x00870020_D3DDriver_D3DVertexStreamDriver_Lock.cpp
 // FUNCTION: 0x00870020
-int *D3DDriver::D3DVertexStreamDriver::Lock(unsigned offset, unsigned size, unsigned flags)
+void *D3DDriver::D3DVertexStreamDriver::Lock(unsigned offset, unsigned size, unsigned flags)
 {
     if (locked == true)
         return 0;
