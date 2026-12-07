@@ -95,12 +95,13 @@ void D3DDriver::D3DUmbraRenderer::EndBatch()
 
 // From src/World/0x008775A0_D3DDriver_D3DUmbraRenderer_SetCamera.cpp
 // FUNCTION: 0x008775A0
-void D3DDriver::D3DUmbraRenderer::SetCamera(void *unused, void *projection, void *eye, void *target, void *up)
+void D3DDriver::D3DUmbraRenderer::SetCamera(const Umbra::Matrix4x4 *cellToCamera, const Umbra::Matrix4x4 *projection,
+                                             Math::Vector4f *eye, Math::Vector4f *target, Math::Vector4f *up)
 {
     float m[16];
-    ((float *)eye)[2] = ((float *)eye)[2] * -1.0;
-    ((float *)target)[2] = ((float *)target)[2] * -1.0;
-    ((float *)up)[2] = ((float *)up)[2] * -1.0;
+    eye->z = eye->z * -1.0;
+    target->z = target->z * -1.0;
+    up->z = up->z * -1.0;
     D3DXMatrixLookAtLH(m, eye, target, up);
     m[8] = m[8] * -1.0;
     m[9] = m[9] * -1.0;
@@ -112,10 +113,9 @@ void D3DDriver::D3DUmbraRenderer::SetCamera(void *unused, void *projection, void
 
 // From src/World/0x00877640_D3DDriver_D3DUmbraRenderer_DrawQuery.cpp
 // FUNCTION: 0x00877640
-void D3DDriver::D3DUmbraRenderer::DrawQuery(void *q)
+void D3DDriver::D3DUmbraRenderer::DrawQuery(Umbra::Commander::OcclusionQuery *query)
 
 {
-    Umbra::Commander::OcclusionQuery *query = (Umbra::Commander::OcclusionQuery *)q;
     D3DDeviceStateCache *sc = &this->driver->stateCache;
     sc->DrawIndexedPrimitiveUP(4, 0, query->getVertexCount(), query->getTriangleCount(), (void *)query->getTriangles(),
                                0x66, (void *)query->getVertices(), 0xc);
@@ -241,21 +241,21 @@ void D3DDriver::D3DUmbraRenderer::FlushLines()
 
 // From src/World/0x00878740_D3DDriver_D3DUmbraRenderer_DrawLine.cpp
 // FUNCTION: 0x00878740
-void D3DDriver::D3DUmbraRenderer::DrawLine(void *from, void *to, void *color)
+void D3DDriver::D3DUmbraRenderer::DrawLine(const Vector3f *from, const Vector3f *to, const Math::Vector4f *color)
 {
     Vec4 tmp;
     __declspec(align(16)) DebugLine line;
-    tmp.x = ((float *)from)[0];
-    tmp.y = ((float *)from)[1];
-    tmp.z = ((float *)from)[2];
+    tmp.x = from->x;
+    tmp.y = from->y;
+    tmp.z = from->z;
     tmp.w = 1.0f;
     ((Math::VectorUA4f *)&line.from)->Math::VectorUA4f::VectorUA4f(*(const Math::Vector4f *)&tmp);
-    tmp.x = ((float *)to)[0];
-    tmp.y = ((float *)to)[1];
-    tmp.z = ((float *)to)[2];
+    tmp.x = to->x;
+    tmp.y = to->y;
+    tmp.z = to->z;
     tmp.w = 1.0f;
     ((Math::VectorUA4f *)&line.to)->Math::VectorUA4f::VectorUA4f(*(const Math::Vector4f *)&tmp);
-    line.color = *(DebugLine::Color *)color;
+    line.color = *(const DebugLine::Color *)color;
     debugLines.push_back(line);
 }
 
@@ -317,7 +317,7 @@ int D3DDriver::D3DUmbraRenderer::EndQuery(int key)
 
 // From src/World/0x008790D0_D3DDriver_D3DUmbraRenderer_GetQueryResult.cpp
 // FUNCTION: 0x008790D0
-bool D3DDriver::D3DUmbraRenderer::GetQueryResult(int key, void *data, bool flush)
+bool D3DDriver::D3DUmbraRenderer::GetQueryResult(int key, int *data, bool flush)
 {
     IDirect3DQuery9 *q = queries[key];
     int wait = flush != 0;

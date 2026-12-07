@@ -8,6 +8,9 @@
 #include "D3DDriver/D3DGraphicsDriver.h"
 #include "Renderer/IUmbraRenderer.h"
 #include "Math/VectorUA4f.h"
+#include "Math/Vector3f.h"
+#include "Math/Vector4f.h"
+#include "Umbra/Matrix4x4.h"
 #include "Umbra/Commander.h"
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECHashMap.h"
@@ -84,12 +87,13 @@ class D3DUmbraRenderer : public Renderer::IUmbraRenderer
     virtual void DestroyQuery(int key);
     virtual void BeginQuery(int key);
     virtual int EndQuery(int key);
-    virtual bool GetQueryResult(int key, void *data, bool flush);
+    virtual bool GetQueryResult(int key, int *data, bool flush);
     virtual void BeginBatch();
     virtual void EndBatch();
-    virtual void DrawQuery(void *query);
-    virtual void SetCamera(void *unused, void *projection, void *eye, void *target, void *up);
-    virtual void DrawLine(void *from, void *to, void *color);
+    virtual void DrawQuery(Umbra::Commander::OcclusionQuery *query);
+    virtual void SetCamera(const Umbra::Matrix4x4 *cellToCamera, const Umbra::Matrix4x4 *projection, Math::Vector4f *eye,
+                           Math::Vector4f *target, Math::Vector4f *up);
+    virtual void DrawLine(const Vector3f *from, const Vector3f *to, const Math::Vector4f *color);
     virtual void FlushLines();
 
     void CreatePositionVertexDeclaration();
