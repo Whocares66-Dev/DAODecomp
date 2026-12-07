@@ -5884,7 +5884,7 @@ void CCArea::ReadFromSave(unsigned int *areStruct, Gff4::BlockRef *save)
         if (tagLength != 0)
         {
             int wpId = g_clientExoApp->GetModule()->GetWaypointIdByTag(&mode->arrivalPoint.waypointTag);
-            CCWayPoint *wp = static_cast<CCWayPoint *>(g_clientExoApp->GetWayPointById(wpId));
+            CCWayPoint *wp = g_clientExoApp->GetWayPointById(wpId);
             if (wp != 0)
             {
                 pos.v = wp->position.v;

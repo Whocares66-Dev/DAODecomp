@@ -67,8 +67,8 @@ class GameModeDialog : public GameMode
     void EndConversation(Conversation *conversation); // 0x0068F640
     GameModeDialog(int arg1, void *camera);           // 0x00690E70
     GameModeDialog(const GameModeDialog &other);      // 0x006918F0
-    void *GetCameraPartner();                         // 0x0068D270
-    void *GetHeroCreature();                          // 0x0068CFA0
+    CCCreature *GetCameraPartner();                         // 0x0068D270
+    CCCreature *GetHeroCreature();                          // 0x0068CFA0
     ECBase::ECString GetReplyIconLabel(int icon);     // 0x0068CD80
     bool HandleMessage_SelectResponseMessage(const ::SelectResponseMessage &message); // 0x0068D050
     void InitDepthOfField();                                                          // 0x0068FA70

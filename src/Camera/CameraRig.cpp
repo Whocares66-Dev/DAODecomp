@@ -177,7 +177,7 @@ bool CameraRig::StartShake(float frequencyX, float frequencyY, float amplitudeX,
 
 // From src/Camera/0x006C23E0_CameraRig_GetShakeOffset.cpp
 // FUNCTION: 0x006C23E0
-void *CameraRig::GetShakeOffset()
+Math::Vector4f *CameraRig::GetShakeOffset()
 {
     return &shake->offset;
 }

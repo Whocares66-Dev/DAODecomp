@@ -12538,7 +12538,7 @@ void CCCreature::UpdateMovement(float dt)
             {
                 if (IsControlled() && mc->GetPathPointCount() > 0 && !mc->driven)
                 {
-                    CameraRig *camera = (CameraRig *)g_clientExoApp->GetCamera();
+                    CameraRig *camera = g_clientExoApp->GetCamera();
                     if (camera && !camera->trailing && !camera->IsTrailCountdownRunning())
                         camera->trailCountdown = 0.5f;
                 }
@@ -12568,7 +12568,7 @@ void CCCreature::UpdateMovement(float dt)
             }
             else if (IsControlled())
             {
-                CameraRig *camera = (CameraRig *)g_clientExoApp->GetCamera();
+                CameraRig *camera = g_clientExoApp->GetCamera();
                 if (camera)
                 {
                     camera->trailing = false;

@@ -8,6 +8,7 @@ class ShowPartyPickerMessage;
 // modes are 0x700 bytes.
 #include "SmartData/SmartObject.h"
 class CameraRig;
+class CCCreature;
 class NextPageMessage;
 class PrevPageMessage;
 class GameMode : public SmartData::SmartObject
@@ -98,3 +99,5 @@ class GameMode : public SmartData::SmartObject
     bool HandleMessage(const ::PrevPageMessage &message);
 };
 typedef char GameMode_size_check[sizeof(GameMode) == 0x84 ? 1 : -1];
+
+CCCreature *GetControlledCreature(); // 0x00694990

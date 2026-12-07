@@ -640,7 +640,7 @@ CCModule *CClientExoApp::GetModule()
 
 // From src/App/0x005D5000_CClientExoApp_GetCamera.cpp
 // FUNCTION: 0x005D5000
-void *CClientExoApp::GetCamera()
+CameraRig *CClientExoApp::GetCamera()
 {
     GameModeController *gmc = gameModeController;
     if (gmc != 0)
@@ -658,7 +658,7 @@ void *CClientExoApp::GetCamera()
 // FUNCTION: 0x005D5020
 Math::Vector4f CClientExoApp::GetCameraPosition()
 {
-    CameraRig *cam = (CameraRig *)GetCamera();
+    CameraRig *cam = GetCamera();
     if (cam != 0)
     {
         return Math::Vector4f(cam->finalPosition.x, cam->finalPosition.y, cam->finalPosition.z);
@@ -968,7 +968,7 @@ CCSoundObject *CClientExoApp::GetSoundObjectById(unsigned int id)
 
 // From src/App/0x005D5A00_CClientExoApp_GetMapObjectById.cpp
 // FUNCTION: 0x005D5A00
-void *CClientExoApp::GetMapObjectById(unsigned int id)
+MapObject *CClientExoApp::GetMapObjectById(unsigned int id)
 {
     CGameObject *obj = 0;
     unsigned char r = objectArray->GetGameObject(id, (int *)&obj);
@@ -1076,7 +1076,7 @@ ItemPossessor *CClientExoApp::GetItemPossessorById(unsigned int id)
 
 // From src/App/0x005D5C60_CClientExoApp_GetWayPointById.cpp
 // FUNCTION: 0x005D5C60
-void *CClientExoApp::GetWayPointById(unsigned int id)
+CCWayPoint *CClientExoApp::GetWayPointById(unsigned int id)
 {
     CGameObject *obj = 0;
     unsigned char r = objectArray->GetGameObject(id, (int *)&obj);
@@ -1344,7 +1344,7 @@ void CClientExoApp::UpdateSoundListener()
         f.orient.w = 1.0f;
         bool moved = false;
 
-        CameraRig *cam = static_cast<CameraRig *>(GetCamera());
+        CameraRig *cam = GetCamera();
         if (cam != 0)
         {
             *(__m128 *)&f.pos = cam->finalPosition.v;
@@ -1805,7 +1805,7 @@ bool CClientExoApp::FrameUpdate()
     UpdateSoundListener();
     if (gameModeController)
         gameModeController->Update(dt);
-    CameraRig *cam = static_cast<CameraRig *>(GetCamera());
+    CameraRig *cam = GetCamera();
     Math::Vector4f pos;
     pos.x = cam->finalPosition.x;
     pos.y = cam->finalPosition.y;
@@ -1815,14 +1815,14 @@ bool CClientExoApp::FrameUpdate()
     orient.y = cam->orientation.y;
     orient.z = cam->orientation.z;
     orient.w = cam->orientation.w;
-    float *shake = static_cast<float *>(cam->GetShakeOffset());
+    Math::Vector4f *shake = cam->GetShakeOffset();
     Quaternion rotation;
     {
         Quaternion shaken;
         Quaternion::Multiply(&rotation,
                              *Quaternion::Multiply(&shaken, orient,
-                                                   Quaternion::FromYawPitchRoll((float)(shake[0] * 50.0),
-                                                                                (float)(shake[1] * 50.0), 0.0f)),
+                                                   Quaternion::FromYawPitchRoll((float)(shake->x * 50.0),
+                                                                                (float)(shake->y * 50.0), 0.0f)),
                              Quaternion::FromYawPitchRoll(0.0f, 90.0f, 0.0f));
     }
     {
@@ -1834,7 +1834,7 @@ bool CClientExoApp::FrameUpdate()
     {
         renderer->SetPositionOrientation(&pos.x, &rotation.x);
         renderer->SetFieldOfView((float)(cam->fieldOfViewDegrees * 0.017453279346227646));
-        renderer->SetVec120(static_cast<float *>(cam->GetShakeOffset()));
+        renderer->SetVec120(&cam->GetShakeOffset()->x);
         if (GetGameMode() == 5 || GetGameMode() == 4)
             renderer->SetFloat138(0.0f);
         else if (cam->HasOrbit())

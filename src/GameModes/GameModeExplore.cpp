@@ -180,8 +180,6 @@ unsigned int g_selectedTarget = 0xffffffff;
 
 class WorldObject;
 
-void *__cdecl GetControlledCreature();
-
 unsigned char __cdecl IsObjectOnScreen(CCObject *object, const Math::Vector4f *offset, int marginX, int marginY);
 
 unsigned int __cdecl RandomBelow(unsigned int max);
@@ -1060,7 +1058,7 @@ void GameModeExplore::UpdateCamera(float dt)
 // FUNCTION: 0x0070B7D0
 void GameModeExplore::UpdateLookAtOffset()
 {
-    CCCreature *creature = static_cast<CCCreature *>(GetControlledCreature());
+    CCCreature *creature = GetControlledCreature();
     if (creature != 0)
     {
         float a, b;
@@ -1102,7 +1100,7 @@ void GameModeExplore::OnPausedChanged(bool paused)
     GameMode::OnPausedChanged(paused);
     if ((unsigned char)paused == 0)
     {
-        CCCreature *creature = static_cast<CCCreature *>(GetControlledCreature());
+        CCCreature *creature = GetControlledCreature();
         if (creature != 0)
         {
             PlayerSteering *steering = creature->playerSteering;
@@ -1320,7 +1318,7 @@ bool GameModeExplore::HandleMessage(const ::SetQuickslotMessage &messageRef)
 // FUNCTION: 0x0070BE60
 void GameModeExplore::UpdatePlayerSteering(float dt)
 {
-    CCCreature *creature = static_cast<CCCreature *>(GetControlledCreature());
+    CCCreature *creature = GetControlledCreature();
     if (creature)
     {
         creature->playerSteering->Update(dt);
@@ -1350,7 +1348,7 @@ void GameModeExplore::ClearCursorLookTarget()
         {
             SetGuiCursor(g_clientExoApp->guiSystem, L"standard");
         }
-        CCCreature *c = static_cast<CCCreature *>(GetControlledCreature());
+        CCCreature *c = GetControlledCreature();
         if (c != 0)
         {
             c->SetLookAtTarget(-1, 2);
@@ -1564,10 +1562,10 @@ int GameModeExplore::GetTargetingStartObjectId()
     }
     if (g_selectedTarget == 0xffffffff)
     {
-        CCCreature *c = static_cast<CCCreature *>(GetControlledCreature());
+        CCCreature *c = GetControlledCreature();
         if (c != 0)
         {
-            c = static_cast<CCCreature *>(GetControlledCreature());
+            c = GetControlledCreature();
             return c->CGameObject_data.Get();
         }
         return -1;
@@ -1651,7 +1649,7 @@ bool GameModeExplore::HandleMessage(const MoveCharacterToLocationMessage &messag
         return true;
     }
     s_movePressed = false;
-    CCCreature *creature = static_cast<CCCreature *>(GetControlledCreature());
+    CCCreature *creature = GetControlledCreature();
     if (creature == 0)
         return false;
     int r = creature->IsDead();
@@ -1691,7 +1689,7 @@ int GameModeExplore::GetPrimaryActionKind(void *param_1)
         {
             goto zero;
         }
-        CCCreature *creature = static_cast<CCCreature *>(GetControlledCreature());
+        CCCreature *creature = GetControlledCreature();
         CCParty *party = g_clientExoApp->GetParty();
         if (party != 0)
         {
@@ -1962,7 +1960,7 @@ void GameModeExplore::SelectTarget(int param_1)
             Messages::Send(&GUI::PrintToConsoleMessage(obj->tagText + L" targeted", 9, 5.0f),
                            g_clientExoApp->GetGUISystem());
         }
-        CCCreature *creature = static_cast<CCCreature *>(GetControlledCreature());
+        CCCreature *creature = GetControlledCreature();
         if (creature != 0)
         {
             creature->SetLookAtTarget(g_selectedTarget, 2);
@@ -2033,7 +2031,7 @@ void GameModeExplore::RefreshObjectGlow()
 // FUNCTION: 0x0070D340
 void GameModeExplore::UpdateInteractionMarkers()
 {
-    CCObject *creature = static_cast<CCCreature *>(GetControlledCreature());
+    CCObject *creature = GetControlledCreature();
     if (creature != 0)
     {
         CCArea *area = creature->Area();
@@ -2067,7 +2065,7 @@ static __forceinline unsigned int *ClearGlowAt(ECBase::ECDynArray<unsigned int> 
 // FUNCTION: 0x0070D410
 void GameModeExplore::ClearAllGlow()
 {
-    CCObject *obj = static_cast<CCCreature *>(GetControlledCreature());
+    CCObject *obj = GetControlledCreature();
     if (obj != 0)
     {
         CCArea *area = obj->Area();
@@ -2268,7 +2266,7 @@ void GameModeExplore::AutoLevelUpParty()
 // FUNCTION: 0x0070D8D0
 void CursorTarget::DeliverTargetEvent(int targetId, void *point)
 {
-    CCCreature *creature = static_cast<CCCreature *>(GetControlledCreature());
+    CCCreature *creature = GetControlledCreature();
     CScriptEvent *evt = new CScriptEvent();
     unsigned int attr = creature->CGameObject_data.Get();
     evt->creator = attr;
@@ -2314,7 +2312,7 @@ void GameModeExplore::Enter()
     }
     colorFadeTimer = 0.0f;
     colorFadeActive = 0;
-    CCObject *obj = static_cast<CCCreature *>(GetControlledCreature());
+    CCObject *obj = GetControlledCreature();
     if (obj != 0)
     {
         obj->UpdateRoom();
@@ -2879,7 +2877,7 @@ void GameModeExplore::UpdateCursorShape(float dt)
             }
             else if (!cursorLookDelay)
             {
-                CCCreature *creature = static_cast<CCCreature *>(GetControlledCreature());
+                CCCreature *creature = GetControlledCreature();
                 if (creature)
                     creature->SetLookAtTarget(cursorLookTarget, 2);
                 cursorLookDelay = -1;
@@ -3312,7 +3310,7 @@ void GameModeExplore::Leave(int arg)
     }
     GameModeController *gmc2 = g_clientExoApp->gameModeController;
     gmc2->cameraController->vf18();
-    CCCreature *creature = static_cast<CCCreature *>(GetControlledCreature());
+    CCCreature *creature = GetControlledCreature();
     if (creature != 0)
     {
         creature->SetLookAtOffset(0.0f, 0.0f);
@@ -4068,7 +4066,7 @@ void GameModeExplore::Update(float dt)
             g_clientExoApp->screenFade->SetColorFade(v);
         }
     }
-    CCCreature *c = static_cast<CCCreature *>(GetControlledCreature());
+    CCCreature *c = GetControlledCreature();
     if (c)
         c->UpdateAbilityEffectStatus();
     CCParty *p = g_clientExoApp->GetParty();

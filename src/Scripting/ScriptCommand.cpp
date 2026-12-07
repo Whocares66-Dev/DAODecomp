@@ -10137,7 +10137,7 @@ int ScriptCommand::SETMAPPINSTATE(int, int)
         return Scripting::VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopInteger(&flag) == 0)
         return Scripting::VMError::StackUnderflow;
-    CCWayPoint *wp = (CCWayPoint *)g_clientExoApp->GetWayPointById(obj);
+    CCWayPoint *wp = g_clientExoApp->GetWayPointById(obj);
     if (wp != 0)
         wp->ForScript_SetMapPinState(flag != 0);
     return 0;
@@ -10151,7 +10151,7 @@ int ScriptCommand::GETMAPPINSTATE(int, int)
     int state = -1;
     if (g_pVirtualMachine->StackPopObject(&obj) == 0)
         return Scripting::VMError::StackUnderflow;
-    CCWayPoint *wp = (CCWayPoint *)g_clientExoApp->GetWayPointById(obj);
+    CCWayPoint *wp = g_clientExoApp->GetWayPointById(obj);
     if (wp != 0)
         state = wp->mapNoteEnabled;
     return g_pVirtualMachine->StackPushInteger(state) != 0 ? 0 : Scripting::VMError::StackOverflow;
@@ -12701,7 +12701,7 @@ int ScriptCommand::SETWORLDMAPPLAYERLOCATION(int, int)
         return Scripting::VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopObject((int *)(unsigned int *)&b) == 0)
         return Scripting::VMError::StackUnderflow;
-    MapObject *m = (MapObject *)g_clientExoApp->GetMapObjectById(a);
+    MapObject *m = g_clientExoApp->GetMapObjectById(a);
     if (m != 0)
         m->SetPlayerLocationByPinId(b);
     return 0;

@@ -52,7 +52,7 @@ void PlayerSteering::ApplySteering()
     if (!down)
     {
         float local;
-        CameraRig *cam = (CameraRig *)g_clientExoApp->GetCamera();
+        CameraRig *cam = g_clientExoApp->GetCamera();
         local = Angle::Wrap(cam->GetYawDegrees(), 0.0f, 360.0f);
         if (local != cameraYaw)
         {
@@ -169,11 +169,10 @@ void PlayerSteering::LimitTurnRate(float *direction, float dt)
 // FUNCTION: 0x00763A00
 void PlayerSteering::ReadInput(float *out, int unused)
 {
-    void *c = g_clientExoApp->GetControlledCreature();
+    CCCreature *c = g_clientExoApp->GetControlledCreature();
     if (c != 0)
     {
-        EffectsHolder *h = (EffectsHolder *)((char *)c + 0x70);
-        if ((h->GetEffectsFlags() & 0x81) != 0)
+        if ((c->GetEffectsFlags() & 0x81) != 0)
         {
             return;
         }
@@ -236,7 +235,7 @@ void PlayerSteering::StopIfNoInput()
 void PlayerSteering::UpdateDirection(float dt)
 {
     static unsigned char s_skipRamp;
-    CameraRig *cam = (CameraRig *)g_clientExoApp->GetCamera();
+    CameraRig *cam = g_clientExoApp->GetCamera();
     V4 tmp;
     V4 vec;
     vec.x = 0.0f;
@@ -289,8 +288,8 @@ void PlayerSteering::UpdateDirection(float dt)
             return;
         }
         cameraTurning = 0;
-        CCCreature *creature = (CCCreature *)g_clientExoApp->GetControlledCreature();
-        CameraRig *camera = (CameraRig *)g_clientExoApp->GetCamera();
+        CCCreature *creature = g_clientExoApp->GetControlledCreature();
+        CameraRig *camera = g_clientExoApp->GetCamera();
         if (creature == 0)
         {
             return;

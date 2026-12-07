@@ -7,6 +7,7 @@
 #include "Math/MathEpsilon.h"
 #include "EC/Cutscene/Actor/ClipRecord.h"
 #include "Bezier.h"
+#include "CameraRig.h"
 
 static __forceinline float CubicCoordinate(const float points[4][2], unsigned int coordinate, float s)
 {
@@ -8250,9 +8251,9 @@ bool CutscenePlayer::Update(float dt)
         flag = EclipseGame::Get()->f259;
     if (!cameraActor && g_clientExoApp)
     {
-        void *camera = g_clientExoApp->GetCamera();
+        CameraRig *camera = g_clientExoApp->GetCamera();
         if (camera)
-            SoundManager::Get()->SetListenerPosition((float *)((char *)camera + 0x70), 0);
+            SoundManager::Get()->SetListenerPosition(&camera->finalPosition.x, 0);
     }
     switch (state)
     {

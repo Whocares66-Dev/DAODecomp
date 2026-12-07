@@ -126,7 +126,7 @@ bool VfxManager::AddEffectToScene(void *effect, void *ownerInterface)
 // FUNCTION: 0x0079D4D0
 void VfxManager::StartCameraShake(int durationMs, float a, float b, float c, float d)
 {
-    CameraRig *camera = (CameraRig *)g_clientExoApp->GetCamera();
+    CameraRig *camera = g_clientExoApp->GetCamera();
     if (camera != 0)
     {
         camera->StartShake(a, b, c, d, (float)((double)durationMs / 1000.0));
