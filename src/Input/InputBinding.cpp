@@ -56,16 +56,16 @@ InputBinding::InputBinding(int key1, int key2)
 }
 
 // FUNCTION: 0x008910E0
-inline __declspec(noinline) int *InputBinding::FirstKey(int *out)
+inline __declspec(noinline) InputWord *InputBinding::FirstKey(InputWord *out)
 {
-    *out = firstKey;
+    out->value = firstKey;
     return out;
 }
 
 // FUNCTION: 0x008910F0
-inline __declspec(noinline) int *InputBinding::SecondKey(int *out)
+inline __declspec(noinline) InputWord *InputBinding::SecondKey(InputWord *out)
 {
-    *out = secondKey;
+    out->value = secondKey;
     return out;
 }
 
@@ -83,7 +83,7 @@ int Input::IsKeyValidForBinding(int *index, unsigned int *word)
         // Validated's unused integer argument carries FirstKey's pointer in the
         // executable.
         if (InputWord::Validated(reinterpret_cast<InputWord *>(&word),
-                                 reinterpret_cast<int>(b->FirstKey(reinterpret_cast<int *>(&index))),
+                                 reinterpret_cast<int>(b->FirstKey(reinterpret_cast<InputWord *>(&index))),
                                  reinterpret_cast<InputWord *>(word))
                 ->value == 0)
             return 0;
@@ -176,18 +176,18 @@ bool Input::IsDown(int *key)
         if (b->hasSecondKey)
         {
             StateAnswer a, c;
-            int k1, k2;
-            DeviceStates::Get()->GetInputState((unsigned *)b->FirstKey(&k1), &a);
-            DeviceStates::Get()->GetInputState((unsigned *)b->SecondKey(&k2), &c);
+            InputWord k1, k2;
+            DeviceStates::Get()->GetInputState(b->FirstKey(&k1), &a);
+            DeviceStates::Get()->GetInputState(b->SecondKey(&k2), &c);
             result = result || (a.AsBool() && c.AsBool());
         }
         else
         {
             StateAnswer a;
-            int k1, k2;
-            if (*b->FirstKey(&k1))
+            InputWord k1, k2;
+            if (b->FirstKey(&k1)->value)
             {
-                DeviceStates::Get()->GetInputState((unsigned *)b->FirstKey(&k2), &a);
+                DeviceStates::Get()->GetInputState(b->FirstKey(&k2), &a);
                 result = result || a.AsBool();
             }
         }
@@ -206,11 +206,11 @@ int Input::IntValue(int *param_1)
     unsigned int idx = static_cast<unsigned int &>(lst->front());
     InputBinding *b;
     b = (InputBinding *)&bindings[idx];
-    int *p = b->FirstKey((int *)&param_1);
-    if (*p == 0)
+    InputWord *p = b->FirstKey((InputWord *)&param_1);
+    if (p->value == 0)
         return 0;
     StateAnswer ans;
-    DeviceStates::Get()->GetInputState((unsigned *)b->FirstKey((int *)&param_1), &ans);
+    DeviceStates::Get()->GetInputState(b->FirstKey((InputWord *)&param_1), &ans);
     return ans.AsInt();
 }
 
@@ -224,11 +224,11 @@ float Input::FloatValue(int *param_1)
     unsigned int idx = static_cast<unsigned int &>(lst->front());
     InputBinding *b;
     b = (InputBinding *)&bindings[idx];
-    int *p = b->FirstKey((int *)&param_1);
-    if (*p == 0)
+    InputWord *p = b->FirstKey((InputWord *)&param_1);
+    if (p->value == 0)
         return 0.0f;
     StateAnswer ans;
-    DeviceStates::Get()->GetInputState((unsigned *)b->FirstKey((int *)&param_1), &ans);
+    DeviceStates::Get()->GetInputState(b->FirstKey((InputWord *)&param_1), &ans);
     return ans.AsFloat();
 }
 
@@ -242,14 +242,14 @@ int *Input::AxisPair(int *out, int *key)
         unsigned int idx = static_cast<unsigned int &>(lst->front());
         InputBinding *b;
         b = (InputBinding *)&bindings[idx];
-        if (*b->FirstKey((int *)&key) != 0)
+        if (b->FirstKey((InputWord *)&key)->value != 0)
         {
-            if (*b->SecondKey((int *)&key) != 0)
+            if (b->SecondKey((InputWord *)&key)->value != 0)
             {
                 StateAnswer a;
                 StateAnswer c;
-                DeviceStates::Get()->GetInputState((unsigned *)b->FirstKey((int *)&key), &a);
-                DeviceStates::Get()->GetInputState((unsigned *)b->SecondKey((int *)&key), &c);
+                DeviceStates::Get()->GetInputState(b->FirstKey((InputWord *)&key), &a);
+                DeviceStates::Get()->GetInputState(b->SecondKey((InputWord *)&key), &c);
                 int hi = c.AsInt();
                 out[0] = a.AsInt();
                 out[1] = hi;

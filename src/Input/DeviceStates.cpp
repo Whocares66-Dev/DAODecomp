@@ -16,7 +16,7 @@ void Input::DeviceStates::Poll(void *sink)
 
 // From src/Input/0x0087DA50_Input_DeviceStates_GetInputState.cpp
 // FUNCTION: 0x0087DA50
-void Input::DeviceStates::GetInputState(unsigned int *word, Input::StateAnswer *out)
+void Input::DeviceStates::GetInputState(InputWord *word, Input::StateAnswer *out)
 {
     for (unsigned i = 0; i < rawInputs.size(); ++i)
         rawInputs[i]->GetInputState(word, out);

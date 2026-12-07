@@ -31,7 +31,7 @@ class Input::DeviceStates : public ECBase::ECList<ECInput::Event>
         return s_rawInputDeviceIndex;
     }
     void Poll(void *sink);                              // 0x0087D9E0
-    void GetInputState(unsigned int *word, Input::StateAnswer *out);  // 0x0087DA50
+    void GetInputState(InputWord *word, Input::StateAnswer *out);  // 0x0087DA50
     void AddRawInputDevice();                           // 0x0087DC50
     static int s_nextDeviceIndex;                       // 0x00C1D260
     static unsigned s_rawInputDeviceIndex;              // 0x00C1D26C

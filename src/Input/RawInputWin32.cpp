@@ -122,15 +122,15 @@ bool ECInput::RawInputWin32::IsScancodeDown(int *scancode)
 }
 
 // FUNCTION: 0x0087DE70
-void ECInput::RawInputWin32::QueryAxisState(unsigned int *word, Input::StateAnswer *answer)
+void ECInput::RawInputWin32::QueryAxisState(InputWord *word, Input::StateAnswer *answer)
 {
     AxisTemps t;
-    if (*word == *AxisWord(t, 0))
+    if (word->value == *AxisWord(t, 0))
     {
         answer->SetInt(cursorX);
         return;
     }
-    if (*word == *AxisWord(t, 1))
+    if (word->value == *AxisWord(t, 1))
     {
         answer->SetInt(cursorY);
     }
@@ -211,36 +211,36 @@ unsigned int ECInput::RawInputWin32::GetModifierMask()
 }
 
 // FUNCTION: 0x0087E050
-bool ECInput::RawInputWin32::IsKeyDown(unsigned int *word)
+bool ECInput::RawInputWin32::IsKeyDown(InputWord *word)
 {
     InputWord w;
-    w.value = *word;
+    w.value = word->value;
     w.value = w.GetCode();
     return IsScancodeDown((int *)&w);
 }
 
 // FUNCTION: 0x0087E080
-void ECInput::RawInputWin32::IsKeyDownWithModifiers(unsigned int *word, Input::StateAnswer *answer)
+void ECInput::RawInputWin32::IsKeyDownWithModifiers(InputWord *word, Input::StateAnswer *answer)
 {
     unsigned int mask = GetModifierMask();
     {
-        InputWord key = *(InputWord *)word;
+        InputWord key = *word;
         if (key.GetCode() != 0)
         {
             if (!IsKeyDown(word))
                 return;
         }
     }
-    bool down = ((InputWord *)word)->GetModifiers() == mask;
+    bool down = word->GetModifiers() == mask;
     answer->SetBool(down);
 }
 
 // FUNCTION: 0x0087E0E0
-void ECInput::RawInputWin32::QueryMouseState(unsigned int *word, Input::StateAnswer *out)
+void ECInput::RawInputWin32::QueryMouseState(InputWord *word, Input::StateAnswer *out)
 {
     if (!mouseOk)
         return;
-    InputWord *w = (InputWord *)word;
+    InputWord *w = word;
     Input::StateAnswer *a = out;
     unsigned int mask = GetModifierMask();
     if (w->GetCode() == 0x14)
@@ -288,9 +288,9 @@ void ECInput::RawInputWin32::QueryMouseState(unsigned int *word, Input::StateAns
 }
 
 // FUNCTION: 0x0087E350
-void ECInput::RawInputWin32::GetInputState(unsigned int *word, Input::StateAnswer *out)
+void ECInput::RawInputWin32::GetInputState(InputWord *word, Input::StateAnswer *out)
 {
-    switch (*word & 0xf0000000)
+    switch (word->value & 0xf0000000)
     {
     case 0x10000000:
         IsKeyDownWithModifiers(word, out);
