@@ -436,10 +436,10 @@ bool CameraControllerExplore::IsTacticalViewClear(bool wide)
 {
     if (roomLevel)
         return true;
-    float pos[4];
-    rig->GetOrbitPlace(pos);
+    Math::Vector4f pos;
+    rig->GetOrbitPlace(&pos.x);
     CameraRig *r = rig;
-    if (r->IsSphereClear(pos, wide))
+    if (r->IsSphereClear(&pos, wide))
     {
         World *w = g_clientExoApp->world;
         if (!wide)
@@ -448,7 +448,7 @@ bool CameraControllerExplore::IsTacticalViewClear(bool wide)
         Math::Vector4f *pivot = GetPivotOffset(&tmp);
         float to[4];
         _mm_store_ps(to, _mm_add_ps(focus.v, pivot->v));
-        if (w->IsRayClear(pos, to, 0x20, 0.0f))
+        if (w->IsRayClear(&pos.x, to, 0x20, 0.0f))
             return true;
     }
     return false;
@@ -463,11 +463,11 @@ bool CameraControllerExplore::PanClearsLevel(const Math::Vector4f *pos)
         float offset[4];
         Math::Vector4f *focusOffset = GetFocusOffset(reinterpret_cast<Math::Vector4f *>(offset));
         CameraRig *r = rig;
-        float local[4];
+        Math::Vector4f local;
         __m128 offsetValue = focusOffset->v;
         __m128 delta = _mm_sub_ps(pos->v, offsetValue);
-        _mm_store_ps(local, _mm_add_ps(delta, r->finalPosition.v));
-        result = r->IsSphereClear(local, false);
+        _mm_store_ps(&local.x, _mm_add_ps(delta, r->finalPosition.v));
+        result = r->IsSphereClear(&local, false);
     }
     return result;
 }
