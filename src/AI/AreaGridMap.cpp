@@ -14,19 +14,18 @@ inline __declspec(noinline) void *Gff4::StructReader::GetListReaderById(void *ou
 {
     TemplateView buf;
     Field *f = GetTemplateView(&buf)->FindFieldById(id);
-    MakeListReader(out, f);
+    MakeListReader(static_cast<ListPointer *>(out), f);
     return out;
 }
 
 inline __declspec(noinline) Math::Vector4f *Gff4::StructReader::ReadFloatVector3(Math::Vector4f *out,
-                                                                                 const void *fieldRef,
+                                                                                 const Gff4::Field *field,
                                                                                  const Math::Vector4f &fallback)
 {
-    if (fieldRef != 0)
+    if (field != 0)
     {
         Gff4::ImageView imageInfo;
         Gff4::ImageHeader *header = GetQword_0x0(&imageInfo)->data;
-        const Gff4::Field *field = static_cast<const Gff4::Field *>(fieldRef);
         const char *dataBase = reinterpret_cast<const char *>(header) + header->dataBase;
         int offset = dataPtr + field->offset - dataBase;
         Gff4::CopyFloatVector3(&out->x, dataBase, offset);
@@ -102,25 +101,23 @@ Pathfinding::AreaGridEntry::~AreaGridEntry()
 
 // From src/Resources/0x00A485A0_Gff4_StructReader_MakeListReader.cpp
 // FUNCTION: 0x00A485A0
-inline __declspec(noinline) void *Gff4::StructReader::MakeListReader(void *valueRef, void *result)
+inline __declspec(noinline) Gff4::StructReader::ListPointer *Gff4::StructReader::MakeListReader(ListPointer *valueRef, Field *result)
 {
     Gff4::ImageView local_8;
     if (result != 0)
     {
-        unsigned int idx = *(unsigned int *)((char *)((Field *)result)->offset + (unsigned int)dataPtr);
+        unsigned int idx = *(unsigned int *)((char *)result->offset + (unsigned int)dataPtr);
         if (idx != 0xffffffff)
         {
             Gff4::ImageHeader *header = GetQword_0x0(&local_8)->data;
             char *data = reinterpret_cast<char *>(header) + header->dataBase;
-            ListPointer *vr = static_cast<ListPointer *>(valueRef);
-            vr->offset = idx;
-            vr->data = data;
+            valueRef->offset = idx;
+            valueRef->data = data;
             return valueRef;
         }
     }
-    unsigned int *vr = (unsigned int *)valueRef;
-    vr[0] = 0;
-    vr[1] = 0xffffffff;
+    valueRef->data = 0;
+    valueRef->offset = 0xffffffff;
     return valueRef;
 }
 

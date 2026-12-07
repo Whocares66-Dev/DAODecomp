@@ -684,21 +684,21 @@ bool EC::RoomBoundsMap::insert(const int &key, const RoomBounds &value)
 static __forceinline unsigned char ReadByteField(Gff4::StructReader &reader, unsigned int id)
 {
     unsigned char value = 0;
-    void *field = reader.GetTemplateView().FindFieldById(id);
+    Gff4::Field *field = reader.GetTemplateView().FindFieldById(id);
     return reader.ReadByte(field, &value);
 }
 
 static __forceinline unsigned int ReadDwordField(Gff4::StructReader &reader, unsigned int id)
 {
     unsigned int value = 0;
-    void *field = reader.GetTemplateView().FindFieldById(id);
+    Gff4::Field *field = reader.GetTemplateView().FindFieldById(id);
     return reader.ReadDword(field, &value);
 }
 
 static __forceinline float ReadFloatField(Gff4::StructReader &reader, unsigned int id)
 {
     float value = 0.0f;
-    void *field = reader.GetTemplateView().FindFieldById(id);
+    Gff4::Field *field = reader.GetTemplateView().FindFieldById(id);
     return reader.ReadFloat(field, &value);
 }
 
@@ -831,7 +831,7 @@ bool IAreaLayout::Load(void *name, int arg2)
             for (unsigned int i = 0; i < count; ++i)
             {
                 Gff4::StructReader room = list.GetStructElement(i);
-                void *field = room.GetTemplateView().FindFieldById(0xbd7);
+                Gff4::Field *field = room.GetTemplateView().FindFieldById(0xbd7);
                 unsigned int id = room.ReadDword(field, &idDefault);
                 int key = id;
                 field = room.GetTemplateView().FindFieldById(0xbd9);

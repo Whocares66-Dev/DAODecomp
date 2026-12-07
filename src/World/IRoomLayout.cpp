@@ -380,7 +380,7 @@ void IRoomLayout::ReadTreeInstances(Gff4::StructReader *reader)
     unsigned int n;
     unsigned int i = 0;
 
-    void *field = reader->GetTemplateView(&listTemplate)->FindFieldById(0xd1a);
+    Gff4::Field *field = reader->GetTemplateView(&listTemplate)->FindFieldById(0xd1a);
     reader->ReadList(&list, field);
     n = 0;
     if (list.base != 0 && (n = *(unsigned int *)list.base) != 0 && treeInstances.count == 0)
@@ -412,7 +412,7 @@ void IRoomLayout::ReadTreeInstances(Gff4::StructReader *reader)
                     p = &arr->data[i];
                 }
                 field = elem.GetTemplateView(&idTemplate)->FindFieldById(0xd1d);
-                p->id = elem.ReadDword((unsigned int *)field, &idDefault);
+                p->id = elem.ReadDword(field, &idDefault);
                 elem.ReadFloatVector3(positionResult, elem.GetTemplateView(&positionTemplate)->FindFieldById(4),
                                       &static_cast<const Vector3f &>(Vector3f()).x);
                 p->position = *(__m128 *)positionResult;
@@ -614,13 +614,13 @@ void EC::ModelPlacement::ReadLightmapAtlases(Gff4::StructReader *reader)
         float vec[4];
     } tv;
     count = 0;
-    void *f1 = reader->GetTemplateView(&tv.view)->FindFieldById(0xbf5);
+    Gff4::Field *f1 = reader->GetTemplateView(&tv.view)->FindFieldById(0xbf5);
     objectParams.objectId = reader->ReadDword(f1, &count);
     count = 0;
-    void *f2 = reader->GetTemplateView(&tv.view)->FindFieldById(0xbf7);
+    Gff4::Field *f2 = reader->GetTemplateView(&tv.view)->FindFieldById(0xbf7);
     ((ECBase::ECString *)&objectParams)->Assign(static_cast<const wchar_t *>(reader->ReadStringPtr(f2, &count)));
     count = 0;
-    void *f3 = reader->GetTemplateView(&tv.view)->FindFieldById(0xcf8);
+    Gff4::Field *f3 = reader->GetTemplateView(&tv.view)->FindFieldById(0xcf8);
     objectParams.pool.Assign(static_cast<const wchar_t *>(reader->ReadStringPtr(f3, &count)));
     objectParams.word.Assign(L"");
     objectParams.groupsMask = 0;
@@ -654,11 +654,11 @@ void EC::ModelPlacement::ReadLightmapAtlases(Gff4::StructReader *reader)
                 Gff4::TemplateView a, c;
             } views;
             Gff4::TemplateView viewb;
-            void *fieldA = elem.GetTemplateView(&views.a)->FindFieldById(0xcfb);
+            Gff4::Field *fieldA = elem.GetTemplateView(&views.a)->FindFieldById(0xcfb);
             ECBase::ECString nameA(static_cast<const wchar_t *>(elem.ReadStringPtr(fieldA, &defaults.name)));
             elem.ReadFloatVector4(tv.vec, elem.GetTemplateView(&viewb)->FindFieldById(0xcfc), dflt);
             Math::VectorUA4f v0(tv.vec);
-            void *fieldB = elem.GetTemplateView(&views.c)->FindFieldById(0xca3);
+            Gff4::Field *fieldB = elem.GetTemplateView(&views.c)->FindFieldById(0xca3);
             __declspec(align(4)) ECBase::ECString nameB(
                 static_cast<const wchar_t *>(elem.ReadStringPtr(fieldB, &defaults.path)));
             __declspec(align(8)) LightmapAtlas atlas(nameA, &v0, nameB);
@@ -688,7 +688,7 @@ void IRoomLayout::ReadModelPlacement(Gff4::StructReader *reader, EC::ModelPlacem
     defaults.y = 0.0f;
     defaults.z = 0.0f;
 
-    void *fld;
+    Gff4::Field *fld;
     rd->ReadFloatVector3(&v80, rd->GetTemplateView().FindFieldById(4), &defaults.x);
     defaults.x = 0.0f;
     defaults.y = 0.0f;

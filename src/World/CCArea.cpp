@@ -542,7 +542,7 @@ class EventListenerEntry : public EventListener
 };
 
 static __forceinline bool LoadPathfindGrid(CCArea *self, Pathfinding::World *world, Gff4::StructReader &reader,
-                                           void *field, const ECBase::ECString &name);
+                                           Gff4::Field *field, const ECBase::ECString &name);
 
 template <class T> static __forceinline T *InlineData(ECBase::ECDynArray<T> &arr)
 {
@@ -2832,7 +2832,7 @@ unsigned char CCArea::LoadPathfindExport(Resources *resource)
         Gff4::StructReader reader;
         image.GetRootStructReader(&reader);
         Gff4::TemplateView tvBuf;
-        void *field = reader.GetTemplateView(&tvBuf)->FindFieldById(Gff4::FieldId::EnvAreaPathfindExport);
+        Gff4::Field *field = reader.GetTemplateView(&tvBuf)->FindFieldById(Gff4::FieldId::EnvAreaPathfindExport);
         if (field != 0)
         {
             Pathfinding::World *world = g_clientExoApp->pathfindingWorld;
@@ -3069,12 +3069,12 @@ int CCArea::ReadWaypointList(void *areStruct, Gff4::BlockRef *saveStructPtr)
 }
 
 static __forceinline bool LoadPathfindGrid(CCArea *self, Pathfinding::World *world, Gff4::StructReader &reader,
-                                           void *field, const ECBase::ECString &name)
+                                           Gff4::Field *field, const ECBase::ECString &name)
 {
     unsigned int nameId = (unsigned int)name.c_str();
     unsigned int a = self->CGameObject_data.Get();
     unsigned int b = self->CGameObject_data.Get();
-    const Gff4::StructReader *s = &reader.GetStructField(static_cast<Gff4::Field *>(field));
+    const Gff4::StructReader *s = &reader.GetStructField(field);
     return world->AddAreaGrid(b, a, *reinterpret_cast<const Pathfinding::AreaGridBounds *>(s), nameId);
 }
 
@@ -6012,14 +6012,13 @@ void CCArea::RoomsSeen(ECBase::ECDynArray<int> *param_1)
 
 // The original 0x00587F20 body is visible to this caller.
 inline __declspec(noinline) Math::Vector4f *Gff4::StructReader::ReadFloatVector3(Math::Vector4f *out,
-                                                                                 const void *fieldRef,
+                                                                                 const Gff4::Field *field,
                                                                                  const Math::Vector4f &fallback)
 {
-    if (fieldRef != 0)
+    if (field != 0)
     {
         Gff4::ImageView imageInfo;
         Gff4::ImageHeader *header = GetQword_0x0(&imageInfo)->data;
-        const Gff4::Field *field = static_cast<const Gff4::Field *>(fieldRef);
         const char *dataBase = reinterpret_cast<const char *>(header) + header->dataBase;
         int offset = dataPtr + field->offset - dataBase;
         Gff4::CopyFloatVector3(&out->x, dataBase, offset);

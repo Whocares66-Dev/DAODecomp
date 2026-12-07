@@ -1056,7 +1056,7 @@ void EC::CExteriorChunk::ReadRmlHeader(Gff4::StructReader *reader, ChunkManager 
             *reinterpret_cast<__m128 *>(&layoutBoundsCenter) = d->v;
         }
         unsigned char def = 1;
-        void *fld0 = reader->GetTemplateView(&scratch.view)->FindFieldById(0xbef);
+        Gff4::Field *fld0 = reader->GetTemplateView(&scratch.view)->FindFieldById(0xbef);
         unsigned char flag = reader->ReadByte(fld0, &def);
         dynShadowEnabled = (signed char)flag > 0;
         void *f = reader->GetTemplateView(&scratch.view)->FindFieldById(0xc23);

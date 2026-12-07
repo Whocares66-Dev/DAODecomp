@@ -120,16 +120,6 @@ struct SuperPlaceVec
     }
 };
 
-struct ListRef
-{
-    union {
-        unsigned int *ptr;
-        unsigned int count;
-    };
-    int index;
-    int pad[2];
-};
-
 } // namespace Pathfinding
 
 struct UintVec
@@ -169,6 +159,7 @@ __forceinline short addBlock(int block, int delta)
 #include <math.h>
 #include <algorithm>
 #include "Pathfinding/AreaGridMap.h"
+#include "Gff4/ListReader.h"
 #include "Math/Vector3f.h"
 #include "Pathfinding/Grid.h"
 #include "Pathfinding/MapAbstractionSearchEnvironment.h"
@@ -562,31 +553,34 @@ void Pathfinding::MapAbstraction::OverrideSuperEntrancePlace(int superBlock, int
 Pathfinding::MapAbstraction *Pathfinding::MapAbstraction::Load(Gff4::StructReader *sr, Grid *param2)
 {
     unsigned int count;
-    ListRef a;
+    // One slot serves both reads: the ListPointer from MakeListReader occupies the first 8 bytes of the ListReader that
+    // ReadList then fills (ListReader has a constructor, so the two cannot share a union).
+    Gff4::ListReader list;
+    Gff4::StructReader::ListPointer &a = *reinterpret_cast<Gff4::StructReader::ListPointer *>(&list);
     Gff4::TemplateView bufA;
     Gff4::TemplateView bufB;
     sr->MakeListReader(&a, sr->GetTemplateView(&bufA)->FindFieldById(0xc18));
-    if (a.ptr)
+    if (a.data)
     {
-        int off = a.index;
+        int off = a.offset;
         if (off != -1)
         {
-            unsigned int *__restrict base = a.ptr;
-            sr->ReadList(&a, sr->GetTemplateView(&bufA)->FindFieldById(0xc17));
-            if (a.ptr != 0)
+            unsigned char *__restrict base = (unsigned char *)a.data;
+            sr->ReadList(&list, sr->GetTemplateView(&bufA)->FindFieldById(0xc17));
+            if (list.first != 0)
             {
-                unsigned int *res = a.ptr;
-                const unsigned char *listBytes = (const unsigned char *)base;
+                unsigned int *res = list.first;
+                const unsigned char *listBytes = base;
                 unsigned int *after = (unsigned int *)(listBytes + off + 4);
                 unsigned int value = *(const unsigned int *)(listBytes + off);
-                a.count = *res;
+                list.listAddress = *res;
                 unsigned int *next = res + 1;
                 {
                     unsigned int dw = 0x10;
-                    unsigned int *field = (unsigned int *)sr->GetTemplateView(&bufB)->FindFieldById(0xc16);
+                    Gff4::Field *field = sr->GetTemplateView(&bufB)->FindFieldById(0xc16);
                     count = sr->ReadDword(field, &dw);
                 }
-                return new MapAbstraction(param2, count, (const Block *)next, a.count, (const unsigned char *)after,
+                return new MapAbstraction(param2, count, (const Block *)next, list.listAddress, (const unsigned char *)after,
                                           value);
             }
         }

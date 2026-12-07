@@ -803,15 +803,14 @@ inline __declspec(noinline) float *CopyFloatVector3(float *__restrict dst, const
 
 } // namespace Gff4
 
-inline __declspec(noinline) void *Gff4::StructReader::ReadFloatVector3(void *outVector3, const void *valueRef,
+inline __declspec(noinline) void *Gff4::StructReader::ReadFloatVector3(void *outVector3, const Field *field,
                                                                        const float *defaultValue)
 {
-    if (valueRef != 0)
+    if (field != 0)
     {
         ImageView local;
         ImageHeader *header = GetQword_0x0(&local)->data;
         const char *base = reinterpret_cast<const char *>(header) + header->dataBase;
-        const Field *field = static_cast<const Field *>(valueRef);
         int offset = dataPtr + field->offset - base;
         CopyFloatVector3(static_cast<float *>(outVector3), base, offset);
         return outVector3;
