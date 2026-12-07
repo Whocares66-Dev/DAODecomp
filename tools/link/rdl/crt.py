@@ -320,6 +320,10 @@ def main():
     for j, e in enumerate(pure_live):
         pl_idx[e[1]].append(j)
     psize = [pext(e[0]) - e[0] for e in pure_live]
+    slot_by_target = {}
+    for j, e in enumerate(pure_live):
+        if e[3]:
+            slot_by_target.setdefault(str(e[3]), j)
     key_by_tail = {}
     for k_ in pl_idx:
         key_by_tail[k_.replace("\\", "/")] = k_
@@ -334,6 +338,11 @@ def main():
                 return v_
         return o
 
+    # Relocation-pair attributions are the weakest evidence (a pair can land on a neighbouring function or a
+    # same-named static): the anchored size match gets to override them; they stand where it finds no unique match.
+    weak = {i: v for i, v in gog_attr.items() if v[2] == "reloc-pairs"}
+    for i, v in weak.items():
+        gog_attr[i] = (v[0], None, None)
     order = sorted(gog_attr)
     pos = 0
     while pos < len(order):
@@ -349,7 +358,15 @@ def main():
         if prev in pl_idx and nxt in pl_idx:
             want = [gext(gog_attr[i2][0]) - gog_attr[i2][0] for i2 in run]
             lo = pl_idx[prev][-1] + 1
-            for hi in (pl_idx[nxt][0], pl_idx[nxt][-1] + 1):
+            his = [pl_idx[nxt][0], pl_idx[nxt][-1] + 1]
+            # an anchor attributed through the static it constructs is an exact slot of ours, not just an object
+            nh = gog_attr[order[end]][2] or ""
+            if nh.startswith("data:") and nh[5:] in slot_by_target:
+                his.insert(0, slot_by_target[nh[5:]])
+            ph = gog_attr[order[pos - 1]][2] or ""
+            if ph.startswith("data:") and ph[5:] in slot_by_target:
+                lo = slot_by_target[ph[5:]] + 1
+            for hi in his:
                 sols = []
 
                 def walk(k, j, acc):
@@ -370,6 +387,9 @@ def main():
                         gog_attr[i2] = (gog_attr[i2][0], pure_live[j2][1], "aligned")
                     break
         pos = end
+    for i, v in weak.items():
+        if not gog_attr[i][1]:
+            gog_attr[i] = v
     json.dump(
         dict(
             gslots=gslots,
