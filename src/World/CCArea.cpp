@@ -2841,28 +2841,7 @@ unsigned int Gff4::BlockRef::GetListElementDword(int n)
     return 0;
 }
 
-typedef Messages::Private::MemberFunctionMessageHandler<CCArea, OnMinimapScaleChangedMessage, &CCArea::HandleMessage>
-    MinimapScaleHandler;
-
-template <> inline MinimapScaleHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&CCArea::HandleMessage);
-}
-
 // FUNCTION: 0x0067D390 std::vector<unsigned int>::size
-
-// FUNCTION: 0x0067D3B0
-void CCArea::RegisterHandler_OnMinimapScaleChangedMessage()
-{
-    MinimapScaleHandler *h = new MinimapScaleHandler;
-    if ((OnMinimapScaleChangedMessage::GetType::s_guard & 1) == 0)
-    {
-        OnMinimapScaleChangedMessage::GetType::s_guard |= 1;
-        OnMinimapScaleChangedMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    reinterpret_cast<MessageRegistry *>(this)->Register(StaticClassInfo(), &OnMinimapScaleChangedMessage::s_classInfo,
-                                                        h);
-}
 
 // FUNCTION: 0x0067D6D0
 void CCArea::RunAreaEventScript(void *event)
@@ -3505,10 +3484,11 @@ void KDCreatureBranch::Set(void *param_1, void *param_2, int param_3, float para
 }
 
 // FUNCTION: 0x0067F9E0
+// FUNCTION: 0x0067D3B0 MessageRegistry::RegisterHandler<CCArea,OnMinimapScaleChangedMessage,{CCArea::HandleMessage,0}>
+
 void CCArea::RegisterMessageHandlers()
 {
-    CCArea *self = (CCArea *)MessageRegistry::Get();
-    self->RegisterHandler_OnMinimapScaleChangedMessage();
+    MessageRegistry::Get()->RegisterHandler<CCArea, OnMinimapScaleChangedMessage, &CCArea::HandleMessage>();
 }
 
 // FUNCTION: 0x0067FAF0

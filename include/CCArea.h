@@ -298,7 +298,6 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     void RebuildReverbPresetList();                      // 0x006866A0
     void RegisterDoorBetweenRooms(unsigned int doorId, unsigned int roomA,
                                   unsigned int roomB);        // 0x0068C190
-    void RegisterHandler_OnMinimapScaleChangedMessage();      // 0x0067D3B0
     void RemoveFromMobileObjectList(unsigned int id);         // 0x0067FBF0
     void RemoveFromObjectLists(unsigned int objectId);        // 0x0067FC10
     void RemoveFromStaticObjectList(unsigned int id);         // 0x0067FB70

@@ -392,38 +392,6 @@ HeroInfo::~HeroInfo()
 {
 }
 
-// From
-// src/Save/0x006CBD70_SaveLoadProxy_RegisterHandler_LoadExternalSaveMessage.cpp
-// FUNCTION: 0x006CBD70
-void SaveLoadProxy::RegisterHandler_LoadExternalSaveMessage()
-{
-    typedef Messages::Private::MemberFunctionMessageHandler<SaveLoadProxy, LoadExternalSaveMessage,
-                                                            &SaveLoadProxy::HandleMessage>
-        Handler;
-    Handler *h = (Handler *)::operator new(0x10);
-    if (h != 0)
-    {
-        h->Handler::MemberFunctionMessageHandler();
-        h->SetHandlerFn(
-            static_cast<bool (SaveLoadProxy::*)(const LoadExternalSaveMessage &)>(&SaveLoadProxy::HandleMessage));
-    }
-    else
-    {
-        h = 0;
-    }
-    if ((LoadExternalSaveMessage::GetType::s_guard & 1) == 0)
-    {
-        LoadExternalSaveMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        LoadExternalSaveMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(SaveLoadProxy::StaticClassInfo(), &LoadExternalSaveMessage::s_classInfo, h);
-}
-
 template <class T> struct DynArrayBounds
 {
     T *first;
@@ -467,38 +435,6 @@ template <class T> __forceinline T *AttrValuePtr(SmartData::Attribute<T> *attr)
 template <class T> __forceinline const Messages::Observable *AttrObsPtr(const SmartData::Attribute<T> *attr)
 {
     return attr ? static_cast<const Messages::Observable *>(attr) : 0;
-}
-
-// From
-// src/Save/0x006CBDF0_SaveLoadProxy_RegisterHandler_SaveKeyFrameMessage.cpp
-// FUNCTION: 0x006CBDF0
-void SaveLoadProxy::RegisterHandler_SaveKeyFrameMessage()
-{
-    typedef Messages::Private::MemberFunctionMessageHandler<SaveLoadProxy, SaveKeyFrameMessage,
-                                                            &SaveLoadProxy::HandleMessage>
-        Handler_0x006CBDF0;
-    Handler_0x006CBDF0 *h = (Handler_0x006CBDF0 *)::operator new(0x10);
-    if (h != 0)
-    {
-        h->Handler_0x006CBDF0::MemberFunctionMessageHandler();
-        h->SetHandlerFn(
-            static_cast<bool (SaveLoadProxy::*)(const SaveKeyFrameMessage &)>(&SaveLoadProxy::HandleMessage));
-    }
-    else
-    {
-        h = 0;
-    }
-    if ((SaveKeyFrameMessage::GetType::s_guard & 1) == 0)
-    {
-        SaveKeyFrameMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        SaveKeyFrameMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(SaveLoadProxy::StaticClassInfo(), &SaveKeyFrameMessage::s_classInfo, h);
 }
 
 // From src/Save/0x006CBF10_SaveLoadProxy_ChooseHero.cpp
@@ -1498,96 +1434,6 @@ void SaveLoadProxy::RefreshSaves()
 // From
 // src/Save/0x006D14B0_SaveLoadProxy_RegisterHandler_RefreshHeroesForImportMessage.cpp
 
-// FUNCTION: 0x006D1430
-void SaveLoadProxy::RegisterHandler_RefreshHeroesMessage()
-{
-    typedef Messages::Private::MemberFunctionMessageHandler<SaveLoadProxy, RefreshHeroesMessage,
-                                                            &SaveLoadProxy::HandleMessage>
-        Handler_0x006D1430;
-    Handler_0x006D1430 *h = (Handler_0x006D1430 *)::operator new(0x10);
-    if (h != 0)
-    {
-        h->Handler_0x006D1430::MemberFunctionMessageHandler();
-        h->SetHandlerFn(
-            static_cast<bool (SaveLoadProxy::*)(const RefreshHeroesMessage &)>(&SaveLoadProxy::HandleMessage));
-    }
-    else
-    {
-        h = 0;
-    }
-    if ((RefreshHeroesMessage::GetType::s_guard & 1) == 0)
-    {
-        RefreshHeroesMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        RefreshHeroesMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(SaveLoadProxy::StaticClassInfo(), &RefreshHeroesMessage::s_classInfo, h);
-}
-
-// FUNCTION: 0x006D14B0
-void SaveLoadProxy::RegisterHandler_RefreshHeroesForImportMessage()
-{
-    typedef Messages::Private::MemberFunctionMessageHandler<SaveLoadProxy, RefreshHeroesForImportMessage,
-                                                            &SaveLoadProxy::HandleMessage>
-        Handler_0x006D14B0;
-    Handler_0x006D14B0 *h = (Handler_0x006D14B0 *)::operator new(0x10);
-    if (h != 0)
-    {
-        h->Handler_0x006D14B0::MemberFunctionMessageHandler();
-        h->SetHandlerFn(
-            static_cast<bool (SaveLoadProxy::*)(const RefreshHeroesForImportMessage &)>(&SaveLoadProxy::HandleMessage));
-    }
-    else
-    {
-        h = 0;
-    }
-    if ((RefreshHeroesForImportMessage::GetType::s_guard & 1) == 0)
-    {
-        RefreshHeroesForImportMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        RefreshHeroesForImportMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)
-        ->Register(SaveLoadProxy::StaticClassInfo(), &RefreshHeroesForImportMessage::s_classInfo, h);
-}
-
-// FUNCTION: 0x006D1530
-void SaveLoadProxy::RegisterHandler_DeleteHeroMessage()
-{
-    typedef Messages::Private::MemberFunctionMessageHandler<SaveLoadProxy, DeleteHeroMessage,
-                                                            &SaveLoadProxy::HandleMessage>
-        Handler_0x006D1530;
-    Handler_0x006D1530 *h = (Handler_0x006D1530 *)::operator new(0x10);
-    if (h != 0)
-    {
-        h->Handler_0x006D1530::MemberFunctionMessageHandler();
-        h->SetHandlerFn(static_cast<bool (SaveLoadProxy::*)(const DeleteHeroMessage &)>(&SaveLoadProxy::HandleMessage));
-    }
-    else
-    {
-        h = 0;
-    }
-    if ((DeleteHeroMessage::GetType::s_guard & 1) == 0)
-    {
-        DeleteHeroMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        DeleteHeroMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(SaveLoadProxy::StaticClassInfo(), &DeleteHeroMessage::s_classInfo, h);
-}
-
 // From src/Save/0x006D15D0_SaveLoadProxy_ChooseHeroAndRefreshSaves.cpp
 // FUNCTION: 0x006D15D0
 void SaveLoadProxy::ChooseHeroAndRefreshSaves()
@@ -1748,97 +1594,6 @@ void SaveLoadProxy::SetMode(int value)
     }
 }
 
-// FUNCTION: 0x006D1AC0
-void SaveLoadProxy::RegisterHandler_ResumeGameMessage()
-{
-    typedef Messages::Private::MemberFunctionMessageHandler<SaveLoadProxy, ResumeGameMessage,
-                                                            &SaveLoadProxy::HandleMessage>
-        Handler_0x006D1AC0;
-    Handler_0x006D1AC0 *h = (Handler_0x006D1AC0 *)::operator new(0x10);
-    if (h != 0)
-    {
-        h->Handler_0x006D1AC0::MemberFunctionMessageHandler();
-        h->SetHandlerFn(static_cast<bool (SaveLoadProxy::*)(const ResumeGameMessage &)>(&SaveLoadProxy::HandleMessage));
-    }
-    else
-    {
-        h = 0;
-    }
-    if ((ResumeGameMessage::GetType::s_guard & 1) == 0)
-    {
-        ResumeGameMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        ResumeGameMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(SaveLoadProxy::StaticClassInfo(), &ResumeGameMessage::s_classInfo, h);
-}
-
-// From
-// src/Save/0x006D1B40_SaveLoadProxy_RegisterHandler_DeleteSaveGameMessage.cpp
-// FUNCTION: 0x006D1B40
-void SaveLoadProxy::RegisterHandler_DeleteSaveGameMessage()
-{
-    typedef Messages::Private::MemberFunctionMessageHandler<SaveLoadProxy, DeleteSaveGameMessage,
-                                                            &SaveLoadProxy::HandleMessage>
-        Handler_0x006D1B40;
-    Handler_0x006D1B40 *h = (Handler_0x006D1B40 *)::operator new(0x10);
-    if (h != 0)
-    {
-        h->Handler_0x006D1B40::MemberFunctionMessageHandler();
-        h->SetHandlerFn(
-            static_cast<bool (SaveLoadProxy::*)(const DeleteSaveGameMessage &)>(&SaveLoadProxy::HandleMessage));
-    }
-    else
-    {
-        h = 0;
-    }
-    if ((DeleteSaveGameMessage::GetType::s_guard & 1) == 0)
-    {
-        DeleteSaveGameMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        DeleteSaveGameMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(SaveLoadProxy::StaticClassInfo(), &DeleteSaveGameMessage::s_classInfo, h);
-}
-
-// From src/Save/0x006D1BC0_SaveLoadProxy_RegisterHandler_SelectHeroMessage.cpp
-// FUNCTION: 0x006D1BC0
-void SaveLoadProxy::RegisterHandler_SelectHeroMessage()
-{
-    typedef Messages::Private::MemberFunctionMessageHandler<SaveLoadProxy, SelectHeroMessage,
-                                                            &SaveLoadProxy::HandleMessage>
-        Handler_0x006D1BC0;
-    Handler_0x006D1BC0 *h = (Handler_0x006D1BC0 *)::operator new(0x10);
-    if (h != 0)
-    {
-        h->Handler_0x006D1BC0::MemberFunctionMessageHandler();
-        h->SetHandlerFn(static_cast<bool (SaveLoadProxy::*)(const SelectHeroMessage &)>(&SaveLoadProxy::HandleMessage));
-    }
-    else
-    {
-        h = 0;
-    }
-    if ((SelectHeroMessage::GetType::s_guard & 1) == 0)
-    {
-        SelectHeroMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        SelectHeroMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(SaveLoadProxy::StaticClassInfo(), &SelectHeroMessage::s_classInfo, h);
-}
-
 // From
 // src/Save/0x006D1C40_SaveLoadProxy_HandleMessage_SetSaveLoadModeMessage.cpp
 // FUNCTION: 0x006D1C40
@@ -1982,122 +1737,44 @@ bool SaveLoadProxy::HandleMessage(const LoadGameMessage &message)
     return true;
 }
 
-// FUNCTION: 0x006D2000
-void SaveLoadProxy::RegisterHandler_SetSaveLoadModeMessage()
-{
-    typedef Messages::Private::MemberFunctionMessageHandler<SaveLoadProxy, SetSaveLoadModeMessage,
-                                                            &SaveLoadProxy::HandleMessage>
-        Handler_0x006D2000;
-    Handler_0x006D2000 *h = (Handler_0x006D2000 *)::operator new(0x10);
-    if (h != 0)
-    {
-        h->Handler_0x006D2000::MemberFunctionMessageHandler();
-        h->SetHandlerFn(
-            static_cast<bool (SaveLoadProxy::*)(const SetSaveLoadModeMessage &)>(&SaveLoadProxy::HandleMessage));
-    }
-    else
-    {
-        h = 0;
-    }
-    if ((SetSaveLoadModeMessage::GetType::s_guard & 1) == 0)
-    {
-        SetSaveLoadModeMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        SetSaveLoadModeMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(SaveLoadProxy::StaticClassInfo(), &SetSaveLoadModeMessage::s_classInfo, h);
-}
+// FUNCTION: 0x006CBD70 MessageRegistry::RegisterHandler<SaveLoadProxy,LoadExternalSaveMessage,&SaveLoadProxy::HandleMessage>
 
-// From src/Save/0x006D2080_SaveLoadProxy_RegisterHandler_SaveGameMessage.cpp
-// FUNCTION: 0x006D2080
-void SaveLoadProxy::RegisterHandler_SaveGameMessage()
-{
-    typedef Messages::Private::MemberFunctionMessageHandler<SaveLoadProxy, SaveGameMessage,
-                                                            &SaveLoadProxy::HandleMessage>
-        Handler;
-    Handler *h = (Handler *)::operator new(sizeof(Handler));
-    if (h)
-    {
-        h->Handler::MemberFunctionMessageHandler();
-        h->SetHandlerFn(static_cast<bool (SaveLoadProxy::*)(const SaveGameMessage &)>(&SaveLoadProxy::HandleMessage));
-    }
-    else
-    {
-        h = 0;
-    }
-    if ((SaveGameMessage::GetType::s_guard & 1) == 0)
-    {
-        SaveGameMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        SaveGameMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &SaveGameMessage::s_classInfo, h);
-}
+// FUNCTION: 0x006CBDF0 MessageRegistry::RegisterHandler<SaveLoadProxy,SaveKeyFrameMessage,&SaveLoadProxy::HandleMessage>
 
-// From src/Save/0x006D2100_SaveLoadProxy_RegisterHandler_LoadGameMessage.cpp
-// FUNCTION: 0x006D2100
-void SaveLoadProxy::RegisterHandler_LoadGameMessage()
-{
-    typedef Messages::Private::MemberFunctionMessageHandler<SaveLoadProxy, LoadGameMessage,
-                                                            &SaveLoadProxy::HandleMessage>
-        Handler;
-    Handler *h = (Handler *)::operator new(sizeof(Handler));
-    if (h)
-    {
-        h->Handler::MemberFunctionMessageHandler();
-        h->SetHandlerFn(static_cast<bool (SaveLoadProxy::*)(const LoadGameMessage &)>(&SaveLoadProxy::HandleMessage));
-    }
-    else
-    {
-        h = 0;
-    }
-    if ((LoadGameMessage::GetType::s_guard & 1) == 0)
-    {
-        LoadGameMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        LoadGameMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &LoadGameMessage::s_classInfo, h);
-}
+// FUNCTION: 0x006D1430 MessageRegistry::RegisterHandler<SaveLoadProxy,RefreshHeroesMessage,&SaveLoadProxy::HandleMessage>
+
+// FUNCTION: 0x006D14B0 MessageRegistry::RegisterHandler<SaveLoadProxy,RefreshHeroesForImportMessage,&SaveLoadProxy::HandleMessage>
+
+// FUNCTION: 0x006D1530 MessageRegistry::RegisterHandler<SaveLoadProxy,DeleteHeroMessage,&SaveLoadProxy::HandleMessage>
+
+// FUNCTION: 0x006D1AC0 MessageRegistry::RegisterHandler<SaveLoadProxy,ResumeGameMessage,&SaveLoadProxy::HandleMessage>
+
+// FUNCTION: 0x006D1B40 MessageRegistry::RegisterHandler<SaveLoadProxy,DeleteSaveGameMessage,&SaveLoadProxy::HandleMessage>
+
+// FUNCTION: 0x006D1BC0 MessageRegistry::RegisterHandler<SaveLoadProxy,SelectHeroMessage,&SaveLoadProxy::HandleMessage>
+
+// FUNCTION: 0x006D2000 MessageRegistry::RegisterHandler<SaveLoadProxy,SetSaveLoadModeMessage,&SaveLoadProxy::HandleMessage>
+
+// FUNCTION: 0x006D2080 MessageRegistry::RegisterHandler<SaveLoadProxy,SaveGameMessage,&SaveLoadProxy::HandleMessage>
+
+// FUNCTION: 0x006D2100 MessageRegistry::RegisterHandler<SaveLoadProxy,LoadGameMessage,&SaveLoadProxy::HandleMessage>
 
 // From src/Save/0x006D2180_SaveLoadProxy_RegisterMessageHandlers.cpp
 // FUNCTION: 0x006D2180
 void SaveLoadProxy::RegisterMessageHandlers()
 {
-    SaveLoadProxy *self = (SaveLoadProxy *)MessageRegistry::Get();
-    self->RegisterHandler_SetSaveLoadModeMessage();
-    self = (SaveLoadProxy *)MessageRegistry::Get();
-    self->RegisterHandler_SaveGameMessage();
-    self = (SaveLoadProxy *)MessageRegistry::Get();
-    self->RegisterHandler_LoadGameMessage();
-    self = (SaveLoadProxy *)MessageRegistry::Get();
-    self->RegisterHandler_ResumeGameMessage();
-    self = (SaveLoadProxy *)MessageRegistry::Get();
-    self->RegisterHandler_LoadExternalSaveMessage();
-    self = (SaveLoadProxy *)MessageRegistry::Get();
-    self->RegisterHandler_DeleteSaveGameMessage();
-    self = (SaveLoadProxy *)MessageRegistry::Get();
-    self->RegisterHandler_SaveKeyFrameMessage();
-    self = (SaveLoadProxy *)MessageRegistry::Get();
-    self->RegisterHandler_RefreshHeroesMessage();
-    self = (SaveLoadProxy *)MessageRegistry::Get();
-    self->RegisterHandler_RefreshHeroesForImportMessage();
-    self = (SaveLoadProxy *)MessageRegistry::Get();
-    self->RegisterHandler_SelectHeroMessage();
-    self = (SaveLoadProxy *)MessageRegistry::Get();
-    self->RegisterHandler_DeleteHeroMessage();
+    MessageRegistry::Get()->RegisterHandler<SaveLoadProxy, SetSaveLoadModeMessage, &SaveLoadProxy::HandleMessage>();
+    MessageRegistry::Get()->RegisterHandler<SaveLoadProxy, SaveGameMessage, &SaveLoadProxy::HandleMessage>();
+    MessageRegistry::Get()->RegisterHandler<SaveLoadProxy, LoadGameMessage, &SaveLoadProxy::HandleMessage>();
+    MessageRegistry::Get()->RegisterHandler<SaveLoadProxy, ResumeGameMessage, &SaveLoadProxy::HandleMessage>();
+    MessageRegistry::Get()->RegisterHandler<SaveLoadProxy, LoadExternalSaveMessage, &SaveLoadProxy::HandleMessage>();
+    MessageRegistry::Get()->RegisterHandler<SaveLoadProxy, DeleteSaveGameMessage, &SaveLoadProxy::HandleMessage>();
+    MessageRegistry::Get()->RegisterHandler<SaveLoadProxy, SaveKeyFrameMessage, &SaveLoadProxy::HandleMessage>();
+    MessageRegistry::Get()->RegisterHandler<SaveLoadProxy, RefreshHeroesMessage, &SaveLoadProxy::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<SaveLoadProxy, RefreshHeroesForImportMessage, &SaveLoadProxy::HandleMessage>();
+    MessageRegistry::Get()->RegisterHandler<SaveLoadProxy, SelectHeroMessage, &SaveLoadProxy::HandleMessage>();
+    MessageRegistry::Get()->RegisterHandler<SaveLoadProxy, DeleteHeroMessage, &SaveLoadProxy::HandleMessage>();
 }
 
 // FUNCTION: 0x006D2210

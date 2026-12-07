@@ -17,6 +17,8 @@
 #pragma pop_macro("HandleMessage")
 #include <Messages/Private/MessageHandler.h>
 #include "Messages/MessageReceiver.h"
+#include "Messages/GameMessage.h"
+#include "MessageRegistry.h"
 
 #pragma pointers_to_members(full_generality, multiple_inheritance)
 
@@ -529,6 +531,10 @@ class MemberFunctionMessageHandler : public MessageHandler
     MemberFunctionMessageHandler()
     {
     }
+    explicit MemberFunctionMessageHandler(bool (Receiver::*fn)(const MessageType &))
+    {
+        SetHandlerFn(fn);
+    }
     virtual ~MemberFunctionMessageHandler()
     {
     }
@@ -558,3 +564,33 @@ bool MemberFunctionMessageHandler<Receiver, MessageType, Handler>::Handle(void *
 }
 } // namespace Private
 } // namespace Messages
+
+// Links a message class's ClassInfo to its base's: the game-side base goes through its own guarded link to Message,
+// a message derived from Message directly links straight to it.
+template <class MessageType> inline void LinkClassInfoToBase(Messages::GameMessage *)
+{
+    if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+    {
+        Messages::GameMessage::GetType::s_guard |= 1;
+        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+    MessageType::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+}
+
+template <class MessageType> inline void LinkClassInfoToBase(Messages::Message *)
+{
+    MessageType::s_classInfo.parent = &Messages::Message::s_classInfo;
+}
+
+template <class Receiver, class MessageType, bool (Receiver::*Handler)(const MessageType &)>
+void MessageRegistry::RegisterHandler()
+{
+    typedef Messages::Private::MemberFunctionMessageHandler<Receiver, MessageType, Handler> HandlerType;
+    HandlerType *h = new HandlerType(Handler);
+    if ((MessageType::GetType::s_guard & 1) == 0)
+    {
+        MessageType::GetType::s_guard |= 1;
+        LinkClassInfoToBase<MessageType>(static_cast<MessageType *>(0));
+    }
+    Register(reinterpret_cast<Receiver *>(this)->StaticClassInfo(), &MessageType::s_classInfo, h);
+}

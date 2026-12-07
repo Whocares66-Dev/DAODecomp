@@ -5017,7 +5017,7 @@ int ScriptCommand::ADDITEMSUBITEM(int, int)
         AttachRuneToItemMessage msg;
         msg.slotIndex = val;
         msg.runeItemId = obj2;
-        item->HandleMessage_AttachRuneToItemMessage(&msg);
+        item->HandleMessage(msg);
     }
     return 0;
 }
@@ -5037,7 +5037,7 @@ int ScriptCommand::REMOVEITEMSUBITEM(int, int)
     {
         DetachRuneFromItemMessage msg;
         msg.slotIndex = rune;
-        item->HandleMessage_DetachRuneFromItemMessage(&msg);
+        item->HandleMessage(msg);
     }
     return 0;
 }

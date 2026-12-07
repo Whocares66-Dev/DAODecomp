@@ -38,15 +38,6 @@ inline Messages::Private::MessageHandler::MessageHandler()
 {
 }
 
-typedef Messages::Private::MemberFunctionMessageHandler<GameModeDead, DeathResurrectPartyMessage,
-                                                        &GameModeDead::HandleMessage>
-    DeathResurrectPartyHandler;
-
-template <> inline DeathResurrectPartyHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GameModeDead::HandleMessage_DeathResurrectPartyMessage);
-}
-
 // FUNCTION: 0x0076DFE0
 GameModeDead::~GameModeDead()
 {
@@ -113,7 +104,7 @@ SmartData::SmartObject *GameModeDead::Clone()
 }
 
 // FUNCTION: 0x0076E400
-bool GameModeDead::HandleMessage_DeathResurrectPartyMessage(const ::DeathResurrectPartyMessage &)
+bool GameModeDead::HandleMessage(const ::DeathResurrectPartyMessage &)
 {
     CCModule *module = g_clientExoApp->GetModule();
     unsigned int moduleId = module->CGameObject_data.Get();
@@ -129,28 +120,12 @@ bool GameModeDead::HandleMessage_DeathResurrectPartyMessage(const ::DeathResurre
     return true;
 }
 
-// FUNCTION: 0x0076E4C0
-void GameModeDead::RegisterHandler_DeathResurrectPartyMessage()
-{
-    DeathResurrectPartyHandler *h = new DeathResurrectPartyHandler();
-    if ((DeathResurrectPartyMessage::GetType::s_guard & 1) == 0)
-    {
-        DeathResurrectPartyMessage::GetType::s_guard = DeathResurrectPartyMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        DeathResurrectPartyMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    reinterpret_cast<MessageRegistry *>(this)->Register(StaticClassInfo(), &DeathResurrectPartyMessage::s_classInfo, h);
-}
-
 // FUNCTION: 0x0076E550
+// FUNCTION: 0x0076E4C0 MessageRegistry::RegisterHandler<GameModeDead,DeathResurrectPartyMessage,{GameModeDead::HandleMessage,0}>
+
 void GameModeDead::RegisterMessageHandlers()
 {
-    GameModeDead *self = reinterpret_cast<GameModeDead *>(MessageRegistry::Get());
-    self->RegisterHandler_DeathResurrectPartyMessage();
+    MessageRegistry::Get()->RegisterHandler<GameModeDead, DeathResurrectPartyMessage, &GameModeDead::HandleMessage>();
 }
 
 // FUNCTION: 0x0076E560

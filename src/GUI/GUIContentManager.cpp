@@ -88,30 +88,6 @@ template <>
 ECBase::ECString *SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
                                        SmartData::ObserverNotification>::GetValueAddress();
 
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIContentManager, AddInDetailsMessage,
-                                                        &GUI::GUIContentManager::HandleMessage>
-    Handler_0x00723B20;
-
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIContentManager, AddInEnableMessage,
-                                                        &GUI::GUIContentManager::HandleMessage>
-    Handler_0x00723BA0;
-
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIContentManager, AddInDisableMessage,
-                                                        &GUI::GUIContentManager::HandleMessage>
-    Handler_0x00723C20;
-
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIContentManager, AddInStatusMessage,
-                                                        &GUI::GUIContentManager::HandleMessage>
-    Handler_0x00723CA0;
-
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIContentManager, GoToRedeemCodeMessage,
-                                                        &GUI::GUIContentManager::HandleMessage>
-    Handler_0x00723D20;
-
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIContentManager, GUIPRCDialogResultMessage,
-                                                        &GUI::GUIContentManager::HandleMessage>
-    Handler_0x00723DA0;
-
 #pragma warning(disable : 4716)
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x007749C0)
@@ -148,7 +124,7 @@ void AddInDetailsMessage::Read(void *stream)
 }
 
 // the exe folds this trivial body with Stub::ReturnTrue_4 (0x00722AE0)
-bool GUI::GUIContentManager::HandleMessage_AddInDetailsMessage(AddInDetailsMessage const &)
+bool GUI::GUIContentManager::HandleMessage(AddInDetailsMessage const &)
 {
     return 1;
 }
@@ -207,7 +183,7 @@ bool ListItemLocation::CanRemove(CCItem *)
 // From
 // src/GUI/0x00722AF0_GUI_GUIContentManager_HandleMessage_AddInStatusMessage.cpp
 // FUNCTION: 0x00722AF0
-bool GUI::GUIContentManager::HandleMessage_AddInStatusMessage(const AddInStatusMessage &message)
+bool GUI::GUIContentManager::HandleMessage(const AddInStatusMessage &message)
 {
     EclipseGame::Get()->GetAddInManager()->IsEnabled((ECBase::ECString *)&message.name);
     return true;
@@ -498,7 +474,7 @@ void GUI::GUIContentManager::RefreshData()
 }
 
 // FUNCTION: 0x007235C0
-bool GUI::GUIContentManager::HandleMessage_AddInEnableMessage(const ::AddInEnableMessage &message)
+bool GUI::GUIContentManager::HandleMessage(const ::AddInEnableMessage &message)
 {
     if (EclipseGame::Get() != 0)
     {
@@ -544,7 +520,7 @@ bool GUI::GUIContentManager::HandleMessage_AddInEnableMessage(const ::AddInEnabl
 }
 
 // FUNCTION: 0x007237C0
-bool GUI::GUIContentManager::HandleMessage_AddInDisableMessage(const ::AddInDisableMessage &message)
+bool GUI::GUIContentManager::HandleMessage(const ::AddInDisableMessage &message)
 {
     if (EclipseGame::Get() != 0)
     {
@@ -589,7 +565,7 @@ bool GUI::GUIContentManager::HandleMessage_AddInDisableMessage(const ::AddInDisa
 }
 
 // FUNCTION: 0x007239C0
-bool GUI::GUIContentManager::HandleMessage_GUIPRCDialogResultMessage(const ::GUIPRCDialogResultMessage &message)
+bool GUI::GUIContentManager::HandleMessage(const ::GUIPRCDialogResultMessage &message)
 {
     void *sys = g_clientExoApp->guiSystem;
     if (sys != 0)
@@ -631,7 +607,7 @@ bool GUI::GUIContentManager::HandleMessage_GUIPRCDialogResultMessage(const ::GUI
 }
 
 // FUNCTION: 0x00723AF0
-bool GUI::GUIContentManager::HandleMessage_GoToRedeemCodeMessage(const ::GoToRedeemCodeMessage &message)
+bool GUI::GUIContentManager::HandleMessage(const ::GoToRedeemCodeMessage &message)
 {
     if (EclipseGame::Get() != 0)
     {
@@ -645,126 +621,6 @@ bool GUI::GUIContentManager::HandleMessage_GoToRedeemCodeMessage(const ::GoToRed
     return true;
 }
 
-template <> inline Handler_0x00723B20::MemberFunctionMessageHandler()
-{
-    bool (GUI::GUIContentManager::*cb)(const AddInDetailsMessage &) =
-        &GUI::GUIContentManager::HandleMessage_AddInDetailsMessage;
-    memcpy(&handlerFn, &cb, sizeof(cb));
-}
-
-template <> inline Handler_0x00723BA0::MemberFunctionMessageHandler()
-{
-    bool (GUI::GUIContentManager::*cb)(const AddInEnableMessage &) =
-        &GUI::GUIContentManager::HandleMessage_AddInEnableMessage;
-    memcpy(&handlerFn, &cb, sizeof(cb));
-}
-
-template <> inline Handler_0x00723C20::MemberFunctionMessageHandler()
-{
-    bool (GUI::GUIContentManager::*cb)(const AddInDisableMessage &) =
-        &GUI::GUIContentManager::HandleMessage_AddInDisableMessage;
-    memcpy(&handlerFn, &cb, sizeof(cb));
-}
-
-template <> inline Handler_0x00723CA0::MemberFunctionMessageHandler()
-{
-    bool (GUI::GUIContentManager::*cb)(const AddInStatusMessage &) =
-        &GUI::GUIContentManager::HandleMessage_AddInStatusMessage;
-    memcpy(&handlerFn, &cb, sizeof(cb));
-}
-
-template <> inline Handler_0x00723D20::MemberFunctionMessageHandler()
-{
-    bool (GUI::GUIContentManager::*cb)(const GoToRedeemCodeMessage &) =
-        &GUI::GUIContentManager::HandleMessage_GoToRedeemCodeMessage;
-    memcpy(&handlerFn, &cb, sizeof(cb));
-}
-
-template <> inline Handler_0x00723DA0::MemberFunctionMessageHandler()
-{
-    bool (GUI::GUIContentManager::*cb)(const GUIPRCDialogResultMessage &) =
-        &GUI::GUIContentManager::HandleMessage_GUIPRCDialogResultMessage;
-    memcpy(&handlerFn, &cb, sizeof(cb));
-}
-
-// FUNCTION: 0x00723B20
-void GUI::GUIContentManager::RegisterHandler_AddInDetailsMessage()
-{
-    Handler_0x00723B20 *h = new Handler_0x00723B20;
-    if ((AddInDetailsMessage::GetType::s_guard & 1) == 0)
-    {
-        AddInDetailsMessage::GetType::s_guard |= 1;
-        AddInDetailsMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    StaticClassInfo();
-    AsRegistry(this)->Register(&s_classInfo, &AddInDetailsMessage::s_classInfo, h);
-}
-
-// FUNCTION: 0x00723BA0
-void GUI::GUIContentManager::RegisterHandler_AddInEnableMessage()
-{
-    Handler_0x00723BA0 *h = new Handler_0x00723BA0;
-    if ((AddInEnableMessage::GetType::s_guard & 1) == 0)
-    {
-        AddInEnableMessage::GetType::s_guard |= 1;
-        AddInEnableMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    StaticClassInfo();
-    AsRegistry(this)->Register(&s_classInfo, &AddInEnableMessage::s_classInfo, h);
-}
-
-// FUNCTION: 0x00723C20
-void GUI::GUIContentManager::RegisterHandler_AddInDisableMessage()
-{
-    Handler_0x00723C20 *h = new Handler_0x00723C20;
-    if ((AddInDisableMessage::GetType::s_guard & 1) == 0)
-    {
-        AddInDisableMessage::GetType::s_guard |= 1;
-        AddInDisableMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    StaticClassInfo();
-    AsRegistry(this)->Register(&s_classInfo, &AddInDisableMessage::s_classInfo, h);
-}
-
-// FUNCTION: 0x00723CA0
-void GUI::GUIContentManager::RegisterHandler_AddInStatusMessage()
-{
-    Handler_0x00723CA0 *h = new Handler_0x00723CA0;
-    if ((AddInStatusMessage::GetType::s_guard & 1) == 0)
-    {
-        AddInStatusMessage::GetType::s_guard |= 1;
-        AddInStatusMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    StaticClassInfo();
-    AsRegistry(this)->Register(&s_classInfo, &AddInStatusMessage::s_classInfo, h);
-}
-
-// FUNCTION: 0x00723D20
-void GUI::GUIContentManager::RegisterHandler_GoToRedeemCodeMessage()
-{
-    Handler_0x00723D20 *h = new Handler_0x00723D20;
-    if ((GoToRedeemCodeMessage::GetType::s_guard & 1) == 0)
-    {
-        GoToRedeemCodeMessage::GetType::s_guard |= 1;
-        GoToRedeemCodeMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    StaticClassInfo();
-    AsRegistry(this)->Register(&s_classInfo, &GoToRedeemCodeMessage::s_classInfo, h);
-}
-
-// FUNCTION: 0x00723DA0
-void GUI::GUIContentManager::RegisterHandler_GUIPRCDialogResultMessage()
-{
-    Handler_0x00723DA0 *h = new Handler_0x00723DA0;
-    if ((GUIPRCDialogResultMessage::GetType::s_guard & 1) == 0)
-    {
-        GUIPRCDialogResultMessage::GetType::s_guard |= 1;
-        GUIPRCDialogResultMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    StaticClassInfo();
-    AsRegistry(this)->Register(&s_classInfo, &GUIPRCDialogResultMessage::s_classInfo, h);
-}
-
 // FUNCTION: 0x00723E20
 inline SmartData::SmartObject *GUI::GUIContentManager::Clone()
 {
@@ -772,20 +628,32 @@ inline SmartData::SmartObject *GUI::GUIContentManager::Clone()
 }
 
 // FUNCTION: 0x00723EA0
+// FUNCTION: 0x00723B20 MessageRegistry::RegisterHandler<GUI::GUIContentManager,AddInDetailsMessage,{GUI::GUIContentManager::HandleMessage,0}>
+
+// FUNCTION: 0x00723BA0 MessageRegistry::RegisterHandler<GUI::GUIContentManager,AddInEnableMessage,{GUI::GUIContentManager::HandleMessage,0}>
+
+// FUNCTION: 0x00723C20 MessageRegistry::RegisterHandler<GUI::GUIContentManager,AddInDisableMessage,{GUI::GUIContentManager::HandleMessage,0}>
+
+// FUNCTION: 0x00723CA0 MessageRegistry::RegisterHandler<GUI::GUIContentManager,AddInStatusMessage,{GUI::GUIContentManager::HandleMessage,0}>
+
+// FUNCTION: 0x00723D20 MessageRegistry::RegisterHandler<GUI::GUIContentManager,GoToRedeemCodeMessage,{GUI::GUIContentManager::HandleMessage,0}>
+
+// FUNCTION: 0x00723DA0 MessageRegistry::RegisterHandler<GUI::GUIContentManager,GUIPRCDialogResultMessage,{GUI::GUIContentManager::HandleMessage,0}>
+
 void GUI::GUIContentManager::RegisterMessageHandlers()
 {
-    GUIContentManager *self = (GUIContentManager *)MessageRegistry::Get();
-    self->RegisterHandler_AddInDetailsMessage();
-    self = (GUIContentManager *)MessageRegistry::Get();
-    self->RegisterHandler_AddInEnableMessage();
-    self = (GUIContentManager *)MessageRegistry::Get();
-    self->RegisterHandler_AddInDisableMessage();
-    self = (GUIContentManager *)MessageRegistry::Get();
-    self->RegisterHandler_AddInStatusMessage();
-    self = (GUIContentManager *)MessageRegistry::Get();
-    self->RegisterHandler_GoToRedeemCodeMessage();
-    self = (GUIContentManager *)MessageRegistry::Get();
-    self->RegisterHandler_GUIPRCDialogResultMessage();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::GUIContentManager, AddInDetailsMessage, &GUI::GUIContentManager::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::GUIContentManager, AddInEnableMessage, &GUI::GUIContentManager::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::GUIContentManager, AddInDisableMessage, &GUI::GUIContentManager::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::GUIContentManager, AddInStatusMessage, &GUI::GUIContentManager::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::GUIContentManager, GoToRedeemCodeMessage, &GUI::GUIContentManager::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::GUIContentManager, GUIPRCDialogResultMessage, &GUI::GUIContentManager::HandleMessage>();
 }
 
 // FUNCTION: 0x00723EF0

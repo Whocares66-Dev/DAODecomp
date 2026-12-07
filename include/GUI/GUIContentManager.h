@@ -42,19 +42,7 @@ class GUIContentManager : public GUI::GUIScene
     GUIContentManager(const GUIContentManager &other) : GUIScene(other)
     {
     } // inline only: expanded in Clone
-    bool HandleMessage_AddInDetailsMessage(const ::AddInDetailsMessage &message);
-    bool HandleMessage_AddInDisableMessage(const ::AddInDisableMessage &message);             // 0x007237C0
-    bool HandleMessage_AddInEnableMessage(const ::AddInEnableMessage &message);               // 0x007235C0
-    bool HandleMessage_AddInStatusMessage(const ::AddInStatusMessage &message);               // 0x00722AF0
-    bool HandleMessage_GUIPRCDialogResultMessage(const ::GUIPRCDialogResultMessage &message); // 0x007239C0
-    bool HandleMessage_GoToRedeemCodeMessage(const ::GoToRedeemCodeMessage &message);         // 0x00723AF0
-    bool OpenRedeemCodePage();                                                                // 0x004A9570
-    void RegisterHandler_AddInDetailsMessage();                                               // 0x00723B20
-    void RegisterHandler_AddInDisableMessage();                                               // 0x00723C20
-    void RegisterHandler_AddInEnableMessage();                                                // 0x00723BA0
-    void RegisterHandler_AddInStatusMessage();                                                // 0x00723CA0
-    void RegisterHandler_GUIPRCDialogResultMessage();                                         // 0x00723DA0
-    void RegisterHandler_GoToRedeemCodeMessage();                                             // 0x00723D20
+    bool OpenRedeemCodePage(); // 0x004A9570
 
     // Overloads the handler templates are named by
     // (Messages/Private/MemberFunctionMessageHandler.h); the registrations in the

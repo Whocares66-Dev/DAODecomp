@@ -36,33 +36,27 @@ class WorldMap : public SmartData::SmartObject
     void ForScript_ClosePrimaryWorldMap(); // 0x006FFFF0
     void ApplyLoadedMaps();                // 0x00701120
     void BeginTravelFromAreaTransition(void *param_1,
-                                       unsigned int param_2);                               // 0x00700CA0
-    MapObject *FindLoadedMapByName(ECBase::ECString *name);                                 // 0x00700F50
-    MapObject *FindMapByName(const ECBase::ECString &name);                                 // 0x00700EB0
-    void ForScript_OpenFadeMap();                                                           // 0x007000A0
-    void ForScript_OpenPrimaryWorldMap();                                                   // 0x006FFF40
-    void ForScript_SetWorldMapGuiStatus(int value);                                         // 0x006FFB00
-    void ForScript_SetWorldMapPrimary(unsigned int id);                                     // 0x00700D80
-    void ForScript_SetWorldMapSecondary(int id);                                            // 0x00700DB0
-    void ForScript_WorldMapCompleteRandomEncounter();                                       // 0x00700A60
-    int GetGuiStatus();                                                                     // 0x00700150
-    int GetTravelState();                                                                   // 0x00700160
-    bool HandleMessage_WorldMapClosedMessage(WorldMapClosedMessage *message);               // 0x00700610
-    bool HandleMessage_WorldMapPreTransitionMessage(WorldMapPreTransitionMessage *message); // 0x00700B90
-    bool HandleMessage_WorldMapSwapMapsMessage(WorldMapSwapMapsMessage *message);           // 0x00701240
-    bool IsTravelInProgress();                                                              // 0x006FFB20
-    void LoadMapResources();                                                                // 0x00701990
-    void MergeLoadedMaps();                                                                 // 0x00701550
+                                       unsigned int param_2); // 0x00700CA0
+    MapObject *FindLoadedMapByName(ECBase::ECString *name);   // 0x00700F50
+    MapObject *FindMapByName(const ECBase::ECString &name);   // 0x00700EB0
+    void ForScript_OpenFadeMap();                             // 0x007000A0
+    void ForScript_OpenPrimaryWorldMap();                     // 0x006FFF40
+    void ForScript_SetWorldMapGuiStatus(int value);           // 0x006FFB00
+    void ForScript_SetWorldMapPrimary(unsigned int id);       // 0x00700D80
+    void ForScript_SetWorldMapSecondary(int id);              // 0x00700DB0
+    void ForScript_WorldMapCompleteRandomEncounter();         // 0x00700A60
+    int GetGuiStatus();                                       // 0x00700150
+    int GetTravelState();                                     // 0x00700160
+    bool IsTravelInProgress();                                // 0x006FFB20
+    void LoadMapResources();                                  // 0x00701990
+    void MergeLoadedMaps();                                   // 0x00701550
     void RaiseBeginTravelEvent(void *fromLocation,
-                               void *toLocation);        // 0x007006F0
-    void RaisePostTransitionEvent();                     // 0x007008D0
-    void RaisePreTransitionEvent();                      // 0x00700830
-    void ReadFromSave(Gff4::BlockRef *saveStruct);       // 0x00701250
-    void RefreshPlayerPins();                            // 0x00700A90
-    void RegisterHandler_WorldMapClosedMessage();        // 0x00700B10
-    void RegisterHandler_WorldMapPreTransitionMessage(); // 0x007011C0
-    void RegisterHandler_WorldMapSwapMapsMessage();      // 0x007014A0
-    void ResolveMapConnections();                        // 0x00700E60
+                               void *toLocation);  // 0x007006F0
+    void RaisePostTransitionEvent();               // 0x007008D0
+    void RaisePreTransitionEvent();                // 0x00700830
+    void ReadFromSave(Gff4::BlockRef *saveStruct); // 0x00701250
+    void RefreshPlayerPins();                      // 0x00700A90
+    void ResolveMapConnections();                  // 0x00700E60
     void StartTravelling(const ECBase::ECString &area, const ECBase::ECString &waypoint,
                          void *startPin);         // 0x00700990
     void SwapMaps();                              // 0x00700E00

@@ -133,7 +133,7 @@ void GameModeMovie::Finish()
 }
 
 // FUNCTION: 0x006DC130
-bool GameModeMovie::HandleMessage_SkipMovieMessage(const ::SkipMovieMessage &)
+bool GameModeMovie::HandleMessage(const ::SkipMovieMessage &)
 {
     if (!g_ClientOptions->firstRun.Get())
     {
@@ -142,36 +142,12 @@ bool GameModeMovie::HandleMessage_SkipMovieMessage(const ::SkipMovieMessage &)
     return true;
 }
 
-typedef Messages::Private::MemberFunctionMessageHandler<GameModeMovie, SkipMovieMessage, &GameModeMovie::HandleMessage>
-    Handler;
-
-template <> inline Handler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GameModeMovie::HandleMessage_SkipMovieMessage);
-}
-
-// FUNCTION: 0x006DC160
-void GameModeMovie::RegisterHandler_SkipMovieMessage()
-{
-    Handler *h = new Handler();
-    if ((SkipMovieMessage::GetType::s_guard & 1) == 0)
-    {
-        SkipMovieMessage::GetType::s_guard = SkipMovieMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        SkipMovieMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    reinterpret_cast<MessageRegistry *>(this)->Register(StaticClassInfo(), &SkipMovieMessage::s_classInfo, h);
-}
-
 // FUNCTION: 0x006DC1F0
+// FUNCTION: 0x006DC160 MessageRegistry::RegisterHandler<GameModeMovie,SkipMovieMessage,{GameModeMovie::HandleMessage,0}>
+
 void GameModeMovie::RegisterMessageHandlers()
 {
-    GameModeMovie *self = reinterpret_cast<GameModeMovie *>(MessageRegistry::Get());
-    self->RegisterHandler_SkipMovieMessage();
+    MessageRegistry::Get()->RegisterHandler<GameModeMovie, SkipMovieMessage, &GameModeMovie::HandleMessage>();
 }
 
 // FUNCTION: 0x006DC200
