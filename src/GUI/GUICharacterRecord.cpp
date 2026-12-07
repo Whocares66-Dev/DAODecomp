@@ -114,10 +114,9 @@ GUI::GUICharacterRecord::GUICharacterRecord(const GUICharacterRecord &other)
 // FUNCTION: 0x0073C1D0
 void GUI::GUICharacterRecord::OnShow()
 {
-    unsigned int none;
     CCCreature *creature;
     DragonAgeGUISystem *gui = static_cast<DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
-    unsigned int id = (gui != 0 ? &gui->selectedChar : &SelectedCharAttribute(none = (unsigned int)-1))->Get();
+    unsigned int id = (gui != 0 ? &gui->selectedChar : &SelectedCharAttribute(-1))->Get();
     creature = g_clientExoApp->GetCreatureById(id);
     if (g_clientExoApp != 0)
     {
