@@ -1340,10 +1340,10 @@ void KDCreatureNode::SetCreature(void *creature, int unused)
 
 // From src/AI/0x0067A350_KDCreatureNode_GetEntry.cpp
 // FUNCTION: 0x0067A350
-void KDCreatureNode::GetEntry(unsigned int *out)
+void KDCreatureNode::GetEntry(CreatureTreeEntry *out)
 {
-    *out = unk4;
-    out[1] = unk8;
+    out->creature = static_cast<CCCreature *>(creature);
+    out->flags = unk8;
 }
 
 // FUNCTION: 0x0067A370
@@ -1875,7 +1875,7 @@ bool CCArea::IsChunkedLayout()
 // FUNCTION: 0x0067B4F0
 void CCArea::RemoveCreature(KDCreatureNode *node, void *creature)
 {
-    unsigned int entry[2];
+    CreatureTreeEntry entry;
     if (node->vf04())
     {
         CCCreature *c = (CCCreature *)creature;
@@ -1890,8 +1890,8 @@ void CCArea::RemoveCreature(KDCreatureNode *node, void *creature)
         } while (node->vf04());
         creature = c;
     }
-    node->GetEntry(entry);
-    if (entry[0] == (unsigned int)creature)
+    node->GetEntry(&entry);
+    if (entry.creature == creature)
         node->creature = 0;
 }
 
@@ -3137,9 +3137,9 @@ NodeMask8 *KDCreatureBranch::GetNodeMasks(NodeMask8 *out, void *node)
         *out = *(NodeMask8 *)((KDCreatureBranch *)node)->roomMask;
         return out;
     }
-    unsigned int entryBuf[2];
-    ((KDCreatureNode *)node)->GetEntry(entryBuf);
-    CCObject *entry = (CCObject *)entryBuf[0];
+    CreatureTreeEntry entryBuf;
+    ((KDCreatureNode *)node)->GetEntry(&entryBuf);
+    CCObject *entry = entryBuf.creature;
     NodeMask8 tmp;
     memset(&tmp, 0, 32);
     memset(&tmp, 0, 16);
@@ -4905,7 +4905,7 @@ int CCArea::SpatialQueryNode(IKDNode *node, std::vector<CreatureTreeEntry> *resu
     };
     if (node->vf04() == 0)
     {
-        ((KDCreatureNode *)node)->GetEntry((unsigned int *)&e);
+        ((KDCreatureNode *)node)->GetEntry(&e);
         CCCreature *obj = e.creature;
         _ReadWriteBarrier();
         if (obj != 0)
