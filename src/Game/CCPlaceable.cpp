@@ -215,11 +215,11 @@ bool PointInPolygon2D(float *point, void *polygon);
 
 namespace SaveSchema
 {
-void __cdecl AddObjectEventScriptField(void *builder, void *registry);
+void __cdecl AddObjectEventScriptField(Gff4::Template *builder, void *registry);
 
 void __cdecl AddCommandListAndActionQueueFields(Gff4::Template *builder, void *arg);
 
-void __cdecl AddObjectNameField(void *builder, void *registry);
+void __cdecl AddObjectNameField(Gff4::Template *builder, void *registry);
 
 } // namespace SaveSchema
 
@@ -391,7 +391,7 @@ __forceinline void ClearNamedTokenObject(const ECBase::ECString &name)
 
 __forceinline int LoadModelByRef(CCPlaceable *p, const ECBase::ECString &name, unsigned int param_2)
 {
-    return p->LoadModel(const_cast<ECBase::ECString *>(&name), (void *)param_2);
+    return p->LoadModel((ECBase::ECString *)&name, (void *)param_2);
 }
 
 __forceinline unsigned short GetPlaceableAppearance(const CCPlaceable *p)
@@ -511,7 +511,7 @@ extern "C" void __cdecl _invalid_parameter_noinfo();
 
 namespace Lod
 {
-unsigned char __cdecl IsModelLevelAtMost2(void *object);
+unsigned char __cdecl IsModelLevelAtMost2(CCObject *object);
 
 }
 

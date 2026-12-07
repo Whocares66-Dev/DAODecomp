@@ -552,7 +552,7 @@ static __forceinline void AddFieldInline(Gff4::Template &local, unsigned int id,
 
 namespace SaveSchema
 {
-unsigned int __cdecl MakeCRE1Template(void *a);
+unsigned int __cdecl MakeCRE1Template(Gff4::RootedFile *a);
 
 unsigned int __cdecl MakeAOE1Template(void *a);
 
@@ -698,11 +698,11 @@ bool PointInPolygon2D(float *point, void *polygon);
 
 namespace SaveSchema
 {
-void __cdecl AddObjectEventScriptField(void *builder, void *registry);
+void __cdecl AddObjectEventScriptField(Gff4::Template *builder, void *registry);
 
 void __cdecl AddCommandListAndActionQueueFields(Gff4::Template *builder, void *arg);
 
-void __cdecl AddObjectNameField(void *builder, void *registry);
+void __cdecl AddObjectNameField(Gff4::Template *builder, void *registry);
 
 } // namespace SaveSchema
 template <> inline __declspec(noinline) void std::list<unsigned int>::push_back(const unsigned int &value)
@@ -926,7 +926,7 @@ __forceinline float Abs(float v)
 
 namespace SaveSchema
 {
-void __cdecl AddObjectEventScriptField(void *builder, void *arg);
+void __cdecl AddObjectEventScriptField(Gff4::Template *builder, void *arg);
 
 } // namespace SaveSchema
 extern const unsigned char DAT_00B593FE;

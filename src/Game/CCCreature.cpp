@@ -395,7 +395,7 @@ unsigned char __cdecl ShouldPlayMovementSound(CCCreature *creature); // 0x007C4A
 
 namespace Lod
 {
-unsigned char __cdecl IsModelLevelAtMost2(void *object); // 0x007C4990 (no header yet)
+unsigned char __cdecl IsModelLevelAtMost2(CCObject *object); // 0x007C4990 (no header yet)
 
 }
 
@@ -796,7 +796,7 @@ bool __cdecl IsObjectNearCameraFocus(CCObject *obj);
 
 namespace AI
 {
-int __cdecl AdjustAILevelForBand(void *creature, int baseLevel);
+int __cdecl AdjustAILevelForBand(CCCreature *creature, int baseLevel);
 
 }
 

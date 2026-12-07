@@ -1489,7 +1489,7 @@ extern "C" void __cdecl _invalid_parameter_noinfo();
 
 namespace Lod
 {
-unsigned char __cdecl IsModelLevelAtMost2(void *object);
+unsigned char __cdecl IsModelLevelAtMost2(CCObject *object);
 
 }
 
@@ -17003,7 +17003,7 @@ static __forceinline bool Within(float target, double hit)
 
 namespace SaveSchema
 {
-unsigned int __cdecl MakeCRE1Template(void *a);
+unsigned int __cdecl MakeCRE1Template(Gff4::RootedFile *a);
 
 unsigned int __cdecl MakeAOE1Template(void *a);
 
