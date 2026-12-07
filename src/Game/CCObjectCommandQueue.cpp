@@ -47,7 +47,6 @@ template __declspec(noinline) void list<SubAction *>::push_back(SubAction *const
 
 } // namespace std
 
-template __declspec(noinline) WideStringStream &WideStringStream::operator<< <unsigned long>(unsigned long);
 
 template __declspec(noinline) void std::vector<SubAction *>::resize(size_type n);
 

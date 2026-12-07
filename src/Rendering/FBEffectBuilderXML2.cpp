@@ -196,7 +196,6 @@ static __forceinline bool EndChild(FBEffectBuilderXML2 &builder, wchar_t *elemen
     if (_wcsicmp(element, L"Resources") == 0 || _wcsicmp(element, L"implementation") == 0)
     {
         builder.PopState();
-        _ReadBarrier();
         return true;
     }
 
@@ -217,7 +216,6 @@ static __forceinline bool EndChild(FBEffectBuilderXML2 &builder, wchar_t *elemen
             builder.stage->AddFilter(builder.filter);
             builder.filter = 0;
             builder.PopState();
-            _ReadBarrier();
             return true;
         }
     }
@@ -275,11 +273,9 @@ void Renderer::FBEffectBuilderXML2::OnEndElement(wchar_t *element)
                 }
                 effect->AddResource(resource);
                 resource = 0;
-                _WriteBarrier();
             }
         }
     }
-    _WriteBarrier();
 }
 
 // FUNCTION: 0x00469E60
@@ -490,7 +486,7 @@ void __cdecl Renderer::FBEffectBuilderXML2::StartElementHandler(void *userData, 
 Renderer::FBEffectBuilderXML2::FBEffectBuilderXML2(XMLParser2::IXMLParser *parser, std::vector<FrameBufferEffect *> *out) : items(0)
 {
     counter = 0;
-    expat = reinterpret_cast<void *>(parser->GetExpatParser());
+    expat = parser->GetExpatParser();
     outVec = out;
     parseState = 0;
     effect = 0;

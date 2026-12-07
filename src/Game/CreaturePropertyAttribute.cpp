@@ -558,7 +558,7 @@ void CreaturePropertyDepletable::Regenerate(int param_1)
 // FUNCTION: 0x0079CB30
 float DerivedFunctionality::Formula_Attack(CreatureProperties *volatile properties)
 {
-    volatile float v;
+    float v;
     double a = (value(properties, 1, v) - 10.0) * 0.5 > 0.0
                    ? (value((CreatureProperties *&)properties, 1, v) - 10.0) * 0.5
                    : 0.0;
@@ -573,7 +573,7 @@ float DerivedFunctionality::Formula_Attack(CreatureProperties *volatile properti
 // FUNCTION: 0x0079CC90
 float DerivedFunctionality::Formula_Defense(CreatureProperties *volatile properties)
 {
-    volatile float v;
+    float v;
     v = (value2(properties, v) - 10.0) > 0.0 ? (value2((CreatureProperties *&)properties, v) - 10.0) : 0.0;
     return v;
 }
@@ -592,7 +592,7 @@ float DerivedFunctionality::Formula_ApBonus(CreatureProperties *volatile propert
 // FUNCTION: 0x0079CDF0
 float __cdecl DerivedFunctionality::Formula_SpellPower(CreatureProperties *volatile properties)
 {
-    volatile float v;
+    float v;
     v = (value4(properties, v) - 10.0) > 0.0 ? (value4((CreatureProperties *&)properties, v) - 10.0) : 0.0;
     return v;
 }

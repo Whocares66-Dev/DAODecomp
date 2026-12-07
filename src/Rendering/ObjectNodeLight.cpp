@@ -382,9 +382,9 @@ void GraphicsStructures::ObjectNodePointLight::SetRadius(float radius)
 }
 
 // FUNCTION: 0x0053D150
-void GraphicsStructures::ObjectNodeLight::SetRoom(CRoom *roomArg)
+void GraphicsStructures::ObjectNodeLight::SetRoom(void *roomArg)
 {
-    CRoom *r = roomArg;
+    CRoom *r = (CRoom *)roomArg;
     int id = -1;
     if (r)
         id = r->roomId;

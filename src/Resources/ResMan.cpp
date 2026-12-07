@@ -830,7 +830,6 @@ void ECResMan::ResMan::IndexSourceByType(ResourceSource *incoming)
                 ResourceSource **next = sources->GetNext_0xC(&cursor);
                 valid = cursor.second;
                 // Read the cursor validity before dereferencing the returned slot.
-                _ReadWriteBarrier();
                 current = *next;
             }
             if (position.second)
@@ -912,7 +911,7 @@ bool ECResMan::ResMan::AddSource(const ECBase::ECString *name, unsigned int key,
             {
                 ECBase::ECList<ResourceSource *>::Cursor pr2;
                 ResourceSource **next = owner->sourceList.GetFirst(&pr);
-                bool valid = *(volatile bool *)&pr.second;
+                bool valid = *(bool *)&pr.second;
                 ResourceSource *cur = *next;
                 while (valid)
                 {
@@ -948,7 +947,7 @@ bool ECResMan::ResMan::AddSource(const ECBase::ECString *name, unsigned int key,
                 owner = self;
                 result = true;
                 owner->IndexSourceByType(source);
-                ResourceSource **finishedOutput = static_cast<ResourceSource **volatile &>(out);
+                ResourceSource **finishedOutput = static_cast<ResourceSource **&>(out);
                 if (finishedOutput)
                     *finishedOutput = source;
             done:
@@ -999,7 +998,7 @@ template inline const RimTable::value_type &RimTable::const_iterator::operator*(
 // FUNCTION: 0x004C8190
 bool ECResMan::ResMan::FinishRimLoad(void *source, Multithreading::Task * a, int b)
 {
-    volatile bool ok = false;
+    bool ok = false;
     RIMSource *rim = static_cast<RIMSource *>(source);
     ResourceSource *src = rim;
     if (src->Lock(false))

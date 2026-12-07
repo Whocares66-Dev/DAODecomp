@@ -333,7 +333,6 @@ bool RIMTreeManager::Update(float seconds)
     if (((ECBase::ECDynArray<RIMTree *> &)unloadingTrees).size())
     {
         double timer = unloadTimer;
-        _ReadWriteBarrier();
         unloadTimer = (float)(timer + seconds);
         if (unloadTimer < 10.0f)
             return false;

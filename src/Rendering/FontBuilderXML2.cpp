@@ -108,7 +108,7 @@ GraphicsStructures::FontBuilderXML2::FontBuilderXML2(XMLParser2::IXMLParser *xml
     characterCount = 0;
     characterCapacity = 0;
     insideMeta = false;
-    parser = (void *)xmlParser->GetExpatParser();
+    parser = xmlParser->GetExpatParser();
     XML_ParserReset(parser, 0);
     XML_SetUserData(parser, this);
     XML_SetElementHandler(parser, (void *)XMLParser2::XMLBuilderBase::StartElementCallback,

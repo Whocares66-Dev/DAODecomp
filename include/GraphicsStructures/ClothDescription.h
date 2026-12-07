@@ -52,7 +52,7 @@ class ClothDescription
     int gap5c;                                       // +0x5C
     float wakeUpCounter;                             // +0x60
     float sleepLinearVelocity;                       // +0x64
-    volatile int unk68;                              // +0x68
+    volatile int collisionGroup;                     // +0x68
     volatile int groupsMaskBits;                     // +0x6C
     volatile int flags;                              // +0x70
     volatile int unk74;                              // +0x74
@@ -153,7 +153,7 @@ typedef char GraphicsStructures__ClothDescription_off_unk60
 typedef char GraphicsStructures__ClothDescription_off_unk64
     [offsetof(GraphicsStructures::ClothDescription, sleepLinearVelocity) == 0x64 ? 1 : -1];
 typedef char
-    GraphicsStructures__ClothDescription_off_unk68[offsetof(GraphicsStructures::ClothDescription, unk68) == 0x68 ? 1
+    GraphicsStructures__ClothDescription_off_collisionGroup[offsetof(GraphicsStructures::ClothDescription, collisionGroup) == 0x68 ? 1
                                                                                                                  : -1];
 typedef char GraphicsStructures__ClothDescription_off_unk6c
     [offsetof(GraphicsStructures::ClothDescription, groupsMaskBits) == 0x6C ? 1 : -1];

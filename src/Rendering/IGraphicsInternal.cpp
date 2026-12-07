@@ -159,19 +159,19 @@ static inline Graphics::ISceneInstance *OverlaySceneOf(Graphics::ICamera *camera
     return camera->GetScene();
 }
 
-static inline int ObjectCount(const ECBase::ECDynArray<Graphics::IBaseObject *> &objects)
+static inline int ObjectCount(const ECBase::ECDynArray<GraphicsStructures::Object *> &objects)
 {
     return static_cast<int>(objects.size());
 }
 
-static inline Graphics::IBaseObject **ObjectBegin(ECBase::ECDynArray<Graphics::IBaseObject *> &objects)
+static inline Graphics::IBaseObject **ObjectBegin(ECBase::ECDynArray<GraphicsStructures::Object *> &objects)
 {
-    return ObjectCount(objects) ? &*objects.begin() : 0;
+    return ObjectCount(objects) ? reinterpret_cast<Graphics::IBaseObject **>(&*objects.begin()) : 0;
 }
 
-static inline Graphics::IBaseObject **ObjectEnd(ECBase::ECDynArray<Graphics::IBaseObject *> &objects)
+static inline Graphics::IBaseObject **ObjectEnd(ECBase::ECDynArray<GraphicsStructures::Object *> &objects)
 {
-    return ObjectCount(objects) ? &*(objects.end() - 1) + 1 : 0;
+    return ObjectCount(objects) ? reinterpret_cast<Graphics::IBaseObject **>(&*(objects.end() - 1)) + 1 : 0;
 }
 
 #include "Graphics/GraphicsDriver.h"
@@ -269,7 +269,6 @@ void *__cdecl GetColorCurveTextureRef();
 
 namespace std
 {
-template __declspec(noinline) void vector<Math::Float4>::resize(size_type count);
 
 } // namespace std
 inline float *ConstAt0(std::vector<Math::Float4> &v)
@@ -805,7 +804,7 @@ bool __cdecl CompareRenderablesByZDescending(IRenderable *a, IRenderable *b);
 
 } // namespace Graphics
 // FUNCTION: 0x005279D0
-Renderer::ShaderParameter::ShaderParameter(ECBase::ECString n, int a7, int a8, Vec4I c, ECFileAccess::ImageTextInfo *a13, bool a14, int a15)
+Renderer::ShaderParameter::ShaderParameter(ECBase::ECString n, int a7, int a8, Vec4I c, int a13, bool a14, int a15)
     : name(n)
 {
     crop.x = c.x;
@@ -814,7 +813,7 @@ Renderer::ShaderParameter::ShaderParameter(ECBase::ECString n, int a7, int a8, V
     crop.height = c.w;
     imageFormat = a7;
     captureMode = a8;
-    imageInfo = a13;
+    imageInfo = reinterpret_cast<ECFileAccess::ImageTextInfo *>(a13);
     saveAsynchronously = a14;
     unk3C = a15;
 }
@@ -977,7 +976,7 @@ void Eclipse::IGraphicsInternal::RenderScene(Graphics::ISceneInstance *scene)
     Graphics::ISceneInstance *old = scene58;
     scene58 = scene;
     s_lastRenderedScene = scene;
-    void *camera = scene->GetCamera();
+    Graphics::ICamera *camera = scene->GetCamera();
     Renderer::Renderer *r = (Renderer::Renderer *)scene->offscreenTarget;
 
     if (camera != 0)
@@ -1427,7 +1426,7 @@ void Eclipse::IGraphicsInternal::EndFrame(bool present)
         g_currentFrameBufferEffects->enabled = fbFlagSaved;
     g_offscreenPassDisableFlag = dat1ead4Saved;
     Renderer::ShadowMaps::Update(
-        scene58, static_cast<Renderer::ICameraInternal *>(Renderer::ResolveCamera((SceneNode *)scene58->GetCamera())));
+        scene58, static_cast<Renderer::ICameraInternal *>(Renderer::ResolveCamera(scene58->GetCamera())));
     if (gameRenderingFlag == 0)
         renderer->Clear();
     renderer->BeginRender(scene58->GetCamera());
@@ -1491,7 +1490,7 @@ inline GuiMovieEntry::~GuiMovieEntry()
 // FUNCTION: 0x00528FA0
 void Eclipse::IGraphicsInternal::UnregisterObject(Graphics::IBaseObject *obj)
 {
-    objects.RemoveValue(obj);
+    objects.RemoveValue(reinterpret_cast<GraphicsStructures::Object *&>(obj));
 }
 
 // FUNCTION: 0x00528FB0
@@ -1524,7 +1523,6 @@ template <> inline __declspec(noinline) void ECBase::ECDynArray<unsigned int>::D
 
 // FUNCTION: 0x00529040 std::_Tree<std::_Tset_traits<GuiMovieEntry,std::less<GuiMovieEntry>,std::allocator<GuiMovieEntry>,1> >::_Erase
 // FUNCTION: 0x005290E0 std::_Tree<std::_Tset_traits<GuiMovieEntry,std::less<GuiMovieEntry>,std::allocator<GuiMovieEntry>,1> >::erase
-template __declspec(noinline) GuiMovieTree::iterator GuiMovieTree::erase(GuiMovieTree::iterator);
 
 template <> inline ECBase::ECDynArray<GuiMovieEntry>::~ECDynArray()
 {
@@ -1548,7 +1546,7 @@ DefaultSet<GuiMovieEntry>::Iterator DefaultSet<GuiMovieEntry>::Erase(Iterator &i
 // FUNCTION: 0x00529510
 void Eclipse::IGraphicsInternal::RegisterObject(Graphics::IBaseObject *obj)
 {
-    objects.push_back(obj);
+    objects.push_back(reinterpret_cast<GraphicsStructures::Object *&>(obj));
 }
 
 // FUNCTION: 0x00529520
@@ -2200,7 +2198,6 @@ inline Eclipse::IGraphicsInternal::~IGraphicsInternal()
 template __declspec(noinline) std::vector<GuiMovieEntry>::~vector();
 
 // FUNCTION: 0x0052B300 std::_Tree<std::_Tset_traits<GuiMovieEntry,std::less<GuiMovieEntry>,std::allocator<GuiMovieEntry>,1> >::insert
-template __declspec(noinline) std::pair<GuiMovieTree::iterator, bool> GuiMovieTree::insert(const GuiMovieEntry &);
 
 // FUNCTION: 0x0052B440
 void DefaultSet<GuiMovieEntry>::Insert(const GuiMovieEntry &entry)
@@ -2257,12 +2254,10 @@ void Eclipse::IGraphicsInternal::MarkMixGuiMoviesDirty()
             // Validate the checked iterator's owner before reading its position.
             typedef Eclipse::GuiMovieSet::Set MovieSet;
             const MovieSet::_Mybase *owner = static_cast<const MovieSet::_Mybase *>(it.first._Mycont);
-            _ReadWriteBarrier();
             if (owner == 0)
                 _invalid_parameter_noinfo();
             __assume(owner != 0);
             const MovieSet::const_iterator position(it.first._Mynode(), owner);
-            _ReadWriteBarrier();
             entry = &*position;
         }
         else

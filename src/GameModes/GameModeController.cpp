@@ -1122,7 +1122,7 @@ bool GameModeController::HandleMessage(const TakeScreenshotMessage &msg)
     info->map[L"Title"] = AsECString(msg.title);
     info->map[L"HeroClassID"] = heroClass;
     SetText(info, ECBase::ECString(aspect, (const wchar_t *)0), L"Aspect");
-    Renderer::ShaderParameter param(full, 4, 0, Renderer::ShaderParameter::Vec4I(), info,
+    Renderer::ShaderParameter param(full, 4, 0, Renderer::ShaderParameter::Vec4I(), (int)info,
                                     AsECString(msg.screenshotType).size() != 0, -1);
     g_graphics->RequestScreenshot(&param, msg.hideInterface, msg.hideInterface);
     SaveGame *save;

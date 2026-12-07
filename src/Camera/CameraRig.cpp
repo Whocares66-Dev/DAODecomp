@@ -1084,9 +1084,9 @@ CameraRig::CameraRig()
     fieldOfViewDegrees = fov;
     (CutscenePlayer *volatile &)cutscenePlayer = 0;
     double countdown = DAT_00AE2E00;
-    (int volatile &)collisionMode = 0;
+    (int &)collisionMode = 0;
     (float volatile &)trailCountdown = (float)countdown;
-    (unsigned char volatile &)pullInReleaseAllowed = 1;
+    (unsigned char &)pullInReleaseAllowed = 1;
     measuredYaw = 0.0f;
     measuredPitch = g_defaultFieldOfView;
     zoom = 0.0f;
@@ -1304,7 +1304,7 @@ void CameraRig::SetFOV(float fov, float seconds, int easeKind)
     behaviours[i]->toValue = fov;
 }
 
-static __forceinline void UpdateBehaviour(CameraRig *rig, float stepSeconds, unsigned &index, volatile bool &completed)
+static __forceinline void UpdateBehaviour(CameraRig *rig, float stepSeconds, unsigned &index, bool &completed)
 {
     CameraRigBehaviour *record = rig->behaviours[index];
     unsigned kind = record->kind;
@@ -1349,7 +1349,7 @@ void CameraRig::Update(float dtSeconds)
     double negatedStepCount = -0.014999999664723873;
     negatedStepCount = dt / negatedStepCount;
     rawPosition.v = finalPosition.v;
-    volatile bool completed = false;
+    bool completed = false;
     int stepQuotient = static_cast<int>(negatedStepCount);
     float remainingSeconds = dtSeconds;
     if (0 < 1 - stepQuotient)

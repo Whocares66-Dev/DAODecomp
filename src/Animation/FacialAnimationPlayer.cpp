@@ -778,7 +778,7 @@ bool FacialAnimation::FacialAnimationPlayer::SeekAnimation(ECBase::ECString *ani
         FxAnim *track = FindAnim(actorInstance->actor, groupName, animName);
         if (track)
         {
-            volatile float offset = track->startTime;
+            float offset = track->startTime;
             position += offset;
         }
     }

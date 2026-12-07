@@ -288,8 +288,8 @@ void CCAreaOfEffectObject::Update()
         this->heartbeatPending = false;
         CScriptEvent *ev = new CScriptEvent();
         ev->type = 0x4a;
-        unsigned int creator = static_cast<const volatile unsigned int &>(creatorId);
-        static_cast<CScriptEvent *volatile &>(ev)->creator = creator;
+        unsigned int creator = static_cast<const unsigned int &>(creatorId);
+        static_cast<CScriptEvent *&>(ev)->creator = creator;
         ev->SetObject(0, CGameObject_data.Get());
         ev->SetInteger(0, this->abilityId);
         RunEventScript(ev);
@@ -766,7 +766,7 @@ void CCAreaOfEffectObject::GetCreaturesInside(void *outIds)
                 {
                     void *value = reinterpret_cast<void *>(c->CGameObject_data.Get());
                     std::vector<void *> *out =
-                        static_cast<std::vector<void *> *>(*static_cast<void *volatile *>(&outIds));
+                        static_cast<std::vector<void *> *>(*static_cast<void **>(&outIds));
                     out->push_back(value);
                 }
             }

@@ -125,7 +125,6 @@ void AnimationTreeBuilder::StartElement(unsigned short *name, unsigned short **a
         xmlElementKind = 4;
         int count = nodes.size();
         unsigned int idx = count;
-        _ReadWriteBarrier();
         nodeIndices.push_back(idx);
         int count2 = nodes.size();
         nodes.Resize(count2 + 1);
@@ -139,7 +138,7 @@ parse:
 // FUNCTION: 0x00817CA0
 void AnimationTreeBuilder::EndElement(unsigned short *name)
 {
-    AnimationTreeBuilder *volatile self = this;
+    AnimationTreeBuilder *self = this;
     if (wcscmp((const wchar_t *)name, L"ModelAnimationTree") != 0)
     {
         if (wcscmp((const wchar_t *)name, L"AnimationTree") == 0)

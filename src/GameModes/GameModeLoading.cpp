@@ -1147,7 +1147,7 @@ bool GameModeLoading::AcceptData(GameModeData *data)
         }
     }
     GameModeLoadingState *volatile &vst =
-        *(GameModeLoadingState *volatile *)&this->state; // the exe re-reads state at each use
+        *(GameModeLoadingState **)&this->state; // the exe re-reads state at each use
     switch (kind)
     {
     case LoadFromSave:

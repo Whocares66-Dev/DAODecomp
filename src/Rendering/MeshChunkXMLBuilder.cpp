@@ -152,11 +152,9 @@ namespace
 #include "D3DDriver/D3DIndexStreamDriver.h"
 #include "Resources.h"
 
-template __declspec(noinline) void std::vector<unsigned>::resize(unsigned);
 
 #include "GraphicsStructures/MeshBuilderXML2.h"
 
-template __declspec(noinline) std::vector<void *>::~vector();
 
 int g_meshVertexDeclaratorTemplate = 0;
 
@@ -730,7 +728,7 @@ GraphicsStructures::MeshChunkXMLBuilder::MeshChunkXMLBuilder(MeshChunk *meshChun
     // The reference occupies +0x78..+0x83; its offset was formerly a separate a4.
     flatRef.file = flatRef_.file;
     // Preserve the executable's ordered file/index stores without making every
-    // index read volatile.
+    // index read .
     *(volatile unsigned int *)&flatRef.index = flatRef_.index;
     indexCount = 0;
     vertexCount = 0;
@@ -980,7 +978,7 @@ int __cdecl ParseVertexInt16(const wchar_t *text, void *out, int count)
 }
 
 // FUNCTION: 0x005809F0
-int __cdecl ParseVertexByte4(void *volatile text, void *out)
+int __cdecl ParseVertexByte4(void *text, void *out)
 {
     WideStringStream ss;
     ss.stream.clear();
@@ -1012,7 +1010,7 @@ int __cdecl ParseVertexByte4(void *volatile text, void *out)
 } // namespace GraphicsStructures
 
 // FUNCTION: 0x00580B30
-void GraphicsStructures::MeshXMLBuilder::WriteVertexAndIndexData(void *a1, void *a2, int a3, int a4, bool flag)
+void GraphicsStructures::MeshXMLBuilder::WriteVertexAndIndexData(const void *a1, const void *a2, int a3, int a4, bool flag)
 {
     Gff4::TemplateView tv;
     Gff4::FlatRef *r = &flatRef40;
@@ -1293,7 +1291,7 @@ void GraphicsStructures::MeshXMLBuilder::Finish()
             ++it2;
         }
         WriteVertexAndIndexData(vertices, indices, vertexBytes,
-                                static_cast<const volatile unsigned &>(indexBytes), submitFlag);
+                                static_cast<const unsigned &>(indexBytes), submitFlag);
         if (model.Get()->driver)
         {
             void *vb = model.Get()->driver->CreateVertexStream(vertices, vertexBytes, 2, 1, submitFlag, 0);

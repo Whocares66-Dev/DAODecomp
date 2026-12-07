@@ -77,7 +77,6 @@ class ScopedPoolId
 
 } // namespace
 
-template __declspec(noinline) void std::vector<unsigned int>::resize(size_type);
 
 namespace GraphicsStructures
 {

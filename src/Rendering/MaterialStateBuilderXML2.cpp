@@ -14,7 +14,6 @@ namespace XMLParser2 { class IXMLParser; }
 // Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
 template __declspec(noinline) ECBase::PoolString &ECBase::PoolString::assign(const wchar_t *,
                                                                              ECBase::PoolString::size_type);
-template __declspec(noinline) void std::vector<ECBase::PoolString>::pop_back();
 
 // ReadAttributes and EndElement call out-of-line PoolString::basic_string(const
 // wchar_t*) (0x004C2630).
@@ -165,7 +164,7 @@ Graphics::MaterialStateBuilderXML2::MaterialStateBuilderXML2(XMLParser2::IXMLPar
 {
     unkB0 = -1;
     XMLParser2::IXMLParser *src = parser;
-    xmlParser = (void *)src->GetExpatParser();
+    xmlParser = src->GetExpatParser();
     unkB8 = 0;
     XML_ParserReset(xmlParser, 0);
     XML_SetUserData(xmlParser, this);

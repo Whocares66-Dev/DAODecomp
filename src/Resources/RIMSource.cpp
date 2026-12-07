@@ -154,15 +154,15 @@ bool ECResMan::RIMSource::Inflate()
     }
     else
     {
-        unsigned char *dest;
+        void *dest;
         if ((word10C & 0x10) == 0)
         {
-            dest = static_cast<unsigned char *>(::operator new(size));
+            dest = ::operator new(size);
         }
         else
         {
             ProfileLoadTag(3);
-            dest = static_cast<unsigned char *>(::operator new(*destLength));
+            dest = ::operator new(*destLength);
             ProfileLoadTag(3);
         }
         if (dest != 0)
@@ -603,7 +603,7 @@ bool ECResMan::RIMSource::ReadBlock()
     if (unpackedSize > 0)
     {
         ProfileLoadTag(3);
-        ptrEC = static_cast<unsigned char *>(::operator new(packedSize));
+        ptrEC = ::operator new(packedSize);
         ProfileLoadTag(3);
     }
     else
@@ -613,12 +613,12 @@ bool ECResMan::RIMSource::ReadBlock()
             if (word114 != -1)
             {
                 ECMemory::PushPoolId(word114);
-                ptrEC = static_cast<unsigned char *>(::operator new(packedSize));
+                ptrEC = ::operator new(packedSize);
                 ECMemory::PopPoolId(word114);
             }
             else
             {
-                ptrEC = static_cast<unsigned char *>(::operator new(packedSize));
+                ptrEC = ::operator new(packedSize);
             }
         }
         else
@@ -626,12 +626,12 @@ bool ECResMan::RIMSource::ReadBlock()
             if (word118 != -1)
             {
                 ECMemory::PushPoolId(word118);
-                ptrEC = static_cast<unsigned char *>(::operator new(packedSize));
+                ptrEC = ::operator new(packedSize);
                 ECMemory::PopPoolId(word118);
             }
             else
             {
-                ptrEC = static_cast<unsigned char *>(::operator new(packedSize));
+                ptrEC = ::operator new(packedSize);
             }
         }
     }

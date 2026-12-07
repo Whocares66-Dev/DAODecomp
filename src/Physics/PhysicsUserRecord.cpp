@@ -184,7 +184,7 @@ int __cdecl Physics::GetActorRoomId(NxActor *actor)
                         static_cast<GraphicsStructures::Object *>(simulatable->GetAnimatable());
                     if (object && object->room)
                     {
-                        result = *(int *)(object->room + 0x14);
+                        result = *(int *)((char *)object->room + 0x14);
                     }
                 }
                 return result;

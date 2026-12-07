@@ -4475,7 +4475,7 @@ void EC::Cutscene::Actor::UpdatePose(float t)
             int index = tree.Get()->FindEntryIndex(transitionClip.c_str());
             if (index != -1)
             {
-                transitionLength = GetClipLength(static_cast<const wchar_t *>(tree.Get()->GetNodeClipName(index)));
+                transitionLength = GetClipLength(tree.Get()->GetNodeClipName(index));
             }
         }
         if (transitionLength == 0.0f)
@@ -5327,7 +5327,7 @@ void EC::Cutscene::Actor::ActionPlayAnimation::ApplyGadStep(float tLocal, float 
                          : *Gff4::StructReader::ListPointer::HeaderAt(gadRotation.data, gadRotation.offset);
     Quad rot;
     AnimClip::SampleRotationKeys((float *)&rot,
-                                 (AnimClip::RotationKey *)(*(char *volatile *)&gadRotation.data +
+                                 (AnimClip::RotationKey *)(*(char **)&gadRotation.data +
                                                            *(volatile unsigned int *)&gadRotation.offset + 4),
                                  w / 5, tLocal);
 
@@ -5882,7 +5882,7 @@ EC::Cutscene::Actor::ActionPlayAnimation::ActionPlayAnimation(Gff4::StructReader
     {
         int node = tree.Get()->FindEntryIndex(name28.c_str());
         if (node != -1)
-            name44.Assign(static_cast<const wchar_t *>(tree.Get()->GetNodeClipName(node)));
+            name44.Assign(tree.Get()->GetNodeClipName(node));
     }
     isOverrideOrAdditive = (Animation::AnimationManager::Get()->IsOverride(name44) ||
                             Animation::AnimationManager::Get()->IsAdditive(name44))
@@ -8223,7 +8223,6 @@ bool CutscenePlayer::Update(float dt)
                 if (showLoadingScene && g_clientExoApp)
                 {
                     g_clientExoApp->guiSystem->ShowScene(0x21);
-                    _ReadWriteBarrier();
                 }
                 return true;
             }
@@ -8249,7 +8248,6 @@ bool CutscenePlayer::Update(float dt)
                 if (showLoadingScene && g_clientExoApp)
                 {
                     g_clientExoApp->guiSystem->ShowScene(0x21);
-                    _ReadWriteBarrier();
                 }
                 return true;
             }

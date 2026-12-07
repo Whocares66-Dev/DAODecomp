@@ -192,7 +192,7 @@ void GraphicsStructures::ObjectNodeEmitterBlueprint::EvaluateAgeMap(Math::PointU
                                                                     float *outScaleY,
                                                                     ECBase::ECDynArray<AgeMapKey> *ageMap, float t,
                                                                     const Math::PointUA4f &colourMul, float mulX,
-                                                                    volatile float mulY, float size)
+                                                                    float mulY, float size)
 {
     unsigned upperIndex = ageMap->InlineSize();
     unsigned count = upperIndex;
@@ -239,7 +239,7 @@ void GraphicsStructures::ObjectNodeEmitterBlueprint::EvaluateAgeMap(Math::PointU
     outRgba.y = colourMul.y * outRgba.y;
     outRgba.z = colourMul.z * outRgba.z;
     outRgba.w = colourMul.w * outRgba.w;
-    volatile float &scaleX = *outScaleX;
+    float &scaleX = *outScaleX;
     *outScaleX = scaleX * mulX;
     *outScaleY = mulY * *outScaleY;
     *outScaleX = size * scaleX;
@@ -252,13 +252,13 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterBlueprint::
 {
     ObjectNodeEmitter *node =
         (ObjectNodeEmitter *)(meshParticleModel != 0
-                                  ? ConstructMeshNode(**(char **volatile *)&cursor, *(Object *volatile *)&owner, this)
-                              : (flags130 & 0x20) != 0 ? ConstructLinkedSpriteNode(**(char **volatile *)&cursor,
-                                                                                   *(Object *volatile *)&owner, this)
-                                                       : ConstructSpriteNode(**(char **volatile *)&cursor,
-                                                                             *(Object *volatile *)&owner, this));
+                                  ? ConstructMeshNode(**(char ***)&cursor, *(Object **)&owner, this)
+                              : (flags130 & 0x20) != 0 ? ConstructLinkedSpriteNode(**(char ***)&cursor,
+                                                                                   *(Object **)&owner, this)
+                                                       : ConstructSpriteNode(**(char ***)&cursor,
+                                                                             *(Object **)&owner, this));
     int size = GetNodeSize();
-    **(char **volatile *)&cursor += size;
+    **(char ***)&cursor += size;
     node->emitterBlueprint = this;
     memcpy(&node->params.flags0, &flags130, 3);
     node->params.spawnAccumulator = 0.0;
@@ -318,12 +318,11 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterBlueprint::
         node->materialInstance->SetParameter(L"mml_vContactSheetParams", vStack, false);
     }
     node->InitializeDrawBatch();
-    InitNode(*(Object *volatile *)&owner, a2, node, a6);
+    InitNode(*(Object **)&owner, a2, node, a6);
     unsigned int count = children.size();
     for (unsigned int i = 0; i < count; ++i)
     {
         ObjectNodeBlueprint *bp = children[i];
-        _ReadWriteBarrier();
         GraphicsStructures::ObjectNode *child =
             bp->Instantiate(cursor, a2, owner, a4, a5, a6);
         if (child != 0)
@@ -331,7 +330,7 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterBlueprint::
             node->AddChild(child);
         }
     }
-    Object *obj = *(Object *volatile *)&owner;
+    Object *obj = *(Object **)&owner;
     obj->AddRenderableNode(static_cast<Graphics::IRenderableNode *>(node));
     obj->AddEmitterNode(node);
     EmitterPhysicsBindRule *first = physicsBindRules.RawFirst();
@@ -437,7 +436,6 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterBlueprint::
     InitNode(owner, a2, node, a6);
     count = children.size();
     unsigned int i = 0;
-    _ReadWriteBarrier();
     while (i < count)
     {
         ObjectNodeBlueprint *bp = children[i];

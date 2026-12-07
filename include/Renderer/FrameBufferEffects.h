@@ -106,7 +106,6 @@ extern FixedArray<Graphics::RenderTarget *> s_boundTargets;
 extern unsigned char g_effectPassFlag;
 void __cdecl SetEffectPassFlag();
 void __cdecl ClearEffectPassFlag();
-Graphics::ICamera *__cdecl ResolveCamera(void *node);
 int __cdecl LoadFrameBufferEffects(const ECBase::ECString &fileName, void *effectsOut);
 FrameBufferEffect *LoadFBEffectFromGFF(Gff4::StructReader *gffStruct);
 class FBEffectRequest;

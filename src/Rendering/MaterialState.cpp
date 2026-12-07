@@ -116,9 +116,7 @@ void *__cdecl GetColorCurveTextureRef();
 
 namespace std
 {
-template __declspec(noinline) void vector<Math::Float4>::resize(size_type count);
 
-template __declspec(noinline) void vector<Graphics::MaterialSamplerState>::resize(size_type count);
 
 } // namespace std
 

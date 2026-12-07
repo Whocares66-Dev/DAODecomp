@@ -974,10 +974,10 @@ Fesl::CountryActivation::CountryActivation(int mode, const LoginCredentials &dat
     int last = *(volatile int *)&countryFlags;
     int first = mode;
     bool flag = optInFlag;
-    *(volatile int *)&this->countryFlags = last;
-    *(volatile char *)&countryCode[0] = 0;
-    *(volatile int *)&this->mode = first;
-    *(volatile bool *)&this->optInFlag = flag;
+    *(int *)&this->countryFlags = last;
+    *(char *)&countryCode[0] = 0;
+    *(int *)&this->mode = first;
+    *(bool *)&this->optInFlag = flag;
 }
 
 // FUNCTION: 0x00432220
@@ -2525,7 +2525,7 @@ void Fesl::ConnectionState10::FUN_00434530(TxnPacket *response, int unused)
     {
         struct
         {
-            TxnPacket *volatile saved;
+            TxnPacket *saved;
             int data[8];
         } reply;
         reply.saved = response;

@@ -159,7 +159,6 @@ void *__cdecl FromNxMat34(void *outMatrix, void *nxMat34);
 
 } // namespace Physics
 
-template __declspec(noinline) void std::vector<Physics::RigidBodyPrototype *>::resize(unsigned);
 
 #include "Math/Vector4f.h"
 #include "Math/Float4.h"

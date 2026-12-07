@@ -1475,7 +1475,7 @@ Graphics::MaterialParamSetTemp::~MaterialParamSetTemp()
     MaterialBuilderTemp **last;
     MaterialBuilderTemp **first;
     artParams.GetRange(&first, &last);
-    MaterialBuilderTemp **p = *(MaterialBuilderTemp * *volatile *)&first;
+    MaterialBuilderTemp **p = *(MaterialBuilderTemp * **)&first;
     MaterialBuilderTemp **end = last;
     for (; p < end; ++p)
     {
@@ -1520,7 +1520,7 @@ Graphics::MaterialPassTemp::~MaterialPassTemp()
 Graphics::MaterialBuilderXML2::MaterialBuilderXML2(XMLParser2::IXMLParser *source)
     : material(0), built(false), stack(0), reuseMaterial(false), inMeta(false), paramSets(0)
 {
-    parser = (void *)source->GetExpatParser();
+    parser = source->GetExpatParser();
     XML_ParserReset(parser, 0);
     XML_SetUserData(parser, this);
     XML_SetElementHandler(parser, XMLParser2::XMLBuilderBase::StartElementCallback,

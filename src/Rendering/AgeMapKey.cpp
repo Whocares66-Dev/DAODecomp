@@ -897,7 +897,7 @@ gridDone:
     }
 
     unsigned slot;
-    float *vertex = splatObject->vertexPool->AllocateSlot(&slot);
+    float *vertex = static_cast<float *>(splatObject->vertexPool->AllocateSlot(&slot));
 
     if (vertex)
     {

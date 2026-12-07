@@ -193,7 +193,7 @@ Graphics::MaterialObjectBuilderXML2::MaterialObjectBuilderXML2(void *parser, Gra
     this->fE4 = 0;
     if (parser != 0)
     {
-        void *p = (void *)((XMLParser2::IXMLParser *)parser)->GetExpatParser();
+        void *p = ((XMLParser2::IXMLParser *)parser)->GetExpatParser();
         this->parserHandle = p;
         XML_ParserReset(this->parserHandle, 0);
         XML_SetUserData(this->parserHandle, this);
@@ -224,7 +224,7 @@ Graphics::MaterialObjectBuilderXML2::MaterialObjectBuilderXML2(XMLParser2::IXMLP
     this->f18 = 0;
     this->f27 = 0;
     this->f28 = 0;
-    void *p = (void *)parser->GetExpatParser();
+    void *p = parser->GetExpatParser();
     this->parserHandle = p;
     XML_ParserReset(p, 0);
     XML_SetUserData(this->parserHandle, this);

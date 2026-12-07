@@ -719,12 +719,12 @@ Physics::ISimulatableNode *GraphicsStructures::ObjectNode::FindSimulatableNodeBy
 }
 
 // FUNCTION: 0x0055E900
-void GraphicsStructures::ObjectNode::SetRoom(CRoom *room)
+void GraphicsStructures::ObjectNode::SetRoom(void *room)
 {
     int id = -1;
     if (room != 0)
     {
-        id = room->roomId;
+        id = ((IRoomLayout *)room)->roomId;
     }
     roomId = id;
     ObjectNode **begin;
@@ -846,7 +846,7 @@ copyA2:
 // FUNCTION: 0x0055EC80
 bool GraphicsStructures::ObjectNode::ApplyMorph(void *morph, bool highLod, int mode)
 {
-    ObjectNodeBlueprint *volatile *vbp = (ObjectNodeBlueprint *volatile *)&blueprint;
+    ObjectNodeBlueprint *volatile *vbp = (ObjectNodeBlueprint **)&blueprint;
     restTranslation.v = (*vbp)->translation.v;
     ObjectNodeBlueprint *bq = *vbp;
     localRotation.x = bq->rotation.x;

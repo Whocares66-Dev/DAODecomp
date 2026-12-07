@@ -240,13 +240,11 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeMeshBlueprint::Ins
         if (!blueprint->meshes.empty())
         {
             indexBuffer = GetIndexBuffer(*blueprint->GetMesh(meshIndex)->Get());
-            _ReadWriteBarrier();
             vertexBuffer = GetVertexBuffer(*blueprint->GetMesh(meshIndex)->Get());
         }
 
         MeshChunk *chunk = boundingShape;
         Graphics::RenderStream *buffer = vertexBuffer;
-        _ReadWriteBarrier();
         unsigned int stride = chunk->vertexSize;
         int offset = chunk->vertexByteOffset;
         Renderer::VertexStreamEntry stream;
@@ -302,7 +300,6 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeMeshBlueprint::Ins
     InitNode(owner, aux, node, driver);
     unsigned int count = children.size();
     unsigned int i = 0;
-    _ReadWriteBarrier();
     if (count > 0)
     {
         do
@@ -442,7 +439,7 @@ ObjectNodeMeshBlueprint::ObjectNodeMeshBlueprint() : vfxColor(0.0f, 0.0f, 0.0f, 
     isVFXMesh = 0;
     // Copy the tint as four ordered 32-bit stores.
     const unsigned int *source = reinterpret_cast<const unsigned int *>(&tint);
-    volatile unsigned int *destination = reinterpret_cast<volatile unsigned int *>(&vfxColor);
+    volatile unsigned int *destination = reinterpret_cast<unsigned int *>(&vfxColor);
     destination[0] = source[0];
     destination[1] = source[1];
     destination[2] = source[2];

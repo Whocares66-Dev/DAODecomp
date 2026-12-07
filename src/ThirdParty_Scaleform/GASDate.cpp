@@ -506,7 +506,6 @@ void GASDateProto::getUTCMinutes(const GASFnCall &fn)
     GASDate *self = static_cast<GASDate *>(fn.ThisPtr);
     int time = self->Time;
     int divisor = 3600000;
-    _ReadWriteBarrier();
     GASValue *result = fn.Result;
     double minutes = (double)((time % divisor) / 60000);
     result->SetNumber(minutes);

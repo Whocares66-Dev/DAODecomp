@@ -234,7 +234,7 @@ void Graphics::MaterialArtVector4f::SetDefault(ECBase::ECString *text)
         ss.ResetWideStringStream(*text);
         while (ss.AtEnd() != true)
         {
-            Math::Float4 v(0.0f, 0.0f, 0.0f, 0.0f);
+            Math::VectorUA4f v(0.0f, 0.0f, 0.0f, 0.0f);
             ss.stream >> v.x;
             ss.stream >> v.y;
             ss.stream >> v.z;
@@ -373,7 +373,7 @@ void Graphics::MaterialArtMatrix4x4f::SetDefault(ECBase::ECString *text)
 // parameters' unit (0x0050F070..); the library names this address for the
 // vector parameter's slot 9.
 // FUNCTION: 0x00920030
-ECBase::ECDynArray<Math::Float4> *Graphics::MaterialArtVector4f::GetValuePointer()
+ECBase::ECDynArray<Math::VectorUA4f> *Graphics::MaterialArtVector4f::GetValuePointer()
 {
     return &values;
 }

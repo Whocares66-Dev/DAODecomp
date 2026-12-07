@@ -204,7 +204,7 @@ GFILEFile::GFILEFile(const char *path, int flags, int permissions)
     else if (flags & Open_Write)
         mode = "r+b";
     int drive;
-    volatile UINT oldMode[2];
+    UINT oldMode[2];
     if (path && *path && path[1] == ':')
     {
         drive = 1;

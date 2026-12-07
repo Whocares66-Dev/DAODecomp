@@ -180,7 +180,7 @@ void Renderer::PerspectiveCamera::GetFrustumCorners(Math::Vector4f *out)
     Vector4f up = transform(cameraToWorld, up0, tmp);
 
     float h;
-    (volatile float &)h = (volatile float &)nearDistance * t;
+    (float &)h = (volatile float &)nearDistance * t;
     float w = (correction * (h * aspectRatio));
     Vector4f dx = scale(right, w);
     Vector4f dy = scale(up, h);
@@ -211,7 +211,7 @@ void Renderer::PerspectiveCamera::GetFrustumPlanes(Math::Plane *planesOut)
     Math::Vector4f pos;
     Math::Vector4f off;
     float far;
-    volatile float d;
+    float d;
     __declspec(align(16)) Vector3 n;
     n.x = 0.0f;
     n.y = 0.0f;

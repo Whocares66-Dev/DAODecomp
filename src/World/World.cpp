@@ -147,7 +147,7 @@ void World::CollectRayHits(void *hits, const float *from, const float *to, unsig
     Physics::IPhysicsScene *scene = CurrentScene();
     if (scene != 0)
     {
-        scene->RaycastAllSegment(hits, from, to, mask, 0, flag);
+        scene->RaycastAllSegment(static_cast<std::vector<Math::CollisionOutputParameter> *>(hits), from, to, mask, 0, flag);
     }
 }
 
@@ -157,7 +157,7 @@ void World::OverlapSphere(void *hits, const float *center, float radius, unsigne
     Physics::IPhysicsScene *scene = CurrentScene();
     if (scene != 0)
     {
-        scene->OverlapSphere(hits, center, radius, mask, 0);
+        scene->OverlapSphere(static_cast<ECBase::ECDynArray<Math::CollisionOutputParameter> *>(hits), center, radius, mask, 0);
     }
 }
 

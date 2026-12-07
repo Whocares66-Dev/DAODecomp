@@ -274,9 +274,9 @@ void GFxStaticTextCharacterDef::Read(GFxLoadProcess *p, GFxTagType tagType)
             {
                 prec->Offset = offset;
                 prec->pFont = pfont;
-                (volatile Float &)prec->TextHeight = textHeight;
+                (Float &)prec->TextHeight = textHeight;
                 prec->Color = color;
-                (volatile UInt16 &)prec->FontId = (UInt16)fontId;
+                (UInt16 &)prec->FontId = (UInt16)fontId;
                 prec->Read(in, firstByte, glyphBits, advanceBits);
                 offset.x += prec->GetCumulativeAdvance();
             }

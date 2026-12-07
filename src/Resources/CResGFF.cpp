@@ -650,7 +650,7 @@ static inline unsigned int Count(unsigned int *handle, CResGFF *self, void **byt
 
 // From src/Resources/0x00A36D70_CResGFF_GetListCount.cpp
 // FUNCTION: 0x00A36D70
-unsigned int CResGFF::GetListCount(void *volatile list)
+unsigned int CResGFF::GetListCount(void *list)
 {
     return Count((unsigned int *)list, this, (void **)&list);
 }
@@ -857,7 +857,6 @@ ResRef CResGFF::ReadFieldCResRef(void *structRef_, char *label, int *success, co
             *success = 0;
             goto copy;
         }
-        _ReadWriteBarrier();
         *success = 1;
         return ResRef((const char *)(p + 1), data.length);
     }
@@ -870,7 +869,7 @@ copy:
 ECBase::ECString CResGFF::ReadFieldCExoString(void *structRef, const char *label, int *success,
                                               const ECBase::ECString &defaultValue)
 {
-    void *structHandle = *(void *volatile *)&structRef;
+    void *structHandle = *(void **)&structRef;
     if (structHandle != 0 && label != 0)
     {
         unsigned int idx = FindFieldIndex((unsigned int *)structHandle, (char *)label);

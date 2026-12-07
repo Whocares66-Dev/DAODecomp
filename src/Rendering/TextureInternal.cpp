@@ -64,7 +64,7 @@ void Graphics::Texture2D::GetDynamicData(int level, int *rect, LockedRect *locke
     int size = GetBytesPerPixel() * GetHeight() * GetWidth();
     if (systemCopy == 0)
     {
-        systemCopy = static_cast<char *>(::operator new(size));
+        systemCopy = ::operator new(size);
     }
     locked->pitch = GetBytesPerPixel() * GetWidth();
     int t1 = GetBytesPerPixel() * rect[0] + rect[1] * locked->pitch;
@@ -192,7 +192,7 @@ bool Graphics::Texture2D::ReadRect(int *rect, char *buffer, int level, int unuse
     lockRect[3] = self->GetHeight();
     lockRect[2] = self->GetWidth();
     self->LockLevel(lvl, lockRect, &lr, 0);
-    char *bits = lr.bits;
+    void *bits = lr.bits;
     if (bits == 0)
     {
         self->UnlockLevel(lvl);
@@ -203,7 +203,7 @@ bool Graphics::Texture2D::ReadRect(int *rect, char *buffer, int level, int unuse
     ECBase::ECString text;
     for (int y = rect[1]; y <= rect[3]; ++y)
     {
-        char *src = bits + lr.pitch * y + rect[0] * pixel;
+        char *src = (char *)bits + lr.pitch * y + rect[0] * pixel;
         char *dest = dst + (y - rect[1]) * count;
         memcpy(dest, src, count);
     }
@@ -252,7 +252,7 @@ bool Graphics::Texture2D::CopyRectFrom(Texture2D *srcTexture, int *srcRect, int 
     LockedRect source;
     LockedRect destination;
     srcTexture->LockLevel(level, srcRect, &source, 2);
-    const char *sourceBits = source.bits;
+    const char *sourceBits = static_cast<const char *>(source.bits);
     srcTexture->UnlockLevel(level);
     if (sourceBits == 0)
     {
@@ -260,7 +260,7 @@ bool Graphics::Texture2D::CopyRectFrom(Texture2D *srcTexture, int *srcRect, int 
     }
 
     LockLevel(level, dstRect, &destination, 0);
-    char *destinationBits = destination.bits;
+    char *destinationBits = static_cast<char *>(destination.bits);
     if (destinationBits == 0)
     {
         UnlockLevel(level);

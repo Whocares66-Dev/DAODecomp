@@ -94,13 +94,13 @@ float Animation::WeightTween::Update(float dt)
                 if (x >= 1.0f)
                 {
                     SetImmediate(targetWeight);
-                    return (volatile float &)currentWeight;
+                    return (float &)currentWeight;
                 }
                 if (mode == 2)
                     x = x * x * (3.0 - 2.0 * x);
                 currentWeight = (1.0f - x) * startWeight + targetWeight * x;
             }
-            return (volatile float &)currentWeight;
+            return (float &)currentWeight;
         }
         else if (mode == 3 && sum > 0.0f)
         {
@@ -151,5 +151,5 @@ float Animation::WeightTween::Update(float dt)
             }
         }
     }
-    return (volatile float &)currentWeight;
+    return (float &)currentWeight;
 }

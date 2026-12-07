@@ -486,7 +486,6 @@ bool CCArea::FanSearch(const Math::Vector4f *start, const Vector3 *direction, fl
         radius += radialStep;
         if (!(radius <= limit))
         {
-            _ReadWriteBarrier();
             return false;
         }
     }
@@ -696,7 +695,7 @@ int CCArea::NearestFree(const Math::Vector4f *pos, const Math::Vector4f *dir, fl
                 search.distance = search.distance + halfCell;
             } while (search.distance <= limit);
         }
-        return GetSafeLocation(pos, static_cast<volatile float &>(radius), path, reachable, search.destination, true, 0,
+        return GetSafeLocation(pos, static_cast<float &>(radius), path, reachable, search.destination, true, 0,
                                0.0f);
     }
 }

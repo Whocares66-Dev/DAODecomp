@@ -58,7 +58,7 @@ template <> void FxArray<FxMasterBonePose>::Reserve(unsigned n)
         temp.data = oldData;
         _ReadWriteBarrier();
         unsigned oldCapacity = capacity;
-        static_cast<volatile unsigned &>(capacity) = n;
+        static_cast<unsigned &>(capacity) = n;
         static_cast<volatile unsigned &>(temp.capacity) = oldCapacity;
         unsigned oldSize = count;
         count = i;
@@ -164,10 +164,10 @@ template <> FxArchive &FxArray<FxMasterBonePose>::Serialize(FxArchive &archive)
         }
 
         FxMasterBonePose *oldData = data;
-        static_cast<FxMasterBonePose *volatile &>(data) = replacement.data;
+        static_cast<FxMasterBonePose *&>(data) = replacement.data;
         static_cast<FxMasterBonePose *volatile &>(replacement.data) = oldData;
         unsigned oldCapacity = capacity;
-        static_cast<unsigned volatile &>(capacity) = allocated;
+        static_cast<unsigned &>(capacity) = allocated;
         static_cast<unsigned volatile &>(replacement.capacity) = oldCapacity;
         unsigned oldCount = count;
         static_cast<unsigned volatile &>(replacement.count) = oldCount;
@@ -300,7 +300,7 @@ static inline bool PoseNameMatches(const FxBone &posedBone, const FxName &other)
     if (posedBone.name.entry)
         return *posedBone.name.entry == *other.entry;
     posedBone.name.entry = FxName::NullName.entry;
-    return *static_cast<FxRefString **volatile &>(posedBone.name.entry) == *other.entry;
+    return *static_cast<FxRefString **&>(posedBone.name.entry) == *other.entry;
 }
 
 // Rebuilds this bone's poses, storing translation and scale relative to the base pose.
@@ -506,7 +506,6 @@ template <> FxArchive &FxArray<FxMasterBoneListEntry>::Serialize(FxArchive &arch
 // FUNCTION: 0x00A19870
 FxMasterBoneList::~FxMasterBoneList()
 {
-    _ReadWriteBarrier();
 }
 
 // FUNCTION: 0x00A198B0
@@ -522,12 +521,12 @@ FxArchive &operator<<(FxArchive &archive, FxMasterBoneList &list)
         if (archive.IsLoading())
         {
             FxArray<FxMasterBoneListEntry> &bones = list.bones;
-            FxMasterBoneListEntry *data = static_cast<FxMasterBoneListEntry *volatile &>(bones.data);
+            FxMasterBoneListEntry *data = static_cast<FxMasterBoneListEntry *&>(bones.data);
             static_cast<FxMasterBoneListEntry *volatile &>(bones.data) = 0;
             unsigned int capacity = static_cast<volatile unsigned int &>(bones.capacity);
             static_cast<volatile unsigned int &>(bones.capacity) = 0;
             unsigned int count = static_cast<volatile unsigned int &>(bones.count);
-            static_cast<volatile unsigned int &>(bones.count) = 0;
+            static_cast<unsigned int &>(bones.count) = 0;
             DestroyMasterBoneEntries(data, data + count);
             FxFree(data, capacity * sizeof(*data));
             unsigned int length = 0;

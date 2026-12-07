@@ -32,10 +32,8 @@ static inline void AddFieldInline(Gff4::Template &t, unsigned int id, unsigned i
     t.AddField(id, Gff4::FieldType(value));
 }
 
-template __declspec(noinline) ECBase::ECDynArray<MapLocationConnection>::~ECDynArray();
 template __declspec(noinline) MapLocationConnection &ECBase::ECDynArray<MapLocationConnection>::operator[](
     unsigned int);
-template __declspec(noinline) void std::vector<MapLocationConnection>::push_back(const MapLocationConnection &);
 
 // FUNCTION: 0x007F6860
 MapLocationConnection::MapLocationConnection()

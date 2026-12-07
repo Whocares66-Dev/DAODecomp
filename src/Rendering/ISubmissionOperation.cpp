@@ -1184,7 +1184,7 @@ void Renderer::SubmissionStage::DestroyContents()
 // FUNCTION: 0x00472370
 void Renderer::SubmissionStage::AddOperation(unsigned int op)
 {
-    ISubmissionOperation *p = reinterpret_cast<ISubmissionOperation *>(static_cast<const volatile unsigned int &>(op));
+    ISubmissionOperation *p = reinterpret_cast<ISubmissionOperation *>(static_cast<const unsigned int &>(op));
     ISubmissionOperation *const &operation = reinterpret_cast<ISubmissionOperation *const &>(op);
     int owner = reinterpret_cast<int>(this);
     switch (reinterpret_cast<int>(p->stagePhase))

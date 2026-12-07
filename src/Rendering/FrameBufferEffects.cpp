@@ -73,7 +73,6 @@ void __cdecl ApplyFBEffectRequestToLoaded(FBEffectRequest *request);
 void QueueFBEffectRequest(FrameBufferEffect *owner, const ECBase::ECString &file, const ECBase::ECString &effect);
 void AddClearedResource(void *effect);
 void __cdecl LoadFBEffectFileByName(void *fileName);
-Graphics::ICamera *ResolveCamera(void *node);
 } // namespace Renderer
 
 // Non-COMDAT .data globals in GOG order (0x00BF21FC..0x00BF2208)
@@ -808,7 +807,7 @@ void ::Renderer::FrameBufferEffects::TriggerEvent(int event)
         Graphics::ISceneInstance *s = g_graphics->GetCurrentScene();
         if (s != 0)
         {
-            void *node = s->GetCamera();
+            Graphics::ICamera *node = s->GetCamera();
             ::Renderer::ICameraInternal *cam = (::Renderer::ICameraInternal *)::Renderer::ResolveCamera(node);
             if (cam != 0)
             {

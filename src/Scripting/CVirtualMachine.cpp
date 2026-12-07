@@ -34,7 +34,6 @@ void __cdecl Free(void *p);
 
 namespace std
 {
-template __declspec(noinline) ECBase::PoolString::~basic_string();
 
 }
 
@@ -189,7 +188,7 @@ unsigned __int64 Microseconds();
 
 }
 
-static volatile int g_sink;
+static int g_sink;
 
 // the exe folds this trivial body with Stub::ZeroDwords_0_4_8 (0x0041CAF0)
 ScriptStackValue::ScriptStackValue()
@@ -1462,9 +1461,9 @@ int CVirtualMachineStack::ReadArrayElement(int arrayCell, int destinationCell, u
                             CopyStructure *copy = *(CopyStructure **)impl + 8;
                             val =
                                 (int)(*copy)(impl, destType - 0x10,
-                                             *(void **)((ScriptArray::StructureArray *volatile &)v)->At(elementIndex));
+                                             *(void **)((ScriptArray::StructureArray *&)v)->At(elementIndex));
                         }
-                        volatile int &slot = values[destinationCell].i;
+                        int &slot = values[destinationCell].i;
                         slot = val;
                     }
                     break;
@@ -1565,7 +1564,7 @@ int CVirtualMachine::StackPopCommand(CVirtualMachineScript **out)
     CVirtualMachineScript *s = new CVirtualMachineScript();
     *out = s;
     s->scriptFlags = 0;
-    CVirtualMachineScript *t = *(CVirtualMachineScript *volatile *)out;
+    CVirtualMachineScript *t = *(CVirtualMachineScript **)out;
     t->startAddress = resumeAddress;
     (*out)->savedSp = stack.GetDword_0x0();
     (*out)->savedStack = new CVirtualMachineStack();

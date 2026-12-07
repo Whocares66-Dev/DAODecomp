@@ -921,7 +921,6 @@ void MeleeRing::ReleaseClaim(unsigned int id)
     unsigned int want = id;
     if (i < places.count)
     {
-        _ReadWriteBarrier();
         do
         {
             Place *p = PlaceSlot(i);
@@ -993,8 +992,8 @@ bool MeleeRing::Claim(Math::Vector4f *out, unsigned int id, unsigned int areaId,
             index = WrapPlaceIndex((step >> 1) * direction + centrePlace);
             Place *&place =
                 *(index >= places.count ? &FixedArray<Place *>::s_default : &((Place **)places.data)[index]);
-            unsigned int claimant = (volatile unsigned int &)id;
-            if (PlaceFree(place, claimant, nearOK) && RunFree(index, (volatile unsigned int &)span, claimant, nearOK) &&
+            unsigned int claimant = (unsigned int &)id;
+            if (PlaceFree(place, claimant, nearOK) && RunFree(index, (unsigned int &)span, claimant, nearOK) &&
                 StandPoint(out, index, areaId, distance, standRadius, space, nearOK))
             {
                 width = index; // Reuse the width variable for the selected place.
@@ -1048,7 +1047,6 @@ void MeleeRing::GetBodiesInArc(ECBase::ECDynArray<unsigned int> *out, float star
         if (place->slot.id != 0xFFFFFFFFu)
         {
             *(unsigned int *)&start = place->slot.id;
-            _ReadWriteBarrier();
             if (out->IndexOf(*(unsigned int *)&start) == -1)
                 ((std::vector<void *> *)out)
                     ->push_back((void *const &)*(void **)&start); // the exe folds this call into the
@@ -1125,7 +1123,7 @@ void MeleeRing::PlacesCoveredBy(ECBase::ECDynArray<int> *out, Math::Vector4f *po
             v = static_cast<int>(WrapPlaceIndex(index - k));
             Place *p = *(static_cast<unsigned int>(v) >= places.count ? &FixedArray<Place *>::s_default
                                                                       : &((Place **)places.data)[v]);
-            if (p->nearOnly || PlaceFacesAway(&p->lowCorner, *(Math::Vector4f *volatile *)&point) ||
+            if (p->nearOnly || PlaceFacesAway(&p->lowCorner, *(Math::Vector4f **)&point) ||
                 !PlaceCoveredByCircle(&p->lowCorner, *(Math::Vector4f *volatile *)&point, radius))
                 break;
             out->push_back(v);

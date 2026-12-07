@@ -36,7 +36,7 @@ class DebugLineBatch
     unsigned int vertexStride;   // +0x20 structs.csv
     Graphics::VertexRenderStream *vertexBuffer;        // +0x24
     unsigned int bufferBytes;    // +0x28 structs.csv
-    char *cpuBuffer;             // +0x2C
+    void *cpuBuffer;             // +0x2C
     // +0x30: the graphics driver: the constructor calls its CreateVertexStream
     // (slot 0x54) and CreateBatchWithPrimitive (slot 0x68)
     Graphics::GraphicsDriver *device; // +0x30 structs.csv

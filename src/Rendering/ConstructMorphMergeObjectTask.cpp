@@ -1732,8 +1732,8 @@ unsigned char GraphicsStructures::GraphicsStructuresManager::ExportObjectMorphXm
 }
 
 // FUNCTION: 0x0057A180
-unsigned char GraphicsStructures::GraphicsStructuresManager::ExportObjectMorph(Graphics::IBaseObject *object8, ECBase::ECString *name, int a, int b,
-                                                                               unsigned int * c)
+unsigned char GraphicsStructures::GraphicsStructuresManager::ExportObjectMorph(Graphics::IBaseObject *object8, ECBase::ECString *name, unsigned int platformTag, unsigned char **outData,
+                                                                               unsigned int *outSize)
 {
     if (object8)
     {
@@ -1747,7 +1747,7 @@ unsigned char GraphicsStructures::GraphicsStructuresManager::ExportObjectMorph(G
             Morph *target = morph.Get();
             target->name = *outputName;
         }
-        return morph.Get()->Write(a, reinterpret_cast<void **>(b), c);
+        return morph.Get()->Write(platformTag, outData, outSize);
     }
     return 0;
 }

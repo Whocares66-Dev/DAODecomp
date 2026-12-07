@@ -1499,7 +1499,6 @@ bool Gff4::File::ConvertToType(Block *block, File *sourceFile, TypeWord target, 
         if (isList)
             count = block->ReadUint32Checked(0, TypeWord(4));
         // VC8 reloads the stored count for the layout calculation.
-        _ReadWriteBarrier();
         unsigned int size = 0, padded = 0, align = 0;
         GetTypeLayout(targetFile, target, count, 0, &size, &padded, &align);
         unsigned int total = size + padded;
@@ -2018,7 +2017,7 @@ void Gff4::BlockRef::ResizeList(unsigned int count)
             unsigned int outSize, outPadded, outAlign;
             PrepareListLayout(block, outSize, outPadded, outAlign)
                 ->GetTypeLayoutFwd(type, n, 0, &outSize, &outPadded, &outAlign);
-            Gff4::Block *target = *(Block *volatile *)&child;
+            Gff4::Block *target = *(Block **)&child;
             target->WriteUint32(0, &count);
             target->ResizeData(outSize, outPadded, outAlign);
         }

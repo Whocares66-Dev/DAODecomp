@@ -102,13 +102,9 @@ template <unsigned int Type> const wchar_t *GraphicsStructures::ExportValue::Get
     return name;
 }
 
-template __declspec(noinline) const wchar_t *GraphicsStructures::ExportValue::GetName<0>() const;
 
-template __declspec(noinline) const wchar_t *GraphicsStructures::ExportValue::GetName<1>() const;
 
-template __declspec(noinline) const wchar_t *GraphicsStructures::ExportValue::GetName<2>() const;
 
-template __declspec(noinline) const wchar_t *GraphicsStructures::ExportValue::GetName<3>() const;
 
 // FUNCTION: 0x00571570
 int GraphicsStructures::ObjectNodeBlueprint::GetTreeSize(int arg)

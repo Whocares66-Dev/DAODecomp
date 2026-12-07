@@ -805,7 +805,6 @@ void ScriptDebugger::SendCallStack()
     seq = 0;
     int pc = *programCounter;
     int fn = FindFunction(pc);
-    _ReadWriteBarrier();
     CVirtualMachine *vm = owner;
     base = vm->stack.sp;
     int localsSize = GetFrameLocalsSize(fn, pc);
@@ -1421,12 +1420,10 @@ int ScriptDebugger::ProcessCommand(int *pos)
         if (static_cast<char>(buf08[*pos + 1]) == '2' && static_cast<char>(buf08[*pos + 2]) == 'F')
         {
             *pos += 3;
-            _ReadWriteBarrier();
             unsigned int frame;
             if (ReadInt(pos, &frame) == 1 && static_cast<char>(buf08[*pos]) == 'e')
             {
                 *pos = *pos + 1;
-                _ReadWriteBarrier();
                 SelectFrame((int)frame - 1, 0);
                 goto done;
             }

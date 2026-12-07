@@ -572,7 +572,6 @@ bool __cdecl Graphics::ProvideVector4Parameter(int usageId, Renderer::RenderCont
         GraphicsStructures::Object *h = renderContext->drawnObject
                                             ->owner;
         int uVar3 = h ? h->headBaseNodeIndex : -1;
-        _ReadWriteBarrier();
         bool valid = uVar3 >= 0;
         volatile int savedIndex = uVar3;
         if (valid)

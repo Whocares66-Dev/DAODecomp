@@ -33,7 +33,7 @@ void GLock::AllocateKernelSemaphore()
     if (!hSemaphore)
     {
         HANDLE semaphore = CreateSemaphoreA(0, 0, 0x7FFFFFFF, 0);
-        if (InterlockedCompareExchange((volatile LONG *)&hSemaphore, (LONG)semaphore, 0) != 0)
+        if (InterlockedCompareExchange((LONG *)&hSemaphore, (LONG)semaphore, 0) != 0)
             CloseHandle(semaphore);
     }
 }

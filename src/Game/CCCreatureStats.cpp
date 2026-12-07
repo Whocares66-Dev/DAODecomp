@@ -56,11 +56,9 @@ template <class T> void ECBase::ECDynArray<T>::append(const ECDynArray *other)
 
 // The array has no destructor work beyond the vector's out-of-line cleanup.
 
-template __declspec(noinline) void std::vector<QueuedAbility>::push_back(const QueuedAbility &value);
 
 template __declspec(noinline) std::pair<std::list<Command *>::iterator, bool>::pair();
 
-template __declspec(noinline) int &stdext::hash_map<ECBase::ECString, int>::operator[](const ECBase::ECString &key);
 
 template __declspec(noinline) StringMap<int, ECBase::ECString>::Map::iterator StringMap<
     int, ECBase::ECString>::Map::_Mybase::lower_bound(const ECBase::ECString &key);
@@ -258,13 +256,11 @@ extern const int DAT_00B5940C;
 template __declspec(noinline) CScriptEvent::ResourceName *ECBase::ECDynArray<CScriptEvent::ResourceName>::GetOrDefault(
     unsigned int);
 
-template __declspec(noinline) void std::vector<CScriptEvent::ResourceName>::resize(size_type);
 
 typedef std::list<CooldownEntry *>::iterator EntryIterator;
 
 typedef ECBase::ECList<CooldownEntry *>::Cursor ListCursor;
 
-template __declspec(noinline) void std::list<CooldownEntry *>::push_back(CooldownEntry *const &value);
 
 // The executable calls these out of line, but VC8 needs their bodies visible to
 // track cursor and value aliases.
@@ -859,7 +855,7 @@ int CCCreatureStats::GetClass()
 void CCCreatureStats::SetClass(int classId)
 {
     float value;
-    (volatile float &)value = (float)classId;
+    (float &)value = (float)classId;
     StorePropBase(properties, 0x1b, value);
     SetClassName(classId);
     SetClassHasMana(classId);

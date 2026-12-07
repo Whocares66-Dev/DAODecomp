@@ -43,7 +43,7 @@ class RIMSource : public ErfSource, public Multithreading::Task
     static float s_infinity; // 0x00C2BF00, Pump 0x004CC7A0
 
     void *ptrE8;                 // +0xE8
-    unsigned char *ptrEC;                 // +0xEC
+    void *ptrEC;                 // +0xEC
     ECBase::ECString *wstrArr;   // +0xF0: delete[] in ~RIMSource 0x004CC9A0 and Execute
                                  // 0x004CE970; AttachBlock 0x004CE8E0 walks it as keys
     Multithreading::Task *objF4; // +0xF4

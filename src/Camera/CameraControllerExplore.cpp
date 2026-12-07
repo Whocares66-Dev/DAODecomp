@@ -119,7 +119,7 @@ static __forceinline float Len2(Vector3 v)
     return v.y * v.y + v.x * v.x + v.z * v.z;
 }
 
-__forceinline void Multiply(volatile float &out, const volatile float &a, float b)
+__forceinline void Multiply(float &out, const float &a, float b)
 {
     out = a * b;
 }
@@ -247,7 +247,7 @@ void Camera::VectorEase::Start(const __m128 *from, const __m128 *to, float secon
     if (seconds > 0.0f)
     {
         this->current = *from;
-        static_cast<volatile unsigned char &>(this->active) = 1;
+        static_cast<unsigned char &>(this->active) = 1;
         return;
     }
     this->current = *to;
@@ -962,7 +962,7 @@ bool CameraControllerExplore::PartyInView(CCObject *obj, PartyMembers *party, Ma
     Math::Vector4f t;
     diff.x = 0.0f;
     diff.y = 0.0f;
-    (volatile float &)diff.z = 0.0f;
+    (float &)diff.z = 0.0f;
 
     if (offset != 0)
     {
