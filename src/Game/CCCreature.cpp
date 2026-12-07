@@ -261,9 +261,10 @@ extern const float DAT_00B0F280; // 1.426f: min party-member controller height s
 
 extern const double DAT_00B0FEE0; // 1.426 (double): min party-member controller height comparison threshold
 
-// CCCreature tuning constants in .rdata (0x00B0F270..0x00B0F2AC; 0x00B0F264/68/6C/80/84 are in
-// ScriptingConstants.cpp and GameConstants.cpp; 0x00B0F2A4 is Math::EPSILON). External linkage keeps
+// CCCreature tuning constants in .rdata (0x00B0F270..0x00B0F2AC; 0x00B0F268/6C/80/84 are in
+// GameConstants.cpp; 0x00B0F2A4 is Math::EPSILON). External linkage keeps
 // the non-COMDAT .rdata block intact.
+extern const float g_lineOfSightEyeHeight = 1.8f; // 0x00B0F264
 extern const float kCreatureExtentStep = 0.1f; // 0x00B0F270
 extern const float DAT_00B0F274 = -9.81f;      // 0x00B0F274 (CCCreature::UpdateController::s_gravity)
 extern const float DAT_00B0F278 = 0.001f;      // 0x00B0F278 (CCCreature::UpdateController::s_minMoveDistance)
