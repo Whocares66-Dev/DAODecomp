@@ -4562,9 +4562,9 @@ void OnlineFeatures::Shutdown()
             }
             if (lockerManager != 0)
             {
-                if (lockerManager->lockerApi != 0)
+                if (lockerManager->transfer.api != 0)
                 {
-                    DirtySDK::LockerApiAbort(lockerManager->lockerApi);
+                    DirtySDK::LockerApiAbort(lockerManager->transfer.api);
                 }
                 lockerManager->Disconnect();
             }
@@ -4670,9 +4670,9 @@ void OnlineFeatures::OnConnectionLost(int code)
     }
     if (lockerManager != 0)
     {
-        if (lockerManager->lockerApi != 0)
+        if (lockerManager->transfer.api != 0)
         {
-            DirtySDK::LockerApiAbort(lockerManager->lockerApi);
+            DirtySDK::LockerApiAbort(lockerManager->transfer.api);
         }
         lockerManager->Disconnect();
     }
@@ -4724,7 +4724,7 @@ void OnlineFeatures::OnConnectionClosed()
     }
     if (lockerManager != 0)
     {
-        DirtySDK::LockerApiRef *v = lockerManager->lockerApi;
+        DirtySDK::LockerApiRef *v = lockerManager->transfer.api;
         if (v != 0)
         {
             DirtySDK::LockerApiAbort(v);
@@ -5428,7 +5428,7 @@ void OnlineFeatures::Logout()
         }
         if (lockerManager != 0)
         {
-            DirtySDK::LockerApiRef *v = lockerManager->lockerApi;
+            DirtySDK::LockerApiRef *v = lockerManager->transfer.api;
             if (v != 0)
             {
                 DirtySDK::LockerApiAbort(v);

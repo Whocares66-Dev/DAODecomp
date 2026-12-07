@@ -20,6 +20,20 @@ namespace ECFileAccess
 class FileAccess;
 }
 
+struct LockerTransfer
+{
+    DirtySDK::LockerApiRef *api; // +0x0
+    char name24[0x40];           // +0x4
+    char host64[0x80];           // +0x44
+    char pad_00C4[0x8C4 - 0xC4];
+    int unk8e4;                  // +0x8C4
+    char buffers[2][0x1000];     // +0x8C8
+    int bufferIndex;             // +0x28C8
+    int received;                // +0x28CC
+    int total;                   // +0x28D0
+    int startTime;               // +0x28D4
+};
+
 class LockerManager
 {
   public:
@@ -28,50 +42,32 @@ class LockerManager
     bool Connect();                                           // 0x004970A0
     void DeleteFileById(int id);                              // 0x004916B0
     void Disconnect();                                        // 0x00495A50
-    void FinishDownload(void *locker, int result);            // 0x00493850
+    void FinishDownload(LockerTransfer *locker, int result);            // 0x00493850
     DirectoryEntry GetDirectoryEntry(ECBase::ECString *name); // 0x004923A0
     LockerManager();                                          // 0x004940A0
     int QueueCleanup(DirtySDK::LockerApiRef **locker);        // 0x004954D0
     bool QueueUpload(LockerUploadRequest req);                // 0x00494400
-    int ReadChunk(void *transfer, int count);                 // 0x00491960
-    void ShowTransferProgress(void *transfer, int unused,
+    int ReadChunk(LockerTransfer *transfer, int count);                 // 0x00491960
+    void ShowTransferProgress(LockerTransfer *transfer, DirtySDK::LockerFile *unused,
                               unsigned char show); // 0x00491A40
     bool StartDownload();                          // 0x00493280
     bool StartNextDelete();                        // 0x00492700
     static void __cdecl StaticLockerCallback(DirtySDK::LockerApiRef *handle, int event, DirtySDK::LockerFile *fileName,
                                              void *locker); // 0x00496F90
     void Update();                                          // 0x00495AD0
-    void UpdateDirectoryStats(void *event);                 // 0x004917A0
-    bool WriteChunk(void *transfer, int count);             // 0x004919D0
+    void UpdateDirectoryStats(LockerTransfer *event);                 // 0x004917A0
+    bool WriteChunk(LockerTransfer *transfer, int count);             // 0x004919D0
     ~LockerManager();                                       // 0x00496FB0
     bool StartUpload();                                     // 0x004945C0
-    void FinishUpload(void *locker, int result);            // 0x00495BD0
+    void FinishUpload(LockerTransfer *locker, int result);            // 0x00495BD0
     void LockerCallback(DirtySDK::LockerApiRef *handle, int event, DirtySDK::LockerFile *fileName,
-                        void *locker); // 0x00495F10
+                        LockerTransfer *locker); // 0x00495F10
 
     int currentOperation;              // +0x0
     ECBase::ECString wname4;           // +0x4
-    DirtySDK::LockerApiRef *lockerApi; // +0x20
-    union {
-        char pad_0024[0x8C0]; // +0x24 nothing else proves a field here
-        struct
-        {
-            char name24[0x40]; // +0x24 (Connect 0x004970A0)
-            char host64[0x80]; // +0x64
-        };
-    };
-    int unk8e4;                    // +0x8E4
-    char pad_08E8[0x28CC - 0x8E8]; // +0x8E8 nothing proves a field here
-    int transferBytesReceived;     // +0x28CC
-    int transferBytesTotal;        // +0x28D0
-    int transferResult;            // +0x28D4
-    char pad_28D8[0x28E8 - 0x28D8];
-    int unk28e8;                                             // +0x28E8
-    int bytesTransferred;                                    // +0x28EC
-    int transferSize;                                        // +0x28F0
-    int transferStartTime;                                   // +0x28F4
+    LockerTransfer transfer; // +0x20
     ECFileAccess::FileAccess *transferFile;                  // +0x28F8
-    int uploadBuffer;                                        // +0x28FC
+    char *uploadBuffer;                                       // +0x28FC
     int maxBufferedUploads;                                  // +0x2900
     ECBase::ECDynArray<LockerUploadRequest> uploadQueue;     // +0x2904
     ECBase::ECDynArray<LockerDownloadRequest> downloadQueue; // +0x2914
@@ -98,12 +94,8 @@ class LockerManager
     bool cleanupQueued;                                      // +0x29B5
 };
 typedef char LockerManager_off_currentOperation[offsetof(LockerManager, currentOperation) == 0x0 ? 1 : -1];
+typedef char LockerManager_off_transfer[offsetof(LockerManager, transfer) == 0x20 ? 1 : -1];
 typedef char LockerManager_off_wname4[offsetof(LockerManager, wname4) == 0x4 ? 1 : -1];
-typedef char LockerManager_off_lockerApi[offsetof(LockerManager, lockerApi) == 0x20 ? 1 : -1];
-typedef char LockerManager_off_unk8e4[offsetof(LockerManager, unk8e4) == 0x8E4 ? 1 : -1];
-typedef char LockerManager_off_bytesTransferred[offsetof(LockerManager, bytesTransferred) == 0x28EC ? 1 : -1];
-typedef char LockerManager_off_transferSize[offsetof(LockerManager, transferSize) == 0x28F0 ? 1 : -1];
-typedef char LockerManager_off_transferStartTime[offsetof(LockerManager, transferStartTime) == 0x28F4 ? 1 : -1];
 typedef char LockerManager_off_transferFile[offsetof(LockerManager, transferFile) == 0x28F8 ? 1 : -1];
 typedef char LockerManager_off_uploadBuffer[offsetof(LockerManager, uploadBuffer) == 0x28FC ? 1 : -1];
 typedef char LockerManager_off_maxBufferedUploads[offsetof(LockerManager, maxBufferedUploads) == 0x2900 ? 1 : -1];
