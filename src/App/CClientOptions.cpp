@@ -3,16 +3,6 @@
 
 #include "PCH/AppPCH.h"
 
-namespace ECBase
-{
-// External COMDATs owned by other TUs (AnimModelLods.cpp, CClientExoApp.cpp).
-} // namespace ECBase
-
-// External std::vector COMDATs owned by AIMaster.cpp / AnimModelLods.cpp / AnimBase.cpp.
-namespace std
-{
-} // namespace std
-
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
