@@ -266,14 +266,14 @@ bool AnimBaseWield::AttachWeaponToNode(unsigned int slot, unsigned int attachmen
                                 vectors.rotation.z = 0.0f;
                                 vectors.rotation.w = 1.0f;
                                 target->UpdateAndGetWorldRotation(&vectors.rotation.x);
-                                Vector3 *displacement = static_cast<Vector3 *>(
+                                float *displacement =
                                     Vector3::Scale3(&vectors.scaled.x,
                                                     &Quaternion::RotateVector(
                                                          &vectors.rotated, vectors.rotation.Conjugate(&vectors.inverse),
                                                          static_cast<Quaternion *>(GetOrientation(&vectors.orientation))
                                                              ->GetYAxis(&vectors.axis))
                                                          ->x,
-                                                    offset));
+                                                    offset);
                                 memcpy(&translation.x, displacement, sizeof(Vector3));
                                 translation.w = 1.0f;
                             }

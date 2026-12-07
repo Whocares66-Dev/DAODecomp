@@ -55,7 +55,7 @@ inline Math::Vector4f *AsVec4(Math::Vector4f *v)
     return v;
 }
 
-inline Math::Vector4f *ScaleFloat4(const Math::Vector4f *v, Math::Vector4f *out, const float &s)
+inline Math::Vector4f *ScaleFloat4(const Math::Vector4f *v, void *out, const float &s)
 {
     typedef Math::Vector4f *(Math::Vector4f::*ScaleVector)(Math::Vector4f *, float) const;
     const ScaleVector scaled = reinterpret_cast<ScaleVector>(&Math::Vector4f::Scaled);

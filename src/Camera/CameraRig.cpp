@@ -594,7 +594,7 @@ bool CameraRig::UpdateOrbit(float dt, CameraRigBehaviour *record)
     newMeasuredPitch = spherical.z;
     measuredRadius = spherical.x;
     const Math::Vector4f *offset =
-        Vector3::FromSpherical(&delta, spherical.x, spherical.y, spherical.z);
+        static_cast<const Math::Vector4f *>(Vector3::FromSpherical(&delta, spherical.x, spherical.y, spherical.z));
     __m128 origin = _mm_load_ps(&centre.x);
     __m128 oldPosition = _mm_add_ps(_mm_load_ps(&offset->x), origin);
     float target = record->fromValue;
@@ -649,7 +649,8 @@ bool CameraRig::UpdateOrbit(float dt, CameraRigBehaviour *record)
     {
         targetSpherical.y = newYaw;
     }
-    const Math::Vector4f *finalOffset = Vector3::FromSpherical(&delta, targetSpherical.x, targetSpherical.y, targetSpherical.z);
+    const Math::Vector4f *finalOffset = static_cast<const Math::Vector4f *>(
+        Vector3::FromSpherical(&delta, targetSpherical.x, targetSpherical.y, targetSpherical.z));
     _mm_store_ps(&rawPosition.x, _mm_add_ps(_mm_load_ps(&finalOffset->x), centre.v));
     measuredYaw = newMeasuredYaw;
     yaw = newYaw;
@@ -738,9 +739,9 @@ void CameraRig::UpdateTacticalCollision()
 
 // From src/Camera/0x006C31A0_CameraRig_GetOrbitCentre.cpp
 // FUNCTION: 0x006C31A0
-float *CameraRig::GetOrbitCentre(float *out)
+void *CameraRig::GetOrbitCentre(void *out)
 {
-    float *o = out;
+    float *o = static_cast<float *>(out);
     o[0] = 0.0f;
     o[1] = 0.0f;
     o[2] = 0.0f;
@@ -758,7 +759,7 @@ float *CameraRig::GetOrbitCentre(float *out)
 }
 
 // FUNCTION: 0x006C31F0
-Math::Vector4f *CameraRig::GetOrbitDirection(Math::Vector4f *out)
+void *CameraRig::GetOrbitDirection(void *out)
 {
     Math::Float4 v;
     void *p = GetOrbitCentre(&v);
@@ -800,7 +801,7 @@ float *CameraRig::GetOrbitPlace(float *out)
     } local40, local30, local20;
     void *v = OrbitFarOffset(&local30);
     float *p = (float *)Vector3::FromSphericalVector((Math::Vector4f *)&local40, v);
-    float *q = GetOrbitCentre(&local20);
+    float *q = static_cast<float *>(GetOrbitCentre(&local20));
     *(__m128 *)out = _mm_add_ps(*(__m128 *)p, *(__m128 *)q);
     return out;
 }
@@ -906,7 +907,7 @@ void CameraRig::ReleasePullIn(float dt)
                 GetOrbitDirection(&local70);
                 Math::Vector4f local60;
                 Math::Vector4f local50;
-                float *pfVar3 = Vector3::Scale3(&local50.x, &local70.x, local78);
+                float *pfVar3 = (float *)Vector3::Scale3(&local50.x, &local70.x, local78);
                 _mm_store_ps(&local60.x, _mm_add_ps(rawPosition.v, *(__m128 *)pfVar3));
                 World::HitResult hit;
                 if (w->SweepCapsuleNearest(&hit, &finalPosition.x, &local60.x, 0.25f, 0x1024, 0))
@@ -1381,7 +1382,7 @@ void CameraRig::Update(float dtSeconds)
     }
     float pull = pullIn;
     Math::Vector4f orbitDirection;
-    const Math::Vector4f *direction = GetOrbitDirection(&orbitDirection);
+    const Math::Vector4f *direction = static_cast<const Math::Vector4f *>(GetOrbitDirection(&orbitDirection));
     Math::Vector4f off;
     off.x = direction->x * pull;
     off.y = direction->y * pull;
