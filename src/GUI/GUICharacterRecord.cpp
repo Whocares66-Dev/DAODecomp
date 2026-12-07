@@ -146,7 +146,7 @@ void GUI::GUICharacterRecord::OnShow()
     paperdoll->RefreshTokens();
     GUIScene::OnShow();
     ::GuiMovie *movie = g_scaleformManager->FindMovie(*filename.GetValueAddress());
-    paperdoll->Refresh((void *)creature, false, true);
+    paperdoll->Refresh((CCCreature *)creature, false, true);
     paperdoll->BindToMovie(movie);
     paperdoll->SetMode(0);
 }
