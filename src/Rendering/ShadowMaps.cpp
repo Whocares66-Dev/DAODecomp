@@ -357,7 +357,7 @@ void *GetFarPartition()
 }
 
 // FUNCTION: 0x00451870
-char *GetCurrentPartition()
+void *GetCurrentPartition()
 {
     if ((s_flags & 3) != 0 && s_currentPartitionIndex != -1)
     {
@@ -521,9 +521,9 @@ void Renderer::ShadowMaps::Partition::Reset()
 {
     sliceStart = 0.0f;
     sliceEnd = 1.0f;
-    projection = *Math::Matrix4x4f::GetIdentity();
-    projectionView = *Math::Matrix4x4f::GetIdentity();
-    textureMatrix = *Math::Matrix4x4f::GetIdentity();
+    projection = *static_cast<const Math::Matrix4x4f *>(Math::Matrix4x4f::GetIdentity());
+    projectionView = *static_cast<const Math::Matrix4x4f *>(Math::Matrix4x4f::GetIdentity());
+    textureMatrix = *static_cast<const Math::Matrix4x4f *>(Math::Matrix4x4f::GetIdentity());
     shadowTarget = 0;
     clearFilter = 0;
     previousBoundsValid = false;
@@ -623,7 +623,7 @@ void Renderer::ShadowMaps::Partition::BuildShadowMatrices()
 void __cdecl Math::Matrix4x4f::OrthographicOffCenter(float *out, float left, float right, float bottom, float top,
                                                      float zNear, float zFar)
 {
-    *reinterpret_cast<Matrix4x4f *>(out) = *GetIdentity();
+    *reinterpret_cast<Matrix4x4f *>(out) = *static_cast<const Matrix4x4f *>(GetIdentity());
     out[0] = (float)(2.0 / (right - left));
     out[5] = (float)(2.0 / (bottom - top));
     out[10] = (float)(1.0 / (zFar - zNear));
@@ -785,7 +785,7 @@ void SetLightDirection(float *direction)
 void ResetMatrices()
 {
     Math::Matrix4x4f temp;
-    const Math::Matrix4x4f *identity = Math::Matrix4x4f::GetIdentity();
+    const Math::Matrix4x4f *identity = static_cast<const Math::Matrix4x4f *>(Math::Matrix4x4f::GetIdentity());
     temp.row[0] = identity->row[0];
     temp.row[1] = identity->row[1];
     temp.row[2] = identity->row[2];

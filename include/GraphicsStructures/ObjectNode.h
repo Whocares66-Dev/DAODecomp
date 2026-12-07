@@ -119,7 +119,7 @@ class ObjectNode : public Graphics::IAnimatableNode,
     virtual void SetRoom(IRoomLayout *);
     virtual int GetAssignedRoomId(); // 0x0086B4D0, slot 16 returns roomId
     virtual void UpdateWorldTransform(Math::Matrix4x4f *, Math::Matrix4x4f *, Math::Matrix4x4f *);
-    virtual void UpdateBindPose(Math::Matrix4x4f *);
+    virtual void UpdateBindPose(void *);
     virtual bool ApplyMorph(void *, bool highLod, int);
     virtual void BakeWorldPlacement();
     virtual void CreatePhysicsActors(Physics::PhysicsObject *);

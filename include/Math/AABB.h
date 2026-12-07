@@ -23,14 +23,14 @@ class AABB : public CollisionObject
     }
 
     AABB();
-    AABB(float *points, unsigned int count) throw();
+    AABB(void *points, unsigned int count) throw();
     AABB &operator=(const AABB &source);
     void UpdateCenter();
     float DistanceSquared(const Vector4f *p);
     void Merge(float *min3, float *max3);
     void GetCenter(void *out);
     static float s_infinity;
-    void SetFromPoints(char *points, unsigned int stride, unsigned int count);
+    void SetFromPoints(void *points, unsigned int stride, unsigned int count);
 };
 } // namespace Math
 

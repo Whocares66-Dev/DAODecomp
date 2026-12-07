@@ -228,7 +228,7 @@ extern unsigned int ClothWindRandomSeed;
 
 } // namespace GraphicsStructures
 // FUNCTION: 0x005865F0
-void GraphicsStructures::ClothWind::SampleWorldWind(float *position)
+void GraphicsStructures::ClothWind::SampleWorldWind(void *position)
 {
     if (worldWindSampler == 0)
     {
@@ -238,7 +238,7 @@ void GraphicsStructures::ClothWind::SampleWorldWind(float *position)
         {
             return;
         }
-        worldWindSampler = factory->CreateWindProxy(position);
+        worldWindSampler = factory->CreateWindProxy(static_cast<float *>(position));
     }
     worldWindSampler->SetPosition(position);
     Graphics::IWindInstance *state = worldWindSampler->GetWindInstance();

@@ -696,9 +696,9 @@ int GraphicsStructures::StreamDataXMLBuilder::GetIndexCount()
 }
 
 // folded in the exe with G2DA::GetColumnCount (0x004ECF70)
-char * GraphicsStructures::StreamDataXMLBuilder::GetColumnCount()
+unsigned int GraphicsStructures::StreamDataXMLBuilder::GetColumnCount()
 {
-    return vertexData;
+    return reinterpret_cast<unsigned int>(vertexData);
 }
 
 // folded in the exe with D3DDriver::D3DIndexStream::GetSizeInBytes (0x0086A210)
