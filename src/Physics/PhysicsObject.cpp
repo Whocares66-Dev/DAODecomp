@@ -21,6 +21,7 @@ NxVec3 __cdecl ToNxVec3(const float *src);
 }
 
 #include "Physics/PhysicsObject.h"
+#include "GraphicsStructures/ClothDescription.h"
 #include "Physics/ISimulatable.h"
 #include "Physics/ISimulatableNode.h"
 #include "ECBase/ECString.h"
@@ -45,7 +46,7 @@ extern CClientExoApp *g_clientExoApp;
 namespace Physics
 {
 __forceinline PhysicsActor *FinishCreateActor(unsigned int actorHandle, PhysicsObject *self,
-                                              RigidBodyPrototype *prototype, ECBase::ECString * param2, bool flag)
+                                              RigidBodyPrototype *prototype, const ECBase::ECString *param2, bool flag)
 {
     PhysicsActor *const actor = (PhysicsActor *)actorHandle;
     int type;
@@ -82,11 +83,11 @@ __forceinline PhysicsActor *FinishCreateActor(unsigned int actorHandle, PhysicsO
 
 } // namespace Physics
 
-inline Physics::PhysicsCloth *Finalize(Physics::PhysicsCloth *c, Physics::ClothDesc *desc,
+inline Physics::PhysicsCloth *Finalize(Physics::PhysicsCloth *c, GraphicsStructures::ClothDescription *desc,
                                               ECBase::ECDynArray<Physics::PhysicsCloth *> *v)
 {
     Physics::PhysicsCloth *result = c;
-    c->Create(desc->meshRef);
+    c->Create(desc->unk68);
     v->push_back(c);
     return result;
 }
@@ -715,12 +716,11 @@ Physics::PhysicsActor *Physics::PhysicsObject::CreateActor(Physics::RigidBodyPro
 
 // From src/Physics/0x00839F10_Physics_PhysicsObject_CreateCloth.cpp
 // FUNCTION: 0x00839F10
-Physics::PhysicsCloth *Physics::PhysicsObject::CreateCloth(ClothDesc *desc, const ECBase::ECString *nodeName, Physics::MeshFootprint *meshData)
+Physics::PhysicsCloth *Physics::PhysicsObject::CreateCloth(GraphicsStructures::ClothDescription *desc, const ECBase::ECString *nodeName, Physics::MeshFootprint *meshData)
 {
     void *node = owner->FindSimulatableNodeByName(nodeName);
     PhysicsCloth *c = new PhysicsCloth(desc, meshData, this, node);
-    meshData = c;
-    return Finalize((PhysicsCloth *)meshData, desc, &cloths);
+    return Finalize(c, desc, &cloths);
 }
 
 // From src/Physics/0x00839FC0_Physics_PhysicsObject_GetActorNames.cpp
