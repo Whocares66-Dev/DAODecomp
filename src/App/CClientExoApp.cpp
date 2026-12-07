@@ -763,7 +763,7 @@ void CClientExoApp::UpdateSound(float dt)
                 pos.y = 0.0f;
                 pos.z = 0.0f;
             }
-            area->UpdateTriggersAtListener(&pos);
+            area->UpdateTriggersAtListener(&pos.x);
         }
     }
     GameModeController *gmc = gameModeController;

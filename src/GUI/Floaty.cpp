@@ -92,9 +92,9 @@ ECBase::ECDynArray<long> g_floatyBatchUpdateOffscreenYs(0);
 // FUNCTION: 0x0053CC40 SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::ExternalStorage,SmartData::ObserverNotification>::Get
 
 // FUNCTION: 0x00764500
-bool Vector3::NotEquals3(Vector3 *other)
+bool Vector3::NotEquals3(void *other)
 {
-    Vector3 *o = other;
+    Vector3 *o = static_cast<Vector3 *>(other);
     int eq;
     if (x == o->x && y == o->y && z == o->z)
         eq = 1;
@@ -227,10 +227,10 @@ DebugWorldSpaceTextFloaty::~DebugWorldSpaceTextFloaty()
 
 // From src/GUI/0x00764760_OffscreenIndicatorFloaty_OnSignalDamage.cpp
 // FUNCTION: 0x00764760
-void OffscreenIndicatorFloaty::OnSignalDamage(CCCreature *creature)
+void OffscreenIndicatorFloaty::OnSignalDamage(void *creature)
 {
     static float s_damageHighlightSeconds = 2.0f;
-    char cVar1 = creature->isHostile.Get();
+    char cVar1 = static_cast<CCCreature *>(creature)->isHostile.Get();
     if (cVar1 != 0)
     {
         this->secondsRemaining = s_damageHighlightSeconds;
@@ -723,6 +723,6 @@ void Floaty::SetIcon(const std::wstring *)
 {
 }
 
-void Floaty::OnSignalDamage(CCCreature *)
+void Floaty::OnSignalDamage(void *)
 {
 }

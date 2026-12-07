@@ -50,11 +50,11 @@ unsigned int SmartData::MemberIterator::GetKey()
 }
 
 // FUNCTION: 0x005C7E10
-SmartData::IAttribute *SmartData::MemberIterator::GetValue()
+void *SmartData::MemberIterator::GetValue()
 {
     if (current != 0)
     {
-        SmartData::IAttribute *v = current->GetValue();
+        void *v = current->GetValue();
         if (v != 0)
         {
             return v;

@@ -941,7 +941,7 @@ void CClientOptions::CopyTabFrom(CClientOptions *source, unsigned group)
             {
                 do
                 {
-                    SmartData::IAttribute *val = it.GetValue();
+                    SmartData::IAttribute *val = static_cast<SmartData::IAttribute *>(it.GetValue());
                     SmartData::SmartObject **slot = source->tabs.GetOrDefault(group);
                     void *name = it.GetName();
                     SmartData::IAttribute *sub = TabAttribute(*slot);
