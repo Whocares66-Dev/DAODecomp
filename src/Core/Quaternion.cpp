@@ -5,6 +5,7 @@
 // (tools/tu_restore.py).
 
 #include "PCH/CorePCH.h"
+#include "Math/MathEpsilon.h"
 
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 #define MAX(a, b) ((a) > (b) ? (a) : (b))

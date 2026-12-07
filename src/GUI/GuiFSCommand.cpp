@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GamePCH.h"
+#include "Math/MathEpsilon.h"
 #include "Math/Vector3f.h"
 #include "PlayMovieMessage.h"
 #include "MapWithDescriptor.h"

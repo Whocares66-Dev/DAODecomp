@@ -4,6 +4,7 @@
 // 0x00ACE920).
 
 #include "PCH/OnlinePCH.h"
+#include "Math/MathEpsilon.h"
 #include <limits>
 
 // File-scope math constants in .rdata (0x00AEBE68..0x00AEBE73) preceding ATL statreg pointers.

@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "PCH/AnimationPCH.h"
+#include "Math/MathEpsilon.h"
 #include "CAppearance.h"
 #include "CCCreature.h"
 #include "CClientExoApp.h"

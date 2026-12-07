@@ -1,6 +1,7 @@
 // Physics::PhysicsScene's source file: the object at 0x00820EA0..0x0082FF70 in
 // the exe, its functions in ascending exe address order.
 #include "PCH/PhysicsPCH.h"
+#include "Math/MathEpsilon.h"
 #ifndef WIN32
 #define WIN32
 #endif

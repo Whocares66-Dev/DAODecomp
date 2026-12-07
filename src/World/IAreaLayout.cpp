@@ -2,6 +2,8 @@
 // (tools/tu_restore.py).
 
 #include "PCH/WorldPCH.h"
+#include "Math/MathEpsilon.h"
+#include "Math/MathPi.h"
 #include "IAreaLayout.h"
 #include "EC/ChunkManager.h"
 #include "Gff4/ImageView.h"

@@ -1,4 +1,5 @@
 #include "PCH/AppPCH.h"
+#include "Math/MathEpsilon.h"
 #include "CClientOptions.h"
 #include "CameraRig.h"
 #include "AbilityChains.h"

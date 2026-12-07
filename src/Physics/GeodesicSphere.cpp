@@ -6,6 +6,7 @@
 // 3-vectors); +0x4 is the vertex count.
 
 #include "PCH/CorePCH.h"
+#include "Math/MathEpsilon.h"
 #include "GeodesicSphere.h"
 #include "ECBase/ECDynArray.h"
 #include "Math/Vector3.h"

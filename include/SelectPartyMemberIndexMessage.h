@@ -3,9 +3,6 @@
 class SelectPartyMemberIndexMessage : public Messages::GameMessage
 {
   public:
-    SelectPartyMemberIndexMessage() : Messages::GameMessage()
-    {
-    }
     static void *Create();
     virtual void *GetType();
     virtual void *Clone();

@@ -4,13 +4,6 @@
 class PerformPrimaryActionOnTargetUnderCursorMessage : public Messages::GameMessage
 {
   public:
-    PerformPrimaryActionOnTargetUnderCursorMessage()
-    {
-    }
-    PerformPrimaryActionOnTargetUnderCursorMessage(const PerformPrimaryActionOnTargetUnderCursorMessage &other)
-        : Messages::GameMessage(other)
-    {
-    }
     virtual void *GetName();
     virtual void vf1C(int, int);
     virtual void vf20(int, int, int, int);

@@ -4,6 +4,7 @@
 // 0x004EAC33 and 0x0073B0A0): COMDATs are emitted with the first object that uses them.
 
 #include <new>
+#include "Math/MathEpsilon.h"
 #include <cstddef>
 #include <cstring>
 #include <algorithm>

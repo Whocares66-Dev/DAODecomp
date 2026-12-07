@@ -2,6 +2,8 @@
 // (tools/tu_restore.py).
 
 #include "PCH/CorePCH.h"
+#include "Math/MathEpsilon.h"
+#include "Math/MathPi.h"
 #include "Endian.h"
 #include "Math/Float4.h"
 #include "Math/Vector3.h"

@@ -2,6 +2,8 @@
 // (tools/tu_restore.py).
 
 #include "GraphicsStructures/SpriteParticle.h"
+#include "Math/MathEpsilon.h"
+#include "Math/MathPi.h"
 #include "GraphicsStructures/EmitterParameters.h"
 #include "GraphicsStructures/EmitterUpdateTask.h"
 #include "Math/Vector3f.h"

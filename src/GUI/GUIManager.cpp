@@ -1,4 +1,6 @@
 #include "PCH/GUIPCH.h"
+#include "Math/MathEpsilon.h"
+#include "Math/MathPi.h"
 #include <limits>
 #include "GUI/GUIManager.h"
 #include "Eclipse/IGraphicsInternal.h"

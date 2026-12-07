@@ -3,6 +3,8 @@
 
 #include "PCH/GamePCH.h"
 #include "CameraRig.h"
+#include "Math/MathEpsilon.h"
+#include "Math/MathPi.h"
 #include "Angle.h"
 #include "CameraControllerExplore.h"
 #include "CameraRigShake.h"
@@ -47,7 +49,6 @@ extern const float DAT_00AE2E00;
 // External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
 extern const float kCameraRigSubstepSeconds = 0.015f; // 0x00B107E8
 const float CameraRig::s_defaultLimits[4] = {3.1241369247436523f, 0.017453279346227646f, 10.0f, 5.0f};
-extern const float kCameraRigPi = 3.1415927f; // 0x00B10800
 extern const float kCameraRigZero = 0.0f;     // 0x00B10804
 
 static __forceinline float ZeroRawPos(float *raw)
@@ -608,7 +609,7 @@ bool CameraRig::UpdateOrbit(float dt, CameraRigBehaviour *record)
     __m128 oldPosition = _mm_add_ps(_mm_load_ps(&offset->x), origin);
     float target = record->fromValue;
     float difference = (float)fabs(zoom - target);
-    if (!(difference < 0.000001f) && !snapZoom)
+    if (!(difference < Math::EPSILON) && !snapZoom)
     {
         float accel = s_zoomEaseAcceleration * difference * dt;
         float speed = ORBIT_MIN(record->toValue + accel, s_zoomEaseMaxSpeed);
@@ -854,7 +855,7 @@ void CameraRig::ApplyPullInHit(const Math::Vector4f *hitPosition, float dt)
         _mm_sub_ps(_mm_add_ps(*(__m128 *)&vectors.delta, *(__m128 *)&rawPosition), *(__m128 *)&finalPosition);
     float distanceSquared =
         vectors.delta.x * vectors.delta.x + vectors.delta.y * vectors.delta.y + vectors.delta.z * vectors.delta.z;
-    if (distanceSquared > 9.999999974752427e-07f)
+    if (distanceSquared > Math::EPSILON)
     {
         Vector3::Normalized((Vector3 *)&vectors.offset, (Vector3 *)&vectors.delta);
         orientation.GetYAxis((Vector3 *)&vectors.delta);
@@ -865,7 +866,7 @@ void CameraRig::ApplyPullInHit(const Math::Vector4f *hitPosition, float dt)
             return;
         }
     }
-    if (fabs(wantedDistance - pullIn) > 9.999999974752427e-07f && pullIn < wantedDistance)
+    if (fabs(wantedDistance - pullIn) > Math::EPSILON && pullIn < wantedDistance)
     {
         volatile float step = s_pullInRate * dt;
         double nextDistance = pullIn + step;
@@ -899,7 +900,7 @@ void CameraRig::ReleasePullIn(float dt)
         return;
     }
 
-    if (pullIn > 1e-6f)
+    if (pullIn > Math::EPSILON)
     {
         float local78 = pullInReleaseSpeed < s_releaseSpeedMax ? pullInReleaseSpeed : s_releaseSpeedMax;
         local78 = pullIn - local78 * dt;
@@ -1215,7 +1216,7 @@ void CameraRig::SetPosition(const Math::Vector4f *p, float seconds, int easeKind
     *(__m128 *)&diff = _mm_sub_ps(*(const __m128 *)p, *(__m128 *)&finalPosition);
     Math::Vector4f pos;
     *(__m128 *)&pos = *(const __m128 *)p;
-    if (seconds == 0.0f || sqrtf((diff.x * diff.x + diff.y * diff.y) + diff.z * diff.z) < 1e-6f)
+    if (seconds == 0.0f || sqrtf((diff.x * diff.x + diff.y * diff.y) + diff.z * diff.z) < Math::EPSILON)
     {
         *(__m128 *)&finalPosition = *(__m128 *)&pos;
         return;

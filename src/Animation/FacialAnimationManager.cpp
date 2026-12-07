@@ -2,6 +2,8 @@
 // (tools/tu_restore.py).
 
 #include "PCH/AnimationPCH.h"
+#include "Math/MathEpsilon.h"
+#include "Math/MathPi.h"
 #include <limits>
 #include "FacialAnimation/FacialAnimationManager.h"
 #include "FacialAnimation/FacialAnimationPlayer.h"

@@ -2,10 +2,8 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GamePCH.h"
+#include "Math/MathEpsilon.h"
 
-// File-scope epsilon constant in .rdata (0x00B1FCDC) immediately following SlotItemLocation's vftable.
-// External linkage keeps the non-COMDAT .rdata constant intact as in DAOrigins.exe.
-extern const float kEquipmentEpsilon = 1e-06f; // 0x00B1FCDC
 #include "Equipment.h"
 #include "CClientOptions.h"
 #include "Gff4/BlockRef.h"

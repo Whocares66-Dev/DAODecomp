@@ -5,6 +5,7 @@
 #define FADE_MIN(x) ((x) < 1.0f ? (x) : 1.0f)
 #define NOMINMAX
 #include "CCObject.h"
+#include "Math/MathEpsilon.h"
 #include "CCParty.h"
 #include "CreatureAbilities.h"
 #include "CodexEntry.h"
@@ -1651,7 +1652,7 @@ unsigned char CCObject::OnAnimEventBlendStart(void *eventRecord)
             break;
         return OnAnimEventAnimationDone(eventRecord);
     } while (false);
-    animBase->SetWeightById(animId, 1e-6f, 3.0f, 0);
+    animBase->SetWeightById(animId, Math::EPSILON, 3.0f, 0);
     return 1;
 }
 

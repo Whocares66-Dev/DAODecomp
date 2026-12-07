@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "PCH/AIPCH.h"
+#include "Math/MathEpsilon.h"
 #include "AIMaster.h"
 #include "AIMaster/LevelList.h"
 #include "AIEventList.h"

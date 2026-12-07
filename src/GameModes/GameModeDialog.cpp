@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GamePCH.h"
+#include "Math/MathEpsilon.h"
 #include "Gff4/FlatFile.h"
 
 bool IsLogSuppressed();
@@ -306,7 +307,7 @@ void Quaternion::Normalize()
     {
         fVar1 += p[i] * p[i];
     }
-    if (fVar1 < 1e-06f)
+    if (fVar1 < Math::EPSILON)
     {
         x = 0.0f;
         y = 0.0f;

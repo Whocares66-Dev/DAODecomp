@@ -1,4 +1,5 @@
 #include "PCH/CorePCH.h"
+#include "Math/MathEpsilon.h"
 #include "CGameEffect.h"
 #include "CRules.h"
 #include "Gff4/RootedFile.h"

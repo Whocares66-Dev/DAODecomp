@@ -2,6 +2,8 @@
 // (tools/tu_restore.py).
 
 #include "PCH/CorePCH.h"
+#include "Math/MathEpsilon.h"
+#include "Math/MathPi.h"
 #include "MapWithDescriptor.h"
 #include "ECInput/RawInputWin32.h"
 #include "CClientOptions.h"

@@ -2,6 +2,8 @@
 // (tools/tu_restore.py).
 
 #include "PCH/AudioPCH.h"
+#include "Math/MathEpsilon.h"
+#include "Math/MathPi.h"
 #ifndef WIN32
 #define WIN32
 #endif
@@ -3432,10 +3434,6 @@ void SoundManager::Update(int mode, float dt)
     }
 }
 
-// File-scope math constants in .rdata (0x00AFEB94..0x00AFEB9B) preceding SoundManager::s_listenerBalance.
-// External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
-extern const float kSoundManagerEpsilon = 0.000001f; // 0x00AFEB94
-extern const float kSoundManagerPi = 3.1415927f;     // 0x00AFEB98
 
 const float SoundManager::s_listenerBalance = 0.17f;
 
