@@ -491,7 +491,7 @@ template <> void FxArray<FxClass *>::PushBack(FxClass *const &value)
         FxClass **old = data;
         data = temp.data;
         unsigned oldCapacity = capacity;
-        (unsigned &)capacity = temp.capacity;
+        capacity = temp.capacity;
         (volatile unsigned &)count = temp.count + 1;
         FxFree(old, oldCapacity * 4);
     }
@@ -748,10 +748,10 @@ template <> void FxArray<FxArchive::NameEntry>::PushBack(const FxArchive::NameEn
         }
         ConstructArchiveNameEntry(&tmp.data[tmp.count], value);
         FxArchive::NameEntry *p = data;
-        (FxArchive::NameEntry *&)data = tmp.data;
+        data = tmp.data;
         (FxArchive::NameEntry *volatile &)tmp.data = p;
         unsigned c = capacity;
-        (unsigned &)capacity = n;
+        capacity = n;
         (unsigned volatile &)tmp.capacity = c;
         unsigned s = count;
         count = tmp.count + 1;
@@ -769,7 +769,7 @@ template <> FxArchive &FxArray<FxArchive::NameEntry>::Serialize(FxArchive &strea
 {
     FxArchive *archive = &stream;
     VersionSlot i;
-    unsigned version = (unsigned &)archive->version;
+    unsigned version = archive->version;
     if (version < 0x6a4 && (archive->mode == 0 || archive->mode == 1))
     {
         i.raw = 0;
@@ -1028,7 +1028,7 @@ void FxArchive::ClassVersions::Clear()
     for (unsigned int i = 0; i < 128; ++i)
     {
         FxArray<ClassVersion> &bucket = buckets[i];
-        ClassVersion *data = (ClassVersion *&)bucket.data;
+        ClassVersion *data = bucket.data;
         (ClassVersion *volatile &)bucket.data = 0;
         unsigned int capacity = (volatile unsigned int &)bucket.capacity;
         (volatile unsigned int &)bucket.capacity = 0;
@@ -1265,16 +1265,16 @@ void FUN_00A0FDB0(bool destroy)
         for (unsigned i = 0; i < count; ++i)
         {
             FxArchive *p;
-            if (a && (p = ((FxArchive * *&)a->data)[i]) != 0)
+            if (a && (p = (a->data)[i]) != 0)
             {
                 p->DiscardObjects(destroy);
                 p->Close();
                 OC3Ent::Face::FxFree(p, sizeof(*p));
-                ((FxArchive * *&)g_fxArchiveRegistry->data)[i] = 0;
+                (g_fxArchiveRegistry->data)[i] = 0;
                 a = g_fxArchiveRegistry;
             }
         }
-        FxArchive **p = (FxArchive * *&)a->data;
+        FxArchive **p = a->data;
         (FxArchive * *volatile &)a->data = 0;
         unsigned n = (volatile unsigned int &)a->capacity;
         a->capacity = 0;

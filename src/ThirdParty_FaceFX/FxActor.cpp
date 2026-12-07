@@ -471,7 +471,7 @@ bool FxActor::RemoveActor(FxActor *actor)
         FxList<FxActor *>::Iterator found = actorList->Find(actor);
         FxList<FxActor *> *list = actorList;
         list->End();
-        FxList<FxActor *>::Iterator it((FxListNode<FxActor *> *&)found.node);
+        FxList<FxActor *>::Iterator it(found.node);
         if (it.node != list->head)
         {
             if (deleteRemovedActors)

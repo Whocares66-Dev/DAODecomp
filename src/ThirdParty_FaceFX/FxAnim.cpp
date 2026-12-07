@@ -418,8 +418,8 @@ template <> void FxArray<unsigned>::PushBack(const unsigned &value)
         unsigned *old = data;
         data = storage;
         unsigned oldCapacity = capacity;
-        (unsigned &)capacity = temp.capacity;
-        (unsigned &)count = temp.count + 1;
+        capacity = temp.capacity;
+        count = temp.count + 1;
         FxFree(old, oldCapacity * 4);
     }
     else

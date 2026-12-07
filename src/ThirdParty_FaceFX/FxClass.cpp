@@ -120,7 +120,7 @@ void FUN_00A0DD80()
             *slot = 0;
         }
         FxArray<FxClass *> *array = g_fxClassRegistry;
-        FxClass **data = (FxClass * *&)array->data;
+        FxClass **data = array->data;
         (FxClass * *volatile &)array->data = 0;
         unsigned int capacity = (volatile unsigned int &)array->capacity;
         array->capacity = 0;
