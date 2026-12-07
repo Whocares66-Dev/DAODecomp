@@ -516,10 +516,9 @@ Gff4::BlockRef *Gff4::BlockRef::GetStructListField(BlockRef *out, unsigned int i
             return out;
         }
     }
-    Gff4::BlockRef *o = (Gff4::BlockRef *)out;
-    o->block = 0;
-    o->blockOffset = 0;
-    o->offset = 0;
+    out->block = 0;
+    out->blockOffset = 0;
+    out->offset = 0;
     return out;
 }
 
@@ -1097,19 +1096,18 @@ unsigned int Gff4::BlockRef::GetListCount()
 }
 
 // FUNCTION: 0x004DB2E0
-void *Gff4::BlockRef::GetStructListElement(void *out, unsigned int index)
+Gff4::BlockRef *Gff4::BlockRef::GetStructListElement(BlockRef *out, unsigned int index)
 {
     Block *volatile child = 0;
     if (block->FindChild(blockOffset, (Block **)&child))
     {
         int size = block->file->GetTypeSizeFwd(TypeWord(offset));
-        SetStructListRef(static_cast<BlockRef *>(out), child, size * index + 4, offset & 0xbfffffff);
+        SetStructListRef(out, child, size * index + 4, offset & 0xbfffffff);
         return out;
     }
-    Gff4::BlockRef *o = (Gff4::BlockRef *)out;
-    o->block = 0;
-    o->blockOffset = 0;
-    o->offset = 0;
+    out->block = 0;
+    out->blockOffset = 0;
+    out->offset = 0;
     return out;
 }
 

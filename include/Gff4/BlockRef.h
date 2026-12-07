@@ -135,7 +135,7 @@ class BlockRef
     void ResizeList(unsigned int count);                         // 0x004DD730
     bool RemoveListElement(unsigned int index);                  // 0x004DD810
     void *AppendStructListElement(void *outRef);                 // 0x004DD910
-    void *GetStructListElement(void *out, unsigned int index);   // 0x004DB2E0
+    BlockRef *GetStructListElement(BlockRef *out, unsigned int index); // 0x004DB2E0
     void *GetGenericListElement(void *out, unsigned int index);  // 0x004DA1C0
     RefOut GetGenericListElement(unsigned int index);            // 0x004DA1C0
     void SetListUInt8(unsigned int index, unsigned char *value); // 0x004782F0
