@@ -1229,7 +1229,7 @@ Vector3 *CSSubActionHandler::PlainApproachGoal(Vector3 *out, CCArea *area, CCCre
         } neg;
     } vectors;
     AlignedVec4 d;
-    *(__m128 *)&d = _mm_sub_ps(*(__m128 *)&creature->position, *(__m128 *)pl);
+    *(__m128 *)&d = _mm_sub_ps(creature->position.v, *(__m128 *)pl);
     CCCreature *c = creature;
     d.z = 0.0;
     Vector3::Normalized((Vector3 *)&vectors.n, (const Vector3 *)&d);
@@ -1609,7 +1609,7 @@ int CSSubActionHandler::JumpToObject(SubAction *subAction, CCObject *owner)
         {
         default:
             rhs = *(__m128 *)Vector3::Scale3(&v.scaleDefault, (float *)&target->orientation, creature->PersonalSpace());
-            lhs = *(__m128 *)&target->position;
+            lhs = target->position.v;
             normalOut = &v.normalDefault;
             _ReadWriteBarrier();
             posValue = _mm_add_ps(lhs, rhs);
@@ -1618,13 +1618,13 @@ int CSSubActionHandler::JumpToObject(SubAction *subAction, CCObject *owner)
             fv = *(__m128 *)Vector3::Normalized((Vector3 *)normalOut, (const Vector3 *)&v.d);
             goto StoreLocation;
         case 13:
-            *(__m128 *)&v.pos = *(__m128 *)&target->position;
-            fv = *(__m128 *)&target->orientation;
+            *(__m128 *)&v.pos = target->position.v;
+            fv = target->orientation.v;
             goto StoreLocation;
         case 10: {
             CCPlaceable *pl = target->AsPlaceable();
             *(__m128 *)&v.pos = *(__m128 *)pl->GetNearestPointInList(&v.nearest, &pl->position);
-            *(__m128 *)&v.d = _mm_sub_ps(*(__m128 *)&pl->position, *(__m128 *)&v.pos);
+            *(__m128 *)&v.d = _mm_sub_ps(pl->position.v, *(__m128 *)&v.pos);
             void *normalized = Vector3::Normalized((Vector3 *)&v.normalPlaceable, (const Vector3 *)&v.d);
             fv = *(__m128 *)normalized;
         }
@@ -1634,7 +1634,7 @@ int CSSubActionHandler::JumpToObject(SubAction *subAction, CCObject *owner)
             if (pc && pc->IsControlled() && creature->InPartyByte())
             {
                 creature->PlaceInPartyFormation(pc, (float *)&v.pos);
-                fv = *(__m128 *)&creature->orientation;
+                fv = creature->orientation.v;
                 goto StoreLocation;
             }
             float angle = (float)RandomSymmetric(0x168) * 0.017453279346227646;
@@ -1643,7 +1643,7 @@ int CSSubActionHandler::JumpToObject(SubAction *subAction, CCObject *owner)
             float ts = target->PersonalSpace();
             float s = creature->PersonalSpace() + ts;
             lhs = *(__m128 *)Vector3::Scale3(&v.scaleCreature, &v.d.x, s);
-            rhs = *(__m128 *)&target->position;
+            rhs = target->position.v;
             normalOut = &v.normalCreature;
         }
         }
@@ -1738,7 +1738,7 @@ int CSSubActionHandler::JumpToLocation(SubAction *subAction, CCObject *owner)
             CCCreature *controlled = g_clientExoApp->GetControlledCreature();
             if (controlled != 0)
             {
-                *(__m128 *)&v.d = _mm_sub_ps(*(__m128 *)&v.a0, *(__m128 *)&controlled->position);
+                *(__m128 *)&v.d = _mm_sub_ps(*(__m128 *)&v.a0, controlled->position.v);
                 if (Vector3::LengthSquared2D((float *)&v.d) < 0.01f)
                 {
                     c->PlaceInPartyFormation(controlled, (float *)&v.a0);

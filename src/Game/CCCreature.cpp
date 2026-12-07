@@ -5957,7 +5957,7 @@ int CCCreature::PathBlocker()
             if (pl != 0)
             {
                 __declspec(align(16)) Math::Vector4f diff;
-                *(__m128 *)&diff = _mm_sub_ps(*(__m128 *)&pos, *(__m128 *)&pl->position);
+                *(__m128 *)&diff = _mm_sub_ps(*(__m128 *)&pos, pl->position.v);
                 float dsq = (diff.y * diff.y + diff.x * diff.x) + diff.z * diff.z;
                 if (dsq <= s_blockerDistanceSquared)
                 {
@@ -6092,7 +6092,7 @@ bool CCCreature::IsWithinCombatApproachRange(unsigned int *outId, const Math::Ve
                                 __declspec(align(16)) Math::Vector4f a;
                                 *(__m128 *)&diff =
                                     _mm_sub_ps(*(__m128 *)static_cast<const Math::Vector4f *volatile &>(tpos),
-                                               *(__m128 *)&this->position);
+                                               this->position.v);
                                 Vector3::Normalized((Vector3 *)&a, (const Vector3 *)&diff);
                                 __m128 origin = _mm_load_ps(&this->position.x);
                                 __m128 current = _mm_load_ps(&tp.x);
@@ -10801,7 +10801,7 @@ void CCCreature::UpdateController(float dt, const Math::Vector4f *pos)
             return;
         }
         {
-            *(__m128 *)&work.diff = _mm_sub_ps(*(const __m128 *)pos, *(const __m128 *)&position);
+            *(__m128 *)&work.diff = _mm_sub_ps(*(const __m128 *)pos, position.v);
             work.diff.z = 0.0f;
             RefreshGroundCache();
             work.gv.x = groundVector.x;
