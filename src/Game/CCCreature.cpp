@@ -8249,7 +8249,8 @@ bool CCCreature::MeetsItemRequirement(CCItem *item, int index)
     return result;
 }
 
-// Defined out of line in src/Core/ECDynArray.cpp (0x005E06A0).
+// Defined out of line in src/App/CClientOptions.cpp (0x005E06A0).
+template <> void *ECBase::ECDynArray<SmartData::Attribute<int> >::At(unsigned int);
 
 // FUNCTION: 0x006ACF60
 bool CCCreature::MeetsItemPropertyCondition(CCItem *item, unsigned int propertyIndex)
