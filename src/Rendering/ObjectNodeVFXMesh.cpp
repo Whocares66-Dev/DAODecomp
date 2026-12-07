@@ -67,12 +67,6 @@ namespace GraphicsStructures
 unsigned int __cdecl GetVertexStride(VertexElement *elements);
 
 } // namespace GraphicsStructures
-// Externally defined specializations (reduces redundant COMDATs and fixes COFF wave order).
-template <> GraphicsStructures::Mesh *Multithreading::SynchSafePointer<GraphicsStructures::Mesh>::Get();
-template <>
-GraphicsStructures::ObjectBlueprint *Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint>::Get();
-template <> Graphics::MaterialObject *Multithreading::SynchSafePointer<Graphics::MaterialObject>::Get();
-template <> Graphics::Material *Multithreading::SynchSafePointer<Graphics::Material>::Get();
 
 // 0x005C91F0: ECDynArray<T>::Begin (null when empty, else the first element),
 // out of line and folded across element types; UpdateBonePalette calls it.

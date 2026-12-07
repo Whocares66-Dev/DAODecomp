@@ -21,7 +21,7 @@ template <> __forceinline VoidPtrStringHashTraits::_Hmap_traits(const key_compar
 {
 }
 
-template __declspec(noinline) StringMap<void *, ECBase::ECString>::Map::iterator StringMap<
+template StringMap<void *, ECBase::ECString>::Map::iterator StringMap<
     void *, ECBase::ECString>::Map::_Mybase::lower_bound(const ECBase::ECString &);
 
 #pragma intrinsic(_ReadWriteBarrier)
@@ -371,7 +371,6 @@ void GuiMovie::DeliverTokens(bool force)
         unsigned start = 0;
         unsigned total;
         total = pendingTokenIds.size();
-        _ReadWriteBarrier();
         while (total - start > 0)
         {
             unsigned count = total - start;
@@ -657,7 +656,7 @@ GPtr<GFxMovieView> GuiMovie::GetMovieView()
 const char GuiMovie::s_fscRetvalPath[] = "_root.fsc_retval";
 
 template <>
-inline __declspec(noinline) void *&stdext::hash_map<ECBase::ECString, void *>::operator[](
+inline void *&stdext::hash_map<ECBase::ECString, void *>::operator[](
     const ECBase::ECString &_Keyval)
 {
     iterator _Where = this->lower_bound(_Keyval);
@@ -676,4 +675,4 @@ class FxAnimSet;
 
 typedef StringMap<OC3Ent::Face::FxAnimSet *, ECBase::ECString>::Map AnimSetKeyMap;
 
-template __declspec(noinline) AnimSetKeyMap::size_type AnimSetKeyMap::_Mybase::erase(const ECBase::ECString &);
+template AnimSetKeyMap::size_type AnimSetKeyMap::_Mybase::erase(const ECBase::ECString &);

@@ -16,6 +16,9 @@
 #include "RimUnloadedMessage.h"
 #include "CClientOptions.h"
 
+unsigned int RimLoadedMessage::GetType::s_guard;
+unsigned int RimUnloadedMessage::GetType::s_guard;
+
 Messages::ClassInfo CTlkTable::s_classInfo = {-1, 0};
 
 extern CClientOptions *g_ClientOptions;

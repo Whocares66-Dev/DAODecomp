@@ -273,7 +273,6 @@ struct __declspec(align(16)) MatrixStorage
 
 // Out of line in the exe for this element (0x004F8DC0), defined after
 // ProvideVector4Parameter, its caller.
-template <> void *ECBase::ECDynArray<Graphics::IAnimatableNode *>::At(unsigned int n);
 
 // Device state ids returned by Graphics::ParseDeviceStateName.
 enum DeviceStateId

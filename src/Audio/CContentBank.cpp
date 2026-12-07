@@ -11,7 +11,7 @@ typedef Map<int, ECBase::ECDynArray<int> *>::Tree OwnedVectorTree;
 
 typedef Map<int, int>::Tree IntTree;
 
-template __declspec(noinline) OwnedVectorTree::iterator OwnedVectorTree::_Mybase::erase(iterator, iterator);
+template OwnedVectorTree::iterator OwnedVectorTree::_Mybase::erase(iterator, iterator);
 
 template __declspec(noinline) void OwnedVectorTree::_Mybase::_Erase(_Nodeptr);
 

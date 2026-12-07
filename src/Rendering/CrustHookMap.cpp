@@ -88,7 +88,6 @@ bool GraphicsStructures::CrustHookMap::AttachObject(Object *childObject)
         if (otherNodes && nodes)
         {
             key = nodes->size();
-            _ReadWriteBarrier();
             for (unsigned int j = 0; j < key; ++j)
             {
                 ObjectNodeCrust *local = (*nodes)[j];
@@ -152,7 +151,7 @@ GraphicsStructures::CrustHookMap::~CrustHookMap()
 
 typedef NodeMap::_Mybase NodeTree;
 
-template __declspec(noinline) void NodeTree::_Erase(NodeTree::_Nodeptr);
+template void NodeTree::_Erase(NodeTree::_Nodeptr);
 
 // From src/Rendering/0x00563450_GraphicsStructures_CrustHookMap_AddNode.cpp
 // FUNCTION: 0x00563450
@@ -168,7 +167,7 @@ void GraphicsStructures::CrustHookMap::AddNode(void *node)
     nodes->push_back(reinterpret_cast<ObjectNodeCrust *&>(node));
 }
 
-template <> inline __declspec(noinline) void GraphicsStructures::CrustHookMap::Hooks::ClearMapOfOwnedVectors()
+template <> inline void GraphicsStructures::CrustHookMap::Hooks::ClearMapOfOwnedVectors()
 {
     for (Tree::iterator it = entries.begin(); it != entries.end(); ++it)
     {

@@ -407,7 +407,7 @@ Graphics::Batch *__cdecl CreateSphereDeviceMesh(const Math::Vector4f *centre, fl
 }
 
 // FUNCTION: 0x00556A40
-Graphics::Batch *__cdecl CreateBoxDeviceMesh(void *volatile corner0, void *corner1)
+Graphics::Batch *__cdecl CreateBoxDeviceMesh(void *corner0, void *corner1)
 {
     static float s_corners[24];
     static int s_guard;

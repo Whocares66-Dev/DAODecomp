@@ -22,7 +22,6 @@ bool g_scaleformVertexCacheEnabled;
 template __declspec(noinline) ECBase::PoolCharString &ECBase::PoolCharString::assign(const char *,
                                                                                      ECBase::PoolCharString::size_type);
 
-template <> void *Multithreading::SynchSafePointer<void>::Get();
 
 // From src/GUI/0x00A1FA00_Renderer_ScaleformRenderer_BeginFrame.cpp
 // FUNCTION: 0x00A1FA00

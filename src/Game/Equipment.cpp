@@ -114,9 +114,7 @@ static __forceinline const unsigned int &CurrentSlot(const SlotSearch &current, 
     return current.valid ? current.it->first : owner->slots.key;
 }
 
-template __declspec(noinline) SlotTree::iterator SlotTree::erase(SlotTree::iterator, SlotTree::iterator);
 
-template <> void ECBase::ECDynArray<void *>::RemoveValue(void *const &value) throw();
 
 template <class T> static __forceinline void RemoveRegistryValue(const T &value) throw()
 {

@@ -21,17 +21,15 @@ static __forceinline ECBase::ECDynArray<CGameEffect *> &EffectArray(EffectList *
 
 #include "EffectsHolder.h"
 #include <intrin.h>
-#pragma intrinsic(_ReadWriteBarrier)
 #include "Gff4/TypeWord.h"
 #include "Gff4/Template.h"
 #include "EffectsManager.h"
 #include <stddef.h>
 
-template __declspec(noinline) bool std::vector<void *>::empty() const;
 
 static __forceinline EffectMatcher DefaultEffectMatcher()
 {
-    volatile EffectMatcher m;
+    EffectMatcher m;
     return const_cast<const EffectMatcher &>(m);
 }
 
@@ -41,7 +39,7 @@ template <> EffectMatcher ECBase::ECDynArray<EffectMatcher>::s_default = Default
 class EffectIndices : public std::vector<unsigned>
 {
   public:
-    __forceinline unsigned &operator[](unsigned i)
+    unsigned &operator[](unsigned i)
     {
         unsigned count = _Myfirst ? unsigned(_Mylast - _Myfirst) : 0;
         if (i < count)
@@ -55,7 +53,7 @@ class EffectIndices : public std::vector<unsigned>
 class MatcherPattern : public EffectMatcherVector
 {
   public:
-    __forceinline MatcherPattern(EffectMatcher &m, void *f, int a, bool b) : EffectMatcherVector(0)
+    MatcherPattern(EffectMatcher &m, void *f, int a, bool b) : EffectMatcherVector(0)
     {
         m.fn = f;
         m.arg = a;

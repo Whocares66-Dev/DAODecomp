@@ -17,7 +17,6 @@
 #include "CCParty.h"
 #include "ItemIteratorHandle.h"
 
-template <> bool ECBase::ECDynArray<SmartData::Attribute<int> >::Contains(const SmartData::Attribute<int> &);
 
 extern CClientOptions *g_ClientOptions;
 

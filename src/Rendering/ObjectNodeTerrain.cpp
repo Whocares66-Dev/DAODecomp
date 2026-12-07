@@ -37,7 +37,6 @@
 #include "ResourceHandle.h"
 #include <new>
 
-template <> GraphicsStructures::Mesh *Multithreading::SynchSafePointer<GraphicsStructures::Mesh>::Get();
 
 int g_terrainMaskTextureCounter;
 

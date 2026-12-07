@@ -178,6 +178,47 @@ def facts(address):
 _SRC_FILES = {}
 
 
+UNITY_MARK = b"// UNITY-FRAGMENT of "
+
+
+def unity_owner(path):
+    """The unit a source fragment belongs to (its first line `// UNITY-FRAGMENT of src/Dir/Unit.cpp`), else None.
+    A fragment is part of one translation unit: the unit #includes it where its functions belong in the original
+    object's emission order. It is never compiled alone."""
+    try:
+        with open(path, "rb") as f:
+            head = f.read(200)
+    except OSError:
+        return None
+    if not head.startswith(UNITY_MARK):
+        return None
+    name = head[len(UNITY_MARK) :].splitlines()[0].strip().decode("utf-8", "replace")
+    return (REPO / name).resolve()
+
+
+def unity_expand(src):
+    """(lines, origin, files): the unit's text with every `#include "fragment"` replaced by the fragment's lines.
+    origin[i] is (resolved file, 1-based line there) of expanded line i; files is the set of fragment files."""
+    lines, origin, files = [], [], set()
+
+    def walk(p):
+        p = Path(p).resolve()
+        text = p.read_text(encoding="utf-8", errors="replace").splitlines()
+        for n, line in enumerate(text, 1):
+            m = re.match(r'^[ 	]*#[ 	]*include[ 	]*"([^"]+)"', line)
+            if m:
+                q = (p.parent / m.group(1)).resolve()
+                if q.is_file() and unity_owner(q) is not None:
+                    files.add(q)
+                    walk(q)
+                    continue
+            lines.append(line)
+            origin.append((p, n))
+
+    walk(src)
+    return lines, origin, files
+
+
 def src_files(pattern=".cpp"):
     """Every src/ file ending in pattern, recursively, sorted like sorted(Path.rglob()): os.scandir, which on Windows
     lists a directory's entries in one call (2026-11-20: three pathlib rglobs of ~21,000 files were half a packet)."""

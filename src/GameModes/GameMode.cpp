@@ -30,6 +30,9 @@
 #include "GUI/DragonAgeGUISystem.h"
 #include "TutorialControl.h"
 
+unsigned int NextPageMessage::GetType::s_guard;
+unsigned int PrevPageMessage::GetType::s_guard;
+
 Messages::ClassInfo GameMode::s_classInfo = {-1, 0};
 
 #undef GameModeData

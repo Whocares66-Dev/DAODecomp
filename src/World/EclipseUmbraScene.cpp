@@ -42,8 +42,6 @@ template __declspec(noinline) bool std::vector<Graphics::IRenderableNode *>::emp
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
-extern const double DAT_00AE7D48;
-
 unsigned char g_rendererSceneEnabled = 1;
 
 float g_cutoffFade = 1.0f;
@@ -433,7 +431,7 @@ void EclipseUmbraScene::UpdateUmbraCamera(ICameraInternal *cam)
         camera->setCameraToCellMatrix(reinterpret_cast<const Umbra::Matrix4x4 &>(inverse));
     }
     float nearPlane = cam->GetNear() < 9.999999747378752e-05 ? 0.0001f : cam->GetNear();
-    float farPlane = cam->GetFar() < DAT_00AE7D48 ? 10.0f : cam->GetFar();
+    float farPlane = 10.0 > cam->GetFar() ? 10.0f : cam->GetFar();
     float width = ProjectionSpan(cam->GetProjectionMatrix(), nearPlane, &Math::Matrix4x4f::m00);
     float height = ProjectionSpan(cam->GetProjectionMatrix(), nearPlane, &Math::Matrix4x4f::m11);
     Umbra::Frustum frustum;

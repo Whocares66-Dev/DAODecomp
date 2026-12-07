@@ -15,10 +15,6 @@
 #include "StoreChangedMessage.h"
 #include "PartyBackpackChangedMessage.h"
 
-// Defined in src/Game/CCCreatureTextHelpers.cpp (folds with 0x006BFB00).
-template <>
-ECBase::ECString SmartData::Attribute<FilteredGroupedItemView *, SmartData::IndexedPointerMemberLookup>::GetText();
-
 #undef GetObject // Keep the engine method name after windows.h.
 
 Messages::ClassInfo PartyBackpackChangedMessage::s_classInfo = {-1, 0};
@@ -78,11 +74,6 @@ typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIStore, SetBackpa
 template <> inline SetBackpackSortMessageHandler::MemberFunctionMessageHandler()
 {
     SetHandlerFn(&GUI::GUIStore::HandleMessage_SetBackpackSortMessage);
-}
-
-template <> inline __declspec(noinline) FilteredGroupedItemView **GUI::GUIStore::ItemViewAttribute::GetValueAddress()
-{
-    return &value;
 }
 
 // FUNCTION: 0x00729030
@@ -210,14 +201,14 @@ template <> void *SmartData::PointerArrayMemberIteratorImpl<FilteredGroupedItemV
 
 // FUNCTION: 0x00729440
 template <>
-inline __declspec(noinline) SmartData::Attribute<FilteredGroupedItemView *,
+inline SmartData::Attribute<FilteredGroupedItemView *,
                                                  SmartData::IndexedPointerMemberLookup>::~Attribute()
 {
 }
 
 // FUNCTION: 0x007294A0
 template <>
-inline __declspec(noinline) bool SmartData::Attribute<
+inline bool SmartData::Attribute<
     FilteredGroupedItemView *, SmartData::IndexedPointerMemberLookup>::HasMember(unsigned int key)
 {
     FilteredGroupedItemView *view = Get();
@@ -229,7 +220,7 @@ inline __declspec(noinline) bool SmartData::Attribute<
 
 // FUNCTION: 0x007294C0
 template <>
-inline __declspec(noinline) int SmartData::Attribute<FilteredGroupedItemView *,
+inline int SmartData::Attribute<FilteredGroupedItemView *,
                                                      SmartData::IndexedPointerMemberLookup>::GetMemberCount()
 {
     if (value != 0)
@@ -386,7 +377,7 @@ bool GUI::GUIStore::HandleMessage_SetBackpackSortMessage(const ::SetBackpackSort
 
 // FUNCTION: 0x00729AC0
 template <>
-inline __declspec(noinline) void *SmartData::Attribute<
+inline void *SmartData::Attribute<
     FilteredGroupedItemView *, SmartData::IndexedPointerMemberLookup>::FindMember(unsigned int key)
 {
     FilteredGroupedItemView *view = *GetValueAddress();
@@ -402,7 +393,7 @@ inline __declspec(noinline) void *SmartData::Attribute<
 
 // FUNCTION: 0x00729AF0
 template <>
-inline __declspec(noinline) void *SmartData::Attribute<
+inline void *SmartData::Attribute<
     FilteredGroupedItemView *, SmartData::IndexedPointerMemberLookup>::GetMemberName(unsigned int id)
 {
     return SmartData::IndexedPointerMemberLookup<FilteredGroupedItemView *>::GetMemberName(Get(), id);
@@ -410,7 +401,7 @@ inline __declspec(noinline) void *SmartData::Attribute<
 
 // FUNCTION: 0x00729B10
 template <>
-inline __declspec(noinline) void *SmartData::Attribute<FilteredGroupedItemView *, SmartData::IndexedPointerMemberLookup,
+inline void *SmartData::Attribute<FilteredGroupedItemView *, SmartData::IndexedPointerMemberLookup,
                                                        SmartData::InternalStorage,
                                                        SmartData::ObserverNotification>::CreateMemberIterator()
 {
@@ -555,10 +546,3 @@ SmartData::SmartObject *GUI::GUIStore::Clone()
     return new GUIStore(*this);
 }
 
-template <>
-ECBase::ECString SmartData::Attribute<FilteredGroupedItemView *, SmartData::IndexedPointerMemberLookup>::GetText()
-{
-    ECBase::ECString result;
-    ECBase::ECString::AssignInt(reinterpret_cast<int>(Get()), &result);
-    return result;
-}

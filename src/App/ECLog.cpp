@@ -367,7 +367,7 @@ ECLog::ECLog()
     lock = new Multithreading::Mutex(true, 0);
 }
 
-__declspec(noinline) ECBase::ECString &ECLog::SetLogFolder(const ECBase::ECString &folder)
+ECBase::ECString &ECLog::SetLogFolder(const ECBase::ECString &folder)
 {
     return logFolder = folder;
 }

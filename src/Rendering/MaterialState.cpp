@@ -128,7 +128,6 @@ template __declspec(noinline) void vector<Math::Float4>::resize(size_type count)
 template __declspec(noinline) void vector<Graphics::MaterialSamplerState>::resize(size_type count);
 
 } // namespace std
-template <> ECBase::ECDynArray<Graphics::MaterialSamplerState>::ECDynArray(unsigned int count);
 
 struct __declspec(align(16)) MatrixStorage
 {
@@ -210,7 +209,6 @@ void __cdecl DestroyXMLParser(IXMLParser *parser);
 } // namespace XMLParser2
 // Out of line in the exe for this element (0x004F8DC0), defined after
 // ProvideVector4Parameter, its caller.
-template <> void *ECBase::ECDynArray<Graphics::IAnimatableNode *>::At(unsigned int n);
 
 // The accessors below survive ICF in other objects' ranges (0x00423DF0, 0x00844A80, 0x00424060).
 // FUNCTION: 0x00423DF0
@@ -239,7 +237,6 @@ bool Graphics::MaterialState::IsValid()
 
 // Out of line in the exe for this element (0x004F8DC0), defined after
 // ProvideVector4Parameter, its caller.
-template <> void *ECBase::ECDynArray<GraphicsStructures::ObjectNode *>::At(unsigned int n);
 
 // Device state ids returned by Graphics::ParseDeviceStateName.
 enum DeviceStateId
@@ -745,9 +742,6 @@ void Graphics::MaterialState::GetMemoryFootprint(int *main, int *other)
 
 template <> bool std::vector<Multithreading::SynchSafePointer<void> *>::empty() const;
 
-template <> Multithreading::SynchSafePointerList<Graphics::MaterialState>::~SynchSafePointerList();
-
-template <> Multithreading::SynchSafePointerList<Graphics::MaterialState>::SynchSafePointerList();
 
 // FUNCTION: 0x004FA180 ECBase::ECDynArray<Multithreading::SynchSafePointer<void>* >::Back
 
@@ -869,11 +863,7 @@ void Graphics::MaterialState::CreateDeviceStates(void *material)
     word50 = static_cast<unsigned short>(mask);
 }
 
-// FUNCTION: 0x004FA600
-template <> Multithreading::SynchSafePointerList<Graphics::MaterialState>::SynchSafePointerList()
-{
-    strongCount = 0;
-}
+// FUNCTION: 0x004FA600 Multithreading::SynchSafePointerList<Graphics::MaterialState>::SynchSafePointerList
 
 // FUNCTION: 0x004FA650 Graphics::MaterialStateEntry::MaterialStateEntry
 
