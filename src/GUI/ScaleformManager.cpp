@@ -1190,7 +1190,7 @@ void GUI::ScaleformManager::StopAllMovies()
 
 // From src/GUI/0x00515290_GUI_ScaleformManager_CollectUnshownMovies.cpp
 // FUNCTION: 0x00515290
-void GUI::ScaleformManager::CollectUnshownMovies(std::vector<unsigned int> *outVector)
+void GUI::ScaleformManager::CollectUnshownMovies(std::vector<GuiMovie *> *outVector)
 {
     GuiMovie *movie;
     DefaultSet<GuiMovie *>::Iterator it;
@@ -1203,7 +1203,7 @@ void GUI::ScaleformManager::CollectUnshownMovies(std::vector<unsigned int> *outV
             movie = CurrentMovie(movies, it);
             if (!movie->IsShown())
             {
-                outVector->push_back((const unsigned int &)movie);
+                outVector->push_back(movie);
             }
             set->Next(it);
         } while (it.second);
