@@ -123,7 +123,7 @@ void InitializePrimitives(Graphics::GraphicsDriver *driver, int font, int segmen
 
 void __cdecl ResetParticleVertexPools();
 
-void *__cdecl CreateBoxPrimitive(const Math::Vector4f *corner, const Math::Vector4f *size, bool physics, int ownerId,
+Graphics::IBaseObject *__cdecl CreateBoxPrimitive(const Math::Vector4f *corner, const Math::Vector4f *size, bool physics, int ownerId,
                                  bool flagA, bool flagB, float lifetime);
 
 Graphics::IBaseObject *__cdecl CreateTriangleMeshPrimitive(int primitiveType, std::vector<float> *points,
@@ -607,7 +607,7 @@ Graphics::ISceneInstance *Eclipse::IGraphicsInternal::CreateScene()
 }
 
 // FUNCTION: 0x00527530
-void *Eclipse::IGraphicsInternal::CreateSceneCamera(void *name)
+void *Eclipse::IGraphicsInternal::CreateSceneCamera(ECBase::ECString *name)
 {
     return new GraphicsStructures::SceneCamera(static_cast<const ECBase::ECString *>(name), false, 0);
 }
@@ -619,30 +619,30 @@ void Eclipse::IGraphicsInternal::DestroyScene(Graphics::ISceneInstance *scene)
 }
 
 // FUNCTION: 0x005275C0
-void *Eclipse::IGraphicsInternal::CreateModelNodeFromFile(void *name, void *a2, void *a3, int a4, int a5, int a6)
+void *Eclipse::IGraphicsInternal::CreateModelNodeFromFile(ECBase::ECString *name, ECBase::ECString *a2, Graphics::IBaseObject *a3, int a4, int a5, int a6)
 {
     void *result;
     if (g_streamingThreadId != (unsigned int)-1 && Multithreading::GetCurrentThreadId() == g_streamingThreadId)
     {
         result = GraphicsStructures::GraphicsStructuresManager::Get()->CreateCrustObjectDirect(
-            name, a2, (Graphics::IBaseObject *)a3, GetMaxInt(), ECMemory::GetCurrentPoolId(), a4, a5, a6);
+            name, a2, a3, GetMaxInt(), ECMemory::GetCurrentPoolId(), a4, a5, a6);
     }
     else
     {
-        result = GraphicsStructures::GraphicsStructuresManager::Get()->CreateCrustObject(name, a2, (int)a3, a4, a5, a6);
+        result = GraphicsStructures::GraphicsStructuresManager::Get()->CreateCrustObject(name, a2, a3, a4, a5, a6);
     }
     if (result != 0)
         return result;
     if (g_streamingThreadId != (unsigned int)-1 && Multithreading::GetCurrentThreadId() == g_streamingThreadId)
     {
         result = GraphicsStructures::GraphicsStructuresManager::Get()->CreateCrustObjectDirect(
-            (void *)&(*(const ECBase::ECString *)name + L".mmh"), a2, (Graphics::IBaseObject *)a3, GetMaxInt(),
+            &(*name + L".mmh"), a2, a3, GetMaxInt(),
             ECMemory::GetCurrentPoolId(), a4, a5, a6);
     }
     else
     {
         result = GraphicsStructures::GraphicsStructuresManager::Get()->CreateCrustObject(
-            (void *)&(*(const ECBase::ECString *)name + L".mmh"), a2, (int)a3, a4, a5, a6);
+            &(*name + L".mmh"), a2, a3, a4, a5, a6);
     }
     return result;
 }
@@ -678,7 +678,7 @@ ECBase::ECString &Eclipse::IGraphicsInternal::SetString_0xD0(const ECBase::ECStr
 }
 
 // FUNCTION: 0x005277A0
-void *Eclipse::IGraphicsInternal::GetMoviePlayer()
+Graphics::IMoviePlayer *Eclipse::IGraphicsInternal::GetMoviePlayer()
 {
     return renderer->GetMoviePlayer();
 }
@@ -691,7 +691,7 @@ void Eclipse::IGraphicsInternal::SetCurrentScene(Graphics::ISceneInstance *scene
 }
 
 // FUNCTION: 0x005277D0
-void *Eclipse::IGraphicsInternal::GetDisplayEnumerator()
+IExternalDeviceCaps *Eclipse::IGraphicsInternal::GetDisplayEnumerator()
 {
     return D3DDriver::D3DGraphicsDriverManager::Get()->BuildExternalDeviceCaps();
 }
@@ -1008,7 +1008,7 @@ void Eclipse::IGraphicsInternal::PresentRect(void *a, void *b, void *c, void *d,
 }
 
 // FUNCTION: 0x00527EA0
-void *Eclipse::IGraphicsInternal::CreateDebugBox(void *min, void *max)
+Graphics::IBaseObject *Eclipse::IGraphicsInternal::CreateDebugBox(Math::Vector4f *min, Math::Vector4f *max)
 {
     return GraphicsStructures::CreateBoxPrimitive(static_cast<const Math::Vector4f *>(min),
                                                   static_cast<const Math::Vector4f *>(max), false, -1, false, false,
@@ -1016,7 +1016,7 @@ void *Eclipse::IGraphicsInternal::CreateDebugBox(void *min, void *max)
 }
 
 // FUNCTION: 0x00527ED0
-void *Eclipse::IGraphicsInternal::CreateDebugMesh(void *points)
+void *Eclipse::IGraphicsInternal::CreateDebugMesh(std::vector<float> *points)
 {
     return GraphicsStructures::CreateTriangleMeshPrimitive(4, static_cast<std::vector<float> *>(points), 0, false);
 }
@@ -1098,9 +1098,10 @@ void Eclipse::IGraphicsInternal::ForwardToRenderers(void *x)
 // FUNCTION: 0x00528090
 void Eclipse::IGraphicsInternal::DrawMixGui(const void *arg)
 {
-    renderThreadDriver->SetTexture(static_cast<SmartData::Attribute<void *> *>(
-                                       static_cast<ResourceHandle *>(const_cast<void *>(arg))->GetDword_0x0())
-                                       ->Get(),
+    renderThreadDriver->SetTexture(static_cast<Graphics::TextureInternal *>(
+                                       static_cast<SmartData::Attribute<void *> *>(
+                                           static_cast<ResourceHandle *>(const_cast<void *>(arg))->GetDword_0x0())
+                                           ->Get()),
                                    0);
 
     objD->Render(objE, Renderer::GetViewState(), 1);
@@ -1113,7 +1114,7 @@ GuiMovieRef::GuiMovieRef(GPtr<GFxMovieView> view) : movie(view)
 }
 
 // FUNCTION: 0x00528170
-void *Eclipse::IGraphicsInternal::CreateModelNodeFromNames(void *names, void *a2, int a3, int a4, int a5)
+void *Eclipse::IGraphicsInternal::CreateModelNodeFromNames(void *names, ECBase::ECString *a2, int a3, int a4, int a5)
 {
     ECBase::ECDynArray<ECBase::ECString> *nameList = (ECBase::ECDynArray<ECBase::ECString> *)names;
     if (IsLogSuppressed())
@@ -1731,12 +1732,12 @@ void Eclipse::IGraphicsInternal::FlushDeferredDeletes()
 }
 
 // FUNCTION: 0x00529C70
-bool Eclipse::IGraphicsInternal::StartRenderer(unsigned window, unsigned width, unsigned height, bool fullscreen,
+bool Eclipse::IGraphicsInternal::StartRenderer(HWND__ *window, unsigned width, unsigned height, bool fullscreen,
                                                bool a5, int a6)
 {
     GraphicsStructures::CreateManager();
     directDriver = D3DDriver::D3DGraphicsDriverManager::Get()->AcquireGraphicsDriver(
-        reinterpret_cast<HWND>(window), &width, &height, 0, !fullscreen, true, true, a5, 1, a6);
+        window, &width, &height, 0, !fullscreen, true, true, a5, 1, a6);
     if (!directDriver)
         return false;
 
@@ -2173,7 +2174,7 @@ inline void Eclipse::IGraphicsInternal::SetIgnoreVoicePosition(unsigned char fla
 }
 
 // folded in the exe with Stub::DeleteObject (0x00869960)
-inline void Eclipse::IGraphicsInternal::vf30(void *object)
+inline void Eclipse::IGraphicsInternal::vf30(Graphics::ICamera *object)
 {
     delete static_cast<Graphics::ICamera *>(object);
 }

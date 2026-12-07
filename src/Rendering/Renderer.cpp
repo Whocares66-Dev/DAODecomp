@@ -93,7 +93,7 @@ void SetLowEndHardwareMode(bool lowEnd);
 void __cdecl AutoDetectVideoSettings();
 void SelectDepthPath();
 void ReleaseDriverManagerObject();
-Graphics::ICamera *ResolveCamera(SceneNode *node);
+Graphics::ICamera *ResolveCamera(void *node);
 
 namespace ShadowMaps
 {
@@ -455,9 +455,9 @@ class SceneNode
 };
 
 // FUNCTION: 0x00459660
-Graphics::ICamera *__cdecl Renderer::ResolveCamera(SceneNode *node)
+Graphics::ICamera *__cdecl Renderer::ResolveCamera(void *node)
 {
-    SceneNode *n = node;
+    SceneNode *n = (SceneNode *)node;
     Graphics::ICamera *result = 0;
     if (n != 0)
     {
@@ -526,7 +526,7 @@ void Renderer::Renderer::Clear()
 }
 
 // FUNCTION: 0x004598F0
-void Renderer::Renderer::EndRender(SceneNode *camera)
+void Renderer::Renderer::EndRender(void *camera)
 {
     if (camera != 0)
     {
@@ -550,7 +550,7 @@ void Renderer::Renderer::EndRender(SceneNode *camera)
 }
 
 // FUNCTION: 0x00459B00
-void Renderer::Renderer::BeginRender(SceneNode *camera)
+void Renderer::Renderer::BeginRender(void *camera)
 {
     Graphics::GraphicsDriver *drv = static_cast<Graphics::GraphicsDriver *>(Graphics::GetCurrentDriver());
     g_rendererSceneEnabled = flag7C;

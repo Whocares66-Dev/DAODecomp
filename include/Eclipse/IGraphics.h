@@ -80,7 +80,7 @@ class IGraphics
                                                    int a4, int a5) = 0;
     virtual void *CreateModelNodeFromNames(void *names, const ECBase::ECString *a2, int a3, int a4, int a5) = 0;
     virtual void *CreateModelNodeFromFile(ECBase::ECString *name, ECBase::ECString *a2, Graphics::IBaseObject *a3, int a4, int a5, int a6) = 0;
-    virtual void RequestScreenshot(Renderer::ShaderParameter *request, bool deferred, bool hideInterface) = 0;
+    virtual void RequestScreenshot(void *request, bool deferred, bool hideInterface) = 0;
     virtual void SaveScreenshots() = 0;
     virtual void SetScreenshotSequence(const ECBase::ECString &name) = 0;
     virtual void SetWorldVisible(bool visible) = 0;

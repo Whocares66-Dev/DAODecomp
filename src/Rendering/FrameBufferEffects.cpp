@@ -73,7 +73,7 @@ void __cdecl ApplyFBEffectRequestToLoaded(FBEffectRequest *request);
 void QueueFBEffectRequest(FrameBufferEffect *owner, const ECBase::ECString &file, const ECBase::ECString &effect);
 void AddClearedResource(void *effect);
 void __cdecl LoadFBEffectFileByName(void *fileName);
-void *ResolveCamera(void *node);
+Graphics::ICamera *ResolveCamera(void *node);
 } // namespace Renderer
 
 // Non-COMDAT .data globals in GOG order (0x00BF21FC..0x00BF2208)

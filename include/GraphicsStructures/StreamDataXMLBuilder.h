@@ -25,7 +25,7 @@ class StreamDataXMLBuilder : public GraphicsStructures::XMLBuilder, public XMLPa
     virtual void SetDataType(int value); /* new slot 7, not yet matched */
     virtual int GetDataType();           /* new slot 8, not yet matched */
     virtual bool IsSignaled();           // new slot 9
-    virtual void SetVertexData(char *p)
+    virtual void SetVertexData(void *p)
     {
         vertexData = p;
     } /* new slot 10, not yet matched */
