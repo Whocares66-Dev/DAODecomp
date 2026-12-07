@@ -26,7 +26,7 @@ struct LockerTransfer
     char name24[0x40];           // +0x4
     char host64[0x80];           // +0x44
     char pad_00C4[0x8C4 - 0xC4];
-    int unk8e4;                  // +0x8C4
+    int currentFile;                  // +0x8C4
     char buffers[2][0x1000];     // +0x8C8
     int bufferIndex;             // +0x28C8
     int received;                // +0x28CC

@@ -1540,7 +1540,7 @@ bool LockerManager::Connect()
     ATL::CW2AEX<128> conv(static_cast<const wchar_t *>(pv));
     DirtySDK::LockerApiRef *h = DirtySDK::FUN_00A1D750(conv.m_psz, StaticLockerCallback, &transfer);
     transfer.api = h;
-    transfer.unk8e4 = -1;
+    transfer.currentFile = -1;
     DirtySDK::FUN_00A1D890(h, transfer.host64, transfer.name24);
     deleteQueue.Clear(false);
     directoryReceived = false;
