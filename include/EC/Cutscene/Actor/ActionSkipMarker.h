@@ -9,7 +9,7 @@ namespace Cutscene
 class Actor::ActionSkipMarker : public Actor::Action
 {
   public:
-    ActionSkipMarker(void *gffStruct, Actor *actor);
+    ActionSkipMarker(Gff4::StructReader *gffStruct, Actor *actor);
 };
 } // namespace Cutscene
 } // namespace EC

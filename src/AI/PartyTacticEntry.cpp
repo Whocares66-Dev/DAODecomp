@@ -1108,16 +1108,16 @@ bool PartyTactics::HandleMessage(const LoadPresetMessage &message)
 {
     const LoadPresetMessage *msg = &message;
     SmartData::Attribute<bool> *volatile dirtyPtr = &dirty;
-    *(bool *)dirty.GetValueAddress() = false;
+    *dirty.GetValueAddress() = false;
     if (msg->presetType == 2)
     {
-        *(bool *)enabled.GetValueAddress() = true;
+        *enabled.GetValueAddress() = true;
         enabled.NotifyObservers();
         int index = msg->presetIndex;
         if (index >= 0)
         {
             ECBase::ECDynArray<SmartData::Attribute<int> > *ids =
-                (ECBase::ECDynArray<SmartData::Attribute<int> > *)presetIdList.GetValueAddress();
+                presetIdList.GetValueAddress();
             int count = ids->InlineSize();
             if (index < count)
             {
@@ -1137,7 +1137,7 @@ bool PartyTactics::HandleMessage(const LoadPresetMessage &message)
     }
     else if (msg->presetType == 1)
     {
-        *(bool *)enabled.GetValueAddress() = true;
+        *enabled.GetValueAddress() = true;
         enabled.NotifyObservers();
         int index = msg->presetIndex;
         if (index >= 0)
@@ -1148,8 +1148,8 @@ bool PartyTactics::HandleMessage(const LoadPresetMessage &message)
                 ECBase::ECDynArray<PartyTacticEntry *> *src =
                     (ECBase::ECDynArray<PartyTacticEntry *> *)customPresets.At(index);
                 CopyEntryValues(tacticsList.GetValueAddress(), src);
-                *(int *)presetIndex.GetValueAddress() = msg->presetIndex;
-                *(int *)presetType.GetValueAddress() = 1;
+                *presetIndex.GetValueAddress() = msg->presetIndex;
+                *presetType.GetValueAddress() = 1;
                 presetType.NotifyObservers();
                 presetIndex.NotifyObservers();
                 tacticsList.NotifyObservers();
@@ -1163,10 +1163,10 @@ bool PartyTactics::HandleMessage(const LoadPresetMessage &message)
     }
     else
     {
-        *(bool *)enabled.GetValueAddress() = false;
+        *enabled.GetValueAddress() = false;
         enabled.NotifyObservers();
-        *(int *)presetIndex.GetValueAddress() = 0;
-        *(int *)presetType.GetValueAddress() = 0;
+        *presetIndex.GetValueAddress() = 0;
+        *presetType.GetValueAddress() = 0;
         presetType.NotifyObservers();
         presetIndex.NotifyObservers();
         ECBase::ECDynArray<PartyTacticEntry *> *list = tacticsList.GetValueAddress();
@@ -1194,9 +1194,9 @@ bool PartyTactics::HandleMessage(const SavePresetMessage &message)
         {
             src = &customPresets[index];
             CopyEntryValues(src, tacticsList.GetValueAddress());
-            int *pi = (int *)presetIndex.GetValueAddress();
+            int *pi = presetIndex.GetValueAddress();
             *pi = m->presetIndex;
-            int *pt = (int *)presetType.GetValueAddress();
+            int *pt = presetType.GetValueAddress();
             *pt = 1;
             unsigned char *pd = (unsigned char *)dirty.GetValueAddress();
             *pd = 0;
