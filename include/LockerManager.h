@@ -53,7 +53,7 @@ class LockerManager
     bool StartDownload();                          // 0x00493280
     bool StartNextDelete();                        // 0x00492700
     static void __cdecl StaticLockerCallback(DirtySDK::LockerApiRef *handle, int event, DirtySDK::LockerFile *fileName,
-                                             LockerTransfer *locker); // 0x00496F90
+                                             void *locker); // 0x00496F90
     void Update();                                          // 0x00495AD0
     void UpdateDirectoryStats(LockerTransfer *event);                 // 0x004917A0
     bool WriteChunk(LockerTransfer *transfer, int count);             // 0x004919D0

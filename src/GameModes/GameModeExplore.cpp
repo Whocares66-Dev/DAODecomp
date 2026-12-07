@@ -839,7 +839,7 @@ void *SetQuickslotMessage::Create()
 }
 
 // FUNCTION: 0x0070B1A0
-int __cdecl World::CompareHitsByCameraDistance(const Math::Vector4f *a, const Math::Vector4f *b)
+int __cdecl World::CompareHitsByCameraDistance(const void *a, const void *b)
 {
     Graphics::ISceneInstance *scene = g_graphics->GetCurrentScene();
     Graphics::ICamera *camera = scene->GetCamera();
@@ -861,10 +861,10 @@ int __cdecl World::CompareHitsByCameraDistance(const Math::Vector4f *a, const Ma
         position.z = 0.0f;
         camera->GetPosition(&position.x);
         Vec4Pod delta1;
-        delta1.v = _mm_sub_ps(a->v, position.v);
+        delta1.v = _mm_sub_ps(static_cast<const Math::Vector4f *>(a)->v, position.v);
         float d1 = delta1.y * delta1.y + delta1.x * delta1.x + delta1.z * delta1.z;
         Vec4Pod delta2;
-        delta2.v = _mm_sub_ps(b->v, position.v);
+        delta2.v = _mm_sub_ps(static_cast<const Math::Vector4f *>(b)->v, position.v);
         float d2 = delta2.y * delta2.y + delta2.x * delta2.x + delta2.z * delta2.z;
         if (d1 < d2)
         {
@@ -1324,9 +1324,9 @@ void GameModeExplore::ClearCursorLookTarget()
 }
 
 // FUNCTION: 0x0070BFA0
-int __cdecl GameModeExplore::IsCreatureTargetCandidate(CCObject *creature)
+int __cdecl GameModeExplore::IsCreatureTargetCandidate(void *creature)
 {
-    CCObject *c = creature;
+    CCObject *c = static_cast<CCObject *>(creature);
     float dist = World::DistanceToCamera(c);
     if (c->objectType == 6 && c->shownInRoom != 0)
     {
@@ -2449,19 +2449,19 @@ bool GameModeExplore::HandleMessage(const ::TeleportPlayerMessage &messageRef)
 }
 
 // FUNCTION: 0x0070EF20
-int __cdecl GameModeExplore::IsHostileTargetCandidate(CCObject *object)
+int __cdecl GameModeExplore::IsHostileTargetCandidate(void *object)
 {
-    int kind = GetPrimaryActionKind(object);
-    const float dist = World::DistanceToCamera(object);
-    if (kind != 0 && object->shownInRoom != 0)
+    int kind = GetPrimaryActionKind(static_cast<CCObject *>(object));
+    const float dist = World::DistanceToCamera(static_cast<CCObject *>(object));
+    if (kind != 0 && ((CCObject *)object)->shownInRoom != 0)
     {
-        if (IsObjectActive(object))
+        if (IsObjectActive((CCObject *)object))
         {
             double d = dist;
             double radius = s_targetRadius.Get();
             if (d <= radius)
             {
-                if (IsObjectOnScreen(object, 0, 0, 0))
+                if (IsObjectOnScreen(static_cast<CCObject *>(object), 0, 0, 0))
                 {
                     return 1;
                 }
@@ -2472,17 +2472,17 @@ int __cdecl GameModeExplore::IsHostileTargetCandidate(CCObject *object)
 }
 
 // FUNCTION: 0x0070EFA0
-int __cdecl GameModeExplore::IsUsableObjectCandidate(CCObject *object)
+int __cdecl GameModeExplore::IsUsableObjectCandidate(void *object)
 {
-    int kind = GetPrimaryActionKind(object);
-    float dist = World::DistanceToCamera(object);
-    if (kind != 0 && object->objectType != 6 && object->shownInRoom != 0)
+    int kind = GetPrimaryActionKind(static_cast<CCObject *>(object));
+    float dist = World::DistanceToCamera(static_cast<CCObject *>(object));
+    if (kind != 0 && ((CCObject *)object)->objectType != 6 && ((CCObject *)object)->shownInRoom != 0)
     {
-        if (IsObjectActive(object))
+        if (IsObjectActive((CCObject *)object))
         {
             if ((double)dist <= s_targetRadius.Get())
             {
-                if (IsObjectOnScreen(object, 0, 0, 0))
+                if (IsObjectOnScreen(static_cast<CCObject *>(object), 0, 0, 0))
                 {
                     return 1;
                 }
@@ -3009,13 +3009,13 @@ int GameModeExplore::GetHostileTargetOfCreatureId(int id)
     return -1;
 }
 
-inline Math::Sphere::Sphere(const void *position, const float *extent)
+inline Math::Sphere::Sphere(const void *position, const void *extent)
 {
     const Math::Vector4f &c = *static_cast<const Math::Vector4f *>(position);
     center.x = c.x;
     center.y = c.y;
     center.z = c.z;
-    radius = *extent;
+    radius = *static_cast<const float *>(extent);
 }
 
 // FUNCTION: 0x00710B90
@@ -3056,11 +3056,11 @@ void GameModeExplore::MarkAimedArea()
         radius = g_abilityTargeting.length;
     float expanded = static_cast<float>(radius + 5.0);
     Math::Sphere sphere(&g_abilityTargeting.center, &expanded);
-    IRoomLayout *room = area->RoomAt(&g_abilityTargeting.center);
+    IRoomLayout *room = reinterpret_cast<IRoomLayout *>(area->RoomAt(&g_abilityTargeting.center));
     if (!room)
         return;
 
-    std::vector<CreatureTreeEntry> *entries = area->SpatialQuerySphere(&room->masks, &sphere);
+    std::vector<CreatureTreeEntry> *entries = area->SpatialQuerySphere(reinterpret_cast<int>(&room->masks), &sphere);
     const unsigned count = entries->size();
     const CreatureTreeEntry *first = entries->size() ? &*entries->begin() : 0;
     for (unsigned i = 0; i < count; ++i)
