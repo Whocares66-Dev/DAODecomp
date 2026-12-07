@@ -59,7 +59,6 @@ float FxAnimCurve::EvaluateAt(float time)
         else
         {
             // Reload the search state after constructing the scratch keys.
-            _ReadWriteBarrier();
             Key a, b;
             unsigned cached = cachedKeyIndex;
             unsigned numKeys = keys.count;

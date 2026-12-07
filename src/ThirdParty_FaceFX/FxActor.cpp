@@ -441,7 +441,6 @@ FxAnimGroupList::Iterator FxAnimGroupList::Insert(const FxAnimGroup &group, Iter
     }
     node->prev->next = node;
     node->next->prev = node;
-    _ReadWriteBarrier();
     ++count;
     return Iterator(node);
 }

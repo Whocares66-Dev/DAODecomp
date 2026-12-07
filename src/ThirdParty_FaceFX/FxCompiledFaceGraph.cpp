@@ -639,7 +639,6 @@ template <> void FxArray<FxCompiledFaceGraphLink>::PushBack(const FxCompiledFace
         FUN_00A1AA50(replacement.data + replacement.count, &value);
         // Keep the capacity reload ahead of the pointer store.
         FxCompiledFaceGraphLink *oldData = data;
-        _ReadWriteBarrier();
         data = replacement.data;
         replacement.data = oldData;
         unsigned oldCapacity = capacity;

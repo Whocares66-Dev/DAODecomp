@@ -159,9 +159,5 @@ template <> FxArray<FxBone>::FxArray(const FxArray &other) : FxArrayStorage<FxBo
     }
 }
 
-#pragma inline_depth(0)
-
-#pragma inline_depth()
-
 } // namespace Face
 } // namespace OC3Ent

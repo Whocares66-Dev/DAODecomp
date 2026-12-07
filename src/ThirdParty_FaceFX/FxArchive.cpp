@@ -744,7 +744,6 @@ template <> void FxArray<FxArchive::NameEntry>::PushBack(const FxArchive::NameEn
         FxArray tmp(capacity, n);
         for (; tmp.count < count; ++tmp.count)
         {
-            _ReadWriteBarrier();
             CopyArchiveNameEntry(&tmp.data[tmp.count], data[tmp.count]);
         }
         ConstructArchiveNameEntry(&tmp.data[tmp.count], value);
