@@ -910,7 +910,7 @@ void GraphicsStructures::GraphicsStructuresManager::ReleaseLightState(void *ligh
 static __forceinline void LoadDependencies(GraphicsStructures::DependencyList &dependencies,
                                            const ECBase::ECString &file)
 {
-    dependencies.Load(&file);
+    dependencies.Load(file);
 }
 
 // From src/Rendering/0x00575560_Renderer_LightStatePool_LightStatePool.cpp

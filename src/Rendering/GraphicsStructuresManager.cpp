@@ -293,7 +293,7 @@ extern float g_triangulateInfinity;
 static __forceinline void LoadDependencies(GraphicsStructures::DependencyList &dependencies,
                                            const ECBase::ECString &file)
 {
-    dependencies.Load(&file);
+    dependencies.Load(file);
 }
 
 // FUNCTION: 0x005725D0
