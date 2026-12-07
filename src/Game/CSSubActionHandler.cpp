@@ -558,7 +558,7 @@ int CSSubActionHandler::SpeakString(SubAction *subAction, CCObject *owner)
 {
     ECBase::ECString text;
     CDataArrays *arrays = subAction->data;
-    text = *(ECBase::ECString *)arrays->GetString(0);
+    text = *arrays->GetString(0);
     arrays->GetInteger(0);
     CCCreature *r = owner->GetCreature();
     if (r == 0)
@@ -606,7 +606,7 @@ int CSSubActionHandler::ApplyOrRemoveAnimationTree(SubAction *subAction, CCObjec
     {
         return -1;
     }
-    ECBase::ECString name(*(ECBase::ECString *)subAction->data->GetString(0));
+    ECBase::ECString name(*subAction->data->GetString(0));
     kind = subAction->data->GetInteger(1);
     bool remove = subAction->data->GetFlag(0) == 1;
     CDataArrays *arrays = subAction->data;
@@ -1690,8 +1690,8 @@ int CSSubActionHandler::JumpToLocation(SubAction *subAction, CCObject *owner)
     v.out.y = 0;
     v.out.z = 0;
     CDataArrays *arrays = subAction->data;
-    v.a0.v = *(__m128 *)arrays->GetVector(0);
-    v.a1.v = *(__m128 *)arrays->GetVector(1);
+    v.a0.v = arrays->GetVector(0)->v;
+    v.a1.v = arrays->GetVector(1)->v;
     int obj = arrays->GetObject(0);
     v.flag = arrays->GetFlag(0);
     CCArea *area = g_clientExoApp->GetAreaById(obj);
@@ -1803,7 +1803,7 @@ int CSSubActionHandler::PlayAnimation(SubAction *action, CCObject *owner)
             placement.rootMotionDurationFraction = data->GetFloat(1);
             placement.hasTargetPosition = data->GetFlag(1) == 1;
             placement.hasTargetYaw = data->GetFlag(2) == 1;
-            *(__m128 *)&placement.pos = *(__m128 *)data->GetVector(1);
+            *(__m128 *)&placement.pos = data->GetVector(1)->v;
             placement.targetYaw = data->GetFloat(2);
             ApplyAnimationPlacement((CCCreature *)owner, length, &placement);
         }
@@ -1974,7 +1974,7 @@ int CSSubActionHandler::StayNearLocation(SubAction *subAction, CCObject *owner)
         int r = creature->IsDead();
         if (r != 1)
         {
-            v.v = *(__m128 *)subAction->data->GetVector(0);
+            v.v = subAction->data->GetVector(0)->v;
             if (!SubActions::WithinBand(&creature->position, &v, 0.0f, 0.0f))
             {
                 CallAddMoveToLocationSubAction(this, owner, &v, 0, 0.0f, 0, 1);
@@ -2768,7 +2768,7 @@ int CSSubActionHandler::DropItem(SubAction *subAction, CCObject *owner)
     Math::Vector4f vec(0, 0, 0);
     CDataArrays *arrays = subAction->data;
     unsigned int id = arrays->GetObject(0);
-    vec.v = *(__m128 *)arrays->GetVector(0);
+    vec.v = arrays->GetVector(0)->v;
     int flag = arrays->GetFlag(0);
     CCCreature *obj = owner->GetCreature();
     if (obj != 0)
@@ -3007,7 +3007,7 @@ void __cdecl CSSubActionHandler::SyncEffectPlacement(CCObject *self, CGameEffect
     a.b1 = arr->GetInteger(1) == 1;
     a.f0 = arr->GetFloat(0);
     a.b2 = arr->GetInteger(1) == 2;
-    a.vec.v = *(__m128 *)arr->GetVector(2);
+    a.vec.v = arr->GetVector(2)->v;
     ComputeClipPlacement(self, &a, out);
 }
 
@@ -4375,7 +4375,7 @@ int CSSubActionHandler::ApproachMelee(SubAction *action, CCObject *owner)
         {
             if (target->AsPlaceable() && target->AsPlaceable()->baseType != 1)
             {
-                spot.v = *(__m128 *)data->GetVector(1);
+                spot.v = data->GetVector(1)->v;
                 if ((unsigned char)target->InMeleeReach(creature, &spot))
                     return 1;
             }

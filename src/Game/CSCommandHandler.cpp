@@ -1238,7 +1238,7 @@ int CSCommandHandler::PlayAnimationStart(Command *command, CCObject *object)
         unsigned char noFlag = command->data->GetFlag(7) == 0;
         object->AddSubAction(0x25, anim, 0, noFlag, 0);
         int mode = command->data->GetInteger(1);
-        ECBase::ECString name(*(ECBase::ECString *)command->data->GetString(0));
+        ECBase::ECString name(*command->data->GetString(0));
         if (name.size() != 0)
         {
             CDataArrays *second = new CDataArrays();
