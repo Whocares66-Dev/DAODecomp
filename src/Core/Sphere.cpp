@@ -145,8 +145,8 @@ void __cdecl AddNodeTreeRenderFlags(ObjectNode *node, unsigned int flags);
 } // namespace GraphicsStructures
 
 // FUNCTION: 0x004D5070
-Gff4::TemplateView *Gff4::TemplateView::Init(unsigned int * base, unsigned int size, unsigned int * recordAddress,
-                                             unsigned int * fieldsAddress)
+Gff4::TemplateView *Gff4::TemplateView::Init(unsigned int base, unsigned int size, unsigned int recordAddress,
+                                             unsigned int fieldsAddress)
 {
     imageBase = base;
     imageSize = size;
