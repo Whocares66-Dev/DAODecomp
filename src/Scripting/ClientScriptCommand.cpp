@@ -2157,15 +2157,6 @@ int ClientScriptCommand::GETLOCALSTRING(int commandId, int argumentCount)
     return 0;
 }
 
-struct RawScriptVariableKey
-{
-    unsigned storage[sizeof(ScriptVariableKey) / sizeof(unsigned)];
-    __forceinline ScriptVariableKey &ref()
-    {
-        return *reinterpret_cast<ScriptVariableKey *>(storage);
-    }
-};
-
 // FUNCTION: 0x006D6500
 int ClientScriptCommand::SETLOCALSTRING(int commandId, int argumentCount)
 {
@@ -2220,8 +2211,7 @@ int ClientScriptCommand::SETLOCALSTRING(int commandId, int argumentCount)
     {
         if (backend != 0)
         {
-            RawScriptVariableKey keyStorage;
-            ScriptVariableKey &key = keyStorage.ref();
+            ScriptVariableKey key;
             key.ScriptVariableKey_wstring(g_VirtualMachine->GetDword_0x0(), &name, 1);
             backend->ForScript_SetLocalInt(&key, intVal, 1, true);
         }
@@ -2230,16 +2220,14 @@ int ClientScriptCommand::SETLOCALSTRING(int commandId, int argumentCount)
     {
         if (backend != 0)
         {
-            RawScriptVariableKey keyStorage;
-            ScriptVariableKey &key = keyStorage.ref();
+            ScriptVariableKey key;
             key.ScriptVariableKey_wstring(g_VirtualMachine->GetDword_0x0(), &name, 1);
             backend->ForScript_SetLocalFloat(&key, f, 1, true);
         }
     }
     else if (backend != 0)
     {
-        RawScriptVariableKey keyStorage;
-        ScriptVariableKey &key = keyStorage.ref();
+        ScriptVariableKey key;
         key.ScriptVariableKey_wstring(g_VirtualMachine->GetDword_0x0(), &name, 1);
         backend->ForScript_SetLocalString(&key, &value, 1, true);
     }
