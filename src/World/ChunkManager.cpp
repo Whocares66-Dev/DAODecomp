@@ -91,7 +91,7 @@ unsigned int EC::ChunkManager::s_globalFlags;
 
 const double EC::ChunkManager::s_viewerJumpDistanceSquared = 900.0;
 
-static __forceinline IRoomLayout *&RoomRef(FixedArray<IRoomLayout *> &rooms, unsigned int i)
+static inline IRoomLayout *&RoomRef(FixedArray<IRoomLayout *> &rooms, unsigned int i)
 {
     if (i >= rooms.count)
         return FixedArray<IRoomLayout *>::s_default;
@@ -102,7 +102,7 @@ template __declspec(noinline) void std::vector<EC::ChunkViewer *>::push_back(EC:
 
 template __declspec(noinline) bool std::vector<unsigned int>::empty() const;
 
-static __forceinline Graphics::IBaseObject *CreateSkydome(const ECBase::ECString &modelName,
+static inline Graphics::IBaseObject *CreateSkydome(const ECBase::ECString &modelName,
                                                           const ECBase::ECString &objectName)
 {
     GraphicsStructures::GraphicsStructuresManager *manager = GraphicsStructures::GraphicsStructuresManager::Get();
@@ -131,7 +131,7 @@ template <> Renderer::FrameBufferStage **ECBase::ECDynArray<Renderer::FrameBuffe
 
 namespace ECBase
 {
-template <> __forceinline void ECDynArrayResizeDefault(std::vector<Math::CollisionOutputParameter> &v, unsigned int n)
+template <> inline void ECDynArrayResizeDefault(std::vector<Math::CollisionOutputParameter> &v, unsigned int n)
 {
     v.resize(n);
 }
@@ -141,7 +141,7 @@ template <> __forceinline void ECDynArrayResizeDefault(std::vector<Math::Collisi
 // The rooms' element, or the static default past the end, as the layout's
 // members read it inline (the address library's
 // FixedArray<IRoomLayout*>::s_default 0x00C326EC)
-__forceinline IRoomLayout **RoomSlot(FixedArray<IRoomLayout *> &rooms, unsigned int i)
+inline IRoomLayout **RoomSlot(FixedArray<IRoomLayout *> &rooms, unsigned int i)
 {
     if (i >= rooms.count)
         return &FixedArray<IRoomLayout *>::s_default;
@@ -818,7 +818,7 @@ void EC::ChunkManager::SetViewer(ChunkViewer *viewer)
     viewers.push_back(viewer);
 }
 
-static __forceinline EC::ChunkViewer **FirstViewer(ECBase::ECDynArray<EC::ChunkViewer *> &viewers)
+static inline EC::ChunkViewer **FirstViewer(ECBase::ECDynArray<EC::ChunkViewer *> &viewers)
 {
     if (viewers.size() != 0)
     {
@@ -858,7 +858,7 @@ void EC::ChunkManager::UpdateRoomStates()
     }
 }
 
-static __forceinline void AppendPendingRoom(ECBase::ECDynArray<unsigned int> &pendingRooms, unsigned int roomId)
+static inline void AppendPendingRoom(ECBase::ECDynArray<unsigned int> &pendingRooms, unsigned int roomId)
 {
     if (pendingRooms.IndexOf(roomId) == -1)
     {
@@ -950,7 +950,7 @@ bool s_treeUpdateEnabled = true;
 
 } // namespace AreaLayout
 
-static __forceinline EC::ITimer *GetGameTimer(EclipseGame *game)
+static inline EC::ITimer *GetGameTimer(EclipseGame *game)
 {
     return game->timerB4;
 }

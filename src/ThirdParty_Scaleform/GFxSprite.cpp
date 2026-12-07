@@ -57,7 +57,7 @@ bool GFxSpriteDef::DefPointTestLocal(const GPointF &ptArg, bool testShapeArg, co
 #include "gfx/GRefCount.h"
 #include "gfx/GFxPlayerImpl.h"
 
-static __forceinline GFx_TagLoaderFunction FindSpriteTagLoader(UInt tag)
+static inline GFx_TagLoaderFunction FindSpriteTagLoader(UInt tag)
 {
     if (tag < GFxTag_SWF_TagTableEnd)
         return GFx_SWF_TagLoaderTable[tag];

@@ -1424,23 +1424,23 @@ inline ECBase::ECDynArray<unsigned int> &GetAreaObjectIds(CCArea *a)
     return a->objectIds;
 }
 
-static __forceinline unsigned StartAreaLength(const EclipseGame &game)
+static inline unsigned StartAreaLength(const EclipseGame &game)
 {
     return game.str17C.GetLength();
 }
 
-static __forceinline bool HasStartupCutscene(const EclipseGame &game)
+static inline bool HasStartupCutscene(const EclipseGame &game)
 {
     return !game.str144.empty();
 }
 
-static __forceinline const ECBase::ECString &ModuleName(const GameModeLoadingState *s)
+static inline const ECBase::ECString &ModuleName(const GameModeLoadingState *s)
 {
     return s->moduleName;
 }
 
 // The flag is read as a bool (mov al / test al): the header types it as a byte.
-static __forceinline bool IsLoadedFromSave(const GameModeLoadingState *s)
+static inline bool IsLoadedFromSave(const GameModeLoadingState *s)
 {
     return reinterpret_cast<const bool &>(s->loadedFromSave);
 }
@@ -2170,12 +2170,12 @@ void GameModeLoading::UpdateAreaListSwap()
 done:;
 }
 
-static __forceinline unsigned CutsceneLength(const EclipseGame &game)
+static inline unsigned CutsceneLength(const EclipseGame &game)
 {
     return game.str144.GetLength();
 }
 
-static __forceinline void SetAreaEventType(CScriptEvent *event, unsigned char fromSave)
+static inline void SetAreaEventType(CScriptEvent *event, unsigned char fromSave)
 {
     event->type = fromSave == 1 ? ScriptConst::EVENT_TYPE_AREALOADSAVE_POSTLOADEXIT
                                 : ScriptConst::EVENT_TYPE_AREALOAD_POSTLOADEXIT;

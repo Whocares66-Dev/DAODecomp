@@ -42,13 +42,13 @@ bool operator== <ECBase::ECString, NoMemberLookup, InternalStorage, ObserverNoti
 #include "GUI/DragonAgeGUISystem.h"
 #undef GameModeData
 
-static __forceinline void ActivateInputMode(int slotIndex, const ECBase::ECString &name)
+static inline void ActivateInputMode(int slotIndex, const ECBase::ECString &name)
 {
     int slot = slotIndex;
     static_cast<InputModes *>(InputModes::Get())->Activate(&slot, name);
 }
 
-static __forceinline void DeactivateInputMode(const ECBase::ECString &name)
+static inline void DeactivateInputMode(const ECBase::ECString &name)
 {
     int slot = 0;
     static_cast<InputModes *>(InputModes::Get())->Deactivate(&slot, name);
@@ -100,18 +100,18 @@ typedef SmartData::Attribute<ECBase::ECString> CreditEntry;
 
 typedef ECBase::ECDynArray<CreditEntry> CreditEntries;
 
-static __forceinline void ReplaceAllStr(ECBase::ECString &s, const ECBase::ECString &from, const ECBase::ECString &to)
+static inline void ReplaceAllStr(ECBase::ECString &s, const ECBase::ECString &from, const ECBase::ECString &to)
 {
     s.ReplaceAll(const_cast<ECBase::ECString *>(&from), const_cast<ECBase::ECString *>(&to));
 }
 
-static __forceinline void SetMenuTheme(const ECBase::ECString &name)
+static inline void SetMenuTheme(const ECBase::ECString &name)
 {
     MusicController *music = SoundManager::Get()->music;
     music->SetTheme(const_cast<ECBase::ECString &>(name), false);
 }
 
-static __forceinline AddInRecord &GetCreditRecord(ECBase::ECDynArray<AddInRecord> &records, unsigned int index)
+static inline AddInRecord &GetCreditRecord(ECBase::ECDynArray<AddInRecord> &records, unsigned int index)
 {
     return index < records.size() ? records.ElementAt(index) : ECBase::ECDynArray<AddInRecord>::s_default;
 }

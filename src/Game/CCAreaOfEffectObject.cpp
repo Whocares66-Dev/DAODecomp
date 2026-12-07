@@ -21,7 +21,7 @@
 
 // Object-ID lists use the pointer-element push_back (0x006F1340), also seen in
 // CCTrigger::SetLocation. Packed grid cells use the unsigned overload (0x0049D170).
-static __forceinline void AppendAreaEffectId(ECBase::ECDynArray<unsigned int> &ids, const unsigned int &id)
+static inline void AppendAreaEffectId(ECBase::ECDynArray<unsigned int> &ids, const unsigned int &id)
 {
     reinterpret_cast<std::vector<void *> *>(&ids)->push_back(reinterpret_cast<void *const &>(id));
 }
@@ -32,29 +32,29 @@ extern const bool DAT_00B59409;
 
 extern CRules *g_rules;
 
-static __forceinline void SetAreaEffectTag(CCAreaOfEffectObject &object, const ECBase::ECString &tag)
+static inline void SetAreaEffectTag(CCAreaOfEffectObject &object, const ECBase::ECString &tag)
 {
     object.SetTag(const_cast<ECBase::ECString *>(&tag));
 }
 
-static __forceinline int *AsObjectOut(CGameObject *&raw)
+static inline int *AsObjectOut(CGameObject *&raw)
 {
     return reinterpret_cast<int *>(&raw);
 }
 
-static __forceinline CCCreature *LookupCreature(CGameObjectArray *objects, unsigned int id, CGameObject *&raw)
+static inline CCCreature *LookupCreature(CGameObjectArray *objects, unsigned int id, CGameObject *&raw)
 {
     if (objects->GetGameObject(id, AsObjectOut(raw)) == DAT_00B59409 && raw)
         return raw->GetCreature();
     return 0;
 }
 
-static __forceinline const Vector3 &AsVector3(const Math::Vector4f &v)
+static inline const Vector3 &AsVector3(const Math::Vector4f &v)
 {
     return *reinterpret_cast<const Vector3 *>(&v);
 }
 
-static __forceinline void *AsAbilityArg(const unsigned int &abilityId)
+static inline void *AsAbilityArg(const unsigned int &abilityId)
 {
     return reinterpret_cast<void *>(abilityId);
 }
@@ -76,7 +76,7 @@ struct __declspec(align(16)) AlignedVec4
     };
 };
 
-static __forceinline Math::Vector4f Difference(const Math::Vector4f &a, const Math::Vector4f &b)
+static inline Math::Vector4f Difference(const Math::Vector4f &a, const Math::Vector4f &b)
 {
     Math::Vector4f result;
     result.v = _mm_sub_ps(a.v, b.v);
@@ -956,7 +956,7 @@ CCAreaOfEffectObject *CCAreaOfEffectObject::AsAreaOfEffectObject()
     return this;
 }
 
-static __forceinline void AddField(Gff4::Template *builder, unsigned int id, unsigned int value)
+static inline void AddField(Gff4::Template *builder, unsigned int id, unsigned int value)
 {
     builder->AddField(id, Gff4::FieldType(value));
 }

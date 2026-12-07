@@ -14,7 +14,7 @@ static FxObject *ReturnNullObject()
     return 0;
 }
 
-template <> __forceinline FxArray<FxFaceGraphNodeLink>::FxArray(unsigned int reserve)
+template <> inline FxArray<FxFaceGraphNodeLink>::FxArray(unsigned int reserve)
 {
     if (reserve == 0)
         data = 0;
@@ -24,7 +24,7 @@ template <> __forceinline FxArray<FxFaceGraphNodeLink>::FxArray(unsigned int res
     count = 0;
 }
 
-template <class T> static __forceinline void SerializeGraphElement(T *node, FxArchive &arc)
+template <class T> static inline void SerializeGraphElement(T *node, FxArchive &arc)
 {
     node->Serialize(arc);
 }
@@ -33,7 +33,7 @@ FxClass *FUN_00A0DBC0(const FxName &name);
 
 void ConstructDefaultUserProperty(FxFaceGraphNodeUserProperty *);
 
-template <> __forceinline FxArray<FxFaceGraphNode *>::~FxArray()
+template <> inline FxArray<FxFaceGraphNode *>::~FxArray()
 {
     FxFree(data, capacity * sizeof(FxFaceGraphNode *));
     data = 0;

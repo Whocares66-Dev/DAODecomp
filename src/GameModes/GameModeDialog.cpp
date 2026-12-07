@@ -197,7 +197,7 @@ template <> inline Handler_0x0068F1F0::MemberFunctionMessageHandler()
     SetHandlerFn(&GameModeDialog::HandleMessage_SkipDialogMessage);
 }
 
-static __forceinline void AssignLocString(LocString &dst, const LocString &src)
+static inline void AssignLocString(LocString &dst, const LocString &src)
 {
     dst.resolved = src.resolved;
     dst.stringId = src.stringId;
@@ -213,12 +213,12 @@ static __forceinline void CopyReplyText(Conversation *&conversation, int replyIn
         AssignLocString(text, conversation->GetLineLocString(replyIndex));
 }
 
-static __forceinline void SendToGUISystem(GUI::InvokeCallbackMessage &message, IGUISystem *system)
+static inline void SendToGUISystem(GUI::InvokeCallbackMessage &message, IGUISystem *system)
 {
     Messages::Send(&message, system);
 }
 
-static __forceinline float InitialPosition(Math::Vector4f &v)
+static inline float InitialPosition(Math::Vector4f &v)
 {
     v.x = 0.0f;
     v.y = 0.0f;
@@ -228,7 +228,7 @@ static __forceinline float InitialPosition(Math::Vector4f &v)
 
 // copies x, y and z only, each float stored as it is loaded
 template <class T>
-static __forceinline const T &CopyPosition(Math::Vector4f &dst, const Math::Vector4f &src, const T &next)
+static inline const T &CopyPosition(Math::Vector4f &dst, const Math::Vector4f &src, const T &next)
 {
     dst.x = src.x;
     dst.y = src.y;
@@ -239,7 +239,7 @@ static __forceinline const T &CopyPosition(Math::Vector4f &dst, const Math::Vect
 // The mode name is the caller's temporary, converted from the literal at the
 // call: an inline helper taking const ECString&, the slot shared with the
 // caller's earlier temporary.
-static __forceinline void DeactivateDialogInputMode(int *slot, const ECBase::ECString &name)
+static inline void DeactivateDialogInputMode(int *slot, const ECBase::ECString &name)
 {
     *slot = 0;
     InputModes::Get()->Deactivate(slot, name);
@@ -584,12 +584,12 @@ void EmitResponseDestructor(Response *object)
     object->Response::~Response();
 }
 
-static __forceinline Math::Vector4f MultiplyVectorDouble(const Math::Vector4f &a, double b)
+static inline Math::Vector4f MultiplyVectorDouble(const Math::Vector4f &a, double b)
 {
     return Math::Vector4f((float)(a.x * b), (float)(a.y * b), (float)(a.z * b));
 }
 
-static __forceinline float DialogueNudgeScale()
+static inline float DialogueNudgeScale()
 {
     return 0.0006091594696044922f;
 }
@@ -863,14 +863,14 @@ inline float Vector3::Magnitude(const Vector3 &v)
 }
 
 // x, y and z of a position, as a 16-aligned 3-vector (fld/fstp each).
-static __forceinline Vector3f PositionXYZ(const Math::Vector4f &p)
+static inline Vector3f PositionXYZ(const Math::Vector4f &p)
 {
     return Vector3f(*reinterpret_cast<const Vector3 *>(&p));
 }
 
 // The resource name is the caller's temporary, converted from the literal at
 // the call.
-static __forceinline Renderer::FrameBufferResource *FindEffectResource(Renderer::FrameBufferEffect *effect,
+static inline Renderer::FrameBufferResource *FindEffectResource(Renderer::FrameBufferEffect *effect,
                                                                        const ECBase::ECString &name)
 {
     return effect->FindResource(&name);
@@ -981,17 +981,17 @@ void GameModeDialog::Update(float dt)
     GameMode::Update(dt);
 }
 
-static __forceinline void ExpandMin(Math::Vector4f &dst, const Math::Vector4f &other)
+static inline void ExpandMin(Math::Vector4f &dst, const Math::Vector4f &other)
 {
     dst.v = _mm_min_ps(dst.v, other.v);
 }
 
-static __forceinline void ExpandMax(Math::Vector4f &dst, const Math::Vector4f &other)
+static inline void ExpandMax(Math::Vector4f &dst, const Math::Vector4f &other)
 {
     dst.v = _mm_max_ps(dst.v, other.v);
 }
 
-static __forceinline unsigned int GetObjectId(CGameObject *object)
+static inline unsigned int GetObjectId(CGameObject *object)
 {
     return object->CGameObject_data.Get();
 }
@@ -1678,7 +1678,7 @@ void GameModeDialog::AddResponse(int reply_index)
 }
 
 // A list element's reference, built in place as the call's temporary.
-static __forceinline void ReadListStruct(Gff4::StructReader *out, Gff4::ImageHeader *image, unsigned int size,
+static inline void ReadListStruct(Gff4::StructReader *out, Gff4::ImageHeader *image, unsigned int size,
                                          int offset, unsigned int type)
 {
     Gff4::GenericRef ref;
@@ -1868,7 +1868,7 @@ void GameModeDialog::Leave(int arg)
 
 Messages::ClassInfo GameModeDialog::s_classInfo = {-1, 0};
 
-static __forceinline void ActivateMode(const int &slot, const ECBase::ECString &name)
+static inline void ActivateMode(const int &slot, const ECBase::ECString &name)
 {
     InputModes::Get()->Activate(const_cast<int *>(&slot), name);
 }

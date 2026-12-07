@@ -16,7 +16,7 @@ extern const GASNameFunction g_gasArrayFunctionTable[];
 
 extern const GASNameNumber g_gasArraySortFlags[];
 
-static __forceinline GPtr<GASArrayObject> NewArray(GASEnvironment *env, const GASString &name)
+static inline GPtr<GASArrayObject> NewArray(GASEnvironment *env, const GASString &name)
 {
     return *static_cast<GASArrayObject *>(env->OperatorNew(env->GetGC()->pGlobal, name));
 }

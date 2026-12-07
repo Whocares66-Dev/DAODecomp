@@ -7,7 +7,7 @@
 extern template ECBase::ECDynArray<void *>::ECDynArray(unsigned int);
 extern template ECBase::ECDynArray<float>::ECDynArray(unsigned int);
 
-static __forceinline int PointCount(ECBase::ECDynArray<Pathfinding::Waypoint> &a)
+static inline int PointCount(ECBase::ECDynArray<Pathfinding::Waypoint> &a)
 {
     Pathfinding::Waypoint *f = a.RawFirst();
     if (f == 0)

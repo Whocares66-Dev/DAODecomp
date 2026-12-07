@@ -60,7 +60,7 @@ template __declspec(noinline) void std::vector<PartyTacticEntry *>::resize(unsig
 
 #pragma intrinsic(_ReadBarrier)
 
-static __forceinline IntAttr &PresetIdAt(ECBase::ECDynArray<IntAttr> &ids, unsigned int i)
+static inline IntAttr &PresetIdAt(ECBase::ECDynArray<IntAttr> &ids, unsigned int i)
 {
     IntAttr *first = ids.RawFirst();
     _ReadBarrier();
@@ -77,12 +77,12 @@ inline Messages::Private::MessageHandler::MessageHandler()
 
 extern CRules *g_rules;
 
-static __forceinline void Add(Gff4::Template &t, unsigned int id, unsigned int v)
+static inline void Add(Gff4::Template &t, unsigned int id, unsigned int v)
 {
     t.AddField(id, Gff4::FieldType(v));
 }
 
-static __forceinline PartyTacticEntry **ElementAt(void *list, unsigned int idx)
+static inline PartyTacticEntry **ElementAt(void *list, unsigned int idx)
 {
     return &(*(ECBase::ECDynArray<PartyTacticEntry *> *)list)[idx];
 }
@@ -128,7 +128,7 @@ typedef stdext::hash_map<unsigned int, Messages::MessageFactoryEntry>::_Mybase::
 extern template void FactoryHashVec::_Insert_n(FactoryHashVec::iterator, FactoryHashVec::size_type,
                                                const FactoryHashVec::value_type &);
 
-static __forceinline void SetStringAttribute(SmartData::Attribute<ECBase::ECString> &attr, const ECBase::ECString &val)
+static inline void SetStringAttribute(SmartData::Attribute<ECBase::ECString> &attr, const ECBase::ECString &val)
 {
     attr.Set(val);
 }
@@ -444,7 +444,7 @@ void ValidateActionMessage::InitType()
     }
 }
 
-__forceinline void AddSaveField(Gff4::Template &local, unsigned int id, unsigned int value)
+inline void AddSaveField(Gff4::Template &local, unsigned int id, unsigned int value)
 {
     local.AddField(id, Gff4::FieldType(value));
 }
@@ -1207,7 +1207,7 @@ bool PartyTactics::HandleMessage(const SavePresetMessage &message)
     return true;
 }
 
-static __forceinline const unsigned &PartyPoolMemberAt(const ECBase::ECDynArray<unsigned> &pool, unsigned index)
+static inline const unsigned &PartyPoolMemberAt(const ECBase::ECDynArray<unsigned> &pool, unsigned index)
 {
     const unsigned *first = pool.RawFirst();
     if (!first || index >= pool.InlineSize())
@@ -1976,7 +1976,7 @@ inline __declspec(noinline) ECBase::ECDynArray<TacticArray>::ECDynArray(const EC
     ECDynArrayCopyAssign(*this, other);
 }
 
-static __forceinline void RegisterNamedAttribute(PartyTactics &tactics, const ECBase::ECString &name,
+static inline void RegisterNamedAttribute(PartyTactics &tactics, const ECBase::ECString &name,
                                                  SmartData::IAttribute *attribute, unsigned int &memberId)
 {
     memberId = Crc32Wide(name.c_str(), name.size());

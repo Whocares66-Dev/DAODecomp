@@ -19,12 +19,12 @@ extern CRules *g_rules;
 
 typedef DefaultHashMap<ECBase::ECString, PlotEntry> PlotMap;
 
-static __forceinline const ECBase::ECString &PlotKey(PlotMap &map, PlotMap::Cursor &cursor)
+static inline const ECBase::ECString &PlotKey(PlotMap &map, PlotMap::Cursor &cursor)
 {
     return cursor.second ? cursor.first->first : map.name;
 }
 
-static __forceinline const wchar_t *ReadStringField3(Gff4::StructReader &reader, const wchar_t *&defaultValue)
+static inline const wchar_t *ReadStringField3(Gff4::StructReader &reader, const wchar_t *&defaultValue)
 {
     Gff4::TemplateView view;
     void *field = reader.GetTemplateView(&view)->FindFieldById(Gff4::FieldId::TemplateResRef);
@@ -42,27 +42,27 @@ inline Resources::~Resources()
     Release();
 }
 
-static __forceinline unsigned int ReadPlotDword(Gff4::StructReader &reader, unsigned int id, unsigned int fallback)
+static inline unsigned int ReadPlotDword(Gff4::StructReader &reader, unsigned int id, unsigned int fallback)
 {
     Gff4::TemplateView view;
     void *field = reader.GetTemplateView(&view)->FindFieldById(id);
     return reader.ReadDword(field, &fallback);
 }
 
-static __forceinline const wchar_t *ReadPlotString(Gff4::StructReader &reader, unsigned int id, const wchar_t *fallback)
+static inline const wchar_t *ReadPlotString(Gff4::StructReader &reader, unsigned int id, const wchar_t *fallback)
 {
     Gff4::TemplateView view;
     void *field = reader.GetTemplateView(&view)->FindFieldById(id);
     return static_cast<const wchar_t *>(reader.ReadStringPtr(field, &fallback));
 }
 
-static __forceinline bool PlotsHasFlag(Plots &plots, unsigned int plotIndex, int flagId)
+static inline bool PlotsHasFlag(Plots &plots, unsigned int plotIndex, int flagId)
 {
     Gff4::StructReader reader;
     return plots.FindFlagStruct(&reader, plotIndex, flagId)->dataPtr != 0;
 }
 
-static __forceinline bool PlotsHasFlagViaReader(Plots &plots, unsigned int plotIndex, int flagId)
+static inline bool PlotsHasFlagViaReader(Plots &plots, unsigned int plotIndex, int flagId)
 {
     bool result = false;
     Gff4::StructReader reader;
@@ -70,22 +70,22 @@ static __forceinline bool PlotsHasFlagViaReader(Plots &plots, unsigned int plotI
     return result;
 }
 
-static __forceinline Plots *AsPlots(PlotManager *self)
+static inline Plots *AsPlots(PlotManager *self)
 {
     return reinterpret_cast<Plots *>(self);
 }
 
-static __forceinline unsigned int *FlagWords(PlotEntry &entry)
+static inline unsigned int *FlagWords(PlotEntry &entry)
 {
     return reinterpret_cast<unsigned int *>(&entry.a2);
 }
 
-static __forceinline TutorialControl *ModuleTutorialControl(CCModule *module)
+static inline TutorialControl *ModuleTutorialControl(CCModule *module)
 {
     return module->field_0x498;
 }
 
-static __forceinline void AddSaveField(Gff4::Template &t, unsigned int id, unsigned int word)
+static inline void AddSaveField(Gff4::Template &t, unsigned int id, unsigned int word)
 {
     t.AddField(id, Gff4::FieldType(word));
 }
@@ -125,11 +125,11 @@ extern "C" void _ReadWriteBarrier();
 
 template __declspec(noinline) std::vector<ECBase::ECString>::~vector();
 
-template <> __forceinline ECBase::ECDynArray<ECBase::ECString>::~ECDynArray()
+template <> inline ECBase::ECDynArray<ECBase::ECString>::~ECDynArray()
 {
 }
 
-static __forceinline void CopyBlockRef(Gff4::BlockRef &dest, const Gff4::BlockRef &src)
+static inline void CopyBlockRef(Gff4::BlockRef &dest, const Gff4::BlockRef &src)
 {
     Gff4::Block *block = src.block;
     unsigned int offset = src.blockOffset;
@@ -144,7 +144,7 @@ template <> __forceinline StringMap<PlotEntry, ECBase::ECString>::~StringMap()
 {
 }
 
-template <> __forceinline StringMap<ECBase::ECDynArray<unsigned int> *, ECBase::ECString>::~StringMap()
+template <> inline StringMap<ECBase::ECDynArray<unsigned int> *, ECBase::ECString>::~StringMap()
 {
 }
 
@@ -232,7 +232,7 @@ typedef stdext::hash_map<ECBase::ECString, PlotEntry> PlotEntryTable;
 typedef stdext::_Hmap_traits<ECBase::ECString, PlotEntry, PlotEntryTable::key_compare, PlotEntryTable::allocator_type,
                              false>
     PlotEntryTraits;
-template <> __forceinline PlotEntryTraits::_Hmap_traits(const key_compare &) : comp()
+template <> inline PlotEntryTraits::_Hmap_traits(const key_compare &) : comp()
 {
 }
 
@@ -297,7 +297,7 @@ template <> inline ECBase::ECString *ECBase::ECList<ECBase::ECString>::GetNext_0
     return &defaultValue;
 }
 
-static __forceinline unsigned int PlotCount(Plots &plots)
+static inline unsigned int PlotCount(Plots &plots)
 {
     __declspec(align(8)) Gff4::StructReader root;
     plots.GetRootStructReader(&root);
@@ -318,26 +318,26 @@ static __forceinline unsigned int PlotCount(Plots &plots)
     return count;
 }
 
-static __forceinline unsigned int ReadPlotWordRef(Gff4::StructReader &plot, unsigned id, unsigned &fallback)
+static inline unsigned int ReadPlotWordRef(Gff4::StructReader &plot, unsigned id, unsigned &fallback)
 {
     __declspec(align(8)) Gff4::TemplateView view;
     Gff4::Field *field = plot.GetTemplateView(&view)->FindFieldById(id);
     return plot.ReadDword(field, &fallback);
 }
 
-static __forceinline const wchar_t *ReadPlotStringRef(Gff4::StructReader &plot, unsigned id, unsigned &fallback)
+static inline const wchar_t *ReadPlotStringRef(Gff4::StructReader &plot, unsigned id, unsigned &fallback)
 {
     __declspec(align(8)) Gff4::TemplateView view;
     Gff4::Field *field = plot.GetTemplateView(&view)->FindFieldById(id);
     return static_cast<const wchar_t *>(plot.ReadStringPtr(field, &fallback));
 }
 
-static __forceinline unsigned int PlotWord(Plots &plots, unsigned index, unsigned id, unsigned &fallback)
+static inline unsigned int PlotWord(Plots &plots, unsigned index, unsigned id, unsigned &fallback)
 {
     return ReadPlotWordRef(plots.GetPlotStruct(index), id, fallback);
 }
 
-static __forceinline const wchar_t *PlotString(Plots &plots, unsigned index, unsigned id, unsigned &fallback)
+static inline const wchar_t *PlotString(Plots &plots, unsigned index, unsigned id, unsigned &fallback)
 {
     return ReadPlotStringRef(plots.GetPlotStruct(index), id, fallback);
 }
@@ -408,7 +408,7 @@ bool PlotManager::LoadPlotResources()
     return true;
 }
 
-static __forceinline unsigned int GetDwordOrZero(Gff4::BlockRef &item, unsigned int id)
+static inline unsigned int GetDwordOrZero(Gff4::BlockRef &item, unsigned int id)
 {
     unsigned int zero = 0;
     return item.GetRawDword(id, &zero);
@@ -875,7 +875,7 @@ __declspec(noinline) inline void *Gff4::StructReader::ReadStringPtr(void *field,
     return *(void **)defaultValue;
 }
 
-static __forceinline unsigned int ReadPlotDwordPlain(Gff4::StructReader &reader, unsigned int id,
+static inline unsigned int ReadPlotDwordPlain(Gff4::StructReader &reader, unsigned int id,
                                                      unsigned int *defaultValue)
 {
     Gff4::TemplateView view;
@@ -883,7 +883,7 @@ static __forceinline unsigned int ReadPlotDwordPlain(Gff4::StructReader &reader,
     return reader.ReadDword(field, defaultValue);
 }
 
-static __forceinline const wchar_t *ReadPlotStringPlain(Gff4::StructReader &reader, unsigned int id,
+static inline const wchar_t *ReadPlotStringPlain(Gff4::StructReader &reader, unsigned int id,
                                                         const wchar_t **defaultValue)
 {
     Gff4::TemplateView view;
@@ -903,7 +903,7 @@ inline const wchar_t *Plots::GetPlotGuid(unsigned int plotIndex)
     return ReadPlotStringPlain(GetPlotStruct(plotIndex), Gff4::FieldId::PlotGuid, &defaultValue);
 }
 
-static __forceinline void SetPlotFlagStr(PlotManager *self, const ECBase::ECString &guid, int flag, bool value,
+static inline void SetPlotFlagStr(PlotManager *self, const ECBase::ECString &guid, int flag, bool value,
                                          bool callScript, unsigned owner)
 {
     self->SetPlotFlag(const_cast<ECBase::ECString *>(&guid), flag, value, callScript, owner);

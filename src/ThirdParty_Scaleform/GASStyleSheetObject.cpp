@@ -383,7 +383,7 @@ void GASStyleSheetProto::transform(const GASFnCall &fn)
 
 // FUNCTION: 0x009ADD10 GFxCSSFileLoaderAndParserImpl::`scalar deleting destructor'
 
-static __forceinline GPtr<GASArrayObject> NewArray(GASEnvironment *env, const GASString &name)
+static inline GPtr<GASArrayObject> NewArray(GASEnvironment *env, const GASString &name)
 {
     return *static_cast<GASArrayObject *>(env->OperatorNew(env->GetGC()->pGlobal, name));
 }

@@ -26,7 +26,7 @@ struct ArrayBounds
 {
     Alert **first;
     Alert **last;
-    __forceinline ArrayBounds(const ArrayBounds &other) : first(other.first)
+    inline ArrayBounds(const ArrayBounds &other) : first(other.first)
     {
         if (first)
             last = other.last;
@@ -39,7 +39,7 @@ static __forceinline unsigned int BoundsSize(ECBase::ECDynArray<Alert *> *v)
     return b.first ? (unsigned int)(b.last - b.first) : 0u;
 }
 
-static __forceinline Alert *&FindAt(ECBase::ECDynArray<Alert *> *v, unsigned int i)
+static inline Alert *&FindAt(ECBase::ECDynArray<Alert *> *v, unsigned int i)
 {
     if (i < BoundsSize(v))
     {
@@ -80,7 +80,7 @@ template <> inline __declspec(noinline) void ECBase::ECDynArray<Alert *>::Destro
 
 // the element's slot at a byte offset, or the static default (inline in the
 // exe's pool growth)
-static __forceinline void SlotAtOffset(ECBase::ECDynArray<Alert *> &a, unsigned int idx,
+static inline void SlotAtOffset(ECBase::ECDynArray<Alert *> &a, unsigned int idx,
                                        const volatile unsigned int &off, Alert **&result)
 {
     if (idx < a.size())
@@ -95,7 +95,7 @@ static __forceinline void SlotAtOffset(ECBase::ECDynArray<Alert *> &a, unsigned 
     }
 }
 
-static __forceinline unsigned int AlertCount(ECBase::ECDynArray<Alert *> &array)
+static inline unsigned int AlertCount(ECBase::ECDynArray<Alert *> &array)
 {
     Alert **first = array.RawFirst();
     if (!first)
@@ -112,7 +112,7 @@ static __forceinline unsigned int AlertCount(ECBase::ECDynArray<Alert *> &array)
 
 template __declspec(noinline) bool std::vector<unsigned int>::empty() const;
 
-static __forceinline Alert *&FirstAt(ECBase::ECDynArray<Alert *> *v, unsigned int i)
+static inline Alert *&FirstAt(ECBase::ECDynArray<Alert *> *v, unsigned int i)
 {
     if (i < BoundsSize(v))
     {
@@ -122,7 +122,7 @@ static __forceinline Alert *&FirstAt(ECBase::ECDynArray<Alert *> *v, unsigned in
     return ECBase::ECDynArray<Alert *>::s_default;
 }
 
-static __forceinline Alert *&SecondAt(ECBase::ECDynArray<Alert *> *v, unsigned int i)
+static inline Alert *&SecondAt(ECBase::ECDynArray<Alert *> *v, unsigned int i)
 {
     Alert **first = v->RawFirst();
     unsigned int count = first != 0 ? (unsigned int)(v->RawLast() - first) : 0u;
@@ -134,12 +134,12 @@ static __forceinline Alert *&SecondAt(ECBase::ECDynArray<Alert *> *v, unsigned i
     return ECBase::ECDynArray<Alert *>::s_default;
 }
 
-static __forceinline const ECBase::ECString &AsStringRef(unsigned int address)
+static inline const ECBase::ECString &AsStringRef(unsigned int address)
 {
     return *reinterpret_cast<const ECBase::ECString *>(address);
 }
 
-static __forceinline void SetWasUberRaw(Alert *alert, unsigned int value)
+static inline void SetWasUberRaw(Alert *alert, unsigned int value)
 {
     reinterpret_cast<SmartData::Attribute<unsigned int> &>(alert->wasUber).Set(value);
 }
@@ -148,11 +148,11 @@ namespace
 {
 template <class T> struct PointerArrayAccess
 {
-    static __forceinline void *Get(T *v, unsigned int i)
+    static inline void *Get(T *v, unsigned int i)
     {
         return SmartData::IndexedPointerObjectTraits<T>::GetAt(v, i);
     }
-    static __forceinline int Size(T *v)
+    static inline int Size(T *v)
     {
         return SmartData::IndexedPointerObjectTraits<T>::Count(v);
     }
@@ -160,14 +160,14 @@ template <class T> struct PointerArrayAccess
 
 template <class E> struct PointerArrayAccess<ECBase::ECDynArray<E> >
 {
-    static __forceinline void *Get(ECBase::ECDynArray<E> *v, unsigned int i)
+    static inline void *Get(ECBase::ECDynArray<E> *v, unsigned int i)
     {
         E *p = v->GetOrDefault(i);
         if (*p != 0)
             return static_cast<SmartData::IAttribute *>(*p);
         return (void *)0;
     }
-    static __forceinline int Size(ECBase::ECDynArray<E> *v)
+    static inline int Size(ECBase::ECDynArray<E> *v)
     {
         return (int)v->size();
     }
@@ -292,7 +292,7 @@ void AlertPool::ReleaseAll()
 
 // FUNCTION: 0x00628920 SmartData::Attribute<ECBase::ECDynArray<Alert *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
 
-static __forceinline void ReleaseAlertSlot(AlertPool &pool, Alert **slot)
+static inline void ReleaseAlertSlot(AlertPool &pool, Alert **slot)
 {
     pool.Release(reinterpret_cast<void **>(slot));
 }

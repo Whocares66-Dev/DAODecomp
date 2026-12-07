@@ -89,7 +89,7 @@ extern CClientOptions *g_ClientOptions;
 extern ECBase::ECString g_emptyString;
 
 
-__forceinline ECFileAccess::DirectoryEntry::DirectoryEntry() : lastWriteTime(0), fileSize(0), isDirectory(false)
+inline ECFileAccess::DirectoryEntry::DirectoryEntry() : lastWriteTime(0), fileSize(0), isDirectory(false)
 {
 }
 
@@ -143,7 +143,7 @@ bool __cdecl DeleteTree(const ECBase::ECString &path, bool a, bool b, bool c, bo
 
 } // namespace ECFileAccess
 
-__forceinline const wchar_t *WideText(const ECBase::ECString &text)
+inline const wchar_t *WideText(const ECBase::ECString &text)
 {
     return text.c_str();
 }
@@ -151,7 +151,7 @@ __forceinline const wchar_t *WideText(const ECBase::ECString &text)
 // SaveEntry vectors call the VC8 cleanup routine out of line.
 template __declspec(noinline) std::vector<SaveLoadProxy::SaveEntry>::~vector();
 
-template <> __forceinline ECBase::ECDynArray<SaveLoadProxy::SaveEntry>::~ECDynArray()
+template <> inline ECBase::ECDynArray<SaveLoadProxy::SaveEntry>::~ECDynArray()
 {
 }
 
@@ -402,41 +402,41 @@ template <class T> struct DynArrayBounds
     T *last;
 };
 
-template <class T> __forceinline const DynArrayBounds<T> &GetDynArrayBounds(const ECBase::ECDynArray<T> &arr)
+template <class T> inline const DynArrayBounds<T> &GetDynArrayBounds(const ECBase::ECDynArray<T> &arr)
 {
     return reinterpret_cast<const DynArrayBounds<T> &>(const_cast<ECBase::ECDynArray<T> &>(arr).RawFirstRef());
 }
 
-template <class T> __forceinline unsigned DynArrayGetCount(const DynArrayBounds<T> &range)
+template <class T> inline unsigned DynArrayGetCount(const DynArrayBounds<T> &range)
 {
     return range.first == 0 ? 0 : static_cast<unsigned>(range.last - range.first);
 }
 
-template <class T> __forceinline unsigned DynArrayGetCount(const ECBase::ECDynArray<T> &arr, T *begin)
+template <class T> inline unsigned DynArrayGetCount(const ECBase::ECDynArray<T> &arr, T *begin)
 {
     return begin == 0 ? 0 : static_cast<unsigned>(arr.RawLast() - begin);
 }
 
-template <class T> __forceinline T &DynArrayElementAt(ECBase::ECDynArray<T> &arr, unsigned index, T *begin)
+template <class T> inline T &DynArrayElementAt(ECBase::ECDynArray<T> &arr, unsigned index, T *begin)
 {
     if (!(index < DynArrayGetCount(arr, begin)))
         _invalid_parameter_noinfo();
     return arr.RawFirst()[index];
 }
 
-template <class T> __forceinline T &DynArrayAt(ECBase::ECDynArray<T> &arr, unsigned index, T *begin)
+template <class T> inline T &DynArrayAt(ECBase::ECDynArray<T> &arr, unsigned index, T *begin)
 {
     if (begin && index < DynArrayGetCount(arr, begin))
         return DynArrayElementAt(arr, index, begin);
     return ECBase::ECDynArray<T>::s_default;
 }
 
-template <class T> __forceinline T *AttrValuePtr(SmartData::Attribute<T> *attr)
+template <class T> inline T *AttrValuePtr(SmartData::Attribute<T> *attr)
 {
     return attr ? &attr->value : 0;
 }
 
-template <class T> __forceinline const Messages::Observable *AttrObsPtr(const SmartData::Attribute<T> *attr)
+template <class T> inline const Messages::Observable *AttrObsPtr(const SmartData::Attribute<T> *attr)
 {
     return attr ? static_cast<const Messages::Observable *>(attr) : 0;
 }
@@ -517,24 +517,24 @@ template <class T> struct SaveArrayView
     int unk0;
     Bounds storage;
 
-    __forceinline unsigned GetCount(const Bounds &range) const
+    inline unsigned GetCount(const Bounds &range) const
     {
         return range.first == 0 ? 0 : static_cast<unsigned>(range.last - range.first);
     }
 
-    __forceinline unsigned GetCount(T *begin) const
+    inline unsigned GetCount(T *begin) const
     {
         return begin == 0 ? 0 : static_cast<unsigned>(storage.last - begin);
     }
 
-    __forceinline T &ElementAt(unsigned index, T *begin)
+    inline T &ElementAt(unsigned index, T *begin)
     {
         if (!(index < GetCount(begin)))
             _invalid_parameter_noinfo();
         return storage.first[index];
     }
 
-    __forceinline T &At(unsigned index, T *begin)
+    inline T &At(unsigned index, T *begin)
     {
         if (begin && index < GetCount(begin))
             return ElementAt(index, begin);
@@ -642,7 +642,7 @@ void HeroInfo::ReadMetaBackground(Gff4::StructReader reader, LocString *dest)
 
 #pragma inline_depth(255)
 
-static __forceinline void RegisterSaveMember(SaveFileInfo &info, const ECBase::ECString &name,
+static inline void RegisterSaveMember(SaveFileInfo &info, const ECBase::ECString &name,
                                              SmartData::IAttribute *member, int &id)
 {
     id = Crc32Wide(name.c_str(), name.size());
@@ -730,12 +730,12 @@ template <class A, class T> static __forceinline T *ResetValue(A &attribute, T v
     return p;
 }
 
-template <class A> static __forceinline LocString *ResetText(A &attribute, const LocString &value)
+template <class A> static inline LocString *ResetText(A &attribute, const LocString &value)
 {
     return value.CopyTo(attribute.GetValueAddress());
 }
 
-static __forceinline unsigned int ReadDwordOr(Gff4::StructReader &reader, Gff4::Field *field, unsigned int value)
+static inline unsigned int ReadDwordOr(Gff4::StructReader &reader, Gff4::Field *field, unsigned int value)
 {
     return reader.ReadDword(field, &value);
 }
@@ -1035,7 +1035,7 @@ void SaveLoadProxy::AddSaveFileInfo(int number, int kind, const ECBase::ECString
     saves.push_back(info);
 }
 
-static __forceinline C2DASource *FindNamedTable(const ECBase::ECString &name)
+static inline C2DASource *FindNamedTable(const ECBase::ECString &name)
 {
     GdaStore *store = g_rules->gdaStore;
     return store->FindTableByName(const_cast<ECBase::ECString *>(&name));
@@ -1048,7 +1048,7 @@ typedef ECBase::ECDynArray<SaveLoadProxy::SaveEntry> SaveFolderList;
 // the index and adds it to the start as `start + offset`; the compiler's own
 // strength reduction of `start[index]` emits the two operands the other way
 // round.
-static __forceinline SaveLoadProxy::SaveEntry &FolderAt(SaveFolderList &folders, unsigned index, unsigned offset)
+static inline SaveLoadProxy::SaveEntry &FolderAt(SaveFolderList &folders, unsigned index, unsigned offset)
 {
     if (index < folders.InlineSize())
     {
@@ -1188,12 +1188,12 @@ inline SmartData::SmartObject *SaveLoadProxy::Clone()
     return new SaveLoadProxy(*this);
 }
 
-__forceinline const ECBase::ECString &FindAlias(const ECBase::ECString &name)
+inline const ECBase::ECString &FindAlias(const ECBase::ECString &name)
 {
     return ECFileAccess::Aliases::Get()->Find(name);
 }
 
-static __forceinline void SetStringAttribute(SmartData::Attribute<ECBase::ECString> *attr, const ECBase::ECString &val)
+static inline void SetStringAttribute(SmartData::Attribute<ECBase::ECString> *attr, const ECBase::ECString &val)
 {
     attr->Set(val);
 }
@@ -1220,7 +1220,7 @@ void SaveLoadProxy::ResetForPregame()
 class SaveNameString : public ECBase::ECString
 {
   public:
-    __forceinline SaveNameString(const wchar_t *s) : ECBase::ECString(s)
+    inline SaveNameString(const wchar_t *s) : ECBase::ECString(s)
     {
     }
 };
@@ -1233,7 +1233,7 @@ bool SaveLoadProxy::HandleMessage(const RefreshHeroesMessage &)
     return true;
 }
 
-static __forceinline SaveFileInfo *&AtIndex(ECBase::ECDynArray<SaveFileInfo *> &arr, unsigned int n)
+static inline SaveFileInfo *&AtIndex(ECBase::ECDynArray<SaveFileInfo *> &arr, unsigned int n)
 {
     _ReadWriteBarrier();
     if (arr.RawFirst() != 0 && n < arr.size())

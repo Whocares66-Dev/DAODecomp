@@ -71,7 +71,7 @@ unsigned int GraphicsStructures::SplatObjectVertexPool::GetIndexCount()
     return usedSlotCount * indicesPerSlot;
 }
 
-static __forceinline unsigned short GridIndex(unsigned row, unsigned column, unsigned rowOffset, unsigned columnOffset)
+static inline unsigned short GridIndex(unsigned row, unsigned column, unsigned rowOffset, unsigned columnOffset)
 {
     return (unsigned short)row + rowOffset + (unsigned short)column + columnOffset;
 }

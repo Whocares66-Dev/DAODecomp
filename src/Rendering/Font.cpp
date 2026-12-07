@@ -145,7 +145,7 @@ void GraphicsStructures::Font::LoadDefinition()
 
 // the device's slot 0xE4 takes the batch's name by pointer; the original passes
 // the temporary built from the text
-static __forceinline GraphicsStructures::FontGlyphBatch *CreateGlyphBatch(void *owner, const ECBase::ECString &name,
+static inline GraphicsStructures::FontGlyphBatch *CreateGlyphBatch(void *owner, const ECBase::ECString &name,
                                                                           const int &a, const int &b)
 {
     typedef void *(__thiscall * CreateBatchFn)(void *self, const void *name, int a, int b, int flags);

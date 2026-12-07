@@ -20,7 +20,7 @@
 
 static const unsigned char g_gfxEdgeTypeBits[16] = {1, 2, 1, 2, 1, 2, 3, 4, 2, 3, 4, 5, 6, 7, 8, 9};
 
-template <> __forceinline UInt GFxPathDataDecoder<GPodVector<UByte> >::ReadSInt15(UInt offset, SInt *out) const
+template <> inline UInt GFxPathDataDecoder<GPodVector<UByte> >::ReadSInt15(UInt offset, SInt *out) const
 {
     const SByte *cur = reinterpret_cast<const SByte *>(&(*Data)[offset]);
     SInt low = *cur;
@@ -94,7 +94,7 @@ bool GFxFontDataCompactedSwf::HasVectorOrRasterGlyphs() const
 
 // FUNCTION: 0x0095DDA0 std::ghash_node<GFxResourceId,GFxResourcePtr<GFxImageResource>,std::gfixed_size_hash<GFxResourceId> >::operator=
 
-static __forceinline UInt ReadCompactSInt15(const GPodVector<UByte> &bytes, UInt pos, SInt &value)
+static inline UInt ReadCompactSInt15(const GPodVector<UByte> &bytes, UInt pos, SInt &value)
 {
     const SByte *current = reinterpret_cast<const SByte *>(&bytes[pos]);
     SInt first = *current;
@@ -153,7 +153,7 @@ static __forceinline void GFx_ReadCompactedFontData(GPodVector<UByte> &data, GFx
 
 GFxSystemFontResourceKeyInterface g_GFxSystemFontResourceKeyInterface;
 
-static __forceinline SInt16 CompactCoordinate(Float coordinate, UInt nominalSize)
+static inline SInt16 CompactCoordinate(Float coordinate, UInt nominalSize)
 {
     return SInt16(coordinate * Float(nominalSize) * 0.0009765625);
 }

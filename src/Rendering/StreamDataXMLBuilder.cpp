@@ -28,37 +28,37 @@ bool GraphicsStructures::StreamDataXMLBuilder::s_fullPrecisionPositions;
 
 namespace ECBase
 {
-static __forceinline bool operator!=(ECString &a, const ECString &b)
+static inline bool operator!=(ECString &a, const ECString &b)
 {
     return a.operator!=(const_cast<ECString *>(&b));
 }
 } // namespace ECBase
 
-static __forceinline bool StreamStringEqualWide(ECBase::ECString &a, const wchar_t *b)
+static inline bool StreamStringEqualWide(ECBase::ECString &a, const wchar_t *b)
 {
     return a.operator==(b);
 }
 
-static __forceinline bool StreamStringNotEqualWide(ECBase::ECString &a, const wchar_t *b)
+static inline bool StreamStringNotEqualWide(ECBase::ECString &a, const wchar_t *b)
 {
     return a.operator!=(b);
 }
 
-static __forceinline bool StreamAttrFound(StreamAttrMap &m, const ECBase::ECString &k)
+static inline bool StreamAttrFound(StreamAttrMap &m, const ECBase::ECString &k)
 {
     StreamAttrMap::iterator e = m.end();
     StreamAttrMap::iterator i = m.lower_bound(k);
     return i != e;
 }
 
-static __forceinline bool StreamAttrContains(StreamAttrMap &m, const ECBase::ECString &k)
+static inline bool StreamAttrContains(StreamAttrMap &m, const ECBase::ECString &k)
 {
     return !m.empty() && StreamAttrFound(m, k);
 }
 
 namespace GraphicsStructures
 {
-__forceinline const XMLBuilder &InitializeXMLBuilder(XMLBuilder *builder)
+inline const XMLBuilder &InitializeXMLBuilder(XMLBuilder *builder)
 {
     builder->builderKind = 4;
     return *builder;

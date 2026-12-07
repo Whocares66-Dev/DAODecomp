@@ -43,7 +43,7 @@ bool __cdecl MaskedFlagsDiffer(unsigned int mask, unsigned int a, unsigned int b
 #include "Graphics/MaterialObjectManager.h"
 #include "Renderer/VertexStreamList.h"
 
-__forceinline void Multiply(volatile float &out, const volatile float &a, float b)
+inline void Multiply(volatile float &out, const volatile float &a, float b)
 {
     out = a * b;
 }
@@ -167,7 +167,7 @@ namespace
 {
 using Math::Vector4f;
 
-__forceinline void ScaleTrailOffset(Vector4f &offset, const Vector3 &direction, float bend)
+inline void ScaleTrailOffset(Vector4f &offset, const Vector3 &direction, float bend)
 {
     const float &x = direction.x, &y = direction.y, &z = direction.z;
     offset.x = x * bend;
@@ -175,7 +175,7 @@ __forceinline void ScaleTrailOffset(Vector4f &offset, const Vector3 &direction, 
     offset.z = z * bend;
 }
 
-__forceinline __m128 AddPositions(const Vector4f *a, const Vector4f *b)
+inline __m128 AddPositions(const Vector4f *a, const Vector4f *b)
 {
     return _mm_add_ps(a->v, b->v);
 }
@@ -198,24 +198,24 @@ __forceinline void TransformPoint(Vector4f &out, Math::Matrix4x4f &matrix, float
     out.z = scale * pz;
 }
 
-__forceinline float LengthXYZ(const Vector4f &v)
+inline float LengthXYZ(const Vector4f &v)
 {
     return Math::FastSqrt(v.y * v.y + v.x * v.x + v.z * v.z);
 }
 
-template <class V> __forceinline __m128 ScaleXYZ(const V &direction, float s)
+template <class V> inline __m128 ScaleXYZ(const V &direction, float s)
 {
     Vector4f scaled(s * direction.x, s * direction.y, s * direction.z);
     return scaled.v;
 }
 
-__forceinline void StorePosition(Vector4f &target, const Vector4f &v)
+inline void StorePosition(Vector4f &target, const Vector4f &v)
 {
     // Each stream position holds three floats in a 16-byte slot.
     memcpy(&target.x, &v.x, sizeof(Vector3));
 }
 
-__forceinline __m128 Interpolate(Vector4f &a, Vector4f &b, float fraction)
+inline __m128 Interpolate(Vector4f &a, Vector4f &b, float fraction)
 {
     Vector4f result;
     const float *p = Vector3::Lerp(&result.x, &a.x, &b.x, fraction);
@@ -456,7 +456,7 @@ struct TrailVertex
     float v;
 };
 
-__forceinline void SetElement(GraphicsStructures::VertexElement &element, int stream, int type, int usage, int offset)
+inline void SetElement(GraphicsStructures::VertexElement &element, int stream, int type, int usage, int offset)
 {
     element.stream = stream;
     element.type = type;

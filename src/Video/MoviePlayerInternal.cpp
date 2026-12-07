@@ -350,7 +350,7 @@ typedef stdext::_Hmap_traits<ECBase::ECString, unsigned int, PreloadedMap::key_c
     PreloadedMapTraits;
 } // namespace
 
-template <> __forceinline PreloadedMapTraits::_Hmap_traits(const key_compare &) : comp()
+template <> inline PreloadedMapTraits::_Hmap_traits(const key_compare &) : comp()
 {
 }
 
@@ -461,7 +461,7 @@ inline size_t hash_value(const ECString &value)
 
 } // namespace ECBase
 
-static __forceinline float PixelExtent(int pixels)
+static inline float PixelExtent(int pixels)
 {
     return static_cast<float>(static_cast<unsigned>(pixels));
 }

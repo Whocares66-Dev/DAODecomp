@@ -136,17 +136,17 @@ inline void ListXmlNames(ECResMan::NameList &names, const ECBase::ECString &ext)
     ECResMan::Manager()->ListNames(&names, &g_emptyString, const_cast<ECBase::ECString *>(&ext), 0, &g_emptyString);
 }
 
-static __forceinline bool IsKeyDown(int key)
+static inline bool IsKeyDown(int key)
 {
     return Input::Get()->IsDown(&key);
 }
 
-static __forceinline void InsertMovie(DefaultSet<GuiMovie *> &movies, GuiMovie *movie)
+static inline void InsertMovie(DefaultSet<GuiMovie *> &movies, GuiMovie *movie)
 {
     movies.Insert(&movie);
 }
 
-static __forceinline GuiMovie *const &CurrentMovie(const DefaultSet<GuiMovie *> &s,
+static inline GuiMovie *const &CurrentMovie(const DefaultSet<GuiMovie *> &s,
                                                    const DefaultSet<GuiMovie *>::Iterator &it)
 {
     if (it.second)
@@ -993,7 +993,7 @@ GPtr<GFxMovieDef> GUI::ScaleformManager::GetMovieDef(const ECBase::ECString &nam
     return created;
 }
 
-static __forceinline GFxMovieView &DisableInvisibleAdvance(const GPtr<GFxMovieView> &view)
+static inline GFxMovieView &DisableInvisibleAdvance(const GPtr<GFxMovieView> &view)
 {
     if (view->IsNoInvisibleAdvanceFlagSet())
         return *view;
@@ -1083,13 +1083,13 @@ bool GUI::ScaleformManager::HandleMessage(const ::PlayMovieMessage &message)
     return true;
 }
 
-static __forceinline ECInput::RawInputWin32 *GetKeyboard()
+static inline ECInput::RawInputWin32 *GetKeyboard()
 {
     Input::DeviceStates *devices = Input::DeviceStates::Get();
     return static_cast<ECInput::RawInputWin32 *>(devices->GetRawInputDevice());
 }
 
-static __forceinline ECInput::TypedCharacter &CharacterAt(ECBase::ECDynArray<ECInput::TypedCharacter> &characters,
+static inline ECInput::TypedCharacter &CharacterAt(ECBase::ECDynArray<ECInput::TypedCharacter> &characters,
                                                           unsigned index, ECInput::TypedCharacter &fallback)
 {
     if (index < characters.InlineSize())
@@ -1138,12 +1138,12 @@ void GUI::ScaleformManager::SendKeysAndText()
 }
 
 // From src/GUI/0x00515560_GUI_ScaleformManager_MoviesUnderPoint.cpp
-static __forceinline int ReadPointX(const int *p)
+static inline int ReadPointX(const int *p)
 {
     return p[0];
 }
 
-static __forceinline int ReadPointY(const int *p)
+static inline int ReadPointY(const int *p)
 {
     return p[1];
 }

@@ -5,7 +5,7 @@
 #include "Gff4/ListReader.h"
 #include "Gff4/Field.h"
 
-static __forceinline void SetList(Gff4::ListReader &list, unsigned int firstOffset, unsigned int secondOffset,
+static inline void SetList(Gff4::ListReader &list, unsigned int firstOffset, unsigned int secondOffset,
                                   const Gff4::ImageHeader *image, unsigned int size, unsigned int type)
 {
     list.base = const_cast<char *>(reinterpret_cast<const char *>(image) + firstOffset + secondOffset);
@@ -14,7 +14,7 @@ static __forceinline void SetList(Gff4::ListReader &list, unsigned int firstOffs
     list.elementType = type;
 }
 
-static __forceinline unsigned int ListCount(const Gff4::ListReader &list)
+static inline unsigned int ListCount(const Gff4::ListReader &list)
 {
     return list.first ? *list.first : 0;
 }

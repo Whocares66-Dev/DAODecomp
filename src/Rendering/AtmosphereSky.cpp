@@ -10,7 +10,7 @@
 #include <math.h>
 #include "dao_vc8_intrin.h"
 
-template <class T> static __forceinline void SetVector(T &out, float x, float y, float z, float w)
+template <class T> static inline void SetVector(T &out, float x, float y, float z, float w)
 {
     out.x = x;
     out.y = y;
@@ -18,7 +18,7 @@ template <class T> static __forceinline void SetVector(T &out, float x, float y,
     out.w = w;
 }
 
-static __forceinline void CopyRows(Math::Matrix4x4f &out, const Math::Matrix4x4f &in)
+static inline void CopyRows(Math::Matrix4x4f &out, const Math::Matrix4x4f &in)
 {
     out.row[0] = in.row[0];
     out.row[1] = in.row[1];
@@ -26,7 +26,7 @@ static __forceinline void CopyRows(Math::Matrix4x4f &out, const Math::Matrix4x4f
     out.row[3] = in.row[3];
 }
 
-static __forceinline void scaleAxis(Math::Vector4f &axis, float scale, Math::Vector4f &factors)
+static inline void scaleAxis(Math::Vector4f &axis, float scale, Math::Vector4f &factors)
 {
     factors.x = scale;
     factors.y = scale;
@@ -34,19 +34,19 @@ static __forceinline void scaleAxis(Math::Vector4f &axis, float scale, Math::Vec
     *(__m128 *)&axis = _mm_mul_ps(*(__m128 *)&axis, *(__m128 *)&factors);
 }
 
-static __forceinline void scaleIn(Math::Vector4f &a, float s, Math::Vector4f &b)
+static inline void scaleIn(Math::Vector4f &a, float s, Math::Vector4f &b)
 {
     SetVector(b, s, s, s, 1);
     *(__m128 *)&a = _mm_mul_ps(*(__m128 *)&a, *(__m128 *)&b);
 }
 
-static __forceinline void scaleTo(Math::Vector4f &out, const Math::Vector4f &a, float s, Math::Vector4f &b)
+static inline void scaleTo(Math::Vector4f &out, const Math::Vector4f &a, float s, Math::Vector4f &b)
 {
     SetVector(out, a.x, a.y, a.z, a.w);
     scaleIn(out, s, b);
 }
 
-static __forceinline void scaleToAngular(Math::Vector4f &out, const Math::Vector4f &a, float s, Math::Vector4f &b)
+static inline void scaleToAngular(Math::Vector4f &out, const Math::Vector4f &a, float s, Math::Vector4f &b)
 {
     SetVector(out, a.x, a.y, a.z, a.w);
     __m128 lhs = _mm_load_ps(&out.x);
@@ -54,7 +54,7 @@ static __forceinline void scaleToAngular(Math::Vector4f &out, const Math::Vector
     *(__m128 *)&out = _mm_mul_ps(*(__m128 *)&b, lhs);
 }
 
-static __forceinline void copy4(AtmosphereVec4 &a, const Math::Vector4f *b)
+static inline void copy4(AtmosphereVec4 &a, const Math::Vector4f *b)
 {
     if ((const void *)&a != b)
     {

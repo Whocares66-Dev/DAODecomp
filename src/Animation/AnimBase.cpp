@@ -46,14 +46,14 @@ template <class T> T &WStringMap<T>::GetFoundValue(const FindResult &result)
     return result.found ? result.it->second : defaultValue;
 }
 
-static __forceinline int NodeLength(const ECBase::ECString &tree, AnimBase *self, void *name)
+static inline int NodeLength(const ECBase::ECString &tree, AnimBase *self, void *name)
 {
     Graphics::IAnimatable *node = self->modelLods->currentModel->AsAnimatable();
     int r = (int)(node->GetClipLength((ECBase::ECString *)name, &tree) * 1000.0);
     return r;
 }
 
-static __forceinline void SetVector4Array(Graphics::IRenderableNode *node, const ECBase::ECString &name, void *values)
+static inline void SetVector4Array(Graphics::IRenderableNode *node, const ECBase::ECString &name, void *values)
 {
     static_cast<Graphics::MaterialObjectInstance *>(node->GetMaterialInstance())
         ->SetVector4ArrayParameter((ECBase::ECString *)&name, values, false);
@@ -63,13 +63,13 @@ extern CRules *g_rules;
 
 extern const unsigned int DAT_00AF046C;
 
-static __forceinline const Vector3 &GetZeroVector()
+static inline const Vector3 &GetZeroVector()
 {
     __pragma(inline_depth(0)) const Vector3 &z = Vector3::Zero();
     __pragma(inline_depth(255)) return z;
 }
 
-static __forceinline const ECBase::ECString &TreeNameAt(ECBase::ECDynArray<ECBase::ECString> &names, unsigned int i)
+static inline const ECBase::ECString &TreeNameAt(ECBase::ECDynArray<ECBase::ECString> &names, unsigned int i)
 {
     ECBase::ECString *begin = (ECBase::ECString *volatile &)names.RawFirstRef();
     unsigned int count = begin == 0 ? 0 : (unsigned int)(names.RawLastRef() - begin);
@@ -929,7 +929,7 @@ void AnimBase::RemoveFromScene()
     sceneInstance = 0;
 }
 
-static __forceinline void CopyNormalizedVector4f(Math::Vector4f *__restrict out, const Math::Vector4f &src)
+static inline void CopyNormalizedVector4f(Math::Vector4f *__restrict out, const Math::Vector4f &src)
 {
     Math::Vector4f v;
     v.x = src.x;
@@ -1074,13 +1074,13 @@ bool AnimBase::RemoveAllTrees()
     return result;
 }
 
-static __forceinline std::vector<TintBlock>::size_type CallTintBlockSize(const std::vector<TintBlock> *v)
+static inline std::vector<TintBlock>::size_type CallTintBlockSize(const std::vector<TintBlock> *v)
 {
     __pragma(inline_depth(0)) std::vector<TintBlock>::size_type n = v->size();
     __pragma(inline_depth(255)) return n;
 }
 
-static __forceinline TintBlock *OverrideAtChest(ECBase::ECDynArray<TintBlock> *vec, const volatile unsigned int &i,
+static inline TintBlock *OverrideAtChest(ECBase::ECDynArray<TintBlock> *vec, const volatile unsigned int &i,
                                                 unsigned int offset)
 {
     TintBlock *first = vec->RawFirst();
@@ -1096,7 +1096,7 @@ static __forceinline TintBlock *OverrideAtChest(ECBase::ECDynArray<TintBlock> *v
     return &ECBase::ECDynArray<TintBlock>::s_default;
 }
 
-static __forceinline TintBlock *OverrideChecked(ECBase::ECDynArray<TintBlock> *vec, unsigned int i, unsigned int offset)
+static inline TintBlock *OverrideChecked(ECBase::ECDynArray<TintBlock> *vec, unsigned int i, unsigned int offset)
 {
     unsigned int count = vec->RawFirst() ? static_cast<unsigned int>(vec->RawLast() - vec->RawFirst()) : 0;
     if (i >= count)
@@ -1106,7 +1106,7 @@ static __forceinline TintBlock *OverrideChecked(ECBase::ECDynArray<TintBlock> *v
     return reinterpret_cast<TintBlock *>(reinterpret_cast<char *>(vec->RawFirst()) + offset);
 }
 
-static __forceinline TintBlock *OverrideAt(ECBase::ECDynArray<TintBlock> *vec, unsigned int i, unsigned int offset)
+static inline TintBlock *OverrideAt(ECBase::ECDynArray<TintBlock> *vec, unsigned int i, unsigned int offset)
 {
     unsigned int n = vec->RawFirst() ? static_cast<unsigned int>(vec->RawLast() - vec->RawFirst()) : 0;
     if (i < n)
@@ -1894,7 +1894,7 @@ void AnimBase::SetCurrentAnimation(int animId, float speed, float blend, float s
     PlayCurrentAnimation(startOffset, startRootMotion);
 }
 
-static __forceinline void SetNamedAnimation(AnimBase *self, int animId, float blend, const ECBase::ECString &name,
+static inline void SetNamedAnimation(AnimBase *self, int animId, float blend, const ECBase::ECString &name,
                                             const ECBase::ECString &treeName)
 {
     self->SetCurrentAnimation(animId, 1.0f, blend, 0.0f, (void *)&name, (void *)&treeName, true);
@@ -2251,7 +2251,7 @@ AnimBase::AnimBase()
     modelLods = new AnimModelLods(this);
 }
 
-static __forceinline void SetHeraldryTexture(const ECBase::ECString &name,
+static inline void SetHeraldryTexture(const ECBase::ECString &name,
                                              ECBase::ECDynArray<Graphics::IRenderableNode *> &list, unsigned int index,
                                              void *texture)
 {
@@ -2275,7 +2275,7 @@ bool AnimBase::SetHeraldryMap(unsigned char index, void *texture)
     return true;
 }
 
-static __forceinline void SetGoreThreshold(Graphics::MaterialObjectInstance *mo, const ECBase::ECString &name,
+static inline void SetGoreThreshold(Graphics::MaterialObjectInstance *mo, const ECBase::ECString &name,
                                            float *value)
 {
     mo->SetFloatParameter((void *)&name, value, false);

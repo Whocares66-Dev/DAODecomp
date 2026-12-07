@@ -15,7 +15,7 @@ GUI::GUIManager *GUI::GUIManager::s_instance;
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
-static __forceinline GUI::ScreenRect ViewportRect(Eclipse::IGraphicsInternal *graphics)
+static inline GUI::ScreenRect ViewportRect(Eclipse::IGraphicsInternal *graphics)
 {
     int height = graphics->GetFrequency();
     int width = graphics->vf40();

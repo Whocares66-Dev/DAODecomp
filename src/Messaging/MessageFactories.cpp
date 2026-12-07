@@ -8651,7 +8651,7 @@ void *ImportHeroMessage::Create()
 }
 
 // From src/Messaging/0x007780C0_CharGenUpdateBeardMessage_Create.cpp
-__forceinline CharGenUpdateBeardMessage::CharGenUpdateBeardMessage()
+inline CharGenUpdateBeardMessage::CharGenUpdateBeardMessage()
 {
     beardValue = 0;
 }
@@ -10353,7 +10353,7 @@ template <class T> inline __declspec(noinline) ClassInfo *__cdecl GetType()
 void __cdecl RegisterFactories();
 
 } // namespace Messages
-template <class T> static __forceinline Messages::ClassInfo *InlineGetType()
+template <class T> static inline Messages::ClassInfo *InlineGetType()
 {
     if ((T::GetType::s_guard & 1) == 0)
     {

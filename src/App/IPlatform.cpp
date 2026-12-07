@@ -82,7 +82,7 @@ inline PoolScope::PoolScope(const int &id) : poolId(id)
 
 // The pool scope's inline destructor; the exe calls it out of line only from AllocateInPool's unwind funclet.
 // FUNCTION: 0x004136F0 ECMemory::PoolScope::~PoolScope
-__forceinline PoolScope::~PoolScope()
+inline PoolScope::~PoolScope()
 {
     ::PoolIdPop(poolId);
 }

@@ -28,7 +28,7 @@ extern const wchar_t *g_voiceCategoryNames[4];
 
 extern ECBase::ECString g_allLinesListName;
 
-static __forceinline ECBase::ECString *StringArgument(const ECBase::ECString &value)
+static inline ECBase::ECString *StringArgument(const ECBase::ECString &value)
 {
     return const_cast<ECBase::ECString *>(&value);
 }
@@ -49,7 +49,7 @@ extern CRules *g_rules;
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
-template <class T> static __forceinline T &ElementOrDefault(ECBase::ECDynArray<T> &a, unsigned index)
+template <class T> static inline T &ElementOrDefault(ECBase::ECDynArray<T> &a, unsigned index)
 {
     if (index < a.InlineSize())
         return a.RawFirst()[index];
@@ -57,7 +57,7 @@ template <class T> static __forceinline T &ElementOrDefault(ECBase::ECDynArray<T
     return ECBase::ECDynArray<T>::s_default;
 }
 
-template <class T> static __forceinline T CheckedElementOrZero(ECBase::ECDynArray<T> &a, unsigned index)
+template <class T> static inline T CheckedElementOrZero(ECBase::ECDynArray<T> &a, unsigned index)
 {
     if (index < a.InlineSize())
     {
@@ -129,7 +129,7 @@ ECBase::ECString g_allLinesListName(L"all_lines_list");
 // FUNCTION: 0x00ACFF20 `dynamic initializer for 'ECBase::ECDynArray<std::pair<ECBase::ECString,ECBase::ECString>>::s_default''
 // FUNCTION: 0x00AD6280 `dynamic atexit destructor for 'ECBase::ECDynArray<std::pair<ECBase::ECString,ECBase::ECString>>::s_default''
 
-static __forceinline ECBase::ECString *TrackArgument(const ECBase::ECString &name)
+static inline ECBase::ECString *TrackArgument(const ECBase::ECString &name)
 {
     return const_cast<ECBase::ECString *>(&name);
 }
@@ -399,7 +399,7 @@ bool SoundDuck::Update(float dt)
     return false;
 }
 
-static __forceinline __m128 AddV(const __m128 &a, const __m128 &b)
+static inline __m128 AddV(const __m128 &a, const __m128 &b)
 {
     return _mm_add_ps(a, b);
 }
@@ -1732,7 +1732,7 @@ void SoundEventInstance::OnStop()
     pauseCategories.Clear(false);
 }
 
-static __forceinline WStringMap<CategoryDuckingEvent *>::FindResult CopyCategoryFindResult(
+static inline WStringMap<CategoryDuckingEvent *>::FindResult CopyCategoryFindResult(
     const WStringMap<CategoryDuckingEvent *>::FindResult &found)
 {
     const WStringMap<CategoryDuckingEvent *>::Map::iterator position = found.it;
@@ -1887,12 +1887,12 @@ MusicThemeWrapper::MusicThemeWrapper()
     }
 }
 
-static __forceinline void StripSpaces(ECBase::ECString &value, const ECBase::ECString &from, const ECBase::ECString &to)
+static inline void StripSpaces(ECBase::ECString &value, const ECBase::ECString &from, const ECBase::ECString &to)
 {
     value.ReplaceAll(const_cast<ECBase::ECString *>(&from), const_cast<ECBase::ECString *>(&to));
 }
 
-static __forceinline bool Different(ECBase::ECString &left, const ECBase::ECString &right)
+static inline bool Different(ECBase::ECString &left, const ECBase::ECString &right)
 {
     return left.operator!=(const_cast<ECBase::ECString *>(&right));
 }
@@ -2096,7 +2096,7 @@ SoundEventInstance::~SoundEventInstance()
         SoundManager::Get()->UnloadProject(&projectName, 0);
 }
 
-static __forceinline SoundManager::SoundSettings GetSoundSettings(SoundManager *manager)
+static inline SoundManager::SoundSettings GetSoundSettings(SoundManager *manager)
 {
     return manager->settings;
 }
@@ -2302,7 +2302,7 @@ bool SoundEventInstance::Resolve(const ECBase::ECString &path, bool loadProject,
 
 typedef WStringMap<CategoryDuckingEvent *> CategoryMap;
 
-static __forceinline const SoundManager::SoundSettings &Settings(const SoundManager *manager)
+static inline const SoundManager::SoundSettings &Settings(const SoundManager *manager)
 {
     return manager->settings;
 }
@@ -2311,7 +2311,7 @@ struct FindResultPlacementTag
 {
 };
 
-__forceinline void *operator new(size_t, unsigned char *p, FindResultPlacementTag)
+inline void *operator new(size_t, unsigned char *p, FindResultPlacementTag)
 {
     return p;
 }
@@ -2442,7 +2442,7 @@ static const unsigned int precacheColumn = 0x0c64ddba;
 
 typedef ECBase::ECDynArray<ProjectPair> ProjectList;
 
-static __forceinline const ECBase::ECString &PathCopySource(const ECBase::ECString &name)
+static inline const ECBase::ECString &PathCopySource(const ECBase::ECString &name)
 {
     return name;
 }
@@ -2657,7 +2657,7 @@ void MusicController::Update(float dt)
     theme->Update(dt, mode == 5 || mode == 4);
 }
 
-static __forceinline bool SetThemeNamed(MusicController *controller, const ECBase::ECString &name)
+static inline bool SetThemeNamed(MusicController *controller, const ECBase::ECString &name)
 {
     return controller->SetTheme(*TrackArgument(name), false);
 }

@@ -10,11 +10,11 @@ namespace OC3Ent
 namespace Face
 {
 
-template <> __forceinline FxArray<FxString>::FxArray(unsigned int length) : FxArrayStorage<FxString>(length)
+template <> inline FxArray<FxString>::FxArray(unsigned int length) : FxArrayStorage<FxString>(length)
 {
 }
 
-template <> __forceinline FxArray<FxString>::~FxArray()
+template <> inline FxArray<FxString>::~FxArray()
 {
 }
 
@@ -23,7 +23,7 @@ FxObject *FUN_00A13C70();
 
 FxClass *g_fxFaceGraphNodeUserPropertyClass;
 
-template <> __forceinline FxArrayBase<FxString>::FxArrayBase(unsigned n)
+template <> inline FxArrayBase<FxString>::FxArrayBase(unsigned n)
 {
     if (n == 0)
         data = 0;
@@ -33,7 +33,7 @@ template <> __forceinline FxArrayBase<FxString>::FxArrayBase(unsigned n)
     length = 0;
 }
 
-template <> __forceinline FxArrayBase<FxString>::~FxArrayBase()
+template <> inline FxArrayBase<FxString>::~FxArrayBase()
 {
     FxArray<FxString>::DestroyRange(data, data + length);
     FxFree(data, size * sizeof(FxString));

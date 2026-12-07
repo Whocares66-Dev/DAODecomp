@@ -48,7 +48,7 @@ template __declspec(noinline) std::pair<std::list<ECFileAccess::DirectoryEntry>:
 template __declspec(noinline) void std::list<ECFileAccess::DirectoryEntry>::push_back(
     const ECFileAccess::DirectoryEntry &);
 
-__forceinline ECFileAccess::DirectoryEntry::DirectoryEntry() : lastWriteTime(0), fileSize(0), isDirectory(0)
+inline ECFileAccess::DirectoryEntry::DirectoryEntry() : lastWriteTime(0), fileSize(0), isDirectory(0)
 {
 }
 
@@ -73,7 +73,7 @@ bool FindAllFiles(const ECBase::ECString *path, ECBase::ECList<DirectoryEntry> *
 bool DeleteTree(const ECBase::ECString &path, bool a, bool b, bool c, bool d);
 
 } // namespace ECFileAccess
-static __forceinline const wchar_t &LastPathCharacter(const ECBase::ECString &path)
+static inline const wchar_t &LastPathCharacter(const ECBase::ECString &path)
 {
     unsigned int length = path.size();
     unsigned int index = length - 1;

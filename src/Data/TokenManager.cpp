@@ -111,7 +111,7 @@ ECBase::ECString SmartData::TokenPath::GetSegment(unsigned index)
     return ECBase::ECString(text.c_str() + segs[index][0], (unsigned)segs[index][1]);
 }
 
-static __forceinline void **GetObserverSlot(std::vector<void *> &observers, unsigned index)
+static inline void **GetObserverSlot(std::vector<void *> &observers, unsigned index)
 {
     if (index < observers.size())
     {

@@ -249,13 +249,13 @@ struct TagRec
 struct TemplateText
 {
     ECBase::ECString value;
-    __forceinline TemplateText(const char *text) : value(text)
+    inline TemplateText(const char *text) : value(text)
     {
     }
     ~TemplateText()
     {
     }
-    __forceinline operator const ECBase::ECString &() const
+    inline operator const ECBase::ECString &() const
     {
         return value;
     }
@@ -278,11 +278,11 @@ class InventoryFlagsGuard
 {
   public:
     unsigned int saved;
-    __forceinline InventoryFlagsGuard() : saved(g_inventoryFlags)
+    inline InventoryFlagsGuard() : saved(g_inventoryFlags)
     {
         g_inventoryFlags |= 2;
     }
-    __forceinline ~InventoryFlagsGuard()
+    inline ~InventoryFlagsGuard()
     {
         g_inventoryFlags = saved;
     }
@@ -296,15 +296,15 @@ static __forceinline bool IsSetAndNotNone(ECBase::ECString &s)
 struct PositionReference
 {
     const Math::Vector4f &value;
-    explicit __forceinline PositionReference(const Math::Vector4f &position) : value(position)
+    explicit inline PositionReference(const Math::Vector4f &position) : value(position)
     {
     }
-    __forceinline PositionReference(const PositionReference &other) : value(other.value)
+    inline PositionReference(const PositionReference &other) : value(other.value)
     {
     }
 };
 
-__forceinline float Length3(__m128 delta)
+inline float Length3(__m128 delta)
 {
     const float squared = (delta.m128_f32[1] * delta.m128_f32[1] + delta.m128_f32[0] * delta.m128_f32[0]) +
                           delta.m128_f32[2] * delta.m128_f32[2];
@@ -328,28 +328,28 @@ __forceinline bool CheckReach(const Math::Vector4f &origin, PositionReference cr
     return withinReach || creatureIsCloser || (Math::Vector4f::Distance(point, target) < Math::EPSILON);
 }
 
-__forceinline void ApplyMask(Physics::PhysicsObject *obj, int mask)
+inline void ApplyMask(Physics::PhysicsObject *obj, int mask)
 {
     obj->SetGroupsMask(mask);
 }
 
-__forceinline void Decrement(int &n)
+inline void Decrement(int &n)
 {
     n += -1;
 }
 
-__forceinline int Last(int n)
+inline int Last(int n)
 {
     Decrement(n);
     return n;
 }
 
-__forceinline int LastAgain(int n)
+inline int LastAgain(int n)
 {
     return Last(n);
 }
 
-__forceinline int LastThird(int n)
+inline int LastThird(int n)
 {
     return LastAgain(n);
 }
@@ -364,24 +364,24 @@ struct __declspec(align(16)) CellLocation
     }
 };
 
-__forceinline bool GetWalkPatchModelName(C2DASource *table, unsigned short row, ECBase::ECString *name)
+inline bool GetWalkPatchModelName(C2DASource *table, unsigned short row, ECBase::ECString *name)
 {
     return table->GetStringByRowId(row, 0xfd8403d5, name);
 }
 
-__forceinline unsigned int &WalkPatchSlot(FixedArray<void *> &arr, unsigned int i)
+inline unsigned int &WalkPatchSlot(FixedArray<void *> &arr, unsigned int i)
 {
     if (i >= arr.count)
         return *(unsigned int *)&s_defaultWalkPatchSlot;
     return ((unsigned int *)arr.data)[i];
 }
 
-__forceinline Graphics::IBaseObject *GetAnimCurrentModel(AnimBase *anim)
+inline Graphics::IBaseObject *GetAnimCurrentModel(AnimBase *anim)
 {
     return anim->modelLods->currentModel;
 }
 
-__forceinline void AssignLocString(LocString &dst, const LocString &rhs)
+inline void AssignLocString(LocString &dst, const LocString &rhs)
 {
     dst.resolved = rhs.resolved;
     dst.stringId = rhs.stringId;
@@ -391,56 +391,56 @@ __forceinline void AssignLocString(LocString &dst, const LocString &rhs)
     dst.isLiteral = rhs.isLiteral;
 }
 
-__forceinline bool ReadTableInt(C2DASource *table, unsigned short row, unsigned int column, int &out)
+inline bool ReadTableInt(C2DASource *table, unsigned short row, unsigned int column, int &out)
 {
     return table->GetIntByRowId(row, column, &out);
 }
 
-__forceinline bool ReadTableFloat(C2DASource *table, unsigned short row, unsigned int column, float &out)
+inline bool ReadTableFloat(C2DASource *table, unsigned short row, unsigned int column, float &out)
 {
     return table->GetFloatByRowId(row, column, &out);
 }
 
-__forceinline bool ReadTableString(C2DASource *table, unsigned short row, unsigned int column, ECBase::ECString &out)
+inline bool ReadTableString(C2DASource *table, unsigned short row, unsigned int column, ECBase::ECString &out)
 {
     return table->GetStringByRowId(row, column, &out);
 }
 
-__forceinline PlaceableStateTable *AcquireStateTableByName(PlaceableStateTableCache *cache,
+inline PlaceableStateTable *AcquireStateTableByName(PlaceableStateTableCache *cache,
                                                            const ECBase::ECString &name)
 {
     return cache->Acquire(&name);
 }
 
-__forceinline SmartData::SmartObject *GetNamedTokenObject(const ECBase::ECString &name)
+inline SmartData::SmartObject *GetNamedTokenObject(const ECBase::ECString &name)
 {
     SmartData::TokenManager *tm = SmartData::TokenManager::Get();
     return tm->GetObject(tm->tokens.GetMemberId((void *)&name));
 }
 
-__forceinline void ClearNamedTokenObject(const ECBase::ECString &name)
+inline void ClearNamedTokenObject(const ECBase::ECString &name)
 {
     SmartData::TokenManager *tm = SmartData::TokenManager::Get();
     tm->ClearObject(tm->tokens.GetMemberId((void *)&name));
 }
 
-__forceinline int LoadModelByRef(CCPlaceable *p, const ECBase::ECString &name, unsigned int param_2)
+inline int LoadModelByRef(CCPlaceable *p, const ECBase::ECString &name, unsigned int param_2)
 {
     return p->LoadModel((void *)&name, (void *)param_2);
 }
 
-__forceinline unsigned short GetPlaceableAppearance(const CCPlaceable *p)
+inline unsigned short GetPlaceableAppearance(const CCPlaceable *p)
 {
     return p->appearance;
 }
 
-__forceinline unsigned int GetPlaceableLootableObjectId(const CCPlaceable *p)
+inline unsigned int GetPlaceableLootableObjectId(const CCPlaceable *p)
 {
     return p->lootableObjectId;
 }
 
 template <class T>
-__forceinline unsigned char ReadByte(CResGFF *gff, unsigned int *h, const char *label, int *ok, T value)
+inline unsigned char ReadByte(CResGFF *gff, unsigned int *h, const char *label, int *ok, T value)
 {
     union {
         T field;
@@ -450,36 +450,36 @@ __forceinline unsigned char ReadByte(CResGFF *gff, unsigned int *h, const char *
     return gff->ReadFieldBYTE(h, (char *)label, ok, (unsigned char)def.bits);
 }
 
-template <class T> __forceinline int ReadInt(CResGFF *gff, unsigned int *h, const char *label, int *ok, T value)
+template <class T> inline int ReadInt(CResGFF *gff, unsigned int *h, const char *label, int *ok, T value)
 {
     return gff->ReadFieldINT(h, (char *)label, ok, value);
 }
 
 template <class T>
-__forceinline unsigned int ReadDword(CResGFF *gff, unsigned int *h, const char *label, int *ok, T value)
+inline unsigned int ReadDword(CResGFF *gff, unsigned int *h, const char *label, int *ok, T value)
 {
     return gff->ReadFieldDWORD(h, (char *)label, ok, value);
 }
 
 template <class T>
-__forceinline T ReadIntValue(CResGFF *gff, unsigned int *h, const char *label, int *ok, const T &value)
+inline T ReadIntValue(CResGFF *gff, unsigned int *h, const char *label, int *ok, const T &value)
 {
     return (T)gff->ReadFieldINT(h, (char *)label, ok, value);
 }
 
-__forceinline bool IteratorValid(ItemIteratorHandle &it)
+inline bool IteratorValid(ItemIteratorHandle &it)
 {
     return it.handle && (unsigned char)((ItemIteratorImpl *)it.handle)->IsValid();
 }
 
-__forceinline CCItem *IteratorCurrent(ItemIteratorHandle &it)
+inline CCItem *IteratorCurrent(ItemIteratorHandle &it)
 {
     if (it.handle)
         return ((ItemIteratorImpl *)it.handle)->Current();
     return 0;
 }
 
-__forceinline void IteratorNext(ItemIteratorHandle &it)
+inline void IteratorNext(ItemIteratorHandle &it)
 {
     if (it.handle)
         ((ItemIteratorImpl *)it.handle)->Next();
@@ -495,33 +495,33 @@ __declspec(align(16)) struct Quat4
 
 } // namespace
 
-static __forceinline float Dot3(const Vector3f &a, const Vector3f &b, float offsetZ)
+static inline float Dot3(const Vector3f &a, const Vector3f &b, float offsetZ)
 {
     return a.y * b.y + b.x * a.x + offsetZ * b.z;
 }
 
-static __forceinline float Dot3(const Math::Vector4f &offset, const __m128 &direction, float offsetZ)
+static inline float Dot3(const Math::Vector4f &offset, const __m128 &direction, float offsetZ)
 {
     return offset.y * direction.m128_f32[1] + offset.x * direction.m128_f32[0] + offsetZ * direction.m128_f32[2];
 }
 
 // A free add: the member operator+ changes the order NearestPointOnSegment loads its two subtractions in.
-static __forceinline Vector3f Sum(const Vector3f &a, const Vector3f &b)
+static inline Vector3f Sum(const Vector3f &a, const Vector3f &b)
 {
     return Vector3f(_mm_add_ps(a.simd, b.simd));
 }
 
-static __forceinline float Square(float v)
+static inline float Square(float v)
 {
     return v * v;
 }
 
-static __forceinline float LengthSquared(const Vector3f &v)
+static inline float LengthSquared(const Vector3f &v)
 {
     return Square(v.y) + Square(v.x) + Square(v.z);
 }
 
-static __forceinline float Range(float &t, const double &hi, const double &lo)
+static inline float Range(float &t, const double &hi, const double &lo)
 {
     if (hi < t)
         t = static_cast<float>(hi);
@@ -608,7 +608,7 @@ extern ECBase::ECString g_emptyString;
 
 template __declspec(noinline) __declspec(noalias) std::pair<std::list<Command *>::iterator, bool>::pair();
 
-static __forceinline Command *&ReadCurrentCommand(Core::ListQueue<Command *> &queue,
+static inline Command *&ReadCurrentCommand(Core::ListQueue<Command *> &queue,
                                                   const ECBase::ECList<Command *>::Cursor *__restrict position)
 {
     if (position->second)
@@ -618,7 +618,7 @@ static __forceinline Command *&ReadCurrentCommand(Core::ListQueue<Command *> &qu
     return queue.defaultValue;
 }
 
-template <class T> __forceinline void DeleteAndClear(T *&ptr)
+template <class T> inline void DeleteAndClear(T *&ptr)
 {
     if (ptr)
     {
@@ -637,7 +637,7 @@ inline __declspec(noinline) std::vector<int>::iterator std::vector<int>::insert(
     return (begin() + _Off);
 }
 
-__forceinline int MaxInt(int a, int b)
+inline int MaxInt(int a, int b)
 {
     return a < b ? b : a;
 }
@@ -649,7 +649,7 @@ template __declspec(noinline) std::pair<std::list<SubAction *>::iterator, bool>:
 
 // The copy constructor copies only x, y and z of its Vector4f members (never w),
 // each in member order: done in place in the following member's initializer.
-static __forceinline void CopyXYZ(Math::Vector4f &dst, const Math::Vector4f &src)
+static inline void CopyXYZ(Math::Vector4f &dst, const Math::Vector4f &src)
 {
     dst.x = src.x;
     dst.y = src.y;
@@ -1460,7 +1460,7 @@ void CCPlaceable::UpdateAILevel()
     g_clientExoApp->aiMaster->ForScript_SetAILevel(this, level);
 }
 
-static __forceinline IRoomLayout *GetLayout(CCArea &area, int id)
+static inline IRoomLayout *GetLayout(CCArea &area, int id)
 {
     return static_cast<IRoomLayout *>(area.GetRoomById(id));
 }
@@ -1665,7 +1665,7 @@ bool CCPlaceable::Covers(float *point)
 
 using Math::Vector4f;
 
-static __forceinline __m128 TranslatePatchCenter(const Vector4f &pos, const Vector4f *rotated)
+static inline __m128 TranslatePatchCenter(const Vector4f &pos, const Vector4f *rotated)
 {
     __m128 left = _mm_load_ps(&pos.x);
     __m128 right = rotated->v;
@@ -1988,7 +1988,7 @@ typedef SmartData::Attribute<
     SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>
     NamedMembersAttr;
 
-static __forceinline void RegisterNamedMember(NamedMembersAttr *table, const ECBase::ECString &name, void *attr)
+static inline void RegisterNamedMember(NamedMembersAttr *table, const ECBase::ECString &name, void *attr)
 {
     unsigned int h = Crc32Wide(name.c_str(), name.size());
     table->AddMember(h, attr);
@@ -2135,7 +2135,7 @@ struct PatchUseResult
     int status;
 };
 
-static __forceinline PatchUseResult QueryPatchSpot(CCPlaceable *placeable, const Math::Vector4f *target,
+static inline PatchUseResult QueryPatchSpot(CCPlaceable *placeable, const Math::Vector4f *target,
                                                    Math::Vector4f *out, float radius, Math::Vector4f *first,
                                                    Math::Vector4f *second)
 {
@@ -2256,7 +2256,7 @@ unsigned char CCPlaceable::MeleeRingSpot(unsigned int attackerId, Math::Vector4f
     return true;
 }
 
-static __forceinline Math::Vector4f *PlaceablePointAt(ECBase::ECDynArray<Math::Vector4f *> &points, unsigned index)
+static inline Math::Vector4f *PlaceablePointAt(ECBase::ECDynArray<Math::Vector4f *> &points, unsigned index)
 {
     const void *slot;
     if (index < points.InlineSize())
@@ -2483,7 +2483,7 @@ void CCPlaceable::OnItemRemoved(void *item)
     HandleEmptiedContainer();
 }
 
-template <class T> static __forceinline bool CallVectorEmpty(const std::vector<T> *v)
+template <class T> static inline bool CallVectorEmpty(const std::vector<T> *v)
 {
     __pragma(inline_depth(0)) bool b = v->empty();
     __pragma(inline_depth()) return b;
@@ -3127,7 +3127,7 @@ unsigned int CCPlaceable::BuildSaveTemplate(void *registry)
 // A use point in world space: the homogeneous point divided by its w (w itself left unset).
 struct ProjectedPoint : Math::Vector4f
 {
-    __forceinline explicit ProjectedPoint(const Math::Vector4f &p)
+    inline explicit ProjectedPoint(const Math::Vector4f &p)
     {
         float r;
         if (p.w != 0.0f)

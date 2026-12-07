@@ -107,12 +107,12 @@ void __cdecl AddObjectNameField(void *builder, void *registry);
 
 namespace
 {
-__forceinline void GetWearer(unsigned int id, CCCreature *&out)
+inline void GetWearer(unsigned int id, CCCreature *&out)
 {
     out = g_clientExoApp->GetCreatureById(id);
 }
 
-__forceinline bool HasRunes(ScriptVariableTable *table)
+inline bool HasRunes(ScriptVariableTable *table)
 {
     if (!table)
         return false;
@@ -132,7 +132,7 @@ __forceinline float GetCreaturePropertyValue(CreatureProperties &props, unsigned
     return 0.0f;
 }
 
-__forceinline void PushBackMatcher(EffectMatcherVector &matchers, EffectMatcher::Predicate fn, unsigned int id,
+inline void PushBackMatcher(EffectMatcherVector &matchers, EffectMatcher::Predicate fn, unsigned int id,
                                    bool flag)
 {
     EffectMatcher m;
@@ -142,7 +142,7 @@ __forceinline void PushBackMatcher(EffectMatcherVector &matchers, EffectMatcher:
     matchers.push_back(m);
 }
 
-__forceinline void AddSchemaField(Gff4::Template *schema, unsigned int id, int word)
+inline void AddSchemaField(Gff4::Template *schema, unsigned int id, int word)
 {
     schema->AddField(id, Gff4::FieldType(word));
 }
@@ -151,13 +151,13 @@ typedef SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<int> >, Sma
 
 typedef SmartData::Attribute<ECBase::ECDynArray<unsigned int>, SmartData::NoMemberLookup> RuneAttrOpaque;
 
-__forceinline ECBase::ECDynArray<SmartData::Attribute<int> > *GetPropArrayOpaque(
+inline ECBase::ECDynArray<SmartData::Attribute<int> > *GetPropArrayOpaque(
     SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<int> >, SmartData::IndexedMemberLookup> &attr)
 {
     return reinterpret_cast<PropAttrOpaque *>(&attr)->GetValueAddress();
 }
 
-__forceinline ECBase::ECDynArray<unsigned int> *GetRuneArrayOpaque(
+inline ECBase::ECDynArray<unsigned int> *GetRuneArrayOpaque(
     SmartData::Attribute<ECBase::ECDynArray<unsigned int>, ObjectIDArrayMemberLookup> &attr)
 {
     return reinterpret_cast<RuneAttrOpaque *>(&attr)->GetValueAddress();
@@ -186,25 +186,25 @@ struct PropertyArrayReserve : PropertyArray
     void ReserveIfLarger(unsigned int count);
 };
 
-__forceinline unsigned ReadDword(Gff4::BlockRef *source, unsigned id, unsigned initial, unsigned &storage)
+inline unsigned ReadDword(Gff4::BlockRef *source, unsigned id, unsigned initial, unsigned &storage)
 {
     storage = initial;
     return source->GetRawDword(id, &storage);
 }
 
-template <class U> __forceinline bool ReadByte(Gff4::BlockRef *source, unsigned id, unsigned initial, U &storage)
+template <class U> inline bool ReadByte(Gff4::BlockRef *source, unsigned id, unsigned initial, U &storage)
 {
     storage.word = initial;
     storage.byte = source->GetUInt8(id, &storage.byte) != 0;
     return storage.flag;
 }
 
-__forceinline CResRef MakeResRef(const ECBase::ECString *name)
+inline CResRef MakeResRef(const ECBase::ECString *name)
 {
     return CResRef(*name);
 }
 
-__forceinline CCItem *CreateItemFromTemplate(const CResRef &rr, const ECBase::ECString &empty)
+inline CCItem *CreateItemFromTemplate(const CResRef &rr, const ECBase::ECString &empty)
 {
     return CCItem::CreateFromTemplate((void *)&rr, (void *)&empty);
 }
@@ -2210,11 +2210,11 @@ void CCItem::ApplyPropertyVfx(void *itemArg, int index, unsigned int propertyId,
 struct ItemInventoryFlagsGuard
 {
     unsigned int saved;
-    __forceinline ItemInventoryFlagsGuard(unsigned int flags) : saved(g_inventoryFlags)
+    inline ItemInventoryFlagsGuard(unsigned int flags) : saved(g_inventoryFlags)
     {
         g_inventoryFlags |= flags;
     }
-    __forceinline ~ItemInventoryFlagsGuard()
+    inline ~ItemInventoryFlagsGuard()
     {
         g_inventoryFlags = saved;
     }

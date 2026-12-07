@@ -97,7 +97,7 @@ struct ShotArrayBounds
 {
     GUI::GUIScreenshotInfo **first;
     GUI::GUIScreenshotInfo **last;
-    __forceinline ShotArrayBounds(const ShotArrayBounds &other) : first(other.first)
+    inline ShotArrayBounds(const ShotArrayBounds &other) : first(other.first)
     {
         if (first)
         {
@@ -112,7 +112,7 @@ static __forceinline unsigned int ShotArraySize(ECBase::ECDynArray<GUI::GUIScree
     return b.first ? static_cast<unsigned int>(b.last - b.first) : 0;
 }
 
-static __forceinline GUI::GUIScreenshotInfo *const &ShotArrayGet(ECBase::ECDynArray<GUI::GUIScreenshotInfo *> *arr,
+static inline GUI::GUIScreenshotInfo *const &ShotArrayGet(ECBase::ECDynArray<GUI::GUIScreenshotInfo *> *arr,
                                                                  unsigned int i)
 {
     if (i < ShotArraySize(arr))
@@ -133,34 +133,34 @@ class ScopedECString
     ScopedECString &operator=(const ScopedECString &);
 
   public:
-    __forceinline ScopedECString(const wchar_t *text)
+    inline ScopedECString(const wchar_t *text)
     {
         ptr()->ECBase::ECString::ECString(text);
     }
-    __forceinline ScopedECString(ECBase::ECString &source, unsigned int count)
+    inline ScopedECString(ECBase::ECString &source, unsigned int count)
     {
         reinterpret_cast<ECBase::ECString *>(storage)->ECBase::ECString::ECString(source.Left(count));
     }
-    __forceinline ~ScopedECString()
+    inline ~ScopedECString()
     {
         ptr()->ECBase::ECString::~ECString();
     }
-    __forceinline ECBase::ECString &get()
+    inline ECBase::ECString &get()
     {
         return *ptr();
     }
-    __forceinline ECBase::ECString *ptr()
+    inline ECBase::ECString *ptr()
     {
         return reinterpret_cast<ECBase::ECString *>(storage);
     }
 };
 
-static __forceinline MessageRegistry *AsRegistry(GUI::GUICommunityFeatures *self)
+static inline MessageRegistry *AsRegistry(GUI::GUICommunityFeatures *self)
 {
     return reinterpret_cast<MessageRegistry *>(self);
 }
 
-static __forceinline const bool &AsBoolRef(const unsigned char &flag)
+static inline const bool &AsBoolRef(const unsigned char &flag)
 {
     return reinterpret_cast<const bool &>(flag);
 }
@@ -179,7 +179,7 @@ static __forceinline void ShowUploadPopup(unsigned int id)
     }
 }
 
-static __forceinline void AddFilterIfMissing(ECBase::ECDynArray<GUI::GUICommunityFeatures::tagFilterData *> *filters,
+static inline void AddFilterIfMissing(ECBase::ECDynArray<GUI::GUICommunityFeatures::tagFilterData *> *filters,
                                              GUI::GUICommunityFeatures::tagFilterData *entry)
 {
     if (filters->IndexOf(entry) == -1)
@@ -188,7 +188,7 @@ static __forceinline void AddFilterIfMissing(ECBase::ECDynArray<GUI::GUICommunit
     }
 }
 
-static __forceinline void SetStatusFromLoc(
+static inline void SetStatusFromLoc(
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>
         &attr,
     ECBase::ECString &value, const LocString &localized)
@@ -196,21 +196,21 @@ static __forceinline void SetStatusFromLoc(
     attr.Set(value == *const_cast<LocString &>(localized).GetText());
 }
 
-static __forceinline void AssignLocalizedExif(std::map<ECBase::ECString, ECBase::ECString> &exif, LocString &loc,
+static inline void AssignLocalizedExif(std::map<ECBase::ECString, ECBase::ECString> &exif, LocString &loc,
                                               const ECBase::ECString &key)
 {
     ECBase::ECString &dst = exif[key];
     dst = *loc.GetText();
 }
 
-static __forceinline bool EqualsLocalizedExif(std::map<ECBase::ECString, ECBase::ECString> &exif, LocString &loc,
+static inline bool EqualsLocalizedExif(std::map<ECBase::ECString, ECBase::ECString> &exif, LocString &loc,
                                               const ECBase::ECString &key)
 {
     ECBase::ECString &cur = exif[key];
     return cur.operator==(*loc.GetText());
 }
 
-static __forceinline ECBase::ECString &ExifValue(std::map<ECBase::ECString, ECBase::ECString> &exif,
+static inline ECBase::ECString &ExifValue(std::map<ECBase::ECString, ECBase::ECString> &exif,
                                                  const ECBase::ECString &key)
 {
     return exif[key];
@@ -218,7 +218,7 @@ static __forceinline ECBase::ECString &ExifValue(std::map<ECBase::ECString, ECBa
 
 namespace
 {
-__forceinline void InitEmpty(GUI::GUIScreenshotInfo *screenshot, const ECBase::ECString &filename,
+inline void InitEmpty(GUI::GUIScreenshotInfo *screenshot, const ECBase::ECString &filename,
                              const ECBase::ECString &title, const ECBase::ECString &description,
                              const ECBase::ECString &date, const ECBase::ECString &hero,
                              const ECBase::ECString &heroClassID, const ECBase::ECString &status,
@@ -1356,7 +1356,7 @@ namespace
 {
 template <class T> struct PointerArrayAccess
 {
-    static __forceinline void *Get(T *v, unsigned int i)
+    static inline void *Get(T *v, unsigned int i)
     {
         return SmartData::IndexedPointerObjectTraits<T>::GetAt(v, i);
     }
@@ -1364,7 +1364,7 @@ template <class T> struct PointerArrayAccess
 
 template <class E> struct PointerArrayAccess<ECBase::ECDynArray<E> >
 {
-    static __forceinline void *Get(ECBase::ECDynArray<E> *v, unsigned int i)
+    static inline void *Get(ECBase::ECDynArray<E> *v, unsigned int i)
     {
         E *p = v->GetOrDefault(i);
         if (*p != 0)
@@ -1591,7 +1591,7 @@ inline __declspec(noinline) ECFileAccess::DirectoryEntry *ECBase::ECList<ECFileA
     return &defaultValue;
 }
 
-__forceinline ECFileAccess::DirectoryEntry::DirectoryEntry() : lastWriteTime(0), fileSize(0), isDirectory(false)
+inline ECFileAccess::DirectoryEntry::DirectoryEntry() : lastWriteTime(0), fileSize(0), isDirectory(false)
 {
 }
 

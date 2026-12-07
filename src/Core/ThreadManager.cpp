@@ -15,7 +15,7 @@ inline Multithreading::TaskQueueVector::TaskQueueVector(unsigned int count) : EC
 {
 }
 
-__forceinline Multithreading::TaskQueueVector::~TaskQueueVector()
+inline Multithreading::TaskQueueVector::~TaskQueueVector()
 {
 }
 

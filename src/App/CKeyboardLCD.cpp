@@ -30,13 +30,13 @@ template <class T> T *NameAttr<T>::Get()
     return &value;
 }
 
-static __forceinline CreatureProperty **PropPtr(PropArray &a, unsigned int index)
+static inline CreatureProperty **PropPtr(PropArray &a, unsigned int index)
 {
     if (index < a.size())
         return &a.CheckedAt(index);
     return &PropArray::s_default;
 }
-static __forceinline float PropTotal(CreatureProperties &p, unsigned int id)
+static inline float PropTotal(CreatureProperties &p, unsigned int id)
 {
     if (id < 1000 && id < p.size() && *PropPtr(p, id))
     {
@@ -55,7 +55,7 @@ static __forceinline float PropTotal(CreatureProperties &p, unsigned int id)
     }
     return 0.0f;
 }
-static __forceinline float PropCurrent(CreatureProperties &p, unsigned int id)
+static inline float PropCurrent(CreatureProperties &p, unsigned int id)
 {
     if (id < 1000 && id < p.size() && *PropPtr(p, id))
     {
@@ -75,7 +75,7 @@ static __forceinline float PropCurrent(CreatureProperties &p, unsigned int id)
     return 0.0f;
 }
 
-__forceinline const wchar_t *NameText(const LocString *name)
+inline const wchar_t *NameText(const LocString *name)
 {
     ECBase::ECString *str = ((LocString *)name)->GetText();
     return str->c_str();

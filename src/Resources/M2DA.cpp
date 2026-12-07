@@ -12,12 +12,12 @@ template __declspec(noinline) std::pair<std::list<ECBase::ECString>::iterator, b
 
 namespace ECBase
 {
-template <> __forceinline void ECDynArrayResizeDefault(std::vector<Gff4::StructReader> &v, unsigned int n)
+template <> inline void ECDynArrayResizeDefault(std::vector<Gff4::StructReader> &v, unsigned int n)
 {
     v.resize(n, Gff4::StructReader(0, 0, 0));
 }
 
-template <class T> __forceinline void ECDynArrayResize(std::vector<T> &v, unsigned int n, const Gff4::StructReader *)
+template <class T> inline void ECDynArrayResize(std::vector<T> &v, unsigned int n, const Gff4::StructReader *)
 {
     v.resize(n, Gff4::StructReader(0, 0, 0));
 }
@@ -461,7 +461,7 @@ bool M2DA::Reset()
     return true;
 }
 
-static __forceinline Gff4::StructReader EmptyRow()
+static inline Gff4::StructReader EmptyRow()
 {
     Gff4::StructReader row;
     row.image = 0;
@@ -608,7 +608,7 @@ struct ListPeek : std::list<ECBase::ECString>
 
 // ECList's cursor read inline: the element at a valid position (checked against
 // the head), else the fallback at +0xC.
-static __forceinline ECBase::ECString &CursorElement(ECBase::ECList<ECBase::ECString> *list,
+static inline ECBase::ECString &CursorElement(ECBase::ECList<ECBase::ECString> *list,
                                                      const ECBase::ECList<ECBase::ECString>::Cursor &pos)
 {
     if (pos.second)

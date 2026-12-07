@@ -14,7 +14,7 @@ PhysicsActor *__cdecl GetActorOwner(NxActor *actor); // 0x0081C4C0
 NxVec3 __cdecl ToNxVec3(const float *src);           // 0x00837A40
 } // namespace Physics
 
-static __forceinline void SetContactVec(Physics::ContactVec3 &dst, const NxVec3 &v)
+static inline void SetContactVec(Physics::ContactVec3 &dst, const NxVec3 &v)
 {
     dst.x = v.x;
     dst.y = v.y;

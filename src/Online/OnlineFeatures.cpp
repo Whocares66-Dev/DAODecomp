@@ -297,12 +297,12 @@ int __fastcall DefineSaveprofileOfferStruct(void *context, SaveprofileFileArg ar
 void __cdecl SwapMatrix4x4fArray(void *data, int count);
 
 } // namespace Gff4
-static __forceinline void AddFieldInline(Gff4::Template &t, unsigned int id, unsigned int value)
+static inline void AddFieldInline(Gff4::Template &t, unsigned int id, unsigned int value)
 {
     t.AddField(id, Gff4::FieldType(value));
 }
 
-template <class FieldPtr> static __forceinline unsigned int GetFieldOffset(FieldPtr field)
+template <class FieldPtr> static inline unsigned int GetFieldOffset(FieldPtr field)
 {
     return field->offset;
 }
@@ -395,7 +395,7 @@ template <class T> struct VectorLayout
 
 extern const unsigned int DAT_00AF0458;
 
-static __forceinline Fesl::AchievementManager *GetProfileAchievementManager()
+static inline Fesl::AchievementManager *GetProfileAchievementManager()
 {
     return static_cast<Fesl::AchievementManager *>(FUN_0041E250()->GetManager0());
 }
@@ -588,7 +588,7 @@ class FeslOptionTarget
 static inline OnlineFeatures::Achievement *AchievementAtInline(ECBase::ECDynArray<OnlineFeatures::Achievement> &arr,
                                                                unsigned int i);
 
-static __forceinline OnlineFeatures::Achievement &AchievementAtBarrier(
+static inline OnlineFeatures::Achievement &AchievementAtBarrier(
     ECBase::ECDynArray<OnlineFeatures::Achievement> &arr, const unsigned int &i)
 {
     if (!arr.RawFirst() || i >= arr.InlineSize())
@@ -597,7 +597,7 @@ static __forceinline OnlineFeatures::Achievement &AchievementAtBarrier(
     return arr.RawFirst()[i];
 }
 
-static __forceinline AddInRecord &UncheckedRecord(ECBase::ECDynArray<AddInRecord> &arr, unsigned int i)
+static inline AddInRecord &UncheckedRecord(ECBase::ECDynArray<AddInRecord> &arr, unsigned int i)
 {
     if (!arr.RawFirst() || i >= arr.InlineSize())
         return ECBase::ECDynArray<AddInRecord>::s_default;
@@ -2281,7 +2281,7 @@ void OnlineFeatures::ClearAchievementStatus(int index)
     }
 }
 
-static __forceinline void ReplaceAllStr(ECBase::ECString &s, const ECBase::ECString &from, const ECBase::ECString &to)
+static inline void ReplaceAllStr(ECBase::ECString &s, const ECBase::ECString &from, const ECBase::ECString &to)
 {
     s.ReplaceAll(const_cast<ECBase::ECString *>(&from), const_cast<ECBase::ECString *>(&to));
 }
@@ -3149,7 +3149,7 @@ struct GameRecordHalf
     int w[16];
 };
 
-static __forceinline void CopyNarrowText(char *dst, const char *src)
+static inline void CopyNarrowText(char *dst, const char *src)
 {
     char c;
     do
@@ -4337,7 +4337,7 @@ bool __cdecl DeleteFile(const ECBase::ECString &path);
 // DADM's destructor, inline in ~OnlineFeatures after this file's out-of-line container members;
 // its out-of-line copy is for the constructors' unwinding.
 // FUNCTION: 0x00481CF0 DADM::~DADM
-__forceinline DADM::~DADM() throw()
+inline DADM::~DADM() throw()
 {
 }
 
@@ -4741,7 +4741,7 @@ void OnlineFeatures::OnConnectionClosed()
     }
 }
 
-static __forceinline void DiscardNarrow(const ECBase::ECString &msg)
+static inline void DiscardNarrow(const ECBase::ECString &msg)
 {
     msg.ToNarrow();
 }
@@ -4977,7 +4977,7 @@ Online::NameValueMap::NameValueMap(ECBase::ECString name) : ECHashMap(WithDefaul
 
 namespace Gff4
 {
-static __forceinline void AddProfileTemplateField(Template &t, unsigned int id, unsigned int type)
+static inline void AddProfileTemplateField(Template &t, unsigned int id, unsigned int type)
 {
     t.AddField(id, FieldType(type));
 }
@@ -5162,22 +5162,22 @@ struct FeslObject;
 
 int FUN_004310B0(FeslObject *);
 
-static __forceinline Fesl::ServiceRegistrar *Registrar(Fesl::TitleParametersImpl *title)
+static inline Fesl::ServiceRegistrar *Registrar(Fesl::TitleParametersImpl *title)
 {
     return static_cast<Fesl::ServiceRegistrar *>(title->GetSubobject1D8());
 }
 
-static __forceinline Fesl::FrameworkParametersImpl *Framework(Fesl::TitleParametersImpl *title)
+static inline Fesl::FrameworkParametersImpl *Framework(Fesl::TitleParametersImpl *title)
 {
     return static_cast<Fesl::FrameworkParametersImpl *>(title->GetFrameworkParameters());
 }
 
-static __forceinline Fesl::TxnService *SummaryService()
+static inline Fesl::TxnService *SummaryService()
 {
     return static_cast<Fesl::TxnService *>(FUN_0041E250()->GetService10());
 }
 
-static __forceinline TransactorImpl *SummaryTransactor()
+static inline TransactorImpl *SummaryTransactor()
 {
     return SummaryService()->vf00();
 }
@@ -6278,7 +6278,7 @@ extern const char DAT_00AEB0EC[9]; // KEYDATA
 extern const char DAT_00AEB0E0[9]; // KEYDATA
 
 // the character at i, clamped to the terminator past the end (the string's checked element access)
-static __forceinline wchar_t &PasswordCharAt(ECBase::ECString &s, unsigned int i)
+static inline wchar_t &PasswordCharAt(ECBase::ECString &s, unsigned int i)
 {
     if (i <= s.size())
         return s[i];

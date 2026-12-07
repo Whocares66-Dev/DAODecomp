@@ -216,7 +216,7 @@ void *__cdecl FromNxControllerShapeHit(void *out, const NxControllerShapeHit *hi
 
 } // namespace Physics
 
-static __forceinline const MyNxVec3 &AsMyVec(const NxVec3 &v)
+static inline const MyNxVec3 &AsMyVec(const NxVec3 &v)
 {
     return *(const MyNxVec3 *)&v;
 }

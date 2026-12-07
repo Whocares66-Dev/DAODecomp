@@ -135,39 +135,39 @@ void EnableAsyncLoading();
 void EnableTexturePool();
 
 } // namespace TexManager
-static __forceinline Graphics::MaterialObjectInstance *CreateMaterial(Graphics::MaterialObjectManager *manager,
+static inline Graphics::MaterialObjectInstance *CreateMaterial(Graphics::MaterialObjectManager *manager,
                                                                       const ECBase::ECString &name)
 {
     return static_cast<Graphics::MaterialObjectInstance *>(
         manager->CreateInstance(const_cast<ECBase::ECString *>(&name)));
 }
 
-static __forceinline void SetClearFlags(Renderer::Renderer *renderer, const unsigned &flags)
+static inline void SetClearFlags(Renderer::Renderer *renderer, const unsigned &flags)
 {
     renderer->SetClearFlags(const_cast<unsigned *>(&flags));
 }
 
-static __forceinline Graphics::ICamera *SceneCameraOf(Graphics::ISceneInstance *scene)
+static inline Graphics::ICamera *SceneCameraOf(Graphics::ISceneInstance *scene)
 {
     return static_cast<Graphics::ICamera *>(scene->GetCamera());
 }
 
-static __forceinline Graphics::ISceneInstance *OverlaySceneOf(Graphics::ICamera *camera)
+static inline Graphics::ISceneInstance *OverlaySceneOf(Graphics::ICamera *camera)
 {
     return camera->GetScene();
 }
 
-static __forceinline int ObjectCount(const ECBase::ECDynArray<Graphics::IBaseObject *> &objects)
+static inline int ObjectCount(const ECBase::ECDynArray<Graphics::IBaseObject *> &objects)
 {
     return static_cast<int>(objects.size());
 }
 
-static __forceinline Graphics::IBaseObject **ObjectBegin(ECBase::ECDynArray<Graphics::IBaseObject *> &objects)
+static inline Graphics::IBaseObject **ObjectBegin(ECBase::ECDynArray<Graphics::IBaseObject *> &objects)
 {
     return ObjectCount(objects) ? &*objects.begin() : 0;
 }
 
-static __forceinline Graphics::IBaseObject **ObjectEnd(ECBase::ECDynArray<Graphics::IBaseObject *> &objects)
+static inline Graphics::IBaseObject **ObjectEnd(ECBase::ECDynArray<Graphics::IBaseObject *> &objects)
 {
     return ObjectCount(objects) ? &*(objects.end() - 1) + 1 : 0;
 }
@@ -275,7 +275,7 @@ namespace std
 template __declspec(noinline) void vector<Math::Float4>::resize(size_type count);
 
 } // namespace std
-__forceinline float *ConstAt0(std::vector<Math::Float4> &v)
+inline float *ConstAt0(std::vector<Math::Float4> &v)
 {
     ECBase::ECDynArray<Math::Float4> &a = static_cast<ECBase::ECDynArray<Math::Float4> &>(v);
     if (a.RawFirst() == 0 || a.RawLast() - a.RawFirst() == 0)
@@ -285,14 +285,14 @@ __forceinline float *ConstAt0(std::vector<Math::Float4> &v)
     return (float *)a.RawFirst();
 }
 
-__forceinline float *ConstAt1(std::vector<Math::Float4> &v)
+inline float *ConstAt1(std::vector<Math::Float4> &v)
 {
     ECBase::ECDynArray<Math::Float4> &a = static_cast<ECBase::ECDynArray<Math::Float4> &>(v);
     unsigned n = a.RawFirst() == 0 ? 0 : a.RawLast() - a.RawFirst();
     return n > 1 ? (float *)(a.RawFirst() + 1) : (float *)&ECBase::ECDynArray<Math::VectorUA4f>::s_default;
 }
 
-__forceinline Math::Float4 *Data(std::vector<Math::Float4> &v)
+inline Math::Float4 *Data(std::vector<Math::Float4> &v)
 {
     ECBase::ECDynArray<Math::Float4> &a = static_cast<ECBase::ECDynArray<Math::Float4> &>(v);
     unsigned n = a.RawFirst() == 0 ? 0 : a.RawLast() - a.RawFirst();
@@ -327,7 +327,7 @@ extern float g_fogOverrideCap;
 
 extern float g_fogOverrideZenith;
 
-__forceinline wchar_t ResourceNameCharAt(const ECBase::ECString &name, unsigned i)
+inline wchar_t ResourceNameCharAt(const ECBase::ECString &name, unsigned i)
 {
     if (i <= name.GetLength())
         return name.textref()[i];
@@ -1004,7 +1004,7 @@ void Eclipse::IGraphicsInternal::RenderScene(Graphics::ISceneInstance *scene)
     scene58 = old;
 }
 
-static __forceinline int PtrAsInt(const void *p)
+static inline int PtrAsInt(const void *p)
 {
     return reinterpret_cast<int>(p);
 }
@@ -1216,26 +1216,26 @@ void Eclipse::IGraphicsInternal::SaveScreenshots()
     }
 }
 
-static __forceinline bool IsCurrentMovie(const DefaultSet<GuiMovieEntry>::Iterator &it)
+static inline bool IsCurrentMovie(const DefaultSet<GuiMovieEntry>::Iterator &it)
 {
     bool valid = static_cast<const volatile bool &>(it.second);
     _ReadWriteBarrier();
     return valid;
 }
 
-static __forceinline bool BeginGuiMovies(DefaultSet<GuiMovieEntry> &movies, DefaultSet<GuiMovieEntry>::Iterator &it)
+static inline bool BeginGuiMovies(DefaultSet<GuiMovieEntry> &movies, DefaultSet<GuiMovieEntry>::Iterator &it)
 {
     movies.Begin(it);
     return IsCurrentMovie(it);
 }
 
-static __forceinline bool AdvanceGuiMovies(Eclipse::GuiMovieSet &movies, DefaultSet<GuiMovieEntry>::Iterator &it)
+static inline bool AdvanceGuiMovies(Eclipse::GuiMovieSet &movies, DefaultSet<GuiMovieEntry>::Iterator &it)
 {
     movies.Advance(it);
     return IsCurrentMovie(it);
 }
 
-static __forceinline const GuiMovieEntry &CurrentGuiMovie(const DefaultSet<GuiMovieEntry> &movies,
+static inline const GuiMovieEntry &CurrentGuiMovie(const DefaultSet<GuiMovieEntry> &movies,
                                                           const DefaultSet<GuiMovieEntry>::Iterator &it, bool valid)
 {
     return valid ? *it.first : *movies.defaultValue;
@@ -1287,7 +1287,7 @@ const GuiMovieEntry &DefaultSet<GuiMovieEntry>::Begin(Iterator &it)
     return *it.first;
 }
 
-__forceinline void Eclipse::IGraphicsInternal::DrawGuiMovie(const GuiMovieEntry &entry)
+inline void Eclipse::IGraphicsInternal::DrawGuiMovie(const GuiMovieEntry &entry)
 {
     if (entry.first->GetVisible())
     {
@@ -1533,7 +1533,7 @@ template <> inline __declspec(noinline) void ECBase::ECDynArray<unsigned int>::D
 // FUNCTION: 0x005290E0 std::_Tree<std::_Tset_traits<GuiMovieEntry,std::less<GuiMovieEntry>,std::allocator<GuiMovieEntry>,1> >::erase
 template __declspec(noinline) GuiMovieTree::iterator GuiMovieTree::erase(GuiMovieTree::iterator);
 
-template <> __forceinline ECBase::ECDynArray<GuiMovieEntry>::~ECDynArray()
+template <> inline ECBase::ECDynArray<GuiMovieEntry>::~ECDynArray()
 {
 }
 
@@ -2243,7 +2243,7 @@ __declspec(selectany) GuiMovieEntry Eclipse::IGraphicsInternal::s_nullMixGuiMovi
 
 // FUNCTION: 0x0052BB30 ECBase::ECDynArray<GuiMovieEntry>::ECDynArray
 
-static __forceinline GuiMovieEntry &MixGuiMovieAt(ECBase::ECDynArray<GuiMovieEntry> &movies, unsigned int index)
+static inline GuiMovieEntry &MixGuiMovieAt(ECBase::ECDynArray<GuiMovieEntry> &movies, unsigned int index)
 {
     return movies.RawFirst() && index < movies.size() ? movies.ElementAt(index)
                                                       : Eclipse::IGraphicsInternal::s_nullMixGuiMovie;

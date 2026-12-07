@@ -341,12 +341,12 @@ void std::_Tree<
 // The input mode names are the caller's temporaries (no /GS buffer cookie, as
 // the original): inline helpers taking them by const reference (AGENTS.md's
 // string rules).
-static __forceinline void PushInputMode(const ECBase::ECString &name)
+static inline void PushInputMode(const ECBase::ECString &name)
 {
     static_cast<InputModes *>(InputModes::Get())->Push(&name);
 }
 
-static __forceinline void PopInputMode(const ECBase::ECString &name)
+static inline void PopInputMode(const ECBase::ECString &name)
 {
     static_cast<InputModes *>(InputModes::Get())->Pop(name);
 }
@@ -356,14 +356,14 @@ class SoundPlayParams;
 extern const float g_defaultCreatureHeight;
 
 // The node name is the caller's temporary, built before the lookup's receiver.
-static __forceinline GraphicsStructures::ObjectNode *FindNodeNamed(Graphics::IAnimatable *animatable,
+static inline GraphicsStructures::ObjectNode *FindNodeNamed(Graphics::IAnimatable *animatable,
                                                                    const ECBase::ECString &name)
 {
     return animatable->FindNodeByName(&name);
 }
 
 // Each bone name is the caller's temporary (no /GS buffer cookie).
-static __forceinline GraphicsStructures::ObjectNode *FindBoneNamed(Graphics::IAnimatable *skeleton,
+static inline GraphicsStructures::ObjectNode *FindBoneNamed(Graphics::IAnimatable *skeleton,
                                                                    const ECBase::ECString &name)
 {
     return skeleton->FindNodeByName(&name);
@@ -375,17 +375,17 @@ class InventoryFlagsGuard
 {
   public:
     unsigned int old;
-    __forceinline InventoryFlagsGuard(unsigned int flags = 0x424) : old(g_inventoryFlags)
+    inline InventoryFlagsGuard(unsigned int flags = 0x424) : old(g_inventoryFlags)
     {
         g_inventoryFlags |= flags;
     }
-    __forceinline ~InventoryFlagsGuard()
+    inline ~InventoryFlagsGuard()
     {
         g_inventoryFlags = old;
     }
 };
 
-static __forceinline unsigned int CreatureOwnerId(CCCreature *c)
+static inline unsigned int CreatureOwnerId(CCCreature *c)
 {
     return c->CGameObject_data.Get();
 }
@@ -422,7 +422,7 @@ class InventoryFlagScope
 
 class CreaturePool;
 
-static __forceinline int GetLocal(ScriptVariableTable *sb)
+static inline int GetLocal(ScriptVariableTable *sb)
 {
     ScriptVariableKey key;
     key.mode = 4;
@@ -448,12 +448,12 @@ namespace
 struct CreatureScopedVisualEffectParams
 {
     VisualEffectParams value;
-    __forceinline CreatureScopedVisualEffectParams()
+    inline CreatureScopedVisualEffectParams()
     {
         value.tint = 0;
         value.scale = 1.0f;
     }
-    __forceinline ~CreatureScopedVisualEffectParams()
+    inline ~CreatureScopedVisualEffectParams()
     {
         value.ReleaseTint();
     }
@@ -461,12 +461,12 @@ struct CreatureScopedVisualEffectParams
 
 } // namespace
 
-static __forceinline float TiltAbs(float v)
+static inline float TiltAbs(float v)
 {
     return fabsf(v);
 }
 
-static __forceinline void *TemplateResourceAddress(const CResRef &resource)
+static inline void *TemplateResourceAddress(const CResRef &resource)
 {
     return const_cast<CResRef *>(&resource);
 }
@@ -483,7 +483,7 @@ template __declspec(noinline) void std::vector<TintBlock>::push_back(const TintB
 
 Graphics::IRenderableNode *FindEquipmentPartNode(CAppearance *app, AnimBase *model, unsigned char part);
 
-static __forceinline void SetNodeHidden(Graphics::IRenderableNode *node, bool hidden)
+static inline void SetNodeHidden(Graphics::IRenderableNode *node, bool hidden)
 {
     unsigned int oldFlags = node->flags;
     if (hidden)
@@ -494,7 +494,7 @@ static __forceinline void SetNodeHidden(Graphics::IRenderableNode *node, bool hi
         node->SyncUmbraProperties(oldFlags);
 }
 
-static __forceinline void SetMorphNamed(CAppearance *appearance, const ECBase::ECString &name)
+static inline void SetMorphNamed(CAppearance *appearance, const ECBase::ECString &name)
 {
     appearance->SetMorphName(&name);
 }
@@ -515,13 +515,13 @@ template __declspec(noinline) void list<EntryPtr>::push_back(const EntryPtr &val
 
 extern "C" void _ReadWriteBarrier(void);
 
-static __forceinline int ReadAppearanceInt(CResGFF *gff, unsigned int *handle, char *name, int *success,
+static inline int ReadAppearanceInt(CResGFF *gff, unsigned int *handle, char *name, int *success,
                                            unsigned int value)
 {
     return gff->ReadFieldINT(handle, name, success, value);
 }
 
-template <class T> static __forceinline T Snapshot(const T &field)
+template <class T> static inline T Snapshot(const T &field)
 {
     T value = field;
     return value;
@@ -590,7 +590,7 @@ extern "C" __declspec(noalias) void __cdecl _invalid_parameter_noinfo();
 
 template __declspec(noinline) __declspec(noalias) std::pair<std::list<Command *>::iterator, bool>::pair();
 
-static __forceinline Command *&ReadCurrentCommand(Core::ListQueue<Command *> &queue,
+static inline Command *&ReadCurrentCommand(Core::ListQueue<Command *> &queue,
                                                   const ECBase::ECList<Command *>::Cursor *__restrict position)
 {
     if (position->second)
@@ -600,7 +600,7 @@ static __forceinline Command *&ReadCurrentCommand(Core::ListQueue<Command *> &qu
     return queue.defaultValue;
 }
 
-template <class T> __forceinline void DeleteAndClear(T *&ptr)
+template <class T> inline void DeleteAndClear(T *&ptr)
 {
     if (ptr)
     {
@@ -619,7 +619,7 @@ inline __declspec(noinline) std::vector<int>::iterator std::vector<int>::insert(
     return (begin() + _Off);
 }
 
-__forceinline int MaxInt(int a, int b)
+inline int MaxInt(int a, int b)
 {
     return a < b ? b : a;
 }
@@ -641,7 +641,7 @@ void __cdecl ApplyTattooTintParameters(AnimBase *model, const ECString *part, Ti
 
 namespace
 {
-__forceinline void RegisterMember(SmartData::IAttribute *attributes, const ECBase::ECString &name, void *member)
+inline void RegisterMember(SmartData::IAttribute *attributes, const ECBase::ECString &name, void *member)
 {
     const unsigned int key = Crc32Wide(name.c_str(), name.size());
     attributes->AddMember(key, member);
@@ -649,7 +649,7 @@ __forceinline void RegisterMember(SmartData::IAttribute *attributes, const ECBas
 }
 } // namespace
 
-template <class T, template <class> class L> static __forceinline void DeleteAttribute(SmartData::Attribute<T *, L> &a)
+template <class T, template <class> class L> static inline void DeleteAttribute(SmartData::Attribute<T *, L> &a)
 {
     if (a.Get())
     {
@@ -658,12 +658,12 @@ template <class T, template <class> class L> static __forceinline void DeleteAtt
     }
 }
 
-static __forceinline void RemoveNamedMember(SmartData::IAttribute *self, const ECBase::ECString &name)
+static inline void RemoveNamedMember(SmartData::IAttribute *self, const ECBase::ECString &name)
 {
     self->RemoveMember(self->GetMemberId(const_cast<ECBase::ECString *>(&name)));
 }
 
-static __forceinline Morph::NodeInfo &FindNode(Morph *morph, const ECString &name)
+static inline Morph::NodeInfo &FindNode(Morph *morph, const ECString &name)
 {
     Morph::NodeMap &nodes = morph->nodes;
     if (!nodes.map.empty())
@@ -675,17 +675,17 @@ static __forceinline Morph::NodeInfo &FindNode(Morph *morph, const ECString &nam
     return nodes.defaultValue;
 }
 
-static __forceinline void ApplyTint(AnimBase *model, ECString &part, TintBlock &tint)
+static inline void ApplyTint(AnimBase *model, ECString &part, TintBlock &tint)
 {
     model->AddModelByName(&part, &tint);
 }
 
-static __forceinline CCPlayer *GetPlayer(CClientExoApp *app)
+static inline CCPlayer *GetPlayer(CClientExoApp *app)
 {
     return app->player;
 }
 
-static __forceinline float ReadPortraitFloat(Gff4::BlockRef &block, unsigned field)
+static inline float ReadPortraitFloat(Gff4::BlockRef &block, unsigned field)
 {
     union {
         unsigned bits;
@@ -695,13 +695,13 @@ static __forceinline float ReadPortraitFloat(Gff4::BlockRef &block, unsigned fie
     return block.GetFloat(field, fallback.value);
 }
 
-template <class T> static __forceinline T &RingElement(FixedArray<T> &values, unsigned index)
+template <class T> static inline T &RingElement(FixedArray<T> &values, unsigned index)
 {
     return index >= values.Size() ? FixedArray<T>::s_default : values.Data()[index];
 }
 
 template <bool ordered>
-static __forceinline MeleeRing::Place *&StoreCornerAndGetPlace(FixedArray<MeleeRing::Place *> &places, unsigned index,
+static inline MeleeRing::Place *&StoreCornerAndGetPlace(FixedArray<MeleeRing::Place *> &places, unsigned index,
                                                                Vector4f &corner, const Vector4f &result)
 {
     if (index >= places.Size())
@@ -717,7 +717,7 @@ static __forceinline MeleeRing::Place *&StoreCornerAndGetPlace(FixedArray<MeleeR
     return places.Data()[index];
 }
 
-static __forceinline unsigned int GetFieldOffset(const Gff4::Field *field)
+static inline unsigned int GetFieldOffset(const Gff4::Field *field)
 {
     return field->offset;
 }
@@ -729,7 +729,7 @@ inline SoundPlayParams::SoundPlayParams()
     flags = 0;
 }
 
-static __forceinline SoundPlayParams *ControlledPlaybackParams(SoundPlayParams &params)
+static inline SoundPlayParams *ControlledPlaybackParams(SoundPlayParams &params)
 {
     params.occludable = 0;
     params.flags = 0xc;
@@ -737,7 +737,7 @@ static __forceinline SoundPlayParams *ControlledPlaybackParams(SoundPlayParams &
     return &params;
 }
 
-static __forceinline void AddField(Gff4::Template *builder, unsigned int id, unsigned int value)
+static inline void AddField(Gff4::Template *builder, unsigned int id, unsigned int value)
 {
     builder->AddField(id, Gff4::FieldType(value));
 }
@@ -750,7 +750,7 @@ bool CCCreature::SoundSetData::Contains(const ECBase::ECString &key)
 
 extern Graphics::IRenderableNode *__cdecl FindEquipmentPartNode(CAppearance *, AnimBase *, unsigned char);
 
-static __forceinline void DeliverNamedEvent(CCObject *owner, CScriptEvent *&event, const ECBase::ECString &name)
+static inline void DeliverNamedEvent(CCObject *owner, CScriptEvent *&event, const ECBase::ECString &name)
 {
     owner->DeliverEventScript(event, const_cast<ECBase::ECString *>(&name));
 }
@@ -761,24 +761,24 @@ bool __cdecl SetModelGoreThreshold(AnimBaseWield *model, float level);
 
 void __cdecl ApplyGhostVfxToItem(void *item);
 
-static __forceinline bool IteratorValid(const ItemIteratorHandle &it)
+static inline bool IteratorValid(const ItemIteratorHandle &it)
 {
     return it.handle && static_cast<ItemIteratorImpl *>(it)->IsValidBool();
 }
 
-static __forceinline CCItem *IteratorCurrent(const ItemIteratorHandle &it)
+static inline CCItem *IteratorCurrent(const ItemIteratorHandle &it)
 {
     return it.handle ? static_cast<ItemIteratorImpl *>(it)->Current() : 0;
 }
 
-static __forceinline void IteratorNext(const ItemIteratorHandle &it)
+static inline void IteratorNext(const ItemIteratorHandle &it)
 {
     if (it.handle)
         static_cast<ItemIteratorImpl *>(it)->Next();
 }
 
 // Helper for 0x006957A0 AnimationStepLength
-__forceinline void MeasureStep(CCCreature *creature, unsigned int animId, int &total)
+inline void MeasureStep(CCCreature *creature, unsigned int animId, int &total)
 {
     if (creature->IsAnimationLooping(animId))
     {
@@ -863,42 +863,42 @@ int __cdecl AdjustAILevelForBand(void *creature, int baseLevel);
 }
 
 template <class T, template <class> class L, template <class> class S, class N>
-__forceinline const T &AttrValueRef(SmartData::Attribute<T, L, S, N> &a)
+inline const T &AttrValueRef(SmartData::Attribute<T, L, S, N> &a)
 {
     return *a.GetValueAddress();
 }
 
 int __fastcall ControlledCreatureId(CCParty *party);
 
-static __forceinline CreatureProperty *&CreaturePropAt(CreatureProperties *props, unsigned int index)
+static inline CreatureProperty *&CreaturePropAt(CreatureProperties *props, unsigned int index)
 {
     if (index < props->InlineSize())
         return props->CheckedAt(index);
     return ECBase::ECDynArray<CreatureProperty *>::s_default;
 }
 
-static __forceinline int &IntArrayAt(ECBase::ECDynArray<int> *arr, unsigned int index)
+static inline int &IntArrayAt(ECBase::ECDynArray<int> *arr, unsigned int index)
 {
     if (index < arr->InlineSize())
         return arr->CheckedAt(index);
     return ECBase::ECDynArray<int>::s_default;
 }
 
-static __forceinline unsigned int &UIntArrayAt(ECBase::ECDynArray<unsigned int> *arr, unsigned int index)
+static inline unsigned int &UIntArrayAt(ECBase::ECDynArray<unsigned int> *arr, unsigned int index)
 {
     if (index < arr->InlineSize())
         return arr->CheckedAt(index);
     return ECBase::ECDynArray<unsigned int>::s_default;
 }
 
-static __forceinline EffectGUIInfo *&EffectGuiAt(ECBase::ECDynArray<EffectGUIInfo *> *arr, unsigned int index)
+static inline EffectGUIInfo *&EffectGuiAt(ECBase::ECDynArray<EffectGUIInfo *> *arr, unsigned int index)
 {
     if (index < arr->InlineSize())
         return arr->CheckedAt(index);
     return ECBase::ECDynArray<EffectGUIInfo *>::s_default;
 }
 
-static __forceinline Math::VectorUA4f *VectorUA4fAt(ECBase::ECDynArray<Math::VectorUA4f> *arr, unsigned int index)
+static inline Math::VectorUA4f *VectorUA4fAt(ECBase::ECDynArray<Math::VectorUA4f> *arr, unsigned int index)
 {
     if (index < arr->InlineSize())
         return &arr->CheckedAt(index);
@@ -912,7 +912,7 @@ static __forceinline float CreatureProperties_GetFloat(CreatureProperties *props
     return 0.0f;
 }
 
-static __forceinline double ReadStatValue(SmartData::Attribute<CCCreatureStats *, SmartData::PointerMemberLookup> *attr,
+static inline double ReadStatValue(SmartData::Attribute<CCCreatureStats *, SmartData::PointerMemberLookup> *attr,
                                           unsigned int idx)
 {
     CCCreatureStats *st = attr->Get();
@@ -929,7 +929,7 @@ int __cdecl GetAbilityType(unsigned int ability, int hint);
 
 bool EquipWeaponModel(unsigned int slot, CAppearance *app, AnimBaseWield *anim, unsigned int attr);
 
-static __forceinline float CreatureProperties_GetCurrent(CreatureProperties *props, unsigned int id)
+static inline float CreatureProperties_GetCurrent(CreatureProperties *props, unsigned int id)
 {
     static CreatureProperty *const empty = 0;
     CreatureProperty *const *p = id < props->size() ? &CreaturePropAt(props, id) : &empty;
@@ -938,7 +938,7 @@ static __forceinline float CreatureProperties_GetCurrent(CreatureProperties *pro
     return 0.0f;
 }
 
-static __forceinline void InitMovementWorld(MovementController &mc, Pathfinding::World *world)
+static inline void InitMovementWorld(MovementController &mc, Pathfinding::World *world)
 {
     MovementPath *&current = mc.path;
     MovementPath *primary = mc.primaryPath;
@@ -946,7 +946,7 @@ static __forceinline void InitMovementWorld(MovementController &mc, Pathfinding:
     current = mc.primaryPath;
 }
 
-static __forceinline void AddActionProgressMember(SmartData::IAttribute *self, const ECBase::ECString &name,
+static inline void AddActionProgressMember(SmartData::IAttribute *self, const ECBase::ECString &name,
                                                   SubActionProgress *value)
 {
     unsigned int key = Crc32Wide(name.c_str(), static_cast<int>(name.size()));
@@ -954,13 +954,13 @@ static __forceinline void AddActionProgressMember(SmartData::IAttribute *self, c
     self->SetMemberName(const_cast<ECBase::ECString *>(&name), key);
 }
 
-static __forceinline unsigned int InventoryOwnerId(CCCreature *self)
+static inline unsigned int InventoryOwnerId(CCCreature *self)
 {
     unsigned int result = self->CGameObject_data.Get();
     return result;
 }
 
-static __forceinline void AddClassRank(ECBase::ECDynArray<ClassRank *> *arr, ClassRank *__restrict created,
+static inline void AddClassRank(ECBase::ECDynArray<ClassRank *> *arr, ClassRank *__restrict created,
                                        ClassRank *added, unsigned int classId, unsigned int value)
 {
     created->classId.Set(classId);
@@ -968,7 +968,7 @@ static __forceinline void AddClassRank(ECBase::ECDynArray<ClassRank *> *arr, Cla
     arr->push_back(added);
 }
 
-static __forceinline int GetLocalIntByMode(ScriptVariableTable *table, unsigned mode)
+static inline int GetLocalIntByMode(ScriptVariableTable *table, unsigned mode)
 {
     ScriptVariableKey key;
     key.mode = mode;
@@ -3732,12 +3732,12 @@ void CCCreature::UpdateMeleeRingCentre(int ringIndex)
 }
 
 // From src/Game/0x006A3150_CCCreature_ApplyRootMotion.cpp
-__forceinline void *operator new(unsigned int, Quaternion *p)
+inline void *operator new(unsigned int, Quaternion *p)
 {
     return p;
 }
 
-__forceinline void *operator new(unsigned int, Math::Vector4f *p)
+inline void *operator new(unsigned int, Math::Vector4f *p)
 {
     return p;
 }
@@ -4886,17 +4886,17 @@ void CCCreature::UpdateVegetationSound(const float *position)
     }
 }
 
-static __forceinline void SetDrawn(CCCombatData *data, unsigned char drawn, int which)
+static inline void SetDrawn(CCCombatData *data, unsigned char drawn, int which)
 {
     data->SetWeaponsDrawn(drawn, which);
 }
 
-static __forceinline unsigned AppearanceType(CAppearance *appearance)
+static inline unsigned AppearanceType(CAppearance *appearance)
 {
     return appearance->appearanceType;
 }
 
-static __forceinline AppearanceCache::AppearanceEntry *AppearanceRow(CAppearance *appearance)
+static inline AppearanceCache::AppearanceEntry *AppearanceRow(CAppearance *appearance)
 {
     return static_cast<AppearanceCache::AppearanceEntry *>(g_appearanceCache.GetEntry(AppearanceType(appearance)));
 }
@@ -5691,7 +5691,7 @@ bool CCCreature::HandleMessage(const DisplayFloatyMessage &msg)
 }
 
 // From src/Game/0x006A74B0_CCCreature_HandleMessage_SetQuickslotMessage.cpp
-static __forceinline CCCreatureStats *QuickslotStats(
+static inline CCCreatureStats *QuickslotStats(
     SmartData::Attribute<CCCreatureStats *, SmartData::PointerMemberLookup> &attribute)
 {
     return attribute.Get();
@@ -5708,18 +5708,18 @@ bool CCCreature::HandleMessage(const SetQuickslotMessage &m)
 
 // The sums are temporaries: the exe builds them, Scale3's results and the FromTo
 // and Multiply products in the slots of dead locals (offset, front, back)
-static __forceinline Math::Vector4f AddVectors(const Math::Vector4f &a, const Math::Vector4f &b)
+static inline Math::Vector4f AddVectors(const Math::Vector4f &a, const Math::Vector4f &b)
 {
     return Math::Vector4f(_mm_add_ps(a.v, b.v));
 }
 
-static __forceinline float DegreesToRadians(float degrees)
+static inline float DegreesToRadians(float degrees)
 {
     return degrees * 0.017453279346227646;
 }
 
 // By reference: the rates are reloaded at each use, not kept across the stores
-template <class T> static __forceinline T TiltLerp(const T &from, const T &to, float t)
+template <class T> static inline T TiltLerp(const T &from, const T &to, float t)
 {
     return (1.0f - t) * from + t * to;
 }
@@ -5967,7 +5967,7 @@ int CCCreature::PathBlocker()
     return result;
 }
 
-static __forceinline void Replay(CCCreature *creature, int clip)
+static inline void Replay(CCCreature *creature, int clip)
 {
     creature->Play(clip, 1.0f, 2.5f, 1);
 }
@@ -7815,7 +7815,7 @@ void CCCreature::CreateMeleeRings()
     }
 }
 
-template <class T> static __forceinline typename std::list<T>::size_type CallListSize(const std::list<T> *v)
+template <class T> static inline typename std::list<T>::size_type CallListSize(const std::list<T> *v)
 {
     __pragma(inline_depth(0)) typename std::list<T>::size_type n = v->size();
     __pragma(inline_depth(255)) return n;
@@ -8865,11 +8865,11 @@ template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<EffectGUIInfo
 struct ItemInventoryFlagsGuard
 {
     unsigned int saved;
-    __forceinline ItemInventoryFlagsGuard(unsigned int flags) : saved(g_inventoryFlags)
+    inline ItemInventoryFlagsGuard(unsigned int flags) : saved(g_inventoryFlags)
     {
         g_inventoryFlags |= flags;
     }
-    __forceinline ~ItemInventoryFlagsGuard()
+    inline ~ItemInventoryFlagsGuard()
     {
         g_inventoryFlags = saved;
     }
@@ -9414,7 +9414,7 @@ void CCCreature::SnapToGround(bool skipOverlapTest)
 
 // From src/Game/0x006B19B0_CCCreature_ReapplyGoreThreshold.cpp
 
-static __forceinline void SetModelGoreParameter(Graphics::MaterialObjectInstance *mo, const ECBase::ECString &name,
+static inline void SetModelGoreParameter(Graphics::MaterialObjectInstance *mo, const ECBase::ECString &name,
                                                 float *value)
 {
     mo->SetFloatParameter((void *)&name, value, false);
@@ -9644,7 +9644,7 @@ ItemMove::ItemMove(const ItemMove &other)
 {
 }
 
-static __forceinline void WriteByte(Gff4::BlockRef &block, unsigned field, unsigned char value)
+static inline void WriteByte(Gff4::BlockRef &block, unsigned field, unsigned char value)
 {
     block.SetUInt8(field, &value);
 }
@@ -11547,7 +11547,7 @@ inline __declspec(noinline) std::pair<std::multiset<unsigned long>::iterator, bo
 {
 }
 
-static __forceinline bool PerceivedSetContains(DefaultSet<unsigned long> &seen, const unsigned long &id)
+static inline bool PerceivedSetContains(DefaultSet<unsigned long> &seen, const unsigned long &id)
 {
     return seen.Contains(&id);
 }
@@ -11640,7 +11640,7 @@ void CCCreature::QueuePerceivedOfGroup(unsigned int group)
     }
 }
 
-__forceinline Math::Sphere::Sphere(const void *centerPosition, const void *radiusValue)
+inline Math::Sphere::Sphere(const void *centerPosition, const void *radiusValue)
 {
     const float *xyz = static_cast<const float *>(centerPosition);
     center.x = xyz[0];
@@ -11789,14 +11789,14 @@ inline __declspec(noinline) DefaultSet<unsigned long>::MutableIterator DefaultSe
     return next;
 }
 
-static __forceinline int CheckStillPerceived(CCCreature *self, unsigned int id, bool partyMember, CCArea *area,
+static inline int CheckStillPerceived(CCCreature *self, unsigned int id, bool partyMember, CCArea *area,
                                              CRoom *room, unsigned char *stealthed)
 {
     Math::Vector4f pos;
     return self->IsStillPerceived(id, 1, partyMember, area, room, &pos, stealthed);
 }
 
-static __forceinline void SetPerceivedIterator(DefaultSet<unsigned long>::MutableIterator &it,
+static inline void SetPerceivedIterator(DefaultSet<unsigned long>::MutableIterator &it,
                                                const DefaultSet<unsigned long>::MutableIterator &next)
 {
     it.first = next.first;
@@ -12181,7 +12181,7 @@ void CCCreature::DecayCorpse(bool atEnd)
     }
 }
 
-static __forceinline unsigned int GameObjectIdOf(CGameObject *object)
+static inline unsigned int GameObjectIdOf(CGameObject *object)
 {
     return object->CGameObject_data.Get();
 }
@@ -14038,7 +14038,7 @@ struct KillerDeathMatchers
     {
         return (EffectMatcherVector *)storage;
     }
-    __forceinline KillerDeathMatchers(unsigned int n)
+    inline KillerDeathMatchers(unsigned int n)
     {
         get()->EffectMatcherVector::EffectMatcherVector(n);
     }
@@ -14138,7 +14138,7 @@ bool CCCreature::OnAnimEventDeathblowDieMerge(void *animEvent)
     return false;
 }
 
-static __forceinline void SetEmptyHeraldry(AnimBase *sink, const ECBase::ECString &name)
+static inline void SetEmptyHeraldry(AnimBase *sink, const ECBase::ECString &name)
 {
     sink->SetHeraldryMap(0, const_cast<ECBase::ECString *>(&name));
 }
@@ -14784,7 +14784,7 @@ void CCCreature::OnItemEquipped(CCItem *item, int slot)
 // From src/Game/0x006C19F0_CCCreature_OnItemUnequipped.cpp
 // The creature's appearance through an inline accessor (the call's argument
 // is read after the hand flag is computed).
-static __forceinline CAppearance *CreatureAppearance(const CCCreature *creature)
+static inline CAppearance *CreatureAppearance(const CCCreature *creature)
 {
     return creature->appearance;
 }
@@ -14898,7 +14898,7 @@ int CCCreature::LoadAppearance(int a, int b, int c, int d)
 }
 
 // From src/Game/0x006C1E30_CCCreature_ForScript_LoadItemsFromTemplate.cpp
-static __forceinline void *LoadItemsResourceAddress(const CResRef &resource)
+static inline void *LoadItemsResourceAddress(const CResRef &resource)
 {
     return const_cast<CResRef *>(&resource);
 }

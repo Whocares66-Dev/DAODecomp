@@ -24,7 +24,7 @@
 #include "Math/Vector4f.h"
 #include "ObjectTimer.h"
 
-static __forceinline int MaxInt(int a, int b)
+static inline int MaxInt(int a, int b)
 {
     return a < b ? b : a;
 }

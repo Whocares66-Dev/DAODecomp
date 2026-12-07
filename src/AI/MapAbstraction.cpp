@@ -136,7 +136,7 @@ struct UintVec
 {
     unsigned int *first;
     unsigned int *last;
-    __forceinline unsigned int &operator[](unsigned int i)
+    inline unsigned int &operator[](unsigned int i)
     {
         if (!(i < (first == 0 ? 0u : (unsigned int)(last - first))))
         {
@@ -146,17 +146,17 @@ struct UintVec
     }
 };
 
-__forceinline unsigned int checkedBytes(unsigned char *first, unsigned char *last)
+inline unsigned int checkedBytes(unsigned char *first, unsigned char *last)
 {
     return first == 0 ? 0 : (unsigned int)(last - first);
 }
 
-__forceinline int checkedCount(Pathfinding::Block *first, Pathfinding::Block *last)
+inline int checkedCount(Pathfinding::Block *first, Pathfinding::Block *last)
 {
     return first == 0 ? 0 : int(last - first);
 }
 
-__forceinline short addBlock(int block, int delta)
+inline short addBlock(int block, int delta)
 {
     return (short)(block + delta);
 }
@@ -177,19 +177,19 @@ __forceinline short addBlock(int block, int delta)
 
 namespace
 {
-__forceinline Pathfinding::Grid *GridFor(const Pathfinding::AreaGridEntry *entry)
+inline Pathfinding::Grid *GridFor(const Pathfinding::AreaGridEntry *entry)
 {
     return entry->grid;
 }
 
-__forceinline void AssignXYZ(Vector3 &out, const Vector3f &v)
+inline void AssignXYZ(Vector3 &out, const Vector3f &v)
 {
     out.x = v.x;
     out.y = v.y;
     out.z = v.z;
 }
 
-__forceinline int RangeCount(const ECBase::ECDynArray<Vector3> &points)
+inline int RangeCount(const ECBase::ECDynArray<Vector3> &points)
 {
     int first = (int)points.RawFirst();
     if (first == 0)
@@ -199,7 +199,7 @@ __forceinline int RangeCount(const ECBase::ECDynArray<Vector3> &points)
     return ((int)points.RawLast() - first) / 12;
 }
 
-__forceinline int WaypointCount(const ECBase::ECDynArray<Vector3> &waypoints)
+inline int WaypointCount(const ECBase::ECDynArray<Vector3> &waypoints)
 {
     int first = (int)waypoints.RawFirst();
     int count;
@@ -214,7 +214,7 @@ __forceinline int WaypointCount(const ECBase::ECDynArray<Vector3> &waypoints)
     return count;
 }
 
-__forceinline int RecountWaypoints(const ECBase::ECDynArray<Vector3> &points)
+inline int RecountWaypoints(const ECBase::ECDynArray<Vector3> &points)
 {
     if (points.RawFirst() == 0)
         return 0;

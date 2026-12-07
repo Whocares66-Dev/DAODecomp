@@ -32,7 +32,7 @@ typedef void(__stdcall *LockFace5Fn)(void *self, unsigned, unsigned, unsigned, u
 
 typedef void(__stdcall *LockFace6Fn)(void *self, unsigned, unsigned, unsigned, unsigned, unsigned);
 
-__forceinline unsigned CubeFaceFlags(unsigned a)
+inline unsigned CubeFaceFlags(unsigned a)
 {
     return ((a & 1) ? 0x2000 : 0) | ((a & 2) ? 0x0010 : 0) | ((a & 4) ? 0x4000 : 0) | ((a & 8) ? 0x8000 : 0) |
            ((a & 0x10) ? 0x1000 : 0) | ((a & 0x20) ? 0x0800 : 0);

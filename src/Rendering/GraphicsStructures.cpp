@@ -150,7 +150,7 @@ struct SphereCount
 {
     int value;
 };
-static __forceinline SphereCount SphereDoubleCount(int count)
+static inline SphereCount SphereDoubleCount(int count)
 {
     SphereCount result = {count * 2};
     return result;
@@ -247,7 +247,7 @@ void __cdecl SetNodeTreeFloatParameter(ObjectNode *node, const ECBase::ECString 
     }
 }
 
-static __forceinline void SetNamedFloat(const ECBase::ECString &name, Graphics::IBaseObject *object, float value)
+static inline void SetNamedFloat(const ECBase::ECString &name, Graphics::IBaseObject *object, float value)
 {
     Object *owner = static_cast<Object *>(object);
     ObjectNode *node = owner->rootNode;
@@ -287,7 +287,7 @@ void __cdecl SetNodeTreeMaterialName(ObjectNodeBlueprint *node, const ECBase::EC
         SetNodeTreeMaterialName(node->children[i], name);
 }
 
-static __forceinline void SetNamedParameter(const ECBase::ECString &name, Graphics::IBaseObject *object, void *value)
+static inline void SetNamedParameter(const ECBase::ECString &name, Graphics::IBaseObject *object, void *value)
 {
     Object *owner = static_cast<Object *>(object);
     SetNodeTreeParameter(owner->rootNode, const_cast<ECBase::ECString *>(&name), value);
@@ -972,7 +972,7 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl BuildPrimitiveBlueprin
     return result;
 }
 
-static __forceinline unsigned int PackColorComponents(float a, float r, float g, float b)
+static inline unsigned int PackColorComponents(float a, float r, float g, float b)
 {
     int ia = DAO_FloatToInt(a);
     int ir = DAO_FloatToInt(r);
@@ -1164,7 +1164,7 @@ RigidBodyPrototype *__cdecl MakeBoxBodyPrototype(const Vector3f *shapeArg, const
 
 // Round each scaled coordinate to float before passing it to the physics
 // prototype.
-static __forceinline Vector3f HalfOf(__m128 v)
+static inline Vector3f HalfOf(__m128 v)
 {
     float *p = (float *)&v;
     float a = p[0] * 0.5;
@@ -1177,7 +1177,7 @@ static __forceinline Vector3f HalfOf(__m128 v)
     return r;
 }
 
-static __forceinline void __fastcall SetShapeOwner(Physics::ShapePrototype *shape, int owner)
+static inline void __fastcall SetShapeOwner(Physics::ShapePrototype *shape, int owner)
 {
     shape->collisionMask = owner;
 }
@@ -1188,7 +1188,7 @@ struct ShapeRange
     Physics::ShapePrototype **last;
 };
 
-static __forceinline ShapeRange GetShapes(ECBase::ECDynArray<Physics::ShapePrototype *> *shapes)
+static inline ShapeRange GetShapes(ECBase::ECDynArray<Physics::ShapePrototype *> *shapes)
 {
     Physics::ShapePrototype **first;
     Physics::ShapePrototype **last;
@@ -1199,7 +1199,7 @@ static __forceinline ShapeRange GetShapes(ECBase::ECDynArray<Physics::ShapeProto
 
 // the vector's first element or 0, with the checked iterator's tests inline
 // (the exe's code)
-template <class V> __forceinline typename V::value_type *PrimitiveData(V *v)
+template <class V> inline typename V::value_type *PrimitiveData(V *v)
 {
     if (v->size() > 0)
         return &*v->begin();
@@ -1249,7 +1249,7 @@ void *__cdecl CreateBoxPrimitive(const Math::Vector4f *corner, const Math::Vecto
     return iface;
 }
 
-static __forceinline Physics::RigidBodyPrototype *RigidBodyOf(
+static inline Physics::RigidBodyPrototype *RigidBodyOf(
     Multithreading::SynchSafePointer<ObjectBlueprint> &blueprint)
 {
     return reinterpret_cast<Physics::RigidBodyPrototype *>(blueprint.Get()->rootNodeBlueprint->physicsDescription);

@@ -16,14 +16,14 @@ extern const unsigned char DAT_00B59404;
 // FUNCTION: 0x00AD8700 `dynamic atexit destructor for 's_globalAmbiencePrefix''
 static ECBase::ECString s_globalAmbiencePrefix(L"global_amb_");
 
-__forceinline float DecibelToLinear(float v)
+inline float DecibelToLinear(float v)
 {
     return (float)pow(10.0, (double)(float)(v / 20.0));
 }
 
 void RemoveFromArea();
 
-__forceinline void AddFieldInline(Gff4::Template &local, unsigned int id, unsigned int value)
+inline void AddFieldInline(Gff4::Template &local, unsigned int id, unsigned int value)
 {
     Gff4::FieldType typeWord(value);
     local.AddField(id, typeWord);
@@ -350,19 +350,19 @@ CCSoundObjectPannable::CCSoundObjectPannable(CCTriggerAudioVolume *owner, int ob
     positionUpdateTimer = 0.0f;
 }
 
-static __forceinline const ECBase::ECString &ZeroStringRef(void *&zeroSlot)
+static inline const ECBase::ECString &ZeroStringRef(void *&zeroSlot)
 {
     zeroSlot = 0;
     return *reinterpret_cast<const ECBase::ECString *>(&zeroSlot);
 }
 
-static __forceinline unsigned int ReadSaveDword(Gff4::BlockRef *blk, unsigned int id, void *&zeroSlot)
+static inline unsigned int ReadSaveDword(Gff4::BlockRef *blk, unsigned int id, void *&zeroSlot)
 {
     zeroSlot = 0;
     return blk->GetRawDword(id, reinterpret_cast<unsigned int *>(&zeroSlot));
 }
 
-static __forceinline float ReadSaveFloat(Gff4::BlockRef *blk, unsigned int id, void *&zeroSlot)
+static inline float ReadSaveFloat(Gff4::BlockRef *blk, unsigned int id, void *&zeroSlot)
 {
     zeroSlot = 0;
     return blk->GetFloat(id, *reinterpret_cast<const float *>(&zeroSlot));

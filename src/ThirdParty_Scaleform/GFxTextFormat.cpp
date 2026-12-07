@@ -3,7 +3,7 @@
 #include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
 
-static __forceinline UInt HashFormatWords(const UInt (&words)[4], UInt size)
+static inline UInt HashFormatWords(const UInt (&words)[4], UInt size)
 {
     const UByte *bytes = reinterpret_cast<const UByte *>(words);
     UInt hash = 5381;
@@ -223,7 +223,7 @@ size_t GFxTextParagraphFormat::HashFunctor::operator()(const GFxTextParagraphFor
     return bits ^ ((size_t)fmt.Display << 10) ^ h;
 }
 
-static __forceinline int CompareFontNames(const GFxString &current, const GFxString &incoming)
+static inline int CompareFontNames(const GFxString &current, const GFxString &incoming)
 {
     const char *incomingName = incoming.ToCStr();
     const char *currentName = current.ToCStr();

@@ -19,12 +19,12 @@ float __cdecl FastSqrt(float x);
 inline __declspec(noinline) float __cdecl FastSqrtNoRefine(float x);
 } // namespace Math
 
-static __forceinline double AbsSum2(float a, float b)
+static inline double AbsSum2(float a, float b)
 {
     return (float)fabs(a) + (float)fabs(b);
 }
 
-static __forceinline float RsqrtEstimate(float x)
+static inline float RsqrtEstimate(float x)
 {
     float r;
     _mm_store_ss(&r, _mm_rsqrt_ss(_mm_load_ss(&x)));

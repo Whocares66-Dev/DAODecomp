@@ -139,7 +139,7 @@ extern ECBase::ECString g_emptyString;
 
 template __declspec(noinline) __declspec(noalias) std::pair<std::list<Command *>::iterator, bool>::pair();
 
-static __forceinline Command *&ReadCurrentCommand(Core::ListQueue<Command *> &queue,
+static inline Command *&ReadCurrentCommand(Core::ListQueue<Command *> &queue,
                                                   const ECBase::ECList<Command *>::Cursor *__restrict position)
 {
     if (position->second)
@@ -149,7 +149,7 @@ static __forceinline Command *&ReadCurrentCommand(Core::ListQueue<Command *> &qu
     return queue.defaultValue;
 }
 
-template <class T> __forceinline void DeleteAndClear(T *&ptr)
+template <class T> inline void DeleteAndClear(T *&ptr)
 {
     if (ptr)
     {
@@ -163,7 +163,7 @@ namespace Gff4
 void *__cdecl CopyFloatVector4At(void *out, void *data, int offset);
 
 } // namespace Gff4
-static __forceinline unsigned int GetFieldOffset(const Gff4::Field *field)
+static inline unsigned int GetFieldOffset(const Gff4::Field *field)
 {
     return field->offset;
 }
@@ -178,14 +178,14 @@ SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::Ext
 
 // Specialized below (0x00696730).
 
-static __forceinline void SetXYZ(Math::Vector4f &v, float x, float y, float z)
+static inline void SetXYZ(Math::Vector4f &v, float x, float y, float z)
 {
     v.x = x;
     v.y = y;
     v.z = z;
 }
 
-static __forceinline void AssignXYZ(Math::Vector4f &dst, float x, float y, float z)
+static inline void AssignXYZ(Math::Vector4f &dst, float x, float y, float z)
 {
     Math::Vector4f v(x, y, z);
     _mm_store_ps(&dst.x, v.v);
@@ -195,7 +195,7 @@ extern const int DAT_00B5940C;
 
 extern const int g_invalidTeamId;
 
-static __forceinline void AddField(Gff4::Template *builder, unsigned int id, unsigned int value)
+static inline void AddField(Gff4::Template *builder, unsigned int id, unsigned int value)
 {
     builder->AddField(id, Gff4::FieldType(value));
 }
@@ -798,7 +798,7 @@ unsigned char CCObject::IsRootMotionClipHeld()
     return 0;
 }
 
-static __forceinline EventListener *AsEventListener(EventListenerEntry *entry)
+static inline EventListener *AsEventListener(EventListenerEntry *entry)
 {
     return reinterpret_cast<EventListener *>(entry);
 }
@@ -816,12 +816,12 @@ int CCObject::GetAnimBaseField_0xBC()
 
 extern const bool DAT_00B59409;
 
-static __forceinline bool TagEquals(ECBase::ECString &tag, const ECBase::ECString &other)
+static inline bool TagEquals(ECBase::ECString &tag, const ECBase::ECString &other)
 {
     return tag == other;
 }
 
-static __forceinline bool ObjectIsInArea(CCObject *object, CCArea *area)
+static inline bool ObjectIsInArea(CCObject *object, CCArea *area)
 {
     unsigned int objectArea = object->areaId;
     return objectArea == area->CGameObject_data.Get();
@@ -1100,17 +1100,17 @@ void CCObject::UpdateFade()
     SetFade(local, fadeFlag);
 }
 
-__forceinline void *operator new(unsigned int, Quaternion *p)
+inline void *operator new(unsigned int, Quaternion *p)
 {
     return p;
 }
 
-__forceinline void *operator new(unsigned int, Gff4::BlockRef *p)
+inline void *operator new(unsigned int, Gff4::BlockRef *p)
 {
     return p;
 }
 
-template <class T> static __forceinline typename std::list<T>::size_type CallListSize(const std::list<T> *v)
+template <class T> static inline typename std::list<T>::size_type CallListSize(const std::list<T> *v)
 {
     __pragma(inline_depth(0)) typename std::list<T>::size_type n = v->size();
     __pragma(inline_depth()) return n;
@@ -1330,7 +1330,7 @@ int CCCreature::SkipToStateLoop(int from, int to)
 
 namespace
 {
-__forceinline bool HasActiveCamera()
+inline bool HasActiveCamera()
 {
     if (!g_clientExoApp)
         return false;
@@ -2553,7 +2553,7 @@ unsigned char CCObject::RaiseProjectileLaunched(void *eventRecord)
     return 1;
 }
 
-static __forceinline void PushLodTailId(unsigned int &id)
+static inline void PushLodTailId(unsigned int &id)
 {
     reinterpret_cast<std::vector<void *> *>(&g_lodManager.tail)->push_back(reinterpret_cast<void *&>(id));
 }
@@ -2657,7 +2657,7 @@ void CCObject::DeliverEventScript(CScriptEvent *&ev, ECBase::ECString *name)
     }
 }
 
-static __forceinline const ECBase::ECString &AsNullDefaultString(void *const &d)
+static inline const ECBase::ECString &AsNullDefaultString(void *const &d)
 {
     return *reinterpret_cast<const ECBase::ECString *>(&d);
 }
@@ -3209,7 +3209,7 @@ Graphics::MaterialPass *Graphics::MaterialPassTemp::GetPass()
 // FUNCTION: 0x0069A100 CCObject::GetModelObject
 
 // From src/Game/0x0069A7A0_CCObject_ApplyShownInRoomFlag.cpp
-static __forceinline Graphics::IBaseObject *AsBaseObject(GraphicsStructures::Object *obj)
+static inline Graphics::IBaseObject *AsBaseObject(GraphicsStructures::Object *obj)
 {
     return reinterpret_cast<Graphics::IBaseObject *>(obj);
 }
@@ -3218,7 +3218,7 @@ static __forceinline Graphics::IBaseObject *AsBaseObject(GraphicsStructures::Obj
 
 // FUNCTION: 0x0069A130 CCObject::RunEventScript
 
-static __forceinline bool InputKeyDown(int key)
+static inline bool InputKeyDown(int key)
 {
     return Input::Get()->IsDown(&key);
 }
@@ -3317,7 +3317,7 @@ CCObject::~CCObject()
     SetSceneControlled(0);
 }
 
-static __forceinline void ReadEventListener(ECBase::ECDynArray<EventListenerEntry *> &listeners, EventListener *reader,
+static inline void ReadEventListener(ECBase::ECDynArray<EventListenerEntry *> &listeners, EventListener *reader,
                                             EventListenerEntry *const &entry, CResGFF *gff, unsigned *item)
 {
     reader->ReadFromGff3(gff, item);

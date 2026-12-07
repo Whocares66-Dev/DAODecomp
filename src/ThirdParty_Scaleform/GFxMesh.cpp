@@ -106,12 +106,12 @@ void GFxMesh::Display(const GFxDisplayContext &dc, const GFxFillStyle *pfills, U
 
 // === FROM GFxMeshSet.cpp ===
 
-static __forceinline Float absval(Float x)
+static inline Float absval(Float x)
 {
     return x >= 0.0f ? x : -x;
 }
 
-static __forceinline Float maxval(Float x, Float y)
+static inline Float maxval(Float x, Float y)
 {
     return x < y ? y : x;
 }

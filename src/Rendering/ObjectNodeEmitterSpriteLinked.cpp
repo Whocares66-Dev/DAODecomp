@@ -329,27 +329,27 @@ static __forceinline unsigned PackLinkedColor(const Math::Float4 &color)
     return (((((alpha << 8) | (red & 255)) << 8) | (green & 255)) << 8) | (blue & 255);
 }
 
-static __forceinline Math::Vector4f &AsColorVec4(Math::Float4 &v)
+static inline Math::Vector4f &AsColorVec4(Math::Float4 &v)
 {
     return reinterpret_cast<Math::Vector4f &>(v);
 }
 
-static __forceinline Math::PointUA4f &AsColorPoint(Math::Float4 &v)
+static inline Math::PointUA4f &AsColorPoint(Math::Float4 &v)
 {
     return reinterpret_cast<Math::PointUA4f &>(v);
 }
 
-static __forceinline void AssignLinkedColor(Math::Float4 &dst, const Math::Float4 &src)
+static inline void AssignLinkedColor(Math::Float4 &dst, const Math::Float4 &src)
 {
     memcpy(&dst, &src, sizeof(dst));
 }
 
-static __forceinline const Math::PointUA4f &AsPointUA4f(const float *p)
+static inline const Math::PointUA4f &AsPointUA4f(const float *p)
 {
     return *reinterpret_cast<const Math::PointUA4f *>(p);
 }
 
-static __forceinline Vector3 &AsVector3(Math::Vector4f &v)
+static inline Vector3 &AsVector3(Math::Vector4f &v)
 {
     return reinterpret_cast<Vector3 &>(v);
 }
@@ -359,7 +359,7 @@ static __forceinline __m128 ScaleAxis(const __m128 &axis, float scale)
     return (reinterpret_cast<const Vector3f &>(axis).ScaledDirection(scale)).simd;
 }
 
-static __forceinline Math::Float4 MakeTexCoord(float u, float v, float w, float a)
+static inline Math::Float4 MakeTexCoord(float u, float v, float w, float a)
 {
     Math::Float4 t;
     t.x = u;
@@ -621,7 +621,7 @@ ObjectNodeEmitterSpriteLinked<SpriteParticle>::ObjectNodeEmitterSpriteLinked(Obj
 } // namespace GraphicsStructures
 // the particle pool's indexed batch: the arguments are evaluated before the
 // call's constant pushes (the exe keeps the zero in a register for them)
-static __forceinline Graphics::Batch *CreateParticleBatch(Graphics::GraphicsDriver *device, void *indexBuffer,
+static inline Graphics::Batch *CreateParticleBatch(Graphics::GraphicsDriver *device, void *indexBuffer,
                                                           void *streams, void *declaration)
 {
     return device->CreateIndexedBatch(indexBuffer, streams, 0x600, 0, 0, 0, 0, declaration, 0x400, 0, 1);

@@ -6715,41 +6715,41 @@ namespace
 struct TryData
 {
     const UByte *pData;
-    __forceinline TryData(const UByte *p) : pData(p)
+    inline TryData(const UByte *p) : pData(p)
     {
     }
-    __forceinline bool HasCatch() const
+    inline bool HasCatch() const
     {
         return (pData[0] & 1) != 0;
     }
-    __forceinline bool HasFinally() const
+    inline bool HasFinally() const
     {
         return (pData[0] & 2) != 0;
     }
-    __forceinline bool CatchInRegister() const
+    inline bool CatchInRegister() const
     {
         return (pData[0] & 4) != 0;
     }
-    __forceinline UInt16 GetTrySize() const
+    inline UInt16 GetTrySize() const
     {
         return UInt16(pData[1] | (pData[2] << 8));
     }
-    __forceinline UInt16 GetCatchSize() const
+    inline UInt16 GetCatchSize() const
     {
         return UInt16(pData[3] | (pData[4] << 8));
     }
-    __forceinline UInt16 GetFinallySize() const
+    inline UInt16 GetFinallySize() const
     {
         return UInt16(pData[5] | (pData[6] << 8));
     }
-    __forceinline UInt GetCatchRegister() const
+    inline UInt GetCatchRegister() const
     {
         return (HasCatch() && CatchInRegister()) ? UInt(pData[7]) : ~0u;
     }
 };
 
 } // namespace
-static __forceinline void SetLocalReg(GASEnvironment *env, UInt reg, const GASValue &val)
+static inline void SetLocalReg(GASEnvironment *env, UInt reg, const GASValue &val)
 {
     *env->LocalRegisterPtr(reg) = val;
 }

@@ -60,7 +60,7 @@ namespace Physics
 float *__cdecl ToNxVec3FromVector4(float *dst, const float *vector4);
 }
 
-__forceinline GraphicsStructures::ClothAttachment &GetElement(
+inline GraphicsStructures::ClothAttachment &GetElement(
     ECBase::ECDynArray<GraphicsStructures::ClothAttachment> *ev, unsigned i)
 {
     unsigned n = ev->size();

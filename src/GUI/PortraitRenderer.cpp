@@ -25,27 +25,27 @@ ECBase::ECString g_TagPlayer(L"player");
 
 bool SetModelGoreThreshold(AnimBaseWield *model, float goreLevel);
 
-static __forceinline const CAppearance &GetAppearance(const CCCreature *c)
+static inline const CAppearance &GetAppearance(const CCCreature *c)
 {
     return *c->appearance;
 }
 
-static __forceinline ECBase::ECString *GetTag(CCCreature *c)
+static inline ECBase::ECString *GetTag(CCCreature *c)
 {
     return &c->tagText;
 }
 
-static __forceinline const ECBase::ECString *CameraName(const ECBase::ECString &name)
+static inline const ECBase::ECString *CameraName(const ECBase::ECString &name)
 {
     return &name;
 }
 
-static __forceinline const wchar_t *FindAliasPath(const ECBase::ECString &name)
+static inline const wchar_t *FindAliasPath(const ECBase::ECString &name)
 {
     return ECFileAccess::Aliases::Get()->Find(name).c_str();
 }
 
-static __forceinline const wchar_t *CharacterFolder(const CClientExoApp *app)
+static inline const wchar_t *CharacterFolder(const CClientExoApp *app)
 {
     const SaveGame &save = *app->saveGame;
     return save.characterFolderName.c_str();
@@ -90,12 +90,12 @@ void PortraitRenderer::UpdateGraphicsObject()
         renderer->SaveQueuedScreenshots();
 }
 
-static __forceinline Vector3f Scaled(const Vector3 &v, float scale)
+static inline Vector3f Scaled(const Vector3 &v, float scale)
 {
     return Vector3f(v.x * scale, v.y * scale, scale * v.z);
 }
 
-static __forceinline Vector3f Cartesian(const Math::Vector4f &point)
+static inline Vector3f Cartesian(const Math::Vector4f &point)
 {
     float inverseW = point.w != 0.0f ? 1.0f / point.w : 1.0f;
     return Vector3f(inverseW * point.x, point.y * inverseW, inverseW * point.z);

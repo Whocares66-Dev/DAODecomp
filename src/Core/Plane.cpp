@@ -36,7 +36,7 @@ using Math::Plane;
 
 using Math::Vec4;
 
-static __forceinline float Dot(const Math::Vector3 &a, const Math::Vector3 &b)
+static inline float Dot(const Math::Vector3 &a, const Math::Vector3 &b)
 {
     return a.x * b.x + a.y * b.y + a.z * b.z;
 }

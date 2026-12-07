@@ -10,12 +10,12 @@
 #include "Graphics/ISceneInstance.h"
 #include "VfxManager.h"
 
-__forceinline bool IsFlag1(const AnimModelLod *lod)
+inline bool IsFlag1(const AnimModelLod *lod)
 {
     return ((lod->flags >> 1) & 1) != 0;
 }
 
-__forceinline bool IsFlag2(const AnimModelLod *lod)
+inline bool IsFlag2(const AnimModelLod *lod)
 {
     return ((lod->flags >> 2) & 1) != 0;
 }
@@ -285,13 +285,13 @@ int AnimModelLods::ModelFileForLevel(ECBase::ECString *name, unsigned int level,
     return result;
 }
 
-static __forceinline void QueueModel(AnimModelLods &owner, Graphics::IBaseObject *&model)
+static inline void QueueModel(AnimModelLods &owner, Graphics::IBaseObject *&model)
 {
     owner.Queue(model);
     model = 0;
 }
 
-static __forceinline bool FirstModel(ModelCollection &models, ModelCollection::Iterator &position)
+static inline bool FirstModel(ModelCollection &models, ModelCollection::Iterator &position)
 {
     if (!models.entries.empty())
     {
@@ -302,7 +302,7 @@ static __forceinline bool FirstModel(ModelCollection &models, ModelCollection::I
     return false;
 }
 
-static __forceinline bool NextModel(ModelCollection &models, ModelCollection::Iterator &position)
+static inline bool NextModel(ModelCollection &models, ModelCollection::Iterator &position)
 {
     if (!position.valid)
         return false;
@@ -312,7 +312,7 @@ static __forceinline bool NextModel(ModelCollection &models, ModelCollection::It
     return position.valid;
 }
 
-static __forceinline Graphics::IBaseObject *const &ModelAt(ModelCollection &models,
+static inline Graphics::IBaseObject *const &ModelAt(ModelCollection &models,
                                                            const ModelCollection::Iterator &position)
 {
     return models.Value(position);

@@ -47,34 +47,34 @@ using ECBase::ECString;
 
 using Gff4::BlockRef;
 
-static __forceinline void SetStringById(Gff4::BlockRef &ref, unsigned int id, const ECBase::ECString &value)
+static inline void SetStringById(Gff4::BlockRef &ref, unsigned int id, const ECBase::ECString &value)
 {
     ref.SetStringById(id, const_cast<ECBase::ECString *>(&value));
 }
 
-static __forceinline void SetText(BlockRef &item, unsigned field, const ECString &value)
+static inline void SetText(BlockRef &item, unsigned field, const ECString &value)
 {
     item.SetStringById(field, const_cast<ECString *>(&value));
 }
 
-static __forceinline void SetInt32(Gff4::BlockRef &ref, unsigned int id, const int &value)
+static inline void SetInt32(Gff4::BlockRef &ref, unsigned int id, const int &value)
 {
     ref.SetInt32(id, const_cast<int *>(&value));
 }
 
-static __forceinline void SetInt(BlockRef &item, unsigned field, int value)
+static inline void SetInt(BlockRef &item, unsigned field, int value)
 {
     int v = value;
     item.SetInt32(field, &v);
 }
 
-static __forceinline void SetUInt(BlockRef &item, unsigned field, unsigned value)
+static inline void SetUInt(BlockRef &item, unsigned field, unsigned value)
 {
     unsigned v = value;
     item.SetUInt32(field, &v);
 }
 
-static __forceinline BlockRef AppendEntry(BlockRef &list)
+static inline BlockRef AppendEntry(BlockRef &list)
 {
     BlockRef added, entry;
     list.AppendStructListElement(&added);
@@ -93,22 +93,22 @@ static __forceinline float PropertyValue(CreatureProperties &properties, unsigne
     return value;
 }
 
-static __forceinline void SetUInt64(BlockRef &item, unsigned field, const unsigned __int64 &value)
+static inline void SetUInt64(BlockRef &item, unsigned field, const unsigned __int64 &value)
 {
     item.SetUInt64(field, const_cast<unsigned __int64 *>(&value));
 }
 
-static __forceinline SmartData::Attribute<Money *, SmartData::PointerMemberLookup> &GetMoneyAttribute(CCCreature *c)
+static inline SmartData::Attribute<Money *, SmartData::PointerMemberLookup> &GetMoneyAttribute(CCCreature *c)
 {
     return c->inventory.Get()->money;
 }
 
-static __forceinline int GetMoneyTotal(Money *m)
+static inline int GetMoneyTotal(Money *m)
 {
     return m->total.Get();
 }
 
-static __forceinline void AdvanceItem(ItemIteratorHandle &it)
+static inline void AdvanceItem(ItemIteratorHandle &it)
 {
     if (it.handle)
         it.handle->Next();
@@ -171,22 +171,22 @@ template __declspec(noinline) std::pair<std::list<ECFileAccess::DirectoryEntry>:
 
 extern "C" __int64 __cdecl _time64(__int64 *timer);
 
-static __forceinline void AddMetaField(Gff4::Template &t, unsigned id, unsigned k)
+static inline void AddMetaField(Gff4::Template &t, unsigned id, unsigned k)
 {
     t.AddField(id, k);
 }
 
-static __forceinline void AddFieldInline(Gff4::Template &tmpl, unsigned int id, unsigned int value)
+static inline void AddFieldInline(Gff4::Template &tmpl, unsigned int id, unsigned int value)
 {
     tmpl.AddField(id, Gff4::FieldType(value));
 }
 
-static __forceinline void Field(Gff4::Template &t, unsigned int id)
+static inline void Field(Gff4::Template &t, unsigned int id)
 {
     t.AddField(id, Gff4::FieldType(0xe));
 }
 
-__forceinline ECFileAccess::DirectoryEntry::DirectoryEntry() : lastWriteTime(0), fileSize(0), isDirectory(false)
+inline ECFileAccess::DirectoryEntry::DirectoryEntry() : lastWriteTime(0), fileSize(0), isDirectory(false)
 {
 }
 
@@ -204,7 +204,7 @@ unsigned int __cdecl DefinePlayerStruct(void *builder);
 
 namespace ECBase
 {
-template <> __forceinline void ECDynArrayResizeDefault(std::vector<unsigned short> &v, unsigned int n)
+template <> inline void ECDynArrayResizeDefault(std::vector<unsigned short> &v, unsigned int n)
 {
     v.resize(n);
 }
@@ -213,41 +213,41 @@ template <> __forceinline void ECDynArrayResizeDefault(std::vector<unsigned shor
 
 extern const double DAT_00ADE210;
 
-static __forceinline void AddSaveField(Gff4::Template *saveTemplate, unsigned int id)
+static inline void AddSaveField(Gff4::Template *saveTemplate, unsigned int id)
 {
     saveTemplate->AddField(id, Gff4::FieldType(0xa000ffff));
 }
 
 // The out-of-line element accessor (ECDynArray<CreatureProperty*>::At
 // 0x00642E20), dereferenced.
-static __forceinline CreatureProperty *PropertyAt(ECBase::ECDynArray<CreatureProperty *> &properties,
+static inline CreatureProperty *PropertyAt(ECBase::ECDynArray<CreatureProperty *> &properties,
                                                   unsigned int index)
 {
     return *static_cast<CreatureProperty **>(properties.At(index));
 }
 
-static __forceinline unsigned int GetFieldOffset(const Gff4::Field *field)
+static inline unsigned int GetFieldOffset(const Gff4::Field *field)
 {
     return field->offset;
 }
 
-static __forceinline unsigned int GetFieldOffset(const volatile Gff4::Field *field)
+static inline unsigned int GetFieldOffset(const volatile Gff4::Field *field)
 {
     return field->offset;
 }
 
-static __forceinline Gff4::Field *Find(Gff4::BlockRef *ref, Gff4::TemplateView *out, unsigned int id)
+static inline Gff4::Field *Find(Gff4::BlockRef *ref, Gff4::TemplateView *out, unsigned int id)
 {
     Gff4::File *file = ref->block->file;
     return file->GetTemplateViewRef(out, ref->offset)->FindFieldById(id);
 }
 
-static __forceinline unsigned int AddOffset(unsigned int a, unsigned int b)
+static inline unsigned int AddOffset(unsigned int a, unsigned int b)
 {
     return a + b;
 }
 
-static __forceinline Gff4::File *PrepareListLayout(Gff4::Block *block, unsigned int &size, unsigned int &padding,
+static inline Gff4::File *PrepareListLayout(Gff4::Block *block, unsigned int &size, unsigned int &padding,
                                                    unsigned int &alignment)
 {
     Gff4::File *file = block->file;
@@ -255,7 +255,7 @@ static __forceinline Gff4::File *PrepareListLayout(Gff4::Block *block, unsigned 
     return file;
 }
 
-static __forceinline void SetStructListRef(Gff4::BlockRef *result, Gff4::Block *block, unsigned int offset,
+static inline void SetStructListRef(Gff4::BlockRef *result, Gff4::Block *block, unsigned int offset,
                                            unsigned int type)
 {
     result->blockOffset = offset;
@@ -298,7 +298,7 @@ unsigned int __cdecl ReadUint32(void *block, unsigned int offset);
 
 } // namespace Gff4
 
-__forceinline Messages::Private::MessageHandler::MessageHandler()
+inline Messages::Private::MessageHandler::MessageHandler()
 {
 }
 
@@ -1129,12 +1129,12 @@ __declspec(noinline) void Gff4::FileHeader::SetPlatform(int value)
     platform = value;
 }
 
-static __forceinline CCCreature *GetHeroCreature(CClientExoApp *app)
+static inline CCCreature *GetHeroCreature(CClientExoApp *app)
 {
     return app->GetCreatureById(app->GetParty()->GetHero());
 }
 
-static __forceinline unsigned int GetDword(Gff4::BlockRef &r, unsigned int id, unsigned int def)
+static inline unsigned int GetDword(Gff4::BlockRef &r, unsigned int id, unsigned int def)
 {
     return r.GetRawDword(id, &def);
 }
@@ -1881,12 +1881,12 @@ void SaveGame::RecordStorySoFarLevelUp()
     }
 }
 
-static __forceinline unsigned char GetFieldFlags(const Gff4::Field *field)
+static inline unsigned char GetFieldFlags(const Gff4::Field *field)
 {
     return static_cast<unsigned char>(field->typeWord >> 30);
 }
 
-static __forceinline void InitImage(Gff4::ImageView &image, unsigned char *buffer, unsigned int length)
+static inline void InitImage(Gff4::ImageView &image, unsigned char *buffer, unsigned int length)
 {
     image.data = buffer;
     image.size = length;

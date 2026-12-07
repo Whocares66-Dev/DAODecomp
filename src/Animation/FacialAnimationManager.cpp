@@ -39,7 +39,7 @@ typedef StringMap<OC3Ent::Face::FxAnimSet *, ECBase::ECString> FacialAnimSetMap;
 typedef StringMap<FacialAnimation::FacialAnimationBlueprint *, ECBase::ECString> FacialBlueprintMap;
 
 template <class T, class K>
-static __forceinline void BeginIter(StringMap<T, K> &map, typename StringMap<T, K>::Iterator &out)
+static inline void BeginIter(StringMap<T, K> &map, typename StringMap<T, K>::Iterator &out)
 {
     if (!map.map.empty())
     {
@@ -63,7 +63,7 @@ typedef stdext::_Hmap_traits<ECBase::ECString, FacialAnimation::FacialAnimationB
                              false>
     FacialAnimationBlueprintTraits;
 
-template <> __forceinline FacialAnimationBlueprintTraits::_Hmap_traits(const key_compare &) : comp()
+template <> inline FacialAnimationBlueprintTraits::_Hmap_traits(const key_compare &) : comp()
 {
 }
 
@@ -71,7 +71,7 @@ typedef stdext::_Hmap_traits<ECBase::ECString, OC3Ent::Face::FxAnimSet *, Facial
                              FacialAnimationAnimSetMap::allocator_type, false>
     FacialAnimationAnimSetTraits;
 
-template <> __forceinline FacialAnimationAnimSetTraits::_Hmap_traits(const key_compare &) : comp()
+template <> inline FacialAnimationAnimSetTraits::_Hmap_traits(const key_compare &) : comp()
 {
 }
 
@@ -87,7 +87,7 @@ template __declspec(noinline) void std::vector<FacialAnimationBlueprintMap::_Myv
     size_type, const FacialAnimationBlueprintMap::_Myvec_value_type &);
 
 template <class T, class K>
-static __forceinline const K &MapKey(StringMap<T, K> &m, typename StringMap<T, K>::Cursor &c)
+static inline const K &MapKey(StringMap<T, K> &m, typename StringMap<T, K>::Cursor &c)
 {
     return c.second ? c.first->first : m.name;
 }
@@ -98,7 +98,7 @@ typedef stdext::_Hmap_traits<ECBase::ECString, unsigned int, BoneHashMap::key_co
                              false>
     BoneHashTraits;
 
-template <> __forceinline BoneHashTraits::_Hmap_traits(const key_compare &) : comp()
+template <> inline BoneHashTraits::_Hmap_traits(const key_compare &) : comp()
 {
 }
 
@@ -593,7 +593,7 @@ inline __declspec(noinline) OC3Ent::Face::FxAnimSet *const &FacialAnimSetMap::Ge
     return defaultValue;
 }
 
-static __forceinline bool EqualByte(unsigned char a, unsigned char b)
+static inline bool EqualByte(unsigned char a, unsigned char b)
 {
     return a == b;
 }

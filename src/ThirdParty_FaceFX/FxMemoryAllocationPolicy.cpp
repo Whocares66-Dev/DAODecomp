@@ -17,7 +17,7 @@ namespace Face
 FxMemoryAllocationPolicy gAllocationPolicy(0, 0, 0, 0, 0);
 FxUnknown_00A084E0 gMemoryPools[16];
 
-static __forceinline void InitializePool(FxUnknown_00A084E0 &pool, unsigned int stride, unsigned char count)
+static inline void InitializePool(FxUnknown_00A084E0 &pool, unsigned int stride, unsigned char count)
 {
     pool.stride = stride;
     pool.count = count;
@@ -26,7 +26,7 @@ static __forceinline void InitializePool(FxUnknown_00A084E0 &pool, unsigned int 
     pool.head->Initialize(pool.stride, pool.count);
 }
 
-static __forceinline void *AllocateFromBlock(FxUnknown_00A08540 *block, unsigned int stride)
+static inline void *AllocateFromBlock(FxUnknown_00A08540 *block, unsigned int stride)
 {
     if (!block->freeCount)
         return 0;
@@ -56,7 +56,7 @@ static __forceinline void *AllocateFromPool(FxUnknown_00A084E0 &pool)
     return AllocateFromBlock(p, pool.stride);
 }
 
-static __forceinline void LinkFreeElements(unsigned char *entry, unsigned int stride, unsigned char count)
+static inline void LinkFreeElements(unsigned char *entry, unsigned int stride, unsigned char count)
 {
     unsigned char i = 0;
     if (count)

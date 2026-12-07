@@ -28,13 +28,13 @@ extern const float kSpeedTreeUnitScale = 1.0f;               // 0x00B59358
 
 namespace Gff4
 {
-static __forceinline float ReadFloatId(StructReader &reader, unsigned id, float *value, void *view)
+static inline float ReadFloatId(StructReader &reader, unsigned id, float *value, void *view)
 {
     void *field = reader.GetTemplateView(view)->FindFieldById(id);
     return reader.ReadFloat(field, value);
 }
 
-static __forceinline unsigned char ReadByteId(StructReader &reader, unsigned id, unsigned char *value, void *view)
+static inline unsigned char ReadByteId(StructReader &reader, unsigned id, unsigned char *value, void *view)
 {
     void *field = reader.GetTemplateView(view)->FindFieldById(id);
     return reader.ReadByte(field, value);
@@ -60,7 +60,7 @@ inline Vector3 *Vector3::Normalized(Vector3 *__restrict out, const Vector3 *v)
     return out;
 }
 
-static __forceinline float *AtFloat(FixedArray<float> &a, unsigned int index)
+static inline float *AtFloat(FixedArray<float> &a, unsigned int index)
 {
     if (index >= a.count)
         return &FixedArray<float>::s_default;

@@ -141,7 +141,7 @@ template <> inline __declspec(noinline) ECBase::ECDynArray<PartyMemberApproval *
 {
 }
 
-template <class T> static __forceinline typename std::vector<T>::size_type CallVectorSize(const std::vector<T> *v)
+template <class T> static inline typename std::vector<T>::size_type CallVectorSize(const std::vector<T> *v)
 {
     __pragma(inline_depth(0)) typename std::vector<T>::size_type n = v->size();
     __pragma(inline_depth(255)) return n;
@@ -186,7 +186,7 @@ int __fastcall ControlledCreatureId(CCParty *party);
 struct FocusMessageScope
 {
     FocusCameraOnObject msg;
-    __forceinline FocusMessageScope(unsigned int id)
+    inline FocusMessageScope(unsigned int id)
     {
         msg.targetObjectId = id;
     }
@@ -203,18 +203,18 @@ struct __declspec(align(16)) WouldBeVec4
 // These callers use the folded, out-of-line array accessor. Keeping the body
 // opaque preserves the separate reads of attributes across calls.
 template <class T, template <class> class Lookup>
-static __forceinline ECBase::ECDynArray<T> *GetArrayValue(
+static inline ECBase::ECDynArray<T> *GetArrayValue(
     SmartData::Attribute<ECBase::ECDynArray<T>, Lookup> &attribute)
 {
     return attribute.GetValueAddressForChange();
 }
 
-static __forceinline void AddFieldInline(Gff4::Template &t, unsigned int id, unsigned int value)
+static inline void AddFieldInline(Gff4::Template &t, unsigned int id, unsigned int value)
 {
     t.AddField(id, Gff4::FieldType(value));
 }
 
-static __forceinline bool IteratorValidBool(const ItemIteratorHandle &it)
+static inline bool IteratorValidBool(const ItemIteratorHandle &it)
 {
     if (it.handle)
     {
@@ -224,18 +224,18 @@ static __forceinline bool IteratorValidBool(const ItemIteratorHandle &it)
     return false;
 }
 
-static __forceinline CCItem *IteratorCurrent(const ItemIteratorHandle &it)
+static inline CCItem *IteratorCurrent(const ItemIteratorHandle &it)
 {
     return it.handle ? static_cast<ItemIteratorImpl *>(it.handle)->Current() : 0;
 }
 
-static __forceinline void IteratorNext(const ItemIteratorHandle &it)
+static inline void IteratorNext(const ItemIteratorHandle &it)
 {
     if (it.handle)
         static_cast<ItemIteratorImpl *>(it.handle)->Next();
 }
 
-static __forceinline unsigned int IteratorCurrentId(const ItemIteratorHandle &it)
+static inline unsigned int IteratorCurrentId(const ItemIteratorHandle &it)
 {
     return it.handle ? (unsigned int)static_cast<ItemIteratorImpl *>(it.handle)->CurrentId() : (unsigned int)-1;
 }
@@ -243,17 +243,17 @@ static __forceinline unsigned int IteratorCurrentId(const ItemIteratorHandle &it
 struct InventoryFlagsGuard
 {
     unsigned int saved;
-    __forceinline InventoryFlagsGuard() : saved(g_inventoryFlags)
+    inline InventoryFlagsGuard() : saved(g_inventoryFlags)
     {
         g_inventoryFlags |= 0x100;
     }
-    __forceinline ~InventoryFlagsGuard()
+    inline ~InventoryFlagsGuard()
     {
         g_inventoryFlags = saved;
     }
 };
 
-template <class T> static __forceinline void PushBackUniquePtr(ECBase::ECDynArray<T> &sel, T *p)
+template <class T> static inline void PushBackUniquePtr(ECBase::ECDynArray<T> &sel, T *p)
 {
     if (sel.IndexOf(*p) == -1)
     {
@@ -288,7 +288,7 @@ template <class T> static __forceinline void AppendUnique(ECBase::ECDynArray<T> 
     }
 }
 
-static __forceinline FollowerInfo &LookupFollower(ECBase::ECHashMap<unsigned int, FollowerInfo> &m,
+static inline FollowerInfo &LookupFollower(ECBase::ECHashMap<unsigned int, FollowerInfo> &m,
                                                   const unsigned int &key)
 {
     if (!m.empty())
@@ -300,7 +300,7 @@ static __forceinline FollowerInfo &LookupFollower(ECBase::ECHashMap<unsigned int
     return m.defaultValue;
 }
 
-static __forceinline void RegisterTokenObject(SmartData::TokenManager *&tm, const ECBase::ECString &name,
+static inline void RegisterTokenObject(SmartData::TokenManager *&tm, const ECBase::ECString &name,
                                               SmartData::SmartObject *obj)
 {
     tm = SmartData::TokenManager::Get();
@@ -323,7 +323,7 @@ inline ECBase::ECHashMap<K, V, P>::ECHashMap(V value)
 {
 }
 
-template <> __forceinline Map<unsigned int, PartyStoredItem>::Map()
+template <> inline Map<unsigned int, PartyStoredItem>::Map()
 {
     defaultValue.ownerId = 0;
     defaultValue.slot = 0;
@@ -342,7 +342,7 @@ template <class T> static __forceinline unsigned int BarrierCount(ECBase::ECDynA
     return (unsigned int)(a.RawLastRef() - a.RawFirstRef());
 }
 
-template <class T> static __forceinline unsigned int BarrierCountFrom(const ECBase::ECDynArray<T> &a, T *begin)
+template <class T> static inline unsigned int BarrierCountFrom(const ECBase::ECDynArray<T> &a, T *begin)
 {
     if (!begin)
     {
@@ -351,7 +351,7 @@ template <class T> static __forceinline unsigned int BarrierCountFrom(const ECBa
     return (unsigned int)(a.RawLast() - begin);
 }
 
-static __forceinline bool IteratorValidByte(const ItemIteratorHandle &it)
+static inline bool IteratorValidByte(const ItemIteratorHandle &it)
 {
     if (it.handle)
     {
@@ -375,9 +375,9 @@ struct RestoreFlagsGuard
         void *foundSlot[sizeof(Found) / sizeof(void *)];
         unsigned int saved;
     };
-    __forceinline RestoreFlagsGuard(CCParty *party, CCCreature *follower, ItemLocation *container,
+    inline RestoreFlagsGuard(CCParty *party, CCCreature *follower, ItemLocation *container,
                                     ECBase::ECDynArray<CCItem *> &list, RestoreEntry &currentEntry);
-    __forceinline ~RestoreFlagsGuard()
+    inline ~RestoreFlagsGuard()
     {
         g_inventoryFlags = saved;
     }
@@ -416,12 +416,12 @@ __forceinline RestoreFlagsGuard::RestoreFlagsGuard(CCParty *party, CCCreature *f
 struct StoredValue
 {
     unsigned int ownerId, slot, set;
-    __forceinline StoredValue(unsigned int owner) : ownerId(owner), slot(0), set(0)
+    inline StoredValue(unsigned int owner) : ownerId(owner), slot(0), set(0)
     {
     }
 };
 
-static __forceinline void AssignStored(PartyStoredItem &to, StoredValue from)
+static inline void AssignStored(PartyStoredItem &to, StoredValue from)
 {
     to.ownerId = from.ownerId;
     to.slot = from.slot;
@@ -433,11 +433,11 @@ static __forceinline void AssignStored(PartyStoredItem &to, StoredValue from)
 struct InventoryFlagsLoadGuard
 {
     unsigned int saved;
-    __forceinline InventoryFlagsLoadGuard() : saved(g_inventoryFlags)
+    inline InventoryFlagsLoadGuard() : saved(g_inventoryFlags)
     {
         g_inventoryFlags |= 2;
     }
-    __forceinline ~InventoryFlagsLoadGuard()
+    inline ~InventoryFlagsLoadGuard()
     {
         g_inventoryFlags = saved;
     }
@@ -879,7 +879,7 @@ template <> inline CCCreature *&ECBase::ECDynArray<CCCreature *>::operator[](uns
     return s_default;
 }
 
-static __forceinline unsigned int GetBlockRefFieldOffset(const Gff4::Field *field)
+static inline unsigned int GetBlockRefFieldOffset(const Gff4::Field *field)
 {
     return field->offset;
 }
@@ -2760,7 +2760,7 @@ bool CCParty::AppendToSelection(unsigned int id, int unused)
     return false;
 }
 
-static __forceinline CCCreature *&GetSelElem(ECBase::ECDynArray<CCCreature *> *sel, unsigned int i)
+static inline CCCreature *&GetSelElem(ECBase::ECDynArray<CCCreature *> *sel, unsigned int i)
 {
     CCCreature **p = sel->RawFirst();
     unsigned int count = p ? (unsigned int)(sel->RawLast() - p) : 0;
@@ -3176,7 +3176,7 @@ bool CCParty::HandleMessage(const SelectPreviousCharacterMessage &message)
     return CycleSelection(-1);
 }
 
-static __forceinline float Distance2DSq(const Math::Vector4f &a, const Math::Vector4f &b)
+static inline float Distance2DSq(const Math::Vector4f &a, const Math::Vector4f &b)
 {
     Math::Vector4f d;
     d.v = _mm_sub_ps(a.v, b.v);
@@ -3270,7 +3270,7 @@ bool CCParty::HandleMessage(const ApplyPartyPickerChangesMessage &message)
     return true;
 }
 
-static __forceinline SmartData::Attribute<unsigned> *FindSelectionToken(const ECBase::ECString &name)
+static inline SmartData::Attribute<unsigned> *FindSelectionToken(const ECBase::ECString &name)
 {
     SmartData::TokenManager *manager = SmartData::TokenManager::Get();
     return static_cast<SmartData::Attribute<unsigned> *>(
@@ -4233,7 +4233,7 @@ CCParty *CCParty::Clone()
 
 // FUNCTION: 0x0063A3B0 CCParty::Clone
 
-static __forceinline void RegisterRootToken(const ECBase::ECString &name, SmartData::IAttribute *attr)
+static inline void RegisterRootToken(const ECBase::ECString &name, SmartData::IAttribute *attr)
 {
     SmartData::TokenManager *tm = SmartData::TokenManager::Get();
     const unsigned int hash = Crc32Wide(name.c_str(), name.size());
@@ -4375,13 +4375,13 @@ void CCParty::RegisterMessageHandlers()
     MessageRegistry::Get()->RegisterHandler<CCParty, ToggleRunWalkMessage, &CCParty::HandleMessage>();
 }
 
-static __forceinline void RemoveSelectedRoot(const ECBase::ECString &name)
+static inline void RemoveSelectedRoot(const ECBase::ECString &name)
 {
     SmartData::TokenManager *tm = SmartData::TokenManager::Get();
     tm->RemoveRoot(tm->tokens.GetMemberId(const_cast<ECBase::ECString *>(&name)));
 }
 
-static __forceinline void ClearPartyRoot(const ECBase::ECString &name)
+static inline void ClearPartyRoot(const ECBase::ECString &name)
 {
     SmartData::TokenManager *tm = SmartData::TokenManager::Get();
     tm->ClearObject(tm->tokens.GetMemberId(const_cast<ECBase::ECString *>(&name)));

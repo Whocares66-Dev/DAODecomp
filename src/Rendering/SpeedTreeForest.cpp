@@ -40,21 +40,21 @@ namespace Math
 {
 float __cdecl FastSqrt(float x);
 
-__forceinline Vector4f operator-(const Vector4f &a, const Vector4f &b)
+inline Vector4f operator-(const Vector4f &a, const Vector4f &b)
 {
     Vector4f r;
     r.v = _mm_sub_ps(a.v, b.v);
     return r;
 }
 
-__forceinline Vector4f operator+(const Vector4f &a, const Vector4f &b)
+inline Vector4f operator+(const Vector4f &a, const Vector4f &b)
 {
     Vector4f r;
     r.v = _mm_add_ps(_mm_load_ps(&a.x), _mm_load_ps(&b.x));
     return r;
 }
 
-__forceinline Vector4f operator*(const Vector4f &a, double s)
+inline Vector4f operator*(const Vector4f &a, double s)
 {
     Vector4f r;
     r.x = a.x * s;
@@ -63,7 +63,7 @@ __forceinline Vector4f operator*(const Vector4f &a, double s)
     return r;
 }
 
-__forceinline Vector4f operator*(const Vector4f &a, float s)
+inline Vector4f operator*(const Vector4f &a, float s)
 {
     Vector4f r;
     r.x = s * a.x;
@@ -76,7 +76,7 @@ __forceinline Vector4f operator*(const Vector4f &a, float s)
 struct __declspec(align(16)) V3
 {
     float x, y, z;
-    __forceinline void Set(float a, float b, float c)
+    inline void Set(float a, float b, float c)
     {
         x = a;
         y = b;
@@ -92,7 +92,7 @@ struct __declspec(align(16)) A16
 struct V4
 {
     float x, y, z, w;
-    __forceinline void Set(float a, float b, float c)
+    inline void Set(float a, float b, float c)
     {
         x = a;
         y = b;
@@ -231,7 +231,7 @@ void __cdecl StripPathAndExtension(ECBase::ECString *s);
 
 namespace
 {
-__forceinline Graphics::MaterialObjectInstance *CreateMaterialInstance(Graphics::MaterialObjectManager *manager,
+inline Graphics::MaterialObjectInstance *CreateMaterialInstance(Graphics::MaterialObjectManager *manager,
                                                                        const ECBase::ECString &name)
 {
     return static_cast<Graphics::MaterialObjectInstance *>(
@@ -239,7 +239,7 @@ __forceinline Graphics::MaterialObjectInstance *CreateMaterialInstance(Graphics:
 }
 
 } // namespace
-__forceinline void CopyVector(Math::VectorUA4f *dst, const Math::VectorUA4f &src)
+inline void CopyVector(Math::VectorUA4f *dst, const Math::VectorUA4f &src)
 {
     dst->Math::VectorUA4f::VectorUA4f(&src);
 }
@@ -293,7 +293,7 @@ extern ECBase::ECDynArray<GraphicsStructures::SpeedTreeInstance *> g_fadedTreeIn
 
 namespace
 {
-template <class T> __forceinline T *GetData(ECBase::ECDynArray<T> &a)
+template <class T> inline T *GetData(ECBase::ECDynArray<T> &a)
 {
     return a.size() ? &*a.begin() : 0;
 }
@@ -333,7 +333,7 @@ enum InPlace
 };
 
 } // namespace
-__forceinline void *operator new(size_t, void *storage, InPlace) throw()
+inline void *operator new(size_t, void *storage, InPlace) throw()
 {
     return storage;
 }
@@ -344,7 +344,7 @@ float g_debugSpeedTreeWorldTime;
 
 void operator delete(void *) throw();
 
-__forceinline void CopyMatrix(Math::Matrix4x4f *d, const Math::Matrix4x4f *s)
+inline void CopyMatrix(Math::Matrix4x4f *d, const Math::Matrix4x4f *s)
 {
     d->row[0] = s->row[0];
     d->row[1] = s->row[1];
@@ -372,7 +372,7 @@ class Axis3
     Axis3(float a, float b, float c) : x(a), y(b), z(c)
     {
     }
-    __forceinline operator const float *() const
+    inline operator const float *() const
     {
         return &x;
     }
@@ -402,7 +402,7 @@ template __declspec(noinline) void std::vector<Math::VectorUA4f>::resize(unsigne
 
 template __declspec(noinline) void std::vector<float>::resize(unsigned int n);
 
-template <class T> static __forceinline T *VectorData(std::vector<T> &values)
+template <class T> static inline T *VectorData(std::vector<T> &values)
 {
     if (!values.empty())
         return &*values.begin();
@@ -1216,7 +1216,7 @@ namespace Math
 float __cdecl SineEaseLookup(float t);
 
 } // namespace Math
-static __forceinline float Rsqrt(float x)
+static inline float Rsqrt(float x)
 {
     float r;
     _mm_store_ss(&r, _mm_rsqrt_ss(_mm_load_ss(&x)));
@@ -1521,7 +1521,7 @@ void GraphicsStructures::SpeedTreeInstance::vf1C(unsigned int)
 
 extern float g_debugSpeedTreeWorldTime;
 
-__forceinline void *operator new(unsigned int, Math::Vector4f *storage)
+inline void *operator new(unsigned int, Math::Vector4f *storage)
 {
     return storage;
 }
@@ -1955,14 +1955,14 @@ typedef SpeedTreeModel::KindGeometry KindGeometry;
 
 typedef SpeedTreeModel::LodMeshArray LodMeshArray;
 
-static __forceinline void *GetLeafLodAt(LodMeshArray &meshes, unsigned int index)
+static inline void *GetLeafLodAt(LodMeshArray &meshes, unsigned int index)
 {
     if (index >= meshes.count)
         return &LodMeshArray::s_default;
     return meshes.data + index;
 }
 
-static __forceinline LodMeshArray &GetLodMeshes(KindGeometry *geometry)
+static inline LodMeshArray &GetLodMeshes(KindGeometry *geometry)
 {
     return *reinterpret_cast<LodMeshArray *>(&geometry->indices);
 }
@@ -2251,21 +2251,21 @@ void GraphicsStructures::SpeedTreeWorld::WindProxy::SetPosition(void *pos)
     }
 }
 
-static __forceinline Math::VectorUA4f &AtOrDefault(ECBase::ECDynArray<Math::VectorUA4f> &a, unsigned int n)
+static inline Math::VectorUA4f &AtOrDefault(ECBase::ECDynArray<Math::VectorUA4f> &a, unsigned int n)
 {
     if (n < a.InlineSize())
         return a.CheckedAt(n);
     return ECBase::ECDynArray<Math::VectorUA4f>::s_default;
 }
 
-static __forceinline float &AtOrDefault(ECBase::ECDynArray<float> &a, unsigned int n)
+static inline float &AtOrDefault(ECBase::ECDynArray<float> &a, unsigned int n)
 {
     if (n < a.InlineSize())
         return a.CheckedAt(n);
     return ECBase::ECDynArray<float>::s_default;
 }
 
-static __forceinline GraphicsStructures::SpeedTreeModel *&AtOrDefault(
+static inline GraphicsStructures::SpeedTreeModel *&AtOrDefault(
     ECBase::ECDynArray<GraphicsStructures::SpeedTreeModel *> &a, unsigned int n)
 {
     if (n < a.InlineSize())
@@ -2273,7 +2273,7 @@ static __forceinline GraphicsStructures::SpeedTreeModel *&AtOrDefault(
     return ECBase::ECDynArray<GraphicsStructures::SpeedTreeModel *>::s_default;
 }
 
-static __forceinline GraphicsStructures::SpeedTreeInstance *&AtOrDefault(
+static inline GraphicsStructures::SpeedTreeInstance *&AtOrDefault(
     ECBase::ECDynArray<GraphicsStructures::SpeedTreeInstance *> &a, unsigned int n)
 {
     if (n < a.InlineSize())
@@ -2281,7 +2281,7 @@ static __forceinline GraphicsStructures::SpeedTreeInstance *&AtOrDefault(
     return ECBase::ECDynArray<GraphicsStructures::SpeedTreeInstance *>::s_default;
 }
 
-static __forceinline GraphicsStructures::SpeedTreeForest::ModelGroup *&AtOrDefault(
+static inline GraphicsStructures::SpeedTreeForest::ModelGroup *&AtOrDefault(
     ECBase::ECDynArray<GraphicsStructures::SpeedTreeForest::ModelGroup *> &a, unsigned int n)
 {
     if (n < a.InlineSize())
@@ -2289,7 +2289,7 @@ static __forceinline GraphicsStructures::SpeedTreeForest::ModelGroup *&AtOrDefau
     return ECBase::ECDynArray<GraphicsStructures::SpeedTreeForest::ModelGroup *>::s_default;
 }
 
-static __forceinline GraphicsStructures::SpeedTreeWorld::WindProxy *&AtOrDefault(
+static inline GraphicsStructures::SpeedTreeWorld::WindProxy *&AtOrDefault(
     ECBase::ECDynArray<GraphicsStructures::SpeedTreeWorld::WindProxy *> &a, unsigned int n)
 {
     if (n < a.InlineSize())
@@ -2517,17 +2517,17 @@ void SpeedTreeModel::SetFrondMaterialMaps(void *mapBank)
 
 namespace
 {
-__forceinline Math::VectorUA4f *AsVector4(float (&components)[4])
+inline Math::VectorUA4f *AsVector4(float (&components)[4])
 {
     return reinterpret_cast<Math::VectorUA4f *>(components);
 }
 
-__forceinline const Math::VectorUA4f &ShaderVector(const float (&components)[4])
+inline const Math::VectorUA4f &ShaderVector(const float (&components)[4])
 {
     return *reinterpret_cast<const Math::VectorUA4f *>(components);
 }
 
-__forceinline const Math::VectorUA4f &ShaderVector(const Math::VectorUA4f &value)
+inline const Math::VectorUA4f &ShaderVector(const Math::VectorUA4f &value)
 {
     return value;
 }
@@ -2537,23 +2537,23 @@ __forceinline const Math::VectorUA4f &ShaderVector(const Math::VectorUA4f &value
 class StackMaterialStringW
 {
   public:
-    __forceinline StackMaterialStringW()
+    inline StackMaterialStringW()
     {
         Get().ECBase::ECString::ECString();
     }
-    explicit __forceinline StackMaterialStringW(const wchar_t *text)
+    explicit inline StackMaterialStringW(const wchar_t *text)
     {
         Get().ECBase::ECString::ECString(text);
     }
-    explicit __forceinline StackMaterialStringW(const char *text)
+    explicit inline StackMaterialStringW(const char *text)
     {
         Get().ECBase::ECString::ECString(text);
     }
-    __forceinline ~StackMaterialStringW()
+    inline ~StackMaterialStringW()
     {
         Get().~ECString();
     }
-    __forceinline ECBase::ECString &Get()
+    inline ECBase::ECString &Get()
     {
         return *reinterpret_cast<ECBase::ECString *>(storage);
     }
@@ -2567,23 +2567,23 @@ class StackMaterialStringW
 class StackMaterialStringU
 {
   public:
-    __forceinline StackMaterialStringU()
+    inline StackMaterialStringU()
     {
         Get().ECBase::ECString::ECString();
     }
-    explicit __forceinline StackMaterialStringU(const wchar_t *text)
+    explicit inline StackMaterialStringU(const wchar_t *text)
     {
         Get().ECBase::ECString::ECString(text);
     }
-    explicit __forceinline StackMaterialStringU(const char *text)
+    explicit inline StackMaterialStringU(const char *text)
     {
         Get().ECBase::ECString::ECString(text);
     }
-    __forceinline ~StackMaterialStringU()
+    inline ~StackMaterialStringU()
     {
         Get().~ECString();
     }
-    __forceinline ECBase::ECString &Get()
+    inline ECBase::ECString &Get()
     {
         return *reinterpret_cast<ECBase::ECString *>(storage);
     }
@@ -4326,7 +4326,7 @@ bool GraphicsStructures::SpeedTreeModel::Compute(CSpeedTreeRT::ELightingMethod *
 
 namespace GraphicsStructures
 {
-static __forceinline const VertexElement &ElementAt(const SpeedTreeModel::KindGeometry &geom, int index)
+static inline const VertexElement &ElementAt(const SpeedTreeModel::KindGeometry &geom, int index)
 {
     return static_cast<const VertexElement *>(geom.vertexElements)[index];
 }
@@ -4355,7 +4355,7 @@ static __forceinline void CopyAttribute(void *dest, const SpeedTreeModel::KindGe
     }
 }
 
-static __forceinline bool IsMapped(Map<int, int> &kinds, int index)
+static inline bool IsMapped(Map<int, int> &kinds, int index)
 {
     return static_cast<unsigned char>(kinds.Contains(index)) != 0;
 }
@@ -4447,7 +4447,7 @@ void SpeedTreeModel::WriteVertices(void *destBuffer, const CSpeedTreeRT::SGeomet
     }
 }
 
-static __forceinline void *ParameterName(const ECBase::ECString &name)
+static inline void *ParameterName(const ECBase::ECString &name)
 {
     return const_cast<ECBase::ECString *>(&name);
 }
@@ -5205,7 +5205,7 @@ __forceinline bool GraphicsStructures::SpeedTreeLibrary::AddModel(SpeedTreeModel
 }
 
 // The literal converts to a temporary before the mesh is read, as the exe does.
-static __forceinline void AssignMeshName(GraphicsStructures::Mesh *target, const ECBase::ECString &name)
+static inline void AssignMeshName(GraphicsStructures::Mesh *target, const ECBase::ECString &name)
 {
     target->name = name;
 }

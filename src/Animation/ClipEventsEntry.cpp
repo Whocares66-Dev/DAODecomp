@@ -13,7 +13,7 @@ extern CRules *g_rules;
 
 extern const unsigned int DAT_00AF046C;
 
-static __forceinline int ReadEventListOffset(unsigned int offset, char *data)
+static inline int ReadEventListOffset(unsigned int offset, char *data)
 {
     void *base = reinterpret_cast<void *>(offset);
     int __based(base) *value = (int __based(base) *)(unsigned int)data;

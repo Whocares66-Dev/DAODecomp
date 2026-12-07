@@ -9,12 +9,12 @@
 #include "EffectMatcherVector.h"
 #include "Gff4/BlockRef.h"
 
-__forceinline const ECBase::ECDynArray<CGameEffect *> &EffectList::GetEffects()
+inline const ECBase::ECDynArray<CGameEffect *> &EffectList::GetEffects()
 {
     return effects;
 }
 
-static __forceinline ECBase::ECDynArray<CGameEffect *> &EffectArray(EffectList *list)
+static inline ECBase::ECDynArray<CGameEffect *> &EffectArray(EffectList *list)
 {
     return list->effects;
 }
@@ -27,7 +27,7 @@ static __forceinline ECBase::ECDynArray<CGameEffect *> &EffectArray(EffectList *
 #include <stddef.h>
 
 
-static __forceinline EffectMatcher DefaultEffectMatcher()
+static inline EffectMatcher DefaultEffectMatcher()
 {
     EffectMatcher m;
     return const_cast<const EffectMatcher &>(m);

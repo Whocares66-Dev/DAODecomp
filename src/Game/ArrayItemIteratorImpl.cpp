@@ -15,7 +15,7 @@ struct ItemMapWithDefaults : MapItemIteratorImpl::ItemMap
     unsigned int defaultKey;
     CCItem *defaultValue;
 
-    __forceinline void Next(MapItemIteratorImpl::Cursor &cursor)
+    inline void Next(MapItemIteratorImpl::Cursor &cursor)
     {
         if (cursor.second)
         {
@@ -24,7 +24,7 @@ struct ItemMapWithDefaults : MapItemIteratorImpl::ItemMap
                 cursor.second = false;
         }
     }
-    __forceinline void Previous(MapItemIteratorImpl::Cursor &cursor)
+    inline void Previous(MapItemIteratorImpl::Cursor &cursor)
     {
         if (cursor.second)
         {
@@ -34,11 +34,11 @@ struct ItemMapWithDefaults : MapItemIteratorImpl::ItemMap
                 --cursor.first;
         }
     }
-    __forceinline CCItem *&GetValue(MapItemIteratorImpl::Cursor &cursor)
+    inline CCItem *&GetValue(MapItemIteratorImpl::Cursor &cursor)
     {
         return cursor.second ? cursor.first->second : defaultValue;
     }
-    __forceinline const unsigned int &GetKey(MapItemIteratorImpl::Cursor &cursor)
+    inline const unsigned int &GetKey(MapItemIteratorImpl::Cursor &cursor)
     {
         return cursor.second ? cursor.first->first : defaultKey;
     }

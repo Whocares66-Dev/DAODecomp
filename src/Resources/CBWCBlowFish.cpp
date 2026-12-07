@@ -444,7 +444,7 @@ int CBWCBlowFish::DecryptInPlace(void *data, unsigned int length, unsigned int *
     return 0;
 }
 
-__forceinline void CBWCBlowFish::ExpandKey()
+inline void CBWCBlowFish::ExpandKey()
 {
     Block blk(0, 0);
     unsigned int k = 0;

@@ -28,12 +28,12 @@ extern CClientOptions *g_ClientOptions;
 namespace
 {
 // Each value is constructed before its key, both as temporaries of the call.
-__forceinline void SetValue(Online::NameValueMap &map, const ECBase::ECString &key, const ECBase::ECString &value)
+inline void SetValue(Online::NameValueMap &map, const ECBase::ECString &key, const ECBase::ECString &value)
 {
     map[key] = value;
 }
 
-__forceinline bool HasToken(OnlineFeatures *online)
+inline bool HasToken(OnlineFeatures *online)
 {
     return !online->str6BE8.empty();
 }

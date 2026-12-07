@@ -95,7 +95,7 @@ unsigned int __cdecl GetCurrentPoolId();
 
 namespace EC
 {
-__forceinline void ReleaseModel(DetailModel *p)
+inline void ReleaseModel(DetailModel *p)
 {
     if (p != 0)
     {
@@ -103,12 +103,12 @@ __forceinline void ReleaseModel(DetailModel *p)
     }
 }
 
-__forceinline float Sq(float x)
+inline float Sq(float x)
 {
     return x * x;
 }
 
-__forceinline float LenSq(V4 &d)
+inline float LenSq(V4 &d)
 {
     return (d.y * d.y + d.x * d.x) + d.z * d.z;
 }
@@ -185,7 +185,7 @@ int __cdecl IsWithinTolerance(float a, float b, float tol);
 
 }
 
-static __forceinline unsigned int CrcOf(const ECBase::ECString &s)
+static inline unsigned int CrcOf(const ECBase::ECString &s)
 {
     return Crc32Wide(s.c_str(), (int)s.size());
 }
@@ -576,7 +576,7 @@ void ChunkTile::RemoveOtherDetailModels(void *layout)
 template __declspec(noinline) std::vector<Graphics::IRenderableNode *>::size_type std::vector<
     Graphics::IRenderableNode *>::size() const;
 
-static __forceinline Graphics::IRenderableNode **NodeAt(ECBase::ECDynArray<Graphics::IRenderableNode *> *nodes,
+static inline Graphics::IRenderableNode **NodeAt(ECBase::ECDynArray<Graphics::IRenderableNode *> *nodes,
                                                         unsigned i)
 {
     if (i < nodes->InlineSize())
@@ -1312,7 +1312,7 @@ EC::ChunkTile::ChunkTile(void *owner)
 
 extern const unsigned int DAT_00AF046C;
 
-static __forceinline int ReadScatterOffset(unsigned int offset, char *data)
+static inline int ReadScatterOffset(unsigned int offset, char *data)
 {
     int value;
     memcpy(&value, data + offset, sizeof(value));
@@ -1320,7 +1320,7 @@ static __forceinline int ReadScatterOffset(unsigned int offset, char *data)
 }
 
 // LoadTileLevel uses the same based-pointer read for the model list offset.
-static __forceinline int ReadModelOffset(unsigned int offset, char *data)
+static inline int ReadModelOffset(unsigned int offset, char *data)
 {
     void *base = reinterpret_cast<void *>(offset);
     int __based(base) *value = (int __based(base) *)(unsigned int)data;
@@ -1477,7 +1477,7 @@ void EC::ModelPlacementArray::SetCapacity(unsigned int newCount)
     }
 }
 
-static __forceinline int ReadListOffset(unsigned int offset, char *data)
+static inline int ReadListOffset(unsigned int offset, char *data)
 {
     void *base = reinterpret_cast<void *>(offset);
     int __based(base) *value = (int __based(base) *)(unsigned int)data;
@@ -1506,7 +1506,7 @@ static __forceinline void ReadTileList(Gff4::ListReader &list, Gff4::StructReade
     }
 }
 
-static __forceinline float ReadFloatField(Gff4::StructReader &reader, unsigned int id, const float &fallback)
+static inline float ReadFloatField(Gff4::StructReader &reader, unsigned int id, const float &fallback)
 {
     Gff4::Field *field = reader.GetTemplateView().FindFieldById(id);
     return reader.ReadFloat(field, const_cast<float *>(&fallback));
@@ -1584,7 +1584,7 @@ bool EC::CExteriorChunk::LoadTileLevel(int level, const CResRef &resource, Chunk
 int EC::TileFade::s_activeCount;
 
 // Convert the name before VC8 evaluates the LoadTileLevel arguments.
-static __forceinline bool LoadLevelWithRef(EC::CExteriorChunk *chunk, int level, const ECBase::ECString &name,
+static inline bool LoadLevelWithRef(EC::CExteriorChunk *chunk, int level, const ECBase::ECString &name,
                                            EC::ChunkManager *&layout)
 {
     return chunk->LoadTileLevel(level, name, layout);

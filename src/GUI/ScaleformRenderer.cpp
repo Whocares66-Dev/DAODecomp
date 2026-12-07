@@ -270,7 +270,7 @@ void Renderer::ScaleformRenderer::FillStyle::SetCxform(const Cxform *cx)
     hasCxformAdd = true;
 }
 
-static __forceinline void SetTexgenRow(float *row, const float *src, const float &scale)
+static inline void SetTexgenRow(float *row, const float *src, const float &scale)
 {
     row[0] = scale * src[0];
     row[1] = src[1] * scale;
@@ -857,7 +857,7 @@ void Renderer::ScaleformRenderer::DrawLineStrip(int baseVertexIndex, int lineCou
     }
 }
 
-static __forceinline void CopyViewport(GViewport &d, const GViewport &a)
+static inline void CopyViewport(GViewport &d, const GViewport &a)
 {
     d.BufferWidth = a.BufferWidth;
     d.BufferHeight = a.BufferHeight;
@@ -874,7 +874,7 @@ static __forceinline void CopyViewport(GViewport &d, const GViewport &a)
     d.AspectRatio = a.AspectRatio;
 }
 
-static __forceinline D3DDriver::D3DViewport *DeviceViewport(int p)
+static inline D3DDriver::D3DViewport *DeviceViewport(int p)
 {
     return reinterpret_cast<D3DDriver::D3DViewport *>(p);
 }
@@ -1169,7 +1169,7 @@ bool Renderer::ScaleformRenderer::LoadShaders()
     return true;
 }
 
-static __forceinline void ResetStream(Renderer::GDynamicVertexStream *stream)
+static inline void ResetStream(Renderer::GDynamicVertexStream *stream)
 {
     stream->layoutIndex = 0;
     stream->Initialize();

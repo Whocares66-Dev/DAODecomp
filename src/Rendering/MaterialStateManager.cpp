@@ -244,7 +244,7 @@ Graphics::MaterialStateManager::~MaterialStateManager()
 {
 }
 
-static __forceinline int StateArraySize(
+static inline int StateArraySize(
     ECBase::ECDynArray<Multithreading::SynchSafePointer<Graphics::MaterialState> > *a)
 {
     return a->RawFirst() == 0 ? 0 : (int)(a->RawLast() - a->RawFirst());

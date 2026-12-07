@@ -28,7 +28,7 @@
 #include "Gff4/FlatFile.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 
-template <> __forceinline ECBase::ECDynArray<void *>::~ECDynArray()
+template <> inline ECBase::ECDynArray<void *>::~ECDynArray()
 {
 }
 
@@ -53,7 +53,7 @@ ByteBuffer::ByteBuffer(size_t size) : ByteArray(size)
 {
 }
 
-static __forceinline void CollectTextureFootprint(Multithreading::SynchSafePointer<void> &texture, void *collector)
+static inline void CollectTextureFootprint(Multithreading::SynchSafePointer<void> &texture, void *collector)
 {
     if (texture.IsValid())
     {
@@ -179,17 +179,17 @@ ECBase::ECString s_specularMaskName(L"mml_tSpecularMask");
 ECBase::ECString s_tintMaskName(L"mml_tTintMask");
 ECBase::ECString s_heraldryMapName(L"mml_tHeraldryMap");
 
-static __forceinline Graphics::RenderStream *GetIndexBuffer(const GraphicsStructures::Mesh &mesh)
+static inline Graphics::RenderStream *GetIndexBuffer(const GraphicsStructures::Mesh &mesh)
 {
     return mesh.deviceBuffer1;
 }
 
-static __forceinline Graphics::RenderStream *GetVertexBuffer(const GraphicsStructures::Mesh &mesh)
+static inline Graphics::RenderStream *GetVertexBuffer(const GraphicsStructures::Mesh &mesh)
 {
     return mesh.deviceBuffer0;
 }
 
-static __forceinline GraphicsStructures::ObjectNodeMesh *ConstructMeshNode(
+static inline GraphicsStructures::ObjectNodeMesh *ConstructMeshNode(
     GraphicsStructures::ObjectNodeMeshBlueprint *self, char **cursor, GraphicsStructures::Object *owner)
 {
     GraphicsStructures::ObjectNodeMesh *node = static_cast<GraphicsStructures::ObjectNodeMesh *>(
@@ -457,12 +457,12 @@ namespace GraphicsStructures
 unsigned GetVertexStride(VertexElement *);
 typedef ECBase::ECDynArray<GUI::HeadPreset::ModelWeight> ModelWeights;
 
-static __forceinline float *PositionAt(void *buffer, unsigned offset)
+static inline float *PositionAt(void *buffer, unsigned offset)
 {
     return reinterpret_cast<float *>(static_cast<unsigned char *>(buffer) + offset);
 }
 
-static __forceinline float *PositionAt2(unsigned offset, void *buffer)
+static inline float *PositionAt2(unsigned offset, void *buffer)
 {
     offset += reinterpret_cast<unsigned>(buffer);
     return reinterpret_cast<float *>(offset);
@@ -477,17 +477,17 @@ static __forceinline VertexElement *FindPosition(VertexElement *element)
     }
     return 0;
 }
-static __forceinline ObjectBlueprint *BlueprintOf(const GUI::HeadPreset::ModelWeight &weight)
+static inline ObjectBlueprint *BlueprintOf(const GUI::HeadPreset::ModelWeight &weight)
 {
     return const_cast<GUI::HeadPreset::ModelWeight &>(weight).handle.Get();
 }
-static __forceinline Multithreading::SynchSafePointer<ObjectBlueprint> &BlueprintHandle(
+static inline Multithreading::SynchSafePointer<ObjectBlueprint> &BlueprintHandle(
     const GUI::HeadPreset::ModelWeight &weight)
 {
     return const_cast<Multithreading::SynchSafePointer<ObjectBlueprint> &>(weight.handle);
 }
 
-static __forceinline bool EqualComponent(const float &input, const float &previous)
+static inline bool EqualComponent(const float &input, const float &previous)
 {
     return previous == input;
 }

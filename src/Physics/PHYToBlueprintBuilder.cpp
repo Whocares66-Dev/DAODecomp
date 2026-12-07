@@ -59,7 +59,7 @@ class Axis3
     Axis3(float a, float b, float c) : x(a), y(b), z(c)
     {
     }
-    __forceinline operator const float *() const
+    inline operator const float *() const
     {
         return &x;
     }
@@ -714,7 +714,7 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetShapeCollisionMask(unsigned i
         shape->collisionMask = maskBits0;
 }
 
-static __forceinline void SetMaterialName(GraphicsStructures::PHYToBlueprintBuilder *self, const ECBase::ECString &name)
+static inline void SetMaterialName(GraphicsStructures::PHYToBlueprintBuilder *self, const ECBase::ECString &name)
 {
     Physics::ShapePrototype *target = self->shape;
     target->name74 = name;

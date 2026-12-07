@@ -130,7 +130,7 @@ void GUI::GUIContentManager::Close()
 
 Messages::ClassInfo GUI::GUIContentManager::s_classInfo = {-1, 0};
 
-static __forceinline MessageRegistry *AsRegistry(GUI::GUIContentManager *self)
+static inline MessageRegistry *AsRegistry(GUI::GUIContentManager *self)
 {
     return reinterpret_cast<MessageRegistry *>(self);
 }

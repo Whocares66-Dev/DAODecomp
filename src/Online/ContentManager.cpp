@@ -43,14 +43,14 @@ template <> const void *ECBase::ECDynArray<AddInItem>::At(unsigned int) const;
 
 extern ECBase::ECString g_emptyString;
 
-template <class T> static __forceinline T *ElemAt(ECBase::ECDynArray<T> *a, unsigned int i, T *dflt)
+template <class T> static inline T *ElemAt(ECBase::ECDynArray<T> *a, unsigned int i, T *dflt)
 {
     if (i < a->InlineSize())
         return &a->CheckedAt(i);
     return dflt;
 }
 
-template <class T> static __forceinline T **DynAtOrDefault(ECBase::ECDynArray<T *> &arr, unsigned int i)
+template <class T> static inline T **DynAtOrDefault(ECBase::ECDynArray<T *> &arr, unsigned int i)
 {
     return (i < arr.InlineSize()) ? (arr.RawFirst() + i) : &ECBase::ECDynArray<T *>::s_default;
 }
@@ -74,7 +74,7 @@ static __forceinline AddInItem *getOffer(ECBase::ECDynArray<AddInItem> *arr, uns
     return &ECBase::ECDynArray<AddInItem>::s_default;
 }
 
-static __forceinline AddInRecord *getRecord(ECBase::ECDynArray<AddInRecord> *mgr, unsigned i)
+static inline AddInRecord *getRecord(ECBase::ECDynArray<AddInRecord> *mgr, unsigned i)
 {
     if (i < mgr->InlineSize())
     {
@@ -151,13 +151,13 @@ class PRCInstalledContent;
 
 typedef ECBase::ECDynArray<PRCInstalledContent *> ContentArray;
 
-static __forceinline PRCInstalledContent *&ContentAt(ContentArray *a, unsigned n)
+static inline PRCInstalledContent *&ContentAt(ContentArray *a, unsigned n)
 {
     PRCInstalledContent **slot = &a->ElementAt(n);
     return *slot;
 }
 
-static __forceinline PRCInstalledContent *&ContentIndex(ContentArray *a, unsigned n)
+static inline PRCInstalledContent *&ContentIndex(ContentArray *a, unsigned n)
 {
     if (!(n < a->InlineSize()))
         _invalid_parameter_noinfo();
@@ -179,7 +179,7 @@ using ECBase::ECDynArray;
 
 using ECBase::ECString;
 
-static __forceinline bool HasRegionalOffer(DADM *dadm, const ECString &region, const ECString &content)
+static inline bool HasRegionalOffer(DADM *dadm, const ECString &region, const ECString &content)
 {
     OfferManager::OfferStringArg regionArg = {&region};
     OfferManager::OfferStringArg contentArg = {&content};
@@ -702,7 +702,7 @@ bool ContentManager::FillDownloadingContentFromOffer(void *contentIdArg, void *c
     return result;
 }
 
-static __forceinline PRCDownloadingContent **DownloadingAtOrDefault(ECBase::ECDynArray<PRCDownloadingContent *> *arr,
+static inline PRCDownloadingContent **DownloadingAtOrDefault(ECBase::ECDynArray<PRCDownloadingContent *> *arr,
                                                                     unsigned int n)
 {
     if (arr->RawFirst() != 0 && n < arr->size())
@@ -959,7 +959,7 @@ template void __cdecl ECBase::ECDynArray<ECBase::ECString>::Reset(int, void *);
 // FUNCTION: 0x004ACB30 ECBase::ECDynArray<int>::Reset
 template void __cdecl ECBase::ECDynArray<int>::Reset(int, void *);
 
-static __forceinline OfferManager *PurchaseOfferManager(OnlineFeatures *features)
+static inline OfferManager *PurchaseOfferManager(OnlineFeatures *features)
 {
     return features->offerMgr;
 }

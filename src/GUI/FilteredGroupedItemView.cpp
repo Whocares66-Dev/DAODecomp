@@ -32,7 +32,7 @@ template __declspec(noinline) FilterTree::iterator FilterTree::erase(FilterTree:
 
 Messages::ClassInfo FilteredGroupedItemView::s_classInfo = {-1, 0};
 
-static __forceinline void RegisterEntryMember(FilteredGroupedItemView::MemberTable *table, const ECBase::ECString &name,
+static inline void RegisterEntryMember(FilteredGroupedItemView::MemberTable *table, const ECBase::ECString &name,
                                               SmartData::IAttribute *member)
 {
     unsigned int key = Crc32Wide(name.c_str(), name.size());
@@ -106,7 +106,7 @@ FilteredGroupedItemView::Entry::Entry(const Entry &other)
     RegisterEntryMember(this, L"AbilityInstance", &abilityInstance);
 }
 
-static __forceinline AbilityInstance *const &EmptyAbility(unsigned int &itemId)
+static inline AbilityInstance *const &EmptyAbility(unsigned int &itemId)
 {
     // VC8 reuses the item argument's stack slot for the null ability reference.
     itemId = 0;
@@ -133,7 +133,7 @@ int FilteredGroupedItemView::GetEntryCount()
     return entries.RawLast() - first;
 }
 
-static __forceinline void CallBaseNoOp(void *self, void *arg)
+static inline void CallBaseNoOp(void *self, void *arg)
 {
     static_cast<Messages::Observer *>(self)->Messages::Observer::OnNotifierDestroyed(arg);
 }
@@ -275,7 +275,7 @@ FilteredGroupedItemView::~FilteredGroupedItemView()
     filters.DeleteValues();
 }
 
-static __forceinline bool IsKnownRecipe(CCItem *item)
+static inline bool IsKnownRecipe(CCItem *item)
 {
     if (item && item->baseItemId.Get() == 108 && g_clientExoApp->GetParty() && g_clientExoApp->GetParty()->inventory)
     {

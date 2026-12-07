@@ -85,7 +85,7 @@ template <> inline __declspec(noinline) void std::vector<RangePair>::resize(size
     resize(n, value);
 }
 
-static __forceinline bool HasParentData(const Physics::PhysicsCloth *cloth)
+static inline bool HasParentData(const Physics::PhysicsCloth *cloth)
 {
     const Physics::MeshFootprint *mesh = static_cast<const Physics::MeshFootprint *>(cloth->meshData);
     return mesh->parentIndicesBegin != 0 || mesh->numParentIndicesPtr != 0;
@@ -294,7 +294,7 @@ void GraphicsStructures::ObjectNodeCloth::UpdateWorldTransform(void *a, void *ma
     }
 }
 
-static __forceinline const float *ScaleComponents(const Math::Vector4f &scale)
+static inline const float *ScaleComponents(const Math::Vector4f &scale)
 {
     return &scale.x;
 }
@@ -533,7 +533,7 @@ bool GraphicsStructures::ObjectNodeCloth::CopyParentVertexData()
     return true;
 }
 
-static __forceinline void *GetVertexShadowForUpload(D3DDriver::D3DVertexStream *stream, unsigned int size)
+static inline void *GetVertexShadowForUpload(D3DDriver::D3DVertexStream *stream, unsigned int size)
 {
     stream->t.a = size;
     stream->t.b = 0;
@@ -541,7 +541,7 @@ static __forceinline void *GetVertexShadowForUpload(D3DDriver::D3DVertexStream *
     return stream->GetShadowCopy();
 }
 
-static __forceinline void *GetIndexShadowForUpload(Graphics::IndexRenderStream *stream, unsigned int size)
+static inline void *GetIndexShadowForUpload(Graphics::IndexRenderStream *stream, unsigned int size)
 {
     _ReadWriteBarrier();
     stream->t.a = size;
@@ -745,7 +745,7 @@ unsigned int __cdecl GetVertexStride(VertexElement *elements);
 
 }
 
-static __forceinline GraphicsStructures::VertexElement *GetVertexElements(const GraphicsStructures::MeshChunk &mesh)
+static inline GraphicsStructures::VertexElement *GetVertexElements(const GraphicsStructures::MeshChunk &mesh)
 {
     return mesh.vertexElements;
 }

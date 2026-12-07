@@ -69,17 +69,17 @@ void __cdecl SetMultisampleRequest(int level);
 
 extern bool g_useVSync;
 
-static __forceinline bool IsDifferent(const ECBase::ECString &value, const ECBase::ECString &other)
+static inline bool IsDifferent(const ECBase::ECString &value, const ECBase::ECString &other)
 {
     return const_cast<ECBase::ECString &>(value) != const_cast<ECBase::ECString *>(&other);
 }
 
-static __forceinline SmartData::IAttribute *FindOptionMember(SmartData::IAttribute *attribute, unsigned int id)
+static inline SmartData::IAttribute *FindOptionMember(SmartData::IAttribute *attribute, unsigned int id)
 {
     return static_cast<SmartData::IAttribute *>(attribute->CallVirtualSlot0(id));
 }
 
-static __forceinline SmartData::IAttribute *TabAttribute(SmartData::SmartObject *tab)
+static inline SmartData::IAttribute *TabAttribute(SmartData::SmartObject *tab)
 {
     // The tab array contains live SmartObjects. IAttribute is their second base
     // at +0x1C.
@@ -120,7 +120,7 @@ bool operator== <ECBase::ECString, NoMemberLookup, InternalStorage, ObserverNoti
 namespace ECBase
 {
 template <>
-__forceinline void ECDynArrayResizeDefault(
+inline void ECDynArrayResizeDefault(
     std::vector<SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup> > &v, unsigned int n)
 {
     v.resize(n);
@@ -154,7 +154,7 @@ static __forceinline void RegisterStringOption(CClientOptions *options, unsigned
     options->v874[group].push_back(name);
 }
 
-static __forceinline const wchar_t &PathCharacter(const ECBase::ECString &path, unsigned index)
+static inline const wchar_t &PathCharacter(const ECBase::ECString &path, unsigned index)
 {
     return index <= path.size() ? path[index] : path[path.size()];
 }
@@ -449,7 +449,7 @@ void CClientOptions::SendOptionTelemetry(unsigned int tab, ECBase::ECString *nam
     }
 }
 
-static __forceinline const std::pair<int, int> &ResolutionAt(std::vector<std::pair<int, int> > &values,
+static inline const std::pair<int, int> &ResolutionAt(std::vector<std::pair<int, int> > &values,
                                                              unsigned int index)
 {
     if (index < values.size())
@@ -793,7 +793,7 @@ void CClientOptions::OnNotify(void *observable)
     }
 }
 
-static __forceinline bool MatchesAspectRatio(float ratio, float target)
+static inline bool MatchesAspectRatio(float ratio, float target)
 {
     const float tolerance = 0.000001f;
     return !(ratio + tolerance < target) && ratio - tolerance <= target;
@@ -961,7 +961,7 @@ void CClientOptions::CopyTabFrom(CClientOptions *source, unsigned group)
     }
 }
 
-static __forceinline void ClearOptionToken(const ECBase::ECString &name)
+static inline void ClearOptionToken(const ECBase::ECString &name)
 {
     SmartData::TokenManager *manager = SmartData::TokenManager::Get();
     unsigned int hash =
@@ -1161,7 +1161,7 @@ template <> ECBase::ECDynArray<ECBase::ECDynArray<ECBase::ECString> >::ECDynArra
     ECBase::ECDynArrayCopyAssign(*this, other);
 }
 
-static __forceinline void SendTelemetry(CClientOptions *options, unsigned int tab, const ECBase::ECString &name,
+static inline void SendTelemetry(CClientOptions *options, unsigned int tab, const ECBase::ECString &name,
                                         unsigned int id)
 {
     options->SendOptionTelemetry(tab, const_cast<ECBase::ECString *>(&name), id);

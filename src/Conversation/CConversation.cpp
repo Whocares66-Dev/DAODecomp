@@ -88,32 +88,32 @@ inline void PushBackUnique(ECBase::ECDynArray<unsigned int> &v, unsigned int val
 // Conversation.h declares several ConversationFile (Gff4::ImageView at +0x20)
 // methods on Conversation, and Conversation::dlgImage is typed Gff4::ImageView
 // rather than ConversationFile.
-static __forceinline Conversation *AsConversationView(Gff4::ImageView *image)
+static inline Conversation *AsConversationView(Gff4::ImageView *image)
 {
     return reinterpret_cast<Conversation *>(image);
 }
 
-static __forceinline ConversationFile *AsConversationFile(Gff4::ImageView *image)
+static inline ConversationFile *AsConversationFile(Gff4::ImageView *image)
 {
     return reinterpret_cast<ConversationFile *>(image);
 }
 
-static __forceinline Gff4::ImageView *AsImageView(ConversationFile *file)
+static inline Gff4::ImageView *AsImageView(ConversationFile *file)
 {
     return reinterpret_cast<Gff4::ImageView *>(file);
 }
 
-static __forceinline Gff4::ImageView *AsImageView(Conversation *conv)
+static inline Gff4::ImageView *AsImageView(Conversation *conv)
 {
     return reinterpret_cast<Gff4::ImageView *>(conv);
 }
 
-static __forceinline void ReadStructFromRef(Gff4::GenericRef &ref, Gff4::StructReader &out)
+static inline void ReadStructFromRef(Gff4::GenericRef &ref, Gff4::StructReader &out)
 {
     ref.GetStructReader(reinterpret_cast<unsigned int *>(&out));
 }
 
-__forceinline unsigned char ReadLineAmbientHelper(Conversation *dlg, int line)
+inline unsigned char ReadLineAmbientHelper(Conversation *dlg, int line)
 {
     unsigned char defaultValue = 0;
     int out1[4], out2[4];
@@ -122,12 +122,12 @@ __forceinline unsigned char ReadLineAmbientHelper(Conversation *dlg, int line)
     return reader->ReadByte(field, &defaultValue);
 }
 
-__forceinline bool ContainsUInt(ECBase::ECDynArray<unsigned int> &v, unsigned int value)
+inline bool ContainsUInt(ECBase::ECDynArray<unsigned int> &v, unsigned int value)
 {
     return v.VectorContains(value);
 }
 
-static __forceinline void ReadCutStruct(const Gff4::GenericRef *value, Gff4::StructReader &reader)
+static inline void ReadCutStruct(const Gff4::GenericRef *value, Gff4::StructReader &reader)
 {
     Gff4::GenericRef ref = {value->block, value->imageSize, value->a, static_cast<unsigned short>(value->typeIndex)};
     ReadStructFromRef(ref, reader);
@@ -135,12 +135,12 @@ static __forceinline void ReadCutStruct(const Gff4::GenericRef *value, Gff4::Str
 
 // The executable's Conversation::GetLine symbol takes the conversation image
 // view as its receiver.
-static __forceinline Gff4::StructReader *ReadConversationLine(ConversationFile *file, void *out, unsigned int line)
+static inline Gff4::StructReader *ReadConversationLine(ConversationFile *file, void *out, unsigned int line)
 {
     return static_cast<Gff4::StructReader *>(AsConversationView(AsImageView(file))->GetLine(out, line));
 }
 
-static __forceinline void FormatLineId(unsigned int id, ECBase::ECString &name)
+static inline void FormatLineId(unsigned int id, ECBase::ECString &name)
 {
     ECBase::ECString::Format(&name, L"StringID_%d.___", id);
 }
@@ -1596,24 +1596,24 @@ class Curve;
 
 extern float g_shadowRangeOverrideSq;
 
-__forceinline void InitializePosition(Math::Vector4f &v)
+inline void InitializePosition(Math::Vector4f &v)
 {
     v.x = 0;
     v.y = 0;
     v.z = 0;
 }
 
-static __forceinline void AppendReply(ECBase::ECDynArray<unsigned int> &replies, const unsigned int &id)
+static inline void AppendReply(ECBase::ECDynArray<unsigned int> &replies, const unsigned int &id)
 {
     replies.push_back(id);
 }
 
-static __forceinline Gff4::StructReader *LineReader(Gff4::ImageView &image, Gff4::StructReader &out, unsigned int line)
+static inline Gff4::StructReader *LineReader(Gff4::ImageView &image, Gff4::StructReader &out, unsigned int line)
 {
     return static_cast<Gff4::StructReader *>(AsConversationView(&image)->GetLine(&out, line));
 }
 
-static __forceinline const unsigned int *Children(Gff4::ImageView &image, unsigned int line)
+static inline const unsigned int *Children(Gff4::ImageView &image, unsigned int line)
 {
     Gff4::StructReader parent;
     Gff4::StructReader *reader = LineReader(image, parent, line);
@@ -1624,7 +1624,7 @@ static __forceinline const unsigned int *Children(Gff4::ImageView &image, unsign
     return reinterpret_cast<const unsigned int *>(list.data + list.offset) + 1;
 }
 
-static __forceinline Gff4::GenericRef MakeLineRef(Gff4::Block *block, unsigned size, unsigned offset, unsigned type)
+static inline Gff4::GenericRef MakeLineRef(Gff4::Block *block, unsigned size, unsigned offset, unsigned type)
 {
     Gff4::GenericRef ref;
     ref.imageSize = size;
@@ -1671,7 +1671,7 @@ static __forceinline void ReadLineStruct(Gff4::ImageView &image, unsigned int in
     ReadStructFromRef(ref, out);
 }
 
-static __forceinline unsigned int LineValue(Gff4::ImageView &image, unsigned int line, unsigned int id)
+static inline unsigned int LineValue(Gff4::ImageView &image, unsigned int line, unsigned int id)
 {
     Gff4::StructReader reader;
     Gff4::GenericRef value;
@@ -1681,7 +1681,7 @@ static __forceinline unsigned int LineValue(Gff4::ImageView &image, unsigned int
         ->a;
 }
 
-static __forceinline GameModeDialog *DialogMode()
+static inline GameModeDialog *DialogMode()
 {
     return static_cast<GameModeDialog *>(g_clientExoApp->gameModeController->modes[ScriptConst::GM_DIALOG]);
 }
@@ -1768,12 +1768,12 @@ bool Conversation::BindParticipant(unsigned int objectId)
 }
 
 // The line getters use the embedded GFF image as their receiver.
-static __forceinline Conversation &GetLineReader(Conversation &conversation)
+static inline Conversation &GetLineReader(Conversation &conversation)
 {
     return *AsConversationView(&conversation.dlgImage);
 }
 
-static __forceinline GameModeDialog *GetDialogMode(GameModeController *controller)
+static inline GameModeDialog *GetDialogMode(GameModeController *controller)
 {
     return static_cast<GameModeDialog *>(controller->modes[ScriptConst::GM_DIALOG]);
 }

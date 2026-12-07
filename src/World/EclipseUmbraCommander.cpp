@@ -89,7 +89,7 @@ __declspec(align(16)) struct DistanceVec4
     }
 };
 
-__forceinline DistanceVec4 TranslationOf(float *t);
+inline DistanceVec4 TranslationOf(float *t);
 
 namespace Renderer
 {
@@ -246,7 +246,7 @@ bool Renderer::TransformDistanceLess::operator()(Graphics::IRenderableNode *a, G
     return la < lb;
 }
 
-__forceinline DistanceVec4 TranslationOf(float *t)
+inline DistanceVec4 TranslationOf(float *t)
 {
     DistanceVec4 r;
     r.x = t[3];

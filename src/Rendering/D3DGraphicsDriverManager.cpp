@@ -60,7 +60,7 @@ void __stdcall ChooseBehaviorFlags(BehaviorOut *, DeviceCaps *);
 
 } // namespace D3DDriver
 
-static __forceinline IDirect3D9 *AsD3D9(int raw)
+static inline IDirect3D9 *AsD3D9(int raw)
 {
     return reinterpret_cast<IDirect3D9 *>(raw);
 }
@@ -945,7 +945,7 @@ int GetFormatColorBits(int format);
 int GetFormatDepthBits(int format);
 
 // FitCreationParametersToMode uses these format switches inline when ranking supported formats.
-static __forceinline int DepthBits(int format)
+static inline int DepthBits(int format)
 {
     switch (format)
     {
@@ -967,7 +967,7 @@ static __forceinline int DepthBits(int format)
     }
 }
 
-static __forceinline unsigned StencilBits(unsigned format)
+static inline unsigned StencilBits(unsigned format)
 {
     switch (format)
     {
@@ -1275,7 +1275,7 @@ namespace D3DDriver
 {
 // FUNCTION: 0x008676D0 ECBase::ECDynArray<Graphics::DisplayModeEntry>::ECDynArray
 
-static __forceinline D3DMULTISAMPLE_TYPE &SampleAt(std::vector<D3DMULTISAMPLE_TYPE> &samples, unsigned int index)
+static inline D3DMULTISAMPLE_TYPE &SampleAt(std::vector<D3DMULTISAMPLE_TYPE> &samples, unsigned int index)
 {
     if (index < samples.size())
     {

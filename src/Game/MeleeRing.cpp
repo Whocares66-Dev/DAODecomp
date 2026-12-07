@@ -58,7 +58,7 @@ int __cdecl WithinRadius2D(const Math::Vector4f *, float, const Math::Vector4f *
 
 extern "C" void _invalid_parameter_noinfo();
 
-__forceinline float Distance(Math::Vector4f *point, const Math::Vector4f &position)
+inline float Distance(Math::Vector4f *point, const Math::Vector4f &position)
 {
     AVector3 p;
     p.x = position.x;
@@ -711,7 +711,7 @@ unsigned int MeleeRing::WidthInPlaces(float width)
 }
 
 // From src/Game/0x007CBA90_MeleeRing_StandPoint.cpp
-__forceinline Math::Vector4f MakeVector4f(__m128 v)
+inline Math::Vector4f MakeVector4f(__m128 v)
 {
     Math::Vector4f r;
     r.v = v;
@@ -819,7 +819,7 @@ __declspec(noinline) void MeleeRing::SetDisabledArc(float start, float end)
     disabledEnd = end;
 }
 
-static __forceinline float RingDistance(Math::Vector4f *point, const Math::Vector4f &position)
+static inline float RingDistance(Math::Vector4f *point, const Math::Vector4f &position)
 {
     __declspec(align(16)) Math::Vector4f p;
     p.x = position.x;
@@ -832,7 +832,7 @@ static __forceinline float RingDistance(Math::Vector4f *point, const Math::Vecto
 }
 
 template <>
-__forceinline void std::swap<unsigned int, float>(std::pair<unsigned int, float> &left,
+inline void std::swap<unsigned int, float>(std::pair<unsigned int, float> &left,
                                                   std::pair<unsigned int, float> &right)
 {
     std::pair<unsigned int, float> tmp = left;
@@ -866,7 +866,7 @@ void MeleeRings::BuildEdgeDistanceKeys(FixedArray<std::pair<unsigned, float> > *
 
 // From src/Game/0x007CBDD0_MeleeRing_Clear.cpp
 
-template <class T> static __forceinline typename std::list<T>::size_type CallListSize(const std::list<T> *v)
+template <class T> static inline typename std::list<T>::size_type CallListSize(const std::list<T> *v)
 {
     __pragma(inline_depth(0)) typename std::list<T>::size_type n = v->size();
     __pragma(inline_depth(255)) return n;

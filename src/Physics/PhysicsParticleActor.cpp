@@ -532,7 +532,7 @@ bool Physics::PhysicsParticleActor::CreateShapeDesc(void **outDesc, ShapePrototy
 namespace Physics
 {
 // Confining the out parameter to this helper lets its stack slot be reused.
-__forceinline NxShapeDesc *CreateParticleShape(PhysicsParticleActor *actor, RigidBodyPrototype *prototype)
+inline NxShapeDesc *CreateParticleShape(PhysicsParticleActor *actor, RigidBodyPrototype *prototype)
 {
     NxShapeDesc *shape = 0;
     ECBase::ECDynArray<ShapePrototype *> &shapes = prototype->shapes;

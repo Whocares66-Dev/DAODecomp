@@ -86,17 +86,17 @@ void GFxEdgeAAGenerator::ProcessAndSortEdges(GCoordType width, GEdgeAA::AA_Metho
         EdgeAA.SortTrianglesByStyle();
 }
 
-static __forceinline float upper(float x, float hi)
+static inline float upper(float x, float hi)
 {
     return x < hi ? x : hi;
 }
 
-static __forceinline float lower(float x, float lo)
+static inline float lower(float x, float lo)
 {
     return x < lo ? lo : x;
 }
 
-static __forceinline float clamp(float x, float lo, float hi)
+static inline float clamp(float x, float lo, float hi)
 {
     return lower(upper(x, hi), lo);
 }

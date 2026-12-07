@@ -33,7 +33,7 @@ template __declspec(noinline) void std::vector<TintBlock>::push_back(const TintB
 
 Graphics::IRenderableNode *FindEquipmentPartNode(CAppearance *app, AnimBase *model, unsigned char part);
 
-static __forceinline void SetNodeHidden(Graphics::IRenderableNode *node, bool hidden)
+static inline void SetNodeHidden(Graphics::IRenderableNode *node, bool hidden)
 {
     unsigned int oldFlags = node->flags;
     if (hidden)
@@ -44,7 +44,7 @@ static __forceinline void SetNodeHidden(Graphics::IRenderableNode *node, bool hi
         node->SyncUmbraProperties(oldFlags);
 }
 
-static __forceinline void SetMorphNamed(CAppearance *appearance, const ECBase::ECString &name)
+static inline void SetMorphNamed(CAppearance *appearance, const ECBase::ECString &name)
 {
     appearance->SetMorphName(&name);
 }
@@ -105,19 +105,19 @@ __declspec(noinline) void CAppearance::SetSkinTint(int value)
 
 extern "C" void _ReadWriteBarrier(void);
 
-static __forceinline int ReadAppearanceInt(CResGFF *gff, unsigned int *handle, char *name, int *success,
+static inline int ReadAppearanceInt(CResGFF *gff, unsigned int *handle, char *name, int *success,
                                            unsigned int value)
 {
     return gff->ReadFieldINT(handle, name, success, value);
 }
 
-template <class T> static __forceinline T Snapshot(const T &field)
+template <class T> static inline T Snapshot(const T &field)
 {
     T value = field;
     return value;
 }
 
-static __forceinline void SetEmptyHeraldry(AnimBase *sink, const ECBase::ECString &name)
+static inline void SetEmptyHeraldry(AnimBase *sink, const ECBase::ECString &name)
 {
     sink->SetHeraldryMap(0, const_cast<ECBase::ECString *>(&name));
 }
@@ -148,38 +148,38 @@ unsigned int __cdecl GetVertexElementTypeSize(int type);
 
 namespace ECBase
 {
-static __forceinline bool operator!=(ECString &a, const ECString &b)
+static inline bool operator!=(ECString &a, const ECString &b)
 {
     return a.operator!=(const_cast<ECString *>(&b));
 }
 
 } // namespace ECBase
 
-static __forceinline bool StreamStringEqualWide(ECBase::ECString &a, const wchar_t *b)
+static inline bool StreamStringEqualWide(ECBase::ECString &a, const wchar_t *b)
 {
     return a.operator==(b);
 }
 
-static __forceinline bool StreamStringNotEqualWide(ECBase::ECString &a, const wchar_t *b)
+static inline bool StreamStringNotEqualWide(ECBase::ECString &a, const wchar_t *b)
 {
     return a.operator!=(b);
 }
 
-static __forceinline bool StreamAttrFound(StreamAttrMap &m, const ECBase::ECString &k)
+static inline bool StreamAttrFound(StreamAttrMap &m, const ECBase::ECString &k)
 {
     StreamAttrMap::iterator e = m.end();
     StreamAttrMap::iterator i = m.lower_bound(k);
     return i != e;
 }
 
-static __forceinline bool StreamAttrContains(StreamAttrMap &m, const ECBase::ECString &k)
+static inline bool StreamAttrContains(StreamAttrMap &m, const ECBase::ECString &k)
 {
     return !m.empty() && StreamAttrFound(m, k);
 }
 
 namespace GraphicsStructures
 {
-__forceinline const XMLBuilder &InitializeXMLBuilder(XMLBuilder *builder)
+inline const XMLBuilder &InitializeXMLBuilder(XMLBuilder *builder)
 {
     builder->builderKind = 4;
     return *builder;
@@ -204,7 +204,7 @@ extern const unsigned int DAT_00AF046C;
 #include "SaveGame.h"
 #include "Gff4/FieldIds.h"
 
-template <> __forceinline ECBase::PoolCharString::~basic_string()
+template <> inline ECBase::PoolCharString::~basic_string()
 {
     _Tidy(true);
 }
@@ -213,24 +213,24 @@ using ECBase::ECString;
 
 using Gff4::BlockRef;
 
-static __forceinline void SetStringById(Gff4::BlockRef &ref, unsigned int id, const ECBase::ECString &value)
+static inline void SetStringById(Gff4::BlockRef &ref, unsigned int id, const ECBase::ECString &value)
 {
     ref.SetStringById(id, const_cast<ECBase::ECString *>(&value));
 }
 
-static __forceinline void SetUInt(BlockRef &item, unsigned field, unsigned value)
+static inline void SetUInt(BlockRef &item, unsigned field, unsigned value)
 {
     unsigned v = value;
     item.SetUInt32(field, &v);
 }
 
 #include "Gff4/RootedFile.h"
-static __forceinline void AddFieldInline(Gff4::Template &tmpl, unsigned int id, unsigned int value)
+static inline void AddFieldInline(Gff4::Template &tmpl, unsigned int id, unsigned int value)
 {
     tmpl.AddField(id, Gff4::FieldType(value));
 }
 
-static __forceinline void Field(Gff4::Template &t, unsigned int id)
+static inline void Field(Gff4::Template &t, unsigned int id)
 {
     t.AddField(id, Gff4::FieldType(0xe));
 }
@@ -1288,7 +1288,7 @@ bool CAppearance::LoadEyeTint(void *dest)
 }
 
 // Keep these scalar stores in order before the tint block is constructed.
-static __forceinline void InitializeAppearanceState(volatile CAppearance &appearance)
+static inline void InitializeAppearanceState(volatile CAppearance &appearance)
 {
     appearance.f40 = 0.0f;
     appearance.f44 = 0.0f;
@@ -1551,7 +1551,7 @@ int CAppearance::LoadFromStruct(void *saveStruct)
     return 1;
 }
 
-static __forceinline ECBase::ECDynArray<ECBase::ECString> *MorphPartNames(GraphicsStructures::Morph *morph)
+static inline ECBase::ECDynArray<ECBase::ECString> *MorphPartNames(GraphicsStructures::Morph *morph)
 {
     return &morph->partNames;
 }
@@ -1810,7 +1810,7 @@ void CAppearance::ResetHead()
     headPartVariation[2] = on;
 }
 
-static __forceinline void CopyPartState(CAppearance &dst, const CAppearance &src)
+static inline void CopyPartState(CAppearance &dst, const CAppearance &src)
 {
     memcpy(dst.slotBaseItem, src.slotBaseItem, sizeof(dst.slotBaseItem));
     memcpy(dst.slotVariation, src.slotVariation, sizeof(dst.slotVariation));

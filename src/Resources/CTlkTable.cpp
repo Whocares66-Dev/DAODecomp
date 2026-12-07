@@ -152,7 +152,7 @@ TlkFile *TlkFile::Create(ECBase::ECString path)
     return result;
 }
 
-static __forceinline unsigned int ReadDwordInline(Gff4::StructReader &entry, unsigned int fieldId,
+static inline unsigned int ReadDwordInline(Gff4::StructReader &entry, unsigned int fieldId,
                                                   unsigned int *fallback)
 {
     Gff4::TemplateView entryTemplate;
@@ -160,7 +160,7 @@ static __forceinline unsigned int ReadDwordInline(Gff4::StructReader &entry, uns
     return entry.ReadDword(keyField, fallback);
 }
 
-static __forceinline void *ReadStringPtrInline(Gff4::StructReader &entry, unsigned int fieldId, void *fallback)
+static inline void *ReadStringPtrInline(Gff4::StructReader &entry, unsigned int fieldId, void *fallback)
 {
     Gff4::TemplateView stringTemplate;
     Gff4::Field *stringField = entry.GetTemplateView(&stringTemplate)->FindFieldById(fieldId);

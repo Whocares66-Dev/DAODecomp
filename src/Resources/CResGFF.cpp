@@ -634,7 +634,7 @@ int CResGFF::GetList(void *outList, unsigned int *structHandle, char *label)
     return 0;
 }
 
-static __forceinline unsigned int Count(unsigned int *handle, CResGFF *self, void **bytes)
+static inline unsigned int Count(unsigned int *handle, CResGFF *self, void **bytes)
 {
     if (handle)
     {

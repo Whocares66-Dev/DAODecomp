@@ -100,7 +100,7 @@ static __forceinline bool TakeObject(CRoom *room, unsigned int i, Graphics::IBas
     return available;
 }
 
-static __forceinline unsigned int &RoomVisAt(ECBase::ECDynArray<unsigned int> &v, unsigned int n)
+static inline unsigned int &RoomVisAt(ECBase::ECDynArray<unsigned int> &v, unsigned int n)
 {
     if (n < v.InlineSize())
         return v.CheckedAt(n);
@@ -108,7 +108,7 @@ static __forceinline unsigned int &RoomVisAt(ECBase::ECDynArray<unsigned int> &v
 }
 
 // Keep indexed access inline when Unload calls vector::size out of line.
-static __forceinline GraphicsStructures::Object *&RoomObjectAt(
+static inline GraphicsStructures::Object *&RoomObjectAt(
     ECBase::ECDynArray<GraphicsStructures::Object *> &objects, unsigned int index)
 {
     if (objects.RawFirst() != 0 && index < objects.InlineSize())
@@ -116,23 +116,23 @@ static __forceinline GraphicsStructures::Object *&RoomObjectAt(
     return ECBase::ECDynArray<GraphicsStructures::Object *>::s_default;
 }
 
-static __forceinline Graphics::IBaseObject *RoomBaseObjectAt(ECBase::ECDynArray<GraphicsStructures::Object *> &objects,
+static inline Graphics::IBaseObject *RoomBaseObjectAt(ECBase::ECDynArray<GraphicsStructures::Object *> &objects,
                                                              unsigned int index)
 {
     return reinterpret_cast<Graphics::IBaseObject *>(RoomObjectAt(objects, index));
 }
 
-static __forceinline EC::ModelPlacementArray *ModelPlacementsOf(CRoom *room)
+static inline EC::ModelPlacementArray *ModelPlacementsOf(CRoom *room)
 {
     return reinterpret_cast<EC::ModelPlacementArray *>(room->GetModelPlacements());
 }
 
-static __forceinline unsigned int ListPointerCount(const Gff4::StructReader::ListPointer &list)
+static inline unsigned int ListPointerCount(const Gff4::StructReader::ListPointer &list)
 {
     return list.data && list.offset != ~0u ? *reinterpret_cast<const unsigned int *>(list.data + list.offset) : 0;
 }
 
-static __forceinline void ResetDarkness(Math::SineFade &fade)
+static inline void ResetDarkness(Math::SineFade &fade)
 {
     fade.from = 1.0f;
     fade.to = 1.0f;

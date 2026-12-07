@@ -46,7 +46,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILevelUp, CharGen
                                                         &GUI::GUILevelUp::HandleMessage>
     SelectClassHandler;
 
-static __forceinline void LinkGameMessage(unsigned int &guard, Messages::ClassInfo &info)
+static inline void LinkGameMessage(unsigned int &guard, Messages::ClassInfo &info)
 {
     if ((guard & 1) == 0)
     {

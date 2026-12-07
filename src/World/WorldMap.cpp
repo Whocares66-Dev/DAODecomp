@@ -87,7 +87,7 @@ inline __declspec(noinline) MapObject **SmartData::Attribute<MapObject *,
     return &this->value;
 }
 
-static __forceinline MapObject *&MapRef(SmartData::Attribute<MapObject *, SmartData::PointerMemberLookup> &a)
+static inline MapObject *&MapRef(SmartData::Attribute<MapObject *, SmartData::PointerMemberLookup> &a)
 {
     return *a.GetValueAddress();
 }
@@ -108,7 +108,7 @@ extern const int DAT_00B5940C;
 
 bool IsLogSuppressed();
 
-static __forceinline void AddFieldInline(Gff4::Template &t, unsigned int id, unsigned int value)
+static inline void AddFieldInline(Gff4::Template &t, unsigned int id, unsigned int value)
 {
     t.AddField(id, Gff4::FieldType(value));
 }
@@ -620,12 +620,12 @@ void WorldMap::RefreshPlayerPins()
     }
 }
 
-static __forceinline MessageRegistry *AsMessageRegistry(WorldMap *self)
+static inline MessageRegistry *AsMessageRegistry(WorldMap *self)
 {
     return reinterpret_cast<MessageRegistry *>(self);
 }
 
-static __forceinline const ECBase::ECString &AsStringArg(const unsigned int &slot)
+static inline const ECBase::ECString &AsStringArg(const unsigned int &slot)
 {
     return *reinterpret_cast<const ECBase::ECString *>(&slot);
 }
@@ -963,7 +963,7 @@ inline SmartData::SmartObject *WorldMap::Clone()
     return new WorldMap(*this);
 }
 
-static __forceinline bool ListMapNames(void *names, const ECBase::ECString &prefix, const ECBase::ECString &ext,
+static inline bool ListMapNames(void *names, const ECBase::ECString &prefix, const ECBase::ECString &ext,
                                        void *a3, const ECBase::ECString &filter)
 {
     return ECResMan::Manager()->ListNames(names, const_cast<ECBase::ECString *>(&prefix),

@@ -17,7 +17,7 @@ typedef StringMap<void *, ECBase::ECString>::Map::_Mybase VoidPtrStringHash;
 typedef stdext::_Hmap_traits<ECBase::ECString, void *, VoidPtrStringHash::key_compare,
                              VoidPtrStringHash::allocator_type, false>
     VoidPtrStringHashTraits;
-template <> __forceinline VoidPtrStringHashTraits::_Hmap_traits(const key_compare &) : comp()
+template <> inline VoidPtrStringHashTraits::_Hmap_traits(const key_compare &) : comp()
 {
 }
 
@@ -34,7 +34,7 @@ template __declspec(noinline) void std::vector<int>::resize(size_type);
 
 template __declspec(noinline) void std::vector<GFxValue>::resize(unsigned int);
 
-static __forceinline GFxValue &BatchValueAt(ECBase::ECDynArray<GFxValue> &values, const unsigned &index,
+static inline GFxValue &BatchValueAt(ECBase::ECDynArray<GFxValue> &values, const unsigned &index,
                                             GFxValue &fallback)
 {
     if (index < values.InlineSize())

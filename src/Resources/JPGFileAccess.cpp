@@ -28,12 +28,12 @@ struct ImageTextIterator
 {
     std::map<ECBase::ECString, ECBase::ECString>::const_iterator it;
     bool valid;
-    __forceinline ImageTextIterator() : it()
+    inline ImageTextIterator() : it()
     {
     }
 };
 
-static __forceinline bool BeginInfo(const ECFileAccess::ImageTextInfo *info, ImageTextIterator &iter)
+static inline bool BeginInfo(const ECFileAccess::ImageTextInfo *info, ImageTextIterator &iter)
 {
     if (info->map.size() != 0)
     {
@@ -44,19 +44,19 @@ static __forceinline bool BeginInfo(const ECFileAccess::ImageTextInfo *info, Ima
     return false;
 }
 
-static __forceinline const ECBase::ECString &GetKey(const ECFileAccess::ImageTextInfo *info,
+static inline const ECBase::ECString &GetKey(const ECFileAccess::ImageTextInfo *info,
                                                     const ImageTextIterator &iter)
 {
     return iter.valid ? iter.it->first : info->name;
 }
 
-static __forceinline const ECBase::ECString &GetValue(const ECFileAccess::ImageTextInfo *info,
+static inline const ECBase::ECString &GetValue(const ECFileAccess::ImageTextInfo *info,
                                                       const ImageTextIterator &iter)
 {
     return iter.valid ? iter.it->second : info->defaultValue;
 }
 
-static __forceinline void NextInfo(const ECFileAccess::ImageTextInfo *info, ImageTextIterator &iter)
+static inline void NextInfo(const ECFileAccess::ImageTextInfo *info, ImageTextIterator &iter)
 {
     if (iter.valid)
     {
@@ -213,7 +213,7 @@ template ImageTextTree::iterator ImageTextTree::find(const key_type &key);
 // FUNCTION: 0x004E2FD0 WStringMap<ECBase::ECString>::Find
 template ImageTextMap::FindResult ImageTextMap::Find(const ECBase::ECString &key);
 
-static __forceinline ImageTextMap::FindResult CopyImageTextLookup(const ImageTextMap::FindResult &other, bool &found)
+static inline ImageTextMap::FindResult CopyImageTextLookup(const ImageTextMap::FindResult &other, bool &found)
 {
     const ImageTextMap::FindResult::ImageTextLookupIterator position = other.it;
     found = other.found;

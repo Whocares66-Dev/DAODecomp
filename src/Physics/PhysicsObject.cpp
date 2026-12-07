@@ -81,7 +81,7 @@ __forceinline PhysicsActor *FinishCreateActor(unsigned int actorHandle, PhysicsO
 
 } // namespace Physics
 
-__forceinline Physics::PhysicsCloth *Finalize(Physics::PhysicsCloth *c, Physics::ClothDesc *desc,
+inline Physics::PhysicsCloth *Finalize(Physics::PhysicsCloth *c, Physics::ClothDesc *desc,
                                               ECBase::ECDynArray<Physics::PhysicsCloth *> *v)
 {
     Physics::PhysicsCloth *result = c;
@@ -106,23 +106,23 @@ template <class T> struct CheckedIter
 {
     ECBase::ECDynArray<T> *owner;
     T *ptr;
-    __forceinline CheckedIter(ECBase::ECDynArray<T> *v, T *p) : owner(v), ptr(p)
+    inline CheckedIter(ECBase::ECDynArray<T> *v, T *p) : owner(v), ptr(p)
     {
     }
-    __forceinline CheckedIter &operator-=(int n)
+    inline CheckedIter &operator-=(int n)
     {
         if (ptr - n > owner->RawLast() || ptr - n < owner->RawFirst())
             _invalid_parameter_noinfo();
         ptr -= n;
         return *this;
     }
-    __forceinline CheckedIter operator-(int n) const
+    inline CheckedIter operator-(int n) const
     {
         CheckedIter t = *this;
         t -= n;
         return t;
     }
-    __forceinline T &operator*()
+    inline T &operator*()
     {
         if (ptr >= owner->RawLast())
             _invalid_parameter_noinfo();
@@ -134,12 +134,12 @@ template <class T> struct RangeIterator
 {
     ECBase::ECDynArray<T> *owner;
     T *ptr;
-    __forceinline RangeIterator(T *p, ECBase::ECDynArray<T> *a) : owner(a), ptr(p)
+    inline RangeIterator(T *p, ECBase::ECDynArray<T> *a) : owner(a), ptr(p)
     {
         if (!(a && a->RawFirst() <= p && p <= a->RawLast()))
             _invalid_parameter_noinfo();
     }
-    __forceinline RangeIterator operator-(int n) const
+    inline RangeIterator operator-(int n) const
     {
         RangeIterator tmp = *this;
         if (!tmp.owner)
@@ -149,7 +149,7 @@ template <class T> struct RangeIterator
         tmp.ptr -= n;
         return tmp;
     }
-    __forceinline T &operator*() const
+    inline T &operator*() const
     {
         if (!owner)
             _invalid_parameter_noinfo();
@@ -159,19 +159,19 @@ template <class T> struct RangeIterator
     }
 };
 
-template <class T> static __forceinline T *FirstPtr(ECBase::ECDynArray<T> &v)
+template <class T> static inline T *FirstPtr(ECBase::ECDynArray<T> &v)
 {
     if (v.InlineSize())
         return &*RangeIterator<T>(v.RawFirst(), &v);
     return 0;
 }
 
-template <class T> static __forceinline T *EndPtr(ECBase::ECDynArray<T> &v)
+template <class T> static inline T *EndPtr(ECBase::ECDynArray<T> &v)
 {
     return v.InlineSize() ? &*(RangeIterator<T>(v.RawLast(), &v) - 1) + 1 : 0;
 }
 
-template <class T> static __forceinline T *PositionBegin(ECBase::ECDynArray<T> &v)
+template <class T> static inline T *PositionBegin(ECBase::ECDynArray<T> &v)
 {
     T *p = v.RawFirst();
     if (p != 0)
@@ -188,7 +188,7 @@ template <class T> static __forceinline T *PositionBegin(ECBase::ECDynArray<T> &
     return 0;
 }
 
-template <class T> static __forceinline T *PositionEnd(ECBase::ECDynArray<T> &v)
+template <class T> static inline T *PositionEnd(ECBase::ECDynArray<T> &v)
 {
     T *f = v.RawFirst();
     if (f != 0)
@@ -216,7 +216,7 @@ template <class T> static __forceinline T *PositionEnd(ECBase::ECDynArray<T> &v)
     return 0;
 }
 
-template <class T> static __forceinline T *OrientationBegin(ECBase::ECDynArray<T> &v)
+template <class T> static inline T *OrientationBegin(ECBase::ECDynArray<T> &v)
 {
     T *f = v.RawFirst();
     if ((f == 0 ? 0 : (int)(v.RawLast() - f)) != 0)
@@ -230,7 +230,7 @@ template <class T> static __forceinline T *OrientationBegin(ECBase::ECDynArray<T
     return 0;
 }
 
-template <class T> static __forceinline T *OrientationEnd(ECBase::ECDynArray<T> &v, T *volatile &saved)
+template <class T> static inline T *OrientationEnd(ECBase::ECDynArray<T> &v, T *volatile &saved)
 {
     T *f = v.RawFirst();
     if ((f == 0 ? 0 : (int)(v.RawLast() - f)) != 0)
@@ -580,7 +580,7 @@ void Physics::PhysicsObject::SetGroupsMask(unsigned int mask)
 
 // a character, or 0 past the end (the inline read the exe has: index against
 // the length, then the buffer)
-static __forceinline wchar_t CharAt(const ECBase::ECString &s, unsigned i)
+static inline wchar_t CharAt(const ECBase::ECString &s, unsigned i)
 {
     if (i <= s.size())
         return s.c_str()[i];

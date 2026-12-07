@@ -127,17 +127,17 @@ unsigned int __cdecl GetActorObjectId(NxActor *actor); // 0x0081C970
 void __cdecl SetActorObjectId(NxActor *actor, int id);
 void __cdecl SetActorOwner(NxActor *actor, void *owner);
 
-__forceinline const float *PositionOf(RigidBodyPrototype *p)
+inline const float *PositionOf(RigidBodyPrototype *p)
 {
     return &p->position.x;
 }
 
-__forceinline int TypeOf(RigidBodyPrototype *p)
+inline int TypeOf(RigidBodyPrototype *p)
 {
     return p->bodyType;
 }
 
-__forceinline bool RespondsTo(RigidBodyPrototype *p)
+inline bool RespondsTo(RigidBodyPrototype *p)
 {
     return p->collisionResponseEnabled;
 }
@@ -202,7 +202,7 @@ bool Physics::PhysicsActor::IsDynamic()
 
 float RandomUnitFloat();
 
-template <class V> __forceinline Math::Vector4f Scale(const V &v, float k)
+template <class V> inline Math::Vector4f Scale(const V &v, float k)
 {
     Math::Vector4f r;
     r.x = v.x * k;
@@ -211,7 +211,7 @@ template <class V> __forceinline Math::Vector4f Scale(const V &v, float k)
     return r;
 }
 
-template <class V> __forceinline void ScaleInto(Math::Vector4f &r, const V &v, float k)
+template <class V> inline void ScaleInto(Math::Vector4f &r, const V &v, float k)
 {
     r.x = v.x * k;
     r.y = v.y * k;
@@ -229,29 +229,29 @@ struct __declspec(align(16)) AlignedNxVec3
     NxVec3 v;
 };
 
-static __forceinline NxVec3 FromNxV(const NxVec3 &v)
+static inline NxVec3 FromNxV(const NxVec3 &v)
 {
     return Physics::ToNxVec3(&v.x);
 }
 
 // The scale taken by value (Vector3f::operator* takes a reference; the two order their loads differently).
-static __forceinline Vector3f Scaled(const Vector3f &v, float s)
+static inline Vector3f Scaled(const Vector3f &v, float s)
 {
     return Vector3f(v.x * s, v.y * s, v.z * s);
 }
 
-static __forceinline float Length(const Vector3f &v)
+static inline float Length(const Vector3f &v)
 {
     return sqrt(v.y * v.y + v.x * v.x + v.z * v.z);
 }
 
-static __forceinline int Random15()
+static inline int Random15()
 {
     Physics::s_randomSeed = Physics::s_randomSeed * 0x343fd + 0x269ec3;
     return (Physics::s_randomSeed >> 16) & 0x7fff;
 }
 
-static __forceinline float RandomUnit()
+static inline float RandomUnit()
 {
     return (float)Random15() * 3.0518509447574615e-05;
 }

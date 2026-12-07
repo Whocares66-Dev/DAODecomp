@@ -32,7 +32,7 @@ extern "C" void _ReadWriteBarrier();
 
 #pragma intrinsic(_ReadWriteBarrier)
 
-static __forceinline wchar_t ConsoleCharAt(const ECBase::ECString &text, unsigned int i)
+static inline wchar_t ConsoleCharAt(const ECBase::ECString &text, unsigned int i)
 {
     unsigned int n = text.size();
     _ReadWriteBarrier();
@@ -41,13 +41,13 @@ static __forceinline wchar_t ConsoleCharAt(const ECBase::ECString &text, unsigne
     return text.c_str()[i];
 }
 
-static __forceinline const wchar_t *ConsoleText(const ECBase::ECString &text)
+static inline const wchar_t *ConsoleText(const ECBase::ECString &text)
 {
     const wchar_t *value = text.c_str();
     return value;
 }
 
-static __forceinline const wchar_t &CharAtSafe(const ECBase::ECString &s, unsigned int pos)
+static inline const wchar_t &CharAtSafe(const ECBase::ECString &s, unsigned int pos)
 {
     if (pos <= s.length())
         return s[pos];
@@ -62,7 +62,7 @@ extern const wchar_t g_consolePromptDelim[]; // "]"
 
 extern CVirtualMachine *g_pVirtualMachine;
 
-static __forceinline void CallPrintAt(Console::Console *self, const ECBase::ECString &text, int row, int fromBottom,
+static inline void CallPrintAt(Console::Console *self, const ECBase::ECString &text, int row, int fromBottom,
                                       float seconds)
 {
     self->PrintAt(const_cast<ECBase::ECString *>(&text), row, fromBottom, seconds);
@@ -75,7 +75,7 @@ void __cdecl ReloadChangedResources(bool flag);
 } // namespace ECResMan
 template __declspec(noinline) bool std::vector<Console::ConsoleString *>::empty() const;
 
-static __forceinline void BeginConsoleLines(Map<int, void *> &lines, Map<int, void *>::Iterator &it)
+static inline void BeginConsoleLines(Map<int, void *> &lines, Map<int, void *>::Iterator &it)
 {
     if (lines.entries.size() == 0)
     {
@@ -206,7 +206,7 @@ const ECBase::ECString &Console::Console::ExecuteStream(WideStringStream *stream
     return s_result;
 }
 
-static __forceinline const wchar_t &TraceChar(const ECBase::ECString &text, unsigned int index)
+static inline const wchar_t &TraceChar(const ECBase::ECString &text, unsigned int index)
 {
     if (!(index <= text.size()))
     {
@@ -303,14 +303,14 @@ void Console::Console::ExtendToCommonPrefix()
     } while (more);
 }
 
-static __forceinline const wchar_t &ClampedCharacter(const ECBase::ECString &text, unsigned index)
+static inline const wchar_t &ClampedCharacter(const ECBase::ECString &text, unsigned index)
 {
     if (index <= text.size())
         return text.c_str()[index];
     return text.c_str()[text.size()];
 }
 
-static __forceinline wchar_t ScanCharacter(const ECBase::ECString &text, unsigned index)
+static inline wchar_t ScanCharacter(const ECBase::ECString &text, unsigned index)
 {
     if (index <= text.size())
         return text[index];
@@ -549,7 +549,7 @@ const ECBase::ECString &Console::Console::RunCommandWithoutArguments(const ECBas
     return s_result;
 }
 
-static __forceinline unsigned FindWordLength(const ECBase::ECString &text, unsigned start)
+static inline unsigned FindWordLength(const ECBase::ECString &text, unsigned start)
 {
     return text.find_first_of(L" \t\n", start) - start;
 }
@@ -606,7 +606,7 @@ template <> inline ECBase::ECDynArray<ECBase::ECString>::~ECDynArray()
 {
 }
 
-static __forceinline unsigned int ConsoleLineCount(const ECBase::ECDynArray<ECBase::ECString> &lines)
+static inline unsigned int ConsoleLineCount(const ECBase::ECDynArray<ECBase::ECString> &lines)
 {
     const ECBase::ECString *first = lines.RawFirst();
     if (first == 0)
@@ -738,7 +738,7 @@ int Console::Console::AddMessage(const ECBase::ECString &text, int x, int y, flo
 // Update calls both empty() instantiations out of line.
 template __declspec(noinline) bool std::vector<ECBase::ECString>::empty() const;
 
-static __forceinline void BeginStrings(Map<int, void *> &strings, Map<int, void *>::Iterator &it)
+static inline void BeginStrings(Map<int, void *> &strings, Map<int, void *>::Iterator &it)
 {
     if (strings.entries.size() == 0)
     {

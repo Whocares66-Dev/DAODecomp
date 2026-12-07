@@ -22,7 +22,7 @@ typedef ECBase::ECDynArray<PixelShaderPointer> PixelShaderArray;
 extern const unsigned int DAT_00AF046C;
 
 template <class T>
-static __forceinline Multithreading::SynchSafePointer<T> &ShaderAtOrDefault(
+static inline Multithreading::SynchSafePointer<T> &ShaderAtOrDefault(
     ECBase::ECDynArray<Multithreading::SynchSafePointer<T> > &shaders, unsigned index)
 {
     if (index < shaders.InlineSize())
@@ -202,7 +202,7 @@ Graphics::MaterialShaderManager::~MaterialShaderManager()
 }
 
 // The vertex loader copies the lookup result before the temporary is released.
-static __forceinline const Resources &ResourceReference(const Resources &resource)
+static inline const Resources &ResourceReference(const Resources &resource)
 {
     return resource;
 }

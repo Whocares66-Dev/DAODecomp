@@ -21,7 +21,7 @@ typedef void(__thiscall *DrawFn)(void *self, void *decl, void *context, int flag
 
 extern "C" void *__cdecl memcpy(void *dst, const void *src, unsigned count);
 
-static __forceinline bool SelectSemanticNamed(MaterialObjectRef *m, const ECBase::ECString &name)
+static inline bool SelectSemanticNamed(MaterialObjectRef *m, const ECBase::ECString &name)
 {
     return m->SelectSemantic((void *)&name);
 }

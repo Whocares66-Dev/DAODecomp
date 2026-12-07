@@ -22,7 +22,7 @@ void __cdecl LogPrintf(const wchar_t *fmt, ...);
 
 } // namespace ECPrivate
 
-static __forceinline void *PoolAlignAddress(void *p, unsigned int shift)
+static inline void *PoolAlignAddress(void *p, unsigned int shift)
 {
     __int64 mask = static_cast<int>((1 << shift) - 1);
     unsigned int address = reinterpret_cast<unsigned int>(p);
@@ -674,12 +674,12 @@ bool ECPrivate::Pool::FormatArena()
     return result;
 }
 
-static __forceinline unsigned int GetBlockFlags(const ECPrivate::Block &block)
+static inline unsigned int GetBlockFlags(const ECPrivate::Block &block)
 {
     return block.flags;
 }
 
-static __forceinline void SetBlockFlags(ECPrivate::Block &block, unsigned int flags)
+static inline void SetBlockFlags(ECPrivate::Block &block, unsigned int flags)
 {
     block.flags = static_cast<unsigned char>(flags);
 }
@@ -947,7 +947,7 @@ void *ECPrivate::Pool::Allocate(unsigned int size, unsigned int tagB, unsigned i
 
 namespace ECMemory
 {
-__forceinline PoolScope::~PoolScope()
+inline PoolScope::~PoolScope()
 {
     PopPoolId(poolId);
 }
@@ -964,13 +964,13 @@ enum
     kBlockFooterSize = 8
 };
 
-__forceinline unsigned int AlignedPayloadAddress(ECPrivate::Block *block)
+inline unsigned int AlignedPayloadAddress(ECPrivate::Block *block)
 {
     __int64 mask = (1 << block->shift) - 1;
     return ((unsigned int)((char *)block + kBlockHeaderSize) + mask) & ~mask;
 }
 
-__forceinline void *PoolAlignAddress(void *p, unsigned int shift)
+inline void *PoolAlignAddress(void *p, unsigned int shift)
 {
     __int64 mask = static_cast<int>((1 << shift) - 1);
     unsigned int address = reinterpret_cast<unsigned int>(p);
@@ -978,12 +978,12 @@ __forceinline void *PoolAlignAddress(void *p, unsigned int shift)
     return reinterpret_cast<void *>((address + alignmentMask) & ~alignmentMask);
 }
 
-__forceinline unsigned int AlignedDataAddress(ECPrivate::Block *block)
+inline unsigned int AlignedDataAddress(ECPrivate::Block *block)
 {
     return (unsigned int)PoolAlignAddress((char *)block + kBlockHeaderSize, block->shift);
 }
 
-__forceinline unsigned int AvailableSize(ECPrivate::Block *block)
+inline unsigned int AvailableSize(ECPrivate::Block *block)
 {
     unsigned int aligned = AlignedDataAddress(block);
     unsigned int end = (unsigned int)block + block->size - kBlockFooterSize;

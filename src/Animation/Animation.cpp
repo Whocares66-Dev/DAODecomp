@@ -12,7 +12,7 @@ typedef Animation::Animation AnimationController;
 
 namespace
 {
-__forceinline void ScaleXYZ(Math::Vector4f &result, const Math::Vector4f &value, float scalar)
+inline void ScaleXYZ(Math::Vector4f &result, const Math::Vector4f &value, float scalar)
 {
     result.x = value.x * scalar;
     result.y = value.y * scalar;
@@ -26,7 +26,7 @@ struct SampleWork
     Math::Float4 tmp;
 };
 
-__forceinline void CopyRotation(Math::Float4 &dest, const float *src)
+inline void CopyRotation(Math::Float4 &dest, const float *src)
 {
     dest.x = src[0];
     dest.y = src[1];
@@ -34,7 +34,7 @@ __forceinline void CopyRotation(Math::Float4 &dest, const float *src)
     dest.w = src[3];
 }
 
-__forceinline void CopyRotation(float *dest, const float *src)
+inline void CopyRotation(float *dest, const float *src)
 {
     dest[0] = src[0];
     dest[1] = src[1];
@@ -42,7 +42,7 @@ __forceinline void CopyRotation(float *dest, const float *src)
     dest[3] = src[3];
 }
 
-__forceinline void CopyRotation(float *dest, const Math::Float4 &src)
+inline void CopyRotation(float *dest, const Math::Float4 &src)
 {
     dest[0] = src.x;
     dest[1] = src.y;
@@ -50,12 +50,12 @@ __forceinline void CopyRotation(float *dest, const Math::Float4 &src)
     dest[3] = src.w;
 }
 
-__forceinline Math::Vector4f *AsVec4(void *v)
+inline Math::Vector4f *AsVec4(void *v)
 {
     return static_cast<Math::Vector4f *>(v);
 }
 
-__forceinline Math::Vector4f *ScaleFloat4(const Math::Vector4f *v, void *out, const float &s)
+inline Math::Vector4f *ScaleFloat4(const Math::Vector4f *v, void *out, const float &s)
 {
     typedef Math::Vector4f *(Math::Vector4f::*ScaleVector)(Math::Vector4f *, float) const;
     const ScaleVector scaled = reinterpret_cast<ScaleVector>(&Math::Vector4f::Scaled);
@@ -68,7 +68,7 @@ extern float g_lookDistanceLimitsSquared[4];
 
 namespace
 {
-__forceinline float InverseRoot(float value)
+inline float InverseRoot(float value)
 {
     float result;
     _mm_store_ss(&result, _mm_rsqrt_ss(_mm_load_ss(&value)));

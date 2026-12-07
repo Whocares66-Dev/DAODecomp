@@ -112,7 +112,7 @@ Renderer::PerspectiveCamera::PerspectiveCamera(const ECBase::ECString &name, boo
 }
 
 using Math::Vector4f;
-__forceinline Vector4f scale(const Vector4f &v, float s)
+inline Vector4f scale(const Vector4f &v, float s)
 {
     Vector4f r, t;
     double x = v.x * (double)s;
@@ -125,14 +125,14 @@ __forceinline Vector4f scale(const Vector4f &v, float s)
     return r;
 }
 
-__forceinline Vector4f add(const Vector4f &a, const Vector4f &b)
+inline Vector4f add(const Vector4f &a, const Vector4f &b)
 {
     Vector4f r;
     r.v = _mm_add_ps(a.v, b.v);
     return r;
 }
 
-__forceinline Vector4f sub(const Vector4f &a, const Vector4f &b)
+inline Vector4f sub(const Vector4f &a, const Vector4f &b)
 {
     Vector4f r;
     r.v = _mm_sub_ps(a.v, b.v);

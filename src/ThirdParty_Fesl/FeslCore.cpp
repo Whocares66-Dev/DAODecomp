@@ -116,7 +116,7 @@ const char *FUN_0041E700();
 #include <EASTL/string.h>
 #include "Fesl/TagFieldReader.h"
 
-static __forceinline void Dispatch(Fesl::MemberCallback *callback, int value, int context)
+static inline void Dispatch(Fesl::MemberCallback *callback, int value, int context)
 {
     if (callback->dispatch)
         callback->dispatch(callback, value, context);
@@ -124,7 +124,7 @@ static __forceinline void Dispatch(Fesl::MemberCallback *callback, int value, in
         callback->storage.plain(value, context);
 }
 
-static __forceinline void Dispatch(FeslCallback cb, Fesl::TxnPacket *data, const void *bytes, unsigned size)
+static inline void Dispatch(FeslCallback cb, Fesl::TxnPacket *data, const void *bytes, unsigned size)
 {
     Fesl::MemberCallback mcb;
     memcpy(&mcb, &cb, sizeof(mcb));
@@ -134,7 +134,7 @@ static __forceinline void Dispatch(FeslCallback cb, Fesl::TxnPacket *data, const
         mcb.storage.statusPlain(data, bytes, size);
 }
 
-static __forceinline void Dispatch(FeslCallback cb, Fesl::TxnPacket *data, int arg)
+static inline void Dispatch(FeslCallback cb, Fesl::TxnPacket *data, int arg)
 {
     Fesl::MemberCallback mcb;
     memcpy(&mcb, &cb, sizeof(mcb));
@@ -144,7 +144,7 @@ static __forceinline void Dispatch(FeslCallback cb, Fesl::TxnPacket *data, int a
         mcb.storage.packetPlain(data, arg);
 }
 
-static __forceinline void DispatchStatus(Fesl::MemberCallback *cb, Fesl::TxnPacket *value, void *data, int extra)
+static inline void DispatchStatus(Fesl::MemberCallback *cb, Fesl::TxnPacket *value, void *data, int extra)
 {
     if (cb->statusDispatch)
         cb->statusDispatch(cb, value, data, extra);
@@ -342,18 +342,18 @@ extern const char DAT_00AE3BB8[];
 
 namespace Fesl
 {
-static __forceinline unsigned GetFragmentationSize()
+static inline unsigned GetFragmentationSize()
 {
     TitleParametersImpl *parameters = DAT_00C1DA08;
     return static_cast<const FrameworkParameters *>(parameters->GetFrameworkParameters())->GetPacketFragmentationSize();
 }
 
-__forceinline bool TxnPacket::HasChunks() const
+inline bool TxnPacket::HasChunks() const
 {
     return first != 0 && first != last;
 }
 
-__forceinline unsigned TxnPacket::GetSize() const
+inline unsigned TxnPacket::GetSize() const
 {
     if (length == 0)
         return capacity;
@@ -405,7 +405,7 @@ extern Fesl::HandlerKey DAT_00BF1744;
 #include "ErrorQueue.h"
 #include <EASTL/internal/fixed_pool.h>
 
-static __forceinline void RotateRight(FeslTreeNode *node, FeslTreeNode *&root)
+static inline void RotateRight(FeslTreeNode *node, FeslTreeNode *&root)
 {
     FeslTreeNode *child = node->mpNodeLeft;
     node->mpNodeLeft = child->mpNodeRight;
@@ -422,7 +422,7 @@ static __forceinline void RotateRight(FeslTreeNode *node, FeslTreeNode *&root)
     node->mpNodeParent = child;
 }
 
-static __forceinline void RotateLeft(FeslTreeNode *node, FeslTreeNode *&root)
+static inline void RotateLeft(FeslTreeNode *node, FeslTreeNode *&root)
 {
     FeslTreeNode *child = node->mpNodeRight;
     node->mpNodeRight = child->mpNodeLeft;
@@ -621,17 +621,17 @@ struct MemcheckEntry
     int len;
 };
 
-static __forceinline int FieldNumber(const char *field, int fallback)
+static inline int FieldNumber(const char *field, int fallback)
 {
     return DirtySDK::TagFieldGetNumber(field, fallback);
 }
 
-static __forceinline void FieldString(const char *field, char *out, int size)
+static inline void FieldString(const char *field, char *out, int size)
 {
     DirtySDK::TagFieldGetString(field, out, size, "");
 }
 
-__forceinline bool ReadMemcheckString(const char *p, MemcheckText32 &value)
+inline bool ReadMemcheckString(const char *p, MemcheckText32 &value)
 {
     if (p)
     {
@@ -709,11 +709,11 @@ typedef TransactorImpl::Transactions::base_type TransactionVector;
 typedef eastl::VectorBase<Fesl::PendingTransaction, TransactorImpl::Transactions::fixed_allocator_type>
     TransactionVectorBase;
 
-__forceinline Fesl::ContainerAllocator::ContainerAllocator(const ContainerAllocator &other)
+inline Fesl::ContainerAllocator::ContainerAllocator(const ContainerAllocator &other)
 {
 }
 
-static __forceinline void ClearPendingTransaction(Fesl::PendingTransaction *p)
+static inline void ClearPendingTransaction(Fesl::PendingTransaction *p)
 {
     p->state = 0;
     p->id = 0;
@@ -794,7 +794,7 @@ extern LegacyCommand *g_achiCommandTable[];
 
 } // namespace Fesl
 
-static __forceinline int ConnectAries(unsigned short port, unsigned ip, DirtySDK::ProtoAriesRef *aries)
+static inline int ConnectAries(unsigned short port, unsigned ip, DirtySDK::ProtoAriesRef *aries)
 {
     return DirtySDK::ProtoAriesConnect(aries, "fesl.ea.com", ip, port);
 }
@@ -821,7 +821,7 @@ extern LegacyCommand *g_fsysCommandTable[];
 
 } // namespace Fesl
 
-static __forceinline void NotifyConnected(TransactorImpl *transactor)
+static inline void NotifyConnected(TransactorImpl *transactor)
 {
     transactor->stateNotifier->NotifyStateChange(4, 0);
 }
@@ -983,7 +983,7 @@ struct FeslManager
     virtual void f2(int, int);
 };
 
-__forceinline void Notify(FeslManager *m)
+inline void Notify(FeslManager *m)
 {
     m->f2(4, 0);
 }
@@ -1031,7 +1031,7 @@ void FUN_004277E0(Fesl::TxnPacket *object, const char *name, unsigned mask);
 
 struct LookupCallback : Fesl::HostResolver::Callbacks
 {
-    __forceinline LookupCallback(void *target, const void *method, unsigned size)
+    inline LookupCallback(void *target, const void *method, unsigned size)
     {
         Fesl::MemberCallback::Dispatch fn = Fesl::FUN_00431FA0;
         memcpy(&callback, &fn, sizeof(callback));
@@ -1040,7 +1040,7 @@ struct LookupCallback : Fesl::HostResolver::Callbacks
     }
 };
 
-__forceinline const char *Environment(int mode)
+inline const char *Environment(int mode)
 {
     switch (mode)
     {
@@ -1345,7 +1345,7 @@ Fesl::ContainerAllocator::ContainerAllocator(const char *name)
 {
 }
 
-static __forceinline void *FeslAllocImpl(unsigned size)
+static inline void *FeslAllocImpl(unsigned size)
 {
     if (!DAT_00C1D9E0)
         printf("no FESL allocator defined\n");
@@ -1792,7 +1792,7 @@ int Fesl::FeslDate::Parse(const char *text)
     return FUN_0041D510(static_cast<signed char>(parsedDay));
 }
 
-__forceinline void Fesl::FeslDate::SetLocalDate(int newMonth, signed char newDay, short newYear)
+inline void Fesl::FeslDate::SetLocalDate(int newMonth, signed char newDay, short newYear)
 {
     if (newMonth - 1U <= 11)
     {
@@ -3413,7 +3413,7 @@ const char *TxnPacket::Find(const char *key)
     return 0;
 }
 
-static __forceinline bool ReadErrorField(TxnPacket *owner, const char *key, char *out, int size)
+static inline bool ReadErrorField(TxnPacket *owner, const char *key, char *out, int size)
 {
     const char *value = owner->Find(key);
     if (value)
@@ -3425,13 +3425,13 @@ static __forceinline bool ReadErrorField(TxnPacket *owner, const char *key, char
     return false;
 }
 
-static __forceinline int ReadErrorCode(TxnPacket *owner, const char *key)
+static inline int ReadErrorCode(TxnPacket *owner, const char *key)
 {
     const char *value = owner->Find(key);
     return value ? DirtySDK::TagFieldGetNumber(value, -1) : -1;
 }
 
-__forceinline bool ReadString(TxnPacket *owner, const char *key, char *out, int length)
+inline bool ReadString(TxnPacket *owner, const char *key, char *out, int length)
 {
     const char *value = owner->Find(key);
     if (value)
@@ -3443,13 +3443,13 @@ __forceinline bool ReadString(TxnPacket *owner, const char *key, char *out, int 
     return false;
 }
 
-__forceinline int ReadNumber(TxnPacket *owner, const char *key, int def)
+inline int ReadNumber(TxnPacket *owner, const char *key, int def)
 {
     const char *value = owner->Find(key);
     return value ? DirtySDK::TagFieldGetNumber(value, def) : def;
 }
 
-static __forceinline bool ReadExceptionName(TxnPacket *owner, const char *key, char *name, int size)
+static inline bool ReadExceptionName(TxnPacket *owner, const char *key, char *name, int size)
 {
     const char *value = owner->Find(key);
     if (value)
@@ -3461,7 +3461,7 @@ static __forceinline bool ReadExceptionName(TxnPacket *owner, const char *key, c
     return false;
 }
 
-static __forceinline bool ReadTxn(TxnPacket *fields, char *buffer)
+static inline bool ReadTxn(TxnPacket *fields, char *buffer)
 {
     const char *txn = fields->Find("TXN");
     if (txn)
@@ -3474,7 +3474,7 @@ static __forceinline bool ReadTxn(TxnPacket *fields, char *buffer)
 
 } // namespace Fesl
 
-static __forceinline bool ReadTagString(Fesl::TxnPacket *owner, const char *key, char *out, int size)
+static inline bool ReadTagString(Fesl::TxnPacket *owner, const char *key, char *out, int size)
 {
     const char *f = owner->Find(key);
     if (f)
@@ -3486,7 +3486,7 @@ static __forceinline bool ReadTagString(Fesl::TxnPacket *owner, const char *key,
     return false;
 }
 
-static __forceinline int ReadTagNumber(Fesl::TxnPacket *owner, const char *key)
+static inline int ReadTagNumber(Fesl::TxnPacket *owner, const char *key)
 {
     const char *f = owner->Find(key);
     if (f)
@@ -3494,7 +3494,7 @@ static __forceinline int ReadTagNumber(Fesl::TxnPacket *owner, const char *key)
     return 0;
 }
 
-static __forceinline bool ReadHistoryText(Fesl::TxnPacket *owner, const char *key, char *dest)
+static inline bool ReadHistoryText(Fesl::TxnPacket *owner, const char *key, char *dest)
 {
     const char *field = owner->Find(key);
     if (field)
@@ -3506,7 +3506,7 @@ static __forceinline bool ReadHistoryText(Fesl::TxnPacket *owner, const char *ke
     return false;
 }
 
-static __forceinline bool ReadDefinitionString(Fesl::TxnPacket *owner, const char *key, char *out)
+static inline bool ReadDefinitionString(Fesl::TxnPacket *owner, const char *key, char *out)
 {
     const char *field = owner->Find(key);
     if (field)
@@ -3518,7 +3518,7 @@ static __forceinline bool ReadDefinitionString(Fesl::TxnPacket *owner, const cha
     return false;
 }
 
-static __forceinline bool ReadGroupString(Fesl::TxnPacket *owner, const char *key, char *out)
+static inline bool ReadGroupString(Fesl::TxnPacket *owner, const char *key, char *out)
 {
     const char *field = owner->Find(key);
     if (field)
@@ -3530,7 +3530,7 @@ static __forceinline bool ReadGroupString(Fesl::TxnPacket *owner, const char *ke
     return false;
 }
 
-static __forceinline void ReadSettingString(Fesl::TxnPacket *owner, const char *key, char *dst, int size)
+static inline void ReadSettingString(Fesl::TxnPacket *owner, const char *key, char *dst, int size)
 {
     const char *p = owner->Find(key);
     if (p)
@@ -3539,7 +3539,7 @@ static __forceinline void ReadSettingString(Fesl::TxnPacket *owner, const char *
         *dst = 0;
 }
 
-static __forceinline int ReadSettingNumber(const char *field, int fallback)
+static inline int ReadSettingNumber(const char *field, int fallback)
 {
     return DirtySDK::TagFieldGetNumber(field, fallback);
 }
@@ -4716,7 +4716,7 @@ namespace Fesl
 RegisteredService::~RegisteredService()
 {
 }
-__forceinline RegisteredService::RegisteredService() : next(0), previous(0)
+inline RegisteredService::RegisteredService() : next(0), previous(0)
 {
 }
 inline CoreServicesRegistration::CoreServicesRegistration()
@@ -4739,7 +4739,7 @@ inline TelemetryManagerRegistration::TelemetryManagerRegistration()
 HubService::~HubService()
 {
 }
-__forceinline HubService::HubService(::ServiceHubImpl *owner) : hub(owner)
+inline HubService::HubService(::ServiceHubImpl *owner) : hub(owner)
 {
 }
 
@@ -5563,7 +5563,7 @@ inline Fesl::Transactor::Transactor()
 {
 }
 
-static __forceinline bool Valid(const FeslCallback &cb)
+static inline bool Valid(const FeslCallback &cb)
 {
     return cb.prefix.dispatchThunk || cb.prefix.callbackFunction;
 }
@@ -5578,7 +5578,7 @@ HostResolver::~HostResolver()
 inline HostResolver::HostResolver()
 {
 }
-__forceinline HostResolverImpl::~HostResolverImpl()
+inline HostResolverImpl::~HostResolverImpl()
 {
     if (count > 0)
         hub->RemoveListener(this);
@@ -8054,12 +8054,12 @@ template <> inline __declspec(noinline) void eastl::string::DeallocateSelf()
     }
 }
 
-static __forceinline const size_t &MaxCapacity(const size_t &first, const size_t &second)
+static inline const size_t &MaxCapacity(const size_t &first, const size_t &second)
 {
     return first < second ? second : first;
 }
 
-static __forceinline char *CopyRange(const char *first, const char *last, char *out)
+static inline char *CopyRange(const char *first, const char *last, char *out)
 {
     memmove(out, first, last - first);
     return out + (last - first);
@@ -8359,7 +8359,7 @@ void AchievementService::GetAchievementGroupDefinitions(TxnPacket *fields, const
 
 } // namespace Fesl
 
-__forceinline Fesl::AchievementService::AchievementService(ServiceHubImpl *hub) : HubService(hub)
+inline Fesl::AchievementService::AchievementService(ServiceHubImpl *hub) : HubService(hub)
 {
     FUN_00421E40();
 }
@@ -8733,7 +8733,7 @@ Fesl::AriesConnection::~AriesConnection()
     listener = 0;
 }
 
-__forceinline Fesl::AriesConnection::AriesConnection(int size)
+inline Fesl::AriesConnection::AriesConnection(int size)
 {
     aries = DirtySDK::ProtoAriesCreate(size + 0x80);
     listener = 0;
@@ -8952,7 +8952,7 @@ inline Fesl::SystemService::~SystemService()
 {
 }
 
-__forceinline Fesl::SystemService::SystemService(::ServiceHubImpl *owner) : HubService(owner)
+inline Fesl::SystemService::SystemService(::ServiceHubImpl *owner) : HubService(owner)
 {
     unk11 = false;
     unk10 = false;
@@ -9261,7 +9261,7 @@ TransactorImpl *Fesl::GameSummaryService::vf00()
     return GetHub()->feslTransactor;
 }
 
-__forceinline Fesl::GameSummaryService::GameSummaryService(::ServiceHubImpl *hub) : HubService(hub)
+inline Fesl::GameSummaryService::GameSummaryService(::ServiceHubImpl *hub) : HubService(hub)
 {
     FUN_00422F20();
 }
@@ -9389,7 +9389,7 @@ DomainPartition *HostResolverImpl::GetDomainPartition()
     return &path;
 }
 
-__forceinline int HostResolverImpl::FindAvailableEntry()
+inline int HostResolverImpl::FindAvailableEntry()
 {
     int index = 0;
     Entry *entry = entries;
@@ -9591,7 +9591,7 @@ void Fesl::RankingService::GetDateRange(TxnPacket *fields, const char *key, unsi
     fields->SetNumber("periodId", FUN_0041E160(periodId));
 }
 
-__forceinline Fesl::RankingService::RankingService(::ServiceHubImpl *hub) : HubService(hub)
+inline Fesl::RankingService::RankingService(::ServiceHubImpl *hub) : HubService(hub)
 {
     FUN_004231C0();
 }
@@ -10076,7 +10076,7 @@ void Fesl::TheaterService::FUN_004296C0(TxnPacket *obj, unsigned lid, unsigned g
         obj->SetString("QUEUE", queue);
 }
 
-__forceinline Fesl::TheaterService::TheaterService(::ServiceHubImpl *hub) : HubService(hub)
+inline Fesl::TheaterService::TheaterService(::ServiceHubImpl *hub) : HubService(hub)
 {
     FUN_004238B0();
 }
@@ -10096,7 +10096,7 @@ inline Fesl::ServiceRegistrar::~ServiceRegistrar()
 {
     Clear();
 }
-__forceinline Fesl::ServiceRegistrar::ServiceRegistrar() : first(0), last(0), otherFirst(0), otherLast(0)
+inline Fesl::ServiceRegistrar::ServiceRegistrar() : first(0), last(0), otherFirst(0), otherLast(0)
 {
 }
 
@@ -10210,7 +10210,7 @@ void AchievementManagerRegistration::Initialize()
     hub->managers[0] = manager;
 }
 
-static __forceinline Fesl::TelemetryManagerImpl *MakeTelemetryManager(ServiceHubImpl *hub)
+static inline Fesl::TelemetryManagerImpl *MakeTelemetryManager(ServiceHubImpl *hub)
 {
     void *p;
     if (DAT_00C1D9E0)
@@ -10414,7 +10414,7 @@ void Fesl::HandlerMap::FUN_0042A150()
     }
 }
 
-__forceinline Fesl::HandlerMap::~HandlerMap()
+inline Fesl::HandlerMap::~HandlerMap()
 {
     FUN_0042A150();
 }
@@ -11209,7 +11209,7 @@ void Fesl::AccountService::FUN_0042B6D0(TxnPacket *fields, __int64 userId, bool 
 // Creates the account service for the shared hub.
 // FUNCTION: 0x0042B840 Fesl::AccountService::`scalar deleting destructor'
 
-__forceinline Fesl::AccountService::AccountService(ServiceHubImpl *hub) : HubService(hub)
+inline Fesl::AccountService::AccountService(ServiceHubImpl *hub) : HubService(hub)
 {
     FUN_004216B0();
 }
@@ -12428,7 +12428,7 @@ void Fesl::TitleParametersImpl::Init(const char *sku, const char *version, const
     gameManagerParameters.Reset();
 }
 
-static __forceinline Fesl::PendingTransaction *FindPendingTransaction(TransactorImpl *self, int value)
+static inline Fesl::PendingTransaction *FindPendingTransaction(TransactorImpl *self, int value)
 {
     unsigned count = self->transactions.size();
     unsigned i = 0;
@@ -12453,12 +12453,12 @@ void TransactorImpl::FUN_0042E340(int value)
     FUN_00429F00(FindPendingTransaction(this, value), -0x68);
 }
 
-static __forceinline const size_t &maxval(const size_t &a, const size_t &b)
+static inline const size_t &maxval(const size_t &a, const size_t &b)
 {
     return a < b ? b : a;
 }
 
-static __forceinline char *copyRange(const char *first, const char *last, char *out)
+static inline char *copyRange(const char *first, const char *last, char *out)
 {
     memmove(out, first, last - first);
     return out + (last - first);
@@ -12682,7 +12682,7 @@ void __cdecl FUN_0042C2B0(void *arg, FeslHandler *object);
 void __cdecl FUN_0042C2C0(void *value, void *userData);
 
 // The platform name Hello reports for the hub's title.
-static __forceinline const char *ClientPlatform(::ServiceHubImpl *hub)
+static inline const char *ClientPlatform(::ServiceHubImpl *hub)
 {
     const char *platform;
     switch (static_cast<const Fesl::TitleInfoImpl *>(
@@ -12725,7 +12725,7 @@ void Fesl::SystemService::OnStateChange(int state, TransactorImpl *, int *)
     }
 }
 
-static __forceinline void RegisterSystemCommand(TransactorImpl *p, const Fesl::LegacyCommand *cmd,
+static inline void RegisterSystemCommand(TransactorImpl *p, const Fesl::LegacyCommand *cmd,
                                                 void(__cdecl *cb)(void *, void *), void *ctx)
 {
     p->RegisterCommandHandler(cmd, cb, ctx);
@@ -13427,7 +13427,7 @@ void Fesl::IntVector::FUN_0042FD90(int *position, const int &value)
 
 typedef void (ServiceHubImpl::*TheaterLookupCallback)(int, void *);
 
-static __forceinline void MakeTheaterLookupCallbacks(Fesl::HostResolver::Callbacks &callbacks, ServiceHubImpl *receiver,
+static inline void MakeTheaterLookupCallbacks(Fesl::HostResolver::Callbacks &callbacks, ServiceHubImpl *receiver,
                                                      const void *member, unsigned size)
 {
     callbacks.payload.context = receiver;
@@ -13489,13 +13489,13 @@ typedef ServiceHubImpl::Registrations RegistrationMap;
 
 typedef RegistrationMap::iterator RegistrationIterator;
 
-template __forceinline RegistrationIterator::rbtree_iterator(const node_type *pNode);
+template inline RegistrationIterator::rbtree_iterator(const node_type *pNode);
 
-template __forceinline RegistrationIterator::rbtree_iterator(const iterator &x);
+template inline RegistrationIterator::rbtree_iterator(const iterator &x);
 
-template __forceinline RegistrationIterator &RegistrationIterator::operator++();
+template inline RegistrationIterator &RegistrationIterator::operator++();
 
-template __forceinline RegistrationIterator::pointer RegistrationIterator::operator->() const;
+template inline RegistrationIterator::pointer RegistrationIterator::operator->() const;
 
 typedef RegistrationMap::base_type::base_type RegistrationTree;
 

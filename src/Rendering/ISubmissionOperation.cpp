@@ -23,7 +23,7 @@
 class EffectName : public ECBase::ECString
 {
   public:
-    __forceinline EffectName(const wchar_t *s) : ECBase::ECString(s)
+    inline EffectName(const wchar_t *s) : ECBase::ECString(s)
     {
     }
 };
@@ -79,7 +79,7 @@ template <>
 void *SmartData::Attribute<void *, SmartData::NoMemberLookup, SmartData::InternalStorage,
                            SmartData::ObserverNotification>::Get() const;
 
-template <class T> static __forceinline T *CheckedData(ECBase::ECDynArray<T> &items)
+template <class T> static inline T *CheckedData(ECBase::ECDynArray<T> &items)
 {
     T *first = items.RawFirst();
     if (!first || static_cast<unsigned>(items.RawLast() - first) <= 0)
@@ -91,7 +91,7 @@ template <class T> static __forceinline T *CheckedData(ECBase::ECDynArray<T> &it
     return first;
 }
 
-static __forceinline Graphics::MaterialTechnique *GetTechnique(Graphics::MaterialObjectInstance *material)
+static inline Graphics::MaterialTechnique *GetTechnique(Graphics::MaterialObjectInstance *material)
 {
     if (material->inst44)
         return static_cast<Graphics::MaterialTechnique *>(material->inst44->ResolveShader());
@@ -100,13 +100,13 @@ static __forceinline Graphics::MaterialTechnique *GetTechnique(Graphics::Materia
     return material->semantic->GetTechnique();
 }
 
-static __forceinline void GetPassesData(ECBase::ECDynArray<Graphics::MaterialPass *> *passes,
+static inline void GetPassesData(ECBase::ECDynArray<Graphics::MaterialPass *> *passes,
                                         Graphics::MaterialPass **&data)
 {
     data = CheckedData(*passes);
 }
 
-static __forceinline void CopyMatrix(__m128 (&dst)[4], const float *src)
+static inline void CopyMatrix(__m128 (&dst)[4], const float *src)
 {
     const __m128 *rows = reinterpret_cast<const __m128 *>(src);
     dst[0] = rows[0];
@@ -121,7 +121,7 @@ extern bool g_frameEffectsEnabled;
 
 namespace Graphics
 {
-__forceinline bool AdvanceShaderInstance(MaterialObjectInstance *&p)
+inline bool AdvanceShaderInstance(MaterialObjectInstance *&p)
 {
     MaterialObjectInstance *n = p->inst44;
     if (!n)

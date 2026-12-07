@@ -27,22 +27,22 @@ template __declspec(noinline) bool std::vector<CCItem *>::empty() const;
 
 template __declspec(noinline) void std::vector<void *>::push_back(void *const &value);
 
-static __forceinline bool IterValid(const ItemIteratorHandle &it)
+static inline bool IterValid(const ItemIteratorHandle &it)
 {
     return it.handle && static_cast<unsigned char>(static_cast<ItemIteratorImpl *>(it)->IsValid());
 }
 
-static __forceinline CCItem *IterCurrent(const ItemIteratorHandle &it)
+static inline CCItem *IterCurrent(const ItemIteratorHandle &it)
 {
     return it.handle ? static_cast<ItemIteratorImpl *>(it)->Current() : 0;
 }
 
-static __forceinline int IterCurrentId(const ItemIteratorHandle &it)
+static inline int IterCurrentId(const ItemIteratorHandle &it)
 {
     return it.handle ? static_cast<ItemIteratorImpl *>(it)->CurrentId() : -1;
 }
 
-static __forceinline void IterNext(const ItemIteratorHandle &it)
+static inline void IterNext(const ItemIteratorHandle &it)
 {
     if (it.handle)
         static_cast<ItemIteratorImpl *>(it)->Next();
@@ -62,7 +62,7 @@ struct InventoryFlagGuard
     }
 };
 
-static __forceinline void AddListField(Gff4::Template *schema, Gff4::RootedFile *file, Gff4::Template *t,
+static inline void AddListField(Gff4::Template *schema, Gff4::RootedFile *file, Gff4::Template *t,
                                        unsigned int id)
 {
     schema->AddField(id, Gff4::FieldType(file->AddTemplate(t) | 0xc0000000));

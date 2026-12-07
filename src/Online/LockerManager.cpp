@@ -70,26 +70,26 @@ extern const int DAT_00AF0454;
 
 extern const unsigned int DAT_00AF0458;
 
-static __forceinline LockerUploadRequest &AtIndex(ECBase::ECDynArray<LockerUploadRequest> &arr, unsigned int n)
+static inline LockerUploadRequest &AtIndex(ECBase::ECDynArray<LockerUploadRequest> &arr, unsigned int n)
 {
     if (arr.RawFirst() != 0 && n < arr.size())
         return arr.ElementAt(n);
     return ECBase::ECDynArray<LockerUploadRequest>::s_default;
 }
 
-static __forceinline void SetInfoEntry(ECFileAccess::ImageTextInfo &info, const ECBase::ECString &key, LocString &val)
+static inline void SetInfoEntry(ECFileAccess::ImageTextInfo &info, const ECBase::ECString &key, LocString &val)
 {
     ECBase::ECString &slot = info.map[key];
     slot = *val.GetText();
 }
 
-static __forceinline void ReplaceAllStrings(ECBase::ECString &s, const ECBase::ECString &from,
+static inline void ReplaceAllStrings(ECBase::ECString &s, const ECBase::ECString &from,
                                             const ECBase::ECString &to)
 {
     s.ReplaceAll((ECBase::ECString *)&from, (ECBase::ECString *)&to);
 }
 
-static __forceinline bool NotEqualString(ECBase::ECString &lhs, const ECBase::ECString &rhs)
+static inline bool NotEqualString(ECBase::ECString &lhs, const ECBase::ECString &rhs)
 {
     return lhs != (ECBase::ECString *)&rhs;
 }
@@ -476,7 +476,7 @@ DirectoryEntry LockerManager::GetDirectoryEntry(ECBase::ECString *name)
 
 #pragma strict_gs_check(pop)
 
-static __forceinline const int *FirstDeleteId(ECBase::ECDynArray<int> &requests)
+static inline const int *FirstDeleteId(ECBase::ECDynArray<int> &requests)
 {
     unsigned int count;
     if (requests.RawFirst() != 0 && (count = requests.RawLast() - requests.RawFirst()) != 0)
@@ -600,7 +600,7 @@ void LockerManager::FinishDownload(LockerTransfer *locker, int result)
     currentOperation = 0;
 }
 
-static __forceinline LockerUploadRequest &FirstUpload(ECBase::ECDynArray<LockerUploadRequest> &requests)
+static inline LockerUploadRequest &FirstUpload(ECBase::ECDynArray<LockerUploadRequest> &requests)
 {
     if (requests.InlineSize() != 0)
     {
@@ -611,7 +611,7 @@ static __forceinline LockerUploadRequest &FirstUpload(ECBase::ECDynArray<LockerU
 
 // FUNCTION: 0x00493F20 std::vector<LockerUploadRequest>::push_back
 
-static __forceinline LockerUploadRequest &QueuedUploadAt(ECBase::ECDynArray<LockerUploadRequest> &requests,
+static inline LockerUploadRequest &QueuedUploadAt(ECBase::ECDynArray<LockerUploadRequest> &requests,
                                                          unsigned int i)
 {
     if (i < requests.InlineSize())

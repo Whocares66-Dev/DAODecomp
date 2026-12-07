@@ -204,12 +204,12 @@ void *SmartData::IndexedPointerMemberLookup<FilteredGroupedItemView *>::GetMembe
     return &s_buffer;
 }
 
-static __forceinline Backpack *GetBackpack(Inventory *inventory)
+static inline Backpack *GetBackpack(Inventory *inventory)
 {
     return inventory->backpack.Get();
 }
 
-static __forceinline Store *FindStore(const ECBase::ECString &name)
+static inline Store *FindStore(const ECBase::ECString &name)
 {
     SmartData::TokenManager *manager = SmartData::TokenManager::Get();
     return static_cast<Store *>(manager->GetObject(manager->tokens.GetMemberId((void *)&name)));
@@ -222,13 +222,13 @@ static __forceinline void SendCloseStore(const ECBase::ECString &name)
     Messages::Send(&message, manager->GetObject(manager->tokens.GetMemberId((void *)&name)));
 }
 
-static __forceinline void ClearStoreToken(const ECBase::ECString &name)
+static inline void ClearStoreToken(const ECBase::ECString &name)
 {
     SmartData::TokenManager *manager = SmartData::TokenManager::Get();
     manager->ClearObject(manager->tokens.GetMemberId((void *)&name));
 }
 
-static __forceinline void *NotifierPath(const ECBase::ECString &path)
+static inline void *NotifierPath(const ECBase::ECString &path)
 {
     return const_cast<ECBase::ECString *>(&path);
 }

@@ -43,7 +43,7 @@ inline Container12::~Container12()
     reinterpret_cast<PooledList *>(this)->~PooledList();
 }
 
-__forceinline AIEventList::~AIEventList()
+inline AIEventList::~AIEventList()
 {
 }
 
@@ -468,7 +468,7 @@ int AIMaster::AddEventDeltaTime(int days, int ms, int a3, int a4, int a5, void *
     return 0;
 }
 
-static __forceinline CAIEvent *InitNewEvent(CAIEvent *ev, ObjectId callerId, ObjectId targetId, int kind)
+static inline CAIEvent *InitNewEvent(CAIEvent *ev, ObjectId callerId, ObjectId targetId, int kind)
 {
     volatile CAIEvent *fields = ev;
     fields->dueDay = 0;
@@ -479,7 +479,7 @@ static __forceinline CAIEvent *InitNewEvent(CAIEvent *ev, ObjectId callerId, Obj
     return ev;
 }
 
-static __forceinline void SendNewEvent(AIMaster *self, CAIEvent *ev, void *data)
+static inline void SendNewEvent(AIMaster *self, CAIEvent *ev, void *data)
 {
     ev->data = data;
     self->ProcessEvent(&ev);
@@ -713,7 +713,7 @@ int AIMaster::SetAILevel(CCObject *object, unsigned int level)
     return r;
 }
 
-static __forceinline void AddTemplateField(Gff4::Template &t, unsigned int id, unsigned int type)
+static inline void AddTemplateField(Gff4::Template &t, unsigned int id, unsigned int type)
 {
     t.AddField(id, Gff4::FieldType(type));
 }
@@ -753,15 +753,15 @@ struct CreatureIdIterator
 {
     const void *container;
     unsigned int *ptr;
-    __forceinline CreatureIdIterator(unsigned int *p, const void *v) : ptr(p), container(v)
+    inline CreatureIdIterator(unsigned int *p, const void *v) : ptr(p), container(v)
     {
     }
-    __forceinline CreatureIdIterator &operator+=(int n)
+    inline CreatureIdIterator &operator+=(int n)
     {
         ptr += n;
         return *this;
     }
-    __forceinline CreatureIdIterator operator+(int n) const
+    inline CreatureIdIterator operator+(int n) const
     {
         CreatureIdIterator t = *this;
         return t += n;
@@ -770,7 +770,7 @@ struct CreatureIdIterator
 
 } // namespace
 
-static __forceinline unsigned int &CreatureIdAt(ECBase::ECDynArray<unsigned int> *v, unsigned int i)
+static inline unsigned int &CreatureIdAt(ECBase::ECDynArray<unsigned int> *v, unsigned int i)
 {
     if (i < v->InlineSize())
     {

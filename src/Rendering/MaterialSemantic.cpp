@@ -123,7 +123,7 @@ extern "C" void __cdecl _invalid_parameter_noinfo();
 // the exe calls push_back out of line (0x0049D170, one folded body for 4-byte
 // elements)
 
-__forceinline bool validateMaterial(Graphics::Material *m)
+inline bool validateMaterial(Graphics::Material *m)
 {
     int count = m->semantics.size();
     if (count == 0)
@@ -338,7 +338,7 @@ int Graphics::MaterialSemantic::s_nextNameId;
 
 WStringMap<int> Graphics::MaterialSemantic::s_idsByName(-1);
 
-__forceinline wchar_t ResourceNameCharAt(const ECBase::ECString &name, unsigned i)
+inline wchar_t ResourceNameCharAt(const ECBase::ECString &name, unsigned i)
 {
     if (i <= name.GetLength())
         return name.textref()[i];

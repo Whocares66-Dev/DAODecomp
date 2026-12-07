@@ -18,14 +18,14 @@ static __forceinline void SetBlankAnimation(MovementAnimController *self, int an
     self->data.animBase->SetCurrentAnimation(animId, 1.0f, blend, 0.0f, (void *)&name, (void *)&treeName, true);
 }
 
-static __forceinline void SetBlankAnimation(MovementAnimController *self, int animId, const ECBase::ECString &name,
+static inline void SetBlankAnimation(MovementAnimController *self, int animId, const ECBase::ECString &name,
                                             const ECBase::ECString &treeName)
 {
     self->data.animBase->SetCurrentAnimation(animId, 1.0f, self->data.blend, 0.0f, (void *)&name, (void *)&treeName,
                                              true);
 }
 
-__forceinline bool TestFlag(unsigned flags, unsigned bit)
+inline bool TestFlag(unsigned flags, unsigned bit)
 {
     return ((flags >> bit) & 1) ? true : false;
 }
@@ -40,7 +40,7 @@ struct F7
 class WideLocalString : public ECBase::ECString
 {
   public:
-    __forceinline WideLocalString(const wchar_t *text) : ECBase::ECString(text)
+    inline WideLocalString(const wchar_t *text) : ECBase::ECString(text)
     {
     }
 };
@@ -936,7 +936,7 @@ struct StringArrayWords
     ECBase::ECString *last;
 };
 
-static __forceinline int StringArrayWordSize(StringArrayWords *w)
+static inline int StringArrayWordSize(StringArrayWords *w)
 {
     ECBase::ECString *f = w->first;
     if (f == 0)

@@ -19,7 +19,7 @@
 
 void operator delete(void *) throw();
 
-__forceinline void AddScene(std::vector<unsigned int> &v, const unsigned int &value, NxScene *sdk,
+inline void AddScene(std::vector<unsigned int> &v, const unsigned int &value, NxScene *sdk,
                             Physics::PhysicsScene *scene)
 {
     sdk->userData = scene;

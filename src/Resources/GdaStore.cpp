@@ -246,7 +246,7 @@ C2DASource *GdaStore::FindTableByName(ECBase::ECString *name)
     return 0;
 }
 
-static __forceinline bool CallListNames(void *names, const ECBase::ECString &name, const ECBase::ECString &type,
+static inline bool CallListNames(void *names, const ECBase::ECString &name, const ECBase::ECString &type,
                                         void *loaded, const ECBase::ECString &filter)
 {
     return ECResMan::Manager()->ListNames(names, const_cast<ECBase::ECString *>(&name),
@@ -370,7 +370,7 @@ void TwoDimArrayCache::Entry::Reset()
     referenceCount = 0;
 }
 
-template <class T> static __forceinline typename std::list<T>::size_type CallListSize(const std::list<T> *v)
+template <class T> static inline typename std::list<T>::size_type CallListSize(const std::list<T> *v)
 {
     __pragma(inline_depth(0)) typename std::list<T>::size_type n = v->size();
     __pragma(inline_depth(255)) return n;

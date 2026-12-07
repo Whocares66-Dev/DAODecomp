@@ -93,19 +93,19 @@ struct InventoryFlagGuard
 
 // The public handle exposes only the destructor slot; traversal goes through
 // the implementation interface.
-__forceinline bool IteratorValid(const ItemIteratorHandle &it)
+inline bool IteratorValid(const ItemIteratorHandle &it)
 {
     ItemIteratorImpl *handle = reinterpret_cast<ItemIteratorImpl *>(it.handle);
     return handle && handle->IsValidBool();
 }
 
-__forceinline CCItem *IteratorCurrent(const ItemIteratorHandle &it)
+inline CCItem *IteratorCurrent(const ItemIteratorHandle &it)
 {
     ItemIteratorImpl *handle = reinterpret_cast<ItemIteratorImpl *>(it.handle);
     return handle ? handle->Current() : 0;
 }
 
-__forceinline void IteratorNext(const ItemIteratorHandle &it)
+inline void IteratorNext(const ItemIteratorHandle &it)
 {
     ItemIteratorImpl *handle = reinterpret_cast<ItemIteratorImpl *>(it.handle);
     if (handle)
@@ -142,7 +142,7 @@ __forceinline void AppendList(ECBase::ECDynArray<unsigned int> &vec, unsigned in
     }
 }
 
-__forceinline unsigned int ReadDword(Gff4::BlockRef *block, unsigned int id, unsigned int value)
+inline unsigned int ReadDword(Gff4::BlockRef *block, unsigned int id, unsigned int value)
 {
     return block->GetRawDword(id, &value);
 }
@@ -171,7 +171,7 @@ __forceinline void Append(ECBase::ECDynArray<unsigned int> &vec, const unsigned 
 
 } // namespace
 
-__forceinline void AppendItem(ECBase::ECDynArray<CCItem *> &vec, CCItem *const &value)
+inline void AppendItem(ECBase::ECDynArray<CCItem *> &vec, CCItem *const &value)
 {
     unsigned int size = vec.RawFirst() == 0 ? 0 : vec.RawLast() - vec.RawFirst();
     unsigned int cap = vec.RawFirst() == 0 ? 0 : vec.capacity();
@@ -198,7 +198,7 @@ __forceinline void AppendItem(ECBase::ECDynArray<CCItem *> &vec, CCItem *const &
 #include "Gff4/Template.h"
 #include "ListItemLocation.h"
 
-static __forceinline void AddField(Gff4::Template *builder, unsigned int id, unsigned int value)
+static inline void AddField(Gff4::Template *builder, unsigned int id, unsigned int value)
 {
     builder->AddField(id, Gff4::FieldType(value));
 }

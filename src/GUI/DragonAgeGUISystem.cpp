@@ -249,7 +249,7 @@ enum AIEventKind
 
 bool __fastcall OpenWebPage(OnlineFeatures *self, ECBase::ECString url); // 0x004796B0
 
-__forceinline void SendOnlineTelemetryLiteral(int a, int b, const ECBase::ECString &s, int d)
+inline void SendOnlineTelemetryLiteral(int a, int b, const ECBase::ECString &s, int d)
 {
     EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(a, b, const_cast<ECBase::ECString *>(&s), d);
 }
@@ -257,7 +257,7 @@ __forceinline void SendOnlineTelemetryLiteral(int a, int b, const ECBase::ECStri
 struct InventoryMessage
 {
     GUI::ShowInventoryGUIMessage message;
-    __forceinline InventoryMessage(int container, bool show)
+    inline InventoryMessage(int container, bool show)
     {
         message.showContainer = true;
         message.containerId = container;
@@ -318,7 +318,7 @@ class Archive
 
 namespace
 {
-__forceinline void RegisterMember(SmartData::IAttribute *attributes, const ECBase::ECString &name, void *member)
+inline void RegisterMember(SmartData::IAttribute *attributes, const ECBase::ECString &name, void *member)
 {
     const unsigned int key = Crc32Wide(name.c_str(), name.size());
     attributes->AddMember(key, member);
@@ -3768,7 +3768,7 @@ void GUI::DragonAgeGUISystem::SelectAdjacentCharacter(int direction)
 // src/GUI/0x0060F130_GUI_DragonAgeGUISystem_RegisterHandler_InvokeCallbackMessage.cpp
 // FUNCTION: 0x0060F0D0 ECBase::ECDynArray<int >::Back
 
-static __forceinline void PopBackInline(ECBase::ECDynArray<int> &arr)
+static inline void PopBackInline(ECBase::ECDynArray<int> &arr)
 {
     if (arr.InlineSize() != 0)
     {
@@ -3923,7 +3923,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::StopDraggingMessage &me
     return true;
 }
 
-__forceinline void *StopDraggingType()
+inline void *StopDraggingType()
 {
     typedef struct GUI::StopDraggingMessage::GetType TypeGuard;
     if ((TypeGuard::s_guard & 1) == 0)
@@ -3992,11 +3992,11 @@ namespace
 {
 template <class T> struct PointerArrayAccess
 {
-    static __forceinline bool IsValid(T *v, int i)
+    static inline bool IsValid(T *v, int i)
     {
         return i >= 0 && i < SmartData::IndexedPointerObjectTraits<T>::Count(v);
     }
-    static __forceinline void *Get(T *v, unsigned int i)
+    static inline void *Get(T *v, unsigned int i)
     {
         return SmartData::IndexedPointerObjectTraits<T>::GetAt(v, i);
     }
@@ -4004,11 +4004,11 @@ template <class T> struct PointerArrayAccess
 
 template <class E> struct PointerArrayAccess<ECBase::ECDynArray<E> >
 {
-    static __forceinline bool IsValid(ECBase::ECDynArray<E> *v, int i)
+    static inline bool IsValid(ECBase::ECDynArray<E> *v, int i)
     {
         return i >= 0 && i < (int)v->size();
     }
-    static __forceinline void *Get(ECBase::ECDynArray<E> *v, unsigned int i)
+    static inline void *Get(ECBase::ECDynArray<E> *v, unsigned int i)
     {
         E *p = v->GetOrDefault(i);
         if (*p != 0)
@@ -4629,7 +4629,7 @@ BindingTextRegistry *GetBindingTextRegistry();
 void __cdecl RegisterMessageName(int typeId, const ECBase::ECString &name);
 
 } // namespace Messages
-static __forceinline Messages::ClassInfo *InlineInvokeCallbackGetType()
+static inline Messages::ClassInfo *InlineInvokeCallbackGetType()
 {
     if ((GUI::InvokeCallbackMessage::GetType::s_guard & 1) == 0)
     {

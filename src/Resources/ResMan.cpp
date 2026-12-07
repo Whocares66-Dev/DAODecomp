@@ -76,7 +76,7 @@ typedef stdext::_Hmap_traits<ECBase::ECString, ECResMan::RimEntry, RimTable::key
                              false>
     RimTableTraits;
 
-template <> __forceinline RimTableTraits::_Hmap_traits(const key_compare &) : comp()
+template <> inline RimTableTraits::_Hmap_traits(const key_compare &) : comp()
 {
 }
 
@@ -85,7 +85,7 @@ typedef stdext::_Hmap_traits<ECBase::ECString, Core::ListQueue<ECResMan::Resourc
                              SourceQueueTable::key_compare, SourceQueueTable::allocator_type, false>
     SourceQueueTraits;
 
-template <> __forceinline SourceQueueTraits::_Hmap_traits(const key_compare &) : comp()
+template <> inline SourceQueueTraits::_Hmap_traits(const key_compare &) : comp()
 {
 }
 
@@ -852,7 +852,7 @@ struct ResManCursorSlot
     ECBase::ECList<ECResMan::ResourceSource *>::Cursor *slot;
 };
 
-static __forceinline void *operator new(size_t, ResManCursorSlot dst)
+static inline void *operator new(size_t, ResManCursorSlot dst)
 {
     return dst.slot;
 }
@@ -992,7 +992,7 @@ bool ECResMan::ResMan::ReleaseSource(const ECBase::ECString &name)
 
 template __forceinline RimTable::value_type &RimTable::iterator::operator*() const;
 
-template __forceinline const RimTable::value_type &RimTable::const_iterator::operator*() const;
+template inline const RimTable::value_type &RimTable::const_iterator::operator*() const;
 
 // FUNCTION: 0x004C8190
 bool ECResMan::ResMan::FinishRimLoad(void *source, int a, int b)

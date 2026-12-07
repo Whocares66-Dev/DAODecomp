@@ -44,7 +44,7 @@ inline Messages::Private::MessageHandler::MessageHandler()
 {
 }
 
-template <class T> static __forceinline void RegisterMessageText(const ECBase::ECString &name)
+template <class T> static inline void RegisterMessageText(const ECBase::ECString &name)
 {
     MessageFactoryRegistry::Get()->RegisterText<T>(name);
 }
@@ -70,7 +70,7 @@ static __forceinline void SendTelemetry()
     EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x4c415554, &zero, 0);
 }
 
-static __forceinline void ClearCreature(const ECBase::ECString &name)
+static inline void ClearCreature(const ECBase::ECString &name)
 {
     SmartData::TokenManager *tokens = SmartData::TokenManager::Get();
     tokens->ClearObject(tokens->tokens.GetMemberId(const_cast<ECBase::ECString *>(&name)));

@@ -15,12 +15,12 @@
 #include "Math/SineFade.h"
 #include "Math/Math.h"
 
-__forceinline void Multiply(volatile float &out, const volatile float &a, float b)
+inline void Multiply(volatile float &out, const volatile float &a, float b)
 {
     out = a * b;
 }
 
-__forceinline void *operator new(unsigned int, Math::Vector4f *storage)
+inline void *operator new(unsigned int, Math::Vector4f *storage)
 {
     return storage;
 }

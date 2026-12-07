@@ -3,13 +3,13 @@
 #include "AnimBase.h"
 #include "LookAt.h"
 
-__forceinline void *operator new(unsigned int, Quaternion *p)
+inline void *operator new(unsigned int, Quaternion *p)
 {
     return p;
 }
 
 
-static __forceinline bool HasClip(PartLookAtController &part, const ECBase::ECString &name)
+static inline bool HasClip(PartLookAtController &part, const ECBase::ECString &name)
 {
     return part.host->HasAnimationById(static_cast<const LookAt::PartConfig *>(part.settings)->centreRow,
                                        const_cast<ECBase::ECString *>(&name));
@@ -22,12 +22,12 @@ float PartLookAtController::NormalizedToClipTime(float u)
     return sweepLength * u + 0.033333335071802139;
 }
 
-static __forceinline const LookAt::PartConfig *PartConfigFor(PartLookAtController *p)
+static inline const LookAt::PartConfig *PartConfigFor(PartLookAtController *p)
 {
     return static_cast<const LookAt::PartConfig *>(p->settings);
 }
 
-static __forceinline void AssignIdentity(Quaternion &rotation)
+static inline void AssignIdentity(Quaternion &rotation)
 {
     const Math::VectorUA4f *identity = Math::VectorUA4f::UnitW();
     rotation.x = identity->x;

@@ -31,25 +31,25 @@ namespace Angle
 float Wrap(float angle, float lo, float hi);
 }
 
-static __forceinline void SetVector3(Vector3 &v, float a, float b, float c)
+static inline void SetVector3(Vector3 &v, float a, float b, float c)
 {
     v.x = a;
     v.y = b;
     v.z = c;
 }
 
-static __forceinline Pathfinding::World *GetWorld(MovementPath *path)
+static inline Pathfinding::World *GetWorld(MovementPath *path)
 {
     return path->world;
 }
 
-static __forceinline float DotPairUpdateSpeed(const Math::Vector4f *a, const Math::Vector4f *b)
+static inline float DotPairUpdateSpeed(const Math::Vector4f *a, const Math::Vector4f *b)
 {
     float x = b->x;
     return a->y * b->y + x * a->x + a->z * b->z;
 }
 
-static __forceinline float DotPairFacing(const Math::Vector4f *a, const Math::Vector4f *b)
+static inline float DotPairFacing(const Math::Vector4f *a, const Math::Vector4f *b)
 {
     return a->y * b->y + a->x * b->x + a->z * b->z;
 }
@@ -633,7 +633,7 @@ bool MovementController::AdvanceWaypoint()
     return result;
 }
 
-static __forceinline float Distance2DInline(const Math::Vector4f &a, const Math::Vector4f &b)
+static inline float Distance2DInline(const Math::Vector4f &a, const Math::Vector4f &b)
 {
     __m128 d = _mm_sub_ps(a.v, b.v);
     float zero = 0.0f;
@@ -660,7 +660,7 @@ float MovementController::DistanceToEnd(MovementUpdate *frame)
 
 typedef Math::Vector4f Vec;
 
-static __forceinline void ScaleXYZ(Vec *result, const Vec *vector, float scale)
+static inline void ScaleXYZ(Vec *result, const Vec *vector, float scale)
 {
     result->x = scale * vector->x;
     result->y = vector->y * scale;

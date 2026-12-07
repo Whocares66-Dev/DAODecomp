@@ -38,11 +38,11 @@ template __declspec(noinline) void std::vector<GraphicsStructures::VertexElemEnt
 struct LiteralWString
 {
     unsigned storage[sizeof(ECBase::ECString) / sizeof(unsigned)];
-    __forceinline LiteralWString(const wchar_t *s)
+    inline LiteralWString(const wchar_t *s)
     {
         ((ECBase::ECString *)storage)->ECBase::ECString::ECString(s);
     }
-    __forceinline ~LiteralWString()
+    inline ~LiteralWString()
     {
         ((ECBase::ECString *)storage)->ECBase::ECString::~ECString();
     }

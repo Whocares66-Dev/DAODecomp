@@ -84,12 +84,12 @@ template __declspec(noinline) bool std::vector<char *>::empty() const;
 typedef ECBase::ECDynArray<Renderer::FrameBufferStage *> StageArray;
 
 // The vector's size and checked start as the exe's inline code computes them.
-static __forceinline unsigned StageCount(StageArray &v)
+static inline unsigned StageCount(StageArray &v)
 {
     return v.RawFirst() == 0 ? 0 : v.RawLast() - v.RawFirst();
 }
 
-static __forceinline Renderer::FrameBufferStage **StageData(StageArray &v, unsigned i)
+static inline Renderer::FrameBufferStage **StageData(StageArray &v, unsigned i)
 {
     Renderer::FrameBufferStage **begin = v.RawFirst();
     if (begin != 0 && i < StageCount(v))
@@ -121,7 +121,7 @@ Graphics::VertexStreamMask *Graphics::MaterialPass::GetVertexStreamMask()
     return &vertexStreamMask;
 }
 
-static __forceinline const ECBase::ECString &AsECString(const std::wstring &name)
+static inline const ECBase::ECString &AsECString(const std::wstring &name)
 {
     return reinterpret_cast<const ECBase::ECString &>(name);
 }
@@ -1174,18 +1174,18 @@ bool Graphics::MaterialEffectPass::AddAllStages()
     return false;
 }
 
-static __forceinline int DeviceShaderHandle(void *shader)
+static inline int DeviceShaderHandle(void *shader)
 {
     return reinterpret_cast<int>(shader);
 }
 
-static __forceinline bool IsShaderValid(Graphics::MaterialShader *shader)
+static inline bool IsShaderValid(Graphics::MaterialShader *shader)
 {
     return reinterpret_cast<Renderer::FrameBufferResource *>(shader)->IsValid();
 }
 
 template <class T>
-static __forceinline void AssignShader(Multithreading::SynchSafePointer<T> &dst,
+static inline void AssignShader(Multithreading::SynchSafePointer<T> &dst,
                                        const Multithreading::SynchSafePointer<Graphics::MaterialShader> &src)
 {
     reinterpret_cast<Multithreading::SynchSafePointer<Graphics::MaterialShader> &>(dst) = src;

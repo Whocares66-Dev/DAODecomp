@@ -38,45 +38,45 @@ static __forceinline const Vector3 &Negate(Math::Vector4f &out, const Vector3 &v
     return reinterpret_cast<const Vector3 &>(out);
 }
 
-static __forceinline Vector3 &AsVector3(__m128 &v);
+static inline Vector3 &AsVector3(__m128 &v);
 
-static __forceinline const Vector3 &AsVector3(const __m128 &v)
+static inline const Vector3 &AsVector3(const __m128 &v)
 {
     return reinterpret_cast<const Vector3 &>(v);
 }
 
-static __forceinline const Vector3f &AsVector3f(const Math::Vector4f &v)
+static inline const Vector3f &AsVector3f(const Math::Vector4f &v)
 {
     return reinterpret_cast<const Vector3f &>(v);
 }
 
-static __forceinline void ScaleXYZ(Vector3f &scaled, const Math::Vector4f &v, float scale)
+static inline void ScaleXYZ(Vector3f &scaled, const Math::Vector4f &v, float scale)
 {
     scaled.x = v.x * scale;
     scaled.y = v.y * scale;
     scaled.z = v.z * scale;
 }
 
-static __forceinline float FastInvSqrt(const float &x)
+static inline float FastInvSqrt(const float &x)
 {
     float r;
     _mm_store_ss(&r, _mm_rsqrt_ss(_mm_load_ss(&x)));
     return r;
 }
 
-static __forceinline float FastRcp(const float &x)
+static inline float FastRcp(const float &x)
 {
     float r;
     _mm_store_ss(&r, _mm_rcp_ss(_mm_load_ss(&x)));
     return r;
 }
 
-static __forceinline float Len2(Vector3 v)
+static inline float Len2(Vector3 v)
 {
     return v.y * v.y + v.x * v.x + v.z * v.z;
 }
 
-__forceinline void Multiply(volatile float &out, const volatile float &a, float b)
+inline void Multiply(volatile float &out, const volatile float &a, float b)
 {
     out = a * b;
 }
@@ -445,17 +445,17 @@ done:
 
 #pragma inline_depth()
 
-static __forceinline Vector3 *VectorOutput(Math::Vector4f &v)
+static inline Vector3 *VectorOutput(Math::Vector4f &v)
 {
     return &AsVector3(v.v);
 }
 
-static __forceinline const __m128 &AsSimd(const Vector3 *v)
+static inline const __m128 &AsSimd(const Vector3 *v)
 {
     return *reinterpret_cast<const __m128 *>(v);
 }
 
-static __forceinline bool AlignParticleAxes(GraphicsStructures::SpriteParticle &p,
+static inline bool AlignParticleAxes(GraphicsStructures::SpriteParticle &p,
                                             const GraphicsStructures::EmitterUpdateContext &context, Vector3 &direction,
                                             __m128 *axis, float dt, Math::Vector4f &basis,
                                             Math::Vector4f &spinAxesRight, Math::Vector4f &spinAxesUp,

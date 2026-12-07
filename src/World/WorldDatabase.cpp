@@ -515,7 +515,7 @@ bool WorldDatabase::GetObjectIds(std::vector<unsigned int> &outIds)
     return true;
 }
 
-static __forceinline void AddFieldInline(Gff4::Template &t, unsigned int id, unsigned int v)
+static inline void AddFieldInline(Gff4::Template &t, unsigned int id, unsigned int v)
 {
     t.AddField(id, Gff4::FieldType(v));
 }

@@ -150,7 +150,7 @@ extern float g_fogOverrideCap;
 
 extern float g_fogOverrideZenith;
 
-__forceinline float *ConstAt0(std::vector<Math::Float4> &v)
+inline float *ConstAt0(std::vector<Math::Float4> &v)
 {
     ECBase::ECDynArray<Math::Float4> &a = static_cast<ECBase::ECDynArray<Math::Float4> &>(v);
     if (a.RawFirst() == 0 || a.RawLast() - a.RawFirst() == 0)
@@ -160,14 +160,14 @@ __forceinline float *ConstAt0(std::vector<Math::Float4> &v)
     return (float *)a.RawFirst();
 }
 
-__forceinline float *ConstAt1(std::vector<Math::Float4> &v)
+inline float *ConstAt1(std::vector<Math::Float4> &v)
 {
     ECBase::ECDynArray<Math::Float4> &a = static_cast<ECBase::ECDynArray<Math::Float4> &>(v);
     unsigned n = a.RawFirst() == 0 ? 0 : a.RawLast() - a.RawFirst();
     return n > 1 ? (float *)(a.RawFirst() + 1) : (float *)&ECBase::ECDynArray<Math::VectorUA4f>::s_default;
 }
 
-__forceinline Math::Float4 *Data(std::vector<Math::Float4> &v)
+inline Math::Float4 *Data(std::vector<Math::Float4> &v)
 {
     ECBase::ECDynArray<Math::Float4> &a = static_cast<ECBase::ECDynArray<Math::Float4> &>(v);
     unsigned n = a.RawFirst() == 0 ? 0 : a.RawLast() - a.RawFirst();
@@ -757,7 +757,7 @@ inline bool Multithreading::SynchSafePointerListBase::IsUnreferenced() const
     return false;
 }
 
-static __forceinline Graphics::MaterialStateMap &AssignSamplerIndices(Graphics::MaterialStateMap &dest,
+static inline Graphics::MaterialStateMap &AssignSamplerIndices(Graphics::MaterialStateMap &dest,
                                                                       const Graphics::MaterialStateMap &source)
 {
     if (&dest != &source)
@@ -912,7 +912,7 @@ inline __declspec(noinline) ECBase::ECDynArray<Graphics::MaterialSamplerState>::
     }
 }
 
-__forceinline wchar_t ResourceNameCharAt(const ECBase::ECString &name, unsigned i)
+inline wchar_t ResourceNameCharAt(const ECBase::ECString &name, unsigned i)
 {
     if (i <= name.GetLength())
         return name.textref()[i];

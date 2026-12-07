@@ -92,7 +92,7 @@ void __cdecl SwapMatrix4x4fArray(void *data, int count);
 
 } // namespace Gff4
 
-static __forceinline void AddFieldInline(Gff4::Template &t, unsigned int id, unsigned int value)
+static inline void AddFieldInline(Gff4::Template &t, unsigned int id, unsigned int value)
 {
     t.AddField(id, Gff4::FieldType(value));
 }

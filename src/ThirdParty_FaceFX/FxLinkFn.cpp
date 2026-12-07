@@ -21,7 +21,7 @@ namespace OC3Ent
 namespace Face
 {
 
-static __forceinline unsigned int *AllocateWordStorage(unsigned length)
+static inline unsigned int *AllocateWordStorage(unsigned length)
 {
     if (length == 0)
         return 0;
@@ -35,7 +35,7 @@ template <> __forceinline FxArray<unsigned int>::FxArray(unsigned length)
     count = 0;
 }
 
-template <> __forceinline FxArray<unsigned int>::~FxArray()
+template <> inline FxArray<unsigned int>::~FxArray()
 {
     FxFree(data, capacity * sizeof(*data));
     data = 0;
@@ -51,7 +51,7 @@ template <> __forceinline FxArray<float>::FxArray(const unsigned int &reserve, R
     count = 0;
 }
 
-template <> __forceinline FxArray<float>::~FxArray()
+template <> inline FxArray<float>::~FxArray()
 {
     FxFree(data, capacity * sizeof(*data));
     data = 0;
@@ -59,7 +59,7 @@ template <> __forceinline FxArray<float>::~FxArray()
     capacity = 0;
 }
 
-template <> __forceinline FxArray<FxLinkFn::Param>::FxArray(const unsigned int &reserve, ReserveStorage)
+template <> inline FxArray<FxLinkFn::Param>::FxArray(const unsigned int &reserve, ReserveStorage)
 {
     if (reserve == 0)
         data = 0;
@@ -69,7 +69,7 @@ template <> __forceinline FxArray<FxLinkFn::Param>::FxArray(const unsigned int &
     count = 0;
 }
 
-template <class T> static __forceinline void FxConstruct(T *where)
+template <class T> static inline void FxConstruct(T *where)
 {
     new (where) T(0u);
 }
@@ -81,7 +81,7 @@ static FxObject *ReturnNullObject()
 
 FxLinkFn *FindLinkFunction(const FxName &name);
 
-template <> __forceinline FxArray<FxLinkFn *>::~FxArray()
+template <> inline FxArray<FxLinkFn *>::~FxArray()
 {
     FxFree(data, capacity * sizeof(FxLinkFn *));
     data = 0;
@@ -93,14 +93,14 @@ typedef OC3Ent::Face::FxArray<FxLinkFn *> FxLinkFnArray;
 
 FxLinkFnArray *g_fxLinkFnRegistry;
 
-template <class T> __forceinline void FxSwapVal(T &a, T &b)
+template <class T> inline void FxSwapVal(T &a, T &b)
 {
     T tmp = a;
     a = b;
     b = tmp;
 }
 
-template <class T> __forceinline void FxClearArray(OC3Ent::Face::FxArray<T> &arr)
+template <class T> inline void FxClearArray(OC3Ent::Face::FxArray<T> &arr)
 {
     OC3Ent::Face::FxArray<T> empty;
     empty.data = 0;
@@ -111,7 +111,7 @@ template <class T> __forceinline void FxClearArray(OC3Ent::Face::FxArray<T> &arr
     FxSwapVal(arr.count, empty.count);
 }
 
-template <class T> __forceinline void FxDestroy(T *p)
+template <class T> inline void FxDestroy(T *p)
 {
     if (p)
         p->~T();
@@ -149,7 +149,7 @@ FxClass *CreateFxConstantLinkFnClass();
 FxClass *CreateFxCorrectiveLinkFnClass();
 FxClass *CreateFxClampedLinearLinkFnClass();
 
-static __forceinline void RegisterLinkFunction(FxLinkFn *p)
+static inline void RegisterLinkFunction(FxLinkFn *p)
 {
     if (p)
     {

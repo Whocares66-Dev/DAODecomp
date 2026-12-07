@@ -1164,13 +1164,13 @@ CTlkTable *g_tlkTable;
 
 extern const bool DAT_00AF1110;
 
-static __forceinline void GetText(CTlkTable *table, int id, ECBase::ECString *out)
+static inline void GetText(CTlkTable *table, int id, ECBase::ECString *out)
 {
     table->tlkFlag = DAT_00AF1110;
     table->GetString(id, out, 0);
 }
 
-__forceinline ECBase::ECString LookupText(int id)
+inline ECBase::ECString LookupText(int id)
 {
     ECBase::ECString tmp;
     g_tlkTable->tlkFlag = DAT_00AF1110;
@@ -1196,7 +1196,7 @@ namespace ScriptType = Scripting::ScriptType;
 
 namespace VMError = Scripting::VMError;
 
-template <class T> static __forceinline ScriptVariableTable *GetVariables(T *object, ScriptVariableTable T::*member)
+template <class T> static inline ScriptVariableTable *GetVariables(T *object, ScriptVariableTable T::*member)
 {
     return &(object->*member);
 }
@@ -1257,7 +1257,7 @@ extern CRules *g_rules;
 
 extern const bool DAT_00AF1111;
 
-static __forceinline void SetTlkFlagAndGet(CTlkTable *t, unsigned char flag, int id, ECBase::ECString *out)
+static inline void SetTlkFlagAndGet(CTlkTable *t, unsigned char flag, int id, ECBase::ECString *out)
 {
     t->tlkFlag = flag;
     t->GetString(id, out, 0);
@@ -1296,12 +1296,12 @@ extern const unsigned char DAT_00B59403;
 
 extern const int g_invalidTeamId;
 
-__forceinline ScriptVariableTable *TableAt(int base, int offset)
+inline ScriptVariableTable *TableAt(int base, int offset)
 {
     return (ScriptVariableTable *)(base + offset);
 }
 
-static __forceinline ResRef CopyResRef(const void *p)
+static inline ResRef CopyResRef(const void *p)
 {
     return *static_cast<const ResRef *>(p);
 }
@@ -1325,11 +1325,11 @@ int __stdcall GetCreatureProperty(float *value);
 class InventoryFlagsGuard
 {
   public:
-    __forceinline InventoryFlagsGuard(unsigned int bits) : saved(g_inventoryFlags)
+    inline InventoryFlagsGuard(unsigned int bits) : saved(g_inventoryFlags)
     {
         g_inventoryFlags |= bits;
     }
-    __forceinline ~InventoryFlagsGuard()
+    inline ~InventoryFlagsGuard()
     {
         g_inventoryFlags = saved;
     }
@@ -1338,7 +1338,7 @@ class InventoryFlagsGuard
     unsigned int saved;
 };
 
-static __forceinline unsigned int ReadObjectId(const volatile int &id)
+static inline unsigned int ReadObjectId(const volatile int &id)
 {
     return id;
 }
@@ -1404,13 +1404,13 @@ static __forceinline bool TryGetCreatureProperty(CCCreature *creature, int prope
 
 extern ECBase::ECString g_partyPickerName;
 
-static __forceinline void ReplaceEffectResourceSuffix(ECBase::ECString &resource, const ECBase::ECString &suffix,
+static inline void ReplaceEffectResourceSuffix(ECBase::ECString &resource, const ECBase::ECString &suffix,
                                                       const ECBase::ECString &replacement)
 {
     resource.ReplaceFirst(const_cast<ECBase::ECString *>(&suffix), const_cast<ECBase::ECString *>(&replacement), 0);
 }
 
-static __forceinline const ECBase::ECString &NamedCreatureTag(const ECBase::ECString &tag)
+static inline const ECBase::ECString &NamedCreatureTag(const ECBase::ECString &tag)
 {
     return tag;
 }
@@ -1471,7 +1471,7 @@ unsigned int MaskToSlot(unsigned int mask);
 
 }
 
-static __forceinline Messages::MessageReceiver *GuiSystemOf(CClientExoApp *app)
+static inline Messages::MessageReceiver *GuiSystemOf(CClientExoApp *app)
 {
     return app->guiSystem;
 }
@@ -1481,7 +1481,7 @@ static __forceinline Messages::MessageReceiver *GuiSystemOf(CClientExoApp *app)
 
 namespace ECBase
 {
-template <> __forceinline void ECDynArrayResizeDefault(std::vector<unsigned short> &v, unsigned int n)
+template <> inline void ECDynArrayResizeDefault(std::vector<unsigned short> &v, unsigned int n)
 {
     v.resize(n);
 }
@@ -1490,25 +1490,25 @@ template <> __forceinline void ECDynArrayResizeDefault(std::vector<unsigned shor
 
 extern const double DAT_00ADE210;
 
-static __forceinline void AddSaveField(Gff4::Template *saveTemplate, unsigned int id)
+static inline void AddSaveField(Gff4::Template *saveTemplate, unsigned int id)
 {
     saveTemplate->AddField(id, Gff4::FieldType(0xa000ffff));
 }
 
 // The out-of-line element accessor (ECDynArray<CreatureProperty*>::At
 // 0x00642E20), dereferenced.
-static __forceinline CreatureProperty *PropertyAt(ECBase::ECDynArray<CreatureProperty *> &properties,
+static inline CreatureProperty *PropertyAt(ECBase::ECDynArray<CreatureProperty *> &properties,
                                                   unsigned int index)
 {
     return *static_cast<CreatureProperty **>(properties.At(index));
 }
 
-static __forceinline int StackPushString(const ECBase::ECString &s)
+static inline int StackPushString(const ECBase::ECString &s)
 {
     return g_pVirtualMachine->StackPushString(const_cast<ECBase::ECString *>(&s));
 }
 
-static __forceinline const Vector3 *AsConstVector3(const Math::Vector4f *v)
+static inline const Vector3 *AsConstVector3(const Math::Vector4f *v)
 {
     return reinterpret_cast<const Vector3 *>(v);
 }
@@ -1567,7 +1567,7 @@ template __declspec(noinline) __declspec(noalias) std::pair<std::list<Command *>
 
 
 
-static __forceinline Command *&ReadCurrentCommand(Core::ListQueue<Command *> &queue,
+static inline Command *&ReadCurrentCommand(Core::ListQueue<Command *> &queue,
                                                   const ECBase::ECList<Command *>::Cursor *__restrict position)
 {
     if (position->second)
@@ -1577,7 +1577,7 @@ static __forceinline Command *&ReadCurrentCommand(Core::ListQueue<Command *> &qu
     return queue.defaultValue;
 }
 
-template <class T> __forceinline void DeleteAndClear(T *&ptr)
+template <class T> inline void DeleteAndClear(T *&ptr)
 {
     if (ptr)
     {
@@ -1596,7 +1596,7 @@ inline __declspec(noinline) std::vector<int>::iterator std::vector<int>::insert(
     return (begin() + _Off);
 }
 
-__forceinline int MaxInt(int a, int b)
+inline int MaxInt(int a, int b)
 {
     return a < b ? b : a;
 }
@@ -1615,7 +1615,7 @@ extern const unsigned char DAT_00B59402;
 
 extern const unsigned int DAT_00AF0468;
 
-template <class T> static __forceinline T &DynArrayGetNoCheck(ECBase::ECDynArray<T> &arr, unsigned int i)
+template <class T> static inline T &DynArrayGetNoCheck(ECBase::ECDynArray<T> &arr, unsigned int i)
 {
     if (i < arr.InlineSize())
     {
@@ -1625,19 +1625,19 @@ template <class T> static __forceinline T &DynArrayGetNoCheck(ECBase::ECDynArray
     return ECBase::ECDynArray<T>::s_default;
 }
 
-template <class T> static __forceinline bool DynArrayIsValid(const ECBase::ECDynArray<T> &arr, unsigned int i)
+template <class T> static inline bool DynArrayIsValid(const ECBase::ECDynArray<T> &arr, unsigned int i)
 {
     return arr.RawFirst() != 0 && i < arr.InlineSize();
 }
 
-template <class T> static __forceinline unsigned VolatileDynSize(volatile ECBase::ECDynArray<T> *arr)
+template <class T> static inline unsigned VolatileDynSize(volatile ECBase::ECDynArray<T> *arr)
 {
     ECBase::ECDynArray<T> *nc = const_cast<ECBase::ECDynArray<T> *>(arr);
     T *p = *static_cast<T *volatile *>(&nc->RawFirstRef());
     return p ? (unsigned)(*static_cast<T *volatile *>(&nc->RawLastRef()) - p) : 0;
 }
 
-template <class T> static __forceinline T &VolatileDynAt(volatile ECBase::ECDynArray<T> *arr, unsigned index)
+template <class T> static inline T &VolatileDynAt(volatile ECBase::ECDynArray<T> *arr, unsigned index)
 {
     if (index < VolatileDynSize(arr))
         return const_cast<ECBase::ECDynArray<T> *>(arr)->RawFirst()[index];
@@ -1655,7 +1655,7 @@ struct SmallImage
 
 Messages::ClassInfo GUI::InvokeCallbackMessage::s_classInfo = {-1, 0};
 
-static __forceinline ScriptVariableTable *GetVariables(CCObject *object, ScriptVariableTable CCObject::*member)
+static inline ScriptVariableTable *GetVariables(CCObject *object, ScriptVariableTable CCObject::*member)
 {
     return &(object->*member);
 }
@@ -1672,7 +1672,7 @@ inline void *operator new(size_t, CraftingMessageScope *storage) throw()
 class CraftingMessageScope
 {
   public:
-    __forceinline ShowCraftingGUIMessage *get()
+    inline ShowCraftingGUIMessage *get()
     {
         return reinterpret_cast<ShowCraftingGUIMessage *>(storage);
     }
@@ -1693,17 +1693,17 @@ class CraftingMessageScope
     unsigned int storage[sizeof(ShowCraftingGUIMessage) / sizeof(unsigned int)];
 };
 
-static __forceinline unsigned int FirstObjectId(ECBase::ECDynArray<unsigned int> &objects) throw()
+static inline unsigned int FirstObjectId(ECBase::ECDynArray<unsigned int> &objects) throw()
 {
     return *static_cast<unsigned int *>(objects.At(0));
 }
 
-static __forceinline void AddSaveField(Gff4::Template &schema, unsigned int id, unsigned int value)
+static inline void AddSaveField(Gff4::Template &schema, unsigned int id, unsigned int value)
 {
     schema.AddField(id, value);
 }
 
-static __forceinline Vector3 *AsVector3(Math::Vector4f *v)
+static inline Vector3 *AsVector3(Math::Vector4f *v)
 {
     return reinterpret_cast<Vector3 *>(v);
 }
@@ -1711,7 +1711,7 @@ static __forceinline Vector3 *AsVector3(Math::Vector4f *v)
 struct RawScriptVariableKey
 {
     unsigned storage[sizeof(ScriptVariableKey) / sizeof(unsigned)];
-    __forceinline ScriptVariableKey &ref()
+    inline ScriptVariableKey &ref()
     {
         return *reinterpret_cast<ScriptVariableKey *>(storage);
     }
@@ -1721,28 +1721,28 @@ struct RawScriptVariableKey
 struct PositionCopy
 {
     float x, y, z, w;
-    __forceinline PositionCopy()
+    inline PositionCopy()
     {
     }
-    __forceinline PositionCopy(const PositionCopy &v)
+    inline PositionCopy(const PositionCopy &v)
     {
         *(__m128 *)this = *(__m128 *)&v;
     }
 };
 
-__forceinline PositionCopy Subtract(PositionCopy b, PositionCopy a)
+inline PositionCopy Subtract(PositionCopy b, PositionCopy a)
 {
     __declspec(align(16)) PositionCopy d;
     *(__m128 *)&d = _mm_sub_ps(*(__m128 *)&b, *(__m128 *)&a);
     return d;
 }
 
-static __forceinline ScriptVariableTable *GetVariables(int object, ScriptVariableTable CCArea::*member)
+static inline ScriptVariableTable *GetVariables(int object, ScriptVariableTable CCArea::*member)
 {
     return &(reinterpret_cast<CCArea *>(object)->*member);
 }
 
-static __forceinline ScriptVariableTable *GetVariables(int object, ScriptVariableTable CCModule::*member)
+static inline ScriptVariableTable *GetVariables(int object, ScriptVariableTable CCModule::*member)
 {
     return &(reinterpret_cast<CCModule *>(object)->*member);
 }
@@ -1753,7 +1753,7 @@ struct __declspec(align(16)) VectorStorage
     VectorStorage()
     {
     }
-    __forceinline VectorStorage &operator=(const VectorStorage &other)
+    inline VectorStorage &operator=(const VectorStorage &other)
     {
         *(__m128 *)this = *(__m128 *)&other;
         return *this;
@@ -1808,7 +1808,7 @@ enum FieldTypeCode
 
 } // namespace
 
-static __forceinline void AddFieldInline(Gff4::Template &t, unsigned int id, unsigned int value)
+static inline void AddFieldInline(Gff4::Template &t, unsigned int id, unsigned int value)
 {
     t.AddField(id, Gff4::FieldType(value));
 }
@@ -1832,13 +1832,13 @@ extern const unsigned int g_quickbarFieldIds[5];
 
 int GetAbilityType(unsigned int ability, int hint);
 
-static __forceinline void UnregisterNamedMember(CCCreatureStats *self, const ECBase::ECString &name)
+static inline void UnregisterNamedMember(CCCreatureStats *self, const ECBase::ECString &name)
 {
     SmartData::IAttribute *table = self;
     table->RemoveMember(table->GetMemberId(const_cast<ECBase::ECString *>(&name)));
 }
 
-static __forceinline void RegisterNamedMember(SmartData::IAttribute &table, const ECBase::ECString &name, void *attr)
+static inline void RegisterNamedMember(SmartData::IAttribute &table, const ECBase::ECString &name, void *attr)
 {
     unsigned int crc = Crc32Wide(name.c_str(), name.size());
     table.AddMember(crc, attr);
@@ -1847,7 +1847,7 @@ static __forceinline void RegisterNamedMember(SmartData::IAttribute &table, cons
 
 static CreatureProperty *const s_nullProp = 0;
 
-static __forceinline CreatureProperty *const *PropPtrConst(ECBase::ECDynArray<CreatureProperty *> &props,
+static inline CreatureProperty *const *PropPtrConst(ECBase::ECDynArray<CreatureProperty *> &props,
                                                            unsigned int index)
 {
     if (index < props.InlineSize())
@@ -1857,7 +1857,7 @@ static __forceinline CreatureProperty *const *PropPtrConst(ECBase::ECDynArray<Cr
     return &s_nullProp;
 }
 
-static __forceinline CreatureProperty *const *PropPtr(ECBase::ECDynArray<CreatureProperty *> &props, unsigned int index)
+static inline CreatureProperty *const *PropPtr(ECBase::ECDynArray<CreatureProperty *> &props, unsigned int index)
 {
     if (index < props.InlineSize())
     {
@@ -1866,7 +1866,7 @@ static __forceinline CreatureProperty *const *PropPtr(ECBase::ECDynArray<Creatur
     return &ECBase::ECDynArray<CreatureProperty *>::s_default;
 }
 
-static __forceinline float LookupPropBase(CreatureProperties &props, unsigned int index)
+static inline float LookupPropBase(CreatureProperties &props, unsigned int index)
 {
     CreatureProperty *const *e = PropPtrConst(props, index);
     if (*e != 0)
@@ -1876,7 +1876,7 @@ static __forceinline float LookupPropBase(CreatureProperties &props, unsigned in
     return 0.0f;
 }
 
-static __forceinline void StorePropBase(CreatureProperties &props, unsigned int index, float value)
+static inline void StorePropBase(CreatureProperties &props, unsigned int index, float value)
 {
     CreatureProperty *const *e = PropPtrConst(props, index);
     if (*e != 0)
@@ -1889,7 +1889,7 @@ static __forceinline void StorePropBase(CreatureProperties &props, unsigned int 
     }
 }
 
-static __forceinline void MapFirst(const Map<int, QuickslotEntry *> &bar, Map<int, QuickslotEntry *>::Iterator &cursor)
+static inline void MapFirst(const Map<int, QuickslotEntry *> &bar, Map<int, QuickslotEntry *>::Iterator &cursor)
 {
     if (bar.entries.empty())
     {
@@ -1902,7 +1902,7 @@ static __forceinline void MapFirst(const Map<int, QuickslotEntry *> &bar, Map<in
     }
 }
 
-static __forceinline float InlineGetCurrent(CreatureProperties &props, unsigned int id)
+static inline float InlineGetCurrent(CreatureProperties &props, unsigned int id)
 {
     if (id < 1000 && id < props.InlineSize() && *PropPtr(props, id))
     {
@@ -1921,7 +1921,7 @@ static __forceinline float InlineGetCurrent(CreatureProperties &props, unsigned 
     return 0.0f;
 }
 
-static __forceinline float InlineGetCurrentDirect(CreatureProperties &props, unsigned int id)
+static inline float InlineGetCurrentDirect(CreatureProperties &props, unsigned int id)
 {
     if (id < 1000 && id < props.InlineSize() && *PropPtr(props, id))
     {
@@ -1940,7 +1940,7 @@ static __forceinline float InlineGetCurrentDirect(CreatureProperties &props, uns
     return 0.0f;
 }
 
-static __forceinline float InlineGetModifier(CreatureProperties &props, unsigned int id)
+static inline float InlineGetModifier(CreatureProperties &props, unsigned int id)
 {
     if (id < 1000 && id < props.InlineSize() && *PropPtr(props, id))
     {
@@ -1959,22 +1959,22 @@ static __forceinline float InlineGetModifier(CreatureProperties &props, unsigned
     return 0.0f;
 }
 
-static __forceinline float InlineSaveCurrent(CreatureProperties &props, unsigned int i)
+static inline float InlineSaveCurrent(CreatureProperties &props, unsigned int i)
 {
     return !(i < props.InlineSize()) || !*PropPtr(props, i) ? 0.0f : (*props.GetProperty(i))->GetCurrent();
 }
 
-static __forceinline float InlineSaveCurrentDirect(CreatureProperties &props, unsigned int i)
+static inline float InlineSaveCurrentDirect(CreatureProperties &props, unsigned int i)
 {
     return !(i < props.InlineSize()) || !*PropPtr(props, i) ? 0.0f : (*PropPtr(props, i))->GetCurrent();
 }
 
-static __forceinline C2DASource *FindAbilityTable(GdaStore *s)
+static inline C2DASource *FindAbilityTable(GdaStore *s)
 {
     return s->FindTable(1);
 }
 
-static __forceinline void AdvanceQuickbarCursor(CCCreatureStats *stats, Map<int, QuickslotEntry *> *e)
+static inline void AdvanceQuickbarCursor(CCCreatureStats *stats, Map<int, QuickslotEntry *> *e)
 {
     unsigned int last = (unsigned int)e->entries.size() - 1;
     _ReadWriteBarrier();
@@ -1989,7 +1989,7 @@ static __forceinline void AdvanceQuickbarCursor(CCCreatureStats *stats, Map<int,
     }
 }
 
-static __forceinline ThreatEntry MakeDefaultThreatEntry()
+static inline ThreatEntry MakeDefaultThreatEntry()
 {
     ThreatEntry entry;
     entry.id = -1;
@@ -5370,7 +5370,7 @@ struct AngleObjectVectors
     Math::Vector4f pa;
     Math::Vector4f pb;
     Math::Vector4f dir;
-    __forceinline AngleObjectVectors()
+    inline AngleObjectVectors()
     {
     }
 };
@@ -5440,7 +5440,7 @@ struct LocationVectorPair
 {
     Math::Vector4f vb;
     Math::Vector4f va;
-    __forceinline LocationVectorPair()
+    inline LocationVectorPair()
     {
     }
 };
@@ -6875,7 +6875,7 @@ int ScriptCommand::HANDLEEVENT_STRING(int, int)
 struct ScriptEventObjectId
 {
     int value;
-    __forceinline ScriptEventObjectId()
+    inline ScriptEventObjectId()
     {
     }
 };
@@ -7256,7 +7256,7 @@ struct CResRefPlace
 {
 };
 
-__forceinline void *__cdecl operator new(size_t, void *p, CResRefPlace) throw()
+inline void *__cdecl operator new(size_t, void *p, CResRefPlace) throw()
 {
     return p;
 }
@@ -7285,10 +7285,10 @@ struct CreatePoolLocals
     char pad[3];
     char name[0x41];
     ECBase::ECString s;
-    __forceinline CreatePoolLocals()
+    inline CreatePoolLocals()
     {
     }
-    __forceinline ~CreatePoolLocals()
+    inline ~CreatePoolLocals()
     {
     }
 };
@@ -7998,17 +7998,17 @@ int ScriptCommand::STOREGETMARKUP_STOREGETMARKDOWN(int, int)
     return g_pVirtualMachine->StackPushInteger(value) != 0 ? 0 : Scripting::VMError::StackOverflow;
 }
 
-static __forceinline Math::Vector4f LocPos(const CScriptLocation *l)
+static inline Math::Vector4f LocPos(const CScriptLocation *l)
 {
     return Math::Vector4f(l->position.x, l->position.y, l->position.z);
 }
 
-static __forceinline Math::Vector4f LocOri(const CScriptLocation *l)
+static inline Math::Vector4f LocOri(const CScriptLocation *l)
 {
     return Math::Vector4f(l->orientation.x, l->orientation.y, l->orientation.z);
 }
 
-static __forceinline void AssignVec16(Math::Vector4f &dst, const Math::Vector4f &src)
+static inline void AssignVec16(Math::Vector4f &dst, const Math::Vector4f &src)
 {
     *(__m128 *)&dst = *(const __m128 *)&src;
 }
@@ -8110,15 +8110,15 @@ class LocalMovementParameters
     void *storage[sizeof(MovementParameters) / sizeof(void *)];
 
   public:
-    __forceinline MovementParameters *get()
+    inline MovementParameters *get()
     {
         return reinterpret_cast<MovementParameters *>(storage);
     }
-    __forceinline LocalMovementParameters()
+    inline LocalMovementParameters()
     {
         new (storage, CResRefPlace()) MovementParameters;
     }
-    __forceinline ~LocalMovementParameters()
+    inline ~LocalMovementParameters()
     {
         get()->MovementParameters::~MovementParameters();
     }
@@ -8129,15 +8129,15 @@ class LocalMovementPath
     void *storage[sizeof(MovementPath) / sizeof(void *)];
 
   public:
-    __forceinline MovementPath *get()
+    inline MovementPath *get()
     {
         return reinterpret_cast<MovementPath *>(storage);
     }
-    __forceinline LocalMovementPath(Pathfinding::World *world, MovementParameters *params)
+    inline LocalMovementPath(Pathfinding::World *world, MovementParameters *params)
     {
         new (storage, CResRefPlace()) MovementPath(world, params);
     }
-    __forceinline ~LocalMovementPath()
+    inline ~LocalMovementPath()
     {
         get()->Free();
     }
@@ -8147,7 +8147,7 @@ struct SafeLocationLocals
 {
     Math::Vector4f out;
     Vector3 pos;
-    __forceinline SafeLocationLocals()
+    inline SafeLocationLocals()
     {
     }
 };
@@ -13750,49 +13750,49 @@ static __forceinline void DescribeName(ECString *out, CGameObject *object)
     }
 }
 
-static __forceinline Vector3f GetPosition(const CScriptLocation &location)
+static inline Vector3f GetPosition(const CScriptLocation &location)
 {
     return location.position;
 }
 
-static __forceinline const float &Component(const Vector3f &position, unsigned index)
+static inline const float &Component(const Vector3f &position, unsigned index)
 {
     return position.simd.m128_f32[index];
 }
 
-static __forceinline int EventType(const CScriptEvent &source)
+static inline int EventType(const CScriptEvent &source)
 {
     return source.type;
 }
 
-static __forceinline unsigned Creator(const CScriptEvent &source)
+static inline unsigned Creator(const CScriptEvent &source)
 {
     return source.creator;
 }
 
-static __forceinline int AreaId(const CScriptLocation &source)
+static inline int AreaId(const CScriptLocation &source)
 {
     return source.area;
 }
 
-static __forceinline CDataArrays *Parameters(const Command &source)
+static inline CDataArrays *Parameters(const Command &source)
 {
     return source.data;
 }
 
-static __forceinline int EffectType(const CGameEffect &source)
+static inline int EffectType(const CGameEffect &source)
 {
     return source.effectType;
 }
 
-static __forceinline int Duration(const CGameEffect &source)
+static inline int Duration(const CGameEffect &source)
 {
     return source.duration;
 }
 
 struct IntArrayView : ECBase::ECDynArray<int>
 {
-    __forceinline int &AtChecked(unsigned int n)
+    inline int &AtChecked(unsigned int n)
     {
         if (n < InlineSize())
         {
@@ -13806,7 +13806,7 @@ struct IntArrayView : ECBase::ECDynArray<int>
 
 struct FloatArrayView : ECBase::ECDynArray<float>
 {
-    __forceinline float &AtChecked(unsigned int n)
+    inline float &AtChecked(unsigned int n)
     {
         if (n < InlineSize())
         {
@@ -13820,7 +13820,7 @@ struct FloatArrayView : ECBase::ECDynArray<float>
 
 struct StringArrayView : ECBase::ECDynArray<ECString>
 {
-    __forceinline ECString &AtChecked(unsigned int n)
+    inline ECString &AtChecked(unsigned int n)
     {
         if (n < InlineSize())
         {
@@ -13834,7 +13834,7 @@ struct StringArrayView : ECBase::ECDynArray<ECString>
 
 struct UintArrayView : ECBase::ECDynArray<unsigned>
 {
-    __forceinline unsigned &AtChecked(unsigned int n)
+    inline unsigned &AtChecked(unsigned int n)
     {
         if (n < InlineSize())
         {
@@ -13844,7 +13844,7 @@ struct UintArrayView : ECBase::ECDynArray<unsigned>
         }
         return ECBase::ECDynArray<unsigned>::s_default;
     }
-    __forceinline const unsigned &AtEffect(unsigned int n)
+    inline const unsigned &AtEffect(unsigned int n)
     {
         if (n < InlineSize())
         {
@@ -13858,22 +13858,22 @@ struct UintArrayView : ECBase::ECDynArray<unsigned>
     }
 };
 
-static __forceinline int &DescribeIntElem(ECBase::ECDynArray<int> &a, unsigned int n)
+static inline int &DescribeIntElem(ECBase::ECDynArray<int> &a, unsigned int n)
 {
     return static_cast<IntArrayView &>(a).AtChecked(n);
 }
 
-static __forceinline float &DescribeFloatElem(ECBase::ECDynArray<float> &a, unsigned int n)
+static inline float &DescribeFloatElem(ECBase::ECDynArray<float> &a, unsigned int n)
 {
     return static_cast<FloatArrayView &>(a).AtChecked(n);
 }
 
-static __forceinline ECString &DescribeStringElem(ECBase::ECDynArray<ECString> &a, unsigned int n)
+static inline ECString &DescribeStringElem(ECBase::ECDynArray<ECString> &a, unsigned int n)
 {
     return static_cast<StringArrayView &>(a).AtChecked(n);
 }
 
-static __forceinline unsigned &DescribeUintElem(ECBase::ECDynArray<unsigned> &a, unsigned int n)
+static inline unsigned &DescribeUintElem(ECBase::ECDynArray<unsigned> &a, unsigned int n)
 {
     return static_cast<UintArrayView &>(a).AtChecked(n);
 }
@@ -14982,17 +14982,17 @@ end:
     return 0;
 }
 
-static __forceinline SmartData::Attribute<Money *, SmartData::PointerMemberLookup> &GetMoneyAttribute(CCCreature *c)
+static inline SmartData::Attribute<Money *, SmartData::PointerMemberLookup> &GetMoneyAttribute(CCCreature *c)
 {
     return c->inventory.Get()->money;
 }
 
-static __forceinline int GetMoneyTotal(Money *m)
+static inline int GetMoneyTotal(Money *m)
 {
     return m->total.Get();
 }
 
-static __forceinline void SetShowCredits(MusicController *mc, bool enabled)
+static inline void SetShowCredits(MusicController *mc, bool enabled)
 {
     mc->endOfGameCredits = enabled;
 }
@@ -15544,7 +15544,7 @@ int ScriptCommand::ApplyOrRemoveEffectModifyProperty(int flag, int)
     return 0;
 }
 
-static __forceinline CCCreatureStats *GetQuickslotStats(CCCreature *creature)
+static inline CCCreatureStats *GetQuickslotStats(CCCreature *creature)
 {
     return creature->stats.Get();
 }
@@ -16555,7 +16555,7 @@ int ScriptCommand::SETNUMTACTICS(int, int argc)
 
 struct AddInArrayView : AddInsManager
 {
-    __forceinline AddInRecord &AtChecked(unsigned int n)
+    inline AddInRecord &AtChecked(unsigned int n)
     {
         if (n < InlineSize())
         {
@@ -16931,7 +16931,7 @@ extern const unsigned int DAT_00AF0458;
 
 // Inline helper keeping GetOrDefault inline even when std::vector<unsigned
 // int>::size is specialized out-of-line.
-template <class T> static __forceinline T *InlineGetOrDefault(ECBase::ECDynArray<T> &arr, unsigned int n)
+template <class T> static inline T *InlineGetOrDefault(ECBase::ECDynArray<T> &arr, unsigned int n)
 {
     if (arr.RawFirst() != 0 && n < arr.InlineSize())
     {
@@ -16959,16 +16959,16 @@ struct LocalRes
 struct StoreAllocation
 {
     void *memory;
-    __forceinline StoreAllocation() : memory(::operator new(sizeof(Store)))
+    inline StoreAllocation() : memory(::operator new(sizeof(Store)))
     {
     }
-    __forceinline ~StoreAllocation()
+    inline ~StoreAllocation()
     {
         ::operator delete(memory);
     }
 };
 
-__forceinline void *operator new(unsigned int, StoreAllocation &allocation) throw()
+inline void *operator new(unsigned int, StoreAllocation &allocation) throw()
 {
     return allocation.memory;
 }
@@ -16976,13 +16976,13 @@ __forceinline void *operator new(unsigned int, StoreAllocation &allocation) thro
 struct StoreConstruction
 {
     StoreAllocation allocation;
-    __forceinline StoreConstruction(Store *&store)
+    inline StoreConstruction(Store *&store)
     {
         store = new (allocation) Store();
     }
 };
 
-static __forceinline Renderer::FrameBufferEffect *FindEffect(Renderer::FrameBufferEffects *effects,
+static inline Renderer::FrameBufferEffect *FindEffect(Renderer::FrameBufferEffects *effects,
                                                              const ECBase::ECString &name)
 {
     return effects->Find(const_cast<ECBase::ECString *>(&name));
@@ -16990,12 +16990,12 @@ static __forceinline Renderer::FrameBufferEffect *FindEffect(Renderer::FrameBuff
 
 // pooledVfx's element, or the area's empty element past the end (inline in the
 // exe)
-static __forceinline unsigned int PooledVfxCount(ECBase::ECDynArray<PooledVfx> &vfx)
+static inline unsigned int PooledVfxCount(ECBase::ECDynArray<PooledVfx> &vfx)
 {
     return vfx.InlineSize();
 }
 
-static __forceinline PooledVfx *PooledVfxAt(ECBase::ECDynArray<PooledVfx> &vfx, unsigned int i)
+static inline PooledVfx *PooledVfxAt(ECBase::ECDynArray<PooledVfx> &vfx, unsigned int i)
 {
     if (i < vfx.InlineSize())
     {
@@ -17009,10 +17009,10 @@ class __declspec(align(16)) SegPoint : public Vector3
 {
   public:
     float w;
-    __forceinline SegPoint()
+    inline SegPoint()
     {
     }
-    __forceinline SegPoint(float a, float b, float c)
+    inline SegPoint(float a, float b, float c)
     {
         x = a;
         y = b;
@@ -17020,38 +17020,38 @@ class __declspec(align(16)) SegPoint : public Vector3
     }
 };
 
-static __forceinline unsigned int GetDword(Gff4::BlockRef *b, unsigned int id, unsigned int def)
+static inline unsigned int GetDword(Gff4::BlockRef *b, unsigned int id, unsigned int def)
 {
     return b->GetRawDword(id, &def);
 }
 
-static __forceinline Gff4::RefOut GetGenericElem(Gff4::BlockRef &b, unsigned int i)
+static inline Gff4::RefOut GetGenericElem(Gff4::BlockRef &b, unsigned int i)
 {
     unsigned int out[2];
     return *static_cast<Gff4::RefOut *>(b.GetGenericListElement(out, i));
 }
 
-static __forceinline Gff4::StructReader &GetRootReader(Gff4::ImageView &img, unsigned int (&buf)[4])
+static inline Gff4::StructReader &GetRootReader(Gff4::ImageView &img, unsigned int (&buf)[4])
 {
     return *static_cast<Gff4::StructReader *>(img.GetRootStructReader(buf));
 }
 
-static __forceinline CCSoundObject *NewSound(int id)
+static inline CCSoundObject *NewSound(int id)
 {
     return new CCSoundObject(id);
 }
 
-static __forceinline CCWayPoint *NewWayPoint(unsigned int id)
+static inline CCWayPoint *NewWayPoint(unsigned int id)
 {
     return new CCWayPoint(id);
 }
 
-static __forceinline CCAreaOfEffectObject *NewAreaEffect(unsigned int id)
+static inline CCAreaOfEffectObject *NewAreaEffect(unsigned int id)
 {
     return new CCAreaOfEffectObject(id);
 }
 
-static __forceinline void CopyIterator(CCArea::DoorMap::Iterator &to, const CCArea::DoorMap::Iterator &from)
+static inline void CopyIterator(CCArea::DoorMap::Iterator &to, const CCArea::DoorMap::Iterator &from)
 {
     to.it = from.it;
     to.valid = from.valid;
@@ -17086,7 +17086,7 @@ struct HitInfo
     int surfaceFlag;
 };
 
-__forceinline Math::CollisionOutputParameter *GetHit(ECBase::ECDynArray<Math::CollisionOutputParameter> &hits,
+inline Math::CollisionOutputParameter *GetHit(ECBase::ECDynArray<Math::CollisionOutputParameter> &hits,
                                                      unsigned i)
 {
     return hits.RawFirst() && i < hits.Count() ? hits.RawFirst() + i
@@ -17097,23 +17097,23 @@ struct Frame
 {
     ECBase::ECDynArray<Math::CollisionOutputParameter> hits;
     SegmentVector vv;
-    __forceinline Frame() : hits(0)
+    inline Frame() : hits(0)
     {
     }
 };
 
-static __forceinline ECBase::ECDynArray<unsigned int> *NewPool()
+static inline ECBase::ECDynArray<unsigned int> *NewPool()
 {
     return new ECBase::ECDynArray<unsigned int>(0);
 }
 
-static __forceinline void InsertPool(CCArea::CreaturePoolMap &pools, const ECBase::ECString &key,
+static inline void InsertPool(CCArea::CreaturePoolMap &pools, const ECBase::ECString &key,
                                      ECBase::ECDynArray<unsigned int> *ids)
 {
     pools.Insert(key, ids);
 }
 
-static __forceinline void PutPool(CCArea::CreaturePoolMap &pools, const ECBase::ECString &key,
+static inline void PutPool(CCArea::CreaturePoolMap &pools, const ECBase::ECString &key,
                                   ECBase::ECDynArray<unsigned int> *value)
 {
     ECBase::ECDynArray<unsigned int> *pool = value;
@@ -17122,7 +17122,7 @@ static __forceinline void PutPool(CCArea::CreaturePoolMap &pools, const ECBase::
     pools.Insert(key, value);
 }
 
-template <class T> __forceinline void RegisterAreaAttribute(CCArea *area, const wchar_t *text, T *attr)
+template <class T> inline void RegisterAreaAttribute(CCArea *area, const wchar_t *text, T *attr)
 {
     ECBase::ECString name(text);
     unsigned key = Crc32Wide(name.c_str(), name.size());
@@ -17133,7 +17133,7 @@ template <class T> __forceinline void RegisterAreaAttribute(CCArea *area, const 
 __declspec(align(16)) struct LosVec4
 {
     float x, y, z, w;
-    __forceinline LosVec4 operator-(const LosVec4 &o) const
+    inline LosVec4 operator-(const LosVec4 &o) const
     {
         LosVec4 r;
         *(__m128 *)&r.x = _mm_sub_ps(*(__m128 *)&x, *(__m128 *)&o.x);
@@ -17145,7 +17145,7 @@ class EventListenerEntry : public EventListener
 {
 };
 
-static __forceinline bool LoadPathfindGrid(CCArea *self, Pathfinding::World *world, Gff4::StructReader &reader,
+static inline bool LoadPathfindGrid(CCArea *self, Pathfinding::World *world, Gff4::StructReader &reader,
                                            void *field, const ECBase::ECString &name)
 {
     unsigned int nameId = (unsigned int)name.c_str();
@@ -17155,7 +17155,7 @@ static __forceinline bool LoadPathfindGrid(CCArea *self, Pathfinding::World *wor
     return world->AddAreaGrid(b, a, *reinterpret_cast<const Pathfinding::AreaGridBounds *>(s), nameId);
 }
 
-template <class T> static __forceinline T *InlineData(ECBase::ECDynArray<T> &arr)
+template <class T> static inline T *InlineData(ECBase::ECDynArray<T> &arr)
 {
     if (arr.RawFirst() == 0 || arr.InlineSize() == 0)
         return 0;
@@ -17167,12 +17167,12 @@ template <class T> static __forceinline T *InlineData(ECBase::ECDynArray<T> &arr
     return p;
 }
 
-static __forceinline void WaitForTemplateRimStr(const ECBase::ECString &name)
+static inline void WaitForTemplateRimStr(const ECBase::ECString &name)
 {
     SpellRimSlots::WaitForTemplateRim(const_cast<ECBase::ECString *>(&name));
 }
 
-static __forceinline void PushBackInline(std::vector<unsigned int> *vec, unsigned int *v)
+static inline void PushBackInline(std::vector<unsigned int> *vec, unsigned int *v)
 {
     ECBase::ECDynArray<unsigned int> *arr = static_cast<ECBase::ECDynArray<unsigned int> *>(vec);
     unsigned int s = arr->InlineSize();
@@ -17188,7 +17188,7 @@ static __forceinline void PushBackInline(std::vector<unsigned int> *vec, unsigne
     }
 }
 
-static __forceinline void CopyLocString(LocString &dst, const LocString &src)
+static inline void CopyLocString(LocString &dst, const LocString &src)
 {
     dst.resolved = src.resolved;
     dst.stringId = src.stringId;
@@ -17204,7 +17204,7 @@ struct ExpansionEntry
     int id;
 };
 
-static __forceinline bool Within(float target, double hit)
+static inline bool Within(float target, double hit)
 {
     return target - (double)1e-6f <= hit && hit <= target + (double)1e-6f;
 }
@@ -17221,7 +17221,7 @@ unsigned int __cdecl MakeSTO1Template(void *a);
 
 } // namespace SaveSchema
 
-static __forceinline const Math::Vector4f &CreatureNodePosition(const IKDNode *node)
+static inline const Math::Vector4f &CreatureNodePosition(const IKDNode *node)
 {
     return static_cast<const CCCreature *>(static_cast<const KDCreatureNode *>(node)->creature)->position;
 }
@@ -17242,12 +17242,12 @@ struct CompareByY
     }
 };
 
-template <class P> static __forceinline void SortRange(IKDNode **first, IKDNode **last, P pred)
+template <class P> static inline void SortRange(IKDNode **first, IKDNode **last, P pred)
 {
     std::_Sort(first, last, last - first, pred);
 }
 
-static __forceinline IKDNode **InlineCheckedBegin(ECBase::ECDynArray<IKDNode *> &v)
+static inline IKDNode **InlineCheckedBegin(ECBase::ECDynArray<IKDNode *> &v)
 {
     IKDNode **p = v.RawFirst();
     if (p > v.RawLast())
@@ -17255,7 +17255,7 @@ static __forceinline IKDNode **InlineCheckedBegin(ECBase::ECDynArray<IKDNode *> 
     return p;
 }
 
-static __forceinline IKDNode **InlineCheckedEnd(ECBase::ECDynArray<IKDNode *> &v)
+static inline IKDNode **InlineCheckedEnd(ECBase::ECDynArray<IKDNode *> &v)
 {
     IKDNode **p = v.RawLast();
     if (v.RawFirst() > p)
@@ -17263,7 +17263,7 @@ static __forceinline IKDNode **InlineCheckedEnd(ECBase::ECDynArray<IKDNode *> &v
     return p;
 }
 
-template <class P> static __forceinline void SortCreatureNodes(ECBase::ECDynArray<IKDNode *> &v, P pred)
+template <class P> static inline void SortCreatureNodes(ECBase::ECDynArray<IKDNode *> &v, P pred)
 {
     SortRange(InlineCheckedBegin(v), InlineCheckedEnd(v), pred);
 }
@@ -17441,7 +17441,7 @@ int ScriptCommand::COMMANDDEATHBLOW(int, int argc)
 
 // CommandPool::ReleaseCommand (0x0066E3A0) is a __thiscall that ignores ECX
 // and releases through g_clientExoApp->aiMaster->commandHandler->pool.
-static __forceinline void ReleaseCommandSlot(ScriptCommand *self, void *cmd)
+static inline void ReleaseCommandSlot(ScriptCommand *self, void *cmd)
 {
     reinterpret_cast<CommandPool *>(self)->ReleaseCommand(cmd);
 }
@@ -17955,7 +17955,7 @@ struct CmdHolder
     Command *value;
 };
 
-static __forceinline CmdHolder EmptyCmdHolder()
+static inline CmdHolder EmptyCmdHolder()
 {
     return CmdHolder();
 }
@@ -18232,15 +18232,15 @@ struct CreatureIdIterator
 {
     const void *container;
     unsigned int *ptr;
-    __forceinline CreatureIdIterator(unsigned int *p, const void *v) : ptr(p), container(v)
+    inline CreatureIdIterator(unsigned int *p, const void *v) : ptr(p), container(v)
     {
     }
-    __forceinline CreatureIdIterator &operator+=(int n)
+    inline CreatureIdIterator &operator+=(int n)
     {
         ptr += n;
         return *this;
     }
-    __forceinline CreatureIdIterator operator+(int n) const
+    inline CreatureIdIterator operator+(int n) const
     {
         CreatureIdIterator t = *this;
         return t += n;
@@ -18249,7 +18249,7 @@ struct CreatureIdIterator
 
 } // namespace
 
-static __forceinline unsigned int &CreatureIdAt(ECBase::ECDynArray<unsigned int> *v, unsigned int i)
+static inline unsigned int &CreatureIdAt(ECBase::ECDynArray<unsigned int> *v, unsigned int i)
 {
     if (i < v->InlineSize())
     {
@@ -18266,7 +18266,7 @@ extern const int s_phaseBudgetsMicroseconds[5];
 
 }
 
-static __forceinline bool DiffersFrom(ECBase::ECString *a, const ECBase::ECString &b)
+static inline bool DiffersFrom(ECBase::ECString *a, const ECBase::ECString &b)
 {
     return a->operator!=(const_cast<ECBase::ECString *>(&b));
 }
@@ -18458,7 +18458,7 @@ int ScriptCommand::FilterOrGetObjectsInShape(int command, int argc)
     return 0;
 }
 
-static __forceinline int GetLocationArea(const CScriptLocation *loc)
+static inline int GetLocationArea(const CScriptLocation *loc)
 {
     return loc->area;
 }
@@ -18628,7 +18628,7 @@ int ScriptCommand::GetNearestObjects(int command, int argc)
 
 template __declspec(noinline) CCCreature *&ECBase::ECDynArray<CCCreature *>::operator[](unsigned int);
 
-static __forceinline float PerceptionRange(CCCreature &creature)
+static inline float PerceptionRange(CCCreature &creature)
 {
     return creature.stats.Get()->perceptionRange;
 }
@@ -18643,7 +18643,7 @@ static __forceinline float ClusterDistance(const Math::Vector4f &center, const C
     return Vector3::Magnitude(*reinterpret_cast<const Vector3 *>(&difference));
 }
 
-template <class T> static __forceinline T *CheckedElement(FixedArray<T> &array, unsigned int index)
+template <class T> static inline T *CheckedElement(FixedArray<T> &array, unsigned int index)
 {
     return index >= array.count ? &FixedArray<T>::s_default : static_cast<T *>(array.data) + index;
 }
@@ -19644,7 +19644,7 @@ int ScriptCommand::REMOVEEFFECT(int, int)
     return 0;
 }
 
-static __forceinline unsigned int *ElementOrDefault(ECBase::ECDynArray<unsigned int> *objects, unsigned int index)
+static inline unsigned int *ElementOrDefault(ECBase::ECDynArray<unsigned int> *objects, unsigned int index)
 {
     if (index < objects->InlineSize())
     {
@@ -19737,12 +19737,12 @@ int ScriptCommand::REMOVEITEMVFX(int, int)
     return 0;
 }
 
-static __forceinline unsigned short GetOriginalType(const CAppearance *a)
+static inline unsigned short GetOriginalType(const CAppearance *a)
 {
     return a->originalAppearanceType;
 }
 
-static __forceinline CAppearance *GetCreatureAppearance(const CCCreature *c)
+static inline CAppearance *GetCreatureAppearance(const CCCreature *c)
 {
     return c->appearance;
 }
@@ -19934,7 +19934,7 @@ int ScriptCommand::READINIENTRY(int, int)
 }
 
 template <class Handler>
-static __forceinline CVirtualMachineCommands::CommandHandler FoldedCommandHandler(Handler handler)
+static inline CVirtualMachineCommands::CommandHandler FoldedCommandHandler(Handler handler)
 {
     typedef char SameSize[sizeof(Handler) == sizeof(CVirtualMachineCommands::CommandHandler) ? 1 : -1];
     CVirtualMachineCommands::CommandHandler result;

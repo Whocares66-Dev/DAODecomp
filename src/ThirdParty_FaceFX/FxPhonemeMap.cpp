@@ -10,14 +10,14 @@ namespace OC3Ent
 namespace Face
 {
 
-static __forceinline void SerializeRecord(FxArchive &arc, FxPhonemeMap::Record &entry)
+static inline void SerializeRecord(FxArchive &arc, FxPhonemeMap::Record &entry)
 {
     unsigned int phoneme = entry.phoneme;
     (arc.operator<<(phoneme) << entry.name).operator<<(entry.weight);
     entry.phoneme = phoneme;
 }
 
-template <> __forceinline FxArray<FxPhonemeMap::Record>::FxArray(unsigned int reserved)
+template <> inline FxArray<FxPhonemeMap::Record>::FxArray(unsigned int reserved)
 {
     if (reserved == 0)
         data = 0;
@@ -27,7 +27,7 @@ template <> __forceinline FxArray<FxPhonemeMap::Record>::FxArray(unsigned int re
     count = 0;
 }
 
-template <> __forceinline FxArray<FxName>::FxArray(unsigned int reserved)
+template <> inline FxArray<FxName>::FxArray(unsigned int reserved)
 {
     if (reserved == 0)
         data = 0;
@@ -39,7 +39,7 @@ template <> __forceinline FxArray<FxName>::FxArray(unsigned int reserved)
 
 void ConstructAtFxName(FxName *name);
 
-template <class T> static __forceinline void SwapStorage(T *&left, T *&right)
+template <class T> static inline void SwapStorage(T *&left, T *&right)
 {
     T *saved = left;
     _WriteBarrier();

@@ -9,7 +9,7 @@
 #include "AnimModelLods.h"
 #include "GraphicsStructures/ObjectNode.h"
 
-__forceinline void *operator new(unsigned int, Quaternion *p)
+inline void *operator new(unsigned int, Quaternion *p)
 {
     return p;
 }
@@ -22,34 +22,34 @@ float __cdecl HomogeneousLength(float *);
 
 }
 
-static __forceinline const ECBase::ECString *AddressOf(const ECBase::ECString &s)
+static inline const ECBase::ECString *AddressOf(const ECBase::ECString &s)
 {
     return &s;
 }
 
-static __forceinline GraphicsStructures::Object *GraphicsObjectOf(CCCreature *creature)
+static inline GraphicsStructures::Object *GraphicsObjectOf(CCCreature *creature)
 {
     Graphics::IBaseObject *c = creature->GetAnimation()->modelLods->currentModel;
     return c != 0 ? (GraphicsStructures::Object *)((char *)c - 8) : 0;
 }
 
-static __forceinline RootMotion *GetRootMotion(AnimBase *anim)
+static inline RootMotion *GetRootMotion(AnimBase *anim)
 {
     return &anim->rootMotion;
 }
 
-static __forceinline void RebaseRootMotion(CCCreature *creature, Math::Vector4f *a, Math::Vector4f *b)
+static inline void RebaseRootMotion(CCCreature *creature, Math::Vector4f *a, Math::Vector4f *b)
 {
     GetRootMotion(creature->GetAnimation())->Rebase(a, b);
 }
 
-static __forceinline void CopyVector(Math::Vector4f &dst, const Math::Vector4f &src)
+static inline void CopyVector(Math::Vector4f &dst, const Math::Vector4f &src)
 {
     if (&dst != &src)
         dst = src;
 }
 
-static __forceinline void SetIdentity(Math::Vector4f &value)
+static inline void SetIdentity(Math::Vector4f &value)
 {
     value.x = 0.0f;
     value.y = 0.0f;

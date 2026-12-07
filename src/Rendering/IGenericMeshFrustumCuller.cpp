@@ -23,7 +23,7 @@ unsigned long long ParseMaterialCategories(const wchar_t *name);
 
 }
 
-__forceinline float Dot(const float *a, const float *b)
+inline float Dot(const float *a, const float *b)
 {
     return a[1] * b[1] + a[0] * b[0] + a[2] * b[2];
 }
@@ -53,7 +53,7 @@ struct Four
 
 void __cdecl _invalid_parameter_noinfo();
 
-__forceinline float Dot(const Math::Vector4f &a, const Math::Vector4f &b)
+inline float Dot(const Math::Vector4f &a, const Math::Vector4f &b)
 {
     return a.z * b.z + (a.x * b.x + a.y * b.y);
 }

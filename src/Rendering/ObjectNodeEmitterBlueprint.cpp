@@ -555,7 +555,7 @@ inline __declspec(noinline) Math::Vector4f *Vector3::Normalized(Math::Vector4f *
 
 namespace GraphicsStructures
 {
-static __forceinline void CrossEdges(Math::Vector4f &faceOrVertexNormal, const Math::Vector4f &edgeCB,
+static inline void CrossEdges(Math::Vector4f &faceOrVertexNormal, const Math::Vector4f &edgeCB,
                                      const Math::Vector4f &edgeAB)
 {
     const float &qy = edgeCB.y, &pz = edgeAB.z;

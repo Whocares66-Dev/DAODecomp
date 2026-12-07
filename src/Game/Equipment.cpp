@@ -22,27 +22,27 @@ namespace
 {
 class IteratorAccess : public ItemIteratorHandle
 {
-    __forceinline ItemIteratorImpl *Impl() const
+    inline ItemIteratorImpl *Impl() const
     {
         return reinterpret_cast<ItemIteratorImpl *>(handle);
     }
 
   public:
-    __forceinline IteratorAccess(ItemLocation *c) : ItemIteratorHandle(c)
+    inline IteratorAccess(ItemLocation *c) : ItemIteratorHandle(c)
     {
     }
-    __forceinline bool IsValid() const
+    inline bool IsValid() const
     {
         if (handle)
             return Impl()->IsValidBool();
         return false;
     }
-    __forceinline void Next()
+    inline void Next()
     {
         if (handle)
             Impl()->Next();
     }
-    __forceinline CCItem *Current()
+    inline CCItem *Current()
     {
         if (handle)
             return Impl()->Current();
@@ -56,7 +56,7 @@ struct IteratorWorkspace
 {
     unsigned int pad0;
     IteratorAccess first;
-    __forceinline IteratorWorkspace(ItemLocation *c) : first(c)
+    inline IteratorWorkspace(ItemLocation *c) : first(c)
     {
     }
 };
@@ -67,7 +67,7 @@ struct TargetIteratorWorkspace
 {
     IteratorAccess first;
     unsigned char pad4;
-    __forceinline TargetIteratorWorkspace(ItemLocation *c) : first(c)
+    inline TargetIteratorWorkspace(ItemLocation *c) : first(c)
     {
     }
 };
@@ -77,11 +77,11 @@ struct TargetIteratorWorkspace
 struct InventoryFlagGuard
 {
     unsigned int saved;
-    __forceinline InventoryFlagGuard(unsigned int flags) : saved(g_inventoryFlags)
+    inline InventoryFlagGuard(unsigned int flags) : saved(g_inventoryFlags)
     {
         g_inventoryFlags |= flags;
     }
-    __forceinline ~InventoryFlagGuard()
+    inline ~InventoryFlagGuard()
     {
         g_inventoryFlags = saved;
     }
@@ -101,26 +101,26 @@ struct SlotSearch
     bool valid;
 };
 
-static __forceinline CCItem *const &CurrentItem(const SlotSearch &current, const SlotItemLocation *owner)
+static inline CCItem *const &CurrentItem(const SlotSearch &current, const SlotItemLocation *owner)
 {
     return current.valid ? current.it->second : owner->slots.defaultValue;
 }
 
-static __forceinline const unsigned int &CurrentSlot(const SlotSearch &current, const SlotItemLocation *owner)
+static inline const unsigned int &CurrentSlot(const SlotSearch &current, const SlotItemLocation *owner)
 {
     return current.valid ? current.it->first : owner->slots.key;
 }
 
 
 
-template <class T> static __forceinline void RemoveRegistryValue(const T &value) throw()
+template <class T> static inline void RemoveRegistryValue(const T &value) throw()
 {
     DirtyFlaggable::s_registry.RemoveValue(value);
 }
 
 void __cdecl _invalid_parameter_noinfo();
 
-static __forceinline ItemLocation *EqSet0Arg(Equipment *eq)
+static inline ItemLocation *EqSet0Arg(Equipment *eq)
 {
     if (eq->weaponSets.RawFirstRef() != 0)
     {
@@ -135,7 +135,7 @@ static __forceinline ItemLocation *EqSet0Arg(Equipment *eq)
     return (ItemLocation *)&ECBase::ECDynArray<EquipmentSet>::s_default;
 }
 
-static __forceinline ItemLocation *EqSet1Arg(Equipment *eq)
+static inline ItemLocation *EqSet1Arg(Equipment *eq)
 {
     EquipmentSet *b = eq->weaponSets.RawFirstRef();
     if (b && (unsigned)(eq->weaponSets.RawLastRef() - b) > 1)
@@ -699,7 +699,7 @@ inline CCItem *Equipment::GetItemByIndex(unsigned int index)
 
 // From src/Game/0x00798190_Equipment_GetStoredItemIds.cpp
 // operator[] is a call in this file's other functions; here it is inline
-static __forceinline EquipmentSet &WeaponSetAt(ECBase::ECDynArray<EquipmentSet> &sets, unsigned int i)
+static inline EquipmentSet &WeaponSetAt(ECBase::ECDynArray<EquipmentSet> &sets, unsigned int i)
 {
     if (i < sets.size())
         return sets.CheckedAt(i);
@@ -762,7 +762,7 @@ int SlotItemLocation::GetItemCount()
 
 template __declspec(noinline) void std::vector<EquipmentSet>::resize(size_type count);
 
-static __forceinline void *OwnerIdOf(CCCreature *o)
+static inline void *OwnerIdOf(CCCreature *o)
 {
     void *id = (void *)o->CGameObject_data.Get();
     return id;

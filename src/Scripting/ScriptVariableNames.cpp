@@ -40,7 +40,7 @@ NameEntryPool g_scriptVarNameEntryPool(0x400);
 // FUNCTION: 0x00AD5890 `dynamic atexit destructor for 'ECBase::ECDynArray<ScriptVariableNames::Slot>::s_default''
 template ScriptVariableNames::Slot ECBase::ECDynArray<ScriptVariableNames::Slot>::s_default;
 
-__forceinline unsigned StringCRC(ECBase::ECString *str, int n)
+inline unsigned StringCRC(ECBase::ECString *str, int n)
 {
     return Crc32Wide(const_cast<wchar_t *>(str->c_str()), n);
 }

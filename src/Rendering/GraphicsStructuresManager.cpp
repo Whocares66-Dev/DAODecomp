@@ -6,7 +6,7 @@
 #include "IntLimits.h"
 #include "ECBase/ECDynArray.h"
 
-template <> __forceinline ECBase::ECDynArray<unsigned>::~ECDynArray()
+template <> inline ECBase::ECDynArray<unsigned>::~ECDynArray()
 {
 }
 
@@ -286,7 +286,7 @@ void *GraphicsStructures::GraphicsStructuresManager::GetRenderable(int handle)
 
 extern float g_triangulateInfinity;
 
-static __forceinline void LoadDependencies(GraphicsStructures::DependencyList &dependencies,
+static inline void LoadDependencies(GraphicsStructures::DependencyList &dependencies,
                                            const ECBase::ECString &file)
 {
     dependencies.Load(file);
@@ -306,7 +306,7 @@ void GraphicsStructures::GraphicsStructuresManager::ReplaceFirstMeshNode(void *o
 
 extern float g_triangulateInfinity;
 
-__forceinline wchar_t ResourceNameCharAt(const ECBase::ECString &name, unsigned i)
+inline wchar_t ResourceNameCharAt(const ECBase::ECString &name, unsigned i)
 {
     if (i <= name.GetLength())
         return name.textref()[i];

@@ -261,7 +261,7 @@ namespace ECBase
 // FUNCTION: 0x008488E0 ECBase::ECDynArray<TexManager::TexturePool::Spec>::ECDynArray
 // the default element is all zero words
 
-template <> __forceinline void ECDynArrayResizeDefault(std::vector<TexManager::TexturePool::Spec> &v, unsigned int n)
+template <> inline void ECDynArrayResizeDefault(std::vector<TexManager::TexturePool::Spec> &v, unsigned int n)
 {
     TexManager::TexturePool::Spec zero;
     memset(&zero, 0, sizeof zero);

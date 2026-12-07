@@ -75,7 +75,7 @@ struct RoomModelUseCompare : stdext::hash_compare<RoomModelUse>
 
 typedef stdext::hash_map<RoomModelUse, int, RoomModelUseCompare> RoomModelCounts;
 
-static __forceinline void ResetDarkness(Math::SineFade &fade)
+static inline void ResetDarkness(Math::SineFade &fade)
 {
     fade.from = 1.0f;
     fade.to = 1.0f;
@@ -125,7 +125,7 @@ extern __declspec(thread) PoolTls g_poolTls;
 
 namespace ECBase
 {
-template <> __forceinline void ECDynArrayResizeDefault(std::vector<Math::CollisionOutputParameter> &v, unsigned int n)
+template <> inline void ECDynArrayResizeDefault(std::vector<Math::CollisionOutputParameter> &v, unsigned int n)
 {
     v.resize(n);
 }
@@ -136,29 +136,29 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 
 // Use the template-view storage for the unaligned orientation between field
 // reads.
-__forceinline void *operator new(size_t, Gff4::TemplateView *storage)
+inline void *operator new(size_t, Gff4::TemplateView *storage)
 {
     return storage;
 }
 
-static __forceinline bool HasBit(unsigned int flags, unsigned int bit)
+static inline bool HasBit(unsigned int flags, unsigned int bit)
 {
     return ((flags >> bit) & 1) ? true : false;
 }
 
-static __forceinline float DistanceSquared(const Math::Vector4f &point, const Math::Vector4f &camera)
+static inline float DistanceSquared(const Math::Vector4f &point, const Math::Vector4f &camera)
 {
     Math::Vector4f delta;
     delta.v = _mm_sub_ps(point.v, camera.v);
     return delta.y * delta.y + delta.x * delta.x + delta.z * delta.z;
 }
 
-static __forceinline float *ProjectablePosition(const Math::Vector4f &position)
+static inline float *ProjectablePosition(const Math::Vector4f &position)
 {
     return const_cast<float *>(&position.x);
 }
 
-template <> __forceinline ECBase::ECDynArray<Math::CollisionOutputParameter>::~ECDynArray()
+template <> inline ECBase::ECDynArray<Math::CollisionOutputParameter>::~ECDynArray()
 {
 }
 
@@ -316,7 +316,7 @@ TreeInstanceArray::~TreeInstanceArray()
     Clear();
 }
 
-template <class T> __forceinline void CopyRotation(T &d, const TreeInstance &s)
+template <class T> inline void CopyRotation(T &d, const TreeInstance &s)
 {
     d.x = s.orientation.x;
     d.y = s.orientation.y;
@@ -523,7 +523,7 @@ inline void IRoomLayout::SetSeen(int state, int immediate)
 
 // The element at p, checked against the array's end as the exe has it inline: 0
 // when the array is empty.
-static __forceinline GraphicsStructures::Object **SceneObjectOrNull(
+static inline GraphicsStructures::Object **SceneObjectOrNull(
     ECBase::ECDynArray<GraphicsStructures::Object *> &objects, GraphicsStructures::Object **p)
 {
     if ((p == 0 ? 0 : (unsigned int)(objects.RawLast() - p)) != 0)
@@ -548,7 +548,7 @@ void *IRoomLayout::GetSceneObjectsBegin()
 }
 
 // The direction with x, y and z negated.
-static __forceinline Math::Vector4f NegatedXYZ(const Math::Vector4f *v)
+static inline Math::Vector4f NegatedXYZ(const Math::Vector4f *v)
 {
     return Math::Vector4f(-v->x, -v->y, -v->z, v->w);
 }

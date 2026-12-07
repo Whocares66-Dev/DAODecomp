@@ -12,7 +12,7 @@
 extern CRules *g_rules;
 bool IsLogSuppressed();
 
-static __forceinline void AddSaveField(Gff4::Template &schema, unsigned int id, unsigned int value)
+static inline void AddSaveField(Gff4::Template &schema, unsigned int id, unsigned int value)
 {
     schema.AddField(id, value);
 }

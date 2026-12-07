@@ -51,7 +51,7 @@ extern "C" void _ReadWriteBarrier();
 
 static const unsigned short g_gfxTextAlignTable[6] = {0, 1, 2, 2, 1, 3};
 
-static __forceinline void SetTextFieldDirty(GFxEditTextCharacter *ch)
+static inline void SetTextFieldDirty(GFxEditTextCharacter *ch)
 {
     GFxMovieRoot *root = ch->GetMovieRoot();
     if (root)

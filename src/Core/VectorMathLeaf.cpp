@@ -50,7 +50,7 @@ Math::VectorUA4f *Math::VectorUA4f::DivideByW()
     return this;
 }
 
-__forceinline Math::Float4 MakeZero() throw()
+inline Math::Float4 MakeZero() throw()
 {
     return Math::Float4(0.0f, 0.0f, 0.0f, 0.0f);
 }

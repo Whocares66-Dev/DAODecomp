@@ -37,7 +37,7 @@ __forceinline Graphics::IBaseObject *PaperdollModel(CCObject *c)
     return (Graphics::IBaseObject *)((p ? (char *)p - 8 : 0) + 8);
 }
 
-__forceinline void SetPlaceXYZVal(Graphics::IBaseObject *m, const Math::Vector4f &pos)
+inline void SetPlaceXYZVal(Graphics::IBaseObject *m, const Math::Vector4f &pos)
 {
     m->SetPlaceXYZ(&pos.x);
 }
@@ -135,7 +135,7 @@ typedef SmartData::Attribute<CCCreature *, SmartData::PointerMemberLookup, Smart
     PaperCreatureAttribute;
 
 // The exe sets the paper creature through the attribute's vftable.
-static __forceinline void SetPaperCreature(PaperCreatureAttribute &attribute, CCCreature *creature)
+static inline void SetPaperCreature(PaperCreatureAttribute &attribute, CCCreature *creature)
 {
     attribute.Set(creature);
 }
@@ -148,7 +148,7 @@ unsigned int s_rimCount = 2;
 
 // The resource manager's pointer APIs receive a string for the duration of the
 // call.
-static __forceinline ECBase::ECString *RimNameArgument(const ECBase::ECString &name)
+static inline ECBase::ECString *RimNameArgument(const ECBase::ECString &name)
 {
     return const_cast<ECBase::ECString *>(&name);
 }
@@ -159,14 +159,14 @@ inline Messages::Private::MessageHandler::MessageHandler()
 template <>
 ECBase::ECDynArray<GUI::HeadPreset::ModelWeight>::ECDynArray(const ECBase::ECDynArray<GUI::HeadPreset::ModelWeight> &);
 
-static __forceinline const ECBase::ECString *AsECStringPtr(const ECBase::ECString &s)
+static inline const ECBase::ECString *AsECStringPtr(const ECBase::ECString &s)
 {
     return &s;
 }
 
 struct ClearColorInit : Renderer::ClearColor
 {
-    __forceinline ClearColorInit(float r_, float g_, float b_, float a_)
+    inline ClearColorInit(float r_, float g_, float b_, float a_)
     {
         r = r_;
         g = g_;
@@ -175,12 +175,12 @@ struct ClearColorInit : Renderer::ClearColor
     }
 };
 
-static __forceinline const wchar_t *FindAliasCStr(const ECBase::ECString &key)
+static inline const wchar_t *FindAliasCStr(const ECBase::ECString &key)
 {
     return ECFileAccess::Aliases::Get()->Find(key).c_str();
 }
 
-static __forceinline GUI::GUIPaperdoll::Command *&CommandAt0(ECBase::ECDynArray<GUI::GUIPaperdoll::Command *> &cmds)
+static inline GUI::GUIPaperdoll::Command *&CommandAt0(ECBase::ECDynArray<GUI::GUIPaperdoll::Command *> &cmds)
 {
     if (cmds.RawFirst() == 0 || cmds.InlineSize() == 0)
         return ECBase::ECDynArray<GUI::GUIPaperdoll::Command *>::s_default;
@@ -190,7 +190,7 @@ static __forceinline GUI::GUIPaperdoll::Command *&CommandAt0(ECBase::ECDynArray<
 }
 
 // The token object of that name is cleared: the name is the caller's temporary.
-static __forceinline void ClearToken(const ECBase::ECString &name)
+static inline void ClearToken(const ECBase::ECString &name)
 {
     SmartData::TokenManager *tm = SmartData::TokenManager::Get();
     tm->ClearObject(tm->tokens.GetMemberId((void *)&name));
@@ -198,13 +198,13 @@ static __forceinline void ClearToken(const ECBase::ECString &name)
 
 // The morph material's part and parameter names are the caller's temporaries
 // (the parameter is built first).
-static __forceinline void SetEyebrowWeight(GUI::GUIPaperdoll *doll, const ECBase::ECString &part,
+static inline void SetEyebrowWeight(GUI::GUIPaperdoll *doll, const ECBase::ECString &part,
                                            const ECBase::ECString &parameter, float value)
 {
     doll->SetMorphMaterialFloat(part, parameter, (unsigned)doll->eyebrows, value);
 }
 
-static __forceinline void CopyQuat(Quaternion *d, const Quaternion *s)
+static inline void CopyQuat(Quaternion *d, const Quaternion *s)
 {
     d->x = s->x;
     d->y = s->y;
@@ -212,65 +212,65 @@ static __forceinline void CopyQuat(Quaternion *d, const Quaternion *s)
     d->w = s->w;
 }
 
-static __forceinline Vector3 *QuaternionGetXAxis(Quaternion &q, Vector3 *out)
+static inline Vector3 *QuaternionGetXAxis(Quaternion &q, Vector3 *out)
 {
     return q.GetXAxis(out);
 }
 
-static __forceinline int RandMod(int n)
+static inline int RandMod(int n)
 {
     return rand() % n;
 }
 
-static __forceinline unsigned int RandModU(unsigned int n)
+static inline unsigned int RandModU(unsigned int n)
 {
     return (unsigned int)rand() % n;
 }
 
-static __forceinline const ECBase::ECString *CameraNamePtr(const ECBase::ECString &name)
+static inline const ECBase::ECString *CameraNamePtr(const ECBase::ECString &name)
 {
     return &name;
 }
 
-static __forceinline void SetRendererFlag7C(Renderer::Renderer *r, bool enabled)
+static inline void SetRendererFlag7C(Renderer::Renderer *r, bool enabled)
 {
     r->flag7C = enabled;
 }
 
-static __forceinline void SetSceneRenderer(Graphics::ISceneInstance *s, Renderer::Renderer *r)
+static inline void SetSceneRenderer(Graphics::ISceneInstance *s, Renderer::Renderer *r)
 {
     s->offscreenTarget = r;
 }
 
-static __forceinline const wchar_t *FolderCStr(const CClientExoApp *app)
+static inline const wchar_t *FolderCStr(const CClientExoApp *app)
 {
     const SaveGame &sg = *app->saveGame;
     return sg.characterFolderName.c_str();
 }
 
-static __forceinline void SetPaperdollSceneFlag8C(GUI::GUIPaperdoll *p, bool b)
+static inline void SetPaperdollSceneFlag8C(GUI::GUIPaperdoll *p, bool b)
 {
     Graphics::ISceneInstance *s = p->p84;
     s->forceSeparateAlphaBlend = b;
 }
 
-static __forceinline CAppearance *GetCreatureAppearance(CCCreature *c)
+static inline CAppearance *GetCreatureAppearance(CCCreature *c)
 {
     return c->appearance;
 }
 
-static __forceinline void SetAppearanceMorph(CAppearance *a, const Multithreading::SynchSafePointer<void> &m)
+static inline void SetAppearanceMorph(CAppearance *a, const Multithreading::SynchSafePointer<void> &m)
 {
     a->morphRef = m;
 }
 
-static __forceinline SmartData::Attribute<CCCreatureStats *, SmartData::PointerMemberLookup> *GetCreatureStats(
+static inline SmartData::Attribute<CCCreatureStats *, SmartData::PointerMemberLookup> *GetCreatureStats(
     CCCreature *c)
 {
     return &c->stats;
 }
 
-static __forceinline CCCreature *&PaperdollCreatureAt(unsigned int i)
+static inline CCCreature *&PaperdollCreatureAt(unsigned int i)
 {
     if (i < g_paperdollCreatures.size())
         return g_paperdollCreatures.ElementAt(i);
@@ -286,21 +286,21 @@ class ScopedPathString
     unsigned storage[sizeof(ECBase::ECString) / sizeof(unsigned)];
 
   public:
-    __forceinline ScopedPathString(const wchar_t *path)
+    inline ScopedPathString(const wchar_t *path)
     {
         get().ECString::ECString(path);
     }
-    __forceinline ~ScopedPathString()
+    inline ~ScopedPathString()
     {
         get().~ECString();
     }
-    __forceinline ECBase::ECString &get()
+    inline ECBase::ECString &get()
     {
         return *reinterpret_cast<ECBase::ECString *>(storage);
     }
 };
 
-template <class T> static __forceinline void RegisterTokenObject(const ECBase::ECString &name, T *object)
+template <class T> static inline void RegisterTokenObject(const ECBase::ECString &name, T *object)
 {
     SmartData::TokenManager *tm = SmartData::TokenManager::Get();
     unsigned hash = Crc32Wide((void *)name.c_str(), (int)name.size());
@@ -310,7 +310,7 @@ template <class T> static __forceinline void RegisterTokenObject(const ECBase::E
 
 typedef ECBase::ECList<ECFileAccess::DirectoryEntry> DirectoryList;
 
-__forceinline ECFileAccess::DirectoryEntry::DirectoryEntry() : lastWriteTime(0), fileSize(0), isDirectory(false)
+inline ECFileAccess::DirectoryEntry::DirectoryEntry() : lastWriteTime(0), fileSize(0), isDirectory(false)
 {
 }
 
@@ -357,14 +357,14 @@ namespace ECFileAccess
 bool FindFiles(const ECBase::ECString &directory, const ECBase::ECString &pattern, DirectoryList &files, bool sort);
 
 } // namespace ECFileAccess
-static __forceinline void AddSeededSource(const ECBase::ECString &name)
+static inline void AddSeededSource(const ECBase::ECString &name)
 {
     ECResMan::Manager()->AddSource(&name, false, 40000, 0, 0, 1, 0);
 }
 
 typedef GUI::GUIPaperdoll::CharData SeededCharacter;
 
-static __forceinline void AppendCharacter(ECBase::ECDynArray<SeededCharacter *> &characters, SeededCharacter *character)
+static inline void AppendCharacter(ECBase::ECDynArray<SeededCharacter *> &characters, SeededCharacter *character)
 {
     characters.push_back(character);
 }
@@ -379,7 +379,7 @@ extern CClientOptions *g_ClientOptions;
 extern GUI::ScaleformManager *g_scaleformManager;
 
 #include "GraphicsStructures/ObjectNodeEmitter.h"
-static __forceinline GraphicsStructures::Object *GetEffectObject(CCVisualEffect *effect)
+static inline GraphicsStructures::Object *GetEffectObject(CCVisualEffect *effect)
 {
     return static_cast<GraphicsStructures::Object *>(
         static_cast<Graphics::IBaseObject *>(effect->CCObject::GetCurrentModel()));
@@ -392,12 +392,12 @@ template __declspec(noinline) void std::vector<CCVisualEffect *>::resize(unsigne
 #include "ItemIteratorHandle.h"
 #include <tinyxml.h>
 
-static __forceinline CCCreature *GetHeroCreature(CClientExoApp *app)
+static inline CCCreature *GetHeroCreature(CClientExoApp *app)
 {
     return app->GetCreatureById(app->GetParty()->GetHero());
 }
 
-static __forceinline C2DASource *FindTableByNameRef(GdaStore *store, const ECBase::ECString &name)
+static inline C2DASource *FindTableByNameRef(GdaStore *store, const ECBase::ECString &name)
 {
     return store->FindTableByName(const_cast<ECBase::ECString *>(&name));
 }
@@ -411,7 +411,7 @@ static __forceinline float GetPropTotal(CreatureProperties *props, unsigned int 
     return 0.0f;
 }
 
-static __forceinline float GetPropCurrent(CreatureProperties *props, unsigned int id)
+static inline float GetPropCurrent(CreatureProperties *props, unsigned int id)
 {
     if (id < 1000 && id < props->size() && *props->GetOrDefault(id))
     {
@@ -420,7 +420,7 @@ static __forceinline float GetPropCurrent(CreatureProperties *props, unsigned in
     return 0.0f;
 }
 
-static __forceinline bool MatchesStoredId(unsigned int index, const unsigned int &id, unsigned int count,
+static inline bool MatchesStoredId(unsigned int index, const unsigned int &id, unsigned int count,
                                           ECBase::ECDynArray<unsigned int> &ids)
 {
     const unsigned int &stored = index < count ? ids.ElementAt(index) : ECBase::ECDynArray<unsigned int>::s_default;
@@ -675,7 +675,7 @@ static __forceinline void WriteHeroStats(ECBase::ECString &filePath)
 
 namespace Gff4
 {
-static __forceinline void InitializeField(Field &field, unsigned int id, unsigned int type, unsigned int offset)
+static inline void InitializeField(Field &field, unsigned int id, unsigned int type, unsigned int offset)
 {
     memset(&field, 0, sizeof(field));
     field.label = id;
@@ -684,7 +684,7 @@ static __forceinline void InitializeField(Field &field, unsigned int id, unsigne
 }
 
 } // namespace Gff4
-static __forceinline void InitializeField(Gff4::Field &field, unsigned int id, unsigned int type, unsigned int offset)
+static inline void InitializeField(Gff4::Field &field, unsigned int id, unsigned int type, unsigned int offset)
 {
     memset(&field, 0, sizeof(field));
     field.label = id;
@@ -694,7 +694,7 @@ static __forceinline void InitializeField(Gff4::Field &field, unsigned int id, u
 
 namespace Gff4
 {
-static __forceinline int AddUniqueTemplate(ECBase::ECDynArray<Template> &templates, const Template &sorted)
+static inline int AddUniqueTemplate(ECBase::ECDynArray<Template> &templates, const Template &sorted)
 {
     int idx = templates.IndexOf(sorted);
     if (idx == -1)
@@ -730,12 +730,12 @@ namespace
 {
 template <class T> T ReadValueAt(void *data, unsigned int offset);
 
-template <> __forceinline int ReadValueAt<int>(void *data, unsigned int offset)
+template <> inline int ReadValueAt<int>(void *data, unsigned int offset)
 {
     return static_cast<int>(Gff4::ReadDwordAt(data, offset));
 }
 
-template <> __forceinline float ReadValueAt<float>(void *data, unsigned int offset)
+template <> inline float ReadValueAt<float>(void *data, unsigned int offset)
 {
     return Gff4::ReadFloat(data, offset);
 }
@@ -1105,7 +1105,7 @@ void PortraitSettings::CopyFrom(void *source)
 void __stdcall ResampleImage(unsigned char *dst, int dstWidth, int dstHeight, int dstPitch, const unsigned char *src,
                              int srcWidth, int srcHeight, int srcPitch, int mode);
 
-static __forceinline const ECBase::ECString &FindFileAlias(const ECBase::ECString &name)
+static inline const ECBase::ECString &FindFileAlias(const ECBase::ECString &name)
 {
     return ECFileAccess::Aliases::Get()->Find(name);
 }
@@ -1138,25 +1138,25 @@ GUI::GUIPaperdoll::CommandCreateMorph::~CommandCreateMorph()
     }
 }
 
-static __forceinline Math::Vector4f &CopyCameraVector(Math::Vector4f &to, const Math::Vector4f &from)
+static inline Math::Vector4f &CopyCameraVector(Math::Vector4f &to, const Math::Vector4f &from)
 {
     to.v = from.v;
     return to;
 }
 
-static __forceinline bool HasCreatureTag(ECBase::ECString &tag, const wchar_t *name)
+static inline bool HasCreatureTag(ECBase::ECString &tag, const wchar_t *name)
 {
     return tag == name;
 }
 
-static __forceinline float BoundsExtent(const Math::Vector4f &from, const Math::Vector4f &to,
+static inline float BoundsExtent(const Math::Vector4f &from, const Math::Vector4f &to,
                                         Math::Vector4f &difference, Vector3 &xyz)
 {
     return Vector3::Magnitude(
         *static_cast<Vector3 *>(xyz.FromHomogeneous(Math::Vector4f::SubHomogeneous(&difference, &from, &to))));
 }
 
-static __forceinline void ScaleCameraAxis(Math::Vector4f *__restrict out, const Vector3 *__restrict axis,
+static inline void ScaleCameraAxis(Math::Vector4f *__restrict out, const Vector3 *__restrict axis,
                                           const float scale)
 {
     out->x = scale * axis->x;
@@ -1171,12 +1171,12 @@ static inline float AppearanceHeight(const CAppearance *appearance)
     return appearance->height;
 }
 
-static __forceinline void *__cdecl operator new(size_t, Quaternion *p) throw()
+static inline void *__cdecl operator new(size_t, Quaternion *p) throw()
 {
     return p;
 }
 
-static __forceinline void *__cdecl operator new(size_t, Vector3 *p) throw()
+static inline void *__cdecl operator new(size_t, Vector3 *p) throw()
 {
     return p;
 }
@@ -1586,26 +1586,26 @@ inline Resources::~Resources()
     Release();
 }
 
-static __forceinline Gff4::Field *FindField(Gff4::FlatRef &ref, unsigned id)
+static inline Gff4::Field *FindField(Gff4::FlatRef &ref, unsigned id)
 {
     return ref.GetTemplateView().FindFieldById(id);
 }
 
 namespace
 {
-__forceinline Gff4::Field *FindField(Gff4::StructReader &reader, unsigned int id)
+inline Gff4::Field *FindField(Gff4::StructReader &reader, unsigned int id)
 {
     Gff4::TemplateView view;
     return reader.GetTemplateView(&view)->FindFieldById(id);
 }
 
-__forceinline unsigned int ReadDwordById(Gff4::StructReader &reader, unsigned int id, const unsigned int &fallback)
+inline unsigned int ReadDwordById(Gff4::StructReader &reader, unsigned int id, const unsigned int &fallback)
 {
     Gff4::Field *field = FindField(reader, id);
     return reader.ReadDword(field, const_cast<unsigned int *>(&fallback));
 }
 
-__forceinline unsigned char ReadByteById(Gff4::StructReader &reader, unsigned int id, const unsigned char &fallback)
+inline unsigned char ReadByteById(Gff4::StructReader &reader, unsigned int id, const unsigned char &fallback)
 {
     Gff4::Field *field = FindField(reader, id);
     return reader.ReadByte(field, const_cast<unsigned char *>(&fallback));
@@ -1768,11 +1768,11 @@ namespace
 {
 template <class T> struct PointerArrayAccess
 {
-    static __forceinline bool IsValid(T *v, int i)
+    static inline bool IsValid(T *v, int i)
     {
         return i >= 0 && i < SmartData::IndexedPointerObjectTraits<T>::Count(v);
     }
-    static __forceinline void *Get(T *v, unsigned int i)
+    static inline void *Get(T *v, unsigned int i)
     {
         return SmartData::IndexedPointerObjectTraits<T>::GetAt(v, i);
     }
@@ -1780,11 +1780,11 @@ template <class T> struct PointerArrayAccess
 
 template <class E> struct PointerArrayAccess<ECBase::ECDynArray<E> >
 {
-    static __forceinline bool IsValid(ECBase::ECDynArray<E> *v, int i)
+    static inline bool IsValid(ECBase::ECDynArray<E> *v, int i)
     {
         return i >= 0 && i < (int)v->size();
     }
-    static __forceinline void *Get(ECBase::ECDynArray<E> *v, unsigned int i)
+    static inline void *Get(ECBase::ECDynArray<E> *v, unsigned int i)
     {
         E *p = v->GetOrDefault(i);
         if (*p != 0)
@@ -2259,14 +2259,14 @@ void __fastcall GUI::WriteHeroStatsXml(GUIPaperdoll *paperdoll)
     WriteHeroStats(filePath);
 }
 
-static __forceinline void CopyXYZ(Math::Vector4f &dest, const Math::Vector4f &src)
+static inline void CopyXYZ(Math::Vector4f &dest, const Math::Vector4f &src)
 {
     dest.x = src.x;
     dest.y = src.y;
     dest.z = src.z;
 }
 
-static __forceinline void CopyMorphSettings(GUI::GUIPaperdoll &dest, const GUI::GUIPaperdoll &source)
+static inline void CopyMorphSettings(GUI::GUIPaperdoll &dest, const GUI::GUIPaperdoll &source)
 {
     // The executable copies all 50 morph settings in one block.
     const size_t begin = offsetof(GUI::GUIPaperdoll, mouthHeight);
@@ -2381,17 +2381,17 @@ inline __declspec(noinline) void Gff4::FlatRef::SetByteField(void *fieldRef, con
     }
 }
 
-static __forceinline void Add(Gff4::Template &record, unsigned id, const unsigned &type)
+static inline void Add(Gff4::Template &record, unsigned id, const unsigned &type)
 {
     record.AddField(id, Gff4::FieldType(type));
 }
 
-static __forceinline void SetString(Gff4::FlatRef &ref, unsigned id, const ECBase::ECString &text)
+static inline void SetString(Gff4::FlatRef &ref, unsigned id, const ECBase::ECString &text)
 {
     ref.SetStringField(id, const_cast<ECBase::ECString *>(&text));
 }
 
-static __forceinline void WriteString(Gff4::FlatRef &ref, unsigned id, const ECBase::ECString &text)
+static inline void WriteString(Gff4::FlatRef &ref, unsigned id, const ECBase::ECString &text)
 {
     Gff4::Field *field = FindField(ref, id);
     const wchar_t *chars = text.c_str();
@@ -2399,22 +2399,22 @@ static __forceinline void WriteString(Gff4::FlatRef &ref, unsigned id, const ECB
         ref.SetOffsetField(field, ref.file->AddString(&chars));
 }
 
-static __forceinline void SetOffset(Gff4::FlatRef &ref, unsigned id, unsigned offset)
+static inline void SetOffset(Gff4::FlatRef &ref, unsigned id, unsigned offset)
 {
     ref.SetOffsetField(FindField(ref, id), offset);
 }
 
-static __forceinline void SetDword(Gff4::FlatRef &ref, unsigned id, const unsigned &value)
+static inline void SetDword(Gff4::FlatRef &ref, unsigned id, const unsigned &value)
 {
     ref.SetDwordField(FindField(ref, id), &value);
 }
 
-static __forceinline void SetFloat(Gff4::FlatRef &ref, unsigned id, const float &value)
+static inline void SetFloat(Gff4::FlatRef &ref, unsigned id, const float &value)
 {
     ref.SetFloatField(FindField(ref, id), &value);
 }
 
-static __forceinline void ListElement(Gff4::FlatFile &file, unsigned offset, unsigned index, Gff4::FlatRef &storage,
+static inline void ListElement(Gff4::FlatFile &file, unsigned offset, unsigned index, Gff4::FlatRef &storage,
                                       Gff4::FlatRef &out)
 {
     Gff4::FlatListRef *list = static_cast<Gff4::FlatListRef *>(file.GetOffsetFirstRefAt(&storage, offset));
@@ -2435,7 +2435,7 @@ static __forceinline void SetVector(Gff4::FlatRef &ref, unsigned id, const Math:
 
 typedef Map<unsigned, unsigned> AbilityMap;
 
-static __forceinline AbilityMap::Iterator BeginAttributes(const AbilityMap &map)
+static inline AbilityMap::Iterator BeginAttributes(const AbilityMap &map)
 {
     AbilityMap::Iterator first((AbilityMap::Iterator::UninitTag()));
     if (map.entries.size() == 0)
@@ -2448,7 +2448,7 @@ static __forceinline AbilityMap::Iterator BeginAttributes(const AbilityMap &map)
     return first;
 }
 
-static __forceinline bool TryGetAttributeElement(Gff4::FlatFile &file, unsigned offset,
+static inline bool TryGetAttributeElement(Gff4::FlatFile &file, unsigned offset,
                                                  const std::map<unsigned, unsigned> &entries, unsigned index,
                                                  Gff4::FlatRef &element)
 {

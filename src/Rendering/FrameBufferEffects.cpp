@@ -118,7 +118,7 @@ ECBase::ECDynArray<ECBase::ECString> Renderer::s_loadedFBEffectFileNames(0);    
 Multithreading::SynchSafePointer<void> Renderer::g_areaColorCurveTexture(0);    // 0x00ACE640, .bss 0x00C1EB18
 Multithreading::SynchSafePointer<void> Renderer::g_defaultColorCurveTexture(0); // 0x00ACE660, .bss 0x00C1EB20
 
-static __forceinline Graphics::RenderTarget **BoundSlot(unsigned i)
+static inline Graphics::RenderTarget **BoundSlot(unsigned i)
 {
     if (!(i < (unsigned)Renderer::s_boundTargets.count))
     {
@@ -127,7 +127,7 @@ static __forceinline Graphics::RenderTarget **BoundSlot(unsigned i)
     return Renderer::s_boundTargets.Data() + i;
 }
 
-static __forceinline Graphics::RenderTarget **SlotRef(unsigned int slot)
+static inline Graphics::RenderTarget **SlotRef(unsigned int slot)
 {
     Graphics::RenderTarget **p = &FixedArray<Graphics::RenderTarget *>::s_default;
     if (slot < (unsigned)Renderer::s_boundTargets.count)
@@ -138,7 +138,7 @@ static __forceinline Graphics::RenderTarget **SlotRef(unsigned int slot)
 }
 
 // The reader's four words as the original's inline setter wrote them.
-__forceinline void SetList(Gff4::ListReader &list, char *ptr, void *image, unsigned size, unsigned type)
+inline void SetList(Gff4::ListReader &list, char *ptr, void *image, unsigned size, unsigned type)
 {
     list.base = ptr;
     list.fieldBase = (int)image;
@@ -146,18 +146,18 @@ __forceinline void SetList(Gff4::ListReader &list, char *ptr, void *image, unsig
     list.elementType = type;
 }
 
-__forceinline ::Renderer::FrameBufferEffect *ReadEffect(::Renderer::FrameBufferEffect *&effect)
+inline ::Renderer::FrameBufferEffect *ReadEffect(::Renderer::FrameBufferEffect *&effect)
 {
     return effect;
 }
 
-template <class T> static __forceinline void AddUnique(ECBase::ECDynArray<T> *entries, const T &value)
+template <class T> static inline void AddUnique(ECBase::ECDynArray<T> *entries, const T &value)
 {
     if (entries->IndexOf(value) == -1)
         entries->push_back(value);
 }
 
-static __forceinline void RegisterTokenObject(const ECBase::ECString &name, void *object)
+static inline void RegisterTokenObject(const ECBase::ECString &name, void *object)
 {
     SmartData::TokenManager *tm = SmartData::TokenManager::Get();
     tm->RegisterToken(name, static_cast<SmartData::SmartObject *>(object));

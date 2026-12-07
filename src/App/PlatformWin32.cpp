@@ -44,7 +44,7 @@ extern Eclipse::SplashScreen g_splashScreen;
 int Input::DeviceStates::s_nextDeviceIndex;
 unsigned Input::DeviceStates::s_rawInputDeviceIndex;
 
-static __forceinline Renderer::EclipseUmbraScene *GetUmbraScene(Graphics::ISceneInstance *scene)
+static inline Renderer::EclipseUmbraScene *GetUmbraScene(Graphics::ISceneInstance *scene)
 {
     return scene->umbraScene;
 }
@@ -725,12 +725,12 @@ struct InputLocals
     InputWord hotkeyWord, releaseWord;
 };
 
-static __forceinline void SetNamedCursor(Eclipse::PlatformWin32 *window, const ECBase::ECString &name)
+static inline void SetNamedCursor(Eclipse::PlatformWin32 *window, const ECBase::ECString &name)
 {
     window->SetCursorByName(const_cast<ECBase::ECString *>(&name));
 }
 
-static __forceinline void PushMode(const ECBase::ECString &name)
+static inline void PushMode(const ECBase::ECString &name)
 {
     InputModes::Get()->Push(&name);
 }

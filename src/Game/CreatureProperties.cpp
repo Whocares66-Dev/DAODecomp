@@ -113,7 +113,7 @@ template <> inline void ECDynArrayResizeDefault(std::vector<unsigned short> &v, 
 
 extern CRules *g_rules;
 
-static __forceinline void AddSaveField(Gff4::Template *saveTemplate, unsigned int id)
+static inline void AddSaveField(Gff4::Template *saveTemplate, unsigned int id)
 {
     saveTemplate->AddField(id, Gff4::FieldType(0xa000ffff));
 }
@@ -466,7 +466,7 @@ void CreatureProperty::SetCurrent(float)
 // The default property by row, inline with the count's null-start-first form
 // (Count) in both tests; the class's operator[] (InlineSize) allocates the
 // registers of LoadDefinitions' second loop differently.
-static __forceinline CreatureProperty **DefaultPropertyAt(unsigned int row)
+static inline CreatureProperty **DefaultPropertyAt(unsigned int row)
 {
     ECBase::ECDynArray<CreatureProperty *> &properties = CreatureProperties::s_defaultProperties;
     if (row < properties.Count())
@@ -619,19 +619,19 @@ struct SaveListElementSlot
     unsigned int resultOffset;
 };
 
-static __forceinline void ReadSaveListElement(SaveListElementSlot &slot, Gff4::BlockRef &list, unsigned int index)
+static inline void ReadSaveListElement(SaveListElementSlot &slot, Gff4::BlockRef &list, unsigned int index)
 {
     const Gff4::RefOut &result = *static_cast<Gff4::RefOut *>(list.GetGenericListElement(&slot.resultBlock, index));
     slot.current.block = result.block;
     slot.current.offset = result.offset;
 }
 
-static __forceinline Gff4::BlockRef &AsBlockRef(Gff4::RefOut &ref)
+static inline Gff4::BlockRef &AsBlockRef(Gff4::RefOut &ref)
 {
     return *reinterpret_cast<Gff4::BlockRef *>(&ref);
 }
 
-static __forceinline void ResolveSaveStruct(Gff4::BlockRef &target, Gff4::RefOut &element, Gff4::Handle &resolved)
+static inline void ResolveSaveStruct(Gff4::BlockRef &target, Gff4::RefOut &element, Gff4::Handle &resolved)
 {
     const Gff4::Handle &handle = *AsBlockRef(element).ResolveStruct(&resolved);
     target.block = handle.block;

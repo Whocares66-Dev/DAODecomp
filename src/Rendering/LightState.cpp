@@ -44,7 +44,7 @@ static const float s_fadeOutSeconds = 0.25f;
 static const float s_jitterScale = 0.01f;
 
 // whether a slot holds a light (an inline test of the pointer's target)
-static __forceinline bool IsSet(const General::SafePointer<Renderer::ObjectNodeLightReference> &light)
+static inline bool IsSet(const General::SafePointer<Renderer::ObjectNodeLightReference> &light)
 {
     return light.target != 0;
 }
@@ -55,7 +55,7 @@ struct LightColour
     float r, g, b, w;
 };
 
-static __forceinline void CopyMatrixRows(void *dst, const void *src)
+static inline void CopyMatrixRows(void *dst, const void *src)
 {
     __m128 *d = (__m128 *)dst;
     const __m128 *s = (const __m128 *)src;
@@ -65,7 +65,7 @@ static __forceinline void CopyMatrixRows(void *dst, const void *src)
     d[3] = s[3];
 }
 
-static __forceinline void SetVector(Math::Vector4f &v, float x, float y, float z, float w)
+static inline void SetVector(Math::Vector4f &v, float x, float y, float z, float w)
 {
     v.x = x;
     v.y = y;
@@ -73,13 +73,13 @@ static __forceinline void SetVector(Math::Vector4f &v, float x, float y, float z
     v.w = w;
 }
 
-static __forceinline void AddVector(Math::Vector4f &v, float x, float y)
+static inline void AddVector(Math::Vector4f &v, float x, float y)
 {
     v.x += x;
     v.y = y + v.y;
 }
 
-static __forceinline Math::Vector4f *LightRegister(Math::Vector4f *const &base, int index)
+static inline Math::Vector4f *LightRegister(Math::Vector4f *const &base, int index)
 {
     return base + index;
 }
@@ -573,7 +573,7 @@ template bool std::vector<General::SafePointer<Renderer::ObjectNodeLightReferenc
 
 extern "C" void __cdecl _invalid_parameter_noinfo(void);
 
-static __forceinline void CopyIrradianceBlock(__m128 *d, const __m128 *s)
+static inline void CopyIrradianceBlock(__m128 *d, const __m128 *s)
 {
     d[0] = s[0];
     d[1] = s[1];

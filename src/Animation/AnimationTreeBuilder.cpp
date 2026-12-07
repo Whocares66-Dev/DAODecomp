@@ -172,12 +172,12 @@ void AnimationTreeBuilder::EndElement(unsigned short *name)
     xmlElementKind = 0;
 }
 
-static __forceinline void AddStructList(Gff4::Template &schema, unsigned int id, unsigned int index)
+static inline void AddStructList(Gff4::Template &schema, unsigned int id, unsigned int index)
 {
     schema.AddField(id, Gff4::FieldType(index | 0xc0000000u));
 }
 
-static __forceinline void WriteString(Gff4::FlatRef &ref, void *field, const wchar_t *const &value)
+static inline void WriteString(Gff4::FlatRef &ref, void *field, const wchar_t *const &value)
 {
     if (field)
     {
@@ -185,13 +185,13 @@ static __forceinline void WriteString(Gff4::FlatRef &ref, void *field, const wch
     }
 }
 
-static __forceinline void SetStringField(Gff4::FlatRef &ref, unsigned int id, const ECBase::ECString &text)
+static inline void SetStringField(Gff4::FlatRef &ref, unsigned int id, const ECBase::ECString &text)
 {
     void *field = ref.GetTemplateView().FindFieldById(id);
     WriteString(ref, field, text.c_str());
 }
 
-static __forceinline Gff4::FlatRef GetStructListRef(Gff4::FlatFile *file, unsigned int offset)
+static inline Gff4::FlatRef GetStructListRef(Gff4::FlatFile *file, unsigned int offset)
 {
     Gff4::FlatRef list;
     list.file = file;
@@ -200,7 +200,7 @@ static __forceinline Gff4::FlatRef GetStructListRef(Gff4::FlatFile *file, unsign
     return list;
 }
 
-static __forceinline Gff4::FlatRef GetStructListElement(const Gff4::FlatRef &list, unsigned int i)
+static inline Gff4::FlatRef GetStructListElement(const Gff4::FlatRef &list, unsigned int i)
 {
     Gff4::TemplateView view;
     unsigned int size = list.file->GetTemplateView(&view, list.dataOffset)->GetStructSize();

@@ -92,12 +92,12 @@ static __forceinline void AssignTemplateName(ECBase::ECString &destination, ECBa
 
 #include "PCH/AudioPCH.h"
 
-static __forceinline float LengthXYZ(const Math::Vector4f &v)
+static inline float LengthXYZ(const Math::Vector4f &v)
 {
     return (float)sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
 }
 
-static __forceinline float LengthXYZ(__m128 v)
+static inline float LengthXYZ(__m128 v)
 {
     Math::Vector4f t;
     t.v = v;
@@ -130,19 +130,19 @@ void CCTrigger::Update()
     this->StepCommands((int)t, (int)(t >> 32));
 }
 
-static __forceinline float TriggerDotXYZ(const Math::Vector4f &a, const Math::Vector4f &b)
+static inline float TriggerDotXYZ(const Math::Vector4f &a, const Math::Vector4f &b)
 {
     return a.y * b.y + b.x * a.x + a.z * b.z;
 }
 
-static __forceinline Math::Vector4f TriggerSubtract(const Math::Vector4f &a, const Math::Vector4f &b)
+static inline Math::Vector4f TriggerSubtract(const Math::Vector4f &a, const Math::Vector4f &b)
 {
     Math::Vector4f d;
     d.v = _mm_sub_ps(a.v, b.v);
     return d;
 }
 
-static __forceinline Math::Vector4f TriggerScale(const Math::Vector4f &v, float t)
+static inline Math::Vector4f TriggerScale(const Math::Vector4f &v, float t)
 {
     return Math::Vector4f(t * v.x, t * v.y, t * v.z);
 }
@@ -325,7 +325,7 @@ void CCTriggerAudioMusicVolume::OnEnter(bool controlled)
     }
 }
 
-static __forceinline void SetTriggerTag(CCTrigger *trigger, const ECBase::ECString &tag)
+static inline void SetTriggerTag(CCTrigger *trigger, const ECBase::ECString &tag)
 {
     trigger->SetTag(const_cast<ECBase::ECString *>(&tag));
 }
@@ -642,7 +642,7 @@ void CCTriggerAudioMusicVolume::SaveToStruct(void *blockRef)
     ((Gff4::BlockRef *)blockRef)->SetFloat(0x3ef4, &this->exitStateDelaySeconds);
 }
 
-static __forceinline unsigned int &SoundAt(FixedArray<unsigned int> &list, unsigned int i)
+static inline unsigned int &SoundAt(FixedArray<unsigned int> &list, unsigned int i)
 {
     if (i >= list.count)
         return FixedArray<unsigned int>::s_default;

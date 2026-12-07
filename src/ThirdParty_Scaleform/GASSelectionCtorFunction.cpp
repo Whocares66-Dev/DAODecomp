@@ -63,7 +63,7 @@ void GASSelectionProto::GlobalCtor(const GASFnCall &fn)
     fn.Result->SetNull();
 }
 
-static __forceinline bool FindFocusPath(GASEnvironment *env, const GASString &path, GASValue *presult)
+static inline bool FindFocusPath(GASEnvironment *env, const GASString &path, GASValue *presult)
 {
     GASEnvironment::GetVarParams params;
     params.pVarName = &path;
@@ -91,7 +91,7 @@ GASSelectionCtorFunction::GASSelectionCtorFunction(GASStringContext *context)
 }
 
 #pragma inline_depth(1)
-static __forceinline GPtr<GFxASCharacter> SelectionFocus(GASEnvironment *env)
+static inline GPtr<GFxASCharacter> SelectionFocus(GASEnvironment *env)
 {
     return env->GetMovieRoot()->GetFocusedCharacter();
 }

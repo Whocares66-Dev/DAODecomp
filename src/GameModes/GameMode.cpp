@@ -41,13 +41,13 @@ extern LodManager g_lodManager;
 
 void *GetControlledCreature();
 
-static __forceinline void ActivateInputMode(int slotIndex, const ECBase::ECString &name)
+static inline void ActivateInputMode(int slotIndex, const ECBase::ECString &name)
 {
     int slot = slotIndex;
     InputModes::Get()->Activate(&slot, name);
 }
 
-static __forceinline void DeactivateInputMode(int slotIndex, const ECBase::ECString &name)
+static inline void DeactivateInputMode(int slotIndex, const ECBase::ECString &name)
 {
     int slot = slotIndex;
     InputModes::Get()->Deactivate(&slot, name);
@@ -63,17 +63,17 @@ class CameraRig;
 
 extern CClientExoApp *g_clientExoApp;
 
-static __forceinline void SetCursorText(IGUISystem *gui, const ECBase::ECString &text)
+static inline void SetCursorText(IGUISystem *gui, const ECBase::ECString &text)
 {
     gui->SetCursor(const_cast<ECBase::ECString *>(&text));
 }
 
-static __forceinline int GetLastAxisX(const GameMode *mode)
+static inline int GetLastAxisX(const GameMode *mode)
 {
     return mode->lastAxis.x;
 }
 
-static __forceinline int GetLastAxisY(const GameMode *mode)
+static inline int GetLastAxisY(const GameMode *mode)
 {
     return mode->lastAxis.y;
 }
@@ -83,19 +83,19 @@ extern "C" DWORD __stdcall GetTickCount();
 
 unsigned int GameMode::s_timeInModes[13];
 
-static __forceinline Eclipse::IPlatform *GetPlatform(EclipseGame *game)
+static inline Eclipse::IPlatform *GetPlatform(EclipseGame *game)
 {
     return game->platform;
 }
 
-static __forceinline void SetPlatformCursor(const ECBase::ECString &name)
+static inline void SetPlatformCursor(const ECBase::ECString &name)
 {
     GetPlatform(EclipseGame::Get())->SetCursorByName(const_cast<ECBase::ECString *>(&name));
 }
 
 // The token manager's object is cleared by name: the name is the caller's
 // temporary.
-static __forceinline void ClearTokenObject(const ECBase::ECString &name)
+static inline void ClearTokenObject(const ECBase::ECString &name)
 {
     SmartData::TokenManager *manager = SmartData::TokenManager::Get();
     manager->ClearObject(manager->tokens.GetMemberId(const_cast<ECBase::ECString *>(&name)));

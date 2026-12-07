@@ -4,7 +4,7 @@
 #ifndef GFC_NO_FXPLAYER_EDGEAA
 const unsigned GEdgeAA::VertexIdx[6] = {0, 1, 2, 0, 1, 2};
 
-static __forceinline float EdgeDistance(float x1, float y1, float x2, float y2)
+static inline float EdgeDistance(float x1, float y1, float x2, float y2)
 {
     float dx = x2 - x1, dy = y2 - y1;
     return sqrtf(dx * dx + dy * dy);
@@ -28,7 +28,7 @@ static __forceinline bool IntersectOffsetSegments(float x0, float y0, float x1, 
     return true;
 }
 
-static __forceinline float EdgeDistance(const GEdgeAA::VertexType &a, const GEdgeAA::VertexType &b)
+static inline float EdgeDistance(const GEdgeAA::VertexType &a, const GEdgeAA::VertexType &b)
 {
     float dx = b.x - a.x, dy = b.y - a.y;
     return sqrtf(dx * dx + dy * dy);

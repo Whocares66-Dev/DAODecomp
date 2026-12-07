@@ -326,7 +326,7 @@ void *GetControlledCreature();
 
 bool IsLogSuppressed();
 
-static __forceinline CreatureProperty *const *PropPtrAt(CreatureProperties &props, unsigned int id)
+static inline CreatureProperty *const *PropPtrAt(CreatureProperties &props, unsigned int id)
 {
     static CreatureProperty *const nullProp = 0;
     if (id < props.InlineSize())
@@ -348,7 +348,7 @@ static __forceinline float LookupCreaturePropTotal(CreatureProperties &props, un
     return 0.0f;
 }
 
-static __forceinline ResRef CopyResRef(const void *p)
+static inline ResRef CopyResRef(const void *p)
 {
     return *static_cast<const ResRef *>(p);
 }
@@ -374,7 +374,7 @@ extern "C" void _ReadWriteBarrier();
 
 #pragma intrinsic(_ReadWriteBarrier)
 
-static __forceinline wchar_t ConsoleCharAt(const ECBase::ECString &text, unsigned int i)
+static inline wchar_t ConsoleCharAt(const ECBase::ECString &text, unsigned int i)
 {
     unsigned int n = text.size();
     _ReadWriteBarrier();
@@ -383,14 +383,14 @@ static __forceinline wchar_t ConsoleCharAt(const ECBase::ECString &text, unsigne
     return text.c_str()[i];
 }
 
-static __forceinline const wchar_t *ConsoleText(const ECBase::ECString &text)
+static inline const wchar_t *ConsoleText(const ECBase::ECString &text)
 {
     const wchar_t *value = text.c_str();
     _ReadWriteBarrier();
     return value;
 }
 
-static __forceinline const wchar_t &CharAtSafe(const ECBase::ECString &s, unsigned int pos)
+static inline const wchar_t &CharAtSafe(const ECBase::ECString &s, unsigned int pos)
 {
     if (pos <= s.length())
         return s[pos];
@@ -405,7 +405,7 @@ extern const wchar_t g_consolePromptDelim[]; // "]"
 
 extern CVirtualMachine *g_pVirtualMachine;
 
-static __forceinline void CallPrintAt(Console::Console *self, const ECBase::ECString &text, int row, int fromBottom,
+static inline void CallPrintAt(Console::Console *self, const ECBase::ECString &text, int row, int fromBottom,
                                       float seconds)
 {
     self->PrintAt(const_cast<ECBase::ECString *>(&text), row, fromBottom, seconds);
@@ -431,7 +431,7 @@ extern CTlkTable *g_tlkTable;
 
 extern const bool DAT_00AF1110;
 
-static __forceinline void GetText(CTlkTable *table, int id, ECBase::ECString *out)
+static inline void GetText(CTlkTable *table, int id, ECBase::ECString *out)
 {
     table->tlkFlag = DAT_00AF1110;
     table->GetString(id, out, 0);
@@ -556,7 +556,7 @@ class CNetLayer;
 
 #include "LocString.h"
 
-__forceinline ECBase::ECString LookupText(int id)
+inline ECBase::ECString LookupText(int id)
 {
     ECBase::ECString tmp;
     g_tlkTable->tlkFlag = DAT_00AF1110;
@@ -1043,7 +1043,7 @@ void CVirtualMachineCommands::vf64()
 // From src/Scripting/0x006D3B70_CClientVirtualMachineCommands_WaitFor.cpp
 // the world timer, read inline from CClientExoApp +0xD4 (WaitFor reads it
 // before its float argument)
-static __forceinline EC::WorldTimer *GetWorldTimerOf(CClientExoApp *app)
+static inline EC::WorldTimer *GetWorldTimerOf(CClientExoApp *app)
 {
     return app->worldTimer;
 }
@@ -2159,7 +2159,7 @@ int ClientScriptCommand::GETLOCALSTRING(int commandId, int argumentCount)
 struct RawScriptVariableKey
 {
     unsigned storage[sizeof(ScriptVariableKey) / sizeof(unsigned)];
-    __forceinline ScriptVariableKey &ref()
+    inline ScriptVariableKey &ref()
     {
         return *reinterpret_cast<ScriptVariableKey *>(storage);
     }
@@ -3819,7 +3819,7 @@ int ClientScriptCommand::GETCREATUREPROPERTY(int commandId, int argumentCount)
     return r != 0 ? 0 : VMError::StackOverflow;
 }
 
-template <class T> static __forceinline typename std::list<T>::size_type CallListSize(const std::list<T> *v)
+template <class T> static inline typename std::list<T>::size_type CallListSize(const std::list<T> *v)
 {
     __pragma(inline_depth(0)) typename std::list<T>::size_type n = v->size();
     __pragma(inline_depth(255)) return n;
@@ -4353,7 +4353,7 @@ int ClientScriptCommand::GETEFFECTS(int effectType, int argc)
 }
 
 template <class Handler>
-static __forceinline CClientVirtualMachineCommands::CommandHandler FoldedClientCommandHandler(Handler handler)
+static inline CClientVirtualMachineCommands::CommandHandler FoldedClientCommandHandler(Handler handler)
 {
     typedef char SameSize[sizeof(Handler) == sizeof(CClientVirtualMachineCommands::CommandHandler) ? 1 : -1];
     CClientVirtualMachineCommands::CommandHandler result;

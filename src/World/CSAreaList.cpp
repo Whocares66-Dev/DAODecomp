@@ -19,27 +19,27 @@ extern ECBase::ECString g_emptyString;
 
 struct WideString : ECBase::ECString
 {
-    __forceinline WideString(const wchar_t *s) : ECBase::ECString(s)
+    inline WideString(const wchar_t *s) : ECBase::ECString(s)
     {
     }
-    __forceinline ~WideString()
+    inline ~WideString()
     {
     }
 };
 struct StackString : ECBase::ECString
 {
     wchar_t stackBuffer[0];
-    __forceinline StackString()
+    inline StackString()
     {
     }
-    __forceinline ~StackString()
+    inline ~StackString()
     {
     }
     using ECBase::ECString::operator=;
 };
 template <class T> struct VectorAccess : std::vector<T>
 {
-    static __forceinline bool HasEntries(std::vector<T> &v)
+    static inline bool HasEntries(std::vector<T> &v)
     {
         T *std::vector<T>::*first = &VectorAccess::_Myfirst;
         T *std::vector<T>::*last = &VectorAccess::_Mylast;
@@ -293,7 +293,7 @@ int CSAreaList::LoadAreas()
 // From src/World/0x006FB3A0_CSAreaList_PrepareSaveStructs.cpp
 // A generic list element resolved to the struct it references, as
 // BlockRef::ResolveStruct (0x00642D10) does; inline at its first use below.
-static __forceinline void ResolveListElement(Gff4::RefOut &generic, Gff4::BlockRef &result)
+static inline void ResolveListElement(Gff4::RefOut &generic, Gff4::BlockRef &result)
 {
     Gff4::BlockRef &element = reinterpret_cast<Gff4::BlockRef &>(generic);
     Gff4::Block *child = 0;
@@ -314,7 +314,7 @@ static __forceinline void ResolveListElement(Gff4::RefOut &generic, Gff4::BlockR
 
 // The three words of a struct reference (a resolved Handle or a list element
 // written through its out pointer), copied into a BlockRef.
-static __forceinline void CopyRef(Gff4::BlockRef &to, const void *from)
+static inline void CopyRef(Gff4::BlockRef &to, const void *from)
 {
     const Gff4::BlockRef &source = *static_cast<const Gff4::BlockRef *>(from);
     Gff4::Block *block = source.block;

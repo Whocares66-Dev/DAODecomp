@@ -44,23 +44,23 @@ typedef EntryMap::Base::value_type EntryPair;
 
 typedef EntryMap::Base::_Mybase EntryHash;
 
-static __forceinline void AddSaveField(Gff4::Template &saveTemplate, unsigned int id, unsigned int type)
+static inline void AddSaveField(Gff4::Template &saveTemplate, unsigned int id, unsigned int type)
 {
     Gff4::FieldType typeWord(type);
     saveTemplate.AddField(id, typeWord);
 }
 
-static __forceinline double CurrentTime(EclipseGame *game)
+static inline double CurrentTime(EclipseGame *game)
 {
     return game->timerB4->GetTotalSeconds();
 }
 
-static __forceinline void SetUInt32Const(Gff4::BlockRef &ref, unsigned int fieldId, const unsigned int &value)
+static inline void SetUInt32Const(Gff4::BlockRef &ref, unsigned int fieldId, const unsigned int &value)
 {
     ref.SetUInt32(fieldId, (void *)&value);
 }
 
-static __forceinline void UnloadBank(const ECBase::ECString &bank)
+static inline void UnloadBank(const ECBase::ECString &bank)
 {
     SoundManager::Get()->UnloadProject((void *)&bank, 0);
 }
@@ -78,7 +78,7 @@ inline __declspec(noinline) float Vector3::Magnitude(const Vector3 &v)
 
 extern const unsigned int DAT_00AF0468;
 
-static __forceinline float MagnitudeXYZ(const __m128 &delta)
+static inline float MagnitudeXYZ(const __m128 &delta)
 {
     return Vector3::Magnitude(reinterpret_cast<const Vector3 &>(delta));
 }
@@ -433,12 +433,12 @@ bool CAmbientDialogManager::Arm(AmbientDialogEntry *entry, int speakerId, int li
     return true;
 }
 
-static __forceinline bool CanUpdateMode(GameModeController *ctrl)
+static inline bool CanUpdateMode(GameModeController *ctrl)
 {
     return ctrl->currentModeObject->RunsAmbientDialog();
 }
 
-static __forceinline bool UpdateGate(CAmbientDialogManager *self, CClientExoApp *app)
+static inline bool UpdateGate(CAmbientDialogManager *self, CClientExoApp *app)
 {
     if (!app->pausedFlag.Get() && CanUpdateMode(g_clientExoApp->gameModeController))
     {
@@ -451,7 +451,7 @@ static __forceinline bool UpdateGate(CAmbientDialogManager *self, CClientExoApp 
     return false;
 }
 
-static __forceinline void CopyEntries(EntryMap &dst, const EntryMap &src)
+static inline void CopyEntries(EntryMap &dst, const EntryMap &src)
 {
     static_cast<EntryMap::Base &>(dst) = src;
 }

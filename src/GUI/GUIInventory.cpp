@@ -47,7 +47,7 @@ void __fastcall WriteHeroStatsXml(GUIPaperdoll *p);
 
 }
 
-static __forceinline void ClearTokenObject(const ECBase::ECString &name)
+static inline void ClearTokenObject(const ECBase::ECString &name)
 {
     SmartData::TokenManager *tm = SmartData::TokenManager::Get();
     unsigned int h = tm->tokens.GetMemberId(const_cast<ECBase::ECString *>(&name));
@@ -76,47 +76,47 @@ template <> inline __declspec(noinline) FilteredGroupedItemView **ItemViewAttrib
 
 // Defined in src/Game/CCCreatureTextHelpers.cpp (folds with 0x006BFB00).
 
-static __forceinline CCPlaceable *FindTokenPlaceable(const ECBase::ECString &name)
+static inline CCPlaceable *FindTokenPlaceable(const ECBase::ECString &name)
 {
     SmartData::TokenManager *manager = SmartData::TokenManager::Get();
     return static_cast<CCPlaceable *>(
         manager->GetObject(manager->tokens.GetMemberId(const_cast<ECBase::ECString *>(&name))));
 }
 
-static __forceinline bool IteratorValid(const ItemIteratorHandle &it)
+static inline bool IteratorValid(const ItemIteratorHandle &it)
 {
     if (it.handle)
         return static_cast<ItemIteratorImpl *>(it.handle)->IsValidBool();
     return false;
 }
 
-static __forceinline CCItem *IteratorCurrent(const ItemIteratorHandle &it)
+static inline CCItem *IteratorCurrent(const ItemIteratorHandle &it)
 {
     return it.handle ? static_cast<ItemIteratorImpl *>(it.handle)->Current() : 0;
 }
 
-static __forceinline void IteratorNext(const ItemIteratorHandle &it)
+static inline void IteratorNext(const ItemIteratorHandle &it)
 {
     if (it.handle)
         static_cast<ItemIteratorImpl *>(it.handle)->Next();
 }
 
-static __forceinline Backpack *GetBackpack(Inventory *inventory)
+static inline Backpack *GetBackpack(Inventory *inventory)
 {
     return inventory->backpack.Get();
 }
 
-static __forceinline PlotItems *GetPlotItems(Inventory *inventory)
+static inline PlotItems *GetPlotItems(Inventory *inventory)
 {
     return inventory->plotItems.Get();
 }
 
-static __forceinline CCCreature *GetHeroCreature(CClientExoApp *app)
+static inline CCCreature *GetHeroCreature(CClientExoApp *app)
 {
     return app->GetCreatureById(app->GetParty()->GetHero());
 }
 
-static __forceinline MessageRegistry *AsRegistry(GUI::GUIInventory *self)
+static inline MessageRegistry *AsRegistry(GUI::GUIInventory *self)
 {
     return reinterpret_cast<MessageRegistry *>(self);
 }
@@ -787,7 +787,7 @@ SmartData::SmartObject *GUI::GUIInventory::Clone()
 }
 
 // The notifiers' token path: the caller's temporary string, passed by address.
-static __forceinline void *TokenPathArg(const ECBase::ECString &path)
+static inline void *TokenPathArg(const ECBase::ECString &path)
 {
     return (void *)&path;
 }

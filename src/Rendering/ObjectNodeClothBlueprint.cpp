@@ -14,7 +14,7 @@ class ClothAttachment;
 #include <new>
 #include "Physics/MemoryStream.h"
 
-__forceinline void GraphicsStructures::ClothDescription::SetDefaults()
+inline void GraphicsStructures::ClothDescription::SetDefaults()
 {
     unk00 = 0.0f;
     unk04 = 0.0f;

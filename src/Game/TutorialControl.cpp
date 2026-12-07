@@ -26,27 +26,27 @@ Messages::ClassInfo TutorialControl::s_classInfo = {-1, 0};
 
 extern CClientOptions *g_ClientOptions;
 
-static __forceinline void PushInputMode(const ECBase::ECString &name)
+static inline void PushInputMode(const ECBase::ECString &name)
 {
     InputModes::Get()->Push(&name);
 }
 
-static __forceinline void MarkAsSeen(CClientOptions *opt, int mode)
+static inline void MarkAsSeen(CClientOptions *opt, int mode)
 {
     unsigned bit = 1u << (mode - 1);
     int marked = opt->attr1C8.Get() | bit;
     opt->attr1C8.Set(marked);
 }
 
-static __forceinline void ClearTokenObject(const ECBase::ECString &name)
+static inline void ClearTokenObject(const ECBase::ECString &name)
 {
     SmartData::TokenManager *manager = SmartData::TokenManager::Get();
     manager->ClearObject(manager->tokens.GetMemberId(const_cast<ECBase::ECString *>(&name)));
 }
 
-static __forceinline void DeliverEvent(CCObject *creature, CScriptEvent *&ev, const ECBase::ECString &script);
+static inline void DeliverEvent(CCObject *creature, CScriptEvent *&ev, const ECBase::ECString &script);
 
-static __forceinline void InvokePopup(IGUISystem *gui, const ECBase::ECString &function,
+static inline void InvokePopup(IGUISystem *gui, const ECBase::ECString &function,
                                       const ECBase::ECString &argument);
 
 inline Messages::Private::MessageHandler::MessageHandler()
@@ -201,12 +201,12 @@ void TutorialControl::SendEvent(int type, CScriptEvent *ev)
     }
 }
 
-static __forceinline void DeliverEvent(CCObject *creature, CScriptEvent *&ev, const ECBase::ECString &script)
+static inline void DeliverEvent(CCObject *creature, CScriptEvent *&ev, const ECBase::ECString &script)
 {
     creature->DeliverEventScript(ev, const_cast<ECBase::ECString *>(&script));
 }
 
-static __forceinline void InvokePopup(IGUISystem *gui, const ECBase::ECString &function,
+static inline void InvokePopup(IGUISystem *gui, const ECBase::ECString &function,
                                       const ECBase::ECString &argument)
 {
     gui->InvokeOnScene(0x1e, const_cast<ECBase::ECString *>(&function), const_cast<ECBase::ECString *>(&argument));
@@ -223,24 +223,24 @@ Tutorial::Tutorial(void *title, void *text, void *codexResRef)
 }
 
 // FUNCTION: 0x00693590 Tutorial::~Tutorial
-static __forceinline unsigned int TutorialCount(const ECBase::ECDynArray<Tutorial *> &tutorials, Tutorial **first)
+static inline unsigned int TutorialCount(const ECBase::ECDynArray<Tutorial *> &tutorials, Tutorial **first)
 {
     return first == 0 ? 0 : static_cast<unsigned int>(tutorials.RawLast() - first);
 }
 
 typedef ECBase::ECDynArray<Tutorial *> TutorialArray;
 
-static __forceinline unsigned PendingTutorialCount(Tutorial **const &first, Tutorial **const &last)
+static inline unsigned PendingTutorialCount(Tutorial **const &first, Tutorial **const &last)
 {
     return first == 0 ? 0 : static_cast<unsigned>(last - first);
 }
 
-static __forceinline unsigned PendingTutorialCountFrom(Tutorial **const &last, Tutorial **first)
+static inline unsigned PendingTutorialCountFrom(Tutorial **const &last, Tutorial **first)
 {
     return first == 0 ? 0 : static_cast<unsigned>(last - first);
 }
 
-static __forceinline Tutorial *&PendingTutorialAt(TutorialArray *tutorials, unsigned index, Tutorial **first)
+static inline Tutorial *&PendingTutorialAt(TutorialArray *tutorials, unsigned index, Tutorial **first)
 {
     Tutorial **const &last = tutorials->RawLastRef();
     if (first && index < PendingTutorialCountFrom(last, first))
@@ -322,18 +322,18 @@ void TutorialControl::RegisterMessageHandlers()
     MessageRegistry::Get()->RegisterHandler<TutorialControl, ConsumeTutorialMessage, &TutorialControl::HandleMessage>();
 }
 
-static __forceinline std::vector<Tutorial *>::size_type TutorialVectorSize(const ECBase::ECDynArray<Tutorial *> *v)
+static inline std::vector<Tutorial *>::size_type TutorialVectorSize(const ECBase::ECDynArray<Tutorial *> *v)
 {
     __pragma(inline_depth(0)) std::vector<Tutorial *>::size_type n = v->size();
     __pragma(inline_depth(255)) return n;
 }
 
-static __forceinline Tutorial *&TutorialElement(Tutorial **&first, unsigned int index)
+static inline Tutorial *&TutorialElement(Tutorial **&first, unsigned int index)
 {
     return first[index];
 }
 
-static __forceinline Tutorial *&TutorialAt(ECBase::ECDynArray<Tutorial *> &tutorials, unsigned int index)
+static inline Tutorial *&TutorialAt(ECBase::ECDynArray<Tutorial *> &tutorials, unsigned int index)
 {
     unsigned int count = TutorialCount(tutorials, tutorials.RawFirst());
     if (index < count)

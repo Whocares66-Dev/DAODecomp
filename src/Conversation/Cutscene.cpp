@@ -96,7 +96,7 @@ bool BuildAppearanceModel(CAppearance *appearance, AnimBase *entity, bool mode, 
 template <>
 void std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::resize(size_type);
 
-template <> __forceinline ECBase::ECDynArray<EC::Cutscene::Actor::ClipRecord>::~ECDynArray()
+template <> inline ECBase::ECDynArray<EC::Cutscene::Actor::ClipRecord>::~ECDynArray()
 {
 }
 
@@ -109,17 +109,17 @@ __declspec(align(16)) struct RealignPose
     float f0, f1, f2, f3, f4, f5, f6, f7, f8, f9, f10;
 };
 
-static __forceinline float GetClipLength(const ECBase::ECString &clip)
+static inline float GetClipLength(const ECBase::ECString &clip)
 {
     return Animation::AnimationManager::Get()->GetAnimationLength(clip);
 }
 
-static __forceinline float RoundFloat(volatile float x)
+static inline float RoundFloat(volatile float x)
 {
     return x;
 }
 
-static __forceinline Math::CollisionOutputParameter *ElemAt(ECBase::ECDynArray<Math::CollisionOutputParameter> &v,
+static inline Math::CollisionOutputParameter *ElemAt(ECBase::ECDynArray<Math::CollisionOutputParameter> &v,
                                                             unsigned int i)
 {
     if (i < v.InlineSize())
@@ -127,14 +127,14 @@ static __forceinline Math::CollisionOutputParameter *ElemAt(ECBase::ECDynArray<M
     return &ECBase::ECDynArray<Math::CollisionOutputParameter>::s_default;
 }
 
-static __forceinline float MaxHeight(float a, float b)
+static inline float MaxHeight(float a, float b)
 {
     if (b > a)
         return b;
     return a;
 }
 
-static __forceinline void RaycastDown(Physics::IPhysicsScene *scene,
+static inline void RaycastDown(Physics::IPhysicsScene *scene,
                                       ECBase::ECDynArray<Math::CollisionOutputParameter> *hits,
                                       const Math::Vector4f *from, const Math::Vector4f &dir, unsigned int mask,
                                       int zero)
@@ -142,13 +142,13 @@ static __forceinline void RaycastDown(Physics::IPhysicsScene *scene,
     scene->RaycastAllRay(hits, &from->x, &dir.x, mask, zero);
 }
 
-static __forceinline unsigned char GetFlagByte(const Math::CollisionOutputParameter *e)
+static inline unsigned char GetFlagByte(const Math::CollisionOutputParameter *e)
 {
     unsigned int f = *(const unsigned int *)(const float *)&e->collisionMask;
     return (unsigned char)(f >> 24);
 }
 
-static __forceinline EC::Cutscene::Actor::ClipRecord *ClipAt(ECBase::ECDynArray<EC::Cutscene::Actor::ClipRecord> &arr,
+static inline EC::Cutscene::Actor::ClipRecord *ClipAt(ECBase::ECDynArray<EC::Cutscene::Actor::ClipRecord> &arr,
                                                              unsigned int i)
 {
     if (i < arr.InlineSize())
@@ -156,7 +156,7 @@ static __forceinline EC::Cutscene::Actor::ClipRecord *ClipAt(ECBase::ECDynArray<
     return &ECBase::ECDynArray<EC::Cutscene::Actor::ClipRecord>::s_default;
 }
 
-static __forceinline unsigned int &CrustAt(const std::vector<unsigned int> &values, unsigned int i)
+static inline unsigned int &CrustAt(const std::vector<unsigned int> &values, unsigned int i)
 {
     const ECBase::ECDynArray<unsigned int> *arr = static_cast<const ECBase::ECDynArray<unsigned int> *>(&values);
     unsigned int *p = arr->RawFirst();
@@ -170,7 +170,7 @@ static __forceinline unsigned int &CrustAt(const std::vector<unsigned int> &valu
     return *(unsigned int *)&ECBase::ECDynArray<int>::s_default;
 }
 
-static __forceinline int GetActorIdOf(const EC::Cutscene::Actor *a)
+static inline int GetActorIdOf(const EC::Cutscene::Actor *a)
 {
     return a->actorId;
 }
@@ -277,7 +277,7 @@ void __stdcall __ehvec_dtor(void *ptr, unsigned int size, int count, void(__this
 #include "GameModeCutscene.h"
 #include "GameModeDialog.h"
 
-static __forceinline void ClearCutsceneSubtitle(GameModeController *controller, LocString &line)
+static inline void ClearCutsceneSubtitle(GameModeController *controller, LocString &line)
 {
     if (controller->GetGameMode() == 5)
     {
@@ -290,7 +290,7 @@ static __forceinline void ClearCutsceneSubtitle(GameModeController *controller, 
 #include "Graphics/IMoviePlayer.h"
 
 // The sound calls take a pointer to a string the caller built.
-static __forceinline ECBase::ECString *StringArgument(const ECBase::ECString &value)
+static inline ECBase::ECString *StringArgument(const ECBase::ECString &value)
 {
     return const_cast<ECBase::ECString *>(&value);
 }
@@ -352,33 +352,33 @@ void __cdecl CutsceneShake_MakeNoise(float start, float stop, unsigned int seed,
                                      bool correlated, float roughness, float rampIn, float rampOut, float **table,
                                      unsigned int *count);
 
-static __forceinline unsigned char ReadByteById(Gff4::StructReader *r, unsigned id, unsigned char value)
+static inline unsigned char ReadByteById(Gff4::StructReader *r, unsigned id, unsigned char value)
 {
     Gff4::TemplateView buf;
     void *f = r->GetTemplateView(&buf)->FindFieldById(id);
     return r->ReadByte(f, &value);
 }
 
-static __forceinline unsigned int ReadDwordById(Gff4::StructReader *r, unsigned id, unsigned value)
+static inline unsigned int ReadDwordById(Gff4::StructReader *r, unsigned id, unsigned value)
 {
     Gff4::TemplateView buf;
     void *f = r->GetTemplateView(&buf)->FindFieldById(id);
     return r->ReadDword((unsigned *)f, &value);
 }
 
-static __forceinline float ReadFloatById(Gff4::StructReader *r, unsigned id, float value)
+static inline float ReadFloatById(Gff4::StructReader *r, unsigned id, float value)
 {
     Gff4::TemplateView buf;
     void *f = r->GetTemplateView(&buf)->FindFieldById(id);
     return r->ReadFloat(f, &value);
 }
 
-static __forceinline void AddOffset(Math::Vector4f *dst, __m128 deltaVal)
+static inline void AddOffset(Math::Vector4f *dst, __m128 deltaVal)
 {
     dst->v = _mm_add_ps(deltaVal, dst->v);
 }
 
-static __forceinline void Sample(Math::Vector4f &delta, float *const &yaw, float *const &pitch, float *const &roll,
+static inline void Sample(Math::Vector4f &delta, float *const &yaw, float *const &pitch, float *const &roll,
                                  int idx)
 {
     delta.x = yaw[idx];
@@ -411,21 +411,21 @@ struct UnalignedQuad
 
 namespace Gff4
 {
-static __forceinline unsigned char ByteById(StructReader &reader, unsigned id, unsigned char &value)
+static inline unsigned char ByteById(StructReader &reader, unsigned id, unsigned char &value)
 {
     TemplateView view;
     Gff4::Field *field = reader.GetTemplateView(&view)->FindFieldById(id);
     return reader.ReadByte(field, &value);
 }
 
-static __forceinline float FloatById(StructReader &reader, unsigned id, float value)
+static inline float FloatById(StructReader &reader, unsigned id, float value)
 {
     TemplateView view;
     Gff4::Field *field = reader.GetTemplateView(&view)->FindFieldById(id);
     return reader.ReadFloat(field, &value);
 }
 
-static __forceinline StructReader StructById(const StructReader &source, unsigned id)
+static inline StructReader StructById(const StructReader &source, unsigned id)
 {
     TemplateView view;
     StructReader &reader = const_cast<StructReader &>(source);
@@ -456,12 +456,12 @@ struct __declspec(align(16)) AlignedVec3
 
 #define PLAYER_STAGE(player) (reinterpret_cast<Stage *>(&(player)->stageData))
 
-__forceinline void *operator new(unsigned int, Quaternion *p)
+inline void *operator new(unsigned int, Quaternion *p)
 {
     return p;
 }
 
-__forceinline void *operator new(unsigned int, Gff4::StructReader *p)
+inline void *operator new(unsigned int, Gff4::StructReader *p)
 {
     return p;
 }
@@ -481,7 +481,7 @@ class CCParty;
 
 class CClientExoApp;
 
-static __forceinline Gff4::ListReader GetList(Gff4::StructReader &reader, Gff4::Field *field)
+static inline Gff4::ListReader GetList(Gff4::StructReader &reader, Gff4::Field *field)
 {
     Gff4::ListReader result;
     int offset = 0;
@@ -502,7 +502,7 @@ static __forceinline Gff4::ListReader GetList(Gff4::StructReader &reader, Gff4::
     return result;
 }
 
-__forceinline Gff4::ListReader GetList(Gff4::StructReader *reader, Gff4::Field *f)
+inline Gff4::ListReader GetList(Gff4::StructReader *reader, Gff4::Field *f)
 {
     Gff4::ListReader r;
     int iVar1 = 0;
@@ -539,7 +539,7 @@ char __cdecl ReadAreaTagAndLodPosition(void *resourceName, ECBase::ECString *out
 
 } // namespace EC
 
-__forceinline double TimeValue(const volatile float &x)
+inline double TimeValue(const volatile float &x)
 {
     double t = x;
     return t;
@@ -583,7 +583,7 @@ template __declspec(noinline) ParameterMap::iterator ParameterMap::_Mybase::eras
 
 template __declspec(noinline) void std::vector<ClipRecord>::push_back(const ClipRecord &);
 
-static __forceinline void AddClip(ECBase::ECDynArray<ClipRecord> &clips, const ClipRecord &record)
+static inline void AddClip(ECBase::ECDynArray<ClipRecord> &clips, const ClipRecord &record)
 {
     if (clips.IndexOf(record) == -1)
         clips.push_back(record);
@@ -591,25 +591,25 @@ static __forceinline void AddClip(ECBase::ECDynArray<ClipRecord> &clips, const C
 
 // The emitter times are read as a FixedArray<double> (its s_default
 // 0x00C38E78 past the end).
-static __forceinline double &EmitterTime(FixedArray<double> &times, unsigned int i)
+static inline double &EmitterTime(FixedArray<double> &times, unsigned int i)
 {
     return times[i];
 }
 
-static __forceinline void ReplaceExtension(ECBase::ECString &name, const ECBase::ECString &from,
+static inline void ReplaceExtension(ECBase::ECString &name, const ECBase::ECString &from,
                                            const ECBase::ECString &to)
 {
     name.ReplaceAll(const_cast<ECBase::ECString *>(&from), const_cast<ECBase::ECString *>(&to));
 }
 
-static __forceinline ECBase::ECString &StringAt(WStringArray &array, unsigned i)
+static inline ECBase::ECString &StringAt(WStringArray &array, unsigned i)
 {
     if (i >= array.count)
         return g_emptyWString;
     return array.items[i];
 }
 
-static __forceinline void Assign(Gff4::StructReader &item, const Gff4::StructReader &element, double &time)
+static inline void Assign(Gff4::StructReader &item, const Gff4::StructReader &element, double &time)
 {
     item.image = element.image;
     time = 0.0;
@@ -618,7 +618,7 @@ static __forceinline void Assign(Gff4::StructReader &item, const Gff4::StructRea
     item.dataPtr = element.dataPtr;
 }
 
-static __forceinline const wchar_t *ReadSpeakLineName(Gff4::StructReader *reader, unsigned id, const wchar_t *&fallback,
+static inline const wchar_t *ReadSpeakLineName(Gff4::StructReader *reader, unsigned id, const wchar_t *&fallback,
                                                       Gff4::TemplateView &view)
 {
     fallback = L"";
@@ -626,21 +626,21 @@ static __forceinline const wchar_t *ReadSpeakLineName(Gff4::StructReader *reader
     return static_cast<const wchar_t *>(reader->ReadStringPtr(field, &fallback));
 }
 
-static __forceinline Math::Vector4f operator+(const Math::Vector4f &a, const Math::Vector4f &b)
+static inline Math::Vector4f operator+(const Math::Vector4f &a, const Math::Vector4f &b)
 {
     Math::Vector4f r;
     *(__m128 *)&r = _mm_add_ps(*(const __m128 *)&a, *(const __m128 *)&b);
     return r;
 }
 
-static __forceinline Math::Vector4f operator-(const Math::Vector4f &a, const Math::Vector4f &b)
+static inline Math::Vector4f operator-(const Math::Vector4f &a, const Math::Vector4f &b)
 {
     Math::Vector4f r;
     *(__m128 *)&r = _mm_sub_ps(*(const __m128 *)&a, *(const __m128 *)&b);
     return r;
 }
 
-static __forceinline void Place(EC::Cutscene::Actor *a, const Math::Vector4f &v, int flag)
+static inline void Place(EC::Cutscene::Actor *a, const Math::Vector4f &v, int flag)
 {
     a->SetStagePlace(&v, flag);
 }
@@ -650,7 +650,7 @@ template __declspec(noinline) void std::list<void *>::push_back(void *const &);
 
 namespace ECBase
 {
-template <> __forceinline void ECDynArrayResizeDefault(std::vector<Math::CollisionOutputParameter> &v, unsigned int n)
+template <> inline void ECDynArrayResizeDefault(std::vector<Math::CollisionOutputParameter> &v, unsigned int n)
 {
     v.resize(n);
 }
@@ -689,29 +689,29 @@ using ECBase::ECString;
 
 using Gff4::StructReader;
 
-static __forceinline Gff4::Field *FieldById(StructReader *reader, unsigned id)
+static inline Gff4::Field *FieldById(StructReader *reader, unsigned id)
 {
     return reader->GetTemplateView().FindFieldById(id);
 }
 
-static __forceinline const wchar_t *ReadText(StructReader *reader, unsigned id, const wchar_t *fallback)
+static inline const wchar_t *ReadText(StructReader *reader, unsigned id, const wchar_t *fallback)
 {
     return static_cast<const wchar_t *>(reader->ReadStringPtr(FieldById(reader, id), &fallback));
 }
 
-static __forceinline bool ReadFlag(StructReader *reader, unsigned id, unsigned char value, unsigned char &fallback)
+static inline bool ReadFlag(StructReader *reader, unsigned id, unsigned char value, unsigned char &fallback)
 {
     fallback = value;
     return reader->ReadByte(FieldById(reader, id), &fallback) != 0;
 }
 
-static __forceinline float ReadReal(StructReader *reader, unsigned id, const float &value)
+static inline float ReadReal(StructReader *reader, unsigned id, const float &value)
 {
     float fallback = value;
     return reader->ReadFloat(FieldById(reader, id), &fallback);
 }
 
-static __forceinline unsigned PreloadCount(const char *data, unsigned offset)
+static inline unsigned PreloadCount(const char *data, unsigned offset)
 {
     if (data && offset != ~0u)
     {
@@ -752,17 +752,17 @@ template <bool SplitAdd> static __forceinline Gff4::ListReader ReadListImpl(Stru
     return Gff4::ListReader(0, 0, 0, ~0u);
 }
 
-static __forceinline Gff4::ListReader ReadList(StructReader *reader, unsigned id)
+static inline Gff4::ListReader ReadList(StructReader *reader, unsigned id)
 {
     return ReadListImpl<false>(reader, id);
 }
 
-static __forceinline Gff4::ListReader ReadCurveList(StructReader *reader, unsigned id)
+static inline Gff4::ListReader ReadCurveList(StructReader *reader, unsigned id)
 {
     return ReadListImpl<true>(reader, id);
 }
 
-static __forceinline Gff4::ListPtr ReadActionList(StructReader *reader, unsigned id)
+static inline Gff4::ListPtr ReadActionList(StructReader *reader, unsigned id)
 {
     Gff4::ListPtr result;
     Gff4::Field *field = FieldById(reader, id);
@@ -821,7 +821,7 @@ EC::Cutscene::Actor::ActionFrameBufferEffect::ParameterValue
     ECBase::ECDynArray<EC::Cutscene::Actor::ActionFrameBufferEffect::ParameterValue>::s_default =
         EC::Cutscene::Actor::ActionFrameBufferEffect::ParameterValue();
 
-static __forceinline Key *KeyAt(ECBase::ECDynArray<Key> &keys, unsigned i, int off)
+static inline Key *KeyAt(ECBase::ECDynArray<Key> &keys, unsigned i, int off)
 {
     _ReadWriteBarrier();
     if (i < keys.InlineSize())
@@ -832,7 +832,7 @@ static __forceinline Key *KeyAt(ECBase::ECDynArray<Key> &keys, unsigned i, int o
     return &ECBase::ECDynArray<Key>::s_default;
 }
 
-static __forceinline Key *DefaultAt(ECBase::ECDynArray<Key> &keys, unsigned i, int off)
+static inline Key *DefaultAt(ECBase::ECDynArray<Key> &keys, unsigned i, int off)
 {
     _ReadWriteBarrier();
     if (i < keys.InlineSize())
@@ -846,7 +846,7 @@ static __forceinline Key *DefaultAt(ECBase::ECDynArray<Key> &keys, unsigned i, i
     return &ECBase::ECDynArray<Key>::s_default;
 }
 
-static __forceinline Key *KeyAtUncached(ECBase::ECDynArray<Key> &keys, unsigned i, int off)
+static inline Key *KeyAtUncached(ECBase::ECDynArray<Key> &keys, unsigned i, int off)
 {
     if (i < keys.InlineSize())
     {
@@ -856,7 +856,7 @@ static __forceinline Key *KeyAtUncached(ECBase::ECDynArray<Key> &keys, unsigned 
     return &ECBase::ECDynArray<Key>::s_default;
 }
 
-static __forceinline ParameterValue *ParamAt(ECBase::ECDynArray<ParameterValue> &parameters, unsigned j, int off)
+static inline ParameterValue *ParamAt(ECBase::ECDynArray<ParameterValue> &parameters, unsigned j, int off)
 {
     _ReadWriteBarrier();
     if (parameters.RawFirst() == 0 || j >= (unsigned)(parameters.RawLast() - parameters.RawFirst()))
@@ -865,7 +865,7 @@ static __forceinline ParameterValue *ParamAt(ECBase::ECDynArray<ParameterValue> 
     return (ParameterValue *)((char *)parameters.RawFirst() + off);
 }
 
-static __forceinline ParameterValue *ParamAtTarget(ECBase::ECDynArray<ParameterValue> &parameters, unsigned j, int off)
+static inline ParameterValue *ParamAtTarget(ECBase::ECDynArray<ParameterValue> &parameters, unsigned j, int off)
 {
     _ReadWriteBarrier();
     if (j < parameters.InlineSize())
@@ -3275,13 +3275,13 @@ char Stage::GetPlacePose(void *tag, float *position, float *orientation)
     return 0;
 }
 
-static __forceinline float CameraFloat(Gff4::StructReader &camera, unsigned id, const float &fallback)
+static inline float CameraFloat(Gff4::StructReader &camera, unsigned id, const float &fallback)
 {
     Gff4::Field *field = camera.GetTemplateView().FindFieldById(id);
     return camera.ReadFloat(field, const_cast<float *>(&fallback));
 }
 
-static __forceinline unsigned char CameraByte(Gff4::StructReader &camera, unsigned id, const unsigned char &fallback)
+static inline unsigned char CameraByte(Gff4::StructReader &camera, unsigned id, const unsigned char &fallback)
 {
     Gff4::Field *field = camera.GetTemplateView().FindFieldById(id);
     return camera.ReadByte(field, const_cast<unsigned char *>(&fallback));
@@ -3311,10 +3311,10 @@ __declspec(align(16)) struct BoundsVec4
 struct BoundsVec4u
 {
     float x, y, z, w;
-    __forceinline BoundsVec4u()
+    inline BoundsVec4u()
     {
     }
-    __forceinline BoundsVec4u(float a, float b, float c) : x(a), y(b), z(c)
+    inline BoundsVec4u(float a, float b, float c) : x(a), y(b), z(c)
     {
     }
 };
@@ -3382,7 +3382,7 @@ class Curve;
 
 // Initialize the position components without changing the homogeneous
 // component.
-__forceinline float InitializePosition(Math::Vector4f &position)
+inline float InitializePosition(Math::Vector4f &position)
 {
     position.x = 0;
     position.y = 0;
@@ -3390,7 +3390,7 @@ __forceinline float InitializePosition(Math::Vector4f &position)
     return 0;
 }
 
-static __forceinline void ClearActions(Gff4::ListPtr &actions)
+static inline void ClearActions(Gff4::ListPtr &actions)
 {
     actions.list = 0;
     actions.block = 0;
@@ -3403,7 +3403,7 @@ struct GffImageSpan
     unsigned int size;
 };
 
-__forceinline bool ValidImage(const GffImageSpan &image)
+inline bool ValidImage(const GffImageSpan &image)
 {
     return image.data && image.size > 0x1c && image.data[0] == 0x20464647 && image.data[1] == 0x302e3456;
 }
@@ -4676,7 +4676,7 @@ EC::Cutscene::Actor::FollowerAniHackEntry::FollowerAniHackEntry(const FollowerAn
 {
 }
 
-static __forceinline void ScaleConversationTurn(float factor, const Math::Vector4f &turn, Math::Vector4f &offset)
+static inline void ScaleConversationTurn(float factor, const Math::Vector4f &turn, Math::Vector4f &offset)
 {
     offset.x = factor * turn.x;
     offset.y = factor * turn.y;
@@ -4746,7 +4746,7 @@ char CutscenePlayer::AreResourcesLoaded()
 
 // The tag's character at i, or its terminator when the tag is shorter (the same clamp as
 // ECString::_Ptr_at_clamped 0x00403E00).
-static __forceinline const wchar_t &TagCharAt(const ECBase::ECString &tag, unsigned int i)
+static inline const wchar_t &TagCharAt(const ECBase::ECString &tag, unsigned int i)
 {
     return i <= tag.size() ? tag[i] : tag[tag.size()];
 }
@@ -5562,14 +5562,14 @@ EC::Cutscene::Actor::ActionFrameBufferEffect::~ActionFrameBufferEffect()
     }
 }
 
-static __forceinline const wchar_t *ReadName(Gff4::StructReader &reader, unsigned id)
+static inline const wchar_t *ReadName(Gff4::StructReader &reader, unsigned id)
 {
     const wchar_t *fallback = 0;
     Gff4::Field *field = reader.GetTemplateView().FindFieldById(id);
     return static_cast<const wchar_t *>(reader.ReadStringPtr(field, &fallback));
 }
 
-static __forceinline Gff4::ListReader ReadParameters(Gff4::StructReader &reader)
+static inline Gff4::ListReader ReadParameters(Gff4::StructReader &reader)
 {
     Gff4::Field *field = reader.GetTemplateView().FindFieldById(0x1592);
     if (field)
@@ -5672,7 +5672,7 @@ Elem16 &Elem16::operator=(const Elem16 &other)
     return *this;
 }
 
-template <class T> static __forceinline bool CallVectorEmpty(const std::vector<T> *v)
+template <class T> static inline bool CallVectorEmpty(const std::vector<T> *v)
 {
     __pragma(inline_depth(0)) bool b = v->empty();
     __pragma(inline_depth()) return b;
@@ -7175,7 +7175,7 @@ EC::Cutscene::ActorMember168::~ActorMember168()
 
 // FUNCTION: 0x007DECB0 EC::Cutscene::ActorMember168Core::~ActorMember168Core
 
-static __forceinline void CopyPosition(CutscenePlayer::BindRecord::Float3 &dest, const Math::Vector4f &src)
+static inline void CopyPosition(CutscenePlayer::BindRecord::Float3 &dest, const Math::Vector4f &src)
 {
     dest.x = src.x;
     dest.y = src.y;
@@ -7191,7 +7191,7 @@ extern unsigned char g_areaChunkQueueEmpty;
 
 // the area's chunk manager, read through an inline accessor (Update reloads the
 // area for the second store)
-static __forceinline EC::ChunkManager *AreaChunkManager(CCArea *area)
+static inline EC::ChunkManager *AreaChunkManager(CCArea *area)
 {
     return area->chunkManager_658;
 }
@@ -7489,7 +7489,7 @@ CutscenePlayer::~CutscenePlayer()
         Math::Vector4f rotated;
         Math::Vector4f normalized;
         Math::Vector4f facing;
-        __forceinline VectorResults()
+        inline VectorResults()
         {
         }
     };
@@ -7644,12 +7644,12 @@ CutscenePlayer::~CutscenePlayer()
 
 template __declspec(noinline) FollowerEntry &FollowerMap::Map::operator[](const ECBase::ECString &);
 
-static __forceinline const wchar_t &FollowerCharAt(const ECBase::ECString &s, unsigned i)
+static inline const wchar_t &FollowerCharAt(const ECBase::ECString &s, unsigned i)
 {
     return i <= s.size() ? s.c_str()[i] : s.c_str()[s.size()];
 }
 
-static __forceinline void AppendFollowerAnimation(FollowerMap &entries, const ECBase::ECString &key,
+static inline void AppendFollowerAnimation(FollowerMap &entries, const ECBase::ECString &key,
                                                   const ECBase::ECString &name, bool wildcard)
 {
     if (wildcard)
@@ -7664,7 +7664,7 @@ static __forceinline void AppendFollowerAnimation(FollowerMap &entries, const EC
     }
 }
 
-static __forceinline void CopyFollowerLookup(FollowerMap::FindResult &dst, const FollowerMap::FindResult &src)
+static inline void CopyFollowerLookup(FollowerMap::FindResult &dst, const FollowerMap::FindResult &src)
 {
     dst.it = src.it;
     dst.found = src.found;
@@ -7791,7 +7791,7 @@ CutscenePlayer::CutscenePlayer(const ECBase::ECString &resourceName)
 
 class Resource;
 
-__forceinline void ZeroPosition(Math::Vector4f &v)
+inline void ZeroPosition(Math::Vector4f &v)
 {
     v.x = 0;
     v.y = 0;
@@ -7842,7 +7842,7 @@ template __declspec(noinline) ActorDependencyList &ActorDependencyMap::Tree::ope
 
 template __declspec(noinline) ActorDependencyTree::iterator ActorDependencyTree::erase(ActorDependencyTree::iterator);
 
-static __forceinline ActorDependencyList &ActorDependencies(ActorDependencyMap &dependencies,
+static inline ActorDependencyList &ActorDependencies(ActorDependencyMap &dependencies,
                                                             ActorDependencyMap::Iterator it)
 {
     return it.valid ? it.it->second : dependencies.defaultValue;

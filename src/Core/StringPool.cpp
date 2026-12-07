@@ -167,24 +167,24 @@ void ECPrivate::StringPool::Free(void *ptr)
     }
 }
 
-static __forceinline wchar_t *BlockContents(ECPrivate::Block *block)
+static inline wchar_t *BlockContents(ECPrivate::Block *block)
 {
     __int64 mask = (1 << block->shift) - 1;
     return reinterpret_cast<wchar_t *>(
         static_cast<unsigned int>(((static_cast<__int64>(reinterpret_cast<unsigned int>(block)) + 16 + mask) & ~mask)));
 }
 
-static __forceinline unsigned int GetBlockFlags(const ECPrivate::Block *block)
+static inline unsigned int GetBlockFlags(const ECPrivate::Block *block)
 {
     return block->flags;
 }
 
-static __forceinline void SetBlockFlags(ECPrivate::Block *block, unsigned int flags)
+static inline void SetBlockFlags(ECPrivate::Block *block, unsigned int flags)
 {
     block->flags = static_cast<unsigned char>(flags);
 }
 
-static __forceinline bool ShowBlock(ECPrivate::Block *block, unsigned int command, int &freeCount)
+static inline bool ShowBlock(ECPrivate::Block *block, unsigned int command, int &freeCount)
 {
     if (block->flags)
     {

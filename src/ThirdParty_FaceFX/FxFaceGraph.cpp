@@ -12,7 +12,7 @@ namespace OC3Ent
 {
 namespace Face
 {
-template <> __forceinline FxArray<FxFaceGraphNodeGroup>::FxArray(unsigned length)
+template <> inline FxArray<FxFaceGraphNodeGroup>::FxArray(unsigned length)
 {
     if (length == 0)
         data = 0;
@@ -24,7 +24,7 @@ template <> __forceinline FxArray<FxFaceGraphNodeGroup>::FxArray(unsigned length
 
 void DestroyNodeGroups(FxFaceGraphNodeGroup *first, FxFaceGraphNodeGroup *last);
 
-template <> __forceinline FxArray<FxFaceGraphNode *>::~FxArray()
+template <> inline FxArray<FxFaceGraphNode *>::~FxArray()
 {
     FxFree(data, capacity * sizeof(FxFaceGraphNode *));
     data = 0;
@@ -50,7 +50,7 @@ template <> __declspec(noinline) FxArray<FxFaceGraphNode *>::FxArray(const FxArr
     }
 }
 
-__forceinline FxFaceGraphNodeGroup::FxFaceGraphNodeGroup(const FxFaceGraphNodeGroup &other)
+inline FxFaceGraphNodeGroup::FxFaceGraphNodeGroup(const FxFaceGraphNodeGroup &other)
     : nodeType(other.nodeType), nodes(other.nodes)
 {
 }
@@ -67,7 +67,7 @@ int FxFaceGraph::FindNodeTypeIndex(FxClass *key)
     return FindNodeType(key);
 }
 
-template <> __forceinline FxArray<FxFaceGraphNode *>::FxArray(unsigned int length)
+template <> inline FxArray<FxFaceGraphNode *>::FxArray(unsigned int length)
 {
     if (length == 0)
         data = 0;
@@ -179,7 +179,7 @@ template <> void FxArray<FxFaceGraphNodeGroup>::Clear();
 
 template <> void FxArray<FxFaceGraphNodeGroup>::PushBack(const FxFaceGraphNodeGroup &item);
 
-template <> __forceinline void FxArray<FxFaceGraphNode *>::Clear()
+template <> inline void FxArray<FxFaceGraphNode *>::Clear()
 {
     FxArray empty;
     FxSwap(data, empty.data);
@@ -249,7 +249,7 @@ void DestroyNodeGroups(FxFaceGraphNodeGroup *first, FxFaceGraphNodeGroup *last)
     }
 }
 
-template <> __forceinline FxArray<FxFaceGraphNodeGroup>::~FxArray()
+template <> inline FxArray<FxFaceGraphNodeGroup>::~FxArray()
 {
     DestroyNodeGroups(data, data + count);
     FxFree(data, capacity * sizeof(*data));

@@ -62,17 +62,17 @@ unsigned int g_scriptVarTemplateSVO1;
 
 unsigned int g_scriptVarTemplateSVR1;
 
-static __forceinline void AddFieldInline(Gff4::Template *t, unsigned int id, unsigned int v)
+static inline void AddFieldInline(Gff4::Template *t, unsigned int id, unsigned int v)
 {
     t->AddField(id, Gff4::FieldType(v));
 }
 
-__forceinline void AddFieldInline(Gff4::Template &t, unsigned int id, unsigned int v)
+inline void AddFieldInline(Gff4::Template &t, unsigned int id, unsigned int v)
 {
     t.AddField(id, Gff4::FieldType(v));
 }
 
-template <class T> __forceinline T &DynArrayGet(ECBase::ECDynArray<T> &arr, unsigned int i)
+template <class T> inline T &DynArrayGet(ECBase::ECDynArray<T> &arr, unsigned int i)
 {
     if (i < arr.InlineSize())
     {
@@ -86,18 +86,18 @@ template <class T> __forceinline T &DynArrayGet(ECBase::ECDynArray<T> &arr, unsi
 struct RawScriptVariableKey
 {
     unsigned int storage[sizeof(ScriptVariableKey) / sizeof(unsigned int)];
-    __forceinline ScriptVariableKey &ref()
+    inline ScriptVariableKey &ref()
     {
         return *reinterpret_cast<ScriptVariableKey *>(storage);
     }
 };
 
-__forceinline const ECBase::ECString &AsRef(const ECBase::ECString &s)
+inline const ECBase::ECString &AsRef(const ECBase::ECString &s)
 {
     return s;
 }
 
-__forceinline const ECBase::ECString &AsString(const wchar_t *const &pointer)
+inline const ECBase::ECString &AsString(const wchar_t *const &pointer)
 {
     return *reinterpret_cast<const ECBase::ECString *>(&pointer);
 }
@@ -118,13 +118,13 @@ typedef Map<unsigned int, Gff4::Block *> BlockMap;
 
 }
 
-static __forceinline unsigned int ReadOffsetAt(Gff4::Block *block, unsigned int key)
+static inline unsigned int ReadOffsetAt(Gff4::Block *block, unsigned int key)
 {
     return block->ReadUint32Checked(key, Gff4::TypeWord(4));
 }
 
 // the template's index, appended when no equal one is there
-static __forceinline unsigned int FindOrAppendTemplate(ECBase::ECDynArray<Gff4::Template> &templates,
+static inline unsigned int FindOrAppendTemplate(ECBase::ECDynArray<Gff4::Template> &templates,
                                                        const Gff4::Template *built)
 {
     unsigned int found = templates.IndexOf(*built);
@@ -136,7 +136,7 @@ static __forceinline unsigned int FindOrAppendTemplate(ECBase::ECDynArray<Gff4::
     return found;
 }
 
-static __forceinline void InitializeField(Gff4::Field &field, unsigned int id, unsigned int type, unsigned int offset)
+static inline void InitializeField(Gff4::Field &field, unsigned int id, unsigned int type, unsigned int offset)
 {
     memset(&field, 0, sizeof(field));
     field.label = id;
@@ -166,7 +166,7 @@ typedef NameTable::Entry NameEntry;
 
 extern unsigned char g_scriptVarNamePoolInit;
 
-__forceinline unsigned StringCRC(ECBase::ECString *str, int n)
+inline unsigned StringCRC(ECBase::ECString *str, int n)
 {
     return Crc32Wide(const_cast<wchar_t *>(str->c_str()), n);
 }
@@ -485,7 +485,7 @@ bool ScriptVariableKey::operator==(ScriptVariableKey *other)
 
 namespace Gff4
 {
-static __forceinline Block *NewWideStringBlock(File *file, unsigned int count, const wchar_t *text)
+static inline Block *NewWideStringBlock(File *file, unsigned int count, const wchar_t *text)
 {
     return file->NewBlockFwd(14, count, const_cast<wchar_t *>(text));
 }
@@ -1407,7 +1407,7 @@ void ScriptVariableTable::ReadFromSaveFixedList(Gff4::BlockRef *save, int create
     }
 }
 
-static __forceinline ECBase::ECString *VariableCopyValue(const ECBase::ECString &value)
+static inline ECBase::ECString *VariableCopyValue(const ECBase::ECString &value)
 {
     return const_cast<ECBase::ECString *>(&value);
 }
@@ -1507,7 +1507,7 @@ extern unsigned int g_scriptVarTemplateSVR1;
 
 typedef std::pair<unsigned int, unsigned int> IndexPair;
 
-static __forceinline unsigned int ReadLabel(Gff4::BlockRef &ref)
+static inline unsigned int ReadLabel(Gff4::BlockRef &ref)
 {
     unsigned int word;
     return (*ref.ReadDword(&word) &= ~0x40000000u);

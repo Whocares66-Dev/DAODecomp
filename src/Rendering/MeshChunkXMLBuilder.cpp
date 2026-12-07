@@ -8,12 +8,12 @@
 #include "GraphicsStructures/MeshChunk.h"
 #include "Graphics/GraphicsDriver.h"
 
-static __forceinline void SetOffsetById(Gff4::FlatRef &r, Gff4::TemplateView &tv, unsigned int id, unsigned int val)
+static inline void SetOffsetById(Gff4::FlatRef &r, Gff4::TemplateView &tv, unsigned int id, unsigned int val)
 {
     r.SetOffsetField(r.GetTemplateView(&tv)->FindFieldById(id), val);
 }
 
-static __forceinline void SetByteById(Gff4::FlatRef &r, Gff4::TemplateView &tv, unsigned int id, unsigned char val)
+static inline void SetByteById(Gff4::FlatRef &r, Gff4::TemplateView &tv, unsigned int id, unsigned char val)
 {
     r.SetByteField(r.GetTemplateView(&tv)->FindFieldById(id), &val);
 }
@@ -89,7 +89,7 @@ extern int g_meshVertexDeclaratorTemplate;
 
 namespace GraphicsStructures
 {
-__forceinline unsigned int AllocStructList(Gff4::FlatFile *file, unsigned int templateIndex, unsigned int count)
+inline unsigned int AllocStructList(Gff4::FlatFile *file, unsigned int templateIndex, unsigned int count)
 {
     return file->AllocStructArray(templateIndex, count, 0);
 }
@@ -122,7 +122,7 @@ typedef XMLAttributeMap AttributeMap;
 
 // a key test as the attribute readers write it: the map's emptiness, then its
 // end, then lower_bound 0x00A28B50
-__forceinline bool HasAttribute(AttributeMap &map, const ECBase::ECString &key)
+inline bool HasAttribute(AttributeMap &map, const ECBase::ECString &key)
 {
     if (map.empty())
         return false;
@@ -135,7 +135,7 @@ __forceinline bool HasAttribute(AttributeMap &map, const ECBase::ECString &key)
 
 } // namespace GraphicsStructures
 
-__forceinline void WriteDwordField(Gff4::FlatRef *fr, unsigned int id, const unsigned int *v)
+inline void WriteDwordField(Gff4::FlatRef *fr, unsigned int id, const unsigned int *v)
 {
     Gff4::TemplateView out;
     fr->SetDwordField(fr->GetTemplateView(&out)->FindFieldById(id), v);
@@ -172,14 +172,14 @@ int g_meshChunkTemplate = 0;
 
 static int s_additionalStreamTemplate = 0;
 
-static __forceinline void AddMeshField(Gff4::Template &definition, unsigned int id, unsigned int type)
+static inline void AddMeshField(Gff4::Template &definition, unsigned int id, unsigned int type)
 {
     definition.AddField(id, Gff4::FieldType(type));
 }
 
 namespace Gff4
 {
-static __forceinline void InitializeField(Field &field, unsigned int id, unsigned int type, unsigned int offset)
+static inline void InitializeField(Field &field, unsigned int id, unsigned int type, unsigned int offset)
 {
     memset(&field, 0, sizeof(field));
     field.label = id;
@@ -189,7 +189,7 @@ static __forceinline void InitializeField(Field &field, unsigned int id, unsigne
 
 } // namespace Gff4
 
-static __forceinline void InitializeField(Gff4::Field &field, unsigned int id, unsigned int type, unsigned int offset)
+static inline void InitializeField(Gff4::Field &field, unsigned int id, unsigned int type, unsigned int offset)
 {
     memset(&field, 0, sizeof(field));
     field.label = id;
@@ -199,7 +199,7 @@ static __forceinline void InitializeField(Gff4::Field &field, unsigned int id, u
 
 namespace Gff4
 {
-static __forceinline int AddUniqueTemplate(ECBase::ECDynArray<Template> &templates, const Template &sorted)
+static inline int AddUniqueTemplate(ECBase::ECDynArray<Template> &templates, const Template &sorted)
 {
     int idx = templates.IndexOf(sorted);
     if (idx == -1)
@@ -255,38 +255,38 @@ unsigned int __cdecl GetVertexElementTypeSize(int type);
 
 namespace ECBase
 {
-static __forceinline bool operator!=(ECString &a, const ECString &b)
+static inline bool operator!=(ECString &a, const ECString &b)
 {
     return a.operator!=(const_cast<ECString *>(&b));
 }
 
 } // namespace ECBase
 
-static __forceinline bool StreamStringEqualWide(ECBase::ECString &a, const wchar_t *b)
+static inline bool StreamStringEqualWide(ECBase::ECString &a, const wchar_t *b)
 {
     return a.operator==(b);
 }
 
-static __forceinline bool StreamStringNotEqualWide(ECBase::ECString &a, const wchar_t *b)
+static inline bool StreamStringNotEqualWide(ECBase::ECString &a, const wchar_t *b)
 {
     return a.operator!=(b);
 }
 
-static __forceinline bool StreamAttrFound(StreamAttrMap &m, const ECBase::ECString &k)
+static inline bool StreamAttrFound(StreamAttrMap &m, const ECBase::ECString &k)
 {
     StreamAttrMap::iterator e = m.end();
     StreamAttrMap::iterator i = m.lower_bound(k);
     return i != e;
 }
 
-static __forceinline bool StreamAttrContains(StreamAttrMap &m, const ECBase::ECString &k)
+static inline bool StreamAttrContains(StreamAttrMap &m, const ECBase::ECString &k)
 {
     return !m.empty() && StreamAttrFound(m, k);
 }
 
 namespace GraphicsStructures
 {
-__forceinline const XMLBuilder &InitializeXMLBuilder(XMLBuilder *builder)
+inline const XMLBuilder &InitializeXMLBuilder(XMLBuilder *builder)
 {
     builder->builderKind = 4;
     return *builder;
@@ -304,7 +304,7 @@ float *__cdecl ConvertFloat16ToFloat32(float *out, unsigned short *in, unsigned 
 
 // The extra-stream arrays use the out-of-line vector cleanup in this unit.
 
-__forceinline Math::Sphere::Sphere(const void *point, const void *r) : center()
+inline Math::Sphere::Sphere(const void *point, const void *r) : center()
 {
     const float *xyz = static_cast<const float *>(point);
     center.x = xyz[0];
@@ -315,7 +315,7 @@ __forceinline Math::Sphere::Sphere(const void *point, const void *r) : center()
 
 typedef std::vector<GraphicsStructures::StreamDataXMLBuilder *>::iterator StreamIterator;
 
-static __forceinline GraphicsStructures::StreamDataXMLBuilder *StreamAt(const StreamIterator &it)
+static inline GraphicsStructures::StreamDataXMLBuilder *StreamAt(const StreamIterator &it)
 {
     return *it;
 }
@@ -496,7 +496,7 @@ extern ECBase::ECString g_emptyString;
 
 extern const unsigned int DAT_00AF046C;
 
-__forceinline Resources::~Resources()
+inline Resources::~Resources()
 {
     Release();
 }

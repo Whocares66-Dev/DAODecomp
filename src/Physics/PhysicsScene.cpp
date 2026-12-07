@@ -151,11 +151,11 @@ struct __declspec(align(16)) AlignedVec3
 struct __declspec(align(16)) StaticVec3
 {
     float x, y, z, w;
-    __forceinline const float *data() const
+    inline const float *data() const
     {
         return &x;
     }
-    __forceinline StaticVec3 operator*(float scale) const
+    inline StaticVec3 operator*(float scale) const
     {
         StaticVec3 v;
         v.x = x * scale;
@@ -201,12 +201,12 @@ struct PhysicsVecOutSlot
     void *ptr;
 };
 
-static __forceinline void *__cdecl operator new(size_t, PhysicsVecOutSlot slot) throw()
+static inline void *__cdecl operator new(size_t, PhysicsVecOutSlot slot) throw()
 {
     return slot.ptr;
 }
 
-static __forceinline void FromNxVec3Into(Math::Vector4f *out, const NxVec3 &v)
+static inline void FromNxVec3Into(Math::Vector4f *out, const NxVec3 &v)
 {
     PhysicsVecOutSlot slot = {out};
     ::new (slot) Vector3f(Physics::ToNxVec3(v));
@@ -224,14 +224,14 @@ static inline void SetHitNormal(Math::CollisionOutputParameter *out, const Vecto
     out->writtenFields |= 2;
 }
 
-static __forceinline void AssignVec3(Math::Vector4f &dst, const NxVec3 &src)
+static inline void AssignVec3(Math::Vector4f &dst, const NxVec3 &src)
 {
     dst.x = src.x;
     dst.y = src.y;
     dst.z = src.z;
 }
 
-static __forceinline Physics::ActorUserRecord *ActorRecordsData(ECBase::ECDynArray<Physics::ActorUserRecord> &arr)
+static inline Physics::ActorUserRecord *ActorRecordsData(ECBase::ECDynArray<Physics::ActorUserRecord> &arr)
 {
     if (arr.RawFirst() && arr.Count())
     {
@@ -242,13 +242,13 @@ static __forceinline Physics::ActorUserRecord *ActorRecordsData(ECBase::ECDynArr
     return &ECBase::ECDynArray<Physics::ActorUserRecord>::s_default;
 }
 
-static __forceinline Physics::ShapeUserRecord *ShapeRecordsData(ECBase::ECDynArray<Physics::ShapeUserRecord> &arr)
+static inline Physics::ShapeUserRecord *ShapeRecordsData(ECBase::ECDynArray<Physics::ShapeUserRecord> &arr)
 {
     unsigned int n = arr.Count();
     return 0U < n ? arr.RawFirst() : &ECBase::ECDynArray<Physics::ShapeUserRecord>::s_default;
 }
 
-static __forceinline void SubtractVec(__m128 &d, const __m128 &o, const __m128 &e)
+static inline void SubtractVec(__m128 &d, const __m128 &o, const __m128 &e)
 {
     d = _mm_sub_ps(e, o);
 }
@@ -256,20 +256,20 @@ static __forceinline void SubtractVec(__m128 &d, const __m128 &o, const __m128 &
 struct __declspec(align(16)) CapsuleVec
 {
     float x, y, z, w;
-    __forceinline CapsuleVec()
+    inline CapsuleVec()
     {
     }
-    __forceinline CapsuleVec(__m128 v)
+    inline CapsuleVec(__m128 v)
     {
         *(__m128 *)this = v;
     }
-    __forceinline CapsuleVec operator+(const CapsuleVec &b) const
+    inline CapsuleVec operator+(const CapsuleVec &b) const
     {
         return CapsuleVec(_mm_add_ps(*(__m128 *)this, *(__m128 *)&b));
     }
 };
 
-static __forceinline const ::Vector3 &DivideCapsuleVec(const CapsuleVec &v, float s, CapsuleVec &out)
+static inline const ::Vector3 &DivideCapsuleVec(const CapsuleVec &v, float s, CapsuleVec &out)
 {
     return *static_cast<const ::Vector3 *>(::Vector3::DivideScalar(&out, const_cast<CapsuleVec *>(&v), s));
 }
@@ -278,7 +278,7 @@ struct ControllerHitReportBlock
 {
     int unk0;
     Physics::PhysicsControllerHitReport report;
-    __forceinline ControllerHitReportBlock() : unk0(0), report()
+    inline ControllerHitReportBlock() : unk0(0), report()
     {
     }
 };
@@ -1349,7 +1349,7 @@ Physics::PhysicsScene::PhysicsEntityReport<unsigned int>::PhysicsEntityReport(
     this->ignoredIds = ignoredIds;
 }
 
-static __forceinline void SetHitNormal(Math::CollisionOutputParameter &out, const Vector3f &v)
+static inline void SetHitNormal(Math::CollisionOutputParameter &out, const Vector3f &v)
 {
     out.normal.x = v.x;
     out.normal.y = v.y;
@@ -1357,7 +1357,7 @@ static __forceinline void SetHitNormal(Math::CollisionOutputParameter &out, cons
     out.writtenFields |= 2;
 }
 
-static __forceinline void SetHitPoint(Math::CollisionOutputParameter &out, const Vector3f &v)
+static inline void SetHitPoint(Math::CollisionOutputParameter &out, const Vector3f &v)
 {
     out.writtenFields |= 1;
     out.point.x = v.x;
@@ -1662,7 +1662,7 @@ bool Physics::RaycastReportAll::onHit(const NxRaycastHit &hit)
     return true;
 }
 
-static __forceinline void SetRayHitPoint(Math::CollisionOutputParameter &out, const Vector3f &v)
+static inline void SetRayHitPoint(Math::CollisionOutputParameter &out, const Vector3f &v)
 {
     out.point.x = v.x;
     out.point.y = v.y;
@@ -1670,7 +1670,7 @@ static __forceinline void SetRayHitPoint(Math::CollisionOutputParameter &out, co
     out.writtenFields |= 1;
 }
 
-static __forceinline void SetRayHitNormal(Math::CollisionOutputParameter &out, const Vector3f &v)
+static inline void SetRayHitNormal(Math::CollisionOutputParameter &out, const Vector3f &v)
 {
     out.normal.x = v.x;
     out.normal.y = v.y;
@@ -1885,13 +1885,13 @@ Physics::UserDataEncoder::UserDataEncoder(int count, PhysicsScene *scene)
     encodedProperties.ReserveIfAboveSize(count * 2);
 }
 
-static __forceinline Physics::ActorUserRecord &AtActor(ECBase::ECDynArray<Physics::ActorUserRecord> &arr,
+static inline Physics::ActorUserRecord &AtActor(ECBase::ECDynArray<Physics::ActorUserRecord> &arr,
                                                        unsigned int index)
 {
     return index < arr.size() ? arr.ElementAt(index) : ECBase::ECDynArray<Physics::ActorUserRecord>::s_default;
 }
 
-static __forceinline Physics::ShapeUserRecord &AtShape(ECBase::ECDynArray<Physics::ShapeUserRecord> &arr,
+static inline Physics::ShapeUserRecord &AtShape(ECBase::ECDynArray<Physics::ShapeUserRecord> &arr,
                                                        unsigned int index)
 {
     return index < arr.size() ? arr.ElementAt(index) : ECBase::ECDynArray<Physics::ShapeUserRecord>::s_default;
@@ -2762,12 +2762,12 @@ void Physics::PhysicsScene::ReleaseMaterial(void *name)
     prototypesByIndex.erase(handle);
 }
 
-static __forceinline const Math::Vector4f &AsVec4(const float *p)
+static inline const Math::Vector4f &AsVec4(const float *p)
 {
     return *reinterpret_cast<const Math::Vector4f *>(p);
 }
 
-static __forceinline const CapsuleVec &AsCapsuleVec(const float *p)
+static inline const CapsuleVec &AsCapsuleVec(const float *p)
 {
     return *reinterpret_cast<const CapsuleVec *>(p);
 }
@@ -2853,14 +2853,14 @@ Physics::PhysicsScene::PhysicsScene(NxScene *scene, PhysicsWorld *owner, bool en
     PushFilterOps(NX_FILTEROP_AND, NX_FILTEROP_AND, NX_FILTEROP_AND);
 }
 
-static __forceinline const Math::Vector4f &SweepCapsuleTop(const Math::Vector4f &start, Math::Vector4f &top)
+static inline const Math::Vector4f &SweepCapsuleTop(const Math::Vector4f &start, Math::Vector4f &top)
 {
     const Math::Vector4f offset(0.0f, 0.0f, 0.1f);
     top.v = _mm_add_ps(start.v, offset.v);
     return top;
 }
 
-static __forceinline const Math::Vector4f &SweepCapsuleMotion(const Math::Vector4f &start, const Math::Vector4f &end,
+static inline const Math::Vector4f &SweepCapsuleMotion(const Math::Vector4f &start, const Math::Vector4f &end,
                                                               Math::Vector4f &motion)
 {
     __m128 v = start.v;

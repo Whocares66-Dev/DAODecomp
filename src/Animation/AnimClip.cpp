@@ -11,12 +11,12 @@
 
 namespace
 {
-__forceinline Math::Vector4f ScaleKeyVector(const Math::Vector4f &vector, float scale)
+inline Math::Vector4f ScaleKeyVector(const Math::Vector4f &vector, float scale)
 {
     return Math::Vector4f(vector.x * scale, vector.y * scale, vector.z * scale);
 }
 
-__forceinline Math::Vector4f AddKeyVectors(const Math::Vector4f &left, const Math::Vector4f &right)
+inline Math::Vector4f AddKeyVectors(const Math::Vector4f &left, const Math::Vector4f &right)
 {
     Math::Vector4f sum;
     sum.v = _mm_add_ps(left.v, right.v);
@@ -29,14 +29,14 @@ struct GobListPointer
     unsigned int offset;
 };
 
-__forceinline Vector3 *AsVector3(float *p)
+inline Vector3 *AsVector3(float *p)
 {
     return reinterpret_cast<Vector3 *>(p);
 }
 
 } // namespace
 
-__forceinline void *operator new(unsigned int, Math::Vector4f *storage)
+inline void *operator new(unsigned int, Math::Vector4f *storage)
 {
     return storage;
 }

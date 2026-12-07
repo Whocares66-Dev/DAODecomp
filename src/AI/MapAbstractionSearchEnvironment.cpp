@@ -10,15 +10,15 @@
 template <class T> struct AllocationGuard
 {
     T *ptr;
-    __forceinline AllocationGuard(T *p) : ptr(p)
+    inline AllocationGuard(T *p) : ptr(p)
     {
     }
-    __forceinline ~AllocationGuard() throw()
+    inline ~AllocationGuard() throw()
     {
         if (ptr)
             ::operator delete(ptr);
     }
-    __forceinline void release()
+    inline void release()
     {
         ptr = 0;
     }

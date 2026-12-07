@@ -38,12 +38,12 @@ bool IsLogSuppressed();
 
 typedef SaveGame::AddInNames AddInPair;
 
-static __forceinline int AreAllClassified(unsigned pending, unsigned failed)
+static inline int AreAllClassified(unsigned pending, unsigned failed)
 {
     return !(failed + pending);
 }
 
-__forceinline bool operator==(const AddInRecord &a, const AddInRecord &b)
+inline bool operator==(const AddInRecord &a, const AddInRecord &b)
 {
     return const_cast<AddInRecord &>(a).UidEqualsNoCase(const_cast<AddInRecord *>(&b));
 }
@@ -64,17 +64,17 @@ void __cdecl ParseReleaseDate(ECBase::ECString &dateText);
 
 }
 
-static __forceinline void ReplaceAllStr(ECBase::ECString &s, const ECBase::ECString &from, const ECBase::ECString &to)
+static inline void ReplaceAllStr(ECBase::ECString &s, const ECBase::ECString &from, const ECBase::ECString &to)
 {
     s.ReplaceAll(const_cast<ECBase::ECString *>(&from), const_cast<ECBase::ECString *>(&to));
 }
 
-static __forceinline const ECBase::ECString &FindAlias(const ECBase::ECString &name)
+static inline const ECBase::ECString &FindAlias(const ECBase::ECString &name)
 {
     return ECFileAccess::Aliases::Get()->Find(name);
 }
 
-static __forceinline void AssignPrereqText(ECBase::ECString &field, const ECBase::ECString &value)
+static inline void AssignPrereqText(ECBase::ECString &field, const ECBase::ECString &value)
 {
     field = value;
 }
@@ -93,7 +93,7 @@ static __forceinline void ReportInvalidPrereq()
 #include "Gff4/File.h"
 #include "AddInList.h"
 
-static __forceinline AddInRecord &PickAddIn(AddInList &list, unsigned index)
+static inline AddInRecord &PickAddIn(AddInList &list, unsigned index)
 {
     if (list.RawFirst() != 0 && index < list.InlineSize())
     {
@@ -133,7 +133,7 @@ inline __declspec(noinline) void Gff4::BlockRef::SetStringById(unsigned int id, 
 
 using ECBase::ECString;
 
-static __forceinline void AssignXmlText(ECString &field, const ECString &text)
+static inline void AssignXmlText(ECString &field, const ECString &text)
 {
     field = text;
 }

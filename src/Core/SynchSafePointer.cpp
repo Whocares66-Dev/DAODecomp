@@ -80,7 +80,7 @@ template <class T> SynchSafePointer<T> &SynchSafePointer<T>::operator=(const Syn
     return *this;
 }
 
-template <class T> static __forceinline void RegisterStrong(SynchSafePointer<T> *holder, void *object)
+template <class T> static inline void RegisterStrong(SynchSafePointer<T> *holder, void *object)
 {
     holder->target = static_cast<T *>(object);
     holder->weak = false;
@@ -88,7 +88,7 @@ template <class T> static __forceinline void RegisterStrong(SynchSafePointer<T> 
         static_cast<const T *>(holder->target)->AddHolder(holder, false);
 }
 
-template <class T> static __forceinline void CopyStrong(SynchSafePointer<T> *holder, const SynchSafePointer<T> &other)
+template <class T> static inline void CopyStrong(SynchSafePointer<T> *holder, const SynchSafePointer<T> &other)
 {
     if (holder != &other)
     {
@@ -99,7 +99,7 @@ template <class T> static __forceinline void CopyStrong(SynchSafePointer<T> *hol
     }
 }
 
-template <class T> static __forceinline SynchSafePointer<T> &AssignPtrStrong(SynchSafePointer<T> *holder, T *object)
+template <class T> static inline SynchSafePointer<T> &AssignPtrStrong(SynchSafePointer<T> *holder, T *object)
 {
     if (holder->target != object)
     {
@@ -113,7 +113,7 @@ template <class T> static __forceinline SynchSafePointer<T> &AssignPtrStrong(Syn
     return *holder;
 }
 
-template <class T> static __forceinline void Unregister(SynchSafePointer<T> *holder)
+template <class T> static inline void Unregister(SynchSafePointer<T> *holder)
 {
     T *target = holder->target;
     if (target)
@@ -326,7 +326,7 @@ template SynchSafePointer<Graphics::MaterialPixelShader> &SynchSafePointer<Graph
 // Graphics::MaterialShader is the abstract base of MaterialVertexShader and MaterialPixelShader;
 // both concrete subclasses place SynchSafePointerList at +0x30 with the same vbtable (0x00AF40C8).
 // (operator=(const&) is already specialized in MaterialShaderManager.cpp.)
-static __forceinline Graphics::MaterialPixelShader *AsConcreteShader(Graphics::MaterialShader *shader)
+static inline Graphics::MaterialPixelShader *AsConcreteShader(Graphics::MaterialShader *shader)
 {
     return static_cast<Graphics::MaterialPixelShader *>(shader);
 }
@@ -388,12 +388,12 @@ SynchSafePointer<Graphics::MaterialShader> &SynchSafePointer<Graphics::MaterialS
 // Type-erased holders (SynchSafePointer<int>, SynchSafePointer<void>, SynchSafePointer<::ObjectNode>)
 // point to targets in the +0x04 vbptr family (Texture, Morph, AnimationTree, ObjectBlueprint, etc.),
 // all of which resolve their virtual SynchSafePointerListBase identically to Graphics::Texture.
-static __forceinline Graphics::Texture *AsErasedTarget(void *object)
+static inline Graphics::Texture *AsErasedTarget(void *object)
 {
     return static_cast<Graphics::Texture *>(object);
 }
 
-template <class T> static __forceinline void ErasedCtor(SynchSafePointer<T> *holder, void *object)
+template <class T> static inline void ErasedCtor(SynchSafePointer<T> *holder, void *object)
 {
     holder->target = static_cast<T *>(object);
     holder->weak = false;
@@ -402,7 +402,7 @@ template <class T> static __forceinline void ErasedCtor(SynchSafePointer<T> *hol
 }
 
 template <class T>
-static __forceinline void ErasedCopyFrom(SynchSafePointer<T> *holder, const SynchSafePointer<T> &other)
+static inline void ErasedCopyFrom(SynchSafePointer<T> *holder, const SynchSafePointer<T> &other)
 {
     if (holder != &other)
     {
@@ -413,7 +413,7 @@ static __forceinline void ErasedCopyFrom(SynchSafePointer<T> *holder, const Sync
     }
 }
 
-template <class T> static __forceinline void ErasedRelease(SynchSafePointer<T> *holder)
+template <class T> static inline void ErasedRelease(SynchSafePointer<T> *holder)
 {
     T *t = holder->target;
     if (t != 0)
@@ -421,7 +421,7 @@ template <class T> static __forceinline void ErasedRelease(SynchSafePointer<T> *
     holder->target = 0;
 }
 
-template <class T> static __forceinline void ErasedMakeWeak(SynchSafePointer<T> *holder)
+template <class T> static inline void ErasedMakeWeak(SynchSafePointer<T> *holder)
 {
     if (!holder->weak)
     {
@@ -431,7 +431,7 @@ template <class T> static __forceinline void ErasedMakeWeak(SynchSafePointer<T> 
     }
 }
 
-template <class T> static __forceinline void ErasedMakeStrong(SynchSafePointer<T> *holder)
+template <class T> static inline void ErasedMakeStrong(SynchSafePointer<T> *holder)
 {
     if (holder->weak == true)
     {
@@ -442,7 +442,7 @@ template <class T> static __forceinline void ErasedMakeStrong(SynchSafePointer<T
     }
 }
 
-template <class T> static __forceinline SynchSafePointer<T> &ErasedAssignPtr(SynchSafePointer<T> *holder, T *object)
+template <class T> static inline SynchSafePointer<T> &ErasedAssignPtr(SynchSafePointer<T> *holder, T *object)
 {
     if (holder->target != object)
     {
@@ -457,7 +457,7 @@ template <class T> static __forceinline SynchSafePointer<T> &ErasedAssignPtr(Syn
 }
 
 template <class T>
-static __forceinline SynchSafePointer<T> &ErasedAssignRef(SynchSafePointer<T> *holder, const SynchSafePointer<T> &other)
+static inline SynchSafePointer<T> &ErasedAssignRef(SynchSafePointer<T> *holder, const SynchSafePointer<T> &other)
 {
     if (holder->target != other.target)
     {

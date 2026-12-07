@@ -28,7 +28,7 @@ template __declspec(noinline) GraphicsStructures::EmitterPhysicsBindRule *ECBase
 template __declspec(noinline) GraphicsStructures::EmitterPhysicsBindRule *ECBase::ECDynArray<
     GraphicsStructures::EmitterPhysicsBindRule>::End();
 
-static __forceinline GraphicsStructures::Dependency *&GetDependency(
+static inline GraphicsStructures::Dependency *&GetDependency(
     ECBase::ECDynArray<GraphicsStructures::Dependency *> &deps, unsigned int index)
 {
     if (index < deps.size())

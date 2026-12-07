@@ -46,7 +46,7 @@ template
                                                GTL::garray<GRangeData<GFxEditTextCharacter::CSSHolder::UrlZone> > >::
         insert(UPInt, const GRangeData<GFxEditTextCharacter::CSSHolder::UrlZone> &);
 
-static __forceinline void SetTextFieldDirty(GFxEditTextCharacter *ch)
+static inline void SetTextFieldDirty(GFxEditTextCharacter *ch)
 {
     GFxMovieRoot *root = ch->GetMovieRoot();
     if (root)
@@ -159,7 +159,7 @@ template __declspec(noinline) void GTL::garray_base<
 
 #endif
 
-static __forceinline UInt HashFormatWords(const UInt (&words)[4], UInt size)
+static inline UInt HashFormatWords(const UInt (&words)[4], UInt size)
 {
     const UByte *bytes = reinterpret_cast<const UByte *>(words);
     UInt hash = 5381;
@@ -1067,7 +1067,7 @@ void GFxEditTextCharacter::ClearCompositionString()
     }
 }
 
-static __forceinline void ScaleImageRow(Float (&row)[3], Float factor)
+static inline void ScaleImageRow(Float (&row)[3], Float factor)
 {
     for (unsigned i = 0; i < 3; ++i)
         row[i] *= factor;
@@ -2094,17 +2094,17 @@ struct LinkMouseSlot
     UInt8 Reserved[2];
 };
 
-__forceinline LinkMouseSlot *MouseSlots(GFxEditTextCharacter::CSSHolder *css)
+inline LinkMouseSlot *MouseSlots(GFxEditTextCharacter::CSSHolder *css)
 {
     return reinterpret_cast<LinkMouseSlot *>(&css->UrlZones + 1);
 }
 
-__forceinline UInt32 &ZoneActive(GFxEditTextCharacter::CSSHolder::UrlZone &zone)
+inline UInt32 &ZoneActive(GFxEditTextCharacter::CSSHolder::UrlZone &zone)
 {
     return reinterpret_cast<UInt32 *>(&zone.SavedFmt + 1)[0];
 }
 
-__forceinline UInt32 &ZoneHover(GFxEditTextCharacter::CSSHolder::UrlZone &zone)
+inline UInt32 &ZoneHover(GFxEditTextCharacter::CSSHolder::UrlZone &zone)
 {
     return reinterpret_cast<UInt32 *>(&zone.SavedFmt + 1)[1];
 }

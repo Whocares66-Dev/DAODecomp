@@ -29,7 +29,7 @@ template __declspec(noinline) void list<GraphicsStructures::Object *>::push_back
 } // namespace std
 
 #pragma inline_depth(0)
-static __forceinline void ClearObjectList(ECBase::ECList<GraphicsStructures::Object *> &list)
+static inline void ClearObjectList(ECBase::ECList<GraphicsStructures::Object *> &list)
 {
     list.clear();
 }
@@ -58,7 +58,7 @@ struct ListRaw
 
 } // namespace ECBase
 
-static __forceinline void SetState(unsigned char v)
+static inline void SetState(unsigned char v)
 {
     Graphics::MaterialStateManager::Get()->forceSeparateAlphaBlend = v;
 }
@@ -75,21 +75,21 @@ struct Color3
     float x, y, z;
 };
 
-__forceinline void SetSun(AtmosphereConstants *sky, const Color4 &c)
+inline void SetSun(AtmosphereConstants *sky, const Color4 &c)
 {
     sky->m28 = c.x;
     sky->m2c = c.y;
     sky->m30 = c.z;
 }
 
-__forceinline void SetCloud(AtmosphereConstants *sky, const Color4 &c)
+inline void SetCloud(AtmosphereConstants *sky, const Color4 &c)
 {
     sky->m68 = c.x;
     sky->m6c = c.y;
     sky->m70 = c.z;
 }
 
-__forceinline void SetColor(float *dst, const Color4 &src)
+inline void SetColor(float *dst, const Color4 &src)
 {
     dst[0] = src.x;
     dst[1] = src.y;
@@ -202,7 +202,7 @@ void *__cdecl GetColorCurveTextureRef();
 
 } // namespace Renderer
 
-__forceinline float *ConstAt0(std::vector<Math::Float4> &v)
+inline float *ConstAt0(std::vector<Math::Float4> &v)
 {
     ECBase::ECDynArray<Math::Float4> &a = static_cast<ECBase::ECDynArray<Math::Float4> &>(v);
     if (a.RawFirst() == 0 || a.RawLast() - a.RawFirst() == 0)
@@ -212,14 +212,14 @@ __forceinline float *ConstAt0(std::vector<Math::Float4> &v)
     return (float *)a.RawFirst();
 }
 
-__forceinline float *ConstAt1(std::vector<Math::Float4> &v)
+inline float *ConstAt1(std::vector<Math::Float4> &v)
 {
     ECBase::ECDynArray<Math::Float4> &a = static_cast<ECBase::ECDynArray<Math::Float4> &>(v);
     unsigned n = a.RawFirst() == 0 ? 0 : a.RawLast() - a.RawFirst();
     return n > 1 ? (float *)(a.RawFirst() + 1) : (float *)&ECBase::ECDynArray<Math::VectorUA4f>::s_default;
 }
 
-__forceinline Math::Float4 *Data(std::vector<Math::Float4> &v)
+inline Math::Float4 *Data(std::vector<Math::Float4> &v)
 {
     ECBase::ECDynArray<Math::Float4> &a = static_cast<ECBase::ECDynArray<Math::Float4> &>(v);
     unsigned n = a.RawFirst() == 0 ? 0 : a.RawLast() - a.RawFirst();
@@ -260,7 +260,7 @@ extern float g_fogOverrideCap;
 
 extern float g_fogOverrideZenith;
 
-__forceinline wchar_t ResourceNameCharAt(const ECBase::ECString &name, unsigned i)
+inline wchar_t ResourceNameCharAt(const ECBase::ECString &name, unsigned i)
 {
     if (i <= name.GetLength())
         return name.textref()[i];
@@ -606,7 +606,7 @@ bool Graphics::ISceneInstance::ObjectLacksFlag0x100(void *object, void *blueprin
 
 // The flags through the Object the interface belongs to (non-null there), as
 // the old view's Object::ReadFlags
-static __forceinline unsigned ReadObjectFlags(Graphics::IBaseObject *objectInterface)
+static inline unsigned ReadObjectFlags(Graphics::IBaseObject *objectInterface)
 {
     GraphicsStructures::Object *o = static_cast<GraphicsStructures::Object *>(objectInterface);
     __assume(o != 0);

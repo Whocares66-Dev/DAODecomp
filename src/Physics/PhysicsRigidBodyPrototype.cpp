@@ -54,7 +54,7 @@ RigidBodyPrototype *MakeCapsuleBody(float radius, float height, float *pos, cons
 
 template __declspec(noinline) void std::vector<Physics::RigidBodyPrototype *>::resize(unsigned);
 
-__forceinline void CopyMatrix(Math::Matrix4x4f *d, const Math::Matrix4x4f *s)
+inline void CopyMatrix(Math::Matrix4x4f *d, const Math::Matrix4x4f *s)
 {
     d->row[0] = s->row[0];
     d->row[1] = s->row[1];

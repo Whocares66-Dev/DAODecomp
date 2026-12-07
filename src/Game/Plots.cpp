@@ -123,12 +123,12 @@ LocString __cdecl LocalisedString::ReadGFF4(const char *base, int offset)
     return LocalisedString::ReadGFF4(static_cast<const void *>(base), offset);
 }
 
-static __forceinline CCPlayer *ExoPlayer(CClientExoApp *app)
+static inline CCPlayer *ExoPlayer(CClientExoApp *app)
 {
     return app->player;
 }
 
-static __forceinline CCParty *PlayerParty(CCPlayer *player)
+static inline CCParty *PlayerParty(CCPlayer *player)
 {
     return player->party;
 }
@@ -238,24 +238,24 @@ Gff4::StructReader Plots::GetPlotStruct(unsigned int index)
     return list.GetStructElement(index);
 }
 
-static __forceinline Gff4::StructReader ReadFlagElement(Gff4::ListReader &list, unsigned int index) throw()
+static inline Gff4::StructReader ReadFlagElement(Gff4::ListReader &list, unsigned int index) throw()
 {
     return list.GetStructElement(index);
 }
 
-static __forceinline bool HasFlagElement(const Gff4::ListReader &list, unsigned int index)
+static inline bool HasFlagElement(const Gff4::ListReader &list, unsigned int index)
 {
     return list.first != 0 && index < *list.first;
 }
 
-static __forceinline void ReadStructList(Gff4::StructReader &reader, Gff4::ListReader *list, unsigned int fieldId)
+static inline void ReadStructList(Gff4::StructReader &reader, Gff4::ListReader *list, unsigned int fieldId)
 {
     Gff4::TemplateView view;
     Gff4::Field *field = reader.GetTemplateView(&view)->FindFieldById(fieldId);
     reader.ReadList(list, field);
 }
 
-static __forceinline const wchar_t *ReadStructString(Gff4::StructReader &reader, unsigned int fieldId,
+static inline const wchar_t *ReadStructString(Gff4::StructReader &reader, unsigned int fieldId,
                                                      const wchar_t **defaultValue)
 {
     Gff4::TemplateView view;
@@ -263,7 +263,7 @@ static __forceinline const wchar_t *ReadStructString(Gff4::StructReader &reader,
     return static_cast<const wchar_t *>(reader.ReadStringPtr(field, defaultValue));
 }
 
-static __forceinline unsigned int ReadStructDword(Gff4::StructReader &reader, unsigned int fieldId,
+static inline unsigned int ReadStructDword(Gff4::StructReader &reader, unsigned int fieldId,
                                                   unsigned int *defaultValue)
 {
     Gff4::TemplateView view;
@@ -271,7 +271,7 @@ static __forceinline unsigned int ReadStructDword(Gff4::StructReader &reader, un
     return reader.ReadDword(field, defaultValue);
 }
 
-static __forceinline unsigned char ReadStructByte(Gff4::StructReader &reader, unsigned int fieldId,
+static inline unsigned char ReadStructByte(Gff4::StructReader &reader, unsigned int fieldId,
                                                   unsigned char *defaultValue)
 {
     Gff4::TemplateView view;

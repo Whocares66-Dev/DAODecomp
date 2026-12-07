@@ -616,7 +616,7 @@ static unsigned int PackColorComponents(float a, float r, float g, float b)
 
 } // namespace GraphicsStructures
 
-static __forceinline bool LightmapRecordsEmpty(const std::vector<GraphicsStructures::LightmapRecord> *v)
+static inline bool LightmapRecordsEmpty(const std::vector<GraphicsStructures::LightmapRecord> *v)
 {
     __pragma(inline_depth(0)) bool b = v->empty();
     __pragma(inline_depth()) return b;
@@ -657,7 +657,7 @@ void ApplyLightmapsOrTextureVariant(void *object, void *lightmaps, void *variant
 
 } // namespace GraphicsStructures
 
-static __forceinline bool MorphParseSucceeded(bool value)
+static inline bool MorphParseSucceeded(bool value)
 {
     return value != __noop();
 }
@@ -907,7 +907,7 @@ void GraphicsStructures::GraphicsStructuresManager::ReleaseLightState(void *ligh
     lightStatePool.Release(reinterpret_cast<Renderer::LightStateOwner **>(&lightState));
 }
 
-static __forceinline void LoadDependencies(GraphicsStructures::DependencyList &dependencies,
+static inline void LoadDependencies(GraphicsStructures::DependencyList &dependencies,
                                            const ECBase::ECString &file)
 {
     dependencies.Load(file);
@@ -921,7 +921,7 @@ static __forceinline void LoadDependencies(GraphicsStructures::DependencyList &d
 // FUNCTION: 0x00575740 std::vector<MeshLightmapRecord>::~vector
 template __declspec(noinline) std::vector<MeshLightmapRecord>::~vector();
 
-template <> __forceinline ECBase::ECDynArray<MeshLightmapRecord>::~ECDynArray()
+template <> inline ECBase::ECDynArray<MeshLightmapRecord>::~ECDynArray()
 {
 }
 
@@ -1185,7 +1185,7 @@ void __cdecl TriangulatePolygon(ECBase::ECDynArray<unsigned int> *__restrict ind
 
 } // namespace GraphicsStructures
 
-template <class T> static __forceinline int PtrAsInt(T *p)
+template <class T> static inline int PtrAsInt(T *p)
 {
     return reinterpret_cast<int>(p);
 }
@@ -1543,7 +1543,7 @@ GraphicsStructures::GraphicsStructuresManager::~GraphicsStructuresManager()
 {
 }
 
-static __forceinline Multithreading::SynchSafePointer<GraphicsStructures::Mesh> &AtOrDefault(
+static inline Multithreading::SynchSafePointer<GraphicsStructures::Mesh> &AtOrDefault(
     ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructures::Mesh> > &a, unsigned int n)
 {
     if (n < a.InlineSize())
@@ -1551,7 +1551,7 @@ static __forceinline Multithreading::SynchSafePointer<GraphicsStructures::Mesh> 
     return ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructures::Mesh> >::s_default;
 }
 
-static __forceinline Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> &AtOrDefault(
+static inline Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> &AtOrDefault(
     ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> > &a, unsigned int n)
 {
     if (n < a.InlineSize())
@@ -1559,7 +1559,7 @@ static __forceinline Multithreading::SynchSafePointer<GraphicsStructures::Object
     return ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> >::s_default;
 }
 
-static __forceinline Multithreading::SynchSafePointer<GraphicsStructures::Morph> &AtOrDefault(
+static inline Multithreading::SynchSafePointer<GraphicsStructures::Morph> &AtOrDefault(
     ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructures::Morph> > &a, unsigned int n)
 {
     if (n < a.InlineSize())

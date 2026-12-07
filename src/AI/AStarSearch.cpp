@@ -17,17 +17,17 @@ typedef stdext::_Hmap_traits<unsigned, Pathfinding::AStarSearch::Node, AStarNode
                              AStarNodeTable::allocator_type, false>
     AStarNodeTraits;
 
-template <> __forceinline AStarNodeTraits::_Hmap_traits(const key_compare &)
+template <> inline AStarNodeTraits::_Hmap_traits(const key_compare &)
 {
 }
 
 template <>
-__forceinline AStarNodeMap::ECHashMap(const unsigned &key, const Pathfinding::AStarSearch::Node &value)
+inline AStarNodeMap::ECHashMap(const unsigned &key, const Pathfinding::AStarSearch::Node &value)
     : Base(Base::key_compare(), Base::allocator_type()), defaultKey(key), defaultValue(value)
 {
 }
 
-static __forceinline Pathfinding::AStarSearch::Node CopyAStarNode(const Pathfinding::AStarSearch::Node &value)
+static inline Pathfinding::AStarSearch::Node CopyAStarNode(const Pathfinding::AStarSearch::Node &value)
 {
     Pathfinding::AStarSearch::Node copy;
     memcpy(&copy, &value, sizeof(Pathfinding::Quad));
@@ -41,7 +41,7 @@ extern const unsigned int kAStarUnvisitedHeapIndex = 0xFFFE; // 0x00B59334
 
 // the default Node stores 0xFFFE in its word before the map's constructor (0x00A53020); the map's own
 // default value (operator[] 0x00A52B20) has a zero word
-static __forceinline Pathfinding::AStarSearch::Node DefaultAStarNode()
+static inline Pathfinding::AStarSearch::Node DefaultAStarNode()
 {
     Pathfinding::AStarSearch::Node node;
     node.heapIndex = static_cast<unsigned short>(kAStarUnvisitedHeapIndex);

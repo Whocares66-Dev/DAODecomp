@@ -6,7 +6,7 @@
 
 // === FROM GFxFontCompactor.cpp ===
 
-static __forceinline void GrowBounds(int *minX, int *minY, int *maxX, int *maxY, int x, int y)
+static inline void GrowBounds(int *minX, int *minY, int *maxX, int *maxY, int x, int y)
 {
     if (x < *minX)
         *minX = x;
@@ -89,7 +89,7 @@ void GFxFontCompactor::StartGlyph()
     TmpContours.removeAll();
 }
 
-static __forceinline UInt GFx_SkipSInt15(UInt x)
+static inline UInt GFx_SkipSInt15(UInt x)
 {
     UByte b = (UByte)x;
     if (b & 1)

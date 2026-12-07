@@ -119,7 +119,7 @@ struct MorphTmp
     float x, y, z, w;
 };
 
-__forceinline void CopyMatrix(Math::Matrix4x4f *d, const Math::Matrix4x4f *s)
+inline void CopyMatrix(Math::Matrix4x4f *d, const Math::Matrix4x4f *s)
 {
     _mm_store_ps(&d->m00, _mm_load_ps(&s->m00));
     _mm_store_ps(&d->m10, _mm_load_ps(&s->m10));

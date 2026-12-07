@@ -14,12 +14,12 @@ Multithreading::Mutex g_observerMutex(1, 0);
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
-static __forceinline unsigned CountObserved(const ECBase::ECDynArray<Messages::Observable *> &observed)
+static inline unsigned CountObserved(const ECBase::ECDynArray<Messages::Observable *> &observed)
 {
     return observed.RawFirst() == 0 ? 0 : (observed.RawLast() - observed.RawFirst());
 }
 
-static __forceinline Messages::Observable *&GetObserved(ECBase::ECDynArray<Messages::Observable *> &observed,
+static inline Messages::Observable *&GetObserved(ECBase::ECDynArray<Messages::Observable *> &observed,
                                                         unsigned index)
 {
     if (observed.RawFirst() == 0 || index >= CountObserved(observed))

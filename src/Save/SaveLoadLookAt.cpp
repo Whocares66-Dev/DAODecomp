@@ -26,7 +26,7 @@ void __cdecl InitializeLookAtThresholds(void);
 
 }
 
-static __forceinline void SetPartTurnSpeedMultiplier(PartLookAtController &part, float multiplier)
+static inline void SetPartTurnSpeedMultiplier(PartLookAtController &part, float multiplier)
 {
     const LookAt::PartConfig *settings = static_cast<const LookAt::PartConfig *>(part.settings);
     part.speedMultiplier = multiplier;
@@ -40,7 +40,7 @@ static __forceinline float ClampLookAtAngle(float value, float maximum, float mi
     return (value > minimum ? value : minimum) < maximum ? (value > minimum ? value : minimum) : maximum;
 }
 
-static __forceinline SEffectsHolder *GetEffectsHolder(CCCreature *creature)
+static inline SEffectsHolder *GetEffectsHolder(CCCreature *creature)
 {
     __assume(creature != 0);
     return creature;
@@ -235,7 +235,7 @@ struct __declspec(align(16)) LookAtEyesWorkspace
 };
 } // namespace
 
-__forceinline void *operator new(unsigned int, Quaternion *p)
+inline void *operator new(unsigned int, Quaternion *p)
 {
     return p;
 }

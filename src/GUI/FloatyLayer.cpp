@@ -130,7 +130,7 @@ namespace
 
 // The growth loop keeps its byte offset in the stack slot used by push_back.
 template <class T>
-__forceinline void SlotAtOffset(ECBase::ECDynArray<T> &array, unsigned int index,
+inline void SlotAtOffset(ECBase::ECDynArray<T> &array, unsigned int index,
                                 const volatile unsigned int &byteOffset, T *&slot)
 {
     if (index < array.InlineSize())
@@ -291,22 +291,22 @@ template <class T> T *FloatyPool<T>::AcquireAndConstruct()
 
 } // namespace GUI
 
-static __forceinline float FloatyX(const Floaty *f)
+static inline float FloatyX(const Floaty *f)
 {
     return f->stagePositionAndDistance.x;
 }
 
-static __forceinline float FloatyY(const Floaty *f)
+static inline float FloatyY(const Floaty *f)
 {
     return f->stagePositionAndDistance.y;
 }
 
-template <class T> static __forceinline bool VecEmpty(const ECBase::ECDynArray<T> &v)
+template <class T> static inline bool VecEmpty(const ECBase::ECDynArray<T> &v)
 {
     return v.size() == 0;
 }
 
-template <class T> static __forceinline const T *VecData(const ECBase::ECDynArray<T> &v)
+template <class T> static inline const T *VecData(const ECBase::ECDynArray<T> &v)
 {
     if (!VecEmpty(v))
         return &*v.begin();
@@ -316,26 +316,26 @@ template <class T> static __forceinline const T *VecData(const ECBase::ECDynArra
 // The map walk through an "at end" predicate (negated at every use), and the
 // array data through a negated "is empty" predicate: same bytes as the plain
 // tests, but the forms the original's register choices need.
-static __forceinline bool Done(const FloatyMap::Iterator &i)
+static inline bool Done(const FloatyMap::Iterator &i)
 {
     return !i.valid;
 }
 
-static __forceinline const unsigned int &MKey(const FloatyMap &m, const FloatyMap::Iterator &i)
+static inline const unsigned int &MKey(const FloatyMap &m, const FloatyMap::Iterator &i)
 {
     if (!Done(i))
         return i.it->first;
     return m.key;
 }
 
-static __forceinline Floaty *const &MValue(const FloatyMap &m, const FloatyMap::Iterator &i)
+static inline Floaty *const &MValue(const FloatyMap &m, const FloatyMap::Iterator &i)
 {
     if (!Done(i))
         return i.it->second;
     return m.defaultValue;
 }
 
-static __forceinline void MNext(const FloatyMap &m, FloatyMap::Iterator &i)
+static inline void MNext(const FloatyMap &m, FloatyMap::Iterator &i)
 {
     if (!Done(i))
     {
@@ -616,7 +616,7 @@ void ObjectMap::EraseAllWithValue(void *owner)
 
 // From src/GUI/0x0063E400_GUI_GUIFloatyLayer_GUIFloatyLayer.cpp
 
-static __forceinline int InitializeVisibility(unsigned char &enabled, unsigned char &hidden)
+static inline int InitializeVisibility(unsigned char &enabled, unsigned char &hidden)
 {
     static_cast<unsigned char volatile &>(enabled) = 1;
     static_cast<unsigned char volatile &>(hidden) = 0;

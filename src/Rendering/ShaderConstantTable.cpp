@@ -102,15 +102,15 @@ namespace
 struct ScopedShaderConstant
 {
     unsigned char storage[sizeof(D3DDriver::ShaderConstant)];
-    __forceinline D3DDriver::ShaderConstant &value()
+    inline D3DDriver::ShaderConstant &value()
     {
         return *reinterpret_cast<D3DDriver::ShaderConstant *>(storage);
     }
-    __forceinline ScopedShaderConstant()
+    inline ScopedShaderConstant()
     {
         new (storage) D3DDriver::ShaderConstant();
     }
-    __forceinline ~ScopedShaderConstant()
+    inline ~ScopedShaderConstant()
     {
         if (value().name.capacity() >= 16)
             ::operator delete(const_cast<char *>(value().name.c_str()));

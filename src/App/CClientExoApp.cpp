@@ -104,7 +104,7 @@ unsigned int LoadExternalSaveMessage::GetType::s_guard;
 unsigned int GUIDialogResultMessage::GetType::s_guard;
 unsigned int LoadModuleSkipUnauthorizedMessage::GetType::s_guard;
 
-static __forceinline void LinkGameMessageParent()
+static inline void LinkGameMessageParent()
 {
     if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
     {
@@ -139,12 +139,12 @@ extern CClientExoApp *g_clientExoApp;
 // the exe calls the import thunk 0x0041E870 directly (no dllimport)
 extern "C" unsigned long __stdcall GetTickCount();
 
-static __forceinline void PlayPauseDucking(const ECBase::ECString &path)
+static inline void PlayPauseDucking(const ECBase::ECString &path)
 {
     SoundManager::Get()->PlayOneShot(&const_cast<ECBase::ECString &>(path), 0, false, 0);
 }
 
-static __forceinline void StopPauseDucking(const ECBase::ECString &path)
+static inline void StopPauseDucking(const ECBase::ECString &path)
 {
     SoundManager::Get()->StopByPath(&const_cast<ECBase::ECString &>(path));
 }
@@ -193,34 +193,34 @@ extern CTlkTable *g_tlkTable;
 
 extern CRules *g_rules;
 
-__forceinline ECBase::ECString &StrF0(EclipseGame *g)
+inline ECBase::ECString &StrF0(EclipseGame *g)
 {
     return g->strF0;
 }
 
-__forceinline void RemoveTokenRoot(const ECBase::ECString &name)
+inline void RemoveTokenRoot(const ECBase::ECString &name)
 {
     SmartData::TokenManager *tm = SmartData::TokenManager::Get();
     tm->RemoveRoot(tm->tokens.GetMemberId((void *)&name));
 }
 
-__forceinline void ClearTokenObject(const ECBase::ECString &name)
+inline void ClearTokenObject(const ECBase::ECString &name)
 {
     SmartData::TokenManager *tm = SmartData::TokenManager::Get();
     tm->ClearObject(tm->tokens.GetMemberId((void *)&name));
 }
 
-__forceinline void UnloadTlkFile(const ECBase::ECString &name)
+inline void UnloadTlkFile(const ECBase::ECString &name)
 {
     g_tlkTable->UnloadFile(name);
 }
 
-__forceinline void ReplaceAllStr(ECBase::ECString &target, const ECBase::ECString &from, const ECBase::ECString &to)
+inline void ReplaceAllStr(ECBase::ECString &target, const ECBase::ECString &from, const ECBase::ECString &to)
 {
     target.ReplaceAll(const_cast<ECBase::ECString *>(&from), const_cast<ECBase::ECString *>(&to));
 }
 
-__forceinline void ReleaseRimStr(const ECBase::ECString &name)
+inline void ReleaseRimStr(const ECBase::ECString &name)
 {
     ECResMan::Manager()->ReleaseRim(name);
 }
@@ -236,13 +236,13 @@ struct ListenerFrame
 
 // From src/App/0x005D42C0_CClientExoApp_DestroyInstance.cpp
 
-static __forceinline void ReplaceModuleText(ECBase::ECString &name, const ECBase::ECString &from,
+static inline void ReplaceModuleText(ECBase::ECString &name, const ECBase::ECString &from,
                                             const ECBase::ECString &to)
 {
     name.ReplaceAll(const_cast<ECBase::ECString *>(&from), const_cast<ECBase::ECString *>(&to));
 }
 
-static __forceinline void LoadModuleRim(const ECBase::ECString &name, int fallback)
+static inline void LoadModuleRim(const ECBase::ECString &name, int fallback)
 {
     ECResMan::Manager()->LoadRim(const_cast<ECBase::ECString *>(&name), false, 0, 0, fallback, fallback, fallback);
 }
@@ -1088,7 +1088,7 @@ void *CClientExoApp::GetWayPointById(unsigned int id)
 
 // The frame timer's step, read through an inline accessor (the timer pointer
 // is loaded into ecx before the vftable).
-static __forceinline float FrameDeltaSeconds(EclipseGame *game)
+static inline float FrameDeltaSeconds(EclipseGame *game)
 {
     return game->timerB4->GetDeltaSeconds();
 }
@@ -2068,13 +2068,13 @@ bool IsLogSuppressed();
 
 void ProfileLoadTag(int);
 
-static __forceinline void LogInitializeStep(int line, const wchar_t *message)
+static inline void LogInitializeStep(int line, const wchar_t *message)
 {
     if (!IsLogSuppressed() && EngineServices::Get())
         ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\cexoapp.cpp", line, 0x16, message);
 }
 
-static __forceinline void RegisterTokenRoot(const ECBase::ECString &name, void *root)
+static inline void RegisterTokenRoot(const ECBase::ECString &name, void *root)
 {
     SmartData::TokenManager *tm = SmartData::TokenManager::Get();
     unsigned int hash = Crc32Wide(name.c_str(), name.size());
@@ -2083,7 +2083,7 @@ static __forceinline void RegisterTokenRoot(const ECBase::ECString &name, void *
 }
 
 // CVirtualMachine's constructor takes its three extensions by address.
-static __forceinline ECBase::ECString *Extension(const ECBase::ECString &extension)
+static inline ECBase::ECString *Extension(const ECBase::ECString &extension)
 {
     return const_cast<ECBase::ECString *>(&extension);
 }
@@ -2449,7 +2449,7 @@ int CClientExoApp::LoadModule(ECBase::ECString name, unsigned int a8)
     return 1;
 }
 
-static __forceinline void LoadSelectedSlot(ECBase::ECString &slot, unsigned first, unsigned last)
+static inline void LoadSelectedSlot(ECBase::ECString &slot, unsigned first, unsigned last)
 {
     g_clientExoApp->LoadGameFromSlot(&slot, first, last);
 }
@@ -2679,22 +2679,22 @@ namespace ECFileAccess
 bool __cdecl FindAllFiles(const ECBase::ECString *path, AppDirectoryList *files, bool sort);
 
 } // namespace ECFileAccess
-__forceinline ECFileAccess::DirectoryEntry::DirectoryEntry() : lastWriteTime(0), fileSize(0), isDirectory(false)
+inline ECFileAccess::DirectoryEntry::DirectoryEntry() : lastWriteTime(0), fileSize(0), isDirectory(false)
 {
 }
 
-static __forceinline ECFileAccess::DirectoryEntry &CurrentDirEntry(AppDirectoryList &files,
+static inline ECFileAccess::DirectoryEntry &CurrentDirEntry(AppDirectoryList &files,
                                                                    const AppDirectoryList::Cursor &cursor)
 {
     return cursor.second ? *cursor.first : files.defaultValue;
 }
 
-static __forceinline AddInRecord &GetAddInRecord(std::vector<AddInRecord> &records, unsigned int index)
+static inline AddInRecord &GetAddInRecord(std::vector<AddInRecord> &records, unsigned int index)
 {
     return index < records.size() ? records[index] : ECBase::ECDynArray<AddInRecord>::s_default;
 }
 
-static __forceinline void AppendModule(ECBase::ECDynArray<ModuleInfo *> *modules, ModuleInfo *module)
+static inline void AppendModule(ECBase::ECDynArray<ModuleInfo *> *modules, ModuleInfo *module)
 {
     modules->push_back(module);
 }

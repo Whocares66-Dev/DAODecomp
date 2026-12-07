@@ -24,7 +24,7 @@ typedef GraphicsStructures::DependencyList::DependencyMap DependencyMap;
 template DependencyMap::Iterator DependencyMap::Base::_Mybase::lower_bound(
     const wchar_t *const &key);
 
-static __forceinline Gff4::ListReader ReadList(Gff4::StructReader &reader, Gff4::Field *field)
+static inline Gff4::ListReader ReadList(Gff4::StructReader &reader, Gff4::Field *field)
 {
     if (field)
     {
@@ -41,7 +41,7 @@ static __forceinline Gff4::ListReader ReadList(Gff4::StructReader &reader, Gff4:
     return Gff4::ListReader(0, 0, 0, -1);
 }
 
-static __forceinline void SetDependencyEntry(DependencyEntry *__restrict dst, const char *data, unsigned int offset)
+static inline void SetDependencyEntry(DependencyEntry *__restrict dst, const char *data, unsigned int offset)
 {
     dst->data = data;
     dst->offset = offset;

@@ -56,7 +56,7 @@ template <class T> __forceinline T &ArrayElement(ECDynArray<T> *array, unsigned 
     return ECDynArray<T>::s_default;
 }
 
-__forceinline void AddSaveField(Gff4::Template &schema, unsigned int id, unsigned int type)
+inline void AddSaveField(Gff4::Template &schema, unsigned int id, unsigned int type)
 {
     schema.AddField(id, Gff4::FieldType(type));
 }
@@ -73,28 +73,28 @@ __forceinline void AddSaveField(Gff4::Template &schema, unsigned int id, unsigne
 #include <string.h>
 #include <xmmintrin.h>
 
-static __forceinline unsigned int GetFieldOffset(const Gff4::Field *field)
+static inline unsigned int GetFieldOffset(const Gff4::Field *field)
 {
     return field->offset;
 }
 
-static __forceinline unsigned int GetFieldOffset(const volatile Gff4::Field *field)
+static inline unsigned int GetFieldOffset(const volatile Gff4::Field *field)
 {
     return field->offset;
 }
 
-static __forceinline Gff4::Field *Find(Gff4::BlockRef *ref, Gff4::TemplateView *out, unsigned int id)
+static inline Gff4::Field *Find(Gff4::BlockRef *ref, Gff4::TemplateView *out, unsigned int id)
 {
     Gff4::File *file = ref->block->file;
     return file->GetTemplateViewRef(out, ref->offset)->FindFieldById(id);
 }
 
-static __forceinline unsigned int AddOffset(unsigned int a, unsigned int b)
+static inline unsigned int AddOffset(unsigned int a, unsigned int b)
 {
     return a + b;
 }
 
-static __forceinline Gff4::File *PrepareListLayout(Gff4::Block *block, unsigned int &size, unsigned int &padding,
+static inline Gff4::File *PrepareListLayout(Gff4::Block *block, unsigned int &size, unsigned int &padding,
                                                    unsigned int &alignment)
 {
     Gff4::File *file = block->file;
@@ -102,7 +102,7 @@ static __forceinline Gff4::File *PrepareListLayout(Gff4::Block *block, unsigned 
     return file;
 }
 
-static __forceinline void SetStructListRef(Gff4::BlockRef *result, Gff4::Block *block, unsigned int offset,
+static inline void SetStructListRef(Gff4::BlockRef *result, Gff4::Block *block, unsigned int offset,
                                            unsigned int type)
 {
     result->blockOffset = offset;
@@ -697,7 +697,7 @@ float Gff4::BlockRef::GetListElementFloat(unsigned int index)
     return 0.0f;
 }
 
-static __forceinline unsigned int GetElementSize(unsigned int typeWord, Gff4::Block **block)
+static inline unsigned int GetElementSize(unsigned int typeWord, Gff4::Block **block)
 {
     return (*block)->file->GetTypeSizeFwd(Gff4::TypeWord(typeWord));
 }
@@ -864,17 +864,17 @@ void CDataArrays::SetString(unsigned int index, const ECString *value)
     }
 }
 
-static __forceinline void AppendInteger(ECBase::ECDynArray<int> &array, const int &value)
+static inline void AppendInteger(ECBase::ECDynArray<int> &array, const int &value)
 {
     array.push_back(value);
 }
 
-static __forceinline void AppendFloat(ECBase::ECDynArray<float> &array, const float &value)
+static inline void AppendFloat(ECBase::ECDynArray<float> &array, const float &value)
 {
     array.push_back(value);
 }
 
-template <class T> static __forceinline void ClearGraphicsArray(GraphicsStructures::Array<T> &array)
+template <class T> static inline void ClearGraphicsArray(GraphicsStructures::Array<T> &array)
 {
     array.size = 0;
 }

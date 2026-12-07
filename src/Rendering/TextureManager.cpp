@@ -145,7 +145,7 @@ using TexManager::TGAFmt;
 
 using TexManager::TGAHdr;
 
-__forceinline unsigned MaxU(unsigned a, unsigned b)
+inline unsigned MaxU(unsigned a, unsigned b)
 {
     return a > b ? a : b;
 }
@@ -173,12 +173,12 @@ __declspec(noinline) inline unsigned int Graphics::TextureInternal::GetLevels()
     return levels;
 }
 
-static __forceinline Graphics::TextureInternal *GetInternal(Multithreading::SynchSafePointer<Graphics::Texture> *t)
+static inline Graphics::TextureInternal *GetInternal(Multithreading::SynchSafePointer<Graphics::Texture> *t)
 {
     return t->Get()->GetNativeTexture();
 }
 
-static __forceinline void Product(int a, int b, int &out, int &height)
+static inline void Product(int a, int b, int &out, int &height)
 {
     out = (int)((__int64)a * b);
     height = a;
@@ -243,7 +243,7 @@ template <> inline __declspec(noinline) bool SSP::operator==(const SSP &other) c
     return target == other.target;
 }
 
-static __forceinline void BeginTextureMap(const TextureMap &textures, TextureMap::Iterator &entry)
+static inline void BeginTextureMap(const TextureMap &textures, TextureMap::Iterator &entry)
 {
     if (textures.map.size() == 0)
     {
@@ -405,7 +405,7 @@ int TexManager::TextureManager::GetImageFormat(const ECBase::ECString *wpath)
     return result;
 }
 
-static __forceinline Math::Vector4f *AsVec4(Math::Float4 *p)
+static inline Math::Vector4f *AsVec4(Math::Float4 *p)
 {
     return reinterpret_cast<Math::Vector4f *>(p);
 }

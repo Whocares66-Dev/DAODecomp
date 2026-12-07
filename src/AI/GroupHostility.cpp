@@ -29,7 +29,7 @@ enum InPlace
 
 } // namespace
 
-__forceinline void *operator new(size_t, void *storage, InPlace) throw()
+inline void *operator new(size_t, void *storage, InPlace) throw()
 {
     return storage;
 }
@@ -114,15 +114,15 @@ struct CreatureIdIterator
 {
     const void *container;
     unsigned int *ptr;
-    __forceinline CreatureIdIterator(unsigned int *p, const void *v) : ptr(p), container(v)
+    inline CreatureIdIterator(unsigned int *p, const void *v) : ptr(p), container(v)
     {
     }
-    __forceinline CreatureIdIterator &operator+=(int n)
+    inline CreatureIdIterator &operator+=(int n)
     {
         ptr += n;
         return *this;
     }
-    __forceinline CreatureIdIterator operator+(int n) const
+    inline CreatureIdIterator operator+(int n) const
     {
         CreatureIdIterator t = *this;
         return t += n;
@@ -131,7 +131,7 @@ struct CreatureIdIterator
 
 } // namespace
 
-static __forceinline unsigned int &CreatureIdAt(ECBase::ECDynArray<unsigned int> *v, unsigned int i)
+static inline unsigned int &CreatureIdAt(ECBase::ECDynArray<unsigned int> *v, unsigned int i)
 {
     if (i < v->InlineSize())
     {
@@ -184,7 +184,7 @@ int HostilityRow::IsHostileTo(unsigned int group)
 
 // From src/AI/0x0064B830_GroupHostility_FindHostilityRow.cpp
 
-static __forceinline HostilityRow *&GetRow(ECBase::ECDynArray<HostilityRow *> *v, int pos)
+static inline HostilityRow *&GetRow(ECBase::ECDynArray<HostilityRow *> *v, int pos)
 {
     return pos < v->InlineSize() ? (*v)[pos] : ECBase::ECDynArray<HostilityRow *>::s_default;
 }
@@ -218,7 +218,7 @@ HostilityRow *GroupHostility::FindHostilityRow(volatile unsigned int group)
     return 0;
 }
 
-static __forceinline void AddFieldInline(Gff4::Template *parent, unsigned int id, unsigned int value)
+static inline void AddFieldInline(Gff4::Template *parent, unsigned int id, unsigned int value)
 {
     parent->AddField(id, Gff4::FieldType(value));
 }
@@ -455,7 +455,7 @@ void HostilityRow::DefineSaveStruct(Gff4::Template *schema, Gff4::RootedFile * /
     schema->AddField(0x4044, Gff4::FieldType(0x80000004));
 }
 
-static __forceinline HostilityRow *CreateDefaultHostilityRow()
+static inline HostilityRow *CreateDefaultHostilityRow()
 {
     HostilityRow *storage = static_cast<HostilityRow *>(::operator new(sizeof(HostilityRow)));
     HostilityRow *row = storage ? ::new (storage, inPlace) HostilityRow : 0;

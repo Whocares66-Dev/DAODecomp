@@ -13,7 +13,7 @@ extern CRules *g_rules;
 
 using ECBase::ECString;
 
-static __forceinline void ReplaceAll(ECString &text, const ECString &from, const ECString &to)
+static inline void ReplaceAll(ECString &text, const ECString &from, const ECString &to)
 {
     text.ReplaceAll(const_cast<ECString *>(&from), const_cast<ECString *>(&to));
 }

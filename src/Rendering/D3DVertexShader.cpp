@@ -27,7 +27,7 @@ template __declspec(noinline) void std::vector<D3DDriver::ShaderParameter>::_Tid
 #include "D3DDriver/D3DPixelShader.h"
 #include "Graphics/Shader.h"
 
-static __forceinline D3DDriver::ShaderConstantTable *ParameterTable(
+static inline D3DDriver::ShaderConstantTable *ParameterTable(
     ECBase::ECDynArray<D3DDriver::ShaderParameter> &params)
 {
     return reinterpret_cast<D3DDriver::ShaderConstantTable *>(&params);

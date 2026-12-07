@@ -18,7 +18,7 @@
 #include <string.h>
 #include <vector>
 
-static __forceinline void AddFieldInline(Gff4::Template *t, unsigned int id, unsigned int v)
+static inline void AddFieldInline(Gff4::Template *t, unsigned int id, unsigned int v)
 {
     t->AddField(id, Gff4::FieldType(v));
 }
@@ -114,7 +114,7 @@ CGameEffect *CScriptEvent::GetIntegerAt(unsigned int index)
     return 0;
 }
 
-static __forceinline unsigned int GetElementSize(unsigned int typeWord, Gff4::Block **block)
+static inline unsigned int GetElementSize(unsigned int typeWord, Gff4::Block **block)
 {
     return (*block)->file->GetTypeSizeFwd(Gff4::TypeWord(typeWord));
 }

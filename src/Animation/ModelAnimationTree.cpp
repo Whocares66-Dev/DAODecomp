@@ -19,32 +19,32 @@ using namespace Animation;
 template __declspec(noinline) void std::vector<Animation::BlendTreeNode>::push_back(const Animation::BlendTreeNode &);
 template __declspec(noinline) std::vector<Animation::ModelAnimationTree::Entry>::~vector();
 
-static __forceinline unsigned int EntryInlineSize(ModelAnimationTree *t)
+static inline unsigned int EntryInlineSize(ModelAnimationTree *t)
 {
     return VC8VectorFirst(t->entries) == 0 ? 0 : (unsigned int)(VC8VectorLast(t->entries) - VC8VectorFirst(t->entries));
 }
 
-static __forceinline ModelAnimationTree::Entry *EntryRawAt(ModelAnimationTree *t, unsigned int n)
+static inline ModelAnimationTree::Entry *EntryRawAt(ModelAnimationTree *t, unsigned int n)
 {
     if (!(n < EntryInlineSize(t)))
         _invalid_parameter_noinfo();
     return VC8VectorFirst(t->entries) + n;
 }
 
-static __forceinline ModelAnimationTree::Entry *EntryCheckedAt(ModelAnimationTree *t, unsigned int n)
+static inline ModelAnimationTree::Entry *EntryCheckedAt(ModelAnimationTree *t, unsigned int n)
 {
     if (n < EntryInlineSize(t))
         return EntryRawAt(t, n);
     return (ModelAnimationTree::Entry *)&ECBase::ECDynArray<ModelAnimationTree::Entry>::s_default;
 }
 
-static __forceinline ECBase::ECDynArray<ModelAnimationTree::Entry> &TreeEntries(ModelAnimationTree *t)
+static inline ECBase::ECDynArray<ModelAnimationTree::Entry> &TreeEntries(ModelAnimationTree *t)
 {
     return static_cast<ECBase::ECDynArray<ModelAnimationTree::Entry> &>(
         static_cast<std::vector<ModelAnimationTree::Entry> &>(t->entries));
 }
 
-static __forceinline unsigned int DumpEntriesSize(ModelAnimationTree *t)
+static inline unsigned int DumpEntriesSize(ModelAnimationTree *t)
 {
     int b = *(int volatile *)&TreeEntries(t).RawFirstRef();
     if (!b)
@@ -52,12 +52,12 @@ static __forceinline unsigned int DumpEntriesSize(ModelAnimationTree *t)
     return (*(int volatile *)&TreeEntries(t).RawLastRef() - b) / 0x34;
 }
 
-static __forceinline ModelAnimation *AsModelAnimation(int *p)
+static inline ModelAnimation *AsModelAnimation(int *p)
 {
     return reinterpret_cast<ModelAnimation *>(p);
 }
 
-static __forceinline GraphicsStructures::Object *ModelObject(int model)
+static inline GraphicsStructures::Object *ModelObject(int model)
 {
     return reinterpret_cast<GraphicsStructures::Object *>(model);
 }
@@ -422,7 +422,7 @@ float ModelAnimationTree::GetClipLength(void *node)
     return result;
 }
 
-static __forceinline unsigned char ReadClipAdditive(ModelAnimationTree::Entry *entry)
+static inline unsigned char ReadClipAdditive(ModelAnimationTree::Entry *entry)
 {
     if (entry->target)
     {
@@ -449,7 +449,7 @@ bool ModelAnimationTree::IsAdditive(void *node, unsigned char *out)
     return result;
 }
 
-static __forceinline unsigned char ReadClipOverride(ModelAnimationTree::Entry *entry)
+static inline unsigned char ReadClipOverride(ModelAnimationTree::Entry *entry)
 {
     if (entry->target)
     {
@@ -718,7 +718,7 @@ template __declspec(noinline) void std::vector<unsigned>::push_back(const unsign
 
 namespace Animation
 {
-static __forceinline ModelAnimationTree::Entry &CollectEntry(ModelAnimationTree::EntryVector &entries, unsigned index)
+static inline ModelAnimationTree::Entry &CollectEntry(ModelAnimationTree::EntryVector &entries, unsigned index)
 {
     typedef ModelAnimationTree::Entry Entry;
     if (index < entries.size())
@@ -741,12 +741,12 @@ static __forceinline void AppendContribution(ECBase::ECDynArray<ClipContribution
     }
 }
 
-static __forceinline BlendTreeNode &CachedRoot(int (&prefix)[9])
+static inline BlendTreeNode &CachedRoot(int (&prefix)[9])
 {
     return *reinterpret_cast<BlendTreeNode *>(prefix);
 }
 
-static __forceinline ModelAnimation &LoadedClip(ModelAnimationTree::Entry &entry)
+static inline ModelAnimation &LoadedClip(ModelAnimationTree::Entry &entry)
 {
     ModelAnimation *clip = AsModelAnimation(entry.Get());
     clip->Load();

@@ -8,7 +8,7 @@ Messages::ClassInfo GUI::GUIJournal::s_classInfo = {-1, 0};
 
 extern ECBase::ECString g_emptyString;
 
-static __forceinline void RegisterJournalToken(GUI::GUIJournal *journal, const ECBase::ECString &name)
+static inline void RegisterJournalToken(GUI::GUIJournal *journal, const ECBase::ECString &name)
 {
     SmartData::TokenManager *manager = SmartData::TokenManager::Get();
     unsigned int hash = Crc32Wide(name.c_str(), name.size());
@@ -16,7 +16,7 @@ static __forceinline void RegisterJournalToken(GUI::GUIJournal *journal, const E
     manager->tokens.SetMemberName(const_cast<ECBase::ECString *>(&name), hash);
 }
 
-static __forceinline void RegisterJournalAttribute(SmartData::IAttribute *attributes, SmartData::IAttribute *member,
+static inline void RegisterJournalAttribute(SmartData::IAttribute *attributes, SmartData::IAttribute *member,
                                                    const ECBase::ECString &name)
 {
     unsigned int hash = Crc32Wide(name.c_str(), name.size());

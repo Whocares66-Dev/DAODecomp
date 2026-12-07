@@ -79,7 +79,7 @@ SoundOcclusionCache::SoundOcclusionCache() : hits(0)
 // calls it without an unwind-state store.
 
 // The out-of-range hit (0x00BF9CB0), the pattern of ECDynArray::operator[].
-static __forceinline Math::CollisionOutputParameter &HitAt(ECBase::ECDynArray<Math::CollisionOutputParameter> &hits,
+static inline Math::CollisionOutputParameter &HitAt(ECBase::ECDynArray<Math::CollisionOutputParameter> &hits,
                                                            unsigned int i)
 {
     if (i < hits.InlineSize())

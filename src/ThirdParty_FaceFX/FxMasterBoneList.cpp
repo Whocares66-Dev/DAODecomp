@@ -108,7 +108,7 @@ template <> void FxArray<FxMasterBonePose>::PushBack(const FxMasterBonePose &val
     }
 }
 
-template <> __forceinline FxArray<FxMasterBoneListEntry>::FxArray(unsigned int length)
+template <> inline FxArray<FxMasterBoneListEntry>::FxArray(unsigned int length)
 {
     data = AllocateArrayStorage<FxMasterBoneListEntry>(length);
     capacity = length;
@@ -218,14 +218,14 @@ extern FxClass *g_fxBonePoseNodeClass;
 extern FxClass *g_fxFaceGraphNodeClass;
 FxClass *FUN_00A150F0();
 
-static __forceinline FxClass *BonePoseClass()
+static inline FxClass *BonePoseClass()
 {
     if (!g_fxBonePoseNodeClass)
         g_fxBonePoseNodeClass = FUN_00A150F0();
     return g_fxBonePoseNodeClass;
 }
 
-static __forceinline FxClass *GraphNodeClass()
+static inline FxClass *GraphNodeClass()
 {
     if (!g_fxFaceGraphNodeClass)
         g_fxFaceGraphNodeClass = FxFaceGraphNode::ConstructClassDesc();
@@ -295,7 +295,7 @@ static __forceinline BonePoseIterator EndBonePoses(FxFaceGraph *graph)
     return graph->nodes.data + graph->nodes.count;
 }
 
-static __forceinline bool PoseNameMatches(const FxBone &posedBone, const FxName &other)
+static inline bool PoseNameMatches(const FxBone &posedBone, const FxName &other)
 {
     if (posedBone.name.entry)
         return *posedBone.name.entry == *other.entry;
@@ -464,7 +464,7 @@ template <> void FxArray<FxMasterBoneListEntry>::PushBack(const FxMasterBoneList
     }
 }
 
-template <class T> static __forceinline T ReplaceArrayValue(T &destination, T value)
+template <class T> static inline T ReplaceArrayValue(T &destination, T value)
 {
     T previous = destination;
     destination = value;

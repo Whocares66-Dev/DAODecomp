@@ -8,7 +8,7 @@
 
 // === FROM GFxScale9GridInfo.cpp ===
 
-static __forceinline void TransformPoint(const GMatrix2D &m, Float x, Float y, Float *ox, Float *oy)
+static inline void TransformPoint(const GMatrix2D &m, Float x, Float y, Float *ox, Float *oy)
 {
     *ox = m.M_[0][0] * x + m.M_[0][1] * y + m.M_[0][2];
     *oy = m.M_[1][0] * x + m.M_[1][1] * y + m.M_[1][2];
@@ -16,7 +16,7 @@ static __forceinline void TransformPoint(const GMatrix2D &m, Float x, Float y, F
 
 static const UByte g_gfxFontStyleMap[16] = {4, 5, 7, 8, 3, 0, 6, 0, 1, 2, 0, 0, 0, 0, 0, 0};
 
-static __forceinline void ApplyMatrix(const GMatrix2D *m, Float *x, Float *y)
+static inline void ApplyMatrix(const GMatrix2D *m, Float *x, Float *y)
 {
     Float a = *x, b = *y;
     *x = b * m->M_[0][1] + a * m->M_[0][0] + m->M_[0][2];
@@ -320,29 +320,29 @@ struct Scale9ClipRect
 };
 
 } // namespace
-static __forceinline void apply(GMatrix2D *m, Float *x, Float *y)
+static inline void apply(GMatrix2D *m, Float *x, Float *y)
 {
     Float a = *x, b = *y;
     *x = b * m->M_[0][1] + a * m->M_[0][0] + m->M_[0][2];
     *y = b * m->M_[1][1] + m->M_[1][0] * a + m->M_[1][2];
 }
 
-static __forceinline Float minimum(const Float &a, const Float &b)
+static inline Float minimum(const Float &a, const Float &b)
 {
     return a < b ? a : b;
 }
 
-static __forceinline Float maximum(const Float &a, const Float &b)
+static inline Float maximum(const Float &a, const Float &b)
 {
     return a > b ? a : b;
 }
 
-static __forceinline bool Intersects(const Scale9ClipRect &q, const Scale9ClipRect &c)
+static inline bool Intersects(const Scale9ClipRect &q, const Scale9ClipRect &c)
 {
     return q.w >= c.y && c.w >= q.y && c.z >= q.x && q.z >= c.x;
 }
 
-static __forceinline Float minimum2(const Float &a, const Float &b)
+static inline Float minimum2(const Float &a, const Float &b)
 {
     return a > b ? b : a;
 }
@@ -361,7 +361,7 @@ static __forceinline bool Clip(Scale9ClipRect &q, Scale9ClipRect c)
     return true;
 }
 
-static __forceinline Float Scale(Float *x, Float *y, Float f)
+static inline Float Scale(Float *x, Float *y, Float f)
 {
     *x *= f;
     *y *= f;

@@ -34,7 +34,7 @@ Message *__cdecl FromBindingText(const ECBase::ECString &text);
 
 }
 
-static __forceinline const unsigned int *KeyWordPtr(const InputMapper::KeyWord &kw)
+static inline const unsigned int *KeyWordPtr(const InputMapper::KeyWord &kw)
 {
     return &kw.word;
 }
@@ -93,7 +93,7 @@ template <> inline void ECBase::ECDynArray<Messages::Message *>::DeleteAll(bool 
     }
 }
 
-static __forceinline unsigned int &CurrentIndex(ECBase::ECList<unsigned int> *list,
+static inline unsigned int &CurrentIndex(ECBase::ECList<unsigned int> *list,
                                                 const ECBase::ECList<unsigned int>::Cursor *__restrict cursor)
 {
     if (cursor->second)
@@ -162,7 +162,7 @@ unsigned int InputMapper::AddEntry(unsigned int *word, unsigned int *state, ECBa
     return count;
 }
 
-static __forceinline InputMapper::Entry &FindMappingEntry(ECBase::ECDynArray<InputMapper::Entry> &entries,
+static inline InputMapper::Entry &FindMappingEntry(ECBase::ECDynArray<InputMapper::Entry> &entries,
                                                           const unsigned &index)
 {
     if (entries.RawFirst())

@@ -19,13 +19,13 @@ using namespace Animation;
 
 template __declspec(noinline) void std::vector<Animation::BlendTreeNode>::push_back(const Animation::BlendTreeNode &);
 
-static __forceinline ECBase::ECDynArray<ModelAnimationTree::Entry> &TreeEntries(ModelAnimationTree *t)
+static inline ECBase::ECDynArray<ModelAnimationTree::Entry> &TreeEntries(ModelAnimationTree *t)
 {
     return static_cast<ECBase::ECDynArray<ModelAnimationTree::Entry> &>(
         static_cast<std::vector<ModelAnimationTree::Entry> &>(t->entries));
 }
 
-static __forceinline unsigned int DumpEntriesSize(ModelAnimationTree *t)
+static inline unsigned int DumpEntriesSize(ModelAnimationTree *t)
 {
     int b = *(int volatile *)&TreeEntries(t).RawFirstRef();
     if (!b)
@@ -33,7 +33,7 @@ static __forceinline unsigned int DumpEntriesSize(ModelAnimationTree *t)
     return (*(int volatile *)&TreeEntries(t).RawLastRef() - b) / 0x34;
 }
 
-static __forceinline ModelAnimation *AsModelAnimation(int *p)
+static inline ModelAnimation *AsModelAnimation(int *p)
 {
     return static_cast<ModelAnimation *>(static_cast<void *>(p));
 }
@@ -356,7 +356,7 @@ Animation::AnimationTree::~AnimationTree()
 
 // The load loop stores each node's clip handle through this helper (the exe
 // takes the destination address first).
-static __forceinline void AssignAnimation(Multithreading::SynchSafePointer<Animation::ModelAnimation> *handle,
+static inline void AssignAnimation(Multithreading::SynchSafePointer<Animation::ModelAnimation> *handle,
                                           const Multithreading::SynchSafePointer<Animation::ModelAnimation> &animation)
 {
     *handle = animation;

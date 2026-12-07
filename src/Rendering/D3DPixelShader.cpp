@@ -17,7 +17,7 @@
 
 namespace ECBase
 {
-template <> __forceinline void ECDynArrayResizeDefault(std::vector<D3DDriver::ShaderMember> &v, unsigned int n)
+template <> inline void ECDynArrayResizeDefault(std::vector<D3DDriver::ShaderMember> &v, unsigned int n)
 {
     v.resize(n);
 }
@@ -26,7 +26,7 @@ template <> __forceinline void ECDynArrayResizeDefault(std::vector<D3DDriver::Sh
 // FUNCTION: 0x00872870 ECBase::ECDynArray<D3DDriver::ShaderMember>::ECDynArray
 template __declspec(noinline) void std::vector<D3DDriver::ShaderMember>::resize(size_type);
 
-static __forceinline void CopyColumn(unsigned *dst, unsigned **source, unsigned column)
+static inline void CopyColumn(unsigned *dst, unsigned **source, unsigned column)
 {
     dst[0] = (*source)[column];
     dst[1] = (*source)[column + 4];
@@ -107,18 +107,18 @@ unsigned D3DDriver::ShaderParameter::PackMember(unsigned *dst, unsigned **source
     return registersWritten;
 }
 
-static __forceinline D3DDriver::ShaderConstantTable *ParameterTable(
+static inline D3DDriver::ShaderConstantTable *ParameterTable(
     ECBase::ECDynArray<D3DDriver::ShaderParameter> &params)
 {
     return reinterpret_cast<D3DDriver::ShaderConstantTable *>(&params);
 }
 
-static __forceinline unsigned int PtrToUInt(const void *p)
+static inline unsigned int PtrToUInt(const void *p)
 {
     return reinterpret_cast<unsigned int>(p);
 }
 
-static __forceinline D3DDriver::ShaderParameter *ParameterHandle(unsigned int reg)
+static inline D3DDriver::ShaderParameter *ParameterHandle(unsigned int reg)
 {
     return reinterpret_cast<D3DDriver::ShaderParameter *>(reg);
 }

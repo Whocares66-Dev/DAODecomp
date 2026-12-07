@@ -12,7 +12,7 @@ FxArchive &FUN_00A11620(FxArchive &archive, FxFaceGraphNode *&node);
 
 int GetLinkFunctionType(const FxName &name);
 
-template <> __forceinline FxArray<float>::~FxArray()
+template <> inline FxArray<float>::~FxArray()
 {
     FxFree(data, capacity * sizeof(float));
     data = 0;

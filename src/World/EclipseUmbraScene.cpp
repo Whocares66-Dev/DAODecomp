@@ -86,24 +86,24 @@ void SetCameraAndLodFactor(Graphics::ICamera *camera);
 
 namespace Renderer
 {
-template <class T> static __forceinline Umbra::ReferenceCount *AsUmbraRef(T *p)
+template <class T> static inline Umbra::ReferenceCount *AsUmbraRef(T *p)
 {
     return reinterpret_cast<Umbra::ReferenceCount *>(p);
 }
 
-template <class T> static __forceinline const Umbra::Vector3 &AsUmbraVec3(const T &v)
+template <class T> static inline const Umbra::Vector3 &AsUmbraVec3(const T &v)
 {
     return reinterpret_cast<const Umbra::Vector3 &>(v);
 }
 
 unsigned __int64 EclipseUmbraScene::s_nonOpaquePassMask;
 
-static __forceinline SceneObjectList *GetSceneObjects(Graphics::ISceneInstance *scene)
+static inline SceneObjectList *GetSceneObjects(Graphics::ISceneInstance *scene)
 {
     return static_cast<SceneObjectList *>(scene->GetObjects());
 }
 
-static __forceinline void SetRenderableFlags(Graphics::IRenderableNode *node, unsigned int flags);
+static inline void SetRenderableFlags(Graphics::IRenderableNode *node, unsigned int flags);
 
 // The local class's destructor, out of line: a jump into the imported Umbra::Commander::~Commander.
 // FUNCTION: 0x004662A0 NullCommander::~NullCommander
@@ -389,13 +389,13 @@ bool EclipseUmbraScene::ApplyCutoffToMesh(GraphicsStructures::ObjectNodeMesh *me
     return false;
 }
 
-static __forceinline void SetSceneRow(Math::Matrix4x4f &matrix, unsigned row, float x, float y, float z, float w)
+static inline void SetSceneRow(Math::Matrix4x4f &matrix, unsigned row, float x, float y, float z, float w)
 {
     Math::Vector4f values(x, y, z, w);
     matrix.SetRow(row, &values.x);
 }
 
-static __forceinline float ProjectionSpan(const Math::Matrix4x4f &projection, float nearPlane,
+static inline float ProjectionSpan(const Math::Matrix4x4f &projection, float nearPlane,
                                           float Math::Matrix4x4f::*axisScale)
 {
     return (nearPlane + nearPlane) / (projection.*axisScale);
@@ -526,7 +526,7 @@ bool EclipseUmbraScene::ApplyCutoffToNode(Graphics::IRenderableNode *node)
     return false;
 }
 
-static __forceinline void SetRenderableFlags(Graphics::IRenderableNode *node, unsigned int flags)
+static inline void SetRenderableFlags(Graphics::IRenderableNode *node, unsigned int flags)
 {
     unsigned int oldFlags = node->flags;
     node->flags = flags;
@@ -536,7 +536,7 @@ static __forceinline void SetRenderableFlags(Graphics::IRenderableNode *node, un
     }
 }
 
-static __forceinline void ClearList(EclipseUmbraScene *scene, SceneObjectList *list, SceneObjectList::Cursor *cursor,
+static inline void ClearList(EclipseUmbraScene *scene, SceneObjectList *list, SceneObjectList::Cursor *cursor,
                                     GraphicsStructures::Object **object)
 {
     for (;;)
@@ -870,7 +870,7 @@ EclipseUmbraScene::EclipseUmbraScene(Graphics::ISceneInstance *owner)
     s_nonOpaquePassMask |= Graphics::ParseMaterialCategory(L"PunchThrough");
 }
 
-static __forceinline void BindObject(Umbra::Object *proxy, Graphics::IBaseObject *object)
+static inline void BindObject(Umbra::Object *proxy, Graphics::IBaseObject *object)
 {
     UserPointer *user = new UserPointer;
     if (user)
@@ -890,12 +890,12 @@ static __forceinline GraphicsStructures::Object *GetNodeOwner(Graphics::IRendera
     return static_cast<GraphicsStructures::Object *>(node->GetOwnerRenderable());
 }
 
-static __forceinline float GetRadius(const Math::Sphere *sphere)
+static inline float GetRadius(const Math::Sphere *sphere)
 {
     return sphere->radius;
 }
 
-static __forceinline void BindNode(Umbra::Object *proxy, Graphics::IRenderableNode *node)
+static inline void BindNode(Umbra::Object *proxy, Graphics::IRenderableNode *node)
 {
     UserPointer *user = new UserPointer;
     if (user)

@@ -5,13 +5,13 @@
 // External linkage keeps the non-COMDAT .rdata slot intact as in DAOrigins.exe.
 extern const unsigned int kXorMaxKeyLength = 0x100;
 
-__forceinline int CBWCXor::GetSize(unsigned int size, unsigned int *out)
+inline int CBWCXor::GetSize(unsigned int size, unsigned int *out)
 {
     *out = size;
     return 1;
 }
 
-__forceinline int CBWCXor::XorInPlace(void *buf, unsigned int length, unsigned int *written, unsigned char *error)
+inline int CBWCXor::XorInPlace(void *buf, unsigned int length, unsigned int *written, unsigned char *error)
 {
     unsigned char *buffer = static_cast<unsigned char *>(buf);
     unsigned int k = 0;
@@ -34,7 +34,7 @@ __forceinline int CBWCXor::XorInPlace(void *buf, unsigned int length, unsigned i
     return 1;
 }
 
-__forceinline int CBWCXor::XorBuffer(void *src, unsigned int length, void *dst, unsigned int *written,
+inline int CBWCXor::XorBuffer(void *src, unsigned int length, void *dst, unsigned int *written,
                                      unsigned char *error)
 {
     const unsigned char *source = static_cast<const unsigned char *>(src);

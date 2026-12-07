@@ -26,7 +26,7 @@ int CNetLayerBufferPool::Unlock()
     return 1;
 }
 
-__forceinline unsigned short MakeId(unsigned short page, unsigned short slot)
+inline unsigned short MakeId(unsigned short page, unsigned short slot)
 {
     page <<= 8;
     return page + slot;

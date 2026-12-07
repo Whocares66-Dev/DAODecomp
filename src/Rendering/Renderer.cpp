@@ -99,7 +99,7 @@ void SetDetailLevel(int level);
 } // namespace ShadowMaps
 } // namespace Renderer
 
-static __forceinline void InitializeClearColor(Renderer::ClearColor &color)
+static inline void InitializeClearColor(Renderer::ClearColor &color)
 {
     color.r = 0.0f;
     color.g = 0.0f;
@@ -261,7 +261,7 @@ void Renderer::SetLowEndHardwareMode(bool lowEnd)
     }
 }
 
-static __forceinline Renderer::FrameBufferEffect *FindEffectByName(const ECBase::ECString &name)
+static inline Renderer::FrameBufferEffect *FindEffectByName(const ECBase::ECString &name)
 {
     return Renderer::FindFrameBufferEffect(const_cast<ECBase::ECString *>(&name));
 }
@@ -635,7 +635,7 @@ void Renderer::Renderer::QueueScreenshot(const ShaderParameter &param)
 
 namespace Renderer
 {
-static __forceinline const ShaderParameter &ScreenshotAt(const ShaderParameterList &queue, unsigned index)
+static inline const ShaderParameter &ScreenshotAt(const ShaderParameterList &queue, unsigned index)
 {
     if (index < queue.size())
         return queue[index];
@@ -725,7 +725,7 @@ inline bool Renderer::Renderer::IsValid()
     return flag40;
 }
 
-static __forceinline bool IsDisplaySettingsFullScreen(const DisplaySettings &s)
+static inline bool IsDisplaySettingsFullScreen(const DisplaySettings &s)
 {
     return s.windowed == false;
 }

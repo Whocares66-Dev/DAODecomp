@@ -31,13 +31,13 @@ static inline void ClearLocation(Vector4f &pos, Vector4f &dir, int &area)
     area = -1;
 }
 
-__forceinline float GetR(MovementParameters *p)
+inline float GetR(MovementParameters *p)
 {
     __declspec(align(16)) float r = p->radius;
     return r;
 }
 
-__forceinline float Half(float v)
+inline float Half(float v)
 {
     return v * 0.5;
 }

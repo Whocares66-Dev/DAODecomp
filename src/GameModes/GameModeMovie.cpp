@@ -31,7 +31,7 @@ unsigned int SkipMovieMessage::GetType::s_guard;
 
 Messages::ClassInfo GameModeMovie::s_classInfo = {-1, 0};
 
-static __forceinline void PlayMovieDuckCue(const ECBase::ECString &cue)
+static inline void PlayMovieDuckCue(const ECBase::ECString &cue)
 {
     SoundManager::Get()->PlayOneShot(const_cast<ECBase::ECString *>(&cue), 0, false, 0);
 }
@@ -40,13 +40,13 @@ extern CClientOptions *g_ClientOptions;
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
-static __forceinline void ActivateInputMode(int slotIndex, const ECBase::ECString &name)
+static inline void ActivateInputMode(int slotIndex, const ECBase::ECString &name)
 {
     int slot = slotIndex;
     InputModes::Get()->Activate(&slot, name);
 }
 
-static __forceinline void DeactivateInputMode(int &slot, const ECBase::ECString &name)
+static inline void DeactivateInputMode(int &slot, const ECBase::ECString &name)
 {
     slot = 0;
     InputModes::Get()->Deactivate(&slot, name);

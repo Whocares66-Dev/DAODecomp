@@ -115,14 +115,14 @@ static __forceinline Gff4::ListReader ReadListById(Gff4::StructReader *sr, unsig
     return Gff4::ListReader(0, 0, 0, 0xffffffff);
 }
 
-static __forceinline unsigned int ReadDwordAt(Gff4::StructReader *reader, int index, unsigned int def)
+static inline unsigned int ReadDwordAt(Gff4::StructReader *reader, int index, unsigned int def)
 {
     Gff4::TemplateView view;
     void *field = reader->GetTemplateView(&view)->GetFieldByIndex(index);
     return reader->ReadDword(field, &def);
 }
 
-static __forceinline double ReadDoubleAt(Gff4::StructReader *reader, int index, double def)
+static inline double ReadDoubleAt(Gff4::StructReader *reader, int index, double def)
 {
     Gff4::TemplateView view;
     void *field = reader->GetTemplateView(&view)->GetFieldByIndex(index);
@@ -164,7 +164,7 @@ double Animation::AnimationManager::GetEventTime(const ECBase::ECString &clipNam
     return -1.0;
 }
 
-template <class T> static __forceinline typename std::list<T>::size_type CallListSize(const std::list<T> *v)
+template <class T> static inline typename std::list<T>::size_type CallListSize(const std::list<T> *v)
 {
     __pragma(inline_depth(0)) typename std::list<T>::size_type n = v->size();
     __pragma(inline_depth(255)) return n;
@@ -241,14 +241,14 @@ inline __declspec(noinline) int Gff4::StructReader::HasGff4Header() const
     return p != 0 && imageSize > 0x1c && p[0] == 0x20464647 && p[1] == 0x302e3456;
 }
 
-static __forceinline const char *ImageData(const Gff4::ImageHeader *header)
+static inline const char *ImageData(const Gff4::ImageHeader *header)
 {
     const char *bytes = reinterpret_cast<const char *>(header);
     unsigned int offset = header->dataBase;
     return bytes + offset;
 }
 
-static __forceinline const unsigned int *ResolveClipList(Gff4::StructReader &reader, const Gff4::Field *field)
+static inline const unsigned int *ResolveClipList(Gff4::StructReader &reader, const Gff4::Field *field)
 {
     if (field)
     {
@@ -263,18 +263,18 @@ static __forceinline const unsigned int *ResolveClipList(Gff4::StructReader &rea
     return 0;
 }
 
-static __forceinline const unsigned int *ReadClipList(Gff4::StructReader &reader, Gff4::TemplateView &view)
+static inline const unsigned int *ReadClipList(Gff4::StructReader &reader, Gff4::TemplateView &view)
 {
     Gff4::Field *field = reader.GetTemplateView(&view)->FindFieldById(0xfb5);
     return ResolveClipList(reader, field);
 }
 
-static __forceinline const wchar_t *GffString(const char *base, int offset)
+static inline const wchar_t *GffString(const char *base, int offset)
 {
     return reinterpret_cast<const wchar_t *>(base + offset + sizeof(unsigned int));
 }
 
-static __forceinline bool SetConvertedImage(Gff4::ImageView &image, void *data, unsigned int size, bool written)
+static inline bool SetConvertedImage(Gff4::ImageView &image, void *data, unsigned int size, bool written)
 {
     image.data = data;
     image.size = size;

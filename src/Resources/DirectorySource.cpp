@@ -52,7 +52,7 @@ static __forceinline ECBase::ECString *const &NextKey(ResourceMap &map, Resource
     return map.defaultKey;
 }
 
-static __forceinline bool FolderEndsWith(ECBase::ECString &folder, const ECBase::ECString &suffix)
+static inline bool FolderEndsWith(ECBase::ECString &folder, const ECBase::ECString &suffix)
 {
     return folder.EndsWith(const_cast<ECBase::ECString *>(&suffix), 1);
 }

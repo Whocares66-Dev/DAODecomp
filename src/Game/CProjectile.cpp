@@ -36,12 +36,12 @@ namespace
 class ScopedVisualEffectParams : public VisualEffectParams
 {
   public:
-    __forceinline ScopedVisualEffectParams()
+    inline ScopedVisualEffectParams()
     {
         scale = 1.0f;
         tint = 0;
     }
-    __forceinline ~ScopedVisualEffectParams()
+    inline ~ScopedVisualEffectParams()
     {
         ReleaseTint();
     }
@@ -134,14 +134,14 @@ struct ProjectileRayHits
     }
 };
 
-__forceinline Math::Vector4f SubtractVec4(const Math::Vector4f &a, const Math::Vector4f &b)
+inline Math::Vector4f SubtractVec4(const Math::Vector4f &a, const Math::Vector4f &b)
 {
     Math::Vector4f result;
     *(__m128 *)&result = _mm_sub_ps(*(__m128 *)&a, *(__m128 *)&b);
     return result;
 }
 
-__forceinline void AssignRotation(Quaternion &out, const Quaternion &q)
+inline void AssignRotation(Quaternion &out, const Quaternion &q)
 {
     out.x = q.x;
     out.y = q.y;
@@ -149,18 +149,18 @@ __forceinline void AssignRotation(Quaternion &out, const Quaternion &q)
     out.w = q.w;
 }
 
-__forceinline void AssignOffset(Math::Vector4f &out, const Vector3 &p)
+inline void AssignOffset(Math::Vector4f &out, const Vector3 &p)
 {
     *(Vector3 *)&out = p;
     out.w = 1.0f;
 }
 
-static __forceinline ProjectileCache::ProjectileEntry *GetProjectileEntry(ProjectileCache *cache, unsigned int key)
+static inline ProjectileCache::ProjectileEntry *GetProjectileEntry(ProjectileCache *cache, unsigned int key)
 {
     return static_cast<ProjectileCache::ProjectileEntry *>(cache->GetEntry(key));
 }
 
-static __forceinline void SetTrailActive(GraphicsStructures::ObjectNodeWeapontrail *trail, bool on)
+static inline void SetTrailActive(GraphicsStructures::ObjectNodeWeapontrail *trail, bool on)
 {
     if (trail->enabled != on)
     {
@@ -173,31 +173,31 @@ static __forceinline void SetTrailActive(GraphicsStructures::ObjectNodeWeapontra
     }
 }
 
-static __forceinline GraphicsStructures::ObjectNode *HoldItemNamed(const ECBase::ECString &name,
+static inline GraphicsStructures::ObjectNode *HoldItemNamed(const ECBase::ECString &name,
                                                                    Graphics::IBaseObject *model)
 {
     return model->AsAnimatable()->FindNodeByName(&name);
 }
 
-static __forceinline GraphicsStructures::ObjectNode *FindModelNodeByName(Graphics::IBaseObject *model,
+static inline GraphicsStructures::ObjectNode *FindModelNodeByName(Graphics::IBaseObject *model,
                                                                          const ECBase::ECString &name)
 {
     return model->AsAnimatable()->FindNodeByName(&name);
 }
 
-static __forceinline bool HasAnimById(AnimBase *anim, unsigned int id, const ECBase::ECString &name)
+static inline bool HasAnimById(AnimBase *anim, unsigned int id, const ECBase::ECString &name)
 {
     return anim->HasAnimationById(id, const_cast<ECBase::ECString *>(&name));
 }
 
 using Math::Vector4f;
 
-static __forceinline __m128 Difference(const Vector4f &a, const Vector4f &b)
+static inline __m128 Difference(const Vector4f &a, const Vector4f &b)
 {
     return _mm_sub_ps(a.v, b.v);
 }
 
-static __forceinline float Length(const Vector4f &vector, Vector4f &components)
+static inline float Length(const Vector4f &vector, Vector4f &components)
 {
     components.v = vector.v;
     return (float)sqrt(
@@ -222,18 +222,18 @@ extern ProjectileCache g_projectileCache;
 
 template __declspec(noinline) bool std::vector<unsigned int>::empty() const;
 
-static __forceinline const float *RayEnd(Math::Vector4f &end, const Math::Vector4f &offset, const Math::Vector4f &to)
+static inline const float *RayEnd(Math::Vector4f &end, const Math::Vector4f &offset, const Math::Vector4f &to)
 {
     end.v = _mm_add_ps(offset.v, to.v);
     return &end.x;
 }
 
-static __forceinline const float *Coordinates(const Vector3f &v)
+static inline const float *Coordinates(const Vector3f &v)
 {
     return &v.x;
 }
 
-static __forceinline Vector3f ScaleDirection(const Vector3f &v, float width)
+static inline Vector3f ScaleDirection(const Vector3f &v, float width)
 {
     return Vector3f(v.x * width, v.y * width, v.z * width);
 }
@@ -1277,19 +1277,19 @@ void CProjectile::Arrive(void *position)
 
 typedef ProjectileCache::ProjectileEntry Row;
 
-static __forceinline Row *Lookup(unsigned key)
+static inline Row *Lookup(unsigned key)
 {
     return static_cast<Row *>(g_projectileCache.GetEntry(key));
 }
 
 typedef __declspec(align(16)) Math::Vector4f Vector;
 
-static __forceinline __m128 Packed(const Math::Vector4f &v)
+static inline __m128 Packed(const Math::Vector4f &v)
 {
     return _mm_load_ps(&v.x);
 }
 
-static __forceinline void Store(Math::Vector4f &out, __m128 v)
+static inline void Store(Math::Vector4f &out, __m128 v)
 {
     _mm_store_ps(&out.x, v);
 }
