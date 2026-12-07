@@ -4136,7 +4136,7 @@ int CVirtualMachineCommands::SaveGameDefinedStructure(int type, void *structure,
     gff->AddStructField(&type, gffStruct, "GameDefinedStrct", kind);
     if (kind == 0)
     {
-        return ((CScriptEvent *)structure)->WriteToResGFF(gff, (unsigned int)&type);
+        return ((CScriptEvent *)structure)->WriteToResGFF(gff, (unsigned int *)&type);
     }
     if (kind == 1)
     {
@@ -4184,13 +4184,13 @@ int CVirtualMachineCommands::LoadGameDefinedStructure(int type, void **out, void
     {
         CScriptEvent *p = new CScriptEvent();
         *out = p;
-        return p->ReadFromResGFF(gff, (unsigned int)&fieldId);
+        return p->ReadFromResGFF(gff, (unsigned int *)&fieldId);
     }
     if (type == 1)
     {
         CScriptLocation *p = new CScriptLocation();
         *out = p;
-        return p->ReadFromGff(gff, (unsigned int)&fieldId);
+        return p->ReadFromGff(gff, (unsigned int *)&fieldId);
     }
     if (type == 2)
     {

@@ -14,4 +14,7 @@ struct ScriptVariableNames::Entry
     const ECBase::ECString &GetName() const;
 };
 
+// The entry registered under key in a name table (the global table when table is null), or the default entry.
+ScriptVariableNames::Entry *FUN_004C08D0(ScriptVariableNames *table, int key); // 0x004C08D0
+
 typedef char ScriptVariableNameEntry_size[sizeof(ScriptVariableNames::Entry) == 0x2c ? 1 : -1];

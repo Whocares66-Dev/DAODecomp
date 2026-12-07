@@ -17,7 +17,6 @@
 
 extern ECBase::ECString g_emptyString;
 
-void *FUN_004C08D0(void *table, int key);
 
 typedef ScriptVariableNames NameTable;
 typedef NameTable::Entry NameEntry;
