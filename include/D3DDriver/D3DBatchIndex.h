@@ -31,9 +31,9 @@ class D3DBatchIndex : public D3DDriver::D3DBatch
         minVertexIndex = index;
     } // override slot 10, 0x0089AFA0
     virtual int GetResourceContext(); // override slot 11, 0x004FE900
-    virtual void SetIndexStream(void *stream)
+    virtual void SetIndexStream(Graphics::IndexRenderStream *stream)
     {
-        indexStream = (Graphics::IndexRenderStream *)stream;
+        indexStream = stream;
     } // override slot 13, 0x0089AF90
     virtual void CollectResourceFootprint(Graphics::MemoryFootprintTally *tally); // override slot 14, 0x00870F20
     virtual void Draw(D3DStateCache *cache, unsigned a2, unsigned a3, unsigned a4,

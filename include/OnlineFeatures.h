@@ -108,7 +108,7 @@ class OnlineFeatures : public Fesl::ConnectionListener,
 
     // Fesl::ConnectionListener overrides (primary vftable +0x0)
     virtual void vf00(int a, int b);
-    virtual void OnLoginSuccess(void *name); // 0x0048C040
+    virtual void OnLoginSuccess(char *name); // 0x0048C040
     virtual void vf08();
     virtual void OnAuthNotReady();              // 0x004748B0
     virtual void OnConnectionClosed();          // 0x00486830
@@ -116,21 +116,21 @@ class OnlineFeatures : public Fesl::ConnectionListener,
     virtual void vf18(int error);
     virtual void OnConnectionLost(int code);                  // 0x004866D0
     virtual void OnTermsOfServiceError(int code);             // 0x00478D00
-    virtual void OnLoginFailed(int code, int arg1, int arg2); // 0x00480FB0
+    virtual void OnLoginFailed(int code, int arg1, wchar_t * arg2); // 0x00480FB0
     virtual void OnPersonaListFailed(int errorCode);          // 0x0047E370
-    virtual void OnAuthFailed(int a, int b, int c);           // 0x004869D0
+    virtual void OnAuthFailed(int a, int b, wchar_t * c);           // 0x004869D0
     virtual void OnLoginError(int code);                      // 0x00478DF0
     virtual void vf34(int code);
     virtual void OnConnected();                            // 0x0048C5A0
     virtual void OnStoreAvailable();                       // 0x004749A0
     virtual void OnCountryListReceived(void *countryList); // 0x0047E560
-    virtual void OnTermsOfServiceReceived(void *text);     // 0x00486930
+    virtual void OnTermsOfServiceReceived(char *text);     // 0x00486930
     virtual void OnAccountCreated(int a);                  // 0x004749B0
     virtual void vf4C(int account);
     virtual void vf50();
     virtual void vf54(int value);
     virtual void OnPersonaListReceived(void *personaList); // 0x0047E780
-    virtual void OnPersonaNameSuggested(void *a, void *b); // 0x004749F0
+    virtual void OnPersonaNameSuggested(Fesl::TextListInterface *a, void *b); // 0x004749F0
     virtual void vf60(int a, int b, int c);
     virtual void vf64(int a, int b, int c, int d);
     virtual ~OnlineFeatures(); // 0x0048CE60
@@ -243,10 +243,10 @@ class OnlineFeatures : public Fesl::ConnectionListener,
                                   int a2);                       // 0x00481030
     bool LoadProfile();                                          // 0x00481D30
     void Shutdown();                                             // 0x00486350
-    void QueueGameRecord(void *first, void *second, int *value); // 0x00486640
+    void QueueGameRecord(char *first, char *second, int *value); // 0x00486640
     void InitializeOfflineAchievements();                        // 0x00486B80
-    static void __cdecl OnGameRecordCallback(void *response,
-                                             void *owner); // 0x00487730
+    static void __cdecl OnGameRecordCallback(Fesl::TxnPacket *response,
+                                             OnlineFeatures *owner); // 0x00487730
     ECBase::ECString GetResultText(int key);               // 0x004877D0
     bool UnlockErfSource(ECResMan::ErfSource *erfSource);  // 0x00487840
     void UnlockPendingErfSources();                        // 0x004885D0

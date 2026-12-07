@@ -13,8 +13,8 @@ class VectorUA4f
     static int __cdecl Equals4(float *a, float *b);
     static bool __cdecl NotEquals4(float *a, float *b);
     static float __cdecl Dot4(float *a, float *b);
-    static int __cdecl EqualsHomogeneous(void *a, void *b);
-    static bool __cdecl NotEqualsHomogeneous(void *a, void *b);
+    static int __cdecl EqualsHomogeneous(void *a, float *b);
+    static bool __cdecl NotEqualsHomogeneous(void *a, float *b);
     VectorUA4f(float x, float y, float z, float w);
     void Set(float x, float y, float z, float w);
     void *Add(void *out, void *other);

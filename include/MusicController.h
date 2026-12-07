@@ -1,5 +1,6 @@
 #pragma once
 #include "ECBase/ECString.h"
+namespace SoundEventInstance { struct MusicTrack; }
 
 class MusicThemeWrapper;
 
@@ -20,8 +21,8 @@ class MusicController
     void RestartTheme();                               // 0x005B7070
     void StopTheme(int arg);                           // 0x005B7080
     bool IsThemePlaying();                             // 0x005B70A0
-    bool PlayTrack(void *trackInfo);                   // 0x005B70C0
-    bool SetTrack(void *track, bool flag, bool force); // 0x005B7110
+    bool PlayTrack(SoundEventInstance::MusicTrack *trackInfo);                   // 0x005B70C0
+    bool SetTrack(ECBase::ECString *track, bool flag, bool force); // 0x005B7110
     void SetVolume(float volume);                      // 0x005B7130
     void ReturnToMainIfFlagged();                      // 0x005B73F0
     void ResetTheme();                                 // 0x005B7470

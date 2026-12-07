@@ -1,6 +1,7 @@
 #pragma once
 
 #include "SmartData/TokenStringObserver.h"
+namespace ECBase { class ECString; }
 
 namespace Messages
 {
@@ -13,7 +14,7 @@ namespace SmartData
 class TokenStringNotifier : public TokenStringObserver
 {
   public:
-    TokenStringNotifier(void *path, void *message, void *receiver);
+    TokenStringNotifier(ECBase::ECString *path, void *message, void *receiver);
     TokenStringNotifier(const TokenStringNotifier &other) : TokenStringObserver(other)
     {
         notificationMessage = other.notificationMessage;

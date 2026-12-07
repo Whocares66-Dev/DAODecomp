@@ -857,11 +857,11 @@ bool CCModule::ReadFromSave()
 // FUNCTION: 0x005FFD50
 void CCModule::UnregisterEventListener(void *listener, int eventId)
 {
-    void *pvVar1 = FindEventListener(eventId);
+    char *pvVar1 = FindEventListener(eventId);
     if (pvVar1 != 0)
     {
         eventId = (int)listener;
-        reinterpret_cast<ECBase::ECDynArray<unsigned int> *>((char *)pvVar1 + 4)
+        reinterpret_cast<ECBase::ECDynArray<unsigned int> *>(pvVar1 + 4)
             ->RemoveValue(reinterpret_cast<const unsigned int &>(eventId));
     }
 }
@@ -1570,7 +1570,7 @@ static __forceinline unsigned int ListCount(const Gff4::ListReader &list)
     return list.first ? *list.first : 0;
 }
 
-static __forceinline unsigned int ImageAddressOf(Gff4::FileHeader *header)
+static __forceinline char * ImageAddressOf(Gff4::FileHeader *header)
 {
     return reinterpret_cast<unsigned int>(header);
 }

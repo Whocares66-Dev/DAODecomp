@@ -41,7 +41,7 @@ template <class T> class ObjectNodeEmitterSprite : public ObjectNodeEmitter
                         float dt);                      // 0x00552CF0 (ret 8: the byte at [ebp+8], dt at [ebp+0xC])
     virtual void RegisterPhysics(Physics::IPhysicsScene *physicsWorld);   // 0x00550370
     virtual void UnregisterPhysics(Physics::IPhysicsScene *physicsWorld); // 0x00550310
-    virtual void SpawnParticle(float *position, float *direction, void *updateContext,
+    virtual void SpawnParticle(float *position, float *direction, float *updateContext,
                                bool directionGiven);             // 0x00552AF0
     virtual unsigned GetParticleCount();                         // 0x00550300
     virtual void UpdateParticles(void *updateContext, float dt); // 0x005528E0

@@ -79,7 +79,7 @@ class CResGFF
     FieldEntry *AddField(unsigned int *structHandle, char *label,
                    unsigned int type);                           // 0x00A36B90
     int AddLabel(char *label);                                   // 0x00A365D0
-    int AddList(void *outListRef, void *structRef, char *label); // 0x00A375C0
+    int AddList(unsigned int *outListRef, unsigned int *structRef, char *label); // 0x00A375C0
     int AddListElement(int *outStructIndex, void *listRef,
                        unsigned int structType); // 0x00A37650
     unsigned int AddStruct(unsigned int type);   // 0x00A36520
@@ -94,7 +94,7 @@ class CResGFF
     unsigned int FindFieldIndex(unsigned int *structHandle,
                                 char *label);                // 0x00A36A90
     char *GetFieldDataPtr(FieldEntry *fieldEntry, int *bytesLeft); // 0x00A36200
-    int GetFieldType(void *structRef, unsigned int label,
+    int GetFieldType(unsigned int *structRef, char * label,
                      int index); // 0x00A36CB0
     int GetList(void *outList, unsigned int *structHandle,
                 char *label);                       // 0x00A36CF0
@@ -127,9 +127,9 @@ class CResGFF
                          float defaultValue); // 0x00A370C0
     int ReadFieldINT(unsigned int *structHandle, char *label, int *success,
                      int defaultValue); // 0x00A37050
-    short ReadFieldSHORT(void *structRef, char *label, int *success,
+    short ReadFieldSHORT(unsigned int *structRef, char *label, int *success,
                          short defaultValue); // 0x00A36F70
-    void *ReadFieldVOID(void *structRef, void *buffer, unsigned int bufferSize, char *label, int *success,
+    void *ReadFieldVOID(unsigned int *structRef, void *buffer, unsigned int bufferSize, char *label, int *success,
                         void *defaultValue); // 0x00A374F0
     unsigned short ReadFieldWORD(unsigned int *structHandle, char *label, int *success,
                                  unsigned short defaultValue); // 0x00A36F00
@@ -137,7 +137,7 @@ class CResGFF
                        char *label); // 0x00A377A0
     // 0x00A379D0: the value is an ECString (its size at +0x14 and ToNarrow
     // 0x004C3AE0 are read)
-    int WriteFieldCExoString(void *structRef, const ECBase::ECString &value, char *label);
+    int WriteFieldCExoString(unsigned int *structRef, const ECBase::ECString &value, char *label);
     int WriteFieldDWORD(void *structRef, unsigned int value,
                         const char *label); // 0x00A37880
     int WriteFieldFLOAT(void *structRef, float value,

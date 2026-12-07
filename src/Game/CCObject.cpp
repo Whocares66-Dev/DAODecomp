@@ -78,6 +78,7 @@
 #include "Graphics/MaterialPassTemp.h"
 #include "SaveSchema.h"
 #include "Gff4/RootedFile.h"
+class GameModeData;
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
@@ -142,7 +143,7 @@ template <class T> __forceinline void DeleteAndClear(T *&ptr)
 
 namespace Gff4
 {
-void *__cdecl CopyFloatVector4At(void *out, void *data, int offset);
+void *__cdecl CopyFloatVector4At(void *out, char *data, int offset);
 
 } // namespace Gff4
 static __forceinline unsigned int GetFieldOffset(const Gff4::Field *field)
@@ -819,9 +820,9 @@ void CCObject::SetNextAnimation(int animId)
 {
     if (IsAnimationLooping(animId))
     {
-        void *a = GetAnimation();
+        int *a = GetAnimation();
         if (a != 0)
-            ((int *)a)[0x140 / 4] = animId;
+            a[0x140 / 4] = animId;
     }
 }
 
@@ -1973,11 +1974,11 @@ unsigned char CCObject::BeginConversation(unsigned int targetId, const ECBase::E
                 local = *dialogName;
             }
             unsigned int owner = CGameObject_data.Get();
-            void *dlg = GameModeDialogData::Create(owner, targetId, &local, 0);
+            GameModeData *dlg = GameModeDialogData::Create(owner, targetId, &local, 0);
             if (dlg != 0)
             {
                 GameModeController *ctrl = g_clientExoApp->gameModeController;
-                ctrl->SetGameMode(ScriptConst::GM_DIALOG, 1, static_cast<GameModeData *>(dlg));
+                ctrl->SetGameMode(ScriptConst::GM_DIALOG, 1, dlg);
                 return 1;
             }
         }
@@ -2015,7 +2016,7 @@ void CCObject::QueueEffectAnimation(CGameEffect *effect)
 
 // From src/Game/0x00697830_CCObject_CreateVisual.cpp
 // FUNCTION: 0x00697830
-int CCObject::CreateVisual(VisualEffectParams *a0, int a1, int a2, int a3, int a4)
+int CCObject::CreateVisual(VisualEffectParams *a0, int a1, int a2, Math::Vector4f * a3, Math::Vector4f * a4)
 {
     int result = a1;
     CCArea *area = GetArea();
@@ -2451,11 +2452,11 @@ void CCObject::SaveToStruct(Gff4::BlockRef *p)
 // FUNCTION: 0x006983A0
 void CCObject::UnregisterEventListener(unsigned int listenerId, int eventType)
 {
-    void *entry = FindEventListener(eventType);
+    char *entry = FindEventListener(eventType);
     if (entry != 0)
     {
         void *id = (void *)listenerId;
-        ((ECBase::ECDynArray<void *> *)((char *)entry + 4))->RemoveValue(id);
+        ((ECBase::ECDynArray<void *> *)(entry + 4))->RemoveValue(id);
     }
 }
 
@@ -2582,10 +2583,10 @@ void CCObject::DeliverEventScript(CScriptEvent *&ev, ECBase::ECString *name)
             g_pVirtualMachine->RunScript(name, id, 1, type);
             SpellRimSlots::OnScriptEvent(ev);
             int listenerType = ev->type;
-            void *entry = FindEventListener(listenerType);
+            char *entry = FindEventListener(listenerType);
             if (entry != 0)
             {
-                ECBase::ECDynArray<unsigned int> *vec = (ECBase::ECDynArray<unsigned int> *)((char *)entry + 4);
+                ECBase::ECDynArray<unsigned int> *vec = (ECBase::ECDynArray<unsigned int> *)(entry + 4);
                 if (vec != 0)
                 {
                     unsigned int i = 0;

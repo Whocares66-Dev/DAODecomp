@@ -9,6 +9,8 @@
 #include "Math/SineFade.h"
 #include "Multithreading/Event.h"
 #include <stddef.h>
+namespace EC { class ChunkManager; }
+class IAreaLayout;
 namespace Graphics
 {
 class IBaseObject;
@@ -24,8 +26,8 @@ class CRoom : public IRoomLayout
     virtual ~CRoom();        // override slot 0, 0x005D32F0 (body); deleting destructor
                              // at 0x005D3410
     virtual bool IsLoaded(); // override slot 1, 0x004137C0
-    virtual bool LoadRml(const ResRef &filename, void *owner); // override slot 3, 0x005D3750
-    virtual void Load(int index, void *layout,
+    virtual bool LoadRml(const ResRef &filename, EC::ChunkManager *owner); // override slot 3, 0x005D3750
+    virtual void Load(int index, IAreaLayout *layout,
                       bool background); // override slot 6, 0x005D2F00
     virtual void SetState(int state, EC::ChunkManager *chunks,
                           int unused);             // override slot 7, 0x005D31D0

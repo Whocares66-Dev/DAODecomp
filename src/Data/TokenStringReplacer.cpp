@@ -26,7 +26,7 @@ typedef char StdOffset0_text44[offsetof(StdLayoutClass0, text44) == 0x44 ? 1 : -
 } // namespace
 
 // FUNCTION: 0x005C7E80
-SmartData::TokenStringReplacer::TokenStringReplacer(void *path, float period) : TokenStringObserver(path, period)
+SmartData::TokenStringReplacer::TokenStringReplacer(ECBase::ECString *path, float period) : TokenStringObserver(path, period)
 {
 }
 

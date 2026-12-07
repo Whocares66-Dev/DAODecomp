@@ -30,8 +30,8 @@ GraphicsStructures::SpeedTreeForest::SpeedTreeForest(const ECBase::ECString &n, 
     SetMin(cameraBounds_4A0, 1000000.0f);
     SetMax(cameraBounds_4A0, -1000000.0f);
     name = n;
-    matA = *static_cast<Math::Matrix4x4f *>(Math::Matrix4x4f::GetIdentity());
-    matB = *static_cast<Math::Matrix4x4f *>(Math::Matrix4x4f::GetIdentity());
+    matA = *Math::Matrix4x4f::GetIdentity();
+    matB = *Math::Matrix4x4f::GetIdentity();
     Math::Vector4f zero(0, 0, 0);
     cameraPos.v = zero.v;
     culler = Renderer::ICuller::Create(0);

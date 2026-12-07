@@ -18,7 +18,7 @@
 
 // From src/Core/0x004D4580_Vector3_CopyXYZ.cpp
 // FUNCTION: 0x004D4580
-void *Vector3::CopyXYZ(const void *src)
+float *Vector3::CopyXYZ(const void *src)
 {
     const float *s = (const float *)src;
     x = s[0];
@@ -167,7 +167,7 @@ Math::Vector4f *__cdecl Math::Vector4f::DivideXYZ(Vector4f *out, const Vector4f 
 
 // From src/Core/0x004D4880_Math_VectorUA4f_EqualsHomogeneous.cpp
 // FUNCTION: 0x004D4880
-int __cdecl Math::VectorUA4f::EqualsHomogeneous(void *a, void *b)
+int __cdecl Math::VectorUA4f::EqualsHomogeneous(void *a, float *b)
 {
     __declspec(align(16)) Vector4f v1;
     __declspec(align(16)) Vector4f v0;
@@ -175,10 +175,10 @@ int __cdecl Math::VectorUA4f::EqualsHomogeneous(void *a, void *b)
     v0.y = ((float *)a)[1];
     v0.z = ((float *)a)[2];
     v0.w = ((float *)a)[3];
-    v1.x = ((float *)b)[0];
-    v1.y = ((float *)b)[1];
-    v1.z = ((float *)b)[2];
-    v1.w = ((float *)b)[3];
+    v1.x = b[0];
+    v1.y = b[1];
+    v1.z = b[2];
+    v1.w = b[3];
     v0.NormalizeW();
     v1.NormalizeW();
     if (v0.x == v1.x && v0.y == v1.y && v0.z == v1.z && v0.w == v1.w)
@@ -190,7 +190,7 @@ int __cdecl Math::VectorUA4f::EqualsHomogeneous(void *a, void *b)
 
 // From src/Core/0x004D4930_Math_VectorUA4f_NotEqualsHomogeneous.cpp
 // FUNCTION: 0x004D4930
-bool __cdecl Math::VectorUA4f::NotEqualsHomogeneous(void *a, void *b)
+bool __cdecl Math::VectorUA4f::NotEqualsHomogeneous(void *a, float *b)
 {
     bool r = (unsigned char)Math::VectorUA4f::EqualsHomogeneous(a, b);
     return !r;
@@ -206,7 +206,7 @@ float __cdecl Math::Vector4f::Dot4(const Vector4f &a, const Vector4f &b)
 
 // From src/Core/0x004D4990_Vector3_FromSpherical.cpp
 // FUNCTION: 0x004D4990
-void *Vector3::FromSpherical(void *out, float r, float a, float b)
+Math::Vector4f *Vector3::FromSpherical(Math::Vector4f *out, float r, float a, float b)
 {
     __declspec(align(16)) float t[4];
     float cosA;
@@ -225,7 +225,7 @@ void *Vector3::FromSpherical(void *out, float r, float a, float b)
 
 // From src/Core/0x004D4A10_Vector3_FromSphericalVector.cpp
 // FUNCTION: 0x004D4A10
-void *Vector3::FromSphericalVector(void *out, void *v)
+void *Vector3::FromSphericalVector(Math::Vector4f *out, void *v)
 {
     Vector3 *src = (Vector3 *)v;
     FromSpherical(out, src->x, src->y, src->z);
@@ -272,10 +272,10 @@ Vector3f __cdecl Vector3::ToSpherical(const Math::Vector4f *v)
 
 // From src/Core/0x004D4B80_Vector3_AngleBetweenUnit.cpp
 // FUNCTION: 0x004D4B80
-float __cdecl Vector3::AngleBetweenUnit(void *a, void *b)
+float __cdecl Vector3::AngleBetweenUnit(Vector3 *a, Vector3 *b)
 {
-    Vector3 *va = (Vector3 *)a;
-    Vector3 *vb = (Vector3 *)b;
+    Vector3 *va = a;
+    Vector3 *vb = b;
     float dot = va->y * vb->y + va->x * vb->x + va->z * vb->z;
     float ad = fabsf(dot);
     if (ad >= 1.0f)
@@ -287,7 +287,7 @@ float __cdecl Vector3::AngleBetweenUnit(void *a, void *b)
 
 // From src/Core/0x004D4BF0_Vector3_AngleBetweenUnitDegrees.cpp
 // FUNCTION: 0x004D4BF0
-float Vector3::AngleBetweenUnitDegrees(void *a, void *b)
+float Vector3::AngleBetweenUnitDegrees(Vector3 *a, Vector3 *b)
 {
     return (float)(AngleBetweenUnit(a, b) * 57.29582595825195);
 }
@@ -317,7 +317,7 @@ float Vector3::AngleBetween(const Vector3 *a, const Vector3 *b)
 
 // From src/Core/0x004D4CC0_Vector3_SignedAngleBetweenRadians.cpp
 // FUNCTION: 0x004D4CC0
-float Vector3::SignedAngleBetweenRadians(void *a, void *b)
+float Vector3::SignedAngleBetweenRadians(Vector3 *a, Vector3 *b)
 {
     float result = AngleBetweenUnit(a, b);
     float *pa = (float *)a;
@@ -328,7 +328,7 @@ float Vector3::SignedAngleBetweenRadians(void *a, void *b)
 
 // From src/Core/0x004D4D10_Vector3_SignedAngleBetween.cpp
 // FUNCTION: 0x004D4D10
-float Vector3::SignedAngleBetween(void *a, void *b)
+float Vector3::SignedAngleBetween(Vector3 *a, Vector3 *b)
 {
     float r = SignedAngleBetweenRadians(a, b);
     return r * 57.29582595825195;

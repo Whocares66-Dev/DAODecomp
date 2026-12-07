@@ -28,7 +28,7 @@ class Floaty
     virtual void Update(float dt);
     virtual void SetMessage(ECBase::ECString *text, int style, unsigned int colour, float duration);
     virtual void SetIcon(const std::wstring *name);
-    virtual void OnSignalDamage(void *creature);
+    virtual void OnSignalDamage(CCCreature *creature);
     void QueueCreate(int symbolId);
     void QueueDestroy();
     void Show();

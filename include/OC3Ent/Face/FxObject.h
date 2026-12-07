@@ -15,7 +15,7 @@ namespace Face
 {
 class FxArchive;
 class FxClass;
-void *__cdecl FxAlloc(unsigned int);       // 0x00A08AC0
+char *__cdecl FxAlloc(unsigned int);       // 0x00A08AC0
 void __cdecl FxFree(void *, unsigned int); // 0x00A085C0
 class FxUseAllocator
 {

@@ -347,9 +347,9 @@ static __forceinline float LookupCreaturePropTotal(CreatureProperties &props, un
     return 0.0f;
 }
 
-static __forceinline ResRef CopyResRef(const void *p)
+static __forceinline ResRef CopyResRef(const ResRef *p)
 {
-    return *static_cast<const ResRef *>(p);
+    return *p;
 }
 
 bool IsLogSuppressed();
@@ -1107,7 +1107,7 @@ void CClientVirtualMachineCommands::vf64()
 }
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void CClientVirtualMachineCommands::SendToDebugger(void *, int)
+void CClientVirtualMachineCommands::SendToDebugger(char *, int)
 {
 }
 

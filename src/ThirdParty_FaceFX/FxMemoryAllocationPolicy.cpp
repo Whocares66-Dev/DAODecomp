@@ -26,7 +26,7 @@ static inline void InitializePool(FxUnknown_00A084E0 &pool, unsigned int stride,
     pool.head->Initialize(pool.stride, pool.count);
 }
 
-static inline void *AllocateFromBlock(FxUnknown_00A08540 *block, unsigned int stride)
+static inline char *AllocateFromBlock(FxUnknown_00A08540 *block, unsigned int stride)
 {
     if (!block->freeCount)
         return 0;
@@ -36,7 +36,7 @@ static inline void *AllocateFromBlock(FxUnknown_00A08540 *block, unsigned int st
     return result;
 }
 
-static __forceinline void *AllocateFromPool(FxUnknown_00A084E0 &pool)
+static __forceinline char *AllocateFromPool(FxUnknown_00A084E0 &pool)
 {
     FxUnknown_00A08540 *p = pool.head;
     FxUnknown_00A08540 *last = 0;
@@ -243,7 +243,7 @@ void FUN_00A08650(const FxMemoryAllocationPolicy *policy)
 }
 
 // FUNCTION: 0x00A08AC0
-void *__cdecl FxAlloc(unsigned int size)
+char *__cdecl FxAlloc(unsigned int size)
 {
     if (gAllocationPolicy.useMemoryPools)
     {
