@@ -82,31 +82,31 @@ void *GraphicsStructures::ObjectNodePointLight::GetExportValue(int tag, unsigned
 // FUNCTION: 0x0053C8D0
 bool GraphicsStructures::ObjectNodePointLight::IsStatic() const
 {
-    return ((ObjectNodePointLightBlueprint *)blueprint)->isStatic;
+    return static_cast<ObjectNodePointLightBlueprint *>(blueprint)->isStatic;
 }
 
 // FUNCTION: 0x0053C8E0
 void *GraphicsStructures::ObjectNodeLightProbe::GetEnvMapHandle()
 {
-    return (char *)blueprint + 0x14c;
+    return &static_cast<ObjectNodeLightProbeBlueprint *>(blueprint)->envMapHandle;
 }
 
 // FUNCTION: 0x0053C8F0
 float *GraphicsStructures::ObjectNodeLightProbe::GetIrradianceRed()
 {
-    return (float *)((char *)this->blueprint + 0x160);
+    return static_cast<ObjectNodeLightProbeBlueprint *>(blueprint)->irradianceRed.m;
 }
 
 // FUNCTION: 0x0053C900
 float *GraphicsStructures::ObjectNodeLightProbe::GetIrradianceGreen()
 {
-    return (float *)((char *)this->blueprint + 0x1a0);
+    return static_cast<ObjectNodeLightProbeBlueprint *>(blueprint)->irradianceGreen.m;
 }
 
 // FUNCTION: 0x0053C910
 float *GraphicsStructures::ObjectNodeLightProbe::GetIrradianceBlue()
 {
-    return (float *)((char *)this->blueprint + 0x1e0);
+    return static_cast<ObjectNodeLightProbeBlueprint *>(blueprint)->irradianceBlue.m;
 }
 
 // FUNCTION: 0x0053C920
