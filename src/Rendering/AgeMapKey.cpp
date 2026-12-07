@@ -123,8 +123,6 @@ extern unsigned int g_randomState;
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
-typedef StringMap<Math::VectorUA4f, ECBase::ECString> UserParamMap;
-
 namespace GraphicsStructures
 {
 __forceinline bool IsExpired(const Splat &splat)
@@ -1035,14 +1033,13 @@ void GraphicsStructures::ObjectNodeEmitter::UpdateSplats(float dt)
 }
 
 // FUNCTION: 0x005413E0
-void GraphicsStructures::ObjectNodeEmitter::SetUserParameters(void *userParameterMap)
+void GraphicsStructures::ObjectNodeEmitter::SetUserParameters(UserParamMap *m)
 {
     ECBase::ECString key;
     ECBase::ECString *src = &emitterBlueprint->wsD;
     key = *src;
     if (key.length() > 0)
     {
-        UserParamMap *m = static_cast<UserParamMap *>(userParameterMap);
         UserParamMap::ConstCursor copy = m->Find(key);
         if (copy.second)
         {

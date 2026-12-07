@@ -283,7 +283,7 @@ void Graphics::IRenderableNode::SetFlagBit4(unsigned char)
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
-void Graphics::IRenderableNode::SetUserParameters(void *)
+void Graphics::IRenderableNode::SetUserParameters(UserParamMap *)
 {
 }
 

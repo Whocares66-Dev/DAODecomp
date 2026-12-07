@@ -87,8 +87,6 @@ unsigned int g_randomState;
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
-typedef StringMap<Math::VectorUA4f, ECBase::ECString> UserParamMap;
-
 namespace GraphicsStructures
 {
 __forceinline bool IsExpired(const Splat &splat)

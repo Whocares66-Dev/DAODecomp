@@ -2660,7 +2660,7 @@ void GraphicsStructures::Object::SetUserParametersOnNodes(void *parameters)
         do
         {
             Graphics::IRenderableNode *node = NodeAt(renderableNodes, i);
-            node->SetUserParameters(parameters);
+            node->SetUserParameters(static_cast<UserParamMap *>(parameters));
             ++i;
         } while (i < count);
     }

@@ -11,6 +11,7 @@
 // +0x20 the Umbra block (three Umbra references), +0x24 the flags (0x20000),
 // +0x28 -1.
 #include "ECBase/ECDynArray.h"
+#include "GraphicsStructures/UserParamMap.h"
 
 namespace Math
 {
@@ -56,7 +57,7 @@ class IRenderableNode
         SetClearColor(color);
     }
     virtual bool slot0B(void *);                               // 0x2C, ReturnFalse_4
-    virtual void SetUserParameters(void *);                    // 0x30, NoOp_4
+    virtual void SetUserParameters(UserParamMap *);                    // 0x30, NoOp_4
     virtual void GetUserParamName(ECBase::ECString *out);                  // 0x00533060 (slot 0x34)
     virtual IBaseObject *GetOwnerObject();                     // 0x38
     virtual bool slot0F();                                     // 0x3C, ReturnFalse
