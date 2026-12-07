@@ -1568,12 +1568,6 @@ void Gff4::BlockRef::SetQuaternion(unsigned int label, void *value)
 
 // FUNCTION: 0x00696950 SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::ExternalStorage,SmartData::ObserverNotification>::~Attribute
 
-template <>
-SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::ExternalStorage,
-                     SmartData::ObserverNotification>::Attribute(const Attribute &other)
-{
-}
-
 // FUNCTION: 0x006969D0
 void *__cdecl Gff4::Block::ReadQuaternion(void *out, void *file, int offset)
 {
