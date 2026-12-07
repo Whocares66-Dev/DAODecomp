@@ -245,6 +245,10 @@ void GUI::ScaleformManager::DispatchExternalInterface(void *obj, char *name, int
     commands.DispatchExternalInterface(v, name, a3, a4);
 }
 
+// FUNCTION: 0x005109E0 GPtr<GFxMovieView>::~GPtr
+
+// FUNCTION: 0x00510A00 GPtr<GFxMovieDef>::~GPtr
+
 // FUNCTION: 0x00510CA0
 GUI::GUIManager *GUI::GUIManager::Get()
 {
@@ -257,6 +261,8 @@ GUI::GUIManager *GUI::GUIManager::Get()
     }
     return s_instance;
 }
+
+// FUNCTION: 0x00510EE0 GFxSharedState::GetRenderConfig
 
 // From src/GUI/0x00510F00_GUI_ScaleformMemoryAllocator_Free.cpp
 // FUNCTION: 0x00510F00
@@ -514,6 +520,8 @@ bool GUI::ScaleformManager::HasMovie(const ECBase::ECString &name)
 {
     return FindMovie(name) != 0;
 }
+
+// FUNCTION: 0x005117E0 GPtr<GTexture>::~GPtr
 
 // FUNCTION: 0x00511810 std::find_if<std::_Tree::iterator,GUI::MovieViewEquals>
 

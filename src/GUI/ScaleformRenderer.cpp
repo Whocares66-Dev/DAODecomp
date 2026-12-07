@@ -370,10 +370,6 @@ void Renderer::ScaleformRenderer::ApplyCxform(const Cxform *cx)
     dev->SetShaderParameterVector((void *)row[18], row[20], b);
 }
 
-inline GRenderer::~GRenderer()
-{
-}
-
 // FUNCTION: 0x00A202B0
 GTexture *Renderer::ScaleformRenderer::CreateTexture()
 {
@@ -531,6 +527,11 @@ void Renderer::ScaleformRenderer::FillStyle::SetColor(GColor c)
 {
     mode = 1;
     color = c;
+}
+
+// FUNCTION: 0x00A20640
+inline GRenderer::~GRenderer()
+{
 }
 
 // From src/GUI/0x00A20680_Renderer_ScaleformRenderer_ApplyMatrix.cpp

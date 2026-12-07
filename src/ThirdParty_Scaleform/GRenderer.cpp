@@ -104,16 +104,4 @@ GColor GRenderer::Cxform::Transform(const GColor in) const
     return result;
 }
 
-// FUNCTION: 0x00A20640
-inline GRenderer::~GRenderer()
-{
-}
-
-#pragma inline_depth(0)
-void EmitGRendererDtor(GRenderer *p)
-{
-    p->GRenderer::~GRenderer();
-}
-#pragma inline_depth()
-
 GRenderer::Cxform GRenderer::Cxform::Identity;
