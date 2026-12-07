@@ -230,7 +230,7 @@ static __forceinline Graphics::RenderTarget **BoundSlot(unsigned i)
     {
         return &FixedArray<Graphics::RenderTarget *>::s_default;
     }
-    return reinterpret_cast<Graphics::RenderTarget **>(Renderer::s_boundTargets.Data()) + i;
+    return Renderer::s_boundTargets.Data() + i;
 }
 
 static __forceinline void InitializeClearColor(Renderer::ClearColor &color)
@@ -1106,7 +1106,7 @@ void Renderer::LightManagerDefault::ChooseForPoint(float *place, float radius, L
 
 // From src/Rendering/0x00464310_Renderer_LightManagerDefault_ChooseForLevel.cpp
 // FUNCTION: 0x00464310
-void Renderer::LightManagerDefault::ChooseForLevel(Graphics::IRenderableNode *volatile *pr, float *p2, float *p3, bool p4, bool p5)
+void Renderer::LightManagerDefault::ChooseForLevel(Graphics::IRenderableNode **pr, float *p2, float *p3, bool p4, bool p5)
 {
     Graphics::IRenderableNode *renderable = *pr;
     LightStateOwner *state = static_cast<LightStateOwner *>(renderable->GetLightState());
@@ -1514,7 +1514,7 @@ void Renderer::LightManagerDefault::ChooseLightsOf(Graphics::IRenderableNode *vo
                     b = true;
                 }
             }
-            ChooseForLevel(&obj, &sunDirection.x, &sunColorLevel.x, a, b);
+            ChooseForLevel(const_cast<Graphics::IRenderableNode **>(&obj), &sunDirection.x, &sunColorLevel.x, a, b);
             return;
         }
         ChooseForMoving(const_cast<Graphics::IRenderableNode **>(&obj), &sunDirection, &sunColorFigures, false);

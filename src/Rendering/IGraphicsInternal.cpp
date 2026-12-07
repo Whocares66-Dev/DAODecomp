@@ -1334,7 +1334,7 @@ int Eclipse::UpdateAndRenderLoadingGUITask::Execute(float unused)
                 gs->Update(0.06599999964237213f, 0.06599999964237213f, 1);
         }
         Eclipse::IGraphicsInternal *gfx = g_graphics;
-        Graphics::GraphicsDriver *drv = (Graphics::GraphicsDriver *)Graphics::GetCurrentDriver();
+        Graphics::GraphicsDriver *drv = Graphics::GetCurrentDriver();
         Graphics::GraphicsDriver *s = drv->GetWrappedDriver();
         s->Clear(1);
         s->BeginScene();

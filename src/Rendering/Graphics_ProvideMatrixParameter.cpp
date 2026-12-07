@@ -357,11 +357,7 @@ bool Graphics::ProvideColorParameter(int usageId, Renderer::RenderContext *rende
     switch (usageId)
     {
     case 0x10: {
-        const int *rc = reinterpret_cast<const int *>(&renderContext->externalColor);
-        *(int *)&v.x = rc[0];
-        *(int *)&v.y = rc[1];
-        *(int *)&v.z = rc[2];
-        *(int *)&v.w = rc[3];
+        v = *(const ColorValue *)&renderContext->externalColor;
         break;
     }
     case 0x13: {
