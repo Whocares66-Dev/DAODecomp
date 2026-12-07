@@ -823,6 +823,36 @@ def build_data_placement_context(
             allow_named_defs=False,
         )
 
+    # A library member whose only rdata chunks occur several times in GOG (a table that
+    # two libraries both carry) gets no unique anchor above. Place it at the occurrence
+    # nearest to the anchors of the other members of the same library: the members of one
+    # library sit together in the image.
+    lib_of = {Path(r["path"]): r.get("lib", "").lower() for r in lib_rows}
+    sib_vas = collections.defaultdict(list)
+    for p, (rv, _dv) in code_anchors.items():
+        if rv is not None and p in lib_of:
+            sib_vas[lib_of[p]].append(rv)
+    _r_va, _r_data = gog_secs[".rdata"]
+    for p in lib_paths:
+        if code_anchors[p][0] is not None or info_by_path[p] is None:
+            continue
+        sibs = sorted(sib_vas.get(lib_of[p], ()))
+        if not sibs:
+            continue
+        ref = sibs[len(sibs) // 2]
+        best = None
+        for raw, rels in info_by_path[p]["r_nc"]:
+            if rels or len(raw) < 64 or not any(raw):
+                continue
+            pos = _r_data.find(raw)
+            while pos >= 0:
+                va = _r_va + pos
+                if best is None or abs(va - ref) < abs(best - ref):
+                    best = va
+                pos = _r_data.find(raw, pos + 1)
+        if best is not None:
+            code_anchors[p] = (best, code_anchors[p][1])
+
     data_only_anchors = {}
     for p in plain_objs:
         info = info_by_path[p]
