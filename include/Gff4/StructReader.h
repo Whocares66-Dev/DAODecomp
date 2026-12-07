@@ -46,26 +46,26 @@ class StructReader
   public:
     FileHeader *image;
     unsigned int imageSize;
-    char * typeIndex;
+    unsigned int typeIndex;
     char *dataPtr;
 
     StructReader()
     {
     }
-    StructReader(int base, int size, char * data) : image((FileHeader *)base), imageSize(size), dataPtr(data)
+    StructReader(int base, int size, int data) : image((FileHeader *)base), imageSize(size), dataPtr((char *)data)
     {
     }
-    StructReader(char * base, int size, char * type, char * data)
-        : image((FileHeader *)base), imageSize(size), typeIndex(type), dataPtr(data)
+    StructReader(int base, int size, int type, int data)
+        : image((FileHeader *)base), imageSize(size), typeIndex(type), dataPtr((char *)data)
     {
     }
-    StructReader(void *base, unsigned int size, char * type, char *data); // 0x004D50E0
-    StructReader(unsigned int size, char * type, char * base, char * data)
+    StructReader(void *base, unsigned int size, unsigned int type, void *data); // 0x004D50E0
+    StructReader(unsigned int size, unsigned int type, unsigned int base, unsigned int data)
     {
         imageSize = size;
         typeIndex = type;
         image = (FileHeader *)base;
-        dataPtr = data;
+        dataPtr = (char *)data;
         if (data > base + size || data <= base)
         {
             image = 0;

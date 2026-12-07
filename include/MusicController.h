@@ -1,6 +1,6 @@
 #pragma once
 #include "ECBase/ECString.h"
-namespace SoundEventInstance { struct MusicTrack; }
+#include "SoundEventInstance.h"
 
 class MusicThemeWrapper;
 
