@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GamePCH.h"
+#include "Gff4/FlatFile.h"
 
 bool IsLogSuppressed();
 

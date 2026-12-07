@@ -11,6 +11,8 @@
 #include "GraphicsStructures/SceneCamera.h"
 #include "Renderer/ICameraInternal.h"
 #include "Math/Matrix4x4f.h"
+#include "Math/Matrix4x4fArray.h"
+#include "Gff4/FlatFile.h"
 #include "SpeedTree/FartherFromPoint.h"
 #include "ECBase/ECString.h"
 #include "GraphicsStructures/SpeedTreeInstance.h"

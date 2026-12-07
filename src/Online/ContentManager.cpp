@@ -25,6 +25,8 @@ extern const float kContentManagerHalf = 0.5f;         // 0x00AED67C
 #include "CClientExoApp.h"
 #include "CCParty.h"
 #include "CreatureAbilities.h"
+#include "CodexEntry.h"
+#include "CClientOptions.h"
 #include "Gff4/FlatFile.h"
 #include "SaveLoadProxy.h"
 #include "PopupData.h"

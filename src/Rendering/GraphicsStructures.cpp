@@ -17,6 +17,7 @@
 #include "GraphicsStructures/ObjectNodeMeshBlueprint.h"
 #include "D3DDriver/D3DIndexStreamDriver.h"
 #include "GraphicsStructures/LoadMorph.h"
+#include "Gff4/FlatFile.h"
 
 int g_primitiveSegments;
 Graphics::GraphicsDriver *g_primitiveGraphicsDriver;

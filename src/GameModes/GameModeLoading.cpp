@@ -20,6 +20,7 @@ bool IsLogSuppressed();
 #include "CCObject.h"
 #include "CResRef.h"
 #include "Gff4/StructReader.h"
+#include "Gff4/FlatFile.h"
 #include "CCParty.h"
 #include "CCPlayer.h"
 #include "CCWayPoint.h"

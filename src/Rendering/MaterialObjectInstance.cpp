@@ -890,6 +890,7 @@ void Graphics::MaterialObjectInstance::SetMaterialObject(void *objectHandle)
 }
 
 typedef Map<unsigned int, void *>::Tree ProviderMapTree;
+template __declspec(noinline) void ProviderMapTree::_Mybase::_Erase(ProviderMapTree::_Nodeptr);
 
 template <> void Map<unsigned int, void *>::DeleteValues()
 {

@@ -19,6 +19,7 @@
 #include "CClientOptions.h"
 #include "CCAreaOfEffectObject.h"
 #include "Gff4/BlockRef.h"
+#include "Gff4/FlatFile.h"
 #include "AnimBase.h"
 #include "AnimModelLods.h"
 #include "CRoom.h"

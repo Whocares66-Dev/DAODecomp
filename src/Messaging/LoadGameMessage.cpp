@@ -5,6 +5,7 @@
 #include "LoadGameMessage.h"
 #include "CutscenePlayer.h"
 #include "GameModePartyPicker.h"
+#include "GUI/GUIPaperdoll.h"
 #include "Gff4/FlatFile.h"
 #include "Math/Matrix4x4fArray.h"
 #include "ECBase/ECString.h"

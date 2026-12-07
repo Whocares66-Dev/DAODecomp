@@ -25,6 +25,7 @@
 #include "Gff4/TypeWord.h"
 #include "Gff4/ImageView.h"
 #include "Gff4/StructReader.h"
+#include "Gff4/FlatFile.h"
 #include "Gff4/TemplateView.h"
 #include "SmartData/Attribute.h"
 #include "TlkString.h"
