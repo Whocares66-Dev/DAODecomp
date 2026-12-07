@@ -11,10 +11,10 @@ namespace SmartData
 class TokenStringReplacer : public TokenStringObserver
 {
   public:
-    TokenStringReplacer(ECBase::ECString *path, float period);
+    TokenStringReplacer(void *path, float period);
     virtual ~TokenStringReplacer();
     virtual void UpdateValue();
-    virtual void OnTokenChanged(ECBase::ECString *value)
+    virtual void OnTokenChanged(void *value)
     {
     }
     void RefreshText();
