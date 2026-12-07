@@ -50,6 +50,7 @@ class VertexShader;
 class RenderFX;
 class Texture2D;
 class TextureCubeMap;
+class TextureInternal;
 class TextureVolume;
 class LockedRect;
 
@@ -104,10 +105,10 @@ class GraphicsDriver
                                             GraphicsStructures::VertexElement *elements, int a7) = 0; // 0x68
     virtual void DestroyBatch(Batch *batch) = 0;                                                             // 0x6C
     virtual void DrawBatch(Batch *batch, int p2, int p3, int p4,
-                           int p5) = 0;                                                            // 0x70
-    virtual void DrawBatchRange(Batch *batch, int p2, int p3, int p4, int p5, int p6, int p7) = 0; // 0x74
+                           IndexRenderStream * p5) = 0;                                                            // 0x70
+    virtual void DrawBatchRange(Batch *batch, int p2, int p3, int p4, int p5, int p6, IndexRenderStream *p7) = 0; // 0x74
     virtual void DrawBatchIndexedRange(int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9,
-                                       int p10) = 0; // 0x78
+                                       IndexRenderStream *p10) = 0; // 0x78
     virtual RenderFX *CreateEffectFromMemory(const void *data,
                                              unsigned int size) = 0; // 0x7C
     virtual PixelShader *CreatePixelShaderFromSource(const ECBase::ECString &a, const ECBase::ECString &b,
@@ -115,7 +116,7 @@ class GraphicsDriver
     virtual PixelShader *CreatePixelShaderFromBytecode(void *bytecode) = 0;          // 0x84
     virtual VertexShader *CreateVertexShaderFromSource(const ECBase::ECString &a, const ECBase::ECString &b,
                                                        const ECBase::ECString &c) = 0; // 0x88
-    virtual VertexShader *CreateVertexShaderFromBytecode(void *bytecode) = 0;          // 0x8C
+    virtual VertexShader *CreateVertexShaderFromBytecode(unsigned long *bytecode) = 0;          // 0x8C
     virtual void DestroyShader(Shader *shader) = 0;                                      // 0x90
     virtual void SetPixelShader(Shader *shader) = 0;                                     // 0x94
     virtual void SetVertexShader(Shader *shader) = 0;                                    // 0x98
@@ -125,7 +126,7 @@ class GraphicsDriver
                                           int value) = 0;                // 0xA0
     virtual void SetSamplerState(int sampler, int state, int value) = 0; // 0xA4
     virtual GraphicsCapabilitiesDriver *GetCapabilities() = 0;           // 0xA8
-    virtual Texture2D *CreateTexture2D(int width, int height, int levels, IDirect3DTexture9 * usage, int formatIndex,
+    virtual Texture2D *CreateTexture2D(int width, int height, int levels, unsigned int usage, int formatIndex,
                                        int pool) = 0; // 0xAC
     virtual TextureCubeMap *CreateTextureCubeMap(unsigned int edge, unsigned int levels, unsigned int flags,
                                                  unsigned int format,
@@ -139,7 +140,7 @@ class GraphicsDriver
     virtual void SetTextureLoadSize(int width, int height) = 0;                      // 0xBC
     virtual Texture2D *CreateTextureFromMemory(const void *data,
                                                unsigned int size) = 0; // 0xC0
-    virtual void DestroyTexture(void *texture) = 0;                    // 0xC4
+    virtual void DestroyTexture(TextureInternal *texture) = 0;                    // 0xC4
     virtual void UpdateTexture(void *src, void *dst) = 0;              // 0xC8
     virtual void CopyBackBufferToSurface(void *target, int index) = 0; // 0xCC
     virtual RenderTarget *CreateBackBufferRenderTarget(int index,
@@ -164,7 +165,7 @@ class GraphicsDriver
     virtual void *GetDevice();                   // 0xF8 (base: ReturnZero)
     virtual GraphicsDriver *GetWrappedDriver();  // 0xFC
     virtual void BindSwapSurface(SwapChain *swapChain); // 0x100 (0x0053A7A0)
-    virtual void PresentSurfaceRect(SwapChain *swapChain, ECFileAccess::ImageTextInfo * left, ECFileAccess::ImageTextInfo * right, ECFileAccess::ImageTextInfo * top, ECFileAccess::ImageTextInfo * bottom,
+    virtual void PresentSurfaceRect(SwapChain *swapChain, int left, int right, int top, int bottom,
                                     HWND__ *window);            // 0x104 (0x0053A7E0)
     virtual void PresentSurface(SwapChain *swapChain); // 0x108 (0x0053A7B0)
     virtual void SetRenderTargetTexture(RenderTarget *target, int index, bool a,
@@ -183,7 +184,7 @@ class GraphicsDriver
     virtual D3DDriver::ShaderParameter *vfunction70(Shader *shader,
                             const std::basic_string<char, std::char_traits<char>, ECMemory::StringAllocator<char> >
                                 &name);                // 0x118 (0x0053A870, one body with slot 72)
-    virtual void SetTexture(void *texture, int stage); // 0x11C (0x0053A850)
+    virtual void SetTexture(TextureInternal *texture, int stage); // 0x11C (0x0053A850)
     virtual void vfunction72(void *texture,
                              int sampler); // 0x120 (folded with slot 70)
     virtual void SetShaderConstants(int startRegister, void *data, int count, bool vertex, bool isFloat) = 0; // 0x124
@@ -199,19 +200,19 @@ class GraphicsDriver
                                           const float *data); // 0x138 (0x0053A890)
     virtual void SetShaderParameterData(Shader *shader, D3DDriver::ShaderParameter *parameter, void *data,
                                         int size); // 0x13C (0x0053A930)
-    virtual void SetVertexShaderConstantsFloat(int startRegister, void *data,
+    virtual void SetVertexShaderConstantsFloat(int startRegister, float *data,
                                                int count) = 0; // 0x140
-    virtual void SetVertexShaderConstantsInt(int startRegister, void *data,
+    virtual void SetVertexShaderConstantsInt(int startRegister, int *data,
                                              int count) = 0; // 0x144
-    virtual void SetPixelShaderConstantsFloat(int startRegister, void *data,
+    virtual void SetPixelShaderConstantsFloat(int startRegister, float *data,
                                               int count) = 0; // 0x148
-    virtual void SetPixelShaderConstantsInt(int startRegister, void *data,
+    virtual void SetPixelShaderConstantsInt(int startRegister, int *data,
                                             int count) = 0; // 0x14C
     virtual void SaveToFile(SwapChain *swapChain, const ECBase::ECString &path, int format, int mode, Rect rect,
                             ECFileAccess::ImageTextInfo *info, bool asynchronous); // 0x150 (0x0053AC70)
     virtual void SaveToFileOther(RenderTarget *target, const ECBase::ECString &path, int format, Rect rect,
                                  ECFileAccess::ImageTextInfo *info); // 0x154 (0x0053ACD0)
-    virtual int *LockBuffer(RenderStream *buffer, unsigned int offset, unsigned int size,
+    virtual void *LockBuffer(RenderStream *buffer, unsigned int offset, unsigned int size,
                              unsigned int flags);        // 0x158 (0x0053AA00)
     virtual void UnlockBuffer(RenderStream *buffer);     // 0x15C (0x0053AA50)
     virtual bool ResetDevice();                        // 0x160 (base: ReturnTrue)

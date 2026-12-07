@@ -32,7 +32,7 @@ class D3DVertexStream : public Graphics::VertexRenderStream
     {
         return unk4;
     }
-    virtual int *Lock(unsigned, unsigned, unsigned) = 0;
+    virtual void *Lock(unsigned, unsigned, unsigned) = 0;
     virtual void Unlock() = 0;
     virtual unsigned int GetBufferSize()
     {

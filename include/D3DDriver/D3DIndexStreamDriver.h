@@ -61,7 +61,7 @@ class D3DIndexStreamDriver : public D3DIndexStream, private D3DResetable
     virtual void *Lock(unsigned int, unsigned int, unsigned int);
     virtual void Unlock();
     virtual void CollectResourceFootprint(Graphics::MemoryFootprintTally *);
-    virtual void *GetShadowCopy();                      // slot 6, 0x004F6A90
+    virtual char *GetShadowCopy();                      // slot 6, 0x004F6A90
     virtual IDirect3DIndexBuffer9 *GetD3DIndexBuffer(); // slot 8, 0x00A53690
     virtual void GetMemoryFootprint(int *, int *);
     virtual void OnDeviceReset(IDirect3DDevice9 *);
@@ -70,7 +70,7 @@ class D3DIndexStreamDriver : public D3DIndexStream, private D3DResetable
     char pad1[3];
     IDirect3DIndexBuffer9 *indexBuffer;
     unsigned int usage;
-    void *shadowCopy;
+    char *shadowCopy;
     int shadow40, shadow44, shadow48;
 };
 } // namespace D3DDriver

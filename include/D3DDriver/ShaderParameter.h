@@ -10,7 +10,7 @@ class ShaderParameter
     ShaderParameter();
     ShaderParameter(const ShaderParameter &source);
     ~ShaderParameter();
-    float *PackData(const unsigned int *data, unsigned bytes, unsigned *registers);
+    void *PackData(const void *data, unsigned bytes, unsigned *registers);
     unsigned PackMember(unsigned *dst, const unsigned **source, unsigned rows, unsigned columns, unsigned elements,
                         unsigned *bytes, int memberKind);
     ECBase::PoolCharString name;
