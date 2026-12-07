@@ -567,7 +567,7 @@ typedef ECBase::ECList<Command *>::Cursor CommandCursor;
 
 namespace std
 {
-template __declspec(noinline) void list<unsigned int>::pop_front();
+template void list<unsigned int>::pop_front();
 
 } // namespace std
 
@@ -575,9 +575,9 @@ bool IsLogSuppressed();
 
 namespace std
 {
-template __declspec(noinline) void list<SubAction *>::push_front(SubAction *const &);
+template void list<SubAction *>::push_front(SubAction *const &);
 
-template __declspec(noinline) void list<SubAction *>::push_back(SubAction *const &);
+template void list<SubAction *>::push_back(SubAction *const &);
 
 } // namespace std
 
@@ -591,7 +591,7 @@ extern "C" __declspec(noalias) void __cdecl _invalid_parameter_noinfo();
 
 extern ECBase::ECString g_emptyString;
 
-template __declspec(noinline) __declspec(noalias) std::pair<std::list<Command *>::iterator, bool>::pair();
+template __declspec(noalias) std::pair<std::list<Command *>::iterator, bool>::pair();
 
 static __forceinline Command *&ReadCurrentCommand(Core::ListQueue<Command *> &queue,
                                                   const ECBase::ECList<Command *>::Cursor *__restrict position)
@@ -613,7 +613,7 @@ template <class T> __forceinline void DeleteAndClear(T *&ptr)
 }
 
 template <>
-inline __declspec(noinline) std::vector<int>::iterator std::vector<int>::insert(std::vector<int>::iterator _Where,
+inline std::vector<int>::iterator std::vector<int>::insert(std::vector<int>::iterator _Where,
                                                                                 const int &_Val)
 {
     size_type _Off = size() == 0 ? 0 : _Where - begin();
@@ -627,7 +627,7 @@ __forceinline int MaxInt(int a, int b)
     return a < b ? b : a;
 }
 
-template __declspec(noinline) std::pair<std::list<SubAction *>::iterator, bool>::pair();
+template std::pair<std::list<SubAction *>::iterator, bool>::pair();
 
 // The Tag attribute's copy (the call goes to 0x007510E0, folded with its value
 // constructor) does not throw: no unwinding state is kept around it.
@@ -818,7 +818,7 @@ void *InventoryClosedMessage::GetType() const
 // Inline linkage keeps VC8 from propagating the callee's register usage into
 // RegisterClass.
 // FUNCTION: 0x0074BEA0
-inline __declspec(noinline) Messages::ClassInfo *CCPlaceable::StaticClassInfo()
+inline Messages::ClassInfo *CCPlaceable::StaticClassInfo()
 {
     DAO_CLASS_INFO_BODY(SmartData::SmartObject::StaticClassInfo())
 }
@@ -1282,7 +1282,7 @@ bool CCPlaceable::SetCollisionBlocking(bool blocking)
     Physics::PhysicsObject *w = r->physicsObject;
     if (w == 0)
         return false;
-    ApplyMask(w, blocking ? *(volatile int *)&collisionMask : 1);
+    ApplyMask(w, blocking ? *(int *)&collisionMask : 1);
     return false;
 }
 
@@ -1621,7 +1621,7 @@ bool CCPlaceable::Covers(float *point)
                 float &x2 = pts.At(2)->x;
                 x2 = (volatile float &)half + x2;
                 float &y = pts.At(2)->y;
-                y = (volatile float &)y + half;
+                y = (float &)y + half;
                 pts.At(3)->x -= half;
                 float &y3 = pts.At(3)->y;
                 y3 = (volatile float &)y3 + half;
@@ -2546,7 +2546,7 @@ int CCPlaceable::LoadFromStruct(void *input)
 }
 
 // Folded with FixedArray<unsigned int>::Resize (0x007CB2F0).
-template <> inline __declspec(noinline) void FixedArray<void *>::Resize(unsigned int count)
+template <> inline void FixedArray<void *>::Resize(unsigned int count)
 {
     if (count > 0)
     {
