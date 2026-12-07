@@ -346,12 +346,12 @@ bool ECFileAccess::JPGFileAccess::ReadExifIfd(char *p, int offset)
 bool ECFileAccess::JPGFileAccess::ReadExifBlock(unsigned int size)
 {
     bool result = false;
-    short *p = (short *)::operator new(size);
+    char *p = static_cast<char *>(::operator new(size));
     if (p != 0)
     {
         Read(p, size, 1);
         result = false;
-        if (*p == 0x4949)
+        if (*(short *)p == 0x4949)
         {
             result = ReadExifIfd(p, 8);
         }

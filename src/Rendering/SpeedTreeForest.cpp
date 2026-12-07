@@ -3467,7 +3467,7 @@ void SpeedTreeForest::UpdateLightProbe()
         else
         {
             Math::Matrix4x4f zero;
-            zero = *Math::Matrix4x4f::GetZero();
+            zero = *static_cast<Math::Matrix4x4f *>(Math::Matrix4x4f::GetZero());
             SpeedTree::SetShaderMatrices(&zero, &zero, &zero);
         }
 

@@ -31,7 +31,6 @@ namespace GraphicsStructures { class Object; }
 #include "Graphics/IRenderable.h"
 #include "Graphics/IBaseObject.h"
 #include "Physics/ISimulatable.h"
-#include "Animation/ModelAnimationTree.h"
 #include "FacialAnimation/IFaceAnimatable.h"
 namespace Physics { class IPhysicsScene; }
 namespace GUI { class HeadPreset; }
@@ -142,7 +141,7 @@ class Object : public Graphics::IAnimatable,
     virtual void RemoveAllAnimationTrees();                 // slot 24, 0x0054D4A0
     virtual void UpdatePhase(double t, unsigned int phase); // slot 25, 0x00546B90
     virtual GraphicsStructures::ObjectNode *slot26();                                 // slot 26, 0x0052AE60 (rootNode)
-    virtual float GetClipLength(ECBase::ECString *name,
+    virtual float GetClipLength(const ECBase::ECString *name,
                                 const ECBase::ECString *param); // slot 27, 0x00547210
     virtual bool IsAnimationNodeAdditive(const ECBase::ECString *clipName,
                                          const ECBase::ECString *treeName); // slot 28, 0x005472E0
@@ -237,7 +236,7 @@ class Object : public Graphics::IAnimatable,
     virtual bool HasTriggerSubObject();  // slot 34, 0x00542950
     virtual void SetKinematic();         // slot 35, 0x005428B0
     virtual void SetDynamic();           // slot 36, 0x005428D0
-    virtual void SetRoom(char *newRoom); // slot 37, 0x00548D50
+    virtual void SetRoom(void *newRoom); // slot 37, 0x00548D50
     virtual void SetRoomId(int roomId);  // slot 38, 0x00548DD0
     virtual void SetRootNodeScale(const void *scale); // slot 42, 0x00542FE0
     virtual void SetUniformScale(float scale);        // slot 43, 0x00545330
@@ -502,7 +501,7 @@ class Object : public Graphics::IAnimatable,
     Object *boundsBox;                                             // +0x250
     void *unk254;                                // +0x254 (an object with a virtual destructor; ~Object deletes
                                                  // it; class unknown)
-    char *room;                                  // +0x258
+    void *room;                                  // +0x258
     Graphics::ISceneInstance *scene;             // +0x25C
     unsigned int flags;                          // +0x260 (structs.csv: bits read by
                                                  // SyncUmbraProxyVisibility 0x00543B4E ...)

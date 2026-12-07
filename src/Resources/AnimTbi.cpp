@@ -38,7 +38,7 @@ void *&AnimTbi::BlendCurves::FindValueAddress(const BlendMap::key_type &key)
 float *AnimTbi::FindBlendCurve(wchar_t *fromClip, wchar_t *toClip)
 {
     const BlendKey key(fromClip, toClip);
-    return blendCurves.FindValueAddress(key);
+    return static_cast<float *>(blendCurves.FindValueAddress(key));
 }
 
 // FUNCTION: 0x00A69330 std::_Tree<std::_Tmap_traits<AnimTbi::BlendKey,void *>>::insert
