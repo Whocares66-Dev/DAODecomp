@@ -581,7 +581,7 @@ void GraphicsStructures::MeshChunkXMLBuilder::ReadAttributes(const wchar_t **att
 // From
 // src/Rendering/0x0057F910_GraphicsStructures_MeshChunkXMLBuilder_EndChildElement.cpp
 // FUNCTION: 0x0057F910
-bool GraphicsStructures::MeshChunkXMLBuilder::EndChildElement(const wchar_t *name, void *child, bool *done)
+bool GraphicsStructures::MeshChunkXMLBuilder::EndChildElement(const wchar_t *name, XMLParser3000::XMLNodeBuilder *child, bool *done)
 {
     if (_wcsicmp(name, L"Data") == 0)
     {
@@ -1012,7 +1012,7 @@ int __cdecl ParseVertexByte4(void *volatile text, void *out)
 } // namespace GraphicsStructures
 
 // FUNCTION: 0x00580B30
-void GraphicsStructures::MeshXMLBuilder::WriteVertexAndIndexData(int a1, int a2, int a3, int a4, bool flag)
+void GraphicsStructures::MeshXMLBuilder::WriteVertexAndIndexData(void *a1, void *a2, int a3, int a4, bool flag)
 {
     Gff4::TemplateView tv;
     Gff4::FlatRef *r = &flatRef40;
@@ -1079,7 +1079,7 @@ void GraphicsStructures::MeshBuilderXML2::EndElement(unsigned short *name)
     else if ((current = field1C.Back())->builderKind == 4)
     {
         StreamDataXMLBuilder *builder = static_cast<StreamDataXMLBuilder *>(field1C.Back());
-        builder->graphicsDevice = reinterpret_cast<int>(device);
+        builder->graphicsDevice = device;
         if (builder->HasSemantic() == true)
             field40 = field40 > builder->GetElementCount() ? field40 : builder->GetElementCount();
         if (builder->IsSignaled() == true)
@@ -1196,7 +1196,7 @@ void GraphicsStructures::MeshBuilderXML2::StartElement(unsigned short *element, 
     else if (_wcsicmp(name, L"MODELMESHDATA") == 0)
     {
         field1C.push_back(new MeshXMLBuilder(
-            Multithreading::SynchSafePointer<Mesh>(new Mesh(reinterpret_cast<int>(device))), *mesh.GetRootRef(&ref)));
+            Multithreading::SynchSafePointer<Mesh>(new Mesh(device)), *mesh.GetRootRef(&ref)));
         field1C.Back()->ReadAttributes(attributes);
     }
     else if (_wcsicmp(name, L"MESHGROUP") == 0)
@@ -1292,7 +1292,7 @@ void GraphicsStructures::MeshXMLBuilder::Finish()
             model.Get()->chunks.push_back(chunkValue);
             ++it2;
         }
-        WriteVertexAndIndexData((int)vertices, (int)indices, vertexBytes,
+        WriteVertexAndIndexData(vertices, indices, vertexBytes,
                                 static_cast<const volatile unsigned &>(indexBytes), submitFlag);
         if (model.Get()->driver)
         {
@@ -1728,7 +1728,7 @@ void GraphicsStructures::MeshBuilderXML2::DefineMeshTemplates()
 }
 
 // FUNCTION: 0x005831F0
-GraphicsStructures::MeshBuilderXML2::MeshBuilderXML2(XMLParser2::IXMLParser *parser, void *device)
+GraphicsStructures::MeshBuilderXML2::MeshBuilderXML2(XMLParser2::IXMLParser *parser, Graphics::GraphicsDriver *device)
     : XMLParser2::XMLBuilderBase(parser), field8(0), device(device), field14(false), field1C(0), field2C(false),
       field30(0), field34(0), field38(0), field3C(0), field40(0), mesh(0x4853454d, 0x312e3056), field_F0(0)
 {

@@ -52,7 +52,7 @@ struct ChildListEntry
 
 struct ChildRef : Gff4::GenericRef
 {
-    __forceinline ChildRef(Block *b, unsigned size, int offset, char * type)
+    __forceinline ChildRef(Block *b, unsigned size, int offset, unsigned type)
     {
         block = b;
         a = offset;
@@ -422,9 +422,9 @@ void *__cdecl ReadMatrix4At(void *out, unsigned char *base, int offset)
 }
 
 // FUNCTION: 0x0058C680
-void *CopyVector4At(unsigned int *out, unsigned char *base, int offset)
+void *CopyVector4At(void *out, unsigned char *base, int offset)
 {
-    unsigned int *dst = out;
+    unsigned int *dst = static_cast<unsigned int *>(out);
     const unsigned int *src = (const unsigned int *)(base + offset);
     dst[0] = src[0];
     dst[1] = src[1];
@@ -1078,10 +1078,10 @@ bool GraphicsStructures::ModelHierarchyReader::ReadClothMeshGroup(Gff4::StructRe
             size = ReadUInt32At(indices.data, indices.offset);
         else
             size = 0;
-        mesh->indexData = ::operator new(size);
+        mesh->indexData = static_cast<char *>(::operator new(size));
         memcpy(mesh->indexData, indices.data + indices.offset + 4, size);
         size = vertices.data && vertices.offset != -1 ? ReadUInt32At(vertices.data, vertices.offset) : 0;
-        mesh->vertexData = ::operator new(size);
+        mesh->vertexData = static_cast<char *>(::operator new(size));
         memcpy(mesh->vertexData, vertices.data + vertices.offset + 4, size);
     }
     Gff4::StructReader bounds = reader->GetStructField(FindClothField_58ECE0(*reader, Gff4::FieldId::MeshChunkBounds));
@@ -2089,7 +2089,7 @@ struct FloatDefault_5918A0
 // The list element as ReadClothBlueprint builds it: the fields in order.
 struct ClothChildRef_5918A0 : Gff4::GenericRef
 {
-    __forceinline ClothChildRef_5918A0(Block *b, unsigned int size, unsigned int offset, char * type)
+    __forceinline ClothChildRef_5918A0(Block *b, unsigned int size, unsigned int offset, unsigned int type)
     {
         block = b;
         imageSize = size;

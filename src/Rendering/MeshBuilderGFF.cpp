@@ -109,10 +109,10 @@ extern __declspec(selectany) Gff4::StructReader::ListPointer *(Gff4::StructReade
 
 // From src/Resources/0x0057E790_Gff4_StructReader_ReadFloatVector4ById.cpp
 // FUNCTION: 0x0057E790
-Math::Vector4f *Gff4::StructReader::ReadFloatVector4ById(Math::Vector4f *out, unsigned int id, float *defaultValue)
+Math::Vector4f *Gff4::StructReader::ReadFloatVector4ById(void *out, unsigned int id, float *defaultValue)
 {
     Gff4::TemplateView buf;
-    Math::Vector4f *result = out;
+    Math::Vector4f *result = static_cast<Math::Vector4f *>(out);
     ReadFloatVector4(result, GetTemplateView(&buf)->FindFieldById(id), defaultValue);
     return result;
 }
@@ -326,7 +326,7 @@ bool GraphicsStructures::MeshBuilderGFF::Load(const ECBase::ECString *resourceNa
         Gff4::ImageView imageRange(res.Data(), size);
         if (imageRange.IsValid())
         {
-            mesh = Multithreading::SynchSafePointer<Mesh>(new Mesh(reinterpret_cast<int>(graphicsDriver)));
+            mesh = Multithreading::SynchSafePointer<Mesh>(new Mesh(graphicsDriver));
             Gff4::StructReader reader;
             imageRange.GetRootStructReader(&reader);
             result = ReadMesh(this, (int)reader.dataPtr, reader, &res);

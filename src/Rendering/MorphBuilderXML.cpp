@@ -160,7 +160,7 @@ void *GraphicsStructures::MorphBuilderXML::TakeMorph()
 // FUNCTION: 0x00587C30
 GraphicsStructures::MaterialObjectInstancePropertiesBuilder::MaterialObjectInstancePropertiesBuilder(
     Graphics::GraphicsDriver *makeMaterialObject)
-    : builder((void *)0, (void *)(materialObject = (int)MakeMaterial(makeMaterialObject)))
+    : builder((void *)0, (materialObject = MakeMaterial(makeMaterialObject)))
 {
 }
 
@@ -458,7 +458,7 @@ void GraphicsStructures::MorphNodeXMLBuilder::EndElement(const wchar_t *unused)
     nodeInfo.vertexDeclaration[i].stream = -1;
     {
         int bytes = nodeInfo.vertexCount * total;
-        char *data = ::operator new((unsigned int)bytes);
+        char *data = static_cast<char *>(::operator new((unsigned int)bytes));
         if (data == 0)
         {
             list.DestroyAll(false);
