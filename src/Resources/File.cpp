@@ -459,7 +459,7 @@ unsigned int Gff4::BlockRef::GetStructLabel()
 
 // From src/Resources/0x004D9F60_Gff4_BlockRef_GetField.cpp
 // FUNCTION: 0x004D9F60
-void *Gff4::BlockRef::GetField(unsigned int id)
+Gff4::Field *Gff4::BlockRef::GetField(unsigned int id)
 {
     Gff4::TemplateView buf;
     Gff4::File *file = block->file;

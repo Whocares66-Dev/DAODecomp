@@ -2383,10 +2383,10 @@ void CCObject::SaveToStruct(void *p)
     }
     if (out->HasField(Gff4::FieldId::SavegameObjectName))
     {
-        int *field = static_cast<int *>(out->GetField(Gff4::FieldId::SavegameObjectName));
+        Gff4::Field *field = out->GetField(Gff4::FieldId::SavegameObjectName);
         if (field)
         {
-            if (field[1] == 14)
+            if (field->typeWord == 14)
             {
                 LocString *s = nameAttribute.GetValueAddress();
                 if (s->isLiteral)
@@ -3000,7 +3000,7 @@ int CCObject::LoadFromStruct(void *saveStruct)
         }
         if (s->HasField(Gff4::FieldId::SavegameObjectName))
         {
-            Gff4::Field *field = static_cast<Gff4::Field *>(s->GetField(Gff4::FieldId::SavegameObjectName));
+            Gff4::Field *field = s->GetField(Gff4::FieldId::SavegameObjectName);
             if (field)
             {
                 if (field->typeWord == 14)

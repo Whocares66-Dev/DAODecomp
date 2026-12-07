@@ -23,6 +23,7 @@ class ECString;
 namespace Gff4
 {
 class Block;
+class Field;
 
 // A generic reference read from a field (GetGenericRefField 0x004DA0C0): a
 // block and an offset, 8 bytes.
@@ -109,7 +110,7 @@ class BlockRef
 
     // fields and structs
     unsigned int GetStructLabel();             // 0x004D9F30
-    void *GetField(unsigned int id);           // 0x004D9F60
+    Field *GetField(unsigned int id);          // 0x004D9F60
     bool HasField(unsigned int id);            // 0x004D9F90
     bool IsFieldUnset(unsigned int id);        // 0x004DB240
     BlockRef GetStructField(unsigned fieldId); // 0x004D9FC0
