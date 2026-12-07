@@ -49,7 +49,6 @@ namespace Graphics
 {
 class IBaseObject;
 }
-
 namespace GraphicsStructures
 {
 class SpeedTreeForest;
@@ -128,7 +127,7 @@ class IRoomLayout
     // 0x005D3750); the bodies do not read it.
     void ReadScatterObject(Gff4::StructReader *reader, EC::ModelPlacement *placement); // 0x00A288E0
     void ReadModelPlacement(Gff4::StructReader *reader, EC::ModelPlacement *record);   // 0x00A29A80
-    ECBase::ECDynArray<Graphics::IBaseObject *> *GetSceneObjectVector();          // 0x00A285C0
+    ECBase::ECDynArray<GraphicsStructures::Object *> *GetSceneObjectVector();          // 0x00A285C0
     // The room's own bit and the bits of the rooms it sees through the layout
     // (none: all bits set).
     void BuildVisibilityMasks(IAreaLayout *layout); // 0x00A28FC0
@@ -191,7 +190,7 @@ class IRoomLayout
                     // sees; zeroed by the constructor (0x00A295F4..0x00A2962A),
                     // BuildVisibilityMasks 0x00A29025
     int poolIds[4]; // +0x298: -1 in the constructor (0x00A29657..0x00A29669)
-    ECBase::ECDynArray<Graphics::IBaseObject *> sceneObjects; // +0x2A8: constructor 0x0040D610 at 0x00A29630
+    ECBase::ECDynArray<GraphicsStructures::Object *> sceneObjects; // +0x2A8: constructor 0x0040D610 at 0x00A29630
                                                                    // (structs.csv sceneObjects)
     char pad_02B8[8];                                              // +0x2B8
     Math::Vector4f boundsCenter;                                   // +0x2C0: 0.0f x3 in the constructor

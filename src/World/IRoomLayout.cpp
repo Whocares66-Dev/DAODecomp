@@ -178,7 +178,7 @@ void IRoomLayout::EnsureFrameBufferEffects()
 }
 
 // FUNCTION: 0x00A285C0
-ECBase::ECDynArray<Graphics::IBaseObject *> *IRoomLayout::GetSceneObjectVector()
+ECBase::ECDynArray<GraphicsStructures::Object *> *IRoomLayout::GetSceneObjectVector()
 {
     return &sceneObjects;
 }
@@ -283,7 +283,7 @@ Graphics::IBaseObject *IRoomLayout::GetSceneObject(unsigned int index)
 {
     Graphics::IBaseObject *result = 0;
     if (index < GetSceneObjectCount())
-        result = sceneObjects[index];
+        result = reinterpret_cast<Graphics::IBaseObject *>(sceneObjects[index]);
     return result;
 }
 
@@ -525,8 +525,8 @@ inline void IRoomLayout::SetSeen(int state, int immediate)
 
 // The element at p, checked against the array's end as the exe has it inline: 0
 // when the array is empty.
-static __forceinline Graphics::IBaseObject **SceneObjectOrNull(ECBase::ECDynArray<Graphics::IBaseObject *> &objects,
-                                                               Graphics::IBaseObject **p)
+static __forceinline GraphicsStructures::Object **SceneObjectOrNull(ECBase::ECDynArray<GraphicsStructures::Object *> &objects,
+                                                                   GraphicsStructures::Object **p)
 {
     if ((p == 0 ? 0 : (unsigned int)(objects.RawLast() - p)) != 0)
     {
@@ -544,7 +544,7 @@ Graphics::IBaseObject **IRoomLayout::GetSceneObjectsBegin()
 {
     if (!sceneObjects.empty())
     {
-        return SceneObjectOrNull(sceneObjects, sceneObjects.RawFirst());
+        return reinterpret_cast<Graphics::IBaseObject **>(SceneObjectOrNull(sceneObjects, sceneObjects.RawFirst()));
     }
     return 0;
 }
