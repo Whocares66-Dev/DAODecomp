@@ -159,19 +159,19 @@ static inline Graphics::ISceneInstance *OverlaySceneOf(Graphics::ICamera *camera
     return camera->GetScene();
 }
 
-static inline int ObjectCount(const ECBase::ECDynArray<Graphics::IBaseObject *> &objects)
+static inline int ObjectCount(const ECBase::ECDynArray<GraphicsStructures::Object *> &objects)
 {
     return static_cast<int>(objects.size());
 }
 
-static inline Graphics::IBaseObject **ObjectBegin(ECBase::ECDynArray<Graphics::IBaseObject *> &objects)
+static inline Graphics::IBaseObject **ObjectBegin(ECBase::ECDynArray<GraphicsStructures::Object *> &objects)
 {
-    return ObjectCount(objects) ? &*objects.begin() : 0;
+    return ObjectCount(objects) ? reinterpret_cast<Graphics::IBaseObject **>(&*objects.begin()) : 0;
 }
 
-static inline Graphics::IBaseObject **ObjectEnd(ECBase::ECDynArray<Graphics::IBaseObject *> &objects)
+static inline Graphics::IBaseObject **ObjectEnd(ECBase::ECDynArray<GraphicsStructures::Object *> &objects)
 {
-    return ObjectCount(objects) ? &*(objects.end() - 1) + 1 : 0;
+    return ObjectCount(objects) ? reinterpret_cast<Graphics::IBaseObject **>(&*(objects.end() - 1)) + 1 : 0;
 }
 
 #include "Graphics/GraphicsDriver.h"
@@ -1489,7 +1489,7 @@ inline GuiMovieEntry::~GuiMovieEntry()
 // FUNCTION: 0x00528FA0
 void Eclipse::IGraphicsInternal::UnregisterObject(Graphics::IBaseObject *obj)
 {
-    objects.RemoveValue(obj);
+    objects.RemoveValue(reinterpret_cast<GraphicsStructures::Object *&>(obj));
 }
 
 // FUNCTION: 0x00528FB0
@@ -1545,7 +1545,7 @@ DefaultSet<GuiMovieEntry>::Iterator DefaultSet<GuiMovieEntry>::Erase(Iterator &i
 // FUNCTION: 0x00529510
 void Eclipse::IGraphicsInternal::RegisterObject(Graphics::IBaseObject *obj)
 {
-    objects.push_back(obj);
+    objects.push_back(reinterpret_cast<GraphicsStructures::Object *&>(obj));
 }
 
 // FUNCTION: 0x00529520
