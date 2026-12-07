@@ -87,7 +87,7 @@ inline Physics::PhysicsCloth *Finalize(Physics::PhysicsCloth *c, GraphicsStructu
                                               ECBase::ECDynArray<Physics::PhysicsCloth *> *v)
 {
     Physics::PhysicsCloth *result = c;
-    c->Create(desc->unk68);
+    c->Create(desc->collisionGroup);
     v->push_back(c);
     return result;
 }

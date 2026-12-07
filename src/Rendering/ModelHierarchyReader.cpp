@@ -156,7 +156,7 @@ __forceinline void GraphicsStructures::ClothDescription::SetDefaults()
     externalAccelerationX = 0.0f;
     externalAccelerationY = 0.0f;
     externalAccelerationZ = 0.0f;
-    unk68 = 2;
+    collisionGroup = 2;
     groupsMaskBits = 0;
     wakeUpCounter = 0.3999999761581421f;
     flags = 0;
