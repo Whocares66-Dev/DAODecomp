@@ -146,7 +146,6 @@ template <> Array<Splat>::~Array();
 template <> void Array<Splat>::SetCapacity(unsigned int n);
 template <> Array<Splat>::Array(unsigned int n);
 template <> void Array<Splat>::SetSize(unsigned int n);
-template <> Array<Math::Vector4f>::~Array();
 template <> void Array<Math::Vector4f>::SetCapacity(unsigned int n);
 template <> Array<Math::Vector4f>::Array(unsigned int n);
 template <> void Array<Math::Point4f>::SetCapacity(unsigned int n);

@@ -144,13 +144,6 @@ template <> void Array<Vector3f>::SetSize(unsigned int n)
 }
 
 } // namespace GraphicsStructures
-template <> GraphicsStructures::Array<Math::Vector4f>::~Array()
-{
-    if (data != 0)
-    {
-        delete[] data;
-    }
-}
 
 namespace GraphicsStructures
 {
