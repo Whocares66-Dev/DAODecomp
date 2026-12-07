@@ -116,8 +116,8 @@ void MovementPath::ClearWaypoints()
 // FUNCTION: 0x00A62620
 Math::Vector4f *MovementPath::GetWaypoint(Math::Vector4f *out, int index)
 {
-    float *src = path->GetWaypoint(index);
-    ((Vector3 *)out)->CopyXYZ(src);
+    Vector3 *src = path->GetWaypoint(index);
+    ((Vector3 *)out)->CopyXYZ(&src->x);
     return out;
 }
 
@@ -353,9 +353,9 @@ void MovementPath::HoldAtWaypoint()
     if (p->waypoints.RawFirst() != 0 && (p->waypoints.RawLast() - p->waypoints.RawFirst()) > 0)
     {
         int index = p->nextIndex;
-        float *src = p->GetWaypoint(index);
+        Vector3 *src = p->GetWaypoint(index);
         AlignedVec4 local;
-        ((::Vector3 *)&local)->CopyXYZ(src);
+        ((::Vector3 *)&local)->CopyXYZ(&src->x);
         *(__m128 *)&heldWaypoint = *(__m128 *)&local;
         holdState = 1;
         return;
