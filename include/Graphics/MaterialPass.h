@@ -8,6 +8,7 @@
 #include "Multithreading/SynchSafePointer.h"
 #include <string>
 #include <vector>
+namespace Graphics { struct DeviceStatePair; }
 namespace Renderer { class RenderContext; }
 namespace Graphics { class Batch; }
 
@@ -46,7 +47,7 @@ class MaterialPass : public IMemoryFootprint
     virtual bool vf1C();
 
     Multithreading::SynchSafePointer<MaterialState> *GetStateBlockRef(); // 0x00503950
-    unsigned int *FindStateBlockEntry(int state);                                // 0x00503B50
+    DeviceStatePair *FindStateBlockEntry(int state);                                // 0x00503B50
     void SetStateOverride(void *);                                       // 0x005060B0
     VertexStreamMask *GetVertexStreamMask();                             // 0x00503960
     bool HasVertexStream(int usage);                                     // 0x005039A0

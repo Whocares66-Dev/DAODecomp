@@ -238,7 +238,7 @@ fallback:
 }
 
 // FUNCTION: 0x00503B50
-unsigned int *Graphics::MaterialPass::FindStateBlockEntry(int stateId)
+Graphics::DeviceStatePair *Graphics::MaterialPass::FindStateBlockEntry(int stateId)
 {
     return state.Get()->FindDeviceState(stateId);
 }
@@ -363,7 +363,7 @@ bool Graphics::MaterialPass::Validate()
                 if (*static_cast<ECBase::ECString *>(a->GetName()) == *static_cast<ECBase::ECString *>(b->GetName()))
                     valid = false;
                 if (a->GetType() == 0 && b->GetType() == 0 &&
-                    static_cast<unsigned char>(static_cast<MaterialArtTexture *>(a)->HasSameStage(b)))
+                    static_cast<unsigned char>(static_cast<MaterialArtTexture *>(a)->HasSameStage(static_cast<MaterialArtTexture *>(b))))
                     valid = false;
             }
         }

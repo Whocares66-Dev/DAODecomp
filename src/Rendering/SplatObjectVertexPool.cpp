@@ -208,7 +208,7 @@ float *GraphicsStructures::SplatObjectVertexPool::AllocateSlot(unsigned int *out
         firstSlot = 0;
         nextSlot = usedSlotCount;
     }
-    float *base = sourceVertices + nextSlot * stride;
+    float *base = reinterpret_cast<float *>(sourceVertices + nextSlot * stride);
     unsigned &id = reinterpret_cast<unsigned &>(nextSlotId);
     void *&slot = slotById.entries[id];
     slot = reinterpret_cast<void *>(nextSlot);
