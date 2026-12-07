@@ -3,7 +3,6 @@
 #include <xmmintrin.h>
 #include "ECBase/ECString.h"
 #include "Math/Vector4f.h"
-namespace FMOD { class Event; }
 
 struct PropArgs;
 
@@ -102,7 +101,7 @@ class CContent
                                                                       EclipsePrivate::CContent_FMOD::GetEventProperties */
     virtual bool SetEventProperties(const PropArgs *a);            /* new slot 37, not yet matched, named after
                                                                       EclipsePrivate::CContent_FMOD::SetEventProperties */
-    virtual bool GetGroupName(ECBase::ECString *outName);                      /* new slot 38, not yet matched, named after
+    virtual bool GetGroupName(void *outName);                      /* new slot 38, not yet matched, named after
                                                                       EclipsePrivate::CContent_FMOD::GetGroupName */
     virtual void GetCategoryName(ECBase::ECString &outName) const; /* new slot 39, not yet matched, named after
                                                                       EclipsePrivate::CContent_FMOD::GetCategoryName */
@@ -117,7 +116,7 @@ class CContent
                                                               EclipsePrivate::CContent_FMOD::GetSoundDefIndex */
     virtual bool IsAmbientVO(ECBase::ECString *param);     /* new slot 43, not yet matched, named after
                                                               EclipsePrivate::CContent_FMOD::IsAmbientVO */
-    virtual FMOD::Event * GetEvent();                                /* new slot 44, not yet matched, named after
+    virtual int GetEvent();                                /* new slot 44, not yet matched, named after
                                                               EclipsePrivate::CContent_FMOD::GetEvent */
     CContent();
     float directOcclusion;      // +0x10

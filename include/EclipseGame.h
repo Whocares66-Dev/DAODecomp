@@ -61,7 +61,7 @@ class EclipseGame
     bool IsInputSuspended();                                     // 0x004028A0
     int IsCapturingMovie();                                      // 0x0068CD60
     void PauseWhileChunksPending();                              // 0x00405000
-    Rect *GetClientRect(Rect *out);                              // 0x004027C0
+    void *GetClientRect(void *out);                              // 0x004027C0
     void SetDisplayMode(int width, int height, bool fullscreen); // 0x004027E0
     void SetTextureQuality(int level);                           // 0x00402E30
     void SetCurrentScene(Graphics::ISceneInstance *scene);                           // 0x004028C0

@@ -56,10 +56,10 @@ class CCTrigger : public CCObject
     virtual void OnEnter(bool controlled);                          // slot 121 (Stub::NoOp_4 in the base)
     virtual void OnExit(bool controlled);                           // slot 122 (Stub::NoOp_4 in the base)
 
-    int GetNearestPointOnOutline(void *point, Math::Vector4f *out); // 0x00798DE0
+    int GetNearestPointOnOutline(void *point, void *out); // 0x00798DE0
     void GetBoundingBox(float *minX, float *minY, float *maxX,
                         float *maxY);      // 0x00799010
-    static CCTrigger *__cdecl Create(int type); // 0x0067A690
+    static void *__cdecl Create(int type); // 0x0067A690
     static void __cdecl DefineSaveStruct(Gff4::Template *templ,
                                          void *registry);   // 0x0079B840
     static void __cdecl RegisterSaveStruct(void *registry); // 0x0079BA40

@@ -122,8 +122,8 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     // bases at offsets: CGameObject +0x0, CResARE +0x18, SEffectsHolder +0xCC,
     // SmartData::SmartObject +0xD4
   public:
-    void RemoveCreature(KDCreatureNode *node, CCCreature *creature); // 0x0067B4F0
-    void RemoveFromCreatureTree(CCCreature *creature);               // 0x0067D0F0
+    void RemoveCreature(KDCreatureNode *node, void *creature); // 0x0067B4F0
+    void RemoveFromCreatureTree(void *creature);               // 0x0067D0F0
     void WriteToSave();                                        // 0x00683C80
     void RestoreStateOnObjects();                              // 0x0067C0D0
     void GetReverbPresetAtPoint(float *point,
@@ -153,7 +153,7 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     void AddToStaticObjectList(unsigned int id);           // 0x006823F0
     bool AddWaitingObjects();                              // 0x0067F420
     IKDNode *AllocCreatureTreeNode(int type);              // 0x00685A60
-    void ApplyAreaDataGrade(Resources *param_1);                // 0x0067AFD0
+    void ApplyAreaDataGrade(void *param_1);                // 0x0067AFD0
     int ApplyEffectsAfterLoad();                           // 0x0067AA80
     void ApplyReverbPreset(float fadeTime);                // 0x0067A080
     static KDCreatureBranch *BuildCreatureTreeNode(CCArea *self, KDCreatureList *a, KDCreatureList *b,
@@ -175,7 +175,7 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     virtual void RegisterClass();                // SmartObject slot 2
     DAO_DECLARE_CLASS_INFO_OUT_OF_LINE()         // StaticClassInfo 0x0067A5E0
     // 0x0068C1E0: compiler-generated copy constructor CCArea(const CCArea&)
-    CCObject *CreateObject(int type, const ResRef *templateRef,
+    void *CreateObject(int type, const ResRef *templateRef,
                        const Math::Vector4f *position); // 0x00687830
     CCObject *CreateObjectFromTemplate(int type, const ResRef *templateRef,
                                        const Math::Vector4f *position); // 0x006861F0
@@ -205,8 +205,8 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     // (AddToObjectLists 0x006824AB: the out pointer and the float pushed, ecx =
     // this)
     int FindObjectIndexByX(unsigned int *outIndex, float x);  // 0x0067CD00
-    CCObject *GetCCObjectById(unsigned int objectId);      char *0x0067AE90
-    void *FindNearestNamedEntry(ECBase::ECString *name, float *position); // 0x0067CDD0
+    CCObject *GetCCObjectById(unsigned int objectId);         // 0x0067AE90
+    void *FindNearestNamedEntry(void *name, float *position); // 0x0067CDD0
     int GetAreasOfEffectAffecting(
         const Math::Vector4f &position,
         ECBase::ECDynArray<unsigned int> &outIds); // 0x0073EFE0: outIds is the this of ECDynArray<unsigned
@@ -231,7 +231,7 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     // 0x006898D0, slot 15 0x0067AB40, slot 16 0x0067C070, slot 17 0x00695360)
     unsigned char GetObjectType(); // 0x006898D0
     int CreateVisualForEffect(CGameEffect *effect);
-    int CreateVisual(VisualEffectParams *a0, int a1, int a2, Math::Vector4f * a3, Math::Vector4f * a4);
+    int CreateVisual(VisualEffectParams *a0, int a1, int a2, int a3, int a4);
     virtual void RemoveVfx(int handle, int immediate); // 0x00695360
     TeamMap *GetTeamMapForType(int object_type);       // 0x006863C0
     void HandleEvent(int type, int a2, void *p, int a4,
@@ -259,7 +259,7 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     int IsLocationSafe(Math::Vector4f *param_1, MovementPath *param_2,
                        bool param_3);          // 0x0073DE70
     bool IsSegmentClear(const Math::Vector4f *from, const Math::Vector4f *to); // 0x0067C530
-    bool IsSegmentClearExceptMover(float *from, float *to, void *controller,
+    bool IsSegmentClearExceptMover(void *from, void *to, void *controller,
                                    bool excludeCreatures); // 0x0067CFA0
     bool IsSegmentClearOfCreatures(float x0, float y0, float x1, float y1, void *mover, int limitToStartRadii,
                                    int testPushAside, void *outBlockerId,
@@ -280,7 +280,7 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     void RaiseAreaLoadSpecialEvent(CCPlayer *player, unsigned char saved); // 0x0067F1C0
     bool RaycastAllSegmentWalk(__m128 *a, __m128 *b, __m128 *outA, __m128 *outB,
                                CWalkHitInfo *info); // 0x006851D0
-    int ReadAreaEffectList(unsigned int *areStruct,
+    int ReadAreaEffectList(void *areStruct,
                            Gff4::BlockRef *saveStructPtr); // 0x0067E0D0
     int ReadAreaFields(unsigned *are_gff);                 // 0x00682A70
     int ReadCreatureList(unsigned int *areStruct,
@@ -296,8 +296,8 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
                       Gff4::BlockRef *saveStructPtr); // 0x0067DA40
     int ReadStoreList(unsigned int *tree,
                       Gff4::BlockRef *structRef);              // 0x0067AC00
-    int ReadTriggerList(unsigned int *areStruct, Gff4::BlockRef *saveStructPtr); // 0x00687AC0
-    int ReadWaypointList(unsigned int *areStruct,
+    int ReadTriggerList(void *areStruct, void *saveStructPtr); // 0x00687AC0
+    int ReadWaypointList(void *areStruct,
                          Gff4::BlockRef *saveStructPtr); // 0x0067DE40
     void RebuildCreatureTree();                          // 0x00686C10
     void RebuildReverbPresetList();                      // 0x006866A0
@@ -313,18 +313,18 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     // match DAOAddressLibrary.
     void RestorePreviousActive(); // 0x00707020
     void ResumeAfterCutscene();   // 0x0067CAD0
-    IRoomLayout * RoomAt(const Math::Vector4f *point);      // 0x0067B3A0
+    int RoomAt(const Math::Vector4f *point);      // 0x0067B3A0
     // 0x00687EC0: its first argument is a room (it calls slot 21,
     // IRoomLayout::CanSeeRoom, on it; RoomsSeen passes GetRoomById's result)
     bool RoomsConnectedForSight(IRoomLayout *room, unsigned int roomId);
     void RoomsSeen(ECBase::ECDynArray<int> *param_1);       // 0x006886F0
     void RunAreaEventScript(void *event);                   // 0x0067D6D0
-    void RunEventScript(CScriptEvent *event, ECBase::ECString *script); // 0x0067BFB0
-    void SelectFrameBufferEffects(IRoomLayout *source);            // 0x0067E350
+    void RunEventScript(CScriptEvent *event, void *script); // 0x0067BFB0
+    void SelectFrameBufferEffects(void *source);            // 0x0067E350
     void SetCurrent(bool current);                          // 0x006880E0
     void SetCurrentFrameEffects(bool active);               // 0x0067B1B0
     void SetEventEnabled(int event, int enable);            // 0x00681750
-    void SetFocusObject(IRoomLayout *object);                      // 0x0067F5C0
+    void SetFocusObject(void *object);                      // 0x0067F5C0
     unsigned char SetMusicVolumeStateByTag(const ECBase::ECString &tag,
                                            int state); // 0x0067C2E0
     void SetSceneActive(bool active);                  // 0x0067C3B0
@@ -332,7 +332,7 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     int SpatialQueryNode(IKDNode *node, std::vector<CreatureTreeEntry> *result, RoomMask *roomMask,
                          const Math::Vector4f *center,
                          float radius2); // 0x00685B50
-    std::vector<CreatureTreeEntry> *SpatialQuerySphere(RoomMask * unused,
+    std::vector<CreatureTreeEntry> *SpatialQuerySphere(int unused,
                                                        Math::Sphere *sphere); // 0x00686F70 (reads the radius at
                                                                               // +0x20, passes the center at +0x10)
     void StopVfxByKey(int key);                                               // 0x0067D110
@@ -344,7 +344,7 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     int Update(float dt);                          // 0x0068AF30
     void UpdateLayout();                           // 0x0067B200
     int UpdateTimerAndEffects();                   // 0x0067A050
-    void UpdateTriggersAtListener(float *position); // 0x00682020
+    void UpdateTriggersAtListener(void *position); // 0x00682020
     void VisitCreatures_NoOp();                    // 0x0073D710
     int WalkLine(const Vector3 &start, const Vector3 &end, const float &width, float height,
                  CWalkHitInfo *collision); // 0x00685920
@@ -487,7 +487,7 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     float mapPixelsX;                                                   // +0x578
     float mapPixelsY;                                                   // +0x57C
     Resources resources;                                                // +0x580
-    IKDNode *creatureTree;                                                 // +0x584
+    void *creatureTree;                                                 // +0x584
     ECBase::ECDynArray<IKDNode *> treeLeavesByY;       // +0x588 (one element type with nodePools: default 0x00C34D34)
     ECBase::ECDynArray<IKDNode *> treeLeavesByX;       // +0x598
     ECBase::ECDynArray<CreatureTreeEntry> queryResult; // +0x5A8

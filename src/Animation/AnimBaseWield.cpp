@@ -428,9 +428,9 @@ void AnimBaseWield::SetColorAlpha(float a)
 }
 
 // FUNCTION: 0x00A670D0
-void AnimBaseWield::SetColor(float *colour)
+void AnimBaseWield::SetColor(void *colour)
 {
-    if (Math::VectorUA4f::NotEquals4(colour, &color.x))
+    if (Math::VectorUA4f::NotEquals4(static_cast<float *>(colour), &color.x))
     {
         AnimModelLods **p = weaponLods;
         int n = 2;

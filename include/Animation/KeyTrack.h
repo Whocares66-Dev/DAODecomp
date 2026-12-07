@@ -3,9 +3,6 @@
 #include <string.h>
 #include <stdlib.h>
 #include <xmmintrin.h>
-namespace Math { struct Float4; }
-namespace Math { class Vector4f; }
-class Quaternion;
 
 namespace Animation
 {
@@ -30,47 +27,47 @@ class Animation
     };
     // The controller routines use the neutral value at +0 and the output pointer
     // at +0x10.
-    float AccumulateOverrideVector3(void *out, char *entries, unsigned int count, char *tracks,
+    float AccumulateOverrideVector3(void *out, void *entries, unsigned int count, void *tracks,
                                     unsigned int base); // 0x00543FC0
-    void ApplyAdditiveVector3(Math::Vector4f *out, void *entries, unsigned int count, void *tracks,
+    void ApplyAdditiveVector3(void *out, void *entries, unsigned int count, void *tracks,
                               unsigned int base);                                                       // 0x00544090
     void BlendTreeVector3(void *out, void *nodes, unsigned int count, void *tracks, unsigned int base); // 0x00544140
-    float AccumulateOverrideFloat(float *out, void *entries, unsigned int count, char *tracks,
+    float AccumulateOverrideFloat(float *out, void *entries, unsigned int count, void *tracks,
                                   unsigned int trackBase); // 0x005442B0
-    void ApplyAdditiveFloat(float *out, void *entries, unsigned int count, void *tracks,
+    void ApplyAdditiveFloat(void *out, void *entries, unsigned int count, void *tracks,
                             unsigned int base); // 0x00544370
     void BlendTreeFloat(float *out, void *nodes, unsigned int count, void *tracks,
                         unsigned int trackBase); // 0x00544410
-    void UpdateVectorController(void *p1, unsigned int p2, char *p3, unsigned int p4, void *p5, unsigned int p6,
-                                char *p7, unsigned int p8, int p9, int p10,
+    void UpdateVectorController(void *p1, unsigned int p2, void *p3, unsigned int p4, void *p5, unsigned int p6,
+                                void *p7, unsigned int p8, int p9, int p10,
                                 unsigned int p11); // 0x00544E20
     void UpdateFloatController(void *p1, unsigned int p2, void *p3, unsigned int p4, void *p5, unsigned int p6,
-                               char *p7, unsigned int p8, int p9, int p10,
+                               void *p7, unsigned int p8, int p9, int p10,
                                unsigned int p11); // 0x00544F30
     // 0x008110F0: ecx unread, but ApplyAdditiveVector3 keeps this for the call
-    void AddScaledVector3(Math::Vector4f *dest, Math::Vector4f *vec, float scale);
+    void AddScaledVector3(void *dest, void *vec, float scale);
     // The track samplers run with a KeyTrack as this.
     float SampleFloatTrack(unsigned int time, unsigned short *cache, void *entry);              // 0x00811330
     void *SampleVector3Track(void *out, unsigned int time, unsigned short *cache, void *entry); // 0x00811A60
     void *SampleVector4Track(void *out, unsigned int time, unsigned short *cache, void *entry); // 0x00811B20
     bool AnyTrackHasKey(void *base, unsigned int count, int stride,
                         int start); // 0x00544270
-    float BlendRotations(float *outValue, char *entries, unsigned int count, char *tracks,
+    float BlendRotations(void *outValue, void *entries, unsigned int count, void *tracks,
                          unsigned int trackBase); // 0x00544510
     void ApplyAdditiveRotation(void *output, void *entries, unsigned int count, void *tracks,
                                unsigned int base); // 0x00544620
-    void BlendTreeRotation(Math::Float4 *output, void *entries, unsigned int count, void *tracks,
+    void BlendTreeRotation(void *output, void *entries, unsigned int count, void *tracks,
                            unsigned int base); // 0x00544700
-    float AccumulateOverrideVector4(void *outQuat, char *layers, unsigned int count, void *tracks,
+    float AccumulateOverrideVector4(void *outQuat, void *layers, unsigned int count, void *tracks,
                                     unsigned int base); // 0x005448C0
-    void ApplyAdditiveVector4(void *out, void *entries, unsigned int count, char *tracks,
+    void ApplyAdditiveVector4(void *out, void *entries, unsigned int count, void *tracks,
                               unsigned int base);                                                       // 0x005449D0
     void BlendTreeVector4(void *out, void *nodes, unsigned int count, void *tracks, unsigned int base); // 0x00544AB0
-    void UpdateRotationController(void *p1, unsigned int p2, char *p3, unsigned int p4, void *p5, unsigned int p6,
-                                  char *p7, unsigned int p8, int p9, int p10,
+    void UpdateRotationController(void *p1, unsigned int p2, void *p3, unsigned int p4, void *p5, unsigned int p6,
+                                  void *p7, unsigned int p8, int p9, int p10,
                                   unsigned int p11); // 0x00545020
-    void UpdateVector4Controller(void *p1, unsigned int p2, char *p3, unsigned int p4, void *p5, unsigned int p6,
-                                 char *p7, unsigned int p8, int p9, int p10,
+    void UpdateVector4Controller(void *p1, unsigned int p2, void *p3, unsigned int p4, void *p5, unsigned int p6,
+                                 void *p7, unsigned int p8, int p9, int p10,
                                  unsigned int p11); // 0x00545170
     void AccumulateWeightedFloat(float *accum, float *value, float *totalWeight,
                                  float weight);                // 0x00810E30
@@ -78,12 +75,12 @@ class Animation
     float *GetNeutralFloat();                                  // 0x00810E90
     void AccumulateWeightedVector4(void *accum, void *sample, float *totalWeight,
                                    float weight);              // 0x00810F40
-    void AddScaledVector4(void *dest, Math::Vector4f *vec, float scale); // 0x00810FE0
+    void AddScaledVector4(void *dest, void *vec, float scale); // 0x00810FE0
     void AccumulateWeightedVector3(void *accum, void *sample, float *totalWeight,
                                    float weight); // 0x00811030
     void *AccumulateWeightedRotation(void *accum, void *quat, float *totalWeight,
                                      float weight); // 0x00811130
-    void ComposeAdditiveRotation(void *dest, Quaternion *quat,
+    void ComposeAdditiveRotation(void *dest, void *quat,
                                  float weight); // 0x008111E0
     float *GetNeutralVector3();                 // 0x00811270
     float *GetNeutralVector4();                 // 0x008112A0

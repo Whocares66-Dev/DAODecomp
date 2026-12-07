@@ -12,7 +12,7 @@ class AABB : public CollisionObject
 {
   public:
     virtual bool vf0C(void *a, void *b, void *c);
-    virtual bool IntersectSegment(float *from, void *to, void *hit, char *params, void *p5);
+    virtual bool IntersectSegment(void *from, void *to, void *hit, void *params, void *p5);
 
     Vector4f min;
     Vector4f max;
@@ -23,14 +23,14 @@ class AABB : public CollisionObject
     }
 
     AABB();
-    AABB(float *points, unsigned int count) throw();
+    AABB(void *points, unsigned int count) throw();
     AABB &operator=(const AABB &source);
     void UpdateCenter();
     float DistanceSquared(const Vector4f *p);
     void Merge(float *min3, float *max3);
     void GetCenter(void *out);
     static float s_infinity;
-    void SetFromPoints(char *points, unsigned int stride, unsigned int count);
+    void SetFromPoints(void *points, unsigned int stride, unsigned int count);
 };
 } // namespace Math
 

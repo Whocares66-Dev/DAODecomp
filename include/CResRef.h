@@ -81,8 +81,8 @@ class CResRef
     // +0x14, capacity +0x18 and buffer +4, lowers up to 0x20 characters into
     // this, returns a copy of this by value.
     CResRef SetFromWString(const ECBase::ECString &name);
-    int EqualsWString(ECBase::ECString *wstring);    // 0x00A2A2D0
-    int NotEqualsWString(ECBase::ECString *wstring); // 0x00A2A3D0
+    int EqualsWString(void *wstring);    // 0x00A2A2D0
+    int NotEqualsWString(void *wstring); // 0x00A2A3D0
 };
 
 #pragma pack(pop)
