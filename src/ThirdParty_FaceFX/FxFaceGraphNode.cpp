@@ -219,15 +219,10 @@ template <> void FxArray<FxFaceGraphNodeUserProperty>::PushBack(const FxFaceGrap
         unsigned i = replacement.count;
         CopyGraphNodeProperty(storage + i, value);
 
-        FxFaceGraphNodeUserProperty *oldData = data;
-        static_cast<FxFaceGraphNodeUserProperty *volatile &>(data) = storage;
-        static_cast<FxFaceGraphNodeUserProperty *volatile &>(replacement.data) = oldData;
-        unsigned oldCapacity = capacity;
-        static_cast<volatile unsigned &>(capacity) = length;
-        static_cast<volatile unsigned &>(replacement.capacity) = oldCapacity;
-        unsigned oldCount = count;
-        count = i + 1;
-        replacement.count = oldCount;
+        ++replacement.count;
+        FxSwap(data, replacement.data);
+        FxSwap(capacity, replacement.capacity);
+        FxSwap(count, replacement.count);
     }
     else
     {
