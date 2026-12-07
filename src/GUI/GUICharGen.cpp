@@ -2262,9 +2262,6 @@ GUI::GUICharGen::GUICharGen(const GUICharGen &other)
 
 typedef GUI::GUIPaperdoll::SliderEntry AppearanceSliderEntry;
 
-template __declspec(noinline) std::vector<GUI::AppearanceSlider<float> *>::iterator std::vector<
-    GUI::AppearanceSlider<float> *>::insert(iterator, GUI::AppearanceSlider<float> *const &);
-
 namespace GUI
 {
 namespace AddAppearanceSlider
