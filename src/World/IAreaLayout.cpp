@@ -352,7 +352,7 @@ void EC::ChunkManager::ReadTreeControllers(Gff4::StructReader *reader)
                     // The element reader reuses the view's slot (a StructReader has constructors, so it cannot join the union).
                     Gff4::StructReader *element = reinterpret_cast<Gff4::StructReader *>(&work.storage);
                     (work.list.*read)(element, i);
-                    Gff4::Field *field = element->GetTemplateView(reinterpret_cast<Gff4::TemplateView *>(&work.out))->FindFieldById(0xd19);
+                    Gff4::Field *field = element->GetTemplateView((Gff4::TemplateView *)&work.out)->FindFieldById(0xd19);
                     const wchar_t *name = element->ReadStringPtr(field, &empty);
                     arr80[offset].Assign(name);
                     ++offset;
@@ -376,11 +376,12 @@ void EC::ChunkManager::ReadTreeControllers(Gff4::StructReader *reader)
 // Reuse aligned storage across the vector and view phases.
 struct __declspec(align(16)) AtmosphereReadWorkspace
 {
-    union Slot {
-        struct Quad
-        {
-            float x, y, z, w;
-        } f;
+    typedef struct
+    {
+        float x, y, z, w;
+    } Quad;
+    union {
+        Quad f;
         Gff4::TemplateView view;
     } a, b;
     Gff4::TemplateView view;
@@ -417,8 +418,8 @@ void EC::ChunkManager::ReadAtmosphere(Gff4::StructReader *gff)
         zero = 0.0f;
         liveAtmosphere.m48 =
             (field = reader.GetTemplateView(&work.b.view)->FindFieldById(0x57fe), reader.ReadFloat(field, &zero));
-        AtmosphereReadWorkspace::Slot::Quad &a = work.a.f;
-        AtmosphereReadWorkspace::Slot::Quad &b = work.b.f;
+        AtmosphereReadWorkspace::Quad &a = work.a.f;
+        AtmosphereReadWorkspace::Quad &b = work.b.f;
         if (reader.GetTemplateView(&work.b.view)->FindFieldById(0x57f7))
         {
             a.x = 0;
@@ -440,8 +441,8 @@ void EC::ChunkManager::ReadAtmosphere(Gff4::StructReader *gff)
             liveAtmosphere.m4c = 1.0f;
         if (reader.GetTemplateView(&work.view)->FindFieldById(0x5801))
         {
-            AtmosphereReadWorkspace::Slot::Quad &a = work.b.f;
-            AtmosphereReadWorkspace::Slot::Quad &b = work.a.f;
+            AtmosphereReadWorkspace::Quad &a = work.b.f;
+            AtmosphereReadWorkspace::Quad &b = work.a.f;
             a.x = 0;
             a.y = 0;
             a.z = 0;
@@ -517,7 +518,7 @@ void EC::ChunkManager::ReadAtmosphere(Gff4::StructReader *gff)
     }
     if (needsFallbackColor)
     {
-        AtmosphereReadWorkspace::Slot::Quad &color = work.b.f;
+        AtmosphereReadWorkspace::Quad &color = work.b.f;
         struct
         {
             float x, y, z, w;
@@ -545,8 +546,8 @@ void EC::ChunkManager::ReadAtmosphere(Gff4::StructReader *gff)
     field = gff->GetTemplateView(&work.view)->FindFieldById(0x5848);
     if (field)
     {
-        AtmosphereReadWorkspace::Slot::Quad &a = work.b.f;
-        AtmosphereReadWorkspace::Slot::Quad &b = work.a.f;
+        AtmosphereReadWorkspace::Quad &a = work.b.f;
+        AtmosphereReadWorkspace::Quad &b = work.a.f;
         Gff4::StructReader reader = gff->GetStructField(field);
         zero = 0.0f;
         liveAtmosphere.m54 =
