@@ -5,8 +5,8 @@
 
 struct PooledListNode
 {
-    void *unk0;
-    void *unk4;
+    void *first;
+    void *second;
     void *owner;
 };
 

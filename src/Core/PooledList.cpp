@@ -252,8 +252,8 @@ void *PooledListNodePool::AllocateNode()
     if (p != 0)
     {
         p->owner = 0;
-        p->unk4 = 0;
-        p->unk0 = 0;
+        p->second = 0;
+        p->first = 0;
     }
     return p;
 }
