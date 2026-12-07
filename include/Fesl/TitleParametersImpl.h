@@ -20,7 +20,6 @@
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
-namespace Fesl { class FrameworkParameters; }
 
 namespace Fesl
 {
@@ -34,16 +33,16 @@ class TitleParametersImpl : public TitleParameters
     {
         return &titleInfo;
     }
-    virtual const Fesl::TitleInfoImpl *GetTitleInfo() const // slot 1, 0x006EF100 (returns +0x004)
+    virtual const void *GetTitleInfo() const // slot 1, 0x006EF100 (returns +0x004)
     {
         return &titleInfo;
     }
-    virtual Fesl::ServerInfoImpl *GetServerInfo();            // slot 2, 0x004298D0 (returns +0x088)
+    virtual void *GetServerInfo();            // slot 2, 0x004298D0 (returns +0x088)
     virtual const void *GetServerInfo() const // slot 3, 0x004298D0 (returns +0x088)
     {
         return &serverInfo;
     }
-    virtual Fesl::FrameworkParameters *GetFrameworkParameters();            // slot 4, 0x004298E0 (returns +0x1A4)
+    virtual void *GetFrameworkParameters();            // slot 4, 0x004298E0 (returns +0x1A4)
     virtual const void *GetFrameworkParameters() const // slot 5, 0x004298E0 (returns +0x1A4)
     {
         return &frameworkParameters;
