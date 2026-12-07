@@ -1286,7 +1286,7 @@ void *CNetLayer::GetLocalHostAddressString()
 }
 
 // FUNCTION: 0x00A345E0
-int *CNetLayer::GetUdpSocket()
+unsigned int CNetLayer::GetUdpSocket()
 {
     return internal->GetUdpSocket();
 }
@@ -1339,7 +1339,7 @@ void CNetLayer::StampFrameChecksum(void *packet, unsigned int length)
     if (length >= DAT_00B58E10)
     {
         unsigned int skip = DAT_00B58E14;
-        unsigned int crc = ComputeCrc32((char *)packet + skip, length - skip);
+        unsigned int crc = ComputeCrc32((unsigned char *)packet + skip, length - skip);
         unsigned short v = (unsigned short)crc;
         ((unsigned char *)packet)[1] = (unsigned char)(v >> 8);
         ((unsigned char *)packet)[2] = (unsigned char)v;
@@ -1351,7 +1351,7 @@ int CNetLayer::VerifyFrameChecksum(void *packet, unsigned int length)
 {
     if (length < DAT_00B58E10)
         return 0;
-    unsigned int crc = ComputeCrc32((char *)packet + DAT_00B58E14, length - DAT_00B58E14);
+    unsigned int crc = ComputeCrc32((unsigned char *)packet + DAT_00B58E14, length - DAT_00B58E14);
     unsigned short stored = (unsigned short)(((unsigned char *)packet)[1] * 0x100 + ((unsigned char *)packet)[2]);
     if (stored == (unsigned short)crc && *(char *)packet == 'R')
         return 1;

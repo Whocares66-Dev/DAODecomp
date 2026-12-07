@@ -68,7 +68,7 @@ CNetLayerBufferPage::CNetLayerBufferPage()
         ++p;
         --n;
     } while (n != 0);
-    buffers = ::operator new(DAT_00B58E08 << 6);
+    buffers = static_cast<char *>(::operator new(DAT_00B58E08 << 6));
 }
 
 // From src/Network/0x00A42F50_CNetLayerBufferPage_CNetLayerBufferPage.cpp
