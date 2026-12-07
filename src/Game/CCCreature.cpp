@@ -5189,9 +5189,9 @@ void CCCreature::OnAnimEventDeathblowDamage(AnimEvent *event)
 
 // From src/Game/0x006A6400_CCCreature_FindAbilityItem.cpp
 // FUNCTION: 0x006A6400
-void *CCCreature::FindAbilityItem(int abilityId, ECBase::ECString *tag, bool allowAny)
+CCItem *CCCreature::FindAbilityItem(int abilityId, ECBase::ECString *tag, bool allowAny)
 {
-    void *fallback = 0;
+    CCItem *fallback = 0;
     ItemLocation *loc = inventory.Get()->backpack.Get();
     unsigned int count = loc->ItemLocation::GetItemCount();
     for (unsigned int i = 0; i < count; ++i)

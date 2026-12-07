@@ -376,7 +376,7 @@ class CCCreature : public CCObject, public ItemPossessor
     bool EventStringHasPlayHit(void *event);                      // 0x0069E720
     Vector3 *EyesLocal(Vector3 *out);                             // 0x006A1BF0
     void FillCastRecordFromEffect(CDataArrays *effect);           // 0x006A3B90
-    void *FindAbilityItem(int abilityId, ECBase::ECString *tag,
+    CCItem *FindAbilityItem(int abilityId, ECBase::ECString *tag,
                           bool allowAny);                      // 0x006A6400
     Physics::PhysicsActor *FindCoarseSelectionActor();         // 0x006A19E0 (returns
                                                                // PhysicsObject::FindActorByName, slot 25, of the
