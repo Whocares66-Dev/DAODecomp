@@ -283,49 +283,10 @@ bool VfxManager::DetonateEmitter(void *event)
 }
 
 // From src/Rendering/0x0079D880_CCVisualEffectPool_Release.cpp
-// FUNCTION: 0x0079D880
-template <> void ChunkPool<CCVisualEffect>::Release(CCVisualEffect **effectSlot)
-{
-    unsigned int idx;
-    Multithreading::ScopedLock lock(&mutex, false);
-    lock.Lock(-1);
-    idx = records.IndexOf(*effectSlot);
-    if (idx == 0xffffffff)
-        return;
-    if (idx >= usedCount)
-        return;
-    CCVisualEffect **slot = effectSlot;
-    (*slot)->~CCVisualEffect();
-    usedCount = usedCount - 1;
-    records[idx] = records[usedCount];
-    records[usedCount] = *slot;
-    *slot = 0;
-}
+// FUNCTION: 0x0079D880 ChunkPool<CCVisualEffect>::Release
 
 // From src/Rendering/0x0079D9A0_CCVisualEffectPool_ReleaseAll.cpp
-// FUNCTION: 0x0079D9A0
-template <> void ChunkPool<CCVisualEffect>::ReleaseAll()
-{
-    unsigned int i = 0;
-    if (usedCount > 0)
-    {
-        do
-        {
-            CCVisualEffect **ref;
-            if (i < records.Count())
-            {
-                ref = records.RawFirst() + i;
-            }
-            else
-            {
-                ref = &ECBase::ECDynArray<CCVisualEffect *>::s_default;
-            }
-            Release(ref);
-            ++i;
-        } while (i < usedCount);
-    }
-    usedCount = 0;
-}
+// FUNCTION: 0x0079D9A0 ChunkPool<CCVisualEffect>::ReleaseAll
 
 // FUNCTION: 0x0079D9F0
 void VfxManager::FinishPlacement(void **effectHolder, unsigned int ownerId, bool loaded, void *crustTarget)
@@ -372,15 +333,7 @@ remove:
 }
 
 // From src/Rendering/0x0079DAE0_CCVisualEffectPool_CCVisualEffectPool.cpp
-// FUNCTION: 0x0079DAE0
-template <> ChunkPool<CCVisualEffect>::~ChunkPool()
-{
-    ReleaseAll();
-    for (unsigned int i = 0; i < chunks.size(); ++i)
-    {
-        ::operator delete(chunks[i]);
-    }
-}
+// FUNCTION: 0x0079DAE0 ChunkPool<CCVisualEffect>::~ChunkPool
 
 // FUNCTION: 0x0079DB90
 void VfxManager::LoadAndPlace(void **effectHolder, VisualEffectParams *descriptor, void *crustTarget, float size)
@@ -516,54 +469,10 @@ void VfxManager::DestroyAllEffects()
 // FUNCTION: 0x0079E110 ECBase::ECDynArray<VfxManager::KeptEffect>::Clear
 
 // From src/Rendering/0x0079E1F0_CCVisualEffectPool_Grow.cpp
-// FUNCTION: 0x0079E1F0
-template <> bool ChunkPool<CCVisualEffect>::Grow(unsigned int n)
-{
-    if (n <= 1)
-        n = 1;
-    CCVisualEffect *p = (CCVisualEffect *)::operator new(n * sizeof(CCVisualEffect));
-    if (!p)
-        return false;
-    chunks.push_back(p);
-    unsigned int used = records.size();
-    records.resize(used + n);
-    for (unsigned int i = 0; i < n; ++i, ++p)
-        records[used + i] = p;
-    return true;
-}
+// FUNCTION: 0x0079E1F0 ChunkPool<CCVisualEffect>::Grow
 
 // From src/Rendering/0x0079E2B0_CCVisualEffectPool_Acquire.cpp
-// FUNCTION: 0x0079E2B0
-template <> CCVisualEffect *ChunkPool<CCVisualEffect>::Acquire()
-{
-    CCVisualEffect *result = 0;
-    Multithreading::ScopedLock lock(&mutex, false);
-    if (lock.Lock(-1))
-    {
-        unsigned int count = records.size();
-        unsigned int idx = usedCount;
-        if (idx < count)
-        {
-            usedCount = idx + 1;
-            result = records[idx];
-        }
-        else
-        {
-            if (count <= 1)
-            {
-                count = 1;
-            }
-            if (Grow(count))
-            {
-                idx = usedCount;
-                usedCount = idx + 1;
-                result = *(CCVisualEffect **)records.At(idx);
-            }
-        }
-        lock.Unlock();
-    }
-    return result;
-}
+// FUNCTION: 0x0079E2B0 ChunkPool<CCVisualEffect>::Acquire
 
 // FUNCTION: 0x0079E3A0
 bool VfxManager::DestroyEffectIfFinished(void *message)
@@ -665,12 +574,7 @@ void VfxManager::MoveAttachedEffects(GraphicsStructures::Object *fromObject, Gra
 }
 
 // From src/Rendering/0x0079E6A0_CCVisualEffectPool_CCVisualEffectPool.cpp
-// FUNCTION: 0x0079E6A0
-template <> ChunkPool<CCVisualEffect>::ChunkPool(unsigned int n) : chunks(0), records(0), usedCount(0), mutex(false, 0)
-{
-    if (n > 0)
-        Grow(n);
-}
+// FUNCTION: 0x0079E6A0 ChunkPool<CCVisualEffect>::ChunkPool
 
 // From src/Rendering/0x0079E730_CCVisualEffectPool_NewEffect.cpp
 // FUNCTION: 0x0079E730

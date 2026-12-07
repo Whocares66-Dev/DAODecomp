@@ -494,6 +494,7 @@ Multithreading::SynchSafePointer<Morph> CreateWithRenderDevice(ECBase::ECString 
 }
 
 template __declspec(noinline) void std::vector<ECBase::ECString>::resize(size_type count);
+template __declspec(noinline) void std::vector<ChunkRecord8 *>::resize(size_type);
 
 template __declspec(noinline) void std::vector<TintBlock>::push_back(const TintBlock &value);
 
@@ -9034,28 +9035,7 @@ void CCItem::ReleaseReservation(unsigned int creatureId)
     reservations.RemoveValue(creatureId);
 }
 
-static inline ChunkRecord8 **ChunkPoolRecordAt(ECBase::ECDynArray<ChunkRecord8 *> &records, unsigned int i)
-{
-    if (i < records.InlineSize())
-        return &records.CheckedAt(i);
-    return &ECBase::ECDynArray<ChunkRecord8 *>::s_default;
-}
-
-// FUNCTION: 0x006AEC30
-template <> void ChunkPool<ChunkRecord8>::Release(ChunkRecord8 **value)
-{
-    Multithreading::ScopedLock lock(&mutex, false);
-    lock.Lock(-1);
-    unsigned int idx = records.IndexOf(*value);
-    if (idx == (unsigned int)-1)
-        return;
-    if (idx >= usedCount)
-        return;
-    --usedCount;
-    *ChunkPoolRecordAt(records, idx) = *ChunkPoolRecordAt(records, usedCount);
-    *ChunkPoolRecordAt(records, usedCount) = *value;
-    *value = 0;
-}
+// FUNCTION: 0x006AEC30 ChunkPool<ChunkRecord8>::Release
 
 // FUNCTION: 0x006AED50 SmartData::Attribute<ECBase::ECDynArray<CCreatureAttribute *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 
@@ -9145,20 +9125,7 @@ template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<EffectGUIInfo
 }
 } // namespace SmartData
 
-// FUNCTION: 0x006AF390
-template <> void ChunkPool<ChunkRecord8>::ReleaseAll()
-{
-    unsigned int i = 0;
-    if (usedCount > 0)
-    {
-        do
-        {
-            Release(ChunkPoolRecordAt(records, i));
-            ++i;
-        } while (i < usedCount);
-    }
-    usedCount = 0;
-}
+// FUNCTION: 0x006AF390 ChunkPool<ChunkRecord8>::ReleaseAll
 
 // 0x007572D0 CCItem::ReadFields left standalone: address library misnames
 // 0x00756510 as std::vector::ReserveIfLarger.
@@ -9299,15 +9266,7 @@ bool CCCreature::CanEquipItemInSlot(CCItem *item, int slot, unsigned char *reaso
     return false;
 }
 
-// FUNCTION: 0x006AF790
-template <> inline __declspec(noinline) ChunkPool<ChunkRecord8>::~ChunkPool()
-{
-    ReleaseAll();
-    for (unsigned int i = 0; i < chunks.size(); ++i)
-    {
-        ::operator delete(chunks[i]);
-    }
-}
+// FUNCTION: 0x006AF790 ChunkPool<ChunkRecord8>::~ChunkPool
 
 // FUNCTION: 0x006AFA40
 unsigned char CCCreature::RaiseProjectileLaunched(void *eventRecord)
@@ -10456,24 +10415,7 @@ template __declspec(noinline) std::pair<CCCreature::SoundSetMap::iterator, bool>
 
 // FUNCTION: 0x006B3F80 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Set
 
-// FUNCTION: 0x006B3FC0
-template <> bool ChunkPool<ChunkRecord8>::Grow(unsigned int count)
-{
-    unsigned int n = count > 1 ? count : 1;
-    char *chunk = (char *)::operator new(n * sizeof(ChunkRecord8));
-    if (chunk == 0)
-    {
-        return false;
-    }
-    chunks.push_back((void *)chunk);
-    unsigned int used = records.size();
-    records.Resize(used + n);
-    for (unsigned int i = 0; i < n; ++i, chunk = (char *)chunk + sizeof(ChunkRecord8))
-    {
-        records[used + i] = (ChunkRecord8 *)chunk;
-    }
-    return true;
-}
+// FUNCTION: 0x006B3FC0 ChunkPool<ChunkRecord8>::Grow
 
 // FUNCTION: 0x006B4070
 void CCCreature::InitMembers()

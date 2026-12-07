@@ -49,136 +49,19 @@ template <> inline ECBase::ECDynArray<void *>::~ECDynArray()
 {
 }
 
-// FUNCTION: 0x00849C50 ECBase::ECDynArray<TexManager::TextureLoadTask *>::operator[]
-template __declspec(noinline) TexManager::TextureLoadTask *const &ECBase::ECDynArray<
-    TexManager::TextureLoadTask *>::operator[](unsigned int) const;
+// FUNCTION: 0x00849C50 ECBase::ECDynArray<TexManager::TextureLoadTask *>::At
 
-// FUNCTION: 0x00849C80
-template <> void ChunkPool<TexManager::TextureLoadTask>::Release(TexManager::TextureLoadTask **ptr)
-{
-    Multithreading::ScopedLock lock(&mutex, false);
-    lock.Lock(-1);
-    unsigned int idx = records.IndexOf(*ptr);
-    if (idx == 0xffffffff)
-    {
-        return;
-    }
-    if (idx >= usedCount)
-    {
-        return;
-    }
-    (*ptr)->~TextureLoadTask();
-    usedCount = usedCount - 1;
-    records[idx] = records[usedCount];
-    records[usedCount] = *ptr;
-    *ptr = 0;
-}
+// FUNCTION: 0x00849C80 ChunkPool<TexManager::TextureLoadTask>::Release
 
-// FUNCTION: 0x00849DA0
-template <> void ChunkPool<TexManager::TextureLoadTask>::ReleaseAll()
-{
-    for (unsigned int i = 0; i < usedCount; ++i)
-    {
-        TexManager::TextureLoadTask **ptr = &records[i];
-        Release(ptr);
-    }
-    usedCount = 0;
-}
+// FUNCTION: 0x00849DA0 ChunkPool<TexManager::TextureLoadTask>::ReleaseAll
 
-// FUNCTION: 0x00849DF0
-template <> ChunkPool<TexManager::TextureLoadTask>::~ChunkPool()
-{
-    ReleaseAll();
-    for (unsigned int i = 0; i < chunks.size(); ++i)
-    {
-        ::operator delete(chunks[i]);
-    }
-}
+// FUNCTION: 0x00849DF0 ChunkPool<TexManager::TextureLoadTask>::~ChunkPool
 
-// FUNCTION: 0x0084A4D0
-template <> bool ChunkPool<TexManager::TextureLoadTask>::Grow(unsigned int count)
-{
-    unsigned n = count;
-    if (count <= 1)
-        n = 1;
-    TexManager::TextureLoadTask *block =
-        static_cast<TexManager::TextureLoadTask *>(::operator new(n * sizeof(TexManager::TextureLoadTask)));
-    if (!block)
-        return false;
-    void *&chunk = reinterpret_cast<void *&>(count);
-    chunk = block;
-    chunks.push_back(chunk);
-    ECBase::ECDynArray<TexManager::TextureLoadTask *> &list = records;
-    unsigned idx = list.InlineSize();
-    list.resize(idx + n);
-    if (n > 0)
-    {
-        count = idx * sizeof(TexManager::TextureLoadTask *);
-        do
-        {
-            TexManager::TextureLoadTask **slot;
-            if (list.RawFirst() == 0 || idx >= list.InlineSize())
-            {
-                slot = &ECBase::ECDynArray<TexManager::TextureLoadTask *>::s_default;
-            }
-            else
-            {
-                slot = list.RawFirst();
-                _ReadWriteBarrier();
-                slot = reinterpret_cast<TexManager::TextureLoadTask **>(reinterpret_cast<char *>(slot) + count);
-            }
-            _ReadWriteBarrier();
-            count += sizeof(TexManager::TextureLoadTask *);
-            *slot = block;
-            ++idx;
-            ++block;
-            --n;
-        } while (n != 0);
-    }
-    return true;
-}
+// FUNCTION: 0x0084A4D0 ChunkPool<TexManager::TextureLoadTask>::Grow
 
-// FUNCTION: 0x0084A580
-template <> TexManager::TextureLoadTask *ChunkPool<TexManager::TextureLoadTask>::Acquire()
-{
-    TexManager::TextureLoadTask *result = 0;
-    Multithreading::ScopedLock lock(&mutex, false);
-    if (lock.Lock(-1))
-    {
-        unsigned int count = records.size();
-        unsigned int idx = usedCount;
-        if (idx < count)
-        {
-            usedCount = idx + 1;
-            result = records[idx];
-        }
-        else
-        {
-            if (count <= 1)
-            {
-                count = 1;
-            }
-            if (Grow(count))
-            {
-                idx = usedCount;
-                usedCount = idx + 1;
-                const ECBase::ECDynArray<TexManager::TextureLoadTask *> &tasks = records;
-                result = tasks[idx];
-            }
-        }
-        lock.Unlock();
-    }
-    return result;
-}
+// FUNCTION: 0x0084A580 ChunkPool<TexManager::TextureLoadTask>::Acquire
 
-// FUNCTION: 0x0084A740
-template <> ChunkPool<TexManager::TextureLoadTask>::ChunkPool(unsigned int initialCount) : usedCount(0), mutex(false, 0)
-{
-    if (initialCount > 0)
-    {
-        Grow(initialCount);
-    }
-}
+// FUNCTION: 0x0084A740 ChunkPool<TexManager::TextureLoadTask>::ChunkPool
 
 // PendingLoads' base constructor, folded with the other pointer-sized maps' constructors.
 // FUNCTION: 0x0084A7D0

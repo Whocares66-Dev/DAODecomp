@@ -8,14 +8,6 @@
 #include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
 
-// The 8-byte pool constructor is inlined into LockedQueue's constructor.
-template <>
-__forceinline ChunkPool<ChunkRecord8>::ChunkPool(unsigned int count)
-    : chunks(0), records(0), usedCount(0), mutex(false, 0)
-{
-    if (count > 0)
-        Grow(count);
-}
 #include "Resources.h"
 #include "ECBase/ECHashParams.h"
 #include "SmartData/IndexedPointerMemberLookup.h"
