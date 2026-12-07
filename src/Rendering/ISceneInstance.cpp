@@ -492,8 +492,8 @@ bool Graphics::ISceneInstance::IsPhysicsSimulationEnabled()
 // FUNCTION: 0x00537E20
 void Graphics::ISceneInstance::DrawScene()
 {
-    void *node = this->GetCamera();
-    void *camera = Renderer::ResolveCamera(node);
+    Graphics::ICamera *node = this->GetCamera();
+    Graphics::ICamera *camera = Renderer::ResolveCamera(node);
     unsigned char saved = MaterialStateManager::Get()->forceSeparateAlphaBlend;
     SetState(this->forceSeparateAlphaBlend);
     this->umbraScene->ResolveVisibilityAndDraw(camera);
@@ -1186,8 +1186,8 @@ void Graphics::ISceneInstance::OnObjectRemoved(Graphics::IBaseObject *objectInte
         emitterManager->RemoveObject(pvVar1);
         return;
     }
-    char *object = objectInterface ? (char *)objectInterface - 8 : 0;
-    void *renderable = object ? object + 4 : 0;
+    void *object = objectInterface ? (char *)objectInterface - 8 : 0;
+    void *renderable = object ? (char *)object + 4 : 0;
     reinterpret_cast<ECBase::ECDynArray<void *> &>(pendingObjects).RemoveValue(renderable);
 }
 

@@ -388,7 +388,7 @@ void Renderer::EclipseUmbraCommander::FlushQueries()
         return;
     }
     Graphics::ISceneInstance *scene = g_graphics->GetCurrentScene();
-    void *node = scene->GetCamera();
+    Graphics::ICamera *node = scene->GetCamera();
     Graphics::ICamera *cam = ::Renderer::ResolveCamera(node);
     Math::Vector4f pos;
     pos.x = 0.0f;
