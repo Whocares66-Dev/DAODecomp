@@ -483,7 +483,7 @@ unsigned int FloatyLayer::CountFloatiesOfKind(CCObject * objectId, int type)
     for (floaties.Begin(i); i.valid; floaties.Next(i))
     {
         Floaty *f = floaties.Value(i);
-        if (reinterpret_cast<unsigned int>(f->targetObject) == objectId && f->IsKind(type))
+        if (f->targetObject == objectId && f->IsKind(type))
             ++count;
     }
     return count;
@@ -704,7 +704,7 @@ void FloatyLayer::Update()
             Floaty *f = MValue(floaties, it);
             if (f->IsKind(2))
             {
-                CGameObject *obj = f->targetObject;
+                CGameObject *obj = static_cast<CGameObject *>(f->targetObject);
                 messageCounts.entries[obj->CGameObject_data.Get()]++;
             }
         }
@@ -725,7 +725,7 @@ void FloatyLayer::Update()
                 {
                     if (f->IsKind(2))
                     {
-                        CGameObject *obj = f->targetObject;
+                        CGameObject *obj = static_cast<CGameObject *>(f->targetObject);
                         messageCounts.entries[obj->CGameObject_data.Get()]--;
                     }
                     RemoveFloaty(id);
@@ -735,7 +735,7 @@ void FloatyLayer::Update()
                     unsigned int offset = 0;
                     if (f->IsKind(2))
                     {
-                        CGameObject *obj = f->targetObject;
+                        CGameObject *obj = static_cast<CGameObject *>(f->targetObject);
                         offset = messageCounts.entries[obj->CGameObject_data.Get()];
                     }
                     if (f->stagePositionChanged || offset != (unsigned int)f->lastStackOffset)
@@ -754,7 +754,7 @@ void FloatyLayer::Update()
                     f->lastStackOffset = (int)offset;
                     if (f->IsKind(2))
                     {
-                        CGameObject *obj = f->targetObject;
+                        CGameObject *obj = static_cast<CGameObject *>(f->targetObject);
                         messageCounts.entries[obj->CGameObject_data.Get()]--;
                     }
                 }
@@ -923,7 +923,7 @@ int FloatyLayer::AddMessageFloaty(CCObject *object, ECBase::ECString *text, int 
     {
         return -1;
     }
-    if (CountFloatiesOfKind((unsigned int)object, 2) >= 6)
+    if (CountFloatiesOfKind(object, 2) >= 6)
     {
         return -1;
     }
