@@ -96,7 +96,7 @@ class IPhysicsScene
     virtual void LoadEnvStatPhys(Gff4::StructReader *in) = 0;          // slot 34, ret 4
     virtual bool SaveStaticPhysics(Pathfinding::Grid *grid, void **out, int *size,
                                    bool remove) = 0;           // slot 35, ret 0x10
-    virtual bool LoadStaticPhysics(char *data, bool flag) = 0; // slot 36, ret 8
+    virtual bool LoadStaticPhysics(void *data, bool flag) = 0; // slot 36, ret 8
     virtual bool IsStaticPhysicsLoaded() = 0;                  // slot 37: +0x18B
     IPhysicsScene *DeletingDestructor(unsigned char flags);
 };
