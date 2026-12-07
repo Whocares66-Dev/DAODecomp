@@ -85,8 +85,8 @@ void Physics::PhysicsWorld::vfunction6(void *a, void *obj)
 void Physics::PhysicsWorld::UpdateDebugLines(void *scene)
 {
     unsigned int cnt;
-    void *a;
-    void *b;
+    Vector3f *a;
+    unsigned int *b;
     Physics::PhysicsManager *mgr = Physics::PhysicsManager::Get();
     if (scene != 0 && mgr->IsDebugVisualizationEnabled())
     {
@@ -99,7 +99,7 @@ void Physics::PhysicsWorld::UpdateDebugLines(void *scene)
             cnt = 0;
             a = 0;
             b = 0;
-            mgr->GetDebugRenderable(idx, &cnt, (Vector3f **)&a, (unsigned int **)&b);
+            mgr->GetDebugRenderable(idx, &cnt, &a, &b);
             if (cnt > 0)
                 batch->AddLines(cnt, a, b);
             mgr->Unlock();

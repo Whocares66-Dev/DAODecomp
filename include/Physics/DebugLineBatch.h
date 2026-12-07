@@ -4,9 +4,12 @@
 // matched files), 0 virtual slots own, 0 overrides.
 #include <stddef.h>
 #include "Multithreading/Mutex.h"
+struct Vector3f;
 namespace Graphics
 {
 class GraphicsDriver;
+class VertexRenderStream;
+class Batch;
 }
 namespace GraphicsStructures
 {
@@ -26,18 +29,18 @@ class DebugLineBatch
     static DebugLineBatch *s_instance;                               // 0x00C318E4 (address library ID 100566;
                                                                      // Get reads it at 0x0053BD52)
     void GrowBuffer(unsigned int count);                             // 0x0053BB40
-    void AddLines(unsigned int lineCount, void *vertices,
-                  void *colours); // 0x0053BDB0
+    void AddLines(unsigned int lineCount, Vector3f *vertices,
+                  unsigned int *colours); // 0x0053BDB0
 
     Multithreading::Mutex mutex; // +0x0: the constructor builds it with Mutex(true, 0) 0x004CB280
     unsigned int vertexStride;   // +0x20 structs.csv
-    void *vertexBuffer;          // +0x24
+    Graphics::VertexRenderStream *vertexBuffer;        // +0x24
     unsigned int bufferBytes;    // +0x28 structs.csv
     void *cpuBuffer;             // +0x2C
     // +0x30: the graphics driver: the constructor calls its CreateVertexStream
     // (slot 0x54) and CreateBatchWithPrimitive (slot 0x68)
     Graphics::GraphicsDriver *device; // +0x30 structs.csv
-    void *vertexDeclaration;          // +0x34
+    Graphics::Batch *vertexDeclaration;        // +0x34
     unsigned int usedLines;           // +0x38 structs.csv
 };
 } // namespace Physics
