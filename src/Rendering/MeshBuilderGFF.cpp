@@ -31,11 +31,6 @@ extern const unsigned int DAT_00AF046C;
 
 namespace
 {
-struct TemplateViewBuf
-{
-    int a, b, c, d;
-};
-
 using namespace Gff4;
 
 __forceinline unsigned ReadUInt(StructReader &r, unsigned id, const unsigned &def = 0)
@@ -81,9 +76,8 @@ void *Gff4::StructReader::ReadFloatVector4(void *out, void *field, float *defaul
 {
     if (field != 0)
     {
-        unsigned int buf[2];
-        unsigned int *p = GetQword_0x0(buf);
-        ImageHeader *image = reinterpret_cast<ImageHeader *>(*p);
+        ImageView buf;
+        ImageHeader *image = GetQword_0x0(&buf)->data;
         char *data = reinterpret_cast<char *>(image) + image->dataBase;
         int offset = static_cast<Field *>(field)->offset + static_cast<int>(dataPtr - data);
         CopyFloatVector4At(out, data, offset);
@@ -128,10 +122,9 @@ inline __declspec(noinline) unsigned Gff4::StructReader::ReadDword(void *field, 
 {
     if (field)
     {
-        unsigned buf[2];
+        ImageView buf;
         StructReader *s = this;
-        unsigned *q = s->GetQword_0x0(buf);
-        ImageHeader *image = reinterpret_cast<ImageHeader *>(*q);
+        ImageHeader *image = s->GetQword_0x0(&buf)->data;
         char *data = reinterpret_cast<char *>(image) + image->dataBase;
         return ReadDwordAt(data, static_cast<Field *>(field)->offset + static_cast<unsigned int>(dataPtr - data));
     }
