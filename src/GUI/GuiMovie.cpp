@@ -355,7 +355,7 @@ void GuiMovie::QueueTokenValue(unsigned int id, ECBase::ECString *value)
         pendingTokenValues.push_back(*value);
         return;
     }
-    *(ECBase::ECString *)pendingTokenValues.At(index) = *value;
+    *pendingTokenValues.At(index) = *value;
 }
 
 // FUNCTION: 0x00519B00

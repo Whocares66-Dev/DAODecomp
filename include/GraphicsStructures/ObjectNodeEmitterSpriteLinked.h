@@ -14,7 +14,7 @@ template <class T> class ObjectNodeEmitterSpriteLinked : public ObjectNodeEmitte
     ObjectNodeEmitterSpriteLinked(Object *owner, ObjectNodeBlueprint *blueprint); // 0x00586090 / 0x00585830
     virtual ~ObjectNodeEmitterSpriteLinked();                                     // 0x005848A0 / 0x005846E0
     virtual void GetMemoryFootprint(int *a, int *b);                              // 0x00584860
-    virtual void Render(void *context);                                           // 0x00584790
+    virtual void Render(Renderer::RenderContext *context);                                           // 0x00584790
     virtual void UnregisterPhysics(void *physicsWorld);                           // 0x00584D40
     virtual void SpawnParticle(void *position, void *direction, void *updateContext,
                                bool directionGiven);             // 0x00584A90

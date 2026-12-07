@@ -1043,7 +1043,7 @@ void CCParty::RemoveItemAbilityFromMembers(CCItem *item)
                 if (count != 0)
                 {
                     CClientExoApp *app = g_clientExoApp;
-                    CCCreature *c0 = app->GetCreatureById(*(unsigned int *)ids->At(0));
+                    CCCreature *c0 = app->GetCreatureById(*ids->At(0));
                     unsigned int a3 = obj->CGameObject_data.Get();
                     CCCreatureStats *st = c0->stats.Get();
                     void *tag = (char *)obj + 0xb8;
@@ -1055,7 +1055,7 @@ void CCParty::RemoveItemAbilityFromMembers(CCItem *item)
                             for (unsigned int i = 0; i < BarrierCount(*ids); ++i)
                             {
                                 CClientExoApp *app = g_clientExoApp;
-                                CCCreature *c = app->GetCreatureById(*(unsigned int *)ids->At(i));
+                                CCCreature *c = app->GetCreatureById(*ids->At(i));
                                 if (c != 0)
                                 {
                                     c->AddAbility((int)item, found);
@@ -1068,7 +1068,7 @@ void CCParty::RemoveItemAbilityFromMembers(CCItem *item)
                             for (unsigned int i = 0; i < BarrierCount(*ids); ++i)
                             {
                                 CClientExoApp *app = g_clientExoApp;
-                                CCCreature *c = app->GetCreatureById(*(unsigned int *)ids->At(i));
+                                CCCreature *c = app->GetCreatureById(*ids->At(i));
                                 if (c != 0)
                                 {
                                     c->RemoveAbility((int)item, (ECBase::ECString *)tag, other);
@@ -3129,7 +3129,7 @@ bool CCParty::CycleSelection(int step)
                 } while (!creature->controllable);
             } while (creature->IsDead() != 0);
         done:
-            unsigned int *q = static_cast<unsigned int *>(vec->At(index));
+            unsigned int *q = vec->At(index);
             self->SetSelection(*q, 1, 1);
             return true;
         }
@@ -3360,7 +3360,7 @@ int CCParty::Add(unsigned int id)
             for (unsigned int i = 0; i < activePartyIds.InlineSize(); ++i)
             {
                 CClientExoApp *app = g_clientExoApp;
-                unsigned int *member = (unsigned int *)activePartyIds.At(i);
+                unsigned int *member = activePartyIds.At(i);
                 CCCreature *other = app->GetCreatureById(*member);
                 if (other != 0 && charType < other->charType)
                 {
@@ -3438,7 +3438,7 @@ int CCParty::Remove(unsigned int id, int force)
     {
         if (ids->InlineSize() != 0)
         {
-            SetSelection(*(unsigned int *)ids->At(0), 0, 1);
+            SetSelection(*ids->At(0), 0, 1);
         }
         else
         {
@@ -3453,7 +3453,7 @@ int CCParty::Remove(unsigned int id, int force)
         if (ids->InlineSize() != 0)
         {
             CClientExoApp *app = g_clientExoApp;
-            CCCreature *other = app->GetCreatureById(*(unsigned int *)ids->At(0));
+            CCCreature *other = app->GetCreatureById(*ids->At(0));
             if (other != 0)
             {
                 other->stats.Get()->GuiAbilitiesRemoveIfOwner(4, creature);

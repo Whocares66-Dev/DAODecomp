@@ -1681,8 +1681,8 @@ void ComposeMorphTask::ReloadPartModel(GraphicsStructures::Object **model,
         {
             for (unsigned int index = 0; index < partNames->size(); ++index)
             {
-                if (static_cast<ECBase::ECString *>(partNames->At(index))
-                        ->operator!=(static_cast<ECBase::ECString *>(storedPartNames->At(index))))
+                if (partNames->At(index)
+                        ->operator!=(storedPartNames->At(index)))
                 {
                     changed = true;
                     break;
@@ -2866,12 +2866,12 @@ void GUI::GUIPaperdoll::SetBeard(float value)
     {
         hr = GetHeroRaceGenderIndex();
         cfg = CharGenMorphConfig::Get();
-        *static_cast<ECBase::ECString *>(morphRecipe->names.At(3)) =
-            *static_cast<ECBase::ECString *>(cfg->beards[hr].At(idx));
+        *morphRecipe->names.At(3) =
+            *cfg->beards[hr].At(idx);
         QueueMorphUpdate();
         return;
     }
-    static_cast<ECBase::ECString *>(morphRecipe->names.At(3))->Assign(L"");
+    morphRecipe->names.At(3)->Assign(L"");
     QueueMorphUpdate();
 }
 
@@ -3019,8 +3019,8 @@ void GUI::GUIPaperdoll::ReadSlidersFromRecipe()
     eyeSize = -GetMorphTargetWeight(L"UHM_EYE_09a_0") + GetMorphTargetWeight(L"UHM_EYE_06a_0");
 
     eyeColor =
-        GetListIndex(*static_cast<ECBase::ECString *>(morphRecipe->names2.At(2)), CharGenMorphConfig::Get()->eyeColors);
-    eyeShadowColor = GetListIndex(*static_cast<ECBase::ECString *>(morphRecipe->names2.At(4)),
+        GetListIndex(*morphRecipe->names2.At(2), CharGenMorphConfig::Get()->eyeColors);
+    eyeShadowColor = GetListIndex(*morphRecipe->names2.At(4),
                                   CharGenMorphConfig::Get()->eyeShadowColors);
     eyeShadowIntensity = 1.0f;
     int index = FindMorphMaterialParam(L"FaceM1", L"mml_vTintMaskColours", 1);
@@ -3268,7 +3268,7 @@ void GUI::GUIPaperdoll::SetMorphTargetWeight(const ECBase::ECString &name, float
             index = (int)data->weights.InlineSize();
             data->weights.push_back(mw);
         }
-        HeadPreset::ModelWeight *p = static_cast<HeadPreset::ModelWeight *>(morphRecipe->weights.At((unsigned)index));
+        HeadPreset::ModelWeight *p = morphRecipe->weights.At((unsigned)index);
         if (add)
         {
             p = (HeadPreset::ModelWeight *)&p->weight;
@@ -3282,7 +3282,7 @@ void GUI::GUIPaperdoll::SetMorphTargetWeight(const ECBase::ECString &name, float
         if (q->weight > -0.0010000000474974513f)
         {
             HeadPreset::ModelWeight *r =
-                static_cast<HeadPreset::ModelWeight *>(morphRecipe->weights.At((unsigned)index));
+                morphRecipe->weights.At((unsigned)index);
             if (r->weight < 0.0010000000474974513f)
             {
                 morphRecipe->weights.RemoveAt((unsigned)index);

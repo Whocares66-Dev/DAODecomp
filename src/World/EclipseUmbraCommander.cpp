@@ -95,7 +95,7 @@ unsigned int GetMinOfLimits(void)
 }
 
 // FUNCTION: 0x0045B000
-void *__cdecl GetViewState()
+RenderContext *__cdecl GetViewState()
 {
     return &g_viewState;
 }

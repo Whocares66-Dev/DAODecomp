@@ -7,6 +7,7 @@
 // Some material headers already supply the graphics memory-footprint interface.
 namespace Graphics
 {
+class Batch;
 }
 __if_not_exists(Graphics::IMemoryFootprint)
 {
@@ -84,7 +85,7 @@ class FrameBufferEffects
         }
         return 0;
     }
-    static void *s_fullScreenQuad;
+    static Graphics::Batch *s_fullScreenQuad;
     static void *s_fullScreenQuadVertexBuffer;
     static int s_mainWidth, s_mainHeight;
     static float s_viewportScaleX, s_viewportScaleY;

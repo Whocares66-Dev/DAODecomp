@@ -7,6 +7,7 @@
 #include "Math/MathEpsilon.h"
 #include "EC/Cutscene/Actor/ClipRecord.h"
 #include "Bezier.h"
+#include "CameraRig.h"
 
 static __forceinline float CubicCoordinate(const float points[4][2], unsigned int coordinate, float s)
 {
@@ -4127,7 +4128,7 @@ void Actor::ActionLinkToActor::Update(float dt, float tLocal)
                         const GraphicsStructures::CrustHookMap::NodeList *hooks = *slot;
                         GraphicsStructures::ObjectNode *h =
                             *hooks->begin();
-                        name.operator=(*(ECBase::ECString *)h->GetName());
+                        name.operator=(*h->GetName());
                     }
                 }
             }
@@ -4175,7 +4176,7 @@ void Actor::ActionLinkToActor::Update(float dt, float tLocal)
             }
             Quaternion::Multiply(&rotations.ori, *actor->originOri.Conjugate(&conj),
                                  *new (&rotations.rot) Quaternion(actor->GetStageLocalOrientation()));
-            models.self->AttachToObjectNode((GraphicsStructures::Object *)b, c, (const ECBase::ECString *)c->GetName(),
+            models.self->AttachToObjectNode((GraphicsStructures::Object *)b, c, c->GetName(),
                                             (const Math::VectorUA4f *)&pos, (const Math::VectorUA4f *)&rotations.ori);
             if (actor->player->state == 5)
             {
@@ -4213,7 +4214,7 @@ void Actor::ActionLinkToActor::Update(float dt, float tLocal)
         }
         else
         {
-            models.self->AttachToObjectNode((GraphicsStructures::Object *)b, c, (const ECBase::ECString *)c->GetName(),
+            models.self->AttachToObjectNode((GraphicsStructures::Object *)b, c, c->GetName(),
                                             0, 0);
         }
         if (tLocal >= stop - start)
@@ -7232,7 +7233,7 @@ static __forceinline void InitStageCamera(EC::Cutscene::Actor::ActionJumpToCamer
                 if (actions[index]->type == 0x19)
                 {
                     EC::Cutscene::Actor::Action *action =
-                        *static_cast<EC::Cutscene::Actor::Action **>(actions.At(index));
+                        *actions.At(index);
                     const ECBase::ECString &place =
                         static_cast<EC::Cutscene::Actor::ActionJumpToPlace *>(action)->field_0x28;
                     self->name = PLAYER_STAGE(self->actor->player)->GetPlaceDefaultCamera(place);
@@ -8197,9 +8198,9 @@ bool CutscenePlayer::Update(float dt)
         flag = EclipseGame::Get()->f259;
     if (!cameraActor && g_clientExoApp)
     {
-        void *camera = g_clientExoApp->GetCamera();
+        CameraRig *camera = g_clientExoApp->GetCamera();
         if (camera)
-            SoundManager::Get()->SetListenerPosition((float *)((char *)camera + 0x70), 0);
+            SoundManager::Get()->SetListenerPosition(&camera->finalPosition.x, 0);
     }
     switch (state)
     {

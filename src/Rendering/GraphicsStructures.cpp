@@ -240,7 +240,7 @@ void __cdecl SetNodeTreeFloatParameter(ObjectNode *node, const ECBase::ECString 
     ObjectNode *n = node;
     if (n->materialInstance != 0)
     {
-        n->materialInstance->SetFloatParameter((void *)&name, &value, false);
+        n->materialInstance->SetFloatParameter(&name, &value, false);
     }
     for (unsigned i = 0; i < n->children.size(); ++i)
     {
@@ -269,11 +269,11 @@ void __cdecl SetScreenSpace(Graphics::IBaseObject *object, bool screenSpace)
 }
 
 // FUNCTION: 0x00555ED0
-void __cdecl SetNodeTreeParameter(ObjectNode *node, void *name, void *value)
+void __cdecl SetNodeTreeParameter(ObjectNode *node, const ECBase::ECString *name, const Math::VectorUA4f *value)
 {
     ObjectNode *n = node;
     if (n->materialInstance != 0)
-        n->materialInstance->SetParameter(name, value, 0);
+        n->materialInstance->SetParameter(*name, *value, false);
     for (unsigned i = 0; i < n->children.size(); ++i)
     {
         SetNodeTreeParameter(n->children[i], name, value);
@@ -288,10 +288,10 @@ void __cdecl SetNodeTreeMaterialName(ObjectNodeBlueprint *node, const ECBase::EC
         SetNodeTreeMaterialName(node->children[i], name);
 }
 
-static __forceinline void SetNamedParameter(const ECBase::ECString &name, Graphics::IBaseObject *object, void *value)
+static __forceinline void SetNamedParameter(const ECBase::ECString &name, Graphics::IBaseObject *object, const Math::VectorUA4f *value)
 {
     Object *owner = static_cast<Object *>(object);
-    SetNodeTreeParameter(owner->rootNode, const_cast<ECBase::ECString *>(&name), value);
+    SetNodeTreeParameter(owner->rootNode, &name, value);
 }
 
 // From src/Rendering/0x00555FC0_GraphicsStructures_AddNodeTreeRenderFlags.cpp
@@ -329,13 +329,13 @@ void __cdecl SetPrimitiveMaterialFlags(bool wireframe, bool flagB)
 }
 
 // FUNCTION: 0x00556170
-void __cdecl SetColor(Graphics::IBaseObject *object, void *color)
+void __cdecl SetColor(Graphics::IBaseObject *object, const Math::VectorUA4f *color)
 {
     SetNamedParameter("color", object, color);
 }
 
 // FUNCTION: 0x00556250
-void __cdecl SetNodeTreeMaterial(void *node, void *materialName)
+void __cdecl SetNodeTreeMaterial(void *node, const ECBase::ECString *materialName)
 {
     ObjectNode *n = static_cast<ObjectNode *>(node);
     Graphics::MaterialObjectInstance *mat = n->materialInstance;
@@ -1230,7 +1230,7 @@ void *__cdecl CreateBoxPrimitive(const Math::Vector4f *corner, const Math::Vecto
         for (Physics::ShapePrototype **p = range.first; p != range.last; ++p)
             SetShapeOwner(*p, ownerId);
         Multithreading::SynchSafePointer<ObjectBlueprint> mesh = CreateBoxMesh();
-        mesh.Get()->rootNodeBlueprint->physicsDescription = reinterpret_cast<PhysicsDescription *>(rb);
+        mesh.Get()->rootNodeBlueprint->physicsDescription = rb;
         ECBase::ECString matName(GetPrimitiveMaterial(g_primitiveMaterialW, g_primitiveMaterialNoD, false));
         SetNodeTreeMaterialName(mesh.Get()->rootNodeBlueprint, matName);
         obj = mesh.Get()->Instantiate(L"BoxPhysics", -1, -1, 0,
@@ -1253,7 +1253,7 @@ void *__cdecl CreateBoxPrimitive(const Math::Vector4f *corner, const Math::Vecto
 static __forceinline Physics::RigidBodyPrototype *RigidBodyOf(
     Multithreading::SynchSafePointer<ObjectBlueprint> &blueprint)
 {
-    return reinterpret_cast<Physics::RigidBodyPrototype *>(blueprint.Get()->rootNodeBlueprint->physicsDescription);
+    return blueprint.Get()->rootNodeBlueprint->physicsDescription;
 }
 
 // FUNCTION: 0x00559620
@@ -1312,10 +1312,8 @@ Graphics::IBaseObject *__cdecl CreateTriangleMeshPrimitive(int primitiveType, st
         mesh->SetMesh(new Physics::MemoryStream);
         Physics::PhysicsManager *manager = Physics::PhysicsManager::Get();
         manager->CookTriangleMesh(mesh, mesh->GetMesh());
-        blueprint.Get()->rootNodeBlueprint->physicsDescription =
-            reinterpret_cast<PhysicsDescription *>(new Physics::RigidBodyPrototype);
-        reinterpret_cast<Physics::RigidBodyPrototype *>(blueprint.Get()->rootNodeBlueprint->physicsDescription)
-            ->AddShape(mesh);
+        blueprint.Get()->rootNodeBlueprint->physicsDescription = new Physics::RigidBodyPrototype;
+        blueprint.Get()->rootNodeBlueprint->physicsDescription->AddShape(mesh);
         {
             Physics::RigidBodyPrototype *body = RigidBodyOf(blueprint);
             body->bodyType = 2;
@@ -1328,8 +1326,7 @@ Graphics::IBaseObject *__cdecl CreateTriangleMeshPrimitive(int primitiveType, st
             Physics::RigidBodyPrototype *body = RigidBodyOf(blueprint);
             body->collisionResponseEnabled = false;
         }
-        reinterpret_cast<Physics::RigidBodyPrototype *>(blueprint.Get()->rootNodeBlueprint->physicsDescription)
-            ->SetName(L"TriangleMeshPrimitive");
+        blueprint.Get()->rootNodeBlueprint->physicsDescription->SetName(L"TriangleMeshPrimitive");
     }
     delete[] indices;
     if (colours != values)

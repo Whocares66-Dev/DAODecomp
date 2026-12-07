@@ -170,7 +170,7 @@ void Quaternion::RotateTwoVectors(const Vector3 &in0, const Vector3 &in1, Vector
 namespace GraphicsStructures
 {
 using namespace Graphics;
-void *GraphicsStructures::ObjectNodeCrust::GetName()
+ECBase::ECString *GraphicsStructures::ObjectNodeCrust::GetName()
 {
     return ObjectNode::GetName();
 }

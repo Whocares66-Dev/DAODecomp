@@ -93,7 +93,7 @@ unsigned char Renderer::FrameBufferEffects::s_started;
 Renderer::FrameBufferEffects *g_currentFrameBufferEffects;
 bool g_frameEffectsEnabled;
 static unsigned char s_keepOverrideQuad;
-void *Renderer::FrameBufferEffects::s_fullScreenQuad;
+Graphics::Batch *Renderer::FrameBufferEffects::s_fullScreenQuad;
 Graphics::RenderTarget *g_mainRenderTarget;
 Graphics::GraphicsDriver *Renderer::FrameBufferEffects::s_driver;
 
@@ -441,7 +441,7 @@ void __cdecl BindMainRenderTarget(unsigned char flag)
 // FUNCTION: 0x00456040
 void ::Renderer::FrameBufferEffects::DrawFilterQuad(void *filterP, void *semanticP)
 {
-    static void *s_overrideQuad;
+    static Graphics::Batch *s_overrideQuad;
     FrameBufferFilter *filter = static_cast<FrameBufferFilter *>(filterP);
     Graphics::MaterialSemantic *semantic = (Graphics::MaterialSemantic *)semanticP;
     if (filter != 0)
@@ -452,7 +452,7 @@ void ::Renderer::FrameBufferEffects::DrawFilterQuad(void *filterP, void *semanti
             {
                 if (filter->enabled != 0)
                 {
-                    void *quad = s_overrideQuad;
+                    Graphics::Batch *quad = s_overrideQuad;
                     if (quad == 0)
                     {
                         quad = s_fullScreenQuad;
@@ -1424,7 +1424,7 @@ void ::Renderer::FrameBufferEffects::Shutdown()
     if (s_fullScreenQuad != 0)
     {
         Graphics::GraphicsDriver *drv = Graphics::GetSubmitDriver();
-        drv->DestroyBatch((Graphics::Batch *)s_fullScreenQuad);
+        drv->DestroyBatch(s_fullScreenQuad);
         s_fullScreenQuad = 0;
     }
     if (s_fullScreenQuadVertexBuffer != 0)

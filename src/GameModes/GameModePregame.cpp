@@ -293,7 +293,7 @@ bool GameModePregame::HandleMessage(const ShowCreditsMessage &msg)
     {
         if (msg.creditsFileIndex < memberB8.InlineSize())
         {
-            scene->credits = *(ECBase::ECString *)memberB8.At(msg.creditsFileIndex);
+            scene->credits = *memberB8.At(msg.creditsFileIndex);
             SoundManager *sm = SoundManager::Get();
             sm->music->creditsUseChargenTrack = msg.creditsFileIndex != 0;
             static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->GetGUISystem())->ShowAndPushScene(0x3e);

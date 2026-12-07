@@ -2050,7 +2050,7 @@ int CCItem::LoadFromStruct(void *sourceArg)
                         {
                             rune->wsD = name;
                             int runeId = rune->CGameObject_data.Get();
-                            *(unsigned int *)slots->At(i) = runeId;
+                            *slots->At(i) = runeId;
                         }
                     }
                 }
@@ -2237,12 +2237,12 @@ void CCItem::ApplyProperty(CCObject *target, CCObject *item, int index)
             unsigned int crc = str.ToLowerAscii().Crc32();
             if (crc == 0x861984a9)
             {
-                f0 *= (float)static_cast<SmartData::Attribute<int> *>(propertyPowers.GetValueAddress()->GetAt(index))
+                f0 *= (float)propertyPowers.GetValueAddress()->GetAt(index)
                           ->Get();
             }
             else if (crc == 0x9f02b5e8)
             {
-                f1 *= (float)static_cast<SmartData::Attribute<int> *>(propertyPowers.GetValueAddress()->GetAt(index))
+                f1 *= (float)propertyPowers.GetValueAddress()->GetAt(index)
                           ->Get();
             }
             effect->SetInteger(0, i0);
@@ -2449,7 +2449,7 @@ bool CCItem::HandleMessage(const AttachRuneToItemMessage &msg)
             {
                 RemoveCreatedEffects(c, 0xffffffff);
             }
-            *static_cast<unsigned int *>(slots->At(msg.slotIndex)) = msg.runeItemId;
+            *slots->At(msg.slotIndex) = msg.runeItemId;
             if (c != 0)
             {
                 ApplyProperties(c, this);
@@ -2491,7 +2491,7 @@ bool CCItem::HandleMessage(const DetachRuneFromItemMessage &msg)
                             {
                                 RemoveCreatedEffects(creature, 0xffffffff);
                             }
-                            *static_cast<unsigned int *>(runes->At(msg.slotIndex)) = 0xffffffff;
+                            *runes->At(msg.slotIndex) = 0xffffffff;
                             if (creature != 0)
                             {
                                 ApplyProperties(creature, this);

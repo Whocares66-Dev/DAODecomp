@@ -79,18 +79,18 @@ bool MaterialTextureParam::Apply(VertexShader *vs, PixelShader *ps, void *unknow
 
 // From src/Rendering/0x0050F810_Graphics_MaterialParam_SetName.cpp
 // FUNCTION: 0x0050F810
-void Graphics::MaterialParam::SetName(void *name)
+void Graphics::MaterialParam::SetName(const ECBase::ECString *name)
 {
-    void *names = Graphics::MaterialParameterNames::Get();
-    nameId = ((Graphics::MaterialParameterNames *)names)->GetOrAddId(name);
+    Graphics::MaterialParameterNames *names = Graphics::MaterialParameterNames::Get();
+    nameId = names->GetOrAddId(name);
 }
 
 // From src/Rendering/0x0050F830_Graphics_MaterialParam_GetName.cpp
 // FUNCTION: 0x0050F830
-void *Graphics::MaterialParam::GetName()
+ECBase::ECString *Graphics::MaterialParam::GetName()
 {
-    void *names = Graphics::MaterialParameterNames::Get();
-    return ((Graphics::MaterialParameterNames *)names)->GetName(nameId);
+    Graphics::MaterialParameterNames *names = Graphics::MaterialParameterNames::Get();
+    return names->GetName(nameId);
 }
 
 // From src/Rendering/0x0050F850_Graphics_MaterialParam_GetMemoryFootprint.cpp
@@ -255,7 +255,7 @@ template <> TemplateShaderParam<float>::TemplateShaderParam(const void *name, in
 {
     unkAfterValue0 = 0;
     unkAfterValue4 = 0;
-    SetName(const_cast<void *>(name));
+    SetName(static_cast<const ECBase::ECString *>(name));
 }
 
 // From
@@ -315,7 +315,7 @@ TemplateShaderParam<Math::Matrix4x4f>::TemplateShaderParam(const void *name, int
 {
     unkAfterValue0 = 0;
     unkAfterValue4 = 0;
-    SetName(const_cast<void *>(name));
+    SetName(static_cast<const ECBase::ECString *>(name));
 }
 
 // FUNCTION: 0x0050FC50
@@ -373,7 +373,7 @@ TemplateShaderParam<Math::Vector4f>::TemplateShaderParam(const void *name, int u
 {
     unkAfterValue0 = 0;
     unkAfterValue4 = 0;
-    SetName(const_cast<void *>(name));
+    SetName(static_cast<const ECBase::ECString *>(name));
 }
 
 // From
@@ -402,7 +402,7 @@ template <> TemplateShaderParam<Math::Color4f>::TemplateShaderParam(const void *
 {
     unkAfterValue0 = 0;
     unkAfterValue4 = 0;
-    SetName(const_cast<void *>(name));
+    SetName(static_cast<const ECBase::ECString *>(name));
 }
 
 // FUNCTION: 0x0050FE60
@@ -490,7 +490,7 @@ Graphics::MaterialParamRef::MaterialParamRef(const void *name) : Graphics::Mater
 {
     this->size = 0;
     this->data = 0;
-    SetName((void *)name);
+    SetName(static_cast<const ECBase::ECString *>(name));
 }
 
 // From src/Rendering/0x00510000_Graphics_MaterialParamRef_SetValue.cpp
@@ -518,7 +518,7 @@ template <> bool Graphics::TemplateShaderParam<float>::Apply(VertexShader *vs, P
 // FUNCTION: 0x00510030
 Graphics::MaterialParamVector4Array::MaterialParamVector4Array(const void *name) : MaterialParam(0)
 {
-    SetName((void *)name);
+    SetName(static_cast<const ECBase::ECString *>(name));
 }
 
 // From
@@ -698,7 +698,7 @@ MaterialTextureParam::MaterialTextureParam(unsigned short stage, const ECBase::E
                                            const ECBase::PoolCharString &samplerName, int usage)
     : MaterialParam(usage), samplerIndex(stage), samplerName(samplerName)
 {
-    SetName(const_cast<ECBase::ECString *>(&name));
+    SetName(&name);
 }
 
 // FUNCTION: 0x00510660

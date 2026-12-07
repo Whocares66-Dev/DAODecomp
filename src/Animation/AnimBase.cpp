@@ -53,10 +53,10 @@ static __forceinline int NodeLength(const ECBase::ECString &tree, AnimBase *self
     return r;
 }
 
-static __forceinline void SetVector4Array(Graphics::IRenderableNode *node, const ECBase::ECString &name, void *values)
+static __forceinline void SetVector4Array(Graphics::IRenderableNode *node, const ECBase::ECString &name,
+                                          ECBase::ECDynArray<Math::VectorUA4f> *values)
 {
-    static_cast<Graphics::MaterialObjectInstance *>(node->GetMaterialInstance())
-        ->SetVector4ArrayParameter((ECBase::ECString *)&name, values, false);
+    node->GetMaterialInstance()->SetVector4ArrayParameter(&name, values, false);
 }
 
 extern CRules *g_rules;
@@ -531,7 +531,7 @@ bool AnimBase::SetTintMask(void *meshName, void *texture)
             modelLods->currentModel->FindRenderableNodeByName((const ECBase::ECString *)meshName);
         if (node != 0)
         {
-            static_cast<Graphics::MaterialObjectInstance *>(node->GetMaterialInstance())
+            node->GetMaterialInstance()
                 ->SetTextureParameter(L"mml_tTintMask", *textureName);
         }
     }
@@ -812,7 +812,7 @@ void AnimBase::SetTintColor(const Vector3 *color, bool skipCompare)
     Graphics::IBaseObject *model = modelLods->currentModel;
     if (model != 0)
     {
-        model->SetTintColor((void *)color);
+        model->SetTintColor(color);
     }
 }
 
@@ -1172,8 +1172,8 @@ void AnimBase::SwapTreesIfOutOfOrder(ECBase::ECString *a, ECBase::ECString *b)
     int index2 = treeNames.IndexOf(*b);
     if (index >= 0 && index2 >= 0 && index > index2)
     {
-        *static_cast<ECBase::ECString *>(treeNames.At(index2)) = *a;
-        *static_cast<ECBase::ECString *>(treeNames.At(index)) = *b;
+        *treeNames.At(index2) = *a;
+        *treeNames.At(index) = *b;
     }
 }
 
@@ -2135,7 +2135,7 @@ bool AnimBase::StopClipGroup(void *clips)
         Graphics::IAnimatable *m = model->AsAnimatable();
         if (m != 0)
         {
-            void *tree = FindTreeNameForClip(static_cast<const ECBase::ECString *>(v->At(0)));
+            void *tree = FindTreeNameForClip(v->At(0));
             if (tree != 0)
             {
                 result = m->StopAnimationNodes(tree, v);
@@ -2255,8 +2255,8 @@ static __forceinline void SetHeraldryTexture(const ECBase::ECString &name,
                                              ECBase::ECDynArray<Graphics::IRenderableNode *> &list, unsigned int index,
                                              void *texture)
 {
-    Graphics::IRenderableNode **p = static_cast<Graphics::IRenderableNode **>(list.At(index));
-    static_cast<Graphics::MaterialObjectInstance *>((*p)->GetMaterialInstance())
+    Graphics::IRenderableNode **p = list.At(index);
+    (*p)->GetMaterialInstance()
         ->SetTextureParameter(name, *static_cast<const ECBase::ECString *>(texture));
 }
 
@@ -2278,7 +2278,7 @@ bool AnimBase::SetHeraldryMap(unsigned char index, void *texture)
 static __forceinline void SetGoreThreshold(Graphics::MaterialObjectInstance *mo, const ECBase::ECString &name,
                                            float *value)
 {
-    mo->SetFloatParameter((void *)&name, value, false);
+    mo->SetFloatParameter(&name, value, false);
 }
 
 // FUNCTION: 0x00A60E50
@@ -2295,7 +2295,7 @@ bool AnimBase::ResetGore()
         {
             Graphics::IRenderableNode *elem = list[i];
             Graphics::MaterialObjectInstance *mo =
-                static_cast<Graphics::MaterialObjectInstance *>(elem->GetMaterialInstance());
+                elem->GetMaterialInstance();
             if (mo != 0)
             {
                 mo->SetTextureParameter(L"mml_tGoreMap", L"Gore_Default");
@@ -2355,7 +2355,7 @@ bool AnimBase::ApplyModelOpacity(void *modelPtr, float opacity, bool flag)
             for (unsigned i = 0; i < count; ++i)
             {
                 Graphics::MaterialObjectInstance *mat =
-                    static_cast<Graphics::MaterialObjectInstance *>(list[i]->GetMaterialInstance());
+                    list[i]->GetMaterialInstance();
                 Graphics::MaterialStateOverride *state = &mat->stateOverride;
                 if (!state->SetMaterialOpacity(4, opacity))
                 {
@@ -2402,7 +2402,7 @@ bool AnimBase::ApplyModelOpacity(void *modelPtr, float opacity, bool flag)
             for (unsigned i = 0; i < count2; ++i)
             {
                 Graphics::MaterialObjectInstance *mat =
-                    static_cast<Graphics::MaterialObjectInstance *>(list[i]->GetMaterialInstance());
+                    list[i]->GetMaterialInstance();
                 mat->stateOverride.End();
                 Graphics::IRenderableNode *node = list[i];
                 unsigned old = node->flags;
@@ -2620,9 +2620,9 @@ bool AnimBase::AddTree(const ECBase::ECString &tree, unsigned int flags)
                             ECBase::ECString clip;
                             for (unsigned i = 0; i < clips.InlineSize(); ++i)
                             {
-                                clip = *static_cast<ECBase::ECString *>(clips.At(i));
+                                clip = *clips.At(i);
                                 clip.resize(clip.size() - 4);
-                                unsigned hash = GdaTables::GetAnimId(*static_cast<ECBase::ECString *>(names.At(i)));
+                                unsigned hash = GdaTables::GetAnimId(*names.At(i));
                                 if (loadGad)
                                     result &= this->CacheClipGad(&cache->gadByRow, clip, hash);
                                 if (loadEvents)

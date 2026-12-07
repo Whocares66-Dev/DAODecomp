@@ -273,7 +273,7 @@ GraphicsStructures::ObjectNodeBlueprint::~ObjectNodeBlueprint()
     }
     if (physicsDescription)
     {
-        delete reinterpret_cast<Physics::RigidBodyPrototype *>(physicsDescription);
+        delete physicsDescription;
         physicsDescription = 0;
     }
 }

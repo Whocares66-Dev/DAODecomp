@@ -21,6 +21,10 @@ namespace Math
 class VectorUA4f;
 }
 class Vector3;
+namespace Physics
+{
+class RigidBodyPrototype;
+}
 namespace Graphics
 {
 class Batch;
@@ -33,7 +37,6 @@ class ObjectNode;
 class ObjectNodeClothBlueprint;
 class ObjectNodeMeshBlueprint;
 class MeshChunk;
-class PhysicsDescription;
 class __declspec(align(16)) ObjectNodeBlueprint : public Graphics::IMemoryFootprint
 {
   public:
@@ -177,7 +180,7 @@ class __declspec(align(16)) ObjectNodeBlueprint : public Graphics::IMemoryFootpr
     unsigned char soundMaterial; // +0x108
     char pad109[3];
     ECBase::ECDynArray<ModelExport> exportValues; // +0x10C
-    PhysicsDescription *physicsDescription;       // +0x11C (ObjectNode::CreatePhysicsActors)
+    Physics::RigidBodyPrototype *physicsDescription; // +0x11C (ObjectNode::CreatePhysicsActors)
     Graphics::Batch *drawBatch;                   // +0x120 (ObjectNode::GetDrawBatch)
     char pad124[0x130 - 0x124];
     ObjectNodeBlueprint(); // 0x00571ED0

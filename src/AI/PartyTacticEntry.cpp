@@ -922,7 +922,7 @@ int PartyTactics::GetPresetId()
         int count = ids->size();
         if (presetIndex.Get() >= count)
             break;
-        result = static_cast<SmartData::Attribute<int> *>(ids->GetAt(presetIndex.Get()))->Get();
+        result = ids->GetAt(presetIndex.Get())->Get();
     } while (0);
     return result;
 }
@@ -1119,7 +1119,7 @@ bool PartyTactics::HandleMessage(const LoadPresetMessage &message)
             int count = ids->InlineSize();
             if (index < count)
             {
-                SmartData::Attribute<int> *a = (SmartData::Attribute<int> *)ids->GetAt(index);
+                SmartData::Attribute<int> *a = ids->GetAt(index);
                 int presetId = a->Get();
                 if (presetId != 0)
                 {
@@ -1569,7 +1569,7 @@ bool __cdecl PartyTactics::ListItems(int target, ECBase::ECDynArray<int> *out)
                         {
                             return true;
                         }
-                        CCItem &current = **static_cast<CCItem **>(items.At(index));
+                        CCItem &current = **items.At(index);
                         const unsigned int &id = current.CGameObject_data.Get();
                         out->push_back(reinterpret_cast<const int &>(id));
                     }

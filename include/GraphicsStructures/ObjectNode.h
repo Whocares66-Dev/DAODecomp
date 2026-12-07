@@ -52,15 +52,15 @@ class Object
     bool test(Property) const;                     // imported (UMBRA.DLL)
     void set(Property, bool);                      // imported
     void setObjectToCellMatrix(const Matrix4x4 &); // imported
-    __forceinline bool test(int property) const
+    bool test(int property) const
     {
         return test(static_cast<Property>(property));
     }
-    __forceinline void set(int property, bool value)
+    void set(int property, bool value)
     {
         set(static_cast<Property>(property), value);
     }
-    __forceinline void setObjectToCellMatrix(const float *matrix)
+    void setObjectToCellMatrix(const float *matrix)
     {
         setObjectToCellMatrix(*reinterpret_cast<const Matrix4x4 *>(matrix));
     }
@@ -89,11 +89,7 @@ namespace GraphicsStructures
 {
 class Object;
 class ObjectNodeBlueprint;
-// No headers yet: kept as on master (PhysicsDescription with the blueprint;
-// Mat16 with the matrix question).
-class PhysicsDescription
-{
-};
+// No headers yet: kept as on master (Mat16 with the matrix question).
 struct __declspec(align(16)) Mat16
 {
     float m[16];
@@ -115,7 +111,7 @@ class ObjectNode : public Graphics::IAnimatableNode,
     virtual int *GetVertexStreamMask();
     virtual int *GetLocalTranslation();
     virtual void GetBindMatrices(float *, float *);
-    virtual void *GetName();
+    virtual ECBase::ECString *GetName();
     virtual int GetKind();
     virtual void *GetExportValue(int, unsigned char *);
     virtual void SetRoom(void *);
@@ -124,8 +120,8 @@ class ObjectNode : public Graphics::IAnimatableNode,
     virtual void UpdateBindPose(void *);
     virtual bool ApplyMorph(void *, bool highLod, int);
     virtual void BakeWorldPlacement();
-    virtual void CreatePhysicsActors(void *);
-    virtual void AttachPhysicsActors(void *);
+    virtual void CreatePhysicsActors(Physics::PhysicsObject *);
+    virtual void AttachPhysicsActors(Physics::PhysicsObject *);
     virtual void DetachPhysicsActors(void *);
     virtual bool IsWorldPlacementBaked();
     virtual void AttachToObject();
@@ -142,14 +138,14 @@ class ObjectNode : public Graphics::IAnimatableNode,
     virtual void ClearPhysicsActor();
     virtual void MarkPhysicsMoved();
     virtual void SetFaceFXTransform(const float *, const float *, int);
-    virtual ECBase::ECDynArray<Math::Float4> *GetOrCreateVector4ArrayParameter(
+    virtual ECBase::ECDynArray<Math::VectorUA4f> *GetOrCreateVector4ArrayParameter(
         const ECBase::ECString &name); // 0x0055F080
-    virtual void *SetVector4ArrayParameter(void *name,
-                                           void *values); // 0x0055DCB0
+    virtual ECBase::ECDynArray<Math::VectorUA4f> *SetVector4ArrayParameter(
+        const ECBase::ECString *name, ECBase::ECDynArray<Math::VectorUA4f> *values); // 0x0055DCB0
     virtual void GetMemoryFootprint(int *, int *);
     void ReleaseDrawBatch();
     void SetPhysicsActor(Physics::PhysicsActor *);
-    void *GetDrawBatch();
+    Graphics::Batch *GetDrawBatch();
     void UpdateUmbraObjectBounds(void **);
     void *GetChild(unsigned);
     int GetChildCount();

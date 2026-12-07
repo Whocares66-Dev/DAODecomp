@@ -17,6 +17,7 @@ class MemoryFootprintTally;
 namespace Graphics
 {
 class RenderStream;
+class Texture;
 }
 
 namespace GraphicsStructures
@@ -64,11 +65,11 @@ class ObjectNodeMeshBlueprint : public ObjectNodeBlueprint
     unsigned int vertexCount;                            // +0x150
     unsigned int meshIndex;                              // +0x154
     ECBase::ECString materialName;                       // +0x158
-    Multithreading::SynchSafePointer<void> diffuseMap;   // +0x174
-    Multithreading::SynchSafePointer<void> normalMap;    // +0x17C
-    Multithreading::SynchSafePointer<void> specularMask; // +0x184
-    Multithreading::SynchSafePointer<void> tintMask;     // +0x18C
-    Multithreading::SynchSafePointer<void> heraldryMap;  // +0x194
+    Multithreading::SynchSafePointer<Graphics::Texture> diffuseMap;   // +0x174
+    Multithreading::SynchSafePointer<Graphics::Texture> normalMap;    // +0x17C
+    Multithreading::SynchSafePointer<Graphics::Texture> specularMask; // +0x184
+    Multithreading::SynchSafePointer<Graphics::Texture> tintMask;     // +0x18C
+    Multithreading::SynchSafePointer<Graphics::Texture> heraldryMap;  // +0x194
     Graphics::RenderStream *indexBuffer;                 // +0x19C
     Graphics::RenderStream *vertexBuffer;                // +0x1A0
     unsigned char castRuntimeShadow;                     // +0x1A4

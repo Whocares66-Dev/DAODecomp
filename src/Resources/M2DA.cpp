@@ -336,7 +336,7 @@ bool M2DA::GetStringByIndices(int rowIndex, int columnIndex, void *outWString)
     {
         if (columnIndex < rowReaders[rowIndex].GetTemplateView().GetFieldCount())
         {
-            *(ECBase::ECString *)outWString = (*(Gff4::StructReader *)rowReaders.At(rowIndex))
+            *(ECBase::ECString *)outWString = (*rowReaders.At(rowIndex))
                                                   .ReadWStringById(columnIndex + 0x2715, ECBase::ECString());
             return true;
         }
@@ -353,7 +353,7 @@ bool M2DA::GetFloatByIndices(int rowIndex, int columnIndex, float *out)
         if (columnIndex < rowReaders[rowIndex].GetTemplateView().GetFieldCount())
         {
             float def = 0.0f;
-            *out = (*(Gff4::StructReader *)rowReaders.At(rowIndex)).ReadFloatById(columnIndex + 0x2715, &def);
+            *out = (*rowReaders.At(rowIndex)).ReadFloatById(columnIndex + 0x2715, &def);
             return true;
         }
     }
@@ -369,7 +369,7 @@ bool M2DA::GetIntByIndices(int rowIndex, int columnIndex, int *out)
         if (columnIndex < rowReaders[rowIndex].GetTemplateView().GetFieldCount())
         {
             unsigned int def = 0;
-            *out = (*(Gff4::StructReader *)rowReaders.At(rowIndex)).ReadDwordById(columnIndex + 0x2715, &def);
+            *out = (*rowReaders.At(rowIndex)).ReadDwordById(columnIndex + 0x2715, &def);
             return true;
         }
     }
@@ -385,7 +385,7 @@ bool M2DA::GetBoolByIndices(int rowIndex, int columnIndex, unsigned char *out)
         if (columnIndex < rowReaders[rowIndex].GetTemplateView().GetFieldCount())
         {
             unsigned char def = 0;
-            *out = (*(Gff4::StructReader *)rowReaders.At(rowIndex)).ReadByteById(columnIndex + 0x2715, &def) != 0;
+            *out = (*rowReaders.At(rowIndex)).ReadByteById(columnIndex + 0x2715, &def) != 0;
             return true;
         }
     }

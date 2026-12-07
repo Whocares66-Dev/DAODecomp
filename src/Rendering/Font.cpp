@@ -13,7 +13,6 @@
 #include "VC8StringOperations.h"
 #include "XMLParser2/IXMLParser.h"
 #include "Gff4/FlatFile.h"
-#include "MaterialObjectRef.h"
 #undef DrawText
 
 extern const unsigned int DAT_00AF046C;
@@ -32,18 +31,18 @@ ECBase::ECString s_defaultFontFace(L"Arial");
 // From
 // src/Rendering/0x0053C380_GraphicsStructures_Font_CreateMaterialInstance.cpp
 // FUNCTION: 0x0053C380
-void GraphicsStructures::Font::CreateMaterialInstance(void *materialName)
+void GraphicsStructures::Font::CreateMaterialInstance(const ECBase::ECString *materialName)
 {
     if (material != 0)
     {
         delete material;
     }
     Graphics::MaterialObjectManager *mgr = Graphics::MaterialObjectManager::Get();
-    Graphics::MaterialObjectInstance *inst = (Graphics::MaterialObjectInstance *)mgr->CreateInstance(materialName);
+    Graphics::MaterialObjectInstance *inst = mgr->CreateInstance(materialName);
     material = inst;
     if (inst != 0)
     {
-        reinterpret_cast<MaterialObjectRef *>(inst)->SelectSemantic(&s_defaultSemanticName);
+        inst->SelectSemantic(&s_defaultSemanticName);
     }
 }
 
@@ -115,13 +114,13 @@ struct FontBuilderStorage
 
 // From src/Rendering/0x0053C4D0_GraphicsStructures_Font_Flush.cpp
 // FUNCTION: 0x0053C4D0
-void GraphicsStructures::Font::Flush(void *context)
+void GraphicsStructures::Font::Flush(Renderer::RenderContext *context)
 {
     glyphBatch->UnlockVertexBuffer();
     if (glyphBatch->GetVertexCount() != 0)
     {
         static ECBase::ECString s_defaultSemantic(L"Default");
-        reinterpret_cast<MaterialObjectRef *>(material)->SelectSemantic(&s_defaultSemantic);
+        material->SelectSemantic(&s_defaultSemantic);
         glyphBatch->GetBatch()->SetElementCount(glyphBatch->GetVertexCount());
         material->Render(glyphBatch->GetBatch(), context, 1);
     }
@@ -159,7 +158,7 @@ void GraphicsStructures::Font::DrawText(const ECBase::ECString *text, int x, int
     static int s_drawEnabled = 1;
     if (material != 0)
     {
-        if (!reinterpret_cast<MaterialObjectRef *>(material)->IsValid())
+        if (!material->IsValid())
         {
             CreateMaterialInstance(&s_defaultMaterialName);
         }

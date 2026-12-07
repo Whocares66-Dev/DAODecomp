@@ -14,7 +14,8 @@
 
 namespace Renderer
 {
-void *GetViewState();
+class RenderContext;
+RenderContext *GetViewState();
 }
 
 namespace GraphicsStructures
@@ -56,7 +57,7 @@ struct LiteralWString
 void GraphicsStructures::SelectionBox::ReleaseGraphics()
 {
     Graphics::GraphicsDriver *driver = Graphics::GetSubmitDriver();
-    driver->DestroyBatch((Graphics::Batch *)this->drawBatch);
+    driver->DestroyBatch(this->drawBatch);
     this->drawBatch = 0;
 }
 
@@ -73,8 +74,7 @@ void GraphicsStructures::SelectionBox::Execute()
     void *locked = dev->LockBuffer(this->vertexBuffer, 0, 0, 1);
     *(VertexBlock *)locked = *(VertexBlock *)this->vertices;
     dev->UnlockBuffer(this->vertexBuffer);
-    static_cast<Graphics::MaterialObjectInstance *>(this->materialInstance)
-        ->Render(this->drawBatch, Renderer::GetViewState(), 1);
+    this->materialInstance->Render(this->drawBatch, Renderer::GetViewState(), 1);
 }
 
 // From
@@ -133,7 +133,7 @@ bool SelectionBox::CreateGraphics()
         Graphics::MaterialObjectManager *mgr = Graphics::MaterialObjectManager::Get();
         {
             LiteralWString name(L"ScreenSpace");
-            this->materialInstance = mgr->CreateInstance(name.storage);
+            this->materialInstance = mgr->CreateInstance((ECBase::ECString *)name.storage);
         }
         if (this->materialInstance != 0)
         {

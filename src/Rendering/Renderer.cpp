@@ -26,7 +26,6 @@
 #include "EclipseGame.h"
 #include "CClientExoApp.h"
 #include "CClientOptions.h"
-#include "MaterialObjectRef.h"
 #include "SpeedTree.h"
 #include "Renderer/ShadowMaps.h"
 #include "Renderer/ShaderParameter.h"
@@ -81,7 +80,8 @@ void __cdecl SetGraphicsDetailLevel(int level);
 
 namespace Renderer
 {
-void *__cdecl GetViewState();
+class RenderContext;
+RenderContext *__cdecl GetViewState();
 FrameBufferEffect *__cdecl FindFrameBufferEffect(ECBase::ECString *name);
 void QueueFBEffectRequest(FrameBufferEffect *owner, const ECBase::ECString &file, const ECBase::ECString &effect);
 void __cdecl ProcessFBEffectRequests();
@@ -709,10 +709,10 @@ Renderer::Renderer::Renderer(Graphics::GraphicsDriver *dev, int a2, int a3, int 
             Graphics::MaterialObjectManager *manager = Graphics::MaterialObjectManager::Get();
             delete physicsDebugMaterial;
             physicsDebugMaterial =
-                static_cast<Graphics::MaterialObjectInstance *>(manager->CreateInstance(&s_physicsMaterialName));
+                manager->CreateInstance(&s_physicsMaterialName);
             if (physicsDebugMaterial != 0)
             {
-                reinterpret_cast<MaterialObjectRef *>(physicsDebugMaterial)->SelectSemantic(&s_physicsSemanticName);
+                physicsDebugMaterial->SelectSemantic(&s_physicsSemanticName);
             }
             moviePlayer78 = new MoviePlayerInternal(device);
         }

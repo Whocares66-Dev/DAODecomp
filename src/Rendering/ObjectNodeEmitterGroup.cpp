@@ -46,7 +46,7 @@ void GraphicsStructures::ObjectNodeEmitterGroup::GetMemoryFootprint(int *bytes, 
 // From
 // src/Rendering/0x0053D520_GraphicsStructures_ObjectNodeEmitterGroup_Render.cpp
 // FUNCTION: 0x0053D520
-void GraphicsStructures::ObjectNodeEmitterGroup::Render(void *context)
+void GraphicsStructures::ObjectNodeEmitterGroup::Render(Renderer::RenderContext *context)
 {
     unsigned count = emitters.size();
     for (unsigned i = 0; i < count; ++i)
@@ -74,19 +74,16 @@ void GraphicsStructures::ObjectNodeEmitterGroup::UpdateBonePalette()
 }
 
 // FUNCTION: 0x0053D660
-void GraphicsStructures::ObjectNodeEmitterGroup::RenderPasses(void *a, void *pass, void *c)
+void GraphicsStructures::ObjectNodeEmitterGroup::RenderPasses(Renderer::RenderContext *a, Graphics::MaterialPass *pass, unsigned int c)
 {
     unsigned count = emitters.size();
     for (unsigned i = 0; i < count; ++i)
     {
-        void *material = emitters[i]->GetMaterialInstance();
+        Graphics::MaterialObjectInstance *material = emitters[i]->GetMaterialInstance();
         if (material != 0)
         {
-            Graphics::MaterialTechnique *t =
-                (Graphics::MaterialTechnique *)((SmartData::Attribute<Graphics::MaterialSemantic *> *)material)
-                    ->Get()
-                    ->GetTechnique();
-            void *r = t->GetPass((unsigned)c);
+            Graphics::MaterialTechnique *t = material->GetSemantic()->GetTechnique();
+            Graphics::MaterialPass *r = t->GetPass(c);
             if (r != 0)
             {
                 Graphics::IBaseObject *m = emitters[i]->GetOwnerObject();
@@ -197,7 +194,7 @@ float *GraphicsStructures::ObjectNodeEmitterGroup::GetWorldMatrix()
     return worldMatrix.Floats();
 }
 
-void *GraphicsStructures::ObjectNodeEmitterGroup::GetMaterialInstance()
+Graphics::MaterialObjectInstance *GraphicsStructures::ObjectNodeEmitterGroup::GetMaterialInstance()
 {
     return materialInstance;
 }
@@ -207,7 +204,7 @@ float *GraphicsStructures::ObjectNodeEmitterGroup::GetModelWorldMatrix()
     return objectWorldMatrix.Floats();
 }
 
-void *GraphicsStructures::ObjectNodeEmitterGroup::GetName()
+ECBase::ECString *GraphicsStructures::ObjectNodeEmitterGroup::GetName()
 {
     return ObjectNode::GetName();
 }

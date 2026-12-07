@@ -127,8 +127,6 @@ extern unsigned int g_randomState;
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
-typedef StringMap<Math::VectorUA4f, ECBase::ECString> UserParamMap;
-
 namespace GraphicsStructures
 {
 __forceinline bool IsExpired(const Splat &splat)
@@ -272,20 +270,19 @@ int GraphicsStructures::ObjectNodeEmitter::ComputeSpawnCount(const float *moveme
 }
 
 // FUNCTION: 0x0053EE60
-void GraphicsStructures::ObjectNodeEmitter::SubmitSplats(void *drawContext)
+void GraphicsStructures::ObjectNodeEmitter::SubmitSplats(Renderer::RenderContext *drawContext)
 {
     SplatObject *splats = splatObject;
     if (splats != 0 && splats->arr.size != 0)
     {
         // +0 is the MaterialObjectManager::CreateInstance result
         // (SplatObject::SplatObject 0x00541C49)
-        static_cast<Graphics::MaterialObjectInstance *>(splats->materialInstance)
-            ->Render(splats->drawBatch, drawContext, 1);
+        splats->materialInstance->Render(splats->drawBatch, drawContext, 1);
     }
 }
 
 // FUNCTION: 0x0053EE90
-void GraphicsStructures::ObjectNodeEmitter::GetUserParamName(void *out)
+void GraphicsStructures::ObjectNodeEmitter::GetUserParamName(ECBase::ECString *out)
 {
     *static_cast<ECBase::ECString *>(out) = emitterBlueprint->wsD;
 }
@@ -1030,14 +1027,13 @@ void GraphicsStructures::ObjectNodeEmitter::UpdateSplats(float dt)
 }
 
 // FUNCTION: 0x005413E0
-void GraphicsStructures::ObjectNodeEmitter::SetUserParameters(void *userParameterMap)
+void GraphicsStructures::ObjectNodeEmitter::SetUserParameters(UserParamMap *m)
 {
     ECBase::ECString key;
     ECBase::ECString *src = &emitterBlueprint->wsD;
     key = *src;
     if (key.length() > 0)
     {
-        UserParamMap *m = static_cast<UserParamMap *>(userParameterMap);
         UserParamMap::ConstCursor copy = m->Find(key);
         if (copy.second)
         {
@@ -1092,7 +1088,7 @@ GraphicsStructures::EmitterSplatParameters::EmitterSplatParameters() : colourMul
 
 // From src/Rendering/0x00541BD0_GraphicsStructures_SplatObject_SplatObject.cpp
 // FUNCTION: 0x00541BD0
-GraphicsStructures::SplatObject::SplatObject(int unused, unsigned int w, unsigned int h, unsigned int d, void *vec4)
+GraphicsStructures::SplatObject::SplatObject(const ECBase::ECString *unused, unsigned int w, unsigned int h, unsigned int d, void *vec4)
     : arr(0)
 {
     const int *v = (const int *)vec4;
@@ -1101,7 +1097,7 @@ GraphicsStructures::SplatObject::SplatObject(int unused, unsigned int w, unsigne
     colourMultiplier[2] = v[2];
     colourMultiplier[3] = v[3];
     Graphics::MaterialObjectManager *mgr = Graphics::MaterialObjectManager::Get();
-    materialInstance = mgr->CreateInstance((void *)unused);
+    materialInstance = mgr->CreateInstance(unused);
     vertexPool =
         new SplatObjectVertexPool((unsigned int &)w, (unsigned int &)h, (unsigned int &)d);
     Renderer::VertexStreamEntry stride;
@@ -1303,7 +1299,7 @@ void GraphicsStructures::ObjectNodeEmitter::UpdateMotionFrames(bool resetPreviou
 }
 
 // folded with 0x005B0F00
-void *GraphicsStructures::ObjectNodeEmitter::GetName()
+ECBase::ECString *GraphicsStructures::ObjectNodeEmitter::GetName()
 {
     return ObjectNode::GetName();
 }

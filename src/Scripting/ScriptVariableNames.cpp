@@ -74,13 +74,13 @@ bool ScriptVariableKey::NameEquals_wstring(ECBase::ECString *other)
 }
 
 // FUNCTION: 0x004E7850
-template <> inline __declspec(noinline) void *ECBase::ECDynArray<void *>::At(unsigned int index)
+template <> inline __declspec(noinline) void **ECBase::ECDynArray<void *>::At(unsigned int index)
 {
     if (index < InlineSize())
         return &CheckedAt(index);
     return &s_default;
 }
-extern __declspec(selectany) void *(ECBase::ECDynArray<void *>::*const g_emit_VoidPtr_At)(unsigned int) =
+extern __declspec(selectany) void **(ECBase::ECDynArray<void *>::*const g_emit_VoidPtr_At)(unsigned int) =
     &ECBase::ECDynArray<void *>::At;
 
 // FUNCTION: 0x004E78B0
@@ -185,7 +185,7 @@ ScriptVariableNames::Entry *NameEntryPool::Allocate()
             {
                 used = inUse;
                 inUse = used + 1;
-                result = *(ScriptVariableNames::Entry **)slots.At(used);
+                result = *slots.At(used);
             }
         }
         lock.Unlock();

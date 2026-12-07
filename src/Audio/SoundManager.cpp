@@ -1096,7 +1096,7 @@ typedef std::pair<ECBase::ECString, ECBase::ECString> ProjectPair;
 
 // SyncProjects uses the same array element and default at 0x00C324BC.
 // FUNCTION: 0x005B7170
-template <> void *ECBase::ECDynArray<ProjectPair>::At(unsigned int index)
+template <> ProjectPair *ECBase::ECDynArray<ProjectPair>::At(unsigned int index)
 {
     return GetOrDefault(index);
 }
@@ -1488,7 +1488,7 @@ int SoundManager::PickRandomSoundSetEntry(const ECBase::ECString &project, int s
     if (count != 0)
     {
         unsigned int index = (unsigned int)rand() % count;
-        int entry = *(int *)entries->At(index);
+        int entry = *entries->At(index);
         entries->RemoveAt(index);
         bank->lastPlayed.entries[set] = entry;
         return entry;

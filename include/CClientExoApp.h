@@ -37,6 +37,9 @@ class CClientOptions;
 class CCObject;
 class CCParty;
 class CCCreature;
+class CameraRig;
+class MapObject;
+class CCWayPoint;
 class CItem;
 class CCItem;
 class ItemPossessor;
@@ -123,7 +126,7 @@ class CClientExoApp : public SmartData::SmartObject
     } // inline in the exe's callers
 
     CCModule *GetModule();                                // 0x005D4FC0: looks up +0x2B8 (moduleId)
-    void *GetCamera();                                    // 0x005D5000: [[+0x114]+0x74]+0x58
+    CameraRig *GetCamera();                                  // 0x005D5000: [[+0x114]+0x74]+0x58
     Math::Vector4f GetCameraPosition();                   // 0x005D5020: its one caller, FrameUpdate, hands the
                                                           // result to a movaps (PhysicsManager slot 18)
     CCParty *GetParty();                                  // 0x005D57C0: the player's (+0xD0) +0x58
@@ -135,7 +138,7 @@ class CClientExoApp : public SmartData::SmartObject
     CCModule *GetModuleById(unsigned int id);             // 0x005D5910
     CCArea *GetAreaById(unsigned int id);                 // 0x005D5960
     CCSoundObject *GetSoundObjectById(unsigned int id);   // 0x005D59B0
-    void *GetMapObjectById(unsigned int id);              // 0x005D5A00
+    MapObject *GetMapObjectById(unsigned int id);           // 0x005D5A00
     void *GetMapLocationById(unsigned int id);            // 0x005D5A50
     CCTrigger *GetTriggerById(unsigned int id);           // 0x005D5AA0
     CProjectile *GetProjectileById(unsigned int id);      // 0x005D5AF0
@@ -143,7 +146,7 @@ class CClientExoApp : public SmartData::SmartObject
     void *GetAreaOfEffectObjectById(unsigned int id);     // 0x005D5B90
     CCObject *GetObjectById(unsigned int id);             // 0x005D5BE0
     ItemPossessor *GetItemPossessorById(unsigned int id); // 0x005D5C20
-    void *GetWayPointById(unsigned int id);               // 0x005D5C60
+    CCWayPoint *GetWayPointById(unsigned int id);           // 0x005D5C60
     int GetControlledCreatureId();                        // 0x005D5CA0: the player's (+0xD0) +0x5C, or
                                                           // -1
     CCCreature *GetControlledCreature();                  // 0x005D5CC0: the controlled creature

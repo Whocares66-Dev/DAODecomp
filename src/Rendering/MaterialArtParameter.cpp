@@ -21,14 +21,14 @@
 // 0x004C09D0 (the library's String::WideToFloat): the text's float value.
 
 // FUNCTION: 0x0050F070
-void Graphics::MaterialArtParameter::SetName(void *name)
+void Graphics::MaterialArtParameter::SetName(ECBase::ECString *name)
 {
     Graphics::MaterialParameterNames *names = Graphics::MaterialParameterNames::Get();
     this->nameId = names->GetOrAddId(name);
 }
 
 // FUNCTION: 0x0050F090
-void *Graphics::MaterialArtParameter::GetName()
+ECBase::ECString *Graphics::MaterialArtParameter::GetName()
 {
     Graphics::MaterialParameterNames *names = Graphics::MaterialParameterNames::Get();
     return names->GetName(this->nameId);
@@ -47,7 +47,7 @@ void Graphics::MaterialArtTexture::SetStage(unsigned short stage)
 }
 
 // FUNCTION: 0x0050F0D0
-void Graphics::MaterialArtTexture::SetDefault(void *textureName)
+void Graphics::MaterialArtTexture::SetDefault(ECBase::ECString *textureName)
 {
     if (this->defaultId == Graphics::MaterialArtTexture::s_invalidId)
     {
@@ -58,7 +58,7 @@ void Graphics::MaterialArtTexture::SetDefault(void *textureName)
 }
 
 // FUNCTION: 0x0050F100
-void *Graphics::MaterialArtTexture::GetDefaultName()
+ECBase::ECString *Graphics::MaterialArtTexture::GetDefaultName()
 {
     Graphics::MaterialParameterNames *names = Graphics::MaterialParameterNames::Get();
     return names->GetName(this->defaultId);
@@ -89,22 +89,22 @@ void Graphics::MaterialArtTexture::GetMemoryFootprint(int *own, int *children)
 }
 
 // FUNCTION: 0x0050F180
-void Graphics::MaterialArtFloat::SetDefault(void *text)
+void Graphics::MaterialArtFloat::SetDefault(ECBase::ECString *text)
 {
-    value = ((ECBase::ECString *)text)->WideToFloat();
+    value = text->WideToFloat();
     flag4 = true;
 }
 
 // FUNCTION: 0x0050F1A0
-void Graphics::MaterialArtFloat::SetMin(void *text)
+void Graphics::MaterialArtFloat::SetMin(ECBase::ECString *text)
 {
-    min = ((ECBase::ECString *)text)->WideToFloat();
+    min = text->WideToFloat();
 }
 
 // FUNCTION: 0x0050F1C0
-void Graphics::MaterialArtFloat::SetMax(void *text)
+void Graphics::MaterialArtFloat::SetMax(ECBase::ECString *text)
 {
-    max = ((ECBase::ECString *)text)->WideToFloat();
+    max = text->WideToFloat();
 }
 
 // FUNCTION: 0x0050F1E0
@@ -159,7 +159,7 @@ Graphics::MaterialArtMatrix4x4f::MaterialArtMatrix4x4f() : Graphics::MaterialArt
 bool Graphics::MaterialArtParameter::Validate()
 {
     Graphics::MaterialParameterNames *names = Graphics::MaterialParameterNames::Get();
-    if (static_cast<ECBase::ECString *>(names->GetName(this->nameId))->empty())
+    if (names->GetName(this->nameId)->empty())
     {
         this->valid = false;
     }
@@ -196,9 +196,9 @@ Graphics::MaterialArtTexture::~MaterialArtTexture()
 }
 
 // FUNCTION: 0x0050F3B0
-void Graphics::MaterialArtTexture::SetSamplerName(void *name)
+void Graphics::MaterialArtTexture::SetSamplerName(ECBase::ECString *name)
 {
-    samplerName = static_cast<ECBase::ECString *>(name)->ToNarrow();
+    samplerName = name->ToNarrow();
 }
 
 // FUNCTION: 0x0050F420
@@ -222,14 +222,14 @@ Graphics::MaterialArtVector4f::MaterialArtVector4f() : values(0)
 }
 
 // FUNCTION: 0x0050F540
-void Graphics::MaterialArtVector4f::SetDefault(void *text)
+void Graphics::MaterialArtVector4f::SetDefault(ECBase::ECString *text)
 {
     this->flag4 = true;
     WideStringStream ss;
     this->values.Clear(false);
-    if (!static_cast<ECBase::ECString *>(text)->empty())
+    if (!text->empty())
     {
-        ss.ResetWideStringStream(*static_cast<ECBase::ECString *>(text));
+        ss.ResetWideStringStream(*text);
         while (ss.AtEnd() != true)
         {
             Math::Float4 v(0.0f, 0.0f, 0.0f, 0.0f);
@@ -270,22 +270,22 @@ int Graphics::MaterialArtTexture::GetType()
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
-void Graphics::MaterialArtParameter::SetDefault(void *)
+void Graphics::MaterialArtParameter::SetDefault(ECBase::ECString *)
 {
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
-void Graphics::MaterialArtParameter::SetMax(void *)
+void Graphics::MaterialArtParameter::SetMax(ECBase::ECString *)
 {
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
-void Graphics::MaterialArtParameter::SetMin(void *)
+void Graphics::MaterialArtParameter::SetMin(ECBase::ECString *)
 {
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
-void Graphics::MaterialArtParameter::SetSamplerName(void *)
+void Graphics::MaterialArtParameter::SetSamplerName(ECBase::ECString *)
 {
 }
 
@@ -341,12 +341,12 @@ bool Graphics::MaterialArtVector4f::Validate()
 }
 
 // FUNCTION: 0x0050F670
-void Graphics::MaterialArtMatrix4x4f::SetDefault(void *text)
+void Graphics::MaterialArtMatrix4x4f::SetDefault(ECBase::ECString *text)
 {
     WideStringStream ss;
-    if (!static_cast<ECBase::ECString *>(text)->empty())
+    if (!text->empty())
     {
-        ss.ResetWideStringStream(*static_cast<ECBase::ECString *>(text));
+        ss.ResetWideStringStream(*text);
         ss.stream >> matrix[0];
         ss.stream >> matrix[1];
         ss.stream >> matrix[2];

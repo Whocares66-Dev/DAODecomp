@@ -322,8 +322,6 @@ extern const unsigned char DAT_00B59400;
 
 extern const float g_lineOfSightEyeHeight;
 
-void *GetControlledCreature();
-
 bool IsLogSuppressed();
 
 static __forceinline CreatureProperty *const *PropPtrAt(CreatureProperties &props, unsigned int id)
@@ -352,8 +350,6 @@ static __forceinline ResRef CopyResRef(const void *p)
 {
     return *static_cast<const ResRef *>(p);
 }
-
-void *GetControlledCreature();
 
 bool IsLogSuppressed();
 
@@ -1655,7 +1651,7 @@ int ClientScriptCommand::GETCOMBATSTATE(int commandId, int argumentCount)
 int ClientScriptCommand::GETAREANAME(int commandId, int argumentCount)
 {
     ECBase::ECString result;
-    CCObject *obj = (CCObject *)g_clientExoApp->GetControlledCreature();
+    CCObject *obj = g_clientExoApp->GetControlledCreature();
     if (obj != 0)
     {
         CCArea *area = obj->Area();
@@ -3206,7 +3202,7 @@ int ClientScriptCommand::PERFORMDIALOG(int commandId, int argumentCount)
     GameModeController *gmc = g_clientExoApp->gameModeController;
     if (gmc != 0 && gmc->currentModeObject != 0)
     {
-        CCCreature *creature = static_cast<CCCreature *>(GetControlledCreature());
+        CCCreature *creature = GetControlledCreature();
         if (creature != 0)
         {
             int v = (int)creature->CGameObject_data.Get();
@@ -4229,7 +4225,7 @@ int ClientScriptCommand::GETNEARESTOBJECTBYTAG(int commandId, int argumentCount)
     }
     ids.resize(n);
     for (int i = 0; i < n; ++i)
-        *(unsigned int *)ids.At(i) = *(unsigned int *)objects.At(i);
+        *ids.At(i) = *objects.At(i);
     ScriptArray *result = new ScriptArray(&ids);
     if (!g_VirtualMachine->StackPushArray(result))
         return VMError::StackOverflow;

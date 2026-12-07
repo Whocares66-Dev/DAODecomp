@@ -381,7 +381,7 @@ Alert *AlertPool::Acquire()
             {
                 idx = count;
                 count = idx + 1;
-                result = *(Alert **)freeList.At(idx);
+                result = *freeList.At(idx);
             }
         }
         lock.Unlock();
@@ -629,7 +629,7 @@ void Notifications::SetLevelUp(unsigned int id, Alert *p)
             if (index != -1)
             {
                 unsigned int v = vec58.Back();
-                Alert *a = *static_cast<Alert **>(alerts.GetValueAddress()->At(index));
+                Alert *a = *alerts.GetValueAddress()->At(index);
                 a->objectId.Set(v);
             }
         }

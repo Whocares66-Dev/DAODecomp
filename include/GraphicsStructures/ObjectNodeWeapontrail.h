@@ -21,7 +21,7 @@ class ObjectNodeWeapontrail : public GraphicsStructures::ObjectNode, public Grap
     ObjectNodeWeapontrail(Object *owner,
                           ObjectNodeBlueprint *blueprint); // 0x005B1900
     virtual ~ObjectNodeWeapontrail();                      // 0x005B0E20
-    virtual void *GetName();                               // 0x005B0F00
+    virtual ECBase::ECString *GetName();                               // 0x005B0F00
     virtual int GetKind()
     {
         return 21;
@@ -30,13 +30,12 @@ class ObjectNodeWeapontrail : public GraphicsStructures::ObjectNode, public Grap
     virtual void GetMemoryFootprint(int *size, int *shared); // 0x005B0CD0
     virtual float *GetWorldMatrix();                         // 0x0055B430
     virtual float *GetModelWorldMatrix();                    // 0x005B0EE0
-    virtual void Render(void *context);                      // 0x005B1840
-    virtual void *GetMaterialInstance();                     // 0x0055B440
+    virtual void Render(Renderer::RenderContext *context);                      // 0x005B1840
+    virtual Graphics::MaterialObjectInstance *GetMaterialInstance();                     // 0x0055B440
     virtual Graphics::IBaseObject *GetOwnerObject();         // 0x00541610
     virtual void UpdateBonePalette();                        // 0x005B1820
-    virtual void RenderPasses(void *context, void *pass,
-                              void *index);              // 0x005B0C70
-    virtual bool RemoveTextureParameter(void *name);     // 0x005B0CB0
+    virtual void RenderPasses(Renderer::RenderContext *context, Graphics::MaterialPass *pass, unsigned int index);              // 0x005B0C70
+    virtual bool RemoveTextureParameter(ECBase::ECString *name);     // 0x005B0CB0
     virtual Graphics::IRenderable *GetOwnerRenderable(); // 0x0053D9A0
     void UpdateTrail();                                  // 0x005B0F60
 

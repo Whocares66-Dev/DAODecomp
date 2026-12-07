@@ -86,8 +86,8 @@ static __forceinline float PropertyValue(CreatureProperties &properties, unsigne
 {
     float value;
     if (id < properties.size() && properties[id] != 0)
-        value = current ? (*static_cast<CreatureProperty **>(properties.At(id)))->GetCurrent()
-                        : (*static_cast<CreatureProperty **>(properties.At(id)))->GetTotal();
+        value = current ? (*properties.At(id))->GetCurrent()
+                        : (*properties.At(id))->GetTotal();
     else
         value = 0.0f;
     return value;
@@ -219,7 +219,7 @@ static __forceinline void AddSaveField(Gff4::Template *saveTemplate, unsigned in
 static __forceinline CreatureProperty *PropertyAt(ECBase::ECDynArray<CreatureProperty *> &properties,
                                                   unsigned int index)
 {
-    return *static_cast<CreatureProperty **>(properties.At(index));
+    return *properties.At(index);
 }
 
 static __forceinline unsigned int GetFieldOffset(const Gff4::Field *field)
@@ -398,7 +398,7 @@ int *Gff4::BlockRef::GetTypeWord(int *out)
 }
 
 // FUNCTION: 0x00642E20 ECBase::ECDynArray<CreatureProperty*>::At
-template void *ECBase::ECDynArray<CreatureProperty *>::At(unsigned int n);
+template CreatureProperty **ECBase::ECDynArray<CreatureProperty *>::At(unsigned int n);
 
 // From src/Save/0x00642E50_SaveGame_SaveGame.cpp
 // FUNCTION: 0x00642E50
@@ -1792,7 +1792,7 @@ void SaveGame::RecordStorySoFarLevelUp()
             static_cast<ECBase::ECDynArray<unsigned> *>(stats->GetAbilityVector(2));
         spells.ResizeList(abilities->size());
         for (unsigned i = 0; i < abilities->size(); ++i)
-            spells.SetListElementDword(i, static_cast<int *>(abilities->At(i)));
+            spells.SetListElementDword(i, reinterpret_cast<int *>(abilities->At(i)));
     }
     BlockRef talents;
     entry.GetStructFieldRef(&talents, Gff4::FieldId::SavegameStorySoFarTalentList);
@@ -1802,7 +1802,7 @@ void SaveGame::RecordStorySoFarLevelUp()
             static_cast<ECBase::ECDynArray<unsigned> *>(stats->GetAbilityVector(1));
         talents.ResizeList(abilities->size());
         for (unsigned i = 0; i < abilities->size(); ++i)
-            talents.SetListElementDword(i, static_cast<int *>(abilities->At(i)));
+            talents.SetListElementDword(i, reinterpret_cast<int *>(abilities->At(i)));
     }
     BlockRef skills;
     entry.GetStructFieldRef(&skills, Gff4::FieldId::SavegameStorySoFarSkillList);
@@ -1945,14 +1945,14 @@ bool SaveGame::LoadAddInNames(ECBase::ECDynArray<AddInNames> *addIns)
                     addIns->resize(count);
                     for (unsigned int i = 0; i < count; i++)
                     {
-                        static_cast<AddInNames *>(addIns->At(i))->first = list.GetStructElement(i).ReadWStringById(
+                        addIns->At(i)->first = list.GetStructElement(i).ReadWStringById(
                             Gff4::FieldId::StructSavegameAddinUID, ECBase::ECString());
-                        static_cast<AddInNames *>(addIns->At(i))->second =
+                        addIns->At(i)->second =
                             list.GetStructElement(i).ReadWStringById(id, ECBase::ECString());
-                        if (static_cast<AddInNames *>(addIns->At(i))->second.size() == 0)
+                        if (addIns->At(i)->second.size() == 0)
                         {
-                            static_cast<AddInNames *>(addIns->At(i))->second =
-                                static_cast<AddInNames *>(addIns->At(i))->first;
+                            addIns->At(i)->second =
+                                addIns->At(i)->first;
                         }
                     }
                     return true;
@@ -1968,8 +1968,8 @@ bool SaveGame::LoadAddInNames(ECBase::ECDynArray<AddInNames> *addIns)
                     addIns->resize(count);
                     for (unsigned int i = 0; i < count; i++)
                     {
-                        static_cast<AddInNames *>(addIns->At(i))->second = oldList.GetElement(i);
-                        static_cast<AddInNames *>(addIns->At(i))->first = oldList.GetElement(i);
+                        addIns->At(i)->second = oldList.GetElement(i);
+                        addIns->At(i)->first = oldList.GetElement(i);
                     }
                     return true;
                 }

@@ -2627,14 +2627,13 @@ void __cdecl ApplyFacialHairColor(void *creature, void *model, void *name, void 
         static_cast<const ECBase::ECString *>(name));
     if (node != 0)
     {
-        void *v = static_cast<Graphics::MaterialObjectInstance *>(node->GetMaterialInstance())
-                      ->GetVector4Parameter((void *)&s_facialHairColourParamName);
+        Math::VectorUA4f *v = node->GetMaterialInstance()->GetVector4Parameter(&s_facialHairColourParamName);
         if (v != 0)
         {
-            ((Math::VectorUA4f *)v)->Math::VectorUA4f::VectorUA4f(&static_cast<TintBlock *>(block)->Colour(3));
+            v->Math::VectorUA4f::VectorUA4f(&static_cast<TintBlock *>(block)->Colour(3));
             return;
         }
-        static_cast<Graphics::MaterialObjectInstance *>(node->GetMaterialInstance())
+        node->GetMaterialInstance()
             ->SetParameter(s_facialHairColourParamName, static_cast<TintBlock *>(block)->Colour(3), false);
     }
 }
@@ -7193,26 +7192,26 @@ void __cdecl ApplyTattooTintParameters(AnimBase *model, const ECBase::ECString *
     if (node != 0)
     {
         ECBase::ECDynArray<Math::VectorUA4f> *arr = static_cast<ECBase::ECDynArray<Math::VectorUA4f> *>(
-            static_cast<Graphics::MaterialObjectInstance *>(node->GetMaterialInstance())
+            node->GetMaterialInstance()
                 ->GetVector4ArrayParameter(&s_tattooParametersParamName));
         if (arr != 0 && arr->RawFirst() != 0)
         {
             int n = ((char *)arr->RawLast() - (char *)arr->RawFirst()) >> 4;
             if ((unsigned)n > 1)
             {
-                static_cast<Math::VectorUA4f *>(arr->At(1))->Math::VectorUA4f::VectorUA4f(&tintBlock->Colour(3));
+                arr->At(1)->Math::VectorUA4f::VectorUA4f(&tintBlock->Colour(3));
             }
             if ((unsigned)n > 2)
             {
-                static_cast<Math::VectorUA4f *>(arr->At(2))->Math::VectorUA4f::VectorUA4f(&tintBlock->Colour(4));
+                arr->At(2)->Math::VectorUA4f::VectorUA4f(&tintBlock->Colour(4));
             }
             if ((unsigned)n > 3)
             {
-                static_cast<Math::VectorUA4f *>(arr->At(3))->Math::VectorUA4f::VectorUA4f(&tintBlock->Colour(5));
+                arr->At(3)->Math::VectorUA4f::VectorUA4f(&tintBlock->Colour(5));
             }
             if ((unsigned)n > 4)
             {
-                static_cast<Math::VectorUA4f *>(arr->At(4))->Math::VectorUA4f::VectorUA4f(&tintBlock->Colour(2));
+                arr->At(4)->Math::VectorUA4f::VectorUA4f(&tintBlock->Colour(2));
             }
         }
     }
@@ -7995,7 +7994,7 @@ bool CCCreature::MeetsItemRequirement(CCItem *item, int index)
 }
 
 // Defined out of line in src/App/CClientOptions.cpp (0x005E06A0).
-template <> void *ECBase::ECDynArray<SmartData::Attribute<int> >::At(unsigned int);
+template <> SmartData::Attribute<int> *ECBase::ECDynArray<SmartData::Attribute<int> >::At(unsigned int);
 
 // FUNCTION: 0x006ACF60
 bool CCCreature::MeetsItemPropertyCondition(CCItem *item, unsigned int propertyIndex)
@@ -8012,7 +8011,7 @@ bool CCCreature::MeetsItemPropertyCondition(CCItem *item, unsigned int propertyI
             {
                 itemConditionResult = 0;
                 ECBase::ECString script;
-                table->GetStringByRowId(static_cast<SmartData::Attribute<int> *>(props->At(propertyIndex))->Get(),
+                table->GetStringByRowId(props->At(propertyIndex)->Get(),
                                         0x75784cde, &script);
                 unsigned int id = CGameObject_data.Get();
                 CScriptEvent *ev = new CScriptEvent();
@@ -8020,7 +8019,7 @@ bool CCCreature::MeetsItemPropertyCondition(CCItem *item, unsigned int propertyI
                 ev->creator = id;
                 ev->SetObject(0, obj->CGameObject_data.Get());
                 ev->SetObject(1, id);
-                ev->SetInteger(0, static_cast<SmartData::Attribute<int> *>(props->At(propertyIndex))->Get());
+                ev->SetInteger(0, props->At(propertyIndex)->Get());
                 DeliverNamedEvent(this, ev, script.c_str());
                 return itemConditionResult == 1;
             }
@@ -9316,7 +9315,7 @@ void CCCreature::SnapToGround(bool skipOverlapTest)
 static __forceinline void SetModelGoreParameter(Graphics::MaterialObjectInstance *mo, const ECBase::ECString &name,
                                                 float *value)
 {
-    mo->SetFloatParameter((void *)&name, value, false);
+    mo->SetFloatParameter(&name, value, false);
 }
 
 // FUNCTION: 0x006B19B0
@@ -9348,7 +9347,7 @@ bool CCCreature::ReapplyGoreThreshold(CAppearance *app)
                     for (int i = 0; i < count; ++i)
                     {
                         Graphics::MaterialObjectInstance *mo =
-                            static_cast<Graphics::MaterialObjectInstance *>(nodes[i]->GetMaterialInstance());
+                            nodes[i]->GetMaterialInstance();
                         if (mo != 0)
                         {
                             float gore = app->ForScript_GetCreatureGoreLevel();
@@ -9377,7 +9376,7 @@ static __forceinline void ApplyModelGoreToNodes(Graphics::IBaseObject *object, f
     {
         Graphics::IRenderableNode *node = nodes[i];
         Graphics::MaterialObjectInstance *mo =
-            static_cast<Graphics::MaterialObjectInstance *>(node->GetMaterialInstance());
+            node->GetMaterialInstance();
         if (mo != 0)
             SetModelGoreParameter(mo, L"mml_fGoreThreshold", goreLevel);
     }
@@ -9824,7 +9823,7 @@ int CCCreature::ReattachAreasOfEffect(const Math::Vector4f *position, unsigned i
                 if (obj != 0)
                 {
                     obj->ReattachToOwner(area, position);
-                    local.FindOrAppend(*(unsigned int *)ownedAreasOfEffect.At(index));
+                    local.FindOrAppend(*ownedAreasOfEffect.At(index));
                 }
             }
         }
@@ -10582,7 +10581,7 @@ bool CCCreature::PlayAnimationEventSound(void *animEvent)
             if (useSurfaceInstance)
             {
                 SoundEventInstance *inst = new SoundEventInstance;
-                if (inst->Resolve(*static_cast<const ECBase::ECString *>(paths.At(index)), false, false, 0))
+                if (inst->Resolve(*paths.At(index), false, false, 0))
                 {
                     {
                         ECBase::ECString parameterName(L"walk/run");
@@ -11114,8 +11113,7 @@ void __cdecl CCCreature::CopyNeckTintToBody(CAppearance *appearance, AnimBase *a
             if (node != 0)
             {
                 ECBase::ECDynArray<Math::VectorUA4f> *value =
-                    (ECBase::ECDynArray<Math::VectorUA4f> *)((Graphics::MaterialObjectInstance *)
-                                                                 node->GetMaterialInstance())
+                    (ECBase::ECDynArray<Math::VectorUA4f> *)(node->GetMaterialInstance())
                         ->GetVector4ArrayParameter(&CCCreature::s_tintMaskColoursParamName);
                 if (value != 0)
                 {
@@ -11124,8 +11122,7 @@ void __cdecl CCCreature::CopyNeckTintToBody(CAppearance *appearance, AnimBase *a
                 else
                 {
                     ECBase::ECDynArray<Math::VectorUA4f> *defVal =
-                        (ECBase::ECDynArray<Math::VectorUA4f> *)((Graphics::MaterialObjectInstance *)
-                                                                     node->GetMaterialInstance())
+                        (ECBase::ECDynArray<Math::VectorUA4f> *)(node->GetMaterialInstance())
                             ->GetMaterialObject()
                             ->Get()
                             ->FindVector4ArrayParameter(&CCCreature::s_tintMaskColoursParamName);
@@ -11134,7 +11131,7 @@ void __cdecl CCCreature::CopyNeckTintToBody(CAppearance *appearance, AnimBase *a
                         ECBase::ECDynArray<Math::VectorUA4f> tmp(0);
                         tmp = *defVal;
                         CopyTintBlockToTintMaskColors(&tmp, tintBlock);
-                        ((Graphics::MaterialObjectInstance *)node->GetMaterialInstance())
+                        node->GetMaterialInstance()
                             ->SetVector4ArrayParameter(&CCCreature::s_tintMaskColoursParamName, &tmp, false);
                     }
                 }
@@ -12421,7 +12418,7 @@ void CCCreature::UpdateMovement(float dt)
             {
                 if (IsControlled() && mc->GetPathPointCount() > 0 && !mc->driven)
                 {
-                    CameraRig *camera = (CameraRig *)g_clientExoApp->GetCamera();
+                    CameraRig *camera = g_clientExoApp->GetCamera();
                     if (camera && !camera->trailing && !camera->IsTrailCountdownRunning())
                         camera->trailCountdown = 0.5f;
                 }
@@ -12451,7 +12448,7 @@ void CCCreature::UpdateMovement(float dt)
             }
             else if (IsControlled())
             {
-                CameraRig *camera = (CameraRig *)g_clientExoApp->GetCamera();
+                CameraRig *camera = g_clientExoApp->GetCamera();
                 if (camera)
                 {
                     camera->trailing = false;
@@ -12548,11 +12545,11 @@ void CCCreature::RefreshPoolMemberState()
             if ((outVec.Count()) == 1)
             {
                 unsigned int id = CGameObject_data.Get();
-                void **slot = static_cast<void **>(outVec.At(0));
+                void **slot = outVec.At(0);
                 if ((unsigned int)((CDataArrays *)*slot)->GetObject(0) == id)
                 {
                     isSummonedCreature.Set(false);
-                    summonedCreatureId.Set(((CDataArrays *)*static_cast<void **>(outVec.At(0)))->GetObject(1));
+                    summonedCreatureId.Set(((CDataArrays *)*outVec.At(0))->GetObject(1));
                 }
                 else
                 {

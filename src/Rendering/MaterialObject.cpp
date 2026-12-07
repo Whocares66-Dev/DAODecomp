@@ -184,7 +184,7 @@ void Graphics::MaterialObject::SetOverride(const ECBase::ECString &name)
 
 // From src/Rendering/0x004FE940_Graphics_MaterialObject_SetSemantic.cpp
 // FUNCTION: 0x004FE940
-void Graphics::MaterialObject::SetSemantic(void *sem)
+void Graphics::MaterialObject::SetSemantic(MaterialSemantic *sem)
 {
     if (sem != 0)
         semantic = (unsigned int)sem;
@@ -257,7 +257,7 @@ const Multithreading::SynchSafePointer<Graphics::Texture> &Graphics::MaterialObj
 }
 
 // FUNCTION: 0x004FF250
-float *Graphics::MaterialObject::FindFloatParameter(void *name)
+float *Graphics::MaterialObject::FindFloatParameter(const ECBase::ECString *name)
 {
     MaterialParameterNames *names = MaterialParameterNames::Get();
     unsigned int id = names->FindId(name);
@@ -266,7 +266,7 @@ float *Graphics::MaterialObject::FindFloatParameter(void *name)
 }
 
 // FUNCTION: 0x004FF2C0
-void *Graphics::MaterialObject::FindVector4Parameter(void *name)
+void *Graphics::MaterialObject::FindVector4Parameter(const ECBase::ECString *name)
 {
     MaterialParameterNames *names = MaterialParameterNames::Get();
     unsigned int id = names->FindId(name);
@@ -275,7 +275,7 @@ void *Graphics::MaterialObject::FindVector4Parameter(void *name)
 }
 
 // FUNCTION: 0x004FF330
-bool Graphics::MaterialObject::HasTextureParameter(void *name)
+bool Graphics::MaterialObject::HasTextureParameter(const ECBase::ECString *name)
 {
     unsigned int id = MaterialParameterNames::Get()->GetOrAddId(name);
     return AsTextureMap(textureDefaults).Find(id).valid;
@@ -283,7 +283,7 @@ bool Graphics::MaterialObject::HasTextureParameter(void *name)
 
 // From src/Rendering/0x004FF370_Graphics_MaterialObject_HasVector4Parameter.cpp
 // FUNCTION: 0x004FF370
-bool Graphics::MaterialObject::HasVector4Parameter(void *name)
+bool Graphics::MaterialObject::HasVector4Parameter(const ECBase::ECString *name)
 {
     unsigned int id = MaterialParameterNames::Get()->GetOrAddId(name);
     return vector4Defaults.Find(id).valid;
@@ -292,7 +292,7 @@ bool Graphics::MaterialObject::HasVector4Parameter(void *name)
 // From
 // src/Rendering/0x004FF3B0_Graphics_MaterialObject_HasVector4ArrayParameter.cpp
 // FUNCTION: 0x004FF3B0
-bool Graphics::MaterialObject::HasVector4ArrayParameter(void *name)
+bool Graphics::MaterialObject::HasVector4ArrayParameter(const ECBase::ECString *name)
 {
     unsigned int id = MaterialParameterNames::Get()->GetOrAddId(name);
     return vector4ArrayDefaults.Find(id).valid;
@@ -300,7 +300,7 @@ bool Graphics::MaterialObject::HasVector4ArrayParameter(void *name)
 
 // From src/Rendering/0x004FF3F0_Graphics_MaterialObject_HasFloatParameter.cpp
 // FUNCTION: 0x004FF3F0
-bool Graphics::MaterialObject::HasFloatParameter(void *name)
+bool Graphics::MaterialObject::HasFloatParameter(const ECBase::ECString *name)
 {
     unsigned int id = MaterialParameterNames::Get()->GetOrAddId(name);
     return floatDefaults.TryFind(id).valid;
@@ -308,7 +308,7 @@ bool Graphics::MaterialObject::HasFloatParameter(void *name)
 
 // From src/Rendering/0x004FF430_Graphics_MaterialObject_HasMatrixParameter.cpp
 // FUNCTION: 0x004FF430
-bool Graphics::MaterialObject::HasMatrixParameter(void *name)
+bool Graphics::MaterialObject::HasMatrixParameter(const ECBase::ECString *name)
 {
     unsigned int id = MaterialParameterNames::Get()->GetOrAddId(name);
     return matrixDefaults.TryFind(id).valid;
@@ -379,7 +379,7 @@ extern ECBase::ECString g_defaultMissingTextureName;
 // From
 // src/Rendering/0x004FF730_Graphics_MaterialObject_FindVector4ArrayParameter.cpp
 // FUNCTION: 0x004FF730
-ECBase::ECDynArray<Math::VectorUA4f> *Graphics::MaterialObject::FindVector4ArrayParameter(void *param_1)
+ECBase::ECDynArray<Math::VectorUA4f> *Graphics::MaterialObject::FindVector4ArrayParameter(const ECBase::ECString *param_1)
 {
     MaterialParameterNames *names = MaterialParameterNames::Get();
     unsigned int id = names->FindId(param_1);
@@ -505,31 +505,31 @@ void Graphics::MaterialObject::AddTextureRequest(const ECBase::ECString &name, c
 
 // From src/Rendering/0x00500FD0_Graphics_MaterialObject_SetFloatParameter.cpp
 // FUNCTION: 0x00500FD0
-void Graphics::MaterialObject::SetFloatParameter(void *name, float value)
+void Graphics::MaterialObject::SetFloatParameter(const ECBase::ECString *name, float value)
 {
     MaterialParameterNames *names = MaterialParameterNames::Get();
-    name = (void *)names->GetOrAddId(name);
-    floatDefaults.entries[(unsigned int &)name] = value;
+    unsigned int id = names->GetOrAddId(name);
+    floatDefaults.entries[id] = value;
 }
 
 // From
 // src/Rendering/0x00501010_Graphics_MaterialObject_SetSoundTypeParameter.cpp
 // FUNCTION: 0x00501010
-void Graphics::MaterialObject::SetSoundTypeParameter(void *name, unsigned int value)
+void Graphics::MaterialObject::SetSoundTypeParameter(const ECBase::ECString *name, unsigned int value)
 {
     MaterialParameterNames *names = MaterialParameterNames::Get();
-    name = (void *)names->GetOrAddId(name);
-    soundTypeDefaults.entries[(unsigned int &)name] = value;
+    unsigned int id = names->GetOrAddId(name);
+    soundTypeDefaults.entries[id] = value;
 }
 
 // FUNCTION: 0x00501050
-void Graphics::MaterialObject::SetMatrixParameter(void *name, void *matrix)
+void Graphics::MaterialObject::SetMatrixParameter(const ECBase::ECString *name, const float *matrix)
 {
     MaterialParameterNames *names = MaterialParameterNames::Get();
     unsigned int id = names->GetOrAddId(name);
     if (matrixDefaults.TryFind(id).valid)
         delete static_cast<Math::Matrix4x4f *>(matrixDefaults.entries[id]);
-    Math::Matrix4x4f *value = new Math::Matrix4x4f(static_cast<const float *>(matrix));
+    Math::Matrix4x4f *value = new Math::Matrix4x4f(matrix);
     matrixDefaults.entries[id] = value;
 }
 
@@ -551,7 +551,7 @@ void Graphics::MaterialObject::SetMaterial(const ECBase::ECString &name)
 }
 
 // FUNCTION: 0x005015D0
-void Graphics::MaterialObject::SetVector4Parameter(void *name, const Math::Float4 &value)
+void Graphics::MaterialObject::SetVector4Parameter(const ECBase::ECString *name, const Math::VectorUA4f &value)
 {
     MaterialParameterNames *names = MaterialParameterNames::Get();
     unsigned int id = names->GetOrAddId(name);
@@ -644,11 +644,11 @@ Graphics::MaterialObject::~MaterialObject()
 // From
 // src/Rendering/0x00502770_Graphics_MaterialObject_SetVector4ArrayParameter.cpp
 // FUNCTION: 0x00502770
-void Graphics::MaterialObject::SetVector4ArrayParameter(void *name, void *array)
+void Graphics::MaterialObject::SetVector4ArrayParameter(const ECBase::ECString *name, ECBase::ECDynArray<Math::VectorUA4f> *array)
 {
     MaterialParameterNames *names = MaterialParameterNames::Get();
-    name = (void *)names->GetOrAddId(name);
-    vector4ArrayDefaults.entries[(unsigned int &)name] = *(ECBase::ECDynArray<Math::VectorUA4f> *)array;
+    unsigned int id = names->GetOrAddId(name);
+    vector4ArrayDefaults.entries[id] = *array;
 }
 
 // Built at startup (0x00ACF1B0; atexit destructor 0x00AD5AB0).
@@ -692,11 +692,10 @@ void Graphics::MaterialObject::SetTextureParameter(const ECBase::ECString *name,
 }
 
 // FUNCTION: 0x00502840
-void Graphics::MaterialObject::SetTextureParameterByName(void *name, void *resourceName)
+void Graphics::MaterialObject::SetTextureParameterByName(const ECBase::ECString *name, ECBase::ECString *resourceName)
 {
-    TexManager::TextureManager::TexturePtr texture =
-        TexManager::TextureManager::Get()->Load(*static_cast<const ECBase::ECString *>(resourceName), 0, 1);
-    SetTextureParameter(static_cast<const ECBase::ECString *>(name), texture);
+    TexManager::TextureManager::TexturePtr texture = TexManager::TextureManager::Get()->Load(*resourceName, 0, 1);
+    SetTextureParameter(name, texture);
 }
 
 // From src/Rendering/0x005028C0_Graphics_MaterialObject_ApplyParamDefaults.cpp
@@ -707,7 +706,7 @@ bool Graphics::MaterialObject::ApplyParamDefaults(ECBase::ECDynArray<Graphics::M
     for (unsigned int idx = params.size(); idx != 0;)
     {
         MaterialArtParameter *param = params[--idx];
-        void *name = param->GetName();
+        const ECBase::ECString *name = param->GetName();
         if (param->GetType() == 0)
         {
             if (!HasTextureParameter(name) && param->IsDefault())
@@ -740,13 +739,13 @@ bool Graphics::MaterialObject::ApplyParamDefaults(ECBase::ECDynArray<Graphics::M
                     ECBase::ECDynArray<Math::VectorUA4f> *values = static_cast<ECBase::ECDynArray<Math::VectorUA4f> *>(
                         static_cast<MaterialArtVector4f *>(param)->GetValuePointer());
                     if (values->Count() == 1)
-                        SetVector4Parameter(name, *static_cast<const Math::Float4 *>(values->At(0)));
+                        SetVector4Parameter(name, *values->At(0));
                     else
-                        SetVector4Parameter(name, Math::Float4(0, 0, 0, 0));
+                        SetVector4Parameter(name, Math::VectorUA4f(0, 0, 0, 0));
                 }
                 else
                 {
-                    SetVector4Parameter(name, Math::Float4(0, 0, 0, 0));
+                    SetVector4Parameter(name, Math::VectorUA4f(0, 0, 0, 0));
                 }
             }
         }
@@ -780,11 +779,11 @@ bool Graphics::MaterialObject::ApplyParamDefaults(ECBase::ECDynArray<Graphics::M
         }
         else if (param->GetType() == 5 && !HasMatrixParameter(name))
         {
-            void *matrix;
+            const float *matrix;
             if (param->IsDefault())
-                matrix = static_cast<MaterialArtMatrix4x4f *>(param)->GetValuePointer();
+                matrix = static_cast<const float *>(static_cast<MaterialArtMatrix4x4f *>(param)->GetValuePointer());
             else
-                matrix = Math::Matrix4x4f::GetIdentity();
+                matrix = static_cast<const float *>(Math::Matrix4x4f::GetIdentity());
             SetMatrixParameter(name, matrix);
         }
     }

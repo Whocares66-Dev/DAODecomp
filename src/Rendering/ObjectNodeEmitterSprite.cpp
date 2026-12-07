@@ -168,7 +168,7 @@ void GraphicsStructures::ObjectNode::ReleaseDrawBatch()
 // FUNCTION: 0x005500C0 GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::GetVertexStride
 
 // FUNCTION: 0x005500E0
-template <> void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::Render(void *context)
+template <> void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::Render(Renderer::RenderContext *context)
 {
     unsigned flags = owner->GetFlags();
     if (flags & 0x20)
@@ -291,7 +291,7 @@ template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::GetMemor
     *pb = *pb + baseSecond;
 }
 
-template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::Render(void *context)
+template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::Render(Renderer::RenderContext *context)
 {
     unsigned flags = owner->GetFlags();
     if (flags & 0x20)
@@ -1234,8 +1234,7 @@ template <class T> bool GraphicsStructures::ObjectNodeEmitterSprite<T>::CreateDr
 static __forceinline Graphics::MaterialObjectInstance *CreateSpriteMaterial(Graphics::MaterialObjectManager *manager,
                                                                             const ECBase::ECString &name)
 {
-    return static_cast<Graphics::MaterialObjectInstance *>(
-        manager->CreateInstance(const_cast<ECBase::ECString *>(&name)));
+    return manager->CreateInstance(const_cast<ECBase::ECString *>(&name));
 }
 
 template <class T> bool GraphicsStructures::ObjectNodeEmitterSprite<T>::InitializeDrawBatch()
