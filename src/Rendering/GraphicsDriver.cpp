@@ -54,9 +54,9 @@ void Graphics::GraphicsDriver::ApplyViewport(void *object)
 
 // FUNCTION: 0x0053A830
 int Graphics::GraphicsDriver::vfunction69(
-    Shader *shader, const std::basic_string<char, std::char_traits<char>, ECMemory::StringAllocator<char> > &name)
+    PixelShader *shader, const std::basic_string<char, std::char_traits<char>, ECMemory::StringAllocator<char> > &name)
 {
-    return static_cast<PixelShader *>(shader)->GetParameterRegisterByName(name);
+    return shader->GetParameterRegisterByName(name);
 }
 
 // FUNCTION: 0x0053A850
@@ -76,37 +76,37 @@ void Graphics::GraphicsDriver::vfunction72(void *texture, int sampler)
 // FUNCTION: 0x0053A890
 void Graphics::GraphicsDriver::SetShaderParameterScalar(Shader *shader, D3DDriver::ShaderParameter *parameter, const float *data)
 {
-    static_cast<PixelShader *>(shader)->SetParameterScalar(parameter, reinterpret_cast<int>(data));
+    shader->SetParameterScalar(parameter, data);
 }
 
 // FUNCTION: 0x0053A8B0
 void Graphics::GraphicsDriver::SetShaderParameterFloat4(Shader *shader, D3DDriver::ShaderParameter *parameter, float *data)
 {
-    static_cast<PixelShader *>(shader)->SetParameterVector2(parameter, data);
+    shader->SetParameterVector2(parameter, data);
 }
 
 // FUNCTION: 0x0053A8D0
 void Graphics::GraphicsDriver::SetShaderParameterVector(Shader *shader, D3DDriver::ShaderParameter *parameter, const float *data)
 {
-    static_cast<PixelShader *>(shader)->SetParameterVector(parameter, data);
+    shader->SetParameterVector(parameter, data);
 }
 
 // FUNCTION: 0x0053A8F0
 void Graphics::GraphicsDriver::SetShaderParameterMatrix(Shader *shader, D3DDriver::ShaderParameter *parameter, const float *data)
 {
-    static_cast<PixelShader *>(shader)->SetParameterMatrix(parameter, reinterpret_cast<int>(data));
+    shader->SetParameterMatrix(parameter, data);
 }
 
 // FUNCTION: 0x0053A910
 void Graphics::GraphicsDriver::SetShaderParameterBool(Shader *shader, D3DDriver::ShaderParameter *parameter, bool value)
 {
-    static_cast<PixelShader *>(shader)->SetParameterBool(parameter, value);
+    shader->SetParameterBool(parameter, value);
 }
 
 // FUNCTION: 0x0053A930
 void Graphics::GraphicsDriver::SetShaderParameterData(Shader *shader, D3DDriver::ShaderParameter *parameter, void *data, int size)
 {
-    static_cast<PixelShader *>(shader)->SetParameterData(parameter, data, size);
+    shader->SetParameterData(parameter, data, size);
 }
 
 // FUNCTION: 0x0053A950
@@ -215,7 +215,7 @@ void Graphics::GraphicsDriver::SaveToFileOther(RenderTarget *target, const ECBas
 D3DDriver::ShaderParameter *Graphics::GraphicsDriver::vfunction70(
     Shader *shader, const std::basic_string<char, std::char_traits<char>, ECMemory::StringAllocator<char> > &name)
 {
-    return static_cast<PixelShader *>(shader)->GetParameterByName(name);
+    return shader->GetParameterByName(name);
 }
 
 // the exe folds this trivial body with bytes 33c0c3cccccc (0x004137B0)

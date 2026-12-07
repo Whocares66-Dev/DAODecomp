@@ -34,14 +34,6 @@ class PixelShader : public Shader
     {
     }
     virtual int vf04();
-    virtual D3DDriver::ShaderParameter *GetParameterByName(const ECBase::PoolCharString &) = 0;
-    virtual void SetParameterData(D3DDriver::ShaderParameter *, const void *, unsigned int) = 0;
-    virtual void SetParameterBool(D3DDriver::ShaderParameter *, bool) = 0;
-    virtual void SetParameterMatrix(D3DDriver::ShaderParameter *, int) = 0;
-    virtual void SetParameterVector(D3DDriver::ShaderParameter *, const float *) = 0;
-    virtual void SetParameterVector2(D3DDriver::ShaderParameter *, float *) = 0;
-    virtual void SetParameterScalar(D3DDriver::ShaderParameter *, int) = 0;
-    virtual bool IsValid() = 0;
     virtual int GetParameterRegisterByName(const ECBase::PoolCharString &) = 0;
     virtual void GetMemoryFootprint(MemoryFootprintTally *) = 0;
     virtual int *GetConstants() = 0;
@@ -60,11 +52,11 @@ class D3DPixelShader : public Graphics::PixelShader, private D3DResetable
     virtual ShaderParameter *GetParameterByName(const ECBase::PoolCharString &);
     virtual void SetParameterData(ShaderParameter *, const void *, unsigned int);
     virtual void SetParameterBool(ShaderParameter *, bool);
-    virtual void SetParameterMatrix(ShaderParameter *, int);
+    virtual void SetParameterMatrix(ShaderParameter *, const float *);
     virtual void SetParameterVector(ShaderParameter *, const float *);
-    virtual void SetParameterVector2(ShaderParameter *, float *);
-    virtual void SetParameterScalar(ShaderParameter *, int);
-    virtual bool IsValid();
+    virtual void SetParameterVector2(ShaderParameter *, const float *);
+    virtual void SetParameterScalar(ShaderParameter *, const float *);
+    virtual bool IsValid() const;
     virtual int GetParameterRegisterByName(const ECBase::PoolCharString &);
     virtual void GetMemoryFootprint(Graphics::MemoryFootprintTally *);
     virtual int *GetConstants();
@@ -73,8 +65,8 @@ class D3DPixelShader : public Graphics::PixelShader, private D3DResetable
     virtual void OnDeviceReset(IDirect3DDevice9 *);
     virtual void OnDeviceLost(int);
     void SetBoolConstant(ShaderParameter *, const void *, unsigned);
-    void SetFloatConstant(ShaderParameter *, unsigned, unsigned);
-    void SetIntConstant(ShaderParameter *, unsigned, unsigned);
+    void SetFloatConstant(ShaderParameter *, const void *, unsigned);
+    void SetIntConstant(ShaderParameter *, const void *, unsigned);
     ID3DXBuffer *compiledCode;
     IDirect3DPixelShader9 *d3dResource;
     bool unk1c;

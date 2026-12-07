@@ -26,7 +26,7 @@ template <> __forceinline void ECDynArrayResizeDefault(std::vector<D3DDriver::Sh
 // FUNCTION: 0x00872870 ECBase::ECDynArray<D3DDriver::ShaderMember>::ECDynArray
 template __declspec(noinline) void std::vector<D3DDriver::ShaderMember>::resize(size_type);
 
-static __forceinline void CopyColumn(unsigned *dst, unsigned **source, unsigned column)
+static __forceinline void CopyColumn(unsigned *dst, const unsigned **source, unsigned column)
 {
     dst[0] = (*source)[column];
     dst[1] = (*source)[column + 4];
@@ -35,7 +35,7 @@ static __forceinline void CopyColumn(unsigned *dst, unsigned **source, unsigned 
 }
 
 // FUNCTION: 0x008711C0
-unsigned D3DDriver::ShaderParameter::PackMember(unsigned *dst, unsigned **source, unsigned rows, unsigned columns,
+unsigned D3DDriver::ShaderParameter::PackMember(unsigned *dst, const unsigned **source, unsigned rows, unsigned columns,
                                                 unsigned elements, unsigned *bytes, int memberKind)
 {
     if (memberKind == 2)
@@ -193,16 +193,16 @@ void D3DDriver::D3DPixelShader::SetParameterBool(ShaderParameter *parameter, boo
 }
 
 // FUNCTION: 0x00871690
-void *D3DDriver::ShaderParameter::PackData(unsigned param_1, unsigned param_2, unsigned *param_3)
+void *D3DDriver::ShaderParameter::PackData(const void *data, unsigned param_2, unsigned *param_3)
 {
     static unsigned s_packBuffer[256 * 4];
-    (volatile unsigned &)param_1 = param_1;
+    const unsigned *param_1 = static_cast<const unsigned *>(data);
     *param_3 = 0;
     unsigned i = (1 < members.size());
     while (i < members.size())
     {
         ShaderMember &e = members[i];
-        *param_3 += PackMember(s_packBuffer + *param_3 * 4, reinterpret_cast<unsigned **>(&param_1), e.rows, e.columns,
+        *param_3 += PackMember(s_packBuffer + *param_3 * 4, &param_1, e.rows, e.columns,
                                e.elements, &param_2, e.f0);
         if (param_2 <= 0)
         {
@@ -215,7 +215,7 @@ void *D3DDriver::ShaderParameter::PackData(unsigned param_1, unsigned param_2, u
 
 // From src/Rendering/0x00871790_D3DDriver_D3DPixelShader_SetFloatConstant.cpp
 // FUNCTION: 0x00871790
-void D3DDriver::D3DPixelShader::SetFloatConstant(ShaderParameter *param, unsigned int a, unsigned int b)
+void D3DDriver::D3DPixelShader::SetFloatConstant(ShaderParameter *param, const void *a, unsigned int b)
 {
     if (param && param->kind == 1)
     {
@@ -232,7 +232,7 @@ void D3DDriver::D3DPixelShader::SetFloatConstant(ShaderParameter *param, unsigne
 
 // From src/Rendering/0x008717F0_D3DDriver_D3DPixelShader_SetIntConstant.cpp
 // FUNCTION: 0x008717F0
-void D3DDriver::D3DPixelShader::SetIntConstant(ShaderParameter *param, unsigned int a, unsigned int b)
+void D3DDriver::D3DPixelShader::SetIntConstant(ShaderParameter *param, const void *a, unsigned int b)
 {
     if (param != 0 && param->kind == 2)
     {
@@ -249,9 +249,9 @@ void D3DDriver::D3DPixelShader::SetIntConstant(ShaderParameter *param, unsigned 
 
 // From src/Rendering/0x00871880_D3DDriver_D3DPixelShader_SetParameterScalar.cpp
 // FUNCTION: 0x00871880
-void D3DDriver::D3DPixelShader::SetParameterScalar(ShaderParameter *parameter, int b)
+void D3DDriver::D3DPixelShader::SetParameterScalar(ShaderParameter *parameter, const float *b)
 {
-    this->SetFloatConstant(parameter, static_cast<unsigned int>(b), 4u);
+    this->SetFloatConstant(parameter, b, 4u);
 }
 
 // From src/Rendering/0x008718A0_D3DDriver_D3DPixelShader_SetParameterData.cpp
@@ -263,10 +263,10 @@ void D3DDriver::D3DPixelShader::SetParameterData(ShaderParameter *param, const v
         switch (param->kind)
         {
         case 1:
-            SetFloatConstant(param, (unsigned int)data, size);
+            SetFloatConstant(param, data, size);
             return;
         case 2:
-            SetIntConstant(param, (unsigned int)data, size);
+            SetIntConstant(param, data, size);
             return;
         case 3:
             SetBoolConstant(param, data, size);
@@ -279,14 +279,14 @@ void D3DDriver::D3DPixelShader::SetParameterData(ShaderParameter *param, const v
 // FUNCTION: 0x00871900
 void D3DDriver::D3DPixelShader::SetParameterVector(ShaderParameter *parameter, const float *data)
 {
-    SetFloatConstant(parameter, PtrToUInt(data), 0x10u);
+    SetFloatConstant(parameter, data, 0x10u);
 }
 
 // From src/Rendering/0x00871920_D3DDriver_D3DPixelShader_SetParameterMatrix.cpp
 // FUNCTION: 0x00871920
-void D3DDriver::D3DPixelShader::SetParameterMatrix(ShaderParameter *parameter, int param2)
+void D3DDriver::D3DPixelShader::SetParameterMatrix(ShaderParameter *parameter, const float *param2)
 {
-    SetFloatConstant(parameter, static_cast<unsigned int>(param2), 0x40u);
+    SetFloatConstant(parameter, param2, 0x40u);
 }
 
 // FUNCTION: 0x00871CA0
@@ -453,9 +453,9 @@ int Graphics::PixelShader::vf04()
 }
 
 // folded in the exe with D3DPixelShader::SetParameterVector (0x00871900)
-void D3DDriver::D3DPixelShader::SetParameterVector2(ShaderParameter *parameter, float *data)
+void D3DDriver::D3DPixelShader::SetParameterVector2(ShaderParameter *parameter, const float *data)
 {
-    SetFloatConstant(parameter, PtrToUInt(data), 0x10u);
+    SetFloatConstant(parameter, data, 0x10u);
 }
 
 // folded in the exe with Graphics::Shader::GetParameterByName (0x008740A0)
@@ -465,7 +465,7 @@ D3DDriver::ShaderParameter *D3DDriver::D3DPixelShader::GetParameterByName(const 
 }
 
 // folded in the exe with Graphics::Shader::IsValid (0x008740B0)
-bool D3DDriver::D3DPixelShader::IsValid()
+bool D3DDriver::D3DPixelShader::IsValid() const
 {
     if (lost != 0)
     {

@@ -300,7 +300,7 @@ void ::Renderer::ThreadedGraphicsDriver::vfunction72(void *texture, int sampler)
 // From src/Rendering/0x00A22150_Renderer_ThreadedGraphicsDriver_vfunction69.cpp
 // FUNCTION: 0x00A22150
 int ::Renderer::ThreadedGraphicsDriver::vfunction69(
-    Graphics::Shader *shader, const std::basic_string<char, std::char_traits<char>, ECMemory::StringAllocator<char> > &name)
+    Graphics::PixelShader *shader, const std::basic_string<char, std::char_traits<char>, ECMemory::StringAllocator<char> > &name)
 {
     return wrappedDriver->vfunction69(shader, name);
 }

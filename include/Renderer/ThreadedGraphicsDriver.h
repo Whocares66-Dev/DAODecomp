@@ -131,7 +131,7 @@ class ThreadedGraphicsDriver : public Graphics::GraphicsDriver
     virtual void SetRenderTargetTexture(Graphics::RenderTarget *target, int index, bool a, bool b); // 0x00A234F0
     virtual void ApplyViewport(void *object);                                                       // 0x00A235C0
     virtual int vfunction69(
-        Graphics::Shader *shader,
+        Graphics::PixelShader *shader,
         const std::basic_string<char, std::char_traits<char>, ECMemory::StringAllocator<char> > &name); // 0x00A22150
     virtual D3DDriver::ShaderParameter *vfunction70(Graphics::Shader *shader,
         const std::basic_string<char, std::char_traits<char>, ECMemory::StringAllocator<char> > &name); // 0x00A22160

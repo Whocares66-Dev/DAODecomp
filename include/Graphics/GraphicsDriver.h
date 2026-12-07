@@ -176,7 +176,7 @@ class GraphicsDriver
     // (0x004D7540 keeps the results as sampler and constant handles).
     // ThreadedGraphicsDriver forwards both to the wrapped driver unqueued
     // (0x00A22150, 0x00A22160), unlike its texture setters.
-    virtual int vfunction69(Shader *shader,
+    virtual int vfunction69(PixelShader *shader,
                             const std::basic_string<char, std::char_traits<char>, ECMemory::StringAllocator<char> >
                                 &name); // 0x114 (0x0053A830)
     virtual D3DDriver::ShaderParameter *vfunction70(Shader *shader,
