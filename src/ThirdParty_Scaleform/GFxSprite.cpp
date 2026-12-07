@@ -2624,12 +2624,6 @@ static void GFx_SpriteCreateGradient(const GASFnCall &fnArg, GFxFillStyle *fillS
     }
 }
 
-void GFxSprite::EndFill()
-{
-    AcquirePath(true);
-    pDrawingAPI->SetNoFill();
-}
-
 // FUNCTION: 0x00969C00
 void GFx_SpriteBeginGradientFill(const GASFnCall &fnArg)
 {
@@ -2725,6 +2719,12 @@ void GFx_SpriteEndFill(const GASFnCall &fnArg)
     if (spriteVar == NULL)
         return;
     spriteVar->EndFill();
+}
+
+void GFxSprite::EndFill()
+{
+    AcquirePath(true);
+    pDrawingAPI->SetNoFill();
 }
 
 // FUNCTION: 0x00969DF0

@@ -7,6 +7,9 @@ class Observer;
 class IObservable
 {
   public:
+    IObservable()
+    {
+    }
     virtual ~IObservable()
     {
     }

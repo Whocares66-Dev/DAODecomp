@@ -83,6 +83,8 @@ void EmptyNativeConstructor(const GASFnCall &)
 
 // Instantiate the delegate's inline virtual methods for byte comparison.
 
+// FUNCTION: 0x0090B0D0 gfc_sprintf
+
 // FUNCTION: 0x0092F920 GASString::operator<
 
 // FUNCTION: 0x0092F970 GASString::operator>
@@ -461,6 +463,7 @@ void GASGlobalContext::EscapeWithMask(const char *srcArg, UPInt lengthArg, GFxSt
 }
 
 static const UInt s_escapeMask[] = {0x00000000, 0x03FF0000, 0x07FFFFFE, 0x07FFFFFE};
+
 static const UInt s_escapePathMask[] = {0x00000000, 0x07FFC000, 0x17FFFFFE, 0x07FFFFFE};
 
 // FUNCTION: 0x00930AD0
@@ -1328,6 +1331,8 @@ GASObject *GFxAction_CreateMathGlobalObject(GASStringContext *scArg)
     return mathVar;
 }
 
+// FUNCTION: 0x00932020 GASObjectInterface::MemberVisitor::`scalar deleting destructor'
+
 // FUNCTION: 0x00932040
 void GAS_ASnativeMouseButtonStates(const GASFnCall &fnArg)
 {
@@ -1757,6 +1762,8 @@ GASLocalFrame *GASEnvironment::GetTopLocalFrame(int offset) const
 
 // FUNCTION: 0x00933AC0 std::ghash_set::const_iterator::operator++
 
+// FUNCTION: 0x00933B10 std::garray_base<GASAsFunctionObject::ArgSpec,std::garray_cc<GASAsFunctionObject::ArgSpec> >::reserve
+
 // FUNCTION: 0x00933BA0 std::ghash_set<RecursionDescr>::clear
 
 // FUNCTION: 0x00933BE0 GFxLogBase<GASFnCall>::LogScriptMessage
@@ -1888,85 +1895,6 @@ bool GASKeyAsObject::IsKeyDown(int codeArg)
     return false;
 }
 
-class StringTokenizer
-{
-    const char *Str;
-    const char *const EndStr;
-    const char *Delimiters;
-    GASString Token;
-
-    bool IsDelimiter(int chArg) const
-    {
-        return strchr(Delimiters, chArg) != 0;
-    }
-
-    const char *SkipDelimiters()
-    {
-        while (Str < EndStr)
-        {
-            if (!IsDelimiter(*Str))
-                break;
-            Str++;
-        }
-        return Str;
-    }
-
-  public:
-    StringTokenizer(GASStringContext *scArg, const char *strArg, const char *delimArg)
-        : Str(strArg), EndStr(strArg + strlen(strArg)), Delimiters(delimArg),
-          Token(scArg->GetBuiltin(GASBuiltin_empty_))
-    {
-    }
-    StringTokenizer(GASStringContext *scArg, const char *strArg, size_t strSizeArg, const char *delimArg)
-        : Str(strArg), EndStr(strArg + strSizeArg), Delimiters(delimArg), Token(scArg->GetBuiltin(GASBuiltin_empty_))
-    {
-    }
-    const char *SetDelimiters(const char *delimArg)
-    {
-        Delimiters = delimArg;
-        return delimArg;
-    }
-    bool NextToken(char *sepArg)
-    {
-        if (Str >= EndStr)
-            return false;
-        const char *pTokenVar;
-
-        pTokenVar = Str;
-
-        while (Str < EndStr)
-        {
-            if (IsDelimiter(*Str))
-                break;
-            Str++;
-        }
-        *sepArg = *Str;
-
-        if (pTokenVar != Str && Str <= EndStr)
-        {
-            size_t lastTokenSizeVar = (size_t)(Str - pTokenVar);
-            Token = Token.GetManager()->CreateString(pTokenVar, lastTokenSizeVar);
-        }
-        else
-        {
-            Token = Token.GetManager()->CreateEmptyString();
-        }
-
-        ++Str;
-        return true;
-    }
-
-    const GASString &GetToken() const
-    {
-        return Token;
-    }
-
-    StringTokenizer &operator=(const StringTokenizer &)
-    {
-        return *this;
-    }
-};
-
 // FUNCTION: 0x00934280
 bool GASKeyAsObject::IsKeyToggled(int codeArg)
 {
@@ -2012,7 +1940,6 @@ void GASKeyAsObject::KeyIsToggled(const GASFnCall &fnArg)
     fnArg.Result->SetBool(koVar->IsKeyToggled(codeVar));
 }
 
-// FUNCTION: 0x00932020 GASObjectInterface::MemberVisitor::`scalar deleting destructor'
 // FUNCTION: 0x009343E0
 void GAS_GlobalASSetPropFlags(const GASFnCall &fnArg)
 {
@@ -2218,6 +2145,8 @@ template void GTL::garray<int>::resize_impl(UPInt);
 // FUNCTION: 0x00934E10 std::ghashset_entry<std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>,std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>::node_hashf>::clear
 
 // FUNCTION: 0x00934E40 std::ghash_set<std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>,std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>::node_hashf,std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>,std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>::node_hashf> >::remove_alt<GASString::NoCaseKey>
+
+// FUNCTION: 0x00934F30 std::ghash_set<std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>,std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>::node_hashf,std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>,std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>::node_hashf> >::add<std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor> >
 
 bool GASEnvironment::GetVariableRaw(const GASString &varnameArg, GASValue *resultArg,
                                     const GTL::garray<GASWithStackEntry> *withStackArg, GASValue *ownerArg,
@@ -2759,6 +2688,8 @@ GASUnknown_00934B50 GASEnvironment::PopTryBlock()
 // FUNCTION: 0x009362A0 std::garray_base<unsigned int,std::garray<unsigned int> >::garray_base
 template GTL::garray_base<unsigned int, GTL::garray<unsigned int> >::garray_base(
     const GTL::garray_base<unsigned int, GTL::garray<unsigned int> > &);
+
+// FUNCTION: 0x009362F0 std::garray_base<GASObjectInterface *,std::garray<GASObjectInterface *> >::clear
 
 // FUNCTION: 0x00936340 std::ghash_set<GASFunctionRef>::set_raw_capacity
 
@@ -3555,6 +3486,85 @@ bool GASEnvironment::ParsePath(GASStringContext *scArg, const GASString &varPath
     return true;
 }
 
+class StringTokenizer
+{
+    const char *Str;
+    const char *const EndStr;
+    const char *Delimiters;
+    GASString Token;
+
+    bool IsDelimiter(int chArg) const
+    {
+        return strchr(Delimiters, chArg) != 0;
+    }
+
+    const char *SkipDelimiters()
+    {
+        while (Str < EndStr)
+        {
+            if (!IsDelimiter(*Str))
+                break;
+            Str++;
+        }
+        return Str;
+    }
+
+  public:
+    StringTokenizer(GASStringContext *scArg, const char *strArg, const char *delimArg)
+        : Str(strArg), EndStr(strArg + strlen(strArg)), Delimiters(delimArg),
+          Token(scArg->GetBuiltin(GASBuiltin_empty_))
+    {
+    }
+    StringTokenizer(GASStringContext *scArg, const char *strArg, size_t strSizeArg, const char *delimArg)
+        : Str(strArg), EndStr(strArg + strSizeArg), Delimiters(delimArg), Token(scArg->GetBuiltin(GASBuiltin_empty_))
+    {
+    }
+    const char *SetDelimiters(const char *delimArg)
+    {
+        Delimiters = delimArg;
+        return delimArg;
+    }
+    bool NextToken(char *sepArg)
+    {
+        if (Str >= EndStr)
+            return false;
+        const char *pTokenVar;
+
+        pTokenVar = Str;
+
+        while (Str < EndStr)
+        {
+            if (IsDelimiter(*Str))
+                break;
+            Str++;
+        }
+        *sepArg = *Str;
+
+        if (pTokenVar != Str && Str <= EndStr)
+        {
+            size_t lastTokenSizeVar = (size_t)(Str - pTokenVar);
+            Token = Token.GetManager()->CreateString(pTokenVar, lastTokenSizeVar);
+        }
+        else
+        {
+            Token = Token.GetManager()->CreateEmptyString();
+        }
+
+        ++Str;
+        return true;
+    }
+
+    const GASString &GetToken() const
+    {
+        return Token;
+    }
+
+    StringTokenizer &operator=(const StringTokenizer &)
+    {
+        return *this;
+    }
+};
+
 // FUNCTION: 0x00939720
 bool GASEnvironment::IsAvailable(const GASString &varnameArg, const GTL::garray<GASWithStackEntry> *withStackArg) const
 {
@@ -4059,6 +4069,42 @@ void GASEnvironment::SetLocal(const GASString &name, const GASValue &value)
         else
             *local = value;
     }
+}
+
+// Looks up a stack value and constructs the corresponding object value.
+// From src/ThirdParty_Scaleform/0x0093CC80_FUN_0093CC80.cpp
+// FUNCTION: 0x0093CC80
+GASValue GASEnvironment::PrimitiveToTempObject(int index)
+{
+    GASValue &v = Top(index);
+    GASBuiltinType type;
+    UInt8 vt = v.GetType();
+    switch (vt)
+    {
+    case GASValue::BOOLEAN:
+        type = GASBuiltin_Boolean;
+        break;
+    case GASValue::STRING:
+        type = GASBuiltin_String;
+        break;
+    default:
+        switch (vt)
+        {
+        case GASValue::NUMBER:
+            type = GASBuiltin_Number;
+            break;
+        default:
+            if (vt == GASValue::INTEGER)
+            {
+                type = GASBuiltin_Number;
+                break;
+            }
+            return GASValue();
+        }
+        break;
+    }
+    GPtr<GASObject> obj = *OperatorNew(GetGC()->pGlobal, GetBuiltin(type), 1, GetTopIndex() - index);
+    return GASValue(obj);
 }
 
 // FUNCTION: 0x0093CD50
@@ -6807,47 +6853,3 @@ GASObject *GASEnvironment::OperatorNew(GASObject *package, const GASString &clas
         return OperatorNew(value.ToFunction(this), nargs, argsTopOff);
     return 0;
 }
-
-// Looks up a stack value and constructs the corresponding object value.
-// From src/ThirdParty_Scaleform/0x0093CC80_FUN_0093CC80.cpp
-// FUNCTION: 0x0093CC80
-GASValue GASEnvironment::PrimitiveToTempObject(int index)
-{
-    GASValue &v = Top(index);
-    GASBuiltinType type;
-    UInt8 vt = v.GetType();
-    switch (vt)
-    {
-    case GASValue::BOOLEAN:
-        type = GASBuiltin_Boolean;
-        break;
-    case GASValue::STRING:
-        type = GASBuiltin_String;
-        break;
-    default:
-        switch (vt)
-        {
-        case GASValue::NUMBER:
-            type = GASBuiltin_Number;
-            break;
-        default:
-            if (vt == GASValue::INTEGER)
-            {
-                type = GASBuiltin_Number;
-                break;
-            }
-            return GASValue();
-        }
-        break;
-    }
-    GPtr<GASObject> obj = *OperatorNew(GetGC()->pGlobal, GetBuiltin(type), 1, GetTopIndex() - index);
-    return GASValue(obj);
-}
-
-// FUNCTION: 0x0090B0D0 gfc_sprintf
-
-// FUNCTION: 0x00934F30 std::ghash_set<std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>,std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>::node_hashf,std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>,std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>::node_hashf> >::add<std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor> >
-
-// FUNCTION: 0x009362F0 std::garray_base<GASObjectInterface *,std::garray<GASObjectInterface *> >::clear
-
-// FUNCTION: 0x00933B10 std::garray_base<GASAsFunctionObject::ArgSpec,std::garray_cc<GASAsFunctionObject::ArgSpec> >::reserve
