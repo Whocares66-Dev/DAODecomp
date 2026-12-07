@@ -432,7 +432,7 @@ SaveGame::~SaveGame()
 
 // From src/Save/0x00642EF0_SaveGame_GetCampaignStruct.cpp
 // FUNCTION: 0x00642EF0
-void SaveGame::GetCampaignStruct(void *outHandle)
+void SaveGame::GetCampaignStruct(Gff4::BlockRef *outHandle)
 {
     if (saveFile != 0)
     {
@@ -442,12 +442,12 @@ void SaveGame::GetCampaignStruct(void *outHandle)
             Gff4::BlockRef s = root.GetStructField(Gff4::FieldId::SavegameCampaign);
             if (s.block != 0)
             {
-                *(Gff4::BlockRef *)outHandle = s;
+                *outHandle = s;
                 return;
             }
         }
     }
-    Gff4::BlockRef *out = (Gff4::BlockRef *)outHandle;
+    Gff4::BlockRef *out = outHandle;
     out->block = 0;
     out->blockOffset = 0;
     out->offset = 0;
@@ -455,7 +455,7 @@ void SaveGame::GetCampaignStruct(void *outHandle)
 
 // From src/Save/0x00642F60_SaveGame_GetPartyListStruct.cpp
 // FUNCTION: 0x00642F60
-void SaveGame::GetPartyListStruct(void *outHandle)
+void SaveGame::GetPartyListStruct(Gff4::BlockRef *outHandle)
 {
     if (saveFile != 0)
     {
@@ -465,19 +465,19 @@ void SaveGame::GetPartyListStruct(void *outHandle)
             Gff4::BlockRef party = root.GetStructField(Gff4::FieldId::SavegamePartyList);
             if (party.block != 0)
             {
-                *(Gff4::BlockRef *)outHandle = party;
+                *outHandle = party;
                 return;
             }
         }
     }
-    *(int *)outHandle = 0;
-    *((int *)outHandle + 1) = 0;
-    *((int *)outHandle + 2) = 0;
+    outHandle->block = 0;
+    outHandle->blockOffset = 0;
+    outHandle->offset = 0;
 }
 
 // From src/Save/0x00642FD0_SaveGame_GetPlayerCharStruct.cpp
 // FUNCTION: 0x00642FD0
-void SaveGame::GetPlayerCharStruct(void *outHandle)
+void SaveGame::GetPlayerCharStruct(Gff4::BlockRef *outHandle)
 {
     if (saveFile != 0)
     {
@@ -487,19 +487,19 @@ void SaveGame::GetPlayerCharStruct(void *outHandle)
             Gff4::BlockRef r = root.GetStructField(Gff4::FieldId::SavegamePlayerchar);
             if (r.block != 0)
             {
-                *(Gff4::BlockRef *)outHandle = r;
+                *outHandle = r;
                 return;
             }
         }
     }
-    *(int *)outHandle = 0;
-    *((int *)outHandle + 1) = 0;
-    *((int *)outHandle + 2) = 0;
+    outHandle->block = 0;
+    outHandle->blockOffset = 0;
+    outHandle->offset = 0;
 }
 
 // From src/Save/0x00643040_SaveGame_GetGameStateStruct.cpp
 // FUNCTION: 0x00643040
-void SaveGame::GetGameStateStruct(void *outHandle)
+void SaveGame::GetGameStateStruct(Gff4::BlockRef *outHandle)
 {
     if (saveFile != 0)
     {
@@ -509,19 +509,19 @@ void SaveGame::GetGameStateStruct(void *outHandle)
             Gff4::BlockRef s = r.GetStructField(Gff4::FieldId::SavegameGameState);
             if (s.block != 0)
             {
-                *(Gff4::BlockRef *)outHandle = s;
+                *outHandle = s;
                 return;
             }
         }
     }
-    *(int *)outHandle = 0;
-    *((int *)outHandle + 1) = 0;
-    *((int *)outHandle + 2) = 0;
+    outHandle->block = 0;
+    outHandle->blockOffset = 0;
+    outHandle->offset = 0;
 }
 
 // From src/Save/0x006430B0_SaveGame_GetVersionStruct.cpp
 // FUNCTION: 0x006430B0
-Gff4::BlockRef *SaveGame::GetVersionStruct(void *outHandle)
+Gff4::BlockRef *SaveGame::GetVersionStruct(Gff4::BlockRef *outHandle)
 {
     if (saveFile != 0)
     {
@@ -531,33 +531,33 @@ Gff4::BlockRef *SaveGame::GetVersionStruct(void *outHandle)
             Gff4::BlockRef v = root.GetStructField(Gff4::FieldId::SavegameVersion);
             if (v.block != 0)
             {
-                *(Gff4::BlockRef *)outHandle = v;
-                return (Gff4::BlockRef *)outHandle;
+                *outHandle = v;
+                return outHandle;
             }
         }
     }
-    *(int *)outHandle = 0;
-    *((int *)outHandle + 1) = 0;
-    *((int *)outHandle + 2) = 0;
-    return (Gff4::BlockRef *)outHandle;
+    outHandle->block = 0;
+    outHandle->blockOffset = 0;
+    outHandle->offset = 0;
+    return outHandle;
 }
 
 // From src/Save/0x00643120_SaveGame_GetMetaRootStruct.cpp
 // FUNCTION: 0x00643120
-void SaveGame::GetMetaRootStruct(void *outHandle)
+void SaveGame::GetMetaRootStruct(Gff4::BlockRef *outHandle)
 {
     if (metaFile != 0)
     {
         Gff4::BlockRef r = metaFile->GetRootRef();
         if (r.block != 0)
         {
-            *(Gff4::BlockRef *)outHandle = r;
+            *outHandle = r;
             return;
         }
     }
-    *(int *)outHandle = 0;
-    *((int *)outHandle + 1) = 0;
-    *((int *)outHandle + 2) = 0;
+    outHandle->block = 0;
+    outHandle->blockOffset = 0;
+    outHandle->offset = 0;
 }
 
 // From src/Save/0x00643180_SaveGame_GetRootStruct.cpp
@@ -573,7 +573,7 @@ Gff4::BlockRef SaveGame::GetRootStruct()
 
 // From src/Save/0x006431B0_SaveGame_GetStorySoFarStruct.cpp
 // FUNCTION: 0x006431B0
-void SaveGame::GetStorySoFarStruct(void *outHandle)
+void SaveGame::GetStorySoFarStruct(Gff4::BlockRef *outHandle)
 {
     if (saveFile != 0)
     {
@@ -745,23 +745,23 @@ fail:
 // FUNCTION: 0x006434F0
 void SaveGame::StampVersion()
 {
-    int local_c[3];
+    Gff4::BlockRef local_c;
     int local_10;
     unsigned char local_11;
 
-    GetVersionStruct(local_c);
-    if (local_c[0] != 0)
+    GetVersionStruct(&local_c);
+    if (local_c.block != 0)
     {
         int v = EngineServices::GetBuildVersion();
         local_10 = reinterpret_cast<BuildVersion *>(v)->GetBuildNumber();
-        ((Gff4::BlockRef *)local_c)->SetInt32(Gff4::FieldId::SavegameBuildNumber, &local_10);
+        local_c.SetInt32(Gff4::FieldId::SavegameBuildNumber, &local_10);
         local_10 = 1;
-        ((Gff4::BlockRef *)local_c)->SetInt32(Gff4::FieldId::SavegameSaveVersionInternal, &local_10);
-        bool bVar1 = ((Gff4::BlockRef *)local_c)->HasField(Gff4::FieldId::SavegameCheatUsed);
+        local_c.SetInt32(Gff4::FieldId::SavegameSaveVersionInternal, &local_10);
+        bool bVar1 = local_c.HasField(Gff4::FieldId::SavegameCheatUsed);
         if (bVar1)
         {
             local_11 = 0;
-            ((Gff4::BlockRef *)local_c)->SetUInt8(Gff4::FieldId::SavegameCheatUsed, &local_11);
+            local_c.SetUInt8(Gff4::FieldId::SavegameCheatUsed, &local_11);
         }
     }
 }
