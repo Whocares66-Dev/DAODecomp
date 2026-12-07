@@ -1551,7 +1551,7 @@ struct FloatBlendNode
 
 // From src/Animation/0x00543FC0_Animation_AccumulateOverrideVector3.cpp
 // FUNCTION: 0x00543FC0
-float AnimationController::AccumulateOverrideVector3(Math::Vector4f *out, char *entries, char * count, char *tracks,
+float AnimationController::AccumulateOverrideVector3(void *out, void *entries, unsigned int count, void *tracks,
                                                      unsigned int base)
 {
     PlainVec4 sample;
@@ -1565,7 +1565,7 @@ float AnimationController::AccumulateOverrideVector3(Math::Vector4f *out, char *
     *(__m128 *)out = *(__m128 *)GetNeutralVector3();
     if (count > 0)
     {
-        float *p = (float *)(entries + 0xc);
+        float *p = (float *)((char *)entries + 0xc);
         unsigned int remaining = count;
         do
         {
@@ -1573,7 +1573,7 @@ float AnimationController::AccumulateOverrideVector3(Math::Vector4f *out, char *
             int idx = *(unsigned short *)(p + 1);
             if (idx != -1 && weight > 0.0f)
             {
-                unsigned int *track = (unsigned int *)(tracks + (idx + base) * 8);
+                unsigned int *track = (unsigned int *)((char *)tracks + (idx + base) * 8);
                 AnimationController *keys = (AnimationController *)track[0];
                 if (keys != 0)
                 {
@@ -1591,7 +1591,7 @@ float AnimationController::AccumulateOverrideVector3(Math::Vector4f *out, char *
 
 // From src/Animation/0x00544090_Animation_ApplyAdditiveVector3.cpp
 // FUNCTION: 0x00544090
-void AnimationController::ApplyAdditiveVector3(Math::Vector4f *out, void *entries, char * count, void *tracks,
+void AnimationController::ApplyAdditiveVector3(void *out, void *entries, unsigned int count, void *tracks,
                                                unsigned int base)
 {
     AlignedVec4 tmp;
@@ -1681,7 +1681,7 @@ bool AnimationController::AnyTrackHasKey(void *base, unsigned int count, int str
 
 // From src/Animation/0x005442B0_Animation_AccumulateOverrideFloat.cpp
 // FUNCTION: 0x005442B0
-float AnimationController::AccumulateOverrideFloat(float *out, char *entries, char * count, char *tracks,
+float AnimationController::AccumulateOverrideFloat(float *out, void *entries, unsigned int count, void *tracks,
                                                    unsigned int trackBase)
 {
     float sample = *GetNeutralFloat();
@@ -1689,7 +1689,7 @@ float AnimationController::AccumulateOverrideFloat(float *out, char *entries, ch
     *out = *GetNeutralFloat();
     if (count > 0)
     {
-        float *p = (float *)(entries + 0xc);
+        float *p = (float *)((char *)entries + 0xc);
         entries = (void *)count;
         do
         {
@@ -1697,7 +1697,7 @@ float AnimationController::AccumulateOverrideFloat(float *out, char *entries, ch
             unsigned int idx = *(unsigned short *)(p + 1);
             if (idx != 0xffffffff && weight > 0.0f)
             {
-                unsigned int *track = (unsigned int *)(tracks + (idx + trackBase) * 8);
+                unsigned int *track = (unsigned int *)((char *)tracks + (idx + trackBase) * 8);
                 AnimationController *keys = (AnimationController *)track[0];
                 if (keys != 0)
                 {
@@ -1707,7 +1707,7 @@ float AnimationController::AccumulateOverrideFloat(float *out, char *entries, ch
                 }
             }
             p += 5;
-            entries = ((char *)entries - 1);
+            entries = (void *)((char *)entries - 1);
         } while (entries != 0);
     }
     return total;
@@ -1715,13 +1715,13 @@ float AnimationController::AccumulateOverrideFloat(float *out, char *entries, ch
 
 // From src/Animation/0x00544370_Animation_ApplyAdditiveFloat.cpp
 // FUNCTION: 0x00544370
-void AnimationController::ApplyAdditiveFloat(float *out, char *entries, char * count, void *tracks,
+void AnimationController::ApplyAdditiveFloat(void *out, void *entries, unsigned int count, void *tracks,
                                              unsigned int base)
 {
     float value = *GetNeutralFloat();
     if (count > 0)
     {
-        unsigned short *e = (unsigned short *)(entries + 0x10);
+        unsigned short *e = (unsigned short *)((char *)entries + 0x10);
         entries = (void *)count;
         do
         {
@@ -1734,7 +1734,7 @@ void AnimationController::ApplyAdditiveFloat(float *out, char *entries, char * c
                 if (track != 0)
                 {
                     value = track->SampleFloatTrack(e[1], (unsigned short *)((char *)slot + 4), (char *)e - 0x10);
-                    this->AddScaledFloat(out, &value, scale);
+                    this->AddScaledFloat((float *)out, &value, scale);
                 }
             }
             e += 10;
@@ -1779,10 +1779,10 @@ void AnimationController::BlendTreeFloat(float *out, void *nodes, unsigned int c
 }
 
 // FUNCTION: 0x00544510
-float AnimationController::BlendRotations(float *outValue, char *entries, char * count, char *tracks,
+float AnimationController::BlendRotations(void *outValue, void *entries, unsigned int count, void *tracks,
                                           unsigned int trackBase)
 {
-    float *out = outValue;
+    float *out = (float *)outValue;
     float total;
     PlainVec4 sample;
     PlainVec4 buf;
@@ -1799,7 +1799,7 @@ float AnimationController::BlendRotations(float *outValue, char *entries, char *
     out[3] = n[3];
     if (count > 0)
     {
-        float *p = (float *)(entries + 0xc);
+        float *p = (float *)((char *)entries + 0xc);
         unsigned int remaining = count;
         do
         {
@@ -1807,7 +1807,7 @@ float AnimationController::BlendRotations(float *outValue, char *entries, char *
             unsigned int idx = *(unsigned short *)(p + 1);
             if (idx != 0xffffffff && weight > 0.0f)
             {
-                unsigned int *track = (unsigned int *)(tracks + (idx + trackBase) * 8);
+                unsigned int *track = (unsigned int *)((char *)tracks + (idx + trackBase) * 8);
                 ::Animation::ModelAnimationNode *keys = (::Animation::ModelAnimationNode *)track[0];
                 if (keys != 0)
                 {
@@ -1828,7 +1828,7 @@ float AnimationController::BlendRotations(float *outValue, char *entries, char *
 }
 
 // FUNCTION: 0x00544620
-void AnimationController::ApplyAdditiveRotation(void *output, char *entries, char * count, void *tracks,
+void AnimationController::ApplyAdditiveRotation(void *output, void *entries, unsigned int count, void *tracks,
                                                 unsigned int base)
 {
     float *n = GetNeutralRotation();
@@ -1840,7 +1840,7 @@ void AnimationController::ApplyAdditiveRotation(void *output, char *entries, cha
     sample.w = n[3];
     if (count > 0)
     {
-        unsigned short *e = (unsigned short *)(entries + 0x10);
+        unsigned short *e = (unsigned short *)((char *)entries + 0x10);
         entries = (void *)count;
         do
         {
@@ -1861,19 +1861,19 @@ void AnimationController::ApplyAdditiveRotation(void *output, char *entries, cha
                 }
             }
             e = e + 10;
-            entries = ((char *)entries - 1);
+            entries = (void *)((char *)entries - 1);
         } while (entries != 0);
     }
 }
 
 // FUNCTION: 0x00544700
-void AnimationController::BlendTreeRotation(Math::Float4 *output, void *entries, unsigned int count, void *tracks,
+void AnimationController::BlendTreeRotation(void *output, void *entries, unsigned int count, void *tracks,
                                             unsigned int base)
 {
     Math::Float4 sample;
     Math::Float4 accum;
     float total;
-    Math::Float4 &out = *output;
+    Math::Float4 &out = *static_cast<Math::Float4 *>(output);
     CopyRotation(out, neutral);
     accum.x = 0.0f;
     accum.y = 0.0f;
@@ -1930,7 +1930,7 @@ void AnimationController::BlendTreeRotation(Math::Float4 *output, void *entries,
 
 // From src/Animation/0x005448C0_Animation_AccumulateOverrideVector4.cpp
 // FUNCTION: 0x005448C0
-float AnimationController::AccumulateOverrideVector4(void *outQuat, char *layers, char * count, void *tracks,
+float AnimationController::AccumulateOverrideVector4(void *outQuat, void *layers, unsigned int count, void *tracks,
                                                      unsigned int base)
 {
     PlainVec4 tmp;
@@ -1939,7 +1939,7 @@ float AnimationController::AccumulateOverrideVector4(void *outQuat, char *layers
     *(PlainVec4 *)outQuat = *(PlainVec4 *)GetNeutralVector4();
     if (count > 0)
     {
-        float *p = (float *)(layers + 0xc);
+        float *p = (float *)((char *)layers + 0xc);
         unsigned int n = count;
         do
         {
@@ -1965,14 +1965,14 @@ float AnimationController::AccumulateOverrideVector4(void *outQuat, char *layers
 
 // From src/Animation/0x005449D0_Animation_ApplyAdditiveVector4.cpp
 // FUNCTION: 0x005449D0
-void AnimationController::ApplyAdditiveVector4(void *out, char *entries, char * count, char *tracks,
+void AnimationController::ApplyAdditiveVector4(void *out, void *entries, unsigned int count, void *tracks,
                                                unsigned int base)
 {
     PlainVec4 value = *(PlainVec4 *)GetNeutralVector4();
     int temp[4];
     if (count > 0)
     {
-        unsigned short *e = (unsigned short *)(entries + 0x10);
+        unsigned short *e = (unsigned short *)((char *)entries + 0x10);
         entries = (void *)count;
         do
         {
@@ -1980,7 +1980,7 @@ void AnimationController::ApplyAdditiveVector4(void *out, char *entries, char * 
             if (scale > 0.0f)
             {
                 unsigned int idx = (unsigned int)e[0] + base;
-                unsigned int *slot = (unsigned int *)(tracks + idx * 8);
+                unsigned int *slot = (unsigned int *)((char *)tracks + idx * 8);
                 AnimationController *track = (AnimationController *)*slot;
                 if (track != 0)
                 {
@@ -2038,8 +2038,8 @@ void AnimationController::BlendTreeVector4(void *out, void *nodes, unsigned int 
 
 // From src/Animation/0x00544E20_Animation_UpdateVectorController.cpp
 // FUNCTION: 0x00544E20
-void AnimationController::UpdateVectorController(void *p1, unsigned int p2, char *p3, char * p4, void *p5,
-                                                 char * p6, char *p7, unsigned int p8, int p9, int p10,
+void AnimationController::UpdateVectorController(void *p1, unsigned int p2, void *p3, unsigned int p4, void *p5,
+                                                 unsigned int p6, void *p7, unsigned int p8, int p9, int p10,
                                                  unsigned int p11)
 {
     RawVec a;
@@ -2076,8 +2076,8 @@ void AnimationController::UpdateVectorController(void *p1, unsigned int p2, char
 
 // From src/Animation/0x00544F30_Animation_UpdateFloatController.cpp
 // FUNCTION: 0x00544F30
-void AnimationController::UpdateFloatController(void *p1, unsigned int p2, char *p3, char * p4, char *p5,
-                                                char * p6, char *p7, unsigned int p8, int p9, int p10,
+void AnimationController::UpdateFloatController(void *p1, unsigned int p2, void *p3, unsigned int p4, void *p5,
+                                                unsigned int p6, void *p7, unsigned int p8, int p9, int p10,
                                                 unsigned int p11)
 {
     float a;
@@ -2107,8 +2107,8 @@ void AnimationController::UpdateFloatController(void *p1, unsigned int p2, char 
 }
 
 // FUNCTION: 0x00545020
-void AnimationController::UpdateRotationController(void *p1, unsigned int p2, char *p3, char * p4, char *p5,
-                                                   char * p6, char *p7, unsigned int p8, int p9, int p10,
+void AnimationController::UpdateRotationController(void *p1, unsigned int p2, void *p3, unsigned int p4, void *p5,
+                                                   unsigned int p6, void *p7, unsigned int p8, int p9, int p10,
                                                    unsigned int p11)
 {
     float a[4];
@@ -2153,8 +2153,8 @@ void AnimationController::UpdateRotationController(void *p1, unsigned int p2, ch
 }
 
 // FUNCTION: 0x00545170
-void AnimationController::UpdateVector4Controller(void *p1, unsigned int p2, char *p3, char * p4, char *p5,
-                                                  char * p6, char *p7, unsigned int p8, int p9, int p10,
+void AnimationController::UpdateVector4Controller(void *p1, unsigned int p2, void *p3, unsigned int p4, void *p5,
+                                                  unsigned int p6, void *p7, unsigned int p8, int p9, int p10,
                                                   unsigned int p11)
 {
     unsigned int b[4];
