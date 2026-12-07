@@ -1118,7 +1118,6 @@ extern LegacyCommand *g_achiCommandTable[];
 
 } // namespace Fesl
 
-extern const float DAT_00AE1998;
 
 extern Fesl::FeslHandlerNode *DAT_00BF149C[2];
 
@@ -12990,7 +12989,7 @@ template <> void FeslTransactionVector::DoInsertValue(iterator position, const v
 Fesl::StateMachine::StateMachine()
 {
     table.growth.loadFactor = 1.0f;
-    table.growth.growthFactor = DAT_00AE1998;
+    table.growth.growthFactor = 2.0f;
     table.bucketCount = 1;
     table.buckets = DAT_00BF149C;
     table.count = 0;
@@ -13011,7 +13010,6 @@ void Fesl::StateMachine::RegisterHandler(unsigned key, StateHandler *handler)
     handler->key = key;
 }
 
-extern const float DAT_00AE1998 = 2.0f;
 
 // Deletes the notifier, clears the list, and destroys the transaction array.
 // From src/ThirdParty_Fesl/0x0042EFF0_FUN_0042EFF0.cpp
