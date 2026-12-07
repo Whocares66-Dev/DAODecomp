@@ -648,6 +648,12 @@ void GuiMovie::Step(float dt, float dt2, bool gated)
     }
 }
 
+// FUNCTION: 0x00510FA0
+GPtr<GFxMovieView> GuiMovie::GetMovieView()
+{
+    return movieView;
+}
+
 const char GuiMovie::s_fscRetvalPath[] = "_root.fsc_retval";
 
 template <>

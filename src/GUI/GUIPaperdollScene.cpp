@@ -1,4 +1,4 @@
-// The original translation unit of the object 0x007B2070..0x007C1550 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x007B1740..0x007C1550 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
 #include "PCH/GamePCH.h"
@@ -82,6 +82,9 @@ __forceinline void SetPlaceXYZVal(Graphics::IBaseObject *m, const Math::Vector4f
 #include "WideStringStream.h"
 #include "ECFileAccess/DirectoryEntry.h"
 #include "Gff4/FlatListRef.h"
+#include "Gff4/FlatRef.h"
+#include "Gff4/TemplateView.h"
+#include "CharGen.h"
 #include "GraphicsStructures/ObjectBlueprint.h"
 
 extern "C" void _ReadBarrier();
@@ -129,13 +132,16 @@ static __forceinline void SetPaperCreature(PaperCreatureAttribute &attribute, CC
 
 namespace CharGen
 {
-void __cdecl ReleaseRims();
-
-void __cdecl PreloadRims();
-
-void __cdecl WaitForRims();
-
+wchar_t *s_rimNames[2] = {L"chargen.rim", L"chargentexturepack.gpu.rim"};
+unsigned int s_rimCount = 2;
 } // namespace CharGen
+
+// The resource manager's pointer APIs receive a string for the duration of the
+// call.
+static __forceinline ECBase::ECString *RimNameArgument(const ECBase::ECString &name)
+{
+    return const_cast<ECBase::ECString *>(&name);
+}
 inline Messages::Private::MessageHandler::MessageHandler()
 {
 }
@@ -361,16 +367,6 @@ static __forceinline void AppendCharacter(ECBase::ECDynArray<SeededCharacter *> 
 extern CClientOptions *g_ClientOptions;
 
 extern GUI::ScaleformManager *g_scaleformManager;
-
-namespace CharGen
-{
-extern wchar_t *s_rimNames[2];
-
-extern unsigned s_rimCount;
-
-void ReleaseRims();
-
-} // namespace CharGen
 
 #include "GraphicsStructures/ObjectNodeEmitter.h"
 static __forceinline GraphicsStructures::Object *GetEffectObject(CCVisualEffect *effect)
@@ -824,6 +820,50 @@ template <> inline UpdatePortraitHandler::MemberFunctionMessageHandler()
 {
     SetHandlerFn(&GUI::GUIPaperdoll::HandleMessage_UpdatePortraitMessage);
 }
+
+// FUNCTION: 0x007B1740
+void CharGen::PreloadRims()
+{
+    for (unsigned i = 0; i < s_rimCount; ++i)
+    {
+        ECResMan::Manager()->LoadRim(RimNameArgument(s_rimNames[i]), false, 0, 0, -1, -1, -1);
+    }
+}
+
+// FUNCTION: 0x007B17E0
+void CharGen::WaitForRims()
+{
+    for (unsigned i = 0; i < s_rimCount; ++i)
+    {
+        int state;
+        do
+        {
+            state = ECResMan::Manager()->GetRimLoadState(RimNameArgument(s_rimNames[i]));
+        } while (state == 1);
+    }
+}
+
+// FUNCTION: 0x007B1880
+void CharGen::ReleaseRims()
+{
+    for (unsigned i = 0; i < s_rimCount; ++i)
+    {
+        ECResMan::Manager()->ReleaseRim(static_cast<const ECBase::ECString &>(s_rimNames[i]));
+    }
+}
+
+// FUNCTION: 0x007B1910
+void *Gff4::FlatRef::GetFieldRefById(FieldRef *out, unsigned int key)
+{
+    Gff4::TemplateView buf;
+    void *field = ((TemplateView *)GetTemplateView(&buf))->FindFieldById(key);
+    GetFieldRef(out, field);
+    return out;
+}
+
+// FUNCTION: 0x007B19F0 GUI::HeadPreset::MaterialValue::MaterialValue
+// FUNCTION: 0x007B1A60 GUI::HeadPreset::MaterialVector::MaterialVector
+// FUNCTION: 0x007B1AE0 GUI::HeadPreset::Texture::Texture
 
 // FUNCTION: 0x007B1CA0 SmartData::operator==<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>
 
