@@ -11,7 +11,7 @@ namespace Face
 
 FxArchive &FUN_00A1C620(FxArchive &arc, float *values);
 
-template <class T> static __forceinline void SwapStorage(T *&left, T *&right)
+template <class T> static inline void SwapStorage(T *&left, T *&right)
 {
     T *saved = left;
     _WriteBarrier();
@@ -59,7 +59,6 @@ float FxAnimCurve::EvaluateAt(float time)
         else
         {
             // Reload the search state after constructing the scratch keys.
-            _ReadWriteBarrier();
             Key a, b;
             unsigned cached = cachedKeyIndex;
             unsigned numKeys = keys.count;

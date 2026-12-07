@@ -13,16 +13,8 @@
 #include "CCObject.h"
 #include "ItemFilterCrafting.h"
 
-inline ItemFilterCrafting::ItemFilterCrafting()
-{
-}
-
 #include "ItemFilterBuybackSellback.h"
 #include "CCItem.h"
-
-inline ItemFilterBuybackSellback::ItemFilterBuybackSellback()
-{
-}
 
 // From src/GUI/0x0080E010_ItemFilterWeapons_Accept.cpp
 // FUNCTION: 0x0080E010
@@ -30,11 +22,6 @@ bool ItemFilterWeapons::Accept(void *item)
 {
     unsigned int slots = static_cast<CCItem *>(item)->GetEquippableSlots();
     return (slots & 0x10005) != 0;
-}
-
-ItemFilterWeapons *MakeItemFilterWeapons()
-{
-    return new ItemFilterWeapons;
 }
 
 // From src/GUI/0x0080E030_ItemFilterArmour_Accept.cpp
@@ -45,22 +32,12 @@ bool ItemFilterArmour::Accept(void *item)
     return (p->GetEquippableSlots() & 0xc80f0) != 0 || p->GetEquippableSlots() == 2;
 }
 
-ItemFilterArmour *MakeItemFilterArmour()
-{
-    return new ItemFilterArmour;
-}
-
 // From src/GUI/0x0080E070_ItemFilterAccessories_Accept.cpp
 // FUNCTION: 0x0080E070
 bool ItemFilterAccessories::Accept(void *item)
 {
     unsigned int slots = static_cast<CCItem *>(item)->GetEquippableSlots();
     return (slots & 0x1e00) != 0;
-}
-
-ItemFilterAccessories *CreateItemFilterAccessories()
-{
-    return new ItemFilterAccessories;
 }
 
 // From src/GUI/0x0080E090_ItemFilter_IsCraftingItem.cpp
@@ -78,21 +55,11 @@ bool ItemFilterOther::Accept(void *item)
     return (slots & 0xd9ef7) == 0 && !IsCraftingItem(item);
 }
 
-ItemFilterOther *CreateItemFilterOther()
-{
-    return new ItemFilterOther;
-}
-
 // From src/GUI/0x0080E100_ItemFilterPlot_Accept.cpp
 // FUNCTION: 0x0080E100
 bool ItemFilterPlot::Accept(void *item)
 {
     return *(bool *)&((CCObject *)item)->plot; // the item's flag, not a member of this
-}
-
-ItemFilterPlot *CreateItemFilterPlot()
-{
-    return new ItemFilterPlot;
 }
 
 // FUNCTION: 0x0080E110

@@ -54,7 +54,6 @@ ECBase::ECString Graphics::MaterialShaderManager::s_pixelShaderExtension(L".fxo"
 
 // FUNCTION: 0x00AD5A80 `dynamic atexit destructor for 'ECBase::ECDynArray<Multithreading::SynchSafePointer<Graphics::MaterialPixelShader> >::s_default''
 
-template <> void ECBase::ECDynArray<PixelShaderPointer>::RemoveAt(unsigned int index);
 
 template <> inline __declspec(noinline) void ECBase::ECDynArray<VertexShaderPointer>::RemoveAt(unsigned int index)
 {
