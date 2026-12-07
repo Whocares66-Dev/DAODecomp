@@ -8,10 +8,10 @@ class PartyPlotItemsChangedMessage : public Messages::Message
     {
     }
     virtual void *GetName();
-    virtual void *GetType();
+    virtual void *GetType() const;
     virtual void *Clone();
     virtual void InitType();
-    virtual void Read(void *stream)
+    virtual void Read(Messages::DataStream *stream)
     {
     }
     static void *Create();

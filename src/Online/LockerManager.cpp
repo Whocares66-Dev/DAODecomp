@@ -733,13 +733,13 @@ bool LockerManager::StartUpload()
     {
         if (req.silent == 0)
         {
-            GUI::DragonAgeGUISystem *gui = (GUI::DragonAgeGUISystem *)g_clientExoApp->guiSystem;
+            GUI::DragonAgeGUISystem *gui = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
             if (gui != 0)
             {
                 ECBase::ECString msg(*LocString(0x5fe91).GetText());
                 PopupData popup;
                 popup.first.AssignText(msg);
-                *(unsigned char *)&popup.showInputBox = 0;
+                popup.showInputBox = 0;
                 popup.locs28[0].SetStringId(0x4f76b);
                 popup.slots[0].Assign(L"GUI.DialogBoxClosed");
                 gui->ShowPopup(&popup);
@@ -872,13 +872,13 @@ bool LockerManager::StartUpload()
             {
                 if (req.silent == 0)
                 {
-                    GUI::DragonAgeGUISystem *gui = (GUI::DragonAgeGUISystem *)g_clientExoApp->guiSystem;
+                    GUI::DragonAgeGUISystem *gui = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
                     if (gui != 0)
                     {
                         ECBase::ECString msg(*LocString(0x5fe92).GetText());
                         PopupData popup;
                         popup.first.AssignText(msg);
-                        *(unsigned char *)&popup.showInputBox = 0;
+                        popup.showInputBox = 0;
                         popup.locs28[0].SetStringId(0x4f76b);
                         popup.slots[0].Assign(L"GUI.DialogBoxClosed");
                         gui->ShowPopup(&popup);
@@ -911,13 +911,13 @@ bool LockerManager::StartUpload()
         {
             if (req.silent == 0)
             {
-                GUI::DragonAgeGUISystem *gui = (GUI::DragonAgeGUISystem *)g_clientExoApp->guiSystem;
+                GUI::DragonAgeGUISystem *gui = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
                 if (gui != 0)
                 {
                     ECBase::ECString msg(*LocString(0x5fe93).GetText());
                     PopupData popup;
                     popup.first.AssignText(msg);
-                    *(unsigned char *)&popup.showInputBox = 0;
+                    popup.showInputBox = 0;
                     popup.locs28[0].SetStringId(0x4f76b);
                     popup.slots[0].Assign(L"GUI.DialogBoxClosed");
                     gui->ShowPopup(&popup);
@@ -1255,12 +1255,12 @@ void LockerManager::LockerCallback(DirtySDK::LockerApiRef *handle, int event, Di
         }
         if (text.size() != 0 && show)
         {
-            GUI::DragonAgeGUISystem *gui = (GUI::DragonAgeGUISystem *)g_clientExoApp->guiSystem;
+            GUI::DragonAgeGUISystem *gui = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
             if (gui != 0)
             {
                 PopupData popup;
                 popup.first.AssignText(text);
-                *(unsigned char *)&popup.showInputBox = 0;
+                popup.showInputBox = 0;
                 popup.locs28[0].SetStringId(0x4f76b);
                 popup.slots[0].Assign(L"GUI.DialogBoxClosed");
                 gui->ShowPopup(&popup);
@@ -1344,13 +1344,13 @@ void LockerManager::LockerCallback(DirtySDK::LockerApiRef *handle, int event, Di
                 FinishUpload(locker, 2);
                 if (show)
                 {
-                    GUI::DragonAgeGUISystem *gui = (GUI::DragonAgeGUISystem *)g_clientExoApp->guiSystem;
+                    GUI::DragonAgeGUISystem *gui = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
                     if (gui != 0)
                     {
                         ECBase::ECString msg(*LocString(0x5fe94).GetText());
                         PopupData popup;
                         popup.first.AssignText(msg);
-                        *(unsigned char *)&popup.showInputBox = 0;
+                        popup.showInputBox = 0;
                         popup.locs28[0].SetStringId(0x4f76b);
                         popup.slots[0].Assign(L"GUI.DialogBoxClosed");
                         gui->ShowPopup(&popup);
@@ -1510,14 +1510,14 @@ bool LockerManager::Connect()
     if (!(wname4.size() != 0 && wname4.size() <= 0x100 && FUN_0041E250() != 0 && FUN_0041E250()->GetManager5() != 0 &&
           AS(FUN_0041E250()->GetManager5())->vf28() != 0 && FUN_0041E250()->vf54() != 0))
     {
-        GUI::DragonAgeGUISystem *gs = (GUI::DragonAgeGUISystem *)g_clientExoApp->guiSystem;
+        GUI::DragonAgeGUISystem *gs = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
         if (gs != 0)
         {
             ECBase::ECString msg(*(ECBase::ECString *)LocString(0x5fe95).GetText());
             PopupStorage popupStorage;
             PopupData &pd = *(PopupData *)popupStorage.storage;
             pd.first.AssignText(msg);
-            *(unsigned char *)&pd.showInputBox = false;
+            pd.showInputBox = false;
             pd.locs28[0].SetStringId(0x4f76b);
             ((ECBase::ECString &)pd.slots[0]).Assign(L"GUI.DialogBoxClosed");
             gs->ShowPopup(&pd);

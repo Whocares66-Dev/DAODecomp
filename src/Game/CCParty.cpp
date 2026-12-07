@@ -86,6 +86,7 @@ template <> std::vector<CCPartyBoolAttr> &std::vector<CCPartyBoolAttr>::operator
 #include "MessageRegistry.h"
 #include "Messages/MessageFactoryRegistry.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
+#include "GameModeController.h"
 
 unsigned int ApplyPartyPickerChangesMessage::GetType::s_guard;
 unsigned int SelectCharacterMessage::GetType::s_guard;
@@ -464,7 +465,7 @@ inline __declspec(noinline) PartyMemberRecord::PartyMemberRecord(unsigned int ow
 
 // From src/Messaging/0x0062EAB0_FocusCameraOnObject_GetType.cpp
 // FUNCTION: 0x0062EAB0
-void *FocusCameraOnObject::GetType()
+void *FocusCameraOnObject::GetType() const
 {
     if ((FocusCameraOnObject::GetType::s_guard & 1) == 0)
     {
@@ -521,9 +522,9 @@ void FocusCameraOnObject::vf20(int, int, int, int)
 }
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x007749C0)
-void FocusCameraOnObject::Read(void *stream)
+void FocusCameraOnObject::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadUInt32(&targetObjectId);
+    stream->ReadUInt32(&targetObjectId);
 }
 
 // FUNCTION: 0x0062EB50
@@ -659,7 +660,7 @@ ItemLocationKey *ItemIteratorHandle::CurrentLocation(ItemLocationKey *out) const
 
 // From src/Messaging/0x0062EEE0_HideAlertMessage_GetType.cpp
 // FUNCTION: 0x0062EEE0
-void *HideAlertMessage::GetType()
+void *HideAlertMessage::GetType() const
 {
     if ((GetType::s_guard & 1) == 0)
     {
@@ -681,14 +682,14 @@ void HideAlertMessage::InitType()
 }
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x00775B90)
-void HideAlertMessage::Read(void *stream)
+void HideAlertMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadInt32(&alertType);
+    stream->ReadInt32(&alertType);
 }
 
 // From src/Messaging/0x0062EF30_HideUberAlertMessage_GetType.cpp
 // FUNCTION: 0x0062EF30
-void *HideUberAlertMessage::GetType()
+void *HideUberAlertMessage::GetType() const
 {
     if ((GetType::s_guard & 1) == 0)
     {
@@ -799,8 +800,8 @@ void CCParty::SetControlled(unsigned int id)
         {
             FocusMessageScope scope(id);
             FocusCameraOnObject &msg = scope.msg;
-            void *controller = g_clientExoApp->gameModeController;
-            Messages::Send(&msg, static_cast<Messages::MessageReceiver *>(controller));
+            Messages::MessageReceiver *controller = g_clientExoApp->gameModeController;
+            Messages::Send(&msg, controller);
         }
     }
     this->vf64();
@@ -2340,7 +2341,7 @@ void CCParty::UpdateHostileIndicators(float dt)
 
     attr->Set(tracked);
     CClientExoApp *app = g_clientExoApp;
-    GUI::DragonAgeGUISystem *gui = (GUI::DragonAgeGUISystem *)app->guiSystem;
+    GUI::DragonAgeGUISystem *gui = static_cast<GUI::DragonAgeGUISystem *>(app->guiSystem);
     if (gui && gui->attr148.Get() && app->GetControlledCreatureArea())
     {
         unsigned int id = (unsigned int)g_clientExoApp->GetControlledCreatureId();

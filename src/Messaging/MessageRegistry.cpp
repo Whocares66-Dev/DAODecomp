@@ -126,7 +126,7 @@ RegistryHandler *MessageRegistry::Find(Messages::ClassInfo *a, Messages::ClassIn
 
 // From src/Messaging/0x004D8330_MessageRegistry_Dispatch.cpp
 // FUNCTION: 0x004D8330
-bool MessageRegistry::Dispatch(Messages::MessageReceiver *receiver, Messages::Message *message)
+bool MessageRegistry::Dispatch(Messages::MessageReceiver *receiver, const Messages::Message *message)
 {
     Messages::ClassInfo *receiverType = receiver->GetClassInfo();
     Messages::ClassInfo *messageType = static_cast<Messages::ClassInfo *>(message->GetType());

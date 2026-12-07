@@ -7,7 +7,7 @@ namespace GUI
 class ShowCharGenGUIMessage : public Messages::Message
 {
   public:
-    virtual void *GetType()
+    virtual void *GetType() const
     {
         if ((GetType::s_guard & 1) == 0)
         {
@@ -37,7 +37,7 @@ class ShowCharGenGUIMessage : public Messages::Message
     ShowCharGenGUIMessage() : mode(0)
     {
     }
-    virtual void Read(void *stream);
+    virtual void Read(Messages::DataStream *stream);
     struct GetType
     {
         static unsigned int s_guard;

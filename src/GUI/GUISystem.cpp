@@ -102,7 +102,7 @@ bool GUI::GUISystem::HandleMessage_Message(const Messages::Message &message)
     ScaleformManager *m = scaleformManager;
     if (m != 0)
     {
-        result = Messages::Send(const_cast<Messages::Message *>(&message), static_cast<Messages::MessageReceiver *>(m));
+        result = Messages::Send(&message, m);
     }
     return result;
 }

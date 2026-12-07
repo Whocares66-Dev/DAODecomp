@@ -336,7 +336,7 @@ bool Eclipse::PlatformWin32::InitializePhysics()
 
 // From src/Messaging/0x00413E50_CommitOptionsMessage_GetType.cpp
 // FUNCTION: 0x00413E50
-void *CommitOptionsMessage::GetType()
+void *CommitOptionsMessage::GetType() const
 {
     if ((CommitOptionsMessage::GetType::s_guard & 1) == 0)
     {

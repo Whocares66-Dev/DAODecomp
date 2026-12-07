@@ -255,7 +255,7 @@ SaveGameMessage::SaveGameMessage() : Messages::GameMessage(), slot(0), kind(0), 
 
 // From src/Messaging/0x005D4170_SaveGameMessage_GetType.cpp
 // FUNCTION: 0x005D4170
-void *SaveGameMessage::GetType()
+void *SaveGameMessage::GetType() const
 {
     if ((SaveGameMessage::GetType::s_guard & 1) == 0)
     {
@@ -293,9 +293,8 @@ void SaveGameMessage::InitType()
 
 // From src/Messaging/0x005D4210_SaveGameMessage_Read.cpp
 // FUNCTION: 0x005D4210
-void SaveGameMessage::Read(void *stream)
+void SaveGameMessage::Read(Messages::DataStream *ar)
 {
-    Messages::DataStream *ar = (Messages::DataStream *)stream;
     ar->ReadInt32(&this->slot);
     ar->ReadInt32(&this->kind);
     ar->ReadString(&this->name);
@@ -320,7 +319,7 @@ void CClientExoApp::DestroyInstance()
 
 // From src/Messaging/0x005D42E0_ResumeGameMessage_GetType.cpp
 // FUNCTION: 0x005D42E0
-void *ResumeGameMessage::GetType()
+void *ResumeGameMessage::GetType() const
 {
     if ((ResumeGameMessage::GetType::s_guard & 1) == 0)
     {
@@ -364,7 +363,7 @@ LoadExternalSaveMessage::LoadExternalSaveMessage() : Messages::GameMessage()
 
 // From src/Messaging/0x005D43E0_LoadExternalSaveMessage_GetType.cpp
 // FUNCTION: 0x005D43E0
-void *LoadExternalSaveMessage::GetType()
+void *LoadExternalSaveMessage::GetType() const
 {
     if ((LoadExternalSaveMessage::GetType::s_guard & 1) == 0)
     {
@@ -500,7 +499,7 @@ GUIDialogResultMessage::GUIDialogResultMessage() : result(0)
 }
 
 // FUNCTION: 0x005D48E0
-void *GUIDialogResultMessage::GetType()
+void *GUIDialogResultMessage::GetType() const
 {
     if ((GetType::s_guard & 1) == 0)
     {
@@ -528,7 +527,7 @@ GUIDialogResultMessage::GUIDialogResultMessage(const GUIDialogResultMessage &oth
 
 // From src/Messaging/0x005D4A00_LoadModuleSkipUnauthorizedMessage_GetType.cpp
 // FUNCTION: 0x005D4A00
-void *LoadModuleSkipUnauthorizedMessage::GetType()
+void *LoadModuleSkipUnauthorizedMessage::GetType() const
 {
     if ((GetType::s_guard & 1) == 0)
     {
@@ -2197,15 +2196,14 @@ void LoadExternalSaveMessage::vf28(int)
 
 // Read: the exe has one body for every message that reads a single string; the linker folds this with
 // GUI::GoToCodexMessage::Read (0x006092D0), the only copy the address library names.
-void LoadExternalSaveMessage::Read(void *stream)
+void LoadExternalSaveMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadString(&name);
+    stream->ReadString(&name);
 }
 
 // the exe folds this body with 0x0061A920
-void GUIDialogResultMessage::Read(void *stream)
+void GUIDialogResultMessage::Read(Messages::DataStream *input)
 {
-    Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
     input->ReadInt32(&result);
     input->ReadString(&text);
 }
@@ -2326,7 +2324,7 @@ int CClientExoApp::LoadModule(ECBase::ECString name, unsigned int a8)
         ECBase::ECString::Format(&msg, LocString(0x590b9).GetText()->c_str(), originalName.c_str());
         PopupData popup;
         popup.first.AssignText(msg);
-        *(unsigned char *)&popup.showInputBox = 0;
+        popup.showInputBox = 0;
         popup.locs28[0].SetStringId(0x4f76c);
         popup.slots[0].Assign(L"CClientExoApp.GUIDialogResult");
         if (guiSystem != 0)
@@ -2391,7 +2389,7 @@ int CClientExoApp::LoadModule(ECBase::ECString name, unsigned int a8)
                     popup.slots[btnIdx].Assign(L"CClientExoApp.GUIDialogResult");
                 }
                 popup.first.AssignText(text);
-                *(unsigned char *)&popup.showInputBox = 0;
+                popup.showInputBox = 0;
                 if (guiSystem != 0)
                 {
                     static_cast<GUI::DragonAgeGUISystem *>(guiSystem)->ShowPopup(&popup);
@@ -2422,7 +2420,7 @@ int CClientExoApp::LoadModule(ECBase::ECString name, unsigned int a8)
                 ECBase::ECString msg(*LocString(0x6311e).GetText());
                 msg.append(unauthList);
                 popup.first.AssignText(msg);
-                *(unsigned char *)&popup.showInputBox = 0;
+                popup.showInputBox = 0;
                 moduleName = name;
                 popup.locs28[0].AssignText(*LocString(0x295cd).GetText());
                 popup.slots[0].Assign(L"CClientExoApp.LoadModuleSkipUnauthorized");
@@ -2496,10 +2494,10 @@ bool CClientExoApp::LoadGameFromSlot(ECBase::ECString *path, unsigned int a2, un
         }
         PopupData popup;
         popup.first.SetStringId(0x5b697);
-        *(unsigned char *)&popup.showInputBox = false;
+        popup.showInputBox = false;
         popup.locs28[0].SetStringId(0x4f76b);
         popup.slots[0].Assign(L"GUI.DialogBoxClosed");
-        GUI::DragonAgeGUISystem *gs = (GUI::DragonAgeGUISystem *)g_clientExoApp->guiSystem;
+        GUI::DragonAgeGUISystem *gs = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
         if (gs != 0)
         {
             gs->ShowPopup(&popup);
@@ -2551,9 +2549,9 @@ bool CClientExoApp::LoadGameFromFile(ECBase::ECString *path)
             delete newSave;
         PopupData popup;
         popup.first.SetStringId(0x5b697);
-        *(unsigned char *)&popup.showInputBox = 0;
+        popup.showInputBox = 0;
         popup.locs28[0].SetStringId(0x4f76b);
-        ((ECBase::ECString *)&popup.slots[0])->Assign(L"GUI.DialogBoxClosed");
+        popup.slots[0].Assign(L"GUI.DialogBoxClosed");
         GUI::DragonAgeGUISystem *gs = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
         if (gs)
             gs->ShowPopup(&popup);
@@ -2592,7 +2590,7 @@ bool CClientExoApp::HandleMessage(const GUIDialogResultMessage &message)
         ECBase::ECString title(LocString(0x62a52).GetText()->c_str());
         PopupData popup;
         popup.first.AssignText(title);
-        *(unsigned char *)&popup.showInputBox = false;
+        popup.showInputBox = false;
         popup.locs28[0].AssignText(*LocString(0x60afd).GetText());
         popup.slots[0].Assign(L"CClientExoApp.GUIDialogResult 3 0");
         popup.locs28[1].AssignText(*LocString(0x4f76c).GetText());

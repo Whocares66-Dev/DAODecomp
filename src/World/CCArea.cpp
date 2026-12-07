@@ -805,12 +805,6 @@ bool PointInPolygon2D(float *point, void *polygon);
 
 } // namespace Geometry
 
-namespace Messages
-{
-bool Send(Message *msg, void *receiver);
-
-} // namespace Messages
-
 namespace SaveSchema
 {
 void __cdecl AddObjectEventScriptField(void *builder, void *registry);
@@ -1484,7 +1478,7 @@ CResARE::CResARE(void *arg) : CResGFF(0x7dc, L"ARE ", (ResRef *)arg)
 
 // From src/Messaging/0x0067A570_OnMinimapScaleChangedMessage_GetType.cpp
 // FUNCTION: 0x0067A570
-void *OnMinimapScaleChangedMessage::GetType()
+void *OnMinimapScaleChangedMessage::GetType() const
 {
     if ((OnMinimapScaleChangedMessage::GetType::s_guard & 1) == 0)
     {
@@ -2188,9 +2182,9 @@ void Gff4::BlockRef::SetListElementDword(int index, int *value)
 
 // FUNCTION: 0x0067BC60 Messages::Private::MemberFunctionMessageHandler<CCArea,OnMinimapScaleChangedMessage,{CCArea::HandleMessage,0}>::Handle
 // Read: the exe folds this body with Messages::Message::Read_* (0x00734520)
-void OnMinimapScaleChangedMessage::Read(void *stream)
+void OnMinimapScaleChangedMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadFloat(&scale);
+    stream->ReadFloat(&scale);
 }
 
 // FUNCTION: 0x0067BFB0

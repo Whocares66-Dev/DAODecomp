@@ -210,7 +210,7 @@ inline SaveLoadProxy::SaveEntry::~SaveEntry()
 // From
 // src/Save/0x006CB4F0_SaveLoadProxy_SaveEntry_SaveEntry_constSaveLoadProxy_SaveEntry.cpp
 // FUNCTION: 0x006CB430
-void *RefreshHeroesMessage::GetType()
+void *RefreshHeroesMessage::GetType() const
 {
     if ((RefreshHeroesMessage::GetType::s_guard & 1) == 0)
     {
@@ -226,7 +226,7 @@ void *RefreshHeroesMessage::GetType()
 }
 
 // FUNCTION: 0x006CB470
-void *RefreshHeroesForImportMessage::GetType()
+void *RefreshHeroesForImportMessage::GetType() const
 {
     if ((RefreshHeroesForImportMessage::GetType::s_guard & 1) == 0)
     {
@@ -242,7 +242,7 @@ void *RefreshHeroesForImportMessage::GetType()
 }
 
 // FUNCTION: 0x006CB4B0
-void *SelectHeroMessage::GetType()
+void *SelectHeroMessage::GetType() const
 {
     if ((SelectHeroMessage::GetType::s_guard & 1) == 0)
     {

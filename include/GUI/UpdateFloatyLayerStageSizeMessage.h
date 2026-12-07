@@ -10,7 +10,7 @@ class UpdateFloatyLayerStageSizeMessage : public Messages::Message
     {
     }
     static UpdateFloatyLayerStageSizeMessage *Create();
-    virtual void *GetType()
+    virtual void *GetType() const
     {
         if ((GetType::s_guard & 1) == 0)
         {
@@ -36,7 +36,7 @@ class UpdateFloatyLayerStageSizeMessage : public Messages::Message
         static ECBase::ECString s_name(L"UpdateFloatyLayerStageSizeMessage");
         return &s_name;
     }
-    virtual void Read(void *ar);
+    virtual void Read(Messages::DataStream *ar);
     static Messages::ClassInfo s_classInfo;
     struct GetType
     {

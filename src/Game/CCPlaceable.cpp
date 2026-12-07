@@ -6,6 +6,7 @@
 #include "SmartData/Attribute.h"
 #include "TlkString.h"
 #include "Core/ListQueue.h"
+#include "IGUISystem.h"
 class ItemRepository;
 struct EventListenerEntry;
 struct AnimationRequest;
@@ -211,12 +212,6 @@ ECString operator+(const wchar_t *lhs, const ECString &rhs);
 namespace Geometry
 {
 bool PointInPolygon2D(float *point, void *polygon);
-
-}
-
-namespace Messages
-{
-bool Send(Message *msg, void *receiver);
 
 }
 
@@ -820,7 +815,7 @@ bool CCPlaceable::HandleMessage(const ::DisplayFloatyMessage &msg_)
 
 // From src/Messaging/0x0074BE60_InventoryClosedMessage_GetType.cpp
 // FUNCTION: 0x0074BE60
-void *InventoryClosedMessage::GetType()
+void *InventoryClosedMessage::GetType() const
 {
     if ((InventoryClosedMessage::GetType::s_guard & 1) == 0)
     {
@@ -2971,8 +2966,8 @@ CCPlaceable::~CCPlaceable()
     {
         {
             HideFullScreenGUIMessage msg;
-            void *gui = g_clientExoApp->guiSystem;
-            Messages::Send(&msg, static_cast<Messages::MessageReceiver *>(gui));
+            IGUISystem *gui = g_clientExoApp->guiSystem;
+            Messages::Send(&msg, gui);
         }
         ClearNamedTokenObject(L"Container");
     }

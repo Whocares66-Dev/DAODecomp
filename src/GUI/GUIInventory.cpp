@@ -125,7 +125,7 @@ inline Messages::Private::MessageHandler::MessageHandler()
 {
 }
 
-inline void *GUI::ForceInventoryRefreshMessage::GetType()
+inline void *GUI::ForceInventoryRefreshMessage::GetType() const
 {
     if ((GUI::ForceInventoryRefreshMessage::GetType::s_guard & 1) == 0)
     {
@@ -178,7 +178,7 @@ void *SetBackpackSortMessage::Create()
 }
 
 // FUNCTION: 0x007309D0
-void *PartyPlotItemsChangedMessage::GetType()
+void *PartyPlotItemsChangedMessage::GetType() const
 {
     if ((PartyPlotItemsChangedMessage::GetType::s_guard & 1) == 0)
     {
@@ -212,7 +212,7 @@ void *PartyPlotItemsChangedMessage::GetName()
 }
 
 // FUNCTION: 0x00730B00
-void *ContainerChangedMessage::GetType()
+void *ContainerChangedMessage::GetType() const
 {
     if ((ContainerChangedMessage::GetType::s_guard & 1) == 0)
     {
@@ -246,7 +246,7 @@ void *ContainerChangedMessage::GetName()
 }
 
 // FUNCTION: 0x00730C30
-void *SetItemListFilterMessage::GetType()
+void *SetItemListFilterMessage::GetType() const
 {
     if ((SetItemListFilterMessage::GetType::s_guard & 1) == 0)
     {
@@ -280,13 +280,13 @@ void *SetItemListFilterMessage::GetName()
 }
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x007749C0)
-void SetItemListFilterMessage::Read(void *stream)
+void SetItemListFilterMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadUInt32(&filterKey);
+    stream->ReadUInt32(&filterKey);
 }
 
 // FUNCTION: 0x00730D60
-void *SetBackpackSortMessage::GetType()
+void *SetBackpackSortMessage::GetType() const
 {
     if ((SetBackpackSortMessage::GetType::s_guard & 1) == 0)
     {
@@ -320,13 +320,13 @@ void *SetBackpackSortMessage::GetName()
 }
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x007749C0)
-void SetBackpackSortMessage::Read(void *stream)
+void SetBackpackSortMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadUInt32(&sortMode);
+    stream->ReadUInt32(&sortMode);
 }
 
 // FUNCTION: 0x00730E90
-void *SelectedGUICharacterChangedMessage::GetType()
+void *SelectedGUICharacterChangedMessage::GetType() const
 {
     if ((SelectedGUICharacterChangedMessage::GetType::s_guard & 1) == 0)
     {
@@ -360,7 +360,7 @@ void *SelectedGUICharacterChangedMessage::GetName()
 }
 
 // FUNCTION: 0x00730FC0
-void *ClearNewlyAcquiredFlagMessage::GetType()
+void *ClearNewlyAcquiredFlagMessage::GetType() const
 {
     if ((ClearNewlyAcquiredFlagMessage::GetType::s_guard & 1) == 0)
     {
@@ -394,9 +394,9 @@ void *ClearNewlyAcquiredFlagMessage::GetName()
 }
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x007749C0)
-void ClearNewlyAcquiredFlagMessage::Read(void *stream)
+void ClearNewlyAcquiredFlagMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadUInt32(&itemId);
+    stream->ReadUInt32(&itemId);
 }
 
 // FUNCTION: 0x007310F0
