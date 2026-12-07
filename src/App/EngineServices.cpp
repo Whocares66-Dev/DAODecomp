@@ -12,13 +12,13 @@
 
 EngineServices *g_services;
 
-__declspec(noinline) ECFileAccess::Aliases *__fastcall GetServiceAliases(EngineServices *services)
+ECFileAccess::Aliases *__fastcall GetServiceAliases(EngineServices *services)
 {
     return services->aliases;
 }
 
 // FUNCTION: 0x004BFF10
-__declspec(noinline) void EngineServices::InitPerformanceFrequency()
+void EngineServices::InitPerformanceFrequency()
 {
     LARGE_INTEGER freq;
     if (QueryPerformanceFrequency(&freq) == 1)
@@ -46,17 +46,17 @@ bool EngineServices::GetByte_0xE4()
     return unkE4;
 }
 
-__declspec(noinline) BuildVersion *EngineServices::GetBuildVersionInstance() const
+BuildVersion *EngineServices::GetBuildVersionInstance() const
 {
     return buildVersion;
 }
 
-__declspec(noinline) ECLog *EngineServices::GetLogInstance() const
+ECLog *EngineServices::GetLogInstance() const
 {
     return log;
 }
 
-__declspec(noinline) RandomGenerator *EngineServices::GetRandomGeneratorInstance() const
+RandomGenerator *EngineServices::GetRandomGeneratorInstance() const
 {
     return random;
 }
