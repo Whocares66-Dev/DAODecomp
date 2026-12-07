@@ -33,11 +33,11 @@ template <class T> struct VectorStorage
     T *last;
     T *end;
 };
-template <class T> __forceinline VectorStorage<T> &Storage(std::vector<T> &v)
+template <class T> inline VectorStorage<T> &Storage(std::vector<T> &v)
 {
     return reinterpret_cast<VectorStorage<T> &>(v);
 }
-template <class T> __forceinline const VectorStorage<T> &Storage(const std::vector<T> &v)
+template <class T> inline const VectorStorage<T> &Storage(const std::vector<T> &v)
 {
     return reinterpret_cast<const VectorStorage<T> &>(v);
 }
@@ -64,7 +64,7 @@ class MapAbstraction
   public:
     ~MapAbstraction() throw();
     int HasSecondLevel();
-    __forceinline bool IsRoot()
+    inline bool IsRoot()
     {
         return (Storage(blocks).first == 0 ? 0 : Storage(blocks).last - Storage(blocks).first) ==
                blockRows * blockColumns;

@@ -39,7 +39,7 @@ class World
     void StampPatch(int a1, unsigned int areaId, void *position, void *facing, Grid *extra, int mode);
     void StampPlaceablePatch(int a1, int areaId, void *position, void *orientation, void *patch, int mode);
     bool CircleClear(int areaId, void *position, float radius, unsigned char flagA, unsigned char flagB);
-    bool TriangleClear(int areaId, float *p0, void *p1, void *p2);
+    bool TriangleClear(int areaId, float *p0, Math::Vector4f *p1, Math::Vector4f *p2);
     float GetCellHeight(int areaId, void *position);
     int Step(void *start, void *goal, unsigned int params, void **pathPtr, float timeLimit);
     union {

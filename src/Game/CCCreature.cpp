@@ -6022,12 +6022,12 @@ bool CCCreature::IsWithinCombatApproachRange(unsigned int *outId, const Math::Ve
                                 *(__m128 *)&diff =
                                     _mm_sub_ps(*(__m128 *)static_cast<const Math::Vector4f *volatile &>(tpos),
                                                this->position.v);
-                                Vector3::Normalized((Vector3 *)&a, (const Vector3 *)&diff);
+                                Vector3::Normalized(&a, &diff);
                                 __m128 origin = _mm_load_ps(&this->position.x);
                                 __m128 current = _mm_load_ps(&tp.x);
                                 _ReadBarrier();
                                 _mm_store_ps(&diff.x, _mm_sub_ps(current, origin));
-                                Vector3::Normalized((Vector3 *)&tp, (const Vector3 *)&diff);
+                                Vector3::Normalized(&tp, &diff);
                                 float dot = Vector3::Dot3(&a.x, &tp.x);
                                 if (dot < 0.0f)
                                     result = false;
@@ -7119,7 +7119,7 @@ bool CCCreature::PlayMissEvadeReaction(void *event, void *handRecord)
                 __declspec(align(16)) Math::Vector4f d;
                 *(__m128 *)&d = _mm_sub_ps(position.v, c->position.v);
                 __declspec(align(16)) Math::Vector4f n;
-                Vector3::Normalized((Vector3 *)&n, (Vector3 *)&d);
+                Vector3::Normalized(&n, &d);
                 float angle = Vector3::AngleBetween((const Vector3 *)&c->orientation, (const Vector3 *)&n);
                 if (!(angle > 30.0) && reach)
                 {
@@ -7602,14 +7602,14 @@ bool CCCreature::PushAside(CCCreature *other, Vector3 *dir)
         __declspec(align(16)) Math::Vector4f n1;
         __m128 dirv = *(__m128 *)dir;
         *(__m128 *)&diff = _mm_sub_ps(other->position.v, dirv);
-        Vector3::Normalized((Vector3 *)&n1, (Vector3 *)&diff);
+        Vector3::Normalized(&n1, &diff);
         *(__m128 *)&diff = _mm_sub_ps(other->position.v, position.v);
-        Vector3::Normalized((Vector3 *)&n2, (Vector3 *)&diff);
+        Vector3::Normalized(&n2, &diff);
         *(__m128 *)&n2 = _mm_add_ps(*(__m128 *)&n1, *(__m128 *)&n2);
     }
     double ps1 = PersonalSpace();
     float radius = (float)(other->PersonalSpace() + ps1);
-    Vector3 *nn = Vector3::Normalized((Vector3 *)&n3, (Vector3 *)&n2);
+    Math::Vector4f *nn = Vector3::Normalized(&n3, &n2);
     __declspec(align(16)) Math::Vector4f prod;
     prod.x = nn->x * radius;
     prod.y = nn->y * radius;
@@ -9094,7 +9094,7 @@ void CCCreature::UpdateControllerExtents()
         CCArea *area = GetArea();
         if (area != 0 && area->scene != 0)
         {
-            scene = static_cast<Physics::IPhysicsScene *>(area->scene->GetPhysicsScene(0));
+            scene = area->scene->GetPhysicsScene(0);
             if (scene != 0)
             {
                 radius = initialRadius;
@@ -9207,7 +9207,7 @@ bool CCCreature::ControllerOverlaps(void *position)
             inst = area->scene;
         if (inst != 0)
         {
-            Physics::IPhysicsScene *scene = static_cast<Physics::IPhysicsScene *>(inst->GetPhysicsScene(0));
+            Physics::IPhysicsScene *scene = inst->GetPhysicsScene(0);
             if (scene != 0)
             {
                 float radius = ctrl->GetRadius();
@@ -9461,7 +9461,7 @@ void CCCreature::CreatePhysicsController(float a, float b)
     desc.position.z += controllerCenterY;
     CCArea *area = (CCArea *)static_cast<CGameObject *>(GetArea())->AsArea();
     Graphics::ISceneInstance *instance = area->scene;
-    Physics::IPhysicsScene *scene = static_cast<Physics::IPhysicsScene *>(instance->GetPhysicsScene(0));
+    Physics::IPhysicsScene *scene = instance->GetPhysicsScene(0);
     physicsController = static_cast<Physics::PhysicsControllerCapsule *>(scene->CreateController(&desc));
     physicsController->SetTrigger(1);
     physicsController->SetActorUserData(this);

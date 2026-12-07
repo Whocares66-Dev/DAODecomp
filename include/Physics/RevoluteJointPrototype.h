@@ -25,7 +25,7 @@ class RevoluteJointPrototype : public JointPrototype
     struct Limit
     {
         float value, restitution, hardness;
-        __forceinline Limit() : value(0.0f), restitution(0.0f), hardness(1.0f)
+        inline Limit() : value(0.0f), restitution(0.0f), hardness(1.0f)
         {
         }
     };
@@ -42,7 +42,7 @@ class RevoluteJointPrototype : public JointPrototype
     {
         unsigned int flags;
         int projectionMode;
-        __forceinline Options() : flags(0), projectionMode(0)
+        inline Options() : flags(0), projectionMode(0)
         {
         }
     } options; // +0xD8

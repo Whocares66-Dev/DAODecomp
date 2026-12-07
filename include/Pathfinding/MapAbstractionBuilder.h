@@ -35,7 +35,7 @@ class MapAbstractionBuilder
                          int stepB);                 // 0x00A504A0
     void ConnectBlockToNeighbours(int col, int row); // 0x00A50E20
     int CountConnectedEntrances(MapAbstraction *abstraction, unsigned int block, unsigned int entrance,
-                                std::vector<unsigned int> *volatile visited); // 0x00A4F3C0
+                                std::vector<unsigned int> *visited); // 0x00A4F3C0
     void CountEntrancesPerBlock();                                            // 0x00A50400
     unsigned char EncodeEdgeByte(int *record);                                // 0x00A4E420
     unsigned char EncodeEdgeByte(int blockA, int blockB,

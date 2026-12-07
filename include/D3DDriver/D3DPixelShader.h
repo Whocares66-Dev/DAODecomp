@@ -71,7 +71,7 @@ class D3DPixelShader : public Graphics::PixelShader, private D3DResetable
     IDirect3DPixelShader9 *d3dResource;
     bool unk1c;
     IDirect3DDevice9 *device;
-    int deviceRef;
+    D3DStateCache *stateCache;
     ECBase::ECDynArray<ShaderParameter> parameters;
     ECBase::PoolCharString str3c, entryPoint, shaderProfile;
     bool compiledFromSource;

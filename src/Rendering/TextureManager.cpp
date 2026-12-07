@@ -675,6 +675,7 @@ void TexManager::TextureManager::AddCreatedTexture(const ECBase::ECString &name,
     }
 }
 
+// NONMATCHING: 8 bytes differ; declaration-count tie listed in dev/decl-count-flaky.txt (independent loads esi=[esp+0x18] and edi=[esp+0x38] swap at +0x17f and +0x4a0)
 // FUNCTION: 0x00845D80
 Multithreading::SynchSafePointer<Graphics::Texture> TexManager::TextureManager::Load(const ECBase::ECString &name,
                                                                                      int flags,

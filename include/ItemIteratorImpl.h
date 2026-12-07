@@ -13,7 +13,7 @@ class ItemIteratorImpl
     virtual void Next() = 0;
     virtual void Previous() = 0;
     virtual bool IsValid() = 0;
-    __forceinline bool IsValidBool()
+    inline bool IsValidBool()
     {
         return IsValid();
     }

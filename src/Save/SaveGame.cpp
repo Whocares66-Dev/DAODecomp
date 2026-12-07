@@ -1011,14 +1011,14 @@ missing:
 
 // VC8 uses both bodies to determine that the final property ID can share a stack slot.
 // SAMEUNIT: 0x00474E10
-inline __declspec(noinline) void Gff4::Block::WriteUint32(unsigned int offset, const unsigned int *value)
+inline void Gff4::Block::WriteUint32(unsigned int offset, const unsigned int *value)
 {
     const unsigned int word = *value;
     memcpy(static_cast<unsigned char *>(data) + offset, &word, sizeof(word));
 }
 
 // SAMEUNIT: 0x00478420
-inline __declspec(noinline) void Gff4::BlockRef::SetUInt32(unsigned int fieldId, void *value)
+inline void Gff4::BlockRef::SetUInt32(unsigned int fieldId, void *value)
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
@@ -1121,7 +1121,7 @@ unsigned long long Gff4::BlockRef::GetUInt64(int fieldId, unsigned long long *de
 }
 
 // folded in the exe with Stub::SetDword_0x8 (0x0041CD70)
-__declspec(noinline) void Gff4::FileHeader::SetPlatform(int value)
+void Gff4::FileHeader::SetPlatform(int value)
 {
     platform = value;
 }
@@ -1459,7 +1459,7 @@ int CreaturePropertyDepletable::s_saveTemplate;
 
 // The executable's front() of the directory list is the ECList cursor operation behind a default cursor.
 // FUNCTION: 0x00645630 ECBase::ECList<ECFileAccess::DirectoryEntry>::front
-template <> __declspec(noinline) ECFileAccess::DirectoryEntry &ECBase::ECList<ECFileAccess::DirectoryEntry>::front()
+template <> ECFileAccess::DirectoryEntry &ECBase::ECList<ECFileAccess::DirectoryEntry>::front()
 {
     Cursor cursor;
     return *front(&cursor);

@@ -164,27 +164,27 @@ class CCItem : public CCObject, public CItem
     // register and stack-slot choices there match only with them): invSubgroup
     // 0x00757433, droppable 0x0075789D, CItem's tint 0x007575AE, heraldry
     // 0x00757587 and variation 0x0075750A
-    __forceinline int GetInvSubgroup() const
+    inline int GetInvSubgroup() const
     {
         return invSubgroup;
     }
-    __forceinline void SetInvSubgroup(int value)
+    inline void SetInvSubgroup(int value)
     {
         invSubgroup = value;
     }
-    __forceinline void SetDroppable(bool value)
+    inline void SetDroppable(bool value)
     {
         droppable = value;
     }
-    __forceinline int GetTintOverride() const
+    inline int GetTintOverride() const
     {
         return tintOverride;
     }
-    __forceinline unsigned char GetHeraldry() const
+    inline unsigned char GetHeraldry() const
     {
         return heraldry;
     }
-    __forceinline unsigned char GetVariation() const
+    inline unsigned char GetVariation() const
     {
         return variation;
     }

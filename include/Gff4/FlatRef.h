@@ -74,7 +74,7 @@ class FlatRef
         }
     }
     void SetByteField(Field *, const unsigned char *);
-    __forceinline void SetByteFieldById(unsigned int id, const unsigned char &value)
+    void SetByteFieldById(unsigned int id, const unsigned char &value)
     {
         SetByteField((GetTemplateView)().FindFieldById(id), &value);
     }

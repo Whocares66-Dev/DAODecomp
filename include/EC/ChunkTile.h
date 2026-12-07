@@ -8,6 +8,7 @@
 #include "ECBase/ECDynArray.h"
 #include "Multithreading/Event.h"
 #include "Math/SineFade.h"
+#include "Graphics/IBaseObject.h"
 #include "EC/ModelPlacement.h"
 namespace Graphics
 {
@@ -17,52 +18,6 @@ class ISceneInstance;
 namespace EC
 {
 class CExteriorChunk;
-class DetailModel
-{
-  public:
-    virtual void vslot0(int flags);
-    virtual void vslot1();
-    virtual void vslot2();
-    virtual void vslot3();
-    virtual void vslot4();
-    virtual void vslot5();
-    virtual void vslot6();
-    virtual void vslot7();
-    virtual void vslot8();
-    virtual void vslot9();
-    virtual void vslot10();
-    virtual void vslot11();
-    virtual void vslot12();
-    virtual void vslot13();
-    virtual void vslot14();
-    virtual void vslot15();
-    virtual void vslot16();
-    virtual bool IsInScene(Graphics::ISceneInstance *scene);
-    virtual void vslot18();
-    virtual void vslot19();
-    virtual void vslot20();
-    virtual void vslot21();
-    virtual void vslot22();
-    virtual void vslot23();
-    virtual void vslot24();
-    virtual void vslot25();
-    virtual void vslot26();
-    virtual void vslot27();
-    virtual void vslot28();
-    virtual void vslot29();
-    virtual void vslot30();
-    virtual void vslot31();
-    virtual void vslot32();
-    virtual void vslot33();
-    virtual void vslot34();
-    virtual void vslot35();
-    virtual void vslot36();
-    virtual void SetRoom(void *room);
-    virtual void vslot38();
-    virtual void vslot39();
-    virtual void vslot40();
-    virtual unsigned int GetFlags();
-};
 class Job
 {
   public:
@@ -106,12 +61,12 @@ class ChunkTile
   public:
     ModelPlacement records[2];
     union {
-        DetailModel *detail[2];
+        Graphics::IBaseObject *detail[2];
         unsigned int slots[2];
         struct
         {
-            DetailModel *fineDetailModel;
-            DetailModel *coarseDetailModel;
+            Graphics::IBaseObject *fineDetailModel;
+            Graphics::IBaseObject *coarseDetailModel;
         };
     };
     CExteriorChunk *ownerChunk;
@@ -140,7 +95,7 @@ class ChunkTile
     static void __cdecl ReplaceModelResource(void *, void *);
     void RemoveOtherDetailModels(void *);
     void SetModelOpacity(void *, float, bool);
-    void PlaceModel(DetailModel *, void *, bool);
+    void PlaceModel(Graphics::IBaseObject *, void *, bool);
     void SetDetail(int, void *, bool);
     void DropToCoarseDetail(void *);
     void ChooseDetail(void *, void *);

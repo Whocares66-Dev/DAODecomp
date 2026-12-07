@@ -27,7 +27,7 @@ class CExteriorChunk : public IRoomLayout
     virtual bool IsLoaded();                      // slot 1, 0x005CE380 (loadState == 1)
     virtual bool LoadRml(const ResRef &first,
                          void *second);               // slot 3, 0x00821560 (Stub::ReturnTrue_8)
-    virtual void *GetSceneObject(unsigned int index); // slot 4, 0x005CE3D0 (ret 4)
+    virtual Graphics::IBaseObject *GetSceneObject(unsigned int index); // slot 4, 0x005CE3D0 (ret 4)
     virtual void Load(int index, void *layout,
                       bool background); // slot 6, 0x0048D0A0 (Stub::NoOp_12)
     virtual void SetState(int state, ChunkManager *layout,

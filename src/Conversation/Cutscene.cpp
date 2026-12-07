@@ -88,7 +88,7 @@ extern CRules *g_rules;
 
 class AnimBaseWield;
 
-bool EquipWeaponModel(unsigned char slot, CAppearance *app, AnimBaseWield *wield, volatile unsigned id);
+bool EquipWeaponModel(unsigned char slot, CAppearance *app, AnimBaseWield *wield, unsigned id);
 
 bool BuildAppearanceModel(CAppearance *appearance, AnimBase *entity, bool mode, unsigned id);
 
@@ -325,9 +325,9 @@ typedef std::wstring WideString;
 
 namespace Gff4
 {
-__declspec(noinline) const wchar_t *ReadStringPtrAt(void *base, int offset);
+const wchar_t *ReadStringPtrAt(void *base, int offset);
 
-__declspec(noinline) float ReadFloat(void *base, int fieldOffset);
+float ReadFloat(void *base, int fieldOffset);
 
 } // namespace Gff4
 
@@ -552,11 +552,11 @@ typedef EC::Cutscene::Actor::ActionFrameBufferEffect::ParameterValue ParameterVa
 
 typedef std::map<ECBase::ECString, ParameterValue> ParameterMap;
 
-template __declspec(noinline) ParameterMap::_Nodeptr ParameterMap::_Mybase::_Buynode();
+template ParameterMap::_Nodeptr ParameterMap::_Mybase::_Buynode();
 
-template __declspec(noinline) ParameterMap::iterator ParameterMap::_Mybase::erase(iterator, iterator);
+template ParameterMap::iterator ParameterMap::_Mybase::erase(iterator, iterator);
 
-template __declspec(noinline) void std::vector<ClipRecord>::push_back(const ClipRecord &);
+template void std::vector<ClipRecord>::push_back(const ClipRecord &);
 
 static __forceinline void AddClip(ECBase::ECDynArray<ClipRecord> &clips, const ClipRecord &record)
 {
@@ -761,9 +761,9 @@ static __forceinline Gff4::ListPtr ReadActionList(StructReader *reader, unsigned
     return result;
 }
 
-bool EquipWeaponModel(unsigned int slot, CAppearance *app, AnimBaseWield *wield, volatile unsigned id);
+bool EquipWeaponModel(unsigned int slot, CAppearance *app, AnimBaseWield *wield, unsigned id);
 
-template __declspec(noinline) std::vector<EC::Cutscene::Actor::ClipRecord>::~vector();
+template std::vector<EC::Cutscene::Actor::ClipRecord>::~vector();
 
 namespace EC
 {
@@ -798,7 +798,7 @@ EC::Cutscene::Actor::ActionFrameBufferEffect::ParameterValue
 
 static __forceinline Key *KeyAt(ECBase::ECDynArray<Key> &keys, unsigned i, int off)
 {
-    _ReadWriteBarrier();
+
     if (i < keys.InlineSize())
     {
         _ReadWriteBarrier();
@@ -809,15 +809,15 @@ static __forceinline Key *KeyAt(ECBase::ECDynArray<Key> &keys, unsigned i, int o
 
 static __forceinline Key *DefaultAt(ECBase::ECDynArray<Key> &keys, unsigned i, int off)
 {
-    _ReadWriteBarrier();
+
     if (i < keys.InlineSize())
     {
         _ReadWriteBarrier();
         Key *found = (Key *)((char *)keys.RawFirst() + off);
-        _ReadWriteBarrier();
+
         return found;
     }
-    _ReadWriteBarrier();
+
     return &ECBase::ECDynArray<Key>::s_default;
 }
 
@@ -833,7 +833,7 @@ static __forceinline Key *KeyAtUncached(ECBase::ECDynArray<Key> &keys, unsigned 
 
 static __forceinline ParameterValue *ParamAt(ECBase::ECDynArray<ParameterValue> &parameters, unsigned j, int off)
 {
-    _ReadWriteBarrier();
+
     if (parameters.RawFirst() == 0 || j >= (unsigned)(parameters.RawLast() - parameters.RawFirst()))
         return &ECBase::ECDynArray<ParameterValue>::s_default;
     _ReadWriteBarrier();
@@ -842,7 +842,7 @@ static __forceinline ParameterValue *ParamAt(ECBase::ECDynArray<ParameterValue> 
 
 static __forceinline ParameterValue *ParamAtTarget(ECBase::ECDynArray<ParameterValue> &parameters, unsigned j, int off)
 {
-    _ReadWriteBarrier();
+
     if (j < parameters.InlineSize())
     {
         _ReadWriteBarrier();
@@ -1248,7 +1248,7 @@ void CutscenePlayer::GetCameraView(void *outPosition, void *outOrientation, floa
     o[1] = viewOrientation.y;
     o[2] = viewOrientation.z;
     o[3] = viewOrientation.w;
-    Graphics::ICamera *cfg = static_cast<Graphics::ICamera *>(g_graphics->GetCurrentScene()->GetCamera());
+    Graphics::ICamera *cfg = g_graphics->GetCurrentScene()->GetCamera();
     double fov = viewFov;
     *outFov = (float)(fov / cfg->GetAspectRatio());
 }
@@ -3854,7 +3854,7 @@ void EC::Cutscene::Actor::ActionSound::Update(float dt, float tLocal)
         if (CurveAt(idx)->HasVertices() && unk28)
         {
             EclipsePrivate::ParamInfo info;
-            float v = EvalCurve(idx, (volatile float &)tLocal);
+            float v = EvalCurve(idx, (float &)tLocal);
             if (unk28->GetParameterInfoByIndex(idx, &info))
             {
                 float val = (float)((v + 100.0) / 100.0);
@@ -5154,10 +5154,10 @@ void EC::Cutscene::Actor::CollectStepTimes(float prev, float time, std::vector<f
     for (unsigned i = 0; i < actions.size(); ++i)
     {
         if (actions[i]->start >= prev && actions[i]->start <= time &&
-            (_ReadWriteBarrier(), !times.VectorContains(actions[i]->start)))
+            (!times.VectorContains(actions[i]->start)))
             outTimes.push_back(actions[i]->start);
 
-        if (actions[i]->stop >= prev && (_ReadWriteBarrier(), actions[i]->stop <= time) &&
+        if (actions[i]->stop >= prev && (actions[i]->stop <= time) &&
             !times.VectorContains(actions[i]->stop))
             outTimes.push_back(actions[i]->stop);
 
@@ -5188,7 +5188,7 @@ void EC::Cutscene::Actor::CollectStepTimes(float prev, float time, std::vector<f
 bool EC::Cutscene::Actor::TraceGroundHeight(float *position, float range)
 {
     static const float s_noGroundHeight = -100000.0f;
-    Physics::IPhysicsScene *scene = (Physics::IPhysicsScene *)player->scene->GetPhysicsScene(0);
+    Physics::IPhysicsScene *scene = player->scene->GetPhysicsScene(0);
     if (scene == 0)
         return false;
 
@@ -7134,7 +7134,7 @@ static __forceinline void CopyPosition(CutscenePlayer::BindRecord::Float3 &dest,
     dest.z = src.z;
 }
 
-template __declspec(noinline) void std::vector<CutscenePlayer::BindRecord>::push_back(
+template void std::vector<CutscenePlayer::BindRecord>::push_back(
     const CutscenePlayer::BindRecord &);
 
 extern LodManager g_lodManager;
@@ -7594,7 +7594,7 @@ CutscenePlayer::~CutscenePlayer()
     g_graphics->ClearCutsceneRunning();
 }
 
-template __declspec(noinline) FollowerEntry &FollowerMap::Map::operator[](const ECBase::ECString &);
+template FollowerEntry &FollowerMap::Map::operator[](const ECBase::ECString &);
 
 static __forceinline const wchar_t &FollowerCharAt(const ECBase::ECString &s, unsigned i)
 {
@@ -7723,7 +7723,7 @@ CutscenePlayer::CutscenePlayer(const ECBase::ECString &resourceName)
     cutsceneResource = Resources::Find(resourceName, DAT_00AF046C);
     if (!cutsceneResource.resource)
     {
-        *(volatile int *)&state = 6;
+        state = 6;
         return;
     }
     unsigned int size = cutsceneResource.Size();
@@ -7783,13 +7783,13 @@ typedef Map<unsigned int, ActorDependencyList> ActorDependencyMap;
 
 typedef ActorDependencyMap::Tree::_Mybase ActorDependencyTree;
 
-template __declspec(noinline) ActorDependencyList &ActorDependencyList::operator=(const ActorDependencyList &);
+template ActorDependencyList &ActorDependencyList::operator=(const ActorDependencyList &);
 
-template __declspec(noinline) ActorDependencyMap::Map(ActorDependencyList);
+template ActorDependencyMap::Map(ActorDependencyList);
 
-template __declspec(noinline) ActorDependencyList &ActorDependencyMap::Tree::operator[](const unsigned int &key);
+template ActorDependencyList &ActorDependencyMap::Tree::operator[](const unsigned int &key);
 
-template __declspec(noinline) ActorDependencyTree::iterator ActorDependencyTree::erase(ActorDependencyTree::iterator);
+template ActorDependencyTree::iterator ActorDependencyTree::erase(ActorDependencyTree::iterator);
 
 static __forceinline ActorDependencyList &ActorDependencies(ActorDependencyMap &dependencies,
                                                             ActorDependencyMap::Iterator it)
@@ -7859,7 +7859,7 @@ void CutscenePlayer::SortActors()
 }
 
 // FUNCTION: 0x007E30B0
-bool CutscenePlayer::BindObjectToActor(volatile int actorId, CCObject *object, bool putBack)
+bool CutscenePlayer::BindObjectToActor(int actorId, CCObject *object, bool putBack)
 {
     CutscenePlayer *self = this;
     if (object != 0)
