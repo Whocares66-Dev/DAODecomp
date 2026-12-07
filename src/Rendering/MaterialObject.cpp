@@ -623,7 +623,7 @@ Graphics::MaterialObject::MaterialObject(Graphics::GraphicsDriver *resource_cont
       declaredTextures(0)
 {
     materialId = resource_context;
-    handle = static_cast<Material *>(0);
+    handle = 0;
     field10 = 1;
     serial = s_nextId;
     ++s_nextId;

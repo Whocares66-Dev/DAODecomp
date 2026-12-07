@@ -394,7 +394,7 @@ void GuiMovie::DeliverTokens(bool force)
 // FUNCTION: 0x00519EC0
 GuiMovie::~GuiMovie()
 {
-    renderTarget = static_cast<Graphics::Texture *>(0);
+    renderTarget = 0;
 }
 
 // FUNCTION: 0x00519FD0 stdext::_Hash<>::erase

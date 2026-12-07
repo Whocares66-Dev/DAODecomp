@@ -1436,8 +1436,8 @@ void ::Renderer::FrameBufferEffects::Shutdown()
     ::Renderer::s_sharedTargets.map.clear();
     g_loadedFrameBufferEffects.DeleteAll();
     g_screenFrameBufferEffects.DeleteAll();
-    ::Renderer::g_areaColorCurveTexture = static_cast<Graphics::Texture *>(0);
-    ::Renderer::g_defaultColorCurveTexture = static_cast<Graphics::Texture *>(0);
+    ::Renderer::g_areaColorCurveTexture = 0;
+    ::Renderer::g_defaultColorCurveTexture = 0;
     s_started = 0;
     g_frameEffectsEnabled = 0;
 }
@@ -1475,7 +1475,7 @@ void FrameBufferEffects::SetAreaColorCurve(ECBase::ECString *name)
 // FUNCTION: 0x00458A10
 void FrameBufferEffects::ClearAreaColorCurve(void)
 {
-    g_areaColorCurveTexture = static_cast<Graphics::Texture *>(0);
+    g_areaColorCurveTexture = 0;
 }
 } // namespace Renderer
 
