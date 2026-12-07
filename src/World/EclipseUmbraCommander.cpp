@@ -204,6 +204,21 @@ bool NodePositionDistanceLess::operator()(Graphics::IRenderableNode *a, Graphics
 
 } // namespace Renderer
 
+// FUNCTION: 0x0045B1E0
+void __cdecl Renderer::ResolveUmbraDepthPassIds(bool flag)
+{
+    g_umbraDrawDisabled = flag;
+    ECBase::ECString depthWrite(L"DepthWrite");
+    ECBase::ECString opaque(L"OpaqueDepthWrite");
+    ECBase::ECString lowLod(L"DepthWriteLowLOD");
+    int a = Graphics::MaterialSemantic::NameToId(depthWrite);
+    int b = Graphics::MaterialSemantic::NameToId(opaque);
+    int c = Graphics::MaterialSemantic::NameToId(lowLod);
+    static_cast<SubmissionQueueNULL *>(g_umbraSubmissionQueue)->f8 = a;
+    static_cast<SubmissionQueueNULL *>(g_umbraSubmissionQueue)->fC = b;
+    static_cast<SubmissionQueueNULL *>(g_umbraSubmissionQueue)->f10 = c;
+}
+
 // From src/Rendering/0x0045B3B0_Renderer_TransformDistanceLess_operator.cpp
 // FUNCTION: 0x0045B3B0
 bool Renderer::TransformDistanceLess::operator()(Graphics::IRenderableNode *a, Graphics::IRenderableNode *b)
@@ -259,21 +274,6 @@ void Renderer::InitUmbra(bool toolset)
         g_umbraSkippedForMultiGpu = caps->gpuCount > 1;
     }
     static_cast<Console::Console *>(Console::Console::Get())->SetField_0x7C(reinterpret_cast<int>(&g_viewState));
-}
-
-// FUNCTION: 0x0045B1E0
-void __cdecl Renderer::ResolveUmbraDepthPassIds(bool flag)
-{
-    g_umbraDrawDisabled = flag;
-    ECBase::ECString depthWrite(L"DepthWrite");
-    ECBase::ECString opaque(L"OpaqueDepthWrite");
-    ECBase::ECString lowLod(L"DepthWriteLowLOD");
-    int a = Graphics::MaterialSemantic::NameToId(depthWrite);
-    int b = Graphics::MaterialSemantic::NameToId(opaque);
-    int c = Graphics::MaterialSemantic::NameToId(lowLod);
-    static_cast<SubmissionQueueNULL *>(g_umbraSubmissionQueue)->f8 = a;
-    static_cast<SubmissionQueueNULL *>(g_umbraSubmissionQueue)->fC = b;
-    static_cast<SubmissionQueueNULL *>(g_umbraSubmissionQueue)->f10 = c;
 }
 
 // FUNCTION: 0x0045BDB0

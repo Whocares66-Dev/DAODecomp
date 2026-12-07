@@ -2,7 +2,6 @@
 // (tools/tu_restore.py).
 
 #define NOMINMAX
-
 #include "NoWinClassMacros.h"
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
@@ -128,7 +127,9 @@ __forceinline DefaultHashMap<ECBase::ECString, AreaIdList *>::DefaultHashMap(Are
 #include "EC/WorldTimer.h"
 #include "MessageRegistry.h"
 #include "Messages/MessageFactoryRegistry.h"
+
 template <> Messages::MessageFactoryEntry &MessageFactoryEntries::operator[](const unsigned int &);
+
 #include "SmartData/Attribute.h"
 #include "Math/Vector4f.h"
 #include <string.h>
@@ -234,7 +235,6 @@ template <> __forceinline void ECDynArrayResize(std::vector<CreatureTreeEntry> &
 }
 
 } // namespace ECBase
-
 typedef Math::CollisionOutputParameter GroundHit;
 
 template <> __forceinline ECBase::ECDynArray<GroundHit>::~ECDynArray()
@@ -399,7 +399,6 @@ struct ScopedVisualEffectParams : VisualEffectParams
 };
 
 } // namespace
-
 static __forceinline Gff4::Field *Find(Gff4::BlockRef *ref, Gff4::TemplateView *out, unsigned int id)
 {
     Gff4::File *file = ref->block->file;
@@ -474,7 +473,6 @@ __declspec(align(16)) struct Vector3 : ::Vector3
 };
 
 } // namespace RaycastWalk
-
 typedef RaycastWalk::Vector3 SegmentVector;
 
 struct Pos3
@@ -615,7 +613,6 @@ void *__cdecl MakeWPT1Template(void *a);
 unsigned int __cdecl MakeSTO1Template(void *a);
 
 } // namespace SaveSchema
-
 static __forceinline const Math::Vector4f &CreatureNodePosition(const IKDNode *node)
 {
     return static_cast<const CCCreature *>(static_cast<const KDCreatureNode *>(node)->creature)->position;
@@ -800,19 +797,19 @@ namespace ECBase
 {
 ECString operator+(const wchar_t *lhs, const ECString &rhs);
 
-}
+} // namespace ECBase
 
 namespace Geometry
 {
 bool PointInPolygon2D(float *point, void *polygon);
 
-}
+} // namespace Geometry
 
 namespace Messages
 {
 bool Send(Message *msg, void *receiver);
 
-}
+} // namespace Messages
 
 namespace SaveSchema
 {
@@ -823,7 +820,6 @@ void __cdecl AddCommandListAndActionQueueFields(Gff4::Template *builder, void *a
 void __cdecl AddObjectNameField(void *builder, void *registry);
 
 } // namespace SaveSchema
-
 template <> inline __declspec(noinline) void std::list<unsigned int>::push_back(const unsigned int &value)
 {
     _Insert(end(), value);
@@ -1091,7 +1087,6 @@ __declspec(align(16)) struct Quat4
 };
 
 } // namespace
-
 typedef Messages::Private::MemberFunctionMessageHandler<CCPlaceable, DisplayFloatyMessage, &CCPlaceable::HandleMessage>
     DisplayFloatyHandler;
 
@@ -1118,8 +1113,7 @@ namespace SaveSchema
 {
 void __cdecl AddObjectEventScriptField(void *builder, void *arg);
 
-}
-
+} // namespace SaveSchema
 extern const unsigned char DAT_00B593FE;
 
 #include "Container12.h"
@@ -1259,10 +1253,17 @@ typedef Map<RoomDoorKey, RoomIds> DoorMap;
 #include "MapWithDescriptor.h"
 
 MapWithDescriptor DAT_00c34bd8((LocString()));
+
 MapWithDescriptor DAT_00c34c10((LocString()));
+
 MapWithDescriptor DAT_00c34c48((LocString()));
+
 MapWithDescriptor DAT_00c34c80((LocString()));
+
 AreaEntry DAT_00c34cb8;
+
+// FUNCTION: 0x00AD0EB0 `dynamic initializer for 'ECBase::ECDynArray<PooledVfx>::s_default''
+template <> PooledVfx ECBase::ECDynArray<PooledVfx>::s_default = PooledVfx();
 
 typedef Messages::Private::MemberFunctionMessageHandler<ConversationData, SelectResponseMessage,
                                                         &ConversationData::HandleMessage>
@@ -1362,7 +1363,6 @@ bool __cdecl FBParseBind(FrameBufferFilter *filter, FrameBufferEffect *effect);
 bool __cdecl FBParseFilterLine(FrameBufferEffect *effect, FrameBufferFilter *filter, wchar_t *line);
 
 } // namespace Renderer
-
 // FUNCTION: 0x0067A1D0
 void __thiscall Renderer::FrameBufferEffect::SetFloatParameter(CCArea *, FrameBufferEffect *effect, const wchar_t *name,
                                                                float value)
@@ -1973,15 +1973,6 @@ bool CCArea::IsChunkedLayout()
     return false;
 }
 
-// FUNCTION: 0x0067D0F0
-void CCArea::RemoveFromCreatureTree(void *creature)
-{
-    if (creatureTree != 0)
-    {
-        RemoveCreature(static_cast<KDCreatureNode *>(creatureTree), creature);
-    }
-}
-
 // FUNCTION: 0x0067B4F0
 void CCArea::RemoveCreature(KDCreatureNode *node, void *creature)
 {
@@ -2165,24 +2156,6 @@ void KDCreatureList::SplitAtMiddle(KDCreatureList *list, int flag, KDCreatureLis
     }
 }
 
-// From src/AI/0x0067E3B0_KDCreatureBranch_KDCreatureBranch.cpp
-// FUNCTION: 0x0067E3B0
-KDCreatureBranch::KDCreatureBranch() throw()
-{
-    split = 0.0f;
-    left = 0;
-    right = 0;
-    axis = 0;
-    roomMask[4] = 0;
-    roomMask[5] = 0;
-    roomMask[6] = 0;
-    roomMask[7] = 0;
-    roomMask[0] = 0;
-    roomMask[1] = 0;
-    roomMask[2] = 0;
-    roomMask[3] = 0;
-}
-
 // From src/AI/0x0067B810_KDCreatureNode_KDCreatureNode.cpp
 // FUNCTION: 0x0067B810
 KDCreatureNode::KDCreatureNode() throw()
@@ -2235,12 +2208,6 @@ void *OnMinimapScaleChangedMessage::GetName()
     return &s_name;
 }
 
-// Read: the exe folds this body with Messages::Message::Read_* (0x00734520)
-void OnMinimapScaleChangedMessage::Read(void *stream)
-{
-    static_cast<Messages::DataStream *>(stream)->ReadFloat(&scale);
-}
-
 // From src/Resources/0x0067BAD0_Gff4_BlockRef_SetListElementDword.cpp
 // FUNCTION: 0x0067BAD0
 void Gff4::BlockRef::SetListElementDword(int index, int *value)
@@ -2265,8 +2232,12 @@ bool MessageHandler::Handle_CCAreaReceiver(void *receiver, void *message)
 }
 
 } // namespace Private
-
 } // namespace Messages
+// Read: the exe folds this body with Messages::Message::Read_* (0x00734520)
+void OnMinimapScaleChangedMessage::Read(void *stream)
+{
+    static_cast<Messages::DataStream *>(stream)->ReadFloat(&scale);
+}
 
 // FUNCTION: 0x0067BFB0
 void CCArea::RunEventScript(CScriptEvent *event, void *script)
@@ -2286,13 +2257,6 @@ inline EventListenerEntry **EventListenerAt(ECBase::ECDynArray<EventListenerEntr
         return &arr.CheckedAt(n);
     }
     return &ECBase::ECDynArray<EventListenerEntry *>::s_default;
-}
-
-inline unsigned int &ObjIdAt(ECBase::ECDynArray<unsigned int> &a, unsigned int n)
-{
-    if (n < a.InlineSize())
-        return a.CheckedAt(n);
-    return a.s_default;
 }
 
 // FUNCTION: 0x0067C010
@@ -2318,6 +2282,13 @@ int CCArea::CreateVisual(int request, int a, int b, int c, int d)
     return VfxManager::Get()->Place(reinterpret_cast<VisualEffectParams *>(request), a, b,
                                     reinterpret_cast<const Math::Vector4f *>(c),
                                     reinterpret_cast<const Math::Vector4f *>(d), 0);
+}
+
+inline unsigned int &ObjIdAt(ECBase::ECDynArray<unsigned int> &a, unsigned int n)
+{
+    if (n < a.InlineSize())
+        return a.CheckedAt(n);
+    return a.s_default;
 }
 
 // FUNCTION: 0x0067C0D0
@@ -2828,8 +2799,14 @@ bool CCArea::IsSegmentClearExceptMover(void *from, void *to, void *controller, b
     return false;
 }
 
-// FUNCTION: 0x00AD0EB0 `dynamic initializer for 'ECBase::ECDynArray<PooledVfx>::s_default''
-template <> PooledVfx ECBase::ECDynArray<PooledVfx>::s_default = PooledVfx();
+// FUNCTION: 0x0067D0F0
+void CCArea::RemoveFromCreatureTree(void *creature)
+{
+    if (creatureTree != 0)
+    {
+        RemoveCreature(static_cast<KDCreatureNode *>(creatureTree), creature);
+    }
+}
 
 // pooledVfx's element, or the area's empty element past the end (inline in the
 // exe)
@@ -2890,13 +2867,6 @@ template <> inline MinimapScaleHandler::MemberFunctionMessageHandler()
 
 // FUNCTION: 0x0067D390 std::vector<unsigned int>::size
 
-// FUNCTION: 0x0067F9E0
-void CCArea::RegisterMessageHandlers()
-{
-    CCArea *self = (CCArea *)MessageRegistry::Get();
-    self->RegisterHandler_OnMinimapScaleChangedMessage();
-}
-
 // FUNCTION: 0x0067D3B0
 void CCArea::RegisterHandler_OnMinimapScaleChangedMessage()
 {
@@ -2910,43 +2880,10 @@ void CCArea::RegisterHandler_OnMinimapScaleChangedMessage()
                                                         h);
 }
 
-// From src/Game/0x00689B20_SEffectsHolder_RunEventScript.cpp
-// FUNCTION: 0x00689B20
-void SEffectsHolder::RunEventScript(int event_id)
-{
-    ((CCArea *)((char *)this - 0xcc))->RunAreaEventScript((void *)event_id);
-}
-
 // FUNCTION: 0x0067D6D0
 void CCArea::RunAreaEventScript(void *event)
 {
     RunEventScript(static_cast<CScriptEvent *>(event), &eventScriptName);
-}
-
-// FUNCTION: 0x0067F290
-bool CCArea::LoadLayout(void *are_gff)
-{
-    int success = 0;
-    layoutName = ReadFieldCExoString(are_gff, "Layout", &success, L"");
-    if (g_clientExoApp->GetModule() != 0 && !g_clientExoApp->GetModule()->hasCampaignCif)
-    {
-        ECBase::ECString rim = layoutName + L".rim";
-        ECResMan::Manager()->LoadRim(&rim, false, 0, 0, -1, -1, -1);
-    }
-    EC::ChunkManager *layout = chunkManager_658;
-    if (layout != 0)
-    {
-        unsigned int id = CGameObject_data.Get();
-        bool loaded = layout->Load(&layoutName, id);
-        Resources res(layout->res420);
-        if (loaded)
-        {
-            LoadPathfindExport(&res);
-            LoadLevelPhysics(&res);
-        }
-        return loaded;
-    }
-    return false;
 }
 
 // FUNCTION: 0x0067D6F0
@@ -2974,16 +2911,6 @@ unsigned char CCArea::LoadPathfindExport(Resources *resource)
         }
     }
     return result;
-}
-
-static __forceinline bool LoadPathfindGrid(CCArea *self, Pathfinding::World *world, Gff4::StructReader &reader,
-                                           void *field, const ECBase::ECString &name)
-{
-    unsigned int nameId = (unsigned int)name.c_str();
-    unsigned int a = self->CGameObject_data.Get();
-    unsigned int b = self->CGameObject_data.Get();
-    const Gff4::StructReader *s = &reader.GetStructField(static_cast<Gff4::Field *>(field));
-    return world->AddAreaGrid(b, a, *reinterpret_cast<const Pathfinding::AreaGridBounds *>(s), nameId);
 }
 
 // FUNCTION: 0x0067D850
@@ -3208,6 +3135,16 @@ int CCArea::ReadWaypointList(void *areStruct, Gff4::BlockRef *saveStructPtr)
     return 1;
 }
 
+static __forceinline bool LoadPathfindGrid(CCArea *self, Pathfinding::World *world, Gff4::StructReader &reader,
+                                           void *field, const ECBase::ECString &name)
+{
+    unsigned int nameId = (unsigned int)name.c_str();
+    unsigned int a = self->CGameObject_data.Get();
+    unsigned int b = self->CGameObject_data.Get();
+    const Gff4::StructReader *s = &reader.GetStructField(static_cast<Gff4::Field *>(field));
+    return world->AddAreaGrid(b, a, *reinterpret_cast<const Pathfinding::AreaGridBounds *>(s), nameId);
+}
+
 // FUNCTION: 0x0067E0D0
 int CCArea::ReadAreaEffectList(void *areStruct, Gff4::BlockRef *saveStructPtr)
 {
@@ -3284,16 +3221,6 @@ int CCArea::ReadAreaEffectList(void *areStruct, Gff4::BlockRef *saveStructPtr)
     return 1;
 }
 
-// FUNCTION: 0x0067F5C0
-void CCArea::SetFocusObject(void *object)
-{
-    if (scene != 0)
-    {
-        scene->SetFocusObject((unsigned int)object);
-        SelectFrameBufferEffects(object);
-    }
-}
-
 // FUNCTION: 0x0067E350
 void CCArea::SelectFrameBufferEffects(void *source)
 {
@@ -3317,31 +3244,22 @@ void CCArea::SelectFrameBufferEffects(void *source)
     g_currentFrameBufferEffects = effects;
 }
 
-// From src/AI/0x0067F960_KDCreatureBranch_Set.cpp
-// FUNCTION: 0x0067F960
-void KDCreatureBranch::Set(void *param_1, void *param_2, int param_3, float param_4)
+// From src/AI/0x0067E3B0_KDCreatureBranch_KDCreatureBranch.cpp
+// FUNCTION: 0x0067E3B0
+KDCreatureBranch::KDCreatureBranch() throw()
 {
-    NodeMask8 a;
-    NodeMask8 b;
-    split = param_4;
-    left = param_1;
-    axis = param_3;
-    right = param_2;
-    GetNodeMasks(&a, param_1);
-    GetNodeMasks(&b, param_2);
-    unsigned int *p;
-    p = roomMask + 4;
-    *p = *p | a[4];
-    p = roomMask + 5;
-    *p = *p | a[5];
-    p = roomMask + 6;
-    *p = *p | a[6];
-    p = roomMask + 7;
-    *p = *p | a[7];
-    roomMask[4] |= b[4];
-    roomMask[5] |= b[5];
-    roomMask[6] |= b[6];
-    roomMask[7] |= b[7];
+    split = 0.0f;
+    left = 0;
+    right = 0;
+    axis = 0;
+    roomMask[4] = 0;
+    roomMask[5] = 0;
+    roomMask[6] = 0;
+    roomMask[7] = 0;
+    roomMask[0] = 0;
+    roomMask[1] = 0;
+    roomMask[2] = 0;
+    roomMask[3] = 0;
 }
 
 // From src/AI/0x0067E420_KDCreatureBranch_GetNodeMasks.cpp
@@ -3401,6 +3319,32 @@ void CCArea::RaiseAreaLoadSpecialEvent(CCPlayer *player, unsigned char saved)
         }
         HandleEvent(10, player->playerId, (void **)event, day, ms);
     }
+}
+
+// FUNCTION: 0x0067F290
+bool CCArea::LoadLayout(void *are_gff)
+{
+    int success = 0;
+    layoutName = ReadFieldCExoString(are_gff, "Layout", &success, L"");
+    if (g_clientExoApp->GetModule() != 0 && !g_clientExoApp->GetModule()->hasCampaignCif)
+    {
+        ECBase::ECString rim = layoutName + L".rim";
+        ECResMan::Manager()->LoadRim(&rim, false, 0, 0, -1, -1, -1);
+    }
+    EC::ChunkManager *layout = chunkManager_658;
+    if (layout != 0)
+    {
+        unsigned int id = CGameObject_data.Get();
+        bool loaded = layout->Load(&layoutName, id);
+        Resources res(layout->res420);
+        if (loaded)
+        {
+            LoadPathfindExport(&res);
+            LoadLevelPhysics(&res);
+        }
+        return loaded;
+    }
+    return false;
 }
 
 // FUNCTION: 0x0067F420
@@ -3476,6 +3420,16 @@ bool CCArea::AddWaitingObjects()
     return placeableMoved || creatureMoved;
 }
 
+// FUNCTION: 0x0067F5C0
+void CCArea::SetFocusObject(void *object)
+{
+    if (scene != 0)
+    {
+        scene->SetFocusObject((unsigned int)object);
+        SelectFrameBufferEffects(object);
+    }
+}
+
 // FUNCTION: 0x0067F5F0
 void CCArea::DestroyOwnedObjects()
 {
@@ -3539,6 +3493,51 @@ int CCArea::ResortObjectByX(CGameObject *object)
     return 1;
 }
 
+// From src/AI/0x0067F960_KDCreatureBranch_Set.cpp
+// FUNCTION: 0x0067F960
+void KDCreatureBranch::Set(void *param_1, void *param_2, int param_3, float param_4)
+{
+    NodeMask8 a;
+    NodeMask8 b;
+    split = param_4;
+    left = param_1;
+    axis = param_3;
+    right = param_2;
+    GetNodeMasks(&a, param_1);
+    GetNodeMasks(&b, param_2);
+    unsigned int *p;
+    p = roomMask + 4;
+    *p = *p | a[4];
+    p = roomMask + 5;
+    *p = *p | a[5];
+    p = roomMask + 6;
+    *p = *p | a[6];
+    p = roomMask + 7;
+    *p = *p | a[7];
+    roomMask[4] |= b[4];
+    roomMask[5] |= b[5];
+    roomMask[6] |= b[6];
+    roomMask[7] |= b[7];
+}
+
+// FUNCTION: 0x0067F9E0
+void CCArea::RegisterMessageHandlers()
+{
+    CCArea *self = (CCArea *)MessageRegistry::Get();
+    self->RegisterHandler_OnMinimapScaleChangedMessage();
+}
+
+// FUNCTION: 0x0067FAF0
+void CCArea::UnregisterEventListener(unsigned int listener_id, int event_id)
+{
+    void *pvVar1 = FindEventListenerEntry(event_id);
+    if (pvVar1 != 0)
+    {
+        event_id = listener_id;
+        ((ECBase::ECDynArray<int> *)((char *)pvVar1 + 4))->RemoveValue(event_id);
+    }
+}
+
 // Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.
 int IKDNode::vf04()
 {
@@ -3555,17 +3554,6 @@ int KDCreatureNode::vf04()
 int KDCreatureBranch::vf04()
 {
     return 1;
-}
-
-// FUNCTION: 0x0067FAF0
-void CCArea::UnregisterEventListener(unsigned int listener_id, int event_id)
-{
-    void *pvVar1 = FindEventListenerEntry(event_id);
-    if (pvVar1 != 0)
-    {
-        event_id = listener_id;
-        ((ECBase::ECDynArray<int> *)((char *)pvVar1 + 4))->RemoveValue(event_id);
-    }
 }
 
 // FUNCTION: 0x0067FB20
@@ -3602,44 +3590,6 @@ void CCArea::DestroyAllMobileObjects()
 void CCArea::RemoveFromMobileObjectList(unsigned int id)
 {
     creatures.RemoveValue(id);
-}
-
-// FUNCTION: 0x0068B050
-int CCArea::RemoveObject(unsigned int param)
-{
-    CGameObject *obj;
-    RemoveFromObjectLists(param);
-    CGameObjectArray *arr = g_clientExoApp->objectArray;
-    if (arr->GetGameObject(param, (int *)&obj) != DAT_00B59409 || obj == 0)
-        return 1;
-    CCCreature *p = obj->GetCreature();
-    if (obj->AsObject() != 0)
-    {
-        if (p == 0)
-            return 1;
-        if (p->IsDead() != 0)
-            return 1;
-    }
-    CCPlayer *player = g_clientExoApp->player;
-    if (player != 0)
-    {
-        if (player->GetControlledCreature() != 0)
-        {
-            CCCreature *c = player->GetControlledCreature();
-            if (c->CGameObject_data.Get() == param)
-            {
-                if (IsEventTypeEnabled(ScriptConst::EVENT_TYPE_EXIT) == 1)
-                {
-                    CScriptEvent *ev = new CScriptEvent();
-                    ev->type = ScriptConst::EVENT_TYPE_EXIT;
-                    ev->creator = obj->CGameObject_data.Get();
-                    g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, param, CGameObject_data.Get(), 10, ev);
-                }
-                SetCurrent(false);
-            }
-        }
-    }
-    return 1;
 }
 
 // FUNCTION: 0x0067FC10
@@ -3721,7 +3671,6 @@ template <class T> void Core::Vector::VectorReserveIfLarger(unsigned int size)
         items.reserve(size);
     }
 }
-template void Core::Vector::VectorReserveIfLarger<unsigned char>(unsigned int);
 
 // FUNCTION: 0x00680DE0
 template <> void Map<int, ECBase::ECDynArray<void *> *>::MapEraseDeleteVector(const int &key)
@@ -3743,6 +3692,8 @@ void CCArea::SetEventEnabled(int event, int enable)
     else
         disabledEvents.erase(event);
 }
+
+template void Core::Vector::VectorReserveIfLarger<unsigned char>(unsigned int);
 
 // FUNCTION: 0x00681F50
 ECBase::ECDynArray<unsigned char> CCArea::ReadSavedAreaMap(Gff4::BlockRef saved)
@@ -3864,49 +3815,6 @@ enum AreaObjectType
 };
 
 } // namespace
-
-// FUNCTION: 0x0068BF90
-int CCArea::AddObject(unsigned int id, int flag)
-{
-    CGameObject *obj;
-    CGameObjectArray *array = g_clientExoApp->objectArray;
-    unsigned int objectId = id;
-    if (array->GetGameObject(objectId, (int *)&obj) != DAT_00B59409)
-    {
-        return 0;
-    }
-    if (objectIds.VectorContains(id))
-    {
-        RemoveObject(objectId);
-    }
-    AddToObjectLists(objectId);
-    if (obj->GetCreature() != 0)
-    {
-        CCPlayer *player = g_clientExoApp->player;
-        if (player != 0 && player->GetControlledCreature() != 0)
-        {
-            CCCreature *cr = player->GetControlledCreature();
-            if (cr->CGameObject_data.Get() == objectId)
-            {
-                if (flag == 1 && IsEventTypeEnabled(ScriptConst::EVENT_TYPE_ENTER) == 1)
-                {
-                    CScriptEvent *ev = new CScriptEvent;
-                    ev->type = ScriptConst::EVENT_TYPE_ENTER;
-                    ev->creator = objectId;
-                    g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, objectId, CGameObject_data.Get(), 10, ev);
-                }
-                SetCurrent(true);
-            }
-        }
-    }
-    CRoom *r = (CRoom *)RoomAt(&obj->AsObject()->position);
-    if (r != 0)
-    {
-        obj->AsObject()->SetRoom(r);
-    }
-    return 1;
-}
-
 // FUNCTION: 0x00682450
 void CCArea::AddToObjectLists(volatile unsigned int objectId)
 {
@@ -4083,8 +3991,7 @@ namespace Math
 {
 int __cdecl IsWithinTolerance(float a, float b, float tolerance);
 
-}
-
+} // namespace Math
 // FUNCTION: 0x00683380
 int CCArea::ReadPlaceableList(unsigned int *areStruct, Gff4::BlockRef *saveStructPtr)
 {
@@ -4323,17 +4230,6 @@ int CCArea::ReadCreatureList(unsigned int *areStruct, Gff4::BlockRef *saveStruct
     }
     return 1;
 }
-
-// Folded with 0x005CB3F0 (annotated in src/Core/StringMap.cpp).
-NamedHashMap::NamedHashMap(AreaIdList *value) : Base(value)
-{
-}
-
-typedef RoomDoorMap::Tree::_Mybase RoomDoorTree;
-
-// Out-of-line in src/Core/Map.cpp (0x006889D0); explicit instantiation here keeps
-// CCArea::CCArea calling it out of line with the exact Map EH table.
-template __declspec(noinline) RoomDoorMap::Map(AreaIdList);
 
 template <class T>
 static __forceinline void WriteObjectList(Gff4::BlockRef &field, ECBase::ECDynArray<T *> &objects,
@@ -4657,15 +4553,16 @@ ECBase::ECDynArray<unsigned int> CCArea::GetNearestObjects(CCObject *source, int
     return result;
 }
 
-namespace Renderer
+// Folded with 0x005CB3F0 (annotated in src/Core/StringMap.cpp).
+NamedHashMap::NamedHashMap(AreaIdList *value) : Base(value)
 {
-extern SubmissionQueue *g_umbraSubmissionQueue;
-
 }
 
-extern Eclipse::IGraphicsInternal *g_graphics;
+typedef RoomDoorMap::Tree::_Mybase RoomDoorTree;
 
-extern Renderer::RenderContext g_viewState;
+// Out-of-line in src/Core/Map.cpp (0x006889D0); explicit instantiation here keeps
+// CCArea::CCArea calling it out of line with the exact Map EH table.
+template __declspec(noinline) RoomDoorMap::Map(AreaIdList);
 
 // From src/World/0x00684DD0_CCArea_GetNearestObjectsToLocation.cpp
 // NONMATCHING: 6 bytes differ; VC8 uses eax instead of esi as the scratch pointer for ECDynArray::s_default at +0x14a..+0x154 in the merged CCArea TU
@@ -4857,6 +4754,15 @@ bool CCArea::RaycastAllSegmentWalk(__m128 *a, __m128 *b, __m128 *outA, __m128 *o
     }
     return true;
 }
+
+namespace Renderer
+{
+extern SubmissionQueue *g_umbraSubmissionQueue;
+
+} // namespace Renderer
+extern Eclipse::IGraphicsInternal *g_graphics;
+
+extern Renderer::RenderContext g_viewState;
 
 static __forceinline float AbsoluteValue(float value)
 {
@@ -5093,7 +4999,6 @@ enum CreatureTreeNodeType
 };
 
 } // namespace
-
 // FUNCTION: 0x00685A60
 IKDNode *CCArea::AllocCreatureTreeNode(int type)
 {
@@ -5264,7 +5169,6 @@ struct ScopedPooledVfxParams : VisualEffectParams
 };
 
 } // namespace
-
 // FUNCTION: 0x00685E50
 unsigned int CCArea::PlacePooledVfx(unsigned int owner, void *position, void *orientation)
 {
@@ -5400,8 +5304,6 @@ typedef WStringMap<float> PresetWeights;
 
 template <> void ECBase::ECDynArray<ECBase::ECString>::Clear(bool);
 
-template __declspec(noinline) float &PresetWeights::Map::operator[](const ECBase::ECString &);
-
 static __forceinline bool NeedsPreset(const PresetWeights &weights, const ECBase::ECDynArray<ECBase::ECString> &presets)
 {
     if (weights.map.size() > 0)
@@ -5488,168 +5390,6 @@ void CCArea::RebuildReverbPresetList()
             weights.map.erase(name);
         }
     }
-}
-
-// FUNCTION: 0x0068AF30
-int CCArea::Update(float dt)
-{
-    GameModeController *gm = g_clientExoApp->gameModeController;
-    if (gm != 0)
-    {
-        scene->SetCutoff(gm->roofFadeValueCopy, gm->roofFadeFlag);
-        gm->roofFadeFlag = 0;
-    }
-    if (updateActive != 0)
-    {
-        CCParty *party = g_clientExoApp->GetParty();
-        if (party != 0)
-        {
-            partyRooms.Clear(false);
-            party->GatherMemberRooms(&partyRooms, 0);
-            if (partyRooms != lastPartyRooms)
-            {
-                roomsSeenDirty = 1;
-                lastPartyRooms = partyRooms;
-            }
-        }
-        if (roomsSeenDirty == 1)
-        {
-            RoomsSeen(&lastPartyRooms);
-        }
-    }
-    EclipseGame *game = EclipseGame::Get();
-    EC::ITimer *timer = game->timerB4;
-    float seconds = timer->GetDeltaSeconds();
-    if (chunkManager_658 != 0 && chunkManager_658->layoutType == 2)
-    {
-        int index = 0;
-        int count = GetRoomCount();
-        if (count > 0)
-        {
-            do
-            {
-                IRoomLayout *room = GetRoomByIndex(index);
-                if (room != 0)
-                {
-                    room->UpdateDarkness(seconds);
-                }
-                index = index + 1;
-            } while (index < (int)GetRoomCount());
-        }
-    }
-    UpdateLayout();
-    return 1;
-}
-
-// FUNCTION: 0x006886F0
-void CCArea::RoomsSeen(ECBase::ECDynArray<int> *param_1)
-{
-    static int s_roomsSeenDisabled;
-    CCArea *self = this;
-    if (self->GetRoomCount() != 0 && !s_roomsSeenDisabled)
-    {
-        self->roomsSeenDirty = 0;
-        unsigned int i = 0;
-        ECBase::ECDynArray<unsigned int> found(i);
-        if (CallVectorSize(param_1) > 0)
-        {
-            do
-            {
-                IRoomLayout *room = static_cast<IRoomLayout *>(self->GetRoomById((*param_1)[i]));
-                if (room != 0)
-                {
-                    unsigned int value = (*param_1)[i];
-                    if (found.IndexOf(value) == -1)
-                    {
-                        found.push_back(value);
-                    }
-                    ECBase::ECDynArray<unsigned int> *r = &room->visibilityList;
-                    for (unsigned int j = 0; j < r->size(); ++j)
-                    {
-                        if (self->RoomsConnectedForSight(room, (*r)[j]))
-                        {
-                            unsigned int *d = &(*r)[j];
-                            if (found.IndexOf(*d) == -1)
-                            {
-                                found.push_back(*d);
-                            }
-                        }
-                    }
-                }
-                i++;
-            } while (i < CallVectorSize(param_1));
-        }
-        unsigned int n = found.InlineSize();
-        unsigned int k = 0;
-        if (n > 0)
-        {
-            do
-            {
-                unsigned int *v = &found[k];
-                if (self->roomsViewed.IndexOf(*v) == -1)
-                {
-                    self->roomsViewed.push_back(*v);
-                }
-                k++;
-            } while (k < n);
-        }
-        EC::ChunkManager *chunks = self->chunkManager_658;
-        if (chunks != 0)
-        {
-            int idx = 0;
-            int count = chunks->GetRoomCount();
-            if (count > 0)
-            {
-                do
-                {
-                    IRoomLayout *room = chunks->GetRoomAtIndex(idx);
-                    if (room != 0)
-                    {
-                        unsigned int id = room->roomId;
-                        if (found.VectorContains(id))
-                        {
-                            room->SetSeen(1, 0);
-                            room->Show(1);
-                        }
-                        else
-                        {
-                            id = room->roomId;
-                            if (self->roomsViewed.VectorContains(id))
-                            {
-                                room->SetSeen(2, 0);
-                                room->Show(1);
-                            }
-                            else
-                            {
-                                room->SetSeen(0, 0);
-                                room->Show(0);
-                            }
-                        }
-                    }
-                    idx++;
-                    count = chunks->GetRoomCount();
-                } while (idx < count);
-            }
-        }
-    }
-}
-
-// FUNCTION: 0x00687EC0
-bool CCArea::RoomsConnectedForSight(IRoomLayout *visitor, unsigned int roomId)
-{
-    IRoomLayout *room = static_cast<IRoomLayout *>(GetRoomById(roomId));
-    if (room != 0)
-    {
-        if (reinterpret_cast<std::vector<void *> *>(&room->connectivityList)->empty())
-        {
-            if (visitor->CanSeeRoom(roomId))
-            {
-                return true;
-            }
-        }
-    }
-    visitedRoomIds.Clear(false);
-    return WalkRoomsForSight(reinterpret_cast<Room *>(visitor), reinterpret_cast<Room *>(visitor), roomId);
 }
 
 // Loads one trigger (from the save struct when gff is 0, else from the area
@@ -5756,31 +5496,7 @@ void CCArea::RebuildCreatureTree()
     }
 }
 
-extern "C" void __cdecl _invalid_parameter_noinfo();
-
-__forceinline void PositionXYZ(Vector3 &out, const Math::CollisionOutputParameter &hit)
-{
-    out.x = hit.volatilePointX;
-    out.y = hit.volatilePointY;
-    out.z = hit.volatilePointZ;
-}
-
-__forceinline unsigned int HitsSize(const ECBase::ECDynArray<Math::CollisionOutputParameter> &hits,
-                                    bool &missingStorage)
-{
-    if (hits.RawFirst())
-    {
-        missingStorage = false;
-        return (unsigned int)(hits.RawLast() - hits.RawFirst());
-    }
-    missingStorage = true;
-    return 0;
-}
-
-__forceinline void Add(__m128 *out, const __m128 *__restrict position, const __m128 *__restrict offset)
-{
-    *out = _mm_add_ps(*position, *offset);
-}
+template __declspec(noinline) float &PresetWeights::Map::operator[](const ECBase::ECString &);
 
 // From src/World/0x00686F70_CCArea_SpatialQuerySphere.cpp
 // FUNCTION: 0x00686F70
@@ -5800,8 +5516,6 @@ std::vector<CreatureTreeEntry> *CCArea::SpatialQuerySphere(int unused, Math::Sph
     }
     return &queryResult;
 }
-
-template __declspec(noinline) void Map<int, TeamMap *>::Tree::_Mybase::_Erase(Map<int, TeamMap *>::Tree::_Nodeptr);
 
 // FUNCTION: 0x00686FE0
 template <> void Map<int, TeamMap *>::DeleteValues()
@@ -5882,6 +5596,32 @@ void CCArea::CreatePoolCreatures()
     }
 }
 
+extern "C" void __cdecl _invalid_parameter_noinfo();
+
+__forceinline void PositionXYZ(Vector3 &out, const Math::CollisionOutputParameter &hit)
+{
+    out.x = hit.volatilePointX;
+    out.y = hit.volatilePointY;
+    out.z = hit.volatilePointZ;
+}
+
+__forceinline unsigned int HitsSize(const ECBase::ECDynArray<Math::CollisionOutputParameter> &hits,
+                                    bool &missingStorage)
+{
+    if (hits.RawFirst())
+    {
+        missingStorage = false;
+        return (unsigned int)(hits.RawLast() - hits.RawFirst());
+    }
+    missingStorage = true;
+    return 0;
+}
+
+__forceinline void Add(__m128 *out, const __m128 *__restrict position, const __m128 *__restrict offset)
+{
+    *out = _mm_add_ps(*position, *offset);
+}
+
 // FUNCTION: 0x00687830
 void *CCArea::CreateObject(int type, ResRef *templateRef, const Math::Vector4f *position)
 {
@@ -5919,6 +5659,8 @@ void *CCArea::CreateObject(int type, ResRef *templateRef, const Math::Vector4f *
     }
     return result;
 }
+
+template __declspec(noinline) void Map<int, TeamMap *>::Tree::_Mybase::_Erase(Map<int, TeamMap *>::Tree::_Nodeptr);
 
 // FUNCTION: 0x00687980
 void CCArea::AddObjectToTeam(CGameObject *object, int team)
@@ -5984,6 +5726,359 @@ static __forceinline void LoadTrigger(CCArea *area, CCTrigger *trigger, CResGFF 
     }
 }
 
+// FUNCTION: 0x00687AC0
+int CCArea::ReadTriggerList(void *areStruct, void *saveStructPtr)
+{
+    unsigned int id;
+    char list[20];
+    Gff4::BlockRef genericList(0, 0, 0);
+    Gff4::BlockRef structList(0, 0, 0);
+    Gff4::BlockRef empty(0, 0, 0);
+    Gff4::BlockRef *save = static_cast<Gff4::BlockRef *>(saveStructPtr);
+    if (save->block)
+    {
+        Gff4::BlockRef current;
+        genericList = *save->GetGenericListField(&current, Gff4::FieldId::SavegameAreaTriggers);
+        structList = *save->GetStructListField(&current, Gff4::FieldId::SavegameAreaTriggers);
+        Gff4::RefOut generic;
+        Gff4::BlockRef record(0, 0, 0);
+        unsigned int count = 0;
+        if (genericList.block)
+            count = genericList.GetListCount();
+        else if (structList.block)
+            count = structList.GetListCount();
+
+        unsigned int index = 0;
+        if (index < count)
+        {
+            unsigned int type = 0;
+            do
+            {
+                if (genericList.block)
+                {
+                    generic = GetGenericElem(genericList, index);
+                    if (generic.block)
+                    {
+                        Gff4::Handle resolved;
+                        Gff4::Handle *value = reinterpret_cast<Gff4::BlockRef &>(generic).ResolveStruct(&resolved);
+                        record.block = value->block;
+                        record.blockOffset = value->blockOffset;
+                        record.offset = value->typeWord.value;
+                    }
+                }
+                else
+                {
+                    Gff4::BlockRef element;
+                    record = *static_cast<Gff4::BlockRef *>(structList.GetStructListElement(&element, index));
+                }
+                current = record;
+                CCTrigger *trigger = static_cast<CCTrigger *>(
+                    CCTrigger::Create(current.GetRawDword(Gff4::FieldId::SavegameAreaTriggerType, &type)));
+                if (trigger)
+                    LoadTrigger(this, trigger, 0, 0, &record, id);
+                ++index;
+            } while (index < count);
+        }
+    }
+    else
+    {
+        unsigned int handle;
+        if (GetList(list, static_cast<unsigned int *>(areStruct), "TriggerList"))
+        {
+            for (unsigned int index = 0; index < GetListCount(list); ++index)
+            {
+                if (GetListElement(&handle, list, index) && GetStructType(&handle) == 1)
+                {
+                    int success;
+                    int type = static_cast<CResGFF *>(this)->ReadFieldINT(&handle, "Type", &success, 0);
+                    CCTrigger *trigger = static_cast<CCTrigger *>(CCTrigger::Create(type));
+                    if (trigger)
+                        LoadTrigger(this, trigger, static_cast<CResGFF *>(this), &handle, &empty, id);
+                }
+            }
+        }
+    }
+    RebuildReverbPresetList();
+    return 1;
+}
+
+// FUNCTION: 0x00687EC0
+bool CCArea::RoomsConnectedForSight(IRoomLayout *visitor, unsigned int roomId)
+{
+    IRoomLayout *room = static_cast<IRoomLayout *>(GetRoomById(roomId));
+    if (room != 0)
+    {
+        if (reinterpret_cast<std::vector<void *> *>(&room->connectivityList)->empty())
+        {
+            if (visitor->CanSeeRoom(roomId))
+            {
+                return true;
+            }
+        }
+    }
+    visitedRoomIds.Clear(false);
+    return WalkRoomsForSight(reinterpret_cast<Room *>(visitor), reinterpret_cast<Room *>(visitor), roomId);
+}
+
+// From src/World/0x00687F20_NamedHashMap_ClearAndDeleteValues.cpp
+// FUNCTION: 0x00687F20
+void NamedHashMap::ClearAndDeleteValues()
+{
+    Map::iterator it;
+    for (it = map.begin(); it != map.end(); ++it)
+    {
+        delete (*it).second;
+    }
+    map.clear();
+}
+
+// FUNCTION: 0x006880E0
+void CCArea::SetCurrent(bool current)
+{
+    if (current)
+    {
+        if (isCurrent != current)
+        {
+            CCParty *party = g_clientExoApp->GetParty();
+            if (party != 0)
+            {
+                party->inventoryFullTelemetrySent = 0;
+            }
+        }
+    }
+    isCurrent = current;
+    for (unsigned int i = 0; i < objectIds.InlineSize(); ++i)
+    {
+        CCObject *obj = g_clientExoApp->GetObjectById(ObjIdAt(objectIds, i));
+        if (obj != 0)
+        {
+            obj->RequestAILevelUpdate(current);
+        }
+    }
+    if (current)
+    {
+        if (exploredMap != 0)
+        {
+            exploredMap->MakeCurrent();
+            CCCreature *c = g_clientExoApp->GetControlledCreature();
+            if (c != 0)
+            {
+                exploredMap->MarkPosition(&c->position.x);
+            }
+        }
+        SoundManager::Get()->SetReverbPresets(&reverbPresets);
+        ApplyReverbPreset(0.0f);
+        CCParty *party = g_clientExoApp->GetParty();
+        if (party != 0)
+        {
+            party->UpdatePortraitsForArea();
+        }
+        int height;
+        ECBase::ECString *name = minimapAttribute.GetValueAddress();
+        {
+            minimapTexture = TexManager::TextureManager::Get()->Load(*name, 1, 0);
+        }
+        int width = TexManager::GetTextureWidth(*name);
+        height = TexManager::GetTextureHeight(*name);
+        mapPixelsX = minimapWidth.Get() * (float)width;
+        mapPixelsY = minimapHeight.Get() * (float)height;
+        return;
+    }
+    minimapTexture = (Graphics::Texture *)0;
+}
+
+// FUNCTION: 0x006882C0
+void CCArea::ReadFromSave(unsigned int *areStruct, Gff4::BlockRef *save)
+{
+    unsigned int elem;
+    unsigned int saveStruct;
+    struct
+    {
+        unsigned int handle;
+        char label[16];
+    } list;
+
+    ScriptVariableTable *vt = &variableTable;
+    if (vt != 0)
+    {
+        vt->ReadFromGff3(this, (unsigned int)areStruct, 1, false);
+        vt->ReadFromSave(save, 0, true);
+        unsigned int key[2] = {0, 2};
+        areaId = vt->ForScript_GetLocalInt((const ScriptVariableKey *)key);
+    }
+
+    CResGFF::GetStruct((int *)&saveStruct, areStruct, "EventScripts");
+    // Despite the .are list name "EnabledEvents", these entries populate disabledEvents
+    // and switch the listed events off.
+    CResGFF::GetList(&list, &saveStruct, "EnabledEvents");
+
+    int success;
+    for (int index = 0; index < (int)CResGFF::GetListCount(&list); ++index)
+    {
+        std::set<int> *tree = &disabledEvents;
+        CResGFF::GetListElement(&elem, &list.handle, index);
+        int eventId = CResGFF::ReadFieldINT(&elem, "EventId", &success, 0);
+        std::set<int>::iterator hint = tree->end();
+        --hint;
+        tree->insert(hint, eventId);
+    }
+
+    CResGFF::GetList(&list, &saveStruct, "EventListeners");
+    for (int idx = 0; idx < (int)CResGFF::GetListCount(&list); ++idx)
+    {
+        std::vector<EventListener *> *listeners = reinterpret_cast<std::vector<EventListener *> *>(&eventListeners);
+        CResGFF::GetListElement(&elem, &list.handle, idx);
+        EventListener *listener = new EventListener();
+        listener->ReadFromGff3(this, &elem);
+        listeners->push_back(listener);
+    }
+
+    Gff4::BlockRef *saveStructPtr = save;
+    ReadWaypointList(areStruct, saveStructPtr);
+
+    GameModeLoading *mode =
+        static_cast<GameModeLoading *>(g_clientExoApp->gameModeController->modes[ScriptConst::GM_LOADING]);
+    if (tag == mode->arrivalPoint.areaTag)
+    {
+        unsigned tagLength = mode->arrivalPoint.waypointTag.size();
+        Math::Vector4f pos;
+        Math::Vector4f orient;
+        pos.x = mode->arrivalPoint.position.x;
+        pos.y = mode->arrivalPoint.position.y;
+        pos.z = mode->arrivalPoint.position.z;
+        orient.x = mode->arrivalPoint.facing.x;
+        orient.y = mode->arrivalPoint.facing.y;
+        orient.z = mode->arrivalPoint.facing.z;
+        if (tagLength != 0)
+        {
+            int wpId = g_clientExoApp->GetModule()->GetWaypointIdByTag(&mode->arrivalPoint.waypointTag);
+            CCWayPoint *wp = static_cast<CCWayPoint *>(g_clientExoApp->GetWayPointById(wpId));
+            if (wp != 0)
+            {
+                pos.v = wp->position.v;
+                orient.v = wp->orientation.v;
+            }
+        }
+        if (!static_cast<GameModeLoadingState *>(g_clientExoApp->GetLoadingData())->loadedFromSave)
+        {
+            CCCreature *obj = g_clientExoApp->GetControlledCreature();
+            if (obj != 0)
+            {
+                obj->SetPosition(&pos, false);
+                obj->SetOrientation(&orient.v);
+            }
+        }
+        CameraControllerBase *cam = g_clientExoApp->gameModeController->cameraController;
+        cam->SetTarget(g_clientExoApp->GetControlledCreatureId());
+        cam->resetPending = 1;
+        cam->SyncZoomToScene();
+        cam->Update(65505.0f);
+        mode->cameraRig->Update(65505.0f);
+        saveStructPtr = save;
+    }
+
+    ReadPlaceableList(areStruct, saveStructPtr);
+    ReadTriggerList(areStruct, saveStructPtr);
+    ReadCreatureList(areStruct, saveStructPtr);
+    ReadSoundList(areStruct, saveStructPtr);
+    ReadStoreList(areStruct, saveStructPtr);
+    ReadAreaEffectList(areStruct, saveStructPtr);
+    SEffectsHolder::ReadFromSave(0, 0, saveStructPtr);
+}
+
+// FUNCTION: 0x006886F0
+void CCArea::RoomsSeen(ECBase::ECDynArray<int> *param_1)
+{
+    static int s_roomsSeenDisabled;
+    CCArea *self = this;
+    if (self->GetRoomCount() != 0 && !s_roomsSeenDisabled)
+    {
+        self->roomsSeenDirty = 0;
+        unsigned int i = 0;
+        ECBase::ECDynArray<unsigned int> found(i);
+        if (CallVectorSize(param_1) > 0)
+        {
+            do
+            {
+                IRoomLayout *room = static_cast<IRoomLayout *>(self->GetRoomById((*param_1)[i]));
+                if (room != 0)
+                {
+                    unsigned int value = (*param_1)[i];
+                    if (found.IndexOf(value) == -1)
+                    {
+                        found.push_back(value);
+                    }
+                    ECBase::ECDynArray<unsigned int> *r = &room->visibilityList;
+                    for (unsigned int j = 0; j < r->size(); ++j)
+                    {
+                        if (self->RoomsConnectedForSight(room, (*r)[j]))
+                        {
+                            unsigned int *d = &(*r)[j];
+                            if (found.IndexOf(*d) == -1)
+                            {
+                                found.push_back(*d);
+                            }
+                        }
+                    }
+                }
+                i++;
+            } while (i < CallVectorSize(param_1));
+        }
+        unsigned int n = found.InlineSize();
+        unsigned int k = 0;
+        if (n > 0)
+        {
+            do
+            {
+                unsigned int *v = &found[k];
+                if (self->roomsViewed.IndexOf(*v) == -1)
+                {
+                    self->roomsViewed.push_back(*v);
+                }
+                k++;
+            } while (k < n);
+        }
+        EC::ChunkManager *chunks = self->chunkManager_658;
+        if (chunks != 0)
+        {
+            int idx = 0;
+            int count = chunks->GetRoomCount();
+            if (count > 0)
+            {
+                do
+                {
+                    IRoomLayout *room = chunks->GetRoomAtIndex(idx);
+                    if (room != 0)
+                    {
+                        unsigned int id = room->roomId;
+                        if (found.VectorContains(id))
+                        {
+                            room->SetSeen(1, 0);
+                            room->Show(1);
+                        }
+                        else
+                        {
+                            id = room->roomId;
+                            if (self->roomsViewed.VectorContains(id))
+                            {
+                                room->SetSeen(2, 0);
+                                room->Show(1);
+                            }
+                            else
+                            {
+                                room->SetSeen(0, 0);
+                                room->Show(0);
+                            }
+                        }
+                    }
+                    idx++;
+                    count = chunks->GetRoomCount();
+                } while (idx < count);
+            }
+        }
+    }
+}
+
 // The original 0x00587F20 body is visible to this caller.
 inline __declspec(noinline) Math::Vector4f *Gff4::StructReader::ReadFloatVector3(Math::Vector4f *out,
                                                                                  const void *fieldRef,
@@ -6036,6 +6131,405 @@ static __forceinline SaveGame *CurrentSave()
     CClientExoApp *app = g_clientExoApp;
     SaveGame *save = app->saveGame;
     return save;
+}
+
+// FUNCTION: 0x006889D0 Map<RoomDoorKey,ECBase::ECDynArray<unsigned int> >::Map<RoomDoorKey,ECBase::ECDynArray<unsigned int> >
+
+// FUNCTION: 0x00688C70 Map<RoomDoorKey,ECBase::ECDynArray<unsigned int>>::~Map
+
+// FUNCTION: 0x00688CB0
+CCArea::CCArea(CResRef resref, int unused, unsigned id)
+    : CGameObject(4, id), CResARE(static_cast<ResRef *>(resref)), SEffectsHolder(), SmartData::SmartObject(),
+      reverbStack(0), creaturePools(0), resRefAttribute(ECBase::ECString()), nameAttribute(ECBase::ECString()),
+      minimapAttribute(ECBase::ECString()), northAttribute(0), minimapBottom(0.0f), minimapLeft(0.0f), minimapTop(0.0f),
+      minimapRight(0.0f), minimapWidth(0.0f), minimapHeight(0.0f), minimapTexture(0), triggerAndAreaOfEffectIds(0),
+      waitingPlaceables(0), waitingCreatures(0), trapIds(0), reverbTriggerIds(0), volumeTriggerIds(0),
+      soundsRegionsAtListener(0), eventListeners(0), soundObjectIds(0), reverbPresets(0), roomsViewed(0),
+      visitedRoomIds(0), treeLeavesByY(0), treeLeavesByX(0), queryResult(0), ownedObjects(0), lastPartyRooms(0),
+      partyRooms(0), staticObjectIds(0), creatures(0), objectIds(0), stages(0), pooledVfx(0),
+      doorsBetweenRooms(ECBase::ECDynArray<unsigned int>(0))
+{
+    idInfo = ::operator new(12);
+    flags = 0;
+    unk668 = 0;
+    unk664 = 0;
+    unk22C = 0;
+    unk380 = 0;
+    updateActive = 1;
+    isCurrent = 0;
+    unk384 = 0;
+    unk388 = 0;
+    unk3E8 = 0;
+    CGameObjectArray *objects = g_clientExoApp->objectArray;
+    CGameObject_data.Set(objects->AddObject(CGameObject_data.Get(), (GameObject *)this));
+    unk3F4 = 0;
+    unk230 = 0;
+    loadingFromSave = 0;
+    loadScreenId = 0;
+    importanceFilter = -1;
+    northAttribute.Set(0);
+    currentEvent = 0;
+    redirectedEvent = 0;
+    unk3F8 = 0;
+    creatureTree = 0;
+    objectTimer = new ObjectTimer;
+    sceneActive = 0;
+    exploredMap = 0;
+    areaId = 0;
+    scene = EclipseGame::Get()->CreateScene(false, false);
+    if (scene)
+    {
+        scene->SetPhysicsSimulationEnabled(true);
+        physicsTriggerReport = new CPhysicsTriggerReport;
+        Physics::IPhysicsScene *physics = (Physics::IPhysicsScene *)scene->GetPhysicsScene(0);
+        physics->SetTriggerReport((int)physicsTriggerReport);
+        ECBase::ECString text;
+        static_cast<ResRef *>(resref)->ToString(&text);
+        scene->SetName(text.c_str());
+    }
+    roomsSeenDirty = 1;
+    lastPartyRooms.ReserveIfAboveSize(4);
+    partyRooms.ReserveIfAboveSize(4);
+    frameEffects = new Renderer::FrameBufferEffects(3);
+    RegisterAreaAttribute(this, L"ResRef", &resRefAttribute);
+    RegisterAreaAttribute(this, L"Name", &nameAttribute);
+    RegisterAreaAttribute(this, L"Minimap", &minimapAttribute);
+    RegisterAreaAttribute(this, L"North", &northAttribute);
+    RegisterAreaAttribute(this, L"MinimapBottom", &minimapBottom);
+    RegisterAreaAttribute(this, L"MinimapLeft", &minimapLeft);
+    RegisterAreaAttribute(this, L"MinimapTop", &minimapTop);
+    RegisterAreaAttribute(this, L"MinimapRight", &minimapRight);
+    RegisterAreaAttribute(this, L"MinimapWidth", &minimapWidth);
+    RegisterAreaAttribute(this, L"MinimapHeight", &minimapHeight);
+    chunkManager_658 = new EC::ChunkManager;
+    flags = 0;
+    unk668 = 0;
+    unk664 = 0;
+    noRest = 0;
+    effectList = new EffectList;
+    ResetCreatureTreePools();
+    reverbTriggersNow = new ECBase::ECDynArray<unsigned int>(0);
+    reverbTriggersBefore = new ECBase::ECDynArray<unsigned int>(0);
+    unk6D4 = 0;
+    colorCurveName.Assign(L"");
+    {
+        ECBase::ECString messageName(L"OnMinimapScaleChangedMessage");
+        MessageFactoryRegistry::Get()->RegisterText<OnMinimapScaleChangedMessage>(messageName);
+    }
+}
+
+// FUNCTION: 0x006898C0
+inline Messages::ClassInfo *CCArea::GetClassInfo()
+{
+    return StaticClassInfo();
+}
+
+// FUNCTION: 0x006898D0
+inline unsigned char CCArea::GetObjectType()
+{
+    unsigned int result = objectType;
+    _ReadWriteBarrier();
+    return result;
+}
+
+// FUNCTION: 0x006898E0
+inline void *CCArea::GetObjectTimer()
+{
+    return objectTimer;
+}
+
+// FUNCTION: 0x006898F0
+inline void *CCArea::AsEffectsHolder()
+{
+    return static_cast<SEffectsHolder *>(this);
+}
+
+// Compiler-generated copy constructor (emitted via CCArea's copy constructor).
+// FUNCTION: 0x00689900 CResGFF::CResGFF
+
+// FUNCTION: 0x00689A80
+inline unsigned int CCArea::Get()
+{
+    return CGameObject_data.Get();
+}
+
+// FUNCTION: 0x00689A90
+inline EffectList *CCArea::GetEffectList()
+{
+    return effectList;
+}
+
+// FUNCTION: 0x00689AA0
+inline int SEffectsHolder::CreateVisual(int a0, int a1, int a2, int a3, int a4)
+{
+    return -1;
+}
+
+// FUNCTION: 0x00689AD0 SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>
+
+void SEffectsHolder::SEffectsHolder_SetControllerInteractionCount(unsigned char)
+{
+}
+
+// From src/Game/0x00689B20_SEffectsHolder_RunEventScript.cpp
+// FUNCTION: 0x00689B20
+void SEffectsHolder::RunEventScript(int event_id)
+{
+    ((CCArea *)((char *)this - 0xcc))->RunAreaEventScript((void *)event_id);
+}
+
+// 0x00C1CBB4 (the address library: a constructor-local static of CResGFF::CResGFF)
+const char *CResGFF::s_versionString = "V3.2";
+
+// FUNCTION: 0x00689BF0
+inline void CCArea::RegisterClass()
+{
+    if (StaticClassInfo()->id == -1)
+    {
+        SmartData::SmartObject::RegisterClass();
+        CCArea::RegisterMessageHandlers();
+    }
+}
+
+// The script bucket array takes this constructor by address.
+// FUNCTION: 0x0068A3C0 ECBase::ECDynArray<ScriptVariable>::ECDynArray
+template <>
+inline __declspec(noinline) ECBase::ECDynArray<ScriptVariable>::ECDynArray(
+    const ECBase::ECDynArray<ScriptVariable> &other)
+{
+    std::vector<ScriptVariable>::operator=(other);
+}
+
+// FUNCTION: 0x0068A480 ECBase::ECDynArray<CCArea::StageEntry>::ECDynArray
+template <>
+inline __declspec(noinline) ECBase::ECDynArray<CCArea::StageEntry>::ECDynArray(
+    const ECBase::ECDynArray<CCArea::StageEntry> &other)
+{
+    std::vector<CCArea::StageEntry>::operator=(other);
+}
+
+typedef StringMap<ECBase::ECDynArray<unsigned int> *, ECBase::ECString> PoolStringMap;
+
+// FUNCTION: 0x0068A4E0 ECBase::ECDynArray<PooledVfx>::ECDynArray
+// FUNCTION: 0x0068A540 stdext::_Hash<stdext::_Hmap_traits<ECBase::ECString,ECBase::ECDynArray<unsigned int> *> >::_Hash
+template <> __forceinline PoolStringMap::StringMap(const Map &source) : map(source)
+{
+}
+
+// the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
+bool SEffectsHolder::IsNotDeathblowing()
+{
+    return false;
+}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void SEffectsHolder::PlayAnimation(unsigned int)
+{
+}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void SEffectsHolder::SetAnimationPaused(unsigned char)
+{
+}
+
+// FUNCTION: 0x0068A5B0
+NamedHashMap::NamedHashMap(const NamedHashMap &source) : Base(source.map)
+{
+}
+
+// The underlying std::_Tree copy is out of line at 0x0068A750.
+// FUNCTION: 0x0068A750 std::_Tree<std::_Tmap_traits<RoomDoorKey,ECBase::ECDynArray<unsigned int> > >::_Tree
+
+class CCCreature;
+
+static __forceinline bool IsCurrentAreaToken(CCArea *self, const ECBase::ECString &name)
+{
+    SmartData::TokenManager *manager = SmartData::TokenManager::Get();
+    return manager->GetObject(manager->tokens.GetMemberId(const_cast<ECBase::ECString *>(&name))) ==
+           static_cast<SmartData::SmartObject *>(self);
+}
+
+static __forceinline void ClearAreaToken(const ECBase::ECString &name)
+{
+    SmartData::TokenManager *manager = SmartData::TokenManager::Get();
+    manager->ClearObject(manager->tokens.GetMemberId(const_cast<ECBase::ECString *>(&name)));
+}
+
+// FUNCTION: 0x0068A7E0
+CCArea::~CCArea()
+{
+    for (unsigned i = 0; i < PooledVfxCount(pooledVfx); ++i)
+    {
+        unsigned objectId = PooledVfxAt(pooledVfx, i)->key;
+        CCObject *obj = g_clientExoApp->GetObjectById(objectId);
+        if (obj && obj->GetCreature())
+            obj->GetCreature()->pooledVfxHandle = -1;
+        VfxManager::Get()->Remove(PooledVfxAt(pooledVfx, i)->handle, false);
+    }
+    pooledVfx.Clear(false);
+    if (IsCurrentAreaToken(this, L"Area"))
+    {
+        ClearAreaToken(L"Area");
+    }
+    DestroyContents();
+    CGameObjectArray *objects = g_clientExoApp->objectArray;
+    objects->RemoveObject(CGameObject_data.Get());
+    unsigned id = CGameObject_data.Get();
+    VfxManager::Get()->RemoveEffectsOfObject(id, false);
+    if (currentEvent)
+    {
+        delete currentEvent;
+        currentEvent = 0;
+    }
+    if (redirectedEvent)
+    {
+        delete redirectedEvent;
+        redirectedEvent = 0;
+    }
+    if (objectTimer)
+    {
+        delete objectTimer;
+        objectTimer = 0;
+    }
+    {
+        Graphics::ISceneInstance *areaScene = scene;
+        EclipseGame::Get()->DestroyScene(areaScene);
+    }
+    if (physicsTriggerReport)
+        delete physicsTriggerReport;
+    if (frameEffects)
+    {
+        SetCurrentFrameEffects(false);
+        delete frameEffects;
+        frameEffects = 0;
+        Renderer::FrameBufferEffects::ClearAreaColorCurve();
+    }
+    if (chunkManager_658)
+    {
+        delete chunkManager_658;
+        chunkManager_658 = 0;
+    }
+    RemoveAllEffectsAndDropQuiet();
+    if (effectList)
+    {
+        delete effectList;
+        effectList = 0;
+    }
+    if (exploredMap)
+    {
+        delete exploredMap;
+        exploredMap = 0;
+    }
+    creaturePools.ClearAndDeleteValues();
+    teamMaps.DeleteValues();
+    VfxManager::Get()->ReleaseListedEffects();
+    reverbPreset.Assign(L"");
+    ApplyReverbPreset(0.0f);
+    if (reverbTriggersNow)
+    {
+        delete reverbTriggersNow;
+        reverbTriggersNow = 0;
+    }
+    if (reverbTriggersBefore)
+    {
+        delete reverbTriggersBefore;
+        reverbTriggersBefore = 0;
+    }
+}
+
+// FUNCTION: 0x0068AF30
+int CCArea::Update(float dt)
+{
+    GameModeController *gm = g_clientExoApp->gameModeController;
+    if (gm != 0)
+    {
+        scene->SetCutoff(gm->roofFadeValueCopy, gm->roofFadeFlag);
+        gm->roofFadeFlag = 0;
+    }
+    if (updateActive != 0)
+    {
+        CCParty *party = g_clientExoApp->GetParty();
+        if (party != 0)
+        {
+            partyRooms.Clear(false);
+            party->GatherMemberRooms(&partyRooms, 0);
+            if (partyRooms != lastPartyRooms)
+            {
+                roomsSeenDirty = 1;
+                lastPartyRooms = partyRooms;
+            }
+        }
+        if (roomsSeenDirty == 1)
+        {
+            RoomsSeen(&lastPartyRooms);
+        }
+    }
+    EclipseGame *game = EclipseGame::Get();
+    EC::ITimer *timer = game->timerB4;
+    float seconds = timer->GetDeltaSeconds();
+    if (chunkManager_658 != 0 && chunkManager_658->layoutType == 2)
+    {
+        int index = 0;
+        int count = GetRoomCount();
+        if (count > 0)
+        {
+            do
+            {
+                IRoomLayout *room = GetRoomByIndex(index);
+                if (room != 0)
+                {
+                    room->UpdateDarkness(seconds);
+                }
+                index = index + 1;
+            } while (index < (int)GetRoomCount());
+        }
+    }
+    UpdateLayout();
+    return 1;
+}
+
+// FUNCTION: 0x0068B050
+int CCArea::RemoveObject(unsigned int param)
+{
+    CGameObject *obj;
+    RemoveFromObjectLists(param);
+    CGameObjectArray *arr = g_clientExoApp->objectArray;
+    if (arr->GetGameObject(param, (int *)&obj) != DAT_00B59409 || obj == 0)
+        return 1;
+    CCCreature *p = obj->GetCreature();
+    if (obj->AsObject() != 0)
+    {
+        if (p == 0)
+            return 1;
+        if (p->IsDead() != 0)
+            return 1;
+    }
+    CCPlayer *player = g_clientExoApp->player;
+    if (player != 0)
+    {
+        if (player->GetControlledCreature() != 0)
+        {
+            CCCreature *c = player->GetControlledCreature();
+            if (c->CGameObject_data.Get() == param)
+            {
+                if (IsEventTypeEnabled(ScriptConst::EVENT_TYPE_EXIT) == 1)
+                {
+                    CScriptEvent *ev = new CScriptEvent();
+                    ev->type = ScriptConst::EVENT_TYPE_EXIT;
+                    ev->creator = obj->CGameObject_data.Get();
+                    g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, param, CGameObject_data.Get(), 10, ev);
+                }
+                SetCurrent(false);
+            }
+        }
+    }
+    return 1;
+}
+
+// The expansion list uses the pooled-list owner cleanup.
+inline Container12::~Container12()
+{
+    reinterpret_cast<PooledList *>(this)->~PooledList();
 }
 
 // FUNCTION: 0x0068B1B0
@@ -6259,549 +6753,46 @@ int CCArea::Load()
     return 1;
 }
 
-// FUNCTION: 0x006882C0
-void CCArea::ReadFromSave(unsigned int *areStruct, Gff4::BlockRef *save)
+// FUNCTION: 0x0068BF90
+int CCArea::AddObject(unsigned int id, int flag)
 {
-    unsigned int elem;
-    unsigned int saveStruct;
-    struct
+    CGameObject *obj;
+    CGameObjectArray *array = g_clientExoApp->objectArray;
+    unsigned int objectId = id;
+    if (array->GetGameObject(objectId, (int *)&obj) != DAT_00B59409)
     {
-        unsigned int handle;
-        char label[16];
-    } list;
-
-    ScriptVariableTable *vt = &variableTable;
-    if (vt != 0)
-    {
-        vt->ReadFromGff3(this, (unsigned int)areStruct, 1, false);
-        vt->ReadFromSave(save, 0, true);
-        unsigned int key[2] = {0, 2};
-        areaId = vt->ForScript_GetLocalInt((const ScriptVariableKey *)key);
+        return 0;
     }
-
-    CResGFF::GetStruct((int *)&saveStruct, areStruct, "EventScripts");
-    // Despite the .are list name "EnabledEvents", these entries populate disabledEvents
-    // and switch the listed events off.
-    CResGFF::GetList(&list, &saveStruct, "EnabledEvents");
-
-    int success;
-    for (int index = 0; index < (int)CResGFF::GetListCount(&list); ++index)
+    if (objectIds.VectorContains(id))
     {
-        std::set<int> *tree = &disabledEvents;
-        CResGFF::GetListElement(&elem, &list.handle, index);
-        int eventId = CResGFF::ReadFieldINT(&elem, "EventId", &success, 0);
-        std::set<int>::iterator hint = tree->end();
-        --hint;
-        tree->insert(hint, eventId);
+        RemoveObject(objectId);
     }
-
-    CResGFF::GetList(&list, &saveStruct, "EventListeners");
-    for (int idx = 0; idx < (int)CResGFF::GetListCount(&list); ++idx)
+    AddToObjectLists(objectId);
+    if (obj->GetCreature() != 0)
     {
-        std::vector<EventListener *> *listeners = reinterpret_cast<std::vector<EventListener *> *>(&eventListeners);
-        CResGFF::GetListElement(&elem, &list.handle, idx);
-        EventListener *listener = new EventListener();
-        listener->ReadFromGff3(this, &elem);
-        listeners->push_back(listener);
-    }
-
-    Gff4::BlockRef *saveStructPtr = save;
-    ReadWaypointList(areStruct, saveStructPtr);
-
-    GameModeLoading *mode =
-        static_cast<GameModeLoading *>(g_clientExoApp->gameModeController->modes[ScriptConst::GM_LOADING]);
-    if (tag == mode->arrivalPoint.areaTag)
-    {
-        unsigned tagLength = mode->arrivalPoint.waypointTag.size();
-        Math::Vector4f pos;
-        Math::Vector4f orient;
-        pos.x = mode->arrivalPoint.position.x;
-        pos.y = mode->arrivalPoint.position.y;
-        pos.z = mode->arrivalPoint.position.z;
-        orient.x = mode->arrivalPoint.facing.x;
-        orient.y = mode->arrivalPoint.facing.y;
-        orient.z = mode->arrivalPoint.facing.z;
-        if (tagLength != 0)
+        CCPlayer *player = g_clientExoApp->player;
+        if (player != 0 && player->GetControlledCreature() != 0)
         {
-            int wpId = g_clientExoApp->GetModule()->GetWaypointIdByTag(&mode->arrivalPoint.waypointTag);
-            CCWayPoint *wp = static_cast<CCWayPoint *>(g_clientExoApp->GetWayPointById(wpId));
-            if (wp != 0)
+            CCCreature *cr = player->GetControlledCreature();
+            if (cr->CGameObject_data.Get() == objectId)
             {
-                pos.v = wp->position.v;
-                orient.v = wp->orientation.v;
-            }
-        }
-        if (!static_cast<GameModeLoadingState *>(g_clientExoApp->GetLoadingData())->loadedFromSave)
-        {
-            CCCreature *obj = g_clientExoApp->GetControlledCreature();
-            if (obj != 0)
-            {
-                obj->SetPosition(&pos, false);
-                obj->SetOrientation(&orient.v);
-            }
-        }
-        CameraControllerBase *cam = g_clientExoApp->gameModeController->cameraController;
-        cam->SetTarget(g_clientExoApp->GetControlledCreatureId());
-        cam->resetPending = 1;
-        cam->SyncZoomToScene();
-        cam->Update(65505.0f);
-        mode->cameraRig->Update(65505.0f);
-        saveStructPtr = save;
-    }
-
-    ReadPlaceableList(areStruct, saveStructPtr);
-    ReadTriggerList(areStruct, saveStructPtr);
-    ReadCreatureList(areStruct, saveStructPtr);
-    ReadSoundList(areStruct, saveStructPtr);
-    ReadStoreList(areStruct, saveStructPtr);
-    ReadAreaEffectList(areStruct, saveStructPtr);
-    SEffectsHolder::ReadFromSave(0, 0, saveStructPtr);
-}
-
-// FUNCTION: 0x00687AC0
-int CCArea::ReadTriggerList(void *areStruct, void *saveStructPtr)
-{
-    unsigned int id;
-    char list[20];
-    Gff4::BlockRef genericList(0, 0, 0);
-    Gff4::BlockRef structList(0, 0, 0);
-    Gff4::BlockRef empty(0, 0, 0);
-    Gff4::BlockRef *save = static_cast<Gff4::BlockRef *>(saveStructPtr);
-    if (save->block)
-    {
-        Gff4::BlockRef current;
-        genericList = *save->GetGenericListField(&current, Gff4::FieldId::SavegameAreaTriggers);
-        structList = *save->GetStructListField(&current, Gff4::FieldId::SavegameAreaTriggers);
-        Gff4::RefOut generic;
-        Gff4::BlockRef record(0, 0, 0);
-        unsigned int count = 0;
-        if (genericList.block)
-            count = genericList.GetListCount();
-        else if (structList.block)
-            count = structList.GetListCount();
-
-        unsigned int index = 0;
-        if (index < count)
-        {
-            unsigned int type = 0;
-            do
-            {
-                if (genericList.block)
+                if (flag == 1 && IsEventTypeEnabled(ScriptConst::EVENT_TYPE_ENTER) == 1)
                 {
-                    generic = GetGenericElem(genericList, index);
-                    if (generic.block)
-                    {
-                        Gff4::Handle resolved;
-                        Gff4::Handle *value = reinterpret_cast<Gff4::BlockRef &>(generic).ResolveStruct(&resolved);
-                        record.block = value->block;
-                        record.blockOffset = value->blockOffset;
-                        record.offset = value->typeWord.value;
-                    }
+                    CScriptEvent *ev = new CScriptEvent;
+                    ev->type = ScriptConst::EVENT_TYPE_ENTER;
+                    ev->creator = objectId;
+                    g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, objectId, CGameObject_data.Get(), 10, ev);
                 }
-                else
-                {
-                    Gff4::BlockRef element;
-                    record = *static_cast<Gff4::BlockRef *>(structList.GetStructListElement(&element, index));
-                }
-                current = record;
-                CCTrigger *trigger = static_cast<CCTrigger *>(
-                    CCTrigger::Create(current.GetRawDword(Gff4::FieldId::SavegameAreaTriggerType, &type)));
-                if (trigger)
-                    LoadTrigger(this, trigger, 0, 0, &record, id);
-                ++index;
-            } while (index < count);
-        }
-    }
-    else
-    {
-        unsigned int handle;
-        if (GetList(list, static_cast<unsigned int *>(areStruct), "TriggerList"))
-        {
-            for (unsigned int index = 0; index < GetListCount(list); ++index)
-            {
-                if (GetListElement(&handle, list, index) && GetStructType(&handle) == 1)
-                {
-                    int success;
-                    int type = static_cast<CResGFF *>(this)->ReadFieldINT(&handle, "Type", &success, 0);
-                    CCTrigger *trigger = static_cast<CCTrigger *>(CCTrigger::Create(type));
-                    if (trigger)
-                        LoadTrigger(this, trigger, static_cast<CResGFF *>(this), &handle, &empty, id);
-                }
+                SetCurrent(true);
             }
         }
     }
-    RebuildReverbPresetList();
+    CRoom *r = (CRoom *)RoomAt(&obj->AsObject()->position);
+    if (r != 0)
+    {
+        obj->AsObject()->SetRoom(r);
+    }
     return 1;
-}
-
-// From src/World/0x00687F20_NamedHashMap_ClearAndDeleteValues.cpp
-// FUNCTION: 0x00687F20
-void NamedHashMap::ClearAndDeleteValues()
-{
-    Map::iterator it;
-    for (it = map.begin(); it != map.end(); ++it)
-    {
-        delete (*it).second;
-    }
-    map.clear();
-}
-
-// FUNCTION: 0x006880E0
-void CCArea::SetCurrent(bool current)
-{
-    if (current)
-    {
-        if (isCurrent != current)
-        {
-            CCParty *party = g_clientExoApp->GetParty();
-            if (party != 0)
-            {
-                party->inventoryFullTelemetrySent = 0;
-            }
-        }
-    }
-    isCurrent = current;
-    for (unsigned int i = 0; i < objectIds.InlineSize(); ++i)
-    {
-        CCObject *obj = g_clientExoApp->GetObjectById(ObjIdAt(objectIds, i));
-        if (obj != 0)
-        {
-            obj->RequestAILevelUpdate(current);
-        }
-    }
-    if (current)
-    {
-        if (exploredMap != 0)
-        {
-            exploredMap->MakeCurrent();
-            CCCreature *c = g_clientExoApp->GetControlledCreature();
-            if (c != 0)
-            {
-                exploredMap->MarkPosition(&c->position.x);
-            }
-        }
-        SoundManager::Get()->SetReverbPresets(&reverbPresets);
-        ApplyReverbPreset(0.0f);
-        CCParty *party = g_clientExoApp->GetParty();
-        if (party != 0)
-        {
-            party->UpdatePortraitsForArea();
-        }
-        int height;
-        ECBase::ECString *name = minimapAttribute.GetValueAddress();
-        {
-            minimapTexture = TexManager::TextureManager::Get()->Load(*name, 1, 0);
-        }
-        int width = TexManager::GetTextureWidth(*name);
-        height = TexManager::GetTextureHeight(*name);
-        mapPixelsX = minimapWidth.Get() * (float)width;
-        mapPixelsY = minimapHeight.Get() * (float)height;
-        return;
-    }
-    minimapTexture = (Graphics::Texture *)0;
-}
-
-// FUNCTION: 0x006889D0 Map<RoomDoorKey,ECBase::ECDynArray<unsigned int> >::Map<RoomDoorKey,ECBase::ECDynArray<unsigned int> >
-
-// FUNCTION: 0x00688C70 Map<RoomDoorKey,ECBase::ECDynArray<unsigned int>>::~Map
-
-// FUNCTION: 0x00688CB0
-CCArea::CCArea(CResRef resref, int unused, unsigned id)
-    : CGameObject(4, id), CResARE(static_cast<ResRef *>(resref)), SEffectsHolder(), SmartData::SmartObject(),
-      reverbStack(0), creaturePools(0), resRefAttribute(ECBase::ECString()), nameAttribute(ECBase::ECString()),
-      minimapAttribute(ECBase::ECString()), northAttribute(0), minimapBottom(0.0f), minimapLeft(0.0f), minimapTop(0.0f),
-      minimapRight(0.0f), minimapWidth(0.0f), minimapHeight(0.0f), minimapTexture(0), triggerAndAreaOfEffectIds(0),
-      waitingPlaceables(0), waitingCreatures(0), trapIds(0), reverbTriggerIds(0), volumeTriggerIds(0),
-      soundsRegionsAtListener(0), eventListeners(0), soundObjectIds(0), reverbPresets(0), roomsViewed(0),
-      visitedRoomIds(0), treeLeavesByY(0), treeLeavesByX(0), queryResult(0), ownedObjects(0), lastPartyRooms(0),
-      partyRooms(0), staticObjectIds(0), creatures(0), objectIds(0), stages(0), pooledVfx(0),
-      doorsBetweenRooms(ECBase::ECDynArray<unsigned int>(0))
-{
-    idInfo = ::operator new(12);
-    flags = 0;
-    unk668 = 0;
-    unk664 = 0;
-    unk22C = 0;
-    unk380 = 0;
-    updateActive = 1;
-    isCurrent = 0;
-    unk384 = 0;
-    unk388 = 0;
-    unk3E8 = 0;
-    CGameObjectArray *objects = g_clientExoApp->objectArray;
-    CGameObject_data.Set(objects->AddObject(CGameObject_data.Get(), (GameObject *)this));
-    unk3F4 = 0;
-    unk230 = 0;
-    loadingFromSave = 0;
-    loadScreenId = 0;
-    importanceFilter = -1;
-    northAttribute.Set(0);
-    currentEvent = 0;
-    redirectedEvent = 0;
-    unk3F8 = 0;
-    creatureTree = 0;
-    objectTimer = new ObjectTimer;
-    sceneActive = 0;
-    exploredMap = 0;
-    areaId = 0;
-    scene = EclipseGame::Get()->CreateScene(false, false);
-    if (scene)
-    {
-        scene->SetPhysicsSimulationEnabled(true);
-        physicsTriggerReport = new CPhysicsTriggerReport;
-        Physics::IPhysicsScene *physics = (Physics::IPhysicsScene *)scene->GetPhysicsScene(0);
-        physics->SetTriggerReport((int)physicsTriggerReport);
-        ECBase::ECString text;
-        static_cast<ResRef *>(resref)->ToString(&text);
-        scene->SetName(text.c_str());
-    }
-    roomsSeenDirty = 1;
-    lastPartyRooms.ReserveIfAboveSize(4);
-    partyRooms.ReserveIfAboveSize(4);
-    frameEffects = new Renderer::FrameBufferEffects(3);
-    RegisterAreaAttribute(this, L"ResRef", &resRefAttribute);
-    RegisterAreaAttribute(this, L"Name", &nameAttribute);
-    RegisterAreaAttribute(this, L"Minimap", &minimapAttribute);
-    RegisterAreaAttribute(this, L"North", &northAttribute);
-    RegisterAreaAttribute(this, L"MinimapBottom", &minimapBottom);
-    RegisterAreaAttribute(this, L"MinimapLeft", &minimapLeft);
-    RegisterAreaAttribute(this, L"MinimapTop", &minimapTop);
-    RegisterAreaAttribute(this, L"MinimapRight", &minimapRight);
-    RegisterAreaAttribute(this, L"MinimapWidth", &minimapWidth);
-    RegisterAreaAttribute(this, L"MinimapHeight", &minimapHeight);
-    chunkManager_658 = new EC::ChunkManager;
-    flags = 0;
-    unk668 = 0;
-    unk664 = 0;
-    noRest = 0;
-    effectList = new EffectList;
-    ResetCreatureTreePools();
-    reverbTriggersNow = new ECBase::ECDynArray<unsigned int>(0);
-    reverbTriggersBefore = new ECBase::ECDynArray<unsigned int>(0);
-    unk6D4 = 0;
-    colorCurveName.Assign(L"");
-    {
-        ECBase::ECString messageName(L"OnMinimapScaleChangedMessage");
-        MessageFactoryRegistry::Get()->RegisterText<OnMinimapScaleChangedMessage>(messageName);
-    }
-}
-
-// FUNCTION: 0x006898C0
-inline Messages::ClassInfo *CCArea::GetClassInfo()
-{
-    return StaticClassInfo();
-}
-
-// FUNCTION: 0x006898D0
-inline unsigned char CCArea::GetObjectType()
-{
-    unsigned int result = objectType;
-    _ReadWriteBarrier();
-    return result;
-}
-
-// FUNCTION: 0x006898E0
-inline void *CCArea::GetObjectTimer()
-{
-    return objectTimer;
-}
-
-// FUNCTION: 0x006898F0
-inline void *CCArea::AsEffectsHolder()
-{
-    return static_cast<SEffectsHolder *>(this);
-}
-
-// Compiler-generated copy constructor (emitted via CCArea's copy constructor).
-// FUNCTION: 0x00689900 CResGFF::CResGFF
-
-// 0x00C1CBB4 (the address library: a constructor-local static of CResGFF::CResGFF)
-const char *CResGFF::s_versionString = "V3.2";
-
-// FUNCTION: 0x00689A80
-inline unsigned int CCArea::Get()
-{
-    return CGameObject_data.Get();
-}
-
-// FUNCTION: 0x00689A90
-inline EffectList *CCArea::GetEffectList()
-{
-    return effectList;
-}
-
-// FUNCTION: 0x00689AA0
-inline int SEffectsHolder::CreateVisual(int a0, int a1, int a2, int a3, int a4)
-{
-    return -1;
-}
-
-// FUNCTION: 0x00689AD0 SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>
-
-void SEffectsHolder::SEffectsHolder_SetControllerInteractionCount(unsigned char)
-{
-}
-
-// the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
-bool SEffectsHolder::IsNotDeathblowing()
-{
-    return false;
-}
-
-// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
-void SEffectsHolder::PlayAnimation(unsigned int)
-{
-}
-
-// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
-void SEffectsHolder::SetAnimationPaused(unsigned char)
-{
-}
-
-// FUNCTION: 0x00689BF0
-inline void CCArea::RegisterClass()
-{
-    if (StaticClassInfo()->id == -1)
-    {
-        SmartData::SmartObject::RegisterClass();
-        CCArea::RegisterMessageHandlers();
-    }
-}
-
-// The script bucket array takes this constructor by address.
-// FUNCTION: 0x0068A3C0 ECBase::ECDynArray<ScriptVariable>::ECDynArray
-template <>
-inline __declspec(noinline) ECBase::ECDynArray<ScriptVariable>::ECDynArray(
-    const ECBase::ECDynArray<ScriptVariable> &other)
-{
-    std::vector<ScriptVariable>::operator=(other);
-}
-
-class CCCreature;
-
-// FUNCTION: 0x0068A480 ECBase::ECDynArray<CCArea::StageEntry>::ECDynArray
-template <>
-inline __declspec(noinline) ECBase::ECDynArray<CCArea::StageEntry>::ECDynArray(
-    const ECBase::ECDynArray<CCArea::StageEntry> &other)
-{
-    std::vector<CCArea::StageEntry>::operator=(other);
-}
-
-typedef StringMap<ECBase::ECDynArray<unsigned int> *, ECBase::ECString> PoolStringMap;
-
-// FUNCTION: 0x0068A4E0 ECBase::ECDynArray<PooledVfx>::ECDynArray
-// FUNCTION: 0x0068A540 stdext::_Hash<stdext::_Hmap_traits<ECBase::ECString,ECBase::ECDynArray<unsigned int> *> >::_Hash
-template <> __forceinline PoolStringMap::StringMap(const Map &source) : map(source)
-{
-}
-
-// FUNCTION: 0x0068A5B0
-NamedHashMap::NamedHashMap(const NamedHashMap &source) : Base(source.map)
-{
-}
-
-// The expansion list uses the pooled-list owner cleanup.
-inline Container12::~Container12()
-{
-    reinterpret_cast<PooledList *>(this)->~PooledList();
-}
-
-static __forceinline bool IsCurrentAreaToken(CCArea *self, const ECBase::ECString &name)
-{
-    SmartData::TokenManager *manager = SmartData::TokenManager::Get();
-    return manager->GetObject(manager->tokens.GetMemberId(const_cast<ECBase::ECString *>(&name))) ==
-           static_cast<SmartData::SmartObject *>(self);
-}
-
-static __forceinline void ClearAreaToken(const ECBase::ECString &name)
-{
-    SmartData::TokenManager *manager = SmartData::TokenManager::Get();
-    manager->ClearObject(manager->tokens.GetMemberId(const_cast<ECBase::ECString *>(&name)));
-}
-
-// The underlying std::_Tree copy is out of line at 0x0068A750.
-// FUNCTION: 0x0068A750 std::_Tree<std::_Tmap_traits<RoomDoorKey,ECBase::ECDynArray<unsigned int> > >::_Tree
-
-// FUNCTION: 0x0068A7E0
-CCArea::~CCArea()
-{
-    for (unsigned i = 0; i < PooledVfxCount(pooledVfx); ++i)
-    {
-        unsigned objectId = PooledVfxAt(pooledVfx, i)->key;
-        CCObject *obj = g_clientExoApp->GetObjectById(objectId);
-        if (obj && obj->GetCreature())
-            obj->GetCreature()->pooledVfxHandle = -1;
-        VfxManager::Get()->Remove(PooledVfxAt(pooledVfx, i)->handle, false);
-    }
-    pooledVfx.Clear(false);
-    if (IsCurrentAreaToken(this, L"Area"))
-    {
-        ClearAreaToken(L"Area");
-    }
-    DestroyContents();
-    CGameObjectArray *objects = g_clientExoApp->objectArray;
-    objects->RemoveObject(CGameObject_data.Get());
-    unsigned id = CGameObject_data.Get();
-    VfxManager::Get()->RemoveEffectsOfObject(id, false);
-    if (currentEvent)
-    {
-        delete currentEvent;
-        currentEvent = 0;
-    }
-    if (redirectedEvent)
-    {
-        delete redirectedEvent;
-        redirectedEvent = 0;
-    }
-    if (objectTimer)
-    {
-        delete objectTimer;
-        objectTimer = 0;
-    }
-    {
-        Graphics::ISceneInstance *areaScene = scene;
-        EclipseGame::Get()->DestroyScene(areaScene);
-    }
-    if (physicsTriggerReport)
-        delete physicsTriggerReport;
-    if (frameEffects)
-    {
-        SetCurrentFrameEffects(false);
-        delete frameEffects;
-        frameEffects = 0;
-        Renderer::FrameBufferEffects::ClearAreaColorCurve();
-    }
-    if (chunkManager_658)
-    {
-        delete chunkManager_658;
-        chunkManager_658 = 0;
-    }
-    RemoveAllEffectsAndDropQuiet();
-    if (effectList)
-    {
-        delete effectList;
-        effectList = 0;
-    }
-    if (exploredMap)
-    {
-        delete exploredMap;
-        exploredMap = 0;
-    }
-    creaturePools.ClearAndDeleteValues();
-    teamMaps.DeleteValues();
-    VfxManager::Get()->ReleaseListedEffects();
-    reverbPreset.Assign(L"");
-    ApplyReverbPreset(0.0f);
-    if (reverbTriggersNow)
-    {
-        delete reverbTriggersNow;
-        reverbTriggersNow = 0;
-    }
-    if (reverbTriggersBefore)
-    {
-        delete reverbTriggersBefore;
-        reverbTriggersBefore = 0;
-    }
 }
 
 #pragma warning(pop)
@@ -6862,12 +6853,21 @@ void CCArea::RemoveVfx(int handle, int immediate)
 }
 
 // FUNCTION: 0x00AD0DB0 `dynamic initializer for 'DAT_00c34bd8''
+
 // FUNCTION: 0x00AD0DE0 `dynamic initializer for 'DAT_00c34c10''
+
 // FUNCTION: 0x00AD0E10 `dynamic initializer for 'DAT_00c34c48''
+
 // FUNCTION: 0x00AD0E40 `dynamic initializer for 'DAT_00c34c80''
+
 // FUNCTION: 0x00AD0E70 `dynamic initializer for 'DAT_00c34cb8''
+
 // FUNCTION: 0x00AD6E60 `dynamic atexit destructor for 'DAT_00c34cb8''
+
 // FUNCTION: 0x00AD6E90 `dynamic atexit destructor for 'DAT_00c34bd8''
+
 // FUNCTION: 0x00AD6EA0 `dynamic atexit destructor for 'DAT_00c34c10''
+
 // FUNCTION: 0x00AD6EB0 `dynamic atexit destructor for 'DAT_00c34c48''
+
 // FUNCTION: 0x00AD6EC0 `dynamic atexit destructor for 'DAT_00c34c80''

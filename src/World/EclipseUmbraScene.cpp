@@ -108,22 +108,6 @@ static __forceinline void SetRenderableFlags(Graphics::IRenderableNode *node, un
 // The local class's destructor, out of line: a jump into the imported Umbra::Commander::~Commander.
 // FUNCTION: 0x004662A0 NullCommander::~NullCommander
 
-// FUNCTION: 0x00466880
-void EclipseUmbraScene::BuildSceneDatabase()
-{
-    class NullCommander : public Umbra::Commander
-    {
-      public:
-        virtual void command(unsigned int)
-        {
-        }
-    } commander;
-
-    Eclipse::IGraphicsInternal *graphics = g_graphics;
-    camera->setParameters(graphics->vf40(), g_graphics->GetFrequency(), 3, 1.0f, 1.0f);
-    camera->resolveVisibility(&commander, 1, 0.0f);
-}
-
 } // namespace Renderer
 
 // FUNCTION: 0x004662D0
@@ -353,6 +337,22 @@ void EclipseUmbraScene::ReleaseUmbraBinding(UmbraBinding *binding)
             binding->ref4 = 0;
         }
     }
+}
+
+// FUNCTION: 0x00466880
+void EclipseUmbraScene::BuildSceneDatabase()
+{
+    class NullCommander : public Umbra::Commander
+    {
+      public:
+        virtual void command(unsigned int)
+        {
+        }
+    } commander;
+
+    Eclipse::IGraphicsInternal *graphics = g_graphics;
+    camera->setParameters(graphics->vf40(), g_graphics->GetFrequency(), 3, 1.0f, 1.0f);
+    camera->resolveVisibility(&commander, 1, 0.0f);
 }
 
 // FUNCTION: 0x00466930

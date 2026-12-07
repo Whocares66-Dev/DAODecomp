@@ -196,6 +196,14 @@ template <> std::basic_string<wchar_t, std::char_traits<wchar_t>, std::allocator
 // External linkage keeps the non-COMDAT .rdata constant intact as in DAOrigins.exe.
 extern const float kChunkTileFadeDistanceSq = 2500.0f; // 0x00AFFE88
 
+namespace EC
+{
+// FUNCTION: 0x0054E770
+ModelPlacementOverrides::ModelPlacementOverrides(Math::VectorUA4f v) : parameters(), value(&v)
+{
+}
+} // namespace EC
+
 // FUNCTION: 0x005CBC20
 float EC::TileFade::Begin()
 {
@@ -1414,11 +1422,6 @@ void EC::CExteriorChunk::LoadRml(ChunkManager *parent)
 
 namespace EC
 {
-// FUNCTION: 0x0054E770
-ModelPlacementOverrides::ModelPlacementOverrides(Math::VectorUA4f v) : parameters(), value(&v)
-{
-}
-
 // FUNCTION: 0x005CED70
 ModelPlacementOverrides::ModelPlacementOverrides(const ModelPlacementOverrides &other) : parameters(other.parameters)
 {
@@ -1703,4 +1706,11 @@ bool EC::CExteriorChunk::CanSeeRoom(int)
 
 void EC::CExteriorChunk::SetSeen(int, int)
 {
+}
+
+// Folded with Stub::ReturnTrue_8 at 0x00821560.
+// FUNCTION: 0x00821560
+bool EC::CExteriorChunk::LoadRml(const CResRef &, void *)
+{
+    return true;
 }

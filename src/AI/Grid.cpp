@@ -457,6 +457,19 @@ Pathfinding::MapAbstraction::~MapAbstraction() throw()
 #define SuperBlockCells() (blockSize + blockSize)
 #undef SuperBlockCells
 
+// From src/AI/0x00A497C0_Pathfinding_Grid_SetAbstraction.cpp
+// FUNCTION: 0x00A497C0
+void Pathfinding::Grid::SetAbstraction(void *mapAbstraction)
+{
+    MapAbstraction *old = this->abstraction;
+    if (old != 0)
+    {
+        delete old;
+        this->abstraction = 0;
+    }
+    this->abstraction = (MapAbstraction *)mapAbstraction;
+}
+
 // From src/AI/0x00A49800_Pathfinding_Grid_Grid.cpp
 // FUNCTION: 0x00A49800
 Pathfinding::Grid::~Grid()
@@ -495,19 +508,6 @@ Pathfinding::Grid::~Grid()
         delete p;
         abstraction = 0;
     }
-}
-
-// From src/AI/0x00A497C0_Pathfinding_Grid_SetAbstraction.cpp
-// FUNCTION: 0x00A497C0
-void Pathfinding::Grid::SetAbstraction(void *mapAbstraction)
-{
-    MapAbstraction *old = this->abstraction;
-    if (old != 0)
-    {
-        delete old;
-        this->abstraction = 0;
-    }
-    this->abstraction = (MapAbstraction *)mapAbstraction;
 }
 
 extern Eclipse::IGraphicsInternal *g_graphics;

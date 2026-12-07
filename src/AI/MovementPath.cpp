@@ -67,25 +67,6 @@ MovementParameters::~MovementParameters()
     }
 }
 
-// From src/AI/0x00A62890_MovementPath_Reset.cpp
-// FUNCTION: 0x00A62890
-void MovementPath::Reset()
-{
-    inTheWayState = 0;
-    inTheWayTimerMs = 0;
-    startsAwayFromMover = false;
-    found = false;
-    targetId = 0;
-    if (path != 0)
-    {
-        delete path;
-        path = 0;
-    }
-    path = new Pathfinding::Path();
-    ClearLocation(goalPosition, goalDirection, goalAreaId);
-    ClearLocation(startPosition, startFacing, startAreaId);
-}
-
 // From src/AI/0x00A625B0_MovementPath_Free.cpp
 // FUNCTION: 0x00A625B0
 void MovementPath::Free()
@@ -244,6 +225,25 @@ MovementParameters::MovementParameters()
 MovementPath::~MovementPath()
 {
     Free();
+}
+
+// From src/AI/0x00A62890_MovementPath_Reset.cpp
+// FUNCTION: 0x00A62890
+void MovementPath::Reset()
+{
+    inTheWayState = 0;
+    inTheWayTimerMs = 0;
+    startsAwayFromMover = false;
+    found = false;
+    targetId = 0;
+    if (path != 0)
+    {
+        delete path;
+        path = 0;
+    }
+    path = new Pathfinding::Path();
+    ClearLocation(goalPosition, goalDirection, goalAreaId);
+    ClearLocation(startPosition, startFacing, startAreaId);
 }
 
 // From src/AI/0x00A62960_MovementPath_Cancel.cpp
