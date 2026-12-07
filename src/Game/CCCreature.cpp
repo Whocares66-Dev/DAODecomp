@@ -14781,7 +14781,7 @@ int CCCreature::RebuildAppearanceFromEquipment()
 }
 
 // FUNCTION: 0x006C1E00
-int CCCreature::LoadAppearance(int a, int b, int c, int d)
+int CCCreature::LoadAppearance(CAppearance *a, int b, int c, int d)
 {
     union {
         int i;
@@ -14790,7 +14790,7 @@ int CCCreature::LoadAppearance(int a, int b, int c, int d)
     fb.i = b;
     fc.i = c;
     fd.i = d;
-    SetAppearance(reinterpret_cast<CAppearance *>(a), fb.flag, fc.flag, fd.flag);
+    SetAppearance(a, fb.flag, fc.flag, fd.flag);
     return 1;
 }
 
@@ -14863,7 +14863,7 @@ void CCCreature::OnCreated(int gffStruct)
     int attr = CGameObject_data.Get();
     g_clientExoApp->GetModule()->SetNamedSlot(&tagText, attr);
     CAppearance *ap = appearance;
-    LoadAppearance((int)ap, (int)gffStruct, 0, 1);
+    LoadAppearance(ap, (int)gffStruct, 0, 1);
     int id = g_clientExoApp->GetControlledCreatureId();
     if (!IsHostileTo(id))
     {

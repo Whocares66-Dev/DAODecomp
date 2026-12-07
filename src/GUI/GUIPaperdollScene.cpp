@@ -1997,7 +1997,7 @@ void GUI::GUIPaperdoll::RefreshPaperCreature(CAppearance *appearance)
 
     paperCreature.Get()->SetUnavailableLevels(0xE);
     paperCreature.Get()->SetModelLodLevel(0);
-    paperCreature.Get()->LoadAppearance(reinterpret_cast<int>(appearance), false, false, true);
+    paperCreature.Get()->LoadAppearance(appearance, false, false, true);
 
     GraphicsStructures::Object *model = static_cast<GraphicsStructures::Object *>(
         paperCreature.Get()->CCObject::GetCurrentModel());
@@ -3492,7 +3492,7 @@ void GUI::GUIPaperdoll::CommandCreateCreature::Execute()
             appearance.morphRef = *(const Multithreading::SynchSafePointer<void> *)&s_pendingHeadMorph;
             s_pendingHeadMorph = 0;
         }
-        pendingCreature->LoadAppearance((int)&appearance, 1, 0, 1);
+        pendingCreature->LoadAppearance(&appearance, 1, 0, 1);
         busy = true;
     }
 }

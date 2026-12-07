@@ -464,7 +464,7 @@ void PortraitRenderer::RefreshClone(CAppearance *appearance)
         creature.scriptVariables.ForScript_SetLocalInt(&key, 1, 1, true);
         unsigned char saved = TexManager::TextureManager::Get()->field_0xa8;
         TexManager::TextureManager::Get()->field_0xa8 = 0;
-        creature.LoadAppearance(reinterpret_cast<int>(&local), 0, 0, 1);
+        creature.LoadAppearance(&local, 0, 0, 1);
         TexManager::TextureManager::Get()->field_0xa8 = saved;
         SetModelGoreThreshold(static_cast<AnimBaseWield *>(creature.GetAnimation()), 0.0f);
         creature.ResetFade();
