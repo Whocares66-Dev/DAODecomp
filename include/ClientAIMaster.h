@@ -15,7 +15,7 @@ class ClientAIMaster
   public:
     int AddEventDeltaTime(int days, int ms, int caller, int target, int kind,
                           void *state);                  // 0x0064A230
-    int AddObject(void *object);                         // 0x00649BE0
+    int AddObject(CGameObject *object);                         // 0x00649BE0
     void AppendCommaText(const ECBase::ECString &text);  // 0x006D3970
     ClientAIMaster();                                    // 0x00649B30
     void DiscardDelayedPayload(int kind, void *payload); // 0x00649990
