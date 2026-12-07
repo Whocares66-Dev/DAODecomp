@@ -1,4 +1,5 @@
 #pragma once
+namespace FMOD { class Event; }
 #include <stddef.h>
 #include "RootMotion.h"
 #include "Math/Vector4f.h"
@@ -58,7 +59,7 @@ class AnimBase
     bool SetAnimationTimeById(int animId, float time);           // 0x00A5C980
     ClipEventsEntry *FindNodeByAnimationId(unsigned int animId); // 0x00A5E500
     int GetNodeLengthById(unsigned int animId);                  // 0x00A5F7A0
-    int GetNodeLengthByName(ECBase::ECString *name);                         // 0x00A5EE50
+    int GetNodeLengthByName(const ECBase::ECString *name);                         // 0x00A5EE50
     bool CacheClipEvents(Map<int, ClipEventsEntry *> *cache, const ECBase::ECString &clip,
                          unsigned int hash); // 0x00A60150
     bool CacheClipGad(Map<int, AnimClip *> *cache, const ECBase::ECString &clip,
@@ -107,7 +108,7 @@ class AnimBase
     bool IsVoiceFinished();                       // 0x00A5D440
     bool IsVoicePlaying();                        // 0x00A5C9E0
     void KeepClipEventHandle(const ECBase::ECString &clipName,
-                             void *handle); // 0x00A60260
+                             FMOD::Event *handle); // 0x00A60260
     static bool LoadAppearanceModels(AnimBase *animBase, ECBase::ECDynArray<ECBase::ECString> *nameList, int mask, int unused,
                                      CAppearance *appearance); // 0x006A1180
     // 0x006A1180 as BuildAppearanceModel 0x006C0DE0 calls it: its bool argument is pushed without
@@ -129,9 +130,9 @@ class AnimBase
     void ReleaseClipAttachments(const ECBase::ECString &clip); // 0x00A603C0
     void ReleaseTransitionMap();                               // 0x00A5CA00
     void SetAnimationPaused(unsigned char paused);             // 0x00A5D820
-    void SetCurrentAnimation(int animId, float speed, float blend, float startOffset, ECBase::ECString *name, ECBase::ECString *treeName,
+    void SetCurrentAnimation(int animId, float speed, float blend, float startOffset, const ECBase::ECString *name, const ECBase::ECString *treeName,
                              bool startRootMotion); // 0x00A5FCC0
-    void SetCurrentAnimationByName(ECBase::ECString *name, float speed, float blend, float startOffset, ECBase::ECString *treeName,
+    void SetCurrentAnimationByName(const ECBase::ECString *name, float speed, float blend, float startOffset, const ECBase::ECString *treeName,
                                    bool startRootMotion);   // 0x00A60220
     bool SetMeshes28(Graphics::IBaseObject *model, int value);               // 0x00A61500
     void SetNextAnimationIfNotLooping(unsigned int animId); // 0x00A5F480
@@ -190,7 +191,7 @@ class AnimBase
     virtual bool SetWeight(ECBase::ECString *name, float weight, float blend, ECBase::ECString *treeName);
     virtual bool AddTree(const ECBase::ECString &tree, unsigned int flags);
     virtual bool AddTreeResource(Multithreading::SynchSafePointer<int> treeRef);
-    virtual bool RemoveTree(ECBase::ECString *tree, unsigned int flags);
+    virtual bool RemoveTree(const ECBase::ECString *tree, unsigned int flags);
     virtual bool RemoveAllTrees();
     virtual void RequestModelLod(int lod, bool keep, bool async);
     virtual bool ResetGore();
@@ -215,7 +216,7 @@ class AnimBase
                                                     // RootMotion::RootMotion 0x00A65B70)
     AnimTbi *transitionMap;                         // +0xF0
     Multithreading::Mutex mutex;                    // +0xF4
-    std::multimap<ECBase::ECString, void *> clipSoundHandles; // +0x114
+    std::multimap<ECBase::ECString, FMOD::Event *> clipSoundHandles; // +0x114
     ECBase::ECString currentAnimName;                         // +0x120
     int currentAnimId;                                        // +0x13C
     int nextAnimId;                                           // +0x140

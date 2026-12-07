@@ -140,7 +140,7 @@ class Object : public Graphics::IAnimatable,
     virtual void RemoveAllAnimationTrees();                 // slot 24, 0x0054D4A0
     virtual void UpdatePhase(double t, unsigned int phase); // slot 25, 0x00546B90
     virtual GraphicsStructures::ObjectNode *slot26();                                 // slot 26, 0x0052AE60 (rootNode)
-    virtual float GetClipLength(ECBase::ECString *name,
+    virtual float GetClipLength(const ECBase::ECString *name,
                                 const ECBase::ECString *param); // slot 27, 0x00547210
     virtual bool IsAnimationNodeAdditive(const ECBase::ECString *clipName,
                                          const ECBase::ECString *treeName); // slot 28, 0x005472E0
