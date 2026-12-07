@@ -94,7 +94,7 @@ ECBase::ECDynArray<long> g_floatyBatchUpdateOffscreenYs(0);
 // FUNCTION: 0x00764500
 bool Vector3::NotEquals3(void *other)
 {
-    Vector3 *o = other;
+    Vector3 *o = static_cast<Vector3 *>(other);
     int eq;
     if (x == o->x && y == o->y && z == o->z)
         eq = 1;
