@@ -72,7 +72,7 @@ void PooledListNodePool::FreeNode(void **node)
     if (idx >= unk20)
         return;
     PooledListNode *n = (PooledListNode *)*node;
-    n->owner = 0;
+    n->value = 0;
     --unk20;
     freeList[idx] = freeList[unk20];
     freeList[unk20] = static_cast<PooledListNode *>(*node);
@@ -251,9 +251,9 @@ void *PooledListNodePool::AllocateNode()
     PooledListNode *p = AllocateSlot();
     if (p != 0)
     {
-        p->owner = 0;
-        p->second = 0;
-        p->first = 0;
+        p->value = 0;
+        p->next = 0;
+        p->prev = 0;
     }
     return p;
 }
