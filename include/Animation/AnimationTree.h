@@ -27,11 +27,11 @@
 #include "ECBase/ECHashMap.h"
 #include <hash_map>
 namespace Gff4 { class StructReader; }
-namespace Animation { class ModelAnimationTree; }
 
 namespace Animation
 {
 class ModelAnimation;
+class ModelAnimationTree;
 
 #pragma vtordisp(off)
 class AnimationTree : public Multithreading::SynchSafePointerList<AnimationTree>
@@ -68,7 +68,7 @@ class AnimationTree : public Multithreading::SynchSafePointerList<AnimationTree>
 
     AnimationTree(Gff4::StructReader *gff, const Resources &resources); // 0x00813300
     AnimationTree(Gff4::StructReader *gff, void *buffer);               // 0x008133E0
-    virtual Animation::ModelAnimationTree *CreateInstance();                       // 0x00813510
+    virtual ModelAnimationTree *CreateInstance();                       // 0x00813510
     virtual void GetMemoryFootprint(unsigned int *bytes,
                                     unsigned int *other);                   // 0x00812030
     virtual ~AnimationTree();                                               // 0x00813030

@@ -217,7 +217,7 @@ extern Graphics::RenderStream *g_primitiveSphereIndexBuffer;
 
 extern Graphics::RenderStream *g_primitiveBoxIndexBuffer;
 
-extern ECFileAccess::ImageTextInfo * g_primitiveDebugScene;
+extern int g_primitiveDebugScene;
 
 extern bool g_primitiveMaterialText;
 

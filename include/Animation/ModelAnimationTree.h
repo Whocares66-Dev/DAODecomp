@@ -13,6 +13,10 @@ namespace Math
 class Vector4f;
 }
 
+namespace GraphicsStructures
+{
+class Object;
+}
 namespace Animation
 {
 

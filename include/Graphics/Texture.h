@@ -15,7 +15,7 @@ class Texture : public Multithreading::SynchSafePointerList<Texture>, public IMe
     Texture();
     virtual ~Texture();
     virtual void GetMemoryFootprint(int *first, int *second);
-    virtual void CollectResourceFootprint(ECFileAccess::ImageTextInfo * arg);
+    virtual void CollectResourceFootprint(int arg);
     int GetType();
     void BindToStage(int stage, Graphics::GraphicsDriver *driver);
     void LockMutex();
