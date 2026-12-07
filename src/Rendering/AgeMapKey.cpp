@@ -45,7 +45,6 @@ namespace GraphicsStructures
 {
 // Called out of line here; the bodies live in the units that emit them.
 template <> Array<Vector3>::~Array() throw();
-template <> Array<Vector3f>::~Array() throw();
 template <> void Array<Vector3f>::SetCapacity(unsigned int n);
 template <> void Array<Vector3f>::SetSize(unsigned int n);
 template <> Array<Math::Vector4f>::Array(unsigned int initialCapacity);
