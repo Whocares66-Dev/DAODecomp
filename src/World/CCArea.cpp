@@ -664,20 +664,6 @@ template <class P> static __forceinline void SortCreatureNodes(ECBase::ECDynArra
 
 Messages::ClassInfo CCArea::s_classInfo = {-1, 0};
 
-class KDEntrySub
-{
-  public:
-    char pad0[0x278];
-    NodeMask8 mask;
-};
-
-class KDEntry
-{
-  public:
-    char pad0[0x41c];
-    KDEntrySub *sub;
-};
-
 #pragma intrinsic(_ReadWriteBarrier)
 #include "EffectMatcherVector.h"
 #include "EffectsManager.h"
@@ -3153,13 +3139,13 @@ NodeMask8 *KDCreatureBranch::GetNodeMasks(NodeMask8 *out, void *node)
     }
     unsigned int entryBuf[2];
     ((KDCreatureNode *)node)->GetEntry(entryBuf);
-    KDEntry *entry = (KDEntry *)entryBuf[0];
+    CCObject *entry = (CCObject *)entryBuf[0];
     NodeMask8 tmp;
     memset(&tmp, 0, 32);
     memset(&tmp, 0, 16);
-    if (entry->sub != 0)
+    if (entry->room != 0)
     {
-        tmp = entry->sub->mask;
+        tmp = *(NodeMask8 *)&entry->room->masks;
     }
     *out = tmp;
     return out;
