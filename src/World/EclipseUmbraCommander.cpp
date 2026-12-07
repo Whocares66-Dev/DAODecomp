@@ -66,15 +66,6 @@ template <class T> template <class Pred> void ECBase::ECDynArray<T>::Sort(const 
 // FUNCTION: 0x00AD54E0 `dynamic atexit destructor for 'g_viewState''
 Renderer::RenderContext g_viewState;
 
-namespace Renderer
-{
-__declspec(align(16)) struct Vec4
-{
-    float x, y, z, w;
-};
-
-} // namespace Renderer
-
 __declspec(align(16)) struct DistanceVec4
 {
     float x, y, z, w;
@@ -181,9 +172,9 @@ void __cdecl ResolveUmbraDepthPassIds(bool flag);
 // FUNCTION: 0x0045B0F0
 bool NodePositionDistanceLess::operator()(Graphics::IRenderableNode *a, Graphics::IRenderableNode *b)
 {
-    Vec4 pb;
-    Vec4 ref;
-    Vec4 pa;
+    Math::Vector4f pb;
+    Math::Vector4f ref;
+    Math::Vector4f pa;
     ref.x = x;
     ref.y = y;
     ref.z = z;

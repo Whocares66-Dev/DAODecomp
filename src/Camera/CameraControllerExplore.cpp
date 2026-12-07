@@ -267,22 +267,18 @@ void Camera::VectorEase::Start(const __m128 *from, const __m128 *to, float secon
 // FUNCTION: 0x0076EE60
 void *Math::SineEase::EaseVector(void *out, void *from, void *to, float t)
 {
-    __declspec(align(16)) struct Vec4
-    {
-        float x, y, z, w;
-    };
-    float arg = t * 3.1415927410125732 - 1.5707963705062866;
+        float arg = t * 3.1415927410125732 - 1.5707963705062866;
     float s = static_cast<float>(sin(static_cast<double>(arg)));
     float f = (float)((s + 1.0) * 0.5);
     __m128 fr = _mm_load_ps((float *)from);
     __m128 d = _mm_sub_ps(_mm_load_ps((float *)to), fr);
-    Vec4 dv;
+    Math::Vector4f dv;
     _mm_store_ps(&dv.x, d);
-    Vec4 v;
+    Math::Vector4f v;
     v.x = dv.x * f;
     v.y = dv.y * f;
     v.z = dv.z * f;
-    __m128 r = _mm_add_ps(_mm_load_ps((float *)from), *(__m128 *)&v.x);
+    __m128 r = _mm_add_ps(_mm_load_ps((float *)from), v.v);
     _mm_store_ps((float *)out, r);
     return out;
 }
