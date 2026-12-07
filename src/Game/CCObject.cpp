@@ -3209,17 +3209,6 @@ Graphics::MaterialPass *Graphics::MaterialPassTemp::GetPass()
 // FUNCTION: 0x0069A100 CCObject::GetModelObject
 
 // From src/Game/0x0069A7A0_CCObject_ApplyShownInRoomFlag.cpp
-static __forceinline Graphics::IBaseObject *AsBaseObject(GraphicsStructures::Object *obj)
-{
-    return reinterpret_cast<Graphics::IBaseObject *>(obj);
-}
-
-// The model lists hold each model's IBaseObject pointer under the Object* element type.
-static __forceinline GraphicsStructures::Object *AsModelListEntry(Graphics::IBaseObject *model)
-{
-    return reinterpret_cast<GraphicsStructures::Object *>(model);
-}
-
 // FUNCTION: 0x0069A110 CCObject::SetMouseOver
 
 // FUNCTION: 0x0069A130 CCObject::RunEventScript
@@ -3395,7 +3384,7 @@ void CCObject::QueueOnceAnimationRequest(unsigned int animId, int durationMs, fl
 void CCObject::ApplyShownInRoomFlag()
 {
     bool shown = GetShownInRoom();
-    ECBase::ECDynArray<GraphicsStructures::Object *> models(0);
+    ECBase::ECDynArray<Graphics::IBaseObject *> models(0);
     AppendModelObjects(&models);
     ECBase::ECDynArray<CCVisualEffect *> effects(0);
     unsigned int objectId = CGameObject_data.Get();
@@ -3409,7 +3398,8 @@ void CCObject::ApplyShownInRoomFlag()
             AnimBase *anim = holder->GetAnimation();
             if (anim != 0)
             {
-                models.push_back(AsModelListEntry(anim->modelLods->currentModel));
+                Graphics::IBaseObject *current = anim->modelLods->currentModel;
+                models.push_back(current);
             }
         }
     }
@@ -3419,11 +3409,11 @@ void CCObject::ApplyShownInRoomFlag()
         {
             if (shown)
             {
-                AsBaseObject(models[i])->SetFlagBits(1);
+                models[i]->SetFlagBits(1);
             }
             else
             {
-                AsBaseObject(models[i])->ClearFlagBits(1);
+                models[i]->ClearFlagBits(1);
             }
         }
     }
@@ -3431,11 +3421,11 @@ void CCObject::ApplyShownInRoomFlag()
 
 // From src/Game/0x0069A920_CCObject_AppendModelObjects.cpp
 // FUNCTION: 0x0069A920
-void CCObject::AppendModelObjects(std::vector<GraphicsStructures::Object *> *outVector)
+void CCObject::AppendModelObjects(std::vector<Graphics::IBaseObject *> *outVector)
 {
     if (CCObject::GetCurrentModel())
     {
-        GraphicsStructures::Object *model = AsModelListEntry(CCObject::GetCurrentModel());
+        Graphics::IBaseObject *model = CCObject::GetCurrentModel();
         outVector->push_back(model);
     }
 }
