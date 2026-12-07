@@ -14,7 +14,7 @@ bool __cdecl TGA::IsRLETrueColor(void *header)
 }
 
 // FUNCTION: 0x0084C0F0
-void *__cdecl TGA::DecodeUncompressed(const unsigned char *pixels, const TGAHdr *header, const TGAFmt *format)
+void *__cdecl TGA::DecodeUncompressed(const void *pixels, const TGAHdr *header, const TGAFmt *format)
 {
     unsigned row, col, srow, w, ht, srcBpp, dstBpp;
     unsigned char *d;
@@ -36,7 +36,7 @@ void *__cdecl TGA::DecodeUncompressed(const unsigned char *pixels, const TGAHdr 
     for (row = 0; row < ht; ++row)
     {
         srow = flip ? (ht - row - 1) : row;
-        s = pixels + w * srow * srcBpp;
+        s = (const unsigned char *)pixels + w * srow * srcBpp;
         for (col = 0; col < header->width; ++col)
         {
             memcpy(d, s, srcBpp);
@@ -52,9 +52,9 @@ void *__cdecl TGA::DecodeUncompressed(const unsigned char *pixels, const TGAHdr 
 }
 
 // FUNCTION: 0x0084C220
-void *__cdecl TGA::DecodeRLE(unsigned char *pixels, void *header, void *format)
+void *__cdecl TGA::DecodeRLE(void *pixels, void *header, void *format)
 {
-    const unsigned char *src = pixels;
+    const unsigned char *src = (const unsigned char *)pixels;
     const TGAHdr *h = (const TGAHdr *)header;
     const TGAFmt *f = (const TGAFmt *)format;
     unsigned size = (unsigned)h->height * (unsigned)h->width * (unsigned)f->dstBpp;
@@ -199,12 +199,12 @@ __declspec(noinline) bool TexManager::FillTGADataOp::Execute()
     }
     Graphics::LockedRect lr;
     RECT rect;
-    rect.bottom = this->header[7];
+    rect.bottom = ((unsigned short *)this->header)[7];
     rect.top = 0;
     rect.left = 0;
-    rect.right = this->header[6];
+    rect.right = ((unsigned short *)this->header)[6];
     this->texture->LockLevel(0, &rect, &lr, 0);
-    unsigned size = (unsigned)this->header[7] * (unsigned)this->header[6] *
+    unsigned size = (unsigned)((unsigned short *)this->header)[7] * (unsigned)((unsigned short *)this->header)[6] *
                     *(unsigned *)((char *)this->format + 4);
     memcpy(lr.bits, pvVar2, size);
     this->texture->UnlockLevel(0);
@@ -218,7 +218,7 @@ TexManager::FillTGADataOp *MakeFillTGADataOp()
 }
 
 // FUNCTION: 0x0084C590
-Graphics::Texture2D *TexManager::CreateTextureFromTGA(unsigned short *tgaHeader, Graphics::GraphicsDriver *device)
+Graphics::Texture2D *TexManager::CreateTextureFromTGA(void *tgaHeader, Graphics::GraphicsDriver *device)
 {
     const TGAFmt *info = static_cast<const TGAFmt *>(TGA::GetFormatInfo(tgaHeader));
     if (info == 0)

@@ -3,6 +3,7 @@ namespace Graphics { class GraphicsDriver; }
 namespace Graphics
 {
 class MemoryFootprintTally;
+class GraphicsDriver;
 }
 #include "Graphics/IMemoryFootprint.h"
 #include "Math/Vector4f.h"

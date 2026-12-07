@@ -1425,7 +1425,7 @@ CInstancePhysicsNode::CInstancePhysicsNode(Physics::ISimulatable *owner, const M
 
 // From src/Physics/0x0052D670_CInstancePhysicsNode_GetWorldMatrix.cpp
 // FUNCTION: 0x0052D670
-void CInstancePhysicsNode::GetWorldMatrix(float *outMatrix)
+void CInstancePhysicsNode::GetWorldMatrix(void *outMatrix)
 {
     __m128 *out = (__m128 *)outMatrix;
     out[0] = worldRows[0];
