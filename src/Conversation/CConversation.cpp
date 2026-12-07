@@ -1219,7 +1219,7 @@ bool Conversation::IsLineAvailable(unsigned int line)
 
 // FUNCTION: 0x007F0E80 ECBase::ECDynArray<Conversation::Participant>::RemoveAt
 template <>
-inline __declspec(noinline) void ECBase::ECDynArray<Conversation::Participant>::RemoveAt(unsigned int index);
+inline void ECBase::ECDynArray<Conversation::Participant>::RemoveAt(unsigned int index);
 
 // From src/Conversation/0x007F0F50_Conversation_Conversation.cpp
 // FUNCTION: 0x007F0F50
@@ -1383,7 +1383,7 @@ void Conversation::RemoveParticipant(unsigned int creatureId)
     }
 }
 
-template <> inline __declspec(noinline) void ECBase::ECDynArray<Conversation::Participant>::RemoveAt(unsigned int index)
+template <> inline void ECBase::ECDynArray<Conversation::Participant>::RemoveAt(unsigned int index)
 {
     typedef std::vector<Conversation::Participant>::iterator It;
     // HACK(0x007F0E80): vector::erase(first, last) written out (the compiler keeps it out of line here)
@@ -1443,7 +1443,7 @@ void Conversation::MarkLineUsedThisConversation(int line)
 }
 
 // FUNCTION: 0x007F16B0 std::vector<Conversation::Participant>::resize
-template __declspec(noinline) void std::vector<Conversation::Participant>::resize(unsigned int);
+template void std::vector<Conversation::Participant>::resize(unsigned int);
 
 // From src/Conversation/0x007F1700_Conversation_MarkLineSeenInGame.cpp
 // FUNCTION: 0x007F1700
@@ -1978,7 +1978,7 @@ bool Conversation::PlayStartLine()
 }
 
 // folded in the exe with Stub::NoOp_4 (0x00455850)
-__declspec(noinline) void Conversation::OnMissingSpeaker(int)
+void Conversation::OnMissingSpeaker(int)
 {
 }
 
@@ -2259,7 +2259,7 @@ int __cdecl Conversation::ResolveObjectTag(ECBase::ECString *tag, int ownerId, i
         return party->leader.Get();
     }
     unsigned length = tag->length();
-    _ReadBarrier();
+
     if (length > 9 && tag->StartsWith(L"HENCH", 5))
     {
         CCParty *party = g_clientExoApp->GetParty();
