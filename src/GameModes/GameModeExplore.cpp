@@ -2319,7 +2319,7 @@ void GameModeExplore::Enter()
         ClearCursorLookTarget();
         s_movePressed = 0;
     }
-    GUI::DragonAgeGUISystem *gui = (GUI::DragonAgeGUISystem *)g_clientExoApp->guiSystem;
+    GUI::DragonAgeGUISystem *gui = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
     if (gui != 0)
     {
         gui->SelectDefaultCharacter();

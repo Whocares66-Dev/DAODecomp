@@ -504,7 +504,7 @@ void __fastcall DADM::ShowDownloadFailedPopup(PRCGUIShared *)
     ((ECBase::ECString &)popup.slots[1]).Assign(L"GUI.DialogBoxClosed");
     if (g_clientExoApp != 0)
     {
-        GUI::DragonAgeGUISystem *gui = (GUI::DragonAgeGUISystem *)(g_clientExoApp->guiSystem);
+        GUI::DragonAgeGUISystem *gui = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
         if (gui != 0)
         {
             gui->ShowPopup(&popup);

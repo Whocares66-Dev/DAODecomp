@@ -994,7 +994,7 @@ bool GUI::GUILogin::HandleMessage(const ::ErrorResultMessage &messageRef)
 // FUNCTION: 0x0061B170
 bool GUI::GUILogin::HandleMessage(const AcceptTOSMessage &message)
 {
-    GUI::DragonAgeGUISystem *gui = (GUI::DragonAgeGUISystem *)g_clientExoApp->guiSystem;
+    GUI::DragonAgeGUISystem *gui = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
     if (EclipseGame::Get() != 0 && gui != 0)
     {
         b258.Set(true);
@@ -1124,7 +1124,7 @@ bool GUI::GUILogin::HandleMessage(const DoCreateAccountMessage &message)
         }
         return true;
     }
-    GUI::DragonAgeGUISystem *gui = (GUI::DragonAgeGUISystem *)g_clientExoApp->guiSystem;
+    GUI::DragonAgeGUISystem *gui = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
     if (gui != 0)
     {
         PopupData popup;
@@ -1325,7 +1325,7 @@ bool GUI::GUILogin::HandleLoginState(int status)
     {
         return true;
     }
-    GUI::DragonAgeGUISystem *gui = (GUI::DragonAgeGUISystem *)g_clientExoApp->guiSystem;
+    GUI::DragonAgeGUISystem *gui = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
     if (!gui)
     {
         return true;
@@ -1368,7 +1368,7 @@ bool GUI::GUILogin::HandleLoginState(int status)
         s0c0.Set(*LocString(0x5b68d).GetText());
         sE8.Set(*LocString(0x5b68e).GetText());
         i298.Set(1);
-        gui = (GUI::DragonAgeGUISystem *)g_clientExoApp->guiSystem;
+        gui = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
         {
             GUIScene *scene;
             GameModeController *controller;
@@ -1431,7 +1431,7 @@ bool GUI::GUILogin::HandleLoginState(int status)
 // FUNCTION: 0x0061D540
 bool GUI::GUILogin::HandleMessage(const CancelAccountCreationMessage &message)
 {
-    GUI::DragonAgeGUISystem *gui = (GUI::DragonAgeGUISystem *)g_clientExoApp->guiSystem;
+    GUI::DragonAgeGUISystem *gui = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
     int id;
     if (EclipseGame::Get() != 0 && gui != 0)
     {
@@ -1467,7 +1467,7 @@ bool GUI::GUILogin::HandleMessage(const ViewTOSMessage &message)
 // FUNCTION: 0x0061D6B0
 bool GUI::GUILogin::HandleMessage(const CancelTOSMessage &message)
 {
-    GUI::DragonAgeGUISystem *gui = (GUI::DragonAgeGUISystem *)g_clientExoApp->guiSystem;
+    GUI::DragonAgeGUISystem *gui = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
     if (EclipseGame::Get() != 0 && gui != 0)
     {
         b258.Set(false);
@@ -1535,7 +1535,7 @@ void GUI::GUILogin::ShowErrorResult(int result, int a, const wchar_t *b)
     {
         return;
     }
-    GUI::DragonAgeGUISystem *gui = (GUI::DragonAgeGUISystem *)g_clientExoApp->guiSystem;
+    GUI::DragonAgeGUISystem *gui = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
     if (!gui)
     {
         return;

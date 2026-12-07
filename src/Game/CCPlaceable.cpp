@@ -6,6 +6,7 @@
 #include "SmartData/Attribute.h"
 #include "TlkString.h"
 #include "Core/ListQueue.h"
+#include "IGUISystem.h"
 class ItemRepository;
 struct EventListenerEntry;
 struct AnimationRequest;
@@ -2966,8 +2967,8 @@ CCPlaceable::~CCPlaceable()
     {
         {
             HideFullScreenGUIMessage msg;
-            void *gui = g_clientExoApp->guiSystem;
-            Messages::Send(&msg, static_cast<Messages::MessageReceiver *>(gui));
+            IGUISystem *gui = g_clientExoApp->guiSystem;
+            Messages::Send(&msg, gui);
         }
         ClearNamedTokenObject(L"Container");
     }

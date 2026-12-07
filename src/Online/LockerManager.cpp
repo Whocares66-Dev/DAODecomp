@@ -743,7 +743,7 @@ bool LockerManager::StartUpload()
     {
         if (req.silent == 0)
         {
-            GUI::DragonAgeGUISystem *gui = (GUI::DragonAgeGUISystem *)g_clientExoApp->guiSystem;
+            GUI::DragonAgeGUISystem *gui = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
             if (gui != 0)
             {
                 ECBase::ECString msg(*LocString(0x5fe91).GetText());
@@ -882,7 +882,7 @@ bool LockerManager::StartUpload()
             {
                 if (req.silent == 0)
                 {
-                    GUI::DragonAgeGUISystem *gui = (GUI::DragonAgeGUISystem *)g_clientExoApp->guiSystem;
+                    GUI::DragonAgeGUISystem *gui = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
                     if (gui != 0)
                     {
                         ECBase::ECString msg(*LocString(0x5fe92).GetText());
@@ -921,7 +921,7 @@ bool LockerManager::StartUpload()
         {
             if (req.silent == 0)
             {
-                GUI::DragonAgeGUISystem *gui = (GUI::DragonAgeGUISystem *)g_clientExoApp->guiSystem;
+                GUI::DragonAgeGUISystem *gui = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
                 if (gui != 0)
                 {
                     ECBase::ECString msg(*LocString(0x5fe93).GetText());
@@ -1267,7 +1267,7 @@ void LockerManager::LockerCallback(DirtySDK::LockerApiRef *handle, int event, Di
         }
         if (text.size() != 0 && show)
         {
-            GUI::DragonAgeGUISystem *gui = (GUI::DragonAgeGUISystem *)g_clientExoApp->guiSystem;
+            GUI::DragonAgeGUISystem *gui = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
             if (gui != 0)
             {
                 PopupData popup;
@@ -1356,7 +1356,7 @@ void LockerManager::LockerCallback(DirtySDK::LockerApiRef *handle, int event, Di
                 FinishUpload(locker, 2);
                 if (show)
                 {
-                    GUI::DragonAgeGUISystem *gui = (GUI::DragonAgeGUISystem *)g_clientExoApp->guiSystem;
+                    GUI::DragonAgeGUISystem *gui = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
                     if (gui != 0)
                     {
                         ECBase::ECString msg(*LocString(0x5fe94).GetText());
@@ -1522,7 +1522,7 @@ bool LockerManager::Connect()
     if (!(wname4.size() != 0 && wname4.size() <= 0x100 && FUN_0041E250() != 0 && FUN_0041E250()->GetManager5() != 0 &&
           AS(FUN_0041E250()->GetManager5())->vf28() != 0 && FUN_0041E250()->vf54() != 0))
     {
-        GUI::DragonAgeGUISystem *gs = (GUI::DragonAgeGUISystem *)g_clientExoApp->guiSystem;
+        GUI::DragonAgeGUISystem *gs = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
         if (gs != 0)
         {
             ECBase::ECString msg(*(ECBase::ECString *)LocString(0x5fe95).GetText());

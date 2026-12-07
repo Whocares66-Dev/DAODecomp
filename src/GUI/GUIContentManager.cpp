@@ -560,11 +560,11 @@ bool GUI::GUIContentManager::HandleMessage(const ::AddInDisableMessage &message)
 // FUNCTION: 0x007239C0
 bool GUI::GUIContentManager::HandleMessage(const ::GUIPRCDialogResultMessage &message)
 {
-    void *sys = g_clientExoApp->guiSystem;
+    IGUISystem *sys = g_clientExoApp->guiSystem;
     if (sys != 0)
     {
         GUI::DialogBoxClosedMessage closed;
-        Messages::Send(&closed, static_cast<Messages::MessageReceiver *>(sys));
+        Messages::Send(&closed, sys);
     }
     unsigned int id = 0;
     if (EclipseGame::Get() != 0)

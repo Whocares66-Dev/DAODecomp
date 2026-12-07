@@ -4,6 +4,7 @@
 #include "PCH/ScriptingPCH.h"
 #include "Math/MathEpsilon.h"
 #include "SmartData/Attribute.h"
+#include "SaveLoadProxy.h"
 
 class CCCreature;
 
@@ -3408,10 +3409,10 @@ void TakeScreenshotMessage::vf20(int, int, int, int)
 // FUNCTION: 0x00650F70
 // The token is the manager: GetObject 0x005C6230 is TokenManager's, called with
 // this; the key's id comes from the member table at +4 (slot 6, GetMemberId).
-unsigned int SmartData::TokenManager::GetObjectByName(unsigned int key)
+SmartData::SmartObject *SmartData::TokenManager::GetObjectByName(ECBase::ECString *name)
 {
     SmartData::IAttribute *tokensAttr = &tokens;
-    return (unsigned int)GetObject(tokensAttr->GetMemberId((void *)key));
+    return GetObject(tokensAttr->GetMemberId(name));
 }
 
 // From src/Scripting/0x00650F90_ScriptCommand_GETAREAFROMLOCATION.cpp
@@ -10911,7 +10912,7 @@ int ScriptCommand::AUTOSAVE(int, int)
         msg.slot = -1;
         msg.kind = 1;
         msg.name.Assign(L"");
-        Messages::MessageReceiver *proxy = (Messages::MessageReceiver *)g_clientExoApp->saveLoadProxy;
+        SaveLoadProxy *proxy = g_clientExoApp->saveLoadProxy;
         Messages::Send(&msg, proxy);
     }
     return 0;
@@ -10925,7 +10926,7 @@ int ScriptCommand::SAVEGAMEPOSTCAMPAIGN(int, int)
     msg.slot = -1;
     msg.kind = 3;
     msg.name.Assign(L"");
-    Messages::MessageReceiver *proxy = (Messages::MessageReceiver *)g_clientExoApp->saveLoadProxy;
+    SaveLoadProxy *proxy = g_clientExoApp->saveLoadProxy;
     Messages::Send(&msg, proxy);
     return 0;
 }
@@ -11518,7 +11519,7 @@ int ScriptCommand::DISPLAYPORTRAITMESSAGE(int, int)
         return Scripting::VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopInteger(&n) == 0)
         return Scripting::VMError::StackUnderflow;
-    void *gui = g_clientExoApp->guiSystem;
+    IGUISystem *gui = g_clientExoApp->guiSystem;
     if (gui != 0)
     {
         ECBase::ECString text;
@@ -11530,7 +11531,7 @@ int ScriptCommand::DISPLAYPORTRAITMESSAGE(int, int)
         text.append(s);
         Messages::Send(
             &GUI::InvokeCallbackMessage(L"Portraits", L"SharedLibrary.Portrait.DisplayPortraitMessage", text),
-            (Messages::MessageReceiver *)gui);
+            gui);
     }
     return 0;
 }
@@ -11565,7 +11566,7 @@ int ScriptCommand::DISPLAYFLOATYMESSAGE(int, int argc)
         if (IsObjectNearCameraFocus(obj))
         {
             Messages::Send(&DisplayFloatyMessage(objectId, text, style, colour, duration),
-                           (Messages::MessageReceiver *)((char *)obj + 0x18));
+                           static_cast<SmartData::SmartObject *>(obj));
         }
     }
     return 0;
@@ -11864,8 +11865,8 @@ int ScriptCommand::OPENCHANTERSGUI(int, int)
     g_clientExoApp->GetJournal()->BuildChanterBoard(id);
     {
         SetFullScreenGUIMessage msg(L"Chanters");
-        void *gs = g_clientExoApp->guiSystem;
-        Messages::Send(&msg, (Messages::MessageReceiver *)gs);
+        IGUISystem *gs = g_clientExoApp->guiSystem;
+        Messages::Send(&msg, gs);
     }
     return 0;
 }
@@ -11989,8 +11990,8 @@ int ScriptCommand::SHOWPARTYPICKERGUI(int, int)
 {
     ShowPartyPickerMessage msg;
     GameModeController *gmc = g_clientExoApp->gameModeController;
-    void *v = *gmc->modes;
-    Messages::Send(&msg, (Messages::MessageReceiver *)v);
+    GameMode *v = *gmc->modes;
+    Messages::Send(&msg, v);
     return 0;
 }
 
@@ -12106,7 +12107,7 @@ int ScriptCommand::SHOWPOPUP(int, int argc)
                     ++i;
                 } while (i < 4);
             }
-            GUI::DragonAgeGUISystem *gui = (GUI::DragonAgeGUISystem *)g_clientExoApp->guiSystem;
+            GUI::DragonAgeGUISystem *gui = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
             if (gui != 0)
                 gui->ShowPopup(&popup);
         }
@@ -12196,7 +12197,7 @@ int ScriptCommand::HIGHLIGHTGUIELEMENT(int param_1, int param_2)
         if (g_pVirtualMachine->StackPopInteger(&b) == 0)
             return Scripting::VMError::StackUnderflow;
     }
-    GUI::DragonAgeGUISystem *gui = (GUI::DragonAgeGUISystem *)g_clientExoApp->guiSystem;
+    GUI::DragonAgeGUISystem *gui = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
     if (gui != 0)
         gui->SetGuiHighlight((unsigned int)a, true, b);
     return 0;
@@ -13680,8 +13681,8 @@ int ScriptCommand::OPENJOURNALPRCTAB(int, int count)
     }
     GUI::GoToJournalPRCTabMessage msg;
     msg.name = text;
-    void *gui = g_clientExoApp->guiSystem;
-    Messages::Send(&msg, (Messages::MessageReceiver *)gui);
+    IGUISystem *gui = g_clientExoApp->guiSystem;
+    Messages::Send(&msg, gui);
     return 0;
 }
 
@@ -15420,9 +15421,7 @@ int ScriptCommand::STARTCHARGEN(int, int)
                     AutoLevelUpMessage msg(obj);
                     {
                         ECBase::ECString name("GUILevelUp");
-                        Messages::Send(&msg,
-                                       (Messages::MessageReceiver *)SmartData::TokenManager::Get()->GetObjectByName(
-                                           (unsigned int)&name));
+                        Messages::Send(&msg, SmartData::TokenManager::Get()->GetObjectByName(&name));
                     }
                     if (obj == g_clientExoApp->GetParty()->GetHero())
                     {

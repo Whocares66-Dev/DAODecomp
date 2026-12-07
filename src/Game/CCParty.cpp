@@ -2341,7 +2341,7 @@ void CCParty::UpdateHostileIndicators(float dt)
 
     attr->Set(tracked);
     CClientExoApp *app = g_clientExoApp;
-    GUI::DragonAgeGUISystem *gui = (GUI::DragonAgeGUISystem *)app->guiSystem;
+    GUI::DragonAgeGUISystem *gui = static_cast<GUI::DragonAgeGUISystem *>(app->guiSystem);
     if (gui && gui->attr148.Get() && app->GetControlledCreatureArea())
     {
         unsigned int id = (unsigned int)g_clientExoApp->GetControlledCreatureId();
