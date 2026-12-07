@@ -149,8 +149,6 @@ static __forceinline unsigned int GetFieldOffset(const Gff4::Field *field)
     return field->offset;
 }
 
-extern "C" void _ReadWriteBarrier();
-
 // The Tag attribute's constructor (0x007510E0) does not throw: the caller keeps
 // no unwinding state for the string temporary around the call.
 template <>

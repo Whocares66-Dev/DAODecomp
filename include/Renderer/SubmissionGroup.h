@@ -6,7 +6,6 @@
 #include "Renderer/SubmissionStage.h"
 #include <string>
 #include "dao_vc8_intrin.h"
-#pragma intrinsic(_ReadWriteBarrier)
 namespace Renderer
 {
 class ExclusionDirective

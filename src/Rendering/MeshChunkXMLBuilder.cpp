@@ -147,7 +147,6 @@ namespace
 
 }
 
-#pragma intrinsic(_ReadWriteBarrier)
 #include <dao_x87.h>
 #include <math.h>
 #include "D3DDriver/D3DIndexStreamDriver.h"

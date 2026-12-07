@@ -91,10 +91,6 @@ __forceinline void SetPlaceXYZVal(Graphics::IBaseObject *m, const Math::Vector4f
 #include "Messages/DataStream.h"
 #include <windows.h>
 
-extern "C" void _ReadBarrier();
-
-#pragma intrinsic(_ReadBarrier)
-
 extern "C" void _ReadWriteBarrier();
 
 #pragma intrinsic(_ReadWriteBarrier)
@@ -3168,17 +3164,11 @@ void GUI::GUIPaperdoll::WriteCharFile(const ECBase::ECString &path)
 
     ECDynArray<float> portrait(0);
     portrait.push_back(GetPortraitLookUpDown());
-    _ReadWriteBarrier();
     portrait.push_back(GetPortraitTurnLeftRight());
-    _ReadWriteBarrier();
     portrait.push_back(GetPortraitCameraDistance());
-    _ReadWriteBarrier();
     portrait.push_back(GetPortraitMoveLeftRight());
-    _ReadWriteBarrier();
     portrait.push_back(GetPortraitMoveUpDown());
-    _ReadWriteBarrier();
     portrait.push_back(GetPortraitBackground());
-    _ReadWriteBarrier();
     portrait.push_back(GetPortraitExpression());
     SetOffset(appearanceRef, Gff4::FieldId::CharPortrait, file.AppendArray(portrait.size(), &portrait[0]));
 

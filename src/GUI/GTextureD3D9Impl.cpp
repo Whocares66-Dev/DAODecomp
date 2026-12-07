@@ -26,7 +26,7 @@ void __cdecl MipDownsample2xA8(int *width, int *height, unsigned char *pixels);
 
 namespace
 {
-__forceinline void RemoveTextureNode(GRendererNode *node)
+inline void RemoveTextureNode(GRendererNode *node)
 {
     reinterpret_cast<GRendererNode *>(node->pPrev)->pNext = node->pNext;
     node->pNext->pPrev = node->pPrev;

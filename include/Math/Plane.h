@@ -6,7 +6,6 @@
 // constructor makes (0, 0, 1) with distance 0 (0x004D4250).
 #include <xmmintrin.h>
 #include "dao_vc8_intrin.h"
-#pragma intrinsic(_ReadWriteBarrier)
 #include <math.h>
 #include "Math/Vector4f.h"
 #include "Math/Vector3Decl.h"

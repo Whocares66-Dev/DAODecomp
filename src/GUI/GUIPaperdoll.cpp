@@ -2170,7 +2170,6 @@ int GUI::ComposeMorphTask::Execute(float unused)
 
 static __forceinline AnimBase *GetCreatureAnimBarrier(CCCreature *creature)
 {
-    _ReadWriteBarrier();
     return creature->GetAnimation();
 }
 

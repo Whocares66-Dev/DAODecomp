@@ -26,7 +26,7 @@ struct ArrayBounds
 {
     Alert **first;
     Alert **last;
-    __forceinline ArrayBounds(const ArrayBounds &other) : first(other.first)
+    inline ArrayBounds(const ArrayBounds &other) : first(other.first)
     {
         if (first)
             last = other.last;
@@ -86,7 +86,6 @@ static __forceinline void SlotAtOffset(ECBase::ECDynArray<Alert *> &a, unsigned 
     if (idx < a.size())
     {
         result = a.RawFirst();
-        _ReadWriteBarrier();
         result = (Alert **)((char *)result + off);
     }
     else
@@ -148,11 +147,11 @@ namespace
 {
 template <class T> struct PointerArrayAccess
 {
-    static __forceinline void *Get(T *v, unsigned int i)
+    static void *Get(T *v, unsigned int i)
     {
         return SmartData::IndexedPointerObjectTraits<T>::GetAt(v, i);
     }
-    static __forceinline int Size(T *v)
+    static int Size(T *v)
     {
         return SmartData::IndexedPointerObjectTraits<T>::Count(v);
     }
@@ -160,14 +159,14 @@ template <class T> struct PointerArrayAccess
 
 template <class E> struct PointerArrayAccess<ECBase::ECDynArray<E> >
 {
-    static __forceinline void *Get(ECBase::ECDynArray<E> *v, unsigned int i)
+    static void *Get(ECBase::ECDynArray<E> *v, unsigned int i)
     {
         E *p = v->GetOrDefault(i);
         if (*p != 0)
             return static_cast<SmartData::IAttribute *>(*p);
         return (void *)0;
     }
-    static __forceinline int Size(ECBase::ECDynArray<E> *v)
+    static int Size(ECBase::ECDynArray<E> *v)
     {
         return (int)v->size();
     }
@@ -347,7 +346,6 @@ bool AlertPool::Grow(unsigned int n)
         {
             Alert **slot;
             SlotAtOffset(freeList, idx, n, slot);
-            _ReadWriteBarrier();
             n = n + 4;
             *slot = (Alert *)p;
             idx = idx + 1;

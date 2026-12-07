@@ -12,8 +12,6 @@
 #include "GraphicsStructures/Object.h"
 #include "VC8VectorAccess.h"
 #pragma intrinsic(_ReadBarrier)
-#pragma intrinsic(_ReadWriteBarrier)
-
 using namespace Animation;
 
 template __declspec(noinline) void std::vector<Animation::BlendTreeNode>::push_back(const Animation::BlendTreeNode &);

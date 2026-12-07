@@ -6,7 +6,6 @@
 #include "Renderer/RenderContext.h"
 #include "Renderer/ShaderControlBooleans.h"
 #include "dao_vc8_intrin.h"
-#pragma intrinsic(_ReadWriteBarrier)
 #include "Math/VectorUA4f.h"
 #include "Graphics/IBaseObject.h"
 

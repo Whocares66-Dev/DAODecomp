@@ -7,8 +7,6 @@
 #include "EclipseGame.h"
 #include "Eclipse/IGraphicsInternal.h"
 #include "Graphics/ISceneInstance.h"
-#pragma intrinsic(_ReadWriteBarrier)
-
 extern Eclipse::IGraphicsInternal *g_graphics;
 
 

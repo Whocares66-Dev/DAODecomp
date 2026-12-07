@@ -249,7 +249,7 @@ enum AIEventKind
 
 bool __fastcall OpenWebPage(OnlineFeatures *self, ECBase::ECString url); // 0x004796B0
 
-__forceinline void SendOnlineTelemetryLiteral(int a, int b, const ECBase::ECString &s, int d)
+inline void SendOnlineTelemetryLiteral(int a, int b, const ECBase::ECString &s, int d)
 {
     EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(a, b, const_cast<ECBase::ECString *>(&s), d);
 }
@@ -257,7 +257,7 @@ __forceinline void SendOnlineTelemetryLiteral(int a, int b, const ECBase::ECStri
 struct InventoryMessage
 {
     GUI::ShowInventoryGUIMessage message;
-    __forceinline InventoryMessage(int container, bool show)
+    inline InventoryMessage(int container, bool show)
     {
         message.showContainer = true;
         message.containerId = container;
@@ -307,7 +307,7 @@ __declspec(noinline) float *__fastcall WorldToMapPosition(DragonAgeGUISystem *sy
 } // namespace GUI
 namespace
 {
-__forceinline void RegisterMember(SmartData::IAttribute *attributes, const ECBase::ECString &name, void *member)
+inline void RegisterMember(SmartData::IAttribute *attributes, const ECBase::ECString &name, void *member)
 {
     const unsigned int key = Crc32Wide(name.c_str(), name.size());
     attributes->AddMember(key, member);
@@ -3912,7 +3912,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::StopDraggingMessage &me
     return true;
 }
 
-__forceinline void *StopDraggingType()
+inline void *StopDraggingType()
 {
     typedef struct GUI::StopDraggingMessage::GetType TypeGuard;
     if ((TypeGuard::s_guard & 1) == 0)
@@ -3981,11 +3981,11 @@ namespace
 {
 template <class T> struct PointerArrayAccess
 {
-    static __forceinline bool IsValid(T *v, int i)
+    static bool IsValid(T *v, int i)
     {
         return i >= 0 && i < SmartData::IndexedPointerObjectTraits<T>::Count(v);
     }
-    static __forceinline void *Get(T *v, unsigned int i)
+    static void *Get(T *v, unsigned int i)
     {
         return SmartData::IndexedPointerObjectTraits<T>::GetAt(v, i);
     }
@@ -3993,11 +3993,11 @@ template <class T> struct PointerArrayAccess
 
 template <class E> struct PointerArrayAccess<ECBase::ECDynArray<E> >
 {
-    static __forceinline bool IsValid(ECBase::ECDynArray<E> *v, int i)
+    static bool IsValid(ECBase::ECDynArray<E> *v, int i)
     {
         return i >= 0 && i < (int)v->size();
     }
-    static __forceinline void *Get(ECBase::ECDynArray<E> *v, unsigned int i)
+    static void *Get(ECBase::ECDynArray<E> *v, unsigned int i)
     {
         E *p = v->GetOrDefault(i);
         if (*p != 0)
@@ -4423,7 +4423,6 @@ void GUI::DragonAgeGUISystem::UpdateSharedMapCreatures(int sceneId, void *creatu
         return;
     float &timer = field158;
     double delta = dt;
-    _ReadWriteBarrier();
     timer = (float)(delta + timer);
     if (!(timer >= 0.06666667014360428f) && sceneId == 42)
         return;

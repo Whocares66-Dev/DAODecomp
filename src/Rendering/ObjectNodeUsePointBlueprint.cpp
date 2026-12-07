@@ -37,10 +37,6 @@ unsigned GraphicsStructures::ObjectNodeUsePointBlueprint::GetNodeSize()
     return 384;
 }
 
-extern "C" void _ReadWriteBarrier();
-
-#pragma intrinsic(_ReadWriteBarrier)
-
 // FUNCTION: 0x005B0590
 void GraphicsStructures::ObjectNodeUsePointBlueprint::GetMemoryFootprint(int *a, int *b)
 {

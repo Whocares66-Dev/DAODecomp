@@ -37,8 +37,6 @@ extern const unsigned int DAT_00B58DF4;
 
 extern const int DAT_00B58E2C;
 
-extern "C" void _ReadWriteBarrier();
-
 extern ECBase::ECString g_emptyString;
 
 extern const unsigned char DAT_00B58DF0;
