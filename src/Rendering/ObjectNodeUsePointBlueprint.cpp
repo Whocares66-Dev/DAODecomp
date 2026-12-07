@@ -77,7 +77,7 @@ void *GraphicsStructures::ObjectNodeSnaptoPoint::Create(void *where, void *owner
 GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeUsePointBlueprint::Instantiate(char **arenaCursor,
                                                                                              void *a, Object *owner,
                                                                                              Object *b,
-                                                                                             ObjectBlueprint *c, int *d)
+                                                                                             ObjectBlueprint *c, Graphics::GraphicsDriver *d)
 {
     ObjectNode *node = static_cast<ObjectNode *>(ObjectNodeUsePoint::Create(*arenaCursor, owner, this));
     *arenaCursor += 0x180;

@@ -202,9 +202,9 @@ static __forceinline GraphicsStructures::ObjectNodeMesh *ConstructMeshNode(
 
 // FUNCTION: 0x0057D010
 GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeMeshBlueprint::Instantiate(
-    char **cursor, void *aux, Object *owner, Object *crustTarget, ObjectBlueprint *blueprint, int *driverArg)
+    char **cursor, void *aux, Object *owner, Object *crustTarget, ObjectBlueprint *blueprint, Graphics::GraphicsDriver *driverArg)
 {
-    Graphics::GraphicsDriver *driver = reinterpret_cast<Graphics::GraphicsDriver *>(driverArg);
+    Graphics::GraphicsDriver *driver = driverArg;
     ObjectNodeMesh *node;
     if (!isVFXMesh)
     {
