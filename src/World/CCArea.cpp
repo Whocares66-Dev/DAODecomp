@@ -1087,23 +1087,6 @@ __declspec(align(16)) struct Quat4
 };
 
 } // namespace
-typedef Messages::Private::MemberFunctionMessageHandler<CCPlaceable, DisplayFloatyMessage, &CCPlaceable::HandleMessage>
-    DisplayFloatyHandler;
-
-template <> inline DisplayFloatyHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(static_cast<bool (CCPlaceable::*)(const DisplayFloatyMessage &)>(&CCPlaceable::HandleMessage));
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<CCPlaceable, InventoryClosedMessage,
-                                                        &CCPlaceable::HandleMessage>
-    InventoryClosedHandler;
-
-template <> inline InventoryClosedHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(static_cast<bool (CCPlaceable::*)(const InventoryClosedMessage &)>(&CCPlaceable::HandleMessage));
-}
-
 __forceinline float Abs(float v)
 {
     return (float)fabs(v);

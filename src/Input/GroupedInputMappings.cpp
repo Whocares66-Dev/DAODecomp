@@ -854,9 +854,9 @@ void *Eclipse::GroupedInputMappings::GetKeyText(const ECBase::ECString &name)
 }
 
 // FUNCTION: 0x008947F0
-bool Eclipse::GroupedInputMappings::HandleMessage_EnableKeyRemappingMessage(void *msg)
+bool Eclipse::GroupedInputMappings::HandleMessage(const EnableKeyRemappingMessage &msg)
 {
-    const EnableKeyRemappingMessage *m = static_cast<const EnableKeyRemappingMessage *>(msg);
+    const EnableKeyRemappingMessage *m = &msg;
     InputMapper::Get()->remapping = 1;
     name =
         reinterpret_cast<const ECBase::ECString &>(m->name); // the message header spells its +0x4 string std::wstring
@@ -874,40 +874,13 @@ bool Eclipse::GroupedInputMappings::HandleMessage_EnableKeyRemappingMessage(void
 }
 
 // FUNCTION: 0x00894880
-bool Eclipse::GroupedInputMappings::HandleMessage_DisableKeyRemappingMessage(void *msg)
+bool Eclipse::GroupedInputMappings::HandleMessage(const DisableKeyRemappingMessage &msg)
 {
     GetAction(name)->remappingPrimary.Set(false);
     GetAction(name)->remappingSecondary.Set(false);
     InputMapper::Get()->remapping = 0;
     name.Assign(L"");
     return true;
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<Eclipse::GroupedInputMappings, EnableKeyRemappingMessage,
-                                                        &Eclipse::GroupedInputMappings::HandleMessage>
-    EnableHandler;
-
-typedef Messages::Private::MemberFunctionMessageHandler<Eclipse::GroupedInputMappings, DisableKeyRemappingMessage,
-                                                        &Eclipse::GroupedInputMappings::HandleMessage>
-    DisableHandler;
-
-typedef Messages::Private::MemberFunctionMessageHandler<Eclipse::GroupedInputMappings, RawInputMessage,
-                                                        &Eclipse::GroupedInputMappings::HandleMessage>
-    RawHandler;
-
-template <> inline EnableHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&Eclipse::GroupedInputMappings::HandleMessage_EnableKeyRemappingMessage);
-}
-
-template <> inline DisableHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&Eclipse::GroupedInputMappings::HandleMessage_DisableKeyRemappingMessage);
-}
-
-template <> inline RawHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&Eclipse::GroupedInputMappings::HandleRawInput);
 }
 
 static __forceinline MessageRegistry *AsRegistry(Eclipse::GroupedInputMappings *self)
@@ -918,40 +891,6 @@ static __forceinline MessageRegistry *AsRegistry(Eclipse::GroupedInputMappings *
 static __forceinline Eclipse::GroupedInputMappings *RegistrySelf()
 {
     return reinterpret_cast<Eclipse::GroupedInputMappings *>(MessageRegistry::Get());
-}
-
-// FUNCTION: 0x008948F0
-void Eclipse::GroupedInputMappings::RegisterHandler_EnableKeyRemappingMessage()
-{
-    EnableHandler *handler = new EnableHandler();
-    if ((EnableKeyRemappingMessage::GetType::s_guard & 1) == 0)
-    {
-        EnableKeyRemappingMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        EnableKeyRemappingMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    AsRegistry(this)->Register(StaticClassInfo(), &EnableKeyRemappingMessage::s_classInfo, handler);
-}
-
-// FUNCTION: 0x00894970
-void Eclipse::GroupedInputMappings::RegisterHandler_DisableKeyRemappingMessage()
-{
-    DisableHandler *handler = new DisableHandler();
-    if ((DisableKeyRemappingMessage::GetType::s_guard & 1) == 0)
-    {
-        DisableKeyRemappingMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        DisableKeyRemappingMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    AsRegistry(this)->Register(StaticClassInfo(), &DisableKeyRemappingMessage::s_classInfo, handler);
 }
 
 // From src/Input/0x008949F0_Eclipse_GroupedInputMappings_GroupedInputMappings.cpp
@@ -1029,12 +968,13 @@ bool Eclipse::GroupedInputMappings::SetKey(const ECBase::ECString &key, unsigned
 }
 
 // FUNCTION: 0x00894ED0
-bool Eclipse::GroupedInputMappings::HandleRawInput(unsigned int param)
+bool Eclipse::GroupedInputMappings::HandleMessage(const RawInputMessage &message)
 {
     if (name != L"")
     {
+        unsigned int param;
         InputWord word;
-        word.value = reinterpret_cast<const RawInputMessage *>(param)->inputWord;
+        word.value = message.inputWord;
         word.StripModifiers(&param);
         if (param != *InputWord().MakeMouse(0xd, 0))
         {
@@ -1049,7 +989,7 @@ bool Eclipse::GroupedInputMappings::HandleRawInput(unsigned int param)
                             if (SetKey(name, &word.value, GetAction(name)->remappingPrimary.Get() == 0, true))
                             {
                                 DisableKeyRemappingMessage msg;
-                                HandleMessage_DisableKeyRemappingMessage(&msg);
+                                HandleMessage(msg);
                             }
                         }
                     }
@@ -1058,23 +998,6 @@ bool Eclipse::GroupedInputMappings::HandleRawInput(unsigned int param)
         }
     }
     return true;
-}
-
-// FUNCTION: 0x00895090
-void Eclipse::GroupedInputMappings::RegisterHandler_RawInputMessage()
-{
-    RawHandler *handler = new RawHandler();
-    if ((RawInputMessage::GetType::s_guard & 1) == 0)
-    {
-        RawInputMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        RawInputMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    AsRegistry(this)->Register(StaticClassInfo(), &RawInputMessage::s_classInfo, handler);
 }
 
 // FUNCTION: 0x00895130
@@ -1093,11 +1016,23 @@ Eclipse::GroupedInputMappings::GroupedInputMappings(const GroupedInputMappings &
 }
 
 // FUNCTION: 0x00895270
+// FUNCTION: 0x008948F0 MessageRegistry::RegisterHandler<Eclipse::GroupedInputMappings,EnableKeyRemappingMessage,{Eclipse::GroupedInputMappings::HandleMessage,0}>
+
+// FUNCTION: 0x00894970 MessageRegistry::RegisterHandler<Eclipse::GroupedInputMappings,DisableKeyRemappingMessage,{Eclipse::GroupedInputMappings::HandleMessage,0}>
+
+// FUNCTION: 0x00895090 MessageRegistry::RegisterHandler<Eclipse::GroupedInputMappings,RawInputMessage,{Eclipse::GroupedInputMappings::HandleMessage,0}>
+
 void Eclipse::GroupedInputMappings::RegisterMessageHandlers()
 {
-    RegistrySelf()->RegisterHandler_RawInputMessage();
-    RegistrySelf()->RegisterHandler_EnableKeyRemappingMessage();
-    RegistrySelf()->RegisterHandler_DisableKeyRemappingMessage();
+    MessageRegistry::Get()
+        ->RegisterHandler<Eclipse::GroupedInputMappings, RawInputMessage,
+                          &Eclipse::GroupedInputMappings::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<Eclipse::GroupedInputMappings, EnableKeyRemappingMessage,
+                          &Eclipse::GroupedInputMappings::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<Eclipse::GroupedInputMappings, DisableKeyRemappingMessage,
+                          &Eclipse::GroupedInputMappings::HandleMessage>();
 }
 
 // FUNCTION: 0x008952A0

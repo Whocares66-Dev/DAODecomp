@@ -97,7 +97,7 @@ void GUI::GUIDebugOptions::Close()
 {
     GUIScene::Close();
     CommitOptionsMessage msg;
-    g_ClientOptions->HandleMessage_CommitOptionsMessage(msg);
+    g_ClientOptions->HandleMessage(msg);
 }
 
 // FUNCTION: 0x0072A4E0 SmartData::Attribute<CCCreature*,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
