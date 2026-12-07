@@ -5,6 +5,7 @@ namespace ECBase
 class ECString;
 }
 class CResGFF;
+class CVirtualMachineScript;
 
 class CVirtualMachineCmdImplementer
 {
@@ -25,11 +26,11 @@ class CVirtualMachineCmdImplementer
     virtual void *CopyGameDefinedStructure(int type, void *source) = 0;
     virtual int SaveGameDefinedStructure(int type, void *structure, CResGFF *gff, unsigned int *gffStruct) = 0;
     virtual int LoadGameDefinedStructure(int type, void **out, void *reader, int fieldId) = 0;
-    virtual int WaitFor(void *state, float seconds)
+    virtual int WaitFor(CVirtualMachineScript *state, float seconds)
     {
         return 0;
     }
-    virtual int WaitUntil(void *state, int delay)
+    virtual int WaitUntil(CVirtualMachineScript *state, int delay)
     {
         return 0;
     }
