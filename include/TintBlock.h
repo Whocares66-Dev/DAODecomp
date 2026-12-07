@@ -29,9 +29,9 @@ class TintBlock
     {
         return ((Math::VectorUA4f *)colourStorage)[i];
     }
-    __forceinline const Math::VectorUA4f &Colour(int i) const
+    const Math::VectorUA4f &Colour(int i) const
     {
-        return ((const Math::VectorUA4f *)colourStorage)[i];
+        return const_cast<TintBlock *>(this)->Colour(i);
     }
 };
 
