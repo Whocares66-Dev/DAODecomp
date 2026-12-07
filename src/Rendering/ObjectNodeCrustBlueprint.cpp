@@ -61,7 +61,7 @@ void *__cdecl GraphicsStructures::ObjectNodeCrust::Create(void *memory, void *a,
 // src/Rendering/0x005B3080_GraphicsStructures_ObjectNodeCrustBlueprint_Instantiate.cpp
 // FUNCTION: 0x005B3080
 GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeCrustBlueprint::Instantiate(
-    char **cursor, void *auxiliary, Object *owner, Object *target, ObjectBlueprint *objectBlueprint, int *readerWord)
+    char **cursor, void *auxiliary, Object *owner, Object *target, ObjectBlueprint *objectBlueprint, Graphics::GraphicsDriver *readerWord)
 {
     if (target != 0)
     {
@@ -96,7 +96,7 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeCrustBlueprint::In
 GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeCrustBlueprint::InstantiateHook(void **cursor, void *a2,
                                                                                               Object *owner,
                                                                                               Object *target, void *a5,
-                                                                                              void *a6)
+                                                                                              Graphics::GraphicsDriver *a6)
 {
     ObjectNodeCrust *node = static_cast<ObjectNodeCrust *>(ObjectNodeCrust::Create(*cursor, owner, this));
     *cursor = static_cast<char *>(*cursor) + sizeof(ObjectNodeCrust);
@@ -107,7 +107,7 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeCrustBlueprint::In
     for (unsigned i = 0; i < childCount; ++i)
     {
         ObjectNode *child =
-            children[i]->Instantiate((char **)cursor, a2, owner, target, (ObjectBlueprint *)a5, (int *)a6);
+            children[i]->Instantiate((char **)cursor, a2, owner, target, (ObjectBlueprint *)a5, a6);
         if (child)
         {
             node->AddChild(child);

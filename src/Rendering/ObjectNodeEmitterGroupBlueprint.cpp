@@ -73,7 +73,7 @@ void GraphicsStructures::ObjectNodeEmitterGroupBlueprint::AttachToObject(void *a
 
 // FUNCTION: 0x005B34B0
 GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterGroupBlueprint::Instantiate(
-    char **cursor, void *a2, Object *owner, Object *a4, ObjectBlueprint *a5, int *a6)
+    char **cursor, void *a2, Object *owner, Object *a4, ObjectBlueprint *a5, Graphics::GraphicsDriver *a6)
 {
     ObjectNodeEmitterGroup *node = static_cast<ObjectNodeEmitterGroup *>(ConstructNode(*cursor, owner, this));
     *cursor += GetNodeSize();

@@ -248,7 +248,7 @@ void GraphicsStructures::ObjectNodeEmitterBlueprint::EvaluateAgeMap(Math::PointU
 
 // FUNCTION: 0x005609E0
 GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterBlueprint::CreateStandardEmitter(
-    char **cursor, void *a2, Object *owner, void *a4, void *a5, void *a6)
+    char **cursor, void *a2, Object *owner, void *a4, void *a5, Graphics::GraphicsDriver *a6)
 {
     ObjectNodeEmitter *node =
         (ObjectNodeEmitter *)(meshParticleModel != 0
@@ -325,7 +325,7 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterBlueprint::
         ObjectNodeBlueprint *bp = children[i];
         _ReadWriteBarrier();
         GraphicsStructures::ObjectNode *child =
-            bp->Instantiate(cursor, a2, owner, (Object *)a4, (ObjectBlueprint *)a5, (int *)a6);
+            bp->Instantiate(cursor, a2, owner, (Object *)a4, (ObjectBlueprint *)a5, a6);
         if (child != 0)
         {
             node->AddChild(child);
@@ -348,7 +348,7 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterBlueprint::
 
 // FUNCTION: 0x00560E10
 GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterBlueprint::CreatePhysicsEmitter(
-    char **cursor, void *a2, Object *owner, void *a4, void *a5, void *a6)
+    char **cursor, void *a2, Object *owner, void *a4, void *a5, Graphics::GraphicsDriver *a6)
 {
     unsigned int count;
     ObjectNodeEmitter *node;
@@ -442,7 +442,7 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterBlueprint::
     {
         ObjectNodeBlueprint *bp = children[i];
         ObjectNode *child = bp->Instantiate(cursor, a2, owner, static_cast<Object *>(a4),
-                                            static_cast<ObjectBlueprint *>(a5), static_cast<int *>(a6));
+                                            static_cast<ObjectBlueprint *>(a5), a6);
         if (child != 0)
         {
             node->AddChild(child);
@@ -463,7 +463,7 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterBlueprint::
 GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterBlueprint::Instantiate(char **cursor, void *a2,
                                                                                             Object *owner, Object *a4,
                                                                                             ObjectBlueprint *a5,
-                                                                                            int *a6)
+                                                                                            Graphics::GraphicsDriver *a6)
 {
     if ((flags130 & 1) != 0)
     {

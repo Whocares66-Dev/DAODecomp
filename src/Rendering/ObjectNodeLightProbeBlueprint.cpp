@@ -62,7 +62,7 @@ void GraphicsStructures::ObjectNodeLightProbeBlueprint::GetMemoryFootprint(int *
 
 // FUNCTION: 0x0055F7E0
 GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeAmbientLightBlueprint::Instantiate(
-    char **cursor, void *aux, Object *owner, Object *crustTarget, ObjectBlueprint *objectBlueprint, int *arg6)
+    char **cursor, void *aux, Object *owner, Object *crustTarget, ObjectBlueprint *objectBlueprint, Graphics::GraphicsDriver *arg6)
 {
     ObjectNodeAmbientLight *node = static_cast<ObjectNodeAmbientLight *>(ConstructNode(*cursor, owner, this));
     *cursor += sizeof(ObjectNodeAmbientLight);
@@ -85,7 +85,7 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeAmbientLightBluepr
 
 // FUNCTION: 0x0055F910
 GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeLightProbeBlueprint::Instantiate(
-    char **cursor, void *context, Object *owner, Object *crustTarget, ObjectBlueprint *objectBlueprint, int *readerWord)
+    char **cursor, void *context, Object *owner, Object *crustTarget, ObjectBlueprint *objectBlueprint, Graphics::GraphicsDriver *readerWord)
 {
     ObjectNodeLightProbe *node = (ObjectNodeLightProbe *)ConstructNode(*cursor, owner, this);
     *cursor = *cursor + sizeof(ObjectNodeLightProbe);
@@ -123,7 +123,7 @@ unsigned GraphicsStructures::ObjectNodeLightProbeBlueprint::GetNodeSize()
 // FUNCTION: 0x0055FAC0
 GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodePointLightBlueprint::Instantiate(
     char **cursor, void *context, Object *volatile object, Object *crustTarget, ObjectBlueprint *objectBlueprint,
-    int *readerWord)
+    Graphics::GraphicsDriver *readerWord)
 {
     Object *o = object;
     ObjectNodePointLight *node = static_cast<ObjectNodePointLight *>(ConstructNode(*cursor, o, this));

@@ -3,6 +3,7 @@ namespace Graphics
 {
 class MemoryFootprintTally;
 }
+namespace Graphics { class GraphicsDriver; }
 #include "Graphics/IMemoryFootprint.h"
 #include "Math/Vector4f.h"
 #include "Math/VectorUA4f.h"
@@ -40,7 +41,7 @@ class MeshChunk;
 class __declspec(align(16)) ObjectNodeBlueprint : public Graphics::IMemoryFootprint
 {
   public:
-    virtual ObjectNode *Instantiate(char **, void *, Object *, Object *, ObjectBlueprint *, int *) = 0;
+    virtual ObjectNode *Instantiate(char **, void *, Object *, Object *, ObjectBlueprint *, Graphics::GraphicsDriver *) = 0;
     virtual unsigned GetNodeSize() = 0; // new: slot 3 (+0xC) of the table for
                                         // Graphics::IMemoryFootprint at 0x008E17D6; pure virtual;
                                         // named after its override
@@ -198,7 +199,7 @@ class __declspec(align(16)) ObjectNodeBlueprint : public Graphics::IMemoryFootpr
     // matches the node tree to this blueprint tree, instantiating the children
     // the node lacks (Instantiate's arguments passed on)
     bool UpdateNodeTree(ObjectNode *node, char **a, Object *b, ObjectBlueprint *c,
-                        int *d);                             // 0x00571670
+                        Graphics::GraphicsDriver *d);                             // 0x00571670
     void BindExportValues(Object *target, ObjectNode *node); // 0x00571F90
     void AddExportBinding(Object *owner, void *source, void *destination,
                           unsigned char size); // 0x00571E20
