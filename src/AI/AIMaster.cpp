@@ -60,13 +60,13 @@ extern "C" void __cdecl _invalid_parameter_noinfo();
 extern CClientExoApp *g_clientExoApp;
 
 // FUNCTION: 0x0064A500
-int AIMaster::StartCommand(void *object, void *command)
+int AIMaster::StartCommand(CCObject *object, Command *command)
 {
     return commandHandler->Start(object, command);
 }
 
 // FUNCTION: 0x0064A510
-int AIMaster::EndCommand(void *object, void *command, int result, int extra)
+int AIMaster::EndCommand(CCObject *object, Command *command, int result, int extra)
 {
     return commandHandler->End(object, command, result, extra);
 }
@@ -653,9 +653,9 @@ int AIMaster::LevelList::Remove(unsigned int objectId)
 }
 
 // FUNCTION: 0x0064B240
-int AIMaster::ClearAILevel(void *object)
+int AIMaster::ClearAILevel(CCObject *object)
 {
-    CCObject *obj = (CCObject *)object;
+    CCObject *obj = object;
     unsigned int level = obj->aiLevel;
     if (level <= 4)
     {
