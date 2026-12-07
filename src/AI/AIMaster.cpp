@@ -5,7 +5,7 @@
 #include "Math/MathEpsilon.h"
 #include "AIMaster.h"
 #include "AIMaster/LevelList.h"
-#include "AIEventList.h"
+#include "TypedEventList.h"
 #include "CClientExoApp.h"
 #include "CGameObject.h"
 #include "CCObject.h"
@@ -55,12 +55,6 @@ extern const int s_phaseBudgetsMicroseconds[5];
 
 typedef void(__thiscall *VF)(void *);
 
-// Container12 holds the pooled list's three-word storage.
-static __forceinline PooledList *AsPooledList(Inner *storage)
-{
-    return reinterpret_cast<PooledList *>(storage);
-}
-
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 extern CClientExoApp *g_clientExoApp;
@@ -100,43 +94,43 @@ void AIMaster::DeleteEventData(int type, void *data)
 // FUNCTION: 0x0064A580
 inline __declspec(noinline) void AIEventList::PushFront(void *value)
 {
-    AsPooledList(data)->PushFront(value);
+    data->PushFront(value);
 }
 
 // FUNCTION: 0x0064A590
 inline __declspec(noinline) void AIEventList::PushBack(void *value)
 {
-    AsPooledList(data)->PushBack(value);
+    data->PushBack(value);
 }
 
 // FUNCTION: 0x0064A5A0
 inline __declspec(noinline) void *AIEventList::InsertAfter(void *value, void *afterNode)
 {
-    return AsPooledList(data)->InsertAfter(value, afterNode);
+    return data->InsertAfter(value, afterNode);
 }
 
 // FUNCTION: 0x0064A5B0
 inline __declspec(noinline) void *AIEventList::InsertBefore(void *value, void *beforeNode)
 {
-    return AsPooledList(data)->InsertBefore(value, beforeNode);
+    return data->InsertBefore(value, beforeNode);
 }
 
 // FUNCTION: 0x0064A5C0
 inline __declspec(noinline) int AIEventList::GetCount()
 {
-    return AsPooledList(data)->count;
+    return data->count;
 }
 
 // FUNCTION: 0x0064A5D0
 inline __declspec(noinline) void *AIEventList::GetNodeValue(void *node)
 {
-    return AsPooledList(data)->GetNodeValue(node);
+    return data->GetNodeValue(node);
 }
 
 // FUNCTION: 0x0064A5E0
 inline __declspec(noinline) void *AIEventList::GetFrontValue()
 {
-    PooledList *list = AsPooledList(data);
+    PooledList *list = data;
     if (list->head == 0)
     {
         return 0;
@@ -147,25 +141,25 @@ inline __declspec(noinline) void *AIEventList::GetFrontValue()
 // FUNCTION: 0x0064A5F0
 inline __declspec(noinline) void *AIEventList::StepBack(void **iterator)
 {
-    return AsPooledList(data)->StepBack(iterator);
+    return data->StepBack(iterator);
 }
 
 // FUNCTION: 0x0064A600
 inline __declspec(noinline) void *AIEventList::GetBackNode()
 {
-    return AsPooledList(data)->tail;
+    return data->tail;
 }
 
 // FUNCTION: 0x0064A610
 inline __declspec(noinline) int AIEventList::IsEmpty()
 {
-    return AsPooledList(data)->head == 0;
+    return data->head == 0;
 }
 
 // FUNCTION: 0x0064A620
 inline __declspec(noinline) void *AIEventList::PopFront()
 {
-    return AsPooledList(data)->PopFront();
+    return data->PopFront();
 }
 
 // FUNCTION: 0x0064A630
@@ -182,9 +176,9 @@ int AIMaster::AddEventNow(int param_1, int param_2, int param_3, int param_4, in
     void *it = eventQueue.GetFrontNode();
     while (it != 0 && !found)
     {
-        int *pv = (int *)eventQueue.GetNodeValue(it);
-        int b = pv[2];
-        int a = pv[1];
+        CAIEvent *pv = eventQueue.GetNodeValue(it);
+        int b = pv->dueMilliseconds;
+        int a = pv->dueDay;
         EC::WorldTimer *wt = g_clientExoApp->worldTimer;
         if (wt->CompareTimes(a, b, param_1, param_2) == 1)
         {
@@ -220,7 +214,7 @@ int AIMaster::AddEventLater(int day, int time, int param_3, int param_4, int par
         {
             if (inserted)
                 break;
-            CAIEvent *ev = (CAIEvent *)eventQueue.GetNodeValue(back);
+            CAIEvent *ev = eventQueue.GetNodeValue(back);
             int ms1 = ev->dueMilliseconds;
             int day1 = ev->dueDay;
             EC::WorldTimer *wt = g_clientExoApp->worldTimer;
@@ -250,9 +244,9 @@ int AIMaster::EventPending(int param_1, int param_2)
     {
         return 0;
     }
-    int *pv = (int *)eventQueue.GetFrontValue();
-    int b = pv[2];
-    int a = pv[1];
+    CAIEvent *pv = eventQueue.GetFrontValue();
+    int b = pv->dueMilliseconds;
+    int a = pv->dueDay;
     EC::WorldTimer *wt = g_clientExoApp->worldTimer;
     int r = wt->CompareTimes(a, b, param_1, param_2);
     return r <= 0;
@@ -260,7 +254,7 @@ int AIMaster::EventPending(int param_1, int param_2)
 
 // From src/AI/0x0064A8A0_AIMaster_PopEvent.cpp
 // FUNCTION: 0x0064A8A0
-void *AIMaster::PopEvent()
+CAIEvent *AIMaster::PopEvent()
 {
     if (eventQueue.IsEmpty() == 1)
     {
@@ -331,7 +325,7 @@ void AIMaster::WriteEventQueue(void *saveRef)
     elem[0] = 0;
     if (list.block != 0)
     {
-        AIEventList *q = &eventQueue;
+        TypedEventList<CAIEvent> *q = &eventQueue;
         rec.block = 0;
         rec.blockOffset = 0;
         rec.typeWord = 0;
@@ -340,7 +334,7 @@ void AIMaster::WriteEventQueue(void *saveRef)
         node = q->GetFrontNode();
         while (node != 0)
         {
-            CAIEvent *ev = (CAIEvent *)q->GetNodeValue(node);
+            CAIEvent *ev = q->GetNodeValue(node);
             int *ep = (int *)list.GetGenericListElement(out, index);
             elem[0] = ep[0];
             elem[1] = ep[1];
@@ -435,10 +429,10 @@ CCObject *AIMaster::LevelList::NextObject()
 // FUNCTION: 0x0064AC80
 void AIMaster::ClearEvents()
 {
-    AIEventList *q = &eventQueue;
+    TypedEventList<CAIEvent> *q = &eventQueue;
     while (!q->IsEmpty())
     {
-        CAIEvent *e = (CAIEvent *)q->PopFront();
+        CAIEvent *e = q->PopFront();
         int type = e->kind;
         CAIEvent *ev = e;
         if (type == 0xb)
@@ -531,7 +525,7 @@ void AIMaster::UpdateState(int param_1, int param_2, unsigned char param_3)
                 return;
             }
         }
-        CAIEvent *ev = static_cast<CAIEvent *>(PopEvent());
+        CAIEvent *ev = PopEvent();
         ProcessEvent(&ev);
         bVar1 = false;
         iVar4 = EventPending(param_1, param_2);
