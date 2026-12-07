@@ -3349,7 +3349,7 @@ bool GraphicsStructures::Object::DetachFromPhysicsScene(void *physicsScene)
         ObjectNodeEmitter *em = emitters[i];
         if (em->emitterBlueprint->flags130 & 1)
         {
-            em->UnregisterPhysics(physicsScene);
+            em->UnregisterPhysics(static_cast<Physics::IPhysicsScene *>(physicsScene));
         }
     }
     return true;
@@ -3906,7 +3906,7 @@ void GraphicsStructures::Object::SetRoom(void *newRoom)
         room = r;
         if (node != 0)
         {
-            node->SetRoom(r);
+            node->SetRoom(static_cast<CRoom *>(r));
         }
         GraphicsStructures::Dependency **volatile begin;
         GraphicsStructures::Dependency **volatile end;
@@ -3918,7 +3918,7 @@ void GraphicsStructures::Object::SetRoom(void *newRoom)
             GraphicsStructures::Dependency *d = *p;
             if (d->IsObjectAttachment() == true)
             {
-                static_cast<GraphicsStructures::ObjectAttachDependency *>(*p)->follower->SetRoom(r);
+                static_cast<GraphicsStructures::ObjectAttachDependency *>(*p)->follower->SetRoom(static_cast<CRoom *>(r));
             }
         }
     }
