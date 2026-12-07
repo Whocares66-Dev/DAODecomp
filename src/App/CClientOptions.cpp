@@ -135,7 +135,7 @@ __forceinline void ECDynArrayResizeDefault(
 } // namespace ECBase
 
 template <>
-inline __declspec(noinline) void ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString> >::Resize(unsigned int count)
+inline void ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString> >::Resize(unsigned int count)
 {
     this->resize(count, SmartData::Attribute<ECBase::ECString>());
 }
@@ -263,7 +263,7 @@ void *RestoreDefaultsMessage::GetType()
 // Inline linkage keeps VC8 from propagating the callee's register usage into
 // RegisterClass.
 // FUNCTION: 0x005DD750
-inline __declspec(noinline) Messages::ClassInfo *CClientOptions::StaticClassInfo(){
+inline Messages::ClassInfo *CClientOptions::StaticClassInfo(){
     DAO_CLASS_INFO_BODY(SmartData::SmartObject::StaticClassInfo())}
 
 // FUNCTION: 0x005DD7D0
@@ -564,7 +564,7 @@ typedef SmartData::Attribute<ECBase::ECString> StringAttribute;
 
 // The lookup body is visible to this caller in the original translation unit.
 // FUNCTION: 0x005DF7E0
-template <> inline __declspec(noinline) int ECBase::ECDynArray<Resolution>::IndexOf(const Resolution &value)
+template <> inline int ECBase::ECDynArray<Resolution>::IndexOf(const Resolution &value)
 {
     iterator found = std::find(begin(), end(), value);
     if (found == end())
@@ -659,7 +659,7 @@ template <> void *ECBase::ECDynArray<SmartData::Attribute<int, SmartData::NoMemb
 
 // FUNCTION: 0x005E0700
 template <>
-inline __declspec(noinline) void *SmartData::ArrayMemberIteratorImpl<
+inline void *SmartData::ArrayMemberIteratorImpl<
     ECBase::ECDynArray<SmartData::Attribute<int, SmartData::NoMemberLookup> > >::GetValue()
 {
     return (void *)&(*container)[index];
