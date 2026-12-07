@@ -71,11 +71,6 @@ struct __declspec(align(16)) JumpVectors
     Math::Vector4f normalCreature, normalDefault;
 };
 
-struct PlainVec3
-{
-    float x, y, z;
-};
-
 struct __declspec(align(16)) JumpLocals
 {
     Math::Vector4f out;
@@ -1269,7 +1264,7 @@ void __cdecl CSSubActionHandler::ApplyAnimationPlacement(CCCreature *creature, i
         CCCreature *iVar = creature->GetCreature();
         if (iVar != 0)
         {
-            __declspec(align(16)) PlainVec3 v;
+            Math::Vector4f v;
             v.x = 0.0f;
             v.y = 0.0f;
             v.z = 0.0f;
