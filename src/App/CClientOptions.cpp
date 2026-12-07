@@ -39,9 +39,6 @@ template <> void std::vector<ECBase::ECString>::push_back(const ECBase::ECString
 
 // External Attribute COMDATs owned by ClientAIMaster.cpp / GroupHostility.cpp / PartyTacticEntry.cpp /
 // CClientExoApp.cpp / GameModePregame.cpp / GUIScreenshots.cpp.
-template <> SmartData::Attribute<int, SmartData::NoMemberLookup>::~Attribute();
-template <> SmartData::Attribute<bool, SmartData::NoMemberLookup>::~Attribute();
-template <> SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup>::~Attribute();
 template <>
 SmartData::Attribute<bool, SmartData::NoMemberLookup>::Attribute(
     const SmartData::Attribute<bool, SmartData::NoMemberLookup> &);

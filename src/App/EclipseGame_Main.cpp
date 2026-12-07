@@ -1794,11 +1794,6 @@ void *EclipseGame::Create(void *platform)
     return p;
 }
 
-template <> inline __declspec(noinline) int SmartData::Attribute<int, SmartData::NoMemberLookup>::Get() const throw()
-{
-    return value;
-}
-
 // FUNCTION: 0x0040DFF0
 bool __fastcall ECResMan::SetUpSources(EclipseGame *game)
 {

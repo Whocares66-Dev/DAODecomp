@@ -12,11 +12,6 @@ struct AnimationRequest;
 struct Command;
 
 // Out-of-line specializations already defined in other plain .objs (verified in measure.map).
-template <> SmartData::Attribute<bool>::Attribute(const bool &) throw();
-template <> SmartData::Attribute<bool>::Attribute(const Attribute &) throw();
-template <> SmartData::Attribute<float>::Attribute(const Attribute &) throw();
-template <> SmartData::Attribute<TlkString>::Attribute(const LocString &);
-template <> SmartData::Attribute<TlkString>::Attribute(const Attribute &);
 template <> bool std::vector<void *>::empty() const;
 template <> void ECBase::ECDynArray<unsigned int>::RemoveValue(const unsigned int &);
 template <> bool ECBase::ECDynArray<unsigned int>::VectorContains(const unsigned int &);

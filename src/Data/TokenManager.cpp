@@ -35,7 +35,6 @@ typedef std::vector<SmartData::TokenPath> TokenPaths;
 typedef ECBase::ECHashMap<unsigned int, SmartData::IAttribute *> TokenRoots;
 
 typedef SmartData::Attribute<SmartData::SmartObject *, SmartData::PointerMemberLookup> ObjectAttribute;
-template <> ECBase::ECString SmartData::Attribute<SmartData::SmartObject *, SmartData::PointerMemberLookup>::GetText();
 
 typedef SmartData::Attribute<TokenRoots, SmartData::NamedMemberLookup> RootAttribute;
 

@@ -21,11 +21,6 @@
 // The temporary effect lists use the same destructor shape and call At out of
 // line.
 
-template <> inline __declspec(noinline) unsigned int SmartData::Attribute<unsigned int>::Get() const throw()
-{
-    return this->value;
-}
-
 extern VisualEffectCache g_visualEffectCache;
 
 extern Eclipse::IGraphicsInternal *g_graphics;

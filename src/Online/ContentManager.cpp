@@ -196,11 +196,6 @@ template <> inline __declspec(noinline) unsigned ECBase::ECDynArray<AddInRecord>
     return size();
 }
 
-template <> inline __declspec(noinline) ECBase::ECString *SmartData::Attribute<ECBase::ECString>::GetValueAddress()
-{
-    return &this->value;
-}
-
 template <>
 __forceinline std::pair<const ECBase::ECString *, const ECBase::ECString *> __cdecl std::_Mismatch<
     const ECBase::ECString *, const ECBase::ECString *, std::forward_iterator_tag>(const ECBase::ECString *_First1,
@@ -269,14 +264,12 @@ bool GUI::GUIContentManager::OpenRedeemCodePage()
 
 // FUNCTION: 0x004A97F0 SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetNumber
 
-template <> unsigned int SmartData::Attribute<unsigned int, SmartData::NoMemberLookup>::Get() const throw();
 
 template <>
 bool SmartData::operator==
     <ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>(
         const ECStringAttribute &a, const ECStringAttribute &b);
 
-template <> ECBase::ECString SmartData::Attribute<unsigned int, SmartData::NoMemberLookup>::GetText();
 
 namespace
 {

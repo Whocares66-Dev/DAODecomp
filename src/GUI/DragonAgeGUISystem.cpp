@@ -315,7 +315,6 @@ template __declspec(noinline) void std::vector<float>::resize(unsigned int);
 template <> ECBase::ECString *SmartData::Attribute<ECBase::ECString>::GetValueAddress();
 
 // Defined in src/Game/CCCreatureTextHelpers.cpp (0x006BFB00).
-template <> ECBase::ECString SmartData::Attribute<GUI::DragData *, SmartData::PointerMemberLookup>::GetText();
 
 namespace GUI
 {

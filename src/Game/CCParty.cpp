@@ -25,16 +25,6 @@ template <> ECBase::ECDynArray<unsigned int>::ECDynArray(unsigned int);
 template <>
 SmartData::Attribute<bool, SmartData::NoMemberLookup>::Attribute(
     const SmartData::Attribute<bool, SmartData::NoMemberLookup> &);
-template <> SmartData::Attribute<bool, SmartData::NoMemberLookup>::~Attribute();
-template <> SmartData::Attribute<TlkString, SmartData::NoMemberLookup>::Attribute(const LocString &);
-template <> SmartData::Attribute<TlkString, SmartData::NoMemberLookup>::~Attribute();
-template <> SmartData::Attribute<unsigned int, SmartData::NoMemberLookup>::Attribute(const unsigned int &);
-template <> SmartData::Attribute<unsigned int, SmartData::NoMemberLookup>::~Attribute();
-template <> SmartData::Attribute<int, SmartData::NoMemberLookup>::Attribute(const int &);
-template <> SmartData::Attribute<int, SmartData::NoMemberLookup>::~Attribute();
-template <> SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup>::Attribute(const ECBase::ECString &);
-template <> SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup>::~Attribute();
-template <> SmartData::Attribute<CCCreature *, SmartData::PointerMemberLookup>::~Attribute();
 
 #include "CCParty.h"
 #include "CreatureAbilities.h"
@@ -140,7 +130,6 @@ inline __declspec(noinline) CCCreature *SmartData::Attribute<CCCreature *, Smart
 }
 
 // Defined in src/Game/CCCreatureTextHelpers.cpp (folds with 0x006BFB00).
-template <> ECBase::ECString SmartData::Attribute<CCCreature *, SmartData::PointerMemberLookup>::GetText();
 
 template <> Backpack **SmartData::Attribute<Backpack *, SmartData::IndexedPointerMemberLookup>::GetValueAddress();
 
@@ -449,11 +438,6 @@ ECBase::ECDynArray<unsigned int> CCParty::VectorUniqueDifference<unsigned int>(
     ECBase::ECDynArray<unsigned int> *exclude, ECBase::ECDynArray<unsigned int> *source);
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
-
-template <> inline __declspec(noinline) bool SmartData::Attribute<bool>::Get() const throw()
-{
-    return this->value;
-}
 
 struct InventoryFlagsLoadGuard
 {

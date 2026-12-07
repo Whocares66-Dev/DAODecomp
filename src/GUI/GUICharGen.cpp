@@ -5,15 +5,6 @@
 #include "SmartData/Attribute.h"
 #include "Messages/MessageFactoryRegistry.h"
 
-template <> SmartData::Attribute<bool>::Attribute(const bool &) throw();
-template <> SmartData::Attribute<int>::Attribute(const int &) throw();
-template <> SmartData::Attribute<int>::~Attribute();
-template <> SmartData::Attribute<unsigned int>::Attribute(const unsigned int &) throw();
-template <> SmartData::Attribute<unsigned int>::~Attribute();
-template <> SmartData::Attribute<float>::Attribute(const float &) throw();
-template <> SmartData::Attribute<float>::~Attribute();
-template <> SmartData::Attribute<ECBase::ECString>::Attribute(const ECBase::ECString &);
-template <> SmartData::Attribute<ECBase::ECString>::~Attribute();
 typedef stdext::hash_map<unsigned int, Messages::MessageFactoryEntry> CharGenMessageFactoryMap;
 template <> void CharGenMessageFactoryMap::_Mylist::_Incsize(CharGenMessageFactoryMap::_Mylist::size_type);
 

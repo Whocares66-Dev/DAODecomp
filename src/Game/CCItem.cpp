@@ -5,21 +5,13 @@
 #include "ECBase/ECDynArray.h"
 #include "SmartData/Attribute.h"
 
-template <> SmartData::Attribute<int>::Attribute(const int &) throw();
 
-template <> SmartData::Attribute<int>::~Attribute();
 
-template <> SmartData::Attribute<bool>::Attribute(const bool &) throw();
 
-template <> SmartData::Attribute<bool>::~Attribute();
 
-template <> SmartData::Attribute<unsigned int>::Attribute(const unsigned int &) throw();
 
-template <> SmartData::Attribute<unsigned int>::~Attribute();
 
-template <> SmartData::Attribute<ECBase::ECString>::Attribute(const ECBase::ECString &);
 
-template <> SmartData::Attribute<ECBase::ECString>::~Attribute();
 
 template <> void *ECBase::ECDynArray<unsigned int>::At(unsigned int);
 
@@ -103,16 +95,6 @@ template <> inline __declspec(noinline) unsigned int SmartData::Attribute<unsign
     return this->value;
 }
 
-template <> inline __declspec(noinline) int SmartData::Attribute<int>::Get() const throw()
-{
-    return this->value;
-}
-
-template <> inline __declspec(noinline) bool SmartData::Attribute<bool>::Get() const throw()
-{
-    return this->value;
-}
-
 template <>
 inline __declspec(noinline) ECBase::ECDynArray<SmartData::Attribute<int> > *SmartData::Attribute<
     ECBase::ECDynArray<SmartData::Attribute<int> >, SmartData::IndexedMemberLookup>::GetValueAddress()
@@ -127,7 +109,6 @@ inline __declspec(noinline) ECBase::ECDynArray<unsigned int> *SmartData::Attribu
     return &this->value;
 }
 
-template <> TlkString *SmartData::Attribute<TlkString>::GetValueAddress();
 
 template <> inline __declspec(noinline) void std::vector<CCItem *>::push_back(CCItem *const &value)
 {

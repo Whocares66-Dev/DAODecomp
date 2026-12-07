@@ -85,9 +85,6 @@ template <> void ExploreMessageFactoryMap::_Mylist::_Incsize(ExploreMessageFacto
 #include "ECBase/ECList.h"
 #include "ECStack.h"
 #include "SmartData/Attribute.h"
-template <> SmartData::Attribute<int>::Attribute(const int &) throw();
-template <> SmartData::Attribute<bool>::Attribute(const bool &) throw();
-template <> SmartData::Attribute<unsigned int>::Attribute(const unsigned int &) throw();
 #include "SmartData/IAttribute.h"
 #include "SmartData/SmartObject.h"
 #include "Messages/GameMessage.h"
