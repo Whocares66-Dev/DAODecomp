@@ -62,18 +62,18 @@ class MaterialObjectInstance : public IMemoryFootprint
     template <class T> class ParameterAccessByReference
     {
       public:
-        __forceinline ParameterAccessByReference(const void *v) : value((T *)v)
+        ParameterAccessByReference(const void *v) : value((T *)v)
         {
         }
-        __forceinline T *Get()
+        T *Get()
         {
             return value;
         }
-        __forceinline void Set(const T *v)
+        void Set(const T *v)
         {
             value = (T *)v;
         }
-        static __forceinline bool IsReference()
+        static bool IsReference()
         {
             return true;
         }
@@ -84,15 +84,15 @@ class MaterialObjectInstance : public IMemoryFootprint
       public:
         // Matrix values are assigned with four aligned SIMD copies in
         // CreateMatrixProvider.
-        __forceinline ParameterAccessByValue(const void *v)
+        ParameterAccessByValue(const void *v)
         {
             value = *(const T *)v;
         }
-        __forceinline T *Get()
+        T *Get()
         {
             return &value;
         }
-        static __forceinline bool IsReference()
+        static bool IsReference()
         {
             return false;
         }
@@ -103,7 +103,7 @@ class MaterialObjectInstance : public IMemoryFootprint
     template <class T, class A> class ParameterValueProvider : public IParameterValueProvider<T>
     {
       public:
-        __forceinline ParameterValueProvider(const void *src) : access(src)
+        ParameterValueProvider(const void *src) : access(src)
         {
         }
         virtual T *Get();

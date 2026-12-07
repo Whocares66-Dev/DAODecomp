@@ -22,7 +22,7 @@ class MaterialParameterNames : private StringMap<unsigned int, ECBase::ECString>
     MaterialParameterNames();             // 0x00506C60
     static MaterialParameterNames *Get(); // 0x00506CD0
     unsigned int GetOrAddId(const ECBase::ECString *name); // 0x00506D40
-    __forceinline unsigned int GetOrAddId(const ECBase::ECString &name)
+    unsigned int GetOrAddId(const ECBase::ECString &name)
     {
         return GetOrAddId(const_cast<ECBase::ECString *>(&name));
     }

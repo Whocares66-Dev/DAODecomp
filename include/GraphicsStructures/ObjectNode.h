@@ -48,15 +48,15 @@ class Object
     bool test(Property) const;                     // imported (UMBRA.DLL)
     void set(Property, bool);                      // imported
     void setObjectToCellMatrix(const Matrix4x4 &); // imported
-    __forceinline bool test(int property) const
+    bool test(int property) const
     {
         return test(static_cast<Property>(property));
     }
-    __forceinline void set(int property, bool value)
+    void set(int property, bool value)
     {
         set(static_cast<Property>(property), value);
     }
-    __forceinline void setObjectToCellMatrix(const float *matrix)
+    void setObjectToCellMatrix(const float *matrix)
     {
         setObjectToCellMatrix(*reinterpret_cast<const Matrix4x4 *>(matrix));
     }

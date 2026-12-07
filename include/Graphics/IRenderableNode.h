@@ -52,7 +52,7 @@ class IRenderableNode
     virtual void SetClearColor(void *)
     {
     } // slot 0x28, NoOp_4 in the base
-    __forceinline void slot0A(void *color)
+    void slot0A(void *color)
     {
         SetClearColor(color);
     }
@@ -81,7 +81,7 @@ class IRenderableNode
     virtual IRenderable *GetOwnerRenderable();                          // 0x0053D9A0 (slot 0x84)
     virtual ~IRenderableNode();                                         // 0x0053AE30 (slot 0x88)
 
-    __forceinline IRenderableNode() : stamp(-1), items(0), umbraBlock(0), flags(0x20000), lightSubsetId(-1)
+    IRenderableNode() : stamp(-1), items(0), umbraBlock(0), flags(0x20000), lightSubsetId(-1)
     {
     }
     void SyncUmbraProperties(unsigned int oldFlags); // 0x0053AD40
