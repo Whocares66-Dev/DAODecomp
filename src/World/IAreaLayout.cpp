@@ -385,6 +385,15 @@ struct __declspec(align(16)) AtmosphereReadWorkspace
         Gff4::TemplateView view;
     } a, b;
     Gff4::TemplateView view;
+    // The vector slots share storage with the views; a union cannot hold Math::Vector4f (user constructors).
+    Math::Vector4f *A()
+    {
+        return (Math::Vector4f *)&a.f;
+    }
+    Math::Vector4f *B()
+    {
+        return (Math::Vector4f *)&b.f;
+    }
 };
 
 // FUNCTION: 0x005D00B0
@@ -418,8 +427,8 @@ void EC::ChunkManager::ReadAtmosphere(Gff4::StructReader *gff)
         zero = 0.0f;
         liveAtmosphere.m48 =
             (field = reader.GetTemplateView(&work.b.view)->FindFieldById(0x57fe), reader.ReadFloat(field, &zero));
-        AtmosphereReadWorkspace::Quad &a = work.a.f;
-        AtmosphereReadWorkspace::Quad &b = work.b.f;
+        Math::Vector4f &a = *work.A();
+        Math::Vector4f &b = *work.B();
         if (reader.GetTemplateView(&work.b.view)->FindFieldById(0x57f7))
         {
             a.x = 0;
@@ -441,8 +450,8 @@ void EC::ChunkManager::ReadAtmosphere(Gff4::StructReader *gff)
             liveAtmosphere.m4c = 1.0f;
         if (reader.GetTemplateView(&work.view)->FindFieldById(0x5801))
         {
-            AtmosphereReadWorkspace::Quad &a = work.b.f;
-            AtmosphereReadWorkspace::Quad &b = work.a.f;
+            Math::Vector4f &a = *work.B();
+            Math::Vector4f &b = *work.A();
             a.x = 0;
             a.y = 0;
             a.z = 0;
@@ -518,11 +527,8 @@ void EC::ChunkManager::ReadAtmosphere(Gff4::StructReader *gff)
     }
     if (needsFallbackColor)
     {
-        AtmosphereReadWorkspace::Quad &color = work.b.f;
-        struct
-        {
-            float x, y, z, w;
-        } defaultColor;
+        Math::Vector4f &color = *work.B();
+        Math::Vector4f defaultColor;
         defaultColor.x = 0;
         defaultColor.y = 0;
         defaultColor.z = 0;
@@ -546,8 +552,8 @@ void EC::ChunkManager::ReadAtmosphere(Gff4::StructReader *gff)
     field = gff->GetTemplateView(&work.view)->FindFieldById(0x5848);
     if (field)
     {
-        AtmosphereReadWorkspace::Quad &a = work.b.f;
-        AtmosphereReadWorkspace::Quad &b = work.a.f;
+        Math::Vector4f &a = *work.B();
+        Math::Vector4f &b = *work.A();
         Gff4::StructReader reader = gff->GetStructField(field);
         zero = 0.0f;
         liveAtmosphere.m54 =
@@ -733,9 +739,9 @@ bool IAreaLayout::Load(void *name, int arg2)
 
     s10 = reader.ReadWStringById(0xbd1, ECBase::ECString());
     {
-        float out[4];
-        sunlightColor = *static_cast<Math::PointUA4f *>(
-            reader.ReadVector4ById(out, 0xc50, &Math::PointUA4f(0.0f, 0.0f, 0.0f, 0.0f)));
+        Math::Vector4f out;
+        memcpy(&sunlightColor, reader.ReadVector4ById(&out, 0xc50, &Math::Vector4f(0.0f, 0.0f, 0.0f, 0.0f)),
+               sizeof(sunlightColor));
     }
     {
         Math::Vector4f direction;
@@ -745,9 +751,10 @@ bool IAreaLayout::Load(void *name, int arg2)
     }
     if (reader.GetTemplateView().FindFieldById(0xc4d))
     {
-        float out[4];
-        sunlightCharacterColor = *static_cast<Math::PointUA4f *>(
-            reader.ReadVector4ById(out, 0xc4d, &Math::PointUA4f(0.0f, 0.0f, 0.0f, 0.0f)));
+        Math::Vector4f out;
+        memcpy(&sunlightCharacterColor,
+               reader.ReadVector4ById(&out, 0xc4d, &Math::Vector4f(0.0f, 0.0f, 0.0f, 0.0f)),
+               sizeof(sunlightCharacterColor));
     }
     else
         sunlightCharacterColor = sunlightColor;
@@ -810,7 +817,7 @@ bool IAreaLayout::Load(void *name, int arg2)
         {
             Math::Vector4f def(0.0f, 0.0f, 0.0f);
             Math::Vector4f tmp;
-            v100.v = static_cast<Math::Vector4f *>(reader.ReadFloatVector3ById(&tmp, 0xc5d, &def.x))->v;
+            v100.v = reader.ReadFloatVector3ById(&tmp, 0xc5d, &def.x)->v;
             v110.z = ReadFloatId(reader, 0xc61);
             v110.x = ReadFloatId(reader, 0xc5e);
             v110.y = ReadFloatId(reader, 0xc5f);
