@@ -10,11 +10,15 @@ namespace ECMemory
 class PoolScope
 {
   public:
-    explicit PoolScope(const int &id) : poolId(id)
-    {
-        ::PoolIdPush(poolId);
-    }
+    explicit PoolScope(const int &id);
     ~PoolScope();
     int poolId; // +0x0
 };
+
+#ifndef ECMEMORY_POOLSCOPE_EXTERNAL_CTOR
+inline PoolScope::PoolScope(const int &id) : poolId(id)
+{
+    ::PoolIdPush(poolId);
+}
+#endif
 } // namespace ECMemory

@@ -2,6 +2,7 @@
 // order (dev/translation-units.md section 6: one of the library's own objects, after the TagArchive object).
 
 // FLAGS: /O2 /Ob2 /Oy /GS- /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
+#include "Fesl/FeslUnknown_00436F10.h"
 #include <EASTL/list.h>
 #include "Fesl/FeslUnknown_00436F30.h"
 #include "Fesl/FeslUnknown_004371B0.h"
@@ -52,22 +53,6 @@ template <> inline eastl::ListBase<Fesl::AchievementGroup, eastl::allocator>::~L
 template <> bool eastl::operator<(const eastl::string &a, const eastl::string &b);
 
 template <>
-Fesl::GroupMap::iterator eastl::lower_bound(Fesl::GroupMap::iterator, Fesl::GroupMap::iterator, const eastl::string &,
-                                            Fesl::GroupMap::value_compare);
-
-template <>
-eastl::vector_map<eastl::string, Fesl::AchievementDefinitionEntry>::base_type::iterator eastl::lower_bound(
-    eastl::vector_map<eastl::string, Fesl::AchievementDefinitionEntry>::base_type::iterator,
-    eastl::vector_map<eastl::string, Fesl::AchievementDefinitionEntry>::base_type::iterator, const eastl::string &,
-    eastl::vector_map<eastl::string, Fesl::AchievementDefinitionEntry>::value_compare);
-
-template <>
-eastl::vector_map<eastl::string, eastl::string>::base_type::iterator eastl::lower_bound(
-    eastl::vector_map<eastl::string, eastl::string>::base_type::iterator,
-    eastl::vector_map<eastl::string, eastl::string>::base_type::iterator, const eastl::string &,
-    eastl::vector_map<eastl::string, eastl::string>::value_compare);
-
-template <>
 template <>
 eastl::pair<eastl::string, Fesl::AchievementDefinitionEntry> *eastl::copy_impl<
     false,
@@ -93,21 +78,7 @@ template <> eastl::string &eastl::string::assign(const char *, const char *);
 
 typedef Fesl::GroupMap GroupMap;
 
-template <> GroupMap::insert_return_type GroupMap::insert(const value_type &);
-
 template <> GroupMap::iterator GroupMap::insert(const_iterator, const value_type &);
-
-template <> GroupMap::mapped_type &GroupMap::operator[](const key_type &);
-
-template <> inline Fesl::GroupMap::iterator Fesl::GroupMap::find(const eastl::string &key)
-{
-    const iterator last = mpEnd;
-    const iterator lower = eastl::lower_bound(mpBegin, last, key, mValueCompare);
-    iterator upper(lower);
-    if (lower != last && !mValueCompare(key, *lower))
-        ++upper;
-    return lower != upper ? lower : last;
-}
 
 int FUN_0041E7B0(int type, int key, const char *text);
 
@@ -131,11 +102,6 @@ template <> eastl::string &eastl::string::append(const char *, const char *);
 typedef Fesl::GroupMap::base_type GroupVector;
 
 typedef GroupVector::value_type GroupPair;
-
-template <> inline GroupPair *eastl::copy_backward(GroupPair *first, GroupPair *last, GroupPair *result)
-{
-    return eastl::copy_backward_impl<false, EASTL_ITC_NS::random_access_iterator_tag>::do_copy(first, last, result);
-}
 
 #include "Fesl/FeslDateTime.h"
 #include "Fesl/FeslUnknown_004221B0.h"
@@ -371,28 +337,6 @@ typedef DefinitionMap::base_type EntryVector;
 
 typedef EntryVector::value_type EntryPair;
 
-template <> AttributeMap::insert_return_type AttributeMap::insert(const AttributePair &);
-
-template <> inline AttributeMap::iterator AttributeMap::find(const eastl::string &key)
-{
-    const iterator last = mpEnd;
-    const iterator lower = eastl::lower_bound(mpBegin, last, key, mValueCompare);
-    iterator upper(lower);
-    if (lower != last && !mValueCompare(key, *lower))
-        ++upper;
-    return lower != upper ? lower : last;
-}
-
-template <> inline DefinitionMap::iterator DefinitionMap::find(const eastl::string &key)
-{
-    const iterator last = mpEnd;
-    const iterator lower = eastl::lower_bound(mpBegin, last, key, mValueCompare);
-    iterator upper(lower);
-    if (lower != last && !mValueCompare(key, *lower))
-        ++upper;
-    return lower != upper ? lower : last;
-}
-
 static __forceinline void copyAwardString(char *dst, const char *src)
 {
     if (!src)
@@ -526,8 +470,6 @@ typedef Fesl::GroupMap::iterator GroupIterator;
 typedef Fesl::GroupMap::value_compare GroupCompare;
 
 #include <stdlib.h>
-
-template <> eastl::pair<DefinitionMap::iterator, bool> DefinitionMap::insert(const DefinitionMap::value_type &);
 
 // FUNCTION: 0x00436E80
 bool FUN_00436E80()
@@ -708,10 +650,10 @@ void FeslData::SetField(int type, char *value)
 {
     if (type == 2 || type == 3)
     {
-        char *p = strstr(value, ";");
+        char *p = const_cast<char *>(strstr(static_cast<const char *>(value), ";"));
         *p = 0;
         sscanf(value, "%32s", secondText);
-        char *q = strstr(p + 1, ";");
+        char *q = const_cast<char *>(strstr(static_cast<const char *>(p + 1), ";"));
         *q = 0;
         sscanf(p + 1, "%32s", firstText);
         sscanf(q + 1, "%d", &numericValue);
@@ -1133,111 +1075,11 @@ void __fastcall FUN_00441010(Fesl::AchievementManagerImpl *);
 
 // FUNCTION: 0x004387A0 eastl::list<Fesl::AwardHistoryRecord, eastl::allocator>::erase
 
-// FUNCTION: 0x004387F0
-template <>
-AttributeIterator eastl::lower_bound(AttributeIterator first, AttributeIterator last, const eastl::string &value,
-                                     AttributeMap::value_compare)
-{
-    int count = last - first;
-    if (count > 0)
-    {
-        const char *key = value.begin();
-        int keyLength = value.end() - key;
-        do
-        {
-            int half = count >> 1;
-            AttributeIterator middle = first + half;
-            const char *name = middle->first.begin();
-            int nameLength = middle->first.end() - name;
-            int result = std::char_traits<char>::compare(name, key, eastl::min_alt(nameLength, keyLength));
-            if (result == 0)
-            {
-                if (nameLength < keyLength)
-                    result = -1;
-                else
-                    result = nameLength > keyLength;
-            }
-            if (result < 0)
-            {
-                first = middle + 1;
-                count -= half + 1;
-            }
-            else
-                count = half;
-        } while (count > 0);
-    }
-    return first;
-}
+// FUNCTION: 0x004387F0 eastl::lower_bound<eastl::pair<eastl::basic_string<char,eastl::allocator>,eastl::basic_string<char,eastl::allocator> > *,eastl::basic_string<char,eastl::allocator>,eastl::map_value_compare<eastl::basic_string<char,eastl::allocator>,eastl::pair<eastl::basic_string<char,eastl::allocator>,eastl::basic_string<char,eastl::allocator> >,eastl::less<eastl::basic_string<char,eastl::allocator> > > >
 
-// FUNCTION: 0x004388A0
-template <>
-DefinitionIterator eastl::lower_bound(DefinitionIterator first, DefinitionIterator last, const eastl::string &value,
-                                      DefinitionMap::value_compare)
-{
-    int count = last - first;
-    if (count > 0)
-    {
-        const char *key = value.begin();
-        int keyLength = value.end() - key;
-        do
-        {
-            int half = count >> 1;
-            DefinitionIterator middle = first + half;
-            const char *name = middle->first.begin();
-            int nameLength = middle->first.end() - name;
-            int result = std::char_traits<char>::compare(name, key, eastl::min_alt(nameLength, keyLength));
-            if (result == 0)
-                result = nameLength < keyLength ? -1 : (nameLength > keyLength ? 1 : 0);
-            if (result < 0)
-            {
-                first = middle + 1;
-                count = count - 1 - half;
-            }
-            else
-            {
-                count = half;
-            }
-        } while (count > 0);
-    }
-    return first;
-}
+// FUNCTION: 0x004388A0 eastl::lower_bound<eastl::pair<eastl::basic_string<char,eastl::allocator>,Fesl::AchievementDefinitionEntry> *,eastl::basic_string<char,eastl::allocator>,eastl::map_value_compare<eastl::basic_string<char,eastl::allocator>,eastl::pair<eastl::basic_string<char,eastl::allocator>,Fesl::AchievementDefinitionEntry>,eastl::less<eastl::basic_string<char,eastl::allocator> > > >
 
-// FUNCTION: 0x00438970
-template <>
-GroupIterator eastl::lower_bound(GroupIterator first, GroupIterator last, const eastl::string &value, GroupCompare)
-{
-    int count = last - first;
-    if (count > 0)
-    {
-        const char *key = value.begin();
-        int keyLength = value.end() - key;
-        while (count > 0)
-        {
-            int half = count >> 1;
-            GroupIterator middle = first + half;
-            const char *name = middle->first.begin();
-            int nameLength = middle->first.end() - name;
-            int result = std::char_traits<char>::compare(name, key, eastl::min_alt(nameLength, keyLength));
-            if (result == 0)
-            {
-                if (nameLength < keyLength)
-                    result = -1;
-                else
-                    result = (nameLength > keyLength);
-            }
-            if (result < 0)
-            {
-                first = middle + 1;
-                count = count + (-1 - half);
-            }
-            else
-            {
-                count = half;
-            }
-        }
-    }
-    return first;
-}
+// FUNCTION: 0x00438970 eastl::lower_bound<eastl::pair<eastl::basic_string<char,eastl::allocator>,Fesl::AchievementGroupEntry> *,eastl::basic_string<char,eastl::allocator>,eastl::map_value_compare<eastl::basic_string<char,eastl::allocator>,eastl::pair<eastl::basic_string<char,eastl::allocator>,Fesl::AchievementGroupEntry>,eastl::less<eastl::basic_string<char,eastl::allocator> > > >
 
 // FUNCTION: 0x00438A30 eastl::uninitialized_copy_impl<eastl::generic_iterator<eastl::pair<eastl::basic_string<char>, eastl::basic_string<char>> *>>
 
@@ -2261,20 +2103,7 @@ template <> int &ErrorMapBase::operator[](Fesl::AchievementGrant *const &key)
     return (*itLower).second;
 }
 
-// FUNCTION: 0x0043BFD0
-template <> AttributeMap::insert_return_type AttributeMap::insert(const value_type &value)
-{
-    iterator last;
-    iterator node;
-    {
-        AttributeMap *__restrict range = this;
-        last = range->end();
-        node = eastl::lower_bound(range->begin(), last, value.first, mValueCompare);
-    }
-    if (node != last && !mValueCompare(value, *node))
-        return insert_return_type(node, false);
-    return insert_return_type(base_type::insert(node, value), true);
-}
+// FUNCTION: 0x0043BFD0 eastl::vector_map<eastl::basic_string<char,eastl::allocator>,eastl::basic_string<char,eastl::allocator>,eastl::less<eastl::basic_string<char,eastl::allocator> >,eastl::allocator,eastl::vector<eastl::pair<eastl::basic_string<char,eastl::allocator>,eastl::basic_string<char,eastl::allocator> >,eastl::allocator> >::insert
 
 // FUNCTION: 0x0043C030 eastl::list<Fesl::AchievementGrant>::operator=
 
@@ -3263,7 +3092,7 @@ int Fesl::AchievementManagerImpl::PrimarySlot14(char *data, int size)
         if (FUN_00420BC0((short *)s, strlen(s)) != hash && type == 3)
             return -703;
         data[size - 1] = 0;
-        char *p = strstr(s, "@");
+        char *p = const_cast<char *>(strstr(static_cast<const char *>(s), "@"));
         while (p)
         {
             *p = 0;
@@ -3273,7 +3102,7 @@ int Fesl::AchievementManagerImpl::PrimarySlot14(char *data, int size)
             reinterpret_cast<FeslData *>(d)->SetField(type, s);
             UpsertEntry(*d);
             s = p + 1;
-            p = strstr(s, "@");
+            p = const_cast<char *>(strstr(static_cast<const char *>(s), "@"));
             d->Fesl::AchievementDefinitionEntry::~AchievementDefinitionEntry();
         }
         return 0;
@@ -3873,15 +3702,7 @@ void Fesl::AchievementGroupEntry::PruneInactiveEntries()
 
 // FUNCTION: 0x00440880 Fesl::AchievementManagerImpl::`scalar deleting destructor'
 
-// FUNCTION: 0x004408B0
-template <> eastl::pair<DefinitionIterator, bool> DefinitionMap::insert(const DefinitionPair &value)
-{
-    const DefinitionIterator last = mpEnd;
-    const DefinitionIterator it = eastl::lower_bound(mpBegin, last, value.first, mValueCompare);
-    if (it != last && !mValueCompare(value.first, *it))
-        return eastl::pair<DefinitionIterator, bool>(it, false);
-    return eastl::pair<DefinitionIterator, bool>(base_type::insert(it, value), true);
-}
+// FUNCTION: 0x004408B0 eastl::vector_map<eastl::basic_string<char,eastl::allocator>,Fesl::AchievementDefinitionEntry,eastl::less<eastl::basic_string<char,eastl::allocator> >,eastl::allocator,eastl::vector<eastl::pair<eastl::basic_string<char,eastl::allocator>,Fesl::AchievementDefinitionEntry>,eastl::allocator> >::insert
 
 // FUNCTION: 0x00440910 eastl::pair<eastl::basic_string<char,eastl::allocator>,Fesl::AchievementGroupEntry>::pair
 
@@ -3981,20 +3802,7 @@ void __fastcall FUN_00441010(Fesl::AchievementManagerImpl *s)
 }
 
 // Inserts a group only when its key is absent.
-// FUNCTION: 0x004410D0
-template <> GroupMap::insert_return_type GroupMap::insert(const value_type &value)
-{
-    iterator last;
-    iterator node;
-    {
-        GroupMap *__restrict range = this;
-        last = range->end();
-        node = eastl::lower_bound(range->begin(), last, value.first, mValueCompare);
-    }
-    if (node != last && !mValueCompare(value, *node))
-        return insert_return_type(node, false);
-    return insert_return_type(base_type::insert(node, value), true);
-}
+// FUNCTION: 0x004410D0 eastl::vector_map<eastl::basic_string<char,eastl::allocator>,Fesl::AchievementGroupEntry,eastl::less<eastl::basic_string<char,eastl::allocator> >,eastl::allocator,eastl::vector<eastl::pair<eastl::basic_string<char,eastl::allocator>,Fesl::AchievementGroupEntry>,eastl::allocator> >::insert
 
 // Uses the hint when it keeps the groups ordered, otherwise finds the insertion position.
 // FUNCTION: 0x00441130
@@ -4028,20 +3836,7 @@ void Fesl::AchievementManagerImpl::vf18()
 }
 
 // Finds or inserts an achievement group by its key.
-// FUNCTION: 0x00441250 eastl::vector_map<eastl::basic_string<char>, Fesl::AchievementGroupEntry>::operator[]
-template <> GroupMap::mapped_type &GroupMap::operator[](const key_type &key)
-{
-    iterator last;
-    iterator pos;
-    {
-        GroupMap *__restrict range = this;
-        last = range->end();
-        pos = eastl::lower_bound(range->begin(), last, key, mValueCompare);
-    }
-    if (pos == last || mValueCompare(key, *pos))
-        pos = insert(pos, value_type(key, mapped_type()));
-    return pos->second;
-}
+// FUNCTION: 0x00441250 eastl::vector_map<eastl::basic_string<char,eastl::allocator>,Fesl::AchievementGroupEntry,eastl::less<eastl::basic_string<char,eastl::allocator> >,eastl::allocator,eastl::vector<eastl::pair<eastl::basic_string<char,eastl::allocator>,Fesl::AchievementGroupEntry>,eastl::allocator> >::operator[]
 
 static __forceinline eastl::pair<GroupMap::iterator, GroupMap::iterator> FindGroupRange(GroupMap *groups,
                                                                                         const eastl::string &key,
