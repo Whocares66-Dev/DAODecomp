@@ -412,7 +412,7 @@ Graphics::Texture2D *TexManager::CreateTexture2DFromDDS(const DDSFileHeader *h, 
                 rc.bottom = height;
                 rc.right = width;
                 tex->LockLevel(level, &rc, &lr, 0);
-                char *dst = lr.bits;
+                char *dst = (char *)lr.bits;
                 if (fi->id == 4)
                 {
                     int j = 0;
@@ -491,7 +491,7 @@ Graphics::TextureCubeMap *TexManager::CreateCubeTextureFromDDS(const DDSFileHead
             texture->LockFace(face, level, reinterpret_cast<unsigned>(&region.rect),
                               reinterpret_cast<unsigned>(&region.locked), 0);
 
-            char *dst = region.locked.bits;
+            unsigned char *dst = static_cast<unsigned char *>(region.locked.bits);
             if (format->id == 4)
             {
                 unsigned dstOffset = 0;
@@ -706,7 +706,7 @@ Graphics::Texture2D *TexManager::CreateCompressedTexture2DFromDDS(const DDSFileH
                     tex->LockLevel(k, &rc, &lr, 0);
                     unsigned int across = (fi->blockDim - rc.left + rc.right - 1) / fi->blockDim;
                     unsigned int rowBytes = across * fi->dstBpp;
-                    char *bits = lr.bits;
+                    char *bits = (char *)lr.bits;
                     const char *rowSrc = pSrc;
                     for (unsigned int r = 0; r < (fi->blockDim - rc.top + rc.bottom - 1) / fi->blockDim; ++r)
                     {

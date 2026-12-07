@@ -90,7 +90,7 @@ void Renderer::GTextureD3D9Impl::Update(int level, int count, const UpdateRect *
         Graphics::LockedRect locked;
         driver->vfunction91(static_cast<Graphics::Texture2D *>(d3dTexture), level, &dest.Left, &locked, 0);
         for (int row = 0; row < size.Height; ++row)
-            memcpy(locked.bits + locked.pitch * row,
+            memcpy(static_cast<UByte *>(locked.bits) + locked.pitch * row,
                    image->pData + ((rect.Top + row) * image->Pitch + image->GetBytesPerPixel() * rect.Left),
                    image->GetBytesPerPixel() * size.Width);
         driver->UploadTextureLevel(static_cast<Graphics::Texture2D *>(d3dTexture), level, &dest.Left, &locked, 0);
@@ -298,7 +298,7 @@ bool Renderer::GTextureD3D9Impl::InitTexture(GImageBase *image, int targetWidth,
         UInt rows = sourceRect.height;
         for (UInt y = 0; y < rows; y++)
         {
-            memcpy(locked.bits + y * locked.pitch, mipData + y * pitch, pitch);
+            memcpy(static_cast<UByte *>(locked.bits) + y * locked.pitch, mipData + y * pitch, pitch);
         }
 
         if (level < (levelsNeeded - 1))
