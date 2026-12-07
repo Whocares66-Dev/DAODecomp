@@ -140,7 +140,7 @@ namespace Renderer
 {
 namespace ShadowMaps
 {
-char *__cdecl GetCurrentPartition();
+void *__cdecl GetCurrentPartition();
 
 struct ShaderBuffer;
 
@@ -563,9 +563,9 @@ void Graphics::ISceneInstance::ClearDrawFlag()
 }
 
 // FUNCTION: 0x00537F70
-void Graphics::ISceneInstance::SetFocusObject(IRoomLayout * object)
+void Graphics::ISceneInstance::SetFocusObject(unsigned int object)
 {
-    focusObject = object;
+    focusObject = (IRoomLayout *)object;
 }
 
 // FUNCTION: 0x00537F80

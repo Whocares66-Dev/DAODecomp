@@ -90,7 +90,7 @@ void *CreateSphereDeviceMesh(const Math::Vector4f *centre, float radius, int seg
 
 void __cdecl ApplyLightmapsOrTextureVariant(void *object, void *lightmaps, ECBase::ECString *variant);
 
-void *__cdecl CreateBoxDeviceMesh(float *corner0, float *corner1);
+Graphics::Batch *__cdecl CreateBoxDeviceMesh(float *corner0, float *corner1);
 
 } // namespace GraphicsStructures
 
@@ -259,7 +259,7 @@ bool GraphicsStructures::GraphicsStructuresManager::DestroyObject(Graphics::IBas
 // FUNCTION: 0x00572590
 void *GraphicsStructures::GraphicsStructuresManager::GetObject(ECBase::ECString * handle)
 {
-    Graphics::IBaseObject *p = FindByName(handle);
+    Graphics::IBaseObject *p = FindByName((void *)handle);
     if (p != 0)
     {
         return static_cast<Object *>(p);
@@ -272,7 +272,7 @@ void *GraphicsStructures::GraphicsStructuresManager::GetObject(ECBase::ECString 
 // FUNCTION: 0x005725B0
 void *GraphicsStructures::GraphicsStructuresManager::GetRenderable(ECBase::ECString * handle)
 {
-    Graphics::IBaseObject *p = FindByName(handle);
+    Graphics::IBaseObject *p = FindByName((void *)handle);
     if (p != 0)
     {
         Object *object = static_cast<Object *>(p);

@@ -22,14 +22,14 @@ static __forceinline CFixedPolicy *CreateFixedPolicy(int value)
 
 // From src/World/0x005CB850_CFixedPolicy_Decide.cpp
 // FUNCTION: 0x005CB850
-void CFixedPolicy::Decide(Layout *layout, EC::ChunkViewer *viewer, Chunk *chunk, int *outState)
+void CFixedPolicy::Decide(Layout *layout, EC::ChunkViewer *viewer, IRoomLayout *chunk, int *outState)
 {
     *outState = fixedState;
 }
 
 // From src/Camera/0x005CB860_CCameraFixedPolicy_Decide.cpp
 // FUNCTION: 0x005CB860
-void CCameraFixedPolicy::Decide(Layout *param1, EC::ChunkViewer *param2, Chunk *param3, int *out)
+void CCameraFixedPolicy::Decide(Layout *param1, EC::ChunkViewer *param2, IRoomLayout *param3, int *out)
 {
     unsigned count = thresholds.size();
     const Threshold *p = thresholds.GetData();

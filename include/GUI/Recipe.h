@@ -30,7 +30,7 @@ class Recipe : public SmartData::SmartObject
     // table)
     void AddIngredient(void *a, void *b); // 0x007273C0
     Recipe(int id, unsigned type, unsigned skill, ECBase::ECString *name,
-           ECBase::ECString *product); // 0x00726BE0
+           const ECBase::ECString *product); // 0x00726BE0
 
     SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>

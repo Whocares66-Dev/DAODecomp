@@ -970,14 +970,14 @@ bool EclipseGame::IsInputSuspended()
 }
 
 // FUNCTION: 0x004028C0
-void EclipseGame::SetCurrentScene(void *scene)
+void EclipseGame::SetCurrentScene(Graphics::ISceneInstance *scene)
 {
     if (scene == 0)
     {
         g_graphics->SetCurrentScene((Graphics::ISceneInstance *)mainScene);
         return;
     }
-    g_graphics->SetCurrentScene((Graphics::ISceneInstance *)scene);
+    g_graphics->SetCurrentScene(scene);
 }
 
 // FUNCTION: 0x004028F0
@@ -1069,7 +1069,7 @@ bool EclipseGame::InitializeSound()
 {
     if (!g_ClientOptions->soundDisabled.Get())
     {
-        void *h = platform->vf10();
+        HWND__ *h = platform->vf10();
         bool b = g_ClientOptions->useStereoSound.Get();
         if (SoundManager::Get()->Initialize(false, b, h))
         {
@@ -1776,9 +1776,9 @@ Graphics::ISceneInstance *EclipseGame::CreateScene(bool createGuiScene, bool arg
 
 // From src/App/0x0040DF70_EclipseGame_Create.cpp
 // FUNCTION: 0x0040DF70
-void *EclipseGame::Create(void *platform)
+EclipseGame *EclipseGame::Create(Eclipse::PlatformWin32 *platform)
 {
-    EclipseGame *p = new EclipseGame((Eclipse::PlatformWin32 *)(platform));
+    EclipseGame *p = new EclipseGame(platform);
     g_eclipseGame = p;
     return p;
 }
@@ -1820,7 +1820,7 @@ bool EclipseGame::InitializeGraphics()
     int iStack44;
     int iVar6;
     int iVar7;
-    unsigned int uVar5;
+    HWND__ *uVar5;
     char cVar2;
     CClientOptions *opts;
     bool b30;
@@ -1867,7 +1867,7 @@ bool EclipseGame::InitializeGraphics()
         ECBase::ECString name(*opts->debugOptions.defaultSubmissionQueue.GetValueAddress());
         g_graphics->SetString_0xD0(name);
         Eclipse::IGraphicsInternal *gfx = g_graphics;
-        uVar5 = reinterpret_cast<unsigned int>(platform->vf10());
+        uVar5 = platform->vf10();
         cVar2 = gfx->StartRenderer(uVar5, iStack44, iVar6, d410, b30, 0);
         if (unk198 != 0)
         {
@@ -2255,9 +2255,9 @@ int Eclipse::InitializeTask::Execute(float dt)
 }
 
 // FUNCTION: 0x00410D30
-int EclipseGame::Run(void *commandLine)
+int EclipseGame::Run(ECBase::ECString *commandLine)
 {
-    ProcessCommandLine(static_cast<ECBase::ECString *>(commandLine), true);
+    ProcessCommandLine(commandLine, true);
     CClientOptions::CreateGlobals();
     SetUpFileAliases();
     if (EngineServices::Get() != 0)

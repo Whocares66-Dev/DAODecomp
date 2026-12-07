@@ -1,4 +1,5 @@
 #pragma once
+namespace Graphics { class GraphicsDriver; }
 // GraphicsStructures::ObjectNodeWeapontrailBlueprint: an ObjectNodeBlueprint
 // (0x130) plus two ints, two wide strings and a flag. Size 0x180:
 // ReadWeapontrailBlueprint's operator new takes 0x180 (push 0x180 at
@@ -26,7 +27,7 @@ class ObjectNodeWeapontrailBlueprint : public ObjectNodeBlueprint
     virtual void GetMemoryFootprint(int *size, int *shared); // 0x005B18A0
     virtual ObjectNode *Instantiate(char **cursor, void *auxiliary, Object *owner, Object *target,
                                     ObjectBlueprint *objectBlueprint,
-                                    int *readerWord); // 0x005B1A60
+                                    Graphics::GraphicsDriver *readerWord); // 0x005B1A60
     virtual unsigned GetNodeSize();                   // 0x005B0C60
     virtual unsigned char GetUseVariationTint();      // 0x0058C170
 

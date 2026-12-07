@@ -28,7 +28,7 @@ class __single_inheritance CVirtualMachineCommands : public CVirtualMachineCmdIm
     virtual void DescribeObject(unsigned int objectId, int *status, void **outLabel, void **outValue);
     virtual int ConnectDebugger();
     virtual void DisconnectDebugger();
-    virtual void SendToDebugger(char *buffer, int length);
+    virtual void SendToDebugger(void *buffer, int length);
     virtual int ReceiveFromDebugger(void *buffer, int *length);
     virtual void vf64();
     void Register(int index, CommandHandler handler, const char *name); // 0x0064DD40

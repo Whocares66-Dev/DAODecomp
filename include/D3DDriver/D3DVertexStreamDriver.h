@@ -53,7 +53,7 @@ class D3DVertexStreamDriver : public D3DVertexStream, private D3DResetable
     D3DVertexStreamDriver(IDirect3DVertexBuffer9 *, unsigned int, unsigned int, void *, int, bool, bool,
                           D3DGraphicsDriver *);
     virtual ~D3DVertexStreamDriver();
-    virtual void *Lock(unsigned, unsigned, unsigned);
+    virtual int *Lock(unsigned, unsigned, unsigned);
     virtual void Unlock();
     virtual void CollectResourceFootprint(Graphics::MemoryFootprintTally *);
     virtual char *GetShadowCopy();                     // slot 6, folded Stub::GetDword_0x38 at 0x00870300

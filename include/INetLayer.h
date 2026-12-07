@@ -14,12 +14,12 @@ class INetLayer
 {
   public:
     virtual ~INetLayer();
-    virtual int Initialize(void *owner) = 0;
+    virtual int Initialize(CClientExoApp *owner) = 0;
     virtual CClientExoApp *GetOwner() = 0;
     virtual int Shutdown() = 0;
     virtual int OpenUdpSockets(int kind, int arg2, int arg3, int port) = 0;
     virtual int CloseUdpSockets(int kind) = 0;
-    virtual int StartSession(ECBase::ECString *sessionName, unsigned int maxPlayers) = 0;
+    virtual int StartSession(ECBase::ECString *name, unsigned int maxPlayers) = 0;
     virtual int HasPlayerPassword() = 0;
     virtual void *GetPlayerPassword() = 0;
     virtual int SetPlayerPassword(const ECBase::ECString &password) = 0;
@@ -36,9 +36,7 @@ class INetLayer
     virtual int BeginResolveHost(ECBase::ECString *host, int seconds) = 0;
     virtual int PollResolveHost(unsigned int *outAddress) = 0;
     virtual int EndResolveHost() = 0;
-    virtual int StartSessionListing(int pageSize, int kind, int *hostAddress, unsigned short hostPort, int value,
-                                    unsigned short countA, ECBase::ECString *listA, unsigned short countB, ECBase::ECString *listB,
-                                    unsigned short countC, ECBase::ECString *listC) = 0;
+    virtual int StartSessionListing(int pageSize, int kind, int *hostAddress, unsigned short hostPort, int value, unsigned short countA, ECBase::ECString *listA, unsigned short countB, ECBase::ECString *listB, unsigned short countC, ECBase::ECString *listC) = 0;
     virtual int KeepHostEndpointAlive() = 0;
     virtual int RegisterListedHostEndpoints(int listKind) = 0;
     virtual int HasSessionListEntries() = 0;
@@ -70,7 +68,7 @@ class INetLayer
     virtual int DisconnectFromHost() = 0;
     virtual int IsHostAddressLocal() = 0;
     virtual void ProcessDatagrams(unsigned int flush) = 0;
-    virtual int SendMessage(int targetId, void *data, unsigned int size, unsigned int flags) = 0;
+    virtual int SendMessage(int targetId, unsigned char *data, unsigned int size, unsigned int flags) = 0;
     virtual int SendDatagram(int endpointId, void *data, unsigned int length, int kind, int port) = 0;
     virtual int Update(unsigned int mask) = 0;
     virtual int GetEndpointAddress(int endpointId, int *outKind, unsigned int **outAddress, int unused,
@@ -81,7 +79,7 @@ class INetLayer
                                    unsigned int *outPort) = 0;
     virtual void *GetHostAddressPortString() = 0;
     virtual void *GetLocalHostAddressString() = 0;
-    virtual int *GetUdpSocket() = 0;
+    virtual unsigned int GetUdpSocket() = 0;
     virtual void ReturnToStartMenu(int value) = 0;
     virtual void vf65(void *unused) = 0;
     virtual void vfunction67(unsigned short value) = 0;

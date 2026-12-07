@@ -9,7 +9,6 @@
 #include <fmod_event.hpp>
 
 #include "ECBase/ECDynArray.h"
-namespace FMOD { class Event; }
 
 namespace EclipsePrivate
 {
@@ -33,12 +32,12 @@ class CMusicThemeContent_FMOD : public EclipsePrivate::CMusicThemeContent
     virtual void GetDebugText(ECBase::ECString *out);        // override slot 12, matched, 0x005C13A0
     virtual bool GetCurrentTrackName(ECBase::ECString *out); // override slot 13, matched, 0x005C3A60
     void StopAllEvents(bool param_1);
-    void StopMusicEvent(FMOD::Event *event, bool immediate);
-    void SetMusicEventVolume(FMOD::Event *event, float volume);
-    void SetMusicEventPitch(FMOD::Event *event, float pitch);
+    void StopMusicEvent(void *event, bool immediate);
+    void SetMusicEventVolume(void *event, float volume);
+    void SetMusicEventPitch(void *event, float pitch);
     void SetPitch(float pitch);
     void SetMusicStateParameter(FMOD::Event *ev, float value);
-    bool IsMusicEventPlaying(FMOD::Event *event, bool needChannels);
+    bool IsMusicEventPlaying(void *event, bool needChannels);
     bool HasProjectFileChanged();
     CMusicThemeContent_FMOD();
     void UpdateVolumeAndPitch(float param_1);

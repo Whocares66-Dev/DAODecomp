@@ -393,7 +393,6 @@ using namespace SpeedTree;
 #include <fmod.hpp>
 #include "ECMemory/Pools.h"
 namespace Graphics { class IWindProxy; }
-namespace CSpeedTreeRT { struct SMapBank; }
 namespace Graphics { class IWindInstance; }
 
 // From src/Rendering/0x0052CD60_GraphicsStructures_SpeedTreeInstance_SetLod.cpp
@@ -1426,7 +1425,7 @@ CInstancePhysicsNode::CInstancePhysicsNode(Physics::ISimulatable *owner, const M
 
 // From src/Physics/0x0052D670_CInstancePhysicsNode_GetWorldMatrix.cpp
 // FUNCTION: 0x0052D670
-void CInstancePhysicsNode::GetWorldMatrix(void *outMatrix)
+void CInstancePhysicsNode::GetWorldMatrix(float *outMatrix)
 {
     __m128 *out = (__m128 *)outMatrix;
     out[0] = worldRows[0];

@@ -333,9 +333,9 @@ template <class T> void *SmartData::PointerArrayMemberIteratorImpl<T>::GetValue(
 // FUNCTION: 0x00726840 SmartData::Attribute<ECBase::ECDynArray<GUI::Recipe *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 
 // FUNCTION: 0x007268E0
-template <> int SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<GUI::Recipe *> >::GetMemberId(ECBase::ECString *name)
+template <> int SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<GUI::Recipe *> >::GetMemberId(void *name)
 {
-    return name->WideToLongSigned();
+    return static_cast<ECBase::ECString *>(name)->WideToLongSigned();
 }
 
 // FUNCTION: 0x007268F0 SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<GUI::Recipe *> >::GetMemberName
@@ -386,7 +386,7 @@ void __stdcall ResampleImage(int a1, int a2, int a3, int a4, int a5, int a6, int
 // From src/GUI/0x0072B750_GUI_TournamentScoreboardEntry_TournamentScoreboardEntry.cpp
 
 // FUNCTION: 0x00726BE0
-GUI::Recipe::Recipe(int id, unsigned type, unsigned skill, ECBase::ECString *name, ECBase::ECString *product)
+GUI::Recipe::Recipe(int id, unsigned type, unsigned skill, ECBase::ECString *name, const ECBase::ECString *product)
     : a58(id), a68(type), a78(skill), a88(*name),
       list(ECBase::ECDynArray<Ingredient *>(0)), aCC(*product),
       aF4(ECBase::ECString()), a11C(ECBase::ECString()), a144(ECBase::ECString()), a16C(0), a17C(false)
@@ -494,7 +494,7 @@ void GUI::GUICrafting::OnShow()
                         {
                             Recipe *r = new Recipe(
                                 rowId, type, skill, &name,
-                                (void *)&static_cast<const ECBase::ECString &>(product.Left(product.size() - 4)));
+                                &static_cast<const ECBase::ECString &>(product.Left(product.size() - 4)));
                             if (count1 > 0)
                                 r->AddIngredient(&ingredient1, (void *)count1);
                             if (count2 > 0)

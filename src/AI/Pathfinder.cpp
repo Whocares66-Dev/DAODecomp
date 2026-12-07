@@ -285,12 +285,12 @@ bool Pathfinding::Pathfinder::CanWalkStraight(const float *from, const float *to
 }
 
 // FUNCTION: 0x00A4BF00
-float Pathfinding::Pathfinder::Distance2D(float *a, float *b)
+float Pathfinding::Pathfinder::Distance2D(Vector3 *a, Vector3 *b)
 {
     static float s_sqrt2 = sqrt(2.0f);
-    float d0 = a[0] - b[0];
+    float d0 = a->x - b->x;
     float dx = (float)fabs(d0);
-    float d1 = a[1] - b[1];
+    float d1 = a->y - b->y;
     float dy = (float)fabs(d1);
     if (!(dy > dx + 9.999999974752427e-07) && dx - 9.999999974752427e-07 <= dy)
         return dx * s_sqrt2;
@@ -305,17 +305,17 @@ float Pathfinding::Pathfinder::Distance2D(float *a, float *b)
 }
 
 // FUNCTION: 0x00A4C020
-int Pathfinding::Pathfinder::IsFartherThan2D(float *a, float *b, float r)
+int Pathfinding::Pathfinder::IsFartherThan2D(Vector3 *a, Vector3 *b, float r)
 {
-    float dx = fabsf(a[0] - b[0]);
-    float dy = fabsf(a[1] - b[1]);
+    float dx = fabsf(a->x - b->x);
+    float dy = fabsf(a->y - b->y);
     if (dx * dx + dy * dy > r * r)
         return 1;
     return 0;
 }
 
 // FUNCTION: 0x00A4C090
-float Pathfinding::Pathfinder::OctileDistance2D(float *a, float *b)
+float Pathfinding::Pathfinder::OctileDistance2D(Vector3 *a, Vector3 *b)
 {
     static unsigned s_guard;
     static float s_sqrt2;
@@ -325,8 +325,8 @@ float Pathfinding::Pathfinder::OctileDistance2D(float *a, float *b)
         volatile float t = (float)sqrt(2.0);
         s_sqrt2 = t;
     }
-    float dx = fabs(a[0] - b[0]);
-    float dy = fabs(a[1] - b[1]);
+    float dx = fabs(a->x - b->x);
+    float dy = fabs(a->y - b->y);
     if (dx > dy)
         return (dx - dy) + dy * s_sqrt2;
     return (dy - dx) + s_sqrt2 * dx;
@@ -379,8 +379,8 @@ int Pathfinding::Pathfinder::Collapse(Path *path, int first, int last)
         {
             int cnt = (int)(Distance2D(p->GetWaypoint(first), p->GetWaypoint(first + 1)) /
                             this->smoothingSize);
-            float *w1 = p->GetWaypoint(first + 1);
-            float *w0 = p->GetWaypoint(first);
+            Vector3 *w1 = p->GetWaypoint(first + 1);
+            Vector3 *w0 = p->GetWaypoint(first);
             if (cnt > 0)
             {
                 float denom = (float)(cnt + 1);
@@ -388,9 +388,9 @@ int Pathfinding::Pathfinder::Collapse(Path *path, int first, int last)
                 int c = cnt;
                 do
                 {
-                    local_30.x = w1[0] - ((float)i * (w1[0] - w0[0])) / denom;
-                    local_30.y = w1[1] - ((w1[1] - w0[1]) * (float)i) / denom;
-                    local_30.z = w1[2] - ((w1[2] - w0[2]) * (float)i) / denom;
+                    local_30.x = w1->x - ((float)i * (w1->x - w0->x)) / denom;
+                    local_30.y = w1->y - ((w1->y - w0->y) * (float)i) / denom;
+                    local_30.z = w1->z - ((w1->z - w0->z) * (float)i) / denom;
                     p->InsertWaypoint(&local_30.x, first + 1);
                     i = i + 1;
                     c = c - 1;
@@ -599,32 +599,32 @@ void Pathfinding::Pathfinder::CutCorner(Path *path, int i0, int i1, int i2, floa
     *outAdded = 0;
 
     Vector3 na, nc, c, a, b;
-    float *p = path->GetWaypoint(i0);
-    a.x = p[0];
-    a.y = p[1];
-    a.z = p[2];
+    Vector3 *p = path->GetWaypoint(i0);
+    a.x = p->x;
+    a.y = p->y;
+    a.z = p->z;
     p = path->GetWaypoint(i1);
-    b.x = p[0];
-    b.y = p[1];
-    b.z = p[2];
+    b.x = p->x;
+    b.y = p->y;
+    b.z = p->z;
     p = path->GetWaypoint(i2);
-    c.x = p[0];
-    c.y = p[1];
-    c.z = p[2];
+    c.x = p->x;
+    c.y = p->y;
+    c.z = p->z;
 
-    if (!IsFartherThan2D(&a.x, &b.x, 0.0f))
+    if (!IsFartherThan2D(&a, &b, 0.0f))
     {
         path->RemoveWaypoint(i1);
         *outChanged = 1;
         return;
     }
-    if (!IsFartherThan2D(&c.x, &b.x, 0.0f))
+    if (!IsFartherThan2D(&c, &b, 0.0f))
     {
         path->RemoveWaypoint(i1);
         *outChanged = 1;
         return;
     }
-    if (!IsFartherThan2D(&a.x, &c.x, 0.5f))
+    if (!IsFartherThan2D(&a, &c, 0.5f))
     {
         path->RemoveWaypoint(i1);
         *outChanged = 1;
@@ -633,7 +633,7 @@ void Pathfinding::Pathfinder::CutCorner(Path *path, int i0, int i1, int i2, floa
 
     if (fabsf((b.y - a.y) * (c.x - b.x) - (c.y - b.y) * (b.x - a.x)) < 0.01)
     {
-        if (!IsFartherThan2D(&a.x, &c.x, smoothingSize))
+        if (!IsFartherThan2D(&a, &c, smoothingSize))
         {
             path->RemoveWaypoint(i1);
             *outChanged = 1;
@@ -642,7 +642,7 @@ void Pathfinding::Pathfinder::CutCorner(Path *path, int i0, int i1, int i2, floa
     }
 
     float twoSize = size + size;
-    if (IsFartherThan2D(&a.x, &b.x, twoSize))
+    if (IsFartherThan2D(&a, &b, twoSize))
     {
         na.x = a.x - (a.x - b.x) * 0.5;
         na.y = a.y - (a.y - b.y) * 0.5;
@@ -656,7 +656,7 @@ void Pathfinding::Pathfinder::CutCorner(Path *path, int i0, int i1, int i2, floa
         skipA = 1;
     }
 
-    if (IsFartherThan2D(&c.x, &b.x, twoSize))
+    if (IsFartherThan2D(&c, &b, twoSize))
     {
         nc.x = c.x - (c.x - b.x) * 0.5;
         nc.y = c.y - (c.y - b.y) * 0.5;
@@ -675,7 +675,7 @@ void Pathfinding::Pathfinder::CutCorner(Path *path, int i0, int i1, int i2, floa
         if (!static_cast<char>(IsObtuseTurn(&a.x, &b.x, &c.x)))
         {
             Vector3 p1 = b;
-            float d = Distance2D(&a.x, &b.x);
+            float d = Distance2D(&a, &b);
             if (!(d < 0.55f))
             {
                 if (d != 0.0f)
@@ -684,7 +684,7 @@ void Pathfinding::Pathfinder::CutCorner(Path *path, int i0, int i1, int i2, floa
                 }
                 p1.x = a.x + (b.x - a.x) * d;
                 p1.y = a.y + (b.y - a.y) * d;
-                d = Distance2D(&b.x, &c.x);
+                d = Distance2D(&b, &c);
                 if (!(d < 0.55f))
                 {
                     if (d != 0.0f)

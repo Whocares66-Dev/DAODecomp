@@ -357,7 +357,7 @@ void *GetFarPartition()
 }
 
 // FUNCTION: 0x00451870
-char *GetCurrentPartition()
+void *GetCurrentPartition()
 {
     if ((s_flags & 3) != 0 && s_currentPartitionIndex != -1)
     {

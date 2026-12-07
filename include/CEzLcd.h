@@ -20,7 +20,7 @@ class CEzLcdPage : public CLCDManager
     // 0x008981B0 CEzLcdPage::OnLCDButtonUp.
     virtual void OnLCDButtonDown(int button);
     virtual void OnLCDButtonUp(int button);
-    int SetText(int, wchar_t *);
+    int SetText(int, const wchar_t *);
     int SetVisible(int, int);  // 0x00898520
     CLCDBase *GetObjectW(int); // 0x00898360
     int FUN_008983D0(int, const wchar_t *, int);
@@ -60,7 +60,7 @@ class CEzLcd
     int unk32C, unk330, unk334, unk338;
     CEzLcd();
     ~CEzLcd();
-    int SetText(int, wchar_t *);
+    int SetText(int, const wchar_t *);
     int SetBitmap(int, HBITMAP__ *);
     int SetOrigin(int, int, int);
     int SetVisible(int, int);

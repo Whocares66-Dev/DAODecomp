@@ -3,7 +3,7 @@
 #include <xmmintrin.h>
 
 class Layout;
-class Chunk;
+class IRoomLayout;
 namespace Math
 {
 class Vector4f;
@@ -75,7 +75,7 @@ class IndoorStreamPolicy : public ILayoutPolicy
 {
   public:
     virtual ~IndoorStreamPolicy(); // slot 0, body 0x005D3F70, deleting 0x005D3F80
-    virtual void Decide(Layout *a, ChunkViewer *b, Chunk *c,
+    virtual void Decide(Layout *a, ChunkViewer *b, IRoomLayout *c,
                         int *out); // override slot 1, matched, 0x005D3FA0
     IndoorStreamPolicy(float nearDistance, float farDistance);
     float nearSq;     // +0x8

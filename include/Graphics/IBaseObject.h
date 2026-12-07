@@ -13,6 +13,7 @@ class MemoryFootprintTally;
 namespace Graphics { class IAnimatableNode; }
 
 struct Vector3;
+namespace GUI { class HeadPreset; }
 namespace Math
 {
 class Vector4f;
