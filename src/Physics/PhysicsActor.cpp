@@ -329,7 +329,7 @@ float *Physics::PhysicsActor::GetRandomPointInShape(float *out, NxShape *shape)
         Math::Vector4f v40;
         ScaleInto(v40, hi.v, c);
         Math::Vector4f v50 = Scale(lo.v, a);
-        const Vector3 *v = (const Vector3 *)GetGeodesicSphere()->GetRandomVertex();
+        const Vector3f *v = GetGeodesicSphere()->GetRandomVertex();
         Math::Vector4f v30 = Scale(*v, b);
         *(__m128 *)out = _mm_add_ps(_mm_add_ps(*(__m128 *)&v50, *(__m128 *)&v40), *(__m128 *)&v30);
         return out;
@@ -341,7 +341,7 @@ float *Physics::PhysicsActor::GetRandomPointInShape(float *out, NxShape *shape)
         NxVec3 center = FromNxV(sphere.center);
         float radius = sphere.radius;
         float a = RandomUnitFloat();
-        const Vector3 *v = (const Vector3 *)GetGeodesicSphere()->GetRandomVertex();
+        const Vector3f *v = GetGeodesicSphere()->GetRandomVertex();
         float t = a * radius;
         Math::Vector4f vec;
         ScaleInto(vec, *v, t);
@@ -424,7 +424,7 @@ void Physics::PhysicsActor::GetRandomPointAndNormalInShape(NxShape *shape, Vecto
         float segmentLength = Length(*(const Vector3f *)&p1 - *(const Vector3f *)&p0);
         float t = RandomUnit();
         float radius = RandomUnit() * capsule.radius;
-        Vector3f point = Scaled(*static_cast<const Vector3f *>(GetGeodesicSphere()->GetRandomVertex()), radius) +
+        Vector3f point = Scaled(*GetGeodesicSphere()->GetRandomVertex(), radius) +
                          (*(const Vector3f *)&p0 * t + Scaled(*(const Vector3f *)&p1, 1.0f - t));
         Vector3f normal;
         if (segmentLength > 0.0f)
@@ -456,7 +456,7 @@ void Physics::PhysicsActor::GetRandomPointAndNormalInShape(NxShape *shape, Vecto
         AlignedNxVec3 center = {FromNxV(sphere.center)};
         float radius = sphere.radius;
         Vector3f point = *(const Vector3f *)&center +
-                         (*static_cast<const Vector3f *>(GetGeodesicSphere()->GetRandomVertex()) * radius);
+                         (*GetGeodesicSphere()->GetRandomVertex() * radius);
         *outPoint = point;
         *outNormal = Vector3::Normalized(point - *(const Vector3f *)&center);
     }
