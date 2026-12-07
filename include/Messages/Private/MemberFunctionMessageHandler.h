@@ -531,6 +531,10 @@ class MemberFunctionMessageHandler : public MessageHandler
     MemberFunctionMessageHandler()
     {
     }
+    explicit MemberFunctionMessageHandler(bool (Receiver::*fn)(const MessageType &))
+    {
+        SetHandlerFn(fn);
+    }
     virtual ~MemberFunctionMessageHandler()
     {
     }
@@ -561,29 +565,32 @@ bool MemberFunctionMessageHandler<Receiver, MessageType, Handler>::Handle(void *
 } // namespace Private
 } // namespace Messages
 
+// Links a message class's ClassInfo to its base's: the game-side base goes through its own guarded link to Message,
+// a message derived from Message directly links straight to it.
+template <class MessageType> inline void LinkClassInfoToBase(Messages::GameMessage *)
+{
+    if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+    {
+        Messages::GameMessage::GetType::s_guard |= 1;
+        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+    MessageType::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+}
+
+template <class MessageType> inline void LinkClassInfoToBase(Messages::Message *)
+{
+    MessageType::s_classInfo.parent = &Messages::Message::s_classInfo;
+}
+
 template <class Receiver, class MessageType, bool (Receiver::*Handler)(const MessageType &)>
 void MessageRegistry::RegisterHandler()
 {
     typedef Messages::Private::MemberFunctionMessageHandler<Receiver, MessageType, Handler> HandlerType;
-    HandlerType *h = (HandlerType *)::operator new(0x10);
-    if (h != 0)
-    {
-        h->HandlerType::MemberFunctionMessageHandler();
-        h->SetHandlerFn(static_cast<bool (Receiver::*)(const MessageType &)>(Handler));
-    }
-    else
-    {
-        h = 0;
-    }
+    HandlerType *h = new HandlerType(Handler);
     if ((MessageType::GetType::s_guard & 1) == 0)
     {
         MessageType::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        MessageType::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+        LinkClassInfoToBase<MessageType>(static_cast<MessageType *>(0));
     }
-    Register(Receiver::StaticClassInfo(), &MessageType::s_classInfo, h);
+    Register(reinterpret_cast<Receiver *>(this)->StaticClassInfo(), &MessageType::s_classInfo, h);
 }

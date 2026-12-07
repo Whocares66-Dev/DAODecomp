@@ -60,45 +60,32 @@ class GameModePartyPicker : public GameMode
         int vfxHandle;              // +0x30
     };
     DAO_DECLARE_CLASS_INFO(GameMode::StaticClassInfo())
-    virtual Messages::ClassInfo *GetClassInfo();              // override slot 0, 0x0076AAF0
-    virtual SmartData::SmartObject *Clone();                  // override slot 1, 0x0076C6B0
-    virtual void RegisterClass();                             // override slot 2, 0x0076AB20
-    virtual void RegisterMessageHandlers();                   // override slot 3, 0x00769750
-    virtual ~GameModePartyPicker();                           // override slot 4, 0x0076AE40
-    virtual void Enter();                                     // override slot 6, 0x0076CF40
-    virtual void Leave(int arg);                              // override slot 7, 0x0076BEC0
-    virtual void Update(float dt);                            // override slot 8, 0x0076C720
-    virtual bool IsFinished();                                // override slot 11, 0x0076AAB0
-    virtual bool RunsWorld();                                 // override slot 18, 0x005C5E80
-    void ApplyPartyChanges();                                 // 0x00766C10
-    CCCreature *CreateStageClone(CCCreature *sourceCreature); // 0x007662A0
-    void DeselectEntry(StageEntry *entry);                    // 0x007661B0
-    GameModePartyPicker(const GameModePartyPicker &other);    // 0x0076B8A0
-    GameModePartyPicker(int a, void *b);                      // 0x0076BAB0
-    void GatherStageMarks();                                  // 0x0076CC90
-    bool HandleMessage_ClearPartyPickerMessage(void *msg);    // body uses the raw parameter  // 0x00767230
-    bool HandleMessage_ExitPartyPickerMessage(const ::ExitPartyPickerMessage &message); // 0x00765960
-    bool HandleMessage_PanCameraLeftMessage(void *msg);                // body uses the raw parameter  // 0x00765990
-    bool HandleMessage_PanCameraRightMessage(void *msg);               // body uses the raw parameter  // 0x007659E0
-    bool HandleMessage_SelectPartyMemberUnderCursorMessage(void *msg); // body uses the raw parameter  // 0x00768AE0
-    bool HandleMessage_SubmitPartyChangesMessage(void *msg);           // body uses the raw parameter  // 0x00767060
-    StageEntry *PickEntryUnderCursor();                                // 0x007675B0
-    void BuildEntries();                                               // 0x0076C170
-    void SortAndPlaceEntries();                                        // 0x0076AE90
-    void ReadEntryRows();                                              // 0x00767830
-    static void __fastcall RedrawMouseOverTint(StageEntry *entry);     // 0x007658E0
-    static Vector3 s_mouseOverTint;                                    // 0x00C3759C
-    static float s_selectSoundCooldownSeconds;                         // 0x00C0D718
-    void RegisterHandler_ClearPartyPickerMessage();                    // 0x00767BF0
-    void RegisterHandler_ExitPartyPickerMessage();                     // 0x00766570
-    void RegisterHandler_PanCameraLeftMessage();                       // 0x00766600
-    void RegisterHandler_PanCameraRightMessage();                      // 0x00766680
-    void RegisterHandler_SelectPartyMemberUnderCursorMessage();        // 0x00768C10
-    void RegisterHandler_SubmitPartyChangesMessage();                  // 0x00767AD0
-    void RegisterHandler_UnselectPartyMemberMessage();                 // 0x00767B60
-    void SelectEntry(StageEntry *entry);                               // 0x00766040
-    void SetOpeningPoses();                                            // 0x00766AB0
-    void SetStageCamera();                                             // 0x007672C0
+    virtual Messages::ClassInfo *GetClassInfo();                   // override slot 0, 0x0076AAF0
+    virtual SmartData::SmartObject *Clone();                       // override slot 1, 0x0076C6B0
+    virtual void RegisterClass();                                  // override slot 2, 0x0076AB20
+    virtual void RegisterMessageHandlers();                        // override slot 3, 0x00769750
+    virtual ~GameModePartyPicker();                                // override slot 4, 0x0076AE40
+    virtual void Enter();                                          // override slot 6, 0x0076CF40
+    virtual void Leave(int arg);                                   // override slot 7, 0x0076BEC0
+    virtual void Update(float dt);                                 // override slot 8, 0x0076C720
+    virtual bool IsFinished();                                     // override slot 11, 0x0076AAB0
+    virtual bool RunsWorld();                                      // override slot 18, 0x005C5E80
+    void ApplyPartyChanges();                                      // 0x00766C10
+    CCCreature *CreateStageClone(CCCreature *sourceCreature);      // 0x007662A0
+    void DeselectEntry(StageEntry *entry);                         // 0x007661B0
+    GameModePartyPicker(const GameModePartyPicker &other);         // 0x0076B8A0
+    GameModePartyPicker(int a, void *b);                           // 0x0076BAB0
+    void GatherStageMarks();                                       // 0x0076CC90
+    StageEntry *PickEntryUnderCursor();                            // 0x007675B0
+    void BuildEntries();                                           // 0x0076C170
+    void SortAndPlaceEntries();                                    // 0x0076AE90
+    void ReadEntryRows();                                          // 0x00767830
+    static void __fastcall RedrawMouseOverTint(StageEntry *entry); // 0x007658E0
+    static Vector3 s_mouseOverTint;                                // 0x00C3759C
+    static float s_selectSoundCooldownSeconds;                     // 0x00C0D718
+    void SelectEntry(StageEntry *entry);                           // 0x00766040
+    void SetOpeningPoses();                                        // 0x00766AB0
+    void SetStageCamera();                                         // 0x007672C0
 
     void *stageScene;                       // +0x84
     ECBase::ECDynArray<StageEntry> entries; // +0x88 (s_default 0x00C375A8; entriesBegin +0x8C, entriesEnd
@@ -135,8 +122,6 @@ class GameModePartyPicker : public GameMode
                          SmartData::IndexedMemberLookup>
         lockedPartyMembers; // +0x190 (destructor 0x0076A100)
     char pad_01AC[0x4];     // +0x1AC to the end, nothing proves a field
-
-    bool HandleMessage_UnselectPartyMemberMessage(const ::UnselectPartyMemberMessage &message); // 0x00767100
 
     // Overloads the handler templates are named by
     // (Messages/Private/MemberFunctionMessageHandler.h); the registrations in the

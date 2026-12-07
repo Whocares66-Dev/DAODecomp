@@ -112,7 +112,7 @@ void ArmyControl::ForScript_SetPlotActionsEnabled(bool value)
 }
 
 // FUNCTION: 0x006FC480
-bool ArmyControl::HandleMessage_UsePlotActionMessage(const UsePlotActionMessage &message)
+bool ArmyControl::HandleMessage(const UsePlotActionMessage &message)
 {
     CCCreature *creature = g_clientExoApp->GetControlledCreature();
     if (creature != 0)
@@ -157,32 +157,6 @@ void ArmyInfo::WriteToSave(void *saveStruct)
             blk->SetInt8(0x41cf, (char *)&saveStruct);
         }
     }
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<ArmyControl, UsePlotActionMessage, &ArmyControl::HandleMessage>
-    UsePlotActionHandler;
-
-template <> inline UsePlotActionHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&ArmyControl::HandleMessage_UsePlotActionMessage);
-}
-
-// FUNCTION: 0x006FC730
-void ArmyControl::RegisterHandler_UsePlotActionMessage()
-{
-    UsePlotActionHandler *h = new UsePlotActionHandler();
-    if ((UsePlotActionMessage::GetType::s_guard & 1) == 0)
-    {
-        UsePlotActionMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        UsePlotActionMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    reinterpret_cast<MessageRegistry *>(this)->Register(ArmyControl::StaticClassInfo(),
-                                                        &UsePlotActionMessage::s_classInfo, h);
 }
 
 // ArmyControl::UpdateCooldowns (0x006FC7B0) stays in
@@ -299,10 +273,11 @@ ArmyInfo::ArmyInfo(int armyId_, int actionSet_)
 }
 
 // FUNCTION: 0x006FCF30
+// FUNCTION: 0x006FC730 MessageRegistry::RegisterHandler<ArmyControl,UsePlotActionMessage,{ArmyControl::HandleMessage,0}>
+
 void ArmyControl::RegisterMessageHandlers()
 {
-    ArmyControl *self = reinterpret_cast<ArmyControl *>(MessageRegistry::Get());
-    self->RegisterHandler_UsePlotActionMessage();
+    MessageRegistry::Get()->RegisterHandler<ArmyControl, UsePlotActionMessage, &ArmyControl::HandleMessage>();
 }
 
 // FUNCTION: 0x006FCF40

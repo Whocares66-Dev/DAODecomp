@@ -161,7 +161,7 @@ GUI::GUIPopupLayer::GUIPopupLayer(const GUIPopupLayer &other)
 }
 
 // FUNCTION: 0x007098C0
-bool GUI::GUIPopupLayer::HandleMessage_ScriptDialogResultMessage(const ScriptDialogResultMessage &message)
+bool GUI::GUIPopupLayer::HandleMessage(const ScriptDialogResultMessage &message)
 {
     bool result = false;
     CCModule *module = g_clientExoApp->GetModule();
@@ -189,28 +189,6 @@ bool GUI::GUIPopupLayer::HandleMessage_ScriptDialogResultMessage(const ScriptDia
     return result;
 }
 
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIPopupLayer, ScriptDialogResultMessage,
-                                                        &GUI::GUIPopupLayer::HandleMessage>
-    PopupResultHandler;
-
-template <> inline PopupResultHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUIPopupLayer::HandleMessage_ScriptDialogResultMessage);
-}
-
-// FUNCTION: 0x00709A00
-void GUI::GUIPopupLayer::RegisterHandler_ScriptDialogResultMessage()
-{
-    PopupResultHandler *handler = new PopupResultHandler;
-    if ((ScriptDialogResultMessage::GetType::s_guard & 1) == 0)
-    {
-        ScriptDialogResultMessage::GetType::s_guard |= 1;
-        ScriptDialogResultMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    Messages::ClassInfo *info = StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(info, &ScriptDialogResultMessage::s_classInfo, handler);
-}
-
 // FUNCTION: 0x00709A80
 SmartData::SmartObject *GUI::GUIPopupLayer::Clone()
 {
@@ -218,10 +196,12 @@ SmartData::SmartObject *GUI::GUIPopupLayer::Clone()
 }
 
 // FUNCTION: 0x00709B10
+// FUNCTION: 0x00709A00 MessageRegistry::RegisterHandler<GUI::GUIPopupLayer,ScriptDialogResultMessage,{GUI::GUIPopupLayer::HandleMessage,0}>
+
 void GUI::GUIPopupLayer::RegisterMessageHandlers()
 {
-    GUIPopupLayer *self = reinterpret_cast<GUIPopupLayer *>(MessageRegistry::Get());
-    self->RegisterHandler_ScriptDialogResultMessage();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::GUIPopupLayer, ScriptDialogResultMessage, &GUI::GUIPopupLayer::HandleMessage>();
 }
 
 // FUNCTION: 0x00709B20

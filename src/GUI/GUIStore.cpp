@@ -44,42 +44,6 @@ inline Messages::Private::MessageHandler::MessageHandler()
 {
 }
 
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIStore, PartyBackpackChangedMessage,
-                                                        &GUI::GUIStore::HandleMessage>
-    PartyBackpackChangedMessageHandler;
-
-template <> inline PartyBackpackChangedMessageHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUIStore::HandleMessage_PartyBackpackChangedMessage);
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIStore, StoreChangedMessage,
-                                                        &GUI::GUIStore::HandleMessage>
-    StoreChangedMessageHandler;
-
-template <> inline StoreChangedMessageHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUIStore::HandleMessage_StoreChangedMessage);
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIStore, SetItemListFilterMessage,
-                                                        &GUI::GUIStore::HandleMessage>
-    SetItemListFilterMessageHandler;
-
-template <> inline SetItemListFilterMessageHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUIStore::HandleMessage_SetItemListFilterMessage);
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIStore, SetBackpackSortMessage,
-                                                        &GUI::GUIStore::HandleMessage>
-    SetBackpackSortMessageHandler;
-
-template <> inline SetBackpackSortMessageHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUIStore::HandleMessage_SetBackpackSortMessage);
-}
-
 template <> inline __declspec(noinline) FilteredGroupedItemView **GUI::GUIStore::ItemViewAttribute::GetValueAddress()
 {
     return &value;
@@ -331,7 +295,7 @@ void GUI::GUIStore::Close()
 }
 
 // FUNCTION: 0x00729980
-bool GUI::GUIStore::HandleMessage_PartyBackpackChangedMessage(const ::PartyBackpackChangedMessage &)
+bool GUI::GUIStore::HandleMessage(const ::PartyBackpackChangedMessage &)
 {
     if (backpackView.Get() != 0)
     {
@@ -342,7 +306,7 @@ bool GUI::GUIStore::HandleMessage_PartyBackpackChangedMessage(const ::PartyBackp
 }
 
 // FUNCTION: 0x007299C0
-bool GUI::GUIStore::HandleMessage_StoreChangedMessage(const ::StoreChangedMessage &)
+bool GUI::GUIStore::HandleMessage(const ::StoreChangedMessage &)
 {
     if (storeView.Get() != 0)
     {
@@ -353,7 +317,7 @@ bool GUI::GUIStore::HandleMessage_StoreChangedMessage(const ::StoreChangedMessag
 }
 
 // FUNCTION: 0x00729A00
-bool GUI::GUIStore::HandleMessage_SetItemListFilterMessage(const ::SetItemListFilterMessage &message)
+bool GUI::GUIStore::HandleMessage(const ::SetItemListFilterMessage &message)
 {
     if (backpackView.Get() != 0)
     {
@@ -369,7 +333,7 @@ bool GUI::GUIStore::HandleMessage_SetItemListFilterMessage(const ::SetItemListFi
 }
 
 // FUNCTION: 0x00729A70
-bool GUI::GUIStore::HandleMessage_SetBackpackSortMessage(const ::SetBackpackSortMessage &message)
+bool GUI::GUIStore::HandleMessage(const ::SetBackpackSortMessage &message)
 {
     if (backpackView.Get() != 0)
     {
@@ -431,59 +395,6 @@ inline __declspec(noinline) void *SmartData::Attribute<FilteredGroupedItemView *
     return 0;
 }
 
-// FUNCTION: 0x00729B40
-void GUI::GUIStore::RegisterHandler_PartyBackpackChangedMessage()
-{
-    PartyBackpackChangedMessageHandler *handler = new PartyBackpackChangedMessageHandler;
-    if ((PartyBackpackChangedMessage::GetType::s_guard & 1) == 0)
-    {
-        PartyBackpackChangedMessage::GetType::s_guard |= 1;
-        PartyBackpackChangedMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &PartyBackpackChangedMessage::s_classInfo,
-                                                        handler);
-}
-
-// FUNCTION: 0x00729BC0
-void GUI::GUIStore::RegisterHandler_StoreChangedMessage()
-{
-    StoreChangedMessageHandler *handler = new StoreChangedMessageHandler;
-    if ((StoreChangedMessage::GetType::s_guard & 1) == 0)
-    {
-        StoreChangedMessage::GetType::s_guard |= 1;
-        StoreChangedMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &StoreChangedMessage::s_classInfo, handler);
-}
-
-// FUNCTION: 0x00729C40
-void GUI::GUIStore::RegisterHandler_SetItemListFilterMessage()
-{
-    SetItemListFilterMessageHandler *handler = new SetItemListFilterMessageHandler;
-    if ((SetItemListFilterMessage::GetType::s_guard & 1) == 0)
-    {
-        SetItemListFilterMessage::GetType::s_guard |= 1;
-        SetItemListFilterMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &SetItemListFilterMessage::s_classInfo, handler);
-}
-
-// FUNCTION: 0x00729CC0
-void GUI::GUIStore::RegisterHandler_SetBackpackSortMessage()
-{
-    SetBackpackSortMessageHandler *handler = new SetBackpackSortMessageHandler;
-    if ((SetBackpackSortMessage::GetType::s_guard & 1) == 0)
-    {
-        SetBackpackSortMessage::GetType::s_guard |= 1;
-        SetBackpackSortMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &SetBackpackSortMessage::s_classInfo, handler);
-}
-
 template <>
 __declspec(noalias) SmartData::Attribute<FilteredGroupedItemView *, SmartData::IndexedPointerMemberLookup>::Attribute(
     FilteredGroupedItemView *const &value) throw();
@@ -500,16 +411,21 @@ GUI::GUIStore::GUIStore()
 }
 
 // FUNCTION: 0x0072A040
+// FUNCTION: 0x00729B40 MessageRegistry::RegisterHandler<GUI::GUIStore,PartyBackpackChangedMessage,{GUI::GUIStore::HandleMessage,0}>
+
+// FUNCTION: 0x00729BC0 MessageRegistry::RegisterHandler<GUI::GUIStore,StoreChangedMessage,{GUI::GUIStore::HandleMessage,0}>
+
+// FUNCTION: 0x00729C40 MessageRegistry::RegisterHandler<GUI::GUIStore,SetItemListFilterMessage,{GUI::GUIStore::HandleMessage,0}>
+
+// FUNCTION: 0x00729CC0 MessageRegistry::RegisterHandler<GUI::GUIStore,SetBackpackSortMessage,{GUI::GUIStore::HandleMessage,0}>
+
 void GUI::GUIStore::RegisterMessageHandlers()
 {
-    GUIStore *self = (GUIStore *)MessageRegistry::Get();
-    self->RegisterHandler_PartyBackpackChangedMessage();
-    self = (GUIStore *)MessageRegistry::Get();
-    self->RegisterHandler_StoreChangedMessage();
-    self = (GUIStore *)MessageRegistry::Get();
-    self->RegisterHandler_SetItemListFilterMessage();
-    self = (GUIStore *)MessageRegistry::Get();
-    self->RegisterHandler_SetBackpackSortMessage();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::GUIStore, PartyBackpackChangedMessage, &GUI::GUIStore::HandleMessage>();
+    MessageRegistry::Get()->RegisterHandler<GUI::GUIStore, StoreChangedMessage, &GUI::GUIStore::HandleMessage>();
+    MessageRegistry::Get()->RegisterHandler<GUI::GUIStore, SetItemListFilterMessage, &GUI::GUIStore::HandleMessage>();
+    MessageRegistry::Get()->RegisterHandler<GUI::GUIStore, SetBackpackSortMessage, &GUI::GUIStore::HandleMessage>();
 }
 
 // FUNCTION: 0x0072A070
