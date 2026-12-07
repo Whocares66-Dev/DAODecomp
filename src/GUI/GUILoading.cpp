@@ -91,7 +91,7 @@ template <> inline FadeHandler::MemberFunctionMessageHandler()
 {
     typedef bool (GUI::GUIFadeToBlackLoading::*Callback)(const FadeCompleteMessage &);
     Callback callback = &GUI::GUIFadeToBlackLoading::HandleMessage_FadeCompleteMessage;
-    memcpy(&handlerFn, &callback, sizeof(callback));
+    SetHandlerFn(callback);
 }
 
 } // namespace Private

@@ -4648,18 +4648,7 @@ void Gff4::BlockRef::SetSint16(unsigned int fieldId, void *value)
 // FUNCTION: 0x006A4BC0 SmartData::Attribute<PartyTactics *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 // FUNCTION: 0x006A4C20 SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::AddMember
 
-namespace Messages
-{
-namespace Private
-{
-// FUNCTION: 0x006A4CF0
-bool MessageHandler::Handle_GameObjectReceiver(void *receiver, void *message)
-{
-    char *p = receiver ? (char *)receiver - 0x18 : 0;
-    return (((Target *)(p + adjust))->*handlerFn)(message);
-}
-} // namespace Private
-} // namespace Messages
+// FUNCTION: 0x006A4CF0 Messages::Private::MemberFunctionMessageHandler<CCCreature,AcquireAllItemsMessage,{CCCreature::HandleMessage,0}>::Handle
 
 // FUNCTION: 0x006A4D50
 unsigned short Gff4::Block::ReadUInt16(void *file, int offset)

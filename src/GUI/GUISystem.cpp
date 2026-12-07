@@ -40,7 +40,7 @@ inline MemberFunctionMessageHandler<GUI::GUISystem, Messages::Message,
                                     &GUI::GUISystem::HandleMessage>::MemberFunctionMessageHandler()
 {
     typedef bool (GUI::GUISystem::*HandlerFn)(const Messages::Message &);
-    *reinterpret_cast<HandlerFn *>(&handlerFn) = &GUI::GUISystem::HandleMessage_Message;
+    SetHandlerFn(&GUI::GUISystem::HandleMessage_Message);
 }
 } // namespace Private
 } // namespace Messages
@@ -63,7 +63,7 @@ template <> inline Handler::MemberFunctionMessageHandler()
 {
     typedef bool (GUI::GUISystem::*Fn)(const GUI::SetCursorMessage &);
     Fn fn = &GUI::GUISystem::HandleMessage_SetCursorMessage;
-    *(Fn *)&handlerFn = fn;
+    SetHandlerFn(fn);
 }
 
 // From src/GUI/0x00523880_FloatyLayer_Get.cpp

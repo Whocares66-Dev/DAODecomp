@@ -125,17 +125,9 @@ bool GUIItemExamine::HandleMessage_ShowItemExamineMessage(const ShowItemExamineM
 
 template <> inline ExamineHandler::MemberFunctionMessageHandler()
 {
-    typedef Messages::Private::MessageHandler HandlerBase;
     typedef bool (GUI::GUIItemExamine::*Callback)(const ShowItemExamineMessage &);
-    // VC8 stores a multiple-inheritance member pointer as a function pointer and
-    // a this adjustment.
-    typedef char CallbackStorageCheck[sizeof(Callback) == sizeof(handlerFn) + sizeof(adjust) &&
-                                              offsetof(HandlerBase, adjust) ==
-                                                  offsetof(HandlerBase, handlerFn) + sizeof(handlerFn)
-                                          ? 1
-                                          : -1];
     Callback callback = &GUI::GUIItemExamine::HandleMessage_ShowItemExamineMessage;
-    memcpy(&handlerFn, &callback, sizeof(callback));
+    SetHandlerFn(callback);
 }
 
 namespace GUI

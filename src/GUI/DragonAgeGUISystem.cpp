@@ -3394,18 +3394,7 @@ void *GUI::InvokeCallbackMessage::Create()
     return p;
 }
 
-namespace Messages
-{
-namespace Private
-{
-// FUNCTION: 0x0060C480
-bool MessageHandler::Handle(void *receiver, void *message)
-{
-    return (((Target *)((char *)receiver + adjust))->*handlerFn)(message);
-}
-
-} // namespace Private
-} // namespace Messages
+// FUNCTION: 0x0060C480 Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem,GUI::ShowJournalGUIMessage,{GUI::DragonAgeGUISystem::HandleMessage,0}>::Handle
 // From src/GUI/0x0060C4A0_GUI_InvokeCallbackMessage_Clone.cpp
 // FUNCTION: 0x0060C4A0
 void *GUI::InvokeCallbackMessage::Clone()
@@ -3824,7 +3813,7 @@ inline MemberFunctionMessageHandler<GUI::DragonAgeGUISystem, GUI::ShowJournalGUI
                                     &GUI::DragonAgeGUISystem::HandleMessage>::MemberFunctionMessageHandler()
 {
     bool (GUI::DragonAgeGUISystem::*fn)(const GUI::ShowJournalGUIMessage &) = &GUI::DragonAgeGUISystem::HandleMessage;
-    memcpy(&handlerFn, &fn, sizeof(fn));
+    SetHandlerFn(fn);
 }
 
 } // namespace Private
@@ -3852,7 +3841,7 @@ inline MemberFunctionMessageHandler<GUI::DragonAgeGUISystem, GUI::HideJournalGUI
                                     &GUI::DragonAgeGUISystem::HandleMessage>::MemberFunctionMessageHandler()
 {
     bool (GUI::DragonAgeGUISystem::*fn)(const GUI::HideJournalGUIMessage &) = &GUI::DragonAgeGUISystem::HandleMessage;
-    memcpy(&handlerFn, &fn, sizeof(fn));
+    SetHandlerFn(fn);
 }
 
 } // namespace Private
@@ -3903,8 +3892,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem,
 
 template <> inline Handler_0x0060D150::MemberFunctionMessageHandler()
 {
-    *(bool(GUI::DragonAgeGUISystem::**)(const GUI::HideCharGenGUIMessage &)) & handlerFn =
-        &GUI::DragonAgeGUISystem::HandleMessage;
+    SetHandlerFn(&GUI::DragonAgeGUISystem::HandleMessage);
 }
 
 // FUNCTION: 0x0060D150
@@ -4067,8 +4055,7 @@ namespace Private
 {
 template <> __forceinline Handler_0x0060D4F0::MemberFunctionMessageHandler()
 {
-    *(bool(GUI::DragonAgeGUISystem::**)(const GUI::GoToQuestMessage &))(&handlerFn) =
-        &GUI::DragonAgeGUISystem::HandleMessage;
+    SetHandlerFn(&GUI::DragonAgeGUISystem::HandleMessage);
 }
 
 } // namespace Private
@@ -4118,8 +4105,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem,
 
 template <> inline Handler_0x0060D610::MemberFunctionMessageHandler()
 {
-    *(bool(GUI::DragonAgeGUISystem::**)(const GUI::GoToJournalPRCTabMessage &)) & handlerFn =
-        &GUI::DragonAgeGUISystem::HandleMessage;
+    SetHandlerFn(&GUI::DragonAgeGUISystem::HandleMessage);
 }
 
 // FUNCTION: 0x0060D610
@@ -4944,8 +4930,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem,
 
 template <> inline Handler_0x0060F9A0::MemberFunctionMessageHandler()
 {
-    *(bool(GUI::DragonAgeGUISystem::**)(const GUI::StartDraggingMessage &)) & handlerFn =
-        &GUI::DragonAgeGUISystem::HandleMessage;
+    SetHandlerFn(&GUI::DragonAgeGUISystem::HandleMessage);
 }
 
 // FUNCTION: 0x0060F9A0
@@ -5541,8 +5526,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem,
 
 template <> inline Handler_0x00611600::MemberFunctionMessageHandler()
 {
-    *(bool(GUI::DragonAgeGUISystem::**)(const PushGUIScreenMessage &)) & handlerFn =
-        &GUI::DragonAgeGUISystem::HandleMessage;
+    SetHandlerFn(&GUI::DragonAgeGUISystem::HandleMessage);
 }
 
 // From src/GUI/0x00610CE0_GUI_DragonAgeGUISystem_ShowAndPushScene.cpp

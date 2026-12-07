@@ -51,7 +51,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIDebugOptions, Te
 template <> inline TestHandler::MemberFunctionMessageHandler()
 {
     bool (GUI::GUIDebugOptions::*cb)(const TestMessage &) = &GUI::GUIDebugOptions::HandleMessage;
-    memcpy(&handlerFn, &cb, sizeof(cb));
+    SetHandlerFn(cb);
 }
 
 // FUNCTION: 0x0072A2C0

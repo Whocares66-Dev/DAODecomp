@@ -134,17 +134,6 @@ static __forceinline void InsertMovie(DefaultSet<GuiMovie *> &movies, GuiMovie *
     movies.Insert(&movie);
 }
 
-template <class Method>
-static __forceinline void SetScaleformHandler(Messages::Private::MessageHandler *h, Method method)
-{
-    union {
-        Method fn;
-        bool(__thiscall *address)(void *, void *);
-    } u;
-    u.fn = method;
-    h->scaleformHandlerFn = u.address;
-}
-
 static __forceinline GuiMovie *const &CurrentMovie(const DefaultSet<GuiMovie *> &s,
                                                    const DefaultSet<GuiMovie *>::Iterator &it)
 {
@@ -463,17 +452,7 @@ void GUI::ScaleformManager::ResizeView(GFxMovieView *view)
     view->SetViewport(p);
 }
 
-namespace Messages
-{
-namespace Private
-{
-// FUNCTION: 0x00511350
-bool MessageHandler::Handle_ScaleformManagerReceiver(void *receiver, void *message)
-{
-    return scaleformHandlerFn(receiver, message);
-}
-} // namespace Private
-} // namespace Messages
+// FUNCTION: 0x00511350 Messages::Private::MemberFunctionMessageHandler<GUI::ScaleformManager,PlayMovieMessage,{GUI::ScaleformManager::HandleMessage,0}>::Handle
 
 // From src/GUI/0x005113A0_EclipseGFxFileOpener_OpenFile.cpp
 // FUNCTION: 0x005113A0
@@ -591,7 +570,7 @@ void GUI::ScaleformManager::PlayOutro(const ECBase::ECString &name)
 // From
 // src/GUI/0x00511A50_GUI_ScaleformManager_HandleMessage_StopMovieMessage.cpp
 // FUNCTION: 0x00511A50
-bool GUI::ScaleformManager::HandleMessage_StopMovieMessage(const ::StopMovieMessage &message)
+bool GUI::ScaleformManager::HandleMessage(const ::StopMovieMessage &message)
 {
     StopMovie(message.text);
     return true;
@@ -687,32 +666,6 @@ std::pair<GuiMovieSet::iterator, bool> GuiMovieSet::Find(GPtr<GFxMovieView> view
     if (found.first != movies.end())
         found.second = true;
     return found;
-}
-
-// From
-// src/GUI/0x005122A0_GUI_ScaleformManager_RegisterHandler_StopMovieMessage.cpp
-// FUNCTION: 0x005122A0
-void __fastcall GUI::ScaleformManager::RegisterHandler_StopMovieMessage(MessageRegistry *registry)
-{
-    typedef Messages::Private::MemberFunctionMessageHandler<ScaleformManager, StopMovieMessage,
-                                                            &ScaleformManager::HandleMessage>
-        Handler;
-    Handler *h = static_cast<Handler *>(::operator new(8));
-    if (h)
-    {
-        h->Handler::MemberFunctionMessageHandler();
-        SetScaleformHandler(h, &ScaleformManager::HandleMessage_StopMovieMessage);
-    }
-    else
-    {
-        h = 0;
-    }
-    if ((StopMovieMessage::GetType::s_guard & 1) == 0)
-    {
-        StopMovieMessage::GetType::s_guard |= 1;
-        StopMovieMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    registry->Register(StaticClassInfo(), &StopMovieMessage::s_classInfo, h);
 }
 
 // From src/GUI/0x00512310_EclipseGFxImageCreator_CreateImage.cpp
@@ -840,7 +793,7 @@ void GUI::ScaleformManager::DispatchMouseUp(int button)
 // From
 // src/GUI/0x005125E0_GUI_ScaleformManager_HandleMessage_GUICursorScrollUpMessage.cpp
 // FUNCTION: 0x005125E0
-bool GUI::ScaleformManager::HandleMessage_GUICursorScrollUpMessage(const ::GUICursorScrollUpMessage &message)
+bool GUI::ScaleformManager::HandleMessage(const ::GUICursorScrollUpMessage &message)
 {
     if (running)
     {
@@ -874,7 +827,7 @@ bool GUI::ScaleformManager::HandleMessage_GUICursorScrollUpMessage(const ::GUICu
 // From
 // src/GUI/0x005126F0_GUI_ScaleformManager_HandleMessage_GUICursorScrollDownMessage.cpp
 // FUNCTION: 0x005126F0
-bool GUI::ScaleformManager::HandleMessage_GUICursorScrollDownMessage(const ::GUICursorScrollDownMessage &message)
+bool GUI::ScaleformManager::HandleMessage(const ::GUICursorScrollDownMessage &message)
 {
     if (running)
     {
@@ -906,72 +859,9 @@ bool GUI::ScaleformManager::HandleMessage_GUICursorScrollDownMessage(const ::GUI
 }
 
 // From
-// src/GUI/0x00512840_GUI_ScaleformManager_RegisterHandler_GUICursorScrollUpMessage.cpp
-// FUNCTION: 0x00512840
-void __fastcall GUI::ScaleformManager::RegisterHandler_GUICursorScrollUpMessage(MessageRegistry *registry)
-{
-    typedef Messages::Private::MemberFunctionMessageHandler<GUI::ScaleformManager, GUICursorScrollUpMessage,
-                                                            &GUI::ScaleformManager::HandleMessage>
-        Handler;
-    Handler *h = (Handler *)::operator new(8);
-    if (h)
-    {
-        h->Handler::MemberFunctionMessageHandler();
-        SetScaleformHandler(h, &GUI::ScaleformManager::HandleMessage_GUICursorScrollUpMessage);
-    }
-    else
-    {
-        h = 0;
-    }
-    if ((GUICursorScrollUpMessage::GetType::s_guard & 1) == 0)
-    {
-        GUICursorScrollUpMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        GUICursorScrollUpMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    registry->Register(StaticClassInfo(), &GUICursorScrollUpMessage::s_classInfo, h);
-}
-
-// From
-// src/GUI/0x005128D0_GUI_ScaleformManager_RegisterHandler_GUICursorScrollDownMessage.cpp
-// FUNCTION: 0x005128D0
-void __fastcall GUI::ScaleformManager::RegisterHandler_GUICursorScrollDownMessage(MessageRegistry *registry)
-{
-    typedef Messages::Private::MemberFunctionMessageHandler<GUI::ScaleformManager, GUICursorScrollDownMessage,
-                                                            &GUI::ScaleformManager::HandleMessage>
-        Handler;
-    Handler *h = (Handler *)::operator new(8);
-    if (h)
-    {
-        h->Handler::MemberFunctionMessageHandler();
-        SetScaleformHandler(h, &GUI::ScaleformManager::HandleMessage_GUICursorScrollDownMessage);
-    }
-    else
-    {
-        h = 0;
-    }
-    if ((GUICursorScrollDownMessage::GetType::s_guard & 1) == 0)
-    {
-        GUICursorScrollDownMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        GUICursorScrollDownMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    registry->Register(StaticClassInfo(), &GUICursorScrollDownMessage::s_classInfo, h);
-}
-
-// From
 // src/GUI/0x00512960_GUI_ScaleformManager_HandleMessage_GUICursorLeftButtonDownMessage.cpp
 // FUNCTION: 0x00512960
-bool GUI::ScaleformManager::HandleMessage_GUICursorLeftButtonDownMessage(
-    const ::GUICursorLeftButtonDownMessage &message)
+bool GUI::ScaleformManager::HandleMessage(const ::GUICursorLeftButtonDownMessage &message)
 {
     DispatchMouseDown(0, false);
     return true;
@@ -980,7 +870,7 @@ bool GUI::ScaleformManager::HandleMessage_GUICursorLeftButtonDownMessage(
 // From
 // src/GUI/0x00512970_GUI_ScaleformManager_HandleMessage_GUICursorLeftButtonUpMessage.cpp
 // FUNCTION: 0x00512970
-bool GUI::ScaleformManager::HandleMessage_GUICursorLeftButtonUpMessage(const ::GUICursorLeftButtonUpMessage &message)
+bool GUI::ScaleformManager::HandleMessage(const ::GUICursorLeftButtonUpMessage &message)
 {
     DispatchMouseUp(0);
     return true;
@@ -989,8 +879,7 @@ bool GUI::ScaleformManager::HandleMessage_GUICursorLeftButtonUpMessage(const ::G
 // From
 // src/GUI/0x00512980_GUI_ScaleformManager_HandleMessage_GUICursorLeftButtonDblClickMessage.cpp
 // FUNCTION: 0x00512980
-bool GUI::ScaleformManager::HandleMessage_GUICursorLeftButtonDblClickMessage(
-    const ::GUICursorLeftButtonDblClickMessage &message)
+bool GUI::ScaleformManager::HandleMessage(const ::GUICursorLeftButtonDblClickMessage &message)
 {
     DispatchMouseDown(0, true);
     return true;
@@ -999,8 +888,7 @@ bool GUI::ScaleformManager::HandleMessage_GUICursorLeftButtonDblClickMessage(
 // From
 // src/GUI/0x00512990_GUI_ScaleformManager_HandleMessage_GUICursorRightButtonDownMessage.cpp
 // FUNCTION: 0x00512990
-bool GUI::ScaleformManager::HandleMessage_GUICursorRightButtonDownMessage(
-    const ::GUICursorRightButtonDownMessage &message)
+bool GUI::ScaleformManager::HandleMessage(const ::GUICursorRightButtonDownMessage &message)
 {
     DispatchMouseDown(1, false);
     return true;
@@ -1009,7 +897,7 @@ bool GUI::ScaleformManager::HandleMessage_GUICursorRightButtonDownMessage(
 // From
 // src/GUI/0x005129A0_GUI_ScaleformManager_HandleMessage_GUICursorRightButtonUpMessage.cpp
 // FUNCTION: 0x005129A0
-bool GUI::ScaleformManager::HandleMessage_GUICursorRightButtonUpMessage(const ::GUICursorRightButtonUpMessage &message)
+bool GUI::ScaleformManager::HandleMessage(const ::GUICursorRightButtonUpMessage &message)
 {
     DispatchMouseUp(1);
     return true;
@@ -1018,8 +906,7 @@ bool GUI::ScaleformManager::HandleMessage_GUICursorRightButtonUpMessage(const ::
 // From
 // src/GUI/0x005129B0_GUI_ScaleformManager_HandleMessage_GUICursorRightButtonDblClickMessage.cpp
 // FUNCTION: 0x005129B0
-bool GUI::ScaleformManager::HandleMessage_GUICursorRightButtonDblClickMessage(
-    const ::GUICursorRightButtonDblClickMessage &message)
+bool GUI::ScaleformManager::HandleMessage(const ::GUICursorRightButtonDblClickMessage &message)
 {
     DispatchMouseDown(1, true);
     return true;
@@ -1028,8 +915,7 @@ bool GUI::ScaleformManager::HandleMessage_GUICursorRightButtonDblClickMessage(
 // From
 // src/GUI/0x005129C0_GUI_ScaleformManager_HandleMessage_GUICursorMiddleButtonDownMessage.cpp
 // FUNCTION: 0x005129C0
-bool GUI::ScaleformManager::HandleMessage_GUICursorMiddleButtonDownMessage(
-    const ::GUICursorMiddleButtonDownMessage &message)
+bool GUI::ScaleformManager::HandleMessage(const ::GUICursorMiddleButtonDownMessage &message)
 {
     DispatchMouseDown(2, false);
     return true;
@@ -1038,8 +924,7 @@ bool GUI::ScaleformManager::HandleMessage_GUICursorMiddleButtonDownMessage(
 // From
 // src/GUI/0x005129D0_GUI_ScaleformManager_HandleMessage_GUICursorMiddleButtonUpMessage.cpp
 // FUNCTION: 0x005129D0
-bool GUI::ScaleformManager::HandleMessage_GUICursorMiddleButtonUpMessage(
-    const ::GUICursorMiddleButtonUpMessage &message)
+bool GUI::ScaleformManager::HandleMessage(const ::GUICursorMiddleButtonUpMessage &message)
 {
     DispatchMouseUp(2);
     return true;
@@ -1048,8 +933,7 @@ bool GUI::ScaleformManager::HandleMessage_GUICursorMiddleButtonUpMessage(
 // From
 // src/GUI/0x005129E0_GUI_ScaleformManager_HandleMessage_GUICursorMiddleButtonDblClickMessage.cpp
 // FUNCTION: 0x005129E0
-bool GUI::ScaleformManager::HandleMessage_GUICursorMiddleButtonDblClickMessage(
-    const ::GUICursorMiddleButtonDblClickMessage &message)
+bool GUI::ScaleformManager::HandleMessage(const ::GUICursorMiddleButtonDblClickMessage &message)
 {
     DispatchMouseDown(2, true);
     return true;
@@ -1063,285 +947,6 @@ void GUI::ScaleformManager::StopDragging(void *movie)
     {
         draggedMovies.RemoveValue(reinterpret_cast<GuiMovie *const &>(movie));
     }
-}
-
-// From
-// src/GUI/0x00512E20_GUI_ScaleformManager_RegisterHandler_GUICursorLeftButtonDownMessage.cpp
-// FUNCTION: 0x00512E20
-void __fastcall GUI::ScaleformManager::RegisterHandler_GUICursorLeftButtonDownMessage(MessageRegistry *registry)
-{
-    typedef Messages::Private::MemberFunctionMessageHandler<GUI::ScaleformManager, GUICursorLeftButtonDownMessage,
-                                                            &GUI::ScaleformManager::HandleMessage>
-        Handler;
-    Handler *h = (Handler *)::operator new(8);
-    if (h)
-    {
-        h->Handler::MemberFunctionMessageHandler();
-        SetScaleformHandler(h, &GUI::ScaleformManager::HandleMessage_GUICursorLeftButtonDownMessage);
-    }
-    else
-    {
-        h = 0;
-    }
-    if ((GUICursorLeftButtonDownMessage::GetType::s_guard & 1) == 0)
-    {
-        GUICursorLeftButtonDownMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        GUICursorLeftButtonDownMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    registry->Register(StaticClassInfo(), &GUICursorLeftButtonDownMessage::s_classInfo, h);
-}
-
-// From
-// src/GUI/0x00512EB0_GUI_ScaleformManager_RegisterHandler_GUICursorLeftButtonDblClickMessage.cpp
-// FUNCTION: 0x00512EB0
-void __fastcall GUI::ScaleformManager::RegisterHandler_GUICursorLeftButtonDblClickMessage(MessageRegistry *registry)
-{
-    typedef Messages::Private::MemberFunctionMessageHandler<GUI::ScaleformManager, GUICursorLeftButtonDblClickMessage,
-                                                            &GUI::ScaleformManager::HandleMessage>
-        Handler;
-    Handler *h = (Handler *)::operator new(8);
-    if (h)
-    {
-        h->Handler::MemberFunctionMessageHandler();
-        SetScaleformHandler(h, &GUI::ScaleformManager::HandleMessage_GUICursorLeftButtonDblClickMessage);
-    }
-    else
-    {
-        h = 0;
-    }
-    if ((GUICursorLeftButtonDblClickMessage::GetType::s_guard & 1) == 0)
-    {
-        GUICursorLeftButtonDblClickMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        GUICursorLeftButtonDblClickMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    registry->Register(StaticClassInfo(), &GUICursorLeftButtonDblClickMessage::s_classInfo, h);
-}
-
-// From
-// src/GUI/0x00512F40_GUI_ScaleformManager_RegisterHandler_GUICursorLeftButtonUpMessage.cpp
-// FUNCTION: 0x00512F40
-void __fastcall GUI::ScaleformManager::RegisterHandler_GUICursorLeftButtonUpMessage(MessageRegistry *registry)
-{
-    typedef Messages::Private::MemberFunctionMessageHandler<GUI::ScaleformManager, GUICursorLeftButtonUpMessage,
-                                                            &GUI::ScaleformManager::HandleMessage>
-        Handler;
-    Handler *h = (Handler *)::operator new(8);
-    if (h)
-    {
-        h->Handler::MemberFunctionMessageHandler();
-        SetScaleformHandler(h, &GUI::ScaleformManager::HandleMessage_GUICursorLeftButtonUpMessage);
-    }
-    else
-    {
-        h = 0;
-    }
-    if ((GUICursorLeftButtonUpMessage::GetType::s_guard & 1) == 0)
-    {
-        GUICursorLeftButtonUpMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        GUICursorLeftButtonUpMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    registry->Register(StaticClassInfo(), &GUICursorLeftButtonUpMessage::s_classInfo, h);
-}
-
-// From
-// src/GUI/0x00512FD0_GUI_ScaleformManager_RegisterHandler_GUICursorRightButtonDownMessage.cpp
-// FUNCTION: 0x00512FD0
-void __fastcall GUI::ScaleformManager::RegisterHandler_GUICursorRightButtonDownMessage(MessageRegistry *registry)
-{
-    typedef Messages::Private::MemberFunctionMessageHandler<GUI::ScaleformManager, GUICursorRightButtonDownMessage,
-                                                            &GUI::ScaleformManager::HandleMessage>
-        Handler;
-    Handler *h = (Handler *)::operator new(8);
-    if (h)
-    {
-        h->Handler::MemberFunctionMessageHandler();
-        SetScaleformHandler(h, &GUI::ScaleformManager::HandleMessage_GUICursorRightButtonDownMessage);
-    }
-    else
-    {
-        h = 0;
-    }
-    if ((GUICursorRightButtonDownMessage::GetType::s_guard & 1) == 0)
-    {
-        GUICursorRightButtonDownMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        GUICursorRightButtonDownMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    registry->Register(StaticClassInfo(), &GUICursorRightButtonDownMessage::s_classInfo, h);
-}
-
-// From
-// src/GUI/0x00513060_GUI_ScaleformManager_RegisterHandler_GUICursorRightButtonDblClickMessage.cpp
-// FUNCTION: 0x00513060
-void __fastcall GUI::ScaleformManager::RegisterHandler_GUICursorRightButtonDblClickMessage(MessageRegistry *registry)
-{
-    typedef Messages::Private::MemberFunctionMessageHandler<GUI::ScaleformManager, GUICursorRightButtonDblClickMessage,
-                                                            &GUI::ScaleformManager::HandleMessage>
-        Handler;
-    Handler *h = (Handler *)::operator new(8);
-    if (h)
-    {
-        h->Handler::MemberFunctionMessageHandler();
-        SetScaleformHandler(h, &GUI::ScaleformManager::HandleMessage_GUICursorRightButtonDblClickMessage);
-    }
-    else
-    {
-        h = 0;
-    }
-    if ((GUICursorRightButtonDblClickMessage::GetType::s_guard & 1) == 0)
-    {
-        GUICursorRightButtonDblClickMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        GUICursorRightButtonDblClickMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    registry->Register(StaticClassInfo(), &GUICursorRightButtonDblClickMessage::s_classInfo, h);
-}
-
-// From
-// src/GUI/0x005130F0_GUI_ScaleformManager_RegisterHandler_GUICursorRightButtonUpMessage.cpp
-// FUNCTION: 0x005130F0
-void __fastcall GUI::ScaleformManager::RegisterHandler_GUICursorRightButtonUpMessage(MessageRegistry *registry)
-{
-    typedef Messages::Private::MemberFunctionMessageHandler<GUI::ScaleformManager, GUICursorRightButtonUpMessage,
-                                                            &GUI::ScaleformManager::HandleMessage>
-        Handler;
-    Handler *h = (Handler *)::operator new(8);
-    if (h)
-    {
-        h->Handler::MemberFunctionMessageHandler();
-        SetScaleformHandler(h, &GUI::ScaleformManager::HandleMessage_GUICursorRightButtonUpMessage);
-    }
-    else
-    {
-        h = 0;
-    }
-    if ((GUICursorRightButtonUpMessage::GetType::s_guard & 1) == 0)
-    {
-        GUICursorRightButtonUpMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        GUICursorRightButtonUpMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    registry->Register(StaticClassInfo(), &GUICursorRightButtonUpMessage::s_classInfo, h);
-}
-
-// From
-// src/GUI/0x00513180_GUI_ScaleformManager_RegisterHandler_GUICursorMiddleButtonDownMessage.cpp
-// FUNCTION: 0x00513180
-void __fastcall GUI::ScaleformManager::RegisterHandler_GUICursorMiddleButtonDownMessage(MessageRegistry *registry)
-{
-    typedef Messages::Private::MemberFunctionMessageHandler<GUI::ScaleformManager, GUICursorMiddleButtonDownMessage,
-                                                            &GUI::ScaleformManager::HandleMessage>
-        Handler;
-    Handler *h = (Handler *)::operator new(8);
-    if (h)
-    {
-        h->Handler::MemberFunctionMessageHandler();
-        SetScaleformHandler(h, &GUI::ScaleformManager::HandleMessage_GUICursorMiddleButtonDownMessage);
-    }
-    else
-    {
-        h = 0;
-    }
-    if ((GUICursorMiddleButtonDownMessage::GetType::s_guard & 1) == 0)
-    {
-        GUICursorMiddleButtonDownMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        GUICursorMiddleButtonDownMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    registry->Register(StaticClassInfo(), &GUICursorMiddleButtonDownMessage::s_classInfo, h);
-}
-
-// From
-// src/GUI/0x00513210_GUI_ScaleformManager_RegisterHandler_GUICursorMiddleButtonDblClickMessage.cpp
-// FUNCTION: 0x00513210
-void __fastcall GUI::ScaleformManager::RegisterHandler_GUICursorMiddleButtonDblClickMessage(MessageRegistry *registry)
-{
-    typedef Messages::Private::MemberFunctionMessageHandler<GUI::ScaleformManager, GUICursorMiddleButtonDblClickMessage,
-                                                            &GUI::ScaleformManager::HandleMessage>
-        Handler;
-    Handler *h = (Handler *)::operator new(8);
-    if (h)
-    {
-        h->Handler::MemberFunctionMessageHandler();
-        SetScaleformHandler(h, &GUI::ScaleformManager::HandleMessage_GUICursorMiddleButtonDblClickMessage);
-    }
-    else
-    {
-        h = 0;
-    }
-    if ((GUICursorMiddleButtonDblClickMessage::GetType::s_guard & 1) == 0)
-    {
-        GUICursorMiddleButtonDblClickMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        GUICursorMiddleButtonDblClickMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    registry->Register(StaticClassInfo(), &GUICursorMiddleButtonDblClickMessage::s_classInfo, h);
-}
-
-// From
-// src/GUI/0x005132A0_GUI_ScaleformManager_RegisterHandler_GUICursorMiddleButtonUpMessage.cpp
-// FUNCTION: 0x005132A0
-void __fastcall GUI::ScaleformManager::RegisterHandler_GUICursorMiddleButtonUpMessage(MessageRegistry *registry)
-{
-    typedef Messages::Private::MemberFunctionMessageHandler<GUI::ScaleformManager, GUICursorMiddleButtonUpMessage,
-                                                            &GUI::ScaleformManager::HandleMessage>
-        Handler;
-    Handler *h = (Handler *)::operator new(8);
-    if (h)
-    {
-        h->Handler::MemberFunctionMessageHandler();
-        SetScaleformHandler(h, &GUI::ScaleformManager::HandleMessage_GUICursorMiddleButtonUpMessage);
-    }
-    else
-    {
-        h = 0;
-    }
-    if ((GUICursorMiddleButtonUpMessage::GetType::s_guard & 1) == 0)
-    {
-        GUICursorMiddleButtonUpMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        GUICursorMiddleButtonUpMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    registry->Register(StaticClassInfo(), &GUICursorMiddleButtonUpMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x005143E0
@@ -1460,7 +1065,7 @@ void GUI::ScaleformManager::OpenMovie(int sceneId, const ECBase::ECString &name,
 // From
 // src/GUI/0x00514C70_GUI_ScaleformManager_HandleMessage_PlayMovieMessage.cpp
 // FUNCTION: 0x00514C70
-bool GUI::ScaleformManager::HandleMessage_PlayMovieMessage(const ::PlayMovieMessage &message)
+bool GUI::ScaleformManager::HandleMessage(const ::PlayMovieMessage &message)
 {
     OpenMovie(-1, message.movieName, -1, 0);
     return true;
@@ -1535,32 +1140,6 @@ static __forceinline int ReadPointY(const int *p)
 // FUNCTION: 0x00515030 DefaultSet<GuiMovie *>::DefaultSet
 
 // FUNCTION: 0x005150C0 ECBase::ECDynArray<ECString >::InsertAt
-
-// From
-// src/GUI/0x00515150_GUI_ScaleformManager_RegisterHandler_PlayMovieMessage.cpp
-// FUNCTION: 0x00515150
-void __fastcall GUI::ScaleformManager::RegisterHandler_PlayMovieMessage(MessageRegistry *registry)
-{
-    typedef Messages::Private::MemberFunctionMessageHandler<ScaleformManager, PlayMovieMessage,
-                                                            &ScaleformManager::HandleMessage>
-        Handler;
-    Handler *h = static_cast<Handler *>(::operator new(8));
-    if (h)
-    {
-        h->Handler::MemberFunctionMessageHandler();
-        SetScaleformHandler(h, &ScaleformManager::HandleMessage_PlayMovieMessage);
-    }
-    else
-    {
-        h = 0;
-    }
-    if ((PlayMovieMessage::GetType::s_guard & 1) == 0)
-    {
-        PlayMovieMessage::GetType::s_guard |= 1;
-        PlayMovieMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    registry->Register(StaticClassInfo(), &PlayMovieMessage::s_classInfo, h);
-}
 
 // From src/GUI/0x005151C0_GUI_ScaleformManager_RemoveMovie.cpp
 // FUNCTION: 0x005151C0
@@ -1867,21 +1446,68 @@ void GUI::ScaleformManager::Initialize(const ECBase::ECString &language)
 
 // From src/GUI/0x005166C0_GUI_ScaleformManager_RegisterMessageHandlers.cpp
 // FUNCTION: 0x005166C0
+// FUNCTION: 0x005122A0 MessageRegistry::RegisterHandler<GUI::ScaleformManager,StopMovieMessage,{ScaleformManager::HandleMessage,0}>
+
+// FUNCTION: 0x00512840 MessageRegistry::RegisterHandler<GUI::ScaleformManager,GUICursorScrollUpMessage,{GUI::ScaleformManager::HandleMessage,0}>
+
+// FUNCTION: 0x005128D0 MessageRegistry::RegisterHandler<GUI::ScaleformManager,GUICursorScrollDownMessage,{GUI::ScaleformManager::HandleMessage,0}>
+
+// FUNCTION: 0x00512E20 MessageRegistry::RegisterHandler<GUI::ScaleformManager,GUICursorLeftButtonDownMessage,{GUI::ScaleformManager::HandleMessage,0}>
+
+// FUNCTION: 0x00512EB0 MessageRegistry::RegisterHandler<GUI::ScaleformManager,GUICursorLeftButtonDblClickMessage,{GUI::ScaleformManager::HandleMessage,0}>
+
+// FUNCTION: 0x00512F40 MessageRegistry::RegisterHandler<GUI::ScaleformManager,GUICursorLeftButtonUpMessage,{GUI::ScaleformManager::HandleMessage,0}>
+
+// FUNCTION: 0x00512FD0 MessageRegistry::RegisterHandler<GUI::ScaleformManager,GUICursorRightButtonDownMessage,{GUI::ScaleformManager::HandleMessage,0}>
+
+// FUNCTION: 0x00513060 MessageRegistry::RegisterHandler<GUI::ScaleformManager,GUICursorRightButtonDblClickMessage,{GUI::ScaleformManager::HandleMessage,0}>
+
+// FUNCTION: 0x005130F0 MessageRegistry::RegisterHandler<GUI::ScaleformManager,GUICursorRightButtonUpMessage,{GUI::ScaleformManager::HandleMessage,0}>
+
+// FUNCTION: 0x00513180 MessageRegistry::RegisterHandler<GUI::ScaleformManager,GUICursorMiddleButtonDownMessage,{GUI::ScaleformManager::HandleMessage,0}>
+
+// FUNCTION: 0x00513210 MessageRegistry::RegisterHandler<GUI::ScaleformManager,GUICursorMiddleButtonDblClickMessage,{GUI::ScaleformManager::HandleMessage,0}>
+
+// FUNCTION: 0x005132A0 MessageRegistry::RegisterHandler<GUI::ScaleformManager,GUICursorMiddleButtonUpMessage,{GUI::ScaleformManager::HandleMessage,0}>
+
+// FUNCTION: 0x00515150 MessageRegistry::RegisterHandler<GUI::ScaleformManager,PlayMovieMessage,{ScaleformManager::HandleMessage,0}>
+
 void GUI::ScaleformManager::RegisterMessageHandlers()
 {
-    RegisterHandler_PlayMovieMessage(MessageRegistry::Get());
-    RegisterHandler_StopMovieMessage(MessageRegistry::Get());
-    RegisterHandler_GUICursorScrollUpMessage(MessageRegistry::Get());
-    RegisterHandler_GUICursorScrollDownMessage(MessageRegistry::Get());
-    RegisterHandler_GUICursorLeftButtonDownMessage(MessageRegistry::Get());
-    RegisterHandler_GUICursorLeftButtonDblClickMessage(MessageRegistry::Get());
-    RegisterHandler_GUICursorLeftButtonUpMessage(MessageRegistry::Get());
-    RegisterHandler_GUICursorRightButtonDownMessage(MessageRegistry::Get());
-    RegisterHandler_GUICursorRightButtonDblClickMessage(MessageRegistry::Get());
-    RegisterHandler_GUICursorRightButtonUpMessage(MessageRegistry::Get());
-    RegisterHandler_GUICursorMiddleButtonDownMessage(MessageRegistry::Get());
-    RegisterHandler_GUICursorMiddleButtonDblClickMessage(MessageRegistry::Get());
-    RegisterHandler_GUICursorMiddleButtonUpMessage(MessageRegistry::Get());
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::ScaleformManager, PlayMovieMessage, &ScaleformManager::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::ScaleformManager, StopMovieMessage, &ScaleformManager::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::ScaleformManager, GUICursorScrollUpMessage, &GUI::ScaleformManager::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::ScaleformManager, GUICursorScrollDownMessage, &GUI::ScaleformManager::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::ScaleformManager, GUICursorLeftButtonDownMessage,
+                          &GUI::ScaleformManager::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::ScaleformManager, GUICursorLeftButtonDblClickMessage,
+                          &GUI::ScaleformManager::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::ScaleformManager, GUICursorLeftButtonUpMessage, &GUI::ScaleformManager::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::ScaleformManager, GUICursorRightButtonDownMessage,
+                          &GUI::ScaleformManager::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::ScaleformManager, GUICursorRightButtonDblClickMessage,
+                          &GUI::ScaleformManager::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::ScaleformManager, GUICursorRightButtonUpMessage,
+                          &GUI::ScaleformManager::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::ScaleformManager, GUICursorMiddleButtonDownMessage,
+                          &GUI::ScaleformManager::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::ScaleformManager, GUICursorMiddleButtonDblClickMessage,
+                          &GUI::ScaleformManager::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::ScaleformManager, GUICursorMiddleButtonUpMessage,
+                          &GUI::ScaleformManager::HandleMessage>();
 }
 
 // From src/GUI/0x00516760_GUI_ScaleformManager_Update.cpp

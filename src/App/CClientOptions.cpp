@@ -473,7 +473,7 @@ inline Messages::Private::MemberFunctionMessageHandler<CClientOptions, SetClient
 {
     // The handler stores the function word and receiver adjustment together.
     typedef bool (CClientOptions::*Handler)(const SetClientOptionMessage &);
-    *reinterpret_cast<Handler *>(&handlerFn) = &CClientOptions::HandleMessage_SetClientOptionMessage;
+    SetHandlerFn(&CClientOptions::HandleMessage_SetClientOptionMessage);
 }
 
 // FUNCTION: 0x005DE8A0
@@ -1136,7 +1136,7 @@ template <> inline RestoreDefaultsHandler::MemberFunctionMessageHandler()
 {
     // The receiver method occupies handlerFn and its adjacent this adjustment.
     RestoreDefaultsMethod method = &CClientOptions::HandleMessage_RestoreDefaultsMessage;
-    *reinterpret_cast<RestoreDefaultsMethod *>(&handlerFn) = method;
+    SetHandlerFn(method);
 }
 
 // FUNCTION: 0x005E6200
@@ -1366,7 +1366,7 @@ template <> inline CommitHandler::MemberFunctionMessageHandler()
 {
     CommitMethod fn = &CClientOptions::HandleMessage_CommitOptionsMessage;
     // The VC8 member pointer fills handlerFn and the adjacent this adjustment.
-    *reinterpret_cast<CommitMethod *>(&handlerFn) = fn;
+    SetHandlerFn(fn);
 }
 
 // FUNCTION: 0x005E7BF0

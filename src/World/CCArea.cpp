@@ -2203,19 +2203,7 @@ void Gff4::BlockRef::SetListElementDword(int index, int *value)
     }
 }
 
-namespace Messages
-{
-namespace Private
-{
-// FUNCTION: 0x0067BC60
-bool MessageHandler::Handle_CCAreaReceiver(void *receiver, void *message)
-{
-    char *r = receiver ? (char *)receiver - 0xd4 : 0;
-    return (((Target *)(r + adjust))->*handlerFn)(message);
-}
-
-} // namespace Private
-} // namespace Messages
+// FUNCTION: 0x0067BC60 Messages::Private::MemberFunctionMessageHandler<CCArea,OnMinimapScaleChangedMessage,{CCArea::HandleMessage,0}>::Handle
 // Read: the exe folds this body with Messages::Message::Read_* (0x00734520)
 void OnMinimapScaleChangedMessage::Read(void *stream)
 {
