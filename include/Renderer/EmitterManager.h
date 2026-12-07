@@ -38,11 +38,11 @@ class EmitterManager : public Graphics::ISceneSubManager
     char pad_0061[0x3]; // +0x61 to the end, nothing proves a field
 };
 } // namespace Renderer
-typedef char Renderer__EmitterManager_off_taskGroup[offsetof(EmitterManager, taskGroup) == 0xC ? 1 : -1];
-typedef char Renderer__EmitterManager_off_contacts[offsetof(EmitterManager, contacts) == 0x40 ? 1 : -1];
+typedef char Renderer__EmitterManager_off_taskGroup[offsetof(Renderer::EmitterManager, taskGroup) == 0xC ? 1 : -1];
+typedef char Renderer__EmitterManager_off_contacts[offsetof(Renderer::EmitterManager, contacts) == 0x40 ? 1 : -1];
 typedef char
-    Renderer__EmitterManager_off_splatEmitters[offsetof(EmitterManager, splatEmitters) == 0x50 ? 1 : -1];
-typedef char Renderer__EmitterManager_off_lockSplatBuffers[offsetof(EmitterManager, lockSplatBuffers) == 0x60
+    Renderer__EmitterManager_off_splatEmitters[offsetof(Renderer::EmitterManager, splatEmitters) == 0x50 ? 1 : -1];
+typedef char Renderer__EmitterManager_off_lockSplatBuffers[offsetof(Renderer::EmitterManager, lockSplatBuffers) == 0x60
                                                                ? 1
                                                                : -1];
-typedef char Renderer__EmitterManager_size[sizeof(EmitterManager) == 0x64 ? 1 : -1];
+typedef char Renderer__EmitterManager_size[sizeof(Renderer::EmitterManager) == 0x64 ? 1 : -1];

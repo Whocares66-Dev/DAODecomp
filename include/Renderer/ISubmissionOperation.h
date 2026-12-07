@@ -19,6 +19,6 @@ class ISubmissionOperation
 };
 } // namespace Renderer
 
-inline ISubmissionOperation::~ISubmissionOperation()
+inline Renderer::ISubmissionOperation::~ISubmissionOperation()
 {
 }

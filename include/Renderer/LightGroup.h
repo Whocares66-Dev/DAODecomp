@@ -23,7 +23,7 @@ namespace Renderer
 class LightSlot;
 class ObjectNodeLightReference;
 } // namespace Renderer
-extern LightSlot *g_defaultLightSlot; // the slot pointer operator[] returns
+extern Renderer::LightSlot *g_defaultLightSlot; // the slot pointer operator[] returns
                                                 // for an index past the end
 
 namespace Renderer

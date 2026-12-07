@@ -196,18 +196,18 @@ class ScaleformRenderer : public GRenderer
 };
 } // namespace Renderer
 
-typedef char Renderer__ScaleformRenderer_off_lock[offsetof(ScaleformRenderer, lock) == 0x10 ? 1 : -1];
-typedef char Renderer__ScaleformRenderer_off_vertexShaders[offsetof(ScaleformRenderer, vertexShaders) == 0x40
+typedef char Renderer__ScaleformRenderer_off_lock[offsetof(Renderer::ScaleformRenderer, lock) == 0x10 ? 1 : -1];
+typedef char Renderer__ScaleformRenderer_off_vertexShaders[offsetof(Renderer::ScaleformRenderer, vertexShaders) == 0x40
                                                                ? 1
                                                                : -1];
 typedef char Renderer__ScaleformRenderer_off_currentPixelShader
-    [offsetof(ScaleformRenderer, currentPixelShader) == 0x104 ? 1 : -1];
+    [offsetof(Renderer::ScaleformRenderer, currentPixelShader) == 0x104 ? 1 : -1];
 typedef char
-    Renderer__ScaleformRenderer_off_userMatrix[offsetof(ScaleformRenderer, userMatrix) == 0x1C4 ? 1 : -1];
-typedef char Renderer__ScaleformRenderer_off_cxform[offsetof(ScaleformRenderer, cxform) == 0x20C ? 1 : -1];
-typedef char Renderer__ScaleformRenderer_off_stream[offsetof(ScaleformRenderer, stream) == 0x23C ? 1 : -1];
+    Renderer__ScaleformRenderer_off_userMatrix[offsetof(Renderer::ScaleformRenderer, userMatrix) == 0x1C4 ? 1 : -1];
+typedef char Renderer__ScaleformRenderer_off_cxform[offsetof(Renderer::ScaleformRenderer, cxform) == 0x20C ? 1 : -1];
+typedef char Renderer__ScaleformRenderer_off_stream[offsetof(Renderer::ScaleformRenderer, stream) == 0x23C ? 1 : -1];
 typedef char
-    Renderer__ScaleformRenderer_off_fillStyles[offsetof(ScaleformRenderer, fillStyles) == 0x30C ? 1 : -1];
+    Renderer__ScaleformRenderer_off_fillStyles[offsetof(Renderer::ScaleformRenderer, fillStyles) == 0x30C ? 1 : -1];
 typedef char
-    Renderer__ScaleformRenderer_off_textures[offsetof(ScaleformRenderer, textures) == 0x400 ? 1 : -1];
-typedef char Renderer__ScaleformRenderer_size[sizeof(ScaleformRenderer) == 0x408 ? 1 : -1];
+    Renderer__ScaleformRenderer_off_textures[offsetof(Renderer::ScaleformRenderer, textures) == 0x400 ? 1 : -1];
+typedef char Renderer__ScaleformRenderer_size[sizeof(Renderer::ScaleformRenderer) == 0x408 ? 1 : -1];

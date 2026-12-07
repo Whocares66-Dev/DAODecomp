@@ -30,7 +30,7 @@ class ICuller
     virtual bool TestNode(Graphics::IRenderableNode *) = 0;
     virtual bool TestObject(Graphics::IRenderable *) = 0;
     virtual bool TestSphere(float *, float) = 0;
-    static ICuller *__cdecl Create(int kind);
+    static Renderer::ICuller *__cdecl Create(int kind);
     int kind;
     unsigned int flagsMask;
     int pad18[2];
