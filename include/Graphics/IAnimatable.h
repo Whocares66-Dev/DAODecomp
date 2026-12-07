@@ -59,7 +59,7 @@ class IAnimatable
     virtual void SetAnimationScale(float scale) = 0;                       // slot 11, 0x00542680
     virtual void SetAnimationScaleVector(const Math::Vector4f *scale) = 0; // slot 12, 0x0054F7C0
     virtual int *GetAnimationScaleVector() = 0;                            // slot 13, 0x0054F7E0
-    virtual bool SeekAnimationNode(const ECBase::ECString *treeName, const void *nodeName, float time,
+    virtual bool SeekAnimationNode(const ECBase::ECString *treeName, const ECBase::ECString *nodeName, float time,
                                    int flag) = 0; // slot 14, 0x00546F40
     virtual float GetAnimationNodeTime(const ECBase::ECString *treeName,
                                        const ECBase::ECString *nodeName) = 0; // slot 15, 0x00546F90
