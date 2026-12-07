@@ -213,6 +213,8 @@ void Inventory::Save(Gff4::BlockRef *structure)
     }
 }
 
+// FUNCTION: 0x0073FD60 ECBase::ECDynArray<SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::Contains
+
 // FUNCTION: 0x0073FE00
 CCItem *Inventory::CraftRecipe(int recipe)
 {
@@ -501,3 +503,5 @@ template <> void *PointerArrayMemberIteratorImpl<PlotItems>::GetValue()
     return location->GetItemAttributeByIndex(index);
 }
 } // namespace SmartData
+
+// FUNCTION: 0x00765C80 std::_Find<SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> *,SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >

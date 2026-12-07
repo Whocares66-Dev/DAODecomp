@@ -46,6 +46,12 @@ void ClientAIMaster::DiscardDelayedPayload(int kind, void *payload)
 // FUNCTION: 0x006499B0 std::list<void *>::_Buynode
 template __declspec(noinline) std::list<void *>::_Nodeptr std::list<void *>::_Buynode();
 
+template <> CAIEvent *&ECBase::ECList<CAIEvent *>::front()
+{
+    Cursor cursor;
+    return *GetFirst(&cursor);
+}
+
 // FUNCTION: 0x006499D0
 int ClientAIMaster::IsFrontEventDue(int day, int time)
 {

@@ -239,6 +239,23 @@ template <> void ECBase::ECDynArray<AnimationEvent *>::DeleteAll(bool release);
 
 // FUNCTION: 0x004E9640 ECBase::ECDynArray<void *>::RemoveValue
 
+// FUNCTION: 0x00694C40
+int AnimationEvent::GetAnimationId()
+{
+    return GdaTables::GetAnimId(this->name18);
+}
+
+// FUNCTION: 0x00694CB0
+AnimationRequest::AnimationRequest()
+{
+    speed = 1.0f;
+    state = 0;
+    animId = 0;
+    durationMs = 0;
+    flag = 0;
+    counter = 0;
+}
+
 // From src/Game/0x00694CD0_CCObject_SetId.cpp
 // FUNCTION: 0x00694CD0
 void CCObject::SetId(int id)
@@ -1263,6 +1280,15 @@ unsigned char CCObject::LoadPlacementFromStruct(void *gff4Struct, int b)
     rot->w = pfVar1[3];
     SetOrientation((const __m128 *)rot->GetYAxis((Vector3 *)local20));
     return 1;
+}
+
+extern template std::pair<std::list<unsigned int>::iterator, bool>::pair();
+
+// FUNCTION: 0x00697BF0
+template <> unsigned int &ECBase::ECList<unsigned int>::front()
+{
+    Cursor cursor;
+    return *GetFirst(&cursor);
 }
 
 // FUNCTION: 0x00697C10

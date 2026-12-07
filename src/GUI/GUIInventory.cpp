@@ -23,8 +23,21 @@
 #include "ClearNewlyAcquiredFlagMessage.h"
 #include "SetBackpackSortMessage.h"
 #include "MessageRegistry.h"
+#include "Messages/DataStream.h"
 #include "Messages/MessageFactoryRegistry.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
+
+Messages::ClassInfo PartyPlotItemsChangedMessage::s_classInfo = {-1, 0};
+unsigned int PartyPlotItemsChangedMessage::GetType::s_guard;
+
+Messages::ClassInfo ContainerChangedMessage::s_classInfo = {-1, 0};
+unsigned int ContainerChangedMessage::GetType::s_guard;
+
+Messages::ClassInfo SelectedGUICharacterChangedMessage::s_classInfo = {-1, 0};
+unsigned int SelectedGUICharacterChangedMessage::GetType::s_guard;
+
+Messages::ClassInfo ClearNewlyAcquiredFlagMessage::s_classInfo = {-1, 0};
+unsigned int ClearNewlyAcquiredFlagMessage::GetType::s_guard;
 
 Messages::ClassInfo GUI::GUIInventory::s_classInfo = {-1, 0};
 
@@ -160,6 +173,270 @@ inline void *GUI::ForceInventoryRefreshMessage::GetType()
         s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     return &s_classInfo;
+}
+
+// FUNCTION: 0x007306D0
+void *PartyBackpackChangedMessage::Create()
+{
+    return new PartyBackpackChangedMessage();
+}
+
+// FUNCTION: 0x00730730
+void *PartyPlotItemsChangedMessage::Create()
+{
+    return new PartyPlotItemsChangedMessage();
+}
+
+// FUNCTION: 0x00730790
+void *ContainerChangedMessage::Create()
+{
+    return new ContainerChangedMessage();
+}
+
+// FUNCTION: 0x007307F0
+void *SelectedGUICharacterChangedMessage::Create()
+{
+    return new SelectedGUICharacterChangedMessage();
+}
+
+// FUNCTION: 0x00730850
+void *SetItemListFilterMessage::Create()
+{
+    return new SetItemListFilterMessage();
+}
+
+// FUNCTION: 0x007308D0
+void *ClearNewlyAcquiredFlagMessage::Create()
+{
+    return new ClearNewlyAcquiredFlagMessage();
+}
+
+// FUNCTION: 0x00730950
+void *SetBackpackSortMessage::Create()
+{
+    return new SetBackpackSortMessage();
+}
+
+// FUNCTION: 0x007309D0
+void *PartyPlotItemsChangedMessage::GetType()
+{
+    if ((PartyPlotItemsChangedMessage::GetType::s_guard & 1) == 0)
+    {
+        PartyPlotItemsChangedMessage::GetType::s_guard = PartyPlotItemsChangedMessage::GetType::s_guard | 1;
+        Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
+    }
+    return &s_classInfo;
+}
+
+// FUNCTION: 0x00730A00
+void *PartyPlotItemsChangedMessage::Clone()
+{
+    return new PartyPlotItemsChangedMessage(*this);
+}
+
+// FUNCTION: 0x00730A70
+void PartyPlotItemsChangedMessage::InitType()
+{
+    if ((GetType::s_guard & 1) == 0)
+    {
+        GetType::s_guard = GetType::s_guard | 1;
+        Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
+    }
+}
+
+// FUNCTION: 0x00730A90
+void *PartyPlotItemsChangedMessage::GetName()
+{
+    static ECBase::ECString s_name(L"PartyPlotItemsChangedMessage");
+    return &s_name;
+}
+
+// FUNCTION: 0x00730B00
+void *ContainerChangedMessage::GetType()
+{
+    if ((ContainerChangedMessage::GetType::s_guard & 1) == 0)
+    {
+        ContainerChangedMessage::GetType::s_guard = ContainerChangedMessage::GetType::s_guard | 1;
+        Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
+    }
+    return &s_classInfo;
+}
+
+// FUNCTION: 0x00730B30
+void *ContainerChangedMessage::Clone()
+{
+    return new ContainerChangedMessage(*this);
+}
+
+// FUNCTION: 0x00730BA0
+void ContainerChangedMessage::InitType()
+{
+    if ((GetType::s_guard & 1) == 0)
+    {
+        GetType::s_guard = GetType::s_guard | 1;
+        Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
+    }
+}
+
+// FUNCTION: 0x00730BC0
+void *ContainerChangedMessage::GetName()
+{
+    static ECBase::ECString s_name(L"ContainerChangedMessage");
+    return &s_name;
+}
+
+// FUNCTION: 0x00730C30
+void *SetItemListFilterMessage::GetType()
+{
+    if ((SetItemListFilterMessage::GetType::s_guard & 1) == 0)
+    {
+        SetItemListFilterMessage::GetType::s_guard = SetItemListFilterMessage::GetType::s_guard | 1;
+        s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// FUNCTION: 0x00730C60
+void *SetItemListFilterMessage::Clone()
+{
+    return new SetItemListFilterMessage(*this);
+}
+
+// FUNCTION: 0x00730CD0
+void SetItemListFilterMessage::InitType()
+{
+    if ((GetTypeGuard::s_guard & 1) == 0)
+    {
+        GetTypeGuard::s_guard = GetTypeGuard::s_guard | 1;
+        s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+}
+
+// FUNCTION: 0x00730CF0
+void *SetItemListFilterMessage::GetName()
+{
+    static ECBase::ECString s_name(L"SetItemListFilterMessage");
+    return &s_name;
+}
+
+// Read: the exe folds this body with Messages::Message::Read_* (0x007749C0)
+void SetItemListFilterMessage::Read(void *stream)
+{
+    static_cast<Messages::DataStream *>(stream)->ReadUInt32(&filterKey);
+}
+
+// FUNCTION: 0x00730D60
+void *SetBackpackSortMessage::GetType()
+{
+    if ((SetBackpackSortMessage::GetType::s_guard & 1) == 0)
+    {
+        SetBackpackSortMessage::GetType::s_guard = SetBackpackSortMessage::GetType::s_guard | 1;
+        s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// FUNCTION: 0x00730D90
+void *SetBackpackSortMessage::Clone()
+{
+    return new SetBackpackSortMessage(*this);
+}
+
+// FUNCTION: 0x00730E00
+void SetBackpackSortMessage::InitType()
+{
+    if ((GetType::s_guard & 1) == 0)
+    {
+        GetType::s_guard = GetType::s_guard | 1;
+        s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+}
+
+// FUNCTION: 0x00730E20
+void *SetBackpackSortMessage::GetName()
+{
+    static ECBase::ECString s_name(L"SetBackpackSortMessage");
+    return &s_name;
+}
+
+// Read: the exe folds this body with Messages::Message::Read_* (0x007749C0)
+void SetBackpackSortMessage::Read(void *stream)
+{
+    static_cast<Messages::DataStream *>(stream)->ReadUInt32(&sortMode);
+}
+
+// FUNCTION: 0x00730E90
+void *SelectedGUICharacterChangedMessage::GetType()
+{
+    if ((SelectedGUICharacterChangedMessage::GetType::s_guard & 1) == 0)
+    {
+        SelectedGUICharacterChangedMessage::GetType::s_guard = SelectedGUICharacterChangedMessage::GetType::s_guard | 1;
+        s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// FUNCTION: 0x00730EC0
+void *SelectedGUICharacterChangedMessage::Clone()
+{
+    return new SelectedGUICharacterChangedMessage(*this);
+}
+
+// FUNCTION: 0x00730F30
+void SelectedGUICharacterChangedMessage::InitType()
+{
+    if ((GetType::s_guard & 1) == 0)
+    {
+        GetType::s_guard = GetType::s_guard | 1;
+        s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+}
+
+// FUNCTION: 0x00730F50
+void *SelectedGUICharacterChangedMessage::GetName()
+{
+    static ECBase::ECString s_name(L"SelectedGUICharacterChangedMessage");
+    return &s_name;
+}
+
+// FUNCTION: 0x00730FC0
+void *ClearNewlyAcquiredFlagMessage::GetType()
+{
+    if ((ClearNewlyAcquiredFlagMessage::GetType::s_guard & 1) == 0)
+    {
+        ClearNewlyAcquiredFlagMessage::GetType::s_guard = ClearNewlyAcquiredFlagMessage::GetType::s_guard | 1;
+        Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
+    }
+    return &s_classInfo;
+}
+
+// FUNCTION: 0x00730FF0
+void *ClearNewlyAcquiredFlagMessage::Clone()
+{
+    return new ClearNewlyAcquiredFlagMessage(*this);
+}
+
+// FUNCTION: 0x00731060
+void ClearNewlyAcquiredFlagMessage::InitType()
+{
+    if ((GetType::s_guard & 1) == 0)
+    {
+        GetType::s_guard = GetType::s_guard | 1;
+        Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
+    }
+}
+
+// FUNCTION: 0x00731080
+void *ClearNewlyAcquiredFlagMessage::GetName()
+{
+    static ECBase::ECString s_name(L"ClearNewlyAcquiredFlagMessage");
+    return &s_name;
+}
+
+// Read: the exe folds this body with Messages::Message::Read_* (0x007749C0)
+void ClearNewlyAcquiredFlagMessage::Read(void *stream)
+{
+    static_cast<Messages::DataStream *>(stream)->ReadUInt32(&itemId);
 }
 
 // FUNCTION: 0x007310F0

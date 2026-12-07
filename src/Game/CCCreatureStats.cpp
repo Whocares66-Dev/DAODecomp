@@ -1253,6 +1253,8 @@ bool CCCreatureStats::HasAbilitySource(int ability, void *a2, int a3)
     return HasAbility(ability, 0);
 }
 
+// FUNCTION: 0x0071C190 ECBase::ECList<CooldownEntry *>::GetNext_0xC
+
 // FUNCTION: 0x0071C250
 CooldownEntry *CooldownManager::Find(int ability, ECBase::ECString *tag)
 {
