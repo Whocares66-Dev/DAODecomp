@@ -51,14 +51,14 @@ class IPhysicsScene
     virtual IPhysicsController *CreateController(SCtrlDesc *desc) = 0; // slot 3, ret 4
     virtual bool RaycastClosestSegment(RaycastResult *out, const float *origin, const float *end, unsigned filter,
                                        bool flag) = 0; // slot 4, ret 0x14
-    virtual bool RaycastClosestSegmentMasked(void *out, const float *start, const float *end, unsigned mask,
+    virtual bool RaycastClosestSegmentMasked(Math::CollisionOutputParameter *out, const float *start, const float *end, unsigned mask,
                                              unsigned filter,
                                              bool masked) = 0; // slot 5, ret 0x18
-    virtual void RaycastAllSegment(void *hits, const float *origin, const float *end, unsigned mask, int p5,
+    virtual void RaycastAllSegment(std::vector<Math::CollisionOutputParameter> *hits, const float *origin, const float *end, unsigned mask, int p5,
                                    bool p6) = 0; // slot 6, ret 0x18
     virtual bool RaycastClosestRay(RaycastResult *out, const float *origin, const float *dir, unsigned hitMask,
                                    unsigned flag) = 0; // slot 7, ret 0x14
-    virtual void RaycastAllRay(void *hits, const float *origin, const float *dir, unsigned mask,
+    virtual void RaycastAllRay(std::vector<Math::CollisionOutputParameter> *hits, const float *origin, const float *dir, unsigned mask,
                                int p5) = 0; // slot 8, ret 0x14
     virtual bool RaycastAnySegment(const float *origin, const float *end, unsigned int hitMask,
                                    bool flag) = 0; // slot 9, ret 0x10
@@ -66,15 +66,15 @@ class IPhysicsScene
                                bool flag) = 0; // slot 10, ret 0x10
     virtual bool RaycastActor(RaycastResult *out, void *object, const float *origin, const float *dir,
                               unsigned mask) = 0; // slot 11, ret 0x14
-    virtual bool OverlapSphere(void *hits, const float *center, float radius, unsigned mask,
+    virtual bool OverlapSphere(ECBase::ECDynArray<Math::CollisionOutputParameter> *hits, const float *center, float radius, unsigned mask,
                                std::vector<unsigned int> *filter) = 0; // slot 12, ret 0x14
-    virtual bool OverlapCapsule(const float *p0, const float *p1, float radius, unsigned mask, void *hits,
+    virtual bool OverlapCapsule(const float *p0, const float *p1, float radius, unsigned mask, ECBase::ECDynArray<Math::CollisionOutputParameter> *hits,
                                 std::vector<unsigned int> *filter) = 0; // slot 13, ret 0x18
-    virtual bool OverlapBox(void *hits, const float *p0, const float *p1, float height, float width, unsigned mask,
+    virtual bool OverlapBox(ECBase::ECDynArray<Math::CollisionOutputParameter> *hits, const float *p0, const float *p1, float height, float width, unsigned mask,
                             std::vector<unsigned int> *filter) = 0; // slot 14, ret 0x1C
-    virtual bool SweepCapsule(void *hits, const float *start, const float *end, float radius, unsigned mask,
+    virtual bool SweepCapsule(ECBase::ECDynArray<Math::CollisionOutputParameter> *hits, const float *start, const float *end, float radius, unsigned mask,
                               std::vector<unsigned int> *filter) = 0; // slot 15, ret 0x18
-    virtual bool SweepBox(void *hits, const float *start, const float *end, float height, float width, unsigned mask,
+    virtual bool SweepBox(ECBase::ECDynArray<Math::CollisionOutputParameter> *hits, const float *start, const float *end, float height, float width, unsigned mask,
                           std::vector<unsigned int> *filter) = 0;                           // slot 16, ret 0x1C
     virtual unsigned CreateMaterial(MaterialPrototype *prototype) = 0; // slot 17, ret 4
     virtual void ReleaseMaterial(ECBase::ECString *name) = 0;                      // slot 18, ret 4
@@ -96,7 +96,7 @@ class IPhysicsScene
     virtual void LoadEnvStatPhys(Gff4::StructReader *in) = 0;          // slot 34, ret 4
     virtual bool SaveStaticPhysics(Pathfinding::Grid *grid, void **out, int *size,
                                    bool remove) = 0;           // slot 35, ret 0x10
-    virtual bool LoadStaticPhysics(char *data, bool flag) = 0; // slot 36, ret 8
+    virtual bool LoadStaticPhysics(void *data, bool flag) = 0; // slot 36, ret 8
     virtual bool IsStaticPhysicsLoaded() = 0;                  // slot 37: +0x18B
     IPhysicsScene *DeletingDestructor(unsigned char flags);
 };

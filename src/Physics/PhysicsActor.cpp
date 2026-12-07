@@ -1305,7 +1305,7 @@ bool Physics::PhysicsActor::Create(RigidBodyPrototype *proto, void *owner, int g
         if (node)
         {
             Math::Matrix4x4f pose;
-            node->GetWorldMatrix(&pose);
+            node->GetWorldMatrix((float *)&pose);
             desc.globalPose = ToNxMat34((float *)&pose);
         }
         desc.flags |= NX_AF_USER_ACTOR_PAIR_FILTERING;
