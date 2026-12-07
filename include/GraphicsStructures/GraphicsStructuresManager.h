@@ -166,7 +166,7 @@ class GraphicsStructuresManager : public Graphics::IGraphicsStructuresManager
     ECBase::ECDynArray<Multithreading::SynchSafePointer<ObjectBlueprint> >
         objectBlueprints;                 // +0x68 (AddObjectBlueprint; FindObjectBlueprint walks
                                           // +0x6C/+0x70)
-    ECBase::ECDynArray<GraphicsStructures::Object *> objects; // +0x78 (ctor 0x0040D610(0); RegisterObject push_back,
+    ECBase::ECDynArray<Graphics::IBaseObject *> objects; // +0x78 (ctor 0x0040D610(0); RegisterObject push_back,
                                           // FindByName walks +0x7C/+0x80 with a 4-byte stride)
     Multithreading::Mutex mutex;          // +0x88 (ctor 0x004CB280(1, 0); 0x20 bytes): taken by a ScopedLock
                                           // in every slot that touches the arrays

@@ -317,9 +317,9 @@ float Vector3::AngleBetween(const Vector3 *a, const Vector3 *b)
 
 // From src/Core/0x004D4CC0_Vector3_SignedAngleBetweenRadians.cpp
 // FUNCTION: 0x004D4CC0
-float Vector3::SignedAngleBetweenRadians(Vector3 *a, Vector3 *b)
+float Vector3::SignedAngleBetweenRadians(void *a, void *b)
 {
-    float result = AngleBetweenUnit(a, b);
+    float result = AngleBetweenUnit(static_cast<Vector3 *>(a), static_cast<Vector3 *>(b));
     float *pa = (float *)a;
     float *pb = (float *)b;
     float r = (pb[1] * pa[0] - pa[1] * pb[0] < 0.0) ? -result : result;
@@ -328,7 +328,7 @@ float Vector3::SignedAngleBetweenRadians(Vector3 *a, Vector3 *b)
 
 // From src/Core/0x004D4D10_Vector3_SignedAngleBetween.cpp
 // FUNCTION: 0x004D4D10
-float Vector3::SignedAngleBetween(Vector3 *a, Vector3 *b)
+float Vector3::SignedAngleBetween(void *a, void *b)
 {
     float r = SignedAngleBetweenRadians(a, b);
     return r * 57.29582595825195;

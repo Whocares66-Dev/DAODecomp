@@ -720,9 +720,9 @@ void GThread::FinishAllThreads()
 }
 
 // FUNCTION: 0x00418D50
-unsigned WINAPI GThread_Win32StartFn(GThread *handleArg)
+unsigned WINAPI GThread_Win32StartFn(void *handleArg)
 {
-    GThread *threadVar = handleArg;
+    GThread *threadVar = (GThread *)handleArg;
     if (threadVar->Processor != -1)
     {
 #if defined(GFC_OS_XBOX360)

@@ -431,8 +431,8 @@ void GameModeCutscene::Update(float dt)
                 if (area != 0)
                 {
                     Graphics::ISceneInstance *scene = area->scene;
-                    unsigned int focus = (unsigned int)scene->focusObject;
-                    unsigned int obj = (unsigned int)area->RoomAt(&cameraRig->finalPosition);
+                    IRoomLayout *focus = scene->focusObject;
+                    IRoomLayout *obj = area->RoomAt(&cameraRig->finalPosition);
                     if (focus != obj)
                     {
                         scene->SetFocusObject(obj);

@@ -2,7 +2,6 @@
 #include "GJPEGSystem_jpeglib.h"
 #include <string.h>
 #include "gfx/GRefCount.h"
-struct GJPEGDecompressStruct;
 
 // libjpeg's data source manager (jpeglib.h); include/ has no libjpeg header.
 
@@ -79,7 +78,7 @@ struct GJPEGRwDest : public GNewOverrideBase
     GJPEGRwDest(GFile *pout) throw(); // 0x0090AE50
 };
 
-void error_exit(GJPEGDecompressStruct *cinfo);
+void error_exit(void *cinfo);
 
 int JpegReadHeader(GJPEGDecompressStruct *cinfo, GJPEGErrorMgr *jerr, int require_image);
 
@@ -88,15 +87,15 @@ void setup_rw_source(GJPEGDecompressStruct *cinfo, GFile *pin);
 void setup_rw_dest(GJPEGCompressStruct *cinfo, GFile *pout);
 
 // FUNCTION: 0x0090A570
-void init_source(GJPEGDecompressStruct *cinfo)
+void init_source(void *cinfo)
 {
-    static_cast<GJPEGRwSource *>(cinfo->src)->StartOfFile = true;
+    static_cast<GJPEGRwSource *>(static_cast<GJPEGDecompressStruct *>(cinfo)->src)->StartOfFile = true;
 }
 
 // FUNCTION: 0x0090A580
-void init_destination(GJPEGCompressStruct *cinfo)
+void init_destination(void *cinfo)
 {
-    GJPEGRwDest *pdest = static_cast<GJPEGRwDest *>(cinfo->dest);
+    GJPEGRwDest *pdest = static_cast<GJPEGRwDest *>(static_cast<GJPEGCompressStruct *>(cinfo)->dest);
     pdest->pub.next_output_byte = pdest->Buffer;
     pdest->pub.free_in_buffer = JPEG_BufferSize;
 }
@@ -145,9 +144,9 @@ __declspec(noinline) int JpegReadHeader(GJPEGDecompressStruct *cinfo, GJPEGError
 #pragma optimize("", on)
 // Called when jpeglib has a fatal error: keeps the message and returns to the setjmp point.
 // FUNCTION: 0x0090A640
-void error_exit(GJPEGDecompressStruct *cinfo)
+void error_exit(void *cinfo)
 {
-    GJPEGErrorMgr *myerr = static_cast<GJPEGErrorMgr *>(cinfo->err);
+    GJPEGErrorMgr *myerr = static_cast<GJPEGErrorMgr *>(static_cast<GJPEGDecompressStruct *>(cinfo)->err);
     char buffer[200];
     myerr->format_message(cinfo, buffer);
     strcpy_s(myerr->errorMessage, sizeof(myerr->errorMessage), buffer);
@@ -187,9 +186,9 @@ int GJPEGInputImpl_jpeglib::StartImage()
 // Opens a decompressor over an in-memory buffer.
 // Reads the next block from the stream; inserts a fake EOI at the end, and swaps the SWF-style FFD9FFD8 start.
 // FUNCTION: 0x0090A760
-unsigned char fill_input_buffer(GJPEGDecompressStruct *cinfo)
+unsigned char fill_input_buffer(void *cinfo)
 {
-    GJPEGRwSource *psrc = static_cast<GJPEGRwSource *>(cinfo->src);
+    GJPEGRwSource *psrc = static_cast<GJPEGRwSource *>(static_cast<GJPEGDecompressStruct *>(cinfo)->src);
     UByte *buffer = psrc->Buffer;
     UInt bytesRead = psrc->pInStream->Read(buffer, JPEG_BufferSize);
     if (bytesRead <= 0)
@@ -213,9 +212,9 @@ unsigned char fill_input_buffer(GJPEGDecompressStruct *cinfo)
 }
 
 // FUNCTION: 0x0090A7D0
-void skip_input_data(GJPEGDecompressStruct *cinfo, long num_bytes)
+void skip_input_data(void *cinfo, long num_bytes)
 {
-    GJPEGRwSource *psrc = static_cast<GJPEGRwSource *>(cinfo->src);
+    GJPEGRwSource *psrc = static_cast<GJPEGRwSource *>(static_cast<GJPEGDecompressStruct *>(cinfo)->src);
 
     if (num_bytes > 0)
     {
@@ -231,9 +230,9 @@ void skip_input_data(GJPEGDecompressStruct *cinfo, long num_bytes)
 
 // Writes the whole buffer to the stream.
 // FUNCTION: 0x0090A810
-unsigned char empty_output_buffer(GJPEGCompressStruct *cinfo)
+unsigned char empty_output_buffer(void *cinfo)
 {
-    GJPEGRwDest *pdest = static_cast<GJPEGRwDest *>(cinfo->dest);
+    GJPEGRwDest *pdest = static_cast<GJPEGRwDest *>(static_cast<GJPEGCompressStruct *>(cinfo)->dest);
     if (pdest->pOutStream->Write(pdest->Buffer, JPEG_BufferSize) != JPEG_BufferSize)
         return false;
     pdest->pub.next_output_byte = pdest->Buffer;
@@ -462,9 +461,9 @@ GJPEGInput *GJPEGSystem_jpeglib::CreateSwfJpeg2HeaderOnly(GFile *file)
 
 // Writes what is left and frees the destination manager.
 // FUNCTION: 0x0090AD80
-void term_destination(GJPEGCompressStruct *cinfo)
+void term_destination(void *cinfo)
 {
-    GJPEGRwDest *pdest = static_cast<GJPEGRwDest *>(cinfo->dest);
+    GJPEGRwDest *pdest = static_cast<GJPEGRwDest *>(static_cast<GJPEGCompressStruct *>(cinfo)->dest);
     SPInt datacount = JPEG_BufferSize - pdest->pub.free_in_buffer;
     if (datacount > 0)
     {
@@ -472,7 +471,7 @@ void term_destination(GJPEGCompressStruct *cinfo)
             return;
     }
     delete pdest;
-    cinfo->dest = 0;
+    static_cast<GJPEGCompressStruct *>(cinfo)->dest = 0;
 }
 
 // FUNCTION: 0x0090ADD0

@@ -85,15 +85,6 @@ no ordinary 64-byte engine type copies the same way, so the local `SkyMatrix { i
   hoists the argument loads above the float stores (60 bytes differ). Remove it once the function matches
   without it.
 
-## Model lists: IBaseObject pointer stored under an Object* element type
-
-- Where: `CCObject::ApplyShownInRoomFlag` (0x0069A7A0), `CCObject::AppendModelObjects` (0x0069A920), `CCCreature::AppendModelObjects` (0x006B7330).
-- Exe fact: the element type is `GraphicsStructures::Object*` (`ECDynArray<Object*>::s_default` at 0x00C1D1F0 is shared with the other Object* users, so the array cannot be `ECDynArray<IBaseObject*>`).
-- The stored value is the raw `AnimModelLods::currentModel` pointer, which is the `IBaseObject` sub-object (RTTI: `IBaseObject` is at +8 of `Object`). It is stored with no adjustment and no null test; it is read back and used directly as the `IBaseObject*`.
-- Measured with a `static_cast<Object*>(IBaseObject*)` at the push: `AppendModelObjects` becomes 77 bytes (original 43) and `ApplyShownInRoomFlag` 479 (original 376), because the downcast subtracts 8 and tests for null.
-- Current spelling: `reinterpret_cast<Object*>` at the pushes and an `AsBaseObject` readback helper.
-- Open question: what `currentModel` / `GetCurrentModel` / `GetModelObject` were declared as in the original so that an `Object*` array receives the sub-object pointer unadjusted (a `void*` return would do it, at the cost of casts at about 60 callers).
-- Same pattern in GraphicsStructuresManager (`objects`, +0x78): `ECDynArray<Object*>` holding the IBaseObject sub-object pointer (0x005738F0, 0x00573A00, 0x00578700, 0x00575250, 0x00578780); `RegisterObject`/`UnregisterObject` reinterpret the parameter, the readers go through the file-local `AsBaseObject`.
 Each entry: where, why it is needed, what removes it.
 
 ## SelectionBox::CreateGraphics 0x00555000: LiteralWString storage
