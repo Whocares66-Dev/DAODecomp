@@ -21,11 +21,6 @@ __forceinline void *operator new(unsigned int, Math::Vector4f *storage)
     return storage;
 }
 
-struct __declspec(align(16)) QuatCrossVec
-{
-    float x, y, z, w;
-};
-
 // FUNCTION: 0x0057B820
 GraphicsStructures::ObjectNodeCrust::ObjectNodeCrust(Object *owner, ObjectNodeBlueprint *blueprint)
     : ObjectNode(owner, blueprint)
@@ -175,7 +170,7 @@ void Quaternion::RotateTwoVectors(const Vector3 &in0, const Vector3 &in1, Vector
 namespace GraphicsStructures
 {
 using namespace Graphics;
-void *GraphicsStructures::ObjectNodeCrust::GetName()
+ECBase::ECString *GraphicsStructures::ObjectNodeCrust::GetName()
 {
     return ObjectNode::GetName();
 }

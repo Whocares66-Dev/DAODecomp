@@ -76,7 +76,7 @@ bool Graphics::GetMaterialGlobalFlag()
 }
 
 // FUNCTION: 0x00503140
-void *Graphics::Material::FindSemanticByName(void *name)
+Graphics::MaterialSemantic *Graphics::Material::FindSemanticByName(const ECBase::ECString *name)
 {
     MaterialSemantic *result = 0;
     if (semantics.RawFirst() != 0)
@@ -100,7 +100,7 @@ void *Graphics::Material::FindSemanticByName(void *name)
 }
 
 // FUNCTION: 0x005031C0
-void *Graphics::Material::FindSemanticById(int id)
+Graphics::MaterialSemantic *Graphics::Material::FindSemanticById(int id)
 {
     MaterialSemantic *result = 0;
     if (semantics.RawFirst() != 0)

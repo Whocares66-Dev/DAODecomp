@@ -7,8 +7,6 @@
 #include "CCItem.h"
 #include "StringPairEntry.h"
 // Script backend entry points on their owning classes.
-#pragma intrinsic(_ReadWriteBarrier)
-
 extern const int DAT_00B5940C;
 
 extern ECBase::ECString g_emptyString;
@@ -215,8 +213,8 @@ void CCCombatData::StoreImpactEffect(CGameEffect *effect)
         {
             if (impactEffects[0])
             {
-                delete *static_cast<CGameEffect **>(impactEffects.At(0));
-                *static_cast<CGameEffect **>(impactEffects.At(0)) = 0;
+                delete *impactEffects.At(0);
+                *impactEffects.At(0) = 0;
             }
             impactEffects.RemoveAt(0);
         }

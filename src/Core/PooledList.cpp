@@ -58,7 +58,7 @@ void *PooledList::StepBack(void **iterator)
 }
 
 // FUNCTION: 0x00A37EB0 ECBase::ECDynArray<PooledListNode *>::At
-template void *ECBase::ECDynArray<PooledListNode *>::At(unsigned int);
+template PooledListNode **ECBase::ECDynArray<PooledListNode *>::At(unsigned int);
 
 // From src/Core/0x00A37EE0_PooledListNodePool_FreeNode.cpp
 // FUNCTION: 0x00A37EE0
@@ -226,7 +226,7 @@ void *PooledListNodePool::AllocateSlot()
             {
                 idx = unk20;
                 unk20 = idx + 1;
-                result = *static_cast<PooledListNode **>(freeList.At(idx));
+                result = *freeList.At(idx);
             }
         }
         sl.Unlock();

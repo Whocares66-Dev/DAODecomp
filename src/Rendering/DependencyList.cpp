@@ -41,7 +41,7 @@ static __forceinline Gff4::ListReader ReadList(Gff4::StructReader &reader, Gff4:
     return Gff4::ListReader(0, 0, 0, -1);
 }
 
-static __forceinline void SetDependencyEntry(DependencyEntry *__restrict dst, const char *data, unsigned int offset)
+static __forceinline void SetDependencyEntry(DependencyEntry *__restrict dst, char *data, unsigned int offset)
 {
     dst->data = data;
     dst->offset = offset;

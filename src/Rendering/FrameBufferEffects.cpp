@@ -60,7 +60,7 @@ extern unsigned char g_readCinematicsElements;
 
 void *__cdecl GetPreallocatedResource(int index);
 void __cdecl ProcessFBEffectRequests();
-void __cdecl SetRenderTarget(void *view, unsigned int slot);
+void __cdecl SetRenderTarget(Graphics::RenderTarget *view, unsigned int slot);
 void __cdecl ReleaseRenderTargets(unsigned char release);
 void __cdecl BindMainRenderTarget(unsigned char flag);
 void *__cdecl GetColorCurveTextureRef(void);
@@ -93,7 +93,7 @@ unsigned char Renderer::FrameBufferEffects::s_started;
 Renderer::FrameBufferEffects *g_currentFrameBufferEffects;
 bool g_frameEffectsEnabled;
 static unsigned char s_keepOverrideQuad;
-void *Renderer::FrameBufferEffects::s_fullScreenQuad;
+Graphics::Batch *Renderer::FrameBufferEffects::s_fullScreenQuad;
 Graphics::RenderTarget *g_mainRenderTarget;
 Graphics::GraphicsDriver *Renderer::FrameBufferEffects::s_driver;
 
@@ -337,14 +337,13 @@ void Renderer::CacheFrameParameters()
 }
 
 // FUNCTION: 0x00455DA0
-void Renderer::SetRenderTarget(void *view, unsigned int slot)
+void Renderer::SetRenderTarget(Graphics::RenderTarget *view, unsigned int slot)
 {
     if (slot < 5)
     {
         Multithreading::ScopedLock lock(&g_renderTargetMutex, false);
         lock.Lock(-1);
-        if (*SlotRef(slot) != (Graphics::RenderTarget *)view &&
-            (view == 0 || (((Graphics::RenderTarget *)view)->flags & 0x100) == 0))
+        if (*SlotRef(slot) != view && (view == 0 || (view->flags & 0x100) == 0))
         {
             if (*SlotRef(slot) != 0)
             {
@@ -360,11 +359,11 @@ void Renderer::SetRenderTarget(void *view, unsigned int slot)
             {
                 w = s_boundTargets.Data() + slot;
             }
-            *w = (Graphics::RenderTarget *)view;
+            *w = view;
             lock.Unlock();
             if (view != 0)
             {
-                drv->SetRenderTargetTexture((Graphics::RenderTarget *)view, slot, 1, 1);
+                drv->SetRenderTargetTexture(view, slot, 1, 1);
             }
             else
             {
@@ -442,7 +441,7 @@ void __cdecl BindMainRenderTarget(unsigned char flag)
 // FUNCTION: 0x00456040
 void ::Renderer::FrameBufferEffects::DrawFilterQuad(void *filterP, void *semanticP)
 {
-    static void *s_overrideQuad;
+    static Graphics::Batch *s_overrideQuad;
     FrameBufferFilter *filter = static_cast<FrameBufferFilter *>(filterP);
     Graphics::MaterialSemantic *semantic = (Graphics::MaterialSemantic *)semanticP;
     if (filter != 0)
@@ -453,7 +452,7 @@ void ::Renderer::FrameBufferEffects::DrawFilterQuad(void *filterP, void *semanti
             {
                 if (filter->enabled != 0)
                 {
-                    void *quad = s_overrideQuad;
+                    Graphics::Batch *quad = s_overrideQuad;
                     if (quad == 0)
                     {
                         quad = s_fullScreenQuad;
@@ -1425,7 +1424,7 @@ void ::Renderer::FrameBufferEffects::Shutdown()
     if (s_fullScreenQuad != 0)
     {
         Graphics::GraphicsDriver *drv = Graphics::GetSubmitDriver();
-        drv->DestroyBatch((Graphics::Batch *)s_fullScreenQuad);
+        drv->DestroyBatch(s_fullScreenQuad);
         s_fullScreenQuad = 0;
     }
     if (s_fullScreenQuadVertexBuffer != 0)

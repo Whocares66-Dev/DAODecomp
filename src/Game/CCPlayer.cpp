@@ -15,8 +15,6 @@
 #include "SaveGame.h"
 #include "Command.h"
 
-#pragma intrinsic(_ReadWriteBarrier)
-
 extern const int DAT_00B5940C;
 
 extern ECBase::ECString g_emptyString;
@@ -56,11 +54,6 @@ enum FieldTypeCode
 
 namespace Gff4
 {
-struct SaveprofileTemplateArg
-{
-    Template *builder;
-};
-
 struct SaveprofileFileArg
 {
     RootedFile *file;

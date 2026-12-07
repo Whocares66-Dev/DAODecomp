@@ -28,13 +28,13 @@ typedef Attribute<ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashPa
 inline void ActivateInputMode(int slotIndex, const ECBase::ECString &name)
 {
     int slot = slotIndex;
-    static_cast<InputModes *>(InputModes::Get())->Activate(&slot, name);
+    InputModes::Get()->Activate(&slot, name);
 }
 
 inline void DeactivateInputMode(int slotIndex, const ECBase::ECString &name)
 {
     int slot = slotIndex;
-    static_cast<InputModes *>(InputModes::Get())->Deactivate(&slot, name);
+    InputModes::Get()->Deactivate(&slot, name);
 }
 
 // From src/GameModes/0x0076D190_GameModeFixed_GameModeFixed.cpp

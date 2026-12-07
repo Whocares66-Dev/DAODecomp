@@ -17,13 +17,13 @@ class Font : public Graphics::IFont
   public:
     Font(void *, int, int);
     virtual ~Font();
-    virtual void DrawText(void *, int, int, unsigned int);
+    virtual void DrawText(const ECBase::ECString *, int, int, const float *);
     virtual void LockVertexBuffer();
-    virtual void Flush(void *);
+    virtual void Flush(Renderer::RenderContext *);
     virtual void SetGlyphRects(float *);
     virtual void SetLeftOffset(int);
     virtual bool SetSizeA(int);
-    void CreateMaterialInstance(void *);
+    void CreateMaterialInstance(const ECBase::ECString *);
     void LoadDefinition();
     static ECBase::ECString s_defaultSemanticName;
     static ECBase::ECString s_defaultMaterialName;

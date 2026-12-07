@@ -1552,8 +1552,8 @@ bool SaveLoadProxy::ImportHeroFromSave(unsigned int heroIndex, unsigned int save
     refreshSaves = false;
     if (saveGame != 0)
     {
-        SaveFileInfo **kindEntry = static_cast<SaveFileInfo **>(saves->At(saveIndex));
-        SaveFileInfo **slotEntry = static_cast<SaveFileInfo **>(saves->At(saveIndex));
+        SaveFileInfo **kindEntry = saves->At(saveIndex);
+        SaveFileInfo **slotEntry = saves->At(saveIndex);
         if (saveGame->LoadFromSlot(currentHeroDir.GetValueAddress(), (*slotEntry)->slot.Get(),
                                    (*kindEntry)->saveType.Get()))
         {

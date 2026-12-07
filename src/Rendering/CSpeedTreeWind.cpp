@@ -570,11 +570,7 @@ void Math::Matrix4x4fUA::RotateX(float degrees)
     m.Floats()[8] = 0.0f;
     m.Floats()[9] = -s;
     m.Floats()[10] = c;
-    struct Mat4
-    {
-        float v[16];
-    };
-    *(Mat4 *)this = *(Mat4 *)&m.Multiply3x3(*this);
+    *this = m.Multiply3x3(*this);
 }
 
 // From src/Core/0x00A569B0_Math_Matrix4x4f_RotateY.cpp
@@ -593,11 +589,7 @@ void Math::Matrix4x4fUA::RotateY(float degrees)
     m.Floats()[8] = s;
     m.Floats()[9] = 0.0f;
     m.Floats()[10] = c;
-    struct Mat4
-    {
-        float v[16];
-    };
-    *(Mat4 *)this = *(Mat4 *)&m.Multiply3x3(*this);
+    *this = m.Multiply3x3(*this);
 }
 
 // From src/Core/0x00A56A60_Math_Matrix4x4f_RotateZ.cpp
@@ -617,11 +609,7 @@ void Math::Matrix4x4fUA::RotateZ(float degrees)
     m.Floats()[8] = 0.0f;
     m.Floats()[9] = 0.0f;
     m.Floats()[10] = 1.0f;
-    struct Mat4
-    {
-        float v[16];
-    };
-    *(Mat4 *)this = *(Mat4 *)&m.Multiply3x3(*this);
+    *this = m.Multiply3x3(*this);
 }
 
 // From

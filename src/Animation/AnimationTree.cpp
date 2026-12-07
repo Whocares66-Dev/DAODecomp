@@ -14,7 +14,6 @@ using namespace Animation;
 #include "Animation/BlendNode.h"
 #include "Multithreading/ScopedLock.h"
 #include "Multithreading/SynchSafePointerList.h"
-#pragma intrinsic(_ReadBarrier)
 #pragma intrinsic(_ReadWriteBarrier)
 
 template __declspec(noinline) void std::vector<Animation::BlendTreeNode>::push_back(const Animation::BlendTreeNode &);

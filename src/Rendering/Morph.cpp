@@ -229,11 +229,6 @@ static __forceinline WideStringStream *WriteMorphXmlFloatRef(WideStringStream *s
 
 void __cdecl _invalid_parameter_noinfo();
 
-struct FlatRefLocal
-{
-    int v[4];
-};
-
 void _invalid_parameter_noinfo();
 
 #include <wchar.h>
@@ -473,10 +468,6 @@ struct Color4f;
 
 } // namespace Math
 
-extern "C" void _ReadWriteBarrier();
-
-#pragma intrinsic(_ReadWriteBarrier)
-
 // the address library's String: the engine's text-to-number helpers, called on
 // an ECString
 
@@ -511,29 +502,12 @@ void QueueFBEffectRequest(FrameBufferEffect *owner, const ECBase::ECString &file
 
 namespace Graphics
 {
-class ShaderParamValue
-{
-  public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C(void *v);
-};
-
 } // namespace Graphics
 
 namespace GraphicsStructures
 {
 // FUNCTION: 0x00569090
-ECBase::ECDynArray<Math::VectorUA4f> *Morph::NodeInfo::FindVector4ArrayParameter(void *name)
+ECBase::ECDynArray<Math::VectorUA4f> *Morph::NodeInfo::FindVector4ArrayParameter(const ECBase::ECString *name)
 {
     if (!material)
         return 0;
@@ -561,12 +535,12 @@ void Morph::NodeInfo::GetMemoryFootprint(int *main, int *other)
 }
 
 // FUNCTION: 0x00569110
-void Morph::NodeInfo::VisitResources(void *visitor)
+void Morph::NodeInfo::VisitResources(Graphics::MemoryFootprintTally *visitor)
 {
     if (vertexStream)
     {
         static_cast<D3DDriver::D3DVertexStream *>(vertexStream)
-            ->CollectResourceFootprint(static_cast<Graphics::MemoryFootprintTally *>(visitor));
+            ->CollectResourceFootprint(visitor);
     }
 }
 
@@ -630,7 +604,7 @@ void *Gff4::FlatRef::GetStructListElement(void *out, unsigned int index)
 }
 
 // FUNCTION: 0x00569410 ECBase::ECDynArray<Math::VectorUA4f>::GetAt
-template <> inline __declspec(noinline) void *ECBase::ECDynArray<Math::VectorUA4f>::GetAt(unsigned int index)
+template <> inline __declspec(noinline) Math::VectorUA4f *ECBase::ECDynArray<Math::VectorUA4f>::GetAt(unsigned int index)
 {
     return index < size() ? &(*this)[index] : &s_default;
 }
@@ -682,7 +656,7 @@ void Morph::NodeInfo::Release(void *manager)
 }
 
 // FUNCTION: 0x00569680
-void Morph::VisitResources(void *visitor)
+void Morph::VisitResources(Graphics::MemoryFootprintTally *visitor)
 {
     NodeMap::Cursor pos = nodes.First();
     while (pos.second)
@@ -693,9 +667,8 @@ void Morph::VisitResources(void *visitor)
 }
 
 // FUNCTION: 0x005696E0
-void Morph::NodeInfo::ApplyMaterialParams(void *materialInstance, bool remove)
+void Morph::NodeInfo::ApplyMaterialParams(Graphics::MaterialObjectInstance *instance, bool remove)
 {
-    Graphics::MaterialObjectInstance *instance = static_cast<Graphics::MaterialObjectInstance *>(materialInstance);
     if (!material || !instance)
         return;
     Graphics::MaterialParameterNames *names = Graphics::MaterialParameterNames::Get();
@@ -704,10 +677,10 @@ void Morph::NodeInfo::ApplyMaterialParams(void *materialInstance, bool remove)
         TextureParameterIterator it;
         for (BeginTextureParameters(m, it); it.valid; NextTextureParameter(m, it))
         {
-            void *name = names->GetName(TextureParameterKey(m, it));
+            ECBase::ECString *name = names->GetName(TextureParameterKey(m, it));
             if (!remove && TextureParameterValue(m, it).target)
                 instance->SetTextureParameter(
-                    *static_cast<const ECBase::ECString *>(name),
+                    *name,
                     TexManager::TextureManager::Get()->FindNameByTexture(TextureParameterValue(m, it)));
             else
                 instance->RemoveTextureParameter(name);
@@ -718,7 +691,7 @@ void Morph::NodeInfo::ApplyMaterialParams(void *materialInstance, bool remove)
         Map<unsigned, ECBase::ECDynArray<Math::VectorUA4f> >::Iterator it;
         for (m.Begin(it); it.valid; m.Next(it))
         {
-            void *name = names->GetName(m.Key(it));
+            ECBase::ECString *name = names->GetName(m.Key(it));
             if (remove)
                 instance->RemoveVector4ArrayParameter(name);
             else
@@ -731,11 +704,11 @@ void Morph::NodeInfo::ApplyMaterialParams(void *materialInstance, bool remove)
         Map<unsigned, Math::Float4>::Iterator it;
         for (m.Begin(it); it.valid; m.Next(it))
         {
-            void *name = names->GetName(m.Key(it));
+            ECBase::ECString *name = names->GetName(m.Key(it));
             if (remove)
                 instance->RemoveVector4Parameter(name);
             else
-                instance->SetParameter(name, const_cast<Math::Float4 *>(&m.Value(it)), false);
+                instance->SetParameter(*name, *reinterpret_cast<const Math::VectorUA4f *>(&m.Value(it)), false);
         }
     }
     {
@@ -743,7 +716,7 @@ void Morph::NodeInfo::ApplyMaterialParams(void *materialInstance, bool remove)
         Map<unsigned, float>::Iterator it;
         for (m.Begin(it); it.valid; m.Next(it))
         {
-            void *name = names->GetName(m.Key(it));
+            ECBase::ECString *name = names->GetName(m.Key(it));
             if (remove)
                 instance->RemoveFloatParameter(name);
             else
@@ -755,11 +728,11 @@ void Morph::NodeInfo::ApplyMaterialParams(void *materialInstance, bool remove)
         Map<unsigned, void *>::Iterator it;
         for (m.Begin(it); it.valid; m.Next(it))
         {
-            void *name = names->GetName(m.Key(it));
+            ECBase::ECString *name = names->GetName(m.Key(it));
             if (remove)
                 instance->RemoveMatrixParameter(name);
             else
-                instance->SetMatrixParameter(name, m.Value(it), false);
+                instance->SetMatrixParameter(name, static_cast<const float *>(m.Value(it)), false);
         }
     }
 }
@@ -1787,7 +1760,7 @@ void GraphicsStructures::Morph::ApplyMaterialParameters(const void *source)
             if (array.InlineSize() == 1)
                 node.material->SetVector4Parameter(
                     const_cast<ECBase::ECString *>(&ParameterName(inner, parameterCursor)),
-                    reinterpret_cast<const Math::Float4 &>(array[0]));
+                    array[0]);
             else
                 node.material->SetVector4ArrayParameter(
                     const_cast<ECBase::ECString *>(&ParameterName(inner, parameterCursor)), &array);

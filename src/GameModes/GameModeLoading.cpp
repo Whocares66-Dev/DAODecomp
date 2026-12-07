@@ -230,8 +230,6 @@ CClientExoApp *g_clientExoApp;
 
 extern ECBase::ECString g_emptyString;
 
-void *GetControlledCreature();
-
 extern "C" DWORD __stdcall GetTickCount();
 
 extern CTlkTable *g_tlkTable;
@@ -643,7 +641,7 @@ void GameModeLoading::SwitchToArrivalArea()
                 if (!arrivalPoint.waypointTag.empty())
                 {
                     int id = module->GetWaypointIdByTag(&arrivalPoint.waypointTag);
-                    CCWayPoint *wp = (CCWayPoint *)g_clientExoApp->GetWayPointById(id);
+                    CCWayPoint *wp = g_clientExoApp->GetWayPointById(id);
                     if (wp != 0)
                     {
                         *(__m128 *)&arrivalPoint.position = *(__m128 *)&wp->position;
@@ -901,7 +899,7 @@ void GameModeLoading::BeginFade()
     cam->SyncZoomToScene();
     cam->Update(65505.0f);
     cameraRig->Update(65505.0f);
-    CCObject *obj = (CCObject *)GetControlledCreature();
+    CCObject *obj = GetControlledCreature();
     if (obj != 0)
     {
         obj->UpdateRoom();
@@ -958,7 +956,7 @@ void GameModeLoading::Worker(float dt)
         }
         if (!IsLogSuppressed() && EngineServices::Get() != 0)
         {
-            ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\GameModeLoading.cpp", 0x4cd, 0x16,
+            ECLog::Log(EngineServices::GetLog(), L".\\GameModeLoading.cpp", 0x4cd, 0x16,
                        L"Saving - Start");
         }
         g_clientExoApp->GetModule()->WriteToSave();
@@ -1102,7 +1100,7 @@ void GameModeLoading::Worker(float dt)
         }
         if (!IsLogSuppressed() && EngineServices::Get() != 0)
         {
-            ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\GameModeLoading.cpp", 0x586, 0x16,
+            ECLog::Log(EngineServices::GetLog(), L".\\GameModeLoading.cpp", 0x586, 0x16,
                        L"Saving - End");
         }
         g_clientExoApp->SetPaused(false, false);
@@ -1219,7 +1217,7 @@ bool GameModeLoading::IsAnyObjectLoading()
 // FUNCTION: 0x006C6FD0
 void GameModeLoading::RegisterAreaToken()
 {
-    CCCreature *c = (CCCreature *)GetControlledCreature();
+    CCCreature *c = GetControlledCreature();
     if (c != 0)
     {
         CCArea *area = c->GetArea();
@@ -1268,8 +1266,8 @@ bool GameModeLoading::ReadArrivalPoint(ArrivalPoint *ap)
                     {
                         return false;
                     }
-                    CCWayPoint *wp = static_cast<CCWayPoint *>(g_clientExoApp->GetWayPointById(
-                        g_clientExoApp->GetModule()->GetWaypointIdByTag(&ap->waypointTag)));
+                    CCWayPoint *wp = g_clientExoApp->GetWayPointById(
+                        g_clientExoApp->GetModule()->GetWaypointIdByTag(&ap->waypointTag));
                     if (!ap->waypointTag.empty() && wp)
                     {
                         ap->position = wp->position;
@@ -1464,7 +1462,7 @@ void GameModeLoading::UpdateGameLoad()
     case GameLoadPrepare:
         if (!IsLogSuppressed() && EngineServices::Get())
         {
-            ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\GameModeLoading.cpp", 0x27f, 0x16, L"Loading - Start");
+            ECLog::Log(EngineServices::GetLog(), L".\\GameModeLoading.cpp", 0x27f, 0x16, L"Loading - Start");
         }
         ReleaseGraphicsCaches();
         loadPhase = 2;
@@ -1828,7 +1826,7 @@ void GameModeLoading::UpdateGameLoad()
         g_clientExoApp->SetPaused(false, false);
         if (!IsLogSuppressed() && EngineServices::Get())
         {
-            ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\GameModeLoading.cpp", 0x492, 0x16, L"Loading - End");
+            ECLog::Log(EngineServices::GetLog(), L".\\GameModeLoading.cpp", 0x492, 0x16, L"Loading - End");
         }
         break;
     }
@@ -1859,7 +1857,7 @@ void GameModeLoading::UpdateLightLoading()
         case ListSwapPrepare:
             if (!IsLogSuppressed() && EngineServices::Get() != 0)
             {
-                ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\GameModeLoading.cpp", 0x708, 0x16,
+                ECLog::Log(EngineServices::GetLog(), L".\\GameModeLoading.cpp", 0x708, 0x16,
                            L"Area Transition - Start");
             }
             loadPhase = 5;
@@ -1894,7 +1892,7 @@ void GameModeLoading::UpdateLightLoading()
                             do
                             {
                                 CClientExoApp *app = g_clientExoApp;
-                                unsigned int *p = (unsigned int *)ids->At(index);
+                                unsigned int *p = ids->At(index);
                                 CCObject *obj = app->GetObjectById(*p);
                                 if (obj != 0)
                                 {
@@ -1921,7 +1919,7 @@ void GameModeLoading::UpdateLightLoading()
             SetLoadKind(LoadFinishArea);
             if (!IsLogSuppressed() && EngineServices::Get() != 0)
             {
-                ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\GameModeLoading.cpp", 0x769, 0x16,
+                ECLog::Log(EngineServices::GetLog(), L".\\GameModeLoading.cpp", 0x769, 0x16,
                            L"Area Transition - End");
             }
             break;
@@ -1973,7 +1971,7 @@ void GameModeLoading::UpdateAreaListSwap()
     case ListSwapPrepare: {
         if (!IsLogSuppressed() && EngineServices::Get())
         {
-            ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\GameModeLoading.cpp", 0x5af, 0x16,
+            ECLog::Log(EngineServices::GetLog(), L".\\GameModeLoading.cpp", 0x5af, 0x16,
                        L"Area List Swap - Start");
         }
         loadPhase = 4;
@@ -2004,7 +2002,7 @@ void GameModeLoading::UpdateAreaListSwap()
                 for (; i < ids->size(); ++i)
                 {
                     CClientExoApp *app = g_clientExoApp;
-                    CCObject *obj = app->GetObjectById(*(unsigned *)ids->At(i));
+                    CCObject *obj = app->GetObjectById(*ids->At(i));
                     if (obj)
                     {
                         count += obj->ShouldShowInteractiveEffect();
@@ -2162,7 +2160,7 @@ void GameModeLoading::UpdateAreaListSwap()
         SetLoadKind(LoadFinishArea);
         if (!IsLogSuppressed() && EngineServices::Get())
         {
-            ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\GameModeLoading.cpp", 0x6e3, 0x16,
+            ECLog::Log(EngineServices::GetLog(), L".\\GameModeLoading.cpp", 0x6e3, 0x16,
                        L"Area List Swap - End");
         }
         break;

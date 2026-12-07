@@ -1162,7 +1162,7 @@ CutscenePlayer *Conversation::MakeLineCutscene(int lineId)
             {
                 if (participants[i].objectId != speaker && participants[i].objectId != playerId)
                 {
-                    ReleaseParticipant(static_cast<Participant *>(participants.At(i))->objectId);
+                    ReleaseParticipant(participants.At(i)->objectId);
                 }
             }
         }
@@ -1969,7 +1969,7 @@ bool Conversation::PlayStartLine()
         // suppressed" in different callers.
         if (IsLogSuppressed())
         {
-            ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\CConversation.cpp", 0x23c, 0x2b,
+            ECLog::Log(EngineServices::GetLog(), L".\\CConversation.cpp", 0x23c, 0x2b,
                        L"RESREF: %ls STARTING_DIALOG: Starting on line %i", GetResRef().c_str(), startLine);
         }
         return PlayLine(startLine);
@@ -2272,7 +2272,7 @@ int __cdecl Conversation::ResolveObjectTag(ECBase::ECString *tag, int ownerId, i
                 CCObject *obj = g_clientExoApp->GetObjectById(list[i]);
                 if (obj != 0 && obj->tagText.operator==(name))
                 {
-                    int found = *(unsigned int *)list.At(i);
+                    int found = *list.At(i);
                     return found;
                 }
             }
@@ -2285,7 +2285,7 @@ int __cdecl Conversation::ResolveObjectTag(ECBase::ECString *tag, int ownerId, i
             }
             if (list.size() > (unsigned int)index)
             {
-                int v = *(unsigned int *)list.At(index);
+                int v = *list.At(index);
                 return v == ownerId ? -1 : v;
             }
         }

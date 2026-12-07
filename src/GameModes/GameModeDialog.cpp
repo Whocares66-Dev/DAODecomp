@@ -148,8 +148,6 @@ bool IsLogSuppressed();
 #include "ECBase/ECHashParams.h"
 #pragma intrinsic(_ReadBarrier)
 
-void *__cdecl GetControlledCreature();
-
 namespace ECMemory
 {
 void __cdecl Free(void *p);
@@ -177,24 +175,6 @@ static ECBase::ECString s_depthOfFieldEffectName(L"da_dof");
 
 inline Messages::Private::MessageHandler::MessageHandler()
 {
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<GameModeDialog, SelectResponseMessage,
-                                                        &GameModeDialog::HandleMessage>
-    SelectResponseHandler;
-
-template <> inline SelectResponseHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GameModeDialog::HandleMessage_SelectResponseMessage);
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<GameModeDialog, SkipDialogMessage,
-                                                        &GameModeDialog::HandleMessage>
-    Handler_0x0068F1F0;
-
-template <> inline Handler_0x0068F1F0::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GameModeDialog::HandleMessage_SkipDialogMessage);
 }
 
 static __forceinline void AssignLocString(LocString &dst, const LocString &src)
@@ -282,10 +262,6 @@ inline bool ContainsUInt(ECBase::ECDynArray<unsigned int> &v, unsigned int value
 {
     return v.VectorContains(value);
 }
-
-typedef Messages::Private::MemberFunctionMessageHandler<ConversationData, SelectResponseMessage,
-                                                        &ConversationData::HandleMessage>
-    ConversationSelectResponseHandler;
 
 Messages::ClassInfo ConversationData::s_classInfo = {-1, 0};
 
@@ -487,7 +463,7 @@ void *GameModeDialogData::Create(unsigned int ownerId, unsigned int targetId, EC
 }
 
 // FUNCTION: 0x0068CFA0
-void *GameModeDialog::GetHeroCreature()
+CCCreature *GameModeDialog::GetHeroCreature()
 {
     CClientExoApp *app = g_clientExoApp;
     if (app == 0)
@@ -523,14 +499,14 @@ bool GameModeDialog::QueueReply(unsigned int index)
 }
 
 // FUNCTION: 0x0068D050
-bool GameModeDialog::HandleMessage_SelectResponseMessage(const ::SelectResponseMessage &message)
+bool GameModeDialog::HandleMessage(const ::SelectResponseMessage &message)
 {
     if (finished || !(inputLockout <= 0.0f))
         return false;
     bool take =
         offeredReplies.size() > (unsigned)message.responseIndex && !continueWaitsForClick &&
-        (*(int *)offeredReplies.At(message.responseIndex) == -1 ||
-         conversation->GetLineLocString(*(unsigned int *)offeredReplies.At(message.responseIndex)).GetText()->empty());
+        (*offeredReplies.At(message.responseIndex) == -1 ||
+         conversation->GetLineLocString(*offeredReplies.At(message.responseIndex)).GetText()->empty());
     if (!take)
     {
         bool ok = QueueReply(message.responseIndex);
@@ -546,19 +522,19 @@ bool GameModeDialog::HandleMessage_SelectResponseMessage(const ::SelectResponseM
 }
 
 // FUNCTION: 0x0068D260
-bool ConversationData::HandleMessage_SelectResponseMessage(const SelectResponseMessage &message)
+bool ConversationData::HandleMessage(const SelectResponseMessage &message)
 {
-    return owner->HandleMessage_SelectResponseMessage(message);
+    return owner->HandleMessage(message);
 }
 
 // FUNCTION: 0x0068D270
-void *GameModeDialog::GetCameraPartner()
+CCCreature *GameModeDialog::GetCameraPartner()
 {
-    void *creature = GetControlledCreature();
+    CCCreature *creature = GetControlledCreature();
     bool useHero = true;
     if (creature != 0)
     {
-        if (static_cast<CGameObject *>(creature)->CGameObject_data.Get() != ownerId)
+        if (creature->CGameObject_data.Get() != ownerId)
         {
             useHero = false;
         }
@@ -608,7 +584,7 @@ void GameModeDialog::PlaceDialogueCamera()
     if (!obj)
         return;
     CCCreature *creature = obj->GetCreature();
-    CCObject *partner = static_cast<CCObject *>(GetCameraPartner());
+    CCObject *partner = GetCameraPartner();
     Math::Vector4f eye(0.0f, 0.0f, 0.0f);
     Math::Vector4f offset = MultiplyVectorDouble(obj->orientation, 0.8999999761581421);
     Math::Vector4f delta, planar;
@@ -681,7 +657,7 @@ void GameModeDialog::PlaceDialogueCamera()
 // FUNCTION: 0x0068D810
 void GameModeDialog::MarkFinished()
 {
-    CCObject *cam = (CCObject *)GetCameraPartner();
+    CCObject *cam = GetCameraPartner();
     if (cam != 0)
     {
         cam->SetFade(1.0f, false);
@@ -797,7 +773,7 @@ bool GameModeDialog::TakeReply(int index)
         if (offeredReplies[index] == -1)
         {
             if (IsLogSuppressed())
-                ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\GameModeDialog.cpp", 0x307, 0x2b,
+                ECLog::Log(EngineServices::GetLog(), L".\\GameModeDialog.cpp", 0x307, 0x2b,
                            L"RESREF: %ls CHOSE: %ls", conversation->GetResRef().c_str(), L"");
         }
         else
@@ -805,9 +781,9 @@ bool GameModeDialog::TakeReply(int index)
             if (IsLogSuppressed())
             {
                 ECLog::Log(
-                    static_cast<ECLog *>(EngineServices::GetLog()), L".\\GameModeDialog.cpp", 0x310, 0x2b,
+                    EngineServices::GetLog(), L".\\GameModeDialog.cpp", 0x310, 0x2b,
                     L"RESREF: %ls CHOSE: %ls", conversation->GetResRef().c_str(),
-                    conversation->GetLineLocString(*static_cast<int *>(offeredReplies.At(index))).GetText()->c_str());
+                    conversation->GetLineLocString(*offeredReplies.At(index)).GetText()->c_str());
             }
             LocString line = conversation->GetLineLocString(offeredReplies[index]);
             if (line.GetText()->size() > 0)
@@ -824,7 +800,7 @@ bool GameModeDialog::TakeReply(int index)
 }
 
 // FUNCTION: 0x0068DC10
-bool GameModeDialog::HandleMessage_SkipDialogMessage(const ::SkipDialogMessage &message)
+bool GameModeDialog::HandleMessage(const ::SkipDialogMessage &message)
 {
     if (finished || !(inputLockout <= 0.0f))
         return false;
@@ -851,8 +827,8 @@ bool GameModeDialog::HandleMessage_SkipDialogMessage(const ::SkipDialogMessage &
     }
     ECBase::ECDynArray<unsigned int> *replies = &offeredReplies;
     bool take =
-        replies->size() && (*static_cast<int *>(replies->At(0)) == -1 ||
-                            conversation->GetLineLocString(*static_cast<int *>(replies->At(0))).GetText()->size() == 0);
+        replies->size() && (*replies->At(0) == -1 ||
+                            conversation->GetLineLocString(*replies->At(0)).GetText()->size() == 0);
     if (take)
         return TakeReply(0);
     cancelFade = false;
@@ -918,7 +894,7 @@ void GameModeDialog::Update(float dt)
     if (!finished)
     {
         inputLockout -= dt;
-        CCObject *partner = (CCObject *)GetCameraPartner();
+        CCObject *partner = GetCameraPartner();
         if (lineHasCut)
         {
             if (partner)
@@ -928,8 +904,8 @@ void GameModeDialog::Update(float dt)
                 if (lineCutscene->IsFinished())
                 {
                     if (CanTakeFinishedCutReply(this) && offeredReplies.size() == 1 && !continueWaitsForClick &&
-                        (*static_cast<unsigned *>(offeredReplies.At(0)) == -1 ||
-                         conversation->GetLineLocString(*static_cast<unsigned *>(offeredReplies.At(0)))
+                        (*offeredReplies.At(0) == -1 ||
+                         conversation->GetLineLocString(*offeredReplies.At(0))
                                  .GetText()
                                  ->size() == 0))
                     {
@@ -945,8 +921,8 @@ void GameModeDialog::Update(float dt)
         {
             bool empty =
                 offeredReplies.Count() == 1 &&
-                (*static_cast<unsigned *>(offeredReplies.At(0)) == -1 ||
-                 conversation->GetLineLocString(*static_cast<unsigned *>(offeredReplies.At(0))).GetText()->size() == 0);
+                (*offeredReplies.At(0) == -1 ||
+                 conversation->GetLineLocString(*offeredReplies.At(0)).GetText()->size() == 0);
             if (empty)
             {
                 if (IsSpeakerVoiceFinished(this))
@@ -1079,7 +1055,7 @@ void GameModeDialog::ShowLine(unsigned int speaker, int line)
         {
             lineHasCut = false;
             conversation->AddParticipant(speaker);
-            CCCreature *partner = static_cast<CCCreature *>(GetCameraPartner());
+            CCCreature *partner = GetCameraPartner();
             if (partner)
                 conversation->AddParticipant(GetObjectId(partner));
             conversation->RemoveMarkedParticipants();
@@ -1148,7 +1124,7 @@ void GameModeDialog::ShowLine(unsigned int speaker, int line)
                     object->Play(animation, 1.0f, -2.0f, 1);
                 revertAnim = reinterpret_cast<ConversationLine *>(conversation)->GetRevertAnim(line);
                 tag = object->tagText;
-                CCObject *other = static_cast<CCObject *>(GetCameraPartner());
+                CCObject *other = GetCameraPartner();
                 if (other)
                 {
                     position.x = object->position.x;
@@ -1178,7 +1154,7 @@ void GameModeDialog::ShowLine(unsigned int speaker, int line)
             display = *text.GetText();
             SetNPCLine(display, hasVoice);
             if (IsLogSuppressed())
-                ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\GameModeDialog.cpp", 0x54a, 0x2b,
+                ECLog::Log(EngineServices::GetLog(), L".\\GameModeDialog.cpp", 0x54a, 0x2b,
                            L"RESREF: %ls STATEMENT (%ls): %ls", conversation->GetResRef().c_str(), tag.c_str(),
                            text.GetText()->c_str());
         }
@@ -1242,47 +1218,15 @@ inline Messages::ClassInfo *GameModeDialog::GetClassInfo()
     return StaticClassInfo();
 }
 
-// FUNCTION: 0x0068F0F0
-inline void GameModeDialog::RegisterHandler_SelectResponseMessage()
-{
-    SelectResponseHandler *h = new SelectResponseHandler();
-    if ((SelectResponseMessage::GetType::s_guard & 1) == 0)
-    {
-        SelectResponseMessage::GetType::s_guard = SelectResponseMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        SelectResponseMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &SelectResponseMessage::s_classInfo, h);
-}
+// FUNCTION: 0x0068F0F0 MessageRegistry::RegisterHandler<GameModeDialog,SelectResponseMessage,{GameModeDialog::HandleMessage,0}>
 
-// FUNCTION: 0x0068F1F0
-inline void GameModeDialog::RegisterHandler_SkipDialogMessage()
-{
-    Handler_0x0068F1F0 *h = new Handler_0x0068F1F0();
-    if ((SkipDialogMessage::GetType::s_guard & 1) == 0)
-    {
-        SkipDialogMessage::GetType::s_guard = SkipDialogMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        SkipDialogMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &SkipDialogMessage::s_classInfo, h);
-}
+// FUNCTION: 0x0068F1F0 MessageRegistry::RegisterHandler<GameModeDialog,SkipDialogMessage,{GameModeDialog::HandleMessage,0}>
 
 // FUNCTION: 0x0068F280
 inline void GameModeDialog::RegisterMessageHandlers()
 {
-    GameModeDialog *self = (GameModeDialog *)MessageRegistry::Get();
-    self->RegisterHandler_SelectResponseMessage();
-    self = (GameModeDialog *)MessageRegistry::Get();
-    self->RegisterHandler_SkipDialogMessage();
+    MessageRegistry::Get()->RegisterHandler<GameModeDialog, SelectResponseMessage, &GameModeDialog::HandleMessage>();
+    MessageRegistry::Get()->RegisterHandler<GameModeDialog, SkipDialogMessage, &GameModeDialog::HandleMessage>();
 }
 
 // FUNCTION: 0x0068F2A0
@@ -1296,8 +1240,8 @@ inline void GameModeDialog::RegisterClass()
             SmartData::SmartObject::RegisterClass();
             GameMode::RegisterMessageHandlers();
         }
-        ((GameModeDialog *)MessageRegistry::Get())->RegisterHandler_SelectResponseMessage();
-        ((GameModeDialog *)MessageRegistry::Get())->RegisterHandler_SkipDialogMessage();
+        MessageRegistry::Get()->RegisterHandler<GameModeDialog, SelectResponseMessage, &GameModeDialog::HandleMessage>();
+        MessageRegistry::Get()->RegisterHandler<GameModeDialog, SkipDialogMessage, &GameModeDialog::HandleMessage>();
     }
 }
 
@@ -1574,39 +1518,12 @@ inline Messages::ClassInfo *ConversationData::GetClassInfo()
     return StaticClassInfo();
 }
 
-// FUNCTION: 0x00690310
-inline void ConversationData::RegisterHandler_SelectResponseMessage()
-{
-    ConversationSelectResponseHandler *handler =
-        (ConversationSelectResponseHandler *)::operator new(sizeof(ConversationSelectResponseHandler));
-    if (handler)
-    {
-        handler->ConversationSelectResponseHandler::MemberFunctionMessageHandler();
-        handler->SetHandlerFn(&ConversationData::HandleMessage_SelectResponseMessage);
-    }
-    else
-    {
-        handler = 0;
-    }
-    if ((SelectResponseMessage::GetType::s_guard & 1) == 0)
-    {
-        SelectResponseMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        SelectResponseMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    reinterpret_cast<MessageRegistry *>(this)->Register(StaticClassInfo(), &SelectResponseMessage::s_classInfo,
-                                                        handler);
-}
+// FUNCTION: 0x00690310 MessageRegistry::RegisterHandler<ConversationData,SelectResponseMessage,{ConversationData::HandleMessage,0}>
 
 // FUNCTION: 0x00690390
 inline void ConversationData::RegisterMessageHandlers()
 {
-    ConversationData *self = (ConversationData *)MessageRegistry::Get();
-    self->RegisterHandler_SelectResponseMessage();
+    MessageRegistry::Get()->RegisterHandler<ConversationData, SelectResponseMessage, &ConversationData::HandleMessage>();
 }
 
 // From src/Conversation/0x006903A0_ConversationData_RegisterClass.cpp
@@ -1617,7 +1534,7 @@ inline void ConversationData::RegisterClass()
     if (StaticClassInfo()->id == -1)
     {
         SmartData::SmartObject::RegisterClass();
-        ((ConversationData *)MessageRegistry::Get())->RegisterHandler_SelectResponseMessage();
+        MessageRegistry::Get()->RegisterHandler<ConversationData, SelectResponseMessage, &ConversationData::HandleMessage>();
     }
 }
 
@@ -1668,7 +1585,7 @@ void GameModeDialog::AddResponse(int reply_index)
         ss.ResetWideStringStream(*text.GetText());
         conversationData.AddResponse(ss.str(), icon);
         if (IsLogSuppressed())
-            ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\GameModeDialog.cpp", 0x584, 0x2b,
+            ECLog::Log(EngineServices::GetLog(), L".\\GameModeDialog.cpp", 0x584, 0x2b,
                        L"RESREF: %ls REPLY: %ls", conversation->GetResRef().c_str(), ss.str().c_str());
     }
     else if (continueWaitsForClick)
@@ -1905,7 +1822,7 @@ bool GameModeDialog::BeginConversation()
     g_clientExoApp->GetJournal()->BeginConversationRecord();
     PlaceDialogueCamera();
 
-    CCCreature *controlled = static_cast<CCCreature *>(GetControlledCreature());
+    CCCreature *controlled = GetControlledCreature();
     if (controlled != 0)
     {
         MovementController *mc = &controlled->movementController;
@@ -1942,7 +1859,7 @@ bool GameModeDialog::BeginConversation()
     finished = false;
     began = true;
 
-    CCObject *partner = (CCObject *)GetCameraPartner();
+    CCObject *partner = GetCameraPartner();
     if (partner != 0)
     {
         CCCreature *speaker = g_clientExoApp->GetCreatureById(ownerId);

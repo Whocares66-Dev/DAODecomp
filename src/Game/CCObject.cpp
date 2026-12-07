@@ -88,25 +88,6 @@ extern unsigned char g_objectGlowEnabled;
 
 extern CRules *g_rules;
 
-namespace
-{
-class ScopedVisualEffectParams : public VisualEffectParams
-{
-  public:
-    ScopedVisualEffectParams()
-    {
-        f0 = 0;
-        owner = -1;
-        scale = 1.0f;
-        tint = 0;
-    }
-    ~ScopedVisualEffectParams()
-    {
-        ReleaseTint();
-    }
-};
-
-} // namespace
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 namespace Lod
@@ -167,8 +148,6 @@ static __forceinline unsigned int GetFieldOffset(const Gff4::Field *field)
 {
     return field->offset;
 }
-
-extern "C" void _ReadWriteBarrier();
 
 // The Tag attribute's constructor (0x007510E0) does not throw: the caller keeps
 // no unwinding state for the string temporary around the call.
@@ -1350,10 +1329,9 @@ __forceinline void SetFrustumPlane(Math::Plane &plane, const Vector3f &corner, c
     Vector3f second;
     second = last - corner;
     first = next - corner;
-    plane.SetFromPointNormal(reinterpret_cast<const Math::Vector3 *>(&corner),
-                             reinterpret_cast<const Math::Vector3 *>(Vector3::Cross(
-                                 reinterpret_cast<Vector3 *>(&normal), reinterpret_cast<const Vector3 *>(&first),
-                                 reinterpret_cast<const Vector3 *>(&second))));
+    plane.SetFromPointNormal(reinterpret_cast<const Vector3 *>(&corner),
+                             Vector3::Cross(reinterpret_cast<Vector3 *>(&normal), reinterpret_cast<const Vector3 *>(&first),
+                                            reinterpret_cast<const Vector3 *>(&second)));
 }
 
 } // namespace
@@ -1399,7 +1377,7 @@ void CCObject::GetOffscreenIndicatorPosition(int *outX, int *outY)
 
     float nearestDistance = FLT_MAX;
     Vector3f nearestPoint;
-    const Math::Vector3 *rayStart = reinterpret_cast<const Math::Vector3 *>(&center);
+    const Vector3 *rayStart = reinterpret_cast<const Vector3 *>(&center);
     for (int i = 0; i < 4; ++i)
     {
         Vector3f intersection;
@@ -1407,8 +1385,8 @@ void CCObject::GetOffscreenIndicatorPosition(int *outX, int *outY)
         Math::Plane &plane = planes[i];
         if (plane.IntersectSegment(
                 rayStart,
-                static_cast<const Math::Vector3 *>(reinterpret_cast<Vector3 *>(&end)->FromHomogeneous(&world)),
-                reinterpret_cast<Math::Vector3 *>(&intersection), true))
+                static_cast<const Vector3 *>(reinterpret_cast<Vector3 *>(&end)->FromHomogeneous(&world)),
+                reinterpret_cast<Vector3 *>(&intersection), true))
         {
             float distance =
                 Math::Vector4f::DistanceSquared(&center, reinterpret_cast<const Math::Vector4f *>(&intersection));
@@ -2621,7 +2599,7 @@ void CCObject::DeliverEventScript(CScriptEvent *&ev, ECBase::ECString *name)
                         do
                         {
                             CClientExoApp *app = g_clientExoApp;
-                            CGameObject *obj = app->GetGameObjectById(*(int *)vec->At(i));
+                            CGameObject *obj = app->GetGameObjectById(*vec->At(i));
                             if (obj != 0 && IsEventEnabled(ScriptConst::EVENT_TYPE_LISTENER) == 1)
                             {
                                 tmp = new CScriptEvent();
@@ -3757,19 +3735,6 @@ void CCObject::SaveSchema_Plot(void *builder, int unused)
 {
     static_cast<Gff4::Template *>(builder)->AddField(Gff4::FieldId::SavegameObjectPlot, Gff4::FieldType());
 }
-
-class MatcherPattern : public EffectMatcherVector
-{
-  public:
-    __forceinline MatcherPattern(EffectMatcher &matcher, void *predicate, int argument, bool flag)
-        : EffectMatcherVector(0)
-    {
-        matcher.fn = predicate;
-        matcher.arg = argument;
-        matcher.flag = flag;
-        push_back(matcher);
-    }
-};
 
 // From src/Game/0x0069B760_CCObject_SaveSchema_IsPlotGiver.cpp
 // FUNCTION: 0x0069B760

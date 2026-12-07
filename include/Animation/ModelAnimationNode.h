@@ -14,7 +14,7 @@ class ModelAnimationNode : public Graphics::IMemoryFootprint
     } // slot 0, 0x00815880
     virtual void GetMemoryFootprint(int *bytes,
                                     int *other); // override slot 1, matched, 0x00818640
-    void *SampleRotation(void *out, unsigned short time, unsigned short *cache, const void *entry); // 0x008118D0
+    float *SampleRotation(float *out, unsigned short time, unsigned short *cache, const void *entry); // 0x008118D0
     ModelAnimationNode();
     void *GetKeys(); // 0x00818630 (folded; returns +0x10)
     const wchar_t *name;

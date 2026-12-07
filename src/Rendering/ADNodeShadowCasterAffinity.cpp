@@ -6,7 +6,6 @@
 #include "Graphics/IRenderableNode.h"
 #include "Graphics/MaterialObjectInstance.h"
 #include "Graphics/MaterialSemantic.h"
-#include "MaterialObjectRef.h"
 #include "Renderer/ADAlways.h"
 #include "Renderer/ADAttributeAffinity.h"
 #include "Renderer/ADClassAffinity.h"
@@ -32,8 +31,7 @@ unsigned int __cdecl GetPartitionMask(int index);
 // FUNCTION: 0x0046E290
 bool Renderer::ADClassAffinity::Matches(Graphics::IRenderableNode *node)
 {
-    Graphics::MaterialObjectInstance *m =
-        (Graphics::MaterialObjectInstance *)node->GetMaterialInstance();
+    Graphics::MaterialObjectInstance *m = node->GetMaterialInstance();
     if (m != 0)
     {
         if ((m->GetCategories() & mask) != 0)
@@ -84,8 +82,7 @@ bool Renderer::ADAttributeAffinity::vf08()
 // FUNCTION: 0x0046E320
 bool Renderer::ADMaterialNameAffinity::Matches(Graphics::IRenderableNode *node)
 {
-    char r = ((ECBase::ECString *)static_cast<MaterialObjectRef *>(node->GetMaterialInstance())->GetName())
-                 ->EqualsNoCase(name);
+    char r = node->GetMaterialInstance()->GetName().EqualsNoCase(name);
     if (r == 1)
         return true;
     return false;
@@ -94,8 +91,7 @@ bool Renderer::ADMaterialNameAffinity::Matches(Graphics::IRenderableNode *node)
 // FUNCTION: 0x0046E350
 bool Renderer::ADSemanticNameAffinity::Matches(Graphics::IRenderableNode *node)
 {
-    Graphics::MaterialObjectInstance *m =
-        (Graphics::MaterialObjectInstance *)node->GetMaterialInstance();
+    Graphics::MaterialObjectInstance *m = node->GetMaterialInstance();
     if (m->GetSemantic()->GetId() == unk4)
         return true;
     return false;
@@ -105,16 +101,14 @@ bool Renderer::ADSemanticNameAffinity::Matches(Graphics::IRenderableNode *node)
 bool Renderer::ADIncludesSemanticAffinity::Matches(Graphics::IRenderableNode *node)
 {
     bool result = false;
-    MaterialObjectRef *ref = static_cast<MaterialObjectRef *>(node->GetMaterialInstance());
+    Graphics::MaterialObjectInstance *ref = node->GetMaterialInstance();
     if (ref != 0)
     {
-        typedef int (MaterialObjectRef::*SlotQuery)();
-        SlotQuery query = reinterpret_cast<SlotQuery>(&MaterialObjectRef::CallShaderSlot3);
-        int v = (ref->*query)();
+        int v = ref->GetMaterialSerial();
         if (v != cachedSlot)
         {
             cachedSlot = v;
-            cachedResult = ((Graphics::MaterialObjectInstance *)ref)->HasSemanticAffinity(affinity);
+            cachedResult = ref->HasSemanticAffinity(affinity);
         }
         result = cachedResult;
     }

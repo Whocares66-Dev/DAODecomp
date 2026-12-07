@@ -91,10 +91,6 @@ __forceinline void SetPlaceXYZVal(Graphics::IBaseObject *m, const Math::Vector4f
 #include "Messages/DataStream.h"
 #include <windows.h>
 
-extern "C" void _ReadBarrier();
-
-#pragma intrinsic(_ReadBarrier)
-
 extern "C" void _ReadWriteBarrier();
 
 #pragma intrinsic(_ReadWriteBarrier)
@@ -1964,7 +1960,7 @@ void GUI::GUIPaperdoll::Refresh(void *hero, bool loadPreset, bool noPoseSync)
             void *cfg = CharGenMorphConfig::Get();
             ECBase::ECDynArray<ECBase::ECString> *presets =
                 (ECBase::ECDynArray<ECBase::ECString> *)((char *)cfg + (race + 1) * 16);
-            ECBase::ECString *name = (ECBase::ECString *)presets->At((unsigned int)headPreset);
+            ECBase::ECString *name = presets->At((unsigned int)headPreset);
             LoadHeadPresetByName(name);
             ReadSlidersFromRecipe();
             KeepNonSliderTargets();
@@ -2112,7 +2108,7 @@ void GUI::CopyEquipmentToPaperCreature(GraphicsStructures::Object *src, Graphics
                     unsigned rowId = effects[i]->row;
                     if (table->GetBoolByRowId(rowId, hash, &flag) && flag)
                     {
-                        CCVisualEffect *fx = *static_cast<CCVisualEffect **>(effects.At(i));
+                        CCVisualEffect *fx = *effects.At(i);
                         int id = fx->row;
                         ids.push_back(id);
                     }
@@ -2519,7 +2515,7 @@ bool GUI::GUIPaperdoll::HandleMessage(const UpdatePaperDollFromSeededCharacterMe
                 ECResMan::Manager()->AddSource(&name, false, 40000, 0, 0, 1, 0);
             }
             GUIPaperdoll::ReadCharFile(
-                (*static_cast<CharData **>(seeded->At(msg.characterIndex)))->a130.GetValueAddress(), &charData);
+                (*seeded->At(msg.characterIndex))->a130.GetValueAddress(), &charData);
             CharGenSelectGenderMessage gender;
             gender.genderId = charData.a58.Get();
             GUIPaperdoll *p = cg->paperdoll110;
@@ -2558,43 +2554,43 @@ bool GUI::GUIPaperdoll::HandleMessage(const UpdatePaperDollFromSeededCharacterMe
 
             GUIPaperdoll *pd = cg->paperdoll110;
             pd->LoadHeadFromCharFile(
-                (*static_cast<CharData **>(seeded->At(msg.characterIndex)))->a130.GetValueAddress());
+                (*seeded->At(msg.characterIndex))->a130.GetValueAddress());
 
             ECBase::ECDynArray<SmartData::Attribute<float> > *attrs = charData.a114.GetValueAddress();
             if (attrs->RawFirst() != 0 && attrs->size() >= 7)
             {
                 this->SetPortraitLookUpDown(
-                    ((SmartData::Attribute<float> *)(*static_cast<CharData **>(seeded->At(msg.characterIndex)))
+                    ((SmartData::Attribute<float> *)(*seeded->At(msg.characterIndex))
                          ->a114.GetValueAddress()
                          ->At(0))
                         ->Get());
                 this->SetPortraitTurnLeftRight(
-                    ((SmartData::Attribute<float> *)(*static_cast<CharData **>(seeded->At(msg.characterIndex)))
+                    ((SmartData::Attribute<float> *)(*seeded->At(msg.characterIndex))
                          ->a114.GetValueAddress()
                          ->At(1))
                         ->Get());
                 this->SetPortraitCameraDistance(
-                    ((SmartData::Attribute<float> *)(*static_cast<CharData **>(seeded->At(msg.characterIndex)))
+                    ((SmartData::Attribute<float> *)(*seeded->At(msg.characterIndex))
                          ->a114.GetValueAddress()
                          ->At(2))
                         ->Get());
                 this->SetPortraitMoveLeftRight(
-                    ((SmartData::Attribute<float> *)(*static_cast<CharData **>(seeded->At(msg.characterIndex)))
+                    ((SmartData::Attribute<float> *)(*seeded->At(msg.characterIndex))
                          ->a114.GetValueAddress()
                          ->At(3))
                         ->Get());
                 this->SetPortraitMoveUpDown(
-                    ((SmartData::Attribute<float> *)(*static_cast<CharData **>(seeded->At(msg.characterIndex)))
+                    ((SmartData::Attribute<float> *)(*seeded->At(msg.characterIndex))
                          ->a114.GetValueAddress()
                          ->At(4))
                         ->Get());
                 this->SetPortraitBackground(
-                    ((SmartData::Attribute<float> *)(*static_cast<CharData **>(seeded->At(msg.characterIndex)))
+                    ((SmartData::Attribute<float> *)(*seeded->At(msg.characterIndex))
                          ->a114.GetValueAddress()
                          ->At(5))
                         ->Get());
                 this->SetPortraitExpression(
-                    ((SmartData::Attribute<float> *)(*static_cast<CharData **>(seeded->At(msg.characterIndex)))
+                    ((SmartData::Attribute<float> *)(*seeded->At(msg.characterIndex))
                          ->a114.GetValueAddress()
                          ->At(6))
                         ->Get());
@@ -3060,10 +3056,10 @@ void GUI::GUIPaperdoll::WriteCharFile(const ECBase::ECString &path)
         morphRef.SetStringField(Gff4::FieldId::MorphName, &ECString(L"Head_Morph"));
         morphRef.SetOffsetFieldById(
             Gff4::FieldId::MorphParts,
-            file.CreateStringList(morphRecipe->names.size(), static_cast<const ECString *>(morphRecipe->names.At(0))));
+            file.CreateStringList(morphRecipe->names.size(), morphRecipe->names.At(0)));
         morphRef.SetOffsetFieldById(Gff4::FieldId::MorphTintFileNames,
                                     file.CreateStringList(morphRecipe->names2.size(),
-                                                          static_cast<const ECString *>(morphRecipe->names2.At(0))));
+                                                          morphRecipe->names2.At(0)));
 
         ECDynArray<HeadPreset::ModelWeight> &weights = morphRecipe->weights;
         if (weights.size() > 0)
@@ -3075,12 +3071,12 @@ void GUI::GUIPaperdoll::WriteCharFile(const ECBase::ECString &path)
                 FlatRef &element = fields;
                 static_cast<FlatRef *>(file.GetOffsetFirstRefAt(&listStorage, offset))
                     ->GetStructListElement(&element, i);
-                HeadPreset::ModelWeight *weight = static_cast<HeadPreset::ModelWeight *>(morphRecipe->weights.At(i));
+                HeadPreset::ModelWeight *weight = morphRecipe->weights.At(i);
                 GraphicsStructures::ObjectBlueprint *blueprint =
                     static_cast<GraphicsStructures::ObjectBlueprint *>(weight->handle.Get());
                 SetString(element, Gff4::FieldId::MorphModelName, blueprint->name);
                 SetFloat(element, Gff4::FieldId::MorphModelValue,
-                         static_cast<HeadPreset::ModelWeight *>(morphRecipe->weights.At(i))->weight);
+                         morphRecipe->weights.At(i)->weight);
             }
         }
         if (morphRecipe->values.size())
@@ -3166,17 +3162,11 @@ void GUI::GUIPaperdoll::WriteCharFile(const ECBase::ECString &path)
 
     ECDynArray<float> portrait(0);
     portrait.push_back(GetPortraitLookUpDown());
-    _ReadWriteBarrier();
     portrait.push_back(GetPortraitTurnLeftRight());
-    _ReadWriteBarrier();
     portrait.push_back(GetPortraitCameraDistance());
-    _ReadWriteBarrier();
     portrait.push_back(GetPortraitMoveLeftRight());
-    _ReadWriteBarrier();
     portrait.push_back(GetPortraitMoveUpDown());
-    _ReadWriteBarrier();
     portrait.push_back(GetPortraitBackground());
-    _ReadWriteBarrier();
     portrait.push_back(GetPortraitExpression());
     SetOffset(appearanceRef, Gff4::FieldId::CharPortrait, file.AppendArray(portrait.size(), &portrait[0]));
 

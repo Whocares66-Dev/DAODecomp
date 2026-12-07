@@ -1276,7 +1276,7 @@ CResGFF::CResGFF(unsigned short resType, const ECBase::ECString &fileType, ResRe
     int zero = 0;
     if (EngineServices::Get() != 0)
     {
-        static_cast<ECLog *>(EngineServices::GetLog())->DisableChannel(0x17);
+        EngineServices::GetLog()->DisableChannel(0x17);
     }
     header = (Header *)zero;
     structs = (StructEntry *)zero;

@@ -105,6 +105,16 @@ class StructReader
     {
         char *data;
         unsigned int offset;
+
+        // The list is a count word followed by its entries
+        static const unsigned int *HeaderAt(const char *data, unsigned int offset)
+        {
+            return (const unsigned int *)(data + offset);
+        }
+        template <class T> static const T *EntriesAt(const char *data, unsigned int offset)
+        {
+            return (const T *)(HeaderAt(data, offset) + 1);
+        }
     };
     __declspec(noalias) ListPointer *MakeListReader(ListPointer *out, Field *field);
     ListPointer *GetListReaderById(ListPointer *out, unsigned int id);

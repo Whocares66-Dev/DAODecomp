@@ -162,7 +162,7 @@ bool CAmbientDialogManager::PlayLine(AmbientDialogEntry *entry)
     // different callers.
     if (IsLogSuppressed())
     {
-        ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\cambientdialogmanager.cpp", 0x19d, 0x2b,
+        ECLog::Log(EngineServices::GetLog(), L".\\cambientdialogmanager.cpp", 0x19d, 0x2b,
                    L"RESREF: %ls AMBIENT_STATEMENT (%ls): %ls", entry->conversation->GetResRef().c_str(),
                    speakerObject->tagText.c_str(), line.GetText()->c_str());
     }

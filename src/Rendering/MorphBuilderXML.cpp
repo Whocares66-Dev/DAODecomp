@@ -433,7 +433,7 @@ void GraphicsStructures::MorphNodeXMLBuilder::EndElement(const wchar_t *unused)
         nodeInfo.Release(owner);
         return;
     }
-    nodeInfo.vertexCount = (*(StreamDataXMLBuilder **)list.At(0))->GetElementCount();
+    nodeInfo.vertexCount = (*list.At(0))->GetElementCount();
     int total = 0;
     unsigned int i = 0;
     for (; i < list.InlineSize(); ++i)
@@ -679,7 +679,7 @@ bool GraphicsStructures::MorphNodeXMLBuilder::ReadNode(Gff4::StructReader *reade
                     if ((__assume(data.offset != ~0u), ListCountAt(base, data.offset)) > 1)
                         nodeInfo.material->SetVector4ArrayParameter(&key, &values);
                     else
-                        nodeInfo.material->SetVector4Parameter(&key, reinterpret_cast<const Math::Float4 &>(values[0]));
+                        nodeInfo.material->SetVector4Parameter(&key, values[0]);
                 }
             }
 

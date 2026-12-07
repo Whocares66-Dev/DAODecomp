@@ -145,7 +145,7 @@ int CSAreaList::UpdateStep()
     if (index < count && index >= 0)
     {
         CClientExoApp *app = g_clientExoApp;
-        CSAreaList::Entry *e = (CSAreaList::Entry *)entries.At(index);
+        CSAreaList::Entry *e = entries.At(index);
         CCArea *area = app->GetAreaById(e->id);
         if (area != 0)
         {
@@ -192,7 +192,7 @@ CCArea *CSAreaList::GetAreaByIndex(int index)
     {
         if (index < (int)entries.size())
         {
-            CSAreaList::Entry *e = (CSAreaList::Entry *)entries.At(index);
+            CSAreaList::Entry *e = entries.At(index);
             return app->GetAreaById(e->id);
         }
     }
@@ -276,7 +276,7 @@ int CSAreaList::LoadAreas()
         ECBase::ECString::Format(&msg, L"CSAreaList::LoadAreas() Trying to load an already loaded area! %i", id);
         return 0x12;
     }
-    area = new CCArea(reinterpret_cast<CResRef &>(((Entry *)entries.At(buildCursor))->ref), 0, id);
+    area = new CCArea(reinterpret_cast<CResRef &>((entries.At(buildCursor))->ref), 0, id);
     if (!area)
         return 0x12;
     if (!area->Load())
@@ -285,7 +285,7 @@ int CSAreaList::LoadAreas()
         return 0x12;
     }
     int v = area->CGameObject_data.Get();
-    static_cast<Entry *>(entries.At(buildCursor))->id = v;
+    entries.At(buildCursor)->id = v;
     ++buildCursor;
     return 0;
 }

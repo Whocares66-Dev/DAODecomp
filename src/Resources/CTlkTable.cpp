@@ -35,12 +35,6 @@ inline Messages::Private::MessageHandler::MessageHandler()
 {
 }
 
-struct HandlerPointer
-{
-    void *address;
-    int adjustment;
-};
-
 inline Messages::ClassInfo *CTlkTable::StaticClassInfo()
 {
     DAO_CLASS_INFO_BODY(Messages::MessageObserver::StaticClassInfo())

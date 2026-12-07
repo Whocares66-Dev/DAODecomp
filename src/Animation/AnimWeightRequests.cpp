@@ -33,14 +33,14 @@ void AnimWeightRequests::Apply(float blendTime)
     float scale = 1.0f;
     for (unsigned i = 0; i < requests.size(); ++i)
     {
-        if (Get(&requests, i).kind == 1)
+        if (requests[i].kind == 1)
         {
-            if (Get(&requests, i).weight > prod)
-                prod = Get(&requests, i).weight;
+            if (requests[i].weight > prod)
+                prod = requests[i].weight;
         }
-        else if (Get(&requests, i).kind == 2)
+        else if (requests[i].kind == 2)
         {
-            float f = Get(&requests, i).weight > 0.0f ? Get(&requests, i).weight : 0.0f;
+            float f = requests[i].weight > 0.0f ? requests[i].weight : 0.0f;
             scale *= f;
         }
     }
@@ -74,9 +74,8 @@ void AnimWeightRequests::SetRequest(unsigned int slot, int mode, float weight, f
     ECBase::ECDynArray<Request> *v = &requests;
     if (!(slot < v->size()))
         v->resize(slot + 1);
-    Get(v, slot).weight = weight;
-    Get(v, slot).kind = mode;
+    (*v)[slot].weight = weight;
+    (*v)[slot].kind = mode;
     Apply(blendTime);
 }
 
-__declspec(selectany) AnimWeightRequests::Request AnimWeightRequests::s_defaultRequest;

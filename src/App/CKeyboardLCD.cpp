@@ -40,17 +40,17 @@ static __forceinline float PropTotal(CreatureProperties &p, unsigned int id)
 {
     if (id < 1000 && id < p.size() && *PropPtr(p, id))
     {
-        return (*reinterpret_cast<CreatureProperty **>(p.At(id)))->GetTotal();
+        return (*p.At(id))->GetTotal();
     }
     else if (id >= 1000 && id < 2000 && id - 1000 < p.heroicProperties.size() &&
-             *reinterpret_cast<CreatureProperty **>(p.heroicProperties.At(id - 1000)))
+             *p.heroicProperties.At(id - 1000))
     {
-        return (*reinterpret_cast<CreatureProperty **>(p.heroicProperties.At(id - 1000)))->GetTotal();
+        return (*p.heroicProperties.At(id - 1000))->GetTotal();
     }
     else if (id >= 2000 && id - 2000 < CreatureProperties::s_partyProperties.size() &&
              *PropPtr(CreatureProperties::s_partyProperties, id - 2000))
     {
-        return (*reinterpret_cast<CreatureProperty **>(CreatureProperties::s_partyProperties.At(id - 2000)))
+        return (*CreatureProperties::s_partyProperties.At(id - 2000))
             ->GetTotal();
     }
     return 0.0f;
@@ -59,17 +59,17 @@ static __forceinline float PropCurrent(CreatureProperties &p, unsigned int id)
 {
     if (id < 1000 && id < p.size() && *PropPtr(p, id))
     {
-        return (*reinterpret_cast<CreatureProperty **>(p.At(id)))->GetCurrent();
+        return (*p.At(id))->GetCurrent();
     }
     else if (id >= 1000 && id < 2000 && id - 1000 < p.heroicProperties.size() &&
-             *reinterpret_cast<CreatureProperty **>(p.heroicProperties.At(id - 1000)))
+             *p.heroicProperties.At(id - 1000))
     {
-        return (*reinterpret_cast<CreatureProperty **>(p.heroicProperties.At(id - 1000)))->GetCurrent();
+        return (*p.heroicProperties.At(id - 1000))->GetCurrent();
     }
     else if (id >= 2000 && id - 2000 < CreatureProperties::s_partyProperties.size() &&
              *PropPtr(CreatureProperties::s_partyProperties, id - 2000))
     {
-        return (*reinterpret_cast<CreatureProperty **>(CreatureProperties::s_partyProperties.At(id - 2000)))
+        return (*CreatureProperties::s_partyProperties.At(id - 2000))
             ->GetCurrent();
     }
     return 0.0f;
@@ -214,7 +214,7 @@ void CKeyboardLCD::UpdateCharacterInfo(void *party, float dt, unsigned char forc
         int cnt = vec->size();
         if (index < cnt)
         {
-            id = *(unsigned *)vec->At(index);
+            id = *vec->At(index);
         }
     }
 LAB_skip:

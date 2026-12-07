@@ -101,7 +101,7 @@ class FlatFile : public File
     unsigned int WriteUIntList(unsigned int count, void *data);       // 0x007BAE90
     Template *GetTemplate(unsigned int index)
     {
-        return static_cast<Template *>(templates.At(index));
+        return templates.At(index);
     }
 
     ECBase::ECDynArray<unsigned char> data;  // +0x2C

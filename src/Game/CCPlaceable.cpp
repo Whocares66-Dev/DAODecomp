@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GamePCH.h"
+#include "InventoryFlagsGuard.h"
 #include <set>
 #include "SmartData/Attribute.h"
 #include "TlkString.h"
@@ -193,8 +194,6 @@ extern CClientExoApp *g_clientExoApp;
 
 extern LodManager g_lodManager;
 
-extern unsigned int g_inventoryFlags;
-
 extern const unsigned int DAT_00AF046C;
 
 extern const float DAT_00B0F268;
@@ -258,33 +257,6 @@ struct TemplateText
     __forceinline operator const ECBase::ECString &() const
     {
         return value;
-    }
-};
-
-struct InventoryFlagRestore
-{
-    unsigned int saved;
-    InventoryFlagRestore(unsigned int bits) : saved(g_inventoryFlags)
-    {
-        g_inventoryFlags |= bits;
-    }
-    ~InventoryFlagRestore()
-    {
-        g_inventoryFlags = saved;
-    }
-};
-
-class InventoryFlagsGuard
-{
-  public:
-    unsigned int saved;
-    __forceinline InventoryFlagsGuard() : saved(g_inventoryFlags)
-    {
-        g_inventoryFlags |= 2;
-    }
-    __forceinline ~InventoryFlagsGuard()
-    {
-        g_inventoryFlags = saved;
     }
 };
 
@@ -469,20 +441,20 @@ __forceinline T ReadIntValue(CResGFF *gff, unsigned int *h, const char *label, i
 
 __forceinline bool IteratorValid(ItemIteratorHandle &it)
 {
-    return it.handle && (unsigned char)((ItemIteratorImpl *)it.handle)->IsValid();
+    return it.handle && (unsigned char)it.handle->IsValid();
 }
 
 __forceinline CCItem *IteratorCurrent(ItemIteratorHandle &it)
 {
     if (it.handle)
-        return ((ItemIteratorImpl *)it.handle)->Current();
+        return it.handle->Current();
     return 0;
 }
 
 __forceinline void IteratorNext(ItemIteratorHandle &it)
 {
     if (it.handle)
-        ((ItemIteratorImpl *)it.handle)->Next();
+        it.handle->Next();
 }
 
 __declspec(align(16)) struct Quat4
@@ -549,26 +521,6 @@ extern CClientOptions *g_ClientOptions;
 extern const unsigned char DAT_00B59407;
 
 extern unsigned char g_objectGlowEnabled;
-
-namespace
-{
-class ScopedVisualEffectParams : public VisualEffectParams
-{
-  public:
-    ScopedVisualEffectParams()
-    {
-        f0 = 0;
-        owner = -1;
-        scale = 1.0f;
-        tint = 0;
-    }
-    ~ScopedVisualEffectParams()
-    {
-        ReleaseTint();
-    }
-};
-
-} // namespace
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
@@ -798,7 +750,7 @@ void CCPlaceable::SetRoomSeenState(int *state)
 }
 
 // FUNCTION: 0x0074BE00
-void CCPlaceable::OnItemAdded(void *item)
+void CCPlaceable::OnItemAdded(CCItem *item)
 {
     ItemPossessor::OnItemAdded(item);
     inventory.NotifyObservers();
@@ -2097,7 +2049,7 @@ unsigned int CCPlaceable::LoadFromAreaInstance(CResGFF *gff, unsigned int *struc
     {
         if (!blockRef->block)
             goto done;
-        InventoryFlagsGuard guard;
+        InventoryFlagsGuard guard(2);
         unsigned int defaultValue = 0;
         reinterpret_cast<CResRef &>(templateRef)
             .CopyLowered(CResRef(blockRef->GetStringById(3, *(const ECBase::ECString *)&defaultValue)));
@@ -2470,14 +2422,14 @@ void CCPlaceable::ForScript_SetPlaceableActionResult(unsigned int param_1, bool 
 }
 
 // FUNCTION: 0x0074FC60
-void CCPlaceable::OnItemRemoved(void *item)
+void CCPlaceable::OnItemRemoved(CCItem *item)
 {
     ItemPossessor::OnItemRemoved(item);
     inventory.NotifyObservers();
     CCParty *party = g_clientExoApp->GetParty();
     if (party != 0)
     {
-        unsigned int itemId = static_cast<CCItem *>(item)->CGameObject_data.Get();
+        unsigned int itemId = item->CGameObject_data.Get();
         party->ForgetStoredItem(itemId);
     }
     HandleEmptiedContainer();
@@ -2496,7 +2448,7 @@ bool CCPlaceable::HandleMessage(const AcquireItemMessage &msg)
     if (item)
     {
         ItemLocation *holder = item->location;
-        InventoryFlagRestore restore(0x400);
+        InventoryFlagsGuard restore(0x400);
         ItemMove result = MoveItemIn(item);
         if (!result.success && !CallVectorEmpty(reinterpret_cast<std::vector<void *> *>(&result.displaced)))
             result.MoveItemsTo(holder);
@@ -2688,7 +2640,7 @@ int CCPlaceable::ReadFields(CResGFF *gff, unsigned int *h, unsigned int flags)
     if ((flags & 9) != 9 && inventory.Get())
     {
         unsigned char saved = interactive;
-        (*inventory.GetValueAddress())->LoadItemsFromTemplate(gff, (int)h);
+        (*inventory.GetValueAddress())->LoadItemsFromTemplate(gff, h);
         interactive = saved;
     }
     treasureRank = ReadInt(gff, h, "Rank", &ok, treasureRank);
@@ -3084,7 +3036,7 @@ struct SaveTemplate : Gff4::Template
 } // namespace
 
 // FUNCTION: 0x00751C30
-unsigned int CCPlaceable::BuildSaveTemplate(void *registry)
+unsigned int CCPlaceable::BuildSaveTemplate(Gff4::RootedFile *registry)
 {
     SaveTemplate local(0x31434c50);
     CCObject::SaveSchema_IdTagPosition(&local, (int)registry);
@@ -3109,7 +3061,7 @@ unsigned int CCPlaceable::BuildSaveTemplate(void *registry)
     local.AddField(Gff4::FieldId::SavegameObjectRank, 5);
     local.AddField(Gff4::FieldId::SavegameObjectPickLock, 5);
     local.AddField(Gff4::FieldId::SavegameObjectTreasureGroup, 5);
-    ListItemLocation::AddSaveFieldsToSchema(&local, (unsigned int)registry, Gff4::FieldId::SavegameItems);
+    ListItemLocation::AddSaveFieldsToSchema(&local, registry, Gff4::FieldId::SavegameItems);
     local.AddField(Gff4::FieldId::SavegameObjectLootableCreatureAppearanceType, 2);
     local.AddField(Gff4::FieldId::SavegameTeamID, 5);
     local.AddField(Gff4::FieldId::SavegameObjectTrapDetected, 0);

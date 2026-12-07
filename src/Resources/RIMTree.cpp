@@ -187,7 +187,7 @@ bool RIMTree::UpdateUnload()
                     result = false;
                 else if (state == 0)
                 {
-                    ECBase::ECString path = GetRimPath(*static_cast<ECBase::ECString *>(names->At(i)));
+                    ECBase::ECString path = GetRimPath(*names->At(i));
                     ECResMan::Manager()->ReleaseSource(path);
                 }
             }

@@ -24,11 +24,6 @@ class GUILevelUp : public GUI::GUICharGenBase
     virtual ~GUILevelUp();                       // override slot 4, 0x00733940
     GUILevelUp(const GUILevelUp &src);           // 0x00733CB0
     GUILevelUp();                                // 0x00734230
-    bool HandleMessage_CharGenSelectLevelupClassMessage(
-        const ::CharGenSelectLevelupClassMessage &message);                       // 0x00733DD0
-    bool HandleMessage_CharGenStartMessage(const ::CharGenStartMessage &message); // 0x00733D10
-    void RegisterHandler_CharGenSelectLevelupClassMessage();                      // 0x00733F40
-    void RegisterHandler_CharGenStartMessage();                                   // 0x00733E90
 
     // Overloads the handler templates are named by
     // (Messages/Private/MemberFunctionMessageHandler.h).

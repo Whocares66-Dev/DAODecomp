@@ -17,6 +17,7 @@ namespace Gff4
 {
 class BlockRef;
 class Template;
+class RootedFile;
 } // namespace Gff4
 
 class Inventory : public ItemLocation
@@ -39,19 +40,19 @@ class Inventory : public ItemLocation
     virtual void AddAt(CCItem *item, const ItemLocationKey &location);  // slot 14
     virtual void RemoveItem(CCItem *item);                              // slot 15
     virtual int GetItemCount();                                         // slot 16, 0x0073F670
-    virtual unsigned char ContainsItem(void *item);                     // slot 17, 0x0073F680
+    virtual unsigned char ContainsItem(CCItem *item);                     // slot 17, 0x0073F680
     virtual CCItem *GetItemAtLocation(const ItemLocationKey &location); // slot 18, 0x0073F6D0 (named GetItemAt)
     virtual ItemLocationKey *FindItemLocation(ItemLocationKey *out, CCItem *item); // slot 19, 0x0073F6F0
     virtual ItemLocationKey FindLocationFor(CCItem *item);                         // slot 20, 0x0073F710
-    virtual void *CreateIterator();                                                // slot 23, 0x00740530
+    virtual ItemIteratorImpl *CreateIterator();                                                // slot 23, 0x00740530
     virtual void Save(Gff4::BlockRef *saveStruct);                                 // new slot 26, 0x0073FC70
     virtual void SaveEmpty(Gff4::BlockRef *saveStruct);                            // new slot 27, 0x0073F7A0
     virtual void Load(Gff4::BlockRef *saveStruct);                                 // new slot 28, 0x00740790
 
     CCItem *CraftRecipe(int recipe);                             // 0x0073FE00
     void LearnRecipe(int recipe);                                // 0x007408B0
-    static void SaveSchema(Gff4::Template *schema, void *arg2);  // 0x00740750
-    static void __cdecl DeclarePlotItemsField(void *a, void *b); // 0x0080CFB0
+    static void SaveSchema(Gff4::Template *schema, Gff4::RootedFile *file);  // 0x00740750
+    static void __cdecl DeclarePlotItemsField(Gff4::Template *schema, Gff4::RootedFile *file); // 0x0080CFB0
 
     SmartData::Attribute<Backpack *, SmartData::IndexedPointerMemberLookup>
         backpack; // +0x8: the Backpack (allocated 0x50)

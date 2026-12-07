@@ -107,11 +107,6 @@ extern const unsigned int DAT_00AF046C;
 
 namespace Gff4
 {
-struct StructBuf
-{
-    int a, b, c, d;
-};
-
 ECBase::ECString __cdecl ReadWString(void *base, int fieldOffset);
 
 } // namespace Gff4

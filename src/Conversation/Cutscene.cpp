@@ -7,6 +7,7 @@
 #include "Math/MathEpsilon.h"
 #include "EC/Cutscene/Actor/ClipRecord.h"
 #include "Bezier.h"
+#include "CameraRig.h"
 
 static __forceinline float CubicCoordinate(const float points[4][2], unsigned int coordinate, float s)
 {
@@ -2313,7 +2314,7 @@ void EC::Cutscene::Actor::ActionSpeakLine::Update(float dt, float tLocal)
                         tag = L"";
                     else
                         tag = obj->tagText.c_str();
-                    ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\ccutscene.cpp", 0x2555, 0x2b,
+                    ECLog::Log(EngineServices::GetLog(), L".\\ccutscene.cpp", 0x2555, 0x2b,
                                L"RESREF: %ls STATEMENT (%ls): %ls", actor->player->name.c_str(), tag,
                                text.GetText()->c_str());
                 }
@@ -4127,7 +4128,7 @@ void Actor::ActionLinkToActor::Update(float dt, float tLocal)
                         const GraphicsStructures::CrustHookMap::NodeList *hooks = *slot;
                         GraphicsStructures::ObjectNode *h =
                             *hooks->begin();
-                        name.operator=(*(ECBase::ECString *)h->GetName());
+                        name.operator=(*h->GetName());
                     }
                 }
             }
@@ -4175,7 +4176,7 @@ void Actor::ActionLinkToActor::Update(float dt, float tLocal)
             }
             Quaternion::Multiply(&rotations.ori, *actor->originOri.Conjugate(&conj),
                                  *new (&rotations.rot) Quaternion(actor->GetStageLocalOrientation()));
-            models.self->AttachToObjectNode((GraphicsStructures::Object *)b, c, (const ECBase::ECString *)c->GetName(),
+            models.self->AttachToObjectNode((GraphicsStructures::Object *)b, c, c->GetName(),
                                             (const Math::VectorUA4f *)&pos, (const Math::VectorUA4f *)&rotations.ori);
             if (actor->player->state == 5)
             {
@@ -4213,7 +4214,7 @@ void Actor::ActionLinkToActor::Update(float dt, float tLocal)
         }
         else
         {
-            models.self->AttachToObjectNode((GraphicsStructures::Object *)b, c, (const ECBase::ECString *)c->GetName(),
+            models.self->AttachToObjectNode((GraphicsStructures::Object *)b, c, c->GetName(),
                                             0, 0);
         }
         if (tLocal >= stop - start)
@@ -5313,19 +5314,21 @@ EC::Cutscene::Actor::ActionShake::~ActionShake()
 void EC::Cutscene::Actor::ActionPlayAnimation::ApplyGadStep(float tLocal, float weight)
 {
     Quad vec;
-    unsigned int v = (gadPositionData == 0 || gadPositionListOffset == -1)
+    unsigned int v = (gadPosition.data == 0 || gadPosition.offset == -1)
                          ? 0
-                         : *(unsigned int *)(gadPositionListOffset + gadPositionData);
+                         : *Gff4::StructReader::ListPointer::HeaderAt(gadPosition.data, gadPosition.offset);
     _ReadWriteBarrier();
-    AnimClip::SampleVectorKeys((float *)&vec, (void *)(gadPositionData + gadPositionListOffset + 4), v >> 2, tLocal);
+    AnimClip::SampleVectorKeys((float *)&vec, 
+                                 Gff4::StructReader::ListPointer::EntriesAt<AnimClip::VectorKey>(gadPosition.data, gadPosition.offset), v >> 2,
+                                 tLocal);
 
-    unsigned int w = (gadRotationData == 0 || gadRotationListOffset == -1)
+    unsigned int w = (gadRotation.data == 0 || gadRotation.offset == -1)
                          ? 0
-                         : *(unsigned int *)(gadRotationListOffset + gadRotationData);
+                         : *Gff4::StructReader::ListPointer::HeaderAt(gadRotation.data, gadRotation.offset);
     Quad rot;
     AnimClip::SampleRotationKeys((float *)&rot,
-                                 *(char **)&gadRotationData +
-                                     *(volatile unsigned int *)&gadRotationListOffset + 4,
+                                 (AnimClip::RotationKey *)(*(char **)&gadRotation.data +
+                                                           *(volatile unsigned int *)&gadRotation.offset + 4),
                                  w / 5, tLocal);
 
     RotateGadDelta(&vec);
@@ -5443,26 +5446,26 @@ void EC::Cutscene::Actor::ActionPlayAnimation::Update(float dt, float tLocal)
 void EC::Cutscene::Actor::ActionPlayAnimation::AddExtendedGadAtEnd(float time)
 {
     int positionCount;
-    if (gadPositionData != 0 && (int)gadPositionListOffset != -1)
+    if (gadPosition.data != 0 && (int)gadPosition.offset != -1)
     {
-        positionCount = *(int *)(gadPositionData + gadPositionListOffset);
+        positionCount = *Gff4::StructReader::ListPointer::HeaderAt(gadPosition.data, gadPosition.offset);
     }
     else
     {
         positionCount = 0;
     }
     int positionStart = positionCount - 3;
-    float z = Gff4::ReadFloat((void *volatile &)gadPositionData, gadPositionListOffset + 4 + (positionStart + 2) * 4);
-    float y = Gff4::ReadFloat((void *)gadPositionData, gadPositionListOffset + 4 + (positionStart + 1) * 4);
+    float z = Gff4::ReadFloat((void *volatile &)gadPosition.data, gadPosition.offset + 4 + (positionStart + 2) * 4);
+    float y = Gff4::ReadFloat(gadPosition.data, gadPosition.offset + 4 + (positionStart + 1) * 4);
     AxisVector3 position;
-    position.x = Gff4::ReadFloat((void *)gadPositionData, gadPositionListOffset + 4 + positionStart * 4);
+    position.x = Gff4::ReadFloat(gadPosition.data, gadPosition.offset + 4 + positionStart * 4);
     position.y = y;
     position.z = z;
 
     int rotationCount;
-    if (gadRotationData != 0 && (int)gadRotationListOffset != -1)
+    if (gadRotation.data != 0 && (int)gadRotation.offset != -1)
     {
-        rotationCount = *(int *)(gadRotationData + gadRotationListOffset);
+        rotationCount = *Gff4::StructReader::ListPointer::HeaderAt(gadRotation.data, gadRotation.offset);
     }
     else
     {
@@ -5470,10 +5473,10 @@ void EC::Cutscene::Actor::ActionPlayAnimation::AddExtendedGadAtEnd(float time)
     }
     int rotationStart = rotationCount - 4;
     Quaternion rotation;
-    rotation.x = Gff4::ReadFloat((void *volatile &)gadRotationData, gadRotationListOffset + 4 + rotationStart * 4);
-    rotation.y = Gff4::ReadFloat((void *)gadRotationData, gadRotationListOffset + 4 + (rotationStart + 1) * 4);
-    rotation.z = Gff4::ReadFloat((void *)gadRotationData, gadRotationListOffset + 4 + (rotationStart + 2) * 4);
-    rotation.w = Gff4::ReadFloat((void *)gadRotationData, gadRotationListOffset + 4 + (rotationStart + 3) * 4);
+    rotation.x = Gff4::ReadFloat((void *volatile &)gadRotation.data, gadRotation.offset + 4 + rotationStart * 4);
+    rotation.y = Gff4::ReadFloat(gadRotation.data, gadRotation.offset + 4 + (rotationStart + 1) * 4);
+    rotation.z = Gff4::ReadFloat(gadRotation.data, gadRotation.offset + 4 + (rotationStart + 2) * 4);
+    rotation.w = Gff4::ReadFloat(gadRotation.data, gadRotation.offset + 4 + (rotationStart + 3) * 4);
 
     RotateGadDelta(&position);
     float endTime = blendsGad ? time : -1.0f;
@@ -5809,10 +5812,10 @@ EC::Cutscene::Actor::ActionPlayAnimation::ActionPlayAnimation(Gff4::StructReader
     appliedGadRotation.w = 1.0f;
     {
         const wchar_t *s = 0;
-        gadPositionData = 0;
-        gadPositionListOffset = (unsigned int)-1;
-        gadRotationData = 0;
-        gadRotationListOffset = (unsigned int)-1;
+        gadPosition.data = 0;
+        gadPosition.offset = (unsigned int)-1;
+        gadRotation.data = 0;
+        gadRotation.offset = (unsigned int)-1;
         clipTimeSampleData = 0;
         clipTimeSampleListOffset = -1;
         Gff4::Field *field = reader->GetTemplateView().FindFieldById(0x1518);
@@ -5836,14 +5839,14 @@ EC::Cutscene::Actor::ActionPlayAnimation::ActionPlayAnimation(Gff4::StructReader
     {
         Gff4::Field *field = reader->GetTemplateView().FindFieldById(0x1520);
         reader->MakeListReader(&fallback.listPtr, field);
-        gadPositionData = fallback.listPtr.data;
-        gadPositionListOffset = fallback.listPtr.offset;
+        gadPosition.data = fallback.listPtr.data;
+        gadPosition.offset = fallback.listPtr.offset;
     }
     {
         Gff4::Field *field = reader->GetTemplateView().FindFieldById(0x1521);
         reader->MakeListReader(&fallback.listPtr, field);
-        gadRotationData = fallback.listPtr.data;
-        gadRotationListOffset = fallback.listPtr.offset;
+        gadRotation.data = fallback.listPtr.data;
+        gadRotation.offset = fallback.listPtr.offset;
     }
     {
         Gff4::Field *field = reader->GetTemplateView().FindFieldById(0x1524);
@@ -7230,7 +7233,7 @@ static __forceinline void InitStageCamera(EC::Cutscene::Actor::ActionJumpToCamer
                 if (actions[index]->type == 0x19)
                 {
                     EC::Cutscene::Actor::Action *action =
-                        *static_cast<EC::Cutscene::Actor::Action **>(actions.At(index));
+                        *actions.At(index);
                     const ECBase::ECString &place =
                         static_cast<EC::Cutscene::Actor::ActionJumpToPlace *>(action)->field_0x28;
                     self->name = PLAYER_STAGE(self->actor->player)->GetPlaceDefaultCamera(place);
@@ -8195,9 +8198,9 @@ bool CutscenePlayer::Update(float dt)
         flag = EclipseGame::Get()->f259;
     if (!cameraActor && g_clientExoApp)
     {
-        void *camera = g_clientExoApp->GetCamera();
+        CameraRig *camera = g_clientExoApp->GetCamera();
         if (camera)
-            SoundManager::Get()->SetListenerPosition((float *)((char *)camera + 0x70), 0);
+            SoundManager::Get()->SetListenerPosition(&camera->finalPosition.x, 0);
     }
     switch (state)
     {

@@ -18,11 +18,6 @@
 #include "INetLayer.h"
 #include "CNetLayerPlayerInfo.h"
 
-struct EndpointRecord
-{
-    int a, b, c, d;
-};
-
 extern const unsigned short DAT_00B58EA8;
 
 extern "C" unsigned long __stdcall GetTickCount(); // called through the import thunk, not dllimport
@@ -42,14 +37,6 @@ extern const unsigned int DAT_00B58DF4;
 extern const int DAT_00B58E2C;
 
 extern "C" void _ReadWriteBarrier();
-
-struct SockAddrIn
-{
-    unsigned short family;
-    unsigned short port;
-    unsigned int addr;
-    char zero[8];
-};
 
 extern ECBase::ECString g_emptyString;
 
@@ -375,8 +362,8 @@ int CNetLayerInternal::CloseTcpSocket(unsigned int index)
 int CNetLayerInternal::OpenUdpSockets(int kind, unsigned int secondPort, unsigned int port, int flag)
 {
     Multithreading::Task *waiter;
-    SockAddrIn local30;
-    SockAddrIn local20;
+    sockaddr_in local30;
+    sockaddr_in local20;
     int pad[2];
 
     openUdpFlag = flag;
@@ -387,9 +374,9 @@ int CNetLayerInternal::OpenUdpSockets(int kind, unsigned int secondPort, unsigne
         if (sockets[DAT_00B58DE4] != 0xffffffff && sockets[DAT_00B58DE8] != 0xffffffff)
         {
             memset(&local30, 0, sizeof(local30));
-            local30.family = 2;
-            local30.addr = htonl(0);
-            local30.port = htons((unsigned short)port);
+            local30.sin_family = 2;
+            local30.sin_addr.s_addr = htonl(0);
+            local30.sin_port = htons((unsigned short)port);
             if (bind(sockets[DAT_00B58DE4], (sockaddr *)&local30, 0x10) != -1)
             {
                 waiter = new ReceiveUDPTask(sockets[DAT_00B58DE4], static_cast<CClientExoApp *>(owner));
@@ -405,7 +392,7 @@ int CNetLayerInternal::OpenUdpSockets(int kind, unsigned int secondPort, unsigne
                         storage.len = 0x10;
                         if (getsockname(sockets[DAT_00B58DE4], (sockaddr *)&local30, &storage.len) == -1)
                             return CloseUdpSockets(kind), 0;
-                        port = ntohs(local30.port);
+                        port = ntohs(local30.sin_port);
                     }
                     {
                         storage.optval = 1;
@@ -418,7 +405,7 @@ int CNetLayerInternal::OpenUdpSockets(int kind, unsigned int secondPort, unsigne
                             storage.len = 0x10;
                             if (getsockname(sockets[DAT_00B58DE8], (sockaddr *)&local20, &storage.len) == -1)
                                 return CloseUdpSockets(kind), 0;
-                            secondPort = ntohs(local20.port);
+                            secondPort = ntohs(local20.sin_port);
                         }
                         udpSecondPort = secondPort;
                         udpPort = port;

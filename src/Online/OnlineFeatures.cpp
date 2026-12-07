@@ -683,7 +683,7 @@ __declspec(noreturn) void __cdecl AtlThrowImpl(int hr);
 __declspec(noreturn) void __cdecl AtlThrowImpl(int hr);
 
 } // namespace ATL
-template <> void *ECBase::ECDynArray<OnlineRec24>::At(unsigned int n);
+template <> OnlineRec24 *ECBase::ECDynArray<OnlineRec24>::At(unsigned int n);
 
 // FUNCTION: 0x00474500
 // Inline linkage keeps VC8 from propagating the callee's register usage into
@@ -840,7 +840,7 @@ void OnlineFeatures::OnAuthNotReady()
     {
         if (EngineServices::Get() != 0)
         {
-            ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\OnlineFeatures.cpp", 0x8fc, 0x2e,
+            ECLog::Log(EngineServices::GetLog(), L".\\OnlineFeatures.cpp", 0x8fc, 0x2e,
                        L"No auth ready.");
         }
     }
@@ -1718,7 +1718,7 @@ void OnlineFeatures::SetCurrentAccountName(const ECBase::ECString &name)
 // FUNCTION: 0x00477F60 ATL::CW2AEX<128>::Init
 
 // FUNCTION: 0x004780F0 ECBase::ECDynArray<OnlineRec24>::At
-template <> inline void *ECBase::ECDynArray<OnlineRec24>::At(unsigned int n)
+template <> inline OnlineRec24 *ECBase::ECDynArray<OnlineRec24>::At(unsigned int n)
 {
     if (this->_Myfirst != 0 && n < this->InlineSize())
         return &CheckedAt(n);
@@ -2032,7 +2032,7 @@ void OnlineFeatures::LogError(int code, int arg1, int arg2)
     {
         if (EngineServices::Get() != 0)
         {
-            ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\OnlineFeatures.cpp", 0xeb1, 0x2e,
+            ECLog::Log(EngineServices::GetLog(), L".\\OnlineFeatures.cpp", 0xeb1, 0x2e,
                        L"Plasma: %s", text.c_str());
         }
     }
@@ -2055,7 +2055,7 @@ void OnlineFeatures::HandleContentInstallerComplete(void *uid, int error)
             void *eng = EngineServices::Get();
             if (eng != 0)
             {
-                ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\OnlineFeatures.cpp", 0x1c5f, 0x2e,
+                ECLog::Log(EngineServices::GetLog(), L".\\OnlineFeatures.cpp", 0x1c5f, 0x2e,
                            msg.c_str());
             }
         }
@@ -2275,7 +2275,7 @@ void OnlineFeatures::ClearAchievementStatus(int index)
     {
         if (index < (int)vec6EF0.InlineSize())
         {
-            Achievement *p = static_cast<Achievement *>(vec6EF0.At(index));
+            Achievement *p = vec6EF0.At(index);
             p->isNew = 0;
         }
     }
@@ -2359,7 +2359,7 @@ void OnlineFeatures::OnDisconnected(int errorCode)
     connectAttempts = 0;
     if (!IsLogSuppressed() && EngineServices::Get())
     {
-        ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\OnlineFeatures.cpp", 0x920, 0x2e,
+        ECLog::Log(EngineServices::GetLog(), L".\\OnlineFeatures.cpp", 0x920, 0x2e,
                    L"Connection failed.");
     }
 }
@@ -2369,7 +2369,7 @@ unsigned char OnlineFeatures::HasAchievementByIndex(unsigned int index)
 {
     if (index < vec6EF0.InlineSize())
     {
-        return static_cast<Achievement *>(vec6EF0.At(index))->isUnlocked;
+        return vec6EF0.At(index)->isUnlocked;
     }
     return 0;
 }
@@ -2393,7 +2393,7 @@ OnlineFeatures::Achievement OnlineFeatures::GetAchievement(int index)
         Achievement none;
         return none;
     }
-    return *static_cast<Achievement *>(vec6EF0.At(index));
+    return *vec6EF0.At(index);
 }
 
 // FUNCTION: 0x0047A7F0
@@ -2807,8 +2807,8 @@ void OnlineFeatures::SaveProfileOfferList(Gff4::BlockRef *root)
         if (entry.block)
         {
             entry.SetStringById(Gff4::FieldId::SaveprofileContentName,
-                                &static_cast<AddInItem *>(offers->At(index))->w38);
-            unsigned char seen = static_cast<AddInItem *>(offers->At(index))->hasBeenSeen;
+                                &offers->At(index)->w38);
+            unsigned char seen = offers->At(index)->hasBeenSeen;
             entry.SetUInt8(Gff4::FieldId::SaveprofileContentShown, &seen);
         }
     }
@@ -3380,19 +3380,19 @@ unsigned char OnlineFeatures::UnlockAchievementByIndex(unsigned int index)
     ECBase::ECDynArray<Achievement> *arr = &vec6EF0;
     if (index < arr->Count())
     {
-        if (((Achievement *)arr->At(index))->isUnlocked)
+        if ((arr->At(index))->isUnlocked)
             return 1;
-        if (((const WideAccess *)&((Achievement *)arr->At(index))->str00)->_Mysize != 0)
+        if (((const WideAccess *)&(arr->At(index))->str00)->_Mysize != 0)
         {
-            ((Achievement *)arr->At(index))->isUnlocked = 1;
-            ((Achievement *)arr->At(index))->isNew = 1;
-            CopyNarrow(buffer, ((Achievement *)vec6EF0.At(index))->str00.ToNarrow());
+            (arr->At(index))->isUnlocked = 1;
+            (arr->At(index))->isNew = 1;
+            CopyNarrow(buffer, (vec6EF0.At(index))->str00.ToNarrow());
             char *record = buffer;
             unsigned char sent = SendOnlineRecords(&record, 1);
             if (sent)
             {
                 ECBase::ECString text;
-                ECBase::ECString::Format(&text, L"%d", ((Achievement *)vec6EF0.At(index))->id);
+                ECBase::ECString::Format(&text, L"%d", (vec6EF0.At(index))->id);
                 SendOnlineTelemetry('GAME', 'ACHI', &text, 0);
             }
             return sent;
@@ -3436,7 +3436,7 @@ void OnlineFeatures::MergeOnlineAchievements()
                     Fesl::FeslDateTime *date = award->v20();
                     if (date && date->year > 1970)
                         DateTimeLocalization::FormatDate(date->ToTime64(),
-                                                         &static_cast<Achievement *>(vec6EF0.At(i))->strD4);
+                                                         &vec6EF0.At(i)->strD4);
                 }
             }
         }
@@ -3495,15 +3495,15 @@ void OnlineFeatures::SyncAchievementsFromAwards()
                     FeslAchList *y = x->vC();
                     if (y)
                     {
-                        FeslAchItem *z = y->v8(static_cast<Achievement *>(vec6EF0.At(i))->str00.ToNarrow().c_str());
+                        FeslAchItem *z = y->v8(vec6EF0.At(i)->str00.ToNarrow().c_str());
                         if (z)
                         {
                             unsigned char v = z->v1C();
-                            static_cast<Achievement *>(vec6EF0.At(i))->isUnlocked = v;
+                            vec6EF0.At(i)->isUnlocked = v;
                             Fesl::FeslDateTime *r = z->v20();
                             if (r && r->year > 0x7b2)
                                 DateTimeLocalization::FormatDate(r->ToTime64(),
-                                                                 &static_cast<Achievement *>(vec6EF0.At(i))->strD4);
+                                                                 &vec6EF0.At(i)->strD4);
                         }
                     }
                 }
@@ -3645,13 +3645,13 @@ bool OnlineFeatures::ForScript_IncrementAchievementCountByID(unsigned int index,
         unsigned int count = arr->RawLast() - arr->RawFirst();
         if (index < count)
         {
-            unsigned char locked = static_cast<Achievement *>(arr->At(index))->isUnlocked;
-            static_cast<Achievement *>(arr->At(index))->currentCount += inc;
-            if (static_cast<int>(static_cast<Achievement *>(arr->At(index))->currentCount) >=
-                static_cast<Achievement *>(arr->At(index))->requiredCount)
+            unsigned char locked = arr->At(index)->isUnlocked;
+            arr->At(index)->currentCount += inc;
+            if (static_cast<int>(arr->At(index)->currentCount) >=
+                arr->At(index)->requiredCount)
             {
-                static_cast<Achievement *>(arr->At(index))->currentCount =
-                    static_cast<Achievement *>(arr->At(index))->requiredCount;
+                arr->At(index)->currentCount =
+                    arr->At(index)->requiredCount;
                 if (!locked)
                 {
                     UnlockAchievementByIndex(index);
@@ -4240,14 +4240,14 @@ unsigned char OnlineFeatures::LoadProfile(Gff4::BlockRef *root, ECBase::ECString
                                 {
                                     if (item.GetRawDword(Gff4::FieldId::SaveprofileAchievementNew,
                                                          reinterpret_cast<unsigned int *>(&ECBase::ECString())))
-                                        static_cast<Achievement *>(vec6EF0.At(id))->isNew = 1;
+                                        vec6EF0.At(id)->isNew = 1;
                                     if (item.GetRawDword(Gff4::FieldId::SaveprofileAchievementOnline,
                                                          reinterpret_cast<unsigned int *>(&ECBase::ECString())))
-                                        static_cast<Achievement *>(vec6EF0.At(id))->isOnline = 1;
-                                    static_cast<Achievement *>(vec6EF0.At(id))->currentCount =
+                                        vec6EF0.At(id)->isOnline = 1;
+                                    vec6EF0.At(id)->currentCount =
                                         item.GetRawDword(Gff4::FieldId::SaveprofileAchievementCount,
                                                          reinterpret_cast<unsigned int *>(&ECBase::ECString()));
-                                    static_cast<Achievement *>(vec6EF0.At(id))->strD4 = item.GetStringById(
+                                    vec6EF0.At(id)->strD4 = item.GetStringById(
                                         Gff4::FieldId::SaveprofileAchievementDate, ECBase::ECString());
                                 }
                             }
@@ -4696,7 +4696,7 @@ void OnlineFeatures::OnConnectionLost(int code)
     }
     if (!IsLogSuppressed() && EngineServices::Get() != 0)
     {
-        ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\OnlineFeatures.cpp", 0x96c, 0x2e,
+        ECLog::Log(EngineServices::GetLog(), L".\\OnlineFeatures.cpp", 0x96c, 0x2e,
                    L"Online connection lost.");
     }
 }
@@ -4735,7 +4735,7 @@ void OnlineFeatures::OnConnectionClosed()
     {
         if (EngineServices::Get() != 0)
         {
-            ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\OnlineFeatures.cpp", 0x99e, 0x2e,
+            ECLog::Log(EngineServices::GetLog(), L".\\OnlineFeatures.cpp", 0x99e, 0x2e,
                        L"Online connection closed.");
         }
     }
@@ -4832,7 +4832,7 @@ void OnlineFeatures::InitializeOfflineAchievements()
                                      count, 400);
             msg.ToNarrow();
             if (!IsLogSuppressed() && EngineServices::Get())
-                ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\OnlineFeatures.cpp", 0x13de, 0,
+                ECLog::Log(EngineServices::GetLog(), L".\\OnlineFeatures.cpp", 0x13de, 0,
                            msg.c_str());
             count = 400;
         }
@@ -4855,7 +4855,7 @@ void OnlineFeatures::InitializeOfflineAchievements()
                                          id, 400);
                 msg.ToNarrow();
                 if (!IsLogSuppressed() && EngineServices::Get())
-                    ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\OnlineFeatures.cpp", 0x13f4, 0x2e,
+                    ECLog::Log(EngineServices::GetLog(), L".\\OnlineFeatures.cpp", 0x13f4, 0x2e,
                                msg.c_str());
             }
         }
@@ -4910,34 +4910,34 @@ void OnlineFeatures::InitializeOfflineAchievements()
                 }
                 else
                 {
-                    static_cast<Achievement *>(items.At(id))->rowIndex = i;
-                    static_cast<Achievement *>(items.At(id))->sortOrder = k;
+                    items.At(id)->rowIndex = i;
+                    items.At(id)->sortOrder = k;
                     if (group == "default")
-                        static_cast<Achievement *>(items.At(id))->isDefaultGroup = 1;
-                    static_cast<Achievement *>(items.At(id))->str48 = *LocString(a).GetText();
-                    static_cast<Achievement *>(items.At(id))->str64 = *LocString(b).GetText();
-                    static_cast<Achievement *>(items.At(id))->str80 = *LocString(c).GetText();
-                    static_cast<Achievement *>(items.At(id))->str9C = *LocString(d).GetText();
+                        items.At(id)->isDefaultGroup = 1;
+                    items.At(id)->str48 = *LocString(a).GetText();
+                    items.At(id)->str64 = *LocString(b).GetText();
+                    items.At(id)->str80 = *LocString(c).GetText();
+                    items.At(id)->str9C = *LocString(d).GetText();
                     if (e > 0)
-                        static_cast<Achievement *>(items.At(id))->strB8 = *LocString(e).GetText();
-                    static_cast<Achievement *>(items.At(id))->strF0 = extra;
-                    static_cast<Achievement *>(items.At(id))->points = f;
+                        items.At(id)->strB8 = *LocString(e).GetText();
+                    items.At(id)->strF0 = extra;
+                    items.At(id)->points = f;
                     if (g)
-                        static_cast<Achievement *>(items.At(id))->isSecret = 1;
+                        items.At(id)->isSecret = 1;
                     else
-                        static_cast<Achievement *>(items.At(id))->isSecret = 0;
+                        items.At(id)->isSecret = 0;
                     if (j)
-                        static_cast<Achievement *>(items.At(id))->tableFlag = 1;
+                        items.At(id)->tableFlag = 1;
                     else
-                        static_cast<Achievement *>(items.At(id))->tableFlag = 0;
+                        items.At(id)->tableFlag = 0;
                     if (!offlineAchievementsInitialized ||
-                        static_cast<Achievement *>(items.At(id))->requiredCount == -1)
+                        items.At(id)->requiredCount == -1)
                     {
-                        static_cast<Achievement *>(items.At(id))->isUnlocked = 0;
-                        static_cast<Achievement *>(items.At(id))->requiredCount = h;
-                        static_cast<Achievement *>(items.At(id))->currentCount = 0;
+                        items.At(id)->isUnlocked = 0;
+                        items.At(id)->requiredCount = h;
+                        items.At(id)->currentCount = 0;
                     }
-                    Achievement *p = static_cast<Achievement *>(items.At(id));
+                    Achievement *p = items.At(id);
                     list.push_back(p);
                 }
             }
@@ -5085,16 +5085,16 @@ void OnlineFeatures::Update()
         GUI::DragonAgeGUISystem *gui = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
         if (gui)
         {
-            gui->ShowAndPushScene(*(int *)vec11C.At(0));
+            gui->ShowAndPushScene(*vec11C.At(0));
             vec11C.RemoveAt(0);
         }
     }
     if (vec6B80.size() && CanShowOnlineScreen(0x37) && g_clientExoApp && g_clientExoApp->guiSystem &&
-        *(int *)vec6B80.At(0) >= 0 && *(int *)vec6B80.At(0) < (int)vec6EF0.GetCount())
+        *vec6B80.At(0) >= 0 && *vec6B80.At(0) < (int)vec6EF0.GetCount())
     {
         ECBase::ECString title(*LocString(0x5b89b).GetText());
-        ECBase::ECString name(((Achievement *)vec6EF0.At(*(int *)vec6B80.At(0)))->str48);
-        ECBase::ECString desc(((Achievement *)vec6EF0.At(*(int *)vec6B80.At(0)))->strF0);
+        ECBase::ECString name((vec6EF0.At(*vec6B80.At(0)))->str48);
+        ECBase::ECString desc((vec6EF0.At(*vec6B80.At(0)))->strF0);
         if (g_clientExoApp->guiSystem->ShowAchievementUnlocked(&title, &name, &desc, g_ClientOptions->attr190.Get()))
             vec6B80.RemoveAt(0);
     }
@@ -5107,8 +5107,8 @@ void OnlineFeatures::Update()
         {
             AddInsManager *mgr = EclipseGame::Get()->GetAddInManager();
             for (unsigned int i = 0; i < mgr->GetCount(); ++i)
-                if (((AddInRecord *)mgr->At(i))->b15e)
-                    ((AddInRecord *)mgr->At(i))->b16c = true;
+                if ((mgr->At(i))->b15e)
+                    (mgr->At(i))->b16c = true;
             vec6C90.Clear(false);
             ModuleResourceManager *resources = g_clientExoApp->moduleResourceManager;
             if (resources)
@@ -5241,7 +5241,7 @@ bool OnlineFeatures::Initialize(void *locale)
     if (httpManager)
     {
         if (!IsLogSuppressed() && EngineServices::Get())
-            ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\OnlineFeatures.cpp", 0x14f, 0x2e,
+            ECLog::Log(EngineServices::GetLog(), L".\\OnlineFeatures.cpp", 0x14f, 0x2e,
                        L"Server Closed Status requested.");
         Online::HttpRequest request(0x1a, true);
         request.parameters[ECString(L"game")] = ECString(L"dao");
@@ -5264,7 +5264,7 @@ bool OnlineFeatures::Initialize(void *locale)
             const unsigned key = i;
             textTable.entries[key] = value;
             if (!IsLogSuppressed() && EngineServices::Get())
-                ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\OnlineFeatures.cpp", 0x176, 0x2e,
+                ECLog::Log(EngineServices::GetLog(), L".\\OnlineFeatures.cpp", 0x176, 0x2e,
                            L"Read URL (%d) from ini: %s", i, value.c_str());
         }
     }
@@ -5629,7 +5629,7 @@ void OnlineFeatures::OnLoginSuccess(void *name)
     {
         if (EngineServices::Get() != 0)
         {
-            ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\OnlineFeatures.cpp", 0x8ec, 0x2e,
+            ECLog::Log(EngineServices::GetLog(), L".\\OnlineFeatures.cpp", 0x8ec, 0x2e,
                        L"Login successful.");
         }
     }
@@ -5684,14 +5684,14 @@ void OnlineFeatures::OnAchievementListReceived(Fesl::AchievementGrantList *list,
                         ECBase::ECDynArray<Achievement> *arr = &vec6EF0;
                         while (j < arr->InlineSize())
                         {
-                            if (static_cast<Achievement *>(arr->At(j))->str00 == nameW)
+                            if (arr->At(j)->str00 == nameW)
                             {
                                 __int64 t;
                                 _time64(&t);
-                                DateTimeLocalization::FormatDate(t, &static_cast<Achievement *>(arr->At(j))->strD4);
+                                DateTimeLocalization::FormatDate(t, &arr->At(j)->strD4);
                                 if (storeAvailable != 0)
                                 {
-                                    static_cast<Achievement *>(arr->At(j))->isOnline = 1;
+                                    arr->At(j)->isOnline = 1;
                                 }
                                 int idx = (int)j;
                                 vec6B80.push_back(idx);
@@ -5798,13 +5798,13 @@ bool OnlineFeatures::LoadOrCreateProfile()
                                 if (entry.block)
                                 {
                                     entry.SetUInt32(0x6597, &value);
-                                    value = static_cast<Achievement *>(vec6EF0.At(i))->isNew;
+                                    value = vec6EF0.At(i)->isNew;
                                     entry.SetUInt32(0x6598, &value);
-                                    value = static_cast<Achievement *>(vec6EF0.At(i))->isOnline;
+                                    value = vec6EF0.At(i)->isOnline;
                                     entry.SetUInt32(0x6599, &value);
-                                    value = static_cast<Achievement *>(vec6EF0.At(i))->currentCount;
+                                    value = vec6EF0.At(i)->currentCount;
                                     entry.SetUInt32(0x659a, &value);
-                                    entry.SetStringById(0x659b, &static_cast<Achievement *>(vec6EF0.At(i))->strD4);
+                                    entry.SetStringById(0x659b, &vec6EF0.At(i)->strD4);
                                 }
                             }
                         }
@@ -5964,7 +5964,7 @@ void OnlineFeatures::ProcessHttpResponses()
         {
             do
             {
-                OnlineRec24 *response = static_cast<OnlineRec24 *>(responses->At(idx));
+                OnlineRec24 *response = responses->At(idx);
                 if (response->id == HttpRequestServerStatus)
                 {
                     if (response->status == HTTP_STATUS_OK)

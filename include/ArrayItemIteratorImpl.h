@@ -4,7 +4,7 @@
 class ArrayItemIteratorImpl : public ItemIteratorImpl
 {
   public:
-    ArrayItemIteratorImpl(void *itemArray);
+    ArrayItemIteratorImpl(ECBase::ECDynArray<CCItem *> *itemArray);
     virtual ~ArrayItemIteratorImpl();
     virtual void Next();
     virtual void Previous();
