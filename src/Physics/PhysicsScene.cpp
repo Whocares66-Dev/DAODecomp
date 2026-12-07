@@ -92,7 +92,9 @@ template NxActor *PhysicsNxActorVariableSet<NxQuat>::GetNxActor();
 template NxActor *PhysicsNxActorVariableSet<NxVec3>::GetNxActor();
 } // namespace Physics
 
+template __declspec(noinline) void std::vector<Physics::ActorUserRecord>::resize(size_type);
 
+template __declspec(noinline) void std::vector<Physics::ShapeUserRecord>::resize(size_type);
 
 template <> ECBase::ECDynArray<Physics::ShapeUserRecord>::ECDynArray(unsigned int count);
 
@@ -289,10 +291,15 @@ inline __declspec(noinline) std::pair<std::multiset<Physics::PhysicsActor *>::co
 template __declspec(noinline) unsigned int std::map<ECBase::ECString, unsigned int>::_Mybase::erase(
     const ECBase::ECString &key);
 
+template __declspec(noinline) void std::vector<bool>::push_back(bool value);
 
+template __declspec(noinline) void std::vector<bool>::pop_back();
 
+template __declspec(noinline) std::vector<bool>::reference std::vector<bool>::back();
 
+template __declspec(noinline) bool std::_Vb_const_iterator<std::vector<bool> >::operator*() const;
 
+template __declspec(noinline) void std::vector<NxGroupsMask>::push_back(const NxGroupsMask &value);
 
 // 0x00823A00 (89 bytes): DAOAddressLibrary names this std::vector<NxGroupsMask>::back;
 // its body is ECDynArray<NxGroupsMask>::Back (returns s_default when empty).
@@ -308,6 +315,7 @@ template <> inline __declspec(noinline) Physics::FilterOps &std::vector<Physics:
     return this->size() ? *(this->end() - 1) : ECBase::ECDynArray<Physics::FilterOps>::s_default;
 }
 
+template __declspec(noinline) void std::vector<Physics::FilterOps>::push_back(const Physics::FilterOps &value);
 
 template <> __declspec(nothrow) void std::vector<Physics::Contact>::_Tidy();
 

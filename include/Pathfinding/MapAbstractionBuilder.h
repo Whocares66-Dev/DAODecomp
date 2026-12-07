@@ -40,7 +40,7 @@ class MapAbstractionBuilder
     unsigned char EncodeEdgeByte(int *record);                                // 0x00A4E420
     unsigned char EncodeEdgeByte(int blockA, int blockB,
                                  unsigned int lowBits);   // 0x00A4E4B0
-    void EncodeFirstLevel(void *blockTable, std::vector<unsigned char> *bytes); // 0x00A4EFB0
+    void EncodeFirstLevel(void *blockTable, void *bytes); // 0x00A4EFB0
     int EncodeSuperEntrance(MapAbstraction *map, std::vector<Block> *offsets, std::vector<unsigned char> *bytes,
                             int offset, int start, int superBlock, int index); // 0x00A4FF50
     void EncodeSuperLevel(MapAbstraction *map, std::vector<int> *counts, ECBase::ECDynArray<Block> *table,
@@ -59,11 +59,11 @@ class MapAbstractionBuilder
                        int k);                            // 0x00A4EBD0: __thiscall (EncodeSuperEntrance 0x00A4FF50+0xEF
                                                           // loads ecx = this before the call; ret 0x10)
     int RemoveInteriorRegions(unsigned int col, int row); // 0x00A4F9A0
-    void SetParentEntrance(const std::vector<Block> &offsets, std::vector<unsigned char> *bytes, unsigned int block, int k, int unused,
+    void SetParentEntrance(const std::vector<Block> &offsets, void *bytes, unsigned int block, int k, int unused,
                            int value); // 0x00A4ECA0
     int SuperBlockCount();             // 0x00A4E580
     void WriteByte(unsigned int index, unsigned char value,
-                   std::vector<unsigned char> *bytes); // 0x00A4EC30: __thiscall (SetParentEntrance 0x00A4ECA0
+                   void *bytes); // 0x00A4EC30: __thiscall (SetParentEntrance 0x00A4ECA0
                                  // loads ecx = this before the call; ret 0xC)
     ~MapAbstractionBuilder();    // 0x00A48870
 

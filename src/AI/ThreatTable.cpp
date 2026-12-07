@@ -46,8 +46,8 @@ unsigned int ThreatTable::ForScript_GetThreatEnemy(unsigned int index)
     unsigned int result = 0xffffffff;
     if (index < entries.size())
     {
-        // prevents VC8 from folding the entry load into a different register order
-        const ThreatEntry *entry = GetThreatEntryInline(entries, index);
+        // volatile prevents VC8 from folding the entry load into a different register order
+        const volatile ThreatEntry *entry = GetThreatEntryInline(entries, index);
         result = entry->id;
     }
     return result;
@@ -160,9 +160,9 @@ void ThreatTable::UpdateAndSort(float amount, const Vec4 *position)
         {
             ThreatEntry *entry = GetThreatEntryInline(entries, i);
             float value = entry->threat + amount;
-            // casts match the exe's exact x87 spill/reload sequence around the clamp
-            static_cast<float &>(clamped) = static_cast<float>(value < DAT_00ADE210 ? 0.0 : value);
-            static_cast<float &>(entry->threat) = static_cast<volatile float &>(clamped);
+            // volatile casts match the exe's exact x87 spill/reload sequence around the clamp
+            static_cast<volatile float &>(clamped) = static_cast<float>(value < DAT_00ADE210 ? 0.0 : value);
+            static_cast<volatile float &>(entry->threat) = static_cast<volatile float &>(clamped);
 
             value = 0.0f;
             unsigned int id = GetThreatEntryInline(entries, i)->id;
@@ -177,8 +177,8 @@ void ThreatTable::UpdateAndSort(float amount, const Vec4 *position)
             }
 
             entry = GetThreatEntryInline(entries, i);
-            // casts match the exe's exact x87 spill/reload sequence around the clamp
-            static_cast<float &>(value) = static_cast<float>(value < DAT_00ADE210 ? 0.0 : value);
+            // volatile casts match the exe's exact x87 spill/reload sequence around the clamp
+            static_cast<volatile float &>(value) = static_cast<float>(value < DAT_00ADE210 ? 0.0 : value);
             entry->proximity = static_cast<volatile float &>(value);
             ++i;
         } while (i < (entries.*entryCount)());
@@ -215,6 +215,7 @@ void ThreatTable::ForScript_UpdateThreatTable(unsigned int objectId, float value
         value = entry->threat + value;
         value = static_cast<float>(value < DAT_00ADE210 ? 0.0 : value);
         clamped = value;
+        _ReadWriteBarrier();
     }
     else
     {

@@ -78,9 +78,9 @@ NxQuat *__cdecl ToNxQuat(NxQuat *out, float *in);
 
 NxJointLimitDesc ToNxJointLimitDesc(const float *value);
 
-NxJointLimitSoftDesc ToNxJointLimitSoftDesc(const float *value);
+NxJointLimitSoftDesc ToNxJointLimitSoftDesc(const void *value);
 
-NxJointDriveDesc ToNxJointDriveDesc(const NxJointDriveDesc *value);
+NxJointDriveDesc ToNxJointDriveDesc(const void *value);
 
 NxMotorDesc ToNxMotorDesc(const float *value);
 
@@ -348,11 +348,11 @@ D6JointPrototype::D6JointPrototype(const ECBase::ECString &name)
     yMotion = 2;
     double limit = 0.0872f;
     zMotion = 2;
-    static_cast<float &>(projectionAngle) = static_cast<float>(limit);
+    static_cast<volatile float &>(projectionAngle) = static_cast<float>(limit);
     swing1Motion = 2;
     swing2Motion = 2;
     twistMotion = 2;
-    static_cast<float &>(gearRatio) = 1.0f;
+    static_cast<volatile float &>(gearRatio) = 1.0f;
     projectionMode = 0;
     flags = -1;
 }

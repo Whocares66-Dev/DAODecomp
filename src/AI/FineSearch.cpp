@@ -79,7 +79,7 @@ struct NodeRef
 
 namespace Pathfinding
 {
-// Preserve the checked iterator and increment emitted by the original.
+// Preserve the checked iterator and volatile increment emitted by the original.
 template <class T> struct VectorAccess : std::vector<T>
 {
 
