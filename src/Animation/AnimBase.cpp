@@ -1487,7 +1487,7 @@ bool AnimBase::ForwardClipGroup40(ECBase::ECDynArray<ECBase::ECString> *clips, f
 }
 
 // FUNCTION: 0x00A5F090
-bool AnimBase::SetSpeed(ECBase::ECString *name, float rate, ECBase::ECString *treeName)
+bool AnimBase::SetSpeed(const ECBase::ECString *name, float rate, const ECBase::ECString *treeName)
 {
     bool result = false;
     Graphics::IBaseObject *model = modelLods->currentModel;
