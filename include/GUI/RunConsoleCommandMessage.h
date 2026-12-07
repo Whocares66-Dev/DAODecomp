@@ -9,11 +9,11 @@ class RunConsoleCommandMessage : public GUIMessage
   public:
     RunConsoleCommandMessage();
     RunConsoleCommandMessage(const RunConsoleCommandMessage &other);
-    virtual void *GetType();
+    virtual void *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     virtual ~RunConsoleCommandMessage();
-    virtual void Read(void *ar);
+    virtual void Read(Messages::DataStream *ar);
     static void *Create();
     ECBase::ECString text;
     static Messages::ClassInfo s_classInfo;

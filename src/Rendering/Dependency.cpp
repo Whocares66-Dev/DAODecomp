@@ -5,13 +5,13 @@
 
 // From src/Rendering/0x00568BB0_GraphicsStructures_Dependency_Initialize.cpp
 // FUNCTION: 0x00568BB0
-void GraphicsStructures::Dependency::Initialize(void *target, void *node, const ECBase::ECString *nodeName)
+void GraphicsStructures::Dependency::Initialize(Object *target, ObjectNode *node, const ECBase::ECString *nodeName)
 {
-    if (this->target && this->target != (Object *)target)
+    if (this->target && this->target != target)
         this->target->RemoveDependent(this);
     if (target)
-        ((Object *)target)->AddDependent(this);
-    this->target = (Object *)target;
+        target->AddDependent(this);
+    this->target = target;
     this->targetNode = (ObjectNode *)node;
     this->targetNodeName = *nodeName;
 }
@@ -27,9 +27,9 @@ void GraphicsStructures::Dependency::Clear()
 
 // From src/Rendering/0x00568C20_GraphicsStructures_Dependency_IsBoundToNode.cpp
 // FUNCTION: 0x00568C20
-bool GraphicsStructures::Dependency::IsBoundToNode(void *node)
+bool GraphicsStructures::Dependency::IsBoundToNode(ObjectNode *node)
 {
-    return (void *)this->targetNode == node;
+    return this->targetNode == node;
 }
 
 // From src/Rendering/0x00568C30_GraphicsStructures_Dependency_Forget.cpp
@@ -42,12 +42,12 @@ void GraphicsStructures::Dependency::Forget()
 
 // From src/Rendering/0x00568C40_GraphicsStructures_Dependency_SetTarget.cpp
 // FUNCTION: 0x00568C40
-void GraphicsStructures::Dependency::SetTarget(void *target)
+void GraphicsStructures::Dependency::SetTarget(Object *target)
 {
-    this->target = (Object *)target;
+    this->target = target;
     if (target != 0)
     {
-        ObjectNode *r = ((Object *)target)->FindNodeByName(&this->targetNodeName);
+        ObjectNode *r = target->FindNodeByName(&this->targetNodeName);
         if (r != 0)
         {
             this->targetNode = r;

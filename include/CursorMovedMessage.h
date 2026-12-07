@@ -8,7 +8,7 @@ class CursorMovedMessage : public Messages::GameMessage
     {
     }
     static Messages::Message *Create();
-    virtual void *GetType();
+    virtual void *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     virtual void *GetName();

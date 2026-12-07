@@ -54,7 +54,7 @@ class IRenderableNode
     virtual void SetUserParameters(void *);                    // 0x30, NoOp_4
     virtual void GetUserParamName(void *out);                  // 0x00533060 (slot 0x34)
     virtual IBaseObject *GetOwnerObject();                     // 0x38
-    virtual bool slot0F();                                     // 0x3C, ReturnFalse
+    virtual bool IsMultiPass();                                     // 0x3C, ReturnFalse
     virtual void UpdateBonePalette();                          // 0x40
     virtual void RenderPasses(void *, void *, void *);         // 0x44, NoOp_12
     virtual bool SetMatrixParameter(void *name, void *matrix); // 0x48
@@ -87,7 +87,7 @@ class IRenderableNode
     struct Head
     { // +4: the umbra partition mark's first word, cleared by
       // folded clear dword 0x0 (0x00451780)
-        unsigned unk4;
+        unsigned partitionMask;
         Head();
     } data; // +4
     unsigned unk8;

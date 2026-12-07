@@ -4,7 +4,7 @@
 #include "OC3Ent/Face/FxCompiledFaceGraph.h"
 #include "OC3Ent/Face/FxFaceGraph.h"
 #include "OC3Ent/Face/FxMasterBoneList.h"
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #include <new>
 
 namespace OC3Ent

@@ -3,7 +3,7 @@
 #include "OC3Ent/Face/FxObject.h"
 #include <stdlib.h>
 #include <new>
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 
 void *__cdecl FUN_0041CDD0(unsigned int size, const char *, int);
 void __cdecl FUN_0041CDE0(void *p, int);

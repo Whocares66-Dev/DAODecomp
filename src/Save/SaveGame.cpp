@@ -752,8 +752,7 @@ void SaveGame::StampVersion()
     GetVersionStruct(local_c);
     if (local_c[0] != 0)
     {
-        int v = EngineServices::GetBuildVersion();
-        local_10 = reinterpret_cast<BuildVersion *>(v)->GetBuildNumber();
+        local_10 = EngineServices::GetBuildVersion()->GetBuildNumber();
         ((Gff4::BlockRef *)local_c)->SetInt32(Gff4::FieldId::SavegameBuildNumber, &local_10);
         local_10 = 1;
         ((Gff4::BlockRef *)local_c)->SetInt32(Gff4::FieldId::SavegameSaveVersionInternal, &local_10);
@@ -774,8 +773,7 @@ void __fastcall SaveGame::ForScript_SetCheatUsedFlag(SaveGame *save)
     save->GetVersionStruct(&ref);
     if (ref.block != 0)
     {
-        int v = EngineServices::GetBuildVersion();
-        reinterpret_cast<BuildVersion *>(v)->GetBuildNumber();
+        EngineServices::GetBuildVersion()->GetBuildNumber();
         if (ref.HasField(Gff4::FieldId::SavegameCheatUsed))
         {
             flag = 1;

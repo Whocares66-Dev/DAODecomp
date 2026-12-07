@@ -11,7 +11,7 @@ class GoToLevelUpMessage : public Messages::Message
         creatureId = 0;
         preferControlledCreature = false;
     }
-    virtual void *GetType()
+    virtual void *GetType() const
     {
         if ((GetType::s_guard & 1) == 0)
         {
@@ -37,7 +37,7 @@ class GoToLevelUpMessage : public Messages::Message
         static ECBase::ECString s_name(L"GoToLevelUpMessage");
         return &s_name;
     }
-    virtual void Read(void *ar);
+    virtual void Read(Messages::DataStream *ar);
     static void *Create();
     static Messages::ClassInfo s_classInfo;
     struct GetType

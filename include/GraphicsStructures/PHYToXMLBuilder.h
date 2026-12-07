@@ -19,7 +19,7 @@ class PHYToXMLBuilder : public GraphicsStructures::PHYBuilder
     virtual ~PHYToXMLBuilder();                                               // slot 0, 0x005AE940
     virtual void GetXml(ECBase::ECString *outWString);                        // override slot 1, matched, 0x005ACD50
     virtual Multithreading::SynchSafePointer<ObjectBlueprint> GetBlueprint(); // override slot 2, matched, 0x005AED00
-    virtual void BeginRoot(void *wideName);               /* override slot 3, not yet matched, named after
+    virtual void BeginRoot(const wchar_t *wideName);               /* override slot 3, not yet matched, named after
                                                              GraphicsStructures::PHYToBlueprintBuilder::BeginRoot */
     virtual void SetObjectVolume(float value);            /* override slot 4, not yet matched, named after
                                                              GraphicsStructures::PHYToBlueprintBuilder::SetObjectVolume
@@ -45,7 +45,7 @@ class PHYToXMLBuilder : public GraphicsStructures::PHYBuilder
         PopNode();
     }
     virtual void BeginShape();                          // override slot 13, matched, 0x005AEBE0
-    virtual void SetShapeName(void *target);            // override slot 14, matched, 0x005AD110
+    virtual void SetShapeName(const wchar_t *wideName);            // override slot 14, matched, 0x005AD110
     virtual void SetShapeType(int shape);               // override slot 15, matched, 0x005AD170
     virtual void SetShapeAllowEmitterSpawn(bool allow); // override slot 16, matched, 0x005AD220
     virtual void SetShapeFadeable(bool fadeable);       // override slot 17, matched, 0x005AD290
@@ -53,11 +53,9 @@ class PHYToXMLBuilder : public GraphicsStructures::PHYBuilder
     virtual void SetShapeHeight(float height);          // override slot 19, matched, 0x005AD390
     virtual void SetShapeBoxDimensions(float x, float y,
                                        float z); // override slot 20, matched, 0x005AD430
-    virtual void SetShapePose(void *param_1,
-                              void *param_2);          // override slot 21, matched, 0x005AD580
+    virtual void SetShapePose(const Math::Vector4f *position, const Quaternion *rotation);          // override slot 21, matched, 0x005AD580
     virtual void SetShapeCollisionMask(unsigned mask); // override slot 22, matched, 0x005AD630
-    virtual void SetShapePhysicsMaterialName(
-        void *wideName);                       /* override slot 23, not yet matched, named after
+    virtual void SetShapePhysicsMaterialName(const wchar_t *wideName);                       /* override slot 23, not yet matched, named after
                                                   GraphicsStructures::PHYToBlueprintBuilder::SetShapePhysicsMaterialName
                                                 */
     virtual void SetShapeVolume(float volume); /* override slot 24, not yet matched, named after
@@ -75,7 +73,7 @@ class PHYToXMLBuilder : public GraphicsStructures::PHYBuilder
         float extent);                                   /* override slot 27, not yet matched, named after
                                                             GraphicsStructures::PHYToBlueprintBuilder::SetShapeMeshHeightFieldExtent
                                                           */
-    virtual void SetShapeCookedData(void *cookedStream); /* override slot 28, not yet matched */
+    virtual void SetShapeCookedData(Physics::MemoryStream *cookedStream); /* override slot 28, not yet matched */
     virtual void AddShape();                             // override slot 29, matched, 0x005AEC60
     virtual void CancelShape()
     {
@@ -84,12 +82,10 @@ class PHYToXMLBuilder : public GraphicsStructures::PHYBuilder
     }
     virtual void BeginJoint();                 // override slot 31, matched, 0x005AEC70
     virtual void SetJointType(int type);       // override slot 32, matched, 0x005ADE50
-    virtual void SetJointTarget(void *target); // override slot 33, matched, 0x005ADF30
-    virtual void SetJointLocalAnchors(void *param_1,
-                                      void *param_2); // override slot 34, matched, 0x005ADF90
-    virtual void SetJointLocalAxes(void *a, void *b); // override slot 35, matched, 0x005AE040
-    virtual void SetJointLocalNormals(void *param_1,
-                                      void *param_2);    // override slot 36, matched, 0x005AE0F0
+    virtual void SetJointTarget(const wchar_t *wideTarget); // override slot 33, matched, 0x005ADF30
+    virtual void SetJointLocalAnchors(const Vector3f *param_1, const Vector3f *param_2); // override slot 34, matched, 0x005ADF90
+    virtual void SetJointLocalAxes(const Vector3f *a, const Vector3f *b); // override slot 35, matched, 0x005AE040
+    virtual void SetJointLocalNormals(const Vector3f *param_1, const Vector3f *param_2);    // override slot 36, matched, 0x005AE0F0
     virtual void SetJointMaxForce(float maxForce);       /* override slot 37, not yet matched, named after
                                                             GraphicsStructures::PHYToBlueprintBuilder::SetJointMaxForce
                                                           */
@@ -195,11 +191,11 @@ class PHYToXMLBuilder : public GraphicsStructures::PHYBuilder
                                        GraphicsStructures::PHYToBlueprintBuilder::SetSphericalJointSpring
                                      */
     virtual void SetSphericalFlags(unsigned flags); // override slot 77, matched, 0x005AE8B0
-    __declspec(noalias) __declspec(noinline) bool CreateElement(void *document, void *parent, void *name,
+    __declspec(noalias) __declspec(noinline) bool CreateElement(void *document, void *parent, const wchar_t *name,
                                                                 void **outElement);
-    __declspec(noinline) bool SetAttribute(void *element, void *name, void *value);
-    __declspec(noinline) void *FormatVec3(void *v);
-    __declspec(noinline) void *FormatVec4(void *v);
+    __declspec(noinline) bool SetAttribute(void *element, const wchar_t *name, const wchar_t *value);
+    __declspec(noinline) const wchar_t *FormatVec3(const float *v);
+    __declspec(noinline) const wchar_t *FormatVec4(const float *v);
     __declspec(noinline) void PushNode(void *element);
     __declspec(noinline) int PopNode();
     PHYToXMLBuilder();

@@ -1,6 +1,5 @@
 #pragma once
 #include <string.h>
-#include "dao_vc8_intrin.h"
 #include <math.h>
 #include <stdlib.h>
 #include <dao_x87.h>

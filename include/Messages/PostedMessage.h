@@ -2,6 +2,11 @@
 
 #include "Messages/Message.h"
 
+namespace ECBase
+{
+class ECString;
+}
+
 namespace Messages
 {
 class MessageReceiver;
@@ -37,4 +42,10 @@ struct PostedMessage
     }
     static void CopyPostedMessage(PostedMessage *volatile dst, const PostedMessage *src);
 };
+
+void Post(Message *message, MessageReceiver *receiver);
+
+// "Receiver.Path MessageName args" (0x00524BE0): the receiver the token path names and the
+// message the rest of the text builds.
+PostedMessage FromCallbackText(const ECBase::ECString &text);
 } // namespace Messages

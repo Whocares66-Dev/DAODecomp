@@ -66,6 +66,8 @@ class ContentManager : public SmartData::SmartObject
     void MarkStatusDirty();                                                 // 0x004AA980
     void Refresh(char refresh_wallet, char refresh_content);                // 0x004B0660
     void RefreshPurchaseOffer();                                            // 0x004AAAB0
+    unsigned ContentIdAt(unsigned index);                                   // 0x004AAA40
+    bool OpenRedeemCodePage();                                              // 0x004A9570
     void RefreshPurchaseState();                                            // 0x004AB470
     void RemoveDownloadingContent(void *contentId);                         // 0x004AB7C0
     void SelectPurchaseOffer(void *offerId);                                // 0x004AB430

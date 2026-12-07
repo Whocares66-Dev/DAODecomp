@@ -10,10 +10,10 @@ class GoToJournalPRCTabMessage : public Messages::Message
     GoToJournalPRCTabMessage();
     GoToJournalPRCTabMessage(const GoToJournalPRCTabMessage &);
     virtual void *GetName();
-    virtual void *GetType();
+    virtual void *GetType() const;
     virtual void *Clone();
     virtual void InitType();
-    virtual void Read(void *stream);
+    virtual void Read(Messages::DataStream *stream);
     ECBase::ECString name; // +4: HandleMessage_GoToJournalPRCTabMessage passes it
                            // to GUIJournal::GoToJournalPRCTab, an ECString setter
     static void *Create();

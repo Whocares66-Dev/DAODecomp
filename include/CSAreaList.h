@@ -46,7 +46,7 @@ class CSAreaList : public CResLST
     void RestoreStateOnAreas();
     int UpdateStep();
     CCArea *GetAreaById(unsigned);
-    void *GetAreaByIndex(int);
+    CCArea *GetAreaByIndex(int);
     unsigned FindArea(ECBase::ECString *);
     int FindAreaIndexById(unsigned);
     int LoadAreas();

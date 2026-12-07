@@ -10,7 +10,7 @@ class ShowDialogBoxMessage : public Messages::Message
     {
     }
     static void *Create();
-    virtual void *GetType()
+    virtual void *GetType() const
     {
         if ((GetType::s_guard & 1) == 0)
         {

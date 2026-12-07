@@ -9,7 +9,7 @@ class HideInventoryGUIMessage : public Messages::Message
     HideInventoryGUIMessage()
     {
     }
-    virtual void *GetType()
+    virtual void *GetType() const
     {
         if ((GetType::s_guard & 1) == 0)
         {
@@ -30,7 +30,7 @@ class HideInventoryGUIMessage : public Messages::Message
             Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
         }
     }
-    virtual void Read(void *stream)
+    virtual void Read(Messages::DataStream *stream)
     {
     }
     virtual void *GetName()
