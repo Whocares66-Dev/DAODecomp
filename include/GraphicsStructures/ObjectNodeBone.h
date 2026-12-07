@@ -15,7 +15,7 @@ class ObjectNodeBone : public ObjectNode
   public:
     virtual int GetKind();
     virtual void UpdateWorldTransform(Math::Matrix4x4f *, Math::Matrix4x4f *, Math::Matrix4x4f *); // 0x005B5D40
-    virtual void UpdateBindPose(Math::Matrix4x4f *);                       // 0x005B5DB0
+    virtual void UpdateBindPose(void *);                       // 0x005B5DB0
     virtual void GetMemoryFootprint(int *, int *);             // 0x005B5D00
     ObjectNodeBone(Object *owner, ObjectNodeBlueprint *blueprint) : ObjectNode(owner, blueprint)
     {

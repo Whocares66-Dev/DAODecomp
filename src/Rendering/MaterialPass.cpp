@@ -65,7 +65,7 @@ class RenderContext;
 
 FrameBufferEffect *__cdecl FindFrameBufferEffect(ECBase::ECString *name);
 
-Renderer::FrameBufferResource *__cdecl GetPreallocatedResource(int index);
+FrameBufferResource *__cdecl GetPreallocatedResource(int index);
 
 } // namespace Renderer
 
