@@ -708,7 +708,7 @@ Renderer::Renderer::Renderer(Graphics::GraphicsDriver *dev, int a2, int a3, int 
             Graphics::MaterialObjectManager *manager = Graphics::MaterialObjectManager::Get();
             delete physicsDebugMaterial;
             physicsDebugMaterial =
-                static_cast<Graphics::MaterialObjectInstance *>(manager->CreateInstance(&s_physicsMaterialName));
+                manager->CreateInstance(&s_physicsMaterialName);
             if (physicsDebugMaterial != 0)
             {
                 physicsDebugMaterial->SelectSemantic(&s_physicsSemanticName);

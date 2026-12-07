@@ -76,8 +76,7 @@ void GraphicsStructures::SelectionBox::Execute()
     void *locked = dev->LockBuffer(this->vertexBuffer, 0, 0, 1);
     *(VertexBlock *)locked = *(VertexBlock *)this->vertices;
     dev->UnlockBuffer(this->vertexBuffer);
-    static_cast<Graphics::MaterialObjectInstance *>(this->materialInstance)
-        ->Render(this->drawBatch, Renderer::GetViewState(), 1);
+    this->materialInstance->Render(this->drawBatch, Renderer::GetViewState(), 1);
 }
 
 // From

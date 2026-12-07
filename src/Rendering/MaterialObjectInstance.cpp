@@ -5,7 +5,6 @@
 #include "Graphics/MaterialObjectInstance.h"
 #include "Graphics/Material.h"
 #include "Graphics/MaterialSemantic.h"
-#include "Renderer/ShaderControlBooleans.h"
 #include "Graphics/MaterialParam.h"
 #include "Graphics/MaterialObject.h"
 #include "Graphics/Texture.h"
@@ -128,14 +127,14 @@ unsigned long long Graphics::MaterialObjectInstance::GetCategories()
 }
 
 // FUNCTION: 0x004F2530
-void Renderer::ShaderControlBooleans::GetData(void **outData, unsigned int *outSize)
+void Graphics::MaterialObjectInstance::GetShaderControlData(void **outData, unsigned int *outSize)
 {
-    *outData = values;
+    *outData = shaderControlBooleans;
     *outSize = 0x18;
 }
 
 // FUNCTION: 0x004F2550
-void Renderer::ShaderControlBooleans::SetBoolean(unsigned int index, bool asFloat, bool value)
+void Graphics::MaterialObjectInstance::SetBoolean(unsigned int index, bool asFloat, bool value)
 {
     if (asFloat)
     {
@@ -148,10 +147,10 @@ void Renderer::ShaderControlBooleans::SetBoolean(unsigned int index, bool asFloa
         {
             f = 0.0f;
         }
-        *(float *)&values[index] = f;
+        *(float *)&shaderControlBooleans[index] = f;
         return;
     }
-    values[index] = (value != false) ? 1u : 0u;
+    shaderControlBooleans[index] = (value != false) ? 1u : 0u;
 }
 
 // FUNCTION: 0x004F25A0
@@ -262,19 +261,19 @@ void Graphics::MaterialObjectInstance::SetSemanticOverride(void *mat, int clear)
 // From
 // src/Rendering/0x004F2830_Graphics_MaterialObjectInstance_SetInstanceOverride.cpp
 // FUNCTION: 0x004F2830
-void Graphics::MaterialObjectInstance::SetInstanceOverride(void *instance, int clearAfterRender)
+void Graphics::MaterialObjectInstance::SetInstanceOverride(MaterialObjectInstance *instance, int clearAfterRender)
 {
     MaterialObjectInstance *p;
     int c;
     if (instance == 0)
     {
         c = 0;
-        p = (MaterialObjectInstance *)instance;
+        p = instance;
     }
     else
     {
         c = clearAfterRender;
-        p = (MaterialObjectInstance *)instance;
+        p = instance;
     }
     unk48 = c;
     inst44 = p;
@@ -1147,7 +1146,7 @@ Graphics::MaterialObjectInstance::MaterialObjectInstance(const void *material_ob
     SetMaterialObject((void *)material_object);
     stateOverride.SetInstance(this);
     s_constructDestructCount = s_constructDestructCount + 1;
-    memset(unk14, 0, sizeof(unk14));
+    memset(shaderControlBooleans, 0, sizeof(shaderControlBooleans));
 }
 
 // From

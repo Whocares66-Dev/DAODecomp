@@ -1232,8 +1232,7 @@ template <class T> bool GraphicsStructures::ObjectNodeEmitterSprite<T>::CreateDr
 static __forceinline Graphics::MaterialObjectInstance *CreateSpriteMaterial(Graphics::MaterialObjectManager *manager,
                                                                             const ECBase::ECString &name)
 {
-    return static_cast<Graphics::MaterialObjectInstance *>(
-        manager->CreateInstance(const_cast<ECBase::ECString *>(&name)));
+    return manager->CreateInstance(const_cast<ECBase::ECString *>(&name));
 }
 
 template <class T> bool GraphicsStructures::ObjectNodeEmitterSprite<T>::InitializeDrawBatch()

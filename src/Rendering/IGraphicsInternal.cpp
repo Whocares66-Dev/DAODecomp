@@ -138,8 +138,7 @@ void EnableTexturePool();
 static __forceinline Graphics::MaterialObjectInstance *CreateMaterial(Graphics::MaterialObjectManager *manager,
                                                                       const ECBase::ECString &name)
 {
-    return static_cast<Graphics::MaterialObjectInstance *>(
-        manager->CreateInstance(const_cast<ECBase::ECString *>(&name)));
+    return manager->CreateInstance(const_cast<ECBase::ECString *>(&name));
 }
 
 static __forceinline void SetClearFlags(Renderer::Renderer *renderer, const unsigned &flags)

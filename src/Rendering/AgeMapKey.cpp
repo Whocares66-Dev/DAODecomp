@@ -285,8 +285,7 @@ void GraphicsStructures::ObjectNodeEmitter::SubmitSplats(void *drawContext)
     {
         // +0 is the MaterialObjectManager::CreateInstance result
         // (SplatObject::SplatObject 0x00541C49)
-        static_cast<Graphics::MaterialObjectInstance *>(splats->materialInstance)
-            ->Render(splats->drawBatch, drawContext, 1);
+        splats->materialInstance->Render(splats->drawBatch, drawContext, 1);
     }
 }
 

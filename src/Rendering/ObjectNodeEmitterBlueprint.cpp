@@ -307,7 +307,7 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterBlueprint::
     }
     Graphics::MaterialObjectManager *mgr = Graphics::MaterialObjectManager::Get();
     delete node->materialInstance;
-    Graphics::MaterialObjectInstance *inst = (Graphics::MaterialObjectInstance *)mgr->CreateInstance(&materialName);
+    Graphics::MaterialObjectInstance *inst = mgr->CreateInstance(&materialName);
     node->materialInstance = inst;
     if (inst != 0 && flip.flag0 != 0)
     {
@@ -412,7 +412,7 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterBlueprint::
     {
         delete node->materialInstance;
     }
-    node->materialInstance = (Graphics::MaterialObjectInstance *)mgr->CreateInstance(&materialName);
+    node->materialInstance = mgr->CreateInstance(&materialName);
     if (flip.flag0 != 0)
     {
         int w = flip.flag2;

@@ -20,6 +20,7 @@
 namespace Graphics
 {
 class MaterialObject;
+class MaterialObjectInstance;
 class MaterialObjectManager : public IMemoryFootprint
 {
   public:
@@ -36,7 +37,7 @@ class MaterialObjectManager : public IMemoryFootprint
     static MaterialObjectManager *Get();               // 0x004F77C0
     void Register(void *handle);                       // 0x004F7830 (a Handle*)
     Handle GetObject(void *name);                      // 0x004F78E0
-    void *CreateInstance(void *name);                  // 0x004F79E0 (a new MaterialObjectInstance)
+    MaterialObjectInstance *CreateInstance(void *name); // 0x004F79E0
 
     WStringMap<Handle> materials; // +0x04
     Multithreading::Mutex mutex;  // +0x34

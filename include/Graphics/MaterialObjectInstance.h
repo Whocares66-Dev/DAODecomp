@@ -119,13 +119,15 @@ class MaterialObjectInstance : public IMemoryFootprint
     void ApplyDeclaredTextures(const ECBase::ECString &infix);      // 0x004F6310
     void ApplyLightmapTexture(const wchar_t *name);                 // 0x004F64C0
     void SetSemanticOverride(void *material, int clearAfterRender); // 0x004F2810
-    void SetInstanceOverride(void *instance, int clearAfterRender); // 0x004F2830
+    void SetInstanceOverride(MaterialObjectInstance *instance, int clearAfterRender); // 0x004F2830
     bool IsValid() const; // 0x004F2800
     MaterialSemantic *GetSemantic() const; // 0x0053CC40 (folded getter of +0xC)
     void *FindMaterialById(int id);        // 0x004F27D0 (its material's semantic by id: FindSemanticById)
     Multithreading::SynchSafePointer<MaterialObject> *GetMaterialObjectHandle(); // 0x006EF100
     MaterialSemantic *FindSemantic(const ECBase::ECString &name);
     unsigned long long GetCategories();     // 0x004F2510
+    void GetShaderControlData(void **outData, unsigned int *outSize);       // 0x004F2530
+    void SetBoolean(unsigned int index, bool asFloat, bool value);          // 0x004F2550
     bool HasTextureParameters();            // 0x004F2990
     bool HasSemanticAffinity(int affinity); // 0x004F2B40
     void *CreateVector4Provider(const void *value,
@@ -183,7 +185,7 @@ class MaterialObjectInstance : public IMemoryFootprint
     Multithreading::SynchSafePointer<MaterialObject> materialObject; // +0x04 (0x004F50BD SynchSafePointer(0))
     MaterialSemantic *semantic;                                      // +0x0C (0x004F50CF)
     bool flag10;                                                     // +0x10 (0x004F50D2 = 1)
-    int unk14[6];                                                    // +0x14 (a 0x18-byte memset in the constructor)
+    unsigned int shaderControlBooleans[6];                           // +0x14 (a 0x18-byte memset in the constructor; GetShaderControlData reports 0x18 bytes)
     ECBase::ECDynArray<MaterialParameterBlock *> passBlocks;         // +0x2C (0x004F50D5; the destructor deletes each)
     // +0x3C: the semantic override and its clear-after-render flag
     // (SetSemanticOverride 0x004F2810; the library's sem3c is .first): a pair,

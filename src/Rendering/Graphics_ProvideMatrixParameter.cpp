@@ -23,6 +23,7 @@
 #include "Math/Matrix4x4f.h"
 #include "Math/Float4.h"
 #include "Renderer/RenderContext.h"
+#include "Graphics/MaterialObjectInstance.h"
 #include "Renderer/FBFloat32Resource.h"
 #include "Graphics.h"
 #include "Graphics/IAnimatable.h"
@@ -472,9 +473,8 @@ bool __cdecl Graphics::ProvideBufferParameter(int usage, bool flag, void *render
         Renderer::LightState *pLVar2 =
             (Renderer::LightState *)(static_cast<Renderer::RenderContext *>(renderContext)->currentNode)
                 ->GetLightState();
-        Renderer::ShaderControlBooleans *sb =
-            (Renderer::ShaderControlBooleans *)(static_cast<Renderer::RenderContext *>(renderContext)->currentNode)
-                ->GetMaterialInstance();
+        Graphics::MaterialObjectInstance *sb =
+            (static_cast<Renderer::RenderContext *>(renderContext)->currentNode)->GetMaterialInstance();
         if (pLVar2 != 0)
         {
             pLVar2->SetShaderControlBooleans(sb, flag);
@@ -484,7 +484,7 @@ bool __cdecl Graphics::ProvideBufferParameter(int usage, bool flag, void *render
         GraphicsStructures::Object *object = static_cast<GraphicsStructures::Object *>(owner);
         sb->SetBoolean(4, flag, object->hasAppliedRemoteMaterial);
         sb->SetBoolean(5, flag, *reinterpret_cast<bool *>(&g_depthPassColorWrite));
-        sb->GetData(outData, outSize);
+        sb->GetShaderControlData(outData, outSize);
         return true;
     }
     }

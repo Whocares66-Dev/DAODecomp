@@ -228,7 +228,7 @@ done:
 // From
 // src/Rendering/0x004F79E0_Graphics_MaterialObjectManager_CreateInstance.cpp
 // FUNCTION: 0x004F79E0
-void *Graphics::MaterialObjectManager::CreateInstance(void *name)
+Graphics::MaterialObjectInstance *Graphics::MaterialObjectManager::CreateInstance(void *name)
 {
     Handle local = GetObject(name);
     if (local.target == 0)

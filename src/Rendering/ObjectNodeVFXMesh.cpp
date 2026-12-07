@@ -265,8 +265,7 @@ void GraphicsStructures::ObjectNodeMesh::CreateMaterialInstance(const ECBase::EC
     {
         delete materialInstance;
     }
-    Graphics::MaterialObjectInstance *inst = static_cast<Graphics::MaterialObjectInstance *>(
-        mgr->CreateInstance(const_cast<ECBase::ECString *>(materialName)));
+    Graphics::MaterialObjectInstance *inst = mgr->CreateInstance(const_cast<ECBase::ECString *>(materialName));
     materialInstance = inst;
     if (inst != 0)
     {

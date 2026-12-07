@@ -38,7 +38,7 @@ void GraphicsStructures::Font::CreateMaterialInstance(void *materialName)
         delete material;
     }
     Graphics::MaterialObjectManager *mgr = Graphics::MaterialObjectManager::Get();
-    Graphics::MaterialObjectInstance *inst = (Graphics::MaterialObjectInstance *)mgr->CreateInstance(materialName);
+    Graphics::MaterialObjectInstance *inst = mgr->CreateInstance(materialName);
     material = inst;
     if (inst != 0)
     {

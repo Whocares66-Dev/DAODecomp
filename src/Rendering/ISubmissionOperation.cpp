@@ -239,13 +239,13 @@ Renderer::SOMaterialObjectInstanceOverride::SOMaterialObjectInstanceOverride(con
     : ISubmissionOperation((void *)1)
 {
     int zero = 0;
-    this->instanceOverride = (void *)zero;
+    this->instanceOverride = (Graphics::MaterialObjectInstance *)zero;
     ECBase::ECString s1(materialObject);
     ECBase::ECString s2(unused);
     Graphics::MaterialObjectManager *mgr = Graphics::MaterialObjectManager::Get();
-    void *inst = mgr->CreateInstance(&s1);
+    Graphics::MaterialObjectInstance *inst = mgr->CreateInstance(&s1);
     this->instanceOverride = inst;
-    if (inst == (void *)zero)
+    if (inst == (Graphics::MaterialObjectInstance *)zero)
     {
         this->enabled = zero != 0;
     }
@@ -255,7 +255,7 @@ Renderer::SOMaterialObjectInstanceOverride::SOMaterialObjectInstanceOverride(con
         if (semantic != 0)
         {
             ECBase::ECString s3(semantic);
-            ((Graphics::MaterialObjectInstance *)this->instanceOverride)->SelectSemantic(&s3);
+            this->instanceOverride->SelectSemantic(&s3);
         }
     }
 }
@@ -277,8 +277,8 @@ void Renderer::SOMaterialObjectInstanceOverride::ExecuteOnObject(void *object)
 // FUNCTION: 0x0046F390
 Renderer::SOMaterialObjectInstanceOverride::~SOMaterialObjectInstanceOverride()
 {
-    delete this->subOperation;
-    this->subOperation = 0;
+    delete this->instanceOverride;
+    this->instanceOverride = 0;
 }
 
 // From

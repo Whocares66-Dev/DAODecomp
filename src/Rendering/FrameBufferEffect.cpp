@@ -1764,7 +1764,7 @@ Renderer::FrameBufferFilter::FrameBufferFilter(ECBase::ECString *name, ECBase::E
     {
         Graphics::MaterialObjectManager *mgr = Graphics::MaterialObjectManager::Get();
         Graphics::MaterialObjectInstance *inst =
-            static_cast<Graphics::MaterialObjectInstance *>(mgr->CreateInstance(materialName));
+            mgr->CreateInstance(materialName);
         this->material = inst;
         if (inst != 0)
         {

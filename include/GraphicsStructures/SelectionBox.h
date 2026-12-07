@@ -5,6 +5,10 @@
 #include <windows.h>
 #include <GraphicsStructures/VertexElement.h>
 
+namespace Graphics
+{
+class MaterialObjectInstance;
+}
 namespace GraphicsStructures
 {
 struct SelectionBoxVertex
@@ -35,7 +39,7 @@ class SelectionBox : public IGameRenderOperation
     __declspec(noinline) bool CreateGraphics();
     SelectionBox(unsigned char r, unsigned char g, unsigned char b, unsigned char a);
     SelectionBoxVertex vertices[5]; // +0x8
-    void *materialInstance;         // +0x6C
+    Graphics::MaterialObjectInstance *materialInstance; // +0x6C
     void *drawBatch;                // +0x70
     void *vertexBuffer;             // +0x74
     bool visible;                   // +0x78

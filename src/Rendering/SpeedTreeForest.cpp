@@ -234,8 +234,7 @@ namespace
 __forceinline Graphics::MaterialObjectInstance *CreateMaterialInstance(Graphics::MaterialObjectManager *manager,
                                                                        const ECBase::ECString &name)
 {
-    return static_cast<Graphics::MaterialObjectInstance *>(
-        manager->CreateInstance(const_cast<ECBase::ECString *>(&name)));
+    return manager->CreateInstance(const_cast<ECBase::ECString *>(&name));
 }
 
 } // namespace
@@ -4483,7 +4482,7 @@ void SpeedTreeForest::BuildBillboards(bool all)
         delete billboardMaterial;
     }
     billboardMaterial =
-        static_cast<Graphics::MaterialObjectInstance *>(manager->CreateInstance(ParameterName(L"SPT_Billboards0")));
+        manager->CreateInstance(ParameterName(L"SPT_Billboards0"));
     if (!billboardMaterial)
     {
         return;

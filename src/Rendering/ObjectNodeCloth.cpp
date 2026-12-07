@@ -224,7 +224,7 @@ bool GraphicsStructures::ObjectNodeCloth::CreateMaterialInstance(void *materialN
     }
     Graphics::MaterialObjectManager *manager = Graphics::MaterialObjectManager::Get();
     Graphics::MaterialObjectInstance *instance =
-        static_cast<Graphics::MaterialObjectInstance *>(manager->CreateInstance(materialName));
+        manager->CreateInstance(materialName);
     materialInstance = instance;
     if (instance != 0)
     {
