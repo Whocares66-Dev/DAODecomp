@@ -1825,7 +1825,7 @@ void Physics::PhysicsScene::ProcessQueuedControllerReleases()
         ::NxController *c = static_cast<PhysicsControllerBox *>(*cur)->GetNxBoxController();
         if (c != 0)
         {
-            ControllerHitReportBlock *p = c->getUserData();
+            ControllerHitReportBlock *p = static_cast<ControllerHitReportBlock *>(c->getUserData());
             if (p != 0)
             {
                 delete p;
@@ -2180,9 +2180,9 @@ Physics::PhysicsObject::PhysicsObject(PhysicsScene *scene, void *owner)
 }
 
 // FUNCTION: 0x0082B950
-inline void *Physics::PhysicsObject::FindActorBySimulatableNodeName(ECBase::ECString *arg)
+inline void *Physics::PhysicsObject::FindActorBySimulatableNodeName(void *arg)
 {
-    ISimulatableNode *found = owner->FindSimulatableNodeByName(arg);
+    ISimulatableNode *found = owner->FindSimulatableNodeByName(static_cast<const ECBase::ECString *>(arg));
     return static_cast<void *>(found->GetPhysicsActor());
 }
 
@@ -3240,7 +3240,7 @@ bool Physics::PhysicsScene::OverlapBox(ECBase::ECDynArray<Math::CollisionOutputP
     NxMat33 rotation;
     {
         NxQuat q;
-        rotation.fromQuat(*ToNxQuat(&q, &orientation));
+        rotation.fromQuat(*ToNxQuat(&q, &orientation.x));
     }
     NxBox box(ToNxVec3(&center.x), ToNxVec3(&extents.x), rotation);
     NxGroupsMask filter;
@@ -3366,7 +3366,7 @@ bool Physics::PhysicsScene::SweepBox(ECBase::ECDynArray<Math::CollisionOutputPar
     NxMat33 rotation;
     {
         NxQuat q;
-        rotation.fromQuat(*ToNxQuat(&q, &orientation));
+        rotation.fromQuat(*ToNxQuat(&q, &orientation.x));
     }
     NxBox box(ToNxVec3(&center.x), ToNxVec3(&extents.x), rotation);
     NxGroupsMask filter;

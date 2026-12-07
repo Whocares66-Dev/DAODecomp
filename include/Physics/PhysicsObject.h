@@ -70,7 +70,7 @@ class PhysicsObject : public Physics::IPhysicsObject
     virtual Physics::PhysicsActor *FindActorByName(const ECBase::ECString &name);                     // new slot 25, matched, 0x008392B0
     virtual void DisableCollisionsBetweenActors();                                   // new slot 26, matched, 0x00839AE0
     virtual void SetRoomId(int roomId);                                              // new slot 27, matched, 0x00839340
-    virtual void *FindActorBySimulatableNodeName(ECBase::ECString *arg);                         // new slot 28, matched, 0x0082B950
+    virtual void *FindActorBySimulatableNodeName(void *arg);                         // new slot 28, matched, 0x0082B950
     PhysicsObject(PhysicsScene *scene, void *owner);
     ShapeRef FindShapeByName(ECBase::ECString *name);
     ECBase::ECDynArray<PhysicsActor *> actors;
