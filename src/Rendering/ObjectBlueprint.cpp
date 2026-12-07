@@ -129,7 +129,7 @@ bool GraphicsStructures::ObjectBlueprint::ExpandObjectBounds(Object *object, cha
     u.y = boxMax.y * f2;
     u.z = boxMax.z * f2;
     __m128 *hi = &object->boundsMax.v;
-    *hi = _mm_max_ps(*hi, *(__m128 *)&u);
+    *hi = _mm_max_ps(*hi, u.v);
     return result;
 }
 

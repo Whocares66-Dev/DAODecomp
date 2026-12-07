@@ -34,7 +34,7 @@ __forceinline void StoreVector(float *out, const float &x, const float &y, const
     v.x = x;
     v.y = y;
     v.z = z;
-    *(__m128 *)out = *(__m128 *)&v;
+    *(__m128 *)out = v.v;
 }
 
 // out of line in the exe (0x004D29A0)

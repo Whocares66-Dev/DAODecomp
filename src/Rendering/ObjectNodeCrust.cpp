@@ -92,14 +92,16 @@ void GraphicsStructures::ObjectNodeCrust::DeleteAttachDependency()
 // FUNCTION: 0x0057B9A0
 void GraphicsStructures::ObjectNodeCrust::GetMemoryFootprint(int *a, int *b)
 {
+    int baseFirst;
+    int baseSecond;
     int *pa = a;
     int *pb = b;
     *pa = 0;
     *pb = 0;
     *pa += 0x190;
-    ObjectNode::GetMemoryFootprint((int *)&a, (int *)&b);
-    *pa += (int)a;
-    *pb += (int)b;
+    ObjectNode::GetMemoryFootprint(&baseFirst, &baseSecond);
+    *pa += baseFirst;
+    *pb += baseSecond;
 }
 
 // From
