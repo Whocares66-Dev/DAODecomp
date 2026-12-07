@@ -54,7 +54,7 @@ class VfxManager
                              GraphicsStructures::Object *toObject); // 0x0079E580
     VfxManager();                                                   // 0x0079E790
     static VfxManager *Get();                                       // 0x0079E820
-    CCVisualEffect *CreateEffect(VisualEffectParams *descriptor, CGameEffect * heldMode, const Math::Vector4f *pos,
+    CCVisualEffect *CreateEffect(VisualEffectParams *descriptor, int heldMode, const Math::Vector4f *pos,
                                  const Math::Vector4f *dir,
                                  Graphics::IBaseObject * crustTarget);                        // 0x0079E8A0
     bool HandleAnimationEvent(unsigned int *event);                               // 0x0079EAA0
@@ -63,7 +63,7 @@ class VfxManager
     void DispatchAnimationEvents();                                       // 0x0079EB00
     void RemoveEffectsOfObject(unsigned int objectId, bool flag);         // 0x0079EC20
     static void __stdcall ApplyRemoteMaterial(unsigned int effectHandle); // 0x0079ECA0
-    int Place(VisualEffectParams *params, int id, CGameEffect * mode, const Math::Vector4f *pos, const Math::Vector4f *dir,
+    int Place(VisualEffectParams *params, int id, int mode, const Math::Vector4f *pos, const Math::Vector4f *dir,
               Graphics::IBaseObject * arg);                           // 0x0079EDC0
     void Update(float dt, bool forceWhilePaused); // 0x0079EE20
     void DuplicateAttachedEffects(GraphicsStructures::Object *fromObject, GraphicsStructures::Object *toObject,

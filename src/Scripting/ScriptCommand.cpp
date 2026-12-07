@@ -1942,7 +1942,7 @@ GUI::ShowContainerGUIMessage::ShowContainerGUIMessage(unsigned int container, un
 
 // From src/Messaging/0x0064DC50_AutoLevelUpMessage_GetType.cpp
 // FUNCTION: 0x0064DC50
-void *AutoLevelUpMessage::GetType() const
+Messages::ClassInfo *AutoLevelUpMessage::GetType() const
 {
     if ((AutoLevelUpMessage::GetType::s_guard & 1) == 0)
     {
@@ -1987,7 +1987,7 @@ void *AutoLevelUpMessage::Clone()
 
 // From src/Messaging/0x0064DCF0_OpenStoreMessage_GetType.cpp
 // FUNCTION: 0x0064DCF0
-void *OpenStoreMessage::GetType() const
+Messages::ClassInfo *OpenStoreMessage::GetType() const
 {
     if ((OpenStoreMessage::GetType::s_guard & 1) == 0)
     {
@@ -2072,7 +2072,7 @@ ECBase::ECString CVirtualMachineCommands::GetGameDefinedStructureName(int type)
 
 // From src/Messaging/0x0064DEA0_ShowPartyPickerMessage_GetType.cpp
 // FUNCTION: 0x0064DEA0
-void *ShowPartyPickerMessage::GetType() const
+Messages::ClassInfo *ShowPartyPickerMessage::GetType() const
 {
     if ((ShowPartyPickerMessage::GetType::s_guard & 1) == 0)
     {
@@ -2221,7 +2221,7 @@ int ScriptCommand::PRINTVECTOR(int, int)
 // FUNCTION: 0x0064E250
 int ScriptCommand::PRINTTOLOGANDFLUSH(int, int)
 {
-    void *s;
+    ECBase::ECString *s;
     if (g_pVirtualMachine->StackPeekString(&s, 0) == 0)
         return VMError::StackUnderflow;
     g_pVirtualMachine->StackPopCells(1);
@@ -2736,7 +2736,7 @@ DisplayFloatyMessage::DisplayFloatyMessage(int object, const ECBase::ECString &t
 
 // From src/Messaging/0x0064F650_DisplayFloatyMessage_GetType.cpp
 // FUNCTION: 0x0064F650
-void *DisplayFloatyMessage::GetType() const
+Messages::ClassInfo *DisplayFloatyMessage::GetType() const
 {
     if ((DisplayFloatyMessage::GetType::s_guard & 1) == 0)
     {
@@ -3242,7 +3242,7 @@ TakeScreenshotMessage::TakeScreenshotMessage() : Messages::GameMessage(), hideIn
 
 // From src/Messaging/0x00650D60_TakeScreenshotMessage_GetType.cpp
 // FUNCTION: 0x00650D60
-void *TakeScreenshotMessage::GetType() const
+Messages::ClassInfo *TakeScreenshotMessage::GetType() const
 {
     if ((TakeScreenshotMessage::GetType::s_guard & 1) == 0)
     {
@@ -3962,9 +3962,9 @@ class __declspec(novtable) InvokeCallbackMessage;
 }
 
 // FUNCTION: 0x00652600
-void MapLocation::SetLocName(void *update)
+void MapLocation::SetLocName(LocString *update)
 {
-    static_cast<const LocString *>(update)->CopyTo(name.GetValueAddress());
+    update->CopyTo(name.GetValueAddress());
     name.NotifyObservers();
 }
 
@@ -4051,7 +4051,7 @@ void CVirtualMachineCommands::ReportError(void *scriptName, int error)
 // From
 // src/Scripting/0x00652940_CVirtualMachineCommands_SaveGameDefinedStructure.cpp
 // FUNCTION: 0x00652940
-int CVirtualMachineCommands::SaveGameDefinedStructure(int type, void *structure, CResGFF *gff, void *gffStruct)
+int CVirtualMachineCommands::SaveGameDefinedStructure(int type, void *structure, CResGFF *gff, unsigned int *gffStruct)
 {
     int kind = type;
     int buf[3];
@@ -4062,21 +4062,21 @@ int CVirtualMachineCommands::SaveGameDefinedStructure(int type, void *structure,
     }
     if (kind == 1)
     {
-        return ((CScriptLocation *)structure)->WriteToGff(gff, &type);
+        return ((CScriptLocation *)structure)->WriteToGff(gff, (unsigned int *)&type);
     }
     if (kind == 2)
     {
         buf[0] = 0;
         buf[1] = 0;
         buf[2] = 0;
-        return ((Command *)structure)->Write(gff, &type, *(Gff4::BlockRef *)buf);
+        return ((Command *)structure)->Write(gff, (unsigned int *)&type, *(Gff4::BlockRef *)buf);
     }
     if (kind == 3)
     {
         buf[0] = 0;
         buf[1] = 0;
         buf[2] = 0;
-        ((CGameEffect *)structure)->WriteToSave(gff, (unsigned int)&type, buf);
+        ((CGameEffect *)structure)->WriteToSave(gff, (unsigned int *)&type, buf);
         return kind - 2;
     }
     if (kind == 4)
@@ -4084,7 +4084,7 @@ int CVirtualMachineCommands::SaveGameDefinedStructure(int type, void *structure,
         buf[0] = 0;
         buf[1] = 0;
         buf[2] = 0;
-        ((CGameEffect *)structure)->WriteToSave(gff, (unsigned int)&type, buf);
+        ((CGameEffect *)structure)->WriteToSave(gff, (unsigned int *)&type, buf);
         return kind - 3;
     }
     if (kind == 5)
@@ -4125,7 +4125,7 @@ int CVirtualMachineCommands::LoadGameDefinedStructure(int type, void **out, void
             b.block = 0;
             b.blockOffset = 0;
             b.offset = 0;
-            reader = (void *)c->Read(gff, (int)&fieldId, b);
+            reader = (void *)c->Read(gff, (unsigned int *)&fieldId, b);
         }
         return (int)reader;
     }
@@ -4136,7 +4136,7 @@ int CVirtualMachineCommands::LoadGameDefinedStructure(int type, void **out, void
         b.block = 0;
         b.blockOffset = 0;
         b.offset = 0;
-        p->ReadFromSave(gff, (unsigned int)&fieldId, &b);
+        p->ReadFromSave(gff, (unsigned int *)&fieldId, &b);
         return 1;
     }
     else if (type == 4)
@@ -4147,7 +4147,7 @@ int CVirtualMachineCommands::LoadGameDefinedStructure(int type, void **out, void
         b.block = 0;
         b.blockOffset = 0;
         b.offset = 0;
-        p->ReadFromSave(gff, (unsigned int)&fieldId, &b);
+        p->ReadFromSave(gff, (unsigned int *)&fieldId, &b);
         return 1;
     }
     else if (type == 5)
@@ -4405,19 +4405,19 @@ void CVirtualMachineCommands::DisconnectDebugger()
 // FUNCTION: 0x006535C0
 void CVirtualMachineCommands::SendToDebugger(void *buffer, int length)
 {
-    g_clientExoApp->netLayer->SendTcpSocket(0, buffer, length);
+    g_clientExoApp->netLayer->SendTcpSocket(0, static_cast<char *>(buffer), length);
 }
 
 // From src/Scripting/0x006535F0_CVirtualMachineCommands_ReceiveFromDebugger.cpp
 // FUNCTION: 0x006535F0
-int CVirtualMachineCommands::ReceiveFromDebugger(void *buffer, void *length)
+int CVirtualMachineCommands::ReceiveFromDebugger(void *buffer, int *length)
 {
     int local = 0;
     CNetLayer *net = g_clientExoApp->netLayer;
     int result = net->ReceiveTcpSocket(&local, buffer, length);
     if (result != 0 && result != 1)
     {
-        *(int *)length = 4;
+        *length = 4;
         **(char **)buffer = 0x44;
         (*(char **)buffer)[1] = 0x30;
         (*(char **)buffer)[2] = 0x58;
@@ -4494,8 +4494,7 @@ int ScriptCommand::TAKESCREENSHOT(int, int argc)
             LocString *alert;
             CCParty *party;
             (alert = &LocString(0x60afc), party = g_clientExoApp->GetParty(),
-             party->notifications.AddScreenshotAlert(reinterpret_cast<unsigned int>(alert->GetText()),
-                                                     reinterpret_cast<unsigned int>(&g_emptyString), 0));
+             party->notifications.AddScreenshotAlert(alert->GetText(), &g_emptyString, 0));
         }
     }
     return 0;
@@ -8970,7 +8969,7 @@ int ScriptCommand::GETITEMPOSSESSEDBY(int, int)
         ItemPossessor *p = (ItemPossessor *)g_clientExoApp->GetItemPossessorById(id);
         if (p != 0)
         {
-            void *r = p->FindItemByTag(&s);
+            CCItem *r = p->FindItemByTag(&s);
             if (r != 0)
             {
                 SmartData::Attribute<void *, SmartData::NoMemberLookup, SmartData::InternalStorage,
@@ -12014,7 +12013,7 @@ int ScriptCommand::SHOWAREAUNLOCKEDNOTIFICATION(int, int argc)
             return Scripting::VMError::StackUnderflow;
     }
     CCParty *party = g_clientExoApp->GetParty();
-    party->notifications.ForScript_ShowAreaUnlockedNotification((int)&a, (int)&b);
+    party->notifications.ForScript_ShowAreaUnlockedNotification(&a, &b);
     return 0;
 }
 
@@ -12651,7 +12650,7 @@ int ScriptCommand::WORLDMAPSTARTTRAVELLING(int, int argc)
     obj = -1;
     if (argc > 2 && g_pVirtualMachine->StackPopObject(&obj) == 0)
         return -639;
-    void *startPin = g_clientExoApp->GetMapLocationById(obj);
+    MapLocation *startPin = g_clientExoApp->GetMapLocationById(obj);
     WorldMap *map = g_clientExoApp->GetWorldMap();
     if (map != 0)
         map->StartTravelling(a, b, startPin);
@@ -14024,7 +14023,7 @@ void CVirtualMachineCommands::DescribeGameDefinedStructure(int type, void *struc
 // FUNCTION: 0x00668820
 int ScriptCommand::PRINTTOLOG(int, int)
 {
-    void *s;
+    ECBase::ECString *s;
     if (g_pVirtualMachine->StackPeekString(&s, 0) == 0)
         return Scripting::VMError::StackUnderflow;
     if (!IsLogSuppressed())
@@ -14032,7 +14031,7 @@ int ScriptCommand::PRINTTOLOG(int, int)
         if (EngineServices::Get() != 0)
         {
             ECLog::LogNoFlush(EngineServices::GetLog(), L".\\svmachinecommands.cpp", 0x1025, 0x14, L"%ls",
-                              static_cast<ECBase::ECString *>(s)->c_str());
+                              s->c_str());
         }
     }
     g_pVirtualMachine->StackPopCells(1);
@@ -14767,7 +14766,7 @@ int ScriptCommand::GETREMAININGCOOLDOWN(int, int argc)
     if (c)
     {
         CCCreatureStats *sb = c->stats.Get();
-        cooldown = sb->ForScript_GetRemainingCooldown(id, (unsigned int)&s);
+        cooldown = sb->ForScript_GetRemainingCooldown(id, &s);
     }
     if (g_pVirtualMachine->StackPushFloat(cooldown) == 0)
         return Scripting::VMError::StackOverflow;
@@ -18043,13 +18042,13 @@ static __forceinline bool DiffersFrom(ECBase::ECString *a, const ECBase::ECStrin
 }
 
 // FUNCTION: 0x00670940
-void CVirtualMachineCommands::ReportMessage(void *text)
+void CVirtualMachineCommands::ReportMessage(ECBase::ECString *text)
 {
     AIMaster *master = g_clientExoApp->aiMaster;
-    bool differs = DiffersFrom((ECBase::ECString *)text, "");
+    bool differs = DiffersFrom(text, "");
     if (differs)
     {
-        master->AppendCommaText(*(ECBase::ECString *)text);
+        master->AppendCommaText(*text);
     }
 }
 
@@ -18892,7 +18891,7 @@ int ScriptCommand::SPLITSTRING(int, int)
     ECBase::ECDynArray<ECBase::ECString> parts;
     if (g_pVirtualMachine->StackPopString(&s) == 0)
         return Scripting::VMError::StackUnderflow;
-    s.Split((void *)L",", &parts);
+    s.Split(L",", &parts);
     // the parts are not passed on: the result is a new empty string list (copied
     // by ScriptArray and never freed)
     ScriptArray *p = new ScriptArray(new ScriptArray::StringArray());
@@ -19257,7 +19256,7 @@ int ScriptCommand::GetEffectsOrHasEffects(int effectType, int argc)
         holder = go->AsEffectsHolder();
     ScriptArray::StructureArray *vec = new ScriptArray::StructureArray();
     if (holder != 0)
-        holder->CollectMatchingEffects(vec, type, creator, flag, effectId, durationType);
+        holder->CollectMatchingEffects((EffectIndices *)vec, type, creator, flag, effectId, durationType);
     if (effectType == 0x2c8)
     {
         ScriptArray *arr = new ScriptArray(3, vec);
@@ -19314,9 +19313,9 @@ int ScriptCommand::GETEFFECTSBYCREATOR(int, int argumentCount)
             CGameObject *member = g_clientExoApp->GetGameObjectById(id);
             EffectsHolder *holder = member->AsEffectsHolder();
             if (holder)
-                holder->CollectMatchingEffects(effects, effectType, creatorId, abilityId, -1, 0);
+                holder->CollectMatchingEffects((EffectIndices *)effects, effectType, creatorId, abilityId, -1, 0);
         }
-        area->CollectMatchingEffects(effects, effectType, creatorId, abilityId, -1, 0);
+        area->CollectMatchingEffects((EffectIndices *)effects, effectType, creatorId, abilityId, -1, 0);
     }
     ScriptArray *array = new ScriptArray(3, effects);
     if (!g_pVirtualMachine->StackPushArray(array))

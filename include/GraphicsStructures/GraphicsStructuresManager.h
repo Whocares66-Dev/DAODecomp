@@ -1,4 +1,5 @@
 #pragma once
+namespace GUI { class HeadPreset; }
 class WideStringStream;
 // GraphicsStructures::GraphicsStructuresManager, read from the exe.
 // Size 0xF4: Create 0x0057B250 allocates `push 0xF4; call 0x00413660` and runs
@@ -15,7 +16,6 @@ class WideStringStream;
 #include "ChunkPool.h"
 #include "Renderer/LightState.h"
 #include <stddef.h>
-class WideStringStream;
 namespace Math { class Vector4f; }
 namespace Graphics { class ISceneInstance; }
 namespace Graphics { class Batch; }
@@ -42,6 +42,7 @@ class ECString;
 
 namespace GraphicsStructures
 {
+class ObjectParams;
 class Mesh;
 class Morph;
 class ObjectBlueprint;
@@ -59,7 +60,7 @@ class GraphicsStructuresManager : public Graphics::IGraphicsStructuresManager
     virtual void GetMemoryFootprint(int *total, int *other);
     virtual Graphics::IBaseObject *CreateObjectFromArgs(ECBase::ECString *name, ECBase::ECString *name2, int a, int b, int c, ECBase::ECString *name3,
                                        ECBase::ECString *variant); // slot 2, 0x005784A0 (ret 0x1C)
-    virtual Graphics::IBaseObject *CreateObject(ECBase::ECString *objectParams);    // slot 3, 0x00578340 (ret 4)
+    virtual Graphics::IBaseObject *CreateObject(ObjectParams *objectParams);    // slot 3, 0x00578340 (ret 4)
     virtual Graphics::IBaseObject *CreateObjectDirect(ECBase::ECString *name, ECBase::ECString *objectName, int a3, int pool, int w1, int w2, int w3,
                                      ECBase::ECString *replaceNode, ECBase::ECString *variant,
                                      void *lightmaps); // slot 4, 0x0057B370 (ret 0x28)
@@ -67,10 +68,10 @@ class GraphicsStructuresManager : public Graphics::IGraphicsStructuresManager
                                     int a6); // slot 5, 0x005733C0 (ret 0x18)
     virtual Graphics::IBaseObject *CreateCrustObjectDirect(ECBase::ECString *name, ECBase::ECString *effectName, Graphics::IBaseObject *target, int a4, int pool,
                                           int w1, int w2, int w3); // slot 6, 0x00579EB0 (ret 0x20)
-    virtual void *CreatePolygonObject(Math::Vector4f *points, unsigned int count, Math::Vector4f * a,
-                                      Math::Vector4f * b);    // slot 7, 0x005785B0 (ret 0x10)
-    virtual void RegisterObject(void *object);   // slot 8, 0x00578700: under the mutex, push_back on +0x78
-    virtual void UnregisterObject(void *object); // slot 9, 0x00575250: under the
+    virtual void *CreatePolygonObject(void *points, unsigned int count, Math::Vector4f *a,
+                                      Math::Vector4f *b);    // slot 7, 0x005785B0 (ret 0x10)
+    virtual void RegisterObject(Graphics::IBaseObject *object);   // slot 8, 0x00578700: under the mutex, push_back on +0x78
+    virtual void UnregisterObject(Graphics::IBaseObject *object); // slot 9, 0x00575250: under the
                                                  // mutex, RemoveValue on +0x78
     virtual Graphics::IBaseObject *FindByName(ECBase::ECString *name);        // slot 10, 0x005738F0: walks +0x78
                                                  // comparing names with EqualsNoCase
@@ -80,7 +81,7 @@ class GraphicsStructuresManager : public Graphics::IGraphicsStructuresManager
                                             // GUI::ComposeMorphTask::ReloadPartModel 0x00800749 passes an
                                             // ECString built from L"" (0x004C2480) and destroyed after the
                                             // call (0x004C0DB0)
-    virtual Graphics::IBaseObject *CreateMergeObjectDirect(void *partNames, ECBase::ECString *objectName, int a3, int pool, int w1, int w2,
+    virtual Graphics::IBaseObject *CreateMergeObjectDirect(void *partNames, const ECBase::ECString *objectName, int a3, int pool, int w1, int w2,
                                           int w3); // slot 12, 0x0057B5A0 (ret 0x1C)
     virtual void *CreateMergeObjectWithMorph(ECBase::ECString *name, ECBase::ECString * a, int b, int c,
                                              int d); // slot 13, 0x00575170 (ret 0x14)
@@ -89,7 +90,7 @@ class GraphicsStructuresManager : public Graphics::IGraphicsStructuresManager
     virtual Multithreading::SynchSafePointer<Morph> GetMorph(ECBase::ECString *name); // slot 15, 0x00579A30 (ret 8): a morph by
                                                                           // name through slot 36
     virtual unsigned char AddObjectMorphTargets(Graphics::IBaseObject *object8, const ECBase::ECString &name,
-                                                void *preset); // slot 16, 0x0057AFB0 (ret 0xC): passes name and preset
+                                                GUI::HeadPreset *preset); // slot 16, 0x0057AFB0 (ret 0xC): passes name and preset
                                                                // on to the object's IBaseObject slot 52 AddMorphTargets
                                                                // (0x0057B010-0x0057B024); ComposeMorphTask::Execute
                                                                // 0x00802F6E pushes &headPreset, the address of
@@ -124,7 +125,7 @@ class GraphicsStructuresManager : public Graphics::IGraphicsStructuresManager
     virtual Multithreading::SynchSafePointer<Mesh> FindMesh(
         ECBase::ECString *name); // slot 32, 0x005797C0 (ret 8): walks +0x58 under the mutex
     virtual Multithreading::SynchSafePointer<Mesh> FindOrLoadMesh(ECBase::ECString *name,
-                                                                  int * unused); // slot 33, 0x00579960 (ret 0xC; the
+                                                                  Graphics::GraphicsDriver *unused); // slot 33, 0x00579960 (ret 0xC; the
                                                                                // third argument is not read)
     virtual void AddMesh(void *handle); // slot 34, 0x0057AD10 (ret 4): push_back on +0x58 then
                                         // MakeWeak on the new last element
@@ -165,7 +166,7 @@ class GraphicsStructuresManager : public Graphics::IGraphicsStructuresManager
     ECBase::ECDynArray<Multithreading::SynchSafePointer<ObjectBlueprint> >
         objectBlueprints;                 // +0x68 (AddObjectBlueprint; FindObjectBlueprint walks
                                           // +0x6C/+0x70)
-    ECBase::ECDynArray<Object *> objects; // +0x78 (ctor 0x0040D610(0); RegisterObject push_back,
+    ECBase::ECDynArray<Graphics::IBaseObject *> objects; // +0x78 (ctor 0x0040D610(0); RegisterObject push_back,
                                           // FindByName walks +0x7C/+0x80 with a 4-byte stride)
     Multithreading::Mutex mutex;          // +0x88 (ctor 0x004CB280(1, 0); 0x20 bytes): taken by a ScopedLock
                                           // in every slot that touches the arrays

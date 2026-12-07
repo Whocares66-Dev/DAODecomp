@@ -13,7 +13,7 @@ class DebugWorldSpaceTextFloaty : public Floaty
   public:
     DebugWorldSpaceTextFloaty();
     virtual ~DebugWorldSpaceTextFloaty();
-    virtual void Init(bool show, CCObject *target, unsigned int extra);
+    virtual void Init(bool show, void *target, unsigned int extra);
     virtual bool IsKind(int kind);
     virtual void Update(float dt);
 

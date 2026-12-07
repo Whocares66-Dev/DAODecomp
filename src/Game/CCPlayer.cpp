@@ -68,7 +68,7 @@ int __fastcall DefineSaveprofileAchievementStruct(void *context, SaveprofileFile
 
 unsigned int __cdecl DefineMapTravelPointStruct(void *builder);
 
-unsigned int __cdecl DefinePlayerStruct(void *builder);
+unsigned int __cdecl DefinePlayerStruct(Gff4::RootedFile *builder);
 
 unsigned int __cdecl DefineWorldMapStruct(RootedFile *file);
 
@@ -527,14 +527,14 @@ CCPlayer *CCPlayer::vf14()
 namespace Gff4
 {
 // FUNCTION: 0x0069E170
-unsigned int __cdecl DefinePlayerStruct(void *builder)
+unsigned int __cdecl DefinePlayerStruct(Gff4::RootedFile *builder)
 {
     Template t(0x52594c50);
     AddFieldInline(t, Gff4::FieldId::SavegamePlayerCharChar, SaveSchema::MakeCRP1Template(builder) | 0x60000000);
     AddFieldInline(t, Gff4::FieldId::SavegamePlayerMapZoom, kFieldTypeFloat32);
     AddFieldInline(t, Gff4::FieldId::SavegamePlayerMapLegend, kFieldTypeUint8);
     AddFieldInline(t, Gff4::FieldId::SavegamePlayerTimePlayed, kFieldTypeSint32);
-    return ((RootedFile *)builder)->AddTemplate(&t);
+    return builder->AddTemplate(&t);
 }
 
 unsigned int __cdecl DefineWorldMapStruct(RootedFile *schemaBuilder);

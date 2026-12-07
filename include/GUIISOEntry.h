@@ -19,7 +19,7 @@ class GUIISOEntry : public SmartData::SmartObject
     // of the table at +28, 0x0061B290 (not declared: secondary table) virtual
     // ~GUIISOEntry();  // override slot 0 of the table at +32, 0x0061B2A0 (not
     // declared: secondary table)
-    GUIISOEntry(ECBase::ECString *isoCode, ECBase::ECString *name); // 0x0061BD50
+    GUIISOEntry(const ECBase::ECString *isoCode, const ECBase::ECString *name); // 0x0061BD50
 
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>

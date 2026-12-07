@@ -523,8 +523,8 @@ static __forceinline void SetupAreaUnlocked(Notifications *self, Alert *__restri
 void Notifications::ForScript_ShowAreaUnlockedNotification(ECBase::ECString * title, ECBase::ECString * icon)
 {
     Alert *__restrict alert = new Alert();
-    SetupAreaUnlocked(this, alert, alert, AsStringRef(static_cast<unsigned int>(title)),
-                      AsStringRef(static_cast<unsigned int>(icon)));
+    SetupAreaUnlocked(this, alert, alert, AsStringRef(title),
+                      AsStringRef(icon));
 }
 
 // From src/GUI/0x00629430_AlertPool_AlertPool.cpp

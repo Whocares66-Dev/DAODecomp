@@ -18,7 +18,7 @@ class ConstructObjectTask : public ConstructTask
     ConstructObjectTask(Multithreading::Event *, void *, int, int);
     void Reset(Multithreading::Event *, void *, int, int);
     ConstructObjectTask();
-    ConstructObjectTask(Multithreading::Event *, ECBase::ECString *, ECBase::ECString *, int, int, int, void *, void *, ECBase::ECString *, ECBase::ECString *);
+    ConstructObjectTask(Multithreading::Event *, const ECBase::ECString *, const ECBase::ECString *, int, int, int, void *, void *, const ECBase::ECString *, const ECBase::ECString *);
     Multithreading::Event *unk1C;
     ObjectParams unk20;
     int unkAC;

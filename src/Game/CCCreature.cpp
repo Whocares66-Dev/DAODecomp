@@ -981,7 +981,7 @@ unsigned char CreaturePoolRef::GetAvailable()
 
 // From src/Messaging/0x0069E320_AcquireItemMessage_GetType.cpp
 // FUNCTION: 0x0069E320
-void *AcquireItemMessage::GetType() const
+Messages::ClassInfo *AcquireItemMessage::GetType() const
 {
     if ((AcquireItemMessage::GetType::s_guard & 1) == 0)
     {
@@ -998,7 +998,7 @@ void *AcquireItemMessage::GetType() const
 
 // From src/Messaging/0x0069E360_DropItemMessage_GetType.cpp
 // FUNCTION: 0x0069E360
-void *DropItemMessage::GetType() const
+Messages::ClassInfo *DropItemMessage::GetType() const
 {
     if ((DropItemMessage::GetType::s_guard & 1) == 0)
     {
@@ -1015,7 +1015,7 @@ void *DropItemMessage::GetType() const
 
 // From src/Messaging/0x0069E3A0_UnequipItemMessage_GetType.cpp
 // FUNCTION: 0x0069E3A0
-void *UnequipItemMessage::GetType() const
+Messages::ClassInfo *UnequipItemMessage::GetType() const
 {
     if ((UnequipItemMessage::GetType::s_guard & 1) == 0)
     {
@@ -1032,7 +1032,7 @@ void *UnequipItemMessage::GetType() const
 
 // From src/Messaging/0x0069E3E0_SwitchWeaponSetMessage_GetType.cpp
 // FUNCTION: 0x0069E3E0
-void *SwitchWeaponSetMessage::GetType() const
+Messages::ClassInfo *SwitchWeaponSetMessage::GetType() const
 {
     if ((SwitchWeaponSetMessage::GetType::s_guard & 1) == 0)
     {
@@ -1425,7 +1425,7 @@ unsigned char CCCreature::RenderPortrait()
 
 // From src/Messaging/0x0069ED70_HideAbilityHeaderMessage_GetType.cpp
 // FUNCTION: 0x0069ED70
-void *HideAbilityHeaderMessage::GetType() const
+Messages::ClassInfo *HideAbilityHeaderMessage::GetType() const
 {
     if ((HideAbilityHeaderMessage::GetType::s_guard & 1) == 0)
     {
@@ -2151,7 +2151,7 @@ int CCCreature::PickPauseTwitchAnimation()
 
 // From src/Game/0x006A0220_CCCreature_PlayImpactSound.cpp
 // FUNCTION: 0x006A0220
-void CCCreature::PlayImpactSound(int weaponMaterial, int eventId)
+void CCCreature::PlayImpactSound(int weaponMaterial, Math::Vector4f *position)
 {
     bool bVar2 = false;
     int local_88;
@@ -2177,7 +2177,7 @@ void CCCreature::PlayImpactSound(int weaponMaterial, int eventId)
     {
         if (table->GetStringByRowId(weaponMaterial, crc, &result))
         {
-            ((SoundManager *)SoundManager::Get())->PlayOneShot(&result, (void *)eventId, false, 0);
+            ((SoundManager *)SoundManager::Get())->PlayOneShot(&result, position, false, 0);
         }
     }
 }
@@ -3572,22 +3572,22 @@ void CCCreature::CheckRoamDistance()
 
 // From src/Game/0x006A2E60_CCCreature_FindItemByTag.cpp
 // FUNCTION: 0x006A2E60
-void *CCCreature::FindItemByTag(void *tag)
+CCItem *CCCreature::FindItemByTag(ECBase::ECString *tag)
 {
-    void *result = inventory.Get()->FindByTag(*static_cast<const ECBase::ECString *>(tag));
+    CCItem *result = inventory.Get()->FindByTag(*tag);
     if (result == 0)
     {
-        result = equipment.Get()->FindByTag(*static_cast<const ECBase::ECString *>(tag));
+        result = equipment.Get()->FindByTag(*tag);
     }
     return result;
 }
 
 // From src/Game/0x006A2EA0_CCCreature_CountItemsByTag.cpp
 // FUNCTION: 0x006A2EA0
-int CCCreature::CountItemsByTag(void *tag)
+int CCCreature::CountItemsByTag(ECBase::ECString *tag)
 {
-    int a = inventory.Get()->CountByTag(*static_cast<const ECBase::ECString *>(tag));
-    int b = equipment.Get()->CountByTag(*static_cast<const ECBase::ECString *>(tag));
+    int a = inventory.Get()->CountByTag(*tag);
+    int b = equipment.Get()->CountByTag(*tag);
     return a + b;
 }
 
@@ -4199,7 +4199,7 @@ bool CCCreature::InStrikingReach(CCObject *target)
     {
         float reach = (float)(CCObject::PersonalSpaces((int *)this, (int *)target) + 1.2000000476837158);
         Math::Vector4f out;
-        target->GetStrikePoint(&out, (int)&position);
+        target->GetStrikePoint(&out, &position);
         out.v = _mm_sub_ps(position.v, out.v);
         float zero = 0.0f;
         float d = out.y * out.y + out.x * out.x + zero * zero;
@@ -4555,7 +4555,7 @@ unsigned short Gff4::Block::ReadUInt16(void *file, int offset)
 // From src/Game/0x006A4EA0_CCCreature_GetStrikePoint.cpp
 
 // FUNCTION: 0x006A4EA0
-Math::Vector4f *CCCreature::GetStrikePoint(Math::Vector4f *out, int from)
+Math::Vector4f *CCCreature::GetStrikePoint(Math::Vector4f *out, const Math::Vector4f *from)
 {
     MeleeRing *r;
     out->x = position.x;
@@ -4563,7 +4563,7 @@ Math::Vector4f *CCCreature::GetStrikePoint(Math::Vector4f *out, int from)
     out->z = position.z;
     // the slot's second argument is a pointer (InStrikingReach 0x006A3DC0 passes
     // a position); CCObject.h has it as int
-    r = meleeRings.NearestUsableRing((unsigned int *)from);
+    r = meleeRings.NearestUsableRing(from);
     if (r)
     {
         Math::Vector4f t;
@@ -5992,7 +5992,7 @@ bool CCCreature::IsWithinCombatApproachRange(unsigned int *outId, const Math::Ve
                 CCCreature *ct = target->GetCreature();
                 if (ct != 0)
                 {
-                    MeleeRing *ring = ct->meleeRings.NearestUsableRing((unsigned int *)&this->position);
+                    MeleeRing *ring = ct->meleeRings.NearestUsableRing(&this->position);
                     if (ring != 0)
                     {
                         diff.x = ring->centre.x;
@@ -6633,7 +6633,7 @@ void CCCreature::RemoveVisualEffects()
 
 // From src/Game/0x006A9480_CCCreature_UpdateMapIconPosition.cpp
 // FUNCTION: 0x006A9480
-void *CCCreature::UpdateMapIconPosition(float dt)
+float *CCCreature::UpdateMapIconPosition(float dt)
 {
     if (dt >= 0.0f)
     {
@@ -9915,13 +9915,13 @@ ECBase::ECDynArray<unsigned int> CCCreature::ForScript_GetPerceivedCreatureList(
 
 // From src/Game/0x006B3410_CCCreature_TakeItemsByTag.cpp
 // FUNCTION: 0x006B3410
-ItemMove CCCreature::TakeItemsByTag(void *tag, int n)
+ItemMove CCCreature::TakeItemsByTag(ECBase::ECString *tag, int n)
 {
-    ItemMove taken = (*inventory.GetValueAddress())->RemoveByTag(*static_cast<const ECBase::ECString *>(tag), n);
+    ItemMove taken = (*inventory.GetValueAddress())->RemoveByTag(*tag, n);
     if (taken.count < n)
     {
         ItemMove rest =
-            (*equipment.GetValueAddress())->RemoveByTag(*static_cast<const ECBase::ECString *>(tag), n - taken.count);
+            (*equipment.GetValueAddress())->RemoveByTag(*tag, n - taken.count);
         return rest;
     }
     return taken;
@@ -11939,12 +11939,12 @@ void CCCreature::SEffectsHolder_OnSyncEffectApplied(CGameEffect *effect)
 }
 
 // FUNCTION: 0x006B9330
-void CCCreature::SEffectsHolder_OnSyncEffectRemoved(void *effect)
+void CCCreature::SEffectsHolder_OnSyncEffectRemoved(CGameEffect *effect)
 {
-    CDataArrays *arrays = &static_cast<CGameEffect *>(effect)->engineParams;
+    CDataArrays *arrays = &effect->engineParams;
     if (arrays->GetFlag(1) == 1)
     {
-        unsigned int creatorId = static_cast<CGameEffect *>(effect)->creatorId;
+        unsigned int creatorId = effect->creatorId;
         CCCreature *c = g_clientExoApp->GetCreatureById(creatorId);
         ECBase::ECString name("");
         if (c != 0)

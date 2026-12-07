@@ -100,9 +100,9 @@ void BinkVideo::DestroyPlaneTextures(Graphics::GraphicsDriver *driver, Graphics:
 
 // From src/Video/0x004D6960_BinkVideo_CreatePlaneTextures.cpp
 // FUNCTION: 0x004D6960
-int BinkVideo::CreatePlaneTextures(Graphics::GraphicsDriver *device, unsigned char *frameBuffers)
+int BinkVideo::CreatePlaneTextures(Graphics::GraphicsDriver *device, void *frameBuffers)
 {
-    unsigned char *base = frameBuffers;
+    unsigned char *base = (unsigned char *)frameBuffers;
     frameBuffers = (void *)0;
     if (*(int *)(base + 0x20) > 0)
     {

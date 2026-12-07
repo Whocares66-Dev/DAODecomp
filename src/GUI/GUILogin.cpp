@@ -1096,7 +1096,7 @@ void GUI::GUILogin::SetTOSText(char *text)
 }
 
 // FUNCTION: 0x0061BD50
-GUIISOEntry::GUIISOEntry(ECBase::ECString *isoCode, ECBase::ECString *displayName) : name(ECBase::ECString()), m80(ECBase::ECString())
+GUIISOEntry::GUIISOEntry(const ECBase::ECString *isoCode, const ECBase::ECString *displayName) : name(ECBase::ECString()), m80(ECBase::ECString())
 {
     AddNamedMember(L"ISOCode", &name);
     AddNamedMember(L"Name", &m80);
@@ -1202,7 +1202,7 @@ void GUI::GUILogin::AddCountryEntry(const char *code, const char *name, bool sel
 void GUI::GUILogin::AddLanguageEntry(const ECBase::ECString &isoCode, unsigned int stringRef)
 {
     LocString text(stringRef);
-    GUIISOEntry *entry = new GUIISOEntry((void *)&isoCode, text.GetText());
+    GUIISOEntry *entry = new GUIISOEntry(&isoCode, text.GetText());
     ECBase::ECDynArray<GUIISOEntry *> *list = d2c4.GetValueAddress();
     list->push_back(entry);
     d2c4.NotifyObservers();

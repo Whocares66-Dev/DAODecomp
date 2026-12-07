@@ -81,8 +81,11 @@ int CScriptEvent::WriteToResGFF(CResGFF *r, unsigned int *structId)
     r->WriteFieldINT(structId, type, "EventType");
     r->WriteFieldDWORD(structId, creator, "Creator");
     r->WriteFieldDWORD(structId, target, "Target");
-    unsigned int local[3] = {0, 0, 0};
-    ((CDataArrays *)this)->WriteToSave(r, structId, local);
+    Gff4::BlockRef local;
+    local.block = 0;
+    local.blockOffset = 0;
+    local.offset = 0;
+    ((CDataArrays *)this)->WriteToSave(r, structId, &local);
     return 1;
 }
 
@@ -149,7 +152,7 @@ void CScriptEvent::WriteToSave(Gff4::BlockRef *handle)
 {
     Gff4::BlockRef *block = handle;
     Gff4::BlockRef names;
-    block->SetInt32(0x411e, &type);
+    block->SetInt32(0x411e, (unsigned int *)&type);
     block->SetUInt32(0x411f, &creator);
     block->SetUInt32(0x4120, &target);
     block->SetStringById(0x4122, &ownScript);

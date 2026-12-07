@@ -4,6 +4,7 @@
 #include "PCH/GraphicsPCH.h"
 #include "Graphics/MemoryFootprintTally.h"
 #include "IRoomLayout.h"
+#include "CRoom.h"
 #include "Math/Vector3f.h"
 #include "Graphics/GraphicsDriver.h"
 #include "Math/VectorUA4f.h"
@@ -710,21 +711,21 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNode::FindDescendant(c
 // FUNCTION: 0x0055E8E0
 Physics::ISimulatableNode *GraphicsStructures::ObjectNode::FindSimulatableNodeByName(const ECBase::ECString *name)
 {
-    char *node = FindNodeByName(name);
+    ObjectNode *node = FindNodeByName(name);
     if (node != 0)
     {
-        return node + 4;
+        return node;
     }
     return 0;
 }
 
 // FUNCTION: 0x0055E900
-void GraphicsStructures::ObjectNode::SetRoom(void *room)
+void GraphicsStructures::ObjectNode::SetRoom(CRoom *room)
 {
     int id = -1;
     if (room != 0)
     {
-        id = ((IRoomLayout *)room)->roomId;
+        id = room->roomId;
     }
     roomId = id;
     ObjectNode **begin;
@@ -744,7 +745,7 @@ void GraphicsStructures::ObjectNode::UpdateBindPose(void *parentMatrix)
     Math::Matrix4x4f local90;
     Math::Matrix4x4f local50;
     Math::Matrix4x4f::FromQuaternionTranslation(local90.m, &localRotation.x, &restTranslation.x);
-    Math::Matrix4x4f::Multiply(&local50, parentMatrix, &local90);
+    Math::Matrix4x4f::Multiply(&local50, (Math::Matrix4x4f *)parentMatrix, &local90);
     void *begin;
     void *end;
     children.GetRange((ObjectNode ***)&begin, (ObjectNode ***)&end);

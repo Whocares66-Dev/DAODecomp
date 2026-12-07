@@ -491,7 +491,7 @@ Graphics::TextureCubeMap *TexManager::CreateCubeTextureFromDDS(const DDSFileHead
             texture->LockFace(face, level, reinterpret_cast<unsigned>(&region.rect),
                               reinterpret_cast<unsigned>(&region.locked), 0);
 
-            unsigned char *dst = static_cast<unsigned char *>(region.locked.bits);
+            char *dst = region.locked.bits;
             if (format->id == 4)
             {
                 unsigned dstOffset = 0;
@@ -926,7 +926,7 @@ Graphics::TextureInternal *TexManager::MakeTexture(const DDSFileHeader *header, 
         (header->flags & 1) != 0)
     {
         const DDSFormat *formatInfo =
-            reinterpret_cast<const DDSFormat *>(DDS::GetFormatInfo(reinterpret_cast<const char *>(header) + 0x4C));
+            reinterpret_cast<const DDSFormat *>(DDS::GetFormatInfo(reinterpret_cast<const unsigned char *>(header) + 0x4C));
         if (formatInfo != 0)
         {
             if (DDS::IsCompressedFormatId(formatInfo->id) == true)

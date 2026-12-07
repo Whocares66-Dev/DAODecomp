@@ -22,7 +22,7 @@ void __cdecl LogPrintf(const wchar_t *fmt, ...);
 
 } // namespace ECPrivate
 
-static inline char *PoolAlignAddress(void *p, unsigned int shift)
+static inline void *PoolAlignAddress(void *p, unsigned int shift)
 {
     __int64 mask = static_cast<int>((1 << shift) - 1);
     unsigned int address = reinterpret_cast<unsigned int>(p);
@@ -30,9 +30,9 @@ static inline char *PoolAlignAddress(void *p, unsigned int shift)
     return reinterpret_cast<void *>((address + alignmentMask) & ~alignmentMask);
 }
 
-static inline ECPrivate::Block *BlockAtAddress(ECPrivate::Block * address)
+static inline ECPrivate::Block *BlockAtAddress(unsigned int address)
 {
-    return address;
+    return reinterpret_cast<ECPrivate::Block *>(address);
 }
 
 // FUNCTION: 0x004B93D0
@@ -935,7 +935,7 @@ char *ECPrivate::Pool::Allocate(unsigned int size, unsigned int tagB, unsigned i
         Block *aligned = AlignBlock(block, alignShift);
         Block::Footer *footer = GetFooter(aligned);
         footer->tag = size;
-        return PoolAlignAddress(aligned + 1, alignShift);
+        return static_cast<char *>(PoolAlignAddress(aligned + 1, alignShift));
     }
     return 0;
 }

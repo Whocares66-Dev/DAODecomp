@@ -41,7 +41,7 @@ class CCItem : public CCObject, public CItem
 
     // overrides of CCObject's slots (CCItem's table 0x00B1C61C)
     virtual void SaveToStruct(Gff4::BlockRef *saveBlock); // slot 21, 0x00754020
-    virtual unsigned char LoadPlacementFromStruct(void *gff4Struct,
+    virtual unsigned char LoadPlacementFromStruct(Gff4::StructReader *gff4Struct,
                                                   int b); // slot 22, 0x007545F0
     virtual int ReadFields(CResGFF *gff, unsigned int *gffStruct,
                            unsigned int flags);   // slot 23, 0x007572D0
@@ -70,7 +70,7 @@ class CCItem : public CCObject, public CItem
     // own slots
     virtual int LoadTemplate(const ResRef *resref, bool flag,
                              ECBase::ECString *tagInfo);            // slot 112, 0x00755820
-    virtual int LoadModel(void *modelName, int unused); // slot 113, 0x007539B0
+    virtual int LoadModel(ECBase::ECString *modelName, int unused); // slot 113, 0x007539B0
     virtual void ReleaseAnimation();                    // slot 114, 0x00752B80
     virtual void SetStackSize(int size);                // slot 115, 0x00752BA0
     virtual int ReadEntryFields(CResGFF *gff,

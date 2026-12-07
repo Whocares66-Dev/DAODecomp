@@ -12,7 +12,7 @@ class Template;
 namespace Gff4 { class BlockRef; }
 class CreaturePropertySimple;
 class CreatureProperties;
-class RowTable;
+class C2DASource;
 
 namespace ECBase
 {
@@ -46,7 +46,7 @@ class CreatureProperty
     virtual void ClearModified();
     static CreatureProperty *Create(ECBase::ECString *, ECBase::ECString *, std::vector<CreatureProperty *> *, CreatureProperties *,
                                     int);
-    CreatureProperty(CreaturePropertySimple *source);
+    CreatureProperty(CreatureProperty *source);
     // inline in the constructors of the subclasses (CreaturePropertySimple
     // 0x0079C660): the limits and the name zeroed
     __forceinline CreatureProperty()
@@ -58,7 +58,7 @@ class CreatureProperty
         memset(name, 0, 20);
     }
     void SetLimits(float maximum, float minimum);
-    void SetLimitsFromRow(RowTable *table, unsigned int row);
+    void SetLimitsFromRow(C2DASource *table, unsigned int row);
     static void DefineSaveStruct(Gff4::Template *templ, void *registry);
     wchar_t name[20];       // +0x4
     float minimum;          // +0x2C

@@ -335,7 +335,8 @@ __declspec(noinline) void CBWCBlowFish::StoreBlock(Block *block, unsigned char *
 }
 
 // FUNCTION: 0x004F2150
-int CBWCBlowFish::Encrypt(void *src, unsigned int length, void *dest, unsigned int *outLength, unsigned char *status)
+int CBWCBlowFish::Encrypt(unsigned char *src, unsigned int length, unsigned char *dest, unsigned int *outLength,
+                          unsigned char *status)
 {
     if ((length & 7) == 0)
     {
@@ -347,12 +348,12 @@ int CBWCBlowFish::Encrypt(void *src, unsigned int length, void *dest, unsigned i
             n = length >> 3;
             do
             {
-                LoadBlock((unsigned char *)src, &block);
+                LoadBlock(src, &block);
                 EncryptBlock(&block);
-                dest = (char *)dest + 8;
-                StoreBlock(&block, (unsigned char *)dest);
+                dest = dest + 8;
+                StoreBlock(&block, dest);
                 *outLength = *outLength + 8;
-                src = (char *)src + 8;
+                src = src + 8;
                 n = n - 1;
             } while (n != 0);
         }
@@ -390,7 +391,8 @@ int CBWCBlowFish::EncryptInPlace(unsigned char *data, unsigned int length, unsig
 }
 
 // FUNCTION: 0x004F2280
-int CBWCBlowFish::Decrypt(void *src, unsigned int length, void *dest, unsigned int *outLength, unsigned char *status)
+int CBWCBlowFish::Decrypt(unsigned char *src, unsigned int length, unsigned char *dest, unsigned int *outLength,
+                          unsigned char *status)
 {
     if ((length & 7) == 0)
     {
@@ -402,12 +404,12 @@ int CBWCBlowFish::Decrypt(void *src, unsigned int length, void *dest, unsigned i
             n = length >> 3;
             do
             {
-                LoadBlock((unsigned char *)src, &block);
+                LoadBlock(src, &block);
                 DecryptBlock(&block);
-                dest = (char *)dest + 8;
-                StoreBlock(&block, (unsigned char *)dest);
+                dest = dest + 8;
+                StoreBlock(&block, dest);
                 *outLength = *outLength + 8;
-                src = (char *)src + 8;
+                src = src + 8;
                 n = n - 1;
             } while (n != 0);
         }

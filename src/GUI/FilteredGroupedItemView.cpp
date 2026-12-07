@@ -227,8 +227,8 @@ template ECBase::ECDynArray<ItemViewEntry>::ECDynArray(unsigned int);
 template void ECBase::ECDynArray<FilteredGroupedItemView::Entry>::Clear(bool);
 
 // FUNCTION: 0x007FAEB0
-FilteredGroupedItemView::FilteredGroupedItemView(void *itemSource)
-    : itemSource(static_cast<ItemLocation *>(itemSource)), activeFilter(0), entries(0), creatureId(0xffffffff)
+FilteredGroupedItemView::FilteredGroupedItemView(ItemLocation *itemSource)
+    : itemSource(itemSource), activeFilter(0), entries(0), creatureId(0xffffffff)
 {
     filters.entries.insert(FilterEntries::value_type(0, new ItemFilterAll()));
     filters.entries.insert(FilterEntries::value_type(1, new ItemFilterWeapons()));

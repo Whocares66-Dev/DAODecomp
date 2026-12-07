@@ -72,7 +72,7 @@ CpuFeatures::CpuFeatures() throw()
 }
 
 // FUNCTION: 0x004D2610
-unsigned char *CpuFeatures::Get()
+CpuFeatures *CpuFeatures::Get()
 {
     static CpuFeatures s_instance;
     return &s_instance;

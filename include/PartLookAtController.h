@@ -4,7 +4,6 @@
 // matched files), 1 virtual slots own, 0 overrides.
 #include "Quaternion.h"
 #include <stddef.h>
-#include "LookAt.h"
 class AnimBase;
 
 class PartLookAtController
@@ -14,7 +13,7 @@ class PartLookAtController
     {
     } // new slot 0, 0x0069FCA0
     float NormalizedToClipTime(float u);                  // 0x007F53C0
-    PartLookAtController(LookAt::PartConfig *s, AnimBase *owner);           // 0x007F5BC0
+    PartLookAtController(void *s, void *owner);           // 0x007F5BC0
     void StartClips();                                    // 0x007F5A20
     void Update(float dt, Quaternion q, bool forceApply); // 0x007F53E0
 
@@ -23,7 +22,7 @@ class PartLookAtController
     // Typed void* because LookAt (include/LookAt.h) holds three of these by value
     // and so must be complete first, while its nested LookAt::PartConfig cannot
     // be named before LookAt is defined; readers cast to LookAt::PartConfig*.
-    LookAt::PartConfig *settings;
+    void *settings;
     float speedMultiplier; // +0x8 LookAt::SetTurnSpeedMultiplier 0x006C9F17 (fst
                            // [ecx+0x18], part+0x8); the constructor stores 1.0
                            // (0x007F5C03)

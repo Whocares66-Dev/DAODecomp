@@ -33,7 +33,7 @@ bool AnimBaseVFX::LoadModel(ECBase::ECString *modelName, unsigned int a2, unsign
     {
         if (crustTarget != 0)
         {
-            result = modelLods->LoadCrustModel(reinterpret_cast<int>(modelName), reinterpret_cast<int>(modelName), a2,
+            result = modelLods->LoadCrustModel(modelName, modelName, a2,
                                                a3, zero, crustTarget);
         }
     }

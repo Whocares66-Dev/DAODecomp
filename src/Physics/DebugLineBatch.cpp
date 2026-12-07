@@ -81,7 +81,7 @@ void Physics::DebugLineBatch::GrowBuffer(unsigned int count)
     if (count > usedLines)
     {
         unsigned int bytes = (unsigned int)((float)(vertexStride * count * 2) * 1.4140000343322754);
-        char *dst = ::operator new(bytes);
+        char *dst = static_cast<char *>(::operator new(bytes));
         if (usedLines > 0)
             memcpy(dst, cpuBuffer, vertexStride * usedLines * 2);
         ::operator delete(cpuBuffer);
@@ -111,7 +111,7 @@ Physics::DebugLineBatch::DebugLineBatch(Graphics::GraphicsDriver *driver) : mute
     FillVertexElements(elems);
     vertexStride = GraphicsStructures::GetVertexStride(elems);
     bufferBytes = vertexStride * 5000;
-    cpuBuffer = ::operator new(bufferBytes);
+    cpuBuffer = static_cast<char *>(::operator new(bufferBytes));
     vertexBuffer = driver->CreateVertexStream(0, bufferBytes, 3, 1, false, false);
     ECBase::ECDynArray<Renderer::VertexStreamEntry> vec(0);
     ((Renderer::VertexStreamList *)this)->AddStream((unsigned int)vertexBuffer, vertexStride, &vec);

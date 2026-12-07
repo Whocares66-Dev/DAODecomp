@@ -216,7 +216,7 @@ void *CloseStoreMessage::Create()
 
 // From src/Messaging/0x007EB0C0_BuyItemMessage_GetType.cpp
 // FUNCTION: 0x007EB0C0
-void *BuyItemMessage::GetType() const
+Messages::ClassInfo *BuyItemMessage::GetType() const
 {
     if ((BuyItemMessage::GetType::s_guard & 1) == 0)
     {
@@ -254,7 +254,7 @@ void *BuyItemMessage::GetName()
 
 // From src/Messaging/0x007EB200_SellItemMessage_GetType.cpp
 // FUNCTION: 0x007EB200
-void *SellItemMessage::GetType() const
+Messages::ClassInfo *SellItemMessage::GetType() const
 {
     if ((GetType::s_guard & 1) == 0)
     {
@@ -324,9 +324,9 @@ int Store::LoadTemplate(const ResRef *resref, bool skipItems, int unused)
 }
 
 // FUNCTION: 0x007EB4E0
-void *Store::FindItemByTag(void *tag)
+CCItem *Store::FindItemByTag(ECBase::ECString *tag)
 {
-    return inventory.Get()->FindByTag(*(const ECBase::ECString *)tag);
+    return inventory.Get()->FindByTag(*tag);
 }
 
 // FUNCTION: 0x007EB500

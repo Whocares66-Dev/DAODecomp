@@ -108,7 +108,7 @@ bool ECPrivate::BlockPool::FormatArena()
     if (Pool::FormatArena())
     {
         subPoolCount = arenaSize / granule;
-        subPools = static_cast<Pool *>(Pool::Allocate(subPoolCount * sizeof(Pool), 4, 6, -1));
+        subPools = (Pool *)(Pool::Allocate(subPoolCount * sizeof(Pool), 4, 6, -1));
         if (subPools != 0)
         {
             for (int i = 0; i < subPoolCount; ++i)
@@ -122,7 +122,7 @@ bool ECPrivate::BlockPool::FormatArena()
 }
 
 // FUNCTION: 0x004BB9A0
-void *ECPrivate::BlockPool::Allocate(unsigned int size, unsigned int tagB, unsigned int tagA, int alignShift)
+char *ECPrivate::BlockPool::Allocate(unsigned int size, unsigned int tagB, unsigned int tagA, int alignShift)
 {
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);

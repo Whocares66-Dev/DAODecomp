@@ -353,7 +353,7 @@ float MovementController::StopClipTravelLeft()
 }
 
 // FUNCTION: 0x00A63770
-void *MovementController::DirectionToTarget(Vector3 *out, MovementUpdate *input)
+void *MovementController::DirectionToTarget(void *out, MovementUpdate *input)
 {
     Math::Vector4f t;
     t.x = moveTargetPoint.x;
@@ -365,7 +365,7 @@ void *MovementController::DirectionToTarget(Vector3 *out, MovementUpdate *input)
     {
         if (aimAtStrikePoint)
         {
-            Math::Vector4f *p = obj->GetStrikePoint(&t, (int)input);
+            Math::Vector4f *p = obj->GetStrikePoint(&t, &input->position);
             v = *(__m128 *)p;
         }
         else
@@ -378,7 +378,7 @@ void *MovementController::DirectionToTarget(Vector3 *out, MovementUpdate *input)
         v = *(__m128 *)&t;
     }
     *(__m128 *)&t = _mm_sub_ps(v, *(__m128 *)&input->position);
-    Vector3::Normalized(out, (const Vector3 *)&t);
+    Vector3::Normalized((Vector3 *)out, (const Vector3 *)&t);
     return out;
 }
 
@@ -729,7 +729,7 @@ bool MovementController::AdvanceAlongPath(CCArea *, float step, Vec *position, V
             if (distance > 0.0f)
             {
                 Vec *displacement = (Vec *)Vector3::Scale3(
-                    &delta, (float *)Vector3::Normalized(&result, &delta), travelDistance);
+                    &delta.x, (float *)Vector3::Normalized(&result, &delta), travelDistance);
                 currentPosition.v = _mm_add_ps(displacement->v, currentPosition.v);
                 if (distance < 0.5f && path->NextWaypoint() < count - 1)
                 {

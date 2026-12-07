@@ -752,7 +752,7 @@ bool CCPlaceable::HandleMessage(const ::DisplayFloatyMessage &msg_)
 
 // From src/Messaging/0x0074BE60_InventoryClosedMessage_GetType.cpp
 // FUNCTION: 0x0074BE60
-void *InventoryClosedMessage::GetType() const
+Messages::ClassInfo *InventoryClosedMessage::GetType() const
 {
     if ((InventoryClosedMessage::GetType::s_guard & 1) == 0)
     {
@@ -826,7 +826,7 @@ static __forceinline unsigned int ImpactMaterialCrc(ECBase::ECString &material)
 }
 
 // FUNCTION: 0x0074C110
-void CCPlaceable::PlayImpactSound(int weaponMaterial, int eventId)
+void CCPlaceable::PlayImpactSound(int weaponMaterial, Math::Vector4f *position)
 {
     ECBase::ECString w80;
     unsigned short app = appearance;
@@ -837,7 +837,7 @@ void CCPlaceable::PlayImpactSound(int weaponMaterial, int eventId)
         unsigned int crc = ImpactMaterialCrc(w48);
         if (g_rules->GetString(0x5d, app, crc, &w64))
         {
-            SoundManager::Get()->PlayOneShot(&w64, (void *)eventId, false, 0);
+            SoundManager::Get()->PlayOneShot(&w64, position, false, 0);
         }
     }
 }
@@ -1126,9 +1126,9 @@ void CCPlaceable::UpdateTurn(float dt)
 }
 
 // FUNCTION: 0x0074CFA0
-void *CCPlaceable::FindItemByTag(void *tag)
+CCItem *CCPlaceable::FindItemByTag(ECBase::ECString *tag)
 {
-    return inventory.Get()->FindByTag(*static_cast<const ECBase::ECString *>(tag));
+    return inventory.Get()->FindByTag(*tag);
 }
 
 // FUNCTION: 0x0074CFC0
@@ -1288,7 +1288,7 @@ inline void *SmartData::Attribute<ItemRepository *, SmartData::IndexedPointerMem
 }
 
 // FUNCTION: 0x0074D580
-Math::Vector4f *CCPlaceable::GetStrikePoint(Math::Vector4f *out, int unused)
+Math::Vector4f *CCPlaceable::GetStrikePoint(Math::Vector4f *out, const Math::Vector4f *unused)
 {
     out->x = position.x;
     out->y = position.y;
@@ -2684,7 +2684,7 @@ short CCObject::GetAction(unsigned int)
     return 0;
 }
 
-void CCObject::PlayImpactSound(int, int)
+void CCObject::PlayImpactSound(int, Math::Vector4f *)
 {
 }
 

@@ -12,10 +12,10 @@ extern NullAttribute g_nullAttribute;
 extern ECBase::ECString g_emptyString;
 
 // FUNCTION: 0x005C7D60
-SmartData::MemberIterator::MemberIterator(SmartData::IAttribute *owner)
+SmartData::MemberIterator::MemberIterator(void *owner)
 {
     this->owner = owner;
-    current = owner ? (MemberIteratorNode *)owner->CreateMemberIterator() : 0;
+    current = owner ? (MemberIteratorNode *)((SmartData::IAttribute *)owner)->CreateMemberIterator() : 0;
 }
 
 // FUNCTION: 0x005C7D90
@@ -50,11 +50,11 @@ unsigned int SmartData::MemberIterator::GetKey()
 }
 
 // FUNCTION: 0x005C7E10
-SmartData::IAttribute *SmartData::MemberIterator::GetValue()
+void *SmartData::MemberIterator::GetValue()
 {
     if (current != 0)
     {
-        SmartData::IAttribute *v = current->GetValue();
+        void *v = current->GetValue();
         if (v != 0)
         {
             return v;

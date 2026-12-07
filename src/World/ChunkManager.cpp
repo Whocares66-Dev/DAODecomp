@@ -279,7 +279,7 @@ void EC::ChunkManager::UpdateRoomState(IRoomLayout *room, ChunkViewer **, int)
     int state = 1;
     if (listener4E4 != 0)
     {
-        listener4E4->Decide(reinterpret_cast<Layout *>(this), 0, reinterpret_cast<Chunk *>(room), &state);
+        listener4E4->Decide(reinterpret_cast<Layout *>(this), 0, room, &state);
     }
     room->SetState(state, this, 0);
 }
@@ -1044,7 +1044,7 @@ void EC::ChunkManager::Update()
             IRoomLayout *room = roomList[i];
             if (room && room->loadState != 3)
             {
-                f508->Decide(reinterpret_cast<Layout *>(this), 0, reinterpret_cast<Chunk *>(room), &state);
+                f508->Decide(reinterpret_cast<Layout *>(this), 0, room, &state);
                 room->SetState(state, this, 0);
             }
         }

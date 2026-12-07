@@ -20,7 +20,7 @@
 // FUNCTION: 0x004D4580
 void *Vector3::CopyXYZ(const void *src)
 {
-    const float *s = src;
+    const float *s = (const float *)src;
     x = s[0];
     y = s[1];
     z = s[2];
@@ -137,9 +137,9 @@ Math::Vector4f *__cdecl Math::Vector4f::SubHomogeneous(Vector4f *out, const Vect
 void *Vector3::DivideScalar(void *out, void *v, float s)
 {
     s = 1.0f / s;
-    out[0] = v[0] * s;
-    out[1] = v[1] * s;
-    out[2] = v[2] * s;
+    ((float *)out)[0] = ((float *)v)[0] * s;
+    ((float *)out)[1] = ((float *)v)[1] * s;
+    ((float *)out)[2] = ((float *)v)[2] * s;
     return out;
 }
 
@@ -171,14 +171,14 @@ int __cdecl Math::VectorUA4f::EqualsHomogeneous(void *a, void *b)
 {
     __declspec(align(16)) Vector4f v1;
     __declspec(align(16)) Vector4f v0;
-    v0.x = a[0];
-    v0.y = a[1];
-    v0.z = a[2];
-    v0.w = a[3];
-    v1.x = b[0];
-    v1.y = b[1];
-    v1.z = b[2];
-    v1.w = b[3];
+    v0.x = ((float *)a)[0];
+    v0.y = ((float *)a)[1];
+    v0.z = ((float *)a)[2];
+    v0.w = ((float *)a)[3];
+    v1.x = ((float *)b)[0];
+    v1.y = ((float *)b)[1];
+    v1.z = ((float *)b)[2];
+    v1.w = ((float *)b)[3];
     v0.NormalizeW();
     v1.NormalizeW();
     if (v0.x == v1.x && v0.y == v1.y && v0.z == v1.z && v0.w == v1.w)
@@ -274,8 +274,8 @@ Vector3f __cdecl Vector3::ToSpherical(const Math::Vector4f *v)
 // FUNCTION: 0x004D4B80
 float __cdecl Vector3::AngleBetweenUnit(void *a, void *b)
 {
-    Vector3 *va = a;
-    Vector3 *vb = b;
+    Vector3 *va = (Vector3 *)a;
+    Vector3 *vb = (Vector3 *)b;
     float dot = va->y * vb->y + va->x * vb->x + va->z * vb->z;
     float ad = fabsf(dot);
     if (ad >= 1.0f)
@@ -295,8 +295,8 @@ float Vector3::AngleBetweenUnitDegrees(void *a, void *b)
 // FUNCTION: 0x004D4C20
 float __cdecl Vector3::AngleBetweenRadians(const void *a, const void *b)
 {
-    __declspec(align(16)) Vector3 va(a[0], a[1], 0.0f);
-    __declspec(align(16)) Vector3 vb(b[0], b[1], 0.0f);
+    __declspec(align(16)) Vector3 va(((const float *)a)[0], ((const float *)a)[1], 0.0f);
+    __declspec(align(16)) Vector3 vb(((const float *)b)[0], ((const float *)b)[1], 0.0f);
     __declspec(align(16)) Vector3 normalizedB;
     // VC8 passes the result buffer as the first argument and returns its address.
     typedef Vector3 (*NormalizeByValue)(const Vector3 &);

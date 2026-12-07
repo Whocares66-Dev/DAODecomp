@@ -27,7 +27,7 @@ typedef char FrameBuffers_size[sizeof(FrameBuffers) == 0x98 ? 1 : -1];
 void DestroyPlaneTextures(Graphics::GraphicsDriver *driver,
                           Graphics::Texture2D **frameBuffers); // 0x004D68D0
 int CreatePlaneTextures(Graphics::GraphicsDriver *device,
-                        unsigned char *frameBuffers);              // 0x004D6960
+                        void *frameBuffers);              // 0x004D6960
 void LockPlaneTextures(void *bink);                       // 0x004D6A50
 void UnlockPlaneTextures(void *frameBuffers, void *bink); // 0x004D6BD0
 void DrawFrame(Graphics::GraphicsDriver *dev, void *frame, int b, int c, float f1, float f2, float f3, float f4,

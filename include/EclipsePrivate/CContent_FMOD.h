@@ -33,7 +33,6 @@ struct PropArgs
 };
 
 #include "EclipsePrivate/CContent.h"
-namespace FMOD { class EventParameter; }
 
 namespace EclipsePrivate
 {
@@ -70,18 +69,18 @@ class CContent_FMOD : public EclipsePrivate::CContent
     virtual void Set3DOrientation(const float *forward);             // override slot 26, matched, 0x005BF660
     virtual void Set3DVelocity(const float *v);                      // override slot 27, matched, 0x005BF740
     virtual bool SetCustomRolloffMaxDistance(float maxDistance);     // override slot 28, matched, 0x005C0790
-    virtual bool GetParameterInfoByIndex(ECBase::ECString * index, ParamInfo *out); // override slot 29, matched, 0x005BF7A0
+    virtual bool GetParameterInfoByIndex(int index, ParamInfo *out); // override slot 29, matched, 0x005BF7A0
     virtual bool SetParameterByIndex(int index, const void *param);  // override slot 30, matched, 0x005BF820
-    virtual bool SetParameter(ECBase::ECString *name, float value,
+    virtual bool SetParameter(void *name, float value,
                               bool seek);      // override slot 31, matched, 0x005C3530
-    virtual ECBase::ECString * GetParameterIndex(ECBase::ECString *name); // override slot 32, matched, 0x005C35B0
+    virtual int GetParameterIndex(void *name); // override slot 32, matched, 0x005C35B0
     virtual bool GetProperty(ECBase::ECString *name,
                              void *value);                          // override slot 33, matched, 0x005C1EB0
     virtual bool ApplyReverbInstance();                             // override slot 34, 0x005C1B40
     virtual void SetReverbPresetName(const ECBase::ECString &name); // override slot 35, matched, 0x005BEFE0
     virtual bool GetEventProperties(int *out,
                                     bool flag);                    // override slot 36, matched, 0x005BE8E0
-    virtual bool GetGroupName(ECBase::ECString *outName);                      // override slot 38, matched, 0x005BF890
+    virtual bool GetGroupName(void *outName);                      // override slot 38, matched, 0x005BF890
     virtual void GetCategoryName(ECBase::ECString &outName) const; // override slot 39, matched, 0x005BF0F0
     virtual bool ApplyVolumeAndPitch();                            // override slot 40, matched, 0x005C3D10
     virtual void SetSoundDefIndex(int index,
@@ -96,7 +95,7 @@ class CContent_FMOD : public EclipsePrivate::CContent
     void RemoveCallbackAndStop();
     bool HasEvent(bool anyState);
     bool GetEventFromSystem(int param_1);
-    FMOD::EventParameter *GetParameter(ECBase::ECString *param);
+    void *GetParameter(void *param);
     ECBase::ECString reverbPresetName; // +0x70
     ECBase::ECString categoryName;     // +0x8C
     FMOD::Event *event;                // +0xA8
