@@ -24,7 +24,7 @@ class SEffectsHolder : public EffectsHolder
     virtual void SEffectsHolder_SetControllerInteractionCount(unsigned char count); // new slot 14
     virtual int CreateVisualForEffect(void *effect); /* new slot 15, not yet matched, named
                                                         after CCArea::CreateVisualForEffect */
-    virtual int CreateVisual(int a0, int a1, int a2, int a3,
+    virtual int CreateVisual(VisualEffectParams *a0, int a1, int a2, int a3,
                              int a4);                      // new slot 16, matched, 0x00689AA0
     virtual void RemoveVfx(int handle, int immediate);     /* new slot 17, not yet matched, named
                                                               after CCObject::RemoveVfx */

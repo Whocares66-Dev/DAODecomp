@@ -230,7 +230,7 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     // 0x006898D0, slot 15 0x0067AB40, slot 16 0x0067C070, slot 17 0x00695360)
     unsigned char GetObjectType(); // 0x006898D0
     int CreateVisualForEffect(void *effect);
-    int CreateVisual(int a0, int a1, int a2, int a3, int a4);
+    int CreateVisual(VisualEffectParams *a0, int a1, int a2, int a3, int a4);
     virtual void RemoveVfx(int handle, int immediate); // 0x00695360
     TeamMap *GetTeamMapForType(int object_type);       // 0x006863C0
     void HandleEvent(int type, int a2, void *p, int a4,

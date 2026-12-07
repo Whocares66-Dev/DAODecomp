@@ -1434,7 +1434,7 @@ int CCArea::CreateVisualForEffect(void *effect)
     CGameEffect *obj = (CGameEffect *)effect;
     GetVisualParams(obj, &p, (int *)&effect);
     int h = obj->vfxHandle;
-    return CreateVisual((int)&p, h, (int)effect, (int)obj->GetVector(0), (int)obj->GetVector(1));
+    return CreateVisual(&p, h, (int)effect, (int)obj->GetVector(0), (int)obj->GetVector(1));
 }
 
 struct ReadStoreRefs
@@ -2075,13 +2075,13 @@ EventListener *CCArea::FindEventListener(unsigned int eventId)
 }
 
 // FUNCTION: 0x0067C070
-int CCArea::CreateVisual(int request, int a, int b, int c, int d)
+int CCArea::CreateVisual(VisualEffectParams *request, int a, int b, int c, int d)
 {
     if (!g_clientExoApp->GetModule())
         return -1;
 
-    ((int *)request)[1] = CGameObject_data.Get();
-    return VfxManager::Get()->Place(reinterpret_cast<VisualEffectParams *>(request), a, b,
+    request->owner = CGameObject_data.Get();
+    return VfxManager::Get()->Place(request, a, b,
                                     reinterpret_cast<const Math::Vector4f *>(c),
                                     reinterpret_cast<const Math::Vector4f *>(d), 0);
 }
@@ -6020,7 +6020,7 @@ inline EffectList *CCArea::GetEffectList()
 }
 
 // FUNCTION: 0x00689AA0
-inline int SEffectsHolder::CreateVisual(int a0, int a1, int a2, int a3, int a4)
+inline int SEffectsHolder::CreateVisual(VisualEffectParams *a0, int a1, int a2, int a3, int a4)
 {
     return -1;
 }

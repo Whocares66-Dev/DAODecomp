@@ -618,7 +618,7 @@ void EffectsManager::StartEffectVisual(SEffectsHolder *holder, CGameEffect *effe
         int out;
         holder->GetVisualParams(effect, &lp, &out);
         int h = effect->vfxHandle;
-        effect->vfxHandle = holder->CreateVisual((int)&lp, h, out, flag, 0);
+        effect->vfxHandle = holder->CreateVisual(&lp, h, out, flag, 0);
         SelectTopEffectVisual(holder, effect, true);
         return;
     }

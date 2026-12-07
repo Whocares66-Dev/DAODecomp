@@ -1248,7 +1248,7 @@ int CCObject::CreateVisualForEffect(void *effect)
     // (+0x70) pointer it was called with, with no null test
     GetVisualParams(e, &p, &out);
     int h = e->vfxHandle;
-    return CreateVisual((int)&p, h, out, 0, 0);
+    return CreateVisual(&p, h, out, 0, 0);
 }
 
 // From src/Game/0x00695F20_CCObject_QueueExecuteEffect.cpp
@@ -2014,14 +2014,14 @@ void CCObject::QueueEffectAnimation(CGameEffect *effect)
 
 // From src/Game/0x00697830_CCObject_CreateVisual.cpp
 // FUNCTION: 0x00697830
-int CCObject::CreateVisual(int a0, int a1, int a2, int a3, int a4)
+int CCObject::CreateVisual(VisualEffectParams *a0, int a1, int a2, int a3, int a4)
 {
     int result = a1;
     CCArea *area = GetArea();
     bool ok = HasAnimationModel() || AsItem() != 0;
     if (area != 0 && area->loadingFromSave == 0 && ok)
     {
-        VisualEffectParams *params = (VisualEffectParams *)a0;
+        VisualEffectParams *params = a0;
         params->owner = CGameObject_data.Get();
         result = VfxManager::Get()->Place(params, a1, a2, 0, 0, 0);
     }

@@ -73,7 +73,7 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     virtual void PlayAnimation(unsigned int animId);          // 0x00699F30
     virtual int CreateVisualForEffect(void *effect);          // slot 15, 0x00695E70 (renamed by addr-lib from
                                                               // StartEffectVfx, 2026-11-24)
-    virtual int CreateVisual(int a0, int a1, int a2, int a3,
+    virtual int CreateVisual(VisualEffectParams *a0, int a1, int a2, int a3,
                              int a4); // 0x00697830
     virtual void RemoveVfx(int handle,
                            int immediate);                 // slot 17, 0x00695360 (table 0x00B0ED8C)
