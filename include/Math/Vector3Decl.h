@@ -78,26 +78,26 @@ struct Vector3
     static float Magnitude(const Vector3 &v); // 0x00451990
     static Vector3 *Cross(Vector3 *out, const Vector3 *a,
                           const Vector3 *b);                 // 0x00451AF0 (plain ret; returns out in eax)
-    void *FromHomogeneous(float *v);                          // 0x004CB4D0
+    void *FromHomogeneous(void *v);                          // 0x004CB4D0
     void *FromVector4Homogeneous(void *v);                   // 0x004D45A0
     static void *DivideScalar(void *out, void *v, float s);  // 0x004D47E0
-    static void *Scale3(float *out, const float *v, float s); // 0x008D8B00
+    static void *Scale3(void *out, const float *v, float s); // 0x008D8B00
     // The same, return-by-value ABI, its result a 16-aligned vector read with movaps
     // (CCCreature::UpdateTerrainTilt 0x006A7520: the result temporaries share the
     // slots of dead locals, which an explicit out cannot reproduce)
     static Math::Vector4f __cdecl Scale3(const float *v, float s);    // 0x008D8B00
     static Math::Vector4f __cdecl Scale3(const Vector3f &v, float s); // 0x008D8B00
     static float __cdecl Dot3(const float *a, const float *b);        // 0x008D8B60
-    static Math::Vector4f *FromSpherical(Math::Vector4f *out, float r, float a, float b); // 0x004D4990
-    static void *FromSphericalVector(Math::Vector4f *out, void *v);             // 0x004D4A10
+    static void *FromSpherical(void *out, float r, float a, float b); // 0x004D4990
+    static void *FromSphericalVector(void *out, void *v);             // 0x004D4A10
     static Vector3f __cdecl ToSpherical(const Math::Vector4f *v);     // 0x004D4A40
-    static float __cdecl AngleBetweenUnit(Vector3 *a, Vector3 *b);          // 0x004D4B80
-    static float AngleBetweenUnitDegrees(Vector3 *a, Vector3 *b);           // 0x004D4BF0
-    static float __cdecl AngleBetweenRadians(const float *a,
-                                             const float *b);       // 0x004D4C20
+    static float __cdecl AngleBetweenUnit(void *a, void *b);          // 0x004D4B80
+    static float AngleBetweenUnitDegrees(void *a, void *b);           // 0x004D4BF0
+    static float __cdecl AngleBetweenRadians(const void *a,
+                                             const void *b);       // 0x004D4C20
     static float AngleBetween(const Vector3 *a, const Vector3 *b); // 0x004D4C90
-    static float SignedAngleBetweenRadians(Vector3 *a, Vector3 *b);      // 0x004D4CC0
-    static float SignedAngleBetween(Vector3 *a, Vector3 *b);             // 0x004D4D10
+    static float SignedAngleBetweenRadians(void *a, void *b);      // 0x004D4CC0
+    static float SignedAngleBetween(void *a, void *b);             // 0x004D4D10
     static bool NotEquals(const Vector3 *a, const Vector3 *b);     // 0x004D4EF0
     static float LengthSquared2D(float *vec);                      // 0x004EADB0
     static float *FromAngle(float *out,
@@ -107,7 +107,7 @@ struct Vector3
     static float *Lerp(float *out, float *a, float *b, float t); // 0x005B0DB0
     static float Length2D(float *v);                             // 0x00679FB0
     bool IsZeroXYZ() const;                                      // 0x0062EA50
-    bool NotEquals3(Vector3 *other);                                // 0x00764500
+    bool NotEquals3(void *other);                                // 0x00764500
 
     // Inline helpers some callers use to order their stores (no out-of-line copy
     // in the exe):

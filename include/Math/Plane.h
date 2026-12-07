@@ -23,7 +23,7 @@ class Plane
                           bool clamp) const; // 0x004D4300
     void SetFromPointNormal(const ::Vector3 *point,
                             const ::Vector3 *src); // 0x004D4450
-    void SetFromNormalDistance(const float *normal, float d,
+    void SetFromNormalDistance(const void *normal, float d,
                                bool normalise); // 0x004D44A0
 
     Vector4f normal; // +0x10: x, y, z the normal, w the distance

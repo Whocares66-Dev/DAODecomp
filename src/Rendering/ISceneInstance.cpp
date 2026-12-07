@@ -822,9 +822,9 @@ void Graphics::ISceneInstance::UpdatePhysics()
 // From
 // src/Core/0x00538820_Math_CollisionOutputParameter_CollisionOutputParameter.cpp
 // FUNCTION: 0x00538820
-Math::CollisionOutputParameter::CollisionOutputParameter(Math::CollisionOutputParameter *src)
+Math::CollisionOutputParameter::CollisionOutputParameter(void *src)
 {
-    Math::CollisionOutputParameter *s = src;
+    Math::CollisionOutputParameter *s = (Math::CollisionOutputParameter *)src;
     volatileWrittenFields = s->volatileWrittenFields;
     pointX = s->pointX;
     pointY = s->pointY;

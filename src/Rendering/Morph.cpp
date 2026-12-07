@@ -1304,7 +1304,7 @@ void Morph::NodeInfo::Write(Gff4::FlatRef *ref, const ECBase::ECString &name, co
         while (it.valid)
         {
             ECBase::ECString parameterName(*static_cast<const ECBase::ECString *>(names->GetName(vectors.Key(it))));
-            Math::VectorUA4f *value = material->FindVector4Parameter(&parameterName);
+            Math::VectorUA4f *value = static_cast<Math::VectorUA4f *>(material->FindVector4Parameter(&parameterName));
             if (value)
             {
                 // A single vector uses the same list format as an array parameter.
