@@ -36,7 +36,7 @@ class CSAreaList : public CResLST
         __forceinline Entry &operator=(const Entry &rhs)
         {
             id = rhs.id;
-            reinterpret_cast<CResRef *>(&ref)->CopyLowered(reinterpret_cast<const CResRef &>(rhs.ref));
+            ref.CopyLowered(rhs.ref);
             return *this;
         }
     };

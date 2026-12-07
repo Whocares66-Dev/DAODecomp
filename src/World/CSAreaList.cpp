@@ -538,8 +538,7 @@ int CSAreaList::ReadAreas(void *)
             {
                 GetListElement(&element, &list, i);
                 entry.id = ReadFieldDWORD(&element, "Area_ID", &ok, -1);
-                CResRef *ref = (CResRef *)&entry.ref;
-                ref->CopyLowered((const CResRef &)ReadFieldCResRef(&element, "Area_Name", &ok, CResRef("")));
+                entry.ref.CopyLowered(ReadFieldCResRef(&element, "Area_Name", &ok, CResRef("")));
                 if (ok)
                     e.push_back(entry);
             }
