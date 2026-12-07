@@ -378,7 +378,7 @@ void ModuleResourceManager::LoadModuleResources(ECBase::ECString moduleName, boo
                         int fb = (int)listStorage[1];
                         for (unsigned i = 0; i < ListCount(list); i++)
                         {
-                            ECBase::ECString pkg((const wchar_t *)Gff4::ReadStringPtrAt(list.base, fb + 4 + i * 4));
+                            ECBase::ECString pkg(Gff4::ReadStringPtrAt(list.base, fb + 4 + i * 4));
                             packageNames.push_back(pkg);
                             ECResMan::Manager()->AddSource(&g_clientExoApp->BuildPackageFolder(pkg, L"CAMP_DATA"), true,
                                                            70006 + i * 100, 0, 0, 0, 0);

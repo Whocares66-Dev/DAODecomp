@@ -27,7 +27,7 @@ class ListReader;
 class ImageView;
 struct FileHeader;
 
-__declspec(noinline) void *ReadStringPtrAt(void *base, int offset);
+__declspec(noinline) const wchar_t *ReadStringPtrAt(void *base, int offset);
 unsigned int ReadDwordAt(void *base, unsigned int offset);
 ECBase::ECString __cdecl ReadWString(void *base, int fieldOffset);
 __declspec(noinline) float ReadFloat(void *base, int fieldOffset);
@@ -79,8 +79,8 @@ class StructReader
     StructReader GetStructField(Field *field);
     void GetStructField(StructReader *out, Field *field);
     void *GetValueRefById(void *out, unsigned int fieldId);
-    void *ReadStringPtr(Field *field, void *defaultValue);
-    void *ReadStringById(unsigned int id, void *defaultString);
+    const wchar_t *ReadStringPtr(Field *field, void *defaultValue);
+    const wchar_t *ReadStringById(unsigned int id, void *defaultString);
     ListReader ReadList(Field *field);
     ListReader *ReadList(ListReader *out, Field *field);
     void *ReadListById(void *out, unsigned int fieldId);

@@ -274,7 +274,7 @@ struct SaveprofileFileArg
 
 int __fastcall DefineSaveprofileProfileStruct(void *context, SaveprofileFileArg arg);
 
-void *ReadStringPtrAt(void *base, int offset);
+const wchar_t *ReadStringPtrAt(void *base, int offset);
 
 int __fastcall DefineSaveprofileAchievementStruct(void *context, SaveprofileFileArg arg);
 

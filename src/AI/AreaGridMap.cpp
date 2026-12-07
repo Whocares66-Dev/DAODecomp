@@ -45,7 +45,7 @@ typedef std::wstring WideString;
 
 namespace Gff4
 {
-__declspec(noinline) void *ReadStringPtrAt(void *base, int offset);
+__declspec(noinline) const wchar_t *ReadStringPtrAt(void *base, int offset);
 
 __declspec(noinline) float ReadFloat(void *base, int fieldOffset);
 

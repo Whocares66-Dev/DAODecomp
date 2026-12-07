@@ -353,7 +353,7 @@ void EC::ChunkManager::ReadTreeControllers(Gff4::StructReader *reader)
                     Gff4::StructReader *element = reinterpret_cast<Gff4::StructReader *>(&work.storage);
                     (work.list.*read)(element, i);
                     Gff4::Field *field = element->GetTemplateView(reinterpret_cast<Gff4::TemplateView *>(&work.out))->FindFieldById(0xd19);
-                    const wchar_t *name = static_cast<const wchar_t *>(element->ReadStringPtr(field, &empty));
+                    const wchar_t *name = element->ReadStringPtr(field, &empty);
                     arr80[offset].Assign(name);
                     ++offset;
                     ++i;
@@ -782,7 +782,7 @@ bool IAreaLayout::Load(void *name, int arg2)
             {
                 Gff4::StructReader room = list.GetStructElement(i);
                 int id = room.ReadDwordById(0xbd7, &idDefault);
-                const wchar_t *label = static_cast<const wchar_t *>(room.ReadStringById(0xbd9, &labelDefault));
+                const wchar_t *label = room.ReadStringById(0xbd9, &labelDefault);
                 Math::Vector4f min;
                 {
                     Math::Vector4f def(0.0f, 0.0f, 0.0f);
@@ -835,7 +835,7 @@ bool IAreaLayout::Load(void *name, int arg2)
                 unsigned int id = room.ReadDword(field, &idDefault);
                 int key = id;
                 field = room.GetTemplateView().FindFieldById(0xbd9);
-                const wchar_t *label = static_cast<const wchar_t *>(room.ReadStringPtr(field, &labelDefault));
+                const wchar_t *label = room.ReadStringPtr(field, &labelDefault);
                 Math::Vector4f min, max;
                 room.ReadFloatVector3(&min, room.GetTemplateView().FindFieldById(0xc44),
                                       Math::Vector4f(0.0f, 0.0f, 0.0f));

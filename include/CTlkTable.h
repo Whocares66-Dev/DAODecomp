@@ -19,7 +19,7 @@ class TlkFile
     Gff4::ImageView image;
     ECBase::ECString fileName;
     TlkFile(ECBase::ECString);
-    void *FindString(unsigned);
+    const wchar_t *FindString(unsigned);
     TlkFile *Create(ECBase::ECString);
 }; // Create: the exe passes ecx (the caller's this) and ignores it
 

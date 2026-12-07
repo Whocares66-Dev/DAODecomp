@@ -178,7 +178,7 @@ bool AnimClip::GetGobRotation(int timeMs, Quaternion *out)
         locals.root.Gff4::StructReader::StructReader(locals.list.GetStructElement(i));
         locals.listPointer.data = 0;
         field = locals.root.GetTemplateView(&locals.trackTemplateView)->FindFieldById(4000);
-        int r = wcscmp((wchar_t *)locals.root.ReadStringPtr(field, &locals.listPointer), L"gob_gobrotation");
+        int r = wcscmp(locals.root.ReadStringPtr(field, &locals.listPointer), L"gob_gobrotation");
         if (r == 0)
         {
             field = locals.root.GetTemplateView(&locals.trackTemplateView)->FindFieldById(0xfa4);
@@ -224,7 +224,7 @@ bool AnimClip::GetGobTranslation(int timeMs, Vector3 *out)
             const wchar_t *defaultName = 0;
             Gff4::TemplateView trackView;
             Gff4::Field *nameField = track.GetTemplateView(&trackView)->FindFieldById(0xfa0);
-            if (wcscmp(static_cast<const wchar_t *>(track.ReadStringPtr(nameField, &defaultName)),
+            if (wcscmp(track.ReadStringPtr(nameField, &defaultName),
                        L"gob_gobtranslation") != 0)
                 continue;
         }

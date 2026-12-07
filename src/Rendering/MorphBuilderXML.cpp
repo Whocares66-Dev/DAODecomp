@@ -55,7 +55,7 @@ typedef std::wstring WideString;
 
 namespace Gff4
 {
-__declspec(noinline) void *ReadStringPtrAt(void *base, int offset);
+__declspec(noinline) const wchar_t *ReadStringPtrAt(void *base, int offset);
 __declspec(noinline) float ReadFloat(void *base, int fieldOffset);
 } // namespace Gff4
 
@@ -522,7 +522,7 @@ GraphicsStructures::TransformBuilder::~TransformBuilder()
 }
 
 // Keep the standalone getter visible so VC8 can reuse the fallback slot between fields.
-inline __declspec(noinline) void *Gff4::StructReader::ReadStringPtr(Field *field, void *fallback)
+inline __declspec(noinline) const wchar_t *Gff4::StructReader::ReadStringPtr(Field *field, void *fallback)
 {
     if (field)
     {
@@ -531,7 +531,7 @@ inline __declspec(noinline) void *Gff4::StructReader::ReadStringPtr(Field *field
         char *base = reinterpret_cast<char *>(header) + header->dataOffset;
         return Gff4::ReadStringPtrAt(base, (dataPtr + field->offset) - base);
     }
-    return *static_cast<void **>(fallback);
+    return *static_cast<const wchar_t **>(fallback);
 }
 
 namespace GraphicsStructures
@@ -544,7 +544,7 @@ static __forceinline const wchar_t *ReadNodeString(Gff4::StructReader *reader, u
 {
     Gff4::TemplateView view;
     Gff4::Field *field = reader->GetTemplateView(&view)->FindFieldById(id);
-    return static_cast<const wchar_t *>(reader->ReadStringPtr(field, &fallback));
+    return reader->ReadStringPtr(field, &fallback);
 }
 
 static __forceinline unsigned int ReadNodeDword(Gff4::StructReader *reader, unsigned int id, unsigned int fallback)
@@ -881,7 +881,7 @@ bool MorphBuilderXML::Load(const Gff4::ImageView *source)
         image->GetRootStructReader(&root);
         names.data = 0;
         Gff4::Field *field = root.GetTemplateView().FindFieldById(2);
-        const wchar_t *name = static_cast<const wchar_t *>(root.ReadStringPtr(field, &names.data));
+        const wchar_t *name = root.ReadStringPtr(field, &names.data);
         morph->name.Assign(name);
         unsigned int pos = morph->name.find(g_morphBuilderMorExtension, 0);
         if (pos != ~0u)
@@ -894,7 +894,7 @@ bool MorphBuilderXML::Load(const Gff4::ImageView *source)
         unsigned int elementOffset = offset + sizeof(unsigned int);
         for (; count < StringListCount(names, base); ++count, elementOffset += sizeof(unsigned int))
         {
-            const wchar_t *partName = static_cast<const wchar_t *>(Gff4::ReadStringPtrAt(base, elementOffset));
+            const wchar_t *partName = Gff4::ReadStringPtrAt(base, elementOffset);
             AppendMorphName(morph, ECBase::ECString(partName), false);
         }
 
@@ -906,7 +906,7 @@ bool MorphBuilderXML::Load(const Gff4::ImageView *source)
         elementOffset = offset + sizeof(unsigned int);
         for (; count < StringListCount(names, base); ++count, elementOffset += sizeof(unsigned int))
         {
-            const wchar_t *tintName = static_cast<const wchar_t *>(Gff4::ReadStringPtrAt(base, elementOffset));
+            const wchar_t *tintName = Gff4::ReadStringPtrAt(base, elementOffset);
             AppendMorphName(morph, ECBase::ECString(tintName), true);
         }
 

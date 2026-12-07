@@ -74,10 +74,10 @@ AnimTbi::AnimTbi(const ECBase::ECString &n) : refCount(0), name(n)
                 Gff4::TemplateView fromTemplate, toTemplate, curveTemplate;
                 Gff4::Field *fromField =
                     element.GetTemplateView(&fromTemplate)->FindFieldById(Gff4::FieldId::AnimationBlendcurveAnimFrom);
-                const wchar_t *from = static_cast<const wchar_t *>(element.ReadStringPtr(fromField, &defaultFrom));
+                const wchar_t *from = element.ReadStringPtr(fromField, &defaultFrom);
                 Gff4::Field *toField =
                     element.GetTemplateView(&toTemplate)->FindFieldById(Gff4::FieldId::AnimationBlendcurveAnimTo);
-                const wchar_t *to = static_cast<const wchar_t *>(element.ReadStringPtr(toField, &defaultTo));
+                const wchar_t *to = element.ReadStringPtr(toField, &defaultTo);
                 Gff4::Field *curveField =
                     element.GetTemplateView(&curveTemplate)->FindFieldById(Gff4::FieldId::AnimationBlendcurveData);
                 Gff4::StructReader::ListPointer curve;

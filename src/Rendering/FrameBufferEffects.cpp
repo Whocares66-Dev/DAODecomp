@@ -47,7 +47,7 @@ struct ValueBlock
     int base; // +0x18
 };
 
-void *ReadStringPtrAt(void *base, int offset);
+const wchar_t *ReadStringPtrAt(void *base, int offset);
 } // namespace Gff4
 
 namespace Renderer
@@ -494,13 +494,13 @@ void *GetColorCurveTextureRef(void)
 } // namespace Renderer
 
 // FUNCTION: 0x00456140
-void *Gff4::ReadStringPtrAt(void *base, int offset)
+const wchar_t *Gff4::ReadStringPtrAt(void *base, int offset)
 {
     int v;
     memcpy(&v, static_cast<const char *>(base) + offset, sizeof(v));
     if (v != -1)
     {
-        return static_cast<char *>(base) + v + 4;
+        return (const wchar_t *)(static_cast<char *>(base) + v + 4);
     }
     return L"";
 }
@@ -562,7 +562,7 @@ bool Renderer::IsFBEffectFileLoaded(ECBase::ECString *name)
 // FUNCTION: 0x00456320 Math::PointUA4f::GetOrigin
 
 // FUNCTION: 0x00456370
-inline __declspec(noinline) void *Gff4::StructReader::ReadStringPtr(Field *field, void *defaultValue)
+inline __declspec(noinline) const wchar_t *Gff4::StructReader::ReadStringPtr(Field *field, void *defaultValue)
 {
     if (field != 0)
     {
@@ -571,7 +571,7 @@ inline __declspec(noinline) void *Gff4::StructReader::ReadStringPtr(Field *field
         char *base = (char *)header + header->dataOffset;
         return Gff4::ReadStringPtrAt(base, (int)(dataPtr + field->offset - base));
     }
-    return *(void **)defaultValue;
+    return *(const wchar_t **)defaultValue;
 }
 
 // FUNCTION: 0x004564F0 SmartData::Attribute<ECBase::ECHashMap<unsigned int,SmartData::IAttribute*,ECBase::ECHashParams<unsigned int>>,SmartData::NamedMemberLookup>::AddNamedMember
@@ -625,7 +625,7 @@ void __cdecl ::Renderer::FrameBufferEffects::OnResize(int width, int height, int
 }
 
 // FUNCTION: 0x00456740
-void *Gff4::StructReader::ReadStringById(unsigned int id, void *defaultString)
+const wchar_t *Gff4::StructReader::ReadStringById(unsigned int id, void *defaultString)
 {
     Gff4::TemplateView buf;
     Field *f = GetTemplateView(&buf)->FindFieldById(id);
@@ -1185,7 +1185,7 @@ Renderer::FrameBufferEffect *Renderer::LoadFBEffectFromGFF(void *gffStruct)
     Gff4::TemplateView fileNameView;
 
     Gff4::Field *fileNameField = reader->GetTemplateView(&fileNameView)->FindFieldById(0x1590);
-    const wchar_t *fileNameText = static_cast<const wchar_t *>(reader->ReadStringPtr(fileNameField, &index));
+    const wchar_t *fileNameText = reader->ReadStringPtr(fileNameField, &index);
     ECBase::ECString fileName(fileNameText);
     index = 0;
     Gff4::Field *effectNameField;
@@ -1193,7 +1193,7 @@ Renderer::FrameBufferEffect *Renderer::LoadFBEffectFromGFF(void *gffStruct)
         Gff4::TemplateView view;
         effectNameField = reader->GetTemplateView(&view)->FindFieldById(0x1591);
     }
-    const wchar_t *effectNameText = static_cast<const wchar_t *>(reader->ReadStringPtr(effectNameField, &index));
+    const wchar_t *effectNameText = reader->ReadStringPtr(effectNameField, &index);
     ECBase::ECString effectName(effectNameText);
 
     if (fileName.size() != 0 && effectName.size() != 0)
@@ -1236,7 +1236,7 @@ Renderer::FrameBufferEffect *Renderer::LoadFBEffectFromGFF(void *gffStruct)
                         Gff4::StructReader element = list.GetStructElement(index);
                         Gff4::TemplateView nameView;
                         field = element.GetTemplateView(&nameView)->FindFieldById(0x1593);
-                        const wchar_t *name = static_cast<const wchar_t *>(element.ReadStringPtr(field, &noString));
+                        const wchar_t *name = element.ReadStringPtr(field, &noString);
                         resourceName.Assign(name);
                         FrameBufferResource *resource = effect->FindResource(&resourceName);
                         if (resource != 0)

@@ -42,7 +42,7 @@ __forceinline unsigned ReadUInt(StructReader &r, unsigned id, const unsigned &de
 __forceinline const wchar_t *ReadName(StructReader &r, unsigned id, const wchar_t *const &def = 0)
 {
     Field *f = r.GetTemplateView().FindFieldById(id);
-    return static_cast<const wchar_t *>(r.ReadStringPtr(f, const_cast<const wchar_t **>(&def)));
+    return r.ReadStringPtr(f, const_cast<const wchar_t **>(&def));
 }
 
 // Convert a copy of the homogeneous vector to a point.
@@ -237,7 +237,7 @@ bool __fastcall GraphicsStructures::ReadMesh(MeshBuilderGFF *builder, int, Gff4:
     {
         const wchar_t *defaultName = 0;
         field = structReader.GetTemplateView().FindFieldById(2);
-        const wchar_t *name = static_cast<const wchar_t *>(structReader.ReadStringPtr(field, &defaultName));
+        const wchar_t *name = structReader.ReadStringPtr(field, &defaultName);
         builder->mesh.Get()->name.Assign(name);
     }
     {

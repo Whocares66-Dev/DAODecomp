@@ -416,7 +416,7 @@ static __forceinline unsigned int ReadDwordField(Gff4::StructReader &reader, uns
 static __forceinline const wchar_t *ReadStringField(Gff4::StructReader &reader, unsigned int id, const wchar_t *def)
 {
     Gff4::Field *field = reader.GetTemplateView().FindFieldById(id);
-    return static_cast<const wchar_t *>(reader.ReadStringPtr(field, &def));
+    return reader.ReadStringPtr(field, &def);
 }
 
 // FUNCTION: 0x00815FB0
@@ -453,7 +453,7 @@ void Animation::ModelAnimation::Load()
             {
                 Gff4::StructReader item = list.GetStructElement(i);
                 Gff4::Field *field = item.GetTemplateView().FindFieldById(Gff4::FieldId::AnimationNodeName);
-                const wchar_t *trackName = static_cast<const wchar_t *>(item.ReadStringPtr(field, &defaultName));
+                const wchar_t *trackName = item.ReadStringPtr(field, &defaultName);
                 field = item.GetTemplateView().FindFieldById(Gff4::FieldId::AnimationTarget);
                 unsigned char target = item.ReadByte(field, &defaultTarget);
                 unsigned int keySize = g_keySizeByTarget[target];

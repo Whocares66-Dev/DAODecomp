@@ -502,7 +502,7 @@ void *GameModeDialog::GetHeroCreature()
 
 // From src/Conversation/0x0068CFD0_Conversation_GetVOBank.cpp
 // FUNCTION: 0x0068CFD0
-void *Conversation::GetVOBank()
+const wchar_t *Conversation::GetVOBank()
 {
     void *defaultValue = L"";
     Gff4::StructReader root;
@@ -1124,7 +1124,7 @@ void GameModeDialog::ShowLine(unsigned int speaker, int line)
                 }
                 speakerName = *object->nameAttribute.GetValueAddress()->GetText();
                 ECBase::ECString faceAnim, faceGroup, eventPath;
-                ECBase::ECString bank((const wchar_t *)conversation->GetVOBank());
+                ECBase::ECString bank(conversation->GetVOBank());
                 faceAnim = bank;
                 Conversation::BuildVoiceOverName(text.stringId, bank, &eventPath, &faceGroup);
                 faceAnim = faceGroup;

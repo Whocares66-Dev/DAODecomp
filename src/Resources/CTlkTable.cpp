@@ -155,7 +155,7 @@ static __forceinline unsigned int ReadDwordInline(Gff4::StructReader &entry, uns
     return entry.ReadDword(keyField, fallback);
 }
 
-static __forceinline void *ReadStringPtrInline(Gff4::StructReader &entry, unsigned int fieldId, void *fallback)
+static __forceinline const wchar_t *ReadStringPtrInline(Gff4::StructReader &entry, unsigned int fieldId, void *fallback)
 {
     Gff4::TemplateView stringTemplate;
     Gff4::Field *stringField = entry.GetTemplateView(&stringTemplate)->FindFieldById(fieldId);
@@ -163,7 +163,7 @@ static __forceinline void *ReadStringPtrInline(Gff4::StructReader &entry, unsign
 }
 
 // FUNCTION: 0x004E47F0
-void *TlkFile::FindString(unsigned int key)
+const wchar_t *TlkFile::FindString(unsigned int key)
 {
     Gff4::ListReader list;
     Gff4::StructReader root;
@@ -236,7 +236,7 @@ bool CTlkTable::GetString(unsigned int strref, ECBase::ECString *out, int unused
     for (unsigned int i = 0; i < entries.size(); ++i)
     {
         const TlkEntry &e = static_cast<const ECBase::ECDynArray<TlkEntry> &>(entries)[i];
-        const wchar_t *pw = (const wchar_t *)e.file->FindString(strref);
+        const wchar_t *pw = e.file->FindString(strref);
         if (pw)
         {
             out->Assign(pw);

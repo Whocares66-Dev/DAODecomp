@@ -257,7 +257,7 @@ static __forceinline const wchar_t *ReadStructString(Gff4::StructReader &reader,
 {
     Gff4::TemplateView view;
     Gff4::Field *field = reader.GetTemplateView(&view)->FindFieldById(fieldId);
-    return static_cast<const wchar_t *>(reader.ReadStringPtr(field, defaultValue));
+    return reader.ReadStringPtr(field, defaultValue);
 }
 
 static __forceinline unsigned int ReadStructDword(Gff4::StructReader &reader, unsigned int fieldId,
@@ -383,7 +383,7 @@ const wchar_t *Plots::GetFlagName(unsigned int plotIndex, int flagId)
     {
         flagId = (int)L"";
         Gff4::Field *field = local.GetTemplateView(&view)->FindFieldById(0x32ca);
-        return (const wchar_t *)local.ReadStringPtr(field, &flagId);
+        return local.ReadStringPtr(field, &flagId);
     }
     return (const wchar_t *)L"";
 }
@@ -404,7 +404,7 @@ int Plots::GetFlagReward(unsigned int plotIndex, int flagId)
 }
 
 // FUNCTION: 0x0075C6C0
-void *Plots::GetFlagAreaLocationTag(unsigned int plotIndex, int flagId)
+const wchar_t *Plots::GetFlagAreaLocationTag(unsigned int plotIndex, int flagId)
 {
     Gff4::StructReader local;
     Gff4::TemplateView view;
@@ -444,7 +444,7 @@ bool Plots::GetFlagEndsPlot(unsigned int plotIndex, unsigned int flagId)
 }
 
 // FUNCTION: 0x0075C830
-void *Plots::GetFlagOfferID(unsigned int plot, unsigned int flag)
+const wchar_t *Plots::GetFlagOfferID(unsigned int plot, unsigned int flag)
 {
     Gff4::StructReader local;
     Gff4::TemplateView view;

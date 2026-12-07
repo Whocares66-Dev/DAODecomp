@@ -16476,7 +16476,7 @@ int ScriptCommand::LOADCUTSCENE(int, int)
                 Gff4::StructReader *root = (Gff4::StructReader *)((char *)buf + 8);
                 view->GetRootStructReader(root);
                 void *dflt = 0;
-                const wchar_t *s = (const wchar_t *)root->ReadStringById(0x1389, &dflt);
+                const wchar_t *s = root->ReadStringById(0x1389, &dflt);
                 ECBase::ECString text(s);
                 if (!text.empty())
                     g_pVirtualMachine->RunScript(&text, -1, 0, -1);

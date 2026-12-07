@@ -233,7 +233,7 @@ const wchar_t *ConversationFile::EndPlotGuid()
     {
         const wchar_t *def = L"";
         Gff4::Field *fd2 = sub.GetTemplateView(&tv)->FindFieldById(0x300c);
-        return static_cast<const wchar_t *>(sub.ReadStringPtr(fd2, &def));
+        return sub.ReadStringPtr(fd2, &def);
     }
     return L"";
 }
@@ -253,7 +253,7 @@ const wchar_t *ConversationFile::EndScript()
     {
         local34 = 0;
         Gff4::Field *field2 = local30.GetTemplateView(&local10)->FindFieldById(0x300f);
-        return static_cast<const wchar_t *>(local30.ReadStringPtr(field2, &local34));
+        return local30.ReadStringPtr(field2, &local34);
     }
     return L"";
 }
@@ -475,7 +475,7 @@ const wchar_t *ConversationFile::LineCondPlotGuid(unsigned int line)
     {
         wchar_t *def = (wchar_t *)L"";
         Gff4::Field *fd2 = sub.GetTemplateView(&b.tv)->FindFieldById(0x300c);
-        return (const wchar_t *)sub.ReadStringPtr(fd2, &def);
+        return sub.ReadStringPtr(fd2, &def);
     }
     return L"";
 }
@@ -529,7 +529,7 @@ const wchar_t *Conversation::GetLineConditionScript(unsigned int line)
     {
         line = (unsigned int)L"";
         Gff4::Field *field2 = local30.GetTemplateView(&tmp.local10)->FindFieldById(Gff4::FieldId::ConversationScript);
-        return static_cast<const wchar_t *>(local30.ReadStringPtr(field2, &line));
+        return local30.ReadStringPtr(field2, &line);
     }
     return L"";
 }
@@ -570,7 +570,7 @@ const wchar_t *Conversation::GetLineActionPlotGuid(unsigned int line)
     {
         void *defaultValue = L"";
         field = local30.GetTemplateView(&l.local10)->FindFieldById(Gff4::FieldId::ConversationPlotGuid);
-        return static_cast<const wchar_t *>(local30.ReadStringPtr(field, &defaultValue));
+        return local30.ReadStringPtr(field, &defaultValue);
     }
     return L"";
 }
@@ -622,7 +622,7 @@ const wchar_t *Conversation::GetLineActionScript(unsigned int line)
         void *defaultValue = L"";
         Gff4::Field *field2 =
             local30.GetTemplateView(&t.b)->FindFieldById(Gff4::FieldId::ConversationScript);
-        return static_cast<const wchar_t *>(local30.ReadStringPtr(field2, &defaultValue));
+        return local30.ReadStringPtr(field2, &defaultValue);
     }
     return L"";
 }
@@ -709,7 +709,7 @@ void Conversation::GetLineCut(Gff4::StructReader *out, unsigned int line)
 }
 
 // FUNCTION: 0x007EFD80
-void *Conversation::GetLineCutResRef(unsigned int line)
+const wchar_t *Conversation::GetLineCutResRef(unsigned int line)
 {
     Gff4::StructReader sr;
     PlotTemps bufs;
@@ -779,7 +779,7 @@ const wchar_t *Conversation::GetLineActiveKeyTag(unsigned int line, unsigned int
     Gff4::StructReader *elem =
         (Gff4::StructReader *)&(const Gff4::StructReader &)local50.GetStructElement(index);
     Gff4::Field *field2 = elem->GetTemplateView(&local10)->FindFieldById(Gff4::FieldId::ConversationKeyTag);
-    return static_cast<const wchar_t *>(elem->ReadStringPtr(field2, &defaultValue));
+    return elem->ReadStringPtr(field2, &defaultValue);
 }
 
 // From src/Conversation/0x007EFF80_Conversation_GetLineActiveValueTag.cpp
@@ -872,7 +872,7 @@ const wchar_t *Conversation::GetLineStageName(int lineIndex)
     Gff4::StructReader *line =
         static_cast<Gff4::StructReader *>(AsConversationView(&dlgImage)->GetLine(local20, lineIndex));
     Gff4::Field *field = line->GetTemplateView(&local10)->FindFieldById(Gff4::FieldId::ConversationStageName);
-    return static_cast<const wchar_t *>(line->ReadStringPtr(field, &defaultValue));
+    return line->ReadStringPtr(field, &defaultValue);
 }
 
 // From src/Conversation/0x007F01C0_Conversation_GetLineSlideShowTexture.cpp
@@ -886,7 +886,7 @@ const wchar_t *Conversation::GetLineSlideShowTexture(int lineIndex)
         static_cast<Gff4::StructReader *>(AsConversationView(&dlgImage)->GetLine(local10, lineIndex));
     unsigned int fieldId = Gff4::FieldId::ConversationLineSlideShowTexture;
     Gff4::Field *field = r->GetTemplateView(&local20)->FindFieldById(fieldId);
-    return static_cast<const wchar_t *>(r->ReadStringPtr(field, &defaultValue));
+    return r->ReadStringPtr(field, &defaultValue);
 }
 
 // From src/Conversation/0x007F0210_Conversation_LineSpeaker.cpp
@@ -899,7 +899,7 @@ unsigned int Conversation::LineSpeaker(unsigned int lineIndex)
     Gff4::StructReader *reader =
         static_cast<Gff4::StructReader *>(AsConversationView(&dlgImage)->GetLine(local48, lineIndex));
     Gff4::Field *field = reader->GetTemplateView(&local38)->FindFieldById(Gff4::FieldId::ConversationLineSpeaker);
-    const wchar_t *s = static_cast<const wchar_t *>(reader->ReadStringPtr(field, &defaultValue));
+    const wchar_t *s = reader->ReadStringPtr(field, &defaultValue);
     unsigned int result = static_cast<unsigned int>(Conversation::ResolveObjectTag(
         const_cast<ECBase::ECString *>(&static_cast<const ECBase::ECString &>(s)), ownerId, 0, 0, 0));
     if (result == 0xffffffff)
@@ -917,7 +917,7 @@ unsigned int Conversation::LineListener(unsigned int index)
     Gff4::StructReader *reader =
         static_cast<Gff4::StructReader *>(AsConversationView(&dlgImage)->GetLine(&local48, index));
     Gff4::Field *field = reader->GetTemplateView(&local38)->FindFieldById(Gff4::FieldId::ConversationLineListener);
-    const wchar_t *s = static_cast<const wchar_t *>(reader->ReadStringPtr(field, &defaultValue));
+    const wchar_t *s = reader->ReadStringPtr(field, &defaultValue);
     unsigned int r = static_cast<unsigned int>(Conversation::ResolveObjectTag(
         const_cast<ECBase::ECString *>(&static_cast<const ECBase::ECString &>(s)), ownerId, 0, 0, 0));
     if (r == 0xffffffff)
@@ -937,7 +937,7 @@ const wchar_t *Conversation::GetLineSpeakerTag(int lineIndex)
     Gff4::StructReader *line =
         static_cast<Gff4::StructReader *>(AsConversationView(&dlgImage)->GetLine(tmp1, lineIndex));
     Gff4::Field *field = line->GetTemplateView(&tmp2)->FindFieldById(Gff4::FieldId::ConversationLineSpeaker);
-    return static_cast<const wchar_t *>(line->ReadStringPtr(field, &defaultValue));
+    return line->ReadStringPtr(field, &defaultValue);
 }
 
 // From src/Conversation/0x007F0420_Conversation_RunLineConditionScript.cpp
@@ -1121,7 +1121,7 @@ CutscenePlayer *Conversation::MakeLineCutscene(int lineId)
 {
     Conversation *dialogue = AsConversationView(&dlgImage);
     CutscenePlayer *player = 0;
-    ECBase::ECString resref(static_cast<const wchar_t *>(dialogue->GetLineCutResRef(lineId)));
+    ECBase::ECString resref(dialogue->GetLineCutResRef(lineId));
     if (resref.size() != 0)
     {
         player = new CutscenePlayer(resref + L".cut");

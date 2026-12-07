@@ -28,7 +28,7 @@ static __forceinline const wchar_t *ReadStringField3(Gff4::StructReader &reader,
 {
     Gff4::TemplateView view;
     Gff4::Field *field = reader.GetTemplateView(&view)->FindFieldById(Gff4::FieldId::TemplateResRef);
-    return static_cast<const wchar_t *>(reader.ReadStringPtr(field, &defaultValue));
+    return reader.ReadStringPtr(field, &defaultValue);
 }
 
 inline const wchar_t *Plots::GetPlotTemplateResRef(unsigned int plotIndex)
@@ -53,7 +53,7 @@ static __forceinline const wchar_t *ReadPlotString(Gff4::StructReader &reader, u
 {
     Gff4::TemplateView view;
     Gff4::Field *field = reader.GetTemplateView(&view)->FindFieldById(id);
-    return static_cast<const wchar_t *>(reader.ReadStringPtr(field, &fallback));
+    return reader.ReadStringPtr(field, &fallback);
 }
 
 static __forceinline bool PlotsHasFlag(Plots &plots, unsigned int plotIndex, int flagId)
@@ -329,7 +329,7 @@ static __forceinline const wchar_t *ReadPlotStringRef(Gff4::StructReader &plot, 
 {
     __declspec(align(8)) Gff4::TemplateView view;
     Gff4::Field *field = plot.GetTemplateView(&view)->FindFieldById(id);
-    return static_cast<const wchar_t *>(plot.ReadStringPtr(field, &fallback));
+    return plot.ReadStringPtr(field, &fallback);
 }
 
 static __forceinline unsigned int PlotWord(Plots &plots, unsigned index, unsigned id, unsigned &fallback)
@@ -780,7 +780,7 @@ void PlotManager::SetPlotFlag(void *guid, int flag, bool value, bool callScript,
         }
         if (value != old)
         {
-            ECBase::ECString area(static_cast<const wchar_t *>(plots.GetFlagAreaLocationTag(entry->a1, flag)));
+            ECBase::ECString area(plots.GetFlagAreaLocationTag(entry->a1, flag));
             LocString text = plots.GetFlagJournalText(entry->a1, flag);
             bool normal = true;
             if (type == 12)
@@ -803,7 +803,7 @@ void PlotManager::SetPlotFlag(void *guid, int flag, bool value, bool callScript,
             {
                 ECBase::ECString parent = plots.GetParentPlot(entry->a1);
                 LocString name = plots.GetPlotName(entry->a1);
-                ECBase::ECString offer(static_cast<const wchar_t *>(plots.GetFlagOfferID(entry->a1, flag)));
+                ECBase::ECString offer(plots.GetFlagOfferID(entry->a1, flag));
                 if (static_cast<ECBase::ECString *>(name.GetText())->empty())
                     name.SetText(resref);
                 bool group = parent.empty() || journal->IsInPlotGroups(&parent);
@@ -862,7 +862,7 @@ void PlotManager::SetPlotFlag(void *guid, int flag, bool value, bool callScript,
     }
 }
 
-__declspec(noinline) inline void *Gff4::StructReader::ReadStringPtr(Gff4::Field *field, void *defaultValue)
+__declspec(noinline) inline const wchar_t *Gff4::StructReader::ReadStringPtr(Gff4::Field *field, void *defaultValue)
 {
     if (field != 0)
     {
@@ -872,7 +872,7 @@ __declspec(noinline) inline void *Gff4::StructReader::ReadStringPtr(Gff4::Field 
         int offset = (int)dataPtr + field->offset - (int)base;
         return Gff4::ReadStringPtrAt(base, offset);
     }
-    return *(void **)defaultValue;
+    return *(const wchar_t **)defaultValue;
 }
 
 static __forceinline unsigned int ReadPlotDwordPlain(Gff4::StructReader &reader, unsigned int id,
@@ -888,7 +888,7 @@ static __forceinline const wchar_t *ReadPlotStringPlain(Gff4::StructReader &read
 {
     Gff4::TemplateView view;
     Gff4::Field *field = reader.GetTemplateView(&view)->FindFieldById(id);
-    return static_cast<const wchar_t *>(reader.ReadStringPtr(field, defaultValue));
+    return reader.ReadStringPtr(field, defaultValue);
 }
 
 inline unsigned int Plots::GetPlotEntryType(unsigned int plotIndex)

@@ -45,11 +45,11 @@ extern "C" void __cdecl _invalid_parameter_noinfo();
 
 namespace Gff4
 {
-void *ReadStringPtrAt(void *base, int offset);
+const wchar_t *ReadStringPtrAt(void *base, int offset);
 
 }
 
-__declspec(noinline) inline void *Gff4::StructReader::ReadStringPtr(Gff4::Field *field, void *defaultValue)
+__declspec(noinline) inline const wchar_t *Gff4::StructReader::ReadStringPtr(Gff4::Field *field, void *defaultValue)
 {
     if (field != 0)
     {
@@ -59,7 +59,7 @@ __declspec(noinline) inline void *Gff4::StructReader::ReadStringPtr(Gff4::Field 
         int offset = (int)dataPtr + field->offset - (int)base;
         return Gff4::ReadStringPtrAt(base, offset);
     }
-    return *(void **)defaultValue;
+    return *(const wchar_t **)defaultValue;
 }
 
 __declspec(noinline) inline Gff4::ListReader *Gff4::StructReader::ReadList(Gff4::ListReader *out, Gff4::Field *field)
@@ -390,7 +390,7 @@ void Animation::AnimationTree::Load(void *gff)
 
         scratch = 0;
         Gff4::Field *f = reader->GetTemplateView(&tv)->FindFieldById(0xfb6);
-        treeName = static_cast<const wchar_t *>(reader->ReadStringPtr(f, &scratch));
+        treeName = reader->ReadStringPtr(f, &scratch);
         _ReadWriteBarrier();
 
         Gff4::Field *field = reader->GetTemplateView(&tv)->FindFieldById(0xfb5);

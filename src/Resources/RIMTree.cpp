@@ -557,7 +557,7 @@ void RIMTree::ReadFromStruct(Gff4::StructReader *reader, RIMTree *parentTree, co
         const int offset = names.offset;
         for (unsigned int i = 0; i < count; ++i)
             rimNames[i] =
-                ECBase::ECString(static_cast<const wchar_t *>(Gff4::ReadStringPtrAt(names.data, offset + (i + 1) * 4)));
+                ECBase::ECString(Gff4::ReadStringPtrAt(names.data, offset + (i + 1) * 4));
     }
 
     Gff4::ListReader list = ReadChildList(*reader, reader->GetTemplateView().FindFieldById(0xcdc));
