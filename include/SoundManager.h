@@ -6,8 +6,6 @@
 #include "Math/Vector4f.h"
 
 #include <utility>
-struct HWND__;
-namespace FMOD { class Event; }
 
 namespace EclipsePrivate
 {
@@ -80,7 +78,7 @@ class SoundManager
     // last pick; false when the project is not loaded or the set exists. stops
     // every live instance playing the event at the path
     void StopByPath(ECBase::ECString *path); // 0x005BA100
-    bool PlayOneShot(ECBase::ECString *path, Math::Vector4f *position, bool loadProject,
+    bool PlayOneShot(ECBase::ECString *path, void *position, bool loadProject,
                      SoundPlayParams *params); // 0x005BC7F0
     unsigned char AddSoundSetEntries(const ECBase::ECString &project, int set,
                                      ECBase::ECDynArray<int> *entries); // 0x005B8970
@@ -91,7 +89,7 @@ class SoundManager
     bool GetCPUUsage(float *dsp, float *stream, float *update,
                      float *total);                  // 0x005B5EA0
     void GetMemoryStats(int *current, int *maximum); // 0x005B5EC0
-    unsigned char StopEvent(FMOD::Event *event);            // 0x005B5F00
+    unsigned char StopEvent(void *event);            // 0x005B5F00
     bool LoadSoundSettings();                        // 0x005B5F20
     bool GetSpeakerModeName(ECBase::ECString *name); // 0x005B60D0
     void *GetOutputHandle();                         // 0x005B60F0
@@ -106,7 +104,7 @@ class SoundManager
     void SetListenerOrientationFromQuat(float *quat); // 0x005B64C0
     bool GetProjectEventNames(const ECBase::ECString &project,
                               ECBase::ECDynArray<ECBase::ECString> *names); // 0x005B6B60
-    void SetReverbPresets(ECBase::ECDynArray<ECBase::ECString> *names);                                     // 0x005B6B80
+    void SetReverbPresets(void *names);                                     // 0x005B6B80
     bool SetMusicIntensity(float state, float delay);                       // 0x005B6E80
     void TestOcclusion(SoundEventInstance *instance, bool atStart);         // 0x005B7220
     // pauses or resumes the live instances of the category when it is ambient or
@@ -114,20 +112,20 @@ class SoundManager
     bool SetCategoryPaused(const ECBase::ECString &categoryName,
                            bool paused);                           // 0x005B7540 (callers pass literals)
     void UnregisterInstance(SoundEventInstance *instance);         // 0x005B7AC0
-    unsigned char UnloadProject(ECBase::ECString *name, unsigned char force);  // 0x005B8630
+    unsigned char UnloadProject(void *name, unsigned char force);  // 0x005B8630
     void StopAllEmitters();                                        // 0x005BA090
-    unsigned char LoadProject(ECBase::ECString *name, unsigned char precache); // 0x005BA220
+    unsigned char LoadProject(void *name, unsigned char precache); // 0x005BA220
     bool SyncProjects();                                           // 0x005BB040
-    bool EventExists(ECBase::ECString *name);                                  // 0x005BBBD0
+    bool EventExists(void *name);                                  // 0x005BBBD0
     void Shutdown();                                               // 0x005BBF60
     void UpdatePlaybackLimits();                                   // 0x005BBFF0
     void ApplyVolumeOptions(const SoundOptions *options);          // 0x005BC2F0
-    bool PlayOnEmitter(ECBase::ECString *path, SoundEmitter *emitter, SoundPlayParams *params);   // 0x005BC940
+    bool PlayOnEmitter(void *path, void *emitter, void *params);   // 0x005BC940
     bool PlayWeaponHitSound(int soundMatType, int surfaceMaterial,
                             Math::Vector4f *position); // 0x005BCAB0
     void LoadCategoryDuckingEvents();                  // 0x005BCF60
     void UpdateDucking(float dt);                      // 0x005BD220
-    bool Initialize(bool a, bool b, HWND__ *c);          // 0x005BD660
+    bool Initialize(bool a, bool b, void *c);          // 0x005BD660
     void Update(int mode, float dt);                   // 0x005BD880
 
     Math::Vector4f listenerPosition; // +0x00

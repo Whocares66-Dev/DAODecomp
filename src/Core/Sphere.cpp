@@ -70,7 +70,7 @@ void dao_emit_Sphere_ctor(Math::Sphere *p)
 // FUNCTION: 0x004D4F80
 void Math::Sphere::SetCenterRadius(const void *centerRadius)
 {
-    const float *p = centerRadius;
+    const float *p = (const float *)centerRadius;
     centerX = p[0];
     centerY = p[1];
     centerZ = p[2];
