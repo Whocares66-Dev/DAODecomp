@@ -71,8 +71,8 @@ void Animation::AnimSceneManagerDefault::RemoveObject(void *object)
     Graphics::IAnimatable *id = obj->AsAnimatable();
     if (id != 0)
     {
-        unsigned int value = (unsigned int)id->GetAnimationTask();
+        Multithreading::Task *task = id->GetAnimationTask();
         Core::Vector *vec = reinterpret_cast<Core::Vector *>(&taskGroup.tasks);
-        vec->VectorRemoveValueUnordered(value);
+        vec->VectorRemoveValueUnordered(task);
     }
 }
