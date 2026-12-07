@@ -19,8 +19,8 @@ namespace OC3Ent
 namespace Face
 {
 class FxArchive;
-char *__cdecl FxAlloc(unsigned int);
-void __cdecl FxFree(unsigned char *, unsigned int);
+void *__cdecl FxAlloc(unsigned int);
+void __cdecl FxFree(void *, unsigned int);
 class FxString;
 template <class T> struct FxArrayFields
 {
