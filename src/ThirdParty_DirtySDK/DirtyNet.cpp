@@ -1,6 +1,5 @@
 // TOOLCHAIN: rtm
 #include "DirtySDK/Socket.h"
-#include <intrin.h>
 
 namespace DirtySDK
 {

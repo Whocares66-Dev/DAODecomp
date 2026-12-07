@@ -6,14 +6,10 @@
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 
 // The VC8 SDK and compiler intrinsic headers disagree on these signatures.
-#define _interlockedbittestandset sdk_interlockedbittestandset
-#define _interlockedbittestandreset sdk_interlockedbittestandreset
 #include "GraphicsStructures/SelectionBox.h"
 #include "ECBase/ECDynArray.h"
 #include <vector>
 #include "GraphicsStructures/VertexElemEntry.h"
-#undef _interlockedbittestandset
-#undef _interlockedbittestandreset
 
 namespace Renderer
 {

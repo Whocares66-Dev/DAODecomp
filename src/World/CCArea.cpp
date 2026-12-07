@@ -309,7 +309,7 @@ static __forceinline Renderer::FrameBufferResource *FindResourceByName(Renderer:
 
 #include "CSAreaList.h"
 #include <string>
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #include "CResIFO.h"
 #include "CResGFF.h"
 #include "SharedCharacterStage.h"
@@ -725,7 +725,6 @@ Messages::ClassInfo OnMinimapScaleChangedMessage::s_classInfo = {-1, 0};
 
 __declspec(selectany) unsigned int OnMinimapScaleChangedMessage::GetType::s_guard;
 
-#include "dao_vc8_intrin.h"
 #ifdef GetClassInfo
 #undef GetClassInfo
 #endif

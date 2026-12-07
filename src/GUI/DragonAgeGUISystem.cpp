@@ -287,7 +287,7 @@ template __declspec(noinline) bool std::vector<GuiMovie *>::empty() const;
 // From src/GUI/0x006065B0_GUI_DragonAgeGUISystem_Shutdown.cpp
 
 #include "GameModeExplore.h"
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 
 template __declspec(noinline) void std::vector<float>::resize(unsigned int);
 

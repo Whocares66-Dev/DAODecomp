@@ -1,4 +1,5 @@
 #include "PCH/ResourcesPCH.h"
+#include "dao_vc8_intrin.h"
 #include "CBWCBlowFish.h"
 
 extern const unsigned int DAT_00AF0444;

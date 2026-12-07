@@ -131,7 +131,7 @@ typedef stdext::hash_map<unsigned int, Messages::MessageFactoryEntry> ExploreMes
 #include "PerformSecondaryActionOnTargetUnderCursorMessage.h"
 #include "PerformDefaultActionOnTargetMessage.h"
 #include "PerformSecondaryActionOnTargetMessage.h"
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #include <math.h>
 #include <stdlib.h>
 #include <xmmintrin.h>

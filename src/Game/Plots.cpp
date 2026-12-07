@@ -31,7 +31,6 @@ LocString __cdecl ReadGFF4(const char *base, int offset);
 
 #include "Gff4/ValueRef.h"
 #include <string>
-#include <intrin.h>
 #include <xmmintrin.h>
 
 typedef std::wstring WideString;

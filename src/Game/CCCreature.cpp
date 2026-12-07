@@ -88,7 +88,7 @@ template <> void ECBase::PoolString::resize(ECBase::PoolString::size_type);
 #include "CProjectileManager.h"
 #include "ExploredAreaMap.h"
 #include "Eclipse/IGraphicsInternal.h"
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
 #include "Conversation.h"
 #include "EclipseGame.h"

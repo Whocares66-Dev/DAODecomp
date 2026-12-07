@@ -1,5 +1,4 @@
 #pragma once
-#include "dao_vc8_intrin.h"
 
 #include "EC/Cutscene/Actor/Action.h"
 

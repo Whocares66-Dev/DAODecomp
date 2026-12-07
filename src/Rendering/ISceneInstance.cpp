@@ -121,7 +121,6 @@ Math::Vector4f g_treeColorLevelTint(1.0f, 1.0f, 1.0f, 1.0f);
 #include "Math/CollisionOutputParameter.h"
 #include <new>
 #include "dao_vc8_intrin.h"
-#include <intrin.h>
 #include "Graphics/MaterialStateEntry.h"
 #include <windows.h>
 #include <vector>

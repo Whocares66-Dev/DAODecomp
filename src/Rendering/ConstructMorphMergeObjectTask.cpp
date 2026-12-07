@@ -26,7 +26,7 @@ template <> Math::Vector4f &Array<Math::Vector4f>::operator[](unsigned int index
 #include "Graphics/IBaseObject.h"
 #include "GraphicsStructures/IObjectNodeMesh.h"
 #include <fstream>
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #include "GraphicsStructures/Object.h"
 #include "GraphicsStructures/Mesh.h"
 #include "GraphicsStructures/Morph.h"

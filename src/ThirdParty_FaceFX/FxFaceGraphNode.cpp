@@ -1,7 +1,7 @@
 #include "OC3Ent/Face/FxArchive.h"
 #include "OC3Ent/Face/FxClass.h"
 #include "OC3Ent/Face/FxFaceGraphNode.h"
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #include <new>
 
 namespace OC3Ent

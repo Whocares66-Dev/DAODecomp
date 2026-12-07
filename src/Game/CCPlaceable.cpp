@@ -113,7 +113,6 @@ struct Command;
 #include "Geometry.h"
 #include "Journal.h"
 #include "ECBase/ECDynArrayOps.h"
-#include <intrin.h>
 #include "IRoomLayout.h"
 #include "CCCombatData.h"
 #include "AnimationEvent.h"

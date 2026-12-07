@@ -35,7 +35,7 @@ void __cdecl ParseReleaseDate(ECBase::ECString &);
 #include "IGUISystem.h"
 #include "CClientExoApp.h"
 #include "CCParty.h"
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #include "ECResMan/ResMan.h"
 #include "OnlineFeatures.h"
 #include "ContentManager.h"

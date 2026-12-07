@@ -47,7 +47,7 @@ namespace nx_header_workaround
 #include "Graphics/IMemoryFootprint.h"
 #include "ECBase/ECString.h"
 #include <xmmintrin.h>
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #include <limits>
 #pragma intrinsic(_ReadWriteBarrier)
 

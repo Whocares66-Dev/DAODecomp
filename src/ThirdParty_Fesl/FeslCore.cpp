@@ -2,8 +2,6 @@
 // service hub), functions in exe order (dev/translation-units.md section 6: the library's first object).
 
 // The SDK's winnt.h and VC8's intrin.h (through the listener lists) declare these two differently.
-#define _interlockedbittestandset _intrin_bittestandset
-#define _interlockedbittestandreset _intrin_bittestandreset
 // FLAGS: /O2 /Ob2 /Oy /GS- /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
 #include "Fesl/Debug.h"
 #include "Fesl/DebugImpl.h"
@@ -16,8 +14,6 @@
 #include <time.h>
 #include <stdio.h>
 #include <windows.h>
-#undef _interlockedbittestandset
-#undef _interlockedbittestandreset
 #include "FeslCore/IntrusiveList.cpp"
 #include "Fesl/FeslDate.h"
 #include "Fesl/FeslUnknown_0041CB10.h"
@@ -49,7 +45,7 @@
 #include "Fesl/ConnectionStateHandler.h"
 #include <EASTL/algorithm.h>
 #include <math.h>
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 
 extern unsigned char DAT_00BF1DE8;
 

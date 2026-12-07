@@ -65,7 +65,7 @@ typedef char StdOffset0_name[offsetof(StdLayoutClass0, name) == 0x3C ? 1 : -1];
 #include <string.h>
 #include <math.h>
 #include "Physics/PhysicsManager.h"
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #include <xmmintrin.h>
 #include "Math/Vector3f.h"
 #include "Math/Vector4f.h"

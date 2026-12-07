@@ -6,7 +6,7 @@
 #include <deque>
 #include "PartyBackpackChangedMessage.h"
 #include "MessageRegistry.h"
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #pragma intrinsic(_WriteBarrier)
 
 template <> void std::vector<RegistryHandler *>::resize(size_type);
