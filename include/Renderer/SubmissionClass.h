@@ -2,6 +2,10 @@
 
 #include <vector>
 
+namespace Graphics
+{
+class MaterialSemantic;
+}
 namespace Renderer
 {
 class SubmissionClass;
@@ -31,7 +35,7 @@ class SubmissionClass
     void SetForceDraw(bool force);
     bool HasIncludes();
     void SetCondition(SubmissionCondition *cond);
-    bool GetFirstObjectMaterial(void **out);
+    bool GetFirstObjectMaterial(Graphics::MaterialSemantic **out);
     char pad_0000[0x10];            // +0x0 unproven
     std::vector<void *> objects;    // +0x10
     char pad_0020[0x4C];            // +0x20 unproven

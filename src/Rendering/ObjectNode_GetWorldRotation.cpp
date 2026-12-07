@@ -739,7 +739,7 @@ void GraphicsStructures::ObjectNode::SetRoom(void *room)
 }
 
 // FUNCTION: 0x0055E950
-void GraphicsStructures::ObjectNode::UpdateBindPose(Math::Matrix4x4f *parentMatrix)
+void GraphicsStructures::ObjectNode::UpdateBindPose(void *parentMatrix)
 {
     Math::Matrix4x4f local90;
     Math::Matrix4x4f local50;
