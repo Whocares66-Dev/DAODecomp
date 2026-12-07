@@ -1808,7 +1808,7 @@ float AnimationController::BlendRotations(void *outValue, void *entries, unsigne
                 ::Animation::ModelAnimationNode *keys = (::Animation::ModelAnimationNode *)track[0];
                 if (keys != 0)
                 {
-                    float *s = (float *)keys->SampleRotation((void *)&buf, ((TrackEntry *)(p - 3))->time,
+                    float *s = keys->SampleRotation(&buf.x, ((TrackEntry *)(p - 3))->time,
                                                              (unsigned short *)(track + 1), (const void *)(p - 3));
                     sample.x = s[0];
                     sample.y = s[1];
@@ -1849,7 +1849,7 @@ void AnimationController::ApplyAdditiveRotation(void *output, void *entries, uns
                 ::Animation::ModelAnimationNode *node = (::Animation::ModelAnimationNode *)track[0];
                 if (node)
                 {
-                    n = (float *)node->SampleRotation(&buf, e[1], (unsigned short *)(track + 1), (const void *)(e - 8));
+                    n = node->SampleRotation(&buf.x, e[1], (unsigned short *)(track + 1), (const void *)(e - 8));
                     sample.x = n[0];
                     sample.y = n[1];
                     sample.z = n[2];
@@ -1892,8 +1892,8 @@ void AnimationController::BlendTreeRotation(void *output, void *entries, unsigne
                 if (track->keys != 0)
                 {
                     Math::Float4 buffer;
-                    const Math::Float4 *rotation = static_cast<const Math::Float4 *>(
-                        track->keys->SampleRotation(&buffer, node->time, &track->cache, node->sample));
+                    const Math::Float4 *rotation = (const Math::Float4 *)(
+                        track->keys->SampleRotation(&buffer.x, node->time, &track->cache, node->sample));
                     CopyRotation(node->rotation, *rotation);
                 }
                 else

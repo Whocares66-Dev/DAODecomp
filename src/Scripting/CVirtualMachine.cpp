@@ -38,7 +38,7 @@ template __declspec(noinline) ECBase::PoolString::~basic_string();
 
 }
 
-template <class T> static __forceinline size_t InlineVectorSize(const std::vector<T> *v)
+template <class T> static inline size_t InlineVectorSize(const std::vector<T> *v)
 {
     return (VC8VectorFirst(*v) == 0 ? 0 : VC8VectorLast(*v) - VC8VectorFirst(*v));
 }
@@ -166,12 +166,12 @@ struct WStringBox
 
 extern const unsigned int DAT_00AF046C;
 
-static __forceinline const wchar_t *StringData(const ECBase::ECString &s)
+static inline const wchar_t *StringData(const ECBase::ECString &s)
 {
     return s.c_str();
 }
 
-__forceinline Resources::~Resources()
+inline Resources::~Resources()
 {
     Release();
 }
@@ -421,37 +421,37 @@ void CVirtualMachine::SetCommandImplementer(CVirtualMachineCmdImplementer *imple
 }
 
 template <>
-__forceinline ScriptArrayRef<ScriptArray::IntArray>::ScriptArrayRef(const ScriptArrayRef &other)
+inline ScriptArrayRef<ScriptArray::IntArray>::ScriptArrayRef(const ScriptArrayRef &other)
     : elements(other.elements), refCount(other.refCount)
 {
     ++*refCount;
 }
 template <>
-__forceinline ScriptArrayRef<ScriptArray::FloatArray>::ScriptArrayRef(const ScriptArrayRef &other)
+inline ScriptArrayRef<ScriptArray::FloatArray>::ScriptArrayRef(const ScriptArrayRef &other)
     : elements(other.elements), refCount(other.refCount)
 {
     ++*refCount;
 }
 template <>
-__forceinline ScriptArrayRef<ScriptArray::ObjectArray>::ScriptArrayRef(const ScriptArrayRef &other)
+inline ScriptArrayRef<ScriptArray::ObjectArray>::ScriptArrayRef(const ScriptArrayRef &other)
     : elements(other.elements), refCount(other.refCount)
 {
     ++*refCount;
 }
 template <>
-__forceinline ScriptArrayRef<ScriptArray::StringArray>::ScriptArrayRef(const ScriptArrayRef &other)
+inline ScriptArrayRef<ScriptArray::StringArray>::ScriptArrayRef(const ScriptArrayRef &other)
     : elements(other.elements), refCount(other.refCount)
 {
     ++*refCount;
 }
 template <>
-__forceinline ScriptArrayRef<ScriptArray::ResourceArray>::ScriptArrayRef(const ScriptArrayRef &other)
+inline ScriptArrayRef<ScriptArray::ResourceArray>::ScriptArrayRef(const ScriptArrayRef &other)
     : elements(other.elements), refCount(other.refCount)
 {
     ++*refCount;
 }
 template <>
-__forceinline ScriptArrayRef<ScriptArray::StructureArray>::ScriptArrayRef(const ScriptArrayRef &other)
+inline ScriptArrayRef<ScriptArray::StructureArray>::ScriptArrayRef(const ScriptArrayRef &other)
     : elements(other.elements), refCount(other.refCount)
 {
     ++*refCount;
@@ -1678,18 +1678,18 @@ template <> inline __declspec(noinline) void ECBase::ECDynArray<char>::ReserveIf
         this->reserve(count);
 }
 
-static __forceinline const ResumeRecord &DebugResumeState(const int *state)
+static inline const ResumeRecord &DebugResumeState(const int *state)
 {
     return *reinterpret_cast<const ResumeRecord *>(state);
 }
 
-static __forceinline bool SingleStepping(const int *state)
+static inline bool SingleStepping(const int *state)
 {
     const ResumeRecord &step = DebugResumeState(state);
     return step.flag == 1 || step.mode == 1;
 }
 
-static __forceinline bool StopBeforeInstruction(int curPc, int *extra, int startLine, int startDepth,
+static inline bool StopBeforeInstruction(int curPc, int *extra, int startLine, int startDepth,
                                                 const CVirtualMachine &vm)
 {
     if (curPc == -1)
