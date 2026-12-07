@@ -112,6 +112,10 @@ int s_mapFormatCopy = 9;
 
 float s_splitBlendReach = 20.0f;
 
+float s_cameraMoveThresholdSq = 25.0f;
+
+float s_cameraTurnThresholdCos = 0.95f;
+
 int s_detailLevel = 2;
 
 Math::Vector4f s_lightDirection(0.0f, 0.0f, -1.0f, 0.0f);
@@ -148,6 +152,10 @@ unsigned int s_flags;
 static float s_speedTreeLightSwitch;
 
 ShaderBuffer s_shaderBuffer;
+
+__m128 s_previousCameraPosition;
+
+__m128 s_previousCameraForward;
 
 } // namespace ShadowMaps
 
@@ -688,10 +696,6 @@ void ResetPartitions()
 // FUNCTION: 0x00452960
 void SetCamera(ICameraInternal *camera)
 {
-    static float s_cameraMoveThresholdSq = 25.0f;
-    static float s_cameraTurnThresholdCos = 0.95f;
-    static __m128 s_previousCameraPosition;
-    static __m128 s_previousCameraForward;
     Math::Vector4f pos;
     pos.x = 0.0f;
     pos.y = 0.0f;

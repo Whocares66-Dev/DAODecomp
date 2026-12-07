@@ -64,10 +64,12 @@ class MeleeRing
     bool PlaceFacesAway(unsigned int *index, const Math::Vector4f *point);
     bool PlaceCoveredByCircle(unsigned int *idx, void *circle, float radius);
     static unsigned int s_claimMarginPlaces;
+    static unsigned int s_markMarginPlaces;
     void MarkClaimMargin(int from, int to, unsigned int id);
     void MarkMargin(int low, int high, unsigned int id);
     unsigned int WidthInPlaces(float width);
     static float s_standPointMinStep;
+    static float s_standPointStepFraction;
     bool StandPoint(Math::Vector4f *out, unsigned int index, unsigned int areaId, float dist, float den, float space,
                     bool nearOK);
     struct Place
@@ -155,3 +157,6 @@ class MeleeRing
     FixedArray<Math::Vector4f *> corners;    // +0x40
     FixedArray<Place *> places;              // +0x48
 };
+
+// The ring-table ids CCCreature::CreateMeleeRings reads (defined in MeleeRing.cpp, 0x00B230FC)
+extern const unsigned int s_ringTableIds[9];

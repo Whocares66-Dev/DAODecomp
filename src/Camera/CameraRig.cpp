@@ -1173,10 +1173,11 @@ void CameraRig::ClearBehaviours()
     measuredRadius = 0.0f;
 }
 
+static const unsigned int s_behaviourChannelMasks[6] = {1, 2, 3, 2, 7, 4};
+
 // FUNCTION: 0x006C4430
 unsigned int CameraRig::AddBehaviour(int kind, int key)
 {
-    static const unsigned int s_behaviourChannelMasks[6] = {1, 2, 3, 2, 7, 4};
     ChunkPool<CameraRigBehaviour> *pool = &behaviourPool;
     CameraRigBehaviour *acquired = (CameraRigBehaviour *)pool->AcquireAndInit();
     acquired->kind = kind;

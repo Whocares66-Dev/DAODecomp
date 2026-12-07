@@ -44,6 +44,8 @@ namespace BinkVideo
 {
 int s_alphaPsAlpha;
 
+int s_vsAdjustParam;
+
 int s_alphaPsYplane;
 
 int s_alphaPsCrplane;
@@ -490,7 +492,6 @@ void BinkVideo::CreateDrawResources(Graphics::GraphicsDriver *device, unsigned i
     s_alphaPsAplane = device->vfunction69(shader, "Aplane");
     s_alphaPsAlpha = device->vfunction70(shader, "Alpha");
 
-    static int s_vsAdjustParam;
     s_vsAdjustParam = device->vfunction70(
         static_cast<Graphics::MaterialVertexShader *>(g_binkVertexShader.Get())->GetDeviceShader(), "AdjustParam");
 }

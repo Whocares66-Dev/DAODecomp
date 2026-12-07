@@ -2646,11 +2646,12 @@ void CCCreature::SetShownInRoom(unsigned char on)
     }
 }
 
+static const unsigned int s_handSlots[3] = {0, 1, 2};
+
 // From src/Game/0x006A0ED0_CCCreature_ForEachHandSlotItem.cpp
 // FUNCTION: 0x006A0ED0
 void CCCreature::ForEachHandSlotItem(void(__cdecl *callback)(void *))
 {
-    static const unsigned int s_handSlots[3] = {0, 1, 2};
     for (unsigned int i = 0; i < 3; ++i)
     {
         unsigned int slot = s_handSlots[i];
@@ -4729,6 +4730,8 @@ bool CCCreature::GetSyncTreeName(ECBase::ECString *outName)
     return result;
 }
 
+unsigned char CCCreature::s_throttleUpdates = 1;
+
 // From src/Game/0x006A5200_CCCreature_ThrottleUpdate.cpp
 // FUNCTION: 0x006A5200
 bool CCCreature::ThrottleUpdate(float *param_1)
@@ -4743,7 +4746,6 @@ bool CCCreature::ThrottleUpdate(float *param_1)
         timeSinceFullUpdate = *param_1 + timeSinceFullUpdate;
         if (!modelOnScreen)
         {
-            static unsigned char s_throttleUpdates = 1;
             if (!isInParty.Get() && s_throttleUpdates)
             {
                 float thr = 0.5f;
@@ -6287,13 +6289,15 @@ bool CCCreature::CanPerformPlaceableAction(CCPlaceable *placeable)
     return enabled;
 }
 
+static const unsigned int s_materialColumnHashes[8] = {0xEE7D8E65u, 0xC550DDA6u, 0xDC4BECE7u, 0x930A7A20u,
+                                                       0x8A114B61u, 0xA13C18A2u, 0xB82729E3u, 0x3FBF352Cu};
+
+static const int s_equipmentSlots[12] = {0, 1, 2, 4, 5, 6, 7, 9, 10, 11, 12, 13};
+
 // From src/Game/0x006A88F0_CCCreature_ForScript_ScaleEquippedItems.cpp
 // FUNCTION: 0x006A88F0
 void CCCreature::ForScript_ScaleEquippedItems(int param_1)
 {
-    static const unsigned int s_materialColumnHashes[8] = {0xEE7D8E65u, 0xC550DDA6u, 0xDC4BECE7u, 0x930A7A20u,
-                                                           0x8A114B61u, 0xA13C18A2u, 0xB82729E3u, 0x3FBF352Cu};
-    static const int s_equipmentSlots[12] = {0, 1, 2, 4, 5, 6, 7, 9, 10, 11, 12, 13};
     if ((equippedItemsScaled == 0 || param_1 != 0) && combatantType == ScriptConst::CREATURE_TYPE_COMBATANT)
     {
         if (!g_clientExoApp->GetParty()->IsInParty(CGameObject_data.Get()))
@@ -6615,10 +6619,11 @@ int Pathfinding::Path::GetPointCount()
     return (int)(waypoints.RawLast() - f);
 }
 
+const char *CCCreature::s_bodyBagTemplateResRef = "gen_ip_bodybag";
+
 // FUNCTION: 0x006A91E0
 void CCCreature::ForScript_SpawnBodyBag(bool flag)
 {
-    static const char *s_bodyBagTemplateResRef = "gen_ip_bodybag";
     unsigned int none = 0xffffffff;
     if (GetDecayBehaviour() == 3)
     {
@@ -7756,7 +7761,6 @@ bool CCCreature::IsPerceivingHostiles()
 void CCCreature::CreateMeleeRings()
 {
     static float s_meleeRingOffsetLimit = 0.5f;
-    static const unsigned int s_ringTableIds[9] = {125, 126, 127, 128, 129, 130, 131, 132, 133};
     CCCreature *volatile self = this;
     unsigned int i;
     MeleeRings *rings = &meleeRings;
@@ -12808,10 +12812,11 @@ void CCCreature::ClearHandItemStealth(void *item)
     static_cast<CCItem *>(item)->ApplyLastOnHitPropertyVfx(static_cast<CCItem *>(item));
 }
 
+volatile int CCCreature::s_stealthCrustVfxId = 90284;
+
 // FUNCTION: 0x006BC360
 void CCCreature::ApplyHandItemStealth(void *item)
 {
-    static volatile int s_stealthCrustVfxId = 90284;
     RemoveItemStealthEffect(item);
     static_cast<CCItem *>(item)->RemovePropertyVfx(static_cast<CCItem *>(item));
     CGameEffect *effect = new CGameEffect(4);

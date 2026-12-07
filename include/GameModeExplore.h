@@ -93,6 +93,7 @@ class GameModeExplore : public GameMode
 #endif
     // Exe-proven static members of GameModeExplore
     static int g_aimRing;                                      // 0x00C0679C
+    static int s_markedTargetId;
     static bool g_aimRemake;                                   // 0x00C35E74
     static bool s_dragSelecting;                               // 0x00C35E75
     static bool s_dragBoxMoved;                                // 0x00C35E76

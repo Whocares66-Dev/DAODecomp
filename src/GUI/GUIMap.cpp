@@ -203,6 +203,8 @@ struct MaskVertex
     float u, v;
 };
 
+const wchar_t *GUI::GUIMap::s_maskName = L"mapmask";
+
 // FUNCTION: 0x0072F5D0
 void GUI::GUIMap::CreateMaskResources()
 {
@@ -215,7 +217,6 @@ void GUI::GUIMap::CreateMaskResources()
     fogBrushMaterial =
         static_cast<Graphics::MaterialObjectInstance *>(Graphics::MaterialObjectManager::Get()->CreateInstance(
             (void *)&static_cast<const ECBase::ECString &>(L"mapfogbrush")));
-    static const wchar_t *s_maskName = L"mapmask";
     holder = TexManager::TextureManager::Get()->CreateRenderTarget(&static_cast<const ECBase::ECString &>(s_maskName),
                                                                    256, 256, 1, 3, 1, 0, 0);
     brushRenderContext = new Renderer::RenderContext();
