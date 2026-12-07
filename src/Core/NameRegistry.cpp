@@ -1,5 +1,4 @@
-// The original translation unit of the object 0x00A32240..0x00A32B50 (tools/tu_map.py), functions in exe order
-// (tools/tu_restore.py).
+// The original translation unit of the object 0x00A32240..0x00A32B20, functions in exe order.
 
 #include "PCH/CorePCH.h"
 #include "NameRegistry.h"
@@ -7,7 +6,6 @@
 #include "NameRegistry/EntryBC.h"
 #include "Resources.h"
 #include "NameRegistry/Node.h"
-#include "INetLayer.h"
 
 // Only the destructor needs the complete block and its Bucket array.
 struct NameRegistry::Block
@@ -266,16 +264,3 @@ NameRegistry::~NameRegistry()
         ECMemory::Free(cur);
     }
 }
-
-// From src/Network/0x00A32B20_INetLayer_INetLayer.cpp
-// FUNCTION: 0x00A32B20
-inline INetLayer::~INetLayer()
-{
-}
-
-#pragma inline_depth(0)
-void dao_emit_INetLayer_dtor(INetLayer *p)
-{
-    p->INetLayer::~INetLayer();
-}
-#pragma inline_depth()
