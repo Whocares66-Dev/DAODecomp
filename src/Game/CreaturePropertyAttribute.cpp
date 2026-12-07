@@ -13,7 +13,7 @@
 
 extern "C" wchar_t *__cdecl wcsncpy(wchar_t *, const wchar_t *, size_t);
 
-void PushProperty(std::vector<CreatureProperty *> *list, CreatureProperty *obj, ECBase::ECString *a2)
+static inline void PushProperty(std::vector<CreatureProperty *> *list, CreatureProperty *obj, ECBase::ECString *a2)
 {
     wcsncpy(obj->name, a2->c_str(), 20);
     list->push_back(obj);
@@ -21,7 +21,7 @@ void PushProperty(std::vector<CreatureProperty *> *list, CreatureProperty *obj, 
 
 // The literals convert at the call (ECString(const char*) 0x004C4140): a temporary bound to
 // const ECString& is no /GS buffer, so it sits below the shadow copy of the list parameter.
-bool NotEqualType(ECBase::ECString &upper, const ECBase::ECString &type)
+static inline bool NotEqualType(ECBase::ECString &upper, const ECBase::ECString &type)
 {
     return upper.operator!=(const_cast<ECBase::ECString *>(&type));
 }

@@ -14,7 +14,7 @@
 
 extern "C" wchar_t *__cdecl wcsncpy(wchar_t *, const wchar_t *, size_t);
 
-__forceinline void PushProperty(std::vector<CreatureProperty *> *list, CreatureProperty *obj, ECBase::ECString *a2)
+static inline void PushProperty(std::vector<CreatureProperty *> *list, CreatureProperty *obj, ECBase::ECString *a2)
 {
     wcsncpy(obj->name, a2->c_str(), 20);
     list->push_back(obj);
@@ -22,7 +22,7 @@ __forceinline void PushProperty(std::vector<CreatureProperty *> *list, CreatureP
 
 // The literals convert at the call (ECString(const char*) 0x004C4140): a temporary bound to
 // const ECString& is no /GS buffer, so it sits below the shadow copy of the list parameter.
-__forceinline bool NotEqualType(ECBase::ECString &upper, const ECBase::ECString &type)
+static inline bool NotEqualType(ECBase::ECString &upper, const ECBase::ECString &type)
 {
     return upper.operator!=(const_cast<ECBase::ECString *>(&type));
 }
@@ -103,7 +103,7 @@ float __cdecl Clamp(float value, float maximum, float minimum);
 
 namespace ECBase
 {
-template <> void ECDynArrayResizeDefault(std::vector<unsigned short> &v, unsigned int n)
+template <> inline void ECDynArrayResizeDefault(std::vector<unsigned short> &v, unsigned int n)
 {
     v.resize(n);
 }

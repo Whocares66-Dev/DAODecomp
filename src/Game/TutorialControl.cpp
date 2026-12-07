@@ -67,7 +67,7 @@ void Messages::MessageReceiver::CallInitMessageReceiver()
 }
 
 // FUNCTION: 0x00692E00
-inline __declspec(noinline) Messages::ClassInfo *TutorialControl::StaticClassInfo()
+inline Messages::ClassInfo *TutorialControl::StaticClassInfo()
 {
     DAO_CLASS_INFO_BODY(SmartData::SmartObject::StaticClassInfo())
 }
@@ -460,7 +460,6 @@ inline TutorialControl::~TutorialControl()
     InputModes::Get()->Pop(L"TrainingTutorialMode");
 }
 
-#pragma inline_depth(1)
 // FUNCTION: 0x00693F10
 void TutorialControl::AddTutorial(ECBase::ECString guid, int flag)
 {
@@ -489,7 +488,6 @@ void TutorialControl::AddTutorial(ECBase::ECString guid, int flag)
     }
 }
 
-#pragma inline_depth()
 // FUNCTION: 0x00694180
 SmartData::SmartObject *TutorialControl::Clone()
 {
