@@ -15,10 +15,6 @@
 #include "StoreChangedMessage.h"
 #include "PartyBackpackChangedMessage.h"
 
-// Defined in src/Game/CCCreatureTextHelpers.cpp (folds with 0x006BFB00).
-template <>
-ECBase::ECString SmartData::Attribute<FilteredGroupedItemView *, SmartData::IndexedPointerMemberLookup>::GetText();
-
 #undef GetObject // Keep the engine method name after windows.h.
 
 Messages::ClassInfo PartyBackpackChangedMessage::s_classInfo = {-1, 0};
@@ -550,10 +546,3 @@ SmartData::SmartObject *GUI::GUIStore::Clone()
     return new GUIStore(*this);
 }
 
-template <>
-ECBase::ECString SmartData::Attribute<FilteredGroupedItemView *, SmartData::IndexedPointerMemberLookup>::GetText()
-{
-    ECBase::ECString result;
-    ECBase::ECString::AssignInt(reinterpret_cast<int>(Get()), &result);
-    return result;
-}
