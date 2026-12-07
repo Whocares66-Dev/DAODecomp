@@ -71,7 +71,7 @@ __forceinline Math::Vector4f ReadVector(StructReader &r, unsigned id, const Math
 // FUNCTION: 0x0057E6A0
 Gff4::StructReader Gff4::StructReader::ReadStructById(unsigned int id)
 {
-    TemplateViewBuf buf;
+    Gff4::TemplateView buf;
     return GetStructField(GetTemplateView(&buf)->FindFieldById(id));
 }
 
@@ -102,7 +102,7 @@ void *Gff4::StructReader::ReadFloatVector4(void *out, void *field, float *defaul
 // FUNCTION: 0x0057E750
 inline __declspec(noinline) void *Gff4::StructReader::GetListReaderById(void *out, unsigned int id)
 {
-    TemplateViewBuf buf;
+    Gff4::TemplateView buf;
     Field *f = GetTemplateView(&buf)->FindFieldById(id);
     MakeListReader(out, f);
     return out;
@@ -117,7 +117,7 @@ extern __declspec(selectany) void *(Gff4::StructReader::*const g_emit_StructRead
 // FUNCTION: 0x0057E790
 void *Gff4::StructReader::ReadFloatVector4ById(void *out, unsigned int id, float *defaultValue)
 {
-    TemplateViewBuf buf;
+    Gff4::TemplateView buf;
     ReadFloatVector4(out, GetTemplateView(&buf)->FindFieldById(id), defaultValue);
     return out;
 }

@@ -3251,7 +3251,7 @@ void Stage::FindCameraByTag(void *out, const wchar_t *tag)
 char Stage::GetPlacePose(void *tag, float *position, float *orientation)
 {
     Gff4::StructReader local;
-    int tmp[4];
+    Gff4::TemplateView tmp;
     Math::Vector4f def;
     Math::Vector4f outv;
     FindPlaceByTag(&local, static_cast<const ECBase::ECString *>(tag)->c_str());
@@ -3260,7 +3260,7 @@ char Stage::GetPlacePose(void *tag, float *position, float *orientation)
         def.x = 0.0f;
         def.y = 0.0f;
         def.z = 0.0f;
-        local.ReadFloatVector3(&outv, ((Gff4::TemplateView *)local.GetTemplateView(tmp))->FindFieldById(4), &def.x);
+        local.ReadFloatVector3(&outv, ((Gff4::TemplateView *)local.GetTemplateView(&tmp))->FindFieldById(4), &def.x);
         def.x = 0.0f;
         def.y = 0.0f;
         def.z = 0.0f;
@@ -3445,9 +3445,9 @@ char Stage::GetBounds(float *stagePosition, const Quaternion *stageOrientation, 
             BoundsVec4u def(0.0f, 0.0f, 0.0f);
             BoundsVec4u vec;
             Gff4::StructReader *sr = &GetPlaceAt(i);
-            int tv[4];
+            Gff4::TemplateView tv;
             BoundsVec4 rot;
-            sr->ReadFloatVector3(&vec, sr->GetTemplateView(tv)->FindFieldById(4), &def.x);
+            sr->ReadFloatVector3(&vec, sr->GetTemplateView(&tv)->FindFieldById(4), &def.x);
             BoundsVec4 *r =
                 (BoundsVec4 *)Quaternion::RotateVector((Vector3 *)&rot, stageOrientation, (const Vector3 *)&vec);
             __m128 v = _mm_add_ps(*(__m128 *)r, *(__m128 *)stagePosition);
@@ -3465,9 +3465,9 @@ char Stage::GetBounds(float *stagePosition, const Quaternion *stageOrientation, 
             BoundsVec4u def(0.0f, 0.0f, 0.0f);
             BoundsVec4u vec;
             Gff4::StructReader *sr = &GetCameraAt(i);
-            int tv[4];
+            Gff4::TemplateView tv;
             BoundsVec4 rot;
-            sr->ReadFloatVector3(&vec, sr->GetTemplateView(tv)->FindFieldById(4), &def.x);
+            sr->ReadFloatVector3(&vec, sr->GetTemplateView(&tv)->FindFieldById(4), &def.x);
             BoundsVec4 *r =
                 (BoundsVec4 *)Quaternion::RotateVector((Vector3 *)&rot, stageOrientation, (const Vector3 *)&vec);
             __m128 v = _mm_add_ps(*(__m128 *)stagePosition, *(__m128 *)r);
@@ -3499,9 +3499,9 @@ EC::Cutscene::Curve::Curve(void *gff4Struct)
 {
     Gff4::StructReader *reader = (Gff4::StructReader *)gff4Struct;
     float def = 0.0f;
-    int a[4];
+    Gff4::TemplateView a;
     Gff4::TemplateView b;
-    void *f0 = ((Gff4::TemplateView *)reader->GetTemplateView(a))->FindFieldById(0x14e6);
+    void *f0 = ((Gff4::TemplateView *)reader->GetTemplateView(&a))->FindFieldById(0x14e6);
     baseValue = reader->ReadFloat(f0, &def);
     reader->ReadList(a, ((Gff4::TemplateView *)reader->GetTemplateView(&b))->FindFieldById(0x14e7));
     vertices = *(Gff4::ListReader *)a;
@@ -3520,7 +3520,7 @@ float EC::Cutscene::Curve::ValueAt(float time)
     {
         int third[4], second[4], first[4];
     } buffers;
-    Gff4::StructReader local58;
+    Gff4::TemplateView local58;
     Gff4::StructReader local48;
     float points[4][2];
     union {
@@ -6313,7 +6313,7 @@ float EC::Cutscene::Actor::Action::GetGroundDelta(void *placePosition)
 EC::Cutscene::Actor::ActionMakeActiveCamera::ActionMakeActiveCamera(void *gffStruct, void *actor)
     : Action(static_cast<Gff4::StructReader *>(gffStruct), static_cast<Actor *>(actor))
 {
-    TemplateViewHolder buf;
+    Gff4::TemplateView buf;
     Gff4::StructReader *reader = (Gff4::StructReader *)gffStruct;
     actor = (void *)0xffffffff;
     void *field = ((Gff4::TemplateView *)reader->GetTemplateView(&buf))->FindFieldById(0x15ea);
@@ -6340,7 +6340,7 @@ EC::Cutscene::Actor::ActionTogglePhysics::ActionTogglePhysics(void *gffStruct, v
 EC::Cutscene::Actor::ActionSetGore::ActionSetGore(void *gffStruct, void *actor)
     : Action(static_cast<Gff4::StructReader *>(gffStruct), static_cast<Actor *>(actor))
 {
-    TemplateBuf buf;
+    Gff4::TemplateView buf;
     float dflt = 0.0f;
     Gff4::StructReader *reader = (Gff4::StructReader *)gffStruct;
     void *field = ((Gff4::TemplateView *)reader->GetTemplateView(&buf))->FindFieldById(0x1676);
@@ -6465,7 +6465,7 @@ EC::Cutscene::Actor::ActionPlayMovie::ActionPlayMovie(void *reader, void *actorA
 {
     actorArg = (void *)L"";
     {
-        WStrBuf local;
+        Gff4::TemplateView local;
         void *field =
             ((Gff4::TemplateView *)((Gff4::StructReader *)reader)->GetTemplateView(&local))->FindFieldById(0x166c);
         void *str = ((Gff4::StructReader *)reader)->ReadStringPtr(field, &actorArg);
@@ -6580,10 +6580,10 @@ void EC::Cutscene::Actor::AddAnimationTree(void *animName)
 // FUNCTION: 0x007DDAA0
 EC::Cutscene::Actor::Action *EC::Cutscene::Actor::CreateAction(Gff4::StructReader *reader)
 {
-    int view[4];
+    Gff4::TemplateView view;
     unsigned char def = 0;
     Action *action = 0;
-    void *field = reader->GetTemplateView(view)->FindFieldById(0x14b4);
+    void *field = reader->GetTemplateView(&view)->FindFieldById(0x14b4);
     unsigned char type = reader->ReadByte(field, &def);
     switch (type)
     {

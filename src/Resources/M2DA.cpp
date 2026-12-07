@@ -239,7 +239,7 @@ unsigned char Gff4::StructReader::ReadByte(void *field, unsigned char *defaultVa
 {
     if (field != 0)
     {
-        unsigned int buf[2];
+        Gff4::TemplateView buf;
         StructReader *s = this;
         unsigned int *q = s->GetQword_0x0(buf);
         int b = *(int *)(*(int *)q + 0x18) + *(int *)q;

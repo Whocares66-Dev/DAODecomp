@@ -1026,7 +1026,7 @@ void EC::CExteriorChunk::ReadRmlHeader(Gff4::StructReader *reader, ChunkManager 
     defA.x = 0.0f;
     defA.y = 0.0f;
     defA.z = 0.0f;
-    Math::Vector4f tmp;
+    Gff4::TemplateView tmp;
     reader->ReadFloatVector3(&pos, reader->GetTemplateView(&tmp)->FindFieldById(4), &defA.x);
     *reinterpret_cast<__m128 *>(&positionX) = pos.v;
     tmp.x = 0.0f;

@@ -554,7 +554,7 @@ void *__cdecl ReadVector4At(void *out, unsigned char *base, int offset)
 bool GraphicsStructures::ModelHierarchyReader::ReadNodeTranslation(Gff4::StructReader *reader,
                                                                    ObjectNodeBlueprint *node)
 {
-    Math::Vector4f buf;
+    Gff4::TemplateView buf;
     Math::Vector4f out;
     Math::Vector4f def;
     def.x = 0.0f;
@@ -651,7 +651,7 @@ void *Gff4::StructReader::ReadVector4(void *out, void *field, void *defaultValue
 // FUNCTION: 0x0058CF60
 bool GraphicsStructures::ModelHierarchyReader::ReadNodeRotation(Gff4::StructReader *reader, ObjectNodeBlueprint *node)
 {
-    Math::Float4 buf;
+    Gff4::TemplateView buf;
     float *p =
         static_cast<float *>(reader->ReadFloatVector4ById(&buf, Gff4::FieldId::MMHRotation, &Math::VectorUA4f(true)));
     node->rotation.x = p[0];
@@ -977,7 +977,7 @@ bool GraphicsStructures::ModelHierarchyReader::ReadNodeAgeMaps(Gff4::StructReade
 
     value = 0;
     // one 16-byte buffer serves as the node's template view and then as each element's reader
-    Gff4::StructReader elementReader;
+    Gff4::TemplateView elementReader;
     unsigned int *field = reinterpret_cast<unsigned int *>(
         reader->GetTemplateView(&elementReader)->FindFieldById(Gff4::FieldId::MMHNodeAgeMapCount));
     unsigned int keyCount = reader->ReadDword(field, &value);
@@ -1269,7 +1269,7 @@ bool GraphicsStructures::ModelHierarchyReader::ReadExport(Gff4::StructReader *st
 bool GraphicsStructures::ModelHierarchyReader::ReadSpawnVolumeMeshData(Gff4::StructReader *reader,
                                                                        SpawnVolumeMesh *mesh)
 {
-    Math::Vector4f buf;
+    Gff4::TemplateView buf;
     // aligned scratch for VectorUA4f::SetFromVector3W (no constructor runs)
     __declspec(align(16)) Math::VectorUA4f homogeneous;
     Gff4::StructReader::ListPointer list;

@@ -547,14 +547,14 @@ int Conversation::GetLineConditionScriptParameter(unsigned int line)
     Gff4::StructReader *reader = (Gff4::StructReader *)(GetLine(&local20, line));
     Gff4::Field *field;
     {
-        Gff4::StructReader local10;
+        Gff4::TemplateView local10;
         field = reader->GetTemplateView(&local10)->FindFieldById(Gff4::FieldId::ConversationLineCond);
     }
     Gff4::StructReader local30 = reader->GetStructField(field);
     if (local30.dataPtr != 0)
     {
         line = 0;
-        Gff4::StructReader local10b;
+        Gff4::TemplateView local10b;
         Gff4::Field *field2 =
             local30.GetTemplateView(&local10b)->FindFieldById(Gff4::FieldId::ConversationScriptParameter);
         return local30.ReadDword((unsigned int *)field2, &line);

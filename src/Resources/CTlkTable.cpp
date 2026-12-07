@@ -92,10 +92,9 @@ inline __declspec(noinline) unsigned Gff4::StructReader::ReadDword(void *field, 
 {
     if (field)
     {
-        unsigned buf[2];
+        ImageView buf;
         StructReader *s = this;
-        unsigned *q = s->GetQword_0x0(buf);
-        ImageHeader *image = reinterpret_cast<ImageHeader *>(*q);
+        ImageHeader *image = s->GetQword_0x0(&buf)->data;
         char *data = reinterpret_cast<char *>(image) + image->dataBase;
         return ReadDwordAt(data, static_cast<Field *>(field)->offset + static_cast<unsigned int>(dataPtr - data));
     }
@@ -113,21 +112,18 @@ unsigned int Gff4::StructReader::ReadDwordById(unsigned int fieldId, unsigned in
 // The by-value overload: the same code, folded with GetTemplateView(void *) by the linker (/OPT:ICF).
 Gff4::TemplateView Gff4::StructReader::GetTemplateView()
 {
-    struct Q
-    {
-        int lo, hi;
-    } q;
+    ImageView q;
     TemplateView view;
-    ((ImageView *)GetQword_0x0((unsigned int *)&q))->GetTemplateView(&view, typeIndex);
+    GetQword_0x0(&q)->GetTemplateView(&view, typeIndex);
     return view;
 }
 
 // Folded with 0x00880550 (copies the first two dwords into out).
-unsigned int *Gff4::StructReader::GetQword_0x0(unsigned int *out)
+Gff4::ImageView *Gff4::StructReader::GetQword_0x0(ImageView *out)
 {
-    unsigned int *__restrict dst = out;
-    dst[0] = reinterpret_cast<unsigned int>(image);
-    dst[1] = imageSize;
+    ImageView *__restrict dst = out;
+    dst->data = image;
+    dst->size = imageSize;
     return dst;
 }
 

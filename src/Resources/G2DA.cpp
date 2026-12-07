@@ -235,7 +235,7 @@ int G2DA::FindColumn(unsigned int columnHash)
     ((Gff4::ImageView *)imageData)->GetRootStructReader(&sr);
     Gff4::Field *f;
     {
-        Gff4::StructReader buf;
+        Gff4::TemplateView buf;
         f = sr.GetTemplateView(&buf)->FindFieldById(0x2712);
     }
     int off;
@@ -276,7 +276,7 @@ int G2DA::FindRow(int rowId)
     ((Gff4::ImageView *)imageData)->GetRootStructReader(&sr);
     Gff4::Field *f;
     {
-        Gff4::StructReader buf;
+        Gff4::TemplateView buf;
         f = sr.GetTemplateView(&buf)->FindFieldById(0x2713);
     }
     int off;
@@ -487,7 +487,7 @@ bool G2DA::GetRowStruct(int rowIndex, void *out)
     ((Gff4::ImageView *)imageData)->GetRootStructReader(&sr);
     Gff4::Field *f;
     {
-        Gff4::StructReader buf;
+        Gff4::TemplateView buf;
         f = ((Gff4::TemplateView *)sr.GetTemplateView(&buf))->FindFieldById(0x2713);
     }
     int off;
@@ -604,7 +604,7 @@ bool G2DA::NumberRows(unsigned int first)
     ((Gff4::ImageView *)imageData)->GetRootStructReader(&sr);
     Gff4::Field *f;
     {
-        Gff4::StructReader buf;
+        Gff4::TemplateView buf;
         f = ((Gff4::TemplateView *)sr.GetTemplateView(&buf))->FindFieldById(0x2713);
     }
     int off;
@@ -625,7 +625,7 @@ bool G2DA::NumberRows(unsigned int first)
     for (; i < count; i++)
     {
         Gff4::StructReader row = lr.GetStructElement(i);
-        Gff4::StructReader buf2;
+        Gff4::TemplateView buf2;
         Gff4::Field *f2 = ((Gff4::TemplateView *)row.GetTemplateView(&buf2))->FindFieldById(0x2715);
         if (f2 != 0)
         {

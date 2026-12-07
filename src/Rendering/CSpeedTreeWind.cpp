@@ -943,7 +943,7 @@ bool GraphicsStructures::CSpeedTreeWind::LoadWnd(void *name)
             {
                 ClothDirection v;
                 ClothDirection d;
-                int view[4];
+                Gff4::TemplateView view;
             } vectors;
             ClothDirection &v = vectors.v;
             ClothDirection &d = vectors.d;
@@ -955,7 +955,7 @@ bool GraphicsStructures::CSpeedTreeWind::LoadWnd(void *name)
             d.x = 0.0f;
             d.y = 0.0f;
             d.z = 0.0f;
-            reader.ReadFloatVector3(&v, reader.GetTemplateView(view)->FindFieldById(0x55f4), &d.x);
+            reader.ReadFloatVector3(&v, reader.GetTemplateView(&view)->FindFieldById(0x55f4), &d.x);
             *(__m128 *)&v = *(__m128 *)::Vector3::Normalized(&temp, (const ::Vector3 *)&v);
             SetStrengthAndDirection(input.settings.def, &v, true);
             input.settings.def = 0.0f;
@@ -993,25 +993,25 @@ bool GraphicsStructures::CSpeedTreeWind::LoadWnd(void *name)
             v.y = 0.0f;
             v.z = 0.0f;
             v.w = 1.0f;
-            reader.ReadFloatVector4(&d, reader.GetTemplateView(view)->FindFieldById(0x560b), &v.x);
+            reader.ReadFloatVector4(&d, reader.GetTemplateView(&view)->FindFieldById(0x560b), &v.x);
             SetBranchOscillationX(d.x, d.z, d.y, d.w);
             d.x = 0.0f;
             d.y = 0.0f;
             d.z = 0.0f;
             d.w = 1.0f;
-            reader.ReadFloatVector4(&v, reader.GetTemplateView(view)->FindFieldById(0x560c), &d.x);
+            reader.ReadFloatVector4(&v, reader.GetTemplateView(&view)->FindFieldById(0x560c), &d.x);
             SetBranchOscillationY(v.x, v.z, v.y, v.w);
             d.x = 0.0f;
             d.y = 0.0f;
             d.z = 0.0f;
             d.w = 1.0f;
-            reader.ReadFloatVector4(&v, reader.GetTemplateView(view)->FindFieldById(0x560d), &d.x);
+            reader.ReadFloatVector4(&v, reader.GetTemplateView(&view)->FindFieldById(0x560d), &d.x);
             SetLeafRocking(v.x, v.z, v.y, v.w);
             d.x = 0.0f;
             d.y = 0.0f;
             d.z = 0.0f;
             d.w = 1.0f;
-            reader.ReadFloatVector4(&v, reader.GetTemplateView(view)->FindFieldById(0x560e), &d.x);
+            reader.ReadFloatVector4(&v, reader.GetTemplateView(&view)->FindFieldById(0x560e), &d.x);
             SetLeafRustling(v.x, v.z, v.y, v.w);
             input.settings.c = 0.0f;
             input.settings.d = 0.0f;

@@ -569,7 +569,7 @@ inline __declspec(noinline) void *Gff4::StructReader::ReadStringPtr(void *field,
 {
     if (field != 0)
     {
-        unsigned int buf[2];
+        Gff4::TemplateView buf;
         int *p = *(int **)GetQword_0x0(buf);
         char *base = (char *)p + p[6];
         return Gff4::ReadStringPtrAt(base, (int)(dataPtr + ((int *)field)[2] - base));

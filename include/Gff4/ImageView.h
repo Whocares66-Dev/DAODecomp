@@ -12,20 +12,19 @@ class TemplateView;
 class ImageView
 {
   public:
-    StructReader *GetRootStructReader(void *out);
-    TemplateView *GetTemplateView(void *out, unsigned int index);
+    StructReader *GetRootStructReader(StructReader *out);
+    TemplateView *GetTemplateView(TemplateView *out, unsigned int index);
     ImageView()
     {
     }
-    ImageView(void *image, unsigned int length) : data(image), size(length)
+    ImageView(void *image, unsigned int length) : data(static_cast<ImageHeader *>(image)), size(length)
     {
     }
     __forceinline bool IsValid() const
     {
-        const unsigned int *words = static_cast<const unsigned int *>(data);
-        return words && size > 0x1c && words[0] == 0x20464647 && words[1] == 0x302e3456;
+        return data && size > 0x1c && data->words[0] == 0x20464647 && data->words[1] == 0x302e3456;
     }
-    void *data;
+    ImageHeader *data;
     unsigned int size;
 };
 } // namespace Gff4

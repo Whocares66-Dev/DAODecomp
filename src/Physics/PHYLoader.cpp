@@ -164,7 +164,7 @@ void *Gff4::StructReader::ReadFloatVector4(void *out, void *field, void *default
 {
     if (field != 0)
     {
-        unsigned int buf[2];
+        Gff4::TemplateView buf;
         unsigned int *p = GetQword_0x0(buf);
         char *base = *(char **)p;
         void *data = base + *(int *)(base + 0x18);

@@ -24,6 +24,7 @@ namespace Gff4
 {
 class Field;
 class ListReader;
+class ImageView;
 struct ImageHeader;
 
 __declspec(noinline) void *ReadStringPtrAt(void *base, int offset);
@@ -70,9 +71,9 @@ class StructReader
         }
     }
 
-    unsigned int *GetQword_0x0(unsigned int *out);
+    ImageView *GetQword_0x0(ImageView *out);
     TemplateView GetTemplateView();
-    TemplateView *GetTemplateView(void *out);
+    TemplateView *GetTemplateView(TemplateView *out);
     unsigned int *GetFieldTypeWord(unsigned int *out, Field *field);
     unsigned int GetFieldRawDword(Field *field);
     StructReader GetStructField(Field *field);
