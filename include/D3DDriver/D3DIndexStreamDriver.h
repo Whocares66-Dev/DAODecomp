@@ -70,7 +70,7 @@ class D3DIndexStreamDriver : public D3DIndexStream, private D3DResetable
     char pad1[3];
     IDirect3DIndexBuffer9 *indexBuffer;
     unsigned int usage;
-    void *shadowCopy;
+    char *shadowCopy;
     int shadow40, shadow44, shadow48;
 };
 } // namespace D3DDriver

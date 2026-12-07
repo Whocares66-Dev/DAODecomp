@@ -69,11 +69,11 @@ static inline __m128 GeodesicSphere_Add(const Vector3 &a, const Vector3 &b)
 }
 
 // FUNCTION: 0x00A3CAF0
-void GeodesicSphere::SubdivideTriangle(int i0, int i1, int i2, std::vector<int> *outIndices)
+void GeodesicSphere::SubdivideTriangle(int i0, int i1, int i2, std::vector<unsigned int> *outIndices)
 {
     int o1 = i1;
     int o0 = i0;
-    std::vector<int> *out = outIndices;
+    std::vector<unsigned int> *out = outIndices;
 
     __declspec(align(16)) union {
         float half[4];

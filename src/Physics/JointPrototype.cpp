@@ -78,9 +78,9 @@ NxQuat *__cdecl ToNxQuat(NxQuat *out, float *in);
 
 NxJointLimitDesc ToNxJointLimitDesc(const float *value);
 
-NxJointLimitSoftDesc ToNxJointLimitSoftDesc(const float *value);
+NxJointLimitSoftDesc ToNxJointLimitSoftDesc(const void *value);
 
-NxJointDriveDesc ToNxJointDriveDesc(const NxJointDriveDesc *value);
+NxJointDriveDesc ToNxJointDriveDesc(const void *value);
 
 NxMotorDesc ToNxMotorDesc(const float *value);
 

@@ -27,7 +27,6 @@ IXMLParser *__cdecl CreateXMLParser(void *buffer, unsigned int length);
 ECBase::ECString s_defaultFontFace(L"Arial");
 
 #include "Graphics/IFont.h"
-struct ParserFactory;
 
 // From
 // src/Rendering/0x0053C380_GraphicsStructures_Font_CreateMaterialInstance.cpp
@@ -102,7 +101,7 @@ GraphicsStructures::Font::~Font()
 struct FontBuilderStorage
 {
     int storage[sizeof(GraphicsStructures::FontBuilderXML2) / sizeof(int)];
-    FontBuilderStorage(ParserFactory *parser, void *sink)
+    FontBuilderStorage(XMLParser2::IXMLParser *parser, void *sink)
     {
         ((GraphicsStructures::FontBuilderXML2 *)storage)
             ->GraphicsStructures::FontBuilderXML2::FontBuilderXML2(parser, sink);

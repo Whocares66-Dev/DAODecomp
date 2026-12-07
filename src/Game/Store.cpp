@@ -324,9 +324,9 @@ int Store::LoadTemplate(const ResRef *resref, bool skipItems, int unused)
 }
 
 // FUNCTION: 0x007EB4E0
-void *Store::FindItemByTag(void *tag)
+CCItem *Store::FindItemByTag(ECBase::ECString *tag)
 {
-    return inventory.Get()->FindByTag(*(const ECBase::ECString *)tag);
+    return inventory.Get()->FindByTag(*tag);
 }
 
 // FUNCTION: 0x007EB500

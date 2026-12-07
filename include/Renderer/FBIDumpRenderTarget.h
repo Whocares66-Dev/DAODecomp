@@ -5,14 +5,15 @@
 
 namespace Renderer
 {
+class FBRenderTargetResource;
 
 class FBIDumpRenderTarget : public FrameBufferInstruction
 {
   public:
-    FBIDumpRenderTarget(char *target, ECBase::ECString *path);
+    FBIDumpRenderTarget(FBRenderTargetResource *target, ECBase::ECString *path);
     virtual ~FBIDumpRenderTarget();
     virtual void Execute();
-    char * target;
+    FBRenderTargetResource *target;
     ECBase::ECString name;
 };
 } // namespace Renderer

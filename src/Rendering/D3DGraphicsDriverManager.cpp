@@ -64,7 +64,7 @@ void D3DGraphicsDriverManager::Shutdown()
     {
         do
         {
-        } while (AsD3D9(direct3D9)->Release() > 0);
+        } while (direct3D9->Release() > 0);
         direct3D9 = 0;
     }
 }
@@ -80,7 +80,7 @@ Graphics::GraphicsDriver *D3DGraphicsDriverManager::GetCurrentDriver()
 // FUNCTION: 0x008653C0
 bool D3DGraphicsDriverManager::Initialize()
 {
-    direct3D9 = reinterpret_cast<int>(Direct3DCreate9(D3D_SDK_VERSION));
+    direct3D9 = Direct3DCreate9(D3D_SDK_VERSION);
     if (direct3D9 == 0)
     {
         return false;
@@ -89,7 +89,7 @@ bool D3DGraphicsDriverManager::Initialize()
     D3DGraphicsCapabilitiesDriverManager *p;
     if (storage != 0)
     {
-        p = new (storage) D3DGraphicsCapabilitiesDriverManager(AsD3D9(direct3D9));
+        p = new (storage) D3DGraphicsCapabilitiesDriverManager(direct3D9);
     }
     else
     {
@@ -109,7 +109,7 @@ void D3DGraphicsDriverManager::ReleaseDriver()
 // FUNCTION: 0x00865420
 bool D3DGraphicsDriverManager::ApplyCreationParameterDefaults(int *p1, int *p2, int *p3)
 {
-    IDirect3D9 *d3d = AsD3D9(direct3D9);
+    IDirect3D9 *d3d = direct3D9;
     memset(p1, 0, 0x48);
     if (p3[0] == 0)
     {
@@ -979,7 +979,7 @@ bool D3DGraphicsDriverManager::FitCreationParametersToMode(CreationParameters *o
 {
     const CreationParameters *request = reinterpret_cast<const CreationParameters *>(requestWords);
     D3DDISPLAYMODE desktop;
-    AsD3D9(direct3D9)->GetAdapterDisplayMode(combo->AdapterOrdinal, &desktop);
+    direct3D9->GetAdapterDisplayMode(combo->AdapterOrdinal, &desktop);
 
     // The options array specifies whether to use a default (0), preserve the request (1),
     // or choose the closest supported setting (2).

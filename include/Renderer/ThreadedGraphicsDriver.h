@@ -64,10 +64,10 @@ class ThreadedGraphicsDriver : public Graphics::GraphicsDriver
                                                       int a7); // 0x00A21F80
     virtual void DestroyBatch(Graphics::Batch *batch);         // 0x00A224C0
     virtual void DrawBatch(Graphics::Batch *batch, int p2, int p3, int p4,
-                           int p5);                                                                      // 0x00A22BF0
-    virtual void DrawBatchRange(Graphics::Batch *batch, int p2, int p3, int p4, int p5, int p6, int p7); // 0x00A220C0
+                           Graphics::IndexRenderStream * p5);                                                                      // 0x00A22BF0
+    virtual void DrawBatchRange(Graphics::Batch *batch, int p2, int p3, int p4, int p5, int p6, Graphics::IndexRenderStream *p7); // 0x00A220C0
     virtual void DrawBatchIndexedRange(int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9,
-                                       int p10); // 0x00A220D0
+                                       Graphics::IndexRenderStream *p10); // 0x00A220D0
     virtual Graphics::RenderFX *CreateEffectFromMemory(const void *data, unsigned int size)
     {
         return 0;
@@ -77,7 +77,7 @@ class ThreadedGraphicsDriver : public Graphics::GraphicsDriver
     virtual Graphics::PixelShader *CreatePixelShaderFromBytecode(void *bytecode);          // 0x00A21FA0
     virtual Graphics::VertexShader *CreateVertexShaderFromSource(const ECBase::ECString &a, const ECBase::ECString &b,
                                                                  const ECBase::ECString &c); // 0x00A21FD0
-    virtual Graphics::VertexShader *CreateVertexShaderFromBytecode(void *bytecode);          // 0x00A21FC0
+    virtual Graphics::VertexShader *CreateVertexShaderFromBytecode(unsigned long *bytecode);          // 0x00A21FC0
     virtual void DestroyShader(Graphics::Shader *shader);                                                // 0x00A22550
     virtual void SetPixelShader(Graphics::Shader *shader);                                               // 0x00A22F80
     virtual void SetVertexShader(Graphics::Shader *shader);                                              // 0x00A22FF0
@@ -102,7 +102,7 @@ class ThreadedGraphicsDriver : public Graphics::GraphicsDriver
                                                                    unsigned int dataSize);     // 0x00A22010
     virtual void SetTextureLoadSize(int width, int height);                                    // 0x00A21FF0
     virtual Graphics::Texture2D *CreateTextureFromMemory(const void *data, unsigned int size); // 0x00A22000
-    virtual void DestroyTexture(void *texture);                                                // 0x00A225E0
+    virtual void DestroyTexture(Graphics::TextureInternal *texture);                                                // 0x00A225E0
     virtual void UpdateTexture(void *src, void *dst)
     {
     } // 0x00738C90 (folded NoOp_8)
@@ -136,7 +136,7 @@ class ThreadedGraphicsDriver : public Graphics::GraphicsDriver
         const std::basic_string<char, std::char_traits<char>, ECMemory::StringAllocator<char> > &name); // 0x00A22150
     virtual D3DDriver::ShaderParameter *vfunction70(Graphics::Shader *shader,
         const std::basic_string<char, std::char_traits<char>, ECMemory::StringAllocator<char> > &name); // 0x00A22160
-    virtual void SetTexture(void *texture, int stage);                                                  // 0x00A23630
+    virtual void SetTexture(Graphics::TextureInternal *texture, int stage);                                                  // 0x00A23630
     virtual void vfunction72(void *texture, int sampler);                                               // 0x00A22140
     virtual void SetShaderConstants(int startRegister, void *data, int count, bool vertex,
                                     bool isFloat); // 0x00A23AD0 (one jmp to the overload below)
@@ -156,13 +156,13 @@ class ThreadedGraphicsDriver : public Graphics::GraphicsDriver
                                         int size); // 0x00A23A40 (one jmp to the overload below)
     void SetShaderParameterData(Graphics::Shader *shader, D3DDriver::ShaderParameter *parameter, const void *data,
                                 int size); // 0x00A236C0: writes the command
-    virtual void SetVertexShaderConstantsFloat(int startRegister, void *data,
+    virtual void SetVertexShaderConstantsFloat(int startRegister, float *data,
                                                int count); // 0x00A23A50
-    virtual void SetVertexShaderConstantsInt(int startRegister, void *data,
+    virtual void SetVertexShaderConstantsInt(int startRegister, int *data,
                                              int count); // 0x00A23A70
-    virtual void SetPixelShaderConstantsFloat(int startRegister, void *data,
+    virtual void SetPixelShaderConstantsFloat(int startRegister, float *data,
                                               int count); // 0x00A23A90
-    virtual void SetPixelShaderConstantsInt(int startRegister, void *data,
+    virtual void SetPixelShaderConstantsInt(int startRegister, int *data,
                                             int count); // 0x00A23AB0
     virtual void SaveToFile(Graphics::SwapChain *swapChain, const ECBase::ECString &path, int format, int mode,
                             Graphics::Rect rect, ECFileAccess::ImageTextInfo *info, bool asynchronous); // 0x00A23CC0

@@ -3572,22 +3572,22 @@ void CCCreature::CheckRoamDistance()
 
 // From src/Game/0x006A2E60_CCCreature_FindItemByTag.cpp
 // FUNCTION: 0x006A2E60
-void *CCCreature::FindItemByTag(void *tag)
+CCItem *CCCreature::FindItemByTag(ECBase::ECString *tag)
 {
-    void *result = inventory.Get()->FindByTag(*static_cast<const ECBase::ECString *>(tag));
+    CCItem *result = inventory.Get()->FindByTag(*tag);
     if (result == 0)
     {
-        result = equipment.Get()->FindByTag(*static_cast<const ECBase::ECString *>(tag));
+        result = equipment.Get()->FindByTag(*tag);
     }
     return result;
 }
 
 // From src/Game/0x006A2EA0_CCCreature_CountItemsByTag.cpp
 // FUNCTION: 0x006A2EA0
-int CCCreature::CountItemsByTag(void *tag)
+int CCCreature::CountItemsByTag(ECBase::ECString *tag)
 {
-    int a = inventory.Get()->CountByTag(*static_cast<const ECBase::ECString *>(tag));
-    int b = equipment.Get()->CountByTag(*static_cast<const ECBase::ECString *>(tag));
+    int a = inventory.Get()->CountByTag(*tag);
+    int b = equipment.Get()->CountByTag(*tag);
     return a + b;
 }
 
@@ -9915,13 +9915,13 @@ ECBase::ECDynArray<unsigned int> CCCreature::ForScript_GetPerceivedCreatureList(
 
 // From src/Game/0x006B3410_CCCreature_TakeItemsByTag.cpp
 // FUNCTION: 0x006B3410
-ItemMove CCCreature::TakeItemsByTag(void *tag, int n)
+ItemMove CCCreature::TakeItemsByTag(ECBase::ECString *tag, int n)
 {
-    ItemMove taken = (*inventory.GetValueAddress())->RemoveByTag(*static_cast<const ECBase::ECString *>(tag), n);
+    ItemMove taken = (*inventory.GetValueAddress())->RemoveByTag(*tag, n);
     if (taken.count < n)
     {
         ItemMove rest =
-            (*equipment.GetValueAddress())->RemoveByTag(*static_cast<const ECBase::ECString *>(tag), n - taken.count);
+            (*equipment.GetValueAddress())->RemoveByTag(*tag, n - taken.count);
         return rest;
     }
     return taken;
