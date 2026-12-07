@@ -42,7 +42,7 @@ class RIMTreeManager : public Messages::Observable
     RIMTreeManager();
     virtual ~RIMTreeManager();
     void Clear();
-    void SendRimLoaded(ECBase::ECString *);
+    void SendRimLoaded(const ECBase::ECString *);
     void SendRimUnloaded(const ECBase::ECString &);
     bool IsLoaded(unsigned);
     bool IsLoading(unsigned);

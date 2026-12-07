@@ -6,8 +6,8 @@
 #include "Gff4/Field.h"
 namespace ECBase { class ECString; }
 
-static __forceinline void SetList(Gff4::ListReader &list, unsigned int * firstOffset, unsigned int * secondOffset,
-                                  const Gff4::FileHeader *image, unsigned int size, char * type)
+static __forceinline void SetList(Gff4::ListReader &list, unsigned int firstOffset, unsigned int secondOffset,
+                                  const Gff4::FileHeader *image, unsigned int size, unsigned int type)
 {
     list.base = const_cast<char *>(reinterpret_cast<const char *>(image) + firstOffset + secondOffset);
     list.imageAddress = reinterpret_cast<unsigned int>(image);
