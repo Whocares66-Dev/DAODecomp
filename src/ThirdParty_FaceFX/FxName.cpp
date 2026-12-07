@@ -134,7 +134,7 @@ bool FUN_00A08D30(OC3Ent::Face::FxString &a, OC3Ent::Face::FxString &b)
     {
         if (!b.buf.data)
         {
-            char *p = OC3Ent::Face::FxAlloc(16);
+            char *p = (char *)OC3Ent::Face::FxAlloc(16);
             char *old = b.buf.data;
             b.buf.data = p;
             unsigned int capacity = b.buf.size;
@@ -146,7 +146,7 @@ bool FUN_00A08D30(OC3Ent::Face::FxString &a, OC3Ent::Face::FxString &b)
         char *data = b.buf.data;
         if (!a.buf.data)
         {
-            char *p = OC3Ent::Face::FxAlloc(16);
+            char *p = (char *)OC3Ent::Face::FxAlloc(16);
             char *old = a.buf.data;
             a.buf.data = p;
             unsigned int capacity = a.buf.size;
@@ -325,7 +325,7 @@ static inline void AssignInternedName(FxUnknown_00A09060::Entry *destination,
         else
         {
             capacity = source->text.buf.length + 1;
-            data = capacity == 0 ? 0 : FxAlloc(capacity);
+            data = capacity == 0 ? 0 : static_cast<char *>(FxAlloc(capacity));
         }
         memcpy(data, source->text.buf.data, source->text.buf.length);
         unsigned int length = source->text.buf.length;
@@ -580,7 +580,7 @@ static __forceinline void ReleaseName(FxRefString **&entry)
         FxString &text = value->string;
         if (!text.buf.data)
         {
-            char *buffer = FxAlloc(16);
+            char *buffer = static_cast<char *>(FxAlloc(16));
             char *old = text.buf.data;
             text.buf.data = buffer;
             unsigned int capacity = text.buf.size;

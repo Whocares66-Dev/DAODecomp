@@ -4,7 +4,7 @@ namespace OC3Ent
 {
 namespace Face
 {
-char *__cdecl FxAlloc(unsigned int);
+void *__cdecl FxAlloc(unsigned int);
 }
 } // namespace OC3Ent
 

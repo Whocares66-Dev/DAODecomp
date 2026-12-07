@@ -39,7 +39,7 @@ class __single_inheritance CClientVirtualMachineCommands : public CVirtualMachin
     virtual void DescribeObject(unsigned int objectId, int *status, void **outLabel, void **outValue);
     virtual int ConnectDebugger();
     virtual void DisconnectDebugger();
-    virtual void SendToDebugger(char *buffer, int length);
+    virtual void SendToDebugger(void *buffer, int length);
     virtual int ReceiveFromDebugger(void *buffer, int *length);
     virtual void vf64();
     void LogScriptOutput(ECBase::ECString *message, int logChannel);

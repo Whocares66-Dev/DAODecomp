@@ -1107,7 +1107,7 @@ void CClientVirtualMachineCommands::vf64()
 }
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void CClientVirtualMachineCommands::SendToDebugger(char *, int)
+void CClientVirtualMachineCommands::SendToDebugger(void *, int)
 {
 }
 

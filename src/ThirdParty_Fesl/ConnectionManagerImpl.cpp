@@ -469,7 +469,7 @@ void NameRequest::SetStrings(const char **source, int count)
             else
             {
                 unsigned len = (unsigned)strlen(s);
-                p = Allocator::GetInstance()->vf07_Allocate(len + 1, 0);
+                p = (char *)Allocator::GetInstance()->vf07_Allocate(len + 1, 0);
                 strcpy(p, s);
             }
             self->strings[i] = p;
@@ -1261,7 +1261,7 @@ char *Fesl::ConnectionSession::AllocTermsOfService(int size)
         termsOfService = 0;
     }
     if (size > 0)
-        termsOfService = Fesl::Allocator::GetInstance()->vf07_Allocate(size, 0);
+        termsOfService = static_cast<char *>(Fesl::Allocator::GetInstance()->vf07_Allocate(size, 0));
     return termsOfService;
 }
 
@@ -2311,7 +2311,7 @@ int Fesl::ConnectionStateHandler::CompleteLogin(Fesl::TxnPacket *input)
     while (fields.ReadNext(name, &value, 128))
     {
         int length = strlen(name);
-        char *copy = Fesl::Allocator::GetInstance()->vf07_Allocate(length + 1, 2);
+        char *copy = (char *)Fesl::Allocator::GetInstance()->vf07_Allocate(length + 1, 2);
         names[count] = copy;
         {
             char *src = name;
@@ -2534,9 +2534,9 @@ void Fesl::ConnectionState10::FUN_00434530(TxnPacket *response, int unused)
             version[0] = 0;
         int len = strlen(reply.saved->data);
         ConnectionSession *current = static_cast<ConnectionStateMachine *>(dispatcher)->session;
-        char *text = current->AllocTermsOfService(len);
+        void *text = current->AllocTermsOfService(len);
         if (text)
-            reply.saved->GetString("tos", text, len);
+            reply.saved->GetString("tos", static_cast<char *>(text), len);
         ConnectionStateMachine *ownerCopy = static_cast<ConnectionStateMachine *>(dispatcher);
         char *__restrict destination = ownerCopy->tosVersion;
         strncpy(destination, version, 32);
@@ -2611,7 +2611,7 @@ int Fesl::ConnectionState11::FUN_004346A0(TxnPacket *response)
             }
         }
         int len = strlen(names) + 1;
-        char *p = Fesl::Allocator::GetInstance()->vf07_Allocate(len, 2);
+        char *p = (char *)Fesl::Allocator::GetInstance()->vf07_Allocate(len, 2);
         storage.allocated[count] = p;
         char *src = names;
         char *dst = p;
