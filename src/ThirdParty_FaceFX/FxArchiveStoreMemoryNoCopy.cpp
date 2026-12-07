@@ -4,7 +4,7 @@ namespace OC3Ent
 {
 namespace Face
 {
-char *__cdecl FxAlloc(unsigned int);
+void *__cdecl FxAlloc(unsigned int);
 }
 } // namespace OC3Ent
 
@@ -30,7 +30,7 @@ bool OC3Ent::Face::FxArchiveStoreMemoryNoCopy::vfunction5(void *dest, unsigned i
 {
     if (buffer != 0 && count <= size - cursor)
     {
-        memcpy(dest, buffer + cursor, count);
+        memcpy(dest, static_cast<char *>(buffer) + cursor, count);
         cursor += count;
         return true;
     }

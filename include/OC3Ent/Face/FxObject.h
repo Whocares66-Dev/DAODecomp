@@ -15,8 +15,8 @@ namespace Face
 {
 class FxArchive;
 class FxClass;
-char *__cdecl FxAlloc(unsigned int);       // 0x00A08AC0
-void __cdecl FxFree(unsigned char *, unsigned int); // 0x00A085C0
+void *__cdecl FxAlloc(unsigned int);       // 0x00A08AC0
+void __cdecl FxFree(void *, unsigned int); // 0x00A085C0
 class FxUseAllocator
 {
   public:
@@ -28,7 +28,7 @@ class FxUseAllocator
     {
         return where;
     }
-    static void operator delete(unsigned char *p, size_t numBytes)
+    static void operator delete(void *p, size_t numBytes)
     {
         FxFree(p, numBytes);
     }
