@@ -13,7 +13,7 @@ class ListReader
     ListReader()
     {
     }
-    ListReader(unsigned int * listAddress, char * imageAddress, unsigned int imageSize, char * elementType)
+    ListReader(unsigned int listAddress, unsigned int imageAddress, unsigned int imageSize, unsigned int elementType)
         : listAddress(listAddress), imageAddress(imageAddress), imageSize(imageSize), elementType(elementType)
     {
     }
@@ -24,16 +24,16 @@ class ListReader
     int IsValid();
     ECBase::ECString GetElement(unsigned int index);
     union {
-        unsigned int * listAddress;
+        unsigned int listAddress;
         unsigned int *first;
         int *elements;
-        unsigned int *base;
+        void *base;
     };
     union {
-        char * imageAddress;
+        unsigned int imageAddress;
         int fieldBase;
     };
     unsigned int imageSize;
-    char * elementType;
+    unsigned int elementType;
 };
 } // namespace Gff4
