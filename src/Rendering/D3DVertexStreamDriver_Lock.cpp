@@ -90,7 +90,7 @@ void D3DDriver::D3DIndexStreamDriver::OnDeviceReset(IDirect3DDevice9 *target)
 
 // From src/Rendering/0x00870020_D3DDriver_D3DVertexStreamDriver_Lock.cpp
 // FUNCTION: 0x00870020
-void *D3DDriver::D3DVertexStreamDriver::Lock(unsigned offset, unsigned size, unsigned flags)
+int *D3DDriver::D3DVertexStreamDriver::Lock(unsigned offset, unsigned size, unsigned flags)
 {
     if (locked == true)
         return 0;
@@ -107,7 +107,7 @@ void *D3DDriver::D3DVertexStreamDriver::Lock(unsigned offset, unsigned size, uns
     m *= 8;
     IDirect3DVertexBuffer9 *vb = vertexBuffer;
     vb->Lock(offset, size, (void **)&flags, m);
-    return (void *)flags;
+    return (int *)flags;
 }
 
 // From src/Rendering/0x008700A0_D3DDriver_D3DVertexStreamDriver_Unlock.cpp

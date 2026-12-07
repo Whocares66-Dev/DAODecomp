@@ -851,7 +851,7 @@ void GraphicsStructures::ObjectNodeCloth::CreatePhysicsActors(Physics::PhysicsOb
         }
         ObjectNodeClothBlueprint *clothBlueprint = blueprint->GetClothBlueprint();
         physicsCloth = static_cast<Physics::PhysicsObject *>(physicsObject)
-                           ->CreateCloth(reinterpret_cast<Physics::ClothDesc *>(clothBlueprint->clothDesc),
+                           ->CreateCloth(clothBlueprint->clothDesc,
                                          GetName(), meshData);
     }
 }
