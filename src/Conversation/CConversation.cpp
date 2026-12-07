@@ -777,7 +777,7 @@ const wchar_t *Conversation::GetLineActiveKeyTag(unsigned int line, unsigned int
     Gff4::Field *field = reader->GetTemplateView(&local30)->FindFieldById(Gff4::FieldId::ConversationLineActive);
     reader->ReadList(&local50, field);
     Gff4::StructReader *elem =
-        const_cast<Gff4::StructReader *>(&static_cast<const Gff4::StructReader &>(local50.GetStructElement(index)));
+        (Gff4::StructReader *)&(const Gff4::StructReader &)local50.GetStructElement(index);
     Gff4::Field *field2 = elem->GetTemplateView(&local10)->FindFieldById(Gff4::FieldId::ConversationKeyTag);
     return static_cast<const wchar_t *>(elem->ReadStringPtr(field2, &defaultValue));
 }
@@ -796,7 +796,7 @@ int Conversation::GetLineActiveValueTag(unsigned int line, unsigned int index)
         reader->GetTemplateView(&local30)->FindFieldById(Gff4::FieldId::ConversationLineActive);
     reader->ReadList(&list, field);
     Gff4::StructReader *elem =
-        const_cast<Gff4::StructReader *>(&static_cast<const Gff4::StructReader &>(list.GetStructElement(index)));
+        (Gff4::StructReader *)&(const Gff4::StructReader &)list.GetStructElement(index);
     Gff4::Field *field2 =
         elem->GetTemplateView(&local10)->FindFieldById(Gff4::FieldId::ConversationValueTag);
     return elem->ReadDword(field2, &value);
