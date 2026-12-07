@@ -11,8 +11,13 @@ namespace D3DDriver
 {
 class ShaderParameter;
 }
+namespace Math
+{
+class Point4f;
+}
 namespace GraphicsStructures
 {
+template <class T> class Array;
 class FontGlyphBatch;
 class VertexElement;
 } // namespace GraphicsStructures
@@ -157,8 +162,12 @@ class GraphicsDriver
     virtual unsigned int PackColor(const float *color) = 0; // 0xEC
     virtual void GetClearColor(float *r, float *g, float *b,
                                float *a); // 0xF0 (0x0041D430)
-    virtual bool LoadMeshFromXFile(int a1, int a2, int a3, int a4, int a5, int a6,
-                                   int a7) // 0x00868150 (slot 0xF4)
+    virtual bool LoadMeshFromXFile(const ECBase::ECString *filename, GraphicsStructures::Array<Math::Point4f> *positions,
+                                   GraphicsStructures::Array<Math::Point4f> *normals,
+                                   GraphicsStructures::Array<Math::Point4f> *tangents,
+                                   GraphicsStructures::Array<Math::Point4f> *binormals,
+                                   GraphicsStructures::Array<GraphicsStructures::Array<Math::Point4f> > *textures,
+                                   ECBase::ECDynArray<unsigned int> *indices) // 0x00868150 (slot 0xF4)
     {
         return false;
     }
