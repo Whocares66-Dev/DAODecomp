@@ -1,4 +1,8 @@
 #pragma once
+namespace Graphics
+{
+class MemoryFootprintTally;
+}
 // GraphicsStructures::ObjectNodeEmitterBlueprint: the emitter node's blueprint
 // (vftable 0x00AF9A54), derived from ObjectNodeBlueprint (0x130 bytes). Members
 // through +0x30C from the matched users; bytes nothing proves are padding.
@@ -52,7 +56,7 @@ class ObjectNodeEmitterBlueprint : public ObjectNodeBlueprint
     virtual unsigned GetNodeSize();                          // 0x0055FFE0
     virtual void AttachToObject(void *model, void *emitter); // slot 6, 0x00560370
     virtual unsigned char GetUseVariationTint();             // 0x00561A60
-    virtual void CollectResourceFootprint(void *collector);  // 0x005603B0
+    virtual void CollectResourceFootprint(Graphics::MemoryFootprintTally *collector);  // 0x005603B0
     static void *ConstructLinkedPhysicsSpriteNode(void *memory, void *owner,
                                                   void *blueprint); // 0x005601A0
     static void *ConstructLinkedSpriteNode(void *memory, void *owner,

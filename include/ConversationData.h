@@ -38,8 +38,6 @@ class ConversationData : public SmartData::SmartObject
     void SetTextAndHasVO(const ECBase::ECString &text, bool hasVO);                 // 0x0068CBD0
     void AddResponse(const ECBase::ECString &text, int icon);                       // 0x00690670
     void ClearResponses();                                                          // 0x00690700
-    void RegisterHandler_SelectResponseMessage();                                   // 0x00690310
-    bool HandleMessage_SelectResponseMessage(const SelectResponseMessage &message); // 0x0068D260
 
     // Overload the handler template is named by
     // (Messages/Private/MemberFunctionMessageHandler.h).

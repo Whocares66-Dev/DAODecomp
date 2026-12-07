@@ -2,6 +2,8 @@
 
 #include "IKDNode.h"
 
+struct CreatureTreeEntry;
+
 class KDCreatureNode : public IKDNode
 {
   public:
@@ -13,7 +15,7 @@ class KDCreatureNode : public IKDNode
     virtual int vf04(); /* override slot 1, not yet matched */
     static void LinkSorted(void *nodes, unsigned int count, int axis);
     void SetCreature(void *creature, int unused);
-    void GetEntry(unsigned int *out);
+    void GetEntry(CreatureTreeEntry *out);
     KDCreatureNode() throw();
     union {
         void *creature;

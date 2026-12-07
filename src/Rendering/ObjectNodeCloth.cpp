@@ -104,7 +104,7 @@ void GraphicsStructures::ObjectNodeCloth::UpdateBonePalette()
 {
     if (physicsCloth != 0)
     {
-        Graphics::Batch *batch = static_cast<Graphics::Batch *>(GetDrawBatch());
+        Graphics::Batch *batch = GetDrawBatch();
         batch->SetElementCount(*static_cast<Physics::MeshFootprint *>(physicsCloth->meshData)->numIndicesPtr);
     }
 }
@@ -216,7 +216,7 @@ void GraphicsStructures::ObjectNodeCloth::FreeVertexDeclaration()
 }
 
 // FUNCTION: 0x00563740
-bool GraphicsStructures::ObjectNodeCloth::CreateMaterialInstance(void *materialName)
+bool GraphicsStructures::ObjectNodeCloth::CreateMaterialInstance(const ECBase::ECString *materialName)
 {
     if (materialInstance != 0)
     {
@@ -224,7 +224,7 @@ bool GraphicsStructures::ObjectNodeCloth::CreateMaterialInstance(void *materialN
     }
     Graphics::MaterialObjectManager *manager = Graphics::MaterialObjectManager::Get();
     Graphics::MaterialObjectInstance *instance =
-        static_cast<Graphics::MaterialObjectInstance *>(manager->CreateInstance(materialName));
+        manager->CreateInstance(materialName);
     materialInstance = instance;
     if (instance != 0)
     {
@@ -233,7 +233,7 @@ bool GraphicsStructures::ObjectNodeCloth::CreateMaterialInstance(void *materialN
     return false;
 }
 
-void *GraphicsStructures::ObjectNodeCloth::GetBoundingSphere()
+Math::Sphere *GraphicsStructures::ObjectNodeCloth::GetBoundingSphere()
 {
     return const_cast<Math::Sphere *>(static_cast<const ObjectNodeCloth *>(this)->GetBoundingSphere());
 }
@@ -251,7 +251,7 @@ using namespace Graphics;
 // FUNCTION: 0x00563790
 int ObjectNodeMesh::GetVertexCount()
 {
-    Batch *batch = static_cast<Batch *>(GetDrawBatch());
+    Batch *batch = GetDrawBatch();
     int count = 0;
     if (batch != 0)
     {
@@ -493,9 +493,9 @@ bool GraphicsStructures::ObjectNodeCloth::BuildVertexDeclaration(void *vertexEle
 }
 
 // FUNCTION: 0x00563F80
-void GraphicsStructures::ObjectNodeCloth::CollectResourceFootprint(void *visitor)
+void GraphicsStructures::ObjectNodeCloth::CollectResourceFootprint(Graphics::MemoryFootprintTally *visitor)
 {
-    Graphics::MemoryFootprintTally *tally = static_cast<Graphics::MemoryFootprintTally *>(visitor);
+    Graphics::MemoryFootprintTally *tally = visitor;
     unsigned int saved = tally->flags;
     tally->flags = 0x10;
     ObjectNode::CollectResourceFootprint(visitor);
@@ -581,7 +581,7 @@ void GraphicsStructures::ObjectNodeCloth::UploadSimulationResults()
 }
 
 // FUNCTION: 0x00564700
-void GraphicsStructures::ObjectNodeCloth::Render(void *context)
+void GraphicsStructures::ObjectNodeCloth::Render(Renderer::RenderContext *context)
 {
     if (simulationResultsPending)
     {
@@ -595,7 +595,7 @@ void GraphicsStructures::ObjectNodeCloth::Render(void *context)
 }
 
 // FUNCTION: 0x00564760
-void GraphicsStructures::ObjectNodeCloth::RenderPasses(void *context, void *pass, void *index)
+void GraphicsStructures::ObjectNodeCloth::RenderPasses(Renderer::RenderContext *context, Graphics::MaterialPass *pass, unsigned int index)
 {
     if (simulationResultsPending)
     {
@@ -604,8 +604,8 @@ void GraphicsStructures::ObjectNodeCloth::RenderPasses(void *context, void *pass
     if (hasUploadedSimulationResults)
     {
         materialInstance->RenderPasses(GetDrawBatch(), context, instanceCount,
-                                       static_cast<Graphics::MaterialPass *>(pass),
-                                       reinterpret_cast<unsigned int>(index));
+                                       pass,
+                                       index);
     }
 }
 
@@ -832,7 +832,7 @@ Physics::MeshFootprint *GraphicsStructures::ObjectNodeCloth::CreateMeshData()
 }
 
 // FUNCTION: 0x00565740
-void GraphicsStructures::ObjectNodeCloth::CreatePhysicsActors(void *physicsObject)
+void GraphicsStructures::ObjectNodeCloth::CreatePhysicsActors(Physics::PhysicsObject *physicsObject)
 {
     ObjectNode::CreatePhysicsActors(physicsObject);
     Physics::MeshFootprint *meshData = CreateMeshData();
@@ -851,7 +851,7 @@ void GraphicsStructures::ObjectNodeCloth::CreatePhysicsActors(void *physicsObjec
         ObjectNodeClothBlueprint *clothBlueprint = blueprint->GetClothBlueprint();
         physicsCloth = static_cast<Physics::PhysicsObject *>(physicsObject)
                            ->CreateCloth(reinterpret_cast<Physics::ClothDesc *>(clothBlueprint->clothDesc),
-                                         static_cast<Physics::PhysicsCloth *>(GetName()), meshData);
+                                         GetName(), meshData);
     }
 }
 
@@ -873,7 +873,7 @@ Graphics::IBaseObject *GraphicsStructures::ObjectNodeCloth::GetOwnerObject()
 
 int GraphicsStructures::ObjectNodeCloth::GetPrimitiveCount()
 {
-    Batch *batch = static_cast<Batch *>(GetDrawBatch());
+    Batch *batch = GetDrawBatch();
     int count = 0;
     if (batch != 0)
     {
@@ -882,14 +882,14 @@ int GraphicsStructures::ObjectNodeCloth::GetPrimitiveCount()
     return count;
 }
 
-void *GraphicsStructures::ObjectNodeCloth::GetMaterialInstance()
+Graphics::MaterialObjectInstance *GraphicsStructures::ObjectNodeCloth::GetMaterialInstance()
 {
     return materialInstance;
 }
 
 int GraphicsStructures::ObjectNodeCloth::GetVertexCount()
 {
-    Batch *batch = static_cast<Batch *>(GetDrawBatch());
+    Batch *batch = GetDrawBatch();
     int count = 0;
     if (batch != 0)
     {
@@ -903,7 +903,7 @@ int GraphicsStructures::ObjectNodeCloth::GetRoomId()
     return GetAssignedRoomId();
 }
 
-bool GraphicsStructures::ObjectNodeCloth::RemoveTextureParameter(void *name)
+bool GraphicsStructures::ObjectNodeCloth::RemoveTextureParameter(ECBase::ECString *name)
 {
     MaterialObjectInstance *instance = materialInstance;
     if (instance != 0)
@@ -913,7 +913,7 @@ bool GraphicsStructures::ObjectNodeCloth::RemoveTextureParameter(void *name)
     return true;
 }
 
-void *GraphicsStructures::ObjectNodeCloth::GetName()
+ECBase::ECString *GraphicsStructures::ObjectNodeCloth::GetName()
 {
     return ObjectNode::GetName();
 }

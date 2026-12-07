@@ -4,6 +4,7 @@
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
 #include "Resources.h"
+#include "Gff4/ImageView.h"
 #include "RimLoadedMessage.h"
 #include "RimUnloadedMessage.h"
 // <windows.h> (via Resources.h) maps these engine member names to its A/W
@@ -15,11 +16,10 @@ class CClientExoApp;
 class TlkFile
 {
   public:
-    void *data;
-    int size;
+    Gff4::ImageView image;
     ECBase::ECString fileName;
     TlkFile(ECBase::ECString);
-    void *FindString(unsigned);
+    const wchar_t *FindString(unsigned);
     TlkFile *Create(ECBase::ECString);
 }; // Create: the exe passes ecx (the caller's this) and ignores it
 

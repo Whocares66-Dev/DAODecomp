@@ -103,7 +103,6 @@ class InputMapper
     char pad5E[2];
 
   private:
-    void DispatchMapped(ECBase::ECDynArray<ECInput::Event> &events, ECBase::ECDynArray<Messages::Message *> &messages);
 };
 // The four key text tables (0x00C3B654, +0x38, +0x70, +0xA8) are Map<int, LocString>s.
 typedef char InputMapper_KeyTextMap_size[sizeof(Map<int, LocString>) == 0x38 ? 1 : -1];

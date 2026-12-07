@@ -7,6 +7,7 @@
 namespace Graphics
 {
 class Batch;
+class MaterialObjectInstance;
 }
 
 namespace GraphicsStructures
@@ -15,8 +16,8 @@ class SplatObjectVertexPool;
 class SplatObject
 {
   public:
-    SplatObject(int, unsigned int, unsigned int, unsigned int, void *);
-    void *materialInstance;
+    SplatObject(const ECBase::ECString *, unsigned int, unsigned int, unsigned int, void *);
+    Graphics::MaterialObjectInstance *materialInstance;
     Graphics::Batch *drawBatch;
     SplatObjectVertexPool *vertexPool;
     // +0xC, the splats: Array<?>::SetSize 0x00540480 destroys 0x50-byte elements

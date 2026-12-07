@@ -38,6 +38,7 @@ class EclipseGame
     static void __cdecl Destroy();                 // 0x00407E00
     static EclipseGame *Get();                     // 0x00401F30: mov eax,[0x00C1D0A0]
     AddInsManager *GetAddInManager();              // 0x004028F0: the AddInsManager global's address
+    void LoadAddInsXml(bool skipRescan);           // 0x00402CE0
     OnlineFeatures *GetOnlineFeatures();           // 0x00402900: the OnlineFeatures global's address
     void DispatchInput();                          // 0x004025B0
     bool LaunchDebugServer();                      // 0x004027F0

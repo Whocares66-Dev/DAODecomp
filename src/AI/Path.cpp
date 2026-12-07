@@ -76,7 +76,6 @@ void PathFollower::Reset()
 // From src/AI/0x00A47620_Pathfinding_Path_GetWaypoint.cpp
 // FUNCTION: 0x00A47620
 
-#pragma inline_depth(0)
 
 void *Pathfinding::Path::GetWaypoint(int index)
 {
@@ -95,7 +94,6 @@ void *Pathfinding::Path::GetWaypoint(int index)
     return const_cast<Vector3 *>(&Vector3::Zero());
 }
 
-#pragma inline_depth()
 
 // From src/AI/0x00A47660_Pathfinding_Path_SetWaypoint.cpp
 // FUNCTION: 0x00A47660
@@ -103,10 +101,10 @@ void Pathfinding::Path::SetWaypoint(float *value, int index)
 {
     if (index >= 0 && index < PointCount(waypoints))
     {
-        float *p = (float *)waypoints.At((unsigned int)index);
-        p[0] = value[0];
-        p[1] = value[1];
-        p[2] = value[2];
+        Waypoint *p = waypoints.At((unsigned int)index);
+        p->x = value[0];
+        p->y = value[1];
+        p->z = value[2];
     }
 }
 
@@ -207,10 +205,10 @@ void Pathfinding::Path::SetWaypointAndTruncate(float *value, int index)
     if (index >= 0 && index < PointCount(waypoints))
     {
         ECBase::ECDynArray<Waypoint> *w = &waypoints;
-        float *p = (float *)w->At((unsigned int)index);
-        p[0] = value[0];
-        p[1] = value[1];
-        p[2] = value[2];
+        Waypoint *p = w->At((unsigned int)index);
+        p->x = value[0];
+        p->y = value[1];
+        p->z = value[2];
         w->RemoveRange(index + 1, PointCount(*w));
         return;
     }

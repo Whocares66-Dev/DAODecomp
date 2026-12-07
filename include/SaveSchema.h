@@ -33,5 +33,5 @@ void AddCRP1Fields(Gff4::Template *builder,
 unsigned int MakeCRP1Template(void *file);   // 0x006B81C0
 void *MakeWPT1Template(void *writer);        // 0x007C41E0
 unsigned int MakeAOE1Template(void *schema); // 0x007E6630
-unsigned int MakeSTO1Template(void *schema); // 0x007EC600
+unsigned int MakeSTO1Template(Gff4::RootedFile *schema); // 0x007EC600
 } // namespace SaveSchema

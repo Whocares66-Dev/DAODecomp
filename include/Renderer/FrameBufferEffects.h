@@ -7,6 +7,7 @@
 // Some material headers already supply the graphics memory-footprint interface.
 namespace Graphics
 {
+class Batch;
 }
 __if_not_exists(Graphics::IMemoryFootprint)
 {
@@ -14,8 +15,6 @@ __if_not_exists(Graphics::IMemoryFootprint)
 }
 #include <xutility>
 #include "dao_vc8_intrin.h"
-#pragma intrinsic(_ReadWriteBarrier)
-
 #include <vector>
 #include <map>
 #include "ECBase/ECDynArray.h"
@@ -86,7 +85,7 @@ class FrameBufferEffects
         }
         return 0;
     }
-    static void *s_fullScreenQuad;
+    static Graphics::Batch *s_fullScreenQuad;
     static void *s_fullScreenQuadVertexBuffer;
     static int s_mainWidth, s_mainHeight;
     static float s_viewportScaleX, s_viewportScaleY;

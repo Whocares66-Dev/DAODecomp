@@ -518,8 +518,6 @@ GFxFontManagerStates::GFxFontManagerStates()
 {
 }
 
-#pragma intrinsic(_ReadWriteBarrier)
-
 // The compiler-generated destructor is 0x0094DE00 (called by the deleting
 // destructors 0x0094F260 and 0x0094DDF0): four of the states, last first, then
 // the bases.
@@ -1166,8 +1164,6 @@ GFxLoadXMLTask::GFxLoadXMLTask(GFxLoadStates *pls, const GFxString &level0Path, 
 {
 }
 
-#pragma intrinsic(_ReadWriteBarrier)
-
 // Identical to GFxLoadCSSTask::IsDone (0x0094FA40); the linker folds the two.
 bool GFxLoadXMLTask::IsDone() const
 {
@@ -1195,8 +1191,6 @@ GFxLoadCSSTask::GFxLoadCSSTask(GFxLoadStates *pls, const GFxString &level0Path, 
       Done(0)
 {
 }
-
-#pragma intrinsic(_ReadWriteBarrier)
 
 // FUNCTION: 0x0094F9B0 GFxLoadXMLTask::~GFxLoadXMLTask
 

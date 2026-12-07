@@ -17,7 +17,7 @@ class ObjectNodeBone : public ObjectNode
     virtual void UpdateWorldTransform(void *, void *, void *); // 0x005B5D40
     virtual void UpdateBindPose(void *);                       // 0x005B5DB0
     virtual void GetMemoryFootprint(int *, int *);             // 0x005B5D00
-    __forceinline ObjectNodeBone(Object *owner, ObjectNodeBlueprint *blueprint) : ObjectNode(owner, blueprint)
+    ObjectNodeBone(Object *owner, ObjectNodeBlueprint *blueprint) : ObjectNode(owner, blueprint)
     {
     }
     // The out-of-line constructor 0x005B0920 takes `this` on the stack with its

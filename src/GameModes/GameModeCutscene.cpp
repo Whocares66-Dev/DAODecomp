@@ -62,8 +62,6 @@ bool IsLogSuppressed();
 unsigned int SkipCutsceneMessage::GetType::s_guard;
 #pragma intrinsic(_ReadWriteBarrier)
 
-void *__cdecl GetControlledCreature();
-
 extern Eclipse::IGraphicsInternal *g_graphics;
 extern LodManager g_lodManager;
 extern CClientOptions *g_ClientOptions;
@@ -362,7 +360,7 @@ void GameModeCutscene::Enter()
     GameMode::Enter();
     g_clientExoApp->gameModeController->ShowRoofsForScene(false);
     subtitleText.Set(L"");
-    CCCreature *creature = (CCCreature *)GetControlledCreature();
+    CCCreature *creature = GetControlledCreature();
     if (creature != 0)
     {
         creature->movementController.HardStop();

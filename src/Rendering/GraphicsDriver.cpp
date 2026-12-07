@@ -23,22 +23,23 @@ void Graphics::GraphicsDriver::GetClearColor(float *r, float *g, float *b, float
 }
 
 // FUNCTION: 0x0053A7A0
-void Graphics::GraphicsDriver::BindSwapSurface(void *surface)
+void Graphics::GraphicsDriver::BindSwapSurface(SwapChain *swapChain)
 {
-    ((SwapChain *)surface)->BindSwapSurface();
+    swapChain->BindSwapSurface();
 }
 
 // FUNCTION: 0x0053A7B0
-void Graphics::GraphicsDriver::PresentSurface(void *surface)
+void Graphics::GraphicsDriver::PresentSurface(SwapChain *swapChain)
 {
-    bool presented = ((SwapChain *)surface)->Present();
+    bool presented = swapChain->Present();
     g_graphics->SetFlag_0xCB(presented);
 }
 
 // FUNCTION: 0x0053A7E0
-void Graphics::GraphicsDriver::PresentSurfaceRect(void *surface, int a, int b, int c, int d, int e)
+void Graphics::GraphicsDriver::PresentSurfaceRect(SwapChain *swapChain, int left, int right, int top, int bottom,
+                                                  HWND__ *window)
 {
-    bool presented = ((SwapChain *)surface)->PresentSurfaceRect(a, b, c, d, (HWND)e);
+    bool presented = swapChain->PresentSurfaceRect(left, right, top, bottom, window);
     g_graphics->SetFlag_0xCB(presented);
 }
 
@@ -50,14 +51,9 @@ void Graphics::GraphicsDriver::ApplyViewport(void *object)
 
 // FUNCTION: 0x0053A830
 int Graphics::GraphicsDriver::vfunction69(
-    void *object, const std::basic_string<char, std::char_traits<char>, ECMemory::StringAllocator<char> > &name)
+    PixelShader *shader, const std::basic_string<char, std::char_traits<char>, ECMemory::StringAllocator<char> > &name)
 {
-    // The executable identifies the operation by slot 10. The object's interface
-    // is still unnamed.
-    typedef int(__thiscall * ObjectOperation)(
-        void *, const std::basic_string<char, std::char_traits<char>, ECMemory::StringAllocator<char> > &);
-    ObjectOperation *operations = *static_cast<ObjectOperation **>(object);
-    return operations[10](object, name);
+    return shader->GetParameterRegisterByName(name);
 }
 
 // FUNCTION: 0x0053A850
@@ -75,57 +71,57 @@ void Graphics::GraphicsDriver::vfunction72(void *texture, int sampler)
 
 // The pixel and vertex shader interfaces use the same slots for these setters.
 // FUNCTION: 0x0053A890
-void Graphics::GraphicsDriver::SetShaderParameterScalar(void *param, int index, void *data)
+void Graphics::GraphicsDriver::SetShaderParameterScalar(Shader *shader, D3DDriver::ShaderParameter *parameter, const float *data)
 {
-    static_cast<PixelShader *>(param)->SetParameterScalar(index, reinterpret_cast<int>(data));
+    shader->SetParameterScalar(parameter, data);
 }
 
 // FUNCTION: 0x0053A8B0
-void Graphics::GraphicsDriver::SetShaderParameterFloat4(void *param, int index, float *data)
+void Graphics::GraphicsDriver::SetShaderParameterFloat4(Shader *shader, D3DDriver::ShaderParameter *parameter, float *data)
 {
-    static_cast<PixelShader *>(param)->SetParameterVector2(index, data);
+    shader->SetParameterVector2(parameter, data);
 }
 
 // FUNCTION: 0x0053A8D0
-void Graphics::GraphicsDriver::SetShaderParameterVector(void *param, int index, void *data)
+void Graphics::GraphicsDriver::SetShaderParameterVector(Shader *shader, D3DDriver::ShaderParameter *parameter, const float *data)
 {
-    static_cast<PixelShader *>(param)->SetParameterVector(index, static_cast<const float *>(data));
+    shader->SetParameterVector(parameter, data);
 }
 
 // FUNCTION: 0x0053A8F0
-void Graphics::GraphicsDriver::SetShaderParameterMatrix(void *param, int index, void *data)
+void Graphics::GraphicsDriver::SetShaderParameterMatrix(Shader *shader, D3DDriver::ShaderParameter *parameter, const float *data)
 {
-    static_cast<PixelShader *>(param)->SetParameterMatrix(index, reinterpret_cast<int>(data));
+    shader->SetParameterMatrix(parameter, data);
 }
 
 // FUNCTION: 0x0053A910
-void Graphics::GraphicsDriver::SetShaderParameterBool(void *param, int index, bool value)
+void Graphics::GraphicsDriver::SetShaderParameterBool(Shader *shader, D3DDriver::ShaderParameter *parameter, bool value)
 {
-    static_cast<PixelShader *>(param)->SetParameterBool(index, value);
+    shader->SetParameterBool(parameter, value);
 }
 
 // FUNCTION: 0x0053A930
-void Graphics::GraphicsDriver::SetShaderParameterData(void *param, int index, void *data, int size)
+void Graphics::GraphicsDriver::SetShaderParameterData(Shader *shader, D3DDriver::ShaderParameter *parameter, void *data, int size)
 {
-    static_cast<PixelShader *>(param)->SetParameterData(reinterpret_cast<D3DDriver::ShaderParameter *>(index), data,
-                                                        size);
+    shader->SetParameterData(parameter, data, size);
 }
 
 // FUNCTION: 0x0053A950
-void Graphics::GraphicsDriver::vfunction91(void *texture, void *a2, void *a3, void *a4, void *a5)
+void Graphics::GraphicsDriver::vfunction91(Texture2D *texture, int level, int *rect, LockedRect *locked, int)
 {
-    ((Texture2D *)texture)->GetDynamicData((int)a2, (int *)a3, (LockedRect *)a4);
+    texture->GetDynamicData(level, rect, locked);
 }
 
 // FUNCTION: 0x0053A970
-void *Graphics::GraphicsDriver::CreateFontGlyphBatch(int name, int sizeA, int sizeB, int flags)
+GraphicsStructures::FontGlyphBatch *Graphics::GraphicsDriver::CreateFontGlyphBatch(const ECBase::ECString *name,
+                                                                                   int sizeA, int sizeB, int flags)
 {
-    return new GraphicsStructures::FontGlyphBatch(*reinterpret_cast<const ECBase::ECString *>(name), this, sizeA, sizeB,
-                                                  flags);
+    return new GraphicsStructures::FontGlyphBatch(*name, this, sizeA, sizeB, flags);
 }
 
 // FUNCTION: 0x0053AA00
-void *Graphics::GraphicsDriver::LockBuffer(void *buffer, unsigned int offset, unsigned int size, unsigned int flags)
+void *Graphics::GraphicsDriver::LockBuffer(RenderStream *buffer, unsigned int offset, unsigned int size,
+                                           unsigned int flags)
 {
     D3DDriver::D3DVertexStream *stream = static_cast<D3DDriver::D3DVertexStream *>(buffer);
     if ((flags & 2) != 0 && !stream->t.flag)
@@ -139,7 +135,7 @@ void *Graphics::GraphicsDriver::LockBuffer(void *buffer, unsigned int offset, un
 }
 
 // FUNCTION: 0x0053AA50
-void Graphics::GraphicsDriver::UnlockBuffer(void *buffer)
+void Graphics::GraphicsDriver::UnlockBuffer(RenderStream *buffer)
 {
     D3DDriver::D3DVertexStream *stream = static_cast<D3DDriver::D3DVertexStream *>(buffer);
     if ((stream->t.c & 2) != 0 && !stream->t.flag)
@@ -160,13 +156,13 @@ void Graphics::GraphicsDriver::SetRenderTargetTexture(RenderTarget *target, int 
 }
 
 // FUNCTION: 0x0053AAB0
-void Graphics::GraphicsDriver::UploadTextureLevel(void *texture, int level, int *rect, int unused, void *data)
+void Graphics::GraphicsDriver::UploadTextureLevel(Texture2D *texture, int level, int *rect, LockedRect *source,
+                                                  unsigned int flags)
 {
-    Texture2D *tex = (Texture2D *)texture;
     LockedRect locked;
-    tex->LockLevel(level, rect, &locked, (unsigned)data);
-    memcpy(locked.bits, ((LockedRect *)unused)->bits, tex->lockedSpan);
-    tex->UnlockLevel(level);
+    texture->LockLevel(level, rect, &locked, flags);
+    memcpy(locked.bits, source->bits, texture->lockedSpan);
+    texture->UnlockLevel(level);
 }
 
 // FUNCTION: 0x0053AB10
@@ -187,13 +183,13 @@ void Graphics::GraphicsDriver::ApplyBrightnessContrastGamma(float brightness, fl
         v = (v > 0.0f ? v : 0.0f) < 1.0f ? (v > 0.0f ? v : 0.0f) : 1.0f;
         ramp[i] = (unsigned short)(int)(v * 65535.0);
     } while (++i < 0x100);
-    SetGammaRamp((const int *)ramp, (const int *)ramp, (const int *)ramp);
+    SetGammaRamp(ramp, ramp, ramp);
 }
 
 // FUNCTION: 0x0053AC50
-void Graphics::GraphicsDriver::DestroyFontGlyphBatch(void *batch)
+void Graphics::GraphicsDriver::DestroyFontGlyphBatch(GraphicsStructures::FontGlyphBatch *batch)
 {
-    delete static_cast<GraphicsStructures::FontGlyphBatch *>(batch);
+    delete batch;
 }
 
 // FUNCTION: 0x0053AC70
@@ -213,13 +209,10 @@ void Graphics::GraphicsDriver::SaveToFileOther(RenderTarget *target, const ECBas
 }
 
 // the exe folds this body with vfunction72 (0x0053A870)
-int Graphics::GraphicsDriver::vfunction70(
-    void *object, const std::basic_string<char, std::char_traits<char>, ECMemory::StringAllocator<char> > &name)
+D3DDriver::ShaderParameter *Graphics::GraphicsDriver::vfunction70(
+    Shader *shader, const std::basic_string<char, std::char_traits<char>, ECMemory::StringAllocator<char> > &name)
 {
-    typedef int(__thiscall * ObjectOperation)(
-        void *, const std::basic_string<char, std::char_traits<char>, ECMemory::StringAllocator<char> > &);
-    ObjectOperation *operations = *static_cast<ObjectOperation **>(object);
-    return operations[2](object, name);
+    return shader->GetParameterByName(name);
 }
 
 // the exe folds this trivial body with bytes 33c0c3cccccc (0x004137B0)
@@ -245,7 +238,7 @@ void Graphics::GraphicsDriver::SetMaxAnisotropy(int)
 }
 
 // the exe folds this trivial body with bytes c20c00cccccc (0x0048D0A0)
-void Graphics::GraphicsDriver::SetGammaRamp(int const *, int const *, int const *)
+void Graphics::GraphicsDriver::SetGammaRamp(const unsigned short *, const unsigned short *, const unsigned short *)
 {
 }
 

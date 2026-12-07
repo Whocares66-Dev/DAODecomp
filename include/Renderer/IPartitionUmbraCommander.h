@@ -4,8 +4,6 @@
 #include "Graphics/IBaseObject.h"
 #include "Graphics/IAnimatable.h"
 #include <xmmintrin.h>
-#pragma intrinsic(_ReadWriteBarrier)
-
 #include "Umbra/Commander.h"
 
 #include "Renderer/ShadowMaps/Partition.h"

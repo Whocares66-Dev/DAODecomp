@@ -2,7 +2,6 @@ void __cdecl operator delete(void *) throw();
 #pragma once
 #include <vector>
 #include "dao_vc8_intrin.h"
-#pragma intrinsic(_ReadWriteBarrier)
 #include <Pathfinding/SearchEnvironment.h>
 #include <EC/ITimer.h>
 #include "ECBase/ECHashMap.h"

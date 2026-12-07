@@ -2,22 +2,14 @@
 
 #include "Renderer/FrameBufferInstruction.h"
 
-class RenderTargetObj
-{
-  public:
-    char pad0[0x28];
-    bool ready;
-    char pad1[0x54 - 0x29];
-    int handle;
-};
-
 namespace Renderer
 {
+class FBRenderTargetResource;
 
 class FBICopyTargetToTarget : public FrameBufferInstruction
 {
   public:
-    FBICopyTargetToTarget(RenderTargetObj *s, RenderTargetObj *d, int f);
+    FBICopyTargetToTarget(FBRenderTargetResource *s, FBRenderTargetResource *d, int f);
     virtual ~FBICopyTargetToTarget()
     {
     }
@@ -34,8 +26,8 @@ class FBICopyTargetToTarget : public FrameBufferInstruction
         }
     }
     virtual void Refresh();
-    RenderTargetObj *src;
-    RenderTargetObj *dst;
+    FBRenderTargetResource *src;
+    FBRenderTargetResource *dst;
     int param;
 };
 } // namespace Renderer

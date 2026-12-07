@@ -54,7 +54,7 @@ class Conversation
     int FirstAvailableReply(unsigned int count,
                             unsigned int *lines);            // 0x007F11F0
     int FirstAvailableStart();                               // 0x007F14D0
-    void *GetLine(void *out, unsigned int index);            // 0x0068D840
+    Gff4::StructReader *GetLine(Gff4::StructReader *out, unsigned int index); // 0x0068D840
     int GetLineActionPlotFlag(unsigned int line);            // 0x007EFA00
     const wchar_t *GetLineActionPlotGuid(unsigned int line); // 0x007EF970
     unsigned char GetLineActionPlotTest(unsigned int line);  // 0x007EFA90
@@ -69,7 +69,7 @@ class Conversation
     int GetLineConditionScriptParameter(unsigned int line);      // 0x007EF8E0
     int GetLineCount();                                          // 0x007F0010
     void GetLineCut(Gff4::StructReader *out, unsigned int line); // 0x007EFCC0
-    void *GetLineCutResRef(unsigned int line);                   // 0x007EFD80
+    const wchar_t *GetLineCutResRef(unsigned int line);                   // 0x007EFD80
     int GetLineIcon(int lineIndex);                              // 0x007F0120
     LocString GetLineLocString(unsigned int line);               // 0x007F00F0
     ECBase::ECString GetResRef();                                // 0x0068CAE0
@@ -79,7 +79,7 @@ class Conversation
     const wchar_t *GetLineStageName(int lineIndex);              // 0x007F0170
     LocString GetLineText(unsigned int line);                    // 0x007EF520
     unsigned int GetStartingListCount();                         // 0x007EF4C0
-    void *GetVOBank();                                           // 0x0068CFD0
+    const wchar_t *GetVOBank();                                           // 0x0068CFD0
     int HasConvHeader();                                         // 0x007EF150
     bool HasParticipant(unsigned int objectId);                  // 0x007F0930
     bool IsLineAmbient(unsigned int line);                       // 0x007EF660

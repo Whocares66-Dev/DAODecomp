@@ -41,11 +41,6 @@ __declspec(align(16)) struct ShadowCullMatrix
     float a[16];
 };
 
-struct Four
-{
-    float x, y, z, w;
-};
-
 #include "Renderer/IGenericMeshFrustumCuller.h"
 #include "Math/AABB.h"
 #include "VC8VectorAccess.h"
@@ -254,12 +249,12 @@ bool Renderer::IGenericMeshFrustumCuller::TestSphere(float *center, float radius
 void Renderer::CShadowCasterCuller::SetCamera(ICameraInternal *camera)
 {
     IGenericMeshFrustumCuller::SetCamera(camera);
-    __declspec(align(16)) Four local;
+    __declspec(align(16)) Math::Vector4f local;
     local.x = 0.0f;
     local.y = 0.0f;
     local.z = 0.0f;
     local.w = 1.0f;
-    __declspec(align(16)) Four out;
+    __declspec(align(16)) Math::Vector4f out;
     LightManagerDefault *mgr = (LightManagerDefault *)g_graphics->GetCurrentScene()->GetManager(1);
     if (mgr != 0)
     {
@@ -268,7 +263,7 @@ void Renderer::CShadowCasterCuller::SetCamera(ICameraInternal *camera)
     float *pfVar1 = Math::Vector4f::NormalizedXYZ((float *)&out, (float *)&local);
     if ((float *)&local != pfVar1)
     {
-        local = *(Four *)pfVar1;
+        local = *(Math::Vector4f *)pfVar1;
     }
     sunDirection.x = local.x;
     sunDirection.y = local.y;
@@ -342,7 +337,7 @@ bool Renderer::CShadowCasterCuller::SweepSphereAgainstPlane(float *outLo, float 
 bool Renderer::IGenericMeshFrustumCuller::TestNode(Graphics::IRenderableNode *const renderableInterface)
 {
     Math::Vector4f c(0.0f, 0.0f, 0.0f);
-    Four v, out;
+    Math::Vector4f v, out;
     Matrix rows;
     Math::AABB box;
     Math::Sphere sphere;
@@ -558,7 +553,7 @@ bool Renderer::CShadowCasterCuller::TestNode(Graphics::IRenderableNode *node)
                 result = true;
                 object->GetBounds(&sphere, &box);
                 float *m = object->GetWorldMatrix();
-                Four v, out;
+                Math::Vector4f v, out;
                 ShadowCullMatrix rows;
                 *(__m128 *)&rows.a[0] = *(__m128 *)(m + 0);
                 v.x = sphere.center.x;

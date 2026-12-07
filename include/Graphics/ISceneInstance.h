@@ -1,4 +1,5 @@
 #pragma once
+class IRoomLayout;
 #include "Math/Vector4f.h"
 #define NOMINMAX
 #include <xmmintrin.h>
@@ -124,7 +125,7 @@ class ISceneInstance
     ECBase::ECDynArray<Math::Float4> skyParameters, cloudParameters;
     ECBase::ECDynArray<ISceneSubManager *> field54;
     void *layout;
-    void *focusObject;
+    IRoomLayout *focusObject;
     int pad6c;
     PlayerPosition playerPosition;
     GraphicsStructures::SpeedTreeWorld *speedTreeWorld;

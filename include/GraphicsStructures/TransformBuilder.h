@@ -1,6 +1,5 @@
 #pragma once
 #include "dao_vc8_intrin.h"
-#pragma intrinsic(_ReadWriteBarrier)
 #include "Math/Matrix4x4f.h"
 #include "Math/VectorUA4f.h"
 #include "XMLParser3000/XMLNodeBuilder.h"

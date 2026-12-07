@@ -1,4 +1,8 @@
 #pragma once
+namespace Graphics
+{
+class MemoryFootprintTally;
+}
 // GraphicsStructures::ObjectNodeEmitterGroupBlueprint: an ObjectNodeBlueprint
 // (0x130) plus one wide string. Size 0x150: ReadEmitterGroupBlueprint's
 // operator new takes 0x150 (push 0x150 at 0x005910B5) before the constructor
@@ -21,7 +25,7 @@ class ObjectNodeEmitterGroupBlueprint : public ObjectNodeBlueprint
     {
         return this;
     }
-    virtual void CollectResourceFootprint(void *collector) // folded no-op (ret 4) 0x00455850
+    virtual void CollectResourceFootprint(Graphics::MemoryFootprintTally *collector) // folded no-op (ret 4) 0x00455850
     {
     }
     ObjectNodeEmitterGroupBlueprint();                      // 0x005B3260

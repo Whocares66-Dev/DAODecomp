@@ -1,4 +1,8 @@
 #pragma once
+namespace ECBase
+{
+class ECString;
+}
 namespace Graphics
 {
 class IRenderableNode;
@@ -21,7 +25,7 @@ class IAnimatableNode
     virtual int *GetVertexStreamMask() = 0;
     virtual int *GetLocalTranslation() = 0;
     virtual void GetBindMatrices(float *, float *) = 0;
-    virtual void *GetName() = 0;
+    virtual ECBase::ECString *GetName() = 0;
     virtual Graphics::IRenderableNode *vf2C();
     virtual int vf30();
 };

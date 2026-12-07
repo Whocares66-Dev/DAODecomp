@@ -44,18 +44,8 @@ unsigned __int64 ParseMaterialCategories(const wchar_t *);
 
 }
 
-struct ListFront
-{
-    void *ListFrontOrDefault(void *);
-};
-
 namespace ECBase
 {
-struct ListRaw
-{
-    void *GetNext_0xC(void *);
-};
-
 } // namespace ECBase
 
 static __forceinline void SetState(unsigned char v)
@@ -65,14 +55,14 @@ static __forceinline void SetState(unsigned char v)
 
 extern const float g_preethamAirRefractiveIndex = 1.0003f;
 
+struct SkyMatrix
+{
+    int data[16];
+};
+
 struct Color4
 {
     float x, y, z, w;
-};
-
-struct Color3
-{
-    float x, y, z;
 };
 
 __forceinline void SetSun(AtmosphereConstants *sky, const Color4 &c)
@@ -99,11 +89,6 @@ __forceinline void SetColor(float *dst, const Color4 &src)
 __m128 g_fogOverrideColor;
 
 float g_fogOverrideIntensity, g_fogOverrideCap, g_fogOverrideZenith;
-
-struct SkyMatrix
-{
-    int data[16];
-};
 
 namespace Graphics
 {
@@ -149,11 +134,6 @@ extern "C" wchar_t *__cdecl wcstok(wchar_t *string, const wchar_t *delimiters);
 void __cdecl _invalid_parameter_noinfo();
 
 extern float g_sceneFocalPlane;
-
-struct ColorValue
-{
-    float x, y, z, w;
-};
 
 namespace Renderer
 {
@@ -266,11 +246,6 @@ __forceinline wchar_t ResourceNameCharAt(const ECBase::ECString &name, unsigned 
         return name.textref()[i];
     return 0;
 }
-
-struct __declspec(align(16)) MatrixStorage
-{
-    Math::Float4 row0, row1, row2, row3;
-};
 
 // Out of line in the exe for this element (0x004F8DC0), defined after
 // ProvideVector4Parameter, its caller.
@@ -586,7 +561,7 @@ void Graphics::ISceneInstance::ClearDrawFlag()
 // FUNCTION: 0x00537F70
 void Graphics::ISceneInstance::SetFocusObject(unsigned int object)
 {
-    focusObject = (void *)object;
+    focusObject = (IRoomLayout *)object;
 }
 
 // FUNCTION: 0x00537F80
