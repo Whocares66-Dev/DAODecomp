@@ -238,8 +238,8 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     int ResortObjectByX(CGameObject *object); // 0x0067F660 (ret 4)
     void RegisterEventListener(unsigned int listener,
                                int eventType); // 0x00682930 (ret 8)
-    unsigned int PlacePooledVfx(unsigned int owner, void *position,
-                                void *orientation); // 0x00685E50 (ret 0xC)
+    unsigned int PlacePooledVfx(unsigned int owner, const Math::Vector4f *position,
+                                const Math::Vector4f *orientation); // 0x00685E50 (ret 0xC)
     void CreatePoolCreatures();                     // 0x00687570
     // 0x006849C0 / 0x00684DD0: the ids returned by value (the hidden result
     // first)

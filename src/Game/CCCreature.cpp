@@ -2463,7 +2463,7 @@ LAB_006a0bff:
 
 // From src/Game/0x006A0CE0_CCCreature_ReserveAreaSlot.cpp
 // FUNCTION: 0x006A0CE0
-void CCCreature::ReserveAreaSlot(Math::Vector4f *a, const Vector3 &b)
+void CCCreature::ReserveAreaSlot(Math::Vector4f *a, const Math::Vector4f &b)
 {
     if (GetArea() != 0)
     {
@@ -2472,7 +2472,7 @@ void CCCreature::ReserveAreaSlot(Math::Vector4f *a, const Vector3 &b)
         CCArea *area = static_cast<CGameObject *>(GetArea())->AsArea();
         if (area != 0)
         {
-            unsigned int v = area->PlacePooledVfx(CGameObject_data.Get(), (void *)a, (void *)&b);
+            unsigned int v = area->PlacePooledVfx(CGameObject_data.Get(), a, &b);
             pooledVfxHandle = v;
         }
     }
@@ -8565,11 +8565,11 @@ void CCCreature::UpdatePartyAreaSlot()
     struct Locals
     {
         Math::Vector4f pos;
-        Vector3 zero;
+        Math::Vector4f zero;
     };
     __declspec(align(16)) Locals loc;
     Math::Vector4f &pos = loc.pos;
-    Vector3 &zero = loc.zero;
+    Math::Vector4f &zero = loc.zero;
     pos.x = 0.0f;
     pos.y = 0.0f;
     pos.z = 0.0f;

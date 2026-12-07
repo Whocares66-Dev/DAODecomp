@@ -570,7 +570,7 @@ class CCCreature : public CCObject, public ItemPossessor
     void RemoveTemporaryAnimationTrees();            // 0x006B5D00
     unsigned char RenderPortrait();                  // 0x0069ED50
     void ReserveAreaSlot(Math::Vector4f *position,
-                         const Vector3 &orientation); // 0x006A0CE0 (UpdatePartyAreaSlot 0x006AE780 passes
+                         const Math::Vector4f &orientation); // 0x006A0CE0 (UpdatePartyAreaSlot 0x006AE780 passes
                                                       // the slot position and a local zero Vector3)
     void ResetPooledCreature();                       // 0x006AB900
     void ResetRootMotion();                           // 0x006A2150

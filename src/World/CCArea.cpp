@@ -4934,10 +4934,10 @@ struct ScopedPooledVfxParams : VisualEffectParams
 
 } // namespace
 // FUNCTION: 0x00685E50
-unsigned int CCArea::PlacePooledVfx(unsigned int owner, void *position, void *orientation)
+unsigned int CCArea::PlacePooledVfx(unsigned int owner, const Math::Vector4f *position, const Math::Vector4f *orientation)
 {
-    const Math::Vector4f *pos = static_cast<const Math::Vector4f *>(position);
-    const Math::Vector4f *dir = static_cast<const Math::Vector4f *>(orientation);
+    const Math::Vector4f *pos = position;
+    const Math::Vector4f *dir = orientation;
     for (unsigned i = 0; i < pooledVfx.size(); ++i)
     {
         if (PooledVfxEntry(pooledVfx, i).free)
@@ -4949,7 +4949,7 @@ unsigned int CCArea::PlacePooledVfx(unsigned int owner, void *position, void *or
             if (effect)
             {
                 effect->CCObject::SetPosition(pos, false);
-                effect->SetOrientation(static_cast<const __m128 *>(orientation));
+                effect->SetOrientation(&orientation->v);
                 effect->SetShownInRoom(true);
             }
             return handle;
