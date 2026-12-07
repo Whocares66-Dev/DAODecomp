@@ -127,11 +127,11 @@ class IBaseObject : public IMemoryFootprint
     virtual void *CreateCopy(ECBase::ECString *arg) = 0;                // slot 48, 0x0054FE20
     virtual bool SetMorph(const Multithreading::SynchSafePointer<GraphicsStructures::Morph> *morphPointer,
                           bool highLod) = 0; // slot 49, 0x0054EB20
-    virtual bool ApplyMorphByName(const void *morphName,
+    virtual bool ApplyMorphByName(const ECBase::ECString *morphName,
                                   bool highLod) = 0; // slot 50, 0x0054A2E0
     virtual bool ClearMorph() = 0;                   // slot 51, 0x0054ECA0
     virtual bool AddMorphTargets(const ECBase::ECString *name,
-                                 GUI::HeadPreset *preset) = 0;             // slot 52, 0x0054EE40
+                                 void *preset) = 0;             // slot 52, 0x0054EE40
     virtual int BindEmittersToPhysics(IBaseObject *object) = 0; // slot 53, 0x0054DD80 (ret 4; AttachToObjectNode
                                                                 // passes the attached object as IBaseObject, with
                                                                 // the null-checked conversion)

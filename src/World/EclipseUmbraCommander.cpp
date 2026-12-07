@@ -283,7 +283,7 @@ void Renderer::EclipseUmbraCommander::DrawVisible()
             driver->SetRenderState(0x1e, 1);
 
         Graphics::ISceneInstance *scene = static_cast<Eclipse::IGraphics *>(g_graphics)->GetCurrentScene();
-        ICameraInternal *view = static_cast<ICameraInternal *>(ResolveCamera(scene->GetCamera()));
+        ICameraInternal *view = static_cast<ICameraInternal *>(ResolveCamera((SceneNode *)scene->GetCamera()));
         LightManagerDefault *lights = static_cast<LightManagerDefault *>(scene->GetManager(1));
         lights->BeginUpdate(scene, view);
         v2.GetRange(&begin, &end);
@@ -388,7 +388,7 @@ void Renderer::EclipseUmbraCommander::FlushQueries()
         return;
     }
     Graphics::ISceneInstance *scene = g_graphics->GetCurrentScene();
-    void *node = scene->GetCamera();
+    SceneNode *node = (SceneNode *)scene->GetCamera();
     Graphics::ICamera *cam = ::Renderer::ResolveCamera(node);
     Math::Vector4f pos;
     pos.x = 0.0f;

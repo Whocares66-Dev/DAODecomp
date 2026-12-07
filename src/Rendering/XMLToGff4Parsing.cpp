@@ -202,9 +202,9 @@ void GraphicsStructures::XMLToGff4Converter::ReadIntAndVector3FromStream(void *s
 }
 
 // FUNCTION: 0x005B4160
-void GraphicsStructures::XMLToGff4Converter::ReadIntListFromStream(WideStringStream *stream, std::vector<unsigned int> *listPtr)
+void GraphicsStructures::XMLToGff4Converter::ReadIntListFromStream(WideStringStream *stream, void *listPtr)
 {
-    std::vector<unsigned int> *v = listPtr;
+    std::vector<unsigned int> *v = static_cast<std::vector<unsigned int> *>(listPtr);
     unsigned int value;
     while (!stream->AtEnd())
     {
@@ -214,9 +214,9 @@ void GraphicsStructures::XMLToGff4Converter::ReadIntListFromStream(WideStringStr
 }
 
 // FUNCTION: 0x005B4200
-void GraphicsStructures::XMLToGff4Converter::ReadFloatListFromStream(WideStringStream *stream, std::vector<float> *listPtr)
+void GraphicsStructures::XMLToGff4Converter::ReadFloatListFromStream(WideStringStream *stream, void *listPtr)
 {
-    std::vector<float> *v = listPtr;
+    std::vector<float> *v = static_cast<std::vector<float> *>(listPtr);
     float value;
     while (!stream->AtEnd())
     {
@@ -226,9 +226,9 @@ void GraphicsStructures::XMLToGff4Converter::ReadFloatListFromStream(WideStringS
 }
 
 // FUNCTION: 0x005B42A0
-void GraphicsStructures::XMLToGff4Converter::ReadUShortListFromStream(WideStringStream *stream, std::vector<unsigned short> *listPtr)
+void GraphicsStructures::XMLToGff4Converter::ReadUShortListFromStream(WideStringStream *stream, void *listPtr)
 {
-    std::vector<unsigned short> *v = listPtr;
+    std::vector<unsigned short> *v = static_cast<std::vector<unsigned short> *>(listPtr);
     unsigned short value;
     while (!stream->AtEnd())
     {

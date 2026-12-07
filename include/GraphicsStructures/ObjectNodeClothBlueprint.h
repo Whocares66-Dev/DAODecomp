@@ -40,7 +40,7 @@ class ObjectNodeClothBlueprint : public ObjectNodeBlueprint
     bool b184;                   // +0x184
     ClothDescription *clothDesc; // +0x188
     MeshChunk *sim;              // +0x18C
-    int i190;                    // +0x190
+    Graphics::GraphicsDriver *i190;                  // +0x190
     char pad_0194[0xC];          // +0x194 to the end, nothing proves a field
 };
 } // namespace GraphicsStructures

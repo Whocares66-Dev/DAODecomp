@@ -92,7 +92,7 @@ unsigned GraphicsStructures::ObjectNodeClothBlueprint::GetNodeSize()
 GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeClothBlueprint::Instantiate(
     char **cursor, void *context, Object *owner, Object *target, ObjectBlueprint *objectBlueprint, Graphics::GraphicsDriver *readerWord)
 {
-    i190 = reinterpret_cast<int>(readerWord);
+    i190 = readerWord;
     if (sim == 0)
     {
         return 0;
@@ -127,12 +127,12 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeClothBlueprint::In
     wind->Reset();
     node->blueprintFlag = b184;
     node->CreateMaterialInstance(&w14C);
-    InitNode(owner, context, node, reinterpret_cast<void *>(i190));
+    InitNode(owner, context, node, i190);
     unsigned count = children.size();
     for (unsigned i = 0; i < count; ++i)
     {
         ObjectNode *child =
-            children[i]->Instantiate(cursor, context, owner, target, objectBlueprint, reinterpret_cast<int *>(i190));
+            children[i]->Instantiate(cursor, context, owner, target, objectBlueprint, i190);
         if (child != 0)
         {
             node->AddChild(child);

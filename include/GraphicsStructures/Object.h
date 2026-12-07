@@ -250,11 +250,11 @@ class Object : public Graphics::IAnimatable,
     virtual void *CreateCopy(ECBase::ECString *arg);                         // slot 48, 0x0054FE20
     virtual bool SetMorph(const Multithreading::SynchSafePointer<Morph> *morphPointer,
                           bool highLod); // slot 49, 0x0054EB20
-    virtual bool ApplyMorphByName(const void *morphName,
+    virtual bool ApplyMorphByName(const ECBase::ECString *morphName,
                                   bool highLod); // slot 50, 0x0054A2E0
     virtual bool ClearMorph();                   // slot 51, 0x0054ECA0
     virtual bool AddMorphTargets(const ECBase::ECString *name,
-                                 GUI::HeadPreset *preset);                       // slot 52, 0x0054EE40
+                                 void *preset);                       // slot 52, 0x0054EE40
     virtual int BindEmittersToPhysics(Graphics::IBaseObject *object); // slot 53, 0x0054DD80 (ret 4; AttachToObjectNode
                                                                       // passes the attached object as IBaseObject)
     virtual void UnbindEmittersFromPhysics(Graphics::IBaseObject *effectInterface);    // slot 54, 0x0054E0C0

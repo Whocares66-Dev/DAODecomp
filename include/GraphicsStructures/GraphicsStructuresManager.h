@@ -115,7 +115,7 @@ class GraphicsStructuresManager : public Graphics::IGraphicsStructuresManager
                                              // submit driver's slot 27, then jumps to
                                              // LightStatePool::ReleaseAll 0x00574EF0
     virtual void PurgeExpired();             // slot 27, 0x0057ABC0
-    virtual void ExportObjectMeshXml(void *modelName, ECBase::ECString *dir,
+    virtual void ExportObjectMeshXml(const ECBase::ECString *modelName, ECBase::ECString *dir,
                                      ECBase::ECString *name); // slot 28, 0x00577B70 (ret 0xC)
     virtual void WriteMeshGroupXml(void *stream, ECBase::ECString *name, void *a1, void *a2, void *a3, void *a4, void *a5,
                                    ECBase::ECDynArray<unsigned int> *a6); // slot 29, 0x00578B90 (ret 0x20)

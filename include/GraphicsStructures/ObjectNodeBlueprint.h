@@ -5,6 +5,7 @@ namespace Graphics
 class MemoryFootprintTally;
 class GraphicsDriver;
 }
+namespace Graphics { class GraphicsDriver; }
 #include "Graphics/IMemoryFootprint.h"
 #include "Math/Vector4f.h"
 #include "Math/VectorUA4f.h"

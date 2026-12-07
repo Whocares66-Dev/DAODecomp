@@ -1012,7 +1012,7 @@ int __cdecl ParseVertexByte4(void *volatile text, void *out)
 } // namespace GraphicsStructures
 
 // FUNCTION: 0x00580B30
-void GraphicsStructures::MeshXMLBuilder::WriteVertexAndIndexData(const void *a1, const void *a2, int a3, int a4, bool flag)
+void GraphicsStructures::MeshXMLBuilder::WriteVertexAndIndexData(void *a1, void *a2, int a3, int a4, bool flag)
 {
     Gff4::TemplateView tv;
     Gff4::FlatRef *r = &flatRef40;

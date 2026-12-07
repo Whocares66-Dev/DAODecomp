@@ -29,7 +29,7 @@ class ObjectNodeCrustBlueprint : public ObjectNodeBlueprint
     virtual int GetTreeSize(int arg);                 // 0x005B2F80
     virtual int GetHookID();                          // slot 41, 0x0058C5C0
     virtual ObjectNode *InstantiateHook(void **cursor, void *a2, Object *owner, Object *target, void *a5,
-                                        void *a6); // slot 42, 0x005B3180
+                                        Graphics::GraphicsDriver *a6); // slot 42, 0x005B3180
     int hookId;                                    // +0x130
     // inline in ModelHierarchyReader::ReadCrustBlueprint 0x00591460: no hook yet
     ObjectNodeCrustBlueprint() : hookId(-1)

@@ -79,9 +79,9 @@ class ObjectNodeEmitterBlueprint : public ObjectNodeBlueprint
     Graphics::IBaseObject *GetMeshParticleModel(); // 0x00560070
     ECBase::ECString *GetMaterialName();           // 0x00560060
     ObjectNode *CreatePhysicsEmitter(char **cursor, void *a2, Object *owner, void *a4, void *a5,
-                                     void *a6); // 0x00560E10
+                                     Graphics::GraphicsDriver *a6); // 0x00560E10
     ObjectNode *CreateStandardEmitter(char **cursor, void *a2, Object *owner, void *a4, void *a5,
-                                      void *a6); // 0x005609E0
+                                      Graphics::GraphicsDriver *a6); // 0x005609E0
     union {
         struct
         {

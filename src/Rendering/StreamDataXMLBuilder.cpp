@@ -265,13 +265,13 @@ void GraphicsStructures::StreamDataXMLBuilder::Finish()
             stride = (int)D3DDriver::VertexElementSizeOf(GetDataType());
             SetStride((int)stride);
             count = GetElementCount();
-            SetVertexData(new unsigned char[count * stride]);
+            SetVertexData(new char[count * stride]);
         }
         else
         {
             stride = GetIndexType() ? 4 : 2;
             count = GetIndexCount();
-            SetVertexData(new unsigned char[count * stride]);
+            SetVertexData(new char[count * stride]);
         }
     }
     if (HasSemantic())
@@ -696,7 +696,7 @@ int GraphicsStructures::StreamDataXMLBuilder::GetIndexCount()
 }
 
 // folded in the exe with G2DA::GetColumnCount (0x004ECF70)
-char * GraphicsStructures::StreamDataXMLBuilder::GetColumnCount()
+unsigned int GraphicsStructures::StreamDataXMLBuilder::GetColumnCount()
 {
     return reinterpret_cast<unsigned int>(vertexData);
 }

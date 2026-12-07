@@ -1169,7 +1169,7 @@ GraphicsStructures::TriggerSubObject::TriggerSubObject(const Math::Vector4f *src
         LoadVector3(v, &srcPoints[i]);
         *reinterpret_cast<__m128 *>(&points[i]) = *reinterpret_cast<const __m128 *>(&v);
     }
-    collision.SetFromPoints((void *)srcPoints, 0x10, pointCount);
+    collision.SetFromPoints(const_cast<Math::Vector4f *>(srcPoints), 0x10, pointCount);
 }
 
 // From
@@ -1883,7 +1883,7 @@ void AnimationController::BlendTreeRotation(void *output, void *entries, unsigne
     sample.y = 0.0f;
     sample.z = 0.0f;
     sample.w = 1.0f;
-    *static_cast<volatile float *>(&total) = 0.0f;
+    *static_cast<float *>(&total) = 0.0f;
     ::Animation::BlendNode *nodes = static_cast< ::Animation::BlendNode *>(entries);
     {
         ::Animation::BlendNode *node = nodes;
@@ -2982,7 +2982,7 @@ done:
 bool GraphicsStructures::Object::PlayNodeOnTree(Animation::ModelAnimationTree *tree, const ECBase::ECString *nodeName,
                                                 float speed, float startTime)
 {
-    return tree->PlayNode(nodeName->c_str(), speed, startTime);
+    return tree->PlayNode(const_cast<wchar_t *>(nodeName->c_str()), speed, startTime);
 }
 
 // From src/Rendering/0x00546E20_GraphicsStructures_Object_ReleaseTrackRow.cpp
@@ -3001,7 +3001,7 @@ bool GraphicsStructures::Object::StopAnimationNode(const ECBase::ECString *treeN
     Animation::ModelAnimationTree *tree = FindAnimationTree(*treeName);
     if (tree != 0)
     {
-        tree->StopNode(nodeName.c_str());
+        tree->StopNode(const_cast<wchar_t *>(nodeName.c_str()));
     }
     return false;
 }
@@ -3015,7 +3015,7 @@ bool GraphicsStructures::Object::SetAnimationNodeSpeed(const ECBase::ECString *t
     if (tree != 0)
     {
         const wchar_t *name = nodeName->c_str();
-        return tree->SetSpeed((name), speed);
+        return tree->SetSpeed(const_cast<wchar_t *>(name), speed);
     }
     return false;
 }
@@ -3062,7 +3062,7 @@ bool GraphicsStructures::Object::StopAnimationNodes(const ECBase::ECString *tree
         for (unsigned i = 0; i < count; ++i)
         {
             const ECBase::ECString &s = (*nodeNames)[i];
-            bool ok = tree->StopNode((s.c_str()));
+            bool ok = tree->StopNode(const_cast<wchar_t *>(s.c_str()));
             result = result & ok;
         }
         return result;
@@ -3079,7 +3079,7 @@ bool GraphicsStructures::Object::SetAnimationNodeWeight(const ECBase::ECString *
     Animation::ModelAnimationTree *tree = FindAnimationTree(*treeName);
     if (tree != 0)
     {
-        return tree->SetWeight(nodeName.c_str(), weight, second);
+        return tree->SetWeight(const_cast<wchar_t *>(nodeName.c_str()), weight, second);
     }
     return false;
 }
@@ -3109,7 +3109,8 @@ bool GraphicsStructures::Object::SetAnimationNodeWeightCurve(const ECBase::ECStr
     Animation::ModelAnimationTree *tree = FindAnimationTree(*treeName);
     if (tree != 0)
     {
-        typedef bool(__thiscall * SetCurveFn)(Animation::ModelAnimationTree *, const wchar_t *, float *, unsigned int);
+        typedef bool(__thiscall * SetCurveFn)(Animation::ModelAnimationTree *, const void *, float *,
+                                              unsigned int);
         return (*reinterpret_cast<SetCurveFn **>(tree))[0x18 / 4](
             tree, nodeName->c_str(), a, b);
     }
@@ -3156,7 +3157,7 @@ float GraphicsStructures::Object::GetClipLength(const ECBase::ECString *name, co
         Animation::ModelAnimationTree *tree = FindAnimationTree(*treeName);
         if (tree != 0)
         {
-            result = tree->GetClipLength(name->c_str());
+            result = tree->GetClipLength(const_cast<wchar_t *>(name->c_str()));
         }
         return result;
     }
@@ -3166,7 +3167,7 @@ float GraphicsStructures::Object::GetClipLength(const ECBase::ECString *name, co
         if (result != -1.0f)
             return result;
         Animation::ModelAnimationTree *t = animationTrees[i];
-        result = t->GetClipLength(name->c_str());
+        result = t->GetClipLength(const_cast<wchar_t *>(name->c_str()));
         ++i;
     }
     return result;
@@ -3348,7 +3349,7 @@ bool GraphicsStructures::Object::DetachFromPhysicsScene(void *physicsScene)
         ObjectNodeEmitter *em = emitters[i];
         if (em->emitterBlueprint->flags130 & 1)
         {
-            em->UnregisterPhysics((Physics::IPhysicsScene *)physicsScene);
+            em->UnregisterPhysics(static_cast<Physics::IPhysicsScene *>(physicsScene));
         }
     }
     return true;
@@ -3844,7 +3845,7 @@ void GraphicsStructures::Object::ApplyLightmapRecords(ECBase::ECDynArray<Lightma
                     }
                     if (found)
                     {
-                        mesh->OverrideTextures(cur._Myptr->textureName.c_str());
+                        mesh->OverrideTextures(const_cast<wchar_t *>(cur._Myptr->textureName.c_str()));
                         mesh->SetLightmapOffsetAndScale(&cur._Myptr->offsetScale);
                     }
                 }
@@ -3905,7 +3906,7 @@ void GraphicsStructures::Object::SetRoom(void *newRoom)
         room = r;
         if (node != 0)
         {
-            node->SetRoom((CRoom *)r);
+            node->SetRoom(static_cast<CRoom *>(r));
         }
         GraphicsStructures::Dependency **volatile begin;
         GraphicsStructures::Dependency **volatile end;
@@ -3917,7 +3918,7 @@ void GraphicsStructures::Object::SetRoom(void *newRoom)
             GraphicsStructures::Dependency *d = *p;
             if (d->IsObjectAttachment() == true)
             {
-                static_cast<GraphicsStructures::ObjectAttachDependency *>(*p)->follower->SetRoom(r);
+                static_cast<GraphicsStructures::ObjectAttachDependency *>(*p)->follower->SetRoom(static_cast<CRoom *>(r));
             }
         }
     }
@@ -4036,7 +4037,8 @@ bool GraphicsStructures::Object::UpdateTransforms(ECBase::ECDynArray<Graphics::I
         if (rootNode != 0)
         {
             Math::Matrix4x4f cell;
-            rootNode->UpdateWorldTransform(&m, &m, (Math::Matrix4x4f *)((Math::Matrix4x4f *)&m)->InverseScaled((float *)&cell, &s.x));
+            rootNode->UpdateWorldTransform(
+                &m, &m, (Math::Matrix4x4f *)((Math::Matrix4x4f *)&m)->InverseScaled((float *)&cell, &s.x));
         }
     }
 
@@ -4497,13 +4499,13 @@ void GraphicsStructures::Object::RemoveDependent(Dependency *dependency)
 }
 
 // FUNCTION: 0x0054A2E0
-bool GraphicsStructures::Object::ApplyMorphByName(const void *morphName, bool highLod)
+bool GraphicsStructures::Object::ApplyMorphByName(const ECBase::ECString *morphName, bool highLod)
 {
     GraphicsStructuresManager *manager;
     D3DDriver::D3DGraphicsDriverManager *driverManager = D3DDriver::D3DGraphicsDriverManager::Get();
     manager = GraphicsStructuresManager::Get();
     Multithreading::SynchSafePointer<Morph> morph =
-        Identity(manager)->FindOrLoadMorph((ECBase::ECString *)morphName, driverManager->GetCurrentDriver());
+        Identity(manager)->FindOrLoadMorph(const_cast<ECBase::ECString *>(morphName), driverManager->GetCurrentDriver());
     if (morph.target == 0)
     {
         return false;
@@ -5246,15 +5248,7 @@ void GraphicsStructures::Object::ClearDependents()
 // FUNCTION: 0x0054E0C0
 void GraphicsStructures::Object::UnbindEmittersFromPhysics(Graphics::IBaseObject *effectInterface)
 {
-    GraphicsStructures::Object *obj;
-    if (effectInterface != 0)
-    {
-        obj = (GraphicsStructures::Object *)((char *)effectInterface - 8);
-    }
-    else
-    {
-        obj = 0;
-    }
+    GraphicsStructures::Object *obj = static_cast<GraphicsStructures::Object *>(effectInterface);
     if (attachedObjects.VectorContains(obj))
     {
         attachedObjects.RemoveValue(obj);
@@ -5538,7 +5532,7 @@ bool GraphicsStructures::Object::ClearMorph()
 
 // From src/Rendering/0x0054EE40_GraphicsStructures_Object_AddMorphTargets.cpp
 // FUNCTION: 0x0054EE40
-bool Object::AddMorphTargets(const ECBase::ECString *name, GUI::HeadPreset *preset)
+bool Object::AddMorphTargets(const ECBase::ECString *name, void *preset)
 {
     typedef ECBase::ECDynArray<ECBase::ECString> ParameterArray;
     Graphics::GraphicsDriver *driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
@@ -5546,7 +5540,7 @@ bool Object::AddMorphTargets(const ECBase::ECString *name, GUI::HeadPreset *pres
     if (morphRef.target == 0)
     {
         morphRef = new Morph(driver);
-        morphRef.Get()->AddTargets(preset);
+        morphRef.Get()->AddTargets(static_cast<const GUI::HeadPreset *>(preset));
         existing = 0;
     }
     Morph *morph = morphRef.Get();

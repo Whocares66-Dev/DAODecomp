@@ -56,8 +56,8 @@ typedef std::wstring WideString;
 
 namespace Gff4
 {
-__declspec(noinline) const wchar_t *ReadStringPtrAt(unsigned int *base, int offset);
-__declspec(noinline) float ReadFloat(char *base, int fieldOffset);
+__declspec(noinline) const wchar_t *ReadStringPtrAt(void *base, int offset);
+__declspec(noinline) float ReadFloat(void *base, int fieldOffset);
 } // namespace Gff4
 
 extern "C" int __cdecl _wcsicmp(const wchar_t *string1, const wchar_t *string2);
@@ -160,7 +160,7 @@ void *GraphicsStructures::MorphBuilderXML::TakeMorph()
 // FUNCTION: 0x00587C30
 GraphicsStructures::MaterialObjectInstancePropertiesBuilder::MaterialObjectInstancePropertiesBuilder(
     Graphics::GraphicsDriver *makeMaterialObject)
-    : builder((void *)0, (void *)(materialObject = (int)MakeMaterial(makeMaterialObject)))
+    : builder((void *)0, (materialObject = MakeMaterial(makeMaterialObject)))
 {
 }
 
@@ -270,7 +270,7 @@ void GraphicsStructures::TransformBuilder::ApplyToMatrix(float *matrix, float *q
 {
     if (flagA)
     {
-        __declspec(align(16)) volatile Math::Vector4f values;
+        __declspec(align(16)) Math::Vector4f values;
         unsigned n = size();
         for (unsigned i = 0; i < n; ++i)
             (&values.x)[i] = TransformBuilder_data[i];
@@ -293,7 +293,7 @@ void GraphicsStructures::TransformBuilder::ApplyToMatrix(float *matrix, float *q
     else if (flagB)
     {
         matrix[0] *= TransformBuilder_data[0];
-        (volatile float &)matrix[5] *= TransformBuilder_data[0];
+        (float &)matrix[5] *= TransformBuilder_data[0];
         (volatile float &)matrix[10] *= TransformBuilder_data[0];
         StoreVector(vec, TransformBuilder_data[0], TransformBuilder_data[0], TransformBuilder_data[0]);
     }
@@ -458,7 +458,7 @@ void GraphicsStructures::MorphNodeXMLBuilder::EndElement(const wchar_t *unused)
     nodeInfo.vertexDeclaration[i].stream = -1;
     {
         int bytes = nodeInfo.vertexCount * total;
-        char *data = ::operator new((unsigned int)bytes);
+        void *data = ::operator new((unsigned int)bytes);
         if (data == 0)
         {
             list.DestroyAll(false);
@@ -477,14 +477,14 @@ void GraphicsStructures::MorphNodeXMLBuilder::EndElement(const wchar_t *unused)
                 do
                 {
                     int offset = s->GetStride() * k;
-                    memcpy(data + nodeInfo.vertexDeclaration[j].offset + dst,
-                           s->GetColumnCount() + offset, s->GetStride());
+                    memcpy((char *)data + nodeInfo.vertexDeclaration[j].offset + dst,
+                           (char *)s->GetColumnCount() + offset, s->GetStride());
                     ++k;
                     dst += total;
                 } while (k < s->GetElementCount());
             }
         }
-        static_cast<Graphics::VertexRenderStream *volatile &>(nodeInfo.vertexStream) =
+        static_cast<Graphics::VertexRenderStream *&>(nodeInfo.vertexStream) =
             owner->CreateVertexStream(data, (unsigned int)bytes, 2, 1, false, false);
         flag64 = true;
         ::operator delete(data);
