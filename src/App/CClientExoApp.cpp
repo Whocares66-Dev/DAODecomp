@@ -575,7 +575,7 @@ void LoadModuleSkipUnauthorizedMessage::InitType()
 }
 
 // FUNCTION: 0x005D4A50
-inline __declspec(noinline) Messages::ClassInfo *CClientExoApp::StaticClassInfo()
+inline Messages::ClassInfo *CClientExoApp::StaticClassInfo()
 {
     DAO_CLASS_INFO_BODY(SmartData::SmartObject::StaticClassInfo())
 }
@@ -1880,7 +1880,7 @@ bool CClientExoApp::FrameUpdate()
     return false;
 }
 
-template <> inline __declspec(noinline) ECFileAccess::DirectoryEntry *AppDirectoryList::GetNext(Cursor *cursor)
+template <> inline ECFileAccess::DirectoryEntry *AppDirectoryList::GetNext(Cursor *cursor)
 {
     if (cursor->second)
     {
@@ -2178,7 +2178,7 @@ void ResumeGameMessage::vf20(int, int, int, int)
 }
 
 // FindNode calls empty() out of line (0x0086BEE0, folded with std::vector<void*>::empty).
-template __declspec(noinline) bool std::vector<RIMTree *>::empty() const;
+template bool std::vector<RIMTree *>::empty() const;
 
 void RimLoadedMessage::vf1C(int, int)
 {
@@ -2256,7 +2256,7 @@ void SaveGameMessage::vf20(int, int, int, int)
 }
 
 // folded in the exe with Stub::ClearDword_0x0 (0x00451780)
-__declspec(noinline) ResourceSlot::ResourceSlot() throw() : ptr(0)
+ResourceSlot::ResourceSlot() throw() : ptr(0)
 {
 }
 
