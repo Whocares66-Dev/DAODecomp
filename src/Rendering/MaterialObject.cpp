@@ -43,7 +43,6 @@ extern const unsigned int DAT_00AF046C;
 
 typedef Map<unsigned int, Multithreading::SynchSafePointer<int> > TextureMap;
 
-template <> __declspec(noalias) TextureMap::Iterator TextureMap::Find(const unsigned int &);
 
 // TextureParameterMap has the same tree, default key and default handle as this
 // Map instantiation.
@@ -101,7 +100,6 @@ __forceinline bool validateMaterial(Graphics::Material *m)
     return *(volatile bool *)&m->isValid;
 }
 
-template <> Map<unsigned int, Math::Float4>::Map(Math::Float4 value);
 
 template <>
 inline __declspec(noinline) Map<unsigned int, ECBase::ECDynArray<Math::VectorUA4f> >::Map(

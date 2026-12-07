@@ -19,7 +19,7 @@ namespace OC3Ent
 {
 namespace Face
 {
-template <> __forceinline FxArray<FxFaceGraphNode *>::~FxArray()
+template <> inline FxArray<FxFaceGraphNode *>::~FxArray()
 {
     FxFree(data, capacity * sizeof(*data));
     data = 0;
@@ -39,7 +39,7 @@ template <> inline __declspec(noinline) void FxArray<FxFaceGraphNode *>::PushBac
 
 extern FxClass *g_fxFaceGraphNodeClass;
 
-static __forceinline FxClass *GetNodeClass()
+static inline FxClass *GetNodeClass()
 {
     if (!g_fxFaceGraphNodeClass)
         g_fxFaceGraphNodeClass = FxFaceGraphNode::ConstructClassDesc();
@@ -70,7 +70,7 @@ template <> inline FxArray<FxFaceGraphNodeUserProperty>::~FxArray()
 {
 }
 
-template <> __forceinline FxArray<float>::~FxArray()
+template <> inline FxArray<float>::~FxArray()
 {
     FxFree(data, capacity * sizeof(float));
     data = 0;
@@ -157,7 +157,7 @@ unsigned int FxCompiledFaceGraphHash::CountNonEmpty() const
 // The compiled graph's operation identities (read by the node evaluation 0x00A19B60).
 extern const float g_fxUnitRange[2] = {0.0f, 1.0f};
 
-static __forceinline FxChannelNodeState &stateAt(FxArray<FxChannelNodeState> *bank, unsigned int index)
+static inline FxChannelNodeState &stateAt(FxArray<FxChannelNodeState> *bank, unsigned int index)
 {
     return bank->data[index];
 }
@@ -585,7 +585,7 @@ void FUN_00A1AB80(FxCompiledFaceGraphLink *first, FxCompiledFaceGraphLink *end)
     }
 }
 
-__forceinline FxArrayStorage<FxCompiledFaceGraphLink>::~FxArrayStorage()
+FxArrayStorage<FxCompiledFaceGraphLink>::~FxArrayStorage()
 {
     FUN_00A1AB80(data, data + count);
     FxFree(data, capacity * sizeof(*data));
@@ -594,7 +594,7 @@ __forceinline FxArrayStorage<FxCompiledFaceGraphLink>::~FxArrayStorage()
     capacity = 0;
 }
 
-template <> __forceinline FxArray<FxCompiledFaceGraphLink>::~FxArray()
+template <> FxArray<FxCompiledFaceGraphLink>::~FxArray()
 {
 }
 
@@ -639,7 +639,6 @@ template <> void FxArray<FxCompiledFaceGraphLink>::PushBack(const FxCompiledFace
         FUN_00A1AA50(replacement.data + replacement.count, &value);
         // Keep the capacity reload ahead of the pointer store.
         FxCompiledFaceGraphLink *oldData = data;
-        _ReadWriteBarrier();
         data = replacement.data;
         replacement.data = oldData;
         unsigned oldCapacity = capacity;
@@ -929,7 +928,7 @@ void FUN_00A1B9C0(FxCompiledFaceGraphNode *storage)
     new (storage) FxCompiledFaceGraphNode;
 }
 
-template <> __forceinline FxArray<FxCompiledFaceGraphNode>::FxArray(unsigned int length)
+template <> FxArray<FxCompiledFaceGraphNode>::FxArray(unsigned int length)
 {
     if (length == 0)
         data = 0;
@@ -1058,7 +1057,7 @@ FxCompiledFaceGraph::FxCompiledFaceGraph()
 {
 }
 
-static __forceinline FxString &NodeGetNameAsString(FxNamedObject *obj)
+static inline FxString &NodeGetNameAsString(FxNamedObject *obj)
 {
     return obj->name.GetAsString();
 }
@@ -1178,7 +1177,7 @@ FxCompiledFaceGraph::~FxCompiledFaceGraph()
 {
     g_fxCompiledFaceGraphCallback(this);
     hash.Clear();
-    FxCompiledFaceGraphNode *storage = static_cast<FxCompiledFaceGraphNode *volatile &>(nodes.data);
+    FxCompiledFaceGraphNode *storage = nodes.data;
     static_cast<FxCompiledFaceGraphNode *volatile &>(nodes.data) = 0;
     unsigned capacity = static_cast<volatile unsigned &>(nodes.capacity);
     static_cast<volatile unsigned &>(nodes.capacity) = 0;

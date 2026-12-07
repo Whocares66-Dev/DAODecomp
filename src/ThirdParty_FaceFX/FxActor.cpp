@@ -10,7 +10,7 @@ namespace OC3Ent
 namespace Face
 {
 
-template <> __forceinline FxArray<FxAnimGroup>::FxArray(unsigned int length)
+template <> FxArray<FxAnimGroup>::FxArray(unsigned int length)
 {
     if (length == 0)
         data = 0;
@@ -40,7 +40,7 @@ __forceinline unsigned int FxActor::FindAnimGroupIndex(const FxName &name, unsig
 
 // The name's string, an unset name taking NullName's, compared with another
 // name's (inlined by FxActor::Serialize 0x00A0AD00 through the group).
-static __forceinline FxRefString *NameString(const FxName &name)
+static inline FxRefString *NameString(const FxName &name)
 {
     if (name.entry)
         return *name.entry;
@@ -48,7 +48,7 @@ static __forceinline FxRefString *NameString(const FxName &name)
     return *name.entry;
 }
 
-static __forceinline bool HasName(const FxAnimGroup &group, const FxName &name)
+static inline bool HasName(const FxAnimGroup &group, const FxName &name)
 {
     bool result = NameString(group.name) == *name.entry;
     return result;
@@ -207,7 +207,7 @@ template <> void FxList<FxActorInstance *>::PushBack(FxActorInstance *const &val
     }
     FxListNode<FxActorInstance *> *sentinel = head;
     FxListNode<FxActorInstance *> *node = static_cast<FxListNode<FxActorInstance *> *>(FxAlloc(sizeof(*node)));
-    FxActorInstance *item = (FxActorInstance *const volatile &)value;
+    FxActorInstance *item = (FxActorInstance *const &)value;
     FxListNode<FxActorInstance *> *prev = sentinel->prev;
     if (node)
     {
@@ -322,7 +322,7 @@ bool FxActor::AddActor(FxActor *actor)
     return false;
 }
 
-static __forceinline void DestroyActors(FxList<FxActor *> *actors)
+static inline void DestroyActors(FxList<FxActor *> *actors)
 {
     if (actors)
     {
@@ -441,7 +441,6 @@ FxAnimGroupList::Iterator FxAnimGroupList::Insert(const FxAnimGroup &group, Iter
     }
     node->prev->next = node;
     node->next->prev = node;
-    _ReadWriteBarrier();
     ++count;
     return Iterator(node);
 }
@@ -472,7 +471,7 @@ bool FxActor::RemoveActor(FxActor *actor)
         FxList<FxActor *>::Iterator found = actorList->Find(actor);
         FxList<FxActor *> *list = actorList;
         list->End();
-        FxList<FxActor *>::Iterator it((FxListNode<FxActor *> *volatile &)found.node);
+        FxList<FxActor *>::Iterator it(found.node);
         if (it.node != list->head)
         {
             if (deleteRemovedActors)

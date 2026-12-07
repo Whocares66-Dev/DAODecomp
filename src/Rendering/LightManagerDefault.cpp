@@ -23,7 +23,6 @@ typedef General::SafePointer<Renderer::ObjectNodeLightReference> LightPointer;
 // SafePointer::operator= (0x00462A10) and Reset (0x00462920) were defined earlier in this TU
 // (0x00461EB0..0x004655A0), so VC8 proved they do not alias local _Val in std::_Push_heap (0x00462AD0).
 template <> __declspec(noalias) LightPointer &LightPointer::operator=(const LightPointer &other);
-template <> __declspec(noalias) void LightPointer::Reset();
 
 namespace Renderer
 {
@@ -883,8 +882,6 @@ Renderer::LightManagerDefault::~LightManagerDefault()
 
 // FUNCTION: 0x00463DB0 std::vector<General::SafePointer<Renderer::ObjectNodeLightReference>>::push_back
 
-template <>
-void ECBase::ECDynArray<General::SafePointer<Renderer::ObjectNodeLightReference> >::RemoveAtSwap(unsigned int index);
 
 // FUNCTION: 0x00463E40
 void Renderer::LightList::ChooseFor(void *centre, float radius, void *groupStorage, bool layoutChanged,
