@@ -1,4 +1,5 @@
 #pragma once
+namespace Graphics { class Texture; }
 // Eclipse::IGraphicsInternal: the engine's graphics object (g_graphics; vftable
 // 0x00AF6D2C, RTTI base Eclipse::IGraphics, size 0x188, built by CreateGraphics
 // 0x0052BD90 through the constructor 0x0052AC20). One declaration for the whole
@@ -94,7 +95,7 @@ class IGraphicsInternal : public IGraphics
     virtual void ForwardToRenderers(void *x);
     virtual Renderer::ScaleformRenderer *GetScaleformRenderer();
     virtual void AddGuiMovie(GPtr<GFxMovieView> view, int layer,
-                             const Multithreading::SynchSafePointer<int> &renderTarget); // 0x0052B490
+                             const Multithreading::SynchSafePointer<Graphics::Texture> &renderTarget); // 0x0052B490
     virtual void RemoveGuiMovie(GPtr<GFxMovieView> movie);                               // 0x00529B10
     virtual void MarkMixGuiMoviesDirty();                                                // 0x0052BBA0
     virtual bool GetFlag_0xCB();

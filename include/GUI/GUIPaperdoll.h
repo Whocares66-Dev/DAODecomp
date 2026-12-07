@@ -1,4 +1,5 @@
 #pragma once
+namespace Graphics { class Texture; }
 #include "NoWinClassMacros.h"
 // GUI::GUIPaperdoll (sizeof 0x320): the character preview / head-morph
 // paperdoll, derived from SmartData::SmartObject. Allocations: 0x007312DA,
@@ -230,7 +231,7 @@ class GUIPaperdoll : public SmartData::SmartObject
     // GUI::GUIPaperdoll::Shutdown, which C++ cannot overload in one class.
     void ShutdownInstance();
     void Setup();                                                                               // 0x007BB890
-    void SetTextureHandle(Multithreading::SynchSafePointer<int> handlePtr);                     // 0x007BBF80
+    void SetTextureHandle(Multithreading::SynchSafePointer<Graphics::Texture> handlePtr);                     // 0x007BBF80
     void SetMode(int mode);                                                                     // 0x007BBFF0
     void SetCreature(CCCreature *source, bool loadHeadPreset, bool useCachedCreature, int arg); // 0x007BC110
     void BindToMovie(GuiMovie *movie);                                                              // 0x007BC600
@@ -424,7 +425,7 @@ class GUIPaperdoll : public SmartData::SmartObject
     char pad_006D[0x3];
     Graphics::IBaseObject *obj70;                             // +0x70
     Graphics::IBaseObject *obj74;                             // +0x74
-    Multithreading::SynchSafePointer<int> renderTargetHandle; // +0x78
+    Multithreading::SynchSafePointer<Graphics::Texture> renderTargetHandle; // +0x78
     Renderer::Renderer *p80;                                  // +0x80
     Graphics::ISceneInstance *p84;                            // +0x84
     GraphicsStructures::SceneCamera *sceneCamera;             // +0x88
@@ -524,7 +525,7 @@ class GUIPaperdoll : public SmartData::SmartObject
     GraphicsStructures::Object *morphSub2f8;            // +0x2F8
     ECBase::ECDynArray<ECBase::ECString> morphSub2fc;   // +0x2FC
     GUIPaperdoll *screenshotPaperdoll;                  // +0x30C
-    Multithreading::SynchSafePointer<int> sync310;      // +0x310
+    Multithreading::SynchSafePointer<Graphics::Texture> sync310;      // +0x310
     int creatureSelectionMode;                          // +0x318
 
     // Overloads the handler templates are named by

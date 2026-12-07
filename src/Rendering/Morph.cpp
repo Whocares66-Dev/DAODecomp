@@ -69,7 +69,7 @@ template __forceinline void MorphTargetTable::_Mybase::clear();
 
 typedef Graphics::TextureParameterMap TextureParameterMap;
 
-typedef Multithreading::SynchSafePointer<int> StoredTextureHandle;
+typedef Multithreading::SynchSafePointer<Graphics::Texture> StoredTextureHandle;
 
 typedef TexManager::TextureManager::TexturePtr TexturePtr;
 
@@ -112,7 +112,7 @@ static __forceinline const TexturePtr &TextureParameterValue(const TextureParame
                                                              const TextureParameterIterator &it)
 {
     const StoredTextureHandle &handle = it.valid ? it.current->second : map.defaultValue.ptr;
-    return reinterpret_cast<const TexturePtr &>(handle);
+    return handle;
 }
 
 template <class MapT> struct ConstMapIter
@@ -197,7 +197,7 @@ static __forceinline const TexturePtr &XmlTextureParameterValue(const TexturePar
                                                                 const XmlTextureParameterIterator &it)
 {
     const StoredTextureHandle &handle = it.valid ? it.current->second : map.defaultValue.ptr;
-    return reinterpret_cast<const TexturePtr &>(handle);
+    return handle;
 }
 
 static __forceinline WideStringStream *WriteMorphXmlText(WideStringStream *s, const char *v)
@@ -547,7 +547,7 @@ void Morph::NodeInfo::VisitResources(Graphics::MemoryFootprintTally *visitor)
 } // namespace GraphicsStructures
 
 // FUNCTION: 0x00569130
-template <> bool Multithreading::SynchSafePointer<int>::operator==(const SynchSafePointer &other) const
+template <> bool Multithreading::SynchSafePointer<Graphics::Texture>::operator==(const SynchSafePointer &other) const
 {
     return target == other.target;
 }

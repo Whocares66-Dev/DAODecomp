@@ -116,11 +116,11 @@ inline Renderer::FrameBufferFilter *&ECBase::ECDynArray<Renderer::FrameBufferFil
 namespace Renderer
 {
 extern float g_effectDeltaTime;
-extern WStringMap<Multithreading::SynchSafePointer<int> > s_sharedTargets;
+extern WStringMap<Multithreading::SynchSafePointer<Graphics::Texture> > s_sharedTargets;
 
 FrameBufferResource *__cdecl GetPreallocatedResource(int index);
 Multithreading::SynchSafePointer<Graphics::Texture> *__cdecl GetSharedTarget(ECBase::ECString *name);
-void RegisterSharedTarget(const ECBase::ECString &name, Multithreading::SynchSafePointer<int> *handle);
+void RegisterSharedTarget(const ECBase::ECString &name, Multithreading::SynchSafePointer<Graphics::Texture> *handle);
 void AddClearedResource(void *effect);
 void SetRenderTarget(Graphics::RenderTarget *view, unsigned int slot);
 void __cdecl BindMainRenderTarget(unsigned char flag);
@@ -279,11 +279,11 @@ Math::VectorUA4f *Renderer::FrameBufferFilter::SetVector4Parameter(const ECBase:
 // From
 // src/Rendering/0x0045D1F0_Renderer_FrameBufferFilter_SetTextureParameter.cpp
 // FUNCTION: 0x0045D1F0
-Multithreading::SynchSafePointer<Graphics::Texture> *Renderer::FrameBufferFilter::SetTextureParameter(const ECBase::ECString *name, Multithreading::SynchSafePointer<int> *texture_handle)
+Multithreading::SynchSafePointer<Graphics::Texture> *Renderer::FrameBufferFilter::SetTextureParameter(const ECBase::ECString *name, Multithreading::SynchSafePointer<Graphics::Texture> *texture_handle)
 {
     if (enabled && ownsMaterial)
     {
-        material->SetTextureParameterFromHandle(name, (Multithreading::SynchSafePointer<Graphics::Texture> *)texture_handle);
+        material->SetTextureParameterFromHandle(name, texture_handle);
         return material->GetTextureParameter(name);
     }
     return 0;
@@ -2414,10 +2414,8 @@ Renderer::FrameBufferResource *__cdecl Renderer::CreateFrameBufferResource(const
 
 // From src/Rendering/0x00461B30_Renderer_FBRenderTargetResource_AdoptShared.cpp
 // FUNCTION: 0x00461B30
-void Renderer::FBRenderTargetResource::AdoptShared(void *sharedHandle)
+void Renderer::FBRenderTargetResource::AdoptShared(Multithreading::SynchSafePointer<Graphics::Texture> *shared)
 {
-    Multithreading::SynchSafePointer<Graphics::Texture> *shared =
-        static_cast<Multithreading::SynchSafePointer<Graphics::Texture> *>(sharedHandle);
     if (shared->target != 0)
     {
         Graphics::Texture *tex = shared->Get();
@@ -2427,7 +2425,7 @@ void Renderer::FBRenderTargetResource::AdoptShared(void *sharedHandle)
             Graphics::GraphicsDriver *dev = mgr->GetCurrentDriver();
             void *native = shared->Get()->GetNativeTexture();
             renderTarget = dev->CreateTextureRenderTarget(native, 0, depthFormat);
-            textureHandle = *(const Multithreading::SynchSafePointer<int> *)sharedHandle;
+            textureHandle = *shared;
             unsigned uVar4 = renderTarget->GetWidth();
             unsigned uVar5 = renderTarget->GetHeight();
             configurationFlags |= 8;

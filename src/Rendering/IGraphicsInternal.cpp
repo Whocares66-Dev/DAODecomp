@@ -1249,8 +1249,8 @@ void Eclipse::IGraphicsInternal::DisplayMovies()
             if (entry.safePtr.IsValid() && entry.first->GetVisible() &&
                 (entry.first->GetDirtyFlag(true) || entry.dirty))
             {
-                Multithreading::SynchSafePointer<int> &ptr =
-                    const_cast<Multithreading::SynchSafePointer<int> &>(entry.safePtr);
+                Multithreading::SynchSafePointer<Graphics::Texture> &ptr =
+                    const_cast<Multithreading::SynchSafePointer<Graphics::Texture> &>(entry.safePtr);
                 SmartData::Attribute<Graphics::TextureInternal *> *attribute =
                     reinterpret_cast<SmartData::Attribute<Graphics::TextureInternal *> *>(ptr.Get());
                 Graphics::RenderTarget *target =
@@ -1931,7 +1931,7 @@ inline GuiMovieEntry::GuiMovieEntry() : layer(-1), safePtr(0)
 }
 
 // FUNCTION: 0x0052A370
-GuiMovieEntry::GuiMovieEntry(GPtr<GFxMovieView> movie, int id, const Multithreading::SynchSafePointer<int> &reference)
+GuiMovieEntry::GuiMovieEntry(GPtr<GFxMovieView> movie, int id, const Multithreading::SynchSafePointer<Graphics::Texture> &reference)
     : first(movie), layer(id), safePtr(reference)
 {
 }
@@ -2207,7 +2207,7 @@ void DefaultSet<GuiMovieEntry>::Insert(const GuiMovieEntry &entry)
 
 // FUNCTION: 0x0052B490
 inline void Eclipse::IGraphicsInternal::AddGuiMovie(GPtr<GFxMovieView> view, int layer,
-                                                    const Multithreading::SynchSafePointer<int> &renderTarget)
+                                                    const Multithreading::SynchSafePointer<Graphics::Texture> &renderTarget)
 {
     if (view.GetPtr() == 0)
         return;

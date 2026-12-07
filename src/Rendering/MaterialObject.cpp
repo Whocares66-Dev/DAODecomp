@@ -42,7 +42,7 @@ template __declspec(noinline) Map<unsigned int, Math::Float4> &Map<unsigned int,
 
 extern const unsigned int DAT_00AF046C;
 
-typedef Map<unsigned int, Multithreading::SynchSafePointer<int> > TextureMap;
+typedef Map<unsigned int, Multithreading::SynchSafePointer<Graphics::Texture> > TextureMap;
 
 
 // TextureParameterMap has the same tree, default key and default handle as this
@@ -219,10 +219,9 @@ void Graphics::MaterialObject::CollectResourceFootprint(Graphics::MemoryFootprin
         {
             if ((scan.valid ? scan.it->second : textureDefaults.defaultValue.ptr).target)
             {
-                Texture *texture =
-                    reinterpret_cast<Texture *>(const_cast<Multithreading::SynchSafePointer<int> &>(
-                                                    scan.valid ? scan.it->second : textureDefaults.defaultValue.ptr)
-                                                    .Get());
+                Texture *texture = const_cast<Multithreading::SynchSafePointer<Graphics::Texture> &>(
+                                       scan.valid ? scan.it->second : textureDefaults.defaultValue.ptr)
+                                       .Get();
                 texture->CollectResourceFootprint(reinterpret_cast<int>(collector));
             }
             if (!scan.valid)
@@ -675,7 +674,7 @@ Graphics::TextureParameterMap &Graphics::TextureParameterMap::operator=(const Te
 {
     if (this != &other)
     {
-        std::map<unsigned int, Multithreading::SynchSafePointer<int> >::operator=(other);
+        std::map<unsigned int, Multithreading::SynchSafePointer<Graphics::Texture> >::operator=(other);
         defaultKey = other.defaultKey;
         defaultValue.ptr = other.defaultValue.ptr;
     }
@@ -688,8 +687,8 @@ void Graphics::MaterialObject::SetTextureParameter(const ECBase::ECString *name,
 {
     MaterialParameterNames *names = MaterialParameterNames::Get();
     unsigned int id = names->GetOrAddId(*name);
-    Multithreading::SynchSafePointer<int> &handle = textureDefaults[id];
-    handle = reinterpret_cast<const Multithreading::SynchSafePointer<int> &>(texture);
+    Multithreading::SynchSafePointer<Graphics::Texture> &handle = textureDefaults[id];
+    handle = texture;
 }
 
 // FUNCTION: 0x00502840

@@ -110,8 +110,8 @@ int __cdecl LoadFrameBufferEffects(const ECBase::ECString &fileName, void *effec
 FrameBufferEffect *LoadFBEffectFromGFF(Gff4::StructReader *gffStruct);
 class FBEffectRequest;
 extern ECBase::ECDynArray<FBEffectRequest *> *s_pendingFBEffectRequests;
-extern WStringMap<Multithreading::SynchSafePointer<int> > s_sharedTargets;
-extern Multithreading::SynchSafePointer<void> g_areaColorCurveTexture, g_defaultColorCurveTexture;
+extern WStringMap<Multithreading::SynchSafePointer<Graphics::Texture> > s_sharedTargets;
+extern Multithreading::SynchSafePointer<Graphics::Texture> g_areaColorCurveTexture, g_defaultColorCurveTexture;
 void __cdecl LoadFBEffectFileByName(ECBase::ECString *fileName);
 void __cdecl CreateFullScreenQuad();
 } // namespace Renderer

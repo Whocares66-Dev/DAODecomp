@@ -1,4 +1,5 @@
 #pragma once
+namespace Graphics { class Texture; }
 #include "Renderer/FrameBufferResource.h"
 #include "Renderer/IFBGenericSurfaceResource.h"
 #pragma auto_inline(off)
@@ -55,7 +56,7 @@ class FBRenderTargetResource : public IFBGenericSurfaceResource
     void SetTextureParam8(float);
     void SetTextureParamC(float);
     void SetAutoClear(float *);
-    void AdoptShared(void *);
+    void AdoptShared(Multithreading::SynchSafePointer<Graphics::Texture> *);
 
     __forceinline ECBase::ECString &GetName()
     {
@@ -73,7 +74,7 @@ class FBRenderTargetResource : public IFBGenericSurfaceResource
     unsigned configurationFlags;
     int depthFormat;
     Graphics::RenderTarget *renderTarget;
-    Multithreading::SynchSafePointer<int> textureHandle;
+    Multithreading::SynchSafePointer<Graphics::Texture> textureHandle;
     Vec4Field autoClearColor;
     int clearFlags;
     unsigned char ownsRenderTarget;
