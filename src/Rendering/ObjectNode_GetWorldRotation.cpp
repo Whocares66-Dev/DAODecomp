@@ -394,9 +394,9 @@ void GraphicsStructures::ObjectNode::CopyLocalTransformFrom(const ObjectNode *ot
 }
 
 // FUNCTION: 0x0055DFB0
-void GraphicsStructures::ObjectNode::GetWorldMatrix(float *outMatrix)
+void GraphicsStructures::ObjectNode::GetWorldMatrix(void *outMatrix)
 {
-    float *matrix16 = outMatrix;
+    float *matrix16 = static_cast<float *>(outMatrix);
     owner->EnsureTransformsUpdated();
     __m128 *src = (__m128 *)((char *)this + 0x60);
     __m128 *out = (__m128 *)matrix16;
@@ -744,7 +744,7 @@ void GraphicsStructures::ObjectNode::UpdateBindPose(void *parentMatrix)
     Math::Matrix4x4f local90;
     Math::Matrix4x4f local50;
     Math::Matrix4x4f::FromQuaternionTranslation(local90.m, &localRotation.x, &restTranslation.x);
-    Math::Matrix4x4f::Multiply(&local50, parentMatrix, &local90);
+    Math::Matrix4x4f::Multiply(&local50, (Math::Matrix4x4f *)parentMatrix, &local90);
     void *begin;
     void *end;
     children.GetRange((ObjectNode ***)&begin, (ObjectNode ***)&end);
