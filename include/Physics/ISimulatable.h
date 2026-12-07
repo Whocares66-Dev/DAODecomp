@@ -1,5 +1,4 @@
 #pragma once
-namespace Graphics { class IBaseObject; }
 namespace Physics { class IPhysicsScene; }
 namespace ECBase { template <class T> class ECDynArray; }
 

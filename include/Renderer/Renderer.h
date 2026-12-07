@@ -54,7 +54,7 @@ class Renderer
     virtual void ResetDisplay();                             // slot 4, 0x004594D0
     virtual bool AttachWindow(HWND__ *hwnd, int *width, int *height,
                               int flag); // slot 5, 0x00459570
-    virtual void PresentSurfaceRect(ECFileAccess::ImageTextInfo * a, ECFileAccess::ImageTextInfo * b, ECFileAccess::ImageTextInfo * c, ECFileAccess::ImageTextInfo * d,
+    virtual void PresentSurfaceRect(int a, int b, int c, int d,
                                     HWND__ *e);            // slot 6, 0x00459460
     virtual void PresentSurface();                         // slot 7, 0x00459440
     virtual void RecoverDevice();                          // slot 8, 0x00459400
@@ -64,7 +64,7 @@ class Renderer
     virtual Multithreading::SynchSafePointer<void> *GetTargetTexture(Multithreading::SynchSafePointer<void> *out);             // slot 12, 0x0045AD90
     virtual MoviePlayerInternal *GetMoviePlayer();         // slot 13, 0x00870880 (folded getter of +0x78)
     virtual bool IsFullScreen();                           // slot 14, 0x0045A9D0
-    virtual void CollectResourceFootprint(ECFileAccess::ImageTextInfo * arg);        // slot 15, 0x00459860
+    virtual void CollectResourceFootprint(int arg);        // slot 15, 0x00459860
     virtual ~Renderer();                                   // slot 16, 0x0045AC70 (deleting 0x0045AFC0)
 
     static void __cdecl CreateMainRenderTarget(unsigned int size); // 0x004569F0
