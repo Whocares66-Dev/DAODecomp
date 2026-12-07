@@ -57,6 +57,32 @@ void __stdcall CopyJointSpringDesc(float *dest, float *src);
 
 } // namespace Physics
 
+// The joint under construction is the concrete prototype its type selects.
+static __forceinline Physics::D6JointPrototype *AsD6(Physics::JointPrototype *joint)
+{
+    return static_cast<Physics::D6JointPrototype *>(joint);
+}
+
+static __forceinline Physics::DistanceJointPrototype *AsDistance(Physics::JointPrototype *joint)
+{
+    return static_cast<Physics::DistanceJointPrototype *>(joint);
+}
+
+static __forceinline Physics::PulleyJointPrototype *AsPulley(Physics::JointPrototype *joint)
+{
+    return static_cast<Physics::PulleyJointPrototype *>(joint);
+}
+
+static __forceinline Physics::RevoluteJointPrototype *AsRevolute(Physics::JointPrototype *joint)
+{
+    return static_cast<Physics::RevoluteJointPrototype *>(joint);
+}
+
+static __forceinline Physics::SphericalJointPrototype *AsSpherical(Physics::JointPrototype *joint)
+{
+    return static_cast<Physics::SphericalJointPrototype *>(joint);
+}
+
 class Axis3
 {
   public:
@@ -203,9 +229,9 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetD6LinearMotion(int a, int b, 
 {
     if (joint != 0)
     {
-        static_cast<Physics::D6JointPrototype *>(joint)->xMotion = a;
-        static_cast<Physics::D6JointPrototype *>(joint)->yMotion = b;
-        static_cast<Physics::D6JointPrototype *>(joint)->zMotion = c;
+        AsD6(joint)->xMotion = a;
+        AsD6(joint)->yMotion = b;
+        AsD6(joint)->zMotion = c;
     }
 }
 
@@ -216,8 +242,8 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetD6SwingMotion(int a, int b)
 {
     if (joint != 0)
     {
-        static_cast<Physics::D6JointPrototype *>(joint)->swing1Motion = a;
-        static_cast<Physics::D6JointPrototype *>(joint)->swing2Motion = b;
+        AsD6(joint)->swing1Motion = a;
+        AsD6(joint)->swing2Motion = b;
     }
 }
 
@@ -227,14 +253,14 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetD6SwingMotion(int a, int b)
 void GraphicsStructures::PHYToBlueprintBuilder::SetD6TwistMotionOrDistanceFlags(unsigned int motion)
 {
     if (joint)
-        static_cast<Physics::D6JointPrototype *>(joint)->twistMotion = motion;
+        AsD6(joint)->twistMotion = motion;
 }
 
 // Folded with SetD6TwistMotionOrDistanceFlags (0x005AEF30).
 void GraphicsStructures::PHYToBlueprintBuilder::SetDistanceFlags(unsigned int flags)
 {
     if (joint)
-        static_cast<Physics::DistanceJointPrototype *>(joint)->flags = flags;
+        AsDistance(joint)->flags = flags;
 }
 
 // From
@@ -245,7 +271,7 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetD6Drive(unsigned int index, u
 {
     if (joint != 0)
     {
-        Physics::D6JointPrototype *d6 = static_cast<Physics::D6JointPrototype *>(joint);
+        Physics::D6JointPrototype *d6 = AsD6(joint);
         Physics::D6JointPrototype::Drive *d;
         switch (index)
         {
@@ -285,9 +311,9 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetD6Projection(unsigned int pro
 {
     if (joint)
     {
-        static_cast<Physics::D6JointPrototype *>(joint)->projectionMode = projectionMode;
-        static_cast<Physics::D6JointPrototype *>(joint)->projectionDistance = distance;
-        static_cast<Physics::D6JointPrototype *>(joint)->projectionAngle = angle;
+        AsD6(joint)->projectionMode = projectionMode;
+        AsD6(joint)->projectionDistance = distance;
+        AsD6(joint)->projectionAngle = angle;
     }
 }
 
@@ -297,7 +323,7 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetD6Projection(unsigned int pro
 void GraphicsStructures::PHYToBlueprintBuilder::SetD6GearRatio(float gearRatio)
 {
     if (joint)
-        static_cast<Physics::D6JointPrototype *>(joint)->gearRatio = gearRatio;
+        AsD6(joint)->gearRatio = gearRatio;
 }
 
 // From
@@ -306,7 +332,7 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetD6GearRatio(float gearRatio)
 void GraphicsStructures::PHYToBlueprintBuilder::SetD6Flags(int value)
 {
     if (joint)
-        static_cast<Physics::D6JointPrototype *>(joint)->flags = value;
+        AsD6(joint)->flags = value;
 }
 
 // From
@@ -316,8 +342,8 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetDistanceLimits(float a, float
 {
     if (joint != 0)
     {
-        static_cast<Physics::DistanceJointPrototype *>(joint)->minDistance = a;
-        static_cast<Physics::DistanceJointPrototype *>(joint)->maxDistance = b;
+        AsDistance(joint)->minDistance = a;
+        AsDistance(joint)->maxDistance = b;
     }
 }
 
@@ -327,7 +353,7 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetDistanceLimits(float a, float
 void GraphicsStructures::PHYToBlueprintBuilder::SetPulleyDistance(float distance)
 {
     if (joint)
-        static_cast<Physics::PulleyJointPrototype *>(joint)->distance = distance;
+        AsPulley(joint)->distance = distance;
 }
 
 // From
@@ -336,7 +362,7 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetPulleyDistance(float distance
 void GraphicsStructures::PHYToBlueprintBuilder::SetPulleyStiffness(float v)
 {
     if (joint)
-        static_cast<Physics::PulleyJointPrototype *>(joint)->stiffness = v;
+        AsPulley(joint)->stiffness = v;
 }
 
 // From
@@ -345,7 +371,7 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetPulleyStiffness(float v)
 void GraphicsStructures::PHYToBlueprintBuilder::SetPulleyRatio(float ratio)
 {
     if (joint)
-        static_cast<Physics::PulleyJointPrototype *>(joint)->ratio = ratio;
+        AsPulley(joint)->ratio = ratio;
 }
 
 // From
@@ -355,9 +381,9 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetPulleyMotor(float velocityTar
 {
     if (joint)
     {
-        static_cast<Physics::PulleyJointPrototype *>(joint)->motor.velocity = velocityTarget;
-        static_cast<Physics::PulleyJointPrototype *>(joint)->motor.maxForce = maxForce;
-        static_cast<Physics::PulleyJointPrototype *>(joint)->motor.freeSpin = freeSpin;
+        AsPulley(joint)->motor.velocity = velocityTarget;
+        AsPulley(joint)->motor.maxForce = maxForce;
+        AsPulley(joint)->motor.freeSpin = freeSpin;
     }
 }
 
@@ -367,7 +393,7 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetPulleyMotor(float velocityTar
 void GraphicsStructures::PHYToBlueprintBuilder::SetPulleyFlags(unsigned int flags)
 {
     if (joint)
-        static_cast<Physics::PulleyJointPrototype *>(joint)->flags = flags;
+        AsPulley(joint)->flags = flags;
 }
 
 // From
@@ -377,9 +403,9 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetRevoluteProjection(int mode, 
 {
     if (joint)
     {
-        static_cast<Physics::RevoluteJointPrototype *>(joint)->options.projectionMode = mode;
-        static_cast<Physics::RevoluteJointPrototype *>(joint)->projectionDistance = a;
-        static_cast<Physics::RevoluteJointPrototype *>(joint)->projectionAngle = b;
+        AsRevolute(joint)->options.projectionMode = mode;
+        AsRevolute(joint)->projectionDistance = a;
+        AsRevolute(joint)->projectionAngle = b;
     }
 }
 
@@ -390,9 +416,9 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetRevoluteMotor(float velocityT
 {
     if (joint != 0)
     {
-        static_cast<Physics::RevoluteJointPrototype *>(joint)->motor.velocity = velocityTarget;
-        static_cast<Physics::RevoluteJointPrototype *>(joint)->motor.maxForce = maxForce;
-        static_cast<Physics::RevoluteJointPrototype *>(joint)->motor.freeSpin = freeSpin;
+        AsRevolute(joint)->motor.velocity = velocityTarget;
+        AsRevolute(joint)->motor.maxForce = maxForce;
+        AsRevolute(joint)->motor.freeSpin = freeSpin;
     }
 }
 
@@ -402,7 +428,7 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetRevoluteMotor(float velocityT
 void GraphicsStructures::PHYToBlueprintBuilder::SetRevoluteFlags(unsigned flags)
 {
     if (joint)
-        static_cast<Physics::RevoluteJointPrototype *>(joint)->options.flags = flags;
+        AsRevolute(joint)->options.flags = flags;
 }
 
 // From
@@ -412,8 +438,8 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetSphericalProjectionMode(float
 {
     if (joint != 0)
     {
-        static_cast<Physics::SphericalJointPrototype *>(joint)->twist.projectionDistance = value;
-        static_cast<Physics::SphericalJointPrototype *>(joint)->projectionMode = mode;
+        AsSpherical(joint)->twist.projectionDistance = value;
+        AsSpherical(joint)->projectionMode = mode;
     }
 }
 
@@ -423,7 +449,7 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetSphericalProjectionMode(float
 void GraphicsStructures::PHYToBlueprintBuilder::SetSphericalFlags(unsigned flags)
 {
     if (joint)
-        static_cast<Physics::SphericalJointPrototype *>(joint)->flags = flags;
+        AsSpherical(joint)->flags = flags;
 }
 
 namespace Physics
@@ -906,7 +932,7 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetJointCollisionEnabled(bool en
 // FUNCTION: 0x005AFD40
 void GraphicsStructures::PHYToBlueprintBuilder::SetD6DriveOrientation(const Quaternion &orientation)
 {
-    Physics::D6JointPrototype *d6 = static_cast<Physics::D6JointPrototype *>(joint);
+    Physics::D6JointPrototype *d6 = AsD6(joint);
     if (d6)
     {
         const float *s = (const float *)&orientation;
@@ -924,7 +950,7 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetD6DrivePosition(const Math::V
 {
     if (joint)
     {
-        static_cast<Physics::D6JointPrototype *>(joint)->drivePosition.v = position.v;
+        AsD6(joint)->drivePosition.v = position.v;
     }
 }
 
@@ -935,7 +961,7 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetD6DriveLinearVelocity(const M
 {
     if (joint)
     {
-        static_cast<Physics::D6JointPrototype *>(joint)->driveLinearVelocity.v = v.v;
+        AsD6(joint)->driveLinearVelocity.v = v.v;
     }
 }
 
@@ -946,7 +972,7 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetD6DriveAngularVelocity(const 
 {
     if (joint)
     {
-        static_cast<Physics::D6JointPrototype *>(joint)->driveAngularVelocity.v = v.v;
+        AsD6(joint)->driveAngularVelocity.v = v.v;
     }
 }
 
@@ -957,8 +983,8 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetPulleyPoints(const __m128 *a,
 {
     if (joint != 0)
     {
-        static_cast<Physics::PulleyJointPrototype *>(joint)->pulleyA.v = *a;
-        static_cast<Physics::PulleyJointPrototype *>(joint)->pulleyB.v = *b;
+        AsPulley(joint)->pulleyA.v = *a;
+        AsPulley(joint)->pulleyB.v = *b;
     }
 }
 
@@ -970,7 +996,7 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetSphericalSwingAxis(const Math
     if (joint != 0)
     {
         __m128 v = axis.v;
-        static_cast<Physics::SphericalJointPrototype *>(joint)->swingAxis.v = v;
+        AsSpherical(joint)->swingAxis.v = v;
     }
 }
 
