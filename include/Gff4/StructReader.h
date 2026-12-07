@@ -109,7 +109,7 @@ class StructReader
         }
         template <class T> static const T *EntriesAt(const char *data, unsigned int offset)
         {
-            return (const T *)(data + offset + 4);
+            return (const T *)(HeaderAt(data, offset) + 1);
         }
     };
     __declspec(noalias) void *MakeListReader(void *out, void *valueRef);

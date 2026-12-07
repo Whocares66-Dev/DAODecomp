@@ -464,7 +464,7 @@ bool ECPrivate::Pool::ExtractPrintableText(Block *block, wchar_t *out, int maxCh
 {
     int remain = GetFooterTag(block);
     int room = maxChars - 1;
-    wchar_t *src = static_cast<wchar_t *>(static_cast<void *>(block + 1));
+    wchar_t *src = (wchar_t *)(block + 1);
     wchar_t *dst = out;
     wchar_t *start = src;
     bool first = true;
@@ -508,7 +508,7 @@ bool ECPrivate::Pool::ExtractPrintableText(Block *block, wchar_t *out, int maxCh
         n = 0;
         while ((*src < 0x21 || *src > 0x7e) && remain > 0 && room > 0)
         {
-            src = static_cast<wchar_t *>(static_cast<void *>(static_cast<char *>(static_cast<void *>(src)) + 1));
+            src = (wchar_t *)((char *)src + 1);
             remain--;
         }
         start = src;
