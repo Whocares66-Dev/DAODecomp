@@ -3009,7 +3009,7 @@ int GameModeExplore::GetHostileTargetOfCreatureId(int id)
     return -1;
 }
 
-inline Math::Sphere::Sphere(const void *position, const float *extent)
+inline Math::Sphere::Sphere(const void *position, const void *extent)
 {
     const Math::Vector4f &c = *static_cast<const Math::Vector4f *>(position);
     center.x = c.x;
@@ -3060,7 +3060,7 @@ void GameModeExplore::MarkAimedArea()
     if (!room)
         return;
 
-    std::vector<CreatureTreeEntry> *entries = area->SpatialQuerySphere(&room->masks, &sphere);
+    std::vector<CreatureTreeEntry> *entries = area->SpatialQuerySphere(reinterpret_cast<int>(&room->masks), &sphere);
     const unsigned count = entries->size();
     const CreatureTreeEntry *first = entries->size() ? &*entries->begin() : 0;
     for (unsigned i = 0; i < count; ++i)

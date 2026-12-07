@@ -18,7 +18,7 @@ inline void Multiply(volatile float &out, const volatile float &a, float b)
 
 // The scale of a three-float vector into a destination; the three overloads are one function in the exe (one
 // out-of-line body, 0x008D8B00, the library's own copy), here each declaration's own body.
-void *Vector3::Scale3(float *out, const float *v, float s)
+void *Vector3::Scale3(void *out, const float *v, float s)
 {
     float *o = out;
     o[0] = v[0] * s;

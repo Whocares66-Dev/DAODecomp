@@ -122,7 +122,7 @@ float __cdecl Math::ReciprocalNR(float x)
 
 // From src/Core/0x004CB4D0_Vector3_FromHomogeneous.cpp
 // FUNCTION: 0x004CB4D0
-void *Vector3::FromHomogeneous(float *v)
+void *Vector3::FromHomogeneous(void *v)
 {
     float *p = v;
     float inv;
