@@ -413,7 +413,7 @@ void GFxInputEventsQueue::PushMouseButtons(UInt index, const GPointF &pos, UInt1
         PendingMouseMask &= ~(1u << index);
 
     Entry *entry = Append();
-    static_cast<volatile Entry *>(entry)->Type = 0;
+    static_cast<Entry *>(entry)->Type = 0;
     static_cast<volatile Entry *>(entry)->Mouse.Index = UInt8(index);
     entry->Mouse.X = pos.x;
     entry->Mouse.Y = pos.y;
@@ -1783,7 +1783,7 @@ void GFxMouseState::UpdateState(const GFxInputEventsQueue::Entry *event)
     unk2C_4 = 1;
     UInt old = CurButtonsState;
     unsigned char &flagsByte = *reinterpret_cast<unsigned char *>(&CursorType + 1);
-    unsigned char flags = *static_cast<volatile unsigned char *>(&flagsByte);
+    unsigned char flags = *static_cast<unsigned char *>(&flagsByte);
     PrevButtonsState = old;
     UInt16 mask = event->Mouse.Buttons;
     if (mask)
@@ -3094,7 +3094,7 @@ bool GFxLoadQueueEntryMT_LoadVars::LoadFinished()
 void GFxMovieRoot::ProcessLoadVars(GFxLoadQueueEntry *pentry, GFxLoadStates *pls, const GFxString &level0Path)
 {
     GFxString data;
-    GFxLoadQueueEntry *original = (GFxLoadQueueEntry *volatile &)pentry;
+    GFxLoadQueueEntry *original = (GFxLoadQueueEntry *&)pentry;
     SInt fileLen = 0;
     if (original->URL.GetLength())
     {

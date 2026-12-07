@@ -25,6 +25,10 @@ class GraphicsDriver;
 class MaterialObjectInstance;
 class Batch;
 } // namespace Graphics
+namespace GraphicsStructures
+{
+class Object;
+}
 namespace Renderer
 {
 class RenderCommandProcessorTask;
@@ -131,7 +135,7 @@ class IGraphicsInternal : public IGraphics
     static bool s_worldVisible;             // 0x00BF733F
     static GuiMovieEntry s_nullMixGuiMovie; // 0x00BF....
 
-    ECBase::ECDynArray<Graphics::IBaseObject *> objects; // +0x04
+    ECBase::ECDynArray<GraphicsStructures::Object *> objects; // +0x04
     bool pillarboxOn;                                    // +0x14
     char pad15[3];
     Multithreading::Mutex mutex18; // +0x18

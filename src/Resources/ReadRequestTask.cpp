@@ -272,7 +272,6 @@ bool ECResMan::TaskPool::Grow(unsigned int count)
                 _ReadWriteBarrier();
                 (char *&)slot += count;
             }
-            _ReadWriteBarrier();
             count += 4;
             *slot = (ReadRequestTask *)block;
             ++idx;

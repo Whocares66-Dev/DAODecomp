@@ -1135,7 +1135,6 @@ void FxArchive::Open()
         SerializeBytes(licenseeProjectName, licenseeProjectNameLength);
         operator<<(licenseeVersion);
         totalBytes = 0.0f;
-        _ReadWriteBarrier();
         active = store->vfunction1();
         return;
     }
@@ -1166,7 +1165,6 @@ void FxArchive::Open()
             {
                 store->vf0C();
                 totalBytes = 0.0f;
-                _ReadWriteBarrier();
                 active = store->vfunction1();
                 return;
             }
@@ -1212,7 +1210,6 @@ void FxArchive::Open()
         store->vf0C();
     }
     totalBytes = 0.0f;
-    _ReadWriteBarrier();
 updateStatus:
     active = store->vfunction1();
 }

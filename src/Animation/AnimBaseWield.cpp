@@ -5,7 +5,6 @@
 #endif
 
 // The executable calls the vector's resize and cleanup out of line.
-template __declspec(noinline) void std::vector<unsigned int>::resize(size_type);
 
 #include "AnimBaseWield.h"
 #include "AnimModelLods.h"

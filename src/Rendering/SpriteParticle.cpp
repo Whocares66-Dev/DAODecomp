@@ -76,7 +76,7 @@ static inline float Len2(Vector3 v)
     return v.y * v.y + v.x * v.x + v.z * v.z;
 }
 
-inline void Multiply(volatile float &out, const volatile float &a, float b)
+inline void Multiply(float &out, const float &a, float b)
 {
     out = a * b;
 }
@@ -438,7 +438,7 @@ done:
         axisA = *(__m128 *)p1;
         _ReadWriteBarrier();
         float *p2 = (float *)Vector3::RotateAboutAxis((Vector3 *)&l.rotate, (Vector3 *)&axisB, (Vector3 *)&normal,
-                                                      (volatile float &)roll);
+                                                      (float &)roll);
         axisB = *(__m128 *)p2;
     }
 }

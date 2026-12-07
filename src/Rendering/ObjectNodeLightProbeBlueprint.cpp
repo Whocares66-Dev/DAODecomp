@@ -99,11 +99,9 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeLightProbeBlueprin
         ObjectNode *c = child->Instantiate(cursor, context, owner, crustTarget, objectBlueprint, readerWord);
         if (c != 0)
         {
-            _ReadWriteBarrier();
             node->AddChild(c);
         }
     }
-    _ReadWriteBarrier();
     ObjectNodeLightProbe *result = node;
     owner->AddLightNode(&static_cast<ILight &>(*result));
     return result;
@@ -122,7 +120,7 @@ unsigned GraphicsStructures::ObjectNodeLightProbeBlueprint::GetNodeSize()
 
 // FUNCTION: 0x0055FAC0
 GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodePointLightBlueprint::Instantiate(
-    char **cursor, void *context, Object *volatile object, Object *crustTarget, ObjectBlueprint *objectBlueprint,
+    char **cursor, void *context, Object *object, Object *crustTarget, ObjectBlueprint *objectBlueprint,
     Graphics::GraphicsDriver *readerWord)
 {
     Object *o = object;

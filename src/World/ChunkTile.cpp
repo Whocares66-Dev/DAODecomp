@@ -163,7 +163,6 @@ float __cdecl ReciprocalNR(float x);
 
 // The exe calls these out of line (empty 0x0086BEE0, folded across pointer
 // element types).
-template __declspec(noinline) bool std::vector<GraphicsStructures::SpeedTreeInstance *>::empty() const;
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
@@ -1205,7 +1204,7 @@ inline int EC::CExteriorChunk::GetModelPlacementCount()
 // FUNCTION: 0x005CE3D0
 inline Graphics::IBaseObject *EC::CExteriorChunk::GetSceneObject(unsigned int index)
 {
-    return sceneObjects[index];
+    return reinterpret_cast<Graphics::IBaseObject *>(sceneObjects[index]);
 }
 
 // FUNCTION: 0x005CE410
@@ -1216,7 +1215,7 @@ inline void EC::CExteriorChunk::Update(float dt, void *layout)
         cutoffFade = g_cutoffFade;
         collisionTreeForest->stamp = -1;
     }
-    ECBase::ECDynArray<Graphics::IBaseObject *> *objects = &sceneObjects;
+    ECBase::ECDynArray<GraphicsStructures::Object *> *objects = &sceneObjects;
     objects->Clear(false);
     Math::Vector4f position;
     position.v = static_cast<ChunkManager *>(layout)->streamPoint.v;
@@ -1261,7 +1260,7 @@ inline void EC::CExteriorChunk::Unload(void *layout, int flag)
     {
         for (unsigned i = 0; i < sceneObjects.size(); ++i)
         {
-            area->scene->RemoveObject(sceneObjects[i], false);
+            area->scene->RemoveObject(reinterpret_cast<Graphics::IBaseObject *>(sceneObjects[i]), false);
             delete sceneObjects[i];
         }
         sceneObjects.Clear(false);
@@ -1412,7 +1411,7 @@ void EC::CExteriorChunk::LoadRml(ChunkManager *parent)
             {
                 Graphics::ISceneInstance *scene = parent->scene;
                 scene->PlaceModelObject(sceneObject, this, &placement);
-                sceneObjects.push_back(sceneObject);
+                sceneObjects.push_back(reinterpret_cast<GraphicsStructures::Object *&>(sceneObject));
             }
         }
         // VC8 folds these two paths into a single pair of increments. Merging them in the source changes register
@@ -1640,9 +1639,9 @@ void EC::CExteriorChunk::CountModelUses(void *counts)
                         {
                             RoomModelUse key;
                             key.name = placement.objectParams.name;
-                            static_cast<volatile unsigned int &>(key.renderableNodes) =
+                            static_cast<unsigned int &>(key.renderableNodes) =
                                 object->GetRenderableNodeCount();
-                            static_cast<volatile int &>(key.primitives) = object->SumNodeBatchPrimitiveCounts();
+                            static_cast<int &>(key.primitives) = object->SumNodeBatchPrimitiveCounts();
                             RoomModelCounts &modelCounts = *static_cast<RoomModelCounts *>(counts);
                             int &previousCount = modelCounts[key];
                             int &count = modelCounts[key];

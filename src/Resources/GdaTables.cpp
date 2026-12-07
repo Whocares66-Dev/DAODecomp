@@ -18,7 +18,6 @@ typedef ECBase::ECDynArray<unsigned int> AreaIdList;
 typedef StringMap<AreaIdList *, ECBase::ECString> PoolStringMap;
 typedef PoolStringMap::Map::_Mybase PoolHash;
 typedef PoolHash::_Myvec PoolHashBuckets;
-template __declspec(noinline) void PoolHashBuckets::_Construct_n(size_type, const value_type &);
 typedef stdext::_Hmap_traits<ECBase::ECString, AreaIdList *, PoolHash::key_compare, PoolHash::allocator_type, false>
     PoolHashTraits;
 template <> inline PoolHashTraits::_Hmap_traits(const key_compare &)

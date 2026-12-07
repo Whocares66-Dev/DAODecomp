@@ -116,7 +116,7 @@ OC3Ent::Face::FxString::FxString(const FxArrayBase<char> &source) : buf(source, 
 OC3Ent::Face::FxString &OC3Ent::Face::FxString::operator=(const FxString &source)
 {
     FxArrayBase<char> pending(source.buf);
-    char *oldData = static_cast<char *volatile &>(buf.data);
+    char *oldData = static_cast<char *&>(buf.data);
     buf.data = pending.data;
     unsigned oldSize = buf.size;
     buf.size = pending.size;
@@ -155,7 +155,7 @@ bool FUN_00A08D30(OC3Ent::Face::FxString &a, OC3Ent::Face::FxString &b)
             OC3Ent::Face::FxFree(old, capacity);
         }
         a.buf.data[a.buf.length] = 0;
-        return !std::char_traits<char>::compare(a.buf.data, data, (volatile unsigned &)count);
+        return !std::char_traits<char>::compare(a.buf.data, data, (unsigned &)count);
     }
     return false;
 }
@@ -173,7 +173,7 @@ bool OC3Ent::Face::operator==(const OC3Ent::Face::FxString &lhs, const char *tex
             void *old = value.buf.data;
             value.buf.data = static_cast<char *>(p);
             unsigned int size = value.buf.size;
-            (volatile unsigned &)value.buf.size = 16;
+            (unsigned &)value.buf.size = 16;
             (volatile unsigned &)value.buf.length = 0;
             OC3Ent::Face::FxFree(old, size);
         }
@@ -254,7 +254,7 @@ bool OC3Ent::Face::FxName::operator==(const char *text) const
         value = replacement;
     }
     const char *argument = (const char *volatile &)text;
-    FxRefString *entry = *(FxRefString *volatile *)value;
+    FxRefString *entry = *(FxRefString **)value;
     return entry->string == argument;
 }
 
@@ -275,7 +275,7 @@ const char *FxName::GetCString()
         FxFree(old, size);
     }
     char *data = s->buf.data;
-    data[*(volatile unsigned int *)&s->buf.length] = 0;
+    data[*(unsigned int *)&s->buf.length] = 0;
     return s->buf.data;
 }
 
@@ -546,12 +546,12 @@ void FxUnknown_00A09060::Clear()
     for (unsigned int i = 0; i < 4096; ++i)
     {
         FxArray<Entry> &bucket = buckets[i];
-        Entry *data = (Entry *volatile &)bucket.data;
+        Entry *data = (Entry *&)bucket.data;
         (Entry *volatile &)bucket.data = 0;
         unsigned int capacity = (volatile unsigned int &)bucket.capacity;
         (volatile unsigned int &)bucket.capacity = 0;
         unsigned int count = (volatile unsigned int &)bucket.count;
-        (volatile unsigned int &)bucket.count = 0;
+        (unsigned int &)bucket.count = 0;
         Entry *end = data + count;
         for (Entry *item = data; item != end; ++item)
             if (item)

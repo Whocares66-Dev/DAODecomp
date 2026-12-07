@@ -1177,7 +1177,6 @@ GraphicsStructures::TriggerSubObject::TriggerSubObject(const Math::Vector4f *src
 // FUNCTION: 0x005438E0
 GraphicsStructures::TriggerSubObject::~TriggerSubObject() throw()
 {
-    _ReadWriteBarrier();
 }
 
 // FUNCTION: 0x00543910
@@ -2670,7 +2669,6 @@ void GraphicsStructures::Object::ApplyRemoteMaterial(void *param)
     if (param != 0)
     {
         unsigned int count = renderableNodes.InlineSize();
-        _ReadWriteBarrier();
         i = 0;
         if (count > i)
         {
@@ -3300,7 +3298,7 @@ void GraphicsStructures::Object::UpdateTreeWeights()
 // FUNCTION: 0x005476A0
 void GraphicsStructures::Object::UpdateBoundsBoxAndExports(double unused)
 {
-    Object *volatile &box = boundsBox;
+    Object *&box = boundsBox;
     if (boundsBox != 0)
     {
         __m128 maximum = boundsMax.v;
@@ -3598,7 +3596,6 @@ void GraphicsStructures::Object::GetMemoryFootprint(int *system, int *other)
     }
     {
         count = animationTrees.InlineSize();
-        _ReadWriteBarrier();
         for (i = 0; i < count; ++i)
         {
             animationTrees[i]->GetMemoryFootprint(&sys, &oth);
@@ -3633,7 +3630,6 @@ void GraphicsStructures::Object::GetMemoryFootprint(int *system, int *other)
     }
     {
         count = dependencies.InlineSize();
-        _ReadWriteBarrier();
         for (i = 0; i < count; ++i)
         {
             dependencies[i]->GetMemoryFootprint(&sys, &oth);
@@ -3908,7 +3904,7 @@ void GraphicsStructures::Object::SetRoom(void *newRoom)
             node->SetRoom((CRoom *)r);
         }
         GraphicsStructures::Dependency **volatile begin;
-        GraphicsStructures::Dependency **volatile end;
+        GraphicsStructures::Dependency **end;
         dependents.GetRange((GraphicsStructures::Dependency ***)&begin, (GraphicsStructures::Dependency ***)&end);
         GraphicsStructures::Dependency **p = begin;
         GraphicsStructures::Dependency **last = end;
@@ -5079,7 +5075,7 @@ void GraphicsStructures::Object::AddLightNode(void *lightInterface)
 // From src/Rendering/0x0054D7F0_GraphicsStructures_Object_AddEmitterNode.cpp
 // FUNCTION: 0x0054D7F0
 void GraphicsStructures::Object::AddEmitterNode(
-    ObjectNode *volatile node) // top-level volatile: same signature as the header's
+    ObjectNode *node) // top-level : same signature as the header's
 {
     ObjectNode *n = node;
     if (n->GetKind() != 6 && n->GetKind() != 7 && n->GetKind() != 0x13 && n->GetKind() != 0x14)
@@ -5145,16 +5141,16 @@ bool GraphicsStructures::Object::AttachToObjectNode(Object *targetObject, Object
         }
         if (offsetTranslation != 0)
         {
-            if (((ObjectAttachDependency *volatile &)attach)->IsObjectAttachment())
+            if (((ObjectAttachDependency *&)attach)->IsObjectAttachment())
             {
-                ((ObjectAttachDependency *volatile &)attach)->SetOffsetTranslation(offsetTranslation);
+                ((ObjectAttachDependency *&)attach)->SetOffsetTranslation(offsetTranslation);
             }
         }
         if (offsetRotation != 0)
         {
-            if (((ObjectAttachDependency *volatile &)attach)->IsObjectAttachment())
+            if (((ObjectAttachDependency *&)attach)->IsObjectAttachment())
             {
-                ((ObjectAttachDependency *volatile &)attach)
+                ((ObjectAttachDependency *&)attach)
                     ->SetOffsetRotation(Math::VectorUA4f(*(const Math::Vector4f *)offsetRotation));
             }
         }

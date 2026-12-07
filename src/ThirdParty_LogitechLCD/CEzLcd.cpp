@@ -358,15 +358,15 @@ int CEzLcd::Initialize(const wchar_t *nameIn, int p2, int p3, Pair *volatile p4,
     unk8 = p6;
     wcscpy_s(name, 260, nameIn);
 
-    ((volatile int &)unk300) = 1;
-    ((volatile int &)unk304) = 0;
-    ((volatile int &)unk334) = 0x80000000;
-    ((volatile int &)unk338) = 0x80000000;
+    ((int &)unk300) = 1;
+    ((int &)unk304) = 0;
+    ((int &)unk334) = 0x80000000;
+    ((int &)unk338) = 0x80000000;
     // Read this argument between the sentinel and button-state initialization.
     Pair *p4Copy = p4;
-    ((volatile int &)unk308) = 0;
-    ((volatile int &)unk318) = 0;
-    ((volatile int &)unk30C) = 0;
+    ((int &)unk308) = 0;
+    ((int &)unk318) = 0;
+    ((int &)unk30C) = 0;
     ((volatile int &)unk31C) = 0;
     ((volatile int &)unk310) = 0;
     ((volatile int &)unk320) = 0;

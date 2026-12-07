@@ -15,7 +15,7 @@
 #include "Math/SineFade.h"
 #include "Math/Math.h"
 
-inline void Multiply(volatile float &out, const volatile float &a, float b)
+inline void Multiply(float &out, const float &a, float b)
 {
     out = a * b;
 }

@@ -93,7 +93,7 @@ void FxFaceGraphNodeLink::Serialize(FxArchive &arc)
     if (!linkFnType)
     {
         FxArray<float> *__restrict params = &list;
-        float *data = static_cast<float *volatile &>(params->data);
+        float *data = static_cast<float *&>(params->data);
         static_cast<float *volatile &>(params->data) = 0;
         unsigned capacity = static_cast<volatile unsigned &>(params->capacity);
         static_cast<volatile unsigned &>(params->capacity) = 0;

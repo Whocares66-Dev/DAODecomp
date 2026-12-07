@@ -1342,11 +1342,11 @@ Renderer::LightManagerDefault::LightManagerDefault(void *scene) : Graphics::ISce
     sunColorLevel.x = 0.0f;
     sunColorLevel.y = 0.0f;
     sunColorLevel.z = 0.0f;
-    ((volatile float &)sunColorLevel.w) = 0.0f;
+    ((float &)sunColorLevel.w) = 0.0f;
     sunColorFigures.x = 0.0f;
     sunColorFigures.y = 0.0f;
     sunColorFigures.z = 0.0f;
-    ((volatile float &)sunColorFigures.w) = 0.0f;
+    ((float &)sunColorFigures.w) = 0.0f;
     ((volatile bool &)useLightSubsets) = true;
     float one = 0.0f;
     ApplyQuality();
@@ -1472,7 +1472,7 @@ void Renderer::LightManagerDefault::RemoveObject(void *object)
 
 // From src/Rendering/0x004654E0_Renderer_LightManagerDefault_ChooseLightsOf.cpp
 // FUNCTION: 0x004654E0
-void Renderer::LightManagerDefault::ChooseLightsOf(Graphics::IRenderableNode *volatile obj)
+void Renderer::LightManagerDefault::ChooseLightsOf(Graphics::IRenderableNode *obj)
 {
     Graphics::IRenderableNode *o = obj;
     int kind = o->GetKind();

@@ -338,7 +338,6 @@ void Renderer::SQProgramBuilderXML2::StartElement(unsigned short *name, unsigned
         return;
 
     unsigned short *elementName = name;
-    _ReadWriteBarrier();
     if (_wcsicmp((const wchar_t *)elementName, L"SubmissionInstruction") == 0)
     {
         if (GetCurrentState() != 0)
@@ -453,13 +452,12 @@ void *Renderer::SQProgramBuilderXML2::MakeAffinityDirective(int kind, wchar_t *t
 // FUNCTION: 0x00472F60
 void Renderer::SQProgramBuilderXML2::ParseForce(wchar_t *text)
 {
-    volatile int mode = 0xd;
+    int mode = 0xd;
     wchar_t *string1 = text;
     int state = 0;
     ISubmissionOperation *op = 0;
     if (text == 0)
     {
-        _ReadWriteBarrier();
         string1 = wcstok(string1, L" \t");
     }
     this->text = "force";
@@ -507,7 +505,6 @@ void Renderer::SQProgramBuilderXML2::ParseForce(wchar_t *text)
     }
     if (op == 0)
     {
-        _ReadWriteBarrier();
         text = (wchar_t *)3;
         items.push_back((const int &)text);
         errorCode = 4;

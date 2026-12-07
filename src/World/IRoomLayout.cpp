@@ -177,7 +177,7 @@ void IRoomLayout::EnsureFrameBufferEffects()
 }
 
 // FUNCTION: 0x00A285C0
-ECBase::ECDynArray<Graphics::IBaseObject *> *IRoomLayout::GetSceneObjectVector()
+ECBase::ECDynArray<GraphicsStructures::Object *> *IRoomLayout::GetSceneObjectVector()
 {
     return &sceneObjects;
 }
@@ -282,7 +282,7 @@ Graphics::IBaseObject *IRoomLayout::GetSceneObject(unsigned int index)
 {
     Graphics::IBaseObject *result = 0;
     if (index < GetSceneObjectCount())
-        result = sceneObjects[index];
+        result = reinterpret_cast<Graphics::IBaseObject *>(sceneObjects[index]);
     return result;
 }
 
@@ -524,8 +524,8 @@ inline void IRoomLayout::SetSeen(int state, int immediate)
 
 // The element at p, checked against the array's end as the exe has it inline: 0
 // when the array is empty.
-static __forceinline Graphics::IBaseObject **SceneObjectOrNull(ECBase::ECDynArray<Graphics::IBaseObject *> &objects,
-                                                               Graphics::IBaseObject **p)
+static __forceinline GraphicsStructures::Object **SceneObjectOrNull(ECBase::ECDynArray<GraphicsStructures::Object *> &objects,
+                                                                   GraphicsStructures::Object **p)
 {
     if ((p == 0 ? 0 : (unsigned int)(objects.RawLast() - p)) != 0)
     {
@@ -543,7 +543,7 @@ Graphics::IBaseObject **IRoomLayout::GetSceneObjectsBegin()
 {
     if (!sceneObjects.empty())
     {
-        return SceneObjectOrNull(sceneObjects, sceneObjects.RawFirst());
+        return reinterpret_cast<Graphics::IBaseObject **>(SceneObjectOrNull(sceneObjects, sceneObjects.RawFirst()));
     }
     return 0;
 }
@@ -560,7 +560,7 @@ IRoomLayout::IRoomLayout()
                  *(volatile float *)&positionX = 0.0f, 0.0f)),
       positionZ(0.0f), rotationX(0.0f), rotationY(0.0f), rotationZ(0.0f), rotationW(0.0f),
       dynShadowDirection(NegatedXYZ(Math::Vector4f::UnitZW())), fogColor(1.0f, 1.0f, 1.0f),
-      fogMaxDistance((*(volatile unsigned char *)&dynShadowEnabled = 1, 500.0f)), fogMinDistance(0.0f),
+      fogMaxDistance((*(unsigned char *)&dynShadowEnabled = 1, 500.0f)), fogMinDistance(0.0f),
       fogMaxIntensity(0.1f), visibilityList(0), lightVisList(0),
       connectivityList(0), treeForestFlags(0), layoutBoundsCenter(reinterpret_cast<const Vector3 &>(Vector3f::Zero())),
       collisionTreeForest(0), plainTreeForest(0), treeInstances(0), bounds(), frameBufferEffects(0), loadState(3),
@@ -742,7 +742,6 @@ void IRoomLayout::ReadModelPlacement(Gff4::StructReader *reader, EC::ModelPlacem
     rd->ReadList(&list, fld);
     unsigned int count;
     count = list.first ? *list.first : 0;
-    _ReadWriteBarrier();
 
     unsigned int i = 0;
     if (i < count)

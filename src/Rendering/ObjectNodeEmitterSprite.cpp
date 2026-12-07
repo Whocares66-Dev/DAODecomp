@@ -466,7 +466,7 @@ template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::BakeWorl
         inv = 1.0f;
     }
     c.x = inv * p.x;
-    c.y = (volatile float &)p.y * inv;
+    c.y = (float &)p.y * inv;
     c.z = inv * p.z;
     previousWorldPosition.v = c.v;
     worldPosition.v = c.v;
@@ -1593,7 +1593,7 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParti
             if (!dead)
             {
                 p->UpdateOrientation(updateContext, &params, dt);
-                p->flipbookPosition += static_cast<const volatile float &>(rate);
+                p->flipbookPosition += static_cast<const float &>(rate);
             }
             index = index + 1;
         } while (index < count);

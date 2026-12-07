@@ -975,8 +975,8 @@ void Renderer::ScaleformRenderer::BeginDisplay(GColor backgroundColor, const GVi
     float halfPixelX =
         deviceViewport->GetWidth() > 0 ? 1.0f / deviceViewport->GetWidth() : 0.0f;
     float halfPixelY =
-        deviceViewport->GetHeight() > 0 ? 1.0f / deviceViewport->GetHeight() : 0.0f;
-    double x = (volatile float &)bx0;
+        DeviceViewport(deviceViewport)->GetHeight() > 0 ? 1.0f / DeviceViewport(deviceViewport)->GetHeight() : 0.0f;
+    double x = (float &)bx0;
     matrix.M_[0][2] = -1.0 - x * matrix.M_[0][0] - halfPixelX;
     double m11 = (volatile float &)matrix.M_[1][1];
     matrix.M_[1][2] = 1.0f - m11 * by0 + halfPixelY;

@@ -578,7 +578,7 @@ bool M2DA::AddPartFromResource(ECBase::ECString *resource, bool reserveRows)
 
 struct CursorPeek : std::list<ECBase::ECString>::iterator
 {
-    void *Node() const volatile
+    void *Node() const 
     {
         return _Ptr;
     }
@@ -603,7 +603,7 @@ static inline ECBase::ECString &CursorElement(ECBase::ECList<ECBase::ECString> *
 {
     if (pos.second)
     {
-        const volatile CursorPeek &iter = *(const volatile CursorPeek *)&pos.first;
+        const CursorPeek &iter = *(const CursorPeek *)&pos.first;
         const std::list<ECBase::ECString> *container = (const std::list<ECBase::ECString> *)iter._Mycont;
         if (!container)
             _invalid_parameter_noinfo();
@@ -628,7 +628,7 @@ int M2DA::AddMatchingParts(ECBase::ECList<ECBase::ECString> *resourceList, bool 
         while (pos.second)
         {
             ECBase::ECString *resource = &CursorElement(resourceList, pos);
-            if (resource->PrefixEqualsNoCase(&resourcePrefix, static_cast<const volatile unsigned &>(prefixLength)) ==
+            if (resource->PrefixEqualsNoCase(&resourcePrefix, static_cast<const unsigned &>(prefixLength)) ==
                     true &&
                 AddPartFromResource(resource, reserveRows))
             {

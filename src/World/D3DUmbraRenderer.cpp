@@ -150,10 +150,8 @@ void D3DDriver::D3DUmbraRenderer::ReleaseResources(int a1)
                 _invalid_parameter_noinfo();
             }
             it.ptr = it.ptr->next;
-            _ReadWriteBarrier();
             last.cont = (QueryHead *)((char *)&queries + 4);
             last.ptr = ((QueryHead *)((char *)&queries + 4))->listHead;
-            _ReadWriteBarrier();
             if (it.cont != last.cont)
             {
                 _invalid_parameter_noinfo();

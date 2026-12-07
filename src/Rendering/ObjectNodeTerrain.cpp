@@ -487,7 +487,7 @@ unsigned int GetVertexStride(VertexElement *declaration);
 static __forceinline Graphics::Batch *CreateTerrainBatch(
     Graphics::GraphicsDriver *driver, Multithreading::SynchSafePointer<GraphicsStructures::Mesh> &mesh,
     ECBase::ECDynArray<Renderer::VertexStreamEntry> &streams, unsigned count, GraphicsStructures::VertexElement *declaration,
-    volatile unsigned &vertexCount, Graphics::Batch *previous)
+    unsigned &vertexCount, Graphics::Batch *previous)
 {
     if (previous)
         driver->DestroyBatch(previous);

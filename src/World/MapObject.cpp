@@ -282,7 +282,7 @@ void MapObject::ResolveRouteConnections()
     for (unsigned int i = 0; i < (unsigned)trails.size(); ++i)
     {
         MapTrail *t = TrailAt(trails, i);
-        volatile unsigned int from;
+        unsigned int from;
         unsigned int to;
         bool ok = true;
         ok &= FindPinIndexByTag(t->primaryPinTag, const_cast<unsigned *>(&from));

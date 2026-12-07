@@ -935,7 +935,7 @@ void Graphics::ISceneInstance::UpdateObjects()
         (ECBase::ECDynArray<GraphicsStructures::Object *> *)&updateObjects;
     arr->GetRange(&begin, &end);
     GraphicsStructures::Object **it = (GraphicsStructures::Object * *volatile &)begin,
-                               **e = (GraphicsStructures::Object * *volatile &)end;
+                               **e = (GraphicsStructures::Object * *&)end;
     if (it < e)
     {
         do
@@ -1407,13 +1407,13 @@ void Graphics::ISceneInstance::RemoveLayoutObjects(IRoomLayout *roomLayout)
 {
     if (roomLayout != 0)
     {
-        ECBase::ECDynArray<Graphics::IBaseObject *> *vec = roomLayout->GetSceneObjectVector();
+        ECBase::ECDynArray<GraphicsStructures::Object *> *vec = roomLayout->GetSceneObjectVector();
         unsigned n = vec->size();
         for (unsigned i = 0; i < n; ++i)
         {
             if ((*vec)[i] != 0)
             {
-                RemoveObject((*vec)[i], false);
+                RemoveObject(reinterpret_cast<IBaseObject *>((*vec)[i]), false);
             }
         }
         vec->DeleteAll(false);

@@ -16,7 +16,6 @@ template <> basic_string<wchar_t>::~basic_string();
 
 } // namespace std
 
-template __declspec(noinline) void std::vector<Graphics::MaterialPass *>::push_back(Graphics::MaterialPass *const &);
 
 extern int g_graphicsDetailLevel;
 

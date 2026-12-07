@@ -98,7 +98,7 @@ inline bool validateMaterial(Graphics::Material *m)
         m->isValid = r;
         return r;
     }
-    return *(volatile bool *)&m->isValid;
+    return *(bool *)&m->isValid;
 }
 
 

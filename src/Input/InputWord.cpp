@@ -195,7 +195,7 @@ const int WheelDown = 23;
 
 } // namespace
 // FUNCTION: 0x008807E0
-InputMapper::KeyWord __cdecl InputMapper::MergeEvent(const unsigned *keyWord, const unsigned *volatile event)
+InputMapper::KeyWord __cdecl InputMapper::MergeEvent(const unsigned *keyWord, const unsigned *event)
 {
     InputWord converted;
     unsigned convertedState;

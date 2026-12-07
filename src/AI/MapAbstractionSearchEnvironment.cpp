@@ -492,7 +492,7 @@ void Pathfinding::World::StampPlaceablePatch(int a1, int areaId, Math::Vector4f 
 // FUNCTION: 0x00A46FC0
 bool Pathfinding::World::CircleClear(int areaId, void *position, float radius, unsigned char flagA, unsigned char flagB)
 {
-    void *volatile spill = position;
+    void *spill = position;
     float *pos = (float *)position;
     AreaGridEntry *found = areaGrids->Find(areaId);
     if (found == 0)

@@ -146,7 +146,7 @@ template <class T> static __forceinline unsigned VolatileDynSize(volatile ECBase
     return p ? (unsigned)(*static_cast<T *volatile *>(&nc->RawLastRef()) - p) : 0;
 }
 
-template <class T> static __forceinline T &VolatileDynAt(volatile ECBase::ECDynArray<T> *arr, unsigned index)
+template <class T> static __forceinline T &VolatileDynAt(ECBase::ECDynArray<T> *arr, unsigned index)
 {
     if (index < VolatileDynSize(arr))
         return const_cast<ECBase::ECDynArray<T> *>(arr)->RawFirst()[index];

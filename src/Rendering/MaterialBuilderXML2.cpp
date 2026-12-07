@@ -1475,7 +1475,7 @@ Graphics::MaterialParamSetTemp::~MaterialParamSetTemp()
     MaterialBuilderTemp **last;
     MaterialBuilderTemp **first;
     artParams.GetRange(&first, &last);
-    MaterialBuilderTemp **p = *(MaterialBuilderTemp * *volatile *)&first;
+    MaterialBuilderTemp **p = *(MaterialBuilderTemp * **)&first;
     MaterialBuilderTemp **end = last;
     for (; p < end; ++p)
     {

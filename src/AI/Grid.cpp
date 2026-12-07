@@ -411,7 +411,7 @@ bool Pathfinding::Grid::HasOpenCellInBox(Math::Vector4f *boxMin, Math::Vector4f 
     int col = ColumnOfPoint(&lo.x);
     int columnLimit = columns;
     // Preserve the column limit across the two upper-point lookups.
-    volatile int maxCol = columnLimit - 1;
+    int maxCol = columnLimit - 1;
     int col0 = col < (columnLimit - 1) ? col : (columnLimit - 1);
     col0 = col0 < 0 ? 0 : (col < (columnLimit - 1) ? col : (columnLimit - 1));
     int rowHi = RowOfPoint(&hi.x);

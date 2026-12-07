@@ -1272,7 +1272,6 @@ unsigned int ShowPartyPickerMessage::GetType::s_guard;
 
 #undef LOCSTRING_ASSIGN
 
-template __declspec(noinline) void std::vector<int>::push_back(const int &value);
 
 extern const int DAT_00B5940C;
 
@@ -1508,7 +1507,6 @@ extern CVirtualMachine *g_pVirtualMachine;
 
 extern "C" __declspec(noalias) void __cdecl _invalid_parameter_noinfo();
 
-template __declspec(noinline) __declspec(noalias) std::pair<std::list<Command *>::iterator, bool>::pair();
 
 
 
@@ -1564,7 +1562,6 @@ template <class T> static __forceinline T &DynArrayGetNoCheck(ECBase::ECDynArray
 {
     if (i < arr.InlineSize())
     {
-        _ReadWriteBarrier();
         return *(T *)(i * sizeof(T) + (char *)arr.RawFirstRef());
     }
     return ECBase::ECDynArray<T>::s_default;
@@ -1575,14 +1572,14 @@ template <class T> static __forceinline bool DynArrayIsValid(const ECBase::ECDyn
     return arr.RawFirst() != 0 && i < arr.InlineSize();
 }
 
-template <class T> static __forceinline unsigned VolatileDynSize(volatile ECBase::ECDynArray<T> *arr)
+template <class T> static __forceinline unsigned VolatileDynSize(ECBase::ECDynArray<T> *arr)
 {
     ECBase::ECDynArray<T> *nc = const_cast<ECBase::ECDynArray<T> *>(arr);
-    T *p = *static_cast<T *volatile *>(&nc->RawFirstRef());
-    return p ? (unsigned)(*static_cast<T *volatile *>(&nc->RawLastRef()) - p) : 0;
+    T *p = *static_cast<T **>(&nc->RawFirstRef());
+    return p ? (unsigned)(*static_cast<T **>(&nc->RawLastRef()) - p) : 0;
 }
 
-template <class T> static __forceinline T &VolatileDynAt(volatile ECBase::ECDynArray<T> *arr, unsigned index)
+template <class T> static __forceinline T &VolatileDynAt(ECBase::ECDynArray<T> *arr, unsigned index)
 {
     if (index < VolatileDynSize(arr))
         return const_cast<ECBase::ECDynArray<T> *>(arr)->RawFirst()[index];
@@ -1903,7 +1900,6 @@ static __forceinline C2DASource *FindAbilityTable(GdaStore *s)
 static __forceinline void AdvanceQuickbarCursor(CCCreatureStats *stats, Map<int, QuickslotEntry *> *e)
 {
     unsigned int last = (unsigned int)e->entries.size() - 1;
-    _ReadWriteBarrier();
     if ((unsigned int)stats->quickbarCursor >= last)
     {
         stats->PublishQuickslotReasons();
@@ -4988,7 +4984,7 @@ int ScriptCommand::GetAreaOrAttackTarget(int param_1, int)
 // FUNCTION: 0x00655090
 int ScriptCommand::GETFACING(int, int argc)
 {
-    volatile float facing = -1.0f;
+    float facing = -1.0f;
     int obj;
     if (g_pVirtualMachine->StackPopObject(&obj) == 0)
         return VMError::StackUnderflow;
@@ -9359,7 +9355,6 @@ int ScriptCommand::SETITEMHERALDRY(int, int)
     item->heraldry = (unsigned char)value;
     unsigned int cid = item->ownerId;
     CClientExoApp *app = g_clientExoApp;
-    _ReadWriteBarrier();
     CCCreature *creature = app->GetCreatureById(cid);
     if (creature == 0 || creature->appearance == 0)
         return 0;
@@ -16850,7 +16845,6 @@ static __forceinline PooledVfx *PooledVfxAt(ECBase::ECDynArray<PooledVfx> &vfx, 
 {
     if (i < vfx.InlineSize())
     {
-        _ReadWriteBarrier();
         return vfx.RawFirst() + i;
     }
     return &ECBase::ECDynArray<PooledVfx>::s_default;

@@ -76,11 +76,11 @@ void FxFaceGraphNodeUserProperty::SetStringProperty(const FxString &value)
         replacement->FxArrayBase<char>::FxArrayBase(value.buf);
         char *oldData = static_cast<char *volatile &>(destination->buf.data);
         char *data = static_cast<char *volatile &>(replacement->data);
-        unsigned int capacity = static_cast<volatile unsigned &>(replacement->size);
+        unsigned int capacity = static_cast<unsigned &>(replacement->size);
         destination->buf.data = data;
         unsigned int oldCapacity = destination->buf.size;
         destination->buf.size = capacity;
-        destination->buf.length = static_cast<volatile unsigned &>(replacement->length);
+        destination->buf.length = static_cast<unsigned &>(replacement->length);
         FxFree(oldData, oldCapacity);
     }
 }

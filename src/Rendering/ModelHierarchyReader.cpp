@@ -282,7 +282,6 @@ void *__cdecl ReadMatrix4x4(void *out, unsigned char *base, int offset)
     if (offset != -1)
     {
         __declspec(align(16)) float tmp[16];
-        _ReadWriteBarrier();
         memcpy((void *)tmp, base + offset, 64);
         *(__m128 *)(dst + 0) = *(__m128 *)(tmp + 0);
         *(__m128 *)(dst + 4) = *(__m128 *)(tmp + 4);
@@ -564,7 +563,7 @@ void __cdecl SwapMatrix4x4fArray(void *data, int count);
 
 } // namespace Gff4
 // FUNCTION: 0x0058CBD0
-bool GraphicsStructures::ModelHierarchyReader::VisitNodeChildren(ObjectNodeBlueprint *volatile node)
+bool GraphicsStructures::ModelHierarchyReader::VisitNodeChildren(ObjectNodeBlueprint *node)
 {
     ObjectNodeBlueprint *self = node;
     unsigned int count = self->children.size();
@@ -660,7 +659,7 @@ void *Gff4::StructReader::ReadVector4ById(void *out, unsigned int fieldId, void 
 
 namespace GraphicsStructures
 {
-bool __stdcall ReadAgeMapElement(Gff4::StructReader *volatile reader, AgeMapKey *element);
+bool __stdcall ReadAgeMapElement(Gff4::StructReader *reader, AgeMapKey *element);
 
 } // namespace GraphicsStructures
 template <> inline __declspec(noinline) int ECBase::ECDynArray<unsigned int>::IndexOf(const unsigned int &value)
@@ -915,7 +914,6 @@ bool GraphicsStructures::ModelHierarchyReader::ReadEmitterAttachments(Gff4::Stru
         const unsigned int *p = data + 2 + i * 2;
         unsigned int type = p[-1];
         unsigned int offset = p[0];
-        _ReadBarrier();
         Gff4::GenericRef ref;
         ref.block = list.block;
         ref.typeIndex = static_cast<unsigned short>(type);
@@ -964,9 +962,9 @@ bool GraphicsStructures::ModelHierarchyReader::ReadNodeAgeMaps(Gff4::StructReade
     reader->GetListPtrById(&list, Gff4::FieldId::MMHChildren);
     unsigned int entryCount;
     if (list.list)
-        static_cast<volatile unsigned int &>(entryCount) = *list.list;
+        static_cast<unsigned int &>(entryCount) = *list.list;
     else
-        static_cast<volatile unsigned int &>(entryCount) = 0;
+        static_cast<unsigned int &>(entryCount) = 0;
 
     unsigned int i = 0;
     if (entryCount > 0)
@@ -2701,7 +2699,6 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
             Gff4::GenericRef ref;
             unsigned type = offsetWord[-1];
             unsigned offset = *offsetWord;
-            _ReadBarrier();
             ref.block = list.block;
             ref.typeIndex = static_cast<unsigned short>(type);
             ref.imageSize = list.imageSize;
@@ -3632,7 +3629,6 @@ static __forceinline void ReadChildList_595E90(Gff4::StructReader *reader, Gff4:
 static __forceinline unsigned StringCount_595E90(const Gff4::StructReader::ListPointer &list)
 {
     const char *data = list.data;
-    _ReadBarrier();
     if (data && list.offset != ~0u)
         return ReadUInt32At(data, list.offset);
     return 0;

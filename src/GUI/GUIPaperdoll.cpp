@@ -1193,8 +1193,8 @@ static __forceinline void SetFloat(Gff4::FlatRef &ref, unsigned id, const float 
 void GUI::GUIPaperdoll::SavePortraitSettingsToPlayerChar()
 {
     float v;
-    volatile int t1;
-    volatile int t2;
+    int t1;
+    int t2;
     if (paperCreature.Get() == 0)
         return;
     Gff4::BlockRef local = g_clientExoApp->saveGame->GetPlayerCharCharStruct();
@@ -1518,7 +1518,7 @@ void GUI::GUIPaperdoll::SetPortraitExpression(float value)
 
 static __forceinline unsigned VolatileWeightSize(GUI::HeadPreset *h)
 {
-    GUI::HeadPreset::ModelWeight *volatile *fp = &h->weights.RawFirstRef();
+    GUI::HeadPreset::ModelWeight **fp = &h->weights.RawFirstRef();
     GUI::HeadPreset::ModelWeight *volatile *lp = &h->weights.RawLastRef();
     GUI::HeadPreset::ModelWeight *f = *fp;
     return f == 0 ? 0 : (unsigned)(*lp - f);
@@ -1528,7 +1528,7 @@ static __forceinline GUI::HeadPreset::ModelWeight *VolatileWeightAt(GUI::HeadPre
 {
     if (i < VolatileWeightSize(h))
     {
-        GUI::HeadPreset::ModelWeight *volatile *fp = &h->weights.RawFirstRef();
+        GUI::HeadPreset::ModelWeight **fp = &h->weights.RawFirstRef();
         return *fp + i;
     }
     return &ECBase::ECDynArray<GUI::HeadPreset::ModelWeight>::s_default;
@@ -2686,7 +2686,7 @@ static __forceinline ECBase::ECString &DynStrAtVolatile(ECBase::ECDynArray<ECBas
 {
     if (arr.RawFirst() != 0 && idx < arr.InlineSize())
     {
-        ECBase::ECString *volatile *p = &arr.RawFirstRef();
+        ECBase::ECString **p = &arr.RawFirstRef();
         return (*p)[idx];
     }
     return ECBase::ECDynArray<ECBase::ECString>::s_default;
@@ -3527,7 +3527,7 @@ void GUI::GUIPaperdoll::BuildMorphRecipe(HeadPreset *recipe)
     ECBase::ECString *morphName;
     if (3 < strings.InlineSize())
     {
-        ECBase::ECString *volatile *p = &strings.RawFirstRef();
+        ECBase::ECString **p = &strings.RawFirstRef();
         morphName = &(*p)[3];
     }
     else
@@ -3803,7 +3803,6 @@ Gff4::ListReader Gff4::StructReader::ReadList(Gff4::Field *valueRef)
         {
             unsigned int elementType =
                 static_cast<unsigned short>(valueRef->typeWord);
-            _ReadBarrier();
             Gff4::FileHeader *img = this->image;
             unsigned int size = imageSize;
             out.listAddress = (int)img + listOffset + img->dataOffset;

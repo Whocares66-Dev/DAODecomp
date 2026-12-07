@@ -1526,11 +1526,11 @@ void __cdecl CSSubActionHandler::KeepWalkerOutOfConversation(CCCreature *__restr
         return;
     MovementPath *mp;
     // Preserve the stack spill across the virtual call and the two bounds checks.
-    (MovementPath *volatile &)mp = creature->Movement();
+    (MovementPath *&)mp = creature->Movement();
     if (mp == 0 || mp->inTheWayState == 4)
         return;
     GameModeDialog *dlg =
-        static_cast<GameModeDialog *>(((GameMode *volatile *)g_clientExoApp->gameModeController->modes)[4]);
+        static_cast<GameModeDialog *>(((GameMode **)g_clientExoApp->gameModeController->modes)[4]);
 
     float v = creature->PersonalSpace() * 2.0f;
     Math::Vector4f off;
@@ -1746,7 +1746,7 @@ int CSSubActionHandler::JumpToLocation(SubAction *subAction, CCObject *owner)
 // FUNCTION: 0x007A4390
 int CSSubActionHandler::PlayAnimation(SubAction *action, CCObject *owner)
 {
-    CSSubActionHandler *volatile self = this;
+    CSSubActionHandler *self = this;
     CDataArrays *data = action->data;
     if (!owner || !data)
         return -3;
@@ -1851,7 +1851,7 @@ int CSSubActionHandler::PlayAnimation(SubAction *action, CCObject *owner)
                 }
             }
             {
-                (volatile int &)length = 2;
+                (int &)length = 2;
                 return (volatile int &)length;
             }
         case 0:
@@ -2692,7 +2692,7 @@ int CSSubActionHandler::ShotPending(SubAction *subAction, CCObject *owner)
         ev->SetInteger(0, 1);
         ev->SetInteger(1, 1);
         ev->SetObject(0, (int)creature->CGameObject_data.Get());
-        ev->SetObject(1, (int)((CCObject *volatile &)target)->CGameObject_data.Get());
+        ev->SetObject(1, (int)((CCObject *&)target)->CGameObject_data.Get());
         creature->RunEventScript(ev);
         ready = creature->commandResult == 1;
     }

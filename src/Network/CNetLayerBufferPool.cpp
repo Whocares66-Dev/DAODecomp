@@ -414,7 +414,7 @@ unsigned int CNetLayerBufferPool::ChangeRefCount(unsigned short id, int delta, i
     }
     int before;
     unsigned char pageIndex = (unsigned char)(id >> 8);
-    volatile unsigned short *vid = &id;
+    unsigned short *vid = &id;
     if (pages[pageIndex] != 0)
     {
         before = pages[pageIndex]->GetRefCount((unsigned char)id);
@@ -492,7 +492,7 @@ unsigned int CNetLayerBufferPool::ChangeRefCount(unsigned short id, int delta, i
                 {
                     peakUsedCount = usedCount;
                 }
-                unsigned int key = *(volatile unsigned int *)&id;
+                unsigned int key = *(unsigned int *)&id;
                 if (firstUsedId > (unsigned short)key)
                 {
                     firstUsedId = (unsigned short)key;

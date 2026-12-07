@@ -229,7 +229,7 @@ Gff4::StructReader *Gff4::GenericRef::GetStructReader(StructReader *out)
         lo += (unsigned int)header;
         if ((end > lo) || (end <= (unsigned int)header))
         {
-            volatile StructReader *v = out;
+            StructReader *v = out;
             v->dataPtr = 0;
             v->imageSize = 0;
             v->image = 0;

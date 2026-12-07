@@ -242,7 +242,6 @@ __forceinline void CopyVector(Math::VectorUA4f *dst, const Math::VectorUA4f &src
     dst->Math::VectorUA4f::VectorUA4f(&src);
 }
 
-template __declspec(noinline) void std::vector<Math::Float4>::resize(size_type);
 
 namespace GraphicsStructures
 {
@@ -398,7 +397,6 @@ namespace Graphics { class IWindInstance; }
 // From src/Rendering/0x0052CD60_GraphicsStructures_SpeedTreeInstance_SetLod.cpp
 typedef std::basic_stringstream<char, std::char_traits<char>, std::allocator<char> > SS;
 
-template __declspec(noinline) void std::vector<Math::VectorUA4f>::resize(unsigned int n);
 
 template __declspec(noinline) void std::vector<float>::resize(unsigned int n);
 
@@ -2110,7 +2108,7 @@ void SpeedTreeForest::UpdateCameraMoved()
 void SpeedTreeWorld::Update()
 {
     float now = g_debugSpeedTreeWorldTime;
-    volatile float diff = now - unk8;
+    float diff = now - unk8;
     if (diff > 0.001f && windWorld != 0)
     {
         float pos[3];
@@ -2933,7 +2931,7 @@ void GraphicsStructures::SpeedTreeModel::UpdateShaderConstants()
     AsVector4(leafCardDiffuseScale)->VectorUA4f::VectorUA4f((const void *)&tint);
     AsVector4(branchAmbient)->Set(branchMaterialColors[3], branchMaterialColors[4], branchMaterialColors[5], 0.0f);
     float scale = lightShaderParams.lightScalarBranch * lightShaderParams.lightScalarGlobal;
-    static_cast<volatile float &>(branchDiffuseScale[0]) = scale * static_cast<volatile float &>(branchDiffuseScale[0]);
+    static_cast<float &>(branchDiffuseScale[0]) = scale * static_cast<volatile float &>(branchDiffuseScale[0]);
     this->branchDiffuseScale[1] = this->branchDiffuseScale[1] * scale;
     this->branchDiffuseScale[2] = scale * this->branchDiffuseScale[2];
     AsVector4(frondAmbient)->Set(frondMaterialColors[3], frondMaterialColors[4], frondMaterialColors[5], 0.0f);
@@ -3040,7 +3038,7 @@ void GraphicsStructures::SpeedTreeModel::UpdateShaderConstants()
     leafMeshDiffuseScale[0] = scale * leafMeshDiffuseScale[0];
     leafMeshDiffuseScale[1] = leafMeshDiffuseScale[1] * scale;
     leafMeshDiffuseScale[2] = scale * leafMeshDiffuseScale[2];
-    static_cast<volatile float &>(leafCardDiffuseScale[0]) =
+    static_cast<float &>(leafCardDiffuseScale[0]) =
         static_cast<volatile float &>(leafCardDiffuseScale[0]) * scale;
     leafCardDiffuseScale[1] = leafCardDiffuseScale[1] * scale;
     leafCardDiffuseScale[2] = scale * leafCardDiffuseScale[2];
@@ -3990,7 +3988,7 @@ void SpeedTreeForest::FillStaticBillboards(void *vertices, void *indices)
                         do
                         {
                             unsigned short uVar5 = (unsigned short)(id + 2);
-                            SpeedTreeInstance *inst = *(SpeedTreeInstance **)(void *volatile &)indices;
+                            SpeedTreeInstance *inst = *(SpeedTreeInstance **)(void *&)indices;
                             inst->BuildBillboardData(out, id);
                             *puVar6++ = id;
                             *puVar6++ = (unsigned short)(id + 1);
@@ -4061,7 +4059,7 @@ void SpeedTreeModel::BuildGeometry(int kind)
     unsigned int count;
     int size;
     int offset;
-    switch ((volatile int &)kind)
+    switch ((int &)kind)
     {
     case 1:
         GetGeometry(branchGeometry.sdkGeometry, 1);
@@ -4798,7 +4796,7 @@ SpeedTreeModel::~SpeedTreeModel()
     leafMeshMaterial = 0;
     s_instanceCount--;
     ReleaseAllGeometry();
-    Graphics::GraphicsDriver *volatile driver = Graphics::GetSubmitDriver();
+    Graphics::GraphicsDriver *driver = Graphics::GetSubmitDriver();
     unsigned int count = indexBufferHandles.size();
     for (unsigned int i = 0; i < count; ++i)
     {
@@ -5231,7 +5229,7 @@ void SpeedTreeModel::BuildIndexBuffers(ECBase::ECDynArray<Renderer::VertexStream
         return;
     }
     const CSpeedTreeRT::SGeometry::IndexedGeometry *lists = 0;
-    KindGeometry *volatile geom = 0;
+    KindGeometry *geom = 0;
     unsigned int count = 0;
     CSpeedTreeRT::SGeometry scratch;
     switch ((int)kind)

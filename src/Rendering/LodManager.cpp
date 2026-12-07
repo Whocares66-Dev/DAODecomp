@@ -23,7 +23,7 @@
 #include <math.h>
 #pragma intrinsic(sqrt)
 
-static inline float StoreCost(volatile float *out, float value)
+static inline float StoreCost(float *out, float value)
 {
     *out = value;
     return value;

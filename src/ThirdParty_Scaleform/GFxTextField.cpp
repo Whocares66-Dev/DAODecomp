@@ -1707,7 +1707,7 @@ void GSTDCALL GFx_CSMTextSettings(GFxLoadProcess *load, const GFxTagInfo &)
     GFxStream *stream = load->GetStream();
     UInt16 id = stream->ReadU16();
     stream = load->GetStream();
-    volatile UInt flags = stream->ReadUInt(2);
+    UInt flags = stream->ReadUInt(2);
     UInt grid = stream->ReadUInt(3);
     Float thickness = stream->ReadFloat();
     Float sharpness = stream->ReadFloat();
@@ -1861,7 +1861,7 @@ GFxEditTextCharacterDef::GFxEditTextCharacterDef()
     Color.SetBlue(0);
     Color.SetAlpha(255);
     static_cast<volatile Float &>(TextRect.Left) = 0;
-    static_cast<volatile Float &>(TextRect.Top) = 0;
+    static_cast<Float &>(TextRect.Top) = 0;
     Float zero = 0;
     Float end = zero + zero;
     TextRect.Right = end;
@@ -2234,7 +2234,6 @@ void GFxEditTextCharacter::ApplyLinkStyle(unsigned action, unsigned index, const
             range = &pCSS->UrlZones.Ranges[MouseSlots(pCSS.pObject)[slot].Index - 1];
             if (ZoneActive(range->GetData()) > 0)
             {
-                _ReadWriteBarrier();
                 ++ZoneActive(range->GetData());
                 return;
             }
@@ -2273,9 +2272,7 @@ void GFxEditTextCharacter::ApplyLinkStyle(unsigned action, unsigned index, const
 
         if (ZoneActive(range->GetData()) > 0)
         {
-            _ReadWriteBarrier();
             --ZoneActive(range->GetData());
-            _ReadWriteBarrier();
             if (ZoneActive(range->GetData()) != 0)
                 return;
             if (ZoneHover(range->GetData()) > 0)
@@ -2293,7 +2290,6 @@ void GFxEditTextCharacter::ApplyLinkStyle(unsigned action, unsigned index, const
             range = &pCSS->UrlZones.Ranges[MouseSlots(pCSS.pObject)[slot].Index - 1];
             if (ZoneHover(range->GetData()) > 0)
             {
-                _ReadWriteBarrier();
                 ++ZoneHover(range->GetData());
                 return;
             }
@@ -2329,9 +2325,7 @@ void GFxEditTextCharacter::ApplyLinkStyle(unsigned action, unsigned index, const
 
         if (ZoneHover(range->GetData()) > 0)
         {
-            _ReadWriteBarrier();
             --ZoneHover(range->GetData());
-            _ReadWriteBarrier();
             if (ZoneHover(range->GetData()) != 0)
                 return;
             if (ZoneActive(range->GetData()) > 0)

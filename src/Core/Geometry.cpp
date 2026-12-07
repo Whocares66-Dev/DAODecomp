@@ -135,7 +135,6 @@ bool Geometry::PointInTriangle(Math::Vector4f *p, Math::Vector4f *a, Math::Vecto
         return false;
     }
     const double pointX = (pp[0] - pc[0]);
-    _ReadBarrier();
     if (!(pointX * (pa[1] - pc[1]) - (pa[0] - pc[0]) * (pp[1] - pc[1]) < 0.0f))
         return true;
     return false;
@@ -198,8 +197,8 @@ bool Geometry::SegmentMeetsCircle(const Math::Vector4f *a, const Math::Vector4f 
     __m128 d1 = _mm_sub_ps(_mm_load_ps(&a->x), _mm_load_ps(&c->x));
     __m128 d2 = _mm_sub_ps(_mm_load_ps(&b->x), _mm_load_ps(&c->x));
     float dist2 = LenSq2D(d2);
-    double y = ((const volatile __m128 &)d1).m128_f32[1];
-    double x = ((const volatile __m128 &)d1).m128_f32[0];
+    double y = ((const __m128 &)d1).m128_f32[1];
+    double x = ((const __m128 &)d1).m128_f32[0];
     float rr = r * r;
     float zero = 0;
     float dist1 = (float)(x * x + y * y + zero * zero);

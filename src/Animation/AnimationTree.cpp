@@ -16,7 +16,6 @@ using namespace Animation;
 #include "Multithreading/SynchSafePointerList.h"
 #pragma intrinsic(_ReadWriteBarrier)
 
-template __declspec(noinline) void std::vector<Animation::BlendTreeNode>::push_back(const Animation::BlendTreeNode &);
 
 static inline ECBase::ECDynArray<ModelAnimationTree::Entry> &TreeEntries(ModelAnimationTree *t)
 {
@@ -26,10 +25,10 @@ static inline ECBase::ECDynArray<ModelAnimationTree::Entry> &TreeEntries(ModelAn
 
 static inline unsigned int DumpEntriesSize(ModelAnimationTree *t)
 {
-    int b = *(int volatile *)&TreeEntries(t).RawFirstRef();
+    int b = *(int *)&TreeEntries(t).RawFirstRef();
     if (!b)
         return 0;
-    return (*(int volatile *)&TreeEntries(t).RawLastRef() - b) / 0x34;
+    return (*(int *)&TreeEntries(t).RawLastRef() - b) / 0x34;
 }
 
 static inline ModelAnimation *AsModelAnimation(int *p)
@@ -384,14 +383,12 @@ void Animation::AnimationTree::Load(Gff4::StructReader *gff)
         Gff4::FileHeader *header = reader->GetQword_0x0(QwordResult().Get())->data;
         char *blk = (char *)header;
         int offset = header->dataOffset;
-        _ReadWriteBarrier();
         blk += offset;
         nameBase = blk;
 
         scratch = 0;
         Gff4::Field *f = reader->GetTemplateView(&tv)->FindFieldById(0xfb6);
         treeName = reader->ReadStringPtr(f, &scratch);
-        _ReadWriteBarrier();
 
         Gff4::Field *field = reader->GetTemplateView(&tv)->FindFieldById(0xfb5);
         reader->ReadList(&list, field);
