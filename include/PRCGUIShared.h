@@ -28,17 +28,6 @@ class PRCGUIShared : public SmartData::SmartObject
     virtual void RegisterMessageHandlers();      // 0x004B4DC0
     virtual ~PRCGUIShared();                     // 0x004B28F0
 
-    bool HandleMessage_RefreshBalanceAndEntitlementsMessage(
-        const RefreshBalanceAndEntitlementsMessage &message);                                           // 0x004B2920
-    bool HandleMessage_UpdateGameMessage(const UpdateGameMessage &message);                             // 0x004B2980
-    bool HandleMessage_InstallContentMessage(const InstallContentMessage &message);                     // 0x004B2A10
-    bool HandleMessage_OpenTechnicalHelpMessage(const OpenTechnicalHelpMessage &message);               // 0x004B2AD0
-    bool HandleMessage_DisplayInformationDialogMessage(const DisplayInformationDialogMessage &message); // 0x004B3C90
-    bool HandleMessage_RetryDownloadOrInstallMessage(const RetryDownloadOrInstallMessage &message);     // 0x004B3E90
-    bool HandleMessage_SetOfferSeenMessage(const SetOfferSeenMessage &message);                         // 0x004B3FF0
-    bool HandleMessage_SetAddInSeenMessage(const SetAddInSeenMessage &message);                         // 0x004B4190
-    bool HandleMessage_BuyDownloadMessage(const BuyDownloadMessage &message);                           // 0x004B4480
-
     static void __fastcall RegisterHandler_RefreshBalanceAndEntitlementsMessage(
         MessageRegistry *registry);                                                                    // 0x004B3CB0
     static void __fastcall RegisterHandler_InstallContentMessage(MessageRegistry *registry);           // 0x004B3D10
