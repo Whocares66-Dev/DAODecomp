@@ -2,6 +2,29 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GamePCH.h"
+#include <set>
+#include "SmartData/Attribute.h"
+#include "TlkString.h"
+#include "Core/ListQueue.h"
+class ItemRepository;
+struct EventListenerEntry;
+struct AnimationRequest;
+struct Command;
+
+// Out-of-line specializations already defined in other plain .objs (verified in measure.map).
+template <> SmartData::Attribute<bool>::Attribute(const bool &) throw();
+template <> SmartData::Attribute<bool>::Attribute(const Attribute &) throw();
+template <> SmartData::Attribute<float>::Attribute(const Attribute &) throw();
+template <> SmartData::Attribute<TlkString>::Attribute(const LocString &);
+template <> SmartData::Attribute<TlkString>::Attribute(const Attribute &);
+template <> bool std::vector<void *>::empty() const;
+template <> void ECBase::ECDynArray<unsigned int>::RemoveValue(const unsigned int &);
+template <> bool ECBase::ECDynArray<unsigned int>::VectorContains(const unsigned int &);
+template <> ECBase::ECDynArray<unsigned int>::ECDynArray(const ECDynArray &);
+template <> ECBase::ECDynArray<EventListenerEntry *>::~ECDynArray();
+template <> ECBase::ECDynArray<AnimationRequest *>::~ECDynArray();
+template <> Core::ListQueue<Command *>::~ListQueue();
+template <> std::_Tree<std::_Tset_traits<int, std::less<int>, std::allocator<int>, false> >::~_Tree();
 #define NOMINMAX
 #define FADE_MAX(x) ((x) > 0.0f ? (x) : 0.0f)
 #define FADE_MIN(x) ((x) < 1.0f ? (x) : 1.0f)
@@ -107,7 +130,6 @@
 #include "CCCombatData.h"
 #include "AnimationEvent.h"
 #include "CCAreaOfEffectObject.h"
-#include "SmartData/Attribute.h"
 #include "EffectsHolder.h"
 #include "CRoom.h"
 #include "CGameEffect.h"
@@ -158,7 +180,6 @@
 #include "AnimBaseWield.h"
 #include "Equipment.h"
 #include "SlotItemLocation.h"
-#include "TlkString.h"
 #include "GUI/GUIManager.h"
 #include "Messages/Private/MessageHandler.h"
 #include "ECFileAccess/Aliases.h"
@@ -251,6 +272,9 @@ struct TemplateText
 {
     ECBase::ECString value;
     __forceinline TemplateText(const char *text) : value(text)
+    {
+    }
+    ~TemplateText()
     {
     }
     __forceinline operator const ECBase::ECString &() const
