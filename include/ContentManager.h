@@ -59,8 +59,8 @@ class ContentManager : public SmartData::SmartObject
     bool CopyAddInItemToDownloadingContent(const ECBase::ECString &contentId,
                                            PRCDownloadingContent *content); // 0x004AAD80
     int FindDownloadingContent(ECBase::ECString *contentId);                // 0x004AACF0
-    int IncrementDownloadFailCount(void *contentId);                        // 0x004AB290
-    int IncrementInstallFailCount(void *contentId);                         // 0x004AB360
+    int IncrementDownloadFailCount(ECBase::ECString *contentId);                        // 0x004AB290
+    int IncrementInstallFailCount(ECBase::ECString *contentId);                         // 0x004AB360
     void MarkOffersDirty();                                                 // 0x004AA940
     void MarkProgressDirty();                                               // 0x004AA960
     void MarkStatusDirty();                                                 // 0x004AA980
@@ -69,15 +69,15 @@ class ContentManager : public SmartData::SmartObject
     unsigned ContentIdAt(unsigned index);                                   // 0x004AAA40
     bool OpenRedeemCodePage();                                              // 0x004A9570
     void RefreshPurchaseState();                                            // 0x004AB470
-    void RemoveDownloadingContent(void *contentId);                         // 0x004AB7C0
-    void SelectPurchaseOffer(void *offerId);                                // 0x004AB430
+    void RemoveDownloadingContent(ECBase::ECString *contentId);                         // 0x004AB7C0
+    void SelectPurchaseOffer(ECBase::ECString *offerId);                                // 0x004AB430
     void SetWalletBalance(int value);                                       // 0x004A9550
     void ShowPendingPopup();                                                // 0x004AA820
     int UpdateDownloadProgress(ECBase::ECString *contentId, int status, int percent, int requestId, bool update,
                                bool refresh); // 0x004B07C0
     void UpdateInstalledContentList();        // 0x004B0120
-    bool FillDownloadingContentFromOffer(void *contentId,
-                                         void *content); // 0x004AAFD0
+    bool FillDownloadingContentFromOffer(ECBase::ECString *contentId,
+                                         PRCDownloadingContent *content); // 0x004AAFD0
     void UpdateOfferList();                              // 0x004AFAE0
     int ValidatePurchase();                              // 0x004B10A0
 
