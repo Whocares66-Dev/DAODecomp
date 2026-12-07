@@ -146,9 +146,7 @@ void ProtoUdpDestroy(ProtoUdpRef *udp)
         SocketClose(socket);
         udp->socket = 0;
     }
-    _ReadWriteBarrier();
     memset(&udp->sendAddr, 0, 16);
-    _ReadWriteBarrier();
     NetCritKill(&udp->crit);
     FESL::Free(udp, 0x70756470, udp->group);
 }

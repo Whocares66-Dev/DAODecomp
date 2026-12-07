@@ -157,7 +157,7 @@ void ProtoAriesSecure(ProtoAriesRef *proto, int value)
     proto->secure = value == 1;
 }
 
-static __forceinline void WriteBE32(unsigned char *p, unsigned int v)
+static inline void WriteBE32(unsigned char *p, unsigned int v)
 {
     p[3] = (unsigned char)v;
     p[2] = (unsigned char)(v >> 8);
