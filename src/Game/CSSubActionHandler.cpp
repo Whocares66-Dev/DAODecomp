@@ -2220,7 +2220,7 @@ int CSSubActionHandler::TurnToward(CCObject *owner, CDataArrays *arrays, float *
 
         {
             Math::Vector4f tmp;
-            in.v = ((Math::Vector4f *)Vector3::Normalized(&tmp, &in))->v;
+            in.v = (Vector3::Normalized(&tmp, &in))->v;
         }
         double ang = Vector3::ToAngle(*(const Vector3 *)&in);
         float w = Angle::Wrap((float)(ang - Vector3::ToAngle(*(const Vector3 *)&owner->orientation)), -180.0f, 180.0f);

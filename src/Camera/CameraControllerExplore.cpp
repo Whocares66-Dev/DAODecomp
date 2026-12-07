@@ -1411,7 +1411,7 @@ void CameraControllerExplore::TacticalStep(float dt, CCObject *target, PartyMemb
                 rig->orientation.GetYAxis(reinterpret_cast<Vector3 *>(&local));
                 *(__m128 *)&flatForward = *(__m128 *)&local;
                 flatForward.z = 0.0f;
-                Vector3 *n = Vector3::Normalized((Vector3 *)&local, (Vector3 *)&flatForward);
+                Math::Vector4f *n = Vector3::Normalized(&local, &flatForward);
                 *(__m128 *)&flatForward = *(__m128 *)n;
                 Vector3 *uz = (Vector3 *)&Vector3f::UnitZ();
                 Vector3 *c = Vector3::Cross((Vector3 *)&local, (Vector3 *)&flatForward, (Vector3 *)uz);

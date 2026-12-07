@@ -1373,7 +1373,7 @@ void CProjectile::UpdateFlying(float step)
                 speed = row->topSpeed;
             }
             Vector dir;
-            Vector3 *normalized = Vector3::Normalized((Vector3 *)&dir, (Vector3 *)&toDest);
+            Math::Vector4f *normalized = Vector3::Normalized(&dir, &toDest);
             newVel.x = normalized->x * speed;
             newVel.y = normalized->y * speed;
             newVel.z = normalized->z * speed;

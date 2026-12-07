@@ -2521,7 +2521,7 @@ int ClientScriptCommand::SETORIENTATION(int commandId, int argumentCount)
                     switch (commandId)
                     {
                     case kSetOrientation:
-                        *(__m128 *)&v = *(__m128 *)Vector3::Normalized(&tmp, &v);
+                        *(__m128 *)&v = Vector3::Normalized(&tmp, &v)->v;
                         p->SetOrientation((const __m128 *)&v);
                         break;
                     case kSetPosition:

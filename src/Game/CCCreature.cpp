@@ -7713,7 +7713,7 @@ bool CCCreature::PushAside(CCCreature *other, Vector3 *dir)
     }
     double ps1 = PersonalSpace();
     float radius = (float)(other->PersonalSpace() + ps1);
-    Vector3 *nn = Vector3::Normalized((Vector3 *)&n3, (Vector3 *)&n2);
+    Math::Vector4f *nn = Vector3::Normalized(&n3, &n2);
     __declspec(align(16)) Math::Vector4f prod;
     prod.x = nn->x * radius;
     prod.y = nn->y * radius;

@@ -1158,7 +1158,7 @@ void MeleeRing::MarkPerceivedBody(unsigned int id, const Math::Vector4f &positio
     {
         float r = this->radius;
 
-        Vector3 *np = Vector3::Normalized((Vector3 *)&copy, (Vector3 *)&d);
+        Math::Vector4f *np = Vector3::Normalized(&copy, &d);
         __m128 base = *(const __m128 *)&centre;
         float sx = np->x * r;
         struct
