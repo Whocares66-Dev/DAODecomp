@@ -136,8 +136,10 @@ class GFxImageCreateInfo
         pPngSupport = 0;
         ThreadedLoading = false;
     }
-    GFxImageCreateInfo(GImage *imageArg, GFxResource::ResourceUse ruArg = GFxResource::Use_None,
-                       GFxRenderConfig *rconfigArg = 0, GFxLog *plogArg = 0)
+    // Two constructors with their own bodies: the exe stores the render config before the log in the four-argument
+    // one (GFxImageResourceCreator::CreateResource, GFxGradientData::CreateImageResource, the font glyph packer)
+    // and after the PNG support in the three-argument one (GFxMovieImageLoadTask::Execute).
+    GFxImageCreateInfo(GImage *imageArg, GFxResource::ResourceUse ruArg, GFxRenderConfig *rconfigArg, GFxLog *plogArg)
     {
         Type = Input_Image;
         pImage = imageArg;
@@ -145,7 +147,21 @@ class GFxImageCreateInfo
         Use = ruArg;
 
         pFileOpener = 0;
+        pRenderConfig = rconfigArg;
         pLog = plogArg;
+        pJpegSupport = 0;
+        pPngSupport = 0;
+        ThreadedLoading = false;
+    }
+    GFxImageCreateInfo(GImage *imageArg, GFxResource::ResourceUse ruArg, GFxRenderConfig *rconfigArg)
+    {
+        Type = Input_Image;
+        pImage = imageArg;
+        pExportName = 0;
+        Use = ruArg;
+
+        pFileOpener = 0;
+        pLog = 0;
         pJpegSupport = 0;
         pPngSupport = 0;
         pRenderConfig = rconfigArg;

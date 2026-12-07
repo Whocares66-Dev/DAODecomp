@@ -218,9 +218,7 @@ GFxResourceData GFxImageFileResourceCreator::CreateImageFileResourceData(GFxImag
 bool GFxImageResourceCreator::CreateResource(DataHandle hdata, GFxResourceBindData *pbindData, GFxLoadStates *pls) const
 {
     GImage *pimage = static_cast<GImage *>(hdata);
-    GFxRenderConfig *renderConfig = pls->GetRenderConfig();
-    GFxLog *log = pls->GetLog();
-    GFxImageCreateInfo icreateInfo(pimage, GFxResource::Use_None, renderConfig, log);
+    GFxImageCreateInfo icreateInfo(pimage, GFxResource::Use_None, pls->GetRenderConfig(), pls->GetLog());
     icreateInfo.pJpegSupport = (GFxJpegSupport *)pls->pJpegSupport.GetPtr();
     icreateInfo.pPngSupport = (GFxPNGSupport *)pls->pPngSupport.GetPtr();
     icreateInfo.ThreadedLoading = pls->IsThreadedLoading() || pls->pTaskManager.GetPtr() != 0;
