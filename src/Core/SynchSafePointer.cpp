@@ -4,7 +4,6 @@
 namespace Graphics
 {
 class MaterialShader;
-class Texture;
 }
 
 namespace Multithreading
@@ -15,9 +14,6 @@ template <> SynchSafePointer<int>::~SynchSafePointer();
 template <> void SynchSafePointer<int>::MakeWeak();
 template <> SynchSafePointer<int> &SynchSafePointer<int>::operator=(int *object);
 template <> SynchSafePointer<int> &SynchSafePointer<int>::operator=(const SynchSafePointer &other);
-
-template <> SynchSafePointer<Graphics::Texture>::SynchSafePointer(void *object);
-template <> SynchSafePointer<Graphics::Texture>::~SynchSafePointer();
 
 template <> SynchSafePointer<void>::SynchSafePointer(void *object);
 template <> void SynchSafePointer<void>::CopyFrom(const SynchSafePointer &other);

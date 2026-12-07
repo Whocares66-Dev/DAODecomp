@@ -3,16 +3,19 @@
 
 #include "Graphics/MaterialSemantic.h"
 
+namespace Graphics
+{
+class IRenderableNode;
+}
 namespace Renderer
 {
-class SQObject;
 
 class SOMaterialSort : public ISubmissionOperation
 {
   public:
     struct Less
     {
-        bool operator()(SQObject *a, SQObject *b) const;
+        bool operator()(Graphics::IRenderableNode *a, Graphics::IRenderableNode *b) const;
     };
 
     virtual void Execute(void *nodes); // override slot 1, matched, 0x00472230

@@ -5,7 +5,7 @@
 #include "Renderer/ADAttributeAffinity.h"
 #include "Graphics/IRenderableNode.h"
 #include "Renderer/SubmissionGroup.h"
-#include "Renderer/SQObject.h"
+#include "Graphics/IRenderableNode.h"
 #include "IRoomLayout.h"
 
 // These dependencies are private to the group's implementation. Publishing
@@ -210,7 +210,7 @@ bool Renderer::SubmissionGroup::Classify(void *node)
     ExclusionDirective **begin;
     ExclusionDirective **end;
     ((ECBase::ECDynArray<ExclusionDirective *> *)&unk10)->GetRange(&begin, &end);
-    SQObject *item = reinterpret_cast<SQObject *>(node);
+    Graphics::IRenderableNode *item = static_cast<Graphics::IRenderableNode *>(node);
     for (ExclusionDirective **it = begin; it != end; ++it)
     {
         if ((*it)->f04(item) == true)
@@ -224,9 +224,9 @@ bool Renderer::SubmissionGroup::Classify(void *node)
     for (; stageBegin != stageEnd; ++stageBegin)
     {
         SubmissionStage *stage = reinterpret_cast<SubmissionStage *>(*stageBegin);
-        if (stage->AcceptsNode(static_cast<Graphics::IRenderableNode *>(node)))
+        if (stage->AcceptsNode(item))
         {
-            item->classes.push_back(stage);
+            item->items.push_back(stage);
             if (!reinterpret_cast<SubmissionClass *>(stage)->KeepsCopy())
             {
                 return true;

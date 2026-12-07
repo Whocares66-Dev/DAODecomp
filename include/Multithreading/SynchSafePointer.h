@@ -1,4 +1,5 @@
 #pragma once
+namespace Graphics { class Texture; }
 
 namespace Multithreading
 {
@@ -36,6 +37,8 @@ template <class T> class SynchSafePointer
     SynchSafePointer &operator=(T *object);
     ~SynchSafePointer();
 };
+template <> SynchSafePointer<Graphics::Texture>::SynchSafePointer(void *object);
+template <> SynchSafePointer<Graphics::Texture>::~SynchSafePointer();
 } // namespace Multithreading
 
 // Get's body is visible to its callers (defined outside the class, so /Ob1

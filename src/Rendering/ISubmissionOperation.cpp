@@ -35,8 +35,8 @@ namespace Renderer
 struct SOMaterialSortNodes
 {
     int unk0;
-    SQObject **first;
-    SQObject **last;
+    Graphics::IRenderableNode **first;
+    Graphics::IRenderableNode **last;
 };
 
 class RenderContext;
@@ -525,7 +525,7 @@ int Renderer::SSShadowsEnabled::vf08()
 
 // From src/Rendering/0x0046F760_Renderer_SOMaterialSort_Less.cpp
 // FUNCTION: 0x0046F760
-bool Renderer::SOMaterialSort::Less::operator()(SQObject *a, SQObject *b) const
+bool Renderer::SOMaterialSort::Less::operator()(Graphics::IRenderableNode *a, Graphics::IRenderableNode *b) const
 {
     Graphics::MaterialObjectInstance *x = ((Graphics::IRenderableNode *)a)->GetMaterialInstance();
     Graphics::MaterialObjectInstance *y = ((Graphics::IRenderableNode *)b)->GetMaterialInstance();
@@ -1141,8 +1141,8 @@ void Renderer::SOMaterialSort::Execute(void *nodes)
         unsigned char c;
         ::Renderer::SOMaterialSort::Less less;
     } flag;
-    ::Renderer::SQObject **last;
-    ::Renderer::SQObject **first;
+    ::Graphics::IRenderableNode **last;
+    ::Graphics::IRenderableNode **first;
     flag.c = 0;
     last = n->last;
     if (n->first > last)

@@ -2,7 +2,7 @@
 #include <vector>
 #include "ECBase/ECString.h"
 #include "Renderer/SubmissionQueue.h"
-#include "Renderer/SQObject.h"
+#include "Graphics/IRenderableNode.h"
 
 #include "ECBase/ECDynArray.h"
 #include "Renderer/SubmissionGroup.h"
