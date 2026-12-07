@@ -1,43 +1,11 @@
-// The original translation unit of the object 0x00A461A0..0x00A474A0 (tools/tu_map.py), functions in exe order
-// (tools/tu_restore.py).
+// The original translation unit of the object 0x00A46590..0x00A474A0 (tools/tu_map.py), functions in exe order.
 
 #include "PCH/AIPCH.h"
-#define PATHFINDING_MAP_ABSTRACTION_SEARCH_ENVIRONMENT_IMPLEMENTATION
-#include "Pathfinding/MapSearchEnvironment.h"
-#include <vector>
-#include <deque>
-#include "Pathfinding/MapAbstraction.h"
-#include "Pathfinding/MapAbstractionSearchEnvironment.h"
-#include "Pathfinding/MapSuperAbstractionSearchEnvironment.h"
+#include <limits>
+#include "Pathfinding/Grid.h"
 #include "Pathfinding/World.h"
 #include "Location.h"
 #include "Geometry.h"
-
-namespace Pathfinding
-{
-// Preserve the checked inline operations while size() remains an external call.
-struct RouteVectorAccess : std::vector<unsigned int>
-{
-    bool Empty() const
-    {
-        return (_Myfirst == 0 ? 0 : _Mylast - _Myfirst) == 0;
-    }
-    unsigned int &At(unsigned int i)
-    {
-        if (!(i < (unsigned int)(_Myfirst == 0 ? 0 : _Mylast - _Myfirst)))
-            _invalid_parameter_noinfo();
-        return _Myfirst[i];
-    }
-    __forceinline void Push(const unsigned int &val)
-    {
-        if ((unsigned int)(_Myfirst == 0 ? 0 : _Mylast - _Myfirst) < capacity())
-            _Mylast = _Ufill(_Mylast, 1, val);
-        else
-            insert(end(), val);
-    }
-};
-
-} // namespace Pathfinding
 
 template <class T> struct AllocationGuard
 {
@@ -89,6 +57,9 @@ __declspec(align(16)) struct AlignedVec4Rec
 {
     float x, y, z, w;
 };
+
+// FUNCTION: 0x00AD48A0 `dynamic initializer for 'Pathfinding::Grid::s_infinityClear''
+float Pathfinding::Grid::s_infinityClear = std::numeric_limits<float>::infinity();
 
 // From src/AI/0x00A46590_Pathfinding_World_World.cpp
 // FUNCTION: 0x00A46590
@@ -715,10 +686,4 @@ int Pathfinding::World::Step(void *start, void *goal, unsigned int params, void 
         iVar3 = StepPath(start, goal, params, reinterpret_cast<Path **>(pathPtr), timeLimit);
     }
     return iVar3;
-}
-
-// the exe folds this trivial body with Stub::ReturnFalse_4 (0x0091FC50)
-bool Pathfinding::MapAbstractionSearchEnvironment::IsDoorCell(unsigned int)
-{
-    return 0;
 }

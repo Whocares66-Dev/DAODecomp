@@ -1,8 +1,10 @@
-// The original translation unit of the object 0x00A583F0..0x00A59E10 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x00A58300..0x00A59E10 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
 #include "PCH/ResourcesPCH.h"
 #include "RIMTreeManager.h"
+#include "RimLoadedMessage.h"
+#include "RimUnloadedMessage.h"
 #include "Gff4/StructReader.h"
 #include "ECResMan/ResMan.h"
 #include <stddef.h>
@@ -35,6 +37,22 @@ typedef char StdOffset0_childTrees[offsetof(StdLayoutClass0, childTrees) == 0x50
 static __forceinline const ECBase::ECString &FindAlias(const ECBase::ECString &name)
 {
     return ECFileAccess::Aliases::Get()->Find(name);
+}
+
+// FUNCTION: 0x00A58300
+ECBase::ECDynArray<ECBase::ECString> *RIMTree::GetAddress_0x48()
+{
+    return &rimNames;
+}
+
+// FUNCTION: 0x00A58330
+RimLoadedMessage::RimLoadedMessage(const ECBase::ECString &name) : Messages::GameMessage(), rimName(name)
+{
+}
+
+// FUNCTION: 0x00A58390
+RimUnloadedMessage::RimUnloadedMessage(const ECBase::ECString &n) : name(n)
+{
 }
 
 // From src/Resources/0x00A583F0_RIMTreeManager_SendRimLoaded.cpp
