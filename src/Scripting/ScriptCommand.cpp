@@ -49,8 +49,6 @@ void std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAlloc
 #include "VMCommandHandler.h"
 #include "ECBase/ECDynArray.h"
 class CreatureProperty;
-template <> void *ECBase::ECDynArray<CreatureProperty *>::At(unsigned int);
-template <> void *ECBase::ECDynArray<unsigned int>::At(unsigned int);
 template <>
 void *ECBase::ECDynArray<
     std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> > *>::At(unsigned int);
@@ -150,7 +148,6 @@ void *ECBase::ECDynArray<
 #include "ListItemLocation.h"
 #include "BuyDownloadMessage.h"
 #include "AddInsManager.h"
-template <> unsigned int ECBase::ECDynArray<AddInRecord>::GetCount();
 #include "ContentManager.h"
 #include "GUI/GUIGeneralScoreboard.h"
 #include "Notifications.h"
@@ -1560,9 +1557,7 @@ extern "C" __declspec(noalias) void __cdecl _invalid_parameter_noinfo();
 
 template __declspec(noinline) __declspec(noalias) std::pair<std::list<Command *>::iterator, bool>::pair();
 
-template <> __declspec(noalias) Command **ECBase::ECList<Command *>::GetFirst(Cursor *cursor);
 
-template <> __declspec(noalias) Command **ECBase::ECList<Command *>::GetNext_0xC(Cursor *cursor);
 
 static __forceinline Command *&ReadCurrentCommand(Core::ListQueue<Command *> &queue,
                                                   const ECBase::ECList<Command *>::Cursor *__restrict position)
@@ -19206,7 +19201,6 @@ int ScriptCommand::GETABILITYLIST(int, int)
 
 // Explicit specialization defined in src/Core/ECDynArrayInstantiations.cpp (where std::vector<void *>::~vector is
 // inlined, matching 0x006352C0 byte-for-byte).
-template <> void ECBase::ECDynArray<void *>::DeleteAll(bool);
 
 // From src/Scripting/0x00673280_ScriptCommand_COMMANDMOVETOMULTILOCATIONS.cpp
 // FUNCTION: 0x00673280 ScriptCommand::COMMANDMOVETOMULTILOCATIONS

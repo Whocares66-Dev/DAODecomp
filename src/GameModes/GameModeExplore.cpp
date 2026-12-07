@@ -8,9 +8,6 @@ extern const float kExploreColorFadeHoldSeconds = 2.0f;      // 0x00B1614C
 extern const float kExploreColorFadeDurationSeconds = 2.0f;  // 0x00B16150
 extern const float kExplorePostCutsceneFilterSeconds = 2.0f; // 0x00B16154 (Enter, Update)
 
-template <> void *ECBase::ECDynArray<unsigned int>::At(unsigned int);
-template <> void ECBase::ECDynArray<unsigned int>::Clear(bool);
-template <> void std::vector<unsigned int>::push_back(const unsigned int &);
 #include "ECBase/ECStringHashParams.h"
 #include "MapWithDescriptor.h"
 #include "AIMaster.h"
@@ -21,7 +18,6 @@ template <> void std::vector<unsigned int>::push_back(const unsigned int &);
 #include "MessageRegistry.h"
 #include "Messages/MessageFactoryRegistry.h"
 typedef stdext::hash_map<unsigned int, Messages::MessageFactoryEntry> ExploreMessageFactoryMap;
-template <> void ExploreMessageFactoryMap::_Mylist::_Incsize(ExploreMessageFactoryMap::_Mylist::size_type);
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #include "SmartData/TokenManager.h"
 #include "ECMemory/ECMemory.h"
@@ -191,7 +187,7 @@ unsigned int __cdecl RandomBelow(unsigned int max);
 
 // The visible x87 body lets VC8 preserve the original XMM load scheduling in
 // CastCursorRay / UpdateAim. Kept out of line, as in the executable.
-inline __declspec(noinline) Vector3 *Vector3::Normalized(Vector3 *__restrict out, const Vector3 *v)
+inline Vector3 *Vector3::Normalized(Vector3 *__restrict out, const Vector3 *v)
 {
     float lenSq = v->x * v->x + v->y * v->y + v->z * v->z;
     if (lenSq <= 0.000001f)
@@ -372,10 +368,10 @@ struct InteractionFlag
 {
     bool value;
     char pad[3];
-    __forceinline InteractionFlag(bool v) : value(v)
+    inline InteractionFlag(bool v) : value(v)
     {
     }
-    __forceinline operator bool() const
+    inline operator bool() const
     {
         return value;
     }
@@ -442,7 +438,7 @@ unsigned int SetQuickslotMessage::GetType::s_guard;
 
 // Use the template-view storage for the unaligned orientation between field
 // reads.
-__forceinline void *operator new(size_t, Gff4::TemplateView *storage)
+inline void *operator new(size_t, Gff4::TemplateView *storage)
 {
     return storage;
 }
@@ -1966,7 +1962,7 @@ void GameModeExplore::UpdateHoverObject()
     SetHoverObject(-1);
 }
 
-template <class T> static __forceinline typename std::vector<T>::size_type CallVectorSize(const std::vector<T> *v)
+template <class T> static typename std::vector<T>::size_type CallVectorSize(const std::vector<T> *v)
 {
     __pragma(inline_depth(0)) typename std::vector<T>::size_type n = v->size();
     __pragma(inline_depth(255)) return n;
@@ -3914,7 +3910,7 @@ int GameModeExplore::GetHostileTargetOfCreatureId(int id)
     return -1;
 }
 
-__forceinline Math::Sphere::Sphere(const void *position, const void *extent)
+inline Math::Sphere::Sphere(const void *position, const void *extent)
 {
     const Math::Vector4f &c = *static_cast<const Math::Vector4f *>(position);
     center.x = c.x;
@@ -4010,7 +4006,6 @@ void GameModeExplore::UpdateAim()
                 float range = 0.0f;
                 g_rules->GetFloat(0x86, rangeRow, 0x45bd822c, &range);
                 range = creature->ClampReach60(range);
-                _ReadWriteBarrier();
                 if (Math::Vector4f::Distance2D(&pos, &creature->position) > range)
                     outOfReach = true;
                 else

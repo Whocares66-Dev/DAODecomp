@@ -81,9 +81,7 @@ class ScopedPoolId
 
 template __declspec(noinline) void std::vector<unsigned int>::resize(size_type);
 
-template <> GraphicsStructures::Array<Math::Point4f>::~Array() throw();
 
-template <> GraphicsStructures::Array<Math::Vector4f>::~Array() throw();
 
 namespace GraphicsStructures
 {

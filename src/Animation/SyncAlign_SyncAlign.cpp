@@ -8,7 +8,6 @@
 #include "AnimModelLods.h"
 #include "GraphicsStructures/ObjectNode.h"
 
-
 __forceinline void *operator new(unsigned int, Quaternion *p)
 {
     return p;

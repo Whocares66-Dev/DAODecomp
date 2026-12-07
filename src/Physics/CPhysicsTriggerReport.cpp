@@ -6,7 +6,6 @@
 #include "CCPlaceable.h"
 #include "CClientExoApp.h"
 
-
 struct PhysicsCtrlUser
 {
     virtual void vf00();

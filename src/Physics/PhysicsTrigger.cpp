@@ -62,19 +62,19 @@ Physics::PhysicsTriggerReport::PhysicsTriggerReport()
 // FUNCTION: 0x00838DD0 Physics::TriggerEventObj::~TriggerEventObj
 
 // folded in the exe with Stub::SetDword_0x4 (0x00837BF0)
-__declspec(noinline) void Physics::PhysicsTriggerReport::SetHandler(void *h)
+void Physics::PhysicsTriggerReport::SetHandler(void *h)
 {
     handler = h;
 }
 
 // folded in the exe with Stub::SetDword_0x4 (0x00837BF0)
-__declspec(noinline) void Physics::ControllerUserSlot::SetUserObject(void *obj)
+void Physics::ControllerUserSlot::SetUserObject(void *obj)
 {
     userObject = obj;
 }
 
 // folded in the exe with Stub::GetDword_0x4 (0x00A222A0)
-__declspec(noinline) void *Physics::ControllerUserSlot::GetUserObject()
+void *Physics::ControllerUserSlot::GetUserObject()
 {
     return userObject;
 }
