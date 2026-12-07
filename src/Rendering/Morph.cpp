@@ -536,35 +536,6 @@ class ShaderParamValue
 
 } // namespace Graphics
 
-// FUNCTION: 0x004F71A0 Multithreading::SynchSafePointer<GraphicsStructures::Morph>::CopyFrom
-template <>
-void Multithreading::SynchSafePointer<GraphicsStructures::Morph>::CopyFrom(
-    const Multithreading::SynchSafePointer<GraphicsStructures::Morph> &other)
-{
-    if (this != &other)
-    {
-        target = other.target;
-        weak = other.weak;
-        if (target != 0)
-        {
-            static_cast<const GraphicsStructures::Morph *>(target)->AddHolder(this, weak);
-        }
-    }
-}
-
-// FUNCTION: 0x004FA0E0 Multithreading::SynchSafePointer<GraphicsStructures::Morph>::MakeWeak
-template <> void Multithreading::SynchSafePointer<GraphicsStructures::Morph>::MakeWeak()
-{
-    if (!weak)
-    {
-        weak = true;
-        if (target != 0)
-        {
-            target->ReleaseStrong();
-        }
-    }
-}
-
 namespace GraphicsStructures
 {
 // FUNCTION: 0x00569090

@@ -6,6 +6,7 @@
 #define _interlockedbittestandreset sdk_interlockedbittestandreset
 #define Core FrameBufferCore
 #include "Graphics/MaterialState.h"
+#include "GraphicsStructures/Morph.h"
 #include "Graphics/MaterialVertexShader.h"
 #include "Graphics/MaterialStateManager.h"
 #include "Graphics/GraphicsDriver.h"
@@ -715,6 +716,19 @@ unsigned int Graphics::MaterialState::ParseSamplerStateValue(const ECBase::ECStr
 
 // FUNCTION: 0x004FA060 std::vector<Graphics::MaterialStateEntry>::size
 template std::vector<Graphics::MaterialStateEntry>::size_type std::vector<Graphics::MaterialStateEntry>::size() const;
+
+// FUNCTION: 0x004FA0E0 Multithreading::SynchSafePointer<GraphicsStructures::Morph>::MakeWeak
+template <> void Multithreading::SynchSafePointer<GraphicsStructures::Morph>::MakeWeak()
+{
+    if (!weak)
+    {
+        weak = true;
+        if (target != 0)
+        {
+            target->ReleaseStrong();
+        }
+    }
+}
 
 // From src/Rendering/0x004FA100_Graphics_MaterialState_GetMemoryFootprint.cpp
 // FUNCTION: 0x004FA100
