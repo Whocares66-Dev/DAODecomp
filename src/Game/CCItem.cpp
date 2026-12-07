@@ -206,7 +206,7 @@ __forceinline ResRef MakeResRef(const ECBase::ECString *name)
 
 __forceinline CCItem *CreateItemFromTemplate(const ResRef &rr, const ECBase::ECString &empty)
 {
-    return CCItem::CreateFromTemplate(&rr, &empty);
+    return CCItem::CreateFromTemplate(&rr, (void *)&empty);
 }
 
 using ECBase::ECString;
@@ -1805,12 +1805,12 @@ void CCItem::RemovePropertyEffects(CCObject *creature, unsigned index)
 }
 
 // FUNCTION: 0x00757EB0
-CCItem *CCItem::CreateFromTemplate(const ResRef *resref, ECBase::ECString *tagStruct)
+CCItem *CCItem::CreateFromTemplate(const ResRef *resref, void *tagStruct)
 {
     CCItem *obj = new CCItem(-1, 0);
     if (obj->LoadTemplate(resref, false, 0))
     {
-        if (tagStruct->size() != 0)
+        if (static_cast<ECBase::ECString *>(tagStruct)->size() != 0)
         {
             int attr;
             CCModule *module = g_clientExoApp->GetModule();
@@ -1818,7 +1818,7 @@ CCItem *CCItem::CreateFromTemplate(const ResRef *resref, ECBase::ECString *tagSt
             attr = base->Get();
             CCObject *p = obj->AsObject();
             module->RemoveNamedSlot(&p->tagText, attr);
-            obj->SetTag(tagStruct);
+            obj->SetTag(static_cast<ECBase::ECString *>(tagStruct));
             attr = base->Get();
             p = obj->AsObject();
             module->SetNamedSlot(&p->tagText, attr);
@@ -1873,10 +1873,10 @@ void CCItem::BuildOnHitEvents(std::vector<CScriptEvent *> *param_1, unsigned int
 }
 
 // FUNCTION: 0x00758180
-void CCItem::QueueOnHitEvents(unsigned int * param_1, unsigned int param_2)
+void CCItem::QueueOnHitEvents(unsigned int param_1, unsigned int param_2)
 {
     ECBase::ECDynArray<CScriptEvent *> local(0);
-    BuildOnHitEvents(&local, param_1, param_2);
+    BuildOnHitEvents(&local, (unsigned int *)param_1, param_2);
     for (unsigned int i = 0; i < local.InlineSize(); ++i)
     {
         g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, CGameObject_data.Get(), CGameObject_data.Get(), 10, local[i]);

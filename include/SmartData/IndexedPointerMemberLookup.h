@@ -52,7 +52,7 @@ template <class A> class IndexedPointerMemberLookup
 {
   public:
     void *GetMemberName(A *array, unsigned int index);
-    int GetMemberId(ECBase::ECString *name); // 0x007268E0: the name text as a signed number
+    int GetMemberId(void *name); // 0x007268E0: the name text as a signed number
 
     static __forceinline void *FindMemberPolicy(A *array, unsigned int index)
     {

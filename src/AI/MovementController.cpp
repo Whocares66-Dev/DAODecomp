@@ -353,7 +353,7 @@ float MovementController::StopClipTravelLeft()
 }
 
 // FUNCTION: 0x00A63770
-void *MovementController::DirectionToTarget(Vector3 *out, MovementUpdate *input)
+void *MovementController::DirectionToTarget(void *out, MovementUpdate *input)
 {
     Math::Vector4f t;
     t.x = moveTargetPoint.x;
@@ -378,7 +378,7 @@ void *MovementController::DirectionToTarget(Vector3 *out, MovementUpdate *input)
         v = *(__m128 *)&t;
     }
     *(__m128 *)&t = _mm_sub_ps(v, *(__m128 *)&input->position);
-    Vector3::Normalized(out, (const Vector3 *)&t);
+    Vector3::Normalized((Vector3 *)out, (const Vector3 *)&t);
     return out;
 }
 

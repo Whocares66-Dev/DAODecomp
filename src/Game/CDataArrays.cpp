@@ -954,7 +954,7 @@ void CDataArrays::ReadFromSave(CResGFF *res, unsigned int * parent, Gff4::BlockR
             for (unsigned int i = 0; i < count; ++i)
             {
                 Math::Vector4f result;
-                vectors->PushBack(*vectorList.GetListElementVector3(&result.x, i));
+                vectors->PushBack(*static_cast<Math::Vector4f *>(vectorList.GetListElementVector3(&result.x, i)));
             }
         }
 
