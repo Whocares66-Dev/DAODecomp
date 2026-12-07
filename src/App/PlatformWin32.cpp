@@ -41,6 +41,9 @@ extern Eclipse::IPlatform *g_platform;
 
 extern Eclipse::SplashScreen g_splashScreen;
 
+int Input::DeviceStates::s_nextDeviceIndex;
+unsigned Input::DeviceStates::s_rawInputDeviceIndex;
+
 static __forceinline Renderer::EclipseUmbraScene *GetUmbraScene(Graphics::ISceneInstance *scene)
 {
     return scene->umbraScene;
