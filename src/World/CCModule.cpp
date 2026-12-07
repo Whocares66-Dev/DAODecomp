@@ -71,7 +71,6 @@ template <> void ECBase::ECDynArray<unsigned int>::RemoveValue(const unsigned in
 #include "Quaternion.h"
 #include "Map.h"
 #include "ECMemory/Pools.h"
-#include "dao_vc8_intrin.h"
 #include <string.h>
 #include <stdlib.h>
 #include <wchar.h>

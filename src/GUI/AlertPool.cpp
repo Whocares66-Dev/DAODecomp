@@ -51,7 +51,6 @@ static __forceinline Alert *&FindAt(ECBase::ECDynArray<Alert *> *v, unsigned int
 }
 
 #include <AlertPool.h>
-#include "dao_vc8_intrin.h"
 #include "Multithreading/ScopedLock.h"
 
 template __declspec(noinline) void std::vector<Alert *>::resize(size_type n);

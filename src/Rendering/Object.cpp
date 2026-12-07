@@ -72,7 +72,6 @@ class ObjectNodeCrust;
 #include "FacialAnimation/FacialAnimationPlayer.h"
 #include "GraphicsStructures/PhysicsNodeFunctor.h"
 #include <wchar.h>
-#include "dao_vc8_intrin.h"
 #include "Multithreading/SynchSafePointer.h"
 #include "ECBase/ECDynArrayOps.h"
 #include <string.h>

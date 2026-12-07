@@ -190,7 +190,6 @@ void __cdecl Sleep(unsigned int ms);
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
-#include "dao_vc8_intrin.h"
 #include "Graphics/MaterialStateEntry.h"
 #include <windows.h>
 #include "ECBase/ECString.h"

@@ -14,7 +14,6 @@
 // with the consolidated Graphics class and the standard library.
 #include "Graphics/MaterialStateEntry.h"
 #include "dao_vc8_intrin.h"
-#include "dao_vc8_intrin.h"
 #include <windows.h>
 #include "ECBase/ECString.h"
 #include "Math/Matrix4x4f.h"

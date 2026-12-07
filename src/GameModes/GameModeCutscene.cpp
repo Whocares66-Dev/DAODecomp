@@ -58,7 +58,6 @@ bool IsLogSuppressed();
 #include "SmartData/SmartObject.h"
 #include "SmartData/TokenManager.h"
 #include "Animation/AnimationManager.h"
-#include "dao_vc8_intrin.h"
 
 unsigned int SkipCutsceneMessage::GetType::s_guard;
 #pragma intrinsic(_ReadWriteBarrier)

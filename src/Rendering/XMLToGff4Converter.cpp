@@ -4,7 +4,6 @@
 #include "dao_vc8_intrin.h"
 #include "Multithreading/SynchSafePointer.h"
 #include "Graphics/GraphicsDriver.h"
-#include "dao_vc8_intrin.h"
 #include <limits>
 #include <istream>
 #include <new>

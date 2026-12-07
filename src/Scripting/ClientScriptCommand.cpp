@@ -469,7 +469,6 @@ template __declspec(noinline) CScriptEvent::ResourceName *ECBase::ECDynArray<CSc
 #include "ECResMan/RIMLoadTask.h"
 #include "Multithreading/ThreadManager.h"
 #include "Resource.h"
-#include "dao_vc8_intrin.h"
 
 namespace ECBase
 {
