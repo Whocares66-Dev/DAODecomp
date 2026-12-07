@@ -231,7 +231,7 @@ Renderer::ADNodeShadowCasterAffinity::ADNodeShadowCasterAffinity(int partition)
 // FUNCTION: 0x0046E6F0
 bool Renderer::ADNodeShadowCasterAffinity::Matches(Graphics::IRenderableNode *node)
 {
-    if (partitionMask & node->data.unk4)
+    if (partitionMask & node->data.partitionMask)
         return true;
     return false;
 }
@@ -248,7 +248,7 @@ ADNodeInvisibleShadowCasterAffinity::ADNodeInvisibleShadowCasterAffinity(int par
 // FUNCTION: 0x0046E750
 bool Renderer::ADNodeInvisibleShadowCasterAffinity::Matches(Graphics::IRenderableNode *node)
 {
-    if (partitionMask & node->data.unk4)
+    if (partitionMask & node->data.partitionMask)
     {
         if (node->flags & 0x10000)
             return true;

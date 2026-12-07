@@ -87,7 +87,7 @@ class IRenderableNode
     struct Head
     { // +4: the umbra partition mark's first word, cleared by
       // folded clear dword 0x0 (0x00451780)
-        unsigned unk4;
+        unsigned partitionMask;
         Head();
     } data; // +4
     unsigned unk8;
