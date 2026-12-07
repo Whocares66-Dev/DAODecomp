@@ -430,7 +430,7 @@ void Renderer::RenderCommandProcessorTask::PlayCommand(GraphicsCommandRing *ring
         break;
     }
     }
-    InterlockedDecrement((long *)&ring->pendingCommands);
+    InterlockedDecrement(&ring->pendingCommands);
 }
 
 // FUNCTION: 0x00A1F980
