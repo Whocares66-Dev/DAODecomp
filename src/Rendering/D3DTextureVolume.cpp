@@ -480,7 +480,7 @@ void D3DDriver::D3DTexture2D::CollectResourceFootprint(Graphics::MemoryFootprint
     int bytes;
     int unused;
     GetMemoryFootprint(&unused, &bytes);
-    tally->Add(deviceTexture, bytes);
+    tally->Add(reinterpret_cast<unsigned int>(deviceTexture), bytes);
 }
 
 // From
@@ -491,7 +491,7 @@ void D3DDriver::D3DTextureCubeMap::CollectResourceFootprint(Graphics::MemoryFoot
     int a;
     int b;
     GetMemoryFootprint(&a, &b);
-    tally->Add(deviceTexture, b);
+    tally->Add(reinterpret_cast<unsigned int>(deviceTexture), b);
 }
 
 // From
@@ -502,7 +502,7 @@ void D3DDriver::D3DTextureVolume::CollectResourceFootprint(Graphics::MemoryFootp
     int lo;
     int hi;
     GetMemoryFootprint(&hi, &lo);
-    tally->Add(d3dTexture, lo);
+    tally->Add(reinterpret_cast<unsigned int>(d3dTexture), lo);
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)

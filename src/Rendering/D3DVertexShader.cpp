@@ -289,7 +289,7 @@ void D3DDriver::D3DVertexShader::GetMemoryFootprint(Graphics::MemoryFootprintTal
     {
         unsigned int local = 0;
         shader->GetFunction(0, &local);
-        tally->Add(shader, local);
+        tally->Add(reinterpret_cast<unsigned int>(shader), local);
     }
 }
 

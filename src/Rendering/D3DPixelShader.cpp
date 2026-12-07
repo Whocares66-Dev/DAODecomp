@@ -113,6 +113,11 @@ static __forceinline D3DDriver::ShaderConstantTable *ParameterTable(
     return reinterpret_cast<D3DDriver::ShaderConstantTable *>(&params);
 }
 
+static __forceinline unsigned int PtrToUInt(const void *p)
+{
+    return reinterpret_cast<unsigned int>(p);
+}
+
 // From src/Rendering/0x008713D0_D3DDriver_D3DPixelShader_OnDeviceLost.cpp
 // FUNCTION: 0x008713D0
 void D3DDriver::D3DPixelShader::OnDeviceLost(int unused)
@@ -315,7 +320,7 @@ void Graphics::Shader::GetMemoryFootprint(MemoryFootprintTally *tally)
     {
         unsigned int local = 0;
         self->d3dResource->GetFunction(0, &local);
-        tally->Add(self->d3dResource, local);
+        tally->Add(PtrToUInt(self->d3dResource), local);
     }
 }
 
@@ -476,7 +481,7 @@ void D3DDriver::D3DPixelShader::GetMemoryFootprint(Graphics::MemoryFootprintTall
     {
         unsigned int local = 0;
         d3dResource->GetFunction(0, &local);
-        tally->Add(d3dResource, local);
+        tally->Add(PtrToUInt(d3dResource), local);
     }
 }
 
