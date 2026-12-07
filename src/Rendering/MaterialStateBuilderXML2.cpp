@@ -164,7 +164,7 @@ Graphics::MaterialStateBuilderXML2::MaterialStateBuilderXML2(XMLParser2::IXMLPar
 {
     unkB0 = -1;
     XMLParser2::IXMLParser *src = parser;
-    xmlParser = (void *)src->GetExpatParser();
+    xmlParser = src->GetExpatParser();
     unkB8 = 0;
     XML_ParserReset(xmlParser, 0);
     XML_SetUserData(xmlParser, this);

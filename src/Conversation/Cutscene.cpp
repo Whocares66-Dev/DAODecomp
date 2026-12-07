@@ -4475,7 +4475,7 @@ void EC::Cutscene::Actor::UpdatePose(float t)
             int index = tree.Get()->FindEntryIndex(transitionClip.c_str());
             if (index != -1)
             {
-                transitionLength = GetClipLength(static_cast<const wchar_t *>(tree.Get()->GetNodeClipName(index)));
+                transitionLength = GetClipLength(tree.Get()->GetNodeClipName(index));
             }
         }
         if (transitionLength == 0.0f)
@@ -5882,7 +5882,7 @@ EC::Cutscene::Actor::ActionPlayAnimation::ActionPlayAnimation(Gff4::StructReader
     {
         int node = tree.Get()->FindEntryIndex(name28.c_str());
         if (node != -1)
-            name44.Assign(static_cast<const wchar_t *>(tree.Get()->GetNodeClipName(node)));
+            name44.Assign(tree.Get()->GetNodeClipName(node));
     }
     isOverrideOrAdditive = (Animation::AnimationManager::Get()->IsOverride(name44) ||
                             Animation::AnimationManager::Get()->IsAdditive(name44))

@@ -719,12 +719,12 @@ Physics::ISimulatableNode *GraphicsStructures::ObjectNode::FindSimulatableNodeBy
 }
 
 // FUNCTION: 0x0055E900
-void GraphicsStructures::ObjectNode::SetRoom(CRoom *room)
+void GraphicsStructures::ObjectNode::SetRoom(void *room)
 {
     int id = -1;
     if (room != 0)
     {
-        id = room->roomId;
+        id = ((IRoomLayout *)room)->roomId;
     }
     roomId = id;
     ObjectNode **begin;

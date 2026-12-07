@@ -39,7 +39,7 @@ class ObjectNodeLight : public ObjectNode, public ILight
                                     int *b) = 0; // IMemoryFootprint slot 1 (_purecall on abstract base)
     virtual int GetKind();
     virtual void *GetExportValue(int id, unsigned char *type); // 0x0053C860
-    virtual void SetRoom(CRoom *room);                          // 0x0053D150
+    virtual void SetRoom(void *room);                          // 0x0053D150
     virtual void Score(const Math::Vector4f *center, float size, int room,
                        int otherRoom) = 0; // slot 33
     virtual void RefreshBrightness();      // slot 34

@@ -9,6 +9,6 @@ class IXMLParser
     {
     }
     virtual bool Parse() = 0;
-    virtual int GetExpatParser() = 0;
+    virtual void *GetExpatParser() = 0;
 };
 } // namespace XMLParser2

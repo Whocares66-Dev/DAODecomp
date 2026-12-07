@@ -81,7 +81,7 @@ void Physics::DebugLineBatch::GrowBuffer(unsigned int count)
     if (count > usedLines)
     {
         unsigned int bytes = (unsigned int)((float)(vertexStride * count * 2) * 1.4140000343322754);
-        char *dst = static_cast<char *>(::operator new(bytes));
+        void *dst = ::operator new(bytes);
         if (usedLines > 0)
             memcpy(dst, cpuBuffer, vertexStride * usedLines * 2);
         ::operator delete(cpuBuffer);
@@ -111,7 +111,7 @@ Physics::DebugLineBatch::DebugLineBatch(Graphics::GraphicsDriver *driver) : mute
     FillVertexElements(elems);
     vertexStride = GraphicsStructures::GetVertexStride(elems);
     bufferBytes = vertexStride * 5000;
-    cpuBuffer = static_cast<char *>(::operator new(bufferBytes));
+    cpuBuffer = ::operator new(bufferBytes);
     vertexBuffer = driver->CreateVertexStream(0, bufferBytes, 3, 1, false, false);
     ECBase::ECDynArray<Renderer::VertexStreamEntry> vec(0);
     ((Renderer::VertexStreamList *)this)->AddStream((unsigned int)vertexBuffer, vertexStride, &vec);
@@ -155,7 +155,7 @@ void Physics::DebugLineBatch::AddLines(unsigned int lineCount, Vector3f *vertice
         }
         const Vector3f *verts = vertices;
         const unsigned int *cols = colours;
-        unsigned int *out = (unsigned int *)(cpuBuffer + usedLines * vertexStride * 2);
+        unsigned int *out = (unsigned int *)((char *)cpuBuffer + usedLines * vertexStride * 2);
         for (unsigned int i = 0; i < lineCount * 2; ++i)
         {
             memcpy(out, verts, 3 * sizeof(float));

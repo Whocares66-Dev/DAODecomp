@@ -486,7 +486,7 @@ void __cdecl Renderer::FBEffectBuilderXML2::StartElementHandler(void *userData, 
 Renderer::FBEffectBuilderXML2::FBEffectBuilderXML2(XMLParser2::IXMLParser *parser, std::vector<FrameBufferEffect *> *out) : items(0)
 {
     counter = 0;
-    expat = reinterpret_cast<void *>(parser->GetExpatParser());
+    expat = parser->GetExpatParser();
     outVec = out;
     parseState = 0;
     effect = 0;

@@ -10,10 +10,10 @@ class XMLParser : public IXMLParser
     XMLParser(void *buffer, unsigned int length);
     virtual ~XMLParser();
     virtual bool Parse();
-    virtual int GetExpatParser();
+    virtual void *GetExpatParser();
     union {
         ExpatParser *expat;
-        int *unk4;
+        void **unk4;
     };
     void *buffer;
     unsigned int length;

@@ -314,7 +314,7 @@ void Renderer::SQProgramBuilderXML2::EndElement(unsigned short *name)
 // src/Rendering/0x00472AF0_Renderer_SQProgramBuilderXML2_SQProgramBuilderXML2.cpp
 // FUNCTION: 0x00472AF0
 Renderer::SQProgramBuilderXML2::SQProgramBuilderXML2(XMLParser2::IXMLParser *parser, void *program)
-    : xmlParser((void *)parser->GetExpatParser()),
+    : xmlParser(parser->GetExpatParser()),
       program((SubmissionQueueProgram *)program), items(0), text()
 {
     XML_ParserReset(xmlParser, 0);

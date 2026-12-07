@@ -85,7 +85,7 @@ bool XMLParser2::ExpatParser::Parse(void *buffer, int length)
 
 // From src/Resources/0x00851610_XMLParser2_IXMLParser_GetExpatParser.cpp
 // FUNCTION: 0x00851610
-int XMLParser2::XMLParser::GetExpatParser()
+void *XMLParser2::XMLParser::GetExpatParser()
 {
     return unk4[0];
 }

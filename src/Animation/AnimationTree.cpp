@@ -216,19 +216,19 @@ void *Animation::AnimationTree::GetNodeName(unsigned int index)
     {
         return 0;
     }
-    return nameBase + 4 + value;
+    return reinterpret_cast<wchar_t *>(nameBase + 4 + value);
 }
 
 // From src/Animation/0x00811FA0_Animation_AnimationTree_GetNodeClipName.cpp
 // FUNCTION: 0x00811FA0
-void *Animation::AnimationTree::GetNodeClipName(unsigned int index)
+wchar_t *Animation::AnimationTree::GetNodeClipName(unsigned int index)
 {
     int value = ((int *)nodes)[index * 7 + 1];
     if (value == -1)
     {
         return 0;
     }
-    return nameBase + 4 + value;
+    return reinterpret_cast<wchar_t *>(nameBase + 4 + value);
 }
 
 // From src/Animation/0x00812030_Animation_AnimationTree_GetMemoryFootprint.cpp
@@ -264,7 +264,7 @@ bool Animation::AnimationTree::GetClipNames(ECBase::ECDynArray<unsigned int> *ou
     {
         do
         {
-            void *name = GetNodeClipName(index);
+            wchar_t *name = GetNodeClipName(index);
             if (name != 0)
             {
                 outVector->push_back(*(unsigned int *)&name);
@@ -290,7 +290,7 @@ unsigned char Animation::AnimationTree::GetNodesWithClips(ECBase::ECDynArray<uns
     {
         do
         {
-            void *clip = GetNodeClipName(i);
+            wchar_t *clip = GetNodeClipName(i);
             if (clip != 0)
             {
                 unsigned int name = (unsigned int)GetNodeName(i);
@@ -406,7 +406,7 @@ void Animation::AnimationTree::Load(Gff4::StructReader *gff)
         do
         {
             nodeIndex[(const wchar_t *)GetNodeName(i)] = i;
-            const wchar_t *clip = (const wchar_t *)GetNodeClipName(i);
+            const wchar_t *clip = GetNodeClipName(i);
             if (clip != 0)
             {
                 AssignAnimation(clips + i, mgr->GetAnimation(clip));

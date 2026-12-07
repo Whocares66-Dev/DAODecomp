@@ -24,7 +24,7 @@ XMLParser2::XMLBuilderBase::XMLBuilderBase(IXMLParser *source)
 {
     if (source != 0)
     {
-        parser = (void *)source->GetExpatParser();
+        parser = source->GetExpatParser();
         XML_ParserReset(parser, 0);
         XML_SetUserData(parser, this);
         XML_SetElementHandler(parser, StartElementCallback, EndElementCallback);

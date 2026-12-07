@@ -2003,7 +2003,7 @@ bool GUI::CharGenMorphConfig::Load(const ECBase::ECString &resourceName)
     if (res.resource != 0)
     {
         XMLParser2::IXMLParser *parser = XMLParser2::CreateXMLParser(res.Data(), res.Size());
-        void *expat = reinterpret_cast<void *>(parser->GetExpatParser());
+        void *expat = parser->GetExpatParser();
         CharGenMorphUserData data;
         data.parser = expat;
         data.config = this;
