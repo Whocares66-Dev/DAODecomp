@@ -72,14 +72,14 @@ Gff4::StructReader Gff4::StructReader::ReadStructById(unsigned int id)
 
 // VC8 uses these bodies when assigning registers and stack slots in ReadMeshChunk.
 // FUNCTION: 0x0057E6E0
-void *Gff4::StructReader::ReadFloatVector4(void *out, void *field, float *defaultValue)
+void *Gff4::StructReader::ReadFloatVector4(void *out, Field *field, float *defaultValue)
 {
     if (field != 0)
     {
         ImageView buf;
         ImageHeader *image = GetQword_0x0(&buf)->data;
         char *data = reinterpret_cast<char *>(image) + image->dataBase;
-        int offset = static_cast<Field *>(field)->offset + static_cast<int>(dataPtr - data);
+        int offset = field->offset + static_cast<int>(dataPtr - data);
         CopyFloatVector4At(out, data, offset);
         return out;
     }
@@ -98,7 +98,7 @@ inline __declspec(noinline) void *Gff4::StructReader::GetListReaderById(void *ou
 {
     Gff4::TemplateView buf;
     Field *f = GetTemplateView(&buf)->FindFieldById(id);
-    MakeListReader(out, f);
+    MakeListReader(static_cast<ListPointer *>(out), f);
     return out;
 }
 
@@ -118,7 +118,7 @@ void *Gff4::StructReader::ReadFloatVector4ById(void *out, unsigned int id, float
 
 // Unannotated COMDAT body (owned by src/Resources/StructReaderDword.cpp at 0x004E4300)
 // so VC8 keeps ReadMeshChunk's exact frame size (1753 B) and 0 ref problems.
-inline __declspec(noinline) unsigned Gff4::StructReader::ReadDword(void *field, unsigned *value)
+inline __declspec(noinline) unsigned Gff4::StructReader::ReadDword(Field *field, unsigned *value)
 {
     if (field)
     {
@@ -126,7 +126,7 @@ inline __declspec(noinline) unsigned Gff4::StructReader::ReadDword(void *field, 
         StructReader *s = this;
         ImageHeader *image = s->GetQword_0x0(&buf)->data;
         char *data = reinterpret_cast<char *>(image) + image->dataBase;
-        return ReadDwordAt(data, static_cast<Field *>(field)->offset + static_cast<unsigned int>(dataPtr - data));
+        return ReadDwordAt(data, field->offset + static_cast<unsigned int>(dataPtr - data));
     }
     return *value;
 }

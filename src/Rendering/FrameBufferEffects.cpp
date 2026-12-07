@@ -562,14 +562,14 @@ bool Renderer::IsFBEffectFileLoaded(ECBase::ECString *name)
 // FUNCTION: 0x00456320 Math::PointUA4f::GetOrigin
 
 // FUNCTION: 0x00456370
-inline __declspec(noinline) void *Gff4::StructReader::ReadStringPtr(void *field, void *defaultValue)
+inline __declspec(noinline) void *Gff4::StructReader::ReadStringPtr(Field *field, void *defaultValue)
 {
     if (field != 0)
     {
         Gff4::ImageView buf;
         ImageHeader *header = GetQword_0x0(&buf)->data;
         char *base = (char *)header + header->dataBase;
-        return Gff4::ReadStringPtrAt(base, (int)(dataPtr + ((int *)field)[2] - base));
+        return Gff4::ReadStringPtrAt(base, (int)(dataPtr + field->offset - base));
     }
     return *(void **)defaultValue;
 }
@@ -633,30 +633,28 @@ void *Gff4::StructReader::ReadStringById(unsigned int id, void *defaultString)
 }
 
 // FUNCTION: 0x00456990
-inline void *Gff4::StructReader::ReadList(void *field, void *valueRef)
+inline Gff4::ListReader *Gff4::StructReader::ReadList(ListReader *out, Field *field)
 {
-    if (valueRef != 0)
+    if (field != 0)
     {
-        int idx = *(int *)(dataPtr + ((ValueRef *)valueRef)->offset);
+        int idx = *(int *)(dataPtr + field->offset);
         if (idx != -1)
         {
-            unsigned int count = (unsigned short)((ValueRef *)valueRef)->imageSize;
+            unsigned int count = (unsigned short)field->typeWord;
             unsigned int *img = (unsigned int *)(unsigned int)image;
             unsigned int size = imageSize;
-            ListReader *lr = (ListReader *)field;
-            lr->listAddress = (int)img + idx + ((ImageHeader *)img)->dataBase;
-            lr->elementType = count;
-            lr->imageAddress = (unsigned int)img;
-            lr->imageSize = size;
-            return field;
+            out->listAddress = (int)img + idx + ((ImageHeader *)img)->dataBase;
+            out->elementType = count;
+            out->imageAddress = (unsigned int)img;
+            out->imageSize = size;
+            return out;
         }
     }
-    ListReader *lr = (ListReader *)field;
-    lr->listAddress = 0;
-    lr->imageAddress = 0;
-    lr->imageSize = 0;
-    lr->elementType = -1;
-    return field;
+    out->listAddress = 0;
+    out->imageAddress = 0;
+    out->imageSize = 0;
+    out->elementType = -1;
+    return out;
 }
 
 // FUNCTION: 0x004569F0
@@ -680,7 +678,7 @@ void *Gff4::StructReader::ReadListById(void *out, unsigned int fieldId)
 {
     Gff4::TemplateView buf;
     Field *f = GetTemplateView(&buf)->FindFieldById(fieldId);
-    ReadList(out, f);
+    ReadList(static_cast<ListReader *>(out), f);
     return out;
 }
 

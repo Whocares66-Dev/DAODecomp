@@ -236,7 +236,7 @@ inline __declspec(noinline) float *CopyFloatVector3(float *__restrict dst, const
 
 // From src/Resources/0x00587F20_Gff4_StructReader_ReadFloatVector3.cpp
 // FUNCTION: 0x00587F20
-inline __declspec(noinline) void *Gff4::StructReader::ReadFloatVector3(void *outVector3, const void *valueRef,
+inline __declspec(noinline) void *Gff4::StructReader::ReadFloatVector3(void *outVector3, const Field *valueRef,
                                                                        const float *defaultValue)
 {
     if (valueRef != 0)
@@ -244,8 +244,7 @@ inline __declspec(noinline) void *Gff4::StructReader::ReadFloatVector3(void *out
         Gff4::ImageView local;
         Gff4::ImageHeader *header = GetQword_0x0(&local)->data;
         int base = (int)header + header->dataBase;
-        int *ref = (int *)valueRef;
-        int offset = (int)dataPtr + ref[2] - base;
+        int offset = (int)dataPtr + valueRef->offset - base;
         CopyFloatVector3((float *)outVector3, (const void *)base, offset);
         return outVector3;
     }
@@ -257,7 +256,7 @@ inline __declspec(noinline) void *Gff4::StructReader::ReadFloatVector3(void *out
 
 // Kept: the exe's shape is plain definitions, but src/World/CRoom.cpp still defines inline COMDAT copies of the same
 // signatures, so strong definitions would be duplicate symbols.
-void dao_emit_MorphPartXMLBuilder_comdats(Gff4::StructReader *r, void *out, const void *vref, const float *def)
+void dao_emit_MorphPartXMLBuilder_comdats(Gff4::StructReader *r, void *out, const Gff4::Field *vref, const float *def)
 {
     r->ReadFloatVector3(out, vref, def);
 }
@@ -523,14 +522,14 @@ GraphicsStructures::TransformBuilder::~TransformBuilder()
 }
 
 // Keep the standalone getter visible so VC8 can reuse the fallback slot between fields.
-inline __declspec(noinline) void *Gff4::StructReader::ReadStringPtr(void *field, void *fallback)
+inline __declspec(noinline) void *Gff4::StructReader::ReadStringPtr(Field *field, void *fallback)
 {
     if (field)
     {
         Gff4::ImageView imageWords;
         Gff4::ImageHeader *header = GetQword_0x0(&imageWords)->data;
         char *base = reinterpret_cast<char *>(header) + header->dataBase;
-        return Gff4::ReadStringPtrAt(base, (dataPtr + static_cast<Gff4::Field *>(field)->offset) - base);
+        return Gff4::ReadStringPtrAt(base, (dataPtr + field->offset) - base);
     }
     return *static_cast<void **>(fallback);
 }
