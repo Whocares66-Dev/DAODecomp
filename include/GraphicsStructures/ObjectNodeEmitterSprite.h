@@ -44,7 +44,7 @@ template <class T> class ObjectNodeEmitterSprite : public ObjectNodeEmitter
     virtual unsigned GetParticleCount();                         // 0x00550300
     virtual void UpdateParticles(void *updateContext, float dt); // 0x005528E0
     virtual void Clear();                                        // 0x00552A90
-    virtual bool CreateDrawBatch(void *vertexDeclaration);       // 0x00553E50
+    virtual bool CreateDrawBatch(VertexElement *vertexDeclaration);       // 0x00553E50
     virtual void Fill();                                         // 0x00550260
     virtual void FillQuadsStandardVertex();                      // 0x00550860
     virtual void FillQuadsTangentVertex();                       // 0x00550D80

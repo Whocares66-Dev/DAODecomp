@@ -23,6 +23,7 @@
 #include "Quaternion.h"
 #include "Math/Matrix4x4f.h"
 #include "ECBase/ECDynArray.h"
+#include "Renderer/VertexStreamList.h"
 #include <stdlib.h>
 
 Messages::ClassInfo GUI::GUIMap::s_classInfo = {-1, 0};
@@ -30,13 +31,19 @@ Messages::ClassInfo GUI::GUIMap::s_classInfo = {-1, 0};
 
 namespace Renderer
 {
-void __cdecl SetRenderTarget(void *view, unsigned int slot); // 0x00455DA0
+void __cdecl SetRenderTarget(Graphics::RenderTarget *view, unsigned int slot); // 0x00455DA0
 
 void __cdecl BindMainRenderTarget(unsigned char flag); // 0x00456000
 } // namespace Renderer
 
 namespace
 {
+// a render-target texture keeps its Graphics::RenderTarget as the native texture
+inline Graphics::RenderTarget *MaskRenderTarget(Graphics::TextureInternal *texture)
+{
+    return static_cast<Graphics::RenderTarget *>(texture->GetNativeTexture());
+}
+
 void RegisterMember(SmartData::IAttribute *attributes, const ECBase::ECString &name, void *member)
 {
     const unsigned int key = Crc32Wide(name.c_str(), name.size());
@@ -75,7 +82,7 @@ void GUI::GUIMap::BeginMaskRender(bool clear)
     if (!maskActive)
     {
         maskActive = true;
-        void *view = holder.Get()->GetNativeTexture()->GetNativeTexture();
+        Graphics::RenderTarget *view = MaskRenderTarget(holder.Get()->GetNativeTexture());
         Graphics::GraphicsDriver *driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
         Renderer::SetRenderTarget(view, 0);
         if (clear)
@@ -94,7 +101,7 @@ void GUI::GUIMap::EndMaskRender()
     {
         maskActive = false;
         Graphics::GraphicsDriver *driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
-        static_cast<Graphics::RenderTarget *>(holder.Get()->GetNativeTexture()->GetNativeTexture())->MarkUnbound();
+        MaskRenderTarget(holder.Get()->GetNativeTexture())->MarkUnbound();
         Renderer::BindMainRenderTarget(1);
         driver->SetRenderState(0x21, 0x2e);
     }
@@ -210,7 +217,7 @@ void GUI::GUIMap::CreateMaskResources()
 {
     Graphics::GraphicsDriver *driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
     maskViewport = driver->CreateViewport();
-    static_cast<D3DDriver::D3DViewport *>(maskViewport)->Set(0, 0, 256, 256, 0.0f, 1.0f);
+    maskViewport->Set(0, 0, 256, 256, 0.0f, 1.0f);
     visibilityBrushMaterial =
         static_cast<Graphics::MaterialObjectInstance *>(Graphics::MaterialObjectManager::Get()->CreateInstance(
             (void *)&static_cast<const ECBase::ECString &>(L"mapvisbrush")));
@@ -267,12 +274,12 @@ void GUI::GUIMap::CreateMaskResources()
     vertices[3].v = 1.0f;
     brushVertexStream = driver->CreateVertexStream(vertices, sizeof(vertices), 2, 1, 0, 0);
 
-    ECBase::ECDynArray<D3DDriver::VertexStreamBinding> streams(0);
-    D3DDriver::VertexStreamBinding binding;
-    binding.offset = 0;
+    ECBase::ECDynArray<Renderer::VertexStreamEntry> streams(0);
+    Renderer::VertexStreamEntry binding;
+    binding.byteOffset = 0;
     binding.number = 0;
     binding.stride = sizeof(MaskVertex);
-    binding.stream = static_cast<D3DDriver::D3DVertexStreamDriver *>(brushVertexStream);
+    binding.stream = brushVertexStream;
     streams.push_back(binding);
     brushBatch = driver->CreateBatch(&streams, 4, 1, 0, elems, 0);
 }

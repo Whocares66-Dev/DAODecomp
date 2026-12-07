@@ -5,7 +5,7 @@
 
 namespace Graphics
 {
-class VertexParams; // the driver's vertex shader object (GraphicsDriver slot 35
+class VertexShader; // the driver's vertex shader object (GraphicsDriver slot 35
                     // creates it, slot 36 destroys it)
 
 // 0x74 bytes (MaterialShaderManager's loader allocates 0x74): MaterialShader,
@@ -21,8 +21,8 @@ class MaterialVertexShader : public MaterialShader, public Multithreading::Synch
     virtual bool IsValid();                                  // 0x004FCCA0 (one body with the pixel shader's)
     virtual bool Create(Resources resource);                 // 0x004FD030
     void ApplyParameters(void *visitor);                     // 0x004FD0F0
-    VertexParams *GetDeviceShader();                         // 0x00A53690 (out of line, folded getter of +0x34)
-    VertexParams *deviceShader;                              // +0x34
+    VertexShader *GetDeviceShader();                         // 0x00A53690 (out of line, folded getter of +0x34)
+    VertexShader *deviceShader;                              // +0x34
     unsigned int byteSize;                                   // +0x38
 };
 } // namespace Graphics

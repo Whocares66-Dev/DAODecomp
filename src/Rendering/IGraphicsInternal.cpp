@@ -37,6 +37,8 @@ bool IsLogSuppressed();
 
 #include "GraphicsStructures/VertexElement.h"
 #include "Renderer/VertexStreamList.h"
+#include "D3DDriver/D3DVertexStreamDriver.h"
+#include "D3DDriver/D3DIndexStreamDriver.h"
 #include "ResourceHandle.h"
 #include "SmartData/Attribute.h"
 #include "TexManager/TextureManager.h"
@@ -1000,9 +1002,9 @@ static __forceinline int PtrAsInt(const void *p)
 }
 
 // FUNCTION: 0x00527E90
-void Eclipse::IGraphicsInternal::PresentRect(void *a, void *b, void *c, void *d, void *e)
+void Eclipse::IGraphicsInternal::PresentRect(void *a, void *b, void *c, void *d, HWND__ *e)
 {
-    renderer->PresentSurfaceRect(PtrAsInt(a), PtrAsInt(b), PtrAsInt(c), PtrAsInt(d), PtrAsInt(e));
+    renderer->PresentSurfaceRect(PtrAsInt(a), PtrAsInt(b), PtrAsInt(c), PtrAsInt(d), e);
 }
 
 // FUNCTION: 0x00527EA0

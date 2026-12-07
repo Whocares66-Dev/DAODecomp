@@ -17,6 +17,7 @@
 #include "GraphicsStructures/MeshChunk.h"
 #include "GraphicsStructures/ObjectNodeMeshBlueprint.h"
 #include "D3DDriver/D3DIndexStreamDriver.h"
+#include "Renderer/VertexStreamList.h"
 #include "GraphicsStructures/LoadMorph.h"
 #include "Gff4/FlatFile.h"
 
@@ -392,12 +393,12 @@ Graphics::Batch *__cdecl CreateSphereDeviceMesh(const Math::Vector4f *centre, fl
     elems[0].usageIndex = 0;
     Graphics::RenderStream *vb = g_primitiveGraphicsDriver->CreateVertexStream(vbData, vbCount * 12, 2, 1, 0, 0);
     g_primitiveSphereVertexBuffer = vb;
-    D3DDriver::VertexStreamBinding ref;
-    ref.offset = 0;
+    Renderer::VertexStreamEntry ref;
+    ref.byteOffset = 0;
     ref.number = 0;
     ref.stride = 12;
-    ref.stream = static_cast<D3DDriver::D3DVertexStreamDriver *>(vb);
-    ECBase::ECDynArray<D3DDriver::VertexStreamBinding> vbs(0);
+    ref.stream = vb;
+    ECBase::ECDynArray<Renderer::VertexStreamEntry> vbs(0);
     vbs.push_back(ref);
     g_primitiveSphereIndexBuffer = g_primitiveGraphicsDriver->CreateIndexStream(indices, icount * 2, 2, 0);
     Graphics::Batch *mesh = g_primitiveGraphicsDriver->CreateIndexedBatch(g_primitiveSphereIndexBuffer, &vbs, icount, 0,
@@ -455,12 +456,12 @@ Graphics::Batch *__cdecl CreateBoxDeviceMesh(void *corner0, void *corner1)
     decl[1].stream = -1;
     Graphics::RenderStream *vb = g_primitiveGraphicsDriver->CreateVertexStream(s_corners, 0x60, 2, 1, 0, 0);
     g_primitiveBoxVertexBuffer = vb;
-    D3DDriver::VertexStreamBinding src;
-    src.offset = 0;
+    Renderer::VertexStreamEntry src;
+    src.byteOffset = 0;
     src.number = 0;
     src.stride = 0xc;
-    src.stream = static_cast<D3DDriver::D3DVertexStreamDriver *>(vb);
-    ECBase::ECDynArray<D3DDriver::VertexStreamBinding> streams(0);
+    src.stream = vb;
+    ECBase::ECDynArray<Renderer::VertexStreamEntry> streams(0);
     streams.push_back(src);
     Graphics::RenderStream *ib = g_primitiveGraphicsDriver->CreateIndexStream(s_deviceBoxIndices, 0x48, 2, 0);
     g_primitiveBoxIndexBuffer = ib;

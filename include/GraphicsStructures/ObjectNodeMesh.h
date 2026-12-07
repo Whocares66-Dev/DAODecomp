@@ -87,8 +87,8 @@ class ObjectNodeMesh : public ObjectNode, public Graphics::IRenderableNode, publ
     virtual unsigned char GetByte1CA();                           // slot 36, 0x0055B470
     static void *Construct(void *where, void *owner,
                            void *blueprint); // 0x0057CB20
-    void *MergeVertexDeclarations(VertexElement *declA,
-                                  VertexElement *declB);       // 0x0055A7C0
+    VertexElement *MergeVertexDeclarations(VertexElement *declA,
+                                           VertexElement *declB); // 0x0055A7C0
     void CreateMaterialInstance(const ECBase::ECString *name); // 0x0055A050
     void ApplyTextureVariant();                                // 0x0055AB10 (no arguments, plain ret;
                                                                // Object::SetTextureVariant 0x005459E0 calls it

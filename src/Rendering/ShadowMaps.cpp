@@ -1415,14 +1415,14 @@ void Renderer::ShadowMaps::CreateBlurFilters()
                     h->AddInstruction(new FBIAssignFloat32(
                         h, L"fWindowWidth",
                         static_cast<float>(static_cast<unsigned int>(s_partitionDescriptions[i].mapSize))));
-                    h->AddInstruction(new FBIBindTarget((RenderTarget *)s_temporaryTarget, 0, 0));
+                    h->AddInstruction(new FBIBindTarget(s_temporaryTarget, 0, 0));
                     h->AddInstruction(new FBIRunSemantic(h, h->FindSemantic(L"HBlurShadow"), s_temporaryTarget));
                     v->SetTextureParameter(EffectName(L"Decal0"), &s_temporaryTarget->textureHandle);
                     v->AddInstruction(s_partitions[i].verticalBlurWidth);
                     v->AddInstruction(new FBIAssignFloat32(
                         v, L"fWindowHeight",
                         static_cast<float>(static_cast<unsigned int>(s_partitionDescriptions[i].mapSize))));
-                    v->AddInstruction(new FBIBindTarget((RenderTarget *)s_partitions[i].shadowTarget, 0, 0));
+                    v->AddInstruction(new FBIBindTarget(s_partitions[i].shadowTarget, 0, 0));
                     v->AddInstruction(
                         new FBIRunSemantic(v, v->FindSemantic(L"VBlurShadow"), s_partitions[i].shadowTarget));
                     s_partitions[i].blurStage->AddFilter(h);
@@ -1658,7 +1658,7 @@ void CreateTargets()
                     const_cast<ECBase::ECString *>(&static_cast<const ECBase::ECString &>(L"Binding filter")),
                     &g_emptyString);
                 s_partitions[i].shadowTarget = resource;
-                FBIBindTarget *bind = new FBIBindTarget(reinterpret_cast<RenderTarget *>(resource), 0, 0);
+                FBIBindTarget *bind = new FBIBindTarget(resource, 0, 0);
                 s_partitions[i].clearFilter->AddInstruction(bind);
                 resource->SetAutoClear(&Math::PointUA4f::GetOne().x);
                 resource->clearFlags = 3;

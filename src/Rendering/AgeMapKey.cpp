@@ -69,6 +69,9 @@ template <> Math::Vector4f &Array<Math::Vector4f>::operator[](unsigned int index
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "Math/PointUA4f.h"
 #include "ECBase/ECDynArrayOps.h"
+#include "D3DDriver/D3DVertexStreamDriver.h"
+#include "D3DDriver/D3DIndexStreamDriver.h"
+#include "Renderer/VertexStreamList.h"
 
 // FUNCTION: 0x00ACF710 `dynamic initializer for 'GraphicsStructures::ObjectNodeEmitter::s_infinity''
 float GraphicsStructures::ObjectNodeEmitter::s_infinity = std::numeric_limits<float>::infinity();
@@ -156,15 +159,6 @@ extern unsigned int ParticleRandomSeedSpread;
 }
 
 extern unsigned g_randomState;
-
-namespace Renderer
-{
-struct VertexStream
-{
-    unsigned int index, offset, baseVertex, stride;
-};
-
-} // namespace Renderer
 
 namespace D3DDriver
 {
@@ -1110,12 +1104,12 @@ GraphicsStructures::SplatObject::SplatObject(int unused, unsigned int w, unsigne
     materialInstance = mgr->CreateInstance((void *)unused);
     vertexPool =
         new SplatObjectVertexPool((unsigned int &)w, (unsigned int &)h, (unsigned int &)d);
-    Renderer::VertexStream stride;
-    stride.index = vertexPool->vertexBuffer;
-    stride.offset = 0;
-    stride.baseVertex = 0;
+    Renderer::VertexStreamEntry stride;
+    stride.stream = vertexPool->vertexBuffer;
+    stride.number = 0;
+    stride.byteOffset = 0;
     stride.stride = 32;
-    ECBase::ECDynArray<Renderer::VertexStream> verts(0);
+    ECBase::ECDynArray<Renderer::VertexStreamEntry> verts(0);
     verts.push_back(stride);
     VertexElement elems[4];
     elems[0].stream = 0;
@@ -1137,7 +1131,7 @@ GraphicsStructures::SplatObject::SplatObject(int unused, unsigned int w, unsigne
     elems[2].offset = elems[1].offset + D3DDriver::VertexElementSizeOf(elems[1].type);
     elems[3].stream = -1;
     Graphics::GraphicsDriver *driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
-    void *indices = reinterpret_cast<void *>(vertexPool->indexBuffer);
+    Graphics::IndexRenderStream *indices = vertexPool->indexBuffer;
     drawBatch =
         driver->CreateIndexedBatch(indices, &verts, (w - 1) * (h - 1) * d * 6, 0, 0, 0, 0, elems, w * h * d, 0, 1);
 }

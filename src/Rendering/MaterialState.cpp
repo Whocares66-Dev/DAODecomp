@@ -6,6 +6,8 @@
 #include "Graphics/MaterialState.h"
 #include "GraphicsStructures/Morph.h"
 #include "Graphics/MaterialVertexShader.h"
+#include "Graphics/MaterialPixelShader.h"
+#include "D3DDriver/D3DPixelShader.h"
 #include "Graphics/MaterialStateManager.h"
 #include "Graphics/GraphicsDriver.h"
 #include "G2DA.h"
@@ -818,9 +820,9 @@ void Graphics::MaterialState::AddDeviceStatePair(void *pair)
 void Graphics::MaterialState::CreateDeviceStates(void *material)
 {
     driver = GetCurrentDriver();
-    Multithreading::SynchSafePointer<MaterialVertexShader> &shaderRef =
-        *static_cast<Multithreading::SynchSafePointer<MaterialVertexShader> *>(material);
-    VertexParams *deviceShader = shaderRef.Get()->GetDeviceShader();
+    Multithreading::SynchSafePointer<MaterialPixelShader> &shaderRef =
+        *static_cast<Multithreading::SynchSafePointer<MaterialPixelShader> *>(material);
+    PixelShader *deviceShader = shaderRef.Get()->GetDeviceShader();
     unsigned int count = samplerStates.InlineSize();
     unsigned int i = count;
     unsigned int mask = 0;

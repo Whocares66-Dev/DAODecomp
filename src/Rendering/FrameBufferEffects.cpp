@@ -58,7 +58,7 @@ extern unsigned char g_readCinematicsElements;
 
 void *__cdecl GetPreallocatedResource(int index);
 void __cdecl ProcessFBEffectRequests();
-void __cdecl SetRenderTarget(void *view, unsigned int slot);
+void __cdecl SetRenderTarget(Graphics::RenderTarget *view, unsigned int slot);
 void __cdecl ReleaseRenderTargets(unsigned char release);
 void __cdecl BindMainRenderTarget(unsigned char flag);
 void *__cdecl GetColorCurveTextureRef(void);
@@ -339,14 +339,13 @@ void Renderer::CacheFrameParameters()
 }
 
 // FUNCTION: 0x00455DA0
-void Renderer::SetRenderTarget(void *view, unsigned int slot)
+void Renderer::SetRenderTarget(Graphics::RenderTarget *view, unsigned int slot)
 {
     if (slot < 5)
     {
         Multithreading::ScopedLock lock(&g_renderTargetMutex, false);
         lock.Lock(-1);
-        if (*SlotRef(slot) != (Graphics::RenderTarget *)view &&
-            (view == 0 || (((Graphics::RenderTarget *)view)->flags & 0x100) == 0))
+        if (*SlotRef(slot) != view && (view == 0 || (view->flags & 0x100) == 0))
         {
             if (*SlotRef(slot) != 0)
             {
@@ -362,11 +361,11 @@ void Renderer::SetRenderTarget(void *view, unsigned int slot)
             {
                 w = s_boundTargets.Data() + slot;
             }
-            *w = (Graphics::RenderTarget *)view;
+            *w = view;
             lock.Unlock();
             if (view != 0)
             {
-                drv->SetRenderTargetTexture((Graphics::RenderTarget *)view, slot, 1, 1);
+                drv->SetRenderTargetTexture(view, slot, 1, 1);
             }
             else
             {

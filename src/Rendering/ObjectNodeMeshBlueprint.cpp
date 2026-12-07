@@ -344,7 +344,7 @@ void ObjectNodeMeshBlueprint::ApplyMorphVertices(ObjectNodeMesh *node, Graphics:
     e.byteOffset = kind0;
     e.stride = stride0;
     list.push_back(e);
-    void *param3 = 0;
+    VertexElement *param3 = 0;
     counter = node->owner->GetMorphSafePointer();
     if (counter->target != 0)
     {
@@ -404,7 +404,7 @@ void ObjectNodeMeshBlueprint::ApplyMorphVertices(ObjectNodeMesh *node, Graphics:
     }
     if (counter->target != 0)
     {
-        void *pvVar4 = param3 ? param3 : boundingShape->vertexElements;
+        VertexElement *pvVar4 = param3 ? param3 : boundingShape->vertexElements;
         if ((unsigned)boundingShape->indexCount > 0)
         {
             node->drawBatch = pGVar8->CreateIndexedBatch(indexBuffer, &list, boundingShape->indexCount,

@@ -5,49 +5,10 @@
 #include "Graphics/MaterialVertexShader.h"
 #include "Graphics/GraphicsDriver.h"
 #include "Graphics/MaterialPixelShader.h"
+#include "D3DDriver/D3DVertexShader.h"
 #include "Multithreading/ScopedLock.h"
 #include "Multithreading/SynchSafePointerList.h"
 
-namespace Graphics
-{
-class VertexParams;
-
-class VertexParams
-{
-  public:
-    virtual void unkSlot00();
-    virtual void unkSlot01();
-    virtual void unkSlot02();
-    virtual void unkSlot03();
-    virtual void unkSlot04();
-    virtual void unkSlot05();
-    virtual void unkSlot06();
-    virtual void unkSlot07();
-    virtual void unkSlot08();
-    virtual bool IsValid();
-    virtual void ApplyParameters(void *visitor);
-};
-
-// the driver's pixel shader object (D3DDriver::D3DPixelShader): slot 9 tests
-// it, slot 11 applies its parameters
-class ShaderParameterSet
-{
-  public:
-    virtual void vf0();
-    virtual void vf1();
-    virtual void vf2();
-    virtual void vf3();
-    virtual void vf4();
-    virtual void vf5();
-    virtual void vf6();
-    virtual void vf7();
-    virtual void vf8();
-    virtual bool IsValid();
-    virtual void vf10();
-    virtual void ApplyParameters(void *visitor);
-};
-
-} // namespace Graphics
 // From src/Rendering/0x004FD030_Graphics_MaterialVertexShader_Create.cpp
 // FUNCTION: 0x004FD030
 bool Graphics::MaterialVertexShader::Create(Resources resource)
@@ -58,7 +19,7 @@ bool Graphics::MaterialVertexShader::Create(Resources resource)
         submit->DestroyShader(deviceShader);
         deviceShader = 0;
     }
-    deviceShader = (VertexParams *)driver->CreateVertexShaderFromBytecode(resource.Data());
+    deviceShader = driver->CreateVertexShaderFromBytecode(resource.Data());
     byteSize = resource.Size();
     return true;
 }
@@ -78,7 +39,7 @@ void Graphics::MaterialVertexShader::ApplyParameters(void *arg)
 {
     if (deviceShader != 0)
     {
-        deviceShader->ApplyParameters(arg);
+        deviceShader->GetMemoryFootprint(static_cast<MemoryFootprintTally *>(arg));
     }
 }
 
@@ -125,7 +86,7 @@ Graphics::MaterialVertexShader::~MaterialVertexShader()
 }
 
 // folded in the exe with Stub::GetDword_0x34 (0x00A53690)
-Graphics::VertexParams *Graphics::MaterialVertexShader::GetDeviceShader()
+Graphics::VertexShader *Graphics::MaterialVertexShader::GetDeviceShader()
 {
     return deviceShader;
 }

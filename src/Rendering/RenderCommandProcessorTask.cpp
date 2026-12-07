@@ -5,6 +5,7 @@
 #include "Renderer/GraphicsCommandRing.h"
 #include "Renderer/RenderCommandProcessorTask.h"
 #include "D3DDriver/D3DPixelShader.h"
+#include "D3DDriver/D3DVertexShader.h"
 #include "D3DDriver/D3DIndexStreamDriver.h"
 
 template <class T> __forceinline T Read(Renderer::GraphicsCommandRing *r)
@@ -137,23 +138,23 @@ void Renderer::RenderCommandProcessorTask::PlayCommand(GraphicsCommandRing *ring
         break;
     }
     case CmdBindSwapSurface: {
-        unsigned a0 = Read<unsigned>(ring);
-        wrappedDriver->BindSwapSurface((void *)a0);
+        Graphics::SwapChain *a0 = Read<Graphics::SwapChain *>(ring);
+        wrappedDriver->BindSwapSurface(a0);
         break;
     }
     case CmdPresentSurface: {
-        unsigned a0 = Read<unsigned>(ring);
-        wrappedDriver->PresentSurface((void *)a0);
+        Graphics::SwapChain *a0 = Read<Graphics::SwapChain *>(ring);
+        wrappedDriver->PresentSurface(a0);
         break;
     }
     case CmdPresentSurfaceRect: {
-        unsigned a0 = Read<unsigned>(ring);
-        unsigned a1 = Read<unsigned>(ring);
-        unsigned a2 = Read<unsigned>(ring);
-        unsigned a3 = Read<unsigned>(ring);
-        unsigned a4 = Read<unsigned>(ring);
-        unsigned a5 = Read<unsigned>(ring);
-        wrappedDriver->PresentSurfaceRect((void *)a0, (int)a1, (int)a2, (int)a3, (int)a4, (int)a5);
+        Graphics::SwapChain *a0 = Read<Graphics::SwapChain *>(ring);
+        int a1 = Read<int>(ring);
+        int a2 = Read<int>(ring);
+        int a3 = Read<int>(ring);
+        int a4 = Read<int>(ring);
+        HWND__ *a5 = Read<HWND__ *>(ring);
+        wrappedDriver->PresentSurfaceRect(a0, a1, a2, a3, a4, a5);
         break;
     }
     case CmdSetRenderTargetTexture: {
@@ -170,13 +171,13 @@ void Renderer::RenderCommandProcessorTask::PlayCommand(GraphicsCommandRing *ring
         break;
     }
     case CmdSetVertexShader: {
-        unsigned a0 = Read<unsigned>(ring);
-        wrappedDriver->SetVertexShader((void *)a0);
+        Graphics::Shader *a0 = Read<Graphics::Shader *>(ring);
+        wrappedDriver->SetVertexShader(a0);
         break;
     }
     case CmdSetPixelShader: {
-        unsigned a0 = Read<unsigned>(ring);
-        wrappedDriver->SetPixelShader((void *)a0);
+        Graphics::Shader *a0 = Read<Graphics::Shader *>(ring);
+        wrappedDriver->SetPixelShader(a0);
         break;
     }
     case CmdSetRenderState: {
@@ -266,7 +267,7 @@ void Renderer::RenderCommandProcessorTask::PlayCommand(GraphicsCommandRing *ring
     }
     case CmdSetShaderParameterFloat4: {
         Graphics::PixelShader *a0 = Read<Graphics::PixelShader *>(ring);
-        unsigned a1 = Read<unsigned>(ring);
+        D3DDriver::ShaderParameter *a1 = Read<D3DDriver::ShaderParameter *>(ring);
         Graphics::CommandVector v;
         v.x = Read<float>(ring);
         v.y = Read<float>(ring);
@@ -277,7 +278,7 @@ void Renderer::RenderCommandProcessorTask::PlayCommand(GraphicsCommandRing *ring
     }
     case CmdSetShaderParameterBool: {
         Graphics::PixelShader *a0 = Read<Graphics::PixelShader *>(ring);
-        unsigned a1 = Read<unsigned>(ring);
+        D3DDriver::ShaderParameter *a1 = Read<D3DDriver::ShaderParameter *>(ring);
         unsigned a2 = Read<unsigned>(ring);
         a0->SetParameterBool(a1, a2 != 0);
         break;
@@ -333,8 +334,8 @@ void Renderer::RenderCommandProcessorTask::PlayCommand(GraphicsCommandRing *ring
         break;
     }
     case CmdDestroyShader: {
-        unsigned a0 = Read<unsigned>(ring);
-        wrappedDriver->DestroyShader((void *)a0);
+        Graphics::Shader *a0 = Read<Graphics::Shader *>(ring);
+        wrappedDriver->DestroyShader(a0);
         break;
     }
     case CmdDestroyTexture: {
@@ -348,8 +349,8 @@ void Renderer::RenderCommandProcessorTask::PlayCommand(GraphicsCommandRing *ring
         break;
     }
     case CmdDestroyFontGlyphBatch: {
-        unsigned a0 = Read<unsigned>(ring);
-        wrappedDriver->DestroyFontGlyphBatch((void *)a0);
+        GraphicsStructures::FontGlyphBatch *a0 = Read<GraphicsStructures::FontGlyphBatch *>(ring);
+        wrappedDriver->DestroyFontGlyphBatch(a0);
         break;
     }
     case CmdUnlockBuffer: {
@@ -384,9 +385,9 @@ void Renderer::RenderCommandProcessorTask::PlayCommand(GraphicsCommandRing *ring
         break;
     }
     case CmdSetGammaRamp: {
-        unsigned a0 = Read<unsigned>(ring);
-        wrappedDriver->SetGammaRamp((const int *)a0, (const int *)(a0 + 0x200), (const int *)(a0 + 0x400));
-        ECMemory::Free((void *)a0);
+        unsigned short *a0 = Read<unsigned short *>(ring);
+        wrappedDriver->SetGammaRamp(a0, a0 + 0x100, a0 + 0x200);
+        ECMemory::Free(a0);
         break;
     }
     case CmdSaveToFile: {

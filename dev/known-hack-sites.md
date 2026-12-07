@@ -76,3 +76,11 @@ call `key.ScriptVariableKey::ScriptVariableKey(table, &name, 1)` (3 sites; the s
 
 `sky[5..8] = atmosphere->v120..v150` is a 64-byte struct copy. Assigning `Math::Matrix4x4f` instead compiles 8 bytes longer;
 no ordinary 64-byte engine type copies the same way, so the local `SkyMatrix { int data[16]; }` stays.
+
+## Scaleform renderer (unmarked, tracked here until removed)
+
+- `src/GUI/ScaleformRenderer.cpp`, `Renderer::ScaleformRenderer::ApplyFillTexture` (0x00A20020): the
+  `texgenX[stage]` argument of the first `SetShaderParameterData` call is read through a
+  `static_cast<D3DDriver::ShaderParameter *const volatile &>`. Without the volatile reference the compiler
+  hoists the argument loads above the float stores (60 bytes differ). Remove it once the function matches
+  without it.

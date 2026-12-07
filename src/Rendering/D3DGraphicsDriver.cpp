@@ -541,7 +541,7 @@ Graphics::VertexShader *D3DDriver::D3DGraphicsDriver::CreateVertexShaderFromSour
 }
 
 // FUNCTION: 0x00868CF0
-void D3DDriver::D3DGraphicsDriver::SetPixelShader(void *obj_)
+void D3DDriver::D3DGraphicsDriver::SetPixelShader(Graphics::Shader *obj_)
 {
     D3DPixelShader *obj = static_cast<D3DPixelShader *>(obj_);
     IDirect3DPixelShader9 *pixelShader = obj->GetD3DPixelShader();
@@ -549,14 +549,14 @@ void D3DDriver::D3DGraphicsDriver::SetPixelShader(void *obj_)
 }
 
 // FUNCTION: 0x00868D10
-void D3DDriver::D3DGraphicsDriver::SetVertexShader(void *obj)
+void D3DDriver::D3DGraphicsDriver::SetVertexShader(Graphics::Shader *obj)
 {
     D3DVertexShader *shader = static_cast<D3DVertexShader *>(obj);
     stateCache.SetVertexShader(shader->shader, false);
 }
 
 // FUNCTION: 0x00868D30
-void D3DDriver::D3DGraphicsDriver::DestroyShader(void *shader_)
+void D3DDriver::D3DGraphicsDriver::DestroyShader(Graphics::Shader *shader_)
 {
     Graphics::Shader *shader = static_cast<Graphics::Shader *>(shader_);
     if (shader->vf04() == 1)
@@ -1108,7 +1108,8 @@ void D3DDriver::D3DGraphicsDriver::ApplyWindowStyle()
 }
 
 // FUNCTION: 0x00869C30
-void D3DDriver::D3DGraphicsDriver::SetGammaRamp(const int *red, const int *green, const int *blue)
+void D3DDriver::D3DGraphicsDriver::SetGammaRamp(const unsigned short *red, const unsigned short *green,
+                                                const unsigned short *blue)
 {
     if (device != 0)
     {
@@ -1418,17 +1419,17 @@ void D3DDriver::D3DGraphicsDriver::UpdateAspectCorrection()
 }
 
 // FUNCTION: 0x0086A710
-Graphics::Batch *D3DDriver::D3DGraphicsDriver::CreateBatch(void *streamList, unsigned int vertexCount,
-                                                           unsigned int primitiveType, unsigned int firstVertex,
-                                                           void *elements, int)
+Graphics::Batch *D3DDriver::D3DGraphicsDriver::CreateBatch(ECBase::ECDynArray<Renderer::VertexStreamEntry> *streamList,
+                                                           unsigned int vertexCount, unsigned int primitiveType,
+                                                           unsigned int firstVertex,
+                                                           GraphicsStructures::VertexElement *declarationElements, int)
 {
     typedef ECBase::ECDynArray<Renderer::VertexStreamEntry> Streams;
-    Streams &streams = *static_cast<Streams *>(streamList);
+    Streams &streams = *streamList;
     D3DBatch *batch = 0;
     Graphics::VertexStreamMask mask;
     unsigned usage, texcoords;
     unsigned char colors;
-    GraphicsStructures::VertexElement *declarationElements = static_cast<GraphicsStructures::VertexElement *>(elements);
     GraphicsStructures::GetVertexElementMasks(declarationElements, &usage, &texcoords, &colors);
     mask.SetUsage(usage);
     mask.SetTexCoords(texcoords);
@@ -1447,15 +1448,15 @@ Graphics::Batch *D3DDriver::D3DGraphicsDriver::CreateBatch(void *streamList, uns
 }
 
 // FUNCTION: 0x0086A950
-Graphics::Batch *D3DDriver::D3DGraphicsDriver::CreateBatchWithPrimitive(void *streamList, int count, int primitive, int,
-                                                                        int firstVertex, void *elements, int)
+Graphics::Batch *D3DDriver::D3DGraphicsDriver::CreateBatchWithPrimitive(
+    ECBase::ECDynArray<Renderer::VertexStreamEntry> *streamList, int count, int primitive, int, int firstVertex,
+    GraphicsStructures::VertexElement *declarationElements, int)
 {
     typedef ECBase::ECDynArray<Renderer::VertexStreamEntry> Streams;
-    Streams &streams = *static_cast<Streams *>(streamList);
+    Streams &streams = *streamList;
     Graphics::VertexStreamMask mask;
     unsigned usage, texcoords;
     unsigned char colors;
-    GraphicsStructures::VertexElement *declarationElements = static_cast<GraphicsStructures::VertexElement *>(elements);
     GraphicsStructures::GetVertexElementMasks(declarationElements, &usage, &texcoords, &colors);
     mask.SetUsage(usage);
     mask.SetTexCoords(texcoords);
@@ -1474,19 +1475,17 @@ Graphics::Batch *D3DDriver::D3DGraphicsDriver::CreateBatchWithPrimitive(void *st
 }
 
 // FUNCTION: 0x0086AB90
-Graphics::Batch *D3DDriver::D3DGraphicsDriver::CreateIndexedBatch(void *indexBuffer, void *streamList,
-                                                                  unsigned int indexCount, unsigned int primitiveType,
-                                                                  int firstVertex, int startIndex, int minVertexIndex,
-                                                                  void *elements, int vertexCount, int,
-                                                                  bool alternateType)
+Graphics::Batch *D3DDriver::D3DGraphicsDriver::CreateIndexedBatch(
+    Graphics::RenderStream *indexBuffer, ECBase::ECDynArray<Renderer::VertexStreamEntry> *streamList,
+    unsigned int indexCount, unsigned int primitiveType, int firstVertex, int startIndex, int minVertexIndex,
+    GraphicsStructures::VertexElement *declarationElements, int vertexCount, int, bool alternateType)
 {
     typedef ECBase::ECDynArray<Renderer::VertexStreamEntry> Streams;
-    Streams &streams = *static_cast<Streams *>(streamList);
+    Streams &streams = *streamList;
     D3DBatchIndex *batch = 0;
     Graphics::VertexStreamMask mask;
     unsigned usage, texcoords;
     unsigned char colors;
-    GraphicsStructures::VertexElement *declarationElements = static_cast<GraphicsStructures::VertexElement *>(elements);
     GraphicsStructures::GetVertexElementMasks(declarationElements, &usage, &texcoords, &colors);
     mask.SetUsage(usage);
     mask.SetTexCoords(texcoords);

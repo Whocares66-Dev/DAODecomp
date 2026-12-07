@@ -386,18 +386,9 @@ void GraphicsStructures::ObjectNode::CopyLocalTransformFrom(const ObjectNode *ot
         animationTranslation.simd = other->animationTranslation.simd;
         faceTranslation.simd = other->faceTranslation.simd;
         localTranslationSum.simd = other->localTranslationSum.simd;
-        objectWorldMatrix.row[0] = other->objectWorldMatrix.row[0];
-        objectWorldMatrix.row[1] = other->objectWorldMatrix.row[1];
-        objectWorldMatrix.row[2] = other->objectWorldMatrix.row[2];
-        objectWorldMatrix.row[3] = other->objectWorldMatrix.row[3];
-        worldMatrix.row[0] = other->worldMatrix.row[0];
-        worldMatrix.row[1] = other->worldMatrix.row[1];
-        worldMatrix.row[2] = other->worldMatrix.row[2];
-        worldMatrix.row[3] = other->worldMatrix.row[3];
-        modelSpaceMatrix.row[0] = other->modelSpaceMatrix.row[0];
-        modelSpaceMatrix.row[1] = other->modelSpaceMatrix.row[1];
-        modelSpaceMatrix.row[2] = other->modelSpaceMatrix.row[2];
-        modelSpaceMatrix.row[3] = other->modelSpaceMatrix.row[3];
+        objectWorldMatrix = other->objectWorldMatrix;
+        worldMatrix = other->worldMatrix;
+        modelSpaceMatrix = other->modelSpaceMatrix;
     }
 }
 
