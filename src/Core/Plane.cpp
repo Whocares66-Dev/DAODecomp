@@ -15,7 +15,7 @@
 
 using Math::Plane;
 
-static __forceinline float Dot(const Vector3 &a, const Vector3 &b)
+static __forceinline float Dot(const Math::Vector4f &a, const Vector3 &b)
 {
     return a.x * b.x + a.y * b.y + a.z * b.z;
 }
@@ -44,10 +44,10 @@ Math::Plane::Plane() : normal(0.0f, 0.0f, 1.0f)
 // FUNCTION: 0x004D4270
 Plane::Plane(const Vector3 *point, const Vector3 *normal) : normal(0.0f, 0.0f, 0.0f)
 {
-    Math::Vector4f buf;
-    float *r = (float *)Vector3::Normalized((Vector3 *)&buf, (const Vector3 *)normal);
+    __declspec(align(16)) Vector3 buf;
+    Vector3 *r = Vector3::Normalized(&buf, normal);
     this->normal.v = *(__m128 *)r;
-    this->normal.w = Dot(*(const Vector3 *)&this->normal, *point);
+    this->normal.w = Dot(this->normal, *point);
 }
 
 // From src/Core/0x004D42D0_Math_Plane_SignedDistance.cpp
@@ -126,10 +126,10 @@ bool Plane::IntersectSegment(const Vector3 *start, const Vector3 *end, Vector3 *
 // FUNCTION: 0x004D4450
 void Plane::SetFromPointNormal(const Vector3 *point, const Vector3 *src)
 {
-    Math::Vector4f buf;
-    Vector3 *r = ::Vector3::Normalized((Vector3 *)&buf, (const Vector3 *)src);
+    __declspec(align(16)) Vector3 buf;
+    Vector3 *r = Vector3::Normalized(&buf, src);
     normal.v = *(__m128 *)r;
-    normal.w = Dot(*(const Vector3 *)&normal, *point);
+    normal.w = Dot(normal, *point);
 }
 
 // From src/Core/0x004D44A0_Math_Plane_SetFromNormalDistance.cpp

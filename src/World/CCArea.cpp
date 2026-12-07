@@ -3145,7 +3145,7 @@ NodeMask8 *KDCreatureBranch::GetNodeMasks(NodeMask8 *out, void *node)
     memset(&tmp, 0, 16);
     if (entry->room != 0)
     {
-        tmp = *(NodeMask8 *)&entry->room->masks;
+        memcpy(&tmp, &entry->room->masks, sizeof(tmp));
     }
     *out = tmp;
     return out;
