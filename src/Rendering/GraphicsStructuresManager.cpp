@@ -186,7 +186,7 @@ void *__cdecl GetFarPartition();
 
 } // namespace ShadowMaps
 
-Renderer::FrameBufferResource *__cdecl GetPreallocatedResource(int index);
+::Renderer::FrameBufferResource *__cdecl GetPreallocatedResource(int index);
 
 void *__cdecl GetColorCurveTextureRef();
 
@@ -259,7 +259,7 @@ bool GraphicsStructures::GraphicsStructuresManager::DestroyObject(Graphics::IBas
 // FUNCTION: 0x00572590
 void *GraphicsStructures::GraphicsStructuresManager::GetObject(ECBase::ECString * handle)
 {
-    Graphics::IBaseObject *p = FindByName((void *)handle);
+    Graphics::IBaseObject *p = FindByName(handle);
     if (p != 0)
     {
         return static_cast<Object *>(p);
@@ -272,7 +272,7 @@ void *GraphicsStructures::GraphicsStructuresManager::GetObject(ECBase::ECString 
 // FUNCTION: 0x005725B0
 void *GraphicsStructures::GraphicsStructuresManager::GetRenderable(ECBase::ECString * handle)
 {
-    Graphics::IBaseObject *p = FindByName((void *)handle);
+    Graphics::IBaseObject *p = FindByName(handle);
     if (p != 0)
     {
         Object *object = static_cast<Object *>(p);

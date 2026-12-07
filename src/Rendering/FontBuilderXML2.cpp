@@ -4,6 +4,7 @@
 #define NOMINMAX
 #include "GraphicsStructures/FontBuilderXML2.h"
 #include "XMLParser2/XMLBuilderBase.h"
+#include "XMLParser2/IXMLParser.h"
 #include "GraphicsStructures/Font.h"
 #include "WideStringStream.h"
 #include <vector>
@@ -25,12 +26,6 @@ extern "C"
 
     bool __cdecl XML_ParserReset(void *parser, void *encodingName);
 }
-struct ParserFactory
-{
-    virtual void *Slot0();
-    virtual void *Slot1();
-    virtual void *Create();
-};
 
 // FUNCTION: 0x004D29A0 std::basic_istream<wchar_t,std::char_traits<wchar_t>>::get
 
@@ -105,7 +100,7 @@ GraphicsStructures::FontBuilderXML2::~FontBuilderXML2()
 // From
 // src/Rendering/0x0055D450_GraphicsStructures_FontBuilderXML2_FontBuilderXML2.cpp
 // FUNCTION: 0x0055D450
-GraphicsStructures::FontBuilderXML2::FontBuilderXML2(ParserFactory *parserFactory, void *sink)
+GraphicsStructures::FontBuilderXML2::FontBuilderXML2(XMLParser2::IXMLParser *xmlParser, void *sink)
     : font(static_cast<Font *>(sink)), items(0)
 {
     resultReady = false;
@@ -113,7 +108,7 @@ GraphicsStructures::FontBuilderXML2::FontBuilderXML2(ParserFactory *parserFactor
     characterCount = 0;
     characterCapacity = 0;
     insideMeta = false;
-    parser = parserFactory->Create();
+    parser = (void *)xmlParser->GetExpatParser();
     XML_ParserReset(parser, 0);
     XML_SetUserData(parser, this);
     XML_SetElementHandler(parser, (void *)XMLParser2::XMLBuilderBase::StartElementCallback,

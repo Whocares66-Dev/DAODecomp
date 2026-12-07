@@ -71,10 +71,10 @@ class D3DGraphicsDriver : public Graphics::GraphicsDriver
                                                       int a7); // 0x0086A950
     virtual void DestroyBatch(Graphics::Batch *batch);         // 0x00869960 (folded DeleteObject)
     virtual void DrawBatch(Graphics::Batch *batch, int p2, int p3, int p4,
-                           Graphics::IndexRenderStream * p5);                                                                      // 0x008688E0
-    virtual void DrawBatchRange(Graphics::Batch *batch, int p2, int p3, int p4, int p5, int p6, int p7); // 0x008689A0
+                           Graphics::IndexRenderStream *p5);                                                                      // 0x008688E0
+    virtual void DrawBatchRange(Graphics::Batch *batch, int p2, int p3, int p4, int p5, int p6, Graphics::IndexRenderStream *p7); // 0x008689A0
     virtual void DrawBatchIndexedRange(int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9,
-                                       Graphics::IndexRenderStream * p10);                                             // 0x008689E0
+                                       Graphics::IndexRenderStream *p10);                                             // 0x008689E0
     virtual Graphics::RenderFX *CreateEffectFromMemory(const void *data, unsigned int size); // 0x00868B40
     virtual Graphics::PixelShader *CreatePixelShaderFromSource(const ECBase::ECString &a, const ECBase::ECString &b,
                                                                const ECBase::ECString &c); // 0x00868AB0
