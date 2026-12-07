@@ -31,14 +31,14 @@ template __declspec(noinline) std::pair<std::list<void *>::iterator, bool>::pair
 template __declspec(noinline) void std::list<unsigned int>::push_back(const unsigned int &value); // 0x00698C30
 
 // FUNCTION: 0x00649990
-void ClientAIMaster::DiscardDelayedPayload(int kind, CVirtualMachineScript *payload)
+void ClientAIMaster::DiscardDelayedPayload(int kind, void *payload)
 {
     if (payload)
     {
         switch (kind)
         {
         case 1:
-            g_VirtualMachine->DeleteScript((payload));
+            g_VirtualMachine->DeleteScript(static_cast<CVirtualMachineScript *>(payload));
             break;
         }
     }
@@ -188,7 +188,7 @@ ECBase::ECList<CAIEvent *>::Cursor ECBase::ECList<CAIEvent *>::Insert(CAIEvent *
 }
 
 // FUNCTION: 0x00649E40
-int ClientAIMaster::AddEventNow(int day, int time, int caller, int target, int kind, CVirtualMachineScript *state)
+int ClientAIMaster::AddEventNow(int day, int time, int caller, int target, int kind, void *state)
 {
     EventCursor pos;
     CAIEvent *ev = new CAIEvent();
@@ -222,7 +222,7 @@ int ClientAIMaster::AddEventNow(int day, int time, int caller, int target, int k
 }
 
 // FUNCTION: 0x00649FA0
-int ClientAIMaster::AddEventLater(int day, int time, int caller, int target, int kind, CVirtualMachineScript *state)
+int ClientAIMaster::AddEventLater(int day, int time, int caller, int target, int kind, void *state)
 {
     EventCursor pos;
     CAIEvent *ev = new CAIEvent();
@@ -286,7 +286,7 @@ void ClientAIMaster::UpdateObjectsPaused()
 }
 
 // FUNCTION: 0x0064A230
-int ClientAIMaster::AddEventDeltaTime(int days, int ms, int caller, int target, int kind, CVirtualMachineScript *state)
+int ClientAIMaster::AddEventDeltaTime(int days, int ms, int caller, int target, int kind, void *state)
 {
     int local_4;
     unsigned int local_8;
@@ -310,7 +310,7 @@ int ClientAIMaster::AddEventDeltaTime(int days, int ms, int caller, int target, 
 void ClientAIMaster::Update()
 {
     int a4, a8, target, kind, t;
-    CVirtualMachineScript *payload;
+    void *payload;
     timer->Update();
     float dt = (float)(unsigned int)timer->deltaMilliseconds * 0.001f;
     if (g_clientExoApp->worldClocksStopped)
@@ -349,7 +349,7 @@ void ClientAIMaster::Update()
                 }
                 else if (target == -1 && kind == 1 && payload != 0)
                 {
-                    g_VirtualMachine->RunScriptSituation(payload, -1, 0);
+                    g_VirtualMachine->RunScriptSituation(static_cast<CVirtualMachineScript *>(payload), -1, 0);
                     continue;
                 }
                 DiscardDelayedPayload(kind, payload);

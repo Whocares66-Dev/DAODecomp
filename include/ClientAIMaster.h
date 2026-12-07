@@ -14,11 +14,11 @@ class ClientAIMaster
 {
   public:
     int AddEventDeltaTime(int days, int ms, int caller, int target, int kind,
-                          CVirtualMachineScript *state);                  // 0x0064A230
+                          void *state);                  // 0x0064A230
     int AddObject(CGameObject *object);                         // 0x00649BE0
     void AppendCommaText(const ECBase::ECString &text);  // 0x006D3970
     ClientAIMaster();                                    // 0x00649B30
-    void DiscardDelayedPayload(int kind, CVirtualMachineScript *payload); // 0x00649990
+    void DiscardDelayedPayload(int kind, void *payload); // 0x00649990
     void FlushDeferredRemovals();                        // 0x00649C80
     int IsFrontEventDue(int day, int time);              // 0x006499D0
     CAIEvent *PopFrontEvent();                               // 0x00649A20
@@ -27,9 +27,9 @@ class ClientAIMaster
     void UpdateObjectsPaused();                          // 0x0064A100
     ~ClientAIMaster();                                   // 0x00649A40
     int AddEventNow(int day, int time, int caller, int target, int kind,
-                    CVirtualMachineScript *state); // 0x00649E40
+                    void *state); // 0x00649E40
     int AddEventLater(int day, int time, int caller, int target, int kind,
-                      CVirtualMachineScript *state); // 0x00649FA0
+                      void *state); // 0x00649FA0
     // The address library's name; AddEventLater 0x0064A0B6 calls it with ecx =
     // &delayedEvents (the list is its this).
     template <class T>

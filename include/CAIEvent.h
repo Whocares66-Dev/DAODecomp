@@ -45,7 +45,7 @@ class CAIEvent
     // +0x18: the payload, by kind: 1 and 0x1c a saved script situation, 10 and 24 a CScriptEvent,
     // others (animation event, effect, data arrays, a play id) are plain data
     union {
-        CVirtualMachineScript *data;
+        void *data;
         CVirtualMachineScript *situation;
         CScriptEvent *scriptEvent;
     };
