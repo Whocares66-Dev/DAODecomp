@@ -217,7 +217,7 @@ void GUI::GUIMap::CreateMaskResources()
 {
     Graphics::GraphicsDriver *driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
     maskViewport = driver->CreateViewport();
-    static_cast<D3DDriver::D3DViewport *>(maskViewport)->Set(0, 0, 256, 256, 0.0f, 1.0f);
+    maskViewport->Set(0, 0, 256, 256, 0.0f, 1.0f);
     visibilityBrushMaterial =
         static_cast<Graphics::MaterialObjectInstance *>(Graphics::MaterialObjectManager::Get()->CreateInstance(
             (void *)&static_cast<const ECBase::ECString &>(L"mapvisbrush")));
