@@ -1561,7 +1561,7 @@ int CSSubActionHandler::JumpToObject(SubAction *subAction, CCObject *owner)
     {
         JumpVectors v;
         __m128 lhs, rhs, fv, posValue;
-        Vector3 *normalOut;
+        void *normalOut;
         v.pos.x = 0.0f;
         v.pos.y = 0.0f;
         v.pos.z = 0.0f;
@@ -1580,7 +1580,7 @@ int CSSubActionHandler::JumpToObject(SubAction *subAction, CCObject *owner)
             posValue = _mm_add_ps(lhs, rhs);
             v.pos.v = posValue;
             v.d.v = _mm_sub_ps(_mm_load_ps((float *)&target->position), posValue);
-            fv = *(__m128 *)Vector3::Normalized(normalOut, (const Vector3 *)&v.d);
+            fv = *(__m128 *)Vector3::Normalized((Vector3 *)normalOut, (const Vector3 *)&v.d);
             goto StoreLocation;
         case 13:
             v.pos.v = target->position.v;
@@ -1616,7 +1616,7 @@ int CSSubActionHandler::JumpToObject(SubAction *subAction, CCObject *owner)
         posValue = _mm_add_ps(lhs, rhs);
         v.pos.v = posValue;
         v.d.v = _mm_sub_ps(_mm_load_ps((float *)&target->position), posValue);
-        fv = *(__m128 *)Vector3::Normalized(normalOut, (const Vector3 *)&v.d);
+        fv = *(__m128 *)Vector3::Normalized((Vector3 *)normalOut, (const Vector3 *)&v.d);
     StoreLocation:
         v.facing.v = fv;
         CCArea *area = target->Area();

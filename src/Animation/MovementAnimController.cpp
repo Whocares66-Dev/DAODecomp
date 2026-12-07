@@ -560,7 +560,7 @@ void MovementAnimController::OnEnterMotionMode(int oldMode, unsigned int offset)
 
 // From src/Animation/0x00A6A9A0_MovementAnimController_ComputeRunLean.cpp
 // FUNCTION: 0x00A6A9A0
-float MovementAnimController::ComputeRunLean(int dtMs, Math::Vector4f *heading, float speed)
+float MovementAnimController::ComputeRunLean(int dtMs, void *heading, float speed)
 {
     float result = 0.0f;
     if (data.lean != 0 && !data.combat && data.animBase->HasAnimationById(0x42, currentTreeName))

@@ -371,9 +371,9 @@ static inline float ReadSaveFloat(Gff4::BlockRef *blk, unsigned int id, void *&z
 }
 
 // FUNCTION: 0x007C2BE0
-int CCSoundObject::LoadFromSaveStruct(Gff4::BlockRef *saveStruct)
+int CCSoundObject::LoadFromSaveStruct(void *saveStruct)
 {
-    Gff4::BlockRef *blk = saveStruct;
+    Gff4::BlockRef *blk = static_cast<Gff4::BlockRef *>(saveStruct);
     int ok = CCObject::LoadFromStruct(blk);
 
     ok |= 1;

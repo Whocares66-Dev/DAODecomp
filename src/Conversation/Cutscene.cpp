@@ -2594,14 +2594,14 @@ void EC::Cutscene::Actor::UpdateRoom()
         return;
     }
     CCArea *area = player->area;
-    int r = area->RoomAt(const_cast<Math::Vector4f *>(&static_cast<const Math::Vector4f &>(GetPosition())));
+    IRoomLayout *r = area->RoomAt(const_cast<Math::Vector4f *>(&static_cast<const Math::Vector4f &>(GetPosition())));
     if (entity != 0)
     {
         entity->ForwardModel37(r);
     }
     else if (mh != 0)
     {
-        mh->SetRoom((void *)r);
+        mh->SetRoom(r);
     }
     if (r != 0)
     {

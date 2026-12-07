@@ -42,7 +42,7 @@ class TransactionPayload
 
     int expectedSize;
     unsigned size;
-    char *data;
+    void *data;
 };
 
 typedef char FeslUnknown_004226B0_size[sizeof(TransactionPayload) == 0xC ? 1 : -1];

@@ -162,9 +162,9 @@ class GameModeExplore : public GameMode
     static int GetPrimaryActionKind(CCObject *param_1);                    // 0x0070CAD0
     static int GetSecondaryActionKind(CCObject *object);                   // 0x0070CC50
     int GetTargetingStartObjectId();                                   // 0x0070C7D0
-    static int __cdecl IsCreatureTargetCandidate(CCObject *creature);      // 0x0070BFA0
-    static int __cdecl IsHostileTargetCandidate(CCObject *object);         // 0x0070EF20
-    static int __cdecl IsUsableObjectCandidate(CCObject *obj);             // 0x0070EFA0
+    static int __cdecl IsCreatureTargetCandidate(void *creature);      // 0x0070BFA0
+    static int __cdecl IsHostileTargetCandidate(void *object);         // 0x0070EF20
+    static int __cdecl IsUsableObjectCandidate(void *obj);             // 0x0070EFA0
     void MarkAimedArea();                                              // 0x00710B90
     int MoveTo(int id, const Math::Vector4f *dest, int mode);          // 0x0070BE80
     bool PerformActionOnTarget(CCObject *target, int kind, int flag);      // 0x00712830

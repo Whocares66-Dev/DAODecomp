@@ -410,7 +410,7 @@ void GraphicsStructures::ObjectNodeCloth::Update()
     node->GetWorldTranslation(&windUpdate.position.x);
     ClothWind *clothWind = &wind;
     windPosition =
-        static_cast<Vector3 *>(reinterpret_cast<Vector3 *>(&cameraOffset)->FromHomogeneous(&windUpdate.position));
+        static_cast<Vector3 *>(reinterpret_cast<Vector3 *>(&cameraOffset)->FromHomogeneous(&windUpdate.position.x));
     clothWind->Update(windDeltaTime, windPosition);
     clothWind->GetWindVector(&windUpdate.wind.x);
     if (windSpace == 1)
@@ -641,7 +641,7 @@ int ObjectNodeMesh::GetRoomId()
 // FUNCTION: 0x00564980
 float *GraphicsStructures::ObjectNodeCloth::GetWorldMatrix()
 {
-    return static_cast<float *>(Math::Matrix4x4f::GetIdentity());
+    return Math::Matrix4x4f::GetIdentity()->m;
 }
 
 // FUNCTION: 0x00564EB0
@@ -929,7 +929,7 @@ bool GraphicsStructures::ObjectNodeCloth::IsMultiPass()
 // folded in the exe with GraphicsStructures::ObjectNodeCloth::GetWorldMatrix (0x00564980)
 float *GraphicsStructures::ObjectNodeCloth::GetModelWorldMatrix()
 {
-    return static_cast<float *>(Math::Matrix4x4f::GetIdentity());
+    return Math::Matrix4x4f::GetIdentity()->m;
 }
 
 // folded in the exe with Graphics::MaterialTechnique::GetPasses (0x0050FC90)

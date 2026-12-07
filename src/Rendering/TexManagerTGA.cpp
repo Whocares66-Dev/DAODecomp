@@ -199,12 +199,12 @@ __declspec(noinline) bool TexManager::FillTGADataOp::Execute()
     }
     Graphics::LockedRect lr;
     RECT rect;
-    rect.bottom = this->header[7];
+    rect.bottom = ((unsigned short *)this->header)[7];
     rect.top = 0;
     rect.left = 0;
-    rect.right = this->header[6];
+    rect.right = ((unsigned short *)this->header)[6];
     this->texture->LockLevel(0, &rect, &lr, 0);
-    unsigned size = (unsigned)this->header[7] * (unsigned)this->header[6] *
+    unsigned size = (unsigned)((unsigned short *)this->header)[7] * (unsigned)((unsigned short *)this->header)[6] *
                     *(unsigned *)((char *)this->format + 4);
     memcpy(lr.bits, pvVar2, size);
     this->texture->UnlockLevel(0);
@@ -218,7 +218,7 @@ TexManager::FillTGADataOp *MakeFillTGADataOp()
 }
 
 // FUNCTION: 0x0084C590
-Graphics::Texture2D *TexManager::CreateTextureFromTGA(unsigned short *tgaHeader, Graphics::GraphicsDriver *device)
+Graphics::Texture2D *TexManager::CreateTextureFromTGA(void *tgaHeader, Graphics::GraphicsDriver *device)
 {
     const TGAFmt *info = static_cast<const TGAFmt *>(TGA::GetFormatInfo(tgaHeader));
     if (info == 0)

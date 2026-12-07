@@ -1703,7 +1703,7 @@ void ComposeMorphTask::ReloadPartModel(GraphicsStructures::Object **model,
     {
         delete *model;
         *model = static_cast<GraphicsStructures::Object *>(
-            mgr->CreateMergeObject(partNames, L"", -1, -1, 0));
+            static_cast<Graphics::IBaseObject *>(mgr->CreateMergeObject(partNames, L"", -1, -1, 0)));
         *storedPartNames = *partNames;
     }
 }
