@@ -42,6 +42,8 @@ template __declspec(noinline) bool std::vector<Graphics::IRenderableNode *>::emp
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
+unsigned char g_rendererSceneEnabled = 1;
+
 float g_cutoffFade = 1.0f;
 
 inline Math::CollisionObject &Math::CollisionObject::operator=(const CollisionObject &source)

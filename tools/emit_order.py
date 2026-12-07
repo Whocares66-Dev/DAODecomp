@@ -22,6 +22,13 @@ see --self-test):
               explicit instantiation definitions and hidden friends of class templates are instances.
   vftables  in-class virtual bodies and implicit virtual destructors are emitted right after the first EMITTED
             function that references their vftable (declaration order); a deleting destructor never before its vftable.
+            A virtual destructor defined `inline` out of class is bundled too (after the in-class bodies, with its
+            deleting destructor); bodies defined in the precompiled part are never bundled: they join the tail. Library classes explicitly
+            specialised in a header (std::numeric_limits<float>) keep their members in place, as ordinary functions.
+  deleting  the scalar deleting destructor of a class without a vftable is listed right after its first user, which
+            waits a pass for it.
+            (Only where the class's destructor is not defined in the unit.)
+  helpers   `vector constructor/destructor iterator' with no emitted user come out among the first header bodies.
 
 usage:
   python tools/emit_order.py src/Core/Foo.cpp            ours vs model vs GOG, per function, plus suggestions
@@ -345,6 +352,19 @@ class Sources:
                 self.cache[path] = []
         return self.cache[path]
 
+    def in_explicit_specialisation(self, where, cls):
+        """True when a member defined in-class at `where` belongs to `template <> class cls<args>` (an explicitly
+        specialised class: its members are ordinary functions in place, not instances)."""
+        if not where or not where[0]:
+            return False
+        ls = self.lines(where[0])
+        want = re.sub(r"\s+", "", cls)
+        for i in range(min(where[1], len(ls)) - 1, max(-1, where[1] - 600), -1):
+            m = re.match(r"\s*template\s*<\s*>\s*(?:class|struct)\s+(?:\w+\s+)*?([\w:]+\s*<.*)", ls[i])
+            if m and re.sub(r"\s+", "", m.group(1)).startswith(want):
+                return True
+        return False
+
     def text_before(self, where, n=4):
         if not where or not where[0]:
             return ""
@@ -387,10 +407,20 @@ def classify(unit, srcs):
             in_class = len(parts) >= 2 and not re.search(
                 r"::\s*" + re.escape(name).replace("\~", "~\s*") + r"\s*(<[^(]*>)?\s*\(", before + here
             )
-            if templated and not re.search(r"template\s*<\s*>", before):
+            # `inline Class::~Class()` defined out of class: still an inline body, bundled with its vftable
+            inline_def = re.search(
+                r"(?:inline|__inline|__forceinline)\s[^;{}]*::\s*" + re.escape(name).replace("\\~", "~\\s*") + r"\s*\(",
+                before + here,
+            )
+            spec_class = (
+                templated and in_class and len(parts) >= 2 and srcs.in_explicit_specialisation(where, parts[-2])
+            )
+            if templated and not spec_class and not re.search(r"template\s*<\s*>", before):
                 kinds[f] = "inst_in" if in_class else "inst"
             elif f in vft_of and in_class:
                 kinds[f] = "vdt" if name.startswith("~") else "vin"
+            elif f in vft_of and inline_def:
+                kinds[f] = "vdi" if name.startswith("~") else "vin"
             else:
                 kinds[f] = "fn"
     return kinds, vft_of
@@ -488,13 +518,29 @@ def build_list(unit, kinds, vft_of, pos, what=None):
     for f in unit.funcs:
         if kinds[f] == "vin" or (kinds[f] == "gen" and f in vft_of and "~" in strip_args(unit.dem[f])):
             bundles.setdefault(vft_of[f], []).append(f)
+        elif kinds[f] == "vdi":  # inline destructor defined out of class: with its deleting destructor, last
+            bundles.setdefault(vft_of[f], []).append(f)
+            for g in unit.funcs:
+                if kinds[g] == "del" and f in unit.refs[g] and g not in bundles[vft_of[f]]:
+                    bundles[vft_of[f]].append(g)
+    pch_end = pos.get("pch_end") or 0
+    for v in list(bundles):  # bodies defined in the precompiled part are not bundled: they join the tail
+        keep = []
+        for m in bundles[v]:
+            if kinds[m] in ("vin", "vdi") and tu[m] is not None and tu[m] < pch_end:
+                kinds[m] = "pch"
+            else:
+                keep.append(m)
+        for m in keep:
+            if kinds[m] == "del" and any(kinds[r] == "pch" for r in unit.refs[m]):
+                kinds[m] = "pch"
+        bundles[v] = [m for m in keep if kinds[m] != "pch"]
     for v in bundles:
         bundles[v].sort(key=lambda f: (tu[f] is None, tu[f] or 0))
     bundled = {m for b in bundles.values() for m in b}
     vft_refs = {f: unit.vfts[f] for f in unit.funcs}
     key = {}
     # ordinary functions by translation-unit position
-    pch_end = pos.get("pch_end") or 0
     for f in unit.funcs:
         if f in bundled:
             continue
@@ -527,6 +573,9 @@ def build_list(unit, kinds, vft_of, pos, what=None):
                 users = [u for u in unit.funcs if vft_of[f] in unit.vfts[u] and srcpos(u) is not None]
                 p = min((srcpos(u) for u in users), default=None)
             key[f] = (0, p, 1, 0) if p is not None else (1, big, 0, 0)
+            if p is None and re.match(r"`vector (?:constructor|destructor) iterator'$", unit.dem[f]):
+                # the array helper of an inline function nobody emitted: it comes out among the first header bodies
+                key[f] = (-1, 0, 0, 0)
         elif k == "del":
             v = vft_of.get(f)
             needs_vft[f] = v
@@ -534,6 +583,10 @@ def build_list(unit, kinds, vft_of, pos, what=None):
             users = [u for u in unit.funcs if v and v in unit.vfts[u] and srcpos(u) is not None]
             p = min((srcpos(u) for u in users), default=None)
             key[f] = (0, p, 2, 0) if (p is not None and not dtor_implicit) else (1, big, 0, 0)
+            if v is None and not any("::~" in strip_args(unit.dem[r]) for r in unit.refs[f]):  # no vftable (`delete p` of a class with a destructor): listed right after its first user
+                us = [srcpos(u) for u in first_ref.get(f, ()) if srcpos(u) is not None]
+                if us:
+                    key[f] = (0, min(us), 1, 0)  # right after it; the user waits a pass
             for r in unit.refs[f]:  # an in-class virtual destructor is generated with it, just before it
                 if kinds.get(r) == "vdt" and r not in key:
                     key[r] = key[f][:2] + (1.5, 0)
@@ -893,6 +946,21 @@ SELF_TESTS = {
     # passes: c3 waits for b2 (defined later), e5 for c3
     "passes.cpp": "void ext(int);\nvoid b2();\nvoid a1() { ext(1); }\nvoid c3() { b2(); ext(3); }\n"
     "void b2() { ext(2); }\nvoid d4() { a1(); ext(4); }\nvoid e5() { c3(); ext(5); }\nvoid f6() { ext(6); }\n",
+    # members of an explicitly specialised library class (numeric_limits<float>) are ordinary functions in place
+    "speclass.cpp": "#include <limits>\nextern void use(float);\nvoid f1() { use(1.0f); }\n"
+    "void f2() { use(std::numeric_limits<float>::infinity()); }\nvoid f3() { use(2.0f); }\n",
+    # a virtual destructor defined `inline` out of class is bundled with its vftable like an in-class body
+    "inlinevdt.cpp": "extern void use(int);\nstruct T { virtual inline ~T(); virtual int a(); T(); int x; };\n"
+    "inline T::~T() {}\nvoid m0() { use(1); }\nT::T() { x = 3; use(2); }\nint T::a() { return x; }\n",
+    # `delete p` of a class without a vftable: its deleting destructor is listed right after the first user, which waits
+    "delnovft.cpp": "extern void use(int);\nstruct G { G(); ~G(); int x; };\nvoid m0() { use(0); }\n"
+    "void p(G *g) { delete g; use(5); }\nvoid m1() { use(1); }\nvoid m2() { use(4); }\n",
+    # the inline destructor and its deleting destructor follow the in-class virtual bodies in the vftable bundle,
+    # after the first EMITTED user (T::T() waits for late(), so T::T(int) is the user)
+    "inlinevdt2.cpp": "extern void use(int);\nvoid late();\n"
+    "struct T { virtual ~T(); virtual int a(); virtual int b() { use(7); return 1; } T(); T(int); int x; };\n"
+    "inline T::~T() {}\nvoid m0() { use(1); }\nT::T() { x = 3; late(); }\nvoid m1() { use(2); }\n"
+    "T::T(int) { x = 4; use(5); }\nint T::a() { return x; }\nvoid late() { use(9); }\n",
     # cycles: the later caller decides which member of the cycle goes first
     "cycle.cpp": "void ext(int);\nvoid a(int);\nvoid b(int);\nvoid a(int n) { if (n) b(n - 1); ext(1); }\n"
     "void b(int n) { if (n) a(n - 1); ext(2); }\nvoid u(int n) { a(3); ext(5); }\n",
