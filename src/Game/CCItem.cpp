@@ -5,36 +5,6 @@
 #include "ECBase/ECDynArray.h"
 #include "SmartData/Attribute.h"
 
-template <> SmartData::Attribute<int>::Attribute(const int &) throw();
-
-template <> SmartData::Attribute<int>::~Attribute();
-
-template <> SmartData::Attribute<bool>::Attribute(const bool &) throw();
-
-template <> SmartData::Attribute<bool>::~Attribute();
-
-template <> SmartData::Attribute<unsigned int>::Attribute(const unsigned int &) throw();
-
-template <> SmartData::Attribute<unsigned int>::~Attribute();
-
-template <> SmartData::Attribute<ECBase::ECString>::Attribute(const ECBase::ECString &);
-
-template <> SmartData::Attribute<ECBase::ECString>::~Attribute();
-
-template <> void *ECBase::ECDynArray<unsigned int>::At(unsigned int);
-
-template <> void ECBase::ECDynArray<unsigned int>::Clear(bool);
-
-template <> ECBase::ECDynArray<unsigned int>::ECDynArray(unsigned int);
-
-template <> void std::vector<unsigned int>::push_back(const unsigned int &);
-
-template <> void *ECBase::ECDynArray<int>::At(unsigned int);
-
-template <> void ECBase::ECDynArray<int>::Clear(bool);
-
-template <> ECBase::ECDynArray<int>::ECDynArray(unsigned int);
-
 #include "CCItem.h"
 #include "CCModule.h"
 #include "CCParty.h"
@@ -126,8 +96,6 @@ inline __declspec(noinline) ECBase::ECDynArray<unsigned int> *SmartData::Attribu
 {
     return &this->value;
 }
-
-template <> TlkString *SmartData::Attribute<TlkString>::GetValueAddress();
 
 template <> inline __declspec(noinline) void std::vector<CCItem *>::push_back(CCItem *const &value)
 {
