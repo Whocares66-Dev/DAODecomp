@@ -2925,7 +2925,7 @@ int CCObject::LoadFromStruct(Gff4::BlockRef *saveStruct)
     if (s->block)
     {
         SetPosition(
-            static_cast<const Math::Vector4f *>(s->ReadVector3ById(&Quaternion(), Gff4::FieldId::Position, &position)),
+            static_cast<const Math::Vector4f *>(s->ReadVector3ById(&Math::Vector4f(), Gff4::FieldId::Position, &position.x)),
             false);
         if (s->HasField(Gff4::FieldId::Orientation))
         {
@@ -3840,13 +3840,13 @@ void SaveSchema::AddCommandListAndActionQueueFields(Gff4::Template *builder, voi
 }
 
 // FUNCTION: 0x0069B7F0
-void SaveSchema::AddObjectNameField(void *builder, void *)
+void SaveSchema::AddObjectNameField(Gff4::Template *builder, void *)
 {
-    AddField(static_cast<Gff4::Template *>(builder), 0x3f7f, 0x11);
+    AddField(builder, 0x3f7f, 0x11);
 }
 
 // FUNCTION: 0x0069B810
-void SaveSchema::AddObjectLoopingAnimationField(void *builder, void *)
+void SaveSchema::AddObjectLoopingAnimationField(Gff4::Template *builder, void *)
 {
     AddField(static_cast<Gff4::Template *>(builder), 0x3f80, 4);
 }
