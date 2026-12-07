@@ -131,13 +131,6 @@ struct __declspec(align(16)) AlignedBuf
     int v[4];
 };
 
-class CArea
-{
-  public:
-    char pad0[0x658];
-    void *chunkManager;
-};
-
 // FUNCTION: 0x0076EA20
 Vector3 *__cdecl Vector3::ProjectOnto(Vector3 *__restrict out, const Vector3 *a, const Vector3 *b)
 {
@@ -589,10 +582,10 @@ void *__fastcall Camera::GetCurrentAreaChunkManager(CameraControllerExplore *)
     CCModule *module = g_clientExoApp->GetModule();
     if (module != 0)
     {
-        CArea *area = (CArea *)(module->CurrentArea());
+        CCArea *area = module->CurrentArea();
         if (area != 0)
         {
-            result = area->chunkManager;
+            result = area->chunkManager_658;
         }
     }
     return result;

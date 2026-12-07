@@ -1245,12 +1245,6 @@ __declspec(align(16)) struct Vec3f
 
 int _ftol2_sse();
 
-struct ECObject
-{
-    char pad0[0x20];
-    int areaId;
-};
-
 void ForScript_PreloadCharGen();
 
 extern Renderer::FrameBufferEffects *g_currentFrameBufferEffects;
@@ -3396,7 +3390,7 @@ int ScriptCommand::GETAREAFROMLOCATION(int, int)
     void *obj = 0;
     if (g_pVirtualMachine->StackPopEngineStructure(ScriptType::Location - ScriptType::EngineStructure, &obj) == 0)
         return VMError::StackUnderflow;
-    int v = ((ECObject *)obj)->areaId;
+    int v = static_cast<CScriptLocation *>(obj)->area;
     if (g_pVirtualMachine->StackPushObject(v) == 0)
         return VMError::StackOverflow;
     if (obj == 0)
