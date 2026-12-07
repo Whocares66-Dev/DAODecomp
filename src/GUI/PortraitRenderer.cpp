@@ -65,7 +65,6 @@ struct ClearColorValue : Renderer::ClearColor
 
 } // namespace
 
-template <> GraphicsStructures::Morph *Multithreading::SynchSafePointer<GraphicsStructures::Morph>::Get();
 
 #include "Graphics/IRenderableNode.h"
 

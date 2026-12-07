@@ -36,7 +36,6 @@ unsigned int PushGUIScreenMessage::GetType::s_guard;
 
 extern CRules *g_rules;
 
-template <> void ECBase::ECDynArray<ECBase::ECString>::RemoveRange(unsigned int index, unsigned int count);
 
 namespace Messages
 {

@@ -167,7 +167,6 @@ template __declspec(noinline) HostileCursor::pair();
 // External COMDATs owned by other TUs (ScreenFade.cpp, MaterialPass).
 template <>
 void ECBase::ECDynArray<Renderer::FrameBufferEffect *>::RemoveValue(Renderer::FrameBufferEffect *const &value);
-template <> void ECBase::ECDynArray<Renderer::FrameBufferEffect *>::DeleteAll(bool shrink);
 
 MapWithDescriptor DAT_00c34e18((LocString()));
 MapWithDescriptor DAT_00c34e50((LocString()));

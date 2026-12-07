@@ -4,9 +4,6 @@
 #include "PCH/GamePCH.h"
 #include "SmartData/Attribute.h"
 
-template <> ECBase::ECString *SmartData::Attribute<ECBase::ECString>::Get() const;
-template <> ECBase::ECDynArray<ECBase::ECString>::ECDynArray(unsigned int);
-template <> ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString> >::ECDynArray(unsigned int);
 
 #include "GameMode.h"
 #include "MapWithDescriptor.h"

@@ -8,9 +8,6 @@ extern const float kExploreColorFadeHoldSeconds = 2.0f;      // 0x00B1614C
 extern const float kExploreColorFadeDurationSeconds = 2.0f;  // 0x00B16150
 extern const float kExplorePostCutsceneFilterSeconds = 2.0f; // 0x00B16154 (Enter, Update)
 
-template <> void *ECBase::ECDynArray<unsigned int>::At(unsigned int);
-template <> void ECBase::ECDynArray<unsigned int>::Clear(bool);
-template <> void std::vector<unsigned int>::push_back(const unsigned int &);
 #include "ECBase/ECStringHashParams.h"
 #include "MapWithDescriptor.h"
 #include "AIMaster.h"
@@ -21,7 +18,6 @@ template <> void std::vector<unsigned int>::push_back(const unsigned int &);
 #include "MessageRegistry.h"
 #include "Messages/MessageFactoryRegistry.h"
 typedef stdext::hash_map<unsigned int, Messages::MessageFactoryEntry> ExploreMessageFactoryMap;
-template <> void ExploreMessageFactoryMap::_Mylist::_Incsize(ExploreMessageFactoryMap::_Mylist::size_type);
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #include "SmartData/TokenManager.h"
 #include "ECMemory/ECMemory.h"
@@ -85,9 +81,6 @@ template <> void ExploreMessageFactoryMap::_Mylist::_Incsize(ExploreMessageFacto
 #include "ECBase/ECList.h"
 #include "ECStack.h"
 #include "SmartData/Attribute.h"
-template <> SmartData::Attribute<int>::Attribute(const int &) throw();
-template <> SmartData::Attribute<bool>::Attribute(const bool &) throw();
-template <> SmartData::Attribute<unsigned int>::Attribute(const unsigned int &) throw();
 #include "SmartData/IAttribute.h"
 #include "SmartData/SmartObject.h"
 #include "Messages/GameMessage.h"
