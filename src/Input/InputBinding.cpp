@@ -177,8 +177,8 @@ bool Input::IsDown(int *key)
         {
             StateAnswer a, c;
             int k1, k2;
-            ((DeviceStates *)DeviceStates::Get())->GetInputState((unsigned *)b->FirstKey(&k1), &a);
-            ((DeviceStates *)DeviceStates::Get())->GetInputState((unsigned *)b->SecondKey(&k2), &c);
+            DeviceStates::Get()->GetInputState((unsigned *)b->FirstKey(&k1), &a);
+            DeviceStates::Get()->GetInputState((unsigned *)b->SecondKey(&k2), &c);
             result = result || (a.AsBool() && c.AsBool());
         }
         else
@@ -187,7 +187,7 @@ bool Input::IsDown(int *key)
             int k1, k2;
             if (*b->FirstKey(&k1))
             {
-                ((DeviceStates *)DeviceStates::Get())->GetInputState((unsigned *)b->FirstKey(&k2), &a);
+                DeviceStates::Get()->GetInputState((unsigned *)b->FirstKey(&k2), &a);
                 result = result || a.AsBool();
             }
         }
@@ -210,7 +210,7 @@ int Input::IntValue(int *param_1)
     if (*p == 0)
         return 0;
     StateAnswer ans;
-    ((DeviceStates *)DeviceStates::Get())->GetInputState((unsigned *)b->FirstKey((int *)&param_1), &ans);
+    DeviceStates::Get()->GetInputState((unsigned *)b->FirstKey((int *)&param_1), &ans);
     return ans.AsInt();
 }
 
@@ -228,7 +228,7 @@ float Input::FloatValue(int *param_1)
     if (*p == 0)
         return 0.0f;
     StateAnswer ans;
-    ((DeviceStates *)DeviceStates::Get())->GetInputState((unsigned *)b->FirstKey((int *)&param_1), &ans);
+    DeviceStates::Get()->GetInputState((unsigned *)b->FirstKey((int *)&param_1), &ans);
     return ans.AsFloat();
 }
 
@@ -248,8 +248,8 @@ int *Input::AxisPair(int *out, int *key)
             {
                 StateAnswer a;
                 StateAnswer c;
-                ((DeviceStates *)DeviceStates::Get())->GetInputState((unsigned *)b->FirstKey((int *)&key), &a);
-                ((DeviceStates *)DeviceStates::Get())->GetInputState((unsigned *)b->SecondKey((int *)&key), &c);
+                DeviceStates::Get()->GetInputState((unsigned *)b->FirstKey((int *)&key), &a);
+                DeviceStates::Get()->GetInputState((unsigned *)b->SecondKey((int *)&key), &c);
                 int hi = c.AsInt();
                 out[0] = a.AsInt();
                 out[1] = hi;

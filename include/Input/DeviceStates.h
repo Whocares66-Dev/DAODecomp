@@ -16,7 +16,7 @@ class Input::DeviceStates : public ECBase::ECList<ECInput::Event>
   public:
     DeviceStates();                          // 0x0087DD00
     ~DeviceStates();                         // 0x0087DB00
-    static void *Get();                      // 0x00402C30
+    static DeviceStates *Get();              // 0x00402C30
     ECInput::IRawInput *GetRawInputDevice(); // 0x004145A0
     // the raw input device's index, reserved once under one guard (0x00C1D270):
     // GetRawInputDevice 0x004145A0 and AddRawInputDevice 0x0087DC50 inline it
