@@ -55,6 +55,11 @@ static __forceinline void SetState(unsigned char v)
 
 extern const float g_preethamAirRefractiveIndex = 1.0003f;
 
+struct SkyMatrix
+{
+    int data[16];
+};
+
 struct Color4
 {
     float x, y, z, w;
@@ -1104,7 +1109,7 @@ void Graphics::ISceneInstance::UpdateSky()
     ((Math::VectorUA4f *)(sky + 2))->Math::VectorUA4f::VectorUA4f(*(const Math::Vector4f *)&atmosphere->vb0);
     ((Math::VectorUA4f *)(sky + 3))->Math::VectorUA4f::VectorUA4f(*(const Math::Vector4f *)&atmosphere->vc0);
     ((Math::VectorUA4f *)(sky + 4))->Math::VectorUA4f::VectorUA4f(*(const Math::Vector4f *)&atmosphere->v110);
-    *(Math::Matrix4x4f *)(sky + 5) = *(Math::Matrix4x4f *)&atmosphere->v120;
+    *(SkyMatrix *)(sky + 5) = *(SkyMatrix *)&atmosphere->v120;
     ((Math::VectorUA4f *)(cloud + 0))->Math::VectorUA4f::VectorUA4f(*(const Math::Vector4f *)&atmosphere->vd0);
     ((Math::VectorUA4f *)(cloud + 1))->Math::VectorUA4f::VectorUA4f(*(const Math::Vector4f *)&atmosphere->ve0);
     ((Math::VectorUA4f *)(cloud + 2))->Math::VectorUA4f::VectorUA4f(*(const Math::Vector4f *)&atmosphere->v160);

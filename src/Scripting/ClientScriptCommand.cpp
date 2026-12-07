@@ -2083,9 +2083,14 @@ int ClientScriptCommand::GUICALLFUNCTION(int commandId, int argumentCount)
 // FUNCTION: 0x006D6210
 int ClientScriptCommand::GETLOCALSTRING(int commandId, int argumentCount)
 {
+    // The key is built in the slot the float result also uses (the exe stores the float and the key at
+    // the same stack address).
     struct
     {
-        float fval;
+        union {
+            float fval;
+            int keyStorage[sizeof(ScriptVariableKey) / sizeof(int)];
+        };
         int objectId;
     } locals;
     ECBase::ECString name;
@@ -2120,7 +2125,8 @@ int ClientScriptCommand::GETLOCALSTRING(int commandId, int argumentCount)
     {
         if (backend != 0)
         {
-            ScriptVariableKey key(g_VirtualMachine->GetDword_0x0(), &name, 1);
+            ScriptVariableKey &key = *(ScriptVariableKey *)locals.keyStorage;
+            key.ScriptVariableKey::ScriptVariableKey(g_VirtualMachine->GetDword_0x0(), &name, 1);
             ival = backend->ForScript_GetLocalInt(&key);
         }
         if (g_VirtualMachine->StackPushInteger(ival) == 0)
@@ -2130,7 +2136,8 @@ int ClientScriptCommand::GETLOCALSTRING(int commandId, int argumentCount)
     {
         if (backend != 0)
         {
-            ScriptVariableKey key(g_VirtualMachine->GetDword_0x0(), &name, 1);
+            ScriptVariableKey &key = *(ScriptVariableKey *)locals.keyStorage;
+            key.ScriptVariableKey::ScriptVariableKey(g_VirtualMachine->GetDword_0x0(), &name, 1);
             locals.fval = backend->ForScript_GetLocalFloat(&key);
         }
         if (g_VirtualMachine->StackPushFloat(locals.fval) == 0)
@@ -2140,7 +2147,8 @@ int ClientScriptCommand::GETLOCALSTRING(int commandId, int argumentCount)
     {
         if (backend != 0)
         {
-            ScriptVariableKey key(g_VirtualMachine->GetDword_0x0(), &name, 1);
+            ScriptVariableKey &key = *(ScriptVariableKey *)locals.keyStorage;
+            key.ScriptVariableKey::ScriptVariableKey(g_VirtualMachine->GetDword_0x0(), &name, 1);
             result = backend->ForScript_GetLocalString(&key);
         }
         if (g_VirtualMachine->StackPushString(&result) == 0)
