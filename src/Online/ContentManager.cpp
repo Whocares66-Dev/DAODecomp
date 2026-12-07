@@ -1189,8 +1189,11 @@ ContentManager::ContentManager()
 // FUNCTION: 0x004AF4B0
 // Inline linkage keeps VC8 from propagating the callee's register usage into
 // RegisterClass 0x004AF550.
-inline Messages::ClassInfo *ContentManager::StaticClassInfo(){
-    DAO_CLASS_INFO_BODY(SmartData::SmartObject::StaticClassInfo())}
+inline Messages::ClassInfo *ContentManager::StaticClassInfo()
+{
+    static Messages::ClassInfoLink link(&s_classInfo, SmartData::SmartObject::StaticClassInfo());
+    return &s_classInfo;
+}
 
 // From src/Online/0x004AF510_ContentManager_GetClassInfo.cpp
 // FUNCTION: 0x004AF510
