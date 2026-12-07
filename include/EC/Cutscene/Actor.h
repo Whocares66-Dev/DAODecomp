@@ -184,7 +184,7 @@ class __declspec(align(16)) Actor
     void ResetClipGads();                         // 0x007D3BC0
     void ResetModel();                            // 0x007CE410
     void ResetModelAnimation();                   // 0x007CE600
-    void SetAnimationTime(ECBase::ECString *treeName, void *clipName,
+    void SetAnimationTime(ECBase::ECString *treeName, ECBase::ECString *clipName,
                           float clipTime); // 0x007CE1B0
     void SetAnimationWeight(ECBase::ECString *treeName, ECBase::ECString *clipName,
                             float weight);                         // 0x007CE0D0

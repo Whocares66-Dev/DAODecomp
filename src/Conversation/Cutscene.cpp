@@ -1461,9 +1461,9 @@ void EC::Cutscene::Actor::SetAnimationWeight(ECBase::ECString *treeName, ECBase:
 }
 
 // FUNCTION: 0x007CE1B0
-void EC::Cutscene::Actor::SetAnimationTime(ECBase::ECString *treeName, void *clipName, float clipTime)
+void EC::Cutscene::Actor::SetAnimationTime(ECBase::ECString *treeName, ECBase::ECString *clipName, float clipTime)
 {
-    if (((int *)clipName)[5] != 0)
+    if (clipName->size() != 0)
     {
         if (mappedCreatureId != 0xffffffff)
         {
