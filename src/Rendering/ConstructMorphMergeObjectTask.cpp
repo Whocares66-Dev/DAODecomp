@@ -753,12 +753,6 @@ void GraphicsStructures::GraphicsStructuresManager::ApplyLightmapToExistingModel
     ::GraphicsStructures::ApplyLightmapsOrTextureVariant(object, &params->meshes, &params->pool);
 }
 
-// The exe stores the IBaseObject sub-object pointer (Object + 8) in an ECDynArray<Object *>, unadjusted and unchecked (dev/known-hack-sites.md).
-static __forceinline Graphics::IBaseObject *AsBaseObject(GraphicsStructures::Object *obj)
-{
-    return reinterpret_cast<Graphics::IBaseObject *>(obj);
-}
-
 // FUNCTION: 0x005738F0
 Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::FindByName(ECBase::ECString *name)
 {
@@ -767,9 +761,9 @@ Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::FindByName
     unsigned int count = objects.InlineSize();
     for (unsigned int i = 0; i < count; ++i)
     {
-        if (AsBaseObject(*objects.GetOrDefault(i))->slot02()->EqualsNoCase(*name))
+        if ((*objects.GetOrDefault(i))->slot02()->EqualsNoCase(*name))
         {
-            return AsBaseObject(*objects.GetOrDefault(i));
+            return *objects.GetOrDefault(i);
         }
     }
     return 0;
@@ -827,7 +821,7 @@ void GraphicsStructures::GraphicsStructuresManager::GetMemoryFootprint(int *tota
         {
             if (objects[i])
             {
-                AsBaseObject(objects[i])->GetMemoryFootprint(&systemBytes, &videoBytes);
+                objects[i]->GetMemoryFootprint(&systemBytes, &videoBytes);
                 *total += systemBytes;
                 *other += videoBytes;
             }
@@ -903,7 +897,7 @@ void GraphicsStructures::GraphicsStructuresManager::UnregisterObject(Graphics::I
 {
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
-    objects.RemoveValue(reinterpret_cast<GraphicsStructures::Object *&>(object));
+    objects.RemoveValue(object);
 }
 
 // FUNCTION: 0x005752D0
@@ -1325,7 +1319,7 @@ void GraphicsStructures::GraphicsStructuresManager::RegisterObject(Graphics::IBa
 {
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
-    objects.push_back(reinterpret_cast<GraphicsStructures::Object *&>(object));
+    objects.push_back(object);
 }
 
 // FUNCTION: 0x00578780
@@ -1333,12 +1327,12 @@ bool GraphicsStructures::GraphicsStructuresManager::FindObjectsByModelName(ECBas
 {
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
-    ECBase::ECDynArray<GraphicsStructures::Object *> *out = static_cast<ECBase::ECDynArray<GraphicsStructures::Object *> *>(outVector);
+    ECBase::ECDynArray<Graphics::IBaseObject *> *out = static_cast<ECBase::ECDynArray<Graphics::IBaseObject *> *>(outVector);
     out->Clear(false);
     unsigned int count = objects.size();
     for (unsigned int i = 0; i < count; ++i)
     {
-        if (AsBaseObject(objects[i])->GetModelName()->EqualsNoCase(*name))
+        if (objects[i]->GetModelName()->EqualsNoCase(*name))
         {
             out->push_back(objects[i]);
         }

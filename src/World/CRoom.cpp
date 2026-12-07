@@ -92,7 +92,7 @@ static __forceinline bool TakeObject(CRoom *room, unsigned int i, Graphics::IBas
     {
         if (scene[i])
             delete scene[i];
-        scene[i] = reinterpret_cast<Graphics::IBaseObject *>(*room->pendingObjects.GetOrDefault(i));
+        scene[i] = *room->pendingObjects.GetOrDefault(i);
         scene[i]->SetRoom(room);
         scene[i]->SetFlagBits(0x8000);
         *room->pendingObjects.GetOrDefault(i) = 0;
@@ -108,18 +108,12 @@ static __forceinline unsigned int &RoomVisAt(ECBase::ECDynArray<unsigned int> &v
 }
 
 // Keep indexed access inline when Unload calls vector::size out of line.
-static __forceinline GraphicsStructures::Object *&RoomObjectAt(ECBase::ECDynArray<GraphicsStructures::Object *> &objects,
+static __forceinline Graphics::IBaseObject *&RoomObjectAt(ECBase::ECDynArray<Graphics::IBaseObject *> &objects,
                                                               unsigned int index)
 {
     if (objects.RawFirst() != 0 && index < objects.InlineSize())
         return objects.CheckedAt(index);
-    return ECBase::ECDynArray<GraphicsStructures::Object *>::s_default;
-}
-
-static __forceinline Graphics::IBaseObject *RoomBaseObjectAt(ECBase::ECDynArray<GraphicsStructures::Object *> &objects,
-                                                             unsigned int index)
-{
-    return reinterpret_cast<Graphics::IBaseObject *>(RoomObjectAt(objects, index));
+    return ECBase::ECDynArray<Graphics::IBaseObject *>::s_default;
 }
 
 static __forceinline EC::ModelPlacementArray *ModelPlacementsOf(CRoom *room)
@@ -291,17 +285,17 @@ bool CRoom::CanSeeRoom(int roomNumber)
 // FUNCTION: 0x005D2360
 void CRoom::Show(bool shown)
 {
-    ECBase::ECDynArray<GraphicsStructures::Object *> &objects = *GetSceneObjectVector();
+    ECBase::ECDynArray<Graphics::IBaseObject *> &objects = *GetSceneObjectVector();
     unsigned int count = objects.InlineSize();
     for (unsigned int i = 0; i < count; ++i)
     {
         if (RoomObjectAt(objects, i) != 0)
         {
-            RoomBaseObjectAt(objects, i)->SetTintAlpha(&darknessLevel);
+            RoomObjectAt(objects, i)->SetTintAlpha(&darknessLevel);
             if (shown)
-                RoomBaseObjectAt(objects, i)->SetFlagBits(1);
+                RoomObjectAt(objects, i)->SetFlagBits(1);
             else
-                RoomBaseObjectAt(objects, i)->ClearFlagBits(1);
+                RoomObjectAt(objects, i)->ClearFlagBits(1);
         }
     }
     NoOp();
@@ -331,7 +325,7 @@ unsigned int CRoom::ResetPendingObjects()
     {
         pendingObjects.push_back(0);
     }
-    modelHandles = reinterpret_cast<Graphics::IBaseObject **>(pendingObjects.Begin());
+    modelHandles = pendingObjects.Begin();
     return n;
 }
 
@@ -587,7 +581,7 @@ void CRoom::Load(int index, void *layout, bool background)
 // FUNCTION: 0x005D30E0
 void CRoom::Unload(void *layout, int arg2)
 {
-    ECBase::ECDynArray<GraphicsStructures::Object *> *objects = GetSceneObjectVector();
+    ECBase::ECDynArray<Graphics::IBaseObject *> *objects = GetSceneObjectVector();
     for (unsigned int i = 0; i < objects->size(); ++i)
     {
         if (RoomObjectAt(*objects, i))
@@ -787,7 +781,7 @@ template __declspec(noinline) void std::vector<unsigned int>::resize(size_type);
 
 template __declspec(noinline) void std::vector<int>::resize(size_type); // 0x005AE960
 
-template __declspec(noinline) void std::vector<GraphicsStructures::Object *>::resize(size_type); // 0x005AE960
+template __declspec(noinline) void std::vector<Graphics::IBaseObject *>::resize(size_type); // 0x005AE960
 
 namespace Gff4
 {
@@ -902,7 +896,7 @@ bool CRoom::LoadRml(const ResRef &filename, void *owner)
             ReadModelPlacement(&item, modelPlacements.GetAt(i));
         }
     }
-    ECBase::ECDynArray<GraphicsStructures::Object *> *objects = GetSceneObjectVector();
+    ECBase::ECDynArray<Graphics::IBaseObject *> *objects = GetSceneObjectVector();
     unsigned int placementCount = modelPlacements.count;
     objects->resize(placementCount);
     NoOp();

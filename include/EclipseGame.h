@@ -169,7 +169,7 @@ class EclipseGame
     unsigned char unk1F2;                // +0x1F2
     unsigned char unk1F3;                // +0x1F3
     unsigned char singleCore;            // +0x1F4: 0x00410E18 in Run
-    ECBase::ECDynArray<GraphicsStructures::Object *> vec1F8; // +0x1F8: 0x0040DE87 (RemoveQueuedSceneObjects 0x00410F00
+    ECBase::ECDynArray<Graphics::IBaseObject *> vec1F8; // +0x1F8: 0x0040DE87 (RemoveQueuedSceneObjects 0x00410F00
                                                              // deletes its elements)
     unsigned char f208;                                      // +0x208: 0x00404462 in InitializeGame
     unsigned char f209;                                      // +0x209: 0x0040447B in InitializeGame

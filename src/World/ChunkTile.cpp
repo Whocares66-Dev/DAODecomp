@@ -1204,7 +1204,7 @@ inline int EC::CExteriorChunk::GetModelPlacementCount()
 // FUNCTION: 0x005CE3D0
 inline Graphics::IBaseObject *EC::CExteriorChunk::GetSceneObject(unsigned int index)
 {
-    return reinterpret_cast<Graphics::IBaseObject *>(sceneObjects[index]);
+    return sceneObjects[index];
 }
 
 // FUNCTION: 0x005CE410
@@ -1215,7 +1215,7 @@ inline void EC::CExteriorChunk::Update(float dt, void *layout)
         cutoffFade = g_cutoffFade;
         collisionTreeForest->stamp = -1;
     }
-    ECBase::ECDynArray<GraphicsStructures::Object *> *objects = &sceneObjects;
+    ECBase::ECDynArray<Graphics::IBaseObject *> *objects = &sceneObjects;
     objects->Clear(false);
     Math::Vector4f position;
     position.v = static_cast<ChunkManager *>(layout)->streamPoint.v;
@@ -1260,7 +1260,7 @@ inline void EC::CExteriorChunk::Unload(void *layout, int flag)
     {
         for (unsigned i = 0; i < sceneObjects.size(); ++i)
         {
-            area->scene->RemoveObject(reinterpret_cast<Graphics::IBaseObject *>(sceneObjects[i]), false);
+            area->scene->RemoveObject(sceneObjects[i], false);
             delete sceneObjects[i];
         }
         sceneObjects.Clear(false);
@@ -1411,7 +1411,7 @@ void EC::CExteriorChunk::LoadRml(ChunkManager *parent)
             {
                 Graphics::ISceneInstance *scene = parent->scene;
                 scene->PlaceModelObject(sceneObject, this, &placement);
-                sceneObjects.push_back(reinterpret_cast<GraphicsStructures::Object *&>(sceneObject));
+                sceneObjects.push_back(sceneObject);
             }
         }
         // VC8 folds these two paths into a single pair of increments. Merging them in the source changes register

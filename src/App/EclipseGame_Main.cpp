@@ -2296,10 +2296,10 @@ void EclipseGame::RemoveQueuedSceneObjects()
     int count = vec1F8.size();
     for (int i = 0; i < count; ++i)
     {
-        GraphicsStructures::Object *&slot = vec1F8[i];
+        Graphics::IBaseObject *&slot = vec1F8[i];
         Eclipse::IGraphicsInternal *graphics = g_graphics;
-        GraphicsStructures::Object *object = slot;
-        graphics->GetCurrentScene()->RemoveObject(reinterpret_cast<Graphics::IBaseObject *>(object), false);
+        Graphics::IBaseObject *object = slot;
+        graphics->GetCurrentScene()->RemoveObject(object, false);
         delete object;
     }
     vec1F8.Clear(false);

@@ -170,7 +170,7 @@ class Object : public Graphics::IAnimatable,
     virtual ECBase::ECDynArray<Graphics::MaterialObjectInstance *> FindMaterialInstancesByName(ECBase::ECString *name); // slot 45, 0x0054CCA0
     virtual void ShowBoundsBox(bool show,
                                Graphics::ISceneInstance *scene);     // slot 46, 0x00545830
-    virtual ECBase::ECDynArray<Object *> *GetBoundingShapeObjects(); // slot 47, 0x0054CE30 (returns
+    virtual ECBase::ECDynArray<Graphics::IBaseObject *> *GetBoundingShapeObjects(); // slot 47, 0x0054CE30 (returns
                                                                      // &boundingShapeObjects)
     virtual void UpdateControllers(double dt);                       // slot 48, 0x00547580
     virtual void BuildClipLists(double);                             // slot 49, 0x0054D4B0
@@ -495,7 +495,7 @@ class Object : public Graphics::IAnimatable,
     ECBase::ECDynArray<Animation::BlendNode> blendNodes;           // +0x208
     ECBase::ECDynArray<Animation::ClipContribution> overrideClips; // +0x218
     ECBase::ECDynArray<Animation::ClipContribution> additiveClips; // +0x228
-    ECBase::ECDynArray<Object *> boundingShapeObjects;             // +0x238
+    ECBase::ECDynArray<Graphics::IBaseObject *> boundingShapeObjects;             // +0x238
     TriggerSubObject *triggerSubObject;                            // +0x248
     void *simulatableUserData;                                     // +0x24C
     Object *boundsBox;                                             // +0x250
