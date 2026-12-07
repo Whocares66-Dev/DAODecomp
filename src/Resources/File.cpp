@@ -296,10 +296,10 @@ unsigned int Gff4::File::GetStructAlignment(void *view)
         unsigned int index = 0;
         while (index < count)
         {
-            int *field = (int *)v->GetFieldByIndex((int)index);
-            if (field[2] == 0)
+            Gff4::Field *field = v->GetFieldByIndex((int)index);
+            if (field->offset == 0)
             {
-                return GetTypeAlignment(Gff4::TypeWord((unsigned int)field[1]));
+                return GetTypeAlignment(Gff4::TypeWord(field->typeWord));
             }
             index = index + 1;
         }
@@ -1682,7 +1682,7 @@ bool Gff4::File::ConvertValue(File *srcFile, Block *src, unsigned srcOffset, Typ
                 {
                     do
                     {
-                        const Field &from = *static_cast<const Field *>(srcView.GetFieldByIndex(i));
+                        const Field &from = *srcView.GetFieldByIndex(i);
                         const Field *__restrict to = FindCorrespondingField(dstView, from);
                         if (to)
                         {
@@ -1997,7 +1997,7 @@ bool Gff4::File::ReadValueFromImage(const void *image, unsigned size, Block *blo
         unsigned fieldBase = base;
         for (unsigned i = 0; i < count; ++i)
         {
-            Field *field = static_cast<Field *>(view.GetFieldByIndex((int)i));
+            Field *field = view.GetFieldByIndex((int)i);
             if (!ReadValueFromImage(image, size, block, ReadFieldOffset(field, fieldBase), ReadFieldTypeWord(field)))
                 return false;
         }
@@ -2127,7 +2127,7 @@ Gff4::Template Gff4::File::BuildTemplate(Template value)
     result.structSize = total;
     for (unsigned int j = 0; j < (unsigned int)view.GetFieldCount(); ++j)
     {
-        Field *source = (Field *)view.GetFieldByIndex(j);
+        Field *source = view.GetFieldByIndex(j);
         Field field;
         InitializeField(field, source->label, source->typeWord, source->offset);
         fields.push_back(field);
@@ -2148,7 +2148,7 @@ bool Gff4::File::ExpandStructTemplates(unsigned int templateIndex)
             unsigned int fieldCount = view.GetFieldCount();
             for (unsigned int j = 0; j < fieldCount; ++j)
             {
-                Field *binding = static_cast<Field *>(view.GetFieldByIndex(j));
+                Field *binding = view.GetFieldByIndex(j);
                 if (static_cast<unsigned short>(binding->typeWord) == templateIndex &&
                     (static_cast<unsigned char>(binding->typeWord >> 30) & 1) &&
                     !(static_cast<unsigned char>(binding->typeWord >> 29) & 1) &&
@@ -2159,7 +2159,7 @@ bool Gff4::File::ExpandStructTemplates(unsigned int templateIndex)
                     unsigned int k = 0;
                     do
                     {
-                        Field *field = static_cast<Field *>(view.GetFieldByIndex(k));
+                        Field *field = view.GetFieldByIndex(k);
                         local.AddField(field->label, reinterpret_cast<const FieldType &>(field->typeWord));
                         ++k;
                     } while (k < fieldCount);

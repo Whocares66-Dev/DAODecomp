@@ -77,7 +77,7 @@ unsigned int Clip::EventKey::GetId()
 {
     Gff4::TemplateView view;
     unsigned int defaultValue = 0;
-    unsigned int *field = static_cast<unsigned int *>(GetTemplateView(&view)->GetFieldByIndex(1));
+    Gff4::Field *field = GetTemplateView(&view)->GetFieldByIndex(1);
     return ReadDword(field, &defaultValue);
 }
 

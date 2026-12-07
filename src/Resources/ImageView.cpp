@@ -80,17 +80,17 @@ int Gff4::TemplateView::GetStructSize()
 
 // From src/Resources/0x004D5200_Gff4_TemplateView_GetFieldByIndex.cpp
 // FUNCTION: 0x004D5200
-void *Gff4::TemplateView::GetFieldByIndex(int index)
+Gff4::Field *Gff4::TemplateView::GetFieldByIndex(int index)
 {
     if (record != 0)
     {
-        char *base = (char *)fields;
+        Field *base = fields;
         if (base != 0)
         {
             int count = GetFieldCount();
             if ((unsigned)index < (unsigned)count)
             {
-                return base + index * 12;
+                return base + index;
             }
         }
     }
