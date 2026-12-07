@@ -5327,7 +5327,7 @@ void EC::Cutscene::Actor::ActionPlayAnimation::ApplyGadStep(float tLocal, float 
                          : *Gff4::StructReader::ListPointer::HeaderAt(gadRotation.data, gadRotation.offset);
     Quad rot;
     AnimClip::SampleRotationKeys((float *)&rot,
-                                 (AnimClip::RotationKey *)(*(char **)&gadRotation.data +
+                                 (AnimClip::RotationKey *)(*(char *volatile *)&gadRotation.data +
                                                            *(volatile unsigned int *)&gadRotation.offset + 4),
                                  w / 5, tLocal);
 
