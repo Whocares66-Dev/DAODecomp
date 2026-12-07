@@ -564,7 +564,7 @@ void GraphicsStructures::ObjectNodeEmitter::Birth(float *outPositionAndVelocity,
     if ((this->emitterBlueprint->flags131 & 0x80) != 0)
     {
         scratch.v = _mm_sub_ps(this->params.v50.v, pos.v);
-        float *r = (float *)Vector3::Normalized((Vector3 *)&work.mat, (const Vector3 *)&scratch);
+        float *r = (float *)Vector3::Normalized(&work.mat, &scratch);
         vel.v = *(__m128 *)r;
     }
     if (this->params.spawnSpreadX != 0.0)

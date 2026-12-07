@@ -927,7 +927,7 @@ void GameModePartyPicker::SetStageCamera()
     PackedValue target;
     target.floats = _mm_add_ps(height.v, center.v);
     direction.v = DifferenceOfPackedPoints(target.doubles, origin.doubles);
-    direction.v = *(__m128 *)Vector3::Normalized((Vector3 *)&height, (Vector3 *)&direction);
+    direction.v = Vector3::Normalized(&height, &direction)->v;
 
     Quaternion q = Quaternion::FromYawPitchRoll(Vector3::ToAngle(*(Vector3 *)&direction),
                                                 Vector3::Elevation((Vector3 *)&direction), 0.0f);

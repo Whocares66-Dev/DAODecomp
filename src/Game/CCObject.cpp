@@ -1010,7 +1010,7 @@ void CCObject::ApplyRootMotion(float dt)
     }
     orient.z = 0.0f;
     Math::Vector4f out;
-    Math::Vector4f *r = (Math::Vector4f *)Vector3::Normalized((Vector3 *)&out, (const Vector3 *)&orient);
+    Math::Vector4f *r = Vector3::Normalized(&out, &orient);
     orient.v = r->v;
     SetOrientation(&orient.v);
 }

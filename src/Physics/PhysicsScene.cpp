@@ -691,14 +691,14 @@ float Physics::RaycastReportAll::AngleToSphereEdgeDegrees(const Math::Vector4f *
     v.z = t * dir.z;
     *(__m128 *)&v = _mm_sub_ps(_mm_add_ps(vs, *(__m128 *)&v), *(const __m128 *)point);
     Math::Vector4f n;
-    Vector3 *nn = Vector3::Normalized((Vector3 *)&n, (const Vector3 *)&v);
+    Math::Vector4f *nn = Vector3::Normalized(&n, &v);
     __m128 pv = _mm_load_ps(&point->x);
     v.x = nn->x * distance;
     v.y = nn->y * distance;
     v.z = nn->z * distance;
     *(__m128 *)&v = _mm_sub_ps(_mm_add_ps(pv, *(__m128 *)&v), *(const __m128 *)start);
-    Vector3 *nd2 = Vector3::Normalized((Vector3 *)&n, (const Vector3 *)&dir);
-    return Vector3::AngleBetweenUnitDegrees(Vector3::Normalized((Vector3 *)&dir, (const Vector3 *)&v), nd2);
+    Math::Vector4f *nd2 = Vector3::Normalized(&n, &dir);
+    return Vector3::AngleBetweenUnitDegrees(Vector3::Normalized(&dir, &v), nd2);
 }
 
 // FUNCTION: 0x008221F0 NxUserRaycastReport::`scalar deleting destructor'
