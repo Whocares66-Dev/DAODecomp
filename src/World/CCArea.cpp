@@ -1546,7 +1546,7 @@ void *CCTrigger::Create(int type)
 // FUNCTION: 0x0067A850
 Container12::Container12()
 {
-    data = new Inner();
+    data = new PooledList();
 }
 
 // From src/Messaging/0x0067A880_OnMinimapScaleChangedMessage_Create.cpp
@@ -3860,7 +3860,7 @@ int CCArea::ReadAreaFields(unsigned *are_gff)
             if (!expansion)
                 return 0;
             expansion->id = gff->ReadFieldINT(&element, "Expansion_ID", &success, 0);
-            static_cast<AIEventList *>(&expansions)->PushBack(expansion);
+            expansions.PushBack(expansion);
         }
     }
 
@@ -4336,7 +4336,7 @@ void CCArea::DestroyContents()
     DestroyAllMobileObjects();
     UnregisterFromWorld();
 
-    AIEventList *events = static_cast<AIEventList *>(&expansions);
+    AIEventList *events = &expansions;
     int empty;
     if (!events->IsEmpty())
     {
