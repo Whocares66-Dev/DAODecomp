@@ -49,8 +49,14 @@
 #include "SetFullScreenGUIMessage.h"
 #include "GUI/InvokeCallbackMessage.h"
 #include "Gff4/FieldIds.h"
+#include "Messages/DataStream.h"
 
+Messages::ClassInfo BuyItemMessage::s_classInfo = {-1, 0};
+Messages::ClassInfo SellItemMessage::s_classInfo = {-1, 0};
 Messages::ClassInfo Store::s_classInfo = {-1, 0};
+
+unsigned int BuyItemMessage::GetType::s_guard;
+unsigned int SellItemMessage::GetType::s_guard;
 
 extern unsigned int g_inventoryFlags;
 
@@ -223,6 +229,112 @@ static __forceinline void AddField(Gff4::Template *builder, unsigned int id, uns
 #undef RegisterClass
 
 // Keep the original register result for these side-effect-only overrides.
+
+// From src/Messaging/0x007EAF60_BuyItemMessage_Create.cpp
+// FUNCTION: 0x007EAF60
+void *BuyItemMessage::Create()
+{
+    return new BuyItemMessage();
+}
+
+// From src/Messaging/0x007EAFE0_SellItemMessage_Create.cpp
+// FUNCTION: 0x007EAFE0
+void *SellItemMessage::Create()
+{
+    return new SellItemMessage();
+}
+
+// From src/Messaging/0x007EB060_CloseStoreMessage_Create.cpp
+// FUNCTION: 0x007EB060
+void *CloseStoreMessage::Create()
+{
+    return new CloseStoreMessage();
+}
+
+// From src/Messaging/0x007EB0C0_BuyItemMessage_GetType.cpp
+// FUNCTION: 0x007EB0C0
+void *BuyItemMessage::GetType()
+{
+    if ((BuyItemMessage::GetType::s_guard & 1) == 0)
+    {
+        BuyItemMessage::GetType::s_guard = BuyItemMessage::GetType::s_guard | 1;
+        s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// From src/Messaging/0x007EB0F0_BuyItemMessage_Clone.cpp
+// FUNCTION: 0x007EB0F0
+void *BuyItemMessage::Clone()
+{
+    return new BuyItemMessage(*this);
+}
+
+// From src/Messaging/0x007EB170_BuyItemMessage_InitType.cpp
+// FUNCTION: 0x007EB170
+void BuyItemMessage::InitType()
+{
+    if ((GetType::s_guard & 1) == 0)
+    {
+        GetType::s_guard = GetType::s_guard | 1;
+        s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+}
+
+// From src/Messaging/0x007EB190_BuyItemMessage_GetName.cpp
+// FUNCTION: 0x007EB190
+void *BuyItemMessage::GetName()
+{
+    static ECBase::ECString s_name(L"BuyItemMessage");
+    return &s_name;
+}
+
+// From src/Messaging/0x007EB200_SellItemMessage_GetType.cpp
+// FUNCTION: 0x007EB200
+void *SellItemMessage::GetType()
+{
+    if ((GetType::s_guard & 1) == 0)
+    {
+        GetType::s_guard = GetType::s_guard | 1;
+        s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// From src/Messaging/0x007EB230_SellItemMessage_Clone.cpp
+// FUNCTION: 0x007EB230
+void *SellItemMessage::Clone()
+{
+    return new SellItemMessage(*this);
+}
+
+// From src/Messaging/0x007EB2B0_SellItemMessage_InitType.cpp
+// FUNCTION: 0x007EB2B0
+void SellItemMessage::InitType()
+{
+    if ((GetType::s_guard & 1) == 0)
+    {
+        GetType::s_guard = GetType::s_guard | 1;
+        s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+}
+
+// From src/Messaging/0x007EB2D0_SellItemMessage_GetName.cpp
+// FUNCTION: 0x007EB2D0
+void *SellItemMessage::GetName()
+{
+    static ECBase::ECString s_name(L"SellItemMessage");
+    return &s_name;
+}
+
+// the exe folds this body with 0x00773BD0
+void SellItemMessage::Read(void *stream)
+{
+    Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
+    input->ReadUInt32(&creatureId);
+    input->ReadUInt32(&itemId);
+    input->ReadInt32(&count);
+}
 
 // FUNCTION: 0x007EB340
 inline DAO_IMPLEMENT_CLASS_INFO(Store, SmartData::SmartObject::StaticClassInfo());
