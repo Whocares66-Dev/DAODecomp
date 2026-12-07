@@ -54,7 +54,7 @@ void GraphicsStructures::ObjectNodeBone::UpdateWorldTransform(Math::Matrix4x4f *
 // From
 // src/Rendering/0x005B5DB0_GraphicsStructures_ObjectNodeBone_UpdateBindPose.cpp
 // FUNCTION: 0x005B5DB0
-void GraphicsStructures::ObjectNodeBone::UpdateBindPose(void *parentBind)
+void GraphicsStructures::ObjectNodeBone::UpdateBindPose(Math::Matrix4x4f *parentBind)
 {
     Math::Matrix4x4f local90;
     Math::Matrix4x4f local50;

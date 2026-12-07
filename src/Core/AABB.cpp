@@ -84,7 +84,7 @@ void Math::AABB::UpdateCenter()
 
 // From src/Core/0x004D2B90_Math_AABB_AABB.cpp
 // FUNCTION: 0x004D2B90
-Math::AABB::AABB(void *points, unsigned int count) throw()
+Math::AABB::AABB(float *points, unsigned int count) throw()
     : min(0.0f, 0.0f, 0.0f), max(0.0f, 0.0f, 0.0f), center(0.0f, 0.0f, 0.0f)
 {
     min.x = 9.999999944957273e+32f;
@@ -240,7 +240,7 @@ void Math::AABB::GetCenter(void *out)
 
 // From src/Core/0x004D3000_Math_AABB_SetFromPoints.cpp
 // FUNCTION: 0x004D3000
-void Math::AABB::SetFromPoints(void *points, unsigned int stride, unsigned int count)
+void Math::AABB::SetFromPoints(char *points, unsigned int stride, unsigned int count)
 {
     Vector4f mn;
     mn.x = s_infinity;
@@ -309,7 +309,7 @@ void Math::AABB::SetFromPoints(void *points, unsigned int stride, unsigned int c
 namespace Math
 {
 // FUNCTION: 0x004D31C0
-bool AABB::IntersectSegment(void *from, void *to, void *hit, void *params, void *p5)
+bool AABB::IntersectSegment(float *from, void *to, void *hit, char *params, void *p5)
 {
     struct
     {

@@ -783,7 +783,7 @@ void ChunkTile::SetDetail(int d, void *layout, bool block)
         if (block == 1)
         {
             ReplaceModelResource(oldModel, &records[d]);
-            PlaceModel((Graphics::IBaseObject *)oldModel, layout, 0);
+            PlaceModel(oldModel, layout, 0);
             return;
         }
         task = new GraphicsStructures::ConstructLightmapForExistingModelTask(
@@ -798,8 +798,8 @@ void ChunkTile::SetDetail(int d, void *layout, bool block)
         ownerChunk->AddDetailRef(currentDetail);
         if (block == 1)
         {
-            void *m = ModelPlacement::CreateObject(&records[d]);
-            PlaceModel((Graphics::IBaseObject *)m, layout, 0);
+            Graphics::IBaseObject *m = ModelPlacement::CreateObject(&records[d]);
+            PlaceModel(m, layout, 0);
             return;
         }
         task = (GraphicsStructures::ConstructLightmapForExistingModelTask *)new GraphicsStructures::ConstructObjectTask(

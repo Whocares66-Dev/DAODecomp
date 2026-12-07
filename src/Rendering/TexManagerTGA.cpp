@@ -218,7 +218,7 @@ TexManager::FillTGADataOp *MakeFillTGADataOp()
 }
 
 // FUNCTION: 0x0084C590
-Graphics::Texture2D *TexManager::CreateTextureFromTGA(void *tgaHeader, Graphics::GraphicsDriver *device)
+Graphics::Texture2D *TexManager::CreateTextureFromTGA(unsigned short *tgaHeader, Graphics::GraphicsDriver *device)
 {
     const TGAFmt *info = static_cast<const TGAFmt *>(TGA::GetFormatInfo(tgaHeader));
     if (info == 0)

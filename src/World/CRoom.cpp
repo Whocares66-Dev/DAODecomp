@@ -523,11 +523,11 @@ void CRoom::Update(float seconds, void *layout)
 }
 
 // FUNCTION: 0x005D2F00
-void CRoom::Load(int index, void *layout, bool background)
+void CRoom::Load(int index, IAreaLayout *layout, bool background)
 {
     if (loadState != 0)
     {
-        ECBase::ECString::Format(&rimName, L"%ls_%i.rim", ((IAreaLayout *)layout)->layoutName.c_str(), roomId);
+        ECBase::ECString::Format(&rimName, L"%ls_%i.rim", layout->layoutName.c_str(), roomId);
         ECResMan::ResMan *mgr = ECResMan::Manager();
         bool loaded = (mgr->GetRimLoadState(&rimName) == 2);
         if (background)

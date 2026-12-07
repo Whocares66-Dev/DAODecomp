@@ -67,12 +67,12 @@ void D3DDriver::D3DVertexShader::OnDeviceReset(IDirect3DDevice9 *device)
 
 // From src/Rendering/0x00874100_D3DDriver_D3DVertexShader_SetFloatConstant.cpp
 // FUNCTION: 0x00874100
-void D3DDriver::D3DVertexShader::SetFloatConstant(ShaderParameter *param, const void *a, unsigned int b)
+void D3DDriver::D3DVertexShader::SetFloatConstant(ShaderParameter *param, const unsigned int *a, unsigned int b)
 {
     if (param)
     {
         unsigned int n = 0;
-        void *data = param->PackData(a, b, &n);
+        float *data = param->PackData(a, b, &n);
         unsigned int count = param->registerCount;
         if (n < count)
         {
@@ -84,7 +84,7 @@ void D3DDriver::D3DVertexShader::SetFloatConstant(ShaderParameter *param, const 
 
 // From src/Rendering/0x00874150_D3DDriver_D3DVertexShader_SetIntConstant.cpp
 // FUNCTION: 0x00874150
-void D3DDriver::D3DVertexShader::SetIntConstant(ShaderParameter *param, const void *a, unsigned int b)
+void D3DDriver::D3DVertexShader::SetIntConstant(ShaderParameter *param, const unsigned int *a, unsigned int b)
 {
     if (param != 0)
     {
@@ -133,7 +133,7 @@ void D3DDriver::D3DVertexShader::SetParameterBool(ShaderParameter *parameter, bo
 
 // From src/Rendering/0x00874230_D3DDriver_D3DVertexShader_SetParameterData.cpp
 // FUNCTION: 0x00874230
-void D3DDriver::D3DVertexShader::SetParameterData(ShaderParameter *param, const void *a, unsigned int b)
+void D3DDriver::D3DVertexShader::SetParameterData(ShaderParameter *param, const unsigned int *a, unsigned int b)
 {
     if (param != 0 && a != 0)
     {

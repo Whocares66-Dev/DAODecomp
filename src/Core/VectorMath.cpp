@@ -190,7 +190,7 @@ int __cdecl Math::VectorUA4f::EqualsHomogeneous(void *a, float *b)
 
 // From src/Core/0x004D4930_Math_VectorUA4f_NotEqualsHomogeneous.cpp
 // FUNCTION: 0x004D4930
-bool __cdecl Math::VectorUA4f::NotEqualsHomogeneous(void *a, void *b)
+bool __cdecl Math::VectorUA4f::NotEqualsHomogeneous(void *a, float *b)
 {
     bool r = (unsigned char)Math::VectorUA4f::EqualsHomogeneous(a, b);
     return !r;

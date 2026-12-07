@@ -28,7 +28,7 @@ __declspec(noinline) void DeletingResourceProcessorMap::EraseAndDelete(const ECB
 }
 
 // FUNCTION: 0x004E6FC0
-void Resource::RegisterProcessor(const void *extension, void *processor)
+void Resource::RegisterProcessor(const ECBase::ECString *extension, ResourceProcessor *processor)
 {
     const ECBase::ECString &key = *extension;
     if (s_processors.map.find(key) != s_processors.map.end())
