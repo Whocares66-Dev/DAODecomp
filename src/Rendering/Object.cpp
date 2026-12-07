@@ -2982,7 +2982,7 @@ done:
 bool GraphicsStructures::Object::PlayNodeOnTree(Animation::ModelAnimationTree *tree, const ECBase::ECString *nodeName,
                                                 float speed, float startTime)
 {
-    return tree->PlayNode(const_cast<wchar_t *>(nodeName->c_str()), speed, startTime);
+    return tree->PlayNode(nodeName->c_str(), speed, startTime);
 }
 
 // From src/Rendering/0x00546E20_GraphicsStructures_Object_ReleaseTrackRow.cpp
@@ -3001,7 +3001,7 @@ bool GraphicsStructures::Object::StopAnimationNode(const ECBase::ECString *treeN
     Animation::ModelAnimationTree *tree = FindAnimationTree(*treeName);
     if (tree != 0)
     {
-        tree->StopNode(const_cast<wchar_t *>(nodeName.c_str()));
+        tree->StopNode(nodeName.c_str());
     }
     return false;
 }
@@ -3015,7 +3015,7 @@ bool GraphicsStructures::Object::SetAnimationNodeSpeed(const ECBase::ECString *t
     if (tree != 0)
     {
         const wchar_t *name = nodeName->c_str();
-        return tree->SetSpeed(const_cast<wchar_t *>(name), speed);
+        return tree->SetSpeed(name, speed);
     }
     return false;
 }
@@ -3043,7 +3043,7 @@ float GraphicsStructures::Object::GetAnimationNodeTime(const ECBase::ECString *t
     Animation::ModelAnimationTree *tree = FindAnimationTree(*treeName);
     if (tree != 0)
     {
-        result = tree->GetTime(const_cast<wchar_t *>(nodeName->c_str()));
+        result = tree->GetTime(nodeName->c_str());
     }
     return result;
 }
@@ -3062,7 +3062,7 @@ bool GraphicsStructures::Object::StopAnimationNodes(const ECBase::ECString *tree
         for (unsigned i = 0; i < count; ++i)
         {
             const ECBase::ECString &s = (*nodeNames)[i];
-            bool ok = tree->StopNode(const_cast<wchar_t *>(s.c_str()));
+            bool ok = tree->StopNode(s.c_str());
             result = result & ok;
         }
         return result;
@@ -3079,7 +3079,7 @@ bool GraphicsStructures::Object::SetAnimationNodeWeight(const ECBase::ECString *
     Animation::ModelAnimationTree *tree = FindAnimationTree(*treeName);
     if (tree != 0)
     {
-        return tree->SetWeight(const_cast<wchar_t *>(nodeName.c_str()), weight, second);
+        return tree->SetWeight(nodeName.c_str(), weight, second);
     }
     return false;
 }
@@ -3094,7 +3094,7 @@ bool GraphicsStructures::Object::SetAnimationNodeWeightEased(const ECBase::ECStr
         (Animation::ModelAnimationTree *)FindAnimationTree(*treeName);
     if (tree != 0)
     {
-        return tree->SetWeightEased(const_cast<wchar_t *>(nodeName->c_str()),
+        return tree->SetWeightEased(nodeName->c_str(),
                                     weight, second);
     }
     return false;
@@ -3127,7 +3127,7 @@ bool GraphicsStructures::Object::SetAnimationNodeNotifyTime(const ECBase::ECStri
     if (tree != 0)
     {
         result =
-            tree->SetNotifyTime(const_cast<wchar_t *>(nodeName->c_str()), time);
+            tree->SetNotifyTime(nodeName->c_str(), time);
     }
     return result;
 }
@@ -3156,7 +3156,7 @@ float GraphicsStructures::Object::GetClipLength(const ECBase::ECString *name, co
         Animation::ModelAnimationTree *tree = FindAnimationTree(*treeName);
         if (tree != 0)
         {
-            result = tree->GetClipLength(const_cast<wchar_t *>(name->c_str()));
+            result = tree->GetClipLength(name->c_str());
         }
         return result;
     }
@@ -3166,7 +3166,7 @@ float GraphicsStructures::Object::GetClipLength(const ECBase::ECString *name, co
         if (result != -1.0f)
             return result;
         Animation::ModelAnimationTree *t = animationTrees[i];
-        result = t->GetClipLength(const_cast<wchar_t *>(name->c_str()));
+        result = t->GetClipLength(name->c_str());
         ++i;
     }
     return result;
@@ -3188,7 +3188,7 @@ bool GraphicsStructures::Object::IsAnimationNodeAdditive(const ECBase::ECString 
         Animation::ModelAnimationTree *tree = FindAnimationTree(*treeName);
         if (tree != 0)
         {
-            tree->IsAdditive(const_cast<wchar_t *>(clipName->c_str()),
+            tree->IsAdditive(clipName->c_str(),
                              &looping.raw);
         }
     }
@@ -3199,7 +3199,7 @@ bool GraphicsStructures::Object::IsAnimationNodeAdditive(const ECBase::ECString 
         {
             Animation::ModelAnimationTree *tree = *AnimationTreeAt(animationTrees, i);
             unsigned char *out = &looping.raw;
-            found = tree->IsAdditive(const_cast<wchar_t *>(clipName->c_str()), out);
+            found = tree->IsAdditive(clipName->c_str(), out);
             ++i;
         }
     }
@@ -3222,7 +3222,7 @@ bool GraphicsStructures::Object::IsAnimationNodeOverride(const ECBase::ECString 
         Animation::ModelAnimationTree *tree = FindAnimationTree(*treeName);
         if (tree != 0)
         {
-            tree->IsOverride(const_cast<wchar_t *>(clipName->c_str()),
+            tree->IsOverride(clipName->c_str(),
                              &looping.raw);
         }
     }
@@ -3233,7 +3233,7 @@ bool GraphicsStructures::Object::IsAnimationNodeOverride(const ECBase::ECString 
         {
             Animation::ModelAnimationTree *tree = *AnimationTreeAt(animationTrees, i);
             unsigned char *out = &looping.raw;
-            found = tree->IsOverride(const_cast<wchar_t *>(clipName->c_str()), out);
+            found = tree->IsOverride(clipName->c_str(), out);
             ++i;
         }
     }
@@ -3252,7 +3252,7 @@ unsigned char GraphicsStructures::Object::IsAnimationNodeLooping(const ECBase::E
         Animation::ModelAnimationTree *tree = FindAnimationTree(*treeName);
         if (tree != 0)
         {
-            tree->IsLooping(const_cast<wchar_t *>(clipName->c_str()), &looping);
+            tree->IsLooping(clipName->c_str(), &looping);
         }
     }
     else
@@ -3262,7 +3262,7 @@ unsigned char GraphicsStructures::Object::IsAnimationNodeLooping(const ECBase::E
         {
             Animation::ModelAnimationTree *tree = *AnimationTreeAt(animationTrees, i);
             bool *out = &looping;
-            found = tree->IsLooping(const_cast<wchar_t *>(clipName->c_str()), out);
+            found = tree->IsLooping(clipName->c_str(), out);
             ++i;
         }
     }
@@ -3844,7 +3844,7 @@ void GraphicsStructures::Object::ApplyLightmapRecords(ECBase::ECDynArray<Lightma
                     }
                     if (found)
                     {
-                        mesh->OverrideTextures(const_cast<wchar_t *>(cur._Myptr->textureName.c_str()));
+                        mesh->OverrideTextures(cur._Myptr->textureName.c_str());
                         mesh->SetLightmapOffsetAndScale(&cur._Myptr->offsetScale);
                     }
                 }
