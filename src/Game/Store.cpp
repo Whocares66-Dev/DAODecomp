@@ -181,16 +181,13 @@ typedef Messages::Private::MemberFunctionMessageHandler<Store, OpenStoreMessage,
 typedef Messages::Private::MemberFunctionMessageHandler<Store, CloseStoreMessage, &Store::HandleMessage>
     CloseStoreHandler;
 
-template <> inline BuyItemHandler::MemberFunctionMessageHandler();
 
-template <> inline SellItemHandler::MemberFunctionMessageHandler();
 
 template <> inline OpenStoreHandler::MemberFunctionMessageHandler()
 {
     SetHandlerFn(&Store::HandleMessage_OpenStoreMessage);
 }
 
-template <> inline CloseStoreHandler::MemberFunctionMessageHandler();
 
 template __declspec(noinline) std::vector<CCItem *>::iterator std::vector<CCItem *>::insert(iterator, CCItem *const &);
 
