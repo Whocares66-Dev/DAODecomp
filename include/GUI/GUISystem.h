@@ -54,7 +54,7 @@ class GUISystem : public IGUISystem
     virtual void SetCursor(ECBase::ECString *name);                     // slot 68
     virtual void SetDefaultCursorName(const ECBase::ECString &name);    // slot 69
     virtual bool MouseOverInterface();                                  // slot 71
-    virtual int GetSelectionBox();                                      // slot 72
+    virtual GraphicsStructures::SelectionBox *GetSelectionBox();                                      // slot 72
     virtual void PlayGUISound(int row, const ECBase::ECString &column); // slot 73
     virtual void PlaySound(void *eventName);                            // slot 74
     virtual void PlayOutroByName(const ECBase::ECString &name);     // slot 81 (0x00523C70: the argument goes unchanged
