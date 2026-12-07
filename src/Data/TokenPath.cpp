@@ -4,11 +4,11 @@
 #include <string.h>
 
 // FUNCTION: 0x005C8070
-void SmartData::TokenPath::SplitText(ECBase::ECString *source, unsigned short sep, void *pairs, int *count)
+void SmartData::TokenPath::SplitText(ECBase::ECString *source, unsigned short sep, void *pairs, void *count)
 {
     ECBase::ECString *s = source;
     int (*segments)[2] = static_cast<int (*)[2]>(pairs);
-    int *c = count;
+    int *c = (int *)count;
     unsigned pos = 0;
     unsigned found = s->find(sep, 0);
     while (found != 0xffffffff)

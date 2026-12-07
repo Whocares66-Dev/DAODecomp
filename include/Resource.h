@@ -37,7 +37,7 @@ class ResourceProcessor
 {
   public:
     virtual ~ResourceProcessor();
-    virtual char Process(void *bytes, unsigned int size, Resource *resource, void **out1, void **out2);
+    virtual char Process(unsigned char *bytes, unsigned int size, Resource *resource, unsigned char **out1, void **out2);
     virtual void Release(void *bytes, unsigned int length, Resource *resource);
     virtual bool InPlace();
 };

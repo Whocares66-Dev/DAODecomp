@@ -370,7 +370,7 @@ Resource *ECResMan::ResMan::FindResource(const ECBase::ECString &name, int type,
             if (resource->source->Lock(false))
             {
                 if (resource->UpdateLoadState() == 0)
-                    resource->StartLoad(type, reinterpret_cast<int>(loadArg), wait);
+                    resource->StartLoad(type, loadArg, wait);
                 resource->source->Unlock();
             }
         }
@@ -717,7 +717,7 @@ bool ECResMan::ResMan::ReleaseSourceRef(ResourceSource *source)
             {
                 sourceList.ListRemoveValue(&source);
                 UnindexSourceByType(source);
-                Multithreading::Task *task = new DeleteSourceTask(source);
+                Multithreading::Task *task = new DeleteSourceTask(reinterpret_cast<Multithreading::Task *>(source));
                 if (task != 0)
                 {
                     Multithreading::ThreadManager::Get()->QueueTask(task, 0);
@@ -1010,7 +1010,7 @@ bool ECResMan::ResMan::FinishRimLoad(void *source, Multithreading::Task * a, int
             if (rim->LoadDirectory() > 0)
             {
                 rim->SetManagerState(1);
-                if (rim->StartLoad(false, reinterpret_cast<void *>(a), reinterpret_cast<void *>(b)))
+                if (rim->StartLoad(false, a, reinterpret_cast<void *>(b)))
                 {
                     rim->Pump();
                     ok = true;
@@ -1141,7 +1141,7 @@ bool ECResMan::ResMan::LoadRim(ECBase::ECString *name, bool async, Multithreadin
                 ((RIMSource *)source)->word118 = d;
                 if (async && g_streamingThreadId != -1 && Multithreading::GetCurrentThreadId() != g_streamingThreadId)
                 {
-                    RIMLoadTask *task = new RIMLoadTask(source, (int)a, (int)b);
+                    RIMLoadTask *task = new RIMLoadTask(source, a, (int)b);
                     if (task)
                     {
                         SetRimState(name, 1);
@@ -1149,7 +1149,7 @@ bool ECResMan::ResMan::LoadRim(ECBase::ECString *name, bool async, Multithreadin
                         return true;
                     }
                 }
-                result = FinishRimLoad(source, (int)a, (int)b);
+                result = FinishRimLoad(source, a, (int)b);
             }
         }
         else
