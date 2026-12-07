@@ -38,11 +38,10 @@ class PhysicsManager; // Physics/PhysicsManager.h
 #include "GraphicsStructures/SpeedTreeWorld.h"
 #include "Renderer/EclipseUmbraScene.h"
 namespace Graphics { class ICamera; }
-class SceneNode;
 namespace Renderer
 {
 class Renderer;
-Graphics::ICamera *ResolveCamera(SceneNode *);
+Graphics::ICamera *ResolveCamera(Graphics::ICamera *);
 void ClearAuxRenderTargets();
 void CacheFrameParameters();
 class ICameraInternal;
