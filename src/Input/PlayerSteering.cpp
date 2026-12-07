@@ -11,11 +11,11 @@ typedef unsigned long DWORD;
 #include "Input.h"
 #include "MovementPath.h"
 extern "C" unsigned long __stdcall GetTickCount(); // called through the import thunk, not dllimport
-__forceinline bool KeyDown(const int &key)
+inline bool KeyDown(const int &key)
 {
     return Input::Get()->IsDown(&key);
 }
-__forceinline int KeyIntValue(const int &key)
+inline int KeyIntValue(const int &key)
 {
     return Input::Get()->IntValue(&key);
 }

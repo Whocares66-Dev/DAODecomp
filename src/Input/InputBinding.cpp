@@ -18,7 +18,7 @@ template __declspec(noinline) __declspec(noalias) std::pair<std::list<unsigned i
 
 
 
-static __forceinline unsigned int &CurrentBindingIndex(Input::BindingList *list,
+static inline unsigned int &CurrentBindingIndex(Input::BindingList *list,
                                                        const Input::BindingList::Cursor *__restrict cursor)
 {
     if (cursor->second)
