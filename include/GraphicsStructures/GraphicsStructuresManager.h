@@ -14,6 +14,7 @@
 #include "ChunkPool.h"
 #include "Renderer/LightState.h"
 #include <stddef.h>
+class WideStringStream;
 namespace Math { class Vector4f; }
 namespace Graphics { class ISceneInstance; }
 namespace Graphics { class Batch; }
