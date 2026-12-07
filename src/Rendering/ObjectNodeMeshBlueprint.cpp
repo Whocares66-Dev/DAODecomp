@@ -292,7 +292,7 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeMeshBlueprint::Ins
         if (boneIndices.InlineSize() != 0)
         {
             unsigned int n = 3 * boneIndices.InlineSize();
-            node->ptr1B0 = reinterpret_cast<int>(new Math::Float4[n]);
+            node->ptr1B0 = new Math::Float4[n];
             node->word1B4 = static_cast<unsigned short>(n);
         }
     }

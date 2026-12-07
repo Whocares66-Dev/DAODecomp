@@ -14,6 +14,7 @@ namespace ECFileAccess { class ImageTextInfo; }
 namespace Graphics { class IMoviePlayer; }
 namespace Renderer { class ShaderParameter; }
 namespace Renderer { struct ClearColor; }
+namespace Math { struct Float4; }
 namespace Graphics { class MemoryFootprintTally; }
 class IExternalDeviceCaps;
 namespace Graphics { class ICamera; }
@@ -129,7 +130,7 @@ class IGraphicsInternal : public IGraphics
     void AddOffscreenScene(Graphics::ISceneInstance *scene);                                          // 0x00529520
     void BuildMixGuiQuad();                                                                           // 0x00529530
     void BuildVignetteMesh();                                                                         // 0x005297B0
-    void DeferDelete(unsigned int obj);                                                               // 0x00529C00
+    void DeferDelete(Math::Float4 *obj);                                                               // 0x00529C00
     void FlushDeferredDeletes();                                                                      // 0x00529C20
     void TickScene(Graphics::ISceneInstance *scene, bool tickFaces, bool stepWorld, bool frameFirst); // 0x0052A090
     void HandleDeviceEvents();                                                                        // 0x0052A210
@@ -186,7 +187,7 @@ class IGraphicsInternal : public IGraphics
     ECBase::ECString screenshotName;                     // +0x12C
     int f148;                                            // +0x148
     int f14C;                                            // +0x14C
-    int f150;                                            // +0x150
+    ECFileAccess::ImageTextInfo *f150;                   // +0x150
     unsigned char hideInterface;                         // +0x154
     char pad155[3];
     Renderer::SubmissionQueueNULL *field158;                          // +0x158
@@ -194,6 +195,6 @@ class IGraphicsInternal : public IGraphics
     bool loadingScreenOn;                    // +0x16C
     char pad16D[3];
     UpdateAndRenderLoadingGUITask *loadingTask;       // +0x170
-    ECBase::ECDynArray<unsigned int> deferredDeletes; // +0x174
+    ECBase::ECDynArray<Math::Float4 *> deferredDeletes; // +0x174
 };
 } // namespace Eclipse
