@@ -38,6 +38,8 @@
 #include "GUI/GUIPaperdoll.h"
 #include "GeometryQueries.h"
 #include "GraphicsStructures.h"
+#include "Geometry.h"
+#include "Math/Math.h"
 namespace GraphicsStructures
 {
 class ObjectNodeCrust;
@@ -283,7 +285,6 @@ extern ECBase::ECString g_neckNodeName;
 
 namespace Math
 {
-float __cdecl FastSqrt(float);
 
 } // namespace Math
 __forceinline float LengthSquared(Math::Matrix4x4f::Row v)
@@ -340,8 +341,6 @@ __forceinline void SetVec3(float *out, float x, float y, float z)
 
 namespace Geometry
 {
-bool ClipSegmentToAABB(const Math::Vector4f *, const Math::Vector4f *, const Math::Vector4f *, const Math::Vector4f *,
-                       Math::Vector4f *, Math::Vector4f *);
 
 } // namespace Geometry
 extern "C" void *memcpy(void *dst, const void *src, unsigned int count);

@@ -29,6 +29,7 @@
 #include "Renderer/FBEffectBuilderXML2.h"
 #include "Renderer/SubmissionQueueProgram.h"
 #include "Renderer/Renderer.h"
+#include "Renderer/EclipseUmbraCommander.h"
 namespace Graphics { class MaterialSemantic; }
 
 #undef FindResource
@@ -118,7 +119,6 @@ namespace Renderer
 extern float g_effectDeltaTime;
 extern WStringMap<Multithreading::SynchSafePointer<int> > s_sharedTargets;
 
-FrameBufferResource *__cdecl GetPreallocatedResource(int index);
 Multithreading::SynchSafePointer<Graphics::Texture> *__cdecl GetSharedTarget(ECBase::ECString *name);
 void RegisterSharedTarget(const ECBase::ECString &name, Multithreading::SynchSafePointer<int> *handle);
 void AddClearedResource(void *effect);

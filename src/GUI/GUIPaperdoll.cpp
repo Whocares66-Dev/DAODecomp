@@ -31,6 +31,7 @@
 #include "Gff4/FlatListRef.h"
 #include "GraphicsStructures/ObjectBlueprint.h"
 #include "GUIPaperdollScene.h"
+#include "Renderer/SubmissionQueueProgram.h"
 
 template <>
 PortraitProperties *SmartData::Attribute<PortraitProperties *, SmartData::PointerMemberLookup>::Get() const throw();
@@ -138,9 +139,7 @@ ECBase::ECString __cdecl ExpandDesignerTag(const ECBase::ECString &tag);
 
 namespace XMLParser2
 {
-IXMLParser *__cdecl CreateXMLParser(void *buffer, unsigned int length);
 
-void __cdecl DestroyXMLParser(IXMLParser *parser);
 
 } // namespace XMLParser2
 

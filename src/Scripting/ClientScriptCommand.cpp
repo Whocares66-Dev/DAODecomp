@@ -478,7 +478,6 @@ inline size_t hash_value(const ECString &value)
 
 namespace Multithreading
 {
-unsigned int GetCurrentThreadId();
 
 
 } // namespace Multithreading

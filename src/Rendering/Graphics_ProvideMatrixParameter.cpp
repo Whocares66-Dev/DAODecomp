@@ -56,6 +56,9 @@
 #include "Graphics/MaterialManager.h"
 #include "Graphics_ProvideMatrixParameter.h"
 #include "Renderer/ShadowMaps.h"
+#include "Renderer/EclipseUmbraCommander.h"
+#include "Renderer/SubmissionQueueProgram.h"
+#include "SpeedTree.h"
 namespace Renderer { class FrameBufferResource; }
 #undef Core
 
@@ -95,8 +98,6 @@ class SpeedTreeInstance;
 
 namespace SpeedTree
 {
-void __cdecl GetInstanceLeafAngles(GraphicsStructures::SpeedTreeInstance *instance, void **outData,
-                                   unsigned int *outSize);
 
 void __cdecl GetInstanceWindMatrices(GraphicsStructures::SpeedTreeInstance *instance, void **outData, unsigned int *outSize);
 
@@ -112,7 +113,6 @@ namespace ShadowMaps
 
 } // namespace ShadowMaps
 
-FrameBufferResource *__cdecl GetPreallocatedResource(int index);
 
 void *__cdecl GetColorCurveTextureRef();
 
@@ -306,9 +306,7 @@ typedef Map<unsigned int, Multithreading::SynchSafePointer<int> > TextureMap;
 
 namespace XMLParser2
 {
-IXMLParser *__cdecl CreateXMLParser(void *buffer, unsigned int length);
 
-void __cdecl DestroyXMLParser(IXMLParser *parser);
 
 } // namespace XMLParser2
 

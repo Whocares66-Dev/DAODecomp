@@ -53,6 +53,7 @@
 #include "GraphicsStructures/ObjectNodeEmitterSprite.h"
 #include "Renderer/EclipseUmbraCommander.h"
 #include "TexManager/TexturePool.h"
+#include "SpeedTree.h"
 
  // 0x00542970, the setter for the graphics option at 0x00BF7B74
 
@@ -102,7 +103,6 @@ void InitUmbra(bool toolset);
 namespace Graphics
 {
 
-void __cdecl SelectRenderThreadDriver(bool threaded);
 
 } // namespace Graphics
 
@@ -225,8 +225,6 @@ class SpeedTreeInstance;
 
 namespace SpeedTree
 {
-void __cdecl GetInstanceLeafAngles(GraphicsStructures::SpeedTreeInstance *instance, void **outData,
-                                   unsigned int *outSize);
 
 void __cdecl GetInstanceWindMatrices(void *instance, void **outData, unsigned int *outSize);
 

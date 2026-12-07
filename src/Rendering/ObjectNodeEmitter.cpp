@@ -58,6 +58,7 @@
 #include "GraphicsStructures.h"
 #include "Renderer/EclipseUmbraCommander.h"
 #include "Renderer/ShadowMaps.h"
+#include "Math/Math.h"
 
 // 0x0046C760, instantiated in Object.cpp.
 extern template __declspec(nothrow) void std::vector<GraphicsStructures::EmitterAttachmentShape>::_Tidy();
@@ -72,7 +73,6 @@ float __cdecl GetShapeVolume(NxShape *shape);
 
 namespace Math
 {
-float __cdecl FastSqrt(float x);
 
 }
 

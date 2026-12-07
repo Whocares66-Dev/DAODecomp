@@ -17,6 +17,8 @@
 #include "Physics/PhysicsScene.h"
 #include "Graphics/MaterialSemantic.h"
 #include "Renderer/ShadowMaps.h"
+#include "Renderer/EclipseUmbraCommander.h"
+#include "SpeedTree.h"
 
 // out of line, as the exe calls them (std::list<?>::push_back 0x0054B3E0, the
 // list clear)
@@ -95,7 +97,6 @@ namespace Graphics
 {
 bool g_fogOverrideEnabled;
 
-bool CompareRenderablesByZDescending(IRenderable *, IRenderable *);
 
 } // namespace Graphics
 
@@ -158,8 +159,6 @@ class SpeedTreeInstance;
 
 namespace SpeedTree
 {
-void __cdecl GetInstanceLeafAngles(GraphicsStructures::SpeedTreeInstance *instance, void **outData,
-                                   unsigned int *outSize);
 
 void __cdecl GetInstanceWindMatrices(GraphicsStructures::SpeedTreeInstance *instance, void **outData, unsigned int *outSize);
 
@@ -175,7 +174,6 @@ namespace ShadowMaps
 
 } // namespace ShadowMaps
 
-FrameBufferResource *__cdecl GetPreallocatedResource(int index);
 
 void *__cdecl GetColorCurveTextureRef();
 
@@ -660,7 +658,6 @@ namespace Graphics
 {
 class IRenderable;
 
-bool __cdecl CompareRenderablesByZDescending(IRenderable *a, IRenderable *b);
 
 } // namespace Graphics
 

@@ -10,6 +10,7 @@
 #undef Yield
 #include "Multithreading/TaskDeque.h"
 #include <algorithm>
+#include "Resources.h"
 
 inline Multithreading::TaskQueueVector::TaskQueueVector(unsigned int count) : ECBase::ECDynArray<TaskQueue *>(count)
 {
@@ -51,7 +52,6 @@ inline Multithreading::TaskQueue *&Multithreading::TaskQueueVector::FirstOrDefau
 
 namespace Multithreading
 {
-unsigned int GetCurrentThreadId();
 
 } // namespace Multithreading
 // FUNCTION: 0x004BBD40

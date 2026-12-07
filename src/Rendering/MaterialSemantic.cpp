@@ -27,6 +27,8 @@
 #include "GraphicsStructures/Object.h"
 #include "ECBase/ECDynArray.h"
 #include "Renderer/ShadowMaps.h"
+#include "Renderer/EclipseUmbraCommander.h"
+#include "Resources.h"
 
 namespace Graphics
 {
@@ -79,7 +81,6 @@ namespace ShadowMaps
 
 } // namespace ShadowMaps
 
-FrameBufferResource *__cdecl GetPreallocatedResource(int index);
 
 void *__cdecl GetColorCurveTextureRef();
 
@@ -91,7 +92,6 @@ extern bool g_materialGlobalFlag;
 
 namespace Multithreading
 {
-unsigned int GetCurrentThreadId();
 
 }
 

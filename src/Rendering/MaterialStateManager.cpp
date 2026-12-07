@@ -10,6 +10,8 @@
 #include <utility>
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "Graphics/GraphicsDriver.h"
+#include "Graphics.h"
+#include "Renderer/SubmissionQueueProgram.h"
 
 extern "C" void *memset(void *dst, int value, unsigned int count);
 
@@ -295,15 +297,12 @@ void Graphics::MaterialStateManager::Register(Multithreading::SynchSafePointer<G
 
 namespace Graphics
 {
-bool __cdecl IsValidResourceName(const ECBase::ECString &name);
 
 }
 
 namespace XMLParser2
 {
-IXMLParser *__cdecl CreateXMLParser(void *buffer, unsigned int length);
 
-void __cdecl DestroyXMLParser(IXMLParser *parser);
 
 } // namespace XMLParser2
 

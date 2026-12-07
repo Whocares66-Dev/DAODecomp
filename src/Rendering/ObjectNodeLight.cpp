@@ -11,10 +11,10 @@
 #include <math.h>
 #include <string.h>
 #include <xmmintrin.h>
+#include "Math/Math.h"
 
 namespace Math
 {
-float __cdecl FastSqrt(float x);
 } // namespace Math
 
 static inline double AbsSum2(float a, float b)

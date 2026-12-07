@@ -88,6 +88,7 @@
 #include "EC/ModelPlacementOverrides.h"
 #include "GraphicsStructures/ObjectNodeLight.h"
 #include "Math_IsWithinTolerance.h"
+#include "Math/Math.h"
 
 namespace ECMemory
 {
@@ -465,7 +466,6 @@ bool EC::CExteriorChunk::LoadDetailRim(int detail, bool blocking)
 namespace Math
 {
 
-float __stdcall Lerp(float a, float b, float t);
 
 } // namespace Math
 

@@ -12,6 +12,7 @@
 #include "Math/Matrix4x4f.h"
 #include "OC3Ent/Face/FxMemoryAllocationPolicy.h"
 #include "WorldMap.h"
+#include "DateTimeLocalization.h"
 
 // File-scope math constants in .rdata (0x00AE8810..0x00AE881B) preceding ATL statreg pointers.
 // External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
@@ -161,7 +162,6 @@ struct LockerApiRef;
 
 namespace DateTimeLocalization
 {
-void __cdecl FormatDate(unsigned __int64 time, ECBase::ECString *outString);
 
 } // namespace DateTimeLocalization
 template <> inline ECBase::ECDynArray<Online::DatedRecord>::~ECDynArray()

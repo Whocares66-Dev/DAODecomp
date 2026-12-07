@@ -3,6 +3,7 @@
 #include "PCH/GraphicsPCH.h"
 #include "GraphicsStructures/Array.h"
 #include "GraphicsStructures.h"
+#include "Renderer/SubmissionQueueProgram.h"
 
 namespace GraphicsStructures
 {
@@ -177,9 +178,7 @@ extern unsigned char g_vfxModelLoadInProgress;
 
 namespace XMLParser2
 {
-IXMLParser *CreateXMLParser(void *buffer, unsigned int length);
 
-void DestroyXMLParser(IXMLParser *parser);
 
 } // namespace XMLParser2
 

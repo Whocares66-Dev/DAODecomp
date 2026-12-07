@@ -13,12 +13,12 @@
 #include "Graphics/GraphicsDriver.h"
 #include "CSCommandHandler.h"
 #include <string.h>
+#include "Resources.h"
 struct IDirect3DTexture9;
 #pragma function(memcpy)
 
 namespace Multithreading
 {
-unsigned int GetCurrentThreadId();
 
 }
 
