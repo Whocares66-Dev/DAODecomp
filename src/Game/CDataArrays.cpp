@@ -213,6 +213,7 @@ template <> void GraphicsStructures::Array<Math::PointUA4f>::SetCapacity(unsigne
     }
 }
 
+// The header's generic PushBack compiles differently for this element type (the exe copies it member by member).
 // FUNCTION: 0x00A5A0B0
 template <>
 inline __declspec(noinline) void GraphicsStructures::Array<Math::PointUA4f>::PushBack(const Math::PointUA4f &value)
@@ -873,19 +874,7 @@ void CDataArrays::SetString(unsigned int index, const ECString *value)
 
 // Expose the out-of-line GraphicsStructures::Array::PushBack COMDAT bodies so
 // VC8's intra-TU escape analysis sees that `quat` and `vec` do not escape.
-template <>
-inline __declspec(noinline) void GraphicsStructures::Array<Math::Vector4f>::PushBack(const Math::Vector4f &value)
-{
-    if (size == capacity)
-    {
-        unsigned int cap = capacity;
-        double next = cap != 0 ? (float)cap * 1.414f : 16.0;
-        SetCapacity((unsigned int)next);
-    }
-    Math::Vector4f *slot = data + size;
-    ++size;
-    slot->v = value.v;
-}
+template void GraphicsStructures::Array<Math::Vector4f>::PushBack(const Math::Vector4f &);
 
 static __forceinline void AppendInteger(ECBase::ECDynArray<int> &array, const int &value)
 {

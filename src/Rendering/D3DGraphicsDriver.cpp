@@ -1265,31 +1265,8 @@ Graphics::SwapChain *D3DDriver::D3DGraphicsDriver::CreateDefaultSwapChain(bool p
 
 namespace GraphicsStructures
 {
-// FUNCTION: 0x0086A180
-template <> void Array<Math::Point4f>::PushBack(const Math::Point4f &value)
-{
-    if (size == capacity)
-    {
-        unsigned int cap = capacity;
-        double next;
-        if (cap != 0)
-        {
-            float count = static_cast<float>(cap);
-            next = count * 1.4140000343322754;
-        }
-        else
-        {
-            next = 16.0;
-        }
-        SetCapacity(static_cast<unsigned int>(next));
-    }
-    Math::Point4f *slot = data + size;
-    ++size;
-    if (slot != &value)
-    {
-        *slot = value;
-    }
-}
+// FUNCTION: 0x0086A180 GraphicsStructures::Array<Math::Point4f>::PushBack
+template void Array<Math::Point4f>::PushBack(const Math::Point4f &);
 } // namespace GraphicsStructures
 
 // FUNCTION: 0x0086A210 D3DDriver::D3DIndexStream::GetSizeInBytes
@@ -1631,28 +1608,8 @@ void D3DDriver::D3DGraphicsDriver::DestroyRenderTarget(Graphics::RenderTarget *t
 
 namespace GraphicsStructures
 {
-// FUNCTION: 0x0086B220
-template <> void Array<Array<Math::Point4f> >::PushBack(const Array<Math::Point4f> &value)
-{
-    if (size == capacity)
-    {
-        unsigned int cap = capacity;
-        double next;
-        if (cap != 0)
-        {
-            float count = static_cast<float>(cap);
-            next = count * 1.414f;
-        }
-        else
-        {
-            next = 16.0;
-        }
-        SetCapacity(static_cast<unsigned int>(next));
-    }
-    Array<Math::Point4f> *slot = data + size;
-    ++size;
-    *slot = value;
-}
+// FUNCTION: 0x0086B220 GraphicsStructures::Array<GraphicsStructures::Array<Math::Point4f> >::PushBack
+template void Array<Array<Math::Point4f> >::PushBack(const Array<Math::Point4f> &);
 } // namespace GraphicsStructures
 
 // From

@@ -84,6 +84,28 @@ template <class T> void Array<T>::SetSize(unsigned int size)
     this->size = size;
 }
 
+template <class T> void Array<T>::PushBack(const T &value)
+{
+    if (size == capacity)
+    {
+        unsigned int cap = capacity;
+        double next;
+        if (cap != 0)
+        {
+            float count = static_cast<float>(cap);
+            next = count * 1.414f;
+        }
+        else
+        {
+            next = 16.0;
+        }
+        SetCapacity(static_cast<unsigned int>(next));
+    }
+    T *slot = data + size;
+    ++size;
+    *slot = value;
+}
+
 template <class T> T &Array<T>::operator[](unsigned int index)
 {
     return data[index];
