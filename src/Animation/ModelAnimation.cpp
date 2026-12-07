@@ -64,15 +64,15 @@ extern const unsigned int DAT_00AF046C;
 template __declspec(noinline) std::pair<std::list<void *>::iterator, bool>::pair();
 
 // FUNCTION: 0x00815800
-Gff4::GenericRef *Animation::ModelAnimation::MakeTrackRef(Gff4::GenericRef *out, Gff4::Field *arg)
+void *Animation::ModelAnimation::MakeTrackRef(void *out, void *arg)
 {
-    Gff4::GenericRef *ref = out;
+    Gff4::GenericRef *ref = static_cast<Gff4::GenericRef *>(out);
     if (arg != 0)
     {
         Gff4::StructReader *reader = (Gff4::StructReader *)this;
         unsigned tmp;
-        unsigned typeWord = *(unsigned short *)reader->GetFieldTypeWord(&tmp, arg);
-        unsigned raw = reader->GetFieldRawDword(arg);
+        unsigned typeWord = *(unsigned short *)reader->GetFieldTypeWord(&tmp, (Gff4::Field *)arg);
+        unsigned raw = reader->GetFieldRawDword((Gff4::Field *)arg);
         ref->block = reinterpret_cast<Block *>(reader->image);
         ref->typeIndex = typeWord;
         ref->imageSize = reader->imageSize;
