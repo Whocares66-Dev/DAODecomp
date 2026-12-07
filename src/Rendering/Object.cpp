@@ -1169,7 +1169,7 @@ GraphicsStructures::TriggerSubObject::TriggerSubObject(const Math::Vector4f *src
         LoadVector3(v, &srcPoints[i]);
         *reinterpret_cast<__m128 *>(&points[i]) = *reinterpret_cast<const __m128 *>(&v);
     }
-    collision.SetFromPoints(const_cast<void *>(srcPoints), 0x10, pointCount);
+    collision.SetFromPoints((void *)srcPoints, 0x10, pointCount);
 }
 
 // From
@@ -3109,8 +3109,7 @@ bool GraphicsStructures::Object::SetAnimationNodeWeightCurve(const ECBase::ECStr
     Animation::ModelAnimationTree *tree = FindAnimationTree(*treeName);
     if (tree != 0)
     {
-        typedef bool(__thiscall * SetCurveFn)(Animation::ModelAnimationTree *, const void *, unsigned int,
-                                              unsigned int);
+        typedef bool(__thiscall * SetCurveFn)(Animation::ModelAnimationTree *, const wchar_t *, float *, unsigned int);
         return (*reinterpret_cast<SetCurveFn **>(tree))[0x18 / 4](
             tree, nodeName->c_str(), a, b);
     }
@@ -3349,7 +3348,7 @@ bool GraphicsStructures::Object::DetachFromPhysicsScene(void *physicsScene)
         ObjectNodeEmitter *em = emitters[i];
         if (em->emitterBlueprint->flags130 & 1)
         {
-            em->UnregisterPhysics(physicsScene);
+            em->UnregisterPhysics((Physics::IPhysicsScene *)physicsScene);
         }
     }
     return true;
@@ -3899,14 +3898,14 @@ void GraphicsStructures::Object::OnFlagsChanged(unsigned int oldFlags)
 // FUNCTION: 0x00548D50
 void GraphicsStructures::Object::SetRoom(void *newRoom)
 {
-    void *r = newRoom;
+    char *r = static_cast<char *>(newRoom);
     if (r != room)
     {
         GraphicsStructures::ObjectNode *node = rootNode;
         room = r;
         if (node != 0)
         {
-            node->SetRoom(r);
+            node->SetRoom((CRoom *)r);
         }
         GraphicsStructures::Dependency **volatile begin;
         GraphicsStructures::Dependency **volatile end;
@@ -4037,7 +4036,7 @@ bool GraphicsStructures::Object::UpdateTransforms(ECBase::ECDynArray<Graphics::I
         if (rootNode != 0)
         {
             Math::Matrix4x4f cell;
-            rootNode->UpdateWorldTransform(&m, &m, ((Math::Matrix4x4f *)&m)->InverseScaled((float *)&cell, &s.x));
+            rootNode->UpdateWorldTransform(&m, &m, (Math::Matrix4x4f *)((Math::Matrix4x4f *)&m)->InverseScaled((float *)&cell, &s.x));
         }
     }
 
@@ -4402,8 +4401,8 @@ wchar_t *GraphicsStructures::Object::GetAnimationNodeClipName(ECBase::ECString *
 
 static __forceinline void UpdateExportController(GraphicsStructures::ExportValue &value, Animation::BlendNode *nodes,
                                                  unsigned int nodeCount, Animation::ClipContribution *overrides,
-                                                 char * overrideCount, Animation::ClipContribution *additives,
-                                                 char * additiveCount, Animation::TrackCursor *tracks,
+                                                 unsigned int overrideCount, Animation::ClipContribution *additives,
+                                                 unsigned int additiveCount, Animation::TrackCursor *tracks,
                                                  unsigned int trackCount, int trackStride,
                                                  const Math::Vector4f &animationScale, unsigned int trackBase)
 {
@@ -4504,7 +4503,7 @@ bool GraphicsStructures::Object::ApplyMorphByName(const void *morphName, bool hi
     D3DDriver::D3DGraphicsDriverManager *driverManager = D3DDriver::D3DGraphicsDriverManager::Get();
     manager = GraphicsStructuresManager::Get();
     Multithreading::SynchSafePointer<Morph> morph =
-        Identity(manager)->FindOrLoadMorph(const_cast<void *>(morphName), driverManager->GetCurrentDriver());
+        Identity(manager)->FindOrLoadMorph((ECBase::ECString *)morphName, driverManager->GetCurrentDriver());
     if (morph.target == 0)
     {
         return false;
@@ -5245,7 +5244,7 @@ void GraphicsStructures::Object::ClearDependents()
 // From
 // src/Rendering/0x0054E0C0_GraphicsStructures_Object_UnbindEmittersFromPhysics.cpp
 // FUNCTION: 0x0054E0C0
-void GraphicsStructures::Object::UnbindEmittersFromPhysics(GraphicsStructures::Object *effectInterface)
+void GraphicsStructures::Object::UnbindEmittersFromPhysics(Graphics::IBaseObject *effectInterface)
 {
     GraphicsStructures::Object *obj;
     if (effectInterface != 0)
@@ -5256,10 +5255,9 @@ void GraphicsStructures::Object::UnbindEmittersFromPhysics(GraphicsStructures::O
     {
         obj = 0;
     }
-    effectInterface = obj;
-    if (attachedObjects.VectorContains(effectInterface))
+    if (attachedObjects.VectorContains(obj))
     {
-        attachedObjects.RemoveValue(effectInterface);
+        attachedObjects.RemoveValue(obj);
         unsigned int count = obj->emitters.size();
         for (unsigned int i = 0; i < count; ++i)
         {
@@ -5556,9 +5554,9 @@ bool Object::AddMorphTargets(const ECBase::ECString *name, GUI::HeadPreset *pres
     morph->name = *name;
     morph = morphRef.Get();
     _ReadWriteBarrier();
-    morph->partNames = *static_cast<const ParameterArray *>(preset);
+    morph->partNames = *(const ParameterArray *)preset;
     morph = morphRef.Get();
-    morph->tintFileNames = static_cast<const ParameterArray *>(preset)[1];
+    morph->tintFileNames = ((const ParameterArray *)preset)[1];
     morphRef.Get()->ApplyMaterialParameters(preset);
     transformsPending = true;
     placeChanged = true;

@@ -90,7 +90,7 @@ inline __declspec(noinline) Graphics::IAnimatableNode **ECBase::ECDynArray<Graph
 }
 
 // FUNCTION: 0x00559D60
-void GraphicsStructures::ObjectNodeMesh::OverrideTextures(wchar_t *name)
+void GraphicsStructures::ObjectNodeMesh::OverrideTextures(const wchar_t *name)
 {
     materialInstance->ApplyLightmapTexture((name));
 }
