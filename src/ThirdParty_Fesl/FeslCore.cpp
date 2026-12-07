@@ -1294,8 +1294,8 @@ int Fesl::EndpointAddress::vf04(void *output)
 int Fesl::EndpointAddress::vf08(void *input)
 {
     TagArchive *archive = static_cast<TagArchive *>(input);
-    archive->ReadUInt32(reinterpret_cast<unsigned *>(&address));
-    archive->ReadUInt16(reinterpret_cast<unsigned short *>(&port));
+    archive->ReadUInt32(&address);
+    archive->ReadUInt16(&port);
     return archive->stream->error;
 }
 
@@ -2325,8 +2325,8 @@ void ServiceHubImpl::FUN_0041E3B0(int value, void *arg)
     if (arg)
     {
         theaterTransactor->stateNotifier->NotifyStateChange(2, 0);
-        theaterFields.port = static_cast<short>(value);
-        theaterFields.address = reinterpret_cast<int>(arg);
+        theaterFields.port = value;
+        theaterFields.address = reinterpret_cast<unsigned>(arg);
         theaterConnection->Connect(&theaterFields, false);
     }
     else
@@ -8691,8 +8691,8 @@ int Fesl::AriesConnection::Connect(EndpointAddress *__restrict address, bool sec
     unsigned now = clock.GetTickCount();
     DirtySDK::ProtoAriesRef *session = state->aries;
     state->connectTime = now;
-    unsigned short port = static_cast<unsigned short>(address->port);
-    int result = ConnectAries(port, static_cast<unsigned>(address->address), session);
+    unsigned short port = address->port;
+    int result = ConnectAries(port, address->address, session);
     if (secure)
         DirtySDK::ProtoAriesSecure(aries, 1);
     return result;
