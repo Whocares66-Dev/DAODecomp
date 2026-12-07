@@ -24,7 +24,7 @@ class SubmissionStage
   public:
     SubmissionStage();                                          // 0x00472280
     ~SubmissionStage();                                         // 0x00472410
-    bool AcceptsNode(Graphics::IRenderableNode *item);                               // 0x00470920
+    bool AcceptsNode(void *item);                               // 0x00470920
     void AddAffinityDirective(AffinityDirective *directive);    // 0x004723D0
     void AddOperation(unsigned int op);                         // 0x00472370
     void ClearQueue();                                          // 0x004720B0
