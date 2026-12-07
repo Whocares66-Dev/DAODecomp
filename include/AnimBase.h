@@ -164,7 +164,7 @@ class AnimBase
                                      // 0x00695112 returns its al
     virtual void SetTintColor(const Vector3 *color, bool skipCompare);
     virtual void SetColorAlpha(float a);
-    virtual void SetColor(void *vec4);
+    virtual void SetColor(float *vec4);
     virtual void ForwardModel134(bool arg);
     virtual unsigned int GetModelStateBits();
     virtual bool SetFlaggedMeshValue(int v);

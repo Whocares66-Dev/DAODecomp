@@ -107,7 +107,7 @@ class ISceneInstance
     void AddObject(IBaseObject *, bool);
     void RemoveLayoutObjects(IRoomLayout *);
     static ISceneInstance *Create(bool);
-    void PlaceModelObject(IBaseObject *, void *, EC::ModelPlacement *);
+    void PlaceModelObject(IBaseObject *, IRoomLayout *, EC::ModelPlacement *);
     struct PlayerPosition
     {
         float x, y, z, w;

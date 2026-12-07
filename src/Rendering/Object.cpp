@@ -5585,7 +5585,7 @@ bool Object::AddMorphTargets(const ECBase::ECString *name, GUI::HeadPreset *pres
             for (ObjectNode **i = node->children.Begin(); i != node->children.End(); ++i)
                 queue.push_back(*i);
         }
-        rootNode->UpdateBindPose((void *)Math::Matrix4x4f::GetIdentity());
+        rootNode->UpdateBindPose(Math::Matrix4x4f::GetIdentity());
     }
     return true;
 }
