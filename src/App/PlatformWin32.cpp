@@ -207,7 +207,6 @@ HWND Eclipse::PlatformWin32::MakeWindow(int width, int height)
     const long &bottom = win.bottom;
     const long &right = win.right;
     const long &left = win.left;
-    _ReadWriteBarrier();
     int y = (((top - bottom) - desk.top) + desk.bottom) / 2;
     int x = (((left - right) - desk.left) + desk.right) / 2;
     int w = right - left;
@@ -475,7 +474,7 @@ void CommitOptionsMessage::vf20(int, int, int, int)
 ECBase::ECString Eclipse::PlatformWin32::GetExecutableVersion()
 {
     unsigned valueLength;
-    wchar_t *volatile versionText;
+    wchar_t *versionText;
     wchar_t modulePath[MAX_PATH];
     DWORD infoSize;
     void *info;
