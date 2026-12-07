@@ -203,6 +203,28 @@ The library's objects (w23, restored: `FeslCore.cpp`, `ConnectionManagerImpl.cpp
 - So the 0x004216B0 note above is superseded: the command tables are in the core object; the factories' registers came
   from the builders being ordinary functions instead of inline ones.
 
+### Core split audit
+
+The GOG `.text` interval `0x0041CAD0..0x00431160` has no demonstrated internal object boundary. The 13
+annotations from other subsystems inside the interval all describe trivial shared bodies with Fesl vftable
+references. For example, the `IRoomLayout` accessor at `0x00423E70` returns `this + 0x50` and also appears in
+the Fesl vftable slot at `0x00AE338C`. `ServiceHubImpl`'s vftable at `0x00AE4968` similarly references five
+folded getters at later game addresses. The late `TxnPacket::GetStatus` body at `0x009601A0` is another shared
+getter. The core compiles in debug Bucket A, including its definitions whose folded addresses fall in Bucket B.
+
+The debug routine at `0x0041DF70` writes the byte at `0x00BF1DE8`, while later core routines use the lower
+data addresses `0x00BF1084` and `0x00BF1094`. The nine consecutive `.CRT$XCU` slots at
+`0x00ADA934..0x00ADA954` initialize the chunk and location commands, the global critical section and the three
+transports. The slots for the transports register destructors which reference `0x00BF1DDC`, `0x00BF1DE0` and
+`0x00BF1DE4`. The command tables and these globals lie in the same allocation-message run starting at
+`0x00BF1000`. The next allocation-message marker is at `0x00BF1DF0`.
+
+`OnlineDatedRecord.cpp` is a Bucket B fragment of the Online code. The constructor in `OnlineFeatures.cpp`
+at `0x00486A90` initializes strings at offsets `0x0C` and `0x28` and an image record at `0x50`. The adjacent
+destructor at `0x00486B10` destroys those same members in reverse order. The vector cleanup at `0x0048C870`
+calls it at `0x0048C885` with `0x94`-byte element stride. Use the canonical `Online::DatedRecord` when
+reconciling this annotation in the Online unit.
+
 Open: the connection state handlers' reply code and the state machine core (0x00434..0x00436), the achievement and
 user managers' EASTL containers (0x00437..0x00443) and the remaining request builders are still free functions over
 private structs in fragment files; each is rewritten as the class's member against the real types and daochecked.
