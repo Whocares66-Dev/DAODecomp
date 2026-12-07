@@ -18,13 +18,13 @@
 
 // From src/Core/0x004D4580_Vector3_CopyXYZ.cpp
 // FUNCTION: 0x004D4580
-float *Vector3::CopyXYZ(const float *src)
+void *Vector3::CopyXYZ(const void *src)
 {
-    const float *s = src;
+    const float *s = (const float *)src;
     x = s[0];
     y = s[1];
     z = s[2];
-    return &x;
+    return this;
 }
 
 // From src/Core/0x004D45A0_Vector3_FromVector4Homogeneous.cpp
@@ -134,12 +134,12 @@ Math::Vector4f *__cdecl Math::Vector4f::SubHomogeneous(Vector4f *out, const Vect
 
 // From src/Core/0x004D47E0_Vector3_DivideScalar.cpp
 // FUNCTION: 0x004D47E0
-void *Vector3::DivideScalar(float *out, float *v, float s)
+void *Vector3::DivideScalar(void *out, void *v, float s)
 {
     s = 1.0f / s;
-    out[0] = v[0] * s;
-    out[1] = v[1] * s;
-    out[2] = v[2] * s;
+    ((float *)out)[0] = ((float *)v)[0] * s;
+    ((float *)out)[1] = ((float *)v)[1] * s;
+    ((float *)out)[2] = ((float *)v)[2] * s;
     return out;
 }
 

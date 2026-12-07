@@ -67,7 +67,7 @@ struct Vector3
     static Math::Vector4f *Normalized(Math::Vector4f *__restrict out, const Math::Vector4f *v); // 0x00451A30
     static Vector3 *__cdecl ProjectOnto(Vector3 *__restrict out, const Vector3 *a,
                                         const Vector3 *b); // 0x0076EA20
-    float *CopyXYZ(const float *src);                              // 0x004D4580
+    void *CopyXYZ(const void *src);                              // 0x004D4580
     __forceinline float Dot(const Vector3 &o) const
     {
         return x * o.x + y * o.y + z * o.z;
@@ -80,7 +80,7 @@ struct Vector3
                           const Vector3 *b);                 // 0x00451AF0 (plain ret; returns out in eax)
     void *FromHomogeneous(float *v);                          // 0x004CB4D0
     void *FromVector4Homogeneous(void *v);                   // 0x004D45A0
-    static void *DivideScalar(float *out, float *v, float s);  // 0x004D47E0
+    static void *DivideScalar(void *out, void *v, float s);  // 0x004D47E0
     static void *Scale3(float *out, const float *v, float s); // 0x008D8B00
     // The same, return-by-value ABI, its result a 16-aligned vector read with movaps
     // (CCCreature::UpdateTerrainTilt 0x006A7520: the result temporaries share the
