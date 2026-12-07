@@ -10,10 +10,8 @@ class ResRef : public CResRef
   public:
     ResRef();
     // the CResRef constructors, so a ResRef is built the way a CResRef is
-    ResRef(const char *s) : CResRef(s)
-    {
-    }
-    ResRef(const wchar_t *s) : CResRef(s)
+    // from a C string or a wide string
+    template <class C> ResRef(const C *s) : CResRef(s)
     {
     }
     ResRef(const ECBase::ECString &s) : CResRef(s)
