@@ -23,19 +23,6 @@ extern Multithreading::ThreadManager *g_threadManager;
 
 // From src/Core/0x004017D0_Eclipse_DAThreadManager_Initialize.cpp
 
-// From src/Core/0x004010C0_Multithreading_ThreadManager_Create.cpp
-// Placed before DAThreadManager::DAThreadManager so VC8's bottom-up call-graph codegen
-// emits DAThreadManager ctor/IsMultithreaded/dtor (0x00401000..0x00401030), then
-// std::bad_alloc (0x00401040..0x004010A0), then ThreadManager::Create (0x004010C0)
-// and DAThreadManager::`scalar deleting destructor' (0x00401130) in exact GOG exe order.
-// FUNCTION: 0x004010C0
-Multithreading::ThreadManager *Multithreading::ThreadManager::Create()
-{
-    Eclipse::DAThreadManager *local = new Eclipse::DAThreadManager();
-    g_threadManager = local;
-    return local;
-}
-
 // From src/Core/0x00401000_Eclipse_DAThreadManager_DAThreadManager.cpp
 // FUNCTION: 0x00401000
 Eclipse::DAThreadManager::DAThreadManager()
@@ -63,6 +50,19 @@ Eclipse::DAThreadManager::~DAThreadManager()
 // its _Xlen (0x00401150..0x00401740, 0x004019D0..0x00401B90).
 // FUNCTION: 0x00401040 std::bad_alloc::bad_alloc
 template Gff4::Template ECBase::ECDynArray<Gff4::Template>::s_default;
+
+// From src/Core/0x004010C0_Multithreading_ThreadManager_Create.cpp
+// Placed before DAThreadManager::DAThreadManager so VC8's bottom-up call-graph codegen
+// emits DAThreadManager ctor/IsMultithreaded/dtor (0x00401000..0x00401030), then
+// std::bad_alloc (0x00401040..0x004010A0), then ThreadManager::Create (0x004010C0)
+// and DAThreadManager::`scalar deleting destructor' (0x00401130) in exact GOG exe order.
+// FUNCTION: 0x004010C0
+Multithreading::ThreadManager *Multithreading::ThreadManager::Create()
+{
+    Eclipse::DAThreadManager *local = new Eclipse::DAThreadManager();
+    g_threadManager = local;
+    return local;
+}
 
 namespace Eclipse
 {
@@ -138,4 +138,5 @@ void DAThreadManager::Initialize(bool singleThreaded)
     unk68 = true;
     queueByKind[7] = queueByKind[3];
 }
+
 } // namespace Eclipse

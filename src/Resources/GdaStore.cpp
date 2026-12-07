@@ -254,6 +254,44 @@ static __forceinline bool CallListNames(void *names, const ECBase::ECString &nam
                                           const_cast<ECBase::ECString *>(&filter));
 }
 
+// FUNCTION: 0x004E0690
+void GdaStore::BuildTable(int slot, ECBase::ECString &worksheetName, ECResMan::NameList &fileList)
+{
+    M2DA *table = new M2DA(worksheetName);
+    if (table->AddMatchingParts(&fileList, false) < 0)
+    {
+        if (table != 0)
+        {
+            delete table;
+            return;
+        }
+    }
+    else
+    {
+        unsigned int key = worksheetName.Trim(L" \t").ToLowerAscii().Crc32();
+        tableSlots[slot] = table;
+        nameMap.entries[key] = table;
+    }
+}
+
+// FUNCTION: 0x004E07B0 stdext::_Hash<ECHashParams,int>::erase
+
+// FUNCTION: 0x004E0820 std::list<ECBase::ECString>::sort
+
+// FUNCTION: 0x004E0A90
+GdaStore::GdaStore()
+{
+    tableSlotCount = 0;
+    tableSlots = 0;
+}
+
+// FUNCTION: 0x004E0B30
+GdaStore::~GdaStore()
+{
+    DeleteNamedTables();
+    DeleteIndexedTables();
+}
+
 // FUNCTION: 0x004E0BF0
 void GdaStore::Load()
 {
@@ -292,43 +330,6 @@ void GdaStore::Load()
             }
         }
     }
-}
-
-// FUNCTION: 0x004E0690
-void GdaStore::BuildTable(int slot, ECBase::ECString &worksheetName, ECResMan::NameList &fileList)
-{
-    M2DA *table = new M2DA(worksheetName);
-    if (table->AddMatchingParts(&fileList, false) < 0)
-    {
-        if (table != 0)
-        {
-            delete table;
-            return;
-        }
-    }
-    else
-    {
-        unsigned int key = worksheetName.Trim(L" \t").ToLowerAscii().Crc32();
-        tableSlots[slot] = table;
-        nameMap.entries[key] = table;
-    }
-}
-
-// FUNCTION: 0x004E07B0 stdext::_Hash<ECHashParams,int>::erase
-// FUNCTION: 0x004E0820 std::list<ECBase::ECString>::sort
-
-// FUNCTION: 0x004E0A90
-GdaStore::GdaStore()
-{
-    tableSlotCount = 0;
-    tableSlots = 0;
-}
-
-// FUNCTION: 0x004E0B30
-GdaStore::~GdaStore()
-{
-    DeleteNamedTables();
-    DeleteIndexedTables();
 }
 
 // FUNCTION: 0x004E0EA0

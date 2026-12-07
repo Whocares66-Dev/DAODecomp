@@ -23,8 +23,7 @@ namespace Multithreading
 {
 void Yield();
 
-}
-
+} // namespace Multithreading
 unsigned int g_renderThreadId;
 
 Multithreading::ThreadManager *g_threadManager;
@@ -49,10 +48,12 @@ inline Multithreading::TaskQueue *&Multithreading::TaskQueueVector::FirstOrDefau
 }
 
 // From src/Core/0x004BBD40_Multithreading_GetCurrentThreadId.cpp
+
 namespace Multithreading
 {
 unsigned int GetCurrentThreadId();
-}
+
+} // namespace Multithreading
 // FUNCTION: 0x004BBD40
 unsigned int Multithreading::GetCurrentThreadId()
 {
@@ -151,17 +152,6 @@ Multithreading::Task *&Multithreading::TaskPriorityMap::Front()
     return s_nullTask;
 }
 
-// FUNCTION: 0x004BC540
-Multithreading::Task *Multithreading::TaskPriorityMap::PopFront()
-{
-    for (iterator it = begin(); it != end(); ++it)
-    {
-        if (!it->second.empty())
-            return it->second.PopFront();
-    }
-    return s_nullTask;
-}
-
 // FUNCTION: 0x004BC1E0
 Multithreading::Task *Multithreading::TaskDeque::PopFront()
 {
@@ -217,6 +207,17 @@ Multithreading::Task *Multithreading::ThreadManager::GetNextTask(unsigned int th
 
 // FUNCTION: 0x004BC4E0 ECBase::ECDynArray<?>::Back
 
+// FUNCTION: 0x004BC540
+Multithreading::Task *Multithreading::TaskPriorityMap::PopFront()
+{
+    for (iterator it = begin(); it != end(); ++it)
+    {
+        if (!it->second.empty())
+            return it->second.PopFront();
+    }
+    return s_nullTask;
+}
+
 // From src/Core/0x004BC6A0_Multithreading_ThreadManager_ClearAllQueues.cpp
 // FUNCTION: 0x004BC6A0
 bool Multithreading::ThreadManager::ClearAllQueues()
@@ -248,6 +249,22 @@ bool Multithreading::TaskDeque::Remove(Task *&task)
 
 Multithreading::Task *Multithreading::TaskDeque::s_nullTask;
 
+// From src/Core/0x004BCC80_Multithreading_TaskPriorityMap_Remove.cpp
+// FUNCTION: 0x004BCC80
+bool Multithreading::TaskPriorityMap::Remove(Task *&task)
+{
+    TaskKeyOf keyOf = {};
+    unsigned int key = keyOf(task);
+    const_iterator it = find(key);
+    if (it != end())
+    {
+        return const_cast<TaskDeque &>(it->second).Remove(task);
+    }
+    return false;
+}
+
+// FUNCTION: 0x004BCD10 std::deque<Multithreading::Task *>::push_back
+
 // From src/Core/0x004BD4B0_Multithreading_ThreadManager_RemoveTask.cpp
 // FUNCTION: 0x004BD4B0
 bool Multithreading::ThreadManager::RemoveTask(Task *task)
@@ -266,22 +283,6 @@ bool Multithreading::ThreadManager::RemoveTask(Task *task)
     m->mutex.Unlock();
     return removed;
 }
-
-// From src/Core/0x004BCC80_Multithreading_TaskPriorityMap_Remove.cpp
-// FUNCTION: 0x004BCC80
-bool Multithreading::TaskPriorityMap::Remove(Task *&task)
-{
-    TaskKeyOf keyOf = {};
-    unsigned int key = keyOf(task);
-    const_iterator it = find(key);
-    if (it != end())
-    {
-        return const_cast<TaskDeque &>(it->second).Remove(task);
-    }
-    return false;
-}
-
-// FUNCTION: 0x004BCD10 std::deque<Multithreading::Task *>::push_back
 
 // FUNCTION: 0x004BDCF0
 Multithreading::TaskQueue::~TaskQueue()

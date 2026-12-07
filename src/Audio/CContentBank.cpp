@@ -5,13 +5,14 @@
 #ifndef WIN32
 #define WIN32
 #endif
-
 #include "EclipsePrivate/CContentBank.h"
 
 typedef Map<int, ECBase::ECDynArray<int> *>::Tree OwnedVectorTree;
+
 typedef Map<int, int>::Tree IntTree;
 
 template __declspec(noinline) OwnedVectorTree::iterator OwnedVectorTree::_Mybase::erase(iterator, iterator);
+
 template __declspec(noinline) void OwnedVectorTree::_Mybase::_Erase(_Nodeptr);
 
 // FUNCTION: 0x005BDF30
@@ -24,18 +25,18 @@ template <> void Map<int, ECBase::ECDynArray<int> *>::ClearMapOfOwnedVectors()
     entries.clear();
 }
 
+// FUNCTION: 0x005BDFD0
+EclipsePrivate::CContentBank::CContentBank()
+{
+    users = 1;
+}
+
 // FUNCTION: 0x005BE080
 EclipsePrivate::CContentBank::~CContentBank()
 {
     users--;
     soundSets.ClearMapOfOwnedVectors();
     lastPlayed.entries.clear();
-}
-
-// FUNCTION: 0x005BDFD0
-EclipsePrivate::CContentBank::CContentBank()
-{
-    users = 1;
 }
 
 // the exe folds this trivial body with Stub::ReturnFalse_12 (0x004137D0)

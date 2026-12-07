@@ -1,28 +1,42 @@
 #include "PCH/CorePCH.h"
 
 void __cdecl operator delete(void *) throw();
+
 #include "RandomGenerator.h"
 
 void *__cdecl memcpy(void *dst, const void *src, unsigned int count);
 
 #include <stddef.h>
+
 namespace
 {
 typedef RandomGenerator StdLayoutClass0;
-typedef char StdOffset0_state[offsetof(StdLayoutClass0, state) == 0x0 ? 1 : -1];
-typedef char StdOffset0_mask[offsetof(StdLayoutClass0, mask) == 0x10 ? 1 : -1];
-typedef char StdOffset0_rightShift[offsetof(StdLayoutClass0, rightShift) == 0x20 ? 1 : -1];
-typedef char StdOffset0_unk30[offsetof(StdLayoutClass0, unk30) == 0x30 ? 1 : -1];
-typedef char StdOffset0_leftShiftXor[offsetof(StdLayoutClass0, leftShiftXor) == 0x40 ? 1 : -1];
-typedef char StdOffset0_leftShiftMasked[offsetof(StdLayoutClass0, leftShiftMasked) == 0x50 ? 1 : -1];
-typedef char StdOffset0_seeded[offsetof(StdLayoutClass0, seeded) == 0x60 ? 1 : -1];
-typedef char StdOffset0_entropyBuffer[offsetof(StdLayoutClass0, entropyBuffer) == 0x64 ? 1 : -1];
-typedef char StdOffset0_entropyFill[offsetof(StdLayoutClass0, entropyFill) == 0x68 ? 1 : -1];
-typedef char StdOffset0_pad_006A[offsetof(StdLayoutClass0, pad_006A) == 0x6A ? 1 : -1];
-typedef char StdOffset0_counters[offsetof(StdLayoutClass0, counters) == 0x70 ? 1 : -1];
-typedef char StdOffset0_tickCount[offsetof(StdLayoutClass0, tickCount) == 0x90 ? 1 : -1];
-} // namespace
 
+typedef char StdOffset0_state[offsetof(StdLayoutClass0, state) == 0x0 ? 1 : -1];
+
+typedef char StdOffset0_mask[offsetof(StdLayoutClass0, mask) == 0x10 ? 1 : -1];
+
+typedef char StdOffset0_rightShift[offsetof(StdLayoutClass0, rightShift) == 0x20 ? 1 : -1];
+
+typedef char StdOffset0_unk30[offsetof(StdLayoutClass0, unk30) == 0x30 ? 1 : -1];
+
+typedef char StdOffset0_leftShiftXor[offsetof(StdLayoutClass0, leftShiftXor) == 0x40 ? 1 : -1];
+
+typedef char StdOffset0_leftShiftMasked[offsetof(StdLayoutClass0, leftShiftMasked) == 0x50 ? 1 : -1];
+
+typedef char StdOffset0_seeded[offsetof(StdLayoutClass0, seeded) == 0x60 ? 1 : -1];
+
+typedef char StdOffset0_entropyBuffer[offsetof(StdLayoutClass0, entropyBuffer) == 0x64 ? 1 : -1];
+
+typedef char StdOffset0_entropyFill[offsetof(StdLayoutClass0, entropyFill) == 0x68 ? 1 : -1];
+
+typedef char StdOffset0_pad_006A[offsetof(StdLayoutClass0, pad_006A) == 0x6A ? 1 : -1];
+
+typedef char StdOffset0_counters[offsetof(StdLayoutClass0, counters) == 0x70 ? 1 : -1];
+
+typedef char StdOffset0_tickCount[offsetof(StdLayoutClass0, tickCount) == 0x90 ? 1 : -1];
+
+} // namespace
 // From src/Core/0x004E7030_RandomGenerator_RandomGenerator.cpp
 // FUNCTION: 0x004E7030
 RandomGenerator::~RandomGenerator()
@@ -82,6 +96,21 @@ void RandomGenerator::Seed(unsigned int p1, unsigned int p2, unsigned int p3, un
     if (p4 > (1u << r3))
         state[3] = p4;
     Next();
+}
+
+// From src/Core/0x004E71D0_RandomGenerator_AddEntropy.cpp
+// FUNCTION: 0x004E71D0
+void RandomGenerator::AddEntropy(void *data, size_t count)
+{
+    if ((int)(entropyFill + count) < 0x80)
+    {
+        memcpy((char *)entropyBuffer + entropyFill, data, count);
+        entropyFill = (unsigned short)(entropyFill + count);
+        return;
+    }
+    memcpy((char *)entropyBuffer + entropyFill, data, 0x80 - entropyFill);
+    memcpy(entropyBuffer, (char *)data + (0x80 - entropyFill), entropyFill + count - 0x80);
+    entropyFill = (unsigned short)(entropyFill + count - 0x80);
 }
 
 // From src/Core/0x004E7250_RandomGenerator_GenerateEntropyString.cpp
@@ -173,21 +202,6 @@ void RandomGenerator::AddSystemEntropy()
     }
     GetSystemInfo(&info);
     AddEntropy(&info, 0x24);
-}
-
-// From src/Core/0x004E71D0_RandomGenerator_AddEntropy.cpp
-// FUNCTION: 0x004E71D0
-void RandomGenerator::AddEntropy(void *data, size_t count)
-{
-    if ((int)(entropyFill + count) < 0x80)
-    {
-        memcpy((char *)entropyBuffer + entropyFill, data, count);
-        entropyFill = (unsigned short)(entropyFill + count);
-        return;
-    }
-    memcpy((char *)entropyBuffer + entropyFill, data, 0x80 - entropyFill);
-    memcpy(entropyBuffer, (char *)data + (0x80 - entropyFill), entropyFill + count - 0x80);
-    entropyFill = (unsigned short)(entropyFill + count - 0x80);
 }
 
 // From src/Core/0x004E7510_RandomGenerator_RandomGenerator.cpp

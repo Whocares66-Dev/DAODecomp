@@ -76,12 +76,14 @@ template <> SmartData::Attribute<CCCreature *, SmartData::PointerMemberLookup>::
 #include "Gff4/RootedFile.h"
 #include "SaveGame.h"
 #include "PartyMemberApproval.h"
+#include "Data/StructAccessor.h"
 #include "Gff4/Block.h"
 #include "Gff4/Field.h"
 #include "Gff4/FieldIds.h"
 #include "Gff4/File.h"
 #include "Gff4/TemplateView.h"
 #include <string.h>
+#include <wchar.h>
 #include "FocusCameraOnObject.h"
 #include "GUI/ForceInventoryRefreshMessage.h"
 #include "GUI/DragonAgeGUISystem.h"
@@ -112,6 +114,13 @@ unsigned int HideAlertMessage::GetType::s_guard;
 Messages::ClassInfo HideUberAlertMessage::s_classInfo = {-1, 0};
 unsigned int HideUberAlertMessage::GetType::s_guard;
 Messages::ClassInfo CCParty::s_classInfo = {-1, 0};
+
+extern const unsigned int DAT_00B0577C = 0U;
+
+namespace Data
+{
+float __cdecl ReadFloatAtOffset(void *buffer, unsigned int offset);
+} // namespace Data
 
 #pragma intrinsic(_ReadWriteBarrier)
 
@@ -730,6 +739,13 @@ void *HideUberAlertMessage::Create()
     return new HideUberAlertMessage();
 }
 
+// From src/Resources/0x0062F0C0_Gff4_Field_StoreFloat.cpp
+// FUNCTION: 0x0062F0C0
+void Gff4::Field::StoreFloat(int baseOffset, float *value)
+{
+    *(float *)(baseOffset + offset) = *value;
+}
+
 // From src/Messaging/0x0062F110_FocusCameraOnObject_Clone.cpp
 // FUNCTION: 0x0062F110
 void *FocusCameraOnObject::Clone()
@@ -893,6 +909,26 @@ void Gff4::BlockRef::SetFloat(unsigned int fieldId, float *value)
         f->StoreFloat(GetBlockRefFieldOffset(field) + blockOffset, value);
     }
 }
+
+// FUNCTION: 0x0062F700
+LocString Gff4::Block::ReadTlkStringAt(unsigned int offset, TypeWord typeWord)
+{
+    if (offset + 8 <= this->size)
+    {
+        return Data::StructAccessor::ReadFieldNameSet(this, offset);
+    }
+    return LocString();
+}
+
+namespace Data
+{
+// FUNCTION: 0x0062F7F0
+float __cdecl ReadFloatAtOffset(void *buffer, unsigned int offset)
+{
+    Gff4::Block *block = static_cast<Gff4::Block *>(buffer);
+    return *reinterpret_cast<float *>(static_cast<char *>(block->data) + offset);
+}
+} // namespace Data
 
 // FUNCTION: 0x0062F820
 void CCParty::SendInventoryFullTelemetry(bool *added)
@@ -1289,6 +1325,27 @@ void CCParty::SetBackpackSort(int sort)
     }
 }
 
+// FUNCTION: 0x006303C0
+void Gff4::Block::SetLocalisedString(unsigned int fieldId, void *localisedString)
+{
+    LocString *value = static_cast<LocString *>(localisedString);
+    unsigned int stringId = value->stringId;
+    WriteUint32(fieldId, &stringId);
+    bool isLiteral;
+    memcpy(&isLiteral, &value->isLiteral, sizeof(isLiteral));
+    if (isLiteral)
+    {
+        const wchar_t *text = value->GetText()->c_str();
+        File *owner = file;
+        unsigned int count = wcslen(text) + 1;
+        Block *child = owner->NewBlockFwd(TypeWord(14), count, const_cast<wchar_t *>(text));
+        SetChild(fieldId + 4, child);
+        return;
+    }
+    RemoveChild(fieldId + 4);
+    WriteUint32(fieldId + 4, &DAT_00B0577C);
+}
+
 // FUNCTION: 0x00630460
 int CCCreature::GetLevel()
 {
@@ -1467,6 +1524,16 @@ void CCParty::RegisterHandler_ToggleRunWalkMessage()
         ToggleRunWalkMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
     ((MessageRegistry *)this)->Register(StaticClassInfo(), &ToggleRunWalkMessage::s_classInfo, h);
+}
+
+// FUNCTION: 0x00630AE0
+float Gff4::Block::ReadFloatAt(unsigned int offset, TypeWord typeWord)
+{
+    if (offset + 4 <= this->size)
+    {
+        return Data::ReadFloatAtOffset(this, offset);
+    }
+    return 0.0f;
 }
 
 // PartyPickerEntry declares no destructor: the compiler-generated one (no

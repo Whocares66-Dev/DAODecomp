@@ -62,6 +62,91 @@ extern bool s_poolFallbackEnabled;
 // BlockPool's implicit destructor (a jump into ~Pool), emitted out of line for the memory manager's unwind.
 // FUNCTION: 0x004B8AE0 ECPrivate::BlockPool::~BlockPool
 
+// FUNCTION: 0x004B8AF0
+unsigned int __cdecl ECMemory::GetCurrentPoolId()
+{
+    if (g_poolTls.count > 0)
+    {
+        return g_poolTls.ids[g_poolTls.count - 1];
+    }
+    return 0;
+}
+
+// FUNCTION: 0x004B8B20
+void __cdecl ECMemory::PushPoolId(unsigned int id) throw()
+{
+    if (id != 0xffffffff)
+    {
+        unsigned int n = g_poolTls.count;
+        if (n < 32)
+        {
+            g_poolTls.ids[n] = id;
+            g_poolTls.count = n + 1;
+        }
+    }
+}
+
+// FUNCTION: 0x004B8B60
+void __cdecl ECMemory::PopPoolId(unsigned int id) throw()
+{
+    if (id != 0xffffffff)
+    {
+        if (g_poolTls.count > 0)
+        {
+            g_poolTls.count = g_poolTls.count - 1;
+        }
+    }
+}
+
+// FUNCTION: 0x004B8B90
+ECPrivate::Pool *ECPrivate::MemoryManager::FindPoolContaining(void *ptr)
+{
+    unsigned int i = 0;
+    do
+    {
+        if (poolSlots[i] != 0)
+        {
+            if (poolSlots[i]->ContainsAddress(ptr))
+            {
+                return poolSlots[i];
+            }
+        }
+        i = i + 1;
+    } while (i < 4);
+    return 0;
+}
+
+// FUNCTION: 0x004B8BE0
+void ECMemory::SetPoolFallback(bool enabled)
+{
+    Multithreading::ScopedLock lock(&g_memoryManager->mutex, false);
+    lock.Lock(-1);
+    s_poolFallbackEnabled = enabled;
+}
+
+namespace ECPrivate
+{
+// FUNCTION: 0x004B8C60
+void LogPrintf(const wchar_t *fmt, ...)
+{
+    static FILE *s_file;
+    wchar_t buf[2048];
+    if (fmt != 0)
+    {
+        va_list args;
+        va_start(args, fmt);
+        size_t count = _vswprintf(buf, fmt, args);
+        if (s_file != 0 && count > 0)
+        {
+            fwrite(buf, 2, count, s_file);
+            fflush(s_file);
+            return;
+        }
+        OutputDebugStringW(buf);
+    }
+}
+
+} // namespace ECPrivate
 // From src/Core/0x004B8D00_ECPrivate_MemoryManager_MemoryManager.cpp
 // FUNCTION: 0x004B8D00
 ECPrivate::MemoryManager::MemoryManager() : mutex(true, 0)
@@ -224,119 +309,6 @@ unsigned int __cdecl ECMemory::GetBlockSize(void *ptr)
     return size;
 }
 
-// FUNCTION: 0x004B9220
-void __cdecl ECMemory::FreeSubPool(unsigned int id)
-{
-    if (id != 0xffffffff)
-    {
-        Multithreading::ScopedLock lock(&g_memoryManager->mutex, false);
-        lock.Lock(-1);
-        ECPrivate::Pool *pool = g_memoryManager->FindPoolById(static_cast<unsigned short>(id));
-        if (pool != 0 && pool->arena != 0)
-        {
-            pool->DestroySubPool(id);
-        }
-    }
-}
-
-// FUNCTION: 0x004B8AF0
-unsigned int __cdecl ECMemory::GetCurrentPoolId()
-{
-    if (g_poolTls.count > 0)
-    {
-        return g_poolTls.ids[g_poolTls.count - 1];
-    }
-    return 0;
-}
-
-// FUNCTION: 0x004B8B20
-void __cdecl ECMemory::PushPoolId(unsigned int id) throw()
-{
-    if (id != 0xffffffff)
-    {
-        unsigned int n = g_poolTls.count;
-        if (n < 32)
-        {
-            g_poolTls.ids[n] = id;
-            g_poolTls.count = n + 1;
-        }
-    }
-}
-
-// FUNCTION: 0x004B8B60
-void __cdecl ECMemory::PopPoolId(unsigned int id) throw()
-{
-    if (id != 0xffffffff)
-    {
-        if (g_poolTls.count > 0)
-        {
-            g_poolTls.count = g_poolTls.count - 1;
-        }
-    }
-}
-
-// FUNCTION: 0x004B8B90
-ECPrivate::Pool *ECPrivate::MemoryManager::FindPoolContaining(void *ptr)
-{
-    unsigned int i = 0;
-    do
-    {
-        if (poolSlots[i] != 0)
-        {
-            if (poolSlots[i]->ContainsAddress(ptr))
-            {
-                return poolSlots[i];
-            }
-        }
-        i = i + 1;
-    } while (i < 4);
-    return 0;
-}
-
-// FUNCTION: 0x004B8BE0
-void ECMemory::SetPoolFallback(bool enabled)
-{
-    Multithreading::ScopedLock lock(&g_memoryManager->mutex, false);
-    lock.Lock(-1);
-    s_poolFallbackEnabled = enabled;
-}
-
-namespace ECPrivate
-{
-// FUNCTION: 0x004B8C60
-void LogPrintf(const wchar_t *fmt, ...)
-{
-    static FILE *s_file;
-    wchar_t buf[2048];
-    if (fmt != 0)
-    {
-        va_list args;
-        va_start(args, fmt);
-        size_t count = _vswprintf(buf, fmt, args);
-        if (s_file != 0 && count > 0)
-        {
-            fwrite(buf, 2, count, s_file);
-            fflush(s_file);
-            return;
-        }
-        OutputDebugStringW(buf);
-    }
-}
-
-} // namespace ECPrivate
-// From src/Core/0x004BA9D0_ECPrivate_Pool_Reallocate.cpp
-
-namespace
-{
-// Bytes ahead of the payload (size word, tags, free-list links) and the footer
-// after it.
-enum
-{
-    kBlockHeaderSize = 0x10,
-    kBlockFooterSize = 8
-};
-
-} // namespace
 // FUNCTION: 0x004B9100
 ECPrivate::Pool *ECPrivate::MemoryManager::FindPoolById(int id)
 {
@@ -352,6 +324,19 @@ ECPrivate::Pool *ECPrivate::MemoryManager::FindPoolById(int id)
     return poolSlots[i];
 }
 
+// From src/Core/0x004BA9D0_ECPrivate_Pool_Reallocate.cpp
+
+namespace
+{
+// Bytes ahead of the payload (size word, tags, free-list links) and the footer
+// after it.
+enum
+{
+    kBlockHeaderSize = 0x10,
+    kBlockFooterSize = 8
+};
+
+} // namespace
 // FUNCTION: 0x004B9140
 bool __cdecl ECMemory::Statistics(int *a, int *b, int *c, int poolId)
 {
@@ -385,6 +370,21 @@ bool __cdecl ECMemory::Statistics(int *a, int *b, int *c, int poolId)
         }
     }
     return result;
+}
+
+// FUNCTION: 0x004B9220
+void __cdecl ECMemory::FreeSubPool(unsigned int id)
+{
+    if (id != 0xffffffff)
+    {
+        Multithreading::ScopedLock lock(&g_memoryManager->mutex, false);
+        lock.Lock(-1);
+        ECPrivate::Pool *pool = g_memoryManager->FindPoolById(static_cast<unsigned short>(id));
+        if (pool != 0 && pool->arena != 0)
+        {
+            pool->DestroySubPool(id);
+        }
+    }
 }
 
 // FUNCTION: 0x004B92C0
