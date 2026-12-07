@@ -7,6 +7,8 @@
 class CCCreature;
 
 template <> CCCreature *SmartData::Attribute<CCCreature *, SmartData::PointerMemberLookup>::Get() const throw();
+template <> bool SmartData::Attribute<bool>::Get() const throw();
+template <> ECBase::ECString *SmartData::Attribute<ECBase::ECString>::Get() const;
 template <>
 std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> > &std::
     basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::insert(
@@ -2068,6 +2070,13 @@ void AutoLevelUpMessage::InitType()
     }
 }
 
+// From src/Messaging/0x00652650_AutoLevelUpMessage_Clone.cpp
+// FUNCTION: 0x00652650
+void *AutoLevelUpMessage::Clone()
+{
+    return new AutoLevelUpMessage(*this);
+}
+
 // From src/Messaging/0x0064DCF0_OpenStoreMessage_GetType.cpp
 // FUNCTION: 0x0064DCF0
 void *OpenStoreMessage::GetType()
@@ -4050,13 +4059,6 @@ void MapLocation::SetLocName(void *update)
 {
     static_cast<const LocString *>(update)->CopyTo(name.GetValueAddress());
     name.NotifyObservers();
-}
-
-// From src/Messaging/0x00652650_AutoLevelUpMessage_Clone.cpp
-// FUNCTION: 0x00652650
-void *AutoLevelUpMessage::Clone()
-{
-    return new AutoLevelUpMessage(*this);
 }
 
 // From src/Messaging/0x006526C0_AutoLevelUpMessage_GetName.cpp
@@ -8137,7 +8139,7 @@ class LocalMovementParameters
     }
     __forceinline ~LocalMovementParameters()
     {
-        get()->~MovementParameters();
+        get()->MovementParameters::~MovementParameters();
     }
 };
 
@@ -14760,19 +14762,19 @@ end:
     return g_pVirtualMachine->StackPushObject(result) ? 0 : VMError::StackOverflow;
 }
 
-// FUNCTION: 0x00669DE0
-ClusterEntry::ClusterEntry()
-{
-    friendlyCount = 0;
-    memberCount = 0;
-}
-
 #pragma inline_depth(0)
 // FUNCTION: 0x00669E60
 ClusterEntry::~ClusterEntry()
 {
 }
 #pragma inline_depth()
+
+// FUNCTION: 0x00669DE0
+ClusterEntry::ClusterEntry()
+{
+    friendlyCount = 0;
+    memberCount = 0;
+}
 
 // From src/Scripting/0x00669E80_ScriptCommand_SETMODALABILITY.cpp
 // FUNCTION: 0x00669E80
@@ -19882,7 +19884,10 @@ void *CVirtualMachineCommands::CopyGameDefinedStructure(int structureType, void 
     {
         if (source != 0)
         {
-            return new CScriptLocation(*static_cast<const CScriptLocation *>(source));
+            CScriptLocation *loc = static_cast<CScriptLocation *>(operator new(sizeof(CScriptLocation)));
+            if (loc != 0)
+                return &(*loc = *static_cast<const CScriptLocation *>(source));
+            return 0;
         }
     }
     else if (structureType == 2)
