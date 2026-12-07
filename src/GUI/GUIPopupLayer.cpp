@@ -7,6 +7,7 @@
 #include "GUI/DialogBoxClosedMessage.h"
 #include "IGUISystem.h"
 #include "MessageRegistry.h"
+#include "Messages/DataStream.h"
 #include "Messages/MessageFactoryRegistry.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #include "PopupData.h"
@@ -18,6 +19,9 @@ extern CClientExoApp *g_clientExoApp;
 inline Messages::Private::MessageHandler::MessageHandler()
 {
 }
+
+Messages::ClassInfo ScriptDialogResultMessage::s_classInfo = {-1, 0};
+unsigned int ScriptDialogResultMessage::GetType::s_guard;
 
 Messages::ClassInfo GUI::GUIPopupLayer::s_classInfo = {-1, 0};
 
@@ -54,6 +58,54 @@ void GUI::GUIPopupLayer::ResetPopup()
     SetPopupAttribute(a360, 0);
     SetPopupAttribute(a370, static_cast<unsigned int>(-1));
     SetPopupAttribute(a130, 0);
+}
+
+// FUNCTION: 0x00709080
+void *ScriptDialogResultMessage::Create()
+{
+    return new ScriptDialogResultMessage();
+}
+
+// FUNCTION: 0x00709100
+void *ScriptDialogResultMessage::GetType()
+{
+    if ((GetType::s_guard & 1) == 0)
+    {
+        GetType::s_guard = GetType::s_guard | 1;
+        s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// FUNCTION: 0x00709130
+void *ScriptDialogResultMessage::Clone()
+{
+    return new ScriptDialogResultMessage(*this);
+}
+
+// FUNCTION: 0x007091B0
+void ScriptDialogResultMessage::InitType()
+{
+    if ((GetType::s_guard & 1) == 0)
+    {
+        GetType::s_guard = GetType::s_guard | 1;
+        s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+}
+
+// FUNCTION: 0x007091D0
+void ScriptDialogResultMessage::Read(void *stream)
+{
+    ((Messages::DataStream *)stream)->ReadInt32(&this->ScriptDialogResultMessage_data.dialogId);
+    ((Messages::DataStream *)stream)->ReadInt32(&this->ScriptDialogResultMessage_data.resultCode);
+    ((Messages::DataStream *)stream)->ReadInt32(&this->ScriptDialogResultMessage_data.targetObjectId);
+}
+
+// FUNCTION: 0x00709210
+void *ScriptDialogResultMessage::GetName()
+{
+    static ECBase::ECString s_name(L"ScriptDialogResultMessage");
+    return &s_name;
 }
 
 // FUNCTION: 0x00709280

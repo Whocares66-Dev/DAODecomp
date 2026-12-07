@@ -6,10 +6,14 @@
 #include "CClientExoApp.h"
 #include "GUI/DragonAgeGUISystem.h"
 #include "MessageRegistry.h"
+#include "Messages/DataStream.h"
 #include "Messages/MessageFactoryRegistry.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #include "ShowItemExamineMessage.h"
 #include "SmartData/TokenManager.h"
+
+Messages::ClassInfo ShowItemExamineMessage::s_classInfo = {-1, 0};
+unsigned int ShowItemExamineMessage::GetType::s_guard;
 
 Messages::ClassInfo GUI::GUIItemExamine::s_classInfo = {-1, 0};
 
@@ -36,6 +40,69 @@ inline Messages::Private::MessageHandler::MessageHandler()
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIItemExamine, ShowItemExamineMessage,
                                                         &GUI::GUIItemExamine::HandleMessage>
     ExamineHandler;
+
+// FUNCTION: 0x0071FD60
+ShowItemExamineMessage::ShowItemExamineMessage()
+{
+    flag20 = false;
+    flag21 = false;
+}
+
+// FUNCTION: 0x0071FDC0
+ShowItemExamineMessage::ShowItemExamineMessage(const ShowItemExamineMessage &other)
+    : Messages::Message(other), name(other.name)
+{
+    flag20 = other.flag20;
+    flag21 = other.flag21;
+}
+
+// FUNCTION: 0x0071FE30
+void *ShowItemExamineMessage::Create()
+{
+    return new ShowItemExamineMessage();
+}
+
+// FUNCTION: 0x0071FEA0
+void *ShowItemExamineMessage::GetType()
+{
+    if ((ShowItemExamineMessage::GetType::s_guard & 1) == 0)
+    {
+        ShowItemExamineMessage::GetType::s_guard = ShowItemExamineMessage::GetType::s_guard | 1;
+        s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// FUNCTION: 0x0071FED0
+void *ShowItemExamineMessage::Clone()
+{
+    return new ShowItemExamineMessage(*this);
+}
+
+// FUNCTION: 0x0071FF40
+void ShowItemExamineMessage::InitType()
+{
+    if ((GetType::s_guard & 1) == 0)
+    {
+        GetType::s_guard = GetType::s_guard | 1;
+        s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+}
+
+// FUNCTION: 0x0071FF60
+void ShowItemExamineMessage::Read(void *stream)
+{
+    ((Messages::DataStream *)stream)->ReadString(&this->name);
+    ((Messages::DataStream *)stream)->ReadBool(&this->flag20);
+    ((Messages::DataStream *)stream)->ReadBool(&this->flag21);
+}
+
+// FUNCTION: 0x0071FFA0
+void *ShowItemExamineMessage::GetName()
+{
+    static ECBase::ECString s_name(L"ShowItemExamineMessage");
+    return &s_name;
+}
 
 namespace GUI
 {

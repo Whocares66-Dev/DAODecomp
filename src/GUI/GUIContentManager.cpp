@@ -166,6 +166,26 @@ static __forceinline MessageRegistry *AsRegistry(GUI::GUIContentManager *self)
     return reinterpret_cast<MessageRegistry *>(self);
 }
 
+// FUNCTION: 0x007228A0
+AddInDetailsMessage::AddInDetailsMessage()
+{
+}
+
+// FUNCTION: 0x00722900
+AddInDetailsMessage::AddInDetailsMessage(const AddInDetailsMessage &other) : Messages::Message(other), name(other.name)
+{
+}
+
+// FUNCTION: 0x007229D0
+AddInStatusMessage::AddInStatusMessage()
+{
+}
+
+// FUNCTION: 0x00722A30
+AddInStatusMessage::AddInStatusMessage(const AddInStatusMessage &other) : Messages::Message(other), name(other.name)
+{
+}
+
 // FUNCTION: 0x00722AA0
 GUI::GUIContentManager::~GUIContentManager()
 {

@@ -13,12 +13,30 @@
 #include "SetItemListFilterMessage.h"
 #include "Store.h"
 #include "StoreChangedMessage.h"
+#include "PartyBackpackChangedMessage.h"
 
 // Defined in src/Game/CCCreatureTextHelpers.cpp (folds with 0x006BFB00).
 template <>
 ECBase::ECString SmartData::Attribute<FilteredGroupedItemView *, SmartData::IndexedPointerMemberLookup>::GetText();
 
 #undef GetObject // Keep the engine method name after windows.h.
+
+Messages::ClassInfo PartyBackpackChangedMessage::s_classInfo = {-1, 0};
+unsigned int PartyBackpackChangedMessage::GetType::s_guard;
+
+Messages::ClassInfo StoreChangedMessage::s_classInfo = {-1, 0};
+unsigned int StoreChangedMessage::GetType::s_guard;
+
+// GOG .data/.bss owner of SetItemListFilterMessage & SetBackpackSortMessage globals
+// (0x00C09D60/0x00C36780 and 0x00C09D68/0x00C36784 sit between StoreChangedMessage and CloseStoreMessage).
+Messages::ClassInfo SetItemListFilterMessage::s_classInfo = {-1, 0};
+unsigned int SetItemListFilterMessage::GetType::s_guard;
+
+Messages::ClassInfo SetBackpackSortMessage::s_classInfo = {-1, 0};
+unsigned int SetBackpackSortMessage::GetType::s_guard;
+
+Messages::ClassInfo CloseStoreMessage::s_classInfo = {-1, 0};
+unsigned int CloseStoreMessage::GetType::s_guard;
 
 Messages::ClassInfo GUI::GUIStore::s_classInfo = {-1, 0};
 
@@ -65,6 +83,108 @@ template <> inline SetBackpackSortMessageHandler::MemberFunctionMessageHandler()
 template <> inline __declspec(noinline) FilteredGroupedItemView **GUI::GUIStore::ItemViewAttribute::GetValueAddress()
 {
     return &value;
+}
+
+// FUNCTION: 0x00729030
+void *PartyBackpackChangedMessage::GetType()
+{
+    if ((GetType::s_guard & 1) == 0)
+    {
+        GetType::s_guard = GetType::s_guard | 1;
+        Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
+    }
+    return &s_classInfo;
+}
+
+// FUNCTION: 0x00729060
+void *PartyBackpackChangedMessage::Clone()
+{
+    return new PartyBackpackChangedMessage(*this);
+}
+
+// FUNCTION: 0x007290D0
+void PartyBackpackChangedMessage::InitType()
+{
+    if ((GetType::s_guard & 1) == 0)
+    {
+        GetType::s_guard = GetType::s_guard | 1;
+        Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
+    }
+}
+
+// FUNCTION: 0x007290F0
+void *PartyBackpackChangedMessage::GetName()
+{
+    static ECBase::ECString s_name(L"PartyBackpackChangedMessage");
+    return &s_name;
+}
+
+// FUNCTION: 0x00729160
+void *StoreChangedMessage::GetType()
+{
+    if ((StoreChangedMessage::GetType::s_guard & 1) == 0)
+    {
+        StoreChangedMessage::GetType::s_guard = StoreChangedMessage::GetType::s_guard | 1;
+        Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
+    }
+    return &s_classInfo;
+}
+
+// FUNCTION: 0x00729190
+void *StoreChangedMessage::Clone()
+{
+    return new StoreChangedMessage(*this);
+}
+
+// FUNCTION: 0x00729200
+void StoreChangedMessage::InitType()
+{
+    if ((GetType::s_guard & 1) == 0)
+    {
+        GetType::s_guard = GetType::s_guard | 1;
+        Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
+    }
+}
+
+// FUNCTION: 0x00729220
+void *StoreChangedMessage::GetName()
+{
+    static ECBase::ECString s_name(L"StoreChangedMessage");
+    return &s_name;
+}
+
+// FUNCTION: 0x00729290
+void *CloseStoreMessage::GetType()
+{
+    if ((CloseStoreMessage::GetType::s_guard & 1) == 0)
+    {
+        CloseStoreMessage::GetType::s_guard = CloseStoreMessage::GetType::s_guard | 1;
+        s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// FUNCTION: 0x007292C0
+void *CloseStoreMessage::Clone()
+{
+    return new CloseStoreMessage(*this);
+}
+
+// FUNCTION: 0x00729330
+void CloseStoreMessage::InitType()
+{
+    if ((GetType::s_guard & 1) == 0)
+    {
+        GetType::s_guard = GetType::s_guard | 1;
+        s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+}
+
+// FUNCTION: 0x00729350
+void *CloseStoreMessage::GetName()
+{
+    static ECBase::ECString s_name(L"CloseStoreMessage");
+    return &s_name;
 }
 
 // FUNCTION: 0x007293C0

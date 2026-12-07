@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GUIPCH.h"
+#include "SmartData/AttributeFormatters.h"
 #include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
 #include "VC8StringOperations.h"
@@ -3385,14 +3386,6 @@ template <> void *SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::GetO
     return 0;
 }
 
-template <> ECBase::ECString SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::GetText()
-{
-    ECBase::ECString result;
-    unsigned int value = Get();
-    ::FormatUIntToWString(&value, &result);
-    return result;
-}
-
 // From src/GUI/0x0060C380_GUI_InvokeCallbackMessage_Create.cpp
 // FUNCTION: 0x0060C380
 void *GUI::InvokeCallbackMessage::Create()
@@ -5849,6 +5842,15 @@ Messages::BindingTextRegistry *Messages::GetBindingTextRegistry()
 {
     static BindingTextRegistry s_registry;
     return &s_registry;
+}
+
+// FUNCTION: 0x00613AB0
+template <> ECBase::ECString SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::GetText()
+{
+    ECBase::ECString result;
+    unsigned int value = Get();
+    ::FormatUIntToWString(&value, &result);
+    return result;
 }
 
 namespace Messages

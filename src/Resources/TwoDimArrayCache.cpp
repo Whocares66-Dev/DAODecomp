@@ -89,3 +89,9 @@ void TwoDimArrayCache::ReleaseReference(int key)
         }
     }
 }
+
+template <> TwoDimArrayCache::Entry *&ECBase::ECList<TwoDimArrayCache::Entry *>::front()
+{
+    Cursor cursor;
+    return *GetFirst(&cursor);
+}

@@ -526,3 +526,15 @@ float PartyFollow::s_formationTight3[11][4] = {
     {-1.88f, -1.75f, 0.0f, 0.0f}, {1.88f, -1.75f, 0.0f, 0.0f}, {-3.0f, -1.25f, 0.0f, 0.0f},
     {3.0f, -1.25f, 0.0f, 0.0f},   {-1.0f, -2.25f, 0.0f, 0.0f}, {1.0f, -2.25f, 0.0f, 0.0f},
     {-3.13f, -1.75f, 0.0f, 0.0f}, {3.13f, -1.75f, 0.0f, 0.0f}};
+
+template <> Command *&ECBase::ECList<Command *>::front()
+{
+    Cursor cursor;
+    return *GetFirst(&cursor);
+}
+
+template <> SubAction *&ECBase::ECList<SubAction *>::front()
+{
+    Cursor cursor;
+    return *GetFirst(&cursor);
+}

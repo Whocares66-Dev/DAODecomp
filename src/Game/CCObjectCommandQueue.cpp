@@ -65,8 +65,6 @@ template __declspec(noinline) void std::list<Command *>::push_front(Command *con
 
 template __declspec(noinline) void std::list<Command *>::push_back(Command *const &);
 
-// FUNCTION: 0x0071C190 ECBase::ECList<Command *>::GetNext_0xC
-
 // From src/Game/0x0073C5E0_CCObject_GetPreviousCommand.cpp
 // FUNCTION: 0x0073C5E0
 Command *CCObject::GetPreviousCommand()

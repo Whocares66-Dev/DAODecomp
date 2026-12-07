@@ -48,6 +48,12 @@ template <class T> struct VectorAccess : std::vector<T>
 };
 // FUNCTION: 0x005FE590 ECBase::ECDynArray<CSAreaList::Entry>::At
 
+// FUNCTION: 0x006FA260
+CResLST::CResLST(ResRef *arg) : CResGFF(0x814, L"LST ", arg)
+{
+    strncpy((char *)this + 0x58, "LST ", 4);
+}
+
 // From src/World/0x006FA480_CSAreaList_RunPRCScripts.cpp
 // FUNCTION: 0x006FA480
 void CSAreaList::RunPRCScripts()

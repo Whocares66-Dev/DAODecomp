@@ -345,6 +345,18 @@ static __forceinline void MNext(const FloatyMap &m, FloatyMap::Iterator &i)
     }
 }
 
+// FUNCTION: 0x0063BF60
+float __stdcall Math::Lerp(float fraction, float from, float to)
+{
+    return from + fraction * (to - from);
+}
+
+// FUNCTION: 0x0063BF80
+float __stdcall Math::InverseLerp(float value, float from, float to)
+{
+    return (value - from) / (to - from);
+}
+
 // From src/GUI/0x0063BFA0_GUI_GUIFloatyLayer_CalcDistanceScale.cpp
 // FUNCTION: 0x0063BFA0
 float FloatyLayer::CalcDistanceScale(float distance)

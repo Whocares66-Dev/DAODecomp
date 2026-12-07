@@ -5,9 +5,6 @@
 #include "ObjectTimer.h"
 #include "EC/WorldTimer.h"
 #include "CClientExoApp.h"
-#include "CResLST.h"
-
-extern "C" char *__cdecl strncpy(char *dst, const char *src, unsigned int count);
 
 // From src/Core/0x006FA1D0_ObjectTimer_Update.cpp
 // FUNCTION: 0x006FA1D0
@@ -29,13 +26,6 @@ void ObjectTimer::Update()
     this->deltaMilliseconds = c;
     this->lastDay = a;
     this->lastMilliseconds = b;
-}
-
-// From src/Resources/0x006FA260_CResLST_CResLST.cpp
-// FUNCTION: 0x006FA260
-CResLST::CResLST(ResRef *arg) : CResGFF(0x814, L"LST ", arg)
-{
-    strncpy((char *)this + 0x58, "LST ", 4);
 }
 
 // folded in the exe with Stub::ZeroDwords_0_4_8 (0x0041CAF0)
