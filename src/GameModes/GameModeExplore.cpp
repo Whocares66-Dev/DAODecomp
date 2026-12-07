@@ -2449,20 +2449,19 @@ bool GameModeExplore::HandleMessage(const ::TeleportPlayerMessage &messageRef)
 }
 
 // FUNCTION: 0x0070EF20
-int __cdecl GameModeExplore::IsHostileTargetCandidate(void *candidate)
+int __cdecl GameModeExplore::IsHostileTargetCandidate(void *object)
 {
-    CCObject *object = static_cast<CCObject *>(candidate);
-    int kind = GetPrimaryActionKind(object);
-    const float dist = World::DistanceToCamera(object);
-    if (kind != 0 && object->shownInRoom != 0)
+    int kind = GetPrimaryActionKind(static_cast<CCObject *>(object));
+    const float dist = World::DistanceToCamera(static_cast<CCObject *>(object));
+    if (kind != 0 && ((CCObject *)object)->shownInRoom != 0)
     {
-        if (IsObjectActive(object))
+        if (IsObjectActive((CCObject *)object))
         {
             double d = dist;
             double radius = s_targetRadius.Get();
             if (d <= radius)
             {
-                if (IsObjectOnScreen(object, 0, 0, 0))
+                if (IsObjectOnScreen(static_cast<CCObject *>(object), 0, 0, 0))
                 {
                     return 1;
                 }
@@ -2473,18 +2472,17 @@ int __cdecl GameModeExplore::IsHostileTargetCandidate(void *candidate)
 }
 
 // FUNCTION: 0x0070EFA0
-int __cdecl GameModeExplore::IsUsableObjectCandidate(void *candidate)
+int __cdecl GameModeExplore::IsUsableObjectCandidate(void *object)
 {
-    CCObject *object = static_cast<CCObject *>(candidate);
-    int kind = GetPrimaryActionKind(object);
-    float dist = World::DistanceToCamera(object);
-    if (kind != 0 && object->objectType != 6 && object->shownInRoom != 0)
+    int kind = GetPrimaryActionKind(static_cast<CCObject *>(object));
+    float dist = World::DistanceToCamera(static_cast<CCObject *>(object));
+    if (kind != 0 && ((CCObject *)object)->objectType != 6 && ((CCObject *)object)->shownInRoom != 0)
     {
-        if (IsObjectActive(object))
+        if (IsObjectActive((CCObject *)object))
         {
             if ((double)dist <= s_targetRadius.Get())
             {
-                if (IsObjectOnScreen(object, 0, 0, 0))
+                if (IsObjectOnScreen(static_cast<CCObject *>(object), 0, 0, 0))
                 {
                     return 1;
                 }
