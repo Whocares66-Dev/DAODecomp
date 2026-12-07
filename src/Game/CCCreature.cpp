@@ -1,4 +1,4 @@
-// The original translation unit of the object 0x0069E480..0x006C21C0 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x0069E260..0x006C21C0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
 #include <new>
@@ -35,6 +35,10 @@ template <> __declspec(noalias) SmartData::Attribute<unsigned int>::Attribute(co
 template <> __declspec(noalias) SmartData::Attribute<bool>::Attribute(const bool &) throw();
 template <> __declspec(noalias) SmartData::Attribute<float>::Attribute(const float &) throw();
 template <> __declspec(noalias) SmartData::Attribute<short>::Attribute(const short &) throw();
+template <> inline __declspec(noinline) unsigned int SmartData::Attribute<unsigned int>::Get() const throw()
+{
+    return this->value;
+}
 template <> SmartData::Attribute<ECBase::ECString>::Attribute(const ECBase::ECString &);
 template <> SmartData::Attribute<TlkString>::Attribute(const LocString &);
 template <> SmartData::Attribute<float>::~Attribute();
@@ -231,6 +235,7 @@ template <> void std::list<unsigned int>::push_back(const unsigned int &);
 #include "Gff4/RootedFile.h"
 #include "CCCreature/LockedQueue.h"
 #include "GUI/DragData.h"
+#include <sstream>
 
 typedef unsigned long DWORD;
 extern "C" unsigned long __stdcall GetTickCount();
@@ -1010,6 +1015,15 @@ void SwitchWeaponSetMessage::vf28(int)
 {
 }
 
+// Read: the exe folds this body with Messages::Message::Read_* (0x007749C0)
+void SwitchWeaponSetMessage::Read(void *stream)
+{
+    static_cast<Messages::DataStream *>(stream)->ReadUInt32(&weaponSet);
+}
+
+Messages::ClassInfo SwitchWeaponSetMessage::s_classInfo = {-1, 0};
+unsigned int SwitchWeaponSetMessage::GetType::s_guard;
+
 // From src/Game/0x0069F930_CCCreature_StaticClassInfo.cpp
 
 // FUNCTION: 0x0054B380 ECBase::ECDynArray<ECString>::FindOrAppend
@@ -1019,6 +1033,125 @@ void SwitchWeaponSetMessage::vf28(int)
 // FUNCTION: 0x0062F740 SmartData::Attribute<CCCreature *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::FindMember
 // FUNCTION: 0x0062F760 SmartData::Attribute<CCCreature *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 // FUNCTION: 0x0062F7C0 SmartData::Attribute<CCCreature *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::AddMember
+
+// FUNCTION: 0x0069E280
+ECBase::ECString CreaturePoolRef::GetName()
+{
+    ECBase::ECString result;
+
+    if (ptr)
+        result = ptr->nameMember;
+    return result;
+}
+
+// FUNCTION: 0x0069E300
+void CreaturePoolRef::SetAvailable(bool available)
+{
+    if (ptr != 0)
+    {
+        ptr->flag1C = available;
+    }
+}
+
+// FUNCTION: 0x0069E310
+unsigned char CreaturePoolRef::GetAvailable()
+{
+    unsigned char result = 0;
+    if (ptr != 0)
+    {
+        result = ptr->flag1C;
+    }
+    return result;
+}
+
+// From src/Messaging/0x0069E320_AcquireItemMessage_GetType.cpp
+// FUNCTION: 0x0069E320
+void *AcquireItemMessage::GetType()
+{
+    if ((AcquireItemMessage::GetType::s_guard & 1) == 0)
+    {
+        AcquireItemMessage::GetType::s_guard = AcquireItemMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// From src/Messaging/0x0069E360_DropItemMessage_GetType.cpp
+// FUNCTION: 0x0069E360
+void *DropItemMessage::GetType()
+{
+    if ((DropItemMessage::GetType::s_guard & 1) == 0)
+    {
+        DropItemMessage::GetType::s_guard = DropItemMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// From src/Messaging/0x0069E3A0_UnequipItemMessage_GetType.cpp
+// FUNCTION: 0x0069E3A0
+void *UnequipItemMessage::GetType()
+{
+    if ((UnequipItemMessage::GetType::s_guard & 1) == 0)
+    {
+        UnequipItemMessage::GetType::s_guard = UnequipItemMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// From src/Messaging/0x0069E3E0_SwitchWeaponSetMessage_GetType.cpp
+// FUNCTION: 0x0069E3E0
+void *SwitchWeaponSetMessage::GetType()
+{
+    if ((SwitchWeaponSetMessage::GetType::s_guard & 1) == 0)
+    {
+        SwitchWeaponSetMessage::GetType::s_guard = SwitchWeaponSetMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// From src/Messaging/0x0069E420_SwitchWeaponSetMessage_InitType.cpp
+// FUNCTION: 0x0069E420
+void SwitchWeaponSetMessage::InitType()
+{
+    if ((GetType::s_guard & 1) == 0)
+    {
+        GetType::s_guard = GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    if (s_classInfo.id == -1 && (Messages::GameMessage::GetType::s_guard & 1) == 0)
+    {
+        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+}
 
 // FUNCTION: 0x0069E480
 void CCCreature::SetIsPlayerCharacter(unsigned char isPlayerCharacter)
@@ -1897,6 +2030,21 @@ void CreaturePoolRef::Ensure(const ECBase::ECString &name)
     }
 }
 
+// From src/Messaging/0x0069FD40_SwitchWeaponSetMessage_Clone.cpp
+// FUNCTION: 0x0069FD40
+void *SwitchWeaponSetMessage::Clone()
+{
+    return new SwitchWeaponSetMessage(*this);
+}
+
+// From src/Messaging/0x0069FDB0_SwitchWeaponSetMessage_GetName.cpp
+// FUNCTION: 0x0069FDB0
+void *SwitchWeaponSetMessage::GetName()
+{
+    static ECBase::ECString s_name(L"SwitchWeaponSetMessage");
+    return &s_name;
+}
+
 // FUNCTION: 0x0069FE20
 CCCreatureStats *CCCreature::GetStats()
 {
@@ -2177,6 +2325,20 @@ bool CCCreature::BuildAttackImpactSoundKey(void *event, void *key)
 
 // From
 // src/Game/0x006A05B0_CCCreature_ForwardAnimationEventToMovementController.cpp
+// From src/Game/0x006A0590_CCCreature_GetSurfaceSoundRow.cpp
+// FUNCTION: 0x006A0590
+unsigned int CCCreature::GetSurfaceSoundRow()
+{
+    return surfaceSoundRow & 0xf;
+}
+
+// From src/Game/0x006A05A0_CCCreature_GetVegetationSoundRow.cpp
+// FUNCTION: 0x006A05A0
+unsigned int CCCreature::GetVegetationSoundRow()
+{
+    return surfaceSoundRow >> 4;
+}
+
 // FUNCTION: 0x006A05B0
 void CCCreature::ForwardAnimationEventToMovementController(void *event)
 {
@@ -2824,6 +2986,36 @@ void CCCreature::CreateCoarseSelectionActor()
             }
         }
     }
+}
+
+// From src/Game/0x006A19E0_CCCreature_FindCoarseSelectionActor.cpp
+// FUNCTION: 0x006A19E0
+Physics::PhysicsActor *CCCreature::FindCoarseSelectionActor()
+{
+    AnimBase *anim = GetAnimation();
+    if (anim != 0)
+    {
+        Graphics::IBaseObject *model = anim->modelLods->currentModel;
+        if (model != 0)
+        {
+            Physics::ISimulatable *simulatable = model->AsSimulatable();
+            if (simulatable != 0)
+            {
+                GraphicsStructures::Object *object =
+                    static_cast<GraphicsStructures::Object *>(simulatable->GetAnimatable());
+                if (object != 0)
+                {
+                    Physics::PhysicsObject *physicsObject = object->physicsObject;
+                    if (physicsObject != 0)
+                    {
+                        return static_cast<Physics::PhysicsActor *>(
+                            physicsObject->FindActorByName(s_coarseSelectionActorName));
+                    }
+                }
+            }
+        }
+    }
+    return 0;
 }
 
 // From src/Game/0x006A1A30_CCCreature_GetHeight.cpp
@@ -3765,6 +3957,13 @@ void CCCreature::ReleaseMeleeRingClaim(int targetId)
     }
 }
 
+// From src/Game/0x006A3650_CCCreature_GetGender.cpp
+// FUNCTION: 0x006A3650
+unsigned char CCCreature::GetGender()
+{
+    return appearance->gender;
+}
+
 // From src/Game/0x006A3660_CCCreature_IsDead.cpp
 // FUNCTION: 0x006A3660
 int CCCreature::IsDead()
@@ -3981,6 +4180,25 @@ void CCCreature::FillCastRecordFromEffect(CDataArrays *effect)
             record->ability = static_cast<CGameEffect *>(effect)->abilityId;
             record->targetId = (unsigned int)effect->GetObject(1);
         }
+    }
+}
+
+// From src/Game/0x006A3BC0_CCCreature_PlaceObstacle.cpp
+// FUNCTION: 0x006A3BC0
+void CCCreature::PlaceObstacle()
+{
+    if (!IsDead() && active != 0)
+    {
+        unsigned char flagB;
+        if (movementController.state == 2)
+            flagB = 1;
+        else
+        {
+            flagB = 0;
+            if (movementController.state == 1)
+                flagB = 1;
+        }
+        Movement()->SetObstacle(&position, (void *)areaId, ghost != 0, flagB);
     }
 }
 
@@ -4285,6 +4503,13 @@ void EffectGUIInfo::SyncFromEffect(void *effect)
     }
     a78.Set(e->duration - e->elapsed);
     a88.Set(e->ConsidersHostile());
+}
+
+// FUNCTION: 0x006A43F0
+CWalkHitInfo::CWalkHitInfo()
+{
+    unk40 = 0;
+    unk44 = 0;
 }
 
 // FUNCTION: 0x006A4440
@@ -4809,20 +5034,6 @@ bool CCCreature::MakeBodyfallSoundKey(unsigned int *key)
     return true;
 }
 
-// From src/Game/0x006A0590_CCCreature_GetSurfaceSoundRow.cpp
-// FUNCTION: 0x006A0590
-unsigned int CCCreature::GetSurfaceSoundRow()
-{
-    return surfaceSoundRow & 0xf;
-}
-
-// From src/Game/0x006A05A0_CCCreature_GetVegetationSoundRow.cpp
-// FUNCTION: 0x006A05A0
-unsigned int CCCreature::GetVegetationSoundRow()
-{
-    return surfaceSoundRow >> 4;
-}
-
 // From src/Game/0x006A5B00_CCCreature_MakeAbilityCastSoundKey.cpp
 // FUNCTION: 0x006A5B00
 bool CCCreature::MakeAbilityCastSoundKey(void *eventString, unsigned int *key)
@@ -4936,13 +5147,6 @@ void CCCreature::SnapToGround(float *position)
             }
         }
     }
-}
-
-// FUNCTION: 0x006A43F0
-CWalkHitInfo::CWalkHitInfo()
-{
-    unk40 = 0;
-    unk44 = 0;
 }
 
 // From src/Game/0x006A5F40_CCCreature_ForScript_SetControllable.cpp
@@ -5402,13 +5606,6 @@ void CCCreature::SetBodyOverlayWeightSlot1(float blend)
     }
 }
 
-// From src/Game/0x006A3650_CCCreature_GetGender.cpp
-// FUNCTION: 0x006A3650
-unsigned char CCCreature::GetGender()
-{
-    return appearance->gender;
-}
-
 // From src/Game/0x006A6FF0_CCCreature_UpdateCoarseSelectionActor.cpp
 // FUNCTION: 0x006A6FF0
 void CCCreature::UpdateCoarseSelectionActor()
@@ -5434,36 +5631,6 @@ void CCCreature::UpdateCoarseSelectionActor()
     }
     Math::Matrix4x4f m = Math::Matrix4x4f::TranslationFromVector4(pos);
     actor->SetGlobalPose(m.Floats());
-}
-
-// From src/Game/0x006A19E0_CCCreature_FindCoarseSelectionActor.cpp
-// FUNCTION: 0x006A19E0
-Physics::PhysicsActor *CCCreature::FindCoarseSelectionActor()
-{
-    AnimBase *anim = GetAnimation();
-    if (anim != 0)
-    {
-        Graphics::IBaseObject *model = anim->modelLods->currentModel;
-        if (model != 0)
-        {
-            Physics::ISimulatable *simulatable = model->AsSimulatable();
-            if (simulatable != 0)
-            {
-                GraphicsStructures::Object *object =
-                    static_cast<GraphicsStructures::Object *>(simulatable->GetAnimatable());
-                if (object != 0)
-                {
-                    Physics::PhysicsObject *physicsObject = object->physicsObject;
-                    if (physicsObject != 0)
-                    {
-                        return static_cast<Physics::PhysicsActor *>(
-                            physicsObject->FindActorByName(s_coarseSelectionActorName));
-                    }
-                }
-            }
-        }
-    }
-    return 0;
 }
 
 // FUNCTION: 0x006A70E0
@@ -6554,25 +6721,6 @@ void CCCreature::StopMovement(bool setStopping)
     PlaceObstacle();
 }
 
-// From src/Game/0x006A3BC0_CCCreature_PlaceObstacle.cpp
-// FUNCTION: 0x006A3BC0
-void CCCreature::PlaceObstacle()
-{
-    if (!IsDead() && active != 0)
-    {
-        unsigned char flagB;
-        if (movementController.state == 2)
-            flagB = 1;
-        else
-        {
-            flagB = 0;
-            if (movementController.state == 1)
-                flagB = 1;
-        }
-        Movement()->SetObstacle(&position, (void *)areaId, ghost != 0, flagB);
-    }
-}
-
 // From src/Game/0x006A9460_CCCreature_RemoveVisualEffects.cpp
 // FUNCTION: 0x006A9460
 void CCCreature::RemoveVisualEffects()
@@ -7361,6 +7509,13 @@ bool CCCreature::HandleMessage_SwitchWeaponSetMessage(void *message)
     CCCreatureStats *s = stats.Get();
     s->UpdateQuickbarUsable();
     return true;
+}
+
+// FUNCTION: 0x006AB3C0
+bool CCCreature::HandleMessage_SwitchWeaponSetNowMessage(int unused)
+{
+    SwitchWeaponSetMessage msg;
+    return HandleMessage_SwitchWeaponSetMessage(&msg);
 }
 
 // From src/Game/0x006AB440_CCCreature_GetOrCreateSubActionProgress.cpp
@@ -8308,13 +8463,6 @@ void CCCreature::RegisterHandler_SwitchWeaponSetNowMessage()
     }
     MessageRegistry *reg = (MessageRegistry *)this;
     reg->Register(StaticClassInfo(), &SwitchWeaponSetNowMessage::s_classInfo, h);
-}
-
-// FUNCTION: 0x006AB3C0
-bool CCCreature::HandleMessage_SwitchWeaponSetNowMessage(int unused)
-{
-    SwitchWeaponSetMessage msg;
-    return HandleMessage_SwitchWeaponSetMessage(&msg);
 }
 
 // From src/Game/0x006AD8F0_CCCreature_UpdateMovementSoundState.cpp
@@ -11741,6 +11889,70 @@ unsigned int __cdecl SaveSchema::MakeCRP1Template(void *writer)
     return file->AddTemplate(&t);
 }
 
+template <>
+inline __declspec(noinline) std::pair<std::multiset<unsigned long>::iterator, bool>::pair() : first(), second()
+{
+}
+
+static __forceinline bool PerceivedSetContains(DefaultSet<unsigned long> &seen, const unsigned long &id)
+{
+    return seen.Contains(&id);
+}
+
+// FUNCTION: 0x006B8250
+void CCCreature::OnGroupChanged(unsigned int oldGroup, unsigned int newGroup)
+{
+    ECBase::ECDynArray<unsigned int> &myPending = pendingHostilityChanged;
+    unsigned int myGroup = groupId;
+    CCParty *party = g_clientExoApp->GetParty();
+    bool hostile = g_clientExoApp->groupHostility->ForScript_GetGroupHostility(party->joinGroupId, myGroup) == 1;
+    isHostile.Set(hostile);
+
+    DefaultSet<unsigned long>::MutableIterator iterator;
+    unsigned int id = perceivedIds.Begin(iterator);
+    GroupHostility *hostility = g_clientExoApp->groupHostility;
+    while (iterator.second)
+    {
+        _ReadWriteBarrier();
+        CCCreature *perceived = g_clientExoApp->GetCreatureById(id);
+        if (perceived != 0)
+        {
+            unsigned int group = perceived->groupId;
+            int oldHostility = hostility->ForScript_GetGroupHostility(oldGroup, group);
+            group = perceived->groupId;
+            int newHostility = hostility->ForScript_GetGroupHostility(newGroup, group);
+            if (oldHostility != newHostility)
+            {
+                myPending.push_back(perceived->CGameObject_data.Get());
+            }
+        }
+        id = perceivedIds.Next(iterator);
+    }
+
+    CCArea *area = GetArea();
+    if (area != 0)
+    {
+        ECBase::ECDynArray<unsigned int> &creatures = area->creatures;
+        for (unsigned int i = 0; i < creatures.size(); ++i)
+        {
+            CCCreature *observer = g_clientExoApp->GetCreatureById(creatures[i]);
+            if (observer != 0 &&
+                PerceivedSetContains(observer->perceivedIds, static_cast<unsigned long>(CGameObject_data.Get())))
+            {
+                unsigned int group = observer->groupId;
+                int oldHostility = hostility->ForScript_GetGroupHostility(group, oldGroup);
+                group = observer->groupId;
+                int newHostility = hostility->ForScript_GetGroupHostility(group, newGroup);
+                if (oldHostility != newHostility)
+                {
+                    unsigned int myId = CGameObject_data.Get();
+                    observer->pendingHostilityChanged.push_back(myId);
+                }
+            }
+        }
+    }
+}
+
 // FUNCTION: 0x006B8450
 void CCCreature::ForScript_SetGroupId(int group)
 {
@@ -11749,6 +11961,29 @@ void CCCreature::ForScript_SetGroupId(int group)
     {
         groupId = group;
         OnGroupChanged(oldGroup, group);
+    }
+}
+
+// FUNCTION: 0x006B8470
+void CCCreature::QueuePerceivedOfGroup(unsigned int group)
+{
+    {
+        DefaultSet<unsigned long>::MutableIterator it;
+        int id = perceivedIds.Begin(it);
+        while (it.second)
+        {
+            CCCreature *c = g_clientExoApp->GetCreatureById(id);
+            if (c != 0 && c->groupId == group)
+            {
+                pendingHostilityChanged.push_back(c->CGameObject_data.Get());
+            }
+            id = perceivedIds.Next(it);
+        }
+    }
+    if (GetParty()->joinGroupId == group)
+    {
+        bool hostile = g_clientExoApp->groupHostility->IsCreatureHostileToGroup(group, this) == 1;
+        isHostile.Set(hostile);
     }
 }
 
@@ -11884,11 +12119,6 @@ void CCCreature::FindPerceptionNewcomers(CCArea *area, CRoom *room, bool, unsign
                 tracking.party->survivalSet.Insert(&otherId);
         }
     }
-}
-
-template <>
-inline __declspec(noinline) std::pair<std::multiset<unsigned long>::iterator, bool>::pair() : first(), second()
-{
 }
 
 template <>
@@ -12367,6 +12597,8 @@ template <> inline PlaySoundSetEntryMessageHandler::MemberFunctionMessageHandler
     SetHandlerFn(&CCCreature::HandleMessage_PlaySoundSetEntryMessage);
 }
 
+// FUNCTION: 0x006B9D40 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetFromText
+
 // FUNCTION: 0x006B9DD0
 void CCCreature::RegisterHandler_PlaySoundSetEntryMessage()
 {
@@ -12411,8 +12643,6 @@ void CCCreature::RegisterHandler_HideAbilityHeaderMessage()
     reinterpret_cast<MessageRegistry *>(this)->Register(StaticClassInfo(), &HideAbilityHeaderMessage::s_classInfo,
                                                         handler);
 }
-
-// FUNCTION: 0x006B9D40 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetFromText
 
 // FUNCTION: 0x006B9ED0
 CCCreature::CCCreature(int id, int a, int b)
@@ -13455,411 +13685,68 @@ void CCCreature::AIUpdate(float arg)
     UpdateControllerExtents();
 }
 
-// From src/Game/0x006C13E0_CCCreature_RegisterClass.cpp
-// FUNCTION: 0x006C13E0
-void CCCreature::RegisterClass()
+// FUNCTION: 0x006BD700
+void __cdecl CCCreature::ApplyHeadMorph(CAppearance *appearance, AnimBase *model)
 {
-    if (StaticClassInfo()->id == -1)
+    typedef Multithreading::SynchSafePointer<Morph> MorphRef;
+    MorphRef morph(*static_cast<MorphRef *>(appearance->GetHeadMorph(true)));
+    ECBase::ECDynArray<ECString> &names = morph.Get()->tintFileNames;
+    TintBlock blocks[12];
+    for (unsigned i = 0; i < 12; ++i)
     {
-        SmartData::SmartObject::RegisterClass();
-        CCCreature::RegisterMessageHandlers();
-    }
-}
-
-bool BuildAppearanceModel(CAppearance *appearance, AnimBase *anim, bool mode, unsigned id); // 0x006C0DE0
-
-// FUNCTION: 0x006C1400
-bool CCCreature::SetAppearance(CAppearance *requested, bool async, bool flag, bool force)
-{
-    if (!modelBuildAllowed)
-        return true;
-    if (!requested)
-        return true;
-
-    AnimBase *anim = GetAnimation();
-    if (!anim)
-        return false;
-
-    bool changed;
-    if (force || appearance->GetAppearanceType() != requested->GetAppearanceType())
-        goto differentAppearance;
-    {
-        unsigned char currentGender = appearance->gender;
-        unsigned char requestedGender = requested->gender;
-        if (currentGender != requestedGender)
-            goto differentAppearance;
-    }
-    changed = false;
-    goto appearanceCompared;
-
-differentAppearance:
-    changed = true;
-appearanceCompared:
-    bool rebuild = !flag;
-    if (rebuild)
-    {
-        SetSceneControlled(1);
-        if (GetModelLodLevel() == -1)
+        if (i < names.size() && !names[i].empty())
         {
-            if (CGameObject_data.Get() == g_clientExoApp->GetControlledCreatureId())
-            {
-                SetModelLodLevel(0);
-            }
-            else if (g_clientExoApp->GetGameMode() == 9)
-            {
-                SetModelLodLevel(g_lodManager.BandOfObject(this, 1));
-            }
-            else
-            {
-                for (int level = 3; level > -1; --level)
-                {
-                    if (!(anim->UnavailableLevels() & (1 << level)))
-                    {
-                        SetModelLodLevel(level);
-                        break;
-                    }
-                }
-                if (GetModelLodLevel() == -1)
-                    SetModelLodLevel(3);
-            }
-        }
-
-        lodClass = 1;
-        unsigned int objectId = CGameObject_data.Get();
-        anim->modelActivatedCallback = OnModelLoadedCallback;
-        anim->modelActivatedCallbackArg = objectId;
-
-        if (changed)
-        {
-            if (!force)
-                stats.Get()->CheckModalAbilities(0, 0, 1);
-            unsigned int targetId = CGameObject_data.Get();
-            CProjectileManager *projectiles = g_clientExoApp->projectileManager;
-            projectiles->RemoveProjectilesStuckInTarget(targetId);
-            RemoveVisualEffects();
-            ReloadHeldItemModels();
-            unsigned int row = ((CAppearance *volatile &)requested)->appearanceType;
-            if (!CAppearance::IsCombatHumanoid((unsigned short)row))
-                AddWeaponAnimationTrees(2);
-        }
-
-        CAppearance *modelAppearance = (CAppearance *volatile &)requested;
-        if (async)
-        {
-            pendingAppearance = new CAppearance;
-            pendingAppearance->CopyFrom(requested);
-            modelAppearance = pendingAppearance;
-            pendingModelUpdate = changed;
-            pendingModelRebuild = rebuild;
-            pendingModelPreserve = flag;
-        }
-        if (!BuildAppearanceModel(modelAppearance, anim, async, CGameObject_data.Get()))
-        {
-            if (pendingAppearance)
-            {
-                delete pendingAppearance;
-                pendingAppearance = 0;
-            }
-            return false;
+            ECString name(names[i]);
+            name.append(L".tnt");
+            reinterpret_cast<TintFile *>(appearance)->Load(&blocks[i], &name);
         }
     }
 
-    if (!async || !rebuild)
-        return BuildModel((CAppearance *volatile &)requested, changed, rebuild, flag);
-    return true;
-}
+    TintBlock::CopySkinColor(appearance, &blocks[1], &blocks[0]);
+    TintBlock::CopySkinColor(appearance, &blocks[2], &blocks[0]);
+    TintBlock::CopySkinColor(appearance, &blocks[3], &blocks[0]);
+    blocks[1].Colour(4).Math::VectorUA4f::VectorUA4f(blocks[4].Colour(4));
+    blocks[1].Colour(8).Math::VectorUA4f::VectorUA4f(blocks[4].Colour(8));
+    blocks[1].Colour(0).y = blocks[4].Colour(0).y;
+    blocks[1].Colour(5).Math::VectorUA4f::VectorUA4f(blocks[5].Colour(5));
+    blocks[1].Colour(9).Math::VectorUA4f::VectorUA4f(blocks[5].Colour(9));
+    blocks[1].Colour(0).z = blocks[5].Colour(0).z;
 
-// From src/Game/0x006C16E0_CCCreature_OnItemEquipped.cpp
-// FUNCTION: 0x006C16E0
-void CCCreature::OnItemEquipped(CCItem *item, int slot)
-{
-    if (!item)
-        return;
-    if (item->IsTwoHanded())
     {
-        Equipment *eq = equipment.Get();
-        CCItem *other = eq->slots.ItemIn(1);
-        if (other)
-            Unequip(other);
-    }
-    if (slot == ScriptConst::INVENTORY_SLOT_OFFHAND)
-    {
-        Equipment *eq = equipment.Get();
-        CCItem *other = eq->slots.ItemIn(0);
-        if (other && other->IsTwoHanded())
-            Unequip(other);
-    }
-    item->wearerId = CGameObject_data.Get();
-    equipment.NotifyObservers();
-    if (!loading)
-    {
-        stats.Get()->ApplyItemStats(item, 1.0f);
-        item->ApplyProperties(this, item);
-    }
-    appearance->SetSlotFromItem(slot, item);
-    RefreshWeaponStyleTrees();
-    ApplyWieldModelTrees(item, 0);
-    bool hand = slot == ScriptConst::INVENTORY_SLOT_MAIN || slot == ScriptConst::INVENTORY_SLOT_OFFHAND ||
-                slot == ScriptConst::INVENTORY_SLOT_RANGEDAMMO;
-    CAppearance *current = appearance;
-    SetAppearance(current, false, hand, false);
-    RefreshWieldedWeapons(slot);
-    if (!hand)
-        static_cast<SEffectsHolder *>(item)->ApplyAllEffects(false);
-    else
-    {
-        if (isInParty.Get() && stealthMode)
-            ApplyHandItemStealth(item);
-        if (ghost)
-            ApplyGhostVfxToItem(item);
-    }
-    stats.Get()->ReapplyPassivesForCondition();
-    if (IsEventEnabled(ScriptConst::EVENT_TYPE_EQUIP) == 1 && !item->defaultAmmo.Get())
-    {
-        bool flag = (g_inventoryFlags >> 7) & 1;
-        CScriptEvent *ev = new CScriptEvent;
-        ev->type = ScriptConst::EVENT_TYPE_EQUIP;
-        ev->creator = CGameObject_data.Get();
-        ev->SetObject(0, item->CGameObject_data.Get());
-        ev->SetInteger(0, slot);
-        ev->SetInteger(1, flag);
-        g_clientExoApp->aiMaster->DeliverNow(item->CGameObject_data.Get(), CGameObject_data.Get(), 10, ev);
-    }
-    if (g_clientExoApp->GetParty())
-    {
-        CClientExoApp *app = g_clientExoApp;
-        CCCreature *hero = app->GetCreatureById(g_clientExoApp->GetParty()->GetHero());
-        if (hero && hero->CGameObject_data.Get() == CGameObject_data.Get())
-            g_clientExoApp->GetParty()->heroEquipmentChanged = true;
-    }
-}
-
-// From src/Game/0x006C19F0_CCCreature_OnItemUnequipped.cpp
-// The creature's appearance through an inline accessor (the call's argument
-// is read after the hand flag is computed).
-static __forceinline CAppearance *CreatureAppearance(const CCCreature *creature)
-{
-    return creature->appearance;
-}
-
-// FUNCTION: 0x006C19F0
-void CCCreature::OnItemUnequipped(CCItem *item, int slot)
-{
-    if (item != 0)
-    {
-        item->wearerId = 0xffffffff;
-        equipment.NotifyObservers();
-        item->RemoveCreatedEffects(this, 0xffffffff);
-        stats.Get()->ApplyItemStats(item, -1.0f);
-        static_cast<SEffectsHolder *>(item)->RemoveAllEffects();
-        if (!HasLootableBodyBag())
+        ECString name;
+        appearance->HeadPartName(&name, 0);
+        Morph::NodeInfo &node = FindNode(morph.Get(), name);
+        ECBase::ECDynArray<Math::VectorUA4f> *values = node.FindVector4ArrayParameter(&s_tintMaskColoursParamName);
+        if (values)
         {
-            appearance->ClearInventorySlot(slot, item);
-            RefreshWeaponStyleTrees();
-            ApplyWieldModelTrees(item, 2);
-            SetAppearance(CreatureAppearance(this), false,
-                          slot == ScriptConst::INVENTORY_SLOT_MAIN || slot == ScriptConst::INVENTORY_SLOT_OFFHAND ||
-                              slot == ScriptConst::INVENTORY_SLOT_RANGEDAMMO,
-                          false);
-            RefreshWieldedWeapons(slot);
+            blocks[1].Colour(0).x = (*values)[0].x;
+            blocks[1].Colour(0).y = (*values)[0].y;
+            blocks[1].Colour(0).z = (*values)[0].z;
         }
-        stats.Get()->ReapplyPassivesForCondition();
-        if (IsEventEnabled(ScriptConst::EVENT_TYPE_UNEQUIP) == 1)
-        {
-            if (!item->defaultAmmo.Get())
-            {
-                CScriptEvent *ev = new CScriptEvent();
-                ev->type = ScriptConst::EVENT_TYPE_UNEQUIP;
-                ev->creator = CGameObject_data.Get();
-                ev->SetObject(0, item->CGameObject_data.Get());
-                ev->SetInteger(0, slot);
-                g_clientExoApp->aiMaster->DeliverNow(item->CGameObject_data.Get(), CGameObject_data.Get(), 10, ev);
-            }
-        }
-        if (g_clientExoApp->GetParty() != 0)
-        {
-            CClientExoApp *app = g_clientExoApp;
-            unsigned int hero = g_clientExoApp->GetParty()->GetHero();
-            CCCreature *creature = app->GetCreatureById(hero);
-            if (creature != 0)
-            {
-                unsigned int heroId = creature->CGameObject_data.Get();
-                unsigned int ownId = CGameObject_data.Get();
-                if (heroId == ownId)
-                {
-                    g_clientExoApp->GetParty()->heroEquipmentChanged = 1;
-                }
-            }
-        }
-    }
-}
-
-// From src/Game/0x006C1BF0_CCCreature_RebuildAppearanceFromEquipment.cpp
-// FUNCTION: 0x006C1BF0
-int CCCreature::RebuildAppearanceFromEquipment()
-{
-    if (appearanceSnapshot == 0)
-        return 0;
-    int result = 1;
-    CAppearance local;
-    local.CopyFrom(appearance);
-    local.ClearSlots();
-
-    int activeSet = equipment.Get()->GetActiveWeaponSet();
-    {
-        ItemIteratorHandle it(equipment.Get());
-        while (it.IsValid())
-        {
-            CCItem *item = IteratorCurrent(it);
-            int slotSet = it.GetLocation().set;
-            if (item != 0 && (slotSet == -1 || slotSet == activeSet))
-            {
-                local.SetSlotFromItem(it.GetLocation().slot, IteratorCurrent(it));
-            }
-            IteratorNext(it);
-        }
+        blocks[6].Colour(4).Math::VectorUA4f::VectorUA4f(blocks[7].Colour(4));
+        blocks[6].Colour(5).Math::VectorUA4f::VectorUA4f(blocks[8].Colour(5));
+        blocks[6].Colour(2).Math::VectorUA4f::VectorUA4f(blocks[9].Colour(2));
     }
 
-    if (local.IsDifferentFrom(appearance))
-    {
-        appearance->CopyFrom(&local);
-        result = SetAppearance(appearance, false, false, false);
-        ReapplyGoreThreshold(appearance);
-        ApplyGoreLevel(appearance);
-    }
-
-    if (appearanceSnapshot != 0)
-    {
-        delete appearanceSnapshot;
-        appearanceSnapshot = 0;
-    }
-    return result;
-}
-
-// FUNCTION: 0x006C1E00
-int CCCreature::LoadAppearance(int a, int b, int c, int d)
-{
-    union {
-        int i;
-        bool flag;
-    } fb, fc, fd;
-    fb.i = b;
-    fc.i = c;
-    fd.i = d;
-    SetAppearance(reinterpret_cast<CAppearance *>(a), fb.flag, fc.flag, fd.flag);
-    return 1;
-}
-
-// From src/Game/0x006C1E30_CCCreature_ForScript_LoadItemsFromTemplate.cpp
-static __forceinline void *LoadItemsResourceAddress(const CResRef &resource)
-{
-    return const_cast<CResRef *>(&resource);
-}
-
-// FUNCTION: 0x006C1E30
-void CCCreature::ForScript_LoadItemsFromTemplate(void *resref, bool param_2)
-{
-    CExoGFF *gff = new CExoGFF(LoadItemsResourceAddress(*static_cast<const ECBase::ECString *>(resref)), 0x7eb);
-    int loaded = *(volatile int *)&gff->loaded;
-    if (loaded != 0)
-    {
-        bool saved = modelBuildAllowed;
-        modelBuildAllowed = false;
-        ECBase::ECDynArray<CCItem *> v(0);
-        equipment.Get()->AppendItemsTo(&v);
-        for (unsigned int i = 0; i < v.Count(); ++i)
-        {
-            CCItem **p = &v.ElementAt(i);
-            _ReadBarrier();
-            (*p)->ForScript_DestroyObject(0);
-        }
-        int inv = *(volatile int *)&param_2;
-        if ((unsigned char)inv)
-        {
-            ECBase::ECDynArray<CCItem *> w(0);
-            inventory.Get()->AppendItemsTo(&w);
-            for (unsigned int i = 0; i < w.Count(); ++i)
-            {
-                CCItem **p = &w.ElementAt(i);
-                _ReadBarrier();
-                (*p)->ForScript_DestroyObject(0);
-            }
-        }
-        unsigned int root;
-        gff->GetRootStruct(&root);
-        LoadEquipItemList(gff, &root, *(bool *)&inv);
-        *(volatile bool *)&modelBuildAllowed = saved;
-        CAppearance *app = *(CAppearance *volatile *)&appearance;
-        SetAppearance(app, false, false, true);
-    }
-    delete gff;
-}
-
-// From src/Game/0x006C2010_CCCreature_OnCreated.cpp
-// FUNCTION: 0x006C2010
-void CCCreature::OnCreated(int gffStruct)
-{
-    if (&scriptVariables != 0)
-    {
-        struct
-        {
-            int a, b;
-        } key;
-        key.a = 0;
-        key.b = 0xb;
-        bool hasLocal = scriptVariables.ForScript_GetLocalInt((const ScriptVariableKey *)&key) != 0;
-        if (hasLocal)
-        {
-            SetControllerInteractionCount(0);
-        }
-    }
-    CAppearance *a = appearance;
-    unsigned short type = a->appearanceType;
-    movementController.SetAppearanceType(type, GetGender());
-    int attr = CGameObject_data.Get();
-    g_clientExoApp->GetModule()->SetNamedSlot(&tagText, attr);
-    CAppearance *ap = appearance;
-    LoadAppearance((int)ap, (int)gffStruct, 0, 1);
-    int id = g_clientExoApp->GetControlledCreatureId();
-    if (!IsHostileTo(id))
-    {
-        ResetTwitchCountdown(rand() % 5000);
-    }
-    else
-    {
-        ResetTwitchCountdown(-(int)CRules::GetGlobalFloat(13, 0x3fc13de1, 0.0f));
-    }
-    if (HasTopDeathEffect(false))
-    {
-        AddInteractiveEffect();
-    }
-    ECBase::ECString label;
-    ECBase::ECString::Format(&label, L"(%u)%ls", CGameObject_data.Get(), tagText.c_str());
-    CCCreature *self = this;
-    self->vf70(label.c_str());
-    self->vf64();
-}
-
-// Folded with CCPlaceable::SetPlotGiver (0x0074E6A0).
-void CCCreature::SetPlotGiver(bool flag)
-{
-    if (flag != isPlotGiver)
-    {
-        isPlotGiver = flag;
-        Journal *journal = g_clientExoApp->GetJournal();
-        if (journal != 0)
-        {
-            unsigned int id = CGameObject_data.Get();
-            if (flag)
-            {
-                journal->AddPlotGiver(id);
-                UpdatePlotMarker();
-                return;
-            }
-            journal->RemovePlotGiver(id);
-        }
-        UpdatePlotMarker();
-    }
+    ECString part;
+    appearance->HeadPartName(&part, 0);
+    ApplyTint(model, part, blocks[1]);
+    ApplyFacialHairColor(appearance, model, &part, &blocks[10]);
+    ApplyTattooTintParameters(model, &part, &blocks[6]);
+    appearance->HeadPartName(&part, 1);
+    ApplyTint(model, part, blocks[2]);
+    appearance->tintBlock.operator=(blocks[2]);
+    appearance->field0x128 = true;
+    appearance->HeadPartName(&part, 2);
+    ApplyTint(model, part, blocks[3]);
+    ApplyFacialHairColor(appearance, model, &part, &blocks[11]);
+    appearance->HeadPartName(&part, 3);
+    ApplyTint(model, part, blocks[3]);
+    appearance->HeadPartName(&part, 5);
+    ApplyTint(model, part, blocks[3]);
+    appearance->HeadPartName(&part, 4);
+    ApplyTint(model, part, blocks[0]);
+    CopyNeckTintToBody(appearance, model, &blocks[0]);
 }
 
 // From src/Game/0x006BDC70_CCCreature_BuildModel.cpp
@@ -14556,6 +14443,114 @@ bool CCCreature::ApplySpawnDead()
     return result != 0;
 }
 
+// From src/Game/0x006BF8A0_CCCreature_GetKillerDeathAnimation.cpp
+// Keep the typed matcher vector destructors out of line in this translation unit.
+template __declspec(noinline) __declspec(nothrow) std::vector<EffectMatcher>::~vector();
+
+template __declspec(noinline) __declspec(nothrow) std::vector<CGameEffect *>::~vector();
+
+struct KillerDeathMatcher : EffectMatcher
+{
+    int padding;
+    ~KillerDeathMatcher()
+    {
+        _ReadWriteBarrier();
+    }
+};
+
+struct KillerDeathMatchers
+{
+    int storage[sizeof(EffectMatcherVector) / sizeof(int)];
+    EffectMatcherVector *get()
+    {
+        return (EffectMatcherVector *)storage;
+    }
+    __forceinline KillerDeathMatchers(unsigned int n)
+    {
+        get()->EffectMatcherVector::EffectMatcherVector(n);
+    }
+    __forceinline KillerDeathMatchers(void *fn, int type, bool flag)
+    {
+        this->KillerDeathMatchers::KillerDeathMatchers(0);
+        KillerDeathMatcher m;
+        m.fn = fn;
+        m.arg = type;
+        m.flag = flag;
+        get()->push_back(m);
+    }
+    ~KillerDeathMatchers()
+    {
+        static_cast<std::vector<EffectMatcher> *>(get())->~vector();
+    }
+};
+
+// FUNCTION: 0x006BF8A0
+int CCCreature::GetKillerDeathAnimation()
+{
+    int result = 0;
+    ECBase::ECDynArray<CGameEffect *> list(0);
+    {
+        KillerDeathMatchers matchers((void *)&EffectMatcher::TypeIs, 7, false);
+        CollectEffects(&list, matchers.get(), true);
+    }
+    if (list.RawFirst() != 0)
+    {
+        int n = (int)(list.RawLast() - list.RawFirst());
+        if (n != 0)
+        {
+            CGameEffect **p = ((unsigned int)n > 0) ? list.RawFirst() : &ECBase::ECDynArray<CGameEffect *>::s_default;
+            unsigned id = ((unsigned int *)*p)[0x40 / 4];
+            CClientExoApp *app = g_clientExoApp;
+            CCCreature *creature = app->GetCreatureById(id);
+            if (creature != 0)
+            {
+                CombatTreeSetRecord record = creature->combatData->GetCombatTreeSetRecord();
+                int w = record.weaponSet;
+                if (w == CCCombatData::s_weaponSetWS.styleId || w == CCCombatData::s_weaponSetOW.styleId)
+                {
+                    result = 0x16c;
+                }
+                else if (w == CCCombatData::s_weaponSetTW.styleId)
+                {
+                    result = 0x16d;
+                }
+                else if (w == CCCombatData::s_weaponSetDW.styleId)
+                {
+                    result = 0x16e;
+                }
+            }
+        }
+    }
+    return result;
+}
+
+// From src/Core/0x006BF9F0_ECBase_ECString_AssignInt.cpp
+// FUNCTION: 0x006BF9F0
+void __cdecl ECBase::ECString::AssignInt(int value, ECString *out)
+{
+    std::wstringstream stream;
+    stream << (unsigned __int64)(__int64)value;
+    out->Assign(stream.str().c_str());
+}
+
+// The value getter is the shared out-of-line 0x0053CC40; its body in this unit
+// shapes GetText's register use.
+template <>
+inline __declspec(noinline) GUI::DragData *SmartData::Attribute<GUI::DragData *, SmartData::PointerMemberLookup>::Get()
+    const throw()
+{
+    return this->value;
+}
+
+// From src/Data/0x006BFB00_SmartData_Attribute_GetText.cpp
+// FUNCTION: 0x006BFB00
+template <> ECBase::ECString SmartData::Attribute<GUI::DragData *, SmartData::PointerMemberLookup>::GetText()
+{
+    ECBase::ECString result;
+    ECBase::ECString::AssignInt(reinterpret_cast<int>(Get()), &result);
+    return result;
+}
+
 typedef Messages::Private::MemberFunctionMessageHandler<CCCreature, EquipItemMessage, &CCCreature::HandleMessage>
     EquipItemMessageHandler;
 
@@ -15071,149 +15066,411 @@ void CCCreature::OnModelLoadedCallback(unsigned int creatureId, int mode)
     }
 }
 
-// FUNCTION: 0x006BD700
-void __cdecl CCCreature::ApplyHeadMorph(CAppearance *appearance, AnimBase *model)
+// From src/Game/0x006C13E0_CCCreature_RegisterClass.cpp
+// FUNCTION: 0x006C13E0
+void CCCreature::RegisterClass()
 {
-    typedef Multithreading::SynchSafePointer<Morph> MorphRef;
-    MorphRef morph(*static_cast<MorphRef *>(appearance->GetHeadMorph(true)));
-    ECBase::ECDynArray<ECString> &names = morph.Get()->tintFileNames;
-    TintBlock blocks[12];
-    for (unsigned i = 0; i < 12; ++i)
+    if (StaticClassInfo()->id == -1)
     {
-        if (i < names.size() && !names[i].empty())
-        {
-            ECString name(names[i]);
-            name.append(L".tnt");
-            reinterpret_cast<TintFile *>(appearance)->Load(&blocks[i], &name);
-        }
+        SmartData::SmartObject::RegisterClass();
+        CCCreature::RegisterMessageHandlers();
     }
-
-    TintBlock::CopySkinColor(appearance, &blocks[1], &blocks[0]);
-    TintBlock::CopySkinColor(appearance, &blocks[2], &blocks[0]);
-    TintBlock::CopySkinColor(appearance, &blocks[3], &blocks[0]);
-    blocks[1].Colour(4).Math::VectorUA4f::VectorUA4f(blocks[4].Colour(4));
-    blocks[1].Colour(8).Math::VectorUA4f::VectorUA4f(blocks[4].Colour(8));
-    blocks[1].Colour(0).y = blocks[4].Colour(0).y;
-    blocks[1].Colour(5).Math::VectorUA4f::VectorUA4f(blocks[5].Colour(5));
-    blocks[1].Colour(9).Math::VectorUA4f::VectorUA4f(blocks[5].Colour(9));
-    blocks[1].Colour(0).z = blocks[5].Colour(0).z;
-
-    {
-        ECString name;
-        appearance->HeadPartName(&name, 0);
-        Morph::NodeInfo &node = FindNode(morph.Get(), name);
-        ECBase::ECDynArray<Math::VectorUA4f> *values = node.FindVector4ArrayParameter(&s_tintMaskColoursParamName);
-        if (values)
-        {
-            blocks[1].Colour(0).x = (*values)[0].x;
-            blocks[1].Colour(0).y = (*values)[0].y;
-            blocks[1].Colour(0).z = (*values)[0].z;
-        }
-        blocks[6].Colour(4).Math::VectorUA4f::VectorUA4f(blocks[7].Colour(4));
-        blocks[6].Colour(5).Math::VectorUA4f::VectorUA4f(blocks[8].Colour(5));
-        blocks[6].Colour(2).Math::VectorUA4f::VectorUA4f(blocks[9].Colour(2));
-    }
-
-    ECString part;
-    appearance->HeadPartName(&part, 0);
-    ApplyTint(model, part, blocks[1]);
-    ApplyFacialHairColor(appearance, model, &part, &blocks[10]);
-    ApplyTattooTintParameters(model, &part, &blocks[6]);
-    appearance->HeadPartName(&part, 1);
-    ApplyTint(model, part, blocks[2]);
-    appearance->tintBlock.operator=(blocks[2]);
-    appearance->field0x128 = true;
-    appearance->HeadPartName(&part, 2);
-    ApplyTint(model, part, blocks[3]);
-    ApplyFacialHairColor(appearance, model, &part, &blocks[11]);
-    appearance->HeadPartName(&part, 3);
-    ApplyTint(model, part, blocks[3]);
-    appearance->HeadPartName(&part, 5);
-    ApplyTint(model, part, blocks[3]);
-    appearance->HeadPartName(&part, 4);
-    ApplyTint(model, part, blocks[0]);
-    CopyNeckTintToBody(appearance, model, &blocks[0]);
 }
 
-// From src/Game/0x006BF8A0_CCCreature_GetKillerDeathAnimation.cpp
-// Keep the typed matcher vector destructors out of line in this translation unit.
-template __declspec(noinline) __declspec(nothrow) std::vector<EffectMatcher>::~vector();
+bool BuildAppearanceModel(CAppearance *appearance, AnimBase *anim, bool mode, unsigned id); // 0x006C0DE0
 
-template __declspec(noinline) __declspec(nothrow) std::vector<CGameEffect *>::~vector();
-
-struct KillerDeathMatcher : EffectMatcher
+// FUNCTION: 0x006C1400
+bool CCCreature::SetAppearance(CAppearance *requested, bool async, bool flag, bool force)
 {
-    int padding;
-    ~KillerDeathMatcher()
-    {
-        _ReadWriteBarrier();
-    }
-};
+    if (!modelBuildAllowed)
+        return true;
+    if (!requested)
+        return true;
 
-struct KillerDeathMatchers
-{
-    int storage[sizeof(EffectMatcherVector) / sizeof(int)];
-    EffectMatcherVector *get()
-    {
-        return (EffectMatcherVector *)storage;
-    }
-    __forceinline KillerDeathMatchers(unsigned int n)
-    {
-        get()->EffectMatcherVector::EffectMatcherVector(n);
-    }
-    __forceinline KillerDeathMatchers(void *fn, int type, bool flag)
-    {
-        this->KillerDeathMatchers::KillerDeathMatchers(0);
-        KillerDeathMatcher m;
-        m.fn = fn;
-        m.arg = type;
-        m.flag = flag;
-        get()->push_back(m);
-    }
-    ~KillerDeathMatchers()
-    {
-        static_cast<std::vector<EffectMatcher> *>(get())->~vector();
-    }
-};
+    AnimBase *anim = GetAnimation();
+    if (!anim)
+        return false;
 
-// FUNCTION: 0x006BF8A0
-int CCCreature::GetKillerDeathAnimation()
-{
-    int result = 0;
-    ECBase::ECDynArray<CGameEffect *> list(0);
+    bool changed;
+    if (force || appearance->GetAppearanceType() != requested->GetAppearanceType())
+        goto differentAppearance;
     {
-        KillerDeathMatchers matchers((void *)&EffectMatcher::TypeIs, 7, false);
-        CollectEffects(&list, matchers.get(), true);
+        unsigned char currentGender = appearance->gender;
+        unsigned char requestedGender = requested->gender;
+        if (currentGender != requestedGender)
+            goto differentAppearance;
     }
-    if (list.RawFirst() != 0)
+    changed = false;
+    goto appearanceCompared;
+
+differentAppearance:
+    changed = true;
+appearanceCompared:
+    bool rebuild = !flag;
+    if (rebuild)
     {
-        int n = (int)(list.RawLast() - list.RawFirst());
-        if (n != 0)
+        SetSceneControlled(1);
+        if (GetModelLodLevel() == -1)
         {
-            CGameEffect **p = ((unsigned int)n > 0) ? list.RawFirst() : &ECBase::ECDynArray<CGameEffect *>::s_default;
-            unsigned id = ((unsigned int *)*p)[0x40 / 4];
+            if (CGameObject_data.Get() == g_clientExoApp->GetControlledCreatureId())
+            {
+                SetModelLodLevel(0);
+            }
+            else if (g_clientExoApp->GetGameMode() == 9)
+            {
+                SetModelLodLevel(g_lodManager.BandOfObject(this, 1));
+            }
+            else
+            {
+                for (int level = 3; level > -1; --level)
+                {
+                    if (!(anim->UnavailableLevels() & (1 << level)))
+                    {
+                        SetModelLodLevel(level);
+                        break;
+                    }
+                }
+                if (GetModelLodLevel() == -1)
+                    SetModelLodLevel(3);
+            }
+        }
+
+        lodClass = 1;
+        unsigned int objectId = CGameObject_data.Get();
+        anim->modelActivatedCallback = OnModelLoadedCallback;
+        anim->modelActivatedCallbackArg = objectId;
+
+        if (changed)
+        {
+            if (!force)
+                stats.Get()->CheckModalAbilities(0, 0, 1);
+            unsigned int targetId = CGameObject_data.Get();
+            CProjectileManager *projectiles = g_clientExoApp->projectileManager;
+            projectiles->RemoveProjectilesStuckInTarget(targetId);
+            RemoveVisualEffects();
+            ReloadHeldItemModels();
+            unsigned int row = ((CAppearance *volatile &)requested)->appearanceType;
+            if (!CAppearance::IsCombatHumanoid((unsigned short)row))
+                AddWeaponAnimationTrees(2);
+        }
+
+        CAppearance *modelAppearance = (CAppearance *volatile &)requested;
+        if (async)
+        {
+            pendingAppearance = new CAppearance;
+            pendingAppearance->CopyFrom(requested);
+            modelAppearance = pendingAppearance;
+            pendingModelUpdate = changed;
+            pendingModelRebuild = rebuild;
+            pendingModelPreserve = flag;
+        }
+        if (!BuildAppearanceModel(modelAppearance, anim, async, CGameObject_data.Get()))
+        {
+            if (pendingAppearance)
+            {
+                delete pendingAppearance;
+                pendingAppearance = 0;
+            }
+            return false;
+        }
+    }
+
+    if (!async || !rebuild)
+        return BuildModel((CAppearance *volatile &)requested, changed, rebuild, flag);
+    return true;
+}
+
+// From src/Game/0x006C16E0_CCCreature_OnItemEquipped.cpp
+// FUNCTION: 0x006C16E0
+void CCCreature::OnItemEquipped(CCItem *item, int slot)
+{
+    if (!item)
+        return;
+    if (item->IsTwoHanded())
+    {
+        Equipment *eq = equipment.Get();
+        CCItem *other = eq->slots.ItemIn(1);
+        if (other)
+            Unequip(other);
+    }
+    if (slot == ScriptConst::INVENTORY_SLOT_OFFHAND)
+    {
+        Equipment *eq = equipment.Get();
+        CCItem *other = eq->slots.ItemIn(0);
+        if (other && other->IsTwoHanded())
+            Unequip(other);
+    }
+    item->wearerId = CGameObject_data.Get();
+    equipment.NotifyObservers();
+    if (!loading)
+    {
+        stats.Get()->ApplyItemStats(item, 1.0f);
+        item->ApplyProperties(this, item);
+    }
+    appearance->SetSlotFromItem(slot, item);
+    RefreshWeaponStyleTrees();
+    ApplyWieldModelTrees(item, 0);
+    bool hand = slot == ScriptConst::INVENTORY_SLOT_MAIN || slot == ScriptConst::INVENTORY_SLOT_OFFHAND ||
+                slot == ScriptConst::INVENTORY_SLOT_RANGEDAMMO;
+    CAppearance *current = appearance;
+    SetAppearance(current, false, hand, false);
+    RefreshWieldedWeapons(slot);
+    if (!hand)
+        static_cast<SEffectsHolder *>(item)->ApplyAllEffects(false);
+    else
+    {
+        if (isInParty.Get() && stealthMode)
+            ApplyHandItemStealth(item);
+        if (ghost)
+            ApplyGhostVfxToItem(item);
+    }
+    stats.Get()->ReapplyPassivesForCondition();
+    if (IsEventEnabled(ScriptConst::EVENT_TYPE_EQUIP) == 1 && !item->defaultAmmo.Get())
+    {
+        bool flag = (g_inventoryFlags >> 7) & 1;
+        CScriptEvent *ev = new CScriptEvent;
+        ev->type = ScriptConst::EVENT_TYPE_EQUIP;
+        ev->creator = CGameObject_data.Get();
+        ev->SetObject(0, item->CGameObject_data.Get());
+        ev->SetInteger(0, slot);
+        ev->SetInteger(1, flag);
+        g_clientExoApp->aiMaster->DeliverNow(item->CGameObject_data.Get(), CGameObject_data.Get(), 10, ev);
+    }
+    if (g_clientExoApp->GetParty())
+    {
+        CClientExoApp *app = g_clientExoApp;
+        CCCreature *hero = app->GetCreatureById(g_clientExoApp->GetParty()->GetHero());
+        if (hero && hero->CGameObject_data.Get() == CGameObject_data.Get())
+            g_clientExoApp->GetParty()->heroEquipmentChanged = true;
+    }
+}
+
+// From src/Game/0x006C19F0_CCCreature_OnItemUnequipped.cpp
+// The creature's appearance through an inline accessor (the call's argument
+// is read after the hand flag is computed).
+static __forceinline CAppearance *CreatureAppearance(const CCCreature *creature)
+{
+    return creature->appearance;
+}
+
+// FUNCTION: 0x006C19F0
+void CCCreature::OnItemUnequipped(CCItem *item, int slot)
+{
+    if (item != 0)
+    {
+        item->wearerId = 0xffffffff;
+        equipment.NotifyObservers();
+        item->RemoveCreatedEffects(this, 0xffffffff);
+        stats.Get()->ApplyItemStats(item, -1.0f);
+        static_cast<SEffectsHolder *>(item)->RemoveAllEffects();
+        if (!HasLootableBodyBag())
+        {
+            appearance->ClearInventorySlot(slot, item);
+            RefreshWeaponStyleTrees();
+            ApplyWieldModelTrees(item, 2);
+            SetAppearance(CreatureAppearance(this), false,
+                          slot == ScriptConst::INVENTORY_SLOT_MAIN || slot == ScriptConst::INVENTORY_SLOT_OFFHAND ||
+                              slot == ScriptConst::INVENTORY_SLOT_RANGEDAMMO,
+                          false);
+            RefreshWieldedWeapons(slot);
+        }
+        stats.Get()->ReapplyPassivesForCondition();
+        if (IsEventEnabled(ScriptConst::EVENT_TYPE_UNEQUIP) == 1)
+        {
+            if (!item->defaultAmmo.Get())
+            {
+                CScriptEvent *ev = new CScriptEvent();
+                ev->type = ScriptConst::EVENT_TYPE_UNEQUIP;
+                ev->creator = CGameObject_data.Get();
+                ev->SetObject(0, item->CGameObject_data.Get());
+                ev->SetInteger(0, slot);
+                g_clientExoApp->aiMaster->DeliverNow(item->CGameObject_data.Get(), CGameObject_data.Get(), 10, ev);
+            }
+        }
+        if (g_clientExoApp->GetParty() != 0)
+        {
             CClientExoApp *app = g_clientExoApp;
-            CCCreature *creature = app->GetCreatureById(id);
+            unsigned int hero = g_clientExoApp->GetParty()->GetHero();
+            CCCreature *creature = app->GetCreatureById(hero);
             if (creature != 0)
             {
-                CombatTreeSetRecord record = creature->combatData->GetCombatTreeSetRecord();
-                int w = record.weaponSet;
-                if (w == CCCombatData::s_weaponSetWS.styleId || w == CCCombatData::s_weaponSetOW.styleId)
+                unsigned int heroId = creature->CGameObject_data.Get();
+                unsigned int ownId = CGameObject_data.Get();
+                if (heroId == ownId)
                 {
-                    result = 0x16c;
-                }
-                else if (w == CCCombatData::s_weaponSetTW.styleId)
-                {
-                    result = 0x16d;
-                }
-                else if (w == CCCombatData::s_weaponSetDW.styleId)
-                {
-                    result = 0x16e;
+                    g_clientExoApp->GetParty()->heroEquipmentChanged = 1;
                 }
             }
         }
     }
+}
+
+// From src/Game/0x006C1BF0_CCCreature_RebuildAppearanceFromEquipment.cpp
+// FUNCTION: 0x006C1BF0
+int CCCreature::RebuildAppearanceFromEquipment()
+{
+    if (appearanceSnapshot == 0)
+        return 0;
+    int result = 1;
+    CAppearance local;
+    local.CopyFrom(appearance);
+    local.ClearSlots();
+
+    int activeSet = equipment.Get()->GetActiveWeaponSet();
+    {
+        ItemIteratorHandle it(equipment.Get());
+        while (it.IsValid())
+        {
+            CCItem *item = IteratorCurrent(it);
+            int slotSet = it.GetLocation().set;
+            if (item != 0 && (slotSet == -1 || slotSet == activeSet))
+            {
+                local.SetSlotFromItem(it.GetLocation().slot, IteratorCurrent(it));
+            }
+            IteratorNext(it);
+        }
+    }
+
+    if (local.IsDifferentFrom(appearance))
+    {
+        appearance->CopyFrom(&local);
+        result = SetAppearance(appearance, false, false, false);
+        ReapplyGoreThreshold(appearance);
+        ApplyGoreLevel(appearance);
+    }
+
+    if (appearanceSnapshot != 0)
+    {
+        delete appearanceSnapshot;
+        appearanceSnapshot = 0;
+    }
     return result;
+}
+
+// FUNCTION: 0x006C1E00
+int CCCreature::LoadAppearance(int a, int b, int c, int d)
+{
+    union {
+        int i;
+        bool flag;
+    } fb, fc, fd;
+    fb.i = b;
+    fc.i = c;
+    fd.i = d;
+    SetAppearance(reinterpret_cast<CAppearance *>(a), fb.flag, fc.flag, fd.flag);
+    return 1;
+}
+
+// From src/Game/0x006C1E30_CCCreature_ForScript_LoadItemsFromTemplate.cpp
+static __forceinline void *LoadItemsResourceAddress(const CResRef &resource)
+{
+    return const_cast<CResRef *>(&resource);
+}
+
+// FUNCTION: 0x006C1E30
+void CCCreature::ForScript_LoadItemsFromTemplate(void *resref, bool param_2)
+{
+    CExoGFF *gff = new CExoGFF(LoadItemsResourceAddress(*static_cast<const ECBase::ECString *>(resref)), 0x7eb);
+    int loaded = *(volatile int *)&gff->loaded;
+    if (loaded != 0)
+    {
+        bool saved = modelBuildAllowed;
+        modelBuildAllowed = false;
+        ECBase::ECDynArray<CCItem *> v(0);
+        equipment.Get()->AppendItemsTo(&v);
+        for (unsigned int i = 0; i < v.Count(); ++i)
+        {
+            CCItem **p = &v.ElementAt(i);
+            _ReadBarrier();
+            (*p)->ForScript_DestroyObject(0);
+        }
+        int inv = *(volatile int *)&param_2;
+        if ((unsigned char)inv)
+        {
+            ECBase::ECDynArray<CCItem *> w(0);
+            inventory.Get()->AppendItemsTo(&w);
+            for (unsigned int i = 0; i < w.Count(); ++i)
+            {
+                CCItem **p = &w.ElementAt(i);
+                _ReadBarrier();
+                (*p)->ForScript_DestroyObject(0);
+            }
+        }
+        unsigned int root;
+        gff->GetRootStruct(&root);
+        LoadEquipItemList(gff, &root, *(bool *)&inv);
+        *(volatile bool *)&modelBuildAllowed = saved;
+        CAppearance *app = *(CAppearance *volatile *)&appearance;
+        SetAppearance(app, false, false, true);
+    }
+    delete gff;
+}
+
+// From src/Game/0x006C2010_CCCreature_OnCreated.cpp
+// FUNCTION: 0x006C2010
+void CCCreature::OnCreated(int gffStruct)
+{
+    if (&scriptVariables != 0)
+    {
+        struct
+        {
+            int a, b;
+        } key;
+        key.a = 0;
+        key.b = 0xb;
+        bool hasLocal = scriptVariables.ForScript_GetLocalInt((const ScriptVariableKey *)&key) != 0;
+        if (hasLocal)
+        {
+            SetControllerInteractionCount(0);
+        }
+    }
+    CAppearance *a = appearance;
+    unsigned short type = a->appearanceType;
+    movementController.SetAppearanceType(type, GetGender());
+    int attr = CGameObject_data.Get();
+    g_clientExoApp->GetModule()->SetNamedSlot(&tagText, attr);
+    CAppearance *ap = appearance;
+    LoadAppearance((int)ap, (int)gffStruct, 0, 1);
+    int id = g_clientExoApp->GetControlledCreatureId();
+    if (!IsHostileTo(id))
+    {
+        ResetTwitchCountdown(rand() % 5000);
+    }
+    else
+    {
+        ResetTwitchCountdown(-(int)CRules::GetGlobalFloat(13, 0x3fc13de1, 0.0f));
+    }
+    if (HasTopDeathEffect(false))
+    {
+        AddInteractiveEffect();
+    }
+    ECBase::ECString label;
+    ECBase::ECString::Format(&label, L"(%u)%ls", CGameObject_data.Get(), tagText.c_str());
+    CCCreature *self = this;
+    self->vf70(label.c_str());
+    self->vf64();
+}
+
+// Folded with CCPlaceable::SetPlotGiver (0x0074E6A0).
+void CCCreature::SetPlotGiver(bool flag)
+{
+    if (flag != isPlotGiver)
+    {
+        isPlotGiver = flag;
+        Journal *journal = g_clientExoApp->GetJournal();
+        if (journal != 0)
+        {
+            unsigned int id = CGameObject_data.Get();
+            if (flag)
+            {
+                journal->AddPlotGiver(id);
+                UpdatePlotMarker();
+                return;
+            }
+            journal->RemovePlotGiver(id);
+        }
+        UpdatePlotMarker();
+    }
 }
 
 Messages::ClassInfo CCCreature::s_classInfo = {-1, 0};
