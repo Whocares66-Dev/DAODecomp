@@ -159,7 +159,7 @@ Math::Vector4f *__cdecl Math::Vector4f::Scaled_cdecl(Vector4f *out, float scalar
 }
 
 // FUNCTION: 0x00810F40
-void AnimationController::AccumulateWeightedVector4(void *accum, Math::Vector4f *sample, float *totalWeight, float weight)
+void AnimationController::AccumulateWeightedVector4(void *accum, void *sample, float *totalWeight, float weight)
 {
     float a[4];
     float b[4];
@@ -169,18 +169,18 @@ void AnimationController::AccumulateWeightedVector4(void *accum, Math::Vector4f 
     memcpy(accum, r, sizeof(Math::Float4));
     float divisor = weight + *tw;
     *tw = divisor;
-    Math::Vector4f *d = Math::Vector4f::Scaled_cdecl(AsVec4(b), weight, sample)
+    void *d = Math::Vector4f::Scaled_cdecl(AsVec4(b), weight, static_cast<Math::Vector4f *>(sample))
                   ->DividedByScalar(AsVec4(a), divisor);
     void *t = static_cast<Math::VectorUA4f *>(accum)->Add(c, d);
     memcpy(accum, t, sizeof(Math::Float4));
 }
 
 // FUNCTION: 0x00810FE0
-void AnimationController::AddScaledVector4(void *dest, Math::Vector4f *vec, float scale)
+void AnimationController::AddScaledVector4(void *dest, void *vec, float scale)
 {
     float local_20[4];
     int local_10[4];
-    Math::Vector4f *other = Math::Vector4f::Scaled_cdecl(AsVec4(local_20), scale, vec);
+    void *other = Math::Vector4f::Scaled_cdecl(AsVec4(local_20), scale, static_cast<Math::Vector4f *>(vec));
     int *puVar1 = static_cast<int *>(static_cast<Math::VectorUA4f *>(dest)->Add(local_10, other));
     int *d = static_cast<int *>(dest);
     d[0] = puVar1[0];
@@ -190,11 +190,11 @@ void AnimationController::AddScaledVector4(void *dest, Math::Vector4f *vec, floa
 }
 
 // FUNCTION: 0x00811030
-void AnimationController::AccumulateWeightedVector3(Math::Vector4f *accum, Math::Vector4f *sample, float *totalWeight, float weight)
+void AnimationController::AccumulateWeightedVector3(void *accum, void *sample, float *totalWeight, float weight)
 {
-    Math::Vector4f *a = accum;
+    Math::Vector4f *a = (Math::Vector4f *)accum;
     float *pw = totalWeight;
-    Math::Vector4f *s = sample;
+    Math::Vector4f *s = (Math::Vector4f *)sample;
     float tw = *pw;
     Math::Vector4f t;
     t.x = a->x * tw;
@@ -230,7 +230,7 @@ void __stdcall Animation::AddScaledVector3(void *dest, void *vec, float scale)
 }
 
 // FUNCTION: 0x00811130
-void *AnimationController::AccumulateWeightedRotation(void *accum, Quaternion *quat, float *totalWeight, float weight)
+void *AnimationController::AccumulateWeightedRotation(void *accum, void *quat, float *totalWeight, float weight)
 {
     float sum = weight + *totalWeight;
     *totalWeight = sum;
@@ -242,7 +242,7 @@ void *AnimationController::AccumulateWeightedRotation(void *accum, Quaternion *q
     float y = (float)(buf.x * (2.0 - buf.x * d));
     float t = weight * y;
     Quaternion *s =
-        Quaternion::Slerp(&buf, static_cast<const Quaternion *>(accum), quat, t);
+        Quaternion::Slerp(&buf, static_cast<const Quaternion *>(accum), static_cast<const Quaternion *>(quat), t);
     float *out = static_cast<float *>(accum);
     out[0] = s->x;
     out[1] = s->y;
@@ -252,7 +252,7 @@ void *AnimationController::AccumulateWeightedRotation(void *accum, Quaternion *q
 }
 
 // FUNCTION: 0x008111E0
-void AnimationController::ComposeAdditiveRotation(void *dest, Quaternion *quat, float weight)
+void AnimationController::ComposeAdditiveRotation(void *dest, void *quat, float weight)
 {
     Quaternion local_20;
     Quaternion local_10;
@@ -501,7 +501,7 @@ float *Animation::ModelAnimationNode::SampleRotation(float *out, unsigned short 
 
 // From src/Animation/0x00811A60_Animation_SampleVector3Track.cpp
 // FUNCTION: 0x00811A60
-void *AnimationController::SampleVector3Track(void *out, unsigned int time, unsigned short *cache, float *entry)
+void *AnimationController::SampleVector3Track(void *out, unsigned int time, unsigned short *cache, void *entry)
 {
     Math::Vector4f key0;
     Math::Vector4f key1;
@@ -509,7 +509,7 @@ void *AnimationController::SampleVector3Track(void *out, unsigned int time, unsi
     AnimationController::KeyTrack *track = (AnimationController::KeyTrack *)this;
     track->FindKeyPair(&key0, &key1, &blend, (unsigned short)time, cache);
     float *o = (float *)out;
-    const float *e = entry;
+    const float *e = (const float *)entry;
     o[0] = key0.x;
     o[1] = key0.y;
     o[2] = key0.z;
@@ -548,7 +548,7 @@ void *AnimationController::SampleVector4Track(void *out, unsigned int time, unsi
     w.b.y = key1.y;
     w.b.z = key1.z;
     w.b.w = key1.w;
-    Math::Vector4f *other = ScaleFloat4(AsVec4(&w.b), &w.tmp, *(float *)&cache);
+    void *other = ScaleFloat4(AsVec4(&w.b), &w.tmp, *(float *)&cache);
     reinterpret_cast<Math::VectorUA4f *>(ScaleFloat4(AsVec4(&w.a), &w.b, 1.0f - *(float *)&cache))->Add(out, other);
     return out;
 }
