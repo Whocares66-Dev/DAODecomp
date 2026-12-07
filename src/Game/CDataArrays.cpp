@@ -26,14 +26,6 @@ using ECBase::ECDynArray;
 using ECBase::ECString;
 
 // Externally defined container members (keeps callers in pass 1).
-template <> void *ECBase::ECDynArray<int>::At(unsigned int);
-template <> void *ECBase::ECDynArray<float>::At(unsigned int);
-template <> void *ECBase::ECDynArray<unsigned int>::At(unsigned int);
-template <> void *ECBase::ECDynArray<ECBase::ECString>::At(unsigned int);
-template <> void ECBase::ECDynArray<int>::Clear(bool);
-template <> void ECBase::ECDynArray<float>::Clear(bool);
-template <> void ECBase::ECDynArray<unsigned int>::Clear(bool);
-template <> void ECBase::ECDynArray<ECBase::ECString>::Clear(bool);
 
 // The exe calls these template members out of line.
 template __declspec(noinline) void std::vector<int>::resize(size_type count);

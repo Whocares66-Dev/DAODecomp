@@ -193,11 +193,7 @@ void Graphics::MaterialVertexShader::GetMemoryFootprint(int *total, int *video)
     *video += byteSize;
 }
 
-// FUNCTION: 0x004FD2C0
-template <> Multithreading::SynchSafePointerList<Graphics::MaterialVertexShader>::SynchSafePointerList()
-{
-    strongCount = 0;
-}
+// FUNCTION: 0x004FD2C0 Multithreading::SynchSafePointerList<Graphics::MaterialVertexShader>::SynchSafePointerList
 
 // From
 // src/Rendering/0x004FD340_Graphics_MaterialVertexShader_MaterialVertexShader.cpp

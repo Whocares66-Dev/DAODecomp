@@ -919,7 +919,7 @@ def prebuild_for_sources(
 
     for src in sources:
         p = Path(src).resolve()
-        if is_pch_source(p, root=root):
+        if is_pch_source(p, root=root) or daodb.unity_owner(p) is not None:
             continue
         text = hdeps.read(p).decode("utf-8", "replace")
         spec = detect_pch(p, text=text, root=root, registry=reg)
@@ -1312,7 +1312,7 @@ def main():
         hdeps = HeaderDeps(ROOT)
         groups = {}
         for src in sources:
-            if is_pch_source(src, root=ROOT):
+            if is_pch_source(src, root=ROOT) or daodb.unity_owner(src) is not None:
                 continue
             text = hdeps.read(src).decode("utf-8", "replace")
             spec = detect_pch(src, text=text, root=ROOT, registry=reg)

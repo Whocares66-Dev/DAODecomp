@@ -353,7 +353,7 @@ void SoundDuck::OnStart()
 // VC8 uses this same-unit definition to keep the duck pointer in ECX across
 // Update.
 // FUNCTION: 0x005B6270
-__declspec(noinline) bool SoundDuck::Update(float dt)
+bool SoundDuck::Update(float dt)
 {
     switch (state)
     {
@@ -1189,7 +1189,6 @@ void SoundManager::TestOcclusion(SoundEventInstance *instance, bool atStart)
         Math::Vector4f b;
         instance->GetPosition(&b);
         __m128 right = a.v;
-        _ReadWriteBarrier();
         __m128 left = b.v;
         _ReadWriteBarrier();
         _mm_store_ps(&c.x, _mm_sub_ps(left, right));
@@ -1375,7 +1374,6 @@ void SoundManager::UnregisterInstance(SoundEventInstance *instance)
             SoundEmitter *emitter = ElementOrDefault(emitters, emitterIndex);
             _ReadWriteBarrier();
             ECBase::ECDynArray<SoundEventInstance *> *instances = &emitter->instances;
-            _ReadWriteBarrier();
             unsigned instanceCount = instances->InlineSize();
             unsigned instanceIndex = 0;
             if (instanceCount > 0)
@@ -2744,7 +2742,6 @@ bool SoundManager::EventExists(void *name)
                             buf[n] = 0;
                             if (strcmp((const char *)buf, dp) == 0)
                             {
-                                _ReadWriteBarrier();
                                 return true;
                             }
                             n = 0;
@@ -2758,7 +2755,6 @@ bool SoundManager::EventExists(void *name)
                         }
                         p++;
                     } while (c != 0);
-                    _ReadWriteBarrier();
                 }
             }
             i++;
@@ -2820,13 +2816,13 @@ void SoundManager::UpdatePlaybackLimits()
                 float cutoff;
             };
             if (v->RawFirst() == 0)
-                (volatile unsigned &)n = 0;
+                (unsigned &)n = 0;
             else
-                (volatile unsigned &)n = v->size();
+                (unsigned &)n = v->size();
             {
                 unsigned i = 0;
                 __declspec(align(16)) float d[4];
-                volatile float len;
+                float len;
                 if (n > 0)
                 {
                     do

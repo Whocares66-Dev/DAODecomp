@@ -43,7 +43,6 @@
 #include "CClientExoApp.h"
 #include "CClientOptions.h"
 
-template <> void std::vector<void *>::push_back(void *const &);
 
 template __declspec(noinline) void std::vector<TexManager::TextureLoadTask *>::resize(unsigned int);
 

@@ -148,7 +148,6 @@ __forceinline void SetList(Gff4::ListReader &list, char *ptr, void *image, unsig
 
 __forceinline ::Renderer::FrameBufferEffect *ReadEffect(::Renderer::FrameBufferEffect *&effect)
 {
-    _ReadWriteBarrier();
     return effect;
 }
 
@@ -640,7 +639,7 @@ void *Gff4::StructReader::ReadStringById(unsigned int id, void *defaultString)
 }
 
 // FUNCTION: 0x00456990
-inline __declspec(noinline) void *Gff4::StructReader::ReadList(void *field, void *valueRef)
+inline void *Gff4::StructReader::ReadList(void *field, void *valueRef)
 {
     if (valueRef != 0)
     {

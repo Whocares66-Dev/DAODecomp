@@ -1,6 +1,8 @@
 // The original translation unit of the object 0x00840B00..0x008449A0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 #include "PCH/AppPCH.h"
+#include "Math/MathEpsilon.h"
+#include "Math/MathPi.h"
 #define NOMINMAX
 #include "Console/Console.h"
 #include "Console/TemplateConsoleFunc.h"
@@ -17,7 +19,7 @@ typedef WStringMap<Console::ConsoleFunc *>::Map ConsoleNameMap;
 typedef ConsoleNameMap::_Mybase ConsoleNameTree;
 
 // The int-keyed line maps delete their ConsoleString* values and clear (0x007F93A0).
-template __declspec(noinline) void Map<int, void *>::Tree::_Mybase::_Erase(Map<int, void *>::Tree::_Nodeptr);
+template void Map<int, void *>::Tree::_Mybase::_Erase(Map<int, void *>::Tree::_Nodeptr);
 
 template <> void Map<int, void *>::DeleteValues()
 {
@@ -42,7 +44,6 @@ static __forceinline wchar_t ConsoleCharAt(const ECBase::ECString &text, unsigne
 static __forceinline const wchar_t *ConsoleText(const ECBase::ECString &text)
 {
     const wchar_t *value = text.c_str();
-    _ReadWriteBarrier();
     return value;
 }
 
@@ -160,7 +161,7 @@ int Console::Console::GetLineHeight()
 }
 
 // folded in the exe with Core::ListQueue<?>::PopFront (0x005671E0)
-template <> inline __declspec(noinline) void *Core::ListQueue<void *>::PopFront() throw()
+template <> inline void *Core::ListQueue<void *>::PopFront() throw()
 {
     if (!this->empty())
     {

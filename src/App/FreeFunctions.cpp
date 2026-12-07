@@ -43,41 +43,41 @@ template <> void Core::ListQueue<void *>::ExecuteAndDeleteAll()
 // Candidate for 0x00840D40 Console::Console::GetLineHeight. Check: python
 // tools/daocheck.py <this file>
 
-__declspec(noinline) CGameObjectArray::CGameObjectArray()
+CGameObjectArray::CGameObjectArray()
 {
 }
 
-__declspec(noinline) CGameObjectArray::~CGameObjectArray()
+CGameObjectArray::~CGameObjectArray()
 {
 }
 
-__declspec(noinline) World::World()
+World::World()
 {
 }
 
-__declspec(noinline) World::~World()
+World::~World()
 {
 }
 
-__declspec(noinline) GraphicsDriver::GraphicsDriver()
+GraphicsDriver::GraphicsDriver()
 {
 }
 
-__declspec(noinline) GraphicsDriver::~GraphicsDriver()
+GraphicsDriver::~GraphicsDriver()
 {
 }
 
-__declspec(noinline) void EclipseGame::InitDebugHooks()
+void EclipseGame::InitDebugHooks()
 {
 }
 
 // folded in the exe with Stub::NoOp (0x005BDCF0)
-__declspec(noinline) void GameModeController::PreUpdate()
+void GameModeController::PreUpdate()
 {
 }
 
 // folded in the exe with Stub::ReturnTrue (0x004137C0)
-__declspec(noinline) bool CClientExoApp::InitGraphicsDriver()
+bool CClientExoApp::InitGraphicsDriver()
 {
     return true;
 }
@@ -97,22 +97,22 @@ template <> inline __declspec(noinline) void *Core::ListQueue<void *>::PopFront(
 class Command;
 
 // folded in the exe with Stub::GetDword_0x8 (0x007B51E0)
-template <> __declspec(noinline) unsigned int Core::ListQueue<Command *>::GetSize() const
+template <> unsigned int Core::ListQueue<Command *>::GetSize() const
 {
     return this->size();
 }
 
-__declspec(noinline) void EngineServices::InitHooks()
+void EngineServices::InitHooks()
 {
 }
 
 // folded in the exe with Stub::ReturnTrue (0x004137C0)
-__declspec(noinline) bool SoundProjectMap::Initialize()
+bool SoundProjectMap::Initialize()
 {
     return true;
 }
 
-__declspec(noinline) int BuildVersion::GetBuildNumber() const
+int BuildVersion::GetBuildNumber() const
 {
     return buildNumber;
 }

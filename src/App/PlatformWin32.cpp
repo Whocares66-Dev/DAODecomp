@@ -41,10 +41,17 @@ extern Eclipse::IPlatform *g_platform;
 
 extern Eclipse::SplashScreen g_splashScreen;
 
+int Input::DeviceStates::s_nextDeviceIndex;
+unsigned Input::DeviceStates::s_rawInputDeviceIndex;
+
 static __forceinline Renderer::EclipseUmbraScene *GetUmbraScene(Graphics::ISceneInstance *scene)
 {
     return scene->umbraScene;
 }
+
+Messages::ClassInfo Messages::GameMessage::s_classInfo = {-1, 0};
+
+unsigned int Messages::GameMessage::GetType::s_guard;
 
 Messages::ClassInfo CommitOptionsMessage::s_classInfo = {-1, 0};
 
@@ -207,7 +214,6 @@ HWND Eclipse::PlatformWin32::MakeWindow(int width, int height)
     const long &bottom = win.bottom;
     const long &right = win.right;
     const long &left = win.left;
-    _ReadWriteBarrier();
     int y = (((top - bottom) - desk.top) + desk.bottom) / 2;
     int x = (((left - right) - desk.left) + desk.right) / 2;
     int w = right - left;
@@ -475,7 +481,7 @@ void CommitOptionsMessage::vf20(int, int, int, int)
 ECBase::ECString Eclipse::PlatformWin32::GetExecutableVersion()
 {
     unsigned valueLength;
-    wchar_t *volatile versionText;
+    wchar_t *versionText;
     wchar_t modulePath[MAX_PATH];
     DWORD infoSize;
     void *info;

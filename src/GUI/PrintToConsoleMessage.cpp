@@ -22,7 +22,6 @@ Messages::ClassInfo GUI::RunConsoleCommandMessage::s_classInfo = {-1, 0};
 Messages::ClassInfo GUI::RunClientScriptMessage::s_classInfo = {-1, 0};
 Messages::ClassInfo GUI::RunScriptMessage::s_classInfo = {-1, 0};
 
-unsigned int GUI::SetCursorMessage::GetType::s_guard;
 unsigned int GUI::PrintToConsoleMessage::GetType::s_guard;
 unsigned int GUI::PrintToLogMessage::GetType::s_guard;
 unsigned int GUI::RunConsoleCommandMessage::GetType::s_guard;

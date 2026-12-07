@@ -116,8 +116,6 @@ float __cdecl FastSqrt(float x);
 
 }
 
-extern const double DAT_00ADE210;
-
 float __cdecl RandomUnitFloat();
 
 float __cdecl RandomSignedUnitFloat();
@@ -222,7 +220,7 @@ void GraphicsStructures::ObjectNodeEmitter::BuildUpdateContext(void *outContext,
 int GraphicsStructures::ObjectNodeEmitter::ComputeSpawnCount(const float *movement, float dt)
 {
     int count = 0;
-    if (dt < DAT_00ADE210)
+    if (0.0 > dt)
     {
         dt = 0.0f;
     }
@@ -396,8 +394,6 @@ void GraphicsStructures::ObjectNodeEmitter::UpdateDistanceFade(float dt)
 }
 
 // Preserve the out-of-line axis vector accessors used by InitOrientation.
-#pragma inline_depth(0)
-#pragma inline_depth(255)
 
 static __forceinline Vector3f ScaleSpawnVector(const Math::Vector4f *v, const float &s)
 {
@@ -796,13 +792,13 @@ __forceinline Vector3f Scaled(const Vector3f &axis, float factor)
 
 // The ray end points are unnamed temporaries (they share stack slots with
 // columnOrigin and the scaled column step, as in the original frame). The
-// volatile store keeps z, and with it y, in a float temporary until x has been
+// store keeps z, and with it y, in a float temporary until x has been
 // written, which is the order the original stores them in.
 __forceinline Vector3f RayPoint(const Vector3f &p, double dz)
 {
     float y = p.y;
     float z;
-    // HACK(0x005405E0): volatile store restores the original y/z float staging (see the comment above)
+    // HACK(0x005405E0): store restores the original y/z float staging (see the comment above)
     const_cast<volatile float &>(z) = (float)(p.z + dz);
     return Vector3f(p.x, y, z);
 }
@@ -1030,10 +1026,10 @@ void GraphicsStructures::ObjectNodeEmitter::UpdateSplats(float dt)
             }
             else
             {
-                if (holdLastFrame && float(static_cast<volatile float &>(splat->flipbookPosition) + delta) >= 1.0f)
+                if (holdLastFrame && float(static_cast<float &>(splat->flipbookPosition) + delta) >= 1.0f)
                     splat->flipbookPosition = lastFrame;
                 else
-                    splat->flipbookPosition = splat->flipbookPosition + static_cast<volatile float &>(delta);
+                    splat->flipbookPosition = splat->flipbookPosition + static_cast<float &>(delta);
             }
             ++i;
         }
@@ -1114,7 +1110,7 @@ GraphicsStructures::SplatObject::SplatObject(int unused, unsigned int w, unsigne
     Graphics::MaterialObjectManager *mgr = Graphics::MaterialObjectManager::Get();
     materialInstance = mgr->CreateInstance((void *)unused);
     vertexPool =
-        new SplatObjectVertexPool((volatile unsigned int &)w, (volatile unsigned int &)h, (volatile unsigned int &)d);
+        new SplatObjectVertexPool((unsigned int &)w, (unsigned int &)h, (unsigned int &)d);
     Renderer::VertexStream stride;
     stride.index = vertexPool->vertexBuffer;
     stride.offset = 0;
@@ -1253,15 +1249,15 @@ void GraphicsStructures::ObjectNodeEmitter::UpdateMotionFrames(bool resetPreviou
 {
     _mm_store_ps(&previousWorldPosition.x, worldPosition.v);
     previousInheritPosition.v = inheritPosition.v;
-    volatile Quaternion *ir = &inheritRotation;
+    Quaternion *ir = &inheritRotation;
     Quaternion tmp;
     Quaternion *c = inheritRotation.Conjugate(&tmp);
-    volatile Quaternion &conjugate = previousInheritRotationConjugate;
+    Quaternion &conjugate = previousInheritRotationConjugate;
     conjugate.x = c->x;
     conjugate.y = c->y;
     conjugate.z = c->z;
     conjugate.w = c->w;
-    if ((static_cast<ObjectNodeEmitterBlueprint *volatile &>(emitterBlueprint)->flags131 & 0x40) != 0)
+    if ((static_cast<ObjectNodeEmitterBlueprint *&>(emitterBlueprint)->flags131 & 0x40) != 0)
     {
         if (targetNode != 0)
         {
@@ -1269,7 +1265,7 @@ void GraphicsStructures::ObjectNodeEmitter::UpdateMotionFrames(bool resetPreviou
         }
     }
     static_cast<ObjectNode *>(this)->GetWorldTranslationXYZ(&worldPosition.x);
-    volatile Quaternion *wr = &worldRotation;
+    Quaternion *wr = &worldRotation;
     GetWorldRotation((float *)wr);
     switch (params.alignmentMode)
     {

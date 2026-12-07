@@ -452,8 +452,6 @@ ObjectNodeMeshBlueprint::ObjectNodeMeshBlueprint() : vfxColor(0.0f, 0.0f, 0.0f, 
 } // namespace GraphicsStructures
 
 #pragma function(memcpy)
-template <>
-GraphicsStructures::Morph::NodeInfo &GraphicsStructures::Morph::NodeMap::Map::operator[](const ECBase::ECString &);
 namespace GraphicsStructures
 {
 unsigned GetVertexStride(VertexElement *);

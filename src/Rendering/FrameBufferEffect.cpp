@@ -185,7 +185,7 @@ template <class T> struct LinkedStringOperation
     typedef std::wstring(__cdecl *Function)(const std::wstring &, T);
     typedef std::wstring (std::wstring::*Member)(T) const;
 
-    static __forceinline Member Bind(Function operation)
+    static Member Bind(Function operation)
     {
         union {
             Function function;
@@ -1987,7 +1987,6 @@ bool __cdecl Renderer::FBParseCopy(FrameBufferFilter *filter, FrameBufferEffect 
             new FBICopyTargetToTarget((RenderTargetObj *)src, (RenderTargetObj *)dst, mode);
         instruction = reinterpret_cast<FrameBufferInstruction *>(created);
     }
-    _ReadWriteBarrier();
     if (instruction)
     {
         if (instruction->enabled)
@@ -2004,7 +2003,6 @@ bool __cdecl Renderer::FBParseCopy(FrameBufferFilter *filter, FrameBufferEffect 
 
 // Isolate legacy dependency declarations supplied by the consolidated headers.
 
-template <> __declspec(noalias) int ECBase::ECDynArray<unsigned int>::IndexOf(const unsigned int &);
 
 namespace Renderer
 {
