@@ -4437,7 +4437,7 @@ ECFileAccess::ImageTextInfo::~ImageTextInfo()
 template NameValueHash::_Hash(const Online::StringMap::key_compare &,
                                                    const Online::StringMap::allocator_type &);
 
-// Direct resize(0) avoids the extra ECDynArrayResize template pass (0x00485340 in DAOrigins.exe).
+// FUNCTION: 0x00485340
 template <> void ECBase::ECDynArray<Online::HttpRecord>::Clear(bool release)
 {
     if (release)
