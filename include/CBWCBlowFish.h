@@ -46,11 +46,11 @@ class CBWCBlowFish : public CBWCBase
     virtual int GetState(void *dest);            // new slot 3, 0x004F1E40
     virtual int EncryptInPlace(unsigned char *data, unsigned int length, unsigned int *doneLength,
                                unsigned char *status); // new slot 4, 0x004F21F0
-    virtual int Encrypt(void *src, unsigned int length, void *dest, unsigned int *outLength,
+    virtual int Encrypt(unsigned char *src, unsigned int length, unsigned char *dest, unsigned int *outLength,
                         unsigned char *status); // new slot 5, 0x004F2150
     virtual int DecryptInPlace(unsigned char *data, unsigned int length, unsigned int *doneLength,
                                unsigned char *status); // new slot 6, 0x004F2320
-    virtual int Decrypt(void *src, unsigned int length, void *dest, unsigned int *outLength,
+    virtual int Decrypt(unsigned char *src, unsigned int length, unsigned char *dest, unsigned int *outLength,
                         unsigned char *status); // new slot 7, 0x004F2280
     virtual int GetEncryptedSize(unsigned int size,
                                  unsigned int *out); // new slot 8, 0x004F1EB0

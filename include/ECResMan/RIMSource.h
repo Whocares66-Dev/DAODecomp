@@ -15,7 +15,7 @@ class RIMSource : public ErfSource, public Multithreading::Task
     virtual bool RequestRead(Resource *resource, unsigned int a, Multithreading::Task * b,
                              bool wait);             // slot 1, 0x004CC1B0
     virtual bool Add(ECBase::ECString *name, unsigned int size); // slot 4
-    virtual bool Decrypt(void *bytes,
+    virtual bool Decrypt(unsigned char *bytes,
                          unsigned int size); // slot 6, 0x00821560 (folded Stub::ReturnTrue_8)
     virtual void Close();                    // slot 7, 0x004CCB00
     virtual int GetSortRank();               // slot 8
