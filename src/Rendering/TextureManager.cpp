@@ -557,12 +557,12 @@ SSP TexManager::TextureManager::LoadTGA(const void *data, TexturePtr *existing, 
     if (existing == 0)
     {
         Graphics::Texture *texture = new Graphics::Texture();
-        Graphics::TextureInternal *native = CreateTextureFromTGA(const_cast<void *>(data), driver);
+        Graphics::TextureInternal *native = CreateTextureFromTGA(static_cast<unsigned short *>(const_cast<void *>(data)), driver);
         texture->SetNativeTexture(native);
         return SSP(texture);
     }
     existing->Get()->ReleaseNative();
-    Graphics::TextureInternal *native = CreateTextureFromTGA(const_cast<void *>(data), driver);
+    Graphics::TextureInternal *native = CreateTextureFromTGA(static_cast<unsigned short *>(const_cast<void *>(data)), driver);
     existing->Get()->SetNativeTexture(native);
     return *existing;
 }
@@ -1064,7 +1064,7 @@ TexManager::TextureManager::TextureManager()
     RECT rect = {0, 0, 1, 1};
     Graphics::LockedRect locked;
     static_cast<Graphics::Texture2D *>(submitResource)->LockLevel(0, &rect, &locked, 0);
-    *static_cast<int *>(locked.bits) = 0;
+    *reinterpret_cast<int *>(locked.bits) = 0;
     static_cast<Graphics::Texture2D *>(submitResource)->UnlockLevel(0);
 }
 

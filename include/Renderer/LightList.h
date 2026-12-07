@@ -46,7 +46,7 @@ class LightList
     };
     void SetLimits(int, bool (*)(const void *, const void *));                     // 0x00461F10
     void RefreshBrightness();                                                      // 0x00462790
-    void ChooseFor(Math::Vector4f *, float, void *, bool, bool, int, int, unsigned, FixedArray<int> *); // 0x00463E40
+    void ChooseFor(void *, float, void *, bool, bool, int, int, unsigned, FixedArray<int> *); // 0x00463E40
     int AdvanceGroupFades(LightGroup &group, bool atOnce);                         // 0x00461F20
     void Insert(GraphicsStructures::ObjectNodePointLight *);                       // 0x00464A50
     void Erase(GraphicsStructures::ObjectNodePointLight *);

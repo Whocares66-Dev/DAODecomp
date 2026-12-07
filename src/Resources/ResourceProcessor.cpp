@@ -28,16 +28,16 @@ __declspec(noinline) void DeletingResourceProcessorMap::EraseAndDelete(const ECB
 }
 
 // FUNCTION: 0x004E6FC0
-void Resource::RegisterProcessor(const ECBase::ECString *extension, ResourceProcessor *processor)
+void Resource::RegisterProcessor(const void *extension, void *processor)
 {
-    const ECBase::ECString &key = *extension;
+    const ECBase::ECString &key = *static_cast<const ECBase::ECString *>(extension);
     if (s_processors.map.find(key) != s_processors.map.end())
     {
         static_cast<DeletingResourceProcessorMap &>(s_processors).EraseAndDelete(key);
     }
     if (processor != 0)
     {
-        s_processors.Insert(key, processor);
+        s_processors.Insert(key, reinterpret_cast<ResourceProcessor *const &>(processor));
     }
 }
 

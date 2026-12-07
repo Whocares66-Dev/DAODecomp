@@ -456,7 +456,7 @@ void Renderer::GDynamicVertexStream::DrawIndexedPrimitive()
     else if (layoutStrides[layoutIndex] != 0 && 0 < drawNumVertices)
     {
         Graphics::GraphicsDriver *drv = Graphics::GetCurrentDriver();
-        drv->DrawBatch(batch, 1, 0, cachedVertexData, reinterpret_cast<int>(cachedIndexStream));
+        drv->DrawBatch(batch, 1, 0, cachedVertexData, cachedIndexStream);
         return;
     }
 }

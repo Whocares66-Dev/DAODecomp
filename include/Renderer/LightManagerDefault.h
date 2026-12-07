@@ -46,7 +46,7 @@ class LightSubsetLayout
     };
     unsigned char occludable;
     int padF4[(0x4a0 - 0xf4) / 4];
-    int *subsets;
+    FixedArray<int> *subsets;
 };
 } // namespace Renderer
 namespace Renderer

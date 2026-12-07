@@ -19,7 +19,7 @@ bool Graphics::MaterialVertexShader::Create(Resources resource)
         submit->DestroyShader(deviceShader);
         deviceShader = 0;
     }
-    deviceShader = driver->CreateVertexShaderFromBytecode(resource.Data());
+    deviceShader = driver->CreateVertexShaderFromBytecode(static_cast<unsigned long *>(resource.Data()));
     byteSize = resource.Size();
     return true;
 }
