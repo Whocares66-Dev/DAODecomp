@@ -17,11 +17,11 @@ class MaterialArtTexture : public MaterialArtParameter
     virtual void GetMemoryFootprint(int *own, int *children);
     virtual int GetType();
     virtual void SetStage(unsigned short stage);
-    virtual void SetSamplerName(void *name);
-    virtual void SetDefault(void *textureName);
+    virtual void SetSamplerName(ECBase::ECString *name);
+    virtual void SetDefault(ECBase::ECString *textureName);
     virtual bool Validate();
     virtual int HasSameStage(void *other);
-    void *GetDefaultName();
+    ECBase::ECString *GetDefaultName();
     unsigned short GetStage();
     ECBase::PoolCharString *GetSamplerName(); // folded getter at 0x00920030
 

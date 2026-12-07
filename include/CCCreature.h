@@ -7,8 +7,6 @@ class ResRef;
 #include "MeleeRings.h"
 #include "ChunkPool.h"
 #include "dao_vc8_intrin.h"
-#pragma intrinsic(_ReadWriteBarrier)
-
 // Kept from the previous form: the generic ChunkPool<T>::Grow calls resize(n) with the default value argument
 // for this element type (an extra push 0), while the exe calls the one-argument resize. Declared before the
 // constructor below, which uses it.
@@ -301,8 +299,8 @@ class CCCreature : public CCObject, public ItemPossessor
     virtual int CountItemsByTag(void *tag);                // slot 3, 0x006A2EA0
     virtual unsigned int GetOwnerId();                     // slot 5 (shared body 0x007EBCF0)
     virtual ItemLocation *GetItemLocation();               // slot 6, 0x006BA800
-    virtual void OnItemAdded(void *item);                  // slot 7, 0x006A2EE0
-    virtual void OnItemRemoved(void *item);                // slot 8, 0x006A2FA0
+    virtual void OnItemAdded(CCItem *item);                  // slot 7, 0x006A2EE0
+    virtual void OnItemRemoved(CCItem *item);                // slot 8, 0x006A2FA0
     // matched methods not in the vtable listing above (exact signatures)
     void AddAbility(int abilityId, void *sourceObject); // 0x006A8A70
     void AddPerceived(CCCreature *other, bool flag);    // 0x006B3240
@@ -319,7 +317,7 @@ class CCCreature : public CCObject, public ItemPossessor
                                                          // SETCREATUREGORELEVEL 0x0065D650 passes +0x7B0
     static void __cdecl ApplyHeadMorph(CAppearance *appearance,
                                        AnimBase *anim);         // 0x006BD700
-    static void ApplyHandItemStealth(void *item);               // 0x006BC360
+    static void ApplyHandItemStealth(CCItem *item);               // 0x006BC360
     void ApplySavedPortraitSettings();                          // 0x006ADA50
     bool ApplySpawnDead();                                      // 0x006BF710
     void ApplyWieldModelTrees(void *item, int kind);            // 0x006B78D0
@@ -351,7 +349,7 @@ class CCCreature : public CCObject, public ItemPossessor
     void CheckRoamDistance();                               // 0x006A2D30
     void ChooseAmbientIdle();                               // 0x006A26D0
     float ClampReach60(float value);              // 0x0069F330 (caps ranged reach at 60.0f; member never reads this)
-    static void ClearHandItemStealth(void *item); // 0x006BC340
+    static void ClearHandItemStealth(CCItem *item); // 0x006BC340
     void ClearRootMotionFlags();                  // 0x006A3CD0
     bool ControllerOverlaps(void *position);      // 0x006B1600
     static void __cdecl CopyNeckTintToBody(CAppearance *appearance, AnimBase *anim,
@@ -384,7 +382,7 @@ class CCCreature : public CCObject, public ItemPossessor
                                                                // PhysicsObject::FindActorByName, slot 25, of the
                                                                // model's physics object +0x1BC)
     int FindDeathblowSyncPlacement(CCCreature *target);        // 0x006A3780
-    void ForEachHandSlotItem(void(__cdecl *callback)(void *)); // 0x006A0ED0
+    void ForEachHandSlotItem(void(__cdecl *callback)(CCItem *)); // 0x006A0ED0
     void ForScript_AddItemProperty(CCItem *item, int propertyId,
                                    int power);      // 0x006AC9A0
     void ForScript_ScaleEquippedItems(int param_1); // 0x006A88F0
@@ -568,7 +566,7 @@ class CCCreature : public CCObject, public ItemPossessor
                        unsigned char flag);          // 0x006A8A40 (the tag goes on as
                                                      // CCCreatureStats::RemoveAbility 0x0071EF00's tag)
     void RemoveFloaty();                             // 0x0069E4C0
-    static void RemoveItemGhostEffect(void *item);   // 0x006BBF10
+    static void RemoveItemGhostEffect(CCItem *item);   // 0x006BBF10
     static void RemoveItemStealthEffect(void *item); // 0x006BC290
     void RemoveTemporaryAnimationTrees();            // 0x006B5D00
     unsigned char RenderPortrait();                  // 0x0069ED50

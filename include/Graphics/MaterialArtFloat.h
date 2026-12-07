@@ -14,9 +14,9 @@ class MaterialArtFloat : public MaterialArtParameter
     virtual ~MaterialArtFloat();
     virtual void GetMemoryFootprint(int *own, int *children);
     virtual int GetType();
-    virtual void SetDefault(void *text);
-    virtual void SetMin(void *text);
-    virtual void SetMax(void *text);
+    virtual void SetDefault(ECBase::ECString *text);
+    virtual void SetMin(ECBase::ECString *text);
+    virtual void SetMax(ECBase::ECString *text);
     virtual bool Validate();
     virtual float GetMin();
     virtual float GetMax();

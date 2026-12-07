@@ -87,7 +87,7 @@ int Inventory::GetItemCount()
 }
 
 // FUNCTION: 0x0073F680
-unsigned char Inventory::ContainsItem(void *item)
+unsigned char Inventory::ContainsItem(CCItem *item)
 {
     if (((CCItem *)item)->plot != 0)
         return plotItems.Get()->ContainsItemOrFalse(item);
@@ -354,9 +354,9 @@ ItemMove Inventory::RemoveByTag(const ECBase::ECString &tag, int count)
 }
 
 // FUNCTION: 0x00740530
-void *Inventory::CreateIterator()
+ItemIteratorImpl *Inventory::CreateIterator()
 {
-    ECBase::ECDynArray<void *> items(0);
+    ECBase::ECDynArray<CCItem *> items(0);
     backpack.Get()->AppendItemsTo(&items);
     plotItems.Get()->AppendItemsTo(&items);
     return new ListItemIteratorImpl(&items);
@@ -374,11 +374,11 @@ Inventory::Inventory(unsigned int ownerId, int arg2, int arg3)
 }
 
 // FUNCTION: 0x00740750
-void __cdecl Inventory::SaveSchema(Gff4::Template *schema, void *arg2)
+void __cdecl Inventory::SaveSchema(Gff4::Template *schema, Gff4::RootedFile *file)
 {
-    Backpack::SaveSchema(schema, arg2);
-    DeclarePlotItemsField(schema, arg2);
-    Money::SaveSchema(schema, arg2);
+    Backpack::SaveSchema(schema, file);
+    DeclarePlotItemsField(schema, file);
+    Money::SaveSchema(schema, file);
     schema->AddField(Gff4::FieldId::SavegameCraftingRecipeList, Gff4::FieldType(0x80000005));
 }
 

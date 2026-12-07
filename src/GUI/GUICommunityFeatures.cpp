@@ -97,7 +97,7 @@ struct ShotArrayBounds
 {
     GUI::GUIScreenshotInfo **first;
     GUI::GUIScreenshotInfo **last;
-    __forceinline ShotArrayBounds(const ShotArrayBounds &other) : first(other.first)
+    inline ShotArrayBounds(const ShotArrayBounds &other) : first(other.first)
     {
         if (first)
         {
@@ -133,29 +133,29 @@ class ScopedECString
     ScopedECString &operator=(const ScopedECString &);
 
   public:
-    __forceinline ScopedECString(const wchar_t *text)
+    inline ScopedECString(const wchar_t *text)
     {
         ptr()->ECBase::ECString::ECString(text);
     }
-    __forceinline ScopedECString(ECBase::ECString &source, unsigned int count)
+    inline ScopedECString(ECBase::ECString &source, unsigned int count)
     {
         reinterpret_cast<ECBase::ECString *>(storage)->ECBase::ECString::ECString(source.Left(count));
     }
-    __forceinline ~ScopedECString()
+    inline ~ScopedECString()
     {
         ptr()->ECBase::ECString::~ECString();
     }
-    __forceinline ECBase::ECString &get()
+    inline ECBase::ECString &get()
     {
         return *ptr();
     }
-    __forceinline ECBase::ECString *ptr()
+    inline ECBase::ECString *ptr()
     {
         return reinterpret_cast<ECBase::ECString *>(storage);
     }
 };
 
-static __forceinline MessageRegistry *AsRegistry(GUI::GUICommunityFeatures *self)
+static MessageRegistry *AsRegistry(GUI::GUICommunityFeatures *self)
 {
     return reinterpret_cast<MessageRegistry *>(self);
 }
@@ -218,7 +218,7 @@ static __forceinline ECBase::ECString &ExifValue(std::map<ECBase::ECString, ECBa
 
 namespace
 {
-__forceinline void InitEmpty(GUI::GUIScreenshotInfo *screenshot, const ECBase::ECString &filename,
+inline void InitEmpty(GUI::GUIScreenshotInfo *screenshot, const ECBase::ECString &filename,
                              const ECBase::ECString &title, const ECBase::ECString &description,
                              const ECBase::ECString &date, const ECBase::ECString &hero,
                              const ECBase::ECString &heroClassID, const ECBase::ECString &status,
@@ -229,25 +229,6 @@ __forceinline void InitEmpty(GUI::GUIScreenshotInfo *screenshot, const ECBase::E
 }
 
 } // namespace
-
-class Archive
-{
-  public:
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual void Slot3();
-    virtual void Slot4();
-    virtual void Slot5();
-    virtual void Slot6();
-    virtual void Slot7();
-    virtual void Slot8();
-    virtual void Slot9(void *p);
-    virtual void Slot10();
-    virtual void Slot11();
-    virtual void Slot12();
-    virtual void Slot13(void *p);
-};
 
 Messages::ClassInfo RetrieveAchievementInfoMessage::s_classInfo = {-1, 0};
 
@@ -982,7 +963,7 @@ bool GUI::GUICommunityFeatures::HandleMessage(const ::DeleteSelectedScreenshotsM
 // FUNCTION: 0x00621ED0 SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::operator+=
 
 // FUNCTION: 0x00621EF0 ECBase::ECDynArray<OnlineFeatures::Achievement*>::At
-template void *ECBase::ECDynArray<OnlineFeatures::Achievement *>::At(unsigned int);
+template OnlineFeatures::Achievement **ECBase::ECDynArray<OnlineFeatures::Achievement *>::At(unsigned int);
 
 // From
 // src/GUI/0x00622010_GUI_GUICommunityFeatures_HandleMessage_ClearAchievementStatusMessage.cpp
@@ -1003,7 +984,7 @@ bool GUI::GUICommunityFeatures::HandleMessage(const ::ClearAchievementStatusMess
             if (index < static_cast<int>(arr->InlineSize()))
             {
                 EclipseGame::Get()->GetOnlineFeatures()->ClearAchievementStatus(
-                    static_cast<unsigned int>(*static_cast<int *>(arr->At(index))));
+                    static_cast<unsigned int>(*arr->At(index)));
                 GUIAchievementInfo *obj = *attr0e8.GetValueAddress();
                 obj->m188.Set(false);
                 return true;
@@ -1122,10 +1103,10 @@ bool GUI::GUICommunityFeatures::HandleMessage(const ::SelectScreenshotMessage &m
     if (message.screenshotIndex >= 0 &&
         message.screenshotIndex < static_cast<int>(attr128.GetValueAddress()->InlineSize()) &&
         (*attr128.GetValueAddress())[message.screenshotIndex] != 0 &&
-        (*static_cast<GUIScreenshotInfo **>(attr128.GetValueAddress()->At(message.screenshotIndex)))->attr1b8.Get() !=
+        (*attr128.GetValueAddress()->At(message.screenshotIndex))->attr1b8.Get() !=
             message.isSelected)
     {
-        (*static_cast<GUIScreenshotInfo **>(attr128.GetValueAddressForChange()->At(message.screenshotIndex)))
+        (*attr128.GetValueAddressForChange()->At(message.screenshotIndex))
             ->attr1b8.Set(message.isSelected);
         selectedScreenshotCount += (message.isSelected == 1) ? 1 : -1;
         return true;
@@ -1157,7 +1138,6 @@ bool GUI::GUICommunityFeatures::HandleMessage(const ::UnselectAllScreenshotsMess
 bool GUI::GUICommunityFeatures::HandleMessage(const ::UploadSelectedScreenshotsMessage &message)
 {
     unsigned char allowed = EclipseGame::Get()->GetOnlineFeatures()->isLoggedIn;
-    _ReadWriteBarrier();
     if (!allowed)
     {
         ShowUploadPopup(0x5cf9d);
@@ -1329,7 +1309,7 @@ bool GUI::GUICommunityFeatures::HandleMessage(const ::RetrieveAchievementInfoMes
             if (index < count)
             {
                 OnlineFeatures::Achievement ach = EclipseGame::Get()->GetOnlineFeatures()->GetAchievement(
-                    static_cast<unsigned int>(*static_cast<int *>(arr->At(index))));
+                    static_cast<unsigned int>(*arr->At(index)));
                 if (self->attr0e8.Get() != 0)
                 {
                     delete self->attr0e8.Get();
@@ -1356,7 +1336,7 @@ namespace
 {
 template <class T> struct PointerArrayAccess
 {
-    static __forceinline void *Get(T *v, unsigned int i)
+    static void *Get(T *v, unsigned int i)
     {
         return SmartData::IndexedPointerObjectTraits<T>::GetAt(v, i);
     }
@@ -1364,7 +1344,7 @@ template <class T> struct PointerArrayAccess
 
 template <class E> struct PointerArrayAccess<ECBase::ECDynArray<E> >
 {
-    static __forceinline void *Get(ECBase::ECDynArray<E> *v, unsigned int i)
+    static void *Get(ECBase::ECDynArray<E> *v, unsigned int i)
     {
         E *p = v->GetOrDefault(i);
         if (*p != 0)
@@ -1497,7 +1477,7 @@ bool GUI::GUICommunityFeatures::HandleMessage(const ::RetrieveAchievementListMes
                         {
                             attr0f8 += 1;
                             OnlineFeatures::Achievement *r =
-                                *static_cast<OnlineFeatures::Achievement **>(list->At(index));
+                                *list->At(index);
                             achievementIds.push_back(r->id);
                         }
                     }
@@ -1591,7 +1571,7 @@ inline __declspec(noinline) ECFileAccess::DirectoryEntry *ECBase::ECList<ECFileA
     return &defaultValue;
 }
 
-__forceinline ECFileAccess::DirectoryEntry::DirectoryEntry() : lastWriteTime(0), fileSize(0), isDirectory(false)
+inline ECFileAccess::DirectoryEntry::DirectoryEntry() : lastWriteTime(0), fileSize(0), isDirectory(false)
 {
 }
 

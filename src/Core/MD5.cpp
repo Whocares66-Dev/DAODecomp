@@ -12,7 +12,7 @@ void MD5::Init()
     state[1] = 0xefcdab89;
     state[2] = 0x98badcfe;
     state[3] = 0x10325476;
-    memset(buffer, 0, 0x80);
+    memset(buffer, 0, sizeof(buffer));
     memset(digest, 0, 16);
 }
 
@@ -112,7 +112,7 @@ void MD5::Update(unsigned char *input, unsigned int inputLen)
     {
         return;
     }
-    unsigned char *buf = (unsigned char *)buffer;
+    unsigned char *buf = buffer;
     while (inputLen != 0)
     {
         buf[index] = *input;
@@ -146,7 +146,7 @@ void MD5::Final()
     int index = (int)((count[0] >> 3) & 0x3f);
     Update(s_padding, index < 0x38 ? 0x38 - index : 0x78 - index);
     unsigned int i = 0;
-    unsigned char *q = (unsigned char *)buffer + 2;
+    unsigned char *q = buffer + 2;
     do
     {
         x[i] =

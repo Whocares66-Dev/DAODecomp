@@ -293,7 +293,7 @@ void IRoomLayout::ReadScatterObject(Gff4::StructReader *reader, EC::ModelPlaceme
     placement->objectParams.objectId = -1;
     const wchar_t *fallback = 0;
     Gff4::Field *field = reader->GetTemplateView(&view)->FindFieldById(0xD2D);
-    placement->objectParams.name.Assign(static_cast<const wchar_t *>(reader->ReadStringPtr(field, &fallback)));
+    placement->objectParams.name.Assign(reader->ReadStringPtr(field, &fallback));
     placement->transform.positionX = 0.0f;
     placement->transform.positionY = 0.0f;
     placement->transform.positionZ = 0.0f;
@@ -304,7 +304,7 @@ void IRoomLayout::ReadScatterObject(Gff4::StructReader *reader, EC::ModelPlaceme
     fallback = 0;
     placement->transform.orientationW = orientation->w;
     field = reader->GetTemplateView(&view)->FindFieldById(0xD2E);
-    placement->objectParams.word.Assign(static_cast<const wchar_t *>(reader->ReadStringPtr(field, &fallback)));
+    placement->objectParams.word.Assign(reader->ReadStringPtr(field, &fallback));
     placement->objectParams.pool.Assign(L"-1");
 }
 
@@ -370,16 +370,18 @@ unsigned int IRoomLayout::GetSceneObjectCount()
 void IRoomLayout::ReadTreeInstances(Gff4::StructReader *reader)
 {
     Gff4::ListReader list;
+    // The list view and the position result share one slot; a union cannot hold Math::Vector4f (user constructors).
     union {
         Gff4::TemplateView listTemplate;
-        __declspec(align(16)) float positionResult[4];
+        __declspec(align(16)) float positionStorage[4];
     };
-    float rotationResult[4];
-    float tintResult[4];
+    Math::Vector4f *positionResult = (Math::Vector4f *)positionStorage;
+    Math::Vector4f rotationResult;
+    Math::Vector4f tintResult;
     unsigned int n;
     unsigned int i = 0;
 
-    void *field = reader->GetTemplateView(&listTemplate)->FindFieldById(0xd1a);
+    Gff4::Field *field = reader->GetTemplateView(&listTemplate)->FindFieldById(0xd1a);
     reader->ReadList(&list, field);
     n = 0;
     if (list.base != 0 && (n = *(unsigned int *)list.base) != 0 && treeInstances.count == 0)
@@ -411,25 +413,25 @@ void IRoomLayout::ReadTreeInstances(Gff4::StructReader *reader)
                     p = &arr->data[i];
                 }
                 field = elem.GetTemplateView(&idTemplate)->FindFieldById(0xd1d);
-                p->id = elem.ReadDword((unsigned int *)field, &idDefault);
+                p->id = elem.ReadDword(field, &idDefault);
                 elem.ReadFloatVector3(positionResult, elem.GetTemplateView(&positionTemplate)->FindFieldById(4),
                                       &static_cast<const Vector3f &>(Vector3f()).x);
-                p->position = *(__m128 *)positionResult;
+                p->position = positionResult->v;
 
-                float *r = (float *)elem.ReadFloatVector4ById(rotationResult, 5, &rotationDefault);
-                p->orientation.x = r[0];
-                p->orientation.y = r[1];
-                p->orientation.z = r[2];
-                p->orientation.w = r[3];
+                Math::Vector4f *r = elem.ReadFloatVector4ById(&rotationResult, 5, &rotationDefault);
+                p->orientation.x = r->x;
+                p->orientation.y = r->y;
+                p->orientation.z = r->z;
+                p->orientation.w = r->w;
 
                 field = elem.GetTemplateView(&scaleTemplate)->FindFieldById(0xd1c);
                 p->scale = elem.ReadFloat(field, &scaleDefault);
 
-                elem.ReadFloatVector4(tintResult, elem.GetTemplateView(&tintTemplate)->FindFieldById(0xd2f),
+                elem.ReadFloatVector4(&tintResult, elem.GetTemplateView(&tintTemplate)->FindFieldById(0xd2f),
                                       tintDefault);
-                float color[4] = {tintResult[0], tintResult[1], tintResult[2], 0};
+                float color[4] = {tintResult.x, tintResult.y, tintResult.z, 0};
                 unsigned int first = *(const volatile unsigned int *)&color[0];
-                color[3] = tintResult[3];
+                color[3] = tintResult.w;
                 unsigned int second = *(const volatile unsigned int *)&color[1];
                 unsigned int third = *(const volatile unsigned int *)&color[2];
                 unsigned int fourth = *(const unsigned int *)&color[3];
@@ -608,21 +610,26 @@ void EC::ModelPlacement::ReadLightmapAtlases(Gff4::StructReader *reader)
     {
         unsigned int name, path;
     } defaults;
-    __declspec(align(16)) int tv[4];
+    __declspec(align(16)) union {
+        Gff4::TemplateView view;
+        float storage[4];
+    } tv;
+    // The view and the vector share one slot; a union cannot hold Math::Vector4f (user constructors).
+    Math::Vector4f *vec = (Math::Vector4f *)tv.storage;
     count = 0;
-    void *f1 = reader->GetTemplateView(tv)->FindFieldById(0xbf5);
+    Gff4::Field *f1 = reader->GetTemplateView(&tv.view)->FindFieldById(0xbf5);
     objectParams.objectId = reader->ReadDword(f1, &count);
     count = 0;
-    void *f2 = reader->GetTemplateView(tv)->FindFieldById(0xbf7);
-    ((ECBase::ECString *)&objectParams)->Assign(static_cast<const wchar_t *>(reader->ReadStringPtr(f2, &count)));
+    Gff4::Field *f2 = reader->GetTemplateView(&tv.view)->FindFieldById(0xbf7);
+    ((ECBase::ECString *)&objectParams)->Assign(reader->ReadStringPtr(f2, &count));
     count = 0;
-    void *f3 = reader->GetTemplateView(tv)->FindFieldById(0xcf8);
-    objectParams.pool.Assign(static_cast<const wchar_t *>(reader->ReadStringPtr(f3, &count)));
+    Gff4::Field *f3 = reader->GetTemplateView(&tv.view)->FindFieldById(0xcf8);
+    objectParams.pool.Assign(reader->ReadStringPtr(f3, &count));
     objectParams.word.Assign(L"");
     objectParams.groupsMask = 0;
     objectParams.name2.Assign(L"");
     Gff4::ListReader list;
-    reader->ReadList(&list, reader->GetTemplateView(tv)->FindFieldById(0xcfe));
+    reader->ReadList(&list, reader->GetTemplateView(&tv.view)->FindFieldById(0xcfe));
     unsigned int *p = list.first;
     if (p != 0)
     {
@@ -650,13 +657,13 @@ void EC::ModelPlacement::ReadLightmapAtlases(Gff4::StructReader *reader)
                 Gff4::TemplateView a, c;
             } views;
             Gff4::TemplateView viewb;
-            void *fieldA = elem.GetTemplateView(&views.a)->FindFieldById(0xcfb);
-            ECBase::ECString nameA(static_cast<const wchar_t *>(elem.ReadStringPtr(fieldA, &defaults.name)));
-            elem.ReadFloatVector4(tv, elem.GetTemplateView(&viewb)->FindFieldById(0xcfc), dflt);
-            Math::VectorUA4f v0(tv);
-            void *fieldB = elem.GetTemplateView(&views.c)->FindFieldById(0xca3);
+            Gff4::Field *fieldA = elem.GetTemplateView(&views.a)->FindFieldById(0xcfb);
+            ECBase::ECString nameA(elem.ReadStringPtr(fieldA, &defaults.name));
+            elem.ReadFloatVector4(vec, elem.GetTemplateView(&viewb)->FindFieldById(0xcfc), dflt);
+            Math::VectorUA4f v0(vec);
+            Gff4::Field *fieldB = elem.GetTemplateView(&views.c)->FindFieldById(0xca3);
             __declspec(align(4)) ECBase::ECString nameB(
-                static_cast<const wchar_t *>(elem.ReadStringPtr(fieldB, &defaults.path)));
+                elem.ReadStringPtr(fieldB, &defaults.path));
             __declspec(align(8)) LightmapAtlas atlas(nameA, &v0, nameB);
             objectParams.meshes.push_back(atlas);
         } while (++i < count);
@@ -669,30 +676,23 @@ void IRoomLayout::ReadModelPlacement(Gff4::StructReader *reader, EC::ModelPlacem
 {
     EC::ModelPlacement *rec = record;
     Gff4::StructReader *rd = reader;
-    struct __declspec(align(16))
-    {
-        float x, y, z, w;
-    } defaults;
+    Math::Vector4f defaults;
     const wchar_t *stringDefault;
-    struct __declspec(align(16)) Aligned4
-    {
-        float x, y, z, w;
-    };
-    Aligned4 v80;
+    Math::Vector4f v80;
 
     defaults.x = 0.0f;
     defaults.y = 0.0f;
     defaults.z = 0.0f;
 
-    void *fld;
-    rd->ReadFloatVector3(&v80, rd->GetTemplateView().FindFieldById(4), &defaults.x);
+    Gff4::Field *fld;
+    rd->ReadFloatVector3(&v80, rd->GetTemplateView().FindFieldById(4), defaults);
     defaults.x = 0.0f;
     defaults.y = 0.0f;
     defaults.z = 0.0f;
     defaults.w = 1.0f;
-    *(__m128 *)&rec->transform = *(__m128 *)&v80;
+    *(__m128 *)&rec->transform = v80.v;
 
-    const Math::VectorUA4f *q = (const Math::VectorUA4f *)rd->ReadFloatVector4ById(&Math::VectorUA4f(), 5, &defaults);
+    const Math::Vector4f *q = rd->ReadFloatVector4ById((Math::Vector4f *)&Math::VectorUA4f(), 5, &defaults);
     float *d = &rec->transform.orientationX;
     d[0] = q->x;
     d[1] = q->y;
@@ -718,7 +718,7 @@ void IRoomLayout::ReadModelPlacement(Gff4::StructReader *reader, EC::ModelPlacem
     {
         const wchar_t *def = 0;
         fld = rd->GetTemplateView().FindFieldById(0xdb0);
-        rec->defaultAnimation.Assign((const wchar_t *)rd->ReadStringPtr(fld, &def));
+        rec->defaultAnimation.Assign(rd->ReadStringPtr(fld, &def));
     }
 
     fld = rd->GetTemplateView().FindFieldById(0xdb1);
@@ -726,7 +726,7 @@ void IRoomLayout::ReadModelPlacement(Gff4::StructReader *reader, EC::ModelPlacem
     {
         const wchar_t *def = 0;
         fld = rd->GetTemplateView().FindFieldById(0xdb1);
-        rec->blendTreeName.Assign((const wchar_t *)rd->ReadStringPtr(fld, &def));
+        rec->blendTreeName.Assign(rd->ReadStringPtr(fld, &def));
     }
 
     fld = rd->GetTemplateView().FindFieldById(0xc25);
@@ -756,12 +756,12 @@ void IRoomLayout::ReadModelPlacement(Gff4::StructReader *reader, EC::ModelPlacem
         {
             Gff4::StructReader elem = list.GetStructElement(i);
             fld = elem.GetTemplateView().FindFieldById(0xdb3);
-            const wchar_t *ps = (const wchar_t *)elem.ReadStringPtr(fld, &stringDefault);
+            const wchar_t *ps = elem.ReadStringPtr(fld, &stringDefault);
             {
                 ECBase::ECString key(ps);
-                Aligned4 value;
+                Math::Vector4f value;
                 elem.ReadFloatVector4(&value, elem.GetTemplateView().FindFieldById(0xdb4), &defaults.x);
-                Math::VectorUA4f src((const void *)&value);
+                Math::VectorUA4f src(&value);
                 rec->overrides.parameters[key].Math::VectorUA4f::VectorUA4f((const void *)&src);
             }
             ++i;

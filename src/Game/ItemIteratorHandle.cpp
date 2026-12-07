@@ -6,7 +6,7 @@
 // FUNCTION: 0x007641D0
 ItemIteratorHandle::ItemIteratorHandle(ItemLocation *container)
 {
-    handle = static_cast<ItemIteratorImpl *>(container->CreateIterator());
+    handle = container->CreateIterator();
 }
 
 // From src/Game/0x007641F0_ItemIteratorHandle_ItemIteratorHandle.cpp

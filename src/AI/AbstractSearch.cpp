@@ -144,7 +144,6 @@ void Pathfinding::AbstractSearch::Search(SearchEnvironment *env, unsigned start,
             goto finished;
     }
     Clear();
-    _ReadWriteBarrier();
     return;
 found:
     BuildPath(&current, route);

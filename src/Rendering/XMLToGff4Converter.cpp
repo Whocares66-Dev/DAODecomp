@@ -86,7 +86,7 @@ template <class T> T *__fastcall VectorFrontOrNull(ECBase::ECDynArray<T> *v);
 } // namespace GraphicsStructures
 template __declspec(noinline) std::vector<long>::~vector();
 
-__declspec(noinline) inline void Gff4::FlatRef::SetFloatField(void *field, const float *v)
+__declspec(noinline) inline void Gff4::FlatRef::SetFloatField(Gff4::Field *field, const float *v)
 {
     if (field)
     {
@@ -97,7 +97,7 @@ __declspec(noinline) inline void Gff4::FlatRef::SetFloatField(void *field, const
 
 // The original unit sees this body (noinline, still called out of line); it
 // changes how the callers' stack slots are shared.
-__declspec(noinline) inline void Gff4::FlatRef::SetByteField(void *field, const unsigned char *value)
+__declspec(noinline) inline void Gff4::FlatRef::SetByteField(Gff4::Field *field, const unsigned char *value)
 {
     if (field)
         *(unsigned char *)GetFieldPtr(field) = *value;
@@ -124,7 +124,7 @@ static __forceinline ECBase::ECString &GetAttr_g7(XML_Document_Node *n, const EC
     return n->GetAttribute(name, const_cast<ECBase::ECString &>(def));
 }
 
-static __forceinline void *GetField_59DE20(Gff4::FlatRef *out, unsigned int id)
+static __forceinline Gff4::Field *GetField_59DE20(Gff4::FlatRef *out, unsigned int id)
 {
     Gff4::TemplateView view;
     return out->GetTemplateView(&view)->FindFieldById(id);
@@ -152,7 +152,7 @@ static __forceinline void SetByte_59DE20(Gff4::FlatRef *out, unsigned int id, co
 
 static __forceinline void SetVector_59DE20(Gff4::FlatRef *out, unsigned int id, const Math::Vector4f &v)
 {
-    out->SetVector4Field(static_cast<Gff4::FieldRef *>(GetField_59DE20(out, id)), &v.x);
+    out->SetVector4Field((Gff4::FieldRef *)GetField_59DE20(out, id), &v.x);
 }
 
 static __forceinline void SetFloatFieldByValue_599300(Gff4::FlatRef *ref, unsigned int id, float value)
@@ -680,24 +680,20 @@ int __stdcall GraphicsStructures::ParseNodeType(const ECBase::ECString &nodeName
     return name->EqualsNoCase(L"NodeEmitterTarget") ? 30 : 0;
 }
 
-struct FlatRefLocal
-{
-    int v[4];
-};
 
 // From src/Resources/0x00597A20_Gff4_FlatRef_SetStructRefFieldById.cpp
 // FUNCTION: 0x00597A20
 void Gff4::FlatRef::SetStructRefFieldById(unsigned int fieldId, void *structRef)
 {
-    FlatRefLocal local;
+    TemplateView local;
     SetStructRefField(
-        reinterpret_cast<FieldRef *>(static_cast<TemplateView *>(GetTemplateView(&local))->FindFieldById(fieldId)),
+        reinterpret_cast<FieldRef *>(GetTemplateView(&local)->FindFieldById(fieldId)),
         static_cast<FlatRef *>(structRef));
 }
 
 // From src/Resources/0x00597A60_Gff4_FlatRef_SetDword4Field.cpp
 // FUNCTION: 0x00597A60
-void Gff4::FlatRef::SetDword4Field(void *field, const unsigned int *v)
+void Gff4::FlatRef::SetDword4Field(Gff4::Field *field, const unsigned int *v)
 {
     if (field)
     {
@@ -726,7 +722,7 @@ void Gff4::FlatRef::SetFloat16Field(unsigned int fieldId, float *matrix)
 
 // From src/Resources/0x00597AD0_Gff4_FlatRef_SetFloat4Field.cpp
 // FUNCTION: 0x00597AD0
-void Gff4::FlatRef::SetFloat4Field(void *field, const float *src)
+void Gff4::FlatRef::SetFloat4Field(Gff4::Field *field, const float *src)
 {
     if (field)
     {
@@ -803,7 +799,7 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLAgeMap(XML_Document_Node *xm
     Gff4::FlatRef *flat = flatRef;
     // One full expression, as the original: the literal's temporary string lives
     // until SetDwordField has returned.
-    flat->SetDwordField(((Gff4::TemplateView *)flat->GetTemplateView(&tmp))->FindFieldById(0x1797),
+    flat->SetDwordField(flat->GetTemplateView(&tmp)->FindFieldById(0x1797),
                         (unsigned int *)&(xmlNode = (XML_Document_Node *)((ECBase::ECString *)&xmlNode->GetAttribute(
                                                                               L"Count", g_emptyString))
                                                         ->WideToLong()));
@@ -2089,7 +2085,7 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLNodeWeapontrail(XML_Document
             bool b;
         } value;
         out->SetByteField(
-            ((Gff4::TemplateView *)out->GetTemplateView(&tv))->FindFieldById(0x18c4),
+            out->GetTemplateView(&tv)->FindFieldById(0x18c4),
             (const unsigned char *)&(
                 value.b = node->GetAttribute(L"UseVariationTint", g_emptyString).WideToLongSigned() != 0));
     }

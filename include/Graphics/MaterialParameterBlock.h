@@ -30,7 +30,7 @@ class MaterialParameterBlock
 
     // inline in MaterialObjectInstance::PreparePassBlock 0x004F42B2: the
     // ECDynArray constructor, +0x10 = -1, +0x14 = 0
-    __forceinline MaterialParameterBlock() : ranges(0)
+    MaterialParameterBlock() : ranges(0)
     {
         parameterOffset = -1;
         owner = 0;

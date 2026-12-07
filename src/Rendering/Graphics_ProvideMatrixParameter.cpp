@@ -18,6 +18,7 @@
 #include "Math/Matrix4x4f.h"
 #include "Math/Float4.h"
 #include "Renderer/RenderContext.h"
+#include "Graphics/MaterialObjectInstance.h"
 #include "Renderer/FBFloat32Resource.h"
 #include "Graphics.h"
 #include "Graphics/IAnimatable.h"
@@ -463,9 +464,7 @@ bool __cdecl Graphics::ProvideBufferParameter(int usage, bool flag, Renderer::Re
         Renderer::LightState *pLVar2 =
             (Renderer::LightState *)(renderContext->currentNode)
                 ->GetLightState();
-        Renderer::ShaderControlBooleans *sb =
-            (Renderer::ShaderControlBooleans *)(renderContext->currentNode)
-                ->GetMaterialInstance();
+        Graphics::MaterialObjectInstance *sb = renderContext->currentNode->GetMaterialInstance();
         if (pLVar2 != 0)
         {
             pLVar2->SetShaderControlBooleans(sb, flag);
@@ -475,7 +474,7 @@ bool __cdecl Graphics::ProvideBufferParameter(int usage, bool flag, Renderer::Re
         GraphicsStructures::Object *object = static_cast<GraphicsStructures::Object *>(owner);
         sb->SetBoolean(4, flag, object->hasAppliedRemoteMaterial);
         sb->SetBoolean(5, flag, *reinterpret_cast<bool *>(&g_depthPassColorWrite));
-        sb->GetData(outData, outSize);
+        sb->GetShaderControlData(outData, outSize);
         return true;
     }
     }
@@ -532,7 +531,7 @@ fail:
 // The element, or s_default past the end: out of line in the exe for this
 // element type, with Graphics' code.
 // FUNCTION: 0x004F8DC0
-template <> __declspec(noinline) void *ECBase::ECDynArray<Graphics::IAnimatableNode *>::At(unsigned int n)
+template <> __declspec(noinline) Graphics::IAnimatableNode **ECBase::ECDynArray<Graphics::IAnimatableNode *>::At(unsigned int n)
 {
     if (n < this->size())
         return &std::vector<Graphics::IAnimatableNode *>::operator[](n);
@@ -578,7 +577,7 @@ bool __cdecl Graphics::ProvideVector4Parameter(int usageId, Renderer::RenderCont
         volatile int savedIndex = uVar3;
         if (valid)
         {
-            Graphics::IAnimatableNode **piVar4 = (Graphics::IAnimatableNode **)h->boneNodes.At(uVar3);
+            Graphics::IAnimatableNode **piVar4 = h->boneNodes.At(uVar3);
             if (*piVar4 != 0)
             {
                 (*piVar4)->GetWorldTranslation(&v.x);

@@ -6,7 +6,7 @@ class ECString;
 namespace Gff4
 {
 class StructReader;
-class ImageView;
+class TemplateView;
 class ListReader
 {
   public:
@@ -19,7 +19,7 @@ class ListReader
     }
     unsigned int GetCount();
     StructReader GetStructReader(unsigned int index);
-    ImageView *GetElementTemplateView(void *out);
+    TemplateView *GetElementTemplateView(TemplateView *out);
     StructReader GetStructElement(unsigned int index);
     int IsValid();
     ECBase::ECString GetElement(unsigned int index);

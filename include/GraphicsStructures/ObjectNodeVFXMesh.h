@@ -21,9 +21,8 @@ class ObjectNodeVFXMesh : public GraphicsStructures::ObjectNodeMesh
     {
         memcpy(&vfxColor, color, sizeof(vfxColor));
     }
-    virtual void Render(void *context); // 0x0055AA90
-    virtual void RenderPasses(void *context, void *pass,
-                              void *index); // 0x0055AAD0
+    virtual void Render(Renderer::RenderContext *context); // 0x0055AA90
+    virtual void RenderPasses(Renderer::RenderContext *context, Graphics::MaterialPass *pass, unsigned int index); // 0x0055AAD0
     // virtual ~ObjectNodeVFXMesh();  // override slot 34 of the table at +384,
     // 0x0055B4F0 (not declared: secondary table) virtual ~ObjectNodeVFXMesh(); //
     // override slot 0 of the table at +428, 0x0055B510 (not declared: secondary

@@ -36,6 +36,7 @@ namespace Gff4
 {
 class Template;
 class BlockRef;
+class RootedFile;
 } // namespace Gff4
 namespace Math
 {
@@ -115,8 +116,8 @@ class CCPlaceable : public CCObject, public ItemPossessor
     virtual void *FindItemByTag(void *tag);      // 0x0074CFA0
     virtual unsigned int GetOwnerId();           // shared body 0x007EBCF0
     virtual ItemLocation *GetItemLocation();     // 0x007510D0
-    virtual void OnItemAdded(void *item);        // 0x0074BE00
-    virtual void OnItemRemoved(void *item);      // 0x0074FC60
+    virtual void OnItemAdded(CCItem *item);        // 0x0074BE00
+    virtual void OnItemRemoved(CCItem *item);      // 0x0074FC60
     virtual void SetPlotDestination(bool value); // 0x0069F1E0
     virtual void SetPlotGiver(bool flag);        // 0x0074E6A0
     virtual CCPlaceable *AsPlaceable()           // CGameObject slot 9: Stub::ReturnThis 0x0079AF30
@@ -130,7 +131,7 @@ class CCPlaceable : public CCObject, public ItemPossessor
 
     static Messages::ClassInfo s_classInfo;
     static Messages::ClassInfo *StaticClassInfo();         // 0x0074BEA0
-    static unsigned int BuildSaveTemplate(void *registry); // 0x00751C30
+    static unsigned int BuildSaveTemplate(Gff4::RootedFile *registry); // 0x00751C30
     static void OnModelReadyCallback(unsigned int objectId,
                                      int failed);              // 0x007520E0
     int BlocksSight();                                         // 0x0067A670

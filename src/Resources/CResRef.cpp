@@ -62,7 +62,7 @@ int CResRef::Equals(const CResRef *other)
 CResRef CResRef::CopyLowered(const CResRef &src)
 {
     char *p = name;
-    int off = (const char *)&src - (const char *)this;
+    int off = src.name - name;
     int n = 0x20;
     do
     {
@@ -188,7 +188,7 @@ int CResRef::EqualsWString(void *wstring)
     ECBase::PoolCharString narrow = str->ToNarrow();
     unsigned len = (unsigned)str->size();
     unsigned n = (len + 1 > 0x20) ? 0x20 : len + 1;
-    int r = memcmp(narrow.c_str(), (const unsigned char *)name, n);
+    int r = memcmp(narrow.c_str(), name, n);
     return r == 0;
 }
 

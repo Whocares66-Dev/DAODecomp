@@ -20,11 +20,11 @@ class Input::DeviceStates : public ECBase::ECList<ECInput::Event>
   public:
     DeviceStates();                          // 0x0087DD00
     ~DeviceStates();                         // 0x0087DB00
-    static DeviceStates *Get();             // 0x00402C30
+    static DeviceStates *Get();              // 0x00402C30
     ECInput::IRawInput *GetRawInputDevice(); // 0x004145A0
     // the raw input device's index, reserved once under one guard (0x00C1D270):
     // GetRawInputDevice 0x004145A0 and AddRawInputDevice 0x0087DC50 inline it
-    __forceinline unsigned &GetRawInputDevice(int)
+    inline unsigned &GetRawInputDevice(int)
     {
         static int s_guard = 0;
         if (!(s_guard & 1))
@@ -35,7 +35,7 @@ class Input::DeviceStates : public ECBase::ECList<ECInput::Event>
         return s_rawInputDeviceIndex;
     }
     void Poll(void *sink);                              // 0x0087D9E0
-    void GetInputState(unsigned int *word, void *out);  // 0x0087DA50
+    void GetInputState(InputWord *word, Input::StateAnswer *out);  // 0x0087DA50
     void AddRawInputDevice();                           // 0x0087DC50
     static int s_nextDeviceIndex;                       // 0x00C1D260
     static unsigned s_rawInputDeviceIndex;              // 0x00C1D26C

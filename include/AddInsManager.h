@@ -64,7 +64,6 @@ class AddInsManager : public ECBase::ECDynArray<AddInRecord>
     AddInRecord *Find(const ECBase::ECString &key);      // 0x005EF3A0
     void FindAddInFolder(const ECBase::ECString &name, bool *a, bool *b,
                          bool *c); // 0x005F0A90
-    void LoadAddInsXml(bool flag); // 0x00402CE0
     bool SetModuleTalkTable(const ECBase::ECString *name, int a,
                             bool b);                         // 0x005ED030
     bool IsModuleAddInEnabled(const ECBase::ECString &name); // 0x005EF0B0
@@ -84,7 +83,7 @@ class AddInsManager : public ECBase::ECDynArray<AddInRecord>
     void WriteAddInsXmlIfDirty();                              // 0x005FA730
     bool IsComplete();                                         // 0x005EE150
     bool AddParsedEntry();                                     // 0x005FA590
-    bool CreateDefaultAddInsXml(); // 0x005F16C0 (the one caller, LoadAddInsXml 0x00402CE0, passes ecx)
+    bool CreateDefaultAddInsXml(); // 0x005F16C0 (the one caller, EclipseGame::LoadAddInsXml 0x00402CE0)
 
     ECBase::ECDynArray<AddInRecord> records10;   // +0x10
     ECBase::ECDynArray<AddInXmlEntry> entries20; // +0x20

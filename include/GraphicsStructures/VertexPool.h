@@ -5,6 +5,12 @@ namespace Multithreading
 {
 }
 
+namespace Graphics
+{
+class VertexRenderStream;
+class IndexRenderStream;
+} // namespace Graphics
+
 namespace GraphicsStructures
 {
 class VertexPool
@@ -17,8 +23,8 @@ class VertexPool
     virtual bool Unlock() = 0;
     VertexPool();
     Multithreading::Mutex mutex; // +0x4
-    unsigned int vertexBuffer;   // +0x24 the vertex buffer (the device's handle)
-    unsigned int indexBuffer;    // +0x28 the index buffer (the device's handle)
+    Graphics::VertexRenderStream *vertexBuffer; // +0x24 the vertex buffer
+    Graphics::IndexRenderStream *indexBuffer;   // +0x28 the index buffer
     unsigned int vertexStride;   // +0x2C the vertex stride
     void *lockedVertices;        // +0x30 the locked vertices, or 0
 };

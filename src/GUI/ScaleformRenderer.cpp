@@ -9,6 +9,8 @@
 #include "Graphics/MaterialShaderManager.h"
 #include "Graphics/MaterialVertexShader.h"
 #include "Graphics/MaterialPixelShader.h"
+#include "D3DDriver/D3DPixelShader.h"
+#include "D3DDriver/D3DVertexShader.h"
 #include "Graphics/TextureInternal.h"
 #include "D3DDriver/D3DViewport.h"
 
@@ -304,7 +306,7 @@ void Renderer::ScaleformRenderer::ApplyFillTexture(const FillTexture *fill, int 
 
     driver->SetTexture(native, stage);
     int pixelIndex = currentPixelShader;
-    int atlasParameter = stage == 0 ? vertexShaders[pixelIndex].texture0 : vertexShaders[pixelIndex].texture1;
+    D3DDriver::ShaderParameter *atlasParameter = stage == 0 ? vertexShaders[pixelIndex].texture0 : vertexShaders[pixelIndex].texture1;
     if (atlasParameter)
     {
         float bounds[4];
@@ -335,7 +337,8 @@ void Renderer::ScaleformRenderer::ApplyFillTexture(const FillTexture *fill, int 
 
     SetTexgenRow(row, fill->TextureMatrix.M_[0], invWidth);
     shaderDriver->SetShaderParameterData(shaderSlotsB[shaderIndex].shader,
-                                         static_cast<const volatile int &>(shaderSlotsB[shaderIndex].texgenX[stage]),
+                                         static_cast<D3DDriver::ShaderParameter *const volatile &>(
+                                             shaderSlotsB[shaderIndex].texgenX[stage]),
                                          row, sizeof(row));
 
     row[0] = invHeight * fill->TextureMatrix.M_[1][0];
@@ -361,12 +364,12 @@ void Renderer::ScaleformRenderer::ApplyCxform(const Cxform *cx)
     b[2] = cx->M_[2][1] / 255.0;
     b[3] = cx->M_[3][1] / 255.0;
 
-    int *row = (int *)this + currentPixelShader * 7;
-    dev->SetShaderParameterVector((void *)row[18], row[19], a);
+    dev->SetShaderParameterVector(vertexShaders[currentPixelShader].shader,
+                                  vertexShaders[currentPixelShader].primaryParam, a);
 
     dev = driver;
-    row = (int *)this + currentPixelShader * 7;
-    dev->SetShaderParameterVector((void *)row[18], row[20], b);
+    dev->SetShaderParameterVector(vertexShaders[currentPixelShader].shader,
+                                  vertexShaders[currentPixelShader].colorAddParam, b);
 }
 
 // FUNCTION: 0x00A202B0
@@ -667,7 +670,7 @@ void Renderer::ScaleformRenderer::DrawBitmaps(BitmapDesc *bitmaps, int listSize,
         ApplyCxform(&cxform);
         driver->SetTexture(tex->d3dTexture, 0);
         int idx = currentPixelShader;
-        int v = ((int *)this)[idx * 7 + 21];
+        D3DDriver::ShaderParameter *v = vertexShaders[idx].texture0;
         if (v != 0)
         {
             float r[4];
@@ -675,7 +678,7 @@ void Renderer::ScaleformRenderer::DrawBitmaps(BitmapDesc *bitmaps, int listSize,
             r[1] = tex->uvTop;
             r[2] = tex->uvRight;
             r[3] = tex->uvBottom;
-            driver->SetShaderParameterData((void *)((int *)this)[idx * 7 + 18], v, r, 0x10);
+            driver->SetShaderParameterData(vertexShaders[idx].shader, v, r, 0x10);
         }
         driver->SetSamplerState(0, 0, 2);
         driver->SetSamplerState(0, 1, 2);
