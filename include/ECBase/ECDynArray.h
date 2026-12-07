@@ -30,6 +30,9 @@ template <class T> class ECDynArray : public std::vector<T>
     void ClearStorage(bool releaseMemory);
     ~ECDynArray();
     static T s_default;
+    // 0x00634DB0 (<unsigned int>): __cdecl, the first argument unused, the array second; the address library
+    // names it ClearAndFree (Reset 0x004ACAC0 has the same shape for <int>).
+    static void __cdecl ClearAndFree(int unused, ECDynArray *self);
     // the vector's first and last words as engine code reads them (e.g.
     // GameModeCutscene::Update 0x00692C60 copies the start before adding the
     // index, which no vector member does): a derived class can read the protected

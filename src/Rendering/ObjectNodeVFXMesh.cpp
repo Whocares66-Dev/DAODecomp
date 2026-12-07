@@ -250,13 +250,13 @@ void *ObjectNodeVFXMesh::GetExportValue(int type, unsigned char *found)
 } // namespace GraphicsStructures
 // From src/Core/0x00559FF0_Math_Sphere_Sphere.cpp
 // FUNCTION: 0x00559FF0
-inline Math::Sphere::Sphere(const void *center, const float *radius) : center()
+inline Math::Sphere::Sphere(const void *center, const void *radius) : center()
 {
     const float *c = (const float *)center;
     centerX = c[0];
     centerY = c[1];
     centerZ = c[2];
-    this->radius = *radius;
+    this->radius = *(const float *)radius;
 }
 
 // FUNCTION: 0x0055A020 GraphicsStructures::IObjectNodeMesh::~IObjectNodeMesh

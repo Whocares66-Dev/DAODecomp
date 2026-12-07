@@ -5,7 +5,6 @@
 #include "Renderer/ADAttributeAffinity.h"
 #include "Graphics/IRenderableNode.h"
 #include "Renderer/SubmissionGroup.h"
-#include "Graphics/IRenderableNode.h"
 #include "IRoomLayout.h"
 
 // These dependencies are private to the group's implementation. Publishing

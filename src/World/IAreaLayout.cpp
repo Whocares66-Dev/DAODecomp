@@ -713,7 +713,6 @@ static inline float ReadFloatId(Gff4::StructReader &reader, unsigned int id)
     return reader.ReadFloatById(id, &value);
 }
 
-// NONMATCHING: 4 bytes differ; declaration-count tie listed in dev/decl-count-flaky.txt (two independent stack loads ebx/eax at +0x672/+0x676 swap)
 // FUNCTION: 0x005D1290
 bool IAreaLayout::Load(ECBase::ECString *name, int arg2)
 {

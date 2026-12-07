@@ -897,7 +897,7 @@ gridDone:
     }
 
     unsigned slot;
-    float *vertex = splatObject->vertexPool->AllocateSlot(&slot);
+    float *vertex = static_cast<float *>(splatObject->vertexPool->AllocateSlot(&slot));
 
     if (vertex)
     {
@@ -1088,10 +1088,10 @@ GraphicsStructures::EmitterSplatParameters::EmitterSplatParameters() : colourMul
 
 // From src/Rendering/0x00541BD0_GraphicsStructures_SplatObject_SplatObject.cpp
 // FUNCTION: 0x00541BD0
-GraphicsStructures::SplatObject::SplatObject(const ECBase::ECString *unused, unsigned int w, unsigned int h, unsigned int d, int *vec4)
+GraphicsStructures::SplatObject::SplatObject(const ECBase::ECString *unused, unsigned int w, unsigned int h, unsigned int d, void *vec4)
     : arr(0)
 {
-    const int *v = vec4;
+    const int *v = (const int *)vec4;
     colourMultiplier[0] = v[0];
     colourMultiplier[1] = v[1];
     colourMultiplier[2] = v[2];

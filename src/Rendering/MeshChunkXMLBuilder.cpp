@@ -296,13 +296,13 @@ float *__cdecl ConvertFloat16ToFloat32(float *out, unsigned short *in, unsigned 
 
 // The extra-stream arrays use the out-of-line vector cleanup in this unit.
 
-inline Math::Sphere::Sphere(const void *point, const float *r) : center()
+inline Math::Sphere::Sphere(const void *point, const void *r) : center()
 {
     const float *xyz = static_cast<const float *>(point);
     center.x = xyz[0];
     center.y = xyz[1];
     center.z = xyz[2];
-    radius = *r;
+    radius = *static_cast<const float *>(r);
 }
 
 typedef std::vector<GraphicsStructures::StreamDataXMLBuilder *>::iterator StreamIterator;

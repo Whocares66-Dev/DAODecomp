@@ -648,11 +648,11 @@ float *GraphicsStructures::ObjectNodeCloth::GetWorldMatrix()
 GraphicsStructures::ObjectNodeCloth::ObjectNodeCloth(void *owner, void *blueprint)
     : ObjectNode(static_cast<Object *>(owner), static_cast<ObjectNodeBlueprint *>(blueprint)), blueprintFlag(false),
       physicsCloth(0), restMesh(0), tearable(false), uvRanges(0), vertexDeclaration(0),
-      simulationWorldMatrix(reinterpret_cast<const float *>(Math::Matrix4x4f::GetIdentity())), vertexStride(0),
+      simulationWorldMatrix(Math::Matrix4x4f::GetIdentity()->m), vertexStride(0),
       simulationResultsPending(false), hasUploadedSimulationResults(false), simulateGate(true), simulationEnabled(true),
       simulationTransformChanged(false), workingVertices(0), restVertexCount(0), vertexBuffer(0), indexBuffer(0),
       windEnabled(false), windSpace(1),
-      windWorldMatrix(reinterpret_cast<const float *>(Math::Matrix4x4f::GetIdentity())), unk5B0(false),
+      windWorldMatrix(Math::Matrix4x4f::GetIdentity()->m), unk5B0(false),
       beyondUpdateDistance(false), windDeltaTime(0.0f)
 {
     if (EclipseGame::Get() != 0)

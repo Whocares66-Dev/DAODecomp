@@ -2015,7 +2015,7 @@ void CCObject::QueueEffectAnimation(CGameEffect *effect)
 
 // From src/Game/0x00697830_CCObject_CreateVisual.cpp
 // FUNCTION: 0x00697830
-int CCObject::CreateVisual(VisualEffectParams *a0, int a1, int a2, int a3, int a4)
+int CCObject::CreateVisual(VisualEffectParams *a0, int a1, int a2, Math::Vector4f *a3, Math::Vector4f *a4)
 {
     int result = a1;
     CCArea *area = GetArea();

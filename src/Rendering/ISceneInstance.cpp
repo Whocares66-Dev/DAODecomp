@@ -140,7 +140,7 @@ namespace Renderer
 {
 namespace ShadowMaps
 {
-char *__cdecl GetCurrentPartition();
+void *__cdecl GetCurrentPartition();
 
 struct ShaderBuffer;
 
@@ -996,13 +996,13 @@ static __declspec(align(16)) Color4 s_savedFogColor = {1.0f, 1.0f, 1.0f, 1.0f};
 // FUNCTION: 0x00538FA0
 void Graphics::ISceneInstance::UpdateSky()
 {
-    EC::ChunkManager *owner = layout;
+    void *owner = layout;
     if (owner)
     {
         AtmosphereConstants *sky = (AtmosphereConstants *)((char *)owner + 0x120);
         Renderer::ICameraInternal *camera = (Renderer::ICameraInternal *)Renderer::ResolveCamera(GetCamera());
         ((AtmosphereSky *)sky)
-            ->Recompute(owner, camera->GetFloat13C(), g_preethamAirRefractiveIndex, 2.545e+25f,
+            ->Recompute((EC::ChunkManager *)owner, camera->GetFloat13C(), g_preethamAirRefractiveIndex, 2.545e+25f,
                         0.0035f);
         *atmosphere = *sky;
     }
@@ -1019,7 +1019,7 @@ void Graphics::ISceneInstance::UpdateSky()
         SetColor(&fogSky->m00, *(const Color4 *)&g_fogOverrideColor);
         (volatile int &)fogSky->dirty = 1;
         ((AtmosphereSky *)atmosphere)
-            ->Recompute(owner, 0.0f, g_preethamAirRefractiveIndex, 2.545e+25f, 0.0035f);
+            ->Recompute((EC::ChunkManager *)owner, 0.0f, g_preethamAirRefractiveIndex, 2.545e+25f, 0.0035f);
     }
     if (s_skyHold == 1)
     {
@@ -1102,7 +1102,7 @@ void Graphics::ISceneInstance::UpdateSky()
             atmosphere->dirty = 1;
         }
         ((AtmosphereSky *)atmosphere)
-            ->Recompute(owner, 0.0f, g_preethamAirRefractiveIndex, 2.545e+25f, 0.0035f);
+            ->Recompute((EC::ChunkManager *)owner, 0.0f, g_preethamAirRefractiveIndex, 2.545e+25f, 0.0035f);
     }
     Math::Vector4f *fog = (Math::Vector4f *)fogParameters.GetData();
     Math::Vector4f *sky = (Math::Vector4f *)skyParameters.GetData();
@@ -1428,7 +1428,7 @@ Graphics::ISceneInstance *__cdecl Graphics::ISceneInstance::Create(bool deferrin
 }
 
 // FUNCTION: 0x0053A510
-void Graphics::ISceneInstance::PlaceModelObject(IBaseObject *object, void *parent, EC::ModelPlacement *placement)
+void Graphics::ISceneInstance::PlaceModelObject(IBaseObject *object, IRoomLayout *parent, EC::ModelPlacement *placement)
 {
     float *p = (float *)parent;
     Math::Vector4f pos;

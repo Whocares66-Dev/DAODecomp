@@ -70,7 +70,7 @@ class CollisionOutputParameter
         soundMaterial = src.soundMaterial;
         physicsActor = src.physicsActor;
     }
-    CollisionOutputParameter(void *src);
+    CollisionOutputParameter(CollisionOutputParameter *src);
     __forceinline CollisionOutputParameter(ZeroInitTag)
     {
         pointX = 0.0f;

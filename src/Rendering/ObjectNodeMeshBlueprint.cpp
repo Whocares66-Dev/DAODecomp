@@ -31,10 +31,6 @@ namespace ECFileAccess { class ImageTextInfo; }
 namespace GraphicsStructures { class ObjectNode; }
 namespace GraphicsStructures { class ObjectNodeBlueprint; }
 
-template <> __forceinline ECBase::ECDynArray<void *>::~ECDynArray()
-{
-}
-
 namespace GraphicsStructures
 {
 
