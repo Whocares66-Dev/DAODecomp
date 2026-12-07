@@ -47,37 +47,34 @@ void Money::Subtract(int amount)
 
 // From src/Game/0x007CA060_Money_Save.cpp
 // FUNCTION: 0x007CA060
-void Money::Save(void *blockRef)
+void Money::Save(Gff4::BlockRef *blockRef)
 {
-    if (*(int *)blockRef != 0)
+    if (blockRef->block != 0)
     {
-        Gff4::BlockRef *obj = (Gff4::BlockRef *)blockRef;
-        blockRef = (void *)((SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                                  SmartData::ObserverNotification> *)((char *)this + 0x90))
-                       ->Get();
-        obj->SetInt32(0x3f54, &blockRef);
+        int value = total.Get();
+        blockRef->SetInt32(0x3f54, &value);
     }
 }
 
 // From src/Game/0x007CA090_Money_SaveEmpty.cpp
 // FUNCTION: 0x007CA090
-void Money::SaveEmpty(void *blockRef)
+void Money::SaveEmpty(Gff4::BlockRef *blockRef)
 {
-    if (*(int *)blockRef != 0)
+    if (blockRef->block != 0)
     {
         int value = 0;
-        ((Gff4::BlockRef *)blockRef)->SetInt32(0x3f54, &value);
+        blockRef->SetInt32(0x3f54, &value);
     }
 }
 
 // From src/Game/0x007CA0C0_Money_Load.cpp
 // FUNCTION: 0x007CA0C0
-void Money::Load(void *blockRef)
+void Money::Load(Gff4::BlockRef *blockRef)
 {
-    if (*(int *)blockRef != 0)
+    if (blockRef->block != 0)
     {
         int v = total.Get();
-        total.Set((int)((Gff4::BlockRef *)blockRef)->GetRawDword(0x3f54, (unsigned int *)&v));
+        total.Set((int)blockRef->GetRawDword(0x3f54, (unsigned int *)&v));
         UpdateDenominations();
     }
 }
@@ -113,9 +110,8 @@ Money::Money(int arg1) : gold(0), silver(0), copper(0), total(0)
 
 // From src/Game/0x007CA4B0_Money_SaveSchema.cpp
 // FUNCTION: 0x007CA4B0
-void Money::SaveSchema(void *saveTemplate, void *registry)
+void Money::SaveSchema(Gff4::Template *t, Gff4::RootedFile *registry)
 {
     (void)registry;
-    Gff4::Template *t = static_cast<Gff4::Template *>(saveTemplate);
     t->AddField(0x3f54, 5);
 }

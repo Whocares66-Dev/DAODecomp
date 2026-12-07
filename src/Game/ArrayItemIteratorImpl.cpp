@@ -82,7 +82,7 @@ bool ArrayItemIteratorImpl::IsValid()
 
 // From src/Game/0x007642F0_MapItemIteratorImpl_MapItemIteratorImpl.cpp
 // FUNCTION: 0x007642F0
-MapItemIteratorImpl::MapItemIteratorImpl(void *pmap) : map((ItemMap *)pmap)
+MapItemIteratorImpl::MapItemIteratorImpl(ItemMap *pmap) : map(pmap)
 {
     ItemMap *m = *(ItemMap *volatile *)&map;
     if (m->empty())
@@ -140,8 +140,7 @@ ArrayItemIteratorImpl::~ArrayItemIteratorImpl()
 }
 
 // FUNCTION: 0x007644A0
-ArrayItemIteratorImpl::ArrayItemIteratorImpl(void *itemArray)
-    : items(*static_cast<ECBase::ECDynArray<CCItem *> *>(itemArray))
+ArrayItemIteratorImpl::ArrayItemIteratorImpl(ECBase::ECDynArray<CCItem *> *itemArray) : items(*itemArray)
 {
     index = 0;
 }

@@ -356,7 +356,7 @@ ItemMove Inventory::RemoveByTag(const ECBase::ECString &tag, int count)
 // FUNCTION: 0x00740530
 ItemIteratorImpl *Inventory::CreateIterator()
 {
-    ECBase::ECDynArray<void *> items(0);
+    ECBase::ECDynArray<CCItem *> items(0);
     backpack.Get()->AppendItemsTo(&items);
     plotItems.Get()->AppendItemsTo(&items);
     return new ListItemIteratorImpl(&items);

@@ -6,12 +6,19 @@
 #include "DirtyFlaggable.h"
 #include <stddef.h>
 
+namespace Gff4
+{
+class BlockRef;
+class Template;
+class RootedFile;
+} // namespace Gff4
+
 class Money : public SmartData::SmartObject, public DirtyFlaggable
 {
   public:
-    virtual void Save(void *blockRef);      // new slot 5, 0x007CA060
-    virtual void SaveEmpty(void *blockRef); // new slot 6, 0x007CA090
-    virtual void Load(void *blockRef);      // new slot 7, 0x007CA0C0
+    virtual void Save(Gff4::BlockRef *blockRef);      // new slot 5, 0x007CA060
+    virtual void SaveEmpty(Gff4::BlockRef *blockRef); // new slot 6, 0x007CA090
+    virtual void Load(Gff4::BlockRef *blockRef);      // new slot 7, 0x007CA0C0
     virtual ~Money();                       // override slot 4, 0x007CA220
     // virtual ~Money();  // override slot 2 of the table at +8, 0x007CA1E0 (not
     // declared: secondary table) virtual ~Money();  // override slot 1 of the
@@ -21,7 +28,7 @@ class Money : public SmartData::SmartObject, public DirtyFlaggable
     // 0x007CA1F0 (not declared: secondary table)
     void Add(int amount);                                       // 0x007C9FE0
     Money(int arg1);                                            // 0x007CA240
-    static void SaveSchema(void *saveTemplate, void *registry); // 0x007CA4B0
+    static void SaveSchema(Gff4::Template *saveTemplate, Gff4::RootedFile *registry); // 0x007CA4B0
     void Subtract(int amount);                                  // 0x007CA020
     void UpdateDenominations();                                 // 0x007C9F50
 

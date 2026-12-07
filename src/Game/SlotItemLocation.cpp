@@ -41,7 +41,7 @@ template <> void Map<unsigned int, CCItem *>::DeleteValues()
 
 // From src/Game/0x007F4DA0_SlotItemIteratorImpl_SlotItemIteratorImpl.cpp
 // FUNCTION: 0x007F4DA0
-SlotItemIteratorImpl::SlotItemIteratorImpl(void *map) : MapItemIteratorImpl(map)
+SlotItemIteratorImpl::SlotItemIteratorImpl(ItemMap *map) : MapItemIteratorImpl(map)
 {
 }
 
@@ -54,7 +54,7 @@ bool SlotItemLocation::SameKey(const ItemLocationKey &current, const ItemLocatio
 // FUNCTION: 0x007F4DE0
 ItemIteratorImpl *SlotItemLocation::CreateIterator()
 {
-    return new SlotItemIteratorImpl(&slots);
+    return new SlotItemIteratorImpl(&slots.entries);
 }
 
 // From src/Game/0x007F4E70_SlotItemIteratorImpl_CurrentLocation.cpp
