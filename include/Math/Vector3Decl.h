@@ -81,7 +81,7 @@ struct Vector3
     void *FromHomogeneous(float *v);                          // 0x004CB4D0
     void *FromVector4Homogeneous(void *v);                   // 0x004D45A0
     static void *DivideScalar(void *out, void *v, float s);  // 0x004D47E0
-    static float *Scale3(float *out, const float *v, float s); // 0x008D8B00
+    static void *Scale3(void *out, const float *v, float s); // 0x008D8B00
     // The same, return-by-value ABI, its result a 16-aligned vector read with movaps
     // (CCCreature::UpdateTerrainTilt 0x006A7520: the result temporaries share the
     // slots of dead locals, which an explicit out cannot reproduce)

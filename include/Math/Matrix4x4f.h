@@ -34,7 +34,7 @@ class Matrix4x4f
                  float *in); // 0x004662D0: __thiscall ret 8, this unused
                              // (UpdateUmbraCamera loads ecx before the call)
     Matrix4x4f &operator=(const float *src);
-    static Math::Matrix4x4f *GetZero(void);
+    static void *GetZero(void);
     float *ToQuaternion(float *out,
                         float scale); // returns out (ICameraInternal::GetOrientation
                                       // tail-returns eax)
