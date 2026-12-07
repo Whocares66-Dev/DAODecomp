@@ -27,7 +27,7 @@ class GFxValueDataStream : public Messages::DataStream
     virtual void ReadUInt8(void *out);  // override slot 12, matched, 0x00527110
     virtual void ReadBool(void *out);   // override slot 13, matched, 0x005270F0
     void SetValues(void *values, unsigned int count);
-    virtual void ReadLine(void *out); // override slot 14; folded with ReadString in the exe
+    virtual void ReadLine(ECBase::ECString *out); // override slot 14; folded with ReadString in the exe
     GFxValueDataStream();
     struct Entry
     {

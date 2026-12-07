@@ -1,4 +1,5 @@
 #pragma once
+namespace ECBase { class ECString; }
 
 namespace Messages
 {
@@ -27,6 +28,6 @@ class DataStream
     virtual void ReadInt16(void *out) = 0;
     virtual void ReadUInt8(void *out) = 0;
     virtual void ReadBool(void *out) = 0;
-    virtual void ReadLine(void *out) = 0;
+    virtual void ReadLine(ECBase::ECString *out) = 0;
 };
 } // namespace Messages

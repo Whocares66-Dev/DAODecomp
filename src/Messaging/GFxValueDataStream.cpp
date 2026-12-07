@@ -148,12 +148,12 @@ void Messages::GFxValueDataStream::ReadInt2(void *)
 }
 
 // the exe folds this body with ReadString (0x005270A0)
-void Messages::GFxValueDataStream::ReadLine(void *out)
+void Messages::GFxValueDataStream::ReadLine(ECBase::ECString *out)
 {
     unsigned int i = this->index;
     if (i < this->count)
     {
-        static_cast<ECBase::ECString *>(out)->Assign(this->entries[i].str);
+        out->Assign(this->entries[i].str);
         this->index = this->index + 1;
     }
 }

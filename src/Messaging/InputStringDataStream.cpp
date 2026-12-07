@@ -158,10 +158,10 @@ InputStringDataStream::InputStringDataStream() : InputStringDataStream_data(3)
 
 // From src/Messaging/0x004EACC0_Messages_InputStringDataStream_ReadLine.cpp
 // FUNCTION: 0x004EACC0
-void InputStringDataStream::ReadLine(void *out)
+void InputStringDataStream::ReadLine(ECBase::ECString *out)
 {
     wchar_t buf[256];
-    ECBase::ECString *dst = (ECBase::ECString *)out;
+    ECBase::ECString *dst = out;
     std::basic_istream<wchar_t, std::char_traits<wchar_t> > *s = &InputStringDataStream_data;
     s->getline(buf, 0x100, s->widen(10));
     dst->Assign(buf);

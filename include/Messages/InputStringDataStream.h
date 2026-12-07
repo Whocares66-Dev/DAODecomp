@@ -27,7 +27,7 @@ class InputStringDataStream : public Messages::DataStream
     virtual void ReadInt16(void *out);          // override slot 11, matched, 0x004EAC10
     virtual void ReadUInt8(void *out);          // override slot 12, matched, 0x004EA430
     virtual void ReadBool(void *out);           // override slot 13, matched, 0x004EAC00
-    virtual void ReadLine(void *out);           // override slot 14, matched, 0x004EACC0
+    virtual void ReadLine(ECBase::ECString *out);           // override slot 14, matched, 0x004EACC0
     void SetText(const ECBase::ECString &text); // 0x004EA4D0
     InputStringDataStream();
     std::wstringstream InputStringDataStream_data; // +0x4
