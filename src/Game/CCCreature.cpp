@@ -10414,26 +10414,7 @@ template __declspec(noinline) std::pair<CCCreature::SoundSetMap::iterator, bool>
 
 // FUNCTION: 0x006B3F80 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Set
 
-// Previous state kept: the generic ChunkPool<T>::Grow calls resize(n) with the default value argument for this
-// element type (an extra push 0), while the exe calls the one-argument resize.
-// FUNCTION: 0x006B3FC0
-template <> bool ChunkPool<ChunkRecord8>::Grow(unsigned int count)
-{
-    unsigned int n = count > 1 ? count : 1;
-    char *chunk = (char *)::operator new(n * sizeof(ChunkRecord8));
-    if (chunk == 0)
-    {
-        return false;
-    }
-    chunks.push_back((void *)chunk);
-    unsigned int used = records.size();
-    records.Resize(used + n);
-    for (unsigned int i = 0; i < n; ++i, chunk = (char *)chunk + sizeof(ChunkRecord8))
-    {
-        records[used + i] = (ChunkRecord8 *)chunk;
-    }
-    return true;
-}
+// FUNCTION: 0x006B3FC0 ChunkPool<ChunkRecord8>::Grow
 
 // FUNCTION: 0x006B4070
 void CCCreature::InitMembers()

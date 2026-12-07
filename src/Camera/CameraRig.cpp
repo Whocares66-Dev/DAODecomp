@@ -37,7 +37,6 @@ float __cdecl SineEaseLookup(float t);
 // These template members are called out of line in the executable.
 typedef Map<unsigned int, float>::Tree NearFadeEntries;
 
-template <> std::vector<void *>::size_type std::vector<void *>::size() const;
 template __declspec(noinline) void std::vector<CameraRigBehaviour *>::resize(size_type);
 
 extern const float g_defaultFieldOfView = 1.5707964f;

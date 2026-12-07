@@ -8,6 +8,37 @@
 #include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
 
+// Kept from the previous form: the generic ChunkPool<T>::Grow calls resize(n) with the default value argument
+// for this element type (an extra push 0), while the exe calls the one-argument resize. Declared before the
+// constructor below, which uses it.
+template <> inline __declspec(noinline) bool ChunkPool<ChunkRecord8>::Grow(unsigned int count)
+{
+    unsigned int n = count > 1 ? count : 1;
+    char *chunk = (char *)::operator new(n * sizeof(ChunkRecord8));
+    if (chunk == 0)
+    {
+        return false;
+    }
+    chunks.push_back((void *)chunk);
+    unsigned int used = records.size();
+    records.Resize(used + n);
+    for (unsigned int i = 0; i < n; ++i, chunk = (char *)chunk + sizeof(ChunkRecord8))
+    {
+        records[used + i] = (ChunkRecord8 *)chunk;
+    }
+    return true;
+}
+
+// The 8-byte pool constructor is inlined into LockedQueue's constructor (0x006B9CB0); the generic
+// constructor in ChunkPool.h stays out of line, as in every other unit.
+template <>
+__forceinline ChunkPool<ChunkRecord8>::ChunkPool(unsigned int count)
+    : chunks(0), records(0), usedCount(0), mutex(false, 0)
+{
+    if (count > 0)
+        Grow(count);
+}
+
 #include "Resources.h"
 #include "ECBase/ECHashParams.h"
 #include "SmartData/IndexedPointerMemberLookup.h"
