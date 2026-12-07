@@ -124,7 +124,7 @@ float __cdecl Math::ReciprocalNR(float x)
 // FUNCTION: 0x004CB4D0
 void *Vector3::FromHomogeneous(void *v)
 {
-    float *p = v;
+    float *p = static_cast<float *>(v);
     float inv;
     if (p[3] != 0.0f)
     {

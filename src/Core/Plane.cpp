@@ -136,7 +136,7 @@ void Plane::SetFromPointNormal(const Vector3 *point, const Vector3 *src)
 // FUNCTION: 0x004D44A0
 void Math::Plane::SetFromNormalDistance(const void *normal, float d, bool normalise)
 {
-    const float *src = normal;
+    const float *src = static_cast<const float *>(normal);
     Math::Vector4f n4;
     n4.x = src[0];
     n4.y = src[1];

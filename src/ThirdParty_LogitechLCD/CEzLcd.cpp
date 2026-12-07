@@ -57,7 +57,7 @@ typedef char StdOffset0_unk338[offsetof(StdLayoutClass0, unk338) == 0x338 ? 1 : 
 
 // From src/ThirdParty_LogitechLCD/0x00897440_CEzLcd_SetText.cpp
 // FUNCTION: 0x00897440
-int CEzLcd::SetText(int visible, wchar_t * flags)
+int CEzLcd::SetText(int visible, const wchar_t *flags)
 {
     if (page == 0)
         return 0x80004005;

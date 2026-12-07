@@ -10,7 +10,7 @@ namespace Multithreading { class Mutex; }
 Multithreading::ScopedLock::ScopedLock(void *mutex, bool lockNow)
 {
     unk0 = 0;
-    this->mutex = mutex;
+    this->mutex = static_cast<Multithreading::Mutex *>(mutex);
     if (lockNow == true)
     {
         if (this->mutex->Lock(-1) == true)
