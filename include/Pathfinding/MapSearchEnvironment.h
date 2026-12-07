@@ -15,8 +15,8 @@ class MapSearchEnvironment : public SearchEnvironment
     virtual void GetSuccessors(unsigned int node, void *outNodes);
     virtual float Cost(unsigned int from, unsigned int to, unsigned int goal);
     virtual bool IsDoorCell(unsigned int node);
-    bool field_0x8; // +0x08: disables the per-cell penalties in Cost
-    Grid *field_0xC;
+    bool ignoreCellPenalties; // +0x08: disables the per-cell penalties in Cost
+    Grid *grid;
     Pathfinder *pathfinder;
 };
 } // namespace Pathfinding

@@ -913,7 +913,7 @@ int Pathfinding::Pathfinder::RunLeg(Path *state, Path *path)
         return 5;
     }
     if (state->incompleteLegCount > 0)
-        env.field_0x8 = true;
+        env.ignoreCellPenalties = true;
     else if (path->wide)
         env.wide = true;
 
