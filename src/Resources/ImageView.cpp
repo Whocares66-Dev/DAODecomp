@@ -14,11 +14,6 @@
 
 namespace Gff4
 {
-struct StructBuf
-{
-    int a, b, c, d;
-};
-
 } // namespace Gff4
 
 // FUNCTION: 0x004D50E0
@@ -180,32 +175,32 @@ Gff4::StructReader Gff4::StructReader::GetStructField(Field *field)
 
 // From src/Resources/0x004D5360_Gff4_ImageView_GetRootStructReader.cpp
 // FUNCTION: 0x004D5360
-void *Gff4::ImageView::GetRootStructReader(void *out)
+Gff4::StructReader *Gff4::ImageView::GetRootStructReader(void *out)
 {
     unsigned int base = reinterpret_cast<unsigned int>(data);
     unsigned int len = size;
-    unsigned int *o = (unsigned int *)out;
     unsigned int end = *(unsigned int *)(base + 0x18) + base;
-    o[1] = len;
-    o[0] = base;
-    o[2] = 0;
-    o[3] = end;
+    StructReader *o = static_cast<StructReader *>(out);
+    o->imageSize = len;
+    o->image = (ImageHeader *)base;
+    o->typeIndex = 0;
+    o->dataPtr = (char *)end;
     if (end <= base + len)
     {
         if (end > base)
         {
-            return out;
+            return o;
         }
     }
-    o[0] = 0;
-    o[1] = 0;
-    o[3] = 0;
-    return out;
+    o->image = 0;
+    o->imageSize = 0;
+    o->dataPtr = 0;
+    return o;
 }
 
 // From src/Resources/0x004D53A0_Gff4_ImageView_GetTemplateView.cpp
 // FUNCTION: 0x004D53A0
-void *Gff4::ImageView::GetTemplateView(void *out, unsigned int index)
+Gff4::TemplateView *Gff4::ImageView::GetTemplateView(void *out, unsigned int index)
 {
     unsigned int base = reinterpret_cast<unsigned int>(data);
     unsigned int p = base + (index << 4) + 0x1c;
@@ -214,8 +209,9 @@ void *Gff4::ImageView::GetTemplateView(void *out, unsigned int index)
     {
         e = ((unsigned int *)p)[2] + base;
     }
-    ((TemplateView *)out)->Init(base, size, p, e);
-    return out;
+    TemplateView *view = static_cast<TemplateView *>(out);
+    view->Init(base, size, p, e);
+    return view;
 }
 
 // FUNCTION: 0x004D53E0
@@ -254,21 +250,21 @@ unsigned int *Gff4::GenericRef::GetStructReader(unsigned int *out)
 
 // From src/Resources/0x004D5440_Gff4_ListReader_GetElementTemplateView.cpp
 // FUNCTION: 0x004D5440
-Gff4::ImageView *Gff4::ListReader::GetElementTemplateView(void *out)
+Gff4::TemplateView *Gff4::ListReader::GetElementTemplateView(void *out)
 {
     Gff4::ImageView view;
     view.data = reinterpret_cast<void *>(imageAddress);
     view.size = imageSize;
     view.GetTemplateView(out, elementType);
-    return (Gff4::ImageView *)out;
+    return static_cast<TemplateView *>(out);
 }
 
 // From src/Resources/0x004D5470_Gff4_ListReader_GetStructElement.cpp
 // FUNCTION: 0x004D5470
 Gff4::StructReader Gff4::ListReader::GetStructElement(unsigned int index)
 {
-    StructBuf buf;
-    int size = ((TemplateView *)GetElementTemplateView(&buf))->GetStructSize();
+    TemplateView buf;
+    int size = GetElementTemplateView(&buf)->GetStructSize();
     return StructReader(imageSize, elementType, imageAddress, size * index + 4 + listAddress);
 }
 
@@ -281,7 +277,7 @@ Gff4::TemplateView *Gff4::StructReader::GetTemplateView(void *out)
         int lo, hi;
     } q;
     ((ImageView *)GetQword_0x0((unsigned int *)&q))->GetTemplateView(out, typeIndex);
-    return (TemplateView *)out;
+    return static_cast<TemplateView *>(out);
 }
 
 // From src/Resources/0x004D5500_Gff4_StructReader_HasField.cpp

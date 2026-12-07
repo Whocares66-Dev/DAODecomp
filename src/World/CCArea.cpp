@@ -1212,8 +1212,8 @@ __forceinline unsigned int Count(unsigned int *handle, CResGFF *self, void **byt
 {
     if (handle)
     {
-        int *field = (int *)self->GetStructField(handle, self->FindFieldIndex(handle, (char *)handle + 4));
-        if (field && *field == 15)
+        CResGFF::FieldEntry *field = self->GetStructField(handle, self->FindFieldIndex(handle, (char *)handle + 4));
+        if (field && field->type == 15)
         {
             unsigned int *p = (unsigned int *)self->GetListIndicesPtr(field, (int *)bytes);
             if (p && (unsigned int)*bytes >= 4)

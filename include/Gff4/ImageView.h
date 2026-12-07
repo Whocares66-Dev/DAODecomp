@@ -8,11 +8,12 @@ struct ImageHeader
     int dataBase;
 };
 class StructReader;
+class TemplateView;
 class ImageView
 {
   public:
-    void *GetRootStructReader(void *out);
-    void *GetTemplateView(void *out, unsigned int index);
+    StructReader *GetRootStructReader(void *out);
+    TemplateView *GetTemplateView(void *out, unsigned int index);
     ImageView()
     {
     }
