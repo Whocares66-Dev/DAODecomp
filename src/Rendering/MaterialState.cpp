@@ -114,12 +114,6 @@ void *__cdecl GetColorCurveTextureRef();
 
 } // namespace Renderer
 
-namespace std
-{
-
-
-} // namespace std
-
 extern bool g_forceSimplePixelShader;
 
 extern bool g_materialGlobalFlag;

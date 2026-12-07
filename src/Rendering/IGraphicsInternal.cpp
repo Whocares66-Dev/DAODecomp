@@ -267,10 +267,6 @@ void *__cdecl GetColorCurveTextureRef();
 
 } // namespace Renderer
 
-namespace std
-{
-
-} // namespace std
 inline float *ConstAt0(std::vector<Math::Float4> &v)
 {
     ECBase::ECDynArray<Math::Float4> &a = static_cast<ECBase::ECDynArray<Math::Float4> &>(v);
@@ -1581,12 +1577,12 @@ void Eclipse::IGraphicsInternal::BuildMixGuiQuad()
     unsigned h = GetFrequency();
     float hy = (float)(0.5 / (float)h);
 
-    struct Vertex
+    struct ScreenQuadVertex
     {
         float x, y, z, w;
         float u, v;
     };
-    Vertex vertices[4];
+    ScreenQuadVertex vertices[4];
     for (int i = 0; i < 4; ++i)
     {
         vertices[i].z = 0.0f;
