@@ -1610,7 +1610,6 @@ void CCCreatureStats::EnsureCreatureAbilities()
     }
 }
 
-#pragma inline_depth()
 // FUNCTION: 0x0071CE60
 float CCCreatureStats::ForScript_GetRemainingCooldown(unsigned int a, unsigned int b)
 {
@@ -2163,7 +2162,6 @@ void CCCreatureStats::RefreshQueuedAbilities()
 void CCCreatureStats::RefreshCreatureAttributes()
 {
     bool dirty = properties.dirty;
-    _ReadWriteBarrier();
     if (dirty)
     {
         unsigned count = creature->attributes.GetValueAddress()->size();

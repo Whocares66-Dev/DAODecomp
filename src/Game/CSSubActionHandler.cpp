@@ -323,7 +323,6 @@ static __forceinline SwingVec4 SubtractPoint(const SwingVec4 &from, const SwingV
 static __forceinline SwingVec4 StrikeOffset(const SwingVec4 &from, const SwingVec4 &spot)
 {
     __m128 lhs = _mm_load_ps(&from.x);
-    _ReadWriteBarrier();
     SwingVec4 r;
     *(__m128 *)&r = _mm_sub_ps(lhs, _mm_load_ps(&spot.x));
     return r;
@@ -1619,7 +1618,6 @@ int CSSubActionHandler::JumpToObject(SubAction *subAction, CCObject *owner)
             *(__m128 *)&v.pos = *(__m128 *)pl->GetNearestPointInList(&v.nearest, &pl->position);
             *(__m128 *)&v.d = _mm_sub_ps(*(__m128 *)&pl->position, *(__m128 *)&v.pos);
             void *normalized = Vector3::Normalized((Vector3 *)&v.normalPlaceable, (const Vector3 *)&v.d);
-            _ReadWriteBarrier();
             fv = *(__m128 *)normalized;
         }
             goto StoreLocation;
@@ -3385,7 +3383,6 @@ int CSSubActionHandler::UseObject(SubAction *subAction, CCObject *owner)
         }
 
         unsigned short action = (unsigned short)data->GetInteger(0);
-        _ReadWriteBarrier();
         if (action != (unsigned short)placeable->GetAction(0) && action != (unsigned short)placeable->GetAction(1))
             return -1;
         placeable->action = action;
@@ -4551,9 +4548,7 @@ int CSSubActionHandler::ExecuteEffect(SubAction *action, CCObject *owner)
             bool first = data->GetFlag(0) == 1;
             bool sync = data->GetFlag(3) == 1;
             int next = owner->GetNextAnimation();
-            _ReadWriteBarrier();
             int newType = effect->effectType;
-            _ReadWriteBarrier();
             if (type != newType || first)
             {
                 if (sync)
