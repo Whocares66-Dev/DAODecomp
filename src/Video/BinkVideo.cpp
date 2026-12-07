@@ -373,11 +373,11 @@ template <> void Multithreading::SynchSafePointer<Graphics::MaterialVertexShader
 // From
 // src/Core/0x004D7360_Multithreading_SynchSafePointerListBase_AddHolder.cpp
 // FUNCTION: 0x004D7360
-void Multithreading::SynchSafePointerListBase::AddHolder(const Multithreading::SynchSafePointer<void> *id, bool flag)
+void Multithreading::SynchSafePointerListBase::AddHolder(const void *id, bool flag)
 {
     ScopedLock lock(&mutex, false);
     lock.Lock(-1);
-    holders.push_back(id);
+    holders.push_back((Multithreading::SynchSafePointer<void> *)id);
     if (strongCount == 0)
     {
         if (flag)
