@@ -201,7 +201,7 @@ static __forceinline void AddField(Gff4::Template *builder, unsigned int id, uns
 }
 
 // Folded with FixedArray<unsigned int>::Resize (0x007CB2F0).
-template <> inline __declspec(noinline) void FixedArray<AttackRecord *>::Resize(unsigned int count)
+template <> inline void FixedArray<AttackRecord *>::Resize(unsigned int count)
 {
     if (count > 0)
     {
@@ -682,13 +682,13 @@ bool __stdcall EffectMatcher::DurationTypeIs(CGameEffect *effect, int type)
 // FUNCTION: 0x00695420
 void CastRecord::Reset()
 {
-    *(volatile int *)&ability = 0;
-    *(volatile int *)&targetId = -1;
-    *(volatile unsigned int *)&result = 0x80000000;
-    *(volatile int *)&impactCounter = 1;
+    *(int *)&ability = 0;
+    *(int *)&targetId = -1;
+    *(unsigned int *)&result = 0x80000000;
+    *(int *)&impactCounter = 1;
     *(volatile float *)&location.x = 0.0f;
-    *(volatile float *)&location.y = 0.0f;
-    *(volatile float *)&location.z = 0.0f;
+    *(float *)&location.y = 0.0f;
+    *(float *)&location.z = 0.0f;
     eventName = g_emptyString;
     itemId = 0xffffffff;
     targetHook = 0;
@@ -1105,7 +1105,7 @@ __forceinline void *operator new(unsigned int, Gff4::BlockRef *p)
     return p;
 }
 
-template <class T> static __forceinline typename std::list<T>::size_type CallListSize(const std::list<T> *v)
+template <class T> static typename std::list<T>::size_type CallListSize(const std::list<T> *v)
 {
     __pragma(inline_depth(0)) typename std::list<T>::size_type n = v->size();
     __pragma(inline_depth()) return n;
@@ -1504,13 +1504,13 @@ void CCObject::UpdateGlow()
 // FUNCTION: 0x00696690
 CastRecord::CastRecord() : location(0.0f, 0.0f, 0.0f)
 {
-    *(volatile int *)&ability = 0;
-    *(volatile unsigned int *)&targetId = 0xffffffff;
-    *(volatile int *)&result = (int)0x80000000;
-    *(volatile int *)&impactCounter = 1;
+    *(int *)&ability = 0;
+    *(unsigned int *)&targetId = 0xffffffff;
+    *(int *)&result = (int)0x80000000;
+    *(int *)&impactCounter = 1;
     *(volatile float *)&location.x = 0.0f;
-    *(volatile float *)&location.y = 0.0f;
-    *(volatile float *)&location.z = 0.0f;
+    *(float *)&location.y = 0.0f;
+    *(float *)&location.z = 0.0f;
     eventName = g_emptyString;
     itemId = 0xffffffff;
     targetHook = 0;
@@ -1518,7 +1518,7 @@ CastRecord::CastRecord() : location(0.0f, 0.0f, 0.0f)
 
 // FUNCTION: 0x00696730
 template <>
-inline __declspec(noinline) SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup,
+inline SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup,
                                                  SmartData::ExternalStorage, SmartData::ObserverNotification> *
 SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::ExternalStorage,
                      SmartData::ObserverNotification>::Set(const ECBase::ECString &value)
@@ -3204,6 +3204,11 @@ Graphics::MaterialPass *Graphics::MaterialPassTemp::GetPass()
 // FUNCTION: 0x0069A100 CCObject::GetModelObject
 
 // From src/Game/0x0069A7A0_CCObject_ApplyShownInRoomFlag.cpp
+static __forceinline Graphics::IBaseObject *AsBaseObject(GraphicsStructures::Object *obj)
+{
+    return reinterpret_cast<Graphics::IBaseObject *>(obj);
+}
+
 // FUNCTION: 0x0069A110 CCObject::SetMouseOver
 
 // FUNCTION: 0x0069A130 CCObject::RunEventScript
@@ -3379,7 +3384,7 @@ void CCObject::QueueOnceAnimationRequest(unsigned int animId, int durationMs, fl
 void CCObject::ApplyShownInRoomFlag()
 {
     bool shown = GetShownInRoom();
-    ECBase::ECDynArray<Graphics::IBaseObject *> models(0);
+    ECBase::ECDynArray<GraphicsStructures::Object *> models(0);
     AppendModelObjects(&models);
     ECBase::ECDynArray<CCVisualEffect *> effects(0);
     unsigned int objectId = CGameObject_data.Get();
@@ -3393,8 +3398,7 @@ void CCObject::ApplyShownInRoomFlag()
             AnimBase *anim = holder->GetAnimation();
             if (anim != 0)
             {
-                Graphics::IBaseObject *current = anim->modelLods->currentModel;
-                models.push_back(current);
+                models.push_back(reinterpret_cast<GraphicsStructures::Object *>(anim->modelLods->currentModel));
             }
         }
     }
@@ -3404,11 +3408,11 @@ void CCObject::ApplyShownInRoomFlag()
         {
             if (shown)
             {
-                models[i]->SetFlagBits(1);
+                AsBaseObject(models[i])->SetFlagBits(1);
             }
             else
             {
-                models[i]->ClearFlagBits(1);
+                AsBaseObject(models[i])->ClearFlagBits(1);
             }
         }
     }
@@ -3416,11 +3420,11 @@ void CCObject::ApplyShownInRoomFlag()
 
 // From src/Game/0x0069A920_CCObject_AppendModelObjects.cpp
 // FUNCTION: 0x0069A920
-void CCObject::AppendModelObjects(std::vector<Graphics::IBaseObject *> *outVector)
+void CCObject::AppendModelObjects(std::vector<GraphicsStructures::Object *> *outVector)
 {
     if (CCObject::GetCurrentModel())
     {
-        Graphics::IBaseObject *model = CCObject::GetCurrentModel();
+        GraphicsStructures::Object *model = reinterpret_cast<GraphicsStructures::Object *>(CCObject::GetCurrentModel());
         outVector->push_back(model);
     }
 }
@@ -3832,7 +3836,7 @@ void CCObject::vfC0()
 }
 
 // folded in the exe with Stub::NoOp (0x005BDCF0)
-__declspec(noinline) void CCObject::OnCommandCleared()
+void CCObject::OnCommandCleared()
 {
 }
 

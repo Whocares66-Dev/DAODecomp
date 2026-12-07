@@ -93,11 +93,11 @@ template <> void ECBase::ECDynArray<unsigned int>::RemoveValue(const unsigned in
 template <> TagIndexEntry ECBase::ECDynArray<TagIndexEntry>::s_default = TagIndexEntry();
 template <> WStringMap<int> ECBase::ECDynArray<WStringMap<int> >::s_default(0);
 
-template __declspec(noinline) void std::vector<TagIndexEntry>::resize(size_type);
+template void std::vector<TagIndexEntry>::resize(size_type);
 
 namespace ECBase
 {
-template <> __forceinline void ECDynArrayResizeDefault(std::vector<TagIndexEntry> &v, unsigned int n)
+template <> void ECDynArrayResizeDefault(std::vector<TagIndexEntry> &v, unsigned int n)
 {
     v.resize(n);
 }
@@ -141,7 +141,7 @@ template <class T> static __forceinline bool DynArrayIsValid(const ECBase::ECDyn
 template <class T> static __forceinline unsigned VolatileDynSize(volatile ECBase::ECDynArray<T> *arr)
 {
     ECBase::ECDynArray<T> *nc = const_cast<ECBase::ECDynArray<T> *>(arr);
-    T *p = *static_cast<T *volatile *>(&nc->RawFirstRef());
+    T *p = *static_cast<T **>(&nc->RawFirstRef());
     return p ? (unsigned)(*static_cast<T *volatile *>(&nc->RawLastRef()) - p) : 0;
 }
 
@@ -221,7 +221,7 @@ static __forceinline void CopyOrientation(Quaternion &out, const Quaternion &ori
     out.w = orientation.w;
 }
 
-static __forceinline void AddNamedSource(const ECBase::ECString &name, unsigned flag, int priority, void *skip, int p6)
+static void AddNamedSource(const ECBase::ECString &name, unsigned flag, int priority, void *skip, int p6)
 {
     ECResMan::Manager()->AddSource(&name, flag, priority, skip, 0, p6, 0);
 }
@@ -516,11 +516,11 @@ struct SavePlacementString;
 struct __declspec(align(4)) StringStorage
 {
     wchar_t words[sizeof(ECBase::ECString) / sizeof(wchar_t)];
-    __forceinline SavePlacementString *Ptr()
+    SavePlacementString *Ptr()
     {
         return reinterpret_cast<SavePlacementString *>(this);
     }
-    static __forceinline StringStorage *FromBuf(wchar_t *buf)
+    static StringStorage *FromBuf(wchar_t *buf)
     {
         return reinterpret_cast<StringStorage *>(buf);
     }
@@ -899,7 +899,7 @@ int CCModule::RemoveNamedSlot(ECBase::ECString *tag, unsigned objectId)
     }
 
     // Preserve the independent size and bounds reads emitted by the game.
-    volatile ECBase::ECDynArray<TagIndexEntry> *arr = &tagIndex;
+    ECBase::ECDynArray<TagIndexEntry> *arr = &tagIndex;
     for (; index < VolatileDynSize(arr); ++index)
     {
         if (VolatileDynAt(arr, index).objectId == (int)objectId)
@@ -1027,7 +1027,7 @@ namespace ECBase
 // FUNCTION: 0x00601BA0 ECBase::ECDynArray<Gff4::ListReader>::ECDynArray
 // the default element is all zero words
 
-template <> __forceinline void ECDynArrayResizeDefault(std::vector<WStringMap<int> > &v, unsigned int n)
+template <> void ECDynArrayResizeDefault(std::vector<WStringMap<int> > &v, unsigned int n)
 {
     v.resize(n, WStringMap<int>(0));
 }
@@ -1237,10 +1237,10 @@ struct ReloadModelLocals
     Quaternion orientation;
     ECBase::ECDynArray<GraphicsStructures::Object *> ids;
     void *key;
-    __forceinline ReloadModelLocals(void *p) : ids((key = p, 0))
+    ReloadModelLocals(void *p) : ids((key = p, 0))
     {
     }
-    __forceinline ~ReloadModelLocals()
+    ~ReloadModelLocals()
     {
     }
 };
@@ -1574,7 +1574,7 @@ CCModule::CCModule(ECBase::ECString n)
     field_0x498 = new TutorialControl;
 }
 
-static __forceinline unsigned int ListCount(const Gff4::ListReader &list)
+static unsigned int ListCount(const Gff4::ListReader &list)
 {
     return list.first ? *list.first : 0;
 }
@@ -1589,7 +1589,7 @@ static __forceinline int ListOffset(const Gff4::StructReader &reader, const Gff4
     return *reinterpret_cast<const int *>(reader.dataPtr + field.offset);
 }
 
-static __forceinline Gff4::ListReader ReadAreaList(Gff4::StructReader &reader)
+static Gff4::ListReader ReadAreaList(Gff4::StructReader &reader)
 {
     Gff4::ListReader out;
     Gff4::Field *field = reader.GetTemplateView().FindFieldById(Gff4::FieldId::RimTreeChildList);
@@ -1628,7 +1628,7 @@ static __forceinline Gff4::ListReader ReadAreaList(Gff4::StructReader &reader)
     return out;
 }
 
-static __forceinline Gff4::ListReader ReadAreaNames(Gff4::StructReader &reader)
+static Gff4::ListReader ReadAreaNames(Gff4::StructReader &reader)
 {
     Gff4::ListReader result;
     Gff4::Field *field = reader.GetTemplateView().FindFieldById(Gff4::FieldId::RimTreeChildList);

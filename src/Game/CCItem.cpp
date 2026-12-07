@@ -1303,7 +1303,7 @@ bool CCItem::MergeStack(CCItem *other)
                     values.first = stackSize.Get();
                     int second = otherStack->Get();
                     int first = (volatile int &)values.first;
-                    int limit = (volatile int &)values.maxStack;
+                    int limit = (int &)values.maxStack;
                     if (first + second > limit)
                     {
                         int thisSize = stackSize.Get();
@@ -1336,7 +1336,7 @@ bool CCItem::IgnoresRequirements()
 
 // FUNCTION: 0x00755EB0
 template <>
-inline __declspec(noinline) void ECBase::ECDynArray<SmartData::Attribute<int> >::RemoveAt(unsigned int index)
+inline void ECBase::ECDynArray<SmartData::Attribute<int> >::RemoveAt(unsigned int index)
 {
     if (this->RawFirst() && index < this->size())
     {
@@ -1860,10 +1860,10 @@ void CCItem::BuildOnHitEvents(std::vector<CScriptEvent *> *param_1, unsigned int
             ev->SetObject(0, param_3);
             ev->SetInteger(0, rowId);
             ECBase::ECDynArray<SmartData::Attribute<int> > *arr2 =
-                ((CCItem *volatile &)self)->propertyPowers.GetValueAddress();
+                ((CCItem *&)self)->propertyPowers.GetValueAddress();
             int pw = (*arr2)[i].Get();
             ev->SetInteger(1, pw);
-            unsigned int obj = ((CCItem *volatile &)self)->CGameObject_data.Get();
+            unsigned int obj = ((CCItem *&)self)->CGameObject_data.Get();
             ev->SetObject(1, obj);
             ev->target = param_2[1];
             param_1->push_back(ev);
@@ -2210,11 +2210,11 @@ void CCItem::ApplyPropertyVfx(void *itemArg, int index, unsigned int propertyId,
 struct ItemInventoryFlagsGuard
 {
     unsigned int saved;
-    __forceinline ItemInventoryFlagsGuard(unsigned int flags) : saved(g_inventoryFlags)
+    ItemInventoryFlagsGuard(unsigned int flags) : saved(g_inventoryFlags)
     {
         g_inventoryFlags |= flags;
     }
-    __forceinline ~ItemInventoryFlagsGuard()
+    ~ItemInventoryFlagsGuard()
     {
         g_inventoryFlags = saved;
     }
@@ -2432,7 +2432,6 @@ void CCItem::ApplyProperties(CCObject *wearer, CCObject *outer_item)
     {
         ECBase::ECDynArray<unsigned int> *rs = runeSlots.GetValueAddress();
         unsigned int *first = rs->RawFirst();
-        _ReadBarrier();
         unsigned int &id = (j < (first == 0 ? 0u : (unsigned int)(rs->RawLast() - first)))
                                ? (_ReadBarrier(), first[j])
                                : ECBase::ECDynArray<unsigned int>::s_default;
