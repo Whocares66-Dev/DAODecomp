@@ -476,7 +476,7 @@ void CCObject::SetModelRoom()
 {
     if (animBase != 0)
     {
-        animBase->ForwardModel37((unsigned int)room);
+        animBase->ForwardModel37(room);
     }
 }
 
@@ -1184,7 +1184,7 @@ void CCObject::SetRoom(CRoom *r)
         {
             // AnimBase.h declares the slot's argument unsigned int; here it is the
             // room
-            a->ForwardModel37((unsigned int)r);
+            a->ForwardModel37(r);
         }
         room = r;
         roomId = id;

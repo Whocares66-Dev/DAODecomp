@@ -423,7 +423,7 @@ void Animation::AnimationManager::PurgeReleased()
 }
 
 // FUNCTION: 0x0080F380
-void Animation::AnimationManager::TakeEventsFor(int owner, ECBase::ECDynArray<AnimationEvent *> &out, AnimationEvent *which)
+void Animation::AnimationManager::TakeEventsFor(int owner, ECBase::ECDynArray<AnimationEvent *> &out, void *which)
 {
     Multithreading::ScopedLock lock(&mutexE0, true);
     ECBase::ECList<void *>::Cursor found;
@@ -433,12 +433,12 @@ void Animation::AnimationManager::TakeEventsFor(int owner, ECBase::ECDynArray<An
     which = *list->GetFirst(&found);
     while (found.second == true)
     {
-        if (which != 0 && which->ownerId == owner)
+        if (which != 0 && ((AnimationEvent *)which)->ownerId == owner)
         {
             key.second = found.second;
             key.first = found.first;
-            AnimationEvent *next = *list->GetNext_0xC(&found);
-            out.push_back(which);
+            void *next = *list->GetNext_0xC(&found);
+            out.push_back(reinterpret_cast<AnimationEvent *const &>(which));
             list->erase(&key);
             which = next;
         }

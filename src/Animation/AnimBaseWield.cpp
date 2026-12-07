@@ -442,7 +442,7 @@ void AnimBaseWield::SetColor(float *colour)
                 Graphics::IBaseObject *m = lods->currentModel;
                 if (m != 0)
                 {
-                    m->slot70(reinterpret_cast<int>(colour));
+                    m->slot70(colour);
                 }
             }
             ++p;
@@ -499,7 +499,7 @@ bool AnimBaseWield::SetFlaggedMeshValue(int v)
 }
 
 // FUNCTION: 0x00A671D0
-void AnimBaseWield::ForwardModel37(unsigned arg)
+void AnimBaseWield::ForwardModel37(IRoomLayout *arg)
 {
     AnimModelLods **p = weaponLods;
     int i = 2;
