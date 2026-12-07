@@ -83,7 +83,7 @@ enum InPlace
 
 } // namespace
 
-__forceinline void *operator new(size_t, void *storage, InPlace) throw()
+void *operator new(size_t, void *storage, InPlace) throw()
 {
     return storage;
 }
@@ -103,14 +103,13 @@ float __cdecl Clamp(float value, float maximum, float minimum);
 
 namespace ECBase
 {
-template <> __forceinline void ECDynArrayResizeDefault(std::vector<unsigned short> &v, unsigned int n)
+template <> void ECDynArrayResizeDefault(std::vector<unsigned short> &v, unsigned int n)
 {
     v.resize(n);
 }
 
 } // namespace ECBase
 
-#pragma intrinsic(_ReadWriteBarrier)
 
 extern CRules *g_rules;
 
@@ -123,7 +122,7 @@ static __forceinline void AddSaveField(Gff4::Template *saveTemplate, unsigned in
 
 // The out-of-line element accessor (ECDynArray<CreatureProperty*>::At
 // 0x00642E20), dereferenced.
-static __forceinline CreatureProperty *PropertyAt(ECBase::ECDynArray<CreatureProperty *> &properties,
+static CreatureProperty *PropertyAt(ECBase::ECDynArray<CreatureProperty *> &properties,
                                                   unsigned int index)
 {
     return *static_cast<CreatureProperty **>(properties.At(index));
@@ -648,7 +647,7 @@ struct CreaturePropertySaveList
     Gff4::Handle resolved;
     __declspec(align(8)) ECBase::ECDynArray<unsigned short> pending;
 
-    __forceinline CreaturePropertySaveList(Gff4::BlockRef *list, unsigned int &oldCount)
+    CreaturePropertySaveList(Gff4::BlockRef *list, unsigned int &oldCount)
         : target(0, 0, 0), pending((oldCount = list->GetListCount(), 0))
     {
     }

@@ -13,7 +13,7 @@
 
 extern "C" wchar_t *__cdecl wcsncpy(wchar_t *, const wchar_t *, size_t);
 
-__forceinline void PushProperty(std::vector<CreatureProperty *> *list, CreatureProperty *obj, ECBase::ECString *a2)
+void PushProperty(std::vector<CreatureProperty *> *list, CreatureProperty *obj, ECBase::ECString *a2)
 {
     wcsncpy(obj->name, a2->c_str(), 20);
     list->push_back(obj);
@@ -21,7 +21,7 @@ __forceinline void PushProperty(std::vector<CreatureProperty *> *list, CreatureP
 
 // The literals convert at the call (ECString(const char*) 0x004C4140): a temporary bound to
 // const ECString& is no /GS buffer, so it sits below the shadow copy of the list parameter.
-__forceinline bool NotEqualType(ECBase::ECString &upper, const ECBase::ECString &type)
+bool NotEqualType(ECBase::ECString &upper, const ECBase::ECString &type)
 {
     return upper.operator!=(const_cast<ECBase::ECString *>(&type));
 }
@@ -193,7 +193,7 @@ void CreatureProperty::SetLimitsFromRow(void *table, unsigned int row)
 }
 
 // FUNCTION: 0x0079C3F0
-__declspec(noinline) bool CreatureProperty::IsModified()
+bool CreatureProperty::IsModified()
 {
     if (minimum == minimumAsCleared && maximum == maximumAsCleared)
         return false;
@@ -201,7 +201,7 @@ __declspec(noinline) bool CreatureProperty::IsModified()
 }
 
 // FUNCTION: 0x0079C420
-__declspec(noinline) void CreatureProperty::ClearModified()
+void CreatureProperty::ClearModified()
 {
     minimumAsCleared = minimum;
     maximumAsCleared = maximum;
@@ -296,7 +296,7 @@ void CreaturePropertyDepletable::ClearModified()
 }
 
 // FUNCTION: 0x0079C560
-__declspec(noinline) DerivedFunctionality::DerivedFunctionality(void *stats, int linkIndex)
+DerivedFunctionality::DerivedFunctionality(void *stats, int linkIndex)
 {
     engineLink = linkIndex;
     owner = (CreatureProperties *)stats;
@@ -304,7 +304,7 @@ __declspec(noinline) DerivedFunctionality::DerivedFunctionality(void *stats, int
 }
 
 // FUNCTION: 0x0079C580
-__declspec(noinline) DerivedFunctionality::DerivedFunctionality(void *source, void *stats)
+DerivedFunctionality::DerivedFunctionality(void *source, void *stats)
 {
     DerivedFunctionality *src = (DerivedFunctionality *)source;
     engineLink = src->engineLink;
@@ -672,7 +672,7 @@ float __cdecl DerivedFunctionality::Formula_ResistancePhysical(CreaturePropertie
 }
 
 // folded in the exe with Stub::ReturnZeroFloat (0x0083A430)
-__declspec(noinline) float __cdecl DerivedFunctionality::Formula_Zero(CreatureProperties *)
+float __cdecl DerivedFunctionality::Formula_Zero(CreatureProperties *)
 {
     return 0.0f;
 }
